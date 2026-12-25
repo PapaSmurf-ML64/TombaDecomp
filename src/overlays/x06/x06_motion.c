@@ -293,7 +293,7 @@ s32 x06_SubmitVisible(Obj *obj) {
 }
 #endif
 
-extern void *D_80122360[];
+extern void *x06_variantAnims[];
 
 /* Animate the object, then spin through an arc and release it offscreen. */
 void x06_AnimObjSpinArcRelease(Obj *obj) {
@@ -314,7 +314,7 @@ void x06_AnimObjSpinArcRelease(Obj *obj) {
         obj->boxHalfH = 16;
         obj->boxH = 32;
         obj->model = sp_TexSlots[2];
-        obj->anim = D_80122360[obj->variant];
+        obj->anim = x06_variantAnims[obj->variant];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -339,12 +339,12 @@ void x06_AnimObjSpinArcRelease(Obj *obj) {
             obj->velY = -1024;
             obj->moveTable = g_MoveTableBounceC;
             obj->substate++;
-            obj->anim = D_80122360[3];
+            obj->anim = x06_variantAnims[3];
             Anim_ReloadCountdown(obj);
             break;
         case 1:
             if (obj->velY > 0) {
-                obj->anim = D_80122360[1];
+                obj->anim = x06_variantAnims[1];
                 Anim_ReloadCountdown(obj);
                 obj->substate++;
             }

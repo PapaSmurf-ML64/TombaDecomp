@@ -65,7 +65,7 @@ extern STypeAttr info2_objTypesD[];
  * before info2_CharMoveThreeStops. */
 
 extern u8 D_8009C307[2], D_8009C30A[2];
-extern s16 D_800FDDF4[][3];
+extern s16 info2_scrollLimits[][3];
 
 /* Move types 13 and 14 between three stops, or update the type 15 animation. */
 void info2_CharMoveThreeStops(Obj *obj) {
@@ -112,7 +112,7 @@ void info2_CharMoveThreeStops(Obj *obj) {
             if (D_8009C307[index] & 64) {
                 g_Player.x.h.i++;
             }
-            if (++obj->x.h.i == D_800FDDF4[index][1]) {
+            if (++obj->x.h.i == info2_scrollLimits[index][1]) {
                 obj->substate = 1;
             }
             break;
@@ -120,7 +120,7 @@ void info2_CharMoveThreeStops(Obj *obj) {
             if (D_8009C307[index] & 64) {
                 g_Player.x.h.i++;
             }
-            if (++obj->x.h.i == D_800FDDF4[index][2]) {
+            if (++obj->x.h.i == info2_scrollLimits[index][2]) {
                 obj->substate = 2;
             }
             break;
@@ -128,7 +128,7 @@ void info2_CharMoveThreeStops(Obj *obj) {
             if (D_8009C307[index] & 64) {
                 g_Player.x.h.i--;
             }
-            if (--obj->x.h.i == D_800FDDF4[index][1]) {
+            if (--obj->x.h.i == info2_scrollLimits[index][1]) {
                 obj->substate = 1;
             }
             break;
@@ -136,7 +136,7 @@ void info2_CharMoveThreeStops(Obj *obj) {
             if (D_8009C307[index] & 64) {
                 g_Player.x.h.i--;
             }
-            if (--obj->x.h.i == D_800FDDF4[index][0]) {
+            if (--obj->x.h.i == info2_scrollLimits[index][0]) {
                 obj->substate = 7;
             }
             break;

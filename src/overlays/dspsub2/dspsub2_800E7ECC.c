@@ -23,7 +23,7 @@ void dspsub2_BuildSaveBlock(s32 slot);
 s32 dspsub2_VerifyChecksum(u8 *p, s32 n);
 
 extern char *dspsub2_cardDevicePaths[];
-extern char dspsub2_cardPathBuf[], dspsub2_cardFileNameBuf[], D_800E7468[], D_800E7478[];
+extern char dspsub2_cardPathBuf[], dspsub2_cardFileNameBuf[], D_800E7468[], dspsub2_cardSlotFmt[];
 #ifdef VERSION_EU
 extern s16 sp_CardSlotIdx;
 extern char *D_800F6520[];
@@ -289,7 +289,7 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
             Sound_Play(27, 28);
             menu->prompt = 2;
         } else if (sp_PadPressed & 0x10) {
-            sprintf(dspsub2_cardFileNameBuf, D_800E7478, card->slots[dspsub2_cardBlockIndices[0][menu->unk16]]);
+            sprintf(dspsub2_cardFileNameBuf, dspsub2_cardSlotFmt, card->slots[dspsub2_cardBlockIndices[0][menu->unk16]]);
             menu->message = 6;
             menu->timer = 4;
             Sound_Play(10, 10);
@@ -440,7 +440,7 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
                 return -1;
             } else if (sp_PadPressed & 0x4000) {
                 Sound_Play(10, 10);
-                D_800F5DB8 = 1;
+                dspsub2_confirmChoice = 1;
                 if (menu->saving) {
 #ifdef VERSION_EU
                     if (dspsub2_cardSlotSummaries[menu->slot][CARD_SELECTION].unk2 >= 0) {
@@ -466,9 +466,9 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
         menu->prompt++;
         break;
     case 5:
-        if (D_800F5DB8 == 0) {
+        if (dspsub2_confirmChoice == 0) {
             if (sp_PadPressed & 0x20) {
-                D_800F5DB8 = 1;
+                dspsub2_confirmChoice = 1;
                 Sound_PlayGetChannel(8);
             } else if (sp_PadPressed & 0x2000) {
                 Sound_Play(27, 28);
@@ -480,7 +480,7 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
             }
         } else {
             if (sp_PadPressed & 0x80) {
-                D_800F5DB8 = 0;
+                dspsub2_confirmChoice = 0;
                 Sound_PlayGetChannel(8);
             } else if (sp_PadPressed & 0x6000) {
                 Sound_Play(27, 28);
@@ -584,9 +584,9 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
         menu->prompt++;
         break;
     case 13:
-        if (D_800F5DB8 == 0) {
+        if (dspsub2_confirmChoice == 0) {
             if (sp_PadPressed & 0x20) {
-                D_800F5DB8 = 1;
+                dspsub2_confirmChoice = 1;
                 Sound_PlayGetChannel(8);
             } else if (sp_PadPressed & 0x2000) {
                 Sound_Play(27, 28);
@@ -599,7 +599,7 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
             }
         } else {
             if (sp_PadPressed & 0x80) {
-                D_800F5DB8 = 0;
+                dspsub2_confirmChoice = 0;
                 Sound_PlayGetChannel(8);
             } else if (sp_PadPressed & 0x6000) {
                 Sound_Play(27, 28);
@@ -612,15 +612,15 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
         menu->prompt++;
         break;
     case 15:
-        if (D_800F5DB8 == 0) {
+        if (dspsub2_confirmChoice == 0) {
             if (sp_PadPressed & 0x20) {
-                D_800F5DB8 = 1;
+                dspsub2_confirmChoice = 1;
                 Sound_PlayGetChannel(8);
             } else if (sp_PadPressed & 0x2000) {
                 Sound_Play(27, 28);
                 menu->prompt = 2;
             } else if (sp_PadPressed & 0x4000) {
-                sprintf(dspsub2_cardFileNameBuf, D_800E7478, card->slots[CARD_SELECTION]);
+                sprintf(dspsub2_cardFileNameBuf, dspsub2_cardSlotFmt, card->slots[CARD_SELECTION]);
                 menu->message = 6;
                 menu->timer = 4;
                 Sound_Play(10, 10);
@@ -628,7 +628,7 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
             }
         } else {
             if (sp_PadPressed & 0x80) {
-                D_800F5DB8 = 0;
+                dspsub2_confirmChoice = 0;
                 Sound_PlayGetChannel(8);
             } else if (sp_PadPressed & 0x6000) {
                 Sound_Play(27, 28);
@@ -671,7 +671,7 @@ s32 dspsub2_CardFormatConfirm(CardMenu *menu, CardState *card) {
     switch (menu->prompt) {
     case 0:
 #ifndef VERSION_JP
-        D_800F5DB8 = 1;
+        dspsub2_confirmChoice = 1;
 #endif
         menu->message = 13;
         menu->prompt++;
@@ -689,9 +689,9 @@ s32 dspsub2_CardFormatConfirm(CardMenu *menu, CardState *card) {
             menu->prompt++;
         }
 #else
-        if (D_800F5DB8 == 0) {
+        if (dspsub2_confirmChoice == 0) {
             if (sp_PadPressed & 0x20) {
-                D_800F5DB8 = 1;
+                dspsub2_confirmChoice = 1;
                 Sound_PlayGetChannel(8);
             } else if (sp_PadPressed & 0x2000) {
                 Sound_Play(27, 28);
@@ -704,7 +704,7 @@ s32 dspsub2_CardFormatConfirm(CardMenu *menu, CardState *card) {
             }
         } else {
             if (sp_PadPressed & 0x80) {
-                D_800F5DB8 = 0;
+                dspsub2_confirmChoice = 0;
                 Sound_PlayGetChannel(8);
             } else if (sp_PadPressed & 0x6000) {
                 Sound_Play(27, 28);
@@ -1000,7 +1000,7 @@ s32 dspsub2_CardSlotDispatch(void) {
 #endif
 }
 
-extern s32 D_800F5DB0, D_800F5DB4;
+extern s32 dspsub2_padRepeatHeld, dspsub2_padRepeatTimer;
 #ifdef VERSION_JP
 extern volatile u16 D_800A1380[];
 #endif
@@ -1024,11 +1024,11 @@ s32 dspsub2_SaveLoadInput(void) {
 #else
         held = g_PadHeld[0] & 0xF0;
 #endif
-        if (held != D_800F5DB0) {
-            D_800F5DB0 = held;
-            D_800F5DB4 = 32;
-        } else if (--D_800F5DB4 == 0) {
-            D_800F5DB4 = 4;
+        if (held != dspsub2_padRepeatHeld) {
+            dspsub2_padRepeatHeld = held;
+            dspsub2_padRepeatTimer = 32;
+        } else if (--dspsub2_padRepeatTimer == 0) {
+            dspsub2_padRepeatTimer = 4;
             sp_PadPressed |= held;
         }
         switch (menu->mode) {
@@ -1049,7 +1049,7 @@ s32 dspsub2_SaveLoadInput(void) {
 
 extern u8 D_8009BCDA, D_8009BCDB, D_8009BCFA;
 extern u8 g_SaveTextSpeed, g_SaveSoundMode, D_8009C64E;
-extern u8 D_800E1189, D_800E118A, D_800E118B, D_800E1388[];
+extern u8 dspsub2_saveHeaderMagic1, dspsub2_saveHeaderType, dspsub2_saveHeaderBlocks, dspsub2_saveDataBuf[];
 typedef struct { s8 bytes[2]; } CardGlyph;
 typedef struct { u8 bytes[64]; } CardTitle;
 typedef struct { u8 bytes[32]; } CardPalette;
@@ -1091,9 +1091,9 @@ void dspsub2_BuildSaveBlock(s32 slot) {
     g_AreaEntry = 0;
     D_8009BCDA = 1;
     *block = 'S';
-    D_800E1189 = 'C';
-    D_800E118A = 0x13;
-    D_800E118B = 1;
+    dspsub2_saveHeaderMagic1 = 'C';
+    dspsub2_saveHeaderType = 0x13;
+    dspsub2_saveHeaderBlocks = 1;
     D_8009C64E = g_ControlScheme;
     g_SaveTextSpeed = g_TextSpeed;
     g_SaveSoundMode = g_SoundMode;
@@ -1129,8 +1129,8 @@ void dspsub2_BuildSaveBlock(s32 slot) {
     memset(block + 0x44, 0, 28);
     *(CardPalette *)(block + 0x60) = D_800F55CC;
     *(CardIcons *)(block + 0x80) = D_800F544C;
-    *(CardData *)D_800E1388 = *(CardData *)&g_Stage;
-    dspsub2_WriteChecksum(D_800E1388, 0xA00);
+    *(CardData *)dspsub2_saveDataBuf = *(CardData *)&g_Stage;
+    dspsub2_WriteChecksum(dspsub2_saveDataBuf, 0xA00);
 #else
     /* Preserve the destination in s0 across both memset calls. */
     register u8 *block asm("s0") = g_CardIoBuf;
@@ -1151,9 +1151,9 @@ void dspsub2_BuildSaveBlock(s32 slot) {
     (*(struct { u16 x; } *)&g_AreaEntry).x = 0;
     (*(struct { u8 x; } *)&D_8009BCDA).x = 1;
     *block = 'S';
-    (*(struct { u8 x; } *)&D_800E1189).x = 'C';
-    (*(struct { u8 x; } *)&D_800E118A).x = 0x11;
-    (*(struct { u8 x; } *)&D_800E118B).x = 1;
+    (*(struct { u8 x; } *)&dspsub2_saveHeaderMagic1).x = 'C';
+    (*(struct { u8 x; } *)&dspsub2_saveHeaderType).x = 0x11;
+    (*(struct { u8 x; } *)&dspsub2_saveHeaderBlocks).x = 1;
     (*(struct { u8 x; } *)&D_8009C64E).x = g_ControlScheme;
     (*(struct { u8 x; } *)&g_SaveTextSpeed).x = g_TextSpeed;
     (*(struct { u8 x; } *)&g_SaveSoundMode).x = g_SoundMode;
@@ -1163,9 +1163,9 @@ void dspsub2_BuildSaveBlock(s32 slot) {
     g_AreaEntry = 0;
     D_8009BCDA = 1;
     *block = 'S';
-    D_800E1189 = 'C';
-    D_800E118A = 0x13;
-    D_800E118B = 1;
+    dspsub2_saveHeaderMagic1 = 'C';
+    dspsub2_saveHeaderType = 0x13;
+    dspsub2_saveHeaderBlocks = 1;
     D_8009C64E = g_ControlScheme;
     g_SaveTextSpeed = g_TextSpeed;
     g_SaveSoundMode = g_SoundMode;
@@ -1269,8 +1269,8 @@ void dspsub2_BuildSaveBlock(s32 slot) {
     *(CardPalette *)(block + 0x60) = D_800F55CC;
     *(CardIcons *)(block + 0x80) = D_800F544C;
 #endif
-    *(CardData *)D_800E1388 = *(CardData *)&g_Stage;
-    dspsub2_WriteChecksum(D_800E1388, 0xA00);
+    *(CardData *)dspsub2_saveDataBuf = *(CardData *)&g_Stage;
+    dspsub2_WriteChecksum(dspsub2_saveDataBuf, 0xA00);
 #endif
 }
 

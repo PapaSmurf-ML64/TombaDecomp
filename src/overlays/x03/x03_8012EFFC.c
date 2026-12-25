@@ -2,7 +2,7 @@
 
 extern u8 g_HudHidden, D_8009C276;
 
-extern void *D_8013837C[], *D_8013838C[];
+extern void *x03_effectAnims[], *D_8013838C[];
 
 /* Run a conversation in stages, waiting for the item and timed events. */
 void x03_RunConversationInStagesWaiting(Obj *obj) {
@@ -36,7 +36,7 @@ void x03_RunConversationInStagesWaiting(Obj *obj) {
                 *(u16 *)((u8 *)obj + 0xAC) = 2;
                 *(volatile u16 *)&obj->dirFlags = contact & 1;
             }
-            obj->anim = D_8013837C[0];
+            obj->anim = x03_effectAnims[0];
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -83,7 +83,7 @@ void x03_RunConversationInStagesWaiting(Obj *obj) {
                 *(u16 *)((u8 *)obj + 0xAC) = 2;
                 *(volatile u16 *)&obj->dirFlags = contact & 1;
             }
-            obj->anim = D_8013837C[0];
+            obj->anim = x03_effectAnims[0];
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -104,7 +104,7 @@ void x03_RunConversationInStagesWaiting(Obj *obj) {
             *(u16 *)((u8 *)obj + 0xAC) = 2;
             *(volatile u16 *)&obj->dirFlags = contact & 1;
         }
-        obj->anim = D_8013837C[0];
+        obj->anim = x03_effectAnims[0];
         Anim_ReloadCountdown(obj);
         break;
     case 11:
@@ -151,7 +151,7 @@ void x03_RunConversationInStagesWaiting(Obj *obj) {
                 *(u16 *)((u8 *)obj + 0xAC) = 2;
                 *(volatile u16 *)&obj->dirFlags = contact & 1;
             }
-            obj->anim = D_8013837C[0];
+            obj->anim = x03_effectAnims[0];
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -855,7 +855,7 @@ void x03_SpawnPathAltSidesOn(Obj *obj) {
 
 extern u16 D_80135260, D_80135262;
 extern Pair16 D_80135264[], D_80135274[];
-extern u16 D_80135284[];
+extern u16 x03_randClutTable[];
 
 /* Spawn at most two children in the player range selected by subtype. */
 void x03_SpawnTwoChildrenInPlayer(Obj *obj) {
@@ -897,7 +897,7 @@ void x03_SpawnTwoChildrenInPlayer(Obj *obj) {
                     LIVE_COUNT(obj)++;
                 }
                 obj->timer = (obj->timer + 8) & 8;
-                obj->clut = D_80135284[(Rand() & 7) + (u16)obj->timer];
+                obj->clut = x03_randClutTable[(Rand() & 7) + (u16)obj->timer];
             }
             break;
         case 2:
@@ -927,7 +927,7 @@ void x03_SpawnTwoChildrenInPlayer(Obj *obj) {
                         LIVE_COUNT(obj)++;
                     }
                     obj->timer = (obj->timer + 8) & 8;
-                    obj->clut = D_80135284[(Rand() & 7) + (u16)obj->timer];
+                    obj->clut = x03_randClutTable[(Rand() & 7) + (u16)obj->timer];
                 }
             }
             break;
@@ -958,7 +958,7 @@ void x03_SpawnTwoChildrenInPlayer(Obj *obj) {
                         LIVE_COUNT(obj)++;
                     }
                     obj->timer = (obj->timer + 8) & 8;
-                    obj->clut = D_80135284[(Rand() & 7) + (u16)obj->timer];
+                    obj->clut = x03_randClutTable[(Rand() & 7) + (u16)obj->timer];
                 }
             }
             break;

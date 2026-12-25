@@ -3083,7 +3083,7 @@ s32 x09_TestFacingSideLimitSnap(Obj *obj) {
     return 0;
 }
 
-extern void *D_8012DDA4[], *D_8012DDE4[], *D_8012DDE8[];
+extern void *x09_eventAnimsA[], *D_8012DDE4[], *D_8012DDE8[];
 
 /* Place the object at its saved offset, rise and change animation after 48 pixels. */
 void x09_PlaceObjOffsetRiseChange(Obj *obj) {
@@ -3156,7 +3156,7 @@ void x09_PlaceObjOffsetRiseChange(Obj *obj) {
             obj->substate2 = 0;
             *(s16 *)&obj->actionId = 0;
             obj->substate++;
-            obj->anim = D_8012DDA4[0];
+            obj->anim = x09_eventAnimsA[0];
             Anim_ReloadCountdown(obj);
         }
         if ((sp_FrameCount + sp_LoopIdx) & 3) {
@@ -3179,7 +3179,7 @@ void x09_StartMoveScriptApplyY(Obj *obj) {
         obj->timer = 60;
         *(s16 *)&obj->actionId = 0;
         obj->substate2++;
-        obj->anim = D_8012DDA4[0];
+        obj->anim = x09_eventAnimsA[0];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -3205,7 +3205,7 @@ void x09_StartMoveScriptApplyY(Obj *obj) {
 }
 
 extern u8 D_8012A614[];
-extern void *D_8012DDEC[], *D_8012DDAC[];
+extern void *x09_eventAnimsB[], *D_8012DDAC[];
 
 /* Wait for the camera or a subtype timer, checking for a fall while active. */
 void x09_WaitCamSubtypeTimerChecking(Obj *obj) {
@@ -3220,7 +3220,7 @@ void x09_WaitCamSubtypeTimerChecking(Obj *obj) {
             *kind = 3;
             *(s16 *)&obj->actionId = 18;
             obj->substate2++;
-            obj->anim = D_8012DDEC[0];
+            obj->anim = x09_eventAnimsB[0];
             Anim_ReloadCountdown(obj);
         } else {
             obj->substate2 = 2;
@@ -3292,7 +3292,7 @@ void x09_SelectTypePlayAnimPeriodic(Obj *obj) {
             obj->substate2++;
             *kind = 3;
             *(s16 *)&obj->actionId = 18;
-            obj->anim = D_8012DDEC[0];
+            obj->anim = x09_eventAnimsB[0];
             Anim_ReloadCountdown(obj);
         } else {
             obj->substate2 = 2;
@@ -3338,7 +3338,7 @@ void x09_SelectTypePlayAnimPeriodic(Obj *obj) {
         Obj_SetFacingByX(obj);
         obj->timer = 120;
         obj->substate2++;
-        obj->anim = D_8012DDA4[*(s16 *)&obj->actionId];
+        obj->anim = x09_eventAnimsA[*(s16 *)&obj->actionId];
         Anim_ReloadCountdown(obj);
         break;
     case 5:
@@ -3453,7 +3453,7 @@ void x09_JumpForwardCheckSideGround(Obj *obj) {
             obj->substate2++;
             Obj_PlaySoundIfVisible((u8 *)obj, 153);
         }
-        obj->anim = D_8012DDA4[*(s16 *)&obj->actionId];
+        obj->anim = x09_eventAnimsA[*(s16 *)&obj->actionId];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -3849,7 +3849,7 @@ void x09_PlayAnimWait120Ticks(Obj *obj) {
         obj->moveTable = g_MoveTableBounceB;
         *(s16 *)&obj->actionId = 18;
         obj->substate2++;
-        obj->anim = D_8012DDEC[0];
+        obj->anim = x09_eventAnimsB[0];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -3989,7 +3989,7 @@ void x09_JumpBackwardSlideLandingResume(Obj *obj) {
                 *kind = 3;
                 *(s16 *)&obj->actionId = 18;
                 obj->substate2++;
-                obj->anim = D_8012DDEC[0];
+                obj->anim = x09_eventAnimsB[0];
                 Anim_ReloadCountdown(obj);
             } else if (*kind == 2) {
                 obj->active = 1;
@@ -4199,7 +4199,7 @@ void x09_AccelUpSpeedLimitSpin(Obj *obj) {
         *(s16 *)&obj->actionId = 0;
         obj->dirFlags &= 1;
         obj->substate2++;
-        obj->anim = D_8012DDA4[0];
+        obj->anim = x09_eventAnimsA[0];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -4316,7 +4316,7 @@ void x09_DispatchMoveHitReactsRespawn(Obj *obj) {
                     obj->scriptControl = 1;
                     *(s16 *)&obj->actionId = 18;
                     obj->substate2++;
-                    obj->anim = D_8012DDEC[0];
+                    obj->anim = x09_eventAnimsB[0];
                     Anim_ReloadCountdown(obj);
                     break;
                 case 1:

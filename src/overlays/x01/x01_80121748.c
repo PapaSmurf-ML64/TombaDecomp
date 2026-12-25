@@ -1370,7 +1370,7 @@ void x01_UseOriginalAngleAddPerpendicular(Obj *first, Obj *second) {
     }
 }
 
-extern s16 *D_8013B9DC[];
+extern s16 *x01_subtypeTables[];
 
 /* Separate side hits using a height-indexed offset, or land on top. */
 s32 x01_SideHitsHeightIdxOffset(Obj *a, Obj *b) {
@@ -1389,7 +1389,7 @@ s32 x01_SideHitsHeightIdxOffset(Obj *a, Obj *b) {
     }
     height = -dy;
     index = height - 24;
-    table = D_8013B9DC[b->subtype];
+    table = x01_subtypeTables[b->subtype];
     if (index < 0) {
         index = 0;
     }
@@ -1823,7 +1823,7 @@ void x01_CheckHeightDependentContactProfile(Obj *a, Obj *b) {
         return;
     }
     index = -dy - 24;
-    table = D_8013B9DC[b->subtype];
+    table = x01_subtypeTables[b->subtype];
     if (index < 0) {
         index = 0;
     }
@@ -2453,8 +2453,8 @@ void x01_SnapContactingObjFacingEdge(Obj *obj, Obj *other) {
     }
     {
         /* Reuse v1 for the scaled subtype and its row so GCC scales before negating dy. */
-        register s32 slot asm("v1") = subtype * sizeof(*D_8013B9DC);
-        table = *(s16 **)((u8 *)D_8013B9DC + slot);
+        register s32 slot asm("v1") = subtype * sizeof(*x01_subtypeTables);
+        table = *(s16 **)((u8 *)x01_subtypeTables + slot);
     }
     index = (s16)-dy;
     offset = table[index >> 3];
@@ -3114,7 +3114,7 @@ void x01_TurnTowardPosBoundsChoose(Obj *obj) {
     }
 }
 
-extern u8 D_8013BAF0[], x01_randActionTable[];
+extern u8 x01_randActionTableB[], x01_randActionTable[];
 extern void *D_8013F028, *D_8013F030;
 
 /* Track the ground until the timer expires, then turn and choose the next action. */
@@ -3123,7 +3123,7 @@ void x01_TrackGroundTimerExpiresTurn(Obj *obj) {
     case 0:
         obj->groundState = 0;
         obj->slopeAngle = 0;
-        if (!D_8013BAF0[Rand() & 15]) {
+        if (!x01_randActionTableB[Rand() & 15]) {
             obj->timer = 192;
         } else {
             obj->timer = 384;
@@ -3181,7 +3181,7 @@ void x01_TrackGroundTimerExpiresTurn(Obj *obj) {
             case 0:
             case 1:
                 /* Keep the table result and the selected action in the same register. */
-                action = D_8013BAF0[Rand() & 15];
+                action = x01_randActionTableB[Rand() & 15];
                 if (action) {
                     action = 3;
                 } else {
@@ -3195,7 +3195,7 @@ void x01_TrackGroundTimerExpiresTurn(Obj *obj) {
                 }
                 goto action3;
             case 3:
-                if (D_8013BAF0[Rand() & 15]) {
+                if (x01_randActionTableB[Rand() & 15]) {
                     action = 1;
                 } else {
                 action3:
@@ -3210,7 +3210,7 @@ void x01_TrackGroundTimerExpiresTurn(Obj *obj) {
     }
 }
 
-extern u8 D_8013BB10[];
+extern u8 x01_randChanceTable[];
 extern void *x01_effectAnimB;
 
 /* Follow the ground until a wall, gap or timeout changes the movement mode. */
@@ -3229,7 +3229,7 @@ void x01_FollowGroundWallGapTimeout(Obj *obj) {
         } else {
             obj->moveTable = g_MoveTableBounceB;
         }
-        if (D_8013BB10[Rand() & 7]) {
+        if (x01_randChanceTable[Rand() & 7]) {
             obj->timer = 300;
             obj->unkA7 = 0;
         } else {

@@ -1,7 +1,7 @@
 #include "common.h"
 
-extern void *D_8013104C[];
-extern void *D_80131140[];
+extern void *x10_subtypeAnims[];
+extern void *x10_actorAnimsB[];
 
 /* Raise and lower the parent, stretching its lower corners and testing for a bounce. */
 void x10_RaiseLowerParentStretchingLower(Obj *obj) {
@@ -52,7 +52,7 @@ void x10_RaiseLowerParentStretchingLower(Obj *obj) {
             obj->timer2 = 0;
             obj->velY = 0;
             obj->velY2 = 48;
-            obj->anim = D_8013104C[3];
+            obj->anim = x10_subtypeAnims[3];
         }
         switch (obj->dirFlags) {
         case 1:
@@ -81,7 +81,7 @@ void x10_RaiseLowerParentStretchingLower(Obj *obj) {
         bl->y -= obj->velY >> 10;
         br->y -= obj->velY >> 10;
         if (obj->velY >= 512) {
-            obj->anim = D_8013104C[obj->subtype];
+            obj->anim = x10_subtypeAnims[obj->subtype];
         }
         if (obj->originY - obj->y.h.i <= 24) {
             obj->substate2 = 3;
@@ -430,7 +430,7 @@ void x10_SwingPlayerThreePartsLower(Obj *obj) {
     case 4:
         switch (obj->subtype) {
         case 0:
-            obj->anim = D_8013104C[0];
+            obj->anim = x10_subtypeAnims[0];
             obj->rot = 0;
             obj->drawMode = 2;
             break;
@@ -477,7 +477,7 @@ void x10_InitThreeSubtypesSaveChilds(Obj *obj) {
     obj->rotX = 0;
     {
         s32 model = sp_StageSpriteModels[0];
-        void *anim = D_80131140[0];
+        void *anim = x10_actorAnimsB[0];
         obj->model = model;
         obj->anim = anim;
     }
@@ -575,7 +575,7 @@ void x10_StartPlayerEvent13Release(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->depth = -7;
-        obj->anim = D_80131140[1];
+        obj->anim = x10_actorAnimsB[1];
         Anim_ReloadCountdown(obj);
         obj->rot = 0;
         obj->substate2++;
@@ -889,7 +889,7 @@ void x10_DispatchWaveMovePlayerEvent(Obj *obj) {
 #ifdef VERSION_JP
             if (obj->substate2 == 0) {
                 obj->depth = -7;
-                obj->anim = D_80131140[1];
+                obj->anim = x10_actorAnimsB[1];
                 Anim_ReloadCountdown(obj);
                 obj->rot = 0;
                 obj->substate2++;
@@ -902,7 +902,7 @@ void x10_DispatchWaveMovePlayerEvent(Obj *obj) {
         case 1:
         case 2:
             if (obj->substate2 == 0) {
-                obj->anim = D_80131140[1];
+                obj->anim = x10_actorAnimsB[1];
                 Anim_ReloadCountdown(obj);
 #ifdef VERSION_JP
                 if (D_8009C217 == 1 && !D_8009C41C) {

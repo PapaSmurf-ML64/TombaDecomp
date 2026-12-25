@@ -67,7 +67,7 @@ the associated count. It omits the tens digit for values below ten.
 green tile behind the selection.
 
 `dspsub3_ReserveMenuTextList` uses the first available list in `g_TextListHeaders` and
-sets up the fixed text object at `D_800FFD88`. It returns a null
+sets up the fixed text object at `dspsub3_textObjState`. It returns a null
 pointer when all four lists are in use.
 
 `dspsub3_TextUpdate` advances the message as its timer runs down. Commands can

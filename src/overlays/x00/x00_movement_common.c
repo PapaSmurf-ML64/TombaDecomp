@@ -953,9 +953,9 @@ void common_AdjustVertSpeedDownPad(Obj *o) {
 #endif
 }
 
-extern u16 D_80114C74[][6];
-extern s16 D_80114C78[][6];
-extern void **D_80114C7C[][3];
+extern u16 common_stagePropTpages[][6];
+extern s16 common_stagePropTexSlots[][6];
+extern void **common_stagePropAnims[][3];
 
 /* Initialize collision bounds, model, animation and variant state. */
 void common_InitBoundsModelVariant(Obj *o) {
@@ -967,9 +967,9 @@ void common_InitBoundsModelVariant(Obj *o) {
     o->boxW = 64;
     o->boxHalfH = 30;
     o->boxH = 60;
-    o->tpage = D_80114C74[o->subtype][0];
-    o->model = sp_TexSlots[D_80114C78[o->subtype][0]];
-    o->anim = D_80114C7C[o->subtype][0][o->variant];
+    o->tpage = common_stagePropTpages[o->subtype][0];
+    o->model = sp_TexSlots[common_stagePropTexSlots[o->subtype][0]];
+    o->anim = common_stagePropAnims[o->subtype][0][o->variant];
     Anim_ReloadCountdown(o);
     o->drawMode = 13;
     do {
@@ -999,7 +999,7 @@ void common_InitBoundsModelVariant(Obj *o) {
 void common_FadeOffsetPlayerEffect(Obj *o) {
     switch (o->substate2) {
     case 0:
-        o->anim = D_80114C7C[o->subtype][0][o->variant];
+        o->anim = common_stagePropAnims[o->subtype][0][o->variant];
         Anim_ReloadCountdown(o);
         o->timer = 180;
         o->unkA5 = 1;
@@ -1035,7 +1035,7 @@ void common_FadeOffsetPlayerEffect(Obj *o) {
 void common_FadePlayerEffect(Obj *o) {
     switch (o->substate2) {
     case 0:
-        o->anim = D_80114C7C[o->subtype][0][o->variant];
+        o->anim = common_stagePropAnims[o->subtype][0][o->variant];
         Anim_ReloadCountdown(o);
         o->unkA5 = 1;
         o->rotY = 0;
@@ -1152,9 +1152,9 @@ void common_StageHook0_4_10(void) {
     }
 }
 
-extern u8 D_80114DA8[][6];
-extern u8 *D_8011508C[];
-extern s16 D_801150C0[][2], D_801150C2[][2];
+extern u8 common_scriptItemDescs[][6];
+extern u8 *common_spawnItemLists[];
+extern s16 common_spawnItemVelX[][2], common_spawnItemVelY[][2];
 extern u8 D_8009C420;
 
 /* Spawn one object or a list at the actor position, choosing special entries by chance or flags. */
@@ -1167,21 +1167,21 @@ void common_SpawnActorOrList(Obj *o) {
     pos[1] = o->xRef->h.i;
     pos[3] = o->y.h.i;
     pos[5] = o->xRef2->h.i;
-    entry = D_80114DA8[o->scriptControl];
+    entry = common_scriptItemDescs[o->scriptControl];
     if (*entry == 255) {
-        list = D_8011508C[entry[1]];
+        list = common_spawnItemLists[entry[1]];
         for (i = 0; *list != 255; i++, list += 6)
-            Obj_SpawnClass4Kind9(list, pos, D_801150C0[i][0], D_801150C2[i][0], (u8 *)o);
+            Obj_SpawnClass4Kind9(list, pos, common_spawnItemVelX[i][0], common_spawnItemVelY[i][0], (u8 *)o);
     } else if (*entry == 254) {
         switch (entry[1]) {
         case 0:
             /* Keep the comparison signed after masking the random roll. */
             if ((s16)(Rand() & 7) < 4) {
-                Obj_SpawnClass4Kind9(D_8011508C[1], pos, 0, -1024, (u8 *)o);
+                Obj_SpawnClass4Kind9(common_spawnItemLists[1], pos, 0, -1024, (u8 *)o);
             } else {
-                list = D_8011508C[0];
+                list = common_spawnItemLists[0];
                 for (i = 0; *list != 255; i++, list += 6)
-                    Obj_SpawnClass4Kind9(list, pos, D_801150C0[i][0], D_801150C2[i][0], (u8 *)o);
+                    Obj_SpawnClass4Kind9(list, pos, common_spawnItemVelX[i][0], common_spawnItemVelY[i][0], (u8 *)o);
             }
             break;
         case 1:
@@ -1190,15 +1190,15 @@ void common_SpawnActorOrList(Obj *o) {
 #else
             if (g_EvAHungryMonkey == 255)
 #endif
-                Obj_SpawnClass4Kind9(D_8011508C[8], pos, 0, -1024, (u8 *)o);
+                Obj_SpawnClass4Kind9(common_spawnItemLists[8], pos, 0, -1024, (u8 *)o);
             else
-                Obj_SpawnClass4Kind9(D_8011508C[7], pos, 0, -1024, (u8 *)o);
+                Obj_SpawnClass4Kind9(common_spawnItemLists[7], pos, 0, -1024, (u8 *)o);
             break;
         case 2:
             if (!D_8009C420)
-                Obj_SpawnClass4Kind9(D_8011508C[9], pos, 0, -1024, (u8 *)o);
+                Obj_SpawnClass4Kind9(common_spawnItemLists[9], pos, 0, -1024, (u8 *)o);
             else
-                Obj_SpawnClass4Kind9(D_8011508C[10], pos, 0, -1024, (u8 *)o);
+                Obj_SpawnClass4Kind9(common_spawnItemLists[10], pos, 0, -1024, (u8 *)o);
             break;
         }
     } else {
@@ -1328,7 +1328,7 @@ void common_FollowParentUntilRelease(Obj *o) {
 }
 
 void common_BurstFiveDebris(Obj *, s16, s16, s16);
-extern u8 D_80114E4A[];
+extern u8 common_pairItemDesc[];
 
 /* Carry the player with the parent, then spawn two effects and start falling. */
 void common_CarryPlayerThenFall(Obj *o) {
@@ -1355,8 +1355,8 @@ void common_CarryPlayerThenFall(Obj *o) {
         pos[1] = o->xRef->h.i;
         pos[3] = o->y.h.i;
         pos[5] = o->xRef2->h.i;
-        Obj_SpawnClass4Kind9(D_80114E4A, pos, -64, -1024, (u8 *)o);
-        Obj_SpawnClass4Kind9(D_80114E4A, pos, 64, -1024, (u8 *)o);
+        Obj_SpawnClass4Kind9(common_pairItemDesc, pos, -64, -1024, (u8 *)o);
+        Obj_SpawnClass4Kind9(common_pairItemDesc, pos, 64, -1024, (u8 *)o);
         o->substate = 3;
         /* Keep the timer and state stores in order before the stage check. */
         ((volatile Obj *)o)->timer = 10;
@@ -1435,7 +1435,7 @@ void common_DebrisFall(Obj *o) {
     }
 }
 
-extern u8 D_80115078[][6];
+extern u8 common_splitItemDescs[][6];
 
 /* Drop under gravity, launch a pair of objects and switch to the stage animation. */
 void common_DropLaunchPairStageAnim(Obj *o) {
@@ -1449,8 +1449,8 @@ void common_DropLaunchPairStageAnim(Obj *o) {
         Coll_ProbeSideA((u8 *)o, o->xRef->h.i, o->y.h.i + 16);
         break;
     case 1:
-        Obj_SpawnClass4Kind9(D_80115078[0], (s16 *)&o->x, -64, -1024, (u8 *)o);
-        Obj_SpawnClass4Kind9(D_80115078[1], (s16 *)&o->x, 64, -1024, (u8 *)o);
+        Obj_SpawnClass4Kind9(common_splitItemDescs[0], (s16 *)&o->x, -64, -1024, (u8 *)o);
+        Obj_SpawnClass4Kind9(common_splitItemDescs[1], (s16 *)&o->x, 64, -1024, (u8 *)o);
         o->substate = 3;
         /* Keep the timer store ahead of the stage lookup. */
         *(s16 *)((u8 *)o + 32) = 10;
@@ -1899,8 +1899,8 @@ void common_InitStageAnimSet(Obj *o) {
     }
 }
 
-extern u8 D_80114DA4[], D_80114D68[];
-extern void (*D_801150E0[])(Obj *), (*D_801150FC[])(Obj *), (*D_80115118[])(Obj *);
+extern u8 common_variantItemTpages[], common_stageItemTpages[];
+extern void (*common_itemInitHandlers[])(Obj *), (*common_itemUpdateHandlers[])(Obj *), (*common_itemPostHandlers[])(Obj *);
 
 /* Select stage graphics and dimensions, then dispatch by state and subtype. */
 void common_SelectStageGfxDispatch(Obj *o) {
@@ -1926,12 +1926,12 @@ void common_SelectStageGfxDispatch(Obj *o) {
             o->model = sp_StageSpriteModels[3];
         } else {
             if (*stage == 1 && g_Area < 2)
-                o->tpage = D_80114DA4[o->variant & 0x7F];
+                o->tpage = common_variantItemTpages[o->variant & 0x7F];
             else {
                 /* Keep the subtype in v1 while scaling the stage in v0. */
                 register s32 index asm("v1");
                 index = (o->variant & 0x7F);
-                o->tpage = D_80114D68[index + g_Stage * 4];
+                o->tpage = common_stageItemTpages[index + g_Stage * 4];
             }
             o->model = sp_StageSpriteModels[0];
         }
@@ -1956,13 +1956,13 @@ void common_SelectStageGfxDispatch(Obj *o) {
         else
             o->anim = common_stageEffectAnims[g_Stage * 4 + (o->variant & 0x7F)][0];
         Anim_ReloadCountdown(o);
-        D_801150E0[o->subtype](o);
+        common_itemInitHandlers[o->subtype](o);
         break;
     case 1:
-        D_801150FC[o->subtype](o);
+        common_itemUpdateHandlers[o->subtype](o);
         break;
     case 2:
-        D_80115118[o->subtype](o);
+        common_itemPostHandlers[o->subtype](o);
         break;
     case 3:
         Actor_FreeEnemy(o);
@@ -1970,11 +1970,11 @@ void common_SelectStageGfxDispatch(Obj *o) {
     }
 }
 
-extern void **D_80115140[];
+extern void **common_itemAnims[];
 
 /* Probably: select animation 0x74 from the per-type table and start it with 0x76. */
 void common_StartAnimFromTypeTable(Obj *o) {
-    o->anim = D_80115140[o->subtype * 4][o->animIndex];
+    o->anim = common_itemAnims[o->subtype * 4][o->animIndex];
     Anim_Step(o, o->animStartFrame);
 }
 
@@ -2394,8 +2394,8 @@ void common_RunTimerEffectUnlessSub5(Obj *o) {
     }
 }
 
-extern s16 D_80115134[][8], D_80115136[][8], D_80115138[][8];
-extern s16 D_8011513A[][8], D_8011513C[][8], D_8011513E[][8];
+extern s16 common_itemBoxHalfW[][8], common_itemBoxW[][8], common_itemBoxHalfH[][8];
+extern s16 common_itemBoxH[][8], common_itemTpage[][8], common_itemTexSlot[][8];
 void common_KeepPlayerOutDispatch(Obj *);
 
 /* Load the subtype bounds and animation, then dispatch updates by state. */
@@ -2404,13 +2404,13 @@ void common_InitSubtypeBoundsDispatch(Obj *o) {
 
     switch (o->state) {
     case 0:
-        o->boxHalfW = D_80115134[o->subtype][0];
-        o->boxW = D_80115136[o->subtype][0];
-        o->boxHalfH = D_80115138[o->subtype][0];
-        o->boxH = D_8011513A[o->subtype][0];
-        o->tpage = D_8011513C[o->subtype][0];
-        o->model = sp_TexSlots[D_8011513E[o->subtype][0]];
-        o->anim = D_80115140[o->subtype * 4][o->animIndex];
+        o->boxHalfW = common_itemBoxHalfW[o->subtype][0];
+        o->boxW = common_itemBoxW[o->subtype][0];
+        o->boxHalfH = common_itemBoxHalfH[o->subtype][0];
+        o->boxH = common_itemBoxH[o->subtype][0];
+        o->tpage = common_itemTpage[o->subtype][0];
+        o->model = sp_TexSlots[common_itemTexSlot[o->subtype][0]];
+        o->anim = common_itemAnims[o->subtype * 4][o->animIndex];
         Anim_Step(o, o->animStartFrame);
         o->drawMode = 2;
         o->rot = 0;

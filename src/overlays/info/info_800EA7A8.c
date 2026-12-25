@@ -262,7 +262,7 @@ void info_MapBuildGrid(Obj *obj) {
     }
 }
 
-extern u8 *D_800EDAE8;
+extern u8 *info_textBuf;
 
 /* Scroll the map, refresh both texture pages and select the brightness. */
 void info_MapScroll(Obj *obj) {
@@ -278,21 +278,21 @@ void info_MapScroll(Obj *obj) {
     obj->y.h.i = 31 - ((sp_ViewY[0] - 240) & 31);
     info_MapBuildGrid(obj);
 
-    buf = D_800EDAE8;
+    buf = info_textBuf;
     info_MapCopyLayer(0, (u32 *)buf);
     Gfx_LoadImageXYWH(buf, 768, 0, 128, 256);
     DrawSync(0);
-    buf = D_800EDAE8;
+    buf = info_textBuf;
     info_MapCopyLayer(1, (u32 *)buf);
     Gfx_LoadImageXYWH(buf, 896, 0, 64, 256);
 #ifdef VERSION_EU
-    buf = D_800EDAE8;
+    buf = info_textBuf;
     info_MapCopyLayer(2, (u32 *)buf);
     Gfx_LoadImageXYWH(buf, 64, 0, 64, 32);
-    buf = D_800EDAE8;
+    buf = info_textBuf;
     info_MapCopyLayer(3, (u32 *)buf);
     Gfx_LoadImageXYWH(buf, 64, 32, 64, 32);
-    buf = D_800EDAE8;
+    buf = info_textBuf;
     info_MapCopyLayer(4, (u32 *)buf);
     Gfx_LoadImageXYWH(buf, 64, 64, 64, 32);
 #endif

@@ -179,3 +179,5 @@ info3_areaBounds = 0x800EE00C;
 info3_mapCellFlags = 0x800EE044;
 info3_animSets = 0x800EE0B0;
 info3_objBoxes = 0x800EE0A8;
+info3_rewardItems = 0x800EE048;
+info3_variantAnims = 0x800F0780;

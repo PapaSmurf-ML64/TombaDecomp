@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern void *D_8011EF08[];
+extern void *x02_subtypeAnimsB[];
 void x02_AdvanceObjEventFlagsAnim(Obj *obj);
 
 /* Set a subtype-specific delay and update motion until the object closes. */
@@ -16,7 +16,7 @@ void x02_SetSubtypeSpecificDelayUpdate(Obj *obj) {
         obj->tpage = 7;
         obj->renderFlags = 0;
         obj->model = sp_TexSlots[2];
-        obj->anim = D_8011EF08[obj->subtype];
+        obj->anim = x02_subtypeAnimsB[obj->subtype];
         Anim_ReloadCountdown(obj);
         if (obj->subtype >= 4) {
             obj->dirFlags = 1;

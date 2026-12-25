@@ -179,7 +179,7 @@ s32 x14_SpawnBossVortex(Obj *obj) {
     return z;
 }
 
-extern void *D_80129344[];
+extern void *x14_subtypeAnims[];
 
 /* Draw the player toward the object, spin and lift them, then release. */
 void x14_DrawPlayerTowardObjSpin(Obj *obj) {
@@ -212,7 +212,7 @@ void x14_DrawPlayerTowardObjSpin(Obj *obj) {
         obj->rotY = 0;
         obj->rot = 0;
         obj->model = sp_ExtraSpriteModels[0];
-        obj->anim = D_80129344[obj->subtype];
+        obj->anim = x14_subtypeAnims[obj->subtype];
         Anim_ReloadCountdown(obj);
         /* Scalar stores keep both timers and speed ahead of the area lookup. */
         *(s16 *)((u8 *)obj + 0x20) = 20;

@@ -2043,7 +2043,7 @@ typedef struct {
 
 extern void *D_8013A428, *D_801340D0;
 extern u16 D_801301BC[];
-extern X04OffsetFrame D_801301C4[];
+extern X04OffsetFrame x04_offsetFrames[];
 
 /* Follow a linked object with a fixed offset or a timed sequence of offsets. */
 void x04_FollowLinkedObjFixedOffset(Obj *obj) {
@@ -2098,7 +2098,7 @@ void x04_FollowLinkedObjFixedOffset(Obj *obj) {
         case 1:
 #ifdef VERSION_EU
         {
-            X04OffsetFrame *table = D_801301C4;
+            X04OffsetFrame *table = x04_offsetFrames;
 
             frame = &table[(u16)obj->unkB8];
             obj->xRef->h.i = child->xRef->h.i + frame->x;
@@ -2150,18 +2150,18 @@ void x04_FollowLinkedObjFixedOffset(Obj *obj) {
             switch (obj->substate) {
             case 0:
                 obj->unkB8 = D_801301BC[(u16)child->unkB8];
-                obj->timer2 = D_801301C4[(u16)obj->unkB8].duration;
+                obj->timer2 = x04_offsetFrames[(u16)obj->unkB8].duration;
                 obj->substate++;
                 /* fall through */
             case 1:
-                frame = &D_801301C4[(u16)obj->unkB8];
+                frame = &x04_offsetFrames[(u16)obj->unkB8];
                 if (frame->duration == -2) {
                     obj->unkB8--;
-                    frame = &D_801301C4[(u16)obj->unkB8];
+                    frame = &x04_offsetFrames[(u16)obj->unkB8];
                 }
                 if (frame->duration == -1) {
                     obj->unkB8 = D_801301BC[(u16)child->unkB8];
-                    frame = &D_801301C4[(u16)obj->unkB8];
+                    frame = &x04_offsetFrames[(u16)obj->unkB8];
                 }
                 if (--obj->timer2 == 0) {
                     obj->unkB8++;
@@ -2210,7 +2210,7 @@ void x04_SpawnStageItemEffect(Obj *parent, s16 *position, s32 variant) {
 
 /* The overlay exports the slot bytes but lacks the corresponding array bases. */
 extern u8 D_800B07D5, D_800B07D1;
-extern void *D_80134090;
+extern void *x04_actorAnimB;
 s32 rcos(s32 angle);
 
 /* Start a horizontally oscillating sprite for item 0x7E and reset the slot 1 counters. */
@@ -2237,7 +2237,7 @@ void x04_StartOscSpriteItem7E(Obj *obj) {
                 obj->boxH = 16;
                 obj->tpage = 9;
                 obj->clut = 0x7A0E;
-                obj->anim = D_80134090;
+                obj->anim = x04_actorAnimB;
                 obj->model = sp_StageSpriteModels[0];
                 obj->originX = obj->x.h.i;
                 obj->timer2 = 0;

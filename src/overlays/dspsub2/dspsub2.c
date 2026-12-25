@@ -80,7 +80,7 @@ typedef struct {
     u8 tail[12];
 } CardEntry;
 
-extern char *D_800EC1D4[], *D_800EC194[];
+extern char *dspsub2_cardDevPrefixes[], *D_800EC194[];
 extern char dspsub2_cardScanPattern[], D_800E741C[], D_800E7420[];
 #ifdef VERSION_JP
 extern char D_800E9BA0[];
@@ -88,7 +88,7 @@ extern char D_800E9BA0[];
 extern s16 sp_CardSlotIdx;
 extern char *D_800F6B4C[];
 #endif
-extern u16 D_800F5C88[], D_800F5C8A;
+extern u16 dspsub2_cardReadBuf[], D_800F5C8A;
 extern u8 D_800F5CA8, D_800F5C9B;
 extern s32 D_800F5C94, D_800F5C90;
 char *strcpy(char *, const char *);
@@ -121,7 +121,7 @@ s32 dspsub2_CardScanFiles(CardState *card, s32 channel) {
 #endif
         scan.used[i] = 0;
     }
-    strcpy(dspsub2_cardScanPattern, D_800EC1D4[channel]);
+    strcpy(dspsub2_cardScanPattern, dspsub2_cardDevPrefixes[channel]);
     strcat(dspsub2_cardScanPattern, D_800E741C);
     if (func_8005B4CC(dspsub2_cardScanPattern, &scan.entry) == &scan.entry) {
         do {
@@ -132,18 +132,18 @@ s32 dspsub2_CardScanFiles(CardState *card, s32 channel) {
 #else
             if (strstr(scan.entry.name, D_800E7420)) {
 #endif
-                strcpy(dspsub2_cardScanPattern, D_800EC1D4[channel]);
+                strcpy(dspsub2_cardScanPattern, dspsub2_cardDevPrefixes[channel]);
                 strncat(dspsub2_cardScanPattern, scan.entry.name, 20);
                 card->slots[block] = 1;
                 strncpy(card->names[block], scan.entry.name, 20);
-                dspsub2_CardReadFile(dspsub2_cardScanPattern, D_800F5C88, 512, 128);
+                dspsub2_CardReadFile(dspsub2_cardScanPattern, dspsub2_cardReadBuf, 512, 128);
 #ifdef VERSION_JP
                 summary = &dspsub2_cardSlotSummaries[0][block];
 #else
                 summary = &dspsub2_cardSlotSummaries[channel][block];
 #endif
                 /* Scalar stores keep the reads interleaved with the summary writes. */
-                *(s16 *)((u8 *)summary + 2) = D_800F5C88[0];
+                *(s16 *)((u8 *)summary + 2) = dspsub2_cardReadBuf[0];
                 *(s16 *)((u8 *)summary + 4) = D_800F5C8A;
                 *(s16 *)((u8 *)summary + 18) = D_800F5CA8;
                 *(s32 *)((u8 *)summary + 8) = D_800F5C94;

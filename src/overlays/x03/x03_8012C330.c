@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern void *D_80138D70, *D_80138D74, *D_80138D78;
+extern void *x03_actorAnimA, *D_80138D74, *D_80138D78;
 
 /* Sequence three effects, award item 20 if missing, then release the player and move left. */
 void x03_SeqThreeEffectsAwardItem(Obj *obj) {
@@ -10,7 +10,7 @@ void x03_SeqThreeEffectsAwardItem(Obj *obj) {
     case 0:
         Obj_SetFacingByX(obj);
         *(s16 *)&obj->actionId = 5;
-        obj->anim = D_80138D70;
+        obj->anim = x03_actorAnimA;
         Anim_ReloadCountdown(obj);
         obj->parent = Text_CreateDefault(6, 7, &pos);
         obj->substate2++;
@@ -179,7 +179,7 @@ void x03_InitActorDispatchEventPhase(Obj *obj) {
                     Obj_SetFacingByX(obj);
                     *(s16 *)&obj->actionId = 5;
                     obj->substate2++;
-                    obj->anim = D_80138D70;
+                    obj->anim = x03_actorAnimA;
                     Anim_ReloadCountdown(obj);
                     D_8009C26B = 2;
                     obj->parent = Text_CreateDefault(6, 4, &pos);

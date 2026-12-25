@@ -2230,8 +2230,8 @@ void x14_ChooseVisDestPlayDeparture(Obj *obj) {
 
 extern u8 D_8012500C[];
 extern u8 D_80124FFC[];
-extern u8 D_80124FEC[];
-extern void (*D_8012501C[])(Obj *);
+extern u8 x14_randChanceTable[];
+extern void (*x14_areaHandlers[])(Obj *);
 extern u16 D_80125154[];
 
 /* Face the camera and cycle the area-seven actions or wait for the next choice. */
@@ -2251,7 +2251,7 @@ void x14_FaceCamCycleAreaSeven(Obj *obj) {
             } else if (obj->animSelect < 3600) {
                 table = D_80124FFC;
             } else {
-                table = D_80124FEC;
+                table = x14_randChanceTable;
             }
             if (!table[Rand() & 15]) {
                 obj->substate++;
@@ -2274,7 +2274,7 @@ void x14_FaceCamCycleAreaSeven(Obj *obj) {
                 if (work[6] > work[8] - 1) work[6] = 0;
                 work[1] = D_80125154[work[6]];
                 work[6]++;
-            } else if (D_80124FEC[Rand() & 15]) {
+            } else if (x14_randChanceTable[Rand() & 15]) {
                 work[1] = 7;
             } else {
                 obj->substate2 = 2;
@@ -2290,7 +2290,7 @@ void x14_FaceCamCycleAreaSeven(Obj *obj) {
 #ifndef VERSION_JP
         if (g_PlayerControlMode == 3) break;
 #endif
-        D_8012501C[work[1]](obj);
+        x14_areaHandlers[work[1]](obj);
         if (work[1] == 7 || *(s16 *)&obj->actionId != 18) break;
         if (g_Area != 7) {
             selected = 0;
@@ -2354,7 +2354,7 @@ void x14_ChooseActionFaceCamRun(Obj *obj) {
         } else if (obj->animSelect < 3600) {
             table = D_80124FFC;
         } else {
-            table = D_80124FEC;
+            table = x14_randChanceTable;
         }
         if (!table[Rand() & 15]) {
             obj->substate++;
@@ -2374,10 +2374,10 @@ void x14_ChooseActionFaceCamRun(Obj *obj) {
         /* fall through */
     case 1:
 #ifdef VERSION_JP
-        D_8012501C[g_Area](obj);
+        x14_areaHandlers[g_Area](obj);
 #else
         if (g_PlayerControlMode != 3) {
-            D_8012501C[g_Area](obj);
+            x14_areaHandlers[g_Area](obj);
         }
 #endif
         break;

@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern void *D_8012CEA0[];
+extern void *x09_variantAnims[];
 
 /* Select the sprite by subtype, then animate it relative to the camera. */
 void x09_SelectSpriteSubtypeAnimRel(Obj *obj) {
@@ -25,14 +25,14 @@ void x09_SelectSpriteSubtypeAnimRel(Obj *obj) {
             obj->tpage = 6;
             obj->z.h.i = 200;
             obj->depth = 2;
-            obj->anim = D_8012CEA0[obj->variant];
+            obj->anim = x09_variantAnims[obj->variant];
             break;
         case 5:
             obj->renderFlags = 1;
             obj->tpage = 4;
             obj->z.h.i = -100;
             obj->depth = 2;
-            obj->anim = D_8012CEA0[obj->variant];
+            obj->anim = x09_variantAnims[obj->variant];
             break;
         case 6:
             obj->renderFlags = 1;
@@ -45,7 +45,7 @@ void x09_SelectSpriteSubtypeAnimRel(Obj *obj) {
                 obj->originX = 152;
             }
             obj->depth = 2;
-            obj->anim = D_8012CEA0[obj->variant];
+            obj->anim = x09_variantAnims[obj->variant];
             break;
         case 7:
         case 8:
@@ -53,7 +53,7 @@ void x09_SelectSpriteSubtypeAnimRel(Obj *obj) {
             obj->tpage = 6;
             obj->z.h.i = 200;
             obj->depth = 2;
-            obj->anim = D_8012CEA0[obj->variant];
+            obj->anim = x09_variantAnims[obj->variant];
             break;
         case 9:
             obj->renderFlags = 1;
@@ -61,7 +61,7 @@ void x09_SelectSpriteSubtypeAnimRel(Obj *obj) {
             obj->z.h.i = 100;
             obj->depth = -18;
             obj->clut = GetClut(128, 510);
-            obj->anim = D_8012CEA0[obj->variant];
+            obj->anim = x09_variantAnims[obj->variant];
             break;
         }
         obj->model = sp_TexSlots[3];

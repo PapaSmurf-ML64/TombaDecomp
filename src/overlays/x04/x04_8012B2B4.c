@@ -2,7 +2,7 @@
 
 extern u8 D_8009C295;
 
-extern void *D_80134A54, *D_80134A5C, *x04_effectAnimA, *x04_effectAnimB;
+extern void *x04_effectAnimC, *x04_effectAnimD, *x04_effectAnimA, *x04_effectAnimB;
 
 /* Select contact event 9 or 10. */
 void x04_SelectContactEvent910(Obj *obj) {
@@ -33,7 +33,7 @@ void x04_SelectContactEvent910(Obj *obj) {
                 *(u16 *)((u8 *)obj + 0xAC) = 2;
                 *(volatile u16 *)&obj->dirFlags = contact & 1;
             }
-            obj->anim = D_80134A5C;
+            obj->anim = x04_effectAnimD;
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -52,7 +52,7 @@ void x04_SelectContactEvent910(Obj *obj) {
                 *(u16 *)((u8 *)obj + 0xAC) = 2;
                 *(volatile u16 *)&obj->dirFlags = contact & 1;
             }
-            obj->anim = D_80134A5C;
+            obj->anim = x04_effectAnimD;
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -68,7 +68,7 @@ void x04_SelectContactEvent910(Obj *obj) {
             g_Player.substate2 = 0;
             obj->substate2 = 0;
             *(s16 *)&obj->actionId = 0;
-            obj->anim = D_80134A54;
+            obj->anim = x04_effectAnimC;
         }
         break;
     }
@@ -192,7 +192,7 @@ void x04_SelectContactEvent78(Obj *obj) {
                 *(u16 *)((u8 *)obj + 0xAC) = 2;
                 *(volatile u16 *)&obj->dirFlags = contact & 1;
             }
-            obj->anim = D_80134A5C;
+            obj->anim = x04_effectAnimD;
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -211,7 +211,7 @@ void x04_SelectContactEvent78(Obj *obj) {
                 *(u16 *)((u8 *)obj + 0xAC) = 2;
                 *(volatile u16 *)&obj->dirFlags = contact & 1;
             }
-            obj->anim = D_80134A5C;
+            obj->anim = x04_effectAnimD;
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -226,7 +226,7 @@ void x04_SelectContactEvent78(Obj *obj) {
             g_Player.substate = 0;
             g_Player.substate2 = 0;
             *(s16 *)&obj->actionId = 0;
-            obj->anim = D_80134A54;
+            obj->anim = x04_effectAnimC;
             obj->substate2 = 0;
         }
         break;
@@ -332,7 +332,7 @@ void x04_RunEvent6OnContact(Obj *obj) {
             *(u16 *)((u8 *)obj + 0xAC) = 2;
             *(volatile u16 *)&obj->dirFlags = contact & 1;
         }
-        obj->anim = D_80134A5C;
+        obj->anim = x04_effectAnimD;
         Anim_ReloadCountdown(obj);
         break;
     case 2:
@@ -345,7 +345,7 @@ void x04_RunEvent6OnContact(Obj *obj) {
             g_Player.substate = 0;
             g_Player.substate2 = 0;
             *(u16 *)((u8 *)obj + 0xAC) = 0;
-            obj->anim = D_80134A54;
+            obj->anim = x04_effectAnimC;
             obj->substate2 = 0;
         }
         break;
@@ -793,7 +793,7 @@ void x04_SetUpOneFourAppearances(Obj *obj) {
             obj->renderFlags = 1;
             *(s16 *)((u8 *)obj + 8) = GetClut(288, 480);
             *(u16 *)((u8 *)obj + 0xAC) = 0;
-            obj->anim = D_80134A54;
+            obj->anim = x04_effectAnimC;
             break;
         case 1:
             obj->boxHalfW = 6;
@@ -1554,11 +1554,11 @@ typedef struct {
     s16 priority;
 } SpawnData;
 
-extern SpawnData D_80130704[];
+extern SpawnData x04_spawnData[];
 
 /* Spawn at the configured position or start at the player with a target position. */
 void x04_SpawnCfgPosStartPlayer(s16 index, s16 fixed) {
-    SpawnData *data = &D_80130704[index];
+    SpawnData *data = &x04_spawnData[index];
     Obj *obj = Actor_AllocEnemy();
 
     if (obj != NULL) {
@@ -1606,7 +1606,7 @@ void x04_SpawnBaseObjOneFixed(Obj *parent) {
     }
     for (i = 0; i < 5; i++) {
         if (D_8009C28C[i]) {
-            SpawnData *data = &D_80130704[i];
+            SpawnData *data = &x04_spawnData[i];
             Obj *child = Actor_AllocEnemy();
 
             if (child != NULL) {
@@ -1641,7 +1641,7 @@ void x04_SpawnObjPlayerWaitStop(Obj *obj) {
                 break;
             }
             if ((item & 255) >= 0x2E) {
-                SpawnData *data = &D_80130704[index];
+                SpawnData *data = &x04_spawnData[index];
                 Obj *child = Actor_AllocEnemy();
 
                 if (child != NULL) {
@@ -2053,7 +2053,7 @@ void x04_InitUpdateReleaseActorLifecycle2(Obj *obj) {
     }
 }
 
-extern SAnimSet D_80130770[];
+extern SAnimSet x04_animSets[];
 extern u8 g_EvTakeOut, D_8009C332, D_8009C4A6;
 
 /* Run the contact event and optional follow-up, then bounce until the actor leaves. */
@@ -2076,7 +2076,7 @@ void x04_RunContactEventFollowUp(Obj *obj) {
             /* Scalar accesses keep the facing changes between flag updates. */
             *(u16 *)obj->padBC = *(u16 *)((u8 *)obj + 0x2E);
             obj->dirFlags = obj->onFlaggedCell & 1;
-            obj->anim = D_80130770[obj->subtype].anims[1];
+            obj->anim = x04_animSets[obj->subtype].anims[1];
             Anim_ReloadCountdown(obj);
             if (g_EvTakeOut == 1) {
 #ifdef VERSION_JP
@@ -2099,7 +2099,7 @@ void x04_RunContactEventFollowUp(Obj *obj) {
         Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            obj->anim = D_80130770[obj->subtype].anims[0];
+            obj->anim = x04_animSets[obj->subtype].anims[0];
             Anim_ReloadCountdown(obj);
             obj->dirFlags = 1;
             obj->velX2 = -0x180;
@@ -2122,7 +2122,7 @@ void x04_RunContactEventFollowUp(Obj *obj) {
         obj->y.w += obj->velY2 * 256;
         obj->velY2 += 0x40;
         if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i)) {
-            obj->anim = D_80130770[obj->subtype].anims[0];
+            obj->anim = x04_animSets[obj->subtype].anims[0];
             Anim_ReloadCountdown(obj);
             obj->velX2 = -0x180;
             obj->velY2 = -0x600;
@@ -2155,7 +2155,7 @@ void x04_RunContactEventFollowUp(Obj *obj) {
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             if (!D_8009C4A6) {
-                obj->anim = D_80130770[obj->subtype].anims[0];
+                obj->anim = x04_animSets[obj->subtype].anims[0];
                 Anim_ReloadCountdown(obj);
                 pos = *(SPos *)&obj->x;
 #ifdef VERSION_JP
@@ -2165,7 +2165,7 @@ void x04_RunContactEventFollowUp(Obj *obj) {
 #endif
                 obj->substate2 = 11;
             } else {
-                obj->anim = D_80130770[obj->subtype].anims[0];
+                obj->anim = x04_animSets[obj->subtype].anims[0];
                 Anim_ReloadCountdown(obj);
                 pos = *(SPos *)&obj->x;
 #ifdef VERSION_JP

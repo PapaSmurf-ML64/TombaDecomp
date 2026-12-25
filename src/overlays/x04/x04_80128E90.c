@@ -375,7 +375,7 @@ void x04_RunTriggerObjsInitializationUpdate(Obj *obj) {
     }
 }
 
-extern void *D_80133FEC;
+extern void *x04_actorAnimA;
 
 /* Follow the player, constrain movement at the area boundaries and run event 10. */
 void x04_FollowPlayerConstrainMoveArea(Obj *obj) {
@@ -394,7 +394,7 @@ void x04_FollowPlayerConstrainMoveArea(Obj *obj) {
         obj->dispatchList |= 0x80;
         offset = g_PlayerFrameOffsets + g_PlayerFrameToPose[*(u16 *)g_Player.anim];
 
-        obj->anim = D_80133FEC;
+        obj->anim = x04_actorAnimA;
         if (obj->dirFlags & 1) {
             angle = g_Player.rot + 128;
             angle -= offset->angle;
@@ -557,7 +557,7 @@ void x04_FollowPlayerConstrainMoveArea(Obj *obj) {
         if (offset->frame < 2 && !(Rand() & 3)) {
             offset->frame = Rand() & 1;
         }
-        obj->anim = D_80133FEC;
+        obj->anim = x04_actorAnimA;
         if (obj->dirFlags & 1) {
             angle = g_Player.rot + 128;
             angle -= offset->angle;
@@ -600,7 +600,7 @@ void x04_FollowPlayerConstrainMoveArea(Obj *obj) {
         if (offset->frame < 2 && !(Rand() & 3)) {
             offset->frame = Rand() & 1;
         }
-        obj->anim = D_80133FEC;
+        obj->anim = x04_actorAnimA;
         if (obj->dirFlags & 1) {
             angle = g_Player.rot + 128;
             angle -= offset->angle;
@@ -645,7 +645,7 @@ void x04_InitFollowerUpdateAnimBound(Obj *obj) {
         obj->tpage = 6;
         obj->renderFlags = 0;
         obj->model = sp_StageSpriteModels[0];
-        obj->anim = D_80133FEC;
+        obj->anim = x04_actorAnimA;
         obj->dispatchList |= 0x80;
         Anim_ReloadCountdown(obj);
         obj->state = 2;
@@ -704,7 +704,7 @@ void x04_SpawnAtPlayer(Obj *parent) {
         obj->subtype = 0;
         obj->variant = 0;
         obj->drawMode = 2;
-        animation = D_80133FEC;
+        animation = x04_actorAnimA;
         obj->rot = 0;
         obj->dirFlags = direction & 1;
         model = sp_TexSlots[3];

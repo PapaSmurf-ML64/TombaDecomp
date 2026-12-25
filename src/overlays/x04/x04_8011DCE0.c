@@ -2919,7 +2919,7 @@ void x04_InitActorDispatchVisActions(Obj *obj) {
     }
 }
 
-extern Frame8 *D_80134044[];
+extern Frame8 *x04_subtypeAnims[];
 extern s16 D_801303B0[][4];
 s32 x04_GetProgressBit(s32);
 void x04_UpdateSubtypeZeroObjPropagate(Obj *);
@@ -2955,7 +2955,7 @@ void x04_SetUpLinkedPartChoose(Obj *obj) {
         obj->dirFlags = 1;
         obj->renderFlags = 0;
         obj->drawMode = 2;
-        obj->anim = D_80134044[obj->subtype];
+        obj->anim = x04_subtypeAnims[obj->subtype];
         bounds = D_801303B0[obj->subtype];
         obj->model = sp_StageSpriteModels[0];
         obj->boxHalfW = *bounds++;
@@ -3231,7 +3231,7 @@ void x04_BounceLinkedParentAdjustingFour(Obj *obj) {
             obj->timer2 = 0;
             obj->velY = 0;
             obj->velY2 = 48;
-            obj->anim = D_80134044[3];
+            obj->anim = x04_subtypeAnims[3];
         }
         switch (obj->dirFlags) {
         case 1:
@@ -3264,7 +3264,7 @@ void x04_BounceLinkedParentAdjustingFour(Obj *obj) {
         c->y -= obj->velY >> 10;
         d->y -= obj->velY >> 10;
         if (obj->velY >= 512) {
-            obj->anim = D_80134044[obj->subtype];
+            obj->anim = x04_subtypeAnims[obj->subtype];
         }
         if (obj->originY - obj->y.h.i < 25) {
             obj->substate2 = 3;
@@ -3636,7 +3636,7 @@ void x04_RockPlayerLinkedPartsTogether(Obj *obj) {
     case 4:
         switch (obj->subtype) {
         case 0:
-            obj->anim = D_80134044[0];
+            obj->anim = x04_subtypeAnims[0];
             obj->rot = 0;
             obj->drawMode = 2;
             break;

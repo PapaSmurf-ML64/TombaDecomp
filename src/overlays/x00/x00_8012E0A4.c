@@ -6,7 +6,7 @@ typedef struct {
 
 #define VERTICES(o) ((X00Vertex *)&(o)->animSelect)
 
-extern void *D_8013A56C[];
+extern void *x00_subtypeAnims[];
 extern s16 D_8013854C[][4];
 
 void x00_SpawnAnimPickupItem(Fix32 *);
@@ -43,7 +43,7 @@ void x00_SetUpLinkedPartsSelect(Obj *obj) {
         obj->dirFlags = 1;
         obj->renderFlags = 0;
         obj->drawMode = 2;
-        obj->anim = D_8013A56C[obj->subtype];
+        obj->anim = x00_subtypeAnims[obj->subtype];
         obj->model = sp_StageSpriteModels[0];
         box = D_8013854C[obj->subtype];
         obj->boxHalfW = *box++;
@@ -263,7 +263,7 @@ void x00_StretchJumpingSpriteBounceAgain(Obj *obj) {
             obj->timer2 = 0;
             obj->velY = 0;
             obj->velY2 = 48;
-            obj->anim = D_8013A56C[3];
+            obj->anim = x00_subtypeAnims[3];
         }
         switch (obj->dirFlags) {
         case 1:
@@ -293,7 +293,7 @@ void x00_StretchJumpingSpriteBounceAgain(Obj *obj) {
         obj->velY += obj->velY2;
         c->y -= obj->velY >> 10;
         d->y -= obj->velY >> 10;
-        if (obj->velY >= 512) obj->anim = D_8013A56C[obj->subtype];
+        if (obj->velY >= 512) obj->anim = x00_subtypeAnims[obj->subtype];
         if (obj->originY - obj->y.h.i < 25) obj->substate2 = 3;
         break;
     case 3:
@@ -642,7 +642,7 @@ void x00_SwingPlayerObjTogetherLowering(Obj *obj) {
     case 4:
         switch (obj->subtype) {
         case 0:
-            obj->anim = D_8013A56C[0];
+            obj->anim = x00_subtypeAnims[0];
             obj->rot = 0;
             obj->drawMode = 2;
             break;
@@ -756,7 +756,7 @@ void x00_SwingLinkedPartsLowerRot(Obj *obj) {
     case 3:
         switch (obj->subtype) {
         case 0:
-            anim = D_8013A56C[0];
+            anim = x00_subtypeAnims[0];
             obj->rot = 0;
             obj->drawMode = 2;
             obj->anim = anim;
@@ -819,7 +819,7 @@ void x00_UploadTexture(s16 index, s32 slot) {
 }
 
 extern void *D_8013A078;
-extern u16 D_80138584[];
+extern u16 x00_randActionTable[];
 
 /* Choose the next action when the animation timer expires. */
 void x00_ChooseNextActionAnimTimer(Obj *obj) {
@@ -836,7 +836,7 @@ void x00_ChooseNextActionAnimTimer(Obj *obj) {
         if (--obj->timer == 0) {
             s32 dx;
             s32 dy;
-            u16 action = D_80138584[Rand() & 15];
+            u16 action = x00_randActionTable[Rand() & 15];
 
             obj->substate3 = 0;
             obj->substate2 = action;
@@ -875,7 +875,7 @@ void x00_RepeatAnimSixThreeTimes(Obj *obj) {
         if (--obj->timer == 0) {
             s32 dx;
             s32 dy;
-            u16 action = D_80138584[Rand() & 15];
+            u16 action = x00_randActionTable[Rand() & 15];
 
             obj->substate3 = 0;
             obj->substate2 = action;
@@ -913,7 +913,7 @@ void x00_RepeatAnimSevenSfxRestart(Obj *obj) {
         if (--obj->timer == 0) {
             s32 dx;
             s32 dy;
-            u16 action = D_80138584[Rand() & 15];
+            u16 action = x00_randActionTable[Rand() & 15];
 
             obj->substate3 = 0;
             obj->substate2 = action;
@@ -1201,7 +1201,7 @@ advance:
             u16 action;
 
             obj->animSelect = 0;
-            action = D_80138584[Rand() & 15];
+            action = x00_randActionTable[Rand() & 15];
 
             obj->substate3 = 0;
             obj->substate2 = action;
@@ -1272,7 +1272,7 @@ void x00_RepeatAnimThirteenChooseNext(Obj *obj) {
                 obj->substate2 = 0;
                 obj->substate3 = 0;
             } else {
-                u16 action = D_80138584[Rand() & 15];
+                u16 action = x00_randActionTable[Rand() & 15];
                 obj->substate3 = 0;
                 obj->substate2 = action;
             }

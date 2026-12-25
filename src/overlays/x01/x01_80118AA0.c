@@ -2381,7 +2381,7 @@ void x01_InitWideObjAdvanceRot(Obj *obj) {
     }
 }
 
-extern s16 D_8013BA08[][2], D_8013BA34[], D_8013BA4C[];
+extern s16 D_8013BA08[][2], D_8013BA34[], x01_jumpVelY[];
 
 /* Start a swing on contact and attenuate its rotation over 48 ticks. */
 void x01_StartSwingOnContactAttenuate(Obj *obj) {
@@ -2436,7 +2436,7 @@ void x01_StartSwingOnContactAttenuate(Obj *obj) {
                 obj->onFlaggedCell = 0;
                 obj->timer = 0;
                 obj->substate2++;
-                obj->velY2 = D_8013BA4C[0];
+                obj->velY2 = x01_jumpVelY[0];
             }
             break;
         case 1:
@@ -2461,9 +2461,9 @@ void x01_StartSwingOnContactAttenuate(Obj *obj) {
                 obj->substate2--;
             }
             if (obj->timer < 0) {
-                obj->velY2 = D_8013BA4C[0];
+                obj->velY2 = x01_jumpVelY[0];
             } else {
-                obj->velY2 = D_8013BA4C[(obj->timer >> 3) & 15];
+                obj->velY2 = x01_jumpVelY[(obj->timer >> 3) & 15];
             }
             break;
         }

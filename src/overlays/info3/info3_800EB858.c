@@ -132,8 +132,8 @@ void info3_MapCellFlag(Obj *obj, s16 x, s16 y) {
     }
 }
 
-extern void *D_800F0780[][8];
-extern u8 D_800EE048[][2];
+extern void *info3_variantAnims[][8];
+extern u8 info3_rewardItems[][2];
 
 /* Set the animation and activate the event when its required flag is set. */
 void info3_EventFlagTrigger(Obj *obj) {
@@ -145,7 +145,7 @@ void info3_EventFlagTrigger(Obj *obj) {
 
         obj->substate2 = phase + 1;
         obj->onFlaggedCell = 0;
-        obj->anim = D_800F0780[variant][0];
+        obj->anim = info3_variantAnims[variant][0];
         Anim_ReloadCountdown(obj);
         break;
     }
@@ -179,7 +179,7 @@ void info3_EventFlagTrigger(Obj *obj) {
                     Score_Update(300000);
                     Audio_InvalidateAndRestart(0xA1, 1);
                 } else {
-                    Inventory_Add(D_800EE048[subtype][0], D_800EE048[subtype][1], 1);
+                    Inventory_Add(info3_rewardItems[subtype][0], info3_rewardItems[subtype][1], 1);
                 }
                 StageFlags_Set(obj->brightness);
                 obj->substate = 2;
@@ -215,7 +215,7 @@ void info3_EventSpriteUpdate(Obj *obj) {
         obj->renderFlags = 0;
         obj->depth = -10;
         obj->model = model;
-        obj->anim = D_800F0780[variant][0];
+        obj->anim = info3_variantAnims[variant][0];
         Anim_ReloadCountdown(obj);
         break;
     }
@@ -232,7 +232,7 @@ void info3_EventSpriteUpdate(Obj *obj) {
                 s32 variant = obj->variant;
 
                 obj->substate2 = phase + 1;
-                obj->anim = D_800F0780[variant][4];
+                obj->anim = info3_variantAnims[variant][4];
                 Anim_ReloadCountdown(obj);
             }
             break;
@@ -246,7 +246,7 @@ void info3_EventSpriteUpdate(Obj *obj) {
         break;
     case 2:
         if (obj->substate2 == 0) {
-            obj->anim = D_800F0780[obj->variant][0];
+            obj->anim = info3_variantAnims[obj->variant][0];
             Anim_ReloadCountdown(obj);
             obj->substate2++;
         }

@@ -50,7 +50,7 @@ void x02_AreaExits(Obj *obj) {
     }
 }
 
-extern void *D_8011E5EC[], *D_8011E510;
+extern void *x02_subtypeAnimsA[], *D_8011E510;
 
 /* Set the sprite palette and animation, then animate subtypes other than 4. */
 void x02_SetSpritePalAnimSubtypes(Obj *obj) {
@@ -66,13 +66,13 @@ void x02_SetSpritePalAnimSubtypes(Obj *obj) {
         case 0:
             obj->tpage = 4;
             obj->clut = GetClut(128, 511);
-            obj->anim = D_8011E5EC[obj->subtype];
+            obj->anim = x02_subtypeAnimsA[obj->subtype];
             obj->depth = -10;
             break;
         case 1:
             obj->tpage = 4;
             obj->clut = GetClut(128, 511);
-            obj->anim = D_8011E5EC[obj->subtype];
+            obj->anim = x02_subtypeAnimsA[obj->subtype];
             obj->depth = 0;
             obj->renderFlags = 0x81;
             break;
@@ -80,7 +80,7 @@ void x02_SetSpritePalAnimSubtypes(Obj *obj) {
         case 3:
             obj->tpage = 4;
             obj->clut = GetClut(128, 511);
-            obj->anim = D_8011E5EC[obj->subtype];
+            obj->anim = x02_subtypeAnimsA[obj->subtype];
             obj->depth = 0;
             break;
         case 4:

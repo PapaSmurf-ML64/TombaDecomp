@@ -9,7 +9,7 @@ extern Frame8 *D_8013CE60[];
 
 extern Frame8 *D_8013CE68, *D_8013CE6C;
 /* The label marks slope zero. Signed indices reach eight entries either side. */
-extern s16 D_8013BC20[];
+extern s16 x01_speedDeltaTable[];
 
 /* Jump, slide along the slope until stopped and wait before moving again. */
 void x01_JumpSlideSlopeStoppedWait(Obj *obj) {
@@ -210,9 +210,9 @@ void x01_JumpSlideSlopeStoppedWait(Obj *obj) {
                 register s16 change asm("s1");
 
                 if (obj->dirFlags) {
-                    change = D_8013BC20[-obj->moveSpeed];
+                    change = x01_speedDeltaTable[-obj->moveSpeed];
                 } else {
-                    change = D_8013BC20[obj->moveSpeed];
+                    change = x01_speedDeltaTable[obj->moveSpeed];
                 }
                 obj->velX += change;
                 if (obj->velX > 768) {
@@ -529,9 +529,9 @@ void x01_SpawnCompObjSlideIn(Obj *obj) {
                 register s16 change asm("s1");
 
                 if (data[8]) {
-                    change = D_8013BC20[-obj->moveSpeed];
+                    change = x01_speedDeltaTable[-obj->moveSpeed];
                 } else {
-                    change = D_8013BC20[obj->moveSpeed];
+                    change = x01_speedDeltaTable[obj->moveSpeed];
                 }
                 obj->velX += change;
                 if (obj->velX > 768) {
@@ -2044,7 +2044,7 @@ typedef struct MoveChoices {
 } MoveChoices;
 
 const MoveChoices func_801155A8 = {{0, 1, 1, 1, 0, 1, 1, 1}};
-extern void *x01_effectAnimA, *D_8013DAC4;
+extern void *x01_effectAnimA, *x01_effectAnimC;
 
 /* Choose between waiting and walking, turning at the ends of the range. */
 void x01_ChooseWaitingWalkingTurningEnds(Obj *obj) {
@@ -2065,7 +2065,7 @@ void x01_ChooseWaitingWalkingTurningEnds(Obj *obj) {
             obj->substate2 = 2;
             break;
         case 1:
-            obj->anim = D_8013DAC4;
+            obj->anim = x01_effectAnimC;
             Anim_ReloadCountdown(obj);
             obj->dirFlags = Rand() & 1;
             speed = 512;
@@ -2101,7 +2101,7 @@ void x01_MoveLeftBounceObjContacts(Obj *obj) {
     case 0:
         /* Set facing before looking up the animation. */
         *(volatile u16 *)&obj->dirFlags = 1;
-        obj->anim = D_8013DAC4;
+        obj->anim = x01_effectAnimC;
         Anim_ReloadCountdown(obj);
         obj->velX2 = -512;
         obj->velY2 = -768;
@@ -2182,7 +2182,7 @@ void x01_FollowSlopeDistinguishBlockedPath(Obj *obj) {
         /* Install the movement table before the animation. */
         *(void *volatile *)&obj->moveTable = g_MoveTableBounceE;
         *(s16 *)&obj->actionId = 3;
-        obj->anim = D_8013DAC4;
+        obj->anim = x01_effectAnimC;
         Anim_ReloadCountdown(obj);
         obj->unkB6 = 0;
         obj->substate2++;

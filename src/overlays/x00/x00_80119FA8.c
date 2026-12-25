@@ -406,7 +406,7 @@ void x00_InitSpriteEventFlagPermits(Obj *obj) {
     }
 }
 
-extern s8 D_801379F8[], D_80137A64[], D_80137B68[];
+extern s8 x00_swingSinIndices[], x00_swingFrameOffsets[], D_80137B68[];
 extern s8 D_80137A5C[][12], D_80137A8C[][12], D_80137B28[][12];
 extern u8 *D_80137B18[];
 extern Pair16 D_80137B58[], D_80137B5A[];
@@ -522,16 +522,16 @@ void x00_SwingLinkedObjsTblAngles(Obj *obj) {
                 start = update;
                 if (start) {
                     SWING(part)->action = SWING(obj)->action;
-                    SWING(part)->frame = D_80137A5C[SWING(part)->action][index + D_80137A64[obj->subtype]];
+                    SWING(part)->frame = D_80137A5C[SWING(part)->action][index + x00_swingFrameOffsets[obj->subtype]];
                 }
                 rotation[0] = 0;
                 rotation[1] = 0;
                 if (obj->dirFlags == 0) {
-                    rotation[2] = 4096 - g_SinTable[D_801379F8[SWING(part)->frame]] /
-                                  D_80137A8C[SWING(part)->action][index + D_80137A64[obj->subtype]];
+                    rotation[2] = 4096 - g_SinTable[x00_swingSinIndices[SWING(part)->frame]] /
+                                  D_80137A8C[SWING(part)->action][index + x00_swingFrameOffsets[obj->subtype]];
                 } else {
-                    rotation[2] = g_SinTable[D_801379F8[SWING(part)->frame]] /
-                                  D_80137A8C[SWING(part)->action][index + D_80137A64[obj->subtype]];
+                    rotation[2] = g_SinTable[x00_swingSinIndices[SWING(part)->frame]] /
+                                  D_80137A8C[SWING(part)->action][index + x00_swingFrameOffsets[obj->subtype]];
                 }
                 RotMatrix(rotation, &matrix);
                 if (!part->child) {
@@ -549,7 +549,7 @@ void x00_SwingLinkedObjsTblAngles(Obj *obj) {
                 part->x.w = x;
                 part->z.w = z;
                 if (!part->child) {
-                    offset = D_801379F8[SWING(part)->frame];
+                    offset = x00_swingSinIndices[SWING(part)->frame];
                     if (offset < 0) part->y.w = y + (s8)(offset / 10) * 65536;
                     else part->y.w = y - (s8)(offset / 10) * 65536;
                 } else {
@@ -558,7 +558,7 @@ void x00_SwingLinkedObjsTblAngles(Obj *obj) {
                 next = part->child;
                 if (!next) break;
                 part = next;
-                if (D_801379F8[++SWING(part)->frame] == 127) {
+                if (x00_swingSinIndices[++SWING(part)->frame] == 127) {
                     SWING(part)->frame--;
                     SWING(part)->action = 0;
                 }
@@ -583,7 +583,7 @@ extern u8 g_MoveTableBounceA[];
 /* This address has a different function in x09. */
 extern void x00_SpawnTwoCounterSprites(s16 mode, s16 x, s16 y, s16 z);
 
-extern s8 x00_swayDivOffsets[], D_80137B74[], D_80137B7C[], D_80137B84[];
+extern s8 x00_swayDivOffsets[], D_80137B74[], x00_swayPitchDivs[], D_80137B84[];
 
 typedef struct {
     s8 *pitchDiv, *rollDiv;
@@ -737,7 +737,7 @@ void x00_ChainSwing(Obj *obj) {
                     SWAY(obj)->roll = (128 - SWAY(obj)->roll) & 255;
                     /* fall through */
                 case 1:
-                    sway->pitchDiv = D_80137B7C + x00_swayDivOffsets[obj->subtype];
+                    sway->pitchDiv = x00_swayPitchDivs + x00_swayDivOffsets[obj->subtype];
                     sway->rollDiv = D_80137B84 + x00_swayDivOffsets[obj->subtype];
                     obj->unkB8 = 9;
                     obj->unkBA = 9;
@@ -748,7 +748,7 @@ void x00_ChainSwing(Obj *obj) {
                     SWAY(obj)->roll = (128 - SWAY(obj)->roll) & 255;
                     /* fall through */
                 case 2:
-                    sway->pitchDiv = D_80137B7C + x00_swayDivOffsets[obj->subtype];
+                    sway->pitchDiv = x00_swayPitchDivs + x00_swayDivOffsets[obj->subtype];
                     sway->rollDiv = D_80137B84 + x00_swayDivOffsets[obj->subtype];
                     obj->unkB8 = 17;
                     obj->unkBA = 9;
@@ -760,7 +760,7 @@ void x00_ChainSwing(Obj *obj) {
                     SWAY(obj)->roll = (128 - SWAY(obj)->roll) & 255;
                     /* fall through */
                 case 4:
-                    sway->pitchDiv = D_80137B7C + x00_swayDivOffsets[obj->subtype];
+                    sway->pitchDiv = x00_swayPitchDivs + x00_swayDivOffsets[obj->subtype];
                     sway->rollDiv = D_80137B84 + x00_swayDivOffsets[obj->subtype];
                     obj->unkB8 = 9;
                     obj->unkBA = 9;
@@ -2072,7 +2072,7 @@ typedef struct {
 #define CHAIN(part) ((X00Chain *)&(part)->unkB8)
 
 extern u16 D_80138050[];
-extern u16 *D_80138098[], *D_801380A4[];
+extern u16 *D_80138098[], *x00_chainAngleTables[];
 
 /* Rotate successive links from two angle streams and set the event flag after contact. */
 void x00_ChainRotate(Obj *obj) {
@@ -2099,8 +2099,8 @@ void x00_ChainRotate(Obj *obj) {
             for (;;) {
                 part->animSelect = 0;
                 part->unkB6 = 0;
-                CHAIN(part)->pitch = D_801380A4[part->variant];
-                CHAIN(part)->roll = D_801380A4[part->variant];
+                CHAIN(part)->pitch = x00_chainAngleTables[part->variant];
+                CHAIN(part)->roll = x00_chainAngleTables[part->variant];
                 switch (part->variant) {
                 case 1:
                     /* Publish the bounds before testing the event flag. */
@@ -2213,10 +2213,10 @@ void x00_ChainRotate(Obj *obj) {
                 part->rot = rotation[2];
                 if (*++link->pitch == 0x8000) {
                     part->animSelect = 0;
-                    link->pitch = D_801380A4[part->variant];
+                    link->pitch = x00_chainAngleTables[part->variant];
                 }
                 if (*++link->roll == 0x8000) {
-                    link->roll = D_801380A4[part->variant];
+                    link->roll = x00_chainAngleTables[part->variant];
                 }
                 in[0] = CHAIN(part)->dx;
                 in[1] = CHAIN(part)->dy;
@@ -2446,7 +2446,7 @@ void x00_InitSpriteRotLowerRelease(Obj *obj) {
     }
 }
 
-extern void *D_8013A494, *D_8013A498;
+extern void *x00_parentActorAnim, *x00_childActorAnim;
 extern u8 g_PlayerHitFlag;
 
 /* Animate the paired objects and advance the event once the player is ready. */
@@ -2461,7 +2461,7 @@ void x00_AnimPairedObjsAdvanceEvent(Obj *obj) {
         Fix32 *position;
 
         obj->hitFlag = 0;
-        obj->anim = D_8013A494;
+        obj->anim = x00_parentActorAnim;
         Anim_ReloadCountdown(obj);
         child = *(Obj *volatile *)&obj->parent;
         start = *(volatile s16 *)&obj->y.h.i;
@@ -2493,7 +2493,7 @@ void x00_AnimPairedObjsAdvanceEvent(Obj *obj) {
             /* Retain the child pointer until the animation call. */
             register Obj *child __asm__("$6") = obj->parent;
 
-            child->anim = D_8013A498;
+            child->anim = x00_childActorAnim;
             Anim_ReloadCountdown(child);
             g_PlayerBrightness = 0;
             obj->substate = 1;

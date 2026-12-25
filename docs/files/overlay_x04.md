@@ -39,7 +39,7 @@ The local code starts at `x04_Turn90DegreesAdjustTilt`. The next routine starts 
 | `x04_ClampPlayerNearObjContact` | Clamp the player position until contact, slide right and wait before clearing the event flag. |
 | `x04_CycleSpritesImageDrawWrapped` | Cycle images, repeat a timed fade and wrap the sprite’s camera-relative horizontal position. |
 | `x04_ShakeObjFallsRetryHigh` | Alternate the offset as the object falls, retry on a matching hit and restore the saved state. |
-| `x04_FollowLinkedObjFixedOffset` | Follow a linked object with a fixed offset or a timed sequence from `D_801301C4`. |
+| `x04_FollowLinkedObjFixedOffset` | Follow a linked object with a fixed offset or a timed sequence from `x04_offsetFrames`. |
 | `x04_StartOscSpriteItem7E` | Oscillate the sprite for item 0x7E horizontally and set slot 1 counters. |
 | `x04_DrawTwoSpriteLayersRaising` | Draw two sprite layers, lifting the second by `unk20` and skipping off-screen parts. |
 | `x04_SpinAccelDroppedObjGround` | Spin and accelerate a dropped object until ground contact. |

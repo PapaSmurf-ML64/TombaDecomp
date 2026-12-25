@@ -16,7 +16,7 @@ Three jump tables end translation units. They are `jtbl_800E753C` (five entries)
 immediately followed by the next table. Compiling across these boundaries
 can add alignment padding and shift the following code.
 
-The 90 animation pointers at `D_800E7764` sit between two groups of shared
+The 90 animation pointers at `common_defaultAnims` sit between two groups of shared
 jump tables. Keep their `INCLUDE_RODATA` beside `common_SetAnimFromStatus` so the
 linker preserves that order.
 Keep each jump table with the function that uses it.

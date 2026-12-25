@@ -665,7 +665,7 @@ void x06_PathSpeedInput(Obj *obj) {
 }
 
 extern Obj *g_StageLinkedObj;
-extern X06Point x06_pathPoints[], D_8011F1E4[];
+extern X06Point x06_pathPoints[], x06_pathPointsB[];
 extern void *x06_actorAnimsA[], *D_80121D78[];
 
 /* Follow the path during a jump and restore the linked animation on landing. */
@@ -681,7 +681,7 @@ void x06_FollowPathJumpRestoreLinked(Obj *obj) {
         case 0:
             if (obj->animTimer < 64) {
                 if (obj->animTimer >= 62 && (g_PadHeld[0] & X06_PAD_UP)) {
-                    *(X06Point **)obj->padA8 = D_8011F1E4;
+                    *(X06Point **)obj->padA8 = x06_pathPointsB;
                     obj->animTimer -= 62;
                     path->unk14 = 2;
                 }
@@ -839,7 +839,7 @@ void x06_FollowJumpPathDelayRestore(Obj *obj) {
         case 0:
             if (obj->animTimer < 64) {
                 if (obj->animTimer >= 62 && (g_PadHeld[0] & X06_PAD_UP)) {
-                    *(X06Point **)obj->padA8 = D_8011F1E4;
+                    *(X06Point **)obj->padA8 = x06_pathPointsB;
                     obj->animTimer -= 62;
                     path->unk14 = 2;
                 }
@@ -1112,7 +1112,7 @@ void x06_CourseFollow(Obj *obj) {
             case 0:
                 if (obj->animTimer < 64) {
                     if (obj->animTimer >= 62 && (g_PadHeld[0] & X06_PAD_UP)) {
-                        *(X06Point **)obj->padA8 = D_8011F1E4;
+                        *(X06Point **)obj->padA8 = x06_pathPointsB;
                         obj->animTimer -= 62;
                         path->unk14 = 2;
                     }
@@ -1196,7 +1196,7 @@ void x06_CourseFollow(Obj *obj) {
             case 0:
                 if (obj->animTimer < 64) {
                     if (obj->animTimer >= 62 && (g_PadHeld[0] & X06_PAD_UP)) {
-                        *(X06Point **)obj->padA8 = D_8011F1E4;
+                        *(X06Point **)obj->padA8 = x06_pathPointsB;
                         obj->animTimer -= 62;
                         path->unk14 = 2;
                     }
@@ -1271,7 +1271,7 @@ void x06_CourseFollow(Obj *obj) {
             case 0:
                 if (obj->animTimer < 64) {
                     if (obj->animTimer >= 62 && (g_PadHeld[0] & X06_PAD_UP)) {
-                        *(X06Point **)obj->padA8 = D_8011F1E4;
+                        *(X06Point **)obj->padA8 = x06_pathPointsB;
                         obj->animTimer -= 62;
                         path->unk14 = 2;
                     }

@@ -1,13 +1,13 @@
 #include "common.h"
 
-extern SAnimSet D_80119808[], x18_animSets[];
+extern SAnimSet x18_animSetsB[], x18_animSets[];
 void x18_LoadSubtypeCfgCloseObj(Obj *obj);
 void x18_SpawnList1(Obj *obj);
 
 /* Update the starting frame when the requested animation changes. */
 void x18_UpdateStartingFrameRequestedAnim(Obj *obj, s16 animation, s16 frame) {
     if (animation != obj->lastAnimIndex) {
-        obj->anim = D_80119808[obj->subtype].anims[animation];
+        obj->anim = x18_animSetsB[obj->subtype].anims[animation];
         Anim_Step(obj, frame);
         obj->lastAnimIndex = animation;
     }
@@ -34,7 +34,7 @@ void x18_InInteractHandlersVolatileTimer(Obj *obj) {
             {
                 s16 requested = 2;
                 if (requested != obj->lastAnimIndex) {
-                    obj->anim = D_80119808[obj->subtype].anims[requested];
+                    obj->anim = x18_animSetsB[obj->subtype].anims[requested];
                     Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
@@ -61,7 +61,7 @@ void x18_InInteractHandlersVolatileTimer(Obj *obj) {
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             if (obj->lastAnimIndex != 0) {
-                obj->anim = D_80119808[obj->subtype].anims[0];
+                obj->anim = x18_animSetsB[obj->subtype].anims[0];
                 Anim_Step(obj, 0);
                 obj->lastAnimIndex = 0;
             }
@@ -85,7 +85,7 @@ void x18_InInteractHandlersVolatileTimer(Obj *obj) {
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             if (obj->lastAnimIndex != 0) {
-                obj->anim = D_80119808[obj->subtype].anims[0];
+                obj->anim = x18_animSetsB[obj->subtype].anims[0];
                 Anim_Step(obj, 0);
                 obj->lastAnimIndex = 0;
             }

@@ -2,14 +2,14 @@
 #include "gte_macros.h"
 
 #ifndef X00_EFFECTS_PART2
-extern s16 D_80113D98[];
+extern s16 common_effectBoxHalfW[];
 
 /* Select the variant's animation index and run its update until released. */
 void common_VariantAnimLifecycle(Obj *o) {
     switch (o->state) {
     case 0:
         o->state++;
-        o->boxHalfW = D_80113D98[o->variant];
+        o->boxHalfW = common_effectBoxHalfW[o->variant];
         if (o->dirFlags) {
             o->rotY = -0x400;
             o->drawMode = 0x11;
@@ -176,7 +176,7 @@ void common_InitEffectSubtype(Obj *o) {
 }
 
 extern void *D_8013A434[], *func_80134000[];
-extern s16 D_80113DB8[][2], D_80113DBA[][2];
+extern s16 common_effectAnimSelect[][2], common_effectAnimParam[][2];
 
 /* Spin a falling object and retire it on contact. */
 void common_SpinFallingEffect(Obj *o) {
@@ -198,8 +198,8 @@ void common_SpinFallingEffect(Obj *o) {
             Obj_CullOffscreen(o);
         switch (o->substate) {
         case 0:
-            o->animSelect = D_80113DB8[o->unkB8][0];
-            o->unkB6 = D_80113DBA[o->unkB8][0];
+            o->animSelect = common_effectAnimSelect[o->unkB8][0];
+            o->unkB6 = common_effectAnimParam[o->unkB8][0];
             o->substate++;
             /* fall through */
         case 1:
@@ -232,7 +232,7 @@ void common_SpinFallingEffect(Obj *o) {
     }
 }
 
-extern s8 D_80113DD0[][4];
+extern s8 common_effectSpawnOffsets[][4];
 
 /* Spawn up to six effects at signed offsets and copy the source model. */
 void common_SpawnSixOffsetEffects(src, x, y, z) u8 *src; s16 x; s16 y; s16 z; {
@@ -241,7 +241,7 @@ void common_SpawnSixOffsetEffects(src, x, y, z) u8 *src; s16 x; s16 y; s16 z; {
     for (i = 0; i < 6; i++) {
         Obj *p = Actor_AllocEffect();
         if (p) {
-            s8 *offset = D_80113DD0[i];
+            s8 *offset = common_effectSpawnOffsets[i];
             p->active = 2;
             p->type = OBJ_EFFECT_SPIN_FALL;
             p->dirFlags = 0;
@@ -530,8 +530,8 @@ void common_SpawnStage1Effect0C(s32 x, s32 y, s32 z) {
 #endif
 
 extern u8 g_MoveTableBounceA[];
-extern u8 D_80113E08[], D_80113E10[];
-extern void **D_80113E18[];
+extern u8 common_stageVariantA[], common_stageVariantB[];
+extern void **common_stageVariantAnims[];
 
 /* Animate a stage effect and release it when finished or outside the camera. */
 void common_AnimateStageEffect(Obj *o) {
@@ -550,14 +550,14 @@ void common_AnimateStageEffect(Obj *o) {
         o->moveTable = g_MoveTableBounceA;
         o->model = model;
         if (!subtype) {
-            o->variant = D_80113E08[g_Stage];
+            o->variant = common_stageVariantA[g_Stage];
             o->timer = 90;
             Sound_PlayGetChannel(16);
         } else {
-            o->variant = D_80113E10[g_Stage];
+            o->variant = common_stageVariantB[g_Stage];
             Sound_PlayGetChannel(39);
         }
-        o->anim = D_80113E18[g_Stage][o->variant];
+        o->anim = common_stageVariantAnims[g_Stage][o->variant];
         Anim_ReloadCountdown(o);
         break;
     case 1:
@@ -684,8 +684,8 @@ void common_AnimateVisibleSubtype(Obj *o) {
     }
 }
 
-extern s16 D_80113E34[][6], D_80113E36[][6];
-extern void **D_80113E38[][3];
+extern s16 common_stageBurstTpages[][6], common_stageBurstTexSlots[][6];
+extern void **common_stageBurstAnims[][3];
 
 /* Spawn a stage-specific effect and retain the first variant for later updates. */
 void common_SpawnStageEffect(s32 type, s16 x, s16 y, s16 z) {
@@ -708,13 +708,13 @@ void common_SpawnStageEffect(s32 type, s16 x, s16 y, s16 z) {
         } while (0);
         p->subtype = variant;
         p->z.w = depth;
-        p->tpage = D_80113E34[*stage][0];
-        p->model = sp_TexSlots[D_80113E36[*stage][0]];
+        p->tpage = common_stageBurstTpages[*stage][0];
+        p->model = sp_TexSlots[common_stageBurstTexSlots[*stage][0]];
         if ((s16)type == 2 && *(s32 *)stage == 0x50000) {
             variant = 3;
         }
         pos = (s16)variant;
-        p->anim = D_80113E38[g_Stage][0][pos];
+        p->anim = common_stageBurstAnims[g_Stage][0][pos];
         Anim_ReloadCountdown(p);
         p->renderFlags = 0;
         p->drawMode = 2;
@@ -727,7 +727,7 @@ void common_SpawnStageEffect(s32 type, s16 x, s16 y, s16 z) {
     }
 }
 
-extern s16 D_80113F2C[][4];
+extern s16 common_effectHitboxes[][4];
 extern void **common_sharedEffectAnims[];
 extern void **common_stageEffectAnims[];
 
@@ -744,7 +744,7 @@ void common_SpinFallBlinkingEffect(Obj *o) {
         o->rot = 0;
         o->renderFlags = 0;
         o->dirFlags = 0;
-        p = D_80113F2C[o->subtype];
+        p = common_effectHitboxes[o->subtype];
         o->timer2 = *p++;
         o->brightness = *p++;
         /* Reload the stage halfword after the combined stage and area test. */
@@ -783,11 +783,11 @@ void common_SpinFallBlinkingEffect(Obj *o) {
     }
 }
 
-extern s16 D_80113F58[];
+extern s16 common_debrisBurstOffsets[];
 
-/* Probably: burst into 5 type-0x1E debris objects around (x, y, z) using offsets D_80113F58, inheriting 0xC/0x1E/0x3C/0xF. */
+/* Probably: burst into 5 type-0x1E debris objects around (x, y, z) using offsets common_debrisBurstOffsets, inheriting 0xC/0x1E/0x3C/0xF. */
 void common_BurstFiveDebris(Obj *o, s16 x, s16 y, s16 z) {
-    s16 *d = D_80113F58;
+    s16 *d = common_debrisBurstOffsets;
     s32 i;
     Obj *p;
     for (i = 0; i < 5; i++) {
@@ -1503,7 +1503,7 @@ void common_DrawTransQuadG4(Obj *o) {
 #endif
 
 extern u32 D_8009BCE0, D_8009BCE4;
-extern void (*D_80113FA8[])(Obj *);
+extern void (*common_chestSubHandlers[])(Obj *);
 
 /* Set bounds and orientation, then choose a handler from the contact flags. */
 void common_InitBoundsAndContact(Obj *o) {
@@ -1575,7 +1575,7 @@ void common_InitBoundsAndContact(Obj *o) {
                 o->substate = 2;
         }
         if (o->substate)
-            D_80113FA8[o->substate](o);
+            common_chestSubHandlers[o->substate](o);
         break;
     case 2:
         o->state++;
@@ -1593,7 +1593,7 @@ typedef struct {
     s16 weight[4];
 } EffectModel;
 
-extern u8 **D_80113FB4[];
+extern u8 **common_pickupAnimGroupsA[];
 extern u8 D_8009C3E1;
 
 /* Compress the model under the player, count first activations and rebound on release. */
@@ -1616,7 +1616,7 @@ void common_SpringModelCompress(Obj *o) {
         o->timer2 = 0;
         o->velY = 0;
         o->velY2 = 1200;
-        base = D_80113FB4[o->variant];
+        base = common_pickupAnimGroupsA[o->variant];
         table = (s32 *)*base;
         data = *base;
         model->targets[0] = data + table[1];
@@ -1738,8 +1738,8 @@ typedef struct {
     s16 step[2], amount[2], cycle[2];
 } EffectPulse;
 
-extern u8 **D_80113FC0[];
-extern u8 D_80113FCC[][6];
+extern u8 **common_pickupAnimGroupsB[];
+extern u8 common_pickupSpawnDescs[][6];
 
 /* Pulse the two model weights with a staggered start and spawn the subtype effect. */
 void common_PulseTwoModelWeights(Obj *o) {
@@ -1765,7 +1765,7 @@ void common_PulseTwoModelWeights(Obj *o) {
         pulse->step[1] = 512;
         pulse->cycle[0] = 1;
         pulse->cycle[1] = 1;
-        base = D_80113FC0[o->variant];
+        base = common_pickupAnimGroupsB[o->variant];
         offsets = (s32 *)*base;
         model->count = *offsets++;
         for (i = 0; i < model->count; i++)
@@ -1787,7 +1787,7 @@ void common_PulseTwoModelWeights(Obj *o) {
             pos[0].h.i = o->xRef->h.i;
             pos[1].h.i = o->y.h.i - 80;
             pos[2].h.i = o->xRef2->h.i;
-            Obj_SpawnFromDesc((struct SpawnDesc *)D_80113FCC[o->subtype], (s32)pos, speed, -512, 1);
+            Obj_SpawnFromDesc((struct SpawnDesc *)common_pickupSpawnDescs[o->subtype], (s32)pos, speed, -512, 1);
             o->health = 0;
         }
         if (!o->inView) {

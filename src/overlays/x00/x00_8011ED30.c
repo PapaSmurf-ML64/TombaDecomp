@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern void *D_8013A494, *D_8013A498, *D_8013A49C;
+extern void *x00_parentActorAnim, *x00_childActorAnim, *D_8013A49C;
 
 /* Carry the player between the two endpoints and animate the linked sprite. */
 void x00_CarryPlayerTwoEndptsAnim(Obj *obj) {
@@ -10,7 +10,7 @@ void x00_CarryPlayerTwoEndptsAnim(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->rotY = 0;
-        obj->anim = D_8013A494;
+        obj->anim = x00_parentActorAnim;
         obj->velX = obj->xRef->h.i - g_Player.xRef->h.i;
         obj->velY = 0;
         Anim_ReloadCountdown(obj);
@@ -26,7 +26,7 @@ void x00_CarryPlayerTwoEndptsAnim(Obj *obj) {
         Anim_Tick(child);
         if (obj->xRef->h.i > 566 && g_Player.substate != 4) {
             child = obj->parent;
-            child->anim = D_8013A498;
+            child->anim = x00_childActorAnim;
             Anim_ReloadCountdown(child);
             obj->xRef->h.i = 566;
             child->xRef->h.i = obj->xRef->h.i - 5;
@@ -113,7 +113,7 @@ void x00_CarryPlayerTwoEndptsAnim(Obj *obj) {
             }
             if (obj->timer == 20) {
                 child = obj->parent;
-                child->anim = D_8013A498;
+                child->anim = x00_childActorAnim;
                 Anim_ReloadCountdown(child);
                 child->depth = -10;
             }
@@ -206,7 +206,7 @@ void x00_DispatchPairedEventMoveLeft(Obj *obj) {
         case 0:
             obj->hitFlag = 0;
             obj->rotY = 0;
-            obj->anim = D_8013A494;
+            obj->anim = x00_parentActorAnim;
             obj->velY2 = obj->y.h.i;
             Anim_ReloadCountdown(obj);
             obj->substate2++;
@@ -260,7 +260,7 @@ void x00_CreateCompSpriteRunEvent(Obj *obj) {
                 child->dirFlags = 1;
                 child->model = sp_StageSpriteModels[0];
                 child->unk1D = obj->unk1D;
-                child->anim = D_8013A498;
+                child->anim = x00_childActorAnim;
                 Anim_ReloadCountdown(child);
                 obj->parent = child;
                 child->state = 1;

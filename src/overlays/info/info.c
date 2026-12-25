@@ -85,7 +85,7 @@ typedef struct InfoSpriteType {
     void **animations;
 } InfoSpriteType;
 
-extern InfoSpriteType D_800EDAB8[];
+extern InfoSpriteType info_spriteTypes[];
 extern u8 g_EvFlowerForest100;
 
 /* Set up the sprite and update its animation according to its substate. */
@@ -99,10 +99,10 @@ void info_SpriteSubstateUpdate(Obj *obj) {
     case 0: {
         s32 frame = obj->animStartFrame;
 
-        obj->tpage = D_800EDAB8[obj->subtype].layer;
-        obj->clut = D_800EDAB8[obj->subtype].palette;
-        obj->model = sp_TexSlots[D_800EDAB8[obj->subtype].model];
-        obj->anim = D_800EDAB8[obj->subtype].animations[obj->animIndex];
+        obj->tpage = info_spriteTypes[obj->subtype].layer;
+        obj->clut = info_spriteTypes[obj->subtype].palette;
+        obj->model = sp_TexSlots[info_spriteTypes[obj->subtype].model];
+        obj->anim = info_spriteTypes[obj->subtype].animations[obj->animIndex];
         Anim_Step(obj, frame);
         *(volatile s32 *)&obj->rot = 0;
         obj->drawMode = 13;

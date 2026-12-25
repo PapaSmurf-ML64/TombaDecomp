@@ -5,10 +5,10 @@ with optsub00_SubmitTransSprite, text via optsub00_DrawGlyphs, title bounce anim
 
 ## Structures
 - Sprite lists: arrays of 16-byte entries (`s16` x first), terminated by
-  x == -1 (D_800EA2EC, D_800E9EE4, per-page table D_800EA2A4[]).
+  x == -1 (D_800EA2EC, optsub00_sharedPageSprites, per-page table D_800EA2A4[]).
 - `OptText` (local in optsub00.c): draw request {x, y, kind, pad, data,
   font, extra} passed to optsub00_DrawGlyphs(t, 0, 1, mode).
-- Title bounce state: optsub00_titleBounce..D_800EA37C (s16 every 4 bytes; 0x370 =
+- Title bounce state: optsub00_titleBounce..optsub00_titleBouncePhase (s16 every 4 bytes; 0x370 =
   current offset, 0x378 = amplitude, 0x37C = phase).
 - Task context `STask` (*0x1F8001D4) step at +0x4E, exit flag +0x4C; pad
   buttons sp_PadPressed (0x2000 back, 0x4000 select).
@@ -82,7 +82,7 @@ From the source comments; not yet described in the sections above.
 | `optsub00_RedrawPage1` | Probably redraws option page 1. Proposed name: `optsub00_RedrawPage1`. |
 | `optsub00_RedrawPage2` | Probably redraws option page 2. Proposed name: `optsub00_RedrawPage2`. |
 | `optsub00_DrawTextKind9` | Draws text entry `idx` (kind 9). |
-| `optsub00_DrawTextKind2` | Draws text entry `idx` (kind 2) with extra data D_800E9DBC. |
+| `optsub00_DrawTextKind2` | Draws text entry `idx` (kind 2) with extra data optsub00_textExtraSmall. |
 | `optsub00_DrawTextKind9Mode` | Draws text entry `idx` (kind 9) with caller-chosen mode. |
 
 ## Page 1 drawing primitives
@@ -94,7 +94,7 @@ the low 24 bits of each link word, preserves the high byte, and
 advances the primitive pointer by 16 bytes.
 
 `optsub00_DrawPage1` draws the selected page's sprite list first,
-then the shared list at `D_800E9EE4`. Both lists use the same
+then the shared list at `optsub00_sharedPageSprites`. Both lists use the same
 texture page and terminate when the first halfword of an entry
 is −1. The routine draws text entries `0x14`, `0x16`, and
 `0x17` after both lists.
@@ -102,7 +102,7 @@ is −1. The routine draws text entries `0x14`, `0x16`, and
 ## Page 2 display position
 
 `optsub00_ScreenPosTask` saves the current display offsets in
-`D_800EA38C` and `D_800EA390` at task step 0, clears the
+`optsub00_savedScreenOffsetX` and `optsub00_savedScreenOffsetY` at task step 0, clears the
 repeat state, and advances to step 1. In step 1 it derives the
 repeat mask from the inverted pad halfword at `g_RawPad1Buttons`.
 A change to the directional bits reloads a 16-tick countdown.
@@ -145,7 +145,7 @@ Digits start eight pixels to the right. If the magnitude is
 at least 10, the routine draws the quotient by ten, advances
 X another eight pixels, and draws the remainder. Otherwise it
 draws only the units digit. Both digits use the table at
-`D_800E9D8C` and the original Y position.
+`optsub00_digitGlyphs` and the original Y position.
 
 ### Shared sprite primitive helper
 
@@ -166,8 +166,8 @@ use the low 24 address bits and preserve the upper tag byte.
 `optsub00_DrawRowHighlight` draws a translucent green tile. It takes the
 rectangle's X, Y, width, and height from four consecutive
 halfwords in `optsub00_tileRects[index]`. When the index is at least
-4 and `D_800EA380` is zero, it instead uses rectangle
-`index - 4` in the table at `D_800E9EA4`.
+4 and `optsub00_analogAvailable` is zero, it instead uses rectangle
+`index - 4` in the table at `optsub00_screenTileRects`.
 
 The routine inserts the tile at ordering-table entry 6,
 preserving the high byte of both link words, and advances
@@ -206,7 +206,7 @@ label the rows at Y 44 and 68. Their right-hand values use
 the first argument plus 6 and the second argument plus 9
 as text indices.
 
-When `D_800EA380` is nonzero, the function draws entry 3 at
+When `optsub00_analogAvailable` is nonzero, the function draws entry 3 at
 Y 92 with value `g_RumbleEnabled + 11`, then entries 4 and 5
 at Y 116 and 140. When it is zero, the third row is omitted
 and entries 4 and 5 move up to Y 92 and 116.
@@ -217,7 +217,7 @@ and entries 4 and 5 move up to Y 92 and 116.
 steps 0–5 through `jtbl_800E738C`. Step 0 polls
 `func_80068AA8(0)`. On result 2 or 6, it calls
 `func_80068C60(0, -1, 0)`, stores the low byte at
-`g_DualShockPads + 0xA`, and sets `D_800EA380` according to
+`g_DualShockPads + 0xA`, and sets `optsub00_analogAvailable` according to
 whether that byte is nonzero. It then advances the task step.
 
 The common tail calls `Sound_Update`, rereads the task step,
@@ -235,7 +235,7 @@ row, bit `0x2000` invokes the early return described above.
 | Step | Bit priority | Navigation or selection |
 |---|---|---|
 | 1 | `0x40`, `0x2000`, `0x4000` | `0x40` advances to step 2. `0x4000` cycles `g_TextSpeed` through 0–2. |
-| 2 | `0x10`, `0x40`, `0x2000`, `0x4000` | `0x10` goes to step 1. `0x40` goes to step 3 if `D_800EA380` is nonzero or step 4 otherwise. `0x4000` cycles `g_SoundMode` between 0 and 1 and applies stereo for 0 or mono for 1. |
+| 2 | `0x10`, `0x40`, `0x2000`, `0x4000` | `0x10` goes to step 1. `0x40` goes to step 3 if `optsub00_analogAvailable` is nonzero or step 4 otherwise. `0x4000` cycles `g_SoundMode` between 0 and 1 and applies stereo for 0 or mono for 1. |
 | 3 | `0x10`, `0x40`, `0x2000`, `0x4000` | `0x10` goes to step 2 and `0x40` goes to step 4. `0x4000` toggles bit 0 of `g_RumbleEnabled`. |
 | 4 | `0x10`, `0x40`, `0x2000`, `0x4000` | `0x10` returns to step 3 if the extra row is enabled or step 2 otherwise. `0x40` advances to step 5. `0x4000` clears the step and sets task halfword `0x4C` to 3. |
 | 5 | `0x10`, `0x2000`, `0x4000` | `0x10` goes to step 4. `0x4000` clears the step and sets task halfword `0x4C` to 2. |
@@ -287,7 +287,7 @@ Once started, the index advances on each entry, including zeros.
 After the scan, `optsub00_DrawPalettePreview` draws text only when the current
 task's halfword at `0x4C` is zero. The second argument selects
 which command streams to draw. The labels share Y 166, texture
-page 6, and the glyph table at `D_800E9348`. The renderer uses
+page 6, and the glyph table at `optsub00_fontLarge`. The renderer uses
 per-glyph palette mode 1.
 
 | Mode | Labels in draw order |
@@ -301,7 +301,7 @@ per-glyph palette mode 1.
 
 `optsub00_DrawPaletteQuad` skips drawing when the low byte of the second
 and third arguments' sum is in 65–191. It reads the glyph's
-width and height from its five-byte record in `D_800E9348`.
+width and height from its five-byte record in `optsub00_fontLarge`.
 
 When the third argument's low halfword is −1, the left edge
 is 160 plus glyph width times the signed index, minus

@@ -9,7 +9,7 @@ typedef struct {
 } X02Command;
 
 extern X02Command *D_8011BC10[];
-extern void *D_8011EBF4, *D_8011EBF8[], *D_8011EBFC, *D_8011EC00;
+extern void *x02_motionAnimA, *x02_motionAnimsB[], *D_8011EBFC, *D_8011EC00;
 extern u8 g_MoveTableBounceA[], g_EvMillionYearOldWish;
 
 /* Run the area command list for movement, dialogue, fades and health recovery. */
@@ -43,7 +43,7 @@ void x02_CommandList(Obj *obj) {
         obj->tpage = 7;
         obj->renderFlags = 0;
         obj->model = sp_TexSlots[3];
-        obj->anim = D_8011EBF4;
+        obj->anim = x02_motionAnimA;
         Anim_ReloadCountdown(obj);
         obj->drawMode = 0;
         obj->depth = 0;
@@ -70,7 +70,7 @@ void x02_CommandList(Obj *obj) {
         case 2:
             switch (obj->substate) {
             case 0:
-                obj->anim = D_8011EBF8[0];
+                obj->anim = x02_motionAnimsB[0];
                 Anim_ReloadCountdown(obj);
                 obj->dirFlags = 1;
                 g_InputLocked = 1;
@@ -105,7 +105,7 @@ void x02_CommandList(Obj *obj) {
         case 3:
             switch (obj->substate) {
             case 0:
-                obj->anim = D_8011EBF8[0];
+                obj->anim = x02_motionAnimsB[0];
                 Anim_ReloadCountdown(obj);
                 obj->dirFlags = 1;
                 obj->substate++;
@@ -141,7 +141,7 @@ void x02_CommandList(Obj *obj) {
             }
             goto message;
         case 5:
-            *(void *volatile *)&obj->anim = D_8011EBF4;
+            *(void *volatile *)&obj->anim = x02_motionAnimA;
             if (g_PlayerX < obj->x.h.i) {
                 obj->dirFlags = 1;
             } else {
@@ -154,7 +154,7 @@ void x02_CommandList(Obj *obj) {
             break;
         case 6:
             if (obj->parent->state >= 2) {
-                obj->anim = D_8011EBF4;
+                obj->anim = x02_motionAnimA;
                 Anim_ReloadCountdown(obj);
                 obj->parent->state++;
                 obj->unkB6++;
@@ -223,7 +223,7 @@ void x02_CommandList(Obj *obj) {
             switch (obj->substate) {
             case 0:
                 obj->dirFlags = 0;
-                obj->anim = D_8011EBF8[0];
+                obj->anim = x02_motionAnimsB[0];
                 Anim_ReloadCountdown(obj);
                 obj->moveTable = g_MoveTableBounceA;
                 obj->substate++;
@@ -231,7 +231,7 @@ void x02_CommandList(Obj *obj) {
             case 1:
                 Obj_MoveXByTable(obj, 0);
                 if (obj->x.h.i > 260) {
-                    obj->anim = D_8011EBF4;
+                    obj->anim = x02_motionAnimA;
                     g_GameState.pad3 = 1;
                     Anim_ReloadCountdown(obj);
                     obj->timer2 = 60;
@@ -256,7 +256,7 @@ void x02_CommandList(Obj *obj) {
             switch (obj->substate) {
             case 0:
                 obj->dirFlags = 1;
-                obj->anim = D_8011EBF8[0];
+                obj->anim = x02_motionAnimsB[0];
                 Anim_ReloadCountdown(obj);
                 obj->moveTable = g_MoveTableBounceA;
                 obj->unkB8 = 1;
@@ -435,7 +435,7 @@ void x02_AdvanceObjEventFlagsAnim(Obj *obj) {
 
 #ifndef VERSION_JP
 /* In retail, x02_SetSubtypeSpecificDelayUpdate is a separate TU (exposed in JP by 4-byte .rodata alignment). */
-extern void *D_8011EF08[];
+extern void *x02_subtypeAnimsB[];
 
 /* Set a subtype-specific delay and update motion until the object closes. */
 void x02_SetSubtypeSpecificDelayUpdate(Obj *obj) {
@@ -450,7 +450,7 @@ void x02_SetSubtypeSpecificDelayUpdate(Obj *obj) {
         obj->tpage = 7;
         obj->renderFlags = 0;
         obj->model = sp_TexSlots[2];
-        obj->anim = D_8011EF08[obj->subtype];
+        obj->anim = x02_subtypeAnimsB[obj->subtype];
         Anim_ReloadCountdown(obj);
         if (obj->subtype >= 4) {
             obj->dirFlags = 1;

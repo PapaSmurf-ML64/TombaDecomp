@@ -5,7 +5,7 @@ extern void *x01_effectAnimB, *D_8013F018;
 extern u8 g_MoveTableBounceA[];
 extern u8 x01_randActionTable[];
 
-extern void *D_8013EFE8[];
+extern void *x01_actionAnims[];
 
 extern void *D_8013EFF0, *D_8013F03C, *D_8013F040;
 
@@ -17,7 +17,7 @@ void x01_FollowWallTurnCornersResume(Obj *obj) {
     s16 slope;
     /* Use a0 and v0 at the shared animation call. Cases 7 and 10 set
        a0 first to keep their updates separate from cases 1 and 6.
-       x01_effectAnimB is entry 1 of D_8013EFE8. */
+       x01_effectAnimB is entry 1 of x01_actionAnims. */
     register Obj *target asm("a0");
     register void *animation asm("v0");
 
@@ -64,7 +64,7 @@ void x01_FollowWallTurnCornersResume(Obj *obj) {
             }
             *(s16 *)&obj->actionId = 22;
         }
-        animation = D_8013EFE8[*(s16 *)&obj->actionId];
+        animation = x01_actionAnims[*(s16 *)&obj->actionId];
         goto setAnimation;
     case 1:
         if (Anim_Tick(obj)) {
@@ -79,7 +79,7 @@ void x01_FollowWallTurnCornersResume(Obj *obj) {
                 obj->rot = 64;
             }
             *(s16 *)&obj->actionId = 1;
-            animation = D_8013EFE8[1];
+            animation = x01_actionAnims[1];
             goto setAnimation;
         }
         break;
@@ -334,7 +334,7 @@ void x01_FollowWallTurnCornersResume(Obj *obj) {
             do {
                 target = obj;
             } while (0);
-            animation = D_8013EFE8[1];
+            animation = x01_actionAnims[1];
             goto applyAnimation;
         }
         break;
@@ -1000,7 +1000,7 @@ void x01_FallContactAlignGroundChoose(Obj *obj) {
     }
 }
 
-extern u8 D_8013BB10[];
+extern u8 x01_randChanceTable[];
 
 /* Follow the ceiling until a wall, gap or timeout changes the movement mode. */
 void x01_FollowCeilWallGapTimeout(Obj *obj) {
@@ -1097,7 +1097,7 @@ void x01_FollowCeilWallGapTimeout(Obj *obj) {
             } else {
                 obj->moveTable = g_MoveTableBounceB;
             }
-            if (D_8013BB10[Rand() & 7]) {
+            if (x01_randChanceTable[Rand() & 7]) {
                 obj->timer = 300;
                 obj->unkA7 = 0;
             } else {
@@ -1152,7 +1152,7 @@ void x01_LaunchObjSlideStopOn(Obj *obj) {
         } else {
             *(s16 *)&obj->actionId = 13;
         }
-        obj->anim = D_8013EFE8[*(s16 *)&obj->actionId];
+        obj->anim = x01_actionAnims[*(s16 *)&obj->actionId];
         Anim_ReloadCountdown(obj);
         break;
     case 1:

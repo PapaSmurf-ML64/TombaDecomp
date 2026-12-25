@@ -79,7 +79,7 @@ s32 x14_SpawnBossGrabSpin(Obj *obj) {
 }
 
 s16 Coll_ProbeSideB(u8 *, s16, s16);
-extern void *D_80129344[];
+extern void *x14_subtypeAnims[];
 
 /* Carry and rotate the player, then release on contact or separation. */
 void x14_CarryRotPlayerReleaseOn(Obj *obj) {
@@ -107,7 +107,7 @@ void x14_CarryRotPlayerReleaseOn(Obj *obj) {
         obj->rotY = 0;
         obj->rot = 0;
         obj->model = sp_ExtraSpriteModels[0];
-        obj->anim = D_80129344[obj->subtype];
+        obj->anim = x14_subtypeAnims[obj->subtype];
         Anim_ReloadCountdown(obj);
         obj->timer = 20;
         if (obj->animSelect) {
@@ -798,7 +798,7 @@ checked:
     }
 }
 
-extern void *D_80129374[][3];
+extern void *x14_actionAnims[][3];
 extern s16 D_80125908[];
 
 /* Split into six children, then move and blink each one until its timer expires. */
@@ -837,7 +837,7 @@ void x14_SplitInSix(Obj *obj) {
         } else {
             obj->substate = state + 1;
             *(s16 *)&obj->actionId = obj->subtype * 3 + 1;
-            obj->anim = ((void **)D_80129374)[*(s16 *)&obj->actionId];
+            obj->anim = ((void **)x14_actionAnims)[*(s16 *)&obj->actionId];
             Anim_ReloadCountdown(obj);
             obj->originZ = D_80125908[obj->variant];
             obj->timer = 18;

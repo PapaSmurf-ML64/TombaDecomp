@@ -57,8 +57,8 @@ extern Obj *g_HeldObj;
 extern u8 g_PlayerJumpAnim[];
 
 extern u8 g_PlayerIdleAnim[];
-extern u8 D_80114570[];
-extern u8 D_80114578[];
+extern u8 common_hudFieldPairsA[];
+extern u8 common_hudFieldPairsB[];
 void common_SpawnShortAreaEffect(s32, s32, s32, s32);
 #ifdef VERSION_JP
 void common_PlayerState57Jp(Obj *);
@@ -209,12 +209,12 @@ void common_ApproachTargetAngle(Obj *o) {
     }
 }
 
-extern u8 D_8011465C[];
+extern u8 common_slopeAngleTable[];
 
 /* Probably: set 0x8C from one of two per-index byte tables, chosen by flag. */
 void common_SetRotFromIndexTable(Obj *o, s16 flag) {
     if (flag) {
-        o->rot = D_8011465C[o->slopeAngle];
+        o->rot = common_slopeAngleTable[o->slopeAngle];
     } else {
         o->rot = common_slopeRotTable[o->slopeAngle];
     }
@@ -224,7 +224,7 @@ void common_SetRotFromIndexTable(Obj *o, s16 flag) {
 void common_StepAngleTowardTable(Obj *o) {
     s32 angle = o->rot;
     /* Keep the low byte in v0 for the zero test, then compare the copy in a1. */
-    register u32 diff __asm__("v0") = (u8)(D_8011465C[o->slopeAngle] - angle);
+    register u32 diff __asm__("v0") = (u8)(common_slopeAngleTable[o->slopeAngle] - angle);
     register u32 delta __asm__("a1") = diff;
     if (diff) {
         diff = delta <= 128;
@@ -1051,7 +1051,7 @@ typedef struct {
 } CommonAnimations;
 
 /* The shared animation table precedes the area jump tables. */
-const CommonAnimations D_800E7764 = {{
+const CommonAnimations common_defaultAnims = {{
 #ifdef VERSION_JP
     g_PlayerIdleAnim, g_PlayerIdleAnim + 0x48, g_PlayerIdleAnim + 0xBC, g_PlayerIdleAnim + 0x140,
     g_PlayerIdleAnim - 0x1D4, g_PlayerIdleAnim + 0x46C, g_PlayerIdleAnim + 0x398, g_PlayerIdleAnim + 0x374,
@@ -1101,7 +1101,7 @@ const CommonAnimations D_800E7764 = {{
 
 /* Set the animation indexed by the current status entry. */
 void common_SetAnimFromStatus(Obj *o) {
-    CommonAnimations table = D_800E7764;
+    CommonAnimations table = common_defaultAnims;
     o->anim = table.animation[*(u16 *)(g_PlayerWork + 0x2C)];
 }
 
@@ -2818,7 +2818,7 @@ void common_PlayerAirborneUpdateA(Obj *o) {
 #endif
         o->actionId = 0;
         common_SelectJumpVelByHold(o);
-        table = D_800E7764;
+        table = common_defaultAnims;
         o->anim = table.animation[*(u16 *)(g_PlayerWork + 44)];
         Anim_ReloadCountdown(o);
         *(u16 *)(g_PlayerWork + 46) = *(u16 *)(g_PlayerWork + 44);
@@ -3964,16 +3964,16 @@ void common_PlayerHeldDirAction(Obj *o) {
     }
 }
 
-/* Probably: set two fields of the g_PlayerWork block from byte-pair table D_80114570[unkB2]. */
+/* Probably: set two fields of the g_PlayerWork block from byte-pair table common_hudFieldPairsA[unkB2]. */
 void common_SetHudFieldsTable4570(Obj *o) {
-    u8 *t = &D_80114570[o->moveSpeed * 2];
+    u8 *t = &common_hudFieldPairsA[o->moveSpeed * 2];
     *(u16 *)(g_PlayerWork + 0xE) = t[0];
     *(u16 *)(g_PlayerWork + 0x2) = t[1];
 }
 
-/* Same as common_SetHudFieldsTable4570 with table D_80114578. */
+/* Same as common_SetHudFieldsTable4570 with table common_hudFieldPairsB. */
 void common_SetHudFieldsTable4578(Obj *o) {
-    u8 *t = &D_80114578[o->moveSpeed * 2];
+    u8 *t = &common_hudFieldPairsB[o->moveSpeed * 2];
     *(u16 *)(g_PlayerWork + 0xE) = t[0];
     *(u16 *)(g_PlayerWork + 0x2) = t[1];
 }
@@ -4020,7 +4020,7 @@ void common_StartFadeSfxCopyObjByte(s16 a) {
 #endif
 
 extern u8 g_PlayerClimbAnim[];
-extern u8 D_801146D8[];
+extern u8 common_animPhaseSteps[];
 void common_MapHeldDirToFacingAngle(Obj *);
 void common_SelectFacingAngleTable(Obj *);
 
@@ -4077,7 +4077,7 @@ void common_PlayerSwingSpinGrab(Obj *o) {
 #endif
         Sound_Play2(4, 0x7F);
         {
-            u8 *base = D_80114578;
+            u8 *base = common_hudFieldPairsB;
             s32 idx = o->moveSpeed;
             u8 *p = g_PlayerWork;
             u8 *e = base + idx * 2;
@@ -4108,7 +4108,7 @@ void common_PlayerSwingSpinGrab(Obj *o) {
                         g_LinkedObj->substate2 = 0;
                     }
                     {
-                        u8 *base = D_80114578;
+                        u8 *base = common_hudFieldPairsB;
                         s32 idx = o->moveSpeed;
                         u8 *p = g_PlayerWork;
                         u8 *e = base + idx * 2;
@@ -4126,7 +4126,7 @@ void common_PlayerSwingSpinGrab(Obj *o) {
                         g_LinkedObj->substate2 = 0;
                     }
                     {
-                        u8 *base = D_80114578;
+                        u8 *base = common_hudFieldPairsB;
                         s32 idx = o->moveSpeed;
                         u8 *p = g_PlayerWork;
                         u8 *e = base + idx * 2;
@@ -4216,7 +4216,7 @@ void common_PlayerSwingSpinGrab(Obj *o) {
                     if (g_PadHeld[0] & JP_PAD(0x20))
                         o->moveSpeed -= o->moveSpeed > 0 ? 1 : 0;
                     {
-                        u8 *base = D_80114578;
+                        u8 *base = common_hudFieldPairsB;
                         s32 idx = o->moveSpeed;
                         u8 *p = g_PlayerWork;
                         u8 *e = base + idx * 2;
@@ -4237,7 +4237,7 @@ void common_PlayerSwingSpinGrab(Obj *o) {
                     if (g_PadHeld[0] & JP_PAD(0x20))
                         o->moveSpeed -= o->moveSpeed > 0 ? 1 : 0;
                     {
-                        u8 *base = D_80114578;
+                        u8 *base = common_hudFieldPairsB;
                         s32 idx = o->moveSpeed;
                         u8 *p = g_PlayerWork;
                         u8 *e = base + idx * 2;
@@ -4258,7 +4258,7 @@ void common_PlayerSwingSpinGrab(Obj *o) {
                     if (g_PadHeld[0] & JP_PAD(0x80))
                         o->moveSpeed -= o->moveSpeed > 0 ? 1 : 0;
                     {
-                        u8 *base = D_80114578;
+                        u8 *base = common_hudFieldPairsB;
                         s32 idx = o->moveSpeed;
                         u8 *p = g_PlayerWork;
                         u8 *e = base + idx * 2;
@@ -4279,7 +4279,7 @@ void common_PlayerSwingSpinGrab(Obj *o) {
                     if (g_PadHeld[0] & JP_PAD(0x80))
                         o->moveSpeed -= o->moveSpeed > 0 ? 1 : 0;
                     {
-                        u8 *base = D_80114578;
+                        u8 *base = common_hudFieldPairsB;
                         s32 idx = o->moveSpeed;
                         u8 *p = g_PlayerWork;
                         u8 *e = base + idx * 2;
@@ -4304,7 +4304,7 @@ void common_PlayerSwingSpinGrab(Obj *o) {
             }
             raw = (raw >> 2) & 0x3F;
             phase = raw;
-            Anim_Step(arg0, D_801146D8[raw]);
+            Anim_Step(arg0, common_animPhaseSteps[raw]);
         }
         g_PlayerWork[1] = 0x20;
         switch (g_LinkedObj->type) {
@@ -4364,7 +4364,7 @@ void common_PlayerSwingSpinGrab(Obj *o) {
 #endif
                     g_PlayerWork[9] = 0;
                     {
-                        u8 *base = D_80114578;
+                        u8 *base = common_hudFieldPairsB;
                         s32 idx = o->moveSpeed;
                         u8 *p = g_PlayerWork;
                         u8 *e = base + idx * 2;
@@ -4393,7 +4393,7 @@ void common_PlayerSwingSpinGrab(Obj *o) {
 #endif
                     g_PlayerWork[9] = 0;
                     {
-                        u8 *base = D_80114578;
+                        u8 *base = common_hudFieldPairsB;
                         s32 idx = o->moveSpeed;
                         u8 *p = g_PlayerWork;
                         u8 *e = base + idx * 2;
@@ -4426,7 +4426,7 @@ void common_PlayerSwingSpinGrab(Obj *o) {
             }
             raw = (raw >> 2) & 0x3F;
             phase = raw;
-            Anim_Step(arg0, D_801146D8[raw]);
+            Anim_Step(arg0, common_animPhaseSteps[raw]);
         }
         switch (g_LinkedObj->type) {
         case 0xE: {
@@ -4482,7 +4482,7 @@ void common_PlayerSwingSpinGrab(Obj *o) {
         if ((s16)o->unkB6 >= -0xFFF && (s16)o->unkB6 <= -0x800)
             g_PlayerWork[8] = 1;
         if ((s16)o->unkB6 < -0xFFE) {
-            u8 *base = D_80114578;
+            u8 *base = common_hudFieldPairsB;
             s32 idx = o->moveSpeed;
             u8 *p = g_PlayerWork;
             u8 *e = base + idx * 2;
@@ -4491,7 +4491,7 @@ void common_PlayerSwingSpinGrab(Obj *o) {
             wrapped = 1;
         }
         if ((s16)o->unkB6 >= 0xFFF) {
-            u8 *base = D_80114578;
+            u8 *base = common_hudFieldPairsB;
             s32 idx = o->moveSpeed;
             u8 *p = g_PlayerWork;
             u8 *e = base + idx * 2;
@@ -4525,7 +4525,7 @@ void common_PlayerSwingSpinGrab(Obj *o) {
             if ((sp_PadPressed & sp_BtnJump) && o->moveSpeed < 4)
                 o->moveSpeed = 4;
             {
-                u8 *base = D_80114578;
+                u8 *base = common_hudFieldPairsB;
                 s32 idx = o->moveSpeed;
                 u8 *p = g_PlayerWork;
                 u8 *e = base + idx * 2;
@@ -4564,12 +4564,12 @@ void common_PlayerSwingSpinGrab(Obj *o) {
         if (o->dirFlags & 1) {
             /* Keep the shifted phase in v1 so s1 is not clobbered and both stores cross-jump. */
             register s32 step asm("v1");
-            Anim_Step(o, D_801146D8[animPhase]);
+            Anim_Step(o, common_animPhaseSteps[animPhase]);
             step = animPhase << 2;
             o->rot = 0x100 - step;
         } else {
             register s32 rot asm("v0");
-            Anim_Step(o, D_801146D8[animPhase]);
+            Anim_Step(o, common_animPhaseSteps[animPhase]);
             rot = animPhase << 2;
             o->rot = rot;
         }
@@ -4598,7 +4598,7 @@ void common_PlayerSwingSpinGrab(Obj *o) {
         if ((s16)o->unkB6 >= -0xFFF && (s16)o->unkB6 <= -0x800)
             g_PlayerWork[8] = 1;
         if ((s16)o->unkB6 < -0xFFF) {
-            u8 *base = D_80114578;
+            u8 *base = common_hudFieldPairsB;
             s32 idx = o->moveSpeed;
             u8 *p = g_PlayerWork;
             u8 *e = base + idx * 2;
@@ -4607,7 +4607,7 @@ void common_PlayerSwingSpinGrab(Obj *o) {
             wrapped = 1;
         }
         if ((s16)o->unkB6 >= 0x1000) {
-            u8 *base = D_80114578;
+            u8 *base = common_hudFieldPairsB;
             s32 idx = o->moveSpeed;
             u8 *p = g_PlayerWork;
             u8 *e = base + idx * 2;
@@ -4628,7 +4628,7 @@ void common_PlayerSwingSpinGrab(Obj *o) {
 #endif
                 g_PlayerWork[9] = 0;
                 {
-                    u8 *base = D_80114578;
+                    u8 *base = common_hudFieldPairsB;
                     s32 idx = o->moveSpeed;
                     u8 *p = g_PlayerWork;
                     u8 *e = base + idx * 2;
@@ -4677,12 +4677,12 @@ void common_PlayerSwingSpinGrab(Obj *o) {
         if (o->dirFlags & 1) {
             /* Keep the shifted phase in v1 so s1 is not clobbered and both stores cross-jump. */
             register s32 step asm("v1");
-            Anim_Step(o, D_801146D8[animPhase]);
+            Anim_Step(o, common_animPhaseSteps[animPhase]);
             step = animPhase << 2;
             o->rot = 0x100 - step;
         } else {
             register s32 rot asm("v0");
-            Anim_Step(o, D_801146D8[animPhase]);
+            Anim_Step(o, common_animPhaseSteps[animPhase]);
             rot = animPhase << 2;
             o->rot = rot;
         }
@@ -4753,7 +4753,7 @@ void common_StartHurtKnockback(Obj *o) {
 }
 #endif
 
-extern s16 D_80114710[], D_80114718[], D_80114724[];
+extern s16 common_launchVelTable[], common_launchVelX[], common_launchVelY[];
 void common_ApplyJumpGravity(Obj *);
 
 /* Select launch speeds, switch animation on descent, and check for a grab. */
@@ -4777,16 +4777,16 @@ void common_PlayerLaunchAndGrabCheck(Obj *o) {
         i = row = g_PlayerWork[11] * 7;
         if (o->moveSpeed < 4) {
             if (o->dirFlags & 1)
-                o->velX2 = -D_80114718[row] / 3;
+                o->velX2 = -common_launchVelX[row] / 3;
             else
-                o->velX2 = D_80114718[row] / 3;
-            o->velY2 = D_80114724[i] >> 1;
+                o->velX2 = common_launchVelX[row] / 3;
+            o->velY2 = common_launchVelY[i] >> 1;
         } else {
-            launchX = D_80114710[row + o->moveSpeed];
+            launchX = common_launchVelTable[row + o->moveSpeed];
             if (o->dirFlags & 1)
                 launchX = -launchX;
             o->velX2 = launchX;
-            o->velY2 = D_80114710[row + 10];
+            o->velY2 = common_launchVelTable[row + 10];
         }
         h = g_PlayerWork;
 #ifdef VERSION_JP
@@ -5145,7 +5145,7 @@ void common_PlayerSwingMovingTarget(Obj *o) {
             swing = g_PlayerWork;
             if (*(s16 *)(swing + 14) > 0) {
                 o->moveSpeed--;
-                pair = &D_80114578[o->moveSpeed * 2];
+                pair = &common_hudFieldPairsB[o->moveSpeed * 2];
                 *(u16 *)(swing + 14) = pair[0];
                 *(u16 *)(swing + 2) = pair[1];
             }
@@ -5220,7 +5220,7 @@ void common_PlayerSwingMovingTarget(Obj *o) {
             swing = g_PlayerWork;
             if (*(s16 *)(swing + 14) > 0) {
                 o->moveSpeed--;
-                pair = &D_80114578[o->moveSpeed * 2];
+                pair = &common_hudFieldPairsB[o->moveSpeed * 2];
                 *(u16 *)(swing + 14) = pair[0];
                 *(u16 *)(swing + 2) = pair[1];
             } else {
@@ -5988,7 +5988,7 @@ void common_PlayerSwingHeldObj(Obj *o) {
             swing = g_PlayerWork;
             if (*(s16 *)(swing + 14) > 0) {
                 o->moveSpeed--;
-                pair = &D_80114578[o->moveSpeed * 2];
+                pair = &common_hudFieldPairsB[o->moveSpeed * 2];
                 *(u16 *)(swing + 14) = pair[0];
                 *(u16 *)(swing + 2) = pair[1];
             }
@@ -6022,7 +6022,7 @@ void common_PlayerSwingHeldObj(Obj *o) {
             swing = g_PlayerWork;
             if (*(s16 *)(swing + 14) > 0) {
                 o->moveSpeed--;
-                pair = &D_80114578[o->moveSpeed * 2];
+                pair = &common_hudFieldPairsB[o->moveSpeed * 2];
                 *(u16 *)(swing + 14) = pair[0];
                 *(u16 *)(swing + 2) = pair[1];
             } else {
@@ -6297,7 +6297,7 @@ void common_PlayerSwingSavedPos(Obj *o) {
             swing = g_PlayerWork;
             if (*(s16 *)(swing + 14) > 0) {
                 o->moveSpeed--;
-                pair = &D_80114570[o->moveSpeed * 2];
+                pair = &common_hudFieldPairsA[o->moveSpeed * 2];
                 *(u16 *)(swing + 14) = pair[0];
                 *(u16 *)(swing + 2) = pair[1];
             }
@@ -6326,7 +6326,7 @@ void common_PlayerSwingSavedPos(Obj *o) {
             swing = g_PlayerWork;
             if (*(s16 *)(swing + 14) > 0) {
                 o->moveSpeed--;
-                pair = &D_80114570[o->moveSpeed * 2];
+                pair = &common_hudFieldPairsA[o->moveSpeed * 2];
                 *(u16 *)(swing + 14) = pair[0];
                 *(u16 *)(swing + 2) = pair[1];
             } else {
@@ -7049,7 +7049,7 @@ void common_CopyByte88ToRot(u8 *o) {
     *(s32 *)(o + 0x8C) = o[0x88];
 }
 
-extern s16 D_801145B8[][2];
+extern s16 common_swayRotScales[][2];
 
 /* Adjust swing speed, trace the arc and stop or reverse on contact. */
 void common_PlayerSwingArcUpdate(Obj *o) {
@@ -7237,7 +7237,7 @@ void common_PlayerSwingArcUpdate(Obj *o) {
             u8 *h = g_PlayerWork;
             if (!h[10]) {
                 clear = 0;
-                o->rotY = Math_CosScale2(*(u8 *)&o->rotX, D_801145B8[o->moveSpeed][0]);
+                o->rotY = Math_CosScale2(*(u8 *)&o->rotX, common_swayRotScales[o->moveSpeed][0]);
                 o->xRef->h.i = o->originX + Math_CosScale2((o->rotY + 192) & 255, *(s16 *)&o->animSelect);
                 o->y.h.i = o->originY + Math_SinTableScale((o->rotY + 192) & 255, *(s16 *)&o->animSelect);
 #ifdef VERSION_JP
@@ -7343,7 +7343,7 @@ void common_SetJumpVelFromPad(Obj *o) {
     }
 }
 
-extern s16 D_80114598[];
+extern s16 common_knockbackVels[];
 
 /* Look up launch speed by angle, then override it according to facing and held directions. */
 void common_LookupLaunchSpeedByAngle(Obj *o) {
@@ -7379,8 +7379,8 @@ void common_LookupLaunchSpeedByAngle(Obj *o) {
                 index = 3;
         }
         index *= 2;
-        o->velX2 = (o->dirFlags & 1) ? -D_80114598[index] : D_80114598[index];
-        o->velY2 = D_80114598[index + 1];
+        o->velX2 = (o->dirFlags & 1) ? -common_knockbackVels[index] : common_knockbackVels[index];
+        o->velY2 = common_knockbackVels[index + 1];
         if (!o->moveSpeed)
             o->velX2 = 0;
         if ((s16)o->animSelect <= 40)
@@ -8817,7 +8817,7 @@ void common_PlayerFallRespawn(Obj *o) {
     case 2:
         o->unkC7 = 1;
         *(u16 *)(g_PlayerWork + 0x2C) = 0x3C;
-        table = D_800E7764;
+        table = common_defaultAnims;
         o->anim = table.animation[*(u16 *)(g_PlayerWork + 0x2C)];
         Anim_Step(o, 1);
         if (--o->timer == 0) {
@@ -9640,7 +9640,7 @@ void common_SelectStageRecoveryPoint(Obj *o, s32 damage) {
 #endif
         *(u16 *)(g_PlayerWork + 44) = 47;
         {
-            CommonAnimations table = D_800E7764;
+            CommonAnimations table = common_defaultAnims;
             o->anim = table.animation[*(u16 *)(g_PlayerWork + 44)];
         }
         Anim_Step(o, 1);
@@ -11191,7 +11191,7 @@ void common_PlayerMainStateMachine(Obj *o) {
             o->substate3 = 0;
             o->timer = 120;
             *(u16 *)(g_PlayerWork + 0x2C) = 47;
-            table = D_800E7764;
+            table = common_defaultAnims;
             o->anim = anims[*(u16 *)(g_PlayerWork + 0x2C)];
             Anim_Step(o, 1);
             break;
@@ -11287,7 +11287,7 @@ void common_PlayerMainStateMachine(Obj *o) {
             o->substate3 = 0;
             o->timer = 120;
             *(u16 *)(g_PlayerWork + 0x2C) = 47;
-            table = D_800E7764;
+            table = common_defaultAnims;
             o->anim = anims[*(u16 *)(g_PlayerWork + 0x2C)];
             Anim_Step(o, 1);
             break;
@@ -11312,7 +11312,7 @@ void common_PlayerMainStateMachine(Obj *o) {
             o->substate3 = 0;
             o->timer = 120;
             *(u16 *)(g_PlayerWork + 0x2C) = 47;
-            table = D_800E7764;
+            table = common_defaultAnims;
             o->anim = anims[*(u16 *)(g_PlayerWork + 0x2C)];
             Anim_Step(o, 1);
             break;
@@ -17643,11 +17643,11 @@ void common_DecelHorizFourBands(Obj *o) {
     }
 }
 
-extern s16 D_801147AC[][10];
-extern s16 D_801147AE[][10];
-extern s16 D_801147B0[][10];
-extern s16 D_801147B2[][10];
-extern s16 D_801147B4[][10];
+extern s16 common_airTargetSpeed[][10];
+extern s16 common_airMaxSpeed[][10];
+extern s16 common_airAccelStep[][10];
+extern s16 common_groundDrag[][10];
+extern s16 common_groundBrake[][10];
 
 /* Adjust horizontal air speed using the movement group and vertical direction. */
 void common_AdjustHorizAirSpeed(Obj *o) {
@@ -17695,9 +17695,9 @@ void common_AdjustHorizAirSpeed(Obj *o) {
     if (0) {
 #else
     do { slot = index; } while (0);
-    step = (u16)D_801147B0[index][0];
-    target = D_801147AC[index][0];
-    limit = D_801147AE[index][0];
+    step = (u16)common_airAccelStep[index][0];
+    target = common_airTargetSpeed[index][0];
+    limit = common_airMaxSpeed[index][0];
     if (g_DualShockPads == 7) {
 #endif
         if (o->velY2 > 0) {
@@ -17734,7 +17734,7 @@ void common_AdjustHorizAirSpeed(Obj *o) {
                 break;
             default:
                 speed = (u16)o->velX2;
-                drag = D_801147B2[slot][0];
+                drag = common_groundDrag[slot][0];
                 if ((u16)(speed + drag) <= drag * 2) {
                     o->velX2 = 0;
                     break;
@@ -17743,16 +17743,16 @@ void common_AdjustHorizAirSpeed(Obj *o) {
                     result = (u32)speed << 16;
                     speed = result >> 16;
                     if (speed < 0)
-                        result = speed + D_801147B2[o->speedTier][0];
+                        result = speed + common_groundDrag[o->speedTier][0];
                     else
-                        result = speed - D_801147B4[slot][0];
+                        result = speed - common_groundBrake[slot][0];
                 } else {
                     result = (u32)speed << 16;
                     speed = result >> 16;
                     if (speed > 0)
-                        result = speed - D_801147B2[o->speedTier][0];
+                        result = speed - common_groundDrag[o->speedTier][0];
                     else
-                        result = speed + D_801147B4[slot][0];
+                        result = speed + common_groundBrake[slot][0];
                 }
                 o->velX2 = result;
                 break;
@@ -17779,7 +17779,7 @@ void common_AdjustHorizAirSpeed(Obj *o) {
                 break;
             default:
                 speed = (u16)o->velX2;
-                drag = D_801147B2[slot][0];
+                drag = common_groundDrag[slot][0];
                 if ((u16)(speed + drag) <= drag * 2) {
                     o->velX2 = 0;
                     break;
@@ -17788,16 +17788,16 @@ void common_AdjustHorizAirSpeed(Obj *o) {
                     result = (u32)speed << 16;
                     speed = result >> 16;
                     if (speed < 0)
-                        result = speed + D_801147B2[o->speedTier][0];
+                        result = speed + common_groundDrag[o->speedTier][0];
                     else
-                        result = speed - D_801147B4[slot][0];
+                        result = speed - common_groundBrake[slot][0];
                 } else {
                     result = (u32)speed << 16;
                     speed = result >> 16;
                     if (speed > 0)
-                        result = speed - D_801147B2[o->speedTier][0];
+                        result = speed - common_groundDrag[o->speedTier][0];
                     else
-                        result = speed + D_801147B4[slot][0];
+                        result = speed + common_groundBrake[slot][0];
                 }
                 o->velX2 = result;
                 break;
@@ -17819,13 +17819,13 @@ void common_AdjustHorizAirSpeed(Obj *o) {
                 tmp = slot * 5;
                 off = tmp << 2;
                 r = o->velX2;
-                t = *(s16 *)((u8 *)D_801147AC + off);
+                t = *(s16 *)((u8 *)common_airTargetSpeed + off);
                 slot = r;
                 r = (r < t);
                 if (!r)
-                    result = slot - *(u16 *)((u8 *)D_801147B0 + off);
+                    result = slot - *(u16 *)((u8 *)common_airAccelStep + off);
                 else
-                    result = slot + *(u16 *)((u8 *)D_801147B0 + off);
+                    result = slot + *(u16 *)((u8 *)common_airAccelStep + off);
                 o->velX2 = result;
                 break;
             }
@@ -17840,13 +17840,13 @@ void common_AdjustHorizAirSpeed(Obj *o) {
                 tmp = slot * 5;
                 off = tmp << 2;
                 do { r = o->velX2; } while (0);
-                target = *(s16 *)((u8 *)D_801147AC + off);
+                target = *(s16 *)((u8 *)common_airTargetSpeed + off);
                 result = r > -target;
                 slot = r;
                 if (result)
-                    result = slot - *(u16 *)((u8 *)D_801147B0 + off);
+                    result = slot - *(u16 *)((u8 *)common_airAccelStep + off);
                 else
-                    result = slot + *(u16 *)((u8 *)D_801147B0 + off);
+                    result = slot + *(u16 *)((u8 *)common_airAccelStep + off);
                 o->velX2 = result;
                 break;
             }
@@ -17854,7 +17854,7 @@ void common_AdjustHorizAirSpeed(Obj *o) {
                 register s32 tmp asm("v0") = slot * 5;
                 register s32 off asm("a1") = tmp << 2;
                 slot = (u16)o->velX2;
-                drag = *(s16 *)((u8 *)D_801147B2 + off);
+                drag = *(s16 *)((u8 *)common_groundDrag + off);
                 if ((u16)(slot + drag) <= drag * 2) {
                     o->velX2 = 0;
                     break;
@@ -17863,16 +17863,16 @@ void common_AdjustHorizAirSpeed(Obj *o) {
                     result = (u32)slot << 16;
                     slot = result >> 16;
                     if (slot < 0)
-                        result = slot + D_801147B2[o->speedTier][0];
+                        result = slot + common_groundDrag[o->speedTier][0];
                     else
-                        result = slot - *(s16 *)((u8 *)D_801147B4 + off);
+                        result = slot - *(s16 *)((u8 *)common_groundBrake + off);
                 } else {
                     result = (u32)slot << 16;
                     slot = result >> 16;
                     if (slot > 0)
-                        result = slot - D_801147B2[o->speedTier][0];
+                        result = slot - common_groundDrag[o->speedTier][0];
                     else
-                        result = slot + *(s16 *)((u8 *)D_801147B4 + off);
+                        result = slot + *(s16 *)((u8 *)common_groundBrake + off);
                 }
                 o->velX2 = result;
                 break;
@@ -17885,24 +17885,24 @@ void common_AdjustHorizAirSpeed(Obj *o) {
                     if (!(o->unkA6 & 1))
                         return;
                 }
-                o->velX2 += D_801147B0[slot][0];
-                if (o->velX2 > D_801147AE[slot][0])
-                    o->velX2 = D_801147AE[slot][0];
+                o->velX2 += common_airAccelStep[slot][0];
+                if (o->velX2 > common_airMaxSpeed[slot][0])
+                    o->velX2 = common_airMaxSpeed[slot][0];
                 break;
             case 1: case 5:
                 if (o->unkA6 & 2) {
                     if (o->unkA6 & 1)
                         return;
                 }
-                o->velX2 -= D_801147B0[slot][0];
-                if (o->velX2 < -D_801147AE[slot][0])
-                    o->velX2 = -D_801147AE[slot][0];
+                o->velX2 -= common_airAccelStep[slot][0];
+                if (o->velX2 < -common_airMaxSpeed[slot][0])
+                    o->velX2 = -common_airMaxSpeed[slot][0];
                 break;
             default: {
                 register s32 tmp asm("v0") = slot * 5;
                 register s32 off asm("a1") = tmp << 2;
                 slot = (u16)o->velX2;
-                drag = *(s16 *)((u8 *)D_801147B2 + off);
+                drag = *(s16 *)((u8 *)common_groundDrag + off);
                 if ((u16)(slot + drag) <= drag * 2) {
                     o->velX2 = 0;
                     break;
@@ -17911,16 +17911,16 @@ void common_AdjustHorizAirSpeed(Obj *o) {
                     result = (u32)slot << 16;
                     slot = result >> 16;
                     if (slot < 0)
-                        result = slot + D_801147B2[o->speedTier][0];
+                        result = slot + common_groundDrag[o->speedTier][0];
                     else
-                        result = slot - *(s16 *)((u8 *)D_801147B4 + off);
+                        result = slot - *(s16 *)((u8 *)common_groundBrake + off);
                 } else {
                     result = (u32)slot << 16;
                     slot = result >> 16;
                     if (slot > 0)
-                        result = slot - D_801147B2[o->speedTier][0];
+                        result = slot - common_groundDrag[o->speedTier][0];
                     else
-                        result = slot + *(s16 *)((u8 *)D_801147B4 + off);
+                        result = slot + *(s16 *)((u8 *)common_groundBrake + off);
                 }
                 o->velX2 = result;
                 break;
@@ -17962,7 +17962,7 @@ void common_AdjustHorizAirSpeed(Obj *o) {
                 break;
             default:
                 speed = (u16)o->velX2;
-                drag = D_801147B2[slot][0];
+                drag = common_groundDrag[slot][0];
                 if ((u16)(speed + drag) <= drag * 2) {
                     o->velX2 = 0;
                     break;
@@ -17971,16 +17971,16 @@ void common_AdjustHorizAirSpeed(Obj *o) {
                     result = (u32)speed << 16;
                     speed = result >> 16;
                     if (speed < 0)
-                        result = speed + D_801147B2[o->speedTier][0];
+                        result = speed + common_groundDrag[o->speedTier][0];
                     else
-                        result = speed - D_801147B4[slot][0];
+                        result = speed - common_groundBrake[slot][0];
                 } else {
                     result = (u32)speed << 16;
                     speed = result >> 16;
                     if (speed > 0)
-                        result = speed - D_801147B2[o->speedTier][0];
+                        result = speed - common_groundDrag[o->speedTier][0];
                     else
-                        result = speed + D_801147B4[slot][0];
+                        result = speed + common_groundBrake[slot][0];
                 }
                 o->velX2 = result;
                 break;
@@ -18007,7 +18007,7 @@ void common_AdjustHorizAirSpeed(Obj *o) {
                 break;
             default:
                 speed = (u16)o->velX2;
-                drag = D_801147B2[slot][0];
+                drag = common_groundDrag[slot][0];
                 if ((u16)(speed + drag) <= drag * 2) {
                     o->velX2 = 0;
                     break;
@@ -18016,16 +18016,16 @@ void common_AdjustHorizAirSpeed(Obj *o) {
                     result = (u32)speed << 16;
                     speed = result >> 16;
                     if (speed < 0)
-                        result = speed + D_801147B2[o->speedTier][0];
+                        result = speed + common_groundDrag[o->speedTier][0];
                     else
-                        result = speed - D_801147B4[slot][0];
+                        result = speed - common_groundBrake[slot][0];
                 } else {
                     result = (u32)speed << 16;
                     speed = result >> 16;
                     if (speed > 0)
-                        result = speed - D_801147B2[o->speedTier][0];
+                        result = speed - common_groundDrag[o->speedTier][0];
                     else
-                        result = speed + D_801147B4[slot][0];
+                        result = speed + common_groundBrake[slot][0];
                 }
                 o->velX2 = result;
                 break;

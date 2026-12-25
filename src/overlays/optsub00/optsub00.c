@@ -23,20 +23,20 @@ extern void optsub00_DrawPage1Highlight(void);
 extern void optsub00_DrawPage1(s32 page);
 extern void optsub00_DrawTextKind2(s16 x, s16 y, s32 idx);
 extern void optsub00_DrawGlyphs(OptText *t, s32 a, s32 b, s32 c);
-extern u8 D_800E9C64[];
+extern u8 optsub00_seqHandlerTable[];
 extern s16 optsub00_titleBounce;
 extern s16 optsub00_titleBounceY;
 extern s16 D_800EA374;
-extern s16 D_800EA378;
-extern u16 D_800EA37C;
+extern s16 optsub00_titleBounceAmp;
+extern u16 optsub00_titleBouncePhase;
 extern u8 sp_LoadBusy;
 extern s16 D_800EA2EC[];
-extern void *D_800E9C90[];
-extern void *D_800E9CF4[];
-extern void *D_800E9D08[];
-extern u8 D_800E9348[];
-extern u8 D_800E9648[];
-extern u8 D_800E9DBC[];
+extern void *optsub00_textDataLarge[];
+extern void *optsub00_textExtraLarge[];
+extern void *optsub00_textDataSmall[];
+extern u8 optsub00_fontLarge[];
+extern u8 optsub00_fontSmall[];
+extern u8 optsub00_textExtraSmall[];
 
 extern OptPosition D_800E9DD4[];
 
@@ -85,7 +85,7 @@ void optsub00_DrawSpriteListAtOffset(OptPosition *p, s32 x, s32 y, s32 flag) {
 void optsub00_Nop(void) {
 }
 
-extern s16 D_800EA380;
+extern s16 optsub00_analogAvailable;
 void optsub00_RedrawPage0(s32 index);
 
 /* Update the main options selection, skipping the optional row when unavailable. */
@@ -161,7 +161,7 @@ s32 optsub00_MainMenu(void) {
         status = func_80068AA8(0);
         if (status == 6 || status == 2) {
             pad[10] = func_80068C60(0, -1, 0);
-            D_800EA380 = pad[10] != 0;
+            optsub00_analogAvailable = pad[10] != 0;
             sp_CurThread->step++;
         }
         break;
@@ -185,7 +185,7 @@ s32 optsub00_MainMenu(void) {
             sp_CurThread->step--;
         } else if (sp_PadPressed & 0x40) {
             Sound_PlayGetChannel(8);
-            if (D_800EA380) {
+            if (optsub00_analogAvailable) {
                 sp_CurThread->step++;
             } else {
                 sp_CurThread->step = 4;
@@ -225,7 +225,7 @@ s32 optsub00_MainMenu(void) {
     case 4:
         if (sp_PadPressed & 0x10) {
             Sound_PlayGetChannel(8);
-            if (D_800EA380) {
+            if (optsub00_analogAvailable) {
                 sp_CurThread->step--;
             } else {
                 sp_CurThread->step = 2;
@@ -307,8 +307,8 @@ s32 optsub00_SoundPageTask(void) {
 }
 
 #ifndef VERSION_JP
-extern s32 D_800EA384, D_800EA388;
-extern s16 D_800EA38C, D_800EA390;
+extern s32 optsub00_padRepeatHeld, optsub00_padRepeatTimer;
+extern s16 optsub00_savedScreenOffsetX, optsub00_savedScreenOffsetY;
 void optsub00_RedrawPage2(s32 direction);
 
 /* Adjust both display rectangles, restoring the saved position on cancel. */
@@ -318,10 +318,10 @@ s32 optsub00_ScreenPosTask(void) {
 
     switch (sp_CurThread->step) {
     case 0:
-        D_800EA384 = 0;
-        D_800EA388 = 0;
-        D_800EA38C = g_ScreenOffsetX;
-        D_800EA390 = g_ScreenOffsetY;
+        optsub00_padRepeatHeld = 0;
+        optsub00_padRepeatTimer = 0;
+        optsub00_savedScreenOffsetX = g_ScreenOffsetX;
+        optsub00_savedScreenOffsetY = g_ScreenOffsetY;
         sp_CurThread->step++;
         break;
     case 1:
@@ -337,11 +337,11 @@ s32 optsub00_ScreenPosTask(void) {
         }
 
         held = ~g_RawPad1Buttons & 0xF0;
-        if (held != D_800EA384) {
-            D_800EA384 = held;
-            D_800EA388 = 16;
-        } else if (--D_800EA388 == 0) {
-            D_800EA388 = 6;
+        if (held != optsub00_padRepeatHeld) {
+            optsub00_padRepeatHeld = held;
+            optsub00_padRepeatTimer = 16;
+        } else if (--optsub00_padRepeatTimer == 0) {
+            optsub00_padRepeatTimer = 6;
             sp_PadPressed |= held;
         }
 
@@ -382,8 +382,8 @@ s32 optsub00_ScreenPosTask(void) {
             sp_CurThread->step = 0;
             sp_CurThread->exitRequest = 1;
         } else if (sp_PadPressed & 0x2000) {
-            g_ScreenOffsetX = D_800EA38C;
-            g_ScreenOffsetY = D_800EA390;
+            g_ScreenOffsetX = optsub00_savedScreenOffsetX;
+            g_ScreenOffsetY = optsub00_savedScreenOffsetY;
             Sound_KeyOnNote(27, 28);
             sp_CurThread->step = 0;
             sp_CurThread->exitRequest = 1;
@@ -411,9 +411,9 @@ s32 optsub00_ScreenPosTask(void) {
 }
 #endif
 
-/* Installs D_800E9C64 as the current handler table (g_SeqDataAddrs). */
+/* Installs optsub00_seqHandlerTable as the current handler table (g_SeqDataAddrs). */
 void optsub00_InstallHandlers(void) {
-    g_SeqDataAddrs[0] = D_800E9C64;
+    g_SeqDataAddrs[0] = optsub00_seqHandlerTable;
 }
 
 /* Draw the fixed sprite list at its original coordinates. */
@@ -423,31 +423,31 @@ void optsub00_DrawFixedSprites(void) {
 
 /* Resets the option-screen view parameters. */
 void optsub00_ResetTitleBounce(void) {
-    D_800EA378 = 0x1000;
+    optsub00_titleBounceAmp = 0x1000;
     optsub00_titleBounce = 0;
     optsub00_titleBounceY = 0;
     D_800EA374 = 0;
-    D_800EA37C = 0x40;
+    optsub00_titleBouncePhase = 0x40;
 }
 
 extern OptPosition D_800E9E14[];
 extern OptPosition D_800E9E44[];
 
 /* Probably animates the option title: a decaying bounce (|sin| scaled by
-   D_800EA378, which shrinks by 0x20 per frame), then draws the two title
+   optsub00_titleBounceAmp, which shrinks by 0x20 per frame), then draws the two title
    layers. */
 void optsub00_DrawTitle(s32 *paused) {
 #ifdef VERSION_EU
     TileRect r;
 #endif
     if (*paused == 0) {
-        optsub00_titleBounceY = (s16)Math_SinTableScale((u8)D_800EA37C, D_800EA378) >> 4;
+        optsub00_titleBounceY = (s16)Math_SinTableScale((u8)optsub00_titleBouncePhase, optsub00_titleBounceAmp) >> 4;
         if (optsub00_titleBounceY < 0) {
             optsub00_titleBounceY = -optsub00_titleBounceY;
         }
-        D_800EA37C += 2;
-        if (D_800EA378 > 0) {
-            D_800EA378 -= 0x20;
+        optsub00_titleBouncePhase += 2;
+        if (optsub00_titleBounceAmp > 0) {
+            optsub00_titleBounceAmp -= 0x20;
         }
     }
 #ifdef VERSION_EU
@@ -519,7 +519,7 @@ void optsub00_SubmitTransSprite(s16 *entry, s16 tpage, u8 layer) {
     sp_NextPrim += 12;
 }
 
-extern s16 D_800E9EA4[][4];
+extern s16 optsub00_screenTileRects[][4];
 extern s16 optsub00_tileRects[][4];
 
 /* Highlight the selected row, accounting for the optional menu entry. */
@@ -539,11 +539,11 @@ void optsub00_DrawRowHighlight(s32 index) {
     tile->w = optsub00_tileRects[index][2];
     tile->h = optsub00_tileRects[index][3];
 #else
-    if (index >= 4 && D_800EA380 == 0) {
-        tile->x0 = D_800E9EA4[index - 4][0];
-        tile->y0 = D_800E9EA4[index - 4][1];
-        tile->w = D_800E9EA4[index - 4][2];
-        tile->h = D_800E9EA4[index - 4][3];
+    if (index >= 4 && optsub00_analogAvailable == 0) {
+        tile->x0 = optsub00_screenTileRects[index - 4][0];
+        tile->y0 = optsub00_screenTileRects[index - 4][1];
+        tile->w = optsub00_screenTileRects[index - 4][2];
+        tile->h = optsub00_screenTileRects[index - 4][3];
     } else {
         tile->x0 = optsub00_tileRects[index][0];
         tile->y0 = optsub00_tileRects[index][1];
@@ -637,7 +637,7 @@ void optsub00_DrawOptionRows(s32 first, s32 second) {
     optsub00_DrawTextKind9(176, 84, second + 9);
     optsub00_DrawTextKind2(96, 192, 0x14);
     optsub00_DrawTextKind2(96, 208, 0x16);
-    if (D_800EA380) {
+    if (optsub00_analogAvailable) {
         optsub00_DrawTextKind9(80, 108, 3);
         optsub00_DrawTextKind9(176, 108, (u16)g_RumbleEnabled + 11);
         optsub00_DrawTextKind9(80, 132, 4);
@@ -654,7 +654,7 @@ void optsub00_DrawOptionRows(s32 first, s32 second) {
     optsub00_DrawTextKind9(176, 68, second + 9);
     optsub00_DrawTextKind2(96, 176, 0x14);
     optsub00_DrawTextKind2(96, 192, 0x16);
-    if (D_800EA380) {
+    if (optsub00_analogAvailable) {
         optsub00_DrawTextKind9(80, 92, 3);
         optsub00_DrawTextKind9(176, 92, (u16)g_RumbleEnabled + 11);
         optsub00_DrawTextKind9(80, 116, 4);
@@ -667,9 +667,9 @@ void optsub00_DrawOptionRows(s32 first, s32 second) {
 }
 
 extern s16 *D_800EA2A4[];
-extern s16 D_800E9EE4[];
+extern s16 optsub00_sharedPageSprites[];
 
-/* Draws option page 1: sprite list `page`, the shared list D_800E9EE4 and
+/* Draws option page 1: sprite list `page`, the shared list optsub00_sharedPageSprites and
    three text labels. */
 void optsub00_DrawPage1(s32 page) {
 #ifdef VERSION_EU
@@ -721,7 +721,7 @@ void optsub00_DrawPage1(s32 page) {
         break;
     }
     tpage = GetTPage(0, 0, 0x200, 0);
-    p = D_800E9EE4;
+    p = optsub00_sharedPageSprites;
     while (*p != -1) {
         s16 *q = p;
         p += 8;
@@ -740,7 +740,7 @@ void optsub00_DrawPage1(s32 page) {
         p += 8;
         optsub00_SubmitTransSprite(q, (s16)tpage, 0);
     }
-    p = D_800E9EE4;
+    p = optsub00_sharedPageSprites;
     while (*p != -1) {
         s16 *q = p;
         p += 8;
@@ -815,9 +815,9 @@ void optsub00_DrawTextKind6(s16 x, s16 y, s32 idx) {
     t.x = x;
     t.y = y;
     t.kind = 6;
-    t.data = D_800E9C90[idx];
-    t.font = D_800E9348;
-    t.extra = D_800E9CF4[idx];
+    t.data = optsub00_textDataLarge[idx];
+    t.font = optsub00_fontLarge;
+    t.extra = optsub00_textExtraLarge[idx];
     optsub00_DrawGlyphs(&t, 0, 1, 1);
 }
 
@@ -828,21 +828,21 @@ void optsub00_DrawTextKind9(s16 x, s16 y, s32 idx) {
     t.x = x;
     t.y = y;
     t.kind = 9;
-    t.data = D_800E9D08[idx];
-    t.font = D_800E9648;
+    t.data = optsub00_textDataSmall[idx];
+    t.font = optsub00_fontSmall;
     optsub00_DrawGlyphs(&t, 0, 1, 0);
 }
 
-/* Draws text entry `idx` (kind 2) with extra data D_800E9DBC. */
+/* Draws text entry `idx` (kind 2) with extra data optsub00_textExtraSmall. */
 void optsub00_DrawTextKind2(s16 x, s16 y, s32 idx) {
     OptText t;
 
     t.x = x;
     t.y = y;
     t.kind = 2;
-    t.data = D_800E9D08[idx];
-    t.font = D_800E9648;
-    t.extra = D_800E9DBC;
+    t.data = optsub00_textDataSmall[idx];
+    t.font = optsub00_fontSmall;
+    t.extra = optsub00_textExtraSmall;
     optsub00_DrawGlyphs(&t, 0, 1, 2);
 }
 
@@ -853,12 +853,12 @@ void optsub00_DrawTextKind9Mode(s16 x, s16 y, s32 idx, s32 mode) {
     t.x = x;
     t.y = y;
     t.kind = 9;
-    t.data = D_800E9D08[idx];
-    t.font = D_800E9648;
+    t.data = optsub00_textDataSmall[idx];
+    t.font = optsub00_fontSmall;
     optsub00_DrawGlyphs(&t, 0, 1, mode);
 }
 
-extern void *D_800E9D8C[];
+extern void *optsub00_digitGlyphs[];
 extern void *D_800E9DB4;
 extern void *D_800E9DB8;
 
@@ -869,7 +869,7 @@ void optsub00_DrawSignedOffset(s16 x, s16 y, s32 value) {
     t.x = x;
     t.y = y;
     t.kind = 9;
-    t.font = D_800E9648;
+    t.font = optsub00_fontSmall;
     if (value > 0) {
         t.data = D_800E9DB4;
         optsub00_DrawGlyphs(&t, 0, 1, 0);
@@ -880,14 +880,14 @@ void optsub00_DrawSignedOffset(s16 x, s16 y, s32 value) {
     }
     t.x += 8;
     if (value >= 10) {
-        t.data = D_800E9D8C[value / 10];
-        t.font = D_800E9648;
+        t.data = optsub00_digitGlyphs[value / 10];
+        t.font = optsub00_fontSmall;
         optsub00_DrawGlyphs(&t, 0, 1, 0);
         value %= 10;
         t.x += 8;
     }
-    t.data = D_800E9D8C[value];
-    t.font = D_800E9648;
+    t.data = optsub00_digitGlyphs[value];
+    t.font = optsub00_fontSmall;
     optsub00_DrawGlyphs(&t, 0, 1, 0);
 }
 
@@ -980,7 +980,7 @@ void optsub00_DrawPaletteQuad(s16 index, s16 coord, s16 step, u8 palette);
 /* Draw the palette preview and the labels for the selected mode. */
 void optsub00_DrawPalettePreview(s32 start, s32 mode) {
     s16 *glyph = D_800E95E4;
-    u8 *palette = D_800E9CF4[2];
+    u8 *palette = optsub00_textExtraLarge[2];
     s16 index = -1;
     s16 coord = start;
     OptText t;
@@ -1063,34 +1063,34 @@ void optsub00_DrawPalettePreview(s32 start, s32 mode) {
             t.x = OPT_LABEL0_X;
             t.y = OPT_PREVIEW_LABEL_Y;
             t.kind = 6;
-            t.data = D_800E9C90[4];
-            t.font = D_800E9348;
-            t.extra = D_800E9CF4[4];
+            t.data = optsub00_textDataLarge[4];
+            t.font = optsub00_fontLarge;
+            t.extra = optsub00_textExtraLarge[4];
             optsub00_DrawGlyphs(&t, 0, 1, 1);
             break;
         case 1:
             t.x = OPT_LABEL1A_X;
             t.y = OPT_PREVIEW_LABEL_Y;
             t.kind = 6;
-            t.data = D_800E9C90[3];
-            t.font = D_800E9348;
-            t.extra = D_800E9CF4[3];
+            t.data = optsub00_textDataLarge[3];
+            t.font = optsub00_fontLarge;
+            t.extra = optsub00_textExtraLarge[3];
             optsub00_DrawGlyphs(&t, 0, 1, 1);
             t.x = OPT_LABEL1B_X;
             t.y = OPT_PREVIEW_LABEL_Y;
             t.kind = 6;
-            t.data = D_800E9C90[4];
-            t.font = D_800E9348;
-            t.extra = D_800E9CF4[4];
+            t.data = optsub00_textDataLarge[4];
+            t.font = optsub00_fontLarge;
+            t.extra = optsub00_textExtraLarge[4];
             optsub00_DrawGlyphs(&t, 0, 1, 1);
             break;
         case 2:
             t.x = OPT_LABEL2_X;
             t.y = OPT_PREVIEW_LABEL_Y;
             t.kind = 6;
-            t.data = D_800E9C90[3];
-            t.font = D_800E9348;
-            t.extra = D_800E9CF4[3];
+            t.data = optsub00_textDataLarge[3];
+            t.font = optsub00_fontLarge;
+            t.extra = optsub00_textExtraLarge[3];
             optsub00_DrawGlyphs(&t, 0, 1, 1);
             break;
         }
@@ -1129,7 +1129,7 @@ void optsub00_DrawPaletteQuad(s16 index, s16 coord, s16 step, u8 palette) {
     if (next > 64 && next < 192) {
         return;
     }
-    font = D_800E9348;
+    font = optsub00_fontLarge;
     if (step == -1) {
 #ifdef VERSION_EU_SLOT_1
         left = coord * font[index * 5 + 2] - Math_SinTableScale(216, 90);

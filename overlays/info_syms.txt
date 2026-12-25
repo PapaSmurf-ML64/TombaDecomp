@@ -167,3 +167,7 @@ info_areaBounds = 0x800EDADC;
 info_mapCellFlags = 0x800EDAE4;
 info_objBoxes = 0x800EDB28;
 info_actorAnimSets = 0x800EDB30;
+info_spriteTypes = 0x800EDAB8;
+info_textBuf = 0x800EDAE8;
+info_actorAnims = 0x800F4640;
+info_actorDefaultAnim = 0x800F4650;

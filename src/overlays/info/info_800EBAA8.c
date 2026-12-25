@@ -740,7 +740,7 @@ void info_SpawnChild19Sub3(Obj *obj) {
     }
 }
 
-extern void *D_800F4640[];
+extern void *info_actorAnims[];
 extern s16 D_800EDBB0[];
 
 /* Start the animation and process the object's progress trigger. */
@@ -749,7 +749,7 @@ void info_NpcProgressTrigger(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        obj->anim = D_800F4640[0];
+        obj->anim = info_actorAnims[0];
         Anim_ReloadCountdown(obj);
         obj->onFlaggedCell = 0;
         obj->substate2++;
@@ -794,7 +794,7 @@ typedef struct {
 } InfoRegion;
 
 extern InfoRegion D_800EDB58[];
-extern void *D_800F4650;
+extern void *info_actorDefaultAnim;
 
 /* Update the interaction flags from the player position and record contact. */
 void info_NpcCheckPlayerContact(Obj *obj) {
@@ -833,7 +833,7 @@ void info_NpcCheckPlayerContact(Obj *obj) {
             obj->substate2 = step + 1;
             /* fall through */
         case 1:
-            obj->anim = D_800F4650;
+            obj->anim = info_actorDefaultAnim;
             Anim_ReloadCountdown(obj);
             obj->substate2++;
             obj->onFlaggedCell = 0;
@@ -850,7 +850,7 @@ void info_NpcCheckPlayerContact(Obj *obj) {
     }
     case 2:
         if (obj->substate2 == 0) {
-            obj->anim = D_800F4650;
+            obj->anim = info_actorDefaultAnim;
             Anim_ReloadCountdown(obj);
             obj->substate2++;
         }
@@ -885,7 +885,7 @@ void info_NpcInitFromProgress(Obj *obj) {
         obj->boxH = 29;
         obj->depth = 0;
         obj->model = model;
-        animation = D_800F4640[0];
+        animation = info_actorAnims[0];
         obj->anim = animation;
         Anim_ReloadCountdown(obj);
         obj->state = 1;
@@ -898,7 +898,7 @@ void info_NpcInitFromProgress(Obj *obj) {
         break;
     case 2:
         if (obj->substate2 == 0) {
-            obj->anim = D_800F4650;
+            obj->anim = info_actorDefaultAnim;
             Anim_ReloadCountdown(obj);
             obj->substate2++;
         }

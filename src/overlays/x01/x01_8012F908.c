@@ -344,7 +344,7 @@ void x01_AdvanceFallEnterLandingState(Obj *obj) {
     }
 }
 
-extern void *x01_effectAnimA, *D_8013DAC4, *D_8013DAC8;
+extern void *x01_effectAnimA, *x01_effectAnimC, *D_8013DAC8;
 
 /* Wait, climb into position and follow the slope to the stopping point. */
 void x01_WaitClimbPosFollowSlope(Obj *obj) {
@@ -375,7 +375,7 @@ void x01_WaitClimbPosFollowSlope(Obj *obj) {
             *(s16 *)((u8 *)obj + 0x16) = -1756;
             *(s16 *)&obj->actionId = 3;
             obj->substate2++;
-            obj->anim = D_8013DAC4;
+            obj->anim = x01_effectAnimC;
             Anim_ReloadCountdown(obj);
         }
         break;

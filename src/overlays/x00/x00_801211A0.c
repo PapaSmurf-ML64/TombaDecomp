@@ -649,7 +649,7 @@ typedef struct {
 
 extern void *D_8013A428, *D_801340D0;
 extern u16 D_80138250[];
-extern X00OffsetFrame D_80138258[];
+extern X00OffsetFrame x00_offsetFrames[];
 
 /* Follow a linked object with a fixed offset or a timed sequence of offsets. */
 void x00_FollowLinkedObjFixedOffset(Obj *obj) {
@@ -702,18 +702,18 @@ void x00_FollowLinkedObjFixedOffset(Obj *obj) {
             switch (obj->substate) {
             case 0:
                 obj->unkB8 = D_80138250[(u16)child->unkB8];
-                obj->timer2 = D_80138258[(u16)obj->unkB8].duration;
+                obj->timer2 = x00_offsetFrames[(u16)obj->unkB8].duration;
                 obj->substate++;
                 /* fall through */
             case 1:
-                frame = &D_80138258[(u16)obj->unkB8];
+                frame = &x00_offsetFrames[(u16)obj->unkB8];
                 if (frame->duration == -2) {
                     obj->unkB8--;
-                    frame = &D_80138258[(u16)obj->unkB8];
+                    frame = &x00_offsetFrames[(u16)obj->unkB8];
                 }
                 if (frame->duration == -1) {
                     obj->unkB8 = D_80138250[(u16)child->unkB8];
-                    frame = &D_80138258[(u16)obj->unkB8];
+                    frame = &x00_offsetFrames[(u16)obj->unkB8];
                 }
                 if (--obj->timer2 == 0) {
                     obj->unkB8++;
@@ -5921,7 +5921,7 @@ void x00_StartAnimUpdateGroundTilt(Obj *obj) {
     }
 }
 
-extern void *D_8013A5B4;
+extern void *x00_propAnimA;
 extern u8 D_80138468[];
 
 /* Choose a delay, a short walk around the saved X coordinate or a jump. */
@@ -5930,7 +5930,7 @@ void x00_ChooseDelayShortWalkX(Obj *obj) {
     case 0:
         obj->moveTable = g_MoveTableBounceA;
         obj->dirFlags = Rand() & 1;
-        obj->anim = D_8013A5B4;
+        obj->anim = x00_propAnimA;
         Anim_ReloadCountdown(obj);
         switch (D_80138468[Rand() & 15]) {
         case 0:
@@ -5958,7 +5958,7 @@ void x00_ChooseDelayShortWalkX(Obj *obj) {
         Anim_Tick(obj);
         break;
     case 2:
-        obj->anim = D_8013A5B4;
+        obj->anim = x00_propAnimA;
         Anim_ReloadCountdown(obj);
         obj->timer = 96;
         obj->substate2++;
@@ -6015,7 +6015,7 @@ void x00_InitVertMotionAdvanceColl(Obj *obj) {
         obj->active = 2;
         obj->moveTable = g_MoveTableBounceA;
         random = Rand();
-        animation = D_8013A5B4;
+        animation = x00_propAnimA;
         kind = obj->variant;
         obj->dirFlags = random & 1;
         *(u16 *)&obj->actionId = 0;
@@ -6081,7 +6081,7 @@ void x00_InitSpriteDispatchMoveAnim(Obj *obj) {
         obj->renderFlags = 0;
         obj->hitFlag = 0;
         obj->onFlaggedCell = 0;
-        obj->anim = D_8013A5B4;
+        obj->anim = x00_propAnimA;
         obj->depth = -9;
         Anim_ReloadCountdown(obj);
         if (Obj_IsVisible(obj)) obj->state++;
@@ -6144,7 +6144,7 @@ void x00_SpawnRandomlyFacingObjOne(s16 x, s16 y, s16 z) {
         obj->unk7A = 1;
         obj->depth = g_Player.depth - 1;
         obj->model = sp_StageSpriteModels[0];
-        obj->anim = D_8013A5B4;
+        obj->anim = x00_propAnimA;
         obj->drawMode = 2;
         Anim_ReloadCountdown(obj);
         obj->state = 1;

@@ -189,8 +189,8 @@ on every exit), sets up the marker `dspsub_mapMarkerObj`, the area label object
 `D_80110120`, and positions the menu view. States 2 and 4 read the
 direction from `dspsub_MapMoveOrReadDir` and start a four-frame move toward a
 linked point; states 3 and 5 apply it. Area links are six-byte records
-in `D_800FCB80` (two point indices into `dspsub_mapNodeCoords`, two values copied to
-the marker, a direction); `D_800FCF1C` lists, per point, four-byte routes
+in `dspsub_areaLinks` (two point indices into `dspsub_mapNodeCoords`, two values copied to
+the marker, a direction); `dspsub_mapRoutes` lists, per point, four-byte routes
 ending in 0xFF.
 
 Matching notes (2026-12-15, W1):

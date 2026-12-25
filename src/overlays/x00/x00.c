@@ -181,7 +181,7 @@ void x00_TriggerAreaZeroEventPan(X00Pan *pan) {
     }
 }
 
-extern void (*D_80137760[])(X00Pan *);
+extern void (*x00_panCallbacks[])(X00Pan *);
 extern u8 D_80137804[];
 
 /* Update area callbacks, camera limits and exits for the current phase. */
@@ -231,7 +231,7 @@ void x00_AreaUpdate(X00Pan *obj) {
     case 4: {
         u16 *transition;
 
-        D_80137760[obj->callback](obj);
+        x00_panCallbacks[obj->callback](obj);
         transition = &g_AreaEntry;
         switch (*transition) {
         case 0:
@@ -289,7 +289,7 @@ void x00_AreaUpdate(X00Pan *obj) {
     }
     case 5:
         g_AreaEntry = 0;
-        D_80137760[obj->callback](obj);
+        x00_panCallbacks[obj->callback](obj);
         if (sp_CameraX < 1260) {
             obj->unk5--;
             obj->phase = 0;
@@ -336,7 +336,7 @@ void x00_AreaUpdate(X00Pan *obj) {
         Area_ApplyTransition((Obj *)obj);
         break;
     case 9:
-        D_80137760[obj->callback](obj);
+        x00_panCallbacks[obj->callback](obj);
         if (g_GameState.unk0) break;
         if (sp_CameraX < 120) {
             if (Event_TryStart((u8 *)obj, 2, 0)) obj->unk5 = 8;
@@ -353,7 +353,7 @@ void x00_AreaUpdate(X00Pan *obj) {
         }
         break;
     case 10:
-        D_80137760[obj->callback](obj);
+        x00_panCallbacks[obj->callback](obj);
         if (sp_CameraX < 41 && sp_CameraY >= -294) {
             if (Event_TryStart((u8 *)obj, 2, 0)) {
                 obj->unk5 = 8;

@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern u8 D_80130410[];
+extern u8 x04_clutOffsets[];
 extern void *D_80134018[];
 s32 x04_UseDepthRange90540(Obj *obj);
 
@@ -84,7 +84,7 @@ void x04_HideCollectedObjsCycleLast(Obj *obj) {
                     if (++obj->timer2 >= 12) {
                         obj->timer2 = 0;
                     }
-                    obj->clut = ((D_80130410[obj->timer2] + 480) << 6) | 18;
+                    obj->clut = ((x04_clutOffsets[obj->timer2] + 480) << 6) | 18;
                     obj->timer = 16;
                 }
                 if (D_8009C263 == 22) {
@@ -127,7 +127,7 @@ void x04_HideCollectedObjsCycleLast(Obj *obj) {
                         if (++obj->timer2 >= 12) {
                             obj->timer2 = 0;
                         }
-                        obj->clut = ((D_80130410[obj->timer2] + 480) << 6) | 18;
+                        obj->clut = ((x04_clutOffsets[obj->timer2] + 480) << 6) | 18;
                         obj->timer = 16;
                     }
                     if (D_8009C263 == 22) {
@@ -185,7 +185,7 @@ void x04_HideCollectedObjsCycleLast(Obj *obj) {
                     if (++obj->timer2 >= 12) {
                         obj->timer2 = 0;
                     }
-                    obj->clut = ((D_80130410[obj->timer2] + 480) << 6) | 18;
+                    obj->clut = ((x04_clutOffsets[obj->timer2] + 480) << 6) | 18;
                     obj->timer = 16;
                 }
                 if (D_8009C263 == 22) {
@@ -269,14 +269,14 @@ void x04_ApproachCamCoordsTrackOn(Obj *obj) {
     }
 }
 
-extern void *D_80134090;
+extern void *x04_actorAnimB;
 
 /* Move down while slowing horizontally, then restore the saved position. */
 void x04_MoveDownSlowingRestorePos(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->substate2++;
-        obj->anim = D_80134090;
+        obj->anim = x04_actorAnimB;
         obj->velY = 0x600;
         obj->velX = -0x200;
         obj->velX2 = 16;
@@ -320,7 +320,7 @@ void x04_SaveStartingPosBobDispatch(Obj *obj) {
         obj->renderFlags = 0;
         obj->dirFlags = 1;
         obj->tpage = 9;
-        obj->anim = D_80134090;
+        obj->anim = x04_actorAnimB;
         obj->model = sp_StageSpriteModels[0];
         obj->originX = obj->xRef->h.i;
         obj->originY = obj->y.h.i;
@@ -333,7 +333,7 @@ void x04_SaveStartingPosBobDispatch(Obj *obj) {
                 switch (obj->substate2) {
                 case 0:
                     obj->substate2++;
-                    obj->anim = D_80134090;
+                    obj->anim = x04_actorAnimB;
                     obj->velY = -32;
                     obj->velY2 = 1;
                     Anim_ReloadCountdown(obj);

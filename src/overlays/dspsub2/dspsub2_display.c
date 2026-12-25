@@ -49,7 +49,7 @@ typedef struct DspText {
 } DspText;
 extern DspText dspsub2_cardDrawCtx;
 extern void **D_800F5C10[];
-extern u8 D_800ECD90[];
+extern u8 dspsub2_cardFontData[];
 
 typedef struct {
     u32 tag : 24;
@@ -133,7 +133,7 @@ typedef struct DspWin {
 } DspWin;
 
 extern s16 dspsub2_slotEntryCoords[][2];
-extern void *D_800ECD2C;
+extern void *dspsub2_cardDrawStyle;
 
 /* Draw the save/load screen: background, mode label, the prompt for the
    current message and the visible part of the selected card's file list. */
@@ -229,7 +229,7 @@ void dspsub2_DrawSaveScreen(void) {
                         row = dspsub2_scrollTopY - 0x60;
                         dspsub2_cardDrawCtx.y = dspsub2_slotEntryCoords[i][1] - row;
                         dspsub2_cardDrawCtx.kind = 1;
-                        dspsub2_cardDrawCtx.unk8 = D_800ECD2C;
+                        dspsub2_cardDrawCtx.unk8 = dspsub2_cardDrawStyle;
                         dspsub2_DrawMenuList(1, 3, entry->slot, i == menu->unk16);
                     }
                 } else {
@@ -237,7 +237,7 @@ void dspsub2_DrawSaveScreen(void) {
                     row = dspsub2_scrollTopY - 0x60;
                     dspsub2_cardDrawCtx.y = dspsub2_slotEntryCoords[i][1] - row;
                     dspsub2_cardDrawCtx.kind = 1;
-                    dspsub2_cardDrawCtx.unk8 = D_800ECD2C;
+                    dspsub2_cardDrawCtx.unk8 = dspsub2_cardDrawStyle;
                     sel = i == menu->unk16;
                     dspsub2_DrawMenuList(0, 3, entry->slot, sel);
                     dspsub2_DrawLabeledDigits(entry->unk8, dspsub2_cardDrawCtx.x + 0x54, dspsub2_cardDrawCtx.y + 4, sel);
@@ -363,7 +363,7 @@ void dspsub2_DrawSaveScreen(void) {
 #endif
                         dspsub2_cardDrawCtx.y = dspsub2_slotEntryCoords[i][1] - row;
                         dspsub2_cardDrawCtx.kind = 1;
-                        dspsub2_cardDrawCtx.unk8 = D_800ECD2C;
+                        dspsub2_cardDrawCtx.unk8 = dspsub2_cardDrawStyle;
                         dspsub2_DrawMenuList(1, 3, entry->slot, i == menu->unk16);
                     }
                 } else {
@@ -375,7 +375,7 @@ void dspsub2_DrawSaveScreen(void) {
 #endif
                     dspsub2_cardDrawCtx.y = dspsub2_slotEntryCoords[i][1] - row;
                     dspsub2_cardDrawCtx.kind = 1;
-                    dspsub2_cardDrawCtx.unk8 = D_800ECD2C;
+                    dspsub2_cardDrawCtx.unk8 = dspsub2_cardDrawStyle;
                     sel = i == menu->unk16;
                     dspsub2_DrawMenuList(0, 3, entry->slot, sel);
 #ifdef VERSION_EU
@@ -556,7 +556,7 @@ void dspsub2_DrawCursorTile(s16 x, s16 y) {
 }
 #endif
 
-extern s16 D_800F57C0[], D_800F5810[];
+extern s16 D_800F57C0[], dspsub2_cardPanelSprites[];
 extern void *D_800F566C;
 
 /* Draw either menu list, with an inset message for the second list. */
@@ -580,8 +580,8 @@ void dspsub2_DrawMenuList(s32 kind, s32 depth, s32 palette, s32 bright) {
         *pos += 16;
         dspsub2_cardDrawCtx.y += 16;
         dspsub2_cardDrawCtx.clut = GetClut(336, 496);
-        p = D_800F5810;
-        dspsub2_cardDrawCtx.font = D_800ECD90;
+        p = dspsub2_cardPanelSprites;
+        dspsub2_cardDrawCtx.font = dspsub2_cardFontData;
         dspsub2_cardDrawCtx.data = D_800F566C;
 #ifdef VERSION_JP
         dspsub2_DrawString(6);
@@ -614,7 +614,7 @@ void dspsub2_DrawMenuList(s32 kind, s32 depth, s32 palette, s32 bright) {
 #ifdef VERSION_JP
         if (p[0] == 0) {
 #else
-        if ((u32)p >= (u32)D_800F5810) {
+        if ((u32)p >= (u32)dspsub2_cardPanelSprites) {
 #endif
             sprite->clut = GetClut(320, palette + 496);
         } else {
@@ -748,9 +748,9 @@ void dspsub2_DrawTexRow(s32 row, s32 depth, s32 x, s32 y) {
 
 extern s16 D_800F5880[][4];
 #ifdef VERSION_EU
-extern s16 D_800F5920[][4], D_800F5928[][4], D_800F5930[][4];
+extern s16 dspsub2_confirmRectA[][4], dspsub2_confirmRectB[][4], dspsub2_confirmRectC[][4];
 #else
-extern s16 D_800F5920[][2], D_800F5928[][2], D_800F5930[][2];
+extern s16 dspsub2_confirmRectA[][2], dspsub2_confirmRectB[][2], dspsub2_confirmRectC[][2];
 #endif
 extern void *D_800F5630[], *D_800F5678;
 
@@ -774,7 +774,7 @@ void dspsub2_DrawPromptWindow(s32 index) {
     dspsub2_cardDrawCtx.kind = 4;
     dspsub2_cardDrawCtx.clut = GetClut(336, 496);
     dspsub2_cardDrawCtx.data = D_800F5630[index];
-    dspsub2_cardDrawCtx.font = D_800ECD90;
+    dspsub2_cardDrawCtx.font = dspsub2_cardFontData;
 #ifdef VERSION_JP
     dspsub2_DrawString(1);
     w.unk10 = -1;
@@ -794,27 +794,27 @@ void dspsub2_DrawPromptWindow(s32 index) {
         tile->code &= ~2;
         switch (index) {
         case 7:
-            tile->x0 = x + D_800F5920[D_800F5DB8][0];
-            tile->y0 = y + D_800F5920[D_800F5DB8][1];
+            tile->x0 = x + dspsub2_confirmRectA[dspsub2_confirmChoice][0];
+            tile->y0 = y + dspsub2_confirmRectA[dspsub2_confirmChoice][1];
 #ifdef VERSION_EU
-            tile->w = D_800F5920[D_800F5DB8][2];
-            tile->h = D_800F5920[D_800F5DB8][3];
+            tile->w = dspsub2_confirmRectA[dspsub2_confirmChoice][2];
+            tile->h = dspsub2_confirmRectA[dspsub2_confirmChoice][3];
 #endif
             break;
         case 12:
-            tile->x0 = x + D_800F5928[D_800F5DB8][0];
-            tile->y0 = y + D_800F5928[D_800F5DB8][1];
+            tile->x0 = x + dspsub2_confirmRectB[dspsub2_confirmChoice][0];
+            tile->y0 = y + dspsub2_confirmRectB[dspsub2_confirmChoice][1];
 #ifdef VERSION_EU
-            tile->w = D_800F5928[D_800F5DB8][2];
-            tile->h = D_800F5928[D_800F5DB8][3];
+            tile->w = dspsub2_confirmRectB[dspsub2_confirmChoice][2];
+            tile->h = dspsub2_confirmRectB[dspsub2_confirmChoice][3];
 #endif
             break;
         case 16:
-            tile->x0 = x + D_800F5930[D_800F5DB8][0];
-            tile->y0 = y + D_800F5930[D_800F5DB8][1];
+            tile->x0 = x + dspsub2_confirmRectC[dspsub2_confirmChoice][0];
+            tile->y0 = y + dspsub2_confirmRectC[dspsub2_confirmChoice][1];
 #ifdef VERSION_EU
-            tile->w = D_800F5930[D_800F5DB8][2];
-            tile->h = D_800F5930[D_800F5DB8][3];
+            tile->w = dspsub2_confirmRectC[dspsub2_confirmChoice][2];
+            tile->h = dspsub2_confirmRectC[dspsub2_confirmChoice][3];
 #endif
             break;
         }
@@ -840,7 +840,7 @@ void dspsub2_DrawPromptWindow(s32 index) {
     dspsub2_cardDrawCtx.kind = 4;
     dspsub2_cardDrawCtx.clut = GetClut(336, 496);
     dspsub2_cardDrawCtx.data = D_800F5678;
-    dspsub2_cardDrawCtx.font = D_800ECD90;
+    dspsub2_cardDrawCtx.font = dspsub2_cardFontData;
     dspsub2_DrawString(1, 2);
 #else
     w.w = rect[2];
@@ -851,7 +851,7 @@ void dspsub2_DrawPromptWindow(s32 index) {
     dspsub2_cardDrawCtx.kind = 4;
     dspsub2_cardDrawCtx.clut = GetClut(336, 496);
     dspsub2_cardDrawCtx.data = D_800F5678;
-    dspsub2_cardDrawCtx.font = D_800ECD90;
+    dspsub2_cardDrawCtx.font = dspsub2_cardFontData;
     dspsub2_DrawString(1, 1);
 #endif
 #endif
@@ -994,7 +994,7 @@ void dspsub2_DrawString(s32 depth, s32 newline) {
     Gfx_AddDrawMode(dspsub2_cardDrawCtx.kind, depth);
 }
 
-extern u8 D_800F5938[], D_800F593A[];
+extern u8 dspsub2_iconSpriteSizes[], dspsub2_iconSpriteV[];
 
 /* Struct-aliased tag word preserves GCC's bitfield scheduling while binding the mask register. */
 typedef struct {
@@ -1037,9 +1037,9 @@ void dspsub2_DrawLabeledDigits(s32 value, s32 posX, s32 posY, s32 bright) {
         sprite->code &= 0xFD;
         sprite->x = x + (i - 3) * 8;
         sprite->y = y;
-        sz = *(u16 *)(D_800F5938 + (i << 2));
+        sz = *(u16 *)(dspsub2_iconSpriteSizes + (i << 2));
         sprite->u = sz;
-        sprite->v = *(u16 *)(D_800F593A + (i << 2));
+        sprite->v = *(u16 *)(dspsub2_iconSpriteV + (i << 2));
         sz = 8;
         sprite->w = sz;
         sprite->h = sz;
@@ -1155,9 +1155,9 @@ void dspsub2_DrawLabeledDigits(s32 value, s32 posX, s32 posY, s32 bright) {
         sprite->x = x + (i - 2) * 8;
 #endif
         sprite->y = y;
-        sz = *(u16 *)(D_800F5938 + (i << 2));
+        sz = *(u16 *)(dspsub2_iconSpriteSizes + (i << 2));
         sprite->u = sz;
-        sprite->v = *(u16 *)(D_800F593A + (i << 2));
+        sprite->v = *(u16 *)(dspsub2_iconSpriteV + (i << 2));
         sz = 8;
         sprite->w = sz;
         sprite->h = sz;
@@ -1508,7 +1508,7 @@ void dspsub2_DrawMessage(s32 table, s32 idx, s32 x, s32 y) {
     dspsub2_cardDrawCtx.kind = 4;
     dspsub2_cardDrawCtx.clut = GetClut(0x150, 0x1F0);
     dspsub2_cardDrawCtx.data = D_800F5C10[table][idx];
-    dspsub2_cardDrawCtx.font = D_800ECD90;
+    dspsub2_cardDrawCtx.font = dspsub2_cardFontData;
 #ifdef VERSION_JP
     dspsub2_DrawString(5);
 #else

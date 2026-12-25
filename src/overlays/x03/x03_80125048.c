@@ -2,12 +2,12 @@
 
 extern u8 g_MoveTableBounceA[];
 extern u8 x03_variantHitboxes[];
-extern s16 D_8013507C[];
-extern u8 D_8013509C[], D_801350A4[];
+extern s16 x03_randTimerLong[];
+extern u8 x03_randTimerMed[], x03_randTimerShort[];
 extern u8 D_801350AB[], D_801350B3[];
 extern void *x03_actorAnimsB[];
 extern void *D_801388C4;
-extern void *D_8013892C;
+extern void *x03_actorAnimB;
 
 /* Animation numbers span the two bytes at unkAC and unkAD. */
 #define ANIM(obj) (*(s16 *)((u8 *)(obj) + 0xAC))
@@ -40,11 +40,11 @@ void x03_AltWalkingWaitingTurningObstacle(Obj *obj) {
     case 1:
         obj->substate3++;
         if (state[0]) {
-            timer = D_801350A4[Rand() & 7];
+            timer = x03_randTimerShort[Rand() & 7];
             obj->moveTable = g_MoveTableBounceG;
             ANIM(obj) = 8;
         } else {
-            timer = D_8013509C[Rand() & 7];
+            timer = x03_randTimerMed[Rand() & 7];
             ANIM(obj) = 1;
             obj->moveTable = g_MoveTableBounceD;
         }
@@ -87,11 +87,11 @@ setTimer:
             }
             obj->substate3 = 5;
             if (state[0]) {
-                timer = D_8013509C[Rand() & 7];
+                timer = x03_randTimerMed[Rand() & 7];
                 ANIM(obj) = 7;
                 obj->moveTable = g_MoveTableBounceG;
             } else {
-                timer = D_8013507C[Rand() & 7];
+                timer = x03_randTimerLong[Rand() & 7];
                 ANIM(obj) = 0;
                 obj->moveTable = g_MoveTableBounceD;
             }
@@ -150,10 +150,10 @@ setTimer:
         if (--obj->timer2 == -1) {
             if (state[0]) {
                 ANIM(obj) = 8;
-                obj->timer = D_801350A4[Rand() & 7];
+                obj->timer = x03_randTimerShort[Rand() & 7];
             } else {
                 ANIM(obj) = 1;
-                obj->timer = D_8013509C[Rand() & 7];
+                obj->timer = x03_randTimerMed[Rand() & 7];
             }
             obj->substate3 = 2;
         }
@@ -223,7 +223,7 @@ void x03_AltTimedMoveTurnsAdvance(Obj *obj) {
     switch (obj->substate3) {
     case 0:
         obj->substate3++;
-        obj->timer = D_801350A4[Rand() & 7];
+        obj->timer = x03_randTimerShort[Rand() & 7];
         if (state[0]) {
             ANIM(obj) = 7;
         } else {
@@ -289,7 +289,7 @@ void x03_AltTimedMoveTurnsAdvance(Obj *obj) {
     case 3:
         if (Anim_Tick(obj)) {
             obj->moveTable = g_MoveTableBounceB;
-            obj->timer = D_8013509C[Rand() & 7];
+            obj->timer = x03_randTimerMed[Rand() & 7];
             if ((s16)Obj_IsRightOfCamera(obj) != obj->dirFlags) {
                 obj->timer2 = 30;
                 obj->substate3 = 5;
@@ -391,7 +391,7 @@ void x03_AltTimedMoveTurnsAdvance(Obj *obj) {
         break;
     case 7:
         if (Anim_Tick(obj)) {
-            obj->timer = D_8013507C[Rand() & 7];
+            obj->timer = x03_randTimerLong[Rand() & 7];
             state[1] = 1;
             obj->moveTable = g_MoveTableBounceA;
             STORE_ANIM(obj, 12);
@@ -514,7 +514,7 @@ void x03_HoldVariantSpecificAnimRand(Obj *obj) {
     case 0:
         obj->rot = 0;
         Obj_SetFacingByX(obj);
-        obj->timer = D_8013507C[Rand() & 7];
+        obj->timer = x03_randTimerLong[Rand() & 7];
         obj->substate3++;
         ANIM(obj) = D_801350AB[(s16)obj->unkB6];
         obj->anim = x03_actorAnimsB[ANIM(obj)];
@@ -560,7 +560,7 @@ void x03_RiseUpperProbeHitsAlign(Obj *obj) {
     case 0:
         obj->substate2++;
         STORE_ANIM(obj, 30);
-        obj->anim = D_8013892C;
+        obj->anim = x03_actorAnimB;
         {
             u8 *bounds = x03_variantHitboxes + ANIM(obj) * 4;
             obj->boxHalfW = *bounds++;
@@ -589,7 +589,7 @@ void x03_MoveDownLowerProbeTouches(Obj *obj) {
         obj->moveTable = g_MoveTableBounceA;
         STORE_ANIM(obj, 30);
         obj->substate2++;
-        obj->anim = D_8013892C;
+        obj->anim = x03_actorAnimB;
         {
             u8 *bounds = x03_variantHitboxes + ANIM(obj) * 4;
             obj->boxHalfW = *bounds++;

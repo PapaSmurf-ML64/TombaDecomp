@@ -7,7 +7,7 @@ typedef struct {
 
 extern Pair16 g_MoveTableBounceA[];
 extern X04Command *D_80130618[];
-extern void *D_801340C0, *D_801340C4, *D_801340C8, *D_801340CC;
+extern void *x04_actorAnimC, *x04_actorAnimD, *D_801340C8, *D_801340CC;
 extern u8 D_8009BCA3;
 extern volatile u32 sp_CommonSpriteModel;
 
@@ -46,7 +46,7 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
         obj->tpage = 2;
         obj->renderFlags = 0;
         obj->model = sp_StageSpriteModels[0];
-        obj->anim = D_801340C0;
+        obj->anim = x04_actorAnimC;
         Anim_ReloadCountdown(obj);
         obj->drawMode = 0;
         obj->depth = 0;
@@ -80,7 +80,7 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
         case 2:
             switch (obj->substate) {
             case 0:
-                obj->anim = D_801340C4;
+                obj->anim = x04_actorAnimD;
                 Anim_ReloadCountdown(obj);
                 obj->dirFlags = 1;
                 obj->substate++;
@@ -111,7 +111,7 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
         case 3:
             switch (obj->substate) {
             case 0:
-                obj->anim = D_801340C4;
+                obj->anim = x04_actorAnimD;
                 Anim_ReloadCountdown(obj);
                 obj->dirFlags = 1;
                 obj->substate++;
@@ -142,7 +142,7 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
         case 4:
             switch (obj->substate) {
             case 0:
-                obj->anim = D_801340C4;
+                obj->anim = x04_actorAnimD;
                 Anim_ReloadCountdown(obj);
                 obj->dirFlags = 1;
                 obj->substate++;
@@ -180,7 +180,7 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
             obj->unkB6++;
             break;
         case 6:
-            obj->anim = D_801340C0;
+            obj->anim = x04_actorAnimC;
             if (g_Player.x.h.i < obj->x.h.i) {
                 obj->dirFlags = 1;
             } else {
@@ -192,7 +192,7 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
             break;
         case 7:
             if (obj->parent->state >= 2) {
-                obj->anim = D_801340C0;
+                obj->anim = x04_actorAnimC;
                 Anim_ReloadCountdown(obj);
                 obj->parent->state++;
                 obj->unkB6++;
@@ -282,7 +282,7 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
             switch (obj->substate) {
             case 0:
                 *(u16 *)((u8 *)obj + 0x2E) = 0;
-                obj->anim = D_801340C4;
+                obj->anim = x04_actorAnimD;
                 Anim_ReloadCountdown(obj);
                 obj->moveTable = g_MoveTableBounceA;
                 obj->substate++;
@@ -290,7 +290,7 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
             case 1:
                 Obj_MoveXByTable(obj, 0);
                 if (obj->x.h.i > 260) {
-                    *(void **)((u8 *)obj + 0x24) = D_801340C0;
+                    *(void **)((u8 *)obj + 0x24) = x04_actorAnimC;
                     D_8009BCA3 = 1;
                     Anim_ReloadCountdown(obj);
                     obj->timer2 = 60;
@@ -315,7 +315,7 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
             switch (obj->substate) {
             case 0:
                 *(u16 *)((u8 *)obj + 0x2E) = 1;
-                obj->anim = D_801340C4;
+                obj->anim = x04_actorAnimD;
                 Anim_ReloadCountdown(obj);
                 obj->moveTable = g_MoveTableBounceA;
                 obj->unkB8 = 1;

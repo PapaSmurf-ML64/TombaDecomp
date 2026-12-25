@@ -842,7 +842,7 @@ void x10_ClearScratchCounterObjPair(Obj *obj, Obj *other) {
     }
 }
 
-extern s16 D_8012E618[];
+extern s16 x10_heightDistTable[];
 
 /* Separate objects at a height-dependent offset and select the contact side. */
 void x10_ObjsHeightDependentOffsetSelect(Obj *obj, Obj *other) {
@@ -864,7 +864,7 @@ void x10_ObjsHeightDependentOffsetSelect(Obj *obj, Obj *other) {
         return;
     }
     height = -dy - 24;
-    offset = D_8012E618;
+    offset = x10_heightDistTable;
     rise = -dy;
     if (height < 0) {
         height = 0;
@@ -936,7 +936,7 @@ void x10_TestPtOutlineAttachOn(Obj *p, Obj *other) {
         return;
     }
     height = -dy;
-    distance = (u16)D_8012E618[height >> 3];
+    distance = (u16)x10_heightDistTable[height >> 3];
     left = other->boxHalfW;
     x = (u16)other->xRef->h.i + distance;
 #ifdef VERSION_JP
@@ -989,7 +989,7 @@ void x10_CheckHeightDependentContactBounds(Obj *obj, Obj *other) {
         return;
     }
     height = -dy - 24;
-    offset = D_8012E618;
+    offset = x10_heightDistTable;
     if (height < 0) {
         height = 0;
     }
@@ -1192,7 +1192,7 @@ void x10_SetUpThreeLinkedParts(Obj *obj) {
         obj->dirFlags = 1;
         obj->renderFlags = 0;
         obj->drawMode = 2;
-        obj->anim = D_8013104C[obj->subtype];
+        obj->anim = x10_subtypeAnims[obj->subtype];
         obj->model = sp_StageSpriteModels[0];
         /* Fetch the bounds index independently of the animation and subtype switch. */
         bounds = D_8012E698[*(volatile u8 *)&obj->subtype];

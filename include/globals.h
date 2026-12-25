@@ -63,7 +63,7 @@ extern void *g_ObjList3Buf[];
 extern u8 g_HudGaugeCharge[];
 extern u8 g_HudGaugeTimers[];
 extern u8 g_CameraWork[];
-extern void *D_8013104C[]; /* x10 */
+extern void *x10_subtypeAnims[]; /* x10 */
 extern u8 g_HudGaugeFlashTime[], g_HudGaugeFlashFrame[];
 extern u8 g_EventFlags2[];
 extern s32 sp_ProjXY, sp_ProjZ;
@@ -458,7 +458,7 @@ extern u8 g_PlayerDepth; /* player draw priority */
 extern s16 D_800A5412;
 typedef struct { s8 frame, layer, angle, distance; } PlayerFrameOffset;
 extern PlayerFrameOffset g_PlayerFrameOffsets[];
-extern void *D_80138D70; /* x03 */
+extern void *x03_actorAnimA; /* x03 */
 extern u8 g_PlayerInView;
 extern u8 g_PlayerType; /* player type */
 extern u8 g_PlayerState, g_PlayerSubstate, g_PlayerSubstate2; /* player offsets 4 through 6 */

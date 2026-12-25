@@ -127,7 +127,7 @@ void x14_RollBackForthAdjustingSpeed(Obj *obj) {
 }
 
 extern u32 sp_ExtraSpriteModels[];
-extern void *D_80129374[][3];
+extern void *x14_actionAnims[][3];
 
 void RotMatrix(void *, void *);
 void x14_SpawnOneTwoPairsChildren(Obj *, s32);
@@ -159,7 +159,7 @@ void x14_InitUpdateSpriteRollingModel(Obj *obj) {
             obj->renderFlags = 0;
             obj->model = sp_ExtraSpriteModels[0];
             *(s16 *)&obj->actionId = 0;
-            obj->anim = D_80129374[obj->subtype][0];
+            obj->anim = x14_actionAnims[obj->subtype][0];
             Anim_ReloadCountdown(obj);
             break;
         case 3:

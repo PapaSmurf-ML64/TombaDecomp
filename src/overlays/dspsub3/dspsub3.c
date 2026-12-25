@@ -637,7 +637,7 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
 #ifdef VERSION_JP
 extern u8 *D_800FA938[];
 extern u8 *D_800FA960[];
-extern u8 D_800FFE60, D_800FFE64;
+extern u8 dspsub3_cursorColPos, dspsub3_cursorRowPos;
 
 /* Resolve the warp destination stage and area, accounting for cleared curses. */
 void dspsub3_ResolveWarpDest(s32 column, s32 row) {
@@ -687,8 +687,8 @@ void dspsub3_ResolveWarpDest(s32 column, s32 row) {
         break;
     }
     table += row * 2;
-    D_800FFE60 = table[0];
-    D_800FFE64 = table[1];
+    dspsub3_cursorColPos = table[0];
+    dspsub3_cursorRowPos = table[1];
 }
 #endif
 
@@ -915,7 +915,7 @@ typedef struct {
     s16 x, y, page, index;
 } D3Position;
 
-extern void *D_800F45D8[];
+extern void *dspsub3_textFrameViews[];
 extern D3Position D_800FF0A8[], D_800FF0F0[], D_800FF120[], D_800FF150[];
 extern s16 D_800FF160[][12];
 
@@ -998,13 +998,13 @@ void dspsub3_DrawMenuFrames(D3Ctx *ctx) {
                 dspsub3_textDrawCtx.x = p->x;
                 dspsub3_textDrawCtx.y = p->y;
                 dspsub3_textDrawCtx.page = ctx->unk10 + p->page;
-                dspsub3_textDrawCtx.frame = D_800F45D8[0];
+                dspsub3_textDrawCtx.frame = dspsub3_textFrameViews[0];
                 dspsub3_DrawFrameQuads(1);
                 p++;
                 dspsub3_textDrawCtx.x = p->x;
                 dspsub3_textDrawCtx.y = p->y;
                 dspsub3_textDrawCtx.page = ctx->unk10 + p->page;
-                dspsub3_textDrawCtx.frame = D_800F45D8[1];
+                dspsub3_textDrawCtx.frame = dspsub3_textFrameViews[1];
                 dspsub3_DrawFrameQuads(1);
             } else {
                 dspsub3_textDrawCtx.frame = ((void **)ctx->handlers[0])[frame];
@@ -1079,7 +1079,7 @@ void dspsub3_DrawCompletedIcons(D3Ctx *ctx) {
 }
 
 extern void *D_800FFE78; /* dspsub3_textDrawCtx.entry, stored independently of the font. */
-extern void *D_800FF220[], *D_800FF52C;
+extern void *dspsub3_eventNameTable[], *dspsub3_unknownEventName;
 
 /* Draw a page of entries and highlight the selected row with a green tile. */
 void dspsub3_DrawEntryPage(D3Ctx *ctx) {
@@ -1109,7 +1109,7 @@ void dspsub3_DrawEntryPage(D3Ctx *ctx) {
         } else {
             dspsub3_textDrawCtx.clut = 0x7C55;
         }
-        entry = g_EventFlags[index] ? D_800FF220[index] : D_800FF52C;
+        entry = g_EventFlags[index] ? dspsub3_eventNameTable[index] : dspsub3_unknownEventName;
         D_800FFE78 = entry;
         dspsub3_textDrawCtx.font = dspsub3_defaultFont;
 #ifdef VERSION_JP
@@ -1247,7 +1247,7 @@ void dspsub3_CountEntries(D3Ctx *ctx) {
 }
 
 extern D3Position D_800FE27C[];
-extern u8 D_800FF530[], D_800FF954[];
+extern u8 dspsub3_itemNameIndices[], dspsub3_itemIconCluts[];
 void dspsub3_DrawItemIcon(s32 item, s32 selected, s32 marked, s32 row);
 
 /* Draw the current page of item icons and mark active items. */
@@ -1384,7 +1384,7 @@ void dspsub3_DrawItemIconPage(D3Ctx *ctx) {
     }
 }
 
-extern void *D_800FF5F8[];
+extern void *dspsub3_itemNameTable[];
 
 /* Draw item names and append counts for entries whose high flag is set. */
 void dspsub3_DrawItemNames(D3Ctx *ctx) {
@@ -1408,23 +1408,23 @@ void dspsub3_DrawItemNames(D3Ctx *ctx) {
         index = ctx->pad14 * 8 + p->index;
 #endif
         if (index < g_InventoryTotal) {
-            dspsub3_textDrawCtx.entry = D_800FF5F8[D_800FF530[dspsub3_menuItemList[index]]];
+            dspsub3_textDrawCtx.entry = dspsub3_itemNameTable[dspsub3_itemNameIndices[dspsub3_menuItemList[index]]];
             dspsub3_textDrawCtx.font = dspsub3_defaultFont;
             if (index == ctx->unk1E) {
                 dspsub3_textDrawCtx.clut = 0x7C15;
             } else {
-                dspsub3_textDrawCtx.clut = (((D_800FF954[dspsub3_menuItemList[index]] & 0x7F) + 496) << 6) | 0x15;
+                dspsub3_textDrawCtx.clut = (((dspsub3_itemIconCluts[dspsub3_menuItemList[index]] & 0x7F) + 496) << 6) | 0x15;
             }
 #ifdef VERSION_JP
             dspsub3_DrawGlyphStream(5);
             count = g_InventoryCounts[dspsub3_menuItemList[index]];
-            if (D_800FF954[dspsub3_menuItemList[index]] & 0x80) {
+            if (dspsub3_itemIconCluts[dspsub3_menuItemList[index]] & 0x80) {
                 dspsub3_textDrawCtx.x += 88;
                 dspsub3_textDrawCtx.y += 10;
 #else
             dspsub3_DrawGlyphStream(5, 1);
             count = g_InventoryCounts[dspsub3_menuItemList[index]];
-            if (D_800FF954[dspsub3_menuItemList[index]] & 0x80) {
+            if (dspsub3_itemIconCluts[dspsub3_menuItemList[index]] & 0x80) {
                 dspsub3_textDrawCtx.x += 176;
                 dspsub3_textDrawCtx.y += 16;
 #endif
@@ -1881,8 +1881,8 @@ void dspsub3_DrawGlyphStream(s32 layer, s32 lines) {
 }
 
 extern s16 dspsub3_eventRowIdx, dspsub3_eventRowCount, dspsub3_eventSubRowIdx, dspsub3_eventSubRowCount;
-extern s16 dspsub3_eventCategoryIds[], D_800FFC40[];
-extern void *D_800FE534[], **D_800FEFC4[];
+extern s16 dspsub3_eventCategoryIds[], dspsub3_warpSubAreaIds[];
+extern void *dspsub3_warpStageNames[], **dspsub3_warpAreaNames[];
 
 typedef struct {
     u8 pad0[8];
@@ -1914,7 +1914,7 @@ void dspsub3_DrawColumns(D3Ctx *ctx) {
 #endif
         dspsub3_textDrawCtx.page = 2;
         dspsub3_textDrawCtx.clut = 0x7C15;
-        dspsub3_textDrawCtx.entry = D_800FE534[dspsub3_eventCategoryIds[i]];
+        dspsub3_textDrawCtx.entry = dspsub3_warpStageNames[dspsub3_eventCategoryIds[i]];
         dspsub3_textDrawCtx.font = dspsub3_defaultFont;
 #ifdef VERSION_JP
         dspsub3_DrawGlyphStream(1);
@@ -1975,7 +1975,7 @@ void dspsub3_DrawColumns(D3Ctx *ctx) {
 #endif
             dspsub3_textDrawCtx.page = 2;
             dspsub3_textDrawCtx.clut = 0x7C15;
-            dspsub3_textDrawCtx.entry = D_800FEFC4[dspsub3_eventCategoryIds[dspsub3_eventRowIdx]][D_800FFC40[i]];
+            dspsub3_textDrawCtx.entry = dspsub3_warpAreaNames[dspsub3_eventCategoryIds[dspsub3_eventRowIdx]][dspsub3_warpSubAreaIds[i]];
             dspsub3_textDrawCtx.font = dspsub3_defaultFont;
 #ifdef VERSION_JP
             dspsub3_DrawGlyphStream(1);
@@ -2021,20 +2021,20 @@ void dspsub3_DrawColumns(D3Ctx *ctx) {
 }
 
 typedef struct { s16 x, y, w, h; } D3Rect;
-extern u8 D_800EDBA8[];
-extern u8 D_800EE7A8[];
+extern u8 dspsub3_menuFontTex[];
+extern u8 dspsub3_subMenuHandler0[];
 #ifdef VERSION_JP
 extern void *D_800F8E88[];
 extern void *D_800F95C4[];
 extern void *D_800F95E0[];
 #endif
-extern void *D_800F45A4[];
-extern void *D_800F45AC[];
-extern void *D_800F45E0[];
-extern void *D_800F45EC[];
-extern u8 D_800F4650[];
-extern u8 D_800F497C[];
-extern u8 D_800F467C[];
+extern void *dspsub3_handlerTableView[];
+extern void *dspsub3_menuHandlers0[];
+extern void *dspsub3_menuHandlers2[];
+extern void *dspsub3_menuHandlers1[];
+extern u8 dspsub3_menuHandlers5[];
+extern u8 dspsub3_menuHandlers6[];
+extern u8 dspsub3_menuHandlers7[];
 
 /* Load the menu image, install the data tables and reset the cursor context. */
 void dspsub3_MenuInit(D3Ctx *ctx) {
@@ -2044,27 +2044,27 @@ void dspsub3_MenuInit(D3Ctx *ctx) {
     r.y = 0x1E0;
     r.w = 48;
     r.h = 31;
-    LoadImage(&r, D_800EDBA8);
-    sp_SubMenuCallback0 = D_800EE7A8;
+    LoadImage(&r, dspsub3_menuFontTex);
+    sp_SubMenuCallback0 = dspsub3_subMenuHandler0;
 #ifdef VERSION_JP
     *(void **)((u8 *)ctx + 0x20) = D_800F8E88;
-    ctx->handlers[0] = D_800F45AC;
-    ctx->handlers[1] = D_800F45EC;
-    ctx->handlers[2] = D_800F45E0;
+    ctx->handlers[0] = dspsub3_menuHandlers0;
+    ctx->handlers[1] = dspsub3_menuHandlers1;
+    ctx->handlers[2] = dspsub3_menuHandlers2;
     ctx->handlers[3] = D_800F95C4;
     ctx->handlers[4] = D_800F95E0;
 #else
-    ctx->handlers[0] = D_800F45AC;
-    ctx->handlers[1] = D_800F45EC;
-    ctx->handlers[2] = D_800F45E0;
-    /* These views of the contiguous pointer tables repeat D_800F45E0 and
-       D_800F45EC without GCC reusing their earlier address loads. */
-    ctx->handlers[3] = &D_800F45D8[2];
-    ctx->handlers[4] = &D_800F45A4[18];
+    ctx->handlers[0] = dspsub3_menuHandlers0;
+    ctx->handlers[1] = dspsub3_menuHandlers1;
+    ctx->handlers[2] = dspsub3_menuHandlers2;
+    /* These views of the contiguous pointer tables repeat dspsub3_menuHandlers2 and
+       dspsub3_menuHandlers1 without GCC reusing their earlier address loads. */
+    ctx->handlers[3] = &dspsub3_textFrameViews[2];
+    ctx->handlers[4] = &dspsub3_handlerTableView[18];
 #endif
-    ctx->handlers[5] = D_800F4650;
-    ctx->handlers[6] = D_800F497C;
-    ctx->handlers[7] = D_800F467C;
+    ctx->handlers[5] = dspsub3_menuHandlers5;
+    ctx->handlers[6] = dspsub3_menuHandlers6;
+    ctx->handlers[7] = dspsub3_menuHandlers7;
     ctx->unk10 = 1;
     ctx->unk1E = -1;
 }
@@ -2427,15 +2427,15 @@ typedef union {
     } text;
 } D3Text;
 
-extern u8 D_800FFD8C; /* obj.unk4 */
+extern u8 dspsub3_textObjSubstate; /* obj.unk4 */
 void dspsub3_TextUpdate(D3Text *o, s32 bank);
 
 /* Separate symbols preserve independent stores into the menu text object. */
-extern u8 D_800FFD88; /* obj.unk0 */
+extern u8 dspsub3_textObjState; /* obj.unk0 */
 extern u8 (*D_800F5944[])[2];
 extern s16 D_800FFBE4[], D_800FFBF4[], D_800FFC0C[];
 extern s32 dspsub3_selectedItemId;
-extern u8 D_800FFE60, D_800FFE64;
+extern u8 dspsub3_cursorColPos, dspsub3_cursorRowPos;
 void *dspsub3_ReserveMenuTextList(s32 group, s32 message, s32 bank);
 
 /* Navigate the item menu, use an item or display its description. */
@@ -2695,7 +2695,7 @@ s32 dspsub3_InventoryUpdate(D3Ctx *ctx) {
                     message = 2;
 showMessage:
                     dspsub3_ReserveMenuTextList(0, message, 2);
-                    D_800FFD8C = 0;
+                    dspsub3_textObjSubstate = 0;
                     Sound_Play(10, 10);
                     ctx->pad0[1] = 6;
                 }
@@ -2745,7 +2745,7 @@ showMessage:
                 mask = g_VisitedAreaMasks[dspsub3_eventCategoryIds[dspsub3_eventRowIdx]];
                 for (i = 0; i < 9; i++, mask >>= 1) {
                     if (mask & 1) {
-                        D_800FFC40[count++] = i;
+                        dspsub3_warpSubAreaIds[count++] = i;
                     }
                 }
                 dspsub3_eventSubRowCount = count;
@@ -2783,9 +2783,9 @@ showMessage:
                 ctx->pad0[2]--;
 #ifdef VERSION_JP
             } else if (sp_PadPressed & 0x830) {
-                dspsub3_ResolveWarpDest(dspsub3_eventCategoryIds[dspsub3_eventRowIdx], D_800FFC40[dspsub3_eventSubRowIdx]);
-                g_NextStage = D_800FFE60;
-                g_NextArea = D_800FFE64;
+                dspsub3_ResolveWarpDest(dspsub3_eventCategoryIds[dspsub3_eventRowIdx], dspsub3_warpSubAreaIds[dspsub3_eventSubRowIdx]);
+                g_NextStage = dspsub3_cursorColPos;
+                g_NextArea = dspsub3_cursorRowPos;
                 g_NextEntry = 0;
                 g_PlayerState = 1;
                 g_PlayerSubstate = 48;
@@ -2796,12 +2796,12 @@ showMessage:
             } else if (sp_PadPressed & 0x5008) {
                 /* Preserve the column in a0 and the row in v0 during lookup. */
                 register s32 column __asm__("$4") = dspsub3_eventCategoryIds[dspsub3_eventRowIdx];
-                register s32 row __asm__("$2") = D_800FFC40[dspsub3_eventSubRowIdx];
+                register s32 row __asm__("$2") = dspsub3_warpSubAreaIds[dspsub3_eventSubRowIdx];
                 destination = D_800F5944[column][row];
-                D_800FFE60 = destination[0];
-                D_800FFE64 = destination[1];
-                g_NextStage = D_800FFE60;
-                g_NextArea = D_800FFE64;
+                dspsub3_cursorColPos = destination[0];
+                dspsub3_cursorRowPos = destination[1];
+                g_NextStage = dspsub3_cursorColPos;
+                g_NextArea = dspsub3_cursorRowPos;
                 g_NextEntry = 0;
                 g_PlayerControlMode = 3;
                 g_PlayerState = 1;
@@ -2893,20 +2893,20 @@ showMessage:
         } else if (sp_PadPressed & 0x5008) {
 #endif
             dspsub3_ReserveMenuTextList(1, dspsub3_menuItemList[ctx->unk1E], 2);
-            D_800FFD8C = 0;
+            dspsub3_textObjSubstate = 0;
             Sound_Play(10, 10);
             ctx->pad0[1]++;
         }
         break;
     case 5:
-        dspsub3_TextUpdate((D3Text *)&D_800FFD88, 2);
-        if (D_800FFD8C == 2) {
+        dspsub3_TextUpdate((D3Text *)&dspsub3_textObjState, 2);
+        if (dspsub3_textObjSubstate == 2) {
             ctx->pad0[1] = 4;
         }
         break;
     case 6:
-        dspsub3_TextUpdate((D3Text *)&D_800FFD88, 2);
-        if (D_800FFD8C == 2) {
+        dspsub3_TextUpdate((D3Text *)&dspsub3_textObjState, 2);
+        if (dspsub3_textObjSubstate == 2) {
             ctx->pad0[1] = 2;
         }
         break;
@@ -2954,7 +2954,7 @@ void *dspsub3_ReserveMenuTextList(s32 group, s32 message, s32 bank) {
     s32 groupOffset;
 
     i = 0;
-    object = &D_800FFD88;
+    object = &dspsub3_textObjState;
     for (; (available = i < 4); i++) {
         if (g_TextListHeaders[i].count == -1) {
             *object = 1;
@@ -3184,7 +3184,7 @@ draw:
         g_TextListHeaders[o->text.list].x = o->text.x;
         g_TextListHeaders[o->text.list].y = o->text.y;
         if (g_TextListHeaders[o->text.list].count != -1) {
-            Text_DrawList(&D_800FFD88);
+            Text_DrawList(&dspsub3_textObjState);
         }
         break;
     case 2:
@@ -3193,7 +3193,7 @@ draw:
     }
 }
 
-extern s32 D_800FFD80, D_800FFD84;
+extern s32 dspsub3_padRepeatDir, dspsub3_padRepeatTimer;
 
 /* Initialize menu graphics, handle held directions and update the menu.
    Other states pass the incoming result through unchanged. */
@@ -3209,26 +3209,26 @@ s32 dspsub3_MenuUpdate(s32 result) {
         r.y = 0x1E0;
         r.w = 48;
         r.h = 31;
-        LoadImage(&r, D_800EDBA8);
-        sp_SubMenuCallback0 = D_800EE7A8;
+        LoadImage(&r, dspsub3_menuFontTex);
+        sp_SubMenuCallback0 = dspsub3_subMenuHandler0;
 #ifdef VERSION_JP
         *(void **)((u8 *)ctx + 0x20) = D_800F8E88;
-        ctx->handlers[0] = D_800F45AC;
-        ctx->handlers[1] = D_800F45EC;
-        ctx->handlers[2] = D_800F45E0;
+        ctx->handlers[0] = dspsub3_menuHandlers0;
+        ctx->handlers[1] = dspsub3_menuHandlers1;
+        ctx->handlers[2] = dspsub3_menuHandlers2;
         ctx->handlers[3] = D_800F95C4;
         ctx->handlers[4] = D_800F95E0;
 #else
-        ctx->handlers[0] = D_800F45AC;
-        ctx->handlers[1] = D_800F45EC;
-        ctx->handlers[2] = D_800F45E0;
+        ctx->handlers[0] = dspsub3_menuHandlers0;
+        ctx->handlers[1] = dspsub3_menuHandlers1;
+        ctx->handlers[2] = dspsub3_menuHandlers2;
         /* Use the same overlapping table views as dspsub3_MenuInit. */
-        ctx->handlers[3] = &D_800F45D8[2];
-        ctx->handlers[4] = &D_800F45A4[18];
+        ctx->handlers[3] = &dspsub3_textFrameViews[2];
+        ctx->handlers[4] = &dspsub3_handlerTableView[18];
 #endif
-        ctx->handlers[5] = D_800F4650;
-        ctx->handlers[6] = D_800F497C;
-        ctx->handlers[7] = D_800F467C;
+        ctx->handlers[5] = dspsub3_menuHandlers5;
+        ctx->handlers[6] = dspsub3_menuHandlers6;
+        ctx->handlers[7] = dspsub3_menuHandlers7;
         ctx->unk10 = 1;
         /* Preserve the two cursor resets around the menu defaults. */
         *(volatile s16 *)&ctx->unk1E = -1;
@@ -3246,11 +3246,11 @@ s32 dspsub3_MenuUpdate(s32 result) {
 #else
         direction = g_PadHeld[0] & 0xF0;
 #endif
-        if (direction != D_800FFD80) {
-            D_800FFD80 = direction;
-            D_800FFD84 = 32;
-        } else if (--D_800FFD84 == 0) {
-            D_800FFD84 = 4;
+        if (direction != dspsub3_padRepeatDir) {
+            dspsub3_padRepeatDir = direction;
+            dspsub3_padRepeatTimer = 32;
+        } else if (--dspsub3_padRepeatTimer == 0) {
+            dspsub3_padRepeatTimer = 4;
             sp_PadPressed |= direction;
         }
         result = dspsub3_InventoryUpdate((D3Ctx *)state);
@@ -3375,7 +3375,7 @@ void dspsub3_DrawScreen(void) {
         dspsub3_textDrawCtx.x = p->x;
         dspsub3_textDrawY = *(u16 *)&p->y;
         dspsub3_textDrawPage = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
-        dspsub3_textDrawFont = D_800F45A4[(s16)*(u16 *)&p->index];
+        dspsub3_textDrawFont = dspsub3_handlerTableView[(s16)*(u16 *)&p->index];
         dspsub3_DrawFrameSprites(3);
     }
 #endif

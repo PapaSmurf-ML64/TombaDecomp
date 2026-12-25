@@ -352,7 +352,7 @@ void x03_UseHalfwordOffsetsTimersVel(Obj *obj) {
     }
 }
 
-extern void *D_80138D70;
+extern void *x03_actorAnimA;
 extern void *D_80138D80;
 
 /* Use halfword facing stores to keep the state and animation updates ordered. */
@@ -380,7 +380,7 @@ void x03_UseHalfwordFacingStoresState(Obj *obj) {
             *(s16 *)((u8 *)obj + 0xAC) = 5;
             obj->substate2++;
             *(u16 *)((u8 *)obj + 0x2E) = obj->onFlaggedCell & 1;
-            obj->anim = D_80138D70;
+            obj->anim = x03_actorAnimA;
             Anim_ReloadCountdown(obj);
             D_8009C26B = 2;
             obj->parent = Text_CreateDefault(6, 5, &pos);
@@ -441,7 +441,7 @@ void x03_AdvanceOnEventState3(Obj *obj) {
             *(s16 *)((u8 *)obj + 0xAC) = 5;
             obj->substate2++;
             *(u16 *)((u8 *)obj + 0x2E) = obj->onFlaggedCell & 1;
-            obj->anim = D_80138D70;
+            obj->anim = x03_actorAnimA;
             Anim_ReloadCountdown(obj);
         }
         break;

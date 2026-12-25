@@ -31,7 +31,7 @@ void x05_AreaUpdate(Obj *obj) {
     }
 }
 
-extern void *D_801193B8[];
+extern void *x05_subtypeAnims[];
 
 /* Set up a subtype animation, then update it relative to the camera. */
 void x05_SetUpSubtypeAnimUpdate(Obj *obj) {
@@ -49,21 +49,21 @@ void x05_SetUpSubtypeAnimUpdate(Obj *obj) {
             obj->z.h.i = 130;
             obj->depth = 0;
             obj->tpage = 4;
-            obj->anim = D_801193B8[obj->subtype];
+            obj->anim = x05_subtypeAnims[obj->subtype];
             break;
         case 1:
             obj->renderFlags = 1;
             obj->z.h.i = 130;
             obj->depth = 0;
             obj->tpage = 4;
-            obj->anim = D_801193B8[obj->subtype];
+            obj->anim = x05_subtypeAnims[obj->subtype];
             break;
         case 2:
             obj->renderFlags = 1;
             obj->depth = 1;
             obj->z.h.i = 0;
             obj->tpage = 4;
-            obj->anim = D_801193B8[obj->subtype];
+            obj->anim = x05_subtypeAnims[obj->subtype];
             break;
         }
         obj->model = sp_TexSlots[3];

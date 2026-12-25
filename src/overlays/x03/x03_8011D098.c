@@ -4317,7 +4317,7 @@ s32 x03_Probe24UnitsAheadWall(Obj *obj, s16 facing) {
 }
 
 extern u8 x03_variantHitboxes[][4];
-extern void *D_8013892C[];
+extern void *x03_actorAnimB[];
 
 /* Initialize the sprite and adjust its tilt while it drops into view. */
 void x03_InitSpriteAdjustTiltDrops(Obj *obj) {
@@ -4328,7 +4328,7 @@ void x03_InitSpriteAdjustTiltDrops(Obj *obj) {
         obj->animSelect = 0;
         obj->unkB6 = 0;
         obj->substate3++;
-        obj->anim = D_8013892C[0];
+        obj->anim = x03_actorAnimB[0];
         {
             s16 variant = *(s16 *)((u8 *)obj + 0xAC);
             u8 *box = x03_variantHitboxes[variant];
@@ -4367,7 +4367,7 @@ void x03_InitSpriteAdjustTiltDrops(Obj *obj) {
     }
 }
 
-extern u8 D_801350A4[];
+extern u8 x03_randTimerShort[];
 extern void *x03_actorAnimsB[], *D_80138924[];
 
 /* Start a delayed entry or a short animation and keep the sprite aligned to the ground. */
@@ -4377,7 +4377,7 @@ void x03_StartDelayEntryShortAnim(Obj *obj) {
     switch (obj->substate3) {
     case 0:
         obj->substate3++;
-        obj->timer = D_801350A4[Rand() & 7];
+        obj->timer = x03_randTimerShort[Rand() & 7];
         if (*variant) {
             *(s16 *)((u8 *)obj + 0xAC) = 7;
         } else {

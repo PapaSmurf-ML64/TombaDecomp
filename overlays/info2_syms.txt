@@ -684,3 +684,4 @@ info2_propAnims = 0x800FDE78;
 info2_objBoxesK = 0x800FDFF4;
 info2_npcWalkAnims = 0x80106448;
 info2_npcAnimSets32 = 0x80106458;
+info2_scrollLimits = 0x800FDDF4;

@@ -513,7 +513,7 @@ typedef struct {
     s16 *roll;
 } ChainAngles;
 
-extern s16 D_80134CC4[], D_80134BFC[];
+extern s16 x03_angleTable[], D_80134BFC[];
 extern s16 D_80134C7C[][4], D_80134C84[][4], D_80134C8C[][4];
 
 /* Initialize each link's rotation tables, offsets and end bounds. */
@@ -538,9 +538,9 @@ void x03_InitLinksRotTblsOffsets(Obj *obj) {
             *(volatile u16 *)&link->animSelect = 0;
             link->unkB6 = 0;
             angles = (ChainAngles *)((u8 *)link + 0xB8);
-            angles->x = D_80134CC4;
-            angles->y = D_80134CC4;
-            angles->z = D_80134CC4;
+            angles->x = x03_angleTable;
+            angles->y = x03_angleTable;
+            angles->z = x03_angleTable;
             roll = D_80134BFC;
             angles->scaleX = D_80134C7C[obj->subtype];
             angles->scaleY = D_80134C84[obj->subtype];
@@ -1210,16 +1210,16 @@ void x03_RockOnContactSpinDrop(Obj *obj) {
     }
 }
 
-extern u8 D_80134DBC[][3];
+extern u8 x03_subtypeBoxes[][3];
 
 /* Set bounds from the subtype table and clear the hit flag after each update. */
 void x03_SetBoundsSubtypeTblClear(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
-        obj->boxHalfW = D_80134DBC[obj->subtype][0];
-        obj->boxW = D_80134DBC[obj->subtype][1];
-        obj->boxH = obj->boxHalfH = D_80134DBC[obj->subtype][2];
+        obj->boxHalfW = x03_subtypeBoxes[obj->subtype][0];
+        obj->boxW = x03_subtypeBoxes[obj->subtype][1];
+        obj->boxH = obj->boxHalfH = x03_subtypeBoxes[obj->subtype][2];
         break;
     case 1:
         Obj_DispatchIfVisible(obj);

@@ -518,7 +518,7 @@ void x00_SpawnFollowingLaunchEnemy(s32 x, s32 y, s32 z) {
     }
 }
 
-extern void *D_8013A5B8, *D_8013A5BC;
+extern void *x00_propAnimB, *D_8013A5BC;
 
 /* Separate identical cases keep the original switch comparisons. */
 /* Choose a random animation and play it for 32 or 64 updates. */
@@ -528,7 +528,7 @@ void x00_IdenticalCasesOriginalSwitch(Obj *obj) {
         switch (obj->substate2) {
         case 0:
             if (Rand() & 1) {
-                obj->anim = D_8013A5B8;
+                obj->anim = x00_propAnimB;
                 Anim_ReloadCountdown(obj);
                 obj->timer = 64;
                 obj->substate2 = 2;
@@ -555,7 +555,7 @@ void x00_IdenticalCasesOriginalSwitch(Obj *obj) {
             switch (Rand() & 3) {
             case 0:
             case 1:
-                obj->anim = D_8013A5B8;
+                obj->anim = x00_propAnimB;
                 Anim_ReloadCountdown(obj);
                 obj->timer = 64;
                 obj->substate2 = 1;
@@ -587,7 +587,7 @@ void x00_IdenticalCasesOriginalSwitch(Obj *obj) {
 void x00_RunLaunchSeqEventCtrl(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        obj->anim = D_8013A5B8;
+        obj->anim = x00_propAnimB;
         Anim_ReloadCountdown(obj);
         obj->dirFlags = 0;
         obj->velX2 = 0x200;
@@ -623,7 +623,7 @@ void x00_SetUpSpriteCycleAnim(Obj *obj) {
         obj->tpage = 8;
         obj->dirFlags = 1;
         obj->model = sp_StageSpriteModels[0];
-        obj->anim = D_8013A5B8;
+        obj->anim = x00_propAnimB;
         Anim_ReloadCountdown(obj);
         obj->renderFlags = 1;
         obj->drawMode = 0;
@@ -655,7 +655,7 @@ void x00_SetUpSpriteCycleAnim(Obj *obj) {
         case 2:
             switch (obj->substate2) {
             case 0:
-                obj->anim = D_8013A5B8;
+                obj->anim = x00_propAnimB;
                 Anim_ReloadCountdown(obj);
                 obj->dirFlags = 0;
                 obj->velX2 = 0x200;
@@ -687,7 +687,7 @@ void x00_SetUpSpriteCycleAnim(Obj *obj) {
     }
 }
 
-extern void *D_80139F74, *D_80139F78;
+extern void *x00_npcAnimB, *D_80139F78;
 
 /* Start with a short jump, then repeat longer jumps after each landing. */
 void x00_StartShortJumpRepeatLonger(Obj *obj) {
@@ -695,7 +695,7 @@ void x00_StartShortJumpRepeatLonger(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        obj->anim = D_80139F74;
+        obj->anim = x00_npcAnimB;
         Anim_ReloadCountdown(obj);
         obj->dirFlags = 1;
         obj->velX2 = -192;
@@ -724,7 +724,7 @@ void x00_StartShortJumpRepeatLonger(Obj *obj) {
         break;
     case 3:
         if (Anim_Tick(obj)) {
-            obj->anim = D_80139F74;
+            obj->anim = x00_npcAnimB;
             Anim_ReloadCountdown(obj);
             obj->velX2 = (obj->dirFlags & 1) ? -768 : 768;
             obj->velY2 = -768;
@@ -754,13 +754,13 @@ void x00_StartShortJumpRepeatLonger(Obj *obj) {
 }
 
 #ifndef VERSION_JP
-extern void *D_80139F5C, *D_80139F8C;
+extern void *x00_npcAnimA, *D_80139F8C;
 
 /* Jump as the player approaches, then move to the fixed event position. */
 void x00_JumpPlayerApproachesMoveFixed(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        obj->anim = D_80139F5C;
+        obj->anim = x00_npcAnimA;
         Anim_ReloadCountdown(obj);
         /* Scalar stores keep the player and progress flag accesses in order. */
         *(u16 *)((u8 *)obj + 0x2E) = 1;
@@ -785,7 +785,7 @@ void x00_JumpPlayerApproachesMoveFixed(Obj *obj) {
         obj->y.w += obj->velY2 << 8;
         obj->velY2 += 32;
         if (obj->velY2 > 0) {
-            obj->anim = D_80139F74;
+            obj->anim = x00_npcAnimB;
             Anim_ReloadCountdown(obj);
             obj->dirFlags = obj->xRef->h.i > 312;
             obj->velX = (312 - obj->xRef->h.i) >> 6;
@@ -802,7 +802,7 @@ void x00_JumpPlayerApproachesMoveFixed(Obj *obj) {
         obj->y.w += obj->velY2 << 8;
         obj->velY2 += 16;
         if (--obj->timer <= 0) {
-            obj->anim = D_80139F5C;
+            obj->anim = x00_npcAnimA;
             Anim_ReloadCountdown(obj);
             obj->dirFlags = 0;
             obj->subtype = 0;

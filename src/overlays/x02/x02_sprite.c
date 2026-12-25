@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern SAnimSet D_8011BAA0[];
+extern SAnimSet x02_animSets[];
 
 extern void *D_8011EBEC[];
 
@@ -728,7 +728,7 @@ void x02_InitTransObjsUpdateParent(Obj *obj) {
 void x02_ChangeStartingFrameRequestedAnim(Obj *obj, s16 animation, s16 frame) {
     /* Keep the animation check after the player state stores. */
     if (animation != *(volatile u16 *)&obj->lastAnimIndex) {
-        obj->anim = D_8011BAA0[obj->subtype].anims[animation];
+        obj->anim = x02_animSets[obj->subtype].anims[animation];
         Anim_Step(obj, frame);
         obj->lastAnimIndex = animation;
     }
@@ -752,7 +752,7 @@ void x02_ChooseInteractProgTriggerEvent(Obj *obj) {
             g_PlayerSubstate2 = 0;
             /* Keep the animation check after the player state stores. */
             if (0 != *(volatile u16 *)&obj->lastAnimIndex) {
-                obj->anim = D_8011BAA0[obj->subtype].anims[0];
+                obj->anim = x02_animSets[obj->subtype].anims[0];
                 Anim_Step(obj, 0);
                 obj->lastAnimIndex = 0;
             }
@@ -776,7 +776,7 @@ void x02_ChooseInteractProgTriggerEvent(Obj *obj) {
             obj->parent->state = 3;
             /* Keep the animation check after the player state stores. */
             if (0 != *(volatile u16 *)&obj->lastAnimIndex) {
-                obj->anim = D_8011BAA0[obj->subtype].anims[0];
+                obj->anim = x02_animSets[obj->subtype].anims[0];
                 Anim_Step(obj, 0);
                 obj->lastAnimIndex = 0;
             }
@@ -831,7 +831,7 @@ void x02_RandomInteraction(Obj *obj) {
             g_PlayerSubstate2 = 0;
             /* Keep the animation check after the player state stores. */
             if (0 != *(volatile u16 *)&obj->lastAnimIndex) {
-                obj->anim = D_8011BAA0[obj->subtype].anims[0];
+                obj->anim = x02_animSets[obj->subtype].anims[0];
                 Anim_Step(obj, 0);
                 obj->lastAnimIndex = 0;
             }
@@ -861,7 +861,7 @@ void x02_RandomInteraction(Obj *obj) {
             obj->parent->state = 3;
             /* Keep the animation check after the player state stores. */
             if (0 != *(volatile u16 *)&obj->lastAnimIndex) {
-                obj->anim = D_8011BAA0[obj->subtype].anims[0];
+                obj->anim = x02_animSets[obj->subtype].anims[0];
                 Anim_Step(obj, 0);
                 obj->lastAnimIndex = 0;
             }
