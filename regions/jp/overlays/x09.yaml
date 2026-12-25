@@ -35,8 +35,17 @@ segments:
     start: 0x0
     vram: 0x800E9AF8
     subsegments:
-      - [0x0, rodata, common_rodata]
-      - [0x1D04, asm, common_text]
+      - [0x0, rodata, header]
+      - [0x4, .rodata, x09_effects_part1]
+      - [0x70, .rodata, x09_effects_part2]
+      - [0xC4, .rodata, x09_contact_common]
+      - [0xE8, .rodata, x09_common]
+      - [0x1B4C, .rodata, x09_movement_common]
+      - [0x1C1C, c, x09_effects_part1]
+      - [0x1F64, c, x09_effects_part2]
+      - [0x433C, c, x09_contact_common]
+      - [0x48B4, c, x09_common]
+      - [0x2514C, c, x09_movement_common]
   - name: x09_data
     type: code
     align: 4

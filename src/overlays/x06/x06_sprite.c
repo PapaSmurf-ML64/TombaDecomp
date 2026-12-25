@@ -3438,7 +3438,7 @@ void func_8011CF38(Obj *obj) {
 #undef X06_PROJECT
 
 /* Classify the current value against the three thresholds. */
-#ifdef VERSION_EU
+#if defined(VERSION_EU) || defined(VERSION_JP)
 s32 func_eu0_x06_8011DE20(void) {
 #else
 s32 func_8011D6A8(void) {

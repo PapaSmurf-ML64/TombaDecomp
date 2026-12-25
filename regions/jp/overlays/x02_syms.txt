@@ -394,3 +394,6 @@ func_8011AA10 = 0x8011AA10; // type:func absolute:True
 func_8011B250 = 0x8011B250; // type:func absolute:True
 func_8011B4F8 = 0x8011B4F8; // type:func absolute:True
 func_8011B69C = 0x8011B69C; // type:func absolute:True
+func_800EC5B8 = 0x800ED484; // type:func
+func_801112A8 = 0x801112B8; // type:func
+func_80111554 = 0x80111564; // type:func

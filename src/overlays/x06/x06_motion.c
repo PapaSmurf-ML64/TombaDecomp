@@ -9,7 +9,7 @@ typedef struct {
 extern X06Command *D_8011F6C0[];
 extern void *D_80121FBC[];
 extern u8 D_800771FC[];
-#ifdef VERSION_EU
+#if defined(VERSION_EU) || defined(VERSION_JP)
 s32 func_eu0_x06_8011DE20(void);
 #define func_8011D6A8 func_eu0_x06_8011DE20
 #else
