@@ -72,8 +72,8 @@ void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
             switch (obj->substate) {
             case 0:
                 if (*(u16 *)&((Obj *)player)->state == 0x6505) {
-                    D_8009BCA2 = 1;
-                    D_8009BCA7 = 1;
+                    g_GameplayActive = 1;
+                    g_InputLocked = 1;
                     obj->timer = 1;
                     obj->substate++;
                 }
@@ -83,7 +83,7 @@ void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
                     g_Player.state = 5;
                     g_Player.substate = 0x64;
                     g_Player.substate2 = 0;
-                    D_800A53C6 = 1;
+                    g_PlayerDirFlags = 1;
                     common_SetHudAnimAndLatch(player, 0, 0);
                     obj->substate = 0;
                     obj->unkB6++;
@@ -156,14 +156,14 @@ void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
         case 15:
             switch (obj->substate) {
             case 0:
-                D_800A53C6 = 0;
+                g_PlayerDirFlags = 0;
                 common_SetHudAnimAndLatch(player, 1, 0);
                 obj->substate++;
                 break;
             case 1:
                 x = &g_PlayerX;
                 if (++*x >= 261) {
-                    D_800A53C6 = 1;
+                    g_PlayerDirFlags = 1;
                     common_SetHudAnimAndLatch(player, 0, 0);
                     obj->substate = 0;
                     obj->unkB6++;
@@ -174,7 +174,7 @@ void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
         case 16:
             switch (obj->substate) {
             case 0:
-                D_800A53C6 = 0;
+                g_PlayerDirFlags = 0;
                 common_SetHudAnimAndLatch(player, 1, 0);
                 obj->substate++;
                 break;

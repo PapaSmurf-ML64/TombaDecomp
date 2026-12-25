@@ -21,19 +21,19 @@ void x10_WaitEvent5CSetPlayer(Obj *obj) {
     case 1:
         switch (obj->substate) {
         case 0:
-            if (D_8009BCA8 && D_8009BCA9 == 0x5C) {
+            if (g_ItemUseActive && g_ActiveItemId == 0x5C) {
                 obj->substate++;
                 obj->timer = 60;
                 Obj_DispatchIfVisible(obj);
-                D_8009BCA7 = 1;
+                g_InputLocked = 1;
             }
             break;
         case 1:
             if (--obj->timer == -1) {
                 obj->substate++;
-                D_800A539C = 1;
-                D_800A539D = 18;
-                D_800A539E = 0;
+                g_PlayerState = 1;
+                g_PlayerSubstate = 18;
+                g_PlayerSubstate2 = 0;
             }
             Obj_DispatchIfVisible(obj);
             break;
@@ -52,9 +52,9 @@ void x10_WaitEvent5CSetPlayer(Obj *obj) {
             obj->xRef->w += obj->velX * 256;
             if (obj->xRef->h.i > 900) {
                 obj->substate++;
-                D_8009C0FC = 4;
-                D_8009C108 = 11;
-                D_8009C0FE = 0;
+                g_NextStage = 4;
+                g_NextEntry = 11;
+                g_NextArea = 0;
                 g_GameState.unk4 = 0;
                 g_GameState.unk3D = 3;
             }
@@ -163,12 +163,12 @@ void x10_InitBoundsSelectDrivenConstant(Obj *obj) {
         obj->boxW = *bounds;
         obj->boxH = *bounds;
         if (g_GameState.area == 7) {
-            D_8009C62B |= 0x40;
+            g_EvilPigsDefeated |= 0x40;
         }
         break;
     case 1:
         Obj_DispatchIfVisibleMargin(obj, 0x88);
-        if (D_8009C62B & 0x40) {
+        if (g_EvilPigsDefeated & 0x40) {
             x10_AdjustAngularSpeedSignedOffset(obj);
         } else if (obj->subtype < 2) {
             obj->rot = (obj->rot - 2) & 0xFFF;

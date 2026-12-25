@@ -241,7 +241,7 @@ void x04_MovePastTriggerGuidePlayer(Obj *obj) {
             g_Player.substate = 100;
             g_Player.substate2 = 0;
             common_SetHudAnimAndLatch(&g_Player, 2, 0);
-            D_800A53C6 = 1;
+            g_PlayerDirFlags = 1;
             obj->substate2++;
         } else {
             obj->xRef->h.i -= obj->velX;
@@ -333,7 +333,7 @@ void x04_InitObjProgFlagClear(Obj *obj) {
     obj->renderFlags = 0;
     obj->onFlaggedCell = 0;
     obj->dispatchList = flags | 0x80;
-    layer = D_800A53A7;
+    layer = g_PlayerDepth;
     obj->state = state + 1;
     obj->depth = layer + 10;
 }

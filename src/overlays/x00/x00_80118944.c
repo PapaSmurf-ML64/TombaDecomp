@@ -42,10 +42,10 @@ void x00_InitDrawOrbitGroup(Obj *obj) {
         case 0:
 #ifdef VERSION_JP
             g_Player.active = 4;
-            D_800A539C = 5;
-            D_800A539D = 0;
-            D_800A539E = 0;
-            D_8009BCA7 = 1;
+            g_PlayerState = 5;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
+            g_InputLocked = 1;
             D_8009BC98[0] = 1;
             MOTION(obj)->sound = Sound_PlayGetChannel(0x36);
         case 1:
@@ -207,22 +207,22 @@ void x00_MoveOrbitGroupEvent(Obj *obj) {
 #endif
             break;
         case 4:
-            if (D_800A53DC[1] > 0) {
+            if (g_PlayerZRef[1] > 0) {
 #ifndef VERSION_JP
                 Pad_StartVibration(0, 1, 255, 20);
 #endif
-                D_800A53DC[1] -= 4;
+                g_PlayerZRef[1] -= 4;
             } else {
                 if (!obj->subtype) Inventory_Add(4, 1, 1);
                 sp_FadeLevel = 0;
-                *(s32 *)D_800A53DC = 0;
+                *(s32 *)g_PlayerZRef = 0;
                 g_Player.active = 1;
-                D_800A539C = 1;
+                g_PlayerState = 1;
                 D_8009BC98[0] = 2;
-                D_800A539D = 0;
-                D_800A539E = 0;
-                D_8009BCAA = 0;
-                D_8009BCA7 = 0;
+                g_PlayerSubstate = 0;
+                g_PlayerSubstate2 = 0;
+                g_EventLocked = 0;
+                g_InputLocked = 0;
                 *(u16 *)((u8 *)obj + 0xCC) = 120;
                 MOTION(obj)->startX = 0;
                 obj->substate = 9;
@@ -272,16 +272,16 @@ void x00_MoveOrbitGroupEvent(Obj *obj) {
             break;
 #ifndef VERSION_JP
         case 10:
-            if (D_8009BCEC & 1) {
+            if (g_AbilityFlags & 1) {
                 MOTION(obj)->step[0] = 6;
                 MOTION(obj)->step[1] = 2;
                 MOTION(obj)->step[2] = 6;
                 MOTION(obj)->timer = 128;
                 g_Player.active = 4;
-                D_800A539C = 5;
-                D_800A539D = 0;
-                D_800A539E = 0;
-                D_8009BCA7 = 1;
+                g_PlayerState = 5;
+                g_PlayerSubstate = 0;
+                g_PlayerSubstate2 = 0;
+                g_InputLocked = 1;
                 D_8009BC98[0] = 1;
                 MOTION(obj)->sound = Sound_PlayGetChannel(0x36);
                 obj->substate = 0;
@@ -316,7 +316,7 @@ void x00_SpawnOrbitGroup(s16 x, s16 y, s16 z, u8 subtype) {
     X00Motion *motion;
 
 #ifdef VERSION_JP
-    if (!(D_8009BCEC & 1)) return;
+    if (!(g_AbilityFlags & 1)) return;
 #endif
     if (D_8009BCCE >= 3) return;
     parent = Actor_AllocEffect();
@@ -644,7 +644,7 @@ void x00_RestartSpriteAnimPlayerState(Obj *obj) {
         }
         break;
     restart:
-        if (D_8009B698[0xA] == obj->variant) {
+        if (g_PlayerWork[0xA] == obj->variant) {
             obj->anim = D_8013A460;
             Anim_ReloadCountdown(obj);
             obj->substate++;

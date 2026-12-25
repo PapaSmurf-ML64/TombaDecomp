@@ -279,10 +279,10 @@ void x09_PathMove(Obj *obj) {
         if (path->segment >= 0x6C) {
             obj->substate++;
             g_GameState.unk3D = 3;
-            D_8009C0FC = 9;
+            g_NextStage = 9;
             g_GameState.unk4 = 0;
-            D_8009C0FE = 0;
-            D_8009C108 = 2;
+            g_NextArea = 0;
+            g_NextEntry = 2;
         }
         break;
     case 3:
@@ -429,8 +429,8 @@ void x09_SaveInitCoordsLoadTwo(Obj *obj) {
             Gfx_LoadImageXYWH(D_8012A4EC[4], 144, 497, 16, 1);
 #endif
         } else {
-            Gfx_LoadImageXYWH(D_8012A4D8[D_8009BCF8], 144, 496, 16, 1);
-            Gfx_LoadImageXYWH(D_8012A4EC[D_8009C61B], 144, 497, 16, 1);
+            Gfx_LoadImageXYWH(D_8012A4D8[g_PlayerOutfit], 144, 496, 16, 1);
+            Gfx_LoadImageXYWH(D_8012A4EC[g_EquippedPants], 144, 497, 16, 1);
         }
         obj->tpage = 1;
         obj->renderFlags = 0x80;
@@ -499,7 +499,7 @@ void x09_FollowTargetFlagDelayClear(Obj *obj) {
     case 1:
         switch (obj->substate) {
         case 0:
-            if (D_8009BCA8 && D_8009BCA9 == 0x75 && x09_AttachStageEffectInRange(obj)) {
+            if (g_ItemUseActive && g_ActiveItemId == 0x75 && x09_AttachStageEffectInRange(obj)) {
                 obj->timer = 30;
                 obj->substate++;
             }
@@ -527,11 +527,11 @@ void x09_FollowTargetFlagDelayClear(Obj *obj) {
             if (--obj->timer == -1) {
                 obj->substate = 0;
 #ifdef VERSION_JP
-                D_8009BCA6 = 0;
+                g_HudHidden = 0;
 #endif
-                D_8009BCAA = 0;
-                D_8009BCA7 = 0;
-                D_8009BCA8 = 0;
+                g_EventLocked = 0;
+                g_InputLocked = 0;
+                g_ItemUseActive = 0;
             }
             Obj_DispatchIfVisible(obj);
             break;
@@ -560,7 +560,7 @@ void x09_RotationSequence(Obj *obj) {
             if (mode == 2) {
                 obj->substate2 = phase + 1;
                 obj->velY2 = 0;
-            } else if (D_8009BCA2 == 0) {
+            } else if (g_GameplayActive == 0) {
                 obj->substate2 = 3;
                 obj->rotY = 0xA00;
             }
@@ -693,7 +693,7 @@ void x09_LoadSubtypeBoundsSaveInit(Obj *obj) {
         }
         break;
     case 1:
-        if (g_GameState.unk2C == 32 || D_8009BCA2 != 1) {
+        if (g_GameState.unk2C == 32 || g_GameplayActive != 1) {
             x09_ApplyParentMatrix(obj);
             range = obj->boxW - obj->boxHalfW;
             if (range < obj->boxHalfW) range = obj->boxHalfW + 16;

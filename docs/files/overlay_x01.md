@@ -260,18 +260,18 @@ If only the second succeeds, its parent pointer is null.
 `x01_ArmAreaEventPlayerNear` and `x01_EnableAreaEventPlayerIn` check player position and mode on
 every call. Once those checks pass, an armed trigger returns 1 without
 reading pad input. To arm a trigger for the first time, both require
-`D_8009C618 == 1` and at least one bit shared by the pressed-button
+`g_PlayerControlMode == 1` and at least one bit shared by the pressed-button
 word at `0x1F8001FC` and the mask at `0x1F8003C4`. Arming sets
-`D_8009BCAA` and `D_800A5458` to 1.
+`g_EventLocked` and `g_PlayerStatusFlags` to 1.
 
 - `x01_ArmAreaEventPlayerNear` uses `X01Trigger.armed`. It requires
-  `D_8009C11A < 2`, bit `0x100` clear in `D_8009BCEC`, and player
+  `D_8009C11A < 2`, bit `0x100` clear in `g_AbilityFlags`, and player
   phase 1. It checks a height window and a horizontal window relative
   to the target object's integer X.
 - `x01_EnableAreaEventPlayerIn` uses `Obj.unk2C`. It requires `D_8009C213` in
   1–3, horizontal position in 2733–2796, and `g_PlayerY >= -271`.
 
-Both require a nonzero `D_800A5401` before consulting the armed state.
+Both require a nonzero `g_PlayerHitFlag` before consulting the armed state.
 
 ## Visible model columns
 

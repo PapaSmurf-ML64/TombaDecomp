@@ -74,7 +74,7 @@ void x10_MoveDownInSubtypesCam(Obj *obj) {
     case 0:
         if (*(s16 *)0x1F800172 == 90 && *(s16 *)0x1F80016E >= -84) {
 #ifndef VERSION_JP
-            busy = &D_8009BCA7;
+            busy = &g_InputLocked;
             if (*busy) {
                 break;
             }
@@ -90,7 +90,7 @@ void x10_MoveDownInSubtypesCam(Obj *obj) {
             obj->timer = 16;
             D_8009C26E = 0;
 #ifdef VERSION_JP
-            D_8009BCA7 = 1;
+            g_InputLocked = 1;
 #else
             *busy = 1;
 #endif
@@ -125,7 +125,7 @@ void x10_UpdateMoveObjRunDelay(Obj *obj) {
         break;
     case 1:
         Obj_DispatchIfVisibleMargin(obj, 0x80);
-        if (!(D_8009C62B & 0x20) && obj->variant) {
+        if (!(g_EvilPigsDefeated & 0x20) && obj->variant) {
             switch (obj->subtype) {
             case 1:
                 switch (obj->substate) {

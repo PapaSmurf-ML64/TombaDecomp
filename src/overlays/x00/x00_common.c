@@ -53,7 +53,7 @@ extern u16 sp_BtnJump;
 void common_SetHorizSpeedFromPad(Obj *);
 void common_AdjustVertSpeedDownPad(Obj *);
 void common_SetAnimFromStatus(Obj *);
-extern Obj *D_8009C650;
+extern Obj *g_HeldObj;
 extern u8 D_80010DB0[];
 
 extern u8 D_800108A8[];
@@ -152,11 +152,11 @@ void common_VariantBoundsLifecycle(Obj *o) {
 /* Probably: reset HUD block counters/markers and the object's motion state. */
 #ifndef VERSION_JP
 void common_ResetHudAndMotion(Obj *o) {
-    D_8009B698[8] = 0;
-    D_8009B698[9] = 0;
-    *(s16 *)(D_8009B698 + 0xC) = 0;
-    *(u16 *)(D_8009B698 + 0x28) = 0xFFFF;
-    *(u16 *)(D_8009B698 + 0x2A) = 0xFFFF;
+    g_PlayerWork[8] = 0;
+    g_PlayerWork[9] = 0;
+    *(s16 *)(g_PlayerWork + 0xC) = 0;
+    *(u16 *)(g_PlayerWork + 0x28) = 0xFFFF;
+    *(u16 *)(g_PlayerWork + 0x2A) = 0xFFFF;
     o->velX = 0;
     o->velY = 0;
     o->slopeAngle = 0;
@@ -248,19 +248,19 @@ void common_StartAnimDB0Sub5(Obj *o) {
 
 /* Probably: advance angle 0xB6 by HUD 0xE and toggle HUD byte 8 when crossing quadrant ranges. */
 void common_AdvanceSwingQuadrant(Obj *o) {
-    u8 *h = D_8009B698;
+    u8 *h = g_PlayerWork;
     o->unkB6 += *(u16 *)(h + 0xE);
     if ((u16)o->unkB6 < 0x800) {
         h[8] = 1;
     }
     if ((u16)(o->unkB6 - 0x800) < 0x800) {
-        D_8009B698[8] = 0;
+        g_PlayerWork[8] = 0;
     }
     if ((u16)(o->unkB6 + 0x7FF) < 0x800) {
-        D_8009B698[8] = 0;
+        g_PlayerWork[8] = 0;
     }
     if ((u16)(o->unkB6 + 0xFFF) < 0x800) {
-        D_8009B698[8] = 1;
+        g_PlayerWork[8] = 1;
     }
 }
 
@@ -358,7 +358,7 @@ void common_SpawnBelowTypeLimit(Obj *o, s32 mode) {
     /* Reserve the unused local space below the saved registers. */
     s32 unused[2];
     /* Preserve the type pointer and mode, then reuse the count for the limit test. */
-    register u8 *type asm("s1") = &D_8009C61A;
+    register u8 *type asm("s1") = &g_EquippedWeapon;
     register s32 saved asm("s0") = mode;
     register s32 count asm("v1") = OBJ_UNK_E3(o);
     register s32 previous asm("a1") = count;
@@ -411,36 +411,36 @@ void common_WrapTurnByteAngle(Obj *o) {
 
 /* Probably: set HUD animation id (0x2C), call common_SetAnimFromStatus, start anim, latch 0x2C into 0x2E. */
 void common_SetHudAnimAndLatch(Obj *o, s16 id, s16 arg) {
-    *(s16 *)(D_8009B698 + 0x2C) = id;
+    *(s16 *)(g_PlayerWork + 0x2C) = id;
     common_SetAnimFromStatus(o);
     Anim_Step(o, arg);
-    *(s16 *)(D_8009B698 + 0x2E) = *(s16 *)(D_8009B698 + 0x2C);
+    *(s16 *)(g_PlayerWork + 0x2E) = *(s16 *)(g_PlayerWork + 0x2C);
 }
 
 /* Start the requested animation at the given frame when its id changes. */
 void common_StartAnimAtFrame(void *o, s32 id, s32 frame) {
     /* Keep the status pointer separate from the third argument until the frame is saved. */
-    register u8 *h asm("a3") = D_8009B698;
+    register u8 *h asm("a3") = g_PlayerWork;
 
     *(u16 *)(h + 0x2C) = id;
     if (*(u16 *)(h + 0x2E) != (u16)id) {
         *(u16 *)(h + 0x2C) = id;
         common_SetAnimFromStatus(o);
         Anim_Step(o, frame);
-        *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+        *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
     }
 }
 
 /* Probably: set HUD animation id (0x2C); if it differs from the current one (0x2E), restart the
    animation (inlined common_SetHudAnimAndLatch body, hence the second store). */
 void common_SetHudAnimIfChanged(Obj *o, s32 id) {
-    u8 *h = D_8009B698;
+    u8 *h = g_PlayerWork;
     *(u16 *)(h + 0x2C) = id;
     if (*(u16 *)(h + 0x2E) != (u16)id) {
         *(u16 *)(h + 0x2C) = id;
         common_SetAnimFromStatus(o);
         Anim_Step(o, 0);
-        *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+        *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
     }
 }
 
@@ -522,16 +522,16 @@ void common_TiltFrameRestoreIdle(Obj *o) {
     }
 }
 
-extern Obj *D_800A547C;
+extern Obj *g_PlayerThrownObj;
 
-/* Probably: if 0xAC >= 2, make D_800A547C the current object (D_8009C650) and set its state 2/0. */
+/* Probably: if 0xAC >= 2, make g_PlayerThrownObj the current object (g_HeldObj) and set its state 2/0. */
 #ifndef VERSION_JP
 void common_HandControlToObj47C(Obj *o) {
     if (o->actionId >= 2) {
-        D_8009C650 = D_800A547C;
-        D_8009C650->state = 2;
-        D_8009C650->substate = 2;
-        D_8009C650->substate2 = 0;
+        g_HeldObj = g_PlayerThrownObj;
+        g_HeldObj->state = 2;
+        g_HeldObj->substate = 2;
+        g_HeldObj->substate2 = 0;
     }
     o->actionId = 0;
 }
@@ -539,20 +539,20 @@ void common_HandControlToObj47C(Obj *o) {
 
 extern s32 D_8009BC9C;
 
-/* Probably: like common_HandControlToObj47C (hand control to D_800A547C), then clear more state; sets 0xC7. */
+/* Probably: like common_HandControlToObj47C (hand control to g_PlayerThrownObj), then clear more state; sets 0xC7. */
 void common_HandControlAndClear(Obj *o) {
     if (o->actionId >= 2) {
-        D_8009C650 = D_800A547C;
-        D_8009C650->state = 2;
-        D_8009C650->substate = 2;
-        D_8009C650->substate2 = 0;
+        g_HeldObj = g_PlayerThrownObj;
+        g_HeldObj->state = 2;
+        g_HeldObj->substate = 2;
+        g_HeldObj->substate2 = 0;
     }
     CLEAR_HOLD_STATE(o);
     o->unkC7 = 1;
     o->wallFlags = 0;
     o->unkC6 = 0;
     OBJ_UNK_E3(o) = 0;
-    D_8009B698[0] = 0;
+    g_PlayerWork[0] = 0;
 }
 
 extern s16 D_1F800238;
@@ -565,7 +565,7 @@ s16 common_SpawnPresetEffect(void) {
     s16 *d;
     Fix32 *x;
 
-    switch (D_8009BCF8) {
+    switch (g_PlayerOutfit) {
     case 1:
         effect = 5;
         break;
@@ -586,7 +586,7 @@ s16 common_SpawnPresetEffect(void) {
             p->type = OBJ_EFFECT_PLAYER_AURA;
             /* Load the X pointer first and preserve the order of the three coordinate stores. */
             x = *(Fix32 *volatile *)&p->xRef;
-            p->subtype = D_8009BCF8 - 1;
+            p->subtype = g_PlayerOutfit - 1;
             p->variant = effect;
             d = D_80114530[0][(*(u16 *)&sp_FrameCount + 2) & 7];
             *(volatile s16 *)&p->x.h.i = g_PlayerX;
@@ -623,7 +623,7 @@ void common_SpawnRandomBurstOffset(s32 flag, s16 x, s16 y, s16 z) {
 /* Probably: play sound 0x1C, clear HUD byte 8 and the object's state bytes. */
 void common_ClearStateWithSfx1C(Obj *o) {
     Sound_Play2(0x1C, 0x7F);
-    D_8009B698[8] = 0;
+    g_PlayerWork[8] = 0;
     o->unkA7 = 0;
     o->actionId = 0;
     o->groundState = 0;
@@ -646,39 +646,39 @@ void common_ResetMotionPickReleaseAnim(Obj *o) {
         o->groundState = 0;
         o->rot = D_80114638[o->slopeAngle];
         if (o->unkBE & 8) {
-            D_8009B698[8] = *(u8 *)&o->dirFlags & 1;
+            g_PlayerWork[8] = *(u8 *)&o->dirFlags & 1;
             if ((o->unkBE & 1) != o->dirFlags) {
-                h = D_8009B698;
+                h = g_PlayerWork;
                 *(u16 *)(h + 0x2C) = 8;
                 if (*(u16 *)(h + 0x2E) != 8) {
                     *(u16 *)(h + 0x2C) = 8;
                     common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
-                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                    *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
                 }
                 Anim_Step(o, 2);
             } else {
-                h = D_8009B698;
+                h = g_PlayerWork;
                 *(u16 *)(h + 0x2C) = 17;
                 if (*(u16 *)(h + 0x2E) != 17) {
                     *(u16 *)(h + 0x2C) = 17;
                     common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
-                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                    *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
                 }
             }
             o->substate = 27;
         } else {
             Sound_Play2(28, 127);
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
             o->substate = 0;
         }
         o->substate2 = 0;
     }
-    e = D_8009E454;
+    e = g_LinkedObj;
     if (e != NULL && e->type == 0x14 && Coll_ProbeGroundThreePoints(o, 0, 0)) {
         Sound_Play2(0x1C, 0x7F);
-        D_8009B698[8] = 0;
+        g_PlayerWork[8] = 0;
         o->unkA7 = 0;
         o->actionId = 0;
         o->groundState = 0;
@@ -691,13 +691,13 @@ void common_ResetMotionPickReleaseAnim(Obj *o) {
 
 
 /* Probably: release a held/grab state (sound 0x1C, clear grab fields) when flag 0x69
-   is set, or when the held object (D_8009E454, type 0x14) reports contact. */
+   is set, or when the held object (g_LinkedObj, type 0x14) reports contact. */
 void common_ReleaseGrabState(Obj *o) {
     Obj *e;
 
     if (o->hitFlag) {
         Sound_Play2(0x1C, 0x7F);
-        D_8009B698[8] = 0;
+        g_PlayerWork[8] = 0;
         o->unkA7 = 0;
         o->actionId = 0;
         o->groundState = 0;
@@ -706,10 +706,10 @@ void common_ReleaseGrabState(Obj *o) {
         o->substate = 0;
         o->substate2 = 0;
     }
-    e = D_8009E454;
+    e = g_LinkedObj;
     if (e != NULL && e->type == 0x14 && Coll_ProbeGroundThreePoints(o, 0, 0)) {
         Sound_Play2(0x1C, 0x7F);
-        D_8009B698[8] = 0;
+        g_PlayerWork[8] = 0;
         o->unkA7 = 0;
         o->actionId = 0;
         o->groundState = 0;
@@ -1012,33 +1012,33 @@ void common_SelectMoveAnim(u8 *data) {
     s32 speed;
 
     if (!o->moveSpeed) {
-        *(u16 *)(D_8009B698 + 0x2C) = 0;
+        *(u16 *)(g_PlayerWork + 0x2C) = 0;
     } else {
-        if ((D_8009BCEC & 0x40) && (g_PadHeld[0] & sp_BtnConfirm) && o->state == 1) {
-            *(u16 *)(D_8009B698 + 0x2C) = 33;
+        if ((g_AbilityFlags & 0x40) && (g_PadHeld[0] & sp_BtnConfirm) && o->state == 1) {
+            *(u16 *)(g_PlayerWork + 0x2C) = 33;
         } else {
             speed = o->moveSpeed;
             if (speed < -323) {
-                *(u16 *)(D_8009B698 + 0x2C) = 3;
+                *(u16 *)(g_PlayerWork + 0x2C) = 3;
             } else if (speed < -132) {
-                *(u16 *)(D_8009B698 + 0x2C) = 2;
+                *(u16 *)(g_PlayerWork + 0x2C) = 2;
             } else if (speed < 0) {
-                *(u16 *)(D_8009B698 + 0x2C) = 1;
+                *(u16 *)(g_PlayerWork + 0x2C) = 1;
             } else if (speed >= 324) {
-                *(u16 *)(D_8009B698 + 0x2C) = 3;
+                *(u16 *)(g_PlayerWork + 0x2C) = 3;
             } else if (speed >= 133) {
-                *(u16 *)(D_8009B698 + 0x2C) = 2;
+                *(u16 *)(g_PlayerWork + 0x2C) = 2;
             } else if (speed > 0) {
-                *(u16 *)(D_8009B698 + 0x2C) = 1;
+                *(u16 *)(g_PlayerWork + 0x2C) = 1;
             }
         }
         if (o->subtype) {
-            *(u16 *)(D_8009B698 + 0x2C) = 33;
+            *(u16 *)(g_PlayerWork + 0x2C) = 33;
         }
     }
-    if (*(u16 *)(D_8009B698 + 0x2E) != *(u16 *)(D_8009B698 + 0x2C)) {
-        common_SwitchAnimMapFrame(o, *(u16 *)(D_8009B698 + 0x2C));
-        *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+    if (*(u16 *)(g_PlayerWork + 0x2E) != *(u16 *)(g_PlayerWork + 0x2C)) {
+        common_SwitchAnimMapFrame(o, *(u16 *)(g_PlayerWork + 0x2C));
+        *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
     }
 }
 
@@ -1102,7 +1102,7 @@ const CommonAnimations D_800E7764 = {{
 /* Set the animation indexed by the current status entry. */
 void common_SetAnimFromStatus(Obj *o) {
     CommonAnimations table = D_800E7764;
-    o->anim = table.animation[*(u16 *)(D_8009B698 + 0x2C)];
+    o->anim = table.animation[*(u16 *)(g_PlayerWork + 0x2C)];
 }
 
 extern u8 D_80010D6C[];
@@ -1110,17 +1110,17 @@ extern u8 D_80010D6C[];
 /* Reset contact flags and select the next action from the contact type. */
 void common_SelectActionFromContact(Obj *o, s32 mode) {
     if (o->actionId >= 2) {
-        D_8009C650 = D_800A547C;
-        D_8009C650->state = 2;
-        D_8009C650->substate = 2;
-        D_8009C650->substate2 = 0;
+        g_HeldObj = g_PlayerThrownObj;
+        g_HeldObj->state = 2;
+        g_HeldObj->substate = 2;
+        g_HeldObj->substate2 = 0;
     }
     CLEAR_HOLD_STATE(o);
     o->unkC7 = 1;
     o->wallFlags = 0;
     o->unkC6 = 0;
     OBJ_UNK_E3(o) = 0;
-    D_8009B698[0] = 0;
+    g_PlayerWork[0] = 0;
     switch (o->contactState) {
     case 1:
         o->velX2 = 0;
@@ -1136,25 +1136,25 @@ void common_SelectActionFromContact(Obj *o, s32 mode) {
         break;
     case 3:
         if ((u16)(o->velX2 + 448) > 896)
-            D_8009B698[5] = 1;
+            g_PlayerWork[5] = 1;
         o->anim = D_80010D6C;
         Anim_ReloadCountdown(o);
         o->depth = 0;
-        o->originX = D_8009E454->xRef->h.i + o->unkB8 + 4;
-        o->originY = D_8009E454->y.h.i + (s16)o->unkBA - 4;
+        o->originX = g_LinkedObj->xRef->h.i + o->unkB8 + 4;
+        o->originY = g_LinkedObj->y.h.i + (s16)o->unkBA - 4;
         o->xRef->h.i = o->originX;
         o->y.h.i = o->originY + 12;
         o->substate = 5;
         o->substate2 = 0;
         break;
     case 4:
-        if ((D_8009E454->dispatchList & 127) == 2) {
+        if ((g_LinkedObj->dispatchList & 127) == 2) {
             Sound_Play(30, 28);
             o->substate = 8;
             o->substate2 = 0;
         } else {
-            if (D_8009E454->type == 2)
-                D_8009E454->hitFlag = 1;
+            if (g_LinkedObj->type == 2)
+                g_LinkedObj->hitFlag = 1;
             Sound_Play(30, 28);
             o->substate = 8;
             o->substate2 = 0;
@@ -1244,8 +1244,8 @@ s32 common_ResolveContactAltAction(Obj *o) {
             }
         }
         if (o->unkBE & 32 && o->substate != 31) {
-            if (!D_8009B698[0] && !o->unkC6) {
-                D_8009B698[8] = *(u8 *)&o->dirFlags & 1;
+            if (!g_PlayerWork[0] && !o->unkC6) {
+                g_PlayerWork[8] = *(u8 *)&o->dirFlags & 1;
                 o->substate = 31;
                 o->substate2 = 0;
             }
@@ -1265,9 +1265,9 @@ void common_ContactResponseOrFall(Obj *o) {
             o->padCD[0] = 0;
             o->padCD[1] = 0;
 #endif
-            if ((D_8009BCEC & 64) && (g_PadHeld[0] & sp_BtnConfirm))
+            if ((g_AbilityFlags & 64) && (g_PadHeld[0] & sp_BtnConfirm))
                 o->unkA7 = 1;
-            D_8009B698[8] = o->dirFlags & 1;
+            g_PlayerWork[8] = o->dirFlags & 1;
             o->substate = 16;
             o->substate2 = 0;
             break;
@@ -1276,7 +1276,7 @@ void common_ContactResponseOrFall(Obj *o) {
             o->padCD[0] = 0;
             o->padCD[1] = 0;
 #endif
-            D_8009B698[8] = o->dirFlags & 1;
+            g_PlayerWork[8] = o->dirFlags & 1;
             o->substate = 23;
             o->substate2 = 0;
             break;
@@ -1285,7 +1285,7 @@ void common_ContactResponseOrFall(Obj *o) {
             o->padCD[0] = 0;
             o->padCD[1] = 0;
 #endif
-            D_8009B698[8] = o->dirFlags & 1;
+            g_PlayerWork[8] = o->dirFlags & 1;
             o->substate = 27;
             o->substate2 = 0;
             break;
@@ -1294,8 +1294,8 @@ void common_ContactResponseOrFall(Obj *o) {
             o->padCD[0] = 0;
             o->padCD[1] = 0;
 #endif
-            D_8009B698[8] = o->dirFlags & 1;
-            if ((D_8009BCEC & 64) && (g_PadHeld[0] & sp_BtnConfirm))
+            g_PlayerWork[8] = o->dirFlags & 1;
+            if ((g_AbilityFlags & 64) && (g_PadHeld[0] & sp_BtnConfirm))
                 o->unkA7 = 1;
             o->substate = 30;
             o->substate2 = 0;
@@ -1305,7 +1305,7 @@ void common_ContactResponseOrFall(Obj *o) {
             o->padCD[0] = 0;
             o->padCD[1] = 0;
 #endif
-            D_8009B698[8] = o->dirFlags & 1;
+            g_PlayerWork[8] = o->dirFlags & 1;
             o->substate = 33;
             o->substate2 = 0;
             break;
@@ -1316,7 +1316,7 @@ void common_ContactResponseOrFall(Obj *o) {
         o->unkAD = 1;
         o->velY2 += 547;
         o->y.w += o->velY2 * 256;
-        *(u16 *)(D_8009B698 + 32) = 33;
+        *(u16 *)(g_PlayerWork + 32) = 33;
         if (o->velY2 > 1094) {
             o->unkAD = 0;
             /* Keep the velocity reset ahead of the contact state change. */
@@ -1327,7 +1327,7 @@ void common_ContactResponseOrFall(Obj *o) {
 #ifndef VERSION_JP
             o->padCD[0] = 0;
             o->padCD[1] = 0;
-            D_8009C618 = 0;
+            g_PlayerControlMode = 0;
 #endif
             if (o->substate == 3) {
                 o->timer = 10;
@@ -1362,7 +1362,7 @@ s32 common_AccelerateFallToContact(Obj *o) {
         o->unkAD = 1;
         o->velY2 += 0x223;
         o->y.w += o->velY2 * 256;
-        *(u16 *)(D_8009B698 + 0x20) = 0x21;
+        *(u16 *)(g_PlayerWork + 0x20) = 0x21;
         if (o->velY2 >= 0x447) {
             done = 1;
 #ifndef VERSION_JP
@@ -1427,10 +1427,10 @@ void common_PlayerAreaInit(Obj *o) {
     s16 mode;
     s32 arg;
 
-    D_8009B698 = (u8 *)o + OBJ_SIZE;
+    g_PlayerWork = (u8 *)o + OBJ_SIZE;
     switch (o->substate) {
     case 0:
-        hud = D_8009B698;
+        hud = g_PlayerWork;
 #ifndef VERSION_EU
         if (GetGraphType() != 1) {
             GetGraphType();
@@ -1451,14 +1451,14 @@ void common_PlayerAreaInit(Obj *o) {
             break;
         }
         Archive_LoadEntry(arg);
-        hud2 = D_8009B698;
+        hud2 = g_PlayerWork;
         hud2[0] = 0;
         *(u16 *)(hud2 + 0x28) = 0xFFFF;
         *(u16 *)(hud2 + 0x2A) = 0xFFFF;
         *(u16 *)(hud2 + 0x2E) = 0xFFFF;
         {
-            /* GCC allocates D_8009B698 reload to v0 instead of a0 here. */
-            register u8 *hud3 asm("a0") = D_8009B698;
+            /* GCC allocates g_PlayerWork reload to v0 instead of a0 here. */
+            register u8 *hud3 asm("a0") = g_PlayerWork;
             hud3[4] = 0;
         }
         o->inView = 1;
@@ -1481,7 +1481,7 @@ void common_PlayerAreaInit(Obj *o) {
             g_GameState.unk97B &= 3;
         }
         g_Player.unkC2 = g_GameState.unk97B;
-        g_Player.clut = D_8007D5BC[g_GameState.unk58][0];
+        g_Player.clut = g_PlayerClutTable[g_GameState.unk58][0];
         g_Player.unkC4 = D_8007D5BE[g_GameState.unk97B][0];
         o->unk9A = g_GameState.unk38;
         o->health = g_GameState.unk38;
@@ -1699,7 +1699,7 @@ s32 common_SelectActionByFlags(Obj *o) {
 
     switch (o->padA8[0]) {
     case 1:
-        if (D_8009C619 == 1) {
+        if (g_MushroomEffect == 1) {
             if (g_Stage == 3) {
                 action = 12;
                 o->unk7A = 7;
@@ -1711,12 +1711,12 @@ s32 common_SelectActionByFlags(Obj *o) {
         }
         break;
     case 2:
-        action = D_8009C619 == 2 ? 9 : 255;
+        action = g_MushroomEffect == 2 ? 9 : 255;
         break;
     case 4:
         if (D_8009C173)
             goto count;
-        *(u16 *)(D_8009B698 + 46) = 0xFFFF;
+        *(u16 *)(g_PlayerWork + 46) = 0xFFFF;
         o->anim = D_80010F40;
         Anim_ReloadCountdown(o);
         action = 1;
@@ -1732,26 +1732,26 @@ s32 common_SelectActionByFlags(Obj *o) {
         action = 255;
         break;
     case 7:
-        if (!(D_8009C62B & 2))
+        if (!(g_EvilPigsDefeated & 2))
             goto unavailable;
-        D_8009B698[30]++;
+        g_PlayerWork[30]++;
         action = 11;
         o->unk7A = 8;
         break;
     case 8:
     count:
-        D_8009B698[30]++;
+        g_PlayerWork[30]++;
         action = 3;
         break;
     case 9:
-        *(u16 *)(D_8009B698 + 46) = 0xFFFF;
+        *(u16 *)(g_PlayerWork + 46) = 0xFFFF;
         o->anim = D_80010F40;
         Anim_ReloadCountdown(o);
         action = 13;
         break;
     case 10:
         if (D_8009C130 == 255) {
-            D_8009B698[30]++;
+            g_PlayerWork[30]++;
             action = 11;
             o->unk7A = 9;
         } else {
@@ -1761,13 +1761,13 @@ s32 common_SelectActionByFlags(Obj *o) {
     case 11:
         if (!D_8009C441)
             goto unavailable;
-        D_8009B698[30]++;
+        g_PlayerWork[30]++;
         action = 11;
         o->unk7A = 37;
         break;
     case 12:
         if (D_8009C12D == 255) {
-            D_8009B698[30]++;
+            g_PlayerWork[30]++;
             action = 11;
             o->unk7A = 55;
         } else {
@@ -1791,20 +1791,20 @@ s16 common_SelectActionAndAnim(Obj *o) {
 
     if (o->dirFlags & 2) {
         if (o->dirFlags & 8) {
-            D_8009B698[0x1F] = 0;
+            g_PlayerWork[0x1F] = 0;
             switch (o->pad9F[1] & 15) {
             case 1:
                 o->unkA2 = 1;
                 if (common_IsActionAllowedInArea()) {
-                    *(u16 *)(D_8009B698 + 0x2C) = 73;
+                    *(u16 *)(g_PlayerWork + 0x2C) = 73;
                     common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
-                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                    *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
                     if (o->padA8[0])
                         action = common_SelectActionByFlags(o);
                     else {
                         action = 3;
-                        D_8009B698[0x1E]++;
+                        g_PlayerWork[0x1E]++;
                     }
                 }
                 break;
@@ -1813,45 +1813,45 @@ s16 common_SelectActionAndAnim(Obj *o) {
                     if (D_8009C11A != 255 || D_8009C11D != 255)
                         break;
                 }
-                *(u16 *)(D_8009B698 + 0x2C) = 20;
+                *(u16 *)(g_PlayerWork + 0x2C) = 20;
                 common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
-                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
                 action = 1;
                 o->unkA2 = 1;
                 break;
             case 3:
-                h = D_8009B698;
+                h = g_PlayerWork;
                 *(u16 *)(h + 0x2C) = 36;
                 if (*(u16 *)(h + 0x2E) != 36) {
                     *(u16 *)(h + 0x2C) = 36;
                     common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
-                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                    *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
                 }
                 action = 5;
                 break;
             case 4:
-                h = D_8009B698;
+                h = g_PlayerWork;
                 *(u16 *)(h + 0x2C) = 36;
                 if (*(u16 *)(h + 0x2E) != 36) {
                     *(u16 *)(h + 0x2C) = 36;
                     common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
-                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                    *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
                 }
                 o->unkA2 = 1;
                 action = 4;
                 break;
 #ifndef VERSION_JP
             case 5:
-                h = D_8009B698;
+                h = g_PlayerWork;
                 *(u16 *)(h + 0x2C) = 36;
                 if (*(u16 *)(h + 0x2E) != 36) {
                     *(u16 *)(h + 0x2C) = 36;
                     common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
-                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                    *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
                 }
                 o->unkA2 = 1;
                 action = 117;
@@ -1859,48 +1859,48 @@ s16 common_SelectActionAndAnim(Obj *o) {
 #endif
             }
         } else if (o->dirFlags & 4) {
-            D_8009B698[0x1E] = 0;
+            g_PlayerWork[0x1E] = 0;
             switch (o->pad9F[1] >> 4) {
             case 1:
-                *(u16 *)(D_8009B698 + 0x2C) = 24;
+                *(u16 *)(g_PlayerWork + 0x2C) = 24;
                 common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
-                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
                 action = 2;
                 o->unkA3 = 1;
                 break;
             case 2:
-                *(u16 *)(D_8009B698 + 0x2C) = 72;
+                *(u16 *)(g_PlayerWork + 0x2C) = 72;
                 common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
-                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
                 action = 7;
-                D_8009B698[0x1F]++;
+                g_PlayerWork[0x1F]++;
                 break;
             case 3:
-                h = D_8009B698;
+                h = g_PlayerWork;
                 *(u16 *)(h + 0x2C) = 36;
                 if (*(u16 *)(h + 0x2E) != 36) {
                     *(u16 *)(h + 0x2C) = 36;
                     common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
-                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                    *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
                 }
                 action = 6;
                 break;
             case 4:
-                *(u16 *)(D_8009B698 + 0x2C) = 24;
+                *(u16 *)(g_PlayerWork + 0x2C) = 24;
                 common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
-                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
                 o->unkA3 = 1;
-                D_8009B698[0x1F]++;
+                g_PlayerWork[0x1F]++;
                 action = 8;
                 break;
             }
         } else {
-            D_8009B698[0x1E] = 0;
-            D_8009B698[0x1F] = 0;
+            g_PlayerWork[0x1E] = 0;
+            g_PlayerWork[0x1F] = 0;
         }
     }
     return action;
@@ -1916,60 +1916,60 @@ void common_UpdateSelectedAnim76(Obj *o) {
     switch (D_8009C377) {
     case 1:
         if (!(rand() & 63)) {
-            h = D_8009B698;
+            h = g_PlayerWork;
             *(u16 *)(h + 0x2C) = 76;
             if (*(u16 *)(h + 0x2E) != 76) {
                 *(u16 *)(h + 0x2C) = 76;
                 common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
-                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
             }
         }
         if (Anim_Tick(o)) {
-            *(u16 *)(D_8009B698 + 0x2E) = 255;
+            *(u16 *)(g_PlayerWork + 0x2E) = 255;
         }
         break;
     case 2:
-        h = D_8009B698;
+        h = g_PlayerWork;
         *(u16 *)(h + 0x2C) = 77;
         if (*(u16 *)(h + 0x2E) != 77) {
             *(u16 *)(h + 0x2C) = 77;
             common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
-            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
         }
         Anim_Tick(o);
         break;
     case 3:
-        h = D_8009B698;
+        h = g_PlayerWork;
         *(u16 *)(h + 0x2C) = 78;
         if (*(u16 *)(h + 0x2E) != 78) {
             *(u16 *)(h + 0x2C) = 78;
             common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
-            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
         }
         Anim_Tick(o);
         break;
     case 4:
-        h = D_8009B698;
+        h = g_PlayerWork;
         *(u16 *)(h + 0x2C) = 79;
         if (*(u16 *)(h + 0x2E) != 79) {
             *(u16 *)(h + 0x2C) = 79;
             common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
-            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
         }
         Anim_Tick(o);
         break;
     case 5:
-        h = D_8009B698;
+        h = g_PlayerWork;
         *(u16 *)(h + 0x2C) = 75;
         if (*(u16 *)(h + 0x2E) != 75) {
             *(u16 *)(h + 0x2C) = 75;
             common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
-            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
         }
         Anim_Tick(o);
         break;
@@ -1993,10 +1993,10 @@ void common_PlayerStandingUpdate(Obj *o) {
     o->unkA3 = 0;
 #ifndef VERSION_JP
     if (o->actionId >= 2) {
-        D_8009C650 = D_800A547C;
-        D_8009C650->state = 2;
-        D_8009C650->substate = 2;
-        D_8009C650->substate2 = 0;
+        g_HeldObj = g_PlayerThrownObj;
+        g_HeldObj->state = 2;
+        g_HeldObj->substate = 2;
+        g_HeldObj->substate2 = 0;
     }
 #endif
     o->actionId = 0;
@@ -2012,7 +2012,7 @@ void common_PlayerStandingUpdate(Obj *o) {
                 o->anim = D_8001152C;
 #endif
             Anim_ReloadCountdown(o);
-            h = D_8009B698;
+            h = g_PlayerWork;
             *(u16 *)(h + 44) = 999;
             *(u16 *)(h + 46) = 65535;
             *(u16 *)(h + 40) = 65535;
@@ -2037,8 +2037,8 @@ void common_PlayerStandingUpdate(Obj *o) {
                     o->y.w += 8 * 65536;
             }
         }
-        D_8009B698[30] = 0;
-        D_8009B698[31] = 0;
+        g_PlayerWork[30] = 0;
+        g_PlayerWork[31] = 0;
         o->velX2 = 0;
         o->substate = 1;
         o->substate2 = 0;
@@ -2050,7 +2050,7 @@ void common_PlayerStandingUpdate(Obj *o) {
         case 0:
             o->padC3 = 0;
             o->velX2 = 0;
-            h = D_8009B698;
+            h = g_PlayerWork;
 #ifndef VERSION_JP
             *(u16 *)(h + 44) = 0;
 #endif
@@ -2064,7 +2064,7 @@ void common_PlayerStandingUpdate(Obj *o) {
 #ifdef VERSION_JP
             action = common_SelectActionAndAnim(o);
             if (!action) {
-                *(u16 *)(D_8009B698 + 46) = 65535;
+                *(u16 *)(g_PlayerWork + 46) = 65535;
                 common_SelectMoveAnim((u8 *)o);
             }
             Anim_Tick(o);
@@ -2075,7 +2075,7 @@ void common_PlayerStandingUpdate(Obj *o) {
                 action = common_SelectActionAndAnim(o);
                 if (!action)
                     common_SelectMoveAnim((u8 *)o);
-                if (*(u16 *)o->anim || (!D_8009BCA7 && !D_1F8003CE))
+                if (*(u16 *)o->anim || (!g_InputLocked && !D_1F8003CE))
                     Anim_Tick(o);
             }
 #endif
@@ -2098,8 +2098,8 @@ void common_PlayerStandingUpdate(Obj *o) {
             if (o->velY2 > 1024) {
                 s32 heading = 16;
                 o->actionId = 1;
-                D_8009B698[30] = 0;
-                D_8009B698[31] = 0;
+                g_PlayerWork[30] = 0;
+                g_PlayerWork[31] = 0;
                 o->timer = 10;
                 o->rotX = 0;
                 if (o->dirFlags & 1)
@@ -2113,7 +2113,7 @@ void common_PlayerStandingUpdate(Obj *o) {
 #else
                 ((volatile Obj *)o)->rotY = heading;
                 ((volatile Obj *)o)->rot = 0;
-                D_8009C618 = 0;
+                g_PlayerControlMode = 0;
                 ((volatile Obj *)o)->substate = 2;
                 o->substate2 = 3;
                 o->substate3 = 0;
@@ -2158,16 +2158,16 @@ void common_PlayerStandingUpdate(Obj *o) {
             o->substate3 = 0;
 #endif
             o->moveSpeed = 0;
-            D_8009BCA7 = 1;
-            D_8009C618 = 2;
-            D_8009BCAA = 1;
+            g_InputLocked = 1;
+            g_PlayerControlMode = 2;
+            g_EventLocked = 1;
             /* Finish the state change before reloading the counter pointer. */
             do {
                 o->inView = 1;
             } while (0);
-            D_8009B698[30] = 0;
-            D_8009B698[31] = 0;
-            D_800A5458 = 1;
+            g_PlayerWork[30] = 0;
+            g_PlayerWork[31] = 0;
+            g_PlayerStatusFlags = 1;
         }
         break;
     case 9:
@@ -2207,16 +2207,16 @@ void common_PlayerStandingUpdate(Obj *o) {
     }
     if (sp_PadPressed & sp_BtnJump) {
         o->unkA4 = 0;
-        D_8009B698[30] = 0;
-        D_8009B698[31] = 0;
+        g_PlayerWork[30] = 0;
+        g_PlayerWork[31] = 0;
 #ifndef VERSION_JP
-        D_8009C618 = 0;
+        g_PlayerControlMode = 0;
         o->substate3 = 0;
 #endif
         switch (action) {
         case 0:
             o->groundState = 1;
-            if ((D_8009BCEC & 64) && (g_PadHeld[0] & sp_BtnConfirm))
+            if ((g_AbilityFlags & 64) && (g_PadHeld[0] & sp_BtnConfirm))
                 o->unkA7 = 1;
             o->state = 1;
             o->substate = 2;
@@ -2265,30 +2265,30 @@ void common_PlayerStandingUpdate(Obj *o) {
             D_8009C36C = 1;
             break;
         }
-    } else if (D_8009B698[30] >= 31) {
+    } else if (g_PlayerWork[30] >= 31) {
         switch (action) {
         case 3:
-            D_8009B698[30] = 0;
-            D_8009B698[31] = 0;
+            g_PlayerWork[30] = 0;
+            g_PlayerWork[31] = 0;
             o->state = 1;
             o->substate = 32;
             o->substate2 = 0;
             break;
         case 11:
-            D_8009B698[30] = 0;
-            D_8009B698[31] = 0;
+            g_PlayerWork[30] = 0;
+            g_PlayerWork[31] = 0;
             o->state = 5;
             o->substate = 11;
             o->substate2 = 0;
             break;
         }
-    } else if (D_8009B698[31] >= 31) {
+    } else if (g_PlayerWork[31] >= 31) {
 #ifndef VERSION_JP
         o->substate3 = 0;
 #endif
         if (action == 7) {
-            D_8009B698[30] = 0;
-            D_8009B698[31] = 0;
+            g_PlayerWork[30] = 0;
+            g_PlayerWork[31] = 0;
             o->state = 1;
             o->substate = 49;
             o->substate2 = 0;
@@ -2307,10 +2307,10 @@ void common_PlayerRunAndWallUpdate(Obj *o) {
 
 #ifndef VERSION_JP
     if (o->actionId >= 2) {
-        D_8009C650 = D_800A547C;
-        D_8009C650->state = 2;
-        D_8009C650->substate = 2;
-        D_8009C650->substate2 = 0;
+        g_HeldObj = g_PlayerThrownObj;
+        g_HeldObj->state = 2;
+        g_HeldObj->substate = 2;
+        g_HeldObj->substate2 = 0;
     }
 #endif
     o->actionId = 0;
@@ -2321,13 +2321,13 @@ void common_PlayerRunAndWallUpdate(Obj *o) {
             o->padCD[0] = 0;
             o->padCD[1] = 0;
 #endif
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
             o->padC3 = 0;
             o->velX2 = 0;
             o->substate2++;
             /* fall through */
         case 1:
-            if (D_8009C61B >= 3)
+            if (g_EquippedPants >= 3)
                 o->animTimer = 1;
             Anim_Tick(o);
             {
@@ -2371,36 +2371,36 @@ void common_PlayerRunAndWallUpdate(Obj *o) {
             case 2:
                 if (g_PadHeld[0] & JP_PAD(32)) {
                     if (o->moveSpeed >= 512) {
-                        D_8009B698[8]++;
-                        if (D_8009B698[8] >= 21) {
+                        g_PlayerWork[8]++;
+                        if (g_PlayerWork[8] >= 21) {
 #ifndef VERSION_JP
                             o->padCD[0] = 0;
                             o->padCD[1] = 0;
 #endif
-                            D_8009B698[8] = 0;
+                            g_PlayerWork[8] = 0;
                             o->substate = 28;
                             o->substate2 = 0;
                         }
                     } else {
-                        D_8009B698[8] = 0;
+                        g_PlayerWork[8] = 0;
                     }
                 }
                 break;
             case 3:
                 if (g_PadHeld[0] & JP_PAD(128)) {
                     if (o->moveSpeed <= -512) {
-                        D_8009B698[8]++;
-                        if (D_8009B698[8] >= 21) {
+                        g_PlayerWork[8]++;
+                        if (g_PlayerWork[8] >= 21) {
 #ifndef VERSION_JP
                             o->padCD[0] = 0;
                             o->padCD[1] = 0;
 #endif
-                            D_8009B698[8] = 0;
+                            g_PlayerWork[8] = 0;
                             o->substate = 28;
                             o->substate2 = 0;
                         }
                     } else {
-                        D_8009B698[8] = 0;
+                        g_PlayerWork[8] = 0;
                     }
                 }
                 break;
@@ -2430,13 +2430,13 @@ void common_PlayerRunAndWallUpdate(Obj *o) {
                         /* Load speed before fetching the animation pointer. */
                         register u16 speed asm("v0") = *(u16 *)o->padBC;
                         o->moveSpeed = speed;
-                        h = D_8009B698;
+                        h = g_PlayerWork;
                         *(u16 *)(h + 0x2C) = 26;
                         if (*(u16 *)(h + 0x2E) != 26) {
                             *(u16 *)(h + 0x2C) = 26;
                             common_SetAnimFromStatus(o);
                             Anim_Step(o, 0);
-                            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                            *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
                         }
                         o->substate = 19;
                         o->substate2 = 0;
@@ -2452,13 +2452,13 @@ void common_PlayerRunAndWallUpdate(Obj *o) {
                     if (o->unkA6 & 6) {
                         o->moveSpeed = 0;
                     } else {
-                        h = D_8009B698;
+                        h = g_PlayerWork;
                         *(u16 *)(h + 0x2C) = 26;
                         if (*(u16 *)(h + 0x2E) != 26) {
                             *(u16 *)(h + 0x2C) = 26;
                             common_SetAnimFromStatus(o);
                             Anim_Step(o, 0);
-                            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                            *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
                         }
                         o->substate = 19;
                         o->substate2 = 0;
@@ -2471,12 +2471,12 @@ void common_PlayerRunAndWallUpdate(Obj *o) {
         }
 #ifdef VERSION_JP
         mode = 0;
-        if (D_8009C619 == 1)
+        if (g_MushroomEffect == 1)
             mode = 1;
-        else if (D_8009C619 == 2)
+        else if (g_MushroomEffect == 2)
             mode = 2;
         limit = 512;
-        if ((D_8009BCEC & 64) && (g_PadHeld[0] & sp_BtnConfirm))
+        if ((g_AbilityFlags & 64) && (g_PadHeld[0] & sp_BtnConfirm))
             limit = 864;
         if (mode) {
             if ((u16)(o->moveSpeed + limit) > limit * 2) {
@@ -2494,12 +2494,12 @@ void common_PlayerRunAndWallUpdate(Obj *o) {
         }
 #else
         mode = 0;
-        if (D_8009C619 == 1)
+        if (g_MushroomEffect == 1)
             mode = 1;
-        else if (D_8009C619 == 2)
+        else if (g_MushroomEffect == 2)
             mode = 2;
         limit = 512;
-        if (D_8009BCEC & 64) {
+        if (g_AbilityFlags & 64) {
             limit = 864;
             if (!(g_PadHeld[0] & sp_BtnConfirm) && (u32)(o->subtype - 1) >= 2)
                 limit = 512;
@@ -2540,7 +2540,7 @@ void common_PlayerRunAndWallUpdate(Obj *o) {
             }
         }
 #endif
-        if ((D_8009BCEC & 64) && (g_PadHeld[0] & sp_BtnConfirm)) {
+        if ((g_AbilityFlags & 64) && (g_PadHeld[0] & sp_BtnConfirm)) {
             s16 x = o->x.h.i;
             s16 y = o->y.h.i;
             s16 z = o->z.h.i;
@@ -2588,11 +2588,11 @@ void common_PlayerRunAndWallUpdate(Obj *o) {
         common_SelectMoveAnim((u8 *)o);
         if (o->dirFlags & 8) {
             if ((o->dirFlags & 2) && (o->pad9F[1] & 2)) {
-                *(u16 *)(D_8009B698 + 46) = 65535;
+                *(u16 *)(g_PlayerWork + 46) = 65535;
                 o->anim = D_80010F40;
                 o->unkA2 = 1;
             } else if ((o->dirFlags & 4) && (o->pad9F[1] & 16)) {
-                *(u16 *)(D_8009B698 + 46) = 65535;
+                *(u16 *)(g_PlayerWork + 46) = 65535;
                 o->anim = D_80010F8C;
                 o->unkA3 = 1;
             }
@@ -2614,11 +2614,11 @@ void common_ExtendVariableJump(Obj *o) {
     u8 *h;
     u16 t;
     if (o->velY2 >= 0) {
-        D_8009B698[8] = 1;
+        g_PlayerWork[8] = 1;
         o->substate2 = 2;
     }
     if (g_PadHeld[0] & sp_BtnJump) {
-        h = D_8009B698;
+        h = g_PlayerWork;
         if (h[8] != 0) {
             return;
         }
@@ -2628,8 +2628,8 @@ void common_ExtendVariableJump(Obj *o) {
         }
     } else {
         u8 *h2;
-        D_8009B698[8] = 1;
-        h2 = D_8009B698;
+        g_PlayerWork[8] = 1;
+        h2 = g_PlayerWork;
         t = *(u16 *)(h2 + 0x20);
         if (t >= 5) {
             o->substate2 = 2;
@@ -2642,14 +2642,14 @@ void common_ExtendVariableJump(Obj *o) {
 
 /* Start animation four, optionally spawn a trailing effect and advance movement. */
 void common_StartAnim4WithTrail(Obj *o) {
-    u8 *h = D_8009B698;
+    u8 *h = g_PlayerWork;
 
     *(u16 *)(h + 0x2C) = 4;
     if (*(u16 *)(h + 0x2E) != 4) {
         *(u16 *)(h + 0x2C) = 4;
         common_SetAnimFromStatus(o);
         Anim_Step(o, 0);
-        *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+        *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
     }
     if (o->unkA7) {
         s16 x = o->x.h.i;
@@ -2685,12 +2685,12 @@ void common_PlayerWindDriftUpdate(Obj *o) {
     /* Keep the call argument in a0 while applying the two drift components. */
     register Obj *actor asm("a0");
     if (g_Stage == 3 && D_8009BCAC != 0) {
-        *(u16 *)(D_8009B698 + 0x2C) = 0x35;
-        if (*(u16 *)(D_8009B698 + 0x2E) != 0x35) {
-            *(u16 *)(D_8009B698 + 0x2C) = 0x35;
+        *(u16 *)(g_PlayerWork + 0x2C) = 0x35;
+        if (*(u16 *)(g_PlayerWork + 0x2E) != 0x35) {
+            *(u16 *)(g_PlayerWork + 0x2C) = 0x35;
             common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
-            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
         }
     } else {
         o->anim = D_80010C48;
@@ -2715,7 +2715,7 @@ void common_PlayerWindDriftUpdate(Obj *o) {
 /* Probably: flag HUD byte 8, stop vertical motion, 10-frame heading state, sub-state 3. */
 void common_EnterHeadingSubstate3(Obj *o) {
     s32 a = 0x10;
-    D_8009B698[8] = 1;
+    g_PlayerWork[8] = 1;
     o->velY2 = 0;
     o->velY = 0;
     o->rotX = 0;
@@ -2735,19 +2735,19 @@ extern u8 D_8009C1C9;
 void common_DecelSaveSpeedRelease(Obj *o) {
 #ifndef VERSION_JP
     if (o->padC8[1]) {
-        *(u16 *)(D_8009B698 + 0x2E) = 255;
+        *(u16 *)(g_PlayerWork + 0x2E) = 255;
     }
 #endif
     o->unkA7 = 0;
-    D_8009B698[8] = 0;
+    g_PlayerWork[8] = 0;
     Sound_Play2(28, 127);
     o->groundState = 0;
 #ifndef VERSION_JP
     if (o->actionId >= 2) {
-        D_8009C650 = D_800A547C;
-        D_8009C650->state = 2;
-        D_8009C650->substate = 2;
-        D_8009C650->substate2 = 0;
+        g_HeldObj = g_PlayerThrownObj;
+        g_HeldObj->state = 2;
+        g_HeldObj->substate = 2;
+        g_HeldObj->substate2 = 0;
     }
 #endif
     o->actionId = 0;
@@ -2767,7 +2767,7 @@ void common_DecelSaveSpeedRelease(Obj *o) {
     o->velY2 = 0;
     o->rot = D_80114638[o->slopeAngle];
     o->unkA5 = 0;
-    *(u16 *)(D_8009B698 + 0x20) = 0;
+    *(u16 *)(g_PlayerWork + 0x20) = 0;
     if (D_8009C26E && o->subtype != 1) {
         o->subtype = 1;
         if (D_8009C1C9 != 255) {
@@ -2803,36 +2803,36 @@ void common_PlayerAirborneUpdateA(Obj *o) {
         o->unkB6 = 0;
         o->velX2 = Math_CosScale(0, o->moveSpeed);
         o->velY2 = 0;
-        D_8009B698[8] = 0;
-        h = D_8009B698;
+        g_PlayerWork[8] = 0;
+        h = g_PlayerWork;
         *(u16 *)(h + 44) = 4;
         *(u16 *)(h + 32) = 0;
         h[5] = 0;
 #ifndef VERSION_JP
         if (o->actionId >= 2) {
-            D_8009C650 = D_800A547C;
-            D_8009C650->state = 2;
-            D_8009C650->substate = 2;
-            D_8009C650->substate2 = 0;
+            g_HeldObj = g_PlayerThrownObj;
+            g_HeldObj->state = 2;
+            g_HeldObj->substate = 2;
+            g_HeldObj->substate2 = 0;
         }
 #endif
         o->actionId = 0;
         common_SelectJumpVelByHold(o);
         table = D_800E7764;
-        o->anim = table.animation[*(u16 *)(D_8009B698 + 44)];
+        o->anim = table.animation[*(u16 *)(g_PlayerWork + 44)];
         Anim_ReloadCountdown(o);
-        *(u16 *)(D_8009B698 + 46) = *(u16 *)(D_8009B698 + 44);
+        *(u16 *)(g_PlayerWork + 46) = *(u16 *)(g_PlayerWork + 44);
         Sound_Play(2, 4);
         o->substate2 = 1;
         /* fall through */
     }
     case 1:
         if (o->velY2 >= 0) {
-            D_8009B698[8] = 1;
+            g_PlayerWork[8] = 1;
             o->substate2 = 2;
         }
         if (g_PadHeld[0] & sp_BtnJump) {
-            u8 *h = D_8009B698;
+            u8 *h = g_PlayerWork;
             if (h[8])
                 goto move;
             if (++*(u16 *)(h + 0x20) >= 14) {
@@ -2841,8 +2841,8 @@ void common_PlayerAirborneUpdateA(Obj *o) {
             }
         } else {
             u8 *h;
-            D_8009B698[8] = 1;
-            h = D_8009B698;
+            g_PlayerWork[8] = 1;
+            h = g_PlayerWork;
             t = *(u16 *)(h + 0x20);
             if (t >= 5) {
                 o->substate2 = 2;
@@ -2891,7 +2891,7 @@ void common_PlayerAirborneUpdateA(Obj *o) {
             common_TiltFrameRestoreIdle(o);
         if (o->velY2 > 0) {
             s32 a = 0x10;
-            D_8009B698[8] = 1;
+            g_PlayerWork[8] = 1;
             o->velY2 = 0;
             o->velY = 0;
             o->rotX = 0;
@@ -2906,7 +2906,7 @@ void common_PlayerAirborneUpdateA(Obj *o) {
         }
         if (Coll_ClampOrProbeCeiling(o)) {
             s32 a = 0x10;
-            D_8009B698[8] = 1;
+            g_PlayerWork[8] = 1;
             o->velY2 = 0;
             o->velY = 0;
             o->rotX = 0;
@@ -2934,7 +2934,7 @@ void common_PlayerAirborneUpdateA(Obj *o) {
         else
             common_StartAnim4WithTrail(o);
         common_UpdateHorizSpeed(o);
-        D_8009B698[8] = 1;
+        g_PlayerWork[8] = 1;
         o->contactState = 0;
         o->slopeAngle = 0;
         o->unkB6 = 0;
@@ -2942,8 +2942,8 @@ void common_PlayerAirborneUpdateA(Obj *o) {
         Coll_ClampOrProbeCeiling(o);
 #endif
         if (o->actionId == 2) {
-            D_8009C650 = *(Obj **)OBJ_PAD_E4(o);
-            D_8009B698[8] = 0;
+            g_HeldObj = *(Obj **)OBJ_PAD_E4(o);
+            g_PlayerWork[8] = 0;
             o->unkA7 = 0;
             o->unkA5 = 0;
             o->substate = 14;
@@ -2952,7 +2952,7 @@ void common_PlayerAirborneUpdateA(Obj *o) {
         } else if (o->hitFlag == 1) {
 #ifdef VERSION_JP
             o->unkA7 = 0;
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
             Sound_Play2(28, 127);
             o->groundState = 0;
             o->actionId = 0;
@@ -2972,7 +2972,7 @@ void common_PlayerAirborneUpdateA(Obj *o) {
             o->velY2 = 0;
             o->rot = D_80114638[o->slopeAngle];
             o->unkA5 = 0;
-            *(u16 *)(D_8009B698 + 0x20) = 0;
+            *(u16 *)(g_PlayerWork + 0x20) = 0;
             if (D_8009C26E && o->subtype != 1) {
                 o->subtype = 1;
                 if (D_8009C1C9 != 255) {
@@ -2984,7 +2984,7 @@ void common_PlayerAirborneUpdateA(Obj *o) {
 #endif
             if (o->unkAB & 128) {
                 o->unkA4 = 0;
-                switch (D_8009C619) {
+                switch (g_MushroomEffect) {
                 case 1:
                     o->substate = 42;
                     break;
@@ -2994,13 +2994,13 @@ void common_PlayerAirborneUpdateA(Obj *o) {
                 }
                 o->substate2 = 0;
             } else if (o->unkBE & 8) {
-                D_8009B698[8] = *(u8 *)&o->dirFlags & 1;
+                g_PlayerWork[8] = *(u8 *)&o->dirFlags & 1;
                 o->substate = 27;
                 o->substate2 = 0;
             } else {
                 u8 *h;
                 o->unkA4 = 0;
-                h = D_8009B698;
+                h = g_PlayerWork;
                 *(u16 *)(h + 46) = 65535;
                 *(u16 *)(h + 40) = 65535;
                 *(u16 *)(h + 42) = 65535;
@@ -3009,7 +3009,7 @@ void common_PlayerAirborneUpdateA(Obj *o) {
                 o->substate2 = 0;
                 if (sp_PadPressed & sp_BtnJump) {
 #ifndef VERSION_JP
-                    D_8009C618 = 0;
+                    g_PlayerControlMode = 0;
 #endif
                     o->substate = 2;
                     o->substate2 = 0;
@@ -3018,7 +3018,7 @@ void common_PlayerAirborneUpdateA(Obj *o) {
         } else if (Coll_ProbeGroundThreePoints(o, 4, 0)) {
 #ifdef VERSION_JP
             o->unkA7 = 0;
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
             Sound_Play2(28, 127);
             o->groundState = 0;
             o->actionId = 0;
@@ -3038,7 +3038,7 @@ void common_PlayerAirborneUpdateA(Obj *o) {
             o->velY2 = 0;
             o->rot = D_80114638[o->slopeAngle];
             o->unkA5 = 0;
-            *(u16 *)(D_8009B698 + 0x20) = 0;
+            *(u16 *)(g_PlayerWork + 0x20) = 0;
             if (D_8009C26E && o->subtype != 1) {
                 o->subtype = 1;
                 if (D_8009C1C9 != 255) {
@@ -3051,8 +3051,8 @@ void common_PlayerAirborneUpdateA(Obj *o) {
             if (o->unkAB & 128) {
                 o->unkA4 = 0;
                 o->unkA5 = 0;
-                *(u16 *)(D_8009B698 + 32) = 0;
-                switch (D_8009C619) {
+                *(u16 *)(g_PlayerWork + 32) = 0;
+                switch (g_MushroomEffect) {
                 case 1:
                     o->substate = 42;
                     break;
@@ -3069,24 +3069,24 @@ void common_PlayerAirborneUpdateA(Obj *o) {
                 if (o->substate != 16 && o->substate != 23 && o->substate != 27 && o->substate != 30) {
                     if ((o->unkBE & 2) && !o->groundState) {
                         if ((o->unkBE & 1) ? o->moveSpeed < -324 : o->moveSpeed > 324) {
-                            D_8009B698[8] = *(u8 *)&o->dirFlags & 1;
+                            g_PlayerWork[8] = *(u8 *)&o->dirFlags & 1;
                             o->substate = 16;
                             o->substate2 = 0;
                         }
                     } else if (o->unkBE & 4) {
-                        D_8009B698[8] = *(u8 *)&o->dirFlags & 1;
+                        g_PlayerWork[8] = *(u8 *)&o->dirFlags & 1;
                         o->substate = 23;
                         o->substate2 = 0;
                     } else if (o->unkBE & 16) {
                         if ((o->unkBE & 1) ? o->moveSpeed < -324 : o->moveSpeed > 324) {
-                            D_8009B698[8] = *(u8 *)&o->dirFlags & 1;
+                            g_PlayerWork[8] = *(u8 *)&o->dirFlags & 1;
                             o->substate = 30;
                             o->substate2 = 0;
                         }
                     }
                 }
                 if (o->unkBE & 32) {
-                    D_8009B698[8] = *(u8 *)&o->dirFlags & 1;
+                    g_PlayerWork[8] = *(u8 *)&o->dirFlags & 1;
                     o->substate = 31;
                     o->substate2 = 0;
                 }
@@ -3094,7 +3094,7 @@ void common_PlayerAirborneUpdateA(Obj *o) {
                 u8 *h;
                 o->unkA4 = 0;
                 o->unkA5 = 0;
-                h = D_8009B698;
+                h = g_PlayerWork;
                 *(u16 *)(h + 32) = 0;
                 *(u16 *)(h + 46) = 65535;
                 *(u16 *)(h + 40) = 65535;
@@ -3103,15 +3103,15 @@ void common_PlayerAirborneUpdateA(Obj *o) {
                 o->substate2 = 0;
                 if (sp_PadPressed & sp_BtnJump) {
 #ifndef VERSION_JP
-                    D_8009C618 = 0;
+                    g_PlayerControlMode = 0;
 #endif
                     o->substate = 2;
                     o->substate2 = 0;
                 }
             }
-        } else if (D_8009BCF8 == 3 && (sp_PadPressed & sp_BtnJump)) {
+        } else if (g_PlayerOutfit == 3 && (sp_PadPressed & sp_BtnJump)) {
 #ifndef VERSION_JP
-            D_8009C618 = 0;
+            g_PlayerControlMode = 0;
 #endif
             if (o->unkCC == 1) {
                 s32 original;
@@ -3120,7 +3120,7 @@ void common_PlayerAirborneUpdateA(Obj *o) {
 #ifndef VERSION_JP
                 o->actionId = 0;
 #endif
-                D_8009B698[4] = 0;
+                g_PlayerWork[4] = 0;
                 original = o->moveSpeed;
                 speed = original;
                 if (original < 0) {
@@ -3143,16 +3143,16 @@ void common_PlayerAirborneUpdateA(Obj *o) {
         break;
     }
     if (o->actionId < 2) {
-        D_8009E454 = (Obj *)Contact_ProbeAheadAndDispatch(o, 0);
-        if (D_8009E454) {
+        g_LinkedObj = (Obj *)Contact_ProbeAheadAndDispatch(o, 0);
+        if (g_LinkedObj) {
             actor = o;
-            D_8009B698[8] = 0;
-            *(u16 *)(D_8009B698 + 32) = 0;
+            g_PlayerWork[8] = 0;
+            *(u16 *)(g_PlayerWork + 32) = 0;
             o->actionId = 0;
             o->unkA7 = 0;
             o->groundState = 0;
             actor->moveSpeed = 0;
-            common_SelectActionFromContact(actor, (s32)D_8009E454 == 1);
+            common_SelectActionFromContact(actor, (s32)g_LinkedObj == 1);
         }
     }
     common_SpawnPresetEffect();
@@ -3162,7 +3162,7 @@ void common_PlayerAirborneUpdateA(Obj *o) {
 /* Probably: play sound 0x1C, reset; if flag 0xBE&0x20, play sound 0x3E and spawn two effects at the object. */
 void common_ResetWithSfx1COr3E(Obj *o) {
     Sound_Play2(0x1C, 0x7F);
-    D_8009B698[8] = 0;
+    g_PlayerWork[8] = 0;
     o->substate = 3;
     o->substate2 = 1;
     o->unkA7 = 0;
@@ -3219,43 +3219,43 @@ void common_PlayerAirborneUpdateB(Obj *o) {
         o->rot = 0;
         o->slopeAngle = 0;
         o->unkB6 = 0;
-        D_8009B698[0] = 2;
-        h = D_8009B698;
+        g_PlayerWork[0] = 2;
+        h = g_PlayerWork;
         *(u16 *)(h + 0x2E) = 0xFFFF;
         *(u16 *)(h + 0x28) = 0xFFFF;
         *(u16 *)(h + 0x2A) = 0xFFFF;
         switch (o->dirFlags) {
         case 0: case 1: case 2: case 3:
-            D_800A53BC = D_80010FE0;
+            g_PlayerAnim = D_80010FE0;
             break;
         case 4: case 5:
-            D_800A53BC = D_80011000;
+            g_PlayerAnim = D_80011000;
             break;
         case 6: case 7:
-            D_800A53BC = D_80011020;
+            g_PlayerAnim = D_80011020;
             break;
         }
         Anim_Step(o, 0);
         if (o->actionId == 2) {
-            D_8009C650 = *(Obj **)OBJ_PAD_E4(o);
-            D_8009B698[8] = 0;
+            g_HeldObj = *(Obj **)OBJ_PAD_E4(o);
+            g_PlayerWork[8] = 0;
             o->unkA5 = 0;
             o->substate = 14;
             o->substate2 = 0;
             break;
         }
         o->actionId = 0;
-        if (OBJ_UNK_E3(o) < D_8007D5D0[D_8009C61A]) {
+        if (OBJ_UNK_E3(o) < D_8007D5D0[g_EquippedWeapon]) {
             OBJ_UNK_E3(o)++;
             child = PoolEC_Alloc();
             if (child) {
                 child->active = 1;
-                child->type = D_8009C61A;
+                child->type = g_EquippedWeapon;
                 child->substate = 0;
                 child->substate2 = 0;
             }
         }
-        if (D_8009B698[8])
+        if (g_PlayerWork[8])
             o->substate2 = 2;
         else
             o->substate2 = 1;
@@ -3263,11 +3263,11 @@ void common_PlayerAirborneUpdateB(Obj *o) {
     }
     case 1:
         if (o->velY2 >= 0) {
-            D_8009B698[8] = 1;
+            g_PlayerWork[8] = 1;
             o->substate2 = 2;
         }
         if (g_PadHeld[0] & sp_BtnJump) {
-            u8 *h = D_8009B698;
+            u8 *h = g_PlayerWork;
             if (h[8])
                 goto move;
             if (++*(u16 *)(h + 0x20) >= 14) {
@@ -3276,8 +3276,8 @@ void common_PlayerAirborneUpdateB(Obj *o) {
             }
         } else {
             u8 *h;
-            D_8009B698[8] = 1;
-            h = D_8009B698;
+            g_PlayerWork[8] = 1;
+            h = g_PlayerWork;
             t = *(u16 *)(h + 0x20);
             if (t >= 5) {
                 o->substate2 = 2;
@@ -3301,8 +3301,8 @@ void common_PlayerAirborneUpdateB(Obj *o) {
         Obj_ApplyVelY2(o);
 #ifndef VERSION_JP
         if (o->actionId == 2) {
-            D_8009C650 = *(Obj **)OBJ_PAD_E4(o);
-            D_8009B698[8] = 0;
+            g_HeldObj = *(Obj **)OBJ_PAD_E4(o);
+            g_PlayerWork[8] = 0;
             o->unkA5 = 0;
             o->substate = 14;
             o->substate2 = 0;
@@ -3338,8 +3338,8 @@ void common_PlayerAirborneUpdateB(Obj *o) {
         }
 #ifdef VERSION_JP
         if (o->actionId == 2) {
-            D_8009C650 = *(Obj **)OBJ_PAD_E4(o);
-            D_8009B698[8] = 0;
+            g_HeldObj = *(Obj **)OBJ_PAD_E4(o);
+            g_PlayerWork[8] = 0;
             o->unkA5 = 0;
             o->substate = 14;
             o->substate2 = 0;
@@ -3348,16 +3348,16 @@ void common_PlayerAirborneUpdateB(Obj *o) {
 #endif
         if (o->padC8[0])
             goto change;
-        if (!D_8009B698[0] && !o->unkC6) {
+        if (!g_PlayerWork[0] && !o->unkC6) {
             u8 *h;
             o->actionId = 0;
-            h = D_8009B698;
+            h = g_PlayerWork;
             *(u16 *)(h + 0x2C) = 4;
             if (*(u16 *)(h + 0x2E) != 4) {
                 *(u16 *)(h + 0x2C) = 4;
                 common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
-                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
             }
             a = 16;
             o->wallFlags = 0;
@@ -3379,7 +3379,7 @@ void common_PlayerAirborneUpdateB(Obj *o) {
         o->y.w += D_8009BCAE * 256;
         common_SlowHorizGroupThresholds(actor);
         o->rot = 0;
-        D_8009B698[8] = 1;
+        g_PlayerWork[8] = 1;
         if (o->padC8[1]) {
             Anim_Tick(o);
             actor = o;
@@ -3401,8 +3401,8 @@ void common_PlayerAirborneUpdateB(Obj *o) {
             Obj_ApplyVelY2(o);
         }
         if (o->actionId == 2) {
-            D_8009C650 = *(Obj **)OBJ_PAD_E4(o);
-            D_8009B698[8] = 0;
+            g_HeldObj = *(Obj **)OBJ_PAD_E4(o);
+            g_PlayerWork[8] = 0;
             o->unkA5 = 0;
             o->substate = 14;
             o->substate2 = 0;
@@ -3410,7 +3410,7 @@ void common_PlayerAirborneUpdateB(Obj *o) {
         }
         if (o->padC8[0]) {
         change:
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
             o->actionId = 0;
             o->unkA7 = 0;
             o->groundState = 0;
@@ -3420,7 +3420,7 @@ void common_PlayerAirborneUpdateB(Obj *o) {
         }
         if (o->hitFlag == 1 || Coll_ProbeGroundThreePoints(o, 0, 0)) {
             Sound_Play2(0x1C, 0x7F);
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
             o->substate = 3;
             o->substate2 = 1;
             o->unkA7 = 0;
@@ -3433,7 +3433,7 @@ void common_PlayerAirborneUpdateB(Obj *o) {
                 common_SpawnShortAreaEffect(o->xRef->h.i, o->y.h.i, o->xRef2->h.i, 0);
             }
         } else {
-            u8 *h = D_8009B698;
+            u8 *h = g_PlayerWork;
             if (h[0] || o->unkC6)
                 break;
             *(u16 *)(h + 0x2C) = 4;
@@ -3441,10 +3441,10 @@ void common_PlayerAirborneUpdateB(Obj *o) {
                 *(u16 *)(h + 0x2C) = 4;
                 common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
-                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
             }
             a = 16;
-            o->dirFlags = (s8)D_8009B698[7];
+            o->dirFlags = (s8)g_PlayerWork[7];
             o->wallFlags = 0;
             o->actionId = 1;
             o->rotX = 0;
@@ -3462,8 +3462,8 @@ void common_PlayerAirborneUpdateB(Obj *o) {
 
 /* Probably: flag HUD block (byte 8 = 1, byte 7 = facing flags) and enter sub-state 4/3. */
 void common_FlagHudEnterSub4(Obj *o) {
-    D_8009B698[8] = 1;
-    D_8009B698[7] = o->dirFlags;
+    g_PlayerWork[8] = 1;
+    g_PlayerWork[7] = o->dirFlags;
     o->groundState = 2;
     o->timer = 10;
     o->substate = 4;
@@ -3494,8 +3494,8 @@ void common_PlayerJumpHoldUpdate(Obj *o) {
         o->slopeAngle = 0;
         o->unkB6 = 0;
         o->velX2 = 0;
-        *(u16 *)(D_8009B698 + 32) = 0;
-        D_8009B698[8] = 0;
+        *(u16 *)(g_PlayerWork + 32) = 0;
+        g_PlayerWork[8] = 0;
         common_SelectJumpVelByHold(o);
 #ifndef VERSION_JP
         o->y.h.i -= 4;
@@ -3505,11 +3505,11 @@ void common_PlayerJumpHoldUpdate(Obj *o) {
         /* fall through */
     case 1:
         if (o->velY2 >= 0) {
-            D_8009B698[8] = 1;
+            g_PlayerWork[8] = 1;
             o->substate2 = 2;
         }
         if (g_PadHeld[0] & sp_BtnJump) {
-            u8 *held = D_8009B698;
+            u8 *held = g_PlayerWork;
             if (held[8])
                 goto move;
             if (++*(u16 *)(held + 32) >= 14) {
@@ -3517,12 +3517,12 @@ void common_PlayerJumpHoldUpdate(Obj *o) {
                 o->substate2 = 2;
             }
         } else {
-            D_8009B698[8] = 1;
-            if (*(u16 *)(D_8009B698 + 32) >= 5) {
+            g_PlayerWork[8] = 1;
+            if (*(u16 *)(g_PlayerWork + 32) >= 5) {
                 o->substate2 = 2;
                 goto move;
             }
-            (*(u16 *)(D_8009B698 + 32))++;
+            (*(u16 *)(g_PlayerWork + 32))++;
         }
         common_SelectJumpVelByHold(o);
         /* fall through */
@@ -3537,8 +3537,8 @@ void common_PlayerJumpHoldUpdate(Obj *o) {
         common_ApplyGroupJumpGravity(o);
         Obj_ApplyVelY2(o);
         if (o->actionId == 2) {
-            D_8009C650 = *(Obj **)OBJ_PAD_E4(o);
-            D_8009B698[8] = 0;
+            g_HeldObj = *(Obj **)OBJ_PAD_E4(o);
+            g_PlayerWork[8] = 0;
             o->unkA5 = 0;
             o->substate = 14;
             o->substate2 = 0;
@@ -3546,8 +3546,8 @@ void common_PlayerJumpHoldUpdate(Obj *o) {
         }
         Coll_ProbeSideA((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + 16));
         if (Coll_ClampOrProbeCeiling(o)) {
-            D_8009B698[8] = 1;
-            D_8009B698[7] = o->dirFlags;
+            g_PlayerWork[8] = 1;
+            g_PlayerWork[7] = o->dirFlags;
             o->groundState = 2;
             o->timer = 10;
             o->substate = 4;
@@ -3560,22 +3560,22 @@ void common_PlayerJumpHoldUpdate(Obj *o) {
 #endif
         }
         if (o->velY2 > 0) {
-            D_8009B698[8] = 1;
-            D_8009B698[7] = o->dirFlags;
+            g_PlayerWork[8] = 1;
+            g_PlayerWork[7] = o->dirFlags;
             o->groundState = 2;
             o->timer = 10;
             o->substate = 4;
             o->velY2 = 0;
             o->actionId = 1;
             o->substate2 = 3;
-        } else if (!(h = D_8009B698)[0] && !o->unkC6) {
+        } else if (!(h = g_PlayerWork)[0] && !o->unkC6) {
             o->dirFlags = (s8)h[7];
             *(u16 *)(h + 0x2C) = 4;
             if (*(u16 *)(h + 0x2E) != 4) {
                 *(u16 *)(h + 0x2C) = 4;
                 common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
-                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
             }
             angle = 16;
             o->wallFlags = 0;
@@ -3588,7 +3588,7 @@ void common_PlayerJumpHoldUpdate(Obj *o) {
             o->substate = 2;
         }
         if (o->padC8[0]) {
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
             o->actionId = 0;
             o->unkA7 = 0;
             o->groundState = 0;
@@ -3618,7 +3618,7 @@ void common_ResetAndSelectState1F(Obj *o) {
 
 /* Probably: offset the held object according to the release direction. */
 void common_OffsetHeldObjByReleaseDir(Obj *o) {
-    switch ((s8)D_8009B698[7]) {
+    switch ((s8)g_PlayerWork[7]) {
     case 0:
     case 2:
         o->xRef->h.i += 16;
@@ -3652,7 +3652,7 @@ void common_PlayerHeldDirAction(Obj *o) {
     register Obj *actor asm("a0");
 
     if (!o->wallFlags) {
-        D_8009B698[7] = o->dirFlags;
+        g_PlayerWork[7] = o->dirFlags;
         {
             volatile u16 *pad = g_PadHeld;
             u16 f = o->dirFlags & 1;
@@ -3691,10 +3691,10 @@ void common_PlayerHeldDirAction(Obj *o) {
         o->padC8[0] = 0;
 #ifndef VERSION_JP
         if (o->actionId >= 2) {
-            D_8009C650 = D_800A547C;
-            D_8009C650->state = 2;
-            D_8009C650->substate = 2;
-            D_8009C650->substate2 = 0;
+            g_HeldObj = g_PlayerThrownObj;
+            g_HeldObj->state = 2;
+            g_HeldObj->substate = 2;
+            g_HeldObj->substate2 = 0;
         }
 #endif
         o->actionId = 0;
@@ -3704,31 +3704,31 @@ void common_PlayerHeldDirAction(Obj *o) {
 #ifdef VERSION_JP
         o->rot = 0;
 #endif
-        D_8009B698[0] = 2;
-        D_8009B698[7] = o->dirFlags;
-        h = D_8009B698;
+        g_PlayerWork[0] = 2;
+        g_PlayerWork[7] = o->dirFlags;
+        h = g_PlayerWork;
         *(u16 *)(h + 0x2E) = 0xFFFF;
         *(u16 *)(h + 0x28) = 0xFFFF;
         *(u16 *)(h + 0x2A) = 0xFFFF;
         switch (o->dirFlags) {
         case 0: case 1: case 2: case 3:
-            D_800A53BC = D_80010FE0;
+            g_PlayerAnim = D_80010FE0;
             break;
         case 4: case 5:
-            D_800A53BC = D_80011000;
+            g_PlayerAnim = D_80011000;
             break;
         case 6: case 7:
-            D_800A53BC = D_80011020;
+            g_PlayerAnim = D_80011020;
             break;
         }
         Anim_Step(o, 0);
         o->substate2 = 1;
-        if (OBJ_UNK_E3(o) < D_8007D5D0[D_8009C61A]) {
+        if (OBJ_UNK_E3(o) < D_8007D5D0[g_EquippedWeapon]) {
             OBJ_UNK_E3(o)++;
             child = PoolEC_Alloc();
             if (child) {
                 child->active = 1;
-                child->type = D_8009C61A;
+                child->type = g_EquippedWeapon;
                 child->substate = 0;
                 child->substate2 = 0;
             }
@@ -3761,7 +3761,7 @@ void common_PlayerHeldDirAction(Obj *o) {
         Obj_ApplyVelocity(actor);
         common_ApplyGroupJumpGravity(o);
         Obj_ApplyVelY2(o);
-        if (!D_8009B698[0] && !o->unkC6) {
+        if (!g_PlayerWork[0] && !o->unkC6) {
             common_SelectMoveAnim((u8 *)o);
             o->wallFlags = 0;
             if (o->unkBE & 32) {
@@ -3773,8 +3773,8 @@ void common_PlayerHeldDirAction(Obj *o) {
         }
 #ifndef VERSION_JP
         if (o->actionId == 2) {
-            D_8009C650 = *(Obj **)OBJ_PAD_E4(o);
-            D_8009B698[8] = 0;
+            g_HeldObj = *(Obj **)OBJ_PAD_E4(o);
+            g_PlayerWork[8] = 0;
             o->unkA5 = 0;
             o->substate = 14;
             o->substate2 = 0;
@@ -3795,16 +3795,16 @@ void common_PlayerHeldDirAction(Obj *o) {
         }
         if (sp_PadPressed & sp_BtnJump) {
 #ifndef VERSION_JP
-            D_8009C618 = 0;
+            g_PlayerControlMode = 0;
 #endif
             o->groundState = 1;
-            if ((D_8009BCEC & 64) && (g_PadHeld[0] & sp_BtnConfirm))
+            if ((g_AbilityFlags & 64) && (g_PadHeld[0] & sp_BtnConfirm))
                 o->unkA7 = 1;
             o->substate = 10;
             o->substate2 = 0;
         }
         if (o->padC8[0]) {
-            switch ((s8)D_8009B698[7]) {
+            switch ((s8)g_PlayerWork[7]) {
             case 0:
             case 2:
                 o->xRef->h.i += 16;
@@ -3829,7 +3829,7 @@ void common_PlayerHeldDirAction(Obj *o) {
                 break;
             }
             o->hitFlag = 0;
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
             o->actionId = 0;
             o->unkA7 = 0;
             o->groundState = 0;
@@ -3863,7 +3863,7 @@ void common_PlayerHeldDirAction(Obj *o) {
         Obj_ApplyVelY2(o);
         Anim_Tick(o);
         if (o->padC8[0]) {
-            switch ((s8)D_8009B698[7]) {
+            switch ((s8)g_PlayerWork[7]) {
             case 0:
             case 2:
                 o->xRef->h.i += 16;
@@ -3888,7 +3888,7 @@ void common_PlayerHeldDirAction(Obj *o) {
                 break;
             }
             o->hitFlag = 0;
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
             o->actionId = 0;
             o->unkA7 = 0;
             o->groundState = 0;
@@ -3897,9 +3897,9 @@ void common_PlayerHeldDirAction(Obj *o) {
             break;
         }
         if (o->actionId == 2) {
-            D_8009C650 = *(Obj **)OBJ_PAD_E4(o);
+            g_HeldObj = *(Obj **)OBJ_PAD_E4(o);
             o->unkA7 = 0;
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
             o->unkA5 = 0;
             o->substate = 14;
             o->substate2 = 0;
@@ -3964,18 +3964,18 @@ void common_PlayerHeldDirAction(Obj *o) {
     }
 }
 
-/* Probably: set two fields of the D_8009B698 block from byte-pair table D_80114570[unkB2]. */
+/* Probably: set two fields of the g_PlayerWork block from byte-pair table D_80114570[unkB2]. */
 void common_SetHudFieldsTable4570(Obj *o) {
     u8 *t = &D_80114570[o->moveSpeed * 2];
-    *(u16 *)(D_8009B698 + 0xE) = t[0];
-    *(u16 *)(D_8009B698 + 0x2) = t[1];
+    *(u16 *)(g_PlayerWork + 0xE) = t[0];
+    *(u16 *)(g_PlayerWork + 0x2) = t[1];
 }
 
 /* Same as common_SetHudFieldsTable4570 with table D_80114578. */
 void common_SetHudFieldsTable4578(Obj *o) {
     u8 *t = &D_80114578[o->moveSpeed * 2];
-    *(u16 *)(D_8009B698 + 0xE) = t[0];
-    *(u16 *)(D_8009B698 + 0x2) = t[1];
+    *(u16 *)(g_PlayerWork + 0xE) = t[0];
+    *(u16 *)(g_PlayerWork + 0x2) = t[1];
 }
 
 /* Position the object around its origin and advance the signed rotation. */
@@ -3986,18 +3986,18 @@ void common_OrbitOriginSignedRotA(Obj *o, s32 phase, s32 angle) {
 
     if (o->dirFlags & 1) {
         ang = (0x1BF - angle) & 255;
-        o->xRef->h.i = Math_CosScale(ang, D_8009B698[1]) + o->originX;
-        o->y.h.i = Math_SinScale(ang, D_8009B698[1]) + o->originY;
+        o->xRef->h.i = Math_CosScale(ang, g_PlayerWork[1]) + o->originX;
+        o->y.h.i = Math_SinScale(ang, g_PlayerWork[1]) + o->originY;
         o->rotX = 0;
         o->rot = 256 - (s16)phase * 4;
     } else {
         ang = (angle + 192) & 255;
-        o->xRef->h.i = Math_CosScale(ang, D_8009B698[1]) + o->originX;
-        o->y.h.i = Math_SinScale(ang, D_8009B698[1]) + o->originY;
+        o->xRef->h.i = Math_CosScale(ang, g_PlayerWork[1]) + o->originX;
+        o->y.h.i = Math_SinScale(ang, g_PlayerWork[1]) + o->originY;
         o->rotX = 0;
         o->rot = (s16)phase * 4;
     }
-    h = D_8009B698;
+    h = g_PlayerWork;
     rotation = *(s16 *)(h + 14);
     if (h[8]) {
         next = rotation - *(s16 *)(h + 2);
@@ -4008,14 +4008,14 @@ void common_OrbitOriginSignedRotA(Obj *o, s32 phase, s32 angle) {
 }
 
 
-/* Probably: start a fade, play sound 3 with arg, copy a byte of D_8009E454 into the HUD block. */
+/* Probably: start a fade, play sound 3 with arg, copy a byte of g_LinkedObj into the HUD block. */
 #ifndef VERSION_JP
 void common_StartFadeSfxCopyObjByte(s16 a) {
 #ifndef VERSION_JP
     Pad_StartVibration(0, 0, 0xFF, 2);
 #endif
     Sound_Play(3, a);
-    D_8009B698[0xA] = D_8009E454->variant;
+    g_PlayerWork[0xA] = g_LinkedObj->variant;
 }
 #endif
 
@@ -4033,24 +4033,24 @@ void common_PlayerSwingSpinGrab(Obj *o) {
     register u32 animPhase asm("s1");
     s32 wrapped;
 
-    D_8009B698[0xA] = 0xFF;
+    g_PlayerWork[0xA] = 0xFF;
     switch (o->substate2) {
     case 0: {
         s8 prev;
         o->unkB6 = 0;
-        prev = D_8009B698[5];
+        prev = g_PlayerWork[5];
         o->actionId = 2;
         o->moveSpeed = prev + 1;
-        D_8009B698[5] = 0;
+        g_PlayerWork[5] = 0;
 #ifdef VERSION_JP
-        D_8009B698[8] = 0;
-        D_8009B698[9] = 0;
-        D_8009B698[0xA] = D_8009E454->variant;
-        *(u16 *)(D_8009B698 + 0xC) = 0;
-        *(s16 *)(D_8009B698 + 0x2) = 0;
-        *(s16 *)(D_8009B698 + 0xE) = 0;
-        *(u16 *)(D_8009B698 + 0x28) = 0xFFFF;
-        *(u16 *)(D_8009B698 + 0x2A) = 0xFFFF;
+        g_PlayerWork[8] = 0;
+        g_PlayerWork[9] = 0;
+        g_PlayerWork[0xA] = g_LinkedObj->variant;
+        *(u16 *)(g_PlayerWork + 0xC) = 0;
+        *(s16 *)(g_PlayerWork + 0x2) = 0;
+        *(s16 *)(g_PlayerWork + 0xE) = 0;
+        *(u16 *)(g_PlayerWork + 0x28) = 0xFFFF;
+        *(u16 *)(g_PlayerWork + 0x2A) = 0xFFFF;
         o->velX = 0;
         o->velY = 0;
         o->slopeAngle = 0;
@@ -4059,15 +4059,15 @@ void common_PlayerSwingSpinGrab(Obj *o) {
         o->rotY = 0;
         o->rot = 0;
 #else
-        D_8009B698[0xA] = D_8009E454->variant;
-        *(s16 *)(D_8009B698 + 0x2) = 0;
-        *(s16 *)(D_8009B698 + 0xE) = 0;
+        g_PlayerWork[0xA] = g_LinkedObj->variant;
+        *(s16 *)(g_PlayerWork + 0x2) = 0;
+        *(s16 *)(g_PlayerWork + 0xE) = 0;
         o->unkA4 = 0;
-        D_8009B698[8] = 0;
-        D_8009B698[9] = 0;
-        *(u16 *)(D_8009B698 + 0xC) = 0;
-        *(u16 *)(D_8009B698 + 0x28) = 0xFFFF;
-        *(u16 *)(D_8009B698 + 0x2A) = 0xFFFF;
+        g_PlayerWork[8] = 0;
+        g_PlayerWork[9] = 0;
+        *(u16 *)(g_PlayerWork + 0xC) = 0;
+        *(u16 *)(g_PlayerWork + 0x28) = 0xFFFF;
+        *(u16 *)(g_PlayerWork + 0x2A) = 0xFFFF;
         o->velX = 0;
         o->velY = 0;
         o->slopeAngle = 0;
@@ -4079,7 +4079,7 @@ void common_PlayerSwingSpinGrab(Obj *o) {
         {
             u8 *base = D_80114578;
             s32 idx = o->moveSpeed;
-            u8 *p = D_8009B698;
+            u8 *p = g_PlayerWork;
             u8 *e = base + idx * 2;
             *(u16 *)(p + 0xE) = e[0];
             *(u16 *)(p + 0x2) = e[1];
@@ -4088,47 +4088,47 @@ void common_PlayerSwingSpinGrab(Obj *o) {
     }
         /* fall through */
     case 1:
-        o->unkB6 += *(s16 *)(D_8009B698 + 0xE);
+        o->unkB6 += *(s16 *)(g_PlayerWork + 0xE);
         if ((s16)o->unkB6 >= 0 && (s16)o->unkB6 < 0x800)
-            D_8009B698[8] = 1;
+            g_PlayerWork[8] = 1;
         if ((s16)o->unkB6 >= 0x800 && (s16)o->unkB6 < 0x1000)
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
         if ((s16)o->unkB6 >= -0x7FF && (s16)o->unkB6 <= 0)
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
         if ((s16)o->unkB6 >= -0xFFF && (s16)o->unkB6 <= -0x800)
-            D_8009B698[8] = 1;
+            g_PlayerWork[8] = 1;
         if ((s16)o->unkB6 == 0) {
             if (o->dirFlags & 1) {
-                if (*(s16 *)(D_8009B698 + 0xE) > 0) {
-                    D_8009B698[0xA] = D_8009E454->variant;
+                if (*(s16 *)(g_PlayerWork + 0xE) > 0) {
+                    g_PlayerWork[0xA] = g_LinkedObj->variant;
                     if (g_PadHeld[0] & JP_PAD(0x80))
                         o->moveSpeed += o->moveSpeed < 9 ? 1 : 0;
                     if (g_PadHeld[0] & JP_PAD(0x20)) {
                         o->dirFlags = 0;
-                        D_8009E454->substate2 = 0;
+                        g_LinkedObj->substate2 = 0;
                     }
                     {
                         u8 *base = D_80114578;
                         s32 idx = o->moveSpeed;
-                        u8 *p = D_8009B698;
+                        u8 *p = g_PlayerWork;
                         u8 *e = base + idx * 2;
                         *(u16 *)(p + 0xE) = e[0];
                         *(u16 *)(p + 0x2) = e[1];
                     }
                 }
             } else {
-                if (*(s16 *)(D_8009B698 + 0xE) > 0) {
-                    D_8009B698[0xA] = D_8009E454->variant;
+                if (*(s16 *)(g_PlayerWork + 0xE) > 0) {
+                    g_PlayerWork[0xA] = g_LinkedObj->variant;
                     if (g_PadHeld[0] & JP_PAD(0x20))
                         o->moveSpeed += o->moveSpeed < 9 ? 1 : 0;
                     if (g_PadHeld[0] & JP_PAD(0x80)) {
                         o->dirFlags = 1;
-                        D_8009E454->substate2 = 0;
+                        g_LinkedObj->substate2 = 0;
                     }
                     {
                         u8 *base = D_80114578;
                         s32 idx = o->moveSpeed;
-                        u8 *p = D_8009B698;
+                        u8 *p = g_PlayerWork;
                         u8 *e = base + idx * 2;
                         *(u16 *)(p + 0xE) = e[0];
                         *(u16 *)(p + 0x2) = e[1];
@@ -4136,41 +4136,41 @@ void common_PlayerSwingSpinGrab(Obj *o) {
                 }
             }
         }
-        h = D_8009B698;
+        h = g_PlayerWork;
         *(u16 *)(h + 0x2C) = 6;
         if (*(u16 *)(h + 0x2E) != 6) {
             *(u16 *)(h + 0x2C) = 6;
             common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
-            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
         }
         Anim_Tick(o);
-        D_8009B698[1] = 0x20;
+        g_PlayerWork[1] = 0x20;
         {
             u32 raw = (s16)o->unkB6 >> 4;
             angle = raw;
             phase = (raw >> 2) & 0x3F;
         }
-        switch (D_8009E454->type) {
+        switch (g_LinkedObj->type) {
         case 0xE: {
 #ifdef VERSION_JP
             s32 dx = (o->dirFlags & 1) * 6 + 4;
 #else
             s32 dx = (o->dirFlags & 1) * 6 - 4;
 #endif
-            o->originX = D_8009E454->originX + dx;
-            o->originY = D_8009E454->originY + 6;
+            o->originX = g_LinkedObj->originX + dx;
+            o->originY = g_LinkedObj->originY + 6;
             break;
         }
         case 0x42:
-            o->originX = D_8009E454->xRef->h.i;
-            o->originY = D_8009E454->y.h.i;
+            o->originX = g_LinkedObj->xRef->h.i;
+            o->originY = g_LinkedObj->y.h.i;
             break;
         }
         common_OrbitOriginSignedRotA(o, phase, angle);
         if (sp_PadPressed & sp_BtnJump) {
 #ifndef VERSION_JP
-            D_8009C618 = 0;
+            g_PlayerControlMode = 0;
 #endif
             o->groundState = 1;
             o->actionId = 0;
@@ -4178,7 +4178,7 @@ void common_PlayerSwingSpinGrab(Obj *o) {
             o->xRef->h.i += (o->dirFlags & 1) ? 16 : -16;
             o->depth = -8;
             o->slopeAngle = 0;
-            D_8009B698[1] = 0;
+            g_PlayerWork[1] = 0;
             o->timer = 6;
             o->originX = 0;
             o->originY = 0;
@@ -4194,23 +4194,23 @@ void common_PlayerSwingSpinGrab(Obj *o) {
             o->substate2 = 2;
         break;
     case 2:
-        o->unkB6 += *(s16 *)(D_8009B698 + 0xE);
+        o->unkB6 += *(s16 *)(g_PlayerWork + 0xE);
         if ((s16)o->unkB6 >= 0 && (s16)o->unkB6 < 0x800)
-            D_8009B698[8] = 1;
+            g_PlayerWork[8] = 1;
         if ((s16)o->unkB6 >= 0x800 && (s16)o->unkB6 < 0x1000)
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
         if ((s16)o->unkB6 >= -0x7FF && (s16)o->unkB6 <= 0)
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
         if ((s16)o->unkB6 >= -0xFFF && (s16)o->unkB6 <= -0x800)
-            D_8009B698[8] = 1;
+            g_PlayerWork[8] = 1;
         if ((s16)o->unkB6 == 0) {
             if (o->dirFlags & 1) {
-                if (*(s16 *)(D_8009B698 + 0xE) > 0) {
+                if (*(s16 *)(g_PlayerWork + 0xE) > 0) {
 #ifndef VERSION_JP
                     Pad_StartVibration(0, 0, 0xFF, 2);
 #endif
                     Sound_Play(3, 0);
-                    D_8009B698[0xA] = D_8009E454->variant;
+                    g_PlayerWork[0xA] = g_LinkedObj->variant;
                     if (g_PadHeld[0] & JP_PAD(0x80))
                         o->moveSpeed += o->moveSpeed < 9 ? 1 : 0;
                     if (g_PadHeld[0] & JP_PAD(0x20))
@@ -4218,19 +4218,19 @@ void common_PlayerSwingSpinGrab(Obj *o) {
                     {
                         u8 *base = D_80114578;
                         s32 idx = o->moveSpeed;
-                        u8 *p = D_8009B698;
+                        u8 *p = g_PlayerWork;
                         u8 *e = base + idx * 2;
                         *(u16 *)(p + 0xE) = e[0];
                         *(u16 *)(p + 0x2) = e[1];
                     }
                 } else {
 #ifdef VERSION_JP
-                    D_8009B698[0xA] = D_8009E454->variant;
+                    g_PlayerWork[0xA] = g_LinkedObj->variant;
                     Sound_Play(3, 0);
 #else
                     Pad_StartVibration(0, 0, 0xFF, 2);
                     Sound_Play(3, 0);
-                    D_8009B698[0xA] = D_8009E454->variant;
+                    g_PlayerWork[0xA] = g_LinkedObj->variant;
 #endif
                     if (g_PadHeld[0] & JP_PAD(0x80))
                         o->moveSpeed += o->moveSpeed < 3 ? 1 : 0;
@@ -4239,7 +4239,7 @@ void common_PlayerSwingSpinGrab(Obj *o) {
                     {
                         u8 *base = D_80114578;
                         s32 idx = o->moveSpeed;
-                        u8 *p = D_8009B698;
+                        u8 *p = g_PlayerWork;
                         u8 *e = base + idx * 2;
                         *(u16 *)(p + 0xE) = e[0];
                         *(u16 *)(p + 0x2) = e[1];
@@ -4247,12 +4247,12 @@ void common_PlayerSwingSpinGrab(Obj *o) {
                     }
                 }
             } else {
-                if (*(s16 *)(D_8009B698 + 0xE) > 0) {
+                if (*(s16 *)(g_PlayerWork + 0xE) > 0) {
 #ifndef VERSION_JP
                     Pad_StartVibration(0, 0, 0xFF, 2);
 #endif
                     Sound_Play(3, 0);
-                    D_8009B698[0xA] = D_8009E454->variant;
+                    g_PlayerWork[0xA] = g_LinkedObj->variant;
                     if (g_PadHeld[0] & JP_PAD(0x20))
                         o->moveSpeed += o->moveSpeed < 9 ? 1 : 0;
                     if (g_PadHeld[0] & JP_PAD(0x80))
@@ -4260,19 +4260,19 @@ void common_PlayerSwingSpinGrab(Obj *o) {
                     {
                         u8 *base = D_80114578;
                         s32 idx = o->moveSpeed;
-                        u8 *p = D_8009B698;
+                        u8 *p = g_PlayerWork;
                         u8 *e = base + idx * 2;
                         *(u16 *)(p + 0xE) = e[0];
                         *(u16 *)(p + 0x2) = e[1];
                     }
                 } else {
 #ifdef VERSION_JP
-                    D_8009B698[0xA] = D_8009E454->variant;
+                    g_PlayerWork[0xA] = g_LinkedObj->variant;
                     Sound_Play(3, 0);
 #else
                     Pad_StartVibration(0, 0, 0xFF, 2);
                     Sound_Play(3, 0);
-                    D_8009B698[0xA] = D_8009E454->variant;
+                    g_PlayerWork[0xA] = g_LinkedObj->variant;
 #endif
                     if (g_PadHeld[0] & JP_PAD(0x20))
                         o->moveSpeed += o->moveSpeed < 3 ? 1 : 0;
@@ -4281,7 +4281,7 @@ void common_PlayerSwingSpinGrab(Obj *o) {
                     {
                         u8 *base = D_80114578;
                         s32 idx = o->moveSpeed;
-                        u8 *p = D_8009B698;
+                        u8 *p = g_PlayerWork;
                         u8 *e = base + idx * 2;
                         *(u16 *)(p + 0xE) = e[0];
                         *(u16 *)(p + 0x2) = e[1];
@@ -4294,7 +4294,7 @@ void common_PlayerSwingSpinGrab(Obj *o) {
             /* Keep arg0 in a0, sentinel in v1, and shift/mask in v0 to match retail scheduling. */
             register Obj *arg0 asm("a0") = o;
             register u32 ff asm("v1") = 0xFFFF;
-            u8 *hud = D_8009B698;
+            u8 *hud = g_PlayerWork;
             register u32 raw asm("v0") = (s16)o->unkB6 >> 4;
             angle = raw;
             ((Obj *)hud)->dirFlags = ff;
@@ -4306,33 +4306,33 @@ void common_PlayerSwingSpinGrab(Obj *o) {
             phase = raw;
             Anim_Step(arg0, D_801146D8[raw]);
         }
-        D_8009B698[1] = 0x20;
-        switch (D_8009E454->type) {
+        g_PlayerWork[1] = 0x20;
+        switch (g_LinkedObj->type) {
         case 0xE: {
 #ifdef VERSION_JP
             s32 dx = (o->dirFlags & 1) * 6 + 4;
 #else
             s32 dx = (o->dirFlags & 1) * 6 - 4;
 #endif
-            o->originX = D_8009E454->originX + dx;
-            o->originY = D_8009E454->originY + 6;
+            o->originX = g_LinkedObj->originX + dx;
+            o->originY = g_LinkedObj->originY + 6;
             break;
         }
         case 0x42:
-            o->originX = D_8009E454->xRef->h.i;
-            o->originY = D_8009E454->y.h.i;
+            o->originX = g_LinkedObj->xRef->h.i;
+            o->originY = g_LinkedObj->y.h.i;
             break;
         }
         common_OrbitOriginSignedRotA(o, phase, angle);
         if (sp_PadPressed & sp_BtnJump) {
 #ifndef VERSION_JP
-            D_8009C618 = 0;
+            g_PlayerControlMode = 0;
 #endif
             common_SelectFacingAngleTable(o);
             if ((s16)o->unkB6 > o->rotY)
-                D_8009B698[9] = 1;
+                g_PlayerWork[9] = 1;
             else
-                D_8009B698[9] = 0;
+                g_PlayerWork[9] = 0;
             o->substate2 = 3;
             break;
         }
@@ -4342,72 +4342,72 @@ void common_PlayerSwingSpinGrab(Obj *o) {
             o->substate2 = 1;
         break;
     case 3:
-        o->unkB6 += *(s16 *)(D_8009B698 + 0xE);
+        o->unkB6 += *(s16 *)(g_PlayerWork + 0xE);
         if ((s16)o->unkB6 >= 0 && (s16)o->unkB6 < 0x800)
-            D_8009B698[8] = 1;
+            g_PlayerWork[8] = 1;
         if ((s16)o->unkB6 >= 0x800 && (s16)o->unkB6 < 0x1000)
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
         if ((s16)o->unkB6 >= -0x7FF && (s16)o->unkB6 <= 0)
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
         if ((s16)o->unkB6 >= -0xFFF && (s16)o->unkB6 <= -0x800)
-            D_8009B698[8] = 1;
+            g_PlayerWork[8] = 1;
         if ((s16)o->unkB6 == 0) {
             if (o->dirFlags & 1) {
-                if (*(s16 *)(D_8009B698 + 0xE) > 0) {
+                if (*(s16 *)(g_PlayerWork + 0xE) > 0) {
 #ifdef VERSION_JP
-                    D_8009B698[0xA] = D_8009E454->variant;
+                    g_PlayerWork[0xA] = g_LinkedObj->variant;
                     Sound_Play(3, 2);
 #else
                     Pad_StartVibration(0, 0, 0xFF, 2);
                     Sound_Play(3, 2);
-                    D_8009B698[0xA] = D_8009E454->variant;
+                    g_PlayerWork[0xA] = g_LinkedObj->variant;
 #endif
-                    D_8009B698[9] = 0;
+                    g_PlayerWork[9] = 0;
                     {
                         u8 *base = D_80114578;
                         s32 idx = o->moveSpeed;
-                        u8 *p = D_8009B698;
+                        u8 *p = g_PlayerWork;
                         u8 *e = base + idx * 2;
                         *(u16 *)(p + 0xE) = e[0];
                         *(u16 *)(p + 0x2) = e[1];
                     }
                 } else {
 #ifdef VERSION_JP
-                    D_8009B698[0xA] = D_8009E454->variant;
+                    g_PlayerWork[0xA] = g_LinkedObj->variant;
                     Sound_Play(3, 2);
 #else
                     Pad_StartVibration(0, 0, 0xFF, 2);
                     Sound_Play(3, 2);
-                    D_8009B698[0xA] = D_8009E454->variant;
+                    g_PlayerWork[0xA] = g_LinkedObj->variant;
 #endif
                 }
             } else {
-                if (*(s16 *)(D_8009B698 + 0xE) > 0) {
+                if (*(s16 *)(g_PlayerWork + 0xE) > 0) {
 #ifdef VERSION_JP
-                    D_8009B698[0xA] = D_8009E454->variant;
+                    g_PlayerWork[0xA] = g_LinkedObj->variant;
                     Sound_Play(3, 2);
 #else
                     Pad_StartVibration(0, 0, 0xFF, 2);
                     Sound_Play(3, 2);
-                    D_8009B698[0xA] = D_8009E454->variant;
+                    g_PlayerWork[0xA] = g_LinkedObj->variant;
 #endif
-                    D_8009B698[9] = 0;
+                    g_PlayerWork[9] = 0;
                     {
                         u8 *base = D_80114578;
                         s32 idx = o->moveSpeed;
-                        u8 *p = D_8009B698;
+                        u8 *p = g_PlayerWork;
                         u8 *e = base + idx * 2;
                         *(u16 *)(p + 0xE) = e[0];
                         *(u16 *)(p + 0x2) = e[1];
                     }
                 } else {
 #ifdef VERSION_JP
-                    D_8009B698[0xA] = D_8009E454->variant;
+                    g_PlayerWork[0xA] = g_LinkedObj->variant;
                     Sound_Play(3, 2);
 #else
                     Pad_StartVibration(0, 0, 0xFF, 2);
                     Sound_Play(3, 2);
-                    D_8009B698[0xA] = D_8009E454->variant;
+                    g_PlayerWork[0xA] = g_LinkedObj->variant;
 #endif
                 }
             }
@@ -4416,7 +4416,7 @@ void common_PlayerSwingSpinGrab(Obj *o) {
             /* Keep arg0 in a0, sentinel in v1, and shift/mask in v0 to match retail scheduling. */
             register Obj *arg0 asm("a0") = o;
             register u32 ff asm("v1") = 0xFFFF;
-            u8 *hud = D_8009B698;
+            u8 *hud = g_PlayerWork;
             register u32 raw asm("v0") = (s16)o->unkB6 >> 4;
             angle = raw;
             ((Obj *)hud)->dirFlags = ff;
@@ -4428,28 +4428,28 @@ void common_PlayerSwingSpinGrab(Obj *o) {
             phase = raw;
             Anim_Step(arg0, D_801146D8[raw]);
         }
-        switch (D_8009E454->type) {
+        switch (g_LinkedObj->type) {
         case 0xE: {
 #ifdef VERSION_JP
             s32 dx = (o->dirFlags & 1) * 6 + 4;
 #else
             s32 dx = (o->dirFlags & 1) * 6 - 4;
 #endif
-            o->originX = D_8009E454->originX + dx;
-            o->originY = D_8009E454->originY + 6;
+            o->originX = g_LinkedObj->originX + dx;
+            o->originY = g_LinkedObj->originY + 6;
             break;
         }
         case 0x42:
-            o->originX = D_8009E454->xRef->h.i;
-            o->originY = D_8009E454->y.h.i;
+            o->originX = g_LinkedObj->xRef->h.i;
+            o->originY = g_LinkedObj->y.h.i;
             break;
         }
         common_OrbitOriginSignedRotA(o, phase, angle);
-        if (!D_8009B698[9] && (s16)o->unkB6 > o->rotY) {
+        if (!g_PlayerWork[9] && (s16)o->unkB6 > o->rotY) {
             o->actionId = 0;
             o->depth = -8;
             o->slopeAngle = 0;
-            D_8009B698[1] = 0;
+            g_PlayerWork[1] = 0;
             o->timer = 6;
             o->contactState = 4;
             o->originX = 0;
@@ -4464,27 +4464,27 @@ void common_PlayerSwingSpinGrab(Obj *o) {
     case 4:
         {
             /* Keep the first HUD pointer in v1 so the reload takes a0 while v0 holds 0xFFFF. */
-            register u8 *h1 asm("v1") = D_8009B698;
+            register u8 *h1 asm("v1") = g_PlayerWork;
             u8 *h2;
             h1[9] = 0;
-            h2 = D_8009B698;
+            h2 = g_PlayerWork;
             *(u16 *)(h1 + 0x2E) = 0xFFFF;
             h2[0xA] = 0;
         }
-        o->unkB6 += *(s16 *)(D_8009B698 + 0xE);
+        o->unkB6 += *(s16 *)(g_PlayerWork + 0xE);
         wrapped = 0;
         if ((s16)o->unkB6 >= 0 && (s16)o->unkB6 < 0x800)
-            D_8009B698[8] = 1;
+            g_PlayerWork[8] = 1;
         if ((s16)o->unkB6 >= 0x800 && (s16)o->unkB6 < 0x1000)
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
         if ((s16)o->unkB6 >= -0x7FF && (s16)o->unkB6 <= 0)
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
         if ((s16)o->unkB6 >= -0xFFF && (s16)o->unkB6 <= -0x800)
-            D_8009B698[8] = 1;
+            g_PlayerWork[8] = 1;
         if ((s16)o->unkB6 < -0xFFE) {
             u8 *base = D_80114578;
             s32 idx = o->moveSpeed;
-            u8 *p = D_8009B698;
+            u8 *p = g_PlayerWork;
             u8 *e = base + idx * 2;
             *(u16 *)(p + 0xE) = e[0];
             *(u16 *)(p + 0x2) = e[1];
@@ -4493,7 +4493,7 @@ void common_PlayerSwingSpinGrab(Obj *o) {
         if ((s16)o->unkB6 >= 0xFFF) {
             u8 *base = D_80114578;
             s32 idx = o->moveSpeed;
-            u8 *p = D_8009B698;
+            u8 *p = g_PlayerWork;
             u8 *e = base + idx * 2;
             *(u16 *)(p + 0xE) = e[0];
             *(u16 *)(p + 0x2) = e[1];
@@ -4506,7 +4506,7 @@ void common_PlayerSwingSpinGrab(Obj *o) {
                 Pad_StartVibration(0, 0, 0xFF, 2);
 #endif
                 Sound_Play(3, 2);
-                D_8009B698[0xA] = D_8009E454->variant;
+                g_PlayerWork[0xA] = g_LinkedObj->variant;
                 if (g_PadHeld[0] & JP_PAD(0x80))
                     o->moveSpeed += o->moveSpeed < 9 ? 1 : 0;
                 if (g_PadHeld[0] & JP_PAD(0x20))
@@ -4516,7 +4516,7 @@ void common_PlayerSwingSpinGrab(Obj *o) {
                 Pad_StartVibration(0, 0, 0xFF, 2);
 #endif
                 Sound_Play(3, 2);
-                D_8009B698[0xA] = D_8009E454->variant;
+                g_PlayerWork[0xA] = g_LinkedObj->variant;
                 if (g_PadHeld[0] & JP_PAD(0x20))
                     o->moveSpeed += o->moveSpeed < 9 ? 1 : 0;
                 if (g_PadHeld[0] & JP_PAD(0x80))
@@ -4527,7 +4527,7 @@ void common_PlayerSwingSpinGrab(Obj *o) {
             {
                 u8 *base = D_80114578;
                 s32 idx = o->moveSpeed;
-                u8 *p = D_8009B698;
+                u8 *p = g_PlayerWork;
                 u8 *e = base + idx * 2;
                 *(u16 *)(p + 0xE) = e[0];
                 *(u16 *)(p + 0x2) = e[1];
@@ -4538,20 +4538,20 @@ void common_PlayerSwingSpinGrab(Obj *o) {
             angle = raw;
             phase = (raw >> 2) & 0x3F;
         }
-        switch (D_8009E454->type) {
+        switch (g_LinkedObj->type) {
         case 0xE: {
 #ifdef VERSION_JP
             s32 dx = (o->dirFlags & 1) * 6 + 4;
 #else
             s32 dx = (o->dirFlags & 1) * 6 - 4;
 #endif
-            o->originX = D_8009E454->originX + dx;
-            o->originY = D_8009E454->originY + 6;
+            o->originX = g_LinkedObj->originX + dx;
+            o->originY = g_LinkedObj->originY + 6;
             break;
         }
         case 0x42:
-            o->originX = D_8009E454->xRef->h.i;
-            o->originY = D_8009E454->y.h.i;
+            o->originX = g_LinkedObj->xRef->h.i;
+            o->originY = g_LinkedObj->y.h.i;
             break;
         }
         {
@@ -4576,9 +4576,9 @@ void common_PlayerSwingSpinGrab(Obj *o) {
         if (sp_PadPressed & sp_BtnJump) {
             common_MapHeldDirToFacingAngle(o);
             if ((s16)o->unkB6 > o->rotY)
-                D_8009B698[9] = 1;
+                g_PlayerWork[9] = 1;
             else
-                D_8009B698[9] = 0;
+                g_PlayerWork[9] = 0;
             o->substate2 = 5;
             break;
         }
@@ -4586,21 +4586,21 @@ void common_PlayerSwingSpinGrab(Obj *o) {
             o->substate2 = 2;
         break;
     case 5:
-        *(u16 *)(D_8009B698 + 0x2E) = 0xFFFF;
-        o->unkB6 += *(s16 *)(D_8009B698 + 0xE);
+        *(u16 *)(g_PlayerWork + 0x2E) = 0xFFFF;
+        o->unkB6 += *(s16 *)(g_PlayerWork + 0xE);
         wrapped = 0;
         if ((s16)o->unkB6 >= 0 && (s16)o->unkB6 < 0x800)
-            D_8009B698[8] = 1;
+            g_PlayerWork[8] = 1;
         if ((s16)o->unkB6 >= 0x800 && (s16)o->unkB6 < 0x1000)
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
         if ((s16)o->unkB6 >= -0x7FF && (s16)o->unkB6 <= 0)
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
         if ((s16)o->unkB6 >= -0xFFF && (s16)o->unkB6 <= -0x800)
-            D_8009B698[8] = 1;
+            g_PlayerWork[8] = 1;
         if ((s16)o->unkB6 < -0xFFF) {
             u8 *base = D_80114578;
             s32 idx = o->moveSpeed;
-            u8 *p = D_8009B698;
+            u8 *p = g_PlayerWork;
             u8 *e = base + idx * 2;
             *(u16 *)(p + 0xE) = e[0];
             *(u16 *)(p + 0x2) = e[1];
@@ -4609,7 +4609,7 @@ void common_PlayerSwingSpinGrab(Obj *o) {
         if ((s16)o->unkB6 >= 0x1000) {
             u8 *base = D_80114578;
             s32 idx = o->moveSpeed;
-            u8 *p = D_8009B698;
+            u8 *p = g_PlayerWork;
             u8 *e = base + idx * 2;
             *(u16 *)(p + 0xE) = e[0];
             *(u16 *)(p + 0x2) = e[1];
@@ -4617,32 +4617,32 @@ void common_PlayerSwingSpinGrab(Obj *o) {
         }
         if ((s32)(s8)wrapped) {
             o->unkB6 = 0;
-            if (*(s16 *)(D_8009B698 + 0xE) > 0) {
+            if (*(s16 *)(g_PlayerWork + 0xE) > 0) {
 #ifdef VERSION_JP
-                D_8009B698[0xA] = D_8009E454->variant;
+                g_PlayerWork[0xA] = g_LinkedObj->variant;
                 Sound_Play(3, 2);
 #else
                 Pad_StartVibration(0, 0, 0xFF, 2);
                 Sound_Play(3, 2);
-                D_8009B698[0xA] = D_8009E454->variant;
+                g_PlayerWork[0xA] = g_LinkedObj->variant;
 #endif
-                D_8009B698[9] = 0;
+                g_PlayerWork[9] = 0;
                 {
                     u8 *base = D_80114578;
                     s32 idx = o->moveSpeed;
-                    u8 *p = D_8009B698;
+                    u8 *p = g_PlayerWork;
                     u8 *e = base + idx * 2;
                     *(u16 *)(p + 0xE) = e[0];
                     *(u16 *)(p + 0x2) = e[1];
                 }
             } else {
 #ifdef VERSION_JP
-                D_8009B698[0xA] = D_8009E454->variant;
+                g_PlayerWork[0xA] = g_LinkedObj->variant;
                 Sound_Play(3, 2);
 #else
                 Pad_StartVibration(0, 0, 0xFF, 2);
                 Sound_Play(3, 2);
-                D_8009B698[0xA] = D_8009E454->variant;
+                g_PlayerWork[0xA] = g_LinkedObj->variant;
 #endif
             }
         }
@@ -4651,20 +4651,20 @@ void common_PlayerSwingSpinGrab(Obj *o) {
             angle = raw;
             phase = (raw >> 2) & 0x3F;
         }
-        switch (D_8009E454->type) {
+        switch (g_LinkedObj->type) {
         case 0xE: {
 #ifdef VERSION_JP
             s32 dx = (o->dirFlags & 1) * 6 + 4;
 #else
             s32 dx = (o->dirFlags & 1) * 6 - 4;
 #endif
-            o->originX = D_8009E454->originX + dx;
-            o->originY = D_8009E454->originY + 6;
+            o->originX = g_LinkedObj->originX + dx;
+            o->originY = g_LinkedObj->originY + 6;
             break;
         }
         case 0x42:
-            o->originX = D_8009E454->xRef->h.i;
-            o->originY = D_8009E454->y.h.i;
+            o->originX = g_LinkedObj->xRef->h.i;
+            o->originY = g_LinkedObj->y.h.i;
             break;
         }
         {
@@ -4686,7 +4686,7 @@ void common_PlayerSwingSpinGrab(Obj *o) {
             rot = animPhase << 2;
             o->rot = rot;
         }
-        if (!D_8009B698[9]) {
+        if (!g_PlayerWork[9]) {
             s32 cur = (s16)o->unkB6;
             s32 target = o->rotY;
             if (cur > target) {
@@ -4694,15 +4694,15 @@ void common_PlayerSwingSpinGrab(Obj *o) {
                 u8 *p2;
                 o->unkB6 = target;
                 common_OrbitOriginSignedRotA(o, phase, (s16)target >> 4);
-                p = D_8009B698;
+                p = g_PlayerWork;
                 p[8] = 0;
-                p2 = D_8009B698;
+                p2 = g_PlayerWork;
                 *(u16 *)(p + 0xE) = 0;
                 *(u16 *)(p2 + 0x2) = 0;
                 o->actionId = 0;
                 o->depth = -8;
                 o->slopeAngle = 0;
-                D_8009B698[1] = 0;
+                g_PlayerWork[1] = 0;
                 o->timer = 6;
                 o->contactState = 4;
                 o->originX = 0;
@@ -4723,18 +4723,18 @@ void common_PlayerSwingSpinGrab(Obj *o) {
 void common_StartHurtKnockback(Obj *o) {
     s32 vx;
     s32 vy;
-    u8 *h = D_8009B698;
+    u8 *h = g_PlayerWork;
     *(u16 *)(h + 0x2C) = 4;
     if (*(u16 *)(h + 0x2E) != 4) {
         *(u16 *)(h + 0x2C) = 4;
         common_SetAnimFromStatus(o);
         Anim_Step(o, 1);
-        *(s16 *)(D_8009B698 + 0x2E) = *(s16 *)(D_8009B698 + 0x2C);
+        *(s16 *)(g_PlayerWork + 0x2E) = *(s16 *)(g_PlayerWork + 0x2C);
     }
     o->actionId = 1;
     o->groundState = 2;
     o->timer = 10;
-    D_8009B698[8] = 1;
+    g_PlayerWork[8] = 1;
     o->velY2 = 0;
     o->velY = 0;
     o->rotX = 0;
@@ -4773,8 +4773,8 @@ void common_PlayerLaunchAndGrabCheck(Obj *o) {
         o->actionId = 0;
         o->rot = 0;
         o->slopeAngle = 0;
-        D_8009B698[5] = o->moveSpeed >= 9 ? 2 : 1;
-        i = row = D_8009B698[11] * 7;
+        g_PlayerWork[5] = o->moveSpeed >= 9 ? 2 : 1;
+        i = row = g_PlayerWork[11] * 7;
         if (o->moveSpeed < 4) {
             if (o->dirFlags & 1)
                 o->velX2 = -D_80114718[row] / 3;
@@ -4788,7 +4788,7 @@ void common_PlayerLaunchAndGrabCheck(Obj *o) {
             o->velX2 = launchX;
             o->velY2 = D_80114710[row + 10];
         }
-        h = D_8009B698;
+        h = g_PlayerWork;
 #ifdef VERSION_JP
         *(u16 *)(h + 32) = 10;
 #else
@@ -4801,7 +4801,7 @@ void common_PlayerLaunchAndGrabCheck(Obj *o) {
             *(u16 *)(h + 0x2C) = 8;
             common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
-            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
         }
         Sound_Play(2, 4);
         o->substate2++;
@@ -4816,19 +4816,19 @@ void common_PlayerLaunchAndGrabCheck(Obj *o) {
         if (Coll_ClampOrProbeCeiling(o)) {
             s32 vx;
             s32 vy;
-            u8 *h = D_8009B698;
+            u8 *h = g_PlayerWork;
             *(u16 *)(h + 0x2C) = 4;
             if (*(u16 *)(h + 0x2E) != 4) {
                 *(u16 *)(h + 0x2C) = 4;
                 common_SetAnimFromStatus(o);
                 Anim_Step(o, 1);
-                *(s16 *)(D_8009B698 + 0x2E) = *(s16 *)(D_8009B698 + 0x2C);
+                *(s16 *)(g_PlayerWork + 0x2E) = *(s16 *)(g_PlayerWork + 0x2C);
             }
             o->actionId = 1;
             o->groundState = 2;
             o->timer = 10;
 #ifndef VERSION_JP
-            D_8009B698[8] = 1;
+            g_PlayerWork[8] = 1;
             o->velY2 = 0;
             o->velY = 0;
 #endif
@@ -4849,19 +4849,19 @@ void common_PlayerLaunchAndGrabCheck(Obj *o) {
         if (o->velY2 > 0) {
             s32 vx;
             s32 vy;
-            u8 *h = D_8009B698;
+            u8 *h = g_PlayerWork;
             *(u16 *)(h + 0x2C) = 4;
             if (*(u16 *)(h + 0x2E) != 4) {
                 *(u16 *)(h + 0x2C) = 4;
                 common_SetAnimFromStatus(o);
                 Anim_Step(o, 1);
-                *(s16 *)(D_8009B698 + 0x2E) = *(s16 *)(D_8009B698 + 0x2C);
+                *(s16 *)(g_PlayerWork + 0x2E) = *(s16 *)(g_PlayerWork + 0x2C);
             }
             o->actionId = 1;
             o->groundState = 2;
             o->timer = 10;
 #ifndef VERSION_JP
-            D_8009B698[8] = 1;
+            g_PlayerWork[8] = 1;
             o->velY2 = 0;
             o->velY = 0;
 #endif
@@ -4881,16 +4881,16 @@ void common_PlayerLaunchAndGrabCheck(Obj *o) {
         }
         break;
     }
-    D_8009E454 = (Obj *)Contact_ProbeAheadAndDispatch(o, 0);
+    g_LinkedObj = (Obj *)Contact_ProbeAheadAndDispatch(o, 0);
     if (o->contactState) {
-        D_8009B698[8] = 0;
-        *(u16 *)(D_8009B698 + 32) = 0;
+        g_PlayerWork[8] = 0;
+        *(u16 *)(g_PlayerWork + 32) = 0;
         o->actionId = 0;
         o->groundState = 0;
         o->velX2 = 0;
         o->velY2 = 0;
         o->moveSpeed = 0;
-        common_SelectActionFromContact(o, (s32)D_8009E454 == 1);
+        common_SelectActionFromContact(o, (s32)g_LinkedObj == 1);
     }
     if (o->actionId != 2 && o->substate == 9 && !o->contactState)
         common_HandleButtonByHoldMode(o, 1);
@@ -4901,25 +4901,25 @@ void common_ReleaseHeldPickDirState(Obj *o) {
     volatile u16 *pad = g_PadHeld;
     if (*pad & sp_BtnJump) {
 #ifndef VERSION_JP
-        D_8009C618 = 0;
+        g_PlayerControlMode = 0;
 #endif
-        D_8009B698[9] = 0;
+        g_PlayerWork[9] = 0;
         o->substate = 11;
         o->substate2 = 0;
-        D_8009E454->hitFlag = 0;
+        g_LinkedObj->hitFlag = 0;
     }
     if (*pad & JP_PAD(0x10)) {
-        D_8009B698[9] = 0;
+        g_PlayerWork[9] = 0;
         o->substate = 11;
         o->substate2 = 0;
-        D_8009E454->hitFlag = 0;
+        g_LinkedObj->hitFlag = 0;
     }
     if (*pad & JP_PAD(0x40)) {
         s32 angle;
         Fix32 *p;
         s32 x;
 
-        D_8009B698[9] = 0;
+        g_PlayerWork[9] = 0;
         o->actionId = 1;
         o->contactState = 0;
         o->moveSpeed = 0;
@@ -4942,14 +4942,14 @@ void common_ReleaseHeldPickDirState(Obj *o) {
         o->substate2 = 3;
         o->rotY = angle;
         o->rot = 0;
-        D_8009E454->hitFlag = 0;
+        g_LinkedObj->hitFlag = 0;
     }
 }
 
 /* Probably: enter a 10-frame heading state, stop all motion, and step x 14 px in the facing direction. */
 void common_StopAndStepForward14(Obj *o) {
     s32 a = 0x10;
-    D_8009B698[9] = 0;
+    g_PlayerWork[9] = 0;
     o->actionId = 1;
     o->contactState = 0;
     o->moveSpeed = 0;
@@ -4971,16 +4971,16 @@ void common_StopAndStepForward14(Obj *o) {
         s32 x = p->h.i;
         p->h.i = (o->dirFlags & 1) ? x + 14 : x - 14;
     }
-    D_8009E454->hitFlag = 0;
+    g_LinkedObj->hitFlag = 0;
 }
 
 #ifdef VERSION_JP
 s32 rsin(s32 angle);
 #endif
 
-/* Probably: record the grabbed/target object (D_8009E454) position and test per-type whether it can be held; returns 1 if so. */
+/* Probably: record the grabbed/target object (g_LinkedObj) position and test per-type whether it can be held; returns 1 if so. */
 s16 common_RecordTargetTestGrab(Obj *o) {
-    Obj *e = D_8009E454;
+    Obj *e = g_LinkedObj;
     s16 r;
     o->originX = e->xRef->h.i;
     o->originY = e->y.h.i;
@@ -4998,15 +4998,15 @@ s16 common_RecordTargetTestGrab(Obj *o) {
             switch (e->unk7A) {
             case 0:
                 if (o->dirFlags & 1) {
-                    o->unkB8 = rcos(angle & 4095) * (D_8009E454->boxHalfW - 12) >> 12;
-                    o->unkBA = -(rsin(D_8009E454->rot & 4095) * (D_8009E454->boxHalfW - 12)) >> 12;
+                    o->unkB8 = rcos(angle & 4095) * (g_LinkedObj->boxHalfW - 12) >> 12;
+                    o->unkBA = -(rsin(g_LinkedObj->rot & 4095) * (g_LinkedObj->boxHalfW - 12)) >> 12;
                     if (opposite < 1536) {
                         o->hitFlag = 1;
                         r = 1;
                     }
                 } else {
-                    o->unkB8 = rcos(opposite) * (D_8009E454->boxHalfW - 12) >> 12;
-                    o->unkBA = -(rsin((D_8009E454->rot + 2048) & 4095) * (D_8009E454->boxHalfW - 12)) >> 12;
+                    o->unkB8 = rcos(opposite) * (g_LinkedObj->boxHalfW - 12) >> 12;
+                    o->unkBA = -(rsin((g_LinkedObj->rot + 2048) & 4095) * (g_LinkedObj->boxHalfW - 12)) >> 12;
                     if (opposite > 2560) {
                         o->hitFlag = 1;
                         r = 1;
@@ -5014,19 +5014,19 @@ s16 common_RecordTargetTestGrab(Obj *o) {
                 }
                 break;
             case 1:
-                o->unkB8 = rcos(angle & 4095) * (D_8009E454->boxHalfW - 12) >> 12;
-                o->unkBA = -(rsin(D_8009E454->rot & 4095) * (D_8009E454->boxHalfW - 12)) >> 12;
+                o->unkB8 = rcos(angle & 4095) * (g_LinkedObj->boxHalfW - 12) >> 12;
+                o->unkBA = -(rsin(g_LinkedObj->rot & 4095) * (g_LinkedObj->boxHalfW - 12)) >> 12;
                 break;
             case 2:
-                o->unkB8 = rcos((angle + 1024) & 4095) * (D_8009E454->boxHalfW - 12) >> 12;
-                o->unkBA = -(rsin((D_8009E454->rot + 1024) & 4095) * (D_8009E454->boxHalfW - 12)) >> 12;
+                o->unkB8 = rcos((angle + 1024) & 4095) * (g_LinkedObj->boxHalfW - 12) >> 12;
+                o->unkBA = -(rsin((g_LinkedObj->rot + 1024) & 4095) * (g_LinkedObj->boxHalfW - 12)) >> 12;
                 if (opposite > 3584) {
                     o->hitFlag = 1;
                     r = 1;
                 }
                 break;
             }
-            D_8009E454->hitFlag = 1;
+            g_LinkedObj->hitFlag = 1;
         }
 #else
         r = x01_SelectOffsetHeldObjsAngle(o);
@@ -5055,14 +5055,14 @@ void common_PlaceOnCircle(Obj *o, s32 a) {
 
     if (o->dirFlags & 1) {
         ang = (0x1BF - a) & 0xFF;
-        o->xRef->h.i = Math_CosScale2(ang, D_8009B698[1]) + (o->unkB8 + o->originX);
-        o->y.h.i = Math_SinTableScale(ang, D_8009B698[1]) + (o->unkBA + o->originY);
+        o->xRef->h.i = Math_CosScale2(ang, g_PlayerWork[1]) + (o->unkB8 + o->originX);
+        o->y.h.i = Math_SinTableScale(ang, g_PlayerWork[1]) + (o->unkBA + o->originY);
         o->rotX = 0;
         o->rot = 0x100 - (u8)a;
     } else {
         ang = (a + 0xC0) & 0xFF;
-        o->xRef->h.i = Math_CosScale2(ang, D_8009B698[1]) + (o->unkB8 + o->originX);
-        o->y.h.i = Math_SinTableScale(ang, D_8009B698[1]) + (o->unkBA + o->originY);
+        o->xRef->h.i = Math_CosScale2(ang, g_PlayerWork[1]) + (o->unkB8 + o->originX);
+        o->y.h.i = Math_SinTableScale(ang, g_PlayerWork[1]) + (o->unkBA + o->originY);
         o->rotX = 0;
         o->rot = (u8)a;
     }
@@ -5084,27 +5084,27 @@ void common_PlayerSwingMovingTarget(Obj *o) {
     switch (o->substate2) {
     case 0:
         if (o->actionId >= 2) {
-            D_8009C650 = D_800A547C;
-            D_8009C650->state = 2;
-            D_8009C650->substate = 2;
-            D_8009C650->substate2 = 0;
+            g_HeldObj = g_PlayerThrownObj;
+            g_HeldObj->state = 2;
+            g_HeldObj->substate = 2;
+            g_HeldObj->substate2 = 0;
         }
         CLEAR_HOLD_STATE(o);
         o->unkC7 = 1;
         o->wallFlags = 0;
         o->unkC6 = 0;
         OBJ_UNK_E3(o) = 0;
-        D_8009B698[0] = 0;
-        D_8009E454->hitFlag = 1;
-        start = D_8009B698;
+        g_PlayerWork[0] = 0;
+        g_LinkedObj->hitFlag = 1;
+        start = g_PlayerWork;
         *(s16 *)&o->unkB6 = -0x420;
         *(u16 *)(start + 2) = 16;
         *(u16 *)(start + 14) = 0;
         o->moveSpeed = 2;
         start[8] = 0;
-        D_8009B698[9] = 0;
-        state = D_8009B698;
-        held = D_8009E454;
+        g_PlayerWork[9] = 0;
+        state = g_PlayerWork;
+        held = g_LinkedObj;
         *(u16 *)(state + 12) = 0;
         *(u16 *)(state + 40) = 65535;
         *(u16 *)(state + 42) = 65535;
@@ -5131,18 +5131,18 @@ void common_PlayerSwingMovingTarget(Obj *o) {
         o->substate2++;
         /* fall through */
     case 1:
-        swing = D_8009B698;
+        swing = g_PlayerWork;
         o->unkB6 += *(u16 *)(swing + 14);
         if (o->unkB6 < 0x800)
             swing[8] = 1;
         if ((u32)(o->unkB6 - 0x800) < 0x800)
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
         if ((u16)(o->unkB6 + 0x7FF) < 0x800)
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
         if ((u16)(o->unkB6 + 0xFFF) < 0x800)
-            D_8009B698[8] = 1;
+            g_PlayerWork[8] = 1;
         if ((s16)o->unkB6 == 0) {
-            swing = D_8009B698;
+            swing = g_PlayerWork;
             if (*(s16 *)(swing + 14) > 0) {
                 o->moveSpeed--;
                 pair = &D_80114578[o->moveSpeed * 2];
@@ -5151,14 +5151,14 @@ void common_PlayerSwingMovingTarget(Obj *o) {
             }
         }
         rotation = (s16)o->unkB6 >> 4;
-        *(u16 *)(D_8009B698 + 46) = 65535;
+        *(u16 *)(g_PlayerWork + 46) = 65535;
         o->anim = D_80011268;
         Anim_Step(o, 0);
-        D_8009B698[1] = 24;
+        g_PlayerWork[1] = 24;
         hit = common_RecordTargetTestGrab(o);
         common_PlaceOnCircle(o, rotation);
         {
-            u8 *status = D_8009B698;
+            u8 *status = g_PlayerWork;
             s32 speed = *(s16 *)(status + 14);
             s32 next;
             if (status[8])
@@ -5171,7 +5171,7 @@ void common_PlayerSwingMovingTarget(Obj *o) {
             o->substate2++;
         if (o->hitFlag) {
             s32 a = 0x10;
-            D_8009B698[9] = 0;
+            g_PlayerWork[9] = 0;
             o->actionId = 1;
             o->contactState = 0;
             o->moveSpeed = 0;
@@ -5193,7 +5193,7 @@ void common_PlayerSwingMovingTarget(Obj *o) {
                 s32 x = p->h.i;
                 p->h.i = (o->dirFlags & 1) ? x + 14 : x - 14;
             }
-            D_8009E454->hitFlag = 0;
+            g_LinkedObj->hitFlag = 0;
             if (hit) {
                 o->substate = 2;
                 o->substate2 = 3;
@@ -5206,18 +5206,18 @@ void common_PlayerSwingMovingTarget(Obj *o) {
         }
         break;
     case 2:
-        swing = D_8009B698;
+        swing = g_PlayerWork;
         o->unkB6 += *(u16 *)(swing + 14);
         if (o->unkB6 < 0x800)
             swing[8] = 1;
         if ((u32)(o->unkB6 - 0x800) < 0x800)
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
         if ((u16)(o->unkB6 + 0x7FF) < 0x800)
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
         if ((u16)(o->unkB6 + 0xFFF) < 0x800)
-            D_8009B698[8] = 1;
+            g_PlayerWork[8] = 1;
         if ((s16)o->unkB6 == 0) {
-            swing = D_8009B698;
+            swing = g_PlayerWork;
             if (*(s16 *)(swing + 14) > 0) {
                 o->moveSpeed--;
                 pair = &D_80114578[o->moveSpeed * 2];
@@ -5227,13 +5227,13 @@ void common_PlayerSwingMovingTarget(Obj *o) {
                 swing[9] = 1;
             }
         }
-        h = D_8009B698;
+        h = g_PlayerWork;
         *(u16 *)(h + 0x2C) = 6;
         if (*(u16 *)(h + 0x2E) != 6) {
             *(u16 *)(h + 0x2C) = 6;
             common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
-            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
         }
         Anim_Tick(o);
         a = (s16)o->unkB6 >> 4;
@@ -5245,20 +5245,20 @@ void common_PlayerSwingMovingTarget(Obj *o) {
 
             if (o->dirFlags & 1) {
                 ang = (0x1BF - a) & 0xFF;
-                o->xRef->h.i = Math_CosScale2(ang, D_8009B698[1]) + (o->unkB8 + o->originX);
-                o->y.h.i = Math_SinTableScale(ang, D_8009B698[1]) + (o->unkBA + o->originY);
+                o->xRef->h.i = Math_CosScale2(ang, g_PlayerWork[1]) + (o->unkB8 + o->originX);
+                o->y.h.i = Math_SinTableScale(ang, g_PlayerWork[1]) + (o->unkBA + o->originY);
                 o->rotX = 0;
                 o->rot = 0x100 - phase;
             } else {
                 ang = (a + 0xC0) & 0xFF;
-                o->xRef->h.i = Math_CosScale2(ang, D_8009B698[1]) + (o->unkB8 + o->originX);
-                o->y.h.i = Math_SinTableScale(ang, D_8009B698[1]) + (o->unkBA + o->originY);
+                o->xRef->h.i = Math_CosScale2(ang, g_PlayerWork[1]) + (o->unkB8 + o->originX);
+                o->y.h.i = Math_SinTableScale(ang, g_PlayerWork[1]) + (o->unkBA + o->originY);
                 o->rotX = 0;
                 o->rot = phase;
             }
         }
         {
-            u8 *status = D_8009B698;
+            u8 *status = g_PlayerWork;
             s32 speed = *(s16 *)(status + 14);
             s32 next;
             if (status[8])
@@ -5271,11 +5271,11 @@ void common_PlayerSwingMovingTarget(Obj *o) {
             o->rot = 0;
             o->substate2++;
         }
-        if (!D_8009B698[9])
+        if (!g_PlayerWork[9])
             break;
         if (o->hitFlag || Coll_ProbeGroundThreePoints(o, 0, 0)) {
             s32 a = 0x10;
-            D_8009B698[9] = 0;
+            g_PlayerWork[9] = 0;
             o->actionId = 1;
             o->contactState = 0;
             o->moveSpeed = 0;
@@ -5297,7 +5297,7 @@ void common_PlayerSwingMovingTarget(Obj *o) {
                 s32 x = p->h.i;
                 p->h.i = (o->dirFlags & 1) ? x + 14 : x - 14;
             }
-            D_8009E454->hitFlag = 0;
+            g_LinkedObj->hitFlag = 0;
             if (hit) {
                 o->substate = 2;
                 o->substate2 = 3;
@@ -5312,12 +5312,12 @@ void common_PlayerSwingMovingTarget(Obj *o) {
         break;
     case 3:
         hit = common_RecordTargetTestGrab(o);
-        o->xRef->h.i = Math_CosScale2(192, D_8009B698[1]) + (o->unkB8 + o->originX);
-        o->y.h.i = Math_SinTableScale(192, D_8009B698[1]) + (o->unkBA + o->originY);
+        o->xRef->h.i = Math_CosScale2(192, g_PlayerWork[1]) + (o->unkB8 + o->originX);
+        o->y.h.i = Math_SinTableScale(192, g_PlayerWork[1]) + (o->unkBA + o->originY);
         Anim_Tick(o);
         if (o->hitFlag) {
             s32 a = 0x10;
-            D_8009B698[9] = 0;
+            g_PlayerWork[9] = 0;
             o->actionId = 1;
             o->contactState = 0;
             o->moveSpeed = 0;
@@ -5339,7 +5339,7 @@ void common_PlayerSwingMovingTarget(Obj *o) {
                 s32 x = p->h.i;
                 p->h.i = (o->dirFlags & 1) ? x + 14 : x - 14;
             }
-            D_8009E454->hitFlag = 0;
+            g_LinkedObj->hitFlag = 0;
             if (hit) {
                 o->substate = 2;
                 o->substate2 = 3;
@@ -5376,17 +5376,17 @@ void common_PlayerJumpRotOrFall(Obj *o) {
     switch (o->substate2) {
     case 0:
         o->rot = 0;
-        h = D_8009B698;
+        h = g_PlayerWork;
         *(u16 *)(h + 0x2C) = 9;
         if (*(u16 *)(h + 0x2E) != 9) {
             *(u16 *)(h + 0x2C) = 9;
             common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
-            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
         }
         o->unkAA = 0;
         o->unkB6 = 0;
-        *(u16 *)(D_8009B698 + 2) = 0;
+        *(u16 *)(g_PlayerWork + 2) = 0;
         o->moveSpeed = 0;
         mode = o->contactState;
         if (!mode || (mode >= 3 && mode != 11))
@@ -5508,7 +5508,7 @@ void common_PlayerJumpRotOrFall(Obj *o) {
     case 5:
         if (Anim_Tick(o)) {
             o->depth = -8;
-            *(u16 *)(D_8009B698 + 2) = 0;
+            *(u16 *)(g_PlayerWork + 2) = 0;
             o->unkAA = 0;
             o->velX2 = 0;
             o->velY2 = 0;
@@ -5556,9 +5556,9 @@ void common_PlayerJumpRotLanding(Obj *o) {
     switch (o->substate2) {
     case 0:
         o->rot = 0;
-        *(u16 *)(D_8009B698 + 44) = 9;
+        *(u16 *)(g_PlayerWork + 44) = 9;
         o->unkB6 = 0;
-        *(u16 *)(D_8009B698 + 2) = 0;
+        *(u16 *)(g_PlayerWork + 2) = 0;
         o->moveSpeed = 0;
         o->xRef->h.i += (o->dirFlags & 1) ? 8 : -8;
         o->originX = o->xRef->h.i;
@@ -5670,7 +5670,7 @@ void common_PlayerJumpRotLanding(Obj *o) {
     case 5:
         if (Anim_Tick(o)) {
             o->depth = -8;
-            *(u16 *)(D_8009B698 + 2) = 0;
+            *(u16 *)(g_PlayerWork + 2) = 0;
             o->contactState = 0;
             o->unkAA = 0;
             o->velX2 = 0;
@@ -5718,15 +5718,15 @@ void common_PlayerVerticalLaunch(Obj *o) {
         o->contactState = 0;
         o->rot = 0;
         o->unkB6 = 0;
-        h = D_8009B698;
+        h = g_PlayerWork;
         *(u16 *)(h + 0x2C) = 31;
         if (*(u16 *)(h + 0x2E) != 31) {
             *(u16 *)(h + 0x2C) = 31;
             common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
-            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
         }
-        *(u16 *)(D_8009B698 + 2) = 0;
+        *(u16 *)(g_PlayerWork + 2) = 0;
         o->velY2 = -0x340;
         o->moveSpeed = 0;
         o->velX2 = 0;
@@ -5776,17 +5776,17 @@ void common_PlayerVerticalLaunch(Obj *o) {
                 o->active = 1;
             else
                 o->active = 3;
-            flag = &D_8009BCAA;
+            flag = &g_EventLocked;
             if (*flag)
                 *flag = 0;
-            if (D_8009BCA7)
-                D_8009BCA7 = 0;
-            D_8009C650 = *(Obj **)OBJ_PAD_E4(o);
+            if (g_InputLocked)
+                g_InputLocked = 0;
+            g_HeldObj = *(Obj **)OBJ_PAD_E4(o);
             o->depth = -8;
-            D_8009B698[8] = 0;
-            *(u16 *)(D_8009B698 + 32) = 0;
+            g_PlayerWork[8] = 0;
+            *(u16 *)(g_PlayerWork + 32) = 0;
             o->unkA5 = 0;
-            *(u16 *)(D_8009B698 + 2) = 0;
+            *(u16 *)(g_PlayerWork + 2) = 0;
             o->contactState = 0;
             o->unkA2 = 0;
             o->velX2 = 0;
@@ -5822,18 +5822,18 @@ void common_PlayerVerticalLaunch(Obj *o) {
         break;
     case 3:
         if (Anim_Tick(o)) {
-            flag = &D_8009BCAA;
+            flag = &g_EventLocked;
             if (*flag)
                 *flag = 0;
-            if (D_8009BCA7)
-                D_8009BCA7 = 0;
+            if (g_InputLocked)
+                g_InputLocked = 0;
             o->depth = -8;
             if (OBJ_UNK_E0(o))
                 o->active = 3;
             else
                 o->active = 1;
             o->actionId = 0;
-            *(u16 *)(D_8009B698 + 2) = 0;
+            *(u16 *)(g_PlayerWork + 2) = 0;
             o->contactState = 0;
             o->unkAA = 0;
             o->unkA2 = 0;
@@ -5852,7 +5852,7 @@ void common_OrbitHeldObjAdvanceAngle(Obj *obj, s32 unused, s32 rotation) {
     /* Save the angle across the trig calls and keep each base separate from its offset. */
     register Obj *o asm("s1") = obj;
     register s32 angle asm("s2");
-    register Obj *held asm("a0") = D_8009E454;
+    register Obj *held asm("a0") = g_LinkedObj;
     register s16 phase asm("s0");
     register s16 result asm("v0");
     register u8 *h asm("v1");
@@ -5867,9 +5867,9 @@ void common_OrbitHeldObjAdvanceAngle(Obj *obj, s32 unused, s32 rotation) {
         o->originY = y + dy;
         if (flags & 1) {
             phase = (447 - angle) & 255;
-            o->xRef->h.i = Math_CosScale2(phase, D_8009B698[1]) + o->originX;
-            phase = Math_SinTableScale(phase, D_8009B698[1]);
-            result = Math_SinTableScale(((D_8009E454->rot >> 4) + 112) & 255, D_8009E454->boxHalfW);
+            o->xRef->h.i = Math_CosScale2(phase, g_PlayerWork[1]) + o->originX;
+            phase = Math_SinTableScale(phase, g_PlayerWork[1]);
+            result = Math_SinTableScale(((g_LinkedObj->rot >> 4) + 112) & 255, g_LinkedObj->boxHalfW);
             {
                 register u32 turn asm("a0") = (u8)angle;
                 register s32 base asm("a1") = o->originY;
@@ -5879,9 +5879,9 @@ void common_OrbitHeldObjAdvanceAngle(Obj *obj, s32 unused, s32 rotation) {
             }
         } else {
             phase = (angle + 192) & 255;
-            o->xRef->h.i = Math_CosScale2(phase, D_8009B698[1]) + o->originX;
-            phase = Math_SinTableScale(phase, D_8009B698[1]);
-            result = Math_SinTableScale(((D_8009E454->rot >> 4) + 16) & 255, D_8009E454->boxHalfW);
+            o->xRef->h.i = Math_CosScale2(phase, g_PlayerWork[1]) + o->originX;
+            phase = Math_SinTableScale(phase, g_PlayerWork[1]);
+            result = Math_SinTableScale(((g_LinkedObj->rot >> 4) + 16) & 255, g_LinkedObj->boxHalfW);
             {
                 register u32 turn asm("v1") = (u8)angle;
                 register s32 base asm("a0") = o->originY;
@@ -5895,7 +5895,7 @@ void common_OrbitHeldObjAdvanceAngle(Obj *obj, s32 unused, s32 rotation) {
     do {
         o->y.h.i = result + phase;
     } while (0);
-    h = D_8009B698;
+    h = g_PlayerWork;
     current = *(s16 *)(h + 14);
     {
         register s32 next asm("v0");
@@ -5937,27 +5937,27 @@ void common_PlayerSwingHeldObj(Obj *o) {
     switch (o->substate2) {
     case 0:
         if (o->actionId >= 2) {
-            D_8009C650 = D_800A547C;
-            D_8009C650->state = 2;
-            D_8009C650->substate = 2;
-            D_8009C650->substate2 = 0;
+            g_HeldObj = g_PlayerThrownObj;
+            g_HeldObj->state = 2;
+            g_HeldObj->substate = 2;
+            g_HeldObj->substate2 = 0;
         }
         CLEAR_HOLD_STATE(o);
         o->unkC7 = 1;
         o->wallFlags = 0;
         o->unkC6 = 0;
         OBJ_UNK_E3(o) = 0;
-        D_8009B698[0] = 0;
-        D_8009E454->hitFlag = 1;
-        start = D_8009B698;
+        g_PlayerWork[0] = 0;
+        g_LinkedObj->hitFlag = 1;
+        start = g_PlayerWork;
         *(s16 *)&o->unkB6 = -0x420;
         *(u16 *)(start + 2) = 16;
         *(u16 *)(start + 14) = 0;
         o->moveSpeed = 2;
         start[8] = 0;
-        D_8009B698[9] = 0;
-        state = D_8009B698;
-        held = D_8009E454;
+        g_PlayerWork[9] = 0;
+        state = g_PlayerWork;
+        held = g_LinkedObj;
         *(u16 *)(state + 12) = 0;
         *(u16 *)(state + 40) = 65535;
         *(u16 *)(state + 42) = 65535;
@@ -5974,18 +5974,18 @@ void common_PlayerSwingHeldObj(Obj *o) {
         o->substate2++;
         /* fall through */
     case 1:
-        swing = D_8009B698;
+        swing = g_PlayerWork;
         o->unkB6 += *(u16 *)(swing + 14);
         if (o->unkB6 < 0x800)
             swing[8] = 1;
         if ((u32)(o->unkB6 - 0x800) < 0x800)
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
         if ((u16)(o->unkB6 + 0x7FF) < 0x800)
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
         if ((u16)(o->unkB6 + 0xFFF) < 0x800)
-            D_8009B698[8] = 1;
+            g_PlayerWork[8] = 1;
         if ((s16)o->unkB6 == 0) {
-            swing = D_8009B698;
+            swing = g_PlayerWork;
             if (*(s16 *)(swing + 14) > 0) {
                 o->moveSpeed--;
                 pair = &D_80114578[o->moveSpeed * 2];
@@ -5996,30 +5996,30 @@ void common_PlayerSwingHeldObj(Obj *o) {
         actor = o;
         arg = 0;
         rotation = (s16)o->unkB6 >> 4;
-        *(u16 *)(D_8009B698 + 46) = 65535;
+        *(u16 *)(g_PlayerWork + 46) = 65535;
         o->anim = D_80011268;
         Anim_Step(actor, arg);
         actor = o;
         arg = phase;
         tilt = rotation;
-        D_8009B698[1] = 16;
+        g_PlayerWork[1] = 16;
         common_OrbitHeldObjAdvanceAngle(actor, arg, tilt);
         if (o->moveSpeed < 2)
             o->substate2++;
         break;
     case 2:
-        swing = D_8009B698;
+        swing = g_PlayerWork;
         o->unkB6 += *(u16 *)(swing + 14);
         if (o->unkB6 < 0x800)
             swing[8] = 1;
         if ((u32)(o->unkB6 - 0x800) < 0x800)
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
         if ((u16)(o->unkB6 + 0x7FF) < 0x800)
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
         if ((u16)(o->unkB6 + 0xFFF) < 0x800)
-            D_8009B698[8] = 1;
+            g_PlayerWork[8] = 1;
         if ((s16)o->unkB6 == 0) {
-            swing = D_8009B698;
+            swing = g_PlayerWork;
             if (*(s16 *)(swing + 14) > 0) {
                 o->moveSpeed--;
                 pair = &D_80114578[o->moveSpeed * 2];
@@ -6029,13 +6029,13 @@ void common_PlayerSwingHeldObj(Obj *o) {
                 swing[9] = 1;
             }
         }
-        h = D_8009B698;
+        h = g_PlayerWork;
         *(u16 *)(h + 0x2C) = 7;
         if (*(u16 *)(h + 0x2E) != 7) {
             *(u16 *)(h + 0x2C) = 7;
             common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
-            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
         }
         Anim_Tick(o);
         tilt = (s16)o->unkB6 >> 4;
@@ -6044,25 +6044,25 @@ void common_PlayerSwingHeldObj(Obj *o) {
             o->rot = 0;
             o->substate2++;
         }
-        if (!D_8009B698[9])
+        if (!g_PlayerWork[9])
             break;
         release = g_PadHeld;
         if (*release & sp_BtnJump) {
-            D_8009B698[9] = 0;
+            g_PlayerWork[9] = 0;
             o->substate = 11;
             o->substate2 = 0;
             o->unkAA = 0;
-            D_8009E454->hitFlag = 0;
+            g_LinkedObj->hitFlag = 0;
         }
         if (*release & JP_PAD(16)) {
-            D_8009B698[9] = 0;
+            g_PlayerWork[9] = 0;
             o->substate = 11;
             o->substate2 = 0;
             o->unkAA = 0;
-            D_8009E454->hitFlag = 0;
+            g_LinkedObj->hitFlag = 0;
         }
         if (*release & JP_PAD(64)) {
-            D_8009B698[9] = 0;
+            g_PlayerWork[9] = 0;
             o->actionId = 1;
             o->contactState = 0;
             o->moveSpeed = 0;
@@ -6081,11 +6081,11 @@ void common_PlayerSwingHeldObj(Obj *o) {
             o->substate2 = 3;
             o->unkAA = 0;
             o->y.h.i += 4;
-            D_8009E454->hitFlag = 0;
+            g_LinkedObj->hitFlag = 0;
         }
         break;
     case 3:
-        target = D_8009E454;
+        target = g_LinkedObj;
         o->originX = target->xRef->h.i + o->unkB8;
         o->originY = target->y.h.i + (s16)o->unkBA;
         o->xRef->h.i = o->originX;
@@ -6100,21 +6100,21 @@ void common_PlayerSwingHeldObj(Obj *o) {
         Anim_Tick(o);
         pad = g_PadHeld;
         if (*pad & sp_BtnJump) {
-            D_8009B698[9] = 0;
+            g_PlayerWork[9] = 0;
             o->substate = 11;
             o->substate2 = 0;
             o->unkAA = 0;
-            D_8009E454->hitFlag = 0;
+            g_LinkedObj->hitFlag = 0;
         }
         if (*pad & JP_PAD(16)) {
-            D_8009B698[9] = 0;
+            g_PlayerWork[9] = 0;
             o->substate = 11;
             o->substate2 = 0;
             o->unkAA = 0;
-            D_8009E454->hitFlag = 0;
+            g_LinkedObj->hitFlag = 0;
         }
         if (*pad & JP_PAD(64)) {
-            D_8009B698[9] = 0;
+            g_PlayerWork[9] = 0;
             o->actionId = 1;
             o->contactState = 0;
             o->moveSpeed = 0;
@@ -6132,7 +6132,7 @@ void common_PlayerSwingHeldObj(Obj *o) {
             o->substate = 2;
             o->substate2 = 3;
             o->unkAA = 0;
-            D_8009E454->hitFlag = 0;
+            g_LinkedObj->hitFlag = 0;
         }
         break;
     }
@@ -6146,18 +6146,18 @@ void common_OrbitOriginSignedRotB(Obj *o, s32 phase, s32 angle) {
 
     if (o->dirFlags & 1) {
         ang = (0x1BF - angle) & 255;
-        o->xRef->h.i = Math_CosScale2(ang, D_8009B698[1]) + o->originX;
-        o->y.h.i = Math_SinTableScale(ang, D_8009B698[1]) + o->originY;
+        o->xRef->h.i = Math_CosScale2(ang, g_PlayerWork[1]) + o->originX;
+        o->y.h.i = Math_SinTableScale(ang, g_PlayerWork[1]) + o->originY;
         o->rotX = 0;
         o->rot = 256 - (u8)angle;
     } else {
         ang = (angle + 192) & 255;
-        o->xRef->h.i = Math_CosScale2(ang, D_8009B698[1]) + o->originX;
-        o->y.h.i = Math_SinTableScale(ang, D_8009B698[1]) + o->originY;
+        o->xRef->h.i = Math_CosScale2(ang, g_PlayerWork[1]) + o->originX;
+        o->y.h.i = Math_SinTableScale(ang, g_PlayerWork[1]) + o->originY;
         o->rotX = 0;
         o->rot = (u8)angle;
     }
-    h = D_8009B698;
+    h = g_PlayerWork;
     rotation = *(s16 *)(h + 14);
     if (h[8]) {
         next = rotation - *(s16 *)(h + 2);
@@ -6175,52 +6175,52 @@ void common_PlayerDescentOrLandAnim(Obj *o) {
 
     if (o->hitFlag || Coll_ProbeGroundThreePoints(o, 0, 0)) {
         if (o->unkBE & 8) {
-            D_8009B698[8] = o->dirFlags & 1;
+            g_PlayerWork[8] = o->dirFlags & 1;
             o->substate = 27;
             o->substate2 = 0;
             if ((o->unkBE & 1) != o->dirFlags) {
-                h = D_8009B698;
+                h = g_PlayerWork;
                 *(u16 *)(h + 0x2C) = 8;
                 if (*(u16 *)(h + 0x2E) != 8) {
                     *(u16 *)(h + 0x2C) = 8;
                     common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
-                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                    *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
                 }
                 Anim_Step(o, 2);
             } else {
-                h = D_8009B698;
+                h = g_PlayerWork;
                 *(u16 *)(h + 0x2C) = 17;
                 if (*(u16 *)(h + 0x2E) != 17) {
                     *(u16 *)(h + 0x2C) = 17;
                     common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
-                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                    *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
                 }
             }
         } else {
             o->unkA4 = 0;
             o->unkAA = 0;
             o->contactState = 0;
-            *(u16 *)(D_8009B698 + 0x2E) = 0xFFFF;
-            *(u16 *)(D_8009B698 + 0x28) = 0xFFFF;
-            *(u16 *)(D_8009B698 + 0x2A) = 0xFFFF;
+            *(u16 *)(g_PlayerWork + 0x2E) = 0xFFFF;
+            *(u16 *)(g_PlayerWork + 0x28) = 0xFFFF;
+            *(u16 *)(g_PlayerWork + 0x2A) = 0xFFFF;
             o->rot = D_80114638[o->slopeAngle];
             o->substate = 0;
             o->substate2 = 0;
         }
     } else {
-        D_8009B698[9] = 0;
+        g_PlayerWork[9] = 0;
         o->y.h.i += 9;
         o->xRef->h.i += (o->dirFlags & 1) ? -2 : 2;
         Coll_ProbeFloor((u8 *)o, o->xRef->h.i, o->y.h.i);
-        h = D_8009B698;
+        h = g_PlayerWork;
         *(u16 *)(h + 0x2C) = 10;
         if (*(u16 *)(h + 0x2E) != 10) {
             *(u16 *)(h + 0x2C) = 10;
             common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
-            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
         }
         o->substate = 13;
         o->substate2 = 0;
@@ -6246,14 +6246,14 @@ void common_PlayerSwingSavedPos(Obj *o) {
 
     switch (o->substate2) {
     case 0:
-        start = D_8009B698;
+        start = g_PlayerWork;
         *(s16 *)&o->unkB6 = -0x420;
         *(u16 *)(start + 2) = 16;
         *(u16 *)(start + 14) = 0;
         o->moveSpeed = 2;
         start[8] = 0;
-        D_8009B698[9] = 0;
-        state = D_8009B698;
+        g_PlayerWork[9] = 0;
+        state = g_PlayerWork;
         *(u16 *)(state + 12) = 0;
         *(u16 *)(state + 40) = 65535;
         *(u16 *)(state + 42) = 65535;
@@ -6264,17 +6264,17 @@ void common_PlayerSwingSavedPos(Obj *o) {
         o->rotY = 0;
         o->rot = 0;
         if (o->actionId >= 2) {
-            D_8009C650 = D_800A547C;
-            D_8009C650->state = 2;
-            D_8009C650->substate = 2;
-            D_8009C650->substate2 = 0;
+            g_HeldObj = g_PlayerThrownObj;
+            g_HeldObj->state = 2;
+            g_HeldObj->substate = 2;
+            g_HeldObj->substate2 = 0;
         }
         CLEAR_HOLD_STATE(o);
         o->unkC7 = 1;
         o->wallFlags = 0;
         o->unkC6 = 0;
         OBJ_UNK_E3(o) = 0;
-        D_8009B698[0] = 0;
+        g_PlayerWork[0] = 0;
         o->anim = D_80011268;
         Anim_Step(o, 0);
         o->originX = o->xRef->h.i;
@@ -6283,18 +6283,18 @@ void common_PlayerSwingSavedPos(Obj *o) {
         o->substate2++;
         /* fall through */
     case 1:
-        swing = D_8009B698;
+        swing = g_PlayerWork;
         o->unkB6 += *(u16 *)(swing + 14);
         if (o->unkB6 < 0x800)
             swing[8] = 1;
         if ((u32)(o->unkB6 - 0x800) < 0x800)
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
         if ((u16)(o->unkB6 + 0x7FF) < 0x800)
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
         if ((u16)(o->unkB6 + 0xFFF) < 0x800)
-            D_8009B698[8] = 1;
+            g_PlayerWork[8] = 1;
         if ((s16)o->unkB6 == 0) {
-            swing = D_8009B698;
+            swing = g_PlayerWork;
             if (*(s16 *)(swing + 14) > 0) {
                 o->moveSpeed--;
                 pair = &D_80114570[o->moveSpeed * 2];
@@ -6305,25 +6305,25 @@ void common_PlayerSwingSavedPos(Obj *o) {
         actor = o;
         arg = phase;
         tilt = (s16)o->unkB6 >> 4;
-        *(u16 *)(D_8009B698 + 46) = 65535;
-        D_8009B698[1] = 18;
+        *(u16 *)(g_PlayerWork + 46) = 65535;
+        g_PlayerWork[1] = 18;
         common_OrbitOriginSignedRotB(actor, arg, tilt);
         if (o->moveSpeed < 2)
             o->substate2++;
         break;
     case 2:
-        swing = D_8009B698;
+        swing = g_PlayerWork;
         o->unkB6 += *(u16 *)(swing + 14);
         if (o->unkB6 < 0x800)
             swing[8] = 1;
         if ((u32)(o->unkB6 - 0x800) < 0x800)
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
         if ((u16)(o->unkB6 + 0x7FF) < 0x800)
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
         if ((u16)(o->unkB6 + 0xFFF) < 0x800)
-            D_8009B698[8] = 1;
+            g_PlayerWork[8] = 1;
         if ((s16)o->unkB6 == 0) {
-            swing = D_8009B698;
+            swing = g_PlayerWork;
             if (*(s16 *)(swing + 14) > 0) {
                 o->moveSpeed--;
                 pair = &D_80114570[o->moveSpeed * 2];
@@ -6333,13 +6333,13 @@ void common_PlayerSwingSavedPos(Obj *o) {
                 swing[9] = 1;
             }
         }
-        h = D_8009B698;
+        h = g_PlayerWork;
         *(u16 *)(h + 0x2C) = 7;
         if (*(u16 *)(h + 0x2E) != 7) {
             *(u16 *)(h + 0x2C) = 7;
             common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
-            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
         }
         Anim_Tick(o);
         angle = (s16)o->unkB6 >> 4;
@@ -6349,16 +6349,16 @@ void common_PlayerSwingSavedPos(Obj *o) {
             o->xRef->h.i = o->animIndex + ((o->dirFlags & 1) ? -4 : 4);
             o->y.h.i = o->animStartFrame + 12;
             o->substate2++;
-        } else if (D_8009B698[9]) {
+        } else if (g_PlayerWork[9]) {
             common_OrbitOriginSignedRotB(o, 0, 0);
             pad = g_PadHeld;
             if (*pad & sp_BtnJump) {
-                D_8009B698[9] = 0;
+                g_PlayerWork[9] = 0;
                 o->substate = 11;
                 o->substate2 = 0;
             }
             if (*pad & JP_PAD(16)) {
-                D_8009B698[9] = 0;
+                g_PlayerWork[9] = 0;
                 o->xRef->h.i += (o->dirFlags & 1) ? -4 : 4;
                 Coll_ProbeFloor((u8 *)o, o->xRef->h.i + ((o->dirFlags & 1) ? -8 : 8), o->y.h.i - 16);
                 o->substate = 11;
@@ -6375,26 +6375,26 @@ void common_PlayerSwingSavedPos(Obj *o) {
         Anim_Tick(o);
         pad = g_PadHeld;
         if (*pad & sp_BtnJump) {
-            D_8009B698[9] = 0;
+            g_PlayerWork[9] = 0;
             o->substate = 11;
             o->substate2 = 0;
         }
         if (*pad & JP_PAD(16)) {
-            D_8009B698[9] = 0;
+            g_PlayerWork[9] = 0;
             o->substate = 11;
             o->substate2 = 0;
         }
         if (*pad & JP_PAD(64)) {
-            D_8009B698[9] = 0;
+            g_PlayerWork[9] = 0;
             o->y.h.i += 9;
             Coll_ProbeFloor((u8 *)o, o->xRef->h.i, o->y.h.i);
-            h = D_8009B698;
+            h = g_PlayerWork;
             *(u16 *)(h + 0x2C) = 10;
             if (*(u16 *)(h + 0x2E) != 10) {
                 *(u16 *)(h + 0x2C) = 10;
                 common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
-                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
             }
             o->substate = 13;
             o->substate2 = 0;
@@ -6413,16 +6413,16 @@ void common_PlayerResetOrDropForward(Obj *o) {
     switch (o->substate2) {
     case 0:
         o->unkB6 = 0;
-        state = D_8009B698;
+        state = g_PlayerWork;
         state[8] = 0;
         /* Reload the pointer after the byte store, before clearing both halfwords. */
-        next = D_8009B698;
+        next = g_PlayerWork;
         *(u16 *)(state + 14) = 0;
         *(u16 *)(state + 2) = 0;
         next[9] = 0;
-        *(u16 *)(D_8009B698 + 12) = 0;
-        *(u16 *)(D_8009B698 + 40) = 0xFFFF;
-        *(u16 *)(D_8009B698 + 42) = 0xFFFF;
+        *(u16 *)(g_PlayerWork + 12) = 0;
+        *(u16 *)(g_PlayerWork + 40) = 0xFFFF;
+        *(u16 *)(g_PlayerWork + 42) = 0xFFFF;
         o->velX = 0;
         o->velY = 0;
         o->slopeAngle = 0;
@@ -6433,24 +6433,24 @@ void common_PlayerResetOrDropForward(Obj *o) {
         o->xRef->h.i += 0;
         o->y.h.i += 4;
         if (o->actionId >= 2) {
-            D_8009C650 = D_800A547C;
-            D_8009C650->state = 2;
-            D_8009C650->substate = 2;
-            D_8009C650->substate2 = 0;
+            g_HeldObj = g_PlayerThrownObj;
+            g_HeldObj->state = 2;
+            g_HeldObj->substate = 2;
+            g_HeldObj->substate2 = 0;
         }
         CLEAR_HOLD_STATE(o);
         o->unkC7 = 1;
         o->wallFlags = 0;
         o->unkC6 = 0;
         OBJ_UNK_E3(o) = 0;
-        D_8009B698[0] = 0;
-        h = D_8009B698;
+        g_PlayerWork[0] = 0;
+        h = g_PlayerWork;
         *(u16 *)(h + 0x2C) = 7;
         if (*(u16 *)(h + 0x2E) != 7) {
             *(u16 *)(h + 0x2C) = 7;
             common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
-            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
         }
         Sound_Play2(4, 127);
         o->substate2++;
@@ -6460,35 +6460,35 @@ void common_PlayerResetOrDropForward(Obj *o) {
         if (*(s32 *)&g_Stage == 0x30000)
             break;
         if (sp_PadPressed & sp_BtnJump) {
-            D_8009B698[9] = 0;
-            h = D_8009B698;
+            g_PlayerWork[9] = 0;
+            h = g_PlayerWork;
             *(u16 *)(h + 0x2C) = 9;
             if (*(u16 *)(h + 0x2E) != 9) {
                 *(u16 *)(h + 0x2C) = 9;
                 common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
-                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
             }
             o->state = 1;
             o->substate = 11;
             o->substate2 = 0;
         }
         if (sp_PadPressed & JP_PAD(16)) {
-            D_8009B698[9] = 0;
-            h = D_8009B698;
+            g_PlayerWork[9] = 0;
+            h = g_PlayerWork;
             *(u16 *)(h + 0x2C) = 9;
             if (*(u16 *)(h + 0x2E) != 9) {
                 *(u16 *)(h + 0x2C) = 9;
                 common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
-                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
             }
             o->state = 1;
             o->substate = 11;
             o->substate2 = 0;
         }
         if (sp_PadPressed & JP_PAD(64)) {
-            D_8009B698[9] = 0;
+            g_PlayerWork[9] = 0;
             o->y.h.i += 9;
             o->xRef->h.i += (o->dirFlags & 1) ? -4 : 4;
             Coll_ProbeFloor((u8 *)o, o->xRef->h.i, o->y.h.i);
@@ -6517,13 +6517,13 @@ void common_PlayerSpinFallRecover(Obj *o) {
         o->timer = 20;
         o->velX2 = 0;
         o->velY2 = 0;
-        h = D_8009B698;
+        h = g_PlayerWork;
         *(u16 *)(h + 0x2C) = 16;
         if (*(u16 *)(h + 0x2E) != 16) {
             *(u16 *)(h + 0x2C) = 16;
             common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
-            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
         }
         o->substate3++;
         common_SelectStageRecoveryPoint(o, 0);
@@ -6540,13 +6540,13 @@ void common_PlayerSpinFallRecover(Obj *o) {
             o->velY2 = 1664;
         if (o->unkA6) {
             o->rot = 0;
-            h = D_8009B698;
+            h = g_PlayerWork;
             *(u16 *)(h + 0x2C) = 47;
             if (*(u16 *)(h + 0x2E) != 47) {
                 *(u16 *)(h + 0x2C) = 47;
                 common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
-                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
             }
             o->timer = 30;
             o->substate3++;
@@ -6556,13 +6556,13 @@ void common_PlayerSpinFallRecover(Obj *o) {
             o->velY2 = 0;
             if (o->timer <= 0) {
                 o->rot = 0;
-                h = D_8009B698;
+                h = g_PlayerWork;
                 *(u16 *)(h + 0x2C) = 47;
                 if (*(u16 *)(h + 0x2E) != 47) {
                     *(u16 *)(h + 0x2C) = 47;
                     common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
-                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                    *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
                 }
                 o->timer = 30;
                 o->substate3++;
@@ -6574,13 +6574,13 @@ void common_PlayerSpinFallRecover(Obj *o) {
             o->velY2 = 0;
             if (o->timer <= 0) {
                 o->rot = 0;
-                h = D_8009B698;
+                h = g_PlayerWork;
                 *(u16 *)(h + 0x2C) = 47;
                 if (*(u16 *)(h + 0x2E) != 47) {
                     *(u16 *)(h + 0x2C) = 47;
                     common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
-                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                    *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
                 }
                 o->timer = 30;
                 o->substate3++;
@@ -6630,13 +6630,13 @@ void common_PlayerSpinFallRecover(Obj *o) {
         o->moveSpeed = 0;
         o->velX2 = 0;
         o->velY2 = 0;
-        h = D_8009B698;
+        h = g_PlayerWork;
         *(u16 *)(h + 0x2C) = 48;
         if (*(u16 *)(h + 0x2E) != 48) {
             *(u16 *)(h + 0x2C) = 48;
             common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
-            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
         }
         {
             diff = o->substate3;
@@ -6677,7 +6677,7 @@ void common_PlayerSpinFallRecover(Obj *o) {
             common_SelectStageRecoveryPoint(o, 0);
         }
         if (Anim_Tick(o)) {
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
             o->active = 1;
             o->state = 1;
             o->substate = 0;
@@ -6727,11 +6727,11 @@ void common_PlayerCountStruggleInput(Obj *o) {
         o->dirFlags &= 1;
         if (o->contactState) {
             if (o->contactState == 4 || o->contactState == 7)
-                D_8009E454->active = 1;
-            if (D_8009E454->type == 33)
-                D_8009E454->unkA7 = 0;
+                g_LinkedObj->active = 1;
+            if (g_LinkedObj->type == 33)
+                g_LinkedObj->unkA7 = 0;
             else
-                D_8009E454->scriptControl = 0;
+                g_LinkedObj->scriptControl = 0;
         }
         o->contactState = 0;
         o->unkBE = 0;
@@ -6740,40 +6740,40 @@ void common_PlayerCountStruggleInput(Obj *o) {
         o->wallFlags = 0;
         o->rot = 0;
         o->slopeAngle = 0;
-        D_8009B698[8] = 0;
-        D_8009B698[9] = 0;
-        D_8009B698[10] = 0;
+        g_PlayerWork[8] = 0;
+        g_PlayerWork[9] = 0;
+        g_PlayerWork[10] = 0;
         o->velY = 0;
-        h = D_8009B698;
+        h = g_PlayerWork;
         *(u16 *)(h + 0x2C) = 30;
         if (*(u16 *)(h + 0x2E) != 30) {
             *(u16 *)(h + 0x2C) = 30;
             common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
-            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
         }
-        D_8009B698[10] = 0;
-        D_8009B698[9] = 255;
+        g_PlayerWork[10] = 0;
+        g_PlayerWork[9] = 255;
         o->substate3 = 0;
         o->substate2++;
         if (o->actionId >= 2) {
-            D_8009C650 = D_800A547C;
-            D_8009C650->state = 2;
-            D_8009C650->substate = 2;
-            D_8009C650->substate2 = 0;
+            g_HeldObj = g_PlayerThrownObj;
+            g_HeldObj->state = 2;
+            g_HeldObj->substate = 2;
+            g_HeldObj->substate2 = 0;
         }
         CLEAR_HOLD_STATE(o);
         o->unkC7 = 1;
         o->wallFlags = 0;
         o->unkC6 = 0;
         OBJ_UNK_E3(o) = 0;
-        D_8009B698[0] = 0;
+        g_PlayerWork[0] = 0;
         /* fall through */
     case 1:
         o->slopeAngle = 0;
         o->unkB6 = 0;
         Anim_Tick(o);
-        if (--D_8009B698[9]) {
+        if (--g_PlayerWork[9]) {
             u16 pressed = sp_PadPressed;
             if (pressed) {
                 if (pressed & JP_PAD(128))
@@ -6781,26 +6781,26 @@ void common_PlayerCountStruggleInput(Obj *o) {
                 if (sp_PadPressed & JP_PAD(32))
                     o->dirFlags = 0;
                 if (sp_PadPressed & JP_PAD(240))
-                    D_8009B698[10]++;
-                if (D_8009B698[10] > 10) {
+                    g_PlayerWork[10]++;
+                if (g_PlayerWork[10] > 10) {
                     o->groundState = 2;
                     Sound_Play(2, 4);
-                    D_8009B698[10] = 0;
-                    D_8009B698[9] = 0;
+                    g_PlayerWork[10] = 0;
+                    g_PlayerWork[9] = 0;
                     o->substate2 = 3;
                     o->timer = 0;
                     o->substate3 = 1;
                 }
             }
         } else {
-            D_8009B698[10] = 0;
-            D_8009B698[9] = 255;
+            g_PlayerWork[10] = 0;
+            g_PlayerWork[9] = 255;
             o->timer = 0;
         }
         if (o->health != o->unk9A) {
             /* Publish the change before rechecking health. */
             do {
-                D_8009BCD8 = o->health;
+                g_HudHealth = o->health;
             } while (0);
             if (o->health <= 0) {
                 o->state = 2;
@@ -6811,16 +6811,16 @@ void common_PlayerCountStruggleInput(Obj *o) {
             }
             health = o->health;
             o->unk9A = health;
-            h = D_8009B698;
+            h = g_PlayerWork;
             *(u16 *)(h + 0x2C) = 16;
             if (*(u16 *)(h + 0x2E) != 16) {
                 *(u16 *)(h + 0x2C) = 16;
                 common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
-                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
             }
-            D_8009B698[10] = 0;
-            D_8009B698[9] = 255;
+            g_PlayerWork[10] = 0;
+            g_PlayerWork[9] = 255;
             Sound_Play(35, 36);
 #ifndef VERSION_JP
             Pad_StartVibration(0, 129, 129, 60);
@@ -6831,16 +6831,16 @@ void common_PlayerCountStruggleInput(Obj *o) {
     case 2:
         Anim_Tick(o);
         if (!--o->timer) {
-            u8 *idle = D_8009B698;
+            u8 *idle = g_PlayerWork;
             *(u16 *)(idle + 0x2C) = 0;
             if (*(u16 *)(idle + 0x2E) != 0) {
                 *(u16 *)(idle + 0x2C) = 0;
                 common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
-                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
             }
-            D_8009B698[10] = 0;
-            D_8009B698[9] = 0;
+            g_PlayerWork[10] = 0;
+            g_PlayerWork[9] = 0;
             o->substate2 = 1;
         }
         break;
@@ -6872,8 +6872,8 @@ void common_PlayerResetCheckOverhead(Obj *o) {
         o->velY2 = 0;
         o->rotX = 0;
         o->rotY = 0;
-        D_8009B698[8] = 0;
-        h = D_8009B698;
+        g_PlayerWork[8] = 0;
+        h = g_PlayerWork;
         *(u16 *)(h + 32) = 0;
         *(u16 *)(h + 34) = 0;
         up = 0;
@@ -6903,7 +6903,7 @@ void common_PlayerResetCheckOverhead(Obj *o) {
     } else if (o->hitFlag == 1) {
         /* Preserve the table index separately from the activity flag. */
         register s32 index asm("v1");
-        h = D_8009B698;
+        h = g_PlayerWork;
         *(u16 *)(h + 32) = 0;
         *(u16 *)(h + 34) = 0;
         h[8] = 0;
@@ -6919,7 +6919,7 @@ void common_PlayerResetCheckOverhead(Obj *o) {
         o->substate = 0;
         o->substate2 = 0;
     } else if (Coll_ProbeGroundThreePoints(o, 0, 0)) {
-        h = D_8009B698;
+        h = g_PlayerWork;
         *(u16 *)(h + 32) = 0;
         *(u16 *)(h + 34) = 0;
         h[8] = 0;
@@ -6951,12 +6951,12 @@ void common_AccelVerticalLimit40_120(Obj *o) {
     s32 value;
 
     if (!(g_PadHeld[0] & JP_PAD(16)))
-        *(u16 *)(D_8009B698 + 32) = 0;
+        *(u16 *)(g_PlayerWork + 32) = 0;
     if (!(g_PadHeld[0] & JP_PAD(64)))
-        *(u16 *)(D_8009B698 + 34) = 0;
-    if (!D_8009B698[10]) {
+        *(u16 *)(g_PlayerWork + 34) = 0;
+    if (!g_PlayerWork[10]) {
         if ((g_PadHeld[0] & JP_PAD(16)) && !Coll_ClampOrProbeCeiling(o)) {
-            h = D_8009B698;
+            h = g_PlayerWork;
             o->originZ -= *(u16 *)(h + 32) << 8;
             *(u16 *)(h + 32) += 8;
             if (*(u16 *)(h + 32) > 512)
@@ -6965,7 +6965,7 @@ void common_AccelVerticalLimit40_120(Obj *o) {
                 o->originZ = 40 << 16;
         }
         if (g_PadHeld[0] & JP_PAD(64)) {
-            h = D_8009B698;
+            h = g_PlayerWork;
             o->originZ += *(u16 *)(h + 34) << 8;
             *(u16 *)(h + 34) += 8;
             if (*(u16 *)(h + 34) > 512)
@@ -7023,7 +7023,7 @@ s32 common_ClassifyChargeLevel(void) {
         }
         break;
     }
-    if (D_8009B698[0xA]) {
+    if (g_PlayerWork[0xA]) {
         r = 4;
     }
     return r;
@@ -7033,15 +7033,15 @@ s32 common_ClassifyChargeLevel(void) {
 void common_SetChargeAnim31(Obj *o) {
     if (*(s16 *)&o->animSelect > 0x28) {
         s32 fr = (o->rotX >> 3) & 0xF;
-        *(s16 *)(D_8009B698 + 0x2C) = 0x31;
+        *(s16 *)(g_PlayerWork + 0x2C) = 0x31;
         common_SetAnimFromStatus(o);
         Anim_Step(o, fr);
     } else {
-        *(s16 *)(D_8009B698 + 0x2C) = 0x31;
+        *(s16 *)(g_PlayerWork + 0x2C) = 0x31;
         common_SetAnimFromStatus(o);
         Anim_Step(o, 0xF);
     }
-    *(s16 *)(D_8009B698 + 0x2E) = *(s16 *)(D_8009B698 + 0x2C);
+    *(s16 *)(g_PlayerWork + 0x2E) = *(s16 *)(g_PlayerWork + 0x2C);
 }
 
 /* Copy byte 0x88 into word 0x8C. */
@@ -7066,8 +7066,8 @@ void common_PlayerSwingArcUpdate(Obj *o) {
         o->contactState = 0;
         o->unkAA = 0;
         if (o->actionId == 2) {
-            D_8009C650 = *(Obj **)OBJ_PAD_E4(o);
-            D_8009B698[8] = 0;
+            g_HeldObj = *(Obj **)OBJ_PAD_E4(o);
+            g_PlayerWork[8] = 0;
             o->unkA5 = 0;
             o->substate = 14;
             o->substate2 = 0;
@@ -7076,7 +7076,7 @@ void common_PlayerSwingArcUpdate(Obj *o) {
         o->actionId = 0;
         if (o->hitFlag) {
             s32 index;
-            u8 *h = D_8009B698;
+            u8 *h = g_PlayerWork;
             *(u16 *)(h + 32) = 0;
             *(u16 *)(h + 34) = 0;
             h[8] = 0;
@@ -7131,18 +7131,18 @@ void common_PlayerSwingArcUpdate(Obj *o) {
             }
         }
         {
-            u8 *h = D_8009B698;
+            u8 *h = g_PlayerWork;
             u8 *next;
             h[8] = 0;
-            next = D_8009B698;
+            next = g_PlayerWork;
             *(u16 *)(h + 32) = 0;
             *(u16 *)(h + 34) = 0;
             next[9] = 0;
         }
-        D_8009B698[10] = 0;
-        *(s16 *)(D_8009B698 + 12) = 0;
-        *(s16 *)(D_8009B698 + 2) = 0;
-        *(s16 *)(D_8009B698 + 14) = 0;
+        g_PlayerWork[10] = 0;
+        *(s16 *)(g_PlayerWork + 12) = 0;
+        *(s16 *)(g_PlayerWork + 2) = 0;
+        *(s16 *)(g_PlayerWork + 14) = 0;
         o->velX = 0;
         o->velY = 0;
         o->slopeAngle = 0;
@@ -7151,30 +7151,30 @@ void common_PlayerSwingArcUpdate(Obj *o) {
         o->rot = 0;
         o->wallFlags = 0;
         Sound_Play2(38, 127);
-        h = D_8009B698;
+        h = g_PlayerWork;
         *(u16 *)(h + 0x2C) = 49;
         if (*(u16 *)(h + 0x2E) != 49) {
             *(u16 *)(h + 0x2C) = 49;
             common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
-            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
         }
-        D_8009B698[9] = D_8009B698[7] & 1;
+        g_PlayerWork[9] = g_PlayerWork[7] & 1;
         o->rotX = o->dirFlags & 1 ? 256 - o->unk7A : o->unk7A;
         o->originZ = *(s16 *)&o->animSelect * 65536;
-        o->dirFlags = D_8009B698[9];
+        o->dirFlags = g_PlayerWork[9];
         o->timer = 0;
         o->velX = o->xRef->h.i;
         o->velY = o->y.h.i;
         o->substate2++;
         if (!o->moveSpeed) {
-            h = D_8009B698;
+            h = g_PlayerWork;
             *(u16 *)(h + 0x2C) = 52;
             if (*(u16 *)(h + 0x2E) != 52) {
                 *(u16 *)(h + 0x2C) = 52;
                 common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
-                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
             }
             o->substate2 = 2;
             break;
@@ -7234,7 +7234,7 @@ void common_PlayerSwingArcUpdate(Obj *o) {
         else
             o->dirFlags = 0;
         {
-            u8 *h = D_8009B698;
+            u8 *h = g_PlayerWork;
             if (!h[10]) {
                 clear = 0;
                 o->rotY = Math_CosScale2(*(u8 *)&o->rotX, D_801145B8[o->moveSpeed][0]);
@@ -7249,17 +7249,17 @@ void common_PlayerSwingArcUpdate(Obj *o) {
                     clear++;
 #endif
                 if (!clear) {
-                    D_8009B698[10] = 1;
+                    g_PlayerWork[10] = 1;
                     if ((u8)(*(u8 *)&o->rotX - 64) < 128) {
-                        *(s16 *)(D_8009B698 + 12) = (256 - *(u8 *)&o->rotX) & 255;
+                        *(s16 *)(g_PlayerWork + 12) = (256 - *(u8 *)&o->rotX) & 255;
                         o->rotX = *(u8 *)&o->rotX;
-                        D_8009B698[9] = 0;
+                        g_PlayerWork[9] = 0;
                     } else {
-                        *(s16 *)(D_8009B698 + 12) = (u8)-*(u8 *)&o->rotX;
+                        *(s16 *)(g_PlayerWork + 12) = (u8)-*(u8 *)&o->rotX;
                         o->rotX = *(u8 *)&o->rotX;
-                        D_8009B698[9] = 1;
+                        g_PlayerWork[9] = 1;
                     }
-                    if (*(s16 *)(D_8009B698 + 12) < o->rotX)
+                    if (*(s16 *)(g_PlayerWork + 12) < o->rotX)
                         o->rotX |= 256;
                 }
         } else if (h[9]) {
@@ -7273,30 +7273,30 @@ void common_PlayerSwingArcUpdate(Obj *o) {
         o->rot = *(u8 *)&o->rotY;
         if (*(s16 *)&o->animSelect > 0x28) {
             s32 fr = (o->rotX >> 3) & 0xF;
-            *(s16 *)(D_8009B698 + 0x2C) = 0x31;
+            *(s16 *)(g_PlayerWork + 0x2C) = 0x31;
             common_SetAnimFromStatus(o);
             Anim_Step(o, fr);
         } else {
-            *(s16 *)(D_8009B698 + 0x2C) = 0x31;
+            *(s16 *)(g_PlayerWork + 0x2C) = 0x31;
             common_SetAnimFromStatus(o);
             Anim_Step(o, 0xF);
         }
         {
             /* Keep the status pointer in v1 until the animation id is stored. */
-            register u8 *status asm("v1") = D_8009B698;
+            register u8 *status asm("v1") = g_PlayerWork;
             do {
                 *(u16 *)(status + 46) = *(u16 *)(status + 44);
             } while (0);
         }
         common_AccelVerticalLimit40_120(o);
         if (!o->moveSpeed) {
-            h = D_8009B698;
+            h = g_PlayerWork;
             *(u16 *)(h + 0x2C) = 52;
             if (*(u16 *)(h + 0x2E) != 52) {
                 *(u16 *)(h + 0x2C) = 52;
                 common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
-                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
             }
             o->substate2++;
         }
@@ -7408,7 +7408,7 @@ void common_LookupLaunchSpeedByAngle(Obj *o) {
                 o->velY2 = -2048;
             }
         }
-        h = D_8009B698;
+        h = g_PlayerWork;
         *(s16 *)(h + 0x20) = 10;
         o->moveSpeed = 0;
         o->unkB6 = 0;
@@ -7417,7 +7417,7 @@ void common_LookupLaunchSpeedByAngle(Obj *o) {
             *(u16 *)(h + 0x2C) = 8;
             common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
-            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
         }
         Sound_Play(2, 4);
         o->substate = 2;
@@ -7429,26 +7429,26 @@ void common_LookupLaunchSpeedByAngle(Obj *o) {
 void common_ReleaseAndResetAction(Obj *o) {
     o->groundState = 1;
     if (o->actionId >= 2) {
-        D_8009C650 = D_800A547C;
-        D_8009C650->state = 2;
-        D_8009C650->substate = 2;
-        D_8009C650->substate2 = 0;
+        g_HeldObj = g_PlayerThrownObj;
+        g_HeldObj->state = 2;
+        g_HeldObj->substate = 2;
+        g_HeldObj->substate2 = 0;
     }
     CLEAR_HOLD_STATE(o);
     o->unkC7 = 1;
     o->wallFlags = 0;
     o->unkC6 = 0;
     OBJ_UNK_E3(o) = 0;
-    D_8009B698[0] = 0;
+    g_PlayerWork[0] = 0;
     o->rot = 0;
     if (o->contactState) {
-        D_8009E454->scriptControl = 0;
+        g_LinkedObj->scriptControl = 0;
     }
     o->contactState = 0;
     o->unkAA = 0;
     o->unkA7 = 0;
     o->slopeAngle = 0;
-    D_8009B698[8] = 0;
+    g_PlayerWork[8] = 0;
     o->depth = -8;
     o->unkA4 = 0;
     o->hitFlag = 0;
@@ -7465,7 +7465,7 @@ void common_SyncHealthOrGameOver(Obj *o) {
     if (((u8 *)&sp_WorkMatrix)[0x1A4] == 0 && o->unk9A != o->health) {
 #endif
         o->unk9A = o->health;
-        D_8009B698[8] = 1;
+        g_PlayerWork[8] = 1;
         g_GameState.unk38 = o->health;
         if (o->health <= 0) {
             g_GameState.eventLock = 1;
@@ -7480,7 +7480,7 @@ void common_SyncHealthOrGameOver(Obj *o) {
 /* Record the height limit and clamp Y or report a crossing beyond the margin. */
 s32 common_ClampOrCheckHeightLimit(Obj *o) {
     s32 result = 0;
-    if (D_8009C62B & 0x40) {
+    if (g_EvilPigsDefeated & 0x40) {
         if (o->y.h.i > -140) {
             result = 1;
             o->unk56 = -140;
@@ -7515,7 +7515,7 @@ s32 common_StartFastFallResponse(Obj *o) {
         return 0;
     if (o->velY2 < 1664)
         return 0;
-    D_8009B698[8] = 0;
+    g_PlayerWork[8] = 0;
 #ifndef VERSION_JP
     o->unkD1 = 0;
 #endif
@@ -7532,7 +7532,7 @@ s32 common_StartFastFallResponse(Obj *o) {
         /* Keep the height result and the switch operand separate. */
         register s32 result asm("a1") = 0;
         register s32 mode asm("v1");
-        if (D_8009C62B & 0x40) {
+        if (g_EvilPigsDefeated & 0x40) {
             if (o->y.h.i > -140) {
                 result = 1;
                 o->unk56 = -140;
@@ -7610,23 +7610,23 @@ void common_PlayerKnockbackAirSpin(Obj *o) {
         o->velY2 = 0;
 #ifndef VERSION_JP
         if (o->unkD1 == 1) {
-            h = D_8009B698;
+            h = g_PlayerWork;
             *(u16 *)(h + 0x2C) = 87;
             if (*(u16 *)(h + 0x2E) != 87) {
                 *(u16 *)(h + 0x2C) = 87;
                 common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
-                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
             }
         } else {
 #endif
-            h = D_8009B698;
+            h = g_PlayerWork;
             *(u16 *)(h + 0x2C) = 16;
             if (*(u16 *)(h + 0x2E) != 16) {
                 *(u16 *)(h + 0x2C) = 16;
                 common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
-                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
             }
 #ifndef VERSION_JP
         }
@@ -7643,23 +7643,23 @@ void common_PlayerKnockbackAirSpin(Obj *o) {
             o->rot = 0;
             #ifndef VERSION_JP
             if (o->unkD1 == 1) {
-                h = D_8009B698;
+                h = g_PlayerWork;
                 *(u16 *)(h + 0x2C) = 85;
                 if (*(u16 *)(h + 0x2E) != 85) {
                     *(u16 *)(h + 0x2C) = 85;
                     common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
-                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                    *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
                 }
             } else {
 #endif
-                h = D_8009B698;
+                h = g_PlayerWork;
                 *(u16 *)(h + 0x2C) = 59;
                 if (*(u16 *)(h + 0x2E) != 59) {
                     *(u16 *)(h + 0x2C) = 59;
                     common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
-                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                    *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
                 }
 #ifndef VERSION_JP
             }
@@ -7675,22 +7675,22 @@ void common_PlayerKnockbackAirSpin(Obj *o) {
             if (!o->timer) {
                 o->rot = 0;
                 if (o->unkD1 == 1) {
-                    h = D_8009B698;
+                    h = g_PlayerWork;
                     *(u16 *)(h + 0x2C) = 85;
                     if (*(u16 *)(h + 0x2E) != 85) {
                         *(u16 *)(h + 0x2C) = 85;
                         common_SetAnimFromStatus(o);
                         Anim_Step(o, 0);
-                        *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                        *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
                     }
                 } else {
-                    h = D_8009B698;
+                    h = g_PlayerWork;
                     *(u16 *)(h + 0x2C) = 59;
                     if (*(u16 *)(h + 0x2E) != 59) {
                         *(u16 *)(h + 0x2C) = 59;
                         common_SetAnimFromStatus(o);
                         Anim_Step(o, 0);
-                        *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                        *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
                     }
                 }
                 o->timer = 10;
@@ -7711,23 +7711,23 @@ void common_PlayerKnockbackAirSpin(Obj *o) {
                 o->rot = 0;
 #ifndef VERSION_JP
                 if (o->unkD1 == 1) {
-                    h = D_8009B698;
+                    h = g_PlayerWork;
                     *(u16 *)(h + 0x2C) = 85;
                     if (*(u16 *)(h + 0x2E) != 85) {
                         *(u16 *)(h + 0x2C) = 85;
                         common_SetAnimFromStatus(o);
                         Anim_Step(o, 0);
-                        *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                        *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
                     }
                 } else {
 #endif
-                    h = D_8009B698;
+                    h = g_PlayerWork;
                     *(u16 *)(h + 0x2C) = 59;
                     if (*(u16 *)(h + 0x2E) != 59) {
                         *(u16 *)(h + 0x2C) = 59;
                         common_SetAnimFromStatus(o);
                         Anim_Step(o, 0);
-                        *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                        *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
                     }
 #ifndef VERSION_JP
                 }
@@ -7743,7 +7743,7 @@ void common_PlayerKnockbackAirSpin(Obj *o) {
                 o->unkAD = 1;
                 o->velY2 += 0x223;
                 o->y.w += o->velY2 * 256;
-                *(u16 *)(D_8009B698 + 0x20) = 0x21;
+                *(u16 *)(g_PlayerWork + 0x20) = 0x21;
                 if (o->velY2 >= 0x447) {
 #ifndef VERSION_JP
                     o->padCD[0] = 0;
@@ -7784,7 +7784,7 @@ void common_PlayerKnockbackAirSpin(Obj *o) {
                 o->unkAD = 1;
                 o->velY2 += 0x223;
                 o->y.w += o->velY2 * 256;
-                *(u16 *)(D_8009B698 + 0x20) = 0x21;
+                *(u16 *)(g_PlayerWork + 0x20) = 0x21;
                 if (o->velY2 >= 0x447) {
 #ifndef VERSION_JP
                     o->padCD[0] = 0;
@@ -7845,7 +7845,7 @@ void common_PlayerKnockbackAirSpin(Obj *o) {
                 o->unkAD = 1;
                 o->velY2 += 0x223;
                 o->y.w += o->velY2 * 256;
-                *(u16 *)(D_8009B698 + 0x20) = 0x21;
+                *(u16 *)(g_PlayerWork + 0x20) = 0x21;
                 if (o->velY2 >= 0x447) {
 #ifndef VERSION_JP
                     o->padCD[0] = 0;
@@ -7867,35 +7867,35 @@ void common_PlayerKnockbackAirSpin(Obj *o) {
             o->moveSpeed = 0;
             o->velX2 = 0;
             o->velY2 = 0;
-            h = D_8009B698;
+            h = g_PlayerWork;
             *(u16 *)(h + 0x2C) = 61;
             if (*(u16 *)(h + 0x2E) != 61) {
                 *(u16 *)(h + 0x2C) = 61;
                 common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
-                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
             }
             o->substate3++;
         } else {
 #ifndef VERSION_JP
             if (o->unkD1 == 1) {
-                h = D_8009B698;
+                h = g_PlayerWork;
                 *(u16 *)(h + 0x2C) = 86;
                 if (*(u16 *)(h + 0x2E) != 86) {
                     *(u16 *)(h + 0x2C) = 86;
                     common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
-                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                    *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
                 }
             } else {
 #endif
-                h = D_8009B698;
+                h = g_PlayerWork;
                 *(u16 *)(h + 0x2C) = 60;
                 if (*(u16 *)(h + 0x2E) != 60) {
                     *(u16 *)(h + 0x2C) = 60;
                     common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
-                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                    *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
                 }
 #ifndef VERSION_JP
             }
@@ -7953,7 +7953,7 @@ void common_PlayerKnockbackAirSpin(Obj *o) {
             if ((s16)common_StartFastFallResponse(o))
                 break;
             if (Anim_Tick(o)) {
-                D_8009B698[8] = 0;
+                g_PlayerWork[8] = 0;
                 o->active = 3;
                 *(volatile s16 *)&OBJ_UNK_E0(o) = 140;
 #ifndef VERSION_JP
@@ -7968,7 +7968,7 @@ void common_PlayerKnockbackAirSpin(Obj *o) {
                 } else if ((*(s32 *)&g_Stage & 0x3FFFF) == 0x3000A) {
                     register s32 result asm("a0") = 0;
                     register s32 mode asm("v1");
-                    if (D_8009C62B & 0x40) {
+                    if (g_EvilPigsDefeated & 0x40) {
                         if (o->y.h.i > -140) {
                             result = 1;
                             o->unk56 = -140;
@@ -8027,7 +8027,7 @@ void common_PlayerKnockbackAirSpin(Obj *o) {
                 o->unkAD = 1;
                 o->velY2 += 0x223;
                 o->y.w += o->velY2 * 256;
-                *(u16 *)(D_8009B698 + 0x20) = 0x21;
+                *(u16 *)(g_PlayerWork + 0x20) = 0x21;
                 if (o->velY2 >= 0x447) {
 #ifndef VERSION_JP
                     o->padCD[0] = 0;
@@ -8097,7 +8097,7 @@ void common_PlayerKnockbackAirSpin(Obj *o) {
                 o->unkAD = 1;
                 o->velY2 += 0x223;
                 o->y.w += o->velY2 * 256;
-                *(u16 *)(D_8009B698 + 0x20) = 0x21;
+                *(u16 *)(g_PlayerWork + 0x20) = 0x21;
                 if (o->velY2 >= 0x447) {
 #ifndef VERSION_JP
                     o->padCD[0] = 0;
@@ -8116,11 +8116,11 @@ void common_PlayerKnockbackAirSpin(Obj *o) {
         }
         if (--o->timer == 0) {
             u8 *p;
-            /* Keep the D_8009C619 address in a0 and use scalar pointer loads so D_8009C26E stays ordered first. */
-            do { p = &D_8009BCA8 + 0x971; } while (0);
+            /* Keep the g_MushroomEffect address in a0 and use scalar pointer loads so D_8009C26E stays ordered first. */
+            do { p = &g_ItemUseActive + 0x971; } while (0);
             *p = 0;
             D_8009C26E = 0;
-            if (*(u16 *)(&D_8009BCA8 + 0x20) != 10 || *(u16 *)(&D_8009BCA8 + 0x22) != 0)
+            if (*(u16 *)(&g_ItemUseActive + 0x20) != 10 || *(u16 *)(&g_ItemUseActive + 0x22) != 0)
                 g_GameState.unk0 = 2;
             o->substate3++;
         }
@@ -8168,7 +8168,7 @@ void common_PlayerKnockbackAirSpin(Obj *o) {
                 o->unkAD = 1;
                 o->velY2 += 0x223;
                 o->y.w += o->velY2 * 256;
-                *(u16 *)(D_8009B698 + 0x20) = 0x21;
+                *(u16 *)(g_PlayerWork + 0x20) = 0x21;
                 if (o->velY2 >= 0x447) {
 #ifndef VERSION_JP
                     o->padCD[0] = 0;
@@ -8206,11 +8206,11 @@ void common_PlayerDamageKnockback(Obj *o) {
         o->rot = 0;
         if (o->contactState) {
             if (o->contactState == 4 || o->contactState == 7)
-                D_8009E454->active = 1;
-            if (D_8009E454->type == 33)
-                D_8009E454->unkA7 = 0;
+                g_LinkedObj->active = 1;
+            if (g_LinkedObj->type == 33)
+                g_LinkedObj->unkA7 = 0;
             else
-                D_8009E454->scriptControl = 0;
+                g_LinkedObj->scriptControl = 0;
         }
         o->contactState = 0;
         o->unkAA = 0;
@@ -8219,19 +8219,19 @@ void common_PlayerDamageKnockback(Obj *o) {
         o->unkA2 = 0;
         o->unkA3 = 0;
         o->slopeAngle = 0;
-        D_8009B698[8] = 0;
+        g_PlayerWork[8] = 0;
         if (o->actionId >= 2) {
-            D_8009C650 = D_800A547C;
-            D_8009C650->state = 2;
-            D_8009C650->substate = 2;
-            D_8009C650->substate2 = 0;
+            g_HeldObj = g_PlayerThrownObj;
+            g_HeldObj->state = 2;
+            g_HeldObj->substate = 2;
+            g_HeldObj->substate2 = 0;
         }
         CLEAR_HOLD_STATE(o);
         o->unkC7 = 1;
         o->wallFlags = 0;
         o->unkC6 = 0;
         OBJ_UNK_E3(o) = 0;
-        D_8009B698[0] = 0;
+        g_PlayerWork[0] = 0;
         o->pad9F[2] = 0;
         o->depth = -8;
 #ifdef VERSION_JP
@@ -8240,30 +8240,30 @@ void common_PlayerDamageKnockback(Obj *o) {
         if (!sp_ContactBlocked && o->unk9A != o->health) {
 #endif
             o->unk9A = o->health;
-            D_8009B698[8] = 1;
+            g_PlayerWork[8] = 1;
             do {
-                D_8009BCD8 = o->health;
+                g_HudHealth = o->health;
             } while (0);
             if (o->health <= 0) {
-                D_8009BCAA = 1;
+                g_EventLocked = 1;
                 g_GameState.unk0 = 1;
                 Seq_PrepareStage(0);
                 Seq_PlaySecondary(3);
             }
         }
-        D_8009B698[8] = g_GameState.unk0;
+        g_PlayerWork[8] = g_GameState.unk0;
         o->unkA4 = 0;
         o->hitFlag = 0;
         o->velY = 0;
         o->moveTable = D_80077244;
 #ifdef VERSION_JP
-        h = D_8009B698;
+        h = g_PlayerWork;
         *(u16 *)(h + 0x2C) = 57;
         if (*(u16 *)(h + 0x2E) != 57) {
             *(u16 *)(h + 0x2C) = 57;
             common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
-            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
         }
         o->y.w += o->velY2 * 256;
         if (o->active != 1)
@@ -8273,7 +8273,7 @@ void common_PlayerDamageKnockback(Obj *o) {
         o->substate2++;
         break;
     case 2:
-        if (!D_8009B698[8])
+        if (!g_PlayerWork[8])
             o->inView = sp_FrameCount & 1;
         Anim_Tick(o);
         if (!o->hitFlag && !(o->dirFlags & 2))
@@ -8283,25 +8283,25 @@ void common_PlayerDamageKnockback(Obj *o) {
         o->velY2 += 64;
         o->y.w += o->velY2 * 256;
         if (o->velY2 > 0) {
-            h = D_8009B698;
+            h = g_PlayerWork;
             *(u16 *)(h + 0x2C) = 58;
             if (*(u16 *)(h + 0x2E) != 58) {
                 *(u16 *)(h + 0x2C) = 58;
                 common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
-                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
             }
             o->groundState = 2;
             o->substate2++;
         }
         if (Coll_ClampOrProbeCeiling(o)) {
-            h = D_8009B698;
+            h = g_PlayerWork;
             *(u16 *)(h + 0x2C) = 58;
             if (*(u16 *)(h + 0x2E) != 58) {
                 *(u16 *)(h + 0x2C) = 58;
                 common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
-                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
             }
             o->groundState = 2;
             o->velY2 = 0;
@@ -8309,7 +8309,7 @@ void common_PlayerDamageKnockback(Obj *o) {
         }
         break;
     case 3:
-        if (!D_8009B698[8])
+        if (!g_PlayerWork[8])
             o->inView = sp_FrameCount & 1;
         Anim_Tick(o);
         if (!o->hitFlag && !(o->dirFlags & 2))
@@ -8321,13 +8321,13 @@ void common_PlayerDamageKnockback(Obj *o) {
         if ((s16)common_StartFastFallResponse(o))
             break;
         if (o->hitFlag == 1 || Coll_ProbeGroundThreePoints(o, 0, 0)) {
-            h = D_8009B698;
+            h = g_PlayerWork;
             *(u16 *)(h + 0x2C) = 59;
             if (*(u16 *)(h + 0x2E) != 59) {
                 *(u16 *)(h + 0x2C) = 59;
                 common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
-                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
             }
             o->state = 2;
             o->substate = 0;
@@ -8336,13 +8336,13 @@ void common_PlayerDamageKnockback(Obj *o) {
         }
         break;
     case 4:
-        if (!D_8009B698[8])
+        if (!g_PlayerWork[8])
             o->inView = sp_FrameCount & 1;
         common_PlayerKnockbackAirSpin(o);
         break;
 #else
         o->timer = 0;
-        h = D_8009B698;
+        h = g_PlayerWork;
         *(u16 *)(h + 0x2E) = 255;
         switch (o->unkD1) {
         case 1:
@@ -8351,7 +8351,7 @@ void common_PlayerDamageKnockback(Obj *o) {
                 *(u16 *)(h + 0x2C) = 83;
                 common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
-                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
             }
             Effect_SpawnPlayerAuraWithMode(9, 0, 0);
             break;
@@ -8361,18 +8361,18 @@ void common_PlayerDamageKnockback(Obj *o) {
                 *(u16 *)(h + 0x2C) = 80;
                 common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
-                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
             }
             o->timer = 60;
             break;
         default:
-            h = D_8009B698;
+            h = g_PlayerWork;
             *(u16 *)(h + 0x2C) = 57;
             if (*(u16 *)(h + 0x2E) != 57) {
                 *(u16 *)(h + 0x2C) = 57;
                 common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
-                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
             }
             break;
         }
@@ -8390,19 +8390,19 @@ void common_PlayerDamageKnockback(Obj *o) {
             Anim_Tick(o);
             if (--o->timer > 0)
                 break;
-            h = D_8009B698;
+            h = g_PlayerWork;
             *(u16 *)(h + 0x2C) = 57;
             if (*(u16 *)(h + 0x2E) != 57) {
                 *(u16 *)(h + 0x2C) = 57;
                 common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
-                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
             }
         }
         o->substate2++;
         break;
     case 3:
-        if (!o->unkD1 && !D_8009B698[8])
+        if (!o->unkD1 && !g_PlayerWork[8])
             o->inView = sp_FrameCount & 1;
         Anim_Tick(o);
         if (!o->hitFlag && !(o->dirFlags & 2))
@@ -8413,22 +8413,22 @@ void common_PlayerDamageKnockback(Obj *o) {
         o->y.w += o->velY2 * 256;
         if (o->velY2 > 0) {
             if (o->unkD1 == 1) {
-                h = D_8009B698;
+                h = g_PlayerWork;
                 *(u16 *)(h + 0x2C) = 84;
                 if (*(u16 *)(h + 0x2E) != 84) {
                     *(u16 *)(h + 0x2C) = 84;
                     common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
-                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                    *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
                 }
             } else {
-                h = D_8009B698;
+                h = g_PlayerWork;
                 *(u16 *)(h + 0x2C) = 58;
                 if (*(u16 *)(h + 0x2E) != 58) {
                     *(u16 *)(h + 0x2C) = 58;
                     common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
-                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                    *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
                 }
             }
             o->groundState = 2;
@@ -8436,22 +8436,22 @@ void common_PlayerDamageKnockback(Obj *o) {
         }
         if (Coll_ClampOrProbeCeiling(o)) {
             if (o->unkD1 == 1) {
-                h = D_8009B698;
+                h = g_PlayerWork;
                 *(u16 *)(h + 0x2C) = 84;
                 if (*(u16 *)(h + 0x2E) != 84) {
                     *(u16 *)(h + 0x2C) = 84;
                     common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
-                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                    *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
                 }
             } else {
-                h = D_8009B698;
+                h = g_PlayerWork;
                 *(u16 *)(h + 0x2C) = 58;
                 if (*(u16 *)(h + 0x2E) != 58) {
                     *(u16 *)(h + 0x2C) = 58;
                     common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
-                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                    *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
                 }
             }
             o->groundState = 2;
@@ -8460,7 +8460,7 @@ void common_PlayerDamageKnockback(Obj *o) {
         }
         break;
     case 4:
-        if (!o->unkD1 && !D_8009B698[8])
+        if (!o->unkD1 && !g_PlayerWork[8])
             o->inView = sp_FrameCount & 1;
         Anim_Tick(o);
         if (!o->hitFlag && !(o->dirFlags & 2))
@@ -8473,22 +8473,22 @@ void common_PlayerDamageKnockback(Obj *o) {
             break;
         if (o->hitFlag == 1 || Coll_ProbeGroundThreePoints(o, 0, 0)) {
             if (o->unkD1 == 1) {
-                h = D_8009B698;
+                h = g_PlayerWork;
                 *(u16 *)(h + 0x2C) = 85;
                 if (*(u16 *)(h + 0x2E) != 85) {
                     *(u16 *)(h + 0x2C) = 85;
                     common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
-                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                    *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
                 }
             } else {
-                h = D_8009B698;
+                h = g_PlayerWork;
                 *(u16 *)(h + 0x2C) = 59;
                 if (*(u16 *)(h + 0x2E) != 59) {
                     *(u16 *)(h + 0x2C) = 59;
                     common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
-                    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                    *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
                 }
             }
             o->state = 2;
@@ -8498,7 +8498,7 @@ void common_PlayerDamageKnockback(Obj *o) {
         }
         break;
     case 5:
-        if (!o->unkD1 && !D_8009B698[8])
+        if (!o->unkD1 && !g_PlayerWork[8])
             o->inView = sp_FrameCount & 1;
         common_PlayerKnockbackAirSpin(o);
         break;
@@ -8517,18 +8517,18 @@ void common_PlayerHurtFallSequence(Obj *o) {
         o->unkAA = 0;
         o->unkA7 = 0;
         if (o->actionId >= 2) {
-            D_8009C650 = D_800A547C;
-            D_8009C650->state = 2;
-            D_8009C650->substate = 2;
-            D_8009C650->substate2 = 0;
+            g_HeldObj = g_PlayerThrownObj;
+            g_HeldObj->state = 2;
+            g_HeldObj->substate = 2;
+            g_HeldObj->substate2 = 0;
         }
         CLEAR_HOLD_STATE(o);
         o->unkC7 = 1;
         o->wallFlags = 0;
         o->unkC6 = 0;
         OBJ_UNK_E3(o) = 0;
-        D_8009B698[0] = 0;
-        D_8009B698[8] = 0;
+        g_PlayerWork[0] = 0;
+        g_PlayerWork[8] = 0;
         o->padC3 = 0;
 #ifdef VERSION_JP
         if (o->unk9A != o->health) {
@@ -8536,27 +8536,27 @@ void common_PlayerHurtFallSequence(Obj *o) {
         if (!sp_ContactBlocked && o->unk9A != o->health) {
 #endif
             o->unk9A = o->health;
-            D_8009B698[8] = 1;
+            g_PlayerWork[8] = 1;
             /* Publish health before reading it back for the state change. */
             do {
-                D_8009BCD8 = o->health;
+                g_HudHealth = o->health;
             } while (0);
             if (o->health <= 0) {
-                D_8009BCAA = 1;
+                g_EventLocked = 1;
                 g_GameState.unk0 = 1;
                 Seq_PrepareStage(0);
                 Seq_PlaySecondary(3);
             }
         }
-        D_8009B698[8] = g_GameState.unk0;
+        g_PlayerWork[8] = g_GameState.unk0;
         o->dirFlags &= 1;
         if (o->contactState) {
             if (o->contactState == 4 || o->contactState == 7)
-                D_8009E454->active = 1;
-            if (D_8009E454->type == 33)
-                D_8009E454->unkA7 = 0;
+                g_LinkedObj->active = 1;
+            if (g_LinkedObj->type == 33)
+                g_LinkedObj->unkA7 = 0;
             else
-                D_8009E454->scriptControl = 0;
+                g_LinkedObj->scriptControl = 0;
         }
         o->pad9F[2] = 0;
         o->depth = -8;
@@ -8565,13 +8565,13 @@ void common_PlayerHurtFallSequence(Obj *o) {
         o->hitFlag = 0;
         o->velY2 = 0;
         o->velY = 0;
-        h = D_8009B698;
+        h = g_PlayerWork;
         *(u16 *)(h + 0x2C) = 30;
         if (*(u16 *)(h + 0x2E) != 30) {
             *(u16 *)(h + 0x2C) = 30;
             common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
-            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
         }
         o->substate2 = 1;
         Effect_Spawn(3, o->x.h.i, o->y.h.i, o->z.h.i);
@@ -8581,15 +8581,15 @@ void common_PlayerHurtFallSequence(Obj *o) {
 #endif
         /* fall through */
     case 1:
-        if (!D_8009B698[8])
+        if (!g_PlayerWork[8])
             o->inView = sp_FrameCount & 1;
-        h = D_8009B698;
+        h = g_PlayerWork;
         *(u16 *)(h + 0x2C) = 30;
         if (*(u16 *)(h + 0x2E) != 30) {
             *(u16 *)(h + 0x2C) = 30;
             common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
-            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
         }
         Anim_Tick(o);
         break;
@@ -8608,7 +8608,7 @@ void common_PlayerHurtFallSequence(Obj *o) {
         }
         /* fall through */
     case 3:
-        if (!D_8009B698[8])
+        if (!g_PlayerWork[8])
             o->inView = sp_FrameCount & 1;
         o->xRef->w += g_GameState.windX * 256;
         o->y.w += g_GameState.windY * 256;
@@ -8630,7 +8630,7 @@ void common_PlayerHurtFallSequence(Obj *o) {
         }
         break;
     case 4:
-        if (!D_8009B698[8])
+        if (!g_PlayerWork[8])
             o->inView = sp_FrameCount & 1;
         o->xRef->w += g_GameState.windX * 256;
         o->y.w += g_GameState.windY * 256;
@@ -8650,7 +8650,7 @@ void common_PlayerHurtFallSequence(Obj *o) {
         }
         break;
     case 5:
-        if (!D_8009B698[8])
+        if (!g_PlayerWork[8])
             o->inView = sp_FrameCount & 1;
         common_PlayerKnockbackAirSpin(o);
         break;
@@ -8680,17 +8680,17 @@ void common_PlayerFallRespawn(Obj *o) {
     case 0:
         o->timer = 0x40;
         o->depth = -8;
-        *(s16 *)(D_8009B698 + 0xE) = (o->dirFlags & 1) ? 0x10 : -0x10;
+        *(s16 *)(g_PlayerWork + 0xE) = (o->dirFlags & 1) ? 0x10 : -0x10;
         o->rotY = 0x400;
         o->rot = 0;
         if (o->contactState) {
             if (o->contactState == 4 || o->contactState == 7) {
-                D_8009E454->active = 1;
+                g_LinkedObj->active = 1;
             }
-            if (D_8009E454->type == 0x21) {
-                D_8009E454->unkA7 = 0;
+            if (g_LinkedObj->type == 0x21) {
+                g_LinkedObj->unkA7 = 0;
             } else {
-                D_8009E454->scriptControl = 0;
+                g_LinkedObj->scriptControl = 0;
             }
         }
         o->unkAA = 0;
@@ -8699,17 +8699,17 @@ void common_PlayerFallRespawn(Obj *o) {
         o->unkA4 = 0;
         o->slopeAngle = 0;
         if (o->actionId >= 2) {
-            D_8009C650 = D_800A547C;
-            D_8009C650->state = 2;
-            D_8009C650->substate = 2;
-            D_8009C650->substate2 = 0;
+            g_HeldObj = g_PlayerThrownObj;
+            g_HeldObj->state = 2;
+            g_HeldObj->substate = 2;
+            g_HeldObj->substate2 = 0;
         }
         CLEAR_HOLD_STATE(o);
         o->unkC7 = 1;
         o->wallFlags = 0;
         o->unkC6 = 0;
         OBJ_UNK_E3(o) = 0;
-        D_8009B698[0] = 0;
+        g_PlayerWork[0] = 0;
         o->active = 4;
         o->velY2 = -0x800;
         o->wallFlags = 0;
@@ -8721,7 +8721,7 @@ void common_PlayerFallRespawn(Obj *o) {
         o->velY = 0;
         {
             /* GCC allocates unk2E/unkEE/unk40->h.i/y.h.i/vy to different caller-saved regs,
-               reordering the velocity loads and hoisting D_8009B698. */
+               reordering the velocity loads and hoisting g_PlayerWork. */
             register u16 flags asm("v1") = o->dirFlags;
             flags &= 1;
             o->dirFlags = flags;
@@ -8740,8 +8740,8 @@ void common_PlayerFallRespawn(Obj *o) {
             register s32 vy asm("v1") = (((ObjPosSave *)o)->unkF2 - py) * 4;
             o->velY = vy;
         }
-        *(u16 *)(D_8009B698 + 0x2C) = 0x10;
-        *(u16 *)(D_8009B698 + 0x2E) = 0x10;
+        *(u16 *)(g_PlayerWork + 0x2C) = 0x10;
+        *(u16 *)(g_PlayerWork + 0x2E) = 0x10;
         o->anim = D_80010B64;
         Anim_Step(o, 0);
         Effect_Spawn(3, o->x.h.i, o->y.h.i, o->z.h.i);
@@ -8753,7 +8753,7 @@ void common_PlayerFallRespawn(Obj *o) {
         break;
     case 1:
         o->rot = *(u8 *)&o->rotY;
-        o->rotY += *(s16 *)(D_8009B698 + 0xE);
+        o->rotY += *(s16 *)(g_PlayerWork + 0xE);
         Obj_ApplyVelocity(o);
         o->y.w += o->velY2 * 256;
         o->velY2 += 0x40;
@@ -8766,7 +8766,7 @@ void common_PlayerFallRespawn(Obj *o) {
             Anim_Step(o, 0);
         }
         if (o->timer == 0) {
-            hud = D_8009B698;
+            hud = g_PlayerWork;
             *(s16 *)(hud + 0xE) = 0;
             o->xRef->w = ((ObjPosSave32 *)o)->unkEC;
             o->y.w = ((ObjPosSave32 *)o)->unkF0;
@@ -8779,7 +8779,7 @@ void common_PlayerFallRespawn(Obj *o) {
             }
             o->active = 3;
             if (g_GameState.unk0) {
-                D_8009B698[8] = 0;
+                g_PlayerWork[8] = 0;
 #ifdef VERSION_JP
                 o->timer = 60;
 #else
@@ -8789,7 +8789,7 @@ void common_PlayerFallRespawn(Obj *o) {
 #ifdef VERSION_JP
             } else {
                 u8 ang;
-                D_8009B698[8] = 0;
+                g_PlayerWork[8] = 0;
                 ang = D_80114638[o->slopeAngle];
                 o->state = 1;
                 o->substate = 0;
@@ -8816,18 +8816,18 @@ void common_PlayerFallRespawn(Obj *o) {
         break;
     case 2:
         o->unkC7 = 1;
-        *(u16 *)(D_8009B698 + 0x2C) = 0x3C;
+        *(u16 *)(g_PlayerWork + 0x2C) = 0x3C;
         table = D_800E7764;
-        o->anim = table.animation[*(u16 *)(D_8009B698 + 0x2C)];
+        o->anim = table.animation[*(u16 *)(g_PlayerWork + 0x2C)];
         Anim_Step(o, 1);
         if (--o->timer == 0) {
             do {
-                p = &D_8009BCA8 + 0x5C6;
+                p = &g_ItemUseActive + 0x5C6;
             } while (0);
             o->substate2 = 3;
             *p = 0;
-            D_8009C619 = 0;
-            if (*(u16 *)(&D_8009BCA8 + 0x20) != 10 || *(u16 *)(&D_8009BCA8 + 0x22) != 0) {
+            g_MushroomEffect = 0;
+            if (*(u16 *)(&g_ItemUseActive + 0x20) != 10 || *(u16 *)(&g_ItemUseActive + 0x22) != 0) {
                 g_GameState.unk0 = 2;
             }
         }
@@ -8839,7 +8839,7 @@ void common_PlayerFallRespawn(Obj *o) {
         break;
     case 4:
         o->rot = *(u8 *)&o->rotY;
-        o->rotY += *(s16 *)(D_8009B698 + 0xE);
+        o->rotY += *(s16 *)(g_PlayerWork + 0xE);
         o->y.w += 0x50000;
         if (o->hitFlag || (s16)Coll_ProbeGroundThreePoints(o, 0, 0)) {
             o->rot = 0;
@@ -8865,7 +8865,7 @@ void common_PlayerFallRespawn(Obj *o) {
         break;
     case 9:
         o->unkD1 = 0;
-        D_8009B698[8] = 0;
+        g_PlayerWork[8] = 0;
         {
             u8 ang = D_80114638[o->slopeAngle];
             o->state = 1;
@@ -8883,10 +8883,10 @@ void common_StartTransitionWait180(Obj *o) {
     switch (o->substate2) {
     case 0:
         if (o->contactState && (o->contactState == 4 || o->contactState == 7)) {
-            D_8009E454->active = 1;
+            g_LinkedObj->active = 1;
         }
         if (g_GameState.unk0 != 1) {
-            D_8009BCAA = 1;
+            g_EventLocked = 1;
             g_GameState.unk0 = 1;
             Seq_PrepareStage(0);
             Seq_PlaySecondary(3);
@@ -8898,7 +8898,7 @@ void common_StartTransitionWait180(Obj *o) {
         break;
     case 1:
         if (--o->timer == 0) {
-            D_8009C619 = 0;
+            g_MushroomEffect = 0;
             D_8009C26E = 0;
             if (g_Stage != 10 || g_Area != 0) {
                 g_GameState.unk0 = 2;
@@ -8914,7 +8914,7 @@ void common_StartTransitionWait180(Obj *o) {
 /* Probably: (re)activate the object in a 10-frame heading state, state 1/2/3/0. */
 void common_Reactivate10FrameHeading(Obj *o) {
     s32 a = 0x10;
-    D_8009B698[8] = 0;
+    g_PlayerWork[8] = 0;
     OBJ_UNK_E0(o) = 0x8C;
     o->active = 3;
     o->groundState = 2;
@@ -8942,7 +8942,7 @@ void common_Reactivate10FrameHeading(Obj *o) {
 void common_ApplyWindDriftAndVel(Obj *o) {
     o->xRef->w += g_GameState.windX << 8;
     o->y.w += g_GameState.windY << 8;
-    if (D_8009B698[8] == 0) {
+    if (g_PlayerWork[8] == 0) {
         o->inView = sp_FrameCount & 1;
     }
     o->xRef->w += o->velX2 << 8;
@@ -8967,37 +8967,37 @@ void common_PlayerHorizKnockbackSpin(Obj *o) {
         /* fall through */
     case 1:
         o->inView = 1;
-        h = D_8009B698;
+        h = g_PlayerWork;
         *(u16 *)(h + 0x2C) = 46;
         if (*(u16 *)(h + 0x2E) != 46) {
             *(u16 *)(h + 0x2C) = 46;
             common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
-            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
         }
         Sound_Play(35, 36);
         Sound_PlayGetChannel(31);
         o->groundState = 1;
         if (o->actionId >= 2) {
-            D_8009C650 = D_800A547C;
-            D_8009C650->state = 2;
-            D_8009C650->substate = 2;
-            D_8009C650->substate2 = 0;
+            g_HeldObj = g_PlayerThrownObj;
+            g_HeldObj->state = 2;
+            g_HeldObj->substate = 2;
+            g_HeldObj->substate2 = 0;
         }
         CLEAR_HOLD_STATE(o);
         o->unkC7 = 1;
         o->wallFlags = 0;
         o->unkC6 = 0;
         OBJ_UNK_E3(o) = 0;
-        D_8009B698[0] = 0;
+        g_PlayerWork[0] = 0;
         o->rot = 0;
         if (o->contactState)
-            D_8009E454->scriptControl = 0;
+            g_LinkedObj->scriptControl = 0;
         o->contactState = 0;
         o->unkAA = 0;
         o->unkA7 = 0;
         o->slopeAngle = 0;
-        D_8009B698[8] = 0;
+        g_PlayerWork[8] = 0;
         o->depth = -8;
         o->unkA4 = 0;
         o->hitFlag = 0;
@@ -9010,19 +9010,19 @@ void common_PlayerHorizKnockbackSpin(Obj *o) {
         if (!sp_ContactBlocked && o->unk9A != o->health) {
 #endif
             o->unk9A = o->health;
-            D_8009B698[8] = 1;
+            g_PlayerWork[8] = 1;
             /* Publish health before reading it back for the state change. */
             do {
-                D_8009BCD8 = o->health;
+                g_HudHealth = o->health;
             } while (0);
             if (o->health <= 0) {
-                D_8009BCAA = 1;
+                g_EventLocked = 1;
                 g_GameState.unk0 = 1;
                 Seq_PrepareStage(0);
                 Seq_PlaySecondary(3);
             }
         }
-        D_8009B698[8] = g_GameState.unk0;
+        g_PlayerWork[8] = g_GameState.unk0;
         Effect_Spawn(3, o->x.h.i, o->y.h.i, o->z.h.i);
 #ifndef VERSION_JP
         Pad_StartVibration(0, 129, 129, 60);
@@ -9031,18 +9031,18 @@ void common_PlayerHorizKnockbackSpin(Obj *o) {
     case 2:
         o->xRef->w += g_GameState.windX * 256;
         o->y.w += g_GameState.windY * 256;
-        if (!D_8009B698[8])
+        if (!g_PlayerWork[8])
             o->inView = sp_FrameCount & 1;
         o->xRef->w += o->velX2 * 256;
         o->y.w += o->velY2 * 256;
         if (Anim_Tick(o)) {
-            h = D_8009B698;
+            h = g_PlayerWork;
             *(u16 *)(h + 0x2C) = 16;
             if (*(u16 *)(h + 0x2E) != 16) {
                 *(u16 *)(h + 0x2C) = 16;
                 common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
-                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
             }
             o->substate2 = 3;
         }
@@ -9050,7 +9050,7 @@ void common_PlayerHorizKnockbackSpin(Obj *o) {
     case 3:
         o->xRef->w += g_GameState.windX * 256;
         o->y.w += g_GameState.windY * 256;
-        if (!D_8009B698[8])
+        if (!g_PlayerWork[8])
             o->inView = sp_FrameCount & 1;
         o->xRef->w += o->velX2 * 256;
         value = o->y.w;
@@ -9067,9 +9067,9 @@ void common_PlayerHorizKnockbackSpin(Obj *o) {
         Anim_Tick(o);
         if (--o->timer <= 0)
             o->substate2++;
-        if (!D_8009B698[8]) {
+        if (!g_PlayerWork[8]) {
             if (o->velY2 > 0) {
-                D_8009B698[8] = 0;
+                g_PlayerWork[8] = 0;
                 o->active = 3;
                 OBJ_UNK_E0(o) = 140;
                 o->groundState = 2;
@@ -9090,7 +9090,7 @@ void common_PlayerHorizKnockbackSpin(Obj *o) {
                 o->substate3 = 0;
             }
             if (Coll_ClampOrProbeCeiling(o)) {
-                D_8009B698[8] = 0;
+                g_PlayerWork[8] = 0;
                 o->active = 3;
                 OBJ_UNK_E0(o) = 140;
                 o->groundState = 2;
@@ -9115,7 +9115,7 @@ void common_PlayerHorizKnockbackSpin(Obj *o) {
     case 4:
         o->xRef->w += g_GameState.windX * 256;
         o->y.w += g_GameState.windY * 256;
-        if (!D_8009B698[8])
+        if (!g_PlayerWork[8])
             o->inView = sp_FrameCount & 1;
         o->xRef->w += o->velX2 * 256;
         o->y.w += o->velY2 * 256;
@@ -9129,8 +9129,8 @@ void common_PlayerHorizKnockbackSpin(Obj *o) {
             o->substate2++;
             o->substate3 = 0;
         }
-        if (!D_8009B698[8] && o->velY2 > 0) {
-            D_8009B698[8] = 0;
+        if (!g_PlayerWork[8] && o->velY2 > 0) {
+            g_PlayerWork[8] = 0;
             o->active = 3;
             OBJ_UNK_E0(o) = 140;
             o->groundState = 2;
@@ -9152,7 +9152,7 @@ void common_PlayerHorizKnockbackSpin(Obj *o) {
         }
         break;
     case 5:
-        if (!D_8009B698[8])
+        if (!g_PlayerWork[8])
             o->inView = sp_FrameCount & 1;
         common_PlayerKnockbackAirSpin(o);
         break;
@@ -9171,7 +9171,7 @@ s32 common_CountUnsuppressedFlags(void) {
         count = first + 1;
     if (g_Stage == 0 && g_Area < 2)
         count = 0;
-    if (D_8009BCF8 == 1)
+    if (g_PlayerOutfit == 1)
         count = 0;
     return count;
 }
@@ -9261,7 +9261,7 @@ void common_ApplyStageHeightDrift(Obj *o) {
         case 7:
             if ((u32)((u16)o->xRef->h.i - 113) >= 1830)
                 return;
-            if (D_8009C62B & 64) {
+            if (g_EvilPigsDefeated & 64) {
                 height = -140;
                 o->unk56 = height;
                 above = o->y.h.i <= -140;
@@ -9298,7 +9298,7 @@ void common_ApplyStageHeightDrift(Obj *o) {
 /* Select a value by mode, stage and horizontal position in stage ten. */
 s16 common_SelectStage10ZoneValue(Obj *o) {
     s16 value;
-    switch (D_8009BCF8 & 3) {
+    switch (g_PlayerOutfit & 3) {
     case 0:
         value = 1;
         if (*(s32 *)&g_Stage == 0x20003)
@@ -9417,7 +9417,7 @@ void common_SelectStageRecoveryPoint(Obj *o, s32 damage) {
         case 10:
             switch (g_Area) {
             case 0: case 4:
-                if (D_8009BCEA == 3) {
+                if (g_AreaEntry == 3) {
                     if (o->xRef2->h.i == 90) {
                         if (o->xRef->h.i >= 2781) {
                             *(s16 *)&OBJ_PAD_E4(o)[10] = 2810;
@@ -9446,7 +9446,7 @@ void common_SelectStageRecoveryPoint(Obj *o, s32 damage) {
                 }
                 break;
             case 3: case 7:
-                if (!(D_8009C62B & 64))
+                if (!(g_EvilPigsDefeated & 64))
                     goto hit;
                 if (o->xRef->h.i < 770) {
                     *(s16 *)&OBJ_PAD_E4(o)[10] = 716;
@@ -9472,7 +9472,7 @@ void common_SelectStageRecoveryPoint(Obj *o, s32 damage) {
         case 14:
             if (g_Area == 2)
                 break;
-            if (D_8009BCA7)
+            if (g_InputLocked)
                 return;
         hit:
 #ifndef VERSION_JP
@@ -9501,7 +9501,7 @@ void common_SelectStageRecoveryPoint(Obj *o, s32 damage) {
             count = first + 1;
         if (!g_Stage && g_Area < 2)
             count = 0;
-        if (D_8009BCF8 == 1)
+        if (g_PlayerOutfit == 1)
             count = 0;
         result = count;
         drift = result;
@@ -9605,13 +9605,13 @@ void common_SelectStageRecoveryPoint(Obj *o, s32 damage) {
         if (!sp_ContactBlocked && o->unk9A != o->health) {
 #endif
             o->unk9A = o->health;
-            D_8009B698[8] = 1;
+            g_PlayerWork[8] = 1;
             /* Publish health before testing the updated value. */
             do {
-                D_8009BCD8 = o->health;
+                g_HudHealth = o->health;
             } while (0);
             if (o->health <= 0) {
-                D_8009BCAA = 1;
+                g_EventLocked = 1;
                 g_GameState.unk0 = 1;
                 Seq_PrepareStage(0);
                 Seq_PlaySecondary(3);
@@ -9638,10 +9638,10 @@ void common_SelectStageRecoveryPoint(Obj *o, s32 damage) {
 #else
         o->timer = 180;
 #endif
-        *(u16 *)(D_8009B698 + 44) = 47;
+        *(u16 *)(g_PlayerWork + 44) = 47;
         {
             CommonAnimations table = D_800E7764;
-            o->anim = table.animation[*(u16 *)(D_8009B698 + 44)];
+            o->anim = table.animation[*(u16 *)(g_PlayerWork + 44)];
         }
         Anim_Step(o, 1);
         o->substate2 = 2;
@@ -9668,24 +9668,24 @@ void common_PlayerApplyPendingEvent(Obj *o) {
         o->moveSpeed = 0;
         o->velX2 = 0;
         o->velY2 = 0;
-        *(u16 *)(D_8009B698 + 32) = 0;
+        *(u16 *)(g_PlayerWork + 32) = 0;
         o->timer2 = 0;
 #ifdef VERSION_JP
         o->pad9F[2] = 0;
 #endif
         if (o->actionId >= 2) {
-            D_8009C650 = D_800A547C;
-            D_8009C650->state = 2;
-            D_8009C650->substate = 2;
-            D_8009C650->substate2 = 0;
+            g_HeldObj = g_PlayerThrownObj;
+            g_HeldObj->state = 2;
+            g_HeldObj->substate = 2;
+            g_HeldObj->substate2 = 0;
         }
         CLEAR_HOLD_STATE(o);
         o->unkC7 = 1;
         o->wallFlags = 0;
         o->unkC6 = 0;
         OBJ_UNK_E3(o) = 0;
-        D_8009B698[0] = 0;
-        D_8009B698[8] = 0;
+        g_PlayerWork[0] = 0;
+        g_PlayerWork[8] = 0;
         o->groundState = 0;
         o->inView = 1;
 #ifndef VERSION_JP
@@ -9693,14 +9693,14 @@ void common_PlayerApplyPendingEvent(Obj *o) {
         o->wallFlags = 0;
         o->unkC6 = 0;
         OBJ_UNK_E3(o) = 0;
-        D_8009B698[0] = 0;
+        g_PlayerWork[0] = 0;
 #endif
         if ((*(u32 *)&g_Stage & 0x3FFFF) != 0x3000A) {
             o->anim = D_800108A8;
             Anim_Step(o, 0);
-            *(u16 *)(D_8009B698 + 46) = 65535;
-            *(u16 *)(D_8009B698 + 40) = 65535;
-            *(u16 *)(D_8009B698 + 42) = 65535;
+            *(u16 *)(g_PlayerWork + 46) = 65535;
+            *(u16 *)(g_PlayerWork + 40) = 65535;
+            *(u16 *)(g_PlayerWork + 42) = 65535;
         }
         o->substate2++;
         /* fall through */
@@ -9714,7 +9714,7 @@ void common_PlayerApplyPendingEvent(Obj *o) {
         o->substate2 = 0;
         if ((*(u32 *)&g_Stage & 0x3FFFF) == 0x3000A) {
             s16 height = -960;
-            if (D_8009C62B & 64)
+            if (g_EvilPigsDefeated & 64)
                 height = -140;
             if (o->y.h.i > height) {
                 o->state = 1;
@@ -9744,8 +9744,8 @@ void common_PlayerApplyPendingEvent(Obj *o) {
                 if (o->pad9F[2] == 2) {
                     o->pad9F[2] = 0;
                 } else if (*stage != 0x2000E) {
-                    D_8009BCA7 = 1;
-                    D_8009BCAA = 1;
+                    g_InputLocked = 1;
+                    g_EventLocked = 1;
                     o->state = 1;
                     o->substate = 48;
                     o->substate2 = 3;
@@ -9755,55 +9755,55 @@ void common_PlayerApplyPendingEvent(Obj *o) {
         }
         o->pad9F[2] = 0;
 #endif
-        if (!D_8009BCA8)
+        if (!g_ItemUseActive)
             break;
-        OBJ_UNK_E2(o) = D_8009BCA9;
-        switch (D_8009BCA9) {
+        OBJ_UNK_E2(o) = g_ActiveItemId;
+        switch (g_ActiveItemId) {
         case 4:
-            D_8009BCA8 = 0;
+            g_ItemUseActive = 0;
             D_8009BC98[0] = 3;
-            h = D_8009B698;
+            h = g_PlayerWork;
             goto idle;
 #ifdef VERSION_JP
         case 117:
         case 125:
-            Inventory_Remove(D_8009BCA9, 1);
+            Inventory_Remove(g_ActiveItemId, 1);
             break;
 #else
         case 125:
-            Inventory_Remove(D_8009BCA9, 1);
+            Inventory_Remove(g_ActiveItemId, 1);
             break;
         case 117:
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
-            Inventory_Remove(D_8009BCA9, 1);
+            g_InputLocked = 1;
+            g_EventLocked = 1;
+            Inventory_Remove(g_ActiveItemId, 1);
             break;
 #endif
         case 3:
             if (g_Stage)
                 break;
-            h = D_8009B698;
+            h = g_PlayerWork;
         idle:
             *(u16 *)(h + 0x2C) = 0;
             if (*(u16 *)(h + 0x2E) != 0) {
                 *(u16 *)(h + 0x2C) = 0;
                 common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
-                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
             }
             goto freeze;
         case 9:
-            D_8009BCA8 = 0;
-            D_8009C619 = 0;
-            Inventory_Remove(D_8009BCA9, 1);
+            g_ItemUseActive = 0;
+            g_MushroomEffect = 0;
+            Inventory_Remove(g_ActiveItemId, 1);
             break;
         case 10:
-            D_8009BCA8 = 0;
+            g_ItemUseActive = 0;
             if (*(u32 *)&g_Stage == 0x30001 && D_8009C1BD < 3)
                 Prop_SpawnSubtypeOverlayWithProg(1, o->x.h.i, o->y.h.i, o->z.h.i);
             break;
         case 18:
-            D_8009BCA8 = 0;
+            g_ItemUseActive = 0;
             if (*(u32 *)&g_Stage == 1 && D_8009C1BD < 2 &&
                 (u32)((u16)o->xRef->h.i - 1867) < 240) {
                 Prop_SpawnSubtypeOverlayWithProg(2, o->x.h.i, o->y.h.i, o->z.h.i);
@@ -9823,9 +9823,9 @@ void common_PlayerApplyPendingEvent(Obj *o) {
 
             /* Keep the byte flag live across the action change. */
             do { one = 1; } while (0);
-            D_8009C618 = 3;
-            D_8009BCA7 = one;
-            D_8009BCAA = one;
+            g_PlayerControlMode = 3;
+            g_InputLocked = one;
+            g_EventLocked = one;
             o->state = 5;
             o->substate = 5;
             o->substate2 = 0;
@@ -9836,29 +9836,29 @@ void common_PlayerApplyPendingEvent(Obj *o) {
         }
         case 7:
 #ifndef VERSION_JP
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
-            D_8009C618 = 3;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
+            g_PlayerControlMode = 3;
 #endif
             o->state = 5;
             o->substate = 5;
             o->substate2 = 0;
             o->substate3 = 0;
-            Inventory_Remove(D_8009BCA9, 1);
+            Inventory_Remove(g_ActiveItemId, 1);
             o->scale = 1;
             break;
         case 16:
-            D_8009BCA8 = 0;
+            g_ItemUseActive = 0;
             if (D_8009C1BE != 255) {
-                D_8009BCAA = 1;
-                D_8009BCA7 = 1;
+                g_EventLocked = 1;
+                g_InputLocked = 1;
                 D_8009C24A = 1;
             }
             break;
 #ifndef VERSION_JP
         case 130:
             o->unkAB |= 128;
-            switch (D_8009C619) {
+            switch (g_MushroomEffect) {
             case 1:
                 o->substate = 42;
                 break;
@@ -9870,53 +9870,53 @@ void common_PlayerApplyPendingEvent(Obj *o) {
             break;
 #endif
         case 60:
-            h = D_8009B698;
+            h = g_PlayerWork;
             *(u16 *)(h + 0x2C) = 0;
             if (*(u16 *)(h + 0x2E) != 0) {
                 *(u16 *)(h + 0x2C) = 0;
                 common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
-                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
             }
             break;
         case 17:
             D_8009C1BF = 4;
-            Inventory_Remove(D_8009BCA9, 1);
-            D_8009BCA8 = 0;
+            Inventory_Remove(g_ActiveItemId, 1);
+            g_ItemUseActive = 0;
             break;
-            D_8009BCA8 = 0;
+            g_ItemUseActive = 0;
             break;
         case 20:
             Player_SpawnShadowEffect();
             /* fall through */
         case 63: case 154:
-            D_8009BCA8 = 0;
+            g_ItemUseActive = 0;
             break;
         case 141:
-            D_8009BCA8 = 0;
-            Inventory_Remove(D_8009BCA9, 1);
+            g_ItemUseActive = 0;
+            Inventory_Remove(g_ActiveItemId, 1);
             D_8009C26B = 3;
             break;
         case 13: case 138:
         freeze:
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
-            D_8009BCA6 = 1;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
+            g_HudHidden = 1;
             break;
         case 92:
-            h = D_8009B698;
+            h = g_PlayerWork;
             *(u16 *)(h + 0x2C) = 0;
             if (*(u16 *)(h + 0x2E) != 0) {
                 *(u16 *)(h + 0x2C) = 0;
                 common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
-                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
             }
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
             break;
         case 12:
-            D_8009BCA8 = 0;
+            g_ItemUseActive = 0;
             if (*(u32 *)&g_Stage == 9 && D_8009C134 != 255)
                 Prop_SpawnSubtypeOverlayWithProg(0, o->x.h.i, o->y.h.i, o->z.h.i);
             break;
@@ -9931,25 +9931,25 @@ void common_PlayerApplyPendingEvent(Obj *o) {
             o->moveSpeed = 0;
             o->velX2 = 0;
             o->velY2 = 0;
-            *(u16 *)(D_8009B698 + 32) = 0;
+            *(u16 *)(g_PlayerWork + 32) = 0;
             o->rot = 0;
             o->timer = 30;
             o->timer2 = 0;
             if (o->actionId >= 2) {
-                D_8009C650 = D_800A547C;
-                D_8009C650->state = 2;
-                D_8009C650->substate = 2;
-                D_8009C650->substate2 = 0;
+                g_HeldObj = g_PlayerThrownObj;
+                g_HeldObj->state = 2;
+                g_HeldObj->substate = 2;
+                g_HeldObj->substate2 = 0;
             }
             CLEAR_HOLD_STATE(o);
             o->unkC7 = 1;
             o->wallFlags = 0;
             o->unkC6 = 0;
             OBJ_UNK_E3(o) = 0;
-            D_8009B698[0] = 0;
-            D_8009C618 = 3;
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
+            g_PlayerWork[0] = 0;
+            g_PlayerControlMode = 3;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
             o->substate = 48;
             o->rot = 0;
             o->state = 1;
@@ -9963,8 +9963,8 @@ void common_PlayerApplyPendingEvent(Obj *o) {
 #ifndef VERSION_JP
     case 3:
         if (--o->timer <= 0) {
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
             o->state = 1;
             o->substate = 0;
             o->substate2 = 0;
@@ -10037,7 +10037,7 @@ void common_PlayerDispatchAction(Obj *o) {
     switch (o->substate) {
     case 0:
         /* Finish the flag update before the separate volatile pad reads. */
-        do { D_8009C618 = 1; } while (0);
+        do { g_PlayerControlMode = 1; } while (0);
         {
             u16 f = o->dirFlags & 1;
             volatile u16 *pad = g_PadHeld;
@@ -10085,7 +10085,7 @@ void common_PlayerDispatchAction(Obj *o) {
         common_ContactResponseOrFall(o);
         break;
     case 1:
-        do { D_8009C618 = 1; } while (0);
+        do { g_PlayerControlMode = 1; } while (0);
         {
             u16 f = o->dirFlags & 1;
             volatile u16 *pad = g_PadHeld;
@@ -10108,7 +10108,7 @@ void common_PlayerDispatchAction(Obj *o) {
             common_PlayerRunAndWallUpdate(o);
             if (sp_PadPressed & sp_BtnJump) {
 #ifndef VERSION_JP
-                D_8009C618 = 0;
+                g_PlayerControlMode = 0;
 #endif
                 o->groundState = 1;
                 o->unkA4 = 0;
@@ -10116,7 +10116,7 @@ void common_PlayerDispatchAction(Obj *o) {
                 o->padCD[0] = 0;
                 o->padCD[1] = 0;
 #endif
-                if ((D_8009BCEC & 64) && (*pad2 & sp_BtnConfirm))
+                if ((g_AbilityFlags & 64) && (*pad2 & sp_BtnConfirm))
                     o->unkA7 = 1;
                 o->substate = 2;
                 o->substate2 = 0;
@@ -10215,7 +10215,7 @@ void common_PlayerDispatchAction(Obj *o) {
             } else {
                 o->dirFlags = facing ? 3 : 2;
             }
-            D_8009B698[7] = o->dirFlags;
+            g_PlayerWork[7] = o->dirFlags;
         }
         common_PlayerAirborneUpdateB(o);
         angle = o->rot;
@@ -10304,7 +10304,7 @@ void common_PlayerDispatchAction(Obj *o) {
         common_JumpAdjacentDepthPlane(o);
         break;
     case 19:
-        D_8009C618 = 1;
+        g_PlayerControlMode = 1;
         common_PlayerSlideInitAndInput(o);
         angle = o->rot;
         diff = (u8)(D_80114638[o->slopeAngle] - angle);
@@ -10366,7 +10366,7 @@ void common_PlayerDispatchAction(Obj *o) {
         common_SlideDescentUpdate(o);
         break;
     case 28:
-        do { D_8009C618 = 1; } while (0);
+        do { g_PlayerControlMode = 1; } while (0);
         {
             u16 f = o->dirFlags & 1;
             volatile u16 *pad = g_PadHeld;
@@ -10390,7 +10390,7 @@ void common_PlayerDispatchAction(Obj *o) {
         common_HeldDirHorizMove(o);
         if (sp_PadPressed & sp_BtnJump) {
 #ifndef VERSION_JP
-            D_8009C618 = 0;
+            g_PlayerControlMode = 0;
 #endif
             o->groundState = 1;
             o->padC3 = 0;
@@ -10430,7 +10430,7 @@ void common_PlayerDispatchAction(Obj *o) {
         x01_CheckLaunchInputReturnMove(o);
         break;
     case 31:
-        D_8009C618 = 1;
+        g_PlayerControlMode = 1;
         x01_StartEffectUpdateMoveAccept(o);
         common_HandleButtonByHoldMode(o, 0);
         break;
@@ -10576,11 +10576,11 @@ void common_PlayerDispatchAction(Obj *o) {
         common_StageHook3Or4(o);
         break;
     case 61:
-        D_8009C618 = 1;
+        g_PlayerControlMode = 1;
         common_PlayerFlySteerAndBoost(o);
         break;
     case 62:
-        D_8009C618 = 1;
+        g_PlayerControlMode = 1;
         common_SelectEightDir10Ticks(o);
         common_PlayerFlyFrameSteer(o);
         break;
@@ -10672,8 +10672,8 @@ void common_PlayerDispatchAction(Obj *o) {
                 o->substate2 = 0;
                 o->substate3 = 0;
                 o->active = 1;
-                D_8009C618 = 0;
-                D_8009BCA2 = 1;
+                g_PlayerControlMode = 0;
+                g_GameplayActive = 1;
             }
             break;
         }
@@ -10740,7 +10740,7 @@ void common_PlayerDispatchSubstate(Obj *o) {
 /* Probably: reset state, start animation D_800108A8, invalidate HUD ids, set first-time flag D_8009C617, next sub-state. */
 void common_PlayerResetFirstTime(Obj *o) {
     u8 *f;
-    D_8009B698[8] = 0;
+    g_PlayerWork[8] = 0;
     o->unkA4 = 0;
     o->unkA5 = 0;
     o->groundState = 0;
@@ -10749,12 +10749,12 @@ void common_PlayerResetFirstTime(Obj *o) {
     o->velX2 = 0;
     o->velY2 = 0;
     o->rot = D_80114638[o->slopeAngle];
-    *(s16 *)(D_8009B698 + 0x20) = 0;
+    *(s16 *)(g_PlayerWork + 0x20) = 0;
     o->anim = D_800108A8;
     Anim_Step(o, 0);
-    *(u16 *)(D_8009B698 + 0x2E) = 0xFFFF;
-    *(u16 *)(D_8009B698 + 0x28) = 0xFFFF;
-    *(u16 *)(D_8009B698 + 0x2A) = 0xFFFF;
+    *(u16 *)(g_PlayerWork + 0x2E) = 0xFFFF;
+    *(u16 *)(g_PlayerWork + 0x28) = 0xFFFF;
+    *(u16 *)(g_PlayerWork + 0x2A) = 0xFFFF;
     f = &D_8009C617;
     if (*f == 0) {
         *f = 1;
@@ -10786,24 +10786,24 @@ void common_PlayerReleaseAndResume(Obj *o) {
         o->moveSpeed = 0;
         o->velX2 = 0;
         o->velY2 = 0;
-        *(u16 *)(D_8009B698 + 0x20) = 0;
+        *(u16 *)(g_PlayerWork + 0x20) = 0;
         o->inView = 1;
         if (o->active == 2)
             OBJ_UNK_E0(o) = 140;
         o->timer2 = 0;
         if (o->actionId >= 2) {
-            D_8009C650 = D_800A547C;
-            D_8009C650->state = 2;
-            D_8009C650->substate = 2;
-            D_8009C650->substate2 = 0;
+            g_HeldObj = g_PlayerThrownObj;
+            g_HeldObj->state = 2;
+            g_HeldObj->substate = 2;
+            g_HeldObj->substate2 = 0;
         }
         CLEAR_HOLD_STATE(o);
         o->unkC7 = 1;
         o->wallFlags = 0;
         o->unkC6 = 0;
         OBJ_UNK_E3(o) = 0;
-        D_8009B698[0] = 0;
-        held = D_8009E454;
+        g_PlayerWork[0] = 0;
+        held = g_LinkedObj;
         if (held && (s32)held != 1) {
             switch (held->type) {
             case 5:
@@ -10817,7 +10817,7 @@ void common_PlayerReleaseAndResume(Obj *o) {
         o->substate2++;
         if (o->hitFlag != 1 && !Coll_ProbeGroundThreePoints(o, 4, 0))
             break;
-        D_8009B698[8] = 0;
+        g_PlayerWork[8] = 0;
         o->unkA4 = 0;
         o->unkA5 = 0;
         o->groundState = 0;
@@ -10826,15 +10826,15 @@ void common_PlayerReleaseAndResume(Obj *o) {
         o->velX2 = 0;
         o->velY2 = 0;
         o->rot = D_80114638[o->slopeAngle];
-        *(u16 *)(D_8009B698 + 0x20) = 0;
+        *(u16 *)(g_PlayerWork + 0x20) = 0;
         o->anim = D_800108A8;
         Anim_Step(o, 0);
-        *(u16 *)(D_8009B698 + 0x2E) = 0xFFFF;
-        *(u16 *)(D_8009B698 + 0x28) = 0xFFFF;
-        *(u16 *)(D_8009B698 + 0x2A) = 0xFFFF;
+        *(u16 *)(g_PlayerWork + 0x2E) = 0xFFFF;
+        *(u16 *)(g_PlayerWork + 0x28) = 0xFFFF;
+        *(u16 *)(g_PlayerWork + 0x2A) = 0xFFFF;
         if (!D_8009C617) {
             D_8009C617 = 1;
-            D_8009BCA2 = 1;
+            g_GameplayActive = 1;
         }
 #ifdef VERSION_JP
         o->substate2++;
@@ -10851,25 +10851,25 @@ void common_PlayerReleaseAndResume(Obj *o) {
     case 1:
         common_TiltFrameRestoreIdle(o);
         Anim_Tick(o);
-        D_8009B698[8] = 1;
+        g_PlayerWork[8] = 1;
         o->contactState = 0;
         o->slopeAngle = 0;
         o->unkB6 = 0;
         common_ApplyGroupJumpGravity(o);
         Obj_ApplyVelY2(o);
         Anim_Tick(o);
-        h = D_8009B698;
+        h = g_PlayerWork;
         *(u16 *)(h + 0x2C) = 4;
         if (*(u16 *)(h + 0x2E) != 4) {
             *(u16 *)(h + 0x2C) = 4;
             common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
-            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
         }
         if (o->hitFlag != 1 && !Coll_ProbeGroundThreePoints(o, 4, 0))
             break;
         Sound_Play2(28, 127);
-        D_8009B698[8] = 0;
+        g_PlayerWork[8] = 0;
         o->unkA4 = 0;
         o->unkA5 = 0;
         o->groundState = 0;
@@ -10878,15 +10878,15 @@ void common_PlayerReleaseAndResume(Obj *o) {
         o->velX2 = 0;
         o->velY2 = 0;
         o->rot = D_80114638[o->slopeAngle];
-        *(u16 *)(D_8009B698 + 0x20) = 0;
+        *(u16 *)(g_PlayerWork + 0x20) = 0;
         o->anim = D_800108A8;
         Anim_Step(o, 0);
-        *(u16 *)(D_8009B698 + 0x2E) = 0xFFFF;
-        *(u16 *)(D_8009B698 + 0x28) = 0xFFFF;
-        *(u16 *)(D_8009B698 + 0x2A) = 0xFFFF;
+        *(u16 *)(g_PlayerWork + 0x2E) = 0xFFFF;
+        *(u16 *)(g_PlayerWork + 0x28) = 0xFFFF;
+        *(u16 *)(g_PlayerWork + 0x2A) = 0xFFFF;
         if (!D_8009C617) {
             D_8009C617 = 1;
-            D_8009BCA2 = 1;
+            g_GameplayActive = 1;
         }
         o->substate2++;
 #ifdef VERSION_JP
@@ -10904,7 +10904,7 @@ void common_PlayerReleaseAndResume(Obj *o) {
         if (D_8009C377) {
             common_UpdateSelectedAnim76(o);
         } else {
-            *(u16 *)(D_8009B698 + 0x2C) = 0;
+            *(u16 *)(g_PlayerWork + 0x2C) = 0;
             o->anim = D_800108A8;
             Anim_Step(o, 0);
         }
@@ -10949,7 +10949,7 @@ void common_PlayerDispatchScripted(Obj *o) {
         o->timer = 0;
         /* Finish the state reset before enabling control. */
         do {
-            D_8009BCA2 = 1;
+            g_GameplayActive = 1;
         } while (0);
         break;
     case 2:
@@ -10985,17 +10985,17 @@ void common_PlayerDispatchScripted(Obj *o) {
     move:
         o->dirFlags &= 1;
         if (o->actionId >= 2) {
-            D_8009C650 = D_800A547C;
-            D_8009C650->state = 2;
-            D_8009C650->substate = 2;
-            D_8009C650->substate2 = 0;
+            g_HeldObj = g_PlayerThrownObj;
+            g_HeldObj->state = 2;
+            g_HeldObj->substate = 2;
+            g_HeldObj->substate2 = 0;
         }
         CLEAR_HOLD_STATE(o);
         o->unkC7 = 1;
         o->wallFlags = 0;
         o->unkC6 = 0;
         OBJ_UNK_E3(o) = 0;
-        D_8009B698[0] = 0;
+        g_PlayerWork[0] = 0;
         o->moveSpeed = (o->dirFlags & 1) ? -296 : 296;
         common_FootstepSfxAndWallAnim(o);
         if (o->hitFlag)
@@ -11122,7 +11122,7 @@ void common_PlayerMainStateMachine(Obj *o) {
     saved1FC = sp_PadPressed;
     saved1FE = sp_PadPrev;
     OBJ_UNK_E2(o) = 0;
-    if (D_8009BCA6) {
+    if (g_HudHidden) {
         o->inView = 1;
         return;
     }
@@ -11139,7 +11139,7 @@ void common_PlayerMainStateMachine(Obj *o) {
         o->padD4[1] = bf;
     }
 #endif
-    if (D_8009BCA7) {
+    if (g_InputLocked) {
         g_PadHeld[0] = 0;
         sp_PadPressed = 0;
         D_8009C9DC = 0;
@@ -11153,7 +11153,7 @@ void common_PlayerMainStateMachine(Obj *o) {
     o->unkC7 = 0;
     switch (o->subtype) {
     case 0:
-        if ((D_8009BCEC & 0x40) && (g_PadHeld[0] & sp_BtnConfirm) && o->substate == 1)
+        if ((g_AbilityFlags & 0x40) && (g_PadHeld[0] & sp_BtnConfirm) && o->substate == 1)
             o->unkC1 = 1;
         else
             o->unkC1 = o->unkA7;
@@ -11161,17 +11161,17 @@ void common_PlayerMainStateMachine(Obj *o) {
     case 1:
         o->unkC1 = 1;
         o->unkA7 = 1;
-        g_Player.clut = D_8007D5BC[4][0];
-        D_800A545C = D_8007D5BC[4][1];
+        g_Player.clut = g_PlayerClutTable[4][0];
+        g_PlayerClut2 = g_PlayerClutTable[4][1];
         break;
     case 2:
         o->unkC1 = 1;
         o->unkA7 = 1;
-        g_Player.clut = D_8007D5BC[4][0];
-        D_800A545C = D_8007D5BC[4][1];
+        g_Player.clut = g_PlayerClutTable[4][0];
+        g_PlayerClut2 = g_PlayerClutTable[4][1];
         break;
     }
-    mode = &D_8009C618;
+    mode = &g_PlayerControlMode;
     if (*mode >= 5)
         *mode = 0;
     else if (*mode < 3)
@@ -11190,9 +11190,9 @@ void common_PlayerMainStateMachine(Obj *o) {
             o->substate2 = 2;
             o->substate3 = 0;
             o->timer = 120;
-            *(u16 *)(D_8009B698 + 0x2C) = 47;
+            *(u16 *)(g_PlayerWork + 0x2C) = 47;
             table = D_800E7764;
-            o->anim = anims[*(u16 *)(D_8009B698 + 0x2C)];
+            o->anim = anims[*(u16 *)(g_PlayerWork + 0x2C)];
             Anim_Step(o, 1);
             break;
         }
@@ -11286,9 +11286,9 @@ void common_PlayerMainStateMachine(Obj *o) {
             o->substate2 = 2;
             o->substate3 = 0;
             o->timer = 120;
-            *(u16 *)(D_8009B698 + 0x2C) = 47;
+            *(u16 *)(g_PlayerWork + 0x2C) = 47;
             table = D_800E7764;
-            o->anim = anims[*(u16 *)(D_8009B698 + 0x2C)];
+            o->anim = anims[*(u16 *)(g_PlayerWork + 0x2C)];
             Anim_Step(o, 1);
             break;
         }
@@ -11311,9 +11311,9 @@ void common_PlayerMainStateMachine(Obj *o) {
             o->substate2 = 2;
             o->substate3 = 0;
             o->timer = 120;
-            *(u16 *)(D_8009B698 + 0x2C) = 47;
+            *(u16 *)(g_PlayerWork + 0x2C) = 47;
             table = D_800E7764;
-            o->anim = anims[*(u16 *)(D_8009B698 + 0x2C)];
+            o->anim = anims[*(u16 *)(g_PlayerWork + 0x2C)];
             Anim_Step(o, 1);
             break;
         }
@@ -11401,7 +11401,7 @@ void common_PlayerState57Jp(Obj *o) {
         } while (0);
         o->y.w += D_8009BCAE * 256;
         Anim_Tick(actor);
-        D_8009B698[8] = 1;
+        g_PlayerWork[8] = 1;
         o->contactState = 0;
         o->slopeAngle = 0;
         o->unkB6 = 0;
@@ -11409,8 +11409,8 @@ void common_PlayerState57Jp(Obj *o) {
         common_AnimateWindDriftTimer(o);
         common_SetHudAnimIfChanged(o, 4);
         if (o->actionId == 2) {
-            D_8009C650 = *(Obj **)OBJ_PAD_E4(o);
-            D_8009B698[8] = 0;
+            g_HeldObj = *(Obj **)OBJ_PAD_E4(o);
+            g_PlayerWork[8] = 0;
             o->unkA7 = 0;
             o->unkA5 = 0;
             o->substate = 14;
@@ -11418,7 +11418,7 @@ void common_PlayerState57Jp(Obj *o) {
             o->unkAB &= 127;
         } else if (o->hitFlag == 1) {
             o->unkA7 = 0;
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
             Sound_Play2(28, 127);
             o->groundState = 0;
             o->actionId = 0;
@@ -11436,7 +11436,7 @@ void common_PlayerState57Jp(Obj *o) {
             o->velY2 = 0;
             o->rot = D_80114638[o->slopeAngle];
             o->unkA5 = 0;
-            *(u16 *)(D_8009B698 + 0x20) = 0;
+            *(u16 *)(g_PlayerWork + 0x20) = 0;
             if (D_8009C26E && o->subtype != 1) {
                 o->subtype = 1;
                 if (D_8009C1C9 != 255)
@@ -11444,7 +11444,7 @@ void common_PlayerState57Jp(Obj *o) {
             }
             if (o->unkAB & 128) {
                 o->unkA4 = 0;
-                switch (D_8009C619) {
+                switch (g_MushroomEffect) {
                 case 1:
                     o->substate = 42;
                     break;
@@ -11454,13 +11454,13 @@ void common_PlayerState57Jp(Obj *o) {
                 }
                 o->substate2 = 0;
             } else if (o->unkBE & 8) {
-                D_8009B698[8] = *(u8 *)&o->dirFlags & 1;
+                g_PlayerWork[8] = *(u8 *)&o->dirFlags & 1;
                 o->substate = 27;
                 o->substate2 = 0;
             } else {
                 u8 *h;
                 o->unkA4 = 0;
-                h = D_8009B698;
+                h = g_PlayerWork;
                 *(u16 *)(h + 46) = 65535;
                 *(u16 *)(h + 40) = 65535;
                 *(u16 *)(h + 42) = 65535;
@@ -11478,7 +11478,7 @@ void common_PlayerState57Jp(Obj *o) {
             o->unkA7 = 0;
             o->groundState = 0;
             o->actionId = 0;
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
             if (o->velX2 > 0) {
                 o->velX2 -= 208;
                 if (o->velX2 < 0)
@@ -11497,8 +11497,8 @@ void common_PlayerState57Jp(Obj *o) {
             if (o->unkAB & 128) {
                 o->unkA4 = 0;
                 o->unkA5 = 0;
-                *(u16 *)(D_8009B698 + 32) = 0;
-                switch (D_8009C619) {
+                *(u16 *)(g_PlayerWork + 32) = 0;
+                switch (g_MushroomEffect) {
                 case 1:
                     o->substate = 42;
                     break;
@@ -11514,24 +11514,24 @@ void common_PlayerState57Jp(Obj *o) {
                 if (o->substate != 16 && o->substate != 23 && o->substate != 27 && o->substate != 30) {
                     if ((o->unkBE & 2) && !o->groundState) {
                         if ((o->unkBE & 1) ? o->moveSpeed < -324 : o->moveSpeed > 324) {
-                            D_8009B698[8] = *(u8 *)&o->dirFlags & 1;
+                            g_PlayerWork[8] = *(u8 *)&o->dirFlags & 1;
                             o->substate = 16;
                             o->substate2 = 0;
                         }
                     } else if (o->unkBE & 4) {
-                        D_8009B698[8] = *(u8 *)&o->dirFlags & 1;
+                        g_PlayerWork[8] = *(u8 *)&o->dirFlags & 1;
                         o->substate = 23;
                         o->substate2 = 0;
                     } else if (o->unkBE & 16) {
                         if ((o->unkBE & 1) ? o->moveSpeed < -324 : o->moveSpeed > 324) {
-                            D_8009B698[8] = *(u8 *)&o->dirFlags & 1;
+                            g_PlayerWork[8] = *(u8 *)&o->dirFlags & 1;
                             o->substate = 30;
                             o->substate2 = 0;
                         }
                     }
                 }
                 if (o->unkBE & 32) {
-                    D_8009B698[8] = *(u8 *)&o->dirFlags & 1;
+                    g_PlayerWork[8] = *(u8 *)&o->dirFlags & 1;
                     o->substate = 31;
                     o->substate2 = 0;
                 }
@@ -11539,7 +11539,7 @@ void common_PlayerState57Jp(Obj *o) {
                 u8 *h;
                 o->unkA4 = 0;
                 o->unkA5 = 0;
-                h = D_8009B698;
+                h = g_PlayerWork;
                 *(u16 *)(h + 32) = 0;
                 *(u16 *)(h + 46) = 65535;
                 *(u16 *)(h + 40) = 65535;
@@ -11557,16 +11557,16 @@ void common_PlayerState57Jp(Obj *o) {
         break;
     }
     if (o->actionId < 2) {
-        D_8009E454 = (Obj *)Contact_ProbeAheadAndDispatch(o, 0);
-        if (D_8009E454) {
+        g_LinkedObj = (Obj *)Contact_ProbeAheadAndDispatch(o, 0);
+        if (g_LinkedObj) {
             actor = o;
-            D_8009B698[8] = 0;
-            *(u16 *)(D_8009B698 + 32) = 0;
+            g_PlayerWork[8] = 0;
+            *(u16 *)(g_PlayerWork + 32) = 0;
             o->actionId = 0;
             o->unkA7 = 0;
             o->groundState = 0;
             actor->moveSpeed = 0;
-            common_SelectActionFromContact(actor, (s32)D_8009E454 == 1);
+            common_SelectActionFromContact(actor, (s32)g_LinkedObj == 1);
         }
     }
 }
@@ -11577,8 +11577,8 @@ void common_SetAnim0DSpawnEffect2(Obj *o) {
     o->timer = 0;
     common_SetHudAnimIfChanged(o, 0xD);
     Effect_Spawn(2, o->x.h.i, o->y.h.i, o->z.h.i);
-    if (D_8009C650->type == 2) {
-        D_8009C650->substate2 = 2;
+    if (g_HeldObj->type == 2) {
+        g_HeldObj->substate2 = 2;
     }
 }
 
@@ -11591,60 +11591,60 @@ void common_ApproachLinkedShareRot(Obj *o) {
     case 1:
         o->timer++;
         common_MoveVelX2AndFinish(o);
-        D_8009C650->dirFlags = o->dirFlags & 1;
+        g_HeldObj->dirFlags = o->dirFlags & 1;
         reached = 0;
         o->y.h.i += 8;
-        if (o->y.h.i + 8 > D_8009C650->y.h.i) {
-            o->y.h.i = D_8009C650->y.h.i - 8;
+        if (o->y.h.i + 8 > g_HeldObj->y.h.i) {
+            o->y.h.i = g_HeldObj->y.h.i - 8;
             reached++;
         }
         if (o->velX2 < 0) {
             o->xRef->h.i -= 8;
-            if (o->xRef->h.i <= D_8009C650->xRef->h.i) {
-                o->xRef->h.i = D_8009C650->xRef->h.i;
+            if (o->xRef->h.i <= g_HeldObj->xRef->h.i) {
+                o->xRef->h.i = g_HeldObj->xRef->h.i;
                 if (reached) {
                     o->timer = 0;
                     common_SetHudAnimIfChanged(o, 13);
                     Effect_Spawn(2, o->x.h.i, o->y.h.i, o->z.h.i);
-                    if (D_8009C650->type == 2)
-                        D_8009C650->substate2 = 2;
+                    if (g_HeldObj->type == 2)
+                        g_HeldObj->substate2 = 2;
                 }
             }
         } else {
             o->xRef->h.i += 8;
-            if (o->xRef->h.i >= D_8009C650->xRef->h.i) {
-                o->xRef->h.i = D_8009C650->xRef->h.i;
+            if (o->xRef->h.i >= g_HeldObj->xRef->h.i) {
+                o->xRef->h.i = g_HeldObj->xRef->h.i;
                 if (reached) {
                     o->timer = 0;
                     common_SetHudAnimIfChanged(o, 13);
                     Effect_Spawn(2, o->x.h.i, o->y.h.i, o->z.h.i);
-                    if (D_8009C650->type == 2)
-                        D_8009C650->substate2 = 2;
+                    if (g_HeldObj->type == 2)
+                        g_HeldObj->substate2 = 2;
                 }
             }
         }
-        if (D_8009C650->type == 33) {
-            D_8009C650->xRef->h.i = o->xRef->h.i;
-            D_8009C650->y.h.i = o->y.h.i + 8;
+        if (g_HeldObj->type == 33) {
+            g_HeldObj->xRef->h.i = o->xRef->h.i;
+            g_HeldObj->y.h.i = o->y.h.i + 8;
             common_SetHudAnimIfChanged(o, 13);
             Effect_Spawn(2, o->x.h.i, o->y.h.i, o->z.h.i);
             o->substate2 = 2;
         } else if (o->hitFlag || Coll_ProbeGroundThreePoints(o, 0, 1)) {
-            D_8009C650->xRef->h.i = o->xRef->h.i;
-            D_8009C650->y.h.i = o->y.h.i + 8;
+            g_HeldObj->xRef->h.i = o->xRef->h.i;
+            g_HeldObj->y.h.i = o->y.h.i + 8;
             common_SetHudAnimIfChanged(o, 13);
             Effect_Spawn(2, o->x.h.i, o->y.h.i, o->z.h.i);
-            if (D_8009C650->type == 2)
-                D_8009C650->substate2 = 2;
+            if (g_HeldObj->type == 2)
+                g_HeldObj->substate2 = 2;
             o->substate2 = 2;
         } else if (o->timer > 10) {
-            D_8009C650->xRef->h.i = o->xRef->h.i;
-            D_8009C650->y.h.i = o->y.h.i + 8;
+            g_HeldObj->xRef->h.i = o->xRef->h.i;
+            g_HeldObj->y.h.i = o->y.h.i + 8;
             o->timer = 0;
             common_SetHudAnimIfChanged(o, 13);
             Effect_Spawn(2, o->x.h.i, o->y.h.i, o->z.h.i);
-            if (D_8009C650->type == 2)
-                D_8009C650->substate2 = 2;
+            if (g_HeldObj->type == 2)
+                g_HeldObj->substate2 = 2;
             o->substate2 = 2;
         }
         break;
@@ -11661,21 +11661,21 @@ void common_ApproachLinkedShareRot(Obj *o) {
             o->dirFlags = 1;
         if (*pad & JP_PAD(32))
             o->dirFlags = 0;
-        D_8009C650->dirFlags = o->dirFlags & 1;
-        o->xRef->h.i = D_8009C650->xRef->h.i;
-        o->y.h.i = D_8009C650->y.h.i - D_8009C650->boxHalfH;
-        o->rot = D_8009C650->rot;
+        g_HeldObj->dirFlags = o->dirFlags & 1;
+        o->xRef->h.i = g_HeldObj->xRef->h.i;
+        o->y.h.i = g_HeldObj->y.h.i - g_HeldObj->boxHalfH;
+        o->rot = g_HeldObj->rot;
         if (sp_PadPressed & sp_BtnJump) {
 #ifndef VERSION_JP
-            D_8009C618 = 0;
+            g_PlayerControlMode = 0;
 #endif
             o->groundState = 1;
             o->hitFlag = 0;
             o->actionId = 3;
             o->moveSpeed = 0;
-            if (D_8009C650->type == 2) {
-                D_8009C650->active = 2;
-                D_8009C650->substate2 = 6;
+            if (g_HeldObj->type == 2) {
+                g_HeldObj->active = 2;
+                g_HeldObj->substate2 = 6;
             }
             o->substate = 15;
             o->substate2 = 0;
@@ -11684,14 +11684,14 @@ void common_ApproachLinkedShareRot(Obj *o) {
     }
 }
 
-/* Probably: put the current object D_8009C650 on top of this one (copy facing and x, y + 0xBA). */
+/* Probably: put the current object g_HeldObj on top of this one (copy facing and x, y + 0xBA). */
 void common_PlaceCurrentObjAbove(Obj *o) {
     Obj *p;
     o->timer = 0;
     common_SetHudAnimIfChanged(o, 0x23);
     o->actionId = 3;
     o->groundState = 0;
-    p = D_8009C650;
+    p = g_HeldObj;
     o->velX2 = 0;
     o->velY2 = 0;
     p->dirFlags = o->dirFlags & 1;
@@ -11712,20 +11712,20 @@ void common_ApproachLinkedAlignWait(Obj *o) {
     switch (o->substate2) {
     case 1:
         o->timer++;
-        linked = D_8009C650;
+        linked = g_HeldObj;
         if (linked->type == 3 || linked->type == 31)
             linked->rot = 0;
         common_MoveVelX2AndFinish(o);
         aligned = 0;
-        if (o->y.h.i + D_8009C650->boxHalfH >= D_8009C650->y.h.i) {
-            D_8009C650->y.h.i = o->y.h.i + o->unkBA;
+        if (o->y.h.i + g_HeldObj->boxHalfH >= g_HeldObj->y.h.i) {
+            g_HeldObj->y.h.i = o->y.h.i + o->unkBA;
             aligned = 1;
         } else {
             o->y.h.i += 8;
         }
         if (o->velX2 < 0) {
-            if (o->xRef->h.i <= D_8009C650->xRef->h.i) {
-                o->xRef->h.i = D_8009C650->xRef->h.i;
+            if (o->xRef->h.i <= g_HeldObj->xRef->h.i) {
+                o->xRef->h.i = g_HeldObj->xRef->h.i;
                 value = aligned;
                 if (value)
                     common_SetHudAnimIfChanged(o, 35);
@@ -11733,8 +11733,8 @@ void common_ApproachLinkedAlignWait(Obj *o) {
                 o->xRef->h.i -= 8;
             }
         } else {
-            if (o->xRef->h.i >= D_8009C650->xRef->h.i) {
-                o->xRef->h.i = D_8009C650->xRef->h.i;
+            if (o->xRef->h.i >= g_HeldObj->xRef->h.i) {
+                o->xRef->h.i = g_HeldObj->xRef->h.i;
                 value = aligned;
                 if (value)
                     common_SetHudAnimIfChanged(o, 35);
@@ -11742,7 +11742,7 @@ void common_ApproachLinkedAlignWait(Obj *o) {
                 o->xRef->h.i += 8;
             }
         }
-        if (D_8009C650->hitFlag || o->hitFlag || Coll_ProbeGroundThreePoints(o, 0, 1) || o->timer > 20) {
+        if (g_HeldObj->hitFlag || o->hitFlag || Coll_ProbeGroundThreePoints(o, 0, 1) || o->timer > 20) {
             o->timer = 0;
             common_SetHudAnimIfChanged(o, 35);
             value = 3;
@@ -11751,7 +11751,7 @@ void common_ApproachLinkedAlignWait(Obj *o) {
             o->groundState = 0;
             o->velX2 = 0;
             o->velY2 = 0;
-            other = D_8009C650;
+            other = g_HeldObj;
             other->dirFlags = value & 1;
             o->xRef->h.i = other->xRef->h.i;
             other->y.h.i = o->y.h.i + o->unkBA;
@@ -11764,12 +11764,12 @@ void common_ApproachLinkedAlignWait(Obj *o) {
             o->dirFlags = 1;
         if (g_PadHeld[0] & JP_PAD(32))
             o->dirFlags = 0;
-        other = D_8009C650;
+        other = g_HeldObj;
         o->xRef->h.i = other->xRef->h.i;
         other->y.h.i = o->y.h.i + o->unkBA;
         if (sp_PadPressed & sp_BtnJump) {
 #ifndef VERSION_JP
-            D_8009C618 = 0;
+            g_PlayerControlMode = 0;
 #endif
             o->groundState = 1;
             o->hitFlag = 0;
@@ -11781,7 +11781,7 @@ void common_ApproachLinkedAlignWait(Obj *o) {
     }
 }
 
-/* Probably: attach this actor to D_8009C650 (spawns effect 2 at its position, copies y offset). */
+/* Probably: attach this actor to g_HeldObj (spawns effect 2 at its position, copies y offset). */
 void common_AttachToCurrentObj(Obj *o) {
     Obj *p;
     o->timer = 0;
@@ -11789,7 +11789,7 @@ void common_AttachToCurrentObj(Obj *o) {
     Effect_Spawn(2, o->x.h.i, o->y.h.i, o->z.h.i);
     o->actionId = 3;
     o->groundState = 0;
-    p = D_8009C650;
+    p = g_HeldObj;
     o->velX2 = 0;
     o->velY2 = 0;
     o->xRef->h.i = p->xRef->h.i;
@@ -11810,14 +11810,14 @@ void common_ApproachLinkedTrackPos(Obj *o) {
         common_MoveVelX2AndFinish(o);
         reached = 0;
         o->y.h.i += 8;
-        if (o->y.h.i + D_8009C650->boxHalfH >= D_8009C650->y.h.i) {
-            o->y.h.i = D_8009C650->y.h.i - D_8009C650->boxHalfH;
+        if (o->y.h.i + g_HeldObj->boxHalfH >= g_HeldObj->y.h.i) {
+            o->y.h.i = g_HeldObj->y.h.i - g_HeldObj->boxHalfH;
             reached++;
         }
         if (o->velX2 < 0) {
             o->xRef->h.i -= 8;
-            if (o->xRef->h.i <= D_8009C650->xRef->h.i) {
-                o->xRef->h.i = D_8009C650->xRef->h.i;
+            if (o->xRef->h.i <= g_HeldObj->xRef->h.i) {
+                o->xRef->h.i = g_HeldObj->xRef->h.i;
                 if (reached) {
                     o->timer = 0;
                     common_SetHudAnimIfChanged(o, 13);
@@ -11826,15 +11826,15 @@ void common_ApproachLinkedTrackPos(Obj *o) {
                     o->groundState = 0;
                     o->velX2 = 0;
                     o->velY2 = 0;
-                    o->xRef->h.i = D_8009C650->xRef->h.i;
-                    o->y.h.i = D_8009C650->y.h.i - (D_8009C650->boxH - D_8009C650->boxHalfH);
+                    o->xRef->h.i = g_HeldObj->xRef->h.i;
+                    o->y.h.i = g_HeldObj->y.h.i - (g_HeldObj->boxH - g_HeldObj->boxHalfH);
                     o->substate2 = 2;
                 }
             }
         } else {
             o->xRef->h.i += 8;
-            if (o->xRef->h.i >= D_8009C650->xRef->h.i) {
-                o->xRef->h.i = D_8009C650->xRef->h.i;
+            if (o->xRef->h.i >= g_HeldObj->xRef->h.i) {
+                o->xRef->h.i = g_HeldObj->xRef->h.i;
                 if (reached) {
                     o->timer = 0;
                     common_SetHudAnimIfChanged(o, 13);
@@ -11843,8 +11843,8 @@ void common_ApproachLinkedTrackPos(Obj *o) {
                     o->groundState = 0;
                     o->velX2 = 0;
                     o->velY2 = 0;
-                    o->xRef->h.i = D_8009C650->xRef->h.i;
-                    o->y.h.i = D_8009C650->y.h.i - (D_8009C650->boxH - D_8009C650->boxHalfH);
+                    o->xRef->h.i = g_HeldObj->xRef->h.i;
+                    o->y.h.i = g_HeldObj->y.h.i - (g_HeldObj->boxH - g_HeldObj->boxHalfH);
                     o->substate2 = 2;
                 }
             }
@@ -11857,8 +11857,8 @@ void common_ApproachLinkedTrackPos(Obj *o) {
             o->groundState = 0;
             o->velX2 = 0;
             o->velY2 = 0;
-            o->xRef->h.i = D_8009C650->xRef->h.i;
-            o->y.h.i = D_8009C650->y.h.i - (D_8009C650->boxH - D_8009C650->boxHalfH);
+            o->xRef->h.i = g_HeldObj->xRef->h.i;
+            o->y.h.i = g_HeldObj->y.h.i - (g_HeldObj->boxH - g_HeldObj->boxHalfH);
             o->substate2 = 2;
         }
         break;
@@ -11868,25 +11868,25 @@ void common_ApproachLinkedTrackPos(Obj *o) {
             o->dirFlags = 1;
         if (*pad & JP_PAD(32))
             o->dirFlags = 0;
-        o->xRef->h.i = D_8009C650->xRef->h.i;
-        if (D_8009C650->type == 11) {
-            if (!D_8009C650->subtype)
-                o->y.h.i = D_8009C650->y.h.i - (D_8009C650->boxH - D_8009C650->boxHalfH) + 8;
+        o->xRef->h.i = g_HeldObj->xRef->h.i;
+        if (g_HeldObj->type == 11) {
+            if (!g_HeldObj->subtype)
+                o->y.h.i = g_HeldObj->y.h.i - (g_HeldObj->boxH - g_HeldObj->boxHalfH) + 8;
             else
-                o->y.h.i = D_8009C650->y.h.i - (D_8009C650->boxH - D_8009C650->boxHalfH);
+                o->y.h.i = g_HeldObj->y.h.i - (g_HeldObj->boxH - g_HeldObj->boxHalfH);
         }
         if (sp_PadPressed & sp_BtnJump) {
 #ifndef VERSION_JP
-            D_8009C618 = 0;
+            g_PlayerControlMode = 0;
 #endif
             o->groundState = 1;
             o->hitFlag = 0;
             o->moveSpeed = 0;
-            if (D_8009C650->type == 11) {
-                if (D_8009C650->variant)
-                    o->parent = x01_SpawnNumberedStageActor(6, 0, D_8009C650->variant, D_8009C650->x.h.i,
-                                             D_8009C650->y.h.i, D_8009C650->z.h.i);
-                D_8009C650->substate2 = 1;
+            if (g_HeldObj->type == 11) {
+                if (g_HeldObj->variant)
+                    o->parent = x01_SpawnNumberedStageActor(6, 0, g_HeldObj->variant, g_HeldObj->x.h.i,
+                                             g_HeldObj->y.h.i, g_HeldObj->z.h.i);
+                g_HeldObj->substate2 = 1;
             }
             o->substate = 15;
             o->substate2 = 0;
@@ -11897,18 +11897,18 @@ void common_ApproachLinkedTrackPos(Obj *o) {
 
 /* Align with the linked actor and choose its substate and rotation by type. */
 void common_AlignLinkedPickRot(Obj *o) {
-    o->xRef->h.i = D_8009C650->xRef->h.i;
-    o->y.h.i = D_8009C650->y.h.i - D_8009C650->boxHalfH;
+    o->xRef->h.i = g_HeldObj->xRef->h.i;
+    o->y.h.i = g_HeldObj->y.h.i - g_HeldObj->boxHalfH;
     o->timer = 0;
     common_SetHudAnimIfChanged(o, 13);
     o->velX = 0;
     o->velY = 0;
     o->moveSpeed = 0;
-    switch (D_8009C650->type) {
+    switch (g_HeldObj->type) {
     case 0:
     case 58:
         o->actionId = 3;
-        D_8009C650->substate2 = 2;
+        g_HeldObj->substate2 = 2;
         o->substate2 = 2;
         break;
     case 10:
@@ -11924,22 +11924,22 @@ void common_AlignLinkedPickRot(Obj *o) {
     case 66:
     default:
         o->actionId = 3;
-        D_8009C650->substate2 = 3;
+        g_HeldObj->substate2 = 3;
         o->substate2 = 2;
         break;
     }
-    switch (D_8009C650->type) {
+    switch (g_HeldObj->type) {
     case 0:
     case 8:
     case 19:
     case 30:
     case 31:
     case 58:
-        D_8009C650->rot = 0;
+        g_HeldObj->rot = 0;
         break;
     }
-    o->rot = (u8)D_8009C650->rot;
-    D_8009C650->dirFlags = o->dirFlags & 1;
+    o->rot = (u8)g_HeldObj->rot;
+    g_HeldObj->dirFlags = o->dirFlags & 1;
 }
 
 /* Probably: stop/reset motion, set 0x8C from the index table and copy it to the current object. */
@@ -11953,7 +11953,7 @@ void common_StopAndCopyTableRot(Obj *o) {
     o->velY = 0;
     o->moveSpeed = 0;
     common_SetRotFromIndexTable(o, 0);
-    D_8009C650->rot = (u8)o->rot;
+    g_HeldObj->rot = (u8)o->rot;
 }
 
 /* Approach the linked actor, align the pair and handle release by actor type. */
@@ -11975,43 +11975,43 @@ void common_ApproachLinkedReleaseType(Obj *o) {
         o->xRef->w += o->velX2 * 256;
         reached = 0;
         o->y.h.i += 8;
-        if (o->y.h.i + D_8009C650->boxHalfH > D_8009C650->y.h.i) {
-            o->y.h.i = D_8009C650->y.h.i - D_8009C650->boxHalfH;
+        if (o->y.h.i + g_HeldObj->boxHalfH > g_HeldObj->y.h.i) {
+            o->y.h.i = g_HeldObj->y.h.i - g_HeldObj->boxHalfH;
             reached++;
         }
         if (o->velX2 < 0) {
             o->xRef->h.i -= 8;
-            if (o->xRef->h.i <= D_8009C650->xRef->h.i) {
-                o->xRef->h.i = D_8009C650->xRef->h.i;
+            if (o->xRef->h.i <= g_HeldObj->xRef->h.i) {
+                o->xRef->h.i = g_HeldObj->xRef->h.i;
                 if (reached)
                     common_AlignLinkedPickRot(o);
             }
         } else {
             o->xRef->h.i += 8;
-            if (o->xRef->h.i >= D_8009C650->xRef->h.i) {
-                o->xRef->h.i = D_8009C650->xRef->h.i;
+            if (o->xRef->h.i >= g_HeldObj->xRef->h.i) {
+                o->xRef->h.i = g_HeldObj->xRef->h.i;
                 if (reached)
                     common_AlignLinkedPickRot(o);
             }
         }
-        if (o->hitFlag || Coll_ProbeGroundThreePoints(o, (s16)(D_8009C650->y.h.i - o->y.h.i - o->boxHalfH +
-                (D_8009C650->boxH - D_8009C650->boxHalfH)), 1) || o->timer > 10)
+        if (o->hitFlag || Coll_ProbeGroundThreePoints(o, (s16)(g_HeldObj->y.h.i - o->y.h.i - o->boxHalfH +
+                (g_HeldObj->boxH - g_HeldObj->boxHalfH)), 1) || o->timer > 10)
             common_AlignLinkedPickRot(o);
         break;
     case 2:
-        switch (D_8009C650->type) {
+        switch (g_HeldObj->type) {
         case 56:
             pad = g_PadHeld;
             if (*pad & JP_PAD(128))
                 o->dirFlags = 1;
             if (*pad & JP_PAD(32))
                 o->dirFlags = 0;
-            o->xRef->h.i = D_8009C650->xRef->h.i;
-            o->y.h.i = D_8009C650->y.h.i - D_8009C650->boxHalfH;
+            o->xRef->h.i = g_HeldObj->xRef->h.i;
+            o->y.h.i = g_HeldObj->y.h.i - g_HeldObj->boxHalfH;
             break;
         case 10:
-            o->xRef->h.i = D_8009C650->xRef->h.i;
-            o->y.h.i = D_8009C650->y.h.i - D_8009C650->boxHalfH;
+            o->xRef->h.i = g_HeldObj->xRef->h.i;
+            o->y.h.i = g_HeldObj->y.h.i - g_HeldObj->boxHalfH;
             o->groundState = 0;
             pad2 = g_PadHeld;
             if (*pad2 & JP_PAD(128))
@@ -12025,12 +12025,12 @@ void common_ApproachLinkedReleaseType(Obj *o) {
                 o->dirFlags = 1;
             if (*pad & JP_PAD(32))
                 o->dirFlags = 0;
-            D_8009C650->dirFlags = o->dirFlags & 1;
-            D_8009C650->xRef->h.i = o->xRef->h.i;
-            D_8009C650->y.h.i = o->y.h.i + D_8009C650->boxHalfH;
+            g_HeldObj->dirFlags = o->dirFlags & 1;
+            g_HeldObj->xRef->h.i = o->xRef->h.i;
+            g_HeldObj->y.h.i = o->y.h.i + g_HeldObj->boxHalfH;
             Obj_ApplyVelY2(o);
-            if (o->hitFlag || Coll_ProbeGroundThreePoints(o, (s16)(D_8009C650->y.h.i - o->y.h.i - o->boxHalfH +
-                (D_8009C650->boxH - D_8009C650->boxHalfH)), 1)) {
+            if (o->hitFlag || Coll_ProbeGroundThreePoints(o, (s16)(g_HeldObj->y.h.i - o->y.h.i - o->boxHalfH +
+                (g_HeldObj->boxH - g_HeldObj->boxHalfH)), 1)) {
                 o->hitFlag = 0;
                 o->actionId = 3;
                 o->groundState = 0;
@@ -12040,7 +12040,7 @@ void common_ApproachLinkedReleaseType(Obj *o) {
                 o->velY = 0;
                 o->moveSpeed = 0;
                 common_SetRotFromIndexTable(o, 0);
-                D_8009C650->rot = (u8)o->rot;
+                g_HeldObj->rot = (u8)o->rot;
             }
             break;
         }
@@ -12050,23 +12050,23 @@ void common_ApproachLinkedReleaseType(Obj *o) {
             o->moveSpeed = 0;
             o->velX2 = 0;
             o->velY2 = 0;
-            switch (D_8009C650->type) {
+            switch (g_HeldObj->type) {
             case 0: case 19: case 31: case 40:
             case 58: case 59: case 60: case 61: case 62:
             case 63: case 64: case 65: case 66:
-                D_8009C650->substate2 = 7;
+                g_HeldObj->substate2 = 7;
                 break;
             case 10:
-                D_8009C650->substate2++;
+                g_HeldObj->substate2++;
                 break;
             case 56:
-                if (D_8009C650->subtype) {
-                    D_8009C650->substate2 = 6;
+                if (g_HeldObj->subtype) {
+                    g_HeldObj->substate2 = 6;
                     break;
                 }
                 /* fall through */
             default:
-                D_8009C650->substate2 = 4;
+                g_HeldObj->substate2 = 4;
                 break;
             }
             o->substate = 15;
@@ -12076,14 +12076,14 @@ void common_ApproachLinkedReleaseType(Obj *o) {
     }
 }
 
-/* Probably: attach to the current object D_8009C650: copy its x, sit 0x70 above it, copy 0x8C. */
+/* Probably: attach to the current object g_HeldObj: copy its x, sit 0x70 above it, copy 0x8C. */
 void common_AttachAboveCurrentObj(Obj *o) {
     Obj *p;
     o->timer = 0;
     common_SetHudAnimIfChanged(o, 0xD);
     o->actionId = 3;
     o->groundState = 0;
-    p = D_8009C650;
+    p = g_HeldObj;
     o->velX2 = 0;
     o->velY2 = 0;
     o->xRef->h.i = p->xRef->h.i;
@@ -12110,39 +12110,39 @@ void common_ApproachLinkedFollow(Obj *o) {
         Obj_ApplyVelY2(o);
         reached = 0;
         o->y.h.i += 8;
-        if (o->y.h.i + D_8009C650->boxHalfH >= D_8009C650->y.h.i) {
-            o->y.h.i = D_8009C650->y.h.i - D_8009C650->boxHalfH;
+        if (o->y.h.i + g_HeldObj->boxHalfH >= g_HeldObj->y.h.i) {
+            o->y.h.i = g_HeldObj->y.h.i - g_HeldObj->boxHalfH;
             reached++;
         }
         if (o->velX2 < 0) {
             o->xRef->h.i -= 8;
-            if (o->xRef->h.i <= D_8009C650->xRef->h.i) {
-                o->xRef->h.i = D_8009C650->xRef->h.i;
+            if (o->xRef->h.i <= g_HeldObj->xRef->h.i) {
+                o->xRef->h.i = g_HeldObj->xRef->h.i;
                 if (reached) {
                     common_SetHudAnimAndLatch(o, 13, 0);
-                    *(u16 *)(D_8009B698 + 46) = 255;
+                    *(u16 *)(g_PlayerWork + 46) = 255;
                 }
             }
         } else {
             o->xRef->h.i += 8;
-            if (o->xRef->h.i >= D_8009C650->xRef->h.i) {
-                o->xRef->h.i = D_8009C650->xRef->h.i;
+            if (o->xRef->h.i >= g_HeldObj->xRef->h.i) {
+                o->xRef->h.i = g_HeldObj->xRef->h.i;
                 if (reached) {
                     common_SetHudAnimAndLatch(o, 13, 0);
-                    *(u16 *)(D_8009B698 + 46) = 255;
+                    *(u16 *)(g_PlayerWork + 46) = 255;
                 }
             }
         }
-        if (o->hitFlag || Coll_ProbeGroundThreePoints(o, (s16)(D_8009C650->y.h.i - o->y.h.i - o->boxHalfH), 1) || o->timer > 10) {
+        if (o->hitFlag || Coll_ProbeGroundThreePoints(o, (s16)(g_HeldObj->y.h.i - o->y.h.i - o->boxHalfH), 1) || o->timer > 10) {
             o->timer = 0;
             common_SetHudAnimIfChanged(o, 13);
             o->actionId = 3;
             o->groundState = 0;
             o->velX2 = 0;
             o->velY2 = 0;
-            o->xRef->h.i = D_8009C650->xRef->h.i;
-            o->y.h.i = D_8009C650->y.h.i - D_8009C650->boxHalfH;
-            o->rot = (u8)D_8009C650->rot;
+            o->xRef->h.i = g_HeldObj->xRef->h.i;
+            o->y.h.i = g_HeldObj->y.h.i - g_HeldObj->boxHalfH;
+            o->rot = (u8)g_HeldObj->rot;
             o->substate2 = 2;
         }
         break;
@@ -12152,8 +12152,8 @@ void common_ApproachLinkedFollow(Obj *o) {
             o->dirFlags = 1;
         if (*pad & JP_PAD(32))
             o->dirFlags = 0;
-        o->xRef->h.i = D_8009C650->xRef->h.i;
-        o->y.h.i = D_8009C650->y.h.i - D_8009C650->boxHalfH;
+        o->xRef->h.i = g_HeldObj->xRef->h.i;
+        o->y.h.i = g_HeldObj->y.h.i - g_HeldObj->boxHalfH;
         if (sp_PadPressed & sp_BtnJump) {
             o->groundState = 1;
             o->hitFlag = 0;
@@ -12186,14 +12186,14 @@ void common_ApproachLinkedStopJp(Obj *obj) {
     Obj_ApplyVelY2(obj);
     aligned = 0;
     obj->y.h.i += 8;
-    if (obj->y.h.i + D_8009C650->boxHalfH >= D_8009C650->y.h.i) {
-        obj->y.h.i = D_8009C650->y.h.i - D_8009C650->boxHalfH;
+    if (obj->y.h.i + g_HeldObj->boxHalfH >= g_HeldObj->y.h.i) {
+        obj->y.h.i = g_HeldObj->y.h.i - g_HeldObj->boxHalfH;
         aligned = 1;
     }
     if (obj->velX2 < 0) {
         obj->xRef->h.i -= 8;
-        if (obj->xRef->h.i <= D_8009C650->xRef->h.i) {
-            obj->xRef->h.i = D_8009C650->xRef->h.i;
+        if (obj->xRef->h.i <= g_HeldObj->xRef->h.i) {
+            obj->xRef->h.i = g_HeldObj->xRef->h.i;
             if (aligned) {
                 common_SetHudAnimIfChanged(obj, 0xD);
                 Effect_Spawn(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
@@ -12201,8 +12201,8 @@ void common_ApproachLinkedStopJp(Obj *obj) {
         }
     } else {
         obj->xRef->h.i += 8;
-        if (obj->xRef->h.i >= D_8009C650->xRef->h.i) {
-            obj->xRef->h.i = D_8009C650->xRef->h.i;
+        if (obj->xRef->h.i >= g_HeldObj->xRef->h.i) {
+            obj->xRef->h.i = g_HeldObj->xRef->h.i;
             if (aligned) {
                 common_SetHudAnimIfChanged(obj, 0xD);
                 Effect_Spawn(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
@@ -12215,8 +12215,8 @@ void common_ApproachLinkedStopJp(Obj *obj) {
         obj->groundState = 0;
         obj->velX2 = 0;
         obj->velY2 = 0;
-        obj->xRef->h.i = D_8009C650->xRef->h.i;
-        obj->y.h.i = D_8009C650->y.h.i - D_8009C650->boxHalfH;
+        obj->xRef->h.i = g_HeldObj->xRef->h.i;
+        obj->y.h.i = g_HeldObj->y.h.i - g_HeldObj->boxHalfH;
         obj->substate2 = 2;
     }
 }
@@ -12229,7 +12229,7 @@ void common_AttachLinkedOffset(Obj *o) {
     Effect_Spawn(2, o->x.h.i, o->y.h.i, o->z.h.i);
     o->actionId = 3;
     o->groundState = 0;
-    p = D_8009C650;
+    p = g_HeldObj;
     o->velX2 = 0;
     o->velY2 = 0;
     p->xRef->h.i = o->xRef->h.i;
@@ -12255,14 +12255,14 @@ void common_ApproachLinkedTakePos(Obj *o) {
         Obj_ApplyVelY2(o);
         reached = 0;
         o->y.h.i += 8;
-        if (o->y.h.i + D_8009C650->boxHalfH >= D_8009C650->y.h.i) {
-            o->y.h.i = D_8009C650->y.h.i - D_8009C650->boxHalfH;
+        if (o->y.h.i + g_HeldObj->boxHalfH >= g_HeldObj->y.h.i) {
+            o->y.h.i = g_HeldObj->y.h.i - g_HeldObj->boxHalfH;
             reached++;
         }
         if (o->velX2 < 0) {
             o->xRef->h.i -= 8;
-            if (o->xRef->h.i <= D_8009C650->xRef->h.i) {
-                o->xRef->h.i = D_8009C650->xRef->h.i;
+            if (o->xRef->h.i <= g_HeldObj->xRef->h.i) {
+                o->xRef->h.i = g_HeldObj->xRef->h.i;
                 if (reached) {
                     o->timer = 0;
                     common_SetHudAnimIfChanged(o, 13);
@@ -12271,15 +12271,15 @@ void common_ApproachLinkedTakePos(Obj *o) {
                     o->groundState = 0;
                     o->velX2 = 0;
                     o->velY2 = 0;
-                    D_8009C650->xRef->h.i = o->xRef->h.i;
-                    D_8009C650->y.h.i = o->y.h.i + D_8009C650->boxHalfH;
+                    g_HeldObj->xRef->h.i = o->xRef->h.i;
+                    g_HeldObj->y.h.i = o->y.h.i + g_HeldObj->boxHalfH;
                     o->substate2 = 2;
                 }
             }
         } else {
             o->xRef->h.i += 8;
-            if (o->xRef->h.i >= D_8009C650->xRef->h.i) {
-                o->xRef->h.i = D_8009C650->xRef->h.i;
+            if (o->xRef->h.i >= g_HeldObj->xRef->h.i) {
+                o->xRef->h.i = g_HeldObj->xRef->h.i;
                 if (reached) {
                     o->timer = 0;
                     common_SetHudAnimIfChanged(o, 13);
@@ -12288,8 +12288,8 @@ void common_ApproachLinkedTakePos(Obj *o) {
                     o->groundState = 0;
                     o->velX2 = 0;
                     o->velY2 = 0;
-                    D_8009C650->xRef->h.i = o->xRef->h.i;
-                    D_8009C650->y.h.i = o->y.h.i + D_8009C650->boxHalfH;
+                    g_HeldObj->xRef->h.i = o->xRef->h.i;
+                    g_HeldObj->y.h.i = o->y.h.i + g_HeldObj->boxHalfH;
                     o->substate2 = 2;
                 }
             }
@@ -12302,8 +12302,8 @@ void common_ApproachLinkedTakePos(Obj *o) {
             o->groundState = 0;
             o->velX2 = 0;
             o->velY2 = 0;
-            D_8009C650->xRef->h.i = o->xRef->h.i;
-            D_8009C650->y.h.i = o->y.h.i + D_8009C650->boxHalfH;
+            g_HeldObj->xRef->h.i = o->xRef->h.i;
+            g_HeldObj->y.h.i = o->y.h.i + g_HeldObj->boxHalfH;
             o->substate2 = 2;
         }
         break;
@@ -12313,13 +12313,13 @@ void common_ApproachLinkedTakePos(Obj *o) {
             o->dirFlags = 1;
         if (*pad & JP_PAD(32))
             o->dirFlags = 0;
-        D_8009C650->xRef->h.i = o->xRef->h.i;
-        D_8009C650->y.h.i = o->y.h.i + D_8009C650->boxHalfH;
+        g_HeldObj->xRef->h.i = o->xRef->h.i;
+        g_HeldObj->y.h.i = o->y.h.i + g_HeldObj->boxHalfH;
         if (sp_PadPressed & sp_BtnJump) {
             o->groundState = 1;
             o->hitFlag = 0;
             o->moveSpeed = 0;
-            D_8009C650->substate2 = 4;
+            g_HeldObj->substate2 = 4;
             o->substate = 15;
             o->substate2 = 0;
         }
@@ -12352,14 +12352,14 @@ void common_MoveTowardActor11Ticks(Obj *o) {
         Obj_ApplyVelY2(o);
         reached = 0;
         o->y.h.i += 8;
-        if (o->y.h.i + D_8009C650->boxHalfH >= D_8009C650->y.h.i) {
-            o->y.h.i = D_8009C650->y.h.i - D_8009C650->boxHalfH;
+        if (o->y.h.i + g_HeldObj->boxHalfH >= g_HeldObj->y.h.i) {
+            o->y.h.i = g_HeldObj->y.h.i - g_HeldObj->boxHalfH;
             reached++;
         }
         if (o->velX2 < 0) {
             o->xRef->h.i -= 8;
-            if (o->xRef->h.i <= D_8009C650->xRef->h.i) {
-                o->xRef->h.i = D_8009C650->xRef->h.i;
+            if (o->xRef->h.i <= g_HeldObj->xRef->h.i) {
+                o->xRef->h.i = g_HeldObj->xRef->h.i;
                 if (reached) {
                     o->timer = 0;
                     Sound_PlayGetChannel(9);
@@ -12370,13 +12370,13 @@ void common_MoveTowardActor11Ticks(Obj *o) {
             }
         } else {
             o->y.h.i += 8;
-            if (o->y.h.i + D_8009C650->boxHalfH >= D_8009C650->y.h.i) {
-                o->y.h.i = D_8009C650->y.h.i - D_8009C650->boxHalfH;
+            if (o->y.h.i + g_HeldObj->boxHalfH >= g_HeldObj->y.h.i) {
+                o->y.h.i = g_HeldObj->y.h.i - g_HeldObj->boxHalfH;
                 reached++;
             }
             o->xRef->h.i += 8;
-            if (o->xRef->h.i >= D_8009C650->xRef->h.i) {
-                o->xRef->h.i = D_8009C650->xRef->h.i;
+            if (o->xRef->h.i >= g_HeldObj->xRef->h.i) {
+                o->xRef->h.i = g_HeldObj->xRef->h.i;
                 if (reached) {
                     o->timer = 0;
                     Sound_PlayGetChannel(9);
@@ -12402,8 +12402,8 @@ void common_ApproachLinkedStopJp(Obj *);
 /* Align the player with the linked object and dispatch its type-specific action. */
 void common_AlignLinkedDispatchType(Obj *o) {
     if (!o->substate2) {
-        *(u16 *)(D_8009B698 + 46) = 255;
-        *(u16 *)(D_8009B698 + 32) = 0;
+        *(u16 *)(g_PlayerWork + 46) = 255;
+        *(u16 *)(g_PlayerWork + 32) = 0;
         o->unkC7 = 1;
         o->wallFlags = 0;
         o->unkC6 = 0;
@@ -12414,15 +12414,15 @@ void common_AlignLinkedDispatchType(Obj *o) {
         o->slopeAngle = 0;
         o->rot = 0;
         o->dirFlags &= 1;
-        D_8009B698[0] = 0;
-        switch (D_8009C650->type) {
+        g_PlayerWork[0] = 0;
+        switch (g_HeldObj->type) {
         case 31:
             o->rot = 0;
-            D_8009C650->rot = 0;
+            g_HeldObj->rot = 0;
 #ifndef VERSION_JP
-            o->y.h.i = D_8009C650->y.h.i - D_8009C650->boxHalfH;
+            o->y.h.i = g_HeldObj->y.h.i - g_HeldObj->boxHalfH;
             Coll_ClampOrProbeCeiling(o);
-            D_8009C650->y.h.i = o->y.h.i + D_8009C650->boxHalfH;
+            g_HeldObj->y.h.i = o->y.h.i + g_HeldObj->boxHalfH;
 #endif
             break;
         case 3:
@@ -12430,34 +12430,34 @@ void common_AlignLinkedDispatchType(Obj *o) {
         case 43:
             o->unkBA = 0;
             o->rot = 0;
-            D_8009C650->rot = 0;
+            g_HeldObj->rot = 0;
             o->hitFlag = 0;
-            D_8009C650->depth = o->depth + 1;
+            g_HeldObj->depth = o->depth + 1;
             Effect_Spawn(2, o->x.h.i, o->y.h.i, o->z.h.i);
             break;
         case 4:
         case 41:
             o->rot = 0;
-            D_8009C650->depth = o->depth + 1;
-            D_8009C650->dirFlags = 1;
-            o->xRef->h.i = D_8009C650->xRef->h.i;
-            o->y.h.i = D_8009C650->y.h.i - D_8009C650->boxHalfH;
+            g_HeldObj->depth = o->depth + 1;
+            g_HeldObj->dirFlags = 1;
+            o->xRef->h.i = g_HeldObj->xRef->h.i;
+            o->y.h.i = g_HeldObj->y.h.i - g_HeldObj->boxHalfH;
             break;
         case 8:
         case 30:
             o->rot = 0;
-            D_8009C650->substate2 = 2;
+            g_HeldObj->substate2 = 2;
             /* fall through */
         case 0:
         case 10:
 #ifndef VERSION_JP
-            o->y.h.i = D_8009C650->y.h.i - D_8009C650->boxHalfH;
+            o->y.h.i = g_HeldObj->y.h.i - g_HeldObj->boxHalfH;
             Coll_ClampOrProbeCeiling(o);
-            D_8009C650->y.h.i = o->y.h.i + D_8009C650->boxHalfH;
+            g_HeldObj->y.h.i = o->y.h.i + g_HeldObj->boxHalfH;
 #endif
             /* fall through */
         case 40:
-            D_8009C650->depth = o->depth + 1;
+            g_HeldObj->depth = o->depth + 1;
             o->velY2 = 256;
             break;
         case 14:
@@ -12484,7 +12484,7 @@ void common_AlignLinkedDispatchType(Obj *o) {
 #endif
         o->substate2++;
     } else {
-        switch (D_8009C650->type) {
+        switch (g_HeldObj->type) {
         case 2:
         case 33:
             common_ApproachLinkedShareRot(o);
@@ -12495,7 +12495,7 @@ void common_AlignLinkedDispatchType(Obj *o) {
             common_ApproachLinkedAlignWait(o);
             break;
         case 41:
-            if (D_8009C650->scriptControl == 1)
+            if (g_HeldObj->scriptControl == 1)
                 goto alternate;
             /* fall through */
         case 4:
@@ -12542,7 +12542,7 @@ void common_AlignLinkedDispatchType(Obj *o) {
 
 /* Probably: reset actor state fields; 0x8C from the D_80114638 index table. */
 void common_ResetActorTableRot(Obj *o) {
-    D_8009B698[8] = 0;
+    g_PlayerWork[8] = 0;
     o->groundState = 0;
     o->unkA7 = 0;
     o->moveSpeed = 0;
@@ -12560,9 +12560,9 @@ void common_TurnToFacingAndCheckGrab(Obj *o) {
     common_SetFacingFromPad(o);
     common_MoveVelX2AndFinish(o);
     if (o->actionId == 2) {
-        D_8009C650 = *(Obj **)OBJ_PAD_E4(o);
-        D_8009B698[8] = 0;
-        *(u16 *)(D_8009B698 + 32) = 0;
+        g_HeldObj = *(Obj **)OBJ_PAD_E4(o);
+        g_PlayerWork[8] = 0;
+        *(u16 *)(g_PlayerWork + 32) = 0;
         o->rot = 0;
         o->unkA7 = 0;
         o->unkA5 = 0;
@@ -12573,13 +12573,13 @@ void common_TurnToFacingAndCheckGrab(Obj *o) {
     if (o->hitFlag == 1) {
         common_SetAnimFromStatus(o);
         Anim_Step(o, 0);
-        D_8009B698[8] = 0;
+        g_PlayerWork[8] = 0;
         goto reset;
     }
     if (Coll_ProbeGroundThreePoints(o, 0, 0)) {
-        D_8009B698[8] = 0;
+        g_PlayerWork[8] = 0;
         o->rotX = 0;
-        D_8009B698[8] = 0;
+        g_PlayerWork[8] = 0;
     reset:
         o->groundState = 0;
         o->unkA7 = 0;
@@ -12595,12 +12595,12 @@ void common_TurnToFacingAndCheckGrab(Obj *o) {
         o->rot += 16;
         if (o->rot >= 768) {
             o->rot = 768;
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
             o->unkAD = 0;
             o->groundState = 2;
             o->moveSpeed = 0;
-            *(u16 *)(D_8009B698 + 32) = 14;
-            if ((D_8009BCEC & 64) && (g_PadHeld[0] & sp_BtnConfirm))
+            *(u16 *)(g_PlayerWork + 32) = 14;
+            if ((g_AbilityFlags & 64) && (g_PadHeld[0] & sp_BtnConfirm))
                 o->unkA7 = 1;
             o->substate = 2;
             o->substate2 = 3;
@@ -12617,12 +12617,12 @@ void common_TurnToFacingAndCheckGrab(Obj *o) {
         o->rot -= 16;
         if (o->rot <= 256) {
             o->rot = 256;
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
             o->unkAD = 0;
             o->groundState = 2;
             o->moveSpeed = 0;
-            *(u16 *)(D_8009B698 + 32) = 14;
-            if ((D_8009BCEC & 64) && (g_PadHeld[0] & sp_BtnConfirm))
+            *(u16 *)(g_PlayerWork + 32) = 14;
+            if ((g_AbilityFlags & 64) && (g_PadHeld[0] & sp_BtnConfirm))
                 o->unkA7 = 1;
             o->substate = 2;
             o->substate2 = 3;
@@ -12637,15 +12637,15 @@ void common_TurnToFacingAndCheckGrab(Obj *o) {
         }
     }
     if (o->actionId < 2) {
-        D_8009E454 = (Obj *)Contact_ProbeAheadAndDispatch(o, 0);
-        if (D_8009E454) {
-            D_8009B698[8] = 0;
-            *(u16 *)(D_8009B698 + 32) = 0;
+        g_LinkedObj = (Obj *)Contact_ProbeAheadAndDispatch(o, 0);
+        if (g_LinkedObj) {
+            g_PlayerWork[8] = 0;
+            *(u16 *)(g_PlayerWork + 32) = 0;
             o->actionId = 0;
             o->unkA7 = 0;
             o->groundState = 0;
             o->moveSpeed = 0;
-            common_SelectActionFromContact(o, (s32)D_8009E454 == 1);
+            common_SelectActionFromContact(o, (s32)g_LinkedObj == 1);
         }
     }
     if (o->substate == 15 && !o->contactState)
@@ -12653,7 +12653,7 @@ void common_TurnToFacingAndCheckGrab(Obj *o) {
 }
 
 
-/* Probably: hold the current object (D_8009C650) on a circle around this one: angle from the animation (mirrored when facing), radius 0x70+16. */
+/* Probably: hold the current object (g_HeldObj) on a circle around this one: angle from the animation (mirrored when facing), radius 0x70+16. */
 void common_HoldCurrentObjOnCircle(Obj *o) {
     s32 a = *(u16 *)((u8 *)o->anim + 4);
     o->rotY = a;
@@ -12666,15 +12666,15 @@ void common_HoldCurrentObjOnCircle(Obj *o) {
             o->rotY = 0x180 - a;
         }
     }
-    D_8009C650->dirFlags = o->dirFlags & 1;
-    D_8009C650->xRef->h.i = o->xRef->h.i + Math_CosScale((u8)o->rotY, D_8009C650->boxHalfH + 0x10);
-    D_8009C650->y.h.i = o->y.h.i + Math_SinScale((u8)o->rotY, D_8009C650->boxHalfH + 0x10);
-    D_8009C650->rot = (o->rotY - 0xC0) & 0xFF;
+    g_HeldObj->dirFlags = o->dirFlags & 1;
+    g_HeldObj->xRef->h.i = o->xRef->h.i + Math_CosScale((u8)o->rotY, g_HeldObj->boxHalfH + 0x10);
+    g_HeldObj->y.h.i = o->y.h.i + Math_SinScale((u8)o->rotY, g_HeldObj->boxHalfH + 0x10);
+    g_HeldObj->rot = (o->rotY - 0xC0) & 0xFF;
 }
 
-/* Probably: carry the current object (D_8009C650) along with this one, move, and stop vertical motion when it lands or hits ground. */
+/* Probably: carry the current object (g_HeldObj) along with this one, move, and stop vertical motion when it lands or hits ground. */
 void common_CarryCurrentObjMove(Obj *o) {
-    Obj *c = D_8009C650;
+    Obj *c = g_HeldObj;
     c->xRef->h.i = o->xRef->h.i;
     c->y.h.i = o->y.h.i + c->boxHalfH;
     common_SetFacingFromPad(o);
@@ -12700,9 +12700,9 @@ void common_CarryCurrentObjMove(Obj *o) {
 void common_CheckButtonHudAnimEF(Obj *o) {
     if ((sp_PadPressed & sp_BtnCancel) || (sp_PadPressed & sp_BtnJump)) {
         if (g_PadHeld[0] & JP_PAD(0x40)) {
-            *(s16 *)(D_8009B698 + 0x2C) = 0xF;
+            *(s16 *)(g_PlayerWork + 0x2C) = 0xF;
         } else {
-            *(s16 *)(D_8009B698 + 0x2C) = 0xE;
+            *(s16 *)(g_PlayerWork + 0x2C) = 0xE;
         }
         o->groundState = 0;
         o->velY2 = 0;
@@ -12713,7 +12713,7 @@ void common_CheckButtonHudAnimEF(Obj *o) {
 /* Probably: if a button (mask sp_PadPressed) is pressed/held, set HUD 0x2C = 15 and sub-state 7 = 2. */
 void common_CheckButtonHudAnimF(Obj *o) {
     if ((sp_PadPressed & sp_BtnCancel) || (sp_PadPressed & sp_BtnJump)) {
-        *(s16 *)(D_8009B698 + 0x2C) = 0xF;
+        *(s16 *)(g_PlayerWork + 0x2C) = 0xF;
         o->velY2 = 0;
         o->substate3 = 2;
     }
@@ -12727,12 +12727,12 @@ void common_CarryObjJumpRelease(Obj *o) {
 
     switch (o->substate3) {
     case 0:
-        D_8009C650->dirFlags = o->dirFlags & 1;
-        D_8009C650->rot = o->rotY - 192;
+        g_HeldObj->dirFlags = o->dirFlags & 1;
+        g_HeldObj->rot = o->rotY - 192;
         common_AdjustHorizAirSpeed(o);
         o->xRef->w += o->velX2 * 256;
-        D_8009C650->xRef->h.i = o->xRef->h.i;
-        D_8009C650->y.h.i = o->y.h.i + D_8009C650->boxHalfH;
+        g_HeldObj->xRef->h.i = o->xRef->h.i;
+        g_HeldObj->y.h.i = o->y.h.i + g_HeldObj->boxHalfH;
         common_SetFacingFromPad(o);
         common_ApplyGroupJumpGravity(o);
         Obj_ApplyVelY2(o);
@@ -12752,9 +12752,9 @@ void common_CarryObjJumpRelease(Obj *o) {
         }
         if ((sp_PadPressed & sp_BtnCancel) || (sp_PadPressed & sp_BtnJump)) {
             if (g_PadHeld[0] & JP_PAD(0x40))
-                *(u16 *)(D_8009B698 + 44) = 15;
+                *(u16 *)(g_PlayerWork + 44) = 15;
             else
-                *(u16 *)(D_8009B698 + 44) = 14;
+                *(u16 *)(g_PlayerWork + 44) = 14;
             o->groundState = 0;
             o->velY2 = 0;
             o->substate3 = 2;
@@ -12762,10 +12762,10 @@ void common_CarryObjJumpRelease(Obj *o) {
         break;
     case 1:
         common_SetFacingFromPad(o);
-        D_8009C650->dirFlags = o->dirFlags & 1;
-        D_8009C650->xRef->h.i = o->xRef->h.i;
-        D_8009C650->y.h.i = o->y.h.i + D_8009C650->boxHalfH;
-        D_8009C650->rot = o->rotY - 192;
+        g_HeldObj->dirFlags = o->dirFlags & 1;
+        g_HeldObj->xRef->h.i = o->xRef->h.i;
+        g_HeldObj->y.h.i = o->y.h.i + g_HeldObj->boxHalfH;
+        g_HeldObj->rot = o->rotY - 192;
         actor = o;
         do {
             o->xRef->w += D_8009BCAC * 256;
@@ -12776,24 +12776,24 @@ void common_CarryObjJumpRelease(Obj *o) {
         if (o->hitFlag || Coll_RecordFirstGroundSpan(o, o->xRef->h.i, (s16)(o->y.h.i + 48)) ||
             (sp_PadPressed & sp_BtnCancel) || (sp_PadPressed & sp_BtnJump) || Coll_ProbeGroundThreePoints(o, 4, 0)) {
             if (g_PadHeld[0] & JP_PAD(0x40))
-                *(u16 *)(D_8009B698 + 44) = 15;
+                *(u16 *)(g_PlayerWork + 44) = 15;
             else
-                *(u16 *)(D_8009B698 + 44) = 14;
+                *(u16 *)(g_PlayerWork + 44) = 14;
             o->groundState = 0;
             o->velY2 = 0;
             o->substate3 = 2;
         }
         break;
     case 2:
-        if (*(u16 *)(D_8009B698 + 46) != *(u16 *)(D_8009B698 + 44)) {
-            D_8009C650->substate2 = 7;
+        if (*(u16 *)(g_PlayerWork + 46) != *(u16 *)(g_PlayerWork + 44)) {
+            g_HeldObj->substate2 = 7;
             common_SetAnimFromStatus(o);
             Anim_ReloadCountdown(o);
-            *(u16 *)(D_8009B698 + 46) = *(u16 *)(D_8009B698 + 44);
+            *(u16 *)(g_PlayerWork + 46) = *(u16 *)(g_PlayerWork + 44);
         }
         if (Anim_Tick(o)) {
             Sound_Play(34, 35);
-            switch (D_8009C650->type) {
+            switch (g_HeldObj->type) {
             case 33:
             case 59: case 60: case 61: case 62:
             case 63: case 64: case 65: case 66:
@@ -12803,7 +12803,7 @@ void common_CarryObjJumpRelease(Obj *o) {
                 if (child) {
                     child->active = 1;
                     child->type = 1;
-                    switch (D_8009C650->type) {
+                    switch (g_HeldObj->type) {
                     case 0:
                         child->subtype = 3;
                         break;
@@ -12835,7 +12835,7 @@ void common_CarryObjJumpRelease(Obj *o) {
                         break;
                     case 10:
                         child->subtype = 4;
-                        child->renderFlags = D_8009C650->renderFlags;
+                        child->renderFlags = g_HeldObj->renderFlags;
                         break;
                     case 19:
                         child->subtype = 5;
@@ -12844,10 +12844,10 @@ void common_CarryObjJumpRelease(Obj *o) {
                         child->subtype = 7;
                         break;
                     case 11:
-                        child->subtype = D_8009C650->subtype * 2;
+                        child->subtype = g_HeldObj->subtype * 2;
                         break;
                     case 56:
-                        child->subtype = D_8009C650->subtype + 10;
+                        child->subtype = g_HeldObj->subtype + 10;
                         break;
                     }
                     child->dirFlags = o->dirFlags & 1;
@@ -12869,31 +12869,31 @@ void common_CarryObjJumpRelease(Obj *o) {
         }
         break;
     case 3:
-        switch (D_8009C650->type) {
+        switch (g_HeldObj->type) {
         case 19: {
             Obj *link;
-            for (link = D_8009C650->parent; link; link = link->parent)
+            for (link = g_HeldObj->parent; link; link = link->parent)
                 link->state = 3;
-            for (link = D_8009C650->child; link; link = link->child)
+            for (link = g_HeldObj->child; link; link = link->child)
                 link->state = 3;
             break;
         }
         case 33:
-            D_8009C650->state = 2;
-            D_8009C650->substate = 2;
-            D_8009C650->substate2 = 0;
+            g_HeldObj->state = 2;
+            g_HeldObj->substate = 2;
+            g_HeldObj->substate2 = 0;
             break;
         case 59: case 60: case 61: case 62:
         case 63: case 64: case 65: case 66:
-            D_8009C650->state = 2;
-            D_8009C650->substate = 3;
-            D_8009C650->substate2 = 0;
-            D_8009C650->dirFlags = o->dirFlags & 1;
+            g_HeldObj->state = 2;
+            g_HeldObj->substate = 3;
+            g_HeldObj->substate2 = 0;
+            g_HeldObj->dirFlags = o->dirFlags & 1;
             if (g_PadHeld[0] & JP_PAD(0x40))
-                D_8009C650->dirFlags |= 2;
+                g_HeldObj->dirFlags |= 2;
             break;
         default:
-            D_8009C650->state = 3;
+            g_HeldObj->state = 3;
             break;
         }
         o->moveSpeed = 256;
@@ -12914,9 +12914,9 @@ void common_CarryObjJumpSpawnReplace(Obj *o) {
 
     switch (o->substate3) {
     case 0:
-        D_8009C650->rot = o->rotY - 192;
-        D_8009C650->xRef->h.i = o->xRef->h.i;
-        D_8009C650->y.h.i = o->y.h.i + D_8009C650->boxHalfH;
+        g_HeldObj->rot = o->rotY - 192;
+        g_HeldObj->xRef->h.i = o->xRef->h.i;
+        g_HeldObj->y.h.i = o->y.h.i + g_HeldObj->boxHalfH;
         common_SetFacingFromPad(o);
         common_ApplyGroupJumpGravity(o);
         Obj_ApplyVelY2(o);
@@ -12935,16 +12935,16 @@ void common_CarryObjJumpSpawnReplace(Obj *o) {
             o->substate3 = 1;
         }
         if ((sp_PadPressed & sp_BtnCancel) || (sp_PadPressed & sp_BtnJump)) {
-            *(u16 *)(D_8009B698 + 44) = 15;
+            *(u16 *)(g_PlayerWork + 44) = 15;
             o->velY2 = 0;
             o->substate3 = 2;
         }
         break;
     case 1:
         common_SetFacingFromPad(o);
-        D_8009C650->xRef->h.i = o->xRef->h.i;
-        D_8009C650->y.h.i = o->y.h.i + D_8009C650->boxHalfH;
-        D_8009C650->rot = o->rotY - 192;
+        g_HeldObj->xRef->h.i = o->xRef->h.i;
+        g_HeldObj->y.h.i = o->y.h.i + g_HeldObj->boxHalfH;
+        g_HeldObj->rot = o->rotY - 192;
         common_ApplyGroupJumpGravity(o);
         Obj_ApplyVelY2(o);
         Anim_Tick(o);
@@ -12965,15 +12965,15 @@ void common_CarryObjJumpSpawnReplace(Obj *o) {
                 child->type = 2;
                 child->dirFlags = (o->dirFlags & 1) | 2;
                 child->x.h.i = o->x.h.i;
-                child->y.h.i = o->y.h.i + D_8009C650->boxHalfH;
+                child->y.h.i = o->y.h.i + g_HeldObj->boxHalfH;
                 child->z.h.i = o->z.h.i;
-                child->brightness = D_8009C650->brightness;
-                child->unk1D = D_8009C650->unk1D;
-                child->subtype = D_8009C650->subtype;
-                child->variant = D_8009C650->variant;
+                child->brightness = g_HeldObj->brightness;
+                child->unk1D = g_HeldObj->unk1D;
+                child->subtype = g_HeldObj->subtype;
+                child->variant = g_HeldObj->variant;
             }
 #ifndef VERSION_JP
-            D_8009C650->state = 3;
+            g_HeldObj->state = 3;
             o->actionId = 1;
 #endif
             o->velY2 = 0;
@@ -12984,7 +12984,7 @@ void common_CarryObjJumpSpawnReplace(Obj *o) {
         break;
     case 3:
 #ifdef VERSION_JP
-        D_8009C650->state = 3;
+        g_HeldObj->state = 3;
         common_SetHudAnimIfChanged(o, 29);
         o->rot = 512;
         o->moveSpeed = 256;
@@ -13008,18 +13008,18 @@ void common_CarryObjJumpSpawnReplace(Obj *o) {
 }
 
 
-/* Probably: reset; if the current object is type 0x1C pick state 0x2A/0x2B by D_8009C619 and set 0xAB bit 7. */
+/* Probably: reset; if the current object is type 0x1C pick state 0x2A/0x2B by g_MushroomEffect and set 0xAB bit 7. */
 void common_ResetAndPickState2A2B(Obj *o) {
     o->rot = D_80114638[o->slopeAngle];
-    D_8009B698[8] = 0;
+    g_PlayerWork[8] = 0;
     o->groundState = 0;
     o->unkA7 = 0;
     o->actionId = 0;
     o->rotX = 0;
     o->moveSpeed = 0;
     o->velY2 = 0;
-    if (D_8009C650->type == 0x1C) {
-        switch (D_8009C619) {
+    if (g_HeldObj->type == 0x1C) {
+        switch (g_MushroomEffect) {
         case 1:
             o->actionId = 0;
             o->substate = 0x2A;
@@ -13044,25 +13044,25 @@ void common_ResetAndPickState2A2B(Obj *o) {
     }
 }
 
-/* Probably: begin an attack/grab: clear flags, HUD timer 14, mark 0xAB bit 7 for object 0x1C (D_8009C619 1-2), latch button 0xA7, sub-state 2/3. */
+/* Probably: begin an attack/grab: clear flags, HUD timer 14, mark 0xAB bit 7 for object 0x1C (g_MushroomEffect 1-2), latch button 0xA7, sub-state 2/3. */
 void common_BeginGrabAttack1C(Obj *o) {
     Obj *c;
     u8 *h;
-    D_8009B698[8] = 0;
+    g_PlayerWork[8] = 0;
     o->unkAD = 0;
-    h = D_8009B698;
-    c = D_8009C650;
+    h = g_PlayerWork;
+    c = g_HeldObj;
     o->moveSpeed = 0;
     *(s16 *)(h + 0x20) = 0xE;
     if (c->type == 0x1C) {
-        switch (D_8009C619) {
+        switch (g_MushroomEffect) {
         case 1:
         case 2:
             o->unkAB |= 0x80;
             break;
         }
     }
-    if ((D_8009BCEC & 0x40) && (g_PadHeld[0] & sp_BtnConfirm)) {
+    if ((g_AbilityFlags & 0x40) && (g_PadHeld[0] & sp_BtnConfirm)) {
         o->unkA7 = 1;
     }
 #ifdef VERSION_JP
@@ -13092,20 +13092,20 @@ void common_CarryReleaseCheckLand(Obj *o) {
 
     switch (o->substate3) {
     case 0:
-        D_8009C650->dirFlags = o->dirFlags & 1;
-        D_8009C650->xRef2->h.i = o->xRef2->h.i;
-        D_8009C650->substate = 1;
-        D_8009C650->substate2 = 6;
+        g_HeldObj->dirFlags = o->dirFlags & 1;
+        g_HeldObj->xRef2->h.i = o->xRef2->h.i;
+        g_HeldObj->substate = 1;
+        g_HeldObj->substate2 = 6;
         actor = o;
         do {
             o->xRef->w += D_8009BCAC * 256;
         } while (0);
         o->y.w += D_8009BCAE * 256;
         common_AdjustHorizAirSpeed(actor);
-        if (D_8009C650->type != 28)
+        if (g_HeldObj->type != 28)
             o->xRef->w += o->velX2 * 256;
-        D_8009C650->xRef->h.i = o->xRef->h.i;
-        D_8009C650->y.h.i = o->y.h.i + D_8009C650->boxHalfH;
+        g_HeldObj->xRef->h.i = o->xRef->h.i;
+        g_HeldObj->y.h.i = o->y.h.i + g_HeldObj->boxHalfH;
         common_SetFacingFromPad(o);
         common_ApplyGroupJumpGravity(o);
         Obj_ApplyVelY2(o);
@@ -13124,24 +13124,24 @@ void common_CarryReleaseCheckLand(Obj *o) {
             o->substate3 = 1;
         }
         if ((sp_PadPressed & sp_BtnCancel) || (sp_PadPressed & sp_BtnJump)) {
-            *(u16 *)(D_8009B698 + 44) = 15;
+            *(u16 *)(g_PlayerWork + 44) = 15;
             o->velY2 = 0;
             o->substate3 = 2;
         }
         break;
     case 1:
         common_SetFacingFromPad(o);
-        D_8009C650->dirFlags = o->dirFlags & 1;
-        D_8009C650->xRef->h.i = o->xRef->h.i;
-        D_8009C650->y.h.i = o->y.h.i + D_8009C650->boxHalfH;
-        D_8009C650->rot = o->rotY - 192;
+        g_HeldObj->dirFlags = o->dirFlags & 1;
+        g_HeldObj->xRef->h.i = o->xRef->h.i;
+        g_HeldObj->y.h.i = o->y.h.i + g_HeldObj->boxHalfH;
+        g_HeldObj->rot = o->rotY - 192;
         actor = o;
         do {
             o->xRef->w += D_8009BCAC * 256;
         } while (0);
         o->y.w += D_8009BCAE * 256;
         common_AdjustHorizAirSpeed(actor);
-        if (D_8009C650->type != 28)
+        if (g_HeldObj->type != 28)
             o->xRef->w += o->velX2 * 256;
         common_ApplyGroupJumpGravity(o);
         Obj_ApplyVelY2(o);
@@ -13157,31 +13157,31 @@ void common_CarryReleaseCheckLand(Obj *o) {
         if (Anim_Tick(o)) {
             Sound_Play(34, 35);
             o->velY2 = 0;
-            *(u16 *)(D_8009B698 + 44) = 29;
+            *(u16 *)(g_PlayerWork + 44) = 29;
             o->substate3 = 3;
         } else {
             common_HoldCurrentObjOnCircle(o);
         }
         break;
     case 3:
-        switch (D_8009C650->type) {
+        switch (g_HeldObj->type) {
         case 31:
-            D_8009C650->state = 2;
-            D_8009C650->substate = 1;
+            g_HeldObj->state = 2;
+            g_HeldObj->substate = 1;
             break;
         case 3: case 43:
-            D_8009C650->state = 2;
-            D_8009C650->substate = 2;
+            g_HeldObj->state = 2;
+            g_HeldObj->substate = 2;
             break;
         case 18:
-            D_8009C650->state = 2;
-            D_8009C650->substate = 3;
+            g_HeldObj->state = 2;
+            g_HeldObj->substate = 3;
             break;
         case 28:
             o->unkAB = 0;
-            switch (D_8009C650->subtype) {
+            switch (g_HeldObj->subtype) {
             case 0: case 1: case 2:
-                D_8009C619 = D_8009C650->subtype;
+                g_MushroomEffect = g_HeldObj->subtype;
                 break;
             case 4:
                 D_8009C26E = 1;
@@ -13189,25 +13189,25 @@ void common_CarryReleaseCheckLand(Obj *o) {
             }
             {
                 /* Separate pointer registers keep these release paths distinct. */
-                register Obj *held asm("v0") = D_8009C650;
+                register Obj *held asm("v0") = g_HeldObj;
                 held->substate = 3;
             }
             break;
         default:
             {
-                register Obj *held asm("v1") = D_8009C650;
+                register Obj *held asm("v1") = g_HeldObj;
                 held->state = 3;
             }
-            D_8009C650->substate = 0;
+            g_HeldObj->substate = 0;
             break;
         }
         /* Finish the state reset before setting up the animation call. */
         do {
-            D_8009C650->substate2 = 0;
+            g_HeldObj->substate2 = 0;
         } while (0);
         common_SetAnimFromStatus(o);
         Anim_ReloadCountdown(o);
-        *(u16 *)(D_8009B698 + 46) = *(u16 *)(D_8009B698 + 44);
+        *(u16 *)(g_PlayerWork + 46) = *(u16 *)(g_PlayerWork + 44);
         o->rot = 512;
         o->moveSpeed = 256;
         o->groundState = 2;
@@ -13224,9 +13224,9 @@ void common_CarryReleaseCheckLand(Obj *o) {
         common_SetFacingFromPad(actor);
         common_MoveVelX2AndFinish(o);
         if (o->actionId == 2) {
-            D_8009C650 = *(Obj **)OBJ_PAD_E4(o);
-            D_8009B698[8] = 0;
-            *(u16 *)(D_8009B698 + 32) = 0;
+            g_HeldObj = *(Obj **)OBJ_PAD_E4(o);
+            g_PlayerWork[8] = 0;
+            *(u16 *)(g_PlayerWork + 32) = 0;
             o->unkA7 = 0;
             o->unkA5 = 0;
             o->substate = 14;
@@ -13236,15 +13236,15 @@ void common_CarryReleaseCheckLand(Obj *o) {
         }
         if (o->hitFlag == 1) {
             o->rot = D_80114638[o->slopeAngle];
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
             o->groundState = 0;
             o->unkA7 = 0;
             o->actionId = 0;
             o->rotX = 0;
             o->moveSpeed = 0;
             o->velY2 = 0;
-            if (D_8009C650->type == 0x1C) {
-                switch (D_8009C619) {
+            if (g_HeldObj->type == 0x1C) {
+                switch (g_MushroomEffect) {
                 case 1:
                     o->actionId = 0;
                     o->substate = 0x2A;
@@ -13271,15 +13271,15 @@ void common_CarryReleaseCheckLand(Obj *o) {
         }
         if (Coll_ProbeGroundThreePoints(o, 0, 0)) {
             o->rot = D_80114638[o->slopeAngle];
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
             o->groundState = 0;
             o->unkA7 = 0;
             o->actionId = 0;
             o->rotX = 0;
             o->moveSpeed = 0;
             o->velY2 = 0;
-            if (D_8009C650->type == 0x1C) {
-                switch (D_8009C619) {
+            if (g_HeldObj->type == 0x1C) {
+                switch (g_MushroomEffect) {
                 case 1:
                     o->actionId = 0;
                     o->substate = 0x2A;
@@ -13310,21 +13310,21 @@ void common_CarryReleaseCheckLand(Obj *o) {
                 Obj *c;
                 u8 *h;
                 o->rot = 768;
-                D_8009B698[8] = 0;
+                g_PlayerWork[8] = 0;
                 o->unkAD = 0;
-                h = D_8009B698;
-                c = D_8009C650;
+                h = g_PlayerWork;
+                c = g_HeldObj;
                 o->moveSpeed = 0;
                 *(s16 *)(h + 0x20) = 0xE;
                 if (c->type == 0x1C) {
-                    switch (D_8009C619) {
+                    switch (g_MushroomEffect) {
                     case 1:
                     case 2:
                         o->unkAB |= 0x80;
                         break;
                     }
                 }
-                if ((D_8009BCEC & 0x40) && (g_PadHeld[0] & sp_BtnConfirm)) {
+                if ((g_AbilityFlags & 0x40) && (g_PadHeld[0] & sp_BtnConfirm)) {
                     o->unkA7 = 1;
                 }
                 INIT_HEADING_10(o);
@@ -13337,21 +13337,21 @@ void common_CarryReleaseCheckLand(Obj *o) {
                 Obj *c;
                 u8 *h;
                 o->rot = 256;
-                D_8009B698[8] = 0;
+                g_PlayerWork[8] = 0;
                 o->unkAD = 0;
-                h = D_8009B698;
-                c = D_8009C650;
+                h = g_PlayerWork;
+                c = g_HeldObj;
                 o->moveSpeed = 0;
                 *(s16 *)(h + 0x20) = 0xE;
                 if (c->type == 0x1C) {
-                    switch (D_8009C619) {
+                    switch (g_MushroomEffect) {
                     case 1:
                     case 2:
                         o->unkAB |= 0x80;
                         break;
                     }
                 }
-                if ((D_8009BCEC & 0x40) && (g_PadHeld[0] & sp_BtnConfirm)) {
+                if ((g_AbilityFlags & 0x40) && (g_PadHeld[0] & sp_BtnConfirm)) {
                     o->unkA7 = 1;
                 }
                 INIT_HEADING_10(o);
@@ -13360,15 +13360,15 @@ void common_CarryReleaseCheckLand(Obj *o) {
             }
         }
         if (o->actionId < 2) {
-            D_8009E454 = (Obj *)Contact_ProbeAheadAndDispatch(o, 0);
-            if (D_8009E454) {
-                D_8009B698[8] = 0;
-                *(u16 *)(D_8009B698 + 32) = 0;
+            g_LinkedObj = (Obj *)Contact_ProbeAheadAndDispatch(o, 0);
+            if (g_LinkedObj) {
+                g_PlayerWork[8] = 0;
+                *(u16 *)(g_PlayerWork + 32) = 0;
                 o->actionId = 0;
                 o->unkA7 = 0;
                 o->groundState = 0;
                 o->moveSpeed = 0;
-                common_SelectActionFromContact(o, (s32)D_8009E454 == 1);
+                common_SelectActionFromContact(o, (s32)g_LinkedObj == 1);
             }
         }
         if (o->substate == 15 && !o->contactState)
@@ -13385,10 +13385,10 @@ void common_CarryDriftCheckFall(Obj *o) {
     switch (o->substate3) {
     case 0:
         o->velX2 = 0;
-        if (D_8009C650->type == 41) {
-            D_8009C650->substate = 3;
+        if (g_HeldObj->type == 41) {
+            g_HeldObj->substate = 3;
         } else {
-            D_8009C650->substate = 1;
+            g_HeldObj->substate = 1;
             o->actionId = 0;
         }
         Sound_Play(34, 35);
@@ -13408,7 +13408,7 @@ void common_CarryDriftCheckFall(Obj *o) {
             o->groundState = 2;
             *(volatile s16 *)&o->velY2 = 0;
             o->actionId = 1;
-            if ((D_8009BCEC & 0x40) && (g_PadHeld[0] & sp_BtnConfirm))
+            if ((g_AbilityFlags & 0x40) && (g_PadHeld[0] & sp_BtnConfirm))
                 o->unkA7 = 1;
             INIT_HEADING_10(o);
             o->substate = 2;
@@ -13421,7 +13421,7 @@ void common_CarryDriftCheckFall(Obj *o) {
             o->groundState = 2;
             o->actionId = 1;
             *(volatile s16 *)&o->velY2 = 0;
-            if ((D_8009BCEC & 0x40) && (g_PadHeld[0] & sp_BtnConfirm))
+            if ((g_AbilityFlags & 0x40) && (g_PadHeld[0] & sp_BtnConfirm))
                 o->unkA7 = 1;
             INIT_HEADING_10(o);
             o->substate = 2;
@@ -13439,10 +13439,10 @@ extern void x01_SpawnLinkedEffectSub5(Obj *);
 void common_PositionHeldDispatchType(Obj *o) {
     switch (o->substate2) {
     case 0:
-        switch (D_8009C650->type) {
+        switch (g_HeldObj->type) {
         case 19:
-            ((Obj *)D_8009B698)->timer = 0;
-            D_8009C650->rotX = 0;
+            ((Obj *)g_PlayerWork)->timer = 0;
+            g_HeldObj->rotX = 0;
             common_SelectJumpVelByHold(o);
             break;
         case 0: case 2: case 8: case 10: case 11:
@@ -13450,31 +13450,31 @@ void common_PositionHeldDispatchType(Obj *o) {
         case 58: case 59: case 60: case 61: case 62:
         case 63: case 64: case 65: case 66:
         case 18:
-            D_8009C650->dirFlags = o->dirFlags & 1;
+            g_HeldObj->dirFlags = o->dirFlags & 1;
             /* fall through */
         case 4: case 26:
-            ((Obj *)D_8009B698)->timer = 0;
-            D_8009C650->xRef->h.i = o->xRef->h.i + ((o->dirFlags & 1) ? 8 : -8);
+            ((Obj *)g_PlayerWork)->timer = 0;
+            g_HeldObj->xRef->h.i = o->xRef->h.i + ((o->dirFlags & 1) ? 8 : -8);
             goto lift;
         case 3: case 28: case 31: case 43:
-            ((Obj *)D_8009B698)->timer = 0;
-            D_8009C650->dirFlags = o->dirFlags & 1;
-            D_8009C650->xRef->h.i = o->xRef->h.i + ((o->dirFlags & 1) ? 8 : -8);
+            ((Obj *)g_PlayerWork)->timer = 0;
+            g_HeldObj->dirFlags = o->dirFlags & 1;
+            g_HeldObj->xRef->h.i = o->xRef->h.i + ((o->dirFlags & 1) ? 8 : -8);
             goto lift;
         case 41:
-            if (D_8009C650->scriptControl != 1)
+            if (g_HeldObj->scriptControl != 1)
                 goto offset;
             /* fall through */
         case 14:
-            ((Obj *)D_8009B698)->timer = 13;
+            ((Obj *)g_PlayerWork)->timer = 13;
             o->velY2 = -1536;
             break;
         offset:
-            ((Obj *)D_8009B698)->timer = 0;
-            D_8009C650->xRef->h.i = o->xRef->h.i + ((o->dirFlags & 1) ? 8 : -8);
+            ((Obj *)g_PlayerWork)->timer = 0;
+            g_HeldObj->xRef->h.i = o->xRef->h.i + ((o->dirFlags & 1) ? 8 : -8);
         lift:
-            D_8009C650->y.h.i = o->y.h.i + 8;
-            D_8009C650->rot = o->rotY - 192;
+            g_HeldObj->y.h.i = o->y.h.i + 8;
+            g_HeldObj->rot = o->rotY - 192;
             common_SelectJumpVelByHold(o);
             break;
         }
@@ -13482,11 +13482,11 @@ void common_PositionHeldDispatchType(Obj *o) {
         o->rotY = 448;
         o->rot = 0;
         o->slopeAngle = o->moveSpeed = 0;
-        D_8009B698[9] = D_8009C650->type;
+        g_PlayerWork[9] = g_HeldObj->type;
         o->hitFlag = 0;
         o->velY = 0;
         common_SetHudAnimIfChanged(o, 13);
-        if ((D_8009BCEC & 0x40) && (g_PadHeld[0] & sp_BtnConfirm))
+        if ((g_AbilityFlags & 0x40) && (g_PadHeld[0] & sp_BtnConfirm))
             o->unkA7 = 1;
         else
             o->unkA7 = 0;
@@ -13494,11 +13494,11 @@ void common_PositionHeldDispatchType(Obj *o) {
         o->substate3 = 0;
         /* fall through */
     case 1:
-        if (D_8009B698[9] != 14)
+        if (g_PlayerWork[9] != 14)
             common_ExtendVariableJump(o);
         /* fall through */
     case 2:
-        switch (D_8009B698[9]) {
+        switch (g_PlayerWork[9]) {
         case 0: case 2: case 8: case 10: case 11:
         case 30: case 33: case 40: case 56:
         case 58: case 59: case 60: case 61: case 62:
@@ -13509,7 +13509,7 @@ void common_PositionHeldDispatchType(Obj *o) {
             common_CarryReleaseCheckLand(o);
             break;
         case 41:
-            if (D_8009C650->scriptControl == 1)
+            if (g_HeldObj->scriptControl == 1)
                 goto scripted;
             /* fall through */
         case 4:
@@ -13537,7 +13537,7 @@ void x14_AlignPlayerLinkedObjRelease(Obj *);
 /* Reset movement, then dispatch by the linked object's type. */
 void common_ResetMotionDispatchLinked(Obj *o) {
     if (o->substate2 == 0) {
-        *(s16 *)(D_8009B698 + 0x20) = 0;
+        *(s16 *)(g_PlayerWork + 0x20) = 0;
         o->unkC7 = 1;
         o->wallFlags = 0;
         o->unkC6 = 0;
@@ -13548,12 +13548,12 @@ void common_ResetMotionDispatchLinked(Obj *o) {
         o->slopeAngle = 0;
         o->rot = 0;
         o->dirFlags &= 1;
-        D_8009B698[0] = 0;
+        g_PlayerWork[0] = 0;
         common_SetHudAnimIfChanged(o, 13);
         o->substate3 = 0;
         o->substate2++;
     } else {
-        switch (D_8009C650->type) {
+        switch (g_HeldObj->type) {
         case 14:
             x10_MoveTowardLinkedObjBtn(o);
             break;
@@ -13604,8 +13604,8 @@ void common_TimedMoveAnim40Or60(Obj *o) {
         common_WrapTurnByteAngle(o);
         if (o->velY2 > 1024) {
             o->actionId = 1;
-            D_8009B698[30] = 0;
-            D_8009B698[31] = 0;
+            g_PlayerWork[30] = 0;
+            g_PlayerWork[31] = 0;
             INIT_HEADING_10(o);
             o->substate = 2;
             o->substate2 = 3;
@@ -13634,8 +13634,8 @@ void common_TimedMoveAnim40Or60(Obj *o) {
         common_WrapTurnByteAngle(o);
         if (o->velY2 > 1024) {
             o->actionId = 1;
-            D_8009B698[30] = 0;
-            D_8009B698[31] = 0;
+            g_PlayerWork[30] = 0;
+            g_PlayerWork[31] = 0;
             INIT_HEADING_10(o);
             o->substate = 2;
             o->substate2 = 3;
@@ -13748,13 +13748,13 @@ void common_PlayerSlideInitAndInput(Obj *o) {
 #endif
         o->velX2 = 0;
         o->velY2 = 0;
-        *(u16 *)(D_8009B698 + 44) = 26;
-        if ((D_8009BCEC & 64) && (g_PadHeld[0] & sp_BtnConfirm))
-            *(u16 *)(D_8009B698 + 44) = 42;
-        if (*(u16 *)(D_8009B698 + 46) != *(u16 *)(D_8009B698 + 44)) {
+        *(u16 *)(g_PlayerWork + 44) = 26;
+        if ((g_AbilityFlags & 64) && (g_PadHeld[0] & sp_BtnConfirm))
+            *(u16 *)(g_PlayerWork + 44) = 42;
+        if (*(u16 *)(g_PlayerWork + 46) != *(u16 *)(g_PlayerWork + 44)) {
             common_SetAnimFromStatus(o);
             Anim_ReloadCountdown(o);
-            *(u16 *)(D_8009B698 + 46) = *(u16 *)(D_8009B698 + 44);
+            *(u16 *)(g_PlayerWork + 46) = *(u16 *)(g_PlayerWork + 44);
         }
         o->substate2++;
         /* fall through */
@@ -13787,16 +13787,16 @@ void common_PlayerSlideInitAndInput(Obj *o) {
             o->substate2 = 0;
         }
         if ((o->dirFlags & 2) && o->dirFlags < 4) {
-            *(u16 *)(D_8009B698 + 46) = 0xFFFF;
+            *(u16 *)(g_PlayerWork + 46) = 0xFFFF;
             o->substate = 0;
             o->substate2 = 0;
         }
         if (sp_PadPressed & sp_BtnJump) {
 #ifndef VERSION_JP
-            D_8009C618 = 0;
+            g_PlayerControlMode = 0;
 #endif
             o->groundState = 1;
-            if ((D_8009BCEC & 64) && (g_PadHeld[0] & sp_BtnConfirm))
+            if ((g_AbilityFlags & 64) && (g_PadHeld[0] & sp_BtnConfirm))
                 o->unkA7 = 1;
             o->substate = 2;
             o->substate2 = 0;
@@ -13828,7 +13828,7 @@ void common_InitSlideSpeedClamp(Obj *o) {
     o->wallFlags = 0;
     o->unkC6 = 0;
     OBJ_UNK_E3(o) = 0;
-    D_8009B698[0] = 0;
+    g_PlayerWork[0] = 0;
     o->moveTable = D_8007722C;
     o->actionId = 0;
     o->brightness = 0;
@@ -13836,8 +13836,8 @@ void common_InitSlideSpeedClamp(Obj *o) {
     o->rotX = 0;
     o->rotY = 0;
     o->rot = 0;
-    D_8009B698[8] = o->unkBE & 1;
-    if (D_8009B698[8] == 0) {
+    g_PlayerWork[8] = o->unkBE & 1;
+    if (g_PlayerWork[8] == 0) {
         if (o->moveSpeed < -0x144) {
             o->moveSpeed = -0x144;
         }
@@ -13856,12 +13856,12 @@ void common_SlideHighSpeedTurnSfx(Obj *o) {
     s32 angle;
 
     if ((u16)(o->moveSpeed + 324) > 648) {
-        *(u16 *)(D_8009B698 + 0x2C) = 17;
-        if (*(u16 *)(D_8009B698 + 0x2E) != 17) {
+        *(u16 *)(g_PlayerWork + 0x2C) = 17;
+        if (*(u16 *)(g_PlayerWork + 0x2E) != 17) {
             o->rotX = 0;
             common_SetAnimFromStatus(o);
             Anim_ReloadCountdown(o);
-            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
         }
         o->unkA4 = 1;
         amount = o->brightness;
@@ -13897,7 +13897,7 @@ void common_SlideHighSpeedTurnSfx(Obj *o) {
     } else {
         common_SelectMoveAnim((u8 *)o);
         common_SetFacingAndVertFromPad(o);
-        D_8009B698[8] = 0;
+        g_PlayerWork[8] = 0;
         o->groundState = 0;
         o->rotY = 0;
         o->unkA4 = 0;
@@ -13937,7 +13937,7 @@ void common_SlideFallAndLandJump(Obj *o) {
         o->wallFlags = 0;
         o->unkC6 = 0;
         OBJ_UNK_E3(o) = 0;
-        D_8009B698[0] = 0;
+        g_PlayerWork[0] = 0;
         o->moveTable = D_8007722C;
         o->actionId = 0;
         o->brightness = 0;
@@ -13945,8 +13945,8 @@ void common_SlideFallAndLandJump(Obj *o) {
         o->rotX = 0;
         o->rotY = 0;
         o->rot = 0;
-        D_8009B698[8] = o->unkBE & 1;
-        if (D_8009B698[8] == 0) {
+        g_PlayerWork[8] = o->unkBE & 1;
+        if (g_PlayerWork[8] == 0) {
             if (o->moveSpeed < -0x144) {
                 o->moveSpeed = -0x144;
             }
@@ -13963,9 +13963,9 @@ void common_SlideFallAndLandJump(Obj *o) {
         common_AdjustSpeedTwoDirFlags(o);
         common_MoveWithWindDrift(o);
         if (!o->unkBE) {
-            if (D_8009B698[8] == o->dirFlags)
+            if (g_PlayerWork[8] == o->dirFlags)
                 goto fall;
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
             o->groundState = 0;
             o->rotY = 0;
             o->rot = D_80114638[o->slopeAngle];
@@ -13994,7 +13994,7 @@ void common_SlideFallAndLandJump(Obj *o) {
 #ifndef VERSION_JP
             /* Clear the flag before loading horizontal speed. */
             do {
-                D_8009C618 = 0;
+                g_PlayerControlMode = 0;
             } while (0);
 #endif
             if (o->moveSpeed > 512)
@@ -14003,12 +14003,12 @@ void common_SlideFallAndLandJump(Obj *o) {
                 o->moveSpeed = -512;
             o->unkA4 = 0;
             o->groundState = 1;
-            if ((D_8009BCEC & 64) && (g_PadHeld[0] & sp_BtnConfirm))
+            if ((g_AbilityFlags & 64) && (g_PadHeld[0] & sp_BtnConfirm))
                 o->unkA7 = 1;
             o->substate = 2;
             o->substate2 = 0;
         }
-        if (*(u16 *)(D_8009B698 + 44) < 4)
+        if (*(u16 *)(g_PlayerWork + 44) < 4)
             o->rot = (-o->slopeAngle * 4) & 255;
         if (o->unkA4) {
 #ifndef VERSION_JP
@@ -14056,7 +14056,7 @@ void common_SlideFallAndLandJump(Obj *o) {
             break;
         if (Anim_Tick(o)) {
             o->unkA7 = 0;
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
             o->groundState = 0;
             o->rotY = 0;
             o->rot = D_80114638[o->slopeAngle];
@@ -14070,7 +14070,7 @@ void common_SlideFallAndLandJump(Obj *o) {
 #ifndef VERSION_JP
             /* Clear the flag before loading horizontal speed. */
             do {
-                D_8009C618 = 0;
+                g_PlayerControlMode = 0;
             } while (0);
 #endif
             if (o->moveSpeed > 512)
@@ -14079,7 +14079,7 @@ void common_SlideFallAndLandJump(Obj *o) {
                 o->moveSpeed = -512;
             o->groundState = 1;
             o->unkA4 = 0;
-            if ((D_8009BCEC & 64) && (g_PadHeld[0] & sp_BtnConfirm))
+            if ((g_AbilityFlags & 64) && (g_PadHeld[0] & sp_BtnConfirm))
                 o->unkA7 = 1;
             o->substate = 2;
             o->substate2 = 0;
@@ -14094,7 +14094,7 @@ void common_SlideDescentUpdate(Obj *o) {
 
     switch (o->substate2) {
     case 0:
-        D_8009B698[11] = o->dirFlags;
+        g_PlayerWork[11] = o->dirFlags;
         o->dirFlags &= 1;
         /* Preserve the facing test and speed correction before the reset. */
         if (o->dirFlags & 1) {
@@ -14114,7 +14114,7 @@ void common_SlideDescentUpdate(Obj *o) {
         o->velX2 = 0;
         o->velY2 = 0;
         o->moveSpeed = 0;
-        D_8009B698[0] = 0;
+        g_PlayerWork[0] = 0;
         o->unkA4 = 1;
         common_WrapTurnByteAngle(o);
         o->substate2++;
@@ -14151,15 +14151,15 @@ void common_SlideDescentUpdate(Obj *o) {
             o->substate3 = 0;
         }
         if (!o->unkBE) {
-            if (*(u16 *)(D_8009B698 + 44) == 8 && o->actionId < 2) {
-                D_8009E454 = (Obj *)Contact_ProbeAheadAndDispatch(o, 1);
-                if (D_8009E454) {
-                    D_8009B698[8] = 0;
-                    *(u16 *)(D_8009B698 + 32) = 0;
+            if (*(u16 *)(g_PlayerWork + 44) == 8 && o->actionId < 2) {
+                g_LinkedObj = (Obj *)Contact_ProbeAheadAndDispatch(o, 1);
+                if (g_LinkedObj) {
+                    g_PlayerWork[8] = 0;
+                    *(u16 *)(g_PlayerWork + 32) = 0;
                     o->actionId = 0;
                     o->groundState = 0;
                     o->moveSpeed = 0;
-                    common_SelectActionFromContact(o, (s32)D_8009E454 == 1);
+                    common_SelectActionFromContact(o, (s32)g_LinkedObj == 1);
                 }
             }
             if (o->dirFlags != (o->unkBE & 1))
@@ -14167,7 +14167,7 @@ void common_SlideDescentUpdate(Obj *o) {
             o->unkA4 = 0;
             o->unkB6 = 0;
             common_SetHudAnimIfChanged(o, 4);
-            if (!D_8009B698[0]) {
+            if (!g_PlayerWork[0]) {
                 o->velX2 = 0;
                 o->velY2 = 0;
                 o->actionId = 1;
@@ -14238,7 +14238,7 @@ void common_SlideDescentUpdate(Obj *o) {
 void common_DepthMove120AfterFlag(Obj *o) {
     switch (o->substate2) {
     case 0:
-        D_8009B698[8] = o->active;
+        g_PlayerWork[8] = o->active;
         o->velX2 = 120;
         o->active = 2;
         o->rot = 0;
@@ -14257,7 +14257,7 @@ void common_DepthMove120AfterFlag(Obj *o) {
         /* fall through */
     case 1:
         Anim_Tick(o);
-        if (!D_8009C10A)
+        if (!g_TransitionActive)
             o->substate2++;
         break;
     case 2:
@@ -14269,12 +14269,12 @@ void common_DepthMove120AfterFlag(Obj *o) {
         o->velX2 -= 5;
         if (o->velX2 == 0) {
             o->depth = -8;
-            o->active = D_8009B698[8];
+            o->active = g_PlayerWork[8];
             o->groundState = 0;
             o->moveSpeed = 0;
             o->velX2 = 0;
             o->velY2 = 0;
-            *(u16 *)(D_8009B698 + 32) = 0;
+            *(u16 *)(g_PlayerWork + 32) = 0;
         }
         break;
     }
@@ -14286,7 +14286,7 @@ void common_DepthMove90AfterFlag(Obj *o) {
 
     switch (o->substate2) {
     case 0:
-        D_8009B698[8] = o->active;
+        g_PlayerWork[8] = o->active;
         o->velX2 = 90;
         o->active = 2;
         o->rot = 0;
@@ -14305,7 +14305,7 @@ void common_DepthMove90AfterFlag(Obj *o) {
         /* fall through */
     case 1:
         Anim_Tick(o);
-        if (!D_8009C10A)
+        if (!g_TransitionActive)
             o->substate2++;
         break;
     case 2:
@@ -14323,18 +14323,18 @@ void common_DepthMove90AfterFlag(Obj *o) {
         }
         if (o->velX2 == 0) {
             o->depth = -8;
-            o->active = D_8009B698[8];
+            o->active = g_PlayerWork[8];
             o->groundState = 0;
             o->moveSpeed = 0;
             o->velX2 = 0;
             o->velY2 = 0;
-            *(u16 *)(D_8009B698 + 32) = 0;
+            *(u16 *)(g_PlayerWork + 32) = 0;
             o->state = 1;
             o->substate = 0;
             o->substate2 = 0;
             o->substate3 = 0;
             o->timer = 0;
-            D_8009BCA2 = 1;
+            g_GameplayActive = 1;
         }
         break;
     }
@@ -14363,20 +14363,20 @@ void common_DepthStageLaunchGravity(Obj *o) {
             o->active = 1;
             o->velX2 = 0;
             o->velY2 = 0;
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
             o->unkA5 = 0;
             o->groundState = 0;
             o->actionId = 0;
             o->depth = -8;
             o->moveSpeed = 0;
-            *(u16 *)(D_8009B698 + 32) = 0;
+            *(u16 *)(g_PlayerWork + 32) = 0;
             o->state = 1;
             o->substate = 2;
             o->substate2 = 3;
             o->substate3 = 0;
             o->timer = 0;
-            D_8009C618 = 0;
-            D_8009BCA2 = 1;
+            g_PlayerControlMode = 0;
+            g_GameplayActive = 1;
             break;
         } else {
             o->velX2 = 0;
@@ -14390,8 +14390,8 @@ void common_DepthStageLaunchGravity(Obj *o) {
         o->rot = 0;
         o->slopeAngle = 0;
         o->unkB6 = 0;
-        D_8009B698[8] = 0;
-        *(u16 *)(D_8009B698 + 32) = 0;
+        g_PlayerWork[8] = 0;
+        *(u16 *)(g_PlayerWork + 32) = 0;
         o->actionId = 0;
         common_SetHudAnimIfChanged(o, 4);
         Sound_Play(2, 4);
@@ -14435,22 +14435,22 @@ void common_DepthStageLaunchGravity(Obj *o) {
             o->velY2 = 1664;
         if (o->hitFlag || Coll_ProbeGroundThreePoints(o, 0, 0)) {
             o->active = 1;
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
             o->unkA5 = 0;
             o->groundState = 0;
             o->actionId = 0;
             o->moveSpeed = 0;
             o->velX2 = 0;
             o->velY2 = 0;
-            *(u16 *)(D_8009B698 + 32) = 0;
+            *(u16 *)(g_PlayerWork + 32) = 0;
             o->depth = -8;
-            *(u16 *)(D_8009B698 + 32) = 0;
+            *(u16 *)(g_PlayerWork + 32) = 0;
             o->state = 1;
             o->substate = 0;
             o->substate2 = 0;
             o->substate3 = 0;
             o->timer = 0;
-            D_8009BCA2 = 1;
+            g_GameplayActive = 1;
         }
         break;
     }
@@ -14464,7 +14464,7 @@ void common_DepthJumpAlignLane(Obj *o) {
 
     switch (o->substate2) {
     case 0:
-        D_8009B698[8] = o->active;
+        g_PlayerWork[8] = o->active;
         o->velX2 = 90;
         o->velY2 = -512;
         o->active = 2;
@@ -14507,7 +14507,7 @@ void common_DepthJumpAlignLane(Obj *o) {
                 o->active = 1;
             o->groundState = 2;
             o->moveSpeed = 0;
-            *(u16 *)(D_8009B698 + 32) = 0;
+            *(u16 *)(g_PlayerWork + 32) = 0;
             INIT_HEADING_10(o);
             o->state = 1;
 #ifndef VERSION_JP
@@ -14553,13 +14553,13 @@ void common_DepthMoveByStage(Obj *o) {
 
     switch (o->substate2) {
     case 0:
-        D_8009B698[8] = o->active;
-        D_8009B698[9] = 0;
+        g_PlayerWork[8] = o->active;
+        g_PlayerWork[9] = 0;
         o->velX2 = 180;
         o->substate2++;
         stage = &g_Stage;
         if (*(s32 *)stage == 0x40001) {
-            D_8009B698[9] = 1;
+            g_PlayerWork[9] = 1;
             o->velX2 = 120;
             o->substate2 = 2;
         }
@@ -14625,12 +14625,12 @@ void common_DepthMoveByStage(Obj *o) {
     case 9:
         Anim_Tick(o);
         o->depth = -8;
-        o->active = D_8009B698[8];
+        o->active = g_PlayerWork[8];
         o->groundState = 0;
         o->moveSpeed = 0;
         o->velX2 = 0;
         o->velY2 = 0;
-        *(u16 *)(D_8009B698 + 32) = 0;
+        *(u16 *)(g_PlayerWork + 32) = 0;
         break;
     }
 }
@@ -14640,8 +14640,8 @@ void common_DepthMoveByStage(Obj *o) {
 void common_StepSidewaysAnim44(Obj *o) {
     switch (o->substate2) {
     case 0:
-        D_8009B698[8] = o->active;
-        D_8009B698[9] = 0;
+        g_PlayerWork[8] = o->active;
+        g_PlayerWork[9] = 0;
         o->velX2 = 90;
         o->active = 3;
         o->unkA3 = 2;
@@ -14668,7 +14668,7 @@ void common_StepSidewaysAnim44(Obj *o) {
             o->substate2 = 9;
         break;
     case 9:
-        D_8009BCA2 = 1;
+        g_GameplayActive = 1;
         o->depth = -8;
         o->unkA5 = 0;
         o->groundState = 0;
@@ -14676,7 +14676,7 @@ void common_StepSidewaysAnim44(Obj *o) {
         o->moveSpeed = 0;
         o->velX2 = 0;
         o->velY2 = 0;
-        *(u16 *)(D_8009B698 + 0x20) = 0;
+        *(u16 *)(g_PlayerWork + 0x20) = 0;
         o->active = 1;
         o->rot = D_80114638[o->slopeAngle];
         o->state = 1;
@@ -14714,7 +14714,7 @@ void common_ResetDepthState(Obj *o) {
     o->velX2 = 0;
     o->velY2 = 0;
     o->rot = D_80114638[o->slopeAngle];
-    *(s16 *)(D_8009B698 + 0x20) = 0;
+    *(s16 *)(g_PlayerWork + 0x20) = 0;
     o->state = 1;
     o->substate = 0;
     o->substate2 = 0;
@@ -14738,7 +14738,7 @@ void common_JumpAdjacentDepthPlane(Obj *o) {
         o->dirFlags &= 1;
         o->velX2 = Math_CosScale(0, o->moveSpeed);
         o->velY2 = -0x570;
-        *(u16 *)(D_8009B698 + 32) = 5;
+        *(u16 *)(g_PlayerWork + 32) = 5;
         common_SetHudAnimIfChanged(o, 25);
         if (sp_FadeTarget & 1)
             OBJ_UNK_F6(o) = (o->xRef2->h.i + 90) / 90 * 90;
@@ -14797,13 +14797,13 @@ void common_JumpAdjacentDepthPlane(Obj *o) {
             {
 #ifdef VERSION_JP
                 s32 inv = OBJ_UNK_E0(o);
-                D_8009C650 = *(Obj **)OBJ_PAD_E4(o);
+                g_HeldObj = *(Obj **)OBJ_PAD_E4(o);
                 if (!inv)
                     o->active = 1;
                 else
                     o->active = 3;
 #else
-                D_8009C650 = *(Obj **)OBJ_PAD_E4(o);
+                g_HeldObj = *(Obj **)OBJ_PAD_E4(o);
                 if (!OBJ_UNK_E0(o))
                     o->active = 1;
                 else
@@ -14879,7 +14879,7 @@ void common_JumpAdjacentDepthPlane(Obj *o) {
             o->velX2 = 0;
             o->velY2 = 0;
             o->rot = D_80114638[o->slopeAngle];
-            *(u16 *)(D_8009B698 + 32) = 0;
+            *(u16 *)(g_PlayerWork + 32) = 0;
             o->state = 1;
             o->substate = 0;
             o->substate2 = 0;
@@ -14905,7 +14905,7 @@ void common_LaunchToTargetDepth(Obj *o) {
         o->dirFlags &= 1;
         o->velX2 = Math_CosScale(0, o->moveSpeed);
         o->velY2 = -0x570;
-        *(u16 *)(D_8009B698 + 32) = 5;
+        *(u16 *)(g_PlayerWork + 32) = 5;
         common_SetHudAnimIfChanged(o, 25);
         if (!g_Stage) {
             Sound_QueuePitchEffect(13, 1, -8, 150);
@@ -14969,7 +14969,7 @@ void common_LaunchToTargetDepth(Obj *o) {
         Coll_ProbeGroundThreePoints(o, 0, 0);
         if (Anim_Tick(o)) {
             s32 rot;
-            D_8009BCA2 = 1;
+            g_GameplayActive = 1;
             o->depth = -8;
             o->unkA5 = 0;
             o->groundState = 0;
@@ -14977,7 +14977,7 @@ void common_LaunchToTargetDepth(Obj *o) {
             o->moveSpeed = 0;
             o->velX2 = 0;
             o->velY2 = 0;
-            *(u16 *)(D_8009B698 + 32) = 0;
+            *(u16 *)(g_PlayerWork + 32) = 0;
             rot = D_80114638[o->slopeAngle];
             o->state = 1;
             o->substate = 0;
@@ -15007,7 +15007,7 @@ void common_LaunchToTargetDepth(Obj *o) {
             s32 index;
             /* Finish the control flag store before loading the rotation index. */
             do {
-                D_8009BCA2 = 1;
+                g_GameplayActive = 1;
             } while (0);
             index = o->slopeAngle;
             o->depth = -8;
@@ -15019,7 +15019,7 @@ void common_LaunchToTargetDepth(Obj *o) {
             o->velX2 = 0;
             o->velY2 = 0;
             o->rot = D_80114638[index];
-            *(u16 *)(D_8009B698 + 32) = 0;
+            *(u16 *)(g_PlayerWork + 32) = 0;
             o->state = 1;
             o->substate = 0;
             o->substate2 = 0;
@@ -15079,7 +15079,7 @@ void common_ResetMotionAnim1E(Obj *o) {
     case 0:
         o->rot = 0;
         o->slopeAngle = 0;
-        D_8009B698[8] = 0;
+        g_PlayerWork[8] = 0;
         o->hitFlag = 0;
         o->velY2 = 0;
         o->velY = 0;
@@ -15110,7 +15110,7 @@ void common_PlayerClimbUpdate(Obj *o) {
         o->contactState = 6;
         o->rot = 0;
         o->unkB6 = 0;
-        *(u16 *)(D_8009B698 + 2) = 0;
+        *(u16 *)(g_PlayerWork + 2) = 0;
         o->moveSpeed = 0;
         o->velX = 0;
         o->velY = 0;
@@ -15137,7 +15137,7 @@ void common_PlayerClimbUpdate(Obj *o) {
                 o->unkAA = 0;
                 o->contactState = 0;
                 if (o->unkBE & 8) {
-                    D_8009B698[8] = o->dirFlags & 1;
+                    g_PlayerWork[8] = o->dirFlags & 1;
                     if ((o->unkBE & 1) != o->dirFlags) {
                         common_SetHudAnimIfChanged(o, 8);
                         Anim_Step(o, 2);
@@ -15160,7 +15160,7 @@ void common_PlayerClimbUpdate(Obj *o) {
                 o->unkAA = 0;
                 o->contactState = 0;
                 if (o->unkBE & 8) {
-                    D_8009B698[8] = o->dirFlags & 1;
+                    g_PlayerWork[8] = o->dirFlags & 1;
                     if ((o->unkBE & 1) != o->dirFlags) {
                         common_SetHudAnimIfChanged(o, 8);
                         Anim_Step(o, 2);
@@ -15199,7 +15199,7 @@ void common_PlayerClimbUpdate(Obj *o) {
                 }
                 o->rotY = a;
                 o->rot = 0;
-                D_8009B698[8] = 1;
+                g_PlayerWork[8] = 1;
                 o->timer = 10;
                 o->substate = 2;
                 o->substate2 = 3;
@@ -15212,7 +15212,7 @@ void common_PlayerClimbUpdate(Obj *o) {
             o->moveSpeed = 0;
             o->velX = 0;
             o->velY = 0;
-            D_8009B698[8] = 1;
+            g_PlayerWork[8] = 1;
             INIT_HEADING_10(o);
             o->substate = 2;
             o->substate2 = 3;
@@ -15228,7 +15228,7 @@ void common_PlayerClimbUpdate(Obj *o) {
     }
     if (sp_PadPressed & sp_BtnJump) {
 #ifndef VERSION_JP
-        D_8009C618 = 0;
+        g_PlayerControlMode = 0;
 #endif
         /* Finish the jump offset before checking the held buttons. */
         do {
@@ -15237,7 +15237,7 @@ void common_PlayerClimbUpdate(Obj *o) {
             o->contactState = 0;
             o->xRef->h.i += ((o->dirFlags & 1) ? 16 : -16);
         } while (0);
-        if ((D_8009BCEC & 0x40) && (g_PadHeld[0] & sp_BtnConfirm))
+        if ((g_AbilityFlags & 0x40) && (g_PadHeld[0] & sp_BtnConfirm))
             o->unkA7 = 1;
         o->substate = 2;
         o->substate2 = 0;
@@ -15256,7 +15256,7 @@ void common_TimedAnimSnapDepthLane(Obj *o) {
 #endif
         common_SetHudAnimIfChanged(o, 27);
         o->unkB6 = 0;
-        *(u16 *)(D_8009B698 + 2) = 0;
+        *(u16 *)(g_PlayerWork + 2) = 0;
         o->unkA2 = 3;
         o->unkAA = 1;
         o->slopeAngle = 0;
@@ -15318,63 +15318,63 @@ void common_MapHeldDirToFacingAngle(Obj *o) {
     s16 angles[9] = {2048, 2048, 2048, 0, 0, 512, 1024, 1536, 1024};
     volatile u16 *pad;
 
-    D_8009B698[11] = 8;
+    g_PlayerWork[11] = 8;
     if (o->dirFlags & 1) {
         pad = g_PadHeld;
         if (*pad & JP_PAD(16)) {
-            D_8009B698[11] = 0;
+            g_PlayerWork[11] = 0;
             if (*pad & JP_PAD(128))
-                D_8009B698[11] = 7;
+                g_PlayerWork[11] = 7;
             if (*pad & JP_PAD(32))
-                D_8009B698[11] = 1;
+                g_PlayerWork[11] = 1;
         } else if (*pad & JP_PAD(128)) {
-            D_8009B698[11] = 6;
+            g_PlayerWork[11] = 6;
             if (*pad & JP_PAD(16))
-                D_8009B698[11] = 7;
+                g_PlayerWork[11] = 7;
             if (*pad & JP_PAD(64))
-                D_8009B698[11] = 5;
+                g_PlayerWork[11] = 5;
         } else if (*pad & JP_PAD(64)) {
-            D_8009B698[11] = 4;
+            g_PlayerWork[11] = 4;
             if (*pad & JP_PAD(128))
-                D_8009B698[11] = 5;
+                g_PlayerWork[11] = 5;
             if (*pad & JP_PAD(32))
-                D_8009B698[11] = 3;
+                g_PlayerWork[11] = 3;
         } else if (*pad & JP_PAD(32)) {
-            D_8009B698[11] = 2;
+            g_PlayerWork[11] = 2;
             if (*pad & JP_PAD(16))
-                D_8009B698[11] = 1;
+                g_PlayerWork[11] = 1;
             if (*pad & JP_PAD(64))
-                D_8009B698[11] = 3;
+                g_PlayerWork[11] = 3;
         }
     } else {
         pad = g_PadHeld;
         if (*pad & JP_PAD(16)) {
-            D_8009B698[11] = 0;
+            g_PlayerWork[11] = 0;
             if (*pad & JP_PAD(128))
-                D_8009B698[11] = 1;
+                g_PlayerWork[11] = 1;
             if (*pad & JP_PAD(32))
-                D_8009B698[11] = 7;
+                g_PlayerWork[11] = 7;
         } else if (*pad & JP_PAD(128)) {
-            D_8009B698[11] = 2;
+            g_PlayerWork[11] = 2;
             if (*pad & JP_PAD(16))
-                D_8009B698[11] = 1;
+                g_PlayerWork[11] = 1;
             if (*pad & JP_PAD(64))
-                D_8009B698[11] = 3;
+                g_PlayerWork[11] = 3;
         } else if (*pad & JP_PAD(64)) {
-            D_8009B698[11] = 4;
+            g_PlayerWork[11] = 4;
             if (*pad & JP_PAD(128))
-                D_8009B698[11] = 3;
+                g_PlayerWork[11] = 3;
             if (*pad & JP_PAD(32))
-                D_8009B698[11] = 5;
+                g_PlayerWork[11] = 5;
         } else if (*pad & JP_PAD(32)) {
-            D_8009B698[11] = 6;
+            g_PlayerWork[11] = 6;
             if (*pad & JP_PAD(16))
-                D_8009B698[11] = 7;
+                g_PlayerWork[11] = 7;
             if (*pad & JP_PAD(64))
-                D_8009B698[11] = 5;
+                g_PlayerWork[11] = 5;
         }
     }
-    o->rotY = angles[D_8009B698[11]];
+    o->rotY = angles[g_PlayerWork[11]];
 }
 
 /* Select one of three facing-relative angle tables for the held direction. */
@@ -15384,71 +15384,71 @@ void common_SelectFacingAngleTable(Obj *o) {
     s16 third[9] = {0, 0, 0, 0, 0, 512, 1024, 1840, 1024};
     volatile u16 *pad;
 
-    D_8009B698[11] = 8;
+    g_PlayerWork[11] = 8;
     if (o->dirFlags & 1) {
         pad = g_PadHeld;
         if (*pad & JP_PAD(16)) {
-            D_8009B698[11] = 0;
+            g_PlayerWork[11] = 0;
             if (*pad & JP_PAD(128))
-                D_8009B698[11] = 7;
+                g_PlayerWork[11] = 7;
             if (*pad & JP_PAD(32))
-                D_8009B698[11] = 1;
+                g_PlayerWork[11] = 1;
         } else if (*pad & JP_PAD(128)) {
-            D_8009B698[11] = 6;
+            g_PlayerWork[11] = 6;
             if (*pad & JP_PAD(16))
-                D_8009B698[11] = 7;
+                g_PlayerWork[11] = 7;
             if (*pad & JP_PAD(64))
-                D_8009B698[11] = 5;
+                g_PlayerWork[11] = 5;
         } else if (*pad & JP_PAD(64)) {
-            D_8009B698[11] = 4;
+            g_PlayerWork[11] = 4;
             if (*pad & JP_PAD(128))
-                D_8009B698[11] = 5;
+                g_PlayerWork[11] = 5;
             if (*pad & JP_PAD(32))
-                D_8009B698[11] = 3;
+                g_PlayerWork[11] = 3;
         } else if (*pad & JP_PAD(32)) {
-            D_8009B698[11] = 2;
+            g_PlayerWork[11] = 2;
             if (*pad & JP_PAD(16))
-                D_8009B698[11] = 1;
+                g_PlayerWork[11] = 1;
             if (*pad & JP_PAD(64))
-                D_8009B698[11] = 3;
+                g_PlayerWork[11] = 3;
         }
     } else {
         pad = g_PadHeld;
         if (*pad & JP_PAD(16)) {
-            D_8009B698[11] = 0;
+            g_PlayerWork[11] = 0;
             if (*pad & JP_PAD(128))
-                D_8009B698[11] = 1;
+                g_PlayerWork[11] = 1;
             if (*pad & JP_PAD(32))
-                D_8009B698[11] = 7;
+                g_PlayerWork[11] = 7;
         } else if (*pad & JP_PAD(128)) {
-            D_8009B698[11] = 2;
+            g_PlayerWork[11] = 2;
             if (*pad & JP_PAD(16))
-                D_8009B698[11] = 1;
+                g_PlayerWork[11] = 1;
             if (*pad & JP_PAD(64))
-                D_8009B698[11] = 3;
+                g_PlayerWork[11] = 3;
         } else if (*pad & JP_PAD(64)) {
-            D_8009B698[11] = 4;
+            g_PlayerWork[11] = 4;
             if (*pad & JP_PAD(128))
-                D_8009B698[11] = 3;
+                g_PlayerWork[11] = 3;
             if (*pad & JP_PAD(32))
-                D_8009B698[11] = 5;
+                g_PlayerWork[11] = 5;
         } else if (*pad & JP_PAD(32)) {
-            D_8009B698[11] = 6;
+            g_PlayerWork[11] = 6;
             if (*pad & JP_PAD(16))
-                D_8009B698[11] = 7;
+                g_PlayerWork[11] = 7;
             if (*pad & JP_PAD(64))
-                D_8009B698[11] = 5;
+                g_PlayerWork[11] = 5;
         }
     }
     switch (o->moveSpeed) {
     case 1:
-        o->rotY = first[D_8009B698[11]];
+        o->rotY = first[g_PlayerWork[11]];
         break;
     case 2:
-        o->rotY = second[D_8009B698[11]];
+        o->rotY = second[g_PlayerWork[11]];
         break;
     case 3:
-        o->rotY = third[D_8009B698[11]];
+        o->rotY = third[g_PlayerWork[11]];
         break;
     }
 }
@@ -15466,9 +15466,9 @@ void common_DescendToSavedHeight(Obj *o) {
     case 0:
         o->active = 5;
         o->rot = 0;
-        status = D_8009B698;
+        status = g_PlayerWork;
         status[8] = 0;
-        h = D_8009B698;
+        h = g_PlayerWork;
         *(u16 *)(status + 32) = 0;
         *(u16 *)(h + 46) = 0xFFFF;
         *(u16 *)(h + 40) = 0xFFFF;
@@ -15481,7 +15481,7 @@ void common_DescendToSavedHeight(Obj *o) {
         o->moveSpeed = 0;
         o->velX2 = 0;
         o->velY2 = 4096;
-        *(u16 *)(D_8009B698 + 32) = 0;
+        *(u16 *)(g_PlayerWork + 32) = 0;
         o->moveSpeed = 0;
         o->velX2 = 0;
         o->rot = 0;
@@ -15490,8 +15490,8 @@ void common_DescendToSavedHeight(Obj *o) {
         common_HandControlAndClear(o);
         o->anim = D_80010C48;
         Anim_Step(o, 3);
-        D_8009BCAA = 1;
-        D_8009BCA7 = 1;
+        g_EventLocked = 1;
+        g_InputLocked = 1;
         if (*(s32 *)&g_Stage == 0x30000)
             Effect_SpawnSubtypeDispatchChild(o, 0, 0);
         o->substate2++;
@@ -15507,7 +15507,7 @@ void common_DescendToSavedHeight(Obj *o) {
         break;
     case 1:
         Anim_Tick(o);
-        D_8009B698[8] = 1;
+        g_PlayerWork[8] = 1;
         o->contactState = 0;
         o->slopeAngle = 0;
         o->unkB6 = 0;
@@ -15537,10 +15537,10 @@ void common_DescendToSavedHeight(Obj *o) {
             o->substate2 = 0;
             o->rot = D_80114638[o->slopeAngle];
         } while (0);
-        D_8009BCA2 = 1;
-        D_8009C618 = 0;
-        D_8009BCAA = 0;
-        D_8009BCA7 = 0;
+        g_GameplayActive = 1;
+        g_PlayerControlMode = 0;
+        g_EventLocked = 0;
+        g_InputLocked = 0;
         break;
     }
 }
@@ -15558,14 +15558,14 @@ void common_TwoPhaseVerticalMove(Obj *o) {
         o->moveSpeed = 0;
         o->velX2 = 0;
         o->velY2 = 0;
-        *(u16 *)(D_8009B698 + 32) = 0;
+        *(u16 *)(g_PlayerWork + 32) = 0;
         o->rot = 0;
         o->timer = 30;
         o->timer2 = 0;
         common_HandControlAndClear(o);
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
-        D_8009C618 = 3;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
+        g_PlayerControlMode = 3;
         o->rot = 0;
         o->substate2++;
         break;
@@ -15611,7 +15611,7 @@ void common_AccelUpToHeightLimit(Obj *o) {
         o->moveSpeed = 0;
         o->velX2 = 0;
         o->velY2 = 0;
-        *(u16 *)(D_8009B698 + 0x20) = 0;
+        *(u16 *)(g_PlayerWork + 0x20) = 0;
         o->rot = 0;
         o->timer = 30;
         o->timer2 = 0;
@@ -15641,16 +15641,16 @@ void common_AccelUpToHeightLimit(Obj *o) {
 
 /* Probably: reset HUD/object state, start animation D_800108A8, next sub-state. */
 void common_ResetStartAnim8A8(Obj *o) {
-    D_8009B698[8] = 0;
+    g_PlayerWork[8] = 0;
     o->unkA5 = 0;
     o->groundState = 0;
     o->actionId = 0;
     o->moveSpeed = 0;
     o->velX2 = 0;
     o->velY2 = 0;
-    *(s16 *)(D_8009B698 + 0x20) = 0;
-    *(s16 *)(D_8009B698 + 0x2C) = 0;
-    *(s16 *)(D_8009B698 + 0x2E) = 0;
+    *(s16 *)(g_PlayerWork + 0x20) = 0;
+    *(s16 *)(g_PlayerWork + 0x2C) = 0;
+    *(s16 *)(g_PlayerWork + 0x2E) = 0;
     o->anim = D_800108A8;
     Anim_ReloadCountdown(o);
     o->rot = D_80114638[o->slopeAngle];
@@ -15670,9 +15670,9 @@ void common_CheckLinkedJumpLand(Obj *o) {
         o->rot = 0;
         o->slopeAngle = 0;
         o->unkB6 = 0;
-        D_8009B698[8] = 0;
-        *(u16 *)(D_8009B698 + 32) = 0;
-        switch (D_800A547C->type) {
+        g_PlayerWork[8] = 0;
+        *(u16 *)(g_PlayerWork + 32) = 0;
+        switch (g_PlayerThrownObj->type) {
         case 21:
         case 24:
         case 78:
@@ -15687,18 +15687,18 @@ void common_CheckLinkedJumpLand(Obj *o) {
         o->substate2 = 1;
         /* fall through */
     case 1:
-        if (--D_8009B698[9]) {
-            if (!D_8009B698[8]) {
-                (*(u16 *)(D_8009B698 + 32))++;
+        if (--g_PlayerWork[9]) {
+            if (!g_PlayerWork[8]) {
+                (*(u16 *)(g_PlayerWork + 32))++;
                 common_SelectJumpVelByHold(o);
             }
         } else {
-            D_8009B698[8] = 1;
-            if (*(u16 *)(D_8009B698 + 32) >= 5) {
-                D_8009B698[8] = 0;
+            g_PlayerWork[8] = 1;
+            if (*(u16 *)(g_PlayerWork + 32) >= 5) {
+                g_PlayerWork[8] = 0;
                 o->substate2 = 2;
             } else {
-                (*(u16 *)(D_8009B698 + 32))++;
+                (*(u16 *)(g_PlayerWork + 32))++;
                 common_SelectJumpVelByHold(o);
             }
         }
@@ -15734,16 +15734,16 @@ void common_CheckLinkedJumpLand(Obj *o) {
         Obj_ApplyVelY2(o);
         Anim_Tick(o);
         if (o->hitFlag == 1 || Coll_ProbeGroundThreePoints(o, 0, 0)) {
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
             o->unkA5 = 0;
             o->groundState = 0;
             o->actionId = 0;
             o->moveSpeed = 0;
             o->velX2 = 0;
             o->velY2 = 0;
-            *(u16 *)(D_8009B698 + 32) = 0;
-            *(u16 *)(D_8009B698 + 44) = 0;
-            *(u16 *)(D_8009B698 + 46) = 0;
+            *(u16 *)(g_PlayerWork + 32) = 0;
+            *(u16 *)(g_PlayerWork + 44) = 0;
+            *(u16 *)(g_PlayerWork + 46) = 0;
             o->anim = D_800108A8;
             Anim_ReloadCountdown(o);
             o->rot = D_80114638[o->slopeAngle];
@@ -15757,16 +15757,16 @@ void common_CheckLinkedJumpLand(Obj *o) {
 
 /* Probably: like common_ResetStartAnim8A8 but invalidates the HUD animation id (0x2E = 0xFFFF), sub-state 4. */
 void common_ResetStartAnim8A8Sub4(Obj *o) {
-    D_8009B698[8] = 0;
+    g_PlayerWork[8] = 0;
     o->unkA5 = 0;
     o->groundState = 0;
     o->actionId = 0;
     o->moveSpeed = 0;
     o->velX2 = 0;
     o->velY2 = 0;
-    *(s16 *)(D_8009B698 + 0x20) = 0;
-    *(u16 *)(D_8009B698 + 0x2E) = 0xFFFF;
-    *(s16 *)(D_8009B698 + 0x2C) = 0;
+    *(s16 *)(g_PlayerWork + 0x20) = 0;
+    *(u16 *)(g_PlayerWork + 0x2E) = 0xFFFF;
+    *(s16 *)(g_PlayerWork + 0x2C) = 0;
     o->anim = D_800108A8;
     Anim_ReloadCountdown(o);
     o->rot = D_80114638[o->slopeAngle];
@@ -15786,8 +15786,8 @@ void common_CountdownJumpToDescent(Obj *o) {
         o->rot = 0;
         o->slopeAngle = 0;
         o->unkB6 = 0;
-        D_8009B698[8] = 0;
-        *(u16 *)(D_8009B698 + 32) = 0;
+        g_PlayerWork[8] = 0;
+        *(u16 *)(g_PlayerWork + 32) = 0;
         o->actionId = 0;
         common_SelectJumpVelByHold(o);
         common_SetHudAnimIfChanged(o, 4);
@@ -15795,18 +15795,18 @@ void common_CountdownJumpToDescent(Obj *o) {
         o->substate2 = 1;
         /* fall through */
     case 1:
-        if (--D_8009B698[9]) {
-            if (!D_8009B698[8]) {
-                (*(u16 *)(D_8009B698 + 32))++;
+        if (--g_PlayerWork[9]) {
+            if (!g_PlayerWork[8]) {
+                (*(u16 *)(g_PlayerWork + 32))++;
                 common_SelectJumpVelByHold(o);
             }
         } else {
-            D_8009B698[8] = 1;
-            if (*(u16 *)(D_8009B698 + 32) >= 5) {
-                D_8009B698[8] = 0;
+            g_PlayerWork[8] = 1;
+            if (*(u16 *)(g_PlayerWork + 32) >= 5) {
+                g_PlayerWork[8] = 0;
                 o->substate2 = 2;
             } else {
-                (*(u16 *)(D_8009B698 + 32))++;
+                (*(u16 *)(g_PlayerWork + 32))++;
                 common_SelectJumpVelByHold(o);
             }
         }
@@ -15844,14 +15844,14 @@ void common_CountdownJumpToDescent(Obj *o) {
         common_ApplyGroupJumpGravity(o);
         Obj_ApplyVelY2(o);
         if (o->hitFlag == 1 || Coll_ProbeGroundThreePoints(o, 0, 0)) {
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
             o->unkA5 = 0;
             o->groundState = 0;
             o->actionId = 0;
             o->moveSpeed = 0;
             o->velX2 = 0;
             o->velY2 = 0;
-            h = D_8009B698;
+            h = g_PlayerWork;
             *(u16 *)(h + 46) = 0xFFFF;
             *(u16 *)(h + 32) = 0;
             *(u16 *)(h + 44) = 0;
@@ -15870,18 +15870,18 @@ void common_CountdownJumpToDescent(Obj *o) {
 void common_SetHeldObjChainActive(void) {
     Obj *child;
 
-    switch (D_8009E454->type) {
+    switch (g_LinkedObj->type) {
     case 11:
-        if (!D_8009E454->child) {
-            D_8009E454->active = 1;
+        if (!g_LinkedObj->child) {
+            g_LinkedObj->active = 1;
         } else {
-            D_8009E454->active = 3;
+            g_LinkedObj->active = 3;
         }
         /* fall through */
     case 21:
-        if (D_8009E454->child) {
-            D_8009E454->active = 3;
-            child = D_8009E454->child;
+        if (g_LinkedObj->child) {
+            g_LinkedObj->active = 3;
+            child = g_LinkedObj->child;
             if (!child->child) {
                 child->active = 1;
             } else {
@@ -15894,16 +15894,16 @@ void common_SetHeldObjChainActive(void) {
                 child->active = 1;
             }
         } else {
-            D_8009E454->active = 1;
+            g_LinkedObj->active = 1;
         }
         break;
     case 29:
     case 49:
-        D_8009E454->active = 1;
+        g_LinkedObj->active = 1;
         break;
     case 20:
     default:
-        D_8009E454->active = 3;
+        g_LinkedObj->active = 3;
         break;
     }
 }
@@ -15928,9 +15928,9 @@ void common_FollowHeldRestoreChain(Obj *o) {
         o->wallFlags = 1;
         o->padC8[0] = 0;
         o->rot = 0;
-        D_8009B698[0] = 2;
-        h = D_8009B698;
-        initial = D_8009E454;
+        g_PlayerWork[0] = 2;
+        h = g_PlayerWork;
+        initial = g_LinkedObj;
         *(u16 *)(h + 46) = 0xFFFF;
         *(u16 *)(h + 40) = 0xFFFF;
         *(u16 *)(h + 42) = 0xFFFF;
@@ -15953,20 +15953,20 @@ void common_FollowHeldRestoreChain(Obj *o) {
         }
         Anim_ReloadCountdown(o);
         common_SpawnBelowTypeLimit(o, 1);
-        held = D_8009E454;
+        held = g_LinkedObj;
         if (held->type == 21 || held->type == 49)
             o->xRef->h.i = o->unkB8 + (held->xRef->h.i + held->originX);
         else
             o->xRef->h.i = held->xRef->h.i + o->unkB8;
-        vertical = D_8009E454;
+        vertical = g_LinkedObj;
         if (vertical->type == 36)
             o->y.h.i = vertical->y.h.i + o->unkBA + 16;
         else
             o->y.h.i = vertical->y.h.i + o->unkBA;
-        switch (D_8009E454->type) {
+        switch (g_LinkedObj->type) {
         case 11:
         case 21:
-            first = D_8009E454->child;
+            first = g_LinkedObj->child;
             child = first;
             if (first) {
                 if (!child->child) {
@@ -15982,38 +15982,38 @@ void common_FollowHeldRestoreChain(Obj *o) {
             }
             break;
         case 29:
-            D_8009E454->active = 3;
+            g_LinkedObj->active = 3;
             break;
         case 49:
-            D_8009E454->active = 5;
+            g_LinkedObj->active = 5;
             break;
         }
         o->substate2 = 1;
         break;
     case 1:
-        held = D_8009E454;
+        held = g_LinkedObj;
         if (held->type == 21 || held->type == 49)
             o->xRef->h.i = o->unkB8 + (held->xRef->h.i + held->originX);
         else
             o->xRef->h.i = held->xRef->h.i + o->unkB8;
-        vertical = D_8009E454;
+        vertical = g_LinkedObj;
         if (vertical->type == 36)
             o->y.h.i = vertical->y.h.i + o->unkBA + 16;
         else
             o->y.h.i = vertical->y.h.i + o->unkBA;
-        if (!D_8009B698[0] && !o->unkC6) {
-            switch (D_8009E454->type) {
+        if (!g_PlayerWork[0] && !o->unkC6) {
+            switch (g_LinkedObj->type) {
             case 11:
-                if (!D_8009E454->child) {
-                    D_8009E454->active = 1;
+                if (!g_LinkedObj->child) {
+                    g_LinkedObj->active = 1;
                 } else {
-                    D_8009E454->active = 3;
+                    g_LinkedObj->active = 3;
                 }
                 /* fall through */
             case 21:
-                if (D_8009E454->child) {
-                    D_8009E454->active = 3;
-                    child = D_8009E454->child;
+                if (g_LinkedObj->child) {
+                    g_LinkedObj->active = 3;
+                    child = g_LinkedObj->child;
                     if (!child->child) {
                         child->active = 1;
                     } else {
@@ -16026,16 +16026,16 @@ void common_FollowHeldRestoreChain(Obj *o) {
                         child->active = 1;
                     }
                 } else {
-                    D_8009E454->active = 1;
+                    g_LinkedObj->active = 1;
                 }
                 break;
             case 29:
             case 49:
-                D_8009E454->active = 1;
+                g_LinkedObj->active = 1;
                 break;
             case 20:
             default:
-                D_8009E454->active = 3;
+                g_LinkedObj->active = 3;
                 break;
             }
 #ifndef VERSION_JP
@@ -16043,7 +16043,7 @@ void common_FollowHeldRestoreChain(Obj *o) {
             Anim_Step(o, 0);
 #endif
             o->wallFlags = 0;
-            switch (D_8009E454->type) {
+            switch (g_LinkedObj->type) {
             case 21:
                 o->substate = 34;
                 break;
@@ -16065,13 +16065,13 @@ void common_StopRestoreHeldShift16(Obj *o) {
     Obj *child;
     Obj *held;
 
-    D_8009B698[4] = 0;
+    g_PlayerWork[4] = 0;
     o->timer = 6;
     o->velX = 0;
     o->velY = 0;
     o->velX2 = 0;
     o->velY2 = 0;
-    held = D_8009E454;
+    held = g_LinkedObj;
     switch (held->type) {
     case 5:
         held->scriptControl = 0;
@@ -16080,21 +16080,21 @@ void common_StopRestoreHeldShift16(Obj *o) {
         held->unkA7 = 0;
         break;
     }
-    if (D_8009C61A - 5 >= 4) {
-        D_8009E454->active = D_8009B698[6];
+    if (g_EquippedWeapon - 5 >= 4) {
+        g_LinkedObj->active = g_PlayerWork[6];
     } else {
-        switch (D_8009E454->type) {
+        switch (g_LinkedObj->type) {
         case 11:
-            if (!D_8009E454->child) {
-                D_8009E454->active = 1;
+            if (!g_LinkedObj->child) {
+                g_LinkedObj->active = 1;
             } else {
-                D_8009E454->active = 3;
+                g_LinkedObj->active = 3;
             }
             /* fall through */
         case 21:
-            if (D_8009E454->child) {
-                D_8009E454->active = 3;
-                child = D_8009E454->child;
+            if (g_LinkedObj->child) {
+                g_LinkedObj->active = 3;
+                child = g_LinkedObj->child;
                 if (!child->child) {
                     child->active = 1;
                 } else {
@@ -16107,16 +16107,16 @@ void common_StopRestoreHeldShift16(Obj *o) {
                     child->active = 1;
                 }
             } else {
-                D_8009E454->active = 1;
+                g_LinkedObj->active = 1;
             }
             break;
         case 29:
         case 49:
-            D_8009E454->active = 1;
+            g_LinkedObj->active = 1;
             break;
         case 20:
         default:
-            D_8009E454->active = 3;
+            g_LinkedObj->active = 3;
             break;
         }
     }
@@ -16128,10 +16128,10 @@ s16 common_TryStartButtonAction(Obj *o) {
     s32 r = 0;
     if (sp_PadPressed & sp_BtnJump) {
 #ifndef VERSION_JP
-        D_8009C618 = 0;
+        g_PlayerControlMode = 0;
 #endif
         common_StopRestoreHeldShift16(o);
-        if ((D_8009BCEC & 0x40) && (g_PadHeld[0] & sp_BtnConfirm)) {
+        if ((g_AbilityFlags & 0x40) && (g_PadHeld[0] & sp_BtnConfirm)) {
             o->unkA7 = 1;
         }
         r++;
@@ -16144,7 +16144,7 @@ s16 common_TryStartButtonAction(Obj *o) {
 
 extern u8 D_80010F0C[];
 
-/* Probably: start animation D_80010F0C, flag HUD, play sound 0x1E, set HUD x speed from D_8009E454 0x6E by facing. */
+/* Probably: start animation D_80010F0C, flag HUD, play sound 0x1E, set HUD x speed from g_LinkedObj 0x6E by facing. */
 void common_StartAnimF0CSfx1E(Obj *o) {
     s32 v;
     u8 *h;
@@ -16152,11 +16152,11 @@ void common_StartAnimF0CSfx1E(Obj *o) {
     o->anim = D_80010F0C;
     Anim_Step(o, 0);
 #endif
-    D_8009B698[4] = 1;
-    D_8009E454->hitFlag = 4;
+    g_PlayerWork[4] = 1;
+    g_LinkedObj->hitFlag = 4;
     Sound_Play(0x1E, 8);
-    v = (D_8009E454->boxW << 8) / 24;
-    h = D_8009B698;
+    v = (g_LinkedObj->boxW << 8) / 24;
+    h = g_PlayerWork;
     *(s16 *)(h + 0x10) = (o->dirFlags & 1) ? -v : v;
     o->rotY = 0;
     o->substate2++;
@@ -16176,20 +16176,20 @@ void common_SwingHeldObj12Frames(Obj *o) {
     s16 next;
     register u8 *state asm("v0");
 
-    D_8009B698[7] = o->dirFlags;
+    g_PlayerWork[7] = o->dirFlags;
     switch (o->substate2) {
     case 0:
-        h = D_8009B698;
-        held = D_8009E454;
+        h = g_PlayerWork;
+        held = g_LinkedObj;
         *(s16 *)&o->unkB6 = -0x420;
         *(u16 *)(h + 14) = 0;
         *(u16 *)(h + 2) = 16;
         o->moveSpeed = held->boxW;
         o->dirFlags &= 1;
         h[6] = held->active;
-        D_8009B698[9] = 0;
-        state = D_8009B698;
-        held = D_8009E454;
+        g_PlayerWork[9] = 0;
+        state = g_PlayerWork;
+        held = g_LinkedObj;
         *(u16 *)(state + 12) = 0;
         *(u16 *)(state + 40) = 65535;
         *(u16 *)(state + 42) = 65535;
@@ -16207,16 +16207,16 @@ void common_SwingHeldObj12Frames(Obj *o) {
             register u16 offset asm("v0") = o->unkB8;
             o->velX2 = offset;
         }
-        held = D_8009E454;
-        *(s16 *)(D_8009B698 + 16) = held->xRef->h.i + o->unkB8;
-        *(s16 *)(D_8009B698 + 18) = held->y.h.i + o->unkBA;
+        held = g_LinkedObj;
+        *(s16 *)(g_PlayerWork + 16) = held->xRef->h.i + o->unkB8;
+        *(s16 *)(g_PlayerWork + 18) = held->y.h.i + o->unkBA;
         o->anim = D_80010EC8;
         Anim_Step(o, 0);
         o->timer = 10;
         o->substate2++;
         /* fall through */
     case 1:
-        held = D_8009E454;
+        held = g_LinkedObj;
         o->xRef->h.i = held->xRef->h.i + o->unkB8;
         if (held->type == 36)
             o->y.h.i = held->y.h.i + o->unkBA + 16;
@@ -16226,7 +16226,7 @@ void common_SwingHeldObj12Frames(Obj *o) {
             o->substate2++;
         goto checkJump;
     case 2:
-        held = D_8009E454;
+        held = g_LinkedObj;
         o->xRef->h.i = held->xRef->h.i + o->unkB8;
         switch (held->type) {
         case 36:
@@ -16238,7 +16238,7 @@ void common_SwingHeldObj12Frames(Obj *o) {
 #ifndef VERSION_JP
                 held->scriptControl = 0;
 #endif
-                D_8009B698[4] = 0;
+                g_PlayerWork[4] = 0;
                 o->timer = 6;
                 o->groundState = 2;
                 o->velX = 0;
@@ -16267,7 +16267,7 @@ void common_SwingHeldObj12Frames(Obj *o) {
             }
             break;
         default:
-            o->y.h.i = D_8009E454->y.h.i + o->unkBA;
+            o->y.h.i = g_LinkedObj->y.h.i + o->unkBA;
             break;
         }
 #ifndef VERSION_JP
@@ -16279,11 +16279,11 @@ void common_SwingHeldObj12Frames(Obj *o) {
             o->anim = D_80010F0C;
             Anim_Step(o, 0);
 #endif
-            D_8009B698[4] = 1;
-            D_8009E454->hitFlag = 4;
+            g_PlayerWork[4] = 1;
+            g_LinkedObj->hitFlag = 4;
             Sound_Play(30, 8);
-            speed = D_8009E454->boxW * 256 / 24;
-            *(s16 *)(D_8009B698 + 16) = (o->dirFlags & 1) ? -speed : speed;
+            speed = g_LinkedObj->boxW * 256 / 24;
+            *(s16 *)(g_PlayerWork + 16) = (o->dirFlags & 1) ? -speed : speed;
             o->rotY = 0;
             o->substate2++;
         }
@@ -16291,10 +16291,10 @@ void common_SwingHeldObj12Frames(Obj *o) {
         jump = 0;
         if (sp_PadPressed & sp_BtnJump) {
 #ifndef VERSION_JP
-            D_8009C618 = 0;
+            g_PlayerControlMode = 0;
 #endif
             common_StopRestoreHeldShift16(o);
-            if ((D_8009BCEC & 64) && (g_PadHeld[0] & sp_BtnConfirm))
+            if ((g_AbilityFlags & 64) && (g_PadHeld[0] & sp_BtnConfirm))
                 o->unkA7 = 1;
             jump++;
             o->groundState = 1;
@@ -16306,18 +16306,18 @@ void common_SwingHeldObj12Frames(Obj *o) {
         break;
     case 3:
         Anim_Tick(o);
-        held = D_8009E454;
+        held = g_LinkedObj;
         o->xRef->h.i = held->xRef->h.i + o->unkB8;
         if (held->type == 36)
             o->y.h.i = held->y.h.i + o->unkBA + 16;
         else
             o->y.h.i = held->y.h.i + o->unkBA;
-        o->unkB8 += (*(s16 *)(D_8009B698 + 16) * weights[o->rotY % 12]) >> 8;
+        o->unkB8 += (*(s16 *)(g_PlayerWork + 16) * weights[o->rotY % 12]) >> 8;
         if (++o->rotY >= 12) {
             o->dirFlags ^= 1;
             if (o->dirFlags & 1) {
                 o->unkB8 = o->velX2 + o->moveSpeed;
-                held = D_8009E454;
+                held = g_LinkedObj;
                 o->xRef->h.i = held->xRef->h.i + o->unkB8;
                 if (held->type == 36)
                     o->y.h.i = held->y.h.i + o->unkBA + 16;
@@ -16325,7 +16325,7 @@ void common_SwingHeldObj12Frames(Obj *o) {
                     o->y.h.i = held->y.h.i + o->unkBA;
             } else {
                 o->unkB8 = o->velX2 - o->moveSpeed;
-                held = D_8009E454;
+                held = g_LinkedObj;
                 o->xRef->h.i = held->xRef->h.i + o->unkB8;
                 if (held->type == 36)
                     o->y.h.i = held->y.h.i + o->unkBA + 16;
@@ -16337,7 +16337,7 @@ void common_SwingHeldObj12Frames(Obj *o) {
             o->velY2 = 0;
             o->rotX = 0;
             o->rotY = 0;
-            D_8009B698[4] = 0;
+            g_PlayerWork[4] = 0;
             o->substate2 = 0;
         }
         break;
@@ -16358,7 +16358,7 @@ void common_KeepContactOffset(Obj *o) {
     }
     {
         register s32 y asm("v0") = (u16)o->y.h.i;
-        other = D_8009E454;
+        other = g_LinkedObj;
         *(s16 *)&OBJ_PAD_E4(o)[4] = x;
         *(s16 *)&OBJ_PAD_E4(o)[6] = y - 8;
     }
@@ -16394,7 +16394,7 @@ void common_KeepContactOffset(Obj *o) {
 #else
     register s32 offset asm("v0") = (o->dirFlags & 1) ? x - 6 : x + 6;
     *(s16 *)&OBJ_PAD_E4(o)[4] = offset;
-    other = D_8009E454;
+    other = g_LinkedObj;
     offset = (u16)o->y.h.i - 8;
     *(s16 *)&OBJ_PAD_E4(o)[6] = offset;
     other = Contact_ScanCandidatesUntilHit(o, other);
@@ -16420,7 +16420,7 @@ void common_KeepContactOffset(Obj *o) {
     } else {
         o->xRef->h.i = other->xRef->h.i + o->unkB8;
         o->y.h.i = other->y.h.i + o->unkBA + 8;
-        D_8009E454 = other;
+        g_LinkedObj = other;
         if (o->contactState == 11) {
             o->depth = -8;
             o->substate = 11;
@@ -16433,7 +16433,7 @@ void common_KeepContactOffset(Obj *o) {
 void common_StopStepSideways(Obj *o) {
     o->depth = -8;
     o->padA8[1] = 0;
-    D_8009E454->active = 1;
+    g_LinkedObj->active = 1;
     /* Finish the timer and velocity stores before the stage check. */
     do {
         o->timer = 6;
@@ -16466,7 +16466,7 @@ void common_StopStepSideways(Obj *o) {
         }
     }
 #ifndef VERSION_JP
-    if ((D_8009BCEC & 0x40) && (g_PadHeld[0] & sp_BtnConfirm)) {
+    if ((g_AbilityFlags & 0x40) && (g_PadHeld[0] & sp_BtnConfirm)) {
         o->unkA7 = 1;
     }
 #endif
@@ -16484,24 +16484,24 @@ void common_AttachClimbChangeSides(Obj *o) {
     register Obj *first asm("v1");
     volatile u16 *pad;
 
-    D_8009B698[7] = o->dirFlags;
+    g_PlayerWork[7] = o->dirFlags;
     switch (o->substate2) {
     case 0:
-        h = D_8009B698;
-        first = D_8009E454;
+        h = g_PlayerWork;
+        first = g_LinkedObj;
         *(s16 *)&o->unkB6 = -0x420;
         *(u16 *)(h + 14) = 0;
         *(u16 *)(h + 2) = 16;
         o->moveSpeed = first->boxW;
         o->padA8[1] = 1;
         o->dirFlags &= 1;
-        D_8009B698[8] = 0;
-        D_8009B698[9] = 0;
-        target = D_8009E454;
-        *(u16 *)(D_8009B698 + 12) = 0;
-        *(u16 *)(D_8009B698 + 46) = 0xFFFF;
-        *(u16 *)(D_8009B698 + 40) = 0xFFFF;
-        *(u16 *)(D_8009B698 + 42) = 0xFFFF;
+        g_PlayerWork[8] = 0;
+        g_PlayerWork[9] = 0;
+        target = g_LinkedObj;
+        *(u16 *)(g_PlayerWork + 12) = 0;
+        *(u16 *)(g_PlayerWork + 46) = 0xFFFF;
+        *(u16 *)(g_PlayerWork + 40) = 0xFFFF;
+        *(u16 *)(g_PlayerWork + 42) = 0xFFFF;
         o->velX = target->xRef->h.i - o->xRef->h.i;
         o->velY = target->y.h.i - o->y.h.i;
         o->slopeAngle = 0;
@@ -16522,7 +16522,7 @@ void common_AttachClimbChangeSides(Obj *o) {
             o->substate2 = 2;
         break;
     case 2:
-        if (D_8009E454->type != 53) {
+        if (g_LinkedObj->type != 53) {
             pad = g_PadHeld;
             if (*pad & JP_PAD(16)) {
                 common_SetHudAnimIfChanged(o, 38);
@@ -16553,7 +16553,7 @@ void common_AttachClimbChangeSides(Obj *o) {
             pressed = (o->dirFlags & 1) ? (sp_PadPressed & JP_PAD(128)) : (sp_PadPressed & JP_PAD(32));
             if (pressed) {
                 Sound_Play(30, 8);
-                *(u16 *)(D_8009B698 + 46) = 255;
+                *(u16 *)(g_PlayerWork + 46) = 255;
                 common_SetHudAnimIfChanged(o, 56);
                 o->substate2 = 3;
             }
@@ -16574,7 +16574,7 @@ void common_AttachClimbChangeSides(Obj *o) {
     }
     if (sp_PadPressed & sp_BtnJump) {
 #ifndef VERSION_JP
-        D_8009C618 = 0;
+        g_PlayerControlMode = 0;
 #endif
         common_StopStepSideways(o);
     }
@@ -16759,7 +16759,7 @@ void common_PlayerFlySteerAndBoost(Obj *o) {
         o->padC3 = 0;
         o->rot = 0;
         o->slopeAngle = 0;
-        D_8009B698[8] = 0;
+        g_PlayerWork[8] = 0;
         o->padC8[2] = 1;
         o->timer = 10;
         common_HandControlAndClear(o);
@@ -16778,7 +16778,7 @@ void common_PlayerFlySteerAndBoost(Obj *o) {
         /* fall through */
     case 1:
         if (Anim_Tick(o)) {
-            h = D_8009B698;
+            h = g_PlayerWork;
             *(u16 *)(h + 44) = 71;
             if (*(u16 *)(h + 46) != 71)
                 common_SetHudAnimIfChanged(o, 71);
@@ -16834,7 +16834,7 @@ void common_PlayerFlySteerAndBoost(Obj *o) {
         else
             o->moveSpeed -= 8;
         if (sp_PadPressed & sp_BtnConfirm) {
-            h = D_8009B698;
+            h = g_PlayerWork;
             *(u16 *)(h + 44) = 67;
             if (*(u16 *)(h + 46) != 67) {
                 common_SetHudAnimIfChanged(o, 67);
@@ -16896,7 +16896,7 @@ void common_PlayerFlySteerAndBoost(Obj *o) {
                 o->substate2 = 0;
             } else {
                 common_SetHudAnimAndLatch(o, 4, 0);
-                *(u16 *)(D_8009B698 + 46) = 255;
+                *(u16 *)(g_PlayerWork + 46) = 255;
                 o->substate = 67;
                 o->substate2 = 0;
             }
@@ -16951,7 +16951,7 @@ void common_PlayerFlyFrameSteer(Obj *o) {
         common_SetHudAnimAndLatch(o, 68, 0);
         o->timer = 10;
         o->padC8[2] = 1;
-        *(u16 *)(D_8009B698 + 46) = 255;
+        *(u16 *)(g_PlayerWork + 46) = 255;
         o->substate2++;
         /* fall through */
     case 1:
@@ -17067,9 +17067,9 @@ void common_LaunchUpSwitchDescentPose(Obj *o) {
         o->slopeAngle = 0;
         o->velX2 = 0;
 #ifdef VERSION_JP
-        *(s16 *)(D_8009B698 + 0x20) = 10;
+        *(s16 *)(g_PlayerWork + 0x20) = 10;
 #else
-        *(s16 *)(D_8009B698 + 0x20) = 14;
+        *(s16 *)(g_PlayerWork + 0x20) = 14;
 #endif
         Sound_Play(2, 4);
         Sound_Play2(14, 127);
@@ -17088,7 +17088,7 @@ void common_LaunchUpSwitchDescentPose(Obj *o) {
         Coll_ClampOrProbeCeiling(o);
 #endif
         if (o->velY2 > 0) {
-            *(s16 *)(D_8009B698 + 0x2C) = 4;
+            *(s16 *)(g_PlayerWork + 0x2C) = 4;
 #ifdef VERSION_JP
             common_StartAnimAtFrame(o, 4, 1);
 #else
@@ -17096,7 +17096,7 @@ void common_LaunchUpSwitchDescentPose(Obj *o) {
 #endif
             o->actionId = 1;
 #ifndef VERSION_JP
-            D_8009B698[8] = 1;
+            g_PlayerWork[8] = 1;
             o->velY2 = 0;
             o->velY = 0;
 #endif
@@ -17115,16 +17115,16 @@ void common_LaunchUpSwitchDescentPose(Obj *o) {
         break;
     }
     /* The held-object slot stores the hit result here. */
-    D_8009E454 = (Obj *)Contact_ProbeAheadAndDispatch(o, 0);
+    g_LinkedObj = (Obj *)Contact_ProbeAheadAndDispatch(o, 0);
     if (o->contactState) {
-        D_8009B698[8] = 0;
-        *(s16 *)(D_8009B698 + 0x20) = 0;
+        g_PlayerWork[8] = 0;
+        *(s16 *)(g_PlayerWork + 0x20) = 0;
         o->actionId = 0;
         o->groundState = 0;
         o->velX2 = 0;
         o->velY2 = 0;
         o->moveSpeed = 0;
-        common_SelectActionFromContact(o, (s32)D_8009E454 == 1);
+        common_SelectActionFromContact(o, (s32)g_LinkedObj == 1);
     }
     common_SpawnPresetEffect();
 }
@@ -17174,8 +17174,8 @@ void common_SlowJumpRotToLinked(Obj *o) {
             *(volatile s16 *)&o->velY2 = velocity - 16;
         }
         if (o->actionId == 2) {
-            D_8009C650 = *(Obj **)OBJ_PAD_E4(o);
-            D_8009B698[8] = 0;
+            g_HeldObj = *(Obj **)OBJ_PAD_E4(o);
+            g_PlayerWork[8] = 0;
             o->unkA7 = 0;
             o->unkA5 = 0;
             o->substate = 72;
@@ -17233,7 +17233,7 @@ void common_FootstepSfxAndWallAnim(Obj *o) {
         switch (o->substate2) {
         case 0:
             o->rot = 0;
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
             o->substate2++;
             /* fall through */
         case 1:
@@ -17253,11 +17253,11 @@ void common_FootstepSfxAndWallAnim(Obj *o) {
         }
     } else {
         if ((*(u32 *)&o->animTimer & 0xA0000) == 0xA0000 && (o->pad9F[1] & 2)) {
-            *(u16 *)(D_8009B698 + 0x2E) = 0xFFFF;
+            *(u16 *)(g_PlayerWork + 0x2E) = 0xFFFF;
             o->anim = D_80010F40;
             o->unkA2 = 1;
         } else if ((*(u32 *)&o->animTimer & 0xC0000) == 0xC0000 && (o->pad9F[1] & 1)) {
-            *(u16 *)(D_8009B698 + 0x2E) = 0xFFFF;
+            *(u16 *)(g_PlayerWork + 0x2E) = 0xFFFF;
             o->anim = D_80010F8C;
             o->unkA3 = 1;
         } else {
@@ -17307,7 +17307,7 @@ s32 common_PlayerStateStubD464(void) {
                     if (o->onFlaggedCell)
                         break;
                     if (!g_GameState.unk2 || g_GameState.eventLock ||
-                        o->xRef2->h.i != D_800A53DC[1]) {
+                        o->xRef2->h.i != g_PlayerZRef[1]) {
                         o->onFlaggedCell = found;
                         break;
                     }
@@ -17316,7 +17316,7 @@ s32 common_PlayerStateStubD464(void) {
                         u16 diffY = dy + (g_Player.y.h.i - o->y.h.i);
                         s16 dx = o->boxW + 10;
                         if (diffY < dy * 2) {
-                            s16 diffX = dx + (D_800A53D8[1] - o->xRef->h.i);
+                            s16 diffX = dx + (g_PlayerXRef[1] - o->xRef->h.i);
                             if ((u16)diffX < dx * 2) {
                                 u32 facing = g_Player.dirFlags & 1;
                                 if (diffX > dx) {
@@ -17352,11 +17352,11 @@ void common_HandleButtonByHoldMode(Obj *o, s16 mode) {
     if (!(sp_PadPressed & sp_BtnCancel))
         return;
 #ifndef VERSION_JP
-    D_8009C618 = 0;
+    g_PlayerControlMode = 0;
     o->padCD[0] = 0;
     o->padCD[1] = 0;
 #endif
-    switch (D_8009BCF8) {
+    switch (g_PlayerOutfit) {
     case 1:
         if (o->unkCC == 1)
             Actor_SpawnGroups(0);
@@ -17369,11 +17369,11 @@ void common_HandleButtonByHoldMode(Obj *o, s16 mode) {
         break;
     default:
         o->padC3 = 0;
-        if (OBJ_UNK_E3(o) >= D_8007D5D0[D_8009C61A])
+        if (OBJ_UNK_E3(o) >= D_8007D5D0[g_EquippedWeapon])
             break;
         switch (mode) {
         case 0:
-            switch (D_8009C619) {
+            switch (g_MushroomEffect) {
             case 1:
                 o->substate = 42;
                 o->substate2 = 0;
@@ -17383,7 +17383,7 @@ void common_HandleButtonByHoldMode(Obj *o, s16 mode) {
                 o->substate2 = 0;
                 break;
             default:
-                if (!(s16)common_PlayerStateStubD464() && !D_8009B698[0] && !o->padBF[1]) {
+                if (!(s16)common_PlayerStateStubD464() && !g_PlayerWork[0] && !o->padBF[1]) {
                     o->substate = 3;
                     o->substate2 = 0;
                 }
@@ -17391,10 +17391,10 @@ void common_HandleButtonByHoldMode(Obj *o, s16 mode) {
             }
             break;
         case 1:
-            if (D_8009C619 == 1 || D_8009C619 == 2)
+            if (g_MushroomEffect == 1 || g_MushroomEffect == 2)
                 break;
-            if (!D_8009B698[0] && !o->padBF[1] && o->actionId != 2) {
-                D_8009B698[7] = o->dirFlags;
+            if (!g_PlayerWork[0] && !o->padBF[1] && o->actionId != 2) {
+                g_PlayerWork[7] = o->dirFlags;
                 if (o->moveSpeed < 0)
                     o->moveSpeed = (o->dirFlags & 1) ? o->moveSpeed : -o->moveSpeed;
                 else
@@ -17404,11 +17404,11 @@ void common_HandleButtonByHoldMode(Obj *o, s16 mode) {
             }
             break;
         case 2:
-            if (D_8009C619 == 1 || D_8009C619 == 2)
+            if (g_MushroomEffect == 1 || g_MushroomEffect == 2)
                 break;
-            if (!D_8009B698[0] && !o->padBF[1]) {
-                D_8009B698[4] = 0;
-                D_8009E454->hitFlag = 4;
+            if (!g_PlayerWork[0] && !o->padBF[1]) {
+                g_PlayerWork[4] = 0;
+                g_LinkedObj->hitFlag = 4;
                 o->velX = 0;
                 o->velY = 0;
                 o->velX2 = 0;
@@ -17479,17 +17479,17 @@ void common_AccelUpToDescentPose(Obj *o) {
         o->unkB6 = 0;
         o->velX2 = Math_CosScale(0, o->moveSpeed);
         o->velY2 = -10;
-        D_8009B698[8] = 0;
-        h = D_8009B698;
+        g_PlayerWork[8] = 0;
+        h = g_PlayerWork;
         h[5] = 0;
-        status = D_8009B698;
+        status = g_PlayerWork;
         *(u16 *)(h + 44) = 4;
         *(u16 *)(h + 32) = 0;
         status[29] = 0;
         o->actionId = 0;
         common_SetAnimFromStatus(o);
         Anim_ReloadCountdown(o);
-        *(u16 *)(D_8009B698 + 46) = *(u16 *)(D_8009B698 + 44);
+        *(u16 *)(g_PlayerWork + 46) = *(u16 *)(g_PlayerWork + 44);
         Sound_Play(2, 4);
         Actor_SpawnGroups(2);
         o->substate2 = 1;
@@ -17564,9 +17564,9 @@ s32 common_SelectMoveGroupIndex(Obj *o) {
     /* A narrow base keeps GCC from reusing the scaled index in the flag branch. */
     register s32 group asm("a1") = o->unkC1;
     register s16 base asm("a0") = group << 2;
-    register s32 index asm("v1") = D_8009C61B + base;
+    register s32 index asm("v1") = g_EquippedPants + base;
 
-    if (D_8009BCF8 & 3) {
+    if (g_PlayerOutfit & 3) {
         register s32 last asm("v0") = group << 2;
         index = last | 3;
     }
@@ -17655,7 +17655,7 @@ void common_AdjustHorizAirSpeed(Obj *o) {
     s32 unused[4];
     register s32 group asm("a1") = o->unkC1;
     s16 base = group << 2;
-    register s32 index asm("v1") = D_8009C61B + base;
+    register s32 index asm("v1") = g_EquippedPants + base;
     register s32 slot asm("a0");
     s32 step;
     s16 target;
@@ -17670,7 +17670,7 @@ void common_AdjustHorizAirSpeed(Obj *o) {
        across both mode paths, and the speed in a0 through the sign tests. */
     register s32 group asm("a2") = o->unkC1;
     s16 base = group << 2;
-    s32 index = D_8009C61B + base;
+    s32 index = g_EquippedPants + base;
     register s32 slot asm("t1");
     s32 step;
     s16 target;
@@ -17681,7 +17681,7 @@ void common_AdjustHorizAirSpeed(Obj *o) {
     s32 result;
 #endif
 
-    if (D_8009BCF8 & 3) {
+    if (g_PlayerOutfit & 3) {
         /* Recompute the wide base here instead of reusing the halfword. */
         register s32 last asm("v0") = group << 2;
         index = last | 3;
@@ -18058,7 +18058,7 @@ void common_ApplyGroupJumpGravity(Obj *o) {
     s32 time;
 
     do {
-        index = D_8009C61B;
+        index = g_EquippedPants;
     } while (0);
     if (rawSpeed < 0)
         speed = -speed;
@@ -18066,7 +18066,7 @@ void common_ApplyGroupJumpGravity(Obj *o) {
         register s16 base asm("a0") = group << 2;
         index += base;
     }
-    if (D_8009BCF8 & 3) {
+    if (g_PlayerOutfit & 3) {
         register s32 last asm("v0") = group << 2;
         index = last | 3;
     }
@@ -18074,7 +18074,7 @@ void common_ApplyGroupJumpGravity(Obj *o) {
         index = 8;
     if (D_8009C36E)
         index = 8;
-    time = *(u16 *)(D_8009B698 + 0x20);
+    time = *(u16 *)(g_PlayerWork + 0x20);
     savedIndex = index;
     switch (time) {
     case 0 ... 12:
@@ -18116,7 +18116,7 @@ void common_ApplyJumpGravity(Obj *o) {
     register u16 limit asm("a0");
 
     do {
-        h = D_8009B698;
+        h = g_PlayerWork;
     } while (0);
     signedSpeed = actor->moveSpeed;
     speed = signedSpeed;
@@ -18162,10 +18162,10 @@ void common_SelectJumpVelByHold(Obj *o) {
     register Obj *actor asm("a2") = o;
     register s32 group asm("a1") = actor->unkC1;
     register s16 base asm("a0") = group << 2;
-    register s32 index asm("v1") = D_8009C61B + base;
+    register s32 index asm("v1") = g_EquippedPants + base;
     s32 time;
 
-    if (D_8009BCF8 & 3) {
+    if (g_PlayerOutfit & 3) {
         register s32 last asm("v0") = group << 2;
         index = last | 3;
     }
@@ -18173,7 +18173,7 @@ void common_SelectJumpVelByHold(Obj *o) {
         index = 8;
     if (D_8009C36E)
         index = 8;
-    time = *(u16 *)(D_8009B698 + 0x20);
+    time = *(u16 *)(g_PlayerWork + 0x20);
     switch (time) {
     case 0 ... 12:
         actor->velY2 = D_801147B8[index].unk4;

@@ -262,7 +262,7 @@ s32 x04_TestCamRangeChooseRot(Obj *obj) {
                 obj->substate2++;
                 return 2;
             }
-            if (!D_8009BCA2 && D_8009C618 < 3) {
+            if (!g_GameplayActive && g_PlayerControlMode < 3) {
                 obj->substate2 = 3;
                 obj->velY2 = 0xA00;
                 obj->rotY += 0xA00;
@@ -287,7 +287,7 @@ s32 x04_TestCamRangeChooseRot(Obj *obj) {
         }
         break;
     case 4:
-        if (D_8009BCA2) {
+        if (g_GameplayActive) {
             obj->substate2 = 0;
         }
         break;
@@ -356,7 +356,7 @@ s32 x04_UseSubtypeSpecificTriggerRange(Obj *obj) {
             obj->substate2++;
             return 2;
         }
-        if (!D_8009BCA2 && D_8009C618 < 3) {
+        if (!g_GameplayActive && g_PlayerControlMode < 3) {
             obj->substate2 = 3;
             obj->originX = 0;
             obj->xRef->h.i -= 32;
@@ -380,7 +380,7 @@ s32 x04_UseSubtypeSpecificTriggerRange(Obj *obj) {
         }
         break;
     case 4:
-        if (D_8009BCA2) {
+        if (g_GameplayActive) {
             obj->substate2 = 0;
         }
         break;
@@ -891,23 +891,23 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
         case 0:
             break;
         case 1:
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
-            D_8009BCA6 = 1;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
+            g_HudHidden = 1;
             obj->timer = 300;
             obj->substate3++;
             Audio_StartUncachedEntry(*(s16 *)((u8 *)obj + 0xAC), 0, 0);
             break;
         case 3:
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
-            D_8009BCA6 = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
+            g_HudHidden = 0;
             obj->substate3 = 0;
             break;
         case 4:
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
-            D_8009BCA6 = 1;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
+            g_HudHidden = 1;
             obj->timer = 300;
             obj->substate3++;
             Audio_InvalidateAndRestart(*(s16 *)((u8 *)obj + 0xAC), 0);
@@ -919,9 +919,9 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
             }
             break;
         case 6:
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
-            D_8009BCA6 = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
+            g_HudHidden = 0;
             obj->substate3 = 0;
             obj->brightness = 1;
             break;
@@ -1179,11 +1179,11 @@ void x04_SetSubtypeBoundsRestoreOne(Obj *obj) {
                     s16 *health = &g_PlayerHealth;
                     /* Reset the timer before reading health. */
                     *(s16 *)((u8 *)obj + 0x20) = 0;
-                    if (*health < D_8009BCD9) {
+                    if (*health < g_MaxHealth) {
                         Sound_PlayGetChannel(9);
                         (*health)++;
                         D_800A5432 = *health;
-                        D_8009BCD8 = *health;
+                        g_HudHealth = *health;
                     }
                 }
                 break;
@@ -1222,12 +1222,12 @@ void x04_SetInitRotGateDrawing(Obj *obj) {
         switch (obj->subtype) {
         case 0:
 #ifndef VERSION_JP
-            if (!D_8009C10A && g_Area == 1) {
+            if (!g_TransitionActive && g_Area == 1) {
                 break;
             }
 #endif
             if (sp_CameraZ == 810 && sp_CameraX < 146) {
-                D_800A53D8[1] = 146;
+                g_PlayerXRef[1] = 146;
             }
             goto draw;
         case 1:
@@ -1292,19 +1292,19 @@ void x04_InitObjRunUpdateAdvance(Obj *obj) {
 
 /* Test the player's overlap with the object when contact is enabled. */
 s32 x04_TestPlayersOverlapObjContact(Obj *obj) {
-    if (!D_8009BCA2) {
+    if (!g_GameplayActive) {
         goto miss;
     }
-    if (D_8009BCA7 | D_8009BCA8) {
+    if (g_InputLocked | g_ItemUseActive) {
         return 0;
     }
     if (g_Player.active == 2) {
         return 0;
     }
-    if ((u16)(D_800A53DC[1] - obj->xRef2->h.i + 45) > 90) {
+    if ((u16)(g_PlayerZRef[1] - obj->xRef2->h.i + 45) > 90) {
         return 0;
     }
-    if ((u16)(D_800A53D8[1] - obj->xRef->h.i + (obj->boxHalfW + D_800A5404)) >
+    if ((u16)(g_PlayerXRef[1] - obj->xRef->h.i + (obj->boxHalfW + D_800A5404)) >
         obj->boxW + D_800A5406) {
     miss:
         return 0;
@@ -1312,7 +1312,7 @@ s32 x04_TestPlayersOverlapObjContact(Obj *obj) {
     return (u16)(g_PlayerY - obj->y.h.i + (D_800A5408 + obj->boxHalfH)) <= D_800A540A + obj->boxH;
 }
 
-extern u8 D_8009BCA6, D_8009C279;
+extern u8 g_HudHidden, D_8009C279;
 
 /* Run the timed transition and activate two linked objects at full scale. */
 void x04_RunTimedTransActivateTwo(Obj *obj) {
@@ -1321,10 +1321,10 @@ void x04_RunTimedTransActivateTwo(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        D_8009BCA7 = 1;
-        D_8009BCA6 = 1;
-        D_8009BCAA = 1;
-        D_800A38BB = 3;
+        g_InputLocked = 1;
+        g_HudHidden = 1;
+        g_EventLocked = 1;
+        g_FadeMode = 3;
         D_800A38D0 = 0;
         /* Keep both position reads after the transition flag writes. */
         x = (*(Fix32 *volatile *)&obj->xRef)->w;
@@ -1358,7 +1358,7 @@ void x04_RunTimedTransActivateTwo(Obj *obj) {
         if (--obj->timer == -1) {
             obj->substate++;
             obj->substate2 = 0;
-            D_800A38BB = 6;
+            g_FadeMode = 6;
             D_8009C279 = 1;
         }
         break;
@@ -1376,10 +1376,10 @@ void x04_OnPlayerContactStartTrans(Obj *obj) {
         if (obj->inView && x04_TestPlayersOverlapObjContact(obj)) {
             obj->substate2++;
             g_Player.active = 2;
-            D_8009BCA7 = 1;
-            D_8009BCA6 = 1;
-            D_8009BCAA = 1;
-            D_800A38BB = 3;
+            g_InputLocked = 1;
+            g_HudHidden = 1;
+            g_EventLocked = 1;
+            g_FadeMode = 3;
             D_800A38D0 = 0;
             /* Read positions after the flags, as in x04_RunTimedTransActivateTwo. */
             x = (*(Fix32 *volatile *)&obj->xRef)->w;
@@ -1392,15 +1392,15 @@ void x04_OnPlayerContactStartTrans(Obj *obj) {
     case 1:
         if (--obj->timer == -1) {
             g_Player.active = 5;
-            D_800A539C = 5;
-            D_8009BCA6 = 0;
-            D_800A5399 = 0;
-            D_800A539D = 64;
+            g_PlayerState = 5;
+            g_HudHidden = 0;
+            g_PlayerInView = 0;
+            g_PlayerSubstate = 64;
             obj->timer = 20;
             obj->substate2++;
-            D_8009C0FC = 14;
-            D_8009C0FE = 3;
-            D_8009C108 = 0;
+            g_NextStage = 14;
+            g_NextArea = 3;
+            g_NextEntry = 0;
         }
         break;
     case 2:
@@ -1433,12 +1433,12 @@ void x04_OnPlayerContactStartTrans(Obj *obj) {
             task = sp_CurThread;
             task->exitRequest = 7;
             task->step = 0;
-            D_8009D6DD = 255;
-            D_8009D6DE = 255;
-            D_8009D6DF = 255;
-            D_8009E3ED = 255;
-            D_8009E3EE = 255;
-            D_8009E3EF = 255;
+            g_BgColorR0 = 255;
+            g_BgColorG0 = 255;
+            g_BgColorB0 = 255;
+            g_BgColorR1 = 255;
+            g_BgColorG1 = 255;
+            g_BgColorB1 = 255;
         }
         break;
     }
@@ -1460,7 +1460,7 @@ void x04_RunTransOnParentRot(Obj *obj) {
 
     switch (state) {
     case 0:
-        if (!D_8009C434 || (D_8009C62B & 4)) {
+        if (!D_8009C434 || (g_EvilPigsDefeated & 4)) {
             obj->state = 3;
             break;
         }
@@ -1550,7 +1550,7 @@ void x04_RunTransOnParentRot(Obj *obj) {
             case 0: {
                 s32 near;
 
-                if (!D_8009BCA2) {
+                if (!g_GameplayActive) {
                     near = 0;
                 } else if ((u16)(obj->xRef->h.i - sp_ViewLeft) > 300) {
                     near = 0;
@@ -1599,12 +1599,12 @@ void x04_ClampPlayerNearObjContact(Obj *obj) {
             obj->hitFlag = 0;
             obj->velX = 0;
         } while (0);
-        if (D_8009BCEA != 11) {
+        if (g_AreaEntry != 11) {
             obj->state = 3;
         }
 #ifndef VERSION_JP
         else {
-            D_8009BCA7 = 1;
+            g_InputLocked = 1;
         }
 #endif
         break;
@@ -1612,11 +1612,11 @@ void x04_ClampPlayerNearObjContact(Obj *obj) {
         Obj_DispatchIfVisible(obj);
         switch (obj->substate) {
         case 0:
-            if (obj->hitFlag && D_8009BCA2 == 1) {
+            if (obj->hitFlag && g_GameplayActive == 1) {
                 obj->substate++;
                 obj->velX = 512;
 #ifdef VERSION_JP
-                D_8009BCA7 = 1;
+                g_InputLocked = 1;
 #endif
             }
             if (player->xRef->h.i < obj->xRef->h.i - 8) {
@@ -1635,16 +1635,16 @@ void x04_ClampPlayerNearObjContact(Obj *obj) {
             if (obj->xRef->h.i > 176) {
 #ifdef VERSION_JP
                 obj->substate++;
-                D_800A539C = 1;
-                D_8009BCA7 = 0;
-                D_800A539D = 18;
-                D_800A539E = 0;
+                g_PlayerState = 1;
+                g_InputLocked = 0;
+                g_PlayerSubstate = 18;
+                g_PlayerSubstate2 = 0;
 #else
                 obj->timer = 90;
                 obj->substate++;
-                D_800A539C = 1;
-                D_800A539D = 18;
-                D_800A539E = 0;
+                g_PlayerState = 1;
+                g_PlayerSubstate = 18;
+                g_PlayerSubstate2 = 0;
 #endif
             }
             break;
@@ -1652,7 +1652,7 @@ void x04_ClampPlayerNearObjContact(Obj *obj) {
 #ifndef VERSION_JP
             if (--obj->timer == -1) {
                 obj->substate++;
-                D_8009BCA7 = 0;
+                g_InputLocked = 0;
             }
 #endif
             break;
@@ -1692,7 +1692,7 @@ void x04_CycleSpritesImageDrawWrapped(Obj *obj) {
         obj->state++;
         break;
     case 1:
-        if (!(D_8009C62B & 8) && obj->subtype) {
+        if (!(g_EvilPigsDefeated & 8) && obj->subtype) {
             x04_ImageSequence(obj);
             switch (obj->substate) {
             case 0:
@@ -1726,7 +1726,7 @@ void x04_CycleSpritesImageDrawWrapped(Obj *obj) {
                 break;
             }
         }
-        x = (u16)(obj->originX - sp_ViewLeft + (D_800A38DC >> 8) * 16) >> 2 & 511;
+        x = (u16)(obj->originX - sp_ViewLeft + (g_CamScrollMode >> 8) * 16) >> 2 & 511;
         if (x >= 384 && x <= 448) {
             break;
         }
@@ -1776,7 +1776,7 @@ void x04_ImageSequence(Obj *obj) {
     LoadImage(&rect, D_8012FFCC + D_801301B4[frame] * 160);
 }
 
-extern Obj *D_8009E454;
+extern Obj *g_LinkedObj;
 extern u8 D_8009C13E;
 void x04_SpawnAtPlayer(Obj *parent);
 
@@ -1787,8 +1787,8 @@ void x04_SetStartingStateSpawnEffect(Obj *obj) {
     s32 ready;
     u8 current;
 
-    D_8009E454 = NULL;
-    if (area == 2 && D_8009BCEA == area) {
+    g_LinkedObj = NULL;
+    if (area == 2 && g_AreaEntry == area) {
         obj->state = 5;
         obj->substate = 9;
     }
@@ -1807,7 +1807,7 @@ void x04_SetStartingStateSpawnEffect(Obj *obj) {
 void x04_HoldEventFlagAnim41(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        D_8009BCA7 = 1;
+        g_InputLocked = 1;
         obj->moveSpeed = 0;
         obj->unkA2 = 1;
         common_SetHudAnimIfChanged(obj, 0x41);
@@ -1883,8 +1883,8 @@ void x04_ShakeObjFallsRetryHigh(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        D_8009B698[6] = obj->active;
-        D_8009B698[9] = 0;
+        g_PlayerWork[6] = obj->active;
+        g_PlayerWork[9] = 0;
         obj->velX2 = 90;
         obj->velY2 = 90;
         obj->depth = -8;
@@ -1929,7 +1929,7 @@ void x04_ShakeObjFallsRetryHigh(Obj *obj) {
     case 9:
         if (Anim_Tick(obj)) {
             obj->depth = -8;
-            saved = D_8009B698[6];
+            saved = g_PlayerWork[6];
             obj->groundState = 0;
             obj->unkA5 = 0;
             obj->actionId = 0;
@@ -1937,7 +1937,7 @@ void x04_ShakeObjFallsRetryHigh(Obj *obj) {
             obj->moveSpeed = 0;
             obj->velX2 = 0;
             obj->velY2 = 0;
-            *(s16 *)(D_8009B698 + 32) = 0;
+            *(s16 *)(g_PlayerWork + 32) = 0;
             obj->rot = D_80114638[obj->slopeAngle];
             obj->state = 1;
             obj->substate = 0;
@@ -2219,9 +2219,9 @@ void x04_StartOscSpriteItem7E(Obj *obj) {
 
     switch (obj->state) {
     case 0:
-        active = &D_8009BCA8;
+        active = &g_ItemUseActive;
         if (*active) {
-            if (D_8009BCA9 == 0x7E) {
+            if (g_ActiveItemId == 0x7E) {
                 /* Keep the paired bounds and activation stores in order. */
                 register s32 value asm("v1") = 8;
 

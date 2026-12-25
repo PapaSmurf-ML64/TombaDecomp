@@ -37,7 +37,7 @@ extern u16 D_1F8003B8, D_1F8003BA;
 extern u8 D_8009E438[];
 extern s16 D_800A3050[], D_8009BC48[];
 extern s16 D_8009BC28[];
-extern u8 D_800B3188[], D_800C3188[], D_800D3188[], D_800D5188[];
+extern u8 g_PrimBuffers[], D_800C3188[], D_800D3188[], D_800D5188[];
 
 extern u8 D_8009BCDC, D_8009BCCF;
 void Loader_QueueSound(s32);
@@ -204,16 +204,16 @@ void Obj_ApplyVelX2(Obj *a) { a->xRef->w += a->velX2 << 8; }
 void Obj_ApplyVelY2(Obj *a) { a->y.w += a->velY2 << 8; }
 
 /* (sin-ish table[a] * b) >> 12. */
-s16 Math_SinScale(s16 a, s16 b) { return (D_8007D788[a] * b * 16) >> 16; }
+s16 Math_SinScale(s16 a, s16 b) { return (g_SinTable256[a] * b * 16) >> 16; }
 
-/* (table D_8007DB88[a] * b) >> 12. */
-s16 Math_CosScale(s16 a, s16 b) { return (D_8007DB88[a] * b * 16) >> 16; }
+/* (table g_CosTable256[a] * b) >> 12. */
+s16 Math_CosScale(s16 a, s16 b) { return (g_CosTable256[a] * b * 16) >> 16; }
 
 /* (table g_SinTable[a] * b) >> 12. */
 s16 Math_SinTableScale(s16 a, s16 b) { return (g_SinTable[a] * b * 16) >> 16; }
 
-/* (table D_8007DB88[a] * b) >> 12. */
-s16 Math_CosScale2(s16 a, s16 b) { return (D_8007DB88[a] * b * 16) >> 16; }
+/* (table g_CosTable256[a] * b) >> 12. */
+s16 Math_CosScale2(s16 a, s16 b) { return (g_CosTable256[a] * b * 16) >> 16; }
 
 /* Reload the animation countdown from the current frame. */
 void Anim_ReloadCountdown(Obj *a) { a->animTimer = ((Frame8 *)a->anim)->unk6 & 0x3FFF; }

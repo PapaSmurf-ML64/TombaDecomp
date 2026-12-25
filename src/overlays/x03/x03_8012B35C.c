@@ -235,7 +235,7 @@ void x03_InitObjBoundsChooseAnim2(Obj *obj) {
     obj->renderFlags = 0;
     obj->onFlaggedCell = 0;
     obj->dispatchList = flags | 0x80;
-    layer = D_800A53A7;
+    layer = g_PlayerDepth;
     obj->state = state + 1;
     obj->depth = layer + 1;
 }
@@ -285,7 +285,7 @@ extern void *D_80138D8C;
 void x03_UseHalfwordOffsetsTimersVel(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        if (D_8009C62B & 2) {
+        if (g_EvilPigsDefeated & 2) {
             obj->substate = 4;
             obj->x.h.i = 2114;
             obj->y.h.i = -910;

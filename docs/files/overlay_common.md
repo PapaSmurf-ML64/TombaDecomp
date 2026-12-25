@@ -33,7 +33,7 @@ After pulling the split, refresh all area overlays with
   0x80/0x82 velocity (8.8), 0xB0/0xB2 table indices.
 - `OvlGameState` = g_GameState (0xC/0xE probably wind/scroll, 0x21 spawn counter).
 - Player g_Player accessed as an `Obj` (needed for matching scheduling).
-- D_8009B698: pointer to a u8 block (HUD/status?), fields 0x2, 0x8, 0xE, 0x2C.
+- g_PlayerWork: pointer to a u8 block (HUD/status?), fields 0x2, 0x8, 0xE, 0x2C.
 
 ## Function status
 Matched: common_ApplyGravityStep, common_ClearHudActionState, common_ApplyVel8_8, common_SetHudFieldsTable4570, common_SetHudFieldsTable4578,
@@ -56,7 +56,7 @@ inside the containing functions.
 - `s32 x = p->h.i; p->h.i = flag ? x - 12 : x + 12;` gives the lh + delay-slot form.
 
 ## Matching notes (session 2)
-- `D_8009B698` block: 0x2C = requested HUD/animation id, 0x2E = current id
+- `g_PlayerWork` block: 0x2C = requested HUD/animation id, 0x2E = current id
   (0xFFFF = invalid), 0x8 = busy/flag byte, 0x20/0x28/0x2A shorts.
 - Pad input `g_PadHeld` is re-read for every test: use a `volatile u16 *pad`.
   Order of declaring `f` and `pad` changes register allocation.
@@ -102,7 +102,7 @@ From the source comments; not yet described in the sections above.
 | `common_SpawnSixOffsetEffects` | Spawn six effects at signed offsets when slots are available and copy the source model. |
 | `common_UpdateParticleBurst` | Spawn type 12 particles and update drift and rotation until expiry. |
 | `common_SpawnShortAreaEffect` | Spawn a short effect and occasionally a second object under the area limits. |
-| `common_SpawnStage1Effect0C` | Probably: in stage 1 areas 0-1 (unless flag D_8009C62B&1), spawn a type-0xC/2 object at (x, y, z) for 8 frames. |
+| `common_SpawnStage1Effect0C` | Probably: in stage 1 areas 0-1 (unless flag g_EvilPigsDefeated&1), spawn a type-0xC/2 object at (x, y, z) for 8 frames. |
 | `common_AnimateStageEffect` | Choose a stage effect and release it after animation, timeout or loss of visibility. |
 | `common_UpdateEvent0EActor` | Probably: simple sub-type driven actor (0x3): type 1/2 fire event 0xE (arg 4/0) once, then wait for the animation (Anim_Tick) before setting 0x4 = 2. |
 | `common_AnimateVisibleSubtype` | Run the subtype animation while visible and release the object after the final state. |
@@ -141,12 +141,12 @@ From the source comments; not yet described in the sections above.
 | `common_StartAnimAtFrame` | Start the requested animation at the given frame when the animation id changes. |
 | `common_SelectIdleAnim` | Probably: pick idle animation; a windy variant in stage 3 when D_8009BCAC != 0. |
 | `common_TiltFrameRestoreIdle` | Adjust tilt by frame and facing, restoring the idle animation at the turn limit. |
-| `common_HandControlToObj47C` | Probably: if 0xAC >= 2, make D_800A547C the current object (D_8009C650) and set its state 2/0. |
-| `common_HandControlAndClear` | Probably: like common_HandControlToObj47C (hand control to D_800A547C), then clear more state; sets 0xC7. |
+| `common_HandControlToObj47C` | Probably: if 0xAC >= 2, make g_PlayerThrownObj the current object (g_HeldObj) and set its state 2/0. |
+| `common_HandControlAndClear` | Probably: like common_HandControlToObj47C (hand control to g_PlayerThrownObj), then clear more state; sets 0xC7. |
 | `common_SpawnPresetEffect` | Choose a preset effect and spawn it near the player when the scratchpad count permits. |
 | `common_ClearStateWithSfx1C` | Probably: play sound 0x1C, clear HUD byte 8 and the object's state bytes. |
 | `common_ResetMotionPickReleaseAnim` | Reset movement on contact and choose the release animation by facing direction. |
-| `common_ReleaseGrabState` | Probably: release a held/grab state (sound 0x1C, clear grab fields) when flag 0x69 is set, or when the held object (D_8009E454, type 0x14) reports contact. |
+| `common_ReleaseGrabState` | Probably: release a held/grab state (sound 0x1C, clear grab fields) when flag 0x69 is set, or when the held object (g_LinkedObj, type 0x14) reports contact. |
 | `common_SetFacingFromPad` | Probably: keep facing bit of 0x2E, then set it from pad input g_PadHeld (0x20 / 0x80). Proposed name: `common_SetFacingFromPad`. |
 | `common_SetFacingAndVertFromPad` | Probably: common_SetFacingFromPad plus flags 8 (pad 0x10) and 4 (pad 0x40). |
 | `common_DirFlagsFromPadUpLR` | Probably: like common_DirFlagsFromPad but derives 0x2E from up/left/right input and the old facing bit. |
@@ -180,7 +180,7 @@ From the source comments; not yet described in the sections above.
 | `common_OffsetHeldObjByReleaseDir` | Probably: offset the held object according to the release direction. |
 | `common_PlayerHeldDirAction` | Select a directional action and handle movement, release offsets and landing. |
 | `common_OrbitOriginSignedRotA` | Position the actor around its origin and set rotation from the signed phase. |
-| `common_StartFadeSfxCopyObjByte` | Probably: start a fade, play sound 3 with arg, copy a byte of D_8009E454 into the HUD block. |
+| `common_StartFadeSfxCopyObjByte` | Probably: start a fade, play sound 3 with arg, copy a byte of g_LinkedObj into the HUD block. |
 | `common_PlayerSwingSpinGrab` | Probably: climb/swing around a held object with directional spin, release and landing states. |
 | `common_PlayerLaunchAndGrabCheck` | Select launch speeds, switch animation on descent, and check for a grab. |
 | `common_ReleaseHeldPickDirState` | Release the held object and choose the next state from directional input. |
@@ -232,13 +232,13 @@ From the source comments; not yet described in the sections above.
 | `common_StageHook1Or10` | Probably: stage-dependent hook (stage 1 / stage 10). |
 | `common_SetAnim0DSpawnEffect2` | Probably: set animation 0xD, spawn effect 2 at the object; current object (if type 2) to sub-state 2. |
 | `common_ApproachLinkedShareRot` | Approach a linked actor, synchronize facing and rotation, then release on input. |
-| `common_PlaceCurrentObjAbove` | Probably: put the current object D_8009C650 on top of this one (copy facing and x, y + 0xBA). |
+| `common_PlaceCurrentObjAbove` | Probably: put the current object g_HeldObj on top of this one (copy facing and x, y + 0xBA). |
 | `common_ApproachLinkedAlignWait` | Approach and align with the linked actor, then wait for action input. |
 | `common_ApproachLinkedTrackPos` | Approach the linked actor, track its position and handle the type 11 release action. |
 | `common_AlignLinkedPickRot` | Align with the linked actor and select its substate and rotation according to type. |
 | `common_StopAndCopyTableRot` | Probably: stop/reset motion, set 0x8C from the index table and copy it to the current object. |
 | `common_ApproachLinkedReleaseType` | Approach the linked actor, align the pair and handle release by actor type. |
-| `common_AttachAboveCurrentObj` | Probably: attach to the current object D_8009C650: copy its x, sit 0x70 above it, copy 0x8C. Proposed name: `common_AttachAboveCurrentObj`. |
+| `common_AttachAboveCurrentObj` | Probably: attach to the current object g_HeldObj: copy its x, sit 0x70 above it, copy 0x8C. Proposed name: `common_AttachAboveCurrentObj`. |
 | `common_ApproachLinkedFollow` | Approach the linked actor and follow its position until the release input. |
 | `common_AttachLinkedOffset` | Probably: like common_PlaceCurrentObjAbove with effect 2 spawned; carried object sits 0x70 above. |
 | `common_ApproachLinkedTakePos` | Approach the linked actor, then set its position until the release input. |
@@ -251,7 +251,7 @@ From the source comments; not yet described in the sections above.
 | `common_CheckButtonHudAnimF` | Probably: if a button (mask sp_PadPressed) is pressed/held, set HUD 0x2C = 15 and sub-state 7 = 2. |
 | `common_CarryObjJumpRelease` | Carry a held object through a jump and release it according to its type. |
 | `common_CarryObjJumpSpawnReplace` | Carry a linked actor during a jump and create a new object with its attributes on release. |
-| `common_ResetAndPickState2A2B` | Probably: reset; if the current object is type 0x1C pick state 0x2A/0x2B by D_8009C619 and set 0xAB bit 7. |
+| `common_ResetAndPickState2A2B` | Probably: reset; if the current object is type 0x1C pick state 0x2A/0x2B by g_MushroomEffect and set 0xAB bit 7. |
 | `common_CarryReleaseCheckLand` | Carry and release the linked actor, then test for landing or another grab. |
 | `common_CarryDriftCheckFall` | Move the linked actor and change state when falling or touching ground. |
 | `common_PositionHeldDispatchType` | Position the held object and dispatch its action by type. |
@@ -291,7 +291,7 @@ From the source comments; not yet described in the sections above.
 | `common_FollowHeldRestoreChain` | Follow the held object, then restore its child chain and select a release action. |
 | `common_StopRestoreHeldShift16` | Stop movement, restore held-object activity and shift the actor by sixteen pixels. |
 | `common_TryStartButtonAction` | Probably: on button press start an action (state 2/0); returns 1 if started. |
-| `common_StartAnimF0CSfx1E` | Probably: start animation D_80010F0C, flag HUD, play sound 0x1E, set HUD x speed from D_8009E454 0x6E by facing. |
+| `common_StartAnimF0CSfx1E` | Probably: start animation D_80010F0C, flag HUD, play sound 0x1E, set HUD x speed from g_LinkedObj 0x6E by facing. |
 | `common_SwingHeldObj12Frames` | Track a held object and swing to the other side over twelve frames. |
 | `common_KeepContactOffset` | Maintain the offset from the contact object or step away when contact ends. |
 | `common_StopStepSideways` | Stop horizontal and vertical movement and step sixteen pixels according to input or facing. |

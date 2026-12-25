@@ -124,13 +124,13 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
             s16 near;
             s32 dy, trigger;
 
-            if (obj->xRef2->h.i != D_800A53DC[1]) {
+            if (obj->xRef2->h.i != g_PlayerZRef[1]) {
                 trigger = 0;
             } else {
                 near = 0;
-                if ((u16)(D_800A53D8[1] - obj->xRef->h.i + 64) < 128 && (s16)(Rand() & 15) < 12) {
+                if ((u16)(g_PlayerXRef[1] - obj->xRef->h.i + 64) < 128 && (s16)(Rand() & 15) < 12) {
                     near = 1;
-                } else if ((u16)(D_800A53D8[1] - obj->xRef->h.i + 128) < 256 && (s16)(Rand() & 15) < 6) {
+                } else if ((u16)(g_PlayerXRef[1] - obj->xRef->h.i + 128) < 256 && (s16)(Rand() & 15) < 6) {
                     near = 1;
                 }
                 dy = (u16)g_PlayerY - (u16)obj->y.h.i + 48;
@@ -253,13 +253,13 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
             s16 near;
             s32 dy, trigger;
 
-            if (obj->xRef2->h.i != D_800A53DC[1]) {
+            if (obj->xRef2->h.i != g_PlayerZRef[1]) {
                 trigger = 0;
             } else {
                 near = 0;
-                if ((u16)(D_800A53D8[1] - obj->xRef->h.i + 64) < 128 && (s16)(Rand() & 15) < 12) {
+                if ((u16)(g_PlayerXRef[1] - obj->xRef->h.i + 64) < 128 && (s16)(Rand() & 15) < 12) {
                     near = 1;
-                } else if ((u16)(D_800A53D8[1] - obj->xRef->h.i + 128) < 256 && (s16)(Rand() & 15) < 6) {
+                } else if ((u16)(g_PlayerXRef[1] - obj->xRef->h.i + 128) < 256 && (s16)(Rand() & 15) < 6) {
                     near = 1;
                 }
                 dy = (u16)g_PlayerY - (u16)obj->y.h.i + 48;
@@ -400,9 +400,9 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
                 obj->animSelect = 0;
                 obj->substate2 = D_801303D0[Rand() & 15];
                 obj->substate3 = 0;
-                if (obj->xRef2->h.i == D_800A53DC[1]) {
+                if (obj->xRef2->h.i == g_PlayerZRef[1]) {
                     dy = (u16)g_PlayerY - (u16)obj->y.h.i + 48;
-                    if ((u16)(D_800A53D8[1] - obj->xRef->h.i + 128) < 256 && (u16)dy < 248) {
+                    if ((u16)(g_PlayerXRef[1] - obj->xRef->h.i + 128) < 256 && (u16)dy < 248) {
                         obj->substate2 = 4;
                         obj->substate3 = 0;
                     }
@@ -450,13 +450,13 @@ void x04_RestartAnimOnTimerChoose(Obj *obj) {
             }
         }
         if (!--obj->timer) {
-            if (obj->xRef2->h.i != D_800A53DC[1]) {
+            if (obj->xRef2->h.i != g_PlayerZRef[1]) {
                 trigger = 0;
             } else {
                 near = 0;
-                if ((u16)(D_800A53D8[1] - obj->xRef->h.i + 64) < 128 && (s16)(Rand() & 15) < 12) {
+                if ((u16)(g_PlayerXRef[1] - obj->xRef->h.i + 64) < 128 && (s16)(Rand() & 15) < 12) {
                     near = 1;
-                } else if ((u16)(D_800A53D8[1] - obj->xRef->h.i + 128) < 256 && (s16)(Rand() & 15) < 6) {
+                } else if ((u16)(g_PlayerXRef[1] - obj->xRef->h.i + 128) < 256 && (s16)(Rand() & 15) < 6) {
                     near = 1;
                 }
                 dy = (u16)g_PlayerY - (u16)obj->y.h.i + 48;
@@ -483,7 +483,7 @@ void x04_RiseAccelTowardPlayerRebound(Obj *obj) {
 
     switch (obj->substate3) {
     case 0:
-        if (obj->xRef->h.i >= D_800A53D8[1]) {
+        if (obj->xRef->h.i >= g_PlayerXRef[1]) {
             obj->dirFlags = 1;
         } else {
             obj->dirFlags = 0;
@@ -526,10 +526,10 @@ void x04_RiseAccelTowardPlayerRebound(Obj *obj) {
             Anim_ReloadCountdown(obj);
             from.x = obj->xRef->h.i;
             from.y = obj->y.h.i;
-            to.x = D_800A53D8[1];
+            to.x = g_PlayerXRef[1];
             to.y = g_PlayerY;
             *(u16 *)&obj->unkBE = Math_AngleBetween(from, to) + 256;
-            if (obj->xRef->h.i >= D_800A53D8[1]) {
+            if (obj->xRef->h.i >= g_PlayerXRef[1]) {
                 obj->dirFlags = 1;
             } else {
                 obj->dirFlags = 0;
@@ -817,7 +817,7 @@ void x04_InitActorDispatchPatrolAttack(Obj *obj) {
 #endif
         break;
     case 1:
-        if (D_8009BCAA) {
+        if (g_EventLocked) {
             x04_UseDepthRange90540(obj);
             break;
         }
@@ -847,7 +847,7 @@ void x04_InitActorDispatchPatrolAttack(Obj *obj) {
         } else {
             *(u16 *)&obj->padC8[2] = 0;
         }
-        if (D_800A53DC[1] >= obj->xRef2->h.i) {
+        if (g_PlayerZRef[1] >= obj->xRef2->h.i) {
             obj->clut = GetClut(224, 496);
         } else {
             obj->clut = GetClut(224, 498);
@@ -857,7 +857,7 @@ void x04_InitActorDispatchPatrolAttack(Obj *obj) {
 #endif
         break;
     case 2:
-        if (D_8009BCAA) {
+        if (g_EventLocked) {
             x04_UseDepthRange90540(obj);
             break;
         }

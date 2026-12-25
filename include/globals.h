@@ -55,7 +55,7 @@ extern s32 D_8009BC60;
 extern s16 D_8007B294[];
 extern u8 D_8009C268, D_8009C26C;
 extern u8 D_8009C284;
-extern SprCell D_800AFF18[];
+extern SprCell g_SpriteUVTable[];
 extern u8 D_8009C100[], D_8009C101, D_8009C102, D_8009C104[];
 extern u8 D_8009C3F0, D_8009C9E4;
 extern void *D_80012370;
@@ -78,7 +78,7 @@ extern u8 g_EventFlags[], D_8009C1B0, D_8009C133, D_8009C173;
 extern u8 D_1F8001CD;
 extern u8 D_1F8001D2;
 extern u8 D_1F8001D3;
-extern u16 D_8009C60C;
+extern u16 g_InventoryTotal;
 extern u16 *D_80012260[], D_80012650;
 extern u8 D_800123F8[];
 extern s32 D_800122B0[];
@@ -92,14 +92,14 @@ extern u32 D_1F8002E8;
 extern s32 sp_UiSpriteModels[];
 extern u32 sp_StageModels[];
 extern u8 D_8009C412, D_8009C430, D_8009C438, D_8009C439;
-extern u8 D_8009C363, D_8009C3F1[], D_8009C3FE, D_8009C61B, D_8009C1B2, D_8009BCF8;
+extern u8 D_8009C363, D_8009C3F1[], D_8009C3FE, g_EquippedPants, D_8009C1B2, g_PlayerOutfit;
 extern u8 D_8009C36E, D_8009C26E;
-extern u16 D_8007D5BC[][2], D_8007D5BE[][2];
+extern u16 g_PlayerClutTable[][2], D_8007D5BE[][2];
 extern s16 D_8007D5D0[];
 extern u16 D_800A544A;
 extern u8 *D_8009C8A8;
 extern u16 D_8009C978;
-extern u16 D_800A545C;
+extern u16 g_PlayerClut2;
 extern u8 D_800A539B;
 extern void *D_1F8003A0;
 
@@ -113,7 +113,7 @@ extern u8 D_8009C12D, D_8009C141, D_8009C1A3, D_8009C1C5;
 extern u8 D_8009C257, D_8009C258, D_8009C332, D_8009C4A6;
 extern u8 D_8009C264[], D_8009C272;
 extern u8 D_8009C330, D_8009C334, D_8009C41C;
-extern u8 D_8009C36D, D_8009C375, D_8009C376, D_8009C40C[];
+extern u8 D_8009C36D, D_8009C375, D_8009C376, g_InventoryCounts[];
 extern u8 D_8009C3EA;
 extern u16 sp_BtnConfirm;
 extern u16 sp_BtnJump;
@@ -124,16 +124,16 @@ extern u8 D_8009EB58[];
 extern void **sp_ObjList1, **sp_ObjList3, **sp_ObjList6, **D_1F80025C, **D_1F800264, **D_1F800270;
 extern s16 sp_ObjList6Count, sp_ObjList1Count, sp_ObjList2Count, sp_ObjList3Count, D_1F80024E, D_1F800252, D_1F80025A;
 extern u8 sp_ContactFlag;
-extern s16 *D_800A53BC;
+extern s16 *g_PlayerAnim;
 extern u8 D_1F8003D0;
 extern u8 D_8007E61C[];
-extern s16 D_8007D788[];
+extern s16 g_SinTable256[];
 extern s16 sp_CamRotY;
 extern s16 sp_CamPosX;
 extern s16 sp_CamPosZ;
 extern u8 sp_ContactBlocked;
 extern s16 D_1F80017A[];
-extern s32 D_800A38DC;
+extern s32 g_CamScrollMode;
 extern s16 D_800A38E4, D_800A38E6;
 extern s16 D_800A38EA;
 
@@ -143,19 +143,19 @@ extern ListHdrA g_TextListHeaders[];
 extern SlotA g_ImageSlots[];
 extern s32 D_1F800398[];
 
-extern u8 D_8009C10A;
+extern u8 g_TransitionActive;
 extern u8 D_8009C10D, D_8009C10E, D_8009C18C;
 extern void (*D_8007C59C[])(Obj *);
 extern u8 D_8009C111, D_8009C11D;
 extern u8 D_800108A8[], D_80010EC8[], D_80010F0C[];
 extern s8 D_80012014[];
 extern void *D_800123CC;
-extern Obj *D_8009C650;
-extern Obj *D_8009E454;
-extern u8 *D_8009B6A0;
+extern Obj *g_HeldObj;
+extern Obj *g_LinkedObj;
+extern u8 *g_CurrentEffect;
 extern u8 D_8009BC98[], D_8009BCCE, D_8009BCCF;
-extern u8 D_8009BCA4, D_8009BCA6;
-extern s32 D_800A5424;
+extern u8 D_8009BCA4, g_HudHidden;
+extern s32 g_PlayerRotZ;
 extern Obj *D_800A5428;
 extern s16 D_800A53B8;
 extern u8 D_8009C129;
@@ -185,7 +185,7 @@ extern u8 D_8009C227;
 extern u8 *D_8007F938[];
 extern u8 D_8009BCDE;
 extern s16 D_800A5478;
-extern Obj *D_800A547C;
+extern Obj *g_PlayerThrownObj;
 extern u8 D_8009C113, D_8009C114, D_8009C120, D_8009C12F, D_8009C25F;
 extern u8 D_8009C13D, D_8009C3E9, D_8009C442;
 extern u8 D_8009C155;
@@ -193,16 +193,16 @@ extern u8 D_8009C16D, D_8009C16E;
 extern u8 D_8009C1A2;
 extern u8 D_8009C119, D_8009C1A5;
 extern u8 D_8009C1A9, D_800A5440;
-extern u8 D_8009C35F, D_8009C62B;
+extern u8 D_8009C35F, g_EvilPigsDefeated;
 extern s16 D_8009C864, D_8009C866, D_8009C97A;
 /* Preserve reset-store ordering in the x02 transition handler. */
-extern volatile u8 D_8009D6DD, D_8009D6DE, D_8009D6DF, D_8009E3ED, D_8009E3EE, D_8009E3EF;
+extern volatile u8 g_BgColorR0, g_BgColorG0, g_BgColorB0, g_BgColorR1, g_BgColorG1, g_BgColorB1;
 typedef struct { s16 unk0; char pad[0x8A]; } Unk3348;
-extern Unk3348 D_800A3348[];
+extern Unk3348 g_ScorePopupPool[];
 extern void *D_800A37D0[];
-extern u8 D_8009BCA8, D_8009BCA9;
+extern u8 g_ItemUseActive, g_ActiveItemId;
 extern s16 D_8009BCAC, D_8009BCAE;
-extern u16 D_8009C0FC, D_8009C0FE, D_8009C108;
+extern u16 g_NextStage, g_NextArea, g_NextEntry;
 extern u8 D_1F8003D1;
 extern u8 D_1F8003D3;
 extern u8 D_1F8003CE;
@@ -217,22 +217,22 @@ extern u8 D_800B07D5;
 extern u8 g_PoolEC[4][0xEC];
 extern u16 sp_PadPrev, D_8009EB7C;
 extern u8 D_8009C980;
-extern s16 *D_800A53DC;
+extern s16 *g_PlayerZRef;
 extern u16 D_800A5404, D_800A5408;
 extern s16 D_800A5406, D_800A540A;
-extern u16 D_800A53C6;
-extern u8 D_800A5401, D_800A5403;
+extern u16 g_PlayerDirFlags;
+extern u8 g_PlayerHitFlag, g_PlayerBrightness;
 extern u8 D_800A5438;
-extern u8 D_8009BCA2;
+extern u8 g_GameplayActive;
 extern s16 g_PlayerX; /* player x */
 extern s16 sp_CameraY, sp_CameraZ;
 extern void (*D_8007C5D4[])(Obj *);
-extern u8 D_8009BCA7, D_8009BCAA, D_800A38BB, D_800A38BD;
+extern u8 g_InputLocked, g_EventLocked, g_FadeMode, D_800A38BD;
 extern s32 D_800A38D0, sp_CamTargetY, sp_CamTargetX;
 extern u8 *sp_ModelFile; /* loaded model file: count, then offsets */
-extern s16 D_8007DB88[];
-extern u8 D_8007DD88[];
-extern void (*D_8007DE28[])(Obj *);
+extern s16 g_CosTable256[];
+extern u8 g_ItemHandlerIds[];
+extern void (*g_ItemCollectHandlers[])(Obj *);
 extern u16 sp_ViewBottom;
 extern s16 sp_ScanCount; /* scratch counter, also cleared as a hit flag */
 extern s16 D_1F800254;
@@ -247,17 +247,17 @@ extern s32 D_1F80029C;
 extern s32 D_1F8002A0;
 extern u8 D_8009BCA1;
 extern s32 D_8009BCD4;
-extern u8 D_8009BCD8, D_8009BCD9;
+extern u8 g_HudHealth, g_MaxHealth;
 extern u8 D_8009C10B[], D_8009C50C[];
 extern u8 D_8009C424, D_8009C428, D_8009C429;
 extern u8 D_8009C44E, D_8009C44F[];
 extern s16 D_8009C338, D_8009C33A, D_8009C33C;
-extern u8 D_800A5434, D_800A5436;
+extern u8 g_PlayerGroundState, D_800A5436;
 extern u8 D_8009E450;
 extern s16 D_8009E744;
 extern u32 D_8009BCF4;
 extern u8 D_8009C122, D_8009C262, D_8009C26F, D_8009C270, D_8009C271;
-extern u8 D_8009C27B, D_8009C619, D_800A5461, D_800A5464, D_800A546B;
+extern u8 D_8009C27B, g_MushroomEffect, D_800A5461, D_800A5464, D_800A546B;
 extern u8 D_80114638[];
 extern u8 D_8009C263;
 extern u8 D_800D7188[];
@@ -277,7 +277,7 @@ extern u8 D_8009C361;
 extern u8 *D_800AFF10;
 extern u16 D_8009C60E;
 extern u8 D_8009BCDA, D_8009BCDB, D_8009BCDF;
-extern u8 D_8009C61A;
+extern u8 g_EquippedWeapon;
 extern u8 D_8009C343;
 extern u8 D_8009C344[];
 extern s32 D_8009EB4C;
@@ -291,7 +291,7 @@ extern u16 sp_PadPressed; /* buttons pressed */
 extern volatile u16 g_PadHeld[]; /* held buttons, reloaded for each test */
 extern volatile s16 D_8009C9DA, D_8009C9DE;
 extern u16 sp_FadeTarget;
-extern u16 D_8009EBA0; /* stage offset added before dispatch */
+extern u16 g_StageOffset; /* stage offset added before dispatch */
 extern u8 *D_800B078C;
 extern s16 sp_CameraX; /* camera x */
 extern s16 sp_ViewLeft;
@@ -299,8 +299,8 @@ extern s16 sp_CurBufIdx;
 extern s16 g_PlayerY; /* player y */
 extern s16 g_PlayerZ; /* player z */
 extern u8 D_8007722C[], D_80077238[];
-extern s8 D_8009C618;
-extern u32 D_8009BCEC;
+extern s8 g_PlayerControlMode;
+extern u32 g_AbilityFlags;
 extern s32 sp_TexSlots[];
 extern u16 *sp_CollRecords; /* collision record stream */
 extern u32 D_1F8002D8;
@@ -308,7 +308,7 @@ extern u16 sp_FrameCount;
 extern u8 D_800B0770[]; /* 0x68-byte block, cleared by HudState_Clear */
 extern u8 *g_ItemDescs[]; /* item descriptors */
 extern void *g_ScriptObjSlots[]; /* object slot table, 64 entries */
-extern s16 *D_800A53D8; /* player +0x40 */
+extern s16 *g_PlayerXRef; /* player +0x40 */
 extern u8 g_ActorPool[][0xD4]; /* object pool, 0xD4-byte objects */
 extern u8 *sp_NextPrim; /* next free primitive */
 extern u8 *sp_CurFrameBuffer; /* frame buffer being built (FrameBuffer *); its ordering table starts at +0x10 */
@@ -452,17 +452,17 @@ extern s16 g_PlayerHealth; /* player health (g_Player + 0x98) */
 extern s16 D_800A5432; /* g_Player + 0x9A */
 
 /* Player object (0x178 bytes; the shared Obj layout covers its first 0xF8). */
-extern u8 *D_8009B698;
+extern u8 *g_PlayerWork;
 extern Obj g_Player;
-extern u8 D_800A53A7; /* player draw priority */
+extern u8 g_PlayerDepth; /* player draw priority */
 extern s16 D_800A5412;
 typedef struct { s8 frame, layer, angle, distance; } PlayerFrameOffset;
 extern PlayerFrameOffset D_80011F38[];
 extern void *D_80138D70; /* x03 */
-extern u8 D_800A5399;
+extern u8 g_PlayerInView;
 extern u8 D_800A539A; /* player type */
-extern u8 D_800A539C, D_800A539D, D_800A539E; /* player offsets 4 through 6 */
-extern u8 D_800A5444, D_800A5458;
+extern u8 g_PlayerState, g_PlayerSubstate, g_PlayerSubstate2; /* player offsets 4 through 6 */
+extern u8 g_PlayerActionId, g_PlayerStatusFlags;
 extern u8 D_8009C3CC[];
 extern u8 D_800A543A, D_800A5460;
 extern s32 D_800A53AC; /* g_Player.y.w */
@@ -472,7 +472,7 @@ extern s16 D_800A5416;
 extern s16 D_8009D6B8, D_8009D6BA, D_8009D6BC, D_8009D6BE;
 extern s16 D_8009E3C8, D_8009E3CA, D_8009E3CC, D_8009E3CE;
 extern u8 D_8009BCE8;
-extern u16 D_8009BCEA;
+extern u16 g_AreaEntry;
 extern Obj *D_8009BCB4;
 extern s16 D_800771F0[];
 extern Pair16 D_80077208[];

@@ -14,18 +14,18 @@ void x11_StartInteractRunMsgs6(Obj *obj) {
     switch (obj->substate2) {
     case 0:
 #ifdef VERSION_JP
-        D_8009BCA8 = 0;
+        g_ItemUseActive = 0;
         if ((u32)((u16)g_PlayerX - 64) < 32 &&
-            !D_800A53DC[1] && (sp_PadPressed & sp_BtnCancel)) {
+            !g_PlayerZRef[1] && (sp_PadPressed & sp_BtnCancel)) {
             u8 facing;
-            D_8009BCAA = 1;
-            D_8009C618 = 2;
+            g_EventLocked = 1;
+            g_PlayerControlMode = 2;
 #else
-        mode = &D_8009C618;
+        mode = &g_PlayerControlMode;
         if (*mode != 3 && (u32)((u16)g_PlayerX - 64) < 32 &&
-            !D_800A53DC[1] && (sp_PadPressed & sp_BtnConfirm)) {
+            !g_PlayerZRef[1] && (sp_PadPressed & sp_BtnConfirm)) {
             u8 facing;
-            D_8009BCAA = 1;
+            g_EventLocked = 1;
             *mode = 0;
 #endif
             g_Player.state = 5;
@@ -45,7 +45,7 @@ void x11_StartInteractRunMsgs6(Obj *obj) {
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             sp_FadeLevel = 0;
-            D_8009BCAA = 0;
+            g_EventLocked = 0;
             g_Player.moveSpeed = 0;
             obj->dirFlags = 1;
             child = (Obj *)Actor_AllocItem();
@@ -124,7 +124,7 @@ void x11_StartInteractRunMsgs6(Obj *obj) {
     case 9:
         {
             s16 facing;
-            D_8009BCAA = 0;
+            g_EventLocked = 0;
             g_Player.moveSpeed = 0;
             /* Keep the facing load and store on opposite sides of the scratchpad clear. */
             facing = *(volatile s16 *)obj->padBC;
@@ -149,34 +149,34 @@ void x11_ConsumeEvent65RunMsg(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        event = &D_8009BCA8;
+        event = &g_ItemUseActive;
 #ifdef VERSION_JP
         if (*event) {
-            if (D_8009BCA9 == 65) {
+            if (g_ActiveItemId == 65) {
                 obj->substate = 3;
                 obj->substate2 = 0;
             }
             *event = 0;
         }
         if ((u32)((u16)g_PlayerX - 64) < 32 &&
-            !D_800A53DC[1] && (sp_PadPressed & sp_BtnCancel)) {
+            !g_PlayerZRef[1] && (sp_PadPressed & sp_BtnCancel)) {
             pos = *(SPos *)&obj->x;
-            D_8009BCAA = 1;
-            D_8009C618 = 2;
+            g_EventLocked = 1;
+            g_PlayerControlMode = 2;
 #else
         if (*event) {
-            if (D_8009BCA9 == 65) {
+            if (g_ActiveItemId == 65) {
                 obj->substate = 3;
                 obj->substate2 = 0;
                 *event = 0;
             }
             break;
         }
-        mode = &D_8009C618;
+        mode = &g_PlayerControlMode;
         if (*mode != 3 && (u32)((u16)g_PlayerX - 64) < 32 &&
-            !D_800A53DC[1] && (sp_PadPressed & sp_BtnConfirm)) {
+            !g_PlayerZRef[1] && (sp_PadPressed & sp_BtnConfirm)) {
             pos = *(SPos *)&obj->x;
-            D_8009BCAA = 1;
+            g_EventLocked = 1;
             *mode = 0;
 #endif
             g_Player.state = 5;
@@ -205,7 +205,7 @@ void x11_ConsumeEvent65RunMsg(Obj *obj) {
     case 2:
         {
             s16 facing;
-            D_8009BCAA = 0;
+            g_EventLocked = 0;
             g_Player.moveSpeed = 0;
             /* Keep the facing load and store on opposite sides of the scratchpad clear. */
             facing = *(volatile s16 *)obj->padBC;
@@ -230,8 +230,8 @@ void x11_RunMsgs7820(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         pos = *(SPos *)&obj->x;
-        D_8009BCAA = 1;
-        D_8009C618 = 2;
+        g_EventLocked = 1;
+        g_PlayerControlMode = 2;
         g_Player.state = 5;
         g_Player.substate = 0;
         g_Player.substate2 = 0;
@@ -272,7 +272,7 @@ void x11_RunMsgs7820(Obj *obj) {
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             sp_FadeLevel = 0;
-            D_8009BCAA = 0;
+            g_EventLocked = 0;
             g_Player.moveSpeed = 0;
             child = (Obj *)Actor_AllocItem();
             if (child) {
@@ -376,8 +376,8 @@ void x11_RunInteractMsgs02(Obj *obj) {
     case 0:
         if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
-            D_8009BCAA = 1;
-            D_8009C618 = 2;
+            g_EventLocked = 1;
+            g_PlayerControlMode = 2;
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -435,7 +435,7 @@ void x11_RunInteractMsgs02(Obj *obj) {
     case 5:
         {
             s16 facing;
-            D_8009BCAA = 0;
+            g_EventLocked = 0;
             g_Player.moveSpeed = 0;
             /* Keep the facing load and store on opposite sides of the scratchpad clear. */
             facing = *(volatile s16 *)obj->padBC;
@@ -461,8 +461,8 @@ void x11_RunInteractMsgs12(Obj *obj) {
     case 0:
         if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
-            D_8009BCAA = 1;
-            D_8009C618 = 2;
+            g_EventLocked = 1;
+            g_PlayerControlMode = 2;
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -501,7 +501,7 @@ void x11_RunInteractMsgs12(Obj *obj) {
     case 3:
         {
             s16 facing;
-            D_8009BCAA = 0;
+            g_EventLocked = 0;
             g_Player.moveSpeed = 0;
             /* Keep the facing load and store on opposite sides of the scratchpad clear. */
             facing = *(volatile s16 *)obj->padBC;
@@ -526,8 +526,8 @@ void x11_RunInteractMsg12(Obj *obj) {
     switch (state) {
     case 0:
         if (obj->onFlaggedCell) {
-            D_8009BCAA = 1;
-            D_8009C618 = 2;
+            g_EventLocked = 1;
+            g_PlayerControlMode = 2;
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -558,7 +558,7 @@ void x11_RunInteractMsg12(Obj *obj) {
     case 2:
         {
             s16 facing;
-            D_8009BCAA = 0;
+            g_EventLocked = 0;
             g_Player.moveSpeed = 0;
             /* Keep the facing load and store on opposite sides of the scratchpad clear. */
             facing = *(volatile s16 *)obj->padBC;
@@ -583,8 +583,8 @@ void x11_RunMsgs1315Delay(Obj *obj) {
     switch (state) {
     case 0:
         if (obj->onFlaggedCell) {
-            D_8009BCAA = 1;
-            D_8009C618 = 2;
+            g_EventLocked = 1;
+            g_PlayerControlMode = 2;
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -638,7 +638,7 @@ void x11_RunMsgs1315Delay(Obj *obj) {
     case 5:
         {
             s16 facing;
-            D_8009BCAA = 0;
+            g_EventLocked = 0;
             g_Player.moveSpeed = 0;
             /* Keep the facing load and store on opposite sides of the scratchpad clear. */
             facing = *(volatile s16 *)obj->padBC;
@@ -663,8 +663,8 @@ void x11_RunInteractionMsg15(Obj *obj) {
     switch (state) {
     case 0:
         if (obj->onFlaggedCell) {
-            D_8009BCAA = 1;
-            D_8009C618 = 2;
+            g_EventLocked = 1;
+            g_PlayerControlMode = 2;
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -695,7 +695,7 @@ void x11_RunInteractionMsg15(Obj *obj) {
     case 2:
         {
             s16 facing;
-            D_8009BCAA = 0;
+            g_EventLocked = 0;
             g_Player.moveSpeed = 0;
             /* Keep the facing load and store on opposite sides of the scratchpad clear. */
             facing = *(volatile s16 *)obj->padBC;
@@ -719,11 +719,11 @@ void x11_RunInteractMsg16(Obj *obj) {
 
     switch (state) {
     case 0: {
-        u8 *pending = &D_8009BCA8;
+        u8 *pending = &g_ItemUseActive;
 
 #ifdef VERSION_JP
         if (*pending) {
-            if (D_8009BCA9 == 60) {
+            if (g_ActiveItemId == 60) {
                 obj->substate = 5;
                 obj->substate2 = 0;
             }
@@ -732,15 +732,15 @@ void x11_RunInteractMsg16(Obj *obj) {
         if (obj->onFlaggedCell) {
 #else
         if (*pending) {
-            if (D_8009BCA9 == 60) {
+            if (g_ActiveItemId == 60) {
                 obj->substate = 5;
                 obj->substate2 = 0;
                 *pending = 0;
             }
         } else if (obj->onFlaggedCell) {
 #endif
-            D_8009BCAA = 1;
-            D_8009C618 = 2;
+            g_EventLocked = 1;
+            g_PlayerControlMode = 2;
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -772,7 +772,7 @@ void x11_RunInteractMsg16(Obj *obj) {
     case 2:
         {
             s16 facing;
-            D_8009BCAA = 0;
+            g_EventLocked = 0;
             g_Player.moveSpeed = 0;
             /* Keep the facing load and store on opposite sides of the scratchpad clear. */
             facing = *(volatile s16 *)obj->padBC;
@@ -797,8 +797,8 @@ void x11_RunInteractMsg17(Obj *obj) {
     switch (state) {
     case 0:
         if (obj->onFlaggedCell) {
-            D_8009BCAA = 1;
-            D_8009C618 = 2;
+            g_EventLocked = 1;
+            g_PlayerControlMode = 2;
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -829,7 +829,7 @@ void x11_RunInteractMsg17(Obj *obj) {
     case 2:
         {
             s16 facing;
-            D_8009BCAA = 0;
+            g_EventLocked = 0;
             g_Player.moveSpeed = 0;
             /* Keep the facing load and store on opposite sides of the scratchpad clear. */
             facing = *(volatile s16 *)obj->padBC;
@@ -854,8 +854,8 @@ void x11_RunInteractMsg18(Obj *obj) {
     switch (state) {
     case 0:
         if (obj->onFlaggedCell) {
-            D_8009BCAA = 1;
-            D_8009C618 = 2;
+            g_EventLocked = 1;
+            g_PlayerControlMode = 2;
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -886,7 +886,7 @@ void x11_RunInteractMsg18(Obj *obj) {
     case 2:
         {
             s16 facing;
-            D_8009BCAA = 0;
+            g_EventLocked = 0;
             g_Player.moveSpeed = 0;
             /* Keep the facing load and store on opposite sides of the scratchpad clear. */
             facing = *(volatile s16 *)obj->padBC;
@@ -910,8 +910,8 @@ void x11_PlayMsgs45Wait(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         if (obj->onFlaggedCell) {
-            D_8009BCAA = 1;
-            D_8009C618 = 2;
+            g_EventLocked = 1;
+            g_PlayerControlMode = 2;
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -957,7 +957,7 @@ void x11_PlayMsgs45Wait(Obj *obj) {
     case 4:
         {
             s16 facing;
-            D_8009BCAA = 0;
+            g_EventLocked = 0;
             g_Player.moveSpeed = 0;
             /* Keep the facing load and store on opposite sides of the scratchpad clear. */
             facing = *(volatile s16 *)obj->padBC;
@@ -982,8 +982,8 @@ void x11_RunInteractMsg5(Obj *obj) {
     switch (state) {
     case 0:
         if (obj->onFlaggedCell) {
-            D_8009BCAA = 1;
-            D_8009C618 = 2;
+            g_EventLocked = 1;
+            g_PlayerControlMode = 2;
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -1014,7 +1014,7 @@ void x11_RunInteractMsg5(Obj *obj) {
     case 2:
         {
             s16 facing;
-            D_8009BCAA = 0;
+            g_EventLocked = 0;
             g_Player.moveSpeed = 0;
             /* Keep the facing load and store on opposite sides of the scratchpad clear. */
             facing = *(volatile s16 *)obj->padBC;
@@ -1041,7 +1041,7 @@ void x11_StartInteractCountFirstContact(Obj *obj) {
     case 0:
         if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
-            D_8009C618 = 2;
+            g_PlayerControlMode = 2;
             g_GameState.eventLock = 1;
             g_Player.state = 5;
             g_Player.substate = 0;

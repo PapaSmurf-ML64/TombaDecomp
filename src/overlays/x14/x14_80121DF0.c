@@ -12,7 +12,7 @@ void x14_SpawnBossPairedBurstSub3(s16, s16, s16);
 void x14_MoveHeightSpawnPairedEffects(Obj *obj) {
     s32 i;
 
-    if (D_8009BCAA == 1) {
+    if (g_EventLocked == 1) {
         if (obj->inView) {
             Obj_DispatchIfVisible(obj);
         }
@@ -222,7 +222,7 @@ void x14_DrawPlayerTowardObjSpin(Obj *obj) {
         obj->timer2++;
         break;
     case 1:
-        if (D_8009BCAA == 1) {
+        if (g_EventLocked == 1) {
             Obj_DispatchIfVisible(obj);
             break;
         }
@@ -251,8 +251,8 @@ void x14_DrawPlayerTowardObjSpin(Obj *obj) {
                 obj->timer--;
             }
             angle = (obj->animSelect << 4) & 255;
-            dx = (obj->velX * D_8007DB88[angle]) >> 12;
-            dy = (obj->velX * D_8007D788[angle]) >> 12;
+            dx = (obj->velX * g_CosTable256[angle]) >> 12;
+            dy = (obj->velX * g_SinTable256[angle]) >> 12;
             obj->xRef->w += dx << 8;
             obj->y.w += dy << 8;
             if (obj->subtype & 1) {
@@ -363,11 +363,11 @@ checked:
                 obj->velX2 = 0;
             }
             player->active = 1;
-            D_800A539D = 71;
-            D_800A53C6 = 2;
-            D_800A5424 = 0;
-            D_800A539C = 1;
-            D_800A539E = 1;
+            g_PlayerSubstate = 71;
+            g_PlayerDirFlags = 2;
+            g_PlayerRotZ = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate2 = 1;
             D_800A5416 = 512;
             obj->active = 2;
             obj->state++;
@@ -375,7 +375,7 @@ checked:
         }
         break;
     case 2:
-        if (D_8009BCAA == 1) {
+        if (g_EventLocked == 1) {
             Obj_DispatchIfVisible(obj);
             break;
         }
@@ -696,8 +696,8 @@ void x14_RelaunchCamMoveChildObj(Obj *obj) {
         break;
     case 2:
         Obj_DispatchIfVisible(obj);
-        dx = (obj->velX * D_8007DB88[obj->originZ]) >> 12;
-        dy = (obj->velX * D_8007D788[obj->originZ]) >> 12;
+        dx = (obj->velX * g_CosTable256[obj->originZ]) >> 12;
+        dy = (obj->velX * g_SinTable256[obj->originZ]) >> 12;
         child = obj->child;
         obj->xRef->w += dx << 8;
         obj->y.w += dy << 8;
@@ -786,7 +786,7 @@ void x14_InitBossMinionDispatch(Obj *obj) {
     case 1:
         switch (obj->subtype) {
         case 0:
-            if (D_8009BCAA == 1) {
+            if (g_EventLocked == 1) {
                 Obj_DispatchIfVisible(obj);
                 break;
             }
@@ -794,7 +794,7 @@ void x14_InitBossMinionDispatch(Obj *obj) {
             Anim_Tick(obj);
             break;
         case 1:
-            if (D_8009BCAA == 1) {
+            if (g_EventLocked == 1) {
                 Obj_DispatchIfVisible(obj);
                 break;
             }
@@ -812,7 +812,7 @@ void x14_InitBossMinionDispatch(Obj *obj) {
     case 2:
         if (!obj->subtype) {
             Obj_DispatchIfVisible(obj);
-            if (!D_8009BCAA) {
+            if (!g_EventLocked) {
                 Anim_Tick(obj);
                 obj->velX2 -= 4;
                 if (obj->velX2 <= 0) {
@@ -892,7 +892,7 @@ void x14_AccelStartingAngleEmitEffects(Obj *obj) {
         break;
     }
     case 1:
-        if (D_8009BCAA == 1) {
+        if (g_EventLocked == 1) {
             Obj_DispatchIfVisible(obj);
             break;
         }
@@ -918,7 +918,7 @@ void x14_AccelStartingAngleEmitEffects(Obj *obj) {
                     x14_SpawnBossVariantEffect(obj, variant);
                 }
             }
-            dx = (obj->velX * D_8007DB88[obj->rot]) >> 12;
+            dx = (obj->velX * g_CosTable256[obj->rot]) >> 12;
             dy = (obj->velX * g_SinTable[obj->rot]) >> 12;
             obj->xRef->w += dx << 8;
             obj->y.w += dy << 8;
@@ -1339,7 +1339,7 @@ void x14_DispatchBossRollingAttack(Obj *obj) {
     case 1:
         switch (obj->subtype) {
         case 0:
-            if (D_8009BCAA != 1 && Anim_Tick(obj)) {
+            if (g_EventLocked != 1 && Anim_Tick(obj)) {
                 obj->y.h.i += 8;
                 {
                     u8 subtype = 2;
@@ -1378,13 +1378,13 @@ void x14_DispatchBossRollingAttack(Obj *obj) {
             Obj_DispatchIfVisible(obj);
             break;
         case 1:
-            if (D_8009BCAA != 1) {
+            if (g_EventLocked != 1) {
                 x14_LaunchObjRollSlopesSlow(obj);
             }
             Obj_DispatchIfVisible(obj);
             break;
         case 2:
-            if (D_8009BCAA == 1) {
+            if (g_EventLocked == 1) {
                 if (obj->inView == 1) {
                     Obj_DispatchIfVisible(obj);
                 }
@@ -1398,7 +1398,7 @@ void x14_DispatchBossRollingAttack(Obj *obj) {
         }
         break;
     case 2:
-        if (D_8009BCAA == 1) {
+        if (g_EventLocked == 1) {
             Obj_DispatchIfVisible(obj);
             break;
         }

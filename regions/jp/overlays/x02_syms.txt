@@ -362,7 +362,7 @@ D_8009C35F = 0x8009EB9F; // absolute:True
 D_8009C41A = 0x8009EC5A; // absolute:True
 D_8009C435 = 0x8009EC75; // absolute:True
 D_8009E694 = 0x800A0EBC; // absolute:True
-D_800A38BB = 0x800A609B; // absolute:True
+g_FadeMode = 0x800A609B; // absolute:True
 D_800A38D0 = 0x800A60B0; // absolute:True
 D_800A5440 = 0x800A7C20; // absolute:True
 // Cross-area callback addresses referenced by common_text.s inside x02 VRAM range

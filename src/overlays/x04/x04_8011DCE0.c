@@ -788,8 +788,8 @@ s32 x04_CheckFacingFlagProbeRot(Obj *obj) {
         work->offset = 16;
     }
     if (work->angle) {
-        dy = (work->offset * D_8007D788[(u8)work->angle]) >> 12;
-        dx = (work->offset * D_8007DB88[(u8)work->angle]) >> 12;
+        dy = (work->offset * g_SinTable256[(u8)work->angle]) >> 12;
+        dx = (work->offset * g_CosTable256[(u8)work->angle]) >> 12;
     } else {
         dy = 0;
         dx = work->offset;
@@ -2165,7 +2165,7 @@ void x04_ApplyGravityCycleReactFrames(Obj *obj) {
         }
         break;
     case 2:
-        D_800A539E = 2;
+        g_PlayerSubstate2 = 2;
         obj->timer = 4;
         obj->substate2++;
         *(u16 *)&obj->actionId = 35;
@@ -2265,7 +2265,7 @@ void x04_ApplyGravityCycleReactFrames(Obj *obj) {
             }
         }
         if (--obj->timer == -1) {
-            D_800A5444 = 3;
+            g_PlayerActionId = 3;
             *(u16 *)&obj->actionId = 35;
             obj->anim = D_80132E68[35];
             {
@@ -2802,7 +2802,7 @@ void x04_InitActorDispatchVisActions(Obj *obj) {
         }
         break;
     case 1:
-        if (D_8009BCAA) {
+        if (g_EventLocked) {
             Obj_DispatchIfVisible(obj);
             break;
         }
@@ -2881,7 +2881,7 @@ void x04_InitActorDispatchVisActions(Obj *obj) {
     case 2:
         switch (obj->substate) {
         case 0:
-            if (D_8009BCAA) {
+            if (g_EventLocked) {
                 Obj_DispatchIfVisible(obj);
                 break;
             }
@@ -2936,7 +2936,7 @@ void x04_SetUpLinkedPartChoose(Obj *obj) {
 
     switch (state) {
     case 0:
-        if (!(D_8009C62B & 8) && g_Area < 4) {
+        if (!(g_EvilPigsDefeated & 8) && g_Area < 4) {
             if (!x04_GetProgressBit(obj->variant)) {
                 break;
             }
@@ -3561,7 +3561,7 @@ void x04_RockPlayerLinkedPartsTogether(Obj *obj) {
             break;
         case 1:
             obj->rotY = 16;
-            D_800A53D8[1] = obj->xRef->h.i;
+            g_PlayerXRef[1] = obj->xRef->h.i;
             g_PlayerY = obj->y.h.i - 10;
             obj->depth = g_Player.depth + obj->unk7A;
             break;
@@ -3622,7 +3622,7 @@ void x04_RockPlayerLinkedPartsTogether(Obj *obj) {
         }
         break;
     case 3:
-        if (!D_8009BCD8) {
+        if (!g_HudHealth) {
             obj->substate2 = 6;
             g_Player.substate2++;
             break;
@@ -3762,9 +3762,9 @@ void x04_StartAnim10SelectNext(Obj *obj) {
             u16 action = D_801303D0[Rand() & 15];
             obj->substate3 = 0;
             obj->substate2 = action;
-            if (obj->xRef2->h.i == D_800A53DC[1]) {
+            if (obj->xRef2->h.i == g_PlayerZRef[1]) {
                 dy = (u16)g_PlayerY - (u16)obj->y.h.i + 48;
-                dx = (u16)D_800A53D8[1] - (u16)obj->xRef->h.i;
+                dx = (u16)g_PlayerXRef[1] - (u16)obj->xRef->h.i;
                 if ((u16)(dx + 128) < 256 && (u16)dy < 248) {
                     obj->substate2 = 4;
                     obj->substate3 = 0;
@@ -3798,9 +3798,9 @@ void x04_RestartAnim46UpdatesAction(Obj *obj) {
             u16 action = D_801303D0[Rand() & 15];
             obj->substate3 = 0;
             obj->substate2 = action;
-            if (obj->xRef2->h.i == D_800A53DC[1]) {
+            if (obj->xRef2->h.i == g_PlayerZRef[1]) {
                 dy = (u16)g_PlayerY - (u16)obj->y.h.i + 48;
-                dx = (u16)D_800A53D8[1] - (u16)obj->xRef->h.i;
+                dx = (u16)g_PlayerXRef[1] - (u16)obj->xRef->h.i;
                 if ((u16)(dx + 128) < 256 && (u16)dy < 248) {
                     obj->substate2 = 4;
                     obj->substate3 = 0;
@@ -3837,9 +3837,9 @@ void x04_RestartAnim1146Updates(Obj *obj) {
             u16 action = D_801303D0[Rand() & 15];
             obj->substate3 = 0;
             obj->substate2 = action;
-            if (obj->xRef2->h.i == D_800A53DC[1]) {
+            if (obj->xRef2->h.i == g_PlayerZRef[1]) {
                 dy = (u16)g_PlayerY - (u16)obj->y.h.i + 48;
-                dx = (u16)D_800A53D8[1] - (u16)obj->xRef->h.i;
+                dx = (u16)g_PlayerXRef[1] - (u16)obj->xRef->h.i;
                 if ((u16)(dx + 128) < 256 && (u16)dy < 248) {
                     obj->substate2 = 4;
                     obj->substate3 = 0;

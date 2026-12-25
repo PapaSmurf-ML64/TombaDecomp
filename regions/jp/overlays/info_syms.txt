@@ -18,7 +18,7 @@ D_8001084C = 0x80010798; // absolute:True
 D_800118F0 = 0x8001168C; // absolute:True
 D_800122FC = 0x80011E98; // absolute:True
 D_8007C5D4 = 0x80075864; // absolute:True
-D_8007D5BC = 0x80076B84; // absolute:True
+g_PlayerClutTable = 0x80076B84; // absolute:True
 D_8007D5BE = 0x80076B86; // absolute:True
 D_8009C1BF = 0x8009E9FF; // absolute:True
 D_8009C213 = 0x8009EA53; // absolute:True
@@ -28,11 +28,11 @@ D_8009C27B = 0x8009EABB; // absolute:True
 D_8009C3CC = 0x8009EC0C; // absolute:True
 D_8009C438 = 0x8009EC78; // absolute:True
 D_8009C439 = 0x8009EC79; // absolute:True
-D_8009C61B = 0x8009EE5B; // absolute:True
+g_EquippedPants = 0x8009EE5B; // absolute:True
 D_800A39DC = 0x800A61BC; // absolute:True
 D_800A39E4 = 0x800A61C4; // absolute:True
 D_800A545A = 0x800A7C3A; // absolute:True
-D_800A545C = 0x800A7C3C; // absolute:True
+g_PlayerClut2 = 0x800A7C3C; // absolute:True
 
 // Overlay functions
 info_AreaEventUpdate = 0x800E9CAC; // type:func

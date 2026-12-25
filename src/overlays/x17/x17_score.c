@@ -21,7 +21,7 @@ void x17_ScorePopupUpdate(ScoreDisplay *o) {
         }
         for (i = 0; i < 6; i++) {
             s32 offset = o->display.slot * sizeof(Unk3348);
-            ScoreDigit *column = (ScoreDigit *)D_800A3348 + i;
+            ScoreDigit *column = (ScoreDigit *)g_ScorePopupPool + i;
             digit = (ScoreDigit *)(offset + (u32)column);
             switch (digit->active) {
             case 0:
@@ -55,7 +55,7 @@ void x17_ScorePopupUpdate(ScoreDisplay *o) {
                 break;
             }
         }
-        digit = (ScoreDigit *)&D_800A3348[o->display.slot] + 6;
+        digit = (ScoreDigit *)&g_ScorePopupPool[o->display.slot] + 6;
         switch (digit->active) {
         case 0:
             break;
@@ -86,7 +86,7 @@ void x17_ScorePopupUpdate(ScoreDisplay *o) {
         }
         break;
     case 2:
-        D_800A3348[o->display.slot].unk0 = -1;
+        g_ScorePopupPool[o->display.slot].unk0 = -1;
         o->obj.state++;
         break;
     case 3:
@@ -104,7 +104,7 @@ void x17_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
 
     Score_Update(value);
     for (i = 7; i >= 0; i--) {
-        if (D_800A3348[i].unk0 == -1) {
+        if (g_ScorePopupPool[i].unk0 == -1) {
             break;
         }
     }
@@ -157,7 +157,7 @@ void x17_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     top = 0;
     for (i = 0; i < 6; i++) {
         s32 offset = o->display.slot * sizeof(Unk3348);
-        ScoreDigit *column = (ScoreDigit *)D_800A3348 + i;
+        ScoreDigit *column = (ScoreDigit *)g_ScorePopupPool + i;
         digit = (ScoreDigit *)(offset + (u32)column);
         digit->active = 0;
         if (o->display.digits[i] || count) {
@@ -175,7 +175,7 @@ void x17_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
             count++;
         }
     }
-    digit = (ScoreDigit *)&D_800A3348[o->display.slot] + 6;
+    digit = (ScoreDigit *)&g_ScorePopupPool[o->display.slot] + 6;
     D_800A37D0[0] = D_80012260;
     D_800AFF10 = D_800123F8;
     digit->active = 1;

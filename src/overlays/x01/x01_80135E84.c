@@ -32,19 +32,19 @@ void x01_FollowPlayerFrameHopReset(Obj *obj) {
         obj->substate2 = 0;
         break;
     case 3:
-        visible = D_800A5399;
+        visible = g_PlayerInView;
         D_8009C213 = 3;
         obj->active = 2;
         /* A separate block keeps the facing read between the two flag writes. */
         do {
             flags = obj->dispatchList;
             obj->inView = visible;
-            delta = D_800A53C6;
+            delta = g_PlayerDirFlags;
             obj->dispatchList = flags | 0x80;
             obj->depth = -7;
             obj->dirFlags = delta & 1;
         } while (0);
-        offset = D_80011F64 + D_80012014[*(u16 *)D_800A53BC];
+        offset = D_80011F64 + D_80012014[*(u16 *)g_PlayerAnim];
         obj->anim = D_8013D8E0[offset->frame];
         if (offset->frame == 6) {
             obj->dirFlags ^= 1;
@@ -52,41 +52,41 @@ void x01_FollowPlayerFrameHopReset(Obj *obj) {
         /* Load the angle byte before extending its sign for the projection. */
         if (obj->dirFlags & 1) {
             delta = *(volatile u8 *)&offset->angle;
-            base = D_800A5424;
+            base = g_PlayerRotZ;
             delta = (s8)delta;
             base += 128;
             value = base - delta;
         } else {
             base = *(volatile u8 *)&offset->angle;
-            value = (s8)base + D_800A5424;
+            value = (s8)base + g_PlayerRotZ;
         }
         angle = wrapped = value & 255;
         dx = Math_CosScale(angle, offset->distance);
         dy = Math_SinScale(angle, offset->distance);
         /* Scalar accesses preserve the coordinate load order. */
-        *(s16 *)((u8 *)obj->xRef + 2) = D_800A53D8[1] + dx;
+        *(s16 *)((u8 *)obj->xRef + 2) = g_PlayerXRef[1] + dx;
         playerY = &g_PlayerY;
         *(s16 *)((u8 *)obj + 0x16) = *playerY + dy;
-        *(s16 *)((u8 *)obj->xRef2 + 2) = D_800A53DC[1];
-        *(s32 *)((u8 *)obj + 0x8C) = D_800A5424;
-        obj->depth = D_800A53A7 + offset->layer;
+        *(s16 *)((u8 *)obj->xRef2 + 2) = g_PlayerZRef[1];
+        *(s32 *)((u8 *)obj + 0x8C) = g_PlayerRotZ;
+        obj->depth = g_PlayerDepth + offset->layer;
 #ifndef VERSION_JP
         if (g_Player.scale) {
             base = 1;
             state = 2;
-            D_8009BCAA = base;
-            D_8009BCA7 = base;
-            D_8009BCA6 = base;
+            g_EventLocked = base;
+            g_InputLocked = base;
+            g_HudHidden = base;
             obj->dirFlags = 0;
             D_8009C213 = state;
             obj->timer = 60;
             goto released;
         }
 #endif
-        if (D_800A53D8[1] < 881) {
-            D_8009BCAA = 1;
-            D_8009BCA7 = 1;
-            D_8009BCA6 = 1;
+        if (g_PlayerXRef[1] < 881) {
+            g_EventLocked = 1;
+            g_InputLocked = 1;
+            g_HudHidden = 1;
             /* Keep facing and timer writes separate from the release stores. */
             *(volatile u16 *)&obj->dirFlags = 0;
             D_8009C213 = 2;
@@ -95,22 +95,22 @@ void x01_FollowPlayerFrameHopReset(Obj *obj) {
             obj->substate = 5;
             obj->substate2 = 0;
         }
-        if ((u32)((u16)D_800A53D8[1] - 2927) < 80 && *playerY >= -280) {
+        if ((u32)((u16)g_PlayerXRef[1] - 2927) < 80 && *playerY >= -280) {
             obj->dirFlags = 1;
-            D_8009BCAA = 1;
-            D_8009BCA7 = 1;
-            D_8009BCA6 = 1;
+            g_EventLocked = 1;
+            g_InputLocked = 1;
+            g_HudHidden = 1;
             D_8009C213 = 2;
             *(volatile u16 *)&obj->timer = 60;
             obj->state = 2;
             obj->substate = 5;
             obj->substate2 = 0;
         }
-        if (D_800A53DC[1] > 0) {
+        if (g_PlayerZRef[1] > 0) {
 #ifdef VERSION_JP
-            D_8009BCAA = 1;
-            D_8009BCA7 = 1;
-            D_8009BCA6 = 1;
+            g_EventLocked = 1;
+            g_InputLocked = 1;
+            g_HudHidden = 1;
             D_8009C213 = 2;
             *(volatile u16 *)&obj->dirFlags = 1;
             obj->state = 2;
@@ -119,9 +119,9 @@ void x01_FollowPlayerFrameHopReset(Obj *obj) {
 #else
             base = 1;
             state = 2;
-            D_8009BCAA = base;
-            D_8009BCA7 = base;
-            D_8009BCA6 = base;
+            g_EventLocked = base;
+            g_InputLocked = base;
+            g_HudHidden = base;
             D_8009C213 = state;
             *(volatile u16 *)&obj->dirFlags = 1;
 released:
@@ -182,7 +182,7 @@ released:
             Anim_ReloadCountdown(obj);
             obj->moveTable = D_8007725C;
             obj->velY2 = -0x300;
-            obj->dirFlags = D_800A53D8[1] >= obj->xRef->h.i;
+            obj->dirFlags = g_PlayerXRef[1] >= obj->xRef->h.i;
             Obj_CullOffscreen(obj);
             obj->substate2++;
             break;
@@ -216,9 +216,9 @@ released:
             obj->xRef2->h.i = 0;
             obj->active = 1;
             obj->dirFlags = 0;
-            D_8009BCAA = 0;
-            D_8009BCA7 = 0;
-            D_8009BCA6 = 0;
+            g_EventLocked = 0;
+            g_InputLocked = 0;
+            g_HudHidden = 0;
         }
         break;
     }
@@ -277,7 +277,7 @@ void x01_SetUpTwoSubtypesChoose(Obj *obj) {
         break;
     case 1:
 #ifndef VERSION_JP
-        if ((u32)(u16)D_800A53D8[1] - 2222 < 512 && !(Rand() & 63)) {
+        if ((u32)(u16)g_PlayerXRef[1] - 2222 < 512 && !(Rand() & 63)) {
             if (g_PlayerY < -400) {
                 volume = 127;
             } else if (g_PlayerY < -200) {
@@ -318,7 +318,7 @@ void x01_SpawnTwoSubtypeActor(u8 subtype, s32 x, s32 y, s32 z) {
     if (obj) {
         obj->active = 1;
         obj->type = OBJ_ENEMY_X01_TWO_SUBTYPE_ACTOR;
-        obj->dirFlags = D_800A53C6 & 1;
+        obj->dirFlags = g_PlayerDirFlags & 1;
         /* Scalar position stores keep the facing load ahead of all three writes. */
         *(s32 *)((u8 *)obj + 0x10) = (u32)x << 16;
         *(s32 *)((u8 *)obj + 0x14) = (u32)y << 16;
@@ -460,8 +460,8 @@ void x01_AlignPlayerObjHoldCtrl(Obj *obj) {
         /* fall through */
     case 1:
         if (D_8009C217 == 1 && !D_8009C41C && !D_8009C1BE) {
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
             g_GameState.unk6 = 1;
             obj->dirFlags = g_Player.dirFlags & 1;
             common_SetHudAnimAndLatch(&g_Player, 13, 0);
@@ -475,8 +475,8 @@ void x01_AlignPlayerObjHoldCtrl(Obj *obj) {
         break;
     case 2:
         if (--obj->timer <= 0) {
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
             g_GameState.unk6 = 0;
             obj->substate2 = 1;
         }
@@ -493,7 +493,7 @@ void x01_AccelParentBoundsReachingUpper(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        obj->dirFlags = D_800A53C6 & 1;
+        obj->dirFlags = g_PlayerDirFlags & 1;
         edge = parent->xRef->h.i - parent->boxHalfW;
         if (obj->xRef->h.i < edge) {
             obj->xRef->h.i = edge;
@@ -539,10 +539,10 @@ void x01_AccelParentBoundsReachingUpper(Obj *obj) {
         if (obj->y.h.i < edge) {
             /* Keep both writes to the control flag ahead of the offset updates. */
             do {
-                D_8009C618 = 0;
-                *(volatile u8 *)&D_8009BCAA = 0;
-                D_8009BCA7 = 0;
-                *(volatile u8 *)&D_8009BCAA = 0;
+                g_PlayerControlMode = 0;
+                *(volatile u8 *)&g_EventLocked = 0;
+                g_InputLocked = 0;
+                *(volatile u8 *)&g_EventLocked = 0;
             } while (0);
             do {
                 x = obj->xRef;

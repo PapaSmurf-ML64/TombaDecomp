@@ -84,7 +84,7 @@ void x03_MoveUpwardPlayerHeld16(Obj *obj) {
         if (obj->velY2 < -384) {
             obj->velY2 = -384;
         }
-        D_800A53D8[1] = obj->xRef->h.i;
+        g_PlayerXRef[1] = obj->xRef->h.i;
         g_PlayerY = obj->y.h.i - 16;
         if (obj->inView == 0) {
             D_8009C12F = 2;
@@ -118,14 +118,14 @@ void x03_ShowMsg15OnInteract(Obj *obj) {
         if (obj->onFlaggedCell) {
             s32 facing;
 
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
             pos = *(SPos *)&obj->x;
             obj->parent = Text_CreateDefault(2, 15, &pos);
             obj->anim = D_801350CC[obj->subtype].anims[9];
             Anim_Step(obj, 0);
 #ifdef VERSION_JP
-            D_800A53C6 = 0;
+            g_PlayerDirFlags = 0;
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -136,7 +136,7 @@ void x03_ShowMsg15OnInteract(Obj *obj) {
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
-            D_800A53C6 = facing;
+            g_PlayerDirFlags = facing;
             obj->substate2++;
 #endif
         }
@@ -150,13 +150,13 @@ void x03_ShowMsg15OnInteract(Obj *obj) {
 #endif
             obj->anim = D_801350CC[obj->subtype].anims[0];
             Anim_Step(obj, 0);
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
             g_GameState.unk6 = 0;
             D_800A544A = 0;
-            D_800A539C = 1;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             obj->onFlaggedCell = 0;
             obj->substate2 = 0;
         }
@@ -237,8 +237,8 @@ void x03_DispatchActorVariantRestrictPlayer(Obj *obj) {
         }
         break;
     case 4:
-        if (!(D_8009C62B & 4) && D_800A53D8[1] > 160) {
-            D_800A53D8[1] = 160;
+        if (!(g_EvilPigsDefeated & 4) && g_PlayerXRef[1] > 160) {
+            g_PlayerXRef[1] = 160;
         }
         Anim_Tick(obj);
         break;

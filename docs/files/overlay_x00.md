@@ -249,8 +249,8 @@ All other functions in this file are still `INCLUDE_ASM`.
 
 `x00_SetSubtypeZeroBoundsAlign` initializes only subtype zero. It sets the bounds and
 clears all three rotation fields, assigns the layer from
-`D_800A53A7 + 1`, copies the player's integer coordinate from
-`D_800A53DC` into the position referenced by `unk44`, and advances
+`g_PlayerDepth + 1`, copies the player's integer coordinate from
+`g_PlayerZRef` into the position referenced by `unk44`, and advances
 the object state.
 
 `x00_AnimPairedObjsAdvanceEvent` uses `unk90` for the child and `unk6` for the
@@ -260,8 +260,8 @@ and use the low byte of the phase in `unk88` to offset the parent's
 Y from its saved value.
 
 Substate 1 enters substate 2 and sets `unk20` to 40 when the halfword
-starting at player offset `0x04` equals 5 and both `D_800A5401` and
-`D_800A5403` are nonzero. Substate 2 checks `unk69` before switching
+starting at player offset `0x04` equals 5 and both `g_PlayerHitFlag` and
+`g_PlayerBrightness` are nonzero. Substate 2 checks `unk69` before switching
 the child's animation and advancing the parent's event state.
 
 Substate 3 advances the parent animation, increases the phase by

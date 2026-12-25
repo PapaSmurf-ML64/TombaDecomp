@@ -135,7 +135,7 @@ void x09_InitUpdateSpritePairResuming(Obj *obj) {
         break;
     }
     case 1:
-        if (g_GameState.unk2C != 32 && D_8009BCA2 == 1) {
+        if (g_GameState.unk2C != 32 && g_GameplayActive == 1) {
             obj->state = state + 1;
             break;
         }

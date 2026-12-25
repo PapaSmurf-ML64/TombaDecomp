@@ -71,8 +71,8 @@ void x09_AttachPlayerOffsetAnimFrame(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         angle = 0;
-        if (D_8009BCA8) {
-            switch (D_8009BCA9) {
+        if (g_ItemUseActive) {
+            switch (g_ActiveItemId) {
             case 5:
             case 7:
 #ifndef VERSION_JP

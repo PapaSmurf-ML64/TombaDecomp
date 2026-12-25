@@ -20,7 +20,7 @@ and returns for other values.
 
 ## Object state dispatch
 
-- State 0 advances to state 1 when `D_8009BCA2` is nonzero.
+- State 0 advances to state 1 when `g_GameplayActive` is nonzero.
   Either way, it clears the halfword at offset 2 through the
   pointer stored at object offset `0x38`, then calls
   `Camera_ClampTrackedPos(obj)`.
@@ -40,10 +40,10 @@ All halfword comparisons in the state 1 checks are signed.
 Both conditions request an event through `Event_TryStart`. When
 the request succeeds, it sets object byte 3 to 1, increments
 the dispatch state, and writes the final argument to
-`D_8009BCEA`. The [shared state 2 handler](main_8002B704.md#shared-overlay-state-2-handler)
+`g_AreaEntry`. The [shared state 2 handler](main_8002B704.md#shared-overlay-state-2-handler)
 uses that halfword to select the area's transition record. The
-request clears `D_8009C10A` first and sets it only on success.
-If `D_8009C618` equals 3 or `D_8009BCDD` equals 2, the
+request clears `g_TransitionActive` first and sets it only on success.
+If `g_PlayerControlMode` equals 3 or `D_8009BCDD` equals 2, the
 helper leaves the object's dispatch state and record index as
 they were at the call.
 

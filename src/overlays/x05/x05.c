@@ -14,7 +14,7 @@ extern X05ObjectConfig D_80116A14[];
 void x05_AreaUpdate(Obj *obj) {
     switch (obj->substate) {
     case 0:
-        if (D_8009BCA2) {
+        if (g_GameplayActive) {
             obj->substate++;
         }
         Camera_ClampTrackedPos(obj);
@@ -157,7 +157,7 @@ void x05_ChooseContactHelperHandleAnim(Obj *obj) {
                 }
             }
             g_GameState.eventLock = 1;
-            D_8009C618 = 2;
+            g_PlayerControlMode = 2;
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -258,7 +258,7 @@ void x05_SpawnHelperTriggerRestoreFlags(Obj *obj) {
                 u16 flags;
 
                 g_GameState.eventLock = 1;
-                D_8009C618 = 2;
+                g_PlayerControlMode = 2;
                 g_Player.state = 5;
                 g_Player.substate = 0;
                 g_Player.substate2 = 0;
@@ -304,7 +304,7 @@ void x05_SelectContactHelperModeBit(Obj *obj) {
     case 0:
         if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
-            if (D_8009C62B & 0x10) {
+            if (g_EvilPigsDefeated & 0x10) {
                 obj->parent = Text_CreateDefault(2, 0x58, &pos);
             } else if (D_8009C13D == 0xFF) {
                 obj->parent = Text_CreateDefault(2, 0x4E, &pos);
@@ -317,7 +317,7 @@ void x05_SelectContactHelperModeBit(Obj *obj) {
                 u16 flags;
 
                 g_GameState.eventLock = 1;
-                D_8009C618 = 2;
+                g_PlayerControlMode = 2;
                 g_Player.state = 5;
                 g_Player.substate = 0;
                 g_Player.substate2 = 0;
@@ -365,7 +365,7 @@ void x05_SelectContactHelperModeBit2(Obj *obj) {
     case 0:
         if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
-            if (D_8009C62B & 0x10) {
+            if (g_EvilPigsDefeated & 0x10) {
                 obj->parent = Text_CreateDefault(2, 0x59, &pos);
             } else if (D_8009C145 == 0xFF) {
                 obj->parent = Text_CreateDefault(2, 0x52, &pos);
@@ -380,7 +380,7 @@ void x05_SelectContactHelperModeBit2(Obj *obj) {
                 u16 flags;
 
                 g_GameState.eventLock = 1;
-                D_8009C618 = 2;
+                g_PlayerControlMode = 2;
                 g_Player.state = 5;
                 g_Player.substate = 0;
                 g_Player.substate2 = 0;
@@ -437,7 +437,7 @@ void x05_SelectHelperEventFlagSet(Obj *obj) {
                 u16 flags;
 
                 g_GameState.eventLock = 1;
-                D_8009C618 = 2;
+                g_PlayerControlMode = 2;
                 g_Player.state = 5;
                 g_Player.substate = 0;
                 g_Player.substate2 = 0;
@@ -498,7 +498,7 @@ void x05_StartHelper62PlayCue(Obj *obj) {
                 u16 flags;
 
                 g_GameState.eventLock = 1;
-                D_8009C618 = 2;
+                g_PlayerControlMode = 2;
                 g_Player.state = 5;
                 g_Player.substate = 0;
                 g_Player.substate2 = 0;
@@ -566,7 +566,7 @@ void x05_SelectInteractHandlerSpawnRecords(Obj *obj) {
                         u16 flags;
 
                         g_GameState.eventLock = 1;
-                        D_8009C618 = 2;
+                        g_PlayerControlMode = 2;
                         g_Player.state = 5;
                         g_Player.substate = 0;
                         g_Player.substate2 = 0;
@@ -709,7 +709,7 @@ void x05_SpawnListTwoContactObjs(Obj *obj) {
             /* Scalar stores keep the mode test after the final parameter and link. */
             *(s16 *)((u8 *)child + 0x7A) = entry->unk0C;
             *(Obj **)((u8 *)child + 0x90) = obj;
-            if (D_8009C62B & 0x10) {
+            if (g_EvilPigsDefeated & 0x10) {
                 child->subtype += 2;
                 child->y.h.i -= 12;
             }
@@ -735,7 +735,7 @@ void x05_SpawnListTwoContactObjs(Obj *obj) {
         *(s16 *)((u8 *)child + 0x78) = 0;
         *(s16 *)((u8 *)child + 0x7A) = 0;
         *(Obj **)((u8 *)child + 0x90) = obj;
-        if (D_8009C62B & 0x10) {
+        if (g_EvilPigsDefeated & 0x10) {
             child->subtype += 2;
             child->y.h.i -= 12;
         }
@@ -764,7 +764,7 @@ void x05_SpawnListTwoContactObjs(Obj *obj) {
         *(s16 *)((u8 *)child + 0x7A) = 0;
         *((u8 *)child + 0x68) = 0;
         *(Obj **)((u8 *)child + 0x90) = obj;
-        if (D_8009C62B & 0x10) {
+        if (g_EvilPigsDefeated & 0x10) {
             child->subtype += 2;
             child->y.h.i -= 12;
         }

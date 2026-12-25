@@ -26,7 +26,7 @@ void x10_InitRotRangeTurnOn(Obj *obj) {
             obj->hitFlag = 0;
             obj->state++;
         } while (0);
-        if (D_8009C62B & 0x40) {
+        if (g_EvilPigsDefeated & 0x40) {
             obj->variant = 1;
         } else {
             obj->variant = 0;
@@ -133,7 +133,7 @@ void x10_InitRotRangeTurnOn(Obj *obj) {
         break;
     case 1:
         Obj_DispatchIfVisibleMargin(obj, 136);
-        if (D_8009C62B & 0x40) {
+        if (g_EvilPigsDefeated & 0x40) {
             x10_DriveDampAngularSpeedRot(obj);
             break;
         }
@@ -351,16 +351,16 @@ void x10_PlaceRelativeToParent(Obj *obj) {
 
 /* Check player overlap while the event is active and the player can interact. */
 s32 x10_CheckPlayerOverlapEventPlayer(Obj *obj) {
-    if (!D_8009BCA2) {
+    if (!g_GameplayActive) {
         return 0;
     }
-    if ((D_8009BCA7 | D_8009BCA8) != 0 || g_Player.active == 2) {
+    if ((g_InputLocked | g_ItemUseActive) != 0 || g_Player.active == 2) {
         return 0;
     }
-    if ((u16)(D_800A53DC[1] - obj->xRef2->h.i + 45) >= 91) {
+    if ((u16)(g_PlayerZRef[1] - obj->xRef2->h.i + 45) >= 91) {
         return 0;
     }
-    if ((u16)((D_800A53D8[1] - obj->xRef->h.i) + (obj->boxHalfW + D_800A5404)) <= obj->boxW + D_800A5406) {
+    if ((u16)((g_PlayerXRef[1] - obj->xRef->h.i) + (obj->boxHalfW + D_800A5404)) <= obj->boxW + D_800A5406) {
         return (u16)((g_PlayerY - obj->y.h.i) + (D_800A5408 + obj->boxHalfH)) <= D_800A540A + obj->boxH;
     }
     return 0;
@@ -375,10 +375,10 @@ void x10_FocusCamScaleUpObj(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         /* Read the position pointer after setting the camera mode. */
-        D_8009BCA7 = 1;
-        D_8009BCA6 = 1;
-        D_8009BCAA = 1;
-        D_800A38BB = 3;
+        g_InputLocked = 1;
+        g_HudHidden = 1;
+        g_EventLocked = 1;
+        g_FadeMode = 3;
         D_800A38D0 = 0;
         sp_CamTargetX = (*(Fix32 *volatile *)&obj->xRef)->w;
         sp_CamTargetY = obj->y.w;
@@ -409,7 +409,7 @@ void x10_FocusCamScaleUpObj(Obj *obj) {
         if (--obj->timer == -1) {
             obj->substate2 = 0;
             obj->substate++;
-            D_800A38BB = 6;
+            g_FadeMode = 6;
             D_8009C274 = 1;
         }
         break;
@@ -424,10 +424,10 @@ void x10_StartTimedAreaTransOn(Obj *obj) {
             obj->substate2++;
             g_Player.active = 2;
             /* Read the position pointer after setting the camera mode. */
-            D_8009BCA7 = 1;
-            D_8009BCA6 = 1;
-            D_8009BCAA = 1;
-            D_800A38BB = 3;
+            g_InputLocked = 1;
+            g_HudHidden = 1;
+            g_EventLocked = 1;
+            g_FadeMode = 3;
             D_800A38D0 = 0;
             sp_CamTargetX = (*(Fix32 *volatile *)&obj->xRef)->w;
             sp_CamTargetY = obj->y.w;
@@ -437,15 +437,15 @@ void x10_StartTimedAreaTransOn(Obj *obj) {
     case 1:
         if (--obj->timer == -1) {
             g_Player.active = 5;
-            D_800A539C = 5;
-            D_8009BCA6 = 0;
-            D_800A5399 = 0;
-            D_800A539D = 64;
+            g_PlayerState = 5;
+            g_HudHidden = 0;
+            g_PlayerInView = 0;
+            g_PlayerSubstate = 64;
             obj->timer = 20;
             obj->substate2++;
-            D_8009C0FC = 14;
-            D_8009C0FE = 1;
-            D_8009C108 = 0;
+            g_NextStage = 14;
+            g_NextArea = 1;
+            g_NextEntry = 0;
         }
         break;
     case 2:
@@ -478,12 +478,12 @@ void x10_StartTimedAreaTransOn(Obj *obj) {
             /* Update the task before writing the color channels. */
             ((volatile STask *)sp_CurThread)->exitRequest = 7;
             ((volatile STask *)sp_CurThread)->step = 0;
-            D_8009D6DD = 255;
-            D_8009D6DE = 255;
-            D_8009D6DF = 255;
-            D_8009E3ED = 255;
-            D_8009E3EE = 255;
-            D_8009E3EF = 255;
+            g_BgColorR0 = 255;
+            g_BgColorG0 = 255;
+            g_BgColorB0 = 255;
+            g_BgColorR1 = 255;
+            g_BgColorG1 = 255;
+            g_BgColorB1 = 255;
         }
         break;
     }
@@ -500,7 +500,7 @@ void x10_InitTransObjDrawTwo(Obj *obj) {
 
     switch (state) {
     case 0:
-        if (!D_8009C432 || (D_8009C62B & 0x10)) {
+        if (!D_8009C432 || (g_EvilPigsDefeated & 0x10)) {
             obj->state = 3;
             break;
         }
@@ -597,7 +597,7 @@ void x10_InitTransObjDrawTwo(Obj *obj) {
             switch (obj->substate) {
             case 0: {
                 s32 visible;
-                if (!D_8009BCA2 || (u16)(obj->xRef->h.i - sp_ViewLeft) > 300) {
+                if (!g_GameplayActive || (u16)(obj->xRef->h.i - sp_ViewLeft) > 300) {
                     visible = 0;
                 } else {
                     visible = (u16)(sp_ViewBottom - (obj->y.h.i + 16)) <= 200;

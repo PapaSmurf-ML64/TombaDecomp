@@ -9,7 +9,7 @@
 #define TITLE_TARGET (sp_CurThread->pad50[0x1B])
 
 extern OptPosition D_80076E40[];
-extern u8 D_800B3188[];
+extern u8 g_PrimBuffers[];
 void func_80018E3C(void);
 void func_80019550(u8, s32);
 void Startup_SubmitSprites(u8, s32);
@@ -154,13 +154,13 @@ void Startup_IntroMovie(s32 *unused) {
         Gfx_InitHiResRegion(240, 240, 240);
 #endif
         SetDispMask(1);
-        sp_NextPrim = (u8 *)((u32)(D_800B3188 + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
+        sp_NextPrim = (u8 *)((u32)(g_PrimBuffers + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
         func_800E7D74();
         STARTUP_TIMER(sp_CurThread) = 120;
         sp_CurThread->mode++;
         break;
     case 5:
-        sp_NextPrim = (u8 *)((u32)(D_800B3188 + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
+        sp_NextPrim = (u8 *)((u32)(g_PrimBuffers + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
         func_800E7D74();
         if (--STARTUP_TIMER(sp_CurThread) <= 0) {
             Seq_PrepareStage(0);
@@ -317,7 +317,7 @@ void Title_MenuUpdate(s32 *paused) {
         break;
     case 3:
         task = sp_CurThread;
-        sp_NextPrim = (u8 *)((u32)(D_800B3188 + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
+        sp_NextPrim = (u8 *)((u32)(g_PrimBuffers + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
         if (--STARTUP_TIMER(task) <= 0) {
             task->mode++;
         }
@@ -390,7 +390,7 @@ void Title_MenuUpdate(s32 *paused) {
         SetDispMask(1);
         Seq_ReplacePrimary(0);
 #ifdef VERSION_EU
-        sp_NextPrim = (u8 *)((u32)(D_800B3188 + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
+        sp_NextPrim = (u8 *)((u32)(g_PrimBuffers + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
         func_800E889C(48, 208, 1);
 #else
         func_800E889C(48, 192, 1);
@@ -403,7 +403,7 @@ void Title_MenuUpdate(s32 *paused) {
         break;
     case 3:
         task = sp_CurThread;
-        sp_NextPrim = (u8 *)((u32)(D_800B3188 + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
+        sp_NextPrim = (u8 *)((u32)(g_PrimBuffers + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
         if (--STARTUP_TIMER(task) <= 0) {
             task->mode++;
         }
@@ -497,7 +497,7 @@ s32 func_800E7A48(void);
 
 /* Load the options overlay, run the menu and reload the startup resources. */
 void Title_OptionsMenu(void) {
-    sp_NextPrim = (u8 *)((u32)(D_800B3188 + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
+    sp_NextPrim = (u8 *)((u32)(g_PrimBuffers + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
     switch (sp_CurThread->mode) {
     case 0:
         Seq_PrepareStage(0);

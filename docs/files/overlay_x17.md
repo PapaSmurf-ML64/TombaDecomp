@@ -40,7 +40,7 @@ Refresh existing generated files with `python3 tools/sync_overlay_src.py x17`.
 | `x17_ObjClose` | Set the object's state to 3. |
 | `x17_AdvanceTaskRunUpdateIn` | Run the task update in state 1 and release in state 3. |
 | `x17_SpawnActorListApplyRelease` | Spawn actors and check whether linked actors should be released. |
-| `x17_ClearByte1ED8009b698` | Clear a byte in D_8009B698 when the player value is in range and the flag is clear. |
+| `x17_ClearByte1ED8009b698` | Clear a byte in g_PlayerWork when the player value is in range and the flag is clear. |
 | `x17_ObjClose2` | Set the object's state to 3. |
 | `x17_InitObjApplyRangeCheck` | Initialize the object, apply its range check, advance or release it. |
 | `x17_SpawnActorList` | Spawn a list of actors and register type-0x32 actors in script slots. |
@@ -67,7 +67,7 @@ Other areas advance the animation immediately.
 ## Range check and task release
 
 `x17_ClearByte1ED8009b698` and the state-1 path of `x17_InitObjApplyRangeCheck` clear byte
-`0x1E` of `D_8009B698` when the player's unsigned horizontal
+`0x1E` of `g_PlayerWork` when the player's unsigned horizontal
 coordinate is in `[0x100, 0x190)` and `D_8009C33E` is zero.
 `x17_InitObjApplyRangeCheck` calls its initializer in state 0 before incrementing
 the state byte.
@@ -88,7 +88,7 @@ When `D_8009C1A2` is set, type 0x32 subtypes 0 and 1 start at X 100
 and 160 respectively with the flags at 0x2E cleared.
 
 `x17_SeqPlayerMoveMovieTwo` controls the actors in the first two script slots.
-The sequence begins when `D_8009C1A2` is clear and `D_8009BCA2` is set.
+The sequence begins when `D_8009C1A2` is clear and `g_GameplayActive` is set.
 After the player moves left and back, the task requests movie 12.
 State 12 sets `D_8009C159` to 0xFF, enabling the area 5 sprite changes,
 and falls through to state 13. Both actors move left together, then the
@@ -148,7 +148,7 @@ a separate velocity and acceleration for each. The seventh record follows
 18 pairs of offsets, then waits 30 updates before the task releases the slot.
 
 `x17_ScorePopupInit` passes the value to `Score_Update` before checking
-the eight slots at `D_800A3348` in descending index order. Each slot
+the eight slots at `g_ScorePopupPool` in descending index order. Each slot
 has seven 20-byte records. The first six represent decimal digits.
 The function suppresses leading zeros and staggers the visible
 digits by four updates. The seventh record follows the last visible

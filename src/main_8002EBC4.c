@@ -16,7 +16,7 @@ typedef struct {
 } AnimSetA;
 extern AnimSetA D_8007D2E8[];
 typedef struct { s32 x, y, z; } Vec3A;
-extern u8 *D_8009B6A0;
+extern u8 *g_CurrentEffect;
 extern s32 D_1F8002CC;
 extern void func_800E7DF8(Obj *, s32, s32);
 extern void func_800E8A30(Obj *, s32, s32);
@@ -163,7 +163,7 @@ void Obj_UpdateTwoVariantSprite(u8 *o) {
     }
 }
 
-/* Spawns a type-0x12 sprite child of `src` at integer (x, y, z), taking its frame/clut from D_8009B6A0. */
+/* Spawns a type-0x12 sprite child of `src` at integer (x, y, z), taking its frame/clut from g_CurrentEffect. */
 void Effect_SpawnTwoVariantChild(Obj *src, s32 x, s32 y, s32 z) {
     Obj *o = (Obj *)Actor_AllocEffect();
     if (o != NULL) {
@@ -173,7 +173,7 @@ void Effect_SpawnTwoVariantChild(Obj *src, s32 x, s32 y, s32 z) {
         o->active = 1;
         o->type = OBJ_EFFECT_TWO_VARIANT_SPRITE;
         t = src->dirFlags;
-        p = D_8009B6A0;
+        p = g_CurrentEffect;
         o->x.w = x << 16;
         o->y.w = y << 16;
         o->z.w = z << 16;
@@ -504,13 +504,13 @@ extern s16 D_jp_80075ACC[];
             } \
             break; \
         case 1: \
-            func_800E7DF8(&g_Player, 0, (s16)D_800A53C6); \
+            func_800E7DF8(&g_Player, 0, (s16)g_PlayerDirFlags); \
             break; \
         case 2: \
-            func_800E8A30(&g_Player, 0, (s16)D_800A53C6); \
+            func_800E8A30(&g_Player, 0, (s16)g_PlayerDirFlags); \
             break; \
         case 3: \
-            func_800E8758(&g_Player, 0, (s16)D_800A53C6); \
+            func_800E8758(&g_Player, 0, (s16)g_PlayerDirFlags); \
             break; \
         } \
     }

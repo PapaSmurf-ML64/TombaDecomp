@@ -10,7 +10,7 @@ extern u8 D_8009C365[];
 void x03_MoveObjInDepthTrigger(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        D_8009B698[8] = obj->active;
+        g_PlayerWork[8] = obj->active;
         obj->active = 2;
         obj->rot = 0;
         obj->velX2 = 180;
@@ -43,7 +43,7 @@ void x03_MoveObjInDepthTrigger(Obj *obj) {
             obj->velX2 = 180;
             obj->moveSpeed = 0;
             obj->velY2 = 0;
-            *(s16 *)(D_8009B698 + 0x20) = 0;
+            *(s16 *)(g_PlayerWork + 0x20) = 0;
             obj->unkA3 = 2;
             obj->timer = 60;
             obj->unkA2 = 0;
@@ -134,14 +134,14 @@ void x03_MoveObjInDepthTrigger(Obj *obj) {
         Anim_Tick(obj);
         obj->xRef2->h.i = OBJ_UNK_F6(obj);
         obj->depth = -8;
-        obj->active = D_8009B698[8];
+        obj->active = g_PlayerWork[8];
         obj->groundState = 0;
         obj->unkA2 = 0;
         obj->unkA3 = 0;
         obj->moveSpeed = 0;
         obj->velX2 = 0;
         obj->velY2 = 0;
-        *(s16 *)(D_8009B698 + 0x20) = 0;
+        *(s16 *)(g_PlayerWork + 0x20) = 0;
         obj->state = 1;
         obj->substate = 0;
         obj->substate2 = 0;
@@ -330,16 +330,16 @@ void x03_LaunchObjRotInFlight(Obj *obj) {
     if (--obj->timer <= 0) {
         obj->timer = 0;
         /* Reuse the held-object slot for the hit result. */
-        D_8009E454 = (Obj *)Contact_ProbeAheadAndDispatch(obj, 0);
+        g_LinkedObj = (Obj *)Contact_ProbeAheadAndDispatch(obj, 0);
         if (obj->contactState) {
-            D_8009B698[8] = 0;
-            *(s16 *)(D_8009B698 + 0x20) = 0;
+            g_PlayerWork[8] = 0;
+            *(s16 *)(g_PlayerWork + 0x20) = 0;
             obj->actionId = 0;
             obj->groundState = 0;
             obj->velX2 = 0;
             obj->velY2 = 0;
             obj->moveSpeed = 0;
-            common_SelectActionFromContact(obj, (s32)D_8009E454 == 1);
+            common_SelectActionFromContact(obj, (s32)g_LinkedObj == 1);
         }
     }
 }
@@ -365,7 +365,7 @@ void x03_LaunchSidewaysRotTwentyTicks(Obj *obj) {
         Sound_PlayGetChannel(0x1F);
         common_ReleaseAndResetAction(obj);
         obj->dirFlags ^= 1;
-        D_8009B698[8] = g_GameState.unk0;
+        g_PlayerWork[8] = g_GameState.unk0;
         Effect_Spawn(3, obj->x.h.i, obj->y.h.i, obj->z.h.i);
         break;
     case 2:
@@ -395,9 +395,9 @@ void x03_LaunchSidewaysRotTwentyTicks(Obj *obj) {
         if (--obj->timer <= 0) {
             obj->substate2++;
         }
-        if (!D_8009B698[8]) {
+        if (!g_PlayerWork[8]) {
             if (obj->velY2 > 0) {
-                D_8009B698[8] = 0;
+                g_PlayerWork[8] = 0;
                 obj->groundState = 2;
                 obj->actionId = 1;
                 obj->state = 1;
@@ -414,7 +414,7 @@ void x03_LaunchSidewaysRotTwentyTicks(Obj *obj) {
                 obj->substate3 = 0;
             }
             if (Coll_ClampOrProbeCeiling(obj)) {
-                D_8009B698[8] = 0;
+                g_PlayerWork[8] = 0;
                 obj->groundState = 2;
                 obj->actionId = 1;
                 obj->state = 1;
@@ -448,9 +448,9 @@ void x03_LaunchSidewaysRotTwentyTicks(Obj *obj) {
             obj->dirFlags ^= 1;
             obj->substate2++;
         }
-        if (!D_8009B698[8]) {
+        if (!g_PlayerWork[8]) {
             if (Coll_ClampOrProbeCeiling(obj)) {
-                D_8009B698[8] = 0;
+                g_PlayerWork[8] = 0;
                 obj->groundState = 2;
                 obj->actionId = 1;
                 obj->state = 1;
@@ -467,7 +467,7 @@ void x03_LaunchSidewaysRotTwentyTicks(Obj *obj) {
                 obj->substate3 = 0;
             }
             if (obj->velY2 > 0) {
-                D_8009B698[8] = 0;
+                g_PlayerWork[8] = 0;
                 obj->groundState = 2;
                 obj->actionId = 1;
                 obj->state = 1;
@@ -592,23 +592,23 @@ void x03_DrawSpriteParts(Obj *obj) {
             height = part->height;
         }
         if (obj->dirFlags & 1) {
-            quad->x0 = X03_PROJECT(x, D_8007DB88, -dx, -dy, back, 192);
+            quad->x0 = X03_PROJECT(x, g_CosTable256, -dx, -dy, back, 192);
             quad->y0 = X03_PROJECT(y, g_SinTable, -dx, -dy, back, 192);
-            quad->x1 = X03_PROJECT(x, D_8007DB88, (dx + width), -dy, angle, 64);
+            quad->x1 = X03_PROJECT(x, g_CosTable256, (dx + width), -dy, angle, 64);
             quad->y1 = X03_PROJECT(y, g_SinTable, (dx + width), -dy, angle, 64);
-            quad->x2 = X03_PROJECT(x, D_8007DB88, -dx, (dy + height), back, 64);
+            quad->x2 = X03_PROJECT(x, g_CosTable256, -dx, (dy + height), back, 64);
             quad->y2 = X03_PROJECT(y, g_SinTable, -dx, (dy + height), back, 64);
-            quad->x3 = X03_PROJECT(x, D_8007DB88, (dx + width), (dy + height), angle, 192);
+            quad->x3 = X03_PROJECT(x, g_CosTable256, (dx + width), (dy + height), angle, 192);
             quad->y3 = X03_PROJECT(y, g_SinTable, (dx + width), (dy + height), angle, 192);
         } else {
             dx = -(dx + width);
-            quad->x1 = X03_PROJECT(x, D_8007DB88, -dx, -dy, back, 192);
+            quad->x1 = X03_PROJECT(x, g_CosTable256, -dx, -dy, back, 192);
             quad->y1 = X03_PROJECT(y, g_SinTable, -dx, -dy, back, 192);
-            quad->x0 = X03_PROJECT(x, D_8007DB88, (dx + width), -dy, angle, 64);
+            quad->x0 = X03_PROJECT(x, g_CosTable256, (dx + width), -dy, angle, 64);
             quad->y0 = X03_PROJECT(y, g_SinTable, (dx + width), -dy, angle, 64);
-            quad->x3 = X03_PROJECT(x, D_8007DB88, -dx, (dy + height), back, 64);
+            quad->x3 = X03_PROJECT(x, g_CosTable256, -dx, (dy + height), back, 64);
             quad->y3 = X03_PROJECT(y, g_SinTable, -dx, (dy + height), back, 64);
-            quad->x2 = X03_PROJECT(x, D_8007DB88, (dx + width), (dy + height), angle, 192);
+            quad->x2 = X03_PROJECT(x, g_CosTable256, (dx + width), (dy + height), angle, 192);
             quad->y2 = X03_PROJECT(y, g_SinTable, (dx + width), (dy + height), angle, 192);
         }
         if (Gfx_IsQuadOnScreen((u8 *)quad)) {
@@ -1439,8 +1439,8 @@ s32 x03_CheckFacingFlagProbeRot(Obj *obj) {
         work->offset = 16;
     }
     if (work->angle) {
-        dy = (work->offset * D_8007D788[(u8)work->angle]) >> 12;
-        dx = (work->offset * D_8007DB88[(u8)work->angle]) >> 12;
+        dy = (work->offset * g_SinTable256[(u8)work->angle]) >> 12;
+        dx = (work->offset * g_CosTable256[(u8)work->angle]) >> 12;
     } else {
         dy = 0;
         dx = work->offset;
@@ -2860,7 +2860,7 @@ void x03_DropGroundRunTimedImpact(Obj *obj) {
         }
         break;
     case 2:
-        D_800A539E = 2;
+        g_PlayerSubstate2 = 2;
         obj->timer = 4;
         obj->substate2++;
         *(s16 *)&obj->actionId = 28;
@@ -2962,7 +2962,7 @@ void x03_DropGroundRunTimedImpact(Obj *obj) {
             }
         }
         if (--obj->timer == -1) {
-            D_800A5444 = 3;
+            g_PlayerActionId = 3;
             *(s16 *)&obj->actionId = 28;
             obj->anim = D_80137AAC[28];
             {
@@ -3629,12 +3629,12 @@ void x03_TrackBouncingObjTriggerEvent(Obj *obj) {
             }
         } while (0);
         do {
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
-            D_800A539C = 5;
-            D_800A539D = 0;
-            D_800A539E = 0;
-            D_800A38BB = 3;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
+            g_PlayerState = 5;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
+            g_FadeMode = 3;
             D_800A38D0 = 0;
         } while (0);
         do {
@@ -3814,8 +3814,8 @@ void x03_TrackBouncingObjTriggerEvent(Obj *obj) {
                         }
                     }
                 }
-                D_8009BCA7 = 0;
-                D_8009BCAA = 0;
+                g_InputLocked = 0;
+                g_EventLocked = 0;
                 Audio_StartUncachedEntry(31, 0, 1);
                 obj->hitFlag = 0;
                 work->angle = 0;
@@ -3839,9 +3839,9 @@ void x03_TrackBouncingObjTriggerEvent(Obj *obj) {
         break;
     case 8:
         x03_AdvanceAnimReportRepeatFlagged(obj);
-        if (!D_8009BCA7) {
+        if (!g_InputLocked) {
             obj->substate2++;
-            D_800A38BB = 6;
+            g_FadeMode = 6;
             *(s16 *)&obj->actionId = 9;
             obj->anim = D_80137AAC[9];
             {
@@ -3920,7 +3920,7 @@ void x03_InitObjDispatchMoveHit(Obj *obj) {
         }
         break;
     case 1:
-        if (D_8009BCAA && obj->subtype != 4) {
+        if (g_EventLocked && obj->subtype != 4) {
             Obj_DispatchIfVisible(obj);
             break;
         }
@@ -4001,7 +4001,7 @@ void x03_InitObjDispatchMoveHit(Obj *obj) {
     case 2:
         switch (obj->substate) {
         case 0:
-            if (D_8009BCAA) {
+            if (g_EventLocked) {
                 Obj_DispatchIfVisible(obj);
                 break;
             }
@@ -4304,8 +4304,8 @@ s32 x03_Probe24UnitsAheadWall(Obj *obj, s16 facing) {
     }
     offset = (facing & 1) ? -24 : 24;
     if (obj->rot) {
-        dy = offset * D_8007D788[(u8)obj->rot] >> 12;
-        dx = offset * D_8007DB88[(u8)obj->rot] >> 12;
+        dy = offset * g_SinTable256[(u8)obj->rot] >> 12;
+        dx = offset * g_CosTable256[(u8)obj->rot] >> 12;
     } else {
         dy = 0;
         dx = offset;

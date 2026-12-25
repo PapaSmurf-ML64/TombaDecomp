@@ -34,7 +34,7 @@ void x00_CarryPlayerTwoEndptsAnim(Obj *obj) {
             obj->timer = 32;
             obj->substate2++;
             g_Player.dirFlags = 0;
-            D_8009B698[9] = 20;
+            g_PlayerWork[9] = 20;
             g_Player.groundState = 1;
             g_Player.velX2 = 304;
             g_Player.state = 6;
@@ -118,7 +118,7 @@ void x00_CarryPlayerTwoEndptsAnim(Obj *obj) {
                 child->depth = -10;
             }
         } else {
-            D_800A547C->state = 3;
+            g_PlayerThrownObj->state = 3;
             obj->substate2++;
         }
         break;
@@ -152,7 +152,7 @@ void x00_CarryPlayerTwoEndptsAnim(Obj *obj) {
         obj->y.h.i = obj->velX2 + Math_SinScale((u8)(obj->rotY += 4), 4);
         if (obj->xRef->h.i <= 296) {
             g_Player.dirFlags = 1;
-            D_8009B698[9] = 14;
+            g_PlayerWork[9] = 14;
             g_Player.groundState = 1;
             g_Player.velX2 = -256;
             g_Player.state = 6;
@@ -184,7 +184,7 @@ void x00_CarryPlayerTwoEndptsAnim(Obj *obj) {
             g_Player.state = 1;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
-            D_8009BCA7 = 0;
+            g_InputLocked = 0;
         }
         break;
     }

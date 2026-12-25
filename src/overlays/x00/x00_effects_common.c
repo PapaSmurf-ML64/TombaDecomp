@@ -475,7 +475,7 @@ void common_SpawnShortAreaEffect(s32 x, s32 y, s32 z, s32 suppress) {
 
     stage = &g_Stage;
     if (*stage < 2 || *(s32 *)stage == 9) {
-        if (*stage != 1 || !(D_8009C62B & 1)) {
+        if (*stage != 1 || !(g_EvilPigsDefeated & 1)) {
             p = Actor_AllocEffect();
             if (p != NULL) {
                 p->active = 1;
@@ -511,10 +511,10 @@ void common_SpawnShortAreaEffect(s32 x, s32 y, s32 z, s32 suppress) {
 
 
 #ifndef VERSION_JP
-/* Probably: in stage 1 areas 0-1 (unless flag D_8009C62B&1), spawn a type-0xC/2 object at (x, y, z) for 8 frames. */
+/* Probably: in stage 1 areas 0-1 (unless flag g_EvilPigsDefeated&1), spawn a type-0xC/2 object at (x, y, z) for 8 frames. */
 void common_SpawnStage1Effect0C(s32 x, s32 y, s32 z) {
     Obj *p;
-    if (g_GameState.stage == 1 && g_GameState.area < 2 && !(D_8009C62B & 1)) {
+    if (g_GameState.stage == 1 && g_GameState.area < 2 && !(g_EvilPigsDefeated & 1)) {
         p = Actor_AllocEffect();
         if (p != NULL) {
             p->active = 1;
@@ -720,9 +720,9 @@ void common_SpawnStageEffect(s32 type, s16 x, s16 y, s16 z) {
         p->drawMode = 2;
         p->onFlaggedCell = 0;
         p->dispatchList |= 128;
-        p->depth = D_800A53A7 - 1;
+        p->depth = g_PlayerDepth - 1;
         if (!pos) {
-            D_800A547C = p;
+            g_PlayerThrownObj = p;
         }
     }
 }
@@ -937,14 +937,14 @@ void common_FollowPlayerFacingOffset(Obj *o) {
     case 0:
         o->anim = D_80113F70[o->subtype].anims[0];
         Anim_ReloadCountdown(o);
-        o->inView = D_800A5399;
-        o->depth = D_800A53A7 - 1;
+        o->inView = g_PlayerInView;
+        o->depth = g_PlayerDepth - 1;
         o->substate2++;
         /* fall through */
     case 1:
         parent = o->parent;
         /* Only the eight player directions define offsets. */
-        switch (D_800A53C6) {
+        switch (g_PlayerDirFlags) {
         case 0:
         case 1:
         case 2:
@@ -964,17 +964,17 @@ void common_FollowPlayerFacingOffset(Obj *o) {
             break;
         }
         Anim_Tick(o);
-        flags = &D_800A53C6;
+        flags = &g_PlayerDirFlags;
         target = o->xRef;
         o->dirFlags = *flags & 1;
-        x = D_800A53D8[1];
+        x = g_PlayerXRef[1];
         pos = (*flags & 1) ? x - dx : x + dx;
         /* Finish X before reading the player Y coordinate. */
         do {
             target->h.i = pos;
         } while (0);
         o->y.h.i = g_PlayerY + dy;
-        o->xRef2->h.i = D_800A53DC[1];
+        o->xRef2->h.i = g_PlayerZRef[1];
         switch (o->subtype) {
         case 0:
             switch (parent->substate2) {
@@ -1027,8 +1027,8 @@ void common_OrbitParentWithTrails(Obj *o) {
     case 0:
         o->anim = D_80113F70[o->subtype].anims[0];
         Anim_ReloadCountdown(o);
-        o->inView = D_800A5399;
-        o->depth = D_800A53A7 - 1;
+        o->inView = g_PlayerInView;
+        o->depth = g_PlayerDepth - 1;
         o->velX2 = (o->variant & 2) ? 4 : 8;
         o->velY2 = 0;
         parent = o->parent;
@@ -1068,7 +1068,7 @@ void common_OrbitParentWithTrails(Obj *o) {
         case 3:
         case 4:
             o->inView = 0;
-            o->depth = D_800A53A7 - 1;
+            o->depth = g_PlayerDepth - 1;
             current = (u16)o->animIndex;
             /* Test the low half before comparing the unsigned angle difference. */
             delta = value = *(u16 *)&parent->unkAA - current;
@@ -1106,8 +1106,8 @@ void common_OrbitParentWithTrails(Obj *o) {
             break;
         case 7:
         case 8:
-            o->inView = D_800A5399;
-            o->depth = current = D_800A53A7 - 1;
+            o->inView = g_PlayerInView;
+            o->depth = current = g_PlayerDepth - 1;
             orbit = (value = (u16)o->animStartFrame + 16) & 255;
             o->animStartFrame = orbit;
             if (o->variant & 1) {
@@ -1154,8 +1154,8 @@ void common_UpdateSubtypeWithDepth9(Obj *o) {
         common_OrbitParentWithTrails(o);
         break;
     case 9:
-        o->inView = D_800A5399;
-        o->depth = D_800A53A7 - 1;
+        o->inView = g_PlayerInView;
+        o->depth = g_PlayerDepth - 1;
         if (Anim_Tick(o))
             o->state = 3;
         break;
@@ -1176,7 +1176,7 @@ void common_InitAndDispatchEffectSub(Obj *o) {
         o->model = sp_TexSlots[D_80113F70[o->subtype].slot];
         o->anim = D_80113F70[o->subtype].anims[o->variant];
         Anim_ReloadCountdown(o);
-        f = D_800A53C6;
+        f = g_PlayerDirFlags;
         o->drawMode = 2;
         o->renderFlags = 0x80;
         o->depth = -7;
@@ -1199,8 +1199,8 @@ void common_InitAndDispatchEffectSub(Obj *o) {
             common_OrbitParentWithTrails(o);
             break;
         case 9:
-            o->inView = D_800A5399;
-            o->depth = D_800A53A7 - 1;
+            o->inView = g_PlayerInView;
+            o->depth = g_PlayerDepth - 1;
             if (Anim_Tick(o))
                 o->state = 3;
             break;
@@ -1379,9 +1379,9 @@ void common_OrbitCameraFadeEffect(Obj *o) {
             o->y.h.i = sp_CameraY + offset;
             break;
         }
-        o->xRef->h.i = sp_CameraX + ((D_8007DB88[(u8)o->dirFlags] * (s8)o->unkA5) >> 12);
+        o->xRef->h.i = sp_CameraX + ((g_CosTable256[(u8)o->dirFlags] * (s8)o->unkA5) >> 12);
         o->xRef2->h.i = sp_CameraZ + ((g_SinTable[(u8)o->dirFlags] * (s8)o->unkA5) >> 12);
-        o->depth = D_800A53A7 - 1;
+        o->depth = g_PlayerDepth - 1;
         if (o->timer >= 50) {
             if (!(s16)(o->timer % 7))
                 o->unkA5++;
@@ -1606,7 +1606,7 @@ void common_SpringModelCompress(Obj *o) {
     register u8 *data asm("v1");
 
 #ifndef VERSION_JP
-    if (D_8009BCA6)
+    if (g_HudHidden)
         return;
 #endif
     model = (EffectModel *)&o->animSelect;
@@ -1642,7 +1642,7 @@ void common_SpringModelCompress(Obj *o) {
                 model->weight[0] = 4096;
             }
             offset = ((model->weight[0] * 9) >> 10) - 54;
-            if ((o->hitFlag & 1) && !D_800A5434)
+            if ((o->hitFlag & 1) && !g_PlayerGroundState)
                 g_PlayerY += offset + o->boxHalfH;
             o->boxHalfH = -offset;
             o->boxH = -offset;

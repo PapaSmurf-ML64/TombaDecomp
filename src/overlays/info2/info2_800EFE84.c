@@ -44,8 +44,8 @@ extern u8 *D_1F800394;
 extern u16 LoadClut(void *clut, s32 x, s32 y);
 extern void info2_MapCopyLayer(s32 layer, u8 *buf);
 extern u8 *D_800FDCB4;
-extern u8 sp_ContactFlag, D_800A5401;
-extern s16 *D_800A53BC;
+extern u8 sp_ContactFlag, g_PlayerHitFlag;
+extern s16 *g_PlayerAnim;
 extern s16 D_800FDBDC[][4];
 extern Obj **sp_ObjList2;
 extern s16 D_800FDCF4[][4], D_800FDD44[];
@@ -154,8 +154,8 @@ void info2_CharMoveThreeStops(Obj *obj) {
         }
         break;
     }
-    if (D_800A5403 != 0) {
-        if (D_800A5403 == *(u8 *)&obj->unkB6) {
+    if (g_PlayerBrightness != 0) {
+        if (g_PlayerBrightness == *(u8 *)&obj->unkB6) {
             obj->brightness = 0x80;
         } else {
             obj->brightness = 0;
@@ -234,8 +234,8 @@ void info2_CharInitTableFDE34(Obj *obj) {
 
 /* Like info2_CharSetSelectHighlightA, but also animates once and finishes twice. */
 void info2_CharHighlightAndAnim(Obj *obj) {
-    if (D_800A5403 != 0) {
-        if (D_800A5403 == (u8)obj->unkB6) {
+    if (g_PlayerBrightness != 0) {
+        if (g_PlayerBrightness == (u8)obj->unkB6) {
             obj->brightness = 0x80;
         } else {
             obj->brightness = 0;
@@ -262,8 +262,8 @@ void info2_CharTaskD(Obj *obj) {
         info2_CharInitTableFDE34(obj);
         break;
     case 1:
-        if (D_800A5403 != 0) {
-            if (D_800A5403 == (u8)obj->unkB6) {
+        if (g_PlayerBrightness != 0) {
+            if (g_PlayerBrightness == (u8)obj->unkB6) {
                 goto show;
             }
         } else if (obj->unkB6 == 0) {
@@ -546,7 +546,7 @@ void info2_SetDirAnimB(Obj *obj, s16 anim, s16 frame) {
 void info2_RunInteractionA(Obj *obj) {
     switch (obj->substate2) {
     case 0: {
-        u16 *flags = &D_800A53C6;
+        u16 *flags = &g_PlayerDirFlags;
         s16 anim;
 
         g_Player.state = 1;
@@ -591,11 +591,11 @@ void info2_RunInteractionA(Obj *obj) {
     case 3:
         if (--obj->timer <= 0) {
         finish:
-            D_8009BCAA = 0;
-            D_800A5444 = 0;
-            D_800A539C = 1;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_EventLocked = 0;
+            g_PlayerActionId = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             obj->onFlaggedCell = 0;
             obj->scriptControl = 0;
             obj->substate = 0;
@@ -806,7 +806,7 @@ void info2_Nop4(void) {
 
 /* Probably: character task by unk5. 0 = act by mode unkB8 (0 = play the
    animation for unk2E, 1 to 4 = info2_PatrolVertB to info2_PatrolDiagOppB) and switch to 1 on contact
-   (unk68); 1 = info2_RunInteractionA; 2 = animate. Then show or hide it by D_800A5403
+   (unk68); 1 = info2_RunInteractionA; 2 = animate. Then show or hide it by g_PlayerBrightness
    and unkB6. */
 void info2_CharUpdateB(Obj *obj) {
     switch (obj->substate) {
@@ -852,8 +852,8 @@ void info2_CharUpdateB(Obj *obj) {
         Anim_Tick(obj);
         break;
     }
-    if (D_800A5403 != 0) {
-        if (D_800A5403 == *(u8 *)&obj->unkB6) {
+    if (g_PlayerBrightness != 0) {
+        if (g_PlayerBrightness == *(u8 *)&obj->unkB6) {
             obj->brightness = 0x80;
         } else {
             obj->brightness = 0;

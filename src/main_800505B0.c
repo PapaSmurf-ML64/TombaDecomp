@@ -2078,7 +2078,7 @@ s32 Contact_ResolveVerticalOverlap(u8 *a, u8 *b) {
 void Contact_DispatchByVariant(u8 *a0, u8 *a1) {
     switch (a1[0xC]) {
     case 3:
-        if (g_Stage == 1 || (D_8009C62B & 0x40)) {
+        if (g_Stage == 1 || (g_EvilPigsDefeated & 0x40)) {
             Contact_ResolveVerticalOverlap(a0, a1);
         }
         break;
@@ -3077,7 +3077,7 @@ void Contact_DispatchPlayerQueue224(Obj *a) {
             {
                 switch (b->variant) {
                 case 3:
-                    if (g_Stage == 1 || (D_8009C62B & 0x40)) {
+                    if (g_Stage == 1 || (g_EvilPigsDefeated & 0x40)) {
                         Contact_ResolveVerticalOverlap((u8 *)a, (u8 *)b);
                     }
                     break;
@@ -3149,7 +3149,7 @@ void Contact_DispatchPlayerQueue21C(Obj *a) {
     Obj **inner;
     Obj *b;
 
-    if (!D_8009BCA2) {
+    if (!g_GameplayActive) {
         return;
     }
     inner = (Obj **)sp_ObjList2;
@@ -3388,7 +3388,7 @@ void Contact_UpdateOverlappingQueued(u8 *obj) {
 #ifdef VERSION_JP
     if (*(u8 *)&g_GameState == 0) {
 #else
-    if (*(u8 *)&g_GameState == 0 && D_8009C618 != 3) {
+    if (*(u8 *)&g_GameState == 0 && g_PlayerControlMode != 3) {
 #endif
         void **entry = sp_ObjList5;
 
@@ -3437,7 +3437,7 @@ void Contact_TestQueue2AgainstTargets(void);
 #ifdef VERSION_EU
 #define CHECK_ITEM_QUEUE(obj)                                           \
     do {                                                                \
-        if (*(u8 *)&g_GameState == 0 && D_8009C618 != 3) {               \
+        if (*(u8 *)&g_GameState == 0 && g_PlayerControlMode != 3) {               \
             void **entry = sp_ObjList5;                                  \
             sp_ScanCount = sp_ObjList5Count;                                    \
             while (sp_ScanCount != 0) {                                   \
@@ -3466,7 +3466,7 @@ void Contact_RunPlayerPasses(void) {
         func_8011D858();
         return;
     }
-    bounds = D_80114670[D_800A53BC[1]];
+    bounds = D_80114670[g_PlayerAnim[1]];
     D_800A5404 = *bounds++;
     D_800A5406 = *bounds++;
     D_800A5408 = *bounds++;
@@ -3494,13 +3494,13 @@ void Contact_RunPlayerPasses(void) {
 #else
         Contact_UpdateOverlappingQueued((u8 *)player);
 #endif
-        if (!(D_8009BCAA | D_8009BCA7)) {
+        if (!(g_EventLocked | g_InputLocked)) {
             Contact_DispatchPlayerQueue21C(player);
 #ifdef VERSION_JP
             if (sp_CurThread->exitRequest == 1 &&
                 player->y.h.i > D_800A38EA + 152) {
 #else
-            if (!sp_ContactBlocked && sp_CurThread->exitRequest == 1 && D_8009C618 != 3 &&
+            if (!sp_ContactBlocked && sp_CurThread->exitRequest == 1 && g_PlayerControlMode != 3 &&
 #ifdef VERSION_EU
                 player->y.h.i > D_800A38EA + 160) {
 #else
@@ -3521,12 +3521,12 @@ void Contact_RunPlayerPasses(void) {
 #else
         Contact_UpdateOverlappingQueued((u8 *)player);
 #endif
-        if (!(D_8009BCAA | D_8009BCA7)) {
+        if (!(g_EventLocked | g_InputLocked)) {
 #ifdef VERSION_JP
             if (sp_CurThread->exitRequest == 1 &&
                 player->y.h.i > D_800A38EA + 152) {
 #else
-            if (!sp_ContactBlocked && sp_CurThread->exitRequest == 1 && D_8009C618 != 3 &&
+            if (!sp_ContactBlocked && sp_CurThread->exitRequest == 1 && g_PlayerControlMode != 3 &&
 #ifdef VERSION_EU
                 player->y.h.i > D_800A38EA + 160) {
 #else
@@ -3541,7 +3541,7 @@ void Contact_RunPlayerPasses(void) {
         }
         break;
     }
-    if (!(D_8009BCAA | D_8009BCA7) && !g_Stage && g_Area == 2) {
+    if (!(g_EventLocked | g_InputLocked) && !g_Stage && g_Area == 2) {
         func_80125AB4(player);
     }
     Contact_DispatchActiveTargets();

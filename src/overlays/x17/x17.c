@@ -9,7 +9,7 @@ void x17_AreaExits(Obj *obj) {
 
     switch (obj->substate) {
     case 0:
-        if (D_8009BCA2) {
+        if (g_GameplayActive) {
             obj->substate++;
         }
         Camera_ClampTrackedPos(obj);
@@ -116,9 +116,9 @@ void x17_AreaExits(Obj *obj) {
         break;
     case 5:
         if (--*(s16 *)obj->pad48 == -1) {
-            D_8009C0FC = 17;
-            D_8009C0FE = 2;
-            D_8009C108 = 0;
+            g_NextStage = 17;
+            g_NextArea = 2;
+            g_NextEntry = 0;
             g_GameState.unk4 = 0;
             g_GameState.unk3D = 3;
             obj->substate++;

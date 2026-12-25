@@ -21,8 +21,8 @@ void x04_SelectContactEvent910(Obj *obj) {
     case 1:
         if (obj->onFlaggedCell) {
             obj->substate2++;
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -40,8 +40,8 @@ void x04_SelectContactEvent910(Obj *obj) {
     case 3:
         if (obj->onFlaggedCell) {
             obj->substate2++;
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -61,8 +61,8 @@ void x04_SelectContactEvent910(Obj *obj) {
         Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
             g_Player.state = 1;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -96,8 +96,8 @@ void x04_SelectEvent1112Restore(Obj *obj) {
         Anim_Tick(obj);
         if (obj->onFlaggedCell) {
             obj->substate2++;
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -116,8 +116,8 @@ void x04_SelectEvent1112Restore(Obj *obj) {
         Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
             g_Player.state = 1;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -130,8 +130,8 @@ void x04_SelectEvent1112Restore(Obj *obj) {
         Anim_Tick(obj);
         if (obj->onFlaggedCell) {
             obj->substate2++;
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -150,8 +150,8 @@ void x04_SelectEvent1112Restore(Obj *obj) {
         Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
             g_Player.state = 1;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -180,8 +180,8 @@ void x04_SelectContactEvent78(Obj *obj) {
     case 1:
         if (obj->onFlaggedCell) {
             obj->substate2++;
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -199,8 +199,8 @@ void x04_SelectContactEvent78(Obj *obj) {
     case 3:
         if (obj->onFlaggedCell) {
             obj->substate2++;
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -220,8 +220,8 @@ void x04_SelectContactEvent78(Obj *obj) {
         Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
             g_Player.state = 1;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -250,8 +250,8 @@ void x04_SelectContactEvent45(Obj *obj) {
     case 1:
         if (obj->onFlaggedCell) {
             obj->substate2++;
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -269,8 +269,8 @@ void x04_SelectContactEvent45(Obj *obj) {
     case 3:
         if (obj->onFlaggedCell) {
             obj->substate2++;
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -290,8 +290,8 @@ void x04_SelectContactEvent45(Obj *obj) {
         Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
             g_Player.state = 1;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -320,8 +320,8 @@ void x04_RunEvent6OnContact(Obj *obj) {
             break;
         }
         obj->substate2++;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
         g_Player.state = 5;
         g_Player.substate = 0;
         g_Player.substate2 = 0;
@@ -339,8 +339,8 @@ void x04_RunEvent6OnContact(Obj *obj) {
         Anim_Tick(obj);
         if (obj->parent->state == substate) {
             obj->parent->state = 3;
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
             g_Player.state = 1;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -369,8 +369,8 @@ void x04_RunEvent13OnContact(Obj *obj) {
             break;
         }
         obj->substate2++;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
         g_Player.state = 5;
         g_Player.substate = 0;
         g_Player.substate2 = 0;
@@ -388,8 +388,8 @@ void x04_RunEvent13OnContact(Obj *obj) {
         Anim_Tick(obj);
         if (obj->parent->state == substate) {
             obj->parent->state = 3;
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
             g_Player.state = 1;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -430,17 +430,17 @@ void x04_RunItem90ContactSeq(Obj *obj) {
         }
         break;
     case 1:
-        if (D_8009BCA8 && D_8009BCA9 != 0x90) {
+        if (g_ItemUseActive && g_ActiveItemId != 0x90) {
             break;
         }
         if ((sp_CameraY < -0x40B && (g_Player.unkAA || D_800A5436)) ||
             sp_CameraY == -0x450) {
             obj->substate2++;
             D_8009C3EE = 1;
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
             *(Obj **)((u8 *)obj + 0x90) = Text_CreateDefault(3, 0, &obj->x);
-            facing = D_800A53C6;
+            facing = g_PlayerDirFlags;
             *(u16 *)((u8 *)obj + 0xAC) = 2;
             *(u16 *)((u8 *)obj + 0x2E) = ~facing & 1;
             obj->anim = D_80134A90;
@@ -456,8 +456,8 @@ void x04_RunItem90ContactSeq(Obj *obj) {
                 obj->substate2++;
                 Audio_StartUncachedEntry(0xBF, 0, 0);
             } else {
-                D_8009BCA7 = 0;
-                D_8009BCAA = 0;
+                g_InputLocked = 0;
+                g_EventLocked = 0;
                 *(u16 *)((u8 *)obj + 0xAC) = 0;
                 obj->anim = D_80134A88;
                 obj->substate2 = 0;
@@ -466,21 +466,21 @@ void x04_RunItem90ContactSeq(Obj *obj) {
         break;
     case 3:
         if (--obj->timer == -1) {
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
             *(u16 *)((u8 *)obj + 0xAC) = 0;
             obj->anim = D_80134A88;
             obj->substate2 = 0;
         }
         break;
     case 4:
-        if (D_8009BCA8 && D_8009BCA9 == 0x90) {
+        if (g_ItemUseActive && g_ActiveItemId == 0x90) {
             obj->substate2 = 6;
         } else if (obj->onFlaggedCell) {
             obj->substate2++;
             D_8009C3EE = 1;
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -495,8 +495,8 @@ void x04_RunItem90ContactSeq(Obj *obj) {
         Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
             g_Player.state = 1;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -507,19 +507,19 @@ void x04_RunItem90ContactSeq(Obj *obj) {
         break;
     case 6:
         obj->substate2++;
-        D_8009BCA8 = 0;
+        g_ItemUseActive = 0;
         Inventory_Remove(0x90, 1);
         *(Obj **)((u8 *)obj + 0x90) = Text_CreateDefault(3, 1, &obj->x);
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
         /* Separate the state store from the facing load and animation setup. */
         do {
-            D_800A539C = 5;
+            g_PlayerState = 5;
         } while (0);
         do {
-            facing = D_800A53C6;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            facing = g_PlayerDirFlags;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             *(u16 *)((u8 *)obj + 0xAC) = 2;
         } while (0);
         *(u16 *)((u8 *)obj + 0x2E) = ~facing & 1;
@@ -552,7 +552,7 @@ void x04_RunItem90ContactSeq(Obj *obj) {
         break;
     case 9:
         obj->xRef->w += obj->velX * 256;
-        obj->y.w -= D_8007DB88[(u8)obj->rotY] * obj->velY >> 4;
+        obj->y.w -= g_CosTable256[(u8)obj->rotY] * obj->velY >> 4;
         obj->rotY += 2;
         if (obj->rotY >= 96) {
             *(u16 *)&obj->actionId = 2;
@@ -653,8 +653,8 @@ void x04_RunItem90ContactSeq(Obj *obj) {
         break;
     case 20:
         g_Player.state = 1;
-        D_8009BCA7 = 0;
-        D_8009BCAA = 0;
+        g_InputLocked = 0;
+        g_EventLocked = 0;
         g_Player.substate = 0;
         g_Player.substate2 = 0;
         D_8009C3EE = 2;
@@ -686,8 +686,8 @@ void x04_RunContactEvent23(Obj *obj) {
     case 1:
         if (obj->onFlaggedCell) {
             obj->substate2++;
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -702,8 +702,8 @@ void x04_RunContactEvent23(Obj *obj) {
         Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
             g_Player.state = 1;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -715,8 +715,8 @@ void x04_RunContactEvent23(Obj *obj) {
     case 3:
         if (obj->onFlaggedCell) {
             obj->substate2++;
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -764,8 +764,8 @@ void x04_RunContactEvent23(Obj *obj) {
     case 7:
 #endif
         g_Player.state = 1;
-        D_8009BCA7 = 0;
-        D_8009BCAA = 0;
+        g_InputLocked = 0;
+        g_EventLocked = 0;
         g_Player.substate = 0;
         g_Player.substate2 = 0;
         obj->state = 3;
@@ -1157,11 +1157,11 @@ void x04_RunEventFirstTrigger(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        D_800A539C = 5;
-        D_800A539D = 100;
-        D_800A539E = 0;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
+        g_PlayerState = 5;
+        g_PlayerSubstate = 100;
+        g_PlayerSubstate2 = 0;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
         g_GameState.unk6 = 1;
         Audio_StartUncachedEntry(0x37, 0, 0);
         obj->clut = 200;
@@ -1173,19 +1173,19 @@ void x04_RunEventFirstTrigger(Obj *obj) {
         }
         break;
     case 2:
-        D_800A539C = 5;
-        D_800A539D = 7;
-        D_800A539E = 0;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
+        g_PlayerState = 5;
+        g_PlayerSubstate = 7;
+        g_PlayerSubstate2 = 0;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
         obj->substate2++;
         break;
     case 3:
         g_GameState.unk6 = 1;
         if (D_8009C143 == 0xFF) {
-            D_800A539C = 1;
-            D_800A539D = 32;
-            D_800A539E = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 32;
+            g_PlayerSubstate2 = 0;
             D_800A53B8 = 1;
             obj->substate2 = 5;
         } else {
@@ -1196,9 +1196,9 @@ void x04_RunEventFirstTrigger(Obj *obj) {
         break;
     case 4:
         if (--obj->clut <= 0) {
-            D_800A539C = 1;
-            D_800A539D = 32;
-            D_800A539E = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 32;
+            g_PlayerSubstate2 = 0;
             D_800A53B8 = 1;
             obj->substate2++;
         }
@@ -1210,19 +1210,19 @@ void x04_RunEventFirstTrigger(Obj *obj) {
         } while (0);
         remaining = *timer;
         D_8009C291 = 1;
-        D_8009BCA7 = 0;
-        D_8009BCAA = 0;
+        g_InputLocked = 0;
+        g_EventLocked = 0;
         g_GameState.unk6 = 0;
         *timer = remaining - 1;
         ((volatile Obj *)obj)->substate = 0;
         obj->substate2 = 0;
         break;
     case 15:
-        D_800A539C = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
-        D_8009BCA7 = 0;
-        D_8009BCAA = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
+        g_InputLocked = 0;
+        g_EventLocked = 0;
         g_GameState.unk6 = 0;
         ((volatile Obj *)obj)->substate = 0;
         obj->substate2 = 0;
@@ -1237,11 +1237,11 @@ void x04_RunEventSecondTrigger(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        D_800A539C = 5;
-        D_800A539D = 100;
-        D_800A539E = 0;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
+        g_PlayerState = 5;
+        g_PlayerSubstate = 100;
+        g_PlayerSubstate2 = 0;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
         g_GameState.unk6 = 1;
         Audio_StartUncachedEntry(0x33, 0, 0);
         obj->clut = 200;
@@ -1253,19 +1253,19 @@ void x04_RunEventSecondTrigger(Obj *obj) {
         }
         break;
     case 2:
-        D_800A539C = 5;
-        D_800A539D = 7;
-        D_800A539E = 0;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
+        g_PlayerState = 5;
+        g_PlayerSubstate = 7;
+        g_PlayerSubstate2 = 0;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
         obj->substate2++;
         break;
     case 3:
         g_GameState.unk6 = 1;
         if (D_8009C13F == 0xFF) {
-            D_800A539C = 1;
-            D_800A539D = 32;
-            D_800A539E = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 32;
+            g_PlayerSubstate2 = 0;
             D_800A53B8 = 1;
             obj->substate2 = 5;
         } else {
@@ -1276,9 +1276,9 @@ void x04_RunEventSecondTrigger(Obj *obj) {
         break;
     case 4:
         if (--obj->clut <= 0) {
-            D_800A539C = 1;
-            D_800A539D = 32;
-            D_800A539E = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 32;
+            g_PlayerSubstate2 = 0;
             D_800A53B8 = 1;
             obj->substate2++;
         }
@@ -1290,19 +1290,19 @@ void x04_RunEventSecondTrigger(Obj *obj) {
         } while (0);
         remaining = *timer;
         D_8009C291 = 1;
-        D_8009BCA7 = 0;
-        D_8009BCAA = 0;
+        g_InputLocked = 0;
+        g_EventLocked = 0;
         g_GameState.unk6 = 0;
         *timer = remaining - 1;
         ((volatile Obj *)obj)->substate = 0;
         obj->substate2 = 0;
         break;
     case 15:
-        D_800A539C = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
-        D_8009BCA7 = 0;
-        D_8009BCAA = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
+        g_InputLocked = 0;
+        g_EventLocked = 0;
         g_GameState.unk6 = 0;
         ((volatile Obj *)obj)->substate = 0;
         obj->substate2 = 0;
@@ -1315,7 +1315,7 @@ void x04_SelectEventSubstatePlayerPos(Obj *obj) {
     if (D_800A543A != 1) {
         return;
     }
-    if ((u32)((u16)D_800A53D8[1] - 880) < 40 && g_PlayerY == -470) {
+    if ((u32)((u16)g_PlayerXRef[1] - 880) < 40 && g_PlayerY == -470) {
         if (D_8009C143 == 0) {
             obj->substate = 1;
             obj->substate2 = 0;
@@ -1324,7 +1324,7 @@ void x04_SelectEventSubstatePlayerPos(Obj *obj) {
             obj->substate2 = 2;
         }
     }
-    if ((u32)((u16)D_800A53D8[1] - 968) < 40 && g_PlayerY == -740) {
+    if ((u32)((u16)g_PlayerXRef[1] - 968) < 40 && g_PlayerY == -740) {
         if (D_8009C13F == 0) {
             obj->substate = 2;
             obj->substate2 = 0;
@@ -1342,7 +1342,7 @@ void x04_CheckTriggerPosRunEvent(Obj *obj) {
         if (D_800A543A != 1) {
             break;
         }
-        if ((u32)((u16)D_800A53D8[1] - 880) < 40 && g_PlayerY == -470) {
+        if ((u32)((u16)g_PlayerXRef[1] - 880) < 40 && g_PlayerY == -470) {
             if (D_8009C143 == 0) {
                 obj->substate = 1;
                 obj->substate2 = 0;
@@ -1351,7 +1351,7 @@ void x04_CheckTriggerPosRunEvent(Obj *obj) {
                 obj->substate2 = 2;
             }
         }
-        if ((u32)((u16)D_800A53D8[1] - 968) < 40 && g_PlayerY == -740) {
+        if ((u32)((u16)g_PlayerXRef[1] - 968) < 40 && g_PlayerY == -740) {
             if (D_8009C13F == 0) {
                 obj->substate = 2;
                 obj->substate2 = 0;
@@ -1504,7 +1504,7 @@ void x04_ObjClose6(Obj *obj) {
 void x04_SpawnCfgChildProgSuppresses(Obj *obj) {
     switch (obj->state) {
     case 0:
-        if (D_8009C62B & 8) {
+        if (g_EvilPigsDefeated & 8) {
             goto release;
         }
         if (D_8009C295 == 0) {
@@ -1633,8 +1633,8 @@ void x04_SpawnObjPlayerWaitStop(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        if (D_8009BCA8) {
-            item = D_8009BCA9;
+        if (g_ItemUseActive) {
+            item = g_ActiveItemId;
             index = item - 0x2E;
             /* Check progress first, then mask the item for both signed comparisons. */
             if (D_8009C28C[index] || (item & 255) >= 0x33) {
@@ -1724,11 +1724,11 @@ void x04_EnterSubstate2FiveProg(Obj *obj) {
 void x04_RunEvent38RestorePlayer(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        D_800A539C = 5;
-        D_800A539D = 0;
-        D_800A539E = 0;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
+        g_PlayerState = 5;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
         obj->substate2++;
         break;
     case 1:
@@ -1739,11 +1739,11 @@ void x04_RunEvent38RestorePlayer(Obj *obj) {
         break;
     case 2:
         if (--obj->clut <= 0) {
-            D_800A539C = 1;
-            D_800A539D = 0;
-            D_800A539E = 0;
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
             g_GameState.unk6 = 0;
             obj->substate2++;
         }
@@ -1804,7 +1804,7 @@ void x04_ObjClose7(Obj *obj) {
 void x04_SkipDisabledEventsInitDispatch(Obj *obj) {
     switch (obj->state) {
     case 0:
-        if ((D_8009C62B & 8) || D_8009C144 == 0xFF) {
+        if ((g_EvilPigsDefeated & 8) || D_8009C144 == 0xFF) {
             obj->state = 3;
             break;
         }
@@ -1875,12 +1875,12 @@ void x04_SkipCompletedEventRunEvent(Obj *obj) {
         }
         break;
     case 1:
-        if (D_8009BCA2) {
-            D_800A539C = 5;
-            D_800A539D = 0;
-            D_800A539E = 0;
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
+        if (g_GameplayActive) {
+            g_PlayerState = 5;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
             obj->substate2++;
         }
         break;
@@ -1897,12 +1897,12 @@ void x04_SkipCompletedEventRunEvent(Obj *obj) {
         break;
     case 15:
         g_Player.active = 1;
-        D_8009BCA7 = 0;
-        D_8009BCAA = 0;
+        g_InputLocked = 0;
+        g_EventLocked = 0;
         g_GameState.unk6 = 0;
-        D_800A539C = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         obj->state = 3;
         break;
     }
@@ -1924,7 +1924,7 @@ void x04_ObjClose8(Obj *obj) {
 void x04_SkipReleaseFlag8Set(Obj *obj) {
     switch (obj->state) {
     case 0:
-        if (D_8009C62B & 8) {
+        if (g_EvilPigsDefeated & 8) {
             obj->state = 3;
         } else {
             obj->state++;
@@ -1958,7 +1958,7 @@ void x04_FaceContactRunEvent0(Obj *obj) {
         if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
             g_GameState.eventLock = 1;
-            D_8009C618 = 2;
+            g_PlayerControlMode = 2;
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -2067,7 +2067,7 @@ void x04_RunContactEventFollowUp(Obj *obj) {
     case 0:
         if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
-            D_8009C618 = 2;
+            g_PlayerControlMode = 2;
             g_GameState.eventLock = 1;
             g_Player.state = 5;
             g_Player.substate = 0;

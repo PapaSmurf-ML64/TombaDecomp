@@ -20,12 +20,12 @@
         }
         Sound_PlayGetChannel(25);
         if (item != ITEM_SEASHELL_NECKLACE) {
-            D_800A539C = 1;
-            D_800A539D = 48;
-            D_800A539E = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 48;
+            g_PlayerSubstate2 = 0;
         }
-        D_8009BCA8 = 1;
-        D_8009BCA9 = item;
+        g_ItemUseActive = 1;
+        g_ActiveItemId = item;
         return 2;
     }
     case ITEM_TEAR_JAR: {
@@ -37,25 +37,25 @@
         }
         Sound_PlayGetChannel(25);
         if (item != ITEM_SEASHELL_NECKLACE) {
-            D_800A539C = 1;
-            D_800A539D = 48;
-            D_800A539E = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 48;
+            g_PlayerSubstate2 = 0;
         }
-        D_8009BCA8 = 1;
-        D_8009BCA9 = item;
+        g_ItemUseActive = 1;
+        g_ActiveItemId = item;
         return 2;
     }
     case ITEM_FUNKY_PARASOL: {
         u8 *flag;
         Sound_PlayGetChannel(25);
         if (item != ITEM_SEASHELL_NECKLACE) {
-            D_800A539C = 1;
-            D_800A539D = 48;
-            D_800A539E = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 48;
+            g_PlayerSubstate2 = 0;
         }
         flag = &D_8009C260;
-        D_8009BCA8 = 1;
-        D_8009BCA9 = item;
+        g_ItemUseActive = 1;
+        g_ActiveItemId = item;
         if (*flag) {
             *flag = 0;
             D_800A5461 = 0;
@@ -66,7 +66,7 @@
         return 1;
     }
     case ITEM_MYSTERIOUS_MUSHROOM: {
-        u8 *flag = &D_8009C619;
+        u8 *flag = &g_MushroomEffect;
         switch (*flag) {
         case 0:
             *flag = 1;
@@ -82,7 +82,7 @@
         return 1;
     }
     case ITEM_ORDINARY_MUSHROOM: {
-        u8 *flag = &D_8009C619;
+        u8 *flag = &g_MushroomEffect;
         switch (*flag) {
         case 0:
             *flag = 0;
@@ -101,14 +101,14 @@
         MENU_APPLY_PRESET();
         MENU_RESTORE_SETTINGS();
         D_8009C3F1[7] = 255;
-        D_8009C61B = 2;
+        g_EquippedPants = 2;
         if (D_8009C26E) {
-            g_Player.clut = D_8007D5BC[4][0];
-            D_800A545C = D_8007D5BC[4][1];
+            g_Player.clut = g_PlayerClutTable[4][0];
+            g_PlayerClut2 = g_PlayerClutTable[4][1];
             D_800A539B = 1;
         } else {
-            D_800A545C = D_8007D5BE[2][0];
-            g_Player.clut = D_8007D5BC[D_8009BCF8][0];
+            g_PlayerClut2 = D_8007D5BE[2][0];
+            g_Player.clut = g_PlayerClutTable[g_PlayerOutfit][0];
             g_Player.subtype = 0;
         }
         Sound_PlayGetChannel(25);
@@ -118,14 +118,14 @@
         MENU_APPLY_PRESET();
         MENU_RESTORE_SETTINGS();
         D_8009C3F1[7] = 255;
-        D_8009C61B = 3;
+        g_EquippedPants = 3;
         if (D_8009C26E) {
-            g_Player.clut = D_8007D5BC[4][0];
-            D_800A545C = D_8007D5BC[4][1];
+            g_Player.clut = g_PlayerClutTable[4][0];
+            g_PlayerClut2 = g_PlayerClutTable[4][1];
             D_800A539B = 1;
         } else {
-            D_800A545C = D_8007D5BE[3][0];
-            g_Player.clut = D_8007D5BC[D_8009BCF8][0];
+            g_PlayerClut2 = D_8007D5BE[3][0];
+            g_Player.clut = g_PlayerClutTable[g_PlayerOutfit][0];
             g_Player.subtype = 0;
         }
         Sound_PlayGetChannel(25);
@@ -142,14 +142,14 @@
         } while (0);
         active = D_8009C26E;
         selected = 1;
-        D_8009C61B = selected;
+        g_EquippedPants = selected;
         if (active) {
-            g_Player.clut = D_8007D5BC[4][0];
-            D_800A545C = D_8007D5BC[4][1];
+            g_Player.clut = g_PlayerClutTable[4][0];
+            g_PlayerClut2 = g_PlayerClutTable[4][1];
             D_800A539B = selected;
         } else {
-            D_800A545C = D_8007D5BE[1][0];
-            g_Player.clut = D_8007D5BC[D_8009BCF8][0];
+            g_PlayerClut2 = D_8007D5BE[1][0];
+            g_Player.clut = g_PlayerClutTable[g_PlayerOutfit][0];
             g_Player.subtype = 0;
         }
         Sound_PlayGetChannel(25);
@@ -159,14 +159,14 @@
         MENU_APPLY_PRESET();
         MENU_RESTORE_SETTINGS();
         D_8009C3F1[7] = 255;
-        D_8009C61B = 0;
+        g_EquippedPants = 0;
         if (D_8009C26E) {
-            g_Player.clut = D_8007D5BC[4][0];
-            D_800A545C = D_8007D5BC[4][1];
+            g_Player.clut = g_PlayerClutTable[4][0];
+            g_PlayerClut2 = g_PlayerClutTable[4][1];
             D_800A539B = 1;
         } else {
-            D_800A545C = D_8007D5BE[0][0];
-            g_Player.clut = D_8007D5BC[D_8009BCF8][0];
+            g_PlayerClut2 = D_8007D5BE[0][0];
+            g_Player.clut = g_PlayerClutTable[g_PlayerOutfit][0];
             g_Player.subtype = 0;
         }
         Sound_PlayGetChannel(25);
@@ -176,11 +176,11 @@
         u8 *flag = &D_8009C36E;
         if (!*flag) {
             if (D_8009C3F1[7] == 255) {
-                g_GameState.unk758 = D_8009C61B;
+                g_GameState.unk758 = g_EquippedPants;
             }
             MENU_RESTORE_SETTINGS();
-            g_Player.clut = D_8007D5BC[4][0];
-            D_800A545C = D_8007D5BC[4][1];
+            g_Player.clut = g_PlayerClutTable[4][0];
+            g_PlayerClut2 = g_PlayerClutTable[4][1];
             D_800A539B = 2;
             *flag = 1;
             Sound_PlayGetChannel(25);
@@ -195,7 +195,7 @@
         u8 *flag = &D_8009C363;
         if (!*flag) {
             if (D_8009C3F1[7] == 255) {
-                g_GameState.unk758 = D_8009C61B;
+                g_GameState.unk758 = g_EquippedPants;
             }
             D_8009C3F1[0] = g_GameState.unk464[0];
             D_8009C3F1[1] = g_GameState.unk460[0];
@@ -203,7 +203,7 @@
             D_8009C3F1[3] = D_8009C101;
             D_8009C3F1[4] = g_GameState.unk464[2];
             D_8009C3F1[5] = D_8009C102;
-            D_8009C3F1[6] = D_8009BCEC;
+            D_8009C3F1[6] = g_AbilityFlags;
             MENU_APPLY_PRESET();
             /* Single-pass blocks separate the stores and preset loads.
              * Reuse v0 and v1 for the new pair after updating the flags. */
@@ -211,24 +211,24 @@
                 D_8009C100[0] = 9;
                 D_8009C101 = 9;
                 D_8009C102 = 9;
-                D_8009C61B = 3;
+                g_EquippedPants = 3;
             } while (0);
             {
-                register u32 flags __asm__("$2") = D_8009BCEC;
+                register u32 flags __asm__("$2") = g_AbilityFlags;
                 register s32 max __asm__("$3") = 60;
                 D_8009C104[0] = max;
                 D_8009C104[1] = max;
                 D_8009C104[2] = max;
                 do {
-                    max = D_8009BCF8;
+                    max = g_PlayerOutfit;
                     flags |= 0x40;
                     max <<= 2;
-                    D_8009BCEC = flags;
+                    g_AbilityFlags = flags;
                 } while (0);
                 do {
-                    max = *(u16 *)((u8 *)D_8007D5BC + max);
-                    flags = D_8007D5BC[3][1];
-                    D_800A545C = flags;
+                    max = *(u16 *)((u8 *)g_PlayerClutTable + max);
+                    flags = g_PlayerClutTable[3][1];
+                    g_PlayerClut2 = flags;
                 } while (0);
                 *flag = 1;
                 g_Player.clut = max;
@@ -243,20 +243,20 @@
         return 5;
     }
     case ITEM_JEWEL_OF_FIRE: {
-        u8 *active = &D_8009BCF8;
+        u8 *active = &g_PlayerOutfit;
         if (*active == 1) {
             *active = 0;
             if (D_8009C26E || D_8009C36E) {
-                g_Player.clut = D_8007D5BC[4][0];
-                D_800A545C = D_8007D5BC[4][1];
+                g_Player.clut = g_PlayerClutTable[4][0];
+                g_PlayerClut2 = g_PlayerClutTable[4][1];
             } else {
                 /* Keep the base in v1 and the first value in a0. Indexing from
                  * column two keeps the base first in the address addition. */
-                register u16 (*table)[2] __asm__("$3") = D_8007D5BC;
+                register u16 (*table)[2] __asm__("$3") = g_PlayerClutTable;
                 register u16 value __asm__("$4") = table[0][0];
                 u16 *col = (u16 *)table + 1;
                 g_Player.clut = value;
-                D_800A545C = col[D_8009C61B * 2];
+                g_PlayerClut2 = col[g_EquippedPants * 2];
             }
             D_800A5464 = 0;
             D_800B07CC[0] = 0;
@@ -264,11 +264,11 @@
         }
         *active = 1;
         if (D_8009C26E || D_8009C36E) {
-            g_Player.clut = D_8007D5BC[4][0];
-            D_800A545C = D_8007D5BC[4][1];
+            g_Player.clut = g_PlayerClutTable[4][0];
+            g_PlayerClut2 = g_PlayerClutTable[4][1];
         } else {
-            g_Player.clut = D_8007D5BC[1][0];
-            D_800A545C = D_8007D5BE[D_8009C61B][0];
+            g_Player.clut = g_PlayerClutTable[1][0];
+            g_PlayerClut2 = D_8007D5BE[g_EquippedPants][0];
         }
         D_8009C104[3] = 60;
         D_800B07D0[0] = 6;
@@ -279,9 +279,9 @@
         D_800B07CC[0] = 0;
         D_800B07CC[1] = 0;
         D_800B07CC[2] = 0;
-        D_800A539C = 1;
-        D_800A539D = 48;
-        D_800A539E = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 48;
+        g_PlayerSubstate2 = 0;
         D_800A546B = item;
         Sound_PlayGetChannel(25);
         return 1;
@@ -290,20 +290,20 @@
         /* Keep duration in v0 and the reused enable value in v1. */
         register s32 enabled __asm__("$3");
         register s32 duration __asm__("$2");
-        u8 *active = &D_8009BCF8;
+        u8 *active = &g_PlayerOutfit;
         if (*active == 2) {
             *active = 0;
             if (D_8009C26E || D_8009C36E) {
-                g_Player.clut = D_8007D5BC[4][0];
-                D_800A545C = D_8007D5BC[4][1];
+                g_Player.clut = g_PlayerClutTable[4][0];
+                g_PlayerClut2 = g_PlayerClutTable[4][1];
             } else {
                 /* Keep the base in v1 and the first value in a0. Indexing from
                  * column two keeps the base first in the address addition. */
-                register u16 (*table)[2] __asm__("$3") = D_8007D5BC;
+                register u16 (*table)[2] __asm__("$3") = g_PlayerClutTable;
                 register u16 value __asm__("$4") = table[0][0];
                 u16 *col = (u16 *)table + 1;
                 g_Player.clut = value;
-                D_800A545C = col[D_8009C61B * 2];
+                g_PlayerClut2 = col[g_EquippedPants * 2];
             }
             D_800A5464 = 0;
             D_800B07CC[2] = 0;
@@ -311,11 +311,11 @@
         }
         *active = 2;
         if (D_8009C26E || D_8009C36E) {
-            g_Player.clut = D_8007D5BC[4][0];
-            D_800A545C = D_8007D5BC[4][1];
+            g_Player.clut = g_PlayerClutTable[4][0];
+            g_PlayerClut2 = g_PlayerClutTable[4][1];
         } else {
-            g_Player.clut = D_8007D5BC[2][0];
-            D_800A545C = D_8007D5BE[D_8009C61B][0];
+            g_Player.clut = g_PlayerClutTable[2][0];
+            g_PlayerClut2 = D_8007D5BE[g_EquippedPants][0];
         }
         duration = 60;
         enabled = 1;
@@ -325,9 +325,9 @@
         D_800B07CC[0] = 0;
         D_800B07CC[1] = 0;
         D_800B07CC[2] = 0;
-        D_800A539C = enabled;
-        D_800A539D = 48;
-        D_800A539E = 0;
+        g_PlayerState = enabled;
+        g_PlayerSubstate = 48;
+        g_PlayerSubstate2 = 0;
         D_800A546B = item;
         Sound_PlayGetChannel(25);
         return 1;
@@ -336,20 +336,20 @@
         /* Keep duration in v0 and the reused enable value in v1. */
         register s32 enabled __asm__("$3");
         register s32 duration __asm__("$2");
-        u8 *active = &D_8009BCF8;
+        u8 *active = &g_PlayerOutfit;
         if (*active == 3) {
             *active = 0;
             if (D_8009C26E || D_8009C36E) {
-                g_Player.clut = D_8007D5BC[4][0];
-                D_800A545C = D_8007D5BC[4][1];
+                g_Player.clut = g_PlayerClutTable[4][0];
+                g_PlayerClut2 = g_PlayerClutTable[4][1];
             } else {
                 /* Keep the base in v1 and the first value in a0. Indexing from
                  * column two keeps the base first in the address addition. */
-                register u16 (*table)[2] __asm__("$3") = D_8007D5BC;
+                register u16 (*table)[2] __asm__("$3") = g_PlayerClutTable;
                 register u16 value __asm__("$4") = table[0][0];
                 u16 *col = (u16 *)table + 1;
                 g_Player.clut = value;
-                D_800A545C = col[D_8009C61B * 2];
+                g_PlayerClut2 = col[g_EquippedPants * 2];
             }
             D_800A5464 = 0;
             D_800B07CC[1] = 0;
@@ -357,11 +357,11 @@
         }
         *active = 3;
         if (D_8009C26E || D_8009C36E) {
-            g_Player.clut = D_8007D5BC[4][0];
-            D_800A545C = D_8007D5BC[4][1];
+            g_Player.clut = g_PlayerClutTable[4][0];
+            g_PlayerClut2 = g_PlayerClutTable[4][1];
         } else {
-            g_Player.clut = D_8007D5BC[3][0];
-            D_800A545C = D_8007D5BE[D_8009C61B][0];
+            g_Player.clut = g_PlayerClutTable[3][0];
+            g_PlayerClut2 = D_8007D5BE[g_EquippedPants][0];
         }
         duration = 60;
         enabled = 1;
@@ -371,114 +371,114 @@
         D_800B07CC[0] = 0;
         D_800B07CC[1] = 0;
         D_800B07CC[2] = 0;
-        D_800A539C = enabled;
-        D_800A539D = 48;
-        D_800A539E = 0;
+        g_PlayerState = enabled;
+        g_PlayerSubstate = 48;
+        g_PlayerSubstate2 = 0;
         D_800A546B = item;
         Sound_PlayGetChannel(25);
         return 1;
     }
     case ITEM_BLACKJACK: {
-        D_8009C61A = 0;
+        g_EquippedWeapon = 0;
         Archive_LoadEntry(0);
-        D_800A539C = 1;
-        D_800A539D = 48;
-        D_800A539E = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 48;
+        g_PlayerSubstate2 = 0;
         Sound_PlayGetChannel(25);
         return 1;
     }
     case ITEM_GRAPPLE: {
-        D_8009C61A = 8;
+        g_EquippedWeapon = 8;
         Archive_LoadEntry(1);
-        D_800A539C = 1;
-        D_800A539D = 48;
-        D_800A539E = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 48;
+        g_PlayerSubstate2 = 0;
         Sound_PlayGetChannel(25);
         return 1;
     }
     case ITEM_GRAPPLEJACK: {
-        D_8009C61A = 9;
+        g_EquippedWeapon = 9;
         Archive_LoadEntry(2);
-        D_800A539C = 1;
-        D_800A539D = 48;
-        D_800A539E = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 48;
+        g_PlayerSubstate2 = 0;
         Sound_PlayGetChannel(25);
         return 1;
     }
     case ITEM_WOOD_BOOMERANG: {
-        D_8009C61A = 5;
-        D_800A539C = 1;
-        D_800A539D = 48;
-        D_800A539E = 0;
+        g_EquippedWeapon = 5;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 48;
+        g_PlayerSubstate2 = 0;
         Sound_PlayGetChannel(25);
         return 1;
     }
     case ITEM_STONE_BOOMERANG: {
-        D_8009C61A = 6;
-        D_800A539C = 1;
-        D_800A539D = 48;
-        D_800A539E = 0;
+        g_EquippedWeapon = 6;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 48;
+        g_PlayerSubstate2 = 0;
         Sound_PlayGetChannel(25);
         return 1;
     }
     case ITEM_IRON_BOOMERANG: {
-        D_8009C61A = 7;
-        D_800A539C = 1;
-        D_800A539D = 48;
-        D_800A539E = 0;
+        g_EquippedWeapon = 7;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 48;
+        g_PlayerSubstate2 = 0;
         Sound_PlayGetChannel(25);
         return 1;
     }
     case ITEM_100_YEAR_OLD_BELL: {
-        D_8009C0FC = 0;
-        D_8009C0FE = 3;
-        D_8009C108 = 0;
-        D_8009C618 = 3;
-        D_800A539C = 1;
-        D_800A539D = 48;
-        D_800A539E = 0;
+        g_NextStage = 0;
+        g_NextArea = 3;
+        g_NextEntry = 0;
+        g_PlayerControlMode = 3;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 48;
+        g_PlayerSubstate2 = 0;
         g_Player.active = 3;
-        D_8009BCA8 = 1;
-        D_8009BCA9 = item;
+        g_ItemUseActive = 1;
+        g_ActiveItemId = item;
         return 1;
     }
     case ITEM_1000_YEAR_OLD_BELL: {
-        D_8009C0FC = 4;
-        D_8009C0FE = 15;
-        D_8009C108 = 0;
-        D_8009C618 = 3;
-        D_800A539C = 1;
-        D_800A539D = 48;
-        D_800A539E = 0;
+        g_NextStage = 4;
+        g_NextArea = 15;
+        g_NextEntry = 0;
+        g_PlayerControlMode = 3;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 48;
+        g_PlayerSubstate2 = 0;
         g_Player.active = 3;
-        D_8009BCA8 = 1;
-        D_8009BCA9 = item;
+        g_ItemUseActive = 1;
+        g_ActiveItemId = item;
         return 1;
     }
     case ITEM_10000_YEAR_OLD_BELL: {
-        D_8009C0FC = 10;
-        D_8009C0FE = 8;
-        D_8009C108 = 0;
-        D_8009C618 = 3;
-        D_800A539C = 1;
-        D_800A539D = 48;
-        D_800A539E = 0;
+        g_NextStage = 10;
+        g_NextArea = 8;
+        g_NextEntry = 0;
+        g_PlayerControlMode = 3;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 48;
+        g_PlayerSubstate2 = 0;
         g_Player.active = 3;
-        D_8009BCA8 = 1;
-        D_8009BCA9 = item;
+        g_ItemUseActive = 1;
+        g_ActiveItemId = item;
         return 1;
     }
     case ITEM_MILLION_YEAR_OLD_BELL: {
-        D_8009C0FC = 2;
-        D_8009C0FE = 4;
-        D_8009C108 = 0;
-        D_8009C618 = 3;
-        D_800A539C = 1;
-        D_800A539D = 48;
-        D_800A539E = 0;
+        g_NextStage = 2;
+        g_NextArea = 4;
+        g_NextEntry = 0;
+        g_PlayerControlMode = 3;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 48;
+        g_PlayerSubstate2 = 0;
         g_Player.active = 3;
-        D_8009BCA8 = 1;
-        D_8009BCA9 = item;
+        g_ItemUseActive = 1;
+        g_ActiveItemId = item;
         return 1;
     }
     case ITEM_TELESCOPE: {
@@ -508,19 +508,19 @@
     case ITEM_BLUE_CANDY: {
         health = &g_PlayerHealth;
         *health += 4;
-        if (*health > D_8009BCD9) {
-            *health = D_8009BCD9;
+        if (*health > g_MaxHealth) {
+            *health = g_MaxHealth;
         }
         D_800A5432 = *health;
-        D_8009BCD8 = *health;
+        g_HudHealth = *health;
         Inventory_Remove(item, 1);
         return 1;
     }
     case ITEM_YANS_LUNCH_BOX: {
         D_8009C27B = 0;
-        g_PlayerHealth = D_8009BCD9;
+        g_PlayerHealth = g_MaxHealth;
         D_800A5432 = g_PlayerHealth;
-        D_8009BCD8 = g_PlayerHealth;
+        g_HudHealth = g_PlayerHealth;
         Inventory_Remove(item, 1);
         return 1;
     }
@@ -533,11 +533,11 @@
     case ITEM_GREEN_CANDY: {
         health = &g_PlayerHealth;
         *health += 8;
-        if (*health > D_8009BCD9) {
-            *health = D_8009BCD9;
+        if (*health > g_MaxHealth) {
+            *health = g_MaxHealth;
         }
         D_800A5432 = *health;
-        D_8009BCD8 = *health;
+        g_HudHealth = *health;
         Inventory_Remove(item, 1);
         return 1;
     }
@@ -548,9 +548,9 @@
         /* fall through */
     }
     case ITEM_BLACK_CANDY: {
-        g_PlayerHealth = D_8009BCD9;
+        g_PlayerHealth = g_MaxHealth;
         D_800A5432 = g_PlayerHealth;
-        D_8009BCD8 = g_PlayerHealth;
+        g_HudHealth = g_PlayerHealth;
         Inventory_Remove(item, 1);
         return 1;
     }
@@ -563,7 +563,7 @@
     }
     default: {
         if (item == 3 && !g_Stage) {
-            D_8009BCA7 = 1;
+            g_InputLocked = 1;
         }
         switch (item) {
         case ITEM_HEALING_HERBS:
@@ -591,10 +591,10 @@
     }
     }
     if (item != ITEM_SEASHELL_NECKLACE) {
-        D_800A539C = 1;
-        D_800A539D = 48;
-        D_800A539E = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 48;
+        g_PlayerSubstate2 = 0;
     }
-    D_8009BCA8 = 1;
-    D_8009BCA9 = item;
+    g_ItemUseActive = 1;
+    g_ActiveItemId = item;
     return 1;

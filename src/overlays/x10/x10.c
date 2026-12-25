@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern void (*D_8007C59C[])(Obj *);
-extern u8 D_8009C3E0, D_8009BCA6;
+extern u8 D_8009C3E0, g_HudHidden;
 
 /* Run the current area callback and select an exit from the camera and player state. */
 void x10_AreaExits(Obj *obj) {
@@ -10,7 +10,7 @@ void x10_AreaExits(Obj *obj) {
 
     switch (state) {
     case 0: {
-        u8 *flag = &D_8009C10A;
+        u8 *flag = &g_TransitionActive;
 
         if (*flag) {
             if (Player_DecaySpeed24((u8 *)obj) & Player_DecayOffset20AndClear((u8 *)obj)) {
@@ -23,7 +23,7 @@ void x10_AreaExits(Obj *obj) {
         break;
     }
     case 1:
-        if (D_8009BCA2) {
+        if (g_GameplayActive) {
             obj->substate = state + 1;
         }
         Camera_TrackPlayerX((u8 *)obj);
@@ -74,24 +74,24 @@ void x10_AreaExits(Obj *obj) {
                     }
 #endif
                 }
-            } else if (D_8009C62B & 0x40) {
+            } else if (g_EvilPigsDefeated & 0x40) {
                 if (sp_CameraX >= 1159 && sp_CameraY >= -369) {
                     Event_TryStart((u8 *)obj, 1, 2);
                 }
             } else if (sp_CameraX > 1100) {
-                D_800A53D8[1] = 1100;
+                g_PlayerXRef[1] = 1100;
             }
             break;
         case 2:
         case 6:
             if (sp_CameraX <= 128 && sp_CameraY >= -64 && Event_TryStart((u8 *)obj, 1, 0)) {
-                D_8009BCA6 = 1;
+                g_HudHidden = 1;
             }
             break;
         case 3:
         case 7:
             if ((u32)((u16)sp_CameraX - 1343) < 64) {
-                if (D_8009C62B & 0x40) {
+                if (g_EvilPigsDefeated & 0x40) {
                     if ((u16)(sp_CameraY + 914) < 30) {
                         Event_TryStart((u8 *)obj, 1, 1);
                         break;
@@ -113,7 +113,7 @@ void x10_AreaExits(Obj *obj) {
             break;
         case 8:
             if (sp_CameraX < 58 && sp_CameraY >= -59) {
-                if (D_8009C62B & 0x40) {
+                if (g_EvilPigsDefeated & 0x40) {
                     Event_TryStart((u8 *)obj, 1, 1);
                 } else {
                     Event_TryStart((u8 *)obj, 1, 0);

@@ -14,7 +14,7 @@ void x10_ProjectSpriteAreaSpecificParallax(Obj *obj) {
         obj->y.h.i += 32;
 #endif
         if (obj->subtype == 99) {
-            if (D_8009C62B & 0x40) {
+            if (g_EvilPigsDefeated & 0x40) {
                 obj->state = 3;
                 break;
             }
@@ -36,7 +36,7 @@ void x10_ProjectSpriteAreaSpecificParallax(Obj *obj) {
         if (obj->subtype == 99) {
             Anim_Tick(obj);
         }
-        x = obj->originX - sp_ViewLeft + (D_800A38DC >> 8) * 4;
+        x = obj->originX - sp_ViewLeft + (g_CamScrollMode >> 8) * 4;
 #ifdef VERSION_EU
         y = obj->originY - D_1F80017A[6] - (D_800A38D8 >> 8) * 8;
 #else
@@ -147,18 +147,18 @@ void x10_StartFlightUpdateContactMotion(Obj *obj) {
     switch (obj->substate2) {
     case 0:
 #ifdef VERSION_JP
-        D_8009C650 = *(Obj **)((u8 *)obj + 0xD4);
+        g_HeldObj = *(Obj **)((u8 *)obj + 0xD4);
 #else
-        D_8009C650 = *(Obj **)obj->padE4;
+        g_HeldObj = *(Obj **)obj->padE4;
 #endif
         if (obj->actionId >= 2) {
-            if (D_8009C650->type == 0x3A) {
+            if (g_HeldObj->type == 0x3A) {
                 child = PoolEC_Alloc();
                 if (child) {
                     child->active = 1;
                     child->type = 1;
                     child->subtype = 12;
-                    D_8009C650->state = 3;
+                    g_HeldObj->state = 3;
                 }
                 /* The original assumes a free slot for the remaining writes. */
                 child->dirFlags = obj->dirFlags & 1;
@@ -190,14 +190,14 @@ void x10_StartFlightUpdateContactMotion(Obj *obj) {
         obj->rot = 0;
         obj->slopeAngle = 0;
         obj->unkB6 = 0;
-        D_8009B698[8] = 1;
-        *(s16 *)(D_8009B698 + 0x2C) = 4;
-        *(s16 *)(D_8009B698 + 0x20) = 0;
-        D_8009B698[5] = 0;
+        g_PlayerWork[8] = 1;
+        *(s16 *)(g_PlayerWork + 0x2C) = 4;
+        *(s16 *)(g_PlayerWork + 0x20) = 0;
+        g_PlayerWork[5] = 0;
         obj->actionId = 0;
         common_SetAnimFromStatus(obj);
         Anim_ReloadCountdown(obj);
-        *(s16 *)(D_8009B698 + 0x2E) = *(s16 *)(D_8009B698 + 0x2C);
+        *(s16 *)(g_PlayerWork + 0x2E) = *(s16 *)(g_PlayerWork + 0x2C);
         Sound_Play(2, 4);
         obj->substate2++;
         /* fall through */
@@ -241,11 +241,11 @@ void x10_StartFlightUpdateContactMotion(Obj *obj) {
         }
         if (sp_PadPressed & sp_BtnCancel) {
             obj->padC3 = 0;
-            if (((s8 *)obj)[0xD3] < D_8007D5D0[D_8009C61A] &&
-                D_8009C619 != 1 && D_8009C619 != 2 &&
-                !D_8009B698[0] && !obj->padBF[1] && obj->actionId != 2) {
-                D_8009B698[8] = 1;
-                D_8009B698[7] = obj->dirFlags;
+            if (((s8 *)obj)[0xD3] < D_8007D5D0[g_EquippedWeapon] &&
+                g_MushroomEffect != 1 && g_MushroomEffect != 2 &&
+                !g_PlayerWork[0] && !obj->padBF[1] && obj->actionId != 2) {
+                g_PlayerWork[8] = 1;
+                g_PlayerWork[7] = obj->dirFlags;
                 speed = obj->moveSpeed;
                 if (speed < 0) {
                     obj->moveSpeed = obj->dirFlags & 1 ? speed : -speed;
@@ -258,7 +258,7 @@ void x10_StartFlightUpdateContactMotion(Obj *obj) {
         }
 #else
         if (sp_PadPressed & sp_BtnCancel) {
-            switch (D_8009BCF8) {
+            switch (g_PlayerOutfit) {
             case 1:
                 if (obj->unkCC == 1) {
                     Actor_SpawnGroups(0);
@@ -271,11 +271,11 @@ void x10_StartFlightUpdateContactMotion(Obj *obj) {
                 break;
             default:
                 obj->padC3 = 0;
-                if (obj->unkE3 < D_8007D5D0[D_8009C61A] &&
-                    D_8009C619 != 1 && D_8009C619 != 2 &&
-                    !D_8009B698[0] && !obj->padBF[1] && obj->actionId != 2) {
-                    D_8009B698[8] = 1;
-                    D_8009B698[7] = obj->dirFlags;
+                if (obj->unkE3 < D_8007D5D0[g_EquippedWeapon] &&
+                    g_MushroomEffect != 1 && g_MushroomEffect != 2 &&
+                    !g_PlayerWork[0] && !obj->padBF[1] && obj->actionId != 2) {
+                    g_PlayerWork[8] = 1;
+                    g_PlayerWork[7] = obj->dirFlags;
                     speed = obj->moveSpeed;
                     if (speed < 0) {
                         obj->moveSpeed = obj->dirFlags & 1 ? speed : -speed;
@@ -307,7 +307,7 @@ void x10_UpdateFlightCheckingContactVert(Obj *obj) {
         obj->rot = 0;
         obj->slopeAngle = 0;
         obj->unkB6 = 0;
-        *(s16 *)(D_8009B698 + 0x20) = 0;
+        *(s16 *)(g_PlayerWork + 0x20) = 0;
         Sound_Play(2, 4);
         obj->substate2++;
         /* fall through */
@@ -325,11 +325,11 @@ void x10_UpdateFlightCheckingContactVert(Obj *obj) {
         common_UpdateHorizSpeed(obj);
         if (obj->actionId == 2) {
 #ifdef VERSION_JP
-            D_8009C650 = *(Obj **)((u8 *)obj + 0xD4);
+            g_HeldObj = *(Obj **)((u8 *)obj + 0xD4);
 #else
-            D_8009C650 = *(Obj **)obj->padE4;
+            g_HeldObj = *(Obj **)obj->padE4;
 #endif
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
             obj->unkA5 = 0;
             obj->substate = 14;
             obj->substate2 = 0;
@@ -337,7 +337,7 @@ void x10_UpdateFlightCheckingContactVert(Obj *obj) {
         }
         Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16);
         if (Coll_ClampOrProbeCeiling(obj)) {
-            D_8009B698[7] = obj->dirFlags;
+            g_PlayerWork[7] = obj->dirFlags;
             obj->actionId = 1;
             obj->groundState = 2;
             obj->timer = 10;
@@ -346,15 +346,15 @@ void x10_UpdateFlightCheckingContactVert(Obj *obj) {
             obj->substate2 = 3;
         }
         if (obj->velY2 > 0) {
-            D_8009B698[7] = obj->dirFlags;
+            g_PlayerWork[7] = obj->dirFlags;
             obj->groundState = 2;
             obj->actionId = 1;
             obj->timer = 10;
             obj->substate = 4;
             obj->substate2 = 3;
-        } else if (!D_8009B698[0]) {
+        } else if (!g_PlayerWork[0]) {
             if (!obj->unkC6) {
-                obj->dirFlags = (s8)D_8009B698[7];
+                obj->dirFlags = (s8)g_PlayerWork[7];
                 common_SetHudAnimIfChanged(obj, 4);
                 obj->wallFlags = 0;
                 obj->timer = 0;
@@ -364,7 +364,7 @@ void x10_UpdateFlightCheckingContactVert(Obj *obj) {
                 obj->substate = 2;
             }
         } else if (obj->padC8[0]) {
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
             obj->actionId = 0;
             obj->unkA7 = 0;
             obj->groundState = 0;
@@ -395,10 +395,10 @@ void x10_ResetLinkedStateUpdateObjs(Obj *obj) {
         obj->pad9F[2] = 0;
         obj->slopeAngle = 0;
         obj->unkB6 = 0;
-        D_8009B698[0] = 2;
-        *(u16 *)(D_8009B698 + 0x2E) = 0xFFFF;
-        *(u16 *)(D_8009B698 + 0x28) = 0xFFFF;
-        *(u16 *)(D_8009B698 + 0x2A) = 0xFFFF;
+        g_PlayerWork[0] = 2;
+        *(u16 *)(g_PlayerWork + 0x2E) = 0xFFFF;
+        *(u16 *)(g_PlayerWork + 0x28) = 0xFFFF;
+        *(u16 *)(g_PlayerWork + 0x2A) = 0xFFFF;
         obj->substate2 = 2;
         break;
     case 2:
@@ -411,11 +411,11 @@ void x10_ResetLinkedStateUpdateObjs(Obj *obj) {
         obj->velY2 += 64;
         if (obj->actionId == 2) {
 #ifdef VERSION_JP
-            D_8009C650 = *(Obj **)((u8 *)obj + 0xD4);
+            g_HeldObj = *(Obj **)((u8 *)obj + 0xD4);
 #else
-            D_8009C650 = *(Obj **)obj->padE4;
+            g_HeldObj = *(Obj **)obj->padE4;
 #endif
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
             obj->unkA5 = 0;
             obj->substate = 14;
             obj->substate2 = 0;
@@ -435,7 +435,7 @@ void x10_ResetLinkedStateUpdateObjs(Obj *obj) {
             obj->substate = 4;
             obj->substate2 = 3;
         }
-        if (!D_8009B698[0]) {
+        if (!g_PlayerWork[0]) {
             if (!obj->unkC6) {
                 obj->actionId = 0;
                 common_SetHudAnimIfChanged(obj, 4);
@@ -448,7 +448,7 @@ void x10_ResetLinkedStateUpdateObjs(Obj *obj) {
                 obj->substate2 = 2;
             }
         } else if (obj->padC8[0]) {
-            D_8009B698[8] = 0;
+            g_PlayerWork[8] = 0;
             obj->actionId = 0;
             obj->unkA7 = 0;
             obj->groundState = 0;
@@ -459,15 +459,15 @@ void x10_ResetLinkedStateUpdateObjs(Obj *obj) {
     }
 }
 
-extern Obj *D_8009E454;
+extern Obj *g_LinkedObj;
 
 /* Position the object at its rotated offset from the reference object. */
 void x10_PlaceAtRotatedOffset(Obj *obj) {
-    s32 angle = ((u32)D_8009E454->rot + 0x400) & 0xFFF;
+    s32 angle = ((u32)g_LinkedObj->rot + 0x400) & 0xFFF;
     s32 x = (rcos(angle) * (s16)obj->unkBA) >> 12;
     s32 sine = rsin(angle);
     s32 y = sine * (s16)obj->unkBA;
-    Obj *reference = D_8009E454;
+    Obj *reference = g_LinkedObj;
 
     obj->xRef->h.i = (u16)reference->xRef->h.i + x + (u16)obj->unkB8 + reference->originX;
     obj->y.h.i = (u16)reference->y.h.i + (y >> 12);
@@ -481,17 +481,17 @@ void x10_OnBtnPressResetMotion(Obj *obj) {
 
     if (!(sp_PadPressed & sp_BtnJump)) return;
 #ifndef VERSION_JP
-    D_8009C618 = 0;
+    g_PlayerControlMode = 0;
 #endif
     obj->padA8[1] = 0;
-    if (D_8009C61A - 5 < 3) D_8009E454->active = 1;
+    if (g_EquippedWeapon - 5 < 3) g_LinkedObj->active = 1;
     obj->groundState = 1;
     obj->timer = 10;
     obj->velX = 0;
     obj->velY = 0;
     obj->velX2 = 0;
     obj->velY2 = 0;
-    first = D_8009E454->child;
+    first = g_LinkedObj->child;
     /* A back edge keeps the class assignment inside the linked-list walk. */
     if (first) {
         child = first;
@@ -509,10 +509,10 @@ next:
     x = pos->h.i;
     /* Finish the position update before testing the button configuration. */
     *(volatile s16 *)&pos->h.i = (obj->dirFlags & 1) ? x + 16 : x - 16;
-    if ((D_8009BCEC & 0x40) && (g_PadHeld[0] & sp_BtnConfirm)) {
+    if ((g_AbilityFlags & 0x40) && (g_PadHeld[0] & sp_BtnConfirm)) {
         obj->unkA7 = 1;
     }
-    D_8009B698[4] = 0;
+    g_PlayerWork[4] = 0;
     obj->substate = 2;
     obj->substate2 = 0;
 }

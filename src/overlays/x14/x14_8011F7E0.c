@@ -1,6 +1,6 @@
 #include "x14.h"
 
-extern u8 D_8009BCA6;
+extern u8 g_HudHidden;
 
 /* Spawn type 0x4F and reset the animation state when the timer expires. */
 void x14_AttackBossAimedShot(Obj *obj) {
@@ -10,10 +10,10 @@ void x14_AttackBossAimedShot(Obj *obj) {
     case 0:
         obj->active = 2;
 #ifndef VERSION_JP
-        D_8009C618 = 0;
+        g_PlayerControlMode = 0;
 #endif
-        D_8009BCA6 = 1;
-        D_8009BCAA = 1;
+        g_HudHidden = 1;
+        g_EventLocked = 1;
         x14_LoadAnimFourBoundingValues(obj, 20);
         obj->substate3++;
         x14_PlayAreaSound();
@@ -119,7 +119,7 @@ void x14_CarryRotPlayerReleaseOn(Obj *obj) {
         obj->timer2 = 0;
         break;
     case 1:
-        if (D_8009BCAA == 1) {
+        if (g_EventLocked == 1) {
             Obj_DispatchIfVisible(obj);
             break;
         }
@@ -255,7 +255,7 @@ void x14_CarryRotPlayerReleaseOn(Obj *obj) {
         }
         break;
     case 2:
-        if (D_8009BCAA == 1) {
+        if (g_EventLocked == 1) {
             Obj_DispatchIfVisible(obj);
             break;
         }
@@ -467,8 +467,8 @@ void x14_StartCamAccelSpinGround(Obj *obj) {
         }
         break;
     case 1:
-        dx = (obj->velX * D_8007DB88[obj->originZ]) >> 12;
-        dy = (obj->velX * D_8007D788[obj->originZ]) >> 12;
+        dx = (obj->velX * g_CosTable256[obj->originZ]) >> 12;
+        dy = (obj->velX * g_SinTable256[obj->originZ]) >> 12;
         obj->xRef->w += dx << 8;
         obj->y.w += dy << 8;
         obj->velX += 32;
@@ -583,7 +583,7 @@ void x14_SelectModelBoundsFallingObj(Obj *obj) {
         obj->state++;
         break;
     case 1:
-        if (D_8009BCAA == 1) {
+        if (g_EventLocked == 1) {
             Obj_DispatchIfVisible(obj);
         } else if (!obj->subtype) {
             Obj_DispatchIfVisible(obj);
@@ -742,7 +742,7 @@ void x14_MoveAlongFixedAngle(Obj *obj) {
         obj->substate++;
         break;
     case 1:
-        dx = (obj->velX * D_8007DB88[obj->originZ]) >> 12;
+        dx = (obj->velX * g_CosTable256[obj->originZ]) >> 12;
         dy = (obj->velX * g_SinTable[obj->originZ]) >> 12;
         obj->xRef->w += dx << 8;
         obj->y.w += dy << 8;
@@ -846,13 +846,13 @@ void x14_SplitInSix(Obj *obj) {
         Obj_DispatchIfVisible(obj);
         break;
     case 1:
-        if (D_8009BCAA == 1) {
+        if (g_EventLocked == 1) {
             Obj_DispatchIfVisible(obj);
             break;
         }
         Anim_Tick(obj);
-        dx = (obj->velX * D_8007DB88[obj->originZ]) >> 12;
-        dy = (obj->velX * D_8007D788[obj->originZ]) >> 12;
+        dx = (obj->velX * g_CosTable256[obj->originZ]) >> 12;
+        dy = (obj->velX * g_SinTable256[obj->originZ]) >> 12;
         obj->xRef->w += dx << 8;
         obj->y.w += dy << 8;
         if ((sp_FrameCount + sp_LoopIdx) & 1) {

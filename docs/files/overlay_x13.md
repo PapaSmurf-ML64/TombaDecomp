@@ -47,7 +47,7 @@ Refresh an older checkout with `python3 tools/sync_overlay_src.py x13`.
 ## Coordinate clamps
 
 `x13_ClampPlayerCoords` copies the full player X word from the buffer
-pointed to by `D_800A53D8` into the buffer pointed to by object
+pointed to by `g_PlayerXRef` into the buffer pointed to by object
 offset `0x34`. It then compares the signed integer half of the
 copy against the upper bound at object offset `0x2E` and the
 lower bound at `0x2C`, in that order. If a bound is exceeded,
@@ -73,11 +73,11 @@ state values return.
 
 | State | Update |
 |---|---|
-| 0 | With `D_8009C10A` set, run `Player_DecaySpeed24` and `Player_DecayOffset20AndClear` and clear the flag if their results share a set bit. With the flag clear, clear object byte 3 and advance the state. |
-| 1 | Advance if `D_8009BCA2` is nonzero. Call `Camera_TrackPlayerX`, `Camera_TrackPlayerY`, `Obj_CopyPlayerCoordHi`, then `Player_MovementDispatch` on the object. Clear halfword `D_8009BCEA`. |
+| 0 | With `g_TransitionActive` set, run `Player_DecaySpeed24` and `Player_DecayOffset20AndClear` and clear the flag if their results share a set bit. With the flag clear, clear object byte 3 and advance the state. |
+| 1 | Advance if `g_GameplayActive` is nonzero. Call `Camera_TrackPlayerX`, `Camera_TrackPlayerY`, `Obj_CopyPlayerCoordHi`, then `Player_MovementDispatch` on the object. Clear halfword `g_AreaEntry`. |
 | 2 | Call the handler selected by object byte 3 from `D_8007C59C`. If `D_800A543A` equals 2, call `Player_ApproachAxisBy3(160)`. If the signed halfword at `0x1F800172` is then at least 80, set player bytes 1, 4, 5, and 6 to 0, 5, `0x41`, and 0, and advance the object state. |
 | 3 | Load 45 into the object timer at `0x48`, clear `D_800A5416`, and advance. |
-| 4 | Decrement the timer. When it becomes −1, set destination halfwords `D_8009C0FC`, `D_8009C0FE`, and `D_8009C108` to 1, 4, and 4. Clear `D_8009BCA4`, set `D_8009BCDD` to 3, and advance. Run the state-5 update on every state-4 call. |
+| 4 | Decrement the timer. When it becomes −1, set destination halfwords `g_NextStage`, `g_NextArea`, and `g_NextEntry` to 1, 4, and 4. Clear `D_8009BCA4`, set `D_8009BCDD` to 3, and advance. Run the state-5 update on every state-4 call. |
 | 5 | Add `0x20` to the signed halfword at `D_800A5416`, limiting the result to `0x500`. Add the result times 256 to `sp_CamPosY32`. If `D_8009BCDD` equals 1, set task halfwords `0x4C` and `0x4E` to 7 and 0. |
 
 ## Player and object motion sequence
@@ -95,7 +95,7 @@ shared return path.
 | 3 | Add half an integer unit to the player's 16.16 Y word. Test `Coll_ProbeSideA(player, x, y + 20)`. A nonzero low halfword result advances the substate and calls `Anim_SetFromTableA8(obj, 0)`. |
 | 4 | Reload the object timer to 30, set player halfword `0x2E` to 1, and call `common_SetHudAnimAndLatch(player, 1, 0)`. Advance, clear `D_8009C361`, and set object byte 0 to 2. |
 | 5 | Call `Anim_Tick(player)`, decrement the player's integer X by one, and decrement the timer. On −1, reload 30, advance, set player halfword `0x2E` to 1, and call `common_SetHudAnimAndLatch(player, 0, 0)`. |
-| 6 | Decrement the timer. On −1, advance, clear `D_8009C618`, and set player bytes 4–6 to 5, `0x65`, and 0. |
+| 6 | Decrement the timer. On −1, advance, clear `g_PlayerControlMode`, and set player bytes 4–6 to 5, `0x65`, and 0. |
 | 7 | Set object byte 4 to 3 when `D_8009BCDD` equals 1. |
 
 ## Local record and sprite lifecycle
@@ -110,10 +110,10 @@ the activation flag after both width stores.
 
 `x13_SetUpItemSubtypeUpdate` dispatches on object byte 4 using a switch.
 State 0 selects setup by
-object byte 3. Subtype 0 waits when `D_8009BCA8` is
-nonzero and `D_8009BCA9` differs from `0x7E`. When both
+object byte 3. Subtype 0 waits when `g_ItemUseActive` is
+nonzero and `g_ActiveItemId` differs from `0x7E`. When both
 the flag and expected value are present, it clears
-`D_8009BCA8` and selects graphics parameters by stage.
+`g_ItemUseActive` and selects graphics parameters by stage.
 Subtype 1 uses its own graphics setup. In state 1 the
 routine calls `Obj_DispatchIfVisible(obj)` and calls
 `Anim_Tick(obj)` only when the first call returns nonzero.
@@ -175,9 +175,9 @@ advances the record.
 
 | Operation | First step | Second step |
 |---|---|---|
-| 3 | Wait for player bytes 4 and 5 to equal 5 and `0x65`. Set `D_8009BCA2` and `D_8009BCA7` to 1, load the timer at `0x20` with 1, and advance to step 2. | Decrement the timer. At zero, set player bytes 4–6 to 5, `0x64`, and 0, set `D_800A53C6` to 1, and call `common_SetHudAnimAndLatch(player, 0, 0)`. |
-| 15 | Clear `D_800A53C6`, call `common_SetHudAnimAndLatch(player, 1, 0)`, and advance to step 2. | Increment `g_PlayerX` until its signed value reaches 261. Set `D_800A53C6` to 1 and call `common_SetHudAnimAndLatch(player, 0, 0)`. |
-| 16 | Clear `D_800A53C6`, call `common_SetHudAnimAndLatch(player, 1, 0)`, and advance to step 2. | Increment `g_PlayerX` until its signed value reaches 331, then advance the record. |
+| 3 | Wait for player bytes 4 and 5 to equal 5 and `0x65`. Set `g_GameplayActive` and `g_InputLocked` to 1, load the timer at `0x20` with 1, and advance to step 2. | Decrement the timer. At zero, set player bytes 4–6 to 5, `0x64`, and 0, set `g_PlayerDirFlags` to 1, and call `common_SetHudAnimAndLatch(player, 0, 0)`. |
+| 15 | Clear `g_PlayerDirFlags`, call `common_SetHudAnimAndLatch(player, 1, 0)`, and advance to step 2. | Increment `g_PlayerX` until its signed value reaches 261. Set `g_PlayerDirFlags` to 1 and call `common_SetHudAnimAndLatch(player, 0, 0)`. |
+| 16 | Clear `g_PlayerDirFlags`, call `common_SetHudAnimAndLatch(player, 1, 0)`, and advance to step 2. | Increment `g_PlayerX` until its signed value reaches 331, then advance the record. |
 
 Operation 17 dispatches on byte 5 through the 12 entries
 of `jtbl_801152D4`. In substate 0, it derives two display

@@ -56,7 +56,7 @@ row width D_800A39D8.
 | info_SpawnChild19Sub3 | matched | spawn type 0x19 sub-type 3 |
 | info_NpcCheckPlayerContact | matched | Set flags from player coordinates, update the child and record contact. |
 | info_NpcInitFromProgress | matched | Initialize the interaction and resume the saved progress step. |
-| info_PlayerInitFromMode | matched | Player setup, as info3 func_800E8358 (adds info_SpawnChild19 and the D_8009C618 3 or 4 placement). |
+| info_PlayerInitFromMode | matched | Player setup, as info3 func_800E8358 (adds info_SpawnChild19 and the g_PlayerControlMode 3 or 4 placement). |
 | info_PlayerIdleAnimStep | matched | Idle animation by D_8009C377 (same C as info3 func_800E8560). |
 | info_SetModeDirAnim | matched | Animation for mode and direction (same C as info3 func_800E8758). |
 | info_UpdateDirAnim | matched | State-block animation from unk2E (same C as info3 func_800E8A20). |
@@ -79,12 +79,12 @@ row width D_800A39D8.
 initial step from `D_8009C3CC[unkC]` and dispatches active updates to
 `info_NpcCheckPlayerContact`. Each update checks the player against the rectangle
 indexed by `unkC` in `D_800EDB58`. Disabled rectangles use the value
-of `D_800A5403` instead.
+of `g_PlayerBrightness` instead.
 
 At step 1, the object starts the animation at `D_800F4650` and copies
 byte 1 to its child. Contact sets the saved progress step to 2.
-When `D_8009C618` is 3, the final flag update overrides the earlier
-rectangle test. It checks whether `D_800A5403` differs from 1 and
+When `g_PlayerControlMode` is 3, the final flag update overrides the earlier
+rectangle test. It checks whether `g_PlayerBrightness` differs from 1 and
 the player's X coordinate exceeds 40.
 
 ## Contact dialogue task
@@ -94,10 +94,10 @@ In active state 1 it calls `Obj_DispatchIfVisible` before running the dialogue
 handler. State 2 advances to state 3, which calls `Actor_FreeEnemy`.
 
 `info_NpcDialogueUpdate` uses `unk6` for the dialogue sub-state and updates
-`unk1` from `D_800A5403` on each call.
+`unk1` from `g_PlayerBrightness` on each call.
 
 - Sub-state 0 consumes contact from `unk68`. It opens the text object
-  when `D_800A5401` is 2 and the low three bits of `D_800A53C6` also
+  when `g_PlayerHitFlag` is 2 and the low three bits of `g_PlayerDirFlags` also
   equal 2. It stores the text object in `unk90`, sets the interaction
   flags, and advances to sub-state 1. Contact that fails the mode check
   goes straight to sub-state 2.
@@ -109,7 +109,7 @@ handler. State 2 advances to state 3, which calls `Actor_FreeEnemy`.
 ## Matching notes
 - `info_PlayerApplyEvent` uses an empty outer case 2. Grouping events 3, 10, 16,
   18 and 155 with the default reproduces the comparison tree. Advancing a
-  fresh pointer from `D_8009BCA8` for each ID read keeps the saved flag
+  fresh pointer from `g_ItemUseActive` for each ID read keeps the saved flag
   address as the base for all three loads.
 - The subtype 1 path in `info_ObjDispatchSubtype` uses the same parent-following
   behavior as `info_FollowParentOnce`.
@@ -125,7 +125,7 @@ handler. State 2 advances to state 3, which calls `Actor_FreeEnemy`.
   cell offset goes through `i`, shifted left by 2 and added as bytes; this
   sets the register allocation. The copy is 32 or 64 explicit word moves
   per row (a macro).
-- info_ObjProgressUpdate: a pointer-cast store of z keeps the `D_8009C618` load
+- info_ObjProgressUpdate: a pointer-cast store of z keeps the `g_PlayerControlMode` load
   after it.
 - info_ObjModeUpdate: the shared update prefix (ObjList2_Push in scene 3, else
   Obj_DispatchIfVisible) is a macro; the mode 1/3/4 resets share one `goto` label.
@@ -148,7 +148,7 @@ From the source comments; not yet described in the sections above.
 
 `info_CheckPlayerContacts` uses the same update gates and object queue as
 [`func_800ECEEC` in info2](overlay_info2.md#area-bounds-and-contact-pass).
-It reads the four bounds from `D_800EDADC[D_800A53BC[1]]`. When the
+It reads the four bounds from `D_800EDADC[g_PlayerAnim[1]]`. When the
 scan runs, it tests the active bit in each object's `unk0` and calls
 `info_SeparateOverlappingObjs` for kinds `0x19`, `0x25`, and `0x26`.
 

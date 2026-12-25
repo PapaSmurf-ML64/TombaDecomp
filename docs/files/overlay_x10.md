@@ -195,8 +195,8 @@ flag. Area 1 takes precedence over the flag.
 | Condition | Value written |
 |---|---|
 | `g_Area == 1` | −234 |
-| Other area, bit `0x40` of `D_8009C62B` clear | −952 |
-| Other area, bit `0x40` of `D_8009C62B` set | −80 |
+| Other area, bit `0x40` of `g_EvilPigsDefeated` clear | −952 |
+| Other area, bit `0x40` of `g_EvilPigsDefeated` set | −80 |
 
 All paths reset `D_8009BCAC` to 0 and `D_8009BCAE` to −64.
 

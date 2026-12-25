@@ -67,7 +67,7 @@ extern u8 D_8009C12B, D_8009C12D, D_8009C12F, D_8009C130, D_8009C258;
 void x03_AreaUpdate(Obj *obj) {
     switch (obj->substate) {
     case 0: {
-        u8 *flag = &D_8009C10A;
+        u8 *flag = &g_TransitionActive;
 
         if (*flag) {
             if (Player_DecaySpeed24((u8 *)obj) & Player_DecayOffset20AndClear((u8 *)obj)) {
@@ -80,7 +80,7 @@ void x03_AreaUpdate(Obj *obj) {
         break;
     }
     case 1:
-        if (D_8009BCA2) {
+        if (g_GameplayActive) {
             obj->substate++;
         }
         Camera_TrackPlayerX((u8 *)obj);
@@ -93,7 +93,7 @@ void x03_AreaUpdate(Obj *obj) {
         switch (g_Area) {
         case 0:
         case 4: {
-            u16 *transition = &D_8009BCEA;
+            u16 *transition = &g_AreaEntry;
 
             switch (*transition) {
             case 0:
@@ -122,14 +122,14 @@ void x03_AreaUpdate(Obj *obj) {
                 *transition = 0;
                 break;
             default:
-                D_8009BCEA = 0;
+                g_AreaEntry = 0;
                 break;
             }
             break;
         }
         case 1:
         case 5: {
-            u16 *transition = &D_8009BCEA;
+            u16 *transition = &g_AreaEntry;
             u8 *event;
 
             if (!*transition) {
@@ -164,7 +164,7 @@ void x03_AreaUpdate(Obj *obj) {
                             g_Player.state = 5;
                             g_Player.inView = 0;
                             g_Player.substate = 64;
-                            D_8009BCA7 = 1;
+                            g_InputLocked = 1;
                             break;
                         }
                     }
@@ -176,7 +176,7 @@ void x03_AreaUpdate(Obj *obj) {
                     Seq_PrepareStage(1);
                     obj->substate = 4;
                     g_GameState.unk3D = 3;
-                    D_8009BCA7 = 1;
+                    g_InputLocked = 1;
                     break;
                 }
                 if (!sp_CameraZ && sp_CameraX < 2965 && sp_CameraY >= -1157) {
@@ -201,7 +201,7 @@ void x03_AreaUpdate(Obj *obj) {
             break;
         }
         case 2: {
-            u16 *transition = &D_8009BCEA;
+            u16 *transition = &g_AreaEntry;
 
             if (!*transition) {
                 if (sp_CameraX < 34) {
@@ -219,7 +219,7 @@ void x03_AreaUpdate(Obj *obj) {
             break;
         }
         case 3: {
-            u16 *transition = &D_8009BCEA;
+            u16 *transition = &g_AreaEntry;
 
             switch (*transition) {
             case 0:
@@ -252,8 +252,8 @@ void x03_AreaUpdate(Obj *obj) {
         if (!sp_MainState) {
             obj->subtype = 1;
             obj->substate = 3;
-            D_8009BCEA = 3;
-            D_8009C10A = 1;
+            g_AreaEntry = 3;
+            g_TransitionActive = 1;
         }
         break;
     case 6: {
@@ -282,7 +282,7 @@ void x03_AreaUpdate(Obj *obj) {
         if (g_PlayerY >= -1927) {
             g_Player.active = 1;
             g_PlayerZ = 0;
-            D_8009BCA7 = 0;
+            g_InputLocked = 0;
             obj->substate = 2;
         }
         Camera_UpdateAndClamp((u8 *)obj);
@@ -320,7 +320,7 @@ void x03_SelectVisModelColsUpdate(X03PartList *list, X03PartFile *file) {
     switch (g_Area) {
     case 0:
     case 4:
-        if (!D_800A38DC) {
+        if (!g_CamScrollMode) {
             start = (sp_ViewLeft + 320) / 80;
             end = start + 8;
         } else {
@@ -341,7 +341,7 @@ void x03_SelectVisModelColsUpdate(X03PartList *list, X03PartFile *file) {
         break;
     case 1:
     case 5:
-        if (!D_800A38DC) {
+        if (!g_CamScrollMode) {
             start = (sp_ViewLeft - 2600) / 80;
             end = start + 8;
         } else {
@@ -380,7 +380,7 @@ void x03_SelectVisModelColsUpdate(X03PartList *list, X03PartFile *file) {
         break;
     case 3:
 #ifndef VERSION_JP
-        if ((D_8009C62B & 2) && !list->copied) {
+        if ((g_EvilPigsDefeated & 2) && !list->copied) {
             rect.x = 160;
             rect.y = 480;
             rect.w = 16;
@@ -496,7 +496,7 @@ void x03_ScorePopupUpdate(ScoreDisplay *o) {
         }
         for (i = 0; i < 6; i++) {
             s32 offset = o->display.slot * sizeof(Unk3348);
-            ScoreDigit *column = (ScoreDigit *)D_800A3348 + i;
+            ScoreDigit *column = (ScoreDigit *)g_ScorePopupPool + i;
             digit = (ScoreDigit *)(offset + (u32)column);
             switch (digit->active) {
             case 0:
@@ -530,7 +530,7 @@ void x03_ScorePopupUpdate(ScoreDisplay *o) {
                 break;
             }
         }
-        digit = (ScoreDigit *)&D_800A3348[o->display.slot] + 6;
+        digit = (ScoreDigit *)&g_ScorePopupPool[o->display.slot] + 6;
         switch (digit->active) {
         case 0:
             break;
@@ -561,7 +561,7 @@ void x03_ScorePopupUpdate(ScoreDisplay *o) {
         }
         break;
     case 2:
-        D_800A3348[o->display.slot].unk0 = -1;
+        g_ScorePopupPool[o->display.slot].unk0 = -1;
         o->obj.state++;
         break;
     case 3:
@@ -579,7 +579,7 @@ void x03_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
 
     Score_Update(value);
     for (i = 7; i >= 0; i--) {
-        if (D_800A3348[i].unk0 == -1) {
+        if (g_ScorePopupPool[i].unk0 == -1) {
             break;
         }
     }
@@ -632,7 +632,7 @@ void x03_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     top = 0;
     for (i = 0; i < 6; i++) {
         s32 offset = o->display.slot * sizeof(Unk3348);
-        ScoreDigit *column = (ScoreDigit *)D_800A3348 + i;
+        ScoreDigit *column = (ScoreDigit *)g_ScorePopupPool + i;
         digit = (ScoreDigit *)(offset + (u32)column);
         digit->active = 0;
         if (o->display.digits[i] || count) {
@@ -650,7 +650,7 @@ void x03_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
             count++;
         }
     }
-    digit = (ScoreDigit *)&D_800A3348[o->display.slot] + 6;
+    digit = (ScoreDigit *)&g_ScorePopupPool[o->display.slot] + 6;
     D_800A37D0[0] = D_80012260;
     D_800AFF10 = D_800123F8;
     digit->active = 1;
@@ -673,7 +673,7 @@ void x03_SelectSpriteAnimSubtypeProg(Obj *obj) {
 #ifdef VERSION_JP
         if (g_Area >= 4) {
 #else
-        if (D_8009C62B & 2) {
+        if (g_EvilPigsDefeated & 2) {
 #endif
             obj->subtype += 2;
         }

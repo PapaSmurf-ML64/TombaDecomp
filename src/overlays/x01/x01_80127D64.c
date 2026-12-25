@@ -871,7 +871,7 @@ void x01_LiftPlayerReleaseNearTop(Obj *obj) {
             Anim_ReloadCountdown(obj);
         }
         g_Player.hitFlag = 1;
-        D_800A53D8[1] = obj->xRef->h.i;
+        g_PlayerXRef[1] = obj->xRef->h.i;
         {
             s16 baseY = g_Player.y.h.i - 24;
             obj->velY2 = obj->y.h.i - baseY;
@@ -894,18 +894,18 @@ void x01_LiftPlayerReleaseNearTop(Obj *obj) {
             obj->velY = 0;
         }
         g_Player.hitFlag = 1;
-        D_800A53D8[1] = obj->xRef->h.i;
+        g_PlayerXRef[1] = obj->xRef->h.i;
         g_PlayerY = obj->y.h.i + (D_800A540A - g_Player.boxHalfH);
         break;
     case 3:
         obj->depth = -9;
         obj->scriptControl = 0;
-        D_800A53C6 = 2;
+        g_PlayerDirFlags = 2;
         D_800A5416 = 0;
         g_Player.active = 2;
-        D_800A539C = 2;
-        D_800A539D = 0;
-        D_800A539E = 1;
+        g_PlayerState = 2;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 1;
         Contact_DecTimer98((u8 *)&g_Player, 1);
         D_800A5416 = 512;
         *(s16 *)&obj->actionId = 7;
@@ -1031,8 +1031,8 @@ void x01_FollowCeilWallGapTimeout(Obj *obj) {
                     angle += 128;
                 }
                 angle &= 255;
-                obj->xRef->w += (D_8007DB88[angle] * speed) >> 4;
-                obj->y.w += (D_8007D788[angle] * speed) >> 4;
+                obj->xRef->w += (g_CosTable256[angle] * speed) >> 4;
+                obj->y.w += (g_SinTable256[angle] * speed) >> 4;
             }
             obj->y.h.i -= 2;
         } else {
@@ -1461,7 +1461,7 @@ void x01_DispatchMoveHitReactsReset(Obj *obj) {
             obj->substate3 = 0;
             break;
         }
-        if (D_8009BCAA) {
+        if (g_EventLocked) {
             Obj_DispatchIfVisible(obj);
             break;
         }
@@ -1757,8 +1757,8 @@ s32 x01_CheckFacingFlagProbeRot(Obj *obj) {
     }
     work[1] = (u8)work[1];
     if (work[1]) {
-        dy = (work[2] * D_8007D788[work[1]]) >> 12;
-        dx = (work[2] * D_8007DB88[work[1]]) >> 12;
+        dy = (work[2] * g_SinTable256[work[1]]) >> 12;
+        dx = (work[2] * g_CosTable256[work[1]]) >> 12;
     } else {
         dy = 0;
         dx = work[2];

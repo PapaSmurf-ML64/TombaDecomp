@@ -24,7 +24,7 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
 #ifdef VERSION_JP
                     obj->animSelect = 3;
 #else
-                    if (D_8009BCD8 >= D_8009BCD9) {
+                    if (g_HudHealth >= g_MaxHealth) {
                         obj->animSelect = 3;
                     } else {
                         obj->animSelect = 5;
@@ -93,15 +93,15 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
                     obj->dirFlags = 1;
                 }
                 Obj_MoveXByTable(obj, obj->dirFlags);
-                if (D_800A53D8[1] > 108) {
-                    D_800A53D8[1] = 108;
+                if (g_PlayerXRef[1] > 108) {
+                    g_PlayerXRef[1] = 108;
                 }
 #ifdef VERSION_JP
-                if (D_800A53D8[1] > 104 && (sp_PadPressed & sp_BtnCancel)) {
+                if (g_PlayerXRef[1] > 104 && (sp_PadPressed & sp_BtnCancel)) {
 #else
-                if (D_8009C618 != 3 && D_800A53D8[1] > 104 && (sp_PadPressed & sp_BtnConfirm)) {
+                if (g_PlayerControlMode != 3 && g_PlayerXRef[1] > 104 && (sp_PadPressed & sp_BtnConfirm)) {
 #endif
-                    D_800A53D8[1] = 104;
+                    g_PlayerXRef[1] = 104;
                     obj->substate = 0;
                     obj->unkB6++;
                 }
@@ -124,15 +124,15 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
                     obj->dirFlags = 1;
                 }
                 Obj_MoveXByTable(obj, obj->dirFlags);
-                if (D_800A53D8[1] > 148) {
-                    D_800A53D8[1] = 148;
+                if (g_PlayerXRef[1] > 148) {
+                    g_PlayerXRef[1] = 148;
                 }
 #ifdef VERSION_JP
-                if (D_800A53D8[1] > 144 && (sp_PadPressed & sp_BtnCancel)) {
+                if (g_PlayerXRef[1] > 144 && (sp_PadPressed & sp_BtnCancel)) {
 #else
-                if (D_8009C618 != 3 && D_800A53D8[1] > 144 && (sp_PadPressed & sp_BtnConfirm)) {
+                if (g_PlayerControlMode != 3 && g_PlayerXRef[1] > 144 && (sp_PadPressed & sp_BtnConfirm)) {
 #endif
-                    D_800A53D8[1] = 144;
+                    g_PlayerXRef[1] = 144;
                     obj->substate = 0;
                     obj->unkB6++;
                 }
@@ -156,10 +156,10 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
                 }
                 Obj_MoveXByTable(obj, obj->dirFlags);
 #ifdef VERSION_JP
-                if ((u16)(D_800A53D8[1] - obj->x.h.i + 32) < 64 &&
+                if ((u16)(g_PlayerXRef[1] - obj->x.h.i + 32) < 64 &&
                     (sp_PadPressed & sp_BtnCancel)) {
 #else
-                if (D_8009C618 != 3 && (u16)(D_800A53D8[1] - obj->x.h.i + 32) < 64 &&
+                if (g_PlayerControlMode != 3 && (u16)(g_PlayerXRef[1] - obj->x.h.i + 32) < 64 &&
                     (sp_PadPressed & sp_BtnConfirm)) {
 #endif
                     obj->substate = 0;
@@ -271,8 +271,8 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
             obj->unkB6++;
             break;
         case 19:
-            if (D_800A53D8[1] > 104) {
-                D_800A53D8[1] = 104;
+            if (g_PlayerXRef[1] > 104) {
+                g_PlayerXRef[1] = 104;
             }
             obj->unkB6++;
             break;
@@ -346,7 +346,7 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
             break;
 #ifndef VERSION_JP
         case 23:
-            D_8009BCD8 = D_800A5432 = g_PlayerHealth = D_8009BCD9;
+            g_HudHealth = D_800A5432 = g_PlayerHealth = g_MaxHealth;
             Sound_PlayGetChannel(10);
             obj->unkB6++;
             break;

@@ -21,11 +21,11 @@ void common_UpdateHorizSpeed(Obj *o) {
     register Obj *actor asm("a1") = o;
     register s32 group asm("a2") = actor->unkC1;
     register s16 base asm("a0") = group << 2;
-    s16 tmp = D_8009C61B + base;
+    s16 tmp = g_EquippedPants + base;
     s16 idx;
     s16 mag;
 
-    if (D_8009BCF8 & 3) {
+    if (g_PlayerOutfit & 3) {
         register s32 last asm("v0") = group << 2;
         tmp = last | 3;
     }
@@ -237,7 +237,7 @@ void common_AccelTowardFacingOrStop(Obj *o) {
     register Obj *actor asm("a2") = o;
     register s32 group asm("a1") = actor->unkC1;
     register s16 base asm("a0") = group << 2;
-    register s32 index asm("v1") = D_8009C61B + base;
+    register s32 index asm("v1") = g_EquippedPants + base;
     register s32 bound asm("a1");
     register s32 raw asm("a1");
     register s32 signedSpeed asm("v1");
@@ -249,7 +249,7 @@ void common_AccelTowardFacingOrStop(Obj *o) {
     register s32 value asm("v0");
     register s32 speed asm("a0");
 
-    if (D_8009BCF8 & 3) {
+    if (g_PlayerOutfit & 3) {
         register s32 last asm("v0") = group << 2;
         index = last | 3;
     }
@@ -365,12 +365,12 @@ void common_AdjustSpeedTwoDirFlags(Obj *o) {
     register Obj *actor asm("a1") = o;
     register s32 group asm("a2") = actor->unkC1;
     register s16 base asm("a0") = group << 2;
-    register s32 index asm("v1") = D_8009C61B + base;
+    register s32 index asm("v1") = g_EquippedPants + base;
     register s32 speed asm("a0");
     register s32 value asm("v0");
     register s32 limit asm("t0");
 
-    if (D_8009BCF8 & 3) {
+    if (g_PlayerOutfit & 3) {
         register s32 last asm("v0") = group << 2;
         index = last | 3;
     }
@@ -499,7 +499,7 @@ void common_ApplySpeedAdjustClamp(Obj *o) {
     register Obj *actor asm("a2") = o;
     register s32 group asm("a1") = actor->unkC1;
     register s16 base asm("a0") = group << 2;
-    register s32 index asm("v1") = D_8009C61B + base;
+    register s32 index asm("v1") = g_EquippedPants + base;
     register s32 flags asm("a1");
     register s32 mode asm("a0");
     register s32 limit asm("a0");
@@ -514,7 +514,7 @@ void common_ApplySpeedAdjustClamp(Obj *o) {
     register s32 value asm("v0");
     register s32 speed asm("a0");
 
-    if (D_8009BCF8 & 3) {
+    if (g_PlayerOutfit & 3) {
         register s32 last asm("v0") = group << 2;
         index = last | 3;
     }
@@ -662,7 +662,7 @@ void common_SlowAtFourRatesClamp(Obj *o) {
     register Obj *actor asm("a3") = o;
     register s32 group asm("a1") = actor->unkC1;
     register s16 base asm("a0") = group << 2;
-    register s32 index asm("v1") = D_8009C61B + base;
+    register s32 index asm("v1") = g_EquippedPants + base;
     register s32 raw asm("a2");
     register s32 saved asm("t3");
     register s32 offset asm("a1");
@@ -673,7 +673,7 @@ void common_SlowAtFourRatesClamp(Obj *o) {
     register s32 value asm("v0");
     register s32 speed asm("a0");
 
-    if (D_8009BCF8 & 3) {
+    if (g_PlayerOutfit & 3) {
         register s32 last asm("v0") = group << 2;
         index = last | 3;
     }
@@ -779,7 +779,7 @@ void common_SlowHorizGroupThresholds(Obj *o) {
     /* Preserve the actor while reusing the group and index registers for speed and table offsets. */
     register s32 group asm("a1") = o->unkC1;
     register s16 base asm("v0") = group << 2;
-    register s32 index asm("v1") = D_8009C61B + base;
+    register s32 index asm("v1") = g_EquippedPants + base;
     register Obj *actor asm("t1") = o;
     register u16 raw asm("a2");
     s32 speed;
@@ -787,7 +787,7 @@ void common_SlowHorizGroupThresholds(Obj *o) {
     register s32 value asm("v0");
     register s32 low asm("a3");
 
-    if (D_8009BCF8 & 3) {
+    if (g_PlayerOutfit & 3) {
         register s32 last asm("v0") = group << 2;
         index = last | 3;
     }
@@ -833,7 +833,7 @@ void common_ApplyFourDecelRates(Obj *o) {
     register Obj *actor asm("a2") = o;
     register s32 group asm("a1") = actor->unkC1;
     register s16 base asm("a0") = group << 2;
-    register s32 index asm("v1") = D_8009C61B + base;
+    register s32 index asm("v1") = g_EquippedPants + base;
     register s32 raw asm("a1");
     s32 offset;
     register s32 high asm("t1");
@@ -842,7 +842,7 @@ void common_ApplyFourDecelRates(Obj *o) {
     register s32 value asm("v0");
     s32 speed;
 
-    if (D_8009BCF8 & 3) {
+    if (g_PlayerOutfit & 3) {
         register s32 last asm("v0") = group << 2;
         index = last | 3;
     }
@@ -1008,7 +1008,7 @@ void common_FadeOffsetPlayerEffect(Obj *o) {
     case 1:
         Anim_Tick(o);
         o->timer--;
-        o->inView = D_800A5399;
+        o->inView = g_PlayerInView;
         if (o->timer > 60) {
             o->brightness = o->brightness < 127 ? o->brightness + 8 : o->brightness;
         } else if (o->timer < 0) {
@@ -1019,14 +1019,14 @@ void common_FadeOffsetPlayerEffect(Obj *o) {
         }
         {
             /* Keep the flags separate from the loaded player coordinate. */
-            register s32 flags asm("v0") = D_800A53C6;
-            s32 x = D_800A53D8[1];
+            register s32 flags asm("v0") = g_PlayerDirFlags;
+            s32 x = g_PlayerXRef[1];
             o->xRef->h.i = (flags & 1) ? x + 2 : x - 2;
         }
         /* Keep position and draw priority stores in order. */
         *(volatile s16 *)&o->y.h.i = g_PlayerY - 8;
-        *(volatile s16 *)&o->xRef2->h.i = D_800A53DC[1];
-        *(volatile u8 *)&o->depth = D_800A53A7 + 1;
+        *(volatile s16 *)&o->xRef2->h.i = g_PlayerZRef[1];
+        *(volatile u8 *)&o->depth = g_PlayerDepth + 1;
         break;
     }
 }
@@ -1055,10 +1055,10 @@ void common_FadePlayerEffect(Obj *o) {
             o->brightness = o->brightness ? o->brightness - 2 : 0;
         }
         /* Keep position and draw priority stores in order. */
-        *(volatile s16 *)&o->xRef->h.i = D_800A53D8[1];
+        *(volatile s16 *)&o->xRef->h.i = g_PlayerXRef[1];
         *(volatile s16 *)&o->y.h.i = g_PlayerY - 8;
-        *(volatile s16 *)&o->xRef2->h.i = D_800A53DC[1];
-        *(volatile u8 *)&o->depth = D_800A53A7 - 1;
+        *(volatile s16 *)&o->xRef2->h.i = g_PlayerZRef[1];
+        *(volatile u8 *)&o->depth = g_PlayerDepth - 1;
         break;
     }
 }
@@ -1186,7 +1186,7 @@ void common_SpawnActorOrList(Obj *o) {
             break;
         case 1:
 #ifdef VERSION_JP
-            if (D_8009BCEC & 0x40)
+            if (g_AbilityFlags & 0x40)
 #else
             if (D_8009C1B2 == 255)
 #endif
@@ -1233,8 +1233,8 @@ void common_SlopeMoveOrFall(Obj *o) {
         } while (0);
         speed = -delta;
         speed = (s16)speed;
-        o->velY = (speed * D_8007D788[o->unk78]) >> 12;
-        o->velX = (speed * D_8007DB88[o->unk78]) >> 12;
+        o->velY = (speed * g_SinTable256[o->unk78]) >> 12;
+        o->velX = (speed * g_CosTable256[o->unk78]) >> 12;
         o->xRef->w += o->velX << 8;
         o->y.w += o->velY << 8;
     } else {
@@ -1307,8 +1307,8 @@ void common_FollowParentUntilRelease(Obj *o) {
                 o->rot = (u8)o->rot;
             }
             speed = -o->velX2;
-            o->velY = (speed * D_8007D788[o->unk78]) >> 12;
-            o->velX = (speed * D_8007DB88[o->unk78]) >> 12;
+            o->velY = (speed * g_SinTable256[o->unk78]) >> 12;
+            o->velX = (speed * g_CosTable256[o->unk78]) >> 12;
             /* fall through */
         case 3:
             common_SlopeMoveOrFall(o);
@@ -1346,7 +1346,7 @@ void common_CarryPlayerThenFall(Obj *o) {
     Obj_DispatchIfVisible(o);
     switch (o->substate) {
     case 0:
-        D_800A53D8[1] += dx;
+        g_PlayerXRef[1] += dx;
         playerY = &g_PlayerY;
         *playerY += dy;
         break;
@@ -2190,15 +2190,15 @@ void common_KeepPlayerOutDispatch(Obj *o) {
     s16 edge;
     OvlPos16 pos;
 
-    if ((o->active & 8) && D_8009BCA2 && (u16)(o->y.h.i - g_PlayerY + 128) < 256) {
+    if ((o->active & 8) && g_GameplayActive && (u16)(o->y.h.i - g_PlayerY + 128) < 256) {
         if (o->dirFlags & 1) {
-            player = D_800A53D8;
+            player = g_PlayerXRef;
             if (o->xRef->h.i - o->boxHalfW < player[1]) {
                 edge = o->xRef->h.i - o->boxHalfW;
                 player[1] = edge;
             }
         } else {
-            player = D_800A53D8;
+            player = g_PlayerXRef;
             if (o->xRef->h.i + (o->boxW - o->boxHalfW) > player[1]) {
                 edge = o->xRef->h.i + (o->boxW - o->boxHalfW);
                 player[1] = edge;
@@ -2344,18 +2344,18 @@ void common_TimerSpawnStageEffect(Obj *o) {
                 break;
             }
         }
-        D_800A539C = 6;
-        D_800A539D = 5;
-        D_800A539E = 0;
-        D_8009B698[9] = 10;
+        g_PlayerState = 6;
+        g_PlayerSubstate = 5;
+        g_PlayerSubstate2 = 0;
+        g_PlayerWork[9] = 10;
         if (*(s32 *)&g_Stage == 0x10002) {
-            D_800A53C6 = 1;
+            g_PlayerDirFlags = 1;
             D_800A5414 = 192;
         } else {
-            D_800A53C6 = 0;
+            g_PlayerDirFlags = 0;
             D_800A5414 = -192;
         }
-        D_800A5401 = 0;
+        g_PlayerHitFlag = 0;
         o->substate2++;
         break;
     case 2:
@@ -2366,7 +2366,7 @@ void common_TimerSpawnStageEffect(Obj *o) {
         o->y.w += 0x80000;
         Coll_ProbeSideA((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + o->boxH - o->boxHalfH));
         Anim_Tick(o);
-        if (D_800A5401) {
+        if (g_PlayerHitFlag) {
             if (g_Stage == 2) {
                 if (D_8009C119 == 4)
                     Text_AllocObject(8, 3);
@@ -2378,9 +2378,9 @@ void common_TimerSpawnStageEffect(Obj *o) {
                 o->scriptControl = 0;
                 g_ScriptObjSlots[o->variant] = NULL;
             } while (0);
-            D_800A539C = 1;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             o->state = 3;
         }
         break;

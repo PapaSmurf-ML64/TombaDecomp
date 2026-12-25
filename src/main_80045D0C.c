@@ -223,7 +223,7 @@ void Render_DispatchObjects(void *p) {
         return;
     }
     if (*(s32 *)&g_Stage == 9 && g_GameState.unk2C != 32 &&
-        D_8009BCA2 == 1 && obj->z.h.i < 2925 && (obj->dispatchList & 0x7F) != 8) {
+        g_GameplayActive == 1 && obj->z.h.i < 2925 && (obj->dispatchList & 0x7F) != 8) {
         return;
     }
     if (g_Stage == 10 && (!g_Area || g_Area == 4) &&
@@ -366,7 +366,7 @@ void Render_Frame(void) {
     DrawQueue_DispatchList230();
     DrawQueue_SaveOrReplay();
 #ifdef VERSION_JP
-    if (sp_FadeLevel == 1 && D_8009C618 == 1) {
+    if (sp_FadeLevel == 1 && g_PlayerControlMode == 1) {
 #else
     if (sp_FadeLevel == 1) {
 #endif
@@ -399,7 +399,7 @@ void Render_Frame(void) {
 /* Per-frame update of the g_Player controller object, dispatching on its state byte (+2) when active (+1). */
 void Player_RenderDispatch(void) {
     u8 *p = (u8 *)&g_Player;
-    if (D_800A5399 != 0) {
+    if (g_PlayerInView != 0) {
         switch (D_800A539A) {
         case 0:
             Player_DrawSprite(p);
@@ -483,7 +483,7 @@ void Player_DrawSprite(void *obj_arg) {
     count = frame[0];
     x = screen;
     y = (u32)screen >> 16;
-    if (*(u16 *)(D_8009B698 + sp_CurBufIdx * 2 + 0x28) != frame_idx) {
+    if (*(u16 *)(g_PlayerWork + sp_CurBufIdx * 2 + 0x28) != frame_idx) {
         if (g_Stage == 6) {
             switch (g_Area) {
             case 0:
@@ -498,8 +498,8 @@ void Player_DrawSprite(void *obj_arg) {
     }
     back = (obj->rot + 128) & 255;
     angle = obj->rot & 255;
-    *(s16 *)(D_8009B698 + 0x18) = x;
-    *(s16 *)(D_8009B698 + 0x1A) = y;
+    *(s16 *)(g_PlayerWork + 0x18) = x;
+    *(s16 *)(g_PlayerWork + 0x1A) = y;
     do {
         s16 dx = (s8)part->x;
         s16 dy = (s8)part->y;
@@ -523,28 +523,28 @@ void Player_DrawSprite(void *obj_arg) {
         q->u3 = q->u0 + part->width;
         q->v3 = q->v0 + part->height;
         if (obj->wallFlags) {
-            facing = (s8)D_8009B698[7];
+            facing = (s8)g_PlayerWork[7];
         } else {
             facing = obj->dirFlags;
         }
         if (facing & 1) {
             dx = -(dx + part->width);
-            q->x1 = ROT_PROJECT(x, D_8007DB88, -dx, -dy, back, 192);
+            q->x1 = ROT_PROJECT(x, g_CosTable256, -dx, -dy, back, 192);
             q->y1 = ROT_PROJECT(y, g_SinTable, -dx, -dy, back, 192);
-            q->x0 = ROT_PROJECT(x, D_8007DB88, (dx + part->width), -dy, angle, 64);
+            q->x0 = ROT_PROJECT(x, g_CosTable256, (dx + part->width), -dy, angle, 64);
             q->y0 = ROT_PROJECT(y, g_SinTable, (dx + part->width), -dy, angle, 64);
-            q->x3 = ROT_PROJECT(x, D_8007DB88, -dx, (dy + part->height), back, 64);
+            q->x3 = ROT_PROJECT(x, g_CosTable256, -dx, (dy + part->height), back, 64);
             q->y3 = ROT_PROJECT(y, g_SinTable, -dx, (dy + part->height), back, 64);
-            q->x2 = ROT_PROJECT(x, D_8007DB88, (dx + part->width), (dy + part->height), angle, 192);
+            q->x2 = ROT_PROJECT(x, g_CosTable256, (dx + part->width), (dy + part->height), angle, 192);
             q->y2 = ROT_PROJECT(y, g_SinTable, (dx + part->width), (dy + part->height), angle, 192);
         } else {
-            q->x0 = ROT_PROJECT(x, D_8007DB88, -dx, -dy, back, 192);
+            q->x0 = ROT_PROJECT(x, g_CosTable256, -dx, -dy, back, 192);
             q->y0 = ROT_PROJECT(y, g_SinTable, -dx, -dy, back, 192);
-            q->x1 = ROT_PROJECT(x, D_8007DB88, (dx + part->width), -dy, angle, 64);
+            q->x1 = ROT_PROJECT(x, g_CosTable256, (dx + part->width), -dy, angle, 64);
             q->y1 = ROT_PROJECT(y, g_SinTable, (dx + part->width), -dy, angle, 64);
-            q->x2 = ROT_PROJECT(x, D_8007DB88, -dx, (dy + part->height), back, 64);
+            q->x2 = ROT_PROJECT(x, g_CosTable256, -dx, (dy + part->height), back, 64);
             q->y2 = ROT_PROJECT(y, g_SinTable, -dx, (dy + part->height), back, 64);
-            q->x3 = ROT_PROJECT(x, D_8007DB88, (dx + part->width), (dy + part->height), angle, 192);
+            q->x3 = ROT_PROJECT(x, g_CosTable256, (dx + part->width), (dy + part->height), angle, 192);
             q->y3 = ROT_PROJECT(y, g_SinTable, (dx + part->width), (dy + part->height), angle, 192);
         }
         {
@@ -720,7 +720,7 @@ void Weapon_DrawWithTrail(Obj *obj) {
     idx = 0;
     {
         register s32 screen asm("v0") = sp_ProjXY;
-        TrailQuads *trail = (TrailQuads *)D_8009B6A0;
+        TrailQuads *trail = (TrailQuads *)g_CurrentEffect;
         sx = screen;
         sy = (u32)screen >> 16;
         trail->x = sx;
@@ -734,10 +734,10 @@ void Weapon_DrawWithTrail(Obj *obj) {
         s32 sw;
 
         if (D_800A5435) {
-            register u8 tmp asm("v0") = D_8009B698[7];
+            register u8 tmp asm("v0") = g_PlayerWork[7];
             sel = (s8)tmp;
         } else {
-            sel = D_800A53C6;
+            sel = g_PlayerDirFlags;
         }
         {
             register s32 sh asm("v0") = (s32)sel << 16;
@@ -749,7 +749,7 @@ void Weapon_DrawWithTrail(Obj *obj) {
     case 1:
     case 2:
     case 3:
-        switch (*(u16 *)D_800A53BC) {
+        switch (*(u16 *)g_PlayerAnim) {
         case 0xB4:
         case 0xB5:
         case 0xB6:
@@ -776,7 +776,7 @@ void Weapon_DrawWithTrail(Obj *obj) {
         break;
     case 4:
     case 5:
-        switch (*(u16 *)D_800A53BC) {
+        switch (*(u16 *)g_PlayerAnim) {
         case 0xB7:
         case 0xB8:
         case 0xB9:
@@ -803,7 +803,7 @@ void Weapon_DrawWithTrail(Obj *obj) {
         break;
     case 6:
     case 7:
-        switch (*(u16 *)D_800A53BC) {
+        switch (*(u16 *)g_PlayerAnim) {
         case 0xBA:
         case 0xBB:
         case 0xBC:
@@ -833,7 +833,7 @@ void Weapon_DrawWithTrail(Obj *obj) {
     case 1:
     case 2:
     case 3:
-        switch (*(u16 *)D_800A53BC) {
+        switch (*(u16 *)g_PlayerAnim) {
         case 0x8B:
         case 0x8C:
         case 0x8D:
@@ -860,7 +860,7 @@ void Weapon_DrawWithTrail(Obj *obj) {
         break;
     case 4:
     case 5:
-        switch (*(u16 *)D_800A53BC) {
+        switch (*(u16 *)g_PlayerAnim) {
         case 0x8E:
         case 0x8F:
         case 0x90:
@@ -887,7 +887,7 @@ void Weapon_DrawWithTrail(Obj *obj) {
         break;
     case 6:
     case 7:
-        switch (*(u16 *)D_800A53BC) {
+        switch (*(u16 *)g_PlayerAnim) {
         case 0x91:
         case 0x92:
         case 0x93:
@@ -915,17 +915,17 @@ void Weapon_DrawWithTrail(Obj *obj) {
 #endif
         }
     }
-    if (((TrailQuads *)D_8009B6A0)->mode != 0) {
-        if (((TrailQuads *)D_8009B6A0)->length[0] > 0) {
+    if (((TrailQuads *)g_CurrentEffect)->mode != 0) {
+        if (((TrailQuads *)g_CurrentEffect)->length[0] > 0) {
             TrailQuads *trail;
             s32 failed;
 
             q = (WinPolyFT4 *)sp_NextPrim;
-            trail = (TrailQuads *)D_8009B6A0;
+            trail = (TrailQuads *)g_CurrentEffect;
             Gfx_UpdateTrail(obj, trail->x, trail->y);
             q->code = 0x2C;
             SetSemiTrans(q, 1);
-            trail = (TrailQuads *)D_8009B6A0;
+            trail = (TrailQuads *)g_CurrentEffect;
             q->tpage = trail->tpage1;
             q->clut = trail->clut1;
             q->u0 = 0xC0;
@@ -936,7 +936,7 @@ void Weapon_DrawWithTrail(Obj *obj) {
             q->v2 = 0xF;
             q->u3 = 0xCF;
             q->v3 = 0xF;
-            trail = (TrailQuads *)D_8009B6A0;
+            trail = (TrailQuads *)g_CurrentEffect;
             q->x0 = trail->points[0][0];
             q->x1 = trail->points[0][2];
             q->x2 = trail->points[0][4];
@@ -981,16 +981,16 @@ void Weapon_DrawWithTrail(Obj *obj) {
                 sp_NextPrim += sizeof(*q);
             }
         }
-        if (((TrailQuads *)D_8009B6A0)->length[1] > 0) {
+        if (((TrailQuads *)g_CurrentEffect)->length[1] > 0) {
             TrailQuads *trail;
             s32 failed;
 
             q = (WinPolyFT4 *)sp_NextPrim;
-            trail = (TrailQuads *)D_8009B6A0;
+            trail = (TrailQuads *)g_CurrentEffect;
             Gfx_UpdateTrail(obj, trail->x, trail->y);
             q->code = 0x2C;
             SetSemiTrans(q, 1);
-            trail = (TrailQuads *)D_8009B6A0;
+            trail = (TrailQuads *)g_CurrentEffect;
             q->tpage = trail->tpage1;
             q->clut = trail->clut1;
             q->u0 = 0xC0;
@@ -1001,7 +1001,7 @@ void Weapon_DrawWithTrail(Obj *obj) {
             q->v2 = 0xF;
             q->u3 = 0xCF;
             q->v3 = 0xF;
-            trail = (TrailQuads *)D_8009B6A0;
+            trail = (TrailQuads *)g_CurrentEffect;
             q->x0 = trail->points[1][0];
             q->x1 = trail->points[1][2];
             q->x2 = trail->points[1][4];
@@ -1055,25 +1055,25 @@ void Weapon_DrawWithTrail(Obj *obj) {
             q = (WinPolyFT4 *)sp_NextPrim;
             q->code = 0x2D;
             SetSemiTrans(q, 0);
-            q->tpage = ((TrailQuads *)D_8009B6A0)->tpage0;
-            q->clut = ((TrailQuads *)D_8009B6A0)->clut1;
-            q->u0 = (((TrailQuads *)D_8009B6A0)->anim << 5) + 0x80;
+            q->tpage = ((TrailQuads *)g_CurrentEffect)->tpage0;
+            q->clut = ((TrailQuads *)g_CurrentEffect)->clut1;
+            q->u0 = (((TrailQuads *)g_CurrentEffect)->anim << 5) + 0x80;
             q->v0 = 0x10;
-            q->u1 = (((TrailQuads *)D_8009B6A0)->anim << 5) + 0x9F;
+            q->u1 = (((TrailQuads *)g_CurrentEffect)->anim << 5) + 0x9F;
             q->v1 = 0x10;
-            q->u2 = (((TrailQuads *)D_8009B6A0)->anim << 5) + 0x80;
+            q->u2 = (((TrailQuads *)g_CurrentEffect)->anim << 5) + 0x80;
             q->v2 = 0x1F;
-            q->u3 = (((TrailQuads *)D_8009B6A0)->anim << 5) + 0x9F;
+            q->u3 = (((TrailQuads *)g_CurrentEffect)->anim << 5) + 0x9F;
             q->v3 = 0x1F;
-            p0.x = ((TrailQuads *)D_8009B6A0)->x;
-            p0.y = ((TrailQuads *)D_8009B6A0)->y;
+            p0.x = ((TrailQuads *)g_CurrentEffect)->x;
+            p0.y = ((TrailQuads *)g_CurrentEffect)->y;
 #ifdef VERSION_JP
-            if (D_800A5460 && *(u16 *)D_800A53BC >= 0xDB) {
+            if (D_800A5460 && *(u16 *)g_PlayerAnim >= 0xDB) {
 #else
-            if (D_800A5460 && *(u16 *)D_800A53BC >= 0xA9) {
+            if (D_800A5460 && *(u16 *)g_PlayerAnim >= 0xA9) {
 #endif
-                dx = Math_CosScale2((D_800A5424 + 0x40) & 0xFF, 0x18);
-                dy = Math_SinTableScale((D_800A5424 + 0x40) & 0xFF, 0x18);
+                dx = Math_CosScale2((g_PlayerRotZ + 0x40) & 0xFF, 0x18);
+                dy = Math_SinTableScale((g_PlayerRotZ + 0x40) & 0xFF, 0x18);
             } else {
                 s16 ta = tbl[idx];
                 s16 tr = tbl[idx + 1];
@@ -1082,22 +1082,22 @@ void Weapon_DrawWithTrail(Obj *obj) {
 
                 if (obj->dirFlags & 1) {
                     if (D_800A5448 <= 0) {
-                        ang = (s16)((D_800A5424 + 0x180) - ta) & 0xFF;
+                        ang = (s16)((g_PlayerRotZ + 0x180) - ta) & 0xFF;
                         dx = Math_CosScale2(ang, tr);
                         dy = Math_SinTableScale(ang, tr);
                     } else {
-                        ang = (s16)((D_800A5424 + 0x180) - ta) & 0xFF;
+                        ang = (s16)((g_PlayerRotZ + 0x180) - ta) & 0xFF;
                         dx = Math_CosScale2(ang, tr);
                         dy = Math_SinTableScale(ang, tr);
                     }
                 } else {
-                    ang = (s16)(ta + D_800A5424) & 0xFF;
+                    ang = (s16)(ta + g_PlayerRotZ) & 0xFF;
                     dx = Math_CosScale2(ang, tr);
                     dy = Math_SinTableScale(ang, tr);
                 }
             }
-            p1.x = *(s16 *)(D_8009B698 + 0x18) + dx;
-            p1.y = *(s16 *)(D_8009B698 + 0x1A) + dy;
+            p1.x = *(s16 *)(g_PlayerWork + 0x18) + dx;
+            p1.y = *(s16 *)(g_PlayerWork + 0x1A) + dy;
             dir = Math_AngleBetween(p1, p0);
             a1 = (dir + 0x140) & 0xFF;
             q->x0 = p1.x + Math_CosScale(a1, 8);
@@ -1154,7 +1154,7 @@ void Weapon_DrawWithTrail(Obj *obj) {
         TrailQuads *trail;
         u16 clut;
 
-        trail = (TrailQuads *)D_8009B6A0;
+        trail = (TrailQuads *)g_CurrentEffect;
         q->tpage = trail->tpage0;
         clut = trail->clut0;
         {
@@ -1171,11 +1171,11 @@ void Weapon_DrawWithTrail(Obj *obj) {
         q->v3 = q->v2;
     }
 #ifdef VERSION_JP
-    if (((struct { u8 f; } *)&D_800A5460)->f && *(u16 *)D_800A53BC >= 0xDB) {
+    if (((struct { u8 f; } *)&D_800A5460)->f && *(u16 *)g_PlayerAnim >= 0xDB) {
 #else
-    if (((struct { u8 f; } *)&D_800A5460)->f && *(u16 *)D_800A53BC >= 0xA9) {
+    if (((struct { u8 f; } *)&D_800A5460)->f && *(u16 *)g_PlayerAnim >= 0xA9) {
 #endif
-        s32 base = D_800A5424;
+        s32 base = g_PlayerRotZ;
 
         angle = ((obj->dirFlags & 1) ? base + 0xC0 : base + 0x40) & 0xFF;
         back = (angle + 0x80) & 0xFF;
@@ -1185,17 +1185,17 @@ void Weapon_DrawWithTrail(Obj *obj) {
         s16 dy = D_8007EB82;
         s32 x1, y1;
 
-        q->x1 = ROT_PROJECT(sx, D_8007DB88, -dx, -dy, back, 192);
+        q->x1 = ROT_PROJECT(sx, g_CosTable256, -dx, -dy, back, 192);
         q->y1 = ROT_PROJECT(sy, g_SinTable, -dx, -dy, back, 192);
         x1 = dx + D_8007EB7C;
-        q->x0 = ROT_PROJECT(sx, D_8007DB88, x1, -dy, angle, 64);
+        q->x0 = ROT_PROJECT(sx, g_CosTable256, x1, -dy, angle, 64);
         q->y0 = ROT_PROJECT(sy, g_SinTable, x1, -dy, angle, 64);
         {
             /* Match retail mflo/table-load register allocation after u1 v1 binding. */
-            register s32 b0 asm("v0") = D_8007DB88[back];
+            register s32 b0 asm("v0") = g_CosTable256[back];
             register s32 p0 asm("a0") = (-dx) * b0;
             register s32 h asm("v1") = (&D_8007EB7C)[1];
-            register s32 t asm("v0") = D_8007DB88[(back + 64) & 255];
+            register s32 t asm("v0") = g_CosTable256[(back + 64) & 255];
             y1 = dy + h;
             {
                 register s32 p1 asm("v1") = y1 * t;
@@ -1204,7 +1204,7 @@ void Weapon_DrawWithTrail(Obj *obj) {
             }
         }
         q->y3 = ROT_PROJECT(sy, g_SinTable, -dx, y1, back, 64);
-        q->x2 = ROT_PROJECT(sx, D_8007DB88, x1, y1, angle, 192);
+        q->x2 = ROT_PROJECT(sx, g_CosTable256, x1, y1, angle, 192);
         D_8007EB80 = dx;
         q->y2 = ROT_PROJECT(sy, g_SinTable, x1, y1, angle, 192);
     } else {
@@ -1212,17 +1212,17 @@ void Weapon_DrawWithTrail(Obj *obj) {
         s16 dy = D_8007EB82;
         s32 x1, y1;
 
-        q->x0 = ROT_PROJECT(sx, D_8007DB88, -dx, -dy, back, 192);
+        q->x0 = ROT_PROJECT(sx, g_CosTable256, -dx, -dy, back, 192);
         q->y0 = ROT_PROJECT(sy, g_SinTable, -dx, -dy, back, 192);
         x1 = dx + D_8007EB7C;
-        q->x1 = ROT_PROJECT(sx, D_8007DB88, x1, -dy, angle, 64);
+        q->x1 = ROT_PROJECT(sx, g_CosTable256, x1, -dy, angle, 64);
         q->y1 = ROT_PROJECT(sy, g_SinTable, x1, -dy, angle, 64);
         {
             /* Match retail mflo/table-load register allocation after u1 v1 binding. */
-            register s32 b0 asm("v0") = D_8007DB88[back];
+            register s32 b0 asm("v0") = g_CosTable256[back];
             register s32 p0 asm("a0") = (-dx) * b0;
             register s32 h asm("v1") = (&D_8007EB7C)[1];
-            register s32 t asm("v0") = D_8007DB88[(back + 64) & 255];
+            register s32 t asm("v0") = g_CosTable256[(back + 64) & 255];
             y1 = dy + h;
             {
                 register s32 p1 asm("v1") = y1 * t;
@@ -1231,7 +1231,7 @@ void Weapon_DrawWithTrail(Obj *obj) {
             }
         }
         q->y2 = ROT_PROJECT(sy, g_SinTable, -dx, y1, back, 64);
-        q->x3 = ROT_PROJECT(sx, D_8007DB88, x1, y1, angle, 192);
+        q->x3 = ROT_PROJECT(sx, g_CosTable256, x1, y1, angle, 192);
         q->y3 = ROT_PROJECT(sy, g_SinTable, x1, y1, angle, 192);
     }
     {
@@ -1342,23 +1342,23 @@ void Render_DrawRotatedTintedParts(Obj *obj_arg) {
         width = part->width;
         height = part->height;
         if (!(obj->dirFlags & 1)) {
-            q->x0 = ROT_PROJECT(x, D_8007DB88, -dx, -dy, back, 192);
+            q->x0 = ROT_PROJECT(x, g_CosTable256, -dx, -dy, back, 192);
             q->y0 = ROT_PROJECT(y, g_SinTable, -dx, -dy, back, 192);
-            q->x1 = ROT_PROJECT(x, D_8007DB88, (width + dx), -dy, angle, 64);
+            q->x1 = ROT_PROJECT(x, g_CosTable256, (width + dx), -dy, angle, 64);
             q->y1 = ROT_PROJECT(y, g_SinTable, (width + dx), -dy, angle, 64);
-            q->x2 = ROT_PROJECT(x, D_8007DB88, -dx, (height + dy), back, 64);
+            q->x2 = ROT_PROJECT(x, g_CosTable256, -dx, (height + dy), back, 64);
             q->y2 = ROT_PROJECT(y, g_SinTable, -dx, (height + dy), back, 64);
-            q->x3 = ROT_PROJECT(x, D_8007DB88, (width + dx), (height + dy), angle, 192);
+            q->x3 = ROT_PROJECT(x, g_CosTable256, (width + dx), (height + dy), angle, 192);
             q->y3 = ROT_PROJECT(y, g_SinTable, (width + dx), (height + dy), angle, 192);
         } else {
             dx = -(dx + width);
-            q->x1 = ROT_PROJECT(x, D_8007DB88, -dx, -dy, back, 192);
+            q->x1 = ROT_PROJECT(x, g_CosTable256, -dx, -dy, back, 192);
             q->y1 = ROT_PROJECT(y, g_SinTable, -dx, -dy, back, 192);
-            q->x0 = ROT_PROJECT(x, D_8007DB88, (width + dx), -dy, angle, 64);
+            q->x0 = ROT_PROJECT(x, g_CosTable256, (width + dx), -dy, angle, 64);
             q->y0 = ROT_PROJECT(y, g_SinTable, (width + dx), -dy, angle, 64);
-            q->x3 = ROT_PROJECT(x, D_8007DB88, -dx, (height + dy), back, 64);
+            q->x3 = ROT_PROJECT(x, g_CosTable256, -dx, (height + dy), back, 64);
             q->y3 = ROT_PROJECT(y, g_SinTable, -dx, (height + dy), back, 64);
-            q->x2 = ROT_PROJECT(x, D_8007DB88, (width + dx), (height + dy), angle, 192);
+            q->x2 = ROT_PROJECT(x, g_CosTable256, (width + dx), (height + dy), angle, 192);
             q->y2 = ROT_PROJECT(y, g_SinTable, (width + dx), (height + dy), angle, 192);
         }
         q->code = 0x2C;
@@ -1863,23 +1863,23 @@ void Render_DrawRotatedBillboardParts(Obj *obj) {
         width = part->width;
         height = part->height;
         if (obj->dirFlags & 1) {
-            q->x0 = ROT_PROJECT(x, D_8007DB88, -dx, -dy, back, 192);
+            q->x0 = ROT_PROJECT(x, g_CosTable256, -dx, -dy, back, 192);
             q->y0 = ROT_PROJECT(y, g_SinTable, -dx, -dy, back, 192);
-            q->x1 = ROT_PROJECT(x, D_8007DB88, (width + dx), -dy, angle, 64);
+            q->x1 = ROT_PROJECT(x, g_CosTable256, (width + dx), -dy, angle, 64);
             q->y1 = ROT_PROJECT(y, g_SinTable, (width + dx), -dy, angle, 64);
-            q->x2 = ROT_PROJECT(x, D_8007DB88, -dx, (height + dy), back, 64);
+            q->x2 = ROT_PROJECT(x, g_CosTable256, -dx, (height + dy), back, 64);
             q->y2 = ROT_PROJECT(y, g_SinTable, -dx, (height + dy), back, 64);
-            q->x3 = ROT_PROJECT(x, D_8007DB88, (width + dx), (height + dy), angle, 192);
+            q->x3 = ROT_PROJECT(x, g_CosTable256, (width + dx), (height + dy), angle, 192);
             q->y3 = ROT_PROJECT(y, g_SinTable, (width + dx), (height + dy), angle, 192);
         } else {
             dx = -(dx + width);
-            q->x1 = ROT_PROJECT(x, D_8007DB88, -dx, -dy, back, 192);
+            q->x1 = ROT_PROJECT(x, g_CosTable256, -dx, -dy, back, 192);
             q->y1 = ROT_PROJECT(y, g_SinTable, -dx, -dy, back, 192);
-            q->x0 = ROT_PROJECT(x, D_8007DB88, (width + dx), -dy, angle, 64);
+            q->x0 = ROT_PROJECT(x, g_CosTable256, (width + dx), -dy, angle, 64);
             q->y0 = ROT_PROJECT(y, g_SinTable, (width + dx), -dy, angle, 64);
-            q->x3 = ROT_PROJECT(x, D_8007DB88, -dx, (height + dy), back, 64);
+            q->x3 = ROT_PROJECT(x, g_CosTable256, -dx, (height + dy), back, 64);
             q->y3 = ROT_PROJECT(y, g_SinTable, -dx, (height + dy), back, 64);
-            q->x2 = ROT_PROJECT(x, D_8007DB88, (width + dx), (height + dy), angle, 192);
+            q->x2 = ROT_PROJECT(x, g_CosTable256, (width + dx), (height + dy), angle, 192);
             q->y2 = ROT_PROJECT(y, g_SinTable, (width + dx), (height + dy), angle, 192);
         }
 #ifdef VERSION_EU
@@ -2051,24 +2051,24 @@ void Render_DrawRotScaledBillboardParts(Obj *obj) {
         if (obj->dirFlags & 1) {
             s16 x0 = dx;
             s16 y0 = dy;
-            q->x0 = ROT_PROJECT(x, D_8007DB88, -x0, -y0, back, 192);
+            q->x0 = ROT_PROJECT(x, g_CosTable256, -x0, -y0, back, 192);
             q->y0 = ROT_PROJECT(y, g_SinTable, -x0, -y0, back, 192);
-            q->x1 = ROT_PROJECT(x, D_8007DB88, (x0 + (s16)width), -y0, angle, 64);
+            q->x1 = ROT_PROJECT(x, g_CosTable256, (x0 + (s16)width), -y0, angle, 64);
             q->y1 = ROT_PROJECT(y, g_SinTable, (x0 + (s16)width), -y0, angle, 64);
-            q->x2 = ROT_PROJECT(x, D_8007DB88, -x0, (y0 + (s16)height), back, 64);
+            q->x2 = ROT_PROJECT(x, g_CosTable256, -x0, (y0 + (s16)height), back, 64);
             q->y2 = ROT_PROJECT(y, g_SinTable, -x0, (y0 + (s16)height), back, 64);
-            q->x3 = ROT_PROJECT(x, D_8007DB88, (x0 + (s16)width), (y0 + (s16)height), angle, 192);
+            q->x3 = ROT_PROJECT(x, g_CosTable256, (x0 + (s16)width), (y0 + (s16)height), angle, 192);
             q->y3 = ROT_PROJECT(y, g_SinTable, (x0 + (s16)width), (y0 + (s16)height), angle, 192);
         } else {
             s16 x0 = -(dx + width);
             s16 y0 = dy;
-            q->x1 = ROT_PROJECT(x, D_8007DB88, -x0, -y0, back, 192);
+            q->x1 = ROT_PROJECT(x, g_CosTable256, -x0, -y0, back, 192);
             q->y1 = ROT_PROJECT(y, g_SinTable, -x0, -y0, back, 192);
-            q->x0 = ROT_PROJECT(x, D_8007DB88, (x0 + (s16)width), -y0, angle, 64);
+            q->x0 = ROT_PROJECT(x, g_CosTable256, (x0 + (s16)width), -y0, angle, 64);
             q->y0 = ROT_PROJECT(y, g_SinTable, (x0 + (s16)width), -y0, angle, 64);
-            q->x3 = ROT_PROJECT(x, D_8007DB88, -x0, (y0 + (s16)height), back, 64);
+            q->x3 = ROT_PROJECT(x, g_CosTable256, -x0, (y0 + (s16)height), back, 64);
             q->y3 = ROT_PROJECT(y, g_SinTable, -x0, (y0 + (s16)height), back, 64);
-            q->x2 = ROT_PROJECT(x, D_8007DB88, (x0 + (s16)width), (y0 + (s16)height), angle, 192);
+            q->x2 = ROT_PROJECT(x, g_CosTable256, (x0 + (s16)width), (y0 + (s16)height), angle, 192);
             q->y2 = ROT_PROJECT(y, g_SinTable, (x0 + (s16)width), (y0 + (s16)height), angle, 192);
         }
 #ifdef VERSION_EU
@@ -2774,10 +2774,10 @@ void Render_DrawScoreDigits(Obj *obj) {
     sx = sp_ProjXY;
     sy = (u32)sp_ProjXY >> 16;
     i = 0;
-    slots = (ScoreSlotBlock *)D_800A3348;
+    slots = (ScoreSlotBlock *)g_ScorePopupPool;
     for (; i < 6; i++) {
 #else
-    slots = (ScoreSlotBlock *)D_800A3348;
+    slots = (ScoreSlotBlock *)g_ScorePopupPool;
     sx = sp_ProjXY;
     sy = (u32)sp_ProjXY >> 16;
     for (i = 0; i < 6; i++) {
@@ -4197,11 +4197,11 @@ void Render_DrawSpritePartsMode(Obj *obj) {
 #endif
 }
 
-/* Probably a timer/trigger check: unless D_8009C618==3, arm D_800B0778 to 120 and call Hud_Draw when it reaches 0 and bit0 of D_800B0770 is set. */
+/* Probably a timer/trigger check: unless g_PlayerControlMode==3, arm D_800B0778 to 120 and call Hud_Draw when it reaches 0 and bit0 of D_800B0770 is set. */
 void Hud_UpdateVisibilityTimer(void) {
     u8 *p = D_800B0770;
-    if (D_8009C618 != 3) {
-        if (D_8009BCA7 != 0) {
+    if (g_PlayerControlMode != 3) {
+        if (g_InputLocked != 0) {
             D_800B0778 = 0x78;
         }
 #ifdef VERSION_JP
@@ -4234,7 +4234,7 @@ void Hud_Draw(u8 *p) {
 #endif
     Hud_DrawSpriteWithTPage(p, 0x48, 0x10);
     for (i = 0; i < 3; i++) {
-        if (D_8009BCF8 == D_8007EC68[i]) {
+        if (g_PlayerOutfit == D_8007EC68[i]) {
             Hud_DrawItemSlot(p, i, D_8007EC5C[i].x, D_8007EC5C[i].y, 0);
         } else if (D_800B07C8[i]) {
             Hud_DrawItemSlot(p, i, D_8007EC5C[i].x, D_8007EC5C[i].y, 1);
@@ -4336,7 +4336,7 @@ void Hud_DrawHealthSegments(void *obj, s32 px, s32 py, s32 amount) {
     SprtPrim *p;
     u8 *f;
 
-    for (i = 0; i < D_8009BCD9; i++) {
+    for (i = 0; i < g_MaxHealth; i++) {
         t = ((HudDigits *)obj)->sprites;
         t += *((HudDigits *)obj)->segments[i];
         p = (SprtPrim *)sp_NextPrim;
@@ -4426,7 +4426,7 @@ void Hud_DrawItemSlot(void *obj, s32 slot, s32 px, s32 py, s32 flag) {
 #ifdef VERSION_JP
     rect.w = D_8009C104[slot];
 #else
-    if (!showIcon && D_8009C40C[D_8007EC70[slot]] && D_8009BCF8 == D_8007EC78[slot]) {
+    if (!showIcon && g_InventoryCounts[D_8007EC70[slot]] && g_PlayerOutfit == D_8007EC78[slot]) {
         rect.w = D_8009C104[3];
     } else {
         rect.w = D_8009C104[slot];
@@ -4451,7 +4451,7 @@ void Hud_DrawSpriteWithTPage(void *obj, s32 px, s32 py) {
     SprFrameRef *t;
     u8 *f;
 
-    switch (D_8009C61A) {
+    switch (g_EquippedWeapon) {
     case 0:
         Gfx_DrawTransSprtMultipart(obj, x, y, *D_80012318);
         Gfx_AddDrawMode(20, 1);
@@ -5071,12 +5071,12 @@ void Gfx_UpdateTrail(obj, x, y)
     Obj *obj;
     s16 x, y;
 {
-    TrailQuads *queue = (TrailQuads *)D_8009B6A0;
+    TrailQuads *queue = (TrailQuads *)g_CurrentEffect;
 
     switch (queue->mode) {
     case 1:
         {
-            TrailQuads *trail = (TrailQuads *)D_8009B6A0;
+            TrailQuads *trail = (TrailQuads *)g_CurrentEffect;
             s16 *p;
 
             trail->angle[0] = (*(s16 *)&obj->unkAA + 128) & 255;
@@ -5101,7 +5101,7 @@ void Gfx_UpdateTrail(obj, x, y)
                 corners[6] = corners[2] + dx;
                 corners[7] = corners[3] + dy;
             }
-            trail = (TrailQuads *)D_8009B6A0;
+            trail = (TrailQuads *)g_CurrentEffect;
             trail->origin[0].x = x;
             trail->origin[0].y = y;
             p = trail->points[0];
@@ -5117,7 +5117,7 @@ void Gfx_UpdateTrail(obj, x, y)
         return;
     case 2:
         {
-            TrailQuads *trail = (TrailQuads *)D_8009B6A0;
+            TrailQuads *trail = (TrailQuads *)g_CurrentEffect;
             s16 *p;
 
             trail->angle[1] = (*(s16 *)&obj->unkAA + 128) & 255;
@@ -5142,7 +5142,7 @@ void Gfx_UpdateTrail(obj, x, y)
                 corners[6] = corners[2] + dx;
                 corners[7] = corners[3] + dy;
             }
-            trail = (TrailQuads *)D_8009B6A0;
+            trail = (TrailQuads *)g_CurrentEffect;
             trail->origin[1].x = x;
             trail->origin[1].y = y;
             p = trail->points[1];
@@ -5156,7 +5156,7 @@ void Gfx_UpdateTrail(obj, x, y)
             p[7] += y;
         }
         {
-            TrailQuads *trail = (TrailQuads *)D_8009B6A0;
+            TrailQuads *trail = (TrailQuads *)g_CurrentEffect;
             s16 *p;
 
             {
@@ -5180,7 +5180,7 @@ void Gfx_UpdateTrail(obj, x, y)
                 corners[6] = corners[2] + dx;
                 corners[7] = corners[3] + dy;
             }
-            trail = (TrailQuads *)D_8009B6A0;
+            trail = (TrailQuads *)g_CurrentEffect;
             p = trail->points[0];
             p[0] += trail->origin[0].x;
             p[2] += trail->origin[0].x;
@@ -5194,7 +5194,7 @@ void Gfx_UpdateTrail(obj, x, y)
         return;
     case 3:
         {
-            TrailQuads *trail = (TrailQuads *)D_8009B6A0;
+            TrailQuads *trail = (TrailQuads *)g_CurrentEffect;
             s16 *p;
 
             trail->angle[0] = (*(s16 *)&obj->unkAA + 128) & 255;
@@ -5219,7 +5219,7 @@ void Gfx_UpdateTrail(obj, x, y)
                 corners[6] = corners[2] + dx;
                 corners[7] = corners[3] + dy;
             }
-            trail = (TrailQuads *)D_8009B6A0;
+            trail = (TrailQuads *)g_CurrentEffect;
             trail->origin[0].x = x;
             trail->origin[0].y = y;
             p = trail->points[0];
@@ -5233,7 +5233,7 @@ void Gfx_UpdateTrail(obj, x, y)
             p[7] += y;
         }
         {
-            TrailQuads *trail = (TrailQuads *)D_8009B6A0;
+            TrailQuads *trail = (TrailQuads *)g_CurrentEffect;
             s16 *p;
 
             {
@@ -5257,7 +5257,7 @@ void Gfx_UpdateTrail(obj, x, y)
                 corners[6] = corners[2] + dx;
                 corners[7] = corners[3] + dy;
             }
-            trail = (TrailQuads *)D_8009B6A0;
+            trail = (TrailQuads *)g_CurrentEffect;
             p = trail->points[1];
             p[0] += trail->origin[1].x;
             p[2] += trail->origin[1].x;
@@ -5274,7 +5274,7 @@ void Gfx_UpdateTrail(obj, x, y)
         /* Keep the fallback pointer in s2 and the length in s3, opposite the active cases. */
         TrailQuads *clear;
         s16 *p;
-        register TrailQuads *current __asm__("$18") = (TrailQuads *)D_8009B6A0;
+        register TrailQuads *current __asm__("$18") = (TrailQuads *)g_CurrentEffect;
         current->angle[0] = (*(s16 *)&obj->unkAA + 128) & 255;
         {
             s16 *corners = current->points[0];
@@ -5297,7 +5297,7 @@ void Gfx_UpdateTrail(obj, x, y)
             corners[6] = corners[2] + dx;
             corners[7] = corners[3] + dy;
         }
-        clear = (TrailQuads *)D_8009B6A0;
+        clear = (TrailQuads *)g_CurrentEffect;
         p = clear->points[0];
         p[0] = p[2] = p[4] = p[6] = 0;
         p[1] = p[3] = p[5] = p[7] = 0;

@@ -6,7 +6,7 @@ void x11_AreaExits(Obj *obj) {
 
     switch (state) {
     case 0:
-        if (D_8009BCA2 != 0) {
+        if (g_GameplayActive != 0) {
             obj->substate = state + 1;
         }
         ((Fix32 *)obj->originZ)->h.i = 0;
@@ -485,7 +485,7 @@ void x11_MoveTwoCyclesMoveOn(Obj *obj) {
     case 2:
         Anim_Tick(obj);
     move:
-        obj->y.w -= (D_8007DB88[(u8)obj->rotY] * obj->velY) >> 4;
+        obj->y.w -= (g_CosTable256[(u8)obj->rotY] * obj->velY) >> 4;
         obj->rotY = (obj->rotY + 1) & 0xFF;
         if (obj->rotY == 0) {
             obj->substate2++;

@@ -37,7 +37,7 @@ extern u16 D_1F8003B8, D_1F8003BA;
 extern u8 D_8009E438[];
 extern s16 D_800A3050[], D_8009BC48[];
 extern s16 D_8009BC28[];
-extern u8 D_800B3188[], D_800C3188[], D_800D3188[], D_800D5188[];
+extern u8 g_PrimBuffers[], D_800C3188[], D_800D3188[], D_800D5188[];
 
 extern u8 D_8009BCDC, D_8009BCCF;
 void Loader_QueueSound(s32);
@@ -477,22 +477,22 @@ void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg) {
 #endif
             *(u16 *)&o->unkCC = (u8)p[3];
             *(u16 *)(o->padCD + 1) = 0;
-            if (D_8009C618 != 3 && !first) {
+            if (g_PlayerControlMode != 3 && !first) {
                 if (arg) {
-                    u8 *flag = &D_8009BCA7;
+                    u8 *flag = &g_InputLocked;
                     enabled = *flag;
                     *(u16 *)(o->padCD + 3) = enabled;
                     enabled = 1;
                     *flag = enabled;
-                    D_8009BCAA = enabled;
+                    g_EventLocked = enabled;
                     if (arg != 4 && (!state[0] || state[0xE] < 2)) {
                         ((Obj *)(state - 0x9E))->state = 5;
                         ((Obj *)(state - 0x9E))->substate = 0;
                         ((Obj *)(state - 0x9E))->substate2 = 0;
                         ((Obj *)(state - 0x9E))->substate3 = 0;
-                    } else if (!D_8009BCA8) {
+                    } else if (!g_ItemUseActive) {
                         enabled = 1;
-                        D_8009BCA6 = enabled;
+                        g_HudHidden = enabled;
                     }
                     *(u16 *)(o->padCD + 1) = arg;
                 }
@@ -585,22 +585,22 @@ void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg) {
                 *(u16 *)(o->padC8 + 2) = D_8007750A[type][0];
                 *(u16 *)&o->unkCC = num | 0x80;
                 *(u16 *)(o->padCD + 1) = 0;
-                if (D_8009C618 != 3 && !first) {
+                if (g_PlayerControlMode != 3 && !first) {
                     if (arg) {
-                        u8 *flag = &D_8009BCA7;
+                        u8 *flag = &g_InputLocked;
                         enabled = *flag;
                         *(u16 *)(o->padCD + 3) = enabled;
                         enabled = 1;
                         *flag = enabled;
-                        D_8009BCAA = enabled;
+                        g_EventLocked = enabled;
                         if (arg != 4 && (!state[0] || state[0xE] < 2)) {
                             ((Obj *)(state - 0x9E))->state = 5;
                             ((Obj *)(state - 0x9E))->substate = 0;
                             ((Obj *)(state - 0x9E))->substate2 = 0;
                             ((Obj *)(state - 0x9E))->substate3 = 0;
-                        } else if (!D_8009BCA8) {
+                        } else if (!g_ItemUseActive) {
                             enabled = 1;
-                            D_8009BCA6 = enabled;
+                            g_HudHidden = enabled;
                         }
                         *(u16 *)(o->padCD + 1) = arg;
                     }
@@ -633,18 +633,18 @@ s16 SpriteCache_Acquire(s32 item) {
     TileRect rect;
 
     for (i = 0; i < 48; i++) {
-        if (D_800AFF18[i].unk0 == item) {
-            D_800AFF18[i].unk2++;
+        if (g_SpriteUVTable[i].unk0 == item) {
+            g_SpriteUVTable[i].unk2++;
             return (s16)i;
         }
-        if (D_800AFF18[i].unk0 == -1) {
+        if (g_SpriteUVTable[i].unk0 == -1) {
             slot = i;
         }
     }
     if (slot == -1) {
         return -1;
     }
-    D_800AFF18[slot].unk2 = 1;
+    g_SpriteUVTable[slot].unk2 = 1;
     src = (u16 *)D_1F800398[1];
     dest = (u16 *)((item * 2) + (u32)src);
     src = (u16 *)((u8 *)src + dest[0x48]);
@@ -652,17 +652,17 @@ s16 SpriteCache_Acquire(s32 item) {
     height = *src++;
     advance = *src++;
     attr = *src++;
-    D_800AFF18[slot].unk0 = item;
-    D_800AFF18[slot].unk8 = 0;
-    D_800AFF18[slot].w = advance;
-    D_800AFF18[slot].h = height;
-    D_800AFF18[slot].unk9 = attr;
+    g_SpriteUVTable[slot].unk0 = item;
+    g_SpriteUVTable[slot].unk8 = 0;
+    g_SpriteUVTable[slot].w = advance;
+    g_SpriteUVTable[slot].h = height;
+    g_SpriteUVTable[slot].unk9 = attr;
 
 #ifdef VERSION_JP
     for (strip = 0; strip < 5; strip++) {
         packet = (SpriteLoadTag *)sp_NextPrim;
-        rect.x = D_800AFF18[slot].u;
-        rect.y = D_800AFF18[slot].v + (height / 5) * strip;
+        rect.x = g_SpriteUVTable[slot].u;
+        rect.y = g_SpriteUVTable[slot].v + (height / 5) * strip;
         rect.w = width;
         rect.h = height / 5;
         SetDrawLoad(packet, &rect);
@@ -677,8 +677,8 @@ s16 SpriteCache_Acquire(s32 item) {
 #else
     for (strip = 0; strip < 4; strip++) {
         packet = (SpriteLoadTag *)sp_NextPrim;
-        rect.x = D_800AFF18[slot].u;
-        rect.y = D_800AFF18[slot].v + strip * (height >> 2);
+        rect.x = g_SpriteUVTable[slot].u;
+        rect.y = g_SpriteUVTable[slot].v + strip * (height >> 2);
         rect.w = width;
         rect.h = height >> 2;
         SetDrawLoad(packet, &rect);

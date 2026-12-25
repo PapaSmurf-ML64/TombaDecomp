@@ -177,12 +177,12 @@ void Gfx_InitEnvs(u8 r, u8 g, u8 b) {
     D_8009D6DC = D_8009E3EC = 1;
     D_8009D6DA = D_8009E3EA = 1;
     D_8009D6DB = D_8009E3EB = 0;
-    D_8009D6DD = r;
-    D_8009D6DE = g;
-    D_8009D6DF = b;
-    D_8009E3ED = r;
-    D_8009E3EE = g;
-    D_8009E3EF = b;
+    g_BgColorR0 = r;
+    g_BgColorG0 = g;
+    g_BgColorB0 = b;
+    g_BgColorR1 = r;
+    g_BgColorG1 = g;
+    g_BgColorB1 = b;
 #ifndef VERSION_JP
     D_8009D6B8 = D_8009C864;
     D_8009D6BA = D_8009C866;
@@ -234,12 +234,12 @@ void Gfx_InitHiResRegion(u8 r, u8 g, u8 b) {
     D_8009D6DC = D_8009E3EC = 1;
     D_8009D6DA = D_8009E3EA = 1;
     D_8009D6DB = D_8009E3EB = 1;
-    D_8009D6DD = r;
-    D_8009D6DE = g;
-    D_8009D6DF = b;
-    D_8009E3ED = r;
-    D_8009E3EE = g;
-    D_8009E3EF = b;
+    g_BgColorR0 = r;
+    g_BgColorG0 = g;
+    g_BgColorB0 = b;
+    g_BgColorR1 = r;
+    g_BgColorG1 = g;
+    g_BgColorB1 = b;
     PutDispEnv(disp);
     PutDrawEnv(draw);
 }
@@ -604,7 +604,7 @@ void Camera_Reset(void)
     D_1F8003D1 = 0;
     D_1F8003D2 = 0xFF;
     D_1F8003D3 = 0xFF;
-    D_8009EBA0 = 0;
+    g_StageOffset = 0;
 }
 #else
 extern int sp_RandSeed;
@@ -646,8 +646,8 @@ void Game_InitStateDefaults(void) {
     D_8009BCE8 = value;
     D_8009BCDF = 0xFF;
     D_8009BCDA = 9;
-    D_8009BCD9 = 4;
-    D_8009BCD8 = 4;
+    g_MaxHealth = 4;
+    g_HudHealth = 4;
     D_8009C338 = 0x5DA;
     D_8009C33A = 0x639;
     g_Area = 0;
@@ -674,7 +674,7 @@ void Game_InitStateDefaults(void) {
             D_8009C50C[11] = 6;
             D_8009C50C[12] = 36;
             D_8009C50C[13] = 20;
-            D_8009C60C = 14;
+            g_InventoryTotal = 14;
             D_8009C427 = enabled;
             D_8009C42D = enabled;
             D_8009C42E = enabled;
@@ -693,7 +693,7 @@ void Game_InitStateDefaults(void) {
         } else {
             D_8009C50C[0] = 27;
             D_8009C50C[1] = 32;
-            D_8009C60C = 2;
+            g_InventoryTotal = 2;
             D_8009C427 = enabled;
             D_8009C42C = enabled;
             D_8009C60E = 0x8000;
@@ -743,12 +743,12 @@ void Game_InitStateDefaults(void) {
 
     D_8009BCE8 = value;
     D_8009BCDA = 9;
-    D_8009BCD9 = 4;
-    D_8009BCD8 = 4;
+    g_MaxHealth = 4;
+    g_HudHealth = 4;
     D_1F8003CE = 0;
     sp_FadeTarget = 0;
     D_1F8003D1 = 0;
-    D_8009EBA0 = 0;
+    g_StageOffset = 0;
     g_Area = 0;
     D_8009C10B[0] = 0;
     D_8009BCDB = enabled;
@@ -775,7 +775,7 @@ void Game_InitStateDefaults(void) {
             D_8009C50C[11] = 6;
             D_8009C50C[12] = 36;
             D_8009C50C[13] = 20;
-            D_8009C60C = 14;
+            g_InventoryTotal = 14;
             D_8009C427 = enabled;
             D_8009C42D = enabled;
             D_8009C42E = enabled;
@@ -794,7 +794,7 @@ void Game_InitStateDefaults(void) {
         } else {
             D_8009C50C[0] = 27;
             D_8009C50C[1] = 32;
-            D_8009C60C = 2;
+            g_InventoryTotal = 2;
             D_8009C427 = enabled;
             D_8009C42C = enabled;
             D_8009C60E = 0x8000;
@@ -906,7 +906,7 @@ void ObjList2_Reset(void)
     sp_ObjList2Count = 0;
 }
 
-/* Init pool 0x1F800220 and mark the 8 D_800A3348 entries (0x8C bytes each) unused. */
+/* Init pool 0x1F800220 and mark the 8 g_ScorePopupPool entries (0x8C bytes each) unused. */
 void Pool8C_Init(void)
 {
     int i;
@@ -915,7 +915,7 @@ void Pool8C_Init(void)
     D_1F800252 = 0;
     sp_ObjList3Count = 0;
     for (i = 7; i >= 0; i--)
-        D_800A3348[i].unk0 = -1;
+        g_ScorePopupPool[i].unk0 = -1;
     ImageSlots_Init();
 }
 
@@ -1501,24 +1501,24 @@ void Gfx_BuildSpriteUVTable(void)
 #endif
     int i;
     for (i = 0; i < 48; i++) {
-        D_800AFF18[i].u = u;
+        g_SpriteUVTable[i].u = u;
 #ifdef VERSION_JP
         u += 5;
 #else
         u += 4;
 #endif
-        D_800AFF18[i].unk0 = -1;
-        D_800AFF18[i].unk2 = 0;
-        D_800AFF18[i].v = v;
+        g_SpriteUVTable[i].unk0 = -1;
+        g_SpriteUVTable[i].unk2 = 0;
+        g_SpriteUVTable[i].v = v;
 #ifdef VERSION_JP
-        D_800AFF18[i].w = 5;
-        D_800AFF18[i].h = 0x14;
+        g_SpriteUVTable[i].w = 5;
+        g_SpriteUVTable[i].h = 0x14;
 #else
-        D_800AFF18[i].w = 4;
-        D_800AFF18[i].h = 0x18;
+        g_SpriteUVTable[i].w = 4;
+        g_SpriteUVTable[i].h = 0x18;
 #endif
-        D_800AFF18[i].unk8 = 0;
-        D_800AFF18[i].unk9 = 0;
+        g_SpriteUVTable[i].unk8 = 0;
+        g_SpriteUVTable[i].unk9 = 0;
         if (u >= 0x3C) {
             u = 0;
 #ifdef VERSION_JP
@@ -1619,7 +1619,7 @@ void Card_Init(void) {
     EnableEvent(D_8009E468);
 }
 
-extern u8 D_800B3188[];
+extern u8 g_PrimBuffers[];
 extern u8 D_80010000[], D_80010008[], D_1F8001A0[];
 void Loader_QueueSound(s32);
 void Loader_QueueEntry(s32, s32);
@@ -1645,12 +1645,12 @@ void func_8002073C(s32);
 void Startup_TaskLoop(void) {
     STask *task;
 
-    D_8009D6DD = 0;
-    D_8009D6DE = 0;
-    D_8009D6DF = 0;
-    D_8009E3ED = 0;
-    D_8009E3EE = 0;
-    D_8009E3EF = 0;
+    g_BgColorR0 = 0;
+    g_BgColorG0 = 0;
+    g_BgColorB0 = 0;
+    g_BgColorR1 = 0;
+    g_BgColorG1 = 0;
+    g_BgColorB1 = 0;
     sp_ResetFlag = 0;
     sp_PauseFlag = 0;
     D_8009E744 = 0;
@@ -1694,7 +1694,7 @@ void Startup_TaskLoop(void) {
             break;
         case 3:
             task = sp_CurThread;
-            sp_NextPrim = (u8 *)((u32)(D_800B3188 + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
+            sp_NextPrim = (u8 *)((u32)(g_PrimBuffers + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
             if (--STARTUP_TIMER(task) == -1) {
                 STARTUP_STATE(task)++;
             }
@@ -1730,7 +1730,7 @@ void Startup_TaskLoop(void) {
             break;
         case 11:
             task = sp_CurThread;
-            sp_NextPrim = (u8 *)((u32)(D_800B3188 + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
+            sp_NextPrim = (u8 *)((u32)(g_PrimBuffers + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
             switch (task->mode) {
             case 0:
                 STARTUP_BRIGHTNESS(task) = 1;

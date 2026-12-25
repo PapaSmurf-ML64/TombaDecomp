@@ -48,7 +48,7 @@ void x03_PathMove(Obj *obj) {
 #ifdef VERSION_JP
         if (g_Area >= 4) {
 #else
-        if (D_8009C62B & 2) {
+        if (g_EvilPigsDefeated & 2) {
 #endif
             obj->state = 3;
             break;
@@ -348,7 +348,7 @@ void x03_SetUpUpdateSpriteEvent(Obj *obj) {
 
     switch (state) {
     case 0:
-        if (D_8009C62B & 4) {
+        if (g_EvilPigsDefeated & 4) {
             obj->state = 3;
         } else {
             u32 model;
@@ -398,7 +398,7 @@ void x03_AnimSpritePulseScaleHeight(Obj *obj) {
         }
         break;
 #else
-        if (!(D_8009C62B & 4)) {
+        if (!(g_EvilPigsDefeated & 4)) {
             obj->state = 3;
             break;
         }
@@ -842,7 +842,7 @@ s32 x03_SignalPlayerStateSlideLeft(Obj *obj) {
                 obj->originX = 0;
                 return 2;
             }
-            if (!D_8009BCA2) {
+            if (!g_GameplayActive) {
                 obj->substate2 = 3;
                 obj->originX = 0;
                 obj->xRef->h.i -= 32;
@@ -955,8 +955,8 @@ void x03_CoordPairedObjsPausePlayer(Obj *obj) {
                 }
                 break;
             case 1:
-                if (D_800A53D8[1] < 37) {
-                    D_800A53D8[1] = 37;
+                if (g_PlayerXRef[1] < 37) {
+                    g_PlayerXRef[1] = 37;
                 }
                 obj->rotY = 0;
                 break;
@@ -982,14 +982,14 @@ void x03_CoordPairedObjsPausePlayer(Obj *obj) {
             state = x03_SignalPlayerStateSlideLeft(obj);
 #ifdef VERSION_JP
             if (state) {
-                if (!(D_8009C62B & 2)) {
+                if (!(g_EvilPigsDefeated & 2)) {
                     Audio_StartUncachedEntry(170, 0, 0);
                 } else {
                     Audio_InvalidateAndRestart(170, 0);
                 }
             }
 #else
-            if (D_8009C62B & 2) {
+            if (g_EvilPigsDefeated & 2) {
                 if (state == 2 && D_8009C1B6 != 255) {
                     obj->substate3 = 4;
                     *(s16 *)((u8 *)obj + 0xAC) = 170;
@@ -1049,9 +1049,9 @@ void x03_CoordPairedObjsPausePlayer(Obj *obj) {
                     break;
                 }
                 Audio_InvalidateAndRestart(55, 0);
-                D_8009BCA7 = 1;
-                D_8009BCAA = 1;
-                D_8009BCA6 = 1;
+                g_InputLocked = 1;
+                g_EventLocked = 1;
+                g_HudHidden = 1;
                 obj->timer = 240;
                 obj->substate3++;
                 break;
@@ -1061,9 +1061,9 @@ void x03_CoordPairedObjsPausePlayer(Obj *obj) {
                 }
                 break;
             case 3:
-                D_8009BCA7 = 0;
-                D_8009BCAA = 0;
-                D_8009BCA6 = 0;
+                g_InputLocked = 0;
+                g_EventLocked = 0;
+                g_HudHidden = 0;
                 obj->substate3 = 0;
                 break;
             }
@@ -1116,17 +1116,17 @@ void x03_CoordPairedObjsPausePlayer(Obj *obj) {
         case 0:
             break;
         case 1:
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
-            D_8009BCA6 = 1;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
+            g_HudHidden = 1;
             obj->timer = 300;
             obj->substate3++;
             Audio_StartUncachedEntry(*(s16 *)((u8 *)obj + 0xAC), 0, 0);
             break;
         case 4:
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
-            D_8009BCA6 = 1;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
+            g_HudHidden = 1;
             obj->timer = 300;
             obj->substate3++;
             Audio_InvalidateAndRestart(*(s16 *)((u8 *)obj + 0xAC), 0);
@@ -1139,9 +1139,9 @@ void x03_CoordPairedObjsPausePlayer(Obj *obj) {
             break;
         case 3:
         case 6:
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
-            D_8009BCA6 = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
+            g_HudHidden = 0;
             obj->substate3 = 0;
             break;
         }
@@ -1319,8 +1319,8 @@ s32 x03_PullPlayerTowardObjIncreasing(Obj *obj) {
     if (SquareRoot0(dx * dx + dy * dy) > 16) {
         obj->slopeAngle = Math_Atan2(dx, dy) & 255;
         angle = (obj->slopeAngle + 128) & 255;
-        dy = obj->velX * D_8007D788[angle] >> 12;
-        dx = obj->velX * D_8007DB88[angle] >> 12;
+        dy = obj->velX * g_SinTable256[angle] >> 12;
+        dx = obj->velX * g_CosTable256[angle] >> 12;
         g_Player.xRef->w += dx * 256;
         g_Player.y.w += dy * 256;
         if ((obj->velX += 128) > 2048) {
@@ -1338,7 +1338,7 @@ s32 x03_CheckPlayerEligibilityDepthApproach(Obj *obj) {
     s32 angle;
 
     if (!sp_ContactBlocked) {
-        if (g_Player.active != 1 || D_800A5444 == 2 || D_8009BCA8) {
+        if (g_Player.active != 1 || g_PlayerActionId == 2 || g_ItemUseActive) {
             return 0;
         }
         dx = sp_CameraZ - obj->xRef2->h.i + 45;
@@ -1372,7 +1372,7 @@ s32 x03_TurnTowardAngleInSteps(Obj *obj, s32 mode, s32 angle) {
         if (obj->subtype & 2) {
             target = (obj->subtype & 1) << 7;
         } else {
-            target = (D_800A53D8[1] < obj->xRef->h.i) << 7;
+            target = (g_PlayerXRef[1] < obj->xRef->h.i) << 7;
         }
     } else {
         target = angle;
@@ -1471,7 +1471,7 @@ void x03_IdleFacePlayerEntersRange(Obj *obj) {
                 obj->unkA7 = 0;
             }
             /* Keep the unsigned load and sign extension separate before shifting. */
-            sample = (u16)D_8007D788[obj->unkA7];
+            sample = (u16)g_SinTable256[obj->unkA7];
             sample = (s16)sample;
             sample >>= 6;
             obj->unkA6 = sample;
@@ -1497,7 +1497,7 @@ void x03_TrackPlayerStartPullingOn(Obj *obj) {
                 obj->unkA7 = 0;
             }
             /* Keep the unsigned load and sign extension separate before shifting. */
-            sample = (u16)D_8007D788[obj->unkA7];
+            sample = (u16)g_SinTable256[obj->unkA7];
             sample = (s16)sample;
             sample >>= 6;
             obj->unkA6 = sample;
@@ -1506,11 +1506,11 @@ void x03_TrackPlayerStartPullingOn(Obj *obj) {
         if (x03_CheckPlayerEligibilityDepthApproach(obj)) {
             obj->drawMode = 2;
             obj->velX = 128;
-            D_800A539C = 1;
-            D_8009C618 = 0;
+            g_PlayerState = 1;
+            g_PlayerControlMode = 0;
             g_Player.active = 2;
-            D_800A539D = 54;
-            D_800A539E = 0;
+            g_PlayerSubstate = 54;
+            g_PlayerSubstate2 = 0;
             obj->substate++;
             obj->substate2 = 0;
         } else {
@@ -1563,15 +1563,15 @@ void x03_PullPlayerInMoveForward(Obj *obj) {
         if (x03_PullPlayerTowardObjIncreasing(obj)) {
             obj->substate2++;
             g_Player.active = 5;
-            D_800A539C = 5;
-            D_800A539D = 64;
-            D_800A5399 = 0;
+            g_PlayerState = 5;
+            g_PlayerSubstate = 64;
+            g_PlayerInView = 0;
             *(u16 *)((u8 *)obj + 0xAC) = 2;
             obj->anim = D_80138C20[0];
             Anim_ReloadCountdown(obj);
             obj->velY = 3584;
-            obj->velY2 = obj->velY * D_8007D788[*(u8 *)&obj->rot] >> 12;
-            obj->velX2 = obj->velY * D_8007DB88[*(u8 *)&obj->rot] >> 12;
+            obj->velY2 = obj->velY * g_SinTable256[*(u8 *)&obj->rot] >> 12;
+            obj->velX2 = obj->velY * g_CosTable256[*(u8 *)&obj->rot] >> 12;
             if (!obj->dirFlags) {
                 obj->velX2 = -obj->velX2;
                 obj->velY2 = -obj->velY2;
@@ -1586,8 +1586,8 @@ void x03_PullPlayerInMoveForward(Obj *obj) {
         obj->substate2++;
         /* fall through */
     case 2:
-        obj->velY2 = obj->velY * D_8007D788[*(u8 *)&obj->rot] >> 12;
-        obj->velX2 = obj->velY * D_8007DB88[*(u8 *)&obj->rot] >> 12;
+        obj->velY2 = obj->velY * g_SinTable256[*(u8 *)&obj->rot] >> 12;
+        obj->velX2 = obj->velY * g_CosTable256[*(u8 *)&obj->rot] >> 12;
         if (!obj->dirFlags) {
             obj->velX2 = -obj->velX2;
             obj->velY2 = -obj->velY2;

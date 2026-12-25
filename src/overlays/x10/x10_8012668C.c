@@ -35,12 +35,12 @@ void x10_RunTwoJumpsUpdatePlayer(Obj *obj) {
     case 1:
         if (sp_CameraX > 3200 && sp_CameraY >= -39) {
             obj->depth = -7;
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
             g_Player.active = 5;
-            D_800A539C = 5;
-            D_800A539D = 100;
-            D_800A539E = 0;
+            g_PlayerState = 5;
+            g_PlayerSubstate = 100;
+            g_PlayerSubstate2 = 0;
             common_SetHudAnimAndLatch(&g_Player, 30, 0);
             g_PlayerY = -30;
             obj->originY = -30 * 65536;
@@ -51,7 +51,7 @@ void x10_RunTwoJumpsUpdatePlayer(Obj *obj) {
         break;
     case 2:
 #ifndef VERSION_JP
-        if (*(u16 *)D_800A53BC == 61) {
+        if (*(u16 *)g_PlayerAnim == 61) {
             Pad_StartVibration(0, 0, 255, 4);
         }
 #endif
@@ -194,11 +194,11 @@ void x10_RunTwoJumpsUpdatePlayer(Obj *obj) {
             obj->anim = ((X10Event *)obj)->animations[9];
             Anim_ReloadCountdown(obj);
             obj->timer = 10;
-            D_800A53C6 = 0;
+            g_PlayerDirFlags = 0;
             *playerX -= 4;
-            D_800A539C = 5;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_PlayerState = 5;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
         }
         break;
     case 9:
@@ -270,12 +270,12 @@ void x10_RunTwoJumpsUpdatePlayer(Obj *obj) {
         break;
     case 21:
         D_8009C3E0 = 1;
-        D_8009BCA7 = 0;
-        D_8009BCAA = 0;
+        g_InputLocked = 0;
+        g_EventLocked = 0;
         g_Player.active = 1;
-        D_800A539C = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         obj->substate++;
         obj->substate2 = 0;
         break;
@@ -300,36 +300,36 @@ void x10_HandleContactDialogTriggersRelease(Obj *obj) {
     case 1:
         if (obj->onFlaggedCell) {
             obj->substate2++;
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
-            D_800A539C = 5;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
+            g_PlayerState = 5;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             obj->parent = Text_CreateDefault(2, 20, &obj->x);
             obj->dirFlags = obj->onFlaggedCell & 1;
             obj->anim = ((X10Event *)obj)->animations[5];
             Anim_ReloadCountdown(obj);
         } else {
-            trigger = &D_8009BCA8;
+            trigger = &g_ItemUseActive;
             if (*trigger) {
-                if (D_8009BCA9 == 3) {
+                if (g_ActiveItemId == 3) {
                     *trigger = 0;
                     obj->substate2++;
-                    D_8009BCA7 = 1;
-                    D_8009BCAA = 1;
+                    g_InputLocked = 1;
+                    g_EventLocked = 1;
                     Obj_SetFacingByX(obj);
-                    D_800A539C = 5;
-                    D_800A539D = 0;
-                    D_800A539E = 0;
-                    D_800A53C6 = 1 - obj->dirFlags;
+                    g_PlayerState = 5;
+                    g_PlayerSubstate = 0;
+                    g_PlayerSubstate2 = 0;
+                    g_PlayerDirFlags = 1 - obj->dirFlags;
                     obj->parent = Text_CreateDefault(2, 22, &obj->x);
                     obj->anim = ((X10Event *)obj)->animations[5];
                     Anim_ReloadCountdown(obj);
-                } else if (D_8009BCA9 == 139) {
+                } else if (g_ActiveItemId == 139) {
                     *trigger = 0;
                     Inventory_Remove(139, 1);
-                    D_8009BCA7 = 1;
-                    D_8009BCAA = 1;
+                    g_InputLocked = 1;
+                    g_EventLocked = 1;
                     obj->substate = 2;
                     obj->substate2 = 3;
                     D_8009C3E0 = 2;
@@ -342,11 +342,11 @@ void x10_HandleContactDialogTriggersRelease(Obj *obj) {
         dialogue = obj->parent;
         if (dialogue->state == 2) {
             dialogue->state = 3;
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
-            D_800A539C = 1;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             obj->substate2 = 0;
         }
         break;
@@ -371,29 +371,29 @@ void x10_StartDialogOnContactSet(Obj *obj) {
     case 1:
         if (obj->onFlaggedCell) {
             obj->substate2++;
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
             Obj_SetFacingByX(obj);
-            D_800A539C = 5;
-            D_800A539D = 0;
-            D_800A539E = 0;
-            D_800A53C6 = 1 - obj->dirFlags;
+            g_PlayerState = 5;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
+            g_PlayerDirFlags = 1 - obj->dirFlags;
             obj->parent = Text_CreateDefault(2, 24, &obj->x);
             obj->anim = ((X10Event *)obj)->animations[5];
             Anim_ReloadCountdown(obj);
             D_8009C3E0 = 3;
         } else {
-            trigger = &D_8009BCA8;
-            if (*trigger && D_8009BCA9 == 3) {
+            trigger = &g_ItemUseActive;
+            if (*trigger && g_ActiveItemId == 3) {
                 *trigger = 0;
                 obj->substate2++;
-                D_8009BCA7 = 1;
-                D_8009BCAA = 1;
+                g_InputLocked = 1;
+                g_EventLocked = 1;
                 Obj_SetFacingByX(obj);
-                D_800A539C = 5;
-                D_800A539D = 0;
-                D_800A539E = 0;
-                D_800A53C6 = 1 - obj->dirFlags;
+                g_PlayerState = 5;
+                g_PlayerSubstate = 0;
+                g_PlayerSubstate2 = 0;
+                g_PlayerDirFlags = 1 - obj->dirFlags;
                 obj->parent = Text_CreateDefault(2, 22, &obj->x);
                 obj->anim = ((X10Event *)obj)->animations[5];
                 Anim_ReloadCountdown(obj);
@@ -405,21 +405,21 @@ void x10_StartDialogOnContactSet(Obj *obj) {
         dialogue = obj->parent;
         if (dialogue->state == 2) {
             dialogue->state = 3;
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
-            D_800A539C = 1;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             obj->substate2 = 0;
         }
         break;
     case 3:
         obj->substate2++;
         Obj_SetFacingByX(obj);
-        D_800A539C = 5;
-        D_800A539D = 0;
-        D_800A539E = 0;
-        D_800A53C6 = 1 - obj->dirFlags;
+        g_PlayerState = 5;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
+        g_PlayerDirFlags = 1 - obj->dirFlags;
         obj->parent = Text_CreateDefault(2, 23, &obj->x);
         obj->anim = ((X10Event *)obj)->animations[5];
         Anim_ReloadCountdown(obj);
@@ -463,13 +463,13 @@ void x10_MovePlayerDialogSeqRequest(Obj *obj) {
     case 1:
         if (sp_CameraY >= -233) {
 #ifdef VERSION_JP
-            D_8009BCA7 = 1;
+            g_InputLocked = 1;
 #endif
-            D_8009BCAA = 1;
+            g_EventLocked = 1;
             g_Player.active = 5;
-            D_800A539C = 5;
-            D_800A539D = 100;
-            D_800A539E = 0;
+            g_PlayerState = 5;
+            g_PlayerSubstate = 100;
+            g_PlayerSubstate2 = 0;
             common_SetHudAnimAndLatch(&g_Player, 30, 0);
             g_PlayerY = -210;
             obj->originY = -210 * 65536;
@@ -516,7 +516,7 @@ void x10_MovePlayerDialogSeqRequest(Obj *obj) {
         obj->unkA7 = 0;
         g_Player.y.h.i = -226;
 #endif
-        D_800A53C6 = 0;
+        g_PlayerDirFlags = 0;
         obj->originY = g_Player.y.w;
         obj->originX = g_Player.xRef->h.i;
         obj->substate2++;
@@ -604,7 +604,7 @@ void x10_MovePlayerDialogSeqRequest(Obj *obj) {
     case 13:
         x10_OscPlayersHeightMoveMode(obj, 3);
         {
-            u32 *flags = &D_8009BCEC;
+            u32 *flags = &g_AbilityFlags;
             *flags |= 8;
         }
         Audio_InvalidateAndRestart(8, 0);
@@ -614,9 +614,9 @@ void x10_MovePlayerDialogSeqRequest(Obj *obj) {
     case 14:
         x10_OscPlayersHeightMoveMode(obj, 3);
         if (--obj->timer == -1) {
-            D_8009C0FC = 10;
-            D_8009C108 = 3;
-            D_8009C0FE = 0;
+            g_NextStage = 10;
+            g_NextEntry = 3;
+            g_NextArea = 0;
             g_GameState.unk3D = 3;
             D_8009BCA4 = 0;
             obj->substate2++;
@@ -676,7 +676,7 @@ void x10_InitEventObjDispatchFour(Obj *obj) {
             } else {
                 obj->substate = 3;
 #ifndef VERSION_JP
-                D_8009BCA7 = 1;
+                g_InputLocked = 1;
 #endif
             }
         }

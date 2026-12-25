@@ -198,13 +198,13 @@ void Item_ApplyHealth(Obj *obj) {
             current = *hp + 2;
         }
         *hp = current;
-        limit = D_8009BCD9;
+        limit = g_MaxHealth;
         if ((s16)current > limit) {
             *hp = limit;
         }
         mirrored = (u16)g_PlayerHealth;
         D_800A5432 = mirrored;
-        D_8009BCD8 = mirrored;
+        g_HudHealth = mirrored;
         obj->state++;
     }
 }
@@ -283,7 +283,7 @@ void ItemHandler_AddLife(Obj *o) {
 extern u8 D_8009C3E7;
 extern u8 D_800121C8[];
 
-/* Item handler (only when g_GameState == 0): raise max hp D_8009BCD9 by
+/* Item handler (only when g_GameState == 0): raise max hp g_MaxHealth by
    g_MaxHealthStep (capped at 16) and refill hp, then set D_8009C3E7 = 1 and
    point D_800B078C at D_800121C8 (probably a message/HUD script). */
 void Item_RaiseMaxHealth(Obj *o) {
@@ -291,7 +291,7 @@ void Item_RaiseMaxHealth(Obj *o) {
     if (g_GameState.unk0 == 0)
 #endif
     {
-        u8 *p = &D_8009BCD9;
+        u8 *p = &g_MaxHealth;
         u32 hp;
         if (*p < 16) {
             *p += g_MaxHealthStep;
@@ -302,7 +302,7 @@ void Item_RaiseMaxHealth(Obj *o) {
             hp = *p;
             g_PlayerHealth = hp;
             D_800A5432 = hp;
-            D_8009BCD8 = hp;
+            g_HudHealth = hp;
         }
         D_8009C3E7 = 1;
         D_800B078C = D_800121C8;
@@ -337,21 +337,21 @@ void ItemHandler_CollectBitingPlantFlower(Obj *o) {
             StageFlags_Set(o->brightness);
         }
         *(s16 *)((u8 *)o + 0x22) = 300; /* cast keeps it before the global stores */
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
-        D_800A539C = 5;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
+        g_PlayerState = 5;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         D_800A539F = 0;
         o->substate++;
         break;
     case 1:
         if (--o->timer2 == 0) {
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
-            D_800A539C = 1;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             D_800A539F = 0;
             o->state++;
         }
@@ -527,7 +527,7 @@ void ItemHandler_CollectOrdinaryMushroom(Obj *o) {
 void ItemHandler_CollectWaterBucket(Obj *o) {
     u32 *flags;
     Text_AllocObject(0xC, 3);
-    flags = &D_8009BCEC;
+    flags = &g_AbilityFlags;
     *flags |= 0x40;
     Sound_PlayGetChannel(0xA);
     if (!(o->variant & 0x80)) {

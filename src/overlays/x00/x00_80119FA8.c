@@ -23,20 +23,20 @@ void x00_CountDownEventRestorePlayers(Obj *obj) {
 
                 obj->substate = 2;
                 obj->substate2 = 0;
-                state = &D_800A539C;
+                state = &g_PlayerState;
                 if (*state != 1) {
-                    D_800A53C6 = 0;
+                    g_PlayerDirFlags = 0;
                     *state = 1;
-                    D_800A539D = 0;
-                    D_800A539E = 0;
-                    D_8009BCA7 = 0;
+                    g_PlayerSubstate = 0;
+                    g_PlayerSubstate2 = 0;
+                    g_InputLocked = 0;
                 }
             }
             break;
         }
         break;
     case 5:
-        if (D_8009C116 == 255 && g_PlayerY >= -199 && g_Player.hitFlag && D_800A539C != 1) {
+        if (D_8009C116 == 255 && g_PlayerY >= -199 && g_Player.hitFlag && g_PlayerState != 1) {
             obj->substate = 1;
             obj->substate2 = 0;
         }
@@ -299,9 +299,9 @@ void x00_OpenEventMsgWaitFinish(Obj *obj) {
         break;
     case 1:
         if (!D_8009BC98[3]) {
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
-            D_8009C618 = 0;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
+            g_PlayerControlMode = 0;
             obj->substate++;
         }
         break;
@@ -312,9 +312,9 @@ void x00_OpenEventMsgWaitFinish(Obj *obj) {
     case 3:
         if ((*message)->state == 2) {
             (*message)->state = 3;
-            D_8009BCA7 = 0;
-            D_8009BCA6 = 0;
-            D_8009BCAA = 0;
+            g_InputLocked = 0;
+            g_HudHidden = 0;
+            g_EventLocked = 0;
             ObjPool10_Free((s32 *)obj);
         }
         break;
@@ -338,8 +338,8 @@ void x00_DispIdxMsgOnSide(Obj *obj) {
     case 1:
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            D_8009BCA7 = 0;
-            D_8009BCA6 = 0;
+            g_InputLocked = 0;
+            g_HudHidden = 0;
             Actor_FreeEffect(obj);
         }
         break;
@@ -361,8 +361,8 @@ void x00_UseMsgZeroFirstEvent(Obj *obj) {
         case 1:
             if (obj->parent->state == 2) {
                 obj->parent->state = 3;
-                D_8009BCA7 = 0;
-                D_8009BCA6 = 0;
+                g_InputLocked = 0;
+                g_HudHidden = 0;
                 Actor_FreeEffect(obj);
             }
             break;
@@ -1570,8 +1570,8 @@ void x00_PosChildDispatchSubtypeUpdate(Obj *obj) {
 
     obj->rot = (128 - obj->dirFlags) << 4;
     distance = obj->unkA5;
-    y = (distance * D_8007D788[obj->dirFlags]) << 4;
-    x = (distance * D_8007DB88[obj->dirFlags]) << 4;
+    y = (distance * g_SinTable256[obj->dirFlags]) << 4;
+    x = (distance * g_CosTable256[obj->dirFlags]) << 4;
     child = obj->child;
     child->y.w = obj->y.w + y + (obj->velY2 << 16);
     obj->originY = child->y.h.i;
@@ -1602,8 +1602,8 @@ void x00_PosChildUpdateBounds(Obj *obj) {
 
     obj->rot = (128 - obj->dirFlags) << 4;
     distance = obj->unkA5;
-    y = (distance * D_8007D788[obj->dirFlags]) << 4;
-    x = (distance * D_8007DB88[obj->dirFlags]) << 4;
+    y = (distance * g_SinTable256[obj->dirFlags]) << 4;
+    x = (distance * g_CosTable256[obj->dirFlags]) << 4;
     child = obj->child;
     child->y.w = obj->y.w + y + (obj->velY2 << 16);
     obj->originY = child->y.h.i;
@@ -1622,7 +1622,7 @@ void x00_ApplyHorizOffsetVertOsc(Obj *obj) {
 
     obj->rot = (128 - obj->dirFlags) << 4;
     distance = obj->unkA5;
-    y = (distance * D_8007D788[obj->dirFlags + 12]) << 4;
+    y = (distance * g_SinTable256[obj->dirFlags + 12]) << 4;
     x = distance << 16;
     child = obj->child;
     child->y.w = obj->y.w + y + (obj->velY2 << 16);
@@ -1641,8 +1641,8 @@ void x00_ProjectSignedDistTwoSteps(Obj *obj) {
 
     obj->rot = (128 - obj->dirFlags) << 4;
     distance = obj->unkA5;
-    y = (distance * D_8007D788[obj->dirFlags + 2]) << 4;
-    x = (distance * D_8007DB88[obj->dirFlags + 2]) << 4;
+    y = (distance * g_SinTable256[obj->dirFlags + 2]) << 4;
+    x = (distance * g_CosTable256[obj->dirFlags + 2]) << 4;
     obj->originY = (obj->y.w + y) >> 16;
     obj->originX = (obj->x.w + x) >> 16;
     obj->boxW = x < 0 ? -x >> 16 : x >> 16;
@@ -1657,8 +1657,8 @@ void x00_ProjectSignedDistRotUpdate(Obj *obj) {
 
     obj->rot = (128 - obj->dirFlags) << 4;
     distance = obj->unkA5;
-    y = (distance * D_8007D788[obj->dirFlags]) << 4;
-    x = (distance * D_8007DB88[obj->dirFlags]) << 4;
+    y = (distance * g_SinTable256[obj->dirFlags]) << 4;
+    x = (distance * g_CosTable256[obj->dirFlags]) << 4;
     obj->originY = (obj->y.w + y) >> 16;
     obj->originX = (obj->x.w + x) >> 16;
     obj->boxW = x < 0 ? -x >> 16 : x >> 16;
@@ -1682,7 +1682,7 @@ void x00_TurnTriggerRegionResetEvent(Obj *obj) {
             if (D_800A543A == 2) {
                 obj->rotY = 0;
                 obj->substate2++;
-            } else if (!D_8009BCA2 && D_8009C618 < 3 && sp_CameraZ > 0) {
+            } else if (!g_GameplayActive && g_PlayerControlMode < 3 && sp_CameraZ > 0) {
                 obj->substate2 = 3;
                 obj->rotY = 0xA00;
             }
@@ -1699,7 +1699,7 @@ void x00_TurnTriggerRegionResetEvent(Obj *obj) {
         if (!obj->rotY) obj->substate2++;
         break;
     case 4:
-        if (D_8009BCA2) obj->substate2 = 0;
+        if (g_GameplayActive) obj->substate2 = 0;
         break;
     }
 }
@@ -1784,7 +1784,7 @@ void x00_RotSubtypeTriggerSeqVis(Obj *obj) {
         case 4:
             switch (obj->substate2) {
             case 0:
-                if (*(u16 *)&D_800A539C == 0x300) obj->substate2++;
+                if (*(u16 *)&g_PlayerState == 0x300) obj->substate2++;
                 break;
             case 1:
                 obj->rotY = (obj->rotY + 32) & 0xFFF;
@@ -1792,9 +1792,9 @@ void x00_RotSubtypeTriggerSeqVis(Obj *obj) {
                 break;
             case 2:
                 obj->substate2++;
-                D_800A539C = 5;
-                D_800A539D = 2;
-                D_800A539E = 0;
+                g_PlayerState = 5;
+                g_PlayerSubstate = 2;
+                g_PlayerSubstate2 = 0;
                 D_800A539F = 0;
                 break;
             }
@@ -1822,7 +1822,7 @@ void x00_RotSubtypeTriggerSeqVis(Obj *obj) {
                             obj->rotY = 0;
                             obj->substate2 = 1;
                         } while (0);
-                        if (!D_8009BCA2) {
+                        if (!g_GameplayActive) {
                             obj->substate2 = 3;
                             obj->rotY = 0xA00;
                         }
@@ -2113,7 +2113,7 @@ void x00_ChainRotate(Obj *obj) {
                         part->depth = 0;
                     } while (0);
 #ifndef VERSION_JP
-                    if (!(D_8009BCEC & 1)) {
+                    if (!(g_AbilityFlags & 1)) {
                         x00_SpawnOrbitGroup(part->x.h.i, part->y.h.i, part->z.h.i, 0);
                     }
 #endif
@@ -2148,16 +2148,16 @@ void x00_ChainRotate(Obj *obj) {
                     /* The volatile accesses share one flag address across the loop.
                        Group the contact stores before each separate flag check. */
                     update = 0;
-                    if (!(*(volatile u32 *)&D_8009BCEC & 1) && !(Rand() & 63)) {
+                    if (!(*(volatile u32 *)&g_AbilityFlags & 1) && !(Rand() & 63)) {
                         obj->animSelect = 2;
-                        if (!(*(volatile u32 *)&D_8009BCEC & 1)) update = 1;
+                        if (!(*(volatile u32 *)&g_AbilityFlags & 1)) update = 1;
                     }
                     if (part->hitFlag == 1 && !obj->unkB6) {
                         do {
                             obj->animSelect = 1;
                             obj->unkB6 = 4;
                         } while (0);
-                        if (!(D_8009BCEC & 1)) update = 1;
+                        if (!(g_AbilityFlags & 1)) update = 1;
                         delay = 40;
                         CHAIN(part)->timer = delay;
                     }
@@ -2166,7 +2166,7 @@ void x00_ChainRotate(Obj *obj) {
                             obj->animSelect = 1;
                             obj->unkB6 = 4;
                         } while (0);
-                        if (!(D_8009BCEC & 1)) update = 1;
+                        if (!(g_AbilityFlags & 1)) update = 1;
                         delay = 40;
                         CHAIN(part)->timer = delay;
                     }
@@ -2174,8 +2174,8 @@ void x00_ChainRotate(Obj *obj) {
                     part->onFlaggedCell = 0;
                     obj->dirFlags = part->dirFlags;
                     if (!g_GameState.unk0 && CHAIN(part)->timer &&
-                        --CHAIN(part)->timer == 0 && !((flags = *(volatile u32 *)&D_8009BCEC) & 1)) {
-                        *(volatile u32 *)&D_8009BCEC = flags | 1;
+                        --CHAIN(part)->timer == 0 && !((flags = *(volatile u32 *)&g_AbilityFlags) & 1)) {
+                        *(volatile u32 *)&g_AbilityFlags = flags | 1;
 #ifdef VERSION_JP
                         part = part->child;
                         x00_SpawnOrbitGroup(part->x.h.i, part->y.h.i, part->z.h.i, 0);
@@ -2281,7 +2281,7 @@ void x00_LowerSprite240UpdatesRestore(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->drawMode = 0;
-        obj->depth = D_800A53A7 + 1;
+        obj->depth = g_PlayerDepth + 1;
         obj->anim = D_8013A5EC[6];
         obj->model = sp_StageSpriteModels[0];
         obj->tpage = 9;
@@ -2322,19 +2322,19 @@ void x00_LowerSprite240UpdatesRestore(Obj *obj) {
 
                     obj->substate = 2;
                     obj->substate2 = 0;
-                    state = &D_800A539C;
+                    state = &g_PlayerState;
                     if (*state != 1) {
-                        D_800A53C6 = 0;
+                        g_PlayerDirFlags = 0;
                         *state = 1;
-                        D_800A539D = 0;
-                        D_800A539E = 0;
+                        g_PlayerSubstate = 0;
+                        g_PlayerSubstate2 = 0;
                     }
                 }
                 break;
             }
             break;
         case 5:
-            if (D_8009C116 == 255 && g_PlayerY >= -199 && D_800A5401 && D_800A539C != 1) {
+            if (D_8009C116 == 255 && g_PlayerY >= -199 && g_PlayerHitFlag && g_PlayerState != 1) {
                 obj->substate = 1;
                 obj->substate2 = 0;
             }
@@ -2368,12 +2368,12 @@ void x00_SetSubtypeZeroBoundsAlign(Obj *obj) {
     *(s16 *)((u8 *)obj + 0x70) = 4;
     *(s16 *)((u8 *)obj + 0x72) = 8;
     *(u8 *)((u8 *)obj + 0xA) = 17;
-    layer = D_800A53A7;
+    layer = g_PlayerDepth;
     *(volatile s32 *)&obj->rotX = 0;
     *(volatile s32 *)&obj->rotY = 0;
     *(volatile s32 *)&obj->rot = 0;
     *(s8 *)((u8 *)obj + 0xF) = layer + 1;
-    obj->xRef2->h.i = D_800A53DC[1];
+    obj->xRef2->h.i = g_PlayerZRef[1];
     obj->state++;
 }
 
@@ -2410,12 +2410,12 @@ void x00_InitSpriteRotLowerRelease(Obj *obj) {
         *(s16 *)((u8 *)obj + 0x70) = 4;
         *(s16 *)((u8 *)obj + 0x72) = 8;
         *(u8 *)((u8 *)obj + 0xA) = 17;
-        layer = D_800A53A7;
+        layer = g_PlayerDepth;
         *(volatile s32 *)&obj->rotX = 0;
         *(volatile s32 *)&obj->rotY = 0;
         *(volatile s32 *)&obj->rot = 0;
         *(s8 *)((u8 *)obj + 0xF) = layer + 1;
-        obj->xRef2->h.i = D_800A53DC[1];
+        obj->xRef2->h.i = g_PlayerZRef[1];
         obj->state++;
         break;
     case 1:
@@ -2447,7 +2447,7 @@ void x00_InitSpriteRotLowerRelease(Obj *obj) {
 }
 
 extern void *D_8013A494, *D_8013A498;
-extern u8 D_800A5401;
+extern u8 g_PlayerHitFlag;
 
 /* Animate the paired objects and advance the event once the player is ready. */
 void x00_AnimPairedObjsAdvanceEvent(Obj *obj) {
@@ -2479,7 +2479,7 @@ void x00_AnimPairedObjsAdvanceEvent(Obj *obj) {
         obj->y.h.i = obj->velX2 + offset;
         Anim_Tick(obj->parent);
         Anim_Tick(obj);
-        if (*(u16 *)&g_Player.state == 5 && D_800A5401 && D_800A5403) {
+        if (*(u16 *)&g_Player.state == 5 && g_PlayerHitFlag && g_PlayerBrightness) {
             obj->substate2 = 2;
             obj->timer = 40;
         }
@@ -2495,7 +2495,7 @@ void x00_AnimPairedObjsAdvanceEvent(Obj *obj) {
 
             child->anim = D_8013A498;
             Anim_ReloadCountdown(child);
-            D_800A5403 = 0;
+            g_PlayerBrightness = 0;
             obj->substate = 1;
             obj->substate2 = 0;
         }

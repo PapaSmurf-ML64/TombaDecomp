@@ -79,10 +79,10 @@ void x17_SpawnActorListApplyRelease(Obj *parent) {
     }
 }
 
-/* Clear byte 0x1E of D_8009B698 when the player value is in range. */
+/* Clear byte 0x1E of g_PlayerWork when the player value is in range. */
 void x17_ClearByte1ED8009b698(void) {
-    if ((u32)((u16)D_800A53D8[1] - 0x100) < 0x90 && D_8009C33E == 0) {
-        D_8009B698[0x1E] = 0;
+    if ((u32)((u16)g_PlayerXRef[1] - 0x100) < 0x90 && D_8009C33E == 0) {
+        g_PlayerWork[0x1E] = 0;
     }
 }
 
@@ -99,8 +99,8 @@ void x17_InitObjApplyRangeCheck(Obj *obj) {
         obj->state++;
         break;
     case 1:
-        if ((u32)((u16)D_800A53D8[1] - 0x100) < 0x90 && D_8009C33E == 0) {
-            D_8009B698[0x1E] = 0;
+        if ((u32)((u16)g_PlayerXRef[1] - 0x100) < 0x90 && D_8009C33E == 0) {
+            g_PlayerWork[0x1E] = 0;
         }
         break;
     case 2:
@@ -186,7 +186,7 @@ void x17_SeqPlayerMoveMovieTwo(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        if (!D_8009C1A2 && D_8009BCA2) {
+        if (!D_8009C1A2 && g_GameplayActive) {
             g_GameState.unk7 = 1;
             g_GameState.eventLock = 1;
             g_Player.state = 5;
@@ -208,7 +208,7 @@ void x17_SeqPlayerMoveMovieTwo(Obj *obj) {
     case 2:
         if (--obj->clut <= 0) {
             g_Player.dirFlags = 1;
-            D_8009B698[9] = 5;
+            g_PlayerWork[9] = 5;
             g_Player.groundState = 1;
             g_Player.state = 6;
             g_Player.hitFlag = 0;

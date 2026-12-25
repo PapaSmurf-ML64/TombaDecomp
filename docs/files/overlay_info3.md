@@ -95,14 +95,14 @@ From the source comments; not yet described in the sections above.
 | `info3_Interaction95Wait200` | Consume interaction 0x95, open the dialogue, then restore control 200 frames after it finishes. |
 | `info3_AreaStepDispatch` | Select the menu update, including the timed event that locks player control. |
 | `info3_PlayerTimedTransition` | Update the timed object sequence and request the task transition. |
-| `info3_PlayerInitFromMode` | Probably player setup: reset the state block at `D_8009B698`, pick variant and facing from progress flags and set the default animation. |
+| `info3_PlayerInitFromMode` | Probably player setup: reset the state block at `g_PlayerWork`, pick variant and facing from progress flags and set the default animation. |
 | `info3_PlayerIdleAnimStep` | Pick a facing column from `unk2E & 7`, then start idle animation `0x5A` (randomly), `0x5B` or `0x5C` by `D_8009C377` and advance it. |
 | `info3_SetModeDirAnim` | Set the animation for a mode (0 to 2; others like 0) and direction, then start it. |
 | `info3_UpdateDirAnim` | Set the state-block animation id from `unk2E` (plus 0x10 while the `sp_BtnConfirm` button is held) and start the matching animation when it changed. |
-| `info3_PlayerApplyEvent` | Reset movement and face the current direction, then, while `D_8009BCA8` is set, run the action for event `D_8009BCA9` (flag updates, the descent in state 4, or the timed sequence). |
+| `info3_PlayerApplyEvent` | Reset movement and face the current direction, then, while `g_ItemUseActive` is set, run the action for event `g_ActiveItemId` (flag updates, the descent in state 4, or the timed sequence). |
 | `info3_PlayerDispatchMode` | Player mode dispatcher by `unk5`: idle animation, timed pose, timed walk, stand facing, the two scripted sequences, set `unk1`. |
 | `info3_PlayerRectTriggerCheck` | Update player facing and movement, then record the one-based index of the first rectangle in `D_800EE014` containing the player during contact. |
-| `info3_PlayerTask` | Player task: save the pad state, apply the fallback preset for variants 1 and 2, reset an out-of-range `D_8009C618`, run the state, publish the camera target and restore the pad state. Proposed name: `info3_PlayerTask`. |
+| `info3_PlayerTask` | Player task: save the pad state, apply the fallback preset for variants 1 and 2, reset an out-of-range `g_PlayerControlMode`, run the state, publish the camera target and restore the pad state. Proposed name: `info3_PlayerTask`. |
 | `info3_SelectCueOrSubstate` | Spawn the dialogue object for event `unkBA`, choosing the text from progress flags; some texts also set substate 2 with a cue in `unkAC`, or substate 4 or 5. Returns 1 for a known event. |
 | `info3_TalkSequence` | Talk sequence: take player control, start the facing animation, spawn the dialogue, wait for it to close, play the follow-up cue or event, then restore control and facing. Proposed name: `info3_TalkSequence`. |
 | `info3_PlatformTask` | Moving platform task: animate or follow the path selected by `unkB8` until map contact starts the talk sequence; bright only for the selected character. Proposed name: `info3_PlatformTask`. |
@@ -135,7 +135,7 @@ returns the player to state 1, and resets both task substates.
 
 `info3_CheckPlayerContacts` uses the same update gates and object queue as
 [`func_800ECEEC` in info2](overlay_info2.md#area-bounds-and-contact-pass).
-It reads the bounds from `D_800EE00C[D_800A53BC[1]]` before testing
+It reads the bounds from `D_800EE00C[g_PlayerAnim[1]]` before testing
 whether to scan. During the scan it passes the player and each active
 object of kind `0x44`, `0x45`, or `0x4C` to `info3_SeparateOverlappingObjs`.
 

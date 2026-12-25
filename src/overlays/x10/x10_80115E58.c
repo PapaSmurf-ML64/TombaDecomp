@@ -31,7 +31,7 @@ void x10_AppendVisModelPartsCycle(X10PartList *list, X10PartFile *file) {
     case 0:
     case 4:
 #ifdef VERSION_JP
-        if (!D_800A38DC) {
+        if (!g_CamScrollMode) {
             start = (sp_ViewLeft + 80) / 80;
             end = start + 10;
             lo = start + 44;
@@ -67,7 +67,7 @@ void x10_AppendVisModelPartsCycle(X10PartList *list, X10PartFile *file) {
             }
         }
 #else
-        if (!D_800A38DC) {
+        if (!g_CamScrollMode) {
             start = (sp_ViewLeft + 160) / 80;
             end = start + 5;
             lo = start + 48;
@@ -141,7 +141,7 @@ void x10_AppendVisModelPartsCycle(X10PartList *list, X10PartFile *file) {
         break;
     case 2:
     case 6:
-        if (!D_800A38DC) {
+        if (!g_CamScrollMode) {
             start = (sp_ViewLeft - 260) / 80;
 #ifdef VERSION_JP
             end = start + 10;
@@ -170,7 +170,7 @@ void x10_AppendVisModelPartsCycle(X10PartList *list, X10PartFile *file) {
 #ifdef VERSION_JP
     case 3:
     case 7:
-        if (!D_800A38DC) {
+        if (!g_CamScrollMode) {
             start = (sp_ViewLeft + 80) / 80;
             end = start + 10;
         } else {
@@ -319,13 +319,13 @@ void x10_SelectSubtypesFinishTexAnim(Obj *obj) {
 #endif
             break;
         case 2:
-            if (D_8009C62B & 0x40) {
+            if (g_EvilPigsDefeated & 0x40) {
                 obj->state = 3;
             }
             break;
         case 3:
         case 4:
-            if (!(D_8009C62B & 0x40)) {
+            if (!(g_EvilPigsDefeated & 0x40)) {
                 obj->state = 3;
             }
             break;
@@ -615,7 +615,7 @@ void x10_ScorePopupUpdate(ScoreDisplay *o) {
         }
         for (i = 0; i < 6; i++) {
             s32 offset = o->display.slot * sizeof(Unk3348);
-            ScoreDigit *column = (ScoreDigit *)D_800A3348 + i;
+            ScoreDigit *column = (ScoreDigit *)g_ScorePopupPool + i;
             digit = (ScoreDigit *)(offset + (u32)column);
             switch (digit->active) {
             case 0:
@@ -649,7 +649,7 @@ void x10_ScorePopupUpdate(ScoreDisplay *o) {
                 break;
             }
         }
-        digit = (ScoreDigit *)&D_800A3348[o->display.slot] + 6;
+        digit = (ScoreDigit *)&g_ScorePopupPool[o->display.slot] + 6;
         switch (digit->active) {
         case 0:
             break;
@@ -680,7 +680,7 @@ void x10_ScorePopupUpdate(ScoreDisplay *o) {
         }
         break;
     case 2:
-        D_800A3348[o->display.slot].unk0 = -1;
+        g_ScorePopupPool[o->display.slot].unk0 = -1;
         o->obj.state++;
         break;
     case 3:
@@ -698,7 +698,7 @@ void x10_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
 
     Score_Update(value);
     for (i = 7; i >= 0; i--) {
-        if (D_800A3348[i].unk0 == -1) {
+        if (g_ScorePopupPool[i].unk0 == -1) {
             break;
         }
     }
@@ -751,7 +751,7 @@ void x10_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     top = 0;
     for (i = 0; i < 6; i++) {
         s32 offset = o->display.slot * sizeof(Unk3348);
-        ScoreDigit *column = (ScoreDigit *)D_800A3348 + i;
+        ScoreDigit *column = (ScoreDigit *)g_ScorePopupPool + i;
         digit = (ScoreDigit *)(offset + (u32)column);
         digit->active = 0;
         if (o->display.digits[i] || count) {
@@ -769,7 +769,7 @@ void x10_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
             count++;
         }
     }
-    digit = (ScoreDigit *)&D_800A3348[o->display.slot] + 6;
+    digit = (ScoreDigit *)&g_ScorePopupPool[o->display.slot] + 6;
     D_800A37D0[0] = D_80012260;
     D_800AFF10 = D_800123F8;
     digit->active = 1;
@@ -897,7 +897,7 @@ void x10_RotObjNearCamPos(Obj *obj) {
             if (D_800A543A == 2) {
                 obj->substate2 = state + 1;
                 obj->velY2 = 0;
-            } else if (!D_8009BCA2) {
+            } else if (!g_GameplayActive) {
                 obj->substate2 = 3;
                 obj->rotY = 0xA00;
             }

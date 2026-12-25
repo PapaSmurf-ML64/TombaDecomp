@@ -30,7 +30,7 @@ void x00_RunTwoVertMotionCycles(Obj *obj) {
         }
         Obj_MoveXByTable(obj, obj->dirFlags);
         obj->rotY = (obj->rotY + 1) & 0xFF;
-        obj->y.w -= (D_8007DB88[obj->rotY] * obj->velY) >> 4;
+        obj->y.w -= (g_CosTable256[obj->rotY] * obj->velY) >> 4;
         if (obj->rotY > 32) {
             obj->timer = 0;
             obj->timer2 = 0;
@@ -47,7 +47,7 @@ void x00_RunTwoVertMotionCycles(Obj *obj) {
             obj->rotY++;
         }
         obj->rotY &= 0xFF;
-        obj->y.w -= (D_8007DB88[obj->rotY] * obj->velY) >> 4;
+        obj->y.w -= (g_CosTable256[obj->rotY] * obj->velY) >> 4;
         if (++obj->timer >= 24) obj->substate++;
         break;
     case 3:
@@ -55,7 +55,7 @@ void x00_RunTwoVertMotionCycles(Obj *obj) {
         Anim_Tick(obj);
         Obj_MoveXByTable(obj, obj->dirFlags);
         obj->rotY = (obj->rotY + 1) & 0xFF;
-        obj->y.w -= (D_8007DB88[obj->rotY] * obj->velY) >> 4;
+        obj->y.w -= (g_CosTable256[obj->rotY] * obj->velY) >> 4;
         if (obj->rotY >= 128) {
             obj->rotY = 0;
             obj->timer = 16;
@@ -129,7 +129,7 @@ void x00_SetUpThreeLinkedArea(Obj *obj) {
     Obj **links = (Obj **)((u8 *)obj + 0x1C);
 
 #ifndef VERSION_JP
-    /* Access D_8009BCEC via the game state so GCC reuses its address. */
+    /* Access g_AbilityFlags via the game state so GCC reuses its address. */
     *(u32 *)((u8 *)&g_GameState + 0x4C) |= 8;
 #endif
     if (D_8009C114 == 0xFF) {
@@ -137,7 +137,7 @@ void x00_SetUpThreeLinkedArea(Obj *obj) {
         return;
     }
     if (D_8009C227) return;
-    D_800A5403 = 0;
+    g_PlayerBrightness = 0;
     g_Player.scriptControl = 0;
 
     first = Actor_AllocEffect();

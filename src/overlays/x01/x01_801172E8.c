@@ -21,7 +21,7 @@ void x01_ScorePopupUpdate(ScoreDisplay *o) {
         }
         for (i = 0; i < 6; i++) {
             s32 offset = o->display.slot * sizeof(Unk3348);
-            ScoreDigit *column = (ScoreDigit *)D_800A3348 + i;
+            ScoreDigit *column = (ScoreDigit *)g_ScorePopupPool + i;
             digit = (ScoreDigit *)(offset + (u32)column);
             switch (digit->active) {
             case 0:
@@ -55,7 +55,7 @@ void x01_ScorePopupUpdate(ScoreDisplay *o) {
                 break;
             }
         }
-        digit = (ScoreDigit *)&D_800A3348[o->display.slot] + 6;
+        digit = (ScoreDigit *)&g_ScorePopupPool[o->display.slot] + 6;
         switch (digit->active) {
         case 0:
             break;
@@ -86,7 +86,7 @@ void x01_ScorePopupUpdate(ScoreDisplay *o) {
         }
         break;
     case 2:
-        D_800A3348[o->display.slot].unk0 = -1;
+        g_ScorePopupPool[o->display.slot].unk0 = -1;
         o->obj.state++;
         break;
     case 3:
@@ -104,7 +104,7 @@ void x01_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
 
     Score_Update(value);
     for (i = 7; i >= 0; i--) {
-        if (D_800A3348[i].unk0 == -1) {
+        if (g_ScorePopupPool[i].unk0 == -1) {
             break;
         }
     }
@@ -157,7 +157,7 @@ void x01_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     top = 0;
     for (i = 0; i < 6; i++) {
         s32 offset = o->display.slot * sizeof(Unk3348);
-        ScoreDigit *column = (ScoreDigit *)D_800A3348 + i;
+        ScoreDigit *column = (ScoreDigit *)g_ScorePopupPool + i;
         digit = (ScoreDigit *)(offset + (u32)column);
         digit->active = 0;
         if (o->display.digits[i] || count) {
@@ -175,7 +175,7 @@ void x01_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
             count++;
         }
     }
-    digit = (ScoreDigit *)&D_800A3348[o->display.slot] + 6;
+    digit = (ScoreDigit *)&g_ScorePopupPool[o->display.slot] + 6;
     D_800A37D0[0] = D_80012260;
     D_800AFF10 = D_800123F8;
     digit->active = 1;
@@ -239,12 +239,12 @@ void x01_StartDelaySpriteSetUp(Obj *obj) {
 
 /* Advance along the selected heading and blink during the last 30 ticks. */
 void x01_AdvanceHeadingBlinkLast30(Obj *obj) {
-    s32 speed = D_8007DB88[obj->rotY];
+    s32 speed = g_CosTable256[obj->rotY];
 
     obj->rotY++;
     speed = (speed * 2) >> 4; /* Preserve the signed table load before scaling. */
 
-    obj->xRef->w += D_8007DB88[obj->rotX] * speed >> 4;
+    obj->xRef->w += g_CosTable256[obj->rotX] * speed >> 4;
     obj->y.w += g_SinTable[obj->rotX] * speed >> 4;
     if (obj->timer < 30) {
         if ((sp_FrameCount + sp_LoopIdx) & 1) {
@@ -281,7 +281,7 @@ void x01_SpawnUp32ObjsIn(s16 x, s16 y, s16 z) {
             obj->rotX = (i >> 1) * 16;
             obj->dirFlags = 1;
             obj->rotY = 0;
-            obj->xRef->w += D_8007DB88[obj->rotX] * 32;
+            obj->xRef->w += g_CosTable256[obj->rotX] * 32;
             obj->y.w += g_SinTable[obj->rotX] * 32;
         }
     }

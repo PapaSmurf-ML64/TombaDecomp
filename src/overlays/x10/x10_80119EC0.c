@@ -132,7 +132,7 @@ void x10_InitObjsPosRotUpdate(Obj *obj) {
     case 0: {
         u8 next;
 
-        if (D_8009C62B & 0x40) {
+        if (g_EvilPigsDefeated & 0x40) {
             obj->y.h.i += 160;
         }
         next = obj->state;

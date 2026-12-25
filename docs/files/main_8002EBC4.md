@@ -12,7 +12,7 @@ Functions are listed in address order.
 | 8002EBC4 | Update the variant-0 sprite relative to its parent. | matched |
 | 8002ED1C | Select the variant-1 sprite animation and place it relative to the player. | matched |
 | 8002EF20 | Object state machine on +4 for a two-variant object (+3 = 0/1): 0 init anim (D_80014C94 / D_80014C8C), 1 run Obj_DispatchIfVisible then Obj_FollowParentOffset / Obj_FollowPlayerVariant1, 2 advance, 3 free. | matched |
-| 8002F05C | Spawns a type-0x12 sprite child of `src` at integer (x, y, z), taking its frame/clut from D_8009B6A0. | matched |
+| 8002F05C | Spawns a type-0x12 sprite child of `src` at integer (x, y, z), taking its frame/clut from g_CurrentEffect. | matched |
 | 8002F138 | If D_8009C260 is set, spawns a type-0x12 sprite at the player's position facing the same way (probably a shadow/effect). | matched |
 | 8002F220 | Maintain the player-aligned sprite and select its height. | matched |
 | 8002F404 | Object state machine on +4: 0 = place in front of the player (8 px toward its facing, 16 below) with anim D_80012354[type], 1 = animate (Obj_DispatchIfVisible/Anim_Tick) while +1 is set, 2 advance, 3 free. | matched |
@@ -41,7 +41,7 @@ Functions are listed in address order.
 | 80032230 | Probably an object init: sets class/type 0x32, timers and flags, takes the model pointer from D_1F8002D8 and the per-variant data from D_80012368[+0xAC], then calls Anim_ReloadCountdown. | matched |
 | 800322A4 | Spawns a type-0x32 object with variant a0 at (a1, a2, a3); +0x20 is set per variant (0x10/0x18/0x20). | matched |
 | 80032374 | Object init from D_8007D2E8[type] (type 9 uses entry 0): sets +0x1E, the texture data and anim pointer, then common sprite flags; advances state +4. | matched |
-| 800324B4 | Object step on sub-state +6: 0 = init (anim data from D_8007D2F0[type][variant], copy player layer, priority 0x7F or 0x40 when D_8009BCF8 == 3), 1 = run Anim_Tick and switch to state 2 when it finishes or +1 clears. | matched |
+| 800324B4 | Object step on sub-state +6: 0 = init (anim data from D_8007D2F0[type][variant], copy player layer, priority 0x7F or 0x40 when g_PlayerOutfit == 3), 1 = run Anim_Tick and switch to state 2 when it finishes or +1 clears. | matched |
 | 800325C0 | Follow the player and fade until the object timer expires. | matched |
 | 800327D8 | Object that follows the player (state +6: 0 init with a 60-frame timer, 1 run): fades priority +0x6B in/out with the timer, then sticks to the player's position offset by facing. | matched |
 
@@ -88,7 +88,7 @@ byte `0x1C`, and set byte `0x1D` to `0x4D`.
 
 | Constructor | Variant | Position and appearance |
 |---|---|---|
-| `Effect_SpawnTwoVariantChild` | 0 | Convert the supplied integer coordinates to 16.16. Copy the source's halfword at `0x2E` and retain its pointer at `0x90`. Read the frame and CLUT halfwords from offsets 8 and 10 of the block at `D_8009B6A0`. |
+| `Effect_SpawnTwoVariantChild` | 0 | Convert the supplied integer coordinates to 16.16. Copy the source's halfword at `0x2E` and retain its pointer at `0x90`. Read the frame and CLUT halfwords from offsets 8 and 10 of the block at `g_CurrentEffect`. |
 | `Player_SpawnShadowEffect` | 1 | Allocate only when `D_8009C260` is nonzero. Copy the player's 16.16 coordinates and low facing bit. Use frame zero and `GetClut(128, 499)`. |
 
 `Obj_UpdateTwoVariantSprite` uses byte 3 as the variant selector in
@@ -151,21 +151,21 @@ clears substate byte 5.
 
 ## Variant-1 player-relative update
 
-`Obj_FollowPlayerVariant1` copies `D_800A5399` to object byte 1 and
+`Obj_FollowPlayerVariant1` copies `g_PlayerInView` to object byte 1 and
 clears the angle word at `0x8C` before selecting animation.
 Each path loads the selected animation word into offset
 `0x24` and calls `Anim_ReloadCountdown(obj)`.
 
 | Player condition | Animation source | Angle at `0x8C` |
 |---|---|---|
-| `D_800A539D` is 2, signed `D_800A5416` is at least −199, and `D_800A5434` is nonzero | `D_80014C8C` | Copy `D_800A5424` if `D_800A5416` is positive and the first halfword through `D_800A53BC` is `0x47`. |
-| `D_800A539D` is 4 and signed `D_800A5416` is at least −199 | `D_80014C8C` | Copy `D_800A5424` if `D_800A5416` is positive. |
-| Other | `D_80014C90` | Add 32 to `D_800A5424` when bit 0 of `D_800A53C6` is clear or subtract 32 when it is set. Keep the low eight bits. |
+| `g_PlayerSubstate` is 2, signed `D_800A5416` is at least −199, and `g_PlayerGroundState` is nonzero | `D_80014C8C` | Copy `g_PlayerRotZ` if `D_800A5416` is positive and the first halfword through `g_PlayerAnim` is `0x47`. |
+| `g_PlayerSubstate` is 4 and signed `D_800A5416` is at least −199 | `D_80014C8C` | Copy `g_PlayerRotZ` if `D_800A5416` is positive. |
+| Other | `D_80014C90` | Add 32 to `g_PlayerRotZ` when bit 0 of `g_PlayerDirFlags` is clear or subtract 32 when it is set. Keep the low eight bits. |
 
 The update copies the player's integer X and Z and sets Y to
 the player's integer Y plus 4. The final value of object byte
-`0xF` is `D_800A53A7` plus a table offset. The first
-halfword through `D_800A53BC` indexes the signed-byte table
+`0xF` is `g_PlayerDepth` plus a table offset. The first
+halfword through `g_PlayerAnim` indexes the signed-byte table
 at `D_80012014`. That result selects the offset byte in
 `D_80011F0D` with a stride of four. If `D_800A5461` is
 zero, the update sets lifecycle byte 4 to 3.
@@ -182,13 +182,13 @@ Substate 0 advances to 1 and updates the position immediately.
 Substate 1 continues updating the position. Higher substates
 skip placement. The update copies X and Z through the player
 and object coordinate buffer pointers, and copies the low
-facing bit of `D_800A53C6` to object halfword `0x2E`.
+facing bit of `g_PlayerDirFlags` to object halfword `0x2E`.
 
 Both states choose an absolute integer Y of −240 when the
 signed player Y is below −241 and the signed player X read
-through `D_800A53D8` is at least 243. Otherwise Y is −40.
+through `g_PlayerXRef` is at least 243. Otherwise Y is −40.
 State 0 has one earlier override: Y is −36 when the halfword
-at `D_800A539C` equals `0x0405`.
+at `g_PlayerState` equals `0x0405`.
 
 State 2 advances to 3, which calls `Actor_FreeEffect(obj)`.
 Higher lifecycle states return.
@@ -213,7 +213,7 @@ animation word from `D_80012354` using the sum of object
 bytes 3 and `0xC`, stores it at `0x24`, and calls
 `Anim_ReloadCountdown`. It takes the player's integer X and Z,
 sets integer Y to the player's Y minus 8, and sets byte
-`0xF` to `D_800A53A7` minus one. It enters state 1 with
+`0xF` to `g_PlayerDepth` minus one. It enters state 1 with
 substate 0.
 
 State 1 calls `Obj_DispatchIfVisible` and then updates the sprite
@@ -329,7 +329,7 @@ Commands −1, −2, and −13 clear `D_8009C377` and run the same
 player callback selection. Player byte `D_800A539A` selects
 `func_800E7DF8`, `func_800E8A30`, or `func_800E8758`
 for values 1, 2, or 3. Each receives the player pointer,
-zero, and signed halfword `D_800A53C6`. Value 0 calls
+zero, and signed halfword `g_PlayerDirFlags`. Value 0 calls
 `func_800EDDDC(player, 0, 0)` only in stage 9. Higher
 values skip the callback.
 
@@ -648,7 +648,7 @@ supplies both the direction and distance. Bits 4–7 select the
 same index in two signed halfword tables, with indices spaced
 16 entries apart. Bit 0 selects a multiplier of 2048 when clear
 or 4096 when set. The routine multiplies the entries from
-`D_8007DB88` and `g_SinTable` by that multiplier and shifts
+`g_CosTable256` and `g_SinTable` by that multiplier and shifts
 each signed product right by four to get the X and Y offsets.
 
 The child starts with the parent's full 16.16 coordinates. X
@@ -732,7 +732,7 @@ In substate 0, `Effect_StepFromTable7D2F0` uses the record and animation
 indices from bytes 3 and `0x0C` directly. It calls
 `Anim_ReloadCountdown`, copies player byte 1 and player byte
 `0x0F` minus one to the corresponding object fields, and
-sets byte `0x6B` to `0x40` when `D_8009BCF8` equals 3 or
+sets byte `0x6B` to `0x40` when `g_PlayerOutfit` equals 3 or
 `0x7F` otherwise. It advances byte 6 and returns. In substate 1
 it calls `Anim_Tick`. A nonzero result or zero object
 byte 1 after the call sets lifecycle state 2 and clears bytes

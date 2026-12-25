@@ -28,7 +28,7 @@ void x06_RaceCountdown(Obj *obj) {
             obj->anim = anim;
         }
         Anim_ReloadCountdown(obj);
-        D_8009BCA6 = 1;
+        g_HudHidden = 1;
         g_GameState.unk20 = 1;
         obj->originX = Sound_PlayGetChannel(253);
         break;
@@ -36,7 +36,7 @@ void x06_RaceCountdown(Obj *obj) {
         Obj_DispatchIfVisibleMargin(obj, 160);
         switch (obj->substate) {
         case 0:
-            if (D_8009BCA2 && sp_CameraX >= 375) {
+            if (g_GameplayActive && sp_CameraX >= 375) {
                 g_GameState.unk20 = 0;
                 Sound_SendCommand1000(obj->originX);
                 Sound_PlayGetChannel(254);
@@ -129,7 +129,7 @@ void x06_RaceCountdown(Obj *obj) {
             if (task->animTimer > 192) {
                 x06_SpawnClockDigitList(4, 100, 120);
                 obj->state = 3;
-            } else if (D_8009BCAA == 1) {
+            } else if (g_EventLocked == 1) {
                 Sound_SendCommand1000(obj->originX);
                 Sound_PlayGetChannel(254);
                 obj->substate++;
@@ -173,9 +173,9 @@ void x06_RaceCountdown(Obj *obj) {
 #endif
                 Sound_Play(27, 28);
                 obj->substate++;
-                D_8009C0FE = 4;
-                D_8009C108 = 1;
-                D_8009C0FC = 0;
+                g_NextArea = 4;
+                g_NextEntry = 1;
+                g_NextStage = 0;
                 D_8009BCA4 = 0;
                 g_GameState.unk3D = 3;
             }
@@ -205,16 +205,16 @@ void x06_RaceCountdown(Obj *obj) {
                 } while (0);
                 D_8009C610 = g_Stage;
                 D_8009C612 = g_Area;
-                D_8009BCEA = 0;
-                D_8009C108 = 0;
+                g_AreaEntry = 0;
+                g_NextEntry = 0;
                 D_8009C614 = 0;
                 D_8009BCCF = 0;
-                D_8009D6DD = 0;
-                D_8009D6DE = 0;
-                D_8009D6DF = 0;
-                D_8009E3ED = 0;
-                D_8009E3EE = 0;
-                D_8009E3EF = 0;
+                g_BgColorR0 = 0;
+                g_BgColorG0 = 0;
+                g_BgColorB0 = 0;
+                g_BgColorR1 = 0;
+                g_BgColorG1 = 0;
+                g_BgColorB1 = 0;
             }
             break;
         case 8:
@@ -522,7 +522,7 @@ void x06_PathSpeedInput(Obj *obj) {
     s32 mode;
     X06Point *point;
 
-    if (D_8009BCA6) {
+    if (g_HudHidden) {
         switch (g_GameState.unk20) {
         case 0:
             path->speed = 0;
@@ -537,12 +537,12 @@ void x06_PathSpeedInput(Obj *obj) {
         case 4:
             path->speed = 0;
             path->unk16 = 1;
-            D_8009BCA6 = 0;
+            g_HudHidden = 0;
             Sound_PlayGetChannel(252);
             break;
         case 5:
             path->speed = 512;
-            D_8009BCA6 = 0;
+            g_HudHidden = 0;
             Sound_PlayGetChannel(252);
             break;
         }
@@ -1160,7 +1160,7 @@ void x06_CourseFollow(Obj *obj) {
         }
         x06_SelectMotionOffsetApplyFalling(obj);
         if (obj->hitFlag) {
-            if (!D_8009BCA6 && !path->unk18 && (sp_PadPressed & sp_BtnJump)) {
+            if (!g_HudHidden && !path->unk18 && (sp_PadPressed & sp_BtnJump)) {
                 linked->anim = D_80121D74;
                 Anim_ReloadCountdown(linked);
                 {
@@ -1395,8 +1395,8 @@ void x06_CourseFollow(Obj *obj) {
             if (path->speed < 0) {
                 /* Finish the speed reset before setting the end flags. */
                 do { path->speed = 0; } while (0);
-                D_8009BCA7 = 1;
-                D_8009BCAA = 1;
+                g_InputLocked = 1;
+                g_EventLocked = 1;
                 obj->state = 2;
                 obj->substate = 0;
             }
@@ -1549,7 +1549,7 @@ void x06_StartModelTransParentsState(Obj *obj) {
         x06_BlendNextModelInSeq(obj);
         break;
     }
-    if (!D_8009BCAA) {
+    if (!g_EventLocked) {
         obj->velY2 = (obj->velY2 + 32) & 255;
         obj->velY = g_SinTable[obj->velY2];
         obj->originY = obj->animSelect + (obj->velY << 4);
@@ -1747,7 +1747,7 @@ void x06_InitUpdateLinkedModelChild(Obj *obj) {
                     *(s16 *)&obj->actionId = 1;
                     obj->substate++;
 #else
-                    if (g_GameState.area == 1 && D_8009BCEA) {
+                    if (g_GameState.area == 1 && g_AreaEntry) {
                         *(s16 *)&obj->actionId = 3;
                         x06_ResolveModelPtr(obj);
                         obj->substate = 3;
@@ -2289,7 +2289,7 @@ void x06_PosSpriteRelCamDraw(Obj *obj) {
         obj->state++;
         break;
     case 1:
-        x = (s16)(obj->originX - sp_ViewLeft + ((D_800A38DC >> 8) * 4)) >> 3;
+        x = (s16)(obj->originX - sp_ViewLeft + ((g_CamScrollMode >> 8) * 4)) >> 3;
 #ifdef VERSION_EU
         y = (s16)(obj->originY - D_1F80017A[6] - ((D_800A38D8 >> 8) * 8)) >> 2;
 #else
@@ -2316,8 +2316,8 @@ void x06_PosSpriteRelCamDraw(Obj *obj) {
 }
 
 s32 x06_SubmitVisible(Obj *);
-extern u8 D_8007DD88[];
-extern void (*D_8007DE28[])(Obj *);
+extern u8 g_ItemHandlerIds[];
+extern void (*g_ItemCollectHandlers[])(Obj *);
 
 /* Initialize, animate, dispatch, or release the item according to its state. */
 void x06_InitAnimDispatchReleaseItem(Obj *obj) {
@@ -2340,7 +2340,7 @@ void x06_InitAnimDispatchReleaseItem(Obj *obj) {
         }
         break;
     case 2:
-        D_8007DE28[D_8007DD88[obj->subtype]](obj);
+        g_ItemCollectHandlers[g_ItemHandlerIds[obj->subtype]](obj);
         break;
     case 3:
         Actor_FreeItem(obj);
@@ -3155,10 +3155,10 @@ extern s32 sp_RenderTemp;
  * corner, with the table coefficient in v0 and the second product in v1.
  * Single-pass loops here change the allocation of the table addresses. */
 #define X06_TOP_X(dst, x, dx, dy, back) { \
-    register s32 coefficient asm("v0") = D_8007DB88[back]; \
+    register s32 coefficient asm("v0") = g_CosTable256[back]; \
     register s32 first asm("t1") = -(dx) * coefficient; \
     register s32 second asm("v1"); \
-    coefficient = D_8007DB88[((back) + 192) & 255]; \
+    coefficient = g_CosTable256[((back) + 192) & 255]; \
     second = -(dy); \
     second *= coefficient; \
     coefficient = first >> 12; \
@@ -3212,21 +3212,21 @@ void x06_DrawSpritePartsRotated(Obj *obj) {
         if (obj->dirFlags & 1) {
             X06_TOP_X(quad->x0, x, dx, dy, back);
             X06_TOP(quad->y0, y, g_SinTable, -dx, dy, back, 192);
-            X06_TOP(quad->x1, x, D_8007DB88, dx + width, dy, angle, 64);
+            X06_TOP(quad->x1, x, g_CosTable256, dx + width, dy, angle, 64);
             quad->y1 = X06_PROJECT(y, g_SinTable, dx + width, -dy, angle, 64);
-            quad->x2 = X06_PROJECT(x, D_8007DB88, -dx, dy + height, back, 64);
+            quad->x2 = X06_PROJECT(x, g_CosTable256, -dx, dy + height, back, 64);
             quad->y2 = X06_PROJECT(y, g_SinTable, -dx, dy + height, back, 64);
-            quad->x3 = X06_PROJECT(x, D_8007DB88, dx + width, dy + height, angle, 192);
+            quad->x3 = X06_PROJECT(x, g_CosTable256, dx + width, dy + height, angle, 192);
             quad->y3 = X06_PROJECT(y, g_SinTable, dx + width, dy + height, angle, 192);
         } else {
             dx = -(dx + width);
             X06_TOP_X(quad->x1, x, dx, dy, back);
             X06_TOP(quad->y1, y, g_SinTable, -dx, dy, back, 192);
-            X06_TOP(quad->x0, x, D_8007DB88, dx + width, dy, angle, 64);
+            X06_TOP(quad->x0, x, g_CosTable256, dx + width, dy, angle, 64);
             quad->y0 = X06_PROJECT(y, g_SinTable, dx + width, -dy, angle, 64);
-            quad->x3 = X06_PROJECT(x, D_8007DB88, -dx, dy + height, back, 64);
+            quad->x3 = X06_PROJECT(x, g_CosTable256, -dx, dy + height, back, 64);
             quad->y3 = X06_PROJECT(y, g_SinTable, -dx, dy + height, back, 64);
-            quad->x2 = X06_PROJECT(x, D_8007DB88, dx + width, dy + height, angle, 192);
+            quad->x2 = X06_PROJECT(x, g_CosTable256, dx + width, dy + height, angle, 192);
             quad->y2 = X06_PROJECT(y, g_SinTable, dx + width, dy + height, angle, 192);
         }
         {
@@ -3302,10 +3302,10 @@ void x06_DrawSpritePartsRotated(Obj *obj) {
 #undef X06_TOP
 
 #define X06_SCALED_LOWER_X(dst, x, dx, dy, back) { \
-    register s32 coefficient asm("v0") = D_8007DB88[back]; \
+    register s32 coefficient asm("v0") = g_CosTable256[back]; \
     register s32 first asm("a0") = -(dx) * coefficient; \
     register s32 second asm("v1"); \
-    coefficient = D_8007DB88[((back) + 64) & 255]; \
+    coefficient = g_CosTable256[((back) + 64) & 255]; \
     second = (dy); \
     second *= coefficient; \
     coefficient = first >> 12; \
@@ -3345,23 +3345,23 @@ void x06_DrawSpritePartsScaled(Obj *obj) {
         height = (part->height * scale) >> 8;
         quad = (X06Quad *)sp_NextPrim;
         if (obj->dirFlags & 1) {
-            quad->x0 = X06_PROJECT(x, D_8007DB88, -dx, -dy, back, 192);
+            quad->x0 = X06_PROJECT(x, g_CosTable256, -dx, -dy, back, 192);
             quad->y0 = X06_PROJECT(y, g_SinTable, -dx, -dy, back, 192);
-            quad->x1 = X06_PROJECT(x, D_8007DB88, dx + width, -dy, angle, 64);
+            quad->x1 = X06_PROJECT(x, g_CosTable256, dx + width, -dy, angle, 64);
             quad->y1 = X06_PROJECT(y, g_SinTable, dx + width, -dy, angle, 64);
             X06_SCALED_LOWER_X(quad->x2, x, dx, dy + height, back);
             quad->y2 = X06_PROJECT(y, g_SinTable, -dx, dy + height, back, 64);
-            quad->x3 = X06_PROJECT(x, D_8007DB88, dx + width, dy + height, angle, 192);
+            quad->x3 = X06_PROJECT(x, g_CosTable256, dx + width, dy + height, angle, 192);
             quad->y3 = X06_PROJECT(y, g_SinTable, dx + width, dy + height, angle, 192);
         } else {
             dx = -(dx + width);
-            quad->x1 = X06_PROJECT(x, D_8007DB88, -dx, -dy, back, 192);
+            quad->x1 = X06_PROJECT(x, g_CosTable256, -dx, -dy, back, 192);
             quad->y1 = X06_PROJECT(y, g_SinTable, -dx, -dy, back, 192);
-            quad->x0 = X06_PROJECT(x, D_8007DB88, dx + width, -dy, angle, 64);
+            quad->x0 = X06_PROJECT(x, g_CosTable256, dx + width, -dy, angle, 64);
             quad->y0 = X06_PROJECT(y, g_SinTable, dx + width, -dy, angle, 64);
             X06_SCALED_LOWER_X(quad->x3, x, dx, dy + height, back);
             quad->y3 = X06_PROJECT(y, g_SinTable, -dx, dy + height, back, 64);
-            quad->x2 = X06_PROJECT(x, D_8007DB88, dx + width, dy + height, angle, 192);
+            quad->x2 = X06_PROJECT(x, g_CosTable256, dx + width, dy + height, angle, 192);
             quad->y2 = X06_PROJECT(y, g_SinTable, dx + width, dy + height, angle, 192);
         }
         {
@@ -3456,7 +3456,7 @@ void x06_TriggerContactReactDecLinked(Obj *obj, Obj *other) {
     /* Keep the combined result in v0 for the final contact check. */
     register s32 overlap asm("v0");
 
-    if (!D_8009BCA2) {
+    if (!g_GameplayActive) {
         return;
     }
     if ((u16)(obj->xRef2->h.i - other->xRef2->h.i + 0x14) >= 0x29) {

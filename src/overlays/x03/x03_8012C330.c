@@ -46,7 +46,7 @@ void x03_SeqThreeEffectsAwardItem(Obj *obj) {
         obj->substate2++;
 #else
         obj->substate2++;
-        if (!D_8009C40C[20]) {
+        if (!g_InventoryCounts[20]) {
             Inventory_Add(20, 1, 1);
             obj->timer = 80;
             obj->timer2 = 1;
@@ -77,11 +77,11 @@ void x03_SeqThreeEffectsAwardItem(Obj *obj) {
         register s32 value __asm__("v0");
         do {
             value = 1;
-            D_800A539C = value;
-            D_800A539D = 0;
-            D_800A539E = 0;
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
+            g_PlayerState = value;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
             value = -512;
         } while (0);
         do {
@@ -189,11 +189,11 @@ void x03_InitActorDispatchEventPhase(Obj *obj) {
                     if (obj->parent->state == 2) {
                         obj->parent->state = 3;
 #ifdef VERSION_JP
-                        D_8009BCA7 = 0;
-                        D_8009BCAA = 0;
-                        D_800A539C = 1;
-                        D_800A539D = 0;
-                        D_800A539E = 0;
+                        g_InputLocked = 0;
+                        g_EventLocked = 0;
+                        g_PlayerState = 1;
+                        g_PlayerSubstate = 0;
+                        g_PlayerSubstate2 = 0;
                         obj->substate2 = 0;
 #else
                         obj->substate2 = 1;

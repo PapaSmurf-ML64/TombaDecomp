@@ -31,7 +31,7 @@
                 for (; j < 286; j += 2) {
                     if (MENU_CATEGORIES[j] == category) {
                         item = MENU_ITEM_IDS[j];
-                        if (D_8009C40C[item]) {
+                        if (g_InventoryCounts[item]) {
                             *out++ = item;
                             n++;
                         }
@@ -40,7 +40,7 @@
                 p++;
             } while ((s32)p < (s32)end);
         }
-        for (copy = 0; copy < D_8009C60C; copy++) {
+        for (copy = 0; copy < g_InventoryTotal; copy++) {
             MENU_LIST[copy] = D_8009C50C[copy];
         }
     } else {
@@ -67,7 +67,7 @@
                 for (; j < 286; j += 2) {
                     if (MENU_CATEGORIES[j] == category) {
                         item = MENU_ITEM_IDS[j];
-                        if (D_8009C40C[item]) {
+                        if (g_InventoryCounts[item]) {
                             *out++ = item;
                             n++;
                         }
@@ -76,7 +76,7 @@
                 p++;
             } while ((s32)p < (s32)end);
         }
-        for (copy = 0; copy < D_8009C60C; copy++) {
+        for (copy = 0; copy < g_InventoryTotal; copy++) {
             MENU_LIST[copy] = D_8009C50C[copy];
         }
     }

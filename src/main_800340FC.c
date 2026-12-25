@@ -179,12 +179,12 @@ void Obj_SubmitIfNotHidden1B(u8 *o) {
     }
 }
 
-extern u8 D_8009BCA6;
+extern u8 g_HudHidden;
 extern void PoolEC_Update(void);
 
 /* Per-frame player/object update: pick the player variant (unk2) for the
    current stage/area, then (except in stage 6 area 0 and stage 9 areas
-   >= 6) run the player handler and, unless area 7 with D_8009BCA6 set, the
+   >= 6) run the player handler and, unless area 7 with g_HudHidden set, the
    g_PoolEC entries (PoolEC_Update). */
 void Player_Update(void) {
     Obj *pl = &g_Player;
@@ -229,7 +229,7 @@ void Player_Update(void) {
     if (pl->active != 0) {
         Actor_DispatchCoreOverlay((u8 *)pl);
     }
-    if (g_Area == 7 && D_8009BCA6 != 0) {
+    if (g_Area == 7 && g_HudHidden != 0) {
         return;
     }
     PoolEC_Update();

@@ -44,8 +44,8 @@ extern u8 *D_1F800394;
 extern u16 LoadClut(void *clut, s32 x, s32 y);
 extern void info2_MapCopyLayer(s32 layer, u8 *buf);
 extern u8 *D_800FDCB4;
-extern u8 sp_ContactFlag, D_800A5401;
-extern s16 *D_800A53BC;
+extern u8 sp_ContactFlag, g_PlayerHitFlag;
+extern s16 *g_PlayerAnim;
 extern s16 D_800FDBDC[][4];
 extern Obj **sp_ObjList2;
 extern s16 sp_ObjList2Count;
@@ -98,7 +98,7 @@ extern STypeAttr D_800FE054[];
  * The text boundary is provisional: the file starts after info2_CharUpdateE, at or
  * before info2_DialogueTwoSpeakersA. */
 
-extern u8 D_8009C292, D_8009C24F, D_8009BCA6;
+extern u8 D_8009C292, D_8009C24F, g_HudHidden;
 
 /* Run the two-speaker conversation from the progress-dependent starting line. */
 void info2_DialogueTwoSpeakersA(Obj *obj) {
@@ -114,10 +114,10 @@ void info2_DialogueTwoSpeakersA(Obj *obj) {
         first->substate2 = 0;
         second->substate = 2;
         second->substate2 = 0;
-        D_800A539D = 2;
-        D_800A539E = 0;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
+        g_PlayerSubstate = 2;
+        g_PlayerSubstate2 = 0;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
         obj->clut = 60;
         obj->substate2++;
         info2_SetOwnAnim(first, 3, 0);
@@ -340,13 +340,13 @@ void info2_DialogueTwoSpeakersA(Obj *obj) {
         second->substate = 0;
         second->substate2 = 0;
         D_8009C24F = 0;
-        D_8009BCA7 = 0;
-        D_8009BCA6 = 0;
-        D_8009BCAA = 0;
-        D_800A5444 = 0;
-        D_800A539C = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_InputLocked = 0;
+        g_HudHidden = 0;
+        g_EventLocked = 0;
+        g_PlayerActionId = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         obj->substate = 0;
         obj->substate2 = 0;
         break;
@@ -365,13 +365,13 @@ void info2_DialogueItemExchange(Obj *obj) {
     case 0:
         speaker->substate = 2;
         speaker->substate2 = 0;
-        D_800A539D = 2;
-        D_800A539E = 0;
-        D_8009BCA7 = 1;
+        g_PlayerSubstate = 2;
+        g_PlayerSubstate2 = 0;
+        g_InputLocked = 1;
 #ifndef VERSION_JP
-        D_8009BCA6 = 1;
+        g_HudHidden = 1;
 #endif
-        D_8009BCAA = 1;
+        g_EventLocked = 1;
         /* Store the timer before loading the progress flag. */
         *(volatile s16 *)&obj->clut = 60;
         obj->substate2++;
@@ -393,7 +393,7 @@ void info2_DialogueItemExchange(Obj *obj) {
 #endif
             speaker->dirFlags = speaker->hitFlag - 1;
             obj->substate2 = 5;
-        } else if (D_8009C62B & 0x10) {
+        } else if (g_EvilPigsDefeated & 0x10) {
             pos = *(SPos *)&speaker->x;
             pos.x -= 80;
             pos.y += 160;
@@ -463,8 +463,8 @@ void info2_DialogueItemExchange(Obj *obj) {
         pos.y += 160;
 #ifdef VERSION_JP
         *(Obj *volatile *)&speaker->parent = Text_CreateDefault(2, 0x2D, &pos);
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
 #else
         speaker->parent = Text_CreateDefault(2, 0x2D, &pos);
 #endif
@@ -578,14 +578,14 @@ void info2_DialogueItemExchange(Obj *obj) {
         info2_SetOwnAnim(speaker, 3, 0);
         speaker->substate = 0;
         speaker->substate2 = 0;
-        D_8009BCA7 = 0;
-        D_8009BCA6 = 0;
-        D_8009BCAA = 0;
+        g_InputLocked = 0;
+        g_HudHidden = 0;
+        g_EventLocked = 0;
         D_8009C253 = 0;
-        D_800A5444 = 0;
-        D_800A539C = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerActionId = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         obj->substate = 0;
         obj->substate2 = 0;
         break;
@@ -618,10 +618,10 @@ void info2_DialogueWalkLeft(Obj *obj) {
         info2_SetOwnAnim(speaker, 8, 0);
         speaker->substate = 2;
         speaker->substate2 = 0;
-        D_800A539D = 4;
-        D_800A539E = 0;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
+        g_PlayerSubstate = 4;
+        g_PlayerSubstate2 = 0;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
         speaker->dirFlags = speaker->hitFlag - 1;
         obj->substate2++;
         if (D_8009C13E == 1 && D_8009C13D == 1) {
@@ -661,11 +661,11 @@ void info2_DialogueWalkLeft(Obj *obj) {
         speaker->scriptControl = 0;
         speaker->substate = 0;
         speaker->substate2 = 0;
-        D_8009BCA7 = 0;
-        D_8009BCA6 = 0;
-        D_8009BCAA = 0;
-        D_800A539C = 1;
-        D_800A539D = 0;
+        g_InputLocked = 0;
+        g_HudHidden = 0;
+        g_EventLocked = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 0;
         obj->substate = 0;
         obj->substate2 = 0;
         break;
@@ -714,7 +714,7 @@ void info2_DialogueWalkLeft(Obj *obj) {
         break;
     case 15:
         if (--obj->clut <= 0) {
-            u16 x = D_800A53D8[1];
+            u16 x = g_PlayerXRef[1];
 
             /* Keep the player X load before the speaker coordinate pointer. */
             do {
@@ -728,7 +728,7 @@ void info2_DialogueWalkLeft(Obj *obj) {
     case 16:
         if (--obj->clut <= 0) {
             /* The player animation field is at offset 0x24. */
-            s16 **anim = &D_800A53BC;
+            s16 **anim = &g_PlayerAnim;
 
             *anim = D_80010844;
             Anim_ReloadCountdown((Obj *)((u8 *)anim - 0x24));
@@ -736,8 +736,8 @@ void info2_DialogueWalkLeft(Obj *obj) {
         }
         break;
     case 17:
-        *(s32 *)D_800A53D8 -= 0x28000;
-        speaker->xRef->h.i = D_800A53D8[1] + 8;
+        *(s32 *)g_PlayerXRef -= 0x28000;
+        speaker->xRef->h.i = g_PlayerXRef[1] + 8;
         Anim_Tick(&g_Player);
         break;
     }
@@ -756,20 +756,20 @@ void info2_SceneStepC13D(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        D_800A53D8[1] = speaker->xRef->h.i + 0x20;
+        g_PlayerXRef[1] = speaker->xRef->h.i + 0x20;
         g_PlayerY = speaker->y.h.i;
         obj->substate2++;
         /* fall through */
     case 1:
-        if (D_8009BCA2 != 0) {
+        if (g_GameplayActive != 0) {
             info2_SetOwnAnim(speaker, 8, 0);
             speaker->substate = 2;
             speaker->substate2 = 0;
-            D_800A539D = 4;
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
-            D_800A53C6 = 4;
-            D_800A539E = 0;
+            g_PlayerSubstate = 4;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
+            g_PlayerDirFlags = 4;
+            g_PlayerSubstate2 = 0;
             obj->substate2 = 0x12;
         }
         break;
@@ -778,11 +778,11 @@ void info2_SceneStepC13D(Obj *obj) {
         speaker->scriptControl = 0;
         speaker->substate = 0;
         speaker->substate2 = 0;
-        D_8009BCA7 = 0;
-        D_8009BCA6 = 0;
-        D_8009BCAA = 0;
-        D_800A539C = 1;
-        D_800A539D = 0;
+        g_InputLocked = 0;
+        g_HudHidden = 0;
+        g_EventLocked = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 0;
         obj->substate = 0;
         obj->substate2 = 0;
         break;
@@ -830,10 +830,10 @@ void info2_SceneStepA(Obj *obj) {
         speaker->dirFlags = speaker->hitFlag - 1;
         info2_SetDirAnimIfChangedA(speaker, 8, 0);
 #endif
-        D_800A539D = 4;
-        D_800A539E = 0;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
+        g_PlayerSubstate = 4;
+        g_PlayerSubstate2 = 0;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
         obj->substate2++;
         break;
     case 1:
@@ -889,11 +889,11 @@ void info2_SceneStepA(Obj *obj) {
         speaker->dirFlags = 1;
         info2_SetDirAnimIfChangedA(speaker, 0, 0);
 #endif
-        D_8009BCA7 = 0;
-        D_8009BCA6 = 0;
-        D_8009BCAA = 0;
-        D_800A539C = 1;
-        D_800A539D = 0;
+        g_InputLocked = 0;
+        g_HudHidden = 0;
+        g_EventLocked = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 0;
         obj->substate = 0;
         obj->substate2 = 0;
         break;
@@ -925,10 +925,10 @@ void info2_SceneStepB(Obj *obj) {
         speaker->dirFlags = speaker->hitFlag - 1;
         info2_SetDirAnimIfChangedA(speaker, 8, 0);
 #endif
-        D_800A539D = 4;
-        D_800A539E = 0;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
+        g_PlayerSubstate = 4;
+        g_PlayerSubstate2 = 0;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
         obj->substate2++;
         break;
     case 1:
@@ -984,11 +984,11 @@ void info2_SceneStepB(Obj *obj) {
         speaker->dirFlags = 1;
         info2_SetDirAnimIfChangedA(speaker, 0, 0);
 #endif
-        D_8009BCA7 = 0;
-        D_8009BCA6 = 0;
-        D_8009BCAA = 0;
-        D_800A539C = 1;
-        D_800A539D = 0;
+        g_InputLocked = 0;
+        g_HudHidden = 0;
+        g_EventLocked = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 0;
         obj->substate = 0;
         obj->substate2 = 0;
         break;
@@ -1016,12 +1016,12 @@ void info2_SceneStepWait200(Obj *obj) {
         info2_SetOwnAnim(speaker, 11, 0);
         speaker->substate = 2;
         speaker->substate2 = 0;
-        D_800A539D = 4;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
-        D_800A539E = 0;
+        g_PlayerSubstate = 4;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
+        g_PlayerSubstate2 = 0;
         *(s16 *)((u8 *)speaker + 0x2E) = 3;
-        D_800A53C6 = 2;
+        g_PlayerDirFlags = 2;
         obj->substate2++;
         break;
     case 2:
@@ -1042,7 +1042,7 @@ void info2_SceneStepWait200(Obj *obj) {
         break;
 #else
         if (g_PlayerY < 0xC6) {
-            if (D_800A53D8[1] < speaker->xRef->h.i) {
+            if (g_PlayerXRef[1] < speaker->xRef->h.i) {
                 speaker->dirFlags = 2;
             } else {
                 speaker->dirFlags = 0;
@@ -1053,10 +1053,10 @@ void info2_SceneStepWait200(Obj *obj) {
         info2_SetDirAnimIfChangedA(speaker, 8, 0);
         speaker->substate = 2;
         speaker->substate2 = 0;
-        D_800A539D = 4;
-        D_800A539E = 0;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
+        g_PlayerSubstate = 4;
+        g_PlayerSubstate2 = 0;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
         obj->substate2++;
         break;
     case 2:
@@ -1086,11 +1086,11 @@ void info2_SceneStepWait200(Obj *obj) {
         speaker->scriptControl = 0;
         speaker->substate = 0;
         speaker->substate2 = 0;
-        D_8009BCA7 = 0;
-        D_8009BCA6 = 0;
-        D_8009BCAA = 0;
-        D_800A539C = 1;
-        D_800A539D = 0;
+        g_InputLocked = 0;
+        g_HudHidden = 0;
+        g_EventLocked = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 0;
         obj->substate = 0;
         obj->substate2 = 0;
         break;
@@ -1116,14 +1116,14 @@ void info2_SceneStepWalkDown(Obj *obj) {
         speaker->substate = 2;
         speaker->substate2 = 0;
         *(volatile s16 *)&speaker->dirFlags = speaker->hitFlag - 1;
-        D_800A539D = 4;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
-        D_800A539E = 0;
-        D_800A53C6 = 4;
+        g_PlayerSubstate = 4;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
+        g_PlayerSubstate2 = 0;
+        g_PlayerDirFlags = 4;
 #else
         if (g_PlayerY < 0xC6) {
-            if (D_800A53D8[1] < speaker->xRef->h.i) {
+            if (g_PlayerXRef[1] < speaker->xRef->h.i) {
                 speaker->dirFlags = 2;
             } else {
                 speaker->dirFlags = 0;
@@ -1134,10 +1134,10 @@ void info2_SceneStepWalkDown(Obj *obj) {
         info2_SetDirAnimIfChangedA(speaker, 8, 0);
         speaker->substate = 2;
         speaker->substate2 = 0;
-        D_800A539D = 4;
-        D_800A539E = 0;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
+        g_PlayerSubstate = 4;
+        g_PlayerSubstate2 = 0;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
 #endif
         obj->substate2++;
         break;
@@ -1199,11 +1199,11 @@ void info2_SceneStepWalkDown(Obj *obj) {
         speaker->scriptControl = 0;
         speaker->substate = 0;
         speaker->substate2 = 0;
-        D_8009BCA7 = 0;
-        D_8009BCA6 = 0;
-        D_8009BCAA = 0;
-        D_800A539C = 1;
-        D_800A539D = 0;
+        g_InputLocked = 0;
+        g_HudHidden = 0;
+        g_EventLocked = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 0;
         obj->substate = 0;
         obj->substate2 = 0;
         break;
@@ -1222,7 +1222,7 @@ void info2_SceneStepMultiFlag(Obj *obj) {
         obj->substate = 9;
         obj->substate2 = 0;
     }
-    if (D_800A5403 == 1) {
+    if (g_PlayerBrightness == 1) {
         if (D_8009C24F != 0) {
             D_8009C24F = 0;
             obj->substate = 1;
@@ -1234,7 +1234,7 @@ void info2_SceneStepMultiFlag(Obj *obj) {
             obj->substate2 = 0;
         }
     }
-    if (D_800A5403 == 3) {
+    if (g_PlayerBrightness == 3) {
         if (((u8 *)&g_GameState)[0x5B1] == 0) {
             ((u8 *)&g_GameState)[0x5B1] = 1;
             obj->substate = 2;
@@ -1255,7 +1255,7 @@ void info2_SceneStepMultiFlag(Obj *obj) {
         obj->substate = 10;
         obj->substate2 = 0;
     }
-    if (D_800A5403 == 0) {
+    if (g_PlayerBrightness == 0) {
         if (((u8 *)&g_GameState)[0x5B4] != 0) {
             ((u8 *)&g_GameState)[0x5B4] = 0;
             if (D_8009C13D == 2) {
@@ -1307,16 +1307,16 @@ void info2_DialogueTwoSpeakersB(Obj *obj) {
         first->substate2 = 0;
         second->substate = 2;
         second->substate2 = 0;
-        D_800A539D = 2;
-        D_800A539E = 0;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
+        g_PlayerSubstate = 2;
+        g_PlayerSubstate2 = 0;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
         obj->substate2++;
         break;
     case 1: {
         u8 *seen = &D_8009C294;
 
-        D_8009BCA6 = 1;
+        g_HudHidden = 1;
         obj->substate2++;
         if (!*seen) {
             *seen = 1;
@@ -1448,13 +1448,13 @@ void info2_DialogueTwoSpeakersB(Obj *obj) {
         second->substate = 0;
         second->substate2 = 0;
         D_8009C293 = 0;
-        D_8009BCA7 = 0;
-        D_8009BCA6 = 0;
-        D_8009BCAA = 0;
-        D_800A5444 = 0;
-        D_800A539C = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_InputLocked = 0;
+        g_HudHidden = 0;
+        g_EventLocked = 0;
+        g_PlayerActionId = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         obj->substate = 0;
         obj->substate2 = 0;
         break;
@@ -1491,18 +1491,18 @@ void info2_RunHelperInteraction(Obj *obj) {
         info2_SetOwnAnim(speaker, 8, 3);
         speaker->substate = 2;
         speaker->substate2 = 0;
-        D_800A539D = 4;
-        D_800A539E = 0;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
+        g_PlayerSubstate = 4;
+        g_PlayerSubstate2 = 0;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
         speaker->dirFlags = speaker->hitFlag - 1;
 #else
         speaker->substate = 2;
         speaker->substate2 = 0;
-        D_800A539D = 4;
-        D_800A539E = 0;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
+        g_PlayerSubstate = 4;
+        g_PlayerSubstate2 = 0;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
         speaker->dirFlags = speaker->hitFlag - 1;
         info2_SetDirAnimIfChangedA(speaker, 8, 0);
 #endif
@@ -1521,19 +1521,19 @@ void info2_RunHelperInteraction(Obj *obj) {
     case 2:
         obj->substate2 = 0;
         obj->substate = 0;
-        D_8009BCA7 = 0;
-        D_8009BCA6 = 0;
-        D_8009BCAA = 0;
-        D_800A5444 = 0;
+        g_InputLocked = 0;
+        g_HudHidden = 0;
+        g_EventLocked = 0;
+        g_PlayerActionId = 0;
 #ifndef VERSION_JP
         speaker->dirFlags = 3;
         info2_SetDirAnimIfChangedA(speaker, 0, 0);
 #endif
         speaker->onFlaggedCell = 0;
         speaker->scriptControl = 0;
-        D_800A539C = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         speaker->substate = 0;
         speaker->substate2 = 0;
         break;
@@ -1541,10 +1541,10 @@ void info2_RunHelperInteraction(Obj *obj) {
 }
 
 /* Step dispatcher by unk5; first moves flag D_8009C292 from 1 to 2 unless
-   the map selection D_800A5403 is 1. Step 9 is info2_WaitFlagStartAudio inlined. */
+   the map selection g_PlayerBrightness is 1. Step 9 is info2_WaitFlagStartAudio inlined. */
 void info2_SceneDispatchC292(Obj *obj) {
     /* D_8009C292, read through the game state so its address is loaded once. */
-    if (D_800A5403 != 1 && ((u8 *)&g_GameState)[0x5F2] == 1) {
+    if (g_PlayerBrightness != 1 && ((u8 *)&g_GameState)[0x5F2] == 1) {
         ((u8 *)&g_GameState)[0x5F2] = 2;
     }
     switch (obj->substate) {

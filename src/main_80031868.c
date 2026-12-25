@@ -16,7 +16,7 @@ typedef struct {
 } AnimSetA;
 extern AnimSetA D_8007D2E8[];
 typedef struct { s32 x, y, z; } Vec3A;
-extern u8 *D_8009B6A0;
+extern u8 *g_CurrentEffect;
 extern s32 D_1F8002CC;
 extern void func_800E7DF8(Obj *, s32, s32);
 extern void func_800E8A30(Obj *, s32, s32);
@@ -270,7 +270,7 @@ void Effect_UpdateRandomBurst(Obj *obj) {
                         child->xRef->w = obj->xRef->w;
                         child->y.w = obj->y.w;
                         child->xRef2->w = obj->xRef2->w;
-                        child->xRef->w += (D_8007DB88[angle] * radius) >> 4;
+                        child->xRef->w += (g_CosTable256[angle] * radius) >> 4;
                         child->y.w += (g_SinTable[angle] * radius) >> 4;
                         child->state = 1;
                         Effect_InitBurstSpriteJp(child);
@@ -367,9 +367,9 @@ void Debug_MoveSpriteJp(Obj *obj) {
                 sprintf(D_jp_800A3D68, "dir = %01d", obj->dirFlags);
                 Text_DrawGlyphs8(8, 0xB0, 0, D_jp_800A3D68);
             }
-            D_8009BCA7 = 1;
-            D_8009BCA6 = 1;
-            D_800A38BB = 3;
+            g_InputLocked = 1;
+            g_HudHidden = 1;
+            g_FadeMode = 3;
             {
                 s32 x = (*(Fix32 *volatile *)&obj->xRef)->w;
                 s32 y = *(volatile s32 *)&obj->y.w;
@@ -434,7 +434,7 @@ void Effect_UpdateRandomBurst(Obj *obj) {
                         child->xRef->w = obj->xRef->w;
                         child->y.w = obj->y.w;
                         child->xRef2->w = obj->xRef2->w;
-                        child->xRef->w += (D_8007DB88[angle] * radius) >> 4;
+                        child->xRef->w += (g_CosTable256[angle] * radius) >> 4;
                         child->y.w += (g_SinTable[angle] * radius) >> 4;
                         child->state = 1;
                         child->active = 1;
@@ -561,7 +561,7 @@ void Effect_UpdateBurstEmitter(Obj *obj) {
                         child->xRef->w = obj->xRef->w;
                         child->y.w = obj->y.w;
                         child->xRef2->w = obj->xRef2->w;
-                        child->xRef->w += (D_8007DB88[angle] * (s32)radius) >> 4;
+                        child->xRef->w += (g_CosTable256[angle] * (s32)radius) >> 4;
                         child->y.w += (g_SinTable[angle] * (s32)radius) >> 4;
                         child->state = 1;
                         Effect_InitBurstEmitter((u8 *)child);
@@ -658,7 +658,7 @@ void Effect_InitFromTable7D2E8(Obj *o) {
     o->state++;
 }
 
-/* Object step on sub-state +6: 0 = init (anim data from D_8007D2F0[type][variant], copy player layer, priority 0x7F or 0x40 when D_8009BCF8 == 3), 1 = run Anim_Tick and switch to state 2 when it finishes or +1 clears. */
+/* Object step on sub-state +6: 0 = init (anim data from D_8007D2F0[type][variant], copy player layer, priority 0x7F or 0x40 when g_PlayerOutfit == 3), 1 = run Anim_Tick and switch to state 2 when it finishes or +1 clears. */
 void Effect_StepFromTable7D2F0(Obj *o) {
     switch (o->substate2) {
     case 0:
@@ -667,7 +667,7 @@ void Effect_StepFromTable7D2F0(Obj *o) {
         o->inView = g_Player.inView;
         o->depth = g_Player.depth - 1;
         o->brightness = 0x7F;
-        if (D_8009BCF8 == 3) {
+        if (g_PlayerOutfit == 3) {
             o->brightness = 0x40;
         }
         o->substate2++;

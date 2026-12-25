@@ -96,10 +96,10 @@ void x00_RunEvent33VariantOne(Obj *obj) {
     if (obj->variant == 1) {
         switch (obj->substate2) {
         case 0:
-            if (D_8009BCA8 && D_8009BCA9 == 0x33) {
-                D_8009BCA7 = 1;
-                D_8009BCAA = 1;
-                D_8009BCA6 = 1;
+            if (g_ItemUseActive && g_ActiveItemId == 0x33) {
+                g_InputLocked = 1;
+                g_EventLocked = 1;
+                g_HudHidden = 1;
                 obj->substate3 = 0;
                 obj->substate2++;
             }
@@ -114,7 +114,7 @@ void x00_RunEvent33VariantOne(Obj *obj) {
             if (--obj->timer == -1) obj->substate2++;
             break;
         case 3:
-            D_8009BCA8 = 0;
+            g_ItemUseActive = 0;
             obj->substate++;
             obj->parent->substate++;
             break;
@@ -207,7 +207,7 @@ void x00_MovePlayerTowardObjLift(Obj *obj) {
         case 3:
             player->rot--;
             player->xRef->w += obj->velX << 8;
-            player->y.w -= D_8007DB88[(u8)obj->rotY] * obj->velY >> 4;
+            player->y.w -= g_CosTable256[(u8)obj->rotY] * obj->velY >> 4;
             obj->rotY += 2;
             if (--obj->timer == -1) obj->substate2++;
             break;
@@ -225,9 +225,9 @@ void x00_MovePlayerTowardObjLift(Obj *obj) {
                 obj->substate++;
                 obj->substate2 = 0;
                 obj->substate3 = 0;
-                D_8009BCA7 = 0;
-                D_8009BCAA = 0;
-                D_8009BCA6 = 0;
+                g_InputLocked = 0;
+                g_EventLocked = 0;
+                g_HudHidden = 0;
             }
             break;
         }
@@ -253,12 +253,12 @@ void x00_MoveGroundTransferPosAngle(Obj *obj) {
         obj->y.h.i += 2;
         Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16);
         obj->rotX = (-sp_GroundSlope << 6) & 0xFFF;
-        D_800A53D8[1] = obj->xRef->h.i;
+        g_PlayerXRef[1] = obj->xRef->h.i;
         g_PlayerY = obj->y.h.i - 8;
         /* A scalar pointer load keeps this read after the player Y store. */
-        D_800A53DC[1] = (*(Fix32 **)((u8 *)obj + 0x44))->h.i;
+        g_PlayerZRef[1] = (*(Fix32 **)((u8 *)obj + 0x44))->h.i;
 #ifndef VERSION_JP
-        D_800A5424 = obj->rotX >> 4;
+        g_PlayerRotZ = obj->rotX >> 4;
 #endif
         break;
     case 2:

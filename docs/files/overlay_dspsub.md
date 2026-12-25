@@ -101,7 +101,7 @@ The first two routines handle the same requests as `func_800E7A74` and
 `func_800E7B8C` in `dspsub3`. Each consumes a separate request flag.
 
 - `dspsub_RestorePlayerSettings` uses preset 4 when `D_8009C26E` is nonzero and
-  `D_8009BCF8` is outside 1 through 3. Otherwise it takes the two
+  `g_PlayerOutfit` is outside 1 through 3. Otherwise it takes the two
   preset fields from independently indexed columns.
 - `dspsub_RestoreSavedCounters` restores three pairs of counters, the menu flags
   and the preset selector. It sets bit 6 in the menu flags when
@@ -124,7 +124,7 @@ on the same page. Left and right preserve the row when the destination
 exists. Each handler returns 1 on directional input, even if movement
 is blocked, and 0 otherwise. Only successful moves play sound 8.
 
-`dspsub_ListNavigate` reads the length from `D_8009C60C`. On a move to the
+`dspsub_ListNavigate` reads the length from `g_InventoryTotal`. On a move to the
 previous page it plays the sound before changing the index. The other
 two handlers play it after the change. `dspsub_ListNavigateLen` uses the count
 passed by its caller. `dspsub_ProgressListNavigate` rounds the result of

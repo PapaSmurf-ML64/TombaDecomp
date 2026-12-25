@@ -13,7 +13,7 @@ void x16_AreaExits(Obj *obj) {
 
     switch (obj->substate) {
     case 0:
-        if (D_8009BCA2) {
+        if (g_GameplayActive) {
             obj->substate++;
         }
         Camera_ClampTrackedPos(obj);
@@ -82,9 +82,9 @@ void x16_AreaExits(Obj *obj) {
         break;
     case 5:
         if (--*(s16 *)obj->pad48 == -1) {
-            D_8009C0FC = 16;
-            D_8009C0FE = 5;
-            D_8009C108 = 0;
+            g_NextStage = 16;
+            g_NextArea = 5;
+            g_NextEntry = 0;
             g_GameState.unk4 = 0;
             g_GameState.unk3D = 3;
             obj->substate++;
@@ -170,22 +170,22 @@ void x16_SetUpSubtypeAnimDraw(Obj *obj) {
 
 /* Check player overlap while the event is active and interaction is allowed. */
 s32 x16_PlayerOverlaps(Obj *obj) {
-    if (!D_8009BCA2) {
+    if (!g_GameplayActive) {
         return 0;
     }
-    if ((D_8009BCA7 | D_8009BCA8) != 0 || g_Player.active == 2) {
+    if ((g_InputLocked | g_ItemUseActive) != 0 || g_Player.active == 2) {
         return 0;
     }
-    if ((u16)(D_800A53DC[1] - obj->xRef2->h.i + 45) >= 91) {
+    if ((u16)(g_PlayerZRef[1] - obj->xRef2->h.i + 45) >= 91) {
         return 0;
     }
-    if ((u16)((D_800A53D8[1] - obj->xRef->h.i) + (obj->boxHalfW + D_800A5404)) <= obj->boxW + D_800A5406) {
+    if ((u16)((g_PlayerXRef[1] - obj->xRef->h.i) + (obj->boxHalfW + D_800A5404)) <= obj->boxW + D_800A5406) {
         return (u16)((g_PlayerY - obj->y.h.i) + (D_800A5408 + obj->boxHalfH)) <= D_800A540A + obj->boxH;
     }
     return 0;
 }
 
-extern u8 D_8009BCA6, D_8009C275;
+extern u8 g_HudHidden, D_8009C275;
 
 /* Run the timed transition and activate two linked objects at full scale. */
 void x16_RunTimedTransActivateTwo(Obj *obj) {
@@ -194,10 +194,10 @@ void x16_RunTimedTransActivateTwo(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        D_8009BCA7 = 1;
-        D_8009BCA6 = 1;
-        D_8009BCAA = 1;
-        D_800A38BB = 3;
+        g_InputLocked = 1;
+        g_HudHidden = 1;
+        g_EventLocked = 1;
+        g_FadeMode = 3;
         D_800A38D0 = 0;
         /* Keep both position reads after the transition flag writes. */
         x = (*(Fix32 *volatile *)&obj->xRef)->w;
@@ -231,7 +231,7 @@ void x16_RunTimedTransActivateTwo(Obj *obj) {
         if (--obj->timer == -1) {
             obj->substate++;
             obj->substate2 = 0;
-            D_800A38BB = 6;
+            g_FadeMode = 6;
             D_8009C275 = 1;
         }
         break;
@@ -248,10 +248,10 @@ void x16_StartStage14Area2(Obj *obj) {
 
             obj->substate2++;
             g_Player.active = 2;
-            D_8009BCA7 = 1;
-            D_8009BCA6 = 1;
-            D_8009BCAA = 1;
-            D_800A38BB = 3;
+            g_InputLocked = 1;
+            g_HudHidden = 1;
+            g_EventLocked = 1;
+            g_FadeMode = 3;
             D_800A38D0 = 0;
             /* Keep the position reads after the event setup. */
             x = (*(Fix32 *volatile *)&obj->xRef)->w;
@@ -267,15 +267,15 @@ void x16_StartStage14Area2(Obj *obj) {
 
             g_Player.active = 5;
             g_Player.state = 5;
-            D_8009BCA6 = 0;
+            g_HudHidden = 0;
             g_Player.inView = 0;
             g_Player.substate = 64;
             next = obj->substate2;
             obj->timer = 20;
             obj->substate2 = next + 1;
-            D_8009C0FC = 14;
-            D_8009C0FE = 2;
-            D_8009C108 = 0;
+            g_NextStage = 14;
+            g_NextArea = 2;
+            g_NextEntry = 0;
         }
         break;
     case 2: {
@@ -323,12 +323,12 @@ void x16_StartStage14Area2(Obj *obj) {
 
             task->exitRequest = 7;
             task->step = 0;
-            D_8009D6DD = 0xFF;
-            D_8009D6DE = 0xFF;
-            D_8009D6DF = 0xFF;
-            D_8009E3ED = 0xFF;
-            D_8009E3EE = 0xFF;
-            D_8009E3EF = 0xFF;
+            g_BgColorR0 = 0xFF;
+            g_BgColorG0 = 0xFF;
+            g_BgColorB0 = 0xFF;
+            g_BgColorR1 = 0xFF;
+            g_BgColorG1 = 0xFF;
+            g_BgColorB1 = 0xFF;
         }
         break;
     }
@@ -349,7 +349,7 @@ void x16_AnimLinkedPartsDispatchMain(Obj *obj) {
 
     switch (state) {
     case 0:
-        if (!D_8009C433 || (D_8009C62B & 0x40)) {
+        if (!D_8009C433 || (g_EvilPigsDefeated & 0x40)) {
             obj->state = 3;
             break;
         }
@@ -435,7 +435,7 @@ void x16_AnimLinkedPartsDispatchMain(Obj *obj) {
             switch (obj->substate) {
             case 0: {
                 s32 inView;
-                if (!D_8009BCA2 || (u16)(obj->xRef->h.i - sp_ViewLeft) > 300) {
+                if (!g_GameplayActive || (u16)(obj->xRef->h.i - sp_ViewLeft) > 300) {
                     inView = 0;
                 } else {
                     inView = (u16)(sp_ViewBottom - (obj->y.h.i + 16)) <= 200;
@@ -471,31 +471,31 @@ void x16_SetPlayerModeAdjustPlayer(Obj *obj) {
 #ifdef VERSION_JP
     switch (obj->substate2) {
     case 0:
-        if (D_8009BCEA) {
-            if (D_800A53DC[1] < 0x50) {
+        if (g_AreaEntry) {
+            if (g_PlayerZRef[1] < 0x50) {
                 common_SetHudAnimIfChanged(&g_Player, 0x2C);
                 g_Player.state = 5;
                 g_Player.substate = 0x65;
                 g_Player.substate2 = 0;
-                D_8009BCA2 = 1;
+                g_GameplayActive = 1;
                 obj->substate2 = 1;
             }
         } else {
-            if (D_800A53DC[1] < 0x64) {
+            if (g_PlayerZRef[1] < 0x64) {
                 common_SetHudAnimIfChanged(&g_Player, 0x2B);
                 g_Player.state = 5;
                 g_Player.substate = 0x65;
-                D_8009BCA2 = 1;
+                g_GameplayActive = 1;
                 g_Player.substate2 = 0;
                 obj->substate2 = 2;
             }
         }
         break;
     case 1:
-        D_800A53DC[1]--;
+        g_PlayerZRef[1]--;
         break;
     case 2:
-        D_800A53DC[1]++;
+        g_PlayerZRef[1]++;
         break;
     }
 #else
@@ -507,10 +507,10 @@ void x16_SetPlayerModeAdjustPlayer(Obj *obj) {
         D_800A5440 = 8;
         break;
     case 1:
-        D_800A53DC[1]--;
+        g_PlayerZRef[1]--;
         break;
     case 2:
-        D_800A53DC[1]++;
+        g_PlayerZRef[1]++;
         break;
     }
 #endif

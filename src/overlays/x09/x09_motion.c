@@ -39,7 +39,7 @@ void x09_DiveWaveWaitPlayerNear(Obj *obj) {
             }
             hit = (s16)Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i + 0x30, facing);
         }
-        obj->y.w -= (D_8007DB88[*(u8 *)&obj->rotY] * obj->velY) >> 4;
+        obj->y.w -= (g_CosTable256[*(u8 *)&obj->rotY] * obj->velY) >> 4;
         landed = Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 0x30);
         if (hit && landed) {
             obj->timer = 12;
@@ -59,14 +59,14 @@ void x09_DiveWaveWaitPlayerNear(Obj *obj) {
             obj->substate2 = 0;
             break;
         }
-        if ((((u16)obj->xRef->h.i - (u16)D_800A53D8[1] + 0x60) & 0xFFFF) >= 0xC1) {
+        if ((((u16)obj->xRef->h.i - (u16)g_PlayerXRef[1] + 0x60) & 0xFFFF) >= 0xC1) {
             obj->substate2--;
         } else {
             obj->substate2++;
         }
         break;
     case 3:
-        if (g_Player.active != 1 || D_800A5444 >= 2) {
+        if (g_Player.active != 1 || g_PlayerActionId >= 2) {
             obj->substate2 = 1;
         } else {
             obj->substate = 3;
@@ -192,7 +192,7 @@ void x09_SwimBesideCarrierObjA8(Obj *obj) {
         break;
     case 5:
         Anim_Tick(obj);
-        obj->y.w += (D_8007DB88[obj->rotY] * obj->velY) >> 4;
+        obj->y.w += (g_CosTable256[obj->rotY] * obj->velY) >> 4;
         Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 0x30);
         obj->rotY = (obj->rotY + 2) & 0xFF;
         break;
@@ -320,7 +320,7 @@ void x09_ApproachCamPtGrabLift(Obj *obj) {
         break;
     case 1:
         Anim_Tick(obj);
-        obj->xRef->w += (D_8007DB88[*(u8 *)&obj->rotY] * obj->velX) >> 4;
+        obj->xRef->w += (g_CosTable256[*(u8 *)&obj->rotY] * obj->velX) >> 4;
         flags = obj->wallFlags;
         dir = obj->dirFlags;
         if ((flags & 2) && dir == (flags & 1)) {
@@ -344,7 +344,7 @@ void x09_ApproachCamPtGrabLift(Obj *obj) {
             obj->substate2 = 10;
             break;
         }
-        if ((((u16)obj->xRef->h.i - (u16)D_800A53D8[1] + 8) & 0xFFFF) <= 16) {
+        if ((((u16)obj->xRef->h.i - (u16)g_PlayerXRef[1] + 8) & 0xFFFF) <= 16) {
             *(s16 *)&obj->actionId = 0;
             obj->substate2++;
             obj->anim = D_8012E25C;
@@ -454,9 +454,9 @@ void x09_ApproachCamPtGrabLift(Obj *obj) {
     }
     case 9:
         if (--obj->timer == -1) {
-            step = &D_800A539E;
+            step = &g_PlayerSubstate2;
             (*step)++;
-            D_800A53C6 = obj->dirFlags;
+            g_PlayerDirFlags = obj->dirFlags;
             obj->scriptControl = 0;
         }
         if (Anim_Tick(obj)) {
@@ -476,10 +476,10 @@ void x09_ApproachCamPtGrabLift(Obj *obj) {
         obj->boxH = 32;
         break;
     }
-    if (!D_8009BCD8 && obj->scriptControl == 2) {
-        step = &D_800A539E;
+    if (!g_HudHealth && obj->scriptControl == 2) {
+        step = &g_PlayerSubstate2;
         (*step)++;
-        D_800A53C6 = obj->dirFlags;
+        g_PlayerDirFlags = obj->dirFlags;
         obj->scriptControl = 0;
     }
 }
@@ -603,7 +603,7 @@ void x09_HopUpDownTowardParents(Obj *obj) {
     }
 }
 
-extern u8 D_800A5444;
+extern u8 g_PlayerActionId;
 
 /* Dive along a wave, turn toward the parent when close, and pace back and forth otherwise. */
 void x09_DiveWaveTurnTowardParent(Obj *obj) {
@@ -645,7 +645,7 @@ void x09_DiveWaveTurnTowardParent(Obj *obj) {
             }
             hit = (s16)Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i + 0x30, facing);
         }
-        obj->y.w -= (D_8007DB88[*(u8 *)&obj->rotY] * obj->velY) >> 4;
+        obj->y.w -= (g_CosTable256[*(u8 *)&obj->rotY] * obj->velY) >> 4;
         landed = Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 0x30);
         if (hit && landed) {
             obj->timer = 12;
@@ -714,7 +714,7 @@ void x09_DiveWaveTurnTowardParent(Obj *obj) {
         }
         break;
     case 5:
-        if (g_Player.active != 1 || D_800A5444 >= 2) {
+        if (g_Player.active != 1 || g_PlayerActionId >= 2) {
             obj->substate2 = 1;
         } else {
             obj->substate = 3;
@@ -1075,7 +1075,7 @@ void x09_DriftInReleasedReturnIdle(Obj *obj) {
         {
             u8 flags;
 
-            obj->originX = (D_8007DB88[*(u8 *)&obj->rotX] * obj->velX) >> 4;
+            obj->originX = (g_CosTable256[*(u8 *)&obj->rotX] * obj->velX) >> 4;
             obj->xRef->w += obj->originX;
             obj->rotX = (obj->rotX + 1) & 0xFF;
             if (((Fix32 *)&obj->originX)->h.i > 0) {
@@ -1103,7 +1103,7 @@ void x09_DriftInReleasedReturnIdle(Obj *obj) {
         {
             u8 flags;
 
-            obj->originX = (D_8007DB88[*(u8 *)&obj->rotX] * obj->velX) >> 4;
+            obj->originX = (g_CosTable256[*(u8 *)&obj->rotX] * obj->velX) >> 4;
             obj->xRef->w += obj->originX;
             obj->rotX = (obj->rotX + 1) & 0xFF;
             if (((Fix32 *)&obj->originX)->h.i > 0) {
@@ -1150,8 +1150,8 @@ s32 x09_WaitTimedEventMirrorLinked(Obj *obj) {
             if (D_8009C131 == 0xFF) {
                 obj->substate3 = 3;
             } else {
-                D_8009BCA7 = 1;
-                D_8009BCAA = 1;
+                g_InputLocked = 1;
+                g_EventLocked = 1;
                 g_GameState.unk6 = 1;
                 obj->timer = 300;
                 obj->substate3++;
@@ -1162,8 +1162,8 @@ s32 x09_WaitTimedEventMirrorLinked(Obj *obj) {
             if (--obj->timer == -1) obj->substate3++;
             return 0;
         case 2:
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
             g_GameState.unk6 = 0;
             obj->substate3++;
             return 0;
@@ -1264,7 +1264,7 @@ void x09_KnockedBounceOffWallsFloor(Obj *obj) {
             if (obj->health == 0) {
 #ifdef VERSION_JP
                 Audio_InvalidateAndRestart(37, 0);
-                if (!(D_8009C62B & 1)) {
+                if (!(g_EvilPigsDefeated & 1)) {
                     if (obj->subtype == 0) {
                         Obj_SpawnVelMode3(0x8A, 0, (s32)&obj->x, 0, 0);
                         D_8009C3EB = 1;
@@ -1482,7 +1482,7 @@ void x09_KnockedBounceOffWallsFloor(Obj *obj) {
     case 10:
         if (x09_WaitTimedEventMirrorLinked(obj)) {
             if (obj->subtype == 0) {
-                if (!(D_8009C62B & 1)) {
+                if (!(g_EvilPigsDefeated & 1)) {
                     Obj_SpawnVelMode3(0x8A, 0, (s32)&obj->x, 0, 0);
                     D_8009C3EB = 1;
                 } else {
@@ -1517,7 +1517,7 @@ void x09_SpawnAvailablePickupsInitLinked(Obj *obj) {
     Fix32 pos[3];
     Obj *linked;
 
-    if (!(D_8009C62B & 1)) {
+    if (!(g_EvilPigsDefeated & 1)) {
         if (D_8009C131 == 0xFF) {
             if (!D_8009C496 && !D_8009C3E6 && !obj->subtype) {
                 pos[0].h.i = 0xD90;
@@ -1588,7 +1588,7 @@ void x09_MainStateMachineSpawnRun(Obj *obj) {
         x09_SpawnAvailablePickupsInitLinked(obj);
         break;
     case 1:
-        if (D_8009BCAA != 0 && obj->scriptControl != 2) {
+        if (g_EventLocked != 0 && obj->scriptControl != 2) {
             Obj_DispatchIfVisible(obj);
             break;
         }
@@ -1852,11 +1852,11 @@ void x09_RunDialogInteractRestoreObjs(Obj *obj) {
             u8 facing;
 
             pos = *(SPos *)&obj->x;
-            D_8009BCAA = 1;
-            D_8009C618 = 2;
-            D_800A539C = 5;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_EventLocked = 1;
+            g_PlayerControlMode = 2;
+            g_PlayerState = 5;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             obj->anim = D_8012A62C[obj->subtype].anims[32];
             Anim_Step(obj, 0);
             facing = obj->onFlaggedCell;
@@ -1895,14 +1895,14 @@ void x09_RunDialogInteractRestoreObjs(Obj *obj) {
     case 9: {
         s16 facing;
 
-        D_8009BCAA = 0;
+        g_EventLocked = 0;
         D_800A544A = 0;
         facing = *(volatile s16 *)obj->padBC;
         sp_FadeLevel = 0;
         *(volatile s16 *)&obj->dirFlags = facing;
-        D_800A539C = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         obj->onFlaggedCell = 0;
         obj->substate = 0;
         obj->substate2 = 0;
@@ -1978,14 +1978,14 @@ void x09_Patrol(Obj *obj) {
 /* Push the player back from the sprite's side while near it, and run the walk-in or the patrol and dialogue states. */
 void x09_PushPlayerBackSpritesSide(Obj *obj) {
     if (obj->variant == 0) {
-        if ((obj->active & 8) && D_8009BCA2 && (u16)(obj->y.h.i - g_PlayerY + 0x80) < 0x100) {
+        if ((obj->active & 8) && g_GameplayActive && (u16)(obj->y.h.i - g_PlayerY + 0x80) < 0x100) {
             if (obj->dirFlags & 1) {
-                if (obj->xRef->h.i - obj->boxHalfW < D_800A53D8[1]) {
-                    D_800A53D8[1] = obj->xRef->h.i - obj->boxHalfW;
+                if (obj->xRef->h.i - obj->boxHalfW < g_PlayerXRef[1]) {
+                    g_PlayerXRef[1] = obj->xRef->h.i - obj->boxHalfW;
                 }
             } else {
-                if (D_800A53D8[1] < obj->xRef->h.i + (obj->boxW - obj->boxHalfW)) {
-                    D_800A53D8[1] = obj->xRef->h.i + (obj->boxW - obj->boxHalfW);
+                if (g_PlayerXRef[1] < obj->xRef->h.i + (obj->boxW - obj->boxHalfW)) {
+                    g_PlayerXRef[1] = obj->xRef->h.i + (obj->boxW - obj->boxHalfW);
                 }
             }
         }
@@ -2155,7 +2155,7 @@ void x09_WaitPlayerInRangeRun(Obj *obj) {
                 player->state = 5;
                 player->substate = 0;
                 player->substate2 = 0;
-                D_8009BCA7 = 1;
+                g_InputLocked = 1;
                 obj->anim = D_8012D428;
                 Anim_ReloadCountdown(obj);
                 obj->parent = Text_CreateAtPos(3, 1, 100, 156);
@@ -2166,7 +2166,7 @@ void x09_WaitPlayerInRangeRun(Obj *obj) {
             if (obj->parent->state >= 2) {
                 obj->parent->state++;
                 player->dirFlags = 1;
-                D_8009B698[9] = 5;
+                g_PlayerWork[9] = 5;
                 player->groundState = 1;
                 player->velX2 = -0x400;
                 player->state = 6;
@@ -2231,7 +2231,7 @@ void x09_EnterState1ClearSubstates(Obj *obj) {
     obj->substate2 = 0;
 }
 
-extern u8 D_800A5401;
+extern u8 g_PlayerHitFlag;
 
 /* Start the area event, then move the player along X and Z. */
 void x09_StartAreaEventMovePlayer(Obj *obj) {
@@ -2240,53 +2240,53 @@ void x09_StartAreaEventMovePlayer(Obj *obj) {
 
     switch (obj->substate) {
     case 0:
-        flags = &D_800A53C6;
-        D_8009BCAA = 1;
-        D_8009BCA7 = 1;
+        flags = &g_PlayerDirFlags;
+        g_EventLocked = 1;
+        g_InputLocked = 1;
         *flags = 1;
-        D_800A539C = 5;
-        D_800A539D = 0;
-        D_800A539E = 0;
-        D_800A5399 = 1;
+        g_PlayerState = 5;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
+        g_PlayerInView = 1;
         common_StartAnimAtFrame((u8 *)flags - 0x2E, 2, 0);
-        D_800A5401 = 0;
+        g_PlayerHitFlag = 0;
         g_Player.depth = -8;
         obj->substate++;
         /* fall through */
     case 1:
-        active = &D_800A5401;
+        active = &g_PlayerHitFlag;
         if (*active) {
-            D_800A539C = 5;
-            D_800A539D = 100;
-            D_800A539E = 0;
+            g_PlayerState = 5;
+            g_PlayerSubstate = 100;
+            g_PlayerSubstate2 = 0;
             g_PlayerY = -464;
             common_StartAnimAtFrame(active - 0x69, 2, 0);
             obj->substate++;
         }
         break;
     case 2:
-        *(s32 *)D_800A53D8 -= 65536;
-        if (D_800A53D8[1] < 4200) {
-            D_800A53D8[1] = 4200;
+        *(s32 *)g_PlayerXRef -= 65536;
+        if (g_PlayerXRef[1] < 4200) {
+            g_PlayerXRef[1] = 4200;
             common_StartAnimAtFrame(&g_Player, 44, 0);
             obj->substate++;
         }
         break;
     case 3:
-        *(s32 *)D_800A53DC -= 65536;
+        *(s32 *)g_PlayerZRef -= 65536;
         break;
     }
 }
 
 /* Check player mode and position before starting the area event. */
 s32 x09_CheckPlayerModePosStarting(void) {
-    if (D_8009BCA2 == 0 || g_GameState.unk0 != 0) {
+    if (g_GameplayActive == 0 || g_GameState.unk0 != 0) {
         goto fail;
     }
-    if (D_800A5401 == 0 && D_800A5460 == 0) {
+    if (g_PlayerHitFlag == 0 && D_800A5460 == 0) {
         goto fail;
     }
-    if ((u32)((u16)D_800A53D8[1] - 0x1034) >= 200) {
+    if ((u32)((u16)g_PlayerXRef[1] - 0x1034) >= 200) {
         goto fail;
     }
     if (g_PlayerY < -464) {
@@ -2313,13 +2313,13 @@ void x09_StartAreaEventPlayerMeets(Obj *obj) {
         obj->substate2 = 0;
         break;
     case 1:
-        if (D_8009BCA2 == 0 || g_GameState.unk0 != 0) {
+        if (g_GameplayActive == 0 || g_GameState.unk0 != 0) {
             goto fail;
         }
-        if (D_800A5401 == 0 && D_800A5460 == 0) {
+        if (g_PlayerHitFlag == 0 && D_800A5460 == 0) {
             goto fail;
         }
-        if ((u32)((u16)D_800A53D8[1] - 0x1034) >= 200) {
+        if ((u32)((u16)g_PlayerXRef[1] - 0x1034) >= 200) {
             goto fail;
         }
         if (g_PlayerY < -464) {
@@ -2441,8 +2441,8 @@ void x09_CutsceneFreezePlayerSpawnEffects(Obj *obj) {
         if (first->onFlaggedCell == 0) {
             break;
         }
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
         g_Player.state = 5;
         g_Player.substate = 100;
         g_Player.substate2 = 0;
@@ -2450,7 +2450,7 @@ void x09_CutsceneFreezePlayerSpawnEffects(Obj *obj) {
         common_SetHudAnimAndLatch(&g_Player, 0, 0);
 #endif
         obj->substate2++;
-        if (D_8009C1BB == 1 && D_8009C619 == 1) {
+        if (D_8009C1BB == 1 && g_MushroomEffect == 1) {
             Sound_PlayGetChannel(0x20);
             common_SetHudAnimAndLatch(&g_Player, 0x28, 0);
             obj->clut = 120;
@@ -2458,7 +2458,7 @@ void x09_CutsceneFreezePlayerSpawnEffects(Obj *obj) {
         }
         if (D_8009C1BB == 0xFF) {
             obj->substate2 = 6;
-            if (D_8009C1BC == 1 && D_8009C619 == 2) {
+            if (D_8009C1BC == 1 && g_MushroomEffect == 2) {
                 Sound_Play(0x25, 0x28);
                 common_SetHudAnimAndLatch(&g_Player, 0x29, 0);
                 obj->clut = 120;
@@ -2489,7 +2489,7 @@ void x09_CutsceneFreezePlayerSpawnEffects(Obj *obj) {
             Audio_StartUncachedEntry(0xAF, 0, 0);
         }
         obj->substate2 = 20;
-        if (D_8009C619 == 1) {
+        if (g_MushroomEffect == 1) {
             Sound_PlayGetChannel(0x20);
             common_SetHudAnimAndLatch(&g_Player, 0x28, 0);
             obj->clut = 200;
@@ -2543,7 +2543,7 @@ void x09_CutsceneFreezePlayerSpawnEffects(Obj *obj) {
             Audio_StartUncachedEntry(0xB0, 0, 0);
         }
         obj->substate2 = 20;
-        if (D_8009C619 == state) {
+        if (g_MushroomEffect == state) {
             Sound_Play(0x25, 0x28);
             common_SetHudAnimAndLatch(&g_Player, 0x29, 0);
             obj->clut = 200;
@@ -2634,9 +2634,9 @@ void x09_CutsceneFreezePlayerSpawnEffects(Obj *obj) {
         if (--obj->clut > 0) {
             break;
         }
-        D_8009BCA7 = 0;
-        D_8009BCAA = 0;
-        D_8009BCA6 = 0;
+        g_InputLocked = 0;
+        g_EventLocked = 0;
+        g_HudHidden = 0;
         D_800A544A = 0;
         g_Player.state = 1;
         g_Player.substate = 0;
@@ -2647,12 +2647,12 @@ void x09_CutsceneFreezePlayerSpawnEffects(Obj *obj) {
         obj->substate2 = 0;
         break;
     case 21:
-        D_800A53C6 = first->xRef->h.i < D_800A53D8[1];
+        g_PlayerDirFlags = first->xRef->h.i < g_PlayerXRef[1];
         if (first->inView == 0) {
             g_Player.state = 1;
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
-            D_8009BCA6 = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
+            g_HudHidden = 0;
             D_800A544A = 0;
             g_Player.substate = 0;
             g_Player.substate2 = 0;

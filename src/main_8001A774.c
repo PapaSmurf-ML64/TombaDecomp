@@ -37,7 +37,7 @@ extern u16 D_1F8003B8, D_1F8003BA;
 extern u8 D_8009E438[];
 extern s16 D_800A3050[], D_8009BC48[];
 extern s16 D_8009BC28[];
-extern u8 D_800B3188[], D_800C3188[], D_800D3188[], D_800D5188[];
+extern u8 g_PrimBuffers[], D_800C3188[], D_800D3188[], D_800D5188[];
 
 extern u8 D_8009BCDC, D_8009BCCF;
 #ifdef VERSION_JP
@@ -82,7 +82,7 @@ void PostTitle_Route(void) {
         }
         break;
     case 2:
-        sp_NextPrim = (u8 *)((u32)(D_800B3188 + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
+        sp_NextPrim = (u8 *)((u32)(g_PrimBuffers + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
         result = func_800E9438();
         if (result == 1) {
             sp_CurThread->mode++;
@@ -235,7 +235,7 @@ void Game_InitialLoad(void) {
         do {
             D_8009C610 = g_Stage;
             D_8009C612 = g_Area;
-            D_8009C614 = D_8009BCEA;
+            D_8009C614 = g_AreaEntry;
         } while (0);
         break;
     }
@@ -375,9 +375,9 @@ void Stage_AreaSelector(void) {
         Text_DrawGlyphs8(32, 104, 0, D_800A1588);
         sprintf((char *)D_800A1588, "*");
         Text_DrawGlyphs8(24, (D_8009B6A8 + 12) * 8, (sp_VSyncTick & 12) >> 2, D_800A1588);
-        D_8009C0FC = *stage;
-        D_8009C0FE = g_Area;
-        D_8009C108 = D_8009BCEA;
+        g_NextStage = *stage;
+        g_NextArea = g_Area;
+        g_NextEntry = g_AreaEntry;
 #ifdef VERSION_JP
         if (!(sp_PadPressed & 0x820)) {
             return;
@@ -587,30 +587,30 @@ void Game_Mode1Init(void) {
             ctx->step = 5;
 #endif
         } while (0);
-        D_8009BCD8 = D_8009BCD9;
-        D_8009BCEA = 0;
-        D_8009C108 = 0;
+        g_HudHealth = g_MaxHealth;
+        g_AreaEntry = 0;
+        g_NextEntry = 0;
 save_stage:
-        D_8009BCF8 = 0;
+        g_PlayerOutfit = 0;
         D_800B0770[0x5D] = 0;
         D_8009BCCF = 0;
-        D_8009D6DD = 0;
-        D_8009D6DE = 0;
-        D_8009D6DF = 0;
-        D_8009E3ED = 0;
-        D_8009E3EE = 0;
-        D_8009E3EF = 0;
+        g_BgColorR0 = 0;
+        g_BgColorG0 = 0;
+        g_BgColorB0 = 0;
+        g_BgColorR1 = 0;
+        g_BgColorG1 = 0;
+        g_BgColorB1 = 0;
         D_8009C610 = g_Stage;
         D_8009C612 = g_Area;
-        D_8009C614 = D_8009BCEA;
+        D_8009C614 = g_AreaEntry;
         break;
     case 3:
-        D_8009D6DD = 0;
-        D_8009D6DE = 0;
-        D_8009D6DF = 0;
-        D_8009E3ED = 0;
-        D_8009E3EE = 0;
-        D_8009E3EF = 0;
+        g_BgColorR0 = 0;
+        g_BgColorG0 = 0;
+        g_BgColorB0 = 0;
+        g_BgColorR1 = 0;
+        g_BgColorG1 = 0;
+        g_BgColorB1 = 0;
         sp_CurThread->exitRequest = 8;
         sp_CurThread->step = 0;
         break;
@@ -619,7 +619,7 @@ save_stage:
 
 /* Process the mode 1 input shortcut before updating the frame. */
 void Game_Mode1Frame(void) {
-    sp_NextPrim = (u8 *)((u32)(D_800B3188 + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
+    sp_NextPrim = (u8 *)((u32)(g_PrimBuffers + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
     if (sp_FadeLevel == 2) {
         if (!sp_MainState) {
             sp_FadeLevel = 0;
@@ -717,12 +717,12 @@ void Game_Mode2Init(void) {
         }
         break;
     case 2:
-        D_8009D6DD = 0;
-        D_8009D6DE = 0;
-        D_8009D6DF = 0;
-        D_8009E3ED = 0;
-        D_8009E3EE = 0;
-        D_8009E3EF = 0;
+        g_BgColorR0 = 0;
+        g_BgColorG0 = 0;
+        g_BgColorB0 = 0;
+        g_BgColorR1 = 0;
+        g_BgColorG1 = 0;
+        g_BgColorB1 = 0;
         sp_CurThread->exitRequest = 8;
         sp_CurThread->step = 0;
         break;
@@ -731,7 +731,7 @@ void Game_Mode2Init(void) {
 
 /* Save mode 2 and enter menu 6 on a pending request, then run the frame. */
 void Game_Mode2Frame(void) {
-    sp_NextPrim = (u8 *)((u32)(D_800B3188 + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
+    sp_NextPrim = (u8 *)((u32)(g_PrimBuffers + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
     if (sp_FadeLevel == 2 && !sp_MainState) {
         sp_FadeLevel = 0;
     }
@@ -853,16 +853,16 @@ void Menu_SaveBackground(void) {
             green = env.unk16[4];
         } while (0);
         r = 248;
-        D_8009D6DD = r;
-        D_8009E3ED = r;
+        g_BgColorR0 = r;
+        g_BgColorR1 = r;
         task = sp_CurThread;
         g = 200;
-        D_8009D6DE = g;
-        D_8009E3EE = g;
+        g_BgColorG0 = g;
+        g_BgColorG1 = g;
         blue = env.unk16[5];
         b = 192;
-        D_8009D6DF = b;
-        D_8009E3EF = b;
+        g_BgColorB0 = b;
+        g_BgColorB1 = b;
         step = task->step;
         D_8009B000 = red;
         D_8009B004 = green;
@@ -958,21 +958,21 @@ void Menu_SaveBackground(void) {
         } while (0);
         do {
             stage = g_Stage;
-            offset = D_8009EBA0;
+            offset = g_StageOffset;
             savedB = D_8009B008;
         } while (0);
         do {
             stage += offset;
-            D_8009D6DD = savedR;
-            D_8009E3ED = savedR;
+            g_BgColorR0 = savedR;
+            g_BgColorR1 = savedR;
         } while (0);
         do {
             area = g_Area;
             stage <<= 2;
-            D_8009D6DE = savedG;
-            D_8009D6DF = savedB;
-            D_8009E3EE = savedG;
-            D_8009E3EF = savedB;
+            g_BgColorG0 = savedG;
+            g_BgColorB0 = savedB;
+            g_BgColorG1 = savedG;
+            g_BgColorB1 = savedB;
         } while (0);
         do {
             file = (*(s16 **)((u8 *)D_80076FAC + stage))[area];
@@ -987,21 +987,21 @@ void Menu_SaveBackground(void) {
         } while (0);
         do {
             stage = g_Stage;
-            offset = D_8009EBA0;
+            offset = g_StageOffset;
             sp_LoadReady = 0;
         } while (0);
         do {
             stage += offset;
-            D_8009D6DD = savedR;
-            D_8009E3ED = savedR;
+            g_BgColorR0 = savedR;
+            g_BgColorR1 = savedR;
         } while (0);
         do {
             area = g_Area;
             stage <<= 2;
-            D_8009D6DE = savedG;
-            D_8009D6DF = savedB;
-            D_8009E3EE = savedG;
-            D_8009E3EF = savedB;
+            g_BgColorG0 = savedG;
+            g_BgColorB0 = savedB;
+            g_BgColorG1 = savedG;
+            g_BgColorB1 = savedB;
         } while (0);
         file = (*(s16 **)((u8 *)D_80076FAC + stage))[area];
 #endif
@@ -1036,12 +1036,12 @@ load:
         D_8009BCDC = 0;
         D_8009BCCF = 0;
         Seq_PrepareStage(0);
-        D_8009D6DD = 0;
-        D_8009D6DE = 0;
-        D_8009D6DF = 0;
-        D_8009E3ED = 0;
-        D_8009E3EE = 0;
-        D_8009E3EF = 0;
+        g_BgColorR0 = 0;
+        g_BgColorG0 = 0;
+        g_BgColorB0 = 0;
+        g_BgColorR1 = 0;
+        g_BgColorG1 = 0;
+        g_BgColorB1 = 0;
         ((u8 *)sp_CurThread)[0x68] = 1;
         *(u16 *)((u8 *)sp_CurThread + 0x48) = 1;
         sp_CurThread->mode = 1;
@@ -1065,7 +1065,7 @@ void Menu_OverlayUpdate(void) {
     register u32 mask __asm__("$4") = 0xFFFFFF;
 
     sp_FrameCount++;
-    sp_NextPrim = (u8 *)((u32)(D_800B3188 + sp_CurBufIdx * 0xC000) & mask);
+    sp_NextPrim = (u8 *)((u32)(g_PrimBuffers + sp_CurBufIdx * 0xC000) & mask);
     /* The active overlay must select a mode in 0..7 to supply a result. */
     switch (*(s16 *)&D_800A3952) {
     case 0:
@@ -1185,12 +1185,12 @@ void Info_RunTask(void) {
         break;
     case 2:
     case 3:
-        D_8009D6DD = 0;
-        D_8009D6DE = 0;
-        D_8009D6DF = 0;
-        D_8009E3ED = 0;
-        D_8009E3EE = 0;
-        D_8009E3EF = 0;
+        g_BgColorR0 = 0;
+        g_BgColorG0 = 0;
+        g_BgColorB0 = 0;
+        g_BgColorR1 = 0;
+        g_BgColorG1 = 0;
+        g_BgColorB1 = 0;
         sp_CurThread->exitRequest = 8;
         sp_CurThread->step = 0;
         break;
@@ -1199,7 +1199,7 @@ void Info_RunTask(void) {
 
 /* Update one frame with the info overlay. */
 void Info_Frame(void) {
-    sp_NextPrim = (u8 *)((u32)(D_800B3188 + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
+    sp_NextPrim = (u8 *)((u32)(g_PrimBuffers + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
     Pause_MenuUpdate();
     if (!sp_FadeLevel) {
         sp_FrameCount++;
@@ -1291,12 +1291,12 @@ void Info2_RunTask(void) {
         break;
     case 2:
     case 3:
-        D_8009D6DD = 0;
-        D_8009D6DE = 0;
-        D_8009D6DF = 0;
-        D_8009E3ED = 0;
-        D_8009E3EE = 0;
-        D_8009E3EF = 0;
+        g_BgColorR0 = 0;
+        g_BgColorG0 = 0;
+        g_BgColorB0 = 0;
+        g_BgColorR1 = 0;
+        g_BgColorG1 = 0;
+        g_BgColorB1 = 0;
         sp_CurThread->exitRequest = 8;
         sp_CurThread->step = 0;
         break;
@@ -1305,7 +1305,7 @@ void Info2_RunTask(void) {
 
 /* Update one frame with the info2 overlay. */
 void Info2_Frame(void) {
-    sp_NextPrim = (u8 *)((u32)(D_800B3188 + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
+    sp_NextPrim = (u8 *)((u32)(g_PrimBuffers + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
     Pause_MenuUpdate();
     if (!sp_FadeLevel) {
         sp_FrameCount++;
@@ -1396,12 +1396,12 @@ void Info3_RunTask(void) {
         break;
     case 2:
     case 3:
-        D_8009D6DD = 0;
-        D_8009D6DE = 0;
-        D_8009D6DF = 0;
-        D_8009E3ED = 0;
-        D_8009E3EE = 0;
-        D_8009E3EF = 0;
+        g_BgColorR0 = 0;
+        g_BgColorG0 = 0;
+        g_BgColorB0 = 0;
+        g_BgColorR1 = 0;
+        g_BgColorG1 = 0;
+        g_BgColorB1 = 0;
         sp_CurThread->exitRequest = 8;
         sp_CurThread->step = 0;
         break;
@@ -1410,7 +1410,7 @@ void Info3_RunTask(void) {
 
 /* Update one frame with the info3 overlay. */
 void Info3_Frame(void) {
-    sp_NextPrim = (u8 *)((u32)(D_800B3188 + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
+    sp_NextPrim = (u8 *)((u32)(g_PrimBuffers + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
     Pause_MenuUpdate();
     if (!sp_FadeLevel) {
         sp_FrameCount++;
@@ -1528,22 +1528,22 @@ s32 Stage_RemapArea(void) {
 
     switch (g_Stage) {
     case STAGE_DWARF_FOREST_PURIFIED:
-        if (D_8009EBA0 != 6) {
+        if (g_StageOffset != 6) {
             changed = 1;
         }
         stage = 1;
         g_Stage = stage;
-        flags = &D_8009C62B;
+        flags = &g_EvilPigsDefeated;
         value = *flags;
-        D_8009EBA0 = 6;
+        g_StageOffset = 6;
         *flags = value | 1;
         break;
     case STAGE_DWARF_FOREST:
-        if (D_8009C62B & 1) {
-            if (D_8009EBA0 != 6) {
+        if (g_EvilPigsDefeated & 1) {
+            if (g_StageOffset != 6) {
                 changed = 1;
             }
-            D_8009EBA0 = 6;
+            g_StageOffset = 6;
         } else {
             goto clear;
         }
@@ -1552,48 +1552,48 @@ s32 Stage_RemapArea(void) {
         if (g_Area == 2) {
             goto clear;
         }
-        if (D_8009EBA0 != 17) {
+        if (g_StageOffset != 17) {
             changed = 1;
         }
-        D_8009EBA0 = 17;
+        g_StageOffset = 17;
         g_Stage = 2;
         break;
     case STAGE_DWARF_VILLAGE:
-        if (D_8009EBA0) {
+        if (g_StageOffset) {
             changed = 1;
         }
-        D_8009EBA0 = 0;
-        if ((D_8009C62B & 1) && g_Area < 2) {
-            D_8009EBA0 = 17;
+        g_StageOffset = 0;
+        if ((g_EvilPigsDefeated & 1) && g_Area < 2) {
+            g_StageOffset = 17;
             g_Stage = 2;
         }
         break;
     case STAGE_PHOENIX_MOUNTAIN:
-        if (D_8009EBA0) {
+        if (g_StageOffset) {
             changed = 1;
         }
-        D_8009EBA0 = 0;
-        if ((D_8009C62B & 2) && g_Area < 2) {
+        g_StageOffset = 0;
+        if ((g_EvilPigsDefeated & 2) && g_Area < 2) {
             g_Area += 4;
         }
         break;
     case STAGE_HAUNTED_MANSION_PURIFIED:
-        if (D_8009EBA0 != 8) {
+        if (g_StageOffset != 8) {
             changed = 1;
         }
         stage = 4;
         g_Stage = stage;
-        flags = &D_8009C62B;
+        flags = &g_EvilPigsDefeated;
         value = *flags;
-        D_8009EBA0 = 8;
+        g_StageOffset = 8;
         *flags = value | 8;
         break;
     case STAGE_HAUNTED_MANSION:
-        if (D_8009C62B & 8) {
-            if (D_8009EBA0 != 8) {
+        if (g_EvilPigsDefeated & 8) {
+            if (g_StageOffset != 8) {
                 changed = 1;
             }
-            D_8009EBA0 = 8;
+            g_StageOffset = 8;
             break;
         }
     case STAGE_VILLAGE_OF_ALL_BEGINNINGS:
@@ -1608,29 +1608,29 @@ s32 Stage_RemapArea(void) {
     case STAGE_IRON_CASTLE:
     case STAGE_Y_CROSSING:
 clear:
-        if (D_8009EBA0) {
+        if (g_StageOffset) {
             changed = 1;
         }
-        D_8009EBA0 = 0;
+        g_StageOffset = 0;
         break;
     case STAGE_BACCUS_VILLAGE:
-        if (D_8009EBA0) {
+        if (g_StageOffset) {
             changed = 1;
         }
-        D_8009EBA0 = 0;
-        if ((D_8009C62B & 16) && g_Area < 2) {
+        g_StageOffset = 0;
+        if ((g_EvilPigsDefeated & 16) && g_Area < 2) {
             g_Area += 2;
         }
         break;
     case STAGE_DEEP_JUNGLE:
-        if (D_8009EBA0) {
+        if (g_StageOffset) {
             changed = 1;
         }
-        D_8009EBA0 = 0;
-        if ((D_8009C62B & 0x40) && g_Area == 3) {
+        g_StageOffset = 0;
+        if ((g_EvilPigsDefeated & 0x40) && g_Area == 3) {
             g_Area = 7;
         }
-        if ((D_8009C62B & 0x20) && g_Area < 3) {
+        if ((g_EvilPigsDefeated & 0x20) && g_Area < 3) {
             g_Area += 4;
         }
         break;
@@ -1648,12 +1648,12 @@ void Loader_Start(void);
 void Stage_PrepareLoad(s16 flags) {
 #ifdef VERSION_JP
     flags |= Stage_RemapArea() & 255;
-    D_1F8001DC = D_80077084[g_Stage + D_8009EBA0][g_Area];
+    D_1F8001DC = D_80077084[g_Stage + g_StageOffset][g_Area];
     D_1F8001DE = 0;
     D_8009C610 = g_Stage;
     D_8009C612 = g_Area;
-    D_8009C614 = D_8009BCEA;
-    SoundBank_LoadHeader(g_Stage + D_8009EBA0, g_Area, flags);
+    D_8009C614 = g_AreaEntry;
+    SoundBank_LoadHeader(g_Stage + g_StageOffset, g_Area, flags);
     Stage_SelectEntryEvent();
 #else
     /* Keep the stage pair in s0 across calls and the change flag in s1.
@@ -1672,13 +1672,13 @@ void Stage_PrepareLoad(s16 flags) {
     stage = *cursor++;
     area = *cursor;
     /* Add the area first to keep the original operand order. */
-    mode = *(u8 *)((u32)area + (u32)D_80077084[stage + D_8009EBA0]);
+    mode = *(u8 *)((u32)area + (u32)D_80077084[stage + g_StageOffset]);
     D_1F8001DC = mode;
     D_1F8001DE = 0;
     D_8009C610 = stage;
     D_8009C612 = area;
-    D_8009C614 = D_8009BCEA;
-    SoundBank_LoadAndWait(stage + D_8009EBA0);
+    D_8009C614 = g_AreaEntry;
+    SoundBank_LoadAndWait(stage + g_StageOffset);
     if (Audio_SelectStageMusic(flags) != -1) {
         D_8009BCCF = 2;
     }
@@ -1688,7 +1688,7 @@ void Stage_PrepareLoad(s16 flags) {
         cursor = location;
         nextStage = *cursor++;
         area = *cursor;
-        SoundBank_LoadHeader(nextStage + D_8009EBA0, area, (s16)(flags | changed));
+        SoundBank_LoadHeader(nextStage + g_StageOffset, area, (s16)(flags | changed));
     }
     Stage_SelectEntryEvent();
     Loader_Start();
@@ -1697,7 +1697,7 @@ void Stage_PrepareLoad(s16 flags) {
 
 /* Probably: look up a byte from the stage table and set it as the context sub-mode. */
 void Stage_SetSubModeFromTable(void) {
-    u8 *t = D_80077084[g_Stage + D_8009EBA0];
+    u8 *t = D_80077084[g_Stage + g_StageOffset];
     t += g_Area;
     sp_CurThread->exitRequest = *t;
     sp_CurThread->step = 0;
@@ -1705,7 +1705,7 @@ void Stage_SetSubModeFromTable(void) {
 
 /* Load the requested stage and area, then run the transition for selected changes. */
 void Stage_LoadDestination(void) {
-    /* Use one base for g_Stage through D_8009C108 when copying the destination. */
+    /* Use one base for g_Stage through g_NextEntry when copying the destination. */
     struct StageTransition {
         u16 stage, area;
         u8 pad04[0x1E];
@@ -1726,7 +1726,7 @@ void Stage_LoadDestination(void) {
         break;
     case 1:
         location = (struct StageTransition *)&g_Stage;
-        changed = location->stage != D_8009C0FC;
+        changed = location->stage != g_NextStage;
         sp_CurThread->step = 2;
         if (changed) {
             D_8009BCCF = 2;
@@ -1734,12 +1734,12 @@ void Stage_LoadDestination(void) {
             do {
                 sp_CurThread->step = 3;
             } while (0);
-            if (D_8009C0FC == 0) {
-                if (D_8009C0FE == 1 || D_8009C0FE == 2) {
+            if (g_NextStage == 0) {
+                if (g_NextArea == 1 || g_NextArea == 2) {
                     ((u8 *)&g_GameState)[0x49] = 1;
                 }
-            } else if (D_8009C0FC == 1) {
-                if (D_8009C0FE == 1) {
+            } else if (g_NextStage == 1) {
+                if (g_NextArea == 1) {
                     ((u8 *)&g_GameState)[0x49] = 1;
                 }
             } else {
@@ -1753,12 +1753,12 @@ void Stage_LoadDestination(void) {
         location->area = location->nextArea;
         location->entry = location->nextEntry;
         remapped = Stage_RemapArea() & 255;
-        D_1F8001DC = D_80077084[g_Stage + D_8009EBA0][g_Area];
+        D_1F8001DC = D_80077084[g_Stage + g_StageOffset][g_Area];
         D_1F8001DE = 0;
         D_8009C610 = g_Stage;
         D_8009C612 = g_Area;
-        D_8009C614 = D_8009BCEA;
-        SoundBank_LoadHeader(g_Stage + D_8009EBA0, g_Area, remapped | changed);
+        D_8009C614 = g_AreaEntry;
+        SoundBank_LoadHeader(g_Stage + g_StageOffset, g_Area, remapped | changed);
         Stage_SelectEntryEvent();
         D_8009EB4C = 0;
         break;
@@ -1791,7 +1791,7 @@ void Stage_LoadDestination(void) {
     }
     case 3:
         location = (struct StageTransition *)&g_Stage;
-        changed = location->stage != D_8009C0FC;
+        changed = location->stage != g_NextStage;
         sp_CurThread->step = 4;
         if (changed) {
             D_8009BCCF = 2;
@@ -1800,34 +1800,34 @@ void Stage_LoadDestination(void) {
             do {
                 sp_CurThread->step = 5;
             } while (0);
-            if (D_8009C0FC == 0) {
-                if (D_8009C0FE == 1 || D_8009C0FE == 2) {
+            if (g_NextStage == 0) {
+                if (g_NextArea == 1 || g_NextArea == 2) {
                     ((u8 *)&g_GameState)[0x49] = 1;
                 }
-            } else if (D_8009C0FC == 1) {
-                if (D_8009C0FE == 1) {
+            } else if (g_NextStage == 1) {
+                if (g_NextArea == 1) {
                     ((u8 *)&g_GameState)[0x49] = 1;
                 }
             } else {
                 ((u8 *)&g_GameState)[0x49] = 0;
             }
-        } else if (location->stage == 2 && g_Area + D_8009C0FE == 1) {
+        } else if (location->stage == 2 && g_Area + g_NextArea == 1) {
             sp_CurThread->step = 5;
         }
         location->stage = location->nextStage;
         location->area = location->nextArea;
         location->entry = location->nextEntry;
         remapped = Stage_RemapArea() & 255;
-        D_1F8001DC = D_80077084[g_Stage + D_8009EBA0][g_Area];
+        D_1F8001DC = D_80077084[g_Stage + g_StageOffset][g_Area];
         D_1F8001DE = 0;
         D_8009C610 = g_Stage;
         D_8009C612 = g_Area;
-        D_8009C614 = D_8009BCEA;
-        SoundBank_LoadAndWait(g_Stage + D_8009EBA0);
+        D_8009C614 = g_AreaEntry;
+        SoundBank_LoadAndWait(g_Stage + g_StageOffset);
         if (Audio_SelectStageMusic(changed) != -1) {
             D_8009BCCF = 2;
         }
-        SoundBank_LoadHeader(g_Stage + D_8009EBA0, g_Area, remapped | changed);
+        SoundBank_LoadHeader(g_Stage + g_StageOffset, g_Area, remapped | changed);
         Stage_SelectEntryEvent();
         Loader_Start();
         D_8009EB4C = 0;
@@ -1861,8 +1861,8 @@ void Task_ResetFlagsAndEnterMode3(void)
     }
 #else
     sp_LoadBusy = 1;
-    D_8009D6DD = 0; D_8009D6DE = 0; D_8009D6DF = 0;
-    D_8009E3ED = 0; D_8009E3EE = 0; D_8009E3EF = 0;
+    g_BgColorR0 = 0; g_BgColorG0 = 0; g_BgColorB0 = 0;
+    g_BgColorR1 = 0; g_BgColorG1 = 0; g_BgColorB1 = 0;
     sp_CurThread->mode = 3;
     sp_CurThread->exitRequest = 0;
 #endif
@@ -2044,8 +2044,8 @@ void Pause_MenuUpdate(void) {
 #ifdef VERSION_JP
     switch (sp_FadeLevel) {
     case 0:
-        if (!D_8009C10A && D_8009BCA2 && D_8009C618 == 1 && !D_8009BCA7 &&
-            (D_800A5462 == 1 || (D_800A539C == 1 && D_800A539D < 32))) {
+        if (!g_TransitionActive && g_GameplayActive && g_PlayerControlMode == 1 && !g_InputLocked &&
+            (D_800A5462 == 1 || (g_PlayerState == 1 && g_PlayerSubstate < 32))) {
             if (sp_PadPressed & 0x800) {
                 sp_FadeLevel = 1;
                 D_8009C10B[0] = 0;
@@ -2151,8 +2151,8 @@ void Pause_MenuUpdate(void) {
             D_1F8003CD = 1;
             Sound_KeyOffSfxVoices(0);
             Sound_PlayGetChannel(41);
-        } else if (!D_8009C10A && D_8009BCA2 && D_8009C618 == 1 && !D_8009BCA7 &&
-                   (D_800A5462 == 1 || (D_800A539C == 1 && D_800A539D < 32))) {
+        } else if (!g_TransitionActive && g_GameplayActive && g_PlayerControlMode == 1 && !g_InputLocked &&
+                   (D_800A5462 == 1 || (g_PlayerState == 1 && g_PlayerSubstate < 32))) {
             if (sp_PadPressed & 1) {
                 sp_FadeLevel = 1;
                 D_8009C10B[0] = 0;
@@ -2351,17 +2351,17 @@ typedef struct {
 /* Queue the stage audio when it changes and the extra area entry on selected stages. */
 s32 Audio_SelectStageMusic(s32 force) {
     StageArea *location = (StageArea *)&g_Stage;
-    s32 stage = location->stage + D_8009EBA0;
+    s32 stage = location->stage + g_StageOffset;
     u8 *table = D_8007716C[stage];
     u8 entry;
     s32 result = -1;
 
     table += g_Area;
     entry = *table;
-    if (entry == 9 && (D_8009C62B & 2)) {
+    if (entry == 9 && (g_EvilPigsDefeated & 2)) {
         entry = 10;
     }
-    if (entry == 11 && (D_8009C62B & 4)) {
+    if (entry == 11 && (g_EvilPigsDefeated & 4)) {
         entry = 12;
     }
     if (D_1F8003D3 != entry || force) {
@@ -2384,10 +2384,10 @@ s32 Audio_SelectStageMusic(s32 force) {
 }
 #endif
 
-extern void (*D_800772BC[])(u8 *);
-extern void (*D_8007C6B0[])(u8 *);
-extern void (*D_8007D30C[])(u8 *);
-extern void (*D_8007E8A8[])(u8 *);
+extern void (*g_EnemyHandlers[])(u8 *);
+extern void (*g_EffectHandlers[])(u8 *);
+extern void (*g_PropHandlers[])(u8 *);
+extern void (*g_ItemObjHandlers[])(u8 *);
 
 /* Dispatch active actors by pool class and object type. */
 void ActorPool_Dispatch(void) {
@@ -2398,16 +2398,16 @@ void ActorPool_Dispatch(void) {
         if (obj[0]) {
             switch (type[0x1A] & 0x7F) {
             case ACTOR_CLASS_ENEMY:
-                D_800772BC[*type](obj);
+                g_EnemyHandlers[*type](obj);
                 break;
             case ACTOR_CLASS_EFFECT:
-                D_8007C6B0[*type](obj);
+                g_EffectHandlers[*type](obj);
                 break;
             case ACTOR_CLASS_PROP:
-                D_8007D30C[*type](obj);
+                g_PropHandlers[*type](obj);
                 break;
             case ACTOR_CLASS_ITEM:
-                D_8007E8A8[*type](obj);
+                g_ItemObjHandlers[*type](obj);
                 break;
             }
         }

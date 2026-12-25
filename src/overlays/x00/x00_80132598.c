@@ -41,7 +41,7 @@ void x00_LaunchSpriteChangeAnimOn(Obj *obj) {
         obj->y.w += obj->velY2 << 8;
         obj->velY2 += 32;
         if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 32)) {
-            *(u16 *)((u8 *)obj + 0x2E) = D_800A53C6 ^ 1;
+            *(u16 *)((u8 *)obj + 0x2E) = g_PlayerDirFlags ^ 1;
             obj->anim = D_8013A4D0;
             Anim_ReloadCountdown(obj);
             obj->substate2 = 3;
@@ -96,7 +96,7 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
     case 0:
         switch (obj->substate) {
         case 0:
-            if (D_8009BCEC & 6) {
+            if (g_AbilityFlags & 6) {
                 obj->state = 3;
                 break;
             }
@@ -139,7 +139,7 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
         case 0:
 #ifdef VERSION_JP
             {
-                u32 *flags = &D_8009BCEC;
+                u32 *flags = &g_AbilityFlags;
 
                 *flags |= 2;
             }
@@ -149,11 +149,11 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
 #else
             switch (obj->substate2) {
             case 0:
-                player = &D_800A5399;
+                player = &g_PlayerInView;
                 *player = 1;
-                D_800A5424 = 0;
+                g_PlayerRotZ = 0;
                 {
-                    u32 *flags = &D_8009BCEC;
+                    u32 *flags = &g_AbilityFlags;
 
                     *flags |= 2;
                 }
@@ -164,20 +164,20 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
                 } while (0);
                 if (!D_8009C10F) {
                     obj->unk78 = 1;
-                    obj->xRef->h.i = D_800A53D8[1];
+                    obj->xRef->h.i = g_PlayerXRef[1];
                     g_PlayerY = obj->y.h.i - obj->boxHalfH;
                     Audio_StartUncachedEntry(3, 0, 0);
                     obj->timer = 300;
-                    D_8009BCAA = 1;
-                    D_8009BCA7 = 1;
+                    g_EventLocked = 1;
+                    g_InputLocked = 1;
                 }
                 Inventory_Add(1, 1, 1);
                 obj->substate2++;
                 /* fall through */
             case 1:
                 if (--obj->timer <= 0) {
-                    D_8009BCAA = 0;
-                    D_8009BCA7 = 0;
+                    g_EventLocked = 0;
+                    g_InputLocked = 0;
                     obj->substate = 1;
                 }
                 break;
@@ -190,12 +190,12 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
         case 2:
 #ifndef VERSION_JP
             if (obj->unk78) {
-                D_8009BCAA = 0;
-                D_8009BCA7 = 0;
+                g_EventLocked = 0;
+                g_InputLocked = 0;
             }
 #endif
             {
-                u32 *flags = &D_8009BCEC;
+                u32 *flags = &g_AbilityFlags;
 
                 *flags &= ~2;
             }
@@ -203,52 +203,52 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
             obj->substate2 = 0;
             break;
         case 3:
-            visible = D_800A5399;
+            visible = g_PlayerInView;
             obj->active = 2;
             obj->inView = visible;
-            facing = D_800A53C6;
+            facing = g_PlayerDirFlags;
             obj->dispatchList |= 0x80;
             /* Scalar stores keep the frame and position reads in order. */
             *(u16 *)((u8 *)obj + 0x2E) = facing & 1;
-            frame = D_80011F0C[D_80012014[(u16)*D_800A53BC]];
+            frame = D_80011F0C[D_80012014[(u16)*g_PlayerAnim]];
             obj->anim = D_8013A4C4[frame[0]];
 #ifdef VERSION_JP
             {
                 u16 dir;
 
                 if (obj->dirFlags & 1) {
-                    angle = D_800A5424 + 128;
+                    angle = g_PlayerRotZ + 128;
                     angle -= frame[2];
                     dir = angle & 255;
                 } else {
-                    angle = frame[2] + D_800A5424;
+                    angle = frame[2] + g_PlayerRotZ;
                     dir = angle & 255;
                 }
-                obj->xRef->h.i = D_800A53D8[1] + Math_CosScale((s16)dir, frame[3]);
+                obj->xRef->h.i = g_PlayerXRef[1] + Math_CosScale((s16)dir, frame[3]);
                 dy = Math_SinScale((s16)dir, frame[3]);
                 *(s16 *)((u8 *)obj + 0x16) = g_PlayerY + dy;
             }
 #else
             if (obj->dirFlags & 1) {
-                angle = D_800A5424 + 128;
+                angle = g_PlayerRotZ + 128;
                 angle -= frame[2];
                 wrapped = angle & 255;
             } else {
-                angle = frame[2] + D_800A5424;
+                angle = frame[2] + g_PlayerRotZ;
                 wrapped = angle & 255;
             }
             direction = (s16)wrapped;
-            obj->xRef->h.i = D_800A53D8[1] + Math_CosScale(direction, frame[3]);
+            obj->xRef->h.i = g_PlayerXRef[1] + Math_CosScale(direction, frame[3]);
             dy = Math_SinScale(direction, frame[3]);
             playerY = &g_PlayerY;
             *(s16 *)((u8 *)obj + 0x16) = *playerY + dy;
 #endif
-            *(s16 *)((u8 *)obj->xRef2 + 2) = D_800A53DC[1];
-            obj->rot = D_800A5424;
-            obj->depth = D_800A53A7 + frame[1];
-            if (D_800A539C == 2) {
+            *(s16 *)((u8 *)obj->xRef2 + 2) = g_PlayerZRef[1];
+            obj->rot = g_PlayerRotZ;
+            obj->depth = g_PlayerDepth + frame[1];
+            if (g_PlayerState == 2) {
                 {
-                    u32 *flags = &D_8009BCEC;
+                    u32 *flags = &g_AbilityFlags;
 
                     *flags &= ~2;
                 }
@@ -258,16 +258,16 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
             }
             if (g_Stage) break;
 #ifndef VERSION_JP
-            if (!g_Area && D_800A539D == 32 && D_800A53DC[1] > 0 &&
-                *playerY >= -47 && (u16)D_800A53D8[1] - 1024U < 24) {
-                D_8009BCEC &= ~2;
+            if (!g_Area && g_PlayerSubstate == 32 && g_PlayerZRef[1] > 0 &&
+                *playerY >= -47 && (u16)g_PlayerXRef[1] - 1024U < 24) {
+                g_AbilityFlags &= ~2;
                 obj->state = 2;
                 obj->substate = 5;
                 obj->substate2 = 0;
             }
 #endif
-            if (D_8009BCEC & 4) break;
-            if (D_8009BCEC & 2) {
+            if (g_AbilityFlags & 4) break;
+            if (g_AbilityFlags & 2) {
                 if (D_800A53FC) {
                     obj->state = 2;
                     obj->substate = 5;
@@ -275,18 +275,18 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
                 } else {
                     switch (g_Area) {
                     case 2:
-                        if (D_800A53D8[1] > 2656) obj->substate = 6;
+                        if (g_PlayerXRef[1] > 2656) obj->substate = 6;
                         break;
                     case 5:
 #ifdef VERSION_JP
-                        if (D_800A53D8[1] > 188) {
+                        if (g_PlayerXRef[1] > 188) {
                             obj->substate = 4;
                         }
 #else
-                        if (D_800A53D8[1] > 188 && !D_800A543A) {
+                        if (g_PlayerXRef[1] > 188 && !D_800A543A) {
                             obj->substate = 4;
-                            D_8009BCAA = 1;
-                            D_8009BCA7 = 1;
+                            g_EventLocked = 1;
+                            g_InputLocked = 1;
                         }
 #endif
                         break;
@@ -307,9 +307,9 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
                 obj->moveTable = D_80077250;
                 obj->velY2 = -640;
                 Text_CreateAtPos(5, 0, 256, 156);
-                D_800A53C6 = 0;
+                g_PlayerDirFlags = 0;
 #ifdef VERSION_JP
-                D_8009BCA6 = 1;
+                g_HudHidden = 1;
 #endif
                 obj->substate2++;
                 break;
@@ -331,24 +331,24 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
                     pos = *(X00Position *)&obj->x;
                     Obj_SpawnVelMode5(16, 0, (s32)&pos);
                     Obj_SpawnVelMode5(16, 0, (s32)&pos);
-                    ((struct { u8 v; } *)&D_8009BCA6)->v = 0;
+                    ((struct { u8 v; } *)&g_HudHidden)->v = 0;
                     obj->state = 3;
                     common_SpawnStageEffect(1, obj->x.h.i, obj->y.h.i - 32, obj->z.h.i);
                     {
-                        u32 *flags = &D_8009BCEC;
+                        u32 *flags = &g_AbilityFlags;
 
                         *flags |= 4;
                         *flags &= ~2;
                     }
 #else
-                    D_800A5399 = 1;
+                    g_PlayerInView = 1;
                     pos = *(X00Position *)&obj->x;
                     Obj_SpawnVelMode5(16, 0, (s32)&pos);
                     Obj_SpawnVelMode5(16, 0, (s32)&pos);
                     Audio_InvalidateAndRestart(3, 0);
                     common_SpawnStageEffect(1, obj->x.h.i, obj->y.h.i - 32, obj->z.h.i);
                     {
-                        u32 *flags = &D_8009BCEC;
+                        u32 *flags = &g_AbilityFlags;
 
                         *flags |= 4;
                         *flags &= ~2;
@@ -361,8 +361,8 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
 #ifndef VERSION_JP
             case 3:
                 if (--obj->timer <= 0) {
-                    D_8009BCAA = 0;
-                    D_8009BCA7 = 0;
+                    g_EventLocked = 0;
+                    g_InputLocked = 0;
                     obj->state = 3;
                 }
                 break;
@@ -379,10 +379,10 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
                 Anim_ReloadCountdown(obj);
                 Inventory_Remove(1, 1);
                 obj->moveTable = D_8007725C;
-                obj->dirFlags = D_800A53D8[1] >= obj->xRef->h.i;
+                obj->dirFlags = g_PlayerXRef[1] >= obj->xRef->h.i;
                 obj->velY2 = -1024;
                 {
-                    u32 *flags = &D_8009BCEC;
+                    u32 *flags = &g_AbilityFlags;
 
                     *flags &= ~2;
                 }
@@ -424,7 +424,7 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
                 Anim_ReloadCountdown(obj);
                 obj->moveTable = D_8007725C;
                 obj->velY2 = -768;
-                obj->dirFlags = D_800A53D8[1] >= obj->xRef->h.i;
+                obj->dirFlags = g_PlayerXRef[1] >= obj->xRef->h.i;
                 Obj_CullOffscreen(obj);
                 obj->substate2++;
                 break;
@@ -460,7 +460,7 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
                 obj->velY2 = -512;
                 Inventory_Remove(1, 1);
                 {
-                    u32 *flags = &D_8009BCEC;
+                    u32 *flags = &g_AbilityFlags;
 
                     *flags &= ~2;
                 }
@@ -500,7 +500,7 @@ void x00_SpawnFollowingLaunchEnemy(s32 x, s32 y, s32 z) {
 
         obj->active = 1;
         obj->type = OBJ_ENEMY_X00_FOLLOW_LAUNCH;
-        facing = D_800A53C6;
+        facing = g_PlayerDirFlags;
         obj->x.w = x << 16;
         obj->y.w = y << 16;
         obj->z.w = z << 16;
@@ -764,10 +764,10 @@ void x00_JumpPlayerApproachesMoveFixed(Obj *obj) {
         Anim_ReloadCountdown(obj);
         /* Scalar stores keep the player and progress flag accesses in order. */
         *(u16 *)((u8 *)obj + 0x2E) = 1;
-        if (!D_800A53DC[1] && (u16)(D_800A53D8[1] - obj->xRef->h.i + 80) < 160) {
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
-            D_8009BCA6 = 1;
+        if (!g_PlayerZRef[1] && (u16)(g_PlayerXRef[1] - obj->xRef->h.i + 80) < 160) {
+            g_InputLocked = 1;
+            g_EventLocked = 1;
+            g_HudHidden = 1;
             obj->substate2++;
         }
         break;
@@ -809,9 +809,9 @@ void x00_JumpPlayerApproachesMoveFixed(Obj *obj) {
             obj->xRef->h.i = 312;
             *(s16 *)((u8 *)obj + 0x16) = -284;
             D_8009C376 = 1;
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
-            D_8009BCA6 = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
+            g_HudHidden = 0;
         }
         break;
     }
@@ -840,7 +840,7 @@ void x00_RunApproachEnemyEvent(Obj *obj) {
         *(volatile s32 *)&obj->rot = 0;
         obj->dispatchList |= 128;
         obj->state++;
-        if (D_8009BCEC & 0x40) obj->state = 3;
+        if (g_AbilityFlags & 0x40) obj->state = 3;
 #else
         obj->rot = 0;
         obj->dispatchList |= 128;
@@ -850,7 +850,7 @@ void x00_RunApproachEnemyEvent(Obj *obj) {
         break;
     case 1:
 #ifdef VERSION_JP
-        if (D_8009BCEC & 0x40) {
+        if (g_AbilityFlags & 0x40) {
             obj->active = 2;
             Obj_DispatchIfVisible(obj);
             if (!obj->inView) obj->state = 3;

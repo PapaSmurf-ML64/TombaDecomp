@@ -89,7 +89,7 @@ void DialogueObj_Update(Obj *obj) {
         switch (obj->substate) {
         case 0:
             if (obj->hitFlag == 1) {
-                if (D_800A5458 & 1) {
+                if (g_PlayerStatusFlags & 1) {
                     switch (obj->subtype) {
                     case 19:
                         if (D_8009C255 == 2) {
@@ -142,13 +142,13 @@ void DialogueObj_Update(Obj *obj) {
             window = obj->parent;
             if (window->state >= 2) {
                 window->state++;
-                D_8009BCAA = 0;
-                D_8009BCA7 = 0;
-                D_800A539C = 1;
-                D_800A539D = 0;
-                D_800A539E = 0;
+                g_EventLocked = 0;
+                g_InputLocked = 0;
+                g_PlayerState = 1;
+                g_PlayerSubstate = 0;
+                g_PlayerSubstate2 = 0;
                 sp_FadeLevel = 0;
-                D_800A5458 = 0;
+                g_PlayerStatusFlags = 0;
                 obj->substate = 0;
                 if (obj->subtype == 17) {
                     Audio_StartUncachedEntry(37, 0, 0);
@@ -160,7 +160,7 @@ void DialogueObj_Update(Obj *obj) {
                 if (obj->subtype == 20 && !D_8009C13D) {
                     Audio_StartUncachedEntry(49, 0, 0);
                 }
-            } else if (obj->subtype == 1 && (D_8009BCEC & 1) && D_8009BC98[0] == 1) {
+            } else if (obj->subtype == 1 && (g_AbilityFlags & 1) && D_8009BC98[0] == 1) {
                 obj->substate++;
             }
             break;
@@ -175,7 +175,7 @@ void DialogueObj_Update(Obj *obj) {
             window = obj->parent;
             if (window->state >= 2) {
                 window->state++;
-                D_800A5458 = 0;
+                g_PlayerStatusFlags = 0;
                 obj->substate++;
             }
             break;
@@ -236,7 +236,7 @@ void Prop_SpawnSubtypeOverlayWithProg(s32 kind, s16 x, s16 y, s16 z) {
     if (obj) {
         obj->active = 1;
         obj->type = OBJ_PROP_SUBTYPE_OVERLAY;
-        facing = D_800A53C6;
+        facing = g_PlayerDirFlags;
         obj->x.w = x << 16;
         obj->y.w = y << 16;
         obj->z.w = z << 16;
@@ -250,7 +250,7 @@ void Prop_SpawnSubtypeOverlayWithProg(s32 kind, s16 x, s16 y, s16 z) {
             D_8009C25F = 1;
         }
         obj->substate2 = 0;
-        if (D_8009BCEC & 0x100) {
+        if (g_AbilityFlags & 0x100) {
             /* Sign-extend in v0 without overwriting the saved copy in s1. */
             register s32 check __asm__("$2") = id;
             if (check == 1) {

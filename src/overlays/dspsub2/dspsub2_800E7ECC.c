@@ -550,7 +550,7 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
                 {
                     u8 *state;
                     /* A single pass keeps the base of all three fields
-                     * outside the retries. Copy D_8009BCD9 to D_8009BCD8. */
+                     * outside the retries. Copy g_MaxHealth to g_HudHealth. */
                     do { state = &D_8009C284; } while (0);
                     *state = D_8009E744;
                     *(u8 *)((u32)state - 0x5AC) = *(u8 *)((u32)state - 0x5AB);
@@ -1088,7 +1088,7 @@ void dspsub2_BuildSaveBlock(s32 slot) {
 
     memset(block, 0, 8192);
     D_8009C61C = *(PlayerPosition *)&g_Player.x;
-    D_8009BCEA = 0;
+    g_AreaEntry = 0;
     D_8009BCDA = 1;
     *block = 'S';
     D_800E1189 = 'C';
@@ -1148,7 +1148,7 @@ void dspsub2_BuildSaveBlock(s32 slot) {
 #ifdef VERSION_EU
     /* Struct-field writes set MEM_IN_STRUCT_P so sched1 keeps the table
      * pointer load after the save-header stores. */
-    (*(struct { u16 x; } *)&D_8009BCEA).x = 0;
+    (*(struct { u16 x; } *)&g_AreaEntry).x = 0;
     (*(struct { u8 x; } *)&D_8009BCDA).x = 1;
     *block = 'S';
     (*(struct { u8 x; } *)&D_800E1189).x = 'C';
@@ -1160,7 +1160,7 @@ void dspsub2_BuildSaveBlock(s32 slot) {
     (*(struct { u8 x; } *)&D_8009BCFA).x = D_8009C97A;
     *(CardTitle *)(block + 4) = *D_800F6538[D_1F8003D8];
 #else
-    D_8009BCEA = 0;
+    g_AreaEntry = 0;
     D_8009BCDA = 1;
     *block = 'S';
     D_800E1189 = 'C';

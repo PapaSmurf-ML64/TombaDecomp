@@ -204,7 +204,7 @@ The local code starts at `x04_Turn90DegreesAdjustTilt`. The next routine starts 
 | `x04_InitFollowerUpdateAnimBound` | Initialize, animate, update or release the follower. |
 | `x04_DispatchSubtypeUpdateWaitingTrigger` | Dispatch by subtype and advance subtype zero when triggered. |
 | `x04_AdvanceAnimHandleTriggerSubstate` | Advance animation and handle the trigger or active substate. |
-| `x04_SkipReleaseFlag8Set` | Skip to release if bit 3 of `D_8009C62B` is set at startup, otherwise start and update the task. |
+| `x04_SkipReleaseFlag8Set` | Skip to release if bit 3 of `g_EvilPigsDefeated` is set at startup, otherwise start and update the task. |
 
 All other functions in this file are still `INCLUDE_ASM`.
 
@@ -250,8 +250,8 @@ rectangle at (208, 480).
 
 ## Progress-based effect setup
 
-`x04_SetStartingStateSpawnEffect` clears `D_8009E454` on entry. When the area and
-`D_8009BCEA` both equal 2, it sets object state 5 and substate 9.
+`x04_SetStartingStateSpawnEffect` clears `g_LinkedObj` on entry. When the area and
+`g_AreaEntry` both equal 2, it sets object state 5 and substate 9.
 It calls `x04_SpawnAtPlayer` when `D_8009C13E` equals 1. A separate
 check rereads that flag after the call and can trigger the effect
 when it is `0xFF`, `D_8009C13D` equals 1, and both `D_8009C268`

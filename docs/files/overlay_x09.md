@@ -116,7 +116,7 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `x09_UploadPalCopyTilesAppend` | Load a palette and two VRAM copies once in area 0, then append the model parts in range of the camera. | matched |
 | `x09_CameraArea6` | Set the camera offsets once, then rotate the view and set the camera translation (area 6). Proposed name: `x09_CameraArea6`. | matched |
 | `x09_LinkChildChainObjUpdate` | Link the child chain to this object, then update its motion and rotation while active. | matched |
-| `x09_WaitAnimSixTracksRun` | Wait, then animate six tracks of a D_800A3348 entry and run its control record's sequence until it finishes. | matched |
+| `x09_WaitAnimSixTracksRun` | Wait, then animate six tracks of a g_ScorePopupPool entry and run its control record's sequence until it finishes. | matched |
 | `x09_WaitStartFlagSetUp` | Wait for the start flag, set the collision boxes and pose, then hand over to the sprite update (`x09_801182CC.c`). | matched |
 | `x09_ScorePopupInit` | Set up the digits of a popup number in a free display slot (same as x06 `func_801160A0`). Probably: a score popup. Proposed name: `x09_ScorePopupInit`. | matched |
 | `x09_SwitchThreePosesLinkedObjs` | Switch between three poses as the linked object's mode changes, playing a cue every 240 ticks. | matched |
@@ -225,7 +225,7 @@ dispatches by subtype. Subtype zero runs `x09_RotationSequence`, which
 starts from phase 0 only within the inclusive X margin of 32 and
 Y margin of 48 around `sp_CameraX` and `sp_CameraY`. In range,
 mode 2 selects phase 1. Modes other than 1 and 2 can select
-phase 3 when `D_8009BCA2` is zero, starting at angle `0xA00`.
+phase 3 when `g_GameplayActive` is zero, starting at angle `0xA00`.
 
 Subtype one copies the linked object's phase from `unk90` while
 its own phase is zero. Joining phase 3 starts its angle at `0x600`.
@@ -265,14 +265,14 @@ The second label in each pair falls inside the enclosing routine. Refresh existi
 (`x09_SetUpAnimObjAllocate`). Both initializers copy the parent's coordinates
 and reset the child's transform if allocation succeeds. During the
 active state, the task enters state 2 when `g_GameState.unk2C` is
-not 32 and `D_8009BCA2` is 1. State 2 waits for mode 32 to resume.
+not 32 and `g_GameplayActive` is 1. State 2 waits for mode 32 to resume.
 
 `x09_PathMove` drives the path in four modes. Mode 0 starts at
 segment 2 with speed `0x400`. Modes 1 and 2 add 32 to the speed per
 update, up to `0xC00`, and advance the distance along the path. Mode 1
 ends at segment `0x66` and sets the first active object in the list at
 `D_1F80026C` to state 2. Mode 2 ends at segment `0x6C` and sets `D_8009BCDD`
-to 3 and the counters at `D_8009C0FC` and `D_8009C108`. Mode 3 keeps
+to 3 and the counters at `g_NextStage` and `g_NextEntry`. Mode 3 keeps
 moving until segment `0x77` and sets the current task's `unk4C` to 7
 while `D_8009BCDD` is 1. Each update then
 turns the object toward the segment pitch and azimuth in steps of 16,

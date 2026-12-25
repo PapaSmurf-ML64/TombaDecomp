@@ -586,7 +586,7 @@ extern void SoundBank_Load(s32, s32);
    D_8009CA04 whether one was started (1) or a variant (2). */
 void Stage_SelectEntryEvent(void) {
     D_8009CA04 = 0;
-    switch (g_Stage + D_8009EBA0) {
+    switch (g_Stage + g_StageOffset) {
     case 0:
         switch (g_Area) {
         case 0:
@@ -674,7 +674,7 @@ extern u32 D_8009C858;
 /* Tick the stage-entry script in the areas that support it. */
 void Script_TickStageEntry(void) {
     /* The first two cases share a status store in v0, the last two in v1. */
-    if (D_8009CA04 == 0 || *(u16 *)&D_800A539C == 0x505) {
+    if (D_8009CA04 == 0 || *(u16 *)&g_PlayerState == 0x505) {
         return;
     }
 

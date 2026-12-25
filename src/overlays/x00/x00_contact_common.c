@@ -31,7 +31,7 @@ void common_ProjectOffsetWait10(Obj *o) {
                 o->velX2 = x;
             } while (0);
         }
-        if (D_800A53C6 & 1)
+        if (g_PlayerDirFlags & 1)
             o->substate2 = 2;
         else
             o->substate2 = 1;
@@ -119,7 +119,7 @@ void common_FollowChildRotAfterHit(Obj *obj) {
             /* fall through */
         case 1:
             {
-                register s32 flags asm("v0") = D_800A53C6;
+                register s32 flags asm("v0") = g_PlayerDirFlags;
                 flags &= 1;
                 if (!flags) {
                     flags = -1;

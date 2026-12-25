@@ -79,7 +79,7 @@ allocations with fixed placements. The first uses update selector 5
 and starts in state 2 if `D_8009C146` is clear. The second uses
 selector 6 and starts in state 2 if `D_8009C174` is clear or
 `D_8009C370` is set. For both fixed objects and type `0x32` objects
-from the list, bit `0x10` of `D_8009C62B` adds 2 to object byte
+from the list, bit `0x10` of `g_EvilPigsDefeated` adds 2 to object byte
 `0x03` and subtracts 12 from integer Y.
 
 ## Subtype update dispatch
@@ -99,7 +99,7 @@ and uses values 0 through 6 to index `jtbl_80115218`.
 | 7 or above | Return. |
 
 Value 3 runs the same contact sequence as `x05_SpawnHelperTriggerRestoreFlags`.
-Nonzero contact starts helper `0x33`, sets `D_8009C618` to 2,
+Nonzero contact starts helper `0x33`, sets `g_PlayerControlMode` to 2,
 and puts the player in state 5. The object waits for the helper
 in step 1, then restores the facing and clears its contact and step.
 

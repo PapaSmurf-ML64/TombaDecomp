@@ -124,7 +124,7 @@ void x06_TrackCamSpawnGroupUpdate(Obj *obj) {
         x06_CameraMoveY(obj);
         break;
     case 1:
-        if (D_8009BCA2) {
+        if (g_GameplayActive) {
             obj->substate++;
         }
     track:
@@ -147,7 +147,7 @@ void x06_TrackCamSpawnGroupUpdate(Obj *obj) {
             x06_SpawnClockDigitList(5, 100, 70);
             Sound_PlayGetChannel(259);
             obj->substate++;
-            D_8009BCA7 = 1;
+            g_InputLocked = 1;
             g_GameState.unk6 = 1;
             g_GameState.unk20 = 3;
         }
@@ -162,9 +162,9 @@ void x06_TrackCamSpawnGroupUpdate(Obj *obj) {
     case 6:
         if (--*(s16 *)&obj->pad48[2] == -1) {
             obj->substate++;
-            D_8009C0FC = 6;
-            D_8009C0FE = 1;
-            D_8009C108 = 0;
+            g_NextStage = 6;
+            g_NextArea = 1;
+            g_NextEntry = 0;
             g_GameState.unk4 = 0;
             g_GameState.unk3D = 3;
         }
@@ -187,7 +187,7 @@ void x06_NpcUpdate(Obj *obj) {
 
     switch (state) {
     case 0:
-        if (D_8009BCA2 != 0) {
+        if (g_GameplayActive != 0) {
             obj->substate = state + 1;
             obj->subtype = 0;
         }
@@ -330,7 +330,7 @@ void x06_ScorePopupUpdate(ScoreDisplay *o) {
         }
         for (i = 0; i < 6; i++) {
             s32 offset = o->display.slot * sizeof(Unk3348);
-            ScoreDigit *column = (ScoreDigit *)D_800A3348 + i;
+            ScoreDigit *column = (ScoreDigit *)g_ScorePopupPool + i;
             digit = (ScoreDigit *)(offset + (u32)column);
             switch (digit->active) {
             case 0:
@@ -364,7 +364,7 @@ void x06_ScorePopupUpdate(ScoreDisplay *o) {
                 break;
             }
         }
-        digit = (ScoreDigit *)&D_800A3348[o->display.slot] + 6;
+        digit = (ScoreDigit *)&g_ScorePopupPool[o->display.slot] + 6;
         switch (digit->active) {
         case 0:
             break;
@@ -395,7 +395,7 @@ void x06_ScorePopupUpdate(ScoreDisplay *o) {
         }
         break;
     case 2:
-        D_800A3348[o->display.slot].unk0 = -1;
+        g_ScorePopupPool[o->display.slot].unk0 = -1;
         o->obj.state++;
         break;
     case 3:
@@ -413,7 +413,7 @@ void x06_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
 
     Score_Update(value);
     for (i = 7; i >= 0; i--) {
-        if (D_800A3348[i].unk0 == -1) {
+        if (g_ScorePopupPool[i].unk0 == -1) {
             break;
         }
     }
@@ -466,7 +466,7 @@ void x06_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     top = 0;
     for (i = 0; i < 6; i++) {
         s32 offset = o->display.slot * sizeof(Unk3348);
-        ScoreDigit *column = (ScoreDigit *)D_800A3348 + i;
+        ScoreDigit *column = (ScoreDigit *)g_ScorePopupPool + i;
         digit = (ScoreDigit *)(offset + (u32)column);
         digit->active = 0;
         if (o->display.digits[i] || count) {
@@ -484,7 +484,7 @@ void x06_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
             count++;
         }
     }
-    digit = (ScoreDigit *)&D_800A3348[o->display.slot] + 6;
+    digit = (ScoreDigit *)&g_ScorePopupPool[o->display.slot] + 6;
     D_800A37D0[0] = D_80012260;
     D_800AFF10 = D_800123F8;
     digit->active = 1;
@@ -524,8 +524,8 @@ void x06_PlacePlayerCamAnimOffset(Obj *obj) {
             Gfx_LoadImageXYWH(D_8011E610[4], 144, 496, 16, 1);
             Gfx_LoadImageXYWH(D_8011E624[4], 144, 497, 16, 1);
         } else {
-            Gfx_LoadImageXYWH(D_8011E610[D_8009BCF8], 144, 496, 16, 1);
-            Gfx_LoadImageXYWH(D_8011E624[D_8009C61B], 144, 497, 16, 1);
+            Gfx_LoadImageXYWH(D_8011E610[g_PlayerOutfit], 144, 496, 16, 1);
+            Gfx_LoadImageXYWH(D_8011E624[g_EquippedPants], 144, 497, 16, 1);
         }
         break;
     case 1:

@@ -44,8 +44,8 @@ extern u8 *D_1F800394;
 extern u16 LoadClut(void *clut, s32 x, s32 y);
 extern void info2_MapCopyLayer(s32 layer, u8 *buf);
 extern u8 *D_800FDCB4;
-extern u8 sp_ContactFlag, D_800A5401;
-extern s16 *D_800A53BC;
+extern u8 sp_ContactFlag, g_PlayerHitFlag;
+extern s16 *g_PlayerAnim;
 extern s16 D_800FDBDC[][4];
 extern Obj **sp_ObjList2;
 extern s16 sp_ObjList2Count;
@@ -167,13 +167,13 @@ void info2_TalkFaceAndRestoreD(Obj *obj) {
 
     switch (obj->substate2) {
     case 0: {
-        u16 *flags = &D_800A53C6;
+        u16 *flags = &g_PlayerDirFlags;
 
-        D_800A539C = 1;
-        D_800A539D = 2;
-        D_800A539E = 0;
-        D_800A5444 = 3;
-        D_8009BCA7 = 1;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 2;
+        g_PlayerSubstate2 = 0;
+        g_PlayerActionId = 3;
+        g_InputLocked = 1;
         *flags |= 8;
         obj->slopeAngle = obj->dirFlags;
         obj->dirFlags = obj->hitFlag - 1;
@@ -201,12 +201,12 @@ void info2_TalkFaceAndRestoreD(Obj *obj) {
         obj->onFlaggedCell = 2;
         obj->substate2++;
         if (!info2_SpawnHelperGroupC(obj)) {
-            D_8009BCAA = 0;
-            D_8009BCA7 = 0;
-            D_800A5444 = 0;
-            D_800A539C = 1;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_EventLocked = 0;
+            g_InputLocked = 0;
+            g_PlayerActionId = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             obj->state = 1;
             obj->substate = 0;
             obj->substate2 = 0;
@@ -236,12 +236,12 @@ void info2_TalkFaceAndRestoreD(Obj *obj) {
     case 3:
         if (--obj->timer <= 0) {
         finish:
-            D_8009BCAA = 0;
-            D_8009BCA7 = 0;
-            D_800A5444 = 0;
-            D_800A539C = 1;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_EventLocked = 0;
+            g_InputLocked = 0;
+            g_PlayerActionId = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             obj->onFlaggedCell = 0;
             obj->scriptControl = 0;
             obj->substate = 0;
@@ -386,8 +386,8 @@ void info2_CharUpdateE(Obj *obj) {
         Anim_Tick(obj);
         break;
     }
-    if (D_800A5403 != 0) {
-        if (D_800A5403 == *(u8 *)&obj->unkB6) {
+    if (g_PlayerBrightness != 0) {
+        if (g_PlayerBrightness == *(u8 *)&obj->unkB6) {
             obj->brightness = 0x80;
         } else {
             obj->brightness = 0;
@@ -487,10 +487,10 @@ void info2_CharInitTableFE054(Obj *obj) {
 }
 
 /* Probably sets full brightness if the object matches the selected
-   character (D_800A5403), otherwise darkens it; then finishes the task. */
+   character (g_PlayerBrightness), otherwise darkens it; then finishes the task. */
 void info2_CharSetSelectHighlightB(Obj *obj) {
-    if (D_800A5403 != 0) {
-        if (D_800A5403 == (u8)obj->unkB6) {
+    if (g_PlayerBrightness != 0) {
+        if (g_PlayerBrightness == (u8)obj->unkB6) {
             obj->brightness = 0x80;
         } else {
             obj->brightness = 0;
@@ -528,8 +528,8 @@ void info2_CharTaskSelectB(Obj *obj) {
         obj->state++;
         break;
     case 1:
-        if (D_800A5403 != 0) {
-            if (D_800A5403 == (u8)obj->unkB6) {
+        if (g_PlayerBrightness != 0) {
+            if (g_PlayerBrightness == (u8)obj->unkB6) {
                 obj->brightness = 0x80;
             } else {
                 obj->brightness = 0;
@@ -586,7 +586,7 @@ void info2_PopulateAreaActorsA(Obj *parent) {
     end = 255;
     group = 13;
     slots = g_ScriptObjSlots;
-    /* Use D_8009C62B as a common base for D_8009C1A9 and D_8009C346. */
+    /* Use g_EvilPigsDefeated as a common base for D_8009C1A9 and D_8009C346. */
     flags = stage + 0x3D6;
     for (; p->id != end; p = &list[++i]) {
         obj = Actor_AllocEnemy();
@@ -705,8 +705,8 @@ void info2_PopulateAreaActorsA(Obj *parent) {
                     obj->y.h.i = 0x1B6;
                     obj->dirFlags = 3;
                 } else {
-                    if (D_8009C25C == 1 && D_8009BCEA == 2) {
-                        D_800A53D8[1] = obj->xRef->h.i + 16;
+                    if (D_8009C25C == 1 && g_AreaEntry == 2) {
+                        g_PlayerXRef[1] = obj->xRef->h.i + 16;
                         g_PlayerY = obj->y.h.i;
                     }
                     if (D_8009C13D >= 3) {

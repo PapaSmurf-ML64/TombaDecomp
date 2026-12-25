@@ -966,8 +966,8 @@ void x01_FollowSlopeBounceEdgeAdvance(Obj *obj) {
                             state->nextSound = obj->rot - 1536;
                         }
                     }
-                    obj->velY = speed * D_8007D788[obj->unk78] >> 12;
-                    obj->velX = speed * D_8007DB88[obj->unk78] >> 12;
+                    obj->velY = speed * g_SinTable256[obj->unk78] >> 12;
+                    obj->velX = speed * g_CosTable256[obj->unk78] >> 12;
                 } else {
                     obj->velY = 0;
                     obj->velX = 0;
@@ -1297,7 +1297,7 @@ void x01_SteerMoveChainContactsRev(Obj *obj) {
         break;
     case 1:
         x01_OscAngleReachesTargetDelay(obj);
-        obj->xRef->w += D_8007DB88[obj->rotY & 255] * obj->velX >> 4;
+        obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
         obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
         *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
         obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
@@ -1339,7 +1339,7 @@ void x01_SteerMoveChainContactsRev(Obj *obj) {
                 break;
             }
             obj->rotX = obj->rotY;
-            obj->xRef->w += D_8007DB88[obj->rotY & 255] * obj->velX >> 4;
+            obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
             obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
             *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
             obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
@@ -1351,7 +1351,7 @@ void x01_SteerMoveChainContactsRev(Obj *obj) {
         /* fall through */
     case 5:
         x01_OscAngleReachesTargetDelay(obj);
-        obj->xRef->w += D_8007DB88[obj->rotY & 255] * obj->velX >> 4;
+        obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
         obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
         *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
         obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
@@ -1413,7 +1413,7 @@ void x01_SteerMoveChainContactsRev(Obj *obj) {
                 break;
             }
             obj->rotX = obj->rotY;
-            obj->xRef->w += D_8007DB88[obj->rotY & 255] * obj->velX >> 4;
+            obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
             obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
             *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
             obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
@@ -1425,7 +1425,7 @@ void x01_SteerMoveChainContactsRev(Obj *obj) {
         /* fall through */
     case 9:
         x01_OscAngleReachesTargetDelay(obj);
-        obj->xRef->w += D_8007DB88[obj->rotY & 255] * obj->velX >> 4;
+        obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
         obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
         *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
         obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
@@ -1471,7 +1471,7 @@ void x01_SteerMoveChainContactsRev(Obj *obj) {
                 break;
             }
             obj->rotX = obj->rotY;
-            obj->xRef->w += D_8007DB88[obj->rotY & 255] * obj->velX >> 4;
+            obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
             obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
             *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
             obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
@@ -1483,7 +1483,7 @@ void x01_SteerMoveChainContactsRev(Obj *obj) {
         /* fall through */
     case 13:
         x01_OscAngleReachesTargetDelay(obj);
-        obj->xRef->w += D_8007DB88[obj->rotY & 255] * obj->velX >> 4;
+        obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
         obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
         *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
         obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
@@ -1529,7 +1529,7 @@ void x01_SteerMoveChainContactsRev(Obj *obj) {
                 break;
             }
             obj->rotX = obj->rotY;
-            obj->xRef->w += D_8007DB88[obj->rotY & 255] * obj->velX >> 4;
+            obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
             obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
             *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
             obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
@@ -1541,7 +1541,7 @@ void x01_SteerMoveChainContactsRev(Obj *obj) {
         /* fall through */
     case 17:
         x01_OscAngleReachesTargetDelay(obj);
-        obj->xRef->w += D_8007DB88[obj->rotY & 255] * obj->velX >> 4;
+        obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
         obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
         *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
         obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
@@ -1591,7 +1591,7 @@ void x01_SteerMoveChainContactsRev(Obj *obj) {
             break;
         }
         obj->rotX = obj->rotY;
-        obj->xRef->w += D_8007DB88[obj->rotY & 255] * obj->velX >> 4;
+        obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
         obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
         *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
         obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
@@ -1625,7 +1625,7 @@ void x01_SteerMoveChainContactsRev(Obj *obj) {
             break;
         }
         obj->rotX = obj->rotY;
-        obj->xRef->w += D_8007DB88[obj->rotY & 255] * obj->velX >> 4;
+        obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
         obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
         *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
         obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
@@ -1655,7 +1655,7 @@ void x01_SteerMoveChainContactsRev(Obj *obj) {
             break;
         }
         obj->rotX = obj->rotY;
-        obj->xRef->w += D_8007DB88[obj->rotY & 255] * obj->velX >> 4;
+        obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
         obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
         *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
         obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
@@ -1689,7 +1689,7 @@ void x01_SteerMoveChainContactsRev(Obj *obj) {
             break;
         }
         obj->rotX = obj->rotY;
-        obj->xRef->w += D_8007DB88[obj->rotY & 255] * obj->velX >> 4;
+        obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
         obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
         *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
         obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
@@ -1732,7 +1732,7 @@ void x01_InitLinkedPiecesSteerHead(Obj *obj) {
         break;
     case 1:
         x01_OscAngleReachesTargetDelay(obj);
-        obj->xRef->w += D_8007DB88[obj->rotY & 255] * obj->velX >> 4;
+        obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
         obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
         *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
         obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
@@ -1774,7 +1774,7 @@ void x01_InitLinkedPiecesSteerHead(Obj *obj) {
                 break;
             }
             obj->rotX = obj->rotY;
-            obj->xRef->w += D_8007DB88[obj->rotY & 255] * obj->velX >> 4;
+            obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
             obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
             *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
             obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
@@ -1786,7 +1786,7 @@ void x01_InitLinkedPiecesSteerHead(Obj *obj) {
         /* fall through */
     case 5:
         x01_OscAngleReachesTargetDelay(obj);
-        obj->xRef->w += D_8007DB88[obj->rotY & 255] * obj->velX >> 4;
+        obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
         obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
         *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
         obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
@@ -1820,7 +1820,7 @@ void x01_InitLinkedPiecesSteerHead(Obj *obj) {
             break;
         }
         obj->rotX = obj->rotY;
-        obj->xRef->w += D_8007DB88[obj->rotY & 255] * obj->velX >> 4;
+        obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
         obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
         *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
         obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
@@ -1850,7 +1850,7 @@ void x01_InitLinkedPiecesSteerHead(Obj *obj) {
             break;
         }
         obj->rotX = obj->rotY;
-        obj->xRef->w += D_8007DB88[obj->rotY & 255] * obj->velX >> 4;
+        obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
         obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
         *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
         obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
@@ -1861,7 +1861,7 @@ void x01_InitLinkedPiecesSteerHead(Obj *obj) {
         /* fall through */
     case 11:
         x01_OscAngleReachesTargetDelay(obj);
-        obj->xRef->w += D_8007DB88[obj->rotY & 255] * obj->velX >> 4;
+        obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
         obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
         *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
         obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
@@ -1895,7 +1895,7 @@ void x01_InitLinkedPiecesSteerHead(Obj *obj) {
             break;
         }
         obj->rotX = obj->rotY;
-        obj->xRef->w += D_8007DB88[obj->rotY & 255] * obj->velX >> 4;
+        obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
         obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
         *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
         obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
@@ -1999,7 +1999,7 @@ void x01_MoveChainContactRockHead(Obj *obj) {
             obj->substate2++;
         } else {
             if (obj->velX) {
-                obj->xRef->w += D_8007DB88[obj->rotY & 255] * obj->velX >> 4;
+                obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
                 obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
                 obj->velX -= obj->velX2;
             }
@@ -2118,7 +2118,7 @@ void x01_CurlTwoHalvesChainPiece(Obj *obj) {
         part->dirFlags = obj->dirFlags;
         if (!part->dirFlags) {
             part->rotX = (prev->rotX + step) & 255;
-            part->xRef->w += D_8007DB88[part->rotX & 255] * 192;
+            part->xRef->w += g_CosTable256[part->rotX & 255] * 192;
             part->y.w += g_SinTable[part->rotX & 255] * 192;
             if (!part->variant) {
                 *(s16 *)&part->actionId = ((part->rotX + 8) & 255) >> 4;
@@ -2129,7 +2129,7 @@ void x01_CurlTwoHalvesChainPiece(Obj *obj) {
             }
         } else {
             part->rotX = (prev->rotX - step) & 255;
-            part->xRef->w -= D_8007DB88[part->rotX & 255] * 192;
+            part->xRef->w -= g_CosTable256[part->rotX & 255] * 192;
             part->y.w -= g_SinTable[part->rotX & 255] * 192;
             if (!part->variant) {
                 *(s16 *)&part->actionId = ((-part->rotX - 8) & 255) >> 4;
@@ -2149,13 +2149,13 @@ void x01_CurlTwoHalvesChainPiece(Obj *obj) {
         part->dirFlags = obj->dirFlags;
         if (!part->dirFlags) {
             part->rotX = (prev->rotX - step) & 255;
-            part->xRef->w -= D_8007DB88[part->rotX & 255] * 192;
+            part->xRef->w -= g_CosTable256[part->rotX & 255] * 192;
             part->y.w -= g_SinTable[part->rotX & 255] * 192;
             *(s16 *)&part->actionId = ((-part->rotX - 8) & 255) >> 4;
             part->anim = D_8013E3EC[*(s16 *)&part->actionId];
         } else {
             part->rotX = (prev->rotX + step) & 255;
-            part->xRef->w += D_8007DB88[part->rotX & 255] * 192;
+            part->xRef->w += g_CosTable256[part->rotX & 255] * 192;
             part->y.w += g_SinTable[part->rotX & 255] * 192;
             *(s16 *)&part->actionId = ((part->rotX + 8) & 255) >> 4;
             part->anim = D_8013E3EC[*(s16 *)&part->actionId];
@@ -2277,7 +2277,7 @@ void x01_FanOutLinkedPiecesApply(Obj *obj) {
             obj->xRef->w = obj->parent->xRef->w;
             obj->y.w = obj->parent->y.w;
             obj->xRef2->w = obj->parent->xRef2->w;
-            obj->xRef->w -= D_8007DB88[obj->rotX & 255] * 192;
+            obj->xRef->w -= g_CosTable256[obj->rotX & 255] * 192;
             obj->y.w -= g_SinTable[obj->rotX & 255] * 192;
             *(s16 *)&obj->actionId = ((obj->rotX + 8) & 255) >> 4;
             obj->anim = D_8013E3EC[*(s16 *)&obj->actionId];
@@ -2320,7 +2320,7 @@ void x01_DispatchLinkedMoveFallRemoval(Obj *obj) {
             x01_FollowParentAngleLimitingSeparation(obj);
             obj->xRef2->w = obj->parent->xRef2->w;
             obj->xRef->w = obj->parent->xRef->w;
-            obj->xRef->w -= D_8007DB88[obj->rotX & 255] << 8;
+            obj->xRef->w -= g_CosTable256[obj->rotX & 255] << 8;
             if (obj->hitFlag) {
                 obj->y.w = obj->parent->y.w;
                 obj->y.w -= g_SinTable[(u8)(*(Obj **)obj->padA8)->animIndex] << 8;
@@ -2398,7 +2398,7 @@ void x01_BuildMoveChainShakingHead(Obj *obj) {
     case 0:
         switch (obj->substate) {
         case 0:
-            if (D_8009C62B & 1) {
+            if (g_EvilPigsDefeated & 1) {
                 obj->state = 3;
             } else {
                 x01_AllocateFourSixLinkedPieces(obj);
@@ -2413,7 +2413,7 @@ void x01_BuildMoveChainShakingHead(Obj *obj) {
         }
         break;
     case 1:
-        if (D_8009BCAA) {
+        if (g_EventLocked) {
             Obj_DispatchIfVisible(obj);
             break;
         }
@@ -2459,7 +2459,7 @@ void x01_BuildMoveChainShakingHead(Obj *obj) {
             obj->xRef->w = obj->parent->xRef->w;
             obj->xRef2->w = obj->parent->xRef2->w;
             obj->y.w = obj->parent->y.w;
-            obj->xRef->w -= D_8007DB88[obj->rotX & 255] << 8;
+            obj->xRef->w -= g_CosTable256[obj->rotX & 255] << 8;
             obj->y.w -= g_SinTable[obj->rotX & 255] << 8;
         }
         obj->hitFlag = 0;
@@ -2580,56 +2580,56 @@ void x01_FollowPlayerRunEvent12(Obj *obj) {
     s16 angle, dx, dy;
 
     /* Scalar stores keep each player field load after the preceding object update. */
-    obj->inView = D_800A5399;
+    obj->inView = g_PlayerInView;
     switch (obj->substate2) {
     case 0:
         obj->active = 2;
-        *(u16 *)((u8 *)obj + 0x2E) = D_800A53C6 & 1;
+        *(u16 *)((u8 *)obj + 0x2E) = g_PlayerDirFlags & 1;
         *((u8 *)obj + 0x1C) |= 128;
-        offset = D_80011F38 + D_80012014[*(u16 *)D_800A53BC];
+        offset = D_80011F38 + D_80012014[*(u16 *)g_PlayerAnim];
         if (g_Stage == 1 && g_Area < 2) {
             obj->anim = D_8013D1C4[offset->frame];
         } else {
             obj->anim = D_8013D170[offset->frame];
         }
         if (obj->dirFlags & 1) {
-            angle = D_800A5424 + 128;
+            angle = g_PlayerRotZ + 128;
             angle -= offset->angle;
             angle &= 255;
         } else {
-            angle = D_800A5424 + offset->angle;
+            angle = g_PlayerRotZ + offset->angle;
             angle &= 255;
         }
         dx = Math_CosScale(angle, offset->distance);
         dy = Math_SinScale(angle, offset->distance);
         D_800A5412 = dy;
-        *(s16 *)((u8 *)obj->xRef + 2) = D_800A53D8[1] + dx;
+        *(s16 *)((u8 *)obj->xRef + 2) = g_PlayerXRef[1] + dx;
         *(s16 *)((u8 *)obj + 0x16) = g_PlayerY + dy;
-        *(s16 *)((u8 *)obj->xRef2 + 2) = D_800A53DC[1];
-        *(s32 *)((u8 *)obj + 0x8C) = D_800A5424;
-        obj->depth = D_800A53A7 + offset->layer;
+        *(s16 *)((u8 *)obj->xRef2 + 2) = g_PlayerZRef[1];
+        *(s32 *)((u8 *)obj + 0x8C) = g_PlayerRotZ;
+        obj->depth = g_PlayerDepth + offset->layer;
         if (g_GameState.unk0) {
             break;
         }
         switch (g_Area) {
         case 1:
-            if (D_800A53D8[1] < 4096) {
-                D_800A53D8[1] = 4096;
+            if (g_PlayerXRef[1] < 4096) {
+                g_PlayerXRef[1] = 4096;
                 goto startEvent;
             }
             break;
         case 3:
             if ((u16)(g_PlayerY + 726) < 72) {
-                if ((u32)((u16)D_800A53D8[1] - 2032) < 32) {
-                    D_800A53D8[1] = 2030;
+                if ((u32)((u16)g_PlayerXRef[1] - 2032) < 32) {
+                    g_PlayerXRef[1] = 2030;
                     goto startEvent;
                 }
-            } else if (D_800A53D8[1] > 2770) {
-                D_800A53D8[1] = 2770;
+            } else if (g_PlayerXRef[1] > 2770) {
+                g_PlayerXRef[1] = 2770;
             startEvent:
-                D_800A539C = 5;
-                D_800A539D = 0;
-                D_800A539E = 0;
+                g_PlayerState = 5;
+                g_PlayerSubstate = 0;
+                g_PlayerSubstate2 = 0;
                 obj->substate2 = 1;
             }
             break;
@@ -2642,7 +2642,7 @@ void x01_FollowPlayerRunEvent12(Obj *obj) {
             register s32 index asm("v1");
             PlayerFrameOffset *base;
 
-            frame = *(u16 *)D_800A53BC;
+            frame = *(u16 *)g_PlayerAnim;
             do {
                 base = D_80011F38;
             } while (0);
@@ -2659,22 +2659,22 @@ void x01_FollowPlayerRunEvent12(Obj *obj) {
             obj->anim = D_8013D170[offset->frame];
         }
         if (obj->dirFlags & 1) {
-            angle = D_800A5424 + 128;
+            angle = g_PlayerRotZ + 128;
             angle -= offset->angle;
             angle &= 255;
         } else {
-            angle = D_800A5424 + offset->angle;
+            angle = g_PlayerRotZ + offset->angle;
             angle &= 255;
         }
         dx = Math_CosScale(angle, offset->distance);
         dy = Math_SinScale(angle, offset->distance);
-        *(s16 *)((u8 *)obj->xRef + 2) = D_800A53D8[1] + dx;
+        *(s16 *)((u8 *)obj->xRef + 2) = g_PlayerXRef[1] + dx;
         *(s16 *)((u8 *)obj + 0x16) = g_PlayerY + dy;
-        *(s16 *)((u8 *)obj->xRef2 + 2) = D_800A53DC[1];
-        *(s32 *)((u8 *)obj + 0x8C) = D_800A5424;
-        obj->depth = D_800A53A7 + offset->layer;
-        if (D_800A5401) {
-            D_8009BCAA = 1;
+        *(s16 *)((u8 *)obj->xRef2 + 2) = g_PlayerZRef[1];
+        *(s32 *)((u8 *)obj + 0x8C) = g_PlayerRotZ;
+        obj->depth = g_PlayerDepth + offset->layer;
+        if (g_PlayerHitFlag) {
+            g_EventLocked = 1;
             obj->parent = Text_CreateAtPos(2, 12, 128, 108);
             obj->substate2 = 2;
         }
@@ -2682,12 +2682,12 @@ void x01_FollowPlayerRunEvent12(Obj *obj) {
     case 2:
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            D_8009BCAA = 0;
-            D_8009BCA6 = 0;
-            D_8009BCA7 = 0;
-            D_800A539C = 1;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_EventLocked = 0;
+            g_HudHidden = 0;
+            g_InputLocked = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             obj->substate2 = 0;
         }
         break;
@@ -2790,7 +2790,7 @@ void x01_WalkSixtyTicksTurningFace(Obj *obj) {
         if (!obj->substate2) {
             obj->brightness = obj->dirFlags;
             /* Store facing before loading the turn animation. */
-            *(s16 *)((u8 *)obj + 0x2E) = obj->xRef->h.i > D_800A53D8[1];
+            *(s16 *)((u8 *)obj + 0x2E) = obj->xRef->h.i > g_PlayerXRef[1];
             obj->anim = D_8013D16C;
             Anim_ReloadCountdown(obj);
             obj->substate2++;
@@ -2869,10 +2869,10 @@ extern void *D_8013D1A4, *D_8013D140, *D_8013D184, *D_8013D128;
 void x01_PauseFirstJumpsPeakTurn(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        D_8009BCA7 = 1;
-        D_8009BCA6 = 1;
-        D_8009BCAA = 1;
-        obj->dirFlags = obj->xRef->h.i > D_800A53D8[1];
+        g_InputLocked = 1;
+        g_HudHidden = 1;
+        g_EventLocked = 1;
+        obj->dirFlags = obj->xRef->h.i > g_PlayerXRef[1];
         switch (obj->subtype) {
         case 2:
         case 3:
@@ -2924,7 +2924,7 @@ void x01_PauseFirstJumpsPeakTurn(Obj *obj) {
                 obj->anim = D_8013D140;
             }
             Anim_ReloadCountdown(obj);
-            obj->dirFlags = D_800A53D8[1] < obj->xRef->h.i;
+            obj->dirFlags = g_PlayerXRef[1] < obj->xRef->h.i;
             obj->substate2++;
         }
         break;
@@ -2977,9 +2977,9 @@ void x01_PauseFirstJumpsPeakTurn(Obj *obj) {
         break;
     }
     if (!obj->inView) {
-        D_8009BCA6 = 0;
-        D_8009BCAA = 0;
-        D_8009BCA7 = 0;
+        g_HudHidden = 0;
+        g_EventLocked = 0;
+        g_InputLocked = 0;
         obj->state = 3;
         obj->substate = 0;
         obj->substate2 = 0;
@@ -3004,15 +3004,15 @@ void x01_AdvanceEventWaitAnimJump(Obj *obj) {
             obj->anim = D_8013D140;
         }
         Anim_ReloadCountdown(obj);
-        obj->dirFlags = obj->xRef->h.i > D_800A53D8[1];
+        obj->dirFlags = obj->xRef->h.i > g_PlayerXRef[1];
         obj->timer = 60;
         obj->substate2 = 1;
         break;
     case 1:
         if (--obj->timer <= 0) {
-            D_8009BCAA = 1;
-            D_8009BCA7 = 1;
-            D_8009BCA6 = 1;
+            g_EventLocked = 1;
+            g_InputLocked = 1;
+            g_HudHidden = 1;
             obj->substate2++;
         }
         break;
@@ -3065,9 +3065,9 @@ void x01_AdvanceEventWaitAnimJump(Obj *obj) {
         break;
     }
     if (!obj->inView) {
-        D_8009BCAA = 0;
-        D_8009BCA7 = 0;
-        D_8009BCA6 = 0;
+        g_EventLocked = 0;
+        g_InputLocked = 0;
+        g_HudHidden = 0;
         obj->state = 3;
         obj->substate = 0;
         obj->substate2 = 0;
@@ -3270,7 +3270,7 @@ void x01_InitSpriteInProgModes(Obj *obj) {
 #ifndef VERSION_JP
 /* Occasionally play the area sound, with volume based on player height. */
 void x01_AmbientSound(void) {
-    if ((u32)((u16)D_800A53D8[1] - 0x8AE) < 0x200 && !(Rand() & 0x3F)) {
+    if ((u32)((u16)g_PlayerXRef[1] - 0x8AE) < 0x200 && !(Rand() & 0x3F)) {
         s32 y = g_PlayerY;
         s32 volume;
 

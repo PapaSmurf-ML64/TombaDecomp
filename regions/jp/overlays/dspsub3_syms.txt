@@ -124,9 +124,9 @@ D_800FFE7C = 0x800FF590;
 
 // JP main-binary symbols not yet in regions/jp/symbol_addrs.txt
 D_80012370 = 0x80011F0C; // absolute:True
-D_8007D5BC = 0x80076B84; // absolute:True
+g_PlayerClutTable = 0x80076B84; // absolute:True
 D_8007D5BE = 0x80076B86; // absolute:True
-D_8009BCA9 = 0x8009E4E9; // absolute:True
+g_ActiveItemId = 0x8009E4E9; // absolute:True
 D_8009BCF4 = 0x8009E534; // absolute:True
 D_8009C122 = 0x8009E962; // absolute:True
 D_8009C1A5 = 0x8009E9E5; // absolute:True
@@ -140,11 +140,11 @@ D_8009C360 = 0x8009EBA0; // absolute:True
 D_8009C363 = 0x8009EBA3; // absolute:True
 D_8009C36E = 0x8009EBAE; // absolute:True
 D_8009C3F1 = 0x8009EC31; // absolute:True
-D_8009C61B = 0x8009EE5B; // absolute:True
+g_EquippedPants = 0x8009EE5B; // absolute:True
 D_8009C62C = 0x8009EE6C; // absolute:True
 D_8009EB58 = 0x800A1380; // absolute:True
 D_800A539B = 0x800A7B7B; // absolute:True
-D_800A545C = 0x800A7C3C; // absolute:True
+g_PlayerClut2 = 0x800A7C3C; // absolute:True
 D_800A5461 = 0x800A7C41; // absolute:True
 D_800A5464 = 0x800A7C44; // absolute:True
 D_800B07D0 = 0x800B2F40; // absolute:True

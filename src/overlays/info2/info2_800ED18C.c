@@ -46,7 +46,7 @@ extern u8 *D_1F800394;
 extern u16 LoadClut(void *clut, s32 x, s32 y);
 extern void info2_MapCopyLayer(s32 layer, u8 *buf);
 extern u8 *D_800FDCB4;
-extern s16 *D_800A53BC;
+extern s16 *g_PlayerAnim;
 extern s16 D_800FDBDC[][4];
 extern Obj **sp_ObjList2;
 
@@ -228,7 +228,7 @@ extern SAnimSet32 D_80106458[];
 
 /* Object update: animate, run sub-state 0 (info2_NpcProgressTrigger) or 2 (switch to
    the type's animation once), then show it (unk6B = 0x80) only when it
-   matches the player's current selector D_800A5403. */
+   matches the player's current selector g_PlayerBrightness. */
 void info2_NpcCheckSelector(Obj *obj) {
     s32 c;
 
@@ -246,8 +246,8 @@ void info2_NpcCheckSelector(Obj *obj) {
         }
         break;
     }
-    if (D_800A5403 != 0) {
-        if (D_800A5403 == (u8)obj->unkB6) {
+    if (g_PlayerBrightness != 0) {
+        if (g_PlayerBrightness == (u8)obj->unkB6) {
             goto show;
         }
     } else if (obj->unkB6 == 0) {
@@ -306,26 +306,26 @@ void info2_NpcDialogueUpdate(Obj *obj) {
     s16 unused[4];  /* Retain the eight bytes of local stack space. */
     s32 state = obj->substate2;
 
-    obj->inView = D_800A5403 == 0;
+    obj->inView = g_PlayerBrightness == 0;
     switch (state) {
     case 0: {
         s16 started = 0;
 
         if (obj->onFlaggedCell) {
-            s32 mode = D_800A5401;
+            s32 mode = g_PlayerHitFlag;
 
-            if (mode == 2 && (D_800A53C6 & 7) == mode) {
+            if (mode == 2 && (g_PlayerDirFlags & 7) == mode) {
                 /* Store the dialogue pointer before locking control. */
                 *(Obj *volatile *)&obj->parent = Text_CreateAtPos(D_800FDD54[obj->subtype][0],
                                                              D_800FDD56[obj->subtype][0], 160, 140);
-                D_8009C618 = 2;
-                D_8009BCAA = 1;
-                D_8009BCA7 = 1;
+                g_PlayerControlMode = 2;
+                g_EventLocked = 1;
+                g_InputLocked = 1;
                 g_Player.state = 4;
                 sp_FadeLevel = 0;
                 g_Player.padBF[1] = 0;
-                D_800A539D = 6;
-                D_800A539E = 0;
+                g_PlayerSubstate = 6;
+                g_PlayerSubstate2 = 0;
                 obj->substate2++;
                 started = 1;
             }
@@ -348,20 +348,20 @@ void info2_NpcDialogueUpdate(Obj *obj) {
         break;
     }
     case 2:
-        D_8009BCAA = 0;
-        D_8009BCA7 = 0;
+        g_EventLocked = 0;
+        g_InputLocked = 0;
         obj->onFlaggedCell = 0;
         obj->hitFlag = 0;
         g_Player.state = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         sp_FadeLevel = 0;
         g_Player.padBF[1] = 0;
         obj->substate2 = 0;
         break;
     }
-    if (D_800A5403) {
-        if (D_800A5403 == (u8)obj->unkB6) {
+    if (g_PlayerBrightness) {
+        if (g_PlayerBrightness == (u8)obj->unkB6) {
             obj->brightness = 0x80;
         } else {
             obj->brightness = 0;
@@ -739,7 +739,7 @@ s16 info2_SelectVariantInteraction(Obj *obj) {
         D_8009C25A = 1;
         break;
     case 5:
-        if (D_8009C62B & 0x10) {
+        if (g_EvilPigsDefeated & 0x10) {
             obj->parent = Text_CreateDefault(2, 84, &pos);
         } else if (D_8009C13D == 255) {
             obj->parent = Text_CreateDefault(2, 74, &pos);
@@ -751,7 +751,7 @@ s16 info2_SelectVariantInteraction(Obj *obj) {
         count++;
         break;
     case 6:
-        if (D_8009C62B & 0x10) {
+        if (g_EvilPigsDefeated & 0x10) {
             obj->parent = Text_CreateDefault(2, 85, &pos);
         } else if (D_8009C145 == 255) {
             obj->parent = Text_CreateDefault(2, 80, &pos);
@@ -765,7 +765,7 @@ s16 info2_SelectVariantInteraction(Obj *obj) {
         count++;
         break;
     case 7:
-        if (D_8009C62B & 0x10) {
+        if (g_EvilPigsDefeated & 0x10) {
             obj->parent = Text_CreateDefault(2, 86, &pos);
         } else if (D_8009C13D == 255) {
             obj->parent = Text_CreateDefault(2, 76, &pos);
@@ -777,7 +777,7 @@ s16 info2_SelectVariantInteraction(Obj *obj) {
         count++;
         break;
     case 8:
-        if (D_8009C62B & 0x10) {
+        if (g_EvilPigsDefeated & 0x10) {
             obj->parent = Text_CreateDefault(2, 87, &pos);
         } else if (D_8009C145 == 255) {
             obj->parent = Text_CreateDefault(2, 81, &pos);
@@ -799,7 +799,7 @@ s16 info2_SelectVariantInteraction(Obj *obj) {
         count++;
         break;
     case 11:
-        if (D_8009C62B & 0x10) {
+        if (g_EvilPigsDefeated & 0x10) {
             obj->parent = Text_CreateDefault(2, 0x5C, &pos);
             count++;
         } else if (D_8009C13A == 255 && D_8009C13D == 255) {
@@ -864,7 +864,7 @@ s16 info2_SelectVariantInteraction(Obj *obj) {
         count++;
         break;
     case 18:
-        if (D_8009C62B & 0x10) {
+        if (g_EvilPigsDefeated & 0x10) {
             obj->parent = Text_CreateDefault(2, 0x5A, &pos);
             count++;
         } else {
@@ -883,7 +883,7 @@ s16 info2_SelectVariantInteraction(Obj *obj) {
         count++;
         break;
     case 22:
-        if (D_8009C62B & 0x10) {
+        if (g_EvilPigsDefeated & 0x10) {
             obj->parent = Text_CreateDefault(2, 0x5B, &pos);
         } else if (D_8009C13D == 255) {
             obj->parent = Text_CreateDefault(2, 0x4F, &pos);
@@ -906,17 +906,17 @@ void info2_TalkFaceAndRestoreA(Obj *obj) {
 
     switch (obj->substate2) {
     case 0: {
-        u16 *flags = &D_800A53C6;
+        u16 *flags = &g_PlayerDirFlags;
         s16 anim;
         /* Keep state 2 in s3 across the animation call so the lock pointer uses s4. */
         register s32 state __asm__("s3") = 2;
         u8 *lock;
 
-        D_800A539C = 1;
-        D_800A539D = state;
-        D_800A539E = 0;
-        D_800A5444 = 3;
-        lock = &D_8009BCA7;
+        g_PlayerState = 1;
+        g_PlayerSubstate = state;
+        g_PlayerSubstate2 = 0;
+        g_PlayerActionId = 3;
+        lock = &g_InputLocked;
         *lock = 1;
         *flags |= 8;
         obj->slopeAngle = obj->dirFlags;
@@ -930,12 +930,12 @@ void info2_TalkFaceAndRestoreA(Obj *obj) {
         obj->onFlaggedCell = state;
         obj->substate2++;
         if (!info2_SelectVariantInteraction(obj)) {
-            D_8009BCAA = 0;
+            g_EventLocked = 0;
             *lock = 0;
-            D_800A5444 = 0;
-            D_800A539C = 1;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_PlayerActionId = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             obj->state = 1;
             obj->substate = 0;
             obj->substate2 = 0;
@@ -946,12 +946,12 @@ void info2_TalkFaceAndRestoreA(Obj *obj) {
         Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            D_8009BCAA = 0;
-            D_8009BCA7 = 0;
-            D_800A5444 = 0;
-            D_800A539C = 1;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_EventLocked = 0;
+            g_InputLocked = 0;
+            g_PlayerActionId = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             goto finish;
         }
         break;
@@ -973,12 +973,12 @@ void info2_TalkFaceAndRestoreA(Obj *obj) {
         break;
     case 3:
         if (--obj->timer <= 0) {
-            D_8009BCAA = 0;
-            D_800A5444 = 0;
-            D_800A539C = 1;
-            D_800A539D = 0;
-            D_800A539E = 0;
-            D_8009BCA7 = 0;
+            g_EventLocked = 0;
+            g_PlayerActionId = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
+            g_InputLocked = 0;
         finish:
             obj->onFlaggedCell = 0;
             obj->scriptControl = 0;
@@ -1105,8 +1105,8 @@ void info2_CharUpdateA(Obj *obj) {
         Anim_Tick(obj);
         break;
     }
-    if (D_800A5403 != 0) {
-        if (D_800A5403 == *(u8 *)&obj->unkB6) {
+    if (g_PlayerBrightness != 0) {
+        if (g_PlayerBrightness == *(u8 *)&obj->unkB6) {
             obj->brightness = 0x80;
         } else {
             obj->brightness = 0;
@@ -1187,10 +1187,10 @@ void info2_CharInitTableFDDC4(Obj *obj) {
 }
 
 /* Probably sets full brightness if the object matches the selected
-   character (D_800A5403), otherwise darkens it; then finishes the task. */
+   character (g_PlayerBrightness), otherwise darkens it; then finishes the task. */
 void info2_CharSetSelectHighlightA(Obj *obj) {
-    if (D_800A5403 != 0) {
-        if (D_800A5403 == (u8)obj->unkB6) {
+    if (g_PlayerBrightness != 0) {
+        if (g_PlayerBrightness == (u8)obj->unkB6) {
             obj->brightness = 0x80;
         } else {
             obj->brightness = 0;
@@ -1228,8 +1228,8 @@ void info2_CharTaskSelectA(Obj *obj) {
         obj->state++;
         break;
     case 1:
-        if (D_800A5403 != 0) {
-            if (D_800A5403 == (u8)obj->unkB6) {
+        if (g_PlayerBrightness != 0) {
+            if (g_PlayerBrightness == (u8)obj->unkB6) {
                 obj->brightness = 0x80;
             } else {
                 obj->brightness = 0;

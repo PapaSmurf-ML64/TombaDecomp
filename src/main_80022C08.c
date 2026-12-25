@@ -236,11 +236,11 @@ void Obj_AssignAxisPointers(void) {
     Obj *player = &g_Player;
 
     if (!(sp_FadeTarget & 1)) {
-        D_800A53D8 = (s16 *)&player->x;
-        D_800A53DC = (s16 *)&player->z;
+        g_PlayerXRef = (s16 *)&player->x;
+        g_PlayerZRef = (s16 *)&player->z;
     } else {
-        D_800A53DC = (s16 *)&player->x;
-        D_800A53D8 = (s16 *)&player->z;
+        g_PlayerZRef = (s16 *)&player->x;
+        g_PlayerXRef = (s16 *)&player->z;
     }
     if (!(sp_FadeTarget & 1)) {
         s32 *x = (s32 *)&sp_ViewCam.h[6];
@@ -757,7 +757,7 @@ void Stage_LoadEntryCoords(u8 *data)
 {
     u16 *stage = &g_Stage;
     /* Read the adjacent stage and area pair, then reload stage after the stores. */
-    s16 *p = D_8007BF78[*(volatile u16 *)stage][stage[1]] + D_8009BCEA * 4;
+    s16 *p = D_8007BF78[*(volatile u16 *)stage][stage[1]] + g_AreaEntry * 4;
 
 #ifdef VERSION_JP
     *(s32 *)(data + 0xDC) = *p++ << 16;
@@ -817,12 +817,12 @@ void Player_SetEntryPosition(void) {
 
     player->active = 3;
     if (sp_CurThread->pad50[0x18]) {
-        D_8009C618 = 4;
+        g_PlayerControlMode = 4;
         if (*(u32 *)&g_Stage == 0x20000) {
-            D_8009BCEA = 2;
+            g_AreaEntry = 2;
         }
     }
-    p = D_8007BF78[g_Stage][g_Area] + D_8009BCEA * 4;
+    p = D_8007BF78[g_Stage][g_Area] + g_AreaEntry * 4;
     player->x.w = *p++ << 16;
     player->y.w = *p++ << 16;
     player->z.w = *p << 16;
@@ -844,7 +844,7 @@ void Player_SetEntryPosition(void) {
         marked = (u16 *)(base + 0x960);
         marked[area[0]] |= 1 << area[1];
     } while (0);
-    if (D_8009C618 == 3 || !D_8009C617) {
+    if (g_PlayerControlMode == 3 || !D_8009C617) {
         Stage_LoadEntryCoords((u8 *)player);
 #ifdef VERSION_JP
         player->x.h.i = *(s16 *)((u8 *)player + 0xDE);
@@ -919,7 +919,7 @@ void Camera_InitArea(void)
     }
 #endif
     p = D_8007BF78[g_Stage][g_Area];
-    p += D_8009BCEA * 4;
+    p += g_AreaEntry * 4;
     /* Other task states leave bias unset in the original. */
     switch (sp_CurThread->exitRequest) {
     case 1:
@@ -998,7 +998,7 @@ void Camera_InitArea(void)
     } else if (((s16 *)axis)[1] < *(s16 *)(cam + 0x2C)) {
         *axis = *(s16 *)(cam + 0x2C) << 16;
     }
-    if (D_8009C10A) {
+    if (g_TransitionActive) {
         *(s32 *)(cam + 0x20) = 4096;
         if (sp_FadeTarget & 1) {
             *(s32 *)(cam + 0x24) = -4096;
@@ -3771,9 +3771,9 @@ void Hud_Init(void) {
     D_800B07BC = 600;
     D_800B07BA = 0;
     D_800B0788 = D_1F8002D8;
-    D_800B07C2 = D_8009BCD8;
-    D_800B07C0 = D_8009BCD8;
-    D_800B07C4 = D_8009BCD8;
+    D_800B07C2 = g_HudHealth;
+    D_800B07C0 = g_HudHealth;
+    D_800B07C4 = g_HudHealth;
     if (D_8009C3E7 == 0) {
         D_800B078C = D_800121A8;
     } else {
@@ -3832,8 +3832,8 @@ void Hud_UpdateGauges(u8 *p)
         if (D_8009BCD4 != *(s32 *)(p + 0x44)) {
             *(s32 *)(p + 0x44) = D_8009BCD4;
         }
-        if (D_8009BCD8 != *(s16 *)(p + 0x50)) {
-            *(s16 *)(p + 0x50) = D_8009BCD8;
+        if (g_HudHealth != *(s16 *)(p + 0x50)) {
+            *(s16 *)(p + 0x50) = g_HudHealth;
             *(s16 *)(p + 0x4E) = 6;
             if (!*(s16 *)(p + 0x4A)) {
                 (*(s16 *)(p + 0x4A))++;
@@ -3845,7 +3845,7 @@ void Hud_UpdateGauges(u8 *p)
         case 0:
             if (--*(s16 *)(p + 0x4C) <= 0) {
                 *(s16 *)(p + 0x4C) = 0;
-                if (D_8009BCD9 - 1 < D_8009BCD8) {
+                if (g_MaxHealth - 1 < g_HudHealth) {
                     *(s16 *)(p + 0x48) = 0;
                 }
             }
@@ -3885,19 +3885,19 @@ void Hud_UpdateGauges(u8 *p)
 #define ITEM_COUNT (D_8009C104 - 4)
 #define ITEM_GAUGE D_8009C104
 #else
-#define ITEM_COUNT (&D_8009BCF8 + 0x408)
-#define ITEM_GAUGE (&D_8009BCF8 + 0x40C)
+#define ITEM_COUNT (&g_PlayerOutfit + 0x408)
+#define ITEM_GAUGE (&g_PlayerOutfit + 0x40C)
 #endif
         for (i = 0; i < 3; i++) {
 #ifndef VERSION_JP
-            u8 *item = &D_8009BCF8;
+            u8 *item = &g_PlayerOutfit;
 #endif
             u8 *mode = &D_800A5464;
 
 #ifdef VERSION_JP
-            if (D_8009C40C[D_8007C280[i]] && D_8009BCF8 == D_8007C288[i]) {
+            if (g_InventoryCounts[D_8007C280[i]] && g_PlayerOutfit == D_8007C288[i]) {
 #else
-            if (D_8009C40C[D_8007C280[i]] && *item == D_8007C288[i]) {
+            if (g_InventoryCounts[D_8007C280[i]] && *item == D_8007C288[i]) {
 #endif
                 switch (*mode) {
                 case 0:
@@ -3908,9 +3908,9 @@ void Hud_UpdateGauges(u8 *p)
                             *mode = 1;
                             ITEM_GAUGE[i] = 60;
 #else
-                        if (++(&D_8009BCF8)[0x40F] >= 60) {
+                        if (++(&g_PlayerOutfit)[0x40F] >= 60) {
                             *mode = 1;
-                            (&D_8009BCF8)[0x40F] = 60;
+                            (&g_PlayerOutfit)[0x40F] = 60;
 #endif
                             CHARGE[i] = 0;
                             FLASH_FRAME[i] = 1;
@@ -3927,7 +3927,7 @@ void Hud_UpdateGauges(u8 *p)
 #ifdef VERSION_JP
                     ITEM_GAUGE[i] = 0;
 #else
-                    (&D_8009BCF8)[0x40F] = 0;
+                    (&g_PlayerOutfit)[0x40F] = 0;
 #endif
                     break;
                 case 3:
@@ -4051,29 +4051,29 @@ s32 Inventory_Add(s32 id, s32 amount, s32 mode) {
     s32 i;
 
     for (i = 0; D_8007C2B8[i][0] != 255; i++) {
-        if (D_8007C2B8[i][0] == id && D_8007C2B8[i][1] <= D_8009C40C[id]) {
-            return D_8009C40C[id];
+        if (D_8007C2B8[i][0] == id && D_8007C2B8[i][1] <= g_InventoryCounts[id]) {
+            return g_InventoryCounts[id];
         }
     }
     if (mode) {
         Text_AllocObject(id, 0);
     }
-    for (i = 0; i < D_8009C60C; i++) {
+    for (i = 0; i < g_InventoryTotal; i++) {
         if (D_8009C50C[i] == id) {
-            D_8009C40C[id] += amount;
+            g_InventoryCounts[id] += amount;
             Sound_PlayGetChannel(10);
-            return D_8009C40C[id];
+            return g_InventoryCounts[id];
         }
     }
-    for (i = D_8009C60C - 1; i >= 0; i--) {
+    for (i = g_InventoryTotal - 1; i >= 0; i--) {
         D_8009C50C[i + 1] = D_8009C50C[i];
     }
     D_8009C50C[0] = id;
-    D_8009C40C[id] = amount;
-    D_8009C60C++;
+    g_InventoryCounts[id] = amount;
+    g_InventoryTotal++;
     Sound_PlayGetChannel(10);
     D_8009C60E |= 0x8000;
-    return D_8009C40C[id];
+    return g_InventoryCounts[id];
 }
 
 
@@ -4083,7 +4083,7 @@ s32 Inventory_Remove(s32 id, s32 amount)
     s32 i;
     /* Keep the shift loop's count pointer separate from the final decrement.
        An inline removal helper also changes the loop index register. */
-    register u16 *count __asm__("v1") = &D_8009C60C;
+    register u16 *count __asm__("v1") = &g_InventoryTotal;
     u16 *itemCount;
 
     i = 0;
@@ -4093,7 +4093,7 @@ s32 Inventory_Remove(s32 id, s32 amount)
         if (D_8009C50C[i] == id) {
             count = itemCount;
             if (amount == -1) {
-                D_8009C40C[id] = 0;
+                g_InventoryCounts[id] = 0;
                 while (i < *count - 1) {
                     D_8009C50C[i] = D_8009C50C[i + 1];
                     i++;
@@ -4101,9 +4101,9 @@ s32 Inventory_Remove(s32 id, s32 amount)
                 (*itemCount)--;
                 return 0;
             }
-            D_8009C40C[id] -= amount;
-            if (D_8009C40C[id] == 0) {
-                D_8009C40C[id] = 0;
+            g_InventoryCounts[id] -= amount;
+            if (g_InventoryCounts[id] == 0) {
+                g_InventoryCounts[id] = 0;
                 while (i < *count - 1) {
                     D_8009C50C[i] = D_8009C50C[i + 1];
                     i++;
@@ -4111,10 +4111,10 @@ s32 Inventory_Remove(s32 id, s32 amount)
                 (*itemCount)--;
                 return 0;
             }
-            return D_8009C40C[id];
+            return g_InventoryCounts[id];
         }
         i++;
-    } while (i < D_8009C60C);
+    } while (i < g_InventoryTotal);
     return -1;
 }
 
@@ -4122,37 +4122,37 @@ s32 Inventory_Remove(s32 id, s32 amount)
 u8 Health_Refill(void) {
 #ifdef VERSION_JP
     if (D_8009C3E7 == 0) {
-        if (D_8009BCD9 < 8) {
-            D_8009BCD8 = D_800A5432 = g_PlayerHealth = ++D_8009BCD9;
+        if (g_MaxHealth < 8) {
+            g_HudHealth = D_800A5432 = g_PlayerHealth = ++g_MaxHealth;
         } else {
             g_MaxHealthStep++;
         }
-    } else if (D_8009BCD9 < 16) {
-        D_8009BCD8 = D_800A5432 = g_PlayerHealth = ++D_8009BCD9;
+    } else if (g_MaxHealth < 16) {
+        g_HudHealth = D_800A5432 = g_PlayerHealth = ++g_MaxHealth;
     }
-    return D_8009BCD9;
+    return g_MaxHealth;
 #else
     u8 value;
 
     if (D_8009C3E7 == 0) {
-        if (D_8009BCD9 < 8) {
-            D_8009BCD9++;
+        if (g_MaxHealth < 8) {
+            g_MaxHealth++;
         } else {
             g_MaxHealthStep++;
         }
-    } else if (D_8009BCD9 < 16) {
-        D_8009BCD9++;
+    } else if (g_MaxHealth < 16) {
+        g_MaxHealth++;
     }
-    value = D_8009BCD9;
-    D_8009BCD8 = D_800A5432 = g_PlayerHealth = value;
+    value = g_MaxHealth;
+    g_HudHealth = D_800A5432 = g_PlayerHealth = value;
     return value;
 #endif
 }
 
-/* Add g_MaxHealthStep to a counter (capped at 16), play sound 10 and mirror the value; returns D_8009BCD8. */
+/* Add g_MaxHealthStep to a counter (capped at 16), play sound 10 and mirror the value; returns g_HudHealth. */
 u8 Health_RaiseMax(void)
 {
-    u8 *lv = &D_8009BCD9;
+    u8 *lv = &g_MaxHealth;
     if (*lv < 16) {
         *lv += g_MaxHealthStep;
         if (*lv > 16) *lv = 16;
@@ -4162,29 +4162,29 @@ u8 Health_RaiseMax(void)
             u32 v = *lv;
             g_PlayerHealth = v;
             D_800A5432 = v;
-            D_8009BCD8 = v;
+            g_HudHealth = v;
         }
     }
     D_8009C3E7 = 1;
     D_800B078C = D_800121C8;
-    return D_8009BCD8;
+    return g_HudHealth;
 }
 
 /* Try to start an event with param b/c; returns 1 if started. */
 s32 Event_TryStart(u8 *o, u8 b, s32 c)
 {
-    u8 *flag = &D_8009C10A;
+    u8 *flag = &g_TransitionActive;
     *flag = 0;
 #ifdef VERSION_EU
     if (g_GameState.unk0) {
         return 0;
     }
 #endif
-    if (D_8009C618 != 3 && D_8009BCDD != 2) {
-        D_8009C618 = 0;
+    if (g_PlayerControlMode != 3 && D_8009BCDD != 2) {
+        g_PlayerControlMode = 0;
         o[3] = b;
         o[5]++;
-        D_8009BCEA = c & 0xFF;
+        g_AreaEntry = c & 0xFF;
         *flag = 1;
         return 1;
     }
@@ -4194,10 +4194,10 @@ s32 Event_TryStart(u8 *o, u8 b, s32 c)
 /* Update D_800A38B8 if active. */
 void Camera_UpdateWorkIfActive(void) { u8 *p = D_800A38B8; if (*p) Camera_UpdateController(p); }
 
-/* Move D_800A53D8->unk2 toward target by 3; returns 1 when reached. */
+/* Move g_PlayerXRef->unk2 toward target by 3; returns 1 when reached. */
 s32 Player_ApproachAxisBy3(s16 target)
 {
-    Unk53DC *o = (Unk53DC *)D_800A53D8;
+    Unk53DC *o = (Unk53DC *)g_PlayerXRef;
     u16 cur = o->unk2;
     s16 d = cur - target + 3;
     if ((u16)d >= 7) {
@@ -4388,7 +4388,7 @@ void Player_ClampToRefObj(u8 *o) {
         s16 cx;
         s16 *q;
         cx = *(s16 *)(*(u8 **)(o + 0x34) + 2);
-        q = D_800A53D8;
+        q = g_PlayerXRef;
         v = cx - 0x90;
         if (q[1] < v) {
             q[1] = v;
@@ -4423,7 +4423,7 @@ void Player_ClampToRefObj(u8 *o) {
 }
 
 /* Copy the high halfword of the player coordinate into the object position buffer. */
-void Obj_CopyPlayerCoordHi(u8 *a) { (*(Unk53DC **)(a + 0x38))->unk2 = ((Unk53DC *)D_800A53DC)->unk2; }
+void Obj_CopyPlayerCoordHi(u8 *a) { (*(Unk53DC **)(a + 0x38))->unk2 = ((Unk53DC *)g_PlayerZRef)->unk2; }
 
 
 /* Clamp the tracked position and limit horizontal overshoot to 150 pixels. */
@@ -4434,22 +4434,22 @@ void Camera_ClampTrackedPos(Obj *obj)
 
     if (D_8009BCA1) return;
 
-    *(s32 *)obj->originY = *(s32 *)D_800A53D8;
+    *(s32 *)obj->originY = *(s32 *)g_PlayerXRef;
     player = &g_Player;
     x = (s32 *)obj->originY;
     if (((Fix32 *)x)->h.i > (s16)obj->dirFlags) {
         *x = (s16)obj->dirFlags << 16;
-        if (D_8009C618 != 3 && D_800A53D8[1] > (s16)obj->dirFlags + 150) {
-            D_800A53D8[1] = (s16)obj->dirFlags + 150;
+        if (g_PlayerControlMode != 3 && g_PlayerXRef[1] > (s16)obj->dirFlags + 150) {
+            g_PlayerXRef[1] = (s16)obj->dirFlags + 150;
         }
     } else if (((Fix32 *)x)->h.i < (s16)obj->animTimer) {
         *x = (s16)obj->animTimer << 16;
-        if (D_8009C618 != 3 && D_800A53D8[1] < (s16)obj->animTimer - 150) {
-            D_800A53D8[1] = (s16)obj->animTimer - 150;
+        if (g_PlayerControlMode != 3 && g_PlayerXRef[1] < (s16)obj->animTimer - 150) {
+            g_PlayerXRef[1] = (s16)obj->animTimer - 150;
         }
     }
 
-    if (D_8009C618 < 3) {
+    if (g_PlayerControlMode < 3) {
         s32 *y = &sp_CamPosY32;
         *y = player->y.w;
         if (sp_CamPosY > ((s16 *)&obj->originX)[1]) {
@@ -4469,7 +4469,7 @@ void Camera_TrackPlayerY(u8 *data) {
     s32 bias, height;
     u8 negative;
 
-    if (D_8009C618 >= 3) {
+    if (g_PlayerControlMode >= 3) {
         return;
     }
     negative = 0;
@@ -4609,12 +4609,12 @@ void Camera_TrackPlayerY(u8 *data) {
 void Camera_TrackPlayerX(u8 *data) {
     Obj *obj = (Obj *)data;
     Obj *player = &g_Player;
-    u16 facing = D_800A53C6 & 1;
+    u16 facing = g_PlayerDirFlags & 1;
     s32 origin = *(s32 *)obj->originY - (16 << 16);
     s32 delta, x;
     u8 left;
 
-    if (D_800A5434) {
+    if (g_PlayerGroundState) {
         facing = *(u16 *)obj->pad58;
     }
     *(u16 *)obj->pad58 = facing;
@@ -4624,7 +4624,7 @@ void Camera_TrackPlayerX(u8 *data) {
     if (D_800A5436 == 3) {
         x = player->originX << 16;
     } else {
-        x = *(s32 *)D_800A53D8;
+        x = *(s32 *)g_PlayerXRef;
     }
     delta = x - origin;
     left = delta < 0;
@@ -5046,7 +5046,7 @@ void Camera_LookDown(u8 *obj) {
 
 /* Follow vertical input when allowed or relax the offset toward zero. */
 void Camera_UpdateVerticalLook(u8 *obj, s32 force) {
-    if (D_800A5434) {
+    if (g_PlayerGroundState) {
         s16 v = sp_CamRotY;
 
         if (!v) {

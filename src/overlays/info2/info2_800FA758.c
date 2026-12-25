@@ -44,8 +44,8 @@ extern u8 *D_1F800394;
 extern u16 LoadClut(void *clut, s32 x, s32 y);
 extern void info2_MapCopyLayer(s32 layer, u8 *buf);
 extern u8 *D_800FDCB4;
-extern u8 sp_ContactFlag, D_800A5401;
-extern s16 *D_800A53BC;
+extern u8 sp_ContactFlag, g_PlayerHitFlag;
+extern s16 *g_PlayerAnim;
 extern s16 D_800FDBDC[][4];
 extern Obj **sp_ObjList2;
 extern s16 D_800FDCF4[][4], D_800FDD44[];
@@ -94,7 +94,7 @@ extern u8 D_8009C1BE;
 extern STypeAttr D_800FE054[];
 extern u8 D_8009C141;
 extern Obj *D_8009E66C;
-extern u8 D_8009BCA6;
+extern u8 g_HudHidden;
 
 /* Source file of the info2 overlay whose rodata starts at 0x800E7D44 (jtbl_800E7D44).
  * The text boundary is provisional: the file starts after info2_DialogueThreeSpeakers, at or
@@ -113,13 +113,13 @@ void info2_DialogueMoveUpRight(Obj *obj) {
         second->substate = 2;
         second->substate2 = 0;
         obj->substate2 = 2;
-        D_800A539D = 4;
-        D_800A539E = 0;
+        g_PlayerSubstate = 4;
+        g_PlayerSubstate2 = 0;
         pos = *(SPos *)&first->x;
         first->parent = Text_CreateDefault(2, 5, &pos);
         info2_SetDirAnimRememberA(first, 8, 0);
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
         break;
     case 2:
         if (first->parent->state == 2) {
@@ -191,12 +191,12 @@ void info2_DialogueMoveUpRight(Obj *obj) {
         }
         break;
     case 9:
-        D_8009BCA7 = 0;
-        D_8009BCA6 = 0;
-        D_8009BCAA = 0;
-        D_800A5444 = 0;
-        D_800A539D = 1;
-        D_800A539E = 0;
+        g_InputLocked = 0;
+        g_HudHidden = 0;
+        g_EventLocked = 0;
+        g_PlayerActionId = 0;
+        g_PlayerSubstate = 1;
+        g_PlayerSubstate2 = 0;
         obj->substate = 0;
         obj->substate2 = 0;
         break;
@@ -284,10 +284,10 @@ void info2_SceneStepC310Alt(Obj *obj) {
     case 0:
         speaker->substate = 2;
         speaker->substate2 = 0;
-        D_800A539D = 2;
-        D_800A539E = 0;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
+        g_PlayerSubstate = 2;
+        g_PlayerSubstate2 = 0;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
         speaker->parent = Text_CreateDefault(2, 1, &pos);
         info2_SetDirAnimRememberA(speaker, 8, 0);
         obj->substate2++;
@@ -312,12 +312,12 @@ void info2_SceneStepC310Alt(Obj *obj) {
         info2_SetDirAnimRememberA(speaker, 0, 0);
         speaker->substate = 0;
         speaker->substate2 = 0;
-        D_8009BCA7 = 0;
-        D_8009BCA6 = 0;
-        D_8009BCAA = 0;
-        D_800A5444 = 0;
-        D_800A539D = 1;
-        D_800A539E = 0;
+        g_InputLocked = 0;
+        g_HudHidden = 0;
+        g_EventLocked = 0;
+        g_PlayerActionId = 0;
+        g_PlayerSubstate = 1;
+        g_PlayerSubstate2 = 0;
         obj->substate = 0;
         obj->substate2 = 0;
         break;
@@ -532,10 +532,10 @@ void info2_TwoSpeakerDialogue(Obj *obj) {
         obj->clut = 60;
         pos = *(SPos *)&first->x;
         obj->substate2++;
-        D_800A539D = 2;
-        D_800A539E = 0;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
+        g_PlayerSubstate = 2;
+        g_PlayerSubstate2 = 0;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
         break;
     case 1:
         if (--obj->clut == 0) {
@@ -597,13 +597,13 @@ void info2_TwoSpeakerDialogue(Obj *obj) {
         }
         break;
     case 7:
-        D_8009BCA7 = 0;
-        D_8009BCA6 = 0;
-        D_8009BCAA = 0;
-        D_800A5444 = 0;
-        D_800A539C = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_InputLocked = 0;
+        g_HudHidden = 0;
+        g_EventLocked = 0;
+        g_PlayerActionId = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         obj->substate = 0;
         obj->substate2 = 0;
         break;
@@ -626,10 +626,10 @@ void info2_RunDialogue(Obj *obj) {
         speaker->parent = Text_CreateDefault(2, 6, &pos);
         info2_SetDirAnimRememberB(speaker, 8, 0);
         obj->substate2 = 1;
-        D_800A539D = 2;
-        D_800A539E = 0;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
+        g_PlayerSubstate = 2;
+        g_PlayerSubstate2 = 0;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
         break;
     }
     case 1: {
@@ -647,13 +647,13 @@ void info2_RunDialogue(Obj *obj) {
         break;
     }
     case 2:
-        D_8009BCA7 = 0;
-        D_8009BCA6 = 0;
-        D_8009BCAA = 0;
-        D_800A5444 = 0;
-        D_800A539C = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_InputLocked = 0;
+        g_HudHidden = 0;
+        g_EventLocked = 0;
+        g_PlayerActionId = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         obj->substate = 0;
         obj->substate2 = 0;
         break;
@@ -668,27 +668,27 @@ void info2_WalkOntoMovingObj(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        D_8009BCA7 = 1;
-        D_8009BCA6 = 1;
+        g_InputLocked = 1;
+        g_HudHidden = 1;
         obj->substate2++;
         switch (*(u16 *)&obj->anim & 3) {
         case 0:
-            D_800A53C6 = 0;
+            g_PlayerDirFlags = 0;
             break;
         case 1:
-            D_800A53C6 = 6;
+            g_PlayerDirFlags = 6;
             break;
         case 2:
-            D_800A53C6 = 4;
+            g_PlayerDirFlags = 4;
             break;
         }
-        D_800A539C = 4;
-        D_800A539D = 2;
-        D_800A539E = 0;
+        g_PlayerState = 4;
+        g_PlayerSubstate = 2;
+        g_PlayerSubstate2 = 0;
         break;
     case 1:
-        D_800A539D = 1;
-        D_800A539E = 0;
+        g_PlayerSubstate = 1;
+        g_PlayerSubstate2 = 0;
         D_8009C30A[index] = *(u16 *)&obj->anim & 3;
         obj->substate3 = 0;
         obj->substate2++;
@@ -703,20 +703,20 @@ void info2_WalkOntoMovingObj(Obj *obj) {
         case 0:
             switch (*(u16 *)&obj->anim & 3) {
             case 0:
-                D_800A53C6 = 0;
+                g_PlayerDirFlags = 0;
                 ((u16 *)&obj->anim)[1] = 14;
                 break;
             case 1:
-                D_800A53C6 = 6;
+                g_PlayerDirFlags = 6;
                 ((u16 *)&obj->anim)[1] = 10;
                 break;
             case 2:
-                D_800A53C6 = 4;
+                g_PlayerDirFlags = 4;
                 ((u16 *)&obj->anim)[1] = 14;
                 break;
             }
-            D_800A539D = 2;
-            D_800A539E = 0;
+            g_PlayerSubstate = 2;
+            g_PlayerSubstate2 = 0;
             obj->substate3++;
             break;
         case 1:
@@ -742,8 +742,8 @@ void info2_WalkOntoMovingObj(Obj *obj) {
         }
         break;
     case 4:
-        D_800A539D = 1;
-        D_800A539E = 0;
+        g_PlayerSubstate = 1;
+        g_PlayerSubstate2 = 0;
         switch (*(u16 *)&obj->anim & 3) {
         /* Separate end stops preserve the three-way dispatch. */
         case 0:
@@ -771,20 +771,20 @@ void info2_WalkOntoMovingObj(Obj *obj) {
         case 0:
             switch (D_8009C307[index] & 3) {
             case 0:
-                D_800A53C6 = 4;
+                g_PlayerDirFlags = 4;
                 ((u16 *)&obj->anim)[1] = 30;
                 break;
             case 1:
-                D_800A53C6 = 2;
+                g_PlayerDirFlags = 2;
                 ((u16 *)&obj->anim)[1] = 18;
                 break;
             case 2:
-                D_800A53C6 = 0;
+                g_PlayerDirFlags = 0;
                 ((u16 *)&obj->anim)[1] = 30;
                 break;
             }
-            D_800A539D = 2;
-            D_800A539E = 0;
+            g_PlayerSubstate = 2;
+            g_PlayerSubstate2 = 0;
             obj->substate3++;
             break;
         case 1:
@@ -812,28 +812,28 @@ void info2_WalkOntoMovingObj(Obj *obj) {
     case 7:
         switch (D_8009C307[index] & 3) {
         case 0:
-            D_800A53C6 = 4;
+            g_PlayerDirFlags = 4;
             break;
         case 1:
-            D_800A53C6 = 2;
+            g_PlayerDirFlags = 2;
             break;
         case 2:
-            D_800A53C6 = 0;
+            g_PlayerDirFlags = 0;
             break;
         }
-        D_800A539D = 1;
-        D_800A539E = 0;
+        g_PlayerSubstate = 1;
+        g_PlayerSubstate2 = 0;
         obj->substate2++;
         break;
     case 8:
         D_8009C307[index] &= ~0x40;
         g_Player.active = 3;
-        D_8009BCA7 = 0;
-        D_8009BCA6 = 0;
-        D_800A5444 = 0;
-        D_800A539C = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_InputLocked = 0;
+        g_HudHidden = 0;
+        g_PlayerActionId = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         obj->substate = 0;
         break;
     }
@@ -891,15 +891,15 @@ void info2_ScriptedWalkUp84(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
         g_PlayerX = 116;
         g_PlayerY = 426;
-        D_800A53C6 = 2;
-        D_800A5399 = 0;
-        D_800A539C = 4;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerDirFlags = 2;
+        g_PlayerInView = 0;
+        g_PlayerState = 4;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         next = 2;
         if (D_8009C309) {
             next = 1;
@@ -912,15 +912,15 @@ void info2_ScriptedWalkUp84(Obj *obj) {
             s16 *y = &g_PlayerY;
             (*y)--;
             if (obj->clut >= 11) {
-                D_800A5399 = 0;
+                g_PlayerInView = 0;
             }
         } else {
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
-            D_800A5399 = 1;
-            D_800A539C = 1;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
+            g_PlayerInView = 1;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             obj->substate = 0;
             obj->substate2 = 0;
         }
@@ -933,16 +933,16 @@ void info2_ScriptedWalkUp84(Obj *obj) {
                 D_8009C309 = 1;
             }
             if (obj->clut >= 11) {
-                D_800A5399 = 0;
+                g_PlayerInView = 0;
             }
         } else {
             D_8009C309 = 2;
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
-            D_800A5399 = 1;
-            D_800A539C = 1;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
+            g_PlayerInView = 1;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             obj->substate = 0;
             obj->substate2 = 0;
         }
@@ -1050,15 +1050,15 @@ void info2_EventTimedPlayerMove(Obj *obj) {
     case 0: {
         u8 state;
 
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
         g_PlayerX = 0x120;
         g_PlayerY = 0x110;
-        D_800A53C6 = 6;
-        D_800A5399 = 0;
-        D_800A539C = 4;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerDirFlags = 6;
+        g_PlayerInView = 0;
+        g_PlayerState = 4;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         state = obj->substate2;
         obj->clut = 0x91;
         obj->substate2 = state + 1;
@@ -1081,15 +1081,15 @@ void info2_EventTimedPlayerMove(Obj *obj) {
                 ++*y;
             }
             if ((s16)obj->clut >= 11) {
-                D_800A5399 = 0;
+                g_PlayerInView = 0;
             }
         } else {
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
-            D_800A5399 = 1;
-            D_800A539C = 1;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
+            g_PlayerInView = 1;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             obj->substate = 0;
             obj->substate2 = 0;
         }
@@ -1112,10 +1112,10 @@ void info2_EventTriggerStep(Obj *obj) {
         actor->parent = Text_CreateDefault(2, 7, &pos);
         info2_SetDirAnimRememberB(actor, 8, 0);
         obj->substate2++;
-        D_800A539D = 2;
-        D_800A539E = 0;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
+        g_PlayerSubstate = 2;
+        g_PlayerSubstate2 = 0;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
         break;
     case 1:
         helper = actor->parent;
@@ -1146,13 +1146,13 @@ void info2_EventTriggerStep(Obj *obj) {
         }
         break;
     case 4:
-        D_8009BCA7 = 0;
-        D_8009BCA6 = 0;
-        D_8009BCAA = 0;
-        D_800A5444 = 0;
-        D_800A539C = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_InputLocked = 0;
+        g_HudHidden = 0;
+        g_EventLocked = 0;
+        g_PlayerActionId = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         obj->substate = 0;
         obj->substate2 = 0;
         break;
@@ -1167,7 +1167,7 @@ void info2_CheckSevenTriggerPoints(Obj *obj);
    current stage/area. */
 void info2_PickNextSubstate(Obj *obj) {
     obj->substate2 = 0;
-    if (D_800A5403 == 4 && D_8009C113 == 0) {
+    if (g_PlayerBrightness == 4 && D_8009C113 == 0) {
         obj->substate++;
     } else if (D_8009C306 == 1) {
         obj->substate = 2;
@@ -1175,7 +1175,7 @@ void info2_PickNextSubstate(Obj *obj) {
         info2_CheckSevenTriggerPoints(obj);
     }
     if (g_GameState.unk8 == 1) {
-        if (D_800A5403 == 5 && g_GameState.unk9 == 0x3D) {
+        if (g_PlayerBrightness == 5 && g_GameState.unk9 == 0x3D) {
             obj->substate = 4;
         }
     } else {
@@ -1576,13 +1576,13 @@ void info2_TwoMsgFadeScene(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        if (D_8009BCA2) {
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
-            D_800A53C6 = 6;
-            D_800A539C = 4;
-            D_800A539D = 3;
-            D_800A539E = 0;
+        if (g_GameplayActive) {
+            g_InputLocked = 1;
+            g_EventLocked = 1;
+            g_PlayerDirFlags = 6;
+            g_PlayerState = 4;
+            g_PlayerSubstate = 3;
+            g_PlayerSubstate2 = 0;
             first->substate = 2;
             first->substate2 = 0;
             last->substate = 2;
@@ -1621,10 +1621,10 @@ void info2_TwoMsgFadeScene(Obj *obj) {
         first->y.h.i += 2;
         if (--obj->clut <= 0) {
             first->state = 3;
-            D_800A53C6 = 2;
-            D_800A539C = 4;
-            D_800A539D = 3;
-            D_800A539E = 0;
+            g_PlayerDirFlags = 2;
+            g_PlayerState = 4;
+            g_PlayerSubstate = 3;
+            g_PlayerSubstate2 = 0;
             obj->substate2++;
         }
         break;
@@ -1679,13 +1679,13 @@ void info2_TwoMsgFadeScene(Obj *obj) {
         break;
     case 11:
         if (--obj->clut <= 0) {
-            D_800A53C6 = 2;
+            g_PlayerDirFlags = 2;
             D_8009BCA4 = 0;
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
-            D_800A539C = 1;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             obj->state = 1;
             obj->substate = 0;
             obj->substate2 = 0;
@@ -1712,11 +1712,11 @@ void info2_AreaSceneDispatchF(Obj *obj) {
     switch (obj->substate) {
     case 0:
         if (D_8009C33F != 0) {
-            if ((u32)(D_8009BCA9 - 30) < 2 && D_8009C15E != 0xFF) {
+            if ((u32)(g_ActiveItemId - 30) < 2 && D_8009C15E != 0xFF) {
                 obj->substate = 1;
             }
             D_8009C33F = 0;
-            D_8009BCA8 = 0;
+            g_ItemUseActive = 0;
         } else if (D_8009C1BE != 0xFF && D_8009C337 != 0) {
             obj->substate = 4;
         }
@@ -1724,11 +1724,11 @@ void info2_AreaSceneDispatchF(Obj *obj) {
     case 1:
         pos = *(SPos *)&g_Player.x;
         dir = 3;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
-        D_800A539C = 4;
-        D_800A539D = 3;
-        D_800A539E = 0;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
+        g_PlayerState = 4;
+        g_PlayerSubstate = 3;
+        g_PlayerSubstate2 = 0;
         speaker->substate = 2;
         speaker->substate2 = 0;
         if (g_PlayerY < speaker->y.h.i) {
@@ -1757,13 +1757,13 @@ void info2_AreaSceneDispatchF(Obj *obj) {
             }
             speaker->dirFlags = dir;
             info2_SetDirAnimIfChangedB(speaker, 0, 0);
-            D_8009BCA8 = 0;
-            D_8009BCAA = 0;
-            D_8009BCA7 = 0;
-            D_800A5444 = 0;
-            D_800A539C = 1;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_ItemUseActive = 0;
+            g_EventLocked = 0;
+            g_InputLocked = 0;
+            g_PlayerActionId = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             speaker->state = 1;
             speaker->substate = 0;
             obj->substate = 0;

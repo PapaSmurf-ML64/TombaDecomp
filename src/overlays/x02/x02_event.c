@@ -16,12 +16,12 @@ void x02_AreaFade(Obj *obj) {
         /* Separate writes here avoid keeping the mode address across the color copy. */
         D_8009BCDD = 1;
         D_8009BCDE = 0;
-        D_8009D6DD = r;
-        D_8009D6DE = g;
-        D_8009D6DF = b;
-        D_8009E3ED = r;
-        D_8009E3EE = g;
-        D_8009E3EF = b;
+        g_BgColorR0 = r;
+        g_BgColorG0 = g;
+        g_BgColorB0 = b;
+        g_BgColorR1 = r;
+        g_BgColorG1 = g;
+        g_BgColorB1 = b;
         obj->state++;
         switch (D_8009C1BF) {
         case 1:
@@ -53,12 +53,12 @@ void x02_AreaFade(Obj *obj) {
         if ((D_8009BCDE -= 8) == 0) {
             g_GameState.unk3D = 1;
             obj->state++;
-            D_8009D6DD = 0;
-            D_8009D6DE = 0;
-            D_8009D6DF = 0;
-            D_8009E3ED = 0;
-            D_8009E3EE = 0;
-            D_8009E3EF = 0;
+            g_BgColorR0 = 0;
+            g_BgColorG0 = 0;
+            g_BgColorB0 = 0;
+            g_BgColorR1 = 0;
+            g_BgColorG1 = 0;
+            g_BgColorB1 = 0;
         }
         break;
     case 4:
@@ -120,16 +120,16 @@ void x02_LockPlayerCtrlProgEvent(Obj *obj) {
     case 0: {
         u8 progress;
 
-        if (!D_8009BCA2) {
+        if (!g_GameplayActive) {
             break;
         }
         progress = D_8009C133;
         if (!progress || progress == 0xFF || (u32)g_GameState.unk34 < D_8009BCF4) {
             break;
         }
-        D_8009BCA7 = 1;
+        g_InputLocked = 1;
         g_GameState.eventLock = 1;
-        D_8009C618 = 2;
+        g_PlayerControlMode = 2;
         g_Player.state = 5;
         g_Player.substate = 0;
         g_Player.substate2 = 0;
@@ -145,7 +145,7 @@ void x02_LockPlayerCtrlProgEvent(Obj *obj) {
         if (--obj->clut <= 0) {
             u16 layer;
 
-            D_8009BCA7 = 0;
+            g_InputLocked = 0;
             g_GameState.eventLock = 0;
             D_800A544A = 0;
             layer = *(u16 *)((u8 *)obj + 0x24);
@@ -248,7 +248,7 @@ void x02_SpawnThreeObjGroupsAdjust(Obj *parent) {
             obj->onFlaggedCell = 0;
             g_ScriptObjSlots[i] = obj;
             obj->parent = parent;
-            if (i == 0 && D_8009C62B != 0x7F) {
+            if (i == 0 && g_EvilPigsDefeated != 0x7F) {
                 obj->state = 2;
             }
         }
@@ -290,17 +290,17 @@ void x02_SpawnThreeObjGroupsAdjust(Obj *parent) {
                 obj->parent = parent;
                 switch (i) {
                 case 0:
-                    if (!(D_8009C62B & 1)) {
+                    if (!(g_EvilPigsDefeated & 1)) {
                         obj->y.h.i -= 240;
                     }
                     break;
                 case 1:
-                    if (!(D_8009C62B & 2)) {
+                    if (!(g_EvilPigsDefeated & 2)) {
                         obj->y.h.i -= 300;
                     }
                     break;
                 case 2:
-                    if (!(D_8009C62B & 4)) {
+                    if (!(g_EvilPigsDefeated & 4)) {
 #ifdef VERSION_EU
                         obj->y.h.i -= 320;
 #else
@@ -309,12 +309,12 @@ void x02_SpawnThreeObjGroupsAdjust(Obj *parent) {
                     }
                     break;
                 case 3:
-                    if (!(D_8009C62B & 8)) {
+                    if (!(g_EvilPigsDefeated & 8)) {
                         obj->y.h.i -= 300;
                     }
                     break;
                 case 4:
-                    if (!(D_8009C62B & 16)) {
+                    if (!(g_EvilPigsDefeated & 16)) {
 #ifdef VERSION_EU
                         obj->y.h.i -= 320;
 #else
@@ -323,12 +323,12 @@ void x02_SpawnThreeObjGroupsAdjust(Obj *parent) {
                     }
                     break;
                 case 5:
-                    if (!(D_8009C62B & 64)) {
+                    if (!(g_EvilPigsDefeated & 64)) {
                         obj->y.h.i -= 300;
                     }
                     break;
                 case 6:
-                    if (!(D_8009C62B & 32)) {
+                    if (!(g_EvilPigsDefeated & 32)) {
                         obj->y.h.i -= 300;
                     }
                     break;

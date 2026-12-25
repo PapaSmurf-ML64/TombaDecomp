@@ -109,10 +109,10 @@ extern u8 D_8009C497;
 void x16_AdvanceEventPlayerInRange(Obj *obj) {
     u8 state;
 
-    if (D_8009C16D == 0xFF || (u32)((u16)D_800A53D8[1] - 0x82) >= 0x28 || g_PlayerY != -0x3D) {
+    if (D_8009C16D == 0xFF || (u32)((u16)g_PlayerXRef[1] - 0x82) >= 0x28 || g_PlayerY != -0x3D) {
         return;
     }
-    if (D_8009BCA8 && D_8009BCA9 == 0x3E) {
+    if (g_ItemUseActive && g_ActiveItemId == 0x3E) {
         state = 2;
     } else {
 #ifdef VERSION_JP
@@ -136,10 +136,10 @@ void x16_CheckPlayerRangeRunEvent(Obj *obj) {
         {
             u8 state;
 
-            if (D_8009C16D == 0xFF || (u32)((u16)D_800A53D8[1] - 0x82) >= 0x28 || g_PlayerY != -0x3D) {
+            if (D_8009C16D == 0xFF || (u32)((u16)g_PlayerXRef[1] - 0x82) >= 0x28 || g_PlayerY != -0x3D) {
                 break;
             }
-            if (D_8009BCA8 && D_8009BCA9 == 0x3E) {
+            if (g_ItemUseActive && g_ActiveItemId == 0x3E) {
                 state = 2;
             } else {
 #ifdef VERSION_JP
@@ -186,10 +186,10 @@ void x16_AdvanceRangeGatedEventSubstates(Obj *obj) {
             {
                 u8 state;
 
-                if (D_8009C16D == 0xFF || (u32)((u16)D_800A53D8[1] - 0x82) >= 0x28 || g_PlayerY != -0x3D) {
+                if (D_8009C16D == 0xFF || (u32)((u16)g_PlayerXRef[1] - 0x82) >= 0x28 || g_PlayerY != -0x3D) {
                     break;
                 }
-                if (D_8009BCA8 && D_8009BCA9 == 0x3E) {
+                if (g_ItemUseActive && g_ActiveItemId == 0x3E) {
                     state = 2;
                 } else {
 #ifdef VERSION_JP
@@ -239,7 +239,7 @@ void x16_StartContactAnimWaitHelper(Obj *obj) {
             g_GameState.unk7 = 1;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
-            D_8009C618 = 2;
+            g_PlayerControlMode = 2;
             *(u16 *)obj->padBC = obj->dirFlags;
             obj->anim = D_80118064[obj->subtype].anims[2];
             Anim_ReloadCountdown(obj);
@@ -280,7 +280,7 @@ void x16_LimitPlayerValueActivateObjs(Obj *obj) {
     u8 frame[1];
 
     s16 bound = obj->xRef->h.i;
-    s16 *value = D_800A53D8;
+    s16 *value = g_PlayerXRef;
 
     if (bound < value[1]) {
         value[1] = bound;
@@ -297,7 +297,7 @@ void x16_CheckTriggerRunSubstate(Obj *obj) {
     case 0:
         {
             s16 bound = obj->xRef->h.i;
-            s16 *value = D_800A53D8;
+            s16 *value = g_PlayerXRef;
 
             if (bound < value[1]) {
                 value[1] = bound;
@@ -352,7 +352,7 @@ void x16_InitContactObjDispatchStep(Obj *obj) {
         case 0:
             {
                 s16 bound = obj->xRef->h.i;
-                s16 *value = D_800A53D8;
+                s16 *value = g_PlayerXRef;
 
                 if (bound < value[1]) {
                     value[1] = bound;
@@ -401,7 +401,7 @@ void x16_SelectContactDialogRestoreIdle(Obj *obj) {
     case 0:
         if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
-            D_8009C618 = 2;
+            g_PlayerControlMode = 2;
             g_GameState.eventLock = 1;
             g_Player.state = 5;
             g_Player.substate = 0;
@@ -490,7 +490,7 @@ void x16_RunThreeDialogHelpersIn(Obj *obj) {
     case 0:
         pos = *(SPos *)&obj->x;
         g_GameState.eventLock = 1;
-        D_8009C618 = 2;
+        g_PlayerControlMode = 2;
         g_Player.state = 5;
         g_Player.substate = 0;
         g_Player.substate2 = 0;
@@ -573,12 +573,12 @@ void x16_RunThreeDialogHelpersIn(Obj *obj) {
 
 /* Consume the event flag or respond to the object contact flag. */
 void x16_ConsumeEventFlagRespondObj(Obj *obj) {
-    if (D_8009BCA8) {
-        if (D_8009BCA9 == 3 && D_8009C497 == 0) {
+    if (g_ItemUseActive) {
+        if (g_ActiveItemId == 3 && D_8009C497 == 0) {
             obj->substate = 2;
             obj->substate2 = 0;
         }
-        D_8009BCA8 = 0;
+        g_ItemUseActive = 0;
     } else if (obj->onFlaggedCell) {
         obj->substate = 1;
         obj->substate2 = 0;
@@ -589,12 +589,12 @@ void x16_ConsumeEventFlagRespondObj(Obj *obj) {
 void x16_CheckEventContactFlagsRun(Obj *obj) {
     switch (obj->substate) {
     case 0:
-        if (D_8009BCA8) {
-            if (D_8009BCA9 == 3 && D_8009C497 == 0) {
+        if (g_ItemUseActive) {
+            if (g_ActiveItemId == 3 && D_8009C497 == 0) {
                 obj->substate = 2;
                 obj->substate2 = 0;
             }
-            D_8009BCA8 = 0;
+            g_ItemUseActive = 0;
         } else if (obj->onFlaggedCell) {
             obj->substate = 1;
             obj->substate2 = 0;
@@ -647,12 +647,12 @@ void x16_InitRunEventSubstatesAdvance(Obj *obj) {
         Obj_DispatchIfVisible(obj);
         switch (obj->substate) {
         case 0:
-            if (D_8009BCA8) {
-                if (D_8009BCA9 == 3 && D_8009C497 == 0) {
+            if (g_ItemUseActive) {
+                if (g_ActiveItemId == 3 && D_8009C497 == 0) {
                     obj->substate = 2;
                     obj->substate2 = 0;
                 }
-                D_8009BCA8 = 0;
+                g_ItemUseActive = 0;
             } else if (obj->onFlaggedCell) {
                 obj->substate = 1;
                 obj->substate2 = 0;

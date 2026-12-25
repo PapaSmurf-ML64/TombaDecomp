@@ -1,7 +1,7 @@
 #include "common.h"
 #include "script.h"
 
-extern u8 D_800A5401, D_800A547A;
+extern u8 g_PlayerHitFlag, D_800A547A;
 /* game state block at 0x8009BCA0 (stores must go through the struct so
    GCC's alias analysis orders them like the original) */
 extern void func_800EF5B0(void);
@@ -18,7 +18,7 @@ extern void common_StartAnimFromTypeTable(Obj *);
 extern void func_800EBDD8(Obj *);
 extern void func_800E76A8(Obj *);
 extern void func_800ED1D4(Obj *, s32);
-extern void (*D_8007D6A4[])(void *);
+extern void (*g_ThrownObjHandlers[])(void *);
 extern void func_800EBD5C(void *, s32, s32);
 
 
@@ -245,8 +245,8 @@ void ScriptOp_SetMode(void) {
                 g_GameState.lockMode = 2;
                 g_GameState.unk7 = 1;
                 g_Player.state = 5;
-                D_800A539D = 0;
-                D_800A539E = 0;
+                g_PlayerSubstate = 0;
+                g_PlayerSubstate2 = 0;
                 break;
             case 0x19:
                 obj->onFlaggedCell = 2;
@@ -262,13 +262,13 @@ void ScriptOp_SetMode(void) {
                 obj->animStartFrame = 0;
                 func_800EBDD8(obj);
                 g_Player.state = 1;
-                D_800A539D = 2;
-                D_800A539E = 0;
+                g_PlayerSubstate = 2;
+                g_PlayerSubstate2 = 0;
                 /* Keep the flag read after the player state write. */
-                *(volatile u16 *)&D_800A53C6 |= 8;
+                *(volatile u16 *)&g_PlayerDirFlags |= 8;
                 break;
             }
-            D_8009BCAA = 1;
+            g_EventLocked = 1;
             obj->scriptControl = 1;
             obj->substate = 4;
             obj->substate2 = 0;
@@ -443,20 +443,20 @@ void ScriptOp_SetEventFlag2(void) {
     ctx->pc++;
 }
 
-/* Script op: unless D_8009C618 == 3, call func_800EBD5C on the player; var0 = player unk68. */
+/* Script op: unless g_PlayerControlMode == 3, call func_800EBD5C on the player; var0 = player unk68. */
 void ScriptOp_CheckPlayerFlaggedCell(void) {
     ScriptCtx *ctx = g_ScriptCtx;
-    if (D_8009C618 != 3) {
+    if (g_PlayerControlMode != 3) {
         func_800EBD5C(&g_Player, g_Player.xRef->h.i, g_Player.y.h.i);
     }
     ctx->arg0 = g_Player.onFlaggedCell;
     ctx->pc++;
 }
 
-/* Script op: unless D_8009C618 == 3, set player unk6B to 0/1/2 from var0. */
+/* Script op: unless g_PlayerControlMode == 3, set player unk6B to 0/1/2 from var0. */
 void ScriptOp_SetPlayerBrightness(void) {
     ScriptCtx *ctx = g_ScriptCtx;
-    if (D_8009C618 != 3) {
+    if (g_PlayerControlMode != 3) {
         switch (ctx->arg0) {
         case 0:
             g_Player.brightness = 0;
@@ -478,7 +478,7 @@ void ScriptOp_SetObjBrightness(void) {
     Obj *obj = g_ScriptObjSlots[ctx->arg0];
 
     /* Separate writes let GCC share the store with the expected register order. */
-    if (D_8009C618 == 3) {
+    if (g_PlayerControlMode == 3) {
         if (g_Player.brightness == 1 && obj != NULL) {
             obj->brightness = ctx->arg1;
         }
@@ -651,10 +651,10 @@ void ScriptOp_ShowTextA(void) {
     ctx->pc++;
 }
 
-/* Script op: var0 = D_800A5401. */
+/* Script op: var0 = g_PlayerHitFlag. */
 void ScriptOp_GetPlayerField401(void) {
     ScriptCtx *ctx = g_ScriptCtx;
-    ctx->arg0 = D_800A5401;
+    ctx->arg0 = g_PlayerHitFlag;
     ctx->pc++;
 }
 
@@ -754,10 +754,10 @@ void ScriptOp_CallPlayerHelper(void) {
     ctx->pc++;
 }
 
-/* Script op: var0 = D_8009C619. */
+/* Script op: var0 = g_MushroomEffect. */
 void ScriptOp_GetGlobalC619(void) {
     ScriptCtx *ctx = g_ScriptCtx;
-    ctx->arg0 = D_8009C619;
+    ctx->arg0 = g_MushroomEffect;
     ctx->pc++;
 }
 
@@ -1010,7 +1010,7 @@ s32 Script_ExecExtOp(u8 op) {
     }
     case 0x93: {
         ScriptCtx *ctx = g_ScriptCtx;
-        if (D_8009C618 != 3) {
+        if (g_PlayerControlMode != 3) {
             func_800EBD5C(&g_Player, g_Player.xRef->h.i, g_Player.y.h.i);
         }
         ctx->arg0 = g_Player.onFlaggedCell;
@@ -1023,7 +1023,7 @@ s32 Script_ExecExtOp(u8 op) {
         Obj *obj = g_ScriptObjSlots[ctx->arg0];
 
         /* Separate writes let GCC share the store with the expected register order. */
-        if (D_8009C618 == 3) {
+        if (g_PlayerControlMode == 3) {
             if (g_Player.brightness == 1 && obj != NULL) {
                 obj->brightness = ctx->arg1;
             }
@@ -1062,7 +1062,7 @@ s32 Script_ExecExtOp(u8 op) {
     }
     case 0x96: {
         ScriptCtx *ctx = g_ScriptCtx;
-        if (D_8009C618 != 3) {
+        if (g_PlayerControlMode != 3) {
             switch (ctx->arg0) {
             case 0:
                 g_Player.brightness = 0;
@@ -1109,7 +1109,7 @@ s32 Script_ExecExtOp(u8 op) {
     }
     case 0x9B: {
         ScriptCtx *ctx = g_ScriptCtx;
-        ctx->arg0 = D_800A5401;
+        ctx->arg0 = g_PlayerHitFlag;
         ctx->pc++;
         result = 1;
         break;
@@ -1226,7 +1226,7 @@ s32 Script_ExecExtOp(u8 op) {
     }
     case 0xA7: {
         ScriptCtx *ctx = g_ScriptCtx;
-        ctx->arg0 = D_8009C619;
+        ctx->arg0 = g_MushroomEffect;
         ctx->pc++;
         result = 1;
         break;
@@ -1267,7 +1267,7 @@ s32 Script_ExecExtOp(u8 op) {
         break;
     }
     case 0x97:
-        if (D_8009BCA2) {
+        if (g_GameplayActive) {
             ScriptOp_SetPlayerStateOrLock();
             result = 1;
         } else {
@@ -1342,10 +1342,10 @@ void Stage_Update(void) {
     }
 }
 
-/* Run the 4 entries of g_PoolEC (0xEC bytes each) through handler table D_8007D6A4 by type byte [2]. */
+/* Run the 4 entries of g_PoolEC (0xEC bytes each) through handler table g_ThrownObjHandlers by type byte [2]. */
 void PoolEC_Update(void) {
     u8 *p = (u8 *)&g_PoolEC;
-    void (**tbl)(void *) = D_8007D6A4;
+    void (**tbl)(void *) = g_ThrownObjHandlers;
     sp_LoopIdx = 0;
     do {
         if (p[0] != 0) {

@@ -185,9 +185,9 @@ void info3_EventFlagTrigger(Obj *obj) {
                 obj->substate = 2;
                 obj->substate2 = 0;
             }
-            D_800A5444 = 0;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_PlayerActionId = 0;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
         }
         obj->onFlaggedCell = 0;
         break;
@@ -238,7 +238,7 @@ void info3_EventSpriteUpdate(Obj *obj) {
             break;
         }
         }
-        if (D_800A5403 != 0) {
+        if (g_PlayerBrightness != 0) {
             obj->inView = 0;
         } else {
             obj->inView = 1;
@@ -605,13 +605,13 @@ void info3_TalkSequence(Obj *obj) {
 #endif
     switch (obj->substate2) {
     case 0: {
-        u16 *playerFlags = &D_800A53C6;
+        u16 *playerFlags = &g_PlayerDirFlags;
         s16 anim;
 
-        D_800A539C = 1;
-        D_800A539D = 2;
-        D_800A539E = 0;
-        D_800A5444 = 3;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 2;
+        g_PlayerSubstate2 = 0;
+        g_PlayerActionId = 3;
         *playerFlags |= 8;
         obj->slopeAngle = obj->dirFlags;
         anim = obj->hitFlag + 3;
@@ -651,11 +651,11 @@ void info3_TalkSequence(Obj *obj) {
     case 3:
         if (--obj->timer <= 0) {
         finish:
-            D_8009BCAA = 0;
-            D_800A5444 = 0;
-            D_800A539C = 1;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_EventLocked = 0;
+            g_PlayerActionId = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             obj->onFlaggedCell = 0;
             obj->scriptControl = 0;
             obj->substate = 0;
@@ -764,8 +764,8 @@ void info3_PlatformTask(Obj *obj) {
         Anim_Tick(obj);
         break;
     }
-    if (D_800A5403 != 0) {
-        if (D_800A5403 == *(u8 *)&obj->unkB6) {
+    if (g_PlayerBrightness != 0) {
+        if (g_PlayerBrightness == *(u8 *)&obj->unkB6) {
             obj->brightness = 0x80;
         } else {
             obj->brightness = 0;
@@ -851,26 +851,26 @@ void info3_NpcDialogueUpdate(Obj *obj) {
     s16 unused[4];  /* Retain the eight bytes of local stack space. */
     s32 state = obj->substate2;
 
-    obj->inView = D_800A5403 == 0;
+    obj->inView = g_PlayerBrightness == 0;
     switch (state) {
     case 0: {
         s16 started = 0;
 
         if (obj->onFlaggedCell) {
-            s32 mode = D_800A5401;
+            s32 mode = g_PlayerHitFlag;
 
-            if (mode == 2 && (D_800A53C6 & 7) == mode) {
+            if (mode == 2 && (g_PlayerDirFlags & 7) == mode) {
                 /* Store the dialogue pointer before locking control. */
                 *(Obj *volatile *)&obj->parent = Text_CreateAtPos(D_800EE0CC[obj->subtype][0],
                                                              D_800EE0CE[obj->subtype][0], 160, 140);
-                D_8009C618 = 2;
-                D_8009BCAA = 1;
-                D_8009BCA7 = 1;
+                g_PlayerControlMode = 2;
+                g_EventLocked = 1;
+                g_InputLocked = 1;
                 g_Player.state = 4;
                 sp_FadeLevel = 0;
                 g_Player.padBF[1] = 0;
-                D_800A539D = 6;
-                D_800A539E = 0;
+                g_PlayerSubstate = 6;
+                g_PlayerSubstate2 = 0;
                 obj->substate2++;
                 started = 1;
             }
@@ -893,20 +893,20 @@ void info3_NpcDialogueUpdate(Obj *obj) {
         break;
     }
     case 2:
-        D_8009BCAA = 0;
-        D_8009BCA7 = 0;
+        g_EventLocked = 0;
+        g_InputLocked = 0;
         obj->onFlaggedCell = 0;
         obj->hitFlag = 0;
         g_Player.state = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         sp_FadeLevel = 0;
         g_Player.padBF[1] = 0;
         obj->substate2 = 0;
         break;
     }
-    if (D_800A5403) {
-        if (D_800A5403 == (u8)obj->unkB6) {
+    if (g_PlayerBrightness) {
+        if (g_PlayerBrightness == (u8)obj->unkB6) {
             obj->brightness = 0x80;
         } else {
             obj->brightness = 0;
@@ -1037,17 +1037,17 @@ void info3_Interaction95Wait200(Obj *obj) {
         pending = (u8 *)&g_GameState + 8;
         active = 0;
         if (*pending) {
-            active = D_8009BCA9 == 0x95;
+            active = g_ActiveItemId == 0x95;
         }
         if (active) {
             pos.x = 144;
             pos.y = 64;
-            D_800A539D = 2;
-            D_800A539E = 0;
+            g_PlayerSubstate = 2;
+            g_PlayerSubstate2 = 0;
             request = pending;
             pending--;
             *pending = 1;
-            D_8009BCAA = 1;
+            g_EventLocked = 1;
             *request = 0;
             g_Player.parent = Text_CreateDefault(6, 0, &pos);
             obj->substate2++;
@@ -1067,12 +1067,12 @@ void info3_Interaction95Wait200(Obj *obj) {
         break;
     case 9:
         if (--obj->clut <= 0) {
-            D_8009BCAA = 0;
-            D_8009BCA7 = 0;
-            D_800A5444 = 0;
-            D_800A539C = 1;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_EventLocked = 0;
+            g_InputLocked = 0;
+            g_PlayerActionId = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             obj->substate = 0;
             obj->substate2 = 0;
         }
@@ -1121,12 +1121,12 @@ void info3_WalkPlayerToTarget(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        D_800A539D = 2;
+        g_PlayerSubstate = 2;
         g_Player.active = 4;
-        D_800A539E = 0;
+        g_PlayerSubstate2 = 0;
         g_Player.inView = 0;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
         obj->substate2++;
         break;
     case 1:
@@ -1134,14 +1134,14 @@ void info3_WalkPlayerToTarget(Obj *obj) {
         /* Commit each X step before reloading the player coordinate for clamping. */
         if (D_800A5414) {
             *(volatile s16 *)&g_Player.xRef->h.i = g_Player.xRef->h.i - 1;
-            if (D_800A53D8[1] < D_800A5486) {
-                D_800A53D8[1] = D_800A5486;
+            if (g_PlayerXRef[1] < D_800A5486) {
+                g_PlayerXRef[1] = D_800A5486;
                 reached = 1;
             }
         } else {
             *(volatile s16 *)&g_Player.xRef->h.i = g_Player.xRef->h.i + 1;
-            if (D_800A53D8[1] > D_800A5486) {
-                D_800A53D8[1] = D_800A5486;
+            if (g_PlayerXRef[1] > D_800A5486) {
+                g_PlayerXRef[1] = D_800A5486;
                 reached = 1;
             }
         }
@@ -1160,18 +1160,18 @@ void info3_WalkPlayerToTarget(Obj *obj) {
         }
         break;
     case 9:
-        D_8009BCAA = 0;
-        D_8009BCA7 = 0;
+        g_EventLocked = 0;
+        g_InputLocked = 0;
         g_Player.active = 1;
         D_800A5414 = 0;
         D_800A5416 = 0;
         D_800A5486 = 0;
         D_800A548A = 0;
         g_Player.inView = 1;
-        D_800A5444 = 0;
+        g_PlayerActionId = 0;
         g_Player.state = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         obj->substate = 0;
         obj->substate2 = 0;
         break;
@@ -1197,11 +1197,11 @@ s32 info3_SelectTriggerTarget(void) {
     register s16 *x asm("a1");
     register s32 y asm("a2");
 
-    if (D_8009C618 == 3) {
+    if (g_PlayerControlMode == 3) {
         return 0;
     }
     py = g_PlayerY;
-    px = D_800A53D8[1];
+    px = g_PlayerXRef[1];
     if ((u16)(py + 1200) > 300) {
         return 0;
     }
@@ -1238,7 +1238,7 @@ s32 info3_SelectTriggerTarget(void) {
         D_800A5486 = targetX;
         targetX = (s16)targetX;
         targetY = *(u16 *)&area->b;
-        x = D_800A53D8;
+        x = g_PlayerXRef;
         D_800A548A = targetY;
         D_800A5416 = targetY < y;
         D_800A5414 = targetX < x[1];

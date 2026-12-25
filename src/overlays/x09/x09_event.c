@@ -22,7 +22,7 @@ void x09_CarryPlayerLeftOnBobbing(Obj *obj) {
         }
         /* Store the facing before reading the player position. */
         *(volatile u16 *)&obj->dirFlags = 1;
-        if (D_800A53D8[1] > 720) {
+        if (g_PlayerXRef[1] > 720) {
             index = 1;
             obj->substate = 0;
             obj->state++;
@@ -113,7 +113,7 @@ void x09_CarryPlayerLeftOnBobbing(Obj *obj) {
             player->y.h.i = obj->y.h.i - 16;
             if (obj->x.h.i < 450) {
                 player->dirFlags = 1;
-                D_8009B698[9] = 5;
+                g_PlayerWork[9] = 5;
                 player->groundState = 1;
                 player->velX2 = -576;
                 player->state = 6;
@@ -133,12 +133,12 @@ void x09_CarryPlayerLeftOnBobbing(Obj *obj) {
                 player->state = 1;
                 player->substate = 0;
                 player->substate2 = 0;
-                D_8009BCA7 = 0;
+                g_InputLocked = 0;
                 obj->substate++;
             }
             break;
         case 5:
-            if (D_8009C618 != 3 && player->x.h.i > 382) {
+            if (g_PlayerControlMode != 3 && player->x.h.i > 382) {
                 player->x.h.i = 382;
             }
             if (player->x.h.i < 238) {
@@ -148,7 +148,7 @@ void x09_CarryPlayerLeftOnBobbing(Obj *obj) {
         }
         break;
     case 2:
-        if (D_8009C618 != 3 && g_PlayerX > 382) {
+        if (g_PlayerControlMode != 3 && g_PlayerX > 382) {
             g_PlayerX = 382;
         }
         break;
@@ -322,9 +322,9 @@ void x09_EventMusic(Obj *obj) {
         }
         break;
     case 2:
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
-        D_8009BCA6 = 1;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
+        g_HudHidden = 1;
         obj->timer = 360;
         obj->substate++;
         break;
@@ -334,9 +334,9 @@ void x09_EventMusic(Obj *obj) {
         }
         break;
     case 4:
-        D_8009BCA7 = 0;
-        D_8009BCAA = 0;
-        D_8009BCA6 = 0;
+        g_InputLocked = 0;
+        g_EventLocked = 0;
+        g_HudHidden = 0;
         obj->substate = 1;
         break;
     }
@@ -472,22 +472,22 @@ void x09_EventController(Obj *obj) {
 
 /* Check player overlap while the event is active and the player can interact. */
 s32 x09_CheckPlayerOverlapEventPlayer(Obj *obj) {
-    if (!D_8009BCA2) {
+    if (!g_GameplayActive) {
         return 0;
     }
-    if ((D_8009BCA7 | D_8009BCA8) != 0 || g_Player.active == 2) {
+    if ((g_InputLocked | g_ItemUseActive) != 0 || g_Player.active == 2) {
         return 0;
     }
-    if ((u16)(D_800A53DC[1] - obj->xRef2->h.i + 45) >= 91) {
+    if ((u16)(g_PlayerZRef[1] - obj->xRef2->h.i + 45) >= 91) {
         return 0;
     }
-    if ((u16)((D_800A53D8[1] - obj->xRef->h.i) + (obj->boxHalfW + D_800A5404)) <= obj->boxW + D_800A5406) {
+    if ((u16)((g_PlayerXRef[1] - obj->xRef->h.i) + (obj->boxHalfW + D_800A5404)) <= obj->boxW + D_800A5406) {
         return (u16)((g_PlayerY - obj->y.h.i) + (D_800A5408 + obj->boxHalfH)) <= D_800A540A + obj->boxH;
     }
     return 0;
 }
 
-extern u8 D_8009BCA6, D_8009C278;
+extern u8 g_HudHidden, D_8009C278;
 
 /* Run the timed transition and activate two linked objects at full scale. */
 void x09_RunTimedTransActivateTwo(Obj *obj) {
@@ -496,10 +496,10 @@ void x09_RunTimedTransActivateTwo(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        D_8009BCA7 = 1;
-        D_8009BCA6 = 1;
-        D_8009BCAA = 1;
-        D_800A38BB = 3;
+        g_InputLocked = 1;
+        g_HudHidden = 1;
+        g_EventLocked = 1;
+        g_FadeMode = 3;
         D_800A38D0 = 0;
         /* Keep both position reads after the transition flag writes. */
         x = (*(Fix32 *volatile *)&obj->xRef)->w;
@@ -533,7 +533,7 @@ void x09_RunTimedTransActivateTwo(Obj *obj) {
         if (--obj->timer == -1) {
             obj->substate++;
             obj->substate2 = 0;
-            D_800A38BB = 6;
+            g_FadeMode = 6;
             D_8009C278 = 1;
         }
         break;
@@ -550,10 +550,10 @@ void x09_StartStage14Area5(Obj *obj) {
 
             obj->substate2++;
             g_Player.active = 2;
-            D_8009BCA7 = 1;
-            D_8009BCA6 = 1;
-            D_8009BCAA = 1;
-            D_800A38BB = 3;
+            g_InputLocked = 1;
+            g_HudHidden = 1;
+            g_EventLocked = 1;
+            g_FadeMode = 3;
             D_800A38D0 = 0;
             /* Keep the position reads after the event setup. */
             x = (*(Fix32 *volatile *)&obj->xRef)->w;
@@ -569,15 +569,15 @@ void x09_StartStage14Area5(Obj *obj) {
 
             g_Player.active = 5;
             g_Player.state = 5;
-            D_8009BCA6 = 0;
+            g_HudHidden = 0;
             g_Player.inView = 0;
             g_Player.substate = 64;
             next = obj->substate2;
             obj->timer = 20;
             obj->substate2 = next + 1;
-            D_8009C0FC = 14;
-            D_8009C0FE = 5;
-            D_8009C108 = 0;
+            g_NextStage = 14;
+            g_NextArea = 5;
+            g_NextEntry = 0;
         }
         break;
     case 2: {
@@ -625,12 +625,12 @@ void x09_StartStage14Area5(Obj *obj) {
 
             task->exitRequest = 7;
             task->step = 0;
-            D_8009D6DD = 0xFF;
-            D_8009D6DE = 0xFF;
-            D_8009D6DF = 0xFF;
-            D_8009E3ED = 0xFF;
-            D_8009E3EE = 0xFF;
-            D_8009E3EF = 0xFF;
+            g_BgColorR0 = 0xFF;
+            g_BgColorG0 = 0xFF;
+            g_BgColorB0 = 0xFF;
+            g_BgColorR1 = 0xFF;
+            g_BgColorG1 = 0xFF;
+            g_BgColorB1 = 0xFF;
         }
         break;
     }
@@ -651,7 +651,7 @@ void x09_AnimLinkedPartsDispatchMain(Obj *obj) {
 
     switch (state) {
     case 0:
-        if (!D_8009C436 || (D_8009C62B & 0x20)) {
+        if (!D_8009C436 || (g_EvilPigsDefeated & 0x20)) {
             obj->state = 3;
             break;
         }
@@ -738,7 +738,7 @@ void x09_AnimLinkedPartsDispatchMain(Obj *obj) {
             case 0: {
                 s32 visible;
 
-                if (!D_8009BCA2) {
+                if (!g_GameplayActive) {
                     visible = 0;
                 } else if ((u16)(obj->xRef->h.i - sp_ViewLeft) > 300) {
                     visible = 0;
@@ -841,7 +841,7 @@ void x09_ClearEventFlagTriggerPositional(Obj *obj) {
     }
 }
 
-extern Obj *D_8009C650;
+extern Obj *g_HeldObj;
 
 /* Clear motion, update the linked object's rotation, and enter substate 3. */
 void x09_ClearMotionUpdateLinkedObjs(Obj *obj) {
@@ -854,7 +854,7 @@ void x09_ClearMotionUpdateLinkedObjs(Obj *obj) {
     obj->velY = 0;
     obj->moveSpeed = 0;
     common_WrapTurnByteAngle(obj);
-    D_8009C650->rot = (0x100 - (u32)obj->rot) & 0xFF;
+    g_HeldObj->rot = (0x100 - (u32)obj->rot) & 0xFF;
     obj->substate2 = 3;
 }
 
@@ -865,13 +865,13 @@ void x09_MoveLinkedObjCarrierRelease(Obj *obj) {
 
     switch (obj->substate3) {
     case 0:
-        D_8009C650->rot = obj->rotY - 192;
+        g_HeldObj->rot = obj->rotY - 192;
         common_CarryCurrentObjMove(obj);
         common_CheckButtonHudAnimF(obj);
         break;
     case 1:
         common_SetFacingFromPad(obj);
-        other = D_8009C650;
+        other = g_HeldObj;
         other->xRef->h.i = obj->xRef->h.i;
         other->y.h.i = obj->y.h.i + other->boxHalfH;
         other->rot = obj->rotY - 192;
@@ -899,7 +899,7 @@ void x09_MoveLinkedObjCarrierRelease(Obj *obj) {
                 spawn->active = 1;
                 spawn->type = 4;
                 spawn->subtype = 6;
-                spawn->variant = D_8009C650->variant;
+                spawn->variant = g_HeldObj->variant;
                 spawn->dirFlags |= 2;
                 spawn->x.h.i = obj->x.h.i;
                 spawn->y.h.i = obj->y.h.i;
@@ -915,7 +915,7 @@ void x09_MoveLinkedObjCarrierRelease(Obj *obj) {
         }
         break;
     case 3:
-        D_8009C650->state = 3;
+        g_HeldObj->state = 3;
         common_SetHudAnimIfChanged(obj, 29);
         obj->rot = 512;
         obj->moveSpeed = 256;
@@ -930,11 +930,11 @@ void x09_MoveLinkedObjCarrierRelease(Obj *obj) {
     }
 }
 
-extern Obj *D_8009E454;
+extern Obj *g_LinkedObj;
 
 /* Move the rotation center, position the sprite and update its phase. */
 void x09_MoveRotCenterPosSprite(Obj *obj, s32 unused, s32 angle) {
-    Obj *center = D_8009E454;
+    Obj *center = g_LinkedObj;
     s32 phase;
     u16 flags;
     u8 *state;
@@ -945,18 +945,18 @@ void x09_MoveRotCenterPosSprite(Obj *obj, s32 unused, s32 angle) {
     obj->originY += center->velY2;
     if (flags & 1) {
         phase = (0x1BF - angle) & 0xFF;
-        obj->xRef->h.i = Math_CosScale2(phase, D_8009B698[1]) + obj->originX;
-        obj->y.h.i = Math_SinTableScale(phase, D_8009B698[1]) + obj->originY;
+        obj->xRef->h.i = Math_CosScale2(phase, g_PlayerWork[1]) + obj->originX;
+        obj->y.h.i = Math_SinTableScale(phase, g_PlayerWork[1]) + obj->originY;
         obj->rotX = 0;
         obj->rot = 256 - (u8)angle;
     } else {
         phase = (angle + 0xC0) & 0xFF;
-        obj->xRef->h.i = Math_CosScale2(phase, D_8009B698[1]) + obj->originX;
-        obj->y.h.i = Math_SinTableScale(phase, D_8009B698[1]) + obj->originY;
+        obj->xRef->h.i = Math_CosScale2(phase, g_PlayerWork[1]) + obj->originX;
+        obj->y.h.i = Math_SinTableScale(phase, g_PlayerWork[1]) + obj->originY;
         obj->rotX = 0;
         obj->rot = (u8)angle;
     }
-    state = D_8009B698;
+    state = g_PlayerWork;
     initial = *(s16 *)(state + 14);
     if (state[8]) {
         phase = initial - *(s16 *)(state + 2);
@@ -999,16 +999,16 @@ void x09_RotCarrierRespondInputTurn(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        state = D_8009B698;
+        state = g_PlayerWork;
         *(s16 *)&obj->unkB6 = -0x420;
         *(s16 *)(state + 2) = 16;
         *(s16 *)(state + 14) = 0;
         obj->moveSpeed = 2;
         state[8] = 0;
-        D_8009B698[9] = 0;
-        *(s16 *)(D_8009B698 + 12) = 0;
-        *(u16 *)(D_8009B698 + 40) = 0xFFFF;
-        *(u16 *)(D_8009B698 + 42) = 0xFFFF;
+        g_PlayerWork[9] = 0;
+        *(s16 *)(g_PlayerWork + 12) = 0;
+        *(u16 *)(g_PlayerWork + 40) = 0xFFFF;
+        *(u16 *)(g_PlayerWork + 42) = 0xFFFF;
         obj->unkAA = 1;
         obj->velX = 0;
         obj->velY = 0;
@@ -1027,13 +1027,13 @@ void x09_RotCarrierRespondInputTurn(Obj *obj) {
         /* fall through */
     case 1:
         common_AdvanceSwingQuadrant(obj);
-        if (!*(s16 *)&obj->unkB6 && *(s16 *)(D_8009B698 + 14) > 0) {
+        if (!*(s16 *)&obj->unkB6 && *(s16 *)(g_PlayerWork + 14) > 0) {
             obj->moveSpeed--;
             common_SetHudFieldsTable4578(obj);
         }
         angle = (s16)obj->unkB6 >> 4;
-        *(u16 *)(D_8009B698 + 46) = 0xFFFF;
-        D_8009B698[1] = 18;
+        *(u16 *)(g_PlayerWork + 46) = 0xFFFF;
+        g_PlayerWork[1] = 18;
         x09_MoveRotCenterPosSprite(obj, frame, angle);
         if (obj->moveSpeed < 2) {
             obj->substate2++;
@@ -1042,11 +1042,11 @@ void x09_RotCarrierRespondInputTurn(Obj *obj) {
     case 2:
         common_AdvanceSwingQuadrant(obj);
         if (!*(s16 *)&obj->unkB6) {
-            if (*(s16 *)(D_8009B698 + 14) > 0) {
+            if (*(s16 *)(g_PlayerWork + 14) > 0) {
                 obj->moveSpeed--;
                 common_SetHudFieldsTable4578(obj);
             } else {
-                D_8009B698[9] = 1;
+                g_PlayerWork[9] = 1;
             }
         }
         common_SetHudAnimIfChanged(obj, 7);
@@ -1063,16 +1063,16 @@ void x09_RotCarrierRespondInputTurn(Obj *obj) {
             obj->y.h.i = obj->animStartFrame + 12;
             obj->substate2++;
         }
-        if (D_8009B698[9]) {
+        if (g_PlayerWork[9]) {
             x09_MoveRotCenterPosSprite(obj, frame, angle);
             pad = g_PadHeld;
             if (*pad & sp_BtnJump) {
-                D_8009B698[9] = 0;
+                g_PlayerWork[9] = 0;
                 obj->substate = 0x27;
                 obj->substate2 = 0;
             }
             if (*pad & X09_PAD_UP) {
-                D_8009B698[9] = 0;
+                g_PlayerWork[9] = 0;
                 {
                     s16 x, y;
                     Fix32 *xp = obj->xRef;
@@ -1086,7 +1086,7 @@ void x09_RotCarrierRespondInputTurn(Obj *obj) {
                     next = obj->xRef->h.i;
                     x = (obj->dirFlags & 1) ? next - 4 : next + 4;
                     y = obj->y.h.i - 16;
-                    carrier = D_8009E454;
+                    carrier = g_LinkedObj;
                     x -= carrier->xRef->h.i - carrier->boxHalfW;
                     y -= carrier->y.h.i + (carrier->boxH - carrier->boxHalfH);
                     if ((u16)x < carrier->boxW) {
@@ -1110,14 +1110,14 @@ void x09_RotCarrierRespondInputTurn(Obj *obj) {
                     next = obj->xRef->h.i;
                     x = (obj->dirFlags & 1) ? next - 8 : next + 8;
                     y = obj->y.h.i - 16;
-                    carrier = D_8009E454;
+                    carrier = g_LinkedObj;
                     x -= carrier->xRef->h.i - carrier->boxHalfW;
                     y -= carrier->y.h.i + (carrier->boxH - carrier->boxHalfH);
                     if ((u16)x < carrier->boxW) {
                         x09_SelectCollStreamPassMode(obj, x, y, carrier->subtype);
                     }
                 }
-                D_8009B698[9] = 0;
+                g_PlayerWork[9] = 0;
                 obj->contactState = 6;
                 obj->substate = 13;
                 obj->substate2 = 0;
@@ -1126,17 +1126,17 @@ void x09_RotCarrierRespondInputTurn(Obj *obj) {
         }
         break;
     case 3:
-        obj->xRef->h.i += D_8009E454->velX2;
-        obj->y.h.i += D_8009E454->velY2;
+        obj->xRef->h.i += g_LinkedObj->velX2;
+        obj->y.h.i += g_LinkedObj->velY2;
         Anim_Tick(obj);
         pad = g_PadHeld;
         if (*pad & sp_BtnJump) {
-            D_8009B698[9] = 0;
+            g_PlayerWork[9] = 0;
             obj->substate = 0x27;
             obj->substate2 = 0;
         }
         if (*pad & X09_PAD_UP) {
-            D_8009B698[9] = 0;
+            g_PlayerWork[9] = 0;
             obj->substate = 0x27;
             obj->substate2 = 0;
         }
@@ -1155,14 +1155,14 @@ void x09_RotCarrierRespondInputTurn(Obj *obj) {
                 next = obj->xRef->h.i;
                 x = (obj->dirFlags & 1) ? next - 8 : next + 8;
                 y = obj->y.h.i - 16;
-                carrier = D_8009E454;
+                carrier = g_LinkedObj;
                 x -= carrier->xRef->h.i - carrier->boxHalfW;
                 y -= carrier->y.h.i + (carrier->boxH - carrier->boxHalfH);
                 if ((u16)x < carrier->boxW) {
                     x09_SelectCollStreamPassMode(obj, x, y, carrier->subtype);
                 }
             }
-            D_8009B698[9] = 0;
+            g_PlayerWork[9] = 0;
             obj->contactState = 6;
             obj->substate = 0x25;
             obj->substate2 = 0;
@@ -1178,21 +1178,21 @@ void x09_RideCarrierObjOnEntry(Obj *obj) {
     u8 *state;
     u8 *again;
 
-    obj->xRef->h.i += D_8009E454->velX2;
-    obj->y.h.i += D_8009E454->velY2;
+    obj->xRef->h.i += g_LinkedObj->velX2;
+    obj->y.h.i += g_LinkedObj->velY2;
     switch (obj->substate2) {
     case 0:
-        state = D_8009B698;
+        state = g_PlayerWork;
         obj->unkB6 = 0;
         state[8] = 0;
         /* The original reloads the pointer after the byte store. */
-        again = D_8009B698;
+        again = g_PlayerWork;
         *(s16 *)(state + 14) = 0;
         *(s16 *)(state + 2) = 0;
         again[9] = 0;
-        *(s16 *)(D_8009B698 + 12) = 0;
-        *(u16 *)(D_8009B698 + 40) = 0xFFFF;
-        *(u16 *)(D_8009B698 + 42) = 0xFFFF;
+        *(s16 *)(g_PlayerWork + 12) = 0;
+        *(u16 *)(g_PlayerWork + 40) = 0xFFFF;
+        *(u16 *)(g_PlayerWork + 42) = 0xFFFF;
         obj->velX = 0;
         obj->velY = 0;
         obj->slopeAngle = 0;
@@ -1209,21 +1209,21 @@ void x09_RideCarrierObjOnEntry(Obj *obj) {
     case 1:
         Anim_Tick(obj);
         if (sp_PadPressed & sp_BtnJump) {
-            D_8009B698[9] = 0;
+            g_PlayerWork[9] = 0;
             obj->state = 1;
             obj->substate = 0x27;
             obj->substate2 = 0;
             obj->y.h.i += 16;
         }
         if (sp_PadPressed & X09_PAD_UP) {
-            D_8009B698[9] = 0;
+            g_PlayerWork[9] = 0;
             obj->state = 1;
             obj->substate = 0x27;
             obj->substate2 = 0;
             obj->y.h.i += 16;
         }
         if (sp_PadPressed & X09_PAD_DOWN) {
-            D_8009B698[9] = 0;
+            g_PlayerWork[9] = 0;
             obj->contactState = 6;
             obj->substate = 0x25;
             obj->substate2 = 0;
@@ -1269,7 +1269,7 @@ void x09_JumpOffCarrierCheckContact(Obj *obj) {
         obj->rot = 0;
         common_SetHudAnimIfChanged(obj, 9);
         obj->unkB6 = 0;
-        *(s16 *)(D_8009B698 + 2) = 0;
+        *(s16 *)(g_PlayerWork + 2) = 0;
         obj->moveSpeed = 0;
         obj->originX = obj->xRef->h.i;
         obj->originY = obj->y.h.i;
@@ -1287,7 +1287,7 @@ void x09_JumpOffCarrierCheckContact(Obj *obj) {
             obj->rotY = 256;
             obj->substate2 = 2;
         } else {
-            Obj *carrier = D_8009E454;
+            Obj *carrier = g_LinkedObj;
             obj->xRef->h.i = carrier->velX2 + obj->originX;
             obj->y.h.i = carrier->velY2 + (((s16 *)obj->anim)[2] + obj->originY);
         }
@@ -1337,7 +1337,7 @@ void x09_JumpOffCarrierCheckContact(Obj *obj) {
         xp = obj->xRef;
         obj->rot = *(u8 *)&obj->rotY;
         xp->w += obj->velX2 * 256;
-        other = D_8009E454;
+        other = g_LinkedObj;
         {
             /* Keep the signed step in v0. Separate the loads so the X pointer
              * reload precedes scaling and the speed is read again before storing Y. */
@@ -1388,7 +1388,7 @@ void x09_JumpOffCarrierCheckContact(Obj *obj) {
         if (obj->velY2 > 1664) {
             obj->velY2 = 1664;
         }
-        other = D_8009E454;
+        other = g_LinkedObj;
         x = obj->xRef->h.i - (other->xRef->h.i - other->boxHalfW);
         y = obj->y.h.i - (other->y.h.i + (other->boxH - other->boxHalfH));
         if ((u16)x < other->boxW) {
@@ -1424,11 +1424,11 @@ void x09_JumpOffCarrierCheckContact(Obj *obj) {
         }
         break;
     case 5:
-        obj->xRef->h.i += D_8009E454->velX2;
-        obj->y.h.i += D_8009E454->velY2;
+        obj->xRef->h.i += g_LinkedObj->velX2;
+        obj->y.h.i += g_LinkedObj->velY2;
         if (Anim_Tick(obj)) {
             obj->depth = -8;
-            *(s16 *)(D_8009B698 + 2) = 0;
+            *(s16 *)(g_PlayerWork + 2) = 0;
             obj->contactState = 0;
             obj->velX2 = 0;
             obj->velY2 = 0;
@@ -1448,14 +1448,14 @@ void x09_MoveCarrierProbingAheadContact(Obj *obj) {
     Obj *other;
     s16 px, x, y, hits, py;
 
-    obj->xRef->h.i += D_8009E454->velX2;
-    obj->y.h.i += D_8009E454->velY2;
+    obj->xRef->h.i += g_LinkedObj->velX2;
+    obj->y.h.i += g_LinkedObj->velY2;
     switch (obj->substate2) {
     case 0:
         common_SetHudAnimIfChanged(obj, 10);
         obj->rot = 0;
         obj->unkB6 = 0;
-        *(s16 *)(D_8009B698 + 2) = 0;
+        *(s16 *)(g_PlayerWork + 2) = 0;
         obj->moveSpeed = 0;
         obj->velX = 0;
         obj->velY = 0;
@@ -1470,13 +1470,13 @@ void x09_MoveCarrierProbingAheadContact(Obj *obj) {
             /* The two upward probes sample the same X and reload Y. */
             px = obj->xRef->h.i + (obj->dirFlags & 1 ? -8 : 8);
             py = obj->y.h.i;
-            other = D_8009E454;
+            other = g_LinkedObj;
             x = px - (other->xRef->h.i - other->boxHalfW);
             y = other->y.h.i + (other->boxH - other->boxHalfH);
             if ((u16)x < other->boxW) {
                 hits += x09_SelectCollStreamRunProbe(obj, x, (s16)((s16)(py - 21) - y), other->subtype);
             }
-            other = D_8009E454;
+            other = g_LinkedObj;
             x = px - (other->xRef->h.i - other->boxHalfW);
             y = other->y.h.i + (other->boxH - other->boxHalfH);
             if ((u16)x < other->boxW) {
@@ -1498,7 +1498,7 @@ void x09_MoveCarrierProbingAheadContact(Obj *obj) {
             }
             px = obj->xRef->h.i + (obj->dirFlags & 1 ? 8 : -8);
             y = obj->y.h.i + 16;
-            other = D_8009E454;
+            other = g_LinkedObj;
             x = px - (other->xRef->h.i - other->boxHalfW);
             y -= other->y.h.i + (other->boxH - other->boxHalfH);
             if ((u16)x < other->boxW && (obj->hitFlag || x09_SelectCollStreamRunProbe2(obj, x, y, other->subtype))) {
@@ -1512,13 +1512,13 @@ void x09_MoveCarrierProbingAheadContact(Obj *obj) {
         obj->xRef->h.i = obj->xRef->h.i + (obj->dirFlags & 1 ? -2 : 2);
         px = obj->xRef->h.i + (obj->dirFlags & 1 ? -8 : 8);
         y = obj->y.h.i - 16;
-        other = D_8009E454;
+        other = g_LinkedObj;
         x = px - (other->xRef->h.i - other->boxHalfW);
         y -= other->y.h.i + (other->boxH - other->boxHalfH);
         if ((u16)x < other->boxW) {
             switch (x09_SelectCollStreamPassMode(obj, x, y, other->subtype)) {
             case 0:
-                D_8009B698[8] = 1;
+                g_PlayerWork[8] = 1;
                 obj->xRef->h.i = obj->xRef->h.i + (obj->dirFlags & 1 ? 4 : -4);
                 obj->velX2 = 0;
                 obj->velY2 = 0;
@@ -1549,14 +1549,14 @@ void x09_MoveCarrierProbingAheadContact(Obj *obj) {
     }
     if (sp_PadPressed & sp_BtnJump) {
 #ifndef VERSION_JP
-        D_8009C618 = 0;
+        g_PlayerControlMode = 0;
 #endif
         obj->groundState = 1;
         obj->contactState = 0;
         obj->unkAA = 0;
         /* Keep the X store before the options check. */
         *(volatile s16 *)&obj->xRef->h.i = obj->xRef->h.i + (obj->dirFlags & 1 ? 16 : -16);
-        if (D_8009BCEC & 0x40) {
+        if (g_AbilityFlags & 0x40) {
             if (g_PadHeld[0] & sp_BtnConfirm) obj->unkA7 = 1;
         }
         obj->substate = 2;
@@ -1564,7 +1564,7 @@ void x09_MoveCarrierProbingAheadContact(Obj *obj) {
     }
     if (obj->hitFlag) {
         Sound_Play2(0x1C, 0x7F);
-        D_8009B698[8] = 0;
+        g_PlayerWork[8] = 0;
         obj->unkA7 = 0;
         obj->actionId = 0;
         obj->groundState = 0;
@@ -1575,7 +1575,7 @@ void x09_MoveCarrierProbingAheadContact(Obj *obj) {
         obj->substate2 = 1;
     } else if (Coll_ProbeGroundThreePoints(obj, 0, 0)) {
         Sound_Play2(0x1C, 0x7F);
-        D_8009B698[8] = 0;
+        g_PlayerWork[8] = 0;
         obj->unkA7 = 0;
         obj->actionId = 0;
         obj->groundState = 0;
@@ -1702,8 +1702,8 @@ void x09_SpinFallingPlayImpactAnim(Obj *obj) {
     }
 }
 
-extern u8 D_8009C481, D_8007DD88[];
-extern void (*D_8007DE28[])(Obj *);
+extern u8 D_8009C481, g_ItemHandlerIds[];
+extern void (*g_ItemCollectHandlers[])(Obj *);
 
 /* Initialize or release the item and dispatch its subtype-specific action. */
 void x09_InitReleaseItemDispatchSubtype(Obj *obj) {
@@ -1727,7 +1727,7 @@ void x09_InitReleaseItemDispatchSubtype(Obj *obj) {
         }
         break;
     case 2:
-        D_8007DE28[D_8007DD88[obj->subtype]](obj);
+        g_ItemCollectHandlers[g_ItemHandlerIds[obj->subtype]](obj);
         break;
     case 3:
         Actor_FreeItem(obj);
@@ -1762,10 +1762,10 @@ typedef struct {
 
 /* The first X projection keeps the first product in t1 and the second in v1. */
 #define X09_TOP_X(dst, x, dx, dy, back) { \
-    register s32 coefficient asm("v0") = D_8007DB88[back]; \
+    register s32 coefficient asm("v0") = g_CosTable256[back]; \
     register s32 first asm("t1") = -(dx) * coefficient; \
     register s32 second asm("v1"); \
-    coefficient = D_8007DB88[((back) + 192) & 255]; \
+    coefficient = g_CosTable256[((back) + 192) & 255]; \
     second = -(dy); \
     second *= coefficient; \
     coefficient = first >> 12; \
@@ -1820,21 +1820,21 @@ void x09_DrawSpriteParts(Obj *obj) {
         if (obj->dirFlags & 1) {
             X09_TOP_X(quad->x0, x, dx, dy, back);
             X09_PROJECT_PAIR(quad->y0, y, g_SinTable, -dx, -dy, back, 192);
-            X09_PROJECT_PAIR(quad->x1, x, D_8007DB88, dx + width, -dy, angle, 64);
+            X09_PROJECT_PAIR(quad->x1, x, g_CosTable256, dx + width, -dy, angle, 64);
             X09_PROJECT_PAIR(quad->y1, y, g_SinTable, dx + width, -dy, angle, 64);
-            X09_PROJECT_PAIR(quad->x2, x, D_8007DB88, -dx, dy + height, back, 64);
+            X09_PROJECT_PAIR(quad->x2, x, g_CosTable256, -dx, dy + height, back, 64);
             quad->y2 = X09_PROJECT(y, g_SinTable, -dx, dy + height, back, 64);
-            quad->x3 = X09_PROJECT(x, D_8007DB88, dx + width, dy + height, angle, 192);
+            quad->x3 = X09_PROJECT(x, g_CosTable256, dx + width, dy + height, angle, 192);
             quad->y3 = X09_PROJECT(y, g_SinTable, dx + width, dy + height, angle, 192);
         } else {
             dx = -(dx + width);
             X09_TOP_X(quad->x1, x, dx, dy, back);
             X09_PROJECT_PAIR(quad->y1, y, g_SinTable, -dx, -dy, back, 192);
-            X09_PROJECT_PAIR(quad->x0, x, D_8007DB88, dx + width, -dy, angle, 64);
+            X09_PROJECT_PAIR(quad->x0, x, g_CosTable256, dx + width, -dy, angle, 64);
             X09_PROJECT_PAIR(quad->y0, y, g_SinTable, dx + width, -dy, angle, 64);
-            X09_PROJECT_PAIR(quad->x3, x, D_8007DB88, -dx, dy + height, back, 64);
+            X09_PROJECT_PAIR(quad->x3, x, g_CosTable256, -dx, dy + height, back, 64);
             quad->y3 = X09_PROJECT(y, g_SinTable, -dx, dy + height, back, 64);
-            quad->x2 = X09_PROJECT(x, D_8007DB88, dx + width, dy + height, angle, 192);
+            quad->x2 = X09_PROJECT(x, g_CosTable256, dx + width, dy + height, angle, 192);
             quad->y2 = X09_PROJECT(y, g_SinTable, dx + width, dy + height, angle, 192);
         }
         if (Gfx_IsQuadOnScreen((u8 *)quad)) {
@@ -2684,9 +2684,9 @@ void x09_ApplyContactReactRestorePlayer(Obj *obj, Obj *other) {
             }
             if (other->scriptControl == 2) {
                 g_Player.active = 1;
-                D_800A539C = 1;
-                D_800A539D = 0;
-                D_800A539E = 0;
+                g_PlayerState = 1;
+                g_PlayerSubstate = 0;
+                g_PlayerSubstate2 = 0;
             }
             other->scriptControl = 0;
         }
@@ -3315,7 +3315,7 @@ void x09_SelectTypePlayAnimPeriodic(Obj *obj) {
             *(s16 *)&obj->actionId = 15;
             obj->scriptControl = 0;
         } else {
-            switch (D_8009C619) {
+            switch (g_MushroomEffect) {
             case 0:
                 *kind = 0;
                 *(s16 *)&obj->actionId = 15;
@@ -3403,7 +3403,7 @@ void x09_PickNextTimedActionOn(Obj *obj) {
     if (kind == 3) {
         mismatch = 0;
     } else {
-        mismatch = kind != D_8009C619;
+        mismatch = kind != g_MushroomEffect;
     }
     if (mismatch) {
         obj->substate = 3;
@@ -3788,7 +3788,7 @@ void x09_WalkPauseTurningPickAction(Obj *obj) {
         if (kind == 3) {
             changed = 0;
         } else {
-            changed = kind != D_8009C619;
+            changed = kind != g_MushroomEffect;
         }
         if (changed) {
             obj->substate = 3;
@@ -3806,7 +3806,7 @@ void x09_WalkPauseTurningPickAction(Obj *obj) {
         if (kind == 3) {
             changed = 0;
         } else {
-            changed = kind != D_8009C619;
+            changed = kind != g_MushroomEffect;
         }
         if (changed) {
             obj->substate = 3;
@@ -4075,8 +4075,8 @@ updateGround:
         break;
     case 1:
         if (--obj->timer == 0) {
-            D_800A539E = 2;
-            D_800A5444 = 3;
+            g_PlayerSubstate2 = 2;
+            g_PlayerActionId = 3;
             goto startFall;
         }
         goto updateGround;
@@ -4105,8 +4105,8 @@ updateGround:
     case 4:
         Anim_Tick(obj);
         if (--obj->timer == 0) {
-            D_800A539E = 2;
-            D_800A5444 = 3;
+            g_PlayerSubstate2 = 2;
+            g_PlayerActionId = 3;
             obj->substate2++;
         }
         /* fall through */
@@ -4273,8 +4273,8 @@ void x09_DispatchMoveHitReactsRespawn(Obj *obj) {
         }
         break;
     case 1:
-        if (g_GameState.unk2C == 33 && D_8009BCA2 == 1) break;
-        if (D_8009BCAA && obj->substate != 8) {
+        if (g_GameState.unk2C == 33 && g_GameplayActive == 1) break;
+        if (g_EventLocked && obj->substate != 8) {
             Obj_DispatchIfVisible(obj);
             break;
         }
@@ -4405,7 +4405,7 @@ periodic:
         obj->state++;
         break;
     case 4:
-        if (D_8009BCAA) break;
+        if (g_EventLocked) break;
         if (--obj->timer == -1) {
             obj->groundState = 0;
             obj->boxHalfH = 16;
@@ -4481,7 +4481,7 @@ void x09_MarkItemAdvanceEventCounter(Obj *obj) {
 void x09_AdvanceAnimHideItemEventJp(Obj *obj) {
     if (obj->substate2 == 0) {
         Anim_Tick(obj);
-        if (g_GameState.unk2C == 33 && D_8009BCA2 == 1) {
+        if (g_GameState.unk2C == 33 && g_GameplayActive == 1) {
             obj->inView = 0;
         }
     }
@@ -4533,13 +4533,13 @@ void x09_InitUncollectedItemAnimSpin(Obj *obj) {
         if (Obj_DispatchIfVisible(obj)) {
             if (obj->substate2 == 0) {
                 Anim_Tick(obj);
-                if (g_GameState.unk2C == 33 && D_8009BCA2 == 1) {
+                if (g_GameState.unk2C == 33 && g_GameplayActive == 1) {
                     obj->inView = 0;
                 }
             }
         }
 #else
-        if (g_GameState.unk2C == 33 && D_8009BCA2 == 1) {
+        if (g_GameState.unk2C == 33 && g_GameplayActive == 1) {
             break;
         }
         Anim_Tick(obj);
@@ -4612,7 +4612,7 @@ void x09_TrackParentPassTypeLinked(Obj *obj) {
         }
         break;
     case 1:
-        if (g_GameState.unk2C == 32 || D_8009BCA2 != 1) {
+        if (g_GameState.unk2C == 32 || g_GameplayActive != 1) {
             if (obj->unkA7 == 1) x09_ApplyParentMatrix(obj);
             Obj_DispatchIfVisible(obj);
         }
@@ -4651,7 +4651,7 @@ void x09_TrackParentPassTypeLinked(Obj *obj) {
             case 2:
                 Obj_DispatchIfVisible(obj);
                 if (obj->subtype != 3) {
-                    D_8009C619 = obj->subtype;
+                    g_MushroomEffect = obj->subtype;
                     if (obj->unkA7 == 1) obj->parent->scriptControl = obj->subtype;
                 }
                 obj->substate = 3;
@@ -4783,7 +4783,7 @@ void x09_AimNearerScreenEdgeFly(Obj *obj) {
             }
             obj->velX = 12;
         }
-        obj->xRef->w += (D_8007DB88[*(u8 *)&obj->rotY] * obj->velX) << 4;
+        obj->xRef->w += (g_CosTable256[*(u8 *)&obj->rotY] * obj->velX) << 4;
         obj->y.w += (g_SinTable[*(u8 *)&obj->rotY] * obj->velX) << 4;
         flags = obj->wallFlags;
         dir = obj->dirFlags;

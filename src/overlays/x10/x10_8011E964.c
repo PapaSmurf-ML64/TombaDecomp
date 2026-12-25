@@ -1227,7 +1227,7 @@ void x10_SetUpThreeLinkedParts(Obj *obj) {
         break;
     }
     case 1:
-        obj->depth = D_800A53A7 + obj->unk7A;
+        obj->depth = g_PlayerDepth + obj->unk7A;
         Obj_DispatchIfVisible(obj);
         if (!obj->substate) {
             s16 dy;

@@ -146,7 +146,7 @@ void Transition_WalkAndRaisePlayer(Obj *obj) {
         player->y.w -= obj->velY << 8;
         if (D_8009BCDD == 1) {
             D_8009C361 = 1;
-            if (*(u32 *)&g_Stage == 0x7000E && D_8009C62B == 0xFF) {
+            if (*(u32 *)&g_Stage == 0x7000E && g_EvilPigsDefeated == 0xFF) {
                 obj->substate2++;
             } else {
                 sp_CurThread->exitRequest = 7;
@@ -1291,7 +1291,7 @@ void Area_InitObjects(u8 *obj) {
         obj[5] = 0;
         obj[4] = next;
         obj[0xE] = area;
-        if (*stage == 1 && !(D_8009C62B & 1) && D_8009C11D == 0 && g_Area < 2) {
+        if (*stage == 1 && !(g_EvilPigsDefeated & 1) && D_8009C11D == 0 && g_Area < 2) {
             u32 *table = D_1F800358;
             u32 first = D_1F800370;
             u32 second = D_1F800374;
@@ -1482,7 +1482,7 @@ void Stage_SpawnCurrentAreaObjects(u8 *obj) {
     }
 }
 
-extern Obj *D_8009B100, *D_8009B104;
+extern Obj *g_StageCtrlObj, *D_8009B104;
 extern u8 *D_1F800338;
 u8 *PoolD4b_Alloc(void);
 
@@ -1492,8 +1492,8 @@ void Obj_AllocPlaced(u8 *p, s32 flag) {
 
     switch (type) {
     case 2:
-        D_8009B100 = Actor_AllocEnemy();
-        if (!D_8009B100) {
+        g_StageCtrlObj = Actor_AllocEnemy();
+        if (!g_StageCtrlObj) {
             return;
         }
         if (p[12] & 0x10) {
@@ -1504,24 +1504,24 @@ void Obj_AllocPlaced(u8 *p, s32 flag) {
                 register u8 *table asm("a0") = *block;
                 u8 *base = *block;
 
-                *(u8 **)((u8 *)D_8009B100 + 0xA0) = base + *(u32 *)(table + offset + 4);
-                D_8009B100->unkA4 = 1;
+                *(u8 **)((u8 *)g_StageCtrlObj + 0xA0) = base + *(u32 *)(table + offset + 4);
+                g_StageCtrlObj->unkA4 = 1;
             }
         }
         break;
     case 3:
-        D_8009B100 = Actor_AllocEffect();
-        if (!D_8009B100) {
+        g_StageCtrlObj = Actor_AllocEffect();
+        if (!g_StageCtrlObj) {
             return;
         }
         break;
     case 4:
-        D_8009B100 = Actor_AllocProp();
-        if (!D_8009B100) {
+        g_StageCtrlObj = Actor_AllocProp();
+        if (!g_StageCtrlObj) {
             return;
         }
         if (p[14] == 0xFF) {
-            *(u8 **)((u8 *)D_8009B100 + 0xA0) = NULL;
+            *(u8 **)((u8 *)g_StageCtrlObj + 0xA0) = NULL;
         } else if (p[12] & 0x10) {
             {
                 /* Preserve both scratchpad loads and the model index register. */
@@ -1530,20 +1530,20 @@ void Obj_AllocPlaced(u8 *p, s32 flag) {
                 register u8 *table asm("a0") = *block;
                 u8 *base = *block;
 
-                *(u8 **)((u8 *)D_8009B100 + 0xA0) = base + *(u32 *)(table + offset + 4);
-                D_8009B100->unkA4 = 1;
+                *(u8 **)((u8 *)g_StageCtrlObj + 0xA0) = base + *(u32 *)(table + offset + 4);
+                g_StageCtrlObj->unkA4 = 1;
             }
         }
         break;
     case 5:
-        D_8009B100 = (Obj *)Actor_AllocItem();
-        if (!D_8009B100) {
+        g_StageCtrlObj = (Obj *)Actor_AllocItem();
+        if (!g_StageCtrlObj) {
             return;
         }
         break;
     case 8:
-        D_8009B100 = (Obj *)PoolD4b_Alloc();
-        if (!D_8009B100) {
+        g_StageCtrlObj = (Obj *)PoolD4b_Alloc();
+        if (!g_StageCtrlObj) {
             return;
         }
         {
@@ -1554,79 +1554,79 @@ void Obj_AllocPlaced(u8 *p, s32 flag) {
                 register u8 *table asm("a0") = *block;
                 u8 *base = *block;
 
-                *(u8 **)((u8 *)D_8009B100 + 0xA0) = base + *(u32 *)(table + offset + 4);
-                D_8009B100->unkA4 = 1;
+                *(u8 **)((u8 *)g_StageCtrlObj + 0xA0) = base + *(u32 *)(table + offset + 4);
+                g_StageCtrlObj->unkA4 = 1;
             }
         }
         break;
     case 7:
-        D_8009B100 = (Obj *)Pool214_Alloc();
-        if (!D_8009B100) {
+        g_StageCtrlObj = (Obj *)Pool214_Alloc();
+        if (!g_StageCtrlObj) {
             return;
         }
         break;
     }
     if (flag >= 0) {
-        D_8009B100->brightness = flag;
+        g_StageCtrlObj->brightness = flag;
     } else {
-        D_8009B100->brightness = (p[15] >> 2) - 1;
+        g_StageCtrlObj->brightness = (p[15] >> 2) - 1;
     }
-    D_8009B100->dispatchList |= p[1] & 0x80;
-    D_8009B100->active = 1;
-    D_8009B100->unk1D = p[0];
-    D_8009B100->type = p[2];
-    D_8009B100->subtype = p[4];
-    D_8009B100->variant = p[3];
-    D_8009B100->drawMode = p[12];
-    D_8009B100->dirFlags = p[5];
-    D_8009B100->depth = p[13];
-    D_8009B100->x.w = *(s16 *)(p + 6) << 16;
-    D_8009B100->y.w = *(s16 *)(p + 8) << 16;
-    D_8009B100->z.w = *(s16 *)(p + 10) << 16;
+    g_StageCtrlObj->dispatchList |= p[1] & 0x80;
+    g_StageCtrlObj->active = 1;
+    g_StageCtrlObj->unk1D = p[0];
+    g_StageCtrlObj->type = p[2];
+    g_StageCtrlObj->subtype = p[4];
+    g_StageCtrlObj->variant = p[3];
+    g_StageCtrlObj->drawMode = p[12];
+    g_StageCtrlObj->dirFlags = p[5];
+    g_StageCtrlObj->depth = p[13];
+    g_StageCtrlObj->x.w = *(s16 *)(p + 6) << 16;
+    g_StageCtrlObj->y.w = *(s16 *)(p + 8) << 16;
+    g_StageCtrlObj->z.w = *(s16 *)(p + 10) << 16;
     if (type == 3 && (p[2] == 0x18 || p[2] == 0x19 || p[2] == 0x24 || p[2] == 0x33)) {
-        D_8009B100->boxHalfW = p[14];
+        g_StageCtrlObj->boxHalfW = p[14];
     }
     if (type == 6 || type == 7) {
         return;
     }
     switch (p[15] & 3) {
     case 0:
-        D_8009B100->x.w = *(s16 *)(p + 6) << 16;
-        D_8009B100->y.w = *(s16 *)(p + 8) << 16;
-        D_8009B100->z.w = *(s16 *)(p + 10) << 16;
-        D_8009B100->parent = NULL;
-        D_8009B100->child = NULL;
+        g_StageCtrlObj->x.w = *(s16 *)(p + 6) << 16;
+        g_StageCtrlObj->y.w = *(s16 *)(p + 8) << 16;
+        g_StageCtrlObj->z.w = *(s16 *)(p + 10) << 16;
+        g_StageCtrlObj->parent = NULL;
+        g_StageCtrlObj->child = NULL;
         break;
     case 1:
-        D_8009B100->x.w = *(s16 *)(p + 6) << 16;
-        D_8009B100->y.w = *(s16 *)(p + 8) << 16;
-        D_8009B100->z.w = *(s16 *)(p + 10) << 16;
-        D_8009B104 = D_8009B100;
-        D_8009B100->parent = NULL;
+        g_StageCtrlObj->x.w = *(s16 *)(p + 6) << 16;
+        g_StageCtrlObj->y.w = *(s16 *)(p + 8) << 16;
+        g_StageCtrlObj->z.w = *(s16 *)(p + 10) << 16;
+        D_8009B104 = g_StageCtrlObj;
+        g_StageCtrlObj->parent = NULL;
         break;
     case 2: {
         Obj *parent = D_8009B104;
-        D_8009B100->x.w = D_8009B104->x.w + (*(s16 *)(p + 6) << 16);
-        D_8009B100->y.w = D_8009B104->y.w + (*(s16 *)(p + 8) << 16);
-        D_8009B100->z.w = D_8009B104->z.w + (*(s16 *)(p + 10) << 16);
-        D_8009B100->originX = *(s16 *)(p + 6) << 16;
-        D_8009B100->originY = *(s16 *)(p + 8) << 16;
-        D_8009B100->originZ = *(s16 *)(p + 10) << 16;
-        D_8009B104 = D_8009B100;
-        D_8009B100->parent = parent;
-        parent->child = D_8009B100;
+        g_StageCtrlObj->x.w = D_8009B104->x.w + (*(s16 *)(p + 6) << 16);
+        g_StageCtrlObj->y.w = D_8009B104->y.w + (*(s16 *)(p + 8) << 16);
+        g_StageCtrlObj->z.w = D_8009B104->z.w + (*(s16 *)(p + 10) << 16);
+        g_StageCtrlObj->originX = *(s16 *)(p + 6) << 16;
+        g_StageCtrlObj->originY = *(s16 *)(p + 8) << 16;
+        g_StageCtrlObj->originZ = *(s16 *)(p + 10) << 16;
+        D_8009B104 = g_StageCtrlObj;
+        g_StageCtrlObj->parent = parent;
+        parent->child = g_StageCtrlObj;
         break;
     }
     case 3:
-        D_8009B100->x.w = D_8009B104->x.w + (*(s16 *)(p + 6) << 16);
-        D_8009B100->y.w = D_8009B104->y.w + (*(s16 *)(p + 8) << 16);
-        D_8009B100->z.w = D_8009B104->z.w + (*(s16 *)(p + 10) << 16);
-        D_8009B100->originX = *(s16 *)(p + 6) << 16;
-        D_8009B100->originY = *(s16 *)(p + 8) << 16;
-        D_8009B100->originZ = *(s16 *)(p + 10) << 16;
-        D_8009B100->parent = D_8009B104;
-        D_8009B104->child = D_8009B100;
-        D_8009B100->child = NULL;
+        g_StageCtrlObj->x.w = D_8009B104->x.w + (*(s16 *)(p + 6) << 16);
+        g_StageCtrlObj->y.w = D_8009B104->y.w + (*(s16 *)(p + 8) << 16);
+        g_StageCtrlObj->z.w = D_8009B104->z.w + (*(s16 *)(p + 10) << 16);
+        g_StageCtrlObj->originX = *(s16 *)(p + 6) << 16;
+        g_StageCtrlObj->originY = *(s16 *)(p + 8) << 16;
+        g_StageCtrlObj->originZ = *(s16 *)(p + 10) << 16;
+        g_StageCtrlObj->parent = D_8009B104;
+        D_8009B104->child = g_StageCtrlObj;
+        g_StageCtrlObj->child = NULL;
         break;
     }
 }
@@ -1660,17 +1660,17 @@ void Stage_TransitionParams(Obj *obj) {
         r = *p++;
         g = *p++;
         b = *p++;
-        if (g_Stage == 3 && (D_8009C62B & 2) && g_Area == 3) {
+        if (g_Stage == 3 && (g_EvilPigsDefeated & 2) && g_Area == 3) {
             r = 96;
             g = 151;
             b = 255;
         }
-        D_8009D6DD = r;
-        D_8009D6DE = g;
-        D_8009D6DF = b;
-        D_8009E3ED = r;
-        D_8009E3EE = g;
-        D_8009E3EF = b;
+        g_BgColorR0 = r;
+        g_BgColorG0 = g;
+        g_BgColorB0 = b;
+        g_BgColorR1 = r;
+        g_BgColorG1 = g;
+        g_BgColorB1 = b;
         obj->state++;
         break;
     case 1:
@@ -1697,12 +1697,12 @@ void Stage_TransitionParams(Obj *obj) {
         if (!D_8009BCDE) {
             g_GameState.unk3D = 1;
             obj->state++;
-            D_8009D6DD = 0;
-            D_8009D6DE = 0;
-            D_8009D6DF = 0;
-            D_8009E3ED = 0;
-            D_8009E3EE = 0;
-            D_8009E3EF = 0;
+            g_BgColorR0 = 0;
+            g_BgColorG0 = 0;
+            g_BgColorB0 = 0;
+            g_BgColorR1 = 0;
+            g_BgColorG1 = 0;
+            g_BgColorB1 = 0;
         }
         break;
     case 4:

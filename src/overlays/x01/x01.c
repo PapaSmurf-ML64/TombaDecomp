@@ -17,7 +17,7 @@ void x01_LerpHeightSlopeSectionArea(u8 *obj) {
             ((Fix32 *)(obj + 0x30))->h.i = -290;
         }
     } else if (g_Area == 1) {
-        if (D_8009C62B & 1) {
+        if (g_EvilPigsDefeated & 1) {
             ((Fix32 *)(obj + 0x30))->h.i = -237;
         }
     } else if (g_Area == 2) {
@@ -72,7 +72,7 @@ extern u8 D_8009C1C0;
 void x01_AreaUpdate(Obj *obj) {
     switch (obj->substate) {
     case 0: {
-        u8 *flag = &D_8009C10A;
+        u8 *flag = &g_TransitionActive;
 
         if (*flag) {
             if (Player_DecaySpeed24((u8 *)obj) & Player_DecayOffset20AndClear((u8 *)obj)) {
@@ -85,7 +85,7 @@ void x01_AreaUpdate(Obj *obj) {
         break;
     }
     case 1:
-        if (D_8009BCA2) {
+        if (g_GameplayActive) {
             obj->substate++;
         }
         Camera_TrackPlayerX((u8 *)obj);
@@ -98,7 +98,7 @@ void x01_AreaUpdate(Obj *obj) {
         /* Separate transition pointers keep the address local to each area. */
         switch (g_Area) {
         case 0: {
-            u16 *transition = &D_8009BCEA;
+            u16 *transition = &g_AreaEntry;
 
             if (*transition == 0) {
                 if (sp_CameraX >= 2926 && sp_CameraY < -470) {
@@ -118,7 +118,7 @@ void x01_AreaUpdate(Obj *obj) {
             break;
         }
         case 1: {
-            u16 *transition = &D_8009BCEA;
+            u16 *transition = &g_AreaEntry;
 
             if (*transition == 0) {
                 if (sp_CameraX < 2925) {
@@ -140,7 +140,7 @@ void x01_AreaUpdate(Obj *obj) {
             break;
         }
         case 2: {
-            u16 *transition = &D_8009BCEA;
+            u16 *transition = &g_AreaEntry;
 
             if (*transition == 0) {
                 if (sp_CameraX < 101) {
@@ -159,7 +159,7 @@ void x01_AreaUpdate(Obj *obj) {
             u16 *transition;
             u16 phase;
 
-            transition = &D_8009BCEA;
+            transition = &g_AreaEntry;
             phase = *transition;
 
             switch (phase) {
@@ -169,22 +169,22 @@ void x01_AreaUpdate(Obj *obj) {
                 } else if (D_8009C159 == 255 && (u32)((u16)sp_CameraX - 1692) < 19 &&
                            sp_CameraY >= -669) {
                     obj->substate = 4;
-                    D_8009BCA7 = 1;
-                    D_8009BCAA = 1;
+                    g_InputLocked = 1;
+                    g_EventLocked = 1;
 #ifndef VERSION_JP
                     D_8009C25F = 0;
 #endif
-                    D_8009C618 = 0;
+                    g_PlayerControlMode = 0;
                     g_Player.active = 5;
-                    D_800A539C = 5;
-                    D_800A539D = 0;
-                    D_800A539E = 0;
+                    g_PlayerState = 5;
+                    g_PlayerSubstate = 0;
+                    g_PlayerSubstate2 = 0;
                 } else if (sp_CameraX < 382 && sp_CameraY >= -399) {
                     Event_TryStart((u8 *)obj, 1, 0);
                 } else if (sp_CameraX >= 2044 && sp_CameraY >= -659) {
                     Event_TryStart((u8 *)obj, 1, 1);
                 } else if (sp_CameraX >= 2081) {
-                    D_8009BCEA = 2;
+                    g_AreaEntry = 2;
                 }
                 break;
             case 1:
@@ -198,13 +198,13 @@ void x01_AreaUpdate(Obj *obj) {
                 }
                 break;
             default:
-                D_8009BCEA = 0;
+                g_AreaEntry = 0;
                 break;
             }
             break;
         }
         case 4: {
-            u16 *transition = &D_8009BCEA;
+            u16 *transition = &g_AreaEntry;
 
             if (*transition == 0) {
                 if ((u32)D_8009BCD4 >= 1000000 && D_8009C1B0 &&
@@ -215,10 +215,10 @@ void x01_AreaUpdate(Obj *obj) {
                         Player_ApproachAxisBy3(2924);
                         if (sp_CameraZ >= 2257) {
                             obj->substate = 8;
-                            D_800A539C = 5;
-                            D_800A5399 = 0;
-                            D_800A539D = 65;
-                            D_800A539E = 0;
+                            g_PlayerState = 5;
+                            g_PlayerInView = 0;
+                            g_PlayerSubstate = 65;
+                            g_PlayerSubstate2 = 0;
                             break;
                         }
                     }
@@ -256,7 +256,7 @@ void x01_AreaUpdate(Obj *obj) {
         }
         break;
     case 3:
-        if (!D_8009BCA7) {
+        if (!g_InputLocked) {
             D_8007C59C[obj->subtype](obj);
         }
         break;
@@ -265,10 +265,10 @@ void x01_AreaUpdate(Obj *obj) {
 
         if (*step == 2) {
             common_SetHudAnimAndLatch(&g_Player, 1, 0);
-            D_800A539C = 5;
-            D_800A539D = 65;
+            g_PlayerState = 5;
+            g_PlayerSubstate = 65;
             *step = 0;
-            D_800A53C6 = 1;
+            g_PlayerDirFlags = 1;
             if (g_GameState.unk484 == 255) {
                 obj->substate = 6;
                 *(s16 *)&obj->pad48[2] = 0;
@@ -282,7 +282,7 @@ void x01_AreaUpdate(Obj *obj) {
     case 5:
         Anim_Tick(&g_Player);
         /* Using both views reloads player X after the step in cases 5 and 6. */
-        D_800A53D8[1]--;
+        g_PlayerXRef[1]--;
         if (g_Player.xRef->h.i < 1710) {
             obj->substate++;
             Audio_InvalidateAndRestart(24, 0);
@@ -293,7 +293,7 @@ void x01_AreaUpdate(Obj *obj) {
     case 6:
         if (*(s16 *)&obj->pad48[2] == 0) {
             Anim_Tick(&g_Player);
-            D_800A53D8[1]--;
+            g_PlayerXRef[1]--;
             if (g_Player.xRef->h.i < 1660) {
                 obj->substate++;
                 common_SetHudAnimAndLatch(&g_Player, 0, 0);
@@ -305,11 +305,11 @@ void x01_AreaUpdate(Obj *obj) {
         }
         break;
     case 7:
-        D_800A5399 = 0;
+        g_PlayerInView = 0;
         if (--*(s16 *)&obj->pad48[2] == -1) {
             Event_TryStart((u8 *)obj, 1, 3);
             obj->substate = 3;
-            D_8009BCA7 = 0;
+            g_InputLocked = 0;
         }
         break;
     case 8:
@@ -318,9 +318,9 @@ void x01_AreaUpdate(Obj *obj) {
         break;
     case 9:
         if (--*(s16 *)obj->pad48 == -1) {
-            D_8009C0FC = 13;
-            D_8009C0FE = 0;
-            D_8009C108 = 0;
+            g_NextStage = 13;
+            g_NextArea = 0;
+            g_NextEntry = 0;
             g_GameState.unk4 = 0;
             g_GameState.unk3D = 3;
             obj->substate++;

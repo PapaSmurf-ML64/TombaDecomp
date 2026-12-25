@@ -57,9 +57,9 @@ void x00_TriggerAreaZeroEventPan(X00Pan *pan) {
                     child->type = 13;
                     child->subtype = 1;
                     if (!D_8009BC98[3]) {
-                        D_8009BCA7 = 1;
-                        D_8009BCAA = 1;
-                        D_8009C618 = 0;
+                        g_InputLocked = 1;
+                        g_EventLocked = 1;
+                        g_PlayerControlMode = 0;
                         child->inView = 0;
                     } else {
                         child->inView = 1;
@@ -74,13 +74,13 @@ void x00_TriggerAreaZeroEventPan(X00Pan *pan) {
         Camera_UpdateAndClamp((u8 *)pan);
         if (player->x.h.i >= pan->high) player->x.h.i = pan->high;
         if (!g_GameState.unk0) {
-            if ((D_8009BCEC & 1) && D_8009BC98[0] == 3) {
+            if ((g_AbilityFlags & 1) && D_8009BC98[0] == 3) {
                 player->dirFlags = 0;
                 pan->high = 1326;
                 pan->step = 1 << 16;
                 pan->delay = 0;
-                D_8009BCA7 = 1;
-                D_8009BCAA = 1;
+                g_InputLocked = 1;
+                g_EventLocked = 1;
                 Sound_KeyOffAll();
                 Seq_PrepareStage(1);
                 Movie_SeekAndStartCd(2);
@@ -117,9 +117,9 @@ void x00_TriggerAreaZeroEventPan(X00Pan *pan) {
                 pan->step = 2 << 16;
                 pan->delay = 120;
             } else {
-                D_8009BCA6 = 0;
-                D_8009BCA7 = 0;
-                D_8009BCAA = 0;
+                g_HudHidden = 0;
+                g_InputLocked = 0;
+                g_EventLocked = 0;
                 pan->low = 160;
                 pan->high = pan->savedHigh;
                 pan->phase++;
@@ -199,7 +199,7 @@ void x00_AreaUpdate(X00Pan *obj) {
         obj->unk5++;
         /* fall through */
     case 1: {
-        u8 *flag = &D_8009C10A;
+        u8 *flag = &g_TransitionActive;
 
         if (*flag) {
             if (Player_DecaySpeed24((u8 *)obj) & Player_DecayOffset20AndClear((u8 *)obj)) {
@@ -218,7 +218,7 @@ void x00_AreaUpdate(X00Pan *obj) {
         break;
     }
     case 2:
-        if (D_8009BCA2) obj->unk5++;
+        if (g_GameplayActive) obj->unk5++;
         Camera_TrackPlayerX((u8 *)obj);
         *((u8 *)obj + 0x3C) = 0;
         Obj_CopyPlayerCoordHi((u8 *)obj);
@@ -232,7 +232,7 @@ void x00_AreaUpdate(X00Pan *obj) {
         u16 *transition;
 
         D_80137760[obj->callback](obj);
-        transition = &D_8009BCEA;
+        transition = &g_AreaEntry;
         switch (*transition) {
         case 0:
         case 1:
@@ -282,13 +282,13 @@ void x00_AreaUpdate(X00Pan *obj) {
             *transition = 0;
             break;
         default:
-            D_8009BCEA = 0;
+            g_AreaEntry = 0;
             break;
         }
         break;
     }
     case 5:
-        D_8009BCEA = 0;
+        g_AreaEntry = 0;
         D_80137760[obj->callback](obj);
         if (sp_CameraX < 1260) {
             obj->unk5--;
@@ -312,7 +312,7 @@ void x00_AreaUpdate(X00Pan *obj) {
     case 6:
         Camera_UpdateAndClamp((u8 *)obj);
         if (sp_CameraY < -749) {
-            D_8009BCEA = 2;
+            g_AreaEntry = 2;
             obj->unk5++;
         } else if (sp_CameraX < 2524) {
             g_Area = 1;
@@ -328,7 +328,7 @@ void x00_AreaUpdate(X00Pan *obj) {
                 obj->phase = 0;
             }
         } else if (sp_CameraY >= -749) {
-            D_8009BCEA = 0;
+            g_AreaEntry = 0;
             obj->unk5--;
         }
         break;
@@ -342,7 +342,7 @@ void x00_AreaUpdate(X00Pan *obj) {
             if (Event_TryStart((u8 *)obj, 2, 0)) obj->unk5 = 8;
         } else if ((u16)(sp_CameraX - 240) < 60) {
             if (sp_CameraY >= -64 && !g_EventFlags[4]) {
-                D_8009BCA7 = 1;
+                g_InputLocked = 1;
                 Seq_PrepareStage(1);
                 D_8009BCDD = 3;
                 D_8009BCA4 = 0;
@@ -366,9 +366,9 @@ void x00_AreaUpdate(X00Pan *obj) {
 #ifdef VERSION_JP
         } else if (sp_CameraX >= 883) {
 #else
-        } else if (D_8009C618 != 3 && sp_CameraX >= 883) {
+        } else if (g_PlayerControlMode != 3 && sp_CameraX >= 883) {
 #endif
-            D_800A53D8[1] = 883;
+            g_PlayerXRef[1] = 883;
         }
         break;
     case 11:
@@ -392,9 +392,9 @@ void x00_AreaUpdate(X00Pan *obj) {
         break;
     case 13:
         if (!D_8009BCDD) {
-            D_8009BCA7 = 0;
-            D_8009BCA6 = 0;
-            D_8009BCAA = 0;
+            g_InputLocked = 0;
+            g_HudHidden = 0;
+            g_EventLocked = 0;
             obj->unk5 = 9;
         }
         break;
@@ -406,7 +406,7 @@ void x00_ChooseAreaThreePathPos(Obj *obj) {
     if (g_Area == 3) {
         switch (obj->substate) {
         case 0:
-            if (D_8009BCA2) obj->substate++;
+            if (g_GameplayActive) obj->substate++;
             Camera_TrackAndClampPlayer((u8 *)obj);
             break;
         case 1:
@@ -447,10 +447,10 @@ void x00_AppendModelColumns(X00PartList *list, X00PartFile *file) {
     /* Computing end in each branch keeps the division tails shared. */
     switch (g_Area) {
     case 0:
-        if (D_8009C10A) {
+        if (g_TransitionActive) {
             start = (sp_ViewLeft + 140) / 80;
             end = start + 8;
-        } else if (!D_800A38DC) {
+        } else if (!g_CamScrollMode) {
 #ifdef VERSION_JP
             start = (sp_ViewLeft + 140) / 80;
 #else
@@ -473,10 +473,10 @@ void x00_AppendModelColumns(X00PartList *list, X00PartFile *file) {
         }
         break;
     case 1:
-        if (D_8009C10A) {
+        if (g_TransitionActive) {
             start = (sp_ViewLeft + 60) / 80;
             end = start + 9;
-        } else if (!D_800A38DC) {
+        } else if (!g_CamScrollMode) {
 #ifdef VERSION_JP
             start = (sp_ViewLeft + 140) / 80;
             end = start + 8;
@@ -501,7 +501,7 @@ void x00_AppendModelColumns(X00PartList *list, X00PartFile *file) {
         }
         break;
     case 2:
-        if (!D_800A38DC) {
+        if (!g_CamScrollMode) {
             start = (sp_ViewLeft + 140) / 80;
             end = start + 8;
         } else {
@@ -545,12 +545,12 @@ void x00_AppendModelColumns(X00PartList *list, X00PartFile *file) {
     case 4:
     case 5:
         /* The original leaves the append range unset on the all-parts path. */
-        if (D_8009C10A) {
+        if (g_TransitionActive) {
             for (i = 0; i < count; i++) {
                 list->part[i] = (u8 *)file + offsets[i];
                 list->count++;
             }
-        } else if (!D_800A38DC) {
+        } else if (!g_CamScrollMode) {
             start = sp_ViewLeft / 80;
             end = start + 8;
         } else {
@@ -589,7 +589,7 @@ void x00_ScorePopupUpdate(ScoreDisplay *o) {
         }
         for (i = 0; i < 6; i++) {
             s32 offset = o->display.slot * sizeof(Unk3348);
-            ScoreDigit *column = (ScoreDigit *)D_800A3348 + i;
+            ScoreDigit *column = (ScoreDigit *)g_ScorePopupPool + i;
             digit = (ScoreDigit *)(offset + (u32)column);
             switch (digit->active) {
             case 0:
@@ -623,7 +623,7 @@ void x00_ScorePopupUpdate(ScoreDisplay *o) {
                 break;
             }
         }
-        digit = (ScoreDigit *)&D_800A3348[o->display.slot] + 6;
+        digit = (ScoreDigit *)&g_ScorePopupPool[o->display.slot] + 6;
         switch (digit->active) {
         case 0:
             break;
@@ -654,7 +654,7 @@ void x00_ScorePopupUpdate(ScoreDisplay *o) {
         }
         break;
     case 2:
-        D_800A3348[o->display.slot].unk0 = -1;
+        g_ScorePopupPool[o->display.slot].unk0 = -1;
         o->obj.state++;
         break;
     case 3:
@@ -672,7 +672,7 @@ void x00_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
 
     Score_Update(value);
     for (i = 7; i >= 0; i--) {
-        if (D_800A3348[i].unk0 == -1) {
+        if (g_ScorePopupPool[i].unk0 == -1) {
             break;
         }
     }
@@ -725,7 +725,7 @@ void x00_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     top = 0;
     for (i = 0; i < 6; i++) {
         s32 offset = o->display.slot * sizeof(Unk3348);
-        ScoreDigit *column = (ScoreDigit *)D_800A3348 + i;
+        ScoreDigit *column = (ScoreDigit *)g_ScorePopupPool + i;
         digit = (ScoreDigit *)(offset + (u32)column);
         digit->active = 0;
         if (o->display.digits[i] || count) {
@@ -743,7 +743,7 @@ void x00_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
             count++;
         }
     }
-    digit = (ScoreDigit *)&D_800A3348[o->display.slot] + 6;
+    digit = (ScoreDigit *)&g_ScorePopupPool[o->display.slot] + 6;
     D_800A37D0[0] = D_80012260;
     D_800AFF10 = D_800123F8;
     digit->active = 1;

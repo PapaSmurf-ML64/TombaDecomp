@@ -58,7 +58,7 @@ initializing it on that update. Step 24 uses the same message with a
 position copied from the speaker and shifted up by 80.
 
 In `x02_ChooseSpriteAnimProgFlags`, subtype 1 uses animation 4, 2 or 0 according to
-`D_8009C1A9`. Subtypes 2–8 use bits in `D_8009C62B` when `D_8009C1A9`
+`D_8009C1A9`. Subtypes 2–8 use bits in `g_EvilPigsDefeated` when `D_8009C1A9`
 is clear and individual flags from `D_8009C343` through `D_8009C349`
 otherwise.
 
@@ -87,7 +87,7 @@ It saves the object's X and Y in `sp_CamTargetX` and `sp_CamTargetY` and
 sets the timer to 10.
 
 - Substate 1 decrements the timer and switches phase when it reaches
-  −1. It sets `D_8009C0FC` to 14 and `D_8009C0FE` to 4 and
+  −1. It sets `g_NextStage` to 14 and `g_NextArea` to 4 and
   reloads the timer to 20.
 - Substate 2 checks the timer before decrementing. When it is zero,
   it sets `D_8009BCDD` to 3 and advances the substate. Separately,
@@ -103,7 +103,7 @@ to `unk76` and `unk78`.
 ## Timed progress event
 
 The active state of `x02_ManageProgObjSpawnUpdate` calls `x02_LockPlayerCtrlProgEvent`.
-The event starts when `D_8009BCA2` is nonzero, `D_8009C133`
+The event starts when `g_GameplayActive` is nonzero, `D_8009C133`
 is between 1 and 254, and the unsigned value of
 `g_GameState.unk34` is at least `D_8009BCF4`. It sets the
 interaction flags and puts the player in state 5.

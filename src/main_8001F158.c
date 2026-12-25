@@ -46,7 +46,7 @@ extern u16 D_1F8003B8, D_1F8003BA;
 extern u8 D_8009E438[];
 extern s16 D_800A3050[], D_8009BC48[];
 extern s16 D_8009BC28[];
-extern u8 D_800B3188[], D_800C3188[], D_800D3188[], D_800D5188[];
+extern u8 g_PrimBuffers[], D_800C3188[], D_800D3188[], D_800D5188[];
 
 extern u8 D_8009BCDC, D_8009BCCF;
 void Loader_QueueSound(s32);
@@ -348,7 +348,7 @@ void Movie_UploadStrip(void) {
 /* Initialise both movie buffers and set the display positions and strip size. */
 void Movie_InitBuffer(MovieBuffer *b, s16 x, s16 y, s16 z, s32 w)
 {
-    b->input[0] = D_800B3188;
+    b->input[0] = g_PrimBuffers;
     b->input[1] = D_800C3188;
     b->output[0] = D_800D3188;
     b->output[1] = D_800D5188;

@@ -37,7 +37,7 @@ lookup uses that index directly, with no bounds check.
 
 | Object byte 5 | Behavior |
 |---|---|
-| 0 | Advance to state 1 if `D_8009BCA2` is nonzero. Call `Camera_TrackAndClampPlayer(obj)` in either case. |
+| 0 | Advance to state 1 if `g_GameplayActive` is nonzero. Call `Camera_TrackAndClampPlayer(obj)` in either case. |
 | 1 | Use object byte 3 to index the function pointer table at `D_8007C5B8` and call the selected handler with the object. After the call, read the signed halfword at `0x1F800172`. If it is below −89, call `Event_TryStart(obj, 1, 0)`. |
 | 2 | Call `Area_ApplyTransition(obj)`. |
 | Other | Return. |
@@ -46,9 +46,9 @@ lookup uses that index directly, with no bounds check.
 
 The state-1 height check requests transition entry 0 through
 `Event_TryStart(obj, 1, 0)`. The helper accepts the request when
-`D_8009C618` differs from 3 and `D_8009BCDD` differs from 2.
+`g_PlayerControlMode` differs from 3 and `D_8009BCDD` differs from 2.
 On acceptance it sets object byte 3 to 1, advances byte 5,
-and writes entry 0 to `D_8009BCEA`. It sets `D_8009C10A`
+and writes entry 0 to `g_AreaEntry`. It sets `g_TransitionActive`
 to 1 on acceptance and clears it on rejection.
 
 The height check runs after the callback even if the callback

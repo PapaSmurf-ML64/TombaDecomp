@@ -404,7 +404,7 @@ void x01_SpawnCompObjSlideIn(Obj *obj) {
         }
         break;
     case 1:
-        D_800A539E = 2;
+        g_PlayerSubstate2 = 2;
         obj->substate2++;
         if (!obj->velY) {
             obj->substate2++;
@@ -571,7 +571,7 @@ void x01_SpawnCompObjSlideIn(Obj *obj) {
                 obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
             }
             if (obj->velX <= 0) {
-                D_800A5444 = 3;
+                g_PlayerActionId = 3;
                 obj->substate2 = 6;
             }
         }
@@ -694,7 +694,7 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
         }
         break;
     case 2:
-        D_800A539E = 2;
+        g_PlayerSubstate2 = 2;
         /* Set the delay before advancing the state. */
         *(volatile s16 *)&obj->timer = 4;
         *(s16 *)&obj->actionId = 6;
@@ -920,7 +920,7 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
             }
         }
         if (--obj->timer == -1) {
-            D_800A5444 = 3;
+            g_PlayerActionId = 3;
             *(s16 *)&obj->actionId = 6;
             obj->anim = D_8013CE78;
             {
@@ -1642,7 +1642,7 @@ void x01_DispatchObjBehaviorShakeBriefly(Obj *obj) {
         }
         break;
     case 1:
-        if (D_8009BCAA) {
+        if (g_EventLocked) {
             if (obj->inView) {
                 Obj_DispatchIfVisible(obj);
             }
@@ -1720,7 +1720,7 @@ void x01_DispatchObjBehaviorShakeBriefly(Obj *obj) {
     case 2:
         switch (obj->substate) {
         case 0:
-            if (!D_8009BCAA) {
+            if (!g_EventLocked) {
                 x01_JumpBackwardsSpinBouncesResume(obj);
                 Obj_DispatchIfVisible(obj);
 #ifdef VERSION_EU
@@ -1811,7 +1811,7 @@ void x01_RotRootChainDetachSpawn(Obj *obj) {
         }
         break;
     case 1:
-        if (D_8009BCAA) {
+        if (g_EventLocked) {
             Obj_DispatchIfVisible(obj);
             break;
         }
@@ -1950,11 +1950,11 @@ void x01_FollowGroundTipEdgeWait(Obj *obj) {
                 StageFlags_Set(obj->animSelect);
                 obj->type = 12;
                 obj->dispatchList = 2;
-                D_8009BCA7 = 1;
-                D_8009BCA6 = 1;
-                D_8009BCAA = 1;
+                g_InputLocked = 1;
+                g_HudHidden = 1;
+                g_EventLocked = 1;
                 D_8009C216 = 1;
-                D_800A38BB = 5;
+                g_FadeMode = 5;
                 D_800A38D0 = 0;
                 D_800A3914 = 0;
                 /* Read the position pointer after setting the camera mode. */

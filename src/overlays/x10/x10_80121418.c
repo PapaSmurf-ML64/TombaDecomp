@@ -416,7 +416,7 @@ void x10_SwingPlayerThreePartsLower(Obj *obj) {
         }
         break;
     case 3:
-        if (!D_8009BCD8) {
+        if (!g_HudHealth) {
             obj->substate2 = 6;
             g_Player.substate2++;
         } else {
@@ -584,9 +584,9 @@ void x10_StartPlayerEvent13Release(Obj *obj) {
     case 1:
         if (D_8009C217 == 1 && !D_8009C41C && !D_8009C1BE) {
             u16 *facing = &g_Player.dirFlags;
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
-            D_8009BCA6 = 1;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
+            g_HudHidden = 1;
             obj->dirFlags = *facing & 1;
             common_SetHudAnimAndLatch(&g_Player, 13, 0);
             g_Player.rot = 0;
@@ -599,9 +599,9 @@ void x10_StartPlayerEvent13Release(Obj *obj) {
         break;
     case 2:
         if (--obj->timer <= 0) {
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
-            D_8009BCA6 = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
+            g_HudHidden = 0;
             obj->substate2 = 1;
         }
         break;

@@ -242,7 +242,7 @@ void gover_DrawLetters(void)
 }
 
 
-extern u8 D_800B3188[][0xC000];
+extern u8 g_PrimBuffers[][0xC000];
 
 /* Set up the letter actors, then animate and draw them in mode 0. */
 void gover_Mode0(void) {
@@ -271,7 +271,7 @@ void gover_Mode0(void) {
         for (i = 0; i < 8; i++) {
             gover_LetterUpdate((Obj *)g_ActorPool[i], 0);
         }
-        sp_NextPrim = (u8 *)((u32)D_800B3188[sp_CurBufIdx] & 0xFFFFFF);
+        sp_NextPrim = (u8 *)((u32)g_PrimBuffers[sp_CurBufIdx] & 0xFFFFFF);
         gover_DrawLetters();
         break;
     }
@@ -304,7 +304,7 @@ void gover_Mode1(void) {
         for (i = 0; i < 8; i++) {
             gover_LetterUpdate((Obj *)g_ActorPool[i], 1);
         }
-        sp_NextPrim = (u8 *)((u32)D_800B3188[sp_CurBufIdx] & 0xFFFFFF);
+        sp_NextPrim = (u8 *)((u32)g_PrimBuffers[sp_CurBufIdx] & 0xFFFFFF);
         gover_DrawLetters();
         break;
     }

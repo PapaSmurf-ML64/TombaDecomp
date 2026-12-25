@@ -17,7 +17,7 @@ extern void (*D_8007C59C[])(Obj *);
 void x13_UpdateAreaZeroRunTimed(Obj *obj) {
     switch (obj->substate) {
     case 0: {
-        u8 *flag = &D_8009C10A;
+        u8 *flag = &g_TransitionActive;
 
         if (*flag) {
             if (Player_DecaySpeed24((u8 *)obj) & Player_DecayOffset20AndClear((u8 *)obj)) {
@@ -30,14 +30,14 @@ void x13_UpdateAreaZeroRunTimed(Obj *obj) {
         break;
     }
     case 1:
-        if (D_8009BCA2) {
+        if (g_GameplayActive) {
             obj->substate++;
         }
         Camera_TrackPlayerX((u8 *)obj);
         Camera_TrackPlayerY((u8 *)obj);
         Obj_CopyPlayerCoordHi((u8 *)obj);
         Player_MovementDispatch((u8 *)obj);
-        D_8009BCEA = 0;
+        g_AreaEntry = 0;
         break;
     case 2:
         D_8007C59C[obj->subtype](obj);
@@ -63,9 +63,9 @@ void x13_UpdateAreaZeroRunTimed(Obj *obj) {
         break;
     case 4:
         if (--*(s16 *)obj->pad48 == -1) {
-            D_8009C0FC = 1;
-            D_8009C0FE = 4;
-            D_8009C108 = 4;
+            g_NextStage = 1;
+            g_NextArea = 4;
+            g_NextEntry = 4;
             g_GameState.unk4 = 0;
             g_GameState.unk3D = 3;
             obj->substate++;
@@ -95,7 +95,7 @@ void x13_ClampPlayerCoords(Obj *obj) {
     Fix32 *x;
     Obj *player;
 
-    ((Fix32 *)obj->originY)->w = *(s32 *)D_800A53D8;
+    ((Fix32 *)obj->originY)->w = *(s32 *)g_PlayerXRef;
     player = &g_Player;
     x = (Fix32 *)obj->originY;
     if (x->h.i > *(s16 *)&obj->dirFlags) {
@@ -121,7 +121,7 @@ void x13_RunAreaZeroUpdateClamp(Obj *obj) {
         Fix32 *x;
         Obj *player;
 
-        ((Fix32 *)obj->originY)->w = *(s32 *)D_800A53D8;
+        ((Fix32 *)obj->originY)->w = *(s32 *)g_PlayerXRef;
         player = &g_Player;
         x = (Fix32 *)obj->originY;
         if (x->h.i > *(s16 *)&obj->dirFlags) {
@@ -210,7 +210,7 @@ void x13_MovePlayerObjLandingRun(Obj *obj) {
     case 6:
         if (--obj->timer == -1) {
             obj->substate2++;
-            D_8009C618 = 0;
+            g_PlayerControlMode = 0;
             player->state = 5;
             player->substate = 0x65;
             player->substate2 = 0;
@@ -379,7 +379,7 @@ void x13_InitSpritePosRelCam(Obj *obj) {
             }
             break;
         case 9:
-            if (!D_800A53C6 && obj->x.h.i + 32 < g_PlayerX) {
+            if (!g_PlayerDirFlags && obj->x.h.i + 32 < g_PlayerX) {
                 obj->dirFlags = 0;
             }
             if (!(D_8009C3F0 & 0x20)) {
@@ -447,10 +447,10 @@ void x13_SetUpItemSubtypeUpdate(Obj *obj) {
     case 0:
         switch (obj->subtype) {
         case 0: {
-            u8 *pending = &D_8009BCA8;
+            u8 *pending = &g_ItemUseActive;
 
             if (*pending) {
-                if (D_8009BCA9 == 0x7E) {
+                if (g_ActiveItemId == 0x7E) {
                     *pending = 0;
                     /* Scalar stores keep the bounds ahead of the activation flag. */
                     *(s16 *)((u8 *)obj + 0x6C) = 8;

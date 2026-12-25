@@ -8,7 +8,7 @@ typedef struct {
 extern X00Command *D_801389E4[];
 extern void *D_8013A614, *D_8013A618, *D_8013A61C, *D_8013A620;
 extern void *D_8013A624, *D_8013A628, *D_8013A634;
-extern u8 D_800771FC[], D_8009C115, D_800A5401;
+extern u8 D_800771FC[], D_8009C115, g_PlayerHitFlag;
 #ifdef VERSION_JP
 extern u16 sp_BtnCancel;
 #endif
@@ -27,8 +27,8 @@ void x00_InteractionScript(Obj *obj) {
     switch (state) {
     case 0:
         if (D_8009C10D != 255) {
-            D_8009BCA7 = 1;
-            switch (D_8009C40C[0]) {
+            g_InputLocked = 1;
+            switch (g_InventoryCounts[0]) {
             case 0:
                 obj->animSelect = 0;
                 break;
@@ -42,8 +42,8 @@ void x00_InteractionScript(Obj *obj) {
                 break;
             }
         } else if (D_8009C115 != 255) {
-            D_8009BCA7 = 1;
-            switch (D_8009C40C[0]) {
+            g_InputLocked = 1;
+            switch (g_InventoryCounts[0]) {
             case 0:
                 obj->animSelect = 3;
                 break;
@@ -103,33 +103,33 @@ void x00_InteractionScript(Obj *obj) {
                 break;
             case 1:
 #ifdef VERSION_JP
-                if ((u16)(D_800A53D8[1] - obj->xRef->h.i + 32) < 64 &&
-                    (sp_PadPressed & sp_BtnCancel) && D_800A5401 && D_800A539C == 1) {
-                    if (D_800A53D8[1] - obj->xRef->h.i > 0) {
+                if ((u16)(g_PlayerXRef[1] - obj->xRef->h.i + 32) < 64 &&
+                    (sp_PadPressed & sp_BtnCancel) && g_PlayerHitFlag && g_PlayerState == 1) {
+                    if (g_PlayerXRef[1] - obj->xRef->h.i > 0) {
                         obj->dirFlags = 0;
                     } else {
                         obj->dirFlags = 1;
                     }
-                    D_8009C618 = 0;
-                    D_8009BCA7 = 1;
+                    g_PlayerControlMode = 0;
+                    g_InputLocked = 1;
                     obj->anim = D_8013A628;
                     Anim_ReloadCountdown(obj);
                     obj->timer2 = 60;
                     obj->substate++;
                 }
 #else
-                if (D_8009C618 != 3 && (u16)(D_800A53D8[1] - obj->xRef->h.i + 32) < 64 &&
-                    (sp_PadPressed & sp_BtnConfirm) && D_800A5401 && D_800A539C == 1) {
-                    if (D_800A53D8[1] - obj->xRef->h.i > 0) {
+                if (g_PlayerControlMode != 3 && (u16)(g_PlayerXRef[1] - obj->xRef->h.i + 32) < 64 &&
+                    (sp_PadPressed & sp_BtnConfirm) && g_PlayerHitFlag && g_PlayerState == 1) {
+                    if (g_PlayerXRef[1] - obj->xRef->h.i > 0) {
                         obj->dirFlags = 0;
                     } else {
                         obj->dirFlags = 1;
                     }
-                    D_800A539C = 5;
-                    D_800A539D = 0;
-                    D_800A539E = 0;
-                    D_8009C618 = 0;
-                    D_8009BCA7 = 1;
+                    g_PlayerState = 5;
+                    g_PlayerSubstate = 0;
+                    g_PlayerSubstate2 = 0;
+                    g_PlayerControlMode = 0;
+                    g_InputLocked = 1;
                     obj->anim = D_8013A628;
                     Anim_ReloadCountdown(obj);
                     obj->timer2 = 60;
@@ -146,30 +146,30 @@ void x00_InteractionScript(Obj *obj) {
             break;
         case 3:
 #ifdef VERSION_JP
-            if ((u16)(D_800A53D8[1] - obj->xRef->h.i + 32) < 64 &&
-                (sp_PadPressed & sp_BtnCancel) && D_800A5401 && D_800A539C == 1) {
-                if (D_800A53D8[1] - obj->xRef->h.i > 0) {
+            if ((u16)(g_PlayerXRef[1] - obj->xRef->h.i + 32) < 64 &&
+                (sp_PadPressed & sp_BtnCancel) && g_PlayerHitFlag && g_PlayerState == 1) {
+                if (g_PlayerXRef[1] - obj->xRef->h.i > 0) {
                     obj->dirFlags = 0;
                 } else {
                     obj->dirFlags = 1;
                 }
-                D_8009C618 = 0;
-                D_8009BCA7 = 1;
+                g_PlayerControlMode = 0;
+                g_InputLocked = 1;
                 obj->unkB6 = *(volatile u16 *)&obj->unkB6 + 1;
             }
 #else
-            if (D_8009C618 != 3 && (u16)(D_800A53D8[1] - obj->xRef->h.i + 32) < 64 &&
-                (sp_PadPressed & sp_BtnConfirm) && D_800A5401 && D_800A539C == 1) {
-                if (D_800A53D8[1] - obj->xRef->h.i > 0) {
+            if (g_PlayerControlMode != 3 && (u16)(g_PlayerXRef[1] - obj->xRef->h.i + 32) < 64 &&
+                (sp_PadPressed & sp_BtnConfirm) && g_PlayerHitFlag && g_PlayerState == 1) {
+                if (g_PlayerXRef[1] - obj->xRef->h.i > 0) {
                     obj->dirFlags = 0;
                 } else {
                     obj->dirFlags = 1;
                 }
-                D_800A539C = 5;
-                D_800A539D = 0;
-                D_800A539E = 0;
-                D_8009C618 = 0;
-                D_8009BCA7 = 1;
+                g_PlayerState = 5;
+                g_PlayerSubstate = 0;
+                g_PlayerSubstate2 = 0;
+                g_PlayerControlMode = 0;
+                g_InputLocked = 1;
                 obj->unkB6 = *(volatile u16 *)&obj->unkB6 + 1;
             }
 #endif
@@ -190,17 +190,17 @@ void x00_InteractionScript(Obj *obj) {
                 }
                 Obj_MoveXByTable(obj, obj->dirFlags);
 #ifdef VERSION_JP
-                if (D_800A53D8[1] < 180) {
+                if (g_PlayerXRef[1] < 180) {
 #else
-                if (D_800A53D8[1] < 180 || D_800A539C == 1) {
+                if (g_PlayerXRef[1] < 180 || g_PlayerState == 1) {
 #endif
-                    D_800A53D8[1] = 180;
-                    D_800A539C = 5;
-                    D_800A539D = 0;
-                    D_800A539E = 0;
-                    D_8009BCA2 = 1;
+                    g_PlayerXRef[1] = 180;
+                    g_PlayerState = 5;
+                    g_PlayerSubstate = 0;
+                    g_PlayerSubstate2 = 0;
+                    g_GameplayActive = 1;
                     /* Keep the event flag update together after setting player state. */
-                    *(volatile u32 *)&D_8009BCEC |= 16;
+                    *(volatile u32 *)&g_AbilityFlags |= 16;
                     obj->substate = 0;
                     obj->unkB6 = *(volatile u16 *)&obj->unkB6 + 1;
                 }
@@ -289,32 +289,32 @@ void x00_InteractionScript(Obj *obj) {
             obj->unkB6++;
             break;
         case 17:
-            D_800A539C = 5;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_PlayerState = 5;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             /* Read the position pointer after resetting the player substates. */
-            D_800A53C6 = D_800A53D8[1] > (*(Fix32 *volatile *)&obj->xRef)->h.i;
-            D_8009BCA7 = 1;
+            g_PlayerDirFlags = g_PlayerXRef[1] > (*(Fix32 *volatile *)&obj->xRef)->h.i;
+            g_InputLocked = 1;
             obj->unkB6 = *(volatile u16 *)&obj->unkB6 + 1;
             break;
         case 18:
             D_800A544A = 0;
-            D_800A539C = 1;
-            D_800A539D = 0;
-            D_800A539E = 0;
-            D_8009BCA7 = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
+            g_InputLocked = 0;
             obj->unkB6 = *(volatile u16 *)&obj->unkB6 + 1;
             break;
         case 19:
-            D_800A539C = 5;
-            D_800A539D = 3;
-            D_800A539E = 0;
+            g_PlayerState = 5;
+            g_PlayerSubstate = 3;
+            g_PlayerSubstate2 = 0;
             obj->unkB6 = *(volatile u16 *)&obj->unkB6 + 1;
             break;
         case 20:
-            D_8009C0FE = 2;
-            D_8009C108 = 1;
-            D_8009C0FC = 0;
+            g_NextArea = 2;
+            g_NextEntry = 1;
+            g_NextStage = 0;
             sp_CurThread->exitRequest = 7;
             sp_CurThread->step = 0;
             obj->unkB6 = *(volatile u16 *)&obj->unkB6 + 1;
@@ -478,7 +478,7 @@ void x00_TurnTowardCamSteeringBack(Obj *obj) {
             obj->dirFlags = 1;
             obj->rot = obj->rotX;
         }
-        obj->xRef->w += D_8007DB88[(u8)obj->rotX] * obj->velX >> 4;
+        obj->xRef->w += g_CosTable256[(u8)obj->rotX] * obj->velX >> 4;
         obj->y.w += g_SinTable[(u8)obj->rotX] * obj->velX >> 4;
         if (--obj->timer == -1) {
             obj->substate = 1;

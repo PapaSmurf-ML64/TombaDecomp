@@ -23,9 +23,9 @@ void x10_JpTransSeqHandlerStageJp(Obj *obj, s32 arg) {
         switch (obj->substate2) {
         case 0:
             Movie_SeekAndStartCd((s16)arg);
-            D_800A539C = 5;
-            D_800A539D = 98;
-            D_8009BCA7 = 1;
+            g_PlayerState = 5;
+            g_PlayerSubstate = 98;
+            g_InputLocked = 1;
             g_GameState.unk3D = 3;
             obj->substate2++;
             break;
@@ -52,10 +52,10 @@ void x10_JpTransSeqHandlerStageJp(Obj *obj, s32 arg) {
         case 1:
             if (!g_GameState.unk3D) {
                 D_800A544A = 0;
-                D_800A539C = 1;
-                D_800A539D = 0;
-                D_800A539E = 0;
-                D_8009BCA7 = 0;
+                g_PlayerState = 1;
+                g_PlayerSubstate = 0;
+                g_PlayerSubstate2 = 0;
+                g_InputLocked = 0;
                 Audio_InvalidateAndRestart(22, 0);
                 obj->substate = 0;
             }
@@ -63,9 +63,9 @@ void x10_JpTransSeqHandlerStageJp(Obj *obj, s32 arg) {
         }
         /* fall through */
     case 10:
-        D_8009C0FC = 10;
-        D_8009C0FE = 0;
-        D_8009C108 = 0;
+        g_NextStage = 10;
+        g_NextArea = 0;
+        g_NextEntry = 0;
         sp_CurThread->exitRequest = 7;
         sp_CurThread->step = 0;
         break;
@@ -85,13 +85,13 @@ void x10_OverlayStores16BitContinuation(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        D_800A539C = 5;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerState = 5;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         /* The byte-offset view keeps this store ahead of the event flags. */
         *(u16 *)((u8 *)obj + 0x2E) = obj->onFlaggedCell & 1;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
         obj->substate2++;
         break;
     case 1:
@@ -103,7 +103,7 @@ void x10_OverlayStores16BitContinuation(Obj *obj) {
         if (progress == 0xFF) {
             break;
         }
-        trigger = (D_8009BCA8 == 1 && D_8009BCA9 == 0x9F);
+        trigger = (g_ItemUseActive == 1 && g_ActiveItemId == 0x9F);
         available = 0;
         if (trigger) {
             /* Read D_8009C15A through the progress table so GCC reloads it. */
@@ -113,7 +113,7 @@ void x10_OverlayStores16BitContinuation(Obj *obj) {
             pos = *(SPos *)&obj->x;
             obj->parent = Text_CreateDefault(4, 3, &pos);
             Inventory_Remove(0x9F, 1);
-            D_8009BCA8 = 0;
+            g_ItemUseActive = 0;
             obj->substate2 = 90;
             X10_NEXT_STATE(obj) = 70;
         } else if (!progress) {
@@ -221,13 +221,13 @@ void x10_OverlayStores16BitContinuation(Obj *obj) {
         }
         break;
     case 122:
-        D_8009BCA7 = 0;
-        D_8009BCAA = 0;
+        g_InputLocked = 0;
+        g_EventLocked = 0;
         g_GameState.unk6 = 0;
         D_800A544A = 0;
-        D_800A539C = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         obj->onFlaggedCell = 0;
         switch (X10_NEXT_STATE(obj)) {
         case 240:
@@ -288,7 +288,7 @@ void x10_InitBoundsSelectFirstAnim(Obj *obj) {
     obj->renderFlags = 0;
     obj->onFlaggedCell = 0;
     obj->dispatchList = flags | 0x80;
-    layer = D_800A53A7;
+    layer = g_PlayerDepth;
     obj->state = state + 1;
     obj->depth = layer + 1;
 }
@@ -305,7 +305,7 @@ void x10_RunVariant28InteractAnim(Obj *obj) {
             switch (obj->substate) {
             case 0:
                 if (!obj->onFlaggedCell) {
-                    s32 trigger = D_8009BCA8 == 1 && D_8009BCA9 == 0x9F;
+                    s32 trigger = g_ItemUseActive == 1 && g_ActiveItemId == 0x9F;
 
                     if (!trigger) {
                         break;

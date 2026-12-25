@@ -293,7 +293,7 @@ void info2_SortActorsByY(void) {
             ORDER_ENTRY(i++) = obj;
         }
     }
-    if (D_8009C618 != 3) {
+    if (g_PlayerControlMode != 3) {
         count++;
         ORDER_ENTRY(i) = &g_Player;
     }
@@ -322,7 +322,7 @@ void info2_SortActorsByY(void) {
             item->child->depth = i - 9;
         }
     }
-    if (D_8009C618 == 3) {
+    if (g_PlayerControlMode == 3) {
         g_Player.depth = -12;
     }
 }
@@ -406,7 +406,7 @@ void info2_MapScroll(Obj *obj) {
     info2_MapCopyLayer(1, (u32 *)buf);
     Gfx_LoadImageXYWH(buf, 896, 0, 64, 256);
 #endif
-    if (D_800A5403 == 0) {
+    if (g_PlayerBrightness == 0) {
         obj->brightness = 128;
     } else {
         obj->brightness = 0;
@@ -456,7 +456,7 @@ void info2_MapTask(Obj *obj) {
         info2_MapUploadLayerEu(2, D_800FDCB4);
         info2_MapUploadLayerEu(3, D_800FDCB4);
         info2_MapUploadLayerEu(4, D_800FDCB4);
-        if (D_800A5403 == 0) {
+        if (g_PlayerBrightness == 0) {
             obj->brightness = 128;
         } else {
             obj->brightness = 0;
@@ -544,8 +544,8 @@ void info2_SeparateOverlappingObjs(Obj *player, Obj *obj) {
     }
 }
 
-extern u8 sp_ContactFlag, D_800A5401;
-extern s16 *D_800A53BC;
+extern u8 sp_ContactFlag, g_PlayerHitFlag;
+extern s16 *g_PlayerAnim;
 extern s16 D_800FDBDC[][4];
 
 /* Refresh area bounds and test the player against qualifying active objects. */
@@ -554,23 +554,23 @@ void info2_CheckPlayerContacts(void) {
     if (sp_ContactFlag == 0)
 #endif
     {
-        s16 *bounds = D_800FDBDC[D_800A53BC[1]];
+        s16 *bounds = D_800FDBDC[g_PlayerAnim[1]];
         Obj *player = &g_Player;
 
         D_800A5404 = *bounds++;
         D_800A5406 = *bounds++;
         D_800A5408 = *bounds++;
         D_800A540A = *bounds;
-        if (D_8009BCAA == 0) {
+        if (g_EventLocked == 0) {
             s32 state = player->active;
             Obj **slot;
 
-            if (state >= 4 || state == 0 || D_8009BCA2 == 0) {
+            if (state >= 4 || state == 0 || g_GameplayActive == 0) {
                 return;
             }
             slot = sp_ObjList2;
 
-            D_800A5401 = 0;
+            g_PlayerHitFlag = 0;
             sp_ScanCount = sp_ObjList2Count;
             while (sp_ScanCount != 0) {
                 Obj *obj = *slot;

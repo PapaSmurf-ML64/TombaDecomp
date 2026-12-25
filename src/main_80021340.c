@@ -1,8 +1,8 @@
 #ifdef VERSION_JP
-#define D_8009C62B D_8009C62B_us_decl
+#define g_EvilPigsDefeated D_8009C62B_us_decl
 #include "common.h"
-#undef D_8009C62B
-extern u8 D_8009C62B[];
+#undef g_EvilPigsDefeated
+extern u8 g_EvilPigsDefeated[];
 #else
 #include "common.h"
 #endif
@@ -53,7 +53,7 @@ extern u16 D_1F8003B8, D_1F8003BA;
 extern u8 D_8009E438[];
 extern s16 D_800A3050[], D_8009BC48[];
 extern s16 D_8009BC28[];
-extern u8 D_800B3188[], D_800C3188[], D_800D3188[], D_800D5188[];
+extern u8 g_PrimBuffers[], D_800C3188[], D_800D3188[], D_800D5188[];
 
 extern u8 D_8009BCDC, D_8009BCCF;
 void Loader_QueueSound(s32);
@@ -160,9 +160,9 @@ void Loader_Thread(void) {
                 case 0:
                 case 3:
                     if (sp_LoaderResPtr->flags & 16) {
-                        sp_LoaderDestPtr = D_800B3188;
+                        sp_LoaderDestPtr = g_PrimBuffers;
                     } else {
-                        sp_LoaderDestPtr = D_800A3348;
+                        sp_LoaderDestPtr = g_ScorePopupPool;
                     }
                     break;
                 case 1:
@@ -222,9 +222,9 @@ void Loader_Thread(void) {
             case 0:
             case 3:
                 if (sp_LoaderResPtr->flags & 16) {
-                    sp_LoaderDestPtr = D_800B3188;
+                    sp_LoaderDestPtr = g_PrimBuffers;
                 } else {
-                    sp_LoaderDestPtr = D_800A3348;
+                    sp_LoaderDestPtr = g_ScorePopupPool;
                 }
                 break;
             case 1:
@@ -278,9 +278,9 @@ void Loader_Thread(void) {
                 break;
             case 1:
                 if (sp_LoaderResPtr->flags & 16) {
-                    Lz_Decompress((void *)sp_LoaderRingPtr->b, D_800B3188);
+                    Lz_Decompress((void *)sp_LoaderRingPtr->b, g_PrimBuffers);
                 } else {
-                    Lz_Decompress((void *)sp_LoaderRingPtr->b, D_800A3348);
+                    Lz_Decompress((void *)sp_LoaderRingPtr->b, g_ScorePopupPool);
                 }
                 sp_CurThread->mode++;
                 /* Fall through to upload the decompressed image. */
@@ -291,9 +291,9 @@ void Loader_Thread(void) {
                 rect.w = ((s16 *)sp_LoaderResPtr)[6];
                 rect.h = ((s16 *)sp_LoaderResPtr)[7];
                 if (sp_LoaderResPtr->flags & 16) {
-                    LoadImage(&rect, D_800B3188);
+                    LoadImage(&rect, g_PrimBuffers);
                 } else {
-                    LoadImage(&rect, D_800A3348);
+                    LoadImage(&rect, g_ScorePopupPool);
                 }
                 sp_CurThread->mode++;
                 break;
@@ -308,12 +308,12 @@ void Loader_Thread(void) {
                     do {
                         dest = (void *)sp_LoaderRingPtr->b;
                     } while (0);
-                    src = D_800B3188;
+                    src = g_PrimBuffers;
                 } else {
                     do {
                         dest = (void *)sp_LoaderRingPtr->b;
                     } while (0);
-                    src = D_800A3348;
+                    src = g_ScorePopupPool;
                 }
                 Lz_Decompress(src, dest);
                 goto finish;
@@ -584,25 +584,25 @@ s32 Loader_PublishEntries(s32 address) {
         if ((desc->tag & 0xF0) == 0x90 || (desc->tag & 0xF0) == 0xB0) {
             switch (((s16 *)desc)[6]) {
             case 1:
-                if (D_8009C62B[0] & 2) {
+                if (g_EvilPigsDefeated[0] & 2) {
                     desc++;
                     continue;
                 }
                 break;
             case 2:
-                if (!(D_8009C62B[0] & 2)) {
+                if (!(g_EvilPigsDefeated[0] & 2)) {
                     desc++;
                     continue;
                 }
                 break;
             case 3:
-                if (D_8009C62B[0] & 4) {
+                if (g_EvilPigsDefeated[0] & 4) {
                     desc++;
                     continue;
                 }
                 break;
             case 4:
-                if (!(D_8009C62B[0] & 4)) {
+                if (!(g_EvilPigsDefeated[0] & 4)) {
                     desc++;
                     continue;
                 }

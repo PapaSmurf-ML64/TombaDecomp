@@ -9,19 +9,19 @@ void dspsub_RestorePlayerSettings(void) {
     s32 padding[4]; /* Preserve the original stack frame. */
 
     if (D_8009C36E == 1) {
-        D_8009C61B = D_8009C3F1[7];
+        g_EquippedPants = D_8009C3F1[7];
         if (!D_8009C26E) {
-            g_Player.clut = D_8007D5BC[D_8009BCF8][0];
+            g_Player.clut = g_PlayerClutTable[g_PlayerOutfit][0];
             /* A separate view of the second column keeps both lookup paths. */
-            D_800A545C = D_8007D5BE[D_8009C61B][0];
+            g_PlayerClut2 = D_8007D5BE[g_EquippedPants][0];
             D_800A539B = 0;
-        } else if (D_8009BCF8 == 1 || D_8009BCF8 == 2 || D_8009BCF8 == 3) {
-            g_Player.clut = D_8007D5BC[D_8009BCF8][0];
-            D_800A545C = D_8007D5BC[D_8009C61B][1];
+        } else if (g_PlayerOutfit == 1 || g_PlayerOutfit == 2 || g_PlayerOutfit == 3) {
+            g_Player.clut = g_PlayerClutTable[g_PlayerOutfit][0];
+            g_PlayerClut2 = g_PlayerClutTable[g_EquippedPants][1];
             D_800A539B = 0;
         } else {
-            g_Player.clut = D_8007D5BC[4][0];
-            D_800A545C = D_8007D5BC[4][1];
+            g_Player.clut = g_PlayerClutTable[4][0];
+            g_PlayerClut2 = g_PlayerClutTable[4][1];
             D_800A539B = 1;
         }
         D_8009C36E = 0;
@@ -39,13 +39,13 @@ void dspsub_RestoreSavedCounters(void) {
         D_8009C100[1] = D_8009C3F1[3];
         D_8009C104[2] = D_8009C3F1[4];
         D_8009C100[2] = D_8009C3F1[5];
-        D_8009BCEC = D_8009C3F1[6];
-        D_8009C61B = D_8009C3F1[7];
+        g_AbilityFlags = D_8009C3F1[6];
+        g_EquippedPants = D_8009C3F1[7];
         if (D_8009C3FE || D_8009C1B2 == 255) {
-            D_8009BCEC |= 0x40;
+            g_AbilityFlags |= 0x40;
         }
-        g_Player.clut = D_8007D5BC[D_8009BCF8][0];
-        D_800A545C = D_8007D5BC[D_8009C61B][1];
+        g_Player.clut = g_PlayerClutTable[g_PlayerOutfit][0];
+        g_PlayerClut2 = g_PlayerClutTable[g_EquippedPants][1];
         D_800A539B = 0;
         D_8009C363 = 0;
     }
@@ -88,12 +88,12 @@ s32 dspsub_ApplyItemEffect(s32 item) {
         }
         Sound_PlayGetChannel(25);
         if (item != 148) {
-            D_800A539C = 1;
-            D_800A539D = 48;
-            D_800A539E = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 48;
+            g_PlayerSubstate2 = 0;
         }
-        D_8009BCA8 = 1;
-        D_8009BCA9 = item;
+        g_ItemUseActive = 1;
+        g_ActiveItemId = item;
         return 2;
     }
     case 12: {
@@ -105,25 +105,25 @@ s32 dspsub_ApplyItemEffect(s32 item) {
         }
         Sound_PlayGetChannel(25);
         if (item != 148) {
-            D_800A539C = 1;
-            D_800A539D = 48;
-            D_800A539E = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 48;
+            g_PlayerSubstate2 = 0;
         }
-        D_8009BCA8 = 1;
-        D_8009BCA9 = item;
+        g_ItemUseActive = 1;
+        g_ActiveItemId = item;
         return 2;
     }
     case 20: {
         u8 *flag;
         Sound_PlayGetChannel(25);
         if (item != 148) {
-            D_800A539C = 1;
-            D_800A539D = 48;
-            D_800A539E = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 48;
+            g_PlayerSubstate2 = 0;
         }
         flag = &D_8009C260;
-        D_8009BCA8 = 1;
-        D_8009BCA9 = item;
+        g_ItemUseActive = 1;
+        g_ActiveItemId = item;
         if (*flag) {
             *flag = 0;
             D_800A5461 = 0;
@@ -134,7 +134,7 @@ s32 dspsub_ApplyItemEffect(s32 item) {
         return 1;
     }
     case 130: {
-        u8 *flag = &D_8009C619;
+        u8 *flag = &g_MushroomEffect;
         switch (*flag) {
         case 0:
             *flag = 1;
@@ -150,7 +150,7 @@ s32 dspsub_ApplyItemEffect(s32 item) {
         return 1;
     }
     case 146: {
-        u8 *flag = &D_8009C619;
+        u8 *flag = &g_MushroomEffect;
         switch (*flag) {
         case 0:
             *flag = 0;
@@ -166,49 +166,49 @@ s32 dspsub_ApplyItemEffect(s32 item) {
         return 1;
     }
     case 24: {
-        D_8009C61B = 2;
+        g_EquippedPants = 2;
         if (D_8009C26E) {
-            g_Player.clut = D_8007D5BC[4][0];
-            D_800A545C = D_8007D5BC[4][1];
+            g_Player.clut = g_PlayerClutTable[4][0];
+            g_PlayerClut2 = g_PlayerClutTable[4][1];
         } else {
-            D_800A545C = D_8007D5BE[2][0];
-            g_Player.clut = D_8007D5BC[D_8009BCF8][0];
+            g_PlayerClut2 = D_8007D5BE[2][0];
+            g_Player.clut = g_PlayerClutTable[g_PlayerOutfit][0];
         }
         Sound_PlayGetChannel(25);
         return 1;
     }
     case 28: {
-        D_8009C61B = 3;
+        g_EquippedPants = 3;
         if (D_8009C26E) {
-            g_Player.clut = D_8007D5BC[4][0];
-            D_800A545C = D_8007D5BC[4][1];
+            g_Player.clut = g_PlayerClutTable[4][0];
+            g_PlayerClut2 = g_PlayerClutTable[4][1];
         } else {
-            D_800A545C = D_8007D5BE[3][0];
-            g_Player.clut = D_8007D5BC[D_8009BCF8][0];
+            g_PlayerClut2 = D_8007D5BE[3][0];
+            g_Player.clut = g_PlayerClutTable[g_PlayerOutfit][0];
         }
         Sound_PlayGetChannel(25);
         return 1;
     }
     case 29: {
-        D_8009C61B = 1;
+        g_EquippedPants = 1;
         if (D_8009C26E) {
-            g_Player.clut = D_8007D5BC[4][0];
-            D_800A545C = D_8007D5BC[4][1];
+            g_Player.clut = g_PlayerClutTable[4][0];
+            g_PlayerClut2 = g_PlayerClutTable[4][1];
         } else {
-            D_800A545C = D_8007D5BE[1][0];
-            g_Player.clut = D_8007D5BC[D_8009BCF8][0];
+            g_PlayerClut2 = D_8007D5BE[1][0];
+            g_Player.clut = g_PlayerClutTable[g_PlayerOutfit][0];
         }
         Sound_PlayGetChannel(25);
         return 1;
     }
     case 32: {
-        D_8009C61B = 0;
+        g_EquippedPants = 0;
         if (D_8009C26E) {
-            g_Player.clut = D_8007D5BC[4][0];
-            D_800A545C = D_8007D5BC[4][1];
+            g_Player.clut = g_PlayerClutTable[4][0];
+            g_PlayerClut2 = g_PlayerClutTable[4][1];
         } else {
-            D_800A545C = D_8007D5BE[0][0];
-            g_Player.clut = D_8007D5BC[D_8009BCF8][0];
+            g_PlayerClut2 = D_8007D5BE[0][0];
+            g_Player.clut = g_PlayerClutTable[g_PlayerOutfit][0];
         }
         Sound_PlayGetChannel(25);
         return 1;
@@ -217,19 +217,19 @@ s32 dspsub_ApplyItemEffect(s32 item) {
         u8 *flag = &D_8009C36E;
         if (!*flag) {
             *flag = 1;
-            g_Player.clut = D_8007D5BC[4][0];
-            D_800A545C = D_8007D5BC[4][1];
+            g_Player.clut = g_PlayerClutTable[4][0];
+            g_PlayerClut2 = g_PlayerClutTable[4][1];
             Sound_PlayGetChannel(25);
             return 1;
         }
         if (!D_8009C26E) {
-            g_Player.clut = D_8007D5BC[D_8009BCF8][0];
-            D_800A545C = D_8007D5BC[D_8009C61B][1];
+            g_Player.clut = g_PlayerClutTable[g_PlayerOutfit][0];
+            g_PlayerClut2 = g_PlayerClutTable[g_EquippedPants][1];
         } else {
-            u8 v = D_8009BCF8;
+            u8 v = g_PlayerOutfit;
             if (v == 1 || v == 2 || v == 3) {
-                g_Player.clut = D_8007D5BC[v][0];
-                D_800A545C = D_8007D5BE[D_8009C61B][0];
+                g_Player.clut = g_PlayerClutTable[v][0];
+                g_PlayerClut2 = D_8007D5BE[g_EquippedPants][0];
             }
         }
         D_8009C36E = 0;
@@ -252,12 +252,12 @@ s32 dspsub_ApplyItemEffect(s32 item) {
             g_GameState.unk460[4] = b6;
             g_GameState.unk460[5] = b6;
             g_GameState.unk460[6] = b6;
-            b6 = D_8009BCEC;
-            b7 = D_8009C61B;
+            b6 = g_AbilityFlags;
+            b7 = g_EquippedPants;
             D_8009C100[0] = 9;
             D_8009C101 = 9;
             D_8009C102 = 9;
-            D_8009C61B = 3;
+            g_EquippedPants = 3;
             D_8009C3F1[6] = b6;
             b6 |= 0x40;
             D_8009C3F1[0] = b0;
@@ -267,11 +267,11 @@ s32 dspsub_ApplyItemEffect(s32 item) {
             D_8009C3F1[4] = b4;
             D_8009C3F1[5] = b5;
             D_8009C3F1[7] = b7;
-            D_8009BCEC = b6;
+            g_AbilityFlags = b6;
             {
-                register u16 v1 asm("v1") = D_8007D5BC[D_8009BCF8][0];
+                register u16 v1 asm("v1") = g_PlayerClutTable[g_PlayerOutfit][0];
 
-                D_800A545C = D_8007D5BC[3][1];
+                g_PlayerClut2 = g_PlayerClutTable[3][1];
                 *flag = 1;
                 g_Player.clut = v1;
             }
@@ -287,7 +287,7 @@ s32 dspsub_ApplyItemEffect(s32 item) {
             register u8 r4 asm("t0") = D_8009C3F1[4];
             register u8 r5 asm("t1") = D_8009C3F1[5];
             register u8 r6 asm("t2") = D_8009C3F1[6];
-            register u32 bcf8 asm("v0") = D_8009BCF8;
+            register u32 bcf8 asm("v0") = g_PlayerOutfit;
             register u32 r7 asm("v1") = D_8009C3F1[7];
 
             bcf8 <<= 2;
@@ -297,10 +297,10 @@ s32 dspsub_ApplyItemEffect(s32 item) {
             D_8009C100[1] = r3;
             D_8009C104[2] = r4;
             D_8009C100[2] = r5;
-            D_8009BCEC = r6;
-            D_8009C61B = r7;
+            g_AbilityFlags = r6;
+            g_EquippedPants = r7;
             {
-                u16 u8v = *(u16 *)((u8 *)D_8007D5BC + bcf8);
+                u16 u8v = *(u16 *)((u8 *)g_PlayerClutTable + bcf8);
 
                 r7 <<= 2;
                 g_Player.clut = u8v;
@@ -308,7 +308,7 @@ s32 dspsub_ApplyItemEffect(s32 item) {
                     u16 c = *(u16 *)((u8 *)D_8007D5BE + r7);
 
                     *flag = 0;
-                    D_800A545C = c;
+                    g_PlayerClut2 = c;
                 }
             }
         }
@@ -316,18 +316,18 @@ s32 dspsub_ApplyItemEffect(s32 item) {
         return 5;
     }
     case 98: {
-        u8 *active = &D_8009BCF8;
+        u8 *active = &g_PlayerOutfit;
         if (*active == 1) {
             *active = 0;
             if (D_8009C26E || D_8009C36E) {
-                g_Player.clut = D_8007D5BC[4][0];
-                D_800A545C = D_8007D5BC[4][1];
+                g_Player.clut = g_PlayerClutTable[4][0];
+                g_PlayerClut2 = g_PlayerClutTable[4][1];
             } else {
-                register u16 (*table)[2] __asm__("$3") = D_8007D5BC;
+                register u16 (*table)[2] __asm__("$3") = g_PlayerClutTable;
                 register u16 value __asm__("$4") = table[0][0];
                 u16 *col = (u16 *)table + 1;
                 g_Player.clut = value;
-                D_800A545C = col[D_8009C61B * 2];
+                g_PlayerClut2 = col[g_EquippedPants * 2];
             }
             D_8009C104[0] = 60;
             D_800A5464 = 0;
@@ -336,11 +336,11 @@ s32 dspsub_ApplyItemEffect(s32 item) {
         }
         *active = 1;
         if (D_8009C26E || D_8009C36E) {
-            g_Player.clut = D_8007D5BC[4][0];
-            D_800A545C = D_8007D5BC[4][1];
+            g_Player.clut = g_PlayerClutTable[4][0];
+            g_PlayerClut2 = g_PlayerClutTable[4][1];
         } else {
-            g_Player.clut = D_8007D5BC[1][0];
-            D_800A545C = D_8007D5BE[D_8009C61B][0];
+            g_Player.clut = g_PlayerClutTable[1][0];
+            g_PlayerClut2 = D_8007D5BE[g_EquippedPants][0];
         }
         D_8009C104[0] = 60;
         D_800B07D0[0] = 6;
@@ -355,18 +355,18 @@ s32 dspsub_ApplyItemEffect(s32 item) {
         return 1;
     }
     case 99: {
-        u8 *active = &D_8009BCF8;
+        u8 *active = &g_PlayerOutfit;
         if (*active == 2) {
             *active = 0;
             if (D_8009C26E || D_8009C36E) {
-                g_Player.clut = D_8007D5BC[4][0];
-                D_800A545C = D_8007D5BC[4][1];
+                g_Player.clut = g_PlayerClutTable[4][0];
+                g_PlayerClut2 = g_PlayerClutTable[4][1];
             } else {
-                register u16 (*table)[2] __asm__("$3") = D_8007D5BC;
+                register u16 (*table)[2] __asm__("$3") = g_PlayerClutTable;
                 register u16 value __asm__("$4") = table[0][0];
                 u16 *col = (u16 *)table + 1;
                 g_Player.clut = value;
-                D_800A545C = col[D_8009C61B * 2];
+                g_PlayerClut2 = col[g_EquippedPants * 2];
             }
             D_8009C104[2] = 60;
             D_800A5464 = 0;
@@ -375,11 +375,11 @@ s32 dspsub_ApplyItemEffect(s32 item) {
         }
         *active = 2;
         if (D_8009C26E || D_8009C36E) {
-            g_Player.clut = D_8007D5BC[4][0];
-            D_800A545C = D_8007D5BC[4][1];
+            g_Player.clut = g_PlayerClutTable[4][0];
+            g_PlayerClut2 = g_PlayerClutTable[4][1];
         } else {
-            g_Player.clut = D_8007D5BC[2][0];
-            D_800A545C = D_8007D5BE[D_8009C61B][0];
+            g_Player.clut = g_PlayerClutTable[2][0];
+            g_PlayerClut2 = D_8007D5BE[g_EquippedPants][0];
         }
         D_8009C104[2] = 60;
         D_800A5464 = 1;
@@ -391,18 +391,18 @@ s32 dspsub_ApplyItemEffect(s32 item) {
         return 1;
     }
     case 100: {
-        u8 *active = &D_8009BCF8;
+        u8 *active = &g_PlayerOutfit;
         if (*active == 3) {
             *active = 0;
             if (D_8009C26E || D_8009C36E) {
-                g_Player.clut = D_8007D5BC[4][0];
-                D_800A545C = D_8007D5BC[4][1];
+                g_Player.clut = g_PlayerClutTable[4][0];
+                g_PlayerClut2 = g_PlayerClutTable[4][1];
             } else {
-                register u16 (*table)[2] __asm__("$3") = D_8007D5BC;
+                register u16 (*table)[2] __asm__("$3") = g_PlayerClutTable;
                 register u16 value __asm__("$4") = table[0][0];
                 u16 *col = (u16 *)table + 1;
                 g_Player.clut = value;
-                D_800A545C = col[D_8009C61B * 2];
+                g_PlayerClut2 = col[g_EquippedPants * 2];
             }
             D_8009C104[1] = 60;
             D_800A5464 = 0;
@@ -411,11 +411,11 @@ s32 dspsub_ApplyItemEffect(s32 item) {
         }
         *active = 3;
         if (D_8009C26E || D_8009C36E) {
-            g_Player.clut = D_8007D5BC[4][0];
-            D_800A545C = D_8007D5BC[4][1];
+            g_Player.clut = g_PlayerClutTable[4][0];
+            g_PlayerClut2 = g_PlayerClutTable[4][1];
         } else {
-            g_Player.clut = D_8007D5BC[3][0];
-            D_800A545C = D_8007D5BE[D_8009C61B][0];
+            g_Player.clut = g_PlayerClutTable[3][0];
+            g_PlayerClut2 = D_8007D5BE[g_EquippedPants][0];
         }
         D_8009C104[1] = 60;
         D_800A5464 = 1;
@@ -427,84 +427,84 @@ s32 dspsub_ApplyItemEffect(s32 item) {
         return 1;
     }
     case 27: {
-        D_8009C61A = 0;
+        g_EquippedWeapon = 0;
         Archive_LoadEntry(0);
         Sound_PlayGetChannel(25);
         return 1;
     }
     case 33: {
-        D_8009C61A = 8;
+        g_EquippedWeapon = 8;
         Archive_LoadEntry(1);
         Sound_PlayGetChannel(25);
         return 1;
     }
     case 34: {
-        D_8009C61A = 9;
+        g_EquippedWeapon = 9;
         Archive_LoadEntry(2);
         Sound_PlayGetChannel(25);
         return 1;
     }
     case 21: {
-        D_8009C61A = 5;
+        g_EquippedWeapon = 5;
         Sound_PlayGetChannel(25);
         return 1;
     }
     case 22: {
-        D_8009C61A = 6;
+        g_EquippedWeapon = 6;
         Sound_PlayGetChannel(25);
         return 1;
     }
     case 23: {
-        D_8009C61A = 7;
+        g_EquippedWeapon = 7;
         Sound_PlayGetChannel(25);
         return 1;
     }
     case 5: {
-        D_8009C0FC = 0;
-        D_8009C0FE = 3;
-        D_8009C108 = 0;
-        D_800A539C = 1;
-        D_800A539D = 48;
-        D_800A539E = 0;
+        g_NextStage = 0;
+        g_NextArea = 3;
+        g_NextEntry = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 48;
+        g_PlayerSubstate2 = 0;
         g_Player.active = 3;
-        D_8009BCA8 = 1;
-        D_8009BCA9 = item;
+        g_ItemUseActive = 1;
+        g_ActiveItemId = item;
         return 1;
     }
     case 124: {
-        D_8009C0FC = 4;
-        D_8009C0FE = 15;
-        D_8009C108 = 0;
-        D_800A539C = 1;
-        D_800A539D = 48;
-        D_800A539E = 0;
+        g_NextStage = 4;
+        g_NextArea = 15;
+        g_NextEntry = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 48;
+        g_PlayerSubstate2 = 0;
         g_Player.active = 3;
-        D_8009BCA8 = 1;
-        D_8009BCA9 = item;
+        g_ItemUseActive = 1;
+        g_ActiveItemId = item;
         return 1;
     }
     case 151: {
-        D_8009C0FC = 10;
-        D_8009C0FE = 8;
-        D_8009C108 = 0;
-        D_800A539C = 1;
-        D_800A539D = 48;
-        D_800A539E = 0;
+        g_NextStage = 10;
+        g_NextArea = 8;
+        g_NextEntry = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 48;
+        g_PlayerSubstate2 = 0;
         g_Player.active = 3;
-        D_8009BCA8 = 1;
-        D_8009BCA9 = item;
+        g_ItemUseActive = 1;
+        g_ActiveItemId = item;
         return 1;
     }
     case 152: {
-        D_8009C0FC = 2;
-        D_8009C0FE = 4;
-        D_8009C108 = 0;
-        D_800A539C = 1;
-        D_800A539D = 48;
-        D_800A539E = 0;
+        g_NextStage = 2;
+        g_NextArea = 4;
+        g_NextEntry = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 48;
+        g_PlayerSubstate2 = 0;
         g_Player.active = 3;
-        D_8009BCA8 = 1;
-        D_8009BCA9 = item;
+        g_ItemUseActive = 1;
+        g_ActiveItemId = item;
         return 1;
     }
     case 11: {
@@ -534,19 +534,19 @@ s32 dspsub_ApplyItemEffect(s32 item) {
     case 111: {
         health = &g_PlayerHealth;
         *health += 4;
-        if (*health > D_8009BCD9) {
-            *health = D_8009BCD9;
+        if (*health > g_MaxHealth) {
+            *health = g_MaxHealth;
         }
         D_800A5432 = *health;
-        D_8009BCD8 = *health;
+        g_HudHealth = *health;
         Inventory_Remove(item, 1);
         return 1;
     }
     case 154: {
         D_8009C27B = 0;
-        g_PlayerHealth = D_8009BCD9;
+        g_PlayerHealth = g_MaxHealth;
         D_800A5432 = g_PlayerHealth;
-        D_8009BCD8 = g_PlayerHealth;
+        g_HudHealth = g_PlayerHealth;
         Inventory_Remove(item, 1);
         return 1;
     }
@@ -559,11 +559,11 @@ s32 dspsub_ApplyItemEffect(s32 item) {
     case 112: {
         health = &g_PlayerHealth;
         *health += 8;
-        if (*health > D_8009BCD9) {
-            *health = D_8009BCD9;
+        if (*health > g_MaxHealth) {
+            *health = g_MaxHealth;
         }
         D_800A5432 = *health;
-        D_8009BCD8 = *health;
+        g_HudHealth = *health;
         Inventory_Remove(item, 1);
         return 1;
     }
@@ -574,9 +574,9 @@ s32 dspsub_ApplyItemEffect(s32 item) {
         /* fall through */
     }
     case 113: {
-        g_PlayerHealth = D_8009BCD9;
+        g_PlayerHealth = g_MaxHealth;
         D_800A5432 = g_PlayerHealth;
-        D_8009BCD8 = g_PlayerHealth;
+        g_HudHealth = g_PlayerHealth;
         Inventory_Remove(item, 1);
         return 1;
     }
@@ -589,7 +589,7 @@ s32 dspsub_ApplyItemEffect(s32 item) {
     }
     default: {
         if (item == 3 && !g_Stage) {
-            D_8009BCA7 = 1;
+            g_InputLocked = 1;
         }
         switch (item) {
         case 8:
@@ -620,12 +620,12 @@ s32 dspsub_ApplyItemEffect(s32 item) {
     }
     }
     if (item != 148) {
-        D_800A539C = 1;
-        D_800A539D = 48;
-        D_800A539E = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 48;
+        g_PlayerSubstate2 = 0;
     }
-    D_8009BCA8 = 1;
-    D_8009BCA9 = item;
+    g_ItemUseActive = 1;
+    g_ActiveItemId = item;
     return 1;
 #else
 #include "dspsub_items.h"
@@ -646,43 +646,43 @@ void dspsub_ResolveWarpDest(s32 column, s32 row) {
 
     switch (column) {
     case 1:
-        if (D_8009C62B & 1) {
+        if (g_EvilPigsDefeated & 1) {
             table = D_801056B0[column];
         }
         break;
     case 3:
         if (row == 1) {
-            if (D_8009C62B & 4) {
+            if (g_EvilPigsDefeated & 4) {
                 table = D_801056B0[column];
             }
         } else {
-            if (D_8009C62B & 2) {
+            if (g_EvilPigsDefeated & 2) {
                 table = D_801056B0[column];
             }
         }
         break;
     case 4:
-        if (D_8009C62B & 0x10) {
+        if (g_EvilPigsDefeated & 0x10) {
             table = D_801056B0[column];
         }
         break;
     case 5:
-        if (D_8009C62B & 8) {
+        if (g_EvilPigsDefeated & 8) {
             table = D_801056B0[column];
         }
         break;
     case 6:
-        if (D_8009C62B & 0x20) {
+        if (g_EvilPigsDefeated & 0x20) {
             table = D_801056B0[column];
         }
         break;
     case 7:
-        if (D_8009C62B & 0x80) {
+        if (g_EvilPigsDefeated & 0x80) {
             table = D_801056B0[column];
         }
         break;
     case 8:
-        if (D_8009C62B & 0x40) {
+        if (g_EvilPigsDefeated & 0x40) {
             table = D_801056B0[column];
         }
         break;
@@ -723,7 +723,7 @@ void dspsub_DrawGlyphStream(s32, s32);
 void dspsub_DrawMenuEntries(D3Ctx *ctx) {
     s32 index;
 
-    if (D_8009BCEC & 0x40) {
+    if (g_AbilityFlags & 0x40) {
 #ifdef VERSION_JP
         D_8011030C.x = 176;
         D_8011030C.y = 96;
@@ -1253,7 +1253,7 @@ void dspsub_DrawItemIconPage(D3Ctx *ctx) {
 #else
         index = ctx->pad14 * 8 + p->index;
 #endif
-        if (index < D_8009C60C) {
+        if (index < g_InventoryTotal) {
             selected = index == ctx->unk1E;
             marked = 0;
             switch (D_80109298[index]) {
@@ -1274,7 +1274,7 @@ void dspsub_DrawItemIconPage(D3Ctx *ctx) {
                 break;
             case 24:
 #ifdef VERSION_JP
-                if (D_8009C61B == 2) {
+                if (g_EquippedPants == 2) {
 #else
                 if (g_GameState.unk758 == 255 && g_GameState.unk97B == 2) {
 #endif
@@ -1283,7 +1283,7 @@ void dspsub_DrawItemIconPage(D3Ctx *ctx) {
                 break;
             case 28:
 #ifdef VERSION_JP
-                if (D_8009C61B == 3) {
+                if (g_EquippedPants == 3) {
 #else
                 if (g_GameState.unk758 == 255 && g_GameState.unk97B == 3) {
 #endif
@@ -1292,7 +1292,7 @@ void dspsub_DrawItemIconPage(D3Ctx *ctx) {
                 break;
             case 29:
 #ifdef VERSION_JP
-                if (D_8009C61B == 1) {
+                if (g_EquippedPants == 1) {
 #else
                 if (g_GameState.unk758 == 255 && g_GameState.unk97B == 1) {
 #endif
@@ -1301,7 +1301,7 @@ void dspsub_DrawItemIconPage(D3Ctx *ctx) {
                 break;
             case 32:
 #ifdef VERSION_JP
-                if (D_8009C61B == 0) {
+                if (g_EquippedPants == 0) {
 #else
                 if (g_GameState.unk758 == 255 && g_GameState.unk97B == 0) {
 #endif
@@ -1309,17 +1309,17 @@ void dspsub_DrawItemIconPage(D3Ctx *ctx) {
                 }
                 break;
             case 98:
-                if (D_8009BCF8 == 1) {
+                if (g_PlayerOutfit == 1) {
                     marked = 1;
                 }
                 break;
             case 99:
-                if (D_8009BCF8 == 2) {
+                if (g_PlayerOutfit == 2) {
                     marked = 1;
                 }
                 break;
             case 100:
-                if (D_8009BCF8 == 3) {
+                if (g_PlayerOutfit == 3) {
                     marked = 1;
                 }
                 break;
@@ -1396,7 +1396,7 @@ void dspsub_DrawItemNames(D3Ctx *ctx) {
         D_8011030C.page = ctx->unk10;
         index = ctx->pad14 * 8 + p->index;
 #endif
-        if (index < D_8009C60C) {
+        if (index < g_InventoryTotal) {
             D_8011030C.entry = D_8010896C[D_801088A4[D_80109298[index]]];
             D_8011030C.font = D_800FEE44;
             if (index == ctx->unk1E) {
@@ -1406,13 +1406,13 @@ void dspsub_DrawItemNames(D3Ctx *ctx) {
             }
 #ifdef VERSION_JP
             dspsub_DrawGlyphStream(5);
-            count = D_8009C40C[D_80109298[index]];
+            count = g_InventoryCounts[D_80109298[index]];
             if (D_80108CC8[D_80109298[index]] & 0x80) {
                 D_8011030C.x += 88;
                 D_8011030C.y += 10;
 #else
             dspsub_DrawGlyphStream(5, 1);
-            count = D_8009C40C[D_80109298[index]];
+            count = g_InventoryCounts[D_80109298[index]];
             if (D_80108CC8[D_80109298[index]] & 0x80) {
                 D_8011030C.x += 176;
                 D_8011030C.y += 16;
@@ -2451,7 +2451,7 @@ s32 dspsub_CursorMove(D3Ctx *ctx, s32 mode) {
 #endif
 }
 
-/* Navigate the list whose length is stored in D_8009C60C. */
+/* Navigate the list whose length is stored in g_InventoryTotal. */
 s32 dspsub_ListNavigate(D3Ctx *c) {
 #ifdef VERSION_EU
     u16 buttons = sp_PadPressed;
@@ -2463,7 +2463,7 @@ s32 dspsub_ListNavigate(D3Ctx *c) {
         }
         return 1;
     } else if (buttons & 0x40) {
-        if ((s16)(c->unk1E % 10) < 9 && c->unk1E < D_8009C60C - 1) {
+        if ((s16)(c->unk1E % 10) < 9 && c->unk1E < g_InventoryTotal - 1) {
             c->unk1E++;
             Sound_PlayGetChannel(8);
         }
@@ -2480,7 +2480,7 @@ s32 dspsub_ListNavigate(D3Ctx *c) {
     } else if (buttons & 0x20) {
         /* The scalar store keeps the global count load after the update. */
         *(s16 *)((u8 *)c + 0x1E) += 10;
-        if (c->unk1E >= D_8009C60C) {
+        if (c->unk1E >= g_InventoryTotal) {
             c->unk1E -= 10;
         } else {
             Sound_PlayGetChannel(8);
@@ -2511,7 +2511,7 @@ s32 dspsub_ListNavigate(D3Ctx *c) {
 #else
     } else if (buttons & 0x40) {
 #endif
-        if ((s16)(c->unk1E % 8) < 7 && c->unk1E < D_8009C60C - 1) {
+        if ((s16)(c->unk1E % 8) < 7 && c->unk1E < g_InventoryTotal - 1) {
             c->unk1E++;
             Sound_PlayGetChannel(8);
         }
@@ -2532,7 +2532,7 @@ s32 dspsub_ListNavigate(D3Ctx *c) {
 #endif
             /* The scalar store keeps the global count load after the update. */
             *(s16 *)((u8 *)c + 0x1E) += 8;
-            if (c->unk1E >= D_8009C60C) {
+            if (c->unk1E >= g_InventoryTotal) {
                 c->unk1E -= 8;
             } else {
                 Sound_PlayGetChannel(8);
@@ -2901,7 +2901,7 @@ s32 dspsub_InventoryUpdate(D3Ctx *ctx) {
         ctx->pad14 = 0;
         {
             s32 i;
-            u16 *count = &D_8009C60C;
+            u16 *count = &g_InventoryTotal;
             for (i = 0; i < *count; i++) {
                 D_80109298[i] = D_8009C50C[i];
             }
@@ -2951,7 +2951,7 @@ s32 dspsub_InventoryUpdate(D3Ctx *ctx) {
 #endif
             switch (ctx->cursorRow) {
             case 0:
-                if (D_8009C60C) {
+                if (g_InventoryTotal) {
 #ifdef VERSION_EU
                     ctx->unk1E = ctx->pad14 * 10;
 #elif defined(VERSION_JP)
@@ -2963,7 +2963,7 @@ s32 dspsub_InventoryUpdate(D3Ctx *ctx) {
                 }
                 break;
             case 1:
-                if (D_8009C60C) {
+                if (g_InventoryTotal) {
 #ifdef VERSION_EU
                     ctx->unk1E = ctx->pad14 * 10;
 #elif defined(VERSION_JP)
@@ -3256,15 +3256,15 @@ showMessage:
 #ifdef VERSION_JP
             } else if (sp_PadPressed & 0x820) {
                 dspsub_ResolveWarpDest(D_80109238[D_80109228], D_80109258[D_80109230]);
-                D_8009C0FC = D_80111400;
-                D_8009C0FE = D_80111404;
-                D_8009C108 = 0;
-                D_800A539C = 1;
-                D_800A539D = 48;
-                D_800A539E = 0;
+                g_NextStage = D_80111400;
+                g_NextArea = D_80111404;
+                g_NextEntry = 0;
+                g_PlayerState = 1;
+                g_PlayerSubstate = 48;
+                g_PlayerSubstate2 = 0;
                 g_Player.active = 3;
-                D_8009BCA8 = 1;
-                D_8009BCA9 = D_801102F8;
+                g_ItemUseActive = 1;
+                g_ActiveItemId = D_801102F8;
 #else
             } else if (sp_PadPressed & 0x4008) {
                 /* Preserve the column in a0 and the row in v0 during lookup. */
@@ -3273,16 +3273,16 @@ showMessage:
                 destination = D_800FECE8[column][row];
                 D_80110304 = destination[0];
                 D_80110308 = destination[1];
-                D_8009C0FC = D_80110304;
-                D_8009C0FE = D_80110308;
-                D_8009C108 = 0;
-                D_8009C618 = 3;
-                D_800A539C = 1;
-                D_800A539D = 48;
-                D_800A539E = 0;
+                g_NextStage = D_80110304;
+                g_NextArea = D_80110308;
+                g_NextEntry = 0;
+                g_PlayerControlMode = 3;
+                g_PlayerState = 1;
+                g_PlayerSubstate = 48;
+                g_PlayerSubstate2 = 0;
                 g_Player.active = 3;
-                D_8009BCA8 = 1;
-                D_8009BCA9 = D_801102F8;
+                g_ItemUseActive = 1;
+                g_ActiveItemId = D_801102F8;
 #endif
                 if (D_801102F8 == 14) {
                     obj = Actor_AllocEnemy();
@@ -4297,7 +4297,7 @@ s32 dspsub_BrowseItemDescriptions(D3Ctx *ctx) {
         ctx->unk1E = 0;
         {
             s32 i;
-            u16 *count = &D_8009C60C;
+            u16 *count = &g_InventoryTotal;
             for (i = 0; i < *count; i++) {
                 D_80109298[i] = D_8009C50C[i];
             }
@@ -4852,7 +4852,7 @@ void dspsub_DrawScreen(void) {
         if (D_80109228 >= 0) {
             dspsub_DrawColumns(ctx);
         }
-        pages = (D_8009C60C + 15) / 16;
+        pages = (g_InventoryTotal + 15) / 16;
         dspsub_DrawItemIconPage(ctx);
         dspsub_DrawItemNames(ctx);
         if (pages >= 2) {
@@ -5069,7 +5069,7 @@ void dspsub_DrawScreen(void) {
         }
         break;
     case 6:
-        pages = (D_8009C60C + 15) / 16;
+        pages = (g_InventoryTotal + 15) / 16;
         dspsub_DrawItemIconPage(ctx);
         dspsub_DrawItemNames(ctx);
         if (pages >= 2) {
@@ -5141,7 +5141,7 @@ void dspsub_DrawScreen(void) {
         *(s16 *)(D_800B0770 + 0x48) = 1;
         dspsub_DrawMenuFrames(ctx);
 #ifdef VERSION_EU
-        Hud_DrawHealthSegments(D_800B0770, 192, 112, D_8009BCD8);
+        Hud_DrawHealthSegments(D_800B0770, 192, 112, g_HudHealth);
         D_800B07D4[0] = 0;
         D_800B07D5 = 0;
         D_800B07D4[2] = 0;
@@ -5149,7 +5149,7 @@ void dspsub_DrawScreen(void) {
         Hud_DrawItemSlot(D_800B0770, 1, 14, 110, 1);
         Hud_DrawItemSlot(D_800B0770, 2, 14, 126, 1);
 #else
-        Hud_DrawHealthSegments(D_800B0770, 192, 96, D_8009BCD8);
+        Hud_DrawHealthSegments(D_800B0770, 192, 96, g_HudHealth);
         D_800B07D4[0] = 0;
         D_800B07D5 = 0;
         D_800B07D4[2] = 0;
@@ -5183,10 +5183,10 @@ void dspsub_DrawScreen(void) {
 #else
         D_8011030E = 86;
 #endif
-        icon = &D_801083D8[D_8009C619];
+        icon = &D_801083D8[g_MushroomEffect];
         D_80110310 = *(u16 *)&ctx->unk10 + *(u16 *)&icon->page;
         D_80110312 = 0x7892;
-        D_80110314 = ((void **)ctx->handlers[3])[D_801083F8[D_8009C619]];
+        D_80110314 = ((void **)ctx->handlers[3])[D_801083F8[g_MushroomEffect]];
         dspsub_DrawFrameSprites(1);
         D_801102F4.x = icon->x;
         D_8011030E = *(u16 *)&icon->y;
@@ -5271,9 +5271,9 @@ void dspsub_DrawScreen(void) {
             dspsub_DrawColumns(ctx);
         }
 #ifdef VERSION_EU
-        pages = (D_8009C60C + 9) / 10;
+        pages = (g_InventoryTotal + 9) / 10;
 #else
-        pages = (D_8009C60C + 7) / 8;
+        pages = (g_InventoryTotal + 7) / 8;
 #endif
         dspsub_DrawItemIconPage(ctx);
         dspsub_DrawItemNames(ctx);

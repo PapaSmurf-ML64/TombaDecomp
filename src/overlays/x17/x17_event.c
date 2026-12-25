@@ -198,7 +198,7 @@ void x17_RunContactInteractSwitchWalking(Obj *obj) {
         if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
             g_GameState.eventLock = 1;
-            D_8009C618 = 2;
+            g_PlayerControlMode = 2;
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -267,7 +267,7 @@ void x17_RunOneTwoContactInteract(Obj *obj) {
             pos = *(SPos *)&obj->x;
             g_GameState.eventLock = 1;
             g_GameState.unk7 = 1;
-            D_8009C618 = 2;
+            g_PlayerControlMode = 2;
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -347,7 +347,7 @@ void x17_WalkLeft(Obj *obj) {
     case 0:
         g_GameState.eventLock = 1;
         g_GameState.unk7 = 1;
-        D_8009C618 = 2;
+        g_PlayerControlMode = 2;
         g_Player.state = 5;
         g_Player.substate = 0;
         g_Player.substate2 = 0;
@@ -385,7 +385,7 @@ void x17_StartScriptedInteractOnContact(Obj *obj) {
     case 0:
         if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
-            D_8009C618 = 2;
+            g_PlayerControlMode = 2;
             g_GameState.eventLock = 1;
             g_Player.state = 5;
             g_Player.substate = 0;
@@ -476,7 +476,7 @@ void x17_DispatchActorInteractHandleTimed(Obj *obj) {
             if (g_GameState.unk2) {
                 g_GameState.eventLock = 1;
                 g_GameState.unk7 = 1;
-                D_8009C618 = 2;
+                g_PlayerControlMode = 2;
                 g_Player.state = 5;
                 g_Player.substate = 0;
                 g_Player.substate2 = 0;
@@ -566,7 +566,7 @@ void x17_StartSubtypesInteractWaitCompletion(Obj *obj) {
         if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
             g_GameState.eventLock = 1;
-            D_8009C618 = 2;
+            g_PlayerControlMode = 2;
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -691,12 +691,12 @@ void x17_CameraShake(Obj *obj) {
 #ifdef VERSION_JP
     switch (obj->substate2) {
     case 0:
-        if (D_8009BCEA) {
-            if (D_800A53DC[1] < 0x50) {
+        if (g_AreaEntry) {
+            if (g_PlayerZRef[1] < 0x50) {
                 common_SetHudAnimIfChanged(&g_Player, 0x2C);
-                D_800A539C = 5;
-                D_800A539D = 0x65;
-                D_800A539E = 0;
+                g_PlayerState = 5;
+                g_PlayerSubstate = 0x65;
+                g_PlayerSubstate2 = 0;
                 obj->substate2 = 1;
                 if (D_8009C33E && !D_8009C36F) {
                     *(s16 *)((u8 *)obj + 8) = 30;
@@ -707,24 +707,24 @@ void x17_CameraShake(Obj *obj) {
                     obj->substate2 = 3;
                     D_8009C36F = 1;
                 }
-                D_8009BCA2 = 1;
+                g_GameplayActive = 1;
             }
         } else {
-            if (D_800A53DC[1] < 0x64) {
+            if (g_PlayerZRef[1] < 0x64) {
                 common_SetHudAnimIfChanged(&g_Player, 0x2B);
-                D_800A539C = 5;
-                D_800A539D = 0x65;
-                D_8009BCA2 = 1;
-                D_800A539E = 0;
+                g_PlayerState = 5;
+                g_PlayerSubstate = 0x65;
+                g_GameplayActive = 1;
+                g_PlayerSubstate2 = 0;
                 obj->substate2 = 2;
             }
         }
         break;
     case 1:
-        D_800A53DC[1] -= 3;
+        g_PlayerZRef[1] -= 3;
         break;
     case 2:
-        D_800A53DC[1] += 3;
+        g_PlayerZRef[1] += 3;
         break;
     case 3:
         jitter = Rand();
@@ -745,13 +745,13 @@ void x17_CameraShake(Obj *obj) {
 #else
     switch (obj->substate2) {
     case 0:
-        if (D_8009BCEA) {
-            if (D_800A53DC[1] < 100) {
+        if (g_AreaEntry) {
+            if (g_PlayerZRef[1] < 100) {
                 obj->substate2 = 2;
                 if (D_8009C33E && !D_8009C36F) {
-                    D_800A539C = 5;
-                    D_800A539D = 100;
-                    D_800A539E = 0;
+                    g_PlayerState = 5;
+                    g_PlayerSubstate = 100;
+                    g_PlayerSubstate2 = 0;
                     D_8009C377 = 2;
                     /* Scalar accesses preserve the order of timer and camera stores. */
                     *(s16 *)((u8 *)obj + 8) = 30;
@@ -761,8 +761,8 @@ void x17_CameraShake(Obj *obj) {
                     Sound_Play2(0x28, 0x7F);
                     obj->substate2 = 3;
                     D_8009C36F = 1;
-                    D_8009BCA7 = 1;
-                    D_8009BCAA = 1;
+                    g_InputLocked = 1;
+                    g_EventLocked = 1;
                 }
             }
             break;
@@ -785,7 +785,7 @@ void x17_CameraShake(Obj *obj) {
             D_8009C377 = 0;
             *cameraX = *(s32 *)((u8 *)obj + 0x10);
             sp_CamPosY = obj->y.w;
-            D_8009BCA2 = 1;
+            g_GameplayActive = 1;
             g_GameState.unk1 = 0;
             obj->substate2 = 4;
             *(s16 *)((u8 *)obj + 8) = 60;
@@ -805,7 +805,7 @@ void x17_CameraShake(Obj *obj) {
         }
         break;
     case 6:
-        D_800A53DC[1] += 3;
+        g_PlayerZRef[1] += 3;
         break;
     }
 #endif

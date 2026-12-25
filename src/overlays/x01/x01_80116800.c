@@ -21,10 +21,10 @@ void x01_AppendVisModelColsFive(X01PartList *list, X01PartFile *file) {
 
     switch (g_Area) {
     case 0:
-        if (D_8009C10A) {
+        if (g_TransitionActive) {
             start = (sp_ViewLeft + 80) / 80;
             end = start + 8;
-        } else if (!D_800A38DC) {
+        } else if (!g_CamScrollMode) {
             start = (sp_ViewLeft + 120) / 80;
             end = start + 9;
         } else {
@@ -33,10 +33,10 @@ void x01_AppendVisModelColsFive(X01PartList *list, X01PartFile *file) {
         }
         break;
     case 1:
-        if (D_8009C10A) {
+        if (g_TransitionActive) {
             start = (sp_ViewLeft - 80) / 80;
             end = start + 8;
-        } else if (!D_800A38DC) {
+        } else if (!g_CamScrollMode) {
             start = (sp_ViewLeft + 100) / 80;
             end = start + 9;
         } else {
@@ -45,10 +45,10 @@ void x01_AppendVisModelColsFive(X01PartList *list, X01PartFile *file) {
         }
         break;
     case 2:
-        if (D_8009C10A) {
+        if (g_TransitionActive) {
             start = (sp_ViewLeft - 80) / 80;
             end = start + 15;
-        } else if (!D_800A38DC) {
+        } else if (!g_CamScrollMode) {
             start = (sp_ViewLeft - 60) / 80;
             end = start + 15;
         } else {
@@ -57,10 +57,10 @@ void x01_AppendVisModelColsFive(X01PartList *list, X01PartFile *file) {
         }
         break;
     case 3:
-        if (D_8009C10A) {
+        if (g_TransitionActive) {
             start = (s16)*(u16 *)&sp_ViewLeft / 80;
             end = start + 9;
-        } else if (!D_800A38DC) {
+        } else if (!g_CamScrollMode) {
             start = (s16)*(u16 *)&sp_ViewLeft / 80;
             end = start + 9;
         } else {
@@ -69,7 +69,7 @@ void x01_AppendVisModelColsFive(X01PartList *list, X01PartFile *file) {
         }
         break;
     case 4:
-        if (D_8009C10A) {
+        if (g_TransitionActive) {
             if (sp_CameraX >= 3901) {
                 start = (sp_ViewLeft - 1500) / 80;
                 end = start + 8;
@@ -77,7 +77,7 @@ void x01_AppendVisModelColsFive(X01PartList *list, X01PartFile *file) {
                 end = (sp_ViewLeft - 900) / 80;
                 start = end - 18;
             }
-        } else if (!D_800A38DC) {
+        } else if (!g_CamScrollMode) {
             start = (sp_ViewLeft - 1600) / 80;
             end = start + 12;
         } else {
@@ -104,10 +104,10 @@ void x01_AppendVisModelColsFive(X01PartList *list, X01PartFile *file) {
     /* The original only sets start and end for area IDs 0 through 4. */
     switch (g_Area) {
     case 0:
-        if (D_8009C10A) {
+        if (g_TransitionActive) {
             start = (sp_ViewLeft + 80) / 80;
             end = start + 8;
-        } else if (!D_800A38DC) {
+        } else if (!g_CamScrollMode) {
             start = (sp_ViewLeft + 120) / 80;
             end = start + 9;
         } else {
@@ -116,10 +116,10 @@ void x01_AppendVisModelColsFive(X01PartList *list, X01PartFile *file) {
         }
         break;
     case 1:
-        if (D_8009C10A) {
+        if (g_TransitionActive) {
             start = (sp_ViewLeft - 80) / 80;
             end = start + 8;
-        } else if (!D_800A38DC) {
+        } else if (!g_CamScrollMode) {
             start = (sp_ViewLeft + 100) / 80;
             end = start + 9;
         } else {
@@ -128,7 +128,7 @@ void x01_AppendVisModelColsFive(X01PartList *list, X01PartFile *file) {
         }
         break;
     case 2:
-        if (!D_800A38DC) {
+        if (!g_CamScrollMode) {
             start = (sp_ViewLeft - 120) / 80;
             end = start + 17;
             if (start < 0) {
@@ -192,10 +192,10 @@ void x01_AppendVisModelColsFive(X01PartList *list, X01PartFile *file) {
         break;
     case 3:
         /* Keep both halfword loads and their explicit sign extensions. */
-        if (D_8009C10A) {
+        if (g_TransitionActive) {
             start = (s16)*(u16 *)&sp_ViewLeft / 80;
             end = start + 9;
-        } else if (!D_800A38DC) {
+        } else if (!g_CamScrollMode) {
             start = (s16)*(u16 *)&sp_ViewLeft / 80;
             end = start + 9;
         } else {
@@ -204,7 +204,7 @@ void x01_AppendVisModelColsFive(X01PartList *list, X01PartFile *file) {
         }
         break;
     case 4:
-        if (D_8009C10A) {
+        if (g_TransitionActive) {
             if (sp_CameraX >= 3901) {
                 start = (sp_ViewLeft - 1500) / 80;
                 end = start + 8;
@@ -212,7 +212,7 @@ void x01_AppendVisModelColsFive(X01PartList *list, X01PartFile *file) {
                 end = (sp_ViewLeft - 900) / 80;
                 start = end - 18;
             }
-        } else if (!D_800A38DC) {
+        } else if (!g_CamScrollMode) {
             start = (sp_ViewLeft - 1590) / 80;
             end = start + 9;
         } else {

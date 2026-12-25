@@ -2,8 +2,8 @@
 #define OBJ_TYPES_H
 
 /* Actor dispatch classes (Obj.dispatchList & 0x7F).
- * ActorPool_Dispatch routes classes 2..5 through D_800772BC, D_8007C6B0,
- * D_8007D30C, and D_8007E8A8 respectively. */
+ * ActorPool_Dispatch routes classes 2..5 through g_EnemyHandlers, g_EffectHandlers,
+ * g_PropHandlers, and g_ItemObjHandlers respectively. */
 typedef enum ActorClass {
     ACTOR_CLASS_THROWN = 1, /* PoolEC: thrown weapons, dropped items, containers */
     ACTOR_CLASS_ENEMY  = 2, /* Enemies, NPCs, Evil Pig bosses, stage controllers */
@@ -12,14 +12,14 @@ typedef enum ActorClass {
     ACTOR_CLASS_ITEM   = 5  /* Collectible items, pickups, launched stage items */
 } ActorClass;
 
-/* PoolEC object types (D_8007D6A4). */
+/* PoolEC object types (g_ThrownObjHandlers). */
 typedef enum ThrownObjType {
     THROWN_OBJ_WEAPON    = 0, /* Blackjack, Boomerang, Grapple */
     THROWN_OBJ_ITEM_DROP = 1, /* Dropped item arc */
     THROWN_OBJ_CONTAINER = 2  /* Treasure chest / container */
 } ThrownObjType;
 
-/* PoolD4b scene-controller types (D_8007C68C). */
+/* PoolD4b scene-controller types (g_SceneObjHandlers). */
 typedef enum SceneObjType {
     SCENE_OBJ_COMMON_VARIANT   = 0,
     SCENE_OBJ_SPRITE_LIFECYCLE = 1,
@@ -32,7 +32,7 @@ typedef enum SceneObjType {
     SCENE_OBJ_X10_TEX_ANIM     = 8
 } SceneObjType;
 
-/* Class 2 (ACTOR_CLASS_ENEMY) object types (D_800772BC, 0x00..0x5A). */
+/* Class 2 (ACTOR_CLASS_ENEMY) object types (g_EnemyHandlers, 0x00..0x5A). */
 typedef enum EnemyObjType {
     OBJ_ENEMY_X01_PATROL            = 0x00,
     OBJ_ENEMY_X00_CONTACT_TOGGLE    = 0x01,
@@ -127,7 +127,7 @@ typedef enum EnemyObjType {
     OBJ_ENEMY_X03_DUAL_SPRITE       = 0x5A
 } EnemyObjType;
 
-/* Class 3 (ACTOR_CLASS_EFFECT) object types (D_8007C6B0, 0x00..0x61). */
+/* Class 3 (ACTOR_CLASS_EFFECT) object types (g_EffectHandlers, 0x00..0x61). */
 typedef enum EffectObjType {
     OBJ_EFFECT_SCORE_POPUP          = 0x00,
     OBJ_EFFECT_X00_FOUR_VTX_SCENERY = 0x01,
@@ -229,7 +229,7 @@ typedef enum EffectObjType {
     OBJ_EFFECT_BOSS_PAIRED_BURST    = 0x61
 } EffectObjType;
 
-/* Class 4 (ACTOR_CLASS_PROP) object types (D_8007D30C, 0x00..0x45). */
+/* Class 4 (ACTOR_CLASS_PROP) object types (g_PropHandlers, 0x00..0x45). */
 typedef enum PropObjType {
     OBJ_PROP_SOLID_BLOCK          = 0x00,
     OBJ_PROP_X00_SWING_CHAIN      = 0x01,
@@ -303,7 +303,7 @@ typedef enum PropObjType {
     OBJ_PROP_SUBTYPE_BOUNDS       = 0x45
 } PropObjType;
 
-/* Class 5 (ACTOR_CLASS_ITEM) object types (D_8007E8A8, 0x00..0x12). */
+/* Class 5 (ACTOR_CLASS_ITEM) object types (g_ItemObjHandlers, 0x00..0x12). */
 typedef enum ItemObjType {
     OBJ_ITEM_STATIC          = 0x00,
     OBJ_ITEM_DELAYED         = 0x01,

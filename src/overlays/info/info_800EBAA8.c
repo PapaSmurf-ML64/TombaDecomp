@@ -361,11 +361,11 @@ void info_MoveUntilAxisLimit(Obj *obj) {
     }
 }
 
-/* Run the actor's update: in the scene where D_8009C618 is 3, an actor
+/* Run the actor's update: in the scene where g_PlayerControlMode is 3, an actor
    lit by unk6B only gets ObjList2_Push and becomes visible (unk1);
    elsewhere Obj_DispatchIfVisible. */
 #define INFO_UPDATE(obj)                    \
-    if (D_8009C618 == 3) {                  \
+    if (g_PlayerControlMode == 3) {                  \
         if ((obj)->brightness != 0) {            \
             ObjList2_Push(obj);             \
             (obj)->inView = 1;                \
@@ -472,7 +472,7 @@ void info_ObjModeUpdate(Obj *obj) {
         break;
     }
     case 5:
-        if (D_8009C618 == 3 && obj->brightness != 0) {
+        if (g_PlayerControlMode == 3 && obj->brightness != 0) {
             ObjList2_Push(obj);
             obj->inView = 1;
         }
@@ -480,7 +480,7 @@ void info_ObjModeUpdate(Obj *obj) {
         break;
     case 6:
         obj->inView = 0;
-        if (D_8009C618 == 3 && D_800A5403 != 1 && obj->brightness != 0) {
+        if (g_PlayerControlMode == 3 && g_PlayerBrightness != 1 && obj->brightness != 0) {
             ObjList2_Push(obj);
             obj->inView = 1;
         }
@@ -556,16 +556,16 @@ void info_FollowParentOnce(Obj *obj) {
 extern u8 D_8009C213, D_8009C243;
 
 /* Probably: carried item. Unless D_8009C213 is 5, place the object at the
-   player's hands for the facing in D_800A53C6 & 7 (animation 0xD2 or 0xD3,
+   player's hands for the facing in g_PlayerDirFlags & 7 (animation 0xD2 or 0xD3,
    facing 0 or 2, offset 4 left or right), one layer in front of the player
-   or two behind; release it (state 3) while D_8009C618 is 3 or the first
+   or two behind; release it (state 3) while g_PlayerControlMode is 3 or the first
    time D_8009C243 is 1. */
 void info_ObjProgressUpdate(Obj *obj) {
     Obj_DispatchIfVisible(obj);
     if (D_8009C213 == 5) {
         return;
     }
-    switch (D_800A53C6 & 7) {
+    switch (g_PlayerDirFlags & 7) {
     case 0:
         obj->dirFlags = 0;
         obj->anim = D_800EDB30[obj->subtype].anims[0xD2];
@@ -624,10 +624,10 @@ void info_ObjProgressUpdate(Obj *obj) {
         break;
     }
     Anim_ReloadCountdown(obj);
-    /* The pointer-cast store keeps the D_8009C618 load after it. */
+    /* The pointer-cast store keeps the g_PlayerControlMode load after it. */
     *(s32 *)((u8 *)obj + 0x18) = g_Player.z.w;
     obj->unkE = 3;
-    if (D_8009C618 == 3) {
+    if (g_PlayerControlMode == 3) {
         obj->state = 3;
         obj->substate = 0;
         obj->substate2 = 0;
@@ -780,9 +780,9 @@ void info_NpcProgressTrigger(Obj *obj) {
                 obj->substate = 2;
                 obj->substate2 = 0;
             }
-            D_800A5444 = 0;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_PlayerActionId = 0;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
         }
         obj->onFlaggedCell = 0;
         break;
@@ -806,7 +806,7 @@ void info_NpcCheckPlayerContact(Obj *obj) {
     obj->brightness = 0;
     if (region->enabled) {
         /* Keep the coordinate and its unsigned region offset in separate registers. */
-        s16 coord = D_800A53D8[1];
+        s16 coord = g_PlayerXRef[1];
         u16 delta = coord - region->x;
 
         if (delta < region->w) {
@@ -818,7 +818,7 @@ void info_NpcCheckPlayerContact(Obj *obj) {
             }
         }
     } else {
-        obj->brightness = obj->inView = D_800A5403 != 0;
+        obj->brightness = obj->inView = g_PlayerBrightness != 0;
     }
 
     switch (obj->substate) {
@@ -857,8 +857,8 @@ void info_NpcCheckPlayerContact(Obj *obj) {
         break;
     }
 
-    if (D_8009C618 == 3) {
-        if (D_800A5403 != 1 && D_800A53D8[1] > 40) {
+    if (g_PlayerControlMode == 3) {
+        if (g_PlayerBrightness != 1 && g_PlayerXRef[1] > 40) {
             obj->brightness = 0x80;
             obj->inView = 1;
         } else {
@@ -914,24 +914,24 @@ void info_NpcInitFromProgress(Obj *obj) {
 void info_NpcDialogueUpdate(Obj *obj) {
     s32 state = obj->substate2;
 
-    obj->inView = D_800A5403 != 0;
+    obj->inView = g_PlayerBrightness != 0;
     switch (state) {
     case 0: {
         s16 started = 0;
 
         if (obj->onFlaggedCell) {
-            s32 mode = D_800A5401;
+            s32 mode = g_PlayerHitFlag;
 
-            if (mode == 2 && (D_800A53C6 & 7) == mode) {
+            if (mode == 2 && (g_PlayerDirFlags & 7) == mode) {
                 *(Obj *volatile *)&obj->parent = Text_CreateAtPos(1, 1, 160, 140);
-                D_8009C618 = 2;
-                D_8009BCAA = 1;
-                D_8009BCA7 = 1;
-                D_800A539C = 4;
+                g_PlayerControlMode = 2;
+                g_EventLocked = 1;
+                g_InputLocked = 1;
+                g_PlayerState = 4;
                 sp_FadeLevel = 0;
-                D_800A5458 = 0;
-                D_800A539D = 6;
-                D_800A539E = 0;
+                g_PlayerStatusFlags = 0;
+                g_PlayerSubstate = 6;
+                g_PlayerSubstate2 = 0;
                 obj->substate2++;
                 started = 1;
             }
@@ -954,15 +954,15 @@ void info_NpcDialogueUpdate(Obj *obj) {
         break;
     }
     case 2:
-        D_8009BCAA = 0;
-        D_8009BCA7 = 0;
+        g_EventLocked = 0;
+        g_InputLocked = 0;
         obj->onFlaggedCell = 0;
         obj->hitFlag = 0;
-        D_800A539C = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         sp_FadeLevel = 0;
-        D_800A5458 = 0;
+        g_PlayerStatusFlags = 0;
         obj->substate2 = 0;
         break;
     }

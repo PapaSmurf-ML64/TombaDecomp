@@ -217,7 +217,7 @@ void x03_InitBoundsSelectStartingAnim(Obj *obj) {
     obj->renderFlags = 0;
     obj->onFlaggedCell = 0;
     obj->dispatchList = flags | 0x80;
-    layer = D_800A53A7;
+    layer = g_PlayerDepth;
     obj->state = state + 1;
     obj->depth = layer + 1;
 }
@@ -236,9 +236,9 @@ void x03_StartInteractOnContactEvent(Obj *obj) {
                 if (obj->onFlaggedCell) {
                     obj->substate++;
                 } else {
-                    s32 active = D_8009BCA8 == 1 && D_8009BCA9 == 0x7D;
+                    s32 active = g_ItemUseActive == 1 && g_ActiveItemId == 0x7D;
                     if (!active) break;
-                    D_8009BCA8 = 0;
+                    g_ItemUseActive = 0;
                     if (!D_8009C36B) {
                         D_8009C36B = 1;
                     }
@@ -507,7 +507,7 @@ void x03_SetTriggerBoundsAnimRetire(Obj *obj) {
     obj->renderFlags = 0;
     obj->onFlaggedCell = 0;
     obj->dispatchList = flags | 0x80;
-    layer = D_800A53A7;
+    layer = g_PlayerDepth;
     obj->state = state + 1;
 #ifndef VERSION_JP
     /* Keep this clear after the layer read and state update. */
@@ -570,7 +570,7 @@ void x03_UnusedDuplicateJpAreaWarp2(Obj *obj, s32 a1) {
             Movie_SeekAndStartCd((s16)a1);
             g_Player.state = 5;
             g_Player.substate = 98;
-            D_8009BCA7 = 1;
+            g_InputLocked = 1;
             g_GameState.unk3D = 3;
             obj->substate2++;
             break;
@@ -600,7 +600,7 @@ void x03_UnusedDuplicateJpAreaWarp2(Obj *obj, s32 a1) {
                 g_Player.state = 1;
                 g_Player.substate = 0;
                 g_Player.substate2 = 0;
-                D_8009BCA7 = 0;
+                g_InputLocked = 0;
                 Audio_InvalidateAndRestart(22, 0);
                 obj->substate = 0;
             }
@@ -608,9 +608,9 @@ void x03_UnusedDuplicateJpAreaWarp2(Obj *obj, s32 a1) {
         }
         /* fall through */
     case 10:
-        D_8009C0FC = 10;
-        D_8009C0FE = 0;
-        D_8009C108 = 0;
+        g_NextStage = 10;
+        g_NextArea = 0;
+        g_NextEntry = 0;
         sp_CurThread->exitRequest = 7;
         sp_CurThread->step = 0;
         break;

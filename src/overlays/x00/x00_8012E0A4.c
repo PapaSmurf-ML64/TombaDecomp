@@ -101,7 +101,7 @@ void x00_SetUpLinkedPartsSelect(Obj *obj) {
                     else nearPlayer = (u16)(obj->xRef->h.i - sp_CameraX + 16) <= 32;
                 }
                 if (nearPlayer) {
-                    if (!(D_8009BCEC & 2) && g_Player.active == 1) {
+                    if (!(g_AbilityFlags & 2) && g_Player.active == 1) {
                         obj->substate = 1;
                         obj->substate2 = 0;
                     }
@@ -585,7 +585,7 @@ void x00_SwingPlayerObjTogetherLowering(Obj *obj) {
         }
         obj->scriptControl = 0;
         obj->hitFlag = 0;
-        obj->brightness = *(u8 *)&D_800A53C6 & 1;
+        obj->brightness = *(u8 *)&g_PlayerDirFlags & 1;
         /* Scalar stores preserve ordering against the facing read. */
         *(s16 *)((u8 *)obj + 0x80) = 1024;
         *(s16 *)((u8 *)obj + 0x7C) = 64;
@@ -600,7 +600,7 @@ void x00_SwingPlayerObjTogetherLowering(Obj *obj) {
         if (obj->timer) obj->velY2 -= obj->velX;
         else obj->velY2 += obj->velX;
         *(s32 *)((u8 *)obj + 0x8C) = ((obj->velY2 >> 8) + obj->rotY) & 255;
-        D_800A5424 = obj->rot;
+        g_PlayerRotZ = obj->rot;
         if (*(s16 *)((u8 *)obj + 0x80) <= 0) {
             obj->velX = 0;
             obj->substate2++;
@@ -613,7 +613,7 @@ void x00_SwingPlayerObjTogetherLowering(Obj *obj) {
         if (obj->timer) obj->velY2 += obj->velX;
         else obj->velY2 -= obj->velX;
         *(s32 *)((u8 *)obj + 0x8C) = ((obj->velY2 >> 8) + obj->rotY) & 255;
-        D_800A5424 = obj->rot;
+        g_PlayerRotZ = obj->rot;
         if (*(s16 *)((u8 *)obj + 0x80) >= 1024) {
             obj->velX = 1024;
             obj->substate2--;
@@ -623,19 +623,19 @@ void x00_SwingPlayerObjTogetherLowering(Obj *obj) {
         if (obj->timer2 >= 3) obj->substate2 = 3;
         break;
     case 3:
-        if (!D_8009BCD8) {
+        if (!g_HudHealth) {
             u8 *phase;
 
             obj->substate2 = 6;
-            phase = &D_800A539E;
+            phase = &g_PlayerSubstate2;
             (*phase)++;
             break;
         }
         if (obj->subtype == 1) {
-            u8 *phase = &D_800A539E;
+            u8 *phase = &g_PlayerSubstate2;
 
             (*phase)++;
-            D_800A53C6 = 1 - obj->brightness;
+            g_PlayerDirFlags = 1 - obj->brightness;
         }
         obj->substate2++;
         break;
@@ -840,9 +840,9 @@ void x00_ChooseNextActionAnimTimer(Obj *obj) {
 
             obj->substate3 = 0;
             obj->substate2 = action;
-            if (obj->xRef2->h.i == D_800A53DC[1]) {
+            if (obj->xRef2->h.i == g_PlayerZRef[1]) {
                 dy = (u16)g_PlayerY - (u16)obj->y.h.i + 48;
-                dx = (u16)D_800A53D8[1] - (u16)obj->xRef->h.i;
+                dx = (u16)g_PlayerXRef[1] - (u16)obj->xRef->h.i;
                 if ((u16)(dx + 128) < 256 && (u16)dy < 248) {
                     obj->substate2 = 4;
                     obj->substate3 = 0;
@@ -879,9 +879,9 @@ void x00_RepeatAnimSixThreeTimes(Obj *obj) {
 
             obj->substate3 = 0;
             obj->substate2 = action;
-            if (obj->xRef2->h.i == D_800A53DC[1]) {
+            if (obj->xRef2->h.i == g_PlayerZRef[1]) {
                 dy = (u16)g_PlayerY - (u16)obj->y.h.i + 48;
-                dx = (u16)D_800A53D8[1] - (u16)obj->xRef->h.i;
+                dx = (u16)g_PlayerXRef[1] - (u16)obj->xRef->h.i;
                 if ((u16)(dx + 128) < 256 && (u16)dy < 248) {
                     obj->substate2 = 4;
                     obj->substate3 = 0;
@@ -917,9 +917,9 @@ void x00_RepeatAnimSevenSfxRestart(Obj *obj) {
 
             obj->substate3 = 0;
             obj->substate2 = action;
-            if (obj->xRef2->h.i == D_800A53DC[1]) {
+            if (obj->xRef2->h.i == g_PlayerZRef[1]) {
                 dy = (u16)g_PlayerY - (u16)obj->y.h.i + 48;
-                dx = (u16)D_800A53D8[1] - (u16)obj->xRef->h.i;
+                dx = (u16)g_PlayerXRef[1] - (u16)obj->xRef->h.i;
                 if ((u16)(dx + 128) < 256 && (u16)dy < 248) {
                     obj->substate2 = 4;
                     obj->substate3 = 0;
@@ -1035,13 +1035,13 @@ void x00_PatrolEnemy(Obj *obj) {
             s16 close;
             s32 dy, random;
 
-            if (obj->xRef2->h.i != D_800A53DC[1]) {
+            if (obj->xRef2->h.i != g_PlayerZRef[1]) {
                 selected = 0;
             } else {
                 close = 0;
-                if ((u16)(D_800A53D8[1] - obj->xRef->h.i + 64) < 128 && (random = Rand() & 15) < 12) {
+                if ((u16)(g_PlayerXRef[1] - obj->xRef->h.i + 64) < 128 && (random = Rand() & 15) < 12) {
                     close = 1;
-                } else if ((u16)(D_800A53D8[1] - obj->xRef->h.i + 128) < 256 && (random = Rand() & 15) < 6) {
+                } else if ((u16)(g_PlayerXRef[1] - obj->xRef->h.i + 128) < 256 && (random = Rand() & 15) < 6) {
                     close = 1;
                 }
                 dy = (u16)g_PlayerY - (u16)obj->y.h.i + 48;
@@ -1115,13 +1115,13 @@ advance:
             s16 close;
             s32 dy, random;
 
-            if (obj->xRef2->h.i != D_800A53DC[1]) {
+            if (obj->xRef2->h.i != g_PlayerZRef[1]) {
                 selected = 0;
             } else {
                 close = 0;
-                if ((u16)(D_800A53D8[1] - obj->xRef->h.i + 64) < 128 && (random = Rand() & 15) < 12) {
+                if ((u16)(g_PlayerXRef[1] - obj->xRef->h.i + 64) < 128 && (random = Rand() & 15) < 12) {
                     close = 1;
-                } else if ((u16)(D_800A53D8[1] - obj->xRef->h.i + 128) < 256 && (random = Rand() & 15) < 6) {
+                } else if ((u16)(g_PlayerXRef[1] - obj->xRef->h.i + 128) < 256 && (random = Rand() & 15) < 6) {
                     close = 1;
                 }
                 dy = (u16)g_PlayerY - (u16)obj->y.h.i + 48;
@@ -1205,9 +1205,9 @@ advance:
 
             obj->substate3 = 0;
             obj->substate2 = action;
-            if (obj->xRef2->h.i == D_800A53DC[1]) {
+            if (obj->xRef2->h.i == g_PlayerZRef[1]) {
                 dy = (u16)g_PlayerY - (u16)obj->y.h.i + 48;
-                dx = (u16)D_800A53D8[1] - (u16)obj->xRef->h.i;
+                dx = (u16)g_PlayerXRef[1] - (u16)obj->xRef->h.i;
                 if ((u16)(dx + 128) < 256 && (u16)dy < 248) {
                     obj->substate2 = 4;
                     obj->substate3 = 0;
@@ -1255,13 +1255,13 @@ void x00_RepeatAnimThirteenChooseNext(Obj *obj) {
             s16 close;
             s32 dy, random;
 
-            if (obj->xRef2->h.i != D_800A53DC[1]) {
+            if (obj->xRef2->h.i != g_PlayerZRef[1]) {
                 selected = 0;
             } else {
                 close = 0;
-                if ((u16)(D_800A53D8[1] - obj->xRef->h.i + 64) < 128 && (random = Rand() & 15) < 12) {
+                if ((u16)(g_PlayerXRef[1] - obj->xRef->h.i + 64) < 128 && (random = Rand() & 15) < 12) {
                     close = 1;
-                } else if ((u16)(D_800A53D8[1] - obj->xRef->h.i + 128) < 256 && (random = Rand() & 15) < 6) {
+                } else if ((u16)(g_PlayerXRef[1] - obj->xRef->h.i + 128) < 256 && (random = Rand() & 15) < 6) {
                     close = 1;
                 }
                 dy = (u16)g_PlayerY - (u16)obj->y.h.i + 48;
@@ -1294,7 +1294,7 @@ void x00_DiveTowardPlayerCarryContact(Obj *obj) {
 
     switch (obj->substate3) {
     case 0:
-        if (obj->xRef->h.i >= D_800A53D8[1]) obj->dirFlags = 1;
+        if (obj->xRef->h.i >= g_PlayerXRef[1]) obj->dirFlags = 1;
         else obj->dirFlags = 0;
         *(u16 *)&obj->padC8[0] = obj->dirFlags;
         *(volatile s16 *)&obj->timer2 = 56;
@@ -1327,7 +1327,7 @@ void x00_DiveTowardPlayerCarryContact(Obj *obj) {
         if (--obj->timer2 == 0) {
             from.x = obj->xRef->h.i;
             from.y = obj->y.h.i;
-            to.x = D_800A53D8[1];
+            to.x = g_PlayerXRef[1];
             to.y = g_PlayerY;
             *(u16 *)&obj->unkCC = Math_AngleBetween(from, to) + 256;
             obj->unkB6 = 0;
@@ -1339,7 +1339,7 @@ void x00_DiveTowardPlayerCarryContact(Obj *obj) {
     case 4:
         from.x = obj->xRef->h.i;
         from.y = obj->y.h.i;
-        to.x = D_800A53D8[1];
+        to.x = g_PlayerXRef[1];
         to.y = g_PlayerY;
         *(u16 *)&obj->unkCC = Math_AngleBetween(from, to) + 256;
         obj->xRef->w += Math_CosScale(*(u16 *)&obj->unkCC & 248, obj->unkB6) << 8;
@@ -1396,24 +1396,24 @@ void x00_DiveTowardPlayerCarryContact(Obj *obj) {
             obj->timer2 = 96;
             obj->substate3 = 6;
         } else {
-            dx = obj->xRef->h.i - D_800A53D8[1];
+            dx = obj->xRef->h.i - g_PlayerXRef[1];
             if (dx) {
-                if (dx < 0) D_800A53D8[1]--;
-                else D_800A53D8[1]++;
+                if (dx < 0) g_PlayerXRef[1]--;
+                else g_PlayerXRef[1]++;
             }
         }
         break;
     case 6:
         Obj_ApplyVelocity2(obj);
         player = &g_Player;
-        D_800A53D8[1] = obj->xRef->h.i;
+        g_PlayerXRef[1] = obj->xRef->h.i;
         g_PlayerY = obj->y.h.i + 40;
         if (D_800A539F == 1) {
             obj->scriptControl = 0;
             player->active = 1;
-            D_800A539C = 1;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             *(u16 *)&obj->actionId = 19;
             obj->anim = D_8013A0C4;
             Anim_ReloadCountdown(obj);
@@ -1421,11 +1421,11 @@ void x00_DiveTowardPlayerCarryContact(Obj *obj) {
         } else if (--obj->timer2 == 0) {
             obj->scriptControl = 0;
             player->active = 2;
-            D_800A53C6 = 2;
+            g_PlayerDirFlags = 2;
             D_800A5416 = 0;
-            D_800A539C = 2;
-            D_800A539D = 0;
-            D_800A539E = 1;
+            g_PlayerState = 2;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 1;
             Contact_DecTimer98((u8 *)player, 1);
             *(u16 *)&obj->actionId = 19;
             obj->anim = D_8013A0C4;
@@ -1538,7 +1538,7 @@ void x00_DispatchFlightHitReactsAlt(Obj *obj) {
         obj->scale = 4096;
         break;
     case 1:
-        if (D_8009BCAA) {
+        if (g_EventLocked) {
             Obj_DispatchIfVisible(obj);
             break;
         }
@@ -1571,11 +1571,11 @@ void x00_DispatchFlightHitReactsAlt(Obj *obj) {
         }
         if (Obj_DispatchIfVisible(obj)) *(u16 *)&obj->padC8[2] = 1;
         else *(u16 *)&obj->padC8[2] = 0;
-        if (D_800A53DC[1] >= obj->xRef2->h.i) obj->clut = GetClut(224, 496);
+        if (g_PlayerZRef[1] >= obj->xRef2->h.i) obj->clut = GetClut(224, 496);
         else obj->clut = GetClut(224, 497);
         break;
     case 2:
-        if (D_8009BCAA) {
+        if (g_EventLocked) {
             Obj_DispatchIfVisible(obj);
             break;
         }
@@ -1880,10 +1880,10 @@ void x00_FacePlayerWaitHopRelease(Obj *obj) {
     /* Keep the proximity test in v1 alongside the timer decrement. */
     register s32 close asm("v1");
 
-    near = (u16)(D_800A53D8[1] - obj->xRef->h.i + 64) < 128;
+    near = (u16)(g_PlayerXRef[1] - obj->xRef->h.i + 64) < 128;
     switch (obj->substate2) {
     case 0:
-        obj->dirFlags = obj->xRef->h.i < D_800A53D8[1];
+        obj->dirFlags = obj->xRef->h.i < g_PlayerXRef[1];
         if (Rand() & 1) {
             obj->anim = D_8013A4D4;
             Anim_Step(obj, 1);

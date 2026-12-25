@@ -104,7 +104,7 @@ pointed to by `sp_CurThread`.
   returns.
 - Step 1 calls `gover_LetterUpdate` once per actor. `gover_Mode0`
   passes mode 0 and `gover_Mode1` passes mode 1. Both select
-  the primitive buffer at `D_800B3188` plus the frame-buffer
+  the primitive buffer at `g_PrimBuffers` plus the frame-buffer
   index times `0xC000`, store its low 24 address bits at
   `0x1F800164`, and call `gover_DrawLetters` to draw.
 - Other steps return.

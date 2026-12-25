@@ -26,7 +26,7 @@ void x18_InInteractHandlersVolatileTimer(Obj *obj) {
     case 0:
         if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
-            D_8009C618 = 2;
+            g_PlayerControlMode = 2;
             g_GameState.eventLock = 1;
             g_Player.state = 5;
             g_Player.substate = 0;
@@ -96,14 +96,14 @@ void x18_InInteractHandlersVolatileTimer(Obj *obj) {
     case 9: {
         s16 facing;
 
-        D_8009BCAA = 0;
+        g_EventLocked = 0;
         D_800A544A = 0;
         facing = *(volatile s16 *)obj->padBC;
         sp_FadeLevel = 0;
         *(volatile s16 *)&obj->dirFlags = facing;
-        D_800A539C = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         obj->onFlaggedCell = 0;
         obj->substate = 0;
         obj->substate2 = 0;
@@ -370,12 +370,12 @@ void x18_RunMsgs014Delay(Obj *obj) {
     case 0:
         if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
-            D_8009BCAA = 1;
-            D_8009C618 = 2;
-            D_8009BCA7 = 1;
-            D_800A539C = 5;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_EventLocked = 1;
+            g_PlayerControlMode = 2;
+            g_InputLocked = 1;
+            g_PlayerState = 5;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             {
                 u8 facing = obj->onFlaggedCell;
                 *(s16 *)obj->padBC = obj->dirFlags;
@@ -459,8 +459,8 @@ void x18_RunMsgs014Delay(Obj *obj) {
         obj->substate2 = 9;
         break;
     case 9:
-        D_8009BCA7 = 0;
-        D_8009BCAA = 0;
+        g_InputLocked = 0;
+        g_EventLocked = 0;
         D_800A544A = 0;
         {
             s16 facing = *(volatile s16 *)obj->padBC;
@@ -475,9 +475,9 @@ void x18_RunMsgs014Delay(Obj *obj) {
                 obj->lastAnimIndex = requested;
             }
         }
-        D_800A539C = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         obj->onFlaggedCell = 0;
         obj->substate = 0;
         obj->substate2 = 0;
@@ -494,12 +494,12 @@ void x18_RunMsgs23Wait(Obj *obj) {
     case 0:
         if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
-            D_8009BCAA = 1;
-            D_8009BCA7 = 1;
-            D_8009C618 = 2;
-            D_800A539C = 5;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_EventLocked = 1;
+            g_InputLocked = 1;
+            g_PlayerControlMode = 2;
+            g_PlayerState = 5;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             {
                 u8 facing = obj->onFlaggedCell;
                 *(s16 *)obj->padBC = obj->dirFlags;
@@ -555,8 +555,8 @@ void x18_RunMsgs23Wait(Obj *obj) {
         obj->substate2 = 9;
         break;
     case 9:
-        D_8009BCAA = 0;
-        D_8009BCA7 = 0;
+        g_EventLocked = 0;
+        g_InputLocked = 0;
         D_800A544A = 0;
         {
             s16 facing = *(volatile s16 *)obj->padBC;
@@ -571,9 +571,9 @@ void x18_RunMsgs23Wait(Obj *obj) {
                 obj->lastAnimIndex = requested;
             }
         }
-        D_800A539C = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         obj->onFlaggedCell = 0;
         obj->substate = 0;
         obj->substate2 = 0;
@@ -592,12 +592,12 @@ void x18_ChooseDialog34Wait(Obj *obj) {
     case 0:
         if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
-            D_8009BCAA = 1;
-            D_8009BCA7 = 1;
-            D_8009C618 = 2;
-            D_800A539C = 5;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_EventLocked = 1;
+            g_InputLocked = 1;
+            g_PlayerControlMode = 2;
+            g_PlayerState = 5;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             {
                 u8 facing = obj->onFlaggedCell;
                 *(s16 *)obj->padBC = obj->dirFlags;
@@ -648,8 +648,8 @@ void x18_ChooseDialog34Wait(Obj *obj) {
         obj->substate2 = 9;
         break;
     case 9:
-        D_8009BCA7 = 0;
-        D_8009BCAA = 0;
+        g_InputLocked = 0;
+        g_EventLocked = 0;
         D_800A544A = 0;
         {
             s16 facing = *(volatile s16 *)obj->padBC;
@@ -664,9 +664,9 @@ void x18_ChooseDialog34Wait(Obj *obj) {
                 obj->lastAnimIndex = requested;
             }
         }
-        D_800A539C = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         obj->onFlaggedCell = 0;
         obj->substate = 0;
         obj->substate2 = 0;
@@ -683,12 +683,12 @@ void x18_RunMsg5RestoreAnim(Obj *obj) {
     case 0:
         if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
-            D_8009BCAA = 1;
-            D_8009BCA7 = 1;
-            D_8009C618 = 2;
-            D_800A539C = 5;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_EventLocked = 1;
+            g_InputLocked = 1;
+            g_PlayerControlMode = 2;
+            g_PlayerState = 5;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             {
                 u8 facing = obj->onFlaggedCell;
                 *(s16 *)obj->padBC = obj->dirFlags;
@@ -736,9 +736,9 @@ void x18_RunMsg5RestoreAnim(Obj *obj) {
             }
         }
         *(volatile u16 *)&obj->dirFlags = *(u16 *)obj->padBC;
-        D_800A539C = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         obj->onFlaggedCell = 0;
         obj->substate = 0;
         obj->substate2 = 0;
@@ -755,12 +755,12 @@ void x18_SeqFourMsgsChangesFacing(Obj *obj) {
     case 0:
         if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
-            D_8009BCAA = 1;
-            D_8009BCA7 = 1;
-            D_8009C618 = 2;
-            D_800A539C = 5;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_EventLocked = 1;
+            g_InputLocked = 1;
+            g_PlayerControlMode = 2;
+            g_PlayerState = 5;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             {
                 u8 facing = obj->onFlaggedCell;
                 *(s16 *)obj->padBC = obj->dirFlags;
@@ -919,8 +919,8 @@ void x18_SeqFourMsgsChangesFacing(Obj *obj) {
         }
         break;
     case 99:
-        D_8009BCA7 = 0;
-        D_8009BCAA = 0;
+        g_InputLocked = 0;
+        g_EventLocked = 0;
         D_800A544A = 0;
         {
             /* Read the animation before clearing the scratchpad halfword. */
@@ -937,9 +937,9 @@ void x18_SeqFourMsgsChangesFacing(Obj *obj) {
             }
         }
         *(volatile u16 *)&obj->dirFlags = *(u16 *)obj->padBC;
-        D_800A539C = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         obj->onFlaggedCell = 0;
         obj->substate = 0;
         obj->substate2 = 0;
@@ -956,12 +956,12 @@ void x18_RunInteractFinishHelperTimer(Obj *obj) {
     case 0:
         if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
-            D_8009BCAA = 1;
-            D_8009BCA7 = 1;
-            D_8009C618 = 2;
-            D_800A539C = 5;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_EventLocked = 1;
+            g_InputLocked = 1;
+            g_PlayerControlMode = 2;
+            g_PlayerState = 5;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             {
                 u8 facing = obj->onFlaggedCell;
                 *(s16 *)obj->padBC = obj->dirFlags;
@@ -1004,15 +1004,15 @@ void x18_RunInteractFinishHelperTimer(Obj *obj) {
         break;
     case 9: {
         s16 facing;
-        D_8009BCA7 = 0;
-        D_8009BCAA = 0;
+        g_InputLocked = 0;
+        g_EventLocked = 0;
         D_800A544A = 0;
         facing = *(volatile s16 *)obj->padBC;
         sp_FadeLevel = 0;
         *(volatile s16 *)&obj->dirFlags = facing;
-        D_800A539C = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         obj->onFlaggedCell = 0;
         obj->substate = 0;
         obj->substate2 = 0;
@@ -1032,12 +1032,12 @@ void x18_RunInteractFinishHelperTimer2(Obj *obj) {
     case 0:
         if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
-            D_8009BCAA = 1;
-            D_8009BCA7 = 1;
-            D_8009C618 = 2;
-            D_800A539C = 5;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_EventLocked = 1;
+            g_InputLocked = 1;
+            g_PlayerControlMode = 2;
+            g_PlayerState = 5;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             {
                 u8 facing = obj->onFlaggedCell;
                 *(s16 *)obj->padBC = obj->dirFlags;
@@ -1084,15 +1084,15 @@ void x18_RunInteractFinishHelperTimer2(Obj *obj) {
         break;
     case 9: {
         s16 facing;
-        D_8009BCA7 = 0;
-        D_8009BCAA = 0;
+        g_InputLocked = 0;
+        g_EventLocked = 0;
         D_800A544A = 0;
         facing = *(volatile s16 *)obj->padBC;
         sp_FadeLevel = 0;
         *(volatile s16 *)&obj->dirFlags = facing;
-        D_800A539C = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         obj->onFlaggedCell = 0;
         obj->substate = 0;
         obj->substate2 = 0;
@@ -1108,15 +1108,15 @@ void x18_RunDialog12TriggerTimed(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         pos = *(SPos *)&obj->x;
-        D_8009BCAA = 1;
-        D_8009BCA7 = 1;
-        D_8009C618 = 2;
-        D_800A539C = 5;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_EventLocked = 1;
+        g_InputLocked = 1;
+        g_PlayerControlMode = 2;
+        g_PlayerState = 5;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         /* Save facing before loading the two coordinates. */
         *(s16 *)obj->padBC = *(volatile u16 *)&obj->dirFlags;
-        obj->dirFlags = D_800A53D8[1] < obj->xRef->h.i;
+        obj->dirFlags = g_PlayerXRef[1] < obj->xRef->h.i;
         {
             s16 requested = 4;
             if (requested != obj->lastAnimIndex) {
@@ -1165,15 +1165,15 @@ void x18_RunDialog12TriggerTimed(Obj *obj) {
     case 9: {
         s16 facing;
 
-        D_8009BCA7 = 0;
-        D_8009BCAA = 0;
+        g_InputLocked = 0;
+        g_EventLocked = 0;
         D_800A544A = 0;
         facing = *(volatile s16 *)obj->padBC;
         sp_FadeLevel = 0;
         *(volatile s16 *)&obj->dirFlags = facing;
-        D_800A539C = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         obj->onFlaggedCell = 0;
         obj->substate = 0;
         obj->substate2 = 0;
@@ -1191,12 +1191,12 @@ void x18_RunObjInteractRestoreOrientation(Obj *obj) {
     case 0:
         if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
-            D_8009BCAA = 1;
-            D_8009BCA7 = 1;
-            D_8009C618 = 2;
-            D_800A539C = 5;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_EventLocked = 1;
+            g_InputLocked = 1;
+            g_PlayerControlMode = 2;
+            g_PlayerState = 5;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             {
                 u8 facing = obj->onFlaggedCell;
                 *(s16 *)obj->padBC = obj->dirFlags;
@@ -1232,15 +1232,15 @@ void x18_RunObjInteractRestoreOrientation(Obj *obj) {
         break;
     case 9: {
         s16 facing;
-        D_8009BCA7 = 0;
-        D_8009BCAA = 0;
+        g_InputLocked = 0;
+        g_EventLocked = 0;
         D_800A544A = 0;
         facing = *(volatile s16 *)obj->padBC;
         sp_FadeLevel = 0;
         *(volatile s16 *)&obj->dirFlags = facing;
-        D_800A539C = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         obj->onFlaggedCell = 0;
         obj->substate = 0;
         obj->substate2 = 0;
@@ -1260,16 +1260,16 @@ void x18_PickMissingFlagMsg(Obj *obj) {
     switch (state) {
     case 0:
         pos = *(SPos *)&obj->x;
-        D_8009BCAA = 1;
-        D_8009C618 = 2;
-        D_8009BCA7 = 1;
+        g_EventLocked = 1;
+        g_PlayerControlMode = 2;
+        g_InputLocked = 1;
         g_GameState.unk6 = 1;
-        D_800A539C = 5;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerState = 5;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         /* Save facing before loading the two coordinates. */
         *(s16 *)obj->padBC = *(volatile u16 *)&obj->dirFlags;
-        obj->dirFlags = D_800A53D8[1] < obj->xRef->h.i;
+        obj->dirFlags = g_PlayerXRef[1] < obj->xRef->h.i;
         {
             s16 requested = 4;
             if (requested != obj->lastAnimIndex) {
@@ -1279,7 +1279,7 @@ void x18_PickMissingFlagMsg(Obj *obj) {
             }
         }
         pos = *(SPos *)&obj->x;
-        switch (D_8009BCA9) {
+        switch (g_ActiveItemId) {
         case 8:
             D_8009C358[0] = 1;
             break;
@@ -1299,7 +1299,7 @@ void x18_PickMissingFlagMsg(Obj *obj) {
             D_8009C358[5] = 1;
             break;
         }
-        Inventory_Remove(D_8009BCA9, 1);
+        Inventory_Remove(g_ActiveItemId, 1);
         /* The first pass only advances the counter. */
         for (i = 0; i < 6; i++) {
         }
@@ -1317,14 +1317,14 @@ void x18_PickMissingFlagMsg(Obj *obj) {
         }
 #else
         if (i == 6) {
-            if (D_8009BCA9 == 8) {
+            if (g_ActiveItemId == 8) {
                 obj->timer = 300;
                 obj->substate2 = 101;
                 Audio_InvalidateAndRestart(0xA9, 0);
             } else {
                 obj->substate2 = 96;
             }
-        } else if (D_8009BCA9 == 8) {
+        } else if (g_ActiveItemId == 8) {
             obj->timer = 300;
             obj->substate2 = 100;
             Audio_InvalidateAndRestart(0xA9, 0);
@@ -1380,7 +1380,7 @@ void x18_PickMissingFlagMsg(Obj *obj) {
     case 8:
         pos = *(SPos *)&obj->x;
         obj->parent = Text_CreateDefault(3, 22, &pos);
-        obj->dirFlags = D_800A53D8[1] < obj->xRef->h.i;
+        obj->dirFlags = g_PlayerXRef[1] < obj->xRef->h.i;
         {
             s16 requested = 4;
             if (requested != obj->lastAnimIndex) {
@@ -1445,19 +1445,19 @@ void x18_PickMissingFlagMsg(Obj *obj) {
             Anim_Step(obj, 0);
             obj->lastAnimIndex = 0;
         }
-        D_8009BCA8 = 0;
+        g_ItemUseActive = 0;
         g_GameState.unk6 = 0;
-        D_8009BCA7 = 0;
-        D_8009BCAA = 0;
+        g_InputLocked = 0;
+        g_EventLocked = 0;
         D_800A544A = 0;
         {
             s16 facing = *(volatile s16 *)obj->padBC;
             sp_FadeLevel = 0;
             *(volatile s16 *)&obj->dirFlags = facing;
         }
-        D_800A539C = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         obj->onFlaggedCell = 0;
         obj->substate = 0;
         obj->substate2 = 0;
@@ -1506,8 +1506,8 @@ void x18_ChooseInteractProgFlagsOn(Obj *obj) {
         }
         obj->substate2 = 0;
 #ifdef VERSION_JP
-    } else if (D_8009BCA8) {
-        switch (D_8009BCA9) {
+    } else if (g_ItemUseActive) {
+        switch (g_ActiveItemId) {
         case 0x99:
             if (D_8009C180 == 0xFF && D_8009C342 && D_8009C190 != 0xFF) {
                 obj->substate = 8;
@@ -1526,7 +1526,7 @@ void x18_ChooseInteractProgFlagsOn(Obj *obj) {
             }
             break;
         }
-        D_8009BCA8 = 0;
+        g_ItemUseActive = 0;
     }
 #else
     } else if (g_GameState.unk8) {
@@ -1576,7 +1576,7 @@ void x18_InitSubtypeCollBoundsAnim(Obj *obj) {
     obj->rot = 0;
     obj->onFlaggedCell = 0;
     obj->dispatchList = flags;
-    obj->depth = D_800A53A7 + 1;
+    obj->depth = g_PlayerDepth + 1;
     obj->state = state + 1;
 }
 

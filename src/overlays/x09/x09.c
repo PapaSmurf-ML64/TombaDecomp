@@ -8,7 +8,7 @@ extern u8 D_8009C356;
 void x09_Area0Update(Obj *obj) {
     switch (obj->substate) {
     case 0: {
-        u8 *flag = &D_8009C10A;
+        u8 *flag = &g_TransitionActive;
 
         if (*flag) {
             if (Player_DecaySpeed24((u8 *)obj) & Player_DecayOffset20AndClear((u8 *)obj)) {
@@ -18,14 +18,14 @@ void x09_Area0Update(Obj *obj) {
             obj->subtype = 0;
             obj->substate++;
             D_8009BCA5 = 1;
-            if (g_Area == 0 && D_8009BCEA == 5) {
-                D_8009BCA2 = 1;
+            if (g_Area == 0 && g_AreaEntry == 5) {
+                g_GameplayActive = 1;
             }
         }
         break;
     }
     case 1:
-        if (D_8009BCA2) {
+        if (g_GameplayActive) {
             obj->substate++;
         }
         Camera_TrackPlayerX((u8 *)obj);
@@ -76,7 +76,7 @@ void x09_AreaUpdate(Obj *obj) {
 
     switch (obj->substate) {
     case 0:
-        if (D_8009BCA2) {
+        if (g_GameplayActive) {
             obj->substate++;
             obj->substate2 = 0;
             obj->subtype = 0;
@@ -87,7 +87,7 @@ void x09_AreaUpdate(Obj *obj) {
         D_8007C5B8[obj->subtype](obj);
         switch (g_Area) {
         case 1:
-            switch (D_8009BCEA) {
+            switch (g_AreaEntry) {
             case 0:
                 if (sp_CameraX >= 0x4B1 && sp_CameraY >= -0x59) {
                     obj->substate2 = 0;
@@ -130,7 +130,7 @@ void x09_AreaUpdate(Obj *obj) {
                             obj->substate2++;
                         } else {
                             obj->substate2 = 0;
-                            D_8009BCEA = 1;
+                            g_AreaEntry = 1;
                         }
                     }
                     goto clamp;
@@ -160,7 +160,7 @@ void x09_AreaUpdate(Obj *obj) {
                         obj->substate2 = 0;
                         *(s16 *)&obj->pad48[2] = 0;
                         Audio_StartUncachedEntry(0x1C, 0, 1);
-                        D_8009BCEA = 1;
+                        g_AreaEntry = 1;
                     }
                     break;
                 }
@@ -170,13 +170,13 @@ void x09_AreaUpdate(Obj *obj) {
                 if (D_800A543A == 2) {
                     if (sp_CameraX >= 0x71) {
                         Player_ApproachAxisBy3(0x90);
-                        D_8009BCEA = 1;
+                        g_AreaEntry = 1;
                     } else {
                         Player_ApproachAxisBy3(0x48);
-                        D_8009BCEA = 2;
+                        g_AreaEntry = 2;
                     }
                     if (sp_CameraZ >= 0x3D) {
-                        Event_TryStart((u8 *)obj, 1, (u8)D_8009BCEA);
+                        Event_TryStart((u8 *)obj, 1, (u8)g_AreaEntry);
                     }
                 }
             clamp:
@@ -306,7 +306,7 @@ void x09_UploadPalCopyTilesAppend(X09PartList *list, X09PartFile *file) {
 
     switch (g_Area) {
     case 0:
-        if ((D_8009C62B & 1) && !list->loaded) {
+        if ((g_EvilPigsDefeated & 1) && !list->loaded) {
             rect.x = 176;
             rect.y = 496;
             rect.w = 16;
@@ -324,15 +324,15 @@ void x09_UploadPalCopyTilesAppend(X09PartList *list, X09PartFile *file) {
             MoveImage(&rect, 32, 256);
             list->loaded++;
         }
-        if (D_8009C10A) {
-            if (D_8009C0FC == 3) {
+        if (g_TransitionActive) {
+            if (g_NextStage == 3) {
                 first = count - 16;
                 last = count - 1;
                 for (i = first; i <= last; i++) {
                     list->parts[list->count] = (u8 *)file + offsets[i];
                     list->count++;
                 }
-            } else if (D_8009C0FC == 1) {
+            } else if (g_NextStage == 1) {
                 first = count - 20;
                 last = count - 4;
                 for (i = first; i <= last; i++) {
@@ -359,13 +359,13 @@ void x09_UploadPalCopyTilesAppend(X09PartList *list, X09PartFile *file) {
                 }
             }
         }
-        if (D_8009BCCC == 32 || !D_8009BCA2) {
+        if (D_8009BCCC == 32 || !g_GameplayActive) {
             /* Keep the quotient in v0 and its upper bound in v1 so the
                index is copied separately while the bounds are clamped. */
             register s16 hi asm("v1");
             register s32 start asm("v0");
 
-            if (!D_800A38DC) {
+            if (!g_CamScrollMode) {
                 /* The unadjusted dividend shares v1 with the other path. */
 #ifdef VERSION_JP
                 register s32 cam asm("v1") = sp_ViewLeft - 1560;
@@ -394,7 +394,7 @@ void x09_UploadPalCopyTilesAppend(X09PartList *list, X09PartFile *file) {
             }
         }
 #ifdef VERSION_JP
-        if (!D_800A38DC) {
+        if (!g_CamScrollMode) {
             first = (sp_ViewLeft - 900) / 80;
             if (first < 0) first = 0;
             first += 28;
@@ -407,7 +407,7 @@ void x09_UploadPalCopyTilesAppend(X09PartList *list, X09PartFile *file) {
         }
         if (last >= count) last = count - 1;
 #else
-        if (!D_800A38DC) {
+        if (!g_CamScrollMode) {
             first = (sp_ViewLeft - 940) / 80;
             if (first < 0) first = 0;
             first += 28;
@@ -528,7 +528,7 @@ void x09_LinkChildChainObjUpdate(Obj *obj) {
         }
         break;
     case 1:
-        if (g_GameState.unk2C == 32 || D_8009BCA2 != 1) {
+        if (g_GameState.unk2C == 32 || g_GameplayActive != 1) {
             Obj_DispatchIfVisibleX(obj, 0xA0);
             x09_OscRotRevAccelTwo(obj);
             x09_DispatchMoveUpdateSubstate(obj);
@@ -538,7 +538,7 @@ void x09_LinkChildChainObjUpdate(Obj *obj) {
             rotation.y = obj->rotY;
             rotation.z = obj->rot;
             RotMatrix(&rotation, matrix);
-            if (obj->subtype == 0 && D_8009BCA8 && D_8009BCA9 == 0x8A) {
+            if (obj->subtype == 0 && g_ItemUseActive && g_ActiveItemId == 0x8A) {
                 D_8009C3E6 = 1;
             }
         }
@@ -601,7 +601,7 @@ void x09_DispatchMoveUpdateSubstate(Obj *obj) {
 void x09_PlayRequestedSfxPairMove(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        if (D_8009C619) {
+        if (g_MushroomEffect) {
             if (obj->scriptControl == 1) {
                 obj->substate2 = 1;
                 obj->timer = 32;
@@ -638,7 +638,7 @@ void x09_PlayRequestedSfxPairMove(Obj *obj) {
 void x09_MoveDownTimedIntervalSelect(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        if (D_8009C619 == 0) {
+        if (g_MushroomEffect == 0) {
             obj->substate2 = 1;
             obj->scriptControl = 3;
             obj->timer = 32;
@@ -678,7 +678,7 @@ void x09_MoveDownTimedIntervalSelect(Obj *obj) {
 void x09_MoveUpTimedIntervalSelect(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        if (D_8009C619 == 0) {
+        if (g_MushroomEffect == 0) {
             obj->substate2 = 1;
             obj->scriptControl = 3;
             obj->timer = 32;
@@ -813,7 +813,7 @@ Obj *x09_SpawnObjPresetPosSave(Obj *parent, s32 index) {
     return obj;
 }
 
-/* One animated track of a D_800A3348 entry: a mode, a timer and two moving values with their velocities. */
+/* One animated track of a g_ScorePopupPool entry: a mode, a timer and two moving values with their velocities. */
 typedef struct {
     s16 mode;
     s16 timer;
@@ -846,7 +846,7 @@ void x09_WaitAnimSixTracksRun(Obj *obj) {
             obj->state++;
         }
         for (i = 0; i < 6; i++) {
-            track = &((X09TrackSet *)D_800A3348)[*(u16 *)&obj->unkC6].tracks[i];
+            track = &((X09TrackSet *)g_ScorePopupPool)[*(u16 *)&obj->unkC6].tracks[i];
             switch (track->mode) {
             case 0:
             case 6:
@@ -879,7 +879,7 @@ void x09_WaitAnimSixTracksRun(Obj *obj) {
                 break;
             }
         }
-        track = &((X09TrackSet *)D_800A3348)[*(u16 *)&obj->unkC6].control;
+        track = &((X09TrackSet *)g_ScorePopupPool)[*(u16 *)&obj->unkC6].control;
         switch (track->mode) {
         case 0:
             break;
@@ -910,7 +910,7 @@ void x09_WaitAnimSixTracksRun(Obj *obj) {
         }
         break;
     case 2:
-        D_800A3348[*(u16 *)&obj->unkC6].unk0 = -1;
+        g_ScorePopupPool[*(u16 *)&obj->unkC6].unk0 = -1;
         obj->state++;
         break;
     case 3:
@@ -928,7 +928,7 @@ void x09_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
 
     Score_Update(value);
     for (i = 7; i >= 0; i--) {
-        if (D_800A3348[i].unk0 == -1) {
+        if (g_ScorePopupPool[i].unk0 == -1) {
             break;
         }
     }
@@ -981,7 +981,7 @@ void x09_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     top = 0;
     for (i = 0; i < 6; i++) {
         s32 offset = o->display.slot * sizeof(Unk3348);
-        ScoreDigit *column = (ScoreDigit *)D_800A3348 + i;
+        ScoreDigit *column = (ScoreDigit *)g_ScorePopupPool + i;
         digit = (ScoreDigit *)(offset + (u32)column);
         digit->active = 0;
         if (o->display.digits[i] || count) {
@@ -999,7 +999,7 @@ void x09_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
             count++;
         }
     }
-    digit = (ScoreDigit *)&D_800A3348[o->display.slot] + 6;
+    digit = (ScoreDigit *)&g_ScorePopupPool[o->display.slot] + 6;
     D_800A37D0[0] = D_80012260;
     D_800AFF10 = D_800123F8;
     digit->active = 1;

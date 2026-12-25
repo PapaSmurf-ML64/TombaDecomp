@@ -13,11 +13,11 @@ void x10_HandleContactBranchDialogSeq(Obj *obj) {
     case 0:
         if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
-            D_8009C618 = 2;
-            D_8009BCAA = 1;
-            D_800A539C = 5;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_PlayerControlMode = 2;
+            g_EventLocked = 1;
+            g_PlayerState = 5;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             D_8009C334 = 1;
             /* Read through the byte offset after writing the event flags. */
             *(u16 *)obj->padBC = *(u16 *)((u8 *)obj + 0x2E);
@@ -71,16 +71,16 @@ void x10_HandleContactBranchDialogSeq(Obj *obj) {
         }
         break;
     case 9:
-        D_8009BCAA = 0;
+        g_EventLocked = 0;
         D_800A544A = 0;
         facing = *(u16 *)obj->padBC;
         /* Keep the counter address between the facing load and its restore. */
         do { count = &D_8009C332; } while (0);
         sp_FadeLevel = 0;
         obj->dirFlags = facing;
-        D_800A539C = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         (*count)++;
         obj->onFlaggedCell = 0;
         obj->state = 3;
@@ -271,11 +271,11 @@ void x10_StartEventB7ResetPlayer(Obj *obj) {
     case 1:
         switch (obj->substate2) {
         case 0:
-            D_800A539C = 5;
-            D_800A539D = 100;
-            D_800A539E = 0;
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
+            g_PlayerState = 5;
+            g_PlayerSubstate = 100;
+            g_PlayerSubstate2 = 0;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
             g_GameState.unk6 = 1;
             Audio_StartUncachedEntry(0xB7, 0, 0);
             obj->clut = 200;
@@ -289,11 +289,11 @@ void x10_StartEventB7ResetPlayer(Obj *obj) {
         case 2:
             break;
         case 15:
-            D_800A539C = 1;
-            D_800A539D = 0;
-            D_800A539E = 0;
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
             g_GameState.unk6 = 0;
             obj->substate = 0;
             obj->substate2 = 0;
@@ -316,7 +316,7 @@ void x10_InitTaskUpdateAreaRelease(Obj *obj) {
         obj->state++;
         break;
     case 1:
-        if (D_8009BCA2) {
+        if (g_GameplayActive) {
             x10_StartEventB7ResetPlayer(obj);
         }
         break;
@@ -398,22 +398,22 @@ void x10_SpawnActorGroupHoldPlayer(Obj *obj) {
                 }
                 break;
             case 2:
-                D_800A539C = 5;
-                D_800A539D = 100;
-                D_800A539E = 0;
-                D_8009BCA7 = 1;
-                D_8009BCAA = 1;
+                g_PlayerState = 5;
+                g_PlayerSubstate = 100;
+                g_PlayerSubstate2 = 0;
+                g_InputLocked = 1;
+                g_EventLocked = 1;
                 g_GameState.unk6 = 1;
                 Audio_InvalidateAndRestart(0xB7, 0);
                 obj->clut = 200;
                 obj->substate2 = 1;
                 break;
             case 15:
-                D_800A539C = 1;
-                D_800A539D = 0;
-                D_800A539E = 0;
-                D_8009BCA7 = 0;
-                D_8009BCAA = 0;
+                g_PlayerState = 1;
+                g_PlayerSubstate = 0;
+                g_PlayerSubstate2 = 0;
+                g_InputLocked = 0;
+                g_EventLocked = 0;
                 g_GameState.unk6 = 0;
                 obj->substate = 0;
                 obj->substate2 = 0;
@@ -447,7 +447,7 @@ void x10_ResetEntrance(Obj *input) {
             goto reset;
         }
     }
-    y = D_8009C62B;
+    y = g_EvilPigsDefeated;
     if (!(y &= 0x40)) {
         y = -952;
     } else {
@@ -465,12 +465,12 @@ extern s16 D_800A5410;
 void x10_ClampPlayerHeightObjUpdate(Obj *obj) {
     Obj *player = &g_Player;
 
-    switch (D_800A539D) {
+    switch (g_PlayerSubstate) {
     case 0x3E:
         if (g_PlayerY < obj->y.w) {
             g_PlayerY = obj->y.w;
-            D_800A539D = 0x3D;
-            D_800A539E = 0;
+            g_PlayerSubstate = 0x3D;
+            g_PlayerSubstate2 = 0;
             D_800A5410 = obj->y.w;
         }
         break;
@@ -504,7 +504,7 @@ void x10_EntranceClamp(Obj *obj) {
     case 0:
         if (g_Area == 1) {
             obj->y.w = -234;
-        } else if (D_8009C62B & 0x40) {
+        } else if (g_EvilPigsDefeated & 0x40) {
             obj->y.w = -80;
         } else {
             obj->y.w = -952;
@@ -517,12 +517,12 @@ void x10_EntranceClamp(Obj *obj) {
         {
             Obj *player = &g_Player;
 
-            switch (D_800A539D) {
+            switch (g_PlayerSubstate) {
             case 0x3E:
                 if (g_PlayerY < obj->y.w) {
                     g_PlayerY = obj->y.w;
-                    D_800A539D = 0x3D;
-                    D_800A539E = 0;
+                    g_PlayerSubstate = 0x3D;
+                    g_PlayerSubstate2 = 0;
                     D_800A5410 = obj->y.w;
                 }
                 break;
@@ -580,12 +580,12 @@ void x10_WaitAreaActivationHoldPlayer(Obj *obj) {
         obj->substate2++;
         break;
     case 1:
-        if (D_8009BCA2) {
-            D_800A539C = 5;
-            D_800A539D = 0;
-            D_800A539E = 0;
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
+        if (g_GameplayActive) {
+            g_PlayerState = 5;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
             obj->substate2++;
         }
         break;
@@ -600,13 +600,13 @@ void x10_WaitAreaActivationHoldPlayer(Obj *obj) {
         }
         break;
     case 15:
-        D_8009BCA7 = 0;
-        D_8009BCAA = 0;
+        g_InputLocked = 0;
+        g_EventLocked = 0;
         g_GameState.unk6 = 0;
         g_Player.active = 1;
-        D_800A539C = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         obj->substate = 0;
         obj->substate2 = 0;
         break;

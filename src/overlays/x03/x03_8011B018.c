@@ -248,8 +248,8 @@ void x03_MovePlayerTowardPairedObj(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->substate2++;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
         obj->velX = 2048;
         if (obj->variant & 4) {
             obj->substate2 = 2;
@@ -266,16 +266,16 @@ void x03_MovePlayerTowardPairedObj(Obj *obj) {
         }
         break;
     case 1:
-        obj->slopeAngle = Math_Atan2(target->xRef->h.i - D_800A53D8[1], target->y.h.i - g_PlayerY) & 255;
-        dy = (obj->velX * D_8007D788[obj->slopeAngle]) >> 12;
-        dx = (obj->velX * D_8007DB88[obj->slopeAngle]) >> 12;
-        dz = target->xRef2->h.i - D_800A53DC[1];
+        obj->slopeAngle = Math_Atan2(target->xRef->h.i - g_PlayerXRef[1], target->y.h.i - g_PlayerY) & 255;
+        dy = (obj->velX * g_SinTable256[obj->slopeAngle]) >> 12;
+        dx = (obj->velX * g_CosTable256[obj->slopeAngle]) >> 12;
+        dz = target->xRef2->h.i - g_PlayerZRef[1];
         if (dz) {
             if (dz > 0) {
-                if ((D_800A53DC[1] += 4) > target->xRef2->h.i) {
+                if ((g_PlayerZRef[1] += 4) > target->xRef2->h.i) {
                     g_Player.xRef2->h.i = target->xRef2->h.i;
                 }
-            } else if ((D_800A53DC[1] -= 4) < target->xRef2->h.i) {
+            } else if ((g_PlayerZRef[1] -= 4) < target->xRef2->h.i) {
                 g_Player.xRef2->h.i = target->xRef2->h.i;
             }
         }
@@ -291,8 +291,8 @@ void x03_MovePlayerTowardPairedObj(Obj *obj) {
             break;
         }
         target->substate2 = 1;
-        D_8009BCA7 = 0;
-        D_8009BCAA = 0;
+        g_InputLocked = 0;
+        g_EventLocked = 0;
         obj->substate = 0;
         obj->substate2 = 0;
         player->xRef->h.i = target->xRef->h.i;
@@ -303,12 +303,12 @@ void x03_MovePlayerTowardPairedObj(Obj *obj) {
         break;
     case 2:
         x = &D_8007B8B8;
-        obj->slopeAngle = Math_Atan2(*x - D_800A53D8[1], D_8007B8BA - g_PlayerY) & 255;
-        dy = (obj->velX * D_8007D788[obj->slopeAngle]) >> 12;
-        dx = (obj->velX * D_8007DB88[obj->slopeAngle]) >> 12;
+        obj->slopeAngle = Math_Atan2(*x - g_PlayerXRef[1], D_8007B8BA - g_PlayerY) & 255;
+        dy = (obj->velX * g_SinTable256[obj->slopeAngle]) >> 12;
+        dx = (obj->velX * g_CosTable256[obj->slopeAngle]) >> 12;
         g_Player.xRef->w += dx * 256;
         g_Player.y.w += dy * 256;
-        dx = D_800A53D8[1] - *x + 16;
+        dx = g_PlayerXRef[1] - *x + 16;
         if ((u16)dx > 32) {
             break;
         }
@@ -318,8 +318,8 @@ void x03_MovePlayerTowardPairedObj(Obj *obj) {
         if ((u16)dx > 32) {
             break;
         }
-        D_8009BCA7 = 0;
-        D_8009BCAA = 0;
+        g_InputLocked = 0;
+        g_EventLocked = 0;
         obj->substate = 0;
         obj->substate2 = 0;
         D_8009C62A = 1;
@@ -341,12 +341,12 @@ void x03_BringPlayerSwingResumeSwinging(Obj *obj) {
     case 0:
         if (D_8009C62A == 2) {
             obj->velX = 2048;
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
             player->active = 5;
-            D_800A539C = 5;
-            D_800A5399 = 0;
-            D_800A539D = 64;
+            g_PlayerState = 5;
+            g_PlayerInView = 0;
+            g_PlayerSubstate = 64;
             obj->substate2++;
         }
         break;
@@ -354,17 +354,17 @@ void x03_BringPlayerSwingResumeSwinging(Obj *obj) {
         /* Finish both movement products before fetching the X pointer in v0
            for the range test. GCC otherwise reorders the Y update. */
         do {
-            obj->slopeAngle = Math_Atan2(obj->xRef->h.i - D_800A53D8[1], obj->y.h.i - g_PlayerY) & 255;
-            dx = (obj->velX * D_8007DB88[obj->slopeAngle]) >> 12;
-            dy = (obj->velX * D_8007D788[obj->slopeAngle]) >> 12;
-            *(s32 *)D_800A53D8 += dx * 256;
+            obj->slopeAngle = Math_Atan2(obj->xRef->h.i - g_PlayerXRef[1], obj->y.h.i - g_PlayerY) & 255;
+            dx = (obj->velX * g_CosTable256[obj->slopeAngle]) >> 12;
+            dy = (obj->velX * g_SinTable256[obj->slopeAngle]) >> 12;
+            *(s32 *)g_PlayerXRef += dx * 256;
             y = D_800A53AC + dy * 256;
         } while (0);
         {
             Fix32 *target;
             register s16 *x __asm__("v0");
             do {
-                x = D_800A53D8;
+                x = g_PlayerXRef;
                 D_800A53AC = y;
             } while (0);
             target = obj->xRef;
@@ -382,18 +382,18 @@ void x03_BringPlayerSwingResumeSwinging(Obj *obj) {
         /* Separate the state and position stores. Binding the source to v0
            keeps each swing axis load ahead of the player's axis load. */
         do {
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
             player->active = 2;
         } while (0);
         do {
             register Fix32 *src __asm__("v0") = obj->xRef;
-            D_800A53D8[1] = src->h.i;
+            g_PlayerXRef[1] = src->h.i;
             g_PlayerY = obj->y.h.i;
         } while (0);
         {
             register Fix32 *src __asm__("v0") = obj->xRef2;
-            D_800A53DC[1] = src->h.i;
+            g_PlayerZRef[1] = src->h.i;
         }
         obj->substate2++;
         break;
@@ -592,8 +592,8 @@ void x03_SetUpSwingChildDispatch(Obj *obj) {
             child->parent = obj;
         }
         if ((obj->variant & 8) && D_8009C62A) {
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
             /* Set the angle and Y position before starting the catch. */
             obj->substate = 8;
             *(volatile s32 *)&obj->originZ = 64;
@@ -679,8 +679,8 @@ void x03_PickFrameParentAngleRock(Obj *obj) {
         }
         obj->rot = (4 - (obj->velX >> 4)) & 255;
         if (SWING_ANIM(parent) != 2) {
-            obj->velY2 = D_8007D788[(obj->rot + 64) & 255] * 4;
-            x = D_8007DB88[(obj->rot + 64) & 255];
+            obj->velY2 = g_SinTable256[(obj->rot + 64) & 255] * 4;
+            x = g_CosTable256[(obj->rot + 64) & 255];
             x *= 4;
             start = obj->originX;
             obj->velX2 = x;
@@ -704,22 +704,22 @@ void x03_PickFrameParentAngleRock(Obj *obj) {
 
 /* Check player overlap while the event is active and the player can interact. */
 s32 x03_CheckPlayerOverlapEventPlayer(Obj *obj) {
-    if (!D_8009BCA2) {
+    if (!g_GameplayActive) {
         return 0;
     }
-    if ((D_8009BCA7 | D_8009BCA8) != 0 || g_Player.active == 2) {
+    if ((g_InputLocked | g_ItemUseActive) != 0 || g_Player.active == 2) {
         return 0;
     }
-    if ((u16)(D_800A53DC[1] - obj->xRef2->h.i + 45) >= 91) {
+    if ((u16)(g_PlayerZRef[1] - obj->xRef2->h.i + 45) >= 91) {
         return 0;
     }
-    if ((u16)((D_800A53D8[1] - obj->xRef->h.i) + (obj->boxHalfW + D_800A5404)) <= obj->boxW + D_800A5406) {
+    if ((u16)((g_PlayerXRef[1] - obj->xRef->h.i) + (obj->boxHalfW + D_800A5404)) <= obj->boxW + D_800A5406) {
         return (u16)((g_PlayerY - obj->y.h.i) + (D_800A5408 + obj->boxHalfH)) <= D_800A540A + obj->boxH;
     }
     return 0;
 }
 
-extern u8 D_8009BCA6, D_8009C276;
+extern u8 g_HudHidden, D_8009C276;
 
 /* Run the timed transition and activate two linked objects at full scale. */
 void x03_RunTimedTransActivateTwo(Obj *obj) {
@@ -728,10 +728,10 @@ void x03_RunTimedTransActivateTwo(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        D_8009BCA7 = 1;
-        D_8009BCA6 = 1;
-        D_8009BCAA = 1;
-        D_800A38BB = 3;
+        g_InputLocked = 1;
+        g_HudHidden = 1;
+        g_EventLocked = 1;
+        g_FadeMode = 3;
         D_800A38D0 = 0;
         /* Keep both position reads after the transition flag writes. */
         x = (*(Fix32 *volatile *)&obj->xRef)->w;
@@ -765,7 +765,7 @@ void x03_RunTimedTransActivateTwo(Obj *obj) {
         if (--obj->timer == -1) {
             obj->substate++;
             obj->substate2 = 0;
-            D_800A38BB = 6;
+            g_FadeMode = 6;
             D_8009C276 = 1;
         }
         break;
@@ -781,10 +781,10 @@ void x03_HoldPlayerOnContactGrow(Obj *obj) {
         if (obj->inView && x03_CheckPlayerOverlapEventPlayer(obj)) {
             obj->substate2++;
             g_Player.active = 2;
-            D_8009BCA7 = 1;
-            D_8009BCA6 = 1;
-            D_8009BCAA = 1;
-            D_800A38BB = 3;
+            g_InputLocked = 1;
+            g_HudHidden = 1;
+            g_EventLocked = 1;
+            g_FadeMode = 3;
             D_800A38D0 = 0;
             /* Keep both position reads after the transition flag writes. */
             x = (*(Fix32 *volatile *)&obj->xRef)->w;
@@ -798,14 +798,14 @@ void x03_HoldPlayerOnContactGrow(Obj *obj) {
         if (--obj->timer == -1) {
             g_Player.active = 5;
             g_Player.state = 5;
-            D_8009BCA6 = 0;
+            g_HudHidden = 0;
             g_Player.inView = 0;
             g_Player.substate = 64;
             obj->timer = 20;
             obj->substate2++;
-            D_8009C0FC = 14;
-            D_8009C0FE = 6;
-            D_8009C108 = 0;
+            g_NextStage = 14;
+            g_NextArea = 6;
+            g_NextEntry = 0;
         }
         break;
     case 2:
@@ -840,12 +840,12 @@ void x03_HoldPlayerOnContactGrow(Obj *obj) {
 
             task->exitRequest = 7;
             task->step = 0;
-            D_8009D6DD = 0xFF;
-            D_8009D6DE = 0xFF;
-            D_8009D6DF = 0xFF;
-            D_8009E3ED = 0xFF;
-            D_8009E3EE = 0xFF;
-            D_8009E3EF = 0xFF;
+            g_BgColorR0 = 0xFF;
+            g_BgColorG0 = 0xFF;
+            g_BgColorB0 = 0xFF;
+            g_BgColorR1 = 0xFF;
+            g_BgColorG1 = 0xFF;
+            g_BgColorB1 = 0xFF;
         }
         break;
     }
@@ -863,7 +863,7 @@ void x03_InitTransObjsUpdateParent(Obj *obj) {
 
     switch (obj->state) {
     case 0:
-        if (!D_8009C437 || (D_8009C62B & 8)) {
+        if (!D_8009C437 || (g_EvilPigsDefeated & 8)) {
             obj->state = 3;
             break;
         }
@@ -953,7 +953,7 @@ void x03_InitTransObjsUpdateParent(Obj *obj) {
                 {
                     s32 inRange;
                     {
-                        if (!D_8009BCA2) {
+                        if (!g_GameplayActive) {
                             inRange = 0;
                             goto rangeChecked;
                         }
@@ -990,7 +990,7 @@ void x03_InitTransObjsUpdateParent(Obj *obj) {
 void x03_Nop(void) {
 }
 
-extern Obj *D_8009E454;
+extern Obj *g_LinkedObj;
 extern u8 D_8009C12B;
 
 /* Select the object's starting state from the current area and progress. */
@@ -998,14 +998,14 @@ void x03_SelectObjsStartingStateArea(Obj *obj) {
     s32 area = g_GameState.area;
     u8 *trigger;
 
-    D_8009E454 = NULL;
-    if ((area == 1 || area == 5) && D_8009BCEA == 1) {
+    g_LinkedObj = NULL;
+    if ((area == 1 || area == 5) && g_AreaEntry == 1) {
         obj->state = 5;
         obj->substate = 9;
     }
     area = g_GameState.area;
-    if ((area == 0 || area == 4) && D_8009C12B != 0xFF && D_8009BCEA == 4) {
-        D_8009BCA2 = 1;
+    if ((area == 0 || area == 4) && D_8009C12B != 0xFF && g_AreaEntry == 4) {
+        g_GameplayActive = 1;
 #ifdef VERSION_JP
         *(s32 *)((u8 *)obj + 0x60) = 1;
         obj->active = 1;
@@ -1014,7 +1014,7 @@ void x03_SelectObjsStartingStateArea(Obj *obj) {
         obj->substate2 = 0;
         obj->substate3 = 0;
 #else
-        D_8009C618 = 0;
+        g_PlayerControlMode = 0;
         obj->active = 1;
         obj->state = 1;
         obj->substate = 2;
@@ -1028,7 +1028,7 @@ void x03_SelectObjsStartingStateArea(Obj *obj) {
         obj->state = 5;
         obj->substate = 0x40;
         obj->inView = 0;
-        D_8009BCA2 = 1;
+        g_GameplayActive = 1;
         *trigger = 2;
     }
 }

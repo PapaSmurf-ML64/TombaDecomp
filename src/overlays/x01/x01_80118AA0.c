@@ -21,7 +21,7 @@ s32 x01_TrySpawnOnAltTicks(Obj *parent) {
                 obj->xRef2->w = parent->xRef2->w;
                 radius = ((random & 1) << 11) + 0x800;
                 angle = random & 0xF0;
-                obj->xRef->w += (D_8007DB88[angle] * radius) >> 4;
+                obj->xRef->w += (g_CosTable256[angle] * radius) >> 4;
                 obj->y.w += (g_SinTable[angle] * radius) >> 4;
             }
         }
@@ -68,7 +68,7 @@ void x01_AdvanceEventAnimTaskChange(Obj *obj) {
         case 3:
             Obj_DispatchIfVisible(obj);
             obj->substate++;
-            D_8009BCA7 = 1;
+            g_InputLocked = 1;
             g_GameState.unk3D = 3;
             break;
         case 4:
@@ -128,7 +128,7 @@ s32 x01_TrySpawnOnAltTicks2(Obj *parent) {
                 obj->xRef2->w = parent->xRef2->w;
                 radius = ((random & 1) << 11) + 0x800;
                 angle = random & 0xF0;
-                obj->xRef->w += (D_8007DB88[angle] * radius) >> 4;
+                obj->xRef->w += (g_CosTable256[angle] * radius) >> 4;
                 obj->y.w += (g_SinTable[angle] * radius) >> 4;
             }
         }
@@ -162,7 +162,7 @@ void x01_MoveCamTowardX2910(Obj *obj) {
     case 1:
         switch (obj->substate) {
         case 0:
-            if (D_8009BCA8 && D_8009BCA9 == 13) {
+            if (g_ItemUseActive && g_ActiveItemId == 13) {
                 /* Keep the camera reads interleaved with the coordinate writes. */
                 *(s16 *)((u8 *)obj->xRef + 2) = sp_CameraX;
                 *(s16 *)((u8 *)obj + 0x16) = sp_CameraY - 32;
@@ -188,7 +188,7 @@ void x01_MoveCamTowardX2910(Obj *obj) {
             Obj_DispatchIfVisible(obj);
             if (obj->rotY <= 64) {
                 obj->xRef->w += obj->velX * 256;
-                obj->y.w -= (D_8007DB88[obj->rotY & 255] * obj->velY) >> 4;
+                obj->y.w -= (g_CosTable256[obj->rotY & 255] * obj->velY) >> 4;
                 obj->rotY += 2;
             }
             if (obj->dirFlags) {
@@ -410,7 +410,7 @@ void x01_InitLinkedPartsSelectMotion(Obj *obj) {
         }
         break;
     case 1:
-        if (D_8009BCAA || obj->subtype == 2) {
+        if (g_EventLocked || obj->subtype == 2) {
             Obj_DispatchIfVisibleX(obj, 64);
             break;
         }
@@ -607,9 +607,9 @@ void x01_OscSpawnObjOnReturn(Obj *obj) {
         }
         angle = (obj->rotY >> 8) & 255;
         if (angle > 128) {
-            obj->y.w += D_8007DB88[angle] * (obj->velY - 256) >> 4;
+            obj->y.w += g_CosTable256[angle] * (obj->velY - 256) >> 4;
         } else {
-            obj->y.w += D_8007DB88[angle] * obj->velY >> 4;
+            obj->y.w += g_CosTable256[angle] * obj->velY >> 4;
         }
         obj->rotY += 0x280;
         angle = (u32)obj->rotY >> 8;
@@ -631,9 +631,9 @@ void x01_OscSpawnObjOnReturn(Obj *obj) {
         obj->substate2++;
         break;
     case 3:
-        obj->y.w -= D_8007DB88[(obj->rotY >> 8) & 255] * obj->velY >> 4;
+        obj->y.w -= g_CosTable256[(obj->rotY >> 8) & 255] * obj->velY >> 4;
         if (obj->scriptControl) {
-            obj->y.w -= D_8007DB88[(obj->rotY >> 8) & 255] * obj->velY >> 4;
+            obj->y.w -= g_CosTable256[(obj->rotY >> 8) & 255] * obj->velY >> 4;
         }
         obj->xRef->w += obj->velX2 << 8;
         obj->rotY += 512;
@@ -718,7 +718,7 @@ void x01_OscSpawnObjOnReturn(Obj *obj) {
         if ((obj->rotY >> 8) & 128) {
             obj->substate2++;
         } else {
-            obj->y.w -= D_8007DB88[(obj->rotY >> 8) & 255] * obj->velY >> 4;
+            obj->y.w -= g_CosTable256[(obj->rotY >> 8) & 255] * obj->velY >> 4;
             if (obj->hitFlag) {
                 obj->hitFlag = 0;
             }
@@ -917,7 +917,7 @@ void x01_SwingDampAroundSavedPos(Obj *obj) {
     case 1:
         obj->xRef->w = obj->originX + g_SinTable[(obj->rotX >> 8) & 255] * (s8)obj->unkA6 * 16;
         obj->y.w = obj->originY - (s8)obj->unkA6 * 65536 +
-                   D_8007DB88[(obj->rotX >> 8) & 255] * (s8)obj->unkA6 * 16;
+                   g_CosTable256[(obj->rotX >> 8) & 255] * (s8)obj->unkA6 * 16;
         obj->rotX += obj->velX;
         obj->velX += obj->velX2;
         if (obj->velX == obj->animIndex) {
@@ -1058,7 +1058,7 @@ void x01_MoveVertArcReturnPos(Obj *obj) {
         if (obj->rotY & 128) {
             obj->substate2++;
         } else {
-            obj->y.w -= (D_8007DB88[obj->rotY & 255] * obj->velY) >> 4;
+            obj->y.w -= (g_CosTable256[obj->rotY & 255] * obj->velY) >> 4;
         }
         break;
     case 2:
@@ -1195,7 +1195,7 @@ void x01_ApplyOneCycleVertMotion(Obj *obj) {
             obj->y.w = obj->originY;
             obj->timer++;
         }
-        obj->y.w += (D_8007DB88[obj->rotY & 255] * obj->velY) >> 4;
+        obj->y.w += (g_CosTable256[obj->rotY & 255] * obj->velY) >> 4;
         if (obj->scriptControl == 1) {
             obj->substate2++;
         }
@@ -1407,7 +1407,7 @@ void x01_RotSubtypeAreaProgParent(Obj *obj) {
         case 3:
             switch (obj->substate2) {
             case 0:
-                if (D_8009C0FE != 2 && D_8009C10A) {
+                if (g_NextArea != 2 && g_TransitionActive) {
                     obj->substate2++;
                 }
                 break;
@@ -1439,7 +1439,7 @@ void x01_RotSubtypeAreaProgParent(Obj *obj) {
         case 5:
             switch (obj->substate2) {
             case 0:
-                if (D_8009C0FE != 4 && D_8009C10A) {
+                if (g_NextArea != 4 && g_TransitionActive) {
                     obj->substate2++;
                 }
                 break;
@@ -1602,9 +1602,9 @@ void x01_AccelRotOnContactUpdate(Obj *obj) {
                 obj->originX = obj->xRef->h.i + offset;
                 /* Store Y before reading the player depth. */
                 *(s32 *)((u8 *)obj + 0x34) = obj->y.h.i + Math_SinTableScale(((obj->rot >> 4) + 64) & 255, 410);
-                obj->originZ = D_800A53DC[1];
+                obj->originZ = g_PlayerZRef[1];
             }
-            if (D_800A53D8[1] < 1340) {
+            if (g_PlayerXRef[1] < 1340) {
                 obj->substate++;
             }
             break;
@@ -1758,7 +1758,7 @@ void x01_BuildLinkedPathSwingPts(Obj *obj) {
         if (!obj->parent) {
             D_800A5826.index = -1;
             for (part = obj->child; part; part = part->child) {
-                if ((part->hitFlag || (part->subtype >= 4 && D_800A53D8[1] >= 1456)) &&
+                if ((part->hitFlag || (part->subtype >= 4 && g_PlayerXRef[1] >= 1456)) &&
                     part->variant >= 3 && D_800A37E6[part->subtype][0] - part->variant >= 4) {
                     sample->activeIndex = part->subtype;
                     if (sample->activeIndex != *(u16 *)&obj->unkC2) {
@@ -1810,9 +1810,9 @@ void x01_BuildLinkedPathSwingPts(Obj *obj) {
                             }
                             obj->unkBA ^= 1;
                         }
-                        if (!D_800A5434) {
+                        if (!g_PlayerGroundState) {
                             /* The X store must precede the Y load. */
-                            *(s16 *)((u8 *)D_800A53D8 + 2) += i;
+                            *(s16 *)((u8 *)g_PlayerXRef + 2) += i;
                             g_PlayerY += dy;
                         }
                         obj->hitFlag = 0;
@@ -2055,7 +2055,7 @@ void x01_StartInteractRememberEventRun(Obj *obj) {
 #ifdef VERSION_JP
             if (obj->hitFlag) {
 #else
-            if (D_8009C618 == 1 && obj->hitFlag && (sp_PadPressed & 16)) {
+            if (g_PlayerControlMode == 1 && obj->hitFlag && (sp_PadPressed & 16)) {
 #endif
                 obj->substate = step + 1;
                 obj->substate2 = 0;
@@ -2067,12 +2067,12 @@ void x01_StartInteractRememberEventRun(Obj *obj) {
             case 0:
                 Seq_PrepareStage(1);
 #ifdef VERSION_JP
-                D_800A539C = 5;
-                D_800A539D = 98;
-                D_8009BCA7 = 1;
+                g_PlayerState = 5;
+                g_PlayerSubstate = 98;
+                g_InputLocked = 1;
                 D_8009BCDD = 3;
 #else
-                D_8009BCA7 = 1;
+                g_InputLocked = 1;
                 D_8009BCDD = 3;
 #endif
                 obj->substate2++;
@@ -2125,11 +2125,11 @@ void x01_StartInteractRememberEventRun(Obj *obj) {
                 if (!D_8009BCDD) {
                     D_800A544A = 0;
 #ifdef VERSION_JP
-                    D_800A539C = 1;
-                    D_800A539D = 0;
-                    D_800A539E = 0;
+                    g_PlayerState = 1;
+                    g_PlayerSubstate = 0;
+                    g_PlayerSubstate2 = 0;
 #endif
-                    D_8009BCA7 = 0;
+                    g_InputLocked = 0;
                     Audio_InvalidateAndRestart(22, 0);
                     obj->substate = 0;
                 }
@@ -2326,7 +2326,7 @@ void x01_InitWideObjAdvanceRot(Obj *obj) {
     case 1:
         Obj_DispatchIfVisibleMargin(obj, 120);
         if (!obj->variant) {
-            if (!D_8009BCAA) {
+            if (!g_EventLocked) {
                 x01_TiltContactSlowStopCenter(obj);
             }
             break;
@@ -2412,7 +2412,7 @@ void x01_StartSwingOnContactAttenuate(Obj *obj) {
         } else {
             radius = obj->boxHalfH + 32;
         }
-        if (D_8009BCAA) {
+        if (g_EventLocked) {
             Obj_DispatchIfVisibleMargin(obj, radius);
             break;
         }

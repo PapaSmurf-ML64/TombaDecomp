@@ -183,7 +183,7 @@ void info_SortActorsByY(void) {
             ORDER_ENTRY(i++) = obj;
         }
     }
-    if (D_8009C618 != 3) {
+    if (g_PlayerControlMode != 3) {
         count++;
         ORDER_ENTRY(i) = &g_Player;
     }
@@ -212,7 +212,7 @@ void info_SortActorsByY(void) {
             item->child->depth = i - 9;
         }
     }
-    if (D_8009C618 == 3) {
+    if (g_PlayerControlMode == 3) {
         g_Player.depth = -12;
     }
 }
@@ -296,7 +296,7 @@ void info_MapScroll(Obj *obj) {
     info_MapCopyLayer(4, (u32 *)buf);
     Gfx_LoadImageXYWH(buf, 64, 64, 64, 32);
 #endif
-    switch (D_800A5403) {
+    switch (g_PlayerBrightness) {
     case 0:
         obj->brightness = 0;
         break;
@@ -421,8 +421,8 @@ void info_SeparateOverlappingObjs(Obj *player, Obj *obj) {
     }
 }
 
-extern u8 sp_ContactFlag, D_800A5401;
-extern s16 *D_800A53BC;
+extern u8 sp_ContactFlag, g_PlayerHitFlag;
+extern s16 *g_PlayerAnim;
 extern s16 D_800EDADC[][4];
 
 /* Refresh area bounds and test the player against qualifying active objects. */
@@ -431,23 +431,23 @@ void info_CheckPlayerContacts(void) {
     if (sp_ContactFlag == 0)
 #endif
     {
-        s16 *bounds = D_800EDADC[D_800A53BC[1]];
+        s16 *bounds = D_800EDADC[g_PlayerAnim[1]];
         Obj *player = &g_Player;
 
         D_800A5404 = *bounds++;
         D_800A5406 = *bounds++;
         D_800A5408 = *bounds++;
         D_800A540A = *bounds;
-        if (D_8009BCAA == 0) {
+        if (g_EventLocked == 0) {
             s32 state = player->active;
             Obj **slot;
 
-            if (state >= 4 || state == 0 || D_8009BCA2 == 0) {
+            if (state >= 4 || state == 0 || g_GameplayActive == 0) {
                 return;
             }
             slot = sp_ObjList2;
 
-            D_800A5401 = 0;
+            g_PlayerHitFlag = 0;
             sp_ScanCount = sp_ObjList2Count;
             while (sp_ScanCount != 0) {
                 Obj *obj = *slot;

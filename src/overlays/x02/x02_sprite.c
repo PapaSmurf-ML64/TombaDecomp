@@ -111,7 +111,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
              * Sharing a test would merge distinct branches in the original. */
             switch (obj->subtype) {
             case 2:
-                if (D_8009C62B & 0x2) {
+                if (g_EvilPigsDefeated & 0x2) {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
                         obj->anim = D_8011BA04[1].anims[0];
@@ -132,7 +132,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                 }
                 break;
             case 3:
-                if (D_8009C62B & 0x10) {
+                if (g_EvilPigsDefeated & 0x10) {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
                         obj->anim = D_8011BA04[1].anims[0];
@@ -153,7 +153,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                 }
                 break;
             case 4:
-                if (D_8009C62B & 0x40) {
+                if (g_EvilPigsDefeated & 0x40) {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
                         obj->anim = D_8011BA04[1].anims[0];
@@ -174,7 +174,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                 }
                 break;
             case 5:
-                if (D_8009C62B & 0x4) {
+                if (g_EvilPigsDefeated & 0x4) {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
                         obj->anim = D_8011BA04[1].anims[0];
@@ -195,7 +195,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                 }
                 break;
             case 6:
-                if (D_8009C62B & 0x1) {
+                if (g_EvilPigsDefeated & 0x1) {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
                         obj->anim = D_8011BA04[1].anims[0];
@@ -216,7 +216,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                 }
                 break;
             case 7:
-                if (D_8009C62B & 0x20) {
+                if (g_EvilPigsDefeated & 0x20) {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
                         obj->anim = D_8011BA04[1].anims[0];
@@ -237,7 +237,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                 }
                 break;
             case 8:
-                if (D_8009C62B & 0x8) {
+                if (g_EvilPigsDefeated & 0x8) {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
                         obj->anim = D_8011BA04[1].anims[0];
@@ -430,22 +430,22 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
 
 /* Check player overlap while the event is active and the player can interact. */
 s32 x02_CheckPlayerOverlapEventPlayer(Obj *obj) {
-    if (!D_8009BCA2) {
+    if (!g_GameplayActive) {
         return 0;
     }
-    if ((D_8009BCA7 | D_8009BCA8) != 0 || g_Player.active == 2) {
+    if ((g_InputLocked | g_ItemUseActive) != 0 || g_Player.active == 2) {
         return 0;
     }
-    if ((u16)(D_800A53DC[1] - obj->xRef2->h.i + 45) >= 91) {
+    if ((u16)(g_PlayerZRef[1] - obj->xRef2->h.i + 45) >= 91) {
         return 0;
     }
-    if ((u16)((D_800A53D8[1] - obj->xRef->h.i) + (obj->boxHalfW + D_800A5404)) <= obj->boxW + D_800A5406) {
+    if ((u16)((g_PlayerXRef[1] - obj->xRef->h.i) + (obj->boxHalfW + D_800A5404)) <= obj->boxW + D_800A5406) {
         return (u16)((g_PlayerY - obj->y.h.i) + (D_800A5408 + obj->boxHalfH)) <= D_800A540A + obj->boxH;
     }
     return 0;
 }
 
-extern u8 D_8009BCA6, D_8009C277;
+extern u8 g_HudHidden, D_8009C277;
 
 /* Run the timed transition and activate two linked objects at full scale. */
 void x02_RunTimedTransActivateTwo(Obj *obj) {
@@ -454,10 +454,10 @@ void x02_RunTimedTransActivateTwo(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        D_8009BCA7 = 1;
-        D_8009BCA6 = 1;
-        D_8009BCAA = 1;
-        D_800A38BB = 3;
+        g_InputLocked = 1;
+        g_HudHidden = 1;
+        g_EventLocked = 1;
+        g_FadeMode = 3;
         D_800A38D0 = 0;
         /* Keep both position reads after the transition flag writes. */
         x = (*(Fix32 *volatile *)&obj->xRef)->w;
@@ -491,7 +491,7 @@ void x02_RunTimedTransActivateTwo(Obj *obj) {
         if (--obj->timer == -1) {
             obj->substate++;
             obj->substate2 = 0;
-            D_800A38BB = 6;
+            g_FadeMode = 6;
             D_8009C277 = 1;
         }
         break;
@@ -513,10 +513,10 @@ void x02_StartAreaTransOnPlayer(Obj *obj) {
 
             obj->substate2++;
             g_Player.active = 2;
-            D_8009BCA7 = 1;
-            D_8009BCA6 = 1;
-            D_8009BCAA = 1;
-            D_800A38BB = 3;
+            g_InputLocked = 1;
+            g_HudHidden = 1;
+            g_EventLocked = 1;
+            g_FadeMode = 3;
             D_800A38D0 = 0;
             x = (*(Fix32 *volatile *)&obj->xRef)->w;
             y = *(volatile s32 *)&obj->y.w;
@@ -530,16 +530,16 @@ void x02_StartAreaTransOnPlayer(Obj *obj) {
             u8 next;
 
             g_Player.active = 5;
-            D_800A539C = 5;
-            D_8009BCA6 = 0;
-            D_800A5399 = 0;
-            D_800A539D = 64;
+            g_PlayerState = 5;
+            g_HudHidden = 0;
+            g_PlayerInView = 0;
+            g_PlayerSubstate = 64;
             next = obj->substate2;
             obj->timer = 20;
             obj->substate2 = next + 1;
-            D_8009C0FC = 14;
-            D_8009C0FE = 4;
-            D_8009C108 = 0;
+            g_NextStage = 14;
+            g_NextArea = 4;
+            g_NextEntry = 0;
         }
         break;
     case 2: {
@@ -585,12 +585,12 @@ void x02_StartAreaTransOnPlayer(Obj *obj) {
 
             task->exitRequest = 7;
             task->step = 0;
-            D_8009D6DD = 0xFF;
-            D_8009D6DE = 0xFF;
-            D_8009D6DF = 0xFF;
-            D_8009E3ED = 0xFF;
-            D_8009E3EE = 0xFF;
-            D_8009E3EF = 0xFF;
+            g_BgColorR0 = 0xFF;
+            g_BgColorG0 = 0xFF;
+            g_BgColorB0 = 0xFF;
+            g_BgColorR1 = 0xFF;
+            g_BgColorG1 = 0xFF;
+            g_BgColorB1 = 0xFF;
         }
         break;
     }
@@ -609,7 +609,7 @@ void x02_InitTransObjsUpdateParent(Obj *obj) {
 
     switch (obj->state) {
     case 0:
-        if (!D_8009C435 || (D_8009C62B & 1)) {
+        if (!D_8009C435 || (g_EvilPigsDefeated & 1)) {
             obj->state = 3;
             break;
         }
@@ -697,7 +697,7 @@ void x02_InitTransObjsUpdateParent(Obj *obj) {
             switch (obj->substate) {
             case 0: {
                 s32 inRange;
-                if (!D_8009BCA2 || (u16)(obj->xRef->h.i - sp_ViewLeft) > 300) {
+                if (!g_GameplayActive || (u16)(obj->xRef->h.i - sp_ViewLeft) > 300) {
                     inRange = 0;
                 } else {
                     inRange = (u16)(sp_ViewBottom - (obj->y.h.i + 16)) <= 200;
@@ -744,12 +744,12 @@ void x02_ChooseInteractProgTriggerEvent(Obj *obj) {
     case 0:
         if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
-            D_8009BCAA = 1;
-            D_8009BCA7 = 1;
-            D_8009C618 = 2;
-            D_800A539C = 5;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_EventLocked = 1;
+            g_InputLocked = 1;
+            g_PlayerControlMode = 2;
+            g_PlayerState = 5;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             /* Keep the animation check after the player state stores. */
             if (0 != *(volatile u16 *)&obj->lastAnimIndex) {
                 obj->anim = D_8011BAA0[obj->subtype].anims[0];
@@ -797,17 +797,17 @@ void x02_ChooseInteractProgTriggerEvent(Obj *obj) {
         }
         break;
     case 9:
-        D_8009BCAA = 0;
-        D_8009BCA7 = 0;
+        g_EventLocked = 0;
+        g_InputLocked = 0;
         D_800A544A = 0;
         {
             s16 facing = *(s16 *)obj->padBC;
             sp_FadeLevel = 0;
             *(volatile u16 *)&obj->dirFlags = facing;
         }
-        D_800A539C = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         obj->onFlaggedCell = 0;
         obj->substate = 0;
         obj->substate2 = 0;
@@ -823,12 +823,12 @@ void x02_RandomInteraction(Obj *obj) {
     case 0:
         if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
-            D_8009BCAA = 1;
-            D_8009BCA7 = 1;
-            D_8009C618 = 2;
-            D_800A539C = 5;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_EventLocked = 1;
+            g_InputLocked = 1;
+            g_PlayerControlMode = 2;
+            g_PlayerState = 5;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             /* Keep the animation check after the player state stores. */
             if (0 != *(volatile u16 *)&obj->lastAnimIndex) {
                 obj->anim = D_8011BAA0[obj->subtype].anims[0];
@@ -872,17 +872,17 @@ void x02_RandomInteraction(Obj *obj) {
         }
         break;
     case 9:
-        D_8009BCAA = 0;
-        D_8009BCA7 = 0;
+        g_EventLocked = 0;
+        g_InputLocked = 0;
         D_800A544A = 0;
         {
             s16 facing = *(s16 *)obj->padBC;
             sp_FadeLevel = 0;
             *(volatile u16 *)&obj->dirFlags = facing;
         }
-        D_800A539C = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         obj->onFlaggedCell = 0;
         obj->substate = 0;
         obj->substate2 = 0;

@@ -342,7 +342,7 @@ void x03_TurnTowardPlayerAccelDiagonally(Obj *obj) {
     case 4:
         Anim_Tick(obj);
         angle = (u8)(obj->velX2 * 32);
-        dx = (obj->velX * D_8007DB88[angle]) >> 12;
+        dx = (obj->velX * g_CosTable256[angle]) >> 12;
         dy = (obj->velX * g_SinTable[angle]) >> 12;
         obj->x.w += dx * 256;
         obj->y.w += dy * 256;
@@ -654,7 +654,7 @@ void x03_RevVertMotionHoverTracking(Obj *obj) {
     case 2:
         obj->substate2++;
         g_Player.substate2 = 2;
-        D_800A5444 = 3;
+        g_PlayerActionId = 3;
         g_Player.groundState = 0;
         /* fall through */
     case 3:
@@ -765,7 +765,7 @@ void x03_StartFallingAnimUpdatePlayer(Obj *obj) {
     case 2:
         obj->substate2++;
         g_Player.substate2 = 2;
-        D_800A5444 = 3;
+        g_PlayerActionId = 3;
         /* fall through */
     case 3:
         obj->velY += 32;
@@ -875,14 +875,14 @@ void x03_DispatchPatrolVariantsRestoreSpawn(Obj *obj) {
 #endif
             break;
         case 1:
-            if (!D_8009BCAA) {
+            if (!g_EventLocked) {
                 x03_StartRandDelayNearCam(obj);
             }
             break;
         }
         break;
     case 1:
-        if (D_8009BCAA) {
+        if (g_EventLocked) {
             Obj_DispatchIfVisible(obj);
             break;
         }
@@ -935,7 +935,7 @@ void x03_DispatchPatrolVariantsRestoreSpawn(Obj *obj) {
         obj->wallFlags = 0;
         break;
     case 2:
-        if (D_8009BCAA) {
+        if (g_EventLocked) {
             Obj_DispatchIfVisible(obj);
             break;
         }
@@ -1061,7 +1061,7 @@ void x03_MoveSpriteRelParentAngular(Obj *obj) {
         } else {
             offset = &D_801351F0[(obj->rot >> 4) & 14];
         }
-        dx = (obj->velX * D_8007DB88[obj->rot & 0xF0]) >> 4;
+        dx = (obj->velX * g_CosTable256[obj->rot & 0xF0]) >> 4;
         dy = (obj->velX * g_SinTable[obj->rot & 0xF0]) >> 4;
         x = offset[0] << 16;
         y = offset[1] << 16;

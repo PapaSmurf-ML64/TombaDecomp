@@ -1,7 +1,7 @@
 #include "common.h"
 #include "script.h"
 
-extern u8 D_8009D6DD, D_8009D6DE, D_8009D6DF;
+extern u8 g_BgColorR0, g_BgColorG0, g_BgColorB0;
 extern u8 sp_LoadBusy;
 void ImageSlots_Init(void);
 void func_80019244(void);
@@ -22,17 +22,17 @@ void Startup_FrameDispatch(void) {
     task->exitRequest = 0;
     task->step = 0;
     *((u8 *)task + 0x6A) = 0;
-    D_8009D6DD = 0;
-    D_8009D6DE = 0;
-    D_8009D6DF = 0;
-    D_8009E3ED = 0;
-    D_8009E3EE = 0;
-    D_8009E3EF = 0;
+    g_BgColorR0 = 0;
+    g_BgColorG0 = 0;
+    g_BgColorB0 = 0;
+    g_BgColorR1 = 0;
+    g_BgColorG1 = 0;
+    g_BgColorB1 = 0;
     D_1F8001DC = -1;
     D_1F8001DE = 0;
     D_8009EB4C = 0;
     sp_LoadReady = 0;
-    D_8009EBA0 = 0;
+    g_StageOffset = 0;
 #ifndef VERSION_JP
     Gte_InitObjLighting((u8 *)&sp_GoverLight);
     sp_PadPressed = 0;

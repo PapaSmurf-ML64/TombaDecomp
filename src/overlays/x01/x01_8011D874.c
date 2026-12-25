@@ -83,11 +83,11 @@ void x01_BendStripContactPtDamp(Obj *obj, s16 offset) {
     playerY = &g_PlayerY;
     bottom = *playerY + D_800A5408;
     height = obj->y.h.i + quad->topLeft;
-    if ((u16)(bottom - height) < 25 && D_800A5434 != 1) {
+    if ((u16)(bottom - height) < 25 && g_PlayerGroundState != 1) {
         *playerY = height - D_800A5408;
         *(s16 *)&D_800A53AC = 0;
         D_800A5416 = 0;
-        D_800A5401 = 1;
+        g_PlayerHitFlag = 1;
         obj->onFlaggedCell = 1;
         obj->brightness = offset;
     }
@@ -171,7 +171,7 @@ void x01_BendStripContactPtDamp(Obj *obj, s16 offset) {
         if (quad->topLeft >= obj->originY) {
             obj->substate++;
         }
-        if (!D_800A5434) {
+        if (!g_PlayerGroundState) {
             g_PlayerY = obj->y.h.i + quad->topLeft - D_800A5408;
         }
         break;
@@ -184,7 +184,7 @@ void x01_BendStripContactPtDamp(Obj *obj, s16 offset) {
             quad->bottomLeft -= obj->velY >> 8;
             quad->bottomRight -= obj->velY >> 8;
         } while (0);
-        if (!D_800A5434) {
+        if (!g_PlayerGroundState) {
             g_PlayerY -= obj->velY >> 8;
         }
         if (quad->topLeft <= 0) {
@@ -199,7 +199,7 @@ void x01_BendStripContactPtDamp(Obj *obj, s16 offset) {
                 obj->substate++;
             }
         }
-        if (D_800A5434) {
+        if (g_PlayerGroundState) {
             obj->substate = 8;
         }
         break;
@@ -226,7 +226,7 @@ void x01_BendStripContactPtDamp(Obj *obj, s16 offset) {
         if (quad->topLeft >= obj->originY) {
             obj->substate++;
         }
-        if (D_800A5434) {
+        if (g_PlayerGroundState) {
             obj->substate += 4;
         } else {
             g_PlayerY += obj->velY >> 8;
@@ -244,7 +244,7 @@ void x01_BendStripContactPtDamp(Obj *obj, s16 offset) {
         if (quad->topLeft <= 0) {
             obj->substate -= 2;
         }
-        if (D_800A5434) {
+        if (g_PlayerGroundState) {
             obj->substate += 4;
         } else {
             g_PlayerY -= obj->velY >> 8;
@@ -257,7 +257,7 @@ void x01_BendStripContactPtDamp(Obj *obj, s16 offset) {
         if (D_800A544A >> 8) {
             obj->substate = 0;
         }
-        if (D_800A5434) {
+        if (g_PlayerGroundState) {
             obj->substate = 11;
         }
         break;
@@ -284,7 +284,7 @@ void x01_BendStripContactPtDamp(Obj *obj, s16 offset) {
         if (quad->topLeft >= obj->originY) {
             obj->substate++;
         }
-        if (!D_800A5434) {
+        if (!g_PlayerGroundState) {
             obj->substate -= 4;
             g_PlayerY += obj->velY >> 8;
         }
@@ -298,7 +298,7 @@ void x01_BendStripContactPtDamp(Obj *obj, s16 offset) {
         if (quad->topLeft <= 0) {
             obj->substate -= 2;
         }
-        if (!D_800A5434) {
+        if (!g_PlayerGroundState) {
             obj->substate -= 4;
             g_PlayerY -= obj->velY >> 8;
         }
@@ -496,9 +496,9 @@ void x01_AttachPlayerOffsetAnimFrame(Obj *obj) {
     obj->inView = g_Player.inView;
     switch (obj->substate2) {
     case 0:
-        angle = ((u8 *)&D_8009BCEC)[1] & 1;
-        if (D_8009BCA8) {
-            switch (D_8009BCA9) {
+        angle = ((u8 *)&g_AbilityFlags)[1] & 1;
+        if (g_ItemUseActive) {
+            switch (g_ActiveItemId) {
             case 5:
             case 7:
 #ifndef VERSION_JP
@@ -619,12 +619,12 @@ void x01_MovePlayerTargetSpinSpawn(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         /* Scalar stores interleave the player reads with the object setup. */
-        *((u8 *)obj + 1) = D_800A5399;
-        *(u16 *)((u8 *)obj + 0x2E) = D_800A53C6 & 1;
+        *((u8 *)obj + 1) = g_PlayerInView;
+        *(u16 *)((u8 *)obj + 0x2E) = g_PlayerDirFlags & 1;
         *(void **)((u8 *)obj + 0x24) = D_8013DA7C;
-        *(s16 *)((u8 *)obj->xRef + 2) = D_800A53D8[1];
+        *(s16 *)((u8 *)obj->xRef + 2) = g_PlayerXRef[1];
         *(s16 *)((u8 *)obj + 0x16) = g_PlayerY;
-        *(s16 *)((u8 *)obj->xRef2 + 2) = D_800A53DC[1];
+        *(s16 *)((u8 *)obj->xRef2 + 2) = g_PlayerZRef[1];
         /* Force the initial division to read back the timer. */
         *(volatile s16 *)&obj->timer = 20;
         /* Target (1947, -108) in 8.8 fixed point. */
@@ -641,7 +641,7 @@ void x01_MovePlayerTargetSpinSpawn(Obj *obj) {
         obj->dispatchList |= 128;
         *(s16 *)((u8 *)obj + 0x7E) = dy;
         *(s16 *)((u8 *)obj + 0x7C) = dx;
-        obj->depth = D_800A53A7 - 1;
+        obj->depth = g_PlayerDepth - 1;
         obj->substate2++;
         break;
     case 1:
@@ -704,9 +704,9 @@ void x01_MovePlayerTargetSpinSpawn(Obj *obj) {
             Inventory_Remove(18, 1);
             Inventory_Add(10, 1, 0);
             D_8009C215 = 1;
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
-            D_8009BCA6 = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
+            g_HudHidden = 0;
             obj->state = 3;
         }
         break;
@@ -862,7 +862,7 @@ void x01_InitInteractUpdateProgPermits(u8 *obj) {
 
     switch (state) {
     case 0:
-        if (!(D_8009C62B & 1)) {
+        if (!(g_EvilPigsDefeated & 1)) {
             obj[4] = 3;
             break;
         }
@@ -1032,16 +1032,16 @@ void x01_UpdateModelOnContactMove(Obj *obj) {
 
 /* Check player overlap while the event is active and the player can interact. */
 s32 x01_CheckPlayerOverlapEventPlayer(Obj *obj) {
-    if (!D_8009BCA2) {
+    if (!g_GameplayActive) {
         return 0;
     }
-    if ((D_8009BCA7 | D_8009BCA8) != 0 || g_Player.active == 2) {
+    if ((g_InputLocked | g_ItemUseActive) != 0 || g_Player.active == 2) {
         return 0;
     }
-    if ((u16)(D_800A53DC[1] - obj->xRef2->h.i + 45) >= 91) {
+    if ((u16)(g_PlayerZRef[1] - obj->xRef2->h.i + 45) >= 91) {
         return 0;
     }
-    if ((u16)((D_800A53D8[1] - obj->xRef->h.i) + (obj->boxHalfW + D_800A5404)) <= obj->boxW + D_800A5406) {
+    if ((u16)((g_PlayerXRef[1] - obj->xRef->h.i) + (obj->boxHalfW + D_800A5404)) <= obj->boxW + D_800A5406) {
         return (u16)((g_PlayerY - obj->y.h.i) + (D_800A5408 + obj->boxHalfH)) <= D_800A540A + obj->boxH;
     }
     return 0;
@@ -1055,10 +1055,10 @@ void x01_CenterCamScaleUpObj(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        D_8009BCA7 = 1;
+        g_InputLocked = 1;
         g_GameState.unk6 = 1;
-        D_8009BCAA = 1;
-        D_800A38BB = 3;
+        g_EventLocked = 1;
+        g_FadeMode = 3;
         D_800A38D0 = 0;
         /* Read the position pointer after setting the camera mode. */
         sp_CamTargetX = (*(Fix32 *volatile *)&obj->xRef)->w;
@@ -1090,7 +1090,7 @@ void x01_CenterCamScaleUpObj(Obj *obj) {
         if (--obj->timer == -1) {
             obj->substate++;
             obj->substate2 = 0;
-            D_800A38BB = 6;
+            g_FadeMode = 6;
             D_8009C273 = 1;
         }
         break;
@@ -1104,10 +1104,10 @@ void x01_StartTimedAreaTransOn(Obj *obj) {
         if (obj->inView && x01_CheckPlayerOverlapEventPlayer(obj)) {
             obj->substate2++;
             g_Player.active = 2;
-            D_8009BCA7 = 1;
+            g_InputLocked = 1;
             g_GameState.unk6 = 1;
-            D_8009BCAA = 1;
-            D_800A38BB = 3;
+            g_EventLocked = 1;
+            g_FadeMode = 3;
             D_800A38D0 = 0;
             /* Read the position pointer after setting the camera mode. */
             sp_CamTargetX = (*(Fix32 *volatile *)&obj->xRef)->w;
@@ -1118,15 +1118,15 @@ void x01_StartTimedAreaTransOn(Obj *obj) {
     case 1:
         if (--obj->timer == -1) {
             g_Player.active = 5;
-            D_800A539C = 5;
+            g_PlayerState = 5;
             g_GameState.unk6 = 0;
-            D_800A5399 = 0;
-            D_800A539D = 64;
+            g_PlayerInView = 0;
+            g_PlayerSubstate = 64;
             obj->timer = 20;
             obj->substate2++;
-            D_8009C0FC = 14;
-            D_8009C0FE = 0;
-            D_8009C108 = 0;
+            g_NextStage = 14;
+            g_NextArea = 0;
+            g_NextEntry = 0;
         }
         break;
     case 2:
@@ -1159,12 +1159,12 @@ void x01_StartTimedAreaTransOn(Obj *obj) {
             /* Update the task before writing the color channels. */
             ((volatile STask *)sp_CurThread)->exitRequest = 7;
             ((volatile STask *)sp_CurThread)->step = 0;
-            D_8009D6DD = 255;
-            D_8009D6DE = 255;
-            D_8009D6DF = 255;
-            D_8009E3ED = 255;
-            D_8009E3EE = 255;
-            D_8009E3EF = 255;
+            g_BgColorR0 = 255;
+            g_BgColorG0 = 255;
+            g_BgColorB0 = 255;
+            g_BgColorR1 = 255;
+            g_BgColorG1 = 255;
+            g_BgColorB1 = 255;
         }
         break;
     }
@@ -1182,7 +1182,7 @@ void x01_InitTransObjDrawTwo(Obj *obj) {
 
     switch (state) {
     case 0:
-        if (!D_8009C431 || (D_8009C62B & 2)) {
+        if (!D_8009C431 || (g_EvilPigsDefeated & 2)) {
             obj->state = 3;
             break;
         }
@@ -1280,7 +1280,7 @@ void x01_InitTransObjDrawTwo(Obj *obj) {
             case 0: {
                 s32 visible;
 
-                if (!D_8009BCA2) {
+                if (!g_GameplayActive) {
                     visible = 0;
                 } else if ((u16)(obj->xRef->h.i - sp_ViewLeft) > 300) {
                     visible = 0;
@@ -1476,27 +1476,27 @@ void x01_DrawPosScrollRelCam(Obj *obj) {
     }
 }
 
-extern Obj *D_8009E454;
+extern Obj *g_LinkedObj;
 extern u8 D_8009C11A, D_8009C426;
 void x01_SpawnTwoSubtypeActor(u8 subtype, s32 x, s32 y, s32 z);
 void x01_SpawnStageModelActor(s32 x, s32 y, s32 z);
 
 /* Spawn the area objects and update progress flags. */
 void x01_SpawnAreaObjsUpdateProg(Obj *obj) {
-    D_8009E454 = NULL;
+    g_LinkedObj = NULL;
     if (D_8009C213 == 3) {
         x01_SpawnTwoSubtypeActor(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
     }
     if (D_8009C11A != 0xFF) {
-        if (D_8009BCEC & 0x100) {
+        if (g_AbilityFlags & 0x100) {
             if (g_Area == 3 || g_Area == 1) {
                 x01_SpawnStageModelActor(obj->x.h.i, obj->y.h.i, obj->z.h.i);
             }
         }
-    } else if (D_8009BCEC & 0x100) {
-        D_8009BCEC &= ~0x100;
+    } else if (g_AbilityFlags & 0x100) {
+        g_AbilityFlags &= ~0x100;
     }
-    if (!(D_8009BCEC & 0x100)) {
+    if (!(g_AbilityFlags & 0x100)) {
         D_8009C25F = 0;
     }
     if (D_8009C120 == 0xFF && D_8009C426) {

@@ -34,7 +34,7 @@ void x02_SelectSubstateProgFlagsReset(Obj *obj) {
         obj->substate = 3;
     } else if (D_8009C35F == 6) {
         obj->substate = 2;
-    } else if (!D_8009C1A9 && D_8009C62B == 0x7F) {
+    } else if (!D_8009C1A9 && g_EvilPigsDefeated == 0x7F) {
         obj->substate = 1;
     } else {
         obj->substate = 0;
@@ -44,7 +44,7 @@ void x02_SelectSubstateProgFlagsReset(Obj *obj) {
 
 void x02_ChangeStartingFrameRequestedAnim(Obj *obj, s16 animation, s16 frame);
 void Gfx_DrawScreenFade(s32);
-extern u8 D_800A5401, D_8009BCA4, D_8009C352, D_8009C17D, D_8009C123, D_8009C41A;
+extern u8 g_PlayerHitFlag, D_8009BCA4, D_8009C352, D_8009C17D, D_8009C123, D_8009C41A;
 
 /* Run the progress sequence with orbiting sprites and timed dialogue. */
 void x02_RunProgSeqOrbitSprites(Obj *obj) {
@@ -59,8 +59,8 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         {
-            register s16 *px asm("v1") = D_800A53D8;
-            register s16 *pz asm("a0") = D_800A53DC;
+            register s16 *px asm("v1") = g_PlayerXRef;
+            register s16 *pz asm("a0") = g_PlayerZRef;
             register s16 y asm("s2") = g_PlayerY;
             s16 x = px[1];
             s16 z = pz[1];
@@ -81,17 +81,17 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
                 child->y.h.i += offset[1];
             }
         }
-        if (D_8009BCA2) {
-            D_8009BCAA = 1;
-            D_8009BCA7 = 1;
-            D_8009C618 = 2;
+        if (g_GameplayActive) {
+            g_EventLocked = 1;
+            g_InputLocked = 1;
+            g_PlayerControlMode = 2;
             obj->substate2++;
         }
         break;
     case 1:
         {
-            register s16 *px asm("v1") = D_800A53D8;
-            register s16 *pz asm("a0") = D_800A53DC;
+            register s16 *px asm("v1") = g_PlayerXRef;
+            register s16 *pz asm("a0") = g_PlayerZRef;
             register s16 y asm("s2") = g_PlayerY;
             s16 x = px[1];
             s16 z = pz[1];
@@ -112,7 +112,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
                 child->y.h.i += offset[1];
             }
         }
-        if (D_800A5401) {
+        if (g_PlayerHitFlag) {
             obj->substate2++;
         }
         break;
@@ -656,7 +656,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
             actor->depth = -8;
             actor->dirFlags = 1;
             x02_ChangeStartingFrameRequestedAnim(actor, 3, 0);
-            obj->clut = actor->xRef->h.i - D_800A53D8[1];
+            obj->clut = actor->xRef->h.i - g_PlayerXRef[1];
             obj->substate2++;
         }
         break;
@@ -689,8 +689,8 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
         }
         break;
     case 99:
-        D_8009BCAA = 0;
-        D_8009BCA7 = 0;
+        g_EventLocked = 0;
+        g_InputLocked = 0;
         g_GameState.unk6 = 0;
         D_800A544A = 0;
         {
@@ -699,9 +699,9 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
             sp_FadeLevel = 0;
             *(volatile u8 *)&obj->depth = layer;
         }
-        D_800A539C = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         obj->substate = 0;
         obj->substate2 = 0;
         break;
@@ -718,14 +718,14 @@ void x02_SeqFourMsgsTwoActor(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        if (D_8009BCA2) {
-            D_8009BCAA = 1;
-            D_8009BCA7 = 1;
-            D_8009C618 = 2;
-            D_800A53C6 = 1;
-            D_800A539C = 5;
-            D_800A539D = 0;
-            D_800A539E = 0;
+        if (g_GameplayActive) {
+            g_EventLocked = 1;
+            g_InputLocked = 1;
+            g_PlayerControlMode = 2;
+            g_PlayerDirFlags = 1;
+            g_PlayerState = 5;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             obj->substate2++;
         }
         break;
@@ -749,7 +749,7 @@ void x02_SeqFourMsgsTwoActor(Obj *obj) {
     case 3:
         if (--obj->clut <= 0) {
             actor->dirFlags = 1;
-            actor->xRef->h.i = D_800A53D8[1];
+            actor->xRef->h.i = g_PlayerXRef[1];
             actor->y.h.i = g_Player.y.h.i;
             actor->velX2 = (40 - actor->xRef->h.i) * 4;
             actor->velY2 = (-70 - actor->y.h.i) * 4;
@@ -829,15 +829,15 @@ void x02_SeqFourMsgsTwoActor(Obj *obj) {
     case 11:
         if (--obj->clut <= 0) {
             g_Player.state = 5;
-            D_800A539D = 100;
-            D_800A539E = 0;
+            g_PlayerSubstate = 100;
+            g_PlayerSubstate2 = 0;
             common_SetHudAnimAndLatch(&g_Player, 1, 0);
-            obj->clut = D_800A53D8[1] - 160;
+            obj->clut = g_PlayerXRef[1] - 160;
             obj->substate2 = 20;
         }
         break;
     case 20:
-        D_800A53D8[1]--;
+        g_PlayerXRef[1]--;
         if (--obj->clut <= 0) {
             common_SetHudAnimAndLatch(&g_Player, 43, 0);
             sp_FadeLevel = 0;
@@ -846,7 +846,7 @@ void x02_SeqFourMsgsTwoActor(Obj *obj) {
         }
         break;
     case 21:
-        D_800A53DC[1] += 8;
+        g_PlayerZRef[1] += 8;
         if (--obj->clut <= 0) {
             actor->velX2 = (160 - actor->xRef->h.i) * 4;
             actor->velY2 = (-70 - actor->y.h.i) * 4;
@@ -858,7 +858,7 @@ void x02_SeqFourMsgsTwoActor(Obj *obj) {
         }
         break;
     case 22:
-        D_800A53DC[1] += 8;
+        g_PlayerZRef[1] += 8;
         actor->xRef->w += actor->velX2 * 256;
         actor->y.w += actor->velY2 * 256;
         actor->y.w += actor->velY * 256;
@@ -869,11 +869,11 @@ void x02_SeqFourMsgsTwoActor(Obj *obj) {
         }
         break;
     case 23:
-        D_800A53DC[1]++;
+        g_PlayerZRef[1]++;
         break;
     case 99:
-        D_8009BCAA = 0;
-        D_8009BCA7 = 0;
+        g_EventLocked = 0;
+        g_InputLocked = 0;
         g_GameState.unk6 = 0;
         D_800A544A = 0;
         {
@@ -882,9 +882,9 @@ void x02_SeqFourMsgsTwoActor(Obj *obj) {
             sp_FadeLevel = 0;
             *(volatile u8 *)&obj->depth = layer;
         }
-        D_800A539C = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         obj->substate = 0;
         obj->substate2 = 0;
         break;
@@ -904,7 +904,7 @@ void x02_DispatchProgEventUpdatePlayer(Obj *obj) {
         } else if (D_8009C35F == 6) {
             next = 2;
             goto start;
-        } else if (!D_8009C1A9 && D_8009C62B == 0x7F) {
+        } else if (!D_8009C1A9 && g_EvilPigsDefeated == 0x7F) {
             next = 1;
         start:
             obj->substate = next;
@@ -922,7 +922,7 @@ void x02_DispatchProgEventUpdatePlayer(Obj *obj) {
         x02_SeqFourMsgsTwoActor(obj);
         break;
     case 3:
-        if ((u32)((u16)D_800A53D8[1] - 146) < 32) {
+        if ((u32)((u16)g_PlayerXRef[1] - 146) < 32) {
             D_800A5438 = 1;
             D_800A5440 = 8;
         } else {

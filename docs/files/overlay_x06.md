@@ -200,7 +200,7 @@ this order.
 
 If no threshold is exceeded, it returns 0.
 
-`x06_TriggerContactReactDecLinked` requires nonzero `D_8009BCA2`, overlap, and zero
+`x06_TriggerContactReactDecLinked` requires nonzero `g_GameplayActive`, overlap, and zero
 `sp_ContactBlocked`. It puts the second object in state 2 and sets its
 direction from the integer X comparison. After requesting a
 positional effect, it sets the linked task's substates to 4 and 0,

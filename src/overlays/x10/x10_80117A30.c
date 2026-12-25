@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern u8 D_8009BCC0[], D_8009BCA6;
+extern u8 D_8009BCC0[], g_HudHidden;
 s16 Coll_RecordFirstGroundSpan(Obj *, s32, s32);
 
 /* Accelerate from the saved position and reset after reaching the end of the path. */
@@ -55,7 +55,7 @@ void x10_AccelPosResetReachingEnd(Obj *obj) {
         obj->y.w += obj->velY << 8;
         break;
     case 2:
-        if (D_8009C62B & 0x20) {
+        if (g_EvilPigsDefeated & 0x20) {
             if (obj->variant == 8) {
                 if (obj->x.h.i > 2670) {
                     obj->y.w += obj->velY << 8;
@@ -72,9 +72,9 @@ void x10_AccelPosResetReachingEnd(Obj *obj) {
             if (obj->x.h.i > 2760) {
                 if (obj->scriptControl) {
                     D_8009C26E = 0;
-                    D_8009BCA7 = 1;
+                    g_InputLocked = 1;
                     g_GameState.unk0 = 1;
-                    D_8009BCA6 = 1;
+                    g_HudHidden = 1;
                     D_8009BCC0[0]++;
                 }
 #ifndef VERSION_JP

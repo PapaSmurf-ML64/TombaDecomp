@@ -16,7 +16,7 @@ void x14_RollBackForthAdjustingSpeed(Obj *obj) {
         }
         break;
     case 2:
-        if (D_8009BCA2) {
+        if (g_GameplayActive) {
             obj->substate++;
             if (obj->subtype == 3) {
                 obj->timer = 10;
@@ -34,10 +34,10 @@ void x14_RollBackForthAdjustingSpeed(Obj *obj) {
 
                 if (D_800A5436 == 3) {
                     player->active = 2;
-                    D_800A539C = 2;
-                    D_800A539D = 0;
-                    D_800A539E = 0;
-                    D_800A53C6 = obj->xRef->h.i > D_800A53D8[1];
+                    g_PlayerState = 2;
+                    g_PlayerSubstate = 0;
+                    g_PlayerSubstate2 = 0;
+                    g_PlayerDirFlags = obj->xRef->h.i > g_PlayerXRef[1];
                 }
             }
             obj->substate++;
@@ -83,10 +83,10 @@ void x14_RollBackForthAdjustingSpeed(Obj *obj) {
 
                 if (D_800A5436 == 3) {
                     player->active = 2;
-                    D_800A539C = 2;
-                    D_800A539D = 0;
-                    D_800A539E = 0;
-                    D_800A53C6 = obj->xRef->h.i > D_800A53D8[1];
+                    g_PlayerState = 2;
+                    g_PlayerSubstate = 0;
+                    g_PlayerSubstate2 = 0;
+                    g_PlayerDirFlags = obj->xRef->h.i > g_PlayerXRef[1];
                 }
             }
             obj->substate++;
@@ -222,7 +222,7 @@ void x14_InitUpdateSpriteRollingModel(Obj *obj) {
         obj->state++;
         break;
     case 1:
-        if (D_8009BCAA == 1) {
+        if (g_EventLocked == 1) {
             Obj_DispatchIfVisible(obj);
             break;
         }
@@ -241,7 +241,7 @@ void x14_InitUpdateSpriteRollingModel(Obj *obj) {
             angles.z = obj->rot;
             RotMatrix(&angles, obj->pad48);
             Obj_DispatchIfVisibleMargin(obj, obj->boxHalfW);
-            if (D_8009BCA7 != 1) {
+            if (g_InputLocked != 1) {
                 x14_RollBackForthAdjustingSpeed(obj);
             }
             break;
@@ -302,7 +302,7 @@ void x14_ChooseSpawnPtSpawnPair(Obj *obj) {
 #endif
     Obj *child;
 
-    if (D_8009BCAA == 1) {
+    if (g_EventLocked == 1) {
         return;
     }
     point = D_80125918;

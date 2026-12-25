@@ -73,7 +73,7 @@ void x02_CommandList(Obj *obj) {
                 obj->anim = D_8011EBF8[0];
                 Anim_ReloadCountdown(obj);
                 obj->dirFlags = 1;
-                D_8009BCA7 = 1;
+                g_InputLocked = 1;
                 player->state = 5;
                 player->substate = 100;
                 player->substate2 = 0;
@@ -94,7 +94,7 @@ void x02_CommandList(Obj *obj) {
                 player->x.w += player->velX2 * 256;
                 player->y.w += player->velX2 * 256;
                 Coll_ProbeGroundThreePoints(player, 0, 0);
-                if (obj->xRef->h.i - D_800A53D8[1] < 40) {
+                if (obj->xRef->h.i - g_PlayerXRef[1] < 40) {
                     g_GameState.unk2 = 1;
                     obj->substate = 0;
                     obj->unkB6++;
@@ -122,7 +122,7 @@ void x02_CommandList(Obj *obj) {
                 if (obj->xRef->h.i - player->xRef->h.i < 40 &&
                     (sp_PadPressed & sp_BtnCancel)) {
 #else
-                if (D_8009C618 != 3 && obj->xRef->h.i - player->xRef->h.i < 40 &&
+                if (g_PlayerControlMode != 3 && obj->xRef->h.i - player->xRef->h.i < 40 &&
                     (sp_PadPressed & sp_BtnConfirm)) {
 #endif
                     obj->substate = 0;
@@ -200,23 +200,23 @@ void x02_CommandList(Obj *obj) {
             break;
         case 15:
             /* Read the command index after changing control in cases 15 and 16. */
-            D_800A539C = 5;
-            D_800A539D = 0;
-            D_800A539E = 0;
-            D_8009BCA7 = 1;
+            g_PlayerState = 5;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
+            g_InputLocked = 1;
             obj->unkB6 = *(volatile u16 *)&obj->unkB6 + 1;
             break;
         case 16:
             D_800A544A = 0;
-            D_800A539C = 1;
-            D_800A539D = 0;
-            D_800A539E = 0;
-            D_8009BCA7 = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
+            g_InputLocked = 0;
             obj->unkB6 = *(volatile u16 *)&obj->unkB6 + 1;
             break;
         case 17:
-            if (D_800A53D8[1] > 104) {
-                D_800A53D8[1] = 104;
+            if (g_PlayerXRef[1] > 104) {
+                g_PlayerXRef[1] = 104;
             }
             break;
         case 18:

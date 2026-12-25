@@ -67,7 +67,7 @@ void x01_UpdateFallingTurningPlatCarry(Obj *obj) {
                 obj->velY2 += 32;
             }
             Obj_ApplyVelY2(obj);
-            if (obj->scriptControl && !g_Player.hitFlag && D_800A5444 < 2 &&
+            if (obj->scriptControl && !g_Player.hitFlag && g_PlayerActionId < 2 &&
                 g_Player.groundState && (u32)(D_800A5436 - 5) >= 2) {
                 D_800A53AC += obj->velY2 * 256;
             }
@@ -115,12 +115,12 @@ void x01_UpdateFallingTurningPlatCarry(Obj *obj) {
                     angle &= 255;
                     dx = -Math_SinScale((obj->rot * 2) & 0x7E, 0x300);
                     dy = -Math_SinScale(obj->rot & 0x7F, 0x400);
-                    obj->xRef->w += (D_8007DB88[angle] * dx) >> 4;
-                    obj->y.w += (D_8007D788[angle] * dy) >> 4;
+                    obj->xRef->w += (g_CosTable256[angle] * dx) >> 4;
+                    obj->y.w += (g_SinTable256[angle] * dy) >> 4;
                     if (obj->scriptControl) {
                         if ((u32)(D_800A5436 - 5) >= 2) {
-                            g_Player.xRef->w += (D_8007DB88[angle] * dx) >> 4;
-                            D_800A53AC += (D_8007D788[angle] * dy) >> 4;
+                            g_Player.xRef->w += (g_CosTable256[angle] * dx) >> 4;
+                            D_800A53AC += (g_SinTable256[angle] * dy) >> 4;
                         }
                         if (Anim_Tick(obj)) {
                             obj->anim = D_8013DA88[10];

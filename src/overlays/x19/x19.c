@@ -6,7 +6,7 @@ void x19_AreaUpdate(Obj *obj) {
 
     switch (state) {
     case 0:
-        if (D_8009BCA2 != 0) {
+        if (g_GameplayActive != 0) {
             obj->substate = state + 1;
         }
         ((Fix32 *)obj->originZ)->h.i = 0;

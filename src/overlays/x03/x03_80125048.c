@@ -1129,8 +1129,8 @@ void x03_AdvanceTimedAnimSeqUpdate(Obj *obj) {
         }
         break;
     case 3:
-        D_800A539E = 2;
-        D_800A5444 = 3;
+        g_PlayerSubstate2 = 2;
+        g_PlayerActionId = 3;
         obj->substate2++;
         STORE_ANIM(obj, 10);
         obj->anim = D_801388DC;
@@ -1274,7 +1274,7 @@ void x03_DispatchPatrolImpactStatesRemove(Obj *obj) {
         }
         break;
     case 1:
-        if (D_8009BCAA) {
+        if (g_EventLocked) {
             Obj_DispatchIfVisible(obj);
             break;
         }

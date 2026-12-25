@@ -38,7 +38,7 @@ Shared with other support overlays, see `include/obj.h`:
   tables: D_800FDBD8, D_800FDD84, D_800FDEC0, D_800FDEFC, D_800FDF6C,
   D_800FDFFC.
 - `SGameState` (g_GameState): 0x02, 0x07, 0x0A (pause/event lock),
-  0x978 (= D_8009C618, mode byte; 3 = keep own y).
+  0x978 (= g_PlayerControlMode, mode byte; 3 = keep own y).
 - `Obj` (g_Player): 0x01, 0x05, 0x06, 0xAC.
 
 ## Common templates
@@ -155,7 +155,7 @@ returns the player to state 1 and clears the task's step and sub-state.
 
 ## Matching notes
 - Neighbouring game-state/player globals must be struct fields
-  (SGameState/Obj); D_8009C618 is SGameState.unk978. With a separate
+  (SGameState/Obj); g_PlayerControlMode is SGameState.unk978. With a separate
   extern GCC hoists its load above the position copy.
 - Spawn functions: write fields in the order x, y, z, then the rest; the
   F (layer) store tends to come before E/unk90.
@@ -188,7 +188,7 @@ From the source comments; not yet described in the sections above.
 | `info2_AreaNpcSelect` | Select dialogue by area and player position, then run the NPC update. |
 | `info2_AreaTrigger0` | Dispatch the next update and test the three player trigger windows. |
 | `info2_NpcProgressTrigger` | Start the animation and process the object’s progress trigger. |
-| `info2_NpcCheckSelector` | Object update: animate, run sub-state 0 (info2_NpcProgressTrigger) or 2 (switch to the type's animation once), then show it (unk6B = 0x80) only when it matches the player's current selector D_800A5403. |
+| `info2_NpcCheckSelector` | Object update: animate, run sub-state 0 (info2_NpcProgressTrigger) or 2 (switch to the type's animation once), then show it (unk6B = 0x80) only when it matches the player's current selector g_PlayerBrightness. |
 | `info2_ObjTask` | Object task: 0 = init (collision box 4/8/8/32, animation from the global table via D_800FDD58), 1 = animate + update (info2_NpcDialogueUpdate), 2 = advance, 3 = free. Proposed name: `info2_ObjTask`. |
 | `info2_AnimSubState` | Animation sub-state: on entry switch to animation unk2E of set unk3 if it changed, then keep animating. Proposed name: `info2_AnimSubState`. |
 | `info2_Nop1` | Return immediately. |
@@ -260,13 +260,13 @@ From the source comments; not yet described in the sections above.
 ## Area bounds and contact pass
 
 `info2_CheckPlayerContacts` runs when `sp_ContactFlag` is zero. It uses
-`D_800A53BC[1]` to select four halfwords from `D_800FDBDC`,
+`g_PlayerAnim[1]` to select four halfwords from `D_800FDBDC`,
 then copies them to `D_800A5404`, `D_800A5406`, `D_800A5408`,
 and `D_800A540A` before checking whether to scan for contacts.
 
-The contact pass requires `D_8009BCAA == 0`, a player state
-(`unk0`) from 1 through 3, and nonzero `D_8009BCA2`. It clears
-`D_800A5401` and visits the object pointers starting at
+The contact pass requires `g_EventLocked == 0`, a player state
+(`unk0`) from 1 through 3, and nonzero `g_GameplayActive`. It clears
+`g_PlayerHitFlag` and visits the object pointers starting at
 `sp_ObjList2`, with the count from `sp_ObjList2Count` copied into
 `sp_ScanCount` and decremented as it scans. Only objects with bit 0
 of `unk0` set and kind `0x2D`, `0x2E`, or `0x30` are passed

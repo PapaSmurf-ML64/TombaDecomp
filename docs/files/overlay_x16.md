@@ -66,10 +66,10 @@ without inserting four bytes before it.
 trigger check. It requires `D_8009C16D != 0xFF`, a player X from
 130 through 169, and a player height of −61.
 
-When `D_8009BCA8` is set and `D_8009BCA9 == 0x3E`, the check
+When `g_ItemUseActive` is set and `g_ActiveItemId == 0x3E`, the check
 selects step 2. Otherwise, it requires bit `0x10` of
 `g_PadHeld[0]` and pressed input `0x2000`. That path sets
-`D_8009BCA6` and selects step 1. Both successful paths clear
+`g_HudHidden` and selects step 1. Both successful paths clear
 `unk6`.
 
 The task runs `x16_LockPlayerTimedEventRestore` in step 2. Its first update puts the
@@ -89,10 +89,10 @@ state 3 and the next update releases the object.
 
 In state 1, the task calls `Obj_DispatchIfVisible` before dispatching
 on `unk5`. The substate-zero check also runs through
-`x16_ConsumeEventFlagRespondObj`. A nonzero `D_8009BCA8` takes precedence over
+`x16_ConsumeEventFlagRespondObj`. A nonzero `g_ItemUseActive` takes precedence over
 local contact and is cleared whether or not it triggers a transition.
-It selects substate 2 only when `D_8009BCA9 == 3` and
-`D_8009C497 == 0`. With `D_8009BCA8` clear, a nonzero
+It selects substate 2 only when `g_ActiveItemId == 3` and
+`D_8009C497 == 0`. With `g_ItemUseActive` clear, a nonzero
 `unk68` selects substate 1. Either transition clears `unk6`.
 
 ## Spawn lists

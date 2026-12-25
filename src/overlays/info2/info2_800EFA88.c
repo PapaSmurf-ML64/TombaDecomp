@@ -44,8 +44,8 @@ extern u8 *D_1F800394;
 extern u16 LoadClut(void *clut, s32 x, s32 y);
 extern void info2_MapCopyLayer(s32 layer, u8 *buf);
 extern u8 *D_800FDCB4;
-extern u8 sp_ContactFlag, D_800A5401;
-extern s16 *D_800A53BC;
+extern u8 sp_ContactFlag, g_PlayerHitFlag;
+extern s16 *g_PlayerAnim;
 extern s16 D_800FDBDC[][4];
 extern Obj **sp_ObjList2;
 extern s16 sp_ObjList2Count;
@@ -92,8 +92,8 @@ void info2_CharSetVariantE2(Obj *obj) {
 }
 
 /* Probably: in mode 5 (unkB8) place the object as info2_CharSetVariantE2 does, then
-   show it (unk6B = 0x80) when the map selection D_800A5403 is 0 and unkB6
-   is 0, or when D_800A5403 equals unkB6's low byte; else hide it. Then
+   show it (unk6B = 0x80) when the map selection g_PlayerBrightness is 0 and unkB6
+   is 0, or when g_PlayerBrightness equals unkB6's low byte; else hide it. Then
    mark it active and draw it. */
 void info2_CharDrawActive(Obj *obj) {
     if ((u16)obj->unkB8 == 5) {
@@ -120,8 +120,8 @@ void info2_CharDrawActive(Obj *obj) {
             break;
         }
     }
-    if (D_800A5403 != 0) {
-        if (D_800A5403 == *(u8 *)&obj->unkB6) {
+    if (g_PlayerBrightness != 0) {
+        if (g_PlayerBrightness == *(u8 *)&obj->unkB6) {
             obj->brightness = 0x80;
         } else {
             obj->brightness = 0;

@@ -22,34 +22,34 @@ void x06_ChooseResultScriptAdvanceDialog(Obj *obj) {
         obj->animSelect = 6;
         switch (x06_ClassifyThreshold()) {
         case 0:
-            if (D_8009C40C[0x59]) {
+            if (g_InventoryCounts[0x59]) {
                 obj->animSelect = 5;
             } else {
                 obj->animSelect = 4;
             }
             break;
         case 1:
-            if (D_8009C40C[0x58]) {
+            if (g_InventoryCounts[0x58]) {
                 obj->animSelect = 3;
             } else {
                 obj->animSelect = 2;
             }
             break;
         case 2:
-            if (D_8009C40C[0x57]) {
+            if (g_InventoryCounts[0x57]) {
                 obj->animSelect = 1;
             } else {
                 obj->animSelect = 0;
             }
             break;
         default:
-            if (D_8009C40C[0x57]) {
+            if (g_InventoryCounts[0x57]) {
                 obj->animSelect = 1;
             }
-            if (D_8009C40C[0x58]) {
+            if (g_InventoryCounts[0x58]) {
                 obj->animSelect = 3;
             }
-            if (D_8009C40C[0x59]) {
+            if (g_InventoryCounts[0x59]) {
                 obj->animSelect = 5;
             }
             break;
@@ -95,7 +95,7 @@ void x06_ChooseResultScriptAdvanceDialog(Obj *obj) {
                 obj->substate++;
                 /* Fall through. */
             case 1:
-                if (D_8009BCA2 == 1) {
+                if (g_GameplayActive == 1) {
                     obj->substate = 0;
                     obj->unkB6++;
                 }
@@ -164,7 +164,7 @@ void x06_ChooseResultScriptAdvanceDialog(Obj *obj) {
         case 10:
             switch (obj->substate) {
             case 0:
-                if (D_8009C40C[step->argument]) {
+                if (g_InventoryCounts[step->argument]) {
                     obj->unkB6++;
                     break;
                 }

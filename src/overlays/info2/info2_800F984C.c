@@ -44,8 +44,8 @@ extern u8 *D_1F800394;
 extern u16 LoadClut(void *clut, s32 x, s32 y);
 extern void info2_MapCopyLayer(s32 layer, u8 *buf);
 extern u8 *D_800FDCB4;
-extern u8 sp_ContactFlag, D_800A5401;
-extern s16 *D_800A53BC;
+extern u8 sp_ContactFlag, g_PlayerHitFlag;
+extern s16 *g_PlayerAnim;
 extern s16 D_800FDBDC[][4];
 extern Obj **sp_ObjList2;
 extern s16 D_800FDCF4[][4], D_800FDD44[];
@@ -94,7 +94,7 @@ extern u8 D_8009C1BE;
 extern STypeAttr D_800FE054[];
 extern u8 D_8009C141;
 extern Obj *D_8009E66C;
-extern u8 D_8009BCA6;
+extern u8 g_HudHidden;
 
 /* Source file of the info2 overlay whose rodata starts at 0x800E7D10 (jtbl_800E7D10).
  * The text boundary is provisional: the file starts after info2_SceneDispatchC292, at or
@@ -111,15 +111,15 @@ void info2_DialogueThreeSpeakers(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        if (D_8009BCA2 != 0) {
+        if (g_GameplayActive != 0) {
             if (D_8009C13E == 255) {
                 obj->substate2 = 3;
             } else {
-                D_800A539D = 4;
-                D_800A53C6 = 6;
-                D_800A539E = 0;
-                D_8009BCA7 = 1;
-                D_8009BCAA = 1;
+                g_PlayerSubstate = 4;
+                g_PlayerDirFlags = 6;
+                g_PlayerSubstate2 = 0;
+                g_InputLocked = 1;
+                g_EventLocked = 1;
                 obj->clut = 1;
                 obj->substate2++;
             }
@@ -150,21 +150,21 @@ void info2_DialogueThreeSpeakers(Obj *obj) {
             third->scriptControl = 0;
             third->substate = 0;
             third->substate2 = 0;
-            D_8009BCA7 = 0;
-            D_8009BCA6 = 0;
-            D_8009BCAA = 0;
-            D_800A539C = 1;
-            D_800A539D = 0;
+            g_InputLocked = 0;
+            g_HudHidden = 0;
+            g_EventLocked = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
             obj->substate2++;
         }
         break;
     case 3:
         if (first->onFlaggedCell) {
             pos = *(SPos *)&g_Player.x;
-            D_800A539D = 4;
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
-            D_800A539E = 0;
+            g_PlayerSubstate = 4;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
+            g_PlayerSubstate2 = 0;
             if (D_8009C268 && D_8009C26C) {
                 D_800A5428 = Text_CreateDefault(2, 2, &pos);
                 obj->substate2 = 10;
@@ -174,10 +174,10 @@ void info2_DialogueThreeSpeakers(Obj *obj) {
             }
         } else if (second->onFlaggedCell) {
             pos = *(SPos *)&g_Player.x;
-            D_800A539D = 4;
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
-            D_800A539E = 0;
+            g_PlayerSubstate = 4;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
+            g_PlayerSubstate2 = 0;
             if (D_8009C268 && D_8009C26C) {
 #ifdef VERSION_JP
                 D_800A5428 = Text_CreateDefault(0, 0xB3, &pos);
@@ -206,10 +206,10 @@ void info2_DialogueThreeSpeakers(Obj *obj) {
             u8 *seen;
 
             pos = *(SPos *)&g_Player.x;
-            D_800A539D = 4;
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
-            D_800A539E = 0;
+            g_PlayerSubstate = 4;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
+            g_PlayerSubstate2 = 0;
             if (D_8009C268 && D_8009C26C) {
 #ifdef VERSION_JP
                 D_800A5428 = Text_CreateDefault(0, 0xB3, &pos);
@@ -247,11 +247,11 @@ void info2_DialogueThreeSpeakers(Obj *obj) {
             obj->clut = 2;
             obj->substate2 = 9;
             second->onFlaggedCell = 0;
-            D_8009BCA7 = 0;
-            D_8009BCA6 = 0;
-            D_8009BCAA = 0;
-            D_800A539C = 1;
-            D_800A539D = 0;
+            g_InputLocked = 0;
+            g_HudHidden = 0;
+            g_EventLocked = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
             obj->clut = 2;
             obj->substate2 = 3;
         }
@@ -261,11 +261,11 @@ void info2_DialogueThreeSpeakers(Obj *obj) {
             D_800A5428->state = 3;
             obj->clut = 2;
             third->onFlaggedCell = 0;
-            D_8009BCA7 = 0;
-            D_8009BCA6 = 0;
-            D_8009BCAA = 0;
-            D_800A539C = 1;
-            D_800A539D = 0;
+            g_InputLocked = 0;
+            g_HudHidden = 0;
+            g_EventLocked = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
             obj->clut = 2;
             obj->substate2 = 3;
         }
@@ -281,18 +281,18 @@ void info2_DialogueThreeSpeakers(Obj *obj) {
         first->onFlaggedCell = 0;
         second->onFlaggedCell = 0;
         third->onFlaggedCell = 0;
-        D_800A539C = 1;
-        D_8009BCA7 = 0;
-        D_8009BCA6 = 0;
-        D_8009BCAA = 0;
-        D_800A539D = 0;
+        g_PlayerState = 1;
+        g_InputLocked = 0;
+        g_HudHidden = 0;
+        g_EventLocked = 0;
+        g_PlayerSubstate = 0;
         obj->substate2 = 3;
         break;
     case 10:
         /* Keep the X store ahead of the player Y load here and in step 12. */
         if (D_800A5428->state == 2) {
             D_800A5428->state = 3;
-            *(volatile u16 *)&first->xRef->h.i = D_800A53D8[1];
+            *(volatile u16 *)&first->xRef->h.i = g_PlayerXRef[1];
             first->y.h.i = g_PlayerY - 4;
             obj->clut = 60;
             obj->substate2++;
@@ -313,7 +313,7 @@ void info2_DialogueThreeSpeakers(Obj *obj) {
         do {
             g_PlayerY += 2;
         } while (0);
-        x = D_800A53D8;
+        x = g_PlayerXRef;
         *(volatile u16 *)&first->xRef->h.i = x[1];
         first->y.h.i = ((Fix32 *)&D_800A53AC)->h.i - 4;
         break;

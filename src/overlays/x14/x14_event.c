@@ -99,8 +99,8 @@ s32 x14_PullObjCloser16Units(Obj *obj, Obj *other) {
     }
     obj->originZ = Math_Atan2(dx, dy) & 0xFF;
     angle = (obj->originZ + 128) & 0xFF;
-    dy = obj->velX * D_8007D788[angle] >> 12;
-    dx = obj->velX * D_8007DB88[angle] >> 12;
+    dy = obj->velX * g_SinTable256[angle] >> 12;
+    dx = obj->velX * g_CosTable256[angle] >> 12;
     other->xRef->w += dx << 8;
     other->y.w += dy << 8;
     if ((obj->velX -= 32) < 512) {
@@ -226,12 +226,12 @@ void x14_PullInLinkedObjBounce(Obj *obj) {
             obj->fixedDepth = 1;
             obj->depth = 4;
             obj->substate2++;
-            D_8009BCA6 = 0;
+            g_HudHidden = 0;
             if (D_800A5436) {
                 D_800A5436 = 0;
-                D_800A539C = 5;
-                D_800A539D = 0;
-                D_800A539E = 0;
+                g_PlayerState = 5;
+                g_PlayerSubstate = 0;
+                g_PlayerSubstate2 = 0;
             }
             other->state = 2;
             other->inView = 0;
@@ -284,17 +284,17 @@ void x14_PullInLinkedObjBounce(Obj *obj) {
         }
         if (D_800A5436) {
             D_800A5436 = 0;
-            D_800A539C = 5;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_PlayerState = 5;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
         }
         break;
     case 3:
         if (D_800A5436) {
             D_800A5436 = 0;
-            D_800A539C = 5;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_PlayerState = 5;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
         }
         enlarged = obj->unkA5 + 2;
         if (enlarged > 255) {
@@ -303,8 +303,8 @@ void x14_PullInLinkedObjBounce(Obj *obj) {
             obj->unkA5 = enlarged;
         }
         Anim_Tick(obj);
-        obj->velY2 = obj->velX * D_8007D788[obj->slopeAngle] >> 12;
-        obj->velX2 = obj->velX * D_8007DB88[obj->slopeAngle] >> 12;
+        obj->velY2 = obj->velX * g_SinTable256[obj->slopeAngle] >> 12;
+        obj->velX2 = obj->velX * g_CosTable256[obj->slopeAngle] >> 12;
         obj->xRef->w += obj->velX2 << 8;
         obj->y.w += obj->velY2 << 8;
         if ((obj->velX += 64) > 5376) {
@@ -317,8 +317,8 @@ void x14_PullInLinkedObjBounce(Obj *obj) {
         break;
     case 4:
         Anim_Tick(obj);
-        obj->velY2 = obj->velX * D_8007D788[obj->slopeAngle] >> 12;
-        obj->velX2 = obj->velX * D_8007DB88[obj->slopeAngle] >> 12;
+        obj->velY2 = obj->velX * g_SinTable256[obj->slopeAngle] >> 12;
+        obj->velX2 = obj->velX * g_CosTable256[obj->slopeAngle] >> 12;
         obj->xRef->w += obj->velX2 << 8;
         obj->y.w += obj->velY2 << 8;
         obj->slopeAngle = x14_Reflect16WayDirScreen(obj, (u16)obj->slopeAngle >> 4) << 4;
@@ -334,8 +334,8 @@ void x14_PullInLinkedObjBounce(Obj *obj) {
             obj->unkA5 = scale;
         }
         Anim_Tick(obj);
-        obj->velY2 = obj->velX * D_8007D788[obj->slopeAngle] >> 12;
-        obj->velX2 = obj->velX * D_8007DB88[obj->slopeAngle] >> 12;
+        obj->velY2 = obj->velX * g_SinTable256[obj->slopeAngle] >> 12;
+        obj->velX2 = obj->velX * g_CosTable256[obj->slopeAngle] >> 12;
         obj->xRef->w += obj->velX2 << 8;
         obj->y.w += obj->velY2 << 8;
         obj->slopeAngle = x14_Reflect16WayDirScreen(obj, (u16)obj->slopeAngle >> 4) << 4;
@@ -553,8 +553,8 @@ void x14_SetUpAreaObjUpdate(Obj *obj) {
             other = (Obj *)D_8009BCBC;
             if (!obj->scriptControl && other) {
                 obj->originX = (obj->originX + 1) & 255;
-                dx = D_8007DB88[obj->originX];
-                dy = D_8007D788[obj->originX];
+                dx = g_CosTable256[obj->originX];
+                dy = g_SinTable256[obj->originX];
                 obj->xRef->w = other->xRef->w + (dx * 7 << 8);
                 obj->y.w = other->y.w + (dy * 7 << 8);
                 obj->rot = (obj->originX + 128) & 255;
@@ -652,13 +652,13 @@ void x14_SpinModelSetOffsetPlayers(Obj *obj) {
             }
             break;
         case 1:
-            if (D_8009BCA2 == 1) {
+            if (g_GameplayActive == 1) {
                 obj->substate = state + 1;
             }
             break;
         case 2:
-            if (!D_8009BCA7) {
-                dx = D_800A53D8[1] - obj->xRef->h.i;
+            if (!g_InputLocked) {
+                dx = g_PlayerXRef[1] - obj->xRef->h.i;
                 dy = g_PlayerY - obj->y.h.i;
                 distance = SquareRoot0(dx * dx + dy * dy);
                 if (distance > 10) {
@@ -671,7 +671,7 @@ void x14_SpinModelSetOffsetPlayers(Obj *obj) {
                     D_8009BCAE = distance * g_SinTable[(obj->originZ + 72) & 255] >> 12;
                     /* Reload the angle after storing the first component. */
                     do {
-                        D_8009BCAC = distance * D_8007DB88[(obj->originZ + 72) & 255] >> 12;
+                        D_8009BCAC = distance * g_CosTable256[(obj->originZ + 72) & 255] >> 12;
                     } while (0);
                     break;
                 }
@@ -910,7 +910,7 @@ void x14_SetUpSpriteDrawQuarter(Obj *actor) {
     }
 }
 
-extern Obj *D_8009E454;
+extern Obj *g_LinkedObj;
 
 /* Flip facing and launch the player, then apply the area movement until landing. */
 void x14_FlipFacingLaunchPlayerApply(Obj *obj) {
@@ -923,14 +923,14 @@ void x14_FlipFacingLaunchPlayerApply(Obj *obj) {
     case 1:
         obj->rot = 0;
         if (obj->contactState) {
-            D_8009E454->scriptControl = 0;
+            g_LinkedObj->scriptControl = 0;
         }
         obj->contactState = 0;
         obj->unkAA = 0;
         obj->unkA7 = 0;
         obj->padC3 = 0;
         obj->slopeAngle = 0;
-        D_8009B698[8] = 0;
+        g_PlayerWork[8] = 0;
         common_HandControlAndClear(obj);
         obj->depth = -8;
         common_SyncHealthOrGameOver(obj);
@@ -1001,14 +1001,14 @@ void x14_AlignPlayerLinkedObjRelease(Obj *obj) {
         obj->timer++;
         obj->y.h.i += 8;
         reached = 0;
-        if (obj->y.h.i + D_8009C650->boxHalfH > D_8009C650->y.h.i) {
-            obj->y.h.i = D_8009C650->y.h.i - D_8009C650->boxHalfH;
+        if (obj->y.h.i + g_HeldObj->boxHalfH > g_HeldObj->y.h.i) {
+            obj->y.h.i = g_HeldObj->y.h.i - g_HeldObj->boxHalfH;
             reached = 1;
         }
         if (obj->velX2 < 0) {
             obj->xRef->h.i -= 8;
-            if (obj->xRef->h.i <= D_8009C650->xRef->h.i) {
-                obj->xRef->h.i = D_8009C650->xRef->h.i;
+            if (obj->xRef->h.i <= g_HeldObj->xRef->h.i) {
+                obj->xRef->h.i = g_HeldObj->xRef->h.i;
                 if (reached) {
                     common_AlignLinkedPickRot(obj);
                     common_StopAndCopyTableRot(obj);
@@ -1016,8 +1016,8 @@ void x14_AlignPlayerLinkedObjRelease(Obj *obj) {
             }
         } else {
             obj->xRef->h.i += 8;
-            if (obj->xRef->h.i >= D_8009C650->xRef->h.i) {
-                obj->xRef->h.i = D_8009C650->xRef->h.i;
+            if (obj->xRef->h.i >= g_HeldObj->xRef->h.i) {
+                obj->xRef->h.i = g_HeldObj->xRef->h.i;
                 if (reached) {
                     common_AlignLinkedPickRot(obj);
                     common_StopAndCopyTableRot(obj);
@@ -1048,7 +1048,7 @@ void x14_AlignPlayerLinkedObjRelease(Obj *obj) {
             obj->dirFlags = 0;
         }
 #endif
-        linked = D_8009C650;
+        linked = g_HeldObj;
         linked->dirFlags = obj->dirFlags & 1;
         linked->xRef->h.i = obj->xRef->h.i;
         linked->y.h.i = obj->y.h.i + linked->boxHalfH;
@@ -1062,15 +1062,15 @@ void x14_AlignPlayerLinkedObjRelease(Obj *obj) {
 #else
             if (g_PadHeld[0] & 0x40) {
 #endif
-                ((Obj *)D_8009B698)->animTimer = 15;
+                ((Obj *)g_PlayerWork)->animTimer = 15;
             } else {
-                ((Obj *)D_8009B698)->animTimer = 14;
+                ((Obj *)g_PlayerWork)->animTimer = 14;
             }
-            if (((Obj *)D_8009B698)->dirFlags != ((Obj *)D_8009B698)->animTimer) {
-                D_8009C650->substate2 = 7;
+            if (((Obj *)g_PlayerWork)->dirFlags != ((Obj *)g_PlayerWork)->animTimer) {
+                g_HeldObj->substate2 = 7;
                 common_SetAnimFromStatus(obj);
                 Anim_ReloadCountdown(obj);
-                ((Obj *)D_8009B698)->dirFlags = ((Obj *)D_8009B698)->animTimer;
+                ((Obj *)g_PlayerWork)->dirFlags = ((Obj *)g_PlayerWork)->animTimer;
             }
             obj->groundState = 0;
             obj->velY2 = 0;
@@ -1089,10 +1089,10 @@ void x14_AlignPlayerLinkedObjRelease(Obj *obj) {
         }
         break;
     case 4:
-        D_8009C650->state = 2;
-        D_8009C650->substate = 3;
-        D_8009C650->substate2 = 0;
-        linked = D_8009C650;
+        g_HeldObj->state = 2;
+        g_HeldObj->substate = 3;
+        g_HeldObj->substate2 = 0;
+        linked = g_HeldObj;
         linked->dirFlags = obj->dirFlags & 1;
 #ifdef VERSION_JP
         if (g_PadHeld[0] & 0x4000) {
@@ -1193,23 +1193,23 @@ void x14_DrawSpriteParts(Obj *obj) {
             height = part->height;
         }
         if (obj->dirFlags & 1) {
-            quad->x0 = X14_PROJECT(screenX, D_8007DB88, -x, -y, back, 192);
+            quad->x0 = X14_PROJECT(screenX, g_CosTable256, -x, -y, back, 192);
             quad->y0 = X14_PROJECT(screenY, g_SinTable, -x, -y, back, 192);
-            quad->x1 = X14_PROJECT(screenX, D_8007DB88, (x + width), -y, angle, 64);
+            quad->x1 = X14_PROJECT(screenX, g_CosTable256, (x + width), -y, angle, 64);
             quad->y1 = X14_PROJECT(screenY, g_SinTable, (x + width), -y, angle, 64);
-            quad->x2 = X14_PROJECT(screenX, D_8007DB88, -x, (y + height), back, 64);
+            quad->x2 = X14_PROJECT(screenX, g_CosTable256, -x, (y + height), back, 64);
             quad->y2 = X14_PROJECT(screenY, g_SinTable, -x, (y + height), back, 64);
-            quad->x3 = X14_PROJECT(screenX, D_8007DB88, (x + width), (y + height), angle, 192);
+            quad->x3 = X14_PROJECT(screenX, g_CosTable256, (x + width), (y + height), angle, 192);
             quad->y3 = X14_PROJECT(screenY, g_SinTable, (x + width), (y + height), angle, 192);
         } else {
             x = -(x + width);
-            quad->x1 = X14_PROJECT(screenX, D_8007DB88, -x, -y, back, 192);
+            quad->x1 = X14_PROJECT(screenX, g_CosTable256, -x, -y, back, 192);
             quad->y1 = X14_PROJECT(screenY, g_SinTable, -x, -y, back, 192);
-            quad->x0 = X14_PROJECT(screenX, D_8007DB88, (x + width), -y, angle, 64);
+            quad->x0 = X14_PROJECT(screenX, g_CosTable256, (x + width), -y, angle, 64);
             quad->y0 = X14_PROJECT(screenY, g_SinTable, (x + width), -y, angle, 64);
-            quad->x3 = X14_PROJECT(screenX, D_8007DB88, -x, (y + height), back, 64);
+            quad->x3 = X14_PROJECT(screenX, g_CosTable256, -x, (y + height), back, 64);
             quad->y3 = X14_PROJECT(screenY, g_SinTable, -x, (y + height), back, 64);
-            quad->x2 = X14_PROJECT(screenX, D_8007DB88, (x + width), (y + height), angle, 192);
+            quad->x2 = X14_PROJECT(screenX, g_CosTable256, (x + width), (y + height), angle, 192);
             quad->y2 = X14_PROJECT(screenY, g_SinTable, (x + width), (y + height), angle, 192);
         }
         if (Gfx_IsQuadOnScreen((u8 *)quad)) {
@@ -1294,23 +1294,23 @@ void x14_DoubleScaleAdjustmentsTintTex(Obj *obj) {
             height = part->height;
         }
         if (obj->dirFlags & 1) {
-            quad->x0 = X14_PROJECT(screenX, D_8007DB88, -x, -y, back, 192);
+            quad->x0 = X14_PROJECT(screenX, g_CosTable256, -x, -y, back, 192);
             quad->y0 = X14_PROJECT(screenY, g_SinTable, -x, -y, back, 192);
-            quad->x1 = X14_PROJECT(screenX, D_8007DB88, (x + width), -y, angle, 64);
+            quad->x1 = X14_PROJECT(screenX, g_CosTable256, (x + width), -y, angle, 64);
             quad->y1 = X14_PROJECT(screenY, g_SinTable, (x + width), -y, angle, 64);
-            quad->x2 = X14_PROJECT(screenX, D_8007DB88, -x, (y + height), back, 64);
+            quad->x2 = X14_PROJECT(screenX, g_CosTable256, -x, (y + height), back, 64);
             quad->y2 = X14_PROJECT(screenY, g_SinTable, -x, (y + height), back, 64);
-            quad->x3 = X14_PROJECT(screenX, D_8007DB88, (x + width), (y + height), angle, 192);
+            quad->x3 = X14_PROJECT(screenX, g_CosTable256, (x + width), (y + height), angle, 192);
             quad->y3 = X14_PROJECT(screenY, g_SinTable, (x + width), (y + height), angle, 192);
         } else {
             x = -(x + width);
-            quad->x1 = X14_PROJECT(screenX, D_8007DB88, -x, -y, back, 192);
+            quad->x1 = X14_PROJECT(screenX, g_CosTable256, -x, -y, back, 192);
             quad->y1 = X14_PROJECT(screenY, g_SinTable, -x, -y, back, 192);
-            quad->x0 = X14_PROJECT(screenX, D_8007DB88, (x + width), -y, angle, 64);
+            quad->x0 = X14_PROJECT(screenX, g_CosTable256, (x + width), -y, angle, 64);
             quad->y0 = X14_PROJECT(screenY, g_SinTable, (x + width), -y, angle, 64);
-            quad->x3 = X14_PROJECT(screenX, D_8007DB88, -x, (y + height), back, 64);
+            quad->x3 = X14_PROJECT(screenX, g_CosTable256, -x, (y + height), back, 64);
             quad->y3 = X14_PROJECT(screenY, g_SinTable, -x, (y + height), back, 64);
-            quad->x2 = X14_PROJECT(screenX, D_8007DB88, (x + width), (y + height), angle, 192);
+            quad->x2 = X14_PROJECT(screenX, g_CosTable256, (x + width), (y + height), angle, 192);
             quad->y2 = X14_PROJECT(screenY, g_SinTable, (x + width), (y + height), angle, 192);
         }
         if (Gfx_IsQuadOnScreen((u8 *)quad)) {
@@ -1407,7 +1407,7 @@ void x14_GateDirHitRespOn(Obj *obj, Obj *other) {
         sp_ScanCount = 0;
     }
 #else
-    if (!D_8009BCA7) {
+    if (!g_InputLocked) {
         if (obj->actionId != 2 && !(obj->active & 2) &&
             (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other) && sp_ContactBlocked == 0) {
             s32 otherX, x;
@@ -1453,7 +1453,7 @@ void x14_ApplyAreaSpecificContactReact(Obj *obj, Obj *other) {
                 obj->dirFlags = 0;
                 obj->velX2 = -512;
             }
-            D_8009B698[9] = 10;
+            g_PlayerWork[9] = 10;
             obj->state = 6;
             obj->substate = 7;
             obj->substate2 = 0;
@@ -2105,8 +2105,8 @@ void x14_ChooseVisDestPlayDeparture(Obj *obj) {
 #endif
         obj->substate2++;
         if (work[7] == 1) {
-            D_8009BCA6 = 0;
-            D_8009BCAA = 0;
+            g_HudHidden = 0;
+            g_EventLocked = 0;
             work[7] = 0;
         }
         break;
@@ -2288,7 +2288,7 @@ void x14_FaceCamCycleAreaSeven(Obj *obj) {
         /* Fall through. */
     case 1:
 #ifndef VERSION_JP
-        if (D_8009C618 == 3) break;
+        if (g_PlayerControlMode == 3) break;
 #endif
         D_8012501C[work[1]](obj);
         if (work[1] == 7 || *(s16 *)&obj->actionId != 18) break;
@@ -2336,7 +2336,7 @@ void x14_ChooseActionFaceCamRun(Obj *obj) {
     s32 direction;
 
 #ifndef VERSION_JP
-    if (g_GameState.unk0 || D_8009C618 == 3) {
+    if (g_GameState.unk0 || g_PlayerControlMode == 3) {
         obj->substate++;
         obj->substate2 = 0;
         return;
@@ -2376,7 +2376,7 @@ void x14_ChooseActionFaceCamRun(Obj *obj) {
 #ifdef VERSION_JP
         D_8012501C[g_Area](obj);
 #else
-        if (D_8009C618 != 3) {
+        if (g_PlayerControlMode != 3) {
             D_8012501C[g_Area](obj);
         }
 #endif
@@ -2676,7 +2676,7 @@ void x14_TrackFallingObjPlayImpact(Obj *obj) {
         g_GameState.unk6 = 1;
         g_GameState.eventLock = 1;
         /* Struct accesses keep the position loads after these stores. */
-        ((struct { u8 mode; } *)&D_800A38BB)->mode = 3;
+        ((struct { u8 mode; } *)&g_FadeMode)->mode = 3;
         ((Fix32 *)&D_800A38D0)->w = 0;
         bounds = (u8 *)obj->parent;
         startX = obj->xRef->w;
@@ -2771,7 +2771,7 @@ track:
         obj->substate2++;
         sp_CamTargetX = obj->xRef->w;
         sp_CamTargetY = obj->y.w;
-        D_800A38BB = 6;
+        g_FadeMode = 6;
 #ifndef VERSION_JP
         x14_SpawnBossFollowSprite(obj);
 #endif
@@ -2800,7 +2800,7 @@ void x14_PlayAreaEventWaitFinish(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         Obj_SetFacingByX(obj);
-        D_8009BCA7 = 1;
+        g_InputLocked = 1;
         /* Keep the timer store ahead of the area lookup. */
         do {
             obj->timer = 60;
@@ -2850,7 +2850,7 @@ void x14_PlayAreaEventWaitFinish(Obj *obj) {
         break;
     case 4:
         if (--obj->timer == -1) {
-            D_8009BCA7 = 0;
+            g_InputLocked = 0;
             obj->state++;
             obj->substate = 0;
             obj->substate2 = 0;
@@ -2923,7 +2923,7 @@ void x14_InitAreaEventDispatchHit(Obj *obj) {
             obj->substate++;
             break;
         case 1:
-            if (D_8009BCA2) {
+            if (g_GameplayActive) {
                 x14_PlayAreaEventWaitFinish(obj);
             }
             break;
@@ -2946,8 +2946,8 @@ void x14_InitAreaEventDispatchHit(Obj *obj) {
         break;
     case 2:
         if (*(u16 *)((u8 *)obj + 0xC2) == 1) {
-            D_8009BCA6 = 0;
-            D_8009BCAA = 0;
+            g_HudHidden = 0;
+            g_EventLocked = 0;
             *(u16 *)((u8 *)obj + 0xC2) = 0;
         }
         Obj_DispatchIfVisible(obj);

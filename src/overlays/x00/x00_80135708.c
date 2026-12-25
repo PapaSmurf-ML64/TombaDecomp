@@ -2,7 +2,7 @@
 
 /* Test whether the player reached the position threshold. */
 s32 x00_PlayerReachedThreshold(void) {
-    return D_800A53D8[1] >= 0xD9;
+    return g_PlayerXRef[1] >= 0xD9;
 }
 
 #ifdef VERSION_JP
@@ -25,48 +25,48 @@ void x00_CoordPlayerMoveDialogLinked(Obj *obj) {
 
     switch (obj->substate) {
     case 0:
-        state = &D_800A539C;
-        D_8009BCA7 = 1;
+        state = &g_PlayerState;
+        g_InputLocked = 1;
         if (*state == 5) break;
-        if (D_800A53D8[1] > 304) D_800A53D8[1] = 304;
-        D_800A5403 = 1;
+        if (g_PlayerXRef[1] > 304) g_PlayerXRef[1] = 304;
+        g_PlayerBrightness = 1;
         *(volatile s16 *)&obj->clut = 100;
-        D_800A53C6 = 0;
+        g_PlayerDirFlags = 0;
         *state = 5;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         obj->substate++;
         break;
     case 1:
-        ready = &D_800A5401;
+        ready = &g_PlayerHitFlag;
         if (*ready && --obj->clut == 0) {
-            D_800A53C6 = 0;
-            D_8009B698[9] = 5;
-            D_800A5434 = 1;
+            g_PlayerDirFlags = 0;
+            g_PlayerWork[9] = 5;
+            g_PlayerGroundState = 1;
             *ready = 0;
             D_800A5414 = 544;
-            D_800A539C = 6;
+            g_PlayerState = 6;
             D_800A544A = 0;
             D_800A5418 = 0;
             D_800A541A = 0;
             D_800A5416 = 0;
-            D_800A539D = 4;
-            D_800A539E = 0;
+            g_PlayerSubstate = 4;
+            g_PlayerSubstate2 = 0;
             obj->substate++;
         }
         break;
     case 2:
         switch (obj->substate2) {
         case 0:
-            if (D_800A5401) {
-                D_800A539C = 5;
-                D_800A539D = 0;
-                D_800A539E = 0;
+            if (g_PlayerHitFlag) {
+                g_PlayerState = 5;
+                g_PlayerSubstate = 0;
+                g_PlayerSubstate2 = 0;
                 obj->substate2++;
             }
             break;
         case 1:
-            if (D_800A53D8[1] > 600 && D_800A5401) {
+            if (g_PlayerXRef[1] > 600 && g_PlayerHitFlag) {
                 actor->anim = D_8013A490;
                 Anim_ReloadCountdown(actor);
                 D_800A5428 = Text_CreateAtPos(7, D_8009C227, 208, 108);
@@ -95,23 +95,23 @@ void x00_CoordPlayerMoveDialogLinked(Obj *obj) {
             case 1:
                 actor->xRef->h.i++;
                 if (--obj->clut == 0) {
-                    D_800A539C = 6;
-                    D_800A539D = 5;
-                    D_800A539E = 0;
-                    D_8009B698[9] = 10;
+                    g_PlayerState = 6;
+                    g_PlayerSubstate = 5;
+                    g_PlayerSubstate2 = 0;
+                    g_PlayerWork[9] = 10;
                     D_800A5414 = -296;
-                    D_800A5401 = 0;
+                    g_PlayerHitFlag = 0;
                     obj->substate2++;
                 }
                 break;
             case 2:
-                if (D_800A5401) {
-                    D_800A539C = 6;
-                    D_800A539D = 3;
-                    D_800A539E = 0;
+                if (g_PlayerHitFlag) {
+                    g_PlayerState = 6;
+                    g_PlayerSubstate = 3;
+                    g_PlayerSubstate2 = 0;
                     common_SpawnStageEffect(0, g_PlayerX, g_PlayerY - 8, g_PlayerZ);
                     common_SpawnStageEffect(2, g_PlayerX, g_PlayerY - 8, g_PlayerZ);
-                    D_800A5424 = 0;
+                    g_PlayerRotZ = 0;
                     obj->clut = 400;
                     obj->substate2++;
                 }
@@ -126,7 +126,7 @@ void x00_CoordPlayerMoveDialogLinked(Obj *obj) {
                     obj->substate2 = 0;
                 }
 #else
-                if (*(u16 *)D_800A53BC == 61) Pad_StartVibration(0, 0, 255, 4);
+                if (*(u16 *)g_PlayerAnim == 61) Pad_StartVibration(0, 0, 255, 4);
                 if (--obj->clut == 0) {
                     D_800A5428->state = 3;
                     D_800A5428 = Text_CreateAtPos(7, ++*message, 288, 108);
@@ -152,7 +152,7 @@ void x00_CoordPlayerMoveDialogLinked(Obj *obj) {
             obj->substate = 5;
             break;
         case 2:
-            D_8009BCEC |= 40;
+            g_AbilityFlags |= 40;
             D_800A5428->state = 3;
             obj->clut = 2;
             actor->anim = D_8013A478;
@@ -228,8 +228,8 @@ void x00_SpawnCycleAnimNpc(Obj *obj) {
             *(s16 *)((u8 *)child + 0x12) = 2616;
             *(s16 *)((u8 *)child + 0x16) = -292;
             *(s16 *)((u8 *)child + 0x1A) = -40;
-            if (D_8009BCEC & 8) {
-                if (D_8009BCEC & 16) {
+            if (g_AbilityFlags & 8) {
+                if (g_AbilityFlags & 16) {
                     child->active = 1;
                     child->type = OBJ_ENEMY_X00_CYCLE_ANIM_NPC;
                     child->dirFlags = 0;
@@ -252,29 +252,29 @@ s16 x00_CheckPlayerTargetLatchInteract(Obj *obj) {
     s16 ready = 0;
 
     if (target->y.h.i < -500) {
-        if (g_PlayerY == -739 && D_800A53D8[1] >= 3065) {
+        if (g_PlayerY == -739 && g_PlayerXRef[1] >= 3065) {
             if (*(u16 *)&obj->dispatchList) {
                 ready = 1;
 #ifdef VERSION_JP
             } else if (sp_PadPressed & sp_BtnCancel) {
 #else
-            } else if (D_8009C618 == 1 && (sp_PadPressed & sp_BtnConfirm)) {
+            } else if (g_PlayerControlMode == 1 && (sp_PadPressed & sp_BtnConfirm)) {
 #endif
-                D_800A5458 = 0;
+                g_PlayerStatusFlags = 0;
                 *(u16 *)&obj->dispatchList = 1;
                 ready = 1;
             }
         }
-    } else if (D_800A539C != 5 && g_PlayerY >= -299 &&
-               (u16)(D_800A53D8[1] - 2586) < 40) {
+    } else if (g_PlayerState != 5 && g_PlayerY >= -299 &&
+               (u16)(g_PlayerXRef[1] - 2586) < 40) {
         if (*(u16 *)&obj->dispatchList) {
             ready = 1;
 #ifdef VERSION_JP
         } else if (sp_PadPressed & sp_BtnCancel) {
 #else
-        } else if (D_8009C618 == 1 && (sp_PadPressed & sp_BtnConfirm)) {
+        } else if (g_PlayerControlMode == 1 && (sp_PadPressed & sp_BtnConfirm)) {
 #endif
-            D_800A5458 = 0;
+            g_PlayerStatusFlags = 0;
             *(u16 *)&obj->dispatchList = 1;
             ready = 1;
         }
@@ -295,14 +295,14 @@ void x00_RunCycleAnimNpcDialog(Obj *obj) {
         facing = &g_Player.dirFlags;
         obj->clut = 20;
         *facing = 0;
-        D_800A539C = 1;
-        D_8009BCA7 = 1;
-        D_8009BCA6 = 1;
-        D_8009BCAA = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
-        D_8009C618 = 0;
-        D_800A53BC = (s16 *)D_800108A8;
+        g_PlayerState = 1;
+        g_InputLocked = 1;
+        g_HudHidden = 1;
+        g_EventLocked = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
+        g_PlayerControlMode = 0;
+        g_PlayerAnim = (s16 *)D_800108A8;
         Anim_ReloadCountdown(&g_Player);
         obj->substate++;
         break;
@@ -310,16 +310,16 @@ void x00_RunCycleAnimNpcDialog(Obj *obj) {
         if (--obj->clut == 0) {
             u8 *message = &D_8009C226;
             *message = 0;
-            if (D_8009BCEC & 128) {
-                if (D_8009BCEC & 8) {
-                    if (!(D_8009BCEC & 16)) *message = 4;
+            if (g_AbilityFlags & 128) {
+                if (g_AbilityFlags & 8) {
+                    if (!(g_AbilityFlags & 16)) *message = 4;
                     else *message = 6;
                 } else {
                     *message = 5;
                 }
             }
             D_800A5428 = Text_CreateAtPos(6, D_8009C226, 224, 108);
-            D_8009BCEC |= 128;
+            g_AbilityFlags |= 128;
             obj->substate++;
         }
         break;
@@ -344,7 +344,7 @@ void x00_RunCycleAnimNpcDialog(Obj *obj) {
             break;
         case 2:
             D_800A5428->state = 3;
-            if (D_8009BCEC & 24) {
+            if (g_AbilityFlags & 24) {
                 D_8009C226 = 3;
                 D_800A5428 = Text_CreateAtPos(6, D_8009C226, 224, 108);
                 obj->substate = 2;
@@ -357,8 +357,8 @@ void x00_RunCycleAnimNpcDialog(Obj *obj) {
             break;
         case 3:
             D_800A5428->state = 3;
-            if (D_8009BCEC & 8) {
-                if (!(D_8009BCEC & 16)) D_8009C226 = 4;
+            if (g_AbilityFlags & 8) {
+                if (!(g_AbilityFlags & 16)) D_8009C226 = 4;
                 else D_8009C226 = 7;
             } else {
                 D_8009C226 = 5;
@@ -369,43 +369,43 @@ void x00_RunCycleAnimNpcDialog(Obj *obj) {
             break;
         case 4:
             D_800A5428->state = 3;
-            if (D_8009BCEC & 16) {
+            if (g_AbilityFlags & 16) {
                 D_8009C226 = 3;
                 D_800A5428 = Text_CreateAtPos(6, D_8009C226, 224, 108);
                 obj->substate = 2;
                 *(u16 *)&obj->dispatchList = 1;
             } else {
-                D_800A539C = 1;
-                D_800A539D = 0;
-                D_800A539E = 0;
-                D_800A5458 = 0;
+                g_PlayerState = 1;
+                g_PlayerSubstate = 0;
+                g_PlayerSubstate2 = 0;
+                g_PlayerStatusFlags = 0;
                 obj->state = 0;
                 obj->substate = 0;
                 obj->substate2 = 0;
-                D_8009BCA6 = 0;
-                D_8009BCA7 = 0;
-                D_8009BCAA = 0;
+                g_HudHidden = 0;
+                g_InputLocked = 0;
+                g_EventLocked = 0;
                 *(u16 *)&obj->dispatchList = 0;
             }
             break;
         case 5:
             D_800A5428->state = 3;
-            if (D_8009BCEC & 8) {
+            if (g_AbilityFlags & 8) {
                 D_8009C226 = 3;
                 D_800A5428 = Text_CreateAtPos(6, D_8009C226, 224, 108);
                 obj->substate = 2;
                 *(u16 *)&obj->dispatchList = 1;
             } else {
-                D_800A539C = 1;
-                D_800A539D = 0;
-                D_800A539E = 0;
-                D_800A5458 = 0;
+                g_PlayerState = 1;
+                g_PlayerSubstate = 0;
+                g_PlayerSubstate2 = 0;
+                g_PlayerStatusFlags = 0;
                 obj->state = 1;
                 obj->substate = 0;
                 obj->substate2 = 0;
-                D_8009BCA7 = 0;
-                D_8009BCAA = 0;
-                D_8009BCA6 = 0;
+                g_InputLocked = 0;
+                g_EventLocked = 0;
+                g_HudHidden = 0;
                 *(u16 *)&obj->dispatchList = 0;
             }
             break;
@@ -434,42 +434,42 @@ void x00_RunCycleAnimNpcDialog(Obj *obj) {
         case 9:
             D_800A5428->state = 3;
             D_8009C226 = 11;
-            D_800A539C = 1;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             target->state = 2;
             target->substate = 2;
             target->substate2 = 0;
             obj->state = 2;
             obj->substate = 0;
             obj->substate2 = 0;
-            D_8009BCA6 = 0;
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
+            g_HudHidden = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
             *(u16 *)&obj->dispatchList = 0;
-            D_800A5458 = 0;
+            g_PlayerStatusFlags = 0;
             break;
         }
         break;
     case 3:
         if (--obj->clut == 0) {
-            flags = &D_8009BCEC;
+            flags = &g_AbilityFlags;
             D_800A53B8 = 80;
             g_Player.active = 3;
-            D_800A539C = 5;
+            g_PlayerState = 5;
             /* Both views of the player facing field are cleared here. */
             g_Player.dirFlags = 0;
-            D_800A53C6 = 0;
-            D_800A539D = 1;
-            D_800A539E = 0;
+            g_PlayerDirFlags = 0;
+            g_PlayerSubstate = 1;
+            g_PlayerSubstate2 = 0;
             D_800A539F = 0;
             obj->state = 0;
             obj->substate = 0;
             *(u16 *)&obj->dispatchList = 0;
-            D_800A5458 = 0;
-            D_8009BCA6 = 0;
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
+            g_PlayerStatusFlags = 0;
+            g_HudHidden = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
             *flags |= 128;
         }
         break;
@@ -503,7 +503,7 @@ void x00_SpawnApproachEnemyTarget(Obj *obj) {
 #ifdef VERSION_JP
     Obj *child;
 
-    if (D_8009BCEC & 0x40) {
+    if (g_AbilityFlags & 0x40) {
         obj->state = 3;
     }
     if (D_8009C225 < 6) {
@@ -562,71 +562,71 @@ s16 x00_CountAvailableEventTriggersRemember(Obj *obj) {
 
     if (g_Area == 0) {
 #ifdef VERSION_JP
-        if (!(D_8009BCEC & 0x40)) {
+        if (!(g_AbilityFlags & 0x40)) {
             if (g_PlayerY < -290 && g_Player.hitFlag &&
-                (u16)(D_800A53D8[1] - 328) < 16 &&
-                (sp_PadPressed & sp_BtnCancel) && !D_8009BCA8) {
-                D_800A5458 = 1;
-                D_8009BCAA = 0;
+                (u16)(g_PlayerXRef[1] - 328) < 16 &&
+                (sp_PadPressed & sp_BtnCancel) && !g_ItemUseActive) {
+                g_PlayerStatusFlags = 1;
+                g_EventLocked = 0;
                 *(s16 *)&obj->anim = 1;
                 ready++;
             }
-            if (D_8009BCEC & 0x20) {
+            if (g_AbilityFlags & 0x20) {
 #else
         if (D_8009C1B2 != 255) {
             if (g_PlayerY < -290 && g_Player.hitFlag &&
-                (u16)(D_800A53D8[1] - 328) < 16 && D_8009C618 == 1 &&
-                (sp_PadPressed & sp_BtnConfirm) && !D_8009BCA8) {
-                D_800A5458 = 1;
-                D_8009BCAA = 0;
+                (u16)(g_PlayerXRef[1] - 328) < 16 && g_PlayerControlMode == 1 &&
+                (sp_PadPressed & sp_BtnConfirm) && !g_ItemUseActive) {
+                g_PlayerStatusFlags = 1;
+                g_EventLocked = 0;
                 *(s16 *)&obj->anim = 1;
                 ready++;
             }
-            if (D_8009C40C[3]) {
+            if (g_InventoryCounts[3]) {
 #endif
                 if (!D_8009C225) {
                     if (g_PlayerY < -272) {
-                        if (D_800A5444 == 3) {
-                            if (D_800A547C->type == 0x15) {
+                        if (g_PlayerActionId == 3) {
+                            if (g_PlayerThrownObj->type == 0x15) {
                                 ready++;
-                                D_8009BCAA = 0;
-                                D_800A5458 = 0;
-                                *target = D_800A547C;
+                                g_EventLocked = 0;
+                                g_PlayerStatusFlags = 0;
+                                *target = g_PlayerThrownObj;
                                 *(s16 *)&obj->anim = 0;
                             }
-                        } else if (D_8009BCA8 && D_8009BCA9 == 3) {
+                        } else if (g_ItemUseActive && g_ActiveItemId == 3) {
                             ready++;
-                            D_8009BCAA = 1;
-                            D_800A5458 = 1;
+                            g_EventLocked = 1;
+                            g_PlayerStatusFlags = 1;
                             *(s16 *)&obj->anim = 0;
                         }
                     }
-                } else if (g_PlayerY < -272 && D_800A53D8[1] < 380 && g_Player.hitFlag) {
+                } else if (g_PlayerY < -272 && g_PlayerXRef[1] < 380 && g_Player.hitFlag) {
                     /* Keep a single address for both writes to the event flag. */
-                    u8 *active = &D_8009BCAA;
+                    u8 *active = &g_EventLocked;
 
                     ready++;
                     *active = 0;
-                    D_800A5458 = 0;
+                    g_PlayerStatusFlags = 0;
                     *(s16 *)&obj->anim = 0;
-                    if (D_8009BCA8 && D_8009BCA9 == 3) {
+                    if (g_ItemUseActive && g_ActiveItemId == 3) {
                         *active = 1;
-                        D_800A5458 = 1;
+                        g_PlayerStatusFlags = 1;
                         *(s16 *)&obj->anim = 0;
                     }
                 }
             } else if (!D_8009C225) {
-                if (g_PlayerY < -272 && D_800A5444 == 3 && D_800A547C->type == 0x15) {
+                if (g_PlayerY < -272 && g_PlayerActionId == 3 && g_PlayerThrownObj->type == 0x15) {
                     ready++;
-                    D_8009BCAA = 0;
-                    D_800A5458 = 0;
-                    *target = D_800A547C;
+                    g_EventLocked = 0;
+                    g_PlayerStatusFlags = 0;
+                    *target = g_PlayerThrownObj;
                     *(s16 *)&obj->anim = 0;
                 }
-            } else if (g_PlayerY < -272 && D_800A53D8[1] < 380 && g_Player.hitFlag) {
+            } else if (g_PlayerY < -272 && g_PlayerXRef[1] < 380 && g_Player.hitFlag) {
                 ready++;
-                D_8009BCAA = 0;
-                D_800A5458 = 0;
+                g_EventLocked = 0;
+                g_PlayerStatusFlags = 0;
                 *(s16 *)&obj->anim = 0;
             }
         } else {
@@ -634,7 +634,7 @@ s16 x00_CountAvailableEventTriggersRemember(Obj *obj) {
             obj->state = 2;
 #else
             if (D_8009C375) ready++;
-            if (!(D_8009BCEC & 0x40) || D_8009C363) ready++;
+            if (!(g_AbilityFlags & 0x40) || D_8009C363) ready++;
             if (!ready) obj->state = 2;
 #endif
         }
@@ -653,27 +653,27 @@ void x00_RunApproachEnemyDialog(Obj *obj) {
 
     switch (obj->substate) {
     case 0:
-        D_8009BCA7 = 1;
+        g_InputLocked = 1;
         if (*(u16 *)&obj->anim) {
-            D_800A5458 = 1;
+            g_PlayerStatusFlags = 1;
             D_8009C225 = 1;
             obj->substate = 3;
             break;
         }
         active = 0;
 #ifdef VERSION_JP
-        if ((D_8009BCEC & 0x20) && D_8009BCA8) active = D_8009BCA9 == 3;
+        if ((g_AbilityFlags & 0x20) && g_ItemUseActive) active = g_ActiveItemId == 3;
 #else
-        if (D_8009C40C[3] && D_8009BCA8) active = D_8009BCA9 == 3;
+        if (g_InventoryCounts[3] && g_ItemUseActive) active = g_ActiveItemId == 3;
 #endif
         if (active) {
-            D_800A53C6 = 1;
+            g_PlayerDirFlags = 1;
             D_8009C225 = 2;
-            D_8009BCA6 = 1;
-            D_800A539C = 1;
-            D_800A539D = 0;
-            D_800A539E = 0;
-            D_8009C618 = 0;
+            g_HudHidden = 1;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
+            g_PlayerControlMode = 0;
             D_800A5428 = Text_CreateAtPos(4, D_8009C225, 128, 108);
             actor->anim = D_80139F68;
             Anim_ReloadCountdown(actor);
@@ -695,16 +695,16 @@ void x00_RunApproachEnemyDialog(Obj *obj) {
             actor->state = 2;
             actor->substate = 1;
             actor->substate2 = 0;
-            D_800A53C6 = 1;
-            D_800A539C = 6;
-            D_800A539D = 5;
-            D_800A539E = 0;
-            D_8009B698[9] = 10;
+            g_PlayerDirFlags = 1;
+            g_PlayerState = 6;
+            g_PlayerSubstate = 5;
+            g_PlayerSubstate2 = 0;
+            g_PlayerWork[9] = 10;
             D_800A544A = 0;
             D_800A5418 = 0;
             D_800A541A = 0;
             D_800A5414 = 192;
-            D_800A5401 = 0;
+            g_PlayerHitFlag = 0;
             D_8009C225 = 1;
             obj->substate = 3;
             break;
@@ -724,21 +724,21 @@ void x00_RunApproachEnemyDialog(Obj *obj) {
                 obj->substate3 = 0;
             } else {
                 D_8009C225 = 0;
-                D_800A53C6 = 1;
-                D_800A539C = 1;
-                D_800A539D = 0;
-                D_800A539E = 0;
+                g_PlayerDirFlags = 1;
+                g_PlayerState = 1;
+                g_PlayerSubstate = 0;
+                g_PlayerSubstate2 = 0;
                 D_800A5414 = 0;
                 D_800A5416 = 0;
-                D_800A5401 = 1;
-                D_8009B698[9] = 0;
+                g_PlayerHitFlag = 1;
+                g_PlayerWork[9] = 0;
                 obj->substate = 0;
                 obj->substate2 = 0;
                 *(u16 *)&obj->anim = 0;
-                D_800A5458 = 0;
-                D_8009BCA7 = 0;
-                D_8009BCAA = 0;
-                D_8009BCA6 = 0;
+                g_PlayerStatusFlags = 0;
+                g_InputLocked = 0;
+                g_EventLocked = 0;
+                g_HudHidden = 0;
             }
             break;
         case 2:
@@ -753,9 +753,9 @@ void x00_RunApproachEnemyDialog(Obj *obj) {
             pos[2].h.i = actor->xRef2->h.i;
 #endif
             Obj_SpawnFromDesc(&D_80138A0E, (s32)pos, 0, 0, 1);
-            D_800A539C = 5;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_PlayerState = 5;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             actor->active = 1;
             D_8009C225 = 3;
             Inventory_Remove(3, 1);
@@ -819,12 +819,12 @@ void x00_RunApproachEnemyDialog(Obj *obj) {
             actor->state = 2;
             actor->substate = 4;
             actor->substate2 = 0;
-            D_800A53C6 = 1;
-            D_800A539C = 5;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_PlayerDirFlags = 1;
+            g_PlayerState = 5;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             *ready = 4;
-            D_800A53BC = (s16 *)D_800108A8;
+            g_PlayerAnim = (s16 *)D_800108A8;
             Anim_ReloadCountdown(&g_Player);
             D_8009C225 = 1;
             D_800A5428 = Text_CreateAtPos(4, D_8009C225, 128, 108);
@@ -846,36 +846,36 @@ void x00_RunApproachEnemyDialog(Obj *obj) {
 #ifndef VERSION_JP
             D_8009C375 = 0;
 #endif
-            D_800A539C = 1;
-            D_800A539D = 0;
-            D_800A539E = 0;
-            D_8009BCAA = 0;
-            D_800A5458 = 0;
-            D_8009BCA6 = 0;
-            D_8009BCA7 = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
+            g_EventLocked = 0;
+            g_PlayerStatusFlags = 0;
+            g_HudHidden = 0;
+            g_InputLocked = 0;
             (*message)++;
             obj->state = 2;
-            D_8009BCA8 = 0;
-            D_8009BCEC |= 64;
+            g_ItemUseActive = 0;
+            g_AbilityFlags |= 64;
         }
         break;
     case 6:
         if (--obj->clut <= 0) {
-            D_800A53C6 = 1;
-            D_800A539C = 1;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_PlayerDirFlags = 1;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             D_800A5414 = 0;
             D_800A5416 = 0;
-            D_800A5401 = 1;
+            g_PlayerHitFlag = 1;
             obj->substate = 0;
             obj->substate2 = 0;
             D_8009C225 = 0;
             *(u16 *)&obj->anim = 0;
-            D_800A5458 = 0;
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
-            D_8009BCA6 = 0;
+            g_PlayerStatusFlags = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
+            g_HudHidden = 0;
         }
         break;
 #ifndef VERSION_JP
@@ -906,7 +906,7 @@ void x00_InitTaskRunUpdatePlayer(Obj *obj) {
         x00_SetUpThreeLinkedArea(obj);
         break;
     case 1:
-        ready = D_800A53D8[1] >= 0xD9;
+        ready = g_PlayerXRef[1] >= 0xD9;
         if (ready) {
             x00_CoordPlayerMoveDialogLinked(obj);
         }
@@ -948,7 +948,7 @@ void x00_SpawnTargetRunEventReady(Obj *obj) {
 #ifdef VERSION_JP
             Obj *child;
 
-            if (D_8009BCEC & 0x40) {
+            if (g_AbilityFlags & 0x40) {
                 obj->state = 3;
             }
             if (D_8009C225 < 6) {
@@ -1041,8 +1041,8 @@ void x00_TriggerTwoDelayedMsgEvents(Obj *obj) {
                 if (--obj->clut == 0) {
                     obj->substate = 0;
                     if (!*progress) *progress = 1;
-                    D_8009BCA7 = 1;
-                    D_8009BCA6 = 1;
+                    g_InputLocked = 1;
+                    g_HudHidden = 1;
                     child = Actor_AllocEffect();
                     if (child) {
                         child->active = 2;
@@ -1064,8 +1064,8 @@ void x00_TriggerTwoDelayedMsgEvents(Obj *obj) {
                 if (--obj->clut == 0) {
                     obj->substate = 0;
                     *progress = 2;
-                    D_8009BCA7 = 1;
-                    D_8009BCA6 = 1;
+                    g_InputLocked = 1;
+                    g_HudHidden = 1;
                     child = Actor_AllocEffect();
                     if (child) {
                         child->active = 2;

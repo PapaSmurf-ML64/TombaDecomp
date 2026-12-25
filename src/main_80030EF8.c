@@ -16,7 +16,7 @@ typedef struct {
 } AnimSetA;
 extern AnimSetA D_8007D2E8[];
 typedef struct { s32 x, y, z; } Vec3A;
-extern u8 *D_8009B6A0;
+extern u8 *g_CurrentEffect;
 extern s32 D_1F8002CC;
 extern void func_800E7DF8(Obj *, s32, s32);
 extern void func_800E8A30(Obj *, s32, s32);

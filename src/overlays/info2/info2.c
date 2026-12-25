@@ -277,7 +277,7 @@ void info2_InitObjFromTypeTable(Obj *obj) {
 }
 
 /* Child-object update: animate and follow the parent (unk90) position,
-   keeping its own y while D_8009C618 == 3; inherit byte 1 from the parent
+   keeping its own y while g_PlayerControlMode == 3; inherit byte 1 from the parent
    or the player. */
 void info2_ChildSyncState(Obj *obj) {
     Obj *p;
@@ -324,7 +324,7 @@ void info2_ChildFollowParent(Obj *obj) {
             }
             obj->z.w = parent->z.w;
             if (parent->dispatchList == 0) {
-                obj->inView = D_800A5399;
+                obj->inView = g_PlayerInView;
             } else {
                 obj->inView = parent->inView;
             }
@@ -492,11 +492,11 @@ void info2_SetModeDirAnim(Obj *obj, s16 mode, u16 dir) {
 
 extern u8 D_800118F0[];
 extern s32 D_1F8002F0[];
-extern u8 D_8009BCD8;
+extern u8 g_HudHealth;
 
 /* Probably: player setup, as info func_800E79A4. The facing set for stages
-   5, 8 and 0x13 by D_8009BCEA is overwritten by facing 6; the player then
-   enters state 1, substate 0x63 (state 4, substate 5 when D_8009C618 is
+   5, 8 and 0x13 by g_AreaEntry is overwritten by facing 6; the player then
+   enters state 1, substate 0x63 (state 4, substate 5 when g_PlayerControlMode is
    3). */
 void info2_PlayerInitFromMode(Obj *obj) {
     u8 *state;
@@ -504,24 +504,24 @@ void info2_PlayerInitFromMode(Obj *obj) {
     u8 unused[8]; /* Preserve the original stack frame. */
 
 #ifdef VERSION_JP
-    D_8009B698 = (u8 *)obj + 0xE8;
+    g_PlayerWork = (u8 *)obj + 0xE8;
 #else
-    D_8009B698 = (u8 *)obj + 0xF8;
+    g_PlayerWork = (u8 *)obj + 0xF8;
 #endif
     if (obj->substate == 0) {
         obj->anim = D_800118F0;
         Anim_ReloadCountdown(obj);
-        state = D_8009B698;
+        state = g_PlayerWork;
 #ifndef VERSION_EU
         if (GetGraphType() == 1 || GetGraphType() == 2) {
         }
 #endif
         *(s16 *)(state + 0x14) = 0;
         *(s16 *)((u8 *)obj + 0x1E) = 0;
-        ((ObjViewC2 *)&g_Player)->unkC2 = D_8009C61B;
-        g_Player.clut = D_8007D5BC[D_8009BCF8][0];
-        ((ObjViewC2 *)&g_Player)->unkC4 = D_8007D5BE[D_8009C61B][0];
-        p = D_8009B698;
+        ((ObjViewC2 *)&g_Player)->unkC2 = g_EquippedPants;
+        g_Player.clut = g_PlayerClutTable[g_PlayerOutfit][0];
+        ((ObjViewC2 *)&g_Player)->unkC4 = D_8007D5BE[g_EquippedPants][0];
+        p = g_PlayerWork;
         *(u16 *)(p + 0x28) = 0xFFFF;
         *(u16 *)(p + 0x2A) = 0xFFFF;
         *(u16 *)(p + 0x2E) = 0xFFFF;
@@ -546,14 +546,14 @@ void info2_PlayerInitFromMode(Obj *obj) {
         if (((GameStateView4A *)&g_GameState)->unk4A != 0) {
             obj->dirFlags = 4;
         }
-        obj->unk9A = D_8009BCD8;
+        obj->unk9A = g_HudHealth;
         obj->health = g_GameState.unk38;
         obj->depth = -8;
         obj->model = D_1F8002F0[0];
         obj->anim = D_80010814;
         Anim_ReloadCountdown(obj);
         info2_SpawnChild3A(obj);
-        D_800A5403 = 0;
+        g_PlayerBrightness = 0;
         switch (g_Stage) {
         case 5:
             switch (((GameStateView4A *)&g_GameState)->unk4A) {
@@ -588,8 +588,8 @@ void info2_PlayerInitFromMode(Obj *obj) {
         obj->state = 1;
         obj->substate = 0x63;
         obj->substate2 = 0;
-        *(u16 *)((u8 *)obj + 0x2E) = 6; /* keeps the D_8009C618 load after it */
-        if (D_8009C618 == 3) {
+        *(u16 *)((u8 *)obj + 0x2E) = 6; /* keeps the g_PlayerControlMode load after it */
+        if (g_PlayerControlMode == 3) {
             obj->state = 4;
             obj->substate = 5;
             obj->substate2 = 0;
@@ -642,42 +642,42 @@ void info2_PlayerIdleAnimStep(Obj *obj) {
     case 1:
     case 5:
         if ((rand() & 0x3F) == 0) {
-            *(u16 *)(D_8009B698 + 0x2C) = 0x5A;
-            if (*(u16 *)(D_8009B698 + 0x2E) != 0x5A) {
+            *(u16 *)(g_PlayerWork + 0x2C) = 0x5A;
+            if (*(u16 *)(g_PlayerWork + 0x2E) != 0x5A) {
                 obj->anim = D_80010850[column];
                 Anim_ReloadCountdown(obj);
-                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
             }
         }
         if (Anim_Tick(obj)) {
-            *(u16 *)(D_8009B698 + 0x2E) = 0xFF;
+            *(u16 *)(g_PlayerWork + 0x2E) = 0xFF;
         }
         break;
     case 2:
-        *(u16 *)(D_8009B698 + 0x2C) = 0x5B;
-        if (*(u16 *)(D_8009B698 + 0x2E) != 0x5B) {
+        *(u16 *)(g_PlayerWork + 0x2C) = 0x5B;
+        if (*(u16 *)(g_PlayerWork + 0x2E) != 0x5B) {
             obj->anim = D_8001086C[column];
             Anim_ReloadCountdown(obj);
-            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
         }
         Anim_Tick(obj);
         break;
     case 3:
         /* Unlike case 2 this sets the animation without starting it and
            copies the old id back over the new one. */
-        *(u16 *)(D_8009B698 + 0x2C) = 0x5B;
-        if (*(u16 *)(D_8009B698 + 0x2E) != 0x5B) {
+        *(u16 *)(g_PlayerWork + 0x2C) = 0x5B;
+        if (*(u16 *)(g_PlayerWork + 0x2E) != 0x5B) {
             obj->anim = D_8001086C[column];
-            *(u16 *)(D_8009B698 + 0x2C) = *(u16 *)(D_8009B698 + 0x2E);
+            *(u16 *)(g_PlayerWork + 0x2C) = *(u16 *)(g_PlayerWork + 0x2E);
         }
         Anim_Tick(obj);
         break;
     case 4:
-        *(u16 *)(D_8009B698 + 0x2C) = 0x5C;
-        if (*(u16 *)(D_8009B698 + 0x2E) != 0x5C) {
+        *(u16 *)(g_PlayerWork + 0x2C) = 0x5C;
+        if (*(u16 *)(g_PlayerWork + 0x2E) != 0x5C) {
             obj->anim = D_80010860[column];
             Anim_ReloadCountdown(obj);
-            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
         }
         Anim_Tick(obj);
         break;
@@ -693,8 +693,8 @@ void info2_UpdateDirAnim(Obj *obj) {
         u16 id;
 
         id = obj->dirFlags + 0x10;
-        *(u16 *)(D_8009B698 + 0x2C) = id;
-        if (id == *(u16 *)(D_8009B698 + 0x2E)) {
+        *(u16 *)(g_PlayerWork + 0x2C) = id;
+        if (id == *(u16 *)(g_PlayerWork + 0x2E)) {
             return;
         }
         switch (obj->dirFlags) {
@@ -751,8 +751,8 @@ void info2_UpdateDirAnim(Obj *obj) {
         u16 id;
 
         id = obj->dirFlags;
-        *(u16 *)(D_8009B698 + 0x2C) = id;
-        if (id == *(u16 *)(D_8009B698 + 0x2E)) {
+        *(u16 *)(g_PlayerWork + 0x2C) = id;
+        if (id == *(u16 *)(g_PlayerWork + 0x2E)) {
             return;
         }
         switch (obj->dirFlags) {
@@ -807,15 +807,15 @@ void info2_UpdateDirAnim(Obj *obj) {
         }
     }
     Anim_ReloadCountdown(obj);
-    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+    *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
 }
 
 /* As info2_SetModeDirAnim, but only when the state-block animation id (0x2C)
    differs from the current one (0x2E): store dir + (mode << 3) as the new id,
    set and start the animation, then make it current. */
 void info2_SetAnimAndActivate(Obj *obj, s16 mode, u16 dir) {
-    if (*(u16 *)(D_8009B698 + 0x2C) != *(u16 *)(D_8009B698 + 0x2E)) {
-        *(u16 *)(D_8009B698 + 0x2C) = dir + (mode << 3);
+    if (*(u16 *)(g_PlayerWork + 0x2C) != *(u16 *)(g_PlayerWork + 0x2E)) {
+        *(u16 *)(g_PlayerWork + 0x2C) = dir + (mode << 3);
         switch (mode) {
         case 0:
             switch (dir & 7) {
@@ -931,7 +931,7 @@ void info2_SetAnimAndActivate(Obj *obj, s16 mode, u16 dir) {
             break;
         }
         Anim_ReloadCountdown(obj);
-        *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+        *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
     }
 }
 
@@ -982,7 +982,7 @@ s32 info2_MapResolveSlope(Obj *obj, s32 x, s32 y, s32 angle);
 
 /* Update controller-driven movement and consume the contact state. */
 void info2_PadMove(Obj *obj) {
-    if (D_8009BCA2 != 0) {
+    if (g_GameplayActive != 0) {
         u8 phase = obj->substate2;
 
         obj->actionId = 0;
@@ -1045,8 +1045,8 @@ extern u8 D_8009C255, D_8009C137, D_8009C1B3;
 extern u8 D_8009C32E, D_8009C32F, D_8009C33F;
 
 /* Event start, as info3 func_800E8EF8: 0 = reset movement and face the
-   current direction, 1 = idle; while D_8009BCA8 is set, run the action for
-   event D_8009BCA9. Events 9, 30, 31 and 35 here also check where the
+   current direction, 1 = idle; while g_ItemUseActive is set, run the action for
+   event g_ActiveItemId. Events 9, 30, 31 and 35 here also check where the
    player stands (stage 5, or stage 0x13 area 2) and set progress flags. */
 void info2_PlayerCheckStageFlags(Obj *obj) {
     switch (obj->substate2) {
@@ -1058,8 +1058,8 @@ void info2_PlayerCheckStageFlags(Obj *obj) {
         obj->moveSpeed = 0;
         obj->velX2 = 0;
         obj->velY2 = 0;
-        D_8009B698[8] = 0;
-        *(s16 *)(D_8009B698 + 0x20) = 0;
+        g_PlayerWork[8] = 0;
+        *(s16 *)(g_PlayerWork + 0x20) = 0;
         obj->rot = 0;
         OBJ_UNK_E0(obj) = 0;
         obj->timer2 = 0;
@@ -1071,23 +1071,23 @@ void info2_PlayerCheckStageFlags(Obj *obj) {
         obj->state = 1;
         obj->substate = 0;
         obj->substate2 = 0;
-        if (D_8009BCA8 == 0) {
+        if (g_ItemUseActive == 0) {
             break;
         }
-        switch (D_8009BCA9) {
+        switch (g_ActiveItemId) {
         case 15:
             D_8009C1BD = 5;
-            Inventory_Remove(D_8009BCA9, 1);
-            D_8009BCA8 = 0;
+            Inventory_Remove(g_ActiveItemId, 1);
+            g_ItemUseActive = 0;
             break;
         case 154:
             D_8009C27B = 0;
-            D_8009BCA8 = 0;
+            g_ItemUseActive = 0;
             break;
         case 17:
             D_8009C1BF = 4;
-            Inventory_Remove(D_8009BCA9, 1);
-            D_8009BCA8 = 0;
+            Inventory_Remove(g_ActiveItemId, 1);
+            g_ItemUseActive = 0;
             break;
         case 9: {
             s16 hit = 0;
@@ -1105,10 +1105,10 @@ void info2_PlayerCheckStageFlags(Obj *obj) {
                 }
             }
             if (!hit) {
-                D_8009C619 = 0;
+                g_MushroomEffect = 0;
             }
-            Inventory_Remove(D_8009BCA9, 1);
-            D_8009BCA8 = 0;
+            Inventory_Remove(g_ActiveItemId, 1);
+            g_ItemUseActive = 0;
             break;
         }
         case 30:
@@ -1117,7 +1117,7 @@ void info2_PlayerCheckStageFlags(Obj *obj) {
                 (u16)(obj->xRef->h.i - 6) < 0x30 &&
                 (u16)(obj->y.h.i - 0xE9) < 0x60) {
                 D_8009C33F = 1;
-                D_8009BCA8 = 0;
+                g_ItemUseActive = 0;
             }
             break;
         case 35:
@@ -1126,32 +1126,32 @@ void info2_PlayerCheckStageFlags(Obj *obj) {
                 (u16)(obj->y.h.i - 0xB6) < 0x14) {
                 D_8009C32F = 1;
             }
-            Inventory_Remove(D_8009BCA9, 1);
-            D_8009BCA8 = 0;
+            Inventory_Remove(g_ActiveItemId, 1);
+            g_ItemUseActive = 0;
             break;
         case 5:
         case 124:
         case 151:
         case 152:
-            D_8009BCA8 = 0;
+            g_ItemUseActive = 0;
             obj->state = 4;
             obj->substate = 4;
             obj->substate2 = 0;
             obj->substate3 = 1;
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
-            D_8009C618 = 3;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
+            g_PlayerControlMode = 3;
             break;
         case 7:
-            D_8009BCA8 = 0;
+            g_ItemUseActive = 0;
             obj->state = 4;
             obj->substate = 4;
             obj->substate2 = 0;
             obj->substate3 = 0;
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
-            D_8009C618 = 3;
-            Inventory_Remove(D_8009BCA9, 1);
+            g_InputLocked = 1;
+            g_EventLocked = 1;
+            g_PlayerControlMode = 3;
+            Inventory_Remove(g_ActiveItemId, 1);
             break;
         case 14:
             obj->active = 4;
@@ -1164,14 +1164,14 @@ void info2_PlayerCheckStageFlags(Obj *obj) {
             obj->moveSpeed = 0;
             obj->velX2 = 0;
             obj->velY2 = 0;
-            *(s16 *)(D_8009B698 + 0x20) = 0;
+            *(s16 *)(g_PlayerWork + 0x20) = 0;
             obj->timer = 0x1E;
             /* Pointer-cast stores stay ahead of the flag writes. */
             *(s32 *)((u8 *)obj + 0x8C) = 0;
             *(s16 *)((u8 *)obj + 0x22) = 0;
-            D_8009C618 = 3;
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
+            g_PlayerControlMode = 3;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
             obj->substate = 0x30;
             obj->rot = 0;
             obj->state = 1;
@@ -1183,10 +1183,10 @@ void info2_PlayerCheckStageFlags(Obj *obj) {
         case 16:
         case 18:
         case 150:
-            D_8009BCA8 = 0;
+            g_ItemUseActive = 0;
             break;
         default:
-            D_8009BCA8 = 0;
+            g_ItemUseActive = 0;
             break;
         }
         break;
@@ -1202,7 +1202,7 @@ void info2_PlayerAscendTransition(Obj *obj) {
         u8 *playerState;
 
         obj->active = 4;
-        playerState = D_8009B698;
+        playerState = g_PlayerWork;
         *(s16 *)(playerState + 0x20) = 0;
 #ifndef VERSION_JP
         *(s16 *)(playerState + 0x2E) = 0xFF;
@@ -1221,13 +1221,13 @@ void info2_PlayerAscendTransition(Obj *obj) {
         *(volatile s32 *)&obj->rot = 0;
         *(s16 *)((u8 *)obj + 0x7C) = 0;
         *(s16 *)((u8 *)obj + 0x7E) = 0;
-        D_8009C618 = 3;
+        g_PlayerControlMode = 3;
 #ifdef VERSION_JP
         obj->rot = 0;
         Seq_PrepareStage(1);
 #else
         *(volatile s32 *)&obj->rot = 0;
-        if (*(u32 *)&g_Stage != *(u32 *)&D_8009C0FC) {
+        if (*(u32 *)&g_Stage != *(u32 *)&g_NextStage) {
             Seq_PrepareStage(1);
         }
 #endif
@@ -1275,10 +1275,10 @@ void info2_PlayerDescendLanding(Obj *obj) {
         /* The pointer and the two animation values use v0 in succession.
            Distinct widths keep GCC from merging the two initializers. */
         {
-            register u8 *prev __asm__("v0") = D_8009B698;
+            register u8 *prev __asm__("v0") = g_PlayerWork;
             obj->rot = 0;
             prev[8] = 0;
-            state = D_8009B698;
+            state = g_PlayerWork;
             *(u16 *)(prev + 0x20) = 0;
         }
         *(u16 *)(state + 0x2E) = 0xFFFF;
@@ -1292,9 +1292,9 @@ void info2_PlayerDescendLanding(Obj *obj) {
         obj->moveSpeed = 0;
         obj->velX2 = 0;
         obj->velY2 = 0x1000;
-        *(s16 *)(D_8009B698 + 0x20) = 0;
+        *(s16 *)(g_PlayerWork + 0x20) = 0;
         obj->inView = 1;
-        state = D_8009B698;
+        state = g_PlayerWork;
         {
             register u16 facing __asm__("v0") = 14;
             obj->dirFlags = facing;
@@ -1308,8 +1308,8 @@ void info2_PlayerDescendLanding(Obj *obj) {
             *(u16 *)(state + 0x2C) = animation;
         }
         info2_UpdateDirAnim(obj);
-        D_8009BCAA = 1;
-        D_8009BCA7 = 1;
+        g_EventLocked = 1;
+        g_InputLocked = 1;
         obj->substate2++;
         if (D_8009C361) {
             effect = Actor_AllocEnemy();
@@ -1323,7 +1323,7 @@ void info2_PlayerDescendLanding(Obj *obj) {
         break;
     case 1:
         Anim_Tick(obj);
-        D_8009B698[8] = 1;
+        g_PlayerWork[8] = 1;
         obj->contactState = 0;
         obj->slopeAngle = 0;
         obj->unkB6 = 0;
@@ -1353,10 +1353,10 @@ void info2_PlayerDescendLanding(Obj *obj) {
         obj->state = 1;
         obj->substate = 0;
         obj->substate2 = 0;
-        D_8009BCA2 = 1;
-        D_8009C618 = 0;
-        D_8009BCAA = 0;
-        D_8009BCA7 = 0;
+        g_GameplayActive = 1;
+        g_PlayerControlMode = 0;
+        g_EventLocked = 0;
+        g_InputLocked = 0;
         break;
     }
 }
@@ -1415,10 +1415,10 @@ void info2_PlayerRectTriggerCheck(Obj *obj) {
         g_GameState.lockMode = 1;
         INFO2_PAD_DIRECTION(obj);
 #else
-        D_8009C618 = 1;
+        g_PlayerControlMode = 1;
         info2_DirFromPad(obj);
 #endif
-        if (D_8009BCA2) {
+        if (g_GameplayActive) {
             u8 step = obj->substate2;
 
             obj->actionId = 0;
@@ -1463,7 +1463,7 @@ void info2_PlayerRectTriggerCheck(Obj *obj) {
         g_GameState.lockMode = 1;
         INFO2_PAD_DIRECTION(obj);
 #else
-        D_8009C618 = 1;
+        g_PlayerControlMode = 1;
         info2_DirFromPad(obj);
 #endif
         info2_PadMove(obj);
@@ -1494,7 +1494,7 @@ void info2_PlayerRectTriggerCheck(Obj *obj) {
         obj->actionId = 0;
         switch (obj->substate2) {
         case 0:
-            *(u16 *)(D_8009B698 + 0x2C) = obj->dirFlags |= 8;
+            *(u16 *)(g_PlayerWork + 0x2C) = obj->dirFlags |= 8;
             info2_UpdateDirAnim(obj);
             obj->substate2++;
 #ifndef VERSION_JP
@@ -1513,7 +1513,7 @@ void info2_PlayerRectTriggerCheck(Obj *obj) {
             obj->substate = 0;
             obj->substate2 = 0;
             obj->substate3 = 0;
-            D_8009BCA2 = 1;
+            g_GameplayActive = 1;
         }
         break;
     }
@@ -1543,7 +1543,7 @@ void info2_PlayerRectTriggerCheck(Obj *obj) {
         }
         y = &g_PlayerY;
         base = rect;
-        x = D_800A53D8[1];
+        x = g_PlayerXRef[1];
         /* A goto loop keeps the small frame. Unsigned deltas reject points below each minimum. */
     check:
         delta = x - rect->left;
@@ -1586,14 +1586,14 @@ void info2_PlayerDispatchMode(Obj *obj) {
             Anim_Tick(obj);
             break;
         }
-        *(u16 *)(D_8009B698 + 0x2C) = obj->dirFlags |= 8;
+        *(u16 *)(g_PlayerWork + 0x2C) = obj->dirFlags |= 8;
         info2_UpdateDirAnim(obj);
 #endif
         break;
     case 1:
         switch (obj->substate2) {
         case 0:
-            *(u16 *)(D_8009B698 + 0x2C) = obj->dirFlags |= 8;
+            *(u16 *)(g_PlayerWork + 0x2C) = obj->dirFlags |= 8;
             info2_UpdateDirAnim(obj);
             obj->contactState = 1;
             obj->substate2++;
@@ -1612,7 +1612,7 @@ void info2_PlayerDispatchMode(Obj *obj) {
         obj->actionId = 0;
         switch (obj->substate2) {
         case 0:
-            *(u16 *)(D_8009B698 + 0x2C) = obj->dirFlags &= 7;
+            *(u16 *)(g_PlayerWork + 0x2C) = obj->dirFlags &= 7;
             info2_UpdateDirAnim(obj);
             obj->contactState = 1;
             obj->substate2++;
@@ -1639,7 +1639,7 @@ void info2_PlayerDispatchMode(Obj *obj) {
         obj->actionId = 0;
         switch (obj->substate2) {
         case 0:
-            *(u16 *)(D_8009B698 + 0x2C) = obj->dirFlags |= 8;
+            *(u16 *)(g_PlayerWork + 0x2C) = obj->dirFlags |= 8;
             info2_UpdateDirAnim(obj);
             obj->substate2++;
 #ifndef VERSION_JP
@@ -1673,7 +1673,7 @@ extern u16 sp_PadPrev;
 extern u8 D_8009EB58[];
 
 /* Player task: save the pad state, apply the fallback preset for variants
-   1 and 2, reset an out-of-range D_8009C618, run the state (0 = setup,
+   1 and 2, reset an out-of-range g_PlayerControlMode, run the state (0 = setup,
    1 = info2_PlayerRectTriggerCheck, 2 = to state 3, 4 = mode dispatcher), publish the
    camera target and restore the pad state. */
 void info2_PlayerTask(Obj *obj) {
@@ -1690,15 +1690,15 @@ void info2_PlayerTask(Obj *obj) {
     released = sp_PadPrev;
 #endif
     if (obj->subtype == 1) {
-        g_Player.clut = D_8007D5BC[4][0];
-        D_800A545C = D_8007D5BC[4][1];
+        g_Player.clut = g_PlayerClutTable[4][0];
+        g_PlayerClut2 = g_PlayerClutTable[4][1];
     }
     if (obj->subtype == 2) {
-        g_Player.clut = D_8007D5BC[4][0];
-        D_800A545C = D_8007D5BC[4][1];
+        g_Player.clut = g_PlayerClutTable[4][0];
+        g_PlayerClut2 = g_PlayerClutTable[4][1];
     }
     {
-        s8 *mode = &D_8009C618;
+        s8 *mode = &g_PlayerControlMode;
 
         if (*mode >= 5) {
             *mode = 0;
@@ -1812,7 +1812,7 @@ void info2_DrawRotatedPortraitParts(Obj *obj) {
     /* Volatile read reloads obj->unk3C for the part pointer calculation. */
     part = (Info2SprPart *)(*(volatile s32 *)&obj->model + frame[1]);
     *count = frame[0];
-    if (((u16 *)(D_8009B698 + 0x28))[sp_CurBufIdx] != *frameIdx) {
+    if (((u16 *)(g_PlayerWork + 0x28))[sp_CurBufIdx] != *frameIdx) {
         Portrait_Load((u8 *)obj);
     }
 
@@ -1834,8 +1834,8 @@ void info2_DrawRotatedPortraitParts(Obj *obj) {
         poly->u3 = poly->u0 + part->w;
         poly->v3 = poly->v0 + part->h;
         *pZero = 0;
-        *(s16 *)(D_8009B698 + 0x18) = *screenX;
-        *(s16 *)(D_8009B698 + 0x1A) = *screenY;
+        *(s16 *)(g_PlayerWork + 0x18) = *screenX;
+        *(s16 *)(g_PlayerWork + 0x1A) = *screenY;
         poly->tpage = obj->tpage;
         if (*count & 2) {
             poly->clut = obj->clut;
@@ -1844,22 +1844,22 @@ void info2_DrawRotatedPortraitParts(Obj *obj) {
         }
         if ((obj->dirFlags & 7) >= 3 && (obj->dirFlags & 7) <= 5) {
             *px = -(*px + part->w);
-            poly->x1 = INFO2_ROT_PROJECT(*screenX, D_8007DB88, -*px, -*py, *back, 192);
+            poly->x1 = INFO2_ROT_PROJECT(*screenX, g_CosTable256, -*px, -*py, *back, 192);
             poly->y1 = INFO2_ROT_PROJECT(*screenY, g_SinTable, -*px, -*py, *back, 192);
-            poly->x0 = INFO2_ROT_PROJECT(*screenX, D_8007DB88, (*px + part->w), -*py, *angle, 64);
+            poly->x0 = INFO2_ROT_PROJECT(*screenX, g_CosTable256, (*px + part->w), -*py, *angle, 64);
             poly->y0 = INFO2_ROT_PROJECT(*screenY, g_SinTable, (*px + part->w), -*py, *angle, 64);
-            poly->x3 = INFO2_ROT_PROJECT(*screenX, D_8007DB88, -*px, (*py + part->h), *back, 64);
+            poly->x3 = INFO2_ROT_PROJECT(*screenX, g_CosTable256, -*px, (*py + part->h), *back, 64);
             poly->y3 = INFO2_ROT_PROJECT(*screenY, g_SinTable, -*px, (*py + part->h), *back, 64);
-            poly->x2 = INFO2_ROT_PROJECT(*screenX, D_8007DB88, (*px + part->w), (*py + part->h), *angle, 192);
+            poly->x2 = INFO2_ROT_PROJECT(*screenX, g_CosTable256, (*px + part->w), (*py + part->h), *angle, 192);
             poly->y2 = INFO2_ROT_PROJECT(*screenY, g_SinTable, (*px + part->w), (*py + part->h), *angle, 192);
         } else {
-            poly->x0 = INFO2_ROT_PROJECT(*screenX, D_8007DB88, -*px, -*py, *back, 192);
+            poly->x0 = INFO2_ROT_PROJECT(*screenX, g_CosTable256, -*px, -*py, *back, 192);
             poly->y0 = INFO2_ROT_PROJECT(*screenY, g_SinTable, -*px, -*py, *back, 192);
-            poly->x1 = INFO2_ROT_PROJECT(*screenX, D_8007DB88, (*px + part->w), -*py, *angle, 64);
+            poly->x1 = INFO2_ROT_PROJECT(*screenX, g_CosTable256, (*px + part->w), -*py, *angle, 64);
             poly->y1 = INFO2_ROT_PROJECT(*screenY, g_SinTable, (*px + part->w), -*py, *angle, 64);
-            poly->x2 = INFO2_ROT_PROJECT(*screenX, D_8007DB88, -*px, (*py + part->h), *back, 64);
+            poly->x2 = INFO2_ROT_PROJECT(*screenX, g_CosTable256, -*px, (*py + part->h), *back, 64);
             poly->y2 = INFO2_ROT_PROJECT(*screenY, g_SinTable, -*px, (*py + part->h), *back, 64);
-            poly->x3 = INFO2_ROT_PROJECT(*screenX, D_8007DB88, (*px + part->w), (*py + part->h), *angle, 192);
+            poly->x3 = INFO2_ROT_PROJECT(*screenX, g_CosTable256, (*px + part->w), (*py + part->h), *angle, 192);
             poly->y3 = INFO2_ROT_PROJECT(*screenY, g_SinTable, (*px + part->w), (*py + part->h), *angle, 192);
         }
         dst = (Info2PolyFT4 *)sp_NextPrim;

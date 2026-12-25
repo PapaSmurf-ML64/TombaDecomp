@@ -10,16 +10,16 @@ void x10_RunDialogs69Restore(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        D_800A539C = 5;
-        D_800A539D = 0;
-        D_800A539E = 0;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
+        g_PlayerState = 5;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
         obj->substate2++;
         break;
     case 1:
 #ifdef VERSION_JP
-        D_8009BCA6 = 1;
+        g_HudHidden = 1;
 #endif
         Audio_InvalidateAndRestart(0x7E, 0);
         obj->timer = 300;
@@ -82,22 +82,22 @@ void x10_RunDialogs69Restore(Obj *obj) {
     case 8:
         {
 #ifdef VERSION_JP
-            D_800A539C = 5;
-            D_800A539D = 0;
-            D_800A539E = 0;
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
+            g_PlayerState = 5;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
             pos = *(SPos *)&obj->x;
             obj->parent = Text_CreateDefault(5, 9, &pos);
             subtype = obj->subtype;
 #else
             SPos *posPtr;
 
-            D_800A539C = 5;
-            D_800A539D = 0;
-            D_800A539E = 0;
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
+            g_PlayerState = 5;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
             pos = *(SPos *)&obj->x;
             /* Keep the address setup across combine so GCC materializes it before both constants. */
             if (obj) {
@@ -123,22 +123,22 @@ void x10_RunDialogs69Restore(Obj *obj) {
             obj->parent->state = 3;
             obj->anim = D_8012E6DC[obj->subtype].anims[0];
             Anim_Step(obj, 0);
-            D_800A539C = 1;
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
-            D_8009BCA6 = 0;
+            g_PlayerState = 1;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
+            g_HudHidden = 0;
             D_800A544A = 0;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             obj->dirFlags = 1;
             obj->onFlaggedCell = 0;
             obj->substate = 0;
             obj->substate2 = 0;
 #else
-            u8 *hp = &D_8009BCD8;
+            u8 *hp = &g_HudHealth;
             obj->parent->state = 3;
-            if (*hp < D_8009BCD9) {
-                s16 max = D_8009BCD9;
+            if (*hp < g_MaxHealth) {
+                s16 max = g_MaxHealth;
                 g_PlayerHealth = max;
                 D_800A5432 = max;
                 *hp = max;
@@ -146,12 +146,12 @@ void x10_RunDialogs69Restore(Obj *obj) {
             }
             obj->anim = D_8012E6DC[obj->subtype].anims[0];
             Anim_Step(obj, 0);
-            D_800A539C = 1;
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
+            g_PlayerState = 1;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
             D_800A544A = 0;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             obj->dirFlags = 1;
             obj->onFlaggedCell = 0;
             obj->substate = 0;
@@ -169,11 +169,11 @@ void x10_RunDialogs1014Handle(Obj *obj) {
     switch (obj->substate2) {
 #ifdef VERSION_JP
     case 0:
-        D_800A539C = 5;
-        D_800A539D = 0;
-        D_800A539E = 0;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
+        g_PlayerState = 5;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
         obj->substate2++;
         break;
 #endif
@@ -194,11 +194,11 @@ void x10_RunDialogs1014Handle(Obj *obj) {
         break;
     case 4:
         if (--obj->timer <= 0) {
-            D_800A539C = 5;
-            D_800A539D = 0;
-            D_800A539E = 0;
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
+            g_PlayerState = 5;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
             pos = *(SPos *)&obj->x;
             obj->parent = Text_CreateDefault(5, 11, &pos);
             obj->anim = D_8012E6DC[obj->subtype].anims[2];
@@ -208,11 +208,11 @@ void x10_RunDialogs1014Handle(Obj *obj) {
         break;
 #ifdef VERSION_JP
     case 5:
-        D_800A539C = 5;
-        D_800A539D = 0;
-        D_800A539E = 0;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
+        g_PlayerState = 5;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
         obj->substate2++;
         break;
 #endif
@@ -254,28 +254,28 @@ void x10_RunDialogs1014Handle(Obj *obj) {
         break;
 #ifdef VERSION_JP
     case 11:
-        D_800A539C = 5;
-        D_800A539D = 0;
-        D_800A539E = 0;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
+        g_PlayerState = 5;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
         obj->substate2++;
         break;
     case 1:
     case 6:
     case 12:
-        D_8009BCA6 = 1;
+        g_HudHidden = 1;
         obj->substate2++;
         break;
 #else
     case 0:
     case 5:
     case 11:
-        D_800A539C = 5;
-        D_800A539D = 0;
-        D_800A539E = 0;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
+        g_PlayerState = 5;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
         obj->substate2++;
         break;
     case 1:
@@ -297,15 +297,15 @@ void x10_RunDialogs1014Handle(Obj *obj) {
             obj->parent->state = 3;
             obj->anim = D_8012E6DC[obj->subtype].anims[0];
             Anim_Step(obj, 0);
-            D_800A539C = 1;
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
+            g_PlayerState = 1;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
 #ifdef VERSION_JP
-            D_8009BCA6 = 0;
+            g_HudHidden = 0;
 #endif
             D_800A544A = 0;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             obj->dirFlags = 1;
             obj->onFlaggedCell = 0;
             obj->substate = 0;
@@ -323,16 +323,16 @@ void x10_SelectDialogSeqProgRecord(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        D_800A539C = 5;
-        D_800A539D = 0;
-        D_800A539E = 0;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
+        g_PlayerState = 5;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
         obj->substate2++;
         break;
     case 1:
 #ifdef VERSION_JP
-        D_8009BCA6 = 1;
+        g_HudHidden = 1;
 #endif
         if (D_8009C1A5 == 0xFF) {
             obj->substate2 = !D_8009C296[1] ? 15 : 18;
@@ -459,15 +459,15 @@ void x10_SelectDialogSeqProgRecord(Obj *obj) {
         }
         break;
     case 30:
-        D_800A539C = 1;
-        D_8009BCA7 = 0;
-        D_8009BCAA = 0;
+        g_PlayerState = 1;
+        g_InputLocked = 0;
+        g_EventLocked = 0;
 #ifdef VERSION_JP
-        D_8009BCA6 = 0;
+        g_HudHidden = 0;
 #endif
         D_800A544A = 0;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         obj->dirFlags = 1;
         obj->onFlaggedCell = 0;
         obj->substate = 0;
@@ -516,7 +516,7 @@ void x10_InitBoundsAnimOffsetLayer(Obj *obj) {
     obj->renderFlags = 0;
     obj->onFlaggedCell = 0;
     obj->dispatchList = flags | 0x80;
-    layer = D_800A53A7;
+    layer = g_PlayerDepth;
     obj->state = state + 1;
     obj->depth = layer + 10;
 }
@@ -564,20 +564,20 @@ void x10_OscPlayersHeightMoveMode(Obj *obj, s32 mode) {
         g_Player.y.w = obj->originY;
         g_Player.y.w += offset * 64;
         if (mode == 3) {
-            *(s32 *)D_800A53D8 += 0x8000;
-            if (D_800A53D8[1] > obj->originX + 64) {
-                D_800A53D8[1] = obj->originX + 64;
+            *(s32 *)g_PlayerXRef += 0x8000;
+            if (g_PlayerXRef[1] > obj->originX + 64) {
+                g_PlayerXRef[1] = obj->originX + 64;
             }
         } else if (mode == 4) {
-            *(s32 *)D_800A53D8 -= 0x10000;
-            if (D_800A53D8[1] < obj->originX - 32) {
-                D_800A53D8[1] = obj->originX - 32;
+            *(s32 *)g_PlayerXRef -= 0x10000;
+            if (g_PlayerXRef[1] < obj->originX - 32) {
+                g_PlayerXRef[1] = obj->originX - 32;
             }
-        } else if (D_800A53D8[1] != obj->originX) {
-            if (D_800A53D8[1] > obj->originX) {
-                *(s32 *)D_800A53D8 -= 0x8000;
+        } else if (g_PlayerXRef[1] != obj->originX) {
+            if (g_PlayerXRef[1] > obj->originX) {
+                *(s32 *)g_PlayerXRef -= 0x8000;
             } else {
-                *(s32 *)D_800A53D8 += 0x8000;
+                *(s32 *)g_PlayerXRef += 0x8000;
             }
         }
     } else {

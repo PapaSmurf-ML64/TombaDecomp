@@ -1,12 +1,12 @@
 #include "common.h"
-extern u8 D_8009BCCE, D_8009C10E, D_8009BCA6;
+extern u8 D_8009BCCE, D_8009C10E, g_HudHidden;
 extern void Camera_ApproachY(u8 *);
 typedef struct { u8 pad[0x6C]; s8 unk6C, unk6D, unk6E, unk6F; } TurnA;
 extern s16 sp_CamRotY;
 extern void Camera_ApproachX(u8 *);
 extern void Camera_AdvanceY(u8 *);
 extern u8 D_800B0B88[];
-extern void (*D_8007C68C[])(u8 *);
+extern void (*g_SceneObjHandlers[])(u8 *);
 
 extern s32 D_8009BCBC;
 extern u8 D_80014C94[], D_80014C8C[];
@@ -29,7 +29,7 @@ void Player_MovementSetup(u8 *o)
 {
     Obj *player;
 
-    if (D_8009BCA7) {
+    if (g_InputLocked) {
         s32 v = *(s32 *)(o + 0x24);
 
         if (v != 0) {
@@ -284,10 +284,10 @@ void Player_MovementDispatch(u8 *o) {
 
     switch ((s8)o[0x6C]) {
     case 0:
-        if (!D_8009BCA2) {
+        if (!g_GameplayActive) {
             break;
         }
-        if (D_8009BCA7) {
+        if (g_InputLocked) {
             o[0x6C] = 6;
             break;
         }
@@ -821,7 +821,7 @@ void Player_MovementDispatch(u8 *o) {
         }
         break;
     case 10:
-        if (!D_8009BCA7) {
+        if (!g_InputLocked) {
             /* The turn direction check reads this flag as a signed halfword. */
             if (!*(s16 *)&sp_FadeTarget ? D_8009BCCC > D_8009BCCD : D_8009BCCC < D_8009BCCD) {
                 o[0x6D] = 1;
@@ -936,14 +936,14 @@ void Camera_UpdateAndClamp(u8 *o) {
             if (!o[0x3D]) Camera_TrackPlayerY(o);
             break;
         }
-        (*(s16 **)(o + 0x38))[1] = D_800A53DC[1];
+        (*(s16 **)(o + 0x38))[1] = g_PlayerZRef[1];
     }
     Player_MovementSetup(o);
     Player_MovementDispatch(o);
     D_1F800286 = -*(s32 *)(o + 0x24) >> 6;
     c = g_Player.active;
     /* As in Camera_TrackAndClampPlayer, keep the player pointer separate from the class load. */
-    pl = (Obj *)((u8 *)&D_800A53D8 - 0x40);
+    pl = (Obj *)((u8 *)&g_PlayerXRef - 0x40);
 #ifdef VERSION_JP
     if (c < 4) {
 #else
@@ -953,7 +953,7 @@ void Camera_UpdateAndClamp(u8 *o) {
         s16 cx;
         s16 *q;
         cx = *(s16 *)(*(u8 **)(o + 0x34) + 2);
-        q = D_800A53D8;
+        q = g_PlayerXRef;
         v = cx - 0x90;
         if (q[1] < v) {
             q[1] = v;
@@ -1062,7 +1062,7 @@ void Player_IdleRecoverStep(u8 *o) {
     Camera_AdvanceY(o);
 }
 
-/* Probably the "near the camera target" check: clears +0x44, decays sp_CamRotY, runs Camera_TrackPlayerX/Camera_TrackPlayerY, then if the object is within range of the camera (sp_CameraX/sp_CameraY) or flagged in +0x44 sets +3 (unless D_8009BCCE == 3 or D_8009C10E == 0xFF) and clears D_8009BCA6/A7/AA. */
+/* Probably the "near the camera target" check: clears +0x44, decays sp_CamRotY, runs Camera_TrackPlayerX/Camera_TrackPlayerY, then if the object is within range of the camera (sp_CameraX/sp_CameraY) or flagged in +0x44 sets +3 (unless D_8009BCCE == 3 or D_8009C10E == 0xFF) and clears g_HudHidden/A7/AA. */
 void Camera_CheckNearTarget(u8 *o) {
     *(u16 *)(o + 0x44) = 0;
     if (sp_CamRotY != 0) {
@@ -1082,9 +1082,9 @@ void Camera_CheckNearTarget(u8 *o) {
             if (D_8009BCCE == 3 || D_8009C10E == 0xFF) {
                 o[3] = 0;
             }
-            D_8009BCA7 = 0;
-            D_8009BCA6 = 0;
-            D_8009BCAA = 0;
+            g_InputLocked = 0;
+            g_HudHidden = 0;
+            g_EventLocked = 0;
         }
     }
 }
@@ -1111,9 +1111,9 @@ void Camera_CheckNearTargetTight(u8 *o) {
             if (D_8009BCCE == 3 || D_8009C10E == 0xFF) {
                 o[3] = 0;
             }
-            D_8009BCA7 = 0;
-            D_8009BCA6 = 0;
-            D_8009BCAA = 0;
+            g_InputLocked = 0;
+            g_HudHidden = 0;
+            g_EventLocked = 0;
         }
     }
 }
@@ -1125,7 +1125,7 @@ void Camera_TrackAndClampPlayer(u8 *o) {
     Camera_TrackPlayerX(o);
     Camera_TrackPlayerY(o);
     c = g_Player.active;
-    pl = (Obj *)((u8 *)&D_800A53D8 - 0x40); /* same as &g_Player; a different symbol stops GCC sharing the lui with the class load */
+    pl = (Obj *)((u8 *)&g_PlayerXRef - 0x40); /* same as &g_Player; a different symbol stops GCC sharing the lui with the class load */
 #ifdef VERSION_JP
     if (c < 4) {
 #else
@@ -1135,7 +1135,7 @@ void Camera_TrackAndClampPlayer(u8 *o) {
         s16 cx;
         s16 *q;
         cx = *(s16 *)(*(u8 **)(o + 0x34) + 2);
-        q = D_800A53D8;
+        q = g_PlayerXRef;
         v = cx - 0x90;
         if (q[1] < v) {
             q[1] = v;
@@ -1189,7 +1189,7 @@ void Area_ApplyTransition(Obj *obj)
 
     if (g_GameState.unk0) {
 #ifdef VERSION_EU
-        D_8009C10A = 0;
+        g_TransitionActive = 0;
 #endif
         Camera_UpdateAndClamp((u8 *)obj);
         return;
@@ -1245,26 +1245,26 @@ void Area_ApplyTransition(Obj *obj)
         }
         break;
     case 1:
-        AREA_RECORD(obj) = &D_8007C54C[g_Stage][g_Area][D_8009BCEA];
+        AREA_RECORD(obj) = &D_8007C54C[g_Stage][g_Area][g_AreaEntry];
         obj->substate3 = 0;
         obj->substate2++;
         *(u16 *)((u8 *)obj + 0x4C) = AREA_RECORD(obj)->x;
         *(u16 *)((u8 *)obj + 0x50) = AREA_RECORD(obj)->y;
-        D_8009C10A = 1;
+        g_TransitionActive = 1;
         ((u8 *)obj)[0x3F] = AREA_RECORD(obj)->mode;
         if (((u8 *)obj)[0x3F] == 2) {
-            D_8009C10A = 0;
+            g_TransitionActive = 0;
             obj->substate2 = 3;
             g_GameState.unk4 = 0;
             g_GameState.unk3D = 3;
         } else if (((u8 *)obj)[0x3F] == 3) {
-            D_8009C10A = 0;
+            g_TransitionActive = 0;
             obj->substate2 = 4;
         }
-        stage = &D_8009C0FC;
+        stage = &g_NextStage;
         *stage = AREA_RECORD(obj)->stage;
-        D_8009C0FE = AREA_RECORD(obj)->area;
-        D_8009C108 = AREA_RECORD(obj)->entry;
+        g_NextArea = AREA_RECORD(obj)->area;
+        g_NextEntry = AREA_RECORD(obj)->entry;
 #ifdef VERSION_JP
         if (D_jp_80071694[*stage] != 0) Seq_PrepareStage(1);
 #else
@@ -1274,7 +1274,7 @@ void Area_ApplyTransition(Obj *obj)
         case 1:
             switch (g_Area) {
             case 2:
-                if (D_8009C0FE == 4) {
+                if (g_NextArea == 4) {
                     player->inView = 1;
                     player->state = 5;
                     player->substate = 10;
@@ -1289,7 +1289,7 @@ void Area_ApplyTransition(Obj *obj)
                 }
                 break;
             case 4:
-                if (D_8009C0FE != 2) {
+                if (g_NextArea != 2) {
                     player->state = 5;
                     player->inView = 0;
                     player->substate = 0x40;
@@ -1492,7 +1492,7 @@ void Camera_UpdateController(u8 *obj) {
         obj[0x3C] = 0;
         obj[0x3D] = 0;
         obj[0x3E] = 0;
-        flags = D_800A53C6;
+        flags = g_PlayerDirFlags;
         obj[3] = 0;
         obj[0x70] = 0;
         obj[0x71] = 0;
@@ -1516,12 +1516,12 @@ void Camera_UpdateController(u8 *obj) {
         }
         if (*(s32 *)&g_Stage == 0x60009) {
             obj[4] = 2;
-            D_8009D6DD = 0;
-            D_8009D6DE = 0;
-            D_8009D6DF = 0;
-            D_8009E3ED = 0;
-            D_8009E3EE = 0;
-            D_8009E3EF = 0;
+            g_BgColorR0 = 0;
+            g_BgColorG0 = 0;
+            g_BgColorB0 = 0;
+            g_BgColorR1 = 0;
+            g_BgColorG1 = 0;
+            g_BgColorB1 = 0;
             break;
         }
         SetGeomScreen(0x220);
@@ -1598,10 +1598,10 @@ void Camera_UpdateController(u8 *obj) {
 }
 
 
-/* Scaled table lookup of D_800A38DC (8.8 fixed, wrapped by 360); result
+/* Scaled table lookup of g_CamScrollMode (8.8 fixed, wrapped by 360); result
    *567/4096, biased by -20 when positive, +20 otherwise. */
 s32 Math_CameraAngleBias(void) {
-    s32 t = D_800A38DC;
+    s32 t = g_CamScrollMode;
     s32 v = g_SinTable[(t >> 8) / 360] * 567 >> 12;
     if (t > 0) {
         v -= 20;
@@ -1611,8 +1611,8 @@ s32 Math_CameraAngleBias(void) {
     return (s16)v;
 }
 
-/* Table lookup g_SinTable[(D_800A38DC >> 8) / 360] scaled by 1027/4096 (probably a sine/angle table). */
+/* Table lookup g_SinTable[(g_CamScrollMode >> 8) / 360] scaled by 1027/4096 (probably a sine/angle table). */
 s32 Math_CameraAngleSin(void) {
-    return (g_SinTable[(D_800A38DC >> 8) / 360] * 1027) >> 12;
+    return (g_SinTable[(g_CamScrollMode >> 8) / 360] * 1027) >> 12;
 }
 

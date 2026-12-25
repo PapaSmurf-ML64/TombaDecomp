@@ -7,7 +7,7 @@ void x18_AreaExits(Obj *obj) {
 
     switch (state) {
     case 0:
-        if (D_8009BCA2) {
+        if (g_GameplayActive) {
             obj->substate = state + 1;
         }
         ((Fix32 *)obj->originZ)->h.i = 0;
@@ -208,7 +208,7 @@ void x18_RotObjInRangeReset(Obj *obj) {
         }
         break;
     case 4:
-        if (D_8009BCA2) {
+        if (g_GameplayActive) {
             obj->substate2 = 0;
         }
         break;

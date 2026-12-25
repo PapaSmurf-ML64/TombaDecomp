@@ -24,11 +24,11 @@ void x01_SelectMsgFacingReleasePlayer(Obj *obj) {
             register s32 facing asm("v0");
 
             obj->substate2++;
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
-            D_800A539C = 5;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
+            g_PlayerState = 5;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             do {
                 facing = obj->health;
             } while (0);
@@ -50,11 +50,11 @@ void x01_SelectMsgFacingReleasePlayer(Obj *obj) {
         Anim_Tick(obj);
         if (obj->parent->state == state) {
             obj->parent->state = 3;
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
-            D_800A539C = 1;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             /* Read the saved facing before restoring the pose. */
             do {
                 u16 restore = obj->health;
@@ -142,7 +142,7 @@ void x01_ActivateTriggerTargetCouldSpawned(Obj *obj);
 void x01_SpawnTargetAreaTriggerProg(X01Trigger *trigger) {
     Obj *obj;
 
-    if (D_8009C11A < 2 && !(D_8009BCEC & 0x100)) {
+    if (D_8009C11A < 2 && !(g_AbilityFlags & 0x100)) {
         obj = Actor_AllocEnemy();
         if (obj) {
             obj->active = 1;
@@ -173,30 +173,30 @@ s32 x01_ArmAreaEventPlayerNear(X01Trigger *trigger) {
     if (mode >= 2) {
         return 0;
     }
-    if (D_8009BCEC & 0x100) {
+    if (g_AbilityFlags & 0x100) {
         goto done;
     }
 #ifdef VERSION_JP
-    if (D_800A5401 == 0) {
+    if (g_PlayerHitFlag == 0) {
         goto done;
     }
 #else
-    phase = D_800A539C;
-    if (phase != 1 || D_800A5401 == 0) {
+    phase = g_PlayerState;
+    if (phase != 1 || g_PlayerHitFlag == 0) {
         goto done;
     }
 #endif
     if ((u16)(g_PlayerY + 1290) >= 16) {
         goto done;
     }
-    if ((u16)(D_800A53D8[1] - target->xRef->h.i + 48) >= 96) {
+    if ((u16)(g_PlayerXRef[1] - target->xRef->h.i + 48) >= 96) {
         goto done;
     }
     if (trigger->armed) {
         success = 1;
     } else {
 #ifndef VERSION_JP
-        if (D_8009C618 != phase) {
+        if (g_PlayerControlMode != phase) {
             goto done;
         }
 #endif
@@ -204,8 +204,8 @@ s32 x01_ArmAreaEventPlayerNear(X01Trigger *trigger) {
         if (pressed & X01_TALK_BTN) {
             success = 1;
             trigger->armed = 1;
-            D_8009BCAA = 1;
-            D_800A5458 = 1;
+            g_EventLocked = 1;
+            g_PlayerStatusFlags = 1;
         }
     }
 done:
@@ -232,11 +232,11 @@ void x01_ShowMsgStageLaunchTarget(X01Trigger *trigger) {
 
     switch (obj->substate) {
     case 0:
-        D_8009BCA7 = 1;
-        D_8009BCA6 = 1;
-        D_8009BCAA = 1;
+        g_InputLocked = 1;
+        g_HudHidden = 1;
+        g_EventLocked = 1;
         /* Recover the player base from its animation field at offset 0x24. */
-        animation = &D_800A53BC;
+        animation = &g_PlayerAnim;
         *animation = (s16 *)D_800108A8;
         Anim_ReloadCountdown((Obj *)((u8 *)animation - 0x24));
         target->substate = 1;
@@ -262,32 +262,32 @@ void x01_ShowMsgStageLaunchTarget(X01Trigger *trigger) {
                 *progress = 1;
                 obj->substate = 0;
                 obj->substate2 = 0;
-                D_800A539C = 1;
-                D_800A539D = 0;
-                D_800A539E = 0;
+                g_PlayerState = 1;
+                g_PlayerSubstate = 0;
+                g_PlayerSubstate2 = 0;
                 target->substate = 0;
                 target->substate2 = 1;
                 target->dirFlags = target->brightness;
                 trigger->armed = 0;
 #ifndef VERSION_JP
-                ((Obj *)D_8009B698)->dirFlags = 0xFFFF;
+                ((Obj *)g_PlayerWork)->dirFlags = 0xFFFF;
 #endif
                 goto release;
             case 1:
                 message->state = 3;
-                D_800A53C6 = 0;
-                D_800A539C = 1;
-                D_800A539D = 0;
-                D_800A539E = 0;
+                g_PlayerDirFlags = 0;
+                g_PlayerState = 1;
+                g_PlayerSubstate = 0;
+                g_PlayerSubstate2 = 0;
                 obj->substate = 2;
                 obj->substate2 = 0;
 #ifndef VERSION_JP
-                ((Obj *)D_8009B698)->dirFlags = 0xFFFF;
+                ((Obj *)g_PlayerWork)->dirFlags = 0xFFFF;
 #endif
                 *progress = 2;
                 /* Keep the trigger write before clearing the player flag. */
                 *(volatile u16 *)&trigger->armed = 1;
-                D_800A5458 = 0;
+                g_PlayerStatusFlags = 0;
                 break;
             }
         }
@@ -301,7 +301,7 @@ void x01_ShowMsgStageLaunchTarget(X01Trigger *trigger) {
             target->hitFlag = 0;
             target->velY2 = -768;
             *(volatile s16 *)&target->velY = 0;
-            *(volatile s16 *)&target->velX = (D_800A53D8[1] - target->xRef->h.i) * 8;
+            *(volatile s16 *)&target->velX = (g_PlayerXRef[1] - target->xRef->h.i) * 8;
             target->velY = (g_PlayerY - target->y.h.i) * 8;
             obj->substate2 = 1;
             break;
@@ -315,9 +315,9 @@ void x01_ShowMsgStageLaunchTarget(X01Trigger *trigger) {
             messageId = 19;
             if (!--obj->clut) {
 #ifdef VERSION_JP
-                D_800A539C = 1;
-                D_800A539D = 0;
-                D_800A539E = 0;
+                g_PlayerState = 1;
+                g_PlayerSubstate = 0;
+                g_PlayerSubstate2 = 0;
                 target->hitFlag = 0;
                 target->velX = 0;
                 target->velY = 0;
@@ -339,10 +339,10 @@ void x01_ShowMsgStageLaunchTarget(X01Trigger *trigger) {
                     register s32 value asm("v0");
 
                     value = 1;
-                    D_800A539C = value;
-                    D_800A539D = 0;
-                    D_800A539E = 0;
-                    linked = (Obj *)D_8009B698;
+                    g_PlayerState = value;
+                    g_PlayerSubstate = 0;
+                    g_PlayerSubstate2 = 0;
+                    linked = (Obj *)g_PlayerWork;
                     value = 0xFFFF;
                     linked->dirFlags = value;
                     value = 3;
@@ -358,17 +358,17 @@ void x01_ShowMsgStageLaunchTarget(X01Trigger *trigger) {
                     obj->substate = 0;
                     obj->substate2 = 0;
                 }
-                flags = &D_8009BCEC;
+                flags = &g_AbilityFlags;
                 old = *flags;
                 D_8009C11A = 2;
                 *flags = old | 0x100;
 #endif
                 Text_AllocObject(messageId, 2);
             release:
-                D_8009BCA6 = 0;
-                D_8009BCAA = 0;
-                D_800A5458 = 0;
-                D_8009BCA7 = 0;
+                g_HudHidden = 0;
+                g_EventLocked = 0;
+                g_PlayerStatusFlags = 0;
+                g_InputLocked = 0;
             }
             break;
         case 2:
@@ -377,9 +377,9 @@ void x01_ShowMsgStageLaunchTarget(X01Trigger *trigger) {
             target->velY2 += 48;
             if (!--obj->clut) {
 #ifdef VERSION_JP
-                D_800A539C = 1;
-                D_800A539D = 0;
-                D_800A539E = 0;
+                g_PlayerState = 1;
+                g_PlayerSubstate = 0;
+                g_PlayerSubstate2 = 0;
                 target->hitFlag = 0;
                 target->velX = 0;
                 target->velY = 0;
@@ -392,10 +392,10 @@ void x01_ShowMsgStageLaunchTarget(X01Trigger *trigger) {
                 obj->substate = 0;
                 obj->substate2 = 0;
                 D_8009C11A = 2;
-                D_8009BCAA = 0;
-                D_800A5458 = 0;
-                D_8009BCA7 = 0;
-                D_8009BCA6 = 0;
+                g_EventLocked = 0;
+                g_PlayerStatusFlags = 0;
+                g_InputLocked = 0;
+                g_HudHidden = 0;
                 *(u32 *)((u8 *)&g_GameState + 0x4C) |= 0x100;
 #else
                 {
@@ -405,10 +405,10 @@ void x01_ShowMsgStageLaunchTarget(X01Trigger *trigger) {
                     register s32 value asm("v0");
 
                     value = 1;
-                    D_800A539C = value;
-                    D_800A539D = 0;
-                    D_800A539E = 0;
-                    linked = (Obj *)D_8009B698;
+                    g_PlayerState = value;
+                    g_PlayerSubstate = 0;
+                    g_PlayerSubstate2 = 0;
+                    linked = (Obj *)g_PlayerWork;
                     value = 0xFFFF;
                     linked->dirFlags = value;
                     value = 3;
@@ -424,13 +424,13 @@ void x01_ShowMsgStageLaunchTarget(X01Trigger *trigger) {
                     obj->substate = 0;
                     obj->substate2 = 0;
                 }
-                flags = &D_8009BCEC;
+                flags = &g_AbilityFlags;
                 old = *flags;
                 D_8009C11A = 2;
-                D_8009BCAA = 0;
-                D_800A5458 = 0;
-                D_8009BCA7 = 0;
-                D_8009BCA6 = 0;
+                g_EventLocked = 0;
+                g_PlayerStatusFlags = 0;
+                g_InputLocked = 0;
+                g_HudHidden = 0;
                 *flags = old | 0x100;
 #endif
             }
@@ -498,7 +498,7 @@ s32 x01_EnableAreaEventPlayerIn(Obj *obj) {
     if (mode >= 4) {
         goto done;
     }
-    if (D_800A5401 == 0 || (u32)((u16)D_800A53D8[1] - 2733) >= 64 || g_PlayerY < -271) {
+    if (g_PlayerHitFlag == 0 || (u32)((u16)g_PlayerXRef[1] - 2733) >= 64 || g_PlayerY < -271) {
         goto done;
     }
     if (obj->animTimer != 0) {
@@ -506,13 +506,13 @@ s32 x01_EnableAreaEventPlayerIn(Obj *obj) {
         goto done;
     }
 #ifndef VERSION_JP
-    if (D_8009C618 == 1) {
+    if (g_PlayerControlMode == 1) {
 #endif
         pressed = sp_PadPressed;
         if (pressed & X01_TALK_BTN) {
             success = 1;
-            D_8009BCAA = 1;
-            D_800A5458 = 1;
+            g_EventLocked = 1;
+            g_PlayerStatusFlags = 1;
             obj->animTimer = 1;
         }
 #ifndef VERSION_JP
@@ -532,7 +532,7 @@ void x01_FaceTargetMsgModeOpen(Obj *obj) {
 
     switch (state) {
     case 0:
-        animation = &D_800A53BC;
+        animation = &g_PlayerAnim;
         *animation = (s16 *)D_800108A8;
         Anim_ReloadCountdown((Obj *)((u8 *)animation - 0x24));
         switch (D_8009C213) {
@@ -550,18 +550,18 @@ void x01_FaceTargetMsgModeOpen(Obj *obj) {
         }
         /* Read both coordinates before changing the player state. */
         do {
-            playerX = D_800A53D8[1];
+            playerX = g_PlayerXRef[1];
             targetX = target->xRef->h.i;
         } while (0);
         do {
-            D_800A539C = 1;
-            D_800A539D = 0;
-            D_800A539E = 0;
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
-            D_8009BCA6 = 1;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
+            g_HudHidden = 1;
         } while (0);
-        D_800A53C6 = targetX < playerX;
+        g_PlayerDirFlags = targetX < playerX;
         obj->substate++;
         break;
     case 1:
@@ -574,14 +574,14 @@ void x01_FaceTargetMsgModeOpen(Obj *obj) {
                 message->state = 3;
                 obj->substate = 0;
                 obj->substate2 = 0;
-                D_800A539C = 1;
-                D_800A539D = 0;
-                D_800A539E = 0;
+                g_PlayerState = 1;
+                g_PlayerSubstate = 0;
+                g_PlayerSubstate2 = 0;
                 obj->animTimer = 0;
-                D_8009BCA7 = 0;
-                D_8009BCA6 = 0;
-                D_8009BCAA = 0;
-                D_800A5458 = 0;
+                g_InputLocked = 0;
+                g_HudHidden = 0;
+                g_EventLocked = 0;
+                g_PlayerStatusFlags = 0;
             }
         }
         break;
@@ -669,7 +669,7 @@ s16 x01_CheckProgSpecificTriggerLatch(Obj *obj) {
     case 1:
         switch (D_8009C246) {
         case 0:
-            if (D_800A53D8[1] >= 411) {
+            if (g_PlayerXRef[1] >= 411) {
                 success = 1;
             }
             break;
@@ -682,20 +682,20 @@ s16 x01_CheckProgSpecificTriggerLatch(Obj *obj) {
         }
         break;
     case 2:
-        if (D_800A5401 && (u16)(D_800A53D8[1] - target->xRef->h.i + 32) < 64 &&
+        if (g_PlayerHitFlag && (u16)(g_PlayerXRef[1] - target->xRef->h.i + 32) < 64 &&
             (u16)(g_PlayerY + 1748) < 4) {
             if (trigger->armed) {
                 success = 1;
 #ifdef VERSION_JP
             } else {
 #else
-            } else if (D_8009C618 == 1) {
+            } else if (g_PlayerControlMode == 1) {
 #endif
                 pressed = sp_PadPressed;
                 if (pressed & X01_TALK_BTN) {
                     success = 1;
-                    D_8009BCAA = 1;
-                    D_800A5458 = 1;
+                    g_EventLocked = 1;
+                    g_PlayerStatusFlags = 1;
                     trigger->armed = 1;
                 }
             }
@@ -703,24 +703,24 @@ s16 x01_CheckProgSpecificTriggerLatch(Obj *obj) {
         break;
     case 3:
 #ifdef VERSION_JP
-        if (D_800A5401 &&
-            (u16)(D_800A53D8[1] - target->xRef->h.i + 32) < 64 && g_PlayerY >= -380) {
+        if (g_PlayerHitFlag &&
+            (u16)(g_PlayerXRef[1] - target->xRef->h.i + 32) < 64 && g_PlayerY >= -380) {
             if (trigger->armed) {
                 success = 1;
             } else {
 #else
-        if (D_800A539C == 1 && D_800A5401 &&
-            (u16)(D_800A53D8[1] - target->xRef->h.i + 32) < 64 && g_PlayerY >= -380) {
+        if (g_PlayerState == 1 && g_PlayerHitFlag &&
+            (u16)(g_PlayerXRef[1] - target->xRef->h.i + 32) < 64 && g_PlayerY >= -380) {
             if (trigger->armed) {
                 success = 1;
-            } else if (D_8009C618 == 1) {
+            } else if (g_PlayerControlMode == 1) {
 #endif
                 pressed = sp_PadPressed;
                 if (pressed & X01_TALK_BTN) {
                     success = 1;
-                    D_8009BCAA = 1;
-                    D_800A5458 = 1;
-                    D_8009BCA7 = 1;
+                    g_EventLocked = 1;
+                    g_PlayerStatusFlags = 1;
+                    g_InputLocked = 1;
                     trigger->armed = 1;
                 }
             }
@@ -740,13 +740,13 @@ void x01_MovePlayerEventPosWait(Obj *obj) {
 
     switch (obj->substate) {
     case 0:
-        D_8009BCAA = 1;
-        D_8009BCA7 = 1;
+        g_EventLocked = 1;
+        g_InputLocked = 1;
         /* Set facing before switching the player state. */
         *(volatile u16 *)&g_Player.dirFlags = 0;
-        D_800A539C = 5;
-        D_800A539D = 100;
-        D_800A539E = 0;
+        g_PlayerState = 5;
+        g_PlayerSubstate = 100;
+        g_PlayerSubstate2 = 0;
         common_StartAnimAtFrame(&g_Player, 2, 0);
         obj->substate++;
         /* fall through */
@@ -767,15 +767,15 @@ void x01_MovePlayerEventPosWait(Obj *obj) {
         message = g_Player.parent;
         if (message->state == 2) {
             message->state = 3;
-            D_8009BCA2 = 1;
-            D_8009BCA7 = 0;
-            D_8009BCA6 = 0;
-            D_8009BCAA = 0;
+            g_GameplayActive = 1;
+            g_InputLocked = 0;
+            g_HudHidden = 0;
+            g_EventLocked = 0;
             D_8009C246 = 1;
-            D_800A5458 = 0;
-            D_800A539C = 1;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_PlayerStatusFlags = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             target->subtype = 1;
             obj->substate = 0;
             obj->substate2 = 0;
@@ -798,18 +798,18 @@ void x01_RunOneTwoConversationsRestore(Obj *obj) {
         break;
     case 1:
 #ifdef VERSION_JP
-        if (D_800A5401 && (u16)(g_PlayerY + 1750) < 6) {
+        if (g_PlayerHitFlag && (u16)(g_PlayerY + 1750) < 6) {
             progress = &D_8009C247;
             if (!*progress) {
                 g_Player.active = 1;
-                D_800A53C6 = 1;
-                D_800A539C = 5;
-                D_800A539D = 0;
-                D_800A539E = 0;
+                g_PlayerDirFlags = 1;
+                g_PlayerState = 5;
+                g_PlayerSubstate = 0;
+                g_PlayerSubstate2 = 0;
                 D_800A5436 = 0;
                 D_800A5442 = 0;
                 D_800A543A = 0;
-                D_800A5458 = 0;
+                g_PlayerStatusFlags = 0;
                 if (target->substate != 5) {
                     target->substate = 5;
                     target->substate2 = 0;
@@ -818,27 +818,27 @@ void x01_RunOneTwoConversationsRestore(Obj *obj) {
                 obj->substate++;
             } else if (*progress == 254) {
                 g_Player.active = 1;
-                D_800A53C6 = 1;
-                D_800A539C = 5;
-                D_800A539D = 0;
-                D_800A539E = 0;
+                g_PlayerDirFlags = 1;
+                g_PlayerState = 5;
+                g_PlayerSubstate = 0;
+                g_PlayerSubstate2 = 0;
                 D_800A5436 = 0;
                 D_800A5442 = 0;
                 D_800A543A = 0;
 #else
-        phase = &D_800A539C;
-        if (*phase == 1 && D_800A5401 && (u16)(g_PlayerY + 1750) < 6) {
+        phase = &g_PlayerState;
+        if (*phase == 1 && g_PlayerHitFlag && (u16)(g_PlayerY + 1750) < 6) {
             progress = &D_8009C247;
             if (!*progress) {
                 g_Player.active = 1;
-                D_800A53C6 = 1;
+                g_PlayerDirFlags = 1;
                 *phase = 5;
-                D_800A539D = 0;
-                D_800A539E = 0;
+                g_PlayerSubstate = 0;
+                g_PlayerSubstate2 = 0;
                 D_800A5436 = 0;
                 D_800A5442 = 0;
                 D_800A543A = 0;
-                D_800A5458 = 0;
+                g_PlayerStatusFlags = 0;
                 if (target->substate != 5) {
                     target->substate = 5;
                     target->substate2 = 0;
@@ -847,15 +847,15 @@ void x01_RunOneTwoConversationsRestore(Obj *obj) {
                 obj->substate++;
             } else if (*progress == 254) {
                 g_Player.active = 1;
-                D_800A53C6 = 1;
+                g_PlayerDirFlags = 1;
                 *phase = 5;
-                D_800A539D = 0;
-                D_800A539E = 0;
+                g_PlayerSubstate = 0;
+                g_PlayerSubstate2 = 0;
                 D_800A5436 = 0;
                 D_800A5442 = 0;
                 D_800A543A = 0;
 #endif
-                D_800A5458 = 0;
+                g_PlayerStatusFlags = 0;
                 if (target->substate != 5) {
                     target->substate = 5;
                     target->substate2 = 0;
@@ -929,13 +929,13 @@ void x01_RunOneTwoConversationsRestore(Obj *obj) {
     case 6:
         if (--obj->clut <= 0) {
             result = &D_8009C247;
-            D_8009BCA7 = 0;
-            D_8009BCA6 = 0;
-            D_8009BCAA = 0;
-            D_800A5458 = 0;
-            D_800A539C = 1;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_InputLocked = 0;
+            g_HudHidden = 0;
+            g_EventLocked = 0;
+            g_PlayerStatusFlags = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             ((X01Trigger *)obj)->armed = 0;
             switch (*result) {
             case 254:
@@ -962,21 +962,21 @@ void x01_TurnPlayerTargetTowardShow(Obj *obj) {
 
     switch (obj->substate) {
     case 0:
-        D_8009BCA7 = 1;
-        D_8009BCA6 = 1;
-        D_8009BCAA = 1;
+        g_InputLocked = 1;
+        g_HudHidden = 1;
+        g_EventLocked = 1;
         g_Player.anim = D_800108A8;
         Anim_ReloadCountdown(&g_Player);
-        D_800A53C6 = 0;
+        g_PlayerDirFlags = 0;
         target->state = 1;
         target->substate = 0;
         target->substate2 = 0;
-        D_800A539C = 5;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerState = 5;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         g_Player.parent = Text_CreateAtPos(2, 30, 128, 108);
-        g_Player.dirFlags = D_800A53D8[1] > target->xRef->h.i;
-        target->dirFlags = D_800A53D8[1] < target->xRef->h.i;
+        g_Player.dirFlags = g_PlayerXRef[1] > target->xRef->h.i;
+        target->dirFlags = g_PlayerXRef[1] < target->xRef->h.i;
         obj->substate++;
         /* fall through */
     case 1:
@@ -992,9 +992,9 @@ void x01_TurnPlayerTargetTowardShow(Obj *obj) {
             D_8009C1C1 = 1;
             D_8009C246 = 0;
             D_8009C247 = 0;
-            D_8009C0FC = g_Stage;
-            D_8009C0FE = g_Area;
-            D_8009C108 = 0;
+            g_NextStage = g_Stage;
+            g_NextArea = g_Area;
+            g_NextEntry = 0;
             sp_CurThread->exitRequest = 7;
             sp_CurThread->step = 0;
         }
@@ -1009,13 +1009,13 @@ void x01_ShowEventMsgReturnCtrl(Obj *obj) {
 
     switch (obj->substate) {
     case 0:
-        D_8009BCA7 = 1;
-        D_8009BCA6 = 1;
-        D_8009BCAA = 1;
+        g_InputLocked = 1;
+        g_HudHidden = 1;
+        g_EventLocked = 1;
         g_Player.anim = D_800108A8;
         Anim_ReloadCountdown(&g_Player);
         target->dirFlags = 0;
-        D_800A53C6 = 0;
+        g_PlayerDirFlags = 0;
         g_Player.parent = Text_CreateAtPos(2, 25, 128, 108);
         common_StartAnimAtFrame(&g_Player, 0, 0);
         obj->substate++;
@@ -1024,15 +1024,15 @@ void x01_ShowEventMsgReturnCtrl(Obj *obj) {
         message = g_Player.parent;
         if (message->state == 2) {
             message->state = 3;
-            D_8009BCA7 = 0;
-            D_8009BCA6 = 0;
-            D_8009BCAA = 0;
+            g_InputLocked = 0;
+            g_HudHidden = 0;
+            g_EventLocked = 0;
             D_8009C1C1 = 1;
             D_8009C246 = 1;
-            D_800A5458 = 0;
-            D_800A539C = 1;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_PlayerStatusFlags = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             target->subtype = 1;
             target->substate = 1;
             target->substate2 = 0;
@@ -1208,11 +1208,11 @@ void x01_ShakeTargetRaisePlayerPartner(Obj *obj) {
             D_8009C24A = 0;
         }
         if (D_8009C1BE == 2) {
-            D_8009BCA7 = 1;
-            D_8009BCA6 = 1;
-            D_8009BCAA = 1;
+            g_InputLocked = 1;
+            g_HudHidden = 1;
+            g_EventLocked = 1;
             /* The animation field at player offset 0x24 supplies the base for both accesses. */
-            animation = &D_800A53BC;
+            animation = &g_PlayerAnim;
             *animation = (s16 *)D_800108A8;
             Anim_ReloadCountdown((Obj *)((u8 *)animation - 0x24));
             lift->x = target->xRef->w;
@@ -1232,7 +1232,7 @@ void x01_ShakeTargetRaisePlayerPartner(Obj *obj) {
             target->y.w = lift->y;
             /* Clear the vertical speed before loading the player position. */
             *(volatile s32 *)&lift->y = 0;
-            dx = D_800A53D8[1] - target->xRef->h.i;
+            dx = g_PlayerXRef[1] - target->xRef->h.i;
             partner = D_8009E654;
             /* Keep the partner lookup ahead of the player offset stores. */
             *(volatile s16 *)&lift->playerX = dx;
@@ -1253,7 +1253,7 @@ void x01_ShakeTargetRaisePlayerPartner(Obj *obj) {
         lift->timer = (lift->timer + 2) & 255;
         target->xRef->w = lift->x + Math_SinScale(lift->timer, 64) * 256;
         target->y.w += lift->y * 256;
-        D_800A53D8[1] = target->xRef->h.i + lift->playerX;
+        g_PlayerXRef[1] = target->xRef->h.i + lift->playerX;
         g_PlayerY = target->y.h.i + lift->playerY;
         partner = D_8009E654;
         /* Reload the target position pointer after moving the player. */
@@ -1268,9 +1268,9 @@ void x01_ShakeTargetRaisePlayerPartner(Obj *obj) {
         break;
     case 5:
         if (g_GameState.unk3D == 1) {
-            D_8009C0FC = 19;
-            D_8009C0FE = 2;
-            D_8009C108 = 1;
+            g_NextStage = 19;
+            g_NextArea = 2;
+            g_NextEntry = 1;
             sp_CurThread->exitRequest = 7;
             sp_CurThread->step = 0;
             lift->phase++;
@@ -1292,7 +1292,7 @@ void x01_InitFirstInputTriggerRun(X01Trigger *trigger) {
         {
             Obj *obj;
 
-            if (D_8009C11A < 2 && !(D_8009BCEC & 0x100)) {
+            if (D_8009C11A < 2 && !(g_AbilityFlags & 0x100)) {
                 obj = Actor_AllocEnemy();
                 if (obj) {
                     obj->active = 1;
@@ -1324,16 +1324,16 @@ void x01_InitFirstInputTriggerRun(X01Trigger *trigger) {
                 result = 0;
                 goto check;
             }
-            if (D_8009BCEC & 0x100) {
+            if (g_AbilityFlags & 0x100) {
                 goto done;
             }
-            if (D_800A5401 == 0) {
+            if (g_PlayerHitFlag == 0) {
                 goto done;
             }
             if ((u16)(g_PlayerY + 1290) >= 16) {
                 goto done;
             }
-            if ((u16)(D_800A53D8[1] - target->xRef->h.i + 48) >= 96) {
+            if ((u16)(g_PlayerXRef[1] - target->xRef->h.i + 48) >= 96) {
                 goto done;
             }
             if (trigger->armed) {
@@ -1343,8 +1343,8 @@ void x01_InitFirstInputTriggerRun(X01Trigger *trigger) {
                 if (pressed & X01_TALK_BTN) {
                     success = 1;
                     trigger->armed = 1;
-                    D_8009BCAA = 1;
-                    D_800A5458 = 1;
+                    g_EventLocked = 1;
+                    g_PlayerStatusFlags = 1;
                 }
             }
         done:
@@ -1388,7 +1388,7 @@ void x01_InitSecondInputTriggerRun(Obj *obj) {
             if (mode >= 4) {
                 goto done;
             }
-            if (D_800A5401 == 0 || (u32)((u16)D_800A53D8[1] - 2733) >= 64 || g_PlayerY < -271) {
+            if (g_PlayerHitFlag == 0 || (u32)((u16)g_PlayerXRef[1] - 2733) >= 64 || g_PlayerY < -271) {
                 goto done;
             }
             if (obj->animTimer != 0) {
@@ -1396,13 +1396,13 @@ void x01_InitSecondInputTriggerRun(Obj *obj) {
                 goto done;
             }
 #ifndef VERSION_JP
-            if (D_8009C618 == 1) {
+            if (g_PlayerControlMode == 1) {
 #endif
                 pressed = sp_PadPressed;
                 if (pressed & X01_TALK_BTN) {
                     success = 1;
-                    D_8009BCAA = 1;
-                    D_800A5458 = 1;
+                    g_EventLocked = 1;
+                    g_PlayerStatusFlags = 1;
                     obj->animTimer = 1;
                 }
 #ifndef VERSION_JP

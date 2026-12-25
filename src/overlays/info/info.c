@@ -175,38 +175,38 @@ void info_SpriteSubstateUpdate(Obj *obj) {
 extern u8 D_800118F0[];
 extern void *D_80010814;
 extern s32 D_1F8002F0[];
-extern u8 D_8009C213, D_8009BCD8;
+extern u8 D_8009C213, g_HudHealth;
 void info_SpawnChild19(Obj *obj, u8 type);
 void info_SpawnChild19Sub3(Obj *obj);
 
-/* Probably: player setup, as func_800E8358 in info3. Point D_8009B698 at
+/* Probably: player setup, as func_800E8358 in info3. Point g_PlayerWork at
    the state block after the object, reset it, pick the variant from progress
    flags, set the default animation and enter state 1 with substate 0x63
-   (state 4, substate 5 when D_8009C618 is 3; raised by 8 when it is 4). */
+   (state 4, substate 5 when g_PlayerControlMode is 3; raised by 8 when it is 4). */
 void info_PlayerInitFromMode(Obj *obj) {
     u8 *state;
     u8 *p;
     u8 unused[8]; /* Preserve the original stack frame. */
 
 #ifdef VERSION_JP
-    D_8009B698 = (u8 *)obj + 0xE8;
+    g_PlayerWork = (u8 *)obj + 0xE8;
 #else
-    D_8009B698 = (u8 *)obj + 0xF8;
+    g_PlayerWork = (u8 *)obj + 0xF8;
 #endif
     if (obj->substate == 0) {
         obj->anim = D_800118F0;
         Anim_ReloadCountdown(obj);
-        state = D_8009B698;
+        state = g_PlayerWork;
 #ifndef VERSION_EU
         if (GetGraphType() == 1 || GetGraphType() == 2) {
         }
 #endif
         *(s16 *)(state + 0x14) = 0;
         *(s16 *)((u8 *)obj + 0x1E) = 0;
-        ((ObjViewC2 *)&g_Player)->unkC2 = D_8009C61B;
-        g_Player.clut = D_8007D5BC[D_8009BCF8][0];
-        ((ObjViewC2 *)&g_Player)->unkC4 = D_8007D5BE[D_8009C61B][0];
-        p = D_8009B698;
+        ((ObjViewC2 *)&g_Player)->unkC2 = g_EquippedPants;
+        g_Player.clut = g_PlayerClutTable[g_PlayerOutfit][0];
+        ((ObjViewC2 *)&g_Player)->unkC4 = D_8007D5BE[g_EquippedPants][0];
+        p = g_PlayerWork;
         *(u16 *)(p + 0x28) = 0xFFFF;
         *(u16 *)(p + 0x2A) = 0xFFFF;
         *(u16 *)(p + 0x2E) = 0xFFFF;
@@ -239,7 +239,7 @@ void info_PlayerInitFromMode(Obj *obj) {
             obj->subtype = 2;
         }
 #endif
-        obj->unk9A = D_8009BCD8;
+        obj->unk9A = g_HudHealth;
         obj->health = g_GameState.unk38;
         obj->depth = -8;
         obj->model = D_1F8002F0[0];
@@ -249,11 +249,11 @@ void info_PlayerInitFromMode(Obj *obj) {
         if (D_8009C213 == 3) {
             info_SpawnChild19Sub3(obj);
         }
-        D_800A5403 = 0;
+        g_PlayerBrightness = 0;
         obj->state = 1;
         obj->substate = 0x63;
         obj->substate2 = 0;
-        switch (D_8009C618) {
+        switch (g_PlayerControlMode) {
         case 4:
             (*(s16 **)((u8 *)obj + 0x40))[1] += 8;
             obj->y.h.i += 8;
@@ -314,41 +314,41 @@ void info_PlayerIdleAnimStep(Obj *obj) {
     case 1:
     case 5:
         if ((rand() & 0x3F) == 0) {
-            *(u16 *)(D_8009B698 + 0x2C) = 0x5A;
-            if (*(u16 *)(D_8009B698 + 0x2E) != 0x5A) {
+            *(u16 *)(g_PlayerWork + 0x2C) = 0x5A;
+            if (*(u16 *)(g_PlayerWork + 0x2E) != 0x5A) {
                 obj->anim = D_80010850[column];
                 Anim_ReloadCountdown(obj);
-                *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+                *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
             }
         }
         if (Anim_Tick(obj)) {
-            *(u16 *)(D_8009B698 + 0x2E) = 0xFF;
+            *(u16 *)(g_PlayerWork + 0x2E) = 0xFF;
         }
         break;
     case 2:
-        *(u16 *)(D_8009B698 + 0x2C) = 0x5B;
-        if (*(u16 *)(D_8009B698 + 0x2E) != 0x5B) {
+        *(u16 *)(g_PlayerWork + 0x2C) = 0x5B;
+        if (*(u16 *)(g_PlayerWork + 0x2E) != 0x5B) {
             obj->anim = D_8001086C[column];
             Anim_ReloadCountdown(obj);
-            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
         }
         Anim_Tick(obj);
         break;
     case 3:
-        *(u16 *)(D_8009B698 + 0x2C) = 0x5B;
-        if (*(u16 *)(D_8009B698 + 0x2E) != 0x5B) {
+        *(u16 *)(g_PlayerWork + 0x2C) = 0x5B;
+        if (*(u16 *)(g_PlayerWork + 0x2E) != 0x5B) {
             obj->anim = D_8001086C[column];
             Anim_ReloadCountdown(obj);
-            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
         }
         Anim_Tick(obj);
         break;
     case 4:
-        *(u16 *)(D_8009B698 + 0x2C) = 0x5C;
-        if (*(u16 *)(D_8009B698 + 0x2E) != 0x5C) {
+        *(u16 *)(g_PlayerWork + 0x2C) = 0x5C;
+        if (*(u16 *)(g_PlayerWork + 0x2E) != 0x5C) {
             obj->anim = D_80010860[column];
             Anim_ReloadCountdown(obj);
-            *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+            *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
         }
         Anim_Tick(obj);
         break;
@@ -488,8 +488,8 @@ void info_UpdateDirAnim(Obj *obj) {
         u16 id;
 
         id = obj->dirFlags + 0x10;
-        *(u16 *)(D_8009B698 + 0x2C) = id;
-        if (id == *(u16 *)(D_8009B698 + 0x2E)) {
+        *(u16 *)(g_PlayerWork + 0x2C) = id;
+        if (id == *(u16 *)(g_PlayerWork + 0x2E)) {
             return;
         }
         switch (obj->dirFlags) {
@@ -546,8 +546,8 @@ void info_UpdateDirAnim(Obj *obj) {
         u16 id;
 
         id = obj->dirFlags;
-        *(u16 *)(D_8009B698 + 0x2C) = id;
-        if (id == *(u16 *)(D_8009B698 + 0x2E)) {
+        *(u16 *)(g_PlayerWork + 0x2C) = id;
+        if (id == *(u16 *)(g_PlayerWork + 0x2E)) {
             return;
         }
         switch (obj->dirFlags) {
@@ -602,7 +602,7 @@ void info_UpdateDirAnim(Obj *obj) {
         }
     }
     Anim_ReloadCountdown(obj);
-    *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
+    *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
 }
 
 #ifdef VERSION_JP
@@ -613,7 +613,7 @@ s32 info_MapResolveSlope(Obj *obj, s32 x, s32 y, s32 angle);
 
 /* Update controller-driven movement and consume the contact state. */
 void info_PadMove(Obj *obj) {
-    if (D_8009BCA2 != 0) {
+    if (g_GameplayActive != 0) {
         u8 phase = obj->substate2;
 
         obj->actionId = 0;
@@ -682,8 +682,8 @@ void info_PlayerApplyEvent(Obj *obj) {
         obj->moveSpeed = 0;
         obj->velX2 = 0;
         obj->velY2 = 0;
-        D_8009B698[8] = 0;
-        *(s16 *)(D_8009B698 + 0x20) = 0;
+        g_PlayerWork[8] = 0;
+        *(s16 *)(g_PlayerWork + 0x20) = 0;
         obj->rot = 0;
 #ifdef VERSION_JP
         *(s16 *)((u8 *)obj + 0xD0) = 0;
@@ -699,7 +699,7 @@ void info_PlayerApplyEvent(Obj *obj) {
         obj->state = 1;
         obj->substate = 0;
         obj->substate2 = 0;
-        event = &D_8009BCA8;
+        event = &g_ItemUseActive;
         if (event[0] == 0) {
             break;
         }
@@ -729,21 +729,21 @@ void info_PlayerApplyEvent(Obj *obj) {
             event[0] = 0;
             break;
         case 9:
-            D_8009C619 = 0;
-            D_8009BCA8 = 0;
+            g_MushroomEffect = 0;
+            g_ItemUseActive = 0;
             break;
         case 5:
         case 124:
         case 151:
         case 152:
-            D_8009BCA8 = 0;
+            g_ItemUseActive = 0;
             obj->state = 4;
             obj->substate = 4;
             obj->substate2 = 0;
             obj->substate3 = 1;
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
-            D_8009C618 = 3;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
+            g_PlayerControlMode = 3;
             break;
         case 7:
             event[0] = 0;
@@ -754,9 +754,9 @@ void info_PlayerApplyEvent(Obj *obj) {
             id = event;
             id++;
             next = *id;
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
-            D_8009C618 = 3;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
+            g_PlayerControlMode = 3;
             Inventory_Remove(next, 1);
             break;
         case 14:
@@ -770,14 +770,14 @@ void info_PlayerApplyEvent(Obj *obj) {
             obj->moveSpeed = 0;
             obj->velX2 = 0;
             obj->velY2 = 0;
-            *(s16 *)(D_8009B698 + 0x20) = 0;
+            *(s16 *)(g_PlayerWork + 0x20) = 0;
             obj->timer = 0x1E;
             /* Pointer-cast stores stay ahead of the flag writes. */
             *(s32 *)((u8 *)obj + 0x8C) = 0;
             *(s16 *)((u8 *)obj + 0x22) = 0;
-            D_8009C618 = 3;
-            D_8009BCA7 = 1;
-            D_8009BCAA = 1;
+            g_PlayerControlMode = 3;
+            g_InputLocked = 1;
+            g_EventLocked = 1;
             obj->substate = 0x30;
             obj->rot = 0;
             obj->state = 1;
@@ -790,7 +790,7 @@ void info_PlayerApplyEvent(Obj *obj) {
         case 18:
         case 155:
         default:
-            D_8009BCA8 = 0;
+            g_ItemUseActive = 0;
             break;
         }
         break;
@@ -808,7 +808,7 @@ void info_PlayerAscendTransition(Obj *obj) {
         u8 *playerState;
 
         obj->active = 4;
-        playerState = D_8009B698;
+        playerState = g_PlayerWork;
 
         *(s16 *)(playerState + 0x20) = 0;
 #ifndef VERSION_JP
@@ -827,7 +827,7 @@ void info_PlayerAscendTransition(Obj *obj) {
         *(volatile s32 *)&obj->rot = 0;
         *(s16 *)((u8 *)obj + 0x7C) = 0;
         *(s16 *)((u8 *)obj + 0x7E) = 0;
-        D_8009C618 = 3;
+        g_PlayerControlMode = 3;
         obj->rot = 0;
         Seq_PrepareStage(1);
         goto advance;
@@ -874,10 +874,10 @@ void info_PlayerDescendLanding(Obj *obj) {
         /* The pointer and the two animation values use v0 in succession.
            Distinct widths keep GCC from merging the two initializers. */
         {
-            register u8 *prev __asm__("v0") = D_8009B698;
+            register u8 *prev __asm__("v0") = g_PlayerWork;
             obj->rot = 0;
             prev[8] = 0;
-            state = D_8009B698;
+            state = g_PlayerWork;
             *(u16 *)(prev + 0x20) = 0;
         }
         *(u16 *)(state + 0x2E) = 0xFFFF;
@@ -891,9 +891,9 @@ void info_PlayerDescendLanding(Obj *obj) {
         obj->moveSpeed = 0;
         obj->velX2 = 0;
         obj->velY2 = 0x1000;
-        *(s16 *)(D_8009B698 + 0x20) = 0;
+        *(s16 *)(g_PlayerWork + 0x20) = 0;
         obj->inView = 1;
-        state = D_8009B698;
+        state = g_PlayerWork;
         {
             register u16 facing __asm__("v0") = 14;
             obj->dirFlags = facing;
@@ -907,8 +907,8 @@ void info_PlayerDescendLanding(Obj *obj) {
             *(u16 *)(state + 0x2C) = animation;
         }
         info_UpdateDirAnim(obj);
-        D_8009BCAA = 1;
-        D_8009BCA7 = 1;
+        g_EventLocked = 1;
+        g_InputLocked = 1;
         obj->substate2++;
         if (D_8009C361) {
             effect = Actor_AllocEnemy();
@@ -922,7 +922,7 @@ void info_PlayerDescendLanding(Obj *obj) {
         break;
     case 1:
         Anim_Tick(obj);
-        D_8009B698[8] = 1;
+        g_PlayerWork[8] = 1;
         obj->contactState = 0;
         obj->slopeAngle = 0;
         obj->unkB6 = 0;
@@ -949,10 +949,10 @@ void info_PlayerDescendLanding(Obj *obj) {
         obj->state = 1;
         obj->substate = 0;
         obj->substate2 = 0;
-        D_8009BCA2 = 1;
-        D_8009C618 = 0;
-        D_8009BCAA = 0;
-        D_8009BCA7 = 0;
+        g_GameplayActive = 1;
+        g_PlayerControlMode = 0;
+        g_EventLocked = 0;
+        g_InputLocked = 0;
         break;
     }
 }
@@ -1019,7 +1019,7 @@ void info_PlayerRectTriggerCheck(Obj *obj) {
     case 0:
         g_GameState.lockMode = 1;
         INFO_PAD_DIRECTION(obj);
-        if (D_8009BCA2 != 0) {
+        if (g_GameplayActive != 0) {
             u8 phase = obj->substate2;
 
             switch (phase) {
@@ -1091,7 +1091,7 @@ void info_PlayerRectTriggerCheck(Obj *obj) {
         obj->actionId = 0;
         switch (obj->substate2) {
         case 0:
-            *(u16 *)(D_8009B698 + 0x2C) = obj->dirFlags |= 8;
+            *(u16 *)(g_PlayerWork + 0x2C) = obj->dirFlags |= 8;
             info_UpdateDirAnim(obj);
             obj->substate2++;
 #ifndef VERSION_JP
@@ -1110,7 +1110,7 @@ void info_PlayerRectTriggerCheck(Obj *obj) {
             obj->substate = 0;
             obj->substate2 = 0;
             obj->substate3 = 0;
-            D_8009BCA2 = 1;
+            g_GameplayActive = 1;
         }
         break;
     }
@@ -1135,14 +1135,14 @@ void info_PlayerDispatchMode(Obj *obj) {
             Anim_Tick(obj);
             break;
         }
-        *(u16 *)(D_8009B698 + 0x2C) = obj->dirFlags |= 8;
+        *(u16 *)(g_PlayerWork + 0x2C) = obj->dirFlags |= 8;
         info_UpdateDirAnim(obj);
 #endif
         break;
     case 1:
         switch (obj->substate2) {
         case 0:
-            *(u16 *)(D_8009B698 + 0x2C) = obj->dirFlags |= 8;
+            *(u16 *)(g_PlayerWork + 0x2C) = obj->dirFlags |= 8;
             info_UpdateDirAnim(obj);
             obj->contactState = 1;
             obj->substate2++;
@@ -1161,7 +1161,7 @@ void info_PlayerDispatchMode(Obj *obj) {
         obj->actionId = 0;
         switch (obj->substate2) {
         case 0:
-            *(u16 *)(D_8009B698 + 0x2C) = obj->dirFlags &= 7;
+            *(u16 *)(g_PlayerWork + 0x2C) = obj->dirFlags &= 7;
             info_UpdateDirAnim(obj);
             obj->contactState = 1;
             obj->substate2++;
@@ -1188,7 +1188,7 @@ void info_PlayerDispatchMode(Obj *obj) {
         obj->actionId = 0;
         switch (obj->substate2) {
         case 0:
-            *(u16 *)(D_8009B698 + 0x2C) = obj->dirFlags |= 8;
+            *(u16 *)(g_PlayerWork + 0x2C) = obj->dirFlags |= 8;
             info_UpdateDirAnim(obj);
             obj->substate2++;
 #ifndef VERSION_JP
@@ -1223,7 +1223,7 @@ extern u16 sp_PadPrev;
 extern u8 D_8009EB58[];
 
 /* Player task: save the pad state, apply the fallback preset for variants
-   1 and 2, reset an out-of-range D_8009C618, run the state (0 = setup,
+   1 and 2, reset an out-of-range g_PlayerControlMode, run the state (0 = setup,
    1 = info_PlayerRectTriggerCheck, 2 = to state 3, 4 = mode dispatcher), publish the
    camera target and restore the pad state. */
 void info_PlayerTask(Obj *obj) {
@@ -1240,15 +1240,15 @@ void info_PlayerTask(Obj *obj) {
     released = sp_PadPrev;
 #endif
     if (obj->subtype == 1) {
-        g_Player.clut = D_8007D5BC[4][0];
-        D_800A545C = D_8007D5BC[4][1];
+        g_Player.clut = g_PlayerClutTable[4][0];
+        g_PlayerClut2 = g_PlayerClutTable[4][1];
     }
     if (obj->subtype == 2) {
-        g_Player.clut = D_8007D5BC[4][0];
-        D_800A545C = D_8007D5BC[4][1];
+        g_Player.clut = g_PlayerClutTable[4][0];
+        g_PlayerClut2 = g_PlayerClutTable[4][1];
     }
     {
-        s8 *mode = &D_8009C618;
+        s8 *mode = &g_PlayerControlMode;
 
         if (*mode >= 5) {
             *mode = 0;
@@ -1362,7 +1362,7 @@ void info_DrawRotatedPortraitParts(Obj *obj) {
     /* Volatile read reloads obj->unk3C for the part pointer calculation. */
     part = (InfoSprPart *)(*(volatile s32 *)&obj->model + frame[1]);
     *count = frame[0];
-    if (((u16 *)(D_8009B698 + 0x28))[sp_CurBufIdx] != *frameIdx) {
+    if (((u16 *)(g_PlayerWork + 0x28))[sp_CurBufIdx] != *frameIdx) {
         Portrait_Load((u8 *)obj);
     }
 
@@ -1384,8 +1384,8 @@ void info_DrawRotatedPortraitParts(Obj *obj) {
         poly->u3 = poly->u0 + part->w;
         poly->v3 = poly->v0 + part->h;
         *pZero = 0;
-        *(s16 *)(D_8009B698 + 0x18) = *screenX;
-        *(s16 *)(D_8009B698 + 0x1A) = *screenY;
+        *(s16 *)(g_PlayerWork + 0x18) = *screenX;
+        *(s16 *)(g_PlayerWork + 0x1A) = *screenY;
         poly->tpage = obj->tpage;
         if (*count & 2) {
             poly->clut = obj->clut;
@@ -1394,22 +1394,22 @@ void info_DrawRotatedPortraitParts(Obj *obj) {
         }
         if ((obj->dirFlags & 7) >= 3 && (obj->dirFlags & 7) <= 5) {
             *px = -(*px + part->w);
-            poly->x1 = INFO_ROT_PROJECT(*screenX, D_8007DB88, -*px, -*py, *back, 192);
+            poly->x1 = INFO_ROT_PROJECT(*screenX, g_CosTable256, -*px, -*py, *back, 192);
             poly->y1 = INFO_ROT_PROJECT(*screenY, g_SinTable, -*px, -*py, *back, 192);
-            poly->x0 = INFO_ROT_PROJECT(*screenX, D_8007DB88, (*px + part->w), -*py, *angle, 64);
+            poly->x0 = INFO_ROT_PROJECT(*screenX, g_CosTable256, (*px + part->w), -*py, *angle, 64);
             poly->y0 = INFO_ROT_PROJECT(*screenY, g_SinTable, (*px + part->w), -*py, *angle, 64);
-            poly->x3 = INFO_ROT_PROJECT(*screenX, D_8007DB88, -*px, (*py + part->h), *back, 64);
+            poly->x3 = INFO_ROT_PROJECT(*screenX, g_CosTable256, -*px, (*py + part->h), *back, 64);
             poly->y3 = INFO_ROT_PROJECT(*screenY, g_SinTable, -*px, (*py + part->h), *back, 64);
-            poly->x2 = INFO_ROT_PROJECT(*screenX, D_8007DB88, (*px + part->w), (*py + part->h), *angle, 192);
+            poly->x2 = INFO_ROT_PROJECT(*screenX, g_CosTable256, (*px + part->w), (*py + part->h), *angle, 192);
             poly->y2 = INFO_ROT_PROJECT(*screenY, g_SinTable, (*px + part->w), (*py + part->h), *angle, 192);
         } else {
-            poly->x0 = INFO_ROT_PROJECT(*screenX, D_8007DB88, -*px, -*py, *back, 192);
+            poly->x0 = INFO_ROT_PROJECT(*screenX, g_CosTable256, -*px, -*py, *back, 192);
             poly->y0 = INFO_ROT_PROJECT(*screenY, g_SinTable, -*px, -*py, *back, 192);
-            poly->x1 = INFO_ROT_PROJECT(*screenX, D_8007DB88, (*px + part->w), -*py, *angle, 64);
+            poly->x1 = INFO_ROT_PROJECT(*screenX, g_CosTable256, (*px + part->w), -*py, *angle, 64);
             poly->y1 = INFO_ROT_PROJECT(*screenY, g_SinTable, (*px + part->w), -*py, *angle, 64);
-            poly->x2 = INFO_ROT_PROJECT(*screenX, D_8007DB88, -*px, (*py + part->h), *back, 64);
+            poly->x2 = INFO_ROT_PROJECT(*screenX, g_CosTable256, -*px, (*py + part->h), *back, 64);
             poly->y2 = INFO_ROT_PROJECT(*screenY, g_SinTable, -*px, (*py + part->h), *back, 64);
-            poly->x3 = INFO_ROT_PROJECT(*screenX, D_8007DB88, (*px + part->w), (*py + part->h), *angle, 192);
+            poly->x3 = INFO_ROT_PROJECT(*screenX, g_CosTable256, (*px + part->w), (*py + part->h), *angle, 192);
             poly->y3 = INFO_ROT_PROJECT(*screenY, g_SinTable, (*px + part->w), (*py + part->h), *angle, 192);
         }
         dst = (InfoPolyFT4 *)sp_NextPrim;

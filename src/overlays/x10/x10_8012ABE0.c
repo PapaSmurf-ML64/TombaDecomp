@@ -62,11 +62,11 @@ void x10_DialogueSequence(Obj *obj) {
     case 0:
         obj->substate2++;
         Obj_SetFacingByX(obj);
-        D_800A539C = 5;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerState = 5;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         *(s16 *)&obj->actionId = 3;
         obj->anim = D_80131670;
         Anim_ReloadCountdown(obj);
@@ -157,11 +157,11 @@ void x10_DialogueSequence(Obj *obj) {
         Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
-            D_800A539C = 1;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             obj->substate2++;
             Audio_StartUncachedEntry(63, 0, 1);
         }
@@ -180,11 +180,11 @@ void x10_RunDialog7(Obj *obj) {
     case 0:
         obj->substate2++;
         Obj_SetFacingByX(obj);
-        D_800A539C = 5;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerState = 5;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         *(s16 *)&obj->actionId = 5;
         obj->anim = D_80131678;
         Anim_ReloadCountdown(obj);
@@ -194,11 +194,11 @@ void x10_RunDialog7(Obj *obj) {
         Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
-            D_800A539C = 1;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             obj->substate2++;
         }
         break;
@@ -215,11 +215,11 @@ void x10_RunDialogs810Record(Obj *obj) {
     case 0:
         obj->substate2++;
         Obj_SetFacingByX(obj);
-        D_800A539C = 5;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerState = 5;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         *(s16 *)&obj->actionId = 5;
         obj->anim = D_80131678;
         Anim_ReloadCountdown(obj);
@@ -250,11 +250,11 @@ void x10_RunDialogs810Record(Obj *obj) {
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             obj->substate2++;
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
-            D_800A539C = 1;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             Audio_StartUncachedEntry(62, 0, 1);
         }
         break;
@@ -272,11 +272,11 @@ void x10_RunDialog10(Obj *obj) {
     case 0:
         obj->substate2++;
         Obj_SetFacingByX(obj);
-        D_800A539C = 5;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerState = 5;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         *(s16 *)&obj->actionId = 5;
         obj->anim = D_80131678;
         Anim_ReloadCountdown(obj);
@@ -287,11 +287,11 @@ void x10_RunDialog10(Obj *obj) {
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             obj->substate2++;
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
-            D_800A539C = 1;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
         }
         break;
     case 2:
@@ -307,11 +307,11 @@ void x10_MoveDialogs3840Mark(Obj *obj) {
     case 0:
         obj->substate2++;
         Obj_SetFacingByX(obj);
-        D_800A539C = 5;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerState = 5;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         *(s16 *)&obj->actionId = 5;
         obj->anim = D_80131678;
         Anim_ReloadCountdown(obj);
@@ -393,11 +393,11 @@ playTurn:
         Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
-            D_800A539C = 1;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             obj->substate2++;
             Audio_InvalidateAndRestart(62, 1);
         }
@@ -416,11 +416,11 @@ void x10_RunDialog40(Obj *obj) {
     case 0:
         obj->substate2++;
         Obj_SetFacingByX(obj);
-        D_800A539C = 5;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerState = 5;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         *(s16 *)&obj->actionId = 5;
         obj->anim = D_80131678;
         Anim_ReloadCountdown(obj);
@@ -430,11 +430,11 @@ void x10_RunDialog40(Obj *obj) {
         Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
-            D_800A539C = 1;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
+            g_PlayerState = 1;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             obj->substate2++;
         }
         break;
@@ -462,25 +462,25 @@ void x10_ApplyPlayersHorizVelSelect(Obj *obj) {
     case 1:
         Anim_Tick(obj);
         if (--obj->timer == -1) {
-            D_800A539C = 6;
-            D_800A539D = 5;
-            D_800A539E = 0;
+            g_PlayerState = 6;
+            g_PlayerSubstate = 5;
+            g_PlayerSubstate2 = 0;
             D_800A544A = 0;
             g_Player.velX = 0;
             g_Player.velY = 0;
-            if (D_800A53C6 & 1) {
+            if (g_PlayerDirFlags & 1) {
                 g_Player.velX2 = 192;
             } else {
                 g_Player.velX2 = -192;
             }
-            D_800A5401 = 0;
+            g_PlayerHitFlag = 0;
             obj->substate2++;
         }
         break;
     case 2:
-        D_800A539C = 1;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_PlayerState = 1;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         obj->state = 1;
         obj->substate2 = 0;
         if (D_8009C14B != 0xFF) {
@@ -609,11 +609,11 @@ void x10_StartContactSeqWaitChild(Obj *obj) {
             break;
         }
         obj->substate2++;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
-        D_800A539C = 5;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
+        g_PlayerState = 5;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         *(Obj *volatile *)&obj->parent = Text_CreateDefault(2, 2, &obj->x);
         {
             u8 contact = *(volatile u8 *)&obj->onFlaggedCell;
@@ -631,11 +631,11 @@ void x10_StartContactSeqWaitChild(Obj *obj) {
             void *animation;
 
             obj->parent->state = 3;
-            D_800A539C = 1;
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_PlayerState = 1;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             *(u16 *)((u8 *)obj + 0xAC) = 31;
             next = obj->substate2;
             animation = D_80131710;
@@ -667,11 +667,11 @@ void x10_StartContactSeqWaitChild2(Obj *obj) {
             break;
         }
         obj->substate2++;
-        D_8009BCA7 = 1;
-        D_8009BCAA = 1;
-        D_800A539C = 5;
-        D_800A539D = 0;
-        D_800A539E = 0;
+        g_InputLocked = 1;
+        g_EventLocked = 1;
+        g_PlayerState = 5;
+        g_PlayerSubstate = 0;
+        g_PlayerSubstate2 = 0;
         *(Obj *volatile *)&obj->parent = Text_CreateDefault(2, 3, &obj->x);
         {
             u8 contact = *(volatile u8 *)&obj->onFlaggedCell;
@@ -689,11 +689,11 @@ void x10_StartContactSeqWaitChild2(Obj *obj) {
             void *animation;
 
             obj->parent->state = 3;
-            D_800A539C = 1;
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
-            D_800A539D = 0;
-            D_800A539E = 0;
+            g_PlayerState = 1;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
+            g_PlayerSubstate = 0;
+            g_PlayerSubstate2 = 0;
             *(u16 *)((u8 *)obj + 0xAC) = 30;
             next = obj->substate2;
             animation = D_8013170C;
@@ -761,7 +761,7 @@ void x10_SpawnUpEightObjsRel(Obj *obj) {
 
     switch (state) {
     case 0:
-        if (D_8009BCA2) {
+        if (g_GameplayActive) {
             obj->state = state + 1;
         }
         break;
@@ -825,7 +825,7 @@ void x10_PeriodicallySpawnObjNearCam(Obj *obj) {
         obj->state++;
         break;
     case 1:
-        if (D_8009BCA7 == 1) {
+        if (g_InputLocked == 1) {
             break;
         }
         cameraX = &sp_CameraX;
@@ -948,36 +948,36 @@ void x10_Nop3(void) {
 void x10_MovePlayerLeftDropReturn(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        if (g_Player.y.h.i >= -255 && D_800A53D8[1] < 203) {
-            D_800A53A7 = 8;
-            D_8009BCA7 = 1;
+        if (g_Player.y.h.i >= -255 && g_PlayerXRef[1] < 203) {
+            g_PlayerDepth = 8;
+            g_InputLocked = 1;
             g_Player.y.h.i = -232;
             common_SetHudAnimAndLatch(&g_Player, 30, 0);
-            D_800A539C = 5;
-            D_800A5424 = 0;
-            D_800A539D = 101;
-            D_800A539E = 0;
+            g_PlayerState = 5;
+            g_PlayerRotZ = 0;
+            g_PlayerSubstate = 101;
+            g_PlayerSubstate2 = 0;
             obj->substate2++;
         }
         break;
     case 1:
-        *(s32 *)D_800A53D8 -= 0x20000;
-        if (D_800A53D8[1] < 150) {
+        *(s32 *)g_PlayerXRef -= 0x20000;
+        if (g_PlayerXRef[1] < 150) {
             D_800A5416 = 0;
             obj->substate2++;
         }
         break;
     case 2:
-        *(s32 *)D_800A53D8 -= 0x20000;
+        *(s32 *)g_PlayerXRef -= 0x20000;
         g_Player.y.w += D_800A5416 * 256;
         D_800A5416 += 64;
-        D_800A5424++;
+        g_PlayerRotZ++;
         if (g_PlayerY >= -99) {
             obj->substate2 = 9;
         }
         break;
     case 9:
-        D_8009BCA7 = 0;
+        g_InputLocked = 0;
         break;
     }
 }

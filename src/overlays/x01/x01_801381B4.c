@@ -261,9 +261,9 @@ void x01_AltAnimFramesTimeEvent(Obj *obj) {
     case 7:
         if (obj->variant == 2) {
             D_8009C3E9 = 6;
-            D_8009BCA8 = 0;
-            D_8009BCA7 = 0;
-            D_8009BCAA = 0;
+            g_ItemUseActive = 0;
+            g_InputLocked = 0;
+            g_EventLocked = 0;
             g_GameState.unk6 = 0;
         }
         obj->substate++;

@@ -184,7 +184,7 @@ void Item_Update(Obj *obj) {
         }
         break;
     case 2:
-        D_8007DE28[D_8007DD88[obj->subtype]](obj);
+        g_ItemCollectHandlers[g_ItemHandlerIds[obj->subtype]](obj);
         break;
     case 3:
         Actor_FreeItem(obj);
@@ -272,7 +272,7 @@ void Obj_SpawnWithVelocity(mode, type, param, p, vx, vy)
     case 5:
         if (!(sp_FadeTarget & 1)) {
             do {
-                a = D_800A53D8[1];
+                a = g_PlayerXRef[1];
                 b = src[1];
                 a -= b;
                 b = a * 256;
@@ -292,7 +292,7 @@ void Obj_SpawnWithVelocity(mode, type, param, p, vx, vy)
             o->originZ = (u32)src[5] << 16;
         } else {
             do {
-                a = D_800A53D8[1];
+                a = g_PlayerXRef[1];
                 b = src[5];
                 a -= b;
                 b = a * 256;
@@ -318,7 +318,7 @@ void Obj_SpawnWithVelocity(mode, type, param, p, vx, vy)
             do {
                 register s16 *player asm("v1");
                 a = src[1];
-                player = D_800A53D8;
+                player = g_PlayerXRef;
                 b = player[1];
                 a -= b;
                 b = a * 256;
@@ -333,19 +333,19 @@ void Obj_SpawnWithVelocity(mode, type, param, p, vx, vy)
             do {
                 o->velY = b;
             } while (0);
-            coord = (s32 *)D_800A53D8;
+            coord = (s32 *)g_PlayerXRef;
             a = *coord;
             o->originX = a;
             a = D_800A53AC;
             o->originY = a;
-            coord = (s32 *)D_800A53DC;
+            coord = (s32 *)g_PlayerZRef;
             a = *coord;
             o->originZ = a;
         } else {
             do {
                 register s16 *player asm("v1");
                 a = src[5];
-                player = D_800A53D8;
+                player = g_PlayerXRef;
                 b = player[1];
                 a -= b;
                 b = a * 256;
@@ -360,12 +360,12 @@ void Obj_SpawnWithVelocity(mode, type, param, p, vx, vy)
             do {
                 o->velY = b;
             } while (0);
-            coord = (s32 *)D_800A53D8;
+            coord = (s32 *)g_PlayerXRef;
             a = *coord;
             o->originZ = a;
             a = D_800A53AC;
             o->originY = a;
-            coord = (s32 *)D_800A53DC;
+            coord = (s32 *)g_PlayerZRef;
             a = *coord;
             o->originX = a;
         }
@@ -473,7 +473,7 @@ void Item_BounceAndCallback(Obj *obj) {
             obj->variant &= 0x7F;
         }
 #endif
-        D_8007DE28[D_8007DD88[obj->subtype]](obj);
+        g_ItemCollectHandlers[g_ItemHandlerIds[obj->subtype]](obj);
         break;
     case 3:
         Actor_FreeItem(obj);
@@ -559,7 +559,7 @@ void Item_UpdateLaunchBounce(Obj *obj) {
         Anim_Tick(obj);
         break;
     case 2:
-        D_8007DE28[D_8007DD88[obj->subtype]](obj);
+        g_ItemCollectHandlers[g_ItemHandlerIds[obj->subtype]](obj);
         break;
     case 3:
         Actor_FreeItem(obj);
@@ -667,7 +667,7 @@ s32 Coll_SelectStrip(x, z)
         base = D_1F800308[sp_FadeTarget & 1];
         origin = &D_8007E9E8[g_Area];
     } else if (g_Stage == 3 && (g_Area == 1 || g_Area == 5)) {
-        if (D_800A53DC[1] < 0) {
+        if (g_PlayerZRef[1] < 0) {
             base = D_1F800308[1];
             origin = &D_8007E9E4;
             z += 90;

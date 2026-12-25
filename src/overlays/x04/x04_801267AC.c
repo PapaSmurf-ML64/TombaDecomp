@@ -241,7 +241,7 @@ void x04_ApproachCamCoordsTrackOn(Obj *obj) {
         /* Fall through. */
     case 1:
         Anim_Tick(obj);
-        obj->xRef->w += D_8007DB88[(u8)obj->rotY] * obj->velX >> 4;
+        obj->xRef->w += g_CosTable256[(u8)obj->rotY] * obj->velX >> 4;
         obj->y.w += g_SinTable[(u8)obj->rotY] * obj->velX >> 4;
         if ((u16)(obj->y.h.i - sp_CameraY + 32) > 64) {
             close = 0;
@@ -439,7 +439,7 @@ void x04_ConsumeItem94RunThree(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        D_8009BCA8 = 0;
+        g_ItemUseActive = 0;
         Inventory_Remove(0x94, D_8009C4A0);
         g_Player.state = 5;
         g_Player.substate = 0;
@@ -712,8 +712,8 @@ void x04_EventSequence(Obj *obj) {
     case 19:
         if (--obj->timer <= 0) {
             g_Player.dirFlags = 0;
-            D_8009B698[8] = 0;
-            D_8009B698[9] = 5;
+            g_PlayerWork[8] = 0;
+            g_PlayerWork[9] = 5;
             g_Player.groundState = 1;
             g_Player.velX2 = 448;
             g_Player.state = 6;
@@ -794,14 +794,14 @@ void x04_SelectEventSubstateProgContact(Obj *obj) {
     if (D_8009C18A == 0) {
         return;
     }
-    if (D_8009BCA8 != 0 && D_8009BCA9 == 0x94) {
+    if (g_ItemUseActive != 0 && g_ActiveItemId == 0x94) {
         obj->substate = 2;
         obj->substate2 = 0;
     }
 #ifdef VERSION_JP
     if (g_PlayerY >= -168) {
 #else
-    if (g_PlayerY >= -168 && D_8009BCF8 != 1) {
+    if (g_PlayerY >= -168 && g_PlayerOutfit != 1) {
 #endif
         progress = D_8009C1A5;
         if (progress != 0 && progress != 0xFF) {
@@ -828,14 +828,14 @@ void x04_DispatchEventSubstateAdvanceAnim(Obj *obj) {
             if (D_8009C18A == 0) {
                 break;
             }
-            if (D_8009BCA8 != 0 && D_8009BCA9 == 0x94) {
+            if (g_ItemUseActive != 0 && g_ActiveItemId == 0x94) {
                 obj->substate = 2;
                 obj->substate2 = 0;
             }
 #ifdef VERSION_JP
             if (g_PlayerY >= -168) {
 #else
-            if (g_PlayerY >= -168 && D_8009BCF8 != 1) {
+            if (g_PlayerY >= -168 && g_PlayerOutfit != 1) {
 #endif
                 progress = D_8009C1A5;
                 if (progress != 0 && progress != 0xFF) {
@@ -906,7 +906,7 @@ void x04_InitUpdateReleaseActorLifecycle(Obj *obj) {
                 if (D_8009C18A == 0) {
                     break;
                 }
-                if (D_8009BCA8 != 0 && D_8009BCA9 == 0x94) {
+                if (g_ItemUseActive != 0 && g_ActiveItemId == 0x94) {
                     obj->substate = 2;
                     obj->substate2 = 0;
                 }
@@ -971,7 +971,7 @@ void x04_CountFirstContactRunEvent(Obj *obj) {
     case 0:
         if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
-            D_8009C618 = 2;
+            g_PlayerControlMode = 2;
             g_GameState.eventLock = 1;
             g_Player.state = 5;
             g_Player.substate = 0;

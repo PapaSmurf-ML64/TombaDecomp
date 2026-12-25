@@ -164,7 +164,7 @@ void x10_AltRandHorizMotionRev(Obj *obj) {
     case 1:
         Anim_Tick(obj);
         {
-            s16 dx = obj->velX * D_8007DB88[obj->originZ] >> 12;
+            s16 dx = obj->velX * g_CosTable256[obj->originZ] >> 12;
             s16 dy = obj->velX * g_SinTable[obj->originZ] >> 12;
 
             obj->xRef->w += dx * 256;
@@ -204,9 +204,9 @@ void x10_AltRandHorizMotionRev(Obj *obj) {
         } else if (!obj->subtype) {
             s32 inRange;
 
-            if ((u16)(D_800A53DC[1] - obj->xRef2->h.i + 45) > 90) {
+            if ((u16)(g_PlayerZRef[1] - obj->xRef2->h.i + 45) > 90) {
                 inRange = 0;
-            } else if ((u16)(D_800A53D8[1] - obj->xRef->h.i + 100) > 200) {
+            } else if ((u16)(g_PlayerXRef[1] - obj->xRef->h.i + 100) > 200) {
                 inRange = 0;
             } else {
                 inRange = (u16)(g_PlayerY - obj->y.h.i + 80) <= 160;
@@ -224,7 +224,7 @@ void x10_AltRandHorizMotionRev(Obj *obj) {
     case 2:
         Anim_Tick(obj);
         {
-            s16 dx = obj->velX * D_8007DB88[obj->originZ] >> 12;
+            s16 dx = obj->velX * g_CosTable256[obj->originZ] >> 12;
             s16 dy = obj->velX * g_SinTable[obj->originZ] >> 12;
 
             obj->xRef->w += dx * 256;
@@ -264,9 +264,9 @@ void x10_AltRandHorizMotionRev(Obj *obj) {
         } else if (!obj->subtype) {
             s32 inRange;
 
-            if ((u16)(D_800A53DC[1] - obj->xRef2->h.i + 45) > 90) {
+            if ((u16)(g_PlayerZRef[1] - obj->xRef2->h.i + 45) > 90) {
                 inRange = 0;
-            } else if ((u16)(D_800A53D8[1] - obj->xRef->h.i + 100) > 200) {
+            } else if ((u16)(g_PlayerXRef[1] - obj->xRef->h.i + 100) > 200) {
                 inRange = 0;
             } else {
                 inRange = (u16)(g_PlayerY - obj->y.h.i + 80) <= 160;
@@ -295,7 +295,7 @@ void x10_AltRandHorizMotionRev(Obj *obj) {
             obj->timer = Rand() & 0xBF;
         }
         {
-            s16 dx = obj->velX * D_8007DB88[obj->originZ] >> 12;
+            s16 dx = obj->velX * g_CosTable256[obj->originZ] >> 12;
             s16 dy = obj->velX * g_SinTable[obj->originZ] >> 12;
 
             obj->xRef->w += dx * 256;
@@ -339,7 +339,7 @@ void x10_SteerTowardTargetRevOn(Obj *obj) {
     case 1:
         Anim_Tick(obj);
         {
-            s16 dx = obj->velX * D_8007DB88[obj->originZ] >> 12;
+            s16 dx = obj->velX * g_CosTable256[obj->originZ] >> 12;
             s16 dy = obj->velX * g_SinTable[obj->originZ] >> 12;
 
             obj->xRef->w += dx * 256;
@@ -370,9 +370,9 @@ void x10_SteerTowardTargetRevOn(Obj *obj) {
         } else {
             s32 inRange;
 
-            if ((u16)(D_800A53DC[1] - obj->xRef2->h.i + 45) > 90) {
+            if ((u16)(g_PlayerZRef[1] - obj->xRef2->h.i + 45) > 90) {
                 inRange = 0;
-            } else if ((u16)(D_800A53D8[1] - obj->xRef->h.i + 100) > 200) {
+            } else if ((u16)(g_PlayerXRef[1] - obj->xRef->h.i + 100) > 200) {
                 inRange = 0;
             } else {
                 inRange = (u16)(g_PlayerY - obj->y.h.i + 80) <= 160;
@@ -431,7 +431,7 @@ void x10_SteerTowardTargetRevOn(Obj *obj) {
             obj->timer = Rand() & 0xBF;
         }
         {
-            s16 dx = obj->velX * D_8007DB88[obj->originZ] >> 12;
+            s16 dx = obj->velX * g_CosTable256[obj->originZ] >> 12;
             s16 dy = obj->velX * g_SinTable[obj->originZ] >> 12;
 
             obj->xRef->w += dx * 256;
@@ -486,7 +486,7 @@ void x10_InitMoveSpriteDispatchTracking(Obj *obj) {
 
     switch (obj->state) {
     case 0:
-        if (D_8009C62B & 0x40) {
+        if (g_EvilPigsDefeated & 0x40) {
             Actor_FreeEnemy(obj);
             break;
         }
@@ -517,7 +517,7 @@ void x10_InitMoveSpriteDispatchTracking(Obj *obj) {
         Anim_ReloadCountdown(obj);
         break;
     case 1:
-        if (D_8009BCAA) {
+        if (g_EventLocked) {
             Obj_DispatchIfVisible(obj);
             break;
         }

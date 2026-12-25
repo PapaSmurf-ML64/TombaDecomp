@@ -64,9 +64,9 @@ void x14_UpdateMovePlayerStateCheck(u8 *obj) {
     Player_MovementSetup(obj);
     Player_ApproachOffset20(obj);
 #ifdef VERSION_JP
-    if (!D_8009BCA7 && !player->contactState && (g_PadHeld[0] & 0xC)) {
+    if (!g_InputLocked && !player->contactState && (g_PadHeld[0] & 0xC)) {
 #else
-    if (!D_8009BCA7 && !player->contactState && (g_PadHeld[0] & 0xC00)) {
+    if (!g_InputLocked && !player->contactState && (g_PadHeld[0] & 0xC00)) {
 #endif
         Camera_UpdateVerticalLook(obj, 1);
     }
@@ -95,7 +95,7 @@ void x14_AreaUpdate(Obj *obj) {
 
     switch (obj->substate) {
     case 0:
-        flag = &D_8009C10A;
+        flag = &g_TransitionActive;
         if (*flag) {
             ready = Player_DecaySpeed24((u8 *)obj) & Player_DecayOffset20AndClear((u8 *)obj);
             if (ready) *flag = 0;
@@ -110,14 +110,14 @@ void x14_AreaUpdate(Obj *obj) {
         }
         break;
     case 1:
-        if (D_8009BCA2) obj->substate++;
+        if (g_GameplayActive) obj->substate++;
         Camera_TrackPlayerX((u8 *)obj);
         Obj_CopyPlayerCoordHi((u8 *)obj);
         Player_ApproachOffset20((u8 *)obj);
         break;
     case 2:
         D_801249D0[obj->subtype](obj);
-        D_8009BCEA = 0;
+        g_AreaEntry = 0;
         break;
     case 4:
         g_GameState.unk7 = 1;
@@ -157,15 +157,15 @@ void x14_AreaUpdate(Obj *obj) {
 #endif
             obj->subtype = 1;
             obj->substate = 3;
-            D_8009BCEA = 0;
-        } else if (D_8009C62B == 0x7F) {
+            g_AreaEntry = 0;
+        } else if (g_EvilPigsDefeated == 0x7F) {
             obj->substate++;
             D_8009BCDD = 4;
             D_8009BCA4 = 0;
         } else {
             obj->subtype = 1;
             obj->substate = 3;
-            D_8009BCEA = 1;
+            g_AreaEntry = 1;
         }
         break;
     case 10:
@@ -176,9 +176,9 @@ void x14_AreaUpdate(Obj *obj) {
         goto update;
     case 11:
         if (--*(s16 *)obj->pad48 == -1) {
-            D_8009C0FC = 2;
-            D_8009C0FE = 5;
-            D_8009C108 = 1;
+            g_NextStage = 2;
+            g_NextArea = 5;
+            g_NextEntry = 1;
             player->active = 4;
             player->state = 5;
             player->substate = 5;
@@ -207,8 +207,8 @@ update:
     case 13:
         if (--*(s16 *)obj->pad48 == -1) {
             obj->substate++;
-            D_8009BCA8 = 1;
-            D_8009BCA9 = 14;
+            g_ItemUseActive = 1;
+            g_ActiveItemId = 14;
             player->active = 5;
             player->state = 1;
             player->substate = 48;
@@ -445,7 +445,7 @@ void x14_FollowParentSubstateMatchesSprite(Obj *obj) {
             obj->x.h.i = parent->x.h.i + dx;
             obj->y.h.i = parent->y.h.i + dy;
             *(s16 *)((u8 *)obj + 0x1A) = parent->z.h.i;
-            if (!D_8009BCAA) {
+            if (!g_EventLocked) {
                 Anim_Tick(obj);
             }
             Obj_DispatchIfVisible(obj);
@@ -642,7 +642,7 @@ void x14_MoveSpriteTimerExpiresPausing(Obj *obj) {
         Anim_ReloadCountdown(obj);
         break;
     case 1:
-        if (!D_8009BCAA) {
+        if (!g_EventLocked) {
             obj->x.w += obj->velX << 8;
             Anim_Tick(obj);
             if (--obj->timer == -1) {

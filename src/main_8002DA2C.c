@@ -1,12 +1,12 @@
 #include "common.h"
-extern u8 D_8009BCCE, D_8009C10E, D_8009BCA6;
+extern u8 D_8009BCCE, D_8009C10E, g_HudHidden;
 extern void Camera_ApproachY(u8 *);
 typedef struct { u8 pad[0x6C]; s8 unk6C, unk6D, unk6E, unk6F; } TurnA;
 extern s16 sp_CamRotY;
 extern void Camera_ApproachX(u8 *);
 extern void Camera_AdvanceY(u8 *);
 extern u8 D_800B0B88[];
-extern void (*D_8007C68C[])(u8 *);
+extern void (*g_SceneObjHandlers[])(u8 *);
 
 extern s32 D_8009BCBC;
 extern u8 D_80014C94[], D_80014C8C[];
@@ -62,17 +62,17 @@ void Stage_RunAreaCallback(void)
         break;
     }
     D_8007C640[g_Stage](g_ModelList, D_1F800330);
-    D_800B00F9 = D_8009C10A;
+    D_800B00F9 = g_TransitionActive;
 }
 
 /* Empty stub. */
 void Obj_NopStub1(void) {
 }
 
-/* Runs the update handler D_8007C68C[type] for each active entry of D_800B0B88 (45 entries of 0xD4 bytes), index kept in scratchpad sp_LoopIdx. */
+/* Runs the update handler g_SceneObjHandlers[type] for each active entry of D_800B0B88 (45 entries of 0xD4 bytes), index kept in scratchpad sp_LoopIdx. */
 void PoolD4b_Update(void) {
     u8 *p = D_800B0B88;
-    void (**tbl)(u8 *) = D_8007C68C;
+    void (**tbl)(u8 *) = g_SceneObjHandlers;
     for (sp_LoopIdx = 0; sp_LoopIdx < 0x2D; sp_LoopIdx++, p += 0xD4) {
         if (p[0]) {
             tbl[p[2]](p);
@@ -118,10 +118,10 @@ void SpriteObj_UpdateLifecycle(SpriteObject *sprite) {
 #endif
         slot = SpriteCache_Acquire(sprite->res.imageId);
         sprite->res.imageSlot = slot;
-        u = D_800AFF18[slot].u << 2;
-        v = D_800AFF18[slot].v << 8;
-        right = u + D_800AFF18[slot].w;
-        bottom = v + (D_800AFF18[slot].h << 8);
+        u = g_SpriteUVTable[slot].u << 2;
+        v = g_SpriteUVTable[slot].v << 8;
+        right = u + g_SpriteUVTable[slot].w;
+        bottom = v + (g_SpriteUVTable[slot].h << 8);
         sprite->obj.boxW = u | v;
         sprite->obj.boxH = v | right;
         sprite->obj.boxHalfW = u | bottom;
@@ -133,7 +133,7 @@ void SpriteObj_UpdateLifecycle(SpriteObject *sprite) {
         break;
     }
     case 1:
-        if (D_8009C10A != 1) {
+        if (g_TransitionActive != 1) {
             SpriteObj_AdvanceLaunchHover(&sprite->obj);
         }
 #ifdef VERSION_EU
@@ -149,18 +149,18 @@ void SpriteObj_UpdateLifecycle(SpriteObject *sprite) {
     case 2:
 #ifdef VERSION_JP
         D_8009BC9B = 0;
-        if (--D_800AFF18[*(u16 *)((u8 *)sprite + 0xBE)].unk2 == 0) {
-            D_800AFF18[sprite->res.imageSlot].unk0 = -1;
+        if (--g_SpriteUVTable[*(u16 *)((u8 *)sprite + 0xBE)].unk2 == 0) {
+            g_SpriteUVTable[sprite->res.imageSlot].unk0 = -1;
         }
 #elif defined(VERSION_EU)
         if (sprite->obj.active == 1) {
-            if (--D_800AFF18[sprite->res.imageSlot].unk2 == 0) {
-                D_800AFF18[sprite->res.imageSlot].unk0 = -1;
+            if (--g_SpriteUVTable[sprite->res.imageSlot].unk2 == 0) {
+                g_SpriteUVTable[sprite->res.imageSlot].unk0 = -1;
             }
         }
 #else
-        if (--D_800AFF18[sprite->res.imageSlot].unk2 == 0) {
-            D_800AFF18[sprite->res.imageSlot].unk0 = -1;
+        if (--g_SpriteUVTable[sprite->res.imageSlot].unk2 == 0) {
+            g_SpriteUVTable[sprite->res.imageSlot].unk0 = -1;
         }
 #endif
 #ifdef VERSION_JP
@@ -172,20 +172,20 @@ void SpriteObj_UpdateLifecycle(SpriteObject *sprite) {
                 return;
             }
             if (!sprite->res.unkD0 || sprite->res.flags == 3) {
-                D_8009BCA7 = 0;
-                D_8009BCAA = 0;
+                g_InputLocked = 0;
+                g_EventLocked = 0;
                 if (!g_Player.contactState || g_Player.actionId < 2) {
                     g_Player.state = 1;
                     g_Player.substate = 0;
                     g_Player.substate2 = 0;
                     g_Player.substate3 = 0;
                 } else {
-                    D_8009BCA6 = 0;
+                    g_HudHidden = 0;
                 }
             }
         }
 #else
-        if (D_8009C618 != 3) {
+        if (g_PlayerControlMode != 3) {
             if (sprite->res.flags & 0x7FFF) {
                 if (sprite->res.sound) {
                     Audio_StartUncachedEntry(sprite->res.sound, 0, 3);
@@ -194,8 +194,8 @@ void SpriteObj_UpdateLifecycle(SpriteObject *sprite) {
                     return;
                 }
                 if (!sprite->res.unkD0 || (sprite->res.flags & 0x7FFF) == 3) {
-                    D_8009BCA7 = 0;
-                    D_8009BCAA = 0;
+                    g_InputLocked = 0;
+                    g_EventLocked = 0;
                     /* Reload the flags after clearing the two interaction bytes. */
                     if ((*(volatile u16 *)&sprite->res.flags & 0x7FFF) != 4 &&
                         (!g_Player.contactState || g_Player.actionId < 2)) {
@@ -204,7 +204,7 @@ void SpriteObj_UpdateLifecycle(SpriteObject *sprite) {
                         g_Player.substate2 = 0;
                         g_Player.substate3 = 0;
                     } else {
-                        D_8009BCA6 = 0;
+                        g_HudHidden = 0;
                     }
                 }
             }
@@ -335,10 +335,10 @@ void SpriteObj_AdvanceLaunchHover(Obj *obj)
                 obj->state++;
             } else {
                 slot = ((SpriteResources *)obj)->secondSlot;
-                u = D_800AFF18[slot].u << 2;
-                v = D_800AFF18[slot].v << 8;
-                right = u + D_800AFF18[slot].w;
-                bottom = v + (D_800AFF18[slot].h << 8);
+                u = g_SpriteUVTable[slot].u << 2;
+                v = g_SpriteUVTable[slot].v << 8;
+                right = u + g_SpriteUVTable[slot].w;
+                bottom = v + (g_SpriteUVTable[slot].h << 8);
                 obj->boxW = u | v;
                 obj->boxH = v | right;
                 obj->boxHalfW = u | bottom;
@@ -540,7 +540,7 @@ void Effect_UpdateOverlaySprite(Obj *obj, s32 dx, s32 dy)
                 obj->xRef->h.i = parent->xRef->h.i + dx;
                 *(s16 *)((u8 *)obj + 0x16) = parent->y.h.i + dy;
                 *(s16 *)((u8 *)obj->xRef2 + 2) = parent->xRef2->h.i;
-                if (!D_8009BCAA) Anim_Tick(obj);
+                if (!g_EventLocked) Anim_Tick(obj);
                 if (obj->state == 1) Obj_DispatchIfVisible(obj);
             } else {
                 obj->state = 3;
@@ -614,11 +614,11 @@ void Obj_AnimateSubtypeNearPlayer(Obj *obj) {
             obj->inView = 1;
             ObjList3_Push(obj);
             offset = 14;
-            if (D_800A53C6 & 1) {
+            if (g_PlayerDirFlags & 1) {
                 offset = -14;
             }
             /* Keep the player Y read after this X update. */
-            *(s16 *)((u8 *)obj->xRef + 2) = D_800A53D8[1] + offset;
+            *(s16 *)((u8 *)obj->xRef + 2) = g_PlayerXRef[1] + offset;
 #ifdef VERSION_JP
             obj->y.h.i = g_PlayerY;
 #else
