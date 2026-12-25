@@ -830,7 +830,7 @@ s32 x04_RandomByCameraDist(Obj *obj) {
     return choices[Rand() & 15];
 }
 
-extern Pair16 D_800771FC[];
+extern Pair16 g_MoveTableBounceA[];
 extern Frame8 *D_80132E68[];
 
 typedef struct {
@@ -857,7 +857,7 @@ void x04_FallReboundTwiceRotFacing(Obj *obj) {
         obj->velY = 0;
         obj->substate3++;
         if (!obj->moveTable) {
-            obj->moveTable = D_80077214;
+            obj->moveTable = g_MoveTableBounceB;
         }
         break;
     case 1:
@@ -916,7 +916,7 @@ void x04_FallReboundTwiceRotFacing(Obj *obj) {
             }
             obj->hitFlag = 0;
             work->rotation = 256;
-            obj->moveTable = D_800771FC;
+            obj->moveTable = g_MoveTableBounceA;
             obj->timer = 2;
             obj->substate3++;
             *(u16 *)&obj->actionId = 29;
@@ -1108,7 +1108,7 @@ void x04_JumpSpawnLandingEffectOn(Obj *obj) {
     case 1:
         work->rotation = obj->rot;
         work->missed = 0;
-        obj->moveTable = D_800771FC;
+        obj->moveTable = g_MoveTableBounceA;
         obj->velY = -640;
         obj->groundState = 1;
         obj->hitFlag = 0;
@@ -1206,7 +1206,7 @@ void x04_RecoilReboundMoveBackwardPlay(Obj *obj) {
         Sound_PlayGetChannel(7);
         obj->timer = 4;
         obj->velY = -1024;
-        obj->moveTable = D_8007722C;
+        obj->moveTable = g_MoveTableBounceC;
         obj->substate3++;
         *(u16 *)&obj->actionId = 32;
         obj->anim = D_80132E68[32];
@@ -1294,7 +1294,7 @@ void x04_RecoilReboundMoveBackwardPlay(Obj *obj) {
                 obj->groundState = 1;
                 obj->velY = -640;
                 obj->rot = 0;
-                obj->moveTable = D_80077214;
+                obj->moveTable = g_MoveTableBounceB;
                 obj->substate3++;
                 work->repeats = 1;
                 *(u16 *)&obj->actionId = 33;
@@ -1366,7 +1366,7 @@ void x04_RecoilReboundMoveBackwardPlay(Obj *obj) {
                     if (obj->velY < 0) {
                         obj->groundState = 1;
                     }
-                    obj->moveTable = D_800771FC;
+                    obj->moveTable = g_MoveTableBounceA;
                 } else {
                     obj->rot = work->angle;
 #ifdef VERSION_JP
@@ -1655,7 +1655,7 @@ void x04_AltShortForwardRevSteps(Obj *obj) {
         obj->timer = 60;
         obj->substate3++;
         Obj_SetFacingByX(obj);
-        obj->moveTable = D_80077214;
+        obj->moveTable = g_MoveTableBounceB;
         *(u16 *)&obj->actionId = 15;
         obj->anim = D_80132E68[15];
         {
@@ -1861,7 +1861,7 @@ void x04_CycleIdleAnimsChooseAction(Obj *obj) {
         obj->substate3 = 0;
         /* Fall through. */
     case 0:
-        obj->moveTable = D_80077214;
+        obj->moveTable = g_MoveTableBounceB;
         work->repeats = 0;
         obj->substate3++;
         /* Fall through. */
@@ -2002,7 +2002,7 @@ void x04_CycleIdleAnimsChooseAction(Obj *obj) {
         obj->anim = D_80132E68[10];
 #else
         *(s16 *)&obj->actionId = 10;
-        obj->moveTable = D_80077214;
+        obj->moveTable = g_MoveTableBounceB;
         obj->wallFlags = 0;
         obj->groundState = 0;
         obj->substate3++;
@@ -2104,7 +2104,7 @@ void x04_StartSpinningAnimIncreaseVert(Obj *obj) {
         obj->depth = 4;
         obj->active = 2;
         obj->velY = -1024;
-        obj->moveTable = D_8007722C;
+        obj->moveTable = g_MoveTableBounceC;
         obj->substate2++;
         *(u16 *)&obj->actionId = 38;
         obj->anim = D_80132E68[38];
@@ -2145,7 +2145,7 @@ void x04_ApplyGravityCycleReactFrames(Obj *obj) {
     case 0:
         obj->groundState = 0;
         Event_SetFlagAndSpawnMarker(0, 6);
-        obj->moveTable = D_80077214;
+        obj->moveTable = g_MoveTableBounceB;
         obj->depth = -7;
         obj->onFlaggedCell = 0;
         obj->rot = 0;
@@ -2324,7 +2324,7 @@ void x04_ApplySpinningRecoilWaitOn(Obj *obj) {
     case 0:
         Sound_PlayGetChannel(15);
         obj->velY = -1024;
-        obj->moveTable = D_8007722C;
+        obj->moveTable = g_MoveTableBounceC;
         obj->groundState = 1;
         obj->hitFlag = 0;
         obj->rot = 0;
@@ -2414,7 +2414,7 @@ void x04_ApplySpinningRecoilWaitOn(Obj *obj) {
                 obj->active = 3;
                 obj->velY = -640;
                 obj->rot = 0;
-                obj->moveTable = D_80077214;
+                obj->moveTable = g_MoveTableBounceB;
                 obj->substate2++;
                 work->repeats = 1;
                 obj->hitFlag = 0;
@@ -2486,7 +2486,7 @@ void x04_ApplySpinningRecoilWaitOn(Obj *obj) {
                     if (obj->velY < 0) {
                         obj->groundState = 1;
                     }
-                    obj->moveTable = D_800771FC;
+                    obj->moveTable = g_MoveTableBounceA;
                 } else {
                     obj->rot = work->angle;
                     obj->timer = 360;
@@ -2594,7 +2594,7 @@ extern u8 D_80130390[];
 void x04_SelectVariantsAnimUpdateMotion(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        obj->moveTable = D_80077214;
+        obj->moveTable = g_MoveTableBounceB;
         obj->hitFlag = 0;
         obj->substate2++;
         *(u16 *)&obj->actionId = D_80130390[obj->variant];
@@ -2631,7 +2631,7 @@ void x04_WaitInRangeRunTimed(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        obj->moveTable = D_80077214;
+        obj->moveTable = g_MoveTableBounceB;
         obj->hitFlag = 0;
         obj->substate2++;
         *(u16 *)&obj->actionId = 45;
@@ -2712,7 +2712,7 @@ void x04_WaitInRangeLandingSwitch(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        obj->moveTable = D_80077214;
+        obj->moveTable = g_MoveTableBounceB;
         obj->hitFlag = 0;
         obj->substate2++;
         *(u16 *)&obj->actionId = 15;
@@ -2856,9 +2856,9 @@ void x04_InitActorDispatchVisActions(Obj *obj) {
                 break;
             }
 #ifdef VERSION_EU
-            if (!((sp_FrameCount + sp_LoopIdx) & 15) && D_800A38EA + 160 < obj->y.h.i) {
+            if (!((sp_FrameCount + sp_LoopIdx) & 15) && g_CamBoundMaxY + 160 < obj->y.h.i) {
 #else
-            if (!((sp_FrameCount + sp_LoopIdx) & 15) && D_800A38EA + 152 < obj->y.h.i) {
+            if (!((sp_FrameCount + sp_LoopIdx) & 15) && g_CamBoundMaxY + 152 < obj->y.h.i) {
 #endif
                 obj->state = 3;
             }
@@ -2894,9 +2894,9 @@ void x04_InitActorDispatchVisActions(Obj *obj) {
                 obj->substate2 = 0;
             }
 #ifdef VERSION_EU
-            if (!((sp_FrameCount + sp_LoopIdx) & 15) && D_800A38EA + 160 < obj->y.h.i) {
+            if (!((sp_FrameCount + sp_LoopIdx) & 15) && g_CamBoundMaxY + 160 < obj->y.h.i) {
 #else
-            if (!((sp_FrameCount + sp_LoopIdx) & 15) && D_800A38EA + 152 < obj->y.h.i) {
+            if (!((sp_FrameCount + sp_LoopIdx) & 15) && g_CamBoundMaxY + 152 < obj->y.h.i) {
 #endif
                 obj->state = 3;
             }

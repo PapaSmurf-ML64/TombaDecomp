@@ -433,7 +433,7 @@ void x04_RunItem90ContactSeq(Obj *obj) {
         if (g_ItemUseActive && g_ActiveItemId != 0x90) {
             break;
         }
-        if ((sp_CameraY < -0x40B && (g_Player.unkAA || D_800A5436)) ||
+        if ((sp_CameraY < -0x40B && (g_Player.unkAA || g_PlayerContactState)) ||
             sp_CameraY == -0x450) {
             obj->substate2++;
             D_8009C3EE = 1;

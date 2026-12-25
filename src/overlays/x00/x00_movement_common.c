@@ -1,7 +1,7 @@
 #include "common.h"
 
 void common_TimerSpawnStageEffect(Obj *);
-extern u8 D_800771FC[];
+extern u8 g_MoveTableBounceA[];
 extern void **D_80114D58[];
 extern void **D_80114C98[];
 
@@ -36,7 +36,7 @@ void common_UpdateHorizSpeed(Obj *o) {
     idx = tmp;
 
 #ifndef VERSION_JP
-    if (D_8009C978 == 7) {
+    if (g_DualShockPads == 7) {
         mag = D_8009C980;
         switch (actor->dirFlags) {
         case 0:
@@ -905,7 +905,7 @@ void common_SetHorizSpeedFromPad(Obj *o) {
     register Obj *idle asm("a2") = actor;
     volatile u16 *pad;
 
-    if (D_8009C978 == 7) {
+    if (g_DualShockPads == 7) {
         register s32 base asm("a0") = 0x200;
         speed = base >> (3 - D_8009C980);
     }
@@ -938,7 +938,7 @@ void common_AdjustVertSpeedDownPad(Obj *o) {
     register Obj *actor asm("a1") = o;
     register s16 accel asm("a0") = 0x20;
 
-    if (D_8009C978 == 7) {
+    if (g_DualShockPads == 7) {
         register s32 base asm("a0") = 0x20;
         accel = base >> (3 - D_8009C981);
     }
@@ -1512,7 +1512,7 @@ void common_SetState2ClearVelY(Obj *o) {
 void common_InitChildFromParentPos(Obj *o) {
     Obj *p = o->parent;
     o->drawMode = 2;
-    o->moveTable = D_800771FC;
+    o->moveTable = g_MoveTableBounceA;
     o->originZ = 0xD20;
     o->rotX = 0;
     o->rotY = 0;

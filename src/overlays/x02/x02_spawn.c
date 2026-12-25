@@ -692,7 +692,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
         g_EventLocked = 0;
         g_InputLocked = 0;
         g_GameState.unk6 = 0;
-        D_800A544A = 0;
+        g_PlayerMoveSpeed = 0;
         {
             /* Read the saved layer before clearing the scratchpad flag. */
             s16 layer = *(volatile s16 *)&obj->anim;
@@ -875,7 +875,7 @@ void x02_SeqFourMsgsTwoActor(Obj *obj) {
         g_EventLocked = 0;
         g_InputLocked = 0;
         g_GameState.unk6 = 0;
-        D_800A544A = 0;
+        g_PlayerMoveSpeed = 0;
         {
             /* Read the saved layer before clearing the scratchpad flag. */
             s16 layer = *(volatile s16 *)&obj->anim;

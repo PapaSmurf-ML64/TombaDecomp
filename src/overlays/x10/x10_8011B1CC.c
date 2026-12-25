@@ -835,8 +835,8 @@ void x10_CarryLinkedObjPlayRelease(Obj *obj) {
         break;
     case 2:
         /* Read the vertical camera offset after changing X. */
-        *(s32 *)obj->xRef += D_8009BCAC * 256;
-        obj->y.w += D_8009BCAE * 256;
+        *(s32 *)obj->xRef += g_WindVelX * 256;
+        obj->y.w += g_WindVelY * 256;
 #ifdef VERSION_JP
         if (g_PadHeld[0] & 0x8000) {
             obj->dirFlags = 1;
@@ -993,8 +993,8 @@ void x10_ExternU8D800b07d6D(Obj *obj) {
     case 2:
         Audio_InvalidateAndRestart(0x77, 0);
         Text_AllocObject(50, 2);
-        D_8009C102 = 9;
-        D_8009C104[2] = 60;
+        g_GreenGemLevel = 9;
+        g_GemExp[2] = 60;
 #ifdef VERSION_JP
         D_800B07D6 = 1;
         D_800B07CC[2] = 0;

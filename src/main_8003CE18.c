@@ -542,7 +542,7 @@ void ScriptOp_SetPlayerState(void) {
     }
 }
 
-/* Script op: set player mode (like ScriptOp_SetPlayerState) when D_8009CA04 bit 1 is set, otherwise handle
+/* Script op: set player mode (like ScriptOp_SetPlayerState) when g_EntrySoundEvent bit 1 is set, otherwise handle
    mode 9 (toggles game state unk6) / modes 1,5. Does nothing (not even pc++) if game state unk2 == 0. */
 void ScriptOp_SetPlayerStateOrLock(void) {
     ScriptCtx *ctx = g_ScriptCtx;
@@ -552,7 +552,7 @@ void ScriptOp_SetPlayerStateOrLock(void) {
         return;
     }
     {
-        if (D_8009CA04 & 2) {
+        if (g_EntrySoundEvent & 2) {
             s32 m = ctx->arg0;
             s32 n;
             g_Player.state = m;
@@ -1249,7 +1249,7 @@ s32 Script_ExecExtOp(u8 op) {
             if (g_PlayerHealth > max) {
                 g_PlayerHealth = max;
             }
-            D_800A5432 = g_PlayerHealth;
+            g_PlayerPrevHealth = g_PlayerHealth;
             g_GameState.unk38 = g_PlayerHealth;
             ctx->arg0 = 0;
         } else {
@@ -1356,7 +1356,7 @@ void PoolEC_Update(void) {
 }
 
 extern u8 D_8007D6D0[];
-extern u8 D_800771FC[];
+extern u8 g_MoveTableBounceA[];
 
 #define F_U8(o, x) (*(u8 *)((o) + (x)))
 #define F_S8(o, x) (*(s8 *)((o) + (x)))
@@ -1380,9 +1380,9 @@ void Item_SpinAndFall(u8 *o) {
             F_U8(o, 0xF) = 4;
         }
         F_S16(o, 0x82) = -0x400;
-        F_PTR(o, 0x28) = D_8007722C;
+        F_PTR(o, 0x28) = g_MoveTableBounceC;
         if (F_U16(o, 0x2E) & 2) {
-            F_PTR(o, 0x28) = D_800771FC;
+            F_PTR(o, 0x28) = g_MoveTableBounceA;
         }
         F_U8(o, 6)++;
         break;

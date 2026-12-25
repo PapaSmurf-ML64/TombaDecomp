@@ -72,7 +72,7 @@ void x10_HandleContactBranchDialogSeq(Obj *obj) {
         break;
     case 9:
         g_EventLocked = 0;
-        D_800A544A = 0;
+        g_PlayerMoveSpeed = 0;
         facing = *(u16 *)obj->padBC;
         /* Keep the counter address between the facing load and its restore. */
         do { count = &D_8009C332; } while (0);
@@ -431,7 +431,7 @@ void x10_SpawnActorGroupHoldPlayer(Obj *obj) {
     }
 }
 
-extern s16 D_8009BCAC, D_8009BCAE;
+extern s16 g_WindVelX, g_WindVelY;
 
 /* Reset the vertical position and camera offsets for the area entrance. */
 void x10_ResetEntrance(Obj *input) {
@@ -455,8 +455,8 @@ void x10_ResetEntrance(Obj *input) {
     }
 reset:
     obj->y.w = y;
-    D_8009BCAC = 0;
-    D_8009BCAE = -64;
+    g_WindVelX = 0;
+    g_WindVelY = -64;
 }
 
 extern s16 D_800A5410;
@@ -509,8 +509,8 @@ void x10_EntranceClamp(Obj *obj) {
         } else {
             obj->y.w = -952;
         }
-        D_8009BCAC = 0;
-        D_8009BCAE = -64;
+        g_WindVelX = 0;
+        g_WindVelY = -64;
         obj->state++;
         break;
     case 1:

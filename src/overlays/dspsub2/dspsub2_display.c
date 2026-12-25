@@ -151,12 +151,12 @@ void dspsub2_DrawSaveScreen(void) {
     dspsub2_DrawBackground(menu, 0);
     D_800F5D48.kind = 1;
 #ifdef VERSION_EU
-    dspsub2_DrawTexRow(((CardMenu *)D_800A3940)->saving, 2, 16, 32);
+    dspsub2_DrawTexRow(((CardMenu *)g_CardMenuState)->saving, 2, 16, 32);
 #else
-    dspsub2_DrawTexRow(((CardMenu *)D_800A3940)->saving, 2, 16, 16);
+    dspsub2_DrawTexRow(((CardMenu *)g_CardMenuState)->saving, 2, 16, 16);
 #endif
-    menu = (CardMenu *)D_800A3940;
-    switch (((CardMenu *)D_800A3940)->phase) {
+    menu = (CardMenu *)g_CardMenuState;
+    switch (((CardMenu *)g_CardMenuState)->phase) {
     case 0: /* keeps the signed range test before cases 2 to 4 */
         break;
 #ifdef VERSION_JP

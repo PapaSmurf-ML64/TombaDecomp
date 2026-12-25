@@ -29,8 +29,8 @@ typedef struct {
     offset = ((s32 *)header)[1]; \
     target += offset; \
     ((X00Model *)obj)->target = target; \
-    ((X00Model *)obj)->work = D_800E3188; \
-    ((X00Model *)obj)->current = D_800E3188; \
+    ((X00Model *)obj)->work = g_ModelBlendBuf; \
+    ((X00Model *)obj)->current = g_ModelBlendBuf; \
     Model_CopyVertexBlocks(source, ((X00Model *)obj)->work); \
 }
 
@@ -745,7 +745,7 @@ void x00_CtrlPartSeqRotChild(Obj *obj) {
                 if (obj->hitFlag == 1) obj->substate++;
                 break;
             case 1:
-                if ((u32)D_8009BCD4 < 50000) {
+                if ((u32)g_AdventurePoints < 50000) {
                     Audio_StartUncachedEntry(16, 0, 0);
                     obj->substate--;
                 } else {

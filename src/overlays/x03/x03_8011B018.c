@@ -714,7 +714,7 @@ s32 x03_CheckPlayerOverlapEventPlayer(Obj *obj) {
         return 0;
     }
     if ((u16)((g_PlayerXRef[1] - obj->xRef->h.i) + (obj->boxHalfW + D_800A5404)) <= obj->boxW + D_800A5406) {
-        return (u16)((g_PlayerY - obj->y.h.i) + (D_800A5408 + obj->boxHalfH)) <= D_800A540A + obj->boxH;
+        return (u16)((g_PlayerY - obj->y.h.i) + (g_PlayerBoxHalfH + obj->boxHalfH)) <= D_800A540A + obj->boxH;
     }
     return 0;
 }

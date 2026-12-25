@@ -216,7 +216,7 @@ void x01_MoveCamTowardX2910(Obj *obj) {
     }
 }
 
-extern u8 D_800771FC[];
+extern u8 g_MoveTableBounceA[];
 extern void *D_8013D88C, *D_8013D894, *D_8013D89C;
 extern void *D_8013D8A0[], *D_8013D8A8, *D_8013D8B0;
 
@@ -279,7 +279,7 @@ void x01_SetUpSixAnimVariants(Obj *obj) {
             case 0:
                 obj->substate2 = phase + 1;
                 obj->dirFlags = Rand() & 1;
-                obj->moveTable = D_800771FC;
+                obj->moveTable = g_MoveTableBounceA;
                 obj->velY = 128;
                 obj->rotY = Rand() & 240;
                 obj->timer = 4;
@@ -2123,7 +2123,7 @@ void x01_StartInteractRememberEventRun(Obj *obj) {
                 /* fall through */
             case 1:
                 if (!D_8009BCDD) {
-                    D_800A544A = 0;
+                    g_PlayerMoveSpeed = 0;
 #ifdef VERSION_JP
                     g_PlayerState = 1;
                     g_PlayerSubstate = 0;

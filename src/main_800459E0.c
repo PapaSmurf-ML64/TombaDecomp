@@ -9,7 +9,7 @@ extern u8 *D_8007EB44[];
 void Obj_SpawnWithVelocity(s32, s32, s32, s32, s32, s32);
 s16 Coll_ResolveSlopedSideB(void *, s32, s32, s32);
 s32 Coll_ResolveSlopedSideA(void *, s32, s32, s32);
-extern s16 D_800A38E8;
+extern s16 g_CamBoundMinY;
 typedef struct {
     s32 x, y, z;
 } Vec3W;

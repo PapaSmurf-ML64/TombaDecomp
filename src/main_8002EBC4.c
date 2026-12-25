@@ -1,7 +1,7 @@
 #include "common.h"
 #include "gte_macros.h"
 
-extern s16 D_800B0778;
+extern s16 g_HudFlashTimer;
 extern u8 D_1F8001BA;
 void Task_SaveSubstatesAndTransition(s32);
 extern s32 D_80012354[];
@@ -14,7 +14,7 @@ typedef struct {
     u8 pad6[2];
     s32 *tbl;   /* per-variant anim data */
 } AnimSetA;
-extern AnimSetA D_8007D2E8[];
+extern AnimSetA g_EffectAnimSets[];
 typedef struct { s32 x, y, z; } Vec3A;
 extern u8 *g_CurrentEffect;
 extern s32 sp_EffectTexSlot;
@@ -495,7 +495,7 @@ extern s16 D_jp_80075ACC[];
 #else
 #define TEXT_RESET_PLAYER() \
     { \
-        s32 ptype = D_800A539A; \
+        s32 ptype = g_PlayerType; \
         D_8009C377 = 0; \
         switch (ptype) { \
         case 0: \
@@ -538,9 +538,9 @@ void Text_ProcessCommands(Obj *obj) {
         }
         if ((s16)t->text.unkC6 != -1) {
             if (g_Stage == 6) {
-                D_800B0778 = 4;
+                g_HudFlashTimer = 4;
             } else {
-                D_800B0778 = 120;
+                g_HudFlashTimer = 120;
             }
         }
         switch (t->obj.substate) {

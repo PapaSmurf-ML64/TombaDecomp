@@ -243,17 +243,17 @@ void x01_ShowMsgStageLaunchTarget(X01Trigger *trigger) {
         target->substate2 = 0;
         switch (D_8009C224) {
         case 0:
-            D_800A5428 = Text_CreateAtPos(2, 10, 128, 108);
+            g_PlayerParent = Text_CreateAtPos(2, 10, 128, 108);
             obj->substate++;
             break;
         case 1:
-            D_800A5428 = Text_CreateAtPos(2, 11, 128, 108);
+            g_PlayerParent = Text_CreateAtPos(2, 11, 128, 108);
             obj->substate++;
             break;
         }
         break;
     case 1:
-        message = D_800A5428;
+        message = g_PlayerParent;
         if (message->state == 2) {
             progress = &D_8009C224;
             switch (*progress) {
@@ -537,13 +537,13 @@ void x01_FaceTargetMsgModeOpen(Obj *obj) {
         Anim_ReloadCountdown((Obj *)((u8 *)animation - 0x24));
         switch (D_8009C213) {
         case 1:
-            D_800A5428 = Text_CreateAtPos(2, 31, 128, 108);
+            g_PlayerParent = Text_CreateAtPos(2, 31, 128, 108);
             break;
         case 2:
-            D_800A5428 = Text_CreateAtPos(2, 32, 128, 108);
+            g_PlayerParent = Text_CreateAtPos(2, 32, 128, 108);
             break;
         case 3:
-            D_800A5428 = Text_CreateAtPos(2, 33, 128, 108);
+            g_PlayerParent = Text_CreateAtPos(2, 33, 128, 108);
             break;
         default:
             return;
@@ -565,7 +565,7 @@ void x01_FaceTargetMsgModeOpen(Obj *obj) {
         obj->substate++;
         break;
     case 1:
-        message = D_800A5428;
+        message = g_PlayerParent;
         if (message->state == 2) {
             s32 mode = D_8009C213;
 
@@ -806,7 +806,7 @@ void x01_RunOneTwoConversationsRestore(Obj *obj) {
                 g_PlayerState = 5;
                 g_PlayerSubstate = 0;
                 g_PlayerSubstate2 = 0;
-                D_800A5436 = 0;
+                g_PlayerContactState = 0;
                 D_800A5442 = 0;
                 D_800A543A = 0;
                 g_PlayerStatusFlags = 0;
@@ -822,7 +822,7 @@ void x01_RunOneTwoConversationsRestore(Obj *obj) {
                 g_PlayerState = 5;
                 g_PlayerSubstate = 0;
                 g_PlayerSubstate2 = 0;
-                D_800A5436 = 0;
+                g_PlayerContactState = 0;
                 D_800A5442 = 0;
                 D_800A543A = 0;
 #else
@@ -835,7 +835,7 @@ void x01_RunOneTwoConversationsRestore(Obj *obj) {
                 *phase = 5;
                 g_PlayerSubstate = 0;
                 g_PlayerSubstate2 = 0;
-                D_800A5436 = 0;
+                g_PlayerContactState = 0;
                 D_800A5442 = 0;
                 D_800A543A = 0;
                 g_PlayerStatusFlags = 0;
@@ -851,7 +851,7 @@ void x01_RunOneTwoConversationsRestore(Obj *obj) {
                 *phase = 5;
                 g_PlayerSubstate = 0;
                 g_PlayerSubstate2 = 0;
-                D_800A5436 = 0;
+                g_PlayerContactState = 0;
                 D_800A5442 = 0;
                 D_800A543A = 0;
 #endif
@@ -867,11 +867,11 @@ void x01_RunOneTwoConversationsRestore(Obj *obj) {
     case 2:
         switch (D_8009C247) {
         case 254:
-            D_800A5428 = Text_CreateAtPos(2, 28, 128, 108);
+            g_PlayerParent = Text_CreateAtPos(2, 28, 128, 108);
             obj->substate++;
             break;
         case 255:
-            D_800A5428 = Text_CreateAtPos(2, 26, 128, 108);
+            g_PlayerParent = Text_CreateAtPos(2, 26, 128, 108);
             obj->substate++;
             break;
         }
@@ -879,25 +879,25 @@ void x01_RunOneTwoConversationsRestore(Obj *obj) {
     case 3:
         switch (D_8009C247) {
         case 254:
-            message = D_800A5428;
+            message = g_PlayerParent;
             if (message->state == 2) {
                 message->state = 3;
-                D_800A5428 = Text_CreateAtPos(2, 29, 128, 108);
+                g_PlayerParent = Text_CreateAtPos(2, 29, 128, 108);
                 obj->substate++;
             }
             break;
         case 255:
-            message = D_800A5428;
+            message = g_PlayerParent;
             if (message->state == 2) {
                 message->state = 3;
-                D_800A5428 = Text_CreateAtPos(2, 27, 128, 108);
+                g_PlayerParent = Text_CreateAtPos(2, 27, 128, 108);
                 obj->substate++;
             }
             break;
         }
         break;
     case 4:
-        finalMessage = D_800A5428;
+        finalMessage = g_PlayerParent;
         if (finalMessage->state == 2) {
             finalMessage->state = 3;
             target->subtype = 0;
@@ -1566,7 +1566,7 @@ void x01_SpawnUpTwoObjsRandomized(Obj *obj) {
         /* Start the timer before publishing the spawner. */
         *(volatile s16 *)&obj->clut = 600;
         *(s16 *)&obj->drawMode = 0;
-        D_8009BCB0 = (u32)obj;
+        g_ActiveTargetObj = (u32)obj;
         obj->state++;
         break;
     case 1:
@@ -1583,7 +1583,7 @@ void x01_SpawnUpTwoObjsRandomized(Obj *obj) {
                 child->y.w = D_8013BD48[index].unk2 * 65536;
                 /* Store z before reloading the spawner to increment its count. */
                 *(volatile s32 *)&child->z.w = D_8013BD48[index].unk0 * 65536;
-                (*(s16 *)&((Obj *)D_8009BCB0)->drawMode)++;
+                (*(s16 *)&((Obj *)g_ActiveTargetObj)->drawMode)++;
             }
         }
         break;

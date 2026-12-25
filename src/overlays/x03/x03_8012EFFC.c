@@ -492,38 +492,38 @@ void x03_ApplyHorizDriftHeightLimit(Obj *obj) {
         } else {
             obj->state = 3;
         }
-        D_8009BCAC = 0;
+        g_WindVelX = 0;
         break;
     case 1:
         if (sp_ContactBlocked) {
-            D_8009BCAC = 0;
+            g_WindVelX = 0;
             break;
         }
         switch (obj->substate) {
         case 0:
             if (g_GameplayActive) {
                 obj->substate++;
-                D_8009BCAC = 256;
+                g_WindVelX = 256;
             }
             break;
         case 1:
             if (g_PlayerY >= -339 || (D_800A543A | D_800A543B) ||
                 g_InputLocked || g_PlayerSubstate == 52) {
-                D_8009BCAC = 0;
+                g_WindVelX = 0;
                 break;
             }
             switch (g_PlayerGroundState) {
             case 0:
-                D_8009BCAC = 256;
+                g_WindVelX = 256;
                 break;
             case 1:
-                if ((D_8009BCAC += 8) > 512) {
-                    D_8009BCAC = 512;
+                if ((g_WindVelX += 8) > 512) {
+                    g_WindVelX = 512;
                 }
                 break;
             case 2:
-                if ((D_8009BCAC += 16) > 768) {
-                    D_8009BCAC = 768;
+                if ((g_WindVelX += 16) > 768) {
+                    g_WindVelX = 768;
                 }
                 break;
             }
@@ -562,26 +562,26 @@ void x03_ApplyHorizDriftHeightLimit(Obj *obj) {
             }
             break;
         }
-        D_8009BCAE = 0;
+        g_WindVelY = 0;
         if (player->hitFlag != 1) {
             speed = ((u8 *)player)[0xC9] ? obj->clut >> 1 : obj->clut;
             if ((u32)((u16)player->x.h.i - 1300) < 180) {
                 if (player->groundState && player->velY2 > 512) {
                     player->velY2 = 512;
                 }
-                D_8009BCAE = speed;
+                g_WindVelY = speed;
             }
             if ((u32)((u16)player->x.h.i - 4114) < 550) {
                 if (player->groundState && player->velY2 > 512) {
                     player->velY2 = 512;
                 }
-                D_8009BCAE = speed;
+                g_WindVelY = speed;
             }
             if ((u32)((u16)player->x.h.i - 5027) < 133) {
                 if (player->groundState && player->velY2 > 512) {
                     player->velY2 = 512;
                 }
-                D_8009BCAE = speed;
+                g_WindVelY = speed;
             }
         }
         break;
@@ -1231,7 +1231,7 @@ void x03_PausePlayerRunActorsTimed(Obj *obj) {
             g_InputLocked = 0;
             g_EventLocked = 0;
             g_HudHidden = 0;
-            D_800A544A = 0;
+            g_PlayerMoveSpeed = 0;
             g_PlayerState = 1;
             g_PlayerSubstate = 0;
             g_PlayerSubstate2 = 0;
@@ -1390,7 +1390,7 @@ void x03_AltDialogTwoActorsMove(Obj *obj) {
             g_InputLocked = 0;
             g_EventLocked = 0;
             g_HudHidden = 0;
-            D_800A544A = 0;
+            g_PlayerMoveSpeed = 0;
             g_PlayerState = 1;
             g_PlayerSubstate = 0;
             g_PlayerSubstate2 = 0;
@@ -1642,7 +1642,7 @@ void x03_RunFirstActorsConversationSkipping(Obj *obj) {
             *(volatile u16 *)&actor->dirFlags = 1;
             actor->onFlaggedCell = 0;
             g_Player.active = 1;
-            D_800A544A = 0;
+            g_PlayerMoveSpeed = 0;
             g_PlayerState = 1;
             g_PlayerSubstate = 0;
             g_PlayerSubstate2 = 0;
@@ -2405,7 +2405,7 @@ void x03_TriggerDialogInPlayerRange(Obj *obj) {
     case 9:
         g_EventLocked = 0;
         g_HudHidden = 0;
-        D_800A544A = 0;
+        g_PlayerMoveSpeed = 0;
         *(volatile u16 *)&obj->dirFlags = *(u16 *)((u8 *)obj + 0xBC);
         count = &D_8009C332;
         sp_FadeLevel = 0;

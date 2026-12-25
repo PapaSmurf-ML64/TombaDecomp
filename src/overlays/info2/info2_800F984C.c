@@ -21,7 +21,7 @@ typedef struct STypeAttr {
     s16 pad6;
     void **anims;
 } STypeAttr;
-extern void (*D_8007C5D4[])(Obj *obj);
+extern void (*g_InfoObjHandlers[])(Obj *obj);
 extern void *D_80010814;
 extern void *D_80010818, *D_8001081C, *D_80010820, *D_80010824, *D_80010828,
     *D_8001082C, *D_80010830, *D_80010834, *D_80010838, *D_8001083C,
@@ -36,7 +36,7 @@ void Obj_SetVelocityFromAngle2(Obj *obj, s32 angle, s32 speed);
 void Pad_AnalogToButtons(void);
 void info2_PlayerRectTriggerCheck(Obj *obj);
 extern u16 sp_PadPrev;
-extern u8 D_8009EB58[];
+extern u8 g_RawPadBuf[];
 extern u16 D_800FDCB8[][6];
 extern u8 *info2_mapCellFlags; 
 extern u16 *sp_MapViewHeader;
@@ -129,13 +129,13 @@ void info2_DialogueThreeSpeakers(Obj *obj) {
         if (--obj->clut <= 0) {
             first->dirFlags = 1;
             pos = *(SPos *)&g_Player.x;
-            D_800A5428 = Text_CreateDefault(2, 0, &pos);
+            g_PlayerParent = Text_CreateDefault(2, 0, &pos);
             obj->substate2++;
         }
         break;
     case 2:
-        if (D_800A5428->state == 2) {
-            D_800A5428->state = 3;
+        if (g_PlayerParent->state == 2) {
+            g_PlayerParent->state = 3;
             Audio_InvalidateAndRestart(0x32, 0);
             obj->clut = 2;
             first->onFlaggedCell = 0;
@@ -166,10 +166,10 @@ void info2_DialogueThreeSpeakers(Obj *obj) {
             g_EventLocked = 1;
             g_PlayerSubstate2 = 0;
             if (D_8009C268 && D_8009C26C) {
-                D_800A5428 = Text_CreateDefault(2, 2, &pos);
+                g_PlayerParent = Text_CreateDefault(2, 2, &pos);
                 obj->substate2 = 10;
             } else {
-                D_800A5428 = Text_CreateDefault(2, 1, &pos);
+                g_PlayerParent = Text_CreateDefault(2, 1, &pos);
                 obj->substate2 = 6;
             }
         } else if (second->onFlaggedCell) {
@@ -180,15 +180,15 @@ void info2_DialogueThreeSpeakers(Obj *obj) {
             g_PlayerSubstate2 = 0;
             if (D_8009C268 && D_8009C26C) {
 #ifdef VERSION_JP
-                D_800A5428 = Text_CreateDefault(0, 0xB3, &pos);
+                g_PlayerParent = Text_CreateDefault(0, 0xB3, &pos);
 #else
-                D_800A5428 = Text_CreateDefault(0, 0xCD, &pos);
+                g_PlayerParent = Text_CreateDefault(0, 0xCD, &pos);
 #endif
             } else if (D_8009C269) {
 #ifdef VERSION_JP
-                D_800A5428 = Text_CreateDefault(0, 0xB0, &pos);
+                g_PlayerParent = Text_CreateDefault(0, 0xB0, &pos);
 #else
-                D_800A5428 = Text_CreateDefault(0, 0xCA, &pos);
+                g_PlayerParent = Text_CreateDefault(0, 0xCA, &pos);
 #endif
                 Inventory_Remove(0x40, 1);
                 if (!D_8009C268) {
@@ -196,9 +196,9 @@ void info2_DialogueThreeSpeakers(Obj *obj) {
                 }
             } else {
 #ifdef VERSION_JP
-                D_800A5428 = Text_CreateDefault(0, 0xAF, &pos);
+                g_PlayerParent = Text_CreateDefault(0, 0xAF, &pos);
 #else
-                D_800A5428 = Text_CreateDefault(0, 0xC9, &pos);
+                g_PlayerParent = Text_CreateDefault(0, 0xC9, &pos);
 #endif
             }
             obj->substate2 = 4;
@@ -212,26 +212,26 @@ void info2_DialogueThreeSpeakers(Obj *obj) {
             g_PlayerSubstate2 = 0;
             if (D_8009C268 && D_8009C26C) {
 #ifdef VERSION_JP
-                D_800A5428 = Text_CreateDefault(0, 0xB3, &pos);
+                g_PlayerParent = Text_CreateDefault(0, 0xB3, &pos);
 #else
-                D_800A5428 = Text_CreateDefault(0, 0xCD, &pos);
+                g_PlayerParent = Text_CreateDefault(0, 0xCD, &pos);
 #endif
             } else {
                 seen = &D_8009C26A;
                 if (*seen) {
 #ifdef VERSION_JP
-                    D_800A5428 = Text_CreateDefault(0, 0xB2, &pos);
+                    g_PlayerParent = Text_CreateDefault(0, 0xB2, &pos);
 #else
-                    D_800A5428 = Text_CreateDefault(0, 0xCC, &pos);
+                    g_PlayerParent = Text_CreateDefault(0, 0xCC, &pos);
 #endif
                     if (!D_8009C26C) {
                         D_8009C26C++;
                     }
                 } else {
 #ifdef VERSION_JP
-                    D_800A5428 = Text_CreateDefault(0, 0xB1, &pos);
+                    g_PlayerParent = Text_CreateDefault(0, 0xB1, &pos);
 #else
-                    D_800A5428 = Text_CreateDefault(0, 0xCB, &pos);
+                    g_PlayerParent = Text_CreateDefault(0, 0xCB, &pos);
 #endif
                     (*seen)++;
                 }
@@ -241,8 +241,8 @@ void info2_DialogueThreeSpeakers(Obj *obj) {
         break;
     case 4:
         /* The original writes step 9 before immediately returning to step 3. */
-        if (D_800A5428->state == 2) {
-            D_800A5428->state = 3;
+        if (g_PlayerParent->state == 2) {
+            g_PlayerParent->state = 3;
             second->onFlaggedCell = 0;
             obj->clut = 2;
             obj->substate2 = 9;
@@ -257,8 +257,8 @@ void info2_DialogueThreeSpeakers(Obj *obj) {
         }
         break;
     case 5:
-        if (D_800A5428->state == 2) {
-            D_800A5428->state = 3;
+        if (g_PlayerParent->state == 2) {
+            g_PlayerParent->state = 3;
             obj->clut = 2;
             third->onFlaggedCell = 0;
             g_InputLocked = 0;
@@ -271,8 +271,8 @@ void info2_DialogueThreeSpeakers(Obj *obj) {
         }
         break;
     case 6:
-        if (D_800A5428->state == 2) {
-            D_800A5428->state = 3;
+        if (g_PlayerParent->state == 2) {
+            g_PlayerParent->state = 3;
             first->onFlaggedCell = 0;
             obj->substate2 = 9;
         }
@@ -290,8 +290,8 @@ void info2_DialogueThreeSpeakers(Obj *obj) {
         break;
     case 10:
         /* Keep the X store ahead of the player Y load here and in step 12. */
-        if (D_800A5428->state == 2) {
-            D_800A5428->state = 3;
+        if (g_PlayerParent->state == 2) {
+            g_PlayerParent->state = 3;
             *(volatile u16 *)&first->xRef->h.i = g_PlayerXRef[1];
             first->y.h.i = g_PlayerY - 4;
             obj->clut = 60;

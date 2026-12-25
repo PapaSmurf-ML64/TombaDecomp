@@ -198,15 +198,15 @@ void x09_PathPlace(Obj *obj) {
     g_Player.z.h.i = obj->z.h.i;
 }
 
-extern u8 D_800A38B8[];
+extern u8 g_CameraWork[];
 /* Scratchpad copy of the object position. A struct keeps each store after its load. */
 extern struct { s32 x, y, z; } sp_CamPosX32;
 extern s16 sp_ObjList5SavedCount;
 extern Obj **sp_ObjList5Saved;
 
-/* Move along the path by mode, then turn the object and the D_800A38B8 angles toward the path. */
+/* Move along the path by mode, then turn the object and the g_CameraWork angles toward the path. */
 void x09_PathMove(Obj *obj) {
-    s32 *cam = (s32 *)D_800A38B8;
+    s32 *cam = (s32 *)g_CameraWork;
     X09PathState *path = (X09PathState *)&obj->animSelect;
     s32 cur;
     s32 next;

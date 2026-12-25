@@ -40,7 +40,7 @@ Functions are listed in address order.
 | 80031F88 | Update the type-0x32 sprite and place its child. | matched |
 | 80032230 | Probably an object init: sets class/type 0x32, timers and flags, takes the model pointer from sp_CommonEffectModel and the per-variant data from D_80012368[+0xAC], then calls Anim_ReloadCountdown. | matched |
 | 800322A4 | Spawns a type-0x32 object with variant a0 at (a1, a2, a3); +0x20 is set per variant (0x10/0x18/0x20). | matched |
-| 80032374 | Object init from D_8007D2E8[type] (type 9 uses entry 0): sets +0x1E, the texture data and anim pointer, then common sprite flags; advances state +4. | matched |
+| 80032374 | Object init from g_EffectAnimSets[type] (type 9 uses entry 0): sets +0x1E, the texture data and anim pointer, then common sprite flags; advances state +4. | matched |
 | 800324B4 | Object step on sub-state +6: 0 = init (anim data from D_8007D2F0[type][variant], copy player layer, priority 0x7F or 0x40 when g_PlayerOutfit == 3), 1 = run Anim_Tick and switch to state 2 when it finishes or +1 clears. | matched |
 | 800325C0 | Follow the player and fade until the object timer expires. | matched |
 | 800327D8 | Object that follows the player (state +6: 0 init with a 60-frame timer, 1 run): fades priority +0x6B in/out with the timer, then sticks to the player's position offset by facing. | matched |
@@ -253,7 +253,7 @@ the object through `Actor_FreeEffect`. Higher states return.
 
 State 1 increments the halfword at `0x22` and resets it to
 zero when the signed result reaches 60. When the signed
-halfword at `0xC6` differs from −1, it sets `D_800B0778`
+halfword at `0xC6` differs from −1, it sets `g_HudFlashTimer`
 to 4 in stage 6 or 120 in other stages.
 
 In substate 0, intersecting the input halfwords at
@@ -326,7 +326,7 @@ Origin and offset writes retain the low 16 bits.
 ### Text exit and retry commands
 
 Commands −1, −2, and −13 clear `D_8009C377` and run the same
-player callback selection. Player byte `D_800A539A` selects
+player callback selection. Player byte `g_PlayerType` selects
 `info_SetModeDirAnim`, `info2_SetModeDirAnim`, or `func_800E8758`
 for values 1, 2, or 3. Each receives the player pointer,
 zero, and signed halfword `g_PlayerDirFlags`. Value 0 calls
@@ -540,7 +540,7 @@ of the first two arguments at `0xB4` and `0xB6`.
 
 The list index also sets the initial integer Y coordinate to
 `180 - (3 - index) * 20`. The initial integer X is 160.
-Height is 20. Width comes from `D_8007D05C` indexed by the
+Height is 20. Width comes from `g_TextWidthTable` indexed by the
 first argument, plus 96 in mode 0 or 120 in mode 1. Modes 2
 and 3 use `D_8007D1AC` plus 16. Other modes retain the width
 already in the object. The origin takes the initial integer X
@@ -718,7 +718,7 @@ keeps the existing byte for other variants.
 
 ## Common sprite initialization and animation
 
-`Effect_InitFromTable7D2E8` selects a record from `D_8007D2E8` using
+`Effect_InitFromTable7D2E8` selects a record from `g_EffectAnimSets` using
 object byte 3. The record supplies halfword `0x1E`, an index
 into `sp_TexSlots` for the word at `0x3C`, and a table of
 animation pointers. Object byte `0x0C` indexes this animation

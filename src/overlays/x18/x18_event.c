@@ -65,7 +65,7 @@ void x18_InInteractHandlersVolatileTimer(Obj *obj) {
                 Anim_Step(obj, 0);
                 obj->lastAnimIndex = 0;
             }
-            D_800A544A = 0;
+            g_PlayerMoveSpeed = 0;
             *(volatile s16 *)&obj->timer = 4;
             if (!D_8009C173) {
                 Audio_StartUncachedEntry(0x67, 0, 0);
@@ -89,7 +89,7 @@ void x18_InInteractHandlersVolatileTimer(Obj *obj) {
                 Anim_Step(obj, 0);
                 obj->lastAnimIndex = 0;
             }
-            D_800A544A = 0;
+            g_PlayerMoveSpeed = 0;
             obj->substate2 = 9;
         }
         break;
@@ -97,7 +97,7 @@ void x18_InInteractHandlersVolatileTimer(Obj *obj) {
         s16 facing;
 
         g_EventLocked = 0;
-        D_800A544A = 0;
+        g_PlayerMoveSpeed = 0;
         facing = *(volatile s16 *)obj->padBC;
         sp_FadeLevel = 0;
         *(volatile s16 *)&obj->dirFlags = facing;
@@ -406,7 +406,7 @@ void x18_RunMsgs014Delay(Obj *obj) {
                     obj->lastAnimIndex = requested;
                 }
             }
-            D_800A544A = 0;
+            g_PlayerMoveSpeed = 0;
             *(volatile s16 *)&obj->timer = 4;
             if (D_8009C173 != 0xFF) {
                 Audio_InvalidateAndRestart(0x67, 0);
@@ -443,7 +443,7 @@ void x18_RunMsgs014Delay(Obj *obj) {
                     obj->lastAnimIndex = requested;
                 }
             }
-            D_800A544A = 0;
+            g_PlayerMoveSpeed = 0;
             *(volatile s16 *)&obj->timer = 4;
             if (!D_8009C184) {
                 Audio_StartUncachedEntry(0x78, 0, 0);
@@ -461,7 +461,7 @@ void x18_RunMsgs014Delay(Obj *obj) {
     case 9:
         g_InputLocked = 0;
         g_EventLocked = 0;
-        D_800A544A = 0;
+        g_PlayerMoveSpeed = 0;
         {
             s16 facing = *(volatile s16 *)obj->padBC;
             sp_FadeLevel = 0;
@@ -539,7 +539,7 @@ void x18_RunMsgs23Wait(Obj *obj) {
                     obj->lastAnimIndex = requested;
                 }
             }
-            D_800A544A = 0;
+            g_PlayerMoveSpeed = 0;
             *(volatile s16 *)&obj->timer = 4;
             if (!D_8009C17E) {
                 Audio_StartUncachedEntry(0x72, 0, 0);
@@ -557,7 +557,7 @@ void x18_RunMsgs23Wait(Obj *obj) {
     case 9:
         g_EventLocked = 0;
         g_InputLocked = 0;
-        D_800A544A = 0;
+        g_PlayerMoveSpeed = 0;
         {
             s16 facing = *(volatile s16 *)obj->padBC;
             sp_FadeLevel = 0;
@@ -650,7 +650,7 @@ void x18_ChooseDialog34Wait(Obj *obj) {
     case 9:
         g_InputLocked = 0;
         g_EventLocked = 0;
-        D_800A544A = 0;
+        g_PlayerMoveSpeed = 0;
         {
             s16 facing = *(volatile s16 *)obj->padBC;
             sp_FadeLevel = 0;
@@ -921,7 +921,7 @@ void x18_SeqFourMsgsChangesFacing(Obj *obj) {
     case 99:
         g_InputLocked = 0;
         g_EventLocked = 0;
-        D_800A544A = 0;
+        g_PlayerMoveSpeed = 0;
         {
             /* Read the animation before clearing the scratchpad halfword. */
             u16 previous = *(u16 *)((u8 *)obj + 0xD2);
@@ -1006,7 +1006,7 @@ void x18_RunInteractFinishHelperTimer(Obj *obj) {
         s16 facing;
         g_InputLocked = 0;
         g_EventLocked = 0;
-        D_800A544A = 0;
+        g_PlayerMoveSpeed = 0;
         facing = *(volatile s16 *)obj->padBC;
         sp_FadeLevel = 0;
         *(volatile s16 *)&obj->dirFlags = facing;
@@ -1086,7 +1086,7 @@ void x18_RunInteractFinishHelperTimer2(Obj *obj) {
         s16 facing;
         g_InputLocked = 0;
         g_EventLocked = 0;
-        D_800A544A = 0;
+        g_PlayerMoveSpeed = 0;
         facing = *(volatile s16 *)obj->padBC;
         sp_FadeLevel = 0;
         *(volatile s16 *)&obj->dirFlags = facing;
@@ -1167,7 +1167,7 @@ void x18_RunDialog12TriggerTimed(Obj *obj) {
 
         g_InputLocked = 0;
         g_EventLocked = 0;
-        D_800A544A = 0;
+        g_PlayerMoveSpeed = 0;
         facing = *(volatile s16 *)obj->padBC;
         sp_FadeLevel = 0;
         *(volatile s16 *)&obj->dirFlags = facing;
@@ -1234,7 +1234,7 @@ void x18_RunObjInteractRestoreOrientation(Obj *obj) {
         s16 facing;
         g_InputLocked = 0;
         g_EventLocked = 0;
-        D_800A544A = 0;
+        g_PlayerMoveSpeed = 0;
         facing = *(volatile s16 *)obj->padBC;
         sp_FadeLevel = 0;
         *(volatile s16 *)&obj->dirFlags = facing;
@@ -1449,7 +1449,7 @@ void x18_PickMissingFlagMsg(Obj *obj) {
         g_GameState.unk6 = 0;
         g_InputLocked = 0;
         g_EventLocked = 0;
-        D_800A544A = 0;
+        g_PlayerMoveSpeed = 0;
         {
             s16 facing = *(volatile s16 *)obj->padBC;
             sp_FadeLevel = 0;

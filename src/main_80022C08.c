@@ -5,7 +5,7 @@ extern u8 *sp_RenderVerts;
 
 typedef struct { u16 unk0; u16 unk2; } Unk53DC;
 extern Frame8 *D_8007B680[];
-extern u8 D_800A38B8[];
+extern u8 g_CameraWork[];
 extern void Camera_UpdateController(u8 *);
 extern u8 *D_8007C110[];
 extern s16 sp_CamRotY;
@@ -13,12 +13,12 @@ typedef struct { u16 a, b, c, d; } Quad16;
 extern Quad16 D_8007B2C4[];
 extern u16 sp_BtnJump, sp_BtnCancel, sp_BtnMenu;
 extern u8 D_8009C97C, D_8009C97D, D_8009C97E, D_8009C97F, D_8009C982, D_8009C983;
-extern u8 D_8009EB58[];
+extern u8 g_RawPadBuf[];
 extern void func_8006A9EC(void *, void *);
 extern void func_80068A1C(void);
 extern u8 D_8009BCDD;
 extern s32 D_8009BCFC[][8];
-extern s16 D_800B0778;
+extern s16 g_HudFlashTimer;
 extern void Hud_UpdateGauges(u8 *);
 
 /* Dispatch an active object inside the camera window with the given margin. */
@@ -117,9 +117,9 @@ void Obj_CullOffscreen(Obj *obj) {
 
     if (obj->active) {
 #ifdef VERSION_EU
-        s32 limit = D_800A38EA + 0xA0;
+        s32 limit = g_CamBoundMaxY + 0xA0;
 #else
-        s32 limit = D_800A38EA + 0x98;
+        s32 limit = g_CamBoundMaxY + 0x98;
 #endif
         s16 y = obj->y.h.i;
 
@@ -144,9 +144,9 @@ void Obj_CullOffscreenWide(Obj *obj, s16 margin) {
 
     if (obj->active) {
 #ifdef VERSION_EU
-        s32 limit = D_800A38EA + 0xA0;
+        s32 limit = g_CamBoundMaxY + 0xA0;
 #else
-        s32 limit = D_800A38EA + 0x98;
+        s32 limit = g_CamBoundMaxY + 0x98;
 #endif
         s16 y = obj->y.h.i;
         s16 distance;
@@ -229,7 +229,7 @@ void Obj_SetDoubleBufPointers(u8 *a)
     }
 }
 
-extern s32 *D_800A38EC, *D_800A38F0;
+extern s32 *g_CamPrimaryAxis, *g_CamDepthAxis;
 
 /* Set movement and depth pointers for the player, camera and three object pools. */
 void Obj_AssignAxisPointers(void) {
@@ -245,13 +245,13 @@ void Obj_AssignAxisPointers(void) {
     if (!(sp_FadeTarget & 1)) {
         s32 *x = (s32 *)&sp_ViewCam.h[6];
 
-        D_800A38EC = x;
-        D_800A38F0 = x + 2;
+        g_CamPrimaryAxis = x;
+        g_CamDepthAxis = x + 2;
     } else {
         s32 *x = (s32 *)&sp_ViewCam.h[6];
 
-        D_800A38F0 = x;
-        D_800A38EC = x + 2;
+        g_CamDepthAxis = x;
+        g_CamPrimaryAxis = x + 2;
     }
     {
         u8 *entry = g_PoolEC[0];
@@ -386,9 +386,9 @@ s32 StageFlags_Test(s32 n) {
 
     for (i = 0; i < g_Stage; i++) {
 #ifdef VERSION_JP
-        index += (u16)D_8007B294[i] * 2;
+        index += (u16)g_StageAreaCounts[i] * 2;
 #else
-        index += (u16)D_8007B294[i];
+        index += (u16)g_StageAreaCounts[i];
 #endif
     }
     base = (u8 *)&g_Area;
@@ -415,9 +415,9 @@ void AreaFlags_Set(s32 n) {
 
     for (i = 0; i < g_Stage; i++) {
 #ifdef VERSION_JP
-        index += (u16)D_8007B294[i] * 2;
+        index += (u16)g_StageAreaCounts[i] * 2;
 #else
-        index += (u16)D_8007B294[i];
+        index += (u16)g_StageAreaCounts[i];
 #endif
     }
     base = (u8 *)&g_Area;
@@ -472,9 +472,9 @@ Obj *Stage_SpawnFlaggedEntry(u8 *entry) {
 
     for (i = 0; i < g_Stage; i++) {
 #ifdef VERSION_JP
-        index += (u16)D_8007B294[i] * 2;
+        index += (u16)g_StageAreaCounts[i] * 2;
 #else
-        index += (u16)D_8007B294[i];
+        index += (u16)g_StageAreaCounts[i];
 #endif
     }
 #ifdef VERSION_JP
@@ -504,10 +504,10 @@ Obj *Stage_SpawnFlaggedEntry(u8 *entry) {
     return obj;
 }
 
-/* Copy the 4 u16 params of entry D_8009E744 to the scratchpad. */
+/* Copy the 4 u16 params of entry g_ControlScheme to the scratchpad. */
 void Camera_CopyStageParamsToScratch(void)
 {
-    s16 i = D_8009E744;
+    s16 i = g_ControlScheme;
     sp_BtnConfirm = D_8007B2C4[i].a;
     sp_BtnJump = D_8007B2C4[i].b;
     sp_BtnCancel = D_8007B2C4[i].c;
@@ -519,7 +519,7 @@ typedef struct {
     u32 len : 8;
 } MenuTag;
 
-extern u8 D_800A1FF8[], D_800A2008[];
+extern u8 g_GlyphPrimEnd[], D_800A2008[];
 
 /* Draw a string of eight-pixel glyphs and add the texture page command. */
 void Text_DrawGlyphs8(s32 left, s32 top, s16 palette, u8 *string) {
@@ -540,7 +540,7 @@ void Text_DrawGlyphs8(s32 left, s32 top, s16 palette, u8 *string) {
     while (*text) {
         MenuTag *ot;
 
-        if (D_8009C8A8 >= D_800A1FF8 + sp_CurBufIdx * 1920) {
+        if (g_GlyphPrimPtr >= g_GlyphPrimEnd + sp_CurBufIdx * 1920) {
             break;
         }
         glyph->header.len = 3;
@@ -554,16 +554,16 @@ void Text_DrawGlyphs8(s32 left, s32 top, s16 palette, u8 *string) {
         glyph->u = (*text & 15) * 8;
         glyph->v = (*text >> 4) * 8;
         glyph->clut = GetClut(368, palette + 496);
-        packet = (Glyph *)D_8009C8A8;
+        packet = (Glyph *)g_GlyphPrimPtr;
         *packet = *glyph;
         ot = (MenuTag *)sp_CurFrameBuffer;
         packet->header.tag = ot->tag;
         ot->tag = (u32)packet;
-        D_8009C8A8 += sizeof(Glyph);
+        g_GlyphPrimPtr += sizeof(Glyph);
         text++;
         x += 8;
     }
-    mode = (MenuTag *)D_8009C8A8;
+    mode = (MenuTag *)g_GlyphPrimPtr;
     if ((u8 *)mode < D_800A2008 + sp_CurBufIdx * 1920) {
         MenuTag *ot;
 
@@ -571,7 +571,7 @@ void Text_DrawGlyphs8(s32 left, s32 top, s16 palette, u8 *string) {
         ot = (MenuTag *)sp_CurFrameBuffer;
         mode->tag = ot->tag;
         ot->tag = (u32)mode;
-        D_8009C8A8 += 12;
+        g_GlyphPrimPtr += 12;
     }
 }
 
@@ -611,12 +611,12 @@ void Gfx_DrawCheckerboard(s32 first, s16 angle)
             }
         }
     }
-    mode = (MenuTag *)D_8009C8A8;
+    mode = (MenuTag *)g_GlyphPrimPtr;
     SetDrawMode(mode, 0, 0, 0, 0);
     ot = (MenuTag *)sp_CurFrameBuffer;
     mode->tag = ot->tag;
     ot->tag = (u32)mode;
-    D_8009C8A8 += 12;
+    g_GlyphPrimPtr += 12;
 }
 
 /* Draw two items with a height depending on video mode (GetGraphType). */
@@ -640,7 +640,7 @@ extern s16 D_8007B2FC[], D_8007B2FE[];
 /* Draw the selected sprite at the start of the ordering table. */
 void Gfx_DrawFrontSprite(s16 x, s16 y, s16 index)
 {
-    MenuSprite *sprite = (MenuSprite *)D_8009C8A8;
+    MenuSprite *sprite = (MenuSprite *)g_GlyphPrimPtr;
     MenuTag *ot;
 
     sprite->header.len = 4;
@@ -659,7 +659,7 @@ void Gfx_DrawFrontSprite(s16 x, s16 y, s16 index)
     ot = (MenuTag *)sp_CurFrameBuffer;
     sprite->header.tag = ot->tag;
     ot->tag = (u32)sprite;
-    D_8009C8A8 += sizeof(MenuSprite);
+    g_GlyphPrimPtr += sizeof(MenuSprite);
 }
 
 /* Vertices use the full dimensions and UVs use only their low bytes. */
@@ -705,7 +705,7 @@ void Menu_DrawScaledRect(s16 x, s16 y, s16 index, s16 page, s16 angle) {
         size = sample + 4;
     }
 
-    quad = (MenuQuad *)D_8009C8A8;
+    quad = (MenuQuad *)g_GlyphPrimPtr;
     quad->header.len = 9;
     quad->code = 0x2C;
     quad->r = 128;
@@ -737,7 +737,7 @@ void Menu_DrawScaledRect(s16 x, s16 y, s16 index, s16 page, s16 angle) {
     ot = (MenuTag *)sp_CurFrameBuffer;
     quad->header.tag = ot->tag;
     ot->tag = (u32)quad;
-    D_8009C8A8 += sizeof(MenuQuad);
+    g_GlyphPrimPtr += sizeof(MenuQuad);
 }
 #endif
 
@@ -877,7 +877,7 @@ extern s32 sp_CamOffsetX, sp_CamDistZ32, sp_CamPosX32, sp_CamPosZ32, sp_ViewBias
 void Camera_InitArea(void)
 {
     u8 pad[48]; /* Unused space in the original frame. */
-    u8 *cam = D_800A38B8;
+    u8 *cam = g_CameraWork;
     u16 *stage;
     u16 *bounds;
     /* GCC otherwise swaps the position pointer with the clamp result in a0. */
@@ -889,20 +889,20 @@ void Camera_InitArea(void)
 
     *cam = 1;
     bounds = (u16 *)(D_8007B680[g_Stage] + g_Area);
-    D_800A38E4 = *bounds++;
-    D_800A38E6 = *bounds++;
-    D_800A38E8 = *bounds++;
-    D_800A38EA = *bounds;
+    g_CamBoundMinX = *bounds++;
+    g_CamBoundMaxX = *bounds++;
+    g_CamBoundMinY = *bounds++;
+    g_CamBoundMaxY = *bounds;
     if (!(sp_FadeTarget & 1)) {
         s32 *x = (s32 *)&sp_ViewCam.h[6];
 
-        D_800A38EC = x;
-        D_800A38F0 = x + 2;
+        g_CamPrimaryAxis = x;
+        g_CamDepthAxis = x + 2;
     } else {
         s32 *x = (s32 *)&sp_ViewCam.h[6];
 
-        D_800A38F0 = x;
-        D_800A38EC = x + 2;
+        g_CamDepthAxis = x;
+        g_CamPrimaryAxis = x + 2;
     }
 #ifdef VERSION_JP
     sp_CamDistZ32 = -(544 << 16);
@@ -3443,7 +3443,7 @@ void func_800693B8(s32, s32, s32);
 /* Switch port 0 controller to analog mode when the EU analog pad is ready. */
 void Pad_EnableAnalogModeEu(void)
 {
-    if (!D_8009EB58[0] && func_80068B68(0, 2, 0) && D_1F8003DA == 7) {
+    if (!g_RawPadBuf[0] && func_80068B68(0, 2, 0) && D_1F8003DA == 7) {
         func_800693B8(0, 1, 0);
     }
 }
@@ -3460,7 +3460,7 @@ void Game_ResetFlagsAndReinit(void)
     D_8009C97F = 0;
     D_8009C982 = 0;
     D_8009C983 = 0;
-    func_8006A9EC(D_8009EB58, D_8009EB58 + 0x22);
+    func_8006A9EC(g_RawPadBuf, g_RawPadBuf + 0x22);
     func_80068A1C();
 }
 
@@ -3516,7 +3516,7 @@ extern u16 D_800A5474;
 
 /* Convert both analog samples to magnitudes and update button transitions. */
 void Pad_AnalogToButtons(void) {
-    u8 *pad = (u8 *)&D_8009C978;
+    u8 *pad = (u8 *)&g_DualShockPads;
     u16 buttons;
     u8 x, y;
     s32 direction, negative;
@@ -3528,7 +3528,7 @@ void Pad_AnalogToButtons(void) {
     register u32 middle __asm__("a1");
     register u32 outer __asm__("a0");
 
-    D_8009C9DC = D_800A5474;
+    g_PadHeldPrev = D_800A5474;
     buttons = g_PadHeld[0] & 0xFF0F;
     x = D_8009C980;
     D_8009C980 = 0;
@@ -3585,8 +3585,8 @@ void Pad_AnalogToButtons(void) {
     buttons |= mask;
 
     g_PadHeld[0] = buttons;
-    sp_PadPressed = ~D_8009C9DC & g_PadHeld[0];
-    sp_PadPrev = ~g_PadHeld[0] & D_8009C9DC;
+    sp_PadPressed = ~g_PadHeldPrev & g_PadHeld[0];
+    sp_PadPrev = ~g_PadHeld[0] & g_PadHeldPrev;
     D_800A5474 = g_PadHeld[0];
 }
 
@@ -3599,7 +3599,7 @@ extern PadSetup D_80010368;
 /* Start a timed controller output when enabled and idle. */
 void Pad_StartVibration(u8 port, u8 first, u8 second, u8 duration) {
     PadSetup setup = D_80010368; /* Preserve the unused setup copy. */
-    u32 buffer = (u32)&D_8009C978;
+    u32 buffer = (u32)&g_DualShockPads;
 
     if (*(u16 *)&D_8009C97A && !D_8009C97E && !*(u16 *)&D_8009C97C) {
         D_8009C97D = second;
@@ -3613,7 +3613,7 @@ void Pad_StartVibration(u8 port, u8 first, u8 second, u8 duration) {
 /* Advance the controller output handshake and count down its duration. */
 void Pad_UpdateVibration(void) {
     PadSetup setup = D_80010368;
-    u32 buffer = (u32)&D_8009C978;
+    u32 buffer = (u32)&g_DualShockPads;
 
     if (*(u16 *)&D_8009C97A == 0) {
         return;
@@ -3678,12 +3678,12 @@ s16 Pad_ReadButtons(s16 port) {
         u8 x, y;
         u8 unkA[2];
     } Controller;
-    Controller *pad = &((Controller *)&D_8009C978)[port];
+    Controller *pad = &((Controller *)&g_DualShockPads)[port];
     u16 type, buttons; /* Only ports 0 and 1 initialize these values. */
 
     switch (port) {
     case 0:
-        if (D_8009EB58[0]) {
+        if (g_RawPadBuf[0]) {
             return 0;
         }
         func_80068B68(0, 2, 0);
@@ -3761,7 +3761,7 @@ extern s16 D_800B07BA, D_800B07BC, D_800B07C0, D_800B07C2, D_800B07C4;
 
 /* Activate the display block and initialize its health values and resource pointers. */
 void Hud_Init(void) {
-    u8 *p = D_800B0770;
+    u8 *p = g_HudState;
     s32 i;
 
     p[0] = 1;
@@ -3792,17 +3792,17 @@ void Hud_Init(void) {
     }
 }
 
-/* Per-frame update for D_800B0770 (countdown in stage 6, otherwise Hud_UpdateGauges). */
+/* Per-frame update for g_HudState (countdown in stage 6, otherwise Hud_UpdateGauges). */
 void Hud_UpdatePerFrame(void)
 {
-    u8 *p = D_800B0770;
+    u8 *p = g_HudState;
     if (*p) {
 #ifdef VERSION_JP
         if (g_Stage == 6 && g_Area < 2) {
 #else
         if (*(s32 *)&g_Stage == 6) {
 #endif
-            if (D_800B0778) D_800B0778--;
+            if (g_HudFlashTimer) g_HudFlashTimer--;
         } else {
             Hud_UpdateGauges(p);
         }
@@ -3829,8 +3829,8 @@ void Hud_UpdateGauges(u8 *p)
         if (*(s16 *)(p + 8)) {
             (*(s16 *)(p + 8))--;
         }
-        if (D_8009BCD4 != *(s32 *)(p + 0x44)) {
-            *(s32 *)(p + 0x44) = D_8009BCD4;
+        if (g_AdventurePoints != *(s32 *)(p + 0x44)) {
+            *(s32 *)(p + 0x44) = g_AdventurePoints;
         }
         if (g_HudHealth != *(s16 *)(p + 0x50)) {
             *(s16 *)(p + 0x50) = g_HudHealth;
@@ -3882,8 +3882,8 @@ void Hud_UpdateGauges(u8 *p)
 #define FLASH_TIME (D_800B07C8 + 8)
 #define FLASH_FRAME (D_800B07C8 + 12)
 #ifdef VERSION_JP
-#define ITEM_COUNT (D_8009C104 - 4)
-#define ITEM_GAUGE D_8009C104
+#define ITEM_COUNT (g_GemExp - 4)
+#define ITEM_GAUGE g_GemExp
 #else
 #define ITEM_COUNT (&g_PlayerOutfit + 0x408)
 #define ITEM_GAUGE (&g_PlayerOutfit + 0x40C)
@@ -3986,7 +3986,7 @@ void Hud_UpdateGauges(u8 *p)
 #ifdef VERSION_JP
 /* Reset the score counter to zero. */
 void Score_ResetJp(void) {
-    D_8009BCD4 = 0;
+    g_AdventurePoints = 0;
 }
 #endif
 
@@ -4006,7 +4006,7 @@ void Score_Update(s32 value) {
     u8 *digits;
     u32 *score;
 
-    Score *state = (Score *)&D_8009BCD4;
+    Score *state = (Score *)&g_AdventurePoints;
 
     do {
         if (state->score < D_8007C290[i] &&
@@ -4017,9 +4017,9 @@ void Score_Update(s32 value) {
             }
         }
     } while (D_8007C290[++i] != (u32)-1);
-    score = (u32 *)&D_8009BCD4;
+    score = (u32 *)&g_AdventurePoints;
     after = (*score += value);
-    digits = D_800B0770 + 0x3C;
+    digits = g_HudState + 0x3C;
     *digits++ = after / 10000000 % 10;
     *digits++ = after / 1000000 % 10;
     *digits++ = after / 100000 % 10;
@@ -4059,16 +4059,16 @@ s32 Inventory_Add(s32 id, s32 amount, s32 mode) {
         Text_AllocObject(id, 0);
     }
     for (i = 0; i < g_InventoryTotal; i++) {
-        if (D_8009C50C[i] == id) {
+        if (g_MenuItemList[i] == id) {
             g_InventoryCounts[id] += amount;
             Sound_PlayGetChannel(10);
             return g_InventoryCounts[id];
         }
     }
     for (i = g_InventoryTotal - 1; i >= 0; i--) {
-        D_8009C50C[i + 1] = D_8009C50C[i];
+        g_MenuItemList[i + 1] = g_MenuItemList[i];
     }
-    D_8009C50C[0] = id;
+    g_MenuItemList[0] = id;
     g_InventoryCounts[id] = amount;
     g_InventoryTotal++;
     Sound_PlayGetChannel(10);
@@ -4090,12 +4090,12 @@ s32 Inventory_Remove(s32 id, s32 amount)
     if (i >= *count) return -1;
     itemCount = count;
     do {
-        if (D_8009C50C[i] == id) {
+        if (g_MenuItemList[i] == id) {
             count = itemCount;
             if (amount == -1) {
                 g_InventoryCounts[id] = 0;
                 while (i < *count - 1) {
-                    D_8009C50C[i] = D_8009C50C[i + 1];
+                    g_MenuItemList[i] = g_MenuItemList[i + 1];
                     i++;
                 }
                 (*itemCount)--;
@@ -4105,7 +4105,7 @@ s32 Inventory_Remove(s32 id, s32 amount)
             if (g_InventoryCounts[id] == 0) {
                 g_InventoryCounts[id] = 0;
                 while (i < *count - 1) {
-                    D_8009C50C[i] = D_8009C50C[i + 1];
+                    g_MenuItemList[i] = g_MenuItemList[i + 1];
                     i++;
                 }
                 (*itemCount)--;
@@ -4123,12 +4123,12 @@ u8 Health_Refill(void) {
 #ifdef VERSION_JP
     if (D_8009C3E7 == 0) {
         if (g_MaxHealth < 8) {
-            g_HudHealth = D_800A5432 = g_PlayerHealth = ++g_MaxHealth;
+            g_HudHealth = g_PlayerPrevHealth = g_PlayerHealth = ++g_MaxHealth;
         } else {
             g_MaxHealthStep++;
         }
     } else if (g_MaxHealth < 16) {
-        g_HudHealth = D_800A5432 = g_PlayerHealth = ++g_MaxHealth;
+        g_HudHealth = g_PlayerPrevHealth = g_PlayerHealth = ++g_MaxHealth;
     }
     return g_MaxHealth;
 #else
@@ -4144,7 +4144,7 @@ u8 Health_Refill(void) {
         g_MaxHealth++;
     }
     value = g_MaxHealth;
-    g_HudHealth = D_800A5432 = g_PlayerHealth = value;
+    g_HudHealth = g_PlayerPrevHealth = g_PlayerHealth = value;
     return value;
 #endif
 }
@@ -4161,7 +4161,7 @@ u8 Health_RaiseMax(void)
         {
             u32 v = *lv;
             g_PlayerHealth = v;
-            D_800A5432 = v;
+            g_PlayerPrevHealth = v;
             g_HudHealth = v;
         }
     }
@@ -4191,8 +4191,8 @@ s32 Event_TryStart(u8 *o, u8 b, s32 c)
     return 0;
 }
 
-/* Update D_800A38B8 if active. */
-void Camera_UpdateWorkIfActive(void) { u8 *p = D_800A38B8; if (*p) Camera_UpdateController(p); }
+/* Update g_CameraWork if active. */
+void Camera_UpdateWorkIfActive(void) { u8 *p = g_CameraWork; if (*p) Camera_UpdateController(p); }
 
 /* Move g_PlayerXRef->unk2 toward target by 3; returns 1 when reached. */
 s32 Player_ApproachAxisBy3(s16 target)
@@ -4621,7 +4621,7 @@ void Camera_TrackPlayerX(u8 *data) {
     if (facing) {
         origin += 32 << 16;
     }
-    if (D_800A5436 == 3) {
+    if (g_PlayerContactState == 3) {
         x = player->originX << 16;
     } else {
         x = *(s32 *)g_PlayerXRef;
@@ -4952,7 +4952,7 @@ void Camera_LookUp(u8 *obj) {
     s16 position;
     s16 *offset;
 
-    if (D_800A5436 == 3) {
+    if (g_PlayerContactState == 3) {
         s16 y = sp_CamPosY - 20;
 
         initial = y - g_Player.originY;
@@ -5002,7 +5002,7 @@ void Camera_LookDown(u8 *obj) {
     s16 position;
     s16 *offset;
 
-    if (D_800A5436 == 3) {
+    if (g_PlayerContactState == 3) {
         s16 y = sp_CamPosY - 20;
 
         initial = y - g_Player.originY;

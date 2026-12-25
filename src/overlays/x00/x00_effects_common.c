@@ -529,7 +529,7 @@ void common_SpawnStage1Effect0C(s32 x, s32 y, s32 z) {
 }
 #endif
 
-extern u8 D_800771FC[];
+extern u8 g_MoveTableBounceA[];
 extern u8 D_80113E08[], D_80113E10[];
 extern void **D_80113E18[];
 
@@ -547,7 +547,7 @@ void common_AnimateStageEffect(Obj *o) {
         o->tpage = 1;
         o->depth = -30;
         o->drawMode = 0;
-        o->moveTable = D_800771FC;
+        o->moveTable = g_MoveTableBounceA;
         o->model = model;
         if (!subtype) {
             o->variant = D_80113E08[g_Stage];
@@ -740,7 +740,7 @@ void common_SpinFallBlinkingEffect(Obj *o) {
     case 0:
         o->state++;
         o->timer = 60;
-        o->moveTable = D_800771FC;
+        o->moveTable = g_MoveTableBounceA;
         o->rot = 0;
         o->renderFlags = 0;
         o->dirFlags = 0;
@@ -1620,7 +1620,7 @@ void common_SpringModelCompress(Obj *o) {
         table = (s32 *)*base;
         data = *base;
         model->targets[0] = data + table[1];
-        model->work = D_800E3188 + o->variant * 0x1600;
+        model->work = g_ModelBlendBuf + o->variant * 0x1600;
         *(u8 **)o->padA8 = model->work;
         Model_CopyVertexBlocks(*(u8 **)((u8 *)o + 0xA0), model->work);
         o->substate2 = 1;
@@ -1770,7 +1770,7 @@ void common_PulseTwoModelWeights(Obj *o) {
         model->count = *offsets++;
         for (i = 0; i < model->count; i++)
             model->targets[i] = *base + offsets[i];
-        model->work = D_800E3188 + o->variant * 0x1600;
+        model->work = g_ModelBlendBuf + o->variant * 0x1600;
         *(u8 **)o->padA8 = model->work;
         Model_CopyVertexBlocks(*(u8 **)((u8 *)o + 0xA0), model->work);
         o->substate2 = 1;

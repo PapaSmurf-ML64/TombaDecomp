@@ -16,7 +16,7 @@ void x17_AreaExits(Obj *obj) {
         ((Fix32 *)obj->originZ)->h.i = 0;
         break;
     case 1:
-        D_8007C5D4[obj->subtype](obj);
+        g_InfoObjHandlers[obj->subtype](obj);
         switch (g_Area) {
         case 1:
 #ifdef VERSION_JP

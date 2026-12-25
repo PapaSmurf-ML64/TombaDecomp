@@ -1054,7 +1054,7 @@ extern s16 D_8011E72C[];
 /* Follow the course, handle jumps and update the player and camera angles. */
 void x06_CourseFollow(Obj *obj) {
     s32 onPath;
-    s32 *camera = (s32 *)D_800A38B8;
+    s32 *camera = (s32 *)g_CameraWork;
     Obj *linked = D_8009BCB8;
     X06Path *path = (X06Path *)&obj->animSelect;
     s16 diff;
@@ -1415,7 +1415,7 @@ void x06_CourseFollow(Obj *obj) {
     }
     /* Schedule the accumulation before the camera check. */
     do { obj->velX += obj->velX2; } while (0);
-    if (sp_CamPosX < D_800A38E6) {
+    if (sp_CamPosX < g_CamBoundMaxX) {
         /* Reuse v0 for x and z so the z read follows the x store. */
         register s32 value asm("v0") = obj->x.w;
         *(s32 *)&sp_ViewCam.h[6] = value;
@@ -1492,7 +1492,7 @@ storeHeading:
         obj->rotY = heading;
     }
     if (obj->animTimer <= 192) {
-        D_8009BCB0 = path->total >> 8;
+        g_ActiveTargetObj = path->total >> 8;
         diff = (((4096 - obj->rotY) & 0xFFF) - camera[9]) & 0xFFF;
         if (diff) {
             if ((u16)diff < 2048) {
@@ -1948,8 +1948,8 @@ s32 x06_BlendModelMoveFourLinked(Obj *obj) {
         header = sp_StageMesh3;
         target = (u8 *)sp_StageModels[9];
         ((X06Model *)obj)->target = target + ((s32 *)header)[1];
-        ((X06Model *)obj)->work = D_800E3188;
-        ((X06Model *)obj)->current = D_800E3188;
+        ((X06Model *)obj)->work = g_ModelBlendBuf;
+        ((X06Model *)obj)->current = g_ModelBlendBuf;
         Model_CopyVertexBlocks(((X06Model *)obj)->source, ((X06Model *)obj)->work);
         break;
     case 1:
@@ -2018,8 +2018,8 @@ s32 x06_BlendModelMoveFourLinked(Obj *obj) {
     header = (file); \
     target = (u8 *)sp_StageModels[bank]; \
     ((X06Model *)obj)->target = target + ((s32 *)header)[1]; \
-    ((X06Model *)obj)->work = D_800E3188; \
-    ((X06Model *)obj)->current = D_800E3188; \
+    ((X06Model *)obj)->work = g_ModelBlendBuf; \
+    ((X06Model *)obj)->current = g_ModelBlendBuf; \
     Model_CopyVertexBlocks(((X06Model *)obj)->source, ((X06Model *)obj)->work); \
 }
 
@@ -2376,28 +2376,28 @@ void x06_DrawSprite8(s16 x, s16 y, u8 u, u8 v, s32 palette) {
 
 /* Reset the event counters and arm the update. */
 void x06_ResetEventCountersArmUpdate(void) {
-    D_800B0770[0] = 1;
-    D_800B0770[2] = 0;
-    D_800B0770[3] = 0;
-    *(s16 *)(D_800B0770 + 0x4C) = 1;
-    *(s16 *)(D_800B0770 + 0x4A) = 0;
+    g_HudState[0] = 1;
+    g_HudState[2] = 0;
+    g_HudState[3] = 0;
+    *(s16 *)(g_HudState + 0x4C) = 1;
+    *(s16 *)(g_HudState + 0x4A) = 0;
 }
 
-extern s16 D_800B0778;
+extern s16 g_HudFlashTimer;
 void x06_DrawEventHud(u8 *context);
 
 /* Reset the countdown while paused and draw when the event is ready. */
 void x06_ResetCountdownPausedDrawEvent(void) {
-    u8 *context = D_800B0770;
+    u8 *context = g_HudState;
 
     if (g_GameState.unk2 != 0) {
         if (g_GameState.unk7 != 0) {
-            D_800B0778 = 120;
+            g_HudFlashTimer = 120;
         }
 #ifdef VERSION_JP
-        if (D_800B0778 == 0 && context[0]) {
+        if (g_HudFlashTimer == 0 && context[0]) {
 #else
-        if (D_800B0778 == 0 && (context[0] & 1)) {
+        if (g_HudFlashTimer == 0 && (context[0] & 1)) {
 #endif
             x06_DrawEventHud(context);
         }

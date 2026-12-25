@@ -77,7 +77,7 @@ void x00_SetUpLinkedPartsSelect(Obj *obj) {
         if (!obj->substate) {
             if (obj->variant == 1) {
                 s32 nearTarget;
-                Obj *target = (Obj *)D_8009BCB0;
+                Obj *target = (Obj *)g_ActiveTargetObj;
 
                 if (!target) nearTarget = 0;
                 else if ((u16)(obj->xRef2->h.i - target->xRef2->h.i + 45) > 90) nearTarget = 0;
@@ -707,7 +707,7 @@ void x00_SwingLinkedPartsLowerRot(Obj *obj) {
         case 1:
             /* Reset the base angle before loading the target. */
             *(s32 *)((u8 *)obj + 0x88) = 0;
-            ((Obj *)D_8009BCB0)->state = 3;
+            ((Obj *)g_ActiveTargetObj)->state = 3;
             break;
         case 2:
             obj->rotY = 0;
@@ -933,7 +933,7 @@ void x00_RepeatAnimSevenSfxRestart(Obj *obj) {
 
 extern void *D_8013A080, *D_8013A0A4, *D_8013A0B4;
 extern s16 *D_80138578[], D_801385A4[];
-extern u8 D_800771FC[];
+extern u8 g_MoveTableBounceA[];
 
 typedef struct { Fix32 x, y, z; } X00Position;
 
@@ -968,7 +968,7 @@ void x00_PatrolEnemy(Obj *obj) {
             *(u16 *)&obj->actionId = 2;
             obj->anim = D_8013A080;
             Anim_ReloadCountdown(obj);
-            obj->moveTable = D_800771FC;
+            obj->moveTable = g_MoveTableBounceA;
             obj->substate3++;
         }
         break;
@@ -1060,7 +1060,7 @@ void x00_PatrolEnemy(Obj *obj) {
                 }
                 *(volatile u16 *)&obj->unkBA = ((Rand() & 1) << 5) + 32;
                 FLAP_TIMER(obj) = 56;
-                *(void *volatile *)&obj->moveTable = D_8007722C;
+                *(void *volatile *)&obj->moveTable = g_MoveTableBounceC;
                 *(u16 *)&obj->actionId = 11;
                 obj->anim = D_8013A0A4;
                 Anim_ReloadCountdown(obj);
@@ -1131,7 +1131,7 @@ advance:
                 obj->substate = 1;
                 obj->substate3 = obj->substate2 = 0;
             } else {
-                *(void *volatile *)&obj->moveTable = D_8007722C;
+                *(void *volatile *)&obj->moveTable = g_MoveTableBounceC;
                 *(volatile u16 *)&obj->dirFlags = obj->dirFlags ^ 1;
                 *(u16 *)&obj->actionId = 11;
                 obj->anim = D_8013A0A4;
@@ -1520,7 +1520,7 @@ void x00_DispatchFlightHitReactsAlt(Obj *obj) {
         obj->anim = D_8013A080;
         Anim_ReloadCountdown(obj);
         obj->model = sp_ExtraSpriteModels[0];
-        obj->moveTable = D_800771FC;
+        obj->moveTable = g_MoveTableBounceA;
         obj->timer = 1;
         obj->depth = -9;
         obj->unkC4 = -1;
@@ -1649,7 +1649,7 @@ void x00_DispatchFlightHitReactsAlt(Obj *obj) {
                 obj->fixedDepth = 1;
                 obj->depth = 4;
                 *(volatile s16 *)&obj->velY = -1024;
-                *(u32 *)&obj->moveTable = (u32)D_800771FC;
+                *(u32 *)&obj->moveTable = (u32)g_MoveTableBounceA;
                 obj->substate2++;
                 *(u16 *)&obj->actionId = 5;
                 obj->anim = D_8013A08C;
@@ -1887,7 +1887,7 @@ void x00_FacePlayerWaitHopRelease(Obj *obj) {
         if (Rand() & 1) {
             obj->anim = D_8013A4D4;
             Anim_Step(obj, 1);
-            obj->moveTable = D_80077214;
+            obj->moveTable = g_MoveTableBounceB;
             obj->velY2 = -512;
             obj->substate2 = 2;
         } else {

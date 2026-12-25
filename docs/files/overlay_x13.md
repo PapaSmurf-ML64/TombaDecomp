@@ -75,7 +75,7 @@ state values return.
 |---|---|
 | 0 | With `g_TransitionActive` set, run `Player_DecaySpeed24` and `Player_DecayOffset20AndClear` and clear the flag if their results share a set bit. With the flag clear, clear object byte 3 and advance the state. |
 | 1 | Advance if `g_GameplayActive` is nonzero. Call `Camera_TrackPlayerX`, `Camera_TrackPlayerY`, `Obj_CopyPlayerCoordHi`, then `Player_MovementDispatch` on the object. Clear halfword `g_AreaEntry`. |
-| 2 | Call the handler selected by object byte 3 from `D_8007C59C`. If `D_800A543A` equals 2, call `Player_ApproachAxisBy3(160)`. If the signed halfword at `0x1F800172` is then at least 80, set player bytes 1, 4, 5, and 6 to 0, 5, `0x41`, and 0, and advance the object state. |
+| 2 | Call the handler selected by object byte 3 from `g_AreaObjHandlers`. If `D_800A543A` equals 2, call `Player_ApproachAxisBy3(160)`. If the signed halfword at `0x1F800172` is then at least 80, set player bytes 1, 4, 5, and 6 to 0, 5, `0x41`, and 0, and advance the object state. |
 | 3 | Load 45 into the object timer at `0x48`, clear `D_800A5416`, and advance. |
 | 4 | Decrement the timer. When it becomes −1, set destination halfwords `g_NextStage`, `g_NextArea`, and `g_NextEntry` to 1, 4, and 4. Clear `D_8009BCA4`, set `D_8009BCDD` to 3, and advance. Run the state-5 update on every state-4 call. |
 | 5 | Add `0x20` to the signed halfword at `D_800A5416`, limiting the result to `0x500`. Add the result times 256 to `sp_CamPosY32`. If `D_8009BCDD` equals 1, set task halfwords `0x4C` and `0x4E` to 7 and 0. |
@@ -122,7 +122,7 @@ State 2 releases the object directly for nonzero subtypes.
 For subtype 0 it first calls `Audio_InvalidateAndRestart(0x77, 0)`.
 The stage selects index 0 for stage 0, index 1 for stages
 4 and 12, or index 2 for stage 10. At that index the
-routine writes 9 to `D_8009C100`, 60 to `D_8009C104`
+routine writes 9 to `g_GemLevels`, 60 to `g_GemExp`
 and `D_800B07CC`, 1 to `D_800B07D4`, and 30 to
 `D_800B07D0`. It advances the object to state 3 and
 releases it on the same call. State 3 calls
@@ -181,7 +181,7 @@ advances the record.
 
 Operation 17 dispatches on byte 5 through the 12 entries
 of `jtbl_801152D4`. In substate 0, it derives two display
-values from `D_8009BCD0`. It also counts the nonzero
+values from `g_PlayTimeFrames`. It also counts the nonzero
 entries and the entries equal to `0xFF` in the 256-byte
 table at `g_EventFlags`, skipping index `0x12` in both
 counts. It stores the resulting values in the four words
@@ -226,7 +226,7 @@ It inserts the packet at ordering-table entry 5 and advances
 the cursor by 20 bytes.
 
 After the lists, `x13_DrawScoreboard` calls the numeric drawing
-helpers with X fixed at 192. It draws `D_8009BCD4` at Y 60,
+helpers with X fixed at 192. It draws `g_AdventurePoints` at Y 60,
 passes its first and second arguments together at Y 92,
 and draws its third and fourth arguments at Y 124 and 156.
 It finishes by calling `Gfx_AddDrawMode(14, 5)`.

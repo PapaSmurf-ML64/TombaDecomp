@@ -49,7 +49,7 @@ void common_ProjectOffsetWait10(Obj *o) {
         o->rotX = Math_CosScale(angle, length) << 4;
         /* Store the projected offset before the optional reset. */
         *(volatile s32 *)&o->rotY = Math_SinScale(angle, o->velX) << 4;
-        if (!D_800A5436) {
+        if (!g_PlayerContactState) {
             o->active = 2;
             o->timer = 10;
             o->hitFlag = 0;
@@ -68,7 +68,7 @@ void common_ProjectOffsetWait10(Obj *o) {
         }
         break;
     }
-    switch ((s16)D_800A544A) {
+    switch ((s16)g_PlayerMoveSpeed) {
     case 0:
         o->velX = 1;
         break;
@@ -137,7 +137,7 @@ void common_FollowChildRotAfterHit(Obj *obj) {
             child = o->child;
             /* Write the rotation even if the reset below clears it. */
             *(volatile s32 *)&o->rot = ((child->rotX >> 3) + 4096) & 4095;
-            if (!D_800A5436) {
+            if (!g_PlayerContactState) {
                 o->rot = 0;
                 o->hitFlag = 0;
                 o->substate = 0;

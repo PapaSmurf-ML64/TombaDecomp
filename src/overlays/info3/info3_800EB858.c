@@ -574,7 +574,7 @@ s16 info3_SelectCueOrSubstate(Obj *obj) {
         if (D_8009C19E != 0xFF) {
             obj->parent = Text_CreateDefault(5, 0, &pos);
             obj->substate2 = 4;
-        } else if ((u32)D_8009BCD4 > 500000) {
+        } else if ((u32)g_AdventurePoints > 500000) {
 #ifdef VERSION_JP
             if (D_8009C354 == 0) {
                 obj->parent = Text_CreateDefault(5, 2, &pos);

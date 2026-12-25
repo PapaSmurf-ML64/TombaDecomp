@@ -105,9 +105,9 @@
         if (D_8009C26E) {
             g_Player.clut = g_PlayerClutTable[4][0];
             g_PlayerClut2 = g_PlayerClutTable[4][1];
-            D_800A539B = 1;
+            g_PlayerSubtype = 1;
         } else {
-            g_PlayerClut2 = D_8007D5BE[2][0];
+            g_PlayerClut2 = g_PantsClutTable[2][0];
             g_Player.clut = g_PlayerClutTable[g_PlayerOutfit][0];
             g_Player.subtype = 0;
         }
@@ -122,9 +122,9 @@
         if (D_8009C26E) {
             g_Player.clut = g_PlayerClutTable[4][0];
             g_PlayerClut2 = g_PlayerClutTable[4][1];
-            D_800A539B = 1;
+            g_PlayerSubtype = 1;
         } else {
-            g_PlayerClut2 = D_8007D5BE[3][0];
+            g_PlayerClut2 = g_PantsClutTable[3][0];
             g_Player.clut = g_PlayerClutTable[g_PlayerOutfit][0];
             g_Player.subtype = 0;
         }
@@ -146,9 +146,9 @@
         if (active) {
             g_Player.clut = g_PlayerClutTable[4][0];
             g_PlayerClut2 = g_PlayerClutTable[4][1];
-            D_800A539B = selected;
+            g_PlayerSubtype = selected;
         } else {
-            g_PlayerClut2 = D_8007D5BE[1][0];
+            g_PlayerClut2 = g_PantsClutTable[1][0];
             g_Player.clut = g_PlayerClutTable[g_PlayerOutfit][0];
             g_Player.subtype = 0;
         }
@@ -163,9 +163,9 @@
         if (D_8009C26E) {
             g_Player.clut = g_PlayerClutTable[4][0];
             g_PlayerClut2 = g_PlayerClutTable[4][1];
-            D_800A539B = 1;
+            g_PlayerSubtype = 1;
         } else {
-            g_PlayerClut2 = D_8007D5BE[0][0];
+            g_PlayerClut2 = g_PantsClutTable[0][0];
             g_Player.clut = g_PlayerClutTable[g_PlayerOutfit][0];
             g_Player.subtype = 0;
         }
@@ -181,7 +181,7 @@
             MENU_RESTORE_SETTINGS();
             g_Player.clut = g_PlayerClutTable[4][0];
             g_PlayerClut2 = g_PlayerClutTable[4][1];
-            D_800A539B = 2;
+            g_PlayerSubtype = 2;
             *flag = 1;
             Sound_PlayGetChannel(25);
             return 1;
@@ -200,25 +200,25 @@
             D_8009C3F1[0] = g_GameState.unk464[0];
             D_8009C3F1[1] = g_GameState.unk460[0];
             D_8009C3F1[2] = g_GameState.unk464[1];
-            D_8009C3F1[3] = D_8009C101;
+            D_8009C3F1[3] = g_BlueGemLevel;
             D_8009C3F1[4] = g_GameState.unk464[2];
-            D_8009C3F1[5] = D_8009C102;
+            D_8009C3F1[5] = g_GreenGemLevel;
             D_8009C3F1[6] = g_AbilityFlags;
             MENU_APPLY_PRESET();
             /* Single-pass blocks separate the stores and preset loads.
              * Reuse v0 and v1 for the new pair after updating the flags. */
             do {
-                D_8009C100[0] = 9;
-                D_8009C101 = 9;
-                D_8009C102 = 9;
+                g_GemLevels[0] = 9;
+                g_BlueGemLevel = 9;
+                g_GreenGemLevel = 9;
                 g_EquippedPants = 3;
             } while (0);
             {
                 register u32 flags __asm__("$2") = g_AbilityFlags;
                 register s32 max __asm__("$3") = 60;
-                D_8009C104[0] = max;
-                D_8009C104[1] = max;
-                D_8009C104[2] = max;
+                g_GemExp[0] = max;
+                g_GemExp[1] = max;
+                g_GemExp[2] = max;
                 do {
                     max = g_PlayerOutfit;
                     flags |= 0x40;
@@ -268,9 +268,9 @@
             g_PlayerClut2 = g_PlayerClutTable[4][1];
         } else {
             g_Player.clut = g_PlayerClutTable[1][0];
-            g_PlayerClut2 = D_8007D5BE[g_EquippedPants][0];
+            g_PlayerClut2 = g_PantsClutTable[g_EquippedPants][0];
         }
-        D_8009C104[3] = 60;
+        g_GemExp[3] = 60;
         D_800B07D0[0] = 6;
         {
             u8 *flag = &D_800A5464;
@@ -315,11 +315,11 @@
             g_PlayerClut2 = g_PlayerClutTable[4][1];
         } else {
             g_Player.clut = g_PlayerClutTable[2][0];
-            g_PlayerClut2 = D_8007D5BE[g_EquippedPants][0];
+            g_PlayerClut2 = g_PantsClutTable[g_EquippedPants][0];
         }
         duration = 60;
         enabled = 1;
-        D_8009C104[3] = duration;
+        g_GemExp[3] = duration;
         D_800B07D0[2] = 6;
         D_800A5464 = enabled;
         D_800B07CC[0] = 0;
@@ -361,11 +361,11 @@
             g_PlayerClut2 = g_PlayerClutTable[4][1];
         } else {
             g_Player.clut = g_PlayerClutTable[3][0];
-            g_PlayerClut2 = D_8007D5BE[g_EquippedPants][0];
+            g_PlayerClut2 = g_PantsClutTable[g_EquippedPants][0];
         }
         duration = 60;
         enabled = 1;
-        D_8009C104[3] = duration;
+        g_GemExp[3] = duration;
         D_800B07D0[1] = 6;
         D_800A5464 = enabled;
         D_800B07CC[0] = 0;
@@ -511,7 +511,7 @@
         if (*health > g_MaxHealth) {
             *health = g_MaxHealth;
         }
-        D_800A5432 = *health;
+        g_PlayerPrevHealth = *health;
         g_HudHealth = *health;
         Inventory_Remove(item, 1);
         return 1;
@@ -519,7 +519,7 @@
     case ITEM_YANS_LUNCH_BOX: {
         D_8009C27B = 0;
         g_PlayerHealth = g_MaxHealth;
-        D_800A5432 = g_PlayerHealth;
+        g_PlayerPrevHealth = g_PlayerHealth;
         g_HudHealth = g_PlayerHealth;
         Inventory_Remove(item, 1);
         return 1;
@@ -536,7 +536,7 @@
         if (*health > g_MaxHealth) {
             *health = g_MaxHealth;
         }
-        D_800A5432 = *health;
+        g_PlayerPrevHealth = *health;
         g_HudHealth = *health;
         Inventory_Remove(item, 1);
         return 1;
@@ -549,13 +549,13 @@
     }
     case ITEM_BLACK_CANDY: {
         g_PlayerHealth = g_MaxHealth;
-        D_800A5432 = g_PlayerHealth;
+        g_PlayerPrevHealth = g_PlayerHealth;
         g_HudHealth = g_PlayerHealth;
         Inventory_Remove(item, 1);
         return 1;
     }
     case ITEM_FLOWER_SEEDS: {
-        D_8009BCF4 = D_8009BCD4 + 100000;
+        g_NextVitalityAP = g_AdventurePoints + 100000;
         Audio_InvalidateAndRestart(15, 1);
         Inventory_Remove(63, 1);
         D_8009C262 = 1;

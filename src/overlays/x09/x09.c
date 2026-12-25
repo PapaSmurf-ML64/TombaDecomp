@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern void (*D_8007C59C[])(Obj *);
+extern void (*g_AreaObjHandlers[])(Obj *);
 extern u8 D_8009BCA5;
 extern u8 D_8009C356;
 
@@ -34,7 +34,7 @@ void x09_Area0Update(Obj *obj) {
         Player_MovementDispatch((u8 *)obj);
         break;
     case 2:
-        D_8007C59C[obj->subtype](obj);
+        g_AreaObjHandlers[obj->subtype](obj);
         if (D_8009C356 == 1 && D_800A543A == 2 && (u16)(sp_CameraX - 0xB44) < 0x60) {
             Player_ApproachAxisBy3(0xB74);
             if (sp_CameraZ > 0xBB8) {
@@ -59,7 +59,7 @@ void x09_Area0Update(Obj *obj) {
         }
         break;
     case 3:
-        D_8007C59C[obj->subtype](obj);
+        g_AreaObjHandlers[obj->subtype](obj);
         break;
     }
 }
@@ -136,8 +136,8 @@ void x09_AreaUpdate(Obj *obj) {
                     goto clamp;
                 case 4:
                     scroll = &sp_CamPosX;
-                    if (--*scroll < D_800A38E4) {
-                        *scroll = D_800A38E4;
+                    if (--*scroll < g_CamBoundMinX) {
+                        *scroll = g_CamBoundMinX;
                         *(s16 *)&obj->pad48[2] = 30;
                         obj->substate2++;
                     }
@@ -216,7 +216,7 @@ void x09_AreaUpdate(Obj *obj) {
         }
         break;
     case 2:
-        D_8007C59C[obj->subtype](obj);
+        g_AreaObjHandlers[obj->subtype](obj);
         break;
     }
 }
@@ -478,7 +478,7 @@ void x09_ApplyParentMatrix(Obj *obj) {
     obj->velY2 = matrix->t[1] - obj->y.h.i;
 }
 
-extern u32 D_8009BCB0;
+extern u32 g_ActiveTargetObj;
 extern u8 D_8009C3E6;
 void x09_OscRotRevAccelTwo(Obj *obj);
 void x09_DispatchMoveUpdateSubstate(Obj *obj);
@@ -521,7 +521,7 @@ void x09_LinkChildChainObjUpdate(Obj *obj) {
         obj->originZ = obj->xRef2->w;
         if (obj->dirFlags == 2) {
             /* A plain pointer store keeps the second load after it. */
-            *(Obj **)(D_8009BCB0 + 0x94) = obj;
+            *(Obj **)(g_ActiveTargetObj + 0x94) = obj;
             D_8009BCB4->child = obj;
         } else {
             x09_SpawnChildGroupSubtypeRetaining(obj);
@@ -734,7 +734,7 @@ void x09_SpawnChildGroupSubtypeRetaining(Obj *obj) {
         x09_SpawnParentLinkedActor(obj, 9);
         break;
     case 5:
-        D_8009BCB0 = (u32)x09_SpawnParentLinkedActor(obj, 10);
+        g_ActiveTargetObj = (u32)x09_SpawnParentLinkedActor(obj, 10);
         D_8009BCB4 = x09_SpawnParentLinkedActor(obj, 11);
         x09_SpawnParentLinkedActor(obj, 12);
         break;

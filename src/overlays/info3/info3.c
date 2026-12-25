@@ -103,7 +103,7 @@ void info3_AreaUpdate(Obj *obj) {
         break;
     case 1:
         info3_ClampToBarriers(player);
-        D_8007C5D4[obj->subtype](obj);
+        g_InfoObjHandlers[obj->subtype](obj);
 #ifdef VERSION_JP
         if (g_PlayerX >= 1104 && g_PlayerX < 1136 &&
             (u16)(g_PlayerY + 1131) < 28) {
@@ -419,7 +419,7 @@ void info3_PlayerInitFromMode(Obj *obj) {
         *(s16 *)((u8 *)obj + 0x1E) = 0;
         ((ObjViewC2 *)&g_Player)->unkC2 = g_EquippedPants;
         g_Player.clut = g_PlayerClutTable[g_PlayerOutfit][0];
-        ((ObjViewC2 *)&g_Player)->unkC4 = D_8007D5BE[g_EquippedPants][0];
+        ((ObjViewC2 *)&g_Player)->unkC4 = g_PantsClutTable[g_EquippedPants][0];
         p = g_PlayerWork;
         *(u16 *)(p + 0x28) = 0xFFFF;
         *(u16 *)(p + 0x2A) = 0xFFFF;
@@ -1560,7 +1560,7 @@ void info3_PlayerRectTriggerCheck(Obj *obj) {
 
 void Pad_AnalogToButtons(void);
 extern u16 sp_PadPrev;
-extern u8 D_8009EB58[];
+extern u8 g_RawPadBuf[];
 
 /* Player task: save the pad state, apply the fallback preset for variants
    1 and 2, reset an out-of-range g_PlayerControlMode, run the state (0 = setup,
@@ -1597,7 +1597,7 @@ void info3_PlayerTask(Obj *obj) {
         }
     }
 #ifndef VERSION_JP
-    if (D_8009EB58[0] == 0 && D_8009C978 == 7) {
+    if (g_RawPadBuf[0] == 0 && g_DualShockPads == 7) {
         Pad_AnalogToButtons();
     }
 #endif
@@ -2081,7 +2081,7 @@ void info3_CheckPlayerContacts(void) {
 
         D_800A5404 = *bounds++;
         D_800A5406 = *bounds++;
-        D_800A5408 = *bounds++;
+        g_PlayerBoxHalfH = *bounds++;
         D_800A540A = *bounds;
 
         if (!g_EventLocked) {

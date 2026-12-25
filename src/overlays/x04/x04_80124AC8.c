@@ -4,7 +4,7 @@ s16 Coll_ProbeSideB(u8 *, s16, s16);
 extern void *D_801338C0[];
 extern u16 D_801303D0[];
 
-extern Pair16 D_800771FC[], D_800772A4[];
+extern Pair16 g_MoveTableBounceA[], D_800772A4[];
 extern s16 D_801303F0[];
 
 /* Ascend, patrol around the starting position, then approach the saved landing point. */
@@ -30,7 +30,7 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
             *(u16 *)((u8 *)obj + 0xAC) = 22;
             obj->anim = D_801338C0[22];
             Anim_ReloadCountdown(obj);
-            obj->moveTable = D_800771FC;
+            obj->moveTable = g_MoveTableBounceA;
             obj->substate3++;
         }
         break;
@@ -155,7 +155,7 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
                     obj->dirFlags = 1;
                     obj->unkBA = (Rand() & 1) * 32 + 32;
                     *(u16 *)obj->padBC = 56;
-                    obj->moveTable = D_8007722C;
+                    obj->moveTable = g_MoveTableBounceC;
                     *(u16 *)((u8 *)obj + 0xAC) = 6;
                     obj->anim = D_801338C0[6];
                     Anim_ReloadCountdown(obj);
@@ -166,7 +166,7 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
                     obj->dirFlags = 0;
                     obj->unkBA = (Rand() & 1) * 32 + 32;
                     *(u16 *)obj->padBC = 56;
-                    obj->moveTable = D_8007722C;
+                    obj->moveTable = g_MoveTableBounceC;
                     *(u16 *)((u8 *)obj + 0xAC) = 6;
                     obj->anim = D_801338C0[6];
                     Anim_ReloadCountdown(obj);
@@ -270,7 +270,7 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
                 obj->substate2 = 0;
                 obj->substate3 = 0;
             } else {
-                obj->moveTable = D_8007722C;
+                obj->moveTable = g_MoveTableBounceC;
                 obj->dirFlags ^= 1;
                 *(u16 *)((u8 *)obj + 0xAC) = 6;
                 obj->anim = D_801338C0[6];
@@ -778,7 +778,7 @@ void x04_InitActorDispatchPatrolAttack(Obj *obj) {
         Anim_ReloadCountdown(obj);
 #ifdef VERSION_JP
         model = sp_ExtraSpriteModels[0];
-        obj->moveTable = D_800771FC;
+        obj->moveTable = g_MoveTableBounceA;
         obj->depth = -9;
         obj->state++;
         obj->timer = 1;
@@ -797,7 +797,7 @@ void x04_InitActorDispatchPatrolAttack(Obj *obj) {
         y = obj->y.h.i;
         z = obj->z.h.i;
         /* The byte-pointer casts keep the motion table and scale stores in order. */
-        *(void **)(u8 *)&obj->moveTable = D_800771FC;
+        *(void **)(u8 *)&obj->moveTable = g_MoveTableBounceA;
         obj->depth = -9;
         obj->substate = 0;
         obj->substate2 = 0;
@@ -927,7 +927,7 @@ void x04_InitActorDispatchPatrolAttack(Obj *obj) {
                 obj->fixedDepth = 1;
                 obj->depth = 4;
                 obj->velY = -1024;
-                obj->moveTable = D_800771FC;
+                obj->moveTable = g_MoveTableBounceA;
                 obj->substate2++;
                 *(u16 *)((u8 *)obj + 0xAC) = 24;
                 obj->anim = D_801338C0[24];

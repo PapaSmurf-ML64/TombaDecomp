@@ -47,7 +47,7 @@ void Player_DrawSprite(void *);
 void info_DrawRotatedPortraitParts(void *);
 void info2_DrawRotatedPortraitParts(void *);
 void info3_DrawRotatedPortraitParts(void *);
-extern s16 D_800B0778;
+extern s16 g_HudFlashTimer;
 void Hud_Draw(u8 *);
 extern s16 sp_ObjList5SavedCount, sp_ObjList5Count;
 extern void **sp_ObjList5, **sp_ObjList5Saved, **sp_ObjList4, **sp_ObjList7, **sp_ObjList7Saved;
@@ -3469,7 +3469,7 @@ void Contact_RunPlayerPasses(void) {
     bounds = D_80114670[g_PlayerAnim[1]];
     D_800A5404 = *bounds++;
     D_800A5406 = *bounds++;
-    D_800A5408 = *bounds++;
+    g_PlayerBoxHalfH = *bounds++;
     D_800A540A = *bounds++;
     Contact_Stage0Area1Kind7();
     Contact_ScanPairs();
@@ -3498,13 +3498,13 @@ void Contact_RunPlayerPasses(void) {
             Contact_DispatchPlayerQueue21C(player);
 #ifdef VERSION_JP
             if (sp_CurThread->exitRequest == 1 &&
-                player->y.h.i > D_800A38EA + 152) {
+                player->y.h.i > g_CamBoundMaxY + 152) {
 #else
             if (!sp_ContactBlocked && sp_CurThread->exitRequest == 1 && g_PlayerControlMode != 3 &&
 #ifdef VERSION_EU
-                player->y.h.i > D_800A38EA + 160) {
+                player->y.h.i > g_CamBoundMaxY + 160) {
 #else
-                player->y.h.i > D_800A38EA + 152) {
+                player->y.h.i > g_CamBoundMaxY + 152) {
 #endif
 #endif
                 player->active = 5;
@@ -3524,13 +3524,13 @@ void Contact_RunPlayerPasses(void) {
         if (!(g_EventLocked | g_InputLocked)) {
 #ifdef VERSION_JP
             if (sp_CurThread->exitRequest == 1 &&
-                player->y.h.i > D_800A38EA + 152) {
+                player->y.h.i > g_CamBoundMaxY + 152) {
 #else
             if (!sp_ContactBlocked && sp_CurThread->exitRequest == 1 && g_PlayerControlMode != 3 &&
 #ifdef VERSION_EU
-                player->y.h.i > D_800A38EA + 160) {
+                player->y.h.i > g_CamBoundMaxY + 160) {
 #else
-                player->y.h.i > D_800A38EA + 152) {
+                player->y.h.i > g_CamBoundMaxY + 152) {
 #endif
 #endif
                 player->active = 5;

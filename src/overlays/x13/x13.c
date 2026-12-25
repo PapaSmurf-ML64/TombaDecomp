@@ -11,7 +11,7 @@ typedef struct {
     s32 dataOffset;
 } X13DataHeader;
 
-extern void (*D_8007C59C[])(Obj *);
+extern void (*g_AreaObjHandlers[])(Obj *);
 
 /* Update area zero and run the timed transition to stage 1, area 4. */
 void x13_UpdateAreaZeroRunTimed(Obj *obj) {
@@ -40,7 +40,7 @@ void x13_UpdateAreaZeroRunTimed(Obj *obj) {
         g_AreaEntry = 0;
         break;
     case 2:
-        D_8007C59C[obj->subtype](obj);
+        g_AreaObjHandlers[obj->subtype](obj);
         if (D_800A543A == 2) {
             Player_ApproachAxisBy3(160);
 #ifdef VERSION_JP
@@ -533,8 +533,8 @@ void x13_SetUpItemSubtypeUpdate(Obj *obj) {
                 slot = 1;
                 break;
             }
-            D_8009C100[slot] = 9;
-            D_8009C104[slot] = 60;
+            g_GemLevels[slot] = 9;
+            g_GemExp[slot] = 60;
 #ifdef VERSION_JP
             D_800B07D4[slot] = 1;
             D_800B07CC[slot] = 0;

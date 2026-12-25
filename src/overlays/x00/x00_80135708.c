@@ -46,7 +46,7 @@ void x00_CoordPlayerMoveDialogLinked(Obj *obj) {
             *ready = 0;
             D_800A5414 = 544;
             g_PlayerState = 6;
-            D_800A544A = 0;
+            g_PlayerMoveSpeed = 0;
             D_800A5418 = 0;
             D_800A541A = 0;
             D_800A5416 = 0;
@@ -69,7 +69,7 @@ void x00_CoordPlayerMoveDialogLinked(Obj *obj) {
             if (g_PlayerXRef[1] > 600 && g_PlayerHitFlag) {
                 actor->anim = D_8013A490;
                 Anim_ReloadCountdown(actor);
-                D_800A5428 = Text_CreateAtPos(7, D_8009C227, 208, 108);
+                g_PlayerParent = Text_CreateAtPos(7, D_8009C227, 208, 108);
                 actor->anim = D_8013A47C;
                 Anim_ReloadCountdown(actor);
                 obj->clut = 48;
@@ -81,7 +81,7 @@ void x00_CoordPlayerMoveDialogLinked(Obj *obj) {
         break;
     case 3:
         Anim_Tick(actor);
-        if (D_800A5428->state != 2) break;
+        if (g_PlayerParent->state != 2) break;
         message = &D_8009C227;
         switch (*message) {
         case 0:
@@ -119,8 +119,8 @@ void x00_CoordPlayerMoveDialogLinked(Obj *obj) {
             case 3:
 #ifdef VERSION_JP
                 if (--obj->clut == 0) {
-                    ((struct { Obj *v; } *)&D_800A5428)->v->state = 3;
-                    D_800A5428 = Text_CreateAtPos(7, ++*message, 288, 108);
+                    ((struct { Obj *v; } *)&g_PlayerParent)->v->state = 3;
+                    g_PlayerParent = Text_CreateAtPos(7, ++*message, 288, 108);
                     actor->anim = D_8013A480;
                     Anim_ReloadCountdown(actor);
                     obj->substate2 = 0;
@@ -128,8 +128,8 @@ void x00_CoordPlayerMoveDialogLinked(Obj *obj) {
 #else
                 if (*(u16 *)g_PlayerAnim == 61) Pad_StartVibration(0, 0, 255, 4);
                 if (--obj->clut == 0) {
-                    D_800A5428->state = 3;
-                    D_800A5428 = Text_CreateAtPos(7, ++*message, 288, 108);
+                    g_PlayerParent->state = 3;
+                    g_PlayerParent = Text_CreateAtPos(7, ++*message, 288, 108);
                     actor->anim = D_8013A480;
                     Anim_ReloadCountdown(actor);
                     obj->substate2 = 0;
@@ -139,7 +139,7 @@ void x00_CoordPlayerMoveDialogLinked(Obj *obj) {
             }
             break;
         case 1:
-            D_800A5428->state = 3;
+            g_PlayerParent->state = 3;
             D_800A5402 = 0;
             (*message)++;
             *(volatile s16 *)&obj->clut = 120;
@@ -153,7 +153,7 @@ void x00_CoordPlayerMoveDialogLinked(Obj *obj) {
             break;
         case 2:
             g_AbilityFlags |= 40;
-            D_800A5428->state = 3;
+            g_PlayerParent->state = 3;
             obj->clut = 2;
             actor->anim = D_8013A478;
             Anim_ReloadCountdown(actor);
@@ -167,7 +167,7 @@ void x00_CoordPlayerMoveDialogLinked(Obj *obj) {
         if (--obj->clut == 0) {
             u8 *next = &D_8009C227;
 
-            D_800A5428 = Text_CreateAtPos(7, ++*next, 288, 108);
+            g_PlayerParent = Text_CreateAtPos(7, ++*next, 288, 108);
             actor->anim = D_8013A480;
             Anim_ReloadCountdown(actor);
             obj->substate = 3;
@@ -181,7 +181,7 @@ void x00_CoordPlayerMoveDialogLinked(Obj *obj) {
             Inventory_Add(3, 1, 1);
         }
         if (--obj->clut == 0) {
-            D_800A5428 = Text_CreateAtPos(7, D_8009C227, 288, 108);
+            g_PlayerParent = Text_CreateAtPos(7, D_8009C227, 288, 108);
             actor->anim = D_8013A480;
             Anim_ReloadCountdown(actor);
             obj->substate = 3;
@@ -318,24 +318,24 @@ void x00_RunCycleAnimNpcDialog(Obj *obj) {
                     *message = 5;
                 }
             }
-            D_800A5428 = Text_CreateAtPos(6, D_8009C226, 224, 108);
+            g_PlayerParent = Text_CreateAtPos(6, D_8009C226, 224, 108);
             g_AbilityFlags |= 128;
             obj->substate++;
         }
         break;
     case 2:
-        if (D_800A5428->state != 2) break;
+        if (g_PlayerParent->state != 2) break;
         *(u16 *)&obj->dispatchList = 0;
         switch (D_8009C226) {
         case 0:
-            D_800A5428->state = 3;
+            g_PlayerParent->state = 3;
             D_8009C226 = 1;
             obj->clut = 1;
             obj->substate = 4;
             *(u16 *)&obj->dispatchList = 1;
             break;
         case 1:
-            D_800A5428->state = 3;
+            g_PlayerParent->state = 3;
             D_8009C226 = 2;
             Audio_StartUncachedEntry(5, 0, 0);
             *(u16 *)&obj->dispatchList = 1;
@@ -343,10 +343,10 @@ void x00_RunCycleAnimNpcDialog(Obj *obj) {
             obj->substate = 4;
             break;
         case 2:
-            D_800A5428->state = 3;
+            g_PlayerParent->state = 3;
             if (g_AbilityFlags & 24) {
                 D_8009C226 = 3;
-                D_800A5428 = Text_CreateAtPos(6, D_8009C226, 224, 108);
+                g_PlayerParent = Text_CreateAtPos(6, D_8009C226, 224, 108);
                 obj->substate = 2;
                 *(u16 *)&obj->dispatchList = 1;
             } else {
@@ -356,22 +356,22 @@ void x00_RunCycleAnimNpcDialog(Obj *obj) {
             }
             break;
         case 3:
-            D_800A5428->state = 3;
+            g_PlayerParent->state = 3;
             if (g_AbilityFlags & 8) {
                 if (!(g_AbilityFlags & 16)) D_8009C226 = 4;
                 else D_8009C226 = 7;
             } else {
                 D_8009C226 = 5;
             }
-            D_800A5428 = Text_CreateAtPos(6, D_8009C226, 224, 108);
+            g_PlayerParent = Text_CreateAtPos(6, D_8009C226, 224, 108);
             *(u16 *)&obj->dispatchList = 1;
             obj->substate = 2;
             break;
         case 4:
-            D_800A5428->state = 3;
+            g_PlayerParent->state = 3;
             if (g_AbilityFlags & 16) {
                 D_8009C226 = 3;
-                D_800A5428 = Text_CreateAtPos(6, D_8009C226, 224, 108);
+                g_PlayerParent = Text_CreateAtPos(6, D_8009C226, 224, 108);
                 obj->substate = 2;
                 *(u16 *)&obj->dispatchList = 1;
             } else {
@@ -389,10 +389,10 @@ void x00_RunCycleAnimNpcDialog(Obj *obj) {
             }
             break;
         case 5:
-            D_800A5428->state = 3;
+            g_PlayerParent->state = 3;
             if (g_AbilityFlags & 8) {
                 D_8009C226 = 3;
-                D_800A5428 = Text_CreateAtPos(6, D_8009C226, 224, 108);
+                g_PlayerParent = Text_CreateAtPos(6, D_8009C226, 224, 108);
                 obj->substate = 2;
                 *(u16 *)&obj->dispatchList = 1;
             } else {
@@ -410,14 +410,14 @@ void x00_RunCycleAnimNpcDialog(Obj *obj) {
             }
             break;
         case 6:
-            D_800A5428->state = 3;
+            g_PlayerParent->state = 3;
             D_8009C226 = 7;
-            D_800A5428 = Text_CreateAtPos(6, D_8009C226, 224, 108);
+            g_PlayerParent = Text_CreateAtPos(6, D_8009C226, 224, 108);
             *(u16 *)&obj->dispatchList = 1;
             obj->substate = 2;
             break;
         case 7:
-            D_800A5428->state = 3;
+            g_PlayerParent->state = 3;
             Audio_InvalidateAndRestart(5, 0);
             D_8009C226 = 8;
             obj->clut = 360;
@@ -425,14 +425,14 @@ void x00_RunCycleAnimNpcDialog(Obj *obj) {
             *(u16 *)&obj->dispatchList = 1;
             break;
         case 8:
-            D_800A5428->state = 3;
+            g_PlayerParent->state = 3;
             D_8009C226 = 9;
-            D_800A5428 = Text_CreateAtPos(6, D_8009C226, 224, 108);
+            g_PlayerParent = Text_CreateAtPos(6, D_8009C226, 224, 108);
             *(u16 *)&obj->dispatchList = 1;
             obj->substate = 2;
             break;
         case 9:
-            D_800A5428->state = 3;
+            g_PlayerParent->state = 3;
             D_8009C226 = 11;
             g_PlayerState = 1;
             g_PlayerSubstate = 0;
@@ -475,7 +475,7 @@ void x00_RunCycleAnimNpcDialog(Obj *obj) {
         break;
     case 4:
         if (--obj->clut == 0) {
-            D_800A5428 = Text_CreateAtPos(6, D_8009C226, 224, 108);
+            g_PlayerParent = Text_CreateAtPos(6, D_8009C226, 224, 108);
             obj->substate = 2;
             *(u16 *)&obj->dispatchList = 1;
         }
@@ -674,7 +674,7 @@ void x00_RunApproachEnemyDialog(Obj *obj) {
             g_PlayerSubstate = 0;
             g_PlayerSubstate2 = 0;
             g_PlayerControlMode = 0;
-            D_800A5428 = Text_CreateAtPos(4, D_8009C225, 128, 108);
+            g_PlayerParent = Text_CreateAtPos(4, D_8009C225, 128, 108);
             actor->anim = D_80139F68;
             Anim_ReloadCountdown(actor);
             actor->state = 2;
@@ -682,16 +682,16 @@ void x00_RunApproachEnemyDialog(Obj *obj) {
             actor->substate2 = 0;
         } else {
             D_8009C225 = 0;
-            D_800A5428 = Text_CreateAtPos(4, D_8009C225, 128, 108);
+            g_PlayerParent = Text_CreateAtPos(4, D_8009C225, 128, 108);
         }
         obj->substate++;
         break;
     case 1:
         Anim_Tick(actor);
-        if (D_800A5428->state != 2) break;
+        if (g_PlayerParent->state != 2) break;
         switch (D_8009C225) {
         case 0:
-            D_800A5428->state = 3;
+            g_PlayerParent->state = 3;
             actor->state = 2;
             actor->substate = 1;
             actor->substate2 = 0;
@@ -700,7 +700,7 @@ void x00_RunApproachEnemyDialog(Obj *obj) {
             g_PlayerSubstate = 5;
             g_PlayerSubstate2 = 0;
             g_PlayerWork[9] = 10;
-            D_800A544A = 0;
+            g_PlayerMoveSpeed = 0;
             D_800A5418 = 0;
             D_800A541A = 0;
             D_800A5414 = 192;
@@ -709,7 +709,7 @@ void x00_RunApproachEnemyDialog(Obj *obj) {
             obj->substate = 3;
             break;
         case 1:
-            D_800A5428->state = 3;
+            g_PlayerParent->state = 3;
             actor->anim = D_80139F60;
             Anim_ReloadCountdown(actor);
             actor->active = 1;
@@ -742,7 +742,7 @@ void x00_RunApproachEnemyDialog(Obj *obj) {
             }
             break;
         case 2:
-            D_800A5428->state = 3;
+            g_PlayerParent->state = 3;
 #ifdef VERSION_JP
             pos[0].h.i = g_PlayerX - 32;
             pos[1].h.i = g_PlayerY;
@@ -771,9 +771,9 @@ void x00_RunApproachEnemyDialog(Obj *obj) {
         case 3: {
             u8 *message = &D_8009C225;
 
-            D_800A5428->state = 3;
+            g_PlayerParent->state = 3;
             *message = 4;
-            *message += D_8009E744;
+            *message += g_ControlScheme;
             actor->anim = D_80139F74;
             Anim_ReloadCountdown(actor);
             obj->substate = 4;
@@ -782,17 +782,17 @@ void x00_RunApproachEnemyDialog(Obj *obj) {
         case 4: case 5: case 6: case 7: case 8: case 9: {
             u8 *message;
 
-            D_800A5428->state = 3;
+            g_PlayerParent->state = 3;
             actor->anim = D_80139F5C;
             Anim_ReloadCountdown(actor);
             message = &D_8009C225;
             *message = 10;
-            *message += D_8009E744;
+            *message += g_ControlScheme;
             obj->substate = 4;
             break;
         }
         case 10: case 11: case 12: case 13: case 14: case 15:
-            D_800A5428->state = 3;
+            g_PlayerParent->state = 3;
             Audio_InvalidateAndRestart(166, 0);
             obj->substate = 5;
 #ifdef VERSION_JP
@@ -827,7 +827,7 @@ void x00_RunApproachEnemyDialog(Obj *obj) {
             g_PlayerAnim = (s16 *)D_800108A8;
             Anim_ReloadCountdown(&g_Player);
             D_8009C225 = 1;
-            D_800A5428 = Text_CreateAtPos(4, D_8009C225, 128, 108);
+            g_PlayerParent = Text_CreateAtPos(4, D_8009C225, 128, 108);
             obj->substate = 1;
         }
         break;
@@ -835,7 +835,7 @@ void x00_RunApproachEnemyDialog(Obj *obj) {
     case 4:
         if (obj->clut == 10) Sound_PlayGetChannel(9);
         if (--obj->clut <= 0) {
-            D_800A5428 = Text_CreateAtPos(4, D_8009C225, 128, 108);
+            g_PlayerParent = Text_CreateAtPos(4, D_8009C225, 128, 108);
             obj->substate = 1;
         }
         break;
@@ -882,7 +882,7 @@ void x00_RunApproachEnemyDialog(Obj *obj) {
     case 7:
         if (obj->clut == 10) Sound_PlayGetChannel(9);
         if (--obj->clut <= 0) {
-            D_800A5428 = Text_CreateAtPos(4, 3, 128, 108);
+            g_PlayerParent = Text_CreateAtPos(4, 3, 128, 108);
             obj->substate = 1;
         }
         break;
@@ -1032,7 +1032,7 @@ void x00_TriggerTwoDelayedMsgEvents(Obj *obj) {
         case 0:
             switch (obj->substate) {
             case 0:
-                if (D_800A5436 == 3) {
+                if (g_PlayerContactState == 3) {
                     obj->substate++;
                     obj->clut = 15;
                 }
@@ -1055,7 +1055,7 @@ void x00_TriggerTwoDelayedMsgEvents(Obj *obj) {
         case 1:
             switch (obj->substate) {
             case 0:
-                if (D_800A5436 == 3 && (s16)D_800A544A == 4) {
+                if (g_PlayerContactState == 3 && (s16)g_PlayerMoveSpeed == 4) {
                     obj->clut = 15;
                     obj->substate++;
                 }

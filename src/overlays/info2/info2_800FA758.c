@@ -21,7 +21,7 @@ typedef struct STypeAttr {
     s16 pad6;
     void **anims;
 } STypeAttr;
-extern void (*D_8007C5D4[])(Obj *obj);
+extern void (*g_InfoObjHandlers[])(Obj *obj);
 extern void *D_80010814;
 extern void *D_80010818, *D_8001081C, *D_80010820, *D_80010824, *D_80010828,
     *D_8001082C, *D_80010830, *D_80010834, *D_80010838, *D_8001083C,
@@ -36,7 +36,7 @@ void Obj_SetVelocityFromAngle2(Obj *obj, s32 angle, s32 speed);
 void Pad_AnalogToButtons(void);
 void info2_PlayerRectTriggerCheck(Obj *obj);
 extern u16 sp_PadPrev;
-extern u8 D_8009EB58[];
+extern u8 g_RawPadBuf[];
 extern u16 D_800FDCB8[][6];
 extern u8 *info2_mapCellFlags; 
 extern u16 *sp_MapViewHeader;
@@ -1695,13 +1695,13 @@ void info2_TwoMsgFadeScene(Obj *obj) {
 }
 
 extern Obj *D_8009E650;
-extern Obj *D_800A5428;
+extern Obj *g_PlayerParent;
 extern u8 D_8009C33F, D_8009C15E, D_8009C337;
 
 /* Probably: event task with the speaker D_8009E650, by step unk5:
    0 = wait for flag C33F (from events 30 and 31 while C15E is set, go to
    1) or for C337 (go to 4); 1 = start the talk facing the player and spawn
-   the helper (kind 3/1) into D_800A5428; 2 = when it reaches state 2, play
+   the helper (kind 3/1) into g_PlayerParent; 2 = when it reaches state 2, play
    cue 0x52 and event 0x37 twice, then wait 200 updates; 3 = face the
    player and restore control; 4 = info2_TwoMsgFadeScene. */
 void info2_AreaSceneDispatchF(Obj *obj) {
@@ -1736,12 +1736,12 @@ void info2_AreaSceneDispatchF(Obj *obj) {
         }
         speaker->dirFlags = dir;
         info2_SetDirAnimIfChangedB(speaker, 8, 0);
-        D_800A5428 = Text_CreateDefault(3, 1, &pos);
+        g_PlayerParent = Text_CreateDefault(3, 1, &pos);
         obj->substate++;
         break;
     case 2:
-        if (D_800A5428->state == 2) {
-            D_800A5428->state = 3;
+        if (g_PlayerParent->state == 2) {
+            g_PlayerParent->state = 3;
             Audio_InvalidateAndRestart(0x52, 1);
             Inventory_Add(0x37, 1, 1);
             Inventory_Add(0x37, 1, 1);

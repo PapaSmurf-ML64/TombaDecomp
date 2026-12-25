@@ -88,7 +88,7 @@ void x03_AreaUpdate(Obj *obj) {
         Player_MovementDispatch((u8 *)obj);
         break;
     case 2:
-        D_8007C59C[obj->subtype](obj);
+        g_AreaObjHandlers[obj->subtype](obj);
         /* Retain a separate transition pointer for each area. */
         switch (g_Area) {
         case 0:
@@ -236,7 +236,7 @@ void x03_AreaUpdate(Obj *obj) {
         }
         break;
     case 3:
-        D_8007C59C[obj->subtype](obj);
+        g_AreaObjHandlers[obj->subtype](obj);
         break;
     case 4:
         if (g_GameState.unk3D == 1) {

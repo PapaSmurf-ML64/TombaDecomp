@@ -2,7 +2,7 @@
 
 void x00_SetUpThreeLinkedArea(Obj *obj);
 
-extern Pair16 D_80077208[];
+extern Pair16 g_MoveTableBounceD[];
 extern void *D_8013A4A4[], *D_8013A4E4, *D_8013A4E8[];
 
 /* Run two vertical motion cycles, wait, then reverse direction. */
@@ -10,7 +10,7 @@ void x00_RunTwoVertMotionCycles(Obj *obj) {
     switch (obj->substate) {
     case 0:
         obj->brightness = 0;
-        obj->moveTable = D_80077208;
+        obj->moveTable = g_MoveTableBounceD;
         obj->velY = 128;
         obj->rotY = 0;
         obj->substate++;

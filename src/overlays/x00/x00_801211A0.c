@@ -8,7 +8,7 @@ void x00_CheckScoreThreshHoldEvent(Obj *obj) {
         if (obj->hitFlag == 1 && D_800A543A == 1) obj->substate++;
         break;
     case 1:
-        if ((u32)D_8009BCD4 < 100000) {
+        if ((u32)g_AdventurePoints < 100000) {
             if (!g_EventFlags[16]) {
                 Audio_StartUncachedEntry(16, 0, 0);
                 obj->substate++;
@@ -121,7 +121,7 @@ void x00_SyncLinkedPartsStartSix(Obj *obj) {
                 if (obj->hitFlag == 1 && D_800A543A == 1) obj->substate++;
                 break;
             case 1:
-                if ((u32)D_8009BCD4 < 100000) {
+                if ((u32)g_AdventurePoints < 100000) {
                     Audio_StartUncachedEntry(16, 0, 0);
                     obj->substate--;
                 } else {
@@ -771,7 +771,7 @@ void x00_LaunchObjOnContactFollow(Obj *obj) {
         do {
             obj->active = 1;
             obj->animSelect = 0;
-            D_8009BCB0 = (u32)obj;
+            g_ActiveTargetObj = (u32)obj;
         } while (0);
         obj->state++;
         break;
@@ -830,7 +830,7 @@ void x00_LaunchObjOnContactFollow(Obj *obj) {
     case 2:
         switch (obj->substate) {
         case 0:
-            D_8009BCB0 = 0;
+            g_ActiveTargetObj = 0;
             g_ItemCollectHandlers[g_ItemHandlerIds[obj->subtype]](obj);
             break;
         case 1:
@@ -950,8 +950,8 @@ void x00_StartOscSpriteItem7E(Obj *obj) {
     case 2:
         Audio_InvalidateAndRestart(0x77, 0);
         Text_AllocObject(50, 2);
-        D_8009C100[0] = 9;
-        D_8009C104[0] = 60;
+        g_GemLevels[0] = 9;
+        g_GemExp[0] = 60;
         D_800B07CC[0] = 60;
         D_800B07D4[0] = 1;
         D_800B07D0[0] = 30;
@@ -2660,7 +2660,7 @@ typedef struct {
     s16 rotation, unkE;
 } X00Jump;
 
-extern u8 D_800771FC[];
+extern u8 g_MoveTableBounceA[];
 extern Frame8 *D_801394A8[];
 
 /* Rotate through a fall and two bounces, then resume the saved action. */
@@ -2676,7 +2676,7 @@ void x00_RotFallTwoBouncesResume(Obj *obj) {
         obj->hitFlag = 0;
         obj->velY = 0;
         obj->substate3++;
-        if (!obj->moveTable) obj->moveTable = D_80077214;
+        if (!obj->moveTable) obj->moveTable = g_MoveTableBounceB;
         break;
     case 1:
         Obj_MoveXByFacingTable(obj);
@@ -2722,7 +2722,7 @@ void x00_RotFallTwoBouncesResume(Obj *obj) {
             }
             obj->hitFlag = 0;
             saved->rotation = 256;
-            obj->moveTable = D_800771FC;
+            obj->moveTable = g_MoveTableBounceA;
             obj->timer = 2;
             obj->substate3++;
             *(u16 *)&obj->actionId = 29;
@@ -2899,7 +2899,7 @@ void x00_JumpSpawnLandingEffectRestore(Obj *obj) {
     case 1:
         saved->rotation = obj->rot;
         saved->unkE = 0;
-        obj->moveTable = D_800771FC;
+        obj->moveTable = g_MoveTableBounceA;
         obj->velY = -640;
         obj->groundState = 1;
         obj->hitFlag = 0;
@@ -2999,7 +2999,7 @@ void x00_RunJumpSlideStopChoose(Obj *obj) {
         obj->substate3++;
         Obj_SetFacingByX(obj);
         obj->timer = 40;
-        obj->moveTable = D_800771FC;
+        obj->moveTable = g_MoveTableBounceA;
         *(u16 *)&obj->actionId = 9;
         obj->anim = D_801394A8[9];
         {
@@ -3237,7 +3237,7 @@ void x00_JumpBackwardSpinOnRebound(Obj *obj) {
         Sound_PlayGetChannel(7);
         obj->timer = 4;
         obj->velY = -1024;
-        obj->moveTable = D_8007722C;
+        obj->moveTable = g_MoveTableBounceC;
         obj->substate3++;
         *(u16 *)&obj->actionId = 32;
         obj->anim = D_801394A8[32];
@@ -3324,7 +3324,7 @@ void x00_JumpBackwardSpinOnRebound(Obj *obj) {
             obj->groundState = 1;
             obj->velY = -640;
             obj->rot = 0;
-            obj->moveTable = D_80077214;
+            obj->moveTable = g_MoveTableBounceB;
             obj->substate3++;
             spin->bounces = 1;
             *(u16 *)&obj->actionId = 33;
@@ -3390,7 +3390,7 @@ void x00_JumpBackwardSpinOnRebound(Obj *obj) {
                     /* Keep the rebound as complement plus one. */
                     obj->velY = ~(obj->velY - 128) + 1;
                     if (obj->velY < 0) obj->groundState = 1;
-                    obj->moveTable = D_800771FC;
+                    obj->moveTable = g_MoveTableBounceA;
                 } else {
                     obj->rot = spin->rotation;
 #ifdef VERSION_JP
@@ -3686,7 +3686,7 @@ void x00_AltShortRunsInOpp(Obj *obj) {
         obj->timer = 60;
         obj->substate3++;
         Obj_SetFacingByX(obj);
-        obj->moveTable = D_80077214;
+        obj->moveTable = g_MoveTableBounceB;
         *(u16 *)&obj->actionId = 15;
         obj->anim = D_801394A8[15];
         {
@@ -3885,7 +3885,7 @@ void x00_MoveGroundChooseJumpPause(Obj *obj) {
         obj->hitFlag = 0;
         obj->substate3++;
         Obj_SetFacingByX(obj);
-        obj->moveTable = D_8007722C;
+        obj->moveTable = g_MoveTableBounceC;
         *(u16 *)&obj->actionId = 8;
         obj->anim = D_801394A8[8];
         {
@@ -4021,7 +4021,7 @@ void x00_WalkPauseRandAnimsChoose(Obj *obj) {
         obj->dirFlags = 1 - obj->dirFlags;
         /* fall through */
     case 0:
-        obj->moveTable = D_80077214;
+        obj->moveTable = g_MoveTableBounceB;
         saved->count = 0;
         obj->substate3++;
         /* fall through */
@@ -4277,7 +4277,7 @@ void x00_LaunchAccelDownwardRotFacing(Obj *obj) {
         obj->depth = 4;
         obj->active = 2;
         obj->velY = -1024;
-        obj->moveTable = D_8007722C;
+        obj->moveTable = g_MoveTableBounceC;
         *(u16 *)&obj->actionId = 38;
         obj->dispatchList |= 0x80;
         obj->substate2++;
@@ -4316,7 +4316,7 @@ void x00_FallSpawnEffectFollowGround(Obj *obj) {
             StageFlags_Set(obj->brightness);
         }
         Event_SetFlagAndSpawnMarker(0, 6);
-        obj->moveTable = D_80077214;
+        obj->moveTable = g_MoveTableBounceB;
         obj->depth = -7;
         obj->onFlaggedCell = 0;
         obj->rot = 0;
@@ -4488,7 +4488,7 @@ void x00_ReboundHitWaitOnGround(Obj *obj) {
         obj->dispatchList |= 0x80;
         Sound_PlayGetChannel(15);
         obj->velY = -1024;
-        obj->moveTable = D_8007722C;
+        obj->moveTable = g_MoveTableBounceC;
         obj->groundState = 1;
         obj->hitFlag = 0;
         obj->rot = 0;
@@ -4577,7 +4577,7 @@ void x00_ReboundHitWaitOnGround(Obj *obj) {
             obj->active = 3;
             obj->velY = -640;
             obj->rot = 0;
-            obj->moveTable = D_80077214;
+            obj->moveTable = g_MoveTableBounceB;
             obj->substate2++;
             spin->bounces = 1;
             obj->hitFlag = 0;
@@ -4643,7 +4643,7 @@ void x00_ReboundHitWaitOnGround(Obj *obj) {
                     /* Keep the rebound as complement plus one. */
                     obj->velY = ~(obj->velY - 128) + 1;
                     if (obj->velY < 0) obj->groundState = 1;
-                    obj->moveTable = D_800771FC;
+                    obj->moveTable = g_MoveTableBounceA;
                 } else {
                     obj->rot = spin->rotation;
                     obj->timer = 360;
@@ -4759,7 +4759,7 @@ void x00_LandWaitNearCamWalk(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        obj->moveTable = D_80077214;
+        obj->moveTable = g_MoveTableBounceB;
         obj->hitFlag = 0;
         obj->substate2++;
         index = D_80138430[obj->subtype];
@@ -4839,7 +4839,7 @@ void x00_LandWaitNearCamWalk(Obj *obj) {
                 obj->timer = 120;
                 obj->substate2++;
                 Obj_SetFacingByX(obj);
-                obj->moveTable = D_800771FC;
+                obj->moveTable = g_MoveTableBounceA;
                 *(u16 *)&obj->actionId = 47;
                 obj->anim = D_801394A8[47];
                 {
@@ -4932,7 +4932,7 @@ void x00_DetachThreeTiltCyclesBounce(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->active = 5;
-        obj->moveTable = D_800771FC;
+        obj->moveTable = g_MoveTableBounceA;
         obj->timer = 0;
         obj->timer2 = 0;
         obj->hitFlag = 0;
@@ -5192,7 +5192,7 @@ void x00_WaitInCamRangeLanding(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        obj->moveTable = D_80077214;
+        obj->moveTable = g_MoveTableBounceB;
         obj->hitFlag = 0;
         obj->substate2++;
         *(u16 *)&obj->actionId = 45;
@@ -5316,7 +5316,7 @@ void x00_WaitNearCamLinkPlay(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        obj->moveTable = D_800771FC;
+        obj->moveTable = g_MoveTableBounceA;
         obj->timer = 0;
         obj->timer2 = 0;
         obj->hitFlag = 0;
@@ -5407,7 +5407,7 @@ void x00_LaunchSpriteDetectLandingWait(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         /* Scalar stores keep the speed and timer writes before the frame lookup. */
-        *(u32 *)((u8 *)obj + 0x28) = (u32)D_80077214;
+        *(u32 *)((u8 *)obj + 0x28) = (u32)g_MoveTableBounceB;
         *(s16 *)((u8 *)obj + 0x82) = -512;
         obj->hitFlag = 0;
         obj->substate2++;
@@ -5475,7 +5475,7 @@ void x00_LandWaitCamLimitsResuming(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        obj->moveTable = D_80077214;
+        obj->moveTable = g_MoveTableBounceB;
         obj->hitFlag = 0;
         obj->substate2++;
         index = D_80138430[obj->subtype];
@@ -5773,7 +5773,7 @@ void x00_FallGroundCycleRandMovements(Obj *obj) {
                     break;
                 case 1:
                     obj->substate2 = 1;
-                    obj->moveTable = D_800771FC;
+                    obj->moveTable = g_MoveTableBounceA;
                     obj->timer = 100;
                     *(u16 *)&obj->actionId = 1;
                     obj->anim = D_80139F00[1];
@@ -5781,7 +5781,7 @@ void x00_FallGroundCycleRandMovements(Obj *obj) {
                     break;
                 case 2:
                     obj->substate2 = 2;
-                    obj->moveTable = D_80077214;
+                    obj->moveTable = g_MoveTableBounceB;
                     obj->timer = 50;
                     *(u16 *)&obj->actionId = 1;
                     obj->anim = D_80139F00[1];
@@ -5802,7 +5802,7 @@ void x00_FallGroundCycleRandMovements(Obj *obj) {
                 Anim_Tick(obj);
                 if (obj->timer == 1) {
                     obj->substate2 = 1;
-                    obj->moveTable = D_800771FC;
+                    obj->moveTable = g_MoveTableBounceA;
                     obj->timer = 40;
                 }
                 /* fall through */
@@ -5868,7 +5868,7 @@ void x00_FollowLinkedObjsPosCounter(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        obj->moveTable = D_800771FC;
+        obj->moveTable = g_MoveTableBounceA;
         obj->hitFlag = 0;
         *(u16 *)&obj->actionId = 45;
         obj->substate2++;
@@ -5900,7 +5900,7 @@ void x00_StartAnimUpdateGroundTilt(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->hitFlag = 1;
-        obj->moveTable = D_800771FC;
+        obj->moveTable = g_MoveTableBounceA;
         *(u16 *)&obj->actionId = 58;
         obj->substate2++;
         obj->anim = D_80139590[0];
@@ -5928,7 +5928,7 @@ extern u8 D_80138468[];
 void x00_ChooseDelayShortWalkX(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        obj->moveTable = D_800771FC;
+        obj->moveTable = g_MoveTableBounceA;
         obj->dirFlags = Rand() & 1;
         obj->anim = D_8013A5B4;
         Anim_ReloadCountdown(obj);
@@ -6013,7 +6013,7 @@ void x00_InitVertMotionAdvanceColl(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->active = 2;
-        obj->moveTable = D_800771FC;
+        obj->moveTable = g_MoveTableBounceA;
         random = Rand();
         animation = D_8013A5B4;
         kind = obj->variant;

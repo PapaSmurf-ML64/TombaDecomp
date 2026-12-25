@@ -9,7 +9,7 @@ extern u8 *D_8007EB44[];
 void Obj_SpawnWithVelocity(s32, s32, s32, s32, s32, s32);
 s16 Coll_ResolveSlopedSideB(void *, s32, s32, s32);
 s32 Coll_ResolveSlopedSideA(void *, s32, s32, s32);
-extern s16 D_800A38E8;
+extern s16 g_CamBoundMinY;
 typedef struct {
     s32 x, y, z;
 } Vec3W;
@@ -650,7 +650,7 @@ s32 Coll_SelectStrip(x, z)
     register u8 limit __asm__("$3");
     register u8 *limits __asm__("$3");
 
-    if ((s16)x < D_800A38E4 - 170 || (s16)x > D_800A38E6 + 170 ||
+    if ((s16)x < g_CamBoundMinX - 170 || (s16)x > g_CamBoundMaxX + 170 ||
         (*(s32 *)&g_Stage != 14 && (s16)x < 0)) {
         return (s32)D_8007EB74;
     }
@@ -918,7 +918,7 @@ s32 Coll_ClampOrProbeCeiling(Obj *obj) {
     /* Keep the original pointer available for the clamp and first probe. */
     Obj *saved = obj;
     s16 y = obj->y.h.i;
-    s16 limit = D_800A38E8;
+    s16 limit = g_CamBoundMinY;
     s16 hit;
 
 #ifdef VERSION_EU

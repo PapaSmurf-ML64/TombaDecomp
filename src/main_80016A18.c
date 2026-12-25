@@ -20,7 +20,7 @@ extern void Thread_SaveEntryAfterDrawSync(int *, int);
 
 extern void **sp_ObjList2;
 extern short sp_ObjList2Count;
-extern void *D_800B0470[], *D_800B04F0[];
+extern void *g_ObjList4Buf[], *g_ObjList5Buf[];
 extern void **sp_ObjList4, **sp_ObjList5, **sp_ObjList5Saved;
 extern void **sp_PoolECFree, **sp_Pool6CFree, **sp_PoolD4bFree, **sp_ObjPool10Free, **sp_Pool214Free, **sp_ObjList1;
 extern void **sp_ObjList3, **sp_ObjList6, **sp_ObjList7;
@@ -47,7 +47,7 @@ void Game_SetStartupDefaults(void)
     sp_LoadedOverlayId = 0xFF;
 #endif
 #ifdef VERSION_EU
-    D_8009C864 = 4;
+    g_ScreenOffsetX = 4;
 #endif
     sp_FrameTime = 0;
     sp_FrameTimerAux = 0;
@@ -70,11 +70,11 @@ void Game_SetStartupDefaults(void)
     D_8009C940 = 0;
     D_8009EB52 = 0;
 #ifdef VERSION_EU
-    D_8009C866 = 12;
+    g_ScreenOffsetY = 12;
     sp_CardSlotIdx &= 1;
 #else
-    D_8009C864 = 0;
-    D_8009C866 = 8;
+    g_ScreenOffsetX = 0;
+    g_ScreenOffsetY = 8;
 #endif
 #endif
 }
@@ -184,10 +184,10 @@ void Gfx_InitEnvs(u8 r, u8 g, u8 b) {
     g_BgColorG1 = g;
     g_BgColorB1 = b;
 #ifndef VERSION_JP
-    D_8009D6B8 = D_8009C864;
-    D_8009D6BA = D_8009C866;
-    D_8009E3C8 = D_8009C864;
-    D_8009E3CA = D_8009C866;
+    D_8009D6B8 = g_ScreenOffsetX;
+    D_8009D6BA = g_ScreenOffsetY;
+    D_8009E3C8 = g_ScreenOffsetX;
+    D_8009E3CA = g_ScreenOffsetY;
 #endif
     PutDispEnv(disp);
     PutDrawEnv(draw);
@@ -541,28 +541,28 @@ void Pool_ResetAll(void)
     CardMenu_Clear();
 }
 
-extern u8 D_800B0528[], D_800B3184[];
-extern void *D_800A5858[];
+extern u8 g_ObjList1Buf[], g_ObjList7Buf[];
+extern void *g_ObjList6Buf[];
 extern void **sp_ObjList1Saved, **sp_ObjList7Saved, **sp_ObjList6Saved;
 extern s16 sp_ObjList1SavedCount, sp_ObjList7SavedCount, sp_ObjList6SavedCount;
 
 /* Initialize the pools and clear the counters for both display buffers. */
 void Pool_InitHeads(void)
 {
-    void **pool = D_800A5858;
+    void **pool = g_ObjList6Buf;
 
-    sp_ObjList1 = (void **)D_800B0528;
-    sp_ObjList1Saved = (void **)D_800B0528;
+    sp_ObjList1 = (void **)g_ObjList1Buf;
+    sp_ObjList1Saved = (void **)g_ObjList1Buf;
     sp_ObjList2 = (void **)g_ActorPool;
     sp_VisList = (void **)g_ActorPool;
-    sp_ObjList3 = D_800B0680;
-    sp_ObjList3Saved = D_800B0680;
-    sp_ObjList4 = D_800B0470;
-    sp_ObjList4Saved = D_800B0470;
-    sp_ObjList7 = (void **)D_800B3184;
-    sp_ObjList7Saved = (void **)D_800B3184;
-    sp_ObjList5 = D_800B04F0;
-    sp_ObjList5Saved = D_800B04F0;
+    sp_ObjList3 = g_ObjList3Buf;
+    sp_ObjList3Saved = g_ObjList3Buf;
+    sp_ObjList4 = g_ObjList4Buf;
+    sp_ObjList4Saved = g_ObjList4Buf;
+    sp_ObjList7 = (void **)g_ObjList7Buf;
+    sp_ObjList7Saved = (void **)g_ObjList7Buf;
+    sp_ObjList5 = g_ObjList5Buf;
+    sp_ObjList5Saved = g_ObjList5Buf;
     sp_ObjList1SavedCount = 0;
     sp_ObjList1Count = 0;
     sp_VisListCount = 0;
@@ -627,7 +627,7 @@ void Game_InitStateDefaults(void) {
     memset(stage, 0, 0x988);
     memset(D_8009BC98, 0, 0x2C);
     Gte_CopyBaseCameraMatrix(&sp_ViewCam.mat);
-    state = (u16)D_8009E744;
+    state = (u16)g_ControlScheme;
     value = -544;
     sp_ViewCam.h[5] = value;
     value = 160;
@@ -660,20 +660,20 @@ void Game_InitStateDefaults(void) {
 
     if (!skipList) {
         if (D_1F8001AB) {
-            D_8009C50C[0] = 27;
-            D_8009C50C[1] = 33;
-            D_8009C50C[2] = 34;
-            D_8009C50C[3] = 21;
-            D_8009C50C[4] = 22;
-            D_8009C50C[5] = 23;
-            D_8009C50C[6] = 32;
-            D_8009C50C[7] = 29;
-            D_8009C50C[8] = 24;
-            D_8009C50C[9] = 28;
-            D_8009C50C[10] = 5;
-            D_8009C50C[11] = 6;
-            D_8009C50C[12] = 36;
-            D_8009C50C[13] = 20;
+            g_MenuItemList[0] = 27;
+            g_MenuItemList[1] = 33;
+            g_MenuItemList[2] = 34;
+            g_MenuItemList[3] = 21;
+            g_MenuItemList[4] = 22;
+            g_MenuItemList[5] = 23;
+            g_MenuItemList[6] = 32;
+            g_MenuItemList[7] = 29;
+            g_MenuItemList[8] = 24;
+            g_MenuItemList[9] = 28;
+            g_MenuItemList[10] = 5;
+            g_MenuItemList[11] = 6;
+            g_MenuItemList[12] = 36;
+            g_MenuItemList[13] = 20;
             g_InventoryTotal = 14;
             D_8009C427 = enabled;
             D_8009C42D = enabled;
@@ -691,8 +691,8 @@ void Game_InitStateDefaults(void) {
             D_8009C420 = enabled;
             D_8009C60E = 0x8000;
         } else {
-            D_8009C50C[0] = 27;
-            D_8009C50C[1] = 32;
+            g_MenuItemList[0] = 27;
+            g_MenuItemList[1] = 32;
             g_InventoryTotal = 2;
             D_8009C427 = enabled;
             D_8009C42C = enabled;
@@ -730,13 +730,13 @@ void Game_InitStateDefaults(void) {
         sp_ViewCam.h[11] = 0;
         sp_LoadedOverlayId = state;
         sp_LoadedAreaEntry = state;
-        D_8009BCD4 = 0;
+        g_AdventurePoints = 0;
         *stage = 0;
         D_8009BCDF = state;
         D_8009C3F8 = state;
     } while (0);
     do {
-        state = (u16)D_8009E744;
+        state = (u16)g_ControlScheme;
         skipList = D_1F8001B3;
         enabled = 1;
     } while (0);
@@ -761,20 +761,20 @@ void Game_InitStateDefaults(void) {
 
     if (!skipList) {
         if (D_1F8001AB) {
-            D_8009C50C[0] = 27;
-            D_8009C50C[1] = 33;
-            D_8009C50C[2] = 34;
-            D_8009C50C[3] = 21;
-            D_8009C50C[4] = 22;
-            D_8009C50C[5] = 23;
-            D_8009C50C[6] = 32;
-            D_8009C50C[7] = 29;
-            D_8009C50C[8] = 24;
-            D_8009C50C[9] = 28;
-            D_8009C50C[10] = 5;
-            D_8009C50C[11] = 6;
-            D_8009C50C[12] = 36;
-            D_8009C50C[13] = 20;
+            g_MenuItemList[0] = 27;
+            g_MenuItemList[1] = 33;
+            g_MenuItemList[2] = 34;
+            g_MenuItemList[3] = 21;
+            g_MenuItemList[4] = 22;
+            g_MenuItemList[5] = 23;
+            g_MenuItemList[6] = 32;
+            g_MenuItemList[7] = 29;
+            g_MenuItemList[8] = 24;
+            g_MenuItemList[9] = 28;
+            g_MenuItemList[10] = 5;
+            g_MenuItemList[11] = 6;
+            g_MenuItemList[12] = 36;
+            g_MenuItemList[13] = 20;
             g_InventoryTotal = 14;
             D_8009C427 = enabled;
             D_8009C42D = enabled;
@@ -792,8 +792,8 @@ void Game_InitStateDefaults(void) {
             D_8009C420 = enabled;
             D_8009C60E = 0x8000;
         } else {
-            D_8009C50C[0] = 27;
-            D_8009C50C[1] = 32;
+            g_MenuItemList[0] = 27;
+            g_MenuItemList[1] = 32;
             g_InventoryTotal = 2;
             D_8009C427 = enabled;
             D_8009C42C = enabled;
@@ -867,15 +867,15 @@ void PoolEC_Init(void)
     for (i = 0; i < 4; i++)
         memset(g_PoolEC[i], 0, 0xEC);
     p = g_PoolEC[3];
-    sp_PoolECFree = (void **)D_800A38B8;
+    sp_PoolECFree = (void **)g_CameraWork;
     for (i = 0; i < 4; i++) {
         p[0x1C] = 1;
         *--sp_PoolECFree = p;
         p -= 0xEC;
     }
     sp_PoolECAvail = 4;
-    sp_ObjList1 = (void **)D_800B0528;
-    sp_ObjList1Saved = (void **)D_800B0528;
+    sp_ObjList1 = (void **)g_ObjList1Buf;
+    sp_ObjList1Saved = (void **)g_ObjList1Buf;
     sp_ObjList1SavedCount = 0;
     sp_ObjList1Count = 0;
 }
@@ -910,8 +910,8 @@ void ObjList2_Reset(void)
 void Pool8C_Init(void)
 {
     int i;
-    sp_ObjList3 = D_800B0680;
-    sp_ObjList3Saved = D_800B0680;
+    sp_ObjList3 = g_ObjList3Buf;
+    sp_ObjList3Saved = g_ObjList3Buf;
     sp_ObjList3SavedCount = 0;
     sp_ObjList3Count = 0;
     for (i = 7; i >= 0; i--)
@@ -919,26 +919,26 @@ void Pool8C_Init(void)
     ImageSlots_Init();
 }
 
-/* Init free-list stack 0x1F800224 (D_800B0470). */
+/* Init free-list stack 0x1F800224 (g_ObjList4Buf). */
 void PoolStack470_Init(void)
 {
-    sp_ObjList4 = D_800B0470;
-    sp_ObjList4Saved = D_800B0470;
+    sp_ObjList4 = g_ObjList4Buf;
+    sp_ObjList4Saved = g_ObjList4Buf;
     sp_ObjList4SavedCount = 0;
     sp_ObjList4Count = 0;
 }
 
-extern u8 D_800B0B88[45][0xD4];
+extern u8 g_PoolD4b[45][0xD4];
 extern u8 D_800A55C4[];
 extern void Gfx_BuildSpriteUVTable(void);
-/* Init pool 0x1F80020C: 45 objects of 0xD4 bytes at D_800B0B88 (type byte 8); reset the 0x1F800230 list. */
+/* Init pool 0x1F80020C: 45 objects of 0xD4 bytes at g_PoolD4b (type byte 8); reset the 0x1F800230 list. */
 void PoolD4b_Init(void)
 {
     int i;
     u8 *p;
     for (i = 0; i < 45; i++)
-        memset(D_800B0B88[i], 0, 0xD4);
-    p = D_800B0B88[44];
+        memset(g_PoolD4b[i], 0, 0xD4);
+    p = g_PoolD4b[44];
     sp_PoolD4bFree = (void **)D_800A55C4;
     for (i = 0; i < 45; i++) {
         p[0x1C] = 8;
@@ -946,24 +946,24 @@ void PoolD4b_Init(void)
         p -= 0xD4;
     }
     sp_PoolD4bAvail = 45;
-    sp_ObjList7 = (void **)D_800B3184;
-    sp_ObjList7Saved = (void **)D_800B3184;
+    sp_ObjList7 = (void **)g_ObjList7Buf;
+    sp_ObjList7Saved = (void **)g_ObjList7Buf;
     sp_ObjList7SavedCount = 0;
     sp_ObjList7Count = 0;
     Gfx_BuildSpriteUVTable();
 }
 
-/* Init free-list stack 0x1F800228 (D_800B04F0). */
+/* Init free-list stack 0x1F800228 (g_ObjList5Buf). */
 void PoolStack4F0_Init(void)
 {
-    sp_ObjList5 = D_800B04F0;
-    sp_ObjList5Saved = D_800B04F0;
+    sp_ObjList5 = g_ObjList5Buf;
+    sp_ObjList5Saved = g_ObjList5Buf;
     sp_ObjList5SavedCount = 0;
     sp_ObjList5Count = 0;
 }
 
-/* Clear D_800A38B8 (0x84 bytes). */
-void Block38B8_Clear(void) { memset(D_800A38B8, 0, 0x84); }
+/* Clear g_CameraWork (0x84 bytes). */
+void Block38B8_Clear(void) { memset(g_CameraWork, 0, 0x84); }
 
 /* Clear g_ModelList (0x10C bytes in JP, 0x16C in US/EU). */
 #ifdef VERSION_JP
@@ -993,17 +993,17 @@ void ObjPool10_ResetWithLists(void) {
     }
 
     sp_Pool214Avail = 10;
-    sp_ObjList6 = D_800A5858;
-    sp_ObjList6Saved = D_800A5858;
+    sp_ObjList6 = g_ObjList6Buf;
+    sp_ObjList6Saved = g_ObjList6Buf;
     sp_ObjList6SavedCount = 0;
     sp_ObjList6Count = 0;
 }
 
-/* Clear D_800B0770 (0x68 bytes). */
-void HudState_Clear(void) { memset(D_800B0770, 0, 0x68); }
+/* Clear g_HudState (0x68 bytes). */
+void HudState_Clear(void) { memset(g_HudState, 0, 0x68); }
 
-/* Clear D_800A3940 (0x70 bytes). */
-void CardMenu_Clear(void) { memset(D_800A3940, 0, 0x70); }
+/* Clear g_CardMenuState (0x70 bytes). */
+void CardMenu_Clear(void) { memset(g_CardMenuState, 0, 0x70); }
 
 /* Allocate from pool 0x1F800204; sets up the double-buffered pointer pair at +0x40/+0x44. */
 void *PoolEC_Alloc(void)
@@ -1534,7 +1534,7 @@ extern ScriptHeader *sp_ScriptHeader, *sp_ScriptHeader1;
 
 /* Reset the active stage-entry context and reload supported area scripts. */
 void Script_ReloadStageEntry(void) {
-    if (D_8009CA04) {
+    if (g_EntrySoundEvent) {
         Script_Reset(&g_MainScriptCtx);
         switch (g_Stage) {
         case 0:
@@ -1653,7 +1653,7 @@ void Startup_TaskLoop(void) {
     g_BgColorB1 = 0;
     sp_ResetFlag = 0;
     sp_PauseFlag = 0;
-    D_8009E744 = 0;
+    g_ControlScheme = 0;
     D_8009C9E4 = 1;
     D_8009E450 = 0;
     Camera_CopyStageParamsToScratch();

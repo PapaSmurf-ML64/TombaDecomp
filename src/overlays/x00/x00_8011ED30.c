@@ -39,7 +39,7 @@ void x00_CarryPlayerTwoEndptsAnim(Obj *obj) {
             g_Player.velX2 = 304;
             g_Player.state = 6;
             g_Player.hitFlag = 0;
-            D_800A544A = 0;
+            g_PlayerMoveSpeed = 0;
             g_Player.velX = 0;
             g_Player.velY = 0;
             g_Player.velY2 = 0;

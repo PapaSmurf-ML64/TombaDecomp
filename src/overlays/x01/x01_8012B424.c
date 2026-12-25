@@ -324,7 +324,7 @@ void x01_LaunchObjSpinApplyingGravity(Obj *obj) {
         obj->active = 2;
         /* Set velocity and the movement table before advancing the state. */
         *(volatile s16 *)&obj->velY = -1024;
-        *(void *volatile *)&obj->moveTable = D_8007722C;
+        *(void *volatile *)&obj->moveTable = g_MoveTableBounceC;
         *(s16 *)&obj->actionId = 9;
         obj->substate2++;
         obj->anim = D_8013CE84;
@@ -578,7 +578,7 @@ void x01_SpawnCompObjSlideIn(Obj *obj) {
         break;
     case 6:
         /* Install the movement table before looking up the animation. */
-        *(void *volatile *)&obj->moveTable = D_80077214;
+        *(void *volatile *)&obj->moveTable = g_MoveTableBounceB;
         *(s16 *)&obj->actionId = 6;
         obj->anim = D_8013CE78;
         {
@@ -645,7 +645,7 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
     case 0:
         obj->groundState = 0;
         Event_SetFlagAndSpawnMarker(0, 6);
-        obj->moveTable = D_80077214;
+        obj->moveTable = g_MoveTableBounceB;
         obj->depth = -7;
         obj->onFlaggedCell = 0;
         obj->rot = 0;
@@ -995,7 +995,7 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
     }
 }
 
-extern u8 D_800771FC[];
+extern u8 g_MoveTableBounceA[];
 extern Frame8 *D_8013CE70, *D_8013CE74;
 extern Frame8 *D_8013CE88, *D_8013CE8C, *D_8013CE90, *D_8013CE94;
 
@@ -1021,7 +1021,7 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
         obj->wallFlags = 0;
         Sound_PlayGetChannel(15);
         obj->velY = -1024;
-        obj->moveTable = D_8007722C;
+        obj->moveTable = g_MoveTableBounceC;
         *(s16 *)&obj->actionId = 10;
         obj->hitFlag = 0;
         obj->rot = 0;
@@ -1147,7 +1147,7 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
                 obj->active = 3;
                 obj->velY = -640;
                 obj->rot = 0;
-                obj->moveTable = D_80077214;
+                obj->moveTable = g_MoveTableBounceB;
                 obj->substate2++;
                 state->remaining = 1;
                 obj->hitFlag = 0;
@@ -1243,7 +1243,7 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
                 Effect_SpawnOverlaySpriteChild((u8 *)obj);
 #endif
             } else if (state->remaining--) {
-                obj->moveTable = D_800771FC;
+                obj->moveTable = g_MoveTableBounceA;
                 obj->velY -= 128;
                 obj->velY = ~obj->velY;
                 obj->velY++;
@@ -1656,9 +1656,9 @@ void x01_DispatchObjBehaviorShakeBriefly(Obj *obj) {
                 D_8013BC34[obj->subtype](obj);
                 if (!obj->variant) {
 #ifdef VERSION_EU
-                    if (!((sp_FrameCount + sp_LoopIdx) & 15) && obj->y.h.i > D_800A38EA + 160) {
+                    if (!((sp_FrameCount + sp_LoopIdx) & 15) && obj->y.h.i > g_CamBoundMaxY + 160) {
 #else
-                    if (!((sp_FrameCount + sp_LoopIdx) & 15) && obj->y.h.i > D_800A38EA + 152) {
+                    if (!((sp_FrameCount + sp_LoopIdx) & 15) && obj->y.h.i > g_CamBoundMaxY + 152) {
 #endif
                         obj->state = 3;
                     }
@@ -1690,9 +1690,9 @@ void x01_DispatchObjBehaviorShakeBriefly(Obj *obj) {
                     }
                 } else {
 #ifdef VERSION_EU
-                    if (!((sp_FrameCount + sp_LoopIdx) & 15) && obj->y.h.i > D_800A38EA + 160) {
+                    if (!((sp_FrameCount + sp_LoopIdx) & 15) && obj->y.h.i > g_CamBoundMaxY + 160) {
 #else
-                    if (!((sp_FrameCount + sp_LoopIdx) & 15) && obj->y.h.i > D_800A38EA + 152) {
+                    if (!((sp_FrameCount + sp_LoopIdx) & 15) && obj->y.h.i > g_CamBoundMaxY + 152) {
 #endif
                         obj->state = 3;
                     }
@@ -1724,9 +1724,9 @@ void x01_DispatchObjBehaviorShakeBriefly(Obj *obj) {
                 x01_JumpBackwardsSpinBouncesResume(obj);
                 Obj_DispatchIfVisible(obj);
 #ifdef VERSION_EU
-                if (!((sp_FrameCount + sp_LoopIdx) & 15) && obj->y.h.i > D_800A38EA + 160) {
+                if (!((sp_FrameCount + sp_LoopIdx) & 15) && obj->y.h.i > g_CamBoundMaxY + 160) {
 #else
-                if (!((sp_FrameCount + sp_LoopIdx) & 15) && obj->y.h.i > D_800A38EA + 152) {
+                if (!((sp_FrameCount + sp_LoopIdx) & 15) && obj->y.h.i > g_CamBoundMaxY + 152) {
 #endif
                     obj->state = 3;
                 }
@@ -1864,7 +1864,7 @@ void x01_RotRootChainDetachSpawn(Obj *obj) {
             switch (obj->substate2) {
             case 0:
                 obj->velY = -1024;
-                obj->moveTable = D_8007722C;
+                obj->moveTable = g_MoveTableBounceC;
                 obj->dirFlags &= 1;
                 obj->substate2++;
                 break;

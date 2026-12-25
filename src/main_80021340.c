@@ -26,32 +26,32 @@ typedef struct {
     u8 pos[4];
     u32 size;
 } CdFileInfo;
-extern CdFileInfo D_800791A0[];
+extern CdFileInfo g_CdFileTable[];
 #else
-extern u8 D_800791A0[][8];
+extern u8 g_CdFileTable[][8];
 #endif
 extern s32 SpuReserveReverbWorkArea(s32);
 extern s32 SpuSetReverbDepth(void *);
 extern u32 SpuSetReverbVoice(s32, u32);
 extern s32 Sound_AllocVoice(s32);
-extern s16 D_800A3030[];
-extern s16 D_800A2790, D_8009B074, D_8009B078;
+extern s16 g_SfxVoiceIds[];
+extern s16 g_BgmSeqId, g_BgmFadePaused, g_BgmSavedVol;
 extern u8 sp_LoadBusy;
 extern void Pool_ResetAll(void);
 extern u8 D_800778E4[], D_800778E5[];
 extern Frame8 *D_80077AEC[];
 typedef struct { s32 a, b; } IntPair;
-extern IntPair D_8009E748[];
+extern IntPair g_LoaderRing[];
 extern s32 sp_LoaderAllocPtr, sp_SoundLoadEnd, sp_RandSeed;
 extern s32 D_80078EB0[];
 extern u16 D_800A2818, D_8009C9F8;
 /* Keep the transition flag and mode stores ordered. */
 extern volatile u8 D_800A3941;
-extern volatile u16 D_800A3952, D_800A3956;
-extern u16 D_800A3954;
+extern volatile u16 g_CardMenuCmd, g_CardMenuArg2;
+extern u16 g_CardMenuArg1;
 extern u16 sp_SavedThreadMode, sp_SavedThreadStep;
-extern u8 D_8009E438[];
-extern s16 D_800A3050[], D_8009BC48[];
+extern u8 g_SpuKeyStatus[];
+extern s16 g_SfxVoiceQueue[], D_8009BC48[];
 extern s16 D_8009BC28[];
 extern u8 g_PrimBuffers[], D_800C3188[], D_800D3188[], D_800D5188[];
 
@@ -144,10 +144,10 @@ void Loader_Thread(void) {
             }
             break;
         case 1:
-            sp_LoaderRingPtr = &D_8009E748[sp_LoaderRingRead];
+            sp_LoaderRingPtr = &g_LoaderRing[sp_LoaderRingRead];
             sp_LoaderResPtr = (Resource *)sp_LoaderRingPtr->a;
 #ifdef VERSION_JP
-            if (CdControl(2, D_800791A0[sp_LoaderResPtr->id].pos, 0)) {
+            if (CdControl(2, g_CdFileTable[sp_LoaderResPtr->id].pos, 0)) {
                 CdControlF(0x15, 0);
                 LOADER_STATE++;
             }
@@ -155,7 +155,7 @@ void Loader_Thread(void) {
         case 2:
             status = CdSync(1, 0);
             if (status == 2) {
-                sp_LoaderStatus = (D_800791A0[sp_LoaderResPtr->id].size + 2047) >> 11;
+                sp_LoaderStatus = (g_CdFileTable[sp_LoaderResPtr->id].size + 2047) >> 11;
                 switch (sp_LoaderResPtr->flags & 15) {
                 case 0:
                 case 3:
@@ -203,7 +203,7 @@ void Loader_Thread(void) {
             break;
         case 4:
 #else
-            CdControlF(2, D_800791A0[sp_LoaderResPtr->id]);
+            CdControlF(2, g_CdFileTable[sp_LoaderResPtr->id]);
             LOADER_STATE++;
             break;
         case 2:
@@ -217,7 +217,7 @@ void Loader_Thread(void) {
             }
             break;
         case 3:
-            sp_LoaderStatus = (*(u32 *)&D_800791A0[sp_LoaderResPtr->id][4] + 2047) >> 11;
+            sp_LoaderStatus = (*(u32 *)&g_CdFileTable[sp_LoaderResPtr->id][4] + 2047) >> 11;
             switch (sp_LoaderResPtr->flags & 15) {
             case 0:
             case 3:
@@ -462,8 +462,8 @@ s32 Loader_NopStub(void) {
     return 0;
 }
 
-/* Append (y,x) to the 128-entry ring buffer D_8009E748. */
-void Loader_RingAppend(s32 x, s32 y) { s32 i = sp_LoaderRingWrite; D_8009E748[i].a = y; D_8009E748[i].b = x; sp_LoaderRingWrite = (i + 1) & 0x7F; }
+/* Append (y,x) to the 128-entry ring buffer g_LoaderRing. */
+void Loader_RingAppend(s32 x, s32 y) { s32 i = sp_LoaderRingWrite; g_LoaderRing[i].a = y; g_LoaderRing[i].b = x; sp_LoaderRingWrite = (i + 1) & 0x7F; }
 
 #ifdef VERSION_JP
 extern u16 D_801FD8E0;
@@ -476,8 +476,8 @@ s32 Loader_ReadCdSyncJp(void *dest, Resource *desc) {
         return -1;
     }
     sp_LoaderDestPtr = dest;
-    if (CdControl(2, D_800791A0[desc->id].pos, 0)) {
-        sp_LoaderStatus = (D_800791A0[desc->id].size + 2047) >> 11;
+    if (CdControl(2, g_CdFileTable[desc->id].pos, 0)) {
+        sp_LoaderStatus = (g_CdFileTable[desc->id].size + 2047) >> 11;
         CdRead(sp_LoaderStatus, sp_LoaderDestPtr, 0x80);
     }
     if (CdReadSync(0, 0) == -1) {
@@ -490,7 +490,7 @@ s32 Loader_ReadCdSyncJp(void *dest, Resource *desc) {
         rect.h = ((s16 *)desc)[7];
         LoadImage(&rect, dest);
     }
-    return D_800791A0[desc->id].size;
+    return g_CdFileTable[desc->id].size;
 }
 #endif
 
@@ -642,8 +642,8 @@ s32 Loader_PublishEntries(s32 address) {
             dest = (s32)D_80097FA8;
         }
 #endif
-        D_8009E748[sp_LoaderRingWrite].a = (s32)desc;
-        D_8009E748[sp_LoaderRingWrite].b = dest;
+        g_LoaderRing[sp_LoaderRingWrite].a = (s32)desc;
+        g_LoaderRing[sp_LoaderRingWrite].b = dest;
         sp_LoaderRingWrite = (sp_LoaderRingWrite + 1) & 127;
         /* Separate ignored tags preserve the two switch layouts. */
         if ((desc->flags & 15) < 3) {

@@ -8,7 +8,7 @@ void DrawOTag(void *);
 extern s32 sp_LoaderRingRead, sp_TimerEvent;
 extern u8 sp_DebugDispAdjust, sp_DebugPauseToggle, sp_DebugStepMode;
 extern s16 D_8009AFE8[];
-extern u8 D_800A1890[];
+extern u8 g_GlyphPrimBuf[];
 
 void __main(void);
 s32 SetVideoMode(s32);
@@ -82,7 +82,7 @@ void Game_Main(void) {
         sp_VSyncCount = 0;
         ClearOTagR(((FrameBuffer *)sp_CurFrameBuffer)->ot, 0x328);
         if (sp_FrameTime <= 0x4000) {
-            D_8009C8A8 = D_800A1890 + sp_CurBufIdx * 0x780;
+            g_GlyphPrimPtr = g_GlyphPrimBuf + sp_CurBufIdx * 0x780;
             Thread_Schedule();
         }
         if (sp_DrawSyncEnable) {
@@ -148,7 +148,7 @@ void Game_Main(void) {
     for (;;) {
         sp_VSyncCount = 0;
         if (sp_FrameTime <= 0x4000) {
-            D_8009C8A8 = D_800A1890 + sp_CurBufIdx * 0x780;
+            g_GlyphPrimPtr = g_GlyphPrimBuf + sp_CurBufIdx * 0x780;
             Thread_Schedule();
         }
         if (sp_DrawSyncEnable) {

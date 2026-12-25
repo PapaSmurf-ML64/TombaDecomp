@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern void (*D_8007C59C[])(Obj *);
+extern void (*g_AreaObjHandlers[])(Obj *);
 extern u8 D_8009C3E0, g_HudHidden;
 
 /* Run the current area callback and select an exit from the camera and player state. */
@@ -36,10 +36,10 @@ void x10_AreaExits(Obj *obj) {
         if (g_Area == 8) {
             Camera_ClampTrackedPos(obj);
         } else {
-            D_8007C59C[obj->subtype](obj);
+            g_AreaObjHandlers[obj->subtype](obj);
         }
 #else
-        D_8007C59C[obj->subtype](obj);
+        g_AreaObjHandlers[obj->subtype](obj);
 #endif
         switch (g_Area) {
         case 0:

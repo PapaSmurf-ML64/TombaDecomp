@@ -139,7 +139,7 @@ From the source comments; not yet described in the sections above.
 | `common_MoveWithWindDrift` | Probably: move by (0xB6, 0xB2), drift with the wind/scroll vector, then commit position. |
 | `common_WrapTurnByteAngle` | Scale a signed turn by four and wrap it to a byte angle. |
 | `common_StartAnimAtFrame` | Start the requested animation at the given frame when the animation id changes. |
-| `common_SelectIdleAnim` | Probably: pick idle animation; a windy variant in stage 3 when D_8009BCAC != 0. |
+| `common_SelectIdleAnim` | Probably: pick idle animation; a windy variant in stage 3 when g_WindVelX != 0. |
 | `common_TiltFrameRestoreIdle` | Adjust tilt by frame and facing, restoring the idle animation at the turn limit. |
 | `common_HandControlToObj47C` | Probably: if 0xAC >= 2, make g_PlayerThrownObj the current object (g_HeldObj) and set its state 2/0. |
 | `common_HandControlAndClear` | Probably: like common_HandControlToObj47C (hand control to g_PlayerThrownObj), then clear more state; sets 0xC7. |

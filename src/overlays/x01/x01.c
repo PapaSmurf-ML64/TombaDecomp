@@ -94,7 +94,7 @@ void x01_AreaUpdate(Obj *obj) {
         Player_MovementDispatch((u8 *)obj);
         break;
     case 2:
-        D_8007C59C[obj->subtype](obj);
+        g_AreaObjHandlers[obj->subtype](obj);
         /* Separate transition pointers keep the address local to each area. */
         switch (g_Area) {
         case 0: {
@@ -207,7 +207,7 @@ void x01_AreaUpdate(Obj *obj) {
             u16 *transition = &g_AreaEntry;
 
             if (*transition == 0) {
-                if ((u32)D_8009BCD4 >= 1000000 && D_8009C1B0 &&
+                if ((u32)g_AdventurePoints >= 1000000 && D_8009C1B0 &&
                     (u32)((u16)sp_CameraX - 2908) < 32) {
                     D_800A5440 = 8;
                     D_800A5438 = 33;
@@ -257,7 +257,7 @@ void x01_AreaUpdate(Obj *obj) {
         break;
     case 3:
         if (!g_InputLocked) {
-            D_8007C59C[obj->subtype](obj);
+            g_AreaObjHandlers[obj->subtype](obj);
         }
         break;
     case 4: {

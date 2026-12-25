@@ -14,7 +14,7 @@ void x18_AreaExits(Obj *obj) {
         Camera_ClampTrackedPos(obj);
         break;
     case 1:
-        D_8007C5D4[obj->subtype](obj);
+        g_InfoObjHandlers[obj->subtype](obj);
         switch (g_Area) {
         case 1:
             if (g_PlayerX < 20 && g_PlayerY >= -59) {

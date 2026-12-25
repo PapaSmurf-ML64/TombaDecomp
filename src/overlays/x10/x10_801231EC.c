@@ -73,9 +73,9 @@ s32 x10_CheckGroundObjProbeSides(Obj *obj) {
         return 1;
     }
 #ifdef VERSION_EU
-    if (obj->y.h.i > D_800A38EA + 128) {
+    if (obj->y.h.i > g_CamBoundMaxY + 128) {
 #else
-    if (obj->y.h.i > D_800A38EA + 120) {
+    if (obj->y.h.i > g_CamBoundMaxY + 120) {
 #endif
         return 1;
     }
@@ -450,7 +450,7 @@ void x10_AnimFallingSpriteRotFacing(Obj *obj) {
         obj->fixedDepth = 1;
         obj->depth = 4;
         obj->velY = -0x400;
-        obj->moveTable = D_8007722C;
+        obj->moveTable = g_MoveTableBounceC;
         *(s16 *)&obj->actionId = 4;
         obj->rot = 0;
         obj->dirFlags &= 1;

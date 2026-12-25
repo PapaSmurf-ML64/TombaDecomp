@@ -122,7 +122,7 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `x09_SwitchThreePosesLinkedObjs` | Switch between three poses as the linked object's mode changes, playing a cue every 240 ticks. | matched |
 | `x09_SelectObjUpdateArea` | Select the object update for area 0, areas 1 through 5 or area 6. | matched |
 | `x09_OscRotRevAccelTwo` | Accumulate rotation and reverse the acceleration at both velocity limits. | matched |
-| `x09_PathMove` | Move the object and player along the path by mode, then turn the object and the `D_800A38B8` angles toward the path angles. Proposed name: `x09_PathMove`. | matched |
+| `x09_PathMove` | Move the object and player along the path by mode, then turn the object and the `g_CameraWork` angles toward the path angles. Proposed name: `x09_PathMove`. | matched |
 | `x09_StartAreaEventPlayerMeets` | Initialize the event task, check player conditions, or finish and release the task. | matched |
 | `x09_SubmitSpriteDirectlyScrollRel` | Submit a sprite directly or scroll it relative to the camera. | matched |
 | `x09_SelectContactRespModeSide` | Select a contact response by mode and hit direction. | matched |
@@ -276,7 +276,7 @@ to 3 and the counters at `g_NextStage` and `g_NextEntry`. Mode 3 keeps
 moving until segment `0x77` and sets the current task's `unk4C` to 7
 while `D_8009BCDD` is 1. Each update then
 turns the object toward the segment pitch and azimuth in steps of 16,
-4 or 1, and the two `D_800A38B8` angles toward the object in steps of
+4 or 1, and the two `g_CameraWork` angles toward the object in steps of
 8, 2 or 1.
 
 `x09_PathPlace` projects the distance remaining in the active segment

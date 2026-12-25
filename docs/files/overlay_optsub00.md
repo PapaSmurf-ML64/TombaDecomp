@@ -42,7 +42,7 @@ with optsub00_SubmitTransSprite, text via optsub00_DrawGlyphs, title bounce anim
 
 `optsub00_SoundPageTask` advances task step 0 to 1. In step 1, back takes
 precedence over select when both are pressed. Back resets the step
-and sets the task exit flag. Select advances `D_8009E744` through
+and sets the task exit flag. Select advances `g_ControlScheme` through
 0–5, wraps to 0, and calls `Camera_CopyStageParamsToScratch` to copy the selected
 parameters into scratchpad. Every call redraws page 1 and returns 0,
 including the call that sets the exit flag.
@@ -217,7 +217,7 @@ and entries 4 and 5 move up to Y 92 and 116.
 steps 0–5 through `jtbl_800E738C`. Step 0 polls
 `func_80068AA8(0)`. On result 2 or 6, it calls
 `func_80068C60(0, -1, 0)`, stores the low byte at
-`D_8009C978 + 0xA`, and sets `D_800EA380` according to
+`g_DualShockPads + 0xA`, and sets `D_800EA380` according to
 whether that byte is nonzero. It then advances the task step.
 
 The common tail calls `Sound_Update`, rereads the task step,

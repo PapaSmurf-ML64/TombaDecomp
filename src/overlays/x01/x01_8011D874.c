@@ -81,10 +81,10 @@ void x01_BendStripContactPtDamp(Obj *obj, s16 offset) {
     quad = base + offset;
     obj->onFlaggedCell = 0;
     playerY = &g_PlayerY;
-    bottom = *playerY + D_800A5408;
+    bottom = *playerY + g_PlayerBoxHalfH;
     height = obj->y.h.i + quad->topLeft;
     if ((u16)(bottom - height) < 25 && g_PlayerGroundState != 1) {
-        *playerY = height - D_800A5408;
+        *playerY = height - g_PlayerBoxHalfH;
         *(s16 *)&D_800A53AC = 0;
         D_800A5416 = 0;
         g_PlayerHitFlag = 1;
@@ -96,7 +96,7 @@ void x01_BendStripContactPtDamp(Obj *obj, s16 offset) {
         if (!obj->onFlaggedCell) {
             break;
         }
-        velocity = (s16)D_800A544A >> 8;
+        velocity = (s16)g_PlayerMoveSpeed >> 8;
         if (!velocity) {
             break;
         }
@@ -172,7 +172,7 @@ void x01_BendStripContactPtDamp(Obj *obj, s16 offset) {
             obj->substate++;
         }
         if (!g_PlayerGroundState) {
-            g_PlayerY = obj->y.h.i + quad->topLeft - D_800A5408;
+            g_PlayerY = obj->y.h.i + quad->topLeft - g_PlayerBoxHalfH;
         }
         break;
     case 2:
@@ -193,7 +193,7 @@ void x01_BendStripContactPtDamp(Obj *obj, s16 offset) {
         break;
     case 3:
         if (obj->onFlaggedCell) {
-            if (D_800A544A >> 8) {
+            if (g_PlayerMoveSpeed >> 8) {
                 obj->substate = 0;
             } else {
                 obj->substate++;
@@ -231,7 +231,7 @@ void x01_BendStripContactPtDamp(Obj *obj, s16 offset) {
         } else {
             g_PlayerY += obj->velY >> 8;
         }
-        if (D_800A544A >> 8) {
+        if (g_PlayerMoveSpeed >> 8) {
             obj->substate = 0;
         }
         break;
@@ -249,12 +249,12 @@ void x01_BendStripContactPtDamp(Obj *obj, s16 offset) {
         } else {
             g_PlayerY -= obj->velY >> 8;
         }
-        if (D_800A544A >> 8) {
+        if (g_PlayerMoveSpeed >> 8) {
             obj->substate = 0;
         }
         break;
     case 7:
-        if (D_800A544A >> 8) {
+        if (g_PlayerMoveSpeed >> 8) {
             obj->substate = 0;
         }
         if (g_PlayerGroundState) {
@@ -1042,7 +1042,7 @@ s32 x01_CheckPlayerOverlapEventPlayer(Obj *obj) {
         return 0;
     }
     if ((u16)((g_PlayerXRef[1] - obj->xRef->h.i) + (obj->boxHalfW + D_800A5404)) <= obj->boxW + D_800A5406) {
-        return (u16)((g_PlayerY - obj->y.h.i) + (D_800A5408 + obj->boxHalfH)) <= D_800A540A + obj->boxH;
+        return (u16)((g_PlayerY - obj->y.h.i) + (g_PlayerBoxHalfH + obj->boxHalfH)) <= D_800A540A + obj->boxH;
     }
     return 0;
 }

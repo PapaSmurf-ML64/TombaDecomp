@@ -21,7 +21,7 @@ typedef struct STypeAttr {
     s16 pad6;
     void **anims;
 } STypeAttr;
-extern void (*D_8007C5D4[])(Obj *obj);
+extern void (*g_InfoObjHandlers[])(Obj *obj);
 extern void *D_80010814;
 extern void *D_80010818, *D_8001081C, *D_80010820, *D_80010824, *D_80010828,
     *D_8001082C, *D_80010830, *D_80010834, *D_80010838, *D_8001083C,
@@ -36,7 +36,7 @@ void Obj_SetVelocityFromAngle2(Obj *obj, s32 angle, s32 speed);
 void Pad_AnalogToButtons(void);
 void info2_PlayerRectTriggerCheck(Obj *obj);
 extern u16 sp_PadPrev;
-extern u8 D_8009EB58[];
+extern u8 g_RawPadBuf[];
 extern u16 D_800FDCB8[][6];
 extern u8 *info2_mapCellFlags; 
 extern u16 *sp_MapViewHeader;

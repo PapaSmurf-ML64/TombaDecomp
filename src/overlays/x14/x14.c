@@ -5,7 +5,7 @@ void x14_UpdateMovePlayerStateCheck(u8 *obj) {
     Obj *player = &g_Player;
 
     if (!D_8009BCA1) {
-        switch (D_800A5436) {
+        switch (g_PlayerContactState) {
         case 0:
         case 6:
         case 7:

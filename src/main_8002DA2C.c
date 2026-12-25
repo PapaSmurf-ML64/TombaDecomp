@@ -5,7 +5,7 @@ typedef struct { u8 pad[0x6C]; s8 unk6C, unk6D, unk6E, unk6F; } TurnA;
 extern s16 sp_CamRotY;
 extern void Camera_ApproachX(u8 *);
 extern void Camera_AdvanceY(u8 *);
-extern u8 D_800B0B88[];
+extern u8 g_PoolD4b[];
 extern void (*g_SceneObjHandlers[])(u8 *);
 
 extern s32 D_8009BCBC;
@@ -69,9 +69,9 @@ void Stage_RunAreaCallback(void)
 void Obj_NopStub1(void) {
 }
 
-/* Runs the update handler g_SceneObjHandlers[type] for each active entry of D_800B0B88 (45 entries of 0xD4 bytes), index kept in scratchpad sp_LoopIdx. */
+/* Runs the update handler g_SceneObjHandlers[type] for each active entry of g_PoolD4b (45 entries of 0xD4 bytes), index kept in scratchpad sp_LoopIdx. */
 void PoolD4b_Update(void) {
-    u8 *p = D_800B0B88;
+    u8 *p = g_PoolD4b;
     void (**tbl)(u8 *) = g_SceneObjHandlers;
     for (sp_LoopIdx = 0; sp_LoopIdx < 0x2D; sp_LoopIdx++, p += 0xD4) {
         if (p[0]) {

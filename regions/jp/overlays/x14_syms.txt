@@ -454,12 +454,12 @@ x14_RepeatAnimAdvanceRandIdx = 0x8011D498; // type:func
 x14_AttackBossPigBag = 0x8011D660; // type:func
 x14_AttackBossAimedShot = 0x8011D7C4; // type:func
 // Additional JP x14 main and tail data symbols
-D_80077214 = 0x800716DC; // absolute:True
+g_MoveTableBounceB = 0x800716DC; // absolute:True
 D_80077244 = 0x8007170C; // absolute:True
 g_ActiveItemId = 0x8009E4E9; // absolute:True
-D_8009BCAC = 0x8009E4EC; // absolute:True
-D_8009BCAE = 0x8009E4EE; // absolute:True
-D_8009BCB0 = 0x8009E4F0; // absolute:True
+g_WindVelX = 0x8009E4EC; // absolute:True
+g_WindVelY = 0x8009E4EE; // absolute:True
+g_ActiveTargetObj = 0x8009E4F0; // absolute:True
 D_8009BCC0 = 0x8009E500; // absolute:True
 D_8009C273 = 0x8009EAB3; // absolute:True
 D_8009C377 = 0x8009EBB7; // absolute:True

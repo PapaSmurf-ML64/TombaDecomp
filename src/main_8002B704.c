@@ -5,7 +5,7 @@ typedef struct { u8 pad[0x6C]; s8 unk6C, unk6D, unk6E, unk6F; } TurnA;
 extern s16 sp_CamRotY;
 extern void Camera_ApproachX(u8 *);
 extern void Camera_AdvanceY(u8 *);
-extern u8 D_800B0B88[];
+extern u8 g_PoolD4b[];
 extern void (*g_SceneObjHandlers[])(u8 *);
 
 extern s32 D_8009BCBC;
@@ -891,7 +891,7 @@ void Camera_UpdateAndClamp(u8 *o) {
     Obj *pl;
 
     if (!D_8009BCA1) {
-        switch (D_800A5436) {
+        switch (g_PlayerContactState) {
         case 0:
         case 6:
         case 7:

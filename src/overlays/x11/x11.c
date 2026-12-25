@@ -15,7 +15,7 @@ void x11_AreaExits(Obj *obj) {
     case 1: {
         s32 area;
 
-        D_8007C5D4[obj->subtype](obj);
+        g_InfoObjHandlers[obj->subtype](obj);
         area = g_GameState.area;
         if (area == state) {
             goto area1;
@@ -240,7 +240,7 @@ void x11_RunModelTransMoveLeft(Obj *obj) {
 }
 
 extern u8 *sp_StageMesh0, *sp_StageMesh1, *sp_StageMesh2;
-extern u8 D_800E3188[];
+extern u8 g_ModelBlendBuf[];
 
 typedef struct {
     u8 pad00[0xA0];
@@ -269,8 +269,8 @@ typedef struct {
     source = ((X11Model *)obj)->source; \
     target = (u8 *)sp_StageModels[bank]; \
     ((X11Model *)obj)->target = ((s32 *)header)[1] + target; \
-    ((X11Model *)obj)->work = D_800E3188; \
-    ((X11Model *)obj)->current = D_800E3188; \
+    ((X11Model *)obj)->work = g_ModelBlendBuf; \
+    ((X11Model *)obj)->current = g_ModelBlendBuf; \
     Model_CopyVertexBlocks(source, ((X11Model *)obj)->work); \
 }
 

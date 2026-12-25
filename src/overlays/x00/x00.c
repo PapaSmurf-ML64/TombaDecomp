@@ -963,7 +963,7 @@ void x00_SlideSpriteLeftEventReturn(Obj *obj) {
     }
 }
 
-extern u8 D_800771FC[];
+extern u8 g_MoveTableBounceA[];
 extern Pair16 D_801379A8[];
 extern void *D_8013A51C[];
 
@@ -975,7 +975,7 @@ void x00_SetSubtypeMotionAnimFall(Obj *obj) {
     case 0:
         obj->state++;
         obj->velY = -1024;
-        obj->moveTable = (obj->subtype & 1) ? (void *)D_800771FC : (void *)D_80077214;
+        obj->moveTable = (obj->subtype & 1) ? (void *)g_MoveTableBounceA : (void *)g_MoveTableBounceB;
         config = &D_801379A8[obj->subtype];
         obj->dirFlags = config->unk0;
         obj->variant = config->unk2;

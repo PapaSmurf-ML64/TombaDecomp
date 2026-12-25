@@ -203,8 +203,8 @@ void x10_StartFlightUpdateContactMotion(Obj *obj) {
         /* fall through */
     case 1:
         /* The raw store keeps the vertical offset load after updating X. */
-        *(s32 *)obj->xRef += D_8009BCAC * 256;
-        obj->y.w += D_8009BCAE * 256;
+        *(s32 *)obj->xRef += g_WindVelX * 256;
+        obj->y.w += g_WindVelY * 256;
         Anim_Tick(obj);
         obj->xRef->w += obj->velX2 * 256;
         obj->y.w += obj->velY2 * 256;
@@ -241,7 +241,7 @@ void x10_StartFlightUpdateContactMotion(Obj *obj) {
         }
         if (sp_PadPressed & sp_BtnCancel) {
             obj->padC3 = 0;
-            if (((s8 *)obj)[0xD3] < D_8007D5D0[g_EquippedWeapon] &&
+            if (((s8 *)obj)[0xD3] < g_WeaponMaxActive[g_EquippedWeapon] &&
                 g_MushroomEffect != 1 && g_MushroomEffect != 2 &&
                 !g_PlayerWork[0] && !obj->padBF[1] && obj->actionId != 2) {
                 g_PlayerWork[8] = 1;
@@ -271,7 +271,7 @@ void x10_StartFlightUpdateContactMotion(Obj *obj) {
                 break;
             default:
                 obj->padC3 = 0;
-                if (obj->activeWeapons < D_8007D5D0[g_EquippedWeapon] &&
+                if (obj->activeWeapons < g_WeaponMaxActive[g_EquippedWeapon] &&
                     g_MushroomEffect != 1 && g_MushroomEffect != 2 &&
                     !g_PlayerWork[0] && !obj->padBF[1] && obj->actionId != 2) {
                     g_PlayerWork[8] = 1;
@@ -316,8 +316,8 @@ void x10_UpdateFlightCheckingContactVert(Obj *obj) {
         /* fall through */
     case 2:
         /* The raw store keeps the vertical offset load after updating X. */
-        *(s32 *)obj->xRef += D_8009BCAC * 256;
-        obj->y.w += D_8009BCAE * 256;
+        *(s32 *)obj->xRef += g_WindVelX * 256;
+        obj->y.w += g_WindVelY * 256;
         Anim_Tick(obj);
         obj->xRef->w += obj->velX2 * 256;
         obj->y.w += obj->velY2 * 256;
@@ -403,8 +403,8 @@ void x10_ResetLinkedStateUpdateObjs(Obj *obj) {
         break;
     case 2:
         /* The raw store keeps the vertical offset load after updating X. */
-        *(s32 *)obj->xRef += D_8009BCAC * 256;
-        obj->y.w += D_8009BCAE * 256;
+        *(s32 *)obj->xRef += g_WindVelX * 256;
+        obj->y.w += g_WindVelY * 256;
         common_SlowHorizGroupThresholds(obj);
         obj->xRef->w += obj->velX2 * 256;
         obj->y.w += obj->velY2 * 256;

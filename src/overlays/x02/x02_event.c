@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern u8 *D_8007F938[];
-extern u8 D_8009C1BF, D_8009BCDE;
+extern u8 D_8009C1BF, g_ScreenFadeAlpha;
 extern volatile u8 D_8009BCDD;
 
 /* Load the area color and advance the fade in steps of eight. */
@@ -15,7 +15,7 @@ void x02_AreaFade(Obj *obj) {
 
         /* Separate writes here avoid keeping the mode address across the color copy. */
         D_8009BCDD = 1;
-        D_8009BCDE = 0;
+        g_ScreenFadeAlpha = 0;
         g_BgColorR0 = r;
         g_BgColorG0 = g;
         g_BgColorB0 = b;
@@ -28,7 +28,7 @@ void x02_AreaFade(Obj *obj) {
         case 2:
         case 3:
             D_8009BCDD = 16;
-            D_8009BCDE = 192;
+            g_ScreenFadeAlpha = 192;
             obj->state = 5;
             break;
         }
@@ -36,7 +36,7 @@ void x02_AreaFade(Obj *obj) {
     }
     case 1:
         g_GameState.unk3D = 2;
-        if ((D_8009BCDE += 8) == 0) {
+        if ((g_ScreenFadeAlpha += 8) == 0) {
             g_GameState.unk3D = 0;
             obj->state++;
         }
@@ -44,13 +44,13 @@ void x02_AreaFade(Obj *obj) {
     case 2:
         if (g_GameState.unk3D == 3) {
             g_GameState.unk3D = 2;
-            D_8009BCDE = -D_8009BCDE;
+            g_ScreenFadeAlpha = -g_ScreenFadeAlpha;
             obj->state++;
         }
         break;
     case 3:
         g_GameState.unk3D = 2;
-        if ((D_8009BCDE -= 8) == 0) {
+        if ((g_ScreenFadeAlpha -= 8) == 0) {
             g_GameState.unk3D = 1;
             obj->state++;
             g_BgColorR0 = 0;
@@ -69,7 +69,7 @@ void x02_AreaFade(Obj *obj) {
     case 5:
         if (g_GameState.unk3D == 3) {
             g_GameState.unk3D = 2;
-            D_8009BCDE = -D_8009BCDE;
+            g_ScreenFadeAlpha = -g_ScreenFadeAlpha;
             obj->state = 3;
         } else if (D_8009C1BF == 0xFF) {
             obj->state = 1;
@@ -87,7 +87,7 @@ void x02_SpawnGoldFlowerIfReady(Obj *obj) {
     SPos pos;
     s8 spawned = 0;
 
-    if ((u32)g_GameState.unk34 >= D_8009BCF4 && D_8009C133 && !D_8009C34C) {
+    if ((u32)g_GameState.unk34 >= g_NextVitalityAP && D_8009C133 && !D_8009C34C) {
         pos.x = 0xB0;
         pos.y = -0x38;
         pos.z = 0;
@@ -102,7 +102,7 @@ void x02_SpawnGoldFlowerIfReady(Obj *obj) {
 void x02_SpawnGoldFlowerIfReady(void) {
     SPos pos;
 
-    if ((u32)g_GameState.unk34 >= D_8009BCF4 && D_8009C133 && !D_8009C34C) {
+    if ((u32)g_GameState.unk34 >= g_NextVitalityAP && D_8009C133 && !D_8009C34C) {
         pos.x = 0xB0;
         pos.y = -0x38;
         pos.z = 0;
@@ -124,7 +124,7 @@ void x02_LockPlayerCtrlProgEvent(Obj *obj) {
             break;
         }
         progress = D_8009C133;
-        if (!progress || progress == 0xFF || (u32)g_GameState.unk34 < D_8009BCF4) {
+        if (!progress || progress == 0xFF || (u32)g_GameState.unk34 < g_NextVitalityAP) {
             break;
         }
         g_InputLocked = 1;
@@ -147,7 +147,7 @@ void x02_LockPlayerCtrlProgEvent(Obj *obj) {
 
             g_InputLocked = 0;
             g_GameState.eventLock = 0;
-            D_800A544A = 0;
+            g_PlayerMoveSpeed = 0;
             layer = *(u16 *)((u8 *)obj + 0x24);
             sp_FadeLevel = 0;
             obj->depth = layer;
@@ -175,7 +175,7 @@ void x02_ManageProgObjSpawnUpdate(Obj *obj) {
 #ifdef VERSION_JP
             s8 spawned = 0;
 
-            if ((u32)g_GameState.unk34 >= D_8009BCF4 && D_8009C133 && !D_8009C34C) {
+            if ((u32)g_GameState.unk34 >= g_NextVitalityAP && D_8009C133 && !D_8009C34C) {
                 pos.x = 0xB0;
                 pos.y = -0x38;
                 pos.z = 0;
@@ -186,7 +186,7 @@ void x02_ManageProgObjSpawnUpdate(Obj *obj) {
                 obj->state = 2;
             }
 #else
-            if ((u32)g_GameState.unk34 >= D_8009BCF4 && D_8009C133 && !D_8009C34C) {
+            if ((u32)g_GameState.unk34 >= g_NextVitalityAP && D_8009C133 && !D_8009C34C) {
                 pos.x = 0xB0;
                 pos.y = -0x38;
                 pos.z = 0;

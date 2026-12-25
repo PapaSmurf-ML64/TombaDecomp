@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern u8 D_800771FC[];
+extern u8 g_MoveTableBounceA[];
 extern u8 D_80135000[];
 extern s16 D_8013507C[];
 extern u8 D_8013509C[], D_801350A4[];
@@ -31,7 +31,7 @@ void x03_AltWalkingWaitingTurningObstacle(Obj *obj) {
                 ANIM(obj) = 15;
             } else {
                 ANIM(obj) = 30;
-                obj->moveTable = D_80077208;
+                obj->moveTable = g_MoveTableBounceD;
             }
             goto startAnimation;
         }
@@ -46,7 +46,7 @@ void x03_AltWalkingWaitingTurningObstacle(Obj *obj) {
         } else {
             timer = D_8013509C[Rand() & 7];
             ANIM(obj) = 1;
-            obj->moveTable = D_80077208;
+            obj->moveTable = g_MoveTableBounceD;
         }
 setTimer:
         obj->timer = timer;
@@ -93,7 +93,7 @@ setTimer:
             } else {
                 timer = D_8013507C[Rand() & 7];
                 ANIM(obj) = 0;
-                obj->moveTable = D_80077208;
+                obj->moveTable = g_MoveTableBounceD;
             }
             goto setTimer;
         }
@@ -288,7 +288,7 @@ void x03_AltTimedMoveTurnsAdvance(Obj *obj) {
         break;
     case 3:
         if (Anim_Tick(obj)) {
-            obj->moveTable = D_80077214;
+            obj->moveTable = g_MoveTableBounceB;
             obj->timer = D_8013509C[Rand() & 7];
             if ((s16)Obj_IsRightOfCamera(obj) != obj->dirFlags) {
                 obj->timer2 = 30;
@@ -393,7 +393,7 @@ void x03_AltTimedMoveTurnsAdvance(Obj *obj) {
         if (Anim_Tick(obj)) {
             obj->timer = D_8013507C[Rand() & 7];
             state[1] = 1;
-            obj->moveTable = D_800771FC;
+            obj->moveTable = g_MoveTableBounceA;
             STORE_ANIM(obj, 12);
             obj->anim = D_801388B4[12];
             {
@@ -586,7 +586,7 @@ void x03_RiseUpperProbeHitsAlign(Obj *obj) {
 void x03_MoveDownLowerProbeTouches(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        obj->moveTable = D_800771FC;
+        obj->moveTable = g_MoveTableBounceA;
         STORE_ANIM(obj, 30);
         obj->substate2++;
         obj->anim = D_8013892C;
@@ -664,9 +664,9 @@ void x03_AdvanceWallPlayerDescendTurn(Obj *obj) {
         break;
     }
 #ifdef VERSION_EU
-    if (!((sp_FrameCount + sp_LoopIdx) & 15) && obj->y.h.i > D_800A38EA + 160) {
+    if (!((sp_FrameCount + sp_LoopIdx) & 15) && obj->y.h.i > g_CamBoundMaxY + 160) {
 #else
-    if (!((sp_FrameCount + sp_LoopIdx) & 15) && obj->y.h.i > D_800A38EA + 152) {
+    if (!((sp_FrameCount + sp_LoopIdx) & 15) && obj->y.h.i > g_CamBoundMaxY + 152) {
 #endif
         obj->state = 3;
     }
@@ -713,9 +713,9 @@ void x03_MoveRightWallDescendObj(Obj *obj) {
         obj->y.h.i++;
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 24, obj->y.h.i, 0);
 #ifdef VERSION_EU
-        if (obj->y.h.i > D_800A38EA + 160) {
+        if (obj->y.h.i > g_CamBoundMaxY + 160) {
 #else
-        if (obj->y.h.i > D_800A38EA + 152) {
+        if (obj->y.h.i > g_CamBoundMaxY + 152) {
 #endif
             obj->state = 3;
         }
@@ -751,7 +751,7 @@ void x03_JumpSlideStopOnLanding(Obj *obj) {
             obj->substate3 = 0;
         } else {
             obj->velY = -1024;
-            obj->moveTable = D_80077214;
+            obj->moveTable = g_MoveTableBounceB;
             obj->rot = 0;
             obj->groundState = 1;
             /* Keep this increment even when the caller immediately resets the phase. */
@@ -897,7 +897,7 @@ void x03_JumpSlideStopOnLanding(Obj *obj) {
                 }
             }
             obj->velY = -1024;
-            obj->moveTable = D_80077214;
+            obj->moveTable = g_MoveTableBounceB;
             obj->rot = 0;
             obj->groundState = 1;
             /* Keep this increment even when the caller immediately resets the phase. */
@@ -1166,7 +1166,7 @@ void x03_LaunchSpinningSpriteAccelDownward(Obj *obj) {
             init->fixedDepth = 1;
             init->depth = 4;
             init->velY = -1024;
-            init->moveTable = D_8007722C;
+            init->moveTable = g_MoveTableBounceC;
             STORE_ANIM(obj, 10);
             facing = *(volatile u16 *)&obj->dirFlags;
             anim = 2;
@@ -1202,7 +1202,7 @@ void x03_LaunchSpinningSpriteAccelDownward(Obj *obj) {
         init->fixedDepth = 1;
         init->depth = 4;
         init->velY = -1024;
-        init->moveTable = D_8007722C;
+        init->moveTable = g_MoveTableBounceC;
         init->rot = 0;
         init->rotY = 0;
         init->rotX = 0;
@@ -1440,7 +1440,7 @@ void x03_StartSpinningObjAccelDownward(Obj *obj) {
                 obj->fixedDepth = 1;
                 obj->depth = 4;
                 obj->velY = -1024;
-                obj->moveTable = D_8007722C;
+                obj->moveTable = g_MoveTableBounceC;
                 ANIM(obj) = 5;
                 obj->substate++;
                 obj->anim = D_801388B4[5];

@@ -153,7 +153,7 @@ s32 optsub00_MainMenu(void) {
     optsub00_RedrawPage0(sp_CurThread->step);
     return 0;
 #else
-    u8 *pad = (u8 *)&D_8009C978;
+    u8 *pad = (u8 *)&g_DualShockPads;
     s32 status;
 
     switch (sp_CurThread->step) {
@@ -264,7 +264,7 @@ s32 optsub00_MainMenu(void) {
 #endif
 }
 
-/* Option page 1 task: 0x2000 exits, 0x4000 cycles D_8009E744 through
+/* Option page 1 task: 0x2000 exits, 0x4000 cycles g_ControlScheme through
    0..5; redraws the page every frame. */
 s32 optsub00_SoundPageTask(void) {
     u16 step = sp_CurThread->step;
@@ -281,8 +281,8 @@ s32 optsub00_SoundPageTask(void) {
             sp_CurThread->exitRequest--;
         } else if (sp_PadPressed & 0x20) {
             Sound_PlayGetChannel(8);
-            if (++D_8009E744 >= 6) {
-                D_8009E744 = 0;
+            if (++g_ControlScheme >= 6) {
+                g_ControlScheme = 0;
             }
             Camera_CopyStageParamsToScratch();
         }
@@ -293,8 +293,8 @@ s32 optsub00_SoundPageTask(void) {
             sp_CurThread->exitRequest = 1;
         } else if (sp_PadPressed & 0x4000) {
             Sound_PlayGetChannel(8);
-            if (++D_8009E744 >= 6) {
-                D_8009E744 = 0;
+            if (++g_ControlScheme >= 6) {
+                g_ControlScheme = 0;
             }
             Camera_CopyStageParamsToScratch();
         }
@@ -320,8 +320,8 @@ s32 optsub00_ScreenPosTask(void) {
     case 0:
         D_800EA384 = 0;
         D_800EA388 = 0;
-        D_800EA38C = D_8009C864;
-        D_800EA390 = D_8009C866;
+        D_800EA38C = g_ScreenOffsetX;
+        D_800EA390 = g_ScreenOffsetY;
         sp_CurThread->step++;
         break;
     case 1:
@@ -347,34 +347,34 @@ s32 optsub00_ScreenPosTask(void) {
 
         if (sp_PadPressed & 0x10) {
 #ifdef VERSION_EU
-            if (D_8009C866 > 4) {
+            if (g_ScreenOffsetY > 4) {
 #else
-            if (D_8009C866 > 0) {
+            if (g_ScreenOffsetY > 0) {
 #endif
-                D_8009C866--;
+                g_ScreenOffsetY--;
                 Sound_PlayGetChannel(8);
             }
         } else if (sp_PadPressed & 0x40) {
 #ifdef VERSION_EU
-            if (D_8009C866 < 20) {
+            if (g_ScreenOffsetY < 20) {
 #else
-            if (D_8009C866 < 16) {
+            if (g_ScreenOffsetY < 16) {
 #endif
-                D_8009C866++;
+                g_ScreenOffsetY++;
                 Sound_PlayGetChannel(8);
             }
         } else if (sp_PadPressed & 0x80) {
-            if (D_8009C864 > -8) {
-                D_8009C864--;
+            if (g_ScreenOffsetX > -8) {
+                g_ScreenOffsetX--;
                 Sound_PlayGetChannel(8);
             }
         } else if (sp_PadPressed & 0x20) {
 #ifdef VERSION_EU
-            if (D_8009C864 < 24) {
+            if (g_ScreenOffsetX < 24) {
 #else
-            if (D_8009C864 < 8) {
+            if (g_ScreenOffsetX < 8) {
 #endif
-                D_8009C864++;
+                g_ScreenOffsetX++;
                 Sound_PlayGetChannel(8);
             }
         } else if (sp_PadPressed & 0x4000) {
@@ -382,8 +382,8 @@ s32 optsub00_ScreenPosTask(void) {
             sp_CurThread->step = 0;
             sp_CurThread->exitRequest = 1;
         } else if (sp_PadPressed & 0x2000) {
-            D_8009C864 = D_800EA38C;
-            D_8009C866 = D_800EA390;
+            g_ScreenOffsetX = D_800EA38C;
+            g_ScreenOffsetY = D_800EA390;
             Sound_KeyOnNote(27, 28);
             sp_CurThread->step = 0;
             sp_CurThread->exitRequest = 1;
@@ -399,10 +399,10 @@ s32 optsub00_ScreenPosTask(void) {
         D_8009E3CC = 256;
         D_8009E3CE = 224;
 #endif
-        D_8009D6B8 = D_8009C864;
-        D_8009D6BA = D_8009C866;
-        D_8009E3C8 = D_8009C864;
-        D_8009E3CA = D_8009C866;
+        D_8009D6B8 = g_ScreenOffsetX;
+        D_8009D6BA = g_ScreenOffsetY;
+        D_8009E3C8 = g_ScreenOffsetX;
+        D_8009E3CA = g_ScreenOffsetY;
         Sound_Update();
         break;
     }
@@ -473,7 +473,7 @@ void optsub00_RedrawPage0(s32 index) {
 void optsub00_RedrawPage1(void) {
     sp_LoadBusy = 1;
     optsub00_DrawPage1Highlight();
-    optsub00_DrawPage1(D_8009E744);
+    optsub00_DrawPage1(g_ControlScheme);
     optsub00_DrawSharedSprites();
 }
 
@@ -775,8 +775,8 @@ void optsub00_DrawScreenPosControls(s32 direction) {
     optsub00_DrawTextKind9Mode(96, 112, 0x1E, direction == 4 ? 3 : 0);
     optsub00_DrawTextKind9Mode(64, 80, 0x1F, direction == 1 ? 3 : 0);
     optsub00_DrawTextKind9Mode(64, 144, 0x20, direction == 2 ? 3 : 0);
-    optsub00_DrawSignedOffset(256, 96, D_8009C864 - 4);
-    optsub00_DrawSignedOffset(256, 128, D_8009C866 - 12);
+    optsub00_DrawSignedOffset(256, 96, g_ScreenOffsetX - 4);
+    optsub00_DrawSignedOffset(256, 128, g_ScreenOffsetY - 12);
     optsub00_DrawTextKind2(96, 192, 0x16);
     optsub00_DrawTextKind2(96, 208, 0x15);
 #else
@@ -787,8 +787,8 @@ void optsub00_DrawScreenPosControls(s32 direction) {
     optsub00_DrawTextKind9Mode(96, 96, 0x1E, direction == 4 ? 3 : 0);
     optsub00_DrawTextKind9Mode(64, 64, 0x1F, direction == 1 ? 3 : 0);
     optsub00_DrawTextKind9Mode(64, 128, 0x20, direction == 2 ? 3 : 0);
-    optsub00_DrawSignedOffset(256, 80, D_8009C864);
-    optsub00_DrawSignedOffset(256, 112, D_8009C866 - 8);
+    optsub00_DrawSignedOffset(256, 80, g_ScreenOffsetX);
+    optsub00_DrawSignedOffset(256, 112, g_ScreenOffsetY - 8);
     optsub00_DrawTextKind2(96, 176, 0x16);
     optsub00_DrawTextKind2(96, 192, 0x15);
 #endif

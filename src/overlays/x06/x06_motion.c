@@ -7,7 +7,7 @@ typedef struct {
 
 extern X06Command *D_8011F6C0[];
 extern void *D_80121FBC[];
-extern u8 D_800771FC[];
+extern u8 g_MoveTableBounceA[];
 s32 x06_ClassifyThreshold(void);
 
 /* Choose the result script and advance its dialogue and player-control commands. */
@@ -68,7 +68,7 @@ void x06_ChooseResultScriptAdvanceDialog(Obj *obj) {
         obj->drawMode = 0;
         obj->depth = 0;
         obj->dirFlags = 0;
-        obj->moveTable = D_800771FC;
+        obj->moveTable = g_MoveTableBounceA;
         obj->timer = 0;
         obj->substate = 0;
         obj->state++;
@@ -337,7 +337,7 @@ void x06_AnimObjSpinArcRelease(Obj *obj) {
             obj->depth = 4;
             obj->active = 2;
             obj->velY = -1024;
-            obj->moveTable = D_8007722C;
+            obj->moveTable = g_MoveTableBounceC;
             obj->substate++;
             obj->anim = D_80122360[3];
             Anim_ReloadCountdown(obj);

@@ -198,7 +198,7 @@ flag. Area 1 takes precedence over the flag.
 | Other area, bit `0x40` of `g_EvilPigsDefeated` clear | −952 |
 | Other area, bit `0x40` of `g_EvilPigsDefeated` set | −80 |
 
-All paths reset `D_8009BCAC` to 0 and `D_8009BCAE` to −64.
+All paths reset `g_WindVelX` to 0 and `g_WindVelY` to −64.
 
 `x10_ClampPlayerHeightObjUpdate` checks the player substate. In `0x3E` it clamps
 `g_PlayerY` up to `obj->y.w` if it is lower. In substates 2 and 13

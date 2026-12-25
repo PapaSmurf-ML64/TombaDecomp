@@ -2,7 +2,7 @@
 
 void x01_TurnTowardPosBoundsChoose(Obj *obj);
 extern void *D_8013EFEC, *D_8013F018;
-extern u8 D_800771FC[];
+extern u8 g_MoveTableBounceA[];
 extern u8 D_8013BB00[];
 
 extern void *D_8013EFE8[];
@@ -34,7 +34,7 @@ void x01_FollowWallTurnCornersResume(Obj *obj) {
                 } else {
                     obj->rot = 192;
                 }
-                obj->moveTable = D_800771FC;
+                obj->moveTable = g_MoveTableBounceA;
                 if (data[3]) {
                     obj->substate2 = 10;
                 } else {
@@ -55,7 +55,7 @@ void x01_FollowWallTurnCornersResume(Obj *obj) {
             } else {
                 obj->rot = 192;
             }
-            obj->moveTable = D_800771FC;
+            obj->moveTable = g_MoveTableBounceA;
             obj->dirFlags = 1 - obj->dirFlags;
             if (data[3]) {
                 obj->substate2 = 10;
@@ -177,7 +177,7 @@ void x01_FollowWallTurnCornersResume(Obj *obj) {
         break;
     case 3:
     case 8:
-        obj->moveTable = D_80077208;
+        obj->moveTable = g_MoveTableBounceD;
         *(s32 *)((u8 *)obj + 0x8C) = 0;
         *(s16 *)&obj->actionId = 21;
         obj->substate2++;
@@ -217,7 +217,7 @@ void x01_FollowWallTurnCornersResume(Obj *obj) {
                 obj->rot = 64;
             }
         }
-        obj->moveTable = D_80077208;
+        obj->moveTable = g_MoveTableBounceD;
         obj->hitFlag = 0;
         *(s16 *)&obj->actionId = 2;
         obj->substate2++;
@@ -344,7 +344,7 @@ void x01_FollowWallTurnCornersResume(Obj *obj) {
             /* Advance the phase in v1 before reversing the facing in v0. */
             register u32 phase asm("v1") = obj->substate2;
             obj->rot = 128;
-            *(void **)((u8 *)obj + 0x28) = D_80077208;
+            *(void **)((u8 *)obj + 0x28) = g_MoveTableBounceD;
             *(s16 *)&obj->actionId = 22;
             obj->hitFlag = 0;
             phase++;
@@ -425,7 +425,7 @@ void x01_JumpTowardCeilSlowSideways(Obj *obj) {
         *(s16 *)&obj->actionId = 3;
         obj->anim = D_8013EFF4;
         Anim_ReloadCountdown(obj);
-        obj->moveTable = D_80077214;
+        obj->moveTable = g_MoveTableBounceB;
         if ((u32)(obj->rot - 33) < 192) {
             obj->velX = 768;
             obj->substate2 = 7;
@@ -701,7 +701,7 @@ void x01_TravelTowardTargetTurnCeil(Obj *obj) {
             obj->timer = 500;
         } else {
             if (D_8013BB00[Rand() & 15]) {
-                obj->moveTable = D_80077214;
+                obj->moveTable = g_MoveTableBounceB;
             } else {
                 obj->moveTable = D_80077220;
             }
@@ -817,7 +817,7 @@ void x01_TravelTowardTargetTurnCeil(Obj *obj) {
                 obj->slopeAngle = 1;
             }
             /* Write the movement table before reading the animation. */
-            *(void **)((u8 *)obj + 0x28) = D_800771FC;
+            *(void **)((u8 *)obj + 0x28) = g_MoveTableBounceA;
             *(s16 *)&obj->actionId = 1;
             obj->anim = D_8013EFEC;
             Anim_ReloadCountdown(obj);
@@ -843,7 +843,7 @@ void x01_TravelTowardTargetTurnCeil(Obj *obj) {
             }
             data[4] = 0;
             /* Write the movement table before reading the animation. */
-            *(void **)((u8 *)obj + 0x28) = D_800771FC;
+            *(void **)((u8 *)obj + 0x28) = g_MoveTableBounceA;
             *(s16 *)&obj->actionId = 1;
             obj->anim = D_8013EFEC;
             Anim_ReloadCountdown(obj);
@@ -1093,9 +1093,9 @@ void x01_FollowCeilWallGapTimeout(Obj *obj) {
         obj->substate2 = 0;
         if (obj->substate == 1) {
             if (D_8013BB00[Rand() & 15]) {
-                obj->moveTable = D_80077208;
+                obj->moveTable = g_MoveTableBounceD;
             } else {
-                obj->moveTable = D_80077214;
+                obj->moveTable = g_MoveTableBounceB;
             }
             if (D_8013BB10[Rand() & 7]) {
                 obj->timer = 300;
@@ -1143,7 +1143,7 @@ void x01_LaunchObjSlideStopOn(Obj *obj) {
         obj->groundState = 1;
         facing = (u16)obj->unk7A;
         *(s16 *)((u8 *)obj + 0x82) = -1024;
-        *(void **)((u8 *)obj + 0x28) = D_8007722C;
+        *(void **)((u8 *)obj + 0x28) = g_MoveTableBounceC;
         *(s32 *)((u8 *)obj + 0x8C) = 0;
         obj->substate2 = phase + 1;
         obj->dirFlags = 1 - facing;
@@ -1363,7 +1363,7 @@ void x01_LaunchSpriteAccelDownwardSpin(Obj *obj) {
         obj->depth = 4;
         /* Scalar writes keep the facing mask after the animation index. */
         *(s16 *)((u8 *)obj + 0x82) = -1024;
-        *(void **)((u8 *)obj + 0x28) = D_8007722C;
+        *(void **)((u8 *)obj + 0x28) = g_MoveTableBounceC;
         *(s16 *)((u8 *)obj + 0xAC) = 9;
         *(u16 *)((u8 *)obj + 0x2E) &= 1;
         obj->substate2++;
@@ -1498,11 +1498,11 @@ void x01_DispatchMoveHitReactsReset(Obj *obj) {
             }
             if (!((sp_FrameCount + sp_LoopIdx) & 7)) {
 #ifdef VERSION_EU
-                if (obj->y.h.i > D_800A38EA + 160 ||
+                if (obj->y.h.i > g_CamBoundMaxY + 160 ||
 #else
-                if (obj->y.h.i > D_800A38EA + 152 ||
+                if (obj->y.h.i > g_CamBoundMaxY + 152 ||
 #endif
-                    (u16)(obj->xRef->h.i + 170 - D_800A38E4) > D_800A38E6 + 176) {
+                    (u16)(obj->xRef->h.i + 170 - g_CamBoundMinX) > g_CamBoundMaxX + 176) {
                     obj->state = 3;
                     obj->active = 2;
                     obj->inView = 0;
@@ -1810,7 +1810,7 @@ void x01_PauseFollowGroundEmitPair(Obj *obj) {
         /* fall through */
     case 2:
         /* Install the movement table before advancing the state. */
-        *(void *volatile *)&obj->moveTable = D_8007722C;
+        *(void *volatile *)&obj->moveTable = g_MoveTableBounceC;
         *(s16 *)&obj->actionId = 0;
         obj->substate3++;
         obj->anim = D_8013CE60;

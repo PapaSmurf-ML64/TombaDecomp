@@ -142,11 +142,11 @@ explicit register assignments.
 ## Event gate
 
 `x06_ResetEventCountersArmUpdate` arms the event by setting bit 0 of the first byte of
-`D_800B0770` and clearing its other bits. It clears bytes 2 and 3 and the
+`g_HudState` and clearing its other bits. It clears bytes 2 and 3 and the
 halfword at `0x4A`, then leaves the halfword at `0x4C` set to 1.
 
 `x06_ResetCountdownPausedDrawEvent` checks the countdown only when `g_GameState.unk2` is
-nonzero. In that case, a nonzero `unk7` reloads `D_800B0778` to 120.
+nonzero. In that case, a nonzero `unk7` reloads `g_HudFlashTimer` to 120.
 The function calls `x06_DrawEventHud` with the event context when the
 countdown is zero and the event is armed.
 

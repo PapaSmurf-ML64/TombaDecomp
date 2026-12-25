@@ -5,7 +5,7 @@ typedef struct {
     s16 argument;
 } X04Command;
 
-extern Pair16 D_800771FC[];
+extern Pair16 g_MoveTableBounceA[];
 extern X04Command *D_80130618[];
 extern void *D_801340C0, *D_801340C4, *D_801340C8, *D_801340CC;
 extern u8 D_8009BCA3;
@@ -51,7 +51,7 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
         obj->drawMode = 0;
         obj->depth = 0;
         obj->dirFlags = 0;
-        obj->moveTable = D_800771FC;
+        obj->moveTable = g_MoveTableBounceA;
         obj->timer = 0;
         obj->substate = 0;
         obj->state++;
@@ -284,7 +284,7 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
                 *(u16 *)((u8 *)obj + 0x2E) = 0;
                 obj->anim = D_801340C4;
                 Anim_ReloadCountdown(obj);
-                obj->moveTable = D_800771FC;
+                obj->moveTable = g_MoveTableBounceA;
                 obj->substate++;
                 /* fall through */
             case 1:
@@ -317,7 +317,7 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
                 *(u16 *)((u8 *)obj + 0x2E) = 1;
                 obj->anim = D_801340C4;
                 Anim_ReloadCountdown(obj);
-                obj->moveTable = D_800771FC;
+                obj->moveTable = g_MoveTableBounceA;
                 obj->unkB8 = 1;
                 obj->substate++;
                 /* fall through */
@@ -346,7 +346,7 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
             break;
 #ifndef VERSION_JP
         case 23:
-            g_HudHealth = D_800A5432 = g_PlayerHealth = g_MaxHealth;
+            g_HudHealth = g_PlayerPrevHealth = g_PlayerHealth = g_MaxHealth;
             Sound_PlayGetChannel(10);
             obj->unkB6++;
             break;

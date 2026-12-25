@@ -9,7 +9,7 @@ extern u8 *sp_ItemPaletteArchive;
 #define TEXLOAD_BUF ((void *)0x801FB000) /* fixed staging buffer for texture/CLUT loads, no symbol in the original */
 extern void Thrown_Update(u8 *);
 extern void Thrown_StartAtPlayer(u8 *, s32);
-extern u8 D_800A5435;
+extern u8 g_PlayerWallFlags;
 extern void PoolEC_Free(u8 *);
 extern s8 D_800A547B;
 extern u8 D_800A545F;
@@ -186,13 +186,13 @@ void Math_ProjectPolarOffset(s16 *c, s32 r, s16 *ox, s16 *oy) {
     *oy = b + Math_SinTableScale(t, c[1]);
 }
 
-extern s16 D_8009C968;
-extern s16 D_8009C96A;
+extern s16 g_BubbleWidth;
+extern s16 g_BubbleHeight;
 extern s16 D_8009C96C;
 
 /* Probably sets up a dialogue/portrait window object (o+0xAC becomes the
    current window g_CurrentEffect): texture mode by graph type, two CLUTs,
-   window geometry (D_8009C968..C96C) and position above the player. */
+   window geometry (g_BubbleWidth..C96C) and position above the player. */
 void Thrown_InitWindowAbovePlayer(u8 *o) {
 #ifdef VERSION_EU
     g_CurrentEffect = o + 0xAC;
@@ -201,8 +201,8 @@ void Thrown_InitWindowAbovePlayer(u8 *o) {
         *(s16 *)(o + 0xB4) = 0x20;
         *(s16 *)(g_CurrentEffect + 6) = GetClut(0x80, 0x1EF);
         *(s16 *)(g_CurrentEffect + 0xA) = GetClut(0x80, 0x1F0);
-        D_8009C968 = 0xF;
-        D_8009C96A = 8;
+        g_BubbleWidth = 0xF;
+        g_BubbleHeight = 8;
         D_8009C96C = 0x5A;
         *(s8 *)(o + 0xF) = -9;
         o[0xA] = 0;
@@ -232,8 +232,8 @@ void Thrown_InitWindowAbovePlayer(u8 *o) {
         *(s16 *)(p + 8) = v;
         *(s16 *)(g_CurrentEffect + 6) = GetClut(0x80, 0x1EF);
         *(s16 *)(g_CurrentEffect + 0xA) = GetClut(0x80, 0x1F0);
-        D_8009C968 = 0xF;
-        D_8009C96A = 8;
+        g_BubbleWidth = 0xF;
+        g_BubbleHeight = 8;
         D_8009C96C = 0x5A;
         *(s8 *)(o + 0xF) = -9;
         o[0xA] = 0;
@@ -391,7 +391,7 @@ void Thrown_Swing(u8 *raw) {
             u8 *start = g_PlayerWork;
             obj->dirFlags = value;
             value = 1;
-            D_800A5435 = value;
+            g_PlayerWallFlags = value;
             start[7] = *(volatile u16 *)&obj->dirFlags;
         }
         index = (obj->dirFlags << 1) + obj->dirFlags;
@@ -407,14 +407,14 @@ void Thrown_Swing(u8 *raw) {
         {
             /* Reuse v0 for the trail base before resetting its fields. */
             register u8 *setup __asm__("$2") = g_CurrentEffect;
-            D_8009C96A = 0;
+            g_BubbleHeight = 0;
             TRAIL_SIZE(setup) = 1;
             TRAIL_GAP(setup) = 0;
             *(s16 *)(setup + 0x34) = 0;
             *(s16 *)(setup + 0x36) = 0;
         }
         THROW_SPEED(obj) = 0;
-        if (D_800A5436 == 4 || D_800A5436 == 7) {
+        if (g_PlayerContactState == 4 || g_PlayerContactState == 7) {
             obj->child = g_LinkedObj;
             obj->child->active = 2;
         }
@@ -660,7 +660,7 @@ void Thrown_Swing(u8 *raw) {
         TRAIL_GAP(trail) = 0;
         TRAIL_ANGLE(trail) = 0;
         trail[12] = 0;
-        D_800A5435 = 0;
+        g_PlayerWallFlags = 0;
         obj->unkA5 = 0;
         obj->substate2++;
         break;
@@ -679,7 +679,7 @@ void Thrown_Swing(u8 *raw) {
         TRAIL_ANGLE(trail) += D_8007D60A[index];
         if (obj->dirFlags & 1) {
             if (TRAIL_ANGLE(trail) < -64) {
-                if (D_800A5436 == 4 || D_800A5436 == 7) {
+                if (g_PlayerContactState == 4 || g_PlayerContactState == 7) {
                     obj->child->active = g_PlayerWork[6];
                 }
                 if (!(g_PadHeld[0] & sp_BtnCancel) || g_PlayerState != 1 || D_800A543C ||
@@ -689,7 +689,7 @@ void Thrown_Swing(u8 *raw) {
                     common_SelectMoveAnim((u8 *)&g_Player);
 #endif
                     end = g_CurrentEffect;
-                    D_800A5435 = 0;
+                    g_PlayerWallFlags = 0;
                     end[12] = 0;
                     g_PlayerWork[0] = 0;
                     obj->state = 2;
@@ -701,7 +701,7 @@ void Thrown_Swing(u8 *raw) {
                     common_SpawnChildGroupAtParent(g_EquippedWeapon, obj);
 #endif
                     end = g_CurrentEffect;
-                    D_800A5435 = 0;
+                    g_PlayerWallFlags = 0;
                     TRAIL_ANGLE(end) = 0;
                     THROW_ANGLE(obj) -= 64;
                     obj->substate2++;
@@ -709,14 +709,14 @@ void Thrown_Swing(u8 *raw) {
             }
         } else {
             if (TRAIL_ANGLE(trail) > 64) {
-                if (D_800A5436 == 4 || D_800A5436 == 7) {
+                if (g_PlayerContactState == 4 || g_PlayerContactState == 7) {
                     obj->child->active = g_PlayerWork[6];
                 }
                 if (!(g_PadHeld[0] & sp_BtnCancel) || g_PlayerState != 1 || D_800A543C ||
                     g_PlayerActionId >= 2 || g_InputLocked) {
 #ifndef VERSION_JP
                     u8 *end = g_CurrentEffect;
-                    D_800A5435 = 0;
+                    g_PlayerWallFlags = 0;
                     end[12] = 0;
                     g_PlayerWork[0] = 0;
 #endif
@@ -729,7 +729,7 @@ void Thrown_Swing(u8 *raw) {
                     common_SpawnChildGroupAtParent(g_EquippedWeapon, obj);
 #endif
                     end = g_CurrentEffect;
-                    D_800A5435 = 0;
+                    g_PlayerWallFlags = 0;
                     TRAIL_ANGLE(end) = 0;
                     THROW_ANGLE(obj) += 64;
                     obj->substate2++;
@@ -761,9 +761,9 @@ void Thrown_Swing(u8 *raw) {
             /* Reuse v1 for both charge parameters and the doubled direction. */
             {
                 register s32 value __asm__("$3") = 10;
-                D_8009C968 = value;
+                g_BubbleWidth = value;
                 value = 2;
-                D_8009C96A = value;
+                g_BubbleHeight = value;
                 value = flags << 1;
                 index = flags + value;
             }
@@ -779,11 +779,11 @@ void Thrown_Swing(u8 *raw) {
             }
         }
         SET_THROW_ORIGIN(obj, work, 0);
-        Math_ProjectPolarOffset(&D_8009C968, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
+        Math_ProjectPolarOffset(&g_BubbleWidth, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
         obj->xRef->h.i = obj->velX2 + work.offset.x;
         obj->y.h.i = obj->velY2 + work.offset.y;
         if (!(g_PadHeld[0] & sp_BtnCancel) || g_PlayerState != 1 || D_800A543C || g_InputLocked) {
-            D_800A5435 = 1;
+            g_PlayerWallFlags = 1;
             g_PlayerWork[0] = 2;
             THROW_TIME = 0;
             obj->substate2 = 0;
@@ -820,9 +820,9 @@ void Thrown_Swing(u8 *raw) {
             /* Reuse v1 for both charge parameters and the doubled direction. */
             {
                 register s32 value __asm__("$3") = 16;
-                D_8009C968 = value;
+                g_BubbleWidth = value;
                 value = 4;
-                D_8009C96A = value;
+                g_BubbleHeight = value;
                 value = flags << 1;
                 index = flags + value;
             }
@@ -838,13 +838,13 @@ void Thrown_Swing(u8 *raw) {
             }
         }
         SET_THROW_ORIGIN(obj, work, 0);
-        Math_ProjectPolarOffset(&D_8009C968, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
+        Math_ProjectPolarOffset(&g_BubbleWidth, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
         obj->xRef->h.i = obj->velX2 + work.offset.x;
         obj->y.h.i = obj->velY2 + work.offset.y;
         if (!(g_PadHeld[0] & sp_BtnCancel) || g_PlayerState != 1 || D_800A543C || g_InputLocked) {
             g_PlayerWork[0] = 1;
             THROW_TIME = 0;
-            D_800A5435 = 1;
+            g_PlayerWallFlags = 1;
             obj->substate2 = 0;
         }
         THROW_TIME++;
@@ -870,7 +870,7 @@ void Thrown_Swing(u8 *raw) {
         state = g_PlayerWork;
         trail = g_CurrentEffect;
         *(u16 *)(state + 0x2E) = 0xFFFF;
-        D_800A5435 = 0;
+        g_PlayerWallFlags = 0;
         trail[12] = 0;
         g_PlayerWork[0] = 0;
         obj->state = 2;
@@ -909,8 +909,8 @@ void Thrown_UpdateSwingObj(u8 *o) {
             *(s16 *)(o + 0xB4) = 0x20;
             *(s16 *)(g_CurrentEffect + 6) = GetClut(0x80, 0x1EF);
             *(s16 *)(g_CurrentEffect + 0xA) = GetClut(0x80, 0x1F0);
-            D_8009C968 = 0xF;
-            D_8009C96A = 8;
+            g_BubbleWidth = 0xF;
+            g_BubbleHeight = 8;
             D_8009C96C = 0x5A;
             *(s8 *)(o + 0xF) = -9;
             o[0xA] = 0;
@@ -1144,7 +1144,7 @@ s32 Thrown_Flight(Obj *obj) {
         angle = D_8007D60C[index];
         state = g_PlayerWork;
         *(u16 *)&obj->unkAA = angle;
-        D_800A5435 = 0;
+        g_PlayerWallFlags = 0;
         state[0] = 0;
         common_SelectMoveAnim((u8 *)obj);
         done = 1;
@@ -1277,7 +1277,7 @@ s16 Player_IsModeBlockingThrown(void) {
 
 /* Select the next player mode or send this object to teardown. */
 void Thrown_SelectNextPlayerMode(Obj *obj) {
-    if (D_800A5436 == 4 || D_800A5436 == 7) {
+    if (g_PlayerContactState == 4 || g_PlayerContactState == 7) {
         s8 *state = (s8 *)g_PlayerWork;
         if (!state[4]) {
             D_800A545E = 1;
@@ -1386,7 +1386,7 @@ void Thrown_Update(u8 *raw) {
             u8 *start = g_PlayerWork;
             obj->dirFlags = value;
             value = 1;
-            D_800A5435 = value;
+            g_PlayerWallFlags = value;
             start[7] = *(volatile u16 *)&obj->dirFlags;
         }
         index = (obj->dirFlags << 1) + obj->dirFlags;
@@ -1397,12 +1397,12 @@ void Thrown_Update(u8 *raw) {
             THROW_ANGLE(obj) = result;
             *(u16 *)(target + 0x22) = 0;
         }
-        D_8009C96A = 0;
+        g_BubbleHeight = 0;
         THROW_SPEED(obj) = 0;
         /* Clear the saved object state before reading the mode. */
         *(volatile s16 *)&obj->animIndex = 0;
         obj->brightness = 0;
-        obj->brightness = D_800A5436;
+        obj->brightness = g_PlayerContactState;
         switch (obj->brightness) {
         case 4:
             {
@@ -1695,7 +1695,7 @@ void Thrown_Update(u8 *raw) {
             }
         }
         obj->unkA5 = 0;
-        D_800A5435 = 0;
+        g_PlayerWallFlags = 0;
         THROW_ANGLE(obj) = (THROW_ANGLE(obj) - 64) & 0xFF;
         obj->substate2++;
         type = g_EquippedWeapon - 5;
@@ -1754,9 +1754,9 @@ void Thrown_Update(u8 *raw) {
             /* Reuse v1 for both charge parameters and the doubled direction. */
             {
                 register s32 value __asm__("$3") = 10;
-                D_8009C968 = value;
+                g_BubbleWidth = value;
                 value = 2;
-                D_8009C96A = value;
+                g_BubbleHeight = value;
                 value = flags << 1;
                 index = flags + value;
             }
@@ -1772,7 +1772,7 @@ void Thrown_Update(u8 *raw) {
             }
         }
         SET_THROW_ORIGIN(obj, work, 0);
-        Math_ProjectPolarOffset(&D_8009C968, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
+        Math_ProjectPolarOffset(&g_BubbleWidth, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
         obj->xRef->h.i = obj->velX2 + work.offset.x;
         obj->y.h.i = obj->velY2 + work.offset.y;
         if (!(g_PadHeld[0] & sp_BtnCancel) || g_PlayerState != 1 || D_800A543C || g_InputLocked) {
@@ -1821,9 +1821,9 @@ void Thrown_Update(u8 *raw) {
             /* Reuse v1 for both charge parameters and the doubled direction. */
             {
                 register s32 value __asm__("$3") = 16;
-                D_8009C968 = value;
+                g_BubbleWidth = value;
                 value = 4;
-                D_8009C96A = value;
+                g_BubbleHeight = value;
                 value = flags << 1;
                 index = flags + value;
             }
@@ -1839,7 +1839,7 @@ void Thrown_Update(u8 *raw) {
             }
         }
         SET_THROW_ORIGIN(obj, work, 0);
-        Math_ProjectPolarOffset(&D_8009C968, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
+        Math_ProjectPolarOffset(&g_BubbleWidth, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
         obj->xRef->h.i = obj->velX2 + work.offset.x;
         obj->y.h.i = obj->velY2 + work.offset.y;
         if (!(g_PadHeld[0] & sp_BtnCancel) || g_PlayerState != 1 || D_800A543C || g_InputLocked) {
@@ -1968,8 +1968,8 @@ void Thrown_InitWindowAbovePlayer2(u8 *o) {
         *(s16 *)(o + 0xB4) = 0x20;
         *(s16 *)(g_CurrentEffect + 6) = GetClut(0x80, 0x1EF);
         *(s16 *)(g_CurrentEffect + 0xA) = GetClut(0x80, 0x1F0);
-        D_8009C968 = 0xF;
-        D_8009C96A = 8;
+        g_BubbleWidth = 0xF;
+        g_BubbleHeight = 8;
         D_8009C96C = 0x5A;
         *(s8 *)(o + 0xF) = -9;
         o[0xA] = 0;
@@ -1999,8 +1999,8 @@ void Thrown_InitWindowAbovePlayer2(u8 *o) {
         *(s16 *)(p + 8) = v;
         *(s16 *)(g_CurrentEffect + 6) = GetClut(0x80, 0x1EF);
         *(s16 *)(g_CurrentEffect + 0xA) = GetClut(0x80, 0x1F0);
-        D_8009C968 = 0xF;
-        D_8009C96A = 8;
+        g_BubbleWidth = 0xF;
+        g_BubbleHeight = 8;
         D_8009C96C = 0x5A;
         *(s8 *)(o + 0xF) = -9;
         o[0xA] = 0;
@@ -2064,7 +2064,7 @@ s32 Thrown_LandOrCatch(Obj *obj) {
         obj->active = 2;
         obj->unkA5 = 0;
         obj->hitFlag = 0;
-        if (!D_800A5436) {
+        if (!g_PlayerContactState) {
             ground = sp_GroundAttr;
             if (!(ground & 0x800)) {
                 if (ground & 2) {
@@ -2083,19 +2083,19 @@ s32 Thrown_LandOrCatch(Obj *obj) {
         Sound_PlayGetChannel(5);
         *(s16 *)obj->padA8 = 0x4FF;
     }
-    if (obj->hitFlag && D_800A5436 != 4 && D_800A5436 != 7) {
+    if (obj->hitFlag && g_PlayerContactState != 4 && g_PlayerContactState != 7) {
         reached = 0;
         switch ((s8)g_PlayerWork[7]) {
         case 0:
         case 2:
-            if (Coll_RecordFirstGroundSpan(&g_Player, (s16)(g_PlayerXRef[1] + 16), (s16)(g_PlayerY + D_800A5408))) {
+            if (Coll_RecordFirstGroundSpan(&g_Player, (s16)(g_PlayerXRef[1] + 16), (s16)(g_PlayerY + g_PlayerBoxHalfH))) {
                 obj->hitFlag = 0;
                 reached++;
             }
             break;
         case 1:
         case 3:
-            if (Coll_RecordFirstGroundSpan(&g_Player, (s16)(g_PlayerXRef[1] - 16), (s16)(g_PlayerY + D_800A5408))) {
+            if (Coll_RecordFirstGroundSpan(&g_Player, (s16)(g_PlayerXRef[1] - 16), (s16)(g_PlayerY + g_PlayerBoxHalfH))) {
                 obj->hitFlag = 0;
                 reached++;
             }
@@ -2132,7 +2132,7 @@ void Thrown_SwingCharge(u8 *raw) {
             u8 *start = g_PlayerWork;
             obj->dirFlags = value;
             value = 1;
-            D_800A5435 = value;
+            g_PlayerWallFlags = value;
             start[7] = *(volatile u16 *)&obj->dirFlags;
         }
         index = (obj->dirFlags << 1) + obj->dirFlags;
@@ -2148,14 +2148,14 @@ void Thrown_SwingCharge(u8 *raw) {
         {
             /* Reuse v0 for the trail base before resetting its fields. */
             register u8 *setup __asm__("$2") = g_CurrentEffect;
-            D_8009C96A = 0;
+            g_BubbleHeight = 0;
             TRAIL_SIZE(setup) = 1;
             TRAIL_GAP(setup) = 0;
             *(s16 *)(setup + 0x34) = 0;
             *(s16 *)(setup + 0x36) = 0;
         }
         THROW_SPEED(obj) = 0;
-        if (D_800A5436 == 4 || D_800A5436 == 7) {
+        if (g_PlayerContactState == 4 || g_PlayerContactState == 7) {
             obj->child = g_LinkedObj;
             obj->child->active = 2;
         }
@@ -2387,7 +2387,7 @@ void Thrown_SwingCharge(u8 *raw) {
         if ((u16)work.offset.x >= 32 || (u16)work.offset.y >= 32) {
             break;
         }
-        if (D_800A5436 == 4 || D_800A5436 == 7) {
+        if (g_PlayerContactState == 4 || g_PlayerContactState == 7) {
             obj->child->active = g_PlayerWork[6];
         }
         index = (obj->dirFlags << 1) + obj->dirFlags;
@@ -2412,7 +2412,7 @@ void Thrown_SwingCharge(u8 *raw) {
         TRAIL_GAP(trail) = 0;
         TRAIL_ANGLE(trail) = 0;
         trail[12] = 0;
-        D_800A5435 = 0;
+        g_PlayerWallFlags = 0;
         obj->unkA5 = 0;
         if (!(g_PadHeld[0] & sp_BtnCancel) || g_PlayerState != 1 || D_800A543C ||
             g_PlayerActionId >= 2 || g_InputLocked) {
@@ -2453,9 +2453,9 @@ void Thrown_SwingCharge(u8 *raw) {
             /* Reuse v1 for both charge parameters and the doubled direction. */
             {
                 register s32 value __asm__("$3") = 10;
-                D_8009C968 = value;
+                g_BubbleWidth = value;
                 value = 2;
-                D_8009C96A = value;
+                g_BubbleHeight = value;
                 value = flags << 1;
                 index = flags + value;
             }
@@ -2478,11 +2478,11 @@ void Thrown_SwingCharge(u8 *raw) {
         }
 #endif
         SET_THROW_ORIGIN(obj, work, 0);
-        Math_ProjectPolarOffset(&D_8009C968, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
+        Math_ProjectPolarOffset(&g_BubbleWidth, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
         obj->xRef->h.i = obj->velX2 + work.offset.x;
         obj->y.h.i = obj->velY2 + work.offset.y;
         if (!(g_PadHeld[0] & sp_BtnCancel) || g_PlayerState != 1 || D_800A543C || g_InputLocked) {
-            D_800A5435 = 1;
+            g_PlayerWallFlags = 1;
             g_PlayerWork[0] = 2;
             THROW_TIME = 0;
             obj->substate2 = 0;
@@ -2519,9 +2519,9 @@ void Thrown_SwingCharge(u8 *raw) {
             /* Reuse v1 for both charge parameters and the doubled direction. */
             {
                 register s32 value __asm__("$3") = 16;
-                D_8009C968 = value;
+                g_BubbleWidth = value;
                 value = 4;
-                D_8009C96A = value;
+                g_BubbleHeight = value;
                 value = flags << 1;
                 index = flags + value;
             }
@@ -2544,13 +2544,13 @@ void Thrown_SwingCharge(u8 *raw) {
         }
 #endif
         SET_THROW_ORIGIN(obj, work, 0);
-        Math_ProjectPolarOffset(&D_8009C968, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
+        Math_ProjectPolarOffset(&g_BubbleWidth, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
         obj->xRef->h.i = obj->velX2 + work.offset.x;
         obj->y.h.i = obj->velY2 + work.offset.y;
         if (!(g_PadHeld[0] & sp_BtnCancel) || g_PlayerState != 1 || D_800A543C || g_InputLocked) {
             g_PlayerWork[0] = 1;
             THROW_TIME = 0;
-            D_800A5435 = 1;
+            g_PlayerWallFlags = 1;
             obj->substate2 = 0;
         }
         THROW_TIME++;
@@ -2577,7 +2577,7 @@ void Thrown_SwingCharge(u8 *raw) {
         state = g_PlayerWork;
         trail = g_CurrentEffect;
         *(u16 *)(state + 0x2E) = 0xFFFF;
-        D_800A5435 = 0;
+        g_PlayerWallFlags = 0;
         trail[12] = 0;
         g_PlayerWork[0] = 0;
         obj->state = 2;
@@ -2653,7 +2653,7 @@ void Obj_RidePlatform(u8 *o) {
         q = g_PlayerWork;
         *(s16 *)(w + 0x32) = 0;
         *(s16 *)(w + 0xE) = 0;
-        D_800A5435 = 0;
+        g_PlayerWallFlags = 0;
         *q = 0;
         D_800A545E = 0;
         o[4] = 2;
@@ -2804,8 +2804,8 @@ void Thrown_UpdateSwingChargeObj(u8 *o) {
             *(s16 *)(o + 0xB4) = 0x20;
             *(s16 *)(g_CurrentEffect + 6) = GetClut(0x80, 0x1EF);
             *(s16 *)(g_CurrentEffect + 0xA) = GetClut(0x80, 0x1F0);
-            D_8009C968 = 0xF;
-            D_8009C96A = 8;
+            g_BubbleWidth = 0xF;
+            g_BubbleHeight = 8;
             D_8009C96C = 0x5A;
             *(s8 *)(o + 0xF) = -9;
             o[0xA] = 0;
@@ -3078,7 +3078,7 @@ s32 Script_Attach(ScriptHeader *file, ScriptCtx *ctx) {
     hdr = *file;
     if (*(u32 *)hdr.magic != 0x530057) {
         printf(D_80013798);
-        D_8009CA04 = 0;
+        g_EntrySoundEvent = 0;
         return -2;
     }
     for (n = 0; n < 0x40; n++) {

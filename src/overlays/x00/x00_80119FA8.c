@@ -333,7 +333,7 @@ void x00_DispIdxMsgOnSide(Obj *obj) {
         else obj->x.h.i = 240;
         if (sp_CameraY > sp_ViewY[0] - 120) obj->y.h.i = 120;
         else obj->y.h.i = 216;
-        obj->parent = Text_CreateAtPos(9, D_801379EC[D_8009E744], obj->x.h.i, obj->y.h.i);
+        obj->parent = Text_CreateAtPos(9, D_801379EC[g_ControlScheme], obj->x.h.i, obj->y.h.i);
         break;
     case 1:
         if (obj->parent->state == 2) {
@@ -579,7 +579,7 @@ void x00_SwingLinkedObjsTblAngles(Obj *obj) {
 #undef SWING
 
 /* Use the x00 motion declaration. Other overlays use Pair16 for the same symbol. */
-extern u8 D_800771FC[];
+extern u8 g_MoveTableBounceA[];
 /* This address has a different function in x09. */
 extern void x00_SpawnTwoCounterSprites(s16 mode, s16 x, s16 y, s16 z);
 
@@ -618,7 +618,7 @@ void x00_ChainSwing(Obj *obj) {
             SWAY(obj)->contact = 0;
             for (;;) {
                 part->animTimer = index++;
-                part->moveTable = D_800771FC;
+                part->moveTable = g_MoveTableBounceA;
                 part->onFlaggedCell = 0;
                 part->hitFlag = 0;
                 part->animSelect = 0;
@@ -705,7 +705,7 @@ void x00_ChainSwing(Obj *obj) {
                         part->onFlaggedCell = 0;
                         break;
                     case 2:
-                        if (SWAY(obj)->contact != 4 && D_800A5436 == 4) {
+                        if (SWAY(obj)->contact != 4 && g_PlayerContactState == 4) {
                             update = 2;
                             switch (obj->dirFlags) {
                             case 0: obj->animSelect = 1; break;

@@ -188,15 +188,15 @@ extern void PoolEC_Update(void);
    g_PoolEC entries (PoolEC_Update). */
 void Player_Update(void) {
     Obj *pl = &g_Player;
-    D_800A539A = 0;
+    g_PlayerType = 0;
     switch (g_Stage) {
     case 2:
         switch (g_Area) {
         case 0:
-            D_800A539A = 1;
+            g_PlayerType = 1;
             break;
         case 3:
-            D_800A539A = 3;
+            g_PlayerType = 3;
             break;
         }
         break;
@@ -212,10 +212,10 @@ void Player_Update(void) {
     case 0x13:
         switch (g_Area) {
         case 0:
-            D_800A539A = 1;
+            g_PlayerType = 1;
             break;
         case 2:
-            D_800A539A = 2;
+            g_PlayerType = 2;
             break;
         }
         break;

@@ -110,22 +110,22 @@ void DialogueObj_Update(Obj *obj) {
                     case 3:
                     case 4:
                     case 6:
-                        label += D_8009E744;
+                        label += g_ControlScheme;
                         break;
                     }
 #else
                     switch (obj->subtype) {
                     case 2:
-                        label = D_8007D424[D_8009E744];
+                        label = D_8007D424[g_ControlScheme];
                         break;
                     case 3:
-                        label = D_8007D430[D_8009E744];
+                        label = D_8007D430[g_ControlScheme];
                         break;
                     case 4:
-                        label = D_8007D43C[D_8009E744];
+                        label = D_8007D43C[g_ControlScheme];
                         break;
                     case 6:
-                        label = D_8007D448[D_8009E744];
+                        label = D_8007D448[g_ControlScheme];
                         break;
                     default:
                         label = D_8007D456[obj->subtype][0];

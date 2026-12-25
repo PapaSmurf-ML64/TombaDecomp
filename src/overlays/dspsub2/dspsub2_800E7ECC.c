@@ -552,7 +552,7 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
                     /* A single pass keeps the base of all three fields
                      * outside the retries. Copy g_MaxHealth to g_HudHealth. */
                     do { state = &D_8009C284; } while (0);
-                    *state = D_8009E744;
+                    *state = g_ControlScheme;
                     *(u8 *)((u32)state - 0x5AC) = *(u8 *)((u32)state - 0x5AB);
                 }
 #ifdef VERSION_EU
@@ -758,7 +758,7 @@ s32 dspsub2_CardFormatConfirm(CardMenu *menu, CardState *card) {
 /* Poll both slots, select a card and run its file list or format prompt. */
 s32 dspsub2_CardSlotDispatch(void) {
 #ifdef VERSION_JP
-    CardMenu *menu = (CardMenu *)D_800A3940;
+    CardMenu *menu = (CardMenu *)g_CardMenuState;
     CardState *card;
     s32 ret;
 
@@ -848,7 +848,7 @@ s32 dspsub2_CardSlotDispatch(void) {
     }
     return 0;
 #else
-    CardMenu *menu = (CardMenu *)D_800A3940;
+    CardMenu *menu = (CardMenu *)g_CardMenuState;
     CardState *card;
     s32 i;
 
@@ -1007,7 +1007,7 @@ extern volatile u16 D_800A1380[];
 
 /* Apply directional repeat and update the save or load menu. */
 s32 dspsub2_SaveLoadInput(void) {
-    CardMenu *menu = (CardMenu *)D_800A3940;
+    CardMenu *menu = (CardMenu *)g_CardMenuState;
     s32 held;
     s32 result;
 
@@ -1094,14 +1094,14 @@ void dspsub2_BuildSaveBlock(s32 slot) {
     D_800E1189 = 'C';
     D_800E118A = 0x13;
     D_800E118B = 1;
-    D_8009C64E = D_8009E744;
+    D_8009C64E = g_ControlScheme;
     D_8009C64C = D_8009C9E4;
     D_8009C64D = D_8009E450;
     *(CardTitle *)(block + 4) = D_800E74F4;
 
-    totalHours = D_8009BCD0 / 216000;
+    totalHours = g_PlayTimeFrames / 216000;
     hours = totalHours % 1000;
-    minutes = D_8009BCD0 / 3600 - totalHours * 60;
+    minutes = g_PlayTimeFrames / 3600 - totalHours * 60;
     digit = (u8 *)D_800F5424[g_Stage][g_Area];
     *(CardStageName *)(block + 0x2E) = *(CardStageName *)digit;
     digit = digits;
@@ -1154,7 +1154,7 @@ void dspsub2_BuildSaveBlock(s32 slot) {
     (*(struct { u8 x; } *)&D_800E1189).x = 'C';
     (*(struct { u8 x; } *)&D_800E118A).x = 0x11;
     (*(struct { u8 x; } *)&D_800E118B).x = 1;
-    (*(struct { u8 x; } *)&D_8009C64E).x = D_8009E744;
+    (*(struct { u8 x; } *)&D_8009C64E).x = g_ControlScheme;
     (*(struct { u8 x; } *)&D_8009C64C).x = D_8009C9E4;
     (*(struct { u8 x; } *)&D_8009C64D).x = D_8009E450;
     (*(struct { u8 x; } *)&D_8009BCFA).x = D_8009C97A;
@@ -1166,7 +1166,7 @@ void dspsub2_BuildSaveBlock(s32 slot) {
     D_800E1189 = 'C';
     D_800E118A = 0x13;
     D_800E118B = 1;
-    D_8009C64E = D_8009E744;
+    D_8009C64E = g_ControlScheme;
     D_8009C64C = D_8009C9E4;
     D_8009C64D = D_8009E450;
     D_8009BCFA = D_8009C97A;
@@ -1189,12 +1189,12 @@ void dspsub2_BuildSaveBlock(s32 slot) {
     }
 
 #ifdef VERSION_EU
-    totalHours = D_8009BCD0 / 180000;
+    totalHours = g_PlayTimeFrames / 180000;
     hours = totalHours % 1000;
-    minutes = D_8009BCD0 / 3000 - totalHours * 60;
+    minutes = g_PlayTimeFrames / 3000 - totalHours * 60;
 #else
-    hours = D_8009BCD0 / 216000 % 1000;
-    minutes = D_8009BCD0 / 3600 % 60;
+    hours = g_PlayTimeFrames / 216000 % 1000;
+    minutes = g_PlayTimeFrames / 3600 % 60;
 #endif
     digit = digits;
     *digit++ = hours / 100 % 10;

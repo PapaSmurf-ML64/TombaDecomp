@@ -1,7 +1,7 @@
 #include "common.h"
 
 
-extern Pair16 D_800771FC[];
+extern Pair16 g_MoveTableBounceA[];
 extern void *D_80134024[];
 
 /* Move the effect through three rising phases, resetting its scale at each transition. */
@@ -10,7 +10,7 @@ void x04_MoveEffectThreeRisingPhases(Obj *obj) {
 
     switch (obj->substate) {
     case 0:
-        obj->moveTable = D_800771FC;
+        obj->moveTable = g_MoveTableBounceA;
         obj->velY = 256;
         obj->velY2 = 4;
         obj->scale = 0x1000;
@@ -44,7 +44,7 @@ void x04_MoveEffectThreeRisingPhases(Obj *obj) {
         }
         break;
     case 4:
-        obj->moveTable = D_80077214;
+        obj->moveTable = g_MoveTableBounceB;
         obj->substate++;
         obj->anim = D_80134024[2];
         obj->scale = 0x1000;
@@ -938,7 +938,7 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
 
 extern u8 D_8009C3F9;
 
-/* Spawn a type 0x3C child and advance D_800A38E6 by 320, or shrink the active child. */
+/* Spawn a type 0x3C child and advance g_CamBoundMaxX by 320, or shrink the active child. */
 void x04_SpawnShrinkSpriteChild(Obj *obj) {
     u8 state = obj->state;
     /* Separate pointers keep the two updates in their original branches. */
@@ -951,7 +951,7 @@ void x04_SpawnShrinkSpriteChild(Obj *obj) {
             if (obj->subtype == 1) {
                 obj->state = 3;
             } else {
-                limit = &D_800A38E6;
+                limit = &g_CamBoundMaxX;
                 *limit += 320;
                 obj->state = 3;
             }
@@ -1012,7 +1012,7 @@ void x04_SpawnShrinkSpriteChild(Obj *obj) {
                 child->xRef2->w = obj->xRef2->h.i * 65536;
                 child->timer2 = 140;
             }
-            nextLimit = &D_800A38E6;
+            nextLimit = &g_CamBoundMaxX;
             *nextLimit += 320;
             D_8009C3F9 = 1;
             obj->state = 3;
@@ -1182,7 +1182,7 @@ void x04_SetSubtypeBoundsRestoreOne(Obj *obj) {
                     if (*health < g_MaxHealth) {
                         Sound_PlayGetChannel(9);
                         (*health)++;
-                        D_800A5432 = *health;
+                        g_PlayerPrevHealth = *health;
                         g_HudHealth = *health;
                     }
                 }
@@ -1309,7 +1309,7 @@ s32 x04_TestPlayersOverlapObjContact(Obj *obj) {
     miss:
         return 0;
     }
-    return (u16)(g_PlayerY - obj->y.h.i + (D_800A5408 + obj->boxHalfH)) <= D_800A540A + obj->boxH;
+    return (u16)(g_PlayerY - obj->y.h.i + (g_PlayerBoxHalfH + obj->boxHalfH)) <= D_800A540A + obj->boxH;
 }
 
 extern u8 g_HudHidden, D_8009C279;
@@ -2263,8 +2263,8 @@ void x04_StartOscSpriteItem7E(Obj *obj) {
     case 2:
         Audio_InvalidateAndRestart(0x77, 0);
         Text_AllocObject(50, 2);
-        D_8009C101 = 9;
-        D_8009C104[1] = 60;
+        g_BlueGemLevel = 9;
+        g_GemExp[1] = 60;
 #ifdef VERSION_JP
         D_800B07D5 = 1;
         D_800B07CC[1] = 0;

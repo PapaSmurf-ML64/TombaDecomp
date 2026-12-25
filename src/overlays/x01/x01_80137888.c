@@ -68,7 +68,7 @@ void x01_UpdateFallingTurningPlatCarry(Obj *obj) {
             }
             Obj_ApplyVelY2(obj);
             if (obj->scriptControl && !g_Player.hitFlag && g_PlayerActionId < 2 &&
-                g_Player.groundState && (u32)(D_800A5436 - 5) >= 2) {
+                g_Player.groundState && (u32)(g_PlayerContactState - 5) >= 2) {
                 D_800A53AC += obj->velY2 * 256;
             }
             if (obj->hitFlag) {
@@ -118,7 +118,7 @@ void x01_UpdateFallingTurningPlatCarry(Obj *obj) {
                     obj->xRef->w += (g_CosTable256[angle] * dx) >> 4;
                     obj->y.w += (g_SinTable256[angle] * dy) >> 4;
                     if (obj->scriptControl) {
-                        if ((u32)(D_800A5436 - 5) >= 2) {
+                        if ((u32)(g_PlayerContactState - 5) >= 2) {
                             g_Player.xRef->w += (g_CosTable256[angle] * dx) >> 4;
                             D_800A53AC += (g_SinTable256[angle] * dy) >> 4;
                         }

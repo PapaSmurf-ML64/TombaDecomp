@@ -8,7 +8,7 @@ typedef struct {
 extern X00Command *D_801389E4[];
 extern void *D_8013A614, *D_8013A618, *D_8013A61C, *D_8013A620;
 extern void *D_8013A624, *D_8013A628, *D_8013A634;
-extern u8 D_800771FC[], D_8009C115, g_PlayerHitFlag;
+extern u8 g_MoveTableBounceA[], D_8009C115, g_PlayerHitFlag;
 #ifdef VERSION_JP
 extern u16 sp_BtnCancel;
 #endif
@@ -74,7 +74,7 @@ void x00_InteractionScript(Obj *obj) {
         obj->drawMode = 0;
         obj->depth = 0;
         obj->dirFlags = 0;
-        obj->moveTable = D_800771FC;
+        obj->moveTable = g_MoveTableBounceA;
         obj->timer = 0;
         obj->substate = 0;
         obj->state++;
@@ -298,7 +298,7 @@ void x00_InteractionScript(Obj *obj) {
             obj->unkB6 = *(volatile u16 *)&obj->unkB6 + 1;
             break;
         case 18:
-            D_800A544A = 0;
+            g_PlayerMoveSpeed = 0;
             g_PlayerState = 1;
             g_PlayerSubstate = 0;
             g_PlayerSubstate2 = 0;
@@ -338,7 +338,7 @@ void x00_InteractionScript(Obj *obj) {
                 *(volatile u16 *)&obj->dirFlags = 1;
                 obj->anim = D_8013A618;
                 Anim_ReloadCountdown(obj);
-                obj->moveTable = D_800771FC;
+                obj->moveTable = g_MoveTableBounceA;
                 obj->substate++;
                 /* fall through */
             case 1:
@@ -411,7 +411,7 @@ void x00_InteractionScript(Obj *obj) {
 #else
             s32 health = g_GameState.healthMax;
             g_PlayerHealth = health;
-            D_800A5432 = health;
+            g_PlayerPrevHealth = health;
             g_GameState.unk38 = health;
             Sound_PlayGetChannel(10);
             obj->unkB6++;

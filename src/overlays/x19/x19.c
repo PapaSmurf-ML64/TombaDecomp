@@ -13,7 +13,7 @@ void x19_AreaUpdate(Obj *obj) {
         Camera_ClampTrackedPos(obj);
         break;
     case 1:
-        D_8007C5D4[obj->subtype](obj);
+        g_InfoObjHandlers[obj->subtype](obj);
         if (g_PlayerX < 30 && g_PlayerY >= -59) {
             Event_TryStart((u8 *)obj, 1, 0);
         } else if (sp_CameraZ == 90 && sp_CameraX < 17 && sp_CameraY >= -77) {

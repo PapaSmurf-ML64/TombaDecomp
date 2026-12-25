@@ -465,7 +465,7 @@ void x10_ApplyPlayersHorizVelSelect(Obj *obj) {
             g_PlayerState = 6;
             g_PlayerSubstate = 5;
             g_PlayerSubstate2 = 0;
-            D_800A544A = 0;
+            g_PlayerMoveSpeed = 0;
             g_Player.velX = 0;
             g_Player.velY = 0;
             if (g_PlayerDirFlags & 1) {

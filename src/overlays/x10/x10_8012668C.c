@@ -1952,7 +1952,7 @@ void x10_LaunchObjSlowSlideLanding(Obj *obj) {
         }
         Sound_PlayGetChannel(166);
         obj->velY = -1024;
-        obj->moveTable = D_80077214;
+        obj->moveTable = g_MoveTableBounceB;
         obj->onFlaggedCell = 0;
         obj->rot = 0;
         obj->groundState = 1;
@@ -2107,7 +2107,7 @@ void x10_LaunchObjAccelDownwardSpin(Obj *obj) {
         obj->fixedDepth = 1;
         obj->depth = 4;
         obj->velY = -1024;
-        obj->moveTable = D_8007722C;
+        obj->moveTable = g_MoveTableBounceC;
         obj->rot = 0;
         ((X10Anim *)obj)->index = 4;
         obj->substate2++;
@@ -2574,7 +2574,7 @@ void x10_InitFallingSpriteSpinLeaves(Obj *obj) {
                 obj->fixedDepth = 1;
                 obj->depth = 4;
                 obj->velY = -1024;
-                obj->moveTable = D_8007722C;
+                obj->moveTable = g_MoveTableBounceC;
                 obj->substate++;
                 break;
             case 1:

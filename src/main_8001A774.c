@@ -13,29 +13,29 @@ extern void SpuSetKey(s32, s32);
 extern void SsSeqSetVol(s16, s16, s16);
 extern u8 D_8007775C[];
 extern s16 D_80078F80[];
-extern u8 D_800791A0[][8];
+extern u8 g_CdFileTable[][8];
 extern s32 SpuReserveReverbWorkArea(s32);
 extern s32 SpuSetReverbDepth(void *);
 extern u32 SpuSetReverbVoice(s32, u32);
 extern s32 Sound_AllocVoice(s32);
-extern s16 D_800A3030[];
-extern s16 D_800A2790, D_8009B074, D_8009B078;
+extern s16 g_SfxVoiceIds[];
+extern s16 g_BgmSeqId, g_BgmFadePaused, g_BgmSavedVol;
 extern u8 sp_LoadBusy;
 extern void Pool_ResetAll(void);
 extern u8 D_800778E4[], D_800778E5[];
 extern Frame8 *D_80077AEC[];
 typedef struct { s32 a, b; } IntPair;
-extern IntPair D_8009E748[];
+extern IntPair g_LoaderRing[];
 extern s32 sp_LoaderAllocPtr, sp_SoundLoadEnd, sp_RandSeed;
 extern s32 D_80078EB0[];
 extern u16 D_800A2818, D_8009C9F8;
 /* Keep the transition flag and mode stores ordered. */
 extern volatile u8 D_800A3941;
-extern volatile u16 D_800A3952, D_800A3956;
-extern u16 D_800A3954;
+extern volatile u16 g_CardMenuCmd, g_CardMenuArg2;
+extern u16 g_CardMenuArg1;
 extern u16 sp_SavedThreadMode, sp_SavedThreadStep;
-extern u8 D_8009E438[];
-extern s16 D_800A3050[], D_8009BC48[];
+extern u8 g_SpuKeyStatus[];
+extern s16 g_SfxVoiceQueue[], D_8009BC48[];
 extern s16 D_8009BC28[];
 extern u8 g_PrimBuffers[], D_800C3188[], D_800D3188[], D_800D5188[];
 
@@ -74,7 +74,7 @@ void PostTitle_Route(void) {
             CardMenu_Clear();
             /* Publish the menu mode before preparing playback. */
             do {
-                D_800A3952 = 5;
+                g_CardMenuCmd = 5;
             } while (0);
             Seq_ReplacePrimary(0);
             SetDispMask(1);
@@ -284,7 +284,7 @@ void Task_AdvanceStepAndResetPools(void) { sp_CurThread->step++; Pool_ResetAll()
 
 extern s8 D_8009B6A8;
 extern u16 D_8007B290;
-extern u8 D_800A1588[];
+extern u8 g_DebugTextBuf[];
 s32 sprintf(char *, const char *, ...);
 void Stage_SetSubModeFromTable(void);
 
@@ -313,8 +313,8 @@ void Stage_AreaSelector(void) {
             } else if (sp_PadPressed & 0x2000) {
                 u16 *value = &g_Area;
                 stageIndex = g_Stage;
-                if (++*value > (u16)D_8007B294[stageIndex] - 1) {
-                    *value = D_8007B294[stageIndex] - 1;
+                if (++*value > (u16)g_StageAreaCounts[stageIndex] - 1) {
+                    *value = g_StageAreaCounts[stageIndex] - 1;
                 }
             }
         } else {
@@ -348,8 +348,8 @@ void Stage_AreaSelector(void) {
             } else if (sp_PadPressed & 0x20) {
                 u16 *value = &g_Area;
                 stageIndex = g_Stage;
-                if (++*value > (u16)D_8007B294[stageIndex] - 1) {
-                    *value = D_8007B294[stageIndex] - 1;
+                if (++*value > (u16)g_StageAreaCounts[stageIndex] - 1) {
+                    *value = g_StageAreaCounts[stageIndex] - 1;
                 }
             }
         } else {
@@ -369,12 +369,12 @@ void Stage_AreaSelector(void) {
         }
 #endif
         stage = &g_Stage;
-        sprintf((char *)D_800A1588, "AREA SELECT = %02d", *stage);
-        Text_DrawGlyphs8(32, 96, 0, D_800A1588);
-        sprintf((char *)D_800A1588, "SECTION SELECT = %02d", g_Area);
-        Text_DrawGlyphs8(32, 104, 0, D_800A1588);
-        sprintf((char *)D_800A1588, "*");
-        Text_DrawGlyphs8(24, (D_8009B6A8 + 12) * 8, (sp_VSyncTick & 12) >> 2, D_800A1588);
+        sprintf((char *)g_DebugTextBuf, "AREA SELECT = %02d", *stage);
+        Text_DrawGlyphs8(32, 96, 0, g_DebugTextBuf);
+        sprintf((char *)g_DebugTextBuf, "SECTION SELECT = %02d", g_Area);
+        Text_DrawGlyphs8(32, 104, 0, g_DebugTextBuf);
+        sprintf((char *)g_DebugTextBuf, "*");
+        Text_DrawGlyphs8(24, (D_8009B6A8 + 12) * 8, (sp_VSyncTick & 12) >> 2, g_DebugTextBuf);
         g_NextStage = *stage;
         g_NextArea = g_Area;
         g_NextEntry = g_AreaEntry;
@@ -546,13 +546,13 @@ void Game_Mode1Init(void) {
         if (D_8009BCCF != 1) {
             Seq_StartStageDefault();
         }
-        D_8009C9DC = 0;
-        g_PadHeld[0] = D_8009C9DC;
+        g_PadHeldPrev = 0;
+        g_PadHeld[0] = g_PadHeldPrev;
         sp_PadPressed = 0;
         ((u8 *)&g_GameState)[0x49] = 1;
         break;
     case 1:
-        counter = &D_8009BCD0;
+        counter = &g_PlayTimeFrames;
         *counter = *counter + 1;
         Game_Mode1Frame();
         if (g_GameState.unk0 == 2) {
@@ -592,7 +592,7 @@ void Game_Mode1Init(void) {
         g_NextEntry = 0;
 save_stage:
         g_PlayerOutfit = 0;
-        D_800B0770[0x5D] = 0;
+        g_HudState[0x5D] = 0;
         D_8009BCCF = 0;
         g_BgColorR0 = 0;
         g_BgColorG0 = 0;
@@ -682,13 +682,13 @@ void Game_Mode2Init(void) {
         Stage_SpawnAreaObjects();
         Hud_Init();
 #ifdef VERSION_JP
-        D_800B0770[0] = 0;
+        g_HudState[0] = 0;
         if (D_8009BCCF != 1 || *(s32 *)&g_Stage == 0x30000) {
             Seq_StartStageDefault();
         }
         sp_CurThread->step++;
 #else
-        D_800B0770[0] = 2;
+        g_HudState[0] = 2;
         if (D_8009BCCF != 1 || *(s32 *)&g_Stage == 0x30000) {
             Seq_StartStageDefault();
         }
@@ -697,12 +697,12 @@ void Game_Mode2Init(void) {
             sp_CurThread->step++;
             sp_PadPressed = 0;
         } while (0);
-        D_8009C9DC = 0;
-        g_PadHeld[0] = D_8009C9DC;
+        g_PadHeldPrev = 0;
+        g_PadHeld[0] = g_PadHeldPrev;
 #endif
         break;
     case 1:
-        counter = &D_8009BCD0;
+        counter = &g_PlayTimeFrames;
         *counter = *counter + 1;
         Game_Mode2Frame();
         if (D_1F8001C2) {
@@ -745,10 +745,10 @@ void Game_Mode2Frame(void) {
         step = ctx->step;
         /* Keep both saved task reads ahead of the menu setup stores. */
         do {
-            D_800A3952 = 6;
-            D_800A3954 = 0;
-            D_800A3956 = 0;
-            D_800A3940[0] = 0;
+            g_CardMenuCmd = 6;
+            g_CardMenuArg1 = 0;
+            g_CardMenuArg2 = 0;
+            g_CardMenuState[0] = 0;
             ctx->exitRequest = 3;
         } while (0);
         ctx->step = 0;
@@ -873,7 +873,7 @@ void Menu_SaveBackground(void) {
     }
     case 1:
         sp_LoadReady = 0;
-        switch (*(s16 *)&D_800A3952) {
+        switch (*(s16 *)&g_CardMenuCmd) {
         case 0:
         case 1:
         case 2:
@@ -910,9 +910,9 @@ void Menu_SaveBackground(void) {
             FlushCache();
             ExitCriticalSection();
 #endif
-            mode = *(u16 *)&D_800A3952;
+            mode = *(u16 *)&g_CardMenuCmd;
             CardMenu_Clear();
-            *(u16 *)&D_800A3952 = mode;
+            *(u16 *)&g_CardMenuCmd = mode;
             SetDispMask(1);
             sp_CurThread->step++;
         }
@@ -1067,7 +1067,7 @@ void Menu_OverlayUpdate(void) {
     sp_FrameCount++;
     sp_NextPrim = (u8 *)((u32)(g_PrimBuffers + sp_CurBufIdx * 0xC000) & mask);
     /* The active overlay must select a mode in 0..7 to supply a result. */
-    switch (*(s16 *)&D_800A3952) {
+    switch (*(s16 *)&g_CardMenuCmd) {
     case 0:
     case 1:
     case 2:
@@ -1113,7 +1113,7 @@ void Menu_OverlayUpdate(void) {
         sp_CurThread->step++;
     }
 #else
-    mode = *(s16 *)&D_800A3952;
+    mode = *(s16 *)&g_CardMenuCmd;
     if (mode == 5 && result == 1) {
         sp_CurThread->step = 7;
     } else if (mode != 5 && result == 2) {
@@ -1126,7 +1126,7 @@ void Menu_OverlayUpdate(void) {
     Sound_Update();
 }
 
-extern volatile u16 D_8009C9DC;
+extern volatile u16 g_PadHeldPrev;
 void Info_Frame(void);
 void Info2_Frame(void);
 void Info3_Frame(void);
@@ -1147,7 +1147,7 @@ void Info_RunTask(void) {
         Camera_InitArea();
         Stage_SpawnAreaObjects();
         Hud_Init();
-        D_800B0770[0] = 0;
+        g_HudState[0] = 0;
         sp_LoadBusy = 1;
         if (D_8009BCCF != 1) {
             Seq_StartStageDefault();
@@ -1163,13 +1163,13 @@ void Info_RunTask(void) {
             obj->z.h.i = 0;
         }
 #ifndef VERSION_JP
-        D_8009C9DC = 0;
-        g_PadHeld[0] = D_8009C9DC;
+        g_PadHeldPrev = 0;
+        g_PadHeld[0] = g_PadHeldPrev;
         sp_PadPressed = 0;
 #endif
         break;
     case 1:
-        counter = &D_8009BCD0;
+        counter = &g_PlayTimeFrames;
         *counter = *counter + 1;
         Info_Frame();
         if (D_1F8001C2) {
@@ -1253,7 +1253,7 @@ void Info2_RunTask(void) {
         Camera_InitArea();
         Stage_SpawnAreaObjects();
         Hud_Init();
-        D_800B0770[0] = 0;
+        g_HudState[0] = 0;
         sp_LoadBusy = 1;
         if (D_8009BCCF != 1) {
             Seq_StartStageDefault();
@@ -1269,13 +1269,13 @@ void Info2_RunTask(void) {
             obj->z.h.i = 0;
         }
 #ifndef VERSION_JP
-        D_8009C9DC = 0;
-        g_PadHeld[0] = D_8009C9DC;
+        g_PadHeldPrev = 0;
+        g_PadHeld[0] = g_PadHeldPrev;
         sp_PadPressed = 0;
 #endif
         break;
     case 1:
-        counter = &D_8009BCD0;
+        counter = &g_PlayTimeFrames;
         *counter = *counter + 1;
         Info2_Frame();
         if (D_1F8001C2) {
@@ -1358,7 +1358,7 @@ void Info3_RunTask(void) {
         Camera_InitArea();
         Stage_SpawnAreaObjects();
         Hud_Init();
-        D_800B0770[0] = 0;
+        g_HudState[0] = 0;
         sp_LoadBusy = 1;
         if (D_8009BCCF != 1) {
             Seq_StartStageDefault();
@@ -1374,13 +1374,13 @@ void Info3_RunTask(void) {
             obj->z.h.i = 0;
         }
 #ifndef VERSION_JP
-        D_8009C9DC = 0;
-        g_PadHeld[0] = D_8009C9DC;
+        g_PadHeldPrev = 0;
+        g_PadHeld[0] = g_PadHeldPrev;
         sp_PadPressed = 0;
 #endif
         break;
     case 1:
-        counter = &D_8009BCD0;
+        counter = &g_PlayTimeFrames;
         *counter = *counter + 1;
         Info3_Frame();
         if (D_1F8001C2) {
@@ -2015,10 +2015,10 @@ void Task_SaveSubstatesAndTransition(s32 mode) {
     u16 previous_state = ctx->exitRequest;
     u16 previous_step = ctx->step;
 
-    D_800A3940[0] = 0;
+    g_CardMenuState[0] = 0;
     D_800A3941 = 0;
-    D_800A3952 = mode;
-    D_800A3956 = 0;
+    g_CardMenuCmd = mode;
+    g_CardMenuArg2 = 0;
     ctx->exitRequest = 3;
     ctx->step = 0;
     sp_SavedThreadMode = previous_state;
@@ -2026,11 +2026,11 @@ void Task_SaveSubstatesAndTransition(s32 mode) {
 }
 
 #ifndef VERSION_JP
-/* Set D_800A3952..56, switch context to state 3, and call Sound_Play(10,10) (probably play a sound). */
+/* Set g_CardMenuCmd..56, switch context to state 3, and call Sound_Play(10,10) (probably play a sound). */
 void Task_TriggerMode3WithSound(u16 a, u16 b, u16 c)
 {
-    D_800A3952 = a; D_800A3954 = b; D_800A3956 = c;
-    D_800A3940[0] = 0;
+    g_CardMenuCmd = a; g_CardMenuArg1 = b; g_CardMenuArg2 = c;
+    g_CardMenuState[0] = 0;
     sp_CurThread->exitRequest = 3; sp_CurThread->step = 0;
     Sound_Play(10, 10);
 }
@@ -2067,46 +2067,46 @@ void Pause_MenuUpdate(void) {
             sp_SavedThreadStep = sp_CurThread->step;
             switch (D_8009C10B[0]) {
             case 0:
-                D_800A3952 = 1;
-                D_800A3956 = 4;
-                D_800A3954 = 0;
-                D_800A3940[0] = 0;
+                g_CardMenuCmd = 1;
+                g_CardMenuArg2 = 4;
+                g_CardMenuArg1 = 0;
+                g_CardMenuState[0] = 0;
                 sp_CurThread->exitRequest = 3;
                 sp_CurThread->step = 0;
                 Sound_Play(10, 10);
                 break;
             case 1:
-                D_800A3952 = 2;
-                D_800A3956 = 5;
-                D_800A3954 = 0;
-                D_800A3940[0] = 0;
+                g_CardMenuCmd = 2;
+                g_CardMenuArg2 = 5;
+                g_CardMenuArg1 = 0;
+                g_CardMenuState[0] = 0;
                 sp_CurThread->exitRequest = 3;
                 sp_CurThread->step = 0;
                 Sound_Play(10, 10);
                 break;
             case 2:
-                D_800A3956 = 6;
-                *(u16 *)&D_800A3952 = 0;
-                D_800A3954 = 0;
-                D_800A3940[0] = 0;
+                g_CardMenuArg2 = 6;
+                *(u16 *)&g_CardMenuCmd = 0;
+                g_CardMenuArg1 = 0;
+                g_CardMenuState[0] = 0;
                 sp_CurThread->exitRequest = 3;
                 sp_CurThread->step = 0;
                 Sound_Play(10, 10);
                 break;
             case 3:
-                D_800A3952 = 3;
-                D_800A3954 = 0;
-                D_800A3956 = 7;
-                D_800A3940[0] = 0;
+                g_CardMenuCmd = 3;
+                g_CardMenuArg1 = 0;
+                g_CardMenuArg2 = 7;
+                g_CardMenuState[0] = 0;
                 sp_CurThread->exitRequest = 3;
                 sp_CurThread->step = 0;
                 Sound_Play(10, 10);
                 break;
             case 4:
-                D_800A3952 = 7;
-                D_800A3956 = 4;
-                D_800A3954 = 0;
-                D_800A3940[0] = 0;
+                g_CardMenuCmd = 7;
+                g_CardMenuArg2 = 4;
+                g_CardMenuArg1 = 0;
+                g_CardMenuState[0] = 0;
                 sp_CurThread->exitRequest = 3;
                 sp_CurThread->step = 0;
                 Sound_Play(10, 10);
@@ -2145,7 +2145,7 @@ void Pause_MenuUpdate(void) {
         if (D_8009BCDD != 0 && D_8009BCDD != 16) {
             return;
         }
-        if ((sp_PadPressed & 8) || D_8009EB58[0]) {
+        if ((sp_PadPressed & 8) || g_RawPadBuf[0]) {
             sp_FadeLevel = 1;
             D_8009C10B[0] = 0;
             sp_SubMenuState = 1;
@@ -2170,10 +2170,10 @@ void Pause_MenuUpdate(void) {
                 saved = &task->exitRequest;
                 mode = *saved++;
                 step = *saved;
-                *(u16 *)&D_800A3952 = 7;
-                *(u16 *)&D_800A3956 = 4;
-                D_800A3954 = 0;
-                D_800A3940[0] = 0;
+                *(u16 *)&g_CardMenuCmd = 7;
+                *(u16 *)&g_CardMenuArg2 = 4;
+                g_CardMenuArg1 = 0;
+                g_CardMenuState[0] = 0;
                 task->exitRequest = 3;
                 task->step = 0;
                 sp_SavedThreadMode = mode;
@@ -2214,37 +2214,37 @@ void Pause_MenuUpdate(void) {
                    share the transition code across all four cases. */
                 switch (choice) {
                 case 0:
-                    D_800A3956 = 4;
-                    *(u16 *)&D_800A3952 = one;
-                    D_800A3954 = 0;
-                    D_800A3940[0] = 0;
+                    g_CardMenuArg2 = 4;
+                    *(u16 *)&g_CardMenuCmd = one;
+                    g_CardMenuArg1 = 0;
+                    g_CardMenuState[0] = 0;
                     sp_CurThread->exitRequest = 3;
                     sp_CurThread->step = 0;
                     Sound_Play(10, 10);
                     break;
                 case 1:
-                    D_800A3952 = 2;
-                    D_800A3956 = 5;
-                    D_800A3954 = 0;
-                    D_800A3940[0] = 0;
+                    g_CardMenuCmd = 2;
+                    g_CardMenuArg2 = 5;
+                    g_CardMenuArg1 = 0;
+                    g_CardMenuState[0] = 0;
                     sp_CurThread->exitRequest = 3;
                     sp_CurThread->step = 0;
                     Sound_Play(10, 10);
                     break;
                 case 2:
-                    D_800A3956 = 6;
-                    *(u16 *)&D_800A3952 = 0;
-                    D_800A3954 = 0;
-                    D_800A3940[0] = 0;
+                    g_CardMenuArg2 = 6;
+                    *(u16 *)&g_CardMenuCmd = 0;
+                    g_CardMenuArg1 = 0;
+                    g_CardMenuState[0] = 0;
                     sp_CurThread->exitRequest = 3;
                     sp_CurThread->step = 0;
                     Sound_Play(10, 10);
                     break;
                 case 3:
-                    D_800A3956 = 7;
-                    D_800A3952 = choice;
-                    D_800A3954 = 0;
-                    D_800A3940[0] = 0;
+                    g_CardMenuArg2 = 7;
+                    g_CardMenuCmd = choice;
+                    g_CardMenuArg1 = 0;
+                    g_CardMenuState[0] = 0;
                     sp_CurThread->exitRequest = 3;
                     sp_CurThread->step = 0;
                     Sound_Play(10, 10);
@@ -2301,10 +2301,10 @@ void Pause_MenuUpdate(void) {
                         ctx = sp_CurThread;
                         savedMode = ctx->exitRequest;
                         savedStep = ctx->step;
-                        D_800A3952 = 5;
-                        D_800A3940[0] = 0;
+                        g_CardMenuCmd = 5;
+                        g_CardMenuState[0] = 0;
                         D_800A3941 = 0;
-                        D_800A3956 = 0;
+                        g_CardMenuArg2 = 0;
                         ctx->exitRequest = 3;
                         ctx->step = 0;
                         sp_SavedThreadMode = savedMode;

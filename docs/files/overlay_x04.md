@@ -30,7 +30,7 @@ The local code starts at `x04_Turn90DegreesAdjustTilt`. The next routine starts 
 | `x04_UseSubtypeSpecificTriggerRange` | Use the subtype-specific trigger range and slide 32 units in either direction. |
 | `x04_MoveSecondAxisWaitReturn` | Move along the second axis, wait and return when the subtype trigger is active. |
 | `x04_UpdatePairedObjsPlayContact` | Coordinate paired objects, play contact sounds and pause control for timed events. |
-| `x04_SpawnShrinkSpriteChild` | Spawn a type 0x3C child, advance `D_800A38E6` by 320 and shrink the activated child. |
+| `x04_SpawnShrinkSpriteChild` | Spawn a type 0x3C child, advance `g_CamBoundMaxX` by 320 and shrink the activated child. |
 | `x04_MoveTwoEndptsOnContact` | Travel between the two points in `D_8012FF7C` on contact and wait for the camera to pass. |
 | `x04_SetSubtypeBoundsRestoreOne` | Restore one health point every 60 ticks of sustained contact, up to the current maximum. |
 | `x04_TestPlayersOverlapObjContact` | Check player contact flags and overlap on three axes. |

@@ -158,10 +158,10 @@ void x04_SelectEntry7RightBound(u8 *ctx) {
 
 #ifdef VERSION_JP
         if (g_PlayerActionId > 1 ||
-            (g_PlayerGroundState | D_800A5436 | D_800A5442 | g_ItemUseActive) || !(sp_PadPressed & 0x1000)) {
+            (g_PlayerGroundState | g_PlayerContactState | D_800A5442 | g_ItemUseActive) || !(sp_PadPressed & 0x1000)) {
 #else
         if (g_PlayerActionId > 1 || !g_PlayerHitFlag ||
-            (g_PlayerGroundState | D_800A5436 | D_800A5442 | g_ItemUseActive) || !(sp_PadPressed & 16)) {
+            (g_PlayerGroundState | g_PlayerContactState | D_800A5442 | g_ItemUseActive) || !(sp_PadPressed & 16)) {
 #endif
             blocked = 1;
         } else {
@@ -190,10 +190,10 @@ void x04_SelectEntry0LeftBound(u8 *ctx) {
 
 #ifdef VERSION_JP
         if (g_PlayerActionId > 1 ||
-            (g_PlayerGroundState | D_800A5436 | D_800A5442 | g_ItemUseActive) || !(sp_PadPressed & 0x1000)) {
+            (g_PlayerGroundState | g_PlayerContactState | D_800A5442 | g_ItemUseActive) || !(sp_PadPressed & 0x1000)) {
 #else
         if (g_PlayerActionId > 1 || !g_PlayerHitFlag ||
-            (g_PlayerGroundState | D_800A5436 | D_800A5442 | g_ItemUseActive) || !(sp_PadPressed & 16)) {
+            (g_PlayerGroundState | g_PlayerContactState | D_800A5442 | g_ItemUseActive) || !(sp_PadPressed & 16)) {
 #endif
             blocked = 1;
         } else {
@@ -248,7 +248,7 @@ void x04_AreaExits(Obj *obj) {
         Player_MovementDispatch((u8 *)obj);
         break;
     case 2:
-        D_8007C59C[obj->subtype](obj);
+        g_AreaObjHandlers[obj->subtype](obj);
         switch (g_Area) {
         case 0:
             if (sp_CameraY < -1010) {
@@ -343,10 +343,10 @@ void x04_AreaExits(Obj *obj) {
 
 #ifdef VERSION_JP
                 if (g_PlayerActionId > 1 ||
-                    (g_PlayerGroundState | D_800A5436 | D_800A5442 | g_ItemUseActive) || !(sp_PadPressed & 0x1000)) {
+                    (g_PlayerGroundState | g_PlayerContactState | D_800A5442 | g_ItemUseActive) || !(sp_PadPressed & 0x1000)) {
 #else
                 if (g_PlayerActionId > 1 || !g_PlayerHitFlag ||
-                    (g_PlayerGroundState | D_800A5436 | D_800A5442 | g_ItemUseActive) || !(sp_PadPressed & 16)) {
+                    (g_PlayerGroundState | g_PlayerContactState | D_800A5442 | g_ItemUseActive) || !(sp_PadPressed & 16)) {
 #endif
                     blocked = 1;
                 } else {
@@ -465,10 +465,10 @@ void x04_AreaExits(Obj *obj) {
 
 #ifdef VERSION_JP
                 if (g_PlayerActionId > 1 ||
-                    (g_PlayerGroundState | D_800A5436 | D_800A5442 | g_ItemUseActive) || !(sp_PadPressed & 0x1000)) {
+                    (g_PlayerGroundState | g_PlayerContactState | D_800A5442 | g_ItemUseActive) || !(sp_PadPressed & 0x1000)) {
 #else
                 if (g_PlayerActionId > 1 || !g_PlayerHitFlag ||
-                    (g_PlayerGroundState | D_800A5436 | D_800A5442 | g_ItemUseActive) || !(sp_PadPressed & 16)) {
+                    (g_PlayerGroundState | g_PlayerContactState | D_800A5442 | g_ItemUseActive) || !(sp_PadPressed & 16)) {
 #endif
                     blocked = 1;
                 } else {
@@ -667,10 +667,10 @@ void x04_AreaExits(Obj *obj) {
 
 #ifdef VERSION_JP
                 if (g_PlayerActionId > 1 ||
-                    (g_PlayerGroundState | D_800A5436 | D_800A5442 | g_ItemUseActive) || !(sp_PadPressed & 0x1000)) {
+                    (g_PlayerGroundState | g_PlayerContactState | D_800A5442 | g_ItemUseActive) || !(sp_PadPressed & 0x1000)) {
 #else
                 if (g_PlayerActionId > 1 || !g_PlayerHitFlag ||
-                    (g_PlayerGroundState | D_800A5436 | D_800A5442 | g_ItemUseActive) || !(sp_PadPressed & 16)) {
+                    (g_PlayerGroundState | g_PlayerContactState | D_800A5442 | g_ItemUseActive) || !(sp_PadPressed & 16)) {
 #endif
                     blocked = 1;
                 } else {
@@ -768,10 +768,10 @@ void x04_AreaExits(Obj *obj) {
 
 #ifdef VERSION_JP
                 if (g_PlayerActionId > 1 ||
-                    (g_PlayerGroundState | D_800A5436 | D_800A5442 | g_ItemUseActive) || !(sp_PadPressed & 0x1000)) {
+                    (g_PlayerGroundState | g_PlayerContactState | D_800A5442 | g_ItemUseActive) || !(sp_PadPressed & 0x1000)) {
 #else
                 if (g_PlayerActionId > 1 || !g_PlayerHitFlag ||
-                    (g_PlayerGroundState | D_800A5436 | D_800A5442 | g_ItemUseActive) || !(sp_PadPressed & 16)) {
+                    (g_PlayerGroundState | g_PlayerContactState | D_800A5442 | g_ItemUseActive) || !(sp_PadPressed & 16)) {
 #endif
                     blocked = 1;
                 } else {
@@ -957,7 +957,7 @@ void x04_AreaExits(Obj *obj) {
         break;
     case 3:
         g_EventLocked = 1;
-        D_8007C59C[obj->subtype](obj);
+        g_AreaObjHandlers[obj->subtype](obj);
         break;
     case 4:
         if (player->active == 2 || player->actionId > 1) {
@@ -992,7 +992,7 @@ void x04_AreaExits(Obj *obj) {
         }
         break;
     case 5:
-        D_8007C59C[obj->subtype](obj);
+        g_AreaObjHandlers[obj->subtype](obj);
         if (!obj->subtype) {
             obj->substate = 2;
             Stage_MarkCurrentAreaFlag();

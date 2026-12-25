@@ -20,7 +20,7 @@ void x05_AreaUpdate(Obj *obj) {
         Camera_ClampTrackedPos(obj);
         break;
     case 1:
-        D_8007C5D4[obj->subtype](obj);
+        g_InfoObjHandlers[obj->subtype](obj);
         if (sp_CameraX < 20 && sp_CameraY >= -59) {
             Event_TryStart((u8 *)obj, 1, 0);
         }

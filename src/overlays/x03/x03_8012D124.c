@@ -510,7 +510,7 @@ void x03_FollowJumpArcRiseLanding(Obj *obj) {
         phase = obj->substate2;
         facing = obj->unk7A;
         obj->velY = -1024;
-        obj->moveTable = D_80077208;
+        obj->moveTable = g_MoveTableBounceD;
         obj->groundState = 1;
         ANIMATION(obj) = 7;
         obj->rot = 0;
@@ -797,7 +797,7 @@ void x03_StartSubtypeAnimAccelSpin(Obj *obj) {
         } else {
             obj->velY = -1024;
         }
-        obj->moveTable = D_8007722C;
+        obj->moveTable = g_MoveTableBounceC;
         obj->substate2++;
         if (obj->subtype == 0) {
             *(s16 *)&obj->actionId = 28;

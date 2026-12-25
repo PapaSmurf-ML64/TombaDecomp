@@ -306,7 +306,7 @@ void x09_EventMusic(Obj *obj) {
         }
         break;
     case 1:
-        if ((u32)D_8009BCD4 <= 0x249EF) {
+        if ((u32)g_AdventurePoints <= 0x249EF) {
             if (D_8009C11C == 0) {
                 Audio_StartUncachedEntry(0x10, 0, 0);
                 obj->substate++;
@@ -417,7 +417,7 @@ void x09_EventController(Obj *obj) {
                 }
                 break;
             case 1:
-                if ((u32)D_8009BCD4 <= 0x249EF) {
+                if ((u32)g_AdventurePoints <= 0x249EF) {
                     Audio_StartUncachedEntry(0x10, 0, 1);
                     obj->substate--;
                 } else {
@@ -482,7 +482,7 @@ s32 x09_CheckPlayerOverlapEventPlayer(Obj *obj) {
         return 0;
     }
     if ((u16)((g_PlayerXRef[1] - obj->xRef->h.i) + (obj->boxHalfW + D_800A5404)) <= obj->boxW + D_800A5406) {
-        return (u16)((g_PlayerY - obj->y.h.i) + (D_800A5408 + obj->boxHalfH)) <= D_800A540A + obj->boxH;
+        return (u16)((g_PlayerY - obj->y.h.i) + (g_PlayerBoxHalfH + obj->boxHalfH)) <= D_800A540A + obj->boxH;
     }
     return 0;
 }
@@ -3141,9 +3141,9 @@ void x09_PlaceObjOffsetRiseChange(Obj *obj) {
         }
         if (((sp_FrameCount + sp_LoopIdx) & 15) == 0 &&
 #ifdef VERSION_EU
-            D_800A38EA + 160 < obj->y.h.i) {
+            g_CamBoundMaxY + 160 < obj->y.h.i) {
 #else
-            D_800A38EA + 152 < obj->y.h.i) {
+            g_CamBoundMaxY + 152 < obj->y.h.i) {
 #endif
             obj->state = 3;
             obj->substate = 0;
@@ -3173,7 +3173,7 @@ void x09_StartMoveScriptApplyY(Obj *obj) {
 
     switch (state) {
     case 0:
-        obj->moveTable = D_80077214;
+        obj->moveTable = g_MoveTableBounceB;
         obj->active = 1;
         obj->scriptControl = 1;
         obj->timer = 60;
@@ -3214,7 +3214,7 @@ void x09_WaitCamSubtypeTimerChecking(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        obj->moveTable = D_80077214;
+        obj->moveTable = g_MoveTableBounceB;
         obj->scriptControl = 1;
         if (*kind != 3) {
             *kind = 3;
@@ -3286,7 +3286,7 @@ void x09_SelectTypePlayAnimPeriodic(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        obj->moveTable = D_80077214;
+        obj->moveTable = g_MoveTableBounceB;
         if (*kind != 3) {
             obj->scriptControl = 1;
             obj->substate2++;
@@ -3446,7 +3446,7 @@ void x09_JumpForwardCheckSideGround(Obj *obj) {
             *(s16 *)&obj->actionId = 15;
             obj->substate2 = 4;
         } else {
-            obj->moveTable = D_80077208;
+            obj->moveTable = g_MoveTableBounceD;
             obj->groundState = 1;
             obj->velY = -512;
             *(s16 *)&obj->actionId = 4;
@@ -3846,7 +3846,7 @@ void x09_PlayAnimWait120Ticks(Obj *obj) {
     case 0:
         obj->animSelect = 3;
         obj->scriptControl = 1;
-        obj->moveTable = D_80077214;
+        obj->moveTable = g_MoveTableBounceB;
         *(s16 *)&obj->actionId = 18;
         obj->substate2++;
         obj->anim = D_8012DDEC[0];
@@ -3881,7 +3881,7 @@ void x09_PlayAnimWait120Ticks(Obj *obj) {
     }
 }
 
-extern u8 D_800771FC[];
+extern u8 g_MoveTableBounceA[];
 
 /* Jump backward, slide after landing and resume the selected action. */
 void x09_JumpBackwardSlideLandingResume(Obj *obj) {
@@ -3904,7 +3904,7 @@ void x09_JumpBackwardSlideLandingResume(Obj *obj) {
             facing = obj->unk7A;
         } while (0);
         obj->velY = -1024;
-        obj->moveTable = D_800771FC;
+        obj->moveTable = g_MoveTableBounceA;
         obj->groundState = 1;
         do {
             /* Prepare the constant with the rotation reset, before advancing the state. */
@@ -4192,7 +4192,7 @@ void x09_AccelUpSpeedLimitSpin(Obj *obj) {
         obj->fixedDepth = 1;
         obj->depth = 4;
         obj->velY = -1024;
-        obj->moveTable = D_8007722C;
+        obj->moveTable = g_MoveTableBounceC;
         obj->rot = 0;
         obj->rotY = 0;
         obj->rotX = 0;
@@ -4453,7 +4453,7 @@ void x09_MarkItemAdvanceEventCounter(Obj *obj) {
         obj->depth = 4;
         obj->velY = -1024;
         obj->rot = 0;
-        obj->moveTable = D_8007722C;
+        obj->moveTable = g_MoveTableBounceC;
         obj->substate2++;
         obj->dirFlags &= 1;
         obj->anim = D_8012D3F8;
@@ -4626,7 +4626,7 @@ void x09_TrackParentPassTypeLinked(Obj *obj) {
                 break;
             case 2:
                 Obj_DispatchIfVisible(obj);
-                D_800A539B = 1;
+                g_PlayerSubtype = 1;
                 Audio_InvalidateAndRestart(189, 0);
                 obj->state = 3;
                 break;

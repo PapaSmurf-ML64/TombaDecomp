@@ -9,7 +9,7 @@ extern s16 D_80117550[], D_80117552[];
 extern u16 D_8009C642;
 extern s32 D_80119C74, D_80119C78, D_80119C7C, D_80119C80;
 #ifdef VERSION_JP
-extern char D_800A1588[];
+extern char g_DebugTextBuf[];
 extern int sprintf(char *, const char *, ...);
 #else
 void x13_DrawScoreboard(s32, s32, s32, s32);
@@ -191,8 +191,8 @@ void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
 #ifdef VERSION_JP
             switch (obj->substate) {
             case 0:
-                D_80119C74 = D_8009BCD0 / 216000 % 1000;
-                D_80119C78 = D_8009BCD0 / 3600 % 60;
+                D_80119C74 = g_PlayTimeFrames / 216000 % 1000;
+                D_80119C78 = g_PlayTimeFrames / 3600 % 60;
                 D_80119C7C = 0;
                 for (i = 0; i < 256; i++) {
                     if (i != 18 && g_EventFlags[i]) {
@@ -209,12 +209,12 @@ void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
                 obj->substate++;
                 /* Fall through. */
             case 1:
-                sprintf(D_800A1588, "TIME  %3d:%2d", D_80119C74, D_80119C78);
-                Text_DrawGlyphs8(0x20, 0x40, 0, D_800A1588);
-                sprintf(D_800A1588, "AP    %8ld", D_8009BCD4);
-                Text_DrawGlyphs8(0x20, 0x58, 0, D_800A1588);
-                sprintf(D_800A1588, "EVENT %3d / %3d", D_80119C80, D_80119C7C);
-                Text_DrawGlyphs8(0x20, 0x70, 0, D_800A1588);
+                sprintf(g_DebugTextBuf, "TIME  %3d:%2d", D_80119C74, D_80119C78);
+                Text_DrawGlyphs8(0x20, 0x40, 0, g_DebugTextBuf);
+                sprintf(g_DebugTextBuf, "AP    %8ld", g_AdventurePoints);
+                Text_DrawGlyphs8(0x20, 0x58, 0, g_DebugTextBuf);
+                sprintf(g_DebugTextBuf, "EVENT %3d / %3d", D_80119C80, D_80119C7C);
+                Text_DrawGlyphs8(0x20, 0x70, 0, g_DebugTextBuf);
                 if (sp_PadPressed & 0x800) {
                     obj->substate++;
                 }
@@ -275,11 +275,11 @@ void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
             switch (obj->substate) {
             case 0:
 #ifdef VERSION_EU
-                D_80119C74 = D_8009BCD0 / 180000 % 1000;
-                D_80119C78 = D_8009BCD0 / 3000 % 60;
+                D_80119C74 = g_PlayTimeFrames / 180000 % 1000;
+                D_80119C78 = g_PlayTimeFrames / 3000 % 60;
 #else
-                D_80119C74 = D_8009BCD0 / 216000 % 1000;
-                D_80119C78 = D_8009BCD0 / 3600 % 60;
+                D_80119C74 = g_PlayTimeFrames / 216000 % 1000;
+                D_80119C78 = g_PlayTimeFrames / 3600 % 60;
 #endif
                 D_80119C7C = 0;
                 for (i = 0; i < 256; i++) {
@@ -452,7 +452,7 @@ void x13_DrawScoreboard(s32 first, s32 second, s32 third, s32 fourth) {
     for (record = D_801175F4; record->x != -1; ) {
         x13_DrawSprite8x16(record++);
     }
-    x13_DrawNumber(D_8009BCD4, 192, 60);
+    x13_DrawNumber(g_AdventurePoints, 192, 60);
     x13_DrawUpThreeDigitsSeparator(first, second, 192, 92);
     x13_DrawNumber(third, 192, 124);
     x13_DrawNumber(fourth, 192, 156);

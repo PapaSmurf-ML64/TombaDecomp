@@ -82,7 +82,7 @@ Indices −3 and −4 do the same for the supplied total. Both numbers omit a
 zero tens digit. Other indices select icons from the context's fifth table.
 
 `dspsub3_DrawSlotPercent` calculates the percentage from 60 minus the selected
-byte of `D_8009C104`. At 100 it draws a leading 1 and shifts the tens
+byte of `g_GemExp`. At 100 it draws a leading 1 and shifts the tens
 digit eight pixels to the right. The function ends after the tens digit.
 
 ## Cursor input

@@ -203,7 +203,7 @@ void Item_ApplyHealth(Obj *obj) {
             *hp = limit;
         }
         mirrored = (u16)g_PlayerHealth;
-        D_800A5432 = mirrored;
+        g_PlayerPrevHealth = mirrored;
         g_HudHealth = mirrored;
         obj->state++;
     }
@@ -301,7 +301,7 @@ void Item_RaiseMaxHealth(Obj *o) {
             Sound_PlayGetChannel(0xA);
             hp = *p;
             g_PlayerHealth = hp;
-            D_800A5432 = hp;
+            g_PlayerPrevHealth = hp;
             g_HudHealth = hp;
         }
         D_8009C3E7 = 1;
@@ -471,17 +471,17 @@ void ItemHandler_CollectBananas(Obj *o) {
     ITEM_FINISH(o);
 }
 
-extern u8 D_8009C101;
-extern u8 D_8009C102;
+extern u8 g_BlueGemLevel;
+extern u8 g_GreenGemLevel;
 
 /* Item handler for gates 0x62..0x64 that need 9 of a collectable
-   (counters D_8009C100/D_8009C102/D_8009C101): with 9, play the open sound,
+   (counters g_GemLevels/g_GreenGemLevel/g_BlueGemLevel): with 9, play the open sound,
    set the own event and finish; otherwise play a refusal sound, show
    message 0x26 (every 120 frames) and step the state back. */
 void ItemHandler_CollectJewel(Obj *o) {
     switch (o->subtype) {
     case 0x62:
-        if (D_8009C100[0] == 9) {
+        if (g_GemLevels[0] == 9) {
             Audio_InvalidateAndRestart(0x3A, 1);
             Inventory_Add(o->subtype, 1, 1);
             ITEM_FINISH(o);
@@ -489,7 +489,7 @@ void ItemHandler_CollectJewel(Obj *o) {
         }
         break;
     case 0x63:
-        if (D_8009C102 == 9) {
+        if (g_GreenGemLevel == 9) {
             Audio_InvalidateAndRestart(0x5A, 0);
             Inventory_Add(o->subtype, 1, 1);
             ITEM_FINISH(o);
@@ -498,7 +498,7 @@ void ItemHandler_CollectJewel(Obj *o) {
         Audio_StartUncachedEntry(0x5A, 0, 0);
         break;
     case 0x64:
-        if (D_8009C101 == 9) {
+        if (g_BlueGemLevel == 9) {
             Audio_InvalidateAndRestart(0x81, 1);
             Inventory_Add(o->subtype, 1, 1);
             ITEM_FINISH(o);

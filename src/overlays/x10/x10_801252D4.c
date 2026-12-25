@@ -127,7 +127,7 @@ void x10_RunDialogs69Restore(Obj *obj) {
             g_InputLocked = 0;
             g_EventLocked = 0;
             g_HudHidden = 0;
-            D_800A544A = 0;
+            g_PlayerMoveSpeed = 0;
             g_PlayerSubstate = 0;
             g_PlayerSubstate2 = 0;
             obj->dirFlags = 1;
@@ -140,7 +140,7 @@ void x10_RunDialogs69Restore(Obj *obj) {
             if (*hp < g_MaxHealth) {
                 s16 max = g_MaxHealth;
                 g_PlayerHealth = max;
-                D_800A5432 = max;
+                g_PlayerPrevHealth = max;
                 *hp = max;
                 Sound_PlayGetChannel(10);
             }
@@ -149,7 +149,7 @@ void x10_RunDialogs69Restore(Obj *obj) {
             g_PlayerState = 1;
             g_InputLocked = 0;
             g_EventLocked = 0;
-            D_800A544A = 0;
+            g_PlayerMoveSpeed = 0;
             g_PlayerSubstate = 0;
             g_PlayerSubstate2 = 0;
             obj->dirFlags = 1;
@@ -303,7 +303,7 @@ void x10_RunDialogs1014Handle(Obj *obj) {
 #ifdef VERSION_JP
             g_HudHidden = 0;
 #endif
-            D_800A544A = 0;
+            g_PlayerMoveSpeed = 0;
             g_PlayerSubstate = 0;
             g_PlayerSubstate2 = 0;
             obj->dirFlags = 1;
@@ -465,7 +465,7 @@ void x10_SelectDialogSeqProgRecord(Obj *obj) {
 #ifdef VERSION_JP
         g_HudHidden = 0;
 #endif
-        D_800A544A = 0;
+        g_PlayerMoveSpeed = 0;
         g_PlayerSubstate = 0;
         g_PlayerSubstate2 = 0;
         obj->dirFlags = 1;

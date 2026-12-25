@@ -62,7 +62,7 @@ test still passes.
 ### State-1 callback table
 
 The seven entries from `D_8007C5B8` up to the separate table
-at `D_8007C5D4` are indexed directly by object byte 3.
+at `g_InfoObjHandlers` are indexed directly by object byte 3.
 
 | Byte 3 | Table entry |
 |---|---|

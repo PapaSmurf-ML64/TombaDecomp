@@ -4,7 +4,7 @@
  * object at 0x80115274 (x09_WaitStartFlagSetUp's jump table). The text boundary is
  * provisional: the file starts after x09_CountDown60SpawnTwo, at or before x09_WaitStartFlagSetUp. */
 
-extern void (*D_8007C59C[])(Obj *);
+extern void (*g_AreaObjHandlers[])(Obj *);
 extern void (*D_8007C5B8[])(Obj *);
 void x09_Area0Update(Obj *obj);
 void x09_AreaUpdate(Obj *obj);

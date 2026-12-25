@@ -440,7 +440,7 @@ s32 x02_CheckPlayerOverlapEventPlayer(Obj *obj) {
         return 0;
     }
     if ((u16)((g_PlayerXRef[1] - obj->xRef->h.i) + (obj->boxHalfW + D_800A5404)) <= obj->boxW + D_800A5406) {
-        return (u16)((g_PlayerY - obj->y.h.i) + (D_800A5408 + obj->boxHalfH)) <= D_800A540A + obj->boxH;
+        return (u16)((g_PlayerY - obj->y.h.i) + (g_PlayerBoxHalfH + obj->boxHalfH)) <= D_800A540A + obj->boxH;
     }
     return 0;
 }
@@ -780,8 +780,8 @@ void x02_ChooseInteractProgTriggerEvent(Obj *obj) {
                 Anim_Step(obj, 0);
                 obj->lastAnimIndex = 0;
             }
-            D_800A544A = 0;
-            /* Keep the timer write after clearing D_800A544A. */
+            g_PlayerMoveSpeed = 0;
+            /* Keep the timer write after clearing g_PlayerMoveSpeed. */
             *(volatile s16 *)&obj->timer = 4;
             if (!D_8009C1AC) {
                 Audio_StartUncachedEntry(0xA0, 0, 0);
@@ -799,7 +799,7 @@ void x02_ChooseInteractProgTriggerEvent(Obj *obj) {
     case 9:
         g_EventLocked = 0;
         g_InputLocked = 0;
-        D_800A544A = 0;
+        g_PlayerMoveSpeed = 0;
         {
             s16 facing = *(s16 *)obj->padBC;
             sp_FadeLevel = 0;
@@ -865,8 +865,8 @@ void x02_RandomInteraction(Obj *obj) {
                 Anim_Step(obj, 0);
                 obj->lastAnimIndex = 0;
             }
-            D_800A544A = 0;
-            /* Keep the timer write after clearing D_800A544A. */
+            g_PlayerMoveSpeed = 0;
+            /* Keep the timer write after clearing g_PlayerMoveSpeed. */
             *(volatile s16 *)&obj->timer = 4;
             obj->substate2 = 9;
         }
@@ -874,7 +874,7 @@ void x02_RandomInteraction(Obj *obj) {
     case 9:
         g_EventLocked = 0;
         g_InputLocked = 0;
-        D_800A544A = 0;
+        g_PlayerMoveSpeed = 0;
         {
             s16 facing = *(s16 *)obj->padBC;
             sp_FadeLevel = 0;

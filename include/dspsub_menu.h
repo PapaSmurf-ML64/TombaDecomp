@@ -41,7 +41,7 @@
             } while ((s32)p < (s32)end);
         }
         for (copy = 0; copy < g_InventoryTotal; copy++) {
-            MENU_LIST[copy] = D_8009C50C[copy];
+            MENU_LIST[copy] = g_MenuItemList[copy];
         }
     } else {
         register u8 *base __asm__("$4");
@@ -77,7 +77,7 @@
             } while ((s32)p < (s32)end);
         }
         for (copy = 0; copy < g_InventoryTotal; copy++) {
-            MENU_LIST[copy] = D_8009C50C[copy];
+            MENU_LIST[copy] = g_MenuItemList[copy];
         }
     }
 }

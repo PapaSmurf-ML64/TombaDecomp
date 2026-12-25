@@ -180,7 +180,7 @@ void x14_SpawnTwelveTrisOffsetParent(Obj *parent, s16 x, s16 y, s16 z);
 
 /* Pull in the linked object, bounce around the screen and set the area flag. */
 void x14_PullInLinkedObjBounce(Obj *obj) {
-    Obj *other = (Obj *)D_8009BCB0;
+    Obj *other = (Obj *)g_ActiveTargetObj;
     s16 scale;
     /* Pin the camera offset and Y coordinate for the return velocity calculation. */
     register s32 offset asm("a0");
@@ -227,8 +227,8 @@ void x14_PullInLinkedObjBounce(Obj *obj) {
             obj->depth = 4;
             obj->substate2++;
             g_HudHidden = 0;
-            if (D_800A5436) {
-                D_800A5436 = 0;
+            if (g_PlayerContactState) {
+                g_PlayerContactState = 0;
                 g_PlayerState = 5;
                 g_PlayerSubstate = 0;
                 g_PlayerSubstate2 = 0;
@@ -282,16 +282,16 @@ void x14_PullInLinkedObjBounce(Obj *obj) {
                 Anim_ReloadCountdown(obj);
             } while (0);
         }
-        if (D_800A5436) {
-            D_800A5436 = 0;
+        if (g_PlayerContactState) {
+            g_PlayerContactState = 0;
             g_PlayerState = 5;
             g_PlayerSubstate = 0;
             g_PlayerSubstate2 = 0;
         }
         break;
     case 3:
-        if (D_800A5436) {
-            D_800A5436 = 0;
+        if (g_PlayerContactState) {
+            g_PlayerContactState = 0;
             g_PlayerState = 5;
             g_PlayerSubstate = 0;
             g_PlayerSubstate2 = 0;
@@ -668,16 +668,16 @@ void x14_SpinModelSetOffsetPlayers(Obj *obj) {
                     distance = 170 - distance;
                     obj->originZ = Math_Atan2(dx, dy) & 255;
                     distance <<= 2;
-                    D_8009BCAE = distance * g_SinTable[(obj->originZ + 72) & 255] >> 12;
+                    g_WindVelY = distance * g_SinTable[(obj->originZ + 72) & 255] >> 12;
                     /* Reload the angle after storing the first component. */
                     do {
-                        D_8009BCAC = distance * g_CosTable256[(obj->originZ + 72) & 255] >> 12;
+                        g_WindVelX = distance * g_CosTable256[(obj->originZ + 72) & 255] >> 12;
                     } while (0);
                     break;
                 }
             }
-            D_8009BCAC = 0;
-            D_8009BCAE = 0;
+            g_WindVelX = 0;
+            g_WindVelY = 0;
             break;
         }
         break;
@@ -1817,14 +1817,14 @@ s32 x14_ClampCoordOuterBoundsProbe(Obj *obj) {
 
     if (obj->unk7A & 1) {
         offset = -16;
-        if (obj->xRef->h.i < D_800A38E4 - 144) {
-            obj->xRef->h.i = D_800A38E4 - 144;
+        if (obj->xRef->h.i < g_CamBoundMinX - 144) {
+            obj->xRef->h.i = g_CamBoundMinX - 144;
             return 1;
         }
     } else {
         offset = 16;
-        if (obj->xRef->h.i > D_800A38E6 + 144) {
-            obj->xRef->h.i = D_800A38E6 + 144;
+        if (obj->xRef->h.i > g_CamBoundMaxX + 144) {
+            obj->xRef->h.i = g_CamBoundMaxX + 144;
             return 1;
         }
     }
@@ -1837,14 +1837,14 @@ s32 x14_ClampOuterBoundsProbeAhead(Obj *obj) {
 
     if (obj->dirFlags & 1) {
         offset = -16;
-        if (obj->xRef->h.i < D_800A38E4 - 144) {
-            obj->xRef->h.i = D_800A38E4 - 144;
+        if (obj->xRef->h.i < g_CamBoundMinX - 144) {
+            obj->xRef->h.i = g_CamBoundMinX - 144;
             return 1;
         }
     } else {
         offset = 16;
-        if (obj->xRef->h.i > D_800A38E6 + 144) {
-            obj->xRef->h.i = D_800A38E6 + 144;
+        if (obj->xRef->h.i > g_CamBoundMaxX + 144) {
+            obj->xRef->h.i = g_CamBoundMaxX + 144;
             return 1;
         }
     }
@@ -1865,9 +1865,9 @@ s32 x14_ClearContactFlagOnLanding(Obj *obj) {
         return 1;
     }
 #ifdef VERSION_EU
-    if (obj->y.h.i > D_800A38EA + 128) {
+    if (obj->y.h.i > g_CamBoundMaxY + 128) {
 #else
-    if (obj->y.h.i > D_800A38EA + 120) {
+    if (obj->y.h.i > g_CamBoundMaxY + 120) {
 #endif
         return 1;
     }
@@ -2399,7 +2399,7 @@ void x14_BounceTwiceSpinningOnSecond(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->velY = -1024;
-        obj->moveTable = D_80077214;
+        obj->moveTable = g_MoveTableBounceB;
         obj->onFlaggedCell = 0;
         obj->rot = 0;
         obj->groundState = 1;
@@ -2728,7 +2728,7 @@ void x14_TrackFallingObjPlayImpact(Obj *obj) {
         obj->velY = -1024;
         obj->groundState = 1;
         obj->scriptControl = 0;
-        obj->moveTable = D_8007722C;
+        obj->moveTable = g_MoveTableBounceC;
         obj->substate2++;
         /* Fall through. */
     case 3:
@@ -2919,7 +2919,7 @@ void x14_InitAreaEventDispatchHit(Obj *obj) {
                     Anim_ReloadCountdown(obj);
                 }
             }
-            D_8009BCB0 = (u32)obj;
+            g_ActiveTargetObj = (u32)obj;
             obj->substate++;
             break;
         case 1:

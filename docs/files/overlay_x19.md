@@ -25,7 +25,7 @@ and returns for other values.
   pointer stored at object offset `0x38`, then calls
   `Camera_ClampTrackedPos(obj)`.
 - State 1 uses object byte 3 to select a handler from the
-  function pointer table at `D_8007C5D4` and passes it the object.
+  function pointer table at `g_InfoObjHandlers` and passes it the object.
   After the handler returns, the routine checks the two
   conditions below in order.
 - State 2 calls `Area_ApplyTransition(obj)`. Higher values return.
@@ -49,7 +49,7 @@ they were at the call.
 
 ### State-1 callback table
 
-The seven entries at `D_8007C5D4` match the
+The seven entries at `g_InfoObjHandlers` match the
 [x08 callback table](overlay_x08.md#state-1-callback-table)
 except at index 0. In `x19`, index 0 calls
 `Camera_ClampTrackedPos`, the same helper used in state 0.

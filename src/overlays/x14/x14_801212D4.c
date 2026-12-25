@@ -27,12 +27,12 @@ void x14_RollBackForthAdjustingSpeed(Obj *obj) {
         break;
     case 4:
         obj->x.w -= obj->velX << 8;
-        if (obj->xRef->h.i < D_800A38E4 - 150) {
+        if (obj->xRef->h.i < g_CamBoundMinX - 150) {
             if (obj->subtype == 3) {
                 /* Keep the player base live across the state check. */
                 register Obj *player asm("v1") = &g_Player;
 
-                if (D_800A5436 == 3) {
+                if (g_PlayerContactState == 3) {
                     player->active = 2;
                     g_PlayerState = 2;
                     g_PlayerSubstate = 0;
@@ -41,7 +41,7 @@ void x14_RollBackForthAdjustingSpeed(Obj *obj) {
                 }
             }
             obj->substate++;
-        } else if (obj->xRef->h.i < D_800A38E6 + 160) {
+        } else if (obj->xRef->h.i < g_CamBoundMaxX + 160) {
             obj->y.h.i += 4;
             if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + obj->boxHalfH)) {
                 obj->moveSpeed = sp_GroundSlope;
@@ -76,12 +76,12 @@ void x14_RollBackForthAdjustingSpeed(Obj *obj) {
         break;
     case 7:
         obj->x.w += obj->velX << 8;
-        if (obj->xRef->h.i > D_800A38E6 + 150) {
+        if (obj->xRef->h.i > g_CamBoundMaxX + 150) {
             if (obj->subtype == 3) {
                 /* Keep the player base live across the state check. */
                 register Obj *player asm("v1") = &g_Player;
 
-                if (D_800A5436 == 3) {
+                if (g_PlayerContactState == 3) {
                     player->active = 2;
                     g_PlayerState = 2;
                     g_PlayerSubstate = 0;
@@ -90,7 +90,7 @@ void x14_RollBackForthAdjustingSpeed(Obj *obj) {
                 }
             }
             obj->substate++;
-        } else if (obj->xRef->h.i > D_800A38E4 - 160) {
+        } else if (obj->xRef->h.i > g_CamBoundMinX - 160) {
             obj->y.h.i += 4;
             if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + obj->boxHalfH)) {
                 obj->moveSpeed = sp_GroundSlope;

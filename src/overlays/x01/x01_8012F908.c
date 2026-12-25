@@ -111,7 +111,7 @@ void x01_TurnWallSwitchFloorCeil(Obj *obj) {
         }
         break;
     case 3:
-        Obj_MoveXByCustomTable(obj, D_80077214);
+        Obj_MoveXByCustomTable(obj, g_MoveTableBounceB);
         obj->y.w -= 0xC000;
         if (obj->dirFlags & 1) {
             obj->rot += 2;
@@ -133,7 +133,7 @@ void x01_TurnWallSwitchFloorCeil(Obj *obj) {
         break;
     case 4:
         if (data[1]) {
-            obj->moveTable = D_80077208;
+            obj->moveTable = g_MoveTableBounceD;
             Obj_MoveXByTable(obj, 1 - obj->dirFlags);
             obj->y.w -= 0x10000;
             if (obj->dirFlags & 1) {
@@ -156,7 +156,7 @@ void x01_TurnWallSwitchFloorCeil(Obj *obj) {
                 obj->substate2 = 0;
             }
         } else {
-            Obj_MoveXByCustomTable(obj, D_80077214);
+            Obj_MoveXByCustomTable(obj, g_MoveTableBounceB);
             obj->y.w += 0xC000;
             if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, (s16)(obj->y.h.i + 16))) {
                 obj->rotX = (-sp_GroundSlope * 4) & 255;
@@ -184,11 +184,11 @@ void x01_TurnWallSwitchFloorCeil(Obj *obj) {
         }
         obj->rot &= 255;
         if (data[1]) {
-            obj->moveTable = D_80077214;
+            obj->moveTable = g_MoveTableBounceB;
             Obj_MoveXByTable(obj, 1 - obj->dirFlags);
             obj->y.h.i--;
         } else {
-            Obj_MoveXByCustomTable(obj, D_80077214);
+            Obj_MoveXByCustomTable(obj, g_MoveTableBounceB);
             obj->y.h.i++;
         }
         {
@@ -238,7 +238,7 @@ void x01_TurnWallSwitchFloorCeil(Obj *obj) {
         }
         break;
     case 6:
-        obj->moveTable = D_80077208;
+        obj->moveTable = g_MoveTableBounceD;
         Obj_MoveXByTable(obj, 1 - obj->dirFlags);
         obj->y.w += 0xC000;
         if (obj->dirFlags & 1) {
@@ -660,7 +660,7 @@ void x01_SetBoundsModelAnimUpdate(Obj *obj) {
     }
 }
 
-extern u8 D_800771FC[];
+extern u8 g_MoveTableBounceA[];
 
 /* Follow the parent until release, then spread the model faces and blink while falling. */
 void x01_FollowParentReleaseSpreadModel(Obj *obj) {
@@ -673,7 +673,7 @@ void x01_FollowParentReleaseSpreadModel(Obj *obj) {
     switch (obj->state) {
     case 0:
         parent = obj->parent;
-        obj->moveTable = D_800771FC;
+        obj->moveTable = g_MoveTableBounceA;
         obj->state++;
         obj->x.h.i = parent->x.h.i;
         obj->y.h.i = parent->y.h.i;
@@ -698,16 +698,16 @@ void x01_FollowParentReleaseSpreadModel(Obj *obj) {
         case 0:
             obj->drawMode = 18;
             obj->rot = 0;
-            *(u8 **)obj->padA8 = D_800E3188;
+            *(u8 **)obj->padA8 = g_ModelBlendBuf;
             obj->velY = -1024;
-            Model_CopyVertexBlocks(*(u8 **)((u8 *)obj + 0xA0), D_800E3188);
+            Model_CopyVertexBlocks(*(u8 **)((u8 *)obj + 0xA0), g_ModelBlendBuf);
             obj->timer = 60;
             obj->substate++;
             /* fall through */
         case 1:
 #ifdef VERSION_JP
             {
-                s16 *p0 = (s16 *)D_800E3188;
+                s16 *p0 = (s16 *)g_ModelBlendBuf;
                 s16 *p1;
                 s32 k = 0;
 
@@ -741,7 +741,7 @@ void x01_FollowParentReleaseSpreadModel(Obj *obj) {
             source = *(u8 **)((u8 *)obj + 0xA0);
             count = *(s32 *)(source + 16);
             /* Index from the third Y component in each 40-byte record. */
-            vertex = (s16 *)(D_800E3188 + 0x16);
+            vertex = (s16 *)(g_ModelBlendBuf + 0x16);
             i = 0;
             do {
                 /* Keep the vertical adjustments in each branch for scheduling. */
@@ -806,7 +806,7 @@ void x01_FollowSlopeBounceEdgeAdvance(Obj *obj) {
         obj->boxW = 32;
         obj->boxHalfH = 16;
         obj->boxH = 32;
-        obj->moveTable = D_800771FC;
+        obj->moveTable = g_MoveTableBounceA;
         obj->velY2 = 512;
         obj->health = 3;
         obj->unk9A = 3;
@@ -1159,7 +1159,7 @@ void x01_SpinFallVelBlinkingLast(Obj *obj) {
         obj->drawMode = 2;
         /* Keep the timer store before the subtype read. */
         *(volatile s16 *)&obj->timer = 60;
-        obj->moveTable = D_80077214;
+        obj->moveTable = g_MoveTableBounceB;
         obj->rot = 0;
         obj->renderFlags = 0;
         obj->dirFlags = 0;
@@ -2176,7 +2176,7 @@ void x01_RemoveLinkedPiecesSpinPiece(Obj *obj) {
     case 0:
         obj->substate2 = state + 1;
         animation = D_8013E574;
-        obj->moveTable = D_8007722C;
+        obj->moveTable = g_MoveTableBounceC;
         obj->velY = -1024;
         obj->drawMode = 2;
         obj->dirFlags &= 1;
@@ -2189,7 +2189,7 @@ void x01_RemoveLinkedPiecesSpinPiece(Obj *obj) {
             link->state = 3;
         }
 #ifndef VERSION_JP
-        (*(s16 *)&((Obj *)D_8009BCB0)->drawMode)--;
+        (*(s16 *)&((Obj *)g_ActiveTargetObj)->drawMode)--;
 #endif
         break;
     case 1:
@@ -2346,7 +2346,7 @@ void x01_DispatchLinkedMoveFallRemoval(Obj *obj) {
             for (child = obj->child; child; child = child->child) {
                 child->state = 3;
             }
-            (*(s16 *)&((Obj *)D_8009BCB0)->drawMode)--;
+            (*(s16 *)&((Obj *)g_ActiveTargetObj)->drawMode)--;
 #else
             obj->state = 3;
 #endif
@@ -2359,7 +2359,7 @@ void x01_DispatchLinkedMoveFallRemoval(Obj *obj) {
         break;
     case 4:
         obj->state = 3;
-        (*(s16 *)&((Obj *)D_8009BCB0)->drawMode)--;
+        (*(s16 *)&((Obj *)g_ActiveTargetObj)->drawMode)--;
         for (part = obj->parent; part; part = part->parent) {
             part->state = 3;
         }
@@ -2378,7 +2378,7 @@ void x01_DispatchLinkedMoveFallRemoval(Obj *obj) {
                 for (child = obj->child; child; child = child->child) {
                     child->state = 3;
                 }
-                (*(s16 *)&((Obj *)D_8009BCB0)->drawMode)--;
+                (*(s16 *)&((Obj *)g_ActiveTargetObj)->drawMode)--;
 #ifndef VERSION_JP
             }
 #endif
@@ -2500,7 +2500,7 @@ void x01_AllocateFourSixLinkedPieces(Obj *obj) {
     }
     if (sp_ActorPoolAvail < count - 1) {
         obj->state = 3;
-        (*(s16 *)&((Obj *)D_8009BCB0)->drawMode)--;
+        (*(s16 *)&((Obj *)g_ActiveTargetObj)->drawMode)--;
         return;
     }
     type = obj->subtype;
@@ -2761,7 +2761,7 @@ void x01_WalkSixtyTicksTurningFace(Obj *obj) {
         case 0:
             /* Keep both writes ahead of the animation pointer read. */
             *(s16 *)((u8 *)obj + 0x20) = 60;
-            *(void **)((u8 *)obj + 0x28) = D_800771FC;
+            *(void **)((u8 *)obj + 0x28) = g_MoveTableBounceA;
             obj->anim = D_8013D168;
             Anim_ReloadCountdown(obj);
             obj->substate2++;
@@ -2882,7 +2882,7 @@ void x01_PauseFirstJumpsPeakTurn(Obj *obj) {
         x01_RecordVariantCapProgCounter(obj);
         obj->active = 4;
         /* Keep the pointer store ahead of the stage read. */
-        *(void **)((u8 *)obj + 0x28) = D_800771FC;
+        *(void **)((u8 *)obj + 0x28) = g_MoveTableBounceA;
         if (g_Stage == 1 && g_Area < 2) {
             obj->anim = D_8013D184;
         } else {

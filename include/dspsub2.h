@@ -23,7 +23,7 @@ typedef struct {
     s16 unk10, unk12;
 } CardSummary;
 
-/* Save/load menu state block at D_800A3940. */
+/* Save/load menu state block at g_CardMenuState. */
 typedef struct {
     u8 state, phase, prompt, unk3;
     s16 pollTimer, timer;

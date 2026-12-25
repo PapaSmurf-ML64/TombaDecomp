@@ -102,7 +102,7 @@ void x09_SwimBesideCarrierObjA8(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         /* Volatile keeps these three stores first and in order. */
-        *(void *volatile *)&obj->moveTable = D_8007722C;
+        *(void *volatile *)&obj->moveTable = g_MoveTableBounceC;
         *(volatile s16 *)&obj->velY = 0x180;
         *(volatile s16 *)&obj->velY2 = -24;
         *(s16 *)&obj->actionId = 0;
@@ -1882,7 +1882,7 @@ void x09_RunDialogInteractRestoreObjs(Obj *obj) {
                 Audio_StartUncachedEntry(0x28, 0, 0);
                 obj->timer = 200;
             }
-            D_800A544A = 0;
+            g_PlayerMoveSpeed = 0;
             obj->substate2 = 2;
         }
         break;
@@ -1896,7 +1896,7 @@ void x09_RunDialogInteractRestoreObjs(Obj *obj) {
         s16 facing;
 
         g_EventLocked = 0;
-        D_800A544A = 0;
+        g_PlayerMoveSpeed = 0;
         facing = *(volatile s16 *)obj->padBC;
         sp_FadeLevel = 0;
         *(volatile s16 *)&obj->dirFlags = facing;
@@ -2637,7 +2637,7 @@ void x09_CutsceneFreezePlayerSpawnEffects(Obj *obj) {
         g_InputLocked = 0;
         g_EventLocked = 0;
         g_HudHidden = 0;
-        D_800A544A = 0;
+        g_PlayerMoveSpeed = 0;
         g_Player.state = 1;
         g_Player.substate = 0;
         g_Player.substate2 = 0;
@@ -2653,7 +2653,7 @@ void x09_CutsceneFreezePlayerSpawnEffects(Obj *obj) {
             g_InputLocked = 0;
             g_EventLocked = 0;
             g_HudHidden = 0;
-            D_800A544A = 0;
+            g_PlayerMoveSpeed = 0;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
             first->state = 3;

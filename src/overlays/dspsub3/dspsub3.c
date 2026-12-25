@@ -12,16 +12,16 @@ void dspsub3_ApplyPlayerPreset(void) {
         if (!D_8009C26E) {
             g_Player.clut = g_PlayerClutTable[g_PlayerOutfit][0];
             /* A separate view of the second column keeps both lookup paths. */
-            g_PlayerClut2 = D_8007D5BE[g_EquippedPants][0];
-            D_800A539B = 0;
+            g_PlayerClut2 = g_PantsClutTable[g_EquippedPants][0];
+            g_PlayerSubtype = 0;
         } else if (g_PlayerOutfit == 1 || g_PlayerOutfit == 2 || g_PlayerOutfit == 3) {
             g_Player.clut = g_PlayerClutTable[g_PlayerOutfit][0];
             g_PlayerClut2 = g_PlayerClutTable[g_EquippedPants][1];
-            D_800A539B = 0;
+            g_PlayerSubtype = 0;
         } else {
             g_Player.clut = g_PlayerClutTable[4][0];
             g_PlayerClut2 = g_PlayerClutTable[4][1];
-            D_800A539B = 1;
+            g_PlayerSubtype = 1;
         }
         D_8009C36E = 0;
     }
@@ -32,12 +32,12 @@ void dspsub3_RestoreSettings(void) {
     s32 padding[2]; /* Preserve the original stack frame. */
 
     if (D_8009C363 == 1) {
-        D_8009C104[0] = D_8009C3F1[0];
-        D_8009C100[0] = D_8009C3F1[1];
-        D_8009C104[1] = D_8009C3F1[2];
-        D_8009C100[1] = D_8009C3F1[3];
-        D_8009C104[2] = D_8009C3F1[4];
-        D_8009C100[2] = D_8009C3F1[5];
+        g_GemExp[0] = D_8009C3F1[0];
+        g_GemLevels[0] = D_8009C3F1[1];
+        g_GemExp[1] = D_8009C3F1[2];
+        g_GemLevels[1] = D_8009C3F1[3];
+        g_GemExp[2] = D_8009C3F1[4];
+        g_GemLevels[2] = D_8009C3F1[5];
         g_AbilityFlags = D_8009C3F1[6];
         g_EquippedPants = D_8009C3F1[7];
         if (D_8009C3FE || D_8009C1B2 == 255) {
@@ -45,7 +45,7 @@ void dspsub3_RestoreSettings(void) {
         }
         g_Player.clut = g_PlayerClutTable[g_PlayerOutfit][0];
         g_PlayerClut2 = g_PlayerClutTable[g_EquippedPants][1];
-        D_800A539B = 0;
+        g_PlayerSubtype = 0;
         D_8009C363 = 0;
     }
 }
@@ -170,7 +170,7 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
             g_Player.clut = g_PlayerClutTable[4][0];
             g_PlayerClut2 = g_PlayerClutTable[4][1];
         } else {
-            g_PlayerClut2 = D_8007D5BE[2][0];
+            g_PlayerClut2 = g_PantsClutTable[2][0];
             g_Player.clut = g_PlayerClutTable[g_PlayerOutfit][0];
         }
         Sound_PlayGetChannel(25);
@@ -182,7 +182,7 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
             g_Player.clut = g_PlayerClutTable[4][0];
             g_PlayerClut2 = g_PlayerClutTable[4][1];
         } else {
-            g_PlayerClut2 = D_8007D5BE[3][0];
+            g_PlayerClut2 = g_PantsClutTable[3][0];
             g_Player.clut = g_PlayerClutTable[g_PlayerOutfit][0];
         }
         Sound_PlayGetChannel(25);
@@ -194,7 +194,7 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
             g_Player.clut = g_PlayerClutTable[4][0];
             g_PlayerClut2 = g_PlayerClutTable[4][1];
         } else {
-            g_PlayerClut2 = D_8007D5BE[1][0];
+            g_PlayerClut2 = g_PantsClutTable[1][0];
             g_Player.clut = g_PlayerClutTable[g_PlayerOutfit][0];
         }
         Sound_PlayGetChannel(25);
@@ -206,7 +206,7 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
             g_Player.clut = g_PlayerClutTable[4][0];
             g_PlayerClut2 = g_PlayerClutTable[4][1];
         } else {
-            g_PlayerClut2 = D_8007D5BE[0][0];
+            g_PlayerClut2 = g_PantsClutTable[0][0];
             g_Player.clut = g_PlayerClutTable[g_PlayerOutfit][0];
         }
         Sound_PlayGetChannel(25);
@@ -228,7 +228,7 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
             u8 v = g_PlayerOutfit;
             if (v == 1 || v == 2 || v == 3) {
                 g_Player.clut = g_PlayerClutTable[v][0];
-                g_PlayerClut2 = D_8007D5BE[g_EquippedPants][0];
+                g_PlayerClut2 = g_PantsClutTable[g_EquippedPants][0];
             }
         }
         D_8009C36E = 0;
@@ -239,7 +239,7 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
         u8 *flag = &D_8009C363;
         if (!*flag) {
             /* Keep saved stats in their original temporaries and prevent CSE on unk464[0]. */
-            register u8 b0 asm("t2") = ((struct { u8 x; } *)D_8009C104)->x;
+            register u8 b0 asm("t2") = ((struct { u8 x; } *)g_GemExp)->x;
             register u8 b1 asm("a1") = g_GameState.unk460[0];
             register u8 b2 asm("a2") = g_GameState.unk464[1];
             register u8 b3 asm("a3") = g_GameState.unk460[1];
@@ -253,9 +253,9 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
             g_GameState.unk460[6] = b6;
             b6 = g_AbilityFlags;
             b7 = g_EquippedPants;
-            D_8009C100[0] = 9;
-            D_8009C101 = 9;
-            D_8009C102 = 9;
+            g_GemLevels[0] = 9;
+            g_BlueGemLevel = 9;
+            g_GreenGemLevel = 9;
             g_EquippedPants = 3;
             D_8009C3F1[6] = b6;
             b6 |= 0x40;
@@ -290,12 +290,12 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
             register u32 r7 asm("v1") = D_8009C3F1[7];
 
             bcf8 <<= 2;
-            D_8009C104[0] = r0;
-            D_8009C100[0] = r1;
-            D_8009C104[1] = r2;
-            D_8009C100[1] = r3;
-            D_8009C104[2] = r4;
-            D_8009C100[2] = r5;
+            g_GemExp[0] = r0;
+            g_GemLevels[0] = r1;
+            g_GemExp[1] = r2;
+            g_GemLevels[1] = r3;
+            g_GemExp[2] = r4;
+            g_GemLevels[2] = r5;
             g_AbilityFlags = r6;
             g_EquippedPants = r7;
             {
@@ -304,7 +304,7 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
                 r7 <<= 2;
                 g_Player.clut = u8v;
                 {
-                    u16 c = *(u16 *)((u8 *)D_8007D5BE + r7);
+                    u16 c = *(u16 *)((u8 *)g_PantsClutTable + r7);
 
                     *flag = 0;
                     g_PlayerClut2 = c;
@@ -328,7 +328,7 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
                 g_Player.clut = value;
                 g_PlayerClut2 = col[g_EquippedPants * 2];
             }
-            D_8009C104[0] = 60;
+            g_GemExp[0] = 60;
             D_800A5464 = 0;
             D_800B07CC[0] = 0;
             return 2;
@@ -339,9 +339,9 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
             g_PlayerClut2 = g_PlayerClutTable[4][1];
         } else {
             g_Player.clut = g_PlayerClutTable[1][0];
-            g_PlayerClut2 = D_8007D5BE[g_EquippedPants][0];
+            g_PlayerClut2 = g_PantsClutTable[g_EquippedPants][0];
         }
-        D_8009C104[0] = 60;
+        g_GemExp[0] = 60;
         D_800B07D0[0] = 6;
         {
             u8 *flag = &D_800A5464;
@@ -367,7 +367,7 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
                 g_Player.clut = value;
                 g_PlayerClut2 = col[g_EquippedPants * 2];
             }
-            D_8009C104[2] = 60;
+            g_GemExp[2] = 60;
             D_800A5464 = 0;
             D_800B07CC[2] = 0;
             return 2;
@@ -378,9 +378,9 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
             g_PlayerClut2 = g_PlayerClutTable[4][1];
         } else {
             g_Player.clut = g_PlayerClutTable[2][0];
-            g_PlayerClut2 = D_8007D5BE[g_EquippedPants][0];
+            g_PlayerClut2 = g_PantsClutTable[g_EquippedPants][0];
         }
-        D_8009C104[2] = 60;
+        g_GemExp[2] = 60;
         D_800A5464 = 1;
         D_800B07D0[2] = 6;
         D_800B07CC[0] = 0;
@@ -403,7 +403,7 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
                 g_Player.clut = value;
                 g_PlayerClut2 = col[g_EquippedPants * 2];
             }
-            D_8009C104[1] = 60;
+            g_GemExp[1] = 60;
             D_800A5464 = 0;
             D_800B07CC[1] = 0;
             return 2;
@@ -414,9 +414,9 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
             g_PlayerClut2 = g_PlayerClutTable[4][1];
         } else {
             g_Player.clut = g_PlayerClutTable[3][0];
-            g_PlayerClut2 = D_8007D5BE[g_EquippedPants][0];
+            g_PlayerClut2 = g_PantsClutTable[g_EquippedPants][0];
         }
-        D_8009C104[1] = 60;
+        g_GemExp[1] = 60;
         D_800A5464 = 1;
         D_800B07D0[1] = 6;
         D_800B07CC[0] = 0;
@@ -536,7 +536,7 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
         if (*health > g_MaxHealth) {
             *health = g_MaxHealth;
         }
-        D_800A5432 = *health;
+        g_PlayerPrevHealth = *health;
         g_HudHealth = *health;
         Inventory_Remove(item, 1);
         return 1;
@@ -544,7 +544,7 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
     case 154: {
         D_8009C27B = 0;
         g_PlayerHealth = g_MaxHealth;
-        D_800A5432 = g_PlayerHealth;
+        g_PlayerPrevHealth = g_PlayerHealth;
         g_HudHealth = g_PlayerHealth;
         Inventory_Remove(item, 1);
         return 1;
@@ -561,7 +561,7 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
         if (*health > g_MaxHealth) {
             *health = g_MaxHealth;
         }
-        D_800A5432 = *health;
+        g_PlayerPrevHealth = *health;
         g_HudHealth = *health;
         Inventory_Remove(item, 1);
         return 1;
@@ -574,13 +574,13 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
     }
     case 113: {
         g_PlayerHealth = g_MaxHealth;
-        D_800A5432 = g_PlayerHealth;
+        g_PlayerPrevHealth = g_PlayerHealth;
         g_HudHealth = g_PlayerHealth;
         Inventory_Remove(item, 1);
         return 1;
     }
     case 63: {
-        D_8009BCF4 = D_8009BCD4 + 100000;
+        g_NextVitalityAP = g_AdventurePoints + 100000;
         Audio_InvalidateAndRestart(15, 1);
         Inventory_Remove(63, 1);
         D_8009C262 = 1;
@@ -1511,7 +1511,7 @@ void dspsub3_DrawSlotPercent(D3Ctx *ctx, s32 slot) {
     D_800FFE68.clut = 0x7C15;
     D_800FFE68.frame = ((void **)ctx->handlers[4])[pos->index];
     dspsub3_DrawFrameSprites(1);
-    percent = (60 - D_8009C104[slot]) * 100 / 60;
+    percent = (60 - g_GemExp[slot]) * 100 / 60;
     offset = 0;
     if (percent == 100) {
 #ifdef VERSION_JP
@@ -2458,7 +2458,7 @@ s32 dspsub3_InventoryUpdate(D3Ctx *ctx) {
             s32 i;
             u16 *count = &g_InventoryTotal;
             for (i = 0; i < *count; i++) {
-                D_800FFC80[i] = D_8009C50C[i];
+                D_800FFC80[i] = g_MenuItemList[i];
             }
         }
         ctx->pad0[1]++;
@@ -3198,8 +3198,8 @@ extern s32 D_800FFD80, D_800FFD84;
 /* Initialize menu graphics, handle held directions and update the menu.
    Other states pass the incoming result through unchanged. */
 s32 dspsub3_MenuUpdate(s32 result) {
-    u8 *state = D_800A3940;
-    D3Ctx *ctx = (D3Ctx *)D_800A3940;
+    u8 *state = g_CardMenuState;
+    D3Ctx *ctx = (D3Ctx *)g_CardMenuState;
     D3Rect r;
     s32 direction;
 
@@ -3235,14 +3235,14 @@ s32 dspsub3_MenuUpdate(s32 result) {
         D_800FFC10 = -1;
         ctx->cursorRow = 0;
         ctx->unk1E = -1;
-        D_800A3940[1] = 0;
-        D_800A3940[2] = 0;
-        D_800A3940[3] = 0;
+        g_CardMenuState[1] = 0;
+        g_CardMenuState[2] = 0;
+        g_CardMenuState[3] = 0;
         (*state)++;
         /* fall through */
     case 1:
 #ifdef VERSION_JP
-        direction = *(volatile u16 *)D_8009EB58 & 0xF000;
+        direction = *(volatile u16 *)g_RawPadBuf & 0xF000;
 #else
         direction = g_PadHeld[0] & 0xF0;
 #endif
@@ -3266,13 +3266,13 @@ extern D3Position D_800FE6CC[], D_800FE6E4[];
 
 /* Draw the menu, available page arrows and fixed background icons. */
 void dspsub3_DrawScreen(void) {
-    D3Ctx *ctx = (D3Ctx *)D_800A3940;
+    D3Ctx *ctx = (D3Ctx *)g_CardMenuState;
     D3Position *p;
     s32 pages;
 
     dspsub3_DrawMenuFrames(ctx);
 #ifdef VERSION_JP
-    switch (*(s16 *)&D_800A3952) {
+    switch (*(s16 *)&g_CardMenuCmd) {
     case 1:
     case 2:
     case 3:

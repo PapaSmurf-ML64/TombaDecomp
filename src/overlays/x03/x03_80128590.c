@@ -153,7 +153,7 @@ void x03_ShowMsg15OnInteract(Obj *obj) {
             g_InputLocked = 0;
             g_EventLocked = 0;
             g_GameState.unk6 = 0;
-            D_800A544A = 0;
+            g_PlayerMoveSpeed = 0;
             g_PlayerState = 1;
             g_PlayerSubstate = 0;
             g_PlayerSubstate2 = 0;

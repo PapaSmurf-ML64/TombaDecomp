@@ -499,12 +499,12 @@ D_jp_x10_8012E84C = 0x8012E84C;
 
 // Area C symbols for jp x10
 D_80010EC8 = 0x80010E5C; // absolute:True
-D_80077214 = 0x800716DC; // absolute:True
-D_8007C59C = 0x8007582C; // absolute:True
-D_8007D5D0 = 0x80076B98; // absolute:True
+g_MoveTableBounceB = 0x800716DC; // absolute:True
+g_AreaObjHandlers = 0x8007582C; // absolute:True
+g_WeaponMaxActive = 0x80076B98; // absolute:True
 g_ActiveItemId = 0x8009E4E9; // absolute:True
-D_8009BCAC = 0x8009E4EC; // absolute:True
-D_8009BCAE = 0x8009E4EE; // absolute:True
+g_WindVelX = 0x8009E4EC; // absolute:True
+g_WindVelY = 0x8009E4EE; // absolute:True
 D_8009BCC0 = 0x8009E500; // absolute:True
 D_8009BCC1 = 0x8009E501; // absolute:True
 D_8009C113 = 0x8009E953; // absolute:True

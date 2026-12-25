@@ -167,21 +167,21 @@ void x14_CarryRotPlayerReleaseOn(Obj *obj) {
         } else {
             s16 outside;
 
-            if (obj->xRef->h.i < D_800A38E4 - 160) {
+            if (obj->xRef->h.i < g_CamBoundMinX - 160) {
                 outside = 1;
-            } else if (obj->xRef->h.i > D_800A38E6 + 160) {
+            } else if (obj->xRef->h.i > g_CamBoundMaxX + 160) {
                 outside = 1;
 #ifdef VERSION_EU
-            } else if (obj->y.h.i > D_800A38EA + 128) {
+            } else if (obj->y.h.i > g_CamBoundMaxY + 128) {
                 outside = 1;
             } else {
-                outside = obj->y.h.i < D_800A38E8 - 128;
+                outside = obj->y.h.i < g_CamBoundMinY - 128;
             }
 #else
-            } else if (obj->y.h.i > D_800A38EA + 120) {
+            } else if (obj->y.h.i > g_CamBoundMaxY + 120) {
                 outside = 1;
             } else {
-                outside = obj->y.h.i < D_800A38E8 - 120;
+                outside = obj->y.h.i < g_CamBoundMinY - 120;
             }
 #endif
             if (outside) {
@@ -776,15 +776,15 @@ checked:
         } else {
             s16 outside;
 
-            if (obj->xRef->h.i < D_800A38E4 - 160) {
+            if (obj->xRef->h.i < g_CamBoundMinX - 160) {
                 outside = 1;
-            } else if (obj->xRef->h.i > D_800A38E6 + 160) {
+            } else if (obj->xRef->h.i > g_CamBoundMaxX + 160) {
                 outside = 1;
             } else {
 #ifdef VERSION_EU
-                outside = obj->y.h.i > D_800A38EA + 128;
+                outside = obj->y.h.i > g_CamBoundMaxY + 128;
 #else
-                outside = obj->y.h.i > D_800A38EA + 120;
+                outside = obj->y.h.i > g_CamBoundMaxY + 120;
 #endif
             }
             if (outside) {

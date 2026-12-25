@@ -49,7 +49,7 @@ typedef struct STypeAttr {
     void **anims;
 } STypeAttr;
 
-extern void (*D_8007C5D4[])(Obj *obj);
+extern void (*g_InfoObjHandlers[])(Obj *obj);
 
 /* Dispatch the next update and test the three player trigger windows. */
 void info2_AreaTrigger0(Obj *obj) {
@@ -81,7 +81,7 @@ void info2_AreaTrigger0(Obj *obj) {
                 }
             }
         }
-        D_8007C5D4[obj->subtype](obj);
+        g_InfoObjHandlers[obj->subtype](obj);
         break;
     case 2:
         Area_ApplyTransition(obj);
@@ -110,7 +110,7 @@ void info2_AreaTrigger1(Obj *obj) {
         } else if (y < 0x50) {
             Event_TryStart((u8 *)obj, 1, 1);
         }
-        D_8007C5D4[obj->subtype](obj);
+        g_InfoObjHandlers[obj->subtype](obj);
         break;
     case 2:
         Area_ApplyTransition(obj);
@@ -141,7 +141,7 @@ void info2_AreaTrigger2(Obj *obj) {
                 Event_TryStart((u8 *)obj, 1, 1);
             }
         }
-        D_8007C5D4[obj->subtype](obj);
+        g_InfoObjHandlers[obj->subtype](obj);
         break;
     case 2:
         Area_ApplyTransition(obj);
@@ -176,7 +176,7 @@ void info2_AreaTrigger3(Obj *obj) {
                 Event_TryStart((u8 *)obj, 1, 1);
             }
         }
-        D_8007C5D4[obj->subtype](obj);
+        g_InfoObjHandlers[obj->subtype](obj);
         break;
     case 2:
         Area_ApplyTransition(obj);
@@ -209,7 +209,7 @@ void info2_AreaTrigger4(Obj *obj) {
                 Event_TryStart((u8 *)obj, 1, 1);
             }
         }
-        D_8007C5D4[obj->subtype](obj);
+        g_InfoObjHandlers[obj->subtype](obj);
         break;
     case 2:
         Area_ApplyTransition(obj);
@@ -250,7 +250,7 @@ void info2_AreaNpcSelect(Obj *obj) {
             }
             break;
         }
-        D_8007C5D4[obj->subtype](obj);
+        g_InfoObjHandlers[obj->subtype](obj);
         break;
     }
     case 2:
@@ -520,7 +520,7 @@ void info2_PlayerInitFromMode(Obj *obj) {
         *(s16 *)((u8 *)obj + 0x1E) = 0;
         ((ObjViewC2 *)&g_Player)->unkC2 = g_EquippedPants;
         g_Player.clut = g_PlayerClutTable[g_PlayerOutfit][0];
-        ((ObjViewC2 *)&g_Player)->unkC4 = D_8007D5BE[g_EquippedPants][0];
+        ((ObjViewC2 *)&g_Player)->unkC4 = g_PantsClutTable[g_EquippedPants][0];
         p = g_PlayerWork;
         *(u16 *)(p + 0x28) = 0xFFFF;
         *(u16 *)(p + 0x2A) = 0xFFFF;
@@ -1670,7 +1670,7 @@ void info2_PlayerDispatchMode(Obj *obj) {
 
 void Pad_AnalogToButtons(void);
 extern u16 sp_PadPrev;
-extern u8 D_8009EB58[];
+extern u8 g_RawPadBuf[];
 
 /* Player task: save the pad state, apply the fallback preset for variants
    1 and 2, reset an out-of-range g_PlayerControlMode, run the state (0 = setup,
@@ -1707,7 +1707,7 @@ void info2_PlayerTask(Obj *obj) {
         }
     }
 #ifndef VERSION_JP
-    if (D_8009EB58[0] == 0 && D_8009C978 == 7) {
+    if (g_RawPadBuf[0] == 0 && g_DualShockPads == 7) {
         Pad_AnalogToButtons();
     }
 #endif

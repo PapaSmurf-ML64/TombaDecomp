@@ -1295,7 +1295,7 @@ void Area_InitObjects(u8 *obj) {
             u32 *table = sp_AreaResTable;
             u32 first = D_1F800370;
             u32 second = D_1F800374;
-            u16 key = D_8007B294[1];
+            u16 key = g_StageAreaCounts[1];
             u32 last;
 
             table[0] = first;
@@ -1352,7 +1352,7 @@ void Area_InitObjects(u8 *obj) {
     }
 }
 
-extern u8 D_800B0B88[45][0xD4];
+extern u8 g_PoolD4b[45][0xD4];
 
 /* Mark active objects in the three pools for removal when the depth check passes. */
 void Pool_CullByDepth(u8 *source) {
@@ -1369,7 +1369,7 @@ void Pool_CullByDepth(u8 *source) {
     }
 
     for (i = 0; i < 45; i++) {
-        p = (u8 *)D_800B0B88 + i * 0xD4;
+        p = (u8 *)g_PoolD4b + i * 0xD4;
         if (p[0] && !(p[0x1C] & 0x80) && ((s8)source[0xE] + (s8)source[0xF] + (s8)p[0x1D]) != 0) {
             p[0] = 2;
             p[4] = 3;
@@ -1385,7 +1385,7 @@ void Pool_CullByDepth(u8 *source) {
     }
 }
 
-/* Probably (re)spawns the stage's placed objects: first the area list D_8007F0C8[stage][area & 7] unconditionally, then the shared list (index D_8007B294[stage], max 15) for entries whose area byte matches (or is ~area) and whose flag (+0xF >> 2) is not yet set. */
+/* Probably (re)spawns the stage's placed objects: first the area list D_8007F0C8[stage][area & 7] unconditionally, then the shared list (index g_StageAreaCounts[stage], max 15) for entries whose area byte matches (or is ~area) and whose flag (+0xF >> 2) is not yet set. */
 void Stage_RespawnPlacedObjects(u8 *unused) {
     u8 ***t = D_8007F0C8[g_Stage];
     u8 *p;
@@ -1394,8 +1394,8 @@ void Stage_RespawnPlacedObjects(u8 *unused) {
     for (p = *t[g_Area & 7]; p[2] < 0xFF; p += 0x10) {
         Obj_AllocPlaced(p, -1);
     }
-    k = D_8007B294[g_Stage];
-    if (D_8007B294[g_Stage] >= 0x10) {
+    k = g_StageAreaCounts[g_Stage];
+    if (g_StageAreaCounts[g_Stage] >= 0x10) {
         k = 0xF;
     }
     for (p = *t[k]; p[2] < 0xFF; p += 0x10) {
@@ -1423,8 +1423,8 @@ void Stage_SpawnPrevAndSharedObjects(Obj *obj) {
                 Obj_AllocPlaced(entry, -1);
             }
         }
-        shared = D_8007B294[g_Stage];
-        if (D_8007B294[g_Stage] >= 0x10) {
+        shared = g_StageAreaCounts[g_Stage];
+        if (g_StageAreaCounts[g_Stage] >= 0x10) {
             shared = 0xF;
         }
         for (entry = *entries[shared]; entry[2] < 0xFF; entry += 0x10) {
@@ -1450,8 +1450,8 @@ void Stage_SpawnCurrentAreaObjects(u8 *obj) {
             Obj_AllocPlaced(entry, -1);
         }
     }
-    shared = D_8007B294[g_Stage];
-    if (D_8007B294[g_Stage] >= 0x10) {
+    shared = g_StageAreaCounts[g_Stage];
+    if (g_StageAreaCounts[g_Stage] >= 0x10) {
         shared = 0xF;
     }
     for (entry = *entries[shared]; entry[2] < 0xFF; entry += 0x10) {
@@ -1469,8 +1469,8 @@ void Stage_SpawnCurrentAreaObjects(u8 *obj) {
                 Obj_AllocPlaced(entry, -1);
             }
         }
-        shared = D_8007B294[g_Stage];
-        if (D_8007B294[g_Stage] >= 0x10) {
+        shared = g_StageAreaCounts[g_Stage];
+        if (g_StageAreaCounts[g_Stage] >= 0x10) {
             shared = 0xF;
         }
         for (entry = *entries[shared]; entry[2] < 0xFF; entry += 0x10) {
@@ -1651,7 +1651,7 @@ void Stage_TransitionParams(Obj *obj) {
             stage = g_GameState.stage;
             *fade = 1;
         } while (0);
-        D_8009BCDE = 0;
+        g_ScreenFadeAlpha = 0;
         p = D_8007F938[stage];
         if (stage == 4 && (g_GameState.unk98B & 8)) {
             p = D_8007F968;
@@ -1675,8 +1675,8 @@ void Stage_TransitionParams(Obj *obj) {
         break;
     case 1:
         g_GameState.unk3D = 2;
-        D_8009BCDE += 8;
-        if (!D_8009BCDE) {
+        g_ScreenFadeAlpha += 8;
+        if (!g_ScreenFadeAlpha) {
 #ifndef VERSION_JP
             if (sp_ScreenFlashFlag == 1) {
                 sp_ScreenFlashFlag = 0;
@@ -1693,8 +1693,8 @@ void Stage_TransitionParams(Obj *obj) {
         break;
     case 3:
         g_GameState.unk3D = 2;
-        D_8009BCDE -= 8;
-        if (!D_8009BCDE) {
+        g_ScreenFadeAlpha -= 8;
+        if (!g_ScreenFadeAlpha) {
             g_GameState.unk3D = 1;
             obj->state++;
             g_BgColorR0 = 0;
@@ -1737,8 +1737,8 @@ void Stage_RespawnPlacedObjects2(void) {
     for (p = *t[g_Area & 7]; p[2] < 0xFF; p += 0x10) {
         Obj_AllocPlaced(p, -1);
     }
-    k = D_8007B294[g_Stage];
-    if (D_8007B294[g_Stage] >= 0x10) {
+    k = g_StageAreaCounts[g_Stage];
+    if (g_StageAreaCounts[g_Stage] >= 0x10) {
         k = 0xF;
     }
     for (p = *t[k]; p[2] < 0xFF; p += 0x10) {

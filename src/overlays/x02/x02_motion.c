@@ -10,7 +10,7 @@ typedef struct {
 
 extern X02Command *D_8011BC10[];
 extern void *D_8011EBF4, *D_8011EBF8[], *D_8011EBFC, *D_8011EC00;
-extern u8 D_800771FC[], D_8009C19C;
+extern u8 g_MoveTableBounceA[], D_8009C19C;
 
 /* Run the area command list for movement, dialogue, fades and health recovery. */
 void x02_CommandList(Obj *obj) {
@@ -48,7 +48,7 @@ void x02_CommandList(Obj *obj) {
         obj->drawMode = 0;
         obj->depth = 0;
         obj->dirFlags = 0;
-        obj->moveTable = D_800771FC;
+        obj->moveTable = g_MoveTableBounceA;
         obj->timer = 0;
         obj->substate = 0;
         obj->state++;
@@ -207,7 +207,7 @@ void x02_CommandList(Obj *obj) {
             obj->unkB6 = *(volatile u16 *)&obj->unkB6 + 1;
             break;
         case 16:
-            D_800A544A = 0;
+            g_PlayerMoveSpeed = 0;
             g_PlayerState = 1;
             g_PlayerSubstate = 0;
             g_PlayerSubstate2 = 0;
@@ -225,7 +225,7 @@ void x02_CommandList(Obj *obj) {
                 obj->dirFlags = 0;
                 obj->anim = D_8011EBF8[0];
                 Anim_ReloadCountdown(obj);
-                obj->moveTable = D_800771FC;
+                obj->moveTable = g_MoveTableBounceA;
                 obj->substate++;
                 /* fall through */
             case 1:
@@ -258,7 +258,7 @@ void x02_CommandList(Obj *obj) {
                 obj->dirFlags = 1;
                 obj->anim = D_8011EBF8[0];
                 Anim_ReloadCountdown(obj);
-                obj->moveTable = D_800771FC;
+                obj->moveTable = g_MoveTableBounceA;
                 obj->unkB8 = 1;
                 obj->substate++;
                 /* fall through */
@@ -299,7 +299,7 @@ void x02_CommandList(Obj *obj) {
         case 21: {
             s32 health = g_GameState.healthMax;
             g_PlayerHealth = health;
-            D_800A5432 = health;
+            g_PlayerPrevHealth = health;
             g_GameState.unk38 = health;
             Sound_PlayGetChannel(10);
             obj->unkB6++;

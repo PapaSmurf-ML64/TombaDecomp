@@ -105,7 +105,7 @@ to `unk76` and `unk78`.
 The active state of `x02_ManageProgObjSpawnUpdate` calls `x02_LockPlayerCtrlProgEvent`.
 The event starts when `g_GameplayActive` is nonzero, `D_8009C133`
 is between 1 and 254, and the unsigned value of
-`g_GameState.unk34` is at least `D_8009BCF4`. It sets the
+`g_GameState.unk34` is at least `g_NextVitalityAP`. It sets the
 interaction flags and puts the player in state 5.
 
 The next update loads a 200-update timer and plays cue `0x27`.

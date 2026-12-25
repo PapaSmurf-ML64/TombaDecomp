@@ -1,7 +1,7 @@
 #include "common.h"
 #include "gte_macros.h"
 
-extern s16 D_800B0778;
+extern s16 g_HudFlashTimer;
 extern u8 D_1F8001BA;
 void Task_SaveSubstatesAndTransition(s32);
 extern s32 D_80012354[];
@@ -14,7 +14,7 @@ typedef struct {
     u8 pad6[2];
     s32 *tbl;   /* per-variant anim data */
 } AnimSetA;
-extern AnimSetA D_8007D2E8[];
+extern AnimSetA g_EffectAnimSets[];
 typedef struct { s32 x, y, z; } Vec3A;
 extern u8 *g_CurrentEffect;
 extern s32 sp_EffectTexSlot;
@@ -631,21 +631,21 @@ void Effect_SpawnBurstEmitter(u8 var, s32 x, s32 y, s32 z) {
     }
 }
 
-/* Object init from D_8007D2E8[type] (type 9 uses entry 0): sets +0x1E, the texture data and anim pointer, then common sprite flags; advances state +4. */
+/* Object init from g_EffectAnimSets[type] (type 9 uses entry 0): sets +0x1E, the texture data and anim pointer, then common sprite flags; advances state +4. */
 void Effect_InitFromTable7D2E8(Obj *o) {
 #ifdef VERSION_JP
-    o->tpage = D_8007D2E8[o->subtype].unk0;
-    o->model = sp_TexSlots[D_8007D2E8[o->subtype].unk4];
-    o->anim = (void *)D_8007D2E8[o->subtype].tbl[o->variant];
+    o->tpage = g_EffectAnimSets[o->subtype].unk0;
+    o->model = sp_TexSlots[g_EffectAnimSets[o->subtype].unk4];
+    o->anim = (void *)g_EffectAnimSets[o->subtype].tbl[o->variant];
 #else
     if (o->subtype != 9) {
-        o->tpage = D_8007D2E8[o->subtype].unk0;
-        o->model = sp_TexSlots[D_8007D2E8[o->subtype].unk4];
-        o->anim = (void *)D_8007D2E8[o->subtype].tbl[o->variant];
+        o->tpage = g_EffectAnimSets[o->subtype].unk0;
+        o->model = sp_TexSlots[g_EffectAnimSets[o->subtype].unk4];
+        o->anim = (void *)g_EffectAnimSets[o->subtype].tbl[o->variant];
     } else {
-        o->tpage = D_8007D2E8[0].unk0;
-        o->model = sp_TexSlots[D_8007D2E8[0].unk4];
-        o->anim = (void *)D_8007D2E8[0].tbl[0];
+        o->tpage = g_EffectAnimSets[0].unk0;
+        o->model = sp_TexSlots[g_EffectAnimSets[0].unk4];
+        o->anim = (void *)g_EffectAnimSets[0].tbl[0];
     }
 #endif
     Anim_ReloadCountdown(o);
@@ -662,7 +662,7 @@ void Effect_InitFromTable7D2E8(Obj *o) {
 void Effect_StepFromTable7D2F0(Obj *o) {
     switch (o->substate2) {
     case 0:
-        o->anim = (void *)D_8007D2E8[o->subtype].tbl[o->variant];
+        o->anim = (void *)g_EffectAnimSets[o->subtype].tbl[o->variant];
         Anim_ReloadCountdown(o);
         o->inView = g_Player.inView;
         o->depth = g_Player.depth - 1;
@@ -698,7 +698,7 @@ void Effect_FollowPlayerFade(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        obj->anim = (void *)D_8007D2E8[obj->subtype].tbl[obj->variant];
+        obj->anim = (void *)g_EffectAnimSets[obj->subtype].tbl[obj->variant];
         Anim_ReloadCountdown(obj);
         obj->timer = 180;
         obj->substate2++;
@@ -770,7 +770,7 @@ void Effect_FollowPlayerFade60(Obj *o) {
     s16 v2;
     switch (o->substate2) {
     case 0:
-        o->anim = (void *)D_8007D2E8[0].tbl[0];
+        o->anim = (void *)g_EffectAnimSets[0].tbl[0];
         Anim_ReloadCountdown(o);
         o->timer = 0x3C;
         o->substate2++;

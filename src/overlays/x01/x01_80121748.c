@@ -776,7 +776,7 @@ void x01_CheckLaunchInputReturnMove(Obj *obj) {
             obj->substate2 = 0;
         }
         if (obj->unkBE) {
-            obj->moveTable = D_80077214;
+            obj->moveTable = g_MoveTableBounceB;
 #ifndef VERSION_JP
             obj->substate = 30;
 #endif
@@ -3129,7 +3129,7 @@ void x01_TrackGroundTimerExpiresTurn(Obj *obj) {
             obj->timer = 384;
         }
         /* Keep the pointer store ahead of the state increment. */
-        *(void **)((u8 *)obj + 0x28) = D_80077208;
+        *(void **)((u8 *)obj + 0x28) = g_MoveTableBounceD;
         *(s16 *)&obj->actionId = 16;
         obj->substate2++;
         obj->anim = D_8013F028;
@@ -3225,9 +3225,9 @@ void x01_FollowGroundWallGapTimeout(Obj *obj) {
     case 0:
         obj->groundState = 0;
         if (D_8013BB00[Rand() & 15]) {
-            obj->moveTable = D_80077208;
+            obj->moveTable = g_MoveTableBounceD;
         } else {
-            obj->moveTable = D_80077214;
+            obj->moveTable = g_MoveTableBounceB;
         }
         if (D_8013BB10[Rand() & 7]) {
             obj->timer = 300;

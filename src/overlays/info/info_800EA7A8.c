@@ -22,7 +22,7 @@ extern u16 D_800A39DC;
 extern u32 *D_800A39E4;
 
 /* Copy one map texture layer into buf, starting at the map cell
-   D_800B0680[n] (n = 0, 8, 0x60, 0x64, 0x68 for layers 0 to 4): layer 0 is
+   g_ObjList3Buf[n] (n = 0, 8, 0x60, 0x64, 0x68 for layers 0 to 4): layer 0 is
    256 rows of 64 words, layer 1 is 256 rows of 32 words, layers 2 to 4 are
    64 rows of 32 words (32 rows on EU0). Cells are 8 words wide and 32 rows
    high in an image that is w4 cells wide. */
@@ -78,7 +78,7 @@ void info_MapCopyLayer(u8 layer, u32 *buf) {
     }
 #ifdef VERSION_EU
     {
-        u32 tile = ((u16 *)D_800B0680)[cell];
+        u32 tile = ((u16 *)g_ObjList3Buf)[cell];
         u32 w4 = D_800A39DC;
         u32 q = tile / w4;
         u32 r = tile % w4;
@@ -110,7 +110,7 @@ void info_MapCopyLayer(u8 layer, u32 *buf) {
         break;
     }
 #else
-    cell = ((u16 *)D_800B0680)[cell];
+    cell = ((u16 *)g_ObjList3Buf)[cell];
     src = D_800A39E4;
     stride = D_800A39DC * 8;
     i = ((cell / D_800A39DC) << 5) * stride + (cell % D_800A39DC) * 8;
@@ -246,7 +246,7 @@ void info_MapBuildGrid(Obj *obj) {
 #else
         cell = start + (y + row) * g_MapView.w4;
 #endif
-        tiles = (s16 *)D_800B0680;
+        tiles = (s16 *)g_ObjList3Buf;
         tiles[out++] = cell;
         tiles[out++] = cell + 1;
         tiles[out++] = cell + 2;
@@ -436,7 +436,7 @@ void info_CheckPlayerContacts(void) {
 
         D_800A5404 = *bounds++;
         D_800A5406 = *bounds++;
-        D_800A5408 = *bounds++;
+        g_PlayerBoxHalfH = *bounds++;
         D_800A540A = *bounds;
         if (g_EventLocked == 0) {
             s32 state = player->active;

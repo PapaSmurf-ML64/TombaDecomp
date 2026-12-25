@@ -47,7 +47,7 @@ void Player_DrawSprite(void *);
 void info_DrawRotatedPortraitParts(void *);
 void info2_DrawRotatedPortraitParts(void *);
 void info3_DrawRotatedPortraitParts(void *);
-extern s16 D_800B0778;
+extern s16 g_HudFlashTimer;
 void Hud_Draw(u8 *);
 extern s16 sp_ObjList5SavedCount, sp_ObjList5Count;
 extern void **sp_ObjList5, **sp_ObjList5Saved, **sp_ObjList4, **sp_ObjList7, **sp_ObjList7Saved;
@@ -284,7 +284,7 @@ void Render_DispatchObjects(void *p) {
             Render_DrawProjectedQuad(obj);
             break;
         case 5:
-            switch (D_800A539A) {
+            switch (g_PlayerType) {
             case 1:
                 info_DrawSpriteParts(obj);
                 break;
@@ -378,11 +378,11 @@ void Render_Frame(void) {
         Gfx_DrawScreenFade(255);
         break;
     case 2:
-        Gfx_DrawScreenFade(255 - D_8009BCDE);
+        Gfx_DrawScreenFade(255 - g_ScreenFadeAlpha);
         break;
     case 3:
     case 16:
-        Gfx_DrawScreenFade(D_8009BCDE);
+        Gfx_DrawScreenFade(g_ScreenFadeAlpha);
         break;
     }
 #ifdef VERSION_JP
@@ -400,7 +400,7 @@ void Render_Frame(void) {
 void Player_RenderDispatch(void) {
     u8 *p = (u8 *)&g_Player;
     if (g_PlayerInView != 0) {
-        switch (D_800A539A) {
+        switch (g_PlayerType) {
         case 0:
             Player_DrawSprite(p);
             break;
@@ -653,7 +653,7 @@ typedef struct {
     s16 angle[2];
 } TrailQuads;
 
-extern u8 D_800A5435;
+extern u8 g_PlayerWallFlags;
 extern s16 D_800A5448;
 extern s16 D_8007EB7C;
 extern s16 D_8007EB80;
@@ -733,7 +733,7 @@ void Weapon_DrawWithTrail(Obj *obj) {
         register s16 sel asm("a0");
         s32 sw;
 
-        if (D_800A5435) {
+        if (g_PlayerWallFlags) {
             register u8 tmp asm("v0") = g_PlayerWork[7];
             sel = (s8)tmp;
         } else {
@@ -2454,7 +2454,7 @@ void DrawQueue_FlushList21C(void) {
             obj = *queue++;
             count--;
             if (obj->drawMode == 13) {
-                switch (D_800A539A) {
+                switch (g_PlayerType) {
                 case 0:
                     Render_DrawShadedMultipartSprites(obj);
                     break;
@@ -2480,7 +2480,7 @@ void DrawQueue_FlushList21C(void) {
             sp_ObjList2Count--;
             if (obj->inView) {
                 if (obj->drawMode == 13) {
-                    switch (D_800A539A) {
+                    switch (g_PlayerType) {
                     case 0:
                         Render_DrawShadedMultipartSprites(obj);
                         break;
@@ -2563,7 +2563,7 @@ void DrawQueue_FlushSpriteList(void) {
                 Render_DrawObjWindow((u8 *)obj);
                 break;
             case 13:
-                switch (D_800A539A) {
+                switch (g_PlayerType) {
                 case 0:
                     Render_DrawShadedMultipartSprites(obj);
                     break;
@@ -2650,7 +2650,7 @@ void DrawQueue_FlushSpriteList(void) {
                     Render_DrawObjWindow((u8 *)obj);
                     break;
                 case 13:
-                    switch (D_800A539A) {
+                    switch (g_PlayerType) {
                     case 0:
                         Render_DrawShadedMultipartSprites(obj);
                         break;
@@ -4030,7 +4030,7 @@ void DrawQueue_SaveOrReplay(void) {
                 Render_DrawSpritePartsMode(obj);
                 break;
             case 3:
-                if (D_800A539A & 2) {
+                if (g_PlayerType & 2) {
                     info2_MapMarker(obj);
                 } else {
                     info_MapMarker(obj);
@@ -4063,7 +4063,7 @@ void DrawQueue_SaveOrReplay(void) {
                 Render_DrawSpritePartsMode(obj);
                 break;
             case 3:
-                if (D_800A539A & 2) {
+                if (g_PlayerType & 2) {
                     info2_MapMarker(obj);
                 } else {
                     info_MapMarker(obj);
@@ -4197,17 +4197,17 @@ void Render_DrawSpritePartsMode(Obj *obj) {
 #endif
 }
 
-/* Probably a timer/trigger check: unless g_PlayerControlMode==3, arm D_800B0778 to 120 and call Hud_Draw when it reaches 0 and bit0 of D_800B0770 is set. */
+/* Probably a timer/trigger check: unless g_PlayerControlMode==3, arm g_HudFlashTimer to 120 and call Hud_Draw when it reaches 0 and bit0 of g_HudState is set. */
 void Hud_UpdateVisibilityTimer(void) {
-    u8 *p = D_800B0770;
+    u8 *p = g_HudState;
     if (g_PlayerControlMode != 3) {
         if (g_InputLocked != 0) {
-            D_800B0778 = 0x78;
+            g_HudFlashTimer = 0x78;
         }
 #ifdef VERSION_JP
-        if (D_800B0778 == 0 && *p) {
+        if (g_HudFlashTimer == 0 && *p) {
 #else
-        if (D_800B0778 == 0 && (*p & 1)) {
+        if (g_HudFlashTimer == 0 && (*p & 1)) {
 #endif
             Hud_Draw(p);
         }
@@ -4402,7 +4402,7 @@ void Hud_DrawItemSlot(void *obj, s32 slot, s32 px, s32 py, s32 flag) {
     TileRect rect;
 
     if (showIcon) {
-        Gfx_DrawTransSprtFrame(obj, (s16)(x + 8), y, *((HudDigits *)obj)->items[D_8009C100[slot] + 1]);
+        Gfx_DrawTransSprtFrame(obj, (s16)(x + 8), y, *((HudDigits *)obj)->items[g_GemLevels[slot] + 1]);
     }
     t = ((HudDigits *)obj)->sprites;
     t += *((HudDigits *)obj)->slotFrame;
@@ -4424,12 +4424,12 @@ void Hud_DrawItemSlot(void *obj, s32 slot, s32 px, s32 py, s32 flag) {
     rect.x = x + 19;
     rect.y = y + 2;
 #ifdef VERSION_JP
-    rect.w = D_8009C104[slot];
+    rect.w = g_GemExp[slot];
 #else
     if (!showIcon && g_InventoryCounts[D_8007EC70[slot]] && g_PlayerOutfit == D_8007EC78[slot]) {
-        rect.w = D_8009C104[3];
+        rect.w = g_GemExp[3];
     } else {
-        rect.w = D_8009C104[slot];
+        rect.w = g_GemExp[slot];
     }
 #endif
     rect.h = 4;

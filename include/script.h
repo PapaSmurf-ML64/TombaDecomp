@@ -52,7 +52,7 @@ typedef struct {
 extern ScriptHeader *sp_ScriptHeader;
 extern ScriptCtx *g_ScriptCtx;
 extern ScriptCtx g_MainScriptCtx;
-extern s32 D_8009CA04; /* Set to 1 or 2 when a stage-entry event starts. */
+extern s32 g_EntrySoundEvent; /* Set to 1 or 2 when a stage-entry event starts. */
 
 s32 Script_Attach(ScriptHeader *file, ScriptCtx *ctx);
 s32 Script_Start(ScriptCtx *ctx, s32 label);

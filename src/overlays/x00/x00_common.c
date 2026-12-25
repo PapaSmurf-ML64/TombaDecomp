@@ -311,7 +311,7 @@ void common_SteerHeldDirWithRot(Obj *o) {
     o->rot = (o->rotY + wave) & 0xFF;
 }
 
-/* Probably: animate, drift by D_8009BCAC/AE and x velocity 0x7C; on timer expiry finish. */
+/* Probably: animate, drift by g_WindVelX/AE and x velocity 0x7C; on timer expiry finish. */
 void common_AnimateWindDriftTimer(Obj *o) {
     Anim_Tick(o);
     o->xRef->w += g_GameState.windX << 7;
@@ -351,7 +351,7 @@ void common_ApplyGravityStep(Obj *o) {
     }
 }
 
-extern s16 D_8007D5D0[];
+extern s16 g_WeaponMaxActive[];
 
 /* Spawn another object while the type-specific count is below its limit. */
 void common_SpawnBelowTypeLimit(Obj *o, s32 mode) {
@@ -364,7 +364,7 @@ void common_SpawnBelowTypeLimit(Obj *o, s32 mode) {
     register s32 previous asm("a1") = count;
     Obj *child;
 
-    if ((count = count < D_8007D5D0[*type])) {
+    if ((count = count < g_WeaponMaxActive[*type])) {
         register s32 next asm("v0") = previous + 1;
         OBJ_ACTIVE_WEAPONS(o) = next;
         child = PoolEC_Alloc();
@@ -447,7 +447,7 @@ void common_SetHudAnimIfChanged(Obj *o, s32 id) {
 extern u8 D_80011440[];
 extern u8 D_80010C48[];
 
-/* Probably: pick idle animation; a windy variant in stage 3 when D_8009BCAC != 0. */
+/* Probably: pick idle animation; a windy variant in stage 3 when g_WindVelX != 0. */
 void common_SelectIdleAnim(Obj *o) {
     if (g_GameState.stage == 3 && g_GameState.windX != 0) {
         o->anim = D_80011440;
@@ -494,7 +494,7 @@ void common_TiltFrameRestoreIdle(Obj *o) {
                 o->rot = (256 - o->rot) & 255;
             o->rot = (o->rot + 4) & 255;
             if (o->rot > 64) {
-                if (g_Stage == 3 && D_8009BCAC) {
+                if (g_Stage == 3 && g_WindVelX) {
                     o->anim = D_80011440;
                     Anim_ReloadCountdown(o);
                 } else {
@@ -508,7 +508,7 @@ void common_TiltFrameRestoreIdle(Obj *o) {
                 o->rot = (256 - o->rot) & 255;
             o->rot = (o->rot - 4) & 255;
             if (o->rot < 192) {
-                if (g_Stage == 3 && D_8009BCAC) {
+                if (g_Stage == 3 && g_WindVelX) {
                     o->anim = D_80011440;
                     Anim_ReloadCountdown(o);
                 } else {
@@ -1482,7 +1482,7 @@ void common_PlayerAreaInit(Obj *o) {
         }
         g_Player.unkC2 = g_GameState.unk97B;
         g_Player.clut = g_PlayerClutTable[g_GameState.unk58][0];
-        g_Player.unkC4 = D_8007D5BE[g_GameState.unk97B][0];
+        g_Player.unkC4 = g_PantsClutTable[g_GameState.unk97B][0];
         o->unk9A = g_GameState.unk38;
         o->health = g_GameState.unk38;
         o->model = sp_TexSlots[0];
@@ -2136,9 +2136,9 @@ void common_PlayerStandingUpdate(Obj *o) {
                 Obj_SetVelocityFromAngle2(o, *(s16 *)&o->unkB6, o->moveSpeed);
                 actor = o;
                 do {
-                    o->xRef->w += D_8009BCAC * 256;
+                    o->xRef->w += g_WindVelX * 256;
                 } while (0);
-                o->y.w += D_8009BCAE * 256;
+                o->y.w += g_WindVelY * 256;
                 Obj_ApplyVelocity(actor);
             }
             break;
@@ -2350,9 +2350,9 @@ void common_PlayerRunAndWallUpdate(Obj *o) {
             Obj_SetVelocityFromAngle2(o, *(s16 *)&o->unkB6, o->moveSpeed);
             actor = o;
             do {
-                o->xRef->w += D_8009BCAC * 256;
+                o->xRef->w += g_WindVelX * 256;
             } while (0);
-            o->y.w += D_8009BCAE * 256;
+            o->y.w += g_WindVelY * 256;
             Obj_ApplyVelocity(actor);
             if (!o->ledgeFall) {
                 if (o->subtype) {
@@ -2417,7 +2417,7 @@ void common_PlayerRunAndWallUpdate(Obj *o) {
                 break;
             }
 #ifndef VERSION_JP
-            if (D_8009C978 == 7) {
+            if (g_DualShockPads == 7) {
                 if ((!(o->dirFlags & 3) && (o->padD4[1] == 3 || o->padD4[2] == 3 ||
                      o->padD4[3] == 3 || o->padBF[0] == 3)) ||
                     ((o->dirFlags & 3) == 1 && (o->padD4[1] == 2 || o->padD4[2] == 2 ||
@@ -2684,7 +2684,7 @@ void common_StartAnim4WithTrail(Obj *o) {
 void common_PlayerWindDriftUpdate(Obj *o) {
     /* Keep the call argument in a0 while applying the two drift components. */
     register Obj *actor asm("a0");
-    if (g_Stage == 3 && D_8009BCAC != 0) {
+    if (g_Stage == 3 && g_WindVelX != 0) {
         *(u16 *)(g_PlayerWork + 0x2C) = 0x35;
         if (*(u16 *)(g_PlayerWork + 0x2E) != 0x35) {
             *(u16 *)(g_PlayerWork + 0x2C) = 0x35;
@@ -2699,9 +2699,9 @@ void common_PlayerWindDriftUpdate(Obj *o) {
     Anim_Tick(o);
     actor = o;
     do {
-        o->xRef->w += D_8009BCAC * 128;
+        o->xRef->w += g_WindVelX * 128;
     } while (0);
-    o->y.w += D_8009BCAE * 128;
+    o->y.w += g_WindVelY * 128;
     common_SetHorizSpeedFromPad(actor);
     o->xRef->w += o->velX2 * 256;
     if (--o->timer <= 0) {
@@ -2856,9 +2856,9 @@ void common_PlayerAirborneUpdateA(Obj *o) {
     move:
         actor = o;
         do {
-            o->xRef->w += D_8009BCAC * 256;
+            o->xRef->w += g_WindVelX * 256;
         } while (0);
-        o->y.w += D_8009BCAE * 256;
+        o->y.w += g_WindVelY * 256;
         Anim_Tick(actor);
         if (o->unkA7) {
             s16 x = o->x.h.i;
@@ -2925,9 +2925,9 @@ void common_PlayerAirborneUpdateA(Obj *o) {
     case 3:
         actor = o;
         do {
-            o->xRef->w += D_8009BCAC * 256;
+            o->xRef->w += g_WindVelX * 256;
         } while (0);
-        o->y.w += D_8009BCAE * 256;
+        o->y.w += g_WindVelY * 256;
         Anim_Tick(actor);
         if (o->padC8[1])
             common_PlayerWindDriftUpdate(o);
@@ -3245,7 +3245,7 @@ void common_PlayerAirborneUpdateB(Obj *o) {
             break;
         }
         o->actionId = 0;
-        if (OBJ_ACTIVE_WEAPONS(o) < D_8007D5D0[g_EquippedWeapon]) {
+        if (OBJ_ACTIVE_WEAPONS(o) < g_WeaponMaxActive[g_EquippedWeapon]) {
             OBJ_ACTIVE_WEAPONS(o)++;
             child = PoolEC_Alloc();
             if (child) {
@@ -3291,9 +3291,9 @@ void common_PlayerAirborneUpdateB(Obj *o) {
     move:
         actor = o;
         do {
-            o->xRef->w += D_8009BCAC * 256;
+            o->xRef->w += g_WindVelX * 256;
         } while (0);
-        o->y.w += D_8009BCAE * 256;
+        o->y.w += g_WindVelY * 256;
         common_SlowHorizGroupThresholds(actor);
         common_AdjustHorizAirSpeed(o);
         o->xRef->w += o->velX2 * 256;
@@ -3374,9 +3374,9 @@ void common_PlayerAirborneUpdateB(Obj *o) {
     case 3:
         actor = o;
         do {
-            o->xRef->w += D_8009BCAC * 256;
+            o->xRef->w += g_WindVelX * 256;
         } while (0);
-        o->y.w += D_8009BCAE * 256;
+        o->y.w += g_WindVelY * 256;
         common_SlowHorizGroupThresholds(actor);
         o->rot = 0;
         g_PlayerWork[8] = 1;
@@ -3384,9 +3384,9 @@ void common_PlayerAirborneUpdateB(Obj *o) {
             Anim_Tick(o);
             actor = o;
             do {
-                o->xRef->w += D_8009BCAC * 128;
+                o->xRef->w += g_WindVelX * 128;
             } while (0);
-            o->y.w += D_8009BCAE * 128;
+            o->y.w += g_WindVelY * 128;
             common_SetHorizSpeedFromPad(actor);
             o->xRef->w += o->velX2 * 256;
             if (--o->timer <= 0) {
@@ -3723,7 +3723,7 @@ void common_PlayerHeldDirAction(Obj *o) {
         }
         Anim_Step(o, 0);
         o->substate2 = 1;
-        if (OBJ_ACTIVE_WEAPONS(o) < D_8007D5D0[g_EquippedWeapon]) {
+        if (OBJ_ACTIVE_WEAPONS(o) < g_WeaponMaxActive[g_EquippedWeapon]) {
             OBJ_ACTIVE_WEAPONS(o)++;
             child = PoolEC_Alloc();
             if (child) {
@@ -3755,9 +3755,9 @@ void common_PlayerHeldDirAction(Obj *o) {
         Obj_SetVelocityFromAngle2(o, *(s16 *)&o->unkB6, o->moveSpeed);
         actor = o;
         do {
-            o->xRef->w += D_8009BCAC * 256;
+            o->xRef->w += g_WindVelX * 256;
         } while (0);
-        o->y.w += D_8009BCAE * 256;
+        o->y.w += g_WindVelY * 256;
         Obj_ApplyVelocity(actor);
         common_ApplyGroupJumpGravity(o);
         Obj_ApplyVelY2(o);
@@ -3856,9 +3856,9 @@ void common_PlayerHeldDirAction(Obj *o) {
         common_ApplyGroupJumpGravity(o);
         actor = o;
         do {
-            o->xRef->w += D_8009BCAC * 256;
+            o->xRef->w += g_WindVelX * 256;
         } while (0);
-        o->y.w += D_8009BCAE * 256;
+        o->y.w += g_WindVelY * 256;
         Obj_ApplyVelocity(actor);
         Obj_ApplyVelY2(o);
         Anim_Tick(o);
@@ -7598,7 +7598,7 @@ void common_PlayerKnockbackAirSpin(Obj *o) {
 
     switch (o->substate3) {
     case 0:
-        o->moveTable = D_80077214;
+        o->moveTable = g_MoveTableBounceB;
 #ifdef VERSION_JP
         o->rot = 0;
         o->timer = 25;
@@ -8278,7 +8278,7 @@ void common_PlayerDamageKnockback(Obj *o) {
         Anim_Tick(o);
         if (!o->hitFlag && !(o->dirFlags & 2))
             Obj_MoveXByTable(o, o->dirFlags ^ 1);
-        o->xRef->w += D_8009BCAC * 256;
+        o->xRef->w += g_WindVelX * 256;
         o->y.w += g_GameState.windY * 256;
         o->velY2 += 64;
         o->y.w += o->velY2 * 256;
@@ -8314,7 +8314,7 @@ void common_PlayerDamageKnockback(Obj *o) {
         Anim_Tick(o);
         if (!o->hitFlag && !(o->dirFlags & 2))
             Obj_MoveXByTable(o, o->dirFlags ^ 1);
-        o->xRef->w += D_8009BCAC * 256;
+        o->xRef->w += g_WindVelX * 256;
         o->y.w += g_GameState.windY * 256;
         o->y.w += o->velY2 * 256;
         o->velY2 += 64;
@@ -8407,7 +8407,7 @@ void common_PlayerDamageKnockback(Obj *o) {
         Anim_Tick(o);
         if (!o->hitFlag && !(o->dirFlags & 2))
             Obj_MoveXByTable(o, o->dirFlags ^ 1);
-        o->xRef->w += D_8009BCAC * 256;
+        o->xRef->w += g_WindVelX * 256;
         o->y.w += g_GameState.windY * 256;
         o->velY2 += 64;
         o->y.w += o->velY2 * 256;
@@ -8465,7 +8465,7 @@ void common_PlayerDamageKnockback(Obj *o) {
         Anim_Tick(o);
         if (!o->hitFlag && !(o->dirFlags & 2))
             Obj_MoveXByTable(o, o->dirFlags ^ 1);
-        o->xRef->w += D_8009BCAC * 256;
+        o->xRef->w += g_WindVelX * 256;
         o->y.w += g_GameState.windY * 256;
         o->y.w += o->velY2 * 256;
         o->velY2 += 64;
@@ -9276,19 +9276,19 @@ void common_ApplyStageHeightDrift(Obj *o) {
         }
     drift:
         if (above) {
-            D_8009BCAC = 0;
-            D_8009BCAE = 0;
+            g_WindVelX = 0;
+            g_WindVelY = 0;
         } else {
-            D_8009BCAC = 0;
-            D_8009BCAE = -64;
+            g_WindVelX = 0;
+            g_WindVelY = -64;
         }
         break;
     case 14:
         if (g_Area != 2)
             return;
         o->y.h.i = -228;
-        D_8009BCAC = 0;
-        D_8009BCAE = -64;
+        g_WindVelX = 0;
+        g_WindVelY = -64;
         return;
     default:
         return;
@@ -9591,8 +9591,8 @@ void common_SelectStageRecoveryPoint(Obj *o, s32 damage) {
         o->padCD[1] = 0;
 #endif
         o->substate2 = 0;
-        D_8009BCAC = 0;
-        D_8009BCAE = -64;
+        g_WindVelX = 0;
+        g_WindVelY = -64;
         o->pad9F[2] = 0;
         Sound_Play2(14, 127);
         return;
@@ -11127,7 +11127,7 @@ void common_PlayerMainStateMachine(Obj *o) {
         return;
     }
 #ifndef VERSION_JP
-    if (!D_8009EB58[0] && D_8009C978 == 7) {
+    if (!g_RawPadBuf[0] && g_DualShockPads == 7) {
         u8 d6, d5, bf;
         Pad_AnalogToButtons();
         d6 = o->padD4[2];
@@ -11142,7 +11142,7 @@ void common_PlayerMainStateMachine(Obj *o) {
     if (g_InputLocked) {
         g_PadHeld[0] = 0;
         sp_PadPressed = 0;
-        D_8009C9DC = 0;
+        g_PadHeldPrev = 0;
         sp_PadPrev = 0;
 #ifndef VERSION_JP
         *(s16 *)&o->padD4[8] = 0;
@@ -11397,9 +11397,9 @@ void common_PlayerState57Jp(Obj *o) {
     case 1:
         actor = o;
         do {
-            o->xRef->w += D_8009BCAC * 256;
+            o->xRef->w += g_WindVelX * 256;
         } while (0);
-        o->y.w += D_8009BCAE * 256;
+        o->y.w += g_WindVelY * 256;
         Anim_Tick(actor);
         g_PlayerWork[8] = 1;
         o->contactState = 0;
@@ -12768,9 +12768,9 @@ void common_CarryObjJumpRelease(Obj *o) {
         g_HeldObj->rot = o->rotY - 192;
         actor = o;
         do {
-            o->xRef->w += D_8009BCAC * 256;
+            o->xRef->w += g_WindVelX * 256;
         } while (0);
-        o->y.w += D_8009BCAE * 256;
+        o->y.w += g_WindVelY * 256;
         common_MoveVelX2AndFinish(actor);
         Anim_Tick(o);
         if (o->hitFlag || Coll_RecordFirstGroundSpan(o, o->xRef->h.i, (s16)(o->y.h.i + 48)) ||
@@ -13098,9 +13098,9 @@ void common_CarryReleaseCheckLand(Obj *o) {
         g_HeldObj->substate2 = 6;
         actor = o;
         do {
-            o->xRef->w += D_8009BCAC * 256;
+            o->xRef->w += g_WindVelX * 256;
         } while (0);
-        o->y.w += D_8009BCAE * 256;
+        o->y.w += g_WindVelY * 256;
         common_AdjustHorizAirSpeed(actor);
         if (g_HeldObj->type != 28)
             o->xRef->w += o->velX2 * 256;
@@ -13137,9 +13137,9 @@ void common_CarryReleaseCheckLand(Obj *o) {
         g_HeldObj->rot = o->rotY - 192;
         actor = o;
         do {
-            o->xRef->w += D_8009BCAC * 256;
+            o->xRef->w += g_WindVelX * 256;
         } while (0);
-        o->y.w += D_8009BCAE * 256;
+        o->y.w += g_WindVelY * 256;
         common_AdjustHorizAirSpeed(actor);
         if (g_HeldObj->type != 28)
             o->xRef->w += o->velX2 * 256;
@@ -13218,9 +13218,9 @@ void common_CarryReleaseCheckLand(Obj *o) {
     case 4:
         actor = o;
         do {
-            o->xRef->w += D_8009BCAC * 256;
+            o->xRef->w += g_WindVelX * 256;
         } while (0);
-        o->y.w += D_8009BCAE * 256;
+        o->y.w += g_WindVelY * 256;
         common_SetFacingFromPad(actor);
         common_MoveVelX2AndFinish(o);
         if (o->actionId == 2) {
@@ -13397,9 +13397,9 @@ void common_CarryDriftCheckFall(Obj *o) {
     case 1:
         actor = o;
         do {
-            o->xRef->w += D_8009BCAC << 8;
+            o->xRef->w += g_WindVelX << 8;
         } while (0);
-        o->y.w += D_8009BCAE << 8;
+        o->y.w += g_WindVelY << 8;
         common_MoveVelX2AndFinish(actor);
         Anim_Tick(o);
         /* Both paths finish the motion resets before checking input. */
@@ -13829,7 +13829,7 @@ void common_InitSlideSpeedClamp(Obj *o) {
     o->unkC6 = 0;
     OBJ_ACTIVE_WEAPONS(o) = 0;
     g_PlayerWork[0] = 0;
-    o->moveTable = D_8007722C;
+    o->moveTable = g_MoveTableBounceC;
     o->actionId = 0;
     o->brightness = 0;
     o->unkA4 = 0;
@@ -13938,7 +13938,7 @@ void common_SlideFallAndLandJump(Obj *o) {
         o->unkC6 = 0;
         OBJ_ACTIVE_WEAPONS(o) = 0;
         g_PlayerWork[0] = 0;
-        o->moveTable = D_8007722C;
+        o->moveTable = g_MoveTableBounceC;
         o->actionId = 0;
         o->brightness = 0;
         o->unkA4 = 0;
@@ -17369,7 +17369,7 @@ void common_HandleButtonByHoldMode(Obj *o, s16 mode) {
         break;
     default:
         o->padC3 = 0;
-        if (OBJ_ACTIVE_WEAPONS(o) >= D_8007D5D0[g_EquippedWeapon])
+        if (OBJ_ACTIVE_WEAPONS(o) >= g_WeaponMaxActive[g_EquippedWeapon])
             break;
         switch (mode) {
         case 0:
@@ -17698,7 +17698,7 @@ void common_AdjustHorizAirSpeed(Obj *o) {
     step = (u16)D_801147B0[index][0];
     target = D_801147AC[index][0];
     limit = D_801147AE[index][0];
-    if (D_8009C978 == 7) {
+    if (g_DualShockPads == 7) {
 #endif
         if (o->velY2 > 0) {
             switch (o->dirFlags) {

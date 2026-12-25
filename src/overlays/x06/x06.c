@@ -197,7 +197,7 @@ void x06_NpcUpdate(Obj *obj) {
     case 1: {
         s32 area;
 
-        D_8007C5D4[obj->subtype](obj);
+        g_InfoObjHandlers[obj->subtype](obj);
         area = g_GameState.area;
         if (area == state) {
             goto area1;
@@ -236,7 +236,7 @@ void x06_DispatchObjUpdateArea(Obj *obj) {
     }
 }
 
-extern u32 D_8009BCB0;
+extern u32 g_ActiveTargetObj;
 extern u8 D_8011E320[];
 
 typedef struct {
@@ -264,7 +264,7 @@ void x06_AppendFixedModelPartsRange(X06ModelList *out, u8 *file) {
     if (g_Area) {
         return;
     }
-    position = D_8009BCB0;
+    position = g_ActiveTargetObj;
     if (position - 3862 < 1801) {
         for (i = 4; i < 9; i++) {
             out->parts[out->count] = file + offsets[i];

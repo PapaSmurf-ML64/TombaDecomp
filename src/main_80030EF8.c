@@ -1,7 +1,7 @@
 #include "common.h"
 #include "gte_macros.h"
 
-extern s16 D_800B0778;
+extern s16 g_HudFlashTimer;
 extern u8 D_1F8001BA;
 void Task_SaveSubstatesAndTransition(s32);
 extern s32 D_80012354[];
@@ -14,7 +14,7 @@ typedef struct {
     u8 pad6[2];
     s32 *tbl;   /* per-variant anim data */
 } AnimSetA;
-extern AnimSetA D_8007D2E8[];
+extern AnimSetA g_EffectAnimSets[];
 typedef struct { s32 x, y, z; } Vec3A;
 extern u8 *g_CurrentEffect;
 extern s32 sp_EffectTexSlot;
@@ -127,7 +127,7 @@ void Text_UpdateAndExpireList(u8 *o) {
 
 extern u8 D_8009BCAB;
 extern u8 *D_8007CF6C[], D_8007CF44[], *D_8007D288[];
-extern u16 D_8007D05C[], D_8007D1AC[];
+extern u16 g_TextWidthTable[], D_8007D1AC[];
 extern u8 D_8007D274[];
 extern s8 D_8007D2D8[];
 void Text_AppendCommandStream(u8 *, s32);
@@ -188,9 +188,9 @@ u8 *Text_AllocObject(s32 id, s32 mode) {
         if ((u32)(mode - 2) < 2) {
             t->text.width = D_8007D1AC[id] + 16;
         } else if (mode == 0) {
-            t->text.width = D_8007D05C[id] + 64;
+            t->text.width = g_TextWidthTable[id] + 64;
         } else {
-            t->text.width = D_8007D05C[id] + 76;
+            t->text.width = g_TextWidthTable[id] + 76;
         }
         *(u16 *)((u8 *)t + 0xC4) = 20;
         *(u16 *)((u8 *)t + 0xC6) = 0xFFFF;
@@ -384,17 +384,17 @@ u8 *Text_AllocObject(s32 id, s32 mode) {
         switch (mode) {
         case 0:
 #if defined(VERSION_EU_SLOT_1)
-            t->text.width = D_8007D05C[id] + 72;
+            t->text.width = g_TextWidthTable[id] + 72;
 #elif defined(VERSION_EU_SLOT_3)
-            t->text.width = D_8007D05C[id] + 64;
+            t->text.width = g_TextWidthTable[id] + 64;
 #elif defined(VERSION_EU_SLOT_4) || defined(VERSION_EU_SLOT_8)
-            t->text.width = D_8007D05C[id] + 104;
+            t->text.width = g_TextWidthTable[id] + 104;
 #elif defined(VERSION_EU_SLOT_5)
-            t->text.width = D_8007D05C[id] + 80;
+            t->text.width = g_TextWidthTable[id] + 80;
 #elif defined(VERSION_EU_SLOT_6) || defined(VERSION_EU_SLOT_7)
-            t->text.width = D_8007D05C[id] + 56;
+            t->text.width = g_TextWidthTable[id] + 56;
 #else
-            t->text.width = D_8007D05C[id] + 96;
+            t->text.width = g_TextWidthTable[id] + 96;
 #endif
             break;
 #if defined(VERSION_EU_SLOT_4) || defined(VERSION_EU_SLOT_5)
@@ -404,20 +404,20 @@ u8 *Text_AllocObject(s32 id, s32 mode) {
             break;
         case 1:
         case 4:
-            t->text.width = D_8007D05C[id] + 88;
+            t->text.width = g_TextWidthTable[id] + 88;
             break;
 #else
         case 1:
 #if defined(VERSION_EU_SLOT_1) || defined(VERSION_EU_SLOT_2) || defined(VERSION_EU_SLOT_7)
-            t->text.width = D_8007D05C[id] + 80;
+            t->text.width = g_TextWidthTable[id] + 80;
 #elif defined(VERSION_EU_SLOT_3)
-            t->text.width = D_8007D05C[id] + 64;
+            t->text.width = g_TextWidthTable[id] + 64;
 #elif defined(VERSION_EU_SLOT_6) || defined(VERSION_EU_SLOT_8)
-            t->text.width = D_8007D05C[id] + 72;
+            t->text.width = g_TextWidthTable[id] + 72;
 #elif defined(VERSION_EU)
-            t->text.width = D_8007D05C[id] + 88;
+            t->text.width = g_TextWidthTable[id] + 88;
 #else
-            t->text.width = D_8007D05C[id] + 120;
+            t->text.width = g_TextWidthTable[id] + 120;
 #endif
             break;
         case 2:
@@ -427,11 +427,11 @@ u8 *Text_AllocObject(s32 id, s32 mode) {
 #ifdef VERSION_EU
         case 4:
 #if defined(VERSION_EU_SLOT_1) || defined(VERSION_EU_SLOT_6) || defined(VERSION_EU_SLOT_7) || defined(VERSION_EU_SLOT_8)
-            t->text.width = D_8007D05C[id] + 96;
+            t->text.width = g_TextWidthTable[id] + 96;
 #elif defined(VERSION_EU_SLOT_3)
-            t->text.width = D_8007D05C[id] + 80;
+            t->text.width = g_TextWidthTable[id] + 80;
 #else
-            t->text.width = D_8007D05C[id] + 120;
+            t->text.width = g_TextWidthTable[id] + 120;
 #endif
             break;
 #endif

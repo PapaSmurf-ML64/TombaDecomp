@@ -11,7 +11,7 @@ typedef struct {
     s16 unk6;
     s32 *tbl;
 } EffectEntry;
-extern EffectEntry D_8007D2E8[];
+extern EffectEntry g_EffectAnimSets[];
 extern s32 sp_TexSlots[];
 #endif
 
@@ -310,9 +310,9 @@ void Effect_UpdatePlayerAura(u8 *o) {
 #ifdef VERSION_JP
         {
             Obj *obj = (Obj *)o;
-            obj->tpage = D_8007D2E8[obj->subtype].unk0;
-            obj->model = sp_TexSlots[D_8007D2E8[obj->subtype].unk4];
-            obj->anim = (void *)D_8007D2E8[obj->subtype].tbl[obj->variant];
+            obj->tpage = g_EffectAnimSets[obj->subtype].unk0;
+            obj->model = sp_TexSlots[g_EffectAnimSets[obj->subtype].unk4];
+            obj->anim = (void *)g_EffectAnimSets[obj->subtype].tbl[obj->variant];
             Anim_ReloadCountdown(obj);
             obj->drawMode = 0xD;
             obj->renderFlags = 0x80;

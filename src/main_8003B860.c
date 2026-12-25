@@ -294,7 +294,7 @@ void ScriptOp_Load(void) {
     *h = *file;
     if (*(u32 *)hdr.magic != 0x530057) {
         printf(D_80013798);
-        D_8009CA04 = 0;
+        g_EntrySoundEvent = 0;
         return;
     }
     for (n = 0; n < 0x40; n++) {
@@ -583,9 +583,9 @@ extern u8 D_8009C245;
 extern void SoundBank_Load(s32, s32);
 
 /* Pick the stage/area entry event (SoundBank_Load(0xF, n)) and record in
-   D_8009CA04 whether one was started (1) or a variant (2). */
+   g_EntrySoundEvent whether one was started (1) or a variant (2). */
 void Stage_SelectEntryEvent(void) {
-    D_8009CA04 = 0;
+    g_EntrySoundEvent = 0;
     switch (g_Stage + g_StageOffset) {
     case 0:
         switch (g_Area) {
@@ -593,7 +593,7 @@ void Stage_SelectEntryEvent(void) {
         case 1:
         case 2:
             SoundBank_Load(0xF, 6);
-            D_8009CA04 = 1;
+            g_EntrySoundEvent = 1;
             break;
         }
         break;
@@ -604,29 +604,29 @@ void Stage_SelectEntryEvent(void) {
         case 1:
             if (D_8009C119 != 0xFF) {
                 SoundBank_Load(0xF, 0);
-                D_8009CA04 = 1;
+                g_EntrySoundEvent = 1;
             }
             if (D_8009C120 == 0xFF) {
                 if (D_8009C121 == 0) {
                     SoundBank_Load(0xF, 0);
-                    D_8009CA04 = 1;
+                    g_EntrySoundEvent = 1;
                 } else if (D_8009C245 == 2) {
                     SoundBank_Load(0xF, 0);
-                    D_8009CA04 = 1;
+                    g_EntrySoundEvent = 1;
                 }
             }
             break;
         case 2:
             SoundBank_Load(0xF, 5);
-            D_8009CA04 = 1;
+            g_EntrySoundEvent = 1;
             break;
         case 3:
             SoundBank_Load(0xF, 4);
-            D_8009CA04 = 1;
+            g_EntrySoundEvent = 1;
             break;
         case 4:
             SoundBank_Load(0xF, 3);
-            D_8009CA04 = 1;
+            g_EntrySoundEvent = 1;
             break;
         }
         break;
@@ -638,15 +638,15 @@ void Stage_SelectEntryEvent(void) {
             } else {
                 SoundBank_Load(0xF, 1);
             }
-            D_8009CA04 = 2;
+            g_EntrySoundEvent = 2;
             break;
         case 1:
             SoundBank_Load(0xF, 2);
-            D_8009CA04 = 1;
+            g_EntrySoundEvent = 1;
             break;
         case 2:
             SoundBank_Load(0xF, 7);
-            D_8009CA04 = 1;
+            g_EntrySoundEvent = 1;
             break;
         }
         break;
@@ -658,11 +658,11 @@ void Stage_SelectEntryEvent(void) {
             } else {
                 SoundBank_Load(0xF, 1);
             }
-            D_8009CA04 = 2;
+            g_EntrySoundEvent = 2;
             break;
         case 1:
             SoundBank_Load(0xF, 2);
-            D_8009CA04 = 1;
+            g_EntrySoundEvent = 1;
             break;
         }
         break;
@@ -674,7 +674,7 @@ extern u32 D_8009C858;
 /* Tick the stage-entry script in the areas that support it. */
 void Script_TickStageEntry(void) {
     /* The first two cases share a status store in v0, the last two in v1. */
-    if (D_8009CA04 == 0 || *(u16 *)&g_PlayerState == 0x505) {
+    if (g_EntrySoundEvent == 0 || *(u16 *)&g_PlayerState == 0x505) {
         return;
     }
 
