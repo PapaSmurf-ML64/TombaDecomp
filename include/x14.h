@@ -21,10 +21,10 @@ typedef struct {
 extern u8 D_8009BCC0;
 
 /* Animation and sound helpers shared by the x14 event handlers. */
-void func_80115FEC(Obj *parent);
-void func_8011CBD0(Obj *obj, s16 index);
-void func_8011CC8C(Obj *obj);
-void func_8011EB94(void);
-void func_8011EBCC(void);
+void x14_SpawnChildParentPosSubstate(Obj *parent);
+void x14_LoadAnimFourBoundingValues(Obj *obj, s16 index);
+void x14_PickAnimBoundsBits1(Obj *obj);
+void x14_PlayAreaSound(void);
+void x14_PlayAreaSound2(void);
 
 #endif

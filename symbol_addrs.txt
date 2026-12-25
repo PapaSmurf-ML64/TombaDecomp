@@ -1332,3 +1332,6 @@ common_SetAnimFromStatus = 0x800EEF64; // absolute:True
 common_PlayerMainStateMachine = 0x80101574; // absolute:True
 common_SpawnType0AAtPlayer = 0x80110DA0; // absolute:True
 common_StartAnimFromTypeTable = 0x80112AA4; // absolute:True
+
+g_MaxHealthStep = 0x8009C3E8; // absolute:True size:0x1
+g_Pool6C = 0x800A3D08; // absolute:True size:0x1

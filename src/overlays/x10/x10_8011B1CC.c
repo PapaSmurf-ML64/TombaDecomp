@@ -7,7 +7,7 @@ extern LinkSteps D_80115388;
 extern u8 D_80010EC8[];
 
 /* Follow a rotating link, move up or down and switch sides on input. */
-void func_8011B1CC(Obj *obj) {
+void x10_FollowRotLinkMoveUp(Obj *obj) {
     LinkSteps steps = D_80115388;
     Obj *other, *source;
     Obj *child, *first;
@@ -67,7 +67,7 @@ void func_8011B1CC(Obj *obj) {
         if (--obj->timer == 0) {
             obj->substate2++;
         }
-        func_8011B07C(obj);
+        x10_OnBtnPressResetMotion(obj);
         break;
     case 3:
         Anim_Tick(obj);
@@ -254,7 +254,7 @@ checkChild:
 #endif
         obj->unk88 = 0;
         common_HandleButtonByHoldMode(obj, 2);
-        func_8011B07C(obj);
+        x10_OnBtnPressResetMotion(obj);
         break;
     case 4:
         Anim_Tick(obj);
@@ -309,7 +309,7 @@ void common_AlignLinkedPickRot(Obj *obj);
 void common_AttachAboveCurrentObj(Obj *obj);
 
 /* Move toward the linked object and keep following it until a button press. */
-void func_8011BA78(Obj *obj) {
+void x10_MoveTowardLinkedObjBtn(Obj *obj) {
     s16 aligned;
 
     switch (obj->substate2) {
@@ -390,7 +390,7 @@ void func_8011BA78(Obj *obj) {
 
 #ifndef VERSION_JP
 /* Set the rotated link offset and flag a turn beyond the angle limit. */
-s16 func_8011BD20(Obj *obj) {
+s16 x10_SetRotLinkOffsetFlag(Obj *obj) {
     s32 angle = D_8009E454->unk30;
     s32 opposite;
     /* Keep the selected angle and its limit test in v0. */
@@ -451,11 +451,11 @@ s16 func_8011BD20(Obj *obj) {
 }
 #endif
 
-s32 func_8011D320(Obj *obj, Obj *segment, u8 mode, s32 angle);
-s32 func_8011E2B8(Obj *first, Obj *second);
+s32 x10_ObjRotSegRecordContact(Obj *obj, Obj *segment, u8 mode, s32 angle);
+s32 x10_GateSubtypeCheckOnProg(Obj *first, Obj *second);
 
 /* Climb a rotating segment and release on contact loss or a button press. */
-void func_8011BFF8(Obj *player) {
+void x10_ClimbRotSegReleaseOn(Obj *player) {
     /* Keep the object in s3 and the signed segment angle in s4.
      * The segment modes 0 through 2 initialize both projected coordinates. */
     register Obj *start asm("s3") = player;
@@ -572,10 +572,10 @@ void func_8011BFF8(Obj *player) {
         if (D_8009E454->subtype != 3) {
             switch (D_8009E454->unk7A) {
             case 1:
-                func_8011D320(obj, D_8009E454, 2, (D_8009E454->unk30 + 1024) & 4095);
+                x10_ObjRotSegRecordContact(obj, D_8009E454, 2, (D_8009E454->unk30 + 1024) & 4095);
                 break;
             case 2:
-                func_8011D320(obj, D_8009E454, 1, D_8009E454->unk30);
+                x10_ObjRotSegRecordContact(obj, D_8009E454, 1, D_8009E454->unk30);
                 break;
             }
         }
@@ -739,7 +739,7 @@ projectUpper:
             *(s16 *)&obj->padE4[4] = ox;
             *(s16 *)&obj->padE4[6] = oy;
 #endif
-            base = func_8011E2B8(actor, segment);
+            base = x10_GateSubtypeCheckOnProg(actor, segment);
         }
         if (!base) {
             obj->xRef->h.i = obj->xRef->h.i + ((obj->dirFlags & 1) ? 4 : -4);
@@ -796,7 +796,7 @@ projectUpper:
 }
 
 /* Carry the linked object, play the release animation and spawn its replacement. */
-void func_8011C914(Obj *obj) {
+void x10_CarryLinkedObjPlayRelease(Obj *obj) {
     s16 aligned;
     Obj *child;
 
@@ -936,7 +936,7 @@ extern void *D_80131064;
 extern u8 D_800B07D6, D_800B07D2; /* Slot 2 of D_800B07D4 and D_800B07D0. */
 
 /* Start the item 0x7E animation, oscillate in depth, then start event 0x77. */
-void func_8011CD70(Obj *obj) {
+void x10_ExternU8D800b07d6D(Obj *obj) {
     u8 *trigger;
 
     switch (obj->state) {
@@ -1014,7 +1014,7 @@ void func_8011CD70(Obj *obj) {
 s32 Contact_TestBoxOverlapC(u8 *, u8 *);
 
 /* Link the second object on a close hit or start the reaction for either object. */
-void func_8011CF54(Obj *obj, Obj *other) {
+void x10_LinkSecondObjOnClose(Obj *obj, Obj *other) {
     s32 hit = (s16)Contact_ClassifyWithMargin(obj, other);
     if (hit == -1) {
         return;
@@ -1066,7 +1066,7 @@ void func_8011CF54(Obj *obj, Obj *other) {
 }
 
 /* On a hit, start the reaction and face the second object away from the first. */
-void func_8011D0E0(Obj *obj, Obj *other) {
+void x10_OnHitStartReactFace(Obj *obj, Obj *other) {
     if ((s16)Contact_TestBoxOverlapC((u8 *)obj, (u8 *)other) != -1) {
         if (Contact_ApplyReactionWithSfx((u8 *)obj, (u8 *)other)) {
             u16 facing;
@@ -1084,7 +1084,7 @@ void func_8011D0E0(Obj *obj, Obj *other) {
 }
 
 /* On contact, reset and link the other object and spawn effect 2. */
-void func_8011D178(Obj *obj, Obj *other) {
+void x10_OnContactResetLinkObj(Obj *obj, Obj *other) {
     s32 hit = (s16)Contact_ClassifyWithMargin(obj, other);
 
     if (hit != -1 && hit < 3 && obj->unkAC == 1) {
@@ -1106,7 +1106,7 @@ void func_8011D178(Obj *obj, Obj *other) {
 extern s16 Contact_ResolveHorizOrTop(void *, void *);
 
 /* Set the event flag when the object-pair check succeeds. */
-void func_8011D208(Obj *obj, Obj *other) {
+void x10_SetEventFlagObjPair(Obj *obj, Obj *other) {
     if (Contact_ResolveHorizOrTop(obj, other)) {
         g_GameState.unk7 = 1;
     }
@@ -1114,13 +1114,13 @@ void func_8011D208(Obj *obj, Obj *other) {
 
 
 /* Run the object-pair handler. */
-void func_8011D23C(Obj *obj, Obj *other) {
+void x10_ContactSeparateSideOrTop(Obj *obj, Obj *other) {
     Contact_SeparateSideOrTopImpulse(obj, other);
 }
 
 
 /* Run the hit reaction and clear the scratch counter when the object-pair check succeeds. */
-void func_8011D25C(u8 *a, u8 *b) {
+void x10_RunHitReactClearScratch(u8 *a, u8 *b) {
     if ((s16)Contact_TestBoxOverlapC(a, b) >= 0) {
         Contact_ApplyResponseA(a, b);
         D_1F80019E = 0;
@@ -1129,7 +1129,7 @@ void func_8011D25C(u8 *a, u8 *b) {
 
 
 /* Record the collision offset and mark the second object on contact. */
-void func_8011D2AC(Obj *obj, Obj *other) {
+void x10_RecordCollOffsetMarkSecond(Obj *obj, Obj *other) {
     other->scriptControl = 0;
     if ((s16)Contact_TestPointPushOutA((u8 *)obj, (u8 *)other)) {
         u16 offset;
@@ -1145,7 +1145,7 @@ void func_8011D2AC(Obj *obj, Obj *other) {
 }
 
 /* Separate the object from a rotating segment and record contact. */
-s32 func_8011D320(Obj *obj, Obj *segment, u8 mode, s32 angle) {
+s32 x10_ObjRotSegRecordContact(Obj *obj, Obj *segment, u8 mode, s32 angle) {
     /* Keep the segment in s0 so GCC does not swap the two object pointers. */
     register Obj *other __asm__("$16") = segment;
 #ifdef VERSION_JP
@@ -1571,19 +1571,19 @@ s32 func_8011D320(Obj *obj, Obj *segment, u8 mode, s32 angle) {
 }
 
 /* Process the current angle and also its perpendicular for subtypes one and two. */
-void func_8011DC04(Obj *first, Obj *second) {
+void x10_ProcessAnglePerpendicularSubtypesOne(Obj *first, Obj *second) {
     /* A byte view keeps the subtype argument separate from the switch load. */
     switch (((u8 *)second)[3]) {
     case 0:
-        func_8011D320(first, second, 0, second->unk30);
+        x10_ObjRotSegRecordContact(first, second, 0, second->unk30);
         return;
     case 1:
     case 2:
-        func_8011D320(first, second, second->subtype, second->unk30);
-        func_8011D320(first, second, 2, (second->unk30 + 0x400) & 0xFFF);
+        x10_ObjRotSegRecordContact(first, second, second->subtype, second->unk30);
+        x10_ObjRotSegRecordContact(first, second, 2, (second->unk30 + 0x400) & 0xFFF);
         return;
     }
-    func_8011D320(first, second, 2, second->unk30);
+    x10_ObjRotSegRecordContact(first, second, 2, second->unk30);
 }
 
 #ifdef VERSION_JP
@@ -1595,7 +1595,7 @@ void func_8011DC04(Obj *first, Obj *second) {
 #endif
 
 /* Test contact with the rotating segment and save the attachment offsets. */
-s32 func_8011DCB0(Obj *obj, Obj *other, u8 mode, s32 angle) {
+s32 x10_SegmentAttach(Obj *obj, Obj *other, u8 mode, s32 angle) {
     /* Preserve the offsets in s3 and s6 across the trig calls. Widen them
        into v1 for multiplication so GCC keeps the original offsets. */
     register s16 dx __asm__("$19"), dy __asm__("$22");
@@ -1817,28 +1817,28 @@ s32 func_8011DCB0(Obj *obj, Obj *other, u8 mode, s32 angle) {
 }
 
 /* Gate the subtype check on progress and retry at a quarter turn if needed. */
-s32 func_8011E2B8(Obj *first, Obj *second) {
+s32 x10_GateSubtypeCheckOnProg(Obj *first, Obj *second) {
     if (!(D_8009C62B & 0x40)) {
         return 0;
     }
     switch (second->subtype) {
     case 0:
-        return func_8011DCB0(first, second, 0, second->unk30);
+        return x10_SegmentAttach(first, second, 0, second->unk30);
     case 1:
     case 2:
-        if (func_8011DCB0(first, second, 1, second->unk30)) {
+        if (x10_SegmentAttach(first, second, 1, second->unk30)) {
             return 1;
         }
-        return func_8011DCB0(first, second, 2, (second->unk30 + 0x400) & 0xFFF);
+        return x10_SegmentAttach(first, second, 2, (second->unk30 + 0x400) & 0xFFF);
     default:
-        return func_8011DCB0(first, second, 2, second->unk30);
+        return x10_SegmentAttach(first, second, 2, second->unk30);
     }
 }
 
 extern u8 D_8012E610[];
 
 /* Test contact against a rotated segment and set the direction and strength of its response. */
-s32 func_8011E37C(Obj *a, Obj *b, s32 subtype, s32 angle) {
+s32 x10_SegmentContact(Obj *a, Obj *b, s32 subtype, s32 angle) {
     /* Keep the angle in s3 and subtype in s6 across the two trig calls. */
     register s32 theta asm("s3") = angle;
     register s32 kind asm("s6") = subtype;
@@ -1997,19 +1997,19 @@ s32 func_8011E37C(Obj *a, Obj *b, s32 subtype, s32 angle) {
 }
 
 /* Try the quarter-turn check only when the first check returns zero. */
-void func_8011E838(Obj *first, Obj *second) {
+void x10_TryQuarterTurnCheckFirst(Obj *first, Obj *second) {
     switch (second->subtype) {
     case 0:
-        func_8011E37C(first, second, 0, second->unk30);
+        x10_SegmentContact(first, second, 0, second->unk30);
         break;
     case 1:
     case 2:
-        if (!func_8011E37C(first, second, second->subtype, second->unk30)) {
-            func_8011E37C(first, second, 2, (second->unk30 + 0x400) & 0xFFF);
+        if (!x10_SegmentContact(first, second, second->subtype, second->unk30)) {
+            x10_SegmentContact(first, second, 2, (second->unk30 + 0x400) & 0xFFF);
         }
         break;
     default:
-        func_8011E37C(first, second, 2, second->unk30);
+        x10_SegmentContact(first, second, 2, second->unk30);
         break;
     }
 }
@@ -2017,14 +2017,14 @@ void func_8011E838(Obj *first, Obj *second) {
 s32 Contact_TestBoxOverlapB(u8 *, u8 *);
 
 /* Run the hit reaction when the object-pair check succeeds. */
-void func_8011E8D4(u8 *a, u8 *b) {
+void x10_ContactOverlapBApplyResponse(u8 *a, u8 *b) {
     if ((s16)Contact_TestBoxOverlapB(a, b) >= 0) {
         Contact_ApplyResponseA(a, b);
     }
 }
 
 /* Choose the next substate and reset the secondary substate for state 10. */
-void func_8011E91C(Obj *obj) {
+void x10_ChooseNextSubstateResetSecondary(Obj *obj) {
     u8 state = obj->substate;
     u8 next;
 

@@ -5,7 +5,7 @@ extern u8 D_8009BCA5;
 extern u8 D_8009C356;
 
 /* Update area zero: wait for the flag, start the area, then run the subtype handler and the area triggers. */
-void func_801155C8(Obj *obj) {
+void x09_Area0Update(Obj *obj) {
     switch (obj->substate) {
     case 0: {
         u8 *flag = &D_8009C10A;
@@ -68,7 +68,7 @@ extern void (*D_8007C5B8[])(Obj *);
 extern u8 D_8009C128;
 
 /* Update the area NPC: run its callback, then drive camera locks, scrolls and dialogue by area and step. */
-void func_801158F0(Obj *obj) {
+void x09_AreaUpdate(Obj *obj) {
     Obj *player = &g_Player;
     s16 *limit;
     s16 *scroll;
@@ -222,7 +222,7 @@ void func_801158F0(Obj *obj) {
 }
 
 /* Set the camera offsets once, then rotate the view and set the camera translation from its position. */
-void func_80115F20(u8 *o) {
+void x09_CameraArea6(u8 *o) {
     s32 *camera;
 
     if (o[5] == 0) {
@@ -255,25 +255,25 @@ void func_80115F20(u8 *o) {
     sp_ViewCam.mat.t[2] += D_1F800068.z;
 }
 
-void func_801155C8(Obj *obj);
-void func_801158F0(Obj *obj);
-void func_80115F20(u8 *obj);
+void x09_Area0Update(Obj *obj);
+void x09_AreaUpdate(Obj *obj);
+void x09_CameraArea6(u8 *obj);
 
 /* Select the object update for the current area. */
-void func_80116120(Obj *obj) {
+void x09_SelectObjUpdateArea(Obj *obj) {
     switch (g_Area) {
     case 0:
-        func_801155C8(obj);
+        x09_Area0Update(obj);
         break;
     case 1:
     case 2:
     case 3:
     case 4:
     case 5:
-        func_801158F0(obj);
+        x09_AreaUpdate(obj);
         break;
     case 6:
-        func_80115F20((u8 *)obj);
+        x09_CameraArea6((u8 *)obj);
         break;
     }
 }
@@ -298,7 +298,7 @@ typedef struct {
 } X09PartFile;
 
 /* Upload the palette and copy the tiles once, then append the visible model parts. */
-void func_8011619C(X09PartList *list, X09PartFile *file) {
+void x09_UploadPalCopyTilesAppend(X09PartList *list, X09PartFile *file) {
     TileRect rect;
     u8 count = file->count;
     s32 *offsets = file->offsets;
@@ -444,7 +444,7 @@ void func_8011619C(X09PartList *list, X09PartFile *file) {
 void RotMatrix(void *, void *);
 
 /* Initialize the object matrix and set its rotation. */
-void func_801167B4(Obj *obj) {
+void x09_InitObjMatrix(Obj *obj) {
     GteSVec rotation;
     void *matrix = (u8 *)obj + 0x48;
 
@@ -456,7 +456,7 @@ void func_801167B4(Obj *obj) {
 }
 
 /* Rotate the local offset by the parent's matrix and record the X and Y movement. */
-void func_80116814(Obj *obj) {
+void x09_ApplyParentMatrix(Obj *obj) {
     GteMatrix unused; /* Preserve the stack slot before the local vector. */
     GteSVec offset;
     Obj *parent = obj->parent;
@@ -480,12 +480,12 @@ void func_80116814(Obj *obj) {
 
 extern u32 D_8009BCB0;
 extern u8 D_8009C3E6;
-void func_80116B48(Obj *obj);
-void func_80116C00(Obj *obj);
-void func_80117098(Obj *obj);
+void x09_OscRotRevAccelTwo(Obj *obj);
+void x09_DispatchMoveUpdateSubstate(Obj *obj);
+void x09_SpawnChildGroupSubtypeRetaining(Obj *obj);
 
 /* Link the child chain to this object, then update its motion and rotation while active. */
-void func_801168EC(Obj *obj) {
+void x09_LinkChildChainObjUpdate(Obj *obj) {
     u8 state = obj->state;
     Obj *child;
     GteSVec rotation;
@@ -524,14 +524,14 @@ void func_801168EC(Obj *obj) {
             *(Obj **)(D_8009BCB0 + 0x94) = obj;
             D_8009BCB4->child = obj;
         } else {
-            func_80117098(obj);
+            x09_SpawnChildGroupSubtypeRetaining(obj);
         }
         break;
     case 1:
         if (g_GameState.unk2C == 32 || D_8009BCA2 != 1) {
             Obj_DispatchIfVisibleX(obj, 0xA0);
-            func_80116B48(obj);
-            func_80116C00(obj);
+            x09_OscRotRevAccelTwo(obj);
+            x09_DispatchMoveUpdateSubstate(obj);
             matrix = (u8 *)obj + 0x48;
             Gte_CopyBaseCameraMatrix(matrix);
             rotation.x = obj->unk84;
@@ -552,7 +552,7 @@ void func_801168EC(Obj *obj) {
 }
 
 /* Oscillate the rotation by reversing acceleration at the two velocity limits. */
-void func_80116B48(Obj *obj) {
+void x09_OscRotRevAccelTwo(Obj *obj) {
     switch (obj->unk7) {
     case 0:
         obj->velX = 128;
@@ -577,28 +577,28 @@ void func_80116B48(Obj *obj) {
     }
 }
 
-void func_80116C7C(Obj *obj);
-void func_80116DEC(Obj *obj);
-void func_80116F40(Obj *obj);
+void x09_PlayRequestedSfxPairMove(Obj *obj);
+void x09_MoveDownTimedIntervalSelect(Obj *obj);
+void x09_MoveUpTimedIntervalSelect(Obj *obj);
 
 /* Dispatch the movement update by substate. */
-void func_80116C00(Obj *obj) {
+void x09_DispatchMoveUpdateSubstate(Obj *obj) {
     switch (obj->substate) {
     case 0:
-        func_80116C7C(obj);
+        x09_PlayRequestedSfxPairMove(obj);
         break;
     case 1:
-        func_80116DEC(obj);
+        x09_MoveDownTimedIntervalSelect(obj);
         break;
     case 2:
-        func_80116F40(obj);
+        x09_MoveUpTimedIntervalSelect(obj);
         break;
     }
 }
 
 
 /* Play the requested sound pair and move vertically until the timer expires. */
-void func_80116C7C(Obj *obj) {
+void x09_PlayRequestedSfxPairMove(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         if (D_8009C619) {
@@ -635,7 +635,7 @@ void func_80116C7C(Obj *obj) {
 }
 
 /* Move down for a timed interval, selecting the next step from the initial flags. */
-void func_80116DEC(Obj *obj) {
+void x09_MoveDownTimedIntervalSelect(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         if (D_8009C619 == 0) {
@@ -675,7 +675,7 @@ void func_80116DEC(Obj *obj) {
 }
 
 /* Move up for a timed interval, selecting the next step from the initial flags. */
-void func_80116F40(Obj *obj) {
+void x09_MoveUpTimedIntervalSelect(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         if (D_8009C619 == 0) {
@@ -710,51 +710,51 @@ void func_80116F40(Obj *obj) {
     }
 }
 
-Obj *func_80117210(Obj *parent, s32 index);
+Obj *x09_SpawnType1C(Obj *parent, s32 index);
 
 /* Spawn the child group for this subtype, retaining two children of subtype 5. */
-void func_80117098(Obj *obj) {
+void x09_SpawnChildGroupSubtypeRetaining(Obj *obj) {
     switch (obj->subtype) {
     case 0:
-        func_80117210(obj, 0);
+        x09_SpawnType1C(obj, 0);
         break;
     case 1:
-        func_80117210(obj, 1);
-        func_80117210(obj, 2);
-        func_80117210(obj, 3);
+        x09_SpawnType1C(obj, 1);
+        x09_SpawnType1C(obj, 2);
+        x09_SpawnType1C(obj, 3);
         break;
     case 2:
-        func_80117210(obj, 4);
-        func_80117210(obj, 5);
-        func_80117210(obj, 6);
-        func_80117210(obj, 7);
+        x09_SpawnType1C(obj, 4);
+        x09_SpawnType1C(obj, 5);
+        x09_SpawnType1C(obj, 6);
+        x09_SpawnType1C(obj, 7);
         break;
     case 4:
-        func_80117210(obj, 8);
-        func_80117210(obj, 9);
+        x09_SpawnType1C(obj, 8);
+        x09_SpawnType1C(obj, 9);
         break;
     case 5:
-        D_8009BCB0 = (u32)func_80117210(obj, 10);
-        D_8009BCB4 = func_80117210(obj, 11);
-        func_80117210(obj, 12);
+        D_8009BCB0 = (u32)x09_SpawnType1C(obj, 10);
+        D_8009BCB4 = x09_SpawnType1C(obj, 11);
+        x09_SpawnType1C(obj, 12);
         break;
     case 8:
-        func_80117210(obj, 13);
-        func_80117210(obj, 14);
-        func_80117210(obj, 15);
-        func_80117210(obj, 16);
-        func_80117210(obj, 17);
-        func_80117210(obj, 18);
+        x09_SpawnType1C(obj, 13);
+        x09_SpawnType1C(obj, 14);
+        x09_SpawnType1C(obj, 15);
+        x09_SpawnType1C(obj, 16);
+        x09_SpawnType1C(obj, 17);
+        x09_SpawnType1C(obj, 18);
         break;
     case 9:
-        func_80117210(obj, 19);
+        x09_SpawnType1C(obj, 19);
         break;
     case 10:
-        func_80117210(obj, 20);
+        x09_SpawnType1C(obj, 20);
         break;
     case 11:
-        func_80117210(obj, 21);
-        func_80117210(obj, 22);
+        x09_SpawnType1C(obj, 21);
+        x09_SpawnType1C(obj, 22);
         break;
     }
 }
@@ -766,7 +766,7 @@ extern s16 D_80129BC4[];
 extern s16 D_80129BC6[];
 
 /* Spawn a type 0x1C object and record its parent-relative position for flag 1. */
-Obj *func_80117210(Obj *parent, s32 index) {
+Obj *x09_SpawnType1C(Obj *parent, s32 index) {
     Obj *obj = Actor_AllocType2();
 
     if (!obj) {
@@ -798,7 +798,7 @@ extern s16 D_80129C78[];
 extern s16 D_80129C7A[];
 
 /* Spawn an object at its preset position and save the offset from its parent. */
-Obj *func_80117334(Obj *parent, s32 index) {
+Obj *x09_SpawnObjPresetPosSave(Obj *parent, s32 index) {
     Obj *obj = Stage_SpawnFlaggedEntry(D_80129C80[index]);
 
     obj->dirFlags = 0;
@@ -830,7 +830,7 @@ typedef struct {
 extern s16 *D_80129DF4[];
 
 /* Wait, then animate the six tracks and run the control record's sequence until it finishes. */
-void func_801173FC(Obj *obj) {
+void x09_WaitAnimSixTracksRun(Obj *obj) {
     X09Track *track;
     s16 *step;
     s32 i;
@@ -920,7 +920,7 @@ void func_801173FC(Obj *obj) {
 }
 
 /* Set up the visible digits in a free display slot. Probably: a score popup. */
-void func_80117790(s32 value, s16 x, s16 y, s16 z, s16 mode) {
+void x09_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     ScoreDisplay *o;
     ScoreDigit *digit;
     s32 i, count;
@@ -1013,7 +1013,7 @@ void func_80117790(s32 value, s16 x, s16 y, s16 z, s16 mode) {
 extern void *D_8012D3CC;
 
 /* Initialize the sprite, then release it after its animation finishes. */
-void func_80117B88(Obj *obj) {
+void x09_InitSpriteReleaseAnimFinishes(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
@@ -1041,7 +1041,7 @@ void func_80117B88(Obj *obj) {
 }
 
 /* Spawn a type 0x26 object at its fixed starting position. */
-void func_80117C60(void) {
+void x09_SpawnType26(void) {
     Obj *obj = Actor_AllocType3();
 
     if (obj != NULL) {
@@ -1062,7 +1062,7 @@ void func_80117C60(void) {
 extern s16 D_80129E08[][8];
 
 /* Copy four coordinate pairs for the current frame and clear the third components. */
-void func_80117CC0(Obj *obj) {
+void x09_CopyFourCoordPairsFrame(Obj *obj) {
     s16 *coords = (s16 *)&obj->animSelect;
 
     coords[0] = D_80129E08[*(u16 *)obj->anim][0];
@@ -1082,7 +1082,7 @@ void func_80117CC0(Obj *obj) {
 extern void *D_8012DD68[];
 
 /* Set up the animated object and allocate a child with the other frame. */
-void func_80117DD0(Obj *obj) {
+void x09_SetUpAnimObjAllocate(Obj *obj) {
     Obj *child;
     u32 *model = &D_1F8002E8;
 
@@ -1094,7 +1094,7 @@ void func_80117DD0(Obj *obj) {
     obj->variant = 1;
     obj->anim = D_8012DD68[1];
     Anim_ReloadCountdown(obj);
-    func_80117CC0(obj);
+    x09_CopyFourCoordPairsFrame(obj);
     obj->timer = 0;
 
     child = Actor_AllocType3();
@@ -1128,14 +1128,14 @@ void func_80117DD0(Obj *obj) {
         child->subtype = 0;
         child->variant = 0;
         child->anim = D_8012DD68[0];
-        func_80117CC0(child);
+        x09_CopyFourCoordPairsFrame(child);
     }
 }
 
 extern void *D_8012DD90[];
 
 /* Set up two sprites with separate palettes and fixed corner coordinates. */
-void func_80117F48(Obj *obj) {
+void x09_SetUpTwoSpritesPals(Obj *obj) {
     Obj *child;
     u32 *model = &D_1F8002E8;
 
@@ -1219,7 +1219,7 @@ void func_80117F48(Obj *obj) {
 }
 
 /* Count down from 60, then spawn two type-0x2C objects on opposite sides. */
-void func_80118150(Obj *obj) {
+void x09_CountDown60SpawnTwo(Obj *obj) {
     Obj *child;
     u8 step = obj->substate2;
 

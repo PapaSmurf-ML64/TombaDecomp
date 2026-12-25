@@ -1,27 +1,27 @@
 #include "common.h"
 
 /* Second source file in the x09 overlay's own code: its rodata starts a new
- * object at 0x80115274 (func_801182CC's jump table). The text boundary is
- * provisional: the file starts after func_80118150, at or before func_801182CC. */
+ * object at 0x80115274 (x09_WaitStartFlagSetUp's jump table). The text boundary is
+ * provisional: the file starts after x09_CountDown60SpawnTwo, at or before x09_WaitStartFlagSetUp. */
 
 extern void (*D_8007C59C[])(Obj *);
 extern void (*D_8007C5B8[])(Obj *);
-void func_801155C8(Obj *obj);
-void func_801158F0(Obj *obj);
-void func_80115F20(u8 *obj);
-void func_80116B48(Obj *obj);
-void func_80116C00(Obj *obj);
-void func_80117098(Obj *obj);
-void func_80116C7C(Obj *obj);
-void func_80116DEC(Obj *obj);
-void func_80116F40(Obj *obj);
-Obj *func_80117210(Obj *parent, s32 index);
+void x09_Area0Update(Obj *obj);
+void x09_AreaUpdate(Obj *obj);
+void x09_CameraArea6(u8 *obj);
+void x09_OscRotRevAccelTwo(Obj *obj);
+void x09_DispatchMoveUpdateSubstate(Obj *obj);
+void x09_SpawnChildGroupSubtypeRetaining(Obj *obj);
+void x09_PlayRequestedSfxPairMove(Obj *obj);
+void x09_MoveDownTimedIntervalSelect(Obj *obj);
+void x09_MoveUpTimedIntervalSelect(Obj *obj);
+Obj *x09_SpawnType1C(Obj *parent, s32 index);
 extern void *D_8012DD68[];
 
 extern u8 D_8009C3E6;
 
 /* Wait for the start flag, set up the collision boxes and pose, then hand over to the sprite update. */
-void func_801182CC(Obj *obj) {
+void x09_WaitStartFlagSetUp(Obj *obj) {
     s16 *box;
 
     switch (obj->substate) {
@@ -76,13 +76,13 @@ void func_801182CC(Obj *obj) {
             obj->subtype = 0;
             obj->variant = 0;
             obj->anim = D_8012DD68[0];
-            func_80117CC0(obj);
+            x09_CopyFourCoordPairsFrame(obj);
         } else {
             obj->subtype = 1;
             obj->variant = 3;
             obj->anim = D_8012DD68[3];
             Anim_ReloadCountdown(obj);
-            func_80117CC0(obj);
+            x09_CopyFourCoordPairsFrame(obj);
             g_GameState.unk8 = 0;
             g_GameState.unk7 = 0;
             g_GameState.eventLock = 0;
@@ -94,18 +94,18 @@ void func_801182CC(Obj *obj) {
     case 5:
         if (obj->subtype == 1) {
             Anim_Tick(obj);
-            func_80118150(obj);
+            x09_CountDown60SpawnTwo(obj);
         }
         Obj_DispatchIfVisible(obj);
         break;
     }
 }
 
-void func_801182CC(Obj *obj);
-void func_8011869C(Obj *obj);
+void x09_WaitStartFlagSetUp(Obj *obj);
+void x09_SwitchThreePosesLinkedObjs(Obj *obj);
 
 /* Initialize and update the sprite pair, resuming from state 2 in mode 32. */
-void func_80118500(Obj *obj) {
+void x09_InitUpdateSpritePairResuming(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -126,9 +126,9 @@ void func_80118500(Obj *obj) {
             *(s32 *)obj->pad60 = obj->y.h.i;
             obj->scale = obj->z.h.i;
             if (obj->dirFlags & 0x80) {
-                func_80117F48(obj);
+                x09_SetUpTwoSpritesPals(obj);
             } else {
-                func_80117DD0(obj);
+                x09_SetUpAnimObjAllocate(obj);
             }
             break;
         }
@@ -139,13 +139,13 @@ void func_80118500(Obj *obj) {
             obj->state = state + 1;
             break;
         }
-        func_80116814(obj);
+        x09_ApplyParentMatrix(obj);
         if (obj->dirFlags & 0x80) {
-            func_801182CC(obj);
+            x09_WaitStartFlagSetUp(obj);
         } else {
             Obj_DispatchIfVisible(obj);
             if (obj->subtype != 0) {
-                func_8011869C(obj);
+                x09_SwitchThreePosesLinkedObjs(obj);
             }
         }
         break;
@@ -161,7 +161,7 @@ void func_80118500(Obj *obj) {
 }
 
 /* Switch between three poses as the linked object's mode changes, playing a cue every 240 ticks. */
-void func_8011869C(Obj *obj) {
+void x09_SwitchThreePosesLinkedObjs(Obj *obj) {
     u8 mode;
 
     switch (obj->substate) {
@@ -174,13 +174,13 @@ void func_8011869C(Obj *obj) {
                 obj->variant = 4;
                 obj->anim = D_8012DD68[4];
                 Anim_ReloadCountdown(obj);
-                func_80117CC0(obj);
+                x09_CopyFourCoordPairsFrame(obj);
             } else if (mode == 2) {
                 obj->substate2 = 2;
                 obj->variant = 9;
                 obj->anim = D_8012DD68[9];
                 Anim_ReloadCountdown(obj);
-                func_80117CC0(obj);
+                x09_CopyFourCoordPairsFrame(obj);
             }
             break;
         case 1:
@@ -190,7 +190,7 @@ void func_8011869C(Obj *obj) {
                 obj->variant = 2;
                 obj->anim = D_8012DD68[2];
                 Anim_ReloadCountdown(obj);
-                func_80117CC0(obj);
+                x09_CopyFourCoordPairsFrame(obj);
             }
             break;
         case 2:
@@ -200,7 +200,7 @@ void func_8011869C(Obj *obj) {
                 obj->variant = 3;
                 obj->anim = D_8012DD68[3];
                 Anim_ReloadCountdown(obj);
-                func_80117CC0(obj);
+                x09_CopyFourCoordPairsFrame(obj);
             }
             break;
         }
@@ -221,13 +221,13 @@ void func_8011869C(Obj *obj) {
                 obj->variant = 5;
                 obj->anim = D_8012DD68[5];
                 Anim_ReloadCountdown(obj);
-                func_80117CC0(obj);
+                x09_CopyFourCoordPairsFrame(obj);
             } else if (mode == 2) {
                 obj->substate2 = 2;
                 obj->variant = 6;
                 obj->anim = D_8012DD68[6];
                 Anim_ReloadCountdown(obj);
-                func_80117CC0(obj);
+                x09_CopyFourCoordPairsFrame(obj);
             }
             break;
         case 1:
@@ -237,7 +237,7 @@ void func_8011869C(Obj *obj) {
                 obj->variant = 1;
                 obj->anim = D_8012DD68[1];
                 Anim_ReloadCountdown(obj);
-                func_80117CC0(obj);
+                x09_CopyFourCoordPairsFrame(obj);
             }
             break;
         case 2:
@@ -247,7 +247,7 @@ void func_8011869C(Obj *obj) {
                 obj->variant = 3;
                 obj->anim = D_8012DD68[3];
                 Anim_ReloadCountdown(obj);
-                func_80117CC0(obj);
+                x09_CopyFourCoordPairsFrame(obj);
             }
             break;
         }
@@ -267,13 +267,13 @@ void func_8011869C(Obj *obj) {
                 obj->variant = 8;
                 obj->anim = D_8012DD68[8];
                 Anim_ReloadCountdown(obj);
-                func_80117CC0(obj);
+                x09_CopyFourCoordPairsFrame(obj);
             } else if (mode == 1) {
                 obj->substate2 = 2;
                 obj->variant = 7;
                 obj->anim = D_8012DD68[7];
                 Anim_ReloadCountdown(obj);
-                func_80117CC0(obj);
+                x09_CopyFourCoordPairsFrame(obj);
             }
             break;
         case 1:
@@ -283,7 +283,7 @@ void func_8011869C(Obj *obj) {
                 obj->variant = 1;
                 obj->anim = D_8012DD68[1];
                 Anim_ReloadCountdown(obj);
-                func_80117CC0(obj);
+                x09_CopyFourCoordPairsFrame(obj);
             }
             break;
         case 2:
@@ -293,7 +293,7 @@ void func_8011869C(Obj *obj) {
                 obj->variant = 2;
                 obj->anim = D_8012DD68[2];
                 Anim_ReloadCountdown(obj);
-                func_80117CC0(obj);
+                x09_CopyFourCoordPairsFrame(obj);
             }
             break;
         }
@@ -305,7 +305,7 @@ extern void **D_80129EE8[];
 extern u16 D_80129EF4[], D_80129EFC[];
 
 /* Decode scale and rotation from the two nibbles of the sprite parameter. */
-void func_80118ABC(Obj *obj) {
+void x09_DecodeScaleRotTwoNibbles(Obj *obj) {
     u8 state = obj->state;
     u32 scale, rotation;
 

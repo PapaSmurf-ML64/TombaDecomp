@@ -16,7 +16,7 @@ typedef struct {
 extern X17Spawn *D_80118D50;
 
 /* Spawn the actor list and apply the release flags to linked actors. */
-void func_80117C5C(Obj *parent) {
+void x17_SpawnActorListApplyRelease(Obj *parent) {
     X17Spawn *list = D_80118D50;
     X17Spawn *entry;
     Obj *obj;
@@ -80,22 +80,22 @@ void func_80117C5C(Obj *parent) {
 }
 
 /* Clear byte 0x1E of D_8009B698 when the player value is in range. */
-void func_80117E80(void) {
+void x17_ClearByte1ED8009b698(void) {
     if ((u32)((u16)D_800A53D8[1] - 0x100) < 0x90 && D_8009C33E == 0) {
         D_8009B698[0x1E] = 0;
     }
 }
 
 /* Set the object's state to 3. */
-void func_80117ED0(Obj *obj) {
+void x17_ObjClose2(Obj *obj) {
     obj->state = 3;
 }
 
 /* Initialize the object, apply its range check, advance or release it. */
-void func_80117EDC(Obj *obj) {
+void x17_InitObjApplyRangeCheck(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_80117C5C(obj);
+        x17_SpawnActorListApplyRelease(obj);
         obj->state++;
         break;
     case 1:
@@ -115,7 +115,7 @@ void func_80117EDC(Obj *obj) {
 extern X17Spawn *D_80118DA8;
 
 /* Spawn each list entry, registering type-0x32 actors in the script slots. */
-void func_80117FBC(Obj *parent) {
+void x17_SpawnActorList(Obj *parent) {
     X17Spawn *list = D_80118DA8;
     X17Spawn *entry;
     Obj *obj;
@@ -176,10 +176,10 @@ void func_80117FBC(Obj *parent) {
 }
 
 extern u8 D_80010974[];
-void func_8011740C(Obj *obj, u16 animation, s16 frame);
+void x17_SelectObjsAnimSecondTbl(Obj *obj, u16 animation, s16 frame);
 
 /* Sequence the player movement, movie and two actors' interactions. */
-void func_801181F0(Obj *obj) {
+void x17_SeqPlayerMoveMovieTwo(Obj *obj) {
     Obj *first = g_ScriptObjSlots[0];
     Obj *second = g_ScriptObjSlots[1];
     SPos pos;
@@ -295,8 +295,8 @@ void func_801181F0(Obj *obj) {
         break;
     case 15:
         if (--obj->unk8 <= 0) {
-            func_8011740C(first, 1, 0);
-            func_8011740C(second, 1, 0);
+            x17_SelectObjsAnimSecondTbl(first, 1, 0);
+            x17_SelectObjsAnimSecondTbl(second, 1, 0);
             first->substate = 0;
             second->substate = 0;
             obj->unk8 = first->xRef->h.i - 192;
@@ -307,15 +307,15 @@ void func_801181F0(Obj *obj) {
         first->xRef->h.i--;
         second->xRef->h.i--;
         if (--obj->unk8 <= 0) {
-            func_8011740C(first, 0, 0);
-            func_8011740C(second, 0, 0);
+            x17_SelectObjsAnimSecondTbl(first, 0, 0);
+            x17_SelectObjsAnimSecondTbl(second, 0, 0);
             obj->unk8 = 80;
             obj->substate2++;
         }
         break;
     case 17:
         if (--obj->unk8 <= 0) {
-            func_8011740C(first, 1, 0);
+            x17_SelectObjsAnimSecondTbl(first, 1, 0);
             obj->unk8 = 16;
             obj->substate2++;
         }
@@ -323,7 +323,7 @@ void func_801181F0(Obj *obj) {
     case 18:
         first->xRef->h.i--;
         if (--obj->unk8 <= 0) {
-            func_8011740C(first, 0, 0);
+            x17_SelectObjsAnimSecondTbl(first, 0, 0);
             obj->unk8 = 30;
             obj->substate2++;
         }
@@ -336,7 +336,7 @@ void func_801181F0(Obj *obj) {
     case 20:
         pos = *(SPos *)&first->x;
         first->parent = Text_CreateDefault(2, 0x20, &pos);
-        func_8011740C(first, 2, 0);
+        x17_SelectObjsAnimSecondTbl(first, 2, 0);
         obj->substate2++;
         break;
     case 21:
@@ -351,7 +351,7 @@ void func_801181F0(Obj *obj) {
         if (first->parent->state == 2) {
             first->parent->state = 3;
             Audio_StartUncachedEntry(0x76, 0, 0);
-            func_8011740C(first, 0, 0);
+            x17_SelectObjsAnimSecondTbl(first, 0, 0);
             obj->unk8 = 300;
             obj->substate2++;
         }
@@ -360,7 +360,7 @@ void func_801181F0(Obj *obj) {
         if (--obj->unk8 <= 0) {
             pos = *(SPos *)&second->x;
             second->parent = Text_CreateDefault(2, 0x26, &pos);
-            func_8011740C(second, 2, 0);
+            x17_SelectObjsAnimSecondTbl(second, 2, 0);
             obj->substate2++;
         }
         break;
@@ -368,7 +368,7 @@ void func_801181F0(Obj *obj) {
         if (second->parent->state == 2) {
             second->parent->state = 3;
             Inventory_Add(0x9B, 1, 1);
-            func_8011740C(second, 0, 0);
+            x17_SelectObjsAnimSecondTbl(second, 0, 0);
             obj->unk8 = 120;
             obj->substate2++;
         }
@@ -377,7 +377,7 @@ void func_801181F0(Obj *obj) {
         if (--obj->unk8 <= 0) {
             pos = *(SPos *)&second->x;
             second->parent = Text_CreateDefault(2, 0x27, &pos);
-            func_8011740C(second, 2, 0);
+            x17_SelectObjsAnimSecondTbl(second, 2, 0);
             obj->substate2++;
         }
         break;
@@ -385,7 +385,7 @@ void func_801181F0(Obj *obj) {
         if (second->parent->state == 2) {
             second->parent->state = 3;
             Audio_StartUncachedEntry(0x96, 0, 0);
-            func_8011740C(second, 0, 0);
+            x17_SelectObjsAnimSecondTbl(second, 0, 0);
             obj->unk8 = 300;
             obj->substate2 = 99;
         }
@@ -410,22 +410,22 @@ void func_801181F0(Obj *obj) {
 }
 
 /* Set the object's state to 3. */
-void func_80118A90(Obj *obj) {
+void x17_ObjClose3(Obj *obj) {
     obj->state = 3;
 }
 
 /* Manage the object list through initialization, update and release. */
-void func_80118A9C(Obj *obj) {
+void x17_ManageObjListInitializationUpdate(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_80117FBC(obj);
+        x17_SpawnActorList(obj);
         obj->state++;
         if (D_8009C124 != 0xFF) {
             goto done;
         }
         goto release_next_update;
     case 1:
-        func_801181F0(obj);
+        x17_SeqPlayerMoveMovieTwo(obj);
         break;
     case 2:
     release_next_update:

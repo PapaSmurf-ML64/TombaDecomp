@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* Run the area callback and select exits from the player coordinates. */
-void func_80115310(Obj *obj) {
+void x11_AreaExits(Obj *obj) {
     u8 state = obj->substate;
 
     switch (state) {
@@ -49,7 +49,7 @@ void func_80115310(Obj *obj) {
 extern void *D_8011B5DC[], *D_8011B5E8[];
 
 /* Configure the sprite by subtype and apply camera offsets except for subtype 1. */
-void func_801154CC(Obj *obj) {
+void x11_ConfigureSpriteSubtypeApplyCam(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -112,11 +112,11 @@ void func_801154CC(Obj *obj) {
     }
 }
 
-s32 func_801159D8(Obj *obj);
-s32 func_80115C74(Obj *obj);
+s32 x11_BlendThreeModelPairsOvershoot(Obj *obj);
+s32 x11_RevThreeModelTransSelect(Obj *obj);
 
 /* Run the model transitions and move left when the interaction finishes. */
-void func_80115724(Obj *obj) {
+void x11_RunModelTransMoveLeft(Obj *obj) {
     u8 state = obj->state;
     u8 *event;
 
@@ -193,7 +193,7 @@ void func_80115724(Obj *obj) {
             }
             break;
         case 1:
-            if (func_801159D8(obj)) {
+            if (x11_BlendThreeModelPairsOvershoot(obj)) {
                 obj->timer = 30;
                 obj->substate++;
                 D_8009C3EA = 1;
@@ -215,7 +215,7 @@ void func_80115724(Obj *obj) {
             }
             break;
         case 3:
-            if (func_80115C74(obj)) {
+            if (x11_RevThreeModelTransSelect(obj)) {
                 D_8009C3EA = 3;
                 obj->substate = 4;
             }
@@ -275,7 +275,7 @@ typedef struct {
 }
 
 /* Blend three model pairs, overshoot the last, then restore the first model. */
-s32 func_801159D8(Obj *obj) {
+s32 x11_BlendThreeModelPairsOvershoot(Obj *obj) {
     u8 *header;
     register u8 *target asm("v1");
     u8 *source;
@@ -328,7 +328,7 @@ s32 func_801159D8(Obj *obj) {
 }
 
 /* Reverse the three model transitions and select the fourth model. */
-s32 func_80115C74(Obj *obj) {
+s32 x11_RevThreeModelTransSelect(Obj *obj) {
     u8 *header;
     register u8 *target asm("v1");
     u8 *source;
@@ -368,7 +368,7 @@ s32 func_80115C74(Obj *obj) {
 #undef SETUP_MODEL_PAIR
 
 /* Launch the item and update its arc for 60 active frames. */
-void func_80115EA8(Obj *obj) {
+void x11_LaunchItem(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -420,7 +420,7 @@ void func_80115EA8(Obj *obj) {
 extern u8 D_8009C468;
 
 /* Load the model if enabled, update the object and trigger event 92 before release. */
-void func_80116064(Obj *obj) {
+void x11_LoadModelEnabledUpdateObj(Obj *obj) {
     /* Keep both model file reads before the next state load. */
     register u8 *volatile *base asm("v1");
 
@@ -467,7 +467,7 @@ extern void *D_8011B750[];
 extern s16 D_800771F0[];
 
 /* Move vertically through two cycles, moving horizontally on the first, then turn. */
-void func_801161A4(Obj *obj) {
+void x11_MoveTwoCyclesMoveOn(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->substate2++;
@@ -502,7 +502,7 @@ void func_801161A4(Obj *obj) {
 extern s32 D_1F8002F0[];
 
 /* Set up the object's dimensions and animation, update it, or release it. */
-void func_801162F8(Obj *obj) {
+void x11_SetUpObjsDimensionsAnim(Obj *obj) {
     s32 model;
     void *anim;
 
@@ -525,7 +525,7 @@ void func_801162F8(Obj *obj) {
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
-        func_801161A4(obj);
+        x11_MoveTwoCyclesMoveOn(obj);
         break;
     case 2:
     case 3:

@@ -1,13 +1,13 @@
 #include "common.h"
 
-void func_801161B0(Obj *obj);
-void func_801162D8(Obj *obj);
-void func_80116578(Obj *obj);
+void x16_SetPlayerModeAdjustPlayer(Obj *obj);
+void x16_SpawnList1(Obj *obj);
+void x16_SpawnList2(Obj *obj);
 
 extern u8 D_8009C368;
 
 /* Dispatch area exits and run the timed camera movement on the first transition. */
-void func_801152D8(Obj *obj) {
+void x16_AreaExits(Obj *obj) {
     Obj *player = &g_Player;
     s16 *cameraY;
 
@@ -107,7 +107,7 @@ void func_801152D8(Obj *obj) {
 extern void *D_8011A7A8[], *D_8011A7B8[], *D_8011A7C4[];
 
 /* Set up the subtype animation and draw it relative to the camera. */
-void func_80115620(Obj *obj) {
+void x16_SetUpSubtypeAnimDraw(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -169,7 +169,7 @@ void func_80115620(Obj *obj) {
 }
 
 /* Check player overlap while the event is active and interaction is allowed. */
-s32 func_8011585C(Obj *obj) {
+s32 x16_PlayerOverlaps(Obj *obj) {
     if (!D_8009BCA2) {
         return 0;
     }
@@ -188,7 +188,7 @@ s32 func_8011585C(Obj *obj) {
 extern u8 D_8009BCA6, D_8009C275;
 
 /* Run the timed transition and activate two linked objects at full scale. */
-void func_80115970(Obj *obj) {
+void x16_RunTimedTransActivateTwo(Obj *obj) {
     Obj *child;
     s32 x, y;
 
@@ -239,10 +239,10 @@ void func_80115970(Obj *obj) {
 }
 
 /* Start the stage 14 area 2 transition when the player touches the object. */
-void func_80115B00(Obj *obj) {
+void x16_StartStage14Area2(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        if (obj->inView && func_8011585C(obj)) {
+        if (obj->inView && x16_PlayerOverlaps(obj)) {
             s32 x;
             s32 y;
 
@@ -340,7 +340,7 @@ extern u16 D_80117FA4[];
 extern s16 D_80117FE4[];
 
 /* Animate the linked parts and dispatch the main object's transition. */
-void func_80115DB0(Obj *obj) {
+void x16_AnimLinkedPartsDispatchMain(Obj *obj) {
     s16 rect[4];
     Obj *parent;
     u8 state = obj->state;
@@ -446,10 +446,10 @@ void func_80115DB0(Obj *obj) {
                 break;
             }
             case 1:
-                func_80115970(obj);
+                x16_RunTimedTransActivateTwo(obj);
                 break;
             case 2:
-                func_80115B00(obj);
+                x16_StartStage14Area2(obj);
                 break;
             }
         }
@@ -463,11 +463,11 @@ void func_80115DB0(Obj *obj) {
 }
 
 /* Return immediately. */
-void func_801161A8(void) {
+void x16_Nop(void) {
 }
 
 /* Set the player mode or adjust the player coordinate by one. */
-void func_801161B0(Obj *obj) {
+void x16_SetPlayerModeAdjustPlayer(Obj *obj) {
 #ifdef VERSION_JP
     switch (obj->substate2) {
     case 0:
@@ -517,12 +517,12 @@ void func_801161B0(Obj *obj) {
 }
 
 /* Set the object's state to 3. */
-void func_80116240(Obj *obj) {
+void x16_ObjClose(Obj *obj) {
     obj->state = 3;
 }
 
 /* Advance, update or release the object according to its state. */
-void func_8011624C(Obj *obj) {
+void x16_AdvanceUpdateReleaseObjState(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -530,7 +530,7 @@ void func_8011624C(Obj *obj) {
         obj->state = state + 1;
         break;
     case 1:
-        func_801161B0(obj);
+        x16_SetPlayerModeAdjustPlayer(obj);
         break;
     case 2:
         obj->state = 3;
@@ -544,7 +544,7 @@ void func_8011624C(Obj *obj) {
 extern SpawnRecord *D_80118024, *D_80118060;
 
 /* Spawn the first list only when the progress flag is set. */
-void func_801162D8(Obj *obj) {
+void x16_SpawnList1(Obj *obj) {
     SpawnRecord *list;
     s16 i;
     SpawnRecord *entry;
@@ -606,19 +606,19 @@ void func_801162D8(Obj *obj) {
 }
 
 /* Return immediately. */
-void func_801164CC(void) {
+void x16_Nop2(void) {
 }
 
 /* Set the object's state to 3. */
-void func_801164D4(Obj *obj) {
+void x16_ObjClose2(Obj *obj) {
     obj->state = 3;
 }
 
 /* Initialize the object, advance its state or release it. */
-void func_801164E0(Obj *obj) {
+void x16_InitObjAdvanceStateRelease(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_801162D8(obj);
+        x16_SpawnList1(obj);
         obj->state++;
         break;
     case 1:
@@ -633,7 +633,7 @@ void func_801164E0(Obj *obj) {
 }
 
 /* Spawn objects from the second list until its sentinel. */
-void func_80116578(Obj *obj) {
+void x16_SpawnList2(Obj *obj) {
     SpawnRecord *list = D_80118060;
     s16 i = 0;
     SpawnRecord *entry = list;
@@ -688,19 +688,19 @@ void func_80116578(Obj *obj) {
 }
 
 /* Return immediately. */
-void func_80116744(void) {
+void x16_Nop3(void) {
 }
 
 /* Set the object's state to 3. */
-void func_8011674C(Obj *obj) {
+void x16_ObjClose3(Obj *obj) {
     obj->state = 3;
 }
 
 /* Initialize the object, advance its state or release it. */
-void func_80116758(Obj *obj) {
+void x16_InitObjAdvanceStateRelease2(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_80116578(obj);
+        x16_SpawnList2(obj);
         obj->state++;
         break;
     case 1:

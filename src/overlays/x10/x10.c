@@ -4,7 +4,7 @@ extern void (*D_8007C59C[])(Obj *);
 extern u8 D_8009C3E0, D_8009BCA6;
 
 /* Run the current area callback and select an exit from the camera and player state. */
-void func_80115930(Obj *obj) {
+void x10_AreaExits(Obj *obj) {
     Obj *player = &g_Player;
     u8 state = obj->substate;
 
@@ -129,6 +129,6 @@ void func_80115930(Obj *obj) {
 }
 
 /* Run the object update. */
-void func_80115E38(Obj *obj) {
-    func_80115930(obj);
+void x10_RunObjUpdate(Obj *obj) {
+    x10_AreaExits(obj);
 }

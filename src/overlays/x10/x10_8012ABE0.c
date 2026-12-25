@@ -3,7 +3,7 @@
 extern u8 D_8009C14B, D_8009C3E2;
 
 /* Save the palette and alternate it with the next four rows twelve times. */
-void func_8012ABE0(Obj *obj) {
+void x10_PaletteFlash(Obj *obj) {
     TileRect rect;
 
     switch (obj->brightness) {
@@ -57,7 +57,7 @@ void func_8012ABE0(Obj *obj) {
 extern void *D_80131668, *D_8013166C, *D_80131670, *D_80131674, *D_80131678;
 
 /* Run dialogues 4 through 7 and move out and back between messages. */
-void func_8012AD64(Obj *obj) {
+void x10_DialogueSequence(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->substate2++;
@@ -175,7 +175,7 @@ void func_8012AD64(Obj *obj) {
 }
 
 /* Run dialogue 7. */
-void func_8012B104(Obj *obj) {
+void x10_RunDialog7(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->substate2++;
@@ -210,7 +210,7 @@ void func_8012B104(Obj *obj) {
 }
 
 /* Run dialogues 8 through 10 and record the second stage of the event. */
-void func_8012B244(Obj *obj) {
+void x10_RunDialogs810Record(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->substate2++;
@@ -267,7 +267,7 @@ void func_8012B244(Obj *obj) {
 }
 
 /* Run dialogue 10. */
-void func_8012B3FC(Obj *obj) {
+void x10_RunDialog10(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->substate2++;
@@ -302,7 +302,7 @@ void func_8012B3FC(Obj *obj) {
 }
 
 /* Move between dialogues 38 through 40, then mark the third event stage. */
-void func_8012B540(Obj *obj) {
+void x10_MoveDialogs3840Mark(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->substate2++;
@@ -411,7 +411,7 @@ playTurn:
 }
 
 /* Run dialogue 40. */
-void func_8012B8CC(Obj *obj) {
+void x10_RunDialog40(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->substate2++;
@@ -446,7 +446,7 @@ void func_8012B8CC(Obj *obj) {
 }
 
 /* Apply the player's horizontal velocity and select the next dialogue sequence. */
-void func_8012BA0C(Obj *obj) {
+void x10_ApplyPlayersHorizVelSelect(Obj *obj) {
     u8 unused[16]; /* Preserve the original stack frame. */
     u8 state = obj->substate2;
 
@@ -505,7 +505,7 @@ void func_8012BA0C(Obj *obj) {
 }
 
 /* Animate the floating object, update its palette and dispatch dialogue sequences. */
-void func_8012BBC0(Obj *obj) {
+void x10_AnimFloatingObjUpdatePal(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->brightness = 0;
@@ -539,7 +539,7 @@ void func_8012BBC0(Obj *obj) {
         Anim_ReloadCountdown(obj);
         break;
     case 1:
-        func_8012ABE0(obj);
+        x10_PaletteFlash(obj);
         Obj_DispatchIfVisible(obj);
         Anim_Tick(obj);
         switch (obj->substate) {
@@ -563,28 +563,28 @@ void func_8012BBC0(Obj *obj) {
             }
             break;
         case 1:
-            func_8012AD64(obj);
+            x10_DialogueSequence(obj);
             break;
         case 2:
-            func_8012B104(obj);
+            x10_RunDialog7(obj);
             break;
         case 3:
-            func_8012B244(obj);
+            x10_RunDialogs810Record(obj);
             break;
         case 4:
-            func_8012B3FC(obj);
+            x10_RunDialog10(obj);
             break;
         case 5:
-            func_8012B540(obj);
+            x10_MoveDialogs3840Mark(obj);
             break;
         case 6:
-            func_8012B8CC(obj);
+            x10_RunDialog40(obj);
             break;
         }
         break;
     case 2:
         Obj_DispatchIfVisible(obj);
-        func_8012BA0C(obj);
+        x10_ApplyPlayersHorizVelSelect(obj);
         break;
     case 3:
         Actor_FreeType2(obj);
@@ -595,7 +595,7 @@ void func_8012BBC0(Obj *obj) {
 extern void *D_80131710;
 
 /* Start the contact sequence, wait for its child, and reset for the next contact. */
-void func_8012BE70(Obj *obj) {
+void x10_StartContactSeqWaitChild(Obj *obj) {
     u8 substate = obj->substate2;
 
     switch (substate) {
@@ -653,7 +653,7 @@ void func_8012BE70(Obj *obj) {
 extern void *D_8013170C;
 
 /* Start the contact sequence, wait for its child, and reset for the next contact. */
-void func_8012C008(Obj *obj) {
+void x10_StartContactSeqWaitChild2(Obj *obj) {
     u8 substate = obj->substate2;
 
     switch (substate) {
@@ -711,7 +711,7 @@ void func_8012C008(Obj *obj) {
 extern void *D_80131694[];
 
 /* Initialize the contact object and run one of its two random sequences. */
-void func_8012C1A0(Obj *obj) {
+void x10_InitContactObjRunOne(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
@@ -733,10 +733,10 @@ void func_8012C1A0(Obj *obj) {
         Obj_DispatchIfVisible(obj);
         switch (obj->brightness) {
         case 0:
-            func_8012BE70(obj);
+            x10_StartContactSeqWaitChild(obj);
             break;
         case 1:
-            func_8012C008(obj);
+            x10_StartContactSeqWaitChild2(obj);
             break;
         }
         break;
@@ -751,7 +751,7 @@ void func_8012C1A0(Obj *obj) {
 extern s16 D_8012E7CC[];
 
 /* Spawn up to eight objects relative to the camera and wait before releasing the controller. */
-void func_8012C2EC(Obj *obj) {
+void x10_SpawnUpEightObjsRel(Obj *obj) {
     /* Read X through a field so GCC reloads it after writing the child position. */
     struct CameraX { s16 x; } *camera;
     u8 state = obj->state;
@@ -805,9 +805,9 @@ void func_8012C2EC(Obj *obj) {
 }
 
 /* Run the update for subtype 0 in area 0. */
-void func_8012C4DC(Obj *obj) {
+void x10_RunUpdateSubtype0In(Obj *obj) {
     if (obj->subtype == 0 && g_Area == 0) {
-        func_8012C2EC(obj);
+        x10_SpawnUpEightObjsRel(obj);
     }
 }
 
@@ -815,7 +815,7 @@ extern s16 D_8012E80C[];
 void common_SpawnType1FCounted(s32, s32, s32, s32, s32);
 
 /* Periodically spawn an object near the camera until the event count reaches thirty. */
-void func_8012C520(Obj *obj) {
+void x10_PeriodicallySpawnObjNearCam(Obj *obj) {
     s32 limit, count;
     s16 *cameraX;
 
@@ -857,7 +857,7 @@ void func_8012C520(Obj *obj) {
 extern SpawnRecord *D_8012E84C;
 
 /* Spawn both kinds of event objects from the list and link type 0x32 to the parent. */
-void func_8012C6D8(Obj *obj) {
+void x10_SpawnKindsEventObjsList(Obj *obj) {
     s16 i;
     Obj *child;
     SpawnRecord *entry, *list;
@@ -913,19 +913,19 @@ void func_8012C6D8(Obj *obj) {
 }
 
 /* Return immediately. */
-void func_8012C8E4(void) {
+void x10_Nop2(void) {
 }
 
 /* Set the object state to 3. */
-void func_8012C8EC(Obj *obj) {
+void x10_ObjClose(Obj *obj) {
     obj->state = 3;
 }
 
 /* Initialize and advance the object, or close and release it. */
-void func_8012C8F8(Obj *obj) {
+void x10_InitAdvanceObjCloseRelease(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_8012C6D8(obj);
+        x10_SpawnKindsEventObjsList(obj);
         obj->state++;
         break;
     case 1:
@@ -940,12 +940,12 @@ void func_8012C8F8(Obj *obj) {
 }
 
 /* Return immediately. */
-void func_8012C990(void) {
+void x10_Nop3(void) {
 }
 
 
 /* Move the player left, then drop and return control. */
-void func_8012C998(Obj *obj) {
+void x10_MovePlayerLeftDropReturn(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         if (g_Player.y.h.i >= -255 && D_800A53D8[1] < 203) {
@@ -983,12 +983,12 @@ void func_8012C998(Obj *obj) {
 }
 
 /* Set the object state to 3. */
-void func_8012CB6C(Obj *obj) {
+void x10_ObjClose2(Obj *obj) {
     obj->state = 3;
 }
 
 /* Advance, run, close, or release the event object. */
-void func_8012CB78(Obj *obj) {
+void x10_AdvanceRunCloseReleaseEvent(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -996,7 +996,7 @@ void func_8012CB78(Obj *obj) {
         obj->state = state + 1;
         break;
     case 1:
-        func_8012C998(obj);
+        x10_MovePlayerLeftDropReturn(obj);
         break;
     case 2:
         obj->state = 3;

@@ -134,16 +134,16 @@ func_800EEDD0 = 0x800EEDD0; // type:label
 func_8012D3D8 = 0x8012D3D8; // type:func
 func_80134000 = 0x80134000; // type:func
 func_8013A4EC = 0x8013A4EC; // type:func
-func_80115584 = 0x80115584; // type:func size:0x9C
-func_801156E8 = 0x801156E8; // type:func size:0x348
-func_80115A48 = 0x80115A48; // type:func size:0x5E4
-func_8011602C = 0x8011602C; // type:func size:0x304
-func_80116330 = 0x80116330; // type:func size:0x9D4
-func_80116F60 = 0x80116F60; // type:func size:0x204
-func_80117164 = 0x80117164; // type:func size:0x214
-func_80115214 = 0x80115214; // function_owner:func_801156E8
-func_80115274 = 0x80115274; // function_owner:func_80115A48
-func_80117378 = 0x80117378; // type:func size:0xD0
+x13_ClampPlayerCoords = 0x80115584; // type:func size:0x9C
+x13_MovePlayerObjLandingRun = 0x801156E8; // type:func size:0x348
+x13_InitSpritePosRelCam = 0x80115A48; // type:func size:0x5E4
+x13_SetUpItemSubtypeUpdate = 0x8011602C; // type:func size:0x304
+x13_DispatchScriptRecordsIncludingProg = 0x80116330; // type:func size:0x9D4
+x13_DrawNumber = 0x80116F60; // type:func size:0x204
+x13_DrawUpThreeDigitsSeparator = 0x80117164; // type:func size:0x214
+func_80115214 = 0x80115214; // function_owner:x13_MovePlayerObjLandingRun
+func_80115274 = 0x80115274; // function_owner:x13_InitSpritePosRelCam
+x13_DrawGlyph = 0x80117378; // type:func size:0xD0
 D_800E7764 = 0x800E7764; // size:0x168 force_not_migration:True
 
 // Named common functions
@@ -453,3 +453,10 @@ common_Stage1DispatchHook = 0x80113BE0; // type:func
 common_SpawnType1FWithParent = 0x80113C20; // type:func
 common_SpawnType1FCounted = 0x80113CB8; // type:func
 common_Stage3DispatchHook = 0x80113D58; // type:func
+
+// Named overlay functions
+x13_UpdateAreaZeroRunTimed = 0x80115304; // type:func
+x13_RunAreaZeroUpdateClamp = 0x80115620; // type:func
+x13_ResolveHeaderPtr = 0x80115A30; // type:func
+x13_DrawScoreboard = 0x80116D04; // type:func
+x13_DrawSprite8x16 = 0x80116E9C; // type:func

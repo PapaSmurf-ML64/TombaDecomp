@@ -888,7 +888,7 @@ void ActorPool_Init(void)
     for (i = 0; i < 200; i++)
         memset(g_ActorPool[i], 0, 0xD4);
     p = g_ActorPool[199];
-    D_1F800208 = (void **)D_800A3D08;
+    D_1F800208 = (void **)g_Pool6C;
     for (i = 0; i < 200; i++) {
         p[0x1C] = 0;
         *--D_1F800208 = p;
@@ -977,7 +977,7 @@ extern u8 D_800A40D4[];
 /* Clear the 10-entry object pool and initialize both free lists. */
 void ObjPool10_ResetWithLists(void) {
     s32 i = 0;
-    u8 *obj = D_800A3D08;
+    u8 *obj = g_Pool6C;
     for (; i < 10; i++, obj += 0x6C) {
         memset(obj, 0, 0x6C);
     }

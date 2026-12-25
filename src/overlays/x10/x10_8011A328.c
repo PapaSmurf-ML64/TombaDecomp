@@ -3,7 +3,7 @@
 extern void *D_80130FE8[], *D_80131030;
 
 /* Project the sprite with area-specific parallax and draw it in horizontal range. */
-void func_8011A328(Obj *obj) {
+void x10_ProjectSpriteAreaSpecificParallax(Obj *obj) {
     u8 state = obj->state;
     s16 x, y;
 
@@ -76,7 +76,7 @@ void func_8011A328(Obj *obj) {
 extern void *D_8013100C;
 
 /* Draw a sprite at half its offset from the camera. */
-void func_8011A538(Obj *p) {
+void x10_DrawSpriteHalfOffsetCam(Obj *p) {
 #ifdef VERSION_EU
     register Obj *obj __asm__("t0") = p;
     register s32 state __asm__("a0") = obj->state;
@@ -140,7 +140,7 @@ void common_TiltFrameRestoreIdle(Obj *obj);
 void common_UpdateHorizSpeed(Obj *obj);
 
 /* Start flight, update contact and motion, and handle the action button. */
-void func_8011A650(Obj *obj) {
+void x10_StartFlightUpdateContactMotion(Obj *obj) {
     Obj *child;
     s16 speed;
 
@@ -294,7 +294,7 @@ void func_8011A650(Obj *obj) {
 }
 
 /* Update flight, checking contact, vertical speed and the linked object's flags. */
-void func_8011AAF4(Obj *obj) {
+void x10_UpdateFlightCheckingContactVert(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->unk9E = 0;
@@ -378,7 +378,7 @@ void func_8011AAF4(Obj *obj) {
 void common_SlowHorizGroupThresholds(Obj *obj);
 
 /* Reset the linked state, update the object's flight, and handle its exit conditions. */
-void func_8011ADC0(Obj *obj) {
+void x10_ResetLinkedStateUpdateObjs(Obj *obj) {
     switch (obj->substate2) {
     case 0:
 #ifdef VERSION_JP
@@ -462,7 +462,7 @@ void func_8011ADC0(Obj *obj) {
 extern Obj *D_8009E454;
 
 /* Position the object at its rotated offset from the reference object. */
-void func_8011AFCC(Obj *obj) {
+void x10_PlaceAtRotatedOffset(Obj *obj) {
     s32 angle = ((u32)D_8009E454->rot + 0x400) & 0xFFF;
     s32 x = (rcos(angle) * (s16)obj->unkBA) >> 12;
     s32 sine = rsin(angle);
@@ -474,7 +474,7 @@ void func_8011AFCC(Obj *obj) {
 }
 
 /* On a button press, reset motion and activate the last linked object. */
-void func_8011B07C(Obj *obj) {
+void x10_OnBtnPressResetMotion(Obj *obj) {
     Obj *child, *first;
     s32 x;
     Fix32 *pos;

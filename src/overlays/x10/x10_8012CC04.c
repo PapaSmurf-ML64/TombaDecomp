@@ -4,7 +4,7 @@ extern SBoxAttr D_8012E850[];
 extern u8 D_8009C334, D_8009C332, D_8009C1A3, D_8009C4A6;
 
 /* Handle contact, branch through the dialogue sequence, and bounce until inactive. */
-void func_8012CC04(Obj *obj) {
+void x10_HandleContactBranchDialogSeq(Obj *obj) {
     SPos pos;
     u8 *count;
     u16 facing;
@@ -136,7 +136,7 @@ void func_8012CC04(Obj *obj) {
 }
 
 /* Wait for both progress conditions before activating the substate. */
-void func_8012D14C(Obj *obj) {
+void x10_WaitProgCondsActivateSubstate(Obj *obj) {
     switch (obj->substate) {
     case 0:
         if (D_8009C113 == 1 && D_8009C334 == 0) {
@@ -145,13 +145,13 @@ void func_8012D14C(Obj *obj) {
         }
         break;
     case 1:
-        func_8012CC04(obj);
+        x10_HandleContactBranchDialogSeq(obj);
         break;
     }
 }
 
 /* Initialize collision bounds, model and animation from the subtype table. */
-void func_8012D1C0(Obj *obj) {
+void x10_InitCollBoundsModelAnim(Obj *obj) {
     obj->unk6C = D_8012E850[obj->subtype].box[0];
     obj->unk6E = D_8012E850[obj->subtype].box[1];
     obj->unk70 = D_8012E850[obj->subtype].box[2];
@@ -172,10 +172,10 @@ void func_8012D1C0(Obj *obj) {
 }
 
 /* Initialize, wait for the two progress flags, then run the active substate. */
-void func_8012D330(Obj *obj) {
+void x10_InitWaitTwoProgFlags(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_8012D1C0(obj);
+        x10_InitCollBoundsModelAnim(obj);
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
@@ -187,7 +187,7 @@ void func_8012D330(Obj *obj) {
             }
             break;
         case 1:
-            func_8012CC04(obj);
+            x10_HandleContactBranchDialogSeq(obj);
             break;
         }
         break;
@@ -203,7 +203,7 @@ void func_8012D330(Obj *obj) {
 extern SpawnRecord *D_8012E894;
 
 /* Spawn type-0x32 actors, skipping variant 0x28 when its progress flag is complete. */
-void func_8012D434(Obj *parent) {
+void x10_SpawnType32(Obj *parent) {
     SpawnRecord *list = D_8012E894;
     SpawnRecord *entry;
     Obj *obj;
@@ -260,7 +260,7 @@ void func_8012D434(Obj *parent) {
 extern u8 D_8009C1C3;
 
 /* Start event 0xB7 and reset the player state after a 200-tick delay. */
-void func_8012D648(Obj *obj) {
+void x10_StartEventB7ResetPlayer(Obj *obj) {
     switch (obj->substate) {
     case 0:
         if (!D_8009C1C3) {
@@ -304,20 +304,20 @@ void func_8012D648(Obj *obj) {
 }
 
 /* Set the object state to 3. */
-void func_8012D7A8(Obj *obj) {
+void x10_ObjClose3(Obj *obj) {
     obj->state = 3;
 }
 
 /* Initialize the task, update while the area is active, and release it. */
-void func_8012D7B4(Obj *obj) {
+void x10_InitTaskUpdateAreaRelease(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_8012D434(obj);
+        x10_SpawnType32(obj);
         obj->state++;
         break;
     case 1:
         if (D_8009BCA2) {
-            func_8012D648(obj);
+            x10_StartEventB7ResetPlayer(obj);
         }
         break;
     case 2:
@@ -332,7 +332,7 @@ void func_8012D7B4(Obj *obj) {
 extern SpawnRecord *D_8012E8B4;
 
 /* Spawn type-0x32 actors and attach the unflagged entries to the parent task. */
-void func_8012D870(Obj *parent) {
+void x10_SpawnType322(Obj *parent) {
     SpawnRecord *list = D_8012E8B4;
     SpawnRecord *entry;
     Obj *obj;
@@ -379,10 +379,10 @@ void func_8012D870(Obj *parent) {
 }
 
 /* Spawn the actor group and hold the player in the event state for a timed interval. */
-void func_8012DA48(Obj *obj) {
+void x10_SpawnActorGroupHoldPlayer(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_8012D870(obj);
+        x10_SpawnType322(obj);
         obj->state++;
         break;
     case 1:
@@ -434,7 +434,7 @@ void func_8012DA48(Obj *obj) {
 extern s16 D_8009BCAC, D_8009BCAE;
 
 /* Reset the vertical position and camera offsets for the area entrance. */
-void func_8012DBE8(Obj *input) {
+void x10_ResetEntrance(Obj *input) {
     /* Keep the branch tests and shared position store in the retail registers. */
     register Obj *obj __asm__("$4") = input;
     register s32 area __asm__("$3") = g_Area;
@@ -462,7 +462,7 @@ reset:
 extern s16 D_800A5410;
 
 /* Clamp the player height against the object and update the player substate. */
-void func_8012DC38(Obj *obj) {
+void x10_ClampPlayerHeightObjUpdate(Obj *obj) {
     Obj *player = &g_Player;
 
     switch (D_800A539D) {
@@ -494,12 +494,12 @@ void func_8012DC38(Obj *obj) {
 }
 
 /* Set the object state to 3. */
-void func_8012DCF4(Obj *obj) {
+void x10_ObjClose4(Obj *obj) {
     obj->state = 3;
 }
 
 /* Set the entrance height and camera offsets, then clamp the player until release. */
-void func_8012DD00(Obj *obj) {
+void x10_EntranceClamp(Obj *obj) {
     switch (obj->state) {
     case 0:
         if (g_Area == 1) {
@@ -555,7 +555,7 @@ void func_8012DD00(Obj *obj) {
 }
 
 /* Advance the state and clear both substates. */
-void func_8012DE84(Obj *obj) {
+void x10_AdvanceStateClearSubstates(Obj *obj) {
     u8 state = obj->state;
 
     obj->substate = 0;
@@ -566,7 +566,7 @@ void func_8012DE84(Obj *obj) {
 extern u8 D_8009C187;
 
 /* Enter substate 1 when the progress flag is clear. */
-void func_8012DE9C(Obj *obj) {
+void x10_EnterSubstate1ProgFlag(Obj *obj) {
     if (D_8009C187 == 0) {
         obj->substate = 1;
         obj->substate2 = 0;
@@ -574,7 +574,7 @@ void func_8012DE9C(Obj *obj) {
 }
 
 /* Wait for area activation and hold the player for 200 ticks during event 0x7B. */
-void func_8012DEC0(Obj *obj) {
+void x10_WaitAreaActivationHoldPlayer(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->substate2++;
@@ -614,7 +614,7 @@ void func_8012DEC0(Obj *obj) {
 }
 
 /* Wait for the progress flag or run the active substate. */
-void func_8012DFF8(Obj *obj) {
+void x10_WaitProgFlagRunSubstate(Obj *obj) {
     switch (obj->substate) {
     case 0:
         if (D_8009C187 == 0) {
@@ -623,18 +623,18 @@ void func_8012DFF8(Obj *obj) {
         }
         break;
     case 1:
-        func_8012DEC0(obj);
+        x10_WaitAreaActivationHoldPlayer(obj);
         break;
     }
 }
 
 /* Set the object state to 3. */
-void func_8012E058(Obj *obj) {
+void x10_ObjClose5(Obj *obj) {
     obj->state = 3;
 }
 
 /* Initialize the event task, wait for the progress flag, or finish and release it. */
-void func_8012E064(Obj *obj) {
+void x10_InitEventTaskWaitProg(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
@@ -650,7 +650,7 @@ void func_8012E064(Obj *obj) {
             }
             break;
         case 1:
-            func_8012DEC0(obj);
+            x10_WaitAreaActivationHoldPlayer(obj);
             break;
         }
         break;
@@ -667,7 +667,7 @@ void func_8012E064(Obj *obj) {
 extern volatile u16 D_8012E8B8, D_8012E8BA, D_8012E8BC, D_8012E8BE, D_8012E8C0, D_8012E8C2;
 
 /* Spawn a type-0x32 object from the overlay defaults and advance the spawner. */
-void func_8012E138(Obj *o) {
+void x10_SpawnType323(Obj *o) {
     u8 *child = Actor_AllocType2();
 
     if (child != NULL) {
@@ -686,11 +686,11 @@ void func_8012E138(Obj *o) {
 }
 
 /* Return immediately. */
-void func_8012E1EC(void) {
+void x10_Nop4(void) {
 }
 
 /* Set the object state to 3. */
-void func_8012E1F4(Obj *obj) {
+void x10_ObjClose6(Obj *obj) {
     obj->state = 3;
 }
 
@@ -699,7 +699,7 @@ extern volatile u16 D_8012E8B8, D_8012E8BA, D_8012E8BC;
 extern volatile u16 D_8012E8BE, D_8012E8C0, D_8012E8C2;
 
 /* Spawn the configured child and advance the spawner. */
-void func_8012E200(Obj *obj) {
+void x10_SpawnCfgChildAdvanceSpawner(Obj *obj) {
     switch (obj->state) {
     case 0: {
         volatile Obj *child = Actor_AllocType2();

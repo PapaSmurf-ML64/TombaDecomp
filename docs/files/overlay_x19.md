@@ -7,14 +7,14 @@ begins at `0x80113D98`.
 
 The local code in `src/overlays/x19/x19.c` spans
 `0x801151F8` through `0x80115353`, followed by the overlay's tail
-data. Its single routine, `func_801151F8`, dispatches on object byte 5
+data. Its single routine, `x19_AreaUpdate`, dispatches on object byte 5
 and shares a single return across all states. Its C implementation matches.
 
 ## Main-executable dispatch
 
 The [stage-driven coordinate update](main_8002B704.md#stage-driven-coordinate-update)
 selects `Area_DispatchSlot6` for stage 19 when object byte 4 is 1 or 2.
-The wrapper forwards the object to `func_801151F8` in the loaded
+The wrapper forwards the object to `x19_AreaUpdate` in the loaded
 area overlay for area 1, calls `func_800E84BC` for areas 0 and 2,
 and returns for other values.
 

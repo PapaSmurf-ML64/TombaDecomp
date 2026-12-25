@@ -4,7 +4,7 @@ extern u8 D_80077220[];
 extern void *D_8012E22C, *D_8012E230;
 
 /* Dive along a wave, and wait while the player is near before diving again. */
-void func_801244B0(Obj *obj) {
+void x09_DiveWaveWaitPlayerNear(Obj *obj) {
     s32 hit;
     u8 flags;
     u16 dir;
@@ -87,7 +87,7 @@ void func_801244B0(Obj *obj) {
 extern void *D_8012E240;
 
 /* Swim beside the carrier object at 0xA8; while it signals, follow its moves, else switch to mode 4 or back to mode 0. */
-void func_8012477C(Obj *obj) {
+void x09_SwimBesideCarrierObjA8(Obj *obj) {
     s32 mode;
     s32 hit;
     u8 flags;
@@ -279,7 +279,7 @@ extern void *D_8012E25C, *D_8012E260, *D_8012E264, *D_8012E268;
 extern void *D_8012E26C[];
 
 /* Approach the camera point and grab, lift and release the player on contact. */
-void func_80124D7C(Obj *obj) {
+void x09_ApproachCamPtGrabLift(Obj *obj) {
     u8 flags;
     u16 dir;
     s16 facing, offset;
@@ -487,7 +487,7 @@ void func_80124D7C(Obj *obj) {
 extern void *D_8012E270, *D_8012E274;
 
 /* Follow the parent and select or advance the current animation. */
-void func_80125410(Obj *obj) {
+void x09_FollowParentSelectAdvanceAnim(Obj *obj) {
     obj->xRef->w = obj->parent->xRef->w;
     obj->y.w = obj->parent->y.w;
     obj->xRef2->w = obj->parent->xRef2->w;
@@ -517,7 +517,7 @@ void func_80125410(Obj *obj) {
 }
 
 /* Hop up or down toward the parent's height, then walk along the floor for a while. */
-void func_80125504(Obj *obj) {
+void x09_HopUpDownTowardParents(Obj *obj) {
     s16 facing;
     s16 offset;
     u8 flags;
@@ -606,7 +606,7 @@ void func_80125504(Obj *obj) {
 extern u8 D_800A5444;
 
 /* Dive along a wave, turn toward the parent when close, and pace back and forth otherwise. */
-void func_801257A8(Obj *obj) {
+void x09_DiveWaveTurnTowardParent(Obj *obj) {
     s32 hit;
     u8 flags;
     u16 dir;
@@ -733,7 +733,7 @@ void func_801257A8(Obj *obj) {
 }
 
 /* Lunge forward, recoil on contact, then pause and turn around. */
-void func_80125BD8(Obj *obj) {
+void x09_LungeForwardRecoilOnContact(Obj *obj) {
     s32 hit;
     u8 flags;
     u16 dir;
@@ -872,7 +872,7 @@ animate:
 extern void *D_8012E24C, *D_8012E250;
 
 /* Roll along the ground while spinning, turn at walls, then hop up and land back in the idle state. */
-void func_80126028(Obj *obj) {
+void x09_RollGroundSpinningTurnWalls(Obj *obj) {
     s32 hit;
     u8 flags;
     u16 dir;
@@ -1051,7 +1051,7 @@ void func_80126028(Obj *obj) {
 extern void *D_8012E244;
 
 /* Drift in the current until released, then return to the idle state. */
-void func_801265D8(Obj *obj) {
+void x09_DriftInReleasedReturnIdle(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->substate2++;
@@ -1143,7 +1143,7 @@ void func_801265D8(Obj *obj) {
 extern u8 D_8009C131;
 
 /* Wait for the timed event or mirror the linked object's progress. */
-s32 func_80126A14(Obj *obj) {
+s32 x09_WaitTimedEventMirrorLinked(Obj *obj) {
     if (obj->subtype == 0) {
         switch (obj->unk7) {
         case 0:
@@ -1184,7 +1184,7 @@ extern u8 D_8009C496, D_8009C3E6, D_8009C3EB;
 extern void *D_8012E254, *D_8012E258;
 
 /* Knocked away: bounce off walls and the floor a few times, then rise while spinning; on the last hit, wait and spawn object 0x8A or 12 (Probably: the reward). */
-void func_80126B64(Obj *obj) {
+void x09_KnockedBounceOffWallsFloor(Obj *obj) {
     u8 flags;
     u16 dir;
     s16 facing;
@@ -1480,7 +1480,7 @@ void func_80126B64(Obj *obj) {
     case 10:
 #else
     case 10:
-        if (func_80126A14(obj)) {
+        if (x09_WaitTimedEventMirrorLinked(obj)) {
             if (obj->subtype == 0) {
                 if (!(D_8009C62B & 1)) {
                     Obj_SpawnVelMode3(0x8A, 0, (s32)&obj->x, 0, 0);
@@ -1513,7 +1513,7 @@ void func_80126B64(Obj *obj) {
 extern u16 D_8009C418;
 
 /* Spawn available pickups or initialize the linked sprite for this event. */
-void func_801274C8(Obj *obj) {
+void x09_SpawnAvailablePickupsInitLinked(Obj *obj) {
     Fix32 pos[3];
     Obj *linked;
 
@@ -1574,18 +1574,18 @@ void func_801274C8(Obj *obj) {
 
 extern u8 D_8009BCCC;
 extern void *D_8012E248;
-void func_80124148(Obj *obj);
-void func_8012477C(Obj *obj);
-void func_80126028(Obj *obj);
-void func_80126B64(Obj *obj);
+void x09_AimNearerScreenEdgeFly(Obj *obj);
+void x09_SwimBesideCarrierObjA8(Obj *obj);
+void x09_RollGroundSpinningTurnWalls(Obj *obj);
+void x09_KnockedBounceOffWallsFloor(Obj *obj);
 
 /* Main state machine: spawn, run the ground states, take hits and knockback, then free the object. */
-void func_801276EC(Obj *obj) {
+void x09_MainStateMachineSpawnRun(Obj *obj) {
     s32 rnd;
 
     switch (obj->state) {
     case 0:
-        func_801274C8(obj);
+        x09_SpawnAvailablePickupsInitLinked(obj);
         break;
     case 1:
         if (D_8009BCAA != 0 && obj->scriptControl != 2) {
@@ -1600,36 +1600,36 @@ void func_801276EC(Obj *obj) {
             case 0:
                 if (obj->variant) goto stop;
                 Obj_DispatchIfVisible(obj);
-                func_80124148(obj);
+                x09_AimNearerScreenEdgeFly(obj);
                 break;
             case 1:
                 if (obj->variant) goto stop;
                 Obj_DispatchIfVisible(obj);
-                func_801244B0(obj);
+                x09_DiveWaveWaitPlayerNear(obj);
                 break;
             case 2:
                 if (obj->variant) goto stop;
                 Obj_DispatchIfVisible(obj);
-                func_8012477C(obj);
+                x09_SwimBesideCarrierObjA8(obj);
                 break;
             case 3:
                 if (obj->variant == 0) {
                     Obj_DispatchIfVisible(obj);
-                    func_80124D7C(obj);
+                    x09_ApproachCamPtGrabLift(obj);
                 } else {
                     Obj_DispatchIfVisible(obj);
-                    func_80125410(obj);
+                    x09_FollowParentSelectAdvanceAnim(obj);
                 }
                 break;
             case 4:
                 if (obj->variant) goto stop;
                 Obj_DispatchIfVisible(obj);
-                func_80125504(obj);
+                x09_HopUpDownTowardParents(obj);
                 break;
             case 5:
                 if (obj->variant) goto stop;
                 Obj_DispatchIfVisible(obj);
-                func_801257A8(obj);
+                x09_DiveWaveTurnTowardParent(obj);
                 break;
             stop:
                 obj->state = 3;
@@ -1688,7 +1688,7 @@ void func_801276EC(Obj *obj) {
         case 0:
             if (obj->variant) goto stop2;
             Obj_DispatchIfVisible(obj);
-            func_80125BD8(obj);
+            x09_LungeForwardRecoilOnContact(obj);
             break;
         case 1:
             if (obj->variant) goto stop2;
@@ -1712,17 +1712,17 @@ void func_801276EC(Obj *obj) {
         case 2:
             if (obj->variant) goto stop2;
             Obj_DispatchIfVisible(obj);
-            func_80126028(obj);
+            x09_RollGroundSpinningTurnWalls(obj);
             break;
         case 4:
             if (obj->variant) goto stop2;
             Obj_DispatchIfVisible(obj);
-            func_801265D8(obj);
+            x09_DriftInReleasedReturnIdle(obj);
             break;
         case 5:
             if (obj->variant) goto stop2;
             Obj_DispatchIfVisible(obj);
-            func_80126B64(obj);
+            x09_KnockedBounceOffWallsFloor(obj);
             break;
         stop2:
             obj->state = 3;
@@ -1739,7 +1739,7 @@ void func_801276EC(Obj *obj) {
 extern void *D_8012DD9C[];
 
 /* Move a sprite upward while its sideways speed falls to zero, then expire it. */
-void func_80127C00(Obj *obj) {
+void x09_MoveSpriteUpwardSidewaysSpeed(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -1799,13 +1799,13 @@ void func_80127C00(Obj *obj) {
 extern SAnimSet D_8012A62C[];
 
 /* Select the animation and its starting frame. */
-void func_80127E40(Obj *obj, s16 animation, s16 frame) {
+void x09_SelectAnimStartingFrame(Obj *obj, s16 animation, s16 frame) {
     obj->anim = D_8012A62C[obj->subtype].anims[animation];
     Anim_Step(obj, frame);
 }
 
 /* Start the animation and move left until the object becomes inactive. */
-void func_80127E94(Obj *obj) {
+void x09_StartAnimMoveLeftObj(Obj *obj) {
     Fix32 *x;
     u8 subtype;
     u8 phase;
@@ -1843,7 +1843,7 @@ void func_80127E94(Obj *obj) {
 extern u8 D_8009C134;
 
 /* Run the dialogue interaction and restore the object's saved facing. */
-void func_80127F8C(Obj *obj) {
+void x09_RunDialogInteractRestoreObjs(Obj *obj) {
     SPos pos;
 
     switch (obj->substate2) {
@@ -1914,7 +1914,7 @@ void func_80127F8C(Obj *obj) {
 extern u8 D_8009C134;
 
 /* Move the sprite between its patrol bounds and advance on contact. */
-void func_80128214(Obj *obj) {
+void x09_Patrol(Obj *obj) {
     switch (obj->substate2) {
     case 0: {
         u8 subtype = obj->subtype;
@@ -1976,7 +1976,7 @@ void func_80128214(Obj *obj) {
 }
 
 /* Push the player back from the sprite's side while near it, and run the walk-in or the patrol and dialogue states. */
-void func_8012843C(Obj *obj) {
+void x09_PushPlayerBackSpritesSide(Obj *obj) {
     if (obj->variant == 0) {
         if ((obj->active & 8) && D_8009BCA2 && (u16)(obj->y.h.i - g_PlayerY + 0x80) < 0x100) {
             if (obj->dirFlags & 1) {
@@ -2033,10 +2033,10 @@ void func_8012843C(Obj *obj) {
     } else {
         switch (obj->substate) {
         case 0:
-            func_80128214(obj);
+            x09_Patrol(obj);
             break;
         case 1:
-            func_80127F8C(obj);
+            x09_RunDialogInteractRestoreObjs(obj);
             break;
         }
     }
@@ -2045,7 +2045,7 @@ void func_8012843C(Obj *obj) {
 extern SBoxAttr D_8012A624[];
 
 /* Initialize collision bounds, model and animation from the subtype table. */
-void func_8012868C(Obj *obj) {
+void x09_InitCollBoundsModelAnim(Obj *obj) {
     obj->unk6C = D_8012A624[obj->subtype].box[0];
     obj->unk6E = D_8012A624[obj->subtype].box[1];
     obj->unk70 = D_8012A624[obj->subtype].box[2];
@@ -2064,19 +2064,19 @@ void func_8012868C(Obj *obj) {
     obj->dispatchList |= 0x80;
     obj->state++;
 }
-void func_8012843C(Obj *);
+void x09_PushPlayerBackSpritesSide(Obj *);
 
 /* Initialize, update, advance, or release the object. */
-void func_801287FC(Obj *obj) {
+void x09_InitUpdateAdvanceReleaseObj(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
     case 0:
-        func_8012868C(obj);
+        x09_InitCollBoundsModelAnim(obj);
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
-        func_8012843C(obj);
+        x09_PushPlayerBackSpritesSide(obj);
         break;
     case 2:
         obj->state = state + 1;
@@ -2090,7 +2090,7 @@ void func_801287FC(Obj *obj) {
 extern void *D_8012D424, *D_8012D428;
 
 /* Wait for the player in range, then run the grab cutscene that carries the player away. */
-void func_801288A4(Obj *obj) {
+void x09_WaitPlayerInRangeRun(Obj *obj) {
     Obj *player = &g_Player;
     u32 model;
     void *anim;
@@ -2225,7 +2225,7 @@ void func_801288A4(Obj *obj) {
 }
 
 /* Enter state 1 and clear both substates. */
-void func_80128C48(Obj *obj) {
+void x09_EnterState1ClearSubstates(Obj *obj) {
     obj->state = 1;
     obj->substate = 0;
     obj->substate2 = 0;
@@ -2234,7 +2234,7 @@ void func_80128C48(Obj *obj) {
 extern u8 D_800A5401;
 
 /* Start the area event, then move the player along X and Z. */
-void func_80128C5C(Obj *obj) {
+void x09_StartAreaEventMovePlayer(Obj *obj) {
     u16 *flags;
     u8 *active;
 
@@ -2279,7 +2279,7 @@ void func_80128C5C(Obj *obj) {
 }
 
 /* Check player mode and position before starting the area event. */
-s32 func_80128E14(void) {
+s32 x09_CheckPlayerModePosStarting(void) {
     if (D_8009BCA2 == 0 || g_GameState.unk0 != 0) {
         goto fail;
     }
@@ -2298,12 +2298,12 @@ fail:
 }
 
 /* Set the object state to 3. */
-void func_80128EAC(Obj *obj) {
+void x09_ObjClose(Obj *obj) {
     obj->state = 3;
 }
 
 /* Start the area event when the player meets its conditions, or finish the task. */
-void func_80128EB8(Obj *obj) {
+void x09_StartAreaEventPlayerMeets(Obj *obj) {
     s32 valid;
 
     switch (obj->state) {
@@ -2331,7 +2331,7 @@ fail:
         valid = 0;
 check:
         if (valid) {
-            func_80128C5C(obj);
+            x09_StartAreaEventMovePlayer(obj);
         }
         break;
     case 2:
@@ -2358,7 +2358,7 @@ extern X09Spawn D_8012A630[];
 extern u8 D_8009C1BC;
 
 /* Spawn the area list and set each registered actor's state from progress flags. */
-void func_80128FE0(Obj *parent) {
+void x09_SpawnAreaListSetRegistered(Obj *parent) {
     X09Spawn *entry;
     Obj *obj;
     s16 i;
@@ -2425,7 +2425,7 @@ void func_80128FE0(Obj *parent) {
 extern u8 D_8009C1BB;
 
 /* Cutscene: freeze the player, spawn effects (Text_CreateDefault) and play the first slot's animations by story flags, then release the player. */
-void func_80129240(Obj *obj) {
+void x09_CutsceneFreezePlayerSpawnEffects(Obj *obj) {
     Obj *first = g_ScriptObjSlots[0];
     SPos pos;
     u8 state;
@@ -2469,7 +2469,7 @@ void func_80129240(Obj *obj) {
     case 2:
         pos = *(SPos *)&first->x;
         first->parent = Text_CreateDefault(2, 0, &pos);
-        func_80127E40(first, 0x20, 0);
+        x09_SelectAnimStartingFrame(first, 0x20, 0);
         common_SetHudAnimAndLatch(&g_Player, 0, 0);
         obj->substate2++;
         break;
@@ -2495,7 +2495,7 @@ void func_80129240(Obj *obj) {
             obj->unk8 = 200;
             obj->substate2 = 18;
         }
-        func_80127E40(first, 0x14, 0);
+        x09_SelectAnimStartingFrame(first, 0x14, 0);
         break;
     case 4:
         if (--obj->unk8 > 0) {
@@ -2504,7 +2504,7 @@ void func_80129240(Obj *obj) {
         common_SetHudAnimAndLatch(&g_Player, 0, 0);
         pos = *(SPos *)&first->x;
         first->parent = Text_CreateDefault(2, 1, &pos);
-        func_80127E40(first, 0x20, 0);
+        x09_SelectAnimStartingFrame(first, 0x20, 0);
         obj->substate2++;
         break;
     case 5:
@@ -2519,12 +2519,12 @@ void func_80129240(Obj *obj) {
         obj->unk8 = 300;
 #endif
         obj->substate2 = 20;
-        func_80127E40(first, 0x14, 0);
+        x09_SelectAnimStartingFrame(first, 0x14, 0);
         break;
     case 6:
         pos = *(SPos *)&first->x;
         first->parent = Text_CreateDefault(2, 2, &pos);
-        func_80127E40(first, 0x20, 0);
+        x09_SelectAnimStartingFrame(first, 0x20, 0);
         obj->substate2++;
         break;
     case 7:
@@ -2549,7 +2549,7 @@ void func_80129240(Obj *obj) {
             obj->unk8 = 200;
             obj->substate2 = 19;
         }
-        func_80127E40(first, 0x14, 0);
+        x09_SelectAnimStartingFrame(first, 0x14, 0);
         break;
     case 8:
         if (--obj->unk8 > 0) {
@@ -2559,7 +2559,7 @@ void func_80129240(Obj *obj) {
         pos = *(SPos *)&first->x;
         first->parent = Text_CreateDefault(2, 3, &pos);
         obj->substate2++;
-        func_80127E40(first, 0x20, 0);
+        x09_SelectAnimStartingFrame(first, 0x20, 0);
         break;
     case 9:
         if (first->parent->state != 2) {
@@ -2569,7 +2569,7 @@ void func_80129240(Obj *obj) {
         Audio_InvalidateAndRestart(0xB0, 0);
         obj->unk8 = 120;
         obj->substate2++;
-        func_80127E40(first, 0x14, 0);
+        x09_SelectAnimStartingFrame(first, 0x14, 0);
         break;
     case 10:
         if (--obj->unk8 > 0) {
@@ -2590,7 +2590,7 @@ void func_80129240(Obj *obj) {
         first->dirFlags = 0;
         first->substate = 0;
         first->substate2 = 0;
-        func_80127E40(first, 0x20, 0);
+        x09_SelectAnimStartingFrame(first, 0x20, 0);
         obj->substate2++;
         break;
     case 12:
@@ -2663,27 +2663,27 @@ void func_80129240(Obj *obj) {
     }
 }
 
-void func_80129240(Obj *obj);
+void x09_CutsceneFreezePlayerSpawnEffects(Obj *obj);
 
 /* Run the object update. */
-void func_80129A28(Obj *obj) {
-    func_80129240(obj);
+void x09_RunObjUpdate(Obj *obj) {
+    x09_CutsceneFreezePlayerSpawnEffects(obj);
 }
 
 /* Set the object state to 3. */
-void func_80129A48(Obj *obj) {
+void x09_ObjClose2(Obj *obj) {
     obj->state = 3;
 }
 
 /* Initialize, update, close, or release the object according to its state. */
-void func_80129A54(Obj *obj) {
+void x09_InitUpdateCloseReleaseObj(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_80128FE0(obj);
+        x09_SpawnAreaListSetRegistered(obj);
         obj->state++;
         break;
     case 1:
-        func_80129240(obj);
+        x09_CutsceneFreezePlayerSpawnEffects(obj);
         break;
     case 2:
         obj->state = 3;

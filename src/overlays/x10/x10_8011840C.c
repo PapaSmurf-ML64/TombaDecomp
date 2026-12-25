@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* Wait for event 0x5C, set the player state and accelerate toward the area transition. */
-void func_8011840C(Obj *obj) {
+void x10_WaitEvent5CSetPlayer(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -79,7 +79,7 @@ void func_8011840C(Obj *obj) {
 }
 
 /* Adjust angular speed by the signed offset or slow it toward zero. */
-void func_801186C4(Obj *obj) {
+void x10_AdjustAngularSpeedSignedOffset(Obj *obj) {
     obj->dirFlags = 2;
     if (obj->unk69) {
         obj->unk69 = 0;
@@ -144,7 +144,7 @@ void func_801186C4(Obj *obj) {
 extern s16 D_8012E5A4[][2];
 
 /* Initialize the bounds and select driven or constant rotation. */
-void func_80118830(Obj *obj) {
+void x10_InitBoundsSelectDrivenConstant(Obj *obj) {
     u8 state = obj->state;
     s16 *bounds;
 
@@ -169,7 +169,7 @@ void func_80118830(Obj *obj) {
     case 1:
         Obj_DispatchIfVisibleMargin(obj, 0x88);
         if (D_8009C62B & 0x40) {
-            func_801186C4(obj);
+            x10_AdjustAngularSpeedSignedOffset(obj);
         } else if (obj->subtype < 2) {
             obj->rot = (obj->rot - 2) & 0xFFF;
         }
@@ -183,7 +183,7 @@ void func_80118830(Obj *obj) {
 }
 
 /* Rotate the object about the base angle for its subtype. */
-void func_80118998(Obj *obj) {
+void x10_RotObjBaseAngleSubtype(Obj *obj) {
     switch (obj->subtype) {
     case 0:
         if (obj->velX > 0) {
@@ -281,7 +281,7 @@ void func_80118998(Obj *obj) {
 }
 
 /* Drive or damp angular speed and rotate while the speed is nonzero. */
-void func_80118C48(Obj *obj) {
+void x10_DriveDampAngularSpeedRot(Obj *obj) {
     obj->dirFlags = 2;
     if (obj->unk69) {
         obj->unk69 = 0;
@@ -324,6 +324,6 @@ void func_80118C48(Obj *obj) {
         break;
     }
     if (obj->velX) {
-        func_80118998(obj);
+        x10_RotObjBaseAngleSubtype(obj);
     }
 }

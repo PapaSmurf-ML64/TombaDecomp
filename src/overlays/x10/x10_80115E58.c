@@ -17,7 +17,7 @@ typedef struct {
 extern u16 D_8012E3A8[][16];
 
 /* Append visible model parts and cycle the palette in areas one and five. */
-void func_80115E58(X10PartList *list, X10PartFile *file) {
+void x10_AppendVisModelPartsCycle(X10PartList *list, X10PartFile *file) {
     u8 count = file->count;
     s32 *offsets = file->offsets;
     s16 start, end, lo, hi, i;
@@ -300,10 +300,10 @@ void func_80115E58(X10PartList *list, X10PartFile *file) {
     }
 }
 
-void func_8011687C(Obj *obj);
+void x10_AltVCoordsFourPolygon(Obj *obj);
 
 /* Select the active subtypes and finish the texture animation on its even frame. */
-void func_801166B4(Obj *obj) {
+void x10_SelectSubtypesFinishTexAnim(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -348,7 +348,7 @@ void func_801166B4(Obj *obj) {
 #ifdef VERSION_JP
         case 2:
         case 5:
-            func_8011687C(obj);
+            x10_AltVCoordsFourPolygon(obj);
             break;
         case 3:
         case 4:
@@ -357,14 +357,14 @@ void func_801166B4(Obj *obj) {
             if (!(D_1F8001F8 & 0x1F)) {
                 Sound_PlayGetChannel(0xAF);
             }
-            func_8011687C(obj);
+            x10_AltVCoordsFourPolygon(obj);
             break;
 #else
         case 1:
         case 2:
         case 4:
         case 5:
-            func_8011687C(obj);
+            x10_AltVCoordsFourPolygon(obj);
             break;
 #endif
         }
@@ -375,7 +375,7 @@ void func_801166B4(Obj *obj) {
         if (!obj->substate) {
             if (obj->unk22 & 1) {
                 obj->timer = 1;
-                func_8011687C(obj);
+                x10_AltVCoordsFourPolygon(obj);
             }
             obj->substate++;
         }
@@ -387,7 +387,7 @@ void func_801166B4(Obj *obj) {
 }
 
 /* Alternate the V coordinates of four polygon groups by 96 texels. */
-void func_8011687C(Obj *obj) {
+void x10_AltVCoordsFourPolygon(Obj *obj) {
     u8 state = obj->substate2;
     s16 count;
     s16 nextV0, nextV1, nextV2;
@@ -598,7 +598,7 @@ extern s16 D_8012E416[][9];
 extern s16 *D_8012E590[];
 
 /* Animate the six digits and the trailing display element, then release the slot. */
-void func_80116C78(ScoreDisplay *o) {
+void x10_ScorePopupUpdate(ScoreDisplay *o) {
     s32 i;
     ScoreDigit *digit;
     s16 *motion;
@@ -690,7 +690,7 @@ void func_80116C78(ScoreDisplay *o) {
 }
 
 /* Set up the visible digits in a free display slot. Probably: a score popup. */
-void func_8011700C(s32 value, s16 x, s16 y, s16 z, s16 mode) {
+void x10_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     ScoreDisplay *o;
     ScoreDigit *digit;
     s32 i, count;
@@ -783,7 +783,7 @@ void func_8011700C(s32 value, s16 x, s16 y, s16 z, s16 mode) {
 extern void *D_80130FE4[];
 
 /* Initialize the sprite and its layer, then update or release it. */
-void func_80117404(Obj *obj) {
+void x10_InitSpriteLayerUpdateRelease(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -818,7 +818,7 @@ void func_80117404(Obj *obj) {
 extern void *D_80131FC0[], *D_80131FD8[];
 
 /* Choose the sprite palette and oscillate subtype two horizontally. */
-void func_801174D8(Obj *obj) {
+void x10_ChooseSpritePalOscSubtype(Obj *obj) {
     u8 state = obj->state;
     s16 offset;
 
@@ -887,7 +887,7 @@ void func_801174D8(Obj *obj) {
 }
 
 /* Rotate when the object is near the camera position and reset on a full turn. */
-void func_80117768(Obj *obj) {
+void x10_RotObjNearCamPos(Obj *obj) {
     u8 state = obj->substate2;
 
     switch (state) {
@@ -921,7 +921,7 @@ void func_80117768(Obj *obj) {
 }
 
 /* Update the main object or rotate its child in the opposite direction. */
-void func_801178A8(Obj *obj) {
+void x10_UpdateMainObjRotChild(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -935,7 +935,7 @@ void func_801178A8(Obj *obj) {
         Obj_DispatchIfVisible(obj);
         switch (obj->subtype) {
         case 0:
-            func_80117768(obj);
+            x10_RotObjNearCamPos(obj);
             break;
         case 1:
             switch (obj->substate2) {

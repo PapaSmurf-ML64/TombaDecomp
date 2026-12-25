@@ -1139,7 +1139,7 @@ void common_SpawnType0AAtPlayer(s32 a0, s32 a1, s32 a2) {
 
 void x00_SetUpLinkedPartsSelect(void);
 void x04_SetUpLinkedPartChoose(void);
-void func_80120ECC(void);
+void x10_SetUpThreeLinkedParts(void);
 
 /* Probably: stage-dependent hook (stages 0 / 4 / 10). */
 void common_StageHook0_4_10(void) {
@@ -1148,7 +1148,7 @@ void common_StageHook0_4_10(void) {
     } else if (g_GameState.stage == 4) {
         x04_SetUpLinkedPartChoose();
     } else if (g_GameState.stage == 10) {
-        func_80120ECC();
+        x10_SetUpThreeLinkedParts();
     }
 }
 
@@ -1597,12 +1597,12 @@ void common_SetStageAnimCheckGround(Obj *o) {
     }
 }
 
-void func_80116814(void);
+void x09_ApplyParentMatrix(void);
 
-/* Probably: call func_80116814 unless in area 0x21 with BCA2 == 1. */
+/* Probably: call x09_ApplyParentMatrix unless in area 0x21 with BCA2 == 1. */
 void common_CallAreaHook16814(void) {
     if (g_GameState.unk2C != 0x21 || g_GameState.unk2 != 1) {
-        func_80116814();
+        x09_ApplyParentMatrix();
     }
 }
 
@@ -2445,14 +2445,14 @@ void common_InitSubtypeBoundsDispatch(Obj *o) {
 }
 
 void x01_DispatchSpriteMoveCountCompleted(void);
-void func_80123038(void);
+void x10_DispatchWaveMovePlayerEvent(void);
 
 /* Probably: area-dependent dispatch (g_GameState.unk28 == 1). */
 void common_Stage1DispatchHook(void) {
     if (g_GameState.stage == 1) {
         x01_DispatchSpriteMoveCountCompleted();
     } else {
-        func_80123038();
+        x10_DispatchWaveMovePlayerEvent();
     }
 }
 

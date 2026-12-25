@@ -2,14 +2,14 @@
 #include "gte_macros.h"
 
 #ifndef VERSION_JP
-void func_80116DF8(Obj *);
-void func_801170E4(Obj *);
-void func_80117398(Obj *);
-void func_801176E0(Obj *);
-void func_80117894(Obj *);
+void x14_FollowParentSpinTriEdge(Obj *);
+void x14_ExtendFourVtxThreeTimes(Obj *);
+void x14_RetractFourVtxTwiceRot(Obj *);
+void x14_InitRotTriMoveVtx(Obj *);
+void x14_OffsetFallingModelSpinLeaves(Obj *);
 
 /* Dispatch the effect variant and emit paired or periodic children. */
-void func_80117AB0(Obj *obj) {
+void x14_DispatchEffectVariantEmitPaired(Obj *obj) {
     u8 state = obj->state;
     Obj *child;
     s32 i;
@@ -21,13 +21,13 @@ void func_80117AB0(Obj *obj) {
     case 1:
         switch (obj->subtype) {
         case 0:
-            func_80116DF8(obj);
+            x14_FollowParentSpinTriEdge(obj);
             break;
         case 1:
-            func_801170E4(obj);
+            x14_ExtendFourVtxThreeTimes(obj);
             break;
         case 2:
-            func_80117398(obj);
+            x14_RetractFourVtxTwiceRot(obj);
             break;
         case 3:
             if (--obj->timer == -1) {
@@ -48,7 +48,7 @@ void func_80117AB0(Obj *obj) {
             }
             break;
         case 4:
-            func_801176E0(obj);
+            x14_InitRotTriMoveVtx(obj);
             break;
         case 5: {
             u8 substate = obj->substate;
@@ -77,7 +77,7 @@ void func_80117AB0(Obj *obj) {
             break;
         }
         case 6:
-            func_80117894(obj);
+            x14_OffsetFallingModelSpinLeaves(obj);
             break;
         }
         break;
@@ -112,7 +112,7 @@ typedef struct {
 } X14PolyG4;
 
 /* Transform and submit a semi-transparent Gouraud triangle and its draw mode. */
-void func_80117D3C(Obj *obj) {
+void x14_XformSubmitSemiTransparentGouraud(Obj *obj) {
     GteMatrix *rotMat;
     GteMatrix *mat;
     GteSVec *pos;
@@ -242,7 +242,7 @@ void func_80117D3C(Obj *obj) {
 }
 
 /* Transform and submit a semi-transparent Gouraud quad and its draw mode. */
-void func_8011812C(Obj *obj) {
+void x14_XformSubmitSemiTransparentGouraud2(Obj *obj) {
     GteMatrix *rotMat;
     GteMatrix *mat;
     GteSVec *pos;
@@ -319,7 +319,7 @@ void func_8011812C(Obj *obj) {
 extern s32 D_8009BCBC;
 
 /* Spin at constant speed, then reverse direction over a timed cycle. */
-void func_80118420(Obj *obj) {
+void x14_SpinConstantSpeedRevDir(Obj *obj) {
     u8 state = obj->substate2;
 
     switch (state) {
@@ -356,7 +356,7 @@ void func_80118420(Obj *obj) {
 extern s16 D_80124F74[];
 
 /* Rotate through half a turn when the parent changes direction. */
-void func_8011855C(Obj *obj) {
+void x14_RotHalfTurnParentChanges(Obj *obj) {
     u8 state = obj->substate2;
 
     switch (state) {
@@ -400,7 +400,7 @@ void func_8011855C(Obj *obj) {
 extern s8 D_80124F7C[], D_80124F7D[];
 
 /* Spawn four linked parts, then rotate the parent and transform each part. */
-void func_80118694(Obj *obj) {
+void x14_SpawnFourLinkedPartsRot(Obj *obj) {
     u8 state = obj->state;
     s16 i;
     Obj *child, *parent;
@@ -443,14 +443,14 @@ void func_80118694(Obj *obj) {
     case 1:
         Obj_DispatchIfVisible(obj);
         if (obj->subtype == 0) {
-            func_80118420(obj);
+            x14_SpinConstantSpeedRevDir(obj);
             Gte_CopyBaseCameraMatrix(obj->pad48);
             vector.x = obj->unk84;
             vector.y = obj->unk88;
             vector.z = obj->rot;
             RotMatrix(&vector, obj->pad48);
         } else {
-            func_8011855C(obj);
+            x14_RotHalfTurnParentChanges(obj);
             parent = obj->parent;
             init = &D_1F800000;
             Gte_CopyBaseCameraMatrix(init);
@@ -483,7 +483,7 @@ void func_80118694(Obj *obj) {
 
 
 /* Initialize, update, or release the object according to its state. */
-void func_80118960(Obj *obj) {
+void x14_InitUpdateReleaseObjState(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {

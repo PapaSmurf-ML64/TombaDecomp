@@ -40,10 +40,10 @@ void x03_ScorePopupUpdate(ScoreDisplay *);
 void x04_ScorePopupUpdate(ScoreDisplay *);
 void x06_ScorePopupUpdate(ScoreDisplay *);
 void func_80115214(ScoreDisplay *);
-void func_801173FC(Obj *);
-void func_80116C78(ScoreDisplay *);
+void x09_WaitAnimSixTracksRun(Obj *);
+void x10_ScorePopupUpdate(ScoreDisplay *);
 void func_80115274(ScoreDisplay *);
-void func_801158DC(ScoreDisplay *);
+void x17_ScorePopupUpdate(ScoreDisplay *);
 
 /* Dispatch the display update to the current stage. */
 void common_ScorePopupDispatch(ScoreDisplay *o) {
@@ -67,17 +67,17 @@ void common_ScorePopupDispatch(ScoreDisplay *o) {
         func_80115214(o);
         break;
     case 9:
-        func_801173FC(&o->obj);
+        x09_WaitAnimSixTracksRun(&o->obj);
         break;
     case 10:
-        func_80116C78(o);
+        x10_ScorePopupUpdate(o);
         break;
     case 12:
         func_80115274(o);
         break;
 #ifndef VERSION_JP
     case 17:
-        func_801158DC(o);
+        x17_ScorePopupUpdate(o);
         break;
 #endif
     }
@@ -89,10 +89,10 @@ void x03_ScorePopupInit(s32, s16, s16, s16, s16);
 void x04_ScorePopupInit(s32, s16, s16, s16, s16);
 void x06_ScorePopupInit(s32, s16, s16, s16, s16);
 void func_801155A8(s32, s16, s16, s16, s16);
-void func_80117790(s32, s16, s16, s16, s16);
-void func_8011700C(s32, s16, s16, s16, s16);
+void x09_ScorePopupInit(s32, s16, s16, s16, s16);
+void x10_ScorePopupInit(s32, s16, s16, s16, s16);
 void func_80115608(s32, s16, s16, s16, s16);
-void func_80115C70(s32, s16, s16, s16, s16);
+void x17_ScorePopupInit(s32, s16, s16, s16, s16);
 
 /* Spawn the current stage's score display at the given position. */
 void common_SpawnStageScoreDisplay(s32 value, s32 x, s32 y, s32 z) {
@@ -116,17 +116,17 @@ void common_SpawnStageScoreDisplay(s32 value, s32 x, s32 y, s32 z) {
         func_801155A8(value, x, y, z, 1);
         break;
     case 9:
-        func_80117790(value, x, y, z, 1);
+        x09_ScorePopupInit(value, x, y, z, 1);
         break;
     case 10:
-        func_8011700C(value, x, y, z, 1);
+        x10_ScorePopupInit(value, x, y, z, 1);
         break;
     case 12:
         func_80115608(value, x, y, z, 1);
         break;
 #ifndef VERSION_JP
     case 17:
-        func_80115C70(value, x, y, z, 1);
+        x17_ScorePopupInit(value, x, y, z, 1);
         break;
 #endif
     }

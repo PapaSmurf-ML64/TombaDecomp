@@ -6,7 +6,7 @@ extern u16 D_1F8003C8;
 #endif
 
 /* Start the nearby interaction and run messages 6 through 10. */
-void func_801163DC(Obj *obj) {
+void x11_StartInteractRunMsgs6(Obj *obj) {
     SPos pos;
     Obj *child;
     s8 *mode;
@@ -142,7 +142,7 @@ void func_801163DC(Obj *obj) {
 }
 
 /* Consume event 65 or run message 10 on nearby interaction. */
-void func_801168B0(Obj *obj) {
+void x11_ConsumeEvent65RunMsg(Obj *obj) {
     SPos pos;
     u8 *event;
     s8 *mode;
@@ -223,7 +223,7 @@ void func_801168B0(Obj *obj) {
 }
 
 /* Run messages 7, 8 and 20, then jump and move left. */
-void func_80116B2C(Obj *obj) {
+void x11_RunMsgs7820(Obj *obj) {
     SPos pos;
     Obj *child;
 
@@ -368,7 +368,7 @@ void func_80116B2C(Obj *obj) {
 }
 
 /* Run the interaction for messages 0 through 2. */
-void func_80116F84(Obj *obj) {
+void x11_RunInteractMsgs02(Obj *obj) {
     SPos pos;
     s32 state = obj->substate2;
 
@@ -453,7 +453,7 @@ void func_80116F84(Obj *obj) {
 }
 
 /* Run the interaction for messages 1 and 2. */
-void func_801171EC(Obj *obj) {
+void x11_RunInteractMsgs12(Obj *obj) {
     SPos pos;
     s32 state = obj->substate2;
 
@@ -519,7 +519,7 @@ void func_801171EC(Obj *obj) {
 }
 
 /* Run the interaction for message 12. */
-void func_8011740C(Obj *obj) {
+void x11_RunInteractMsg12(Obj *obj) {
     SPos pos;
     s32 state = obj->substate2;
 
@@ -576,7 +576,7 @@ void func_8011740C(Obj *obj) {
 }
 
 /* Run messages 13 through 15 with a delay after the first. */
-void func_801175F4(Obj *obj) {
+void x11_RunMsgs1315Delay(Obj *obj) {
     SPos pos;
     s32 state = obj->substate2;
 
@@ -656,11 +656,7 @@ void func_801175F4(Obj *obj) {
 }
 
 /* Run the interaction for message 15. */
-#if defined(VERSION_EU) || defined(VERSION_JP)
-void func_eu0_x11_801180A8(Obj *obj) {
-#else
-void func_801178B8(Obj *obj) {
-#endif
+void x11_RunInteractionMsg15(Obj *obj) {
     SPos pos;
     s32 state = obj->substate2;
 
@@ -717,7 +713,7 @@ void func_801178B8(Obj *obj) {
 }
 
 /* Run the interaction for message 16. */
-void func_80117AA0(Obj *obj) {
+void x11_RunInteractMsg16(Obj *obj) {
     SPos pos;
     s32 state = obj->substate2;
 
@@ -794,7 +790,7 @@ void func_80117AA0(Obj *obj) {
 }
 
 /* Run the interaction for message 17. */
-void func_80117CC4(Obj *obj) {
+void x11_RunInteractMsg17(Obj *obj) {
     SPos pos;
     s32 state = obj->substate2;
 
@@ -851,7 +847,7 @@ void func_80117CC4(Obj *obj) {
 }
 
 /* Run the interaction for message 18. */
-void func_80117EAC(Obj *obj) {
+void x11_RunInteractMsg18(Obj *obj) {
     SPos pos;
     s32 state = obj->substate2;
 
@@ -908,7 +904,7 @@ void func_80117EAC(Obj *obj) {
 }
 
 /* Play messages 4 and 5, then wait 360 updates before releasing the player. */
-void func_80118094(Obj *obj) {
+void x11_PlayMsgs45Wait(Obj *obj) {
     SPos pos;
 
     switch (obj->substate2) {
@@ -979,7 +975,7 @@ void func_80118094(Obj *obj) {
 }
 
 /* Run the interaction for message 5. */
-void func_80118300(Obj *obj) {
+void x11_RunInteractMsg5(Obj *obj) {
     SPos pos;
     s32 state = obj->substate2;
 
@@ -1038,7 +1034,7 @@ void func_80118300(Obj *obj) {
 extern u8 D_8009C347;
 
 /* Start the interaction, count the first contact and restore facing on cleanup. */
-void func_801184E8(Obj *obj) {
+void x11_StartInteractCountFirstContact(Obj *obj) {
     SPos pos;
 
     switch (obj->substate2) {
@@ -1099,7 +1095,7 @@ void func_801184E8(Obj *obj) {
 extern u8 D_8009C14D;
 
 /* Select the interaction by subtype and progress, then update the animation. */
-void func_80118764(Obj *obj) {
+void x11_SelectInteractSubtypeProgUpdate(Obj *obj) {
     switch (obj->subtype) {
     case 0:
         switch (obj->substate) {
@@ -1116,13 +1112,13 @@ void func_80118764(Obj *obj) {
             }
             break;
         case 1:
-            func_801163DC(obj);
+            x11_StartInteractRunMsgs6(obj);
             break;
         case 2:
-            func_801168B0(obj);
+            x11_ConsumeEvent65RunMsg(obj);
             break;
         case 3:
-            func_80116B2C(obj);
+            x11_RunMsgs7820(obj);
             break;
         }
         break;
@@ -1137,10 +1133,10 @@ void func_80118764(Obj *obj) {
             obj->substate2 = 0;
             break;
         case 1:
-            func_80116F84(obj);
+            x11_RunInteractMsgs02(obj);
             break;
         case 2:
-            func_801171EC(obj);
+            x11_RunInteractMsgs12(obj);
             break;
         }
         break;
@@ -1179,44 +1175,40 @@ void func_80118764(Obj *obj) {
             obj->substate2 = 0;
             break;
         case 1:
-            func_8011740C(obj);
+            x11_RunInteractMsg12(obj);
             break;
         case 2:
-            func_801175F4(obj);
+            x11_RunMsgs1315Delay(obj);
             break;
         case 3:
-#if defined(VERSION_EU) || defined(VERSION_JP)
-            func_eu0_x11_801180A8(obj);
-#else
-            func_801178B8(obj);
-#endif
+            x11_RunInteractionMsg15(obj);
             break;
         case 4:
-            func_80117AA0(obj);
+            x11_RunInteractMsg16(obj);
             break;
         case 5:
-            func_80117CC4(obj);
+            x11_RunInteractMsg17(obj);
             break;
         case 6:
-            func_80117EAC(obj);
+            x11_RunInteractMsg18(obj);
             break;
         case 7:
-            func_80118094(obj);
+            x11_PlayMsgs45Wait(obj);
             break;
         case 8:
-            func_80118300(obj);
+            x11_RunInteractMsg5(obj);
             break;
         }
         break;
     case 3:
-        func_801184E8(obj);
+        x11_StartInteractCountFirstContact(obj);
         break;
     }
     Anim_Tick(obj);
 }
 
 /* Initialize bounds, animation and subtype-specific palette, then advance the state. */
-void func_80118A48(Obj *obj) {
+void x11_InitBoundsAnimSubtypeSpecific(Obj *obj) {
     s32 subtype;
 
     obj->unk6C = D_80118F0C[obj->subtype].box[0];
@@ -1250,14 +1242,14 @@ void func_80118A48(Obj *obj) {
 }
 
 /* Initialize the object, update it while active, or advance to release. */
-void func_80118C0C(Obj *obj) {
+void x11_InitObjUpdateAdvanceRelease(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_80118A48(obj);
+        x11_InitBoundsAnimSubtypeSpecific(obj);
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
-        func_80118764(obj);
+        x11_SelectInteractSubtypeProgUpdate(obj);
         break;
     case 2:
         obj->state++;
@@ -1269,13 +1261,13 @@ void func_80118C0C(Obj *obj) {
 }
 
 /* Return immediately. */
-void func_80118CB4(void) {
+void x11_Nop(void) {
 }
 
 extern SpawnRecord *D_80118FC8;
 
 /* Spawn the area's objects and check progress flags for the fourth entry. */
-void func_80118CBC(Obj *parent) {
+void x11_SpawnList(Obj *parent) {
     SpawnRecord *list = D_80118FC8;
     SpawnRecord *entry;
     Obj *obj;
@@ -1322,19 +1314,19 @@ void func_80118CBC(Obj *parent) {
 }
 
 /* Return immediately. */
-void func_80118E60(void) {
+void x11_Nop2(void) {
 }
 
 /* Set the object's state to 3. */
-void func_80118E68(Obj *obj) {
+void x11_ObjClose(Obj *obj) {
     obj->state = 3;
 }
 
 /* Initialize the task, advance its closing state, or free it. */
-void func_80118E74(Obj *obj) {
+void x11_InitTaskAdvanceClosingState(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_80118CBC(obj);
+        x11_SpawnList(obj);
         obj->state++;
         break;
     case 1:

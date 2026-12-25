@@ -1,10 +1,10 @@
 #include "common.h"
 
-void func_80118998(Obj *obj);
-void func_80118C48(Obj *obj);
+void x10_RotObjBaseAngleSubtype(Obj *obj);
+void x10_DriveDampAngularSpeedRot(Obj *obj);
 
 /* Initialize the rotation range and turn on contact or under continuous drive. */
-void func_80118DBC(Obj *obj) {
+void x10_InitRotRangeTurnOn(Obj *obj) {
     s32 *limits = (s32 *)((u8 *)obj + 0xB4);
 
     switch (obj->state) {
@@ -134,7 +134,7 @@ void func_80118DBC(Obj *obj) {
     case 1:
         Obj_DispatchIfVisibleMargin(obj, 136);
         if (D_8009C62B & 0x40) {
-            func_80118C48(obj);
+            x10_DriveDampAngularSpeedRot(obj);
             break;
         }
         switch (obj->substate) {
@@ -164,7 +164,7 @@ void func_80118DBC(Obj *obj) {
             break;
         }
         if (obj->velX) {
-            func_80118998(obj);
+            x10_RotObjBaseAngleSubtype(obj);
         }
         break;
     case 2:
@@ -176,7 +176,7 @@ void func_80118DBC(Obj *obj) {
 }
 
 /* Set subtype bounds and toggle the facing flag on a three-tick timer. */
-void func_80119124(Obj *obj) {
+void x10_SetSubtypeBoundsToggleFacing(Obj *obj) {
     u8 state = obj->substate;
 
     switch (state) {
@@ -235,7 +235,7 @@ void func_80119124(Obj *obj) {
 }
 
 /* Initialize four vertices for the selected strip. */
-void func_801192A8(Obj *obj) {
+void x10_InitFourVtxStrip(Obj *obj) {
     GteSVec *a = (GteSVec *)((u8 *)obj + 0xB4);
     GteSVec *b = (GteSVec *)((u8 *)obj + 0xBC);
     GteSVec *c = (GteSVec *)((u8 *)obj + 0xC4);
@@ -308,7 +308,7 @@ extern void *D_80131010[];
 extern void (*D_8012E5B8[])(Obj *);
 
 /* Initialize the sprite and run its subtype handler on each update. */
-void func_80119410(Obj *obj) {
+void x10_InitSpriteRunSubtypeHandler(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
@@ -338,11 +338,11 @@ void func_80119410(Obj *obj) {
 }
 
 /* Return immediately. */
-void func_80119528(void) {
+void x10_Nop(void) {
 }
 
 /* Position the object relative to its parent. */
-void func_80119530(Obj *obj) {
+void x10_PlaceRelativeToParent(Obj *obj) {
     obj->active = 2;
     obj->inView = obj->parent->inView;
     obj->x.w = obj->parent->x.w + obj->unk30;
@@ -350,7 +350,7 @@ void func_80119530(Obj *obj) {
 }
 
 /* Check player overlap while the event is active and the player can interact. */
-s32 func_80119574(Obj *obj) {
+s32 x10_CheckPlayerOverlapEventPlayer(Obj *obj) {
     if (!D_8009BCA2) {
         return 0;
     }
@@ -369,7 +369,7 @@ s32 func_80119574(Obj *obj) {
 extern u8 D_8009C274, D_8009C432;
 
 /* Focus the camera and scale up the object before activating its children. */
-void func_80119688(Obj *obj) {
+void x10_FocusCamScaleUpObj(Obj *obj) {
     Obj *child;
 
     switch (obj->substate2) {
@@ -417,10 +417,10 @@ void func_80119688(Obj *obj) {
 }
 
 /* Start a timed area transition on contact and enlarge the sprite. */
-void func_80119818(Obj *obj) {
+void x10_StartTimedAreaTransOn(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        if (obj->inView && func_80119574(obj)) {
+        if (obj->inView && x10_CheckPlayerOverlapEventPlayer(obj)) {
             obj->substate2++;
             g_Player.active = 2;
             /* Read the position pointer after setting the camera mode. */
@@ -493,7 +493,7 @@ extern u16 D_8012E5C8[];
 extern s16 D_8012E608[];
 
 /* Initialize the transition object and draw its two scaled child sprites. */
-void func_80119AC8(Obj *obj) {
+void x10_InitTransObjDrawTwo(Obj *obj) {
     s16 rect[4];
     u8 state = obj->state;
     Obj *parent;
@@ -608,10 +608,10 @@ void func_80119AC8(Obj *obj) {
                 break;
             }
             case 1:
-                func_80119688(obj);
+                x10_FocusCamScaleUpObj(obj);
                 break;
             case 2:
-                func_80119818(obj);
+                x10_StartTimedAreaTransOn(obj);
                 break;
             }
         }

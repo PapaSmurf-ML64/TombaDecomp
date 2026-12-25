@@ -42,7 +42,7 @@
     }
 
 /* Separate objects on flat and sloped surfaces and steer the bounce with the held buttons. */
-void func_8011E964(Obj *obj, Obj *other) {
+void x10_ObjsOnFlatSlopeSurfaces(Obj *obj, Obj *other) {
     s16 dx, dy, x, y, width, height;
     s16 origin;
 
@@ -387,7 +387,7 @@ void func_8011E964(Obj *obj, Obj *other) {
 #undef STEER_BOUNCE
 
 /* Select a hit reaction by subtype, contact strength and the target's flags. */
-void func_8011F884(Obj *obj, Obj *other) {
+void x10_SelectHitReactSubtypeContact(Obj *obj, Obj *other) {
     s32 hit;
     s32 type;
 
@@ -440,7 +440,7 @@ void func_8011F884(Obj *obj, Obj *other) {
 }
 
 /* Link on a close hit or put one object into its recoil state. */
-void func_8011FA14(Obj *obj, Obj *other) {
+void x10_LinkOnCloseHitPut(Obj *obj, Obj *other) {
     s32 hit = Contact_ClassifyWithMargin(obj, other);
 
     if ((s16)hit == -1) {
@@ -522,7 +522,7 @@ void func_8011FA14(Obj *obj, Obj *other) {
 }
 
 /* Resolve side, top and bottom contacts with the linked parts. */
-void func_8011FC7C(Obj *obj, Obj *other) {
+void x10_ResolveSideTopBottomContacts(Obj *obj, Obj *other) {
     s16 dy, height;
     s32 y;
     s16 width, dx;
@@ -647,7 +647,7 @@ void func_8011FC7C(Obj *obj, Obj *other) {
 }
 
 /* Project the object onto a circular boundary and carry it along the upper arc. */
-void func_8011FFA8(Obj *obj, Obj *other) {
+void x10_ProjectObjCircularBoundCarry(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
     s16 dx, dy;
     s32 x, y, distance;
@@ -813,7 +813,7 @@ void func_8011FFA8(Obj *obj, Obj *other) {
 }
 
 /* Run the hit reaction when the object is within the target bounds and radius. */
-void func_801202E0(Obj *obj, Obj *other) {
+void x10_RunHitReactObjTarget(Obj *obj, Obj *other) {
     if ((u16)((u16)obj->xRef2->h.i - (u16)other->xRef2->h.i + 45) < 91) {
         s32 dx = (u16)obj->xRef->h.i - (u16)other->xRef->h.i;
 
@@ -836,7 +836,7 @@ void func_801202E0(Obj *obj, Obj *other) {
 extern s32 Contact_SeparateMinAxisStateful(Obj *obj, Obj *other);
 
 /* Clear the scratch counter when the object-pair check succeeds. */
-void func_801203D4(Obj *obj, Obj *other) {
+void x10_ClearScratchCounterObjPair(Obj *obj, Obj *other) {
     if (Contact_SeparateMinAxisStateful(obj, other)) {
         D_1F80019E = 0;
     }
@@ -845,7 +845,7 @@ void func_801203D4(Obj *obj, Obj *other) {
 extern s16 D_8012E618[];
 
 /* Separate objects at a height-dependent offset and select the contact side. */
-void func_80120404(Obj *obj, Obj *other) {
+void x10_ObjsHeightDependentOffsetSelect(Obj *obj, Obj *other) {
     s16 height;
     s32 dy;
     s16 dx;
@@ -906,7 +906,7 @@ void func_80120404(Obj *obj, Obj *other) {
 }
 
 /* Test the saved point against the outline and attach on the facing side. */
-void func_801205F4(Obj *p, Obj *other) {
+void x10_TestPtOutlineAttachOn(Obj *p, Obj *other) {
     /* Keep the object in a3 to free a0 for the horizontal coordinate. */
     register Obj *obj asm("a3") = p;
     s32 distance;
@@ -970,7 +970,7 @@ void func_801205F4(Obj *p, Obj *other) {
 }
 
 /* Check the height-dependent contact bounds and copy the facing bit on a hit. */
-void func_80120710(Obj *obj, Obj *other) {
+void x10_CheckHeightDependentContactBounds(Obj *obj, Obj *other) {
     s16 height;
     s32 dy;
     s32 distance;
@@ -1005,7 +1005,7 @@ void func_80120710(Obj *obj, Obj *other) {
 }
 
 /* Test the rotating segment and separate objects along its narrower axis. */
-s32 func_80120854(Obj *obj, Obj *other, u8 mode, s32 angle) {
+s32 x10_TestRotSegObjsNarrower(Obj *obj, Obj *other, u8 mode, s32 angle) {
     /* Keep both offsets in s5 and s4 across the trig calls. GCC otherwise
        swaps them with the angle and cosine. Widen into v1 after the calls
        so multiplication leaves the saved offsets intact. */
@@ -1137,23 +1137,23 @@ s32 func_80120854(Obj *obj, Obj *other, u8 mode, s32 angle) {
 }
 
 /* Test the rotating segment along both axes for subtypes one and two. */
-void func_80120CB4(Obj *obj, Obj *other) {
+void x10_TestRotSegAxesSubtypes(Obj *obj, Obj *other) {
     /* A byte view keeps the subtype argument separate from the switch load. */
     switch (((u8 *)other)[3]) {
     case 0:
-        func_80120854(obj, other, 0, other->unk30);
+        x10_TestRotSegObjsNarrower(obj, other, 0, other->unk30);
         return;
     case 1:
     case 2:
-        func_80120854(obj, other, other->subtype, other->unk30);
-        func_80120854(obj, other, 2, (other->unk30 + 0x400) & 0xFFF);
+        x10_TestRotSegObjsNarrower(obj, other, other->subtype, other->unk30);
+        x10_TestRotSegObjsNarrower(obj, other, 2, (other->unk30 + 0x400) & 0xFFF);
         return;
     }
-    func_80120854(obj, other, 2, other->unk30);
+    x10_TestRotSegObjsNarrower(obj, other, 2, other->unk30);
 }
 
 /* Push the object out to the other object's radius and flag contact. */
-void func_80120D60(Obj *obj, Obj *other) {
+void x10_PushObjOutObjsRad(Obj *obj, Obj *other) {
     if ((u16)(obj->xRef2->h.i - other->xRef2->h.i + 45) <= 90) {
         s32 dx = (u16)obj->xRef->h.i - (u16)other->xRef->h.i;
 
@@ -1177,11 +1177,11 @@ void func_80120D60(Obj *obj, Obj *other) {
 }
 
 extern s16 D_8012E698[][4];
-void func_801211D8(Obj *);
-void func_801213A4(Obj *);
+void x10_UpdateSubtypeZeroObjPropagate(Obj *);
+void x10_UpdateObjPropagateSubstateTwo(Obj *);
 
 /* Set up the three linked parts, then choose their motion on proximity or contact. */
-void func_80120ECC(Obj *obj) {
+void x10_SetUpThreeLinkedParts(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -1253,10 +1253,10 @@ void func_80120ECC(Obj *obj) {
             }
         }
         switch (obj->substate) {
-        case 0: func_801211D8(obj); break;
-        case 1: func_801213A4(obj); break;
-        case 2: func_80121B24(obj); break;
-        case 3: func_80121E60(obj); break;
+        case 0: x10_UpdateSubtypeZeroObjPropagate(obj); break;
+        case 1: x10_UpdateObjPropagateSubstateTwo(obj); break;
+        case 2: x10_UpdateSubtypeZeroObjPropagate2(obj); break;
+        case 3: x10_RunUpdateOnObjChild(obj); break;
         }
         obj->onFlaggedCell = 0;
         obj->unk69 = 0;
@@ -1270,25 +1270,25 @@ void func_80120ECC(Obj *obj) {
     }
 }
 
-void func_8012124C(Obj *);
-void func_80121390(Obj *);
+void x10_AltDirSwingSpeedReturns(Obj *);
+void x10_CopyParentsLowRotByte(Obj *);
 
 /* Update the subtype-zero object and propagate its substate to both child parts. */
-void func_801211D8(Obj *obj) {
+void x10_UpdateSubtypeZeroObjPropagate(Obj *obj) {
     if (obj->subtype == 0) {
         s32 i;
         Obj *part;
-        func_8012124C(obj);
+        x10_AltDirSwingSpeedReturns(obj);
         part = obj->child;
         for (i = 1; i < 3; i++, part = part->child) {
-            func_80121390(part);
+            x10_CopyParentsLowRotByte(part);
             part->substate2 = obj->substate2;
         }
     }
 }
 
 /* Alternate the direction of the swing as its speed returns to the starting value. */
-void func_8012124C(Obj *obj) {
+void x10_AltDirSwingSpeedReturns(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->rot = 0;
@@ -1329,25 +1329,25 @@ void func_8012124C(Obj *obj) {
 }
 
 /* Copy the parent’s low rotation byte into the object. */
-void func_80121390(Obj *obj) {
+void x10_CopyParentsLowRotByte(Obj *obj) {
     obj->rot = *(u8 *)&obj->parent->rot;
 }
 
-void func_80121418(Obj *);
-void func_8012184C(Obj *);
-void func_801219C8(Obj *);
+void x10_RaiseLowerParentStretchingLower(Obj *);
+void x10_RotFirstChildAdjustVert(Obj *);
+void x10_RotSecondChildPlaySfx(Obj *);
 
 /* Update the object and propagate its substate to the two distinct child parts. */
-void func_801213A4(Obj *obj) {
+void x10_UpdateObjPropagateSubstateTwo(Obj *obj) {
     if (obj->subtype == 0) {
         Obj *part;
 
-        func_80121418(obj);
+        x10_RaiseLowerParentStretchingLower(obj);
         part = obj->child;
-        func_8012184C(part);
+        x10_RotFirstChildAdjustVert(part);
         part->substate2 = obj->substate2;
         part = part->child;
-        func_801219C8(part);
+        x10_RotSecondChildPlaySfx(part);
         part->substate2 = obj->substate2;
     }
 }

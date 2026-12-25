@@ -3,7 +3,7 @@
 extern u8 D_80125454[];
 
 /* Select a single spawn or three spawns at different angles. */
-void func_8011EEE4(Obj *obj) {
+void x14_SelectSingleSpawnThreeSpawn(Obj *obj) {
     X14EventWork *work = (X14EventWork *)&obj->animSelect;
 
     switch (obj->unk7) {
@@ -24,13 +24,13 @@ void func_8011EEE4(Obj *obj) {
             work->repeats = 2;
         }
         work->angle = (u8)obj->unk38;
-        func_8011CBD0(obj, 20);
+        x14_LoadAnimFourBoundingValues(obj, 20);
         obj->unk7++;
-        func_8011EB94();
+        x14_PlayAreaSound();
         break;
     case 1:
         if (Anim_Tick(obj)) {
-            func_8011CBD0(obj, 21);
+            x14_LoadAnimFourBoundingValues(obj, 21);
             obj->unk7++;
         }
         break;
@@ -38,16 +38,16 @@ void func_8011EEE4(Obj *obj) {
         if (Anim_Tick(obj)) {
             Obj_SetFacingByX(obj);
             if (work->variant == 0) {
-                func_80123760(obj, (u8)work->angle);
+                x14_SpawnType4F3(obj, (u8)work->angle);
             } else {
-                func_8011F97C(obj);
+                x14_SpawnType43(obj);
             }
-            func_8011CC8C(obj);
+            x14_PickAnimBoundsBits1(obj);
 #ifndef VERSION_JP
-            func_80115FEC(obj);
+            x14_SpawnChildParentPosSubstate(obj);
 #endif
             obj->unk7++;
-            func_8011EBCC();
+            x14_PlayAreaSound2();
         }
         break;
     case 3:
@@ -60,7 +60,7 @@ void func_8011EEE4(Obj *obj) {
                     work->angle = (obj->unk38 - 16) & 0xFF;
                 }
                 obj->unk7 = 2;
-                func_8011CBD0(obj, 21);
+                x14_LoadAnimFourBoundingValues(obj, 21);
             } else {
                 X14Timing *timing = (X14Timing *)obj->child;
                 s32 index = *(s16 *)obj->padAE;
@@ -68,7 +68,7 @@ void func_8011EEE4(Obj *obj) {
                 obj->unk7++;
                 timing += index;
                 obj->timer = timing->delay;
-                func_8011CBD0(obj, 18);
+                x14_LoadAnimFourBoundingValues(obj, 18);
             }
         }
         break;

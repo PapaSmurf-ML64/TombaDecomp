@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* Advance the object's state and clear both substates. */
-void func_801167F0(Obj *obj) {
+void x16_AdvanceObjsStateClearSubstates(Obj *obj) {
     u8 state = obj->state;
 
     obj->substate = 0;
@@ -10,7 +10,7 @@ void func_801167F0(Obj *obj) {
 }
 
 /* Start the player helper and optionally wait for the timed cue before release. */
-void func_80116808(Obj *obj) {
+void x16_StartPlayerHelperWaitTimed(Obj *obj) {
     SPos pos;
     u8 next;
 
@@ -67,7 +67,7 @@ void func_80116808(Obj *obj) {
 extern u8 D_8009C44A;
 
 /* Lock the player for the timed event, then restore the player state. */
-void func_801169CC(Obj *obj) {
+void x16_LockPlayerTimedEventRestore(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         g_Player.state = 5;
@@ -106,7 +106,7 @@ void func_801169CC(Obj *obj) {
 extern u8 D_8009C497;
 
 /* Advance the event when the player is in range and a trigger is active. */
-void func_80116B00(Obj *obj) {
+void x16_AdvanceEventPlayerInRange(Obj *obj) {
     u8 state;
 
     if (D_8009C16D == 0xFF || (u32)((u16)D_800A53D8[1] - 0x82) >= 0x28 || g_PlayerY != -0x3D) {
@@ -130,7 +130,7 @@ void func_80116B00(Obj *obj) {
 }
 
 /* Check the player range or run the active event step. */
-void func_80116BC0(Obj *obj) {
+void x16_CheckPlayerRangeRunEvent(Obj *obj) {
     switch (obj->substate) {
     case 0:
         {
@@ -157,21 +157,21 @@ void func_80116BC0(Obj *obj) {
         }
         break;
     case 1:
-        func_80116808(obj);
+        x16_StartPlayerHelperWaitTimed(obj);
         break;
     case 2:
-        func_801169CC(obj);
+        x16_LockPlayerTimedEventRestore(obj);
         break;
     }
 }
 
 /* Set the object's state to 3. */
-void func_80116CE8(Obj *obj) {
+void x16_ObjClose4(Obj *obj) {
     obj->state = 3;
 }
 
 /* Advance the range-gated event through its active substates. */
-void func_80116CF4(Obj *obj) {
+void x16_AdvanceRangeGatedEventSubstates(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -207,10 +207,10 @@ void func_80116CF4(Obj *obj) {
             }
             break;
         case 1:
-            func_80116808(obj);
+            x16_StartPlayerHelperWaitTimed(obj);
             break;
         case 2:
-            func_801169CC(obj);
+            x16_LockPlayerTimedEventRestore(obj);
             break;
         }
         break;
@@ -226,7 +226,7 @@ void func_80116CF4(Obj *obj) {
 extern SBoxAttr D_80118064[];
 
 /* Start the contact animation, wait for the helper and restore the player. */
-void func_80116E90(Obj *obj) {
+void x16_StartContactAnimWaitHelper(Obj *obj) {
     SPos pos;
     u16 flags;
 
@@ -275,7 +275,7 @@ void func_80116E90(Obj *obj) {
 }
 
 /* Limit the player value and activate the object's substate when triggered. */
-void func_80117084(Obj *obj) {
+void x16_LimitPlayerValueActivateObjs(Obj *obj) {
     /* Preserve the retail leaf function's stack frame. */
     u8 frame[1];
 
@@ -292,7 +292,7 @@ void func_80117084(Obj *obj) {
 }
 
 /* Check the trigger or run the active substate. */
-void func_801170D0(Obj *obj) {
+void x16_CheckTriggerRunSubstate(Obj *obj) {
     switch (obj->substate) {
     case 0:
         {
@@ -309,13 +309,13 @@ void func_801170D0(Obj *obj) {
         }
         break;
     case 1:
-        func_80116E90(obj);
+        x16_StartContactAnimWaitHelper(obj);
         break;
     }
 }
 
 /* Load the subtype collision box, model, and animation, then advance the state. */
-void func_80117154(Obj *obj) {
+void x16_LoadSubtypeCollBoxModel(Obj *obj) {
     u8 state, flags;
 
     obj->unk6C = D_80118064[obj->subtype].box[0];
@@ -338,13 +338,13 @@ void func_80117154(Obj *obj) {
 }
 
 /* Initialize the contact object, dispatch its active step or release it. */
-void func_801172B0(Obj *obj) {
+void x16_InitContactObjDispatchStep(Obj *obj) {
     u8 state = obj->state;
     u8 frame[1]; /* Preserve the original stack frame. */
 
     switch (state) {
     case 0:
-        func_80117154(obj);
+        x16_LoadSubtypeCollBoxModel(obj);
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
@@ -364,7 +364,7 @@ void func_801172B0(Obj *obj) {
             }
             break;
         case 1:
-            func_80116E90(obj);
+            x16_StartContactAnimWaitHelper(obj);
             break;
         }
         break;
@@ -380,7 +380,7 @@ void func_801172B0(Obj *obj) {
 extern SBoxAttr D_8011807C[];
 
 /* Start the selected directional animation only when its index changes. */
-void func_801173C4(Obj *obj, s16 anim, s16 frame) {
+void x16_StartDirAnimIdxChanges(Obj *obj, s16 anim, s16 frame) {
     u16 index = obj->dirFlags + anim;
 
     if ((s16)index != obj->lastAnimIndex) {
@@ -393,7 +393,7 @@ void func_801173C4(Obj *obj, s16 anim, s16 frame) {
 extern u8 D_8009C3DE, D_8009C3DF;
 
 /* Select the contact dialogue, then restore the idle animation and facing. */
-void func_8011744C(Obj *obj) {
+void x16_SelectContactDialogRestoreIdle(Obj *obj) {
     SPos pos;
     u16 facing, flags;
 
@@ -482,7 +482,7 @@ void func_8011744C(Obj *obj) {
 }
 
 /* Run three dialogue helpers in sequence, changing direction between them. */
-void func_801177A8(Obj *obj) {
+void x16_RunThreeDialogHelpersIn(Obj *obj) {
     SPos pos;
     u16 facing, flags;
 
@@ -572,7 +572,7 @@ void func_801177A8(Obj *obj) {
 }
 
 /* Consume the event flag or respond to the object contact flag. */
-void func_80117B74(Obj *obj) {
+void x16_ConsumeEventFlagRespondObj(Obj *obj) {
     if (D_8009BCA8) {
         if (D_8009BCA9 == 3 && D_8009C497 == 0) {
             obj->substate = 2;
@@ -586,7 +586,7 @@ void func_80117B74(Obj *obj) {
 }
 
 /* Check event and contact flags or run the selected event step. */
-void func_80117BE8(Obj *obj) {
+void x16_CheckEventContactFlagsRun(Obj *obj) {
     switch (obj->substate) {
     case 0:
         if (D_8009BCA8) {
@@ -601,16 +601,16 @@ void func_80117BE8(Obj *obj) {
         }
         break;
     case 1:
-        func_8011744C(obj);
+        x16_SelectContactDialogRestoreIdle(obj);
         break;
     case 2:
-        func_801177A8(obj);
+        x16_RunThreeDialogHelpersIn(obj);
         break;
     }
 }
 
 /* Initialize the subtype and close the object when its progress flag is set. */
-void func_80117CC4(Obj *obj) {
+void x16_InitSubtypeCloseObjProg(Obj *obj) {
     u8 state, flags;
 
     obj->unk6C = D_8011807C[obj->subtype].box[0];
@@ -636,12 +636,12 @@ void func_80117CC4(Obj *obj) {
 }
 
 /* Initialize, run the event substates, advance, or release the object. */
-void func_80117E38(Obj *obj) {
+void x16_InitRunEventSubstatesAdvance(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
     case 0:
-        func_80117CC4(obj);
+        x16_InitSubtypeCloseObjProg(obj);
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
@@ -659,10 +659,10 @@ void func_80117E38(Obj *obj) {
             }
             break;
         case 1:
-            func_8011744C(obj);
+            x16_SelectContactDialogRestoreIdle(obj);
             break;
         case 2:
-            func_801177A8(obj);
+            x16_RunThreeDialogHelpersIn(obj);
             break;
         }
         break;

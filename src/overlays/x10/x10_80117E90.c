@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* Set rotation and subtype bounds, update the object, or release it. */
-void func_80117E90(Obj *obj) {
+void x10_SetRotSubtypeBoundsUpdate(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
@@ -66,7 +66,7 @@ void func_80117E90(Obj *obj) {
 }
 
 /* Move down in the subtype's camera range, then play a sound. */
-void func_80118024(Obj *obj) {
+void x10_MoveDownInSubtypesCam(Obj *obj) {
     u8 state = obj->substate2;
     u8 *busy;
 
@@ -114,7 +114,7 @@ void func_80118024(Obj *obj) {
 extern u8 D_8009BCC0;
 
 /* Update the moving object and run the delayed sound for subtype 1. */
-void func_8011817C(Obj *obj) {
+void x10_UpdateMoveObjRunDelay(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
@@ -151,7 +151,7 @@ void func_8011817C(Obj *obj) {
                 }
                 /* fall through */
             case 0:
-                func_80118024(obj);
+                x10_MoveDownInSubtypesCam(obj);
                 break;
             }
         }
@@ -166,7 +166,7 @@ void func_8011817C(Obj *obj) {
 
 
 /* Initialize the object bounds by variant, then update or release it. */
-void func_80118334(Obj *obj) {
+void x10_InitObjBoundsVariantUpdate(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {

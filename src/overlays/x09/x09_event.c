@@ -5,7 +5,7 @@ extern s16 D_8012A5B4[], D_8012A5B6[], D_8012A5B8[];
 extern void *D_8012CF40[];
 
 /* Carry the player left on a bobbing platform and release them into a jump. */
-void func_8011AE5C(Obj *obj) {
+void x09_CarryPlayerLeftOnBobbing(Obj *obj) {
     Obj *player = &g_Player;
     s32 index;
     s16 x;
@@ -159,7 +159,7 @@ void func_8011AE5C(Obj *obj) {
 }
 
 /* Spawn six event parts in a row, then release them when the trigger clears. */
-void func_8011B328(Obj *obj) {
+void x09_SpawnSixEventPartsIn(Obj *obj) {
     Obj **parts = (Obj **)&obj->animSelect;
 
     switch (obj->substate2) {
@@ -298,7 +298,7 @@ extern u8 D_8009C11C;
 
 #ifndef VERSION_JP
 /* Wait for the trigger, play or stop the event music by play time, then lock player control for a while. */
-void func_8011B65C(Obj *obj) {
+void x09_EventMusic(Obj *obj) {
     switch (obj->substate) {
     case 0:
         if (obj->unk69 == 1 && D_800A543A == 1) {
@@ -344,7 +344,7 @@ void func_8011B65C(Obj *obj) {
 #endif
 
 /* Rotate, rise or wait until the selected motion reaches its endpoint. */
-void func_8011B7E4(Obj *obj) {
+void x09_RotRiseWaitMotionReaches(Obj *obj) {
     switch (obj->variant) {
     case 0:
         obj->unk84 = (obj->unk84 + 32) & 0xFFF;
@@ -376,7 +376,7 @@ void func_8011B7E4(Obj *obj) {
 extern u8 D_8009C49E;
 extern u8 D_8012A5C4[];
 /* Event controller: set up unless done, run the event steps (or follow the parent), spawn and wake six parts, then rotate. */
-void func_8011B91C(Obj *obj) {
+void x09_EventController(Obj *obj) {
     SPos pos;
     u8 state = obj->state;
 
@@ -408,7 +408,7 @@ void func_8011B91C(Obj *obj) {
     case 1:
         Obj_DispatchIfVisible(obj);
         if (obj->variant == 0) {
-            func_8011B328(obj);
+            x09_SpawnSixEventPartsIn(obj);
 #ifdef VERSION_JP
             switch (obj->substate) {
             case 0:
@@ -428,7 +428,7 @@ void func_8011B91C(Obj *obj) {
                 break;
             }
 #else
-            func_8011B65C(obj);
+            x09_EventMusic(obj);
 #endif
             obj->unk69 = 0;
         } else {
@@ -456,7 +456,7 @@ void func_8011B91C(Obj *obj) {
             obj->substate++;
             break;
         case 1:
-            func_8011B7E4(obj);
+            x09_RotRiseWaitMotionReaches(obj);
             break;
         case 2:
             obj->state = 3;
@@ -471,7 +471,7 @@ void func_8011B91C(Obj *obj) {
 
 
 /* Check player overlap while the event is active and the player can interact. */
-s32 func_8011BB80(Obj *obj) {
+s32 x09_CheckPlayerOverlapEventPlayer(Obj *obj) {
     if (!D_8009BCA2) {
         return 0;
     }
@@ -490,7 +490,7 @@ s32 func_8011BB80(Obj *obj) {
 extern u8 D_8009BCA6, D_8009C278;
 
 /* Run the timed transition and activate two linked objects at full scale. */
-void func_8011BC94(Obj *obj) {
+void x09_RunTimedTransActivateTwo(Obj *obj) {
     Obj *child;
     s32 x, y;
 
@@ -541,10 +541,10 @@ void func_8011BC94(Obj *obj) {
 }
 
 /* Start the stage 14 area 5 transition when the player touches the object. */
-void func_8011BE24(Obj *obj) {
+void x09_StartStage14Area5(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        if (obj->inView && func_8011BB80(obj)) {
+        if (obj->inView && x09_CheckPlayerOverlapEventPlayer(obj)) {
             s32 x;
             s32 y;
 
@@ -642,7 +642,7 @@ extern u16 D_8012A5CC[];
 extern s16 D_8012A60C[];
 
 /* Animate the linked parts and dispatch the main object's transition. */
-void func_8011C0D4(Obj *obj) {
+void x09_AnimLinkedPartsDispatchMain(Obj *obj) {
     s16 rect[4];
     Obj *parent;
     u8 state = obj->state;
@@ -751,10 +751,10 @@ void func_8011C0D4(Obj *obj) {
                 break;
             }
             case 1:
-                func_8011BC94(obj);
+                x09_RunTimedTransActivateTwo(obj);
                 break;
             case 2:
-                func_8011BE24(obj);
+                x09_StartStage14Area5(obj);
                 break;
             }
         }
@@ -770,7 +770,7 @@ void func_8011C0D4(Obj *obj) {
 extern void *D_8012D3E8[];
 
 /* Submit the sprite directly or scroll it relative to the camera. */
-void func_8011C4CC(Obj *obj) {
+void x09_SubmitSpriteDirectlyScrollRel(Obj *obj) {
     s16 x, y;
 
     switch (obj->state) {
@@ -830,7 +830,7 @@ void func_8011C4CC(Obj *obj) {
 void Obj_SpawnType20WithProgress(s32 kind, s16 x, s16 y, s16 z);
 
 /* Clear the event flag and trigger the positional effect when enabled. */
-void func_8011C678(Obj *obj) {
+void x09_ClearEventFlagTriggerPositional(Obj *obj) {
     u8 enabled = D_8009C360;
 
 #ifndef VERSION_JP
@@ -844,7 +844,7 @@ void func_8011C678(Obj *obj) {
 extern Obj *D_8009C650;
 
 /* Clear motion, update the linked object's rotation, and enter substate 3. */
-void func_8011C6BC(Obj *obj) {
+void x09_ClearMotionUpdateLinkedObjs(Obj *obj) {
     obj->unk69 = 0;
     obj->unkAC = 3;
     obj->unk9C = 0;
@@ -859,7 +859,7 @@ void func_8011C6BC(Obj *obj) {
 }
 
 /* Move the linked object with the carrier and release it after the animation. */
-void func_8011C730(Obj *obj) {
+void x09_MoveLinkedObjCarrierRelease(Obj *obj) {
     Obj *other;
     Obj *spawn;
 
@@ -933,7 +933,7 @@ void func_8011C730(Obj *obj) {
 extern Obj *D_8009E454;
 
 /* Move the rotation center, position the sprite and update its phase. */
-void func_8011C9C4(Obj *obj, s32 unused, s32 angle) {
+void x09_MoveRotCenterPosSprite(Obj *obj, s32 unused, s32 angle) {
     Obj *center = D_8009E454;
     s32 phase;
     u16 flags;
@@ -983,17 +983,17 @@ extern u8 D_jp_800111F4[];
 extern u8 D_80011268[];
 #endif
 void common_ResetMotionPickReleaseAnim(Obj *obj);
-s16 func_80120884(void *, s32, s32, s32);
+s16 x09_SelectCollStreamPassMode(void *, s32, s32, s32);
 
 /* Rotate around the carrier and respond to input during and after the turn. */
-void func_8011CB24(Obj *obj) {
+void x09_RotCarrierRespondInputTurn(Obj *obj) {
     u8 *state;
     s16 angle;
     s32 pos;
     u8 unused[8]; /* Keep the original stack frame size. */
     Fix32 *xp;
     /* Deliberately unset in case 1. The original passes the incoming low half
-       of s2 to func_8011C9C4, which ignores its second argument. */
+       of s2 to x09_MoveRotCenterPosSprite, which ignores its second argument. */
     s16 frame;
     volatile u16 *pad; /* Read the current buttons again at each check. */
 
@@ -1034,7 +1034,7 @@ void func_8011CB24(Obj *obj) {
         angle = (s16)obj->unkB6 >> 4;
         *(u16 *)(D_8009B698 + 46) = 0xFFFF;
         D_8009B698[1] = 18;
-        func_8011C9C4(obj, frame, angle);
+        x09_MoveRotCenterPosSprite(obj, frame, angle);
         if (obj->unkB2 < 2) {
             obj->substate2++;
         }
@@ -1054,7 +1054,7 @@ void func_8011CB24(Obj *obj) {
         angle = (s16)obj->unkB6 >> 4;
         /* Extract the low byte before the signed shift. A mask gives a logical shift. */
         frame = (s32)((u32)angle << 24 >> 24) >> 2;
-        func_8011C9C4(obj, frame, angle);
+        x09_MoveRotCenterPosSprite(obj, frame, angle);
         if (!obj->unkB2) {
             obj->rot = 0;
             xp = obj->xRef;
@@ -1064,7 +1064,7 @@ void func_8011CB24(Obj *obj) {
             obj->substate2++;
         }
         if (D_8009B698[9]) {
-            func_8011C9C4(obj, frame, angle);
+            x09_MoveRotCenterPosSprite(obj, frame, angle);
             pad = g_PadHeld;
             if (*pad & D_1F8003C6) {
                 D_8009B698[9] = 0;
@@ -1090,7 +1090,7 @@ void func_8011CB24(Obj *obj) {
                     x -= carrier->xRef->h.i - carrier->unk6C;
                     y -= carrier->y.h.i + (carrier->unk72 - carrier->unk70);
                     if ((u16)x < carrier->unk6E) {
-                        func_80120884(obj, x, y, carrier->subtype);
+                        x09_SelectCollStreamPassMode(obj, x, y, carrier->subtype);
                     }
                 }
                 obj->substate = 0x27;
@@ -1114,7 +1114,7 @@ void func_8011CB24(Obj *obj) {
                     x -= carrier->xRef->h.i - carrier->unk6C;
                     y -= carrier->y.h.i + (carrier->unk72 - carrier->unk70);
                     if ((u16)x < carrier->unk6E) {
-                        func_80120884(obj, x, y, carrier->subtype);
+                        x09_SelectCollStreamPassMode(obj, x, y, carrier->subtype);
                     }
                 }
                 D_8009B698[9] = 0;
@@ -1159,7 +1159,7 @@ void func_8011CB24(Obj *obj) {
                 x -= carrier->xRef->h.i - carrier->unk6C;
                 y -= carrier->y.h.i + (carrier->unk72 - carrier->unk70);
                 if ((u16)x < carrier->unk6E) {
-                    func_80120884(obj, x, y, carrier->subtype);
+                    x09_SelectCollStreamPassMode(obj, x, y, carrier->subtype);
                 }
             }
             D_8009B698[9] = 0;
@@ -1174,7 +1174,7 @@ void func_8011CB24(Obj *obj) {
 
 
 /* Ride along with the carrier object: on entry reset the ride state, then leave on button presses. */
-void func_8011D1A8(Obj *obj) {
+void x09_RideCarrierObjOnEntry(Obj *obj) {
     u8 *state;
     u8 *again;
 
@@ -1237,7 +1237,7 @@ void func_8011D1A8(Obj *obj) {
 extern u8 D_80010DB0[];
 
 /* Play the cue, select the animation, and advance the substate. */
-void func_8011D3A8(Obj *obj) {
+void x09_PlayCueSelectAnimAdvance(Obj *obj) {
     s32 index;
     u8 state;
     u8 rotation;
@@ -1255,11 +1255,11 @@ void func_8011D3A8(Obj *obj) {
     obj->rot = rotation;
 }
 
-s16 func_80120814(void *, s32, s32, s32);
-s16 func_80120904(void *, s32, s32, s32);
+s16 x09_SelectCollStreamRunProbe(void *, s32, s32, s32);
+s16 x09_SelectCollStreamRunProbe2(void *, s32, s32, s32);
 
 /* Jump off the carrier and check for contact on the return arc. */
-void func_8011D41C(Obj *obj) {
+void x09_JumpOffCarrierCheckContact(Obj *obj) {
     Obj *other;
     Fix32 *xp;
     s16 x, y;
@@ -1365,7 +1365,7 @@ void func_8011D41C(Obj *obj) {
             x = xp->h.i - (other->xRef->h.i - width);
         }
         y = obj->y.h.i - (other->y.h.i + (other->unk72 - other->unk70));
-        if ((u16)x < other->unk6E && (obj->unk69 || func_80120904(obj, x, y, other->subtype))) {
+        if ((u16)x < other->unk6E && (obj->unk69 || x09_SelectCollStreamRunProbe2(obj, x, y, other->subtype))) {
             common_StartAnimDB0Sub5(obj);
         }
         break;
@@ -1392,7 +1392,7 @@ void func_8011D41C(Obj *obj) {
         x = obj->xRef->h.i - (other->xRef->h.i - other->unk6C);
         y = obj->y.h.i - (other->y.h.i + (other->unk72 - other->unk70));
         if ((u16)x < other->unk6E) {
-            if (obj->unk69 || func_80120904(obj, x, y, other->subtype)) {
+            if (obj->unk69 || x09_SelectCollStreamRunProbe2(obj, x, y, other->subtype)) {
                 s32 index;
                 u8 state;
                 u8 rotation;
@@ -1444,7 +1444,7 @@ void func_8011D41C(Obj *obj) {
 }
 
 /* Move along the carrier, probing above, below and ahead for contact. */
-void func_8011D9CC(Obj *obj) {
+void x09_MoveCarrierProbingAheadContact(Obj *obj) {
     Obj *other;
     s16 px, x, y, hits, py;
 
@@ -1474,13 +1474,13 @@ void func_8011D9CC(Obj *obj) {
             x = px - (other->xRef->h.i - other->unk6C);
             y = other->y.h.i + (other->unk72 - other->unk70);
             if ((u16)x < other->unk6E) {
-                hits += func_80120814(obj, x, (s16)((s16)(py - 21) - y), other->subtype);
+                hits += x09_SelectCollStreamRunProbe(obj, x, (s16)((s16)(py - 21) - y), other->subtype);
             }
             other = D_8009E454;
             x = px - (other->xRef->h.i - other->unk6C);
             y = other->y.h.i + (other->unk72 - other->unk70);
             if ((u16)x < other->unk6E) {
-                hits += func_80120814(obj, x, (s16)((s16)(obj->y.h.i - 21) - y), other->subtype);
+                hits += x09_SelectCollStreamRunProbe(obj, x, (s16)((s16)(obj->y.h.i - 21) - y), other->subtype);
             }
             if (!hits) obj->y.w -= 0x18000;
             if (!(D_1F8001F8 & 15)) Sound_Play(0x1D, 0);
@@ -1501,7 +1501,7 @@ void func_8011D9CC(Obj *obj) {
             other = D_8009E454;
             x = px - (other->xRef->h.i - other->unk6C);
             y -= other->y.h.i + (other->unk72 - other->unk70);
-            if ((u16)x < other->unk6E && (obj->unk69 || func_80120904(obj, x, y, other->subtype))) {
+            if ((u16)x < other->unk6E && (obj->unk69 || x09_SelectCollStreamRunProbe2(obj, x, y, other->subtype))) {
                 obj->rot = D_80114638[obj->unkB0];
                 obj->unkAA = 0;
                 obj->unk9E = 0;
@@ -1516,7 +1516,7 @@ void func_8011D9CC(Obj *obj) {
         x = px - (other->xRef->h.i - other->unk6C);
         y -= other->y.h.i + (other->unk72 - other->unk70);
         if ((u16)x < other->unk6E) {
-            switch (func_80120884(obj, x, y, other->subtype)) {
+            switch (x09_SelectCollStreamPassMode(obj, x, y, other->subtype)) {
             case 0:
                 D_8009B698[8] = 1;
                 obj->xRef->h.i = obj->xRef->h.i + (obj->dirFlags & 1 ? 4 : -4);
@@ -1587,10 +1587,10 @@ void func_8011D9CC(Obj *obj) {
     }
 }
 
-s16 func_80120974(void *, s32, s32, s32);
+s16 x09_SelectCollStreamRunProbe3(void *, s32, s32, s32);
 
 /* Find an active type-0x1C object whose collision probe succeeds. */
-s32 func_8011E00C(Obj *obj) {
+s32 x09_FindType1CObjWhose(Obj *obj) {
     Obj **list = (Obj **)D_1F800268;
     Obj *other;
     s16 x, y;
@@ -1611,7 +1611,7 @@ next:
     x = obj->xRef->h.i - (other->xRef->h.i - other->unk6C);
     if ((u16)x >= other->unk6E) goto skip;
     y = obj->y.h.i - (other->y.h.i + (other->unk72 - other->unk70));
-    if (func_80120974(obj, x, y, other->subtype)) return 1;
+    if (x09_SelectCollStreamRunProbe3(obj, x, y, other->subtype)) return 1;
 skip:
     if (D_1F80019E) goto next;
 done:
@@ -1622,7 +1622,7 @@ extern u8 D_8009C25E[], D_8009C34D[];
 extern void *D_8012D3F8, *D_8012D3FC;
 
 /* Spin while falling, play the impact animation and mark the slot as used. */
-void func_8011E194(Obj *obj) {
+void x09_SpinFallingPlayImpactAnim(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
@@ -1649,7 +1649,7 @@ void func_8011E194(Obj *obj) {
             obj->rot = (obj->rot - 20) & 0xFF;
         }
         obj->y.w += 5 << 16;
-        if (func_8011E00C(obj) || Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 8)) {
+        if (x09_FindType1CObjWhose(obj) || Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 8)) {
             obj->active = 2;
             obj->unkA5 = 0;
             obj->state = 2;
@@ -1706,7 +1706,7 @@ extern u8 D_8009C481, D_8007DD88[];
 extern void (*D_8007DE28[])(Obj *);
 
 /* Initialize or release the item and dispatch its subtype-specific action. */
-void func_8011E46C(Obj *obj) {
+void x09_InitReleaseItemDispatchSubtype(Obj *obj) {
     switch (obj->state) {
     case 0:
 #ifdef VERSION_JP
@@ -1786,7 +1786,7 @@ typedef struct {
 }
 
 /* Draw the rotated sprite, mirroring the parts by facing. */
-void func_8011E584(Obj *obj) {
+void x09_DrawSpriteParts(Obj *obj) {
     X09Quad *quad;
     X09Part *part;
     /* Keep the frame in a1 and reload its base for the part offset. */
@@ -1911,7 +1911,7 @@ typedef struct {
 } X09PolyFT3;
 
 /* Project and submit a group of flat-textured triangles to the ordering table. */
-u8 *func_8011ECB0(void *model, void *ot) {
+u8 *x09_ProjectSubmitGroupFlatTex(void *model, void *ot) {
     u32 count = *(u32 *)model;
     u32 *otEntry;
 
@@ -2101,7 +2101,7 @@ typedef struct {
 } X09PolyGT4;
 
 /* Project and submit a group of flat-textured quads to the ordering table. */
-u8 *func_8011EE90(void *model, void *ot) {
+u8 *x09_ProjectSubmitGroupFlatTex2(void *model, void *ot) {
     u32 count = *(u32 *)model;
     u32 *otEntry;
 
@@ -2193,7 +2193,7 @@ u8 *func_8011EE90(void *model, void *ot) {
 }
 
 /* Project and submit a group of Gouraud-textured triangles to the ordering table. */
-u8 *func_8011F108(void *model, void *ot) {
+u8 *x09_ProjectSubmitGroupGouraudTex(void *model, void *ot) {
     u32 count = *(u32 *)model;
     u32 *otEntry;
 
@@ -2278,7 +2278,7 @@ u8 *func_8011F108(void *model, void *ot) {
 }
 
 /* Project and submit a group of Gouraud-textured quads to the ordering table. */
-u8 *func_8011F324(void *model, void *ot) {
+u8 *x09_ProjectSubmitGroupGouraudTex2(void *model, void *ot) {
     u32 count = *(u32 *)model;
     u32 *otEntry;
 
@@ -2385,12 +2385,12 @@ u8 *Gte_SubmitLitPolyG3(void *, void *, void *);
 #endif
 
 /* Submit each primitive group from the model to the ordering table. */
-void func_8011F5C4(void *model, void *ot) {
-    u8 *group = func_8011ECB0(model, ot);
+void x09_SubmitModelPrims(void *model, void *ot) {
+    u8 *group = x09_ProjectSubmitGroupFlatTex(model, ot);
 
-    group = func_8011EE90(group, ot);
-    group = func_8011F108(group, ot);
-    group = func_8011F324(group, ot);
+    group = x09_ProjectSubmitGroupFlatTex2(group, ot);
+    group = x09_ProjectSubmitGroupGouraudTex(group, ot);
+    group = x09_ProjectSubmitGroupGouraudTex2(group, ot);
 #ifdef VERSION_JP
     group = Gte_SubmitLitPolyF3Jp(group, ot);
     group = Gte_SubmitLitPolyF4Jp(group, ot);
@@ -2407,7 +2407,7 @@ void func_8011F5C4(void *model, void *ot) {
 extern u8 D_8009C356;
 
 /* Set the first object's reaction fields on overlap with a subtype-zero object. */
-void func_8011F650(Obj *obj, Obj *other) {
+void x09_SetFirstObjsReactFields(Obj *obj, Obj *other) {
     if (other->subtype != 0) {
         return;
     }
@@ -2427,7 +2427,7 @@ void func_8011F650(Obj *obj, Obj *other) {
 extern u8 D_8009C132;
 
 /* Link the objects and trigger the contact effect when the progress flag permits. */
-void func_8011F710(Obj *obj, Obj *other) {
+void x09_LinkObjsTriggerContactEffect(Obj *obj, Obj *other) {
     s16 hit = Contact_SeparateMinAxis(obj, other);
     u8 progress;
 
@@ -2453,10 +2453,10 @@ void func_8011F710(Obj *obj, Obj *other) {
     Effect_Spawn(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
 }
 
-s16 func_80120778(Obj *, s16, s16, s32, u8);
+s16 x09_SelectCollStreamProbeMode(Obj *, s16, s16, s32, u8);
 
 /* Probe both sides of an overlapping platform and follow its horizontal motion. */
-void func_8011F7C0(Obj *obj, Obj *other) {
+void x09_ProbeSidesOverlapPlatFollow(Obj *obj, Obj *other) {
     s16 first, second, y;
     s16 front, back;
     s16 mask;
@@ -2496,26 +2496,26 @@ void func_8011F7C0(Obj *obj, Obj *other) {
         break;
     case 1:
 #ifdef VERSION_JP
-        if (func_80120904(obj, first, (s16)(y + obj->unk70), other->subtype)) {
+        if (x09_SelectCollStreamRunProbe2(obj, first, (s16)(y + obj->unk70), other->subtype)) {
             Coll_ApplyGroundSlope(obj);
             obj->xRef->h.i += other->velX2;
             D_1F80019E = 0;
             obj->velY2 = 0;
-        } else if (func_80120814(obj, first, (s16)(y - 12), other->subtype)) {
+        } else if (x09_SelectCollStreamRunProbe(obj, first, (s16)(y - 12), other->subtype)) {
             if (obj->velY2 < 0) obj->velY2 = 0;
             D_1F80019E = 0;
         }
-        if (check && func_80120778(obj, first, y + 8, 0, other->subtype)) {
+        if (check && x09_SelectCollStreamProbeMode(obj, first, y + 8, 0, other->subtype)) {
             obj->unkA6 = 2;
         }
 #else
-        if (check && func_80120778(obj, first, y + 8, 0, other->subtype)) {
+        if (check && x09_SelectCollStreamProbeMode(obj, first, y + 8, 0, other->subtype)) {
             obj->unkA6 = 2;
         }
-        if (func_80120814(obj, first, (s16)(y - 12), other->subtype)) {
+        if (x09_SelectCollStreamRunProbe(obj, first, (s16)(y - 12), other->subtype)) {
             if (obj->velY2 < 0) obj->velY2 = 0;
             D_1F80019E = 0;
-        } else if (func_80120904(obj, first, (s16)(y + obj->unk70), other->subtype)) {
+        } else if (x09_SelectCollStreamRunProbe2(obj, first, (s16)(y + obj->unk70), other->subtype)) {
             Coll_ApplyGroundSlope(obj);
             obj->xRef->h.i += other->velX2;
             D_1F80019E = 0;
@@ -2525,26 +2525,26 @@ void func_8011F7C0(Obj *obj, Obj *other) {
         break;
     case 2:
 #ifdef VERSION_JP
-        if (func_80120904(obj, second, (s16)(y + obj->unk70), other->subtype)) {
+        if (x09_SelectCollStreamRunProbe2(obj, second, (s16)(y + obj->unk70), other->subtype)) {
             Coll_ApplyGroundSlope(obj);
             obj->xRef->h.i += other->velX2;
             D_1F80019E = 0;
             obj->velY2 = 0;
-        } else if (func_80120814(obj, second, (s16)(y - 12), other->subtype)) {
+        } else if (x09_SelectCollStreamRunProbe(obj, second, (s16)(y - 12), other->subtype)) {
             if (obj->velY2 < 0) obj->velY2 = 0;
             D_1F80019E = 0;
         }
-        if (check && func_80120778(obj, second, y + 8, 1, other->subtype)) {
+        if (check && x09_SelectCollStreamProbeMode(obj, second, y + 8, 1, other->subtype)) {
             obj->unkA6 = 3;
         }
 #else
-        if (check && func_80120778(obj, second, y + 8, 1, other->subtype)) {
+        if (check && x09_SelectCollStreamProbeMode(obj, second, y + 8, 1, other->subtype)) {
             obj->unkA6 = 3;
         }
-        if (func_80120814(obj, second, (s16)(y - 12), other->subtype)) {
+        if (x09_SelectCollStreamRunProbe(obj, second, (s16)(y - 12), other->subtype)) {
             if (obj->velY2 < 0) obj->velY2 = 0;
             D_1F80019E = 0;
-        } else if (func_80120904(obj, second, (s16)(y + obj->unk70), other->subtype)) {
+        } else if (x09_SelectCollStreamRunProbe2(obj, second, (s16)(y + obj->unk70), other->subtype)) {
             Coll_ApplyGroundSlope(obj);
             obj->xRef->h.i += other->velX2;
             D_1F80019E = 0;
@@ -2554,39 +2554,39 @@ void func_8011F7C0(Obj *obj, Obj *other) {
         break;
     case 3:
 #ifdef VERSION_JP
-        if (func_80120904(obj, first, (s16)(y + obj->unk70), other->subtype) ||
-            func_80120904(obj, second, (s16)(y + obj->unk70), other->subtype)) {
+        if (x09_SelectCollStreamRunProbe2(obj, first, (s16)(y + obj->unk70), other->subtype) ||
+            x09_SelectCollStreamRunProbe2(obj, second, (s16)(y + obj->unk70), other->subtype)) {
             Coll_ApplyGroundSlope(obj);
             obj->xRef->h.i += other->velX2;
             D_1F80019E = 0;
             obj->velY2 = 0;
-        } else if (func_80120814(obj, first, (s16)(y - 12), other->subtype) ||
-                   func_80120814(obj, first, (s16)(y - 12), other->subtype)) {
+        } else if (x09_SelectCollStreamRunProbe(obj, first, (s16)(y - 12), other->subtype) ||
+                   x09_SelectCollStreamRunProbe(obj, first, (s16)(y - 12), other->subtype)) {
             if (obj->velY2 < 0) obj->velY2 = 0;
             D_1F80019E = 0;
         }
         if (check) {
-            if (func_80120778(obj, first, y + 8, 0, other->subtype)) {
+            if (x09_SelectCollStreamProbeMode(obj, first, y + 8, 0, other->subtype)) {
                 obj->unkA6 = 2;
-            } else if (func_80120778(obj, second, y + 8, 1, other->subtype)) {
+            } else if (x09_SelectCollStreamProbeMode(obj, second, y + 8, 1, other->subtype)) {
                 obj->unkA6 = 3;
             }
         }
 #else
         if (check) {
-            if (func_80120778(obj, first, y + 8, 0, other->subtype)) {
+            if (x09_SelectCollStreamProbeMode(obj, first, y + 8, 0, other->subtype)) {
                 obj->unkA6 = 2;
-            } else if (func_80120778(obj, second, y + 8, 1, other->subtype)) {
+            } else if (x09_SelectCollStreamProbeMode(obj, second, y + 8, 1, other->subtype)) {
                 obj->unkA6 = 3;
             }
         }
         /* Both ceiling probes use the first column. */
-        if (func_80120814(obj, first, (s16)(y - 12), other->subtype) ||
-            func_80120814(obj, first, (s16)(y - 12), other->subtype)) {
+        if (x09_SelectCollStreamRunProbe(obj, first, (s16)(y - 12), other->subtype) ||
+            x09_SelectCollStreamRunProbe(obj, first, (s16)(y - 12), other->subtype)) {
             if (obj->velY2 < 0) obj->velY2 = 0;
             D_1F80019E = 0;
-        } else if (func_80120904(obj, first, (s16)(y + obj->unk70), other->subtype) ||
-                   func_80120904(obj, second, (s16)(y + obj->unk70), other->subtype)) {
+        } else if (x09_SelectCollStreamRunProbe2(obj, first, (s16)(y + obj->unk70), other->subtype) ||
+                   x09_SelectCollStreamRunProbe2(obj, second, (s16)(y + obj->unk70), other->subtype)) {
             Coll_ApplyGroundSlope(obj);
             obj->xRef->h.i += other->velX2;
             D_1F80019E = 0;
@@ -2598,7 +2598,7 @@ void func_8011F7C0(Obj *obj, Obj *other) {
 }
 
 /* Probe the overlapping object and mark contact for ground attribute bit 1. */
-void func_8011FC08(Obj *obj, Obj *other) {
+void x09_ProbeOverlapObjMarkContact(Obj *obj, Obj *other) {
     s16 x, y;
 
     if ((u16)(obj->xRef2->h.i - other->xRef2->h.i + 45) > 90) return;
@@ -2609,7 +2609,7 @@ void func_8011FC08(Obj *obj, Obj *other) {
     x = obj->xRef->h.i - (other->xRef->h.i - other->unk6C);
     if ((u16)x >= other->unk6E) return;
     y = obj->y.h.i - (other->y.h.i + (other->unk72 - other->unk70));
-    if (func_80120974(obj, x, y, other->subtype)) {
+    if (x09_SelectCollStreamRunProbe3(obj, x, y, other->subtype)) {
         if ((!Contact_ApplyResponseA((u8 *)obj, (u8 *)other) || obj->type == 9) &&
             (sp_GroundAttr & 2)) {
             obj->unk69 = 1;
@@ -2622,7 +2622,7 @@ void func_8011FC08(Obj *obj, Obj *other) {
 s32 Contact_TestBoxOverlapC(u8 *, u8 *);
 
 /* Select a contact response and spawn the type-0x1C effect when needed. */
-void func_8011FD70(Obj *obj, Obj *other) {
+void x09_SelectContactRespSpawnType(Obj *obj, Obj *other) {
     s32 result;
     Obj *effect;
     u16 facing;
@@ -2669,7 +2669,7 @@ void func_8011FD70(Obj *obj, Obj *other) {
 s32 Contact_ApplyResponseB(Obj *obj, Obj *other);
 
 /* Apply the contact reaction and restore the player on a marked hit. */
-void func_8011FEE4(Obj *obj, Obj *other) {
+void x09_ApplyContactReactRestorePlayer(Obj *obj, Obj *other) {
     if ((s16)Contact_TestBoxOverlapC((u8 *)obj, (u8 *)other) != -1) {
         if (Contact_ApplyResponseB(obj, other)) {
             if (!(other->active & 2)) {
@@ -2695,7 +2695,7 @@ void func_8011FEE4(Obj *obj, Obj *other) {
 }
 
 /* Set the contact side, attach the other object or start a reaction. */
-void func_8011FFAC(Obj *obj, Obj *other) {
+void x09_SetContactSideAttachObj(Obj *obj, Obj *other) {
     s16 hit;
 
     if (other->scriptControl) {
@@ -2795,7 +2795,7 @@ void func_8011FFAC(Obj *obj, Obj *other) {
 }
 
 /* Select a contact response from the mode and the side of the hit. */
-void func_80120278(Obj *obj, Obj *other) {
+void x09_SelectContactRespModeSide(Obj *obj, Obj *other) {
     /* Keep the full result in a1 before testing the low halfword. */
     register s32 result asm("a1");
     s16 hit;
@@ -2872,7 +2872,7 @@ void func_80120278(Obj *obj, Obj *other) {
 }
 
 /* Select the contact reaction and clear the scratchpad contact flag. */
-void func_801204C4(Obj *obj, Obj *other) {
+void x09_SelectContactReactClearScratchpad(Obj *obj, Obj *other) {
     s32 hit = (s16)Contact_ResolveHorizOrTop(obj, other);
 
     if (hit != 0) {
@@ -2909,7 +2909,7 @@ void func_801204C4(Obj *obj, Obj *other) {
 }
 
 /* On contact, reset the object and record the other participant. */
-void func_80120598(Obj *obj, Obj *other) {
+void x09_OnContactResetObjRecord(Obj *obj, Obj *other) {
     if ((s16)Contact_TestPointPushOutA((u8 *)obj, (u8 *)other)) {
         obj->unk9E = 4;
         obj->unkB8 = D_1F8003BC;
@@ -2922,7 +2922,7 @@ void func_80120598(Obj *obj, Obj *other) {
 }
 
 /* Probe ahead of the object and move toward the contact point. */
-void func_80120608(Obj *obj, Obj *other) {
+void x09_ProbeAheadObjMoveToward(Obj *obj, Obj *other) {
     s16 x, y, hit;
 
     if ((u16)(obj->xRef2->h.i - other->xRef2->h.i + 45) > 90) return;
@@ -2937,7 +2937,7 @@ void func_80120608(Obj *obj, Obj *other) {
     if ((u16)(y - other->y.h.i + other->unk70) > other->unk72) return;
     x -= other->xRef->h.i - other->unk6C;
     y -= other->y.h.i + (other->unk72 - other->unk70);
-    hit = func_80120884(obj, x, y, other->subtype);
+    hit = x09_SelectCollStreamPassMode(obj, x, y, other->subtype);
     if (hit) {
         obj->unk9E = hit == 2 ? 5 : 6;
         if (obj->dirFlags & 1) {
@@ -2954,7 +2954,7 @@ u16 *Coll_FindStripForX(s16, u8);
 s16 Coll_ResolveSlopedSideA(void *, s32, s32, s32);
 
 /* Select the collision stream and probe using the supplied mode and flag. */
-s16 func_80120778(Obj *obj, s16 x, s16 y, s32 flag, u8 mode) {
+s16 x09_SelectCollStreamProbeMode(Obj *obj, s16 x, s16 y, s32 flag, u8 mode) {
     sp_CollRecords = Coll_FindStripForX(x, mode);
     return (s16)Coll_ResolveSlopedSideA(obj, x, y, (s16)((mode << 8) | (flag & 1)));
 }
@@ -2962,7 +2962,7 @@ s16 func_80120778(Obj *obj, s16 x, s16 y, s32 flag, u8 mode) {
 s16 Coll_SnapToCeiling(void *, s32, s32);
 
 /* Select the collision stream and run the probe. */
-s16 func_80120814(void *obj, s32 x, s32 y, s32 mode) {
+s16 x09_SelectCollStreamRunProbe(void *obj, s32 x, s32 y, s32 mode) {
     s16 column = (s16)x;
     sp_CollRecords = Coll_FindStripForX(column, (u8)mode);
     return Coll_SnapToCeiling(obj, column, (s16)y);
@@ -2971,7 +2971,7 @@ s16 func_80120814(void *obj, s32 x, s32 y, s32 mode) {
 s16 Coll_ResolveSlopedSideB(void *, s32, s32, s32);
 
 /* Select the collision stream and pass its mode to the probe. */
-s16 func_80120884(void *obj, s32 x, s32 y, s32 mode) {
+s16 x09_SelectCollStreamPassMode(void *obj, s32 x, s32 y, s32 mode) {
     s16 column = (s16)x;
     sp_CollRecords = Coll_FindStripForX(column, (u8)mode);
     /* The explicit mask keeps GCC from sharing the first call's byte conversion. */
@@ -2981,7 +2981,7 @@ s16 func_80120884(void *obj, s32 x, s32 y, s32 mode) {
 s16 Coll_SnapToGround(void *, s32, s32);
 
 /* Select the collision stream and run the probe. */
-s16 func_80120904(void *obj, s32 x, s32 y, s32 mode) {
+s16 x09_SelectCollStreamRunProbe2(void *obj, s32 x, s32 y, s32 mode) {
     s16 column = (s16)x;
     sp_CollRecords = Coll_FindStripForX(column, (u8)mode);
     return Coll_SnapToGround(obj, column, (s16)y);
@@ -2990,14 +2990,14 @@ s16 func_80120904(void *obj, s32 x, s32 y, s32 mode) {
 s16 Coll_CacheMatchingRecord(void *, s32, s32);
 
 /* Select the collision stream and run the probe. */
-s16 func_80120974(void *obj, s32 x, s32 y, s32 mode) {
+s16 x09_SelectCollStreamRunProbe3(void *obj, s32 x, s32 y, s32 mode) {
     s16 column = (s16)x;
     sp_CollRecords = Coll_FindStripForX(column, (u8)mode);
     return Coll_CacheMatchingRecord(obj, column, (s16)y);
 }
 
 /* Carry the object by the platform displacement after a successful probe. */
-void func_801209E4(Obj *obj, Obj *other) {
+void x09_CarryObjPlatDisplacementSuccessful(Obj *obj, Obj *other) {
     s16 x, y;
 
     if (obj->active == 7 || (obj->unk9C & 1)) return;
@@ -3008,7 +3008,7 @@ void func_801209E4(Obj *obj, Obj *other) {
     y = obj->y.h.i - (other->y.h.i + (other->unk72 - other->unk70));
     y += obj->unk72;
     y -= obj->unk70;
-    if (func_80120904(obj, x, y, other->subtype)) {
+    if (x09_SelectCollStreamRunProbe2(obj, x, y, other->subtype)) {
         obj->unk69 = 1;
         obj->xRef->h.i += other->velX2;
         obj->y.h.i += other->velY2;
@@ -3018,7 +3018,7 @@ void func_801209E4(Obj *obj, Obj *other) {
 }
 
 /* Move both objects into reaction step 5 when a type-0x21 object overlaps its peer. */
-void func_80120B3C(Obj *obj, Obj *other) {
+void x09_MoveObjsReactStep5(Obj *obj, Obj *other) {
     if (obj->type != 0x21 || obj == other || other->active == 2 ||
         obj->active == 2 || obj->unk9A == 0) {
         return;
@@ -3048,14 +3048,14 @@ void func_80120B3C(Obj *obj, Obj *other) {
 extern s32 Contact_SeparateMinAxisStateful(Obj *obj, Obj *other);
 
 /* Run the object-pair check except for objects of type 0x1C. */
-void func_80120C78(Obj *obj, Obj *other) {
+void x09_RunObjPairCheckExcept(Obj *obj, Obj *other) {
     if (obj->type != 0x1C) {
         Contact_SeparateMinAxisStateful(obj, other);
     }
 }
 
 /* Test the facing-side limit and snap to it for small overshoots. */
-s32 func_80120CA8(Obj *obj) {
+s32 x09_TestFacingSideLimitSnap(Obj *obj) {
     s16 *bounds = (s16 *)&obj->animSelect;
 
     if ((obj->subtype & 0x7F) == 0) {
@@ -3086,7 +3086,7 @@ s32 func_80120CA8(Obj *obj) {
 extern void *D_8012DDA4[], *D_8012DDE4[], *D_8012DDE8[];
 
 /* Place the object at its saved offset, rise and change animation after 48 pixels. */
-void func_80120D9C(Obj *obj) {
+void x09_PlaceObjOffsetRiseChange(Obj *obj) {
     Obj *parent;
 
     switch (obj->substate2) {
@@ -3167,7 +3167,7 @@ void func_80120D9C(Obj *obj) {
 }
 
 /* Start the movement script and apply its Y step if the path is clear. */
-void func_80121070(Obj *obj) {
+void x09_StartMoveScriptApplyY(Obj *obj) {
     s32 stepHit;
     u8 state = obj->substate2;
 
@@ -3208,7 +3208,7 @@ extern u8 D_8012A614[];
 extern void *D_8012DDEC[], *D_8012DDAC[];
 
 /* Wait for the camera or a subtype timer, checking for a fall while active. */
-void func_801211A0(Obj *obj) {
+void x09_WaitCamSubtypeTimerChecking(Obj *obj) {
     s32 stepHit;
     s16 *kind = (s16 *)&obj->animSelect;
 
@@ -3280,7 +3280,7 @@ void func_801211A0(Obj *obj) {
 }
 
 /* Select a type, play its animation and periodic sound, then start its timed action. */
-void func_80121410(Obj *obj) {
+void x09_SelectTypePlayAnimPeriodic(Obj *obj) {
     s32 stepHit;
     s16 *kind = (s16 *)&obj->animSelect;
 
@@ -3394,7 +3394,7 @@ void func_80121410(Obj *obj) {
 extern u8 D_8012A61C[];
 
 /* Pick the next timed action based on camera range and the progress flag. */
-void func_801217F0(Obj *obj) {
+void x09_PickNextTimedActionOn(Obj *obj) {
     s16 kind = obj->animSelect;
     s32 mismatch;
     s32 inRange;
@@ -3437,7 +3437,7 @@ reset:
 extern void *D_8012DDBC;
 
 /* Jump forward, check for side and ground contact, then choose the next action. */
-void func_80121900(Obj *obj) {
+void x09_JumpForwardCheckSideGround(Obj *obj) {
     s32 stepHit;
 
     switch (obj->substate2) {
@@ -3469,7 +3469,7 @@ void func_80121900(Obj *obj) {
                 Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i, facing);
             }
         }
-        func_80120CA8(obj);
+        x09_TestFacingSideLimitSnap(obj);
         Anim_Tick(obj);
         obj->velY += 56;
         obj->y.w += obj->velY * 256;
@@ -3492,7 +3492,7 @@ void func_80121900(Obj *obj) {
                 Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i, facing);
             }
         }
-        func_80120CA8(obj);
+        x09_TestFacingSideLimitSnap(obj);
         Anim_Tick(obj);
         obj->velY += 56;
         if (obj->velY > 1536) obj->velY = 1536;
@@ -3529,7 +3529,7 @@ void func_80121900(Obj *obj) {
             if (!stepHit) Obj_MoveYByFacingTable(obj);
         }
         if (Anim_Tick(obj)) obj->substate2 = 0;
-        func_801217F0(obj);
+        x09_PickNextTimedActionOn(obj);
         break;
     case 4:
         Anim_Tick(obj);
@@ -3545,7 +3545,7 @@ void func_80121900(Obj *obj) {
             }
             if (!stepHit) Obj_MoveYByFacingTable(obj);
         }
-        func_801217F0(obj);
+        x09_PickNextTimedActionOn(obj);
         break;
     }
     if (obj->timer) obj->timer--;
@@ -3555,7 +3555,7 @@ extern u8 D_80077238[];
 extern void *D_8012DDC0, *D_8012DDC8, *D_8012DDCC, *D_8012DDDC;
 
 /* Jump toward the target, drop when crossing it, and pick a new action after landing. */
-void func_80121CF0(Obj *obj) {
+void x09_JumpTowardTargetDropCrossing(Obj *obj) {
     s32 before;
     s32 stepHit;
     /* Keep the state in v0 across the animation index store. */
@@ -3590,7 +3590,7 @@ void func_80121CF0(Obj *obj) {
                 Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i, facing);
             }
         }
-        func_80120CA8(obj);
+        x09_TestFacingSideLimitSnap(obj);
         Anim_Tick(obj);
         obj->velY += 48;
         obj->y.w += obj->velY * 256;
@@ -3627,7 +3627,7 @@ void func_80121CF0(Obj *obj) {
                 Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i, facing);
             }
         }
-        func_80120CA8(obj);
+        x09_TestFacingSideLimitSnap(obj);
         Anim_Tick(obj);
         obj->velY += 48;
         if (obj->velY > 1536) obj->velY = 1536;
@@ -3704,7 +3704,7 @@ void func_80121CF0(Obj *obj) {
         if (Anim_Tick(obj)) {
             Obj_SetFacingByX(obj);
             obj->substate2 = 0;
-            func_801217F0(obj);
+            x09_PickNextTimedActionOn(obj);
         }
         break;
     }
@@ -3721,7 +3721,7 @@ void func_80121CF0(Obj *obj) {
 extern void *D_8012DDB0;
 
 /* Walk, pause after turning, and pick another action when the timer expires. */
-void func_8012224C(Obj *obj) {
+void x09_WalkPauseTurningPickAction(Obj *obj) {
     s16 kind;
     s32 changed;
     s32 sideHit;
@@ -3754,7 +3754,7 @@ void func_8012224C(Obj *obj) {
             Obj_MoveYByFacingTable(obj);
         }
 #endif
-        func_80120CA8(obj);
+        x09_TestFacingSideLimitSnap(obj);
         facing = obj->dirFlags;
         Obj_SetFacingByX(obj);
         if (facing != obj->dirFlags) {
@@ -3815,7 +3815,7 @@ void func_8012224C(Obj *obj) {
         break;
     case 3:
         obj->substate2 = 0;
-        func_801217F0(obj);
+        x09_PickNextTimedActionOn(obj);
         break;
     case 4:
         Obj_SetFacingByX(obj);
@@ -3841,7 +3841,7 @@ void func_8012224C(Obj *obj) {
 
 
 /* Play the animation and wait 120 ticks before changing modes. */
-void func_801225D8(Obj *obj) {
+void x09_PlayAnimWait120Ticks(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->animSelect = 3;
@@ -3884,7 +3884,7 @@ void func_801225D8(Obj *obj) {
 extern u8 D_800771FC[];
 
 /* Jump backward, slide after landing and resume the selected action. */
-void func_80122734(Obj *obj) {
+void x09_JumpBackwardSlideLandingResume(Obj *obj) {
     s32 stepHit;
     s16 slide;
     s16 *kind = (s16 *)&obj->animSelect;
@@ -4022,7 +4022,7 @@ void func_80122734(Obj *obj) {
 extern void *D_8012DDF0, *D_8012DDD0;
 
 /* Set the player state after a short delay, then walk or fall according to contact. */
-void func_80122B6C(Obj *obj) {
+void x09_SetPlayerStateShortDelay(Obj *obj) {
     s32 sideHit;
     s32 stepHit;
     s16 *kind = (s16 *)&obj->animSelect;
@@ -4181,7 +4181,7 @@ updateGround:
 }
 
 /* Accelerate vertically up to the speed limit and spin by facing direction. */
-void func_8012302C(Obj *obj) {
+void x09_AccelUpSpeedLimitSpin(Obj *obj) {
     s32 type = obj->substate2;
 
     switch (type) {
@@ -4219,7 +4219,7 @@ void func_8012302C(Obj *obj) {
 extern void *D_8012DDA8;
 
 /* Dispatch movement and hit reactions, then respawn at the saved position. */
-void func_80123168(Obj *obj) {
+void x09_DispatchMoveHitReactsRespawn(Obj *obj) {
     s16 *saved = (s16 *)&obj->animSelect;
     Obj *parent;
     s32 type;
@@ -4282,28 +4282,28 @@ void func_80123168(Obj *obj) {
         if (!obj->unk9E) {
             switch (obj->substate) {
             case 0:
-                func_80120D9C(obj);
+                x09_PlaceObjOffsetRiseChange(obj);
                 break;
             case 1:
-                func_80121070(obj);
+                x09_StartMoveScriptApplyY(obj);
                 break;
             case 2:
-                func_801211A0(obj);
+                x09_WaitCamSubtypeTimerChecking(obj);
                 goto periodic;
             case 3:
-                func_80121410(obj);
+                x09_SelectTypePlayAnimPeriodic(obj);
                 goto periodic;
             case 4:
-                func_80121900(obj);
+                x09_JumpForwardCheckSideGround(obj);
                 goto periodic;
             case 5:
-                func_80121CF0(obj);
+                x09_JumpTowardTargetDropCrossing(obj);
                 goto periodic;
             case 6:
-                func_8012224C(obj);
+                x09_WalkPauseTurningPickAction(obj);
                 goto periodic;
             case 7:
-                func_801225D8(obj);
+                x09_PlayAnimWait120Ticks(obj);
                 goto periodic;
             case 8:
                 type = obj->substate2;
@@ -4357,18 +4357,18 @@ void func_80123168(Obj *obj) {
     case 2:
         switch (obj->substate) {
         case 0:
-            func_80122734(obj);
+            x09_JumpBackwardSlideLandingResume(obj);
             if (!Obj_DispatchIfVisible(obj)) {
 periodic:
                 if (!((D_1F8001F8 + D_1F800198) & 7)) Obj_CullOffscreen(obj);
             }
             break;
         case 1:
-            func_80122B6C(obj);
+            x09_SetPlayerStateShortDelay(obj);
             Obj_DispatchIfVisible(obj);
             break;
         case 2:
-            func_8012302C(obj);
+            x09_AccelUpSpeedLimitSpin(obj);
             if (!Obj_DispatchIfVisible(obj)) obj->state = 3;
             break;
         case 3:
@@ -4437,7 +4437,7 @@ periodic:
 }
 
 /* Advance the animation while substate 6 is zero. */
-void func_80123870(Obj *obj) {
+void x09_AdvanceAnimSubstate6Zero(Obj *obj) {
     if (obj->substate2 == 0) {
         Anim_Tick(obj);
     }
@@ -4445,7 +4445,7 @@ void func_80123870(Obj *obj) {
 
 
 /* Mark the item, advance the event counter and spin while falling. */
-void func_801238A0(Obj *obj) {
+void x09_MarkItemAdvanceEventCounter(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->active = 2;
@@ -4478,7 +4478,7 @@ void func_801238A0(Obj *obj) {
 
 #ifdef VERSION_JP
 /* Advance the animation and hide the item during event 33 when substate 6 is zero. */
-void func_jp_x09_80123914(Obj *obj) {
+void x09_AdvanceAnimHideItemEventJp(Obj *obj) {
     if (obj->substate2 == 0) {
         Anim_Tick(obj);
         if (g_GameState.unk2C == 33 && D_8009BCA2 == 1) {
@@ -4491,7 +4491,7 @@ void func_jp_x09_80123914(Obj *obj) {
 extern u8 D_8009C485;
 
 /* Initialize an uncollected item, animate it, then spin and release it. */
-void func_80123A14(Obj *obj) {
+void x09_InitUncollectedItemAnimSpin(Obj *obj) {
     s32 state = obj->state;
 
     switch (state) {
@@ -4556,7 +4556,7 @@ void func_80123A14(Obj *obj) {
             }
             break;
         case 2:
-            func_801238A0(obj);
+            x09_MarkItemAdvanceEventCounter(obj);
             if (!obj->inView) {
                 obj->state = 3;
             }
@@ -4570,11 +4570,11 @@ void func_80123A14(Obj *obj) {
 }
 
 extern void *D_8012D3B0[];
-void func_80116814(Obj *);
-void func_80123FB4(Obj *);
+void x09_ApplyParentMatrix(Obj *);
+void x09_LowerObjWaitRaiseReset(Obj *);
 
 /* Track the parent, pass the selected type to linked objects, then reset or remove. */
-void func_80123C18(Obj *obj) {
+void x09_TrackParentPassTypeLinked(Obj *obj) {
     switch (obj->state) {
     case 0:
         if (obj->subtype == 4) {
@@ -4613,7 +4613,7 @@ void func_80123C18(Obj *obj) {
         break;
     case 1:
         if (g_GameState.unk2C == 32 || D_8009BCA2 != 1) {
-            if (obj->unkA7 == 1) func_80116814(obj);
+            if (obj->unkA7 == 1) x09_ApplyParentMatrix(obj);
             Obj_DispatchIfVisible(obj);
         }
         break;
@@ -4635,7 +4635,7 @@ void func_80123C18(Obj *obj) {
             switch (obj->substate) {
             case 0:
                 Obj_DispatchIfVisible(obj);
-                if (obj->unkA7 == 1) func_80116814(obj);
+                if (obj->unkA7 == 1) x09_ApplyParentMatrix(obj);
                 break;
             case 1:
                 Obj_DispatchIfVisible(obj);
@@ -4662,7 +4662,7 @@ void func_80123C18(Obj *obj) {
                     Inventory_Add(9, 1, 1);
                     obj->state = 3;
                 } else if (g_GameState.unk2C != 33) {
-                    func_80123FB4(obj);
+                    x09_LowerObjWaitRaiseReset(obj);
                 }
                 break;
             }
@@ -4675,12 +4675,12 @@ void func_80123C18(Obj *obj) {
 }
 
 /* Lower the object, wait, then raise it and reset its active state. */
-void func_80123FB4(Obj *obj) {
+void x09_LowerObjWaitRaiseReset(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         if (obj->unkA7 == 1) {
             obj->unk34 += 28 << 16;
-            func_80116814(obj);
+            x09_ApplyParentMatrix(obj);
         } else {
             obj->x.w = obj->unk30;
             obj->y.w = obj->unk34 + (28 << 16);
@@ -4695,7 +4695,7 @@ void func_80123FB4(Obj *obj) {
             obj->timer = 56;
             obj->substate2++;
             if (obj->unkA7 == 1) {
-                func_80116814(obj);
+                x09_ApplyParentMatrix(obj);
             }
         }
         break;
@@ -4703,7 +4703,7 @@ void func_80123FB4(Obj *obj) {
         Obj_DispatchIfVisible(obj);
         if (obj->unkA7 == 1) {
             obj->unk34 -= 0x8000;
-            func_80116814(obj);
+            x09_ApplyParentMatrix(obj);
         } else {
             obj->y.w -= 0x8000;
         }
@@ -4720,7 +4720,7 @@ void func_80123FB4(Obj *obj) {
 extern void *D_8012E22C;
 
 /* Aim above the nearer screen edge, then fly toward it and check for contact. */
-void func_80124148(Obj *obj) {
+void x09_AimNearerScreenEdgeFly(Obj *obj) {
     SVec2 start;
     SVec2 target;
     s32 passed;

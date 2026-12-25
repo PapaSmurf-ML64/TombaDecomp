@@ -138,9 +138,9 @@ void Obj_DispatchSubtypeBounds(Obj *obj) {
 extern void (*D_8007D57C[])(u8 *);
 
 /* Runs the update handler D_8007D57C[type] for each active entry of
-   D_800A3D08 (10 entries of 0x6C bytes), index kept in scratchpad D_1F800198. */
+   g_Pool6C (10 entries of 0x6C bytes), index kept in scratchpad D_1F800198. */
 void ObjPool10_Update(void) {
-    u8 *p = D_800A3D08;
+    u8 *p = g_Pool6C;
     for (D_1F800198 = 0; D_1F800198 < 10; D_1F800198++, p += 0x6C) {
         if (p[0] != 0) {
             D_8007D57C[p[2]](p);

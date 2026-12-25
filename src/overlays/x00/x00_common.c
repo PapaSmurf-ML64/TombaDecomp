@@ -98,14 +98,14 @@ void common_ObjLifecycle10(Obj *o) {
 }
 
 void x00_SyncLinkedPartsStartSix(void);
-void func_8011B91C(void);
+void x09_EventController(void);
 
 /* Probably: stage-dependent hook (stage 0 / stage 9). */
 void common_StageHook(void) {
     if (g_GameState.stage == 0) {
         x00_SyncLinkedPartsStartSix();
     } else if (g_GameState.stage == 9) {
-        func_8011B91C();
+        x09_EventController();
     }
 }
 
@@ -1402,9 +1402,9 @@ void x00_SetAreaSpecificPrioritySpawn(Obj *);
 void x01_SpawnAreaObjsUpdateProg(Obj *);
 void x03_SelectObjsStartingStateArea(Obj *);
 void x04_SetStartingStateSpawnEffect(Obj *);
-void func_8011C678(Obj *);
+void x09_ClearEventFlagTriggerPositional(Obj *);
 void x00_SetTimerAreaProgConds(Obj *);
-void func_80117C60(void);
+void x09_SpawnType26(void);
 extern u8 **D_801144E0[];
 
 typedef struct {
@@ -1509,7 +1509,7 @@ void common_PlayerAreaInit(Obj *o) {
             x04_SetStartingStateSpawnEffect(o);
             break;
         case 9:
-            func_8011C678(o);
+            x09_ClearEventFlagTriggerPositional(o);
             break;
         }
         switch (g_GameState.lockMode) {
@@ -1610,7 +1610,7 @@ void common_PlayerAreaInit(Obj *o) {
             g_GameState.unk2 = 1;
             break;
         case 3:
-            func_80117C60();
+            x09_SpawnType26();
             ((ObjPosSave *)o)->unkEE = o->xRef->h.i;
             ((ObjPosSave *)o)->unkF2 = o->y.h.i;
             {
@@ -5034,7 +5034,7 @@ s16 common_RecordTargetTestGrab(Obj *o) {
         break;
 #ifndef VERSION_JP
     case 0x34:
-        r = func_8011BD20(o);
+        r = x10_SetRotLinkOffsetFlag(o);
         break;
 #endif
     case 0x1F:
@@ -10003,17 +10003,17 @@ void common_LaunchUpSwitchDescentPose(Obj *);
 void common_SlowJumpRotToLinked(Obj *);
 void common_AccelUpToDescentPose(Obj *);
 /* Area-specific action handlers share addresses across overlays. */
-void func_8011A4B4(Obj *);
-void func_8011A650(Obj *);
-void func_8011AAF4(Obj *);
-void func_8011B1CC(Obj *);
-void func_8011CB24(Obj *);
+void x14_FlipFacingLaunchPlayerApply(Obj *);
+void x10_StartFlightUpdateContactMotion(Obj *);
+void x10_UpdateFlightCheckingContactVert(Obj *);
+void x10_FollowRotLinkMoveUp(Obj *);
+void x09_RotCarrierRespondInputTurn(Obj *);
 void x04_HoldEventFlagAnim41(Obj *);
 void x04_ShakeObjFallsRetryHigh(Obj *);
-void func_8011D1A8(Obj *);
-void func_8011D41C(Obj *);
+void x09_RideCarrierObjOnEntry(Obj *);
+void x09_JumpOffCarrierCheckContact(Obj *);
 void x03_LaunchObjRotInFlight(Obj *);
-void func_8011D9CC(Obj *);
+void x09_MoveCarrierProbingAheadContact(Obj *);
 void x03_LaunchSidewaysRotTwentyTicks(Obj *);
 void x03_StartActionAdvanceCountdownRot(Obj *);
 void x01_SelectFallingAnimUpdateVert(Obj *);
@@ -10444,16 +10444,16 @@ void common_PlayerDispatchAction(Obj *o) {
         x01_FollowRotLinkMoveUp(o);
         break;
     case 36:
-        func_8011CB24(o);
+        x09_RotCarrierRespondInputTurn(o);
         break;
     case 37:
-        func_8011D9CC(o);
+        x09_MoveCarrierProbingAheadContact(o);
         break;
     case 38:
-        func_8011D1A8(o);
+        x09_RideCarrierObjOnEntry(o);
         break;
     case 39:
-        func_8011D41C(o);
+        x09_JumpOffCarrierCheckContact(o);
         break;
     case 40:
         x01_MoveEnterAction22On(o);
@@ -10597,7 +10597,7 @@ void common_PlayerDispatchAction(Obj *o) {
                 o->dirFlags = f | 2;
             }
         }
-        func_8011A650(o);
+        x10_StartFlightUpdateContactMotion(o);
         break;
     case 64:
         common_PlayerCountStruggleInput(o);
@@ -10622,7 +10622,7 @@ void common_PlayerDispatchAction(Obj *o) {
                 o->dirFlags = facing ? 3 : 2;
             }
         }
-        func_8011AAF4(o);
+        x10_UpdateFlightCheckingContactVert(o);
         break;
     case 67:
         {
@@ -10648,10 +10648,10 @@ void common_PlayerDispatchAction(Obj *o) {
         common_AccelUpToDescentPose(o);
         break;
     case 70:
-        func_8011B1CC(o);
+        x10_FollowRotLinkMoveUp(o);
         break;
     case 71:
-        func_8011A4B4(o);
+        x14_FlipFacingLaunchPlayerApply(o);
         break;
     case 72:
         common_ResetMotionDispatchLinked(o);
@@ -11380,7 +11380,7 @@ void common_StageHook1Or10(Obj *obj) {
         x01_ClimbRotSegReleaseOn(obj);
         break;
     case 10:
-        func_8011BFF8(obj);
+        x10_ClimbRotSegReleaseOn(obj);
         break;
     }
 }
@@ -13432,7 +13432,7 @@ void common_CarryDriftCheckFall(Obj *o) {
     }
 }
 
-extern void func_8011C730(Obj *);
+extern void x09_MoveLinkedObjCarrierRelease(Obj *);
 extern void x01_SpawnType1(Obj *);
 
 /* Position the held object and dispatch its action by type. */
@@ -13520,7 +13520,7 @@ void common_PositionHeldDispatchType(Obj *o) {
             common_CarryDriftCheckFall(o);
             break;
         case 26:
-            func_8011C730(o);
+            x09_MoveLinkedObjCarrierRelease(o);
             break;
         case 19:
             x01_SpawnType1(o);
@@ -13530,9 +13530,9 @@ void common_PositionHeldDispatchType(Obj *o) {
     }
 }
 
-void func_8011BA78(Obj *);
-void func_8011C914(Obj *);
-void func_8011A7C0(Obj *);
+void x10_MoveTowardLinkedObjBtn(Obj *);
+void x10_CarryLinkedObjPlayRelease(Obj *);
+void x14_AlignPlayerLinkedObjRelease(Obj *);
 
 /* Reset movement, then dispatch by the linked object's type. */
 void common_ResetMotionDispatchLinked(Obj *o) {
@@ -13555,18 +13555,18 @@ void common_ResetMotionDispatchLinked(Obj *o) {
     } else {
         switch (D_8009C650->type) {
         case 14:
-            func_8011BA78(o);
+            x10_MoveTowardLinkedObjBtn(o);
             break;
         case 39:
-            func_8011C914(o);
+            x10_CarryLinkedObjPlayRelease(o);
             break;
 #ifdef VERSION_JP
         default:
-            func_8011A7C0(o);
+            x14_AlignPlayerLinkedObjRelease(o);
             break;
 #else
         case 61:
-            func_8011A7C0(o);
+            x14_AlignPlayerLinkedObjRelease(o);
             break;
         default:
             common_HandControlAndClear(o);

@@ -2,32 +2,32 @@
 
 
 /* Repeat the animation once, advancing the random index modulo four. */
-void func_8011F4A4(Obj *obj) {
+void x14_RepeatAnimAdvanceRandIdx(Obj *obj) {
     X14EventWork *work = (X14EventWork *)&obj->animSelect;
 
     switch (obj->unk7) {
     case 0:
         work->repeats = 1;
         work->variant = Rand() & 3;
-        func_8011CBD0(obj, 20);
+        x14_LoadAnimFourBoundingValues(obj, 20);
         obj->unk7++;
-        func_8011EB94();
+        x14_PlayAreaSound();
         break;
     case 1:
         if (Anim_Tick(obj)) {
-            func_8011CBD0(obj, 21);
+            x14_LoadAnimFourBoundingValues(obj, 21);
             obj->unk7++;
         }
         break;
     case 2:
         if (Anim_Tick(obj)) {
-            func_80123B8C(obj, 1, (u8)work->variant);
-            func_8011CC8C(obj);
+            x14_SpawnType50(obj, 1, (u8)work->variant);
+            x14_PickAnimBoundsBits1(obj);
 #ifndef VERSION_JP
-            func_80115FEC(obj);
+            x14_SpawnChildParentPosSubstate(obj);
 #endif
             obj->unk7++;
-            func_8011EBCC();
+            x14_PlayAreaSound2();
         }
         break;
     case 3:
@@ -36,7 +36,7 @@ void func_8011F4A4(Obj *obj) {
                 work->repeats--;
                 work->variant = (work->variant + 1) & 3;
                 obj->unk7 = 2;
-                func_8011CBD0(obj, 21);
+                x14_LoadAnimFourBoundingValues(obj, 21);
             } else {
                 X14Timing *timing = (X14Timing *)obj->child;
                 s32 index = *(s16 *)obj->padAE;
@@ -44,7 +44,7 @@ void func_8011F4A4(Obj *obj) {
                 obj->unk7++;
                 timing += index;
                 obj->timer = timing->delay;
-                func_8011CBD0(obj, 18);
+                x14_LoadAnimFourBoundingValues(obj, 18);
             }
         }
         break;

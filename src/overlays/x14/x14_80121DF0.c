@@ -5,11 +5,11 @@ typedef struct {
     void *model; /* 0xA0 */
 } X14ModelObject;
 
-void func_80115C50(s16, s16);
-void func_80117664(s16, s16, s16);
+void x14_UploadPalette(s16, s16);
+void x14_SpawnType612(s16, s16, s16);
 
 /* Move to the chosen height, spawn paired effects, then alternate palettes. */
-void func_80121DF0(Obj *obj) {
+void x14_MoveHeightSpawnPairedEffects(Obj *obj) {
     s32 i;
 
     if (D_8009BCAA == 1) {
@@ -58,7 +58,7 @@ void func_80121DF0(Obj *obj) {
                 }
             }
 #ifndef VERSION_JP
-            func_80117664(obj->x.h.i, obj->y.h.i, obj->z.h.i);
+            x14_SpawnType612(obj->x.h.i, obj->y.h.i, obj->z.h.i);
 #endif
             if (g_Area == 7) {
                 Sound_PlayGetChannel(246);
@@ -88,9 +88,9 @@ void func_80121DF0(Obj *obj) {
         obj->inView = 1;
         ((X14ModelObject *)obj)->model = NULL;
         if (D_1F8001F8 & 1) {
-            func_80115C50(*(s16 *)&obj->unkAC, 0);
+            x14_UploadPalette(*(s16 *)&obj->unkAC, 0);
         } else {
-            func_80115C50(*(s16 *)&obj->unkAC, 1);
+            x14_UploadPalette(*(s16 *)&obj->unkAC, 1);
         }
         if (--obj->timer == 0) {
             obj->substate2++;
@@ -99,7 +99,7 @@ void func_80121DF0(Obj *obj) {
     case 5:
         obj->inView = 0;
         if (g_Area != 7) {
-            func_80115C50(*(s16 *)&obj->unkAC, 0);
+            x14_UploadPalette(*(s16 *)&obj->unkAC, 0);
         }
         obj->active = 2;
         obj->substate = 0;
@@ -111,10 +111,10 @@ void func_80121DF0(Obj *obj) {
     }
 }
 
-void func_80121B90(Obj *);
+void x14_ChooseSpawnPtSpawnPair(Obj *);
 
 /* Initialize the area model and dispatch the two phases of the effect. */
-void func_8012212C(Obj *obj) {
+void x14_InitAreaModelDispatchTwo(Obj *obj) {
     /* Preserve the two reads of the model file pointer. */
     u8 *volatile *base;
     s32 *offsets;
@@ -145,10 +145,10 @@ void func_8012212C(Obj *obj) {
     case 1:
         switch (obj->substate) {
         case 0:
-            func_80121B90(obj);
+            x14_ChooseSpawnPtSpawnPair(obj);
             break;
         case 1:
-            func_80121DF0(obj);
+            x14_MoveHeightSpawnPairedEffects(obj);
             break;
         }
         break;
@@ -160,7 +160,7 @@ void func_8012212C(Obj *obj) {
 }
 
 /* Spawn type 0x49 at the parent's integer coordinates. */
-s32 func_8012225C(Obj *obj) {
+s32 x14_SpawnType49(Obj *obj) {
     Obj *child = Actor_AllocType2();
     /* The caller ignores the result. Keep the null allocation in v0 across the test. */
     register s32 z asm("v0") = (s32)child;
@@ -182,7 +182,7 @@ s32 func_8012225C(Obj *obj) {
 extern void *D_80129344[];
 
 /* Draw the player toward the object, spin and lift them, then release. */
-void func_801222E4(Obj *obj) {
+void x14_DrawPlayerTowardObjSpin(Obj *obj) {
     s16 clamped;
     Obj *player = &g_Player;
     u8 state = obj->state;
@@ -397,7 +397,7 @@ checked:
 }
 
 /* Spawn a type-0x4B object eight units to the side of its parent. */
-void func_801229DC(Obj *parent) {
+void x14_SpawnType4BChild(Obj *parent) {
     Obj *child = Actor_AllocType2();
 
     if (child != NULL) {
@@ -418,7 +418,7 @@ void func_801229DC(Obj *parent) {
 }
 
 /* Aim both groups inward near the edges and split them in the middle. */
-void func_80122A74(Obj *parent) {
+void x14_AimGroupsInwardNearEdges(Obj *parent) {
     if (parent->x.h.i < 160) {
         {
             s16 speed = 176;
@@ -560,7 +560,7 @@ void func_80122A74(Obj *parent) {
 extern s16 D_80125A18[];
 
 /* Launch the object and test for contact on the downward part of the arc. */
-void func_80122DF0(Obj *obj) {
+void x14_LaunchObjTestContactOn(Obj *obj) {
     s16 hit, outside;
     s32 contact;
     s16 side;
@@ -640,7 +640,7 @@ extern void *D_80129350;
 extern s16 D_80125A24[];
 
 /* Relaunch above the camera and move a child along with the object until contact. */
-void func_801230A8(Obj *obj) {
+void x14_RelaunchCamMoveChildObj(Obj *obj) {
     s16 hit, outside;
     s32 contact;
     Obj *child;
@@ -756,7 +756,7 @@ extern u8 D_80125A34[][2];
 extern void *D_8012934C[];
 
 /* Initialize type 0x4B and dispatch its sprite, falling and fragment variants. */
-void func_801234A0(Obj *obj) {
+void x14_InitType4BDispatchSprite(Obj *obj) {
     switch (obj->state) {
     case 0: {
         u8 *bounds = D_80125A34[obj->subtype];
@@ -802,10 +802,10 @@ void func_801234A0(Obj *obj) {
                 Sound_PlayGetChannel(g_Area == 7 ? 242 : 218);
             }
             obj->unk22++;
-            func_801230A8(obj);
+            x14_RelaunchCamMoveChildObj(obj);
             break;
         case 2:
-            func_80122DF0(obj);
+            x14_LaunchObjTestContactOn(obj);
             break;
         }
         break;
@@ -825,7 +825,7 @@ void func_801234A0(Obj *obj) {
         } else {
             obj->state++;
             obj->child->state = 2;
-            func_80122A74(obj);
+            x14_AimGroupsInwardNearEdges(obj);
         }
         break;
     case 3:
@@ -835,7 +835,7 @@ void func_801234A0(Obj *obj) {
 }
 
 /* Spawn type 0x4F beside the parent and set its direction. */
-s32 func_80123760(Obj *obj, u8 angle) {
+s32 x14_SpawnType4F3(Obj *obj, u8 angle) {
     Obj *child = Actor_AllocType2();
     /* The caller ignores the result. Keep the null allocation in v0 across the test. */
     register s32 z asm("v0") = (s32)child;
@@ -862,7 +862,7 @@ s16 Coll_ProbeSideB(u8 *, s16, s16);
 extern void *D_80129398;
 
 /* Accelerate along the starting angle and emit effects at random intervals. */
-void func_80123814(Obj *obj) {
+void x14_AccelStartingAngleEmitEffects(Obj *obj) {
     u8 state = obj->state;
     s16 dx;
     s16 dy;
@@ -903,7 +903,7 @@ void func_80123814(Obj *obj) {
             obj->velX2 = 8;
             obj->substate++;
             if (g_Area != 7) {
-                func_801163EC(obj, 1);
+                x14_SpawnType23(obj, 1);
             }
             obj->timer = 6;
             break;
@@ -915,7 +915,7 @@ void func_80123814(Obj *obj) {
                     variant = 2;
                 }
                 if (g_Area != 7) {
-                    func_801163EC(obj, variant);
+                    x14_SpawnType23(obj, variant);
                 }
             }
             dx = (obj->velX * D_8007DB88[obj->rot]) >> 12;
@@ -964,7 +964,7 @@ void func_80123814(Obj *obj) {
         Anim_Tick(obj);
         break;
     case 2:
-        func_801163EC(obj, 0);
+        x14_SpawnType23(obj, 0);
         obj->state++;
         Obj_DispatchIfVisible(obj);
         break;
@@ -975,7 +975,7 @@ void func_80123814(Obj *obj) {
 }
 
 /* Spawn type 0x50 beside the parent and set its direction. */
-s32 func_80123B8C(Obj *obj, u8 mode, u8 index) {
+s32 x14_SpawnType50(Obj *obj, u8 mode, u8 index) {
     Obj *child = Actor_AllocType2();
     /* The caller ignores the result. Keep the null allocation in v0 across the test. */
     register s32 facing asm("v0") = (s32)child;
@@ -1000,7 +1000,7 @@ s32 func_80123B8C(Obj *obj, u8 mode, u8 index) {
 }
 
 /* Clamp at the outer bounds or probe eight units in the direction of travel. */
-s32 func_80123C60(Obj *obj) {
+s32 x14_ClampOuterBoundsProbeEight(Obj *obj) {
     s32 offset;
     s32 facing;
 
@@ -1025,7 +1025,7 @@ s32 func_80123C60(Obj *obj) {
 extern u8 D_80125A3C[], D_80125A4C[];
 
 /* Choose a random entry from the near or far table, or zero outside both. */
-s32 func_80123D14(Obj *arg) {
+s32 x14_RandomByCameraDist(Obj *arg) {
     /* Keep the object in a0 and both widths in a1 across the range tests.
        Reuse v0 for the second horizontal delta and each test result. */
     register Obj *obj asm("a0") = arg;
@@ -1062,7 +1062,7 @@ s32 func_80123D14(Obj *arg) {
 extern s16 D_80125A5C[][2];
 
 /* Launch the object, roll along slopes and slow it when it leaves the floor. */
-void func_80123E14(Obj *obj) {
+void x14_LaunchObjRollSlopesSlow(Obj *obj) {
     s32 floorHit;
     s16 *speed;
     /* Keep the table base separate from the selected speed row. */
@@ -1083,7 +1083,7 @@ void func_80123E14(Obj *obj) {
         break;
     case 1:
         obj->x.w += obj->velX << 8;
-        if (func_80123C60(obj)) {
+        if (x14_ClampOuterBoundsProbeEight(obj)) {
             obj->velX = 0;
         }
         obj->velY += 32;
@@ -1109,7 +1109,7 @@ void func_80123E14(Obj *obj) {
         /* fall through */
     case 2:
         obj->x.w += obj->velX << 8;
-        if (func_80123C60(obj)) {
+        if (x14_ClampOuterBoundsProbeEight(obj)) {
             obj->velX = 0;
         }
         obj->velY += 32;
@@ -1132,7 +1132,7 @@ void func_80123E14(Obj *obj) {
             floorHit = 0;
         }
         if (floorHit) {
-            if (*(s16 *)obj->padAE != 1 && !func_80123D14(obj) && g_Area != 7) {
+            if (*(s16 *)obj->padAE != 1 && !x14_RandomByCameraDist(obj) && g_Area != 7) {
                 obj->substate = 3;
                 obj->velX = 0;
                 obj->velY = 0;
@@ -1175,7 +1175,7 @@ void func_80123E14(Obj *obj) {
                 }
             }
             obj->x.w += obj->velX << 8;
-            if (func_80123C60(obj)) {
+            if (x14_ClampOuterBoundsProbeEight(obj)) {
                 obj->velX = 0;
             }
         } else {
@@ -1195,7 +1195,7 @@ void func_80123E14(Obj *obj) {
 extern s16 D_80125A6C[][4], D_80125A9C[][4];
 
 /* Animate the two variants, then expand them for a fixed time before release. */
-void func_8012426C(Obj *obj) {
+void x14_AnimTwoVariantsExpandFixed(Obj *obj) {
     u32 level;
 
     switch (obj->substate) {
@@ -1288,7 +1288,7 @@ void func_8012426C(Obj *obj) {
 extern void *D_801293AC[];
 
 /* Dispatch the type 0x50 animation, rolling object and paired effects. */
-void func_801244F8(Obj *obj) {
+void x14_DispatchType50AnimRolling(Obj *obj) {
     /* Keep the next state live across the second allocation. */
     s32 next;
 
@@ -1379,7 +1379,7 @@ void func_801244F8(Obj *obj) {
             break;
         case 1:
             if (D_8009BCAA != 1) {
-                func_80123E14(obj);
+                x14_LaunchObjRollSlopesSlow(obj);
             }
             Obj_DispatchIfVisible(obj);
             break;
@@ -1390,7 +1390,7 @@ void func_801244F8(Obj *obj) {
                 }
                 break;
             }
-            func_8012426C(obj);
+            x14_AnimTwoVariantsExpandFixed(obj);
             if (obj->inView == 1) {
                 Obj_DispatchIfVisible(obj);
             }

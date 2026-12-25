@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* Run the subtype callback and select area exits from player position and progress. */
-void func_80115628(Obj *obj) {
+void x18_AreaExits(Obj *obj) {
     Obj *player = &g_Player;
     u8 state = obj->substate;
 
@@ -60,7 +60,7 @@ void func_80115628(Obj *obj) {
 }
 
 /* In area 1 select entry 1 and resolve its offset from the table base. */
-void func_801158CC(u8 *out, u8 *table) {
+void x18_InArea1SelectEntry(u8 *out, u8 *table) {
     if (g_Area == 1) {
         s32 offset = ((s32 *)table)[1];
         out[3] = 1;
@@ -71,7 +71,7 @@ void func_801158CC(u8 *out, u8 *table) {
 extern void *D_8011BE40[];
 
 /* Save the sprite's starting position and subtract the camera offsets each frame. */
-void func_801158F8(Obj *obj) {
+void x18_SaveSpritesStartingPosSubtract(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
@@ -110,7 +110,7 @@ extern volatile u16 D_801197F0, D_801197F2, D_801197F4, D_801197F6;
 extern volatile u16 D_801197F8, D_801197FA, D_801197FC, D_801197FE;
 
 /* Initialize the sprite, then move it across the screen and wrap its position. */
-void func_80115A40(Obj *obj) {
+void x18_ScrollSprite(Obj *obj) {
     u8 state = obj->state;
     s32 substate;
     u8 nextSubstate;
@@ -176,7 +176,7 @@ void func_80115A40(Obj *obj) {
 #endif
 
 /* Rotate the object in range and reset its phase once the area is active. */
-void func_80115BF0(Obj *obj) {
+void x18_RotObjInRangeReset(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         if (D_1F800172 > 0 &&
@@ -216,7 +216,7 @@ void func_80115BF0(Obj *obj) {
 }
 
 /* Update the paired rotating objects and synchronize their phases. */
-void func_80115D20(Obj *obj) {
+void x18_UpdatePairedRotObjsSync(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -239,7 +239,7 @@ void func_80115D20(Obj *obj) {
         }
         break;
     primary:
-        func_80115BF0(obj);
+        x18_RotObjInRangeReset(obj);
         break;
     paired: {
         s32 phase = obj->substate2;

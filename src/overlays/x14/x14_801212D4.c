@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* Roll back and forth, adjusting speed to the slope and pausing at each end. */
-void func_801212D4(Obj *obj) {
+void x14_RollBackForthAdjustingSpeed(Obj *obj) {
     switch (obj->substate) {
     case 0:
         obj->velX = 128;
@@ -130,17 +130,12 @@ extern u32 D_1F8002DC[];
 extern void *D_80129374[][3];
 
 void RotMatrix(void *, void *);
-void func_80120C90(Obj *, s32);
-#if defined(VERSION_EU) || defined(VERSION_JP)
-void func_eu0_x14_801215B0(Obj *);
-#define func_80120E90 func_eu0_x14_801215B0
-#else
-void func_80120E90(Obj *);
-#endif
-void func_8012104C(Obj *);
+void x14_SpawnOneTwoPairsChildren(Obj *, s32);
+void x14_MoveAlongFixedAngle(Obj *);
+void x14_SplitInSix(Obj *);
 
 /* Initialize and update the sprite and rolling model variants. */
-void func_8012175C(Obj *obj) {
+void x14_InitUpdateSpriteRollingModel(Obj *obj) {
     Obj *child;
     GteSVec angles;
     /* Keep both model file loads and the offset table increment separate. */
@@ -184,7 +179,7 @@ void func_8012175C(Obj *obj) {
             obj->unk72 = 160;
             obj->unkA = 17;
             obj->variant = 0;
-            func_80120C90(obj, 0);
+            x14_SpawnOneTwoPairsChildren(obj, 0);
             child = Actor_AllocType4();
             if (child != NULL) {
                 child->active = 1;
@@ -217,7 +212,7 @@ void func_8012175C(Obj *obj) {
             obj->unk72 = 112;
             obj->unkA = 17;
             obj->variant = 0;
-            func_80120C90(obj, 1);
+            x14_SpawnOneTwoPairsChildren(obj, 1);
             obj->depth = 0;
             break;
         }
@@ -235,7 +230,7 @@ void func_8012175C(Obj *obj) {
         case 0:
         case 1:
         case 2:
-            func_80120E90(obj);
+            x14_MoveAlongFixedAngle(obj);
             Obj_DispatchIfVisible(obj);
             break;
         case 3:
@@ -247,7 +242,7 @@ void func_8012175C(Obj *obj) {
             RotMatrix(&angles, obj->pad48);
             Obj_DispatchIfVisibleMargin(obj, obj->unk6C);
             if (D_8009BCA7 != 1) {
-                func_801212D4(obj);
+                x14_RollBackForthAdjustingSpeed(obj);
             }
             break;
         }
@@ -257,7 +252,7 @@ void func_8012175C(Obj *obj) {
         case 0:
         case 1:
         case 2:
-            func_8012104C(obj);
+            x14_SplitInSix(obj);
             break;
         }
         break;
@@ -268,7 +263,7 @@ void func_8012175C(Obj *obj) {
 }
 
 /* Spawn type 0x48 at the camera offset with the parent's Z position. */
-s32 func_80121B04(Obj *obj) {
+s32 x14_SpawnType482(Obj *obj) {
     Obj *child = Actor_AllocType2();
     /* The caller ignores the result. Keep the null allocation in v0 across the test. */
     register s32 z asm("v0") = (s32)child;
@@ -292,13 +287,13 @@ typedef struct {
 
 extern X14SpawnPoint D_80125918[], D_80125998[];
 
-void func_80117664(s16, s16, s16);
+void x14_SpawnType612(s16, s16, s16);
 
 /* Choose a nearby spawn point, then spawn a pair facing opposite directions. */
-void func_80121B90(Obj *obj) {
+void x14_ChooseSpawnPtSpawnPair(Obj *obj) {
     X14SpawnPoint *point;
 #ifdef VERSION_JP
-    /* Keep obj in s2 so found stays in s1 and i stays in s0 without US func_80117664. */
+    /* Keep obj in s2 so found stays in s1 and i stays in s0 without US x14_SpawnType612. */
     register Obj *o asm("s2") = obj;
     s32 count, i, found, idx, x, y;
 #else
@@ -396,7 +391,7 @@ scan:
             child->z.w = 0;
         }
     }
-    func_80117664(point->x, point->y, 0);
+    x14_SpawnType612(point->x, point->y, 0);
 #endif
     Sound_PlayGetChannel(g_Area == 7 ? 245 : 233);
 }

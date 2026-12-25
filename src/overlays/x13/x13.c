@@ -14,7 +14,7 @@ typedef struct {
 extern void (*D_8007C59C[])(Obj *);
 
 /* Update area zero and run the timed transition to stage 1, area 4. */
-void func_80115304(Obj *obj) {
+void x13_UpdateAreaZeroRunTimed(Obj *obj) {
     switch (obj->substate) {
     case 0: {
         u8 *flag = &D_8009C10A;
@@ -91,7 +91,7 @@ void func_80115304(Obj *obj) {
 }
 
 /* Clamp both copied coordinates to the object's bounds. */
-void func_80115584(Obj *obj) {
+void x13_ClampPlayerCoords(Obj *obj) {
     Fix32 *x;
     Obj *player;
 
@@ -114,9 +114,9 @@ void func_80115584(Obj *obj) {
 }
 
 /* Run the area-zero update or clamp player coordinates to the object's bounds. */
-void func_80115620(Obj *obj) {
+void x13_RunAreaZeroUpdateClamp(Obj *obj) {
     if (g_Area == 0) {
-        func_80115304(obj);
+        x13_UpdateAreaZeroRunTimed(obj);
     } else {
         Fix32 *x;
         Obj *player;
@@ -141,7 +141,7 @@ void func_80115620(Obj *obj) {
 }
 
 /* Move the player with the object until landing, then run the timed dismount. */
-void func_801156E8(Obj *obj) {
+void x13_MovePlayerObjLandingRun(Obj *obj) {
     Obj *player;
 
     Obj_DispatchIfVisible(obj);
@@ -225,7 +225,7 @@ void func_801156E8(Obj *obj) {
 }
 
 /* Set the state to 1 and resolve the data pointer from the header. */
-void func_80115A30(X13DataState *state, const X13DataHeader *header) {
+void x13_ResolveHeaderPtr(X13DataState *state, const X13DataHeader *header) {
     s32 offset = header->dataOffset;
 
     state->state = 1;
@@ -238,7 +238,7 @@ extern void *D_80119CB0, *D_80119CB8, *D_80119CD8, *D_80119CE0;
 extern void *D_80119CE8, *D_80119CF0, *D_80119CF8, *D_80119D00;
 
 /* Initialize a sprite, then position it relative to the camera and update its animation. */
-void func_80115A48(Obj *obj) {
+void x13_InitSpritePosRelCam(Obj *obj) {
     u8 state = obj->state;
     u8 index;
     void *animation;
@@ -440,7 +440,7 @@ extern u8 D_800B07D0[], D_800B07D4[];
 extern void *D_8013A420, *D_80134090, *D_80131064;
 
 /* Set up the item by subtype and update the stage counters on collection. */
-void func_8011602C(Obj *obj) {
+void x13_SetUpItemSubtypeUpdate(Obj *obj) {
     s32 slot;
 
     switch (obj->state) {

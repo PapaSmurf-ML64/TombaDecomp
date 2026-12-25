@@ -1377,7 +1377,7 @@ void Pool_CullByDepth(u8 *source) {
     }
 
     for (i = 0; i < 10; i++) {
-        p = (u8 *)D_800A3D08 + i * 0x6C;
+        p = (u8 *)g_Pool6C + i * 0x6C;
         if (p[0] && !(p[0x1C] & 0x80) && ((s8)source[0xE] + (s8)source[0xF] + (s8)p[0x1D]) != 0) {
             p[0] = 2;
             p[4] = 3;

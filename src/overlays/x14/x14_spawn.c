@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* Follow the parent and spin a triangle as its edge extends and retracts. */
-void func_80116DF8(Obj *obj) {
+void x14_FollowParentSpinTriEdge(Obj *obj) {
     Obj *parent = obj->parent;
     GteSVec *a = (GteSVec *)&obj->animSelect;
     GteSVec *b = a + 1;
@@ -50,7 +50,7 @@ void func_80116DF8(Obj *obj) {
 }
 
 /* Spawn two groups of twelve effects at staggered angles. */
-void func_80116FA0(s16 subtype, s16 x, s16 y, s16 z) {
+void x14_SpawnTwoGroupsTwelveEffects(s16 subtype, s16 x, s16 y, s16 z) {
     Obj *child;
     s32 i;
     s32 delay;
@@ -85,7 +85,7 @@ void func_80116FA0(s16 subtype, s16 x, s16 y, s16 z) {
 }
 
 /* Extend the four vertices three times, rotating between cycles. */
-void func_801170E4(Obj *obj) {
+void x14_ExtendFourVtxThreeTimes(Obj *obj) {
     GteSVec *a = (GteSVec *)&obj->animSelect;
     GteSVec *b = a + 1;
     GteSVec *c = a + 2;
@@ -183,7 +183,7 @@ void func_801170E4(Obj *obj) {
 }
 
 /* Retract the four vertices twice, rotating between cycles. */
-void func_80117398(Obj *obj) {
+void x14_RetractFourVtxTwiceRot(Obj *obj) {
     GteSVec *a = (GteSVec *)&obj->animSelect;
     GteSVec *b = a + 1;
     GteSVec *c = a + 2;
@@ -278,7 +278,7 @@ void func_80117398(Obj *obj) {
 }
 
 /* Spawn a type 0x61 object with subtype 3 and a 32-tick timer. */
-void func_80117664(s16 x, s16 y, s16 z) {
+void x14_SpawnType612(s16 x, s16 y, s16 z) {
     Obj *obj = Actor_AllocType3();
 
     if (obj) {
@@ -293,7 +293,7 @@ void func_80117664(s16 x, s16 y, s16 z) {
 }
 
 /* Initialize a rotated triangle and move its vertices while the timer runs. */
-void func_801176E0(Obj *obj) {
+void x14_InitRotTriMoveVtx(Obj *obj) {
     GteSVec *vertices = (GteSVec *)&obj->animSelect;
 
     switch (obj->substate) {
@@ -338,7 +338,7 @@ void func_801176E0(Obj *obj) {
 extern s16 D_1F80017E[];
 
 /* Spawn a type-0x61 object near the camera position. */
-void func_8011781C(void) {
+void x14_SpawnType61(void) {
     Obj *obj = Actor_AllocType3();
 
     if (obj != NULL) {
@@ -364,7 +364,7 @@ extern X14Depths D_801152E0;
 extern X14Offsets D_801152E8;
 
 /* Offset a falling model and spin it until it leaves the screen. */
-void func_80117894(Obj *obj) {
+void x14_OffsetFallingModelSpinLeaves(Obj *obj) {
     X14Depths depths = D_801152E0;
     X14Offsets offsets = D_801152E8;
     u8 state = obj->substate;

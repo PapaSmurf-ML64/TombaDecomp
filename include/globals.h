@@ -284,7 +284,7 @@ extern s32 D_8009EB4C;
 extern u16 D_8009EB5A;
 extern u8 D_8009BC9B;
 extern u8 D_8009BCC1; /* g_GameState.unk21 */
-extern u8 D_8009C3E8; /* maximum health increment */
+extern u8 g_MaxHealthStep; /* maximum health increment */
 extern u8 *g_ScriptBytecode; /* current script bytecode */
 extern void *D_8009C998[];
 extern u16 sp_PadPressed; /* buttons pressed */
@@ -446,7 +446,7 @@ extern GteSVec D_1F800068;
 extern s32 D_1F8000F0;
 extern s16 D_1F8000F2;
 extern u8 D_800A3940[]; /* 0x70-byte block, cleared by CardMenu_Clear */
-extern u8 D_800A3D08[]; /* pool of 10 entries of 0x6C bytes */
+extern u8 g_Pool6C[]; /* pool of 10 entries of 0x6C bytes */
 extern u8 g_ModelList[]; /* model list (ModelList in main_8004117C), 0x16C bytes */
 extern s16 g_PlayerHealth; /* player health (g_Player + 0x98) */
 extern s16 D_800A5432; /* g_Player + 0x9A */

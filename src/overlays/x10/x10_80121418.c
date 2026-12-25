@@ -4,7 +4,7 @@ extern void *D_8013104C[];
 extern void *D_80131140[];
 
 /* Raise and lower the parent, stretching its lower corners and testing for a bounce. */
-void func_80121418(Obj *obj) {
+void x10_RaiseLowerParentStretchingLower(Obj *obj) {
     s32 bounce;
     GteSVec *tl = (GteSVec *)((u8 *)obj + 0xB4);
     GteSVec *tr = (GteSVec *)((u8 *)obj + 0xBC);
@@ -144,7 +144,7 @@ void func_80121418(Obj *obj) {
 }
 
 /* Rotate the first child and adjust its vertical bounds. */
-void func_8012184C(Obj *obj) {
+void x10_RotFirstChildAdjustVert(Obj *obj) {
     obj->y.w = obj->parent->y.w;
     switch (obj->substate2) {
     case 0:
@@ -197,7 +197,7 @@ void func_8012184C(Obj *obj) {
 }
 
 /* Rotate the second child and play sound 174 when it returns to zero. */
-void func_801219C8(Obj *obj) {
+void x10_RotSecondChildPlaySfx(Obj *obj) {
     obj->y.w = obj->parent->y.w;
     switch (obj->substate2) {
     case 0:
@@ -241,25 +241,25 @@ void func_801219C8(Obj *obj) {
     }
 }
 
-void func_80121B98(Obj *);
-void func_80121E4C(Obj *);
+void x10_SwingBackForthSmallerSpeed(Obj *);
+void x10_CopyParentsLowRotByte2(Obj *);
 
 /* Update the subtype-zero object and propagate its substate to both child parts. */
-void func_80121B24(Obj *obj) {
+void x10_UpdateSubtypeZeroObjPropagate2(Obj *obj) {
     if (obj->subtype == 0) {
         s32 i;
         Obj *part;
-        func_80121B98(obj);
+        x10_SwingBackForthSmallerSpeed(obj);
         part = obj->child;
         for (i = 1; i < 3; i++, part = part->child) {
-            func_80121E4C(part);
+            x10_CopyParentsLowRotByte2(part);
             part->substate2 = obj->substate2;
         }
     }
 }
 
 /* Swing back and forth with progressively smaller speed and acceleration. */
-void func_80121B98(Obj *obj) {
+void x10_SwingBackForthSmallerSpeed(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->rot = 0;
@@ -326,29 +326,29 @@ void func_80121B98(Obj *obj) {
 }
 
 /* Copy the parent’s low rotation byte into the object. */
-void func_80121E4C(Obj *obj) {
+void x10_CopyParentsLowRotByte2(Obj *obj) {
     obj->rot = *(u8 *)&obj->parent->rot;
 }
 
-void func_80121ED4(Obj *);
+void x10_SwingPlayerThreePartsLower(Obj *);
 
 /* Run the same update on the object and both child parts. */
-void func_80121E60(Obj *obj) {
+void x10_RunUpdateOnObjChild(Obj *obj) {
     if (obj->subtype == 0) {
         s32 i;
         Obj *part;
 
-        func_80121ED4(obj);
+        x10_SwingPlayerThreePartsLower(obj);
         part = obj->child;
         for (i = 1; i < 3; i++, part = part->child) {
-            func_80121ED4(part);
+            x10_SwingPlayerThreePartsLower(part);
             part->substate2 = obj->substate2;
         }
     }
 }
 
 /* Swing the player with the three parts and lower them back to their starting height. */
-void func_80121ED4(Obj *obj) {
+void x10_SwingPlayerThreePartsLower(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         switch (obj->subtype) {
@@ -461,7 +461,7 @@ void func_80121ED4(Obj *obj) {
 }
 
 /* Initialize the three subtypes and save each child's offset from the parent. */
-void func_80122268(Obj *obj) {
+void x10_InitThreeSubtypesSaveChilds(Obj *obj) {
     Obj *parent;
 
     obj->unk6C = 10;
@@ -518,7 +518,7 @@ void func_80122268(Obj *obj) {
 }
 
 /* Move along a wave, pause at the end of each run and reverse direction. */
-void func_801223F0(Obj *obj) {
+void x10_MoveWavePauseEndRun(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->timer = 4;
@@ -571,7 +571,7 @@ void func_801223F0(Obj *obj) {
 
 #ifndef VERSION_JP
 /* Start player event 13 and release the event flags after 250 ticks. */
-void func_80122650(Obj *obj) {
+void x10_StartPlayerEvent13Release(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->depth = -7;
@@ -610,7 +610,7 @@ void func_80122650(Obj *obj) {
 #endif
 
 /* Move upward between the parent's sides, then save the new relative position. */
-void func_801227E8(Obj *obj) {
+void x10_MoveUpwardParentsSidesSave(Obj *obj) {
     Obj *parent = obj->parent;
     s16 edge;
 
@@ -668,7 +668,7 @@ void func_801227E8(Obj *obj) {
 extern s16 D_8012E6B8[][2];
 
 /* Select a motion pattern and constrain it to the parent bounds. */
-void func_80122A28(Obj *obj) {
+void x10_SelectMotionPatternConstrainParent(Obj *obj) {
     u8 pad[8]; /* Preserve the 0xD0-byte stack frame. */
     /* Keep the substate and table offset separate while advancing both. */
     register u8 step __asm__("v1");
@@ -868,18 +868,18 @@ void func_80122A28(Obj *obj) {
     }
 }
 
-void func_80122A28(Obj *);
+void x10_SelectMotionPatternConstrainParent(Obj *);
 
 /* Dispatch the wave movement, player event and parent-relative motion states. */
-void func_80123038(Obj *obj) {
+void x10_DispatchWaveMovePlayerEvent(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_80122268(obj);
+        x10_InitThreeSubtypesSaveChilds(obj);
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
         if (obj->substate == 0) {
-            func_801223F0(obj);
+            x10_MoveWavePauseEndRun(obj);
         }
         break;
     case 2:
@@ -896,7 +896,7 @@ void func_80123038(Obj *obj) {
                 obj->dispatchList |= 0x80;
             }
 #else
-            func_80122650(obj);
+            x10_StartPlayerEvent13Release(obj);
 #endif
             break;
         case 1:
@@ -922,10 +922,10 @@ void func_80123038(Obj *obj) {
             }
             break;
         case 3:
-            func_801227E8(obj);
+            x10_MoveUpwardParentsSidesSave(obj);
             break;
         case 4:
-            func_80122A28(obj);
+            x10_SelectMotionPatternConstrainParent(obj);
             break;
         }
         break;

@@ -3,7 +3,7 @@
 s32 Contact_TestBoxOverlapC(u8 *, u8 *);
 
 /* Reflect a 16-way direction at the screen margins and play a bounce sound. */
-u8 func_801189F4(Obj *obj, u8 direction) {
+u8 x14_Reflect16WayDirScreen(Obj *obj, u8 direction) {
     u8 reflected;
     s32 offset;
 
@@ -89,7 +89,7 @@ u8 func_801189F4(Obj *obj, u8 direction) {
 }
 
 /* Pull the other object closer until it is within 16 units. */
-s32 func_80118C64(Obj *obj, Obj *other) {
+s32 x14_PullObjCloser16Units(Obj *obj, Obj *other) {
     s32 dx = other->xRef->h.i - obj->xRef->h.i;
     s32 dy = other->y.h.i - obj->y.h.i;
     s32 angle;
@@ -110,7 +110,7 @@ s32 func_80118C64(Obj *obj, Obj *other) {
 }
 
 /* Check facing and distance before pulling in the other object. */
-s32 func_80118D9C(Obj *obj, Obj *other) {
+s32 x14_CheckFacingDistPullingIn(Obj *obj, Obj *other) {
     s32 dx, dy;
     /* Keep the facing bit and the subsequent angle differences in v0.
      * Reuse a2 for the angle after testing the facing. */
@@ -176,10 +176,10 @@ checkDistance:
 extern s16 D_80124F84[], D_80124F94[];
 extern u8 D_801249C8[], D_80124FA4[], D_80124FAC[];
 extern void *D_80129324, *D_80129328, *D_80129334;
-void func_80116C1C(Obj *parent, s16 x, s16 y, s16 z);
+void x14_SpawnTwelveTrisOffsetParent(Obj *parent, s16 x, s16 y, s16 z);
 
 /* Pull in the linked object, bounce around the screen and set the area flag. */
-void func_80118EA8(Obj *obj) {
+void x14_PullInLinkedObjBounce(Obj *obj) {
     Obj *other = (Obj *)D_8009BCB0;
     s16 scale;
     /* Pin the camera offset and Y coordinate for the return velocity calculation. */
@@ -190,7 +190,7 @@ void func_80118EA8(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        if (func_80118D9C(obj, other)) {
+        if (x14_CheckFacingDistPullingIn(obj, other)) {
             Sound_PlayGetChannel(D_80124F84[g_Area]);
             obj->velX = 1280;
             obj->substate2++;
@@ -222,7 +222,7 @@ void func_80118EA8(Obj *obj) {
                 obj->rot = *(u8 *)&obj->rot;
             }
         }
-        if (func_80118C64(obj, other)) {
+        if (x14_PullObjCloser16Units(obj, other)) {
             obj->unkB = 1;
             obj->depth = 4;
             obj->substate2++;
@@ -313,7 +313,7 @@ void func_80118EA8(Obj *obj) {
             *(s8 *)&obj->unkA5 = -1;
             obj->substate2++;
         }
-        obj->unkB0 = func_801189F4(obj, (u16)obj->unkB0 >> 4) << 4;
+        obj->unkB0 = x14_Reflect16WayDirScreen(obj, (u16)obj->unkB0 >> 4) << 4;
         break;
     case 4:
         Anim_Tick(obj);
@@ -321,7 +321,7 @@ void func_80118EA8(Obj *obj) {
         obj->velX2 = obj->velX * D_8007DB88[obj->unkB0] >> 12;
         obj->xRef->w += obj->velX2 << 8;
         obj->y.w += obj->velY2 << 8;
-        obj->unkB0 = func_801189F4(obj, (u16)obj->unkB0 >> 4) << 4;
+        obj->unkB0 = x14_Reflect16WayDirScreen(obj, (u16)obj->unkB0 >> 4) << 4;
         if (--obj->timer == -1) {
             obj->substate2++;
         }
@@ -338,7 +338,7 @@ void func_80118EA8(Obj *obj) {
         obj->velX2 = obj->velX * D_8007DB88[obj->unkB0] >> 12;
         obj->xRef->w += obj->velX2 << 8;
         obj->y.w += obj->velY2 << 8;
-        obj->unkB0 = func_801189F4(obj, (u16)obj->unkB0 >> 4) << 4;
+        obj->unkB0 = x14_Reflect16WayDirScreen(obj, (u16)obj->unkB0 >> 4) << 4;
         if ((obj->velX -= 64) < 1024) {
             obj->substate2++;
             /* Keep the two velocity calculations and the area lookup in order. */
@@ -395,7 +395,7 @@ void func_80118EA8(Obj *obj) {
             obj->unkA7 = 1;
             obj->substate2++;
 #ifndef VERSION_JP
-            func_80116C1C(obj, 0, 0, 0);
+            x14_SpawnTwelveTrisOffsetParent(obj, 0, 0, 0);
 #endif
         }
         D_1F80018C = obj->xRef->w;
@@ -469,7 +469,7 @@ extern volatile s16 D_80124FD8, D_80124FDA;
 extern volatile s16 D_80124FDC, D_80124FDE;
 
 /* Move one pixel per update between the area's two height limits. */
-void func_801197E8(Obj *obj) {
+void x14_MoveOnePixelUpdateAreas(Obj *obj) {
     switch (obj->unk7) {
     case 0:
         switch (g_Area) {
@@ -508,7 +508,7 @@ extern volatile s16 D_80124FE0, D_80124FE2;
 extern void *D_80129320;
 
 /* Set up the area object and update its orbit, spin or movement between limits. */
-void func_8011994C(Obj *obj) {
+void x14_SetUpAreaObjUpdate(Obj *obj) {
     Obj *other;
     s32 dx, dy, angle, next;
     u16 *area;
@@ -569,7 +569,7 @@ void func_8011994C(Obj *obj) {
         case 5:
             if (!obj->scriptControl) {
                 obj->rot = (obj->rot + 1) & 255;
-                func_801197E8(obj);
+                x14_MoveOnePixelUpdateAreas(obj);
             }
             break;
         case 6:
@@ -601,12 +601,12 @@ setDirection:
             break;
         case 1:
         case 7:
-            if (!obj->scriptControl) func_801197E8(obj);
+            if (!obj->scriptControl) x14_MoveOnePixelUpdateAreas(obj);
             break;
         default:
             return;
         }
-        func_80118EA8(obj);
+        x14_PullInLinkedObjBounce(obj);
         break;
     case 2:
         break;
@@ -619,7 +619,7 @@ setDirection:
 extern void *D_8012933C;
 
 /* Spin the model and set an offset from the player's distance and bearing. */
-void func_80119D30(Obj *obj) {
+void x14_SpinModelSetOffsetPlayers(Obj *obj) {
     s16 dx, dy;
     /* Keep the object in s0 across the angle calculation. */
     register s32 distance asm("s1");
@@ -693,7 +693,7 @@ extern u16 D_80124FE4[];
 extern void *D_80129338;
 
 /* Set the sprite bounds and animation, then update or release it. */
-void func_80119FEC(Obj *obj) {
+void x14_SetSpriteBoundsAnimUpdate(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -731,7 +731,7 @@ void func_80119FEC(Obj *obj) {
 }
 
 /* Set the smaller bounds and follow the parent at a rotated offset. */
-void func_8011A0C8(Obj *obj) {
+void x14_SetSmallerBoundsFollowParent(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
@@ -781,7 +781,7 @@ void func_8011A0C8(Obj *obj) {
 }
 
 /* Set the larger bounds and follow the parent at a rotated offset. */
-void func_8011A22C(Obj *obj) {
+void x14_SetLargerBoundsFollowParent(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
@@ -833,7 +833,7 @@ void func_8011A22C(Obj *obj) {
 extern void *D_801293C4[];
 
 /* Set up a sprite and draw it at a quarter of its offset from the camera. */
-void func_8011A38C(Obj *actor) {
+void x14_SetUpSpriteDrawQuarter(Obj *actor) {
     /* Keep the object in a3 so the state, X pointer and draw argument can
        reuse a0 in separate paths. Type and dx in v1 preserve load order. */
     register Obj *obj __asm__("a3") = actor;
@@ -913,7 +913,7 @@ void func_8011A38C(Obj *actor) {
 extern Obj *D_8009E454;
 
 /* Flip facing and launch the player, then apply the area movement until landing. */
-void func_8011A4B4(Obj *obj) {
+void x14_FlipFacingLaunchPlayerApply(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->velY2 = -1280;
@@ -991,7 +991,7 @@ void func_8011A4B4(Obj *obj) {
 void common_AlignLinkedPickRot(Obj *);
 
 /* Align the player with the linked object, then release it on a button press. */
-void func_8011A7C0(Obj *obj) {
+void x14_AlignPlayerLinkedObjRelease(Obj *obj) {
     /* Keep the linked object in the argument register during both updates. */
     register Obj *linked asm("a0");
     s16 reached;
@@ -1136,7 +1136,7 @@ typedef struct {
      (((dy) * (table)[((angle) + (turn)) & 255]) >> 12))
 
 /* Draw the rotated sprite using the raw texture colors. */
-void func_8011AB74(Obj *obj) {
+void x14_DrawSpriteParts(Obj *obj) {
     X14Quad *quad;
     X14Part *part;
     /* Keep the frame in a1 and reload the base for the part offset. */
@@ -1236,7 +1236,7 @@ void func_8011AB74(Obj *obj) {
 }
 
 /* Double the scale adjustments and tint the texture with the object intensity. */
-void func_8011B350(Obj *obj) {
+void x14_DoubleScaleAdjustmentsTintTex(Obj *obj) {
     X14Quad *quad;
     X14Part *part;
     /* Keep the frame in a1 and reload the base for the part offset. */
@@ -1340,7 +1340,7 @@ void func_8011B350(Obj *obj) {
 #undef X14_PROJECT
 
 /* Start the hit reaction and orient the first object toward the second. */
-void func_8011BB50(Obj *obj, Obj *other) {
+void x14_StartHitReactOrientFirst(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
     if (!(obj->active & 2) && (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other)) {
 #else
@@ -1362,7 +1362,7 @@ void func_8011BB50(Obj *obj, Obj *other) {
 }
 
 /* Apply the hit reaction to the object selected by the second object’s subtype. */
-void func_8011BC04(Obj *obj, Obj *other) {
+void x14_ApplyHitReactObjSecond(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
     if (!(obj->active & 2) && (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other)) {
 #else
@@ -1391,7 +1391,7 @@ void func_8011BC04(Obj *obj, Obj *other) {
 }
 
 /* Gate the directional hit response on the game state flag. */
-void func_8011BCE0(Obj *obj, Obj *other) {
+void x14_GateDirHitRespOn(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
     if (!(obj->active & 2) && (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other)) {
         s32 otherX, x;
@@ -1427,7 +1427,7 @@ void func_8011BCE0(Obj *obj, Obj *other) {
 }
 
 /* Apply the area-specific contact reaction and reset the second object. */
-void func_8011BDA4(Obj *obj, Obj *other) {
+void x14_ApplyAreaSpecificContactReact(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
     if (!(obj->active & 2) && (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other)) {
 #else
@@ -1467,7 +1467,7 @@ void func_8011BDA4(Obj *obj, Obj *other) {
 }
 
 /* On overlap, run the contact reaction and reset the second object's state if hit. */
-void func_8011BEE4(u8 *a, u8 *b) {
+void x14_OnOverlapRunContactReact(u8 *a, u8 *b) {
     if ((s16)Contact_TestBoxOverlapC(a, b) >= 0) {
         if (Contact_ApplyReactionWithSfx(a, b)) {
             Obj *obj = (Obj *)b;
@@ -1484,7 +1484,7 @@ void func_8011BEE4(u8 *a, u8 *b) {
 s16 Coll_ProbeSideB(u8 *, s16, s16);
 
 /* Select the contact test by area and subtype, then apply the hit reaction. */
-void func_8011BF60(Obj *obj, Obj *other) {
+void x14_SelectContactTestAreaSubtype(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
     if (!(obj->active & 2)) {
 #else
@@ -1523,7 +1523,7 @@ void func_8011BF60(Obj *obj, Obj *other) {
 
 
 /* Choose the scripted or normal reaction after contact. */
-void func_8011C0B0(Obj *obj, Obj *other) {
+void x14_ChooseScriptedNormalReactContact(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
     if (!(obj->active & 2) && (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other)) {
 #else
@@ -1555,7 +1555,7 @@ void func_8011C0B0(Obj *obj, Obj *other) {
 
 
 /* Trigger the nonzero-subtype object on contact and update the first object when allowed. */
-void func_8011C1A8(u8 *a, u8 *b) {
+void x14_TriggerNonzeroSubtypeObjOn(u8 *a, u8 *b) {
     Obj *obj = (Obj *)a;
     Obj *other = (Obj *)b;
 
@@ -1599,7 +1599,7 @@ void func_8011C1A8(u8 *a, u8 *b) {
 }
 
 /* Start the hit reaction and reset both objects’ substates. */
-void func_8011C270(Obj *obj, Obj *other) {
+void x14_StartHitReactResetObjs(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
     if (!(obj->active & 2) && (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other)) {
 #else
@@ -1625,7 +1625,7 @@ void func_8011C270(Obj *obj, Obj *other) {
 }
 
 /* Run the hit reaction and clear the scratch counter on overlap. */
-void func_8011C334(u8 *a, u8 *b) {
+void x14_RunHitReactClearScratch(u8 *a, u8 *b) {
     if ((s16)Contact_TestBoxOverlapC(a, b) >= 0) {
         Contact_ApplyResponseA(a, b);
         D_1F80019E = 0;
@@ -1633,7 +1633,7 @@ void func_8011C334(u8 *a, u8 *b) {
 }
 
 /* Choose the contact reaction and clear the script state before dispatch. */
-void func_8011C384(Obj *obj, Obj *other) {
+void x14_ChooseContactReactClearScript(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
     if (!(obj->active & 2) && (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other)) {
 #else
@@ -1664,7 +1664,7 @@ void func_8011C384(Obj *obj, Obj *other) {
 }
 
 /* Link the second object or select a contact reaction by mode and relative X. */
-void func_8011C47C(Obj *obj, Obj *other) {
+void x14_LinkSecondObjSelectContact(Obj *obj, Obj *other) {
     s16 hit = Contact_ClassifyWithMargin(obj, other);
 
     if (hit == -1) return;
@@ -1721,7 +1721,7 @@ void func_8011C47C(Obj *obj, Obj *other) {
 
 
 /* Reset the second object on contact and spawn an effect for type 10. */
-void func_8011C620(Obj *obj, Obj *other) {
+void x14_ResetSecondObjOnContact(Obj *obj, Obj *other) {
     if ((s16)Contact_TestBoxOverlapMirrored((u8 *)obj, (u8 *)other) != -1) {
         Contact_ApplyResponseA((u8 *)obj, (u8 *)other);
         if (obj->type == 10) {
@@ -1737,7 +1737,7 @@ void func_8011C620(Obj *obj, Obj *other) {
 
 
 /* Select the contact response from the objects' relative horizontal positions. */
-void func_8011C6B4(Obj *obj, Obj *other) {
+void x14_SelectContactRespObjsRel(Obj *obj, Obj *other) {
     s16 hit = Contact_SeparateMinAxis(obj, other);
 
     if (hit && hit == 1) {
@@ -1752,7 +1752,7 @@ void func_8011C6B4(Obj *obj, Obj *other) {
 }
 
 /* Check the swept horizontal range and record the contacted object. */
-void func_8011C73C(Obj *obj, Obj *other) {
+void x14_CheckSweptHorizRangeRecord(Obj *obj, Obj *other) {
     s16 extent;
     s16 x;
     u16 distance;
@@ -1788,7 +1788,7 @@ void func_8011C73C(Obj *obj, Obj *other) {
 }
 
 /* On overlap, switch the first object to state 2 and trigger its effect. */
-void func_8011C840(Obj *obj, Obj *other) {
+void x14_OnOverlapSwitchFirstObj(Obj *obj, Obj *other) {
     if (obj->type == 0x47 && obj->subtype >= 3) {
         return;
     }
@@ -1812,7 +1812,7 @@ void func_8011C840(Obj *obj, Obj *other) {
 
 
 /* Clamp the active coordinate at the outer bounds or probe 16 units ahead. */
-s32 func_8011C948(Obj *obj) {
+s32 x14_ClampCoordOuterBoundsProbe(Obj *obj) {
     s32 offset;
 
     if (obj->unk7A & 1) {
@@ -1832,7 +1832,7 @@ s32 func_8011C948(Obj *obj) {
 }
 
 /* Clamp at the outer bounds, probe ahead, then check 18 units below the object. */
-s32 func_8011CA00(Obj *obj) {
+s32 x14_ClampOuterBoundsProbeAhead(Obj *obj) {
     s32 offset;
 
     if (obj->dirFlags & 1) {
@@ -1855,7 +1855,7 @@ s32 func_8011CA00(Obj *obj) {
 }
 
 /* Clear the contact flag on landing, or probe both sides while still airborne. */
-s32 func_8011CAF4(Obj *obj) {
+s32 x14_ClearContactFlagOnLanding(Obj *obj) {
     if (obj->unk69 == 1) {
         obj->unk69 = 0;
         return 1;
@@ -1878,7 +1878,7 @@ s32 func_8011CAF4(Obj *obj) {
 }
 
 /* Load the selected animation and its four bounding values. */
-void func_8011CBD0(Obj *obj, s16 index) {
+void x14_LoadAnimFourBoundingValues(Obj *obj, s16 index) {
     u8 *bounds = (u8 *)obj->parent;
 
     bounds += index * 4;
@@ -1893,7 +1893,7 @@ void func_8011CBD0(Obj *obj, s16 index) {
 
 
 /* Check whether the point is inside the camera bounds. */
-s32 func_8011CC3C(s16 *point) {
+s32 x14_IsInCameraBounds(s16 *point) {
     s32 visible = (u16)(point[0] - D_1F8000EE + 0xA0) < 0x141;
 
     if (visible) {
@@ -1905,7 +1905,7 @@ s32 func_8011CC3C(s16 *point) {
 extern s32 D_8012503C[];
 
 /* Pick the animation and bounds from bits 1 to 3 of unkB8. */
-void func_8011CC8C(Obj *obj) {
+void x14_PickAnimBoundsBits1(Obj *obj) {
     s16 index = D_8012503C[(obj->unkB8 >> 1) & 7];
     u8 *bounds = (u8 *)obj->parent + index * 4;
 
@@ -1923,7 +1923,7 @@ extern Obj *D_80125028[];
 extern Obj *D_80125048[];
 
 /* Initialize event tables and choose the area-seven level from entries equal to 0xFF. */
-void func_8011CD14(Obj *obj) {
+void x14_InitEventTblsChooseArea(Obj *obj) {
     s16 *work = (s16 *)((u8 *)obj + 0xB4);
     s32 i;
     s32 count;
@@ -1979,7 +1979,7 @@ void func_8011CD14(Obj *obj) {
 extern u8 D_801250C4[];
 
 /* Count down the current animation and switch to a nearby action if available. */
-void func_8011CE54(Obj *obj) {
+void x14_CountDownAnimSwitchAction(Obj *obj) {
     s32 selected;
     X14Timing *table;
     s32 index;
@@ -2029,10 +2029,10 @@ checkAction:
     }
 }
 
-void func_80116FA0(s16 subtype, s16 x, s16 y, s16 z);
+void x14_SpawnTwoGroupsTwelveEffects(s16 subtype, s16 x, s16 y, s16 z);
 
 /* Choose a visible destination and play the departure and arrival animations. */
-void func_8011CFA0(Obj *obj) {
+void x14_ChooseVisDestPlayDeparture(Obj *obj) {
     /* Keep the work pointer in s0 and the destination index in a0. */
     register u16 *work asm("s0") = &obj->animSelect;
     s16 *point;
@@ -2081,7 +2081,7 @@ void func_8011CFA0(Obj *obj) {
         obj->unkA7 = count;
         obj->substate2++;
 #ifndef VERSION_JP
-        func_80116FA0(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+        x14_SpawnTwoGroupsTwelveEffects(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
 #endif
         break;
     case 1:
@@ -2170,7 +2170,7 @@ void func_8011CFA0(Obj *obj) {
 #ifdef VERSION_JP
             obj->timer = 40;
 #else
-            func_80116FA0(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+            x14_SpawnTwoGroupsTwelveEffects(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
             obj->timer = 60;
 #endif
             Obj_SetFacingByX(obj);
@@ -2235,7 +2235,7 @@ extern void (*D_8012501C[])(Obj *);
 extern u16 D_80125154[];
 
 /* Face the camera and cycle the area-seven actions or wait for the next choice. */
-void func_8011D534(Obj *obj) {
+void x14_FaceCamCycleAreaSeven(Obj *obj) {
     s32 selected;
     u16 *work = &obj->animSelect;
     u8 *table;
@@ -2259,7 +2259,7 @@ void func_8011D534(Obj *obj) {
                 return;
             }
         }
-        /* Preserve the area and angle load order as in func_8011D894. */
+        /* Preserve the area and angle load order as in x14_ChooseActionFaceCamRun. */
         *(s32 *)((u8 *)obj + 0x38) =
             Math_Atan2((s16)(sp_CameraX - obj->xRef->h.i), (s16)(D_1F80016E - obj->y.h.i)) & 255;
         obj->unkB6 = g_Area;
@@ -2331,7 +2331,7 @@ checkAction:
 
 
 /* Choose an action, face the camera and run the area handler until its delay ends. */
-void func_8011D894(Obj *obj) {
+void x14_ChooseActionFaceCamRun(Obj *obj) {
     u8 *table;
     s32 direction;
 
@@ -2343,7 +2343,7 @@ void func_8011D894(Obj *obj) {
     }
 #endif
     if (g_Area == 7) {
-        func_8011D534(obj);
+        x14_FaceCamCycleAreaSeven(obj);
         return;
     }
     switch (obj->substate2) {
@@ -2392,10 +2392,10 @@ void func_8011D894(Obj *obj) {
     }
 }
 
-void func_80115F60(Obj *parent);
+void x14_SpawnType15Child(Obj *parent);
 
 /* Bounce twice, spinning on the second bounce, then wait after landing. */
-void func_8011DAB0(Obj *obj) {
+void x14_BounceTwiceSpinningOnSecond(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->velY = -1024;
@@ -2420,7 +2420,7 @@ void func_8011DAB0(Obj *obj) {
     case 1:
         Anim_Tick(obj);
         Obj_MoveXByTable(obj, obj->unk7A);
-        func_8011C948(obj);
+        x14_ClampCoordOuterBoundsProbe(obj);
         obj->velY += 48;
         obj->y.w += obj->velY << 8;
         if (obj->velY > 0) {
@@ -2436,8 +2436,8 @@ void func_8011DAB0(Obj *obj) {
         }
         obj->y.w += obj->velY << 8;
         Obj_MoveXByTable(obj, obj->unk7A);
-        func_8011C948(obj);
-        if (func_8011CAF4(obj)) {
+        x14_ClampCoordOuterBoundsProbe(obj);
+        if (x14_ClearContactFlagOnLanding(obj)) {
             obj->unk9C = 1;
             obj->velY = -512;
             obj->velX = 384;
@@ -2464,7 +2464,7 @@ void func_8011DAB0(Obj *obj) {
             obj->xRef->w += obj->velX << 8;
             obj->rot = (obj->rot - 20) & 255;
         }
-        if (func_8011C948(obj)) {
+        if (x14_ClampCoordOuterBoundsProbe(obj)) {
             obj->velX = 0;
         }
         if ((obj->velY += 32) > 1024) {
@@ -2473,7 +2473,7 @@ void func_8011DAB0(Obj *obj) {
         obj->y.w += obj->velY << 8;
         if (obj->velY > 0) {
             obj->unk9C = 2;
-            if (func_8011CAF4(obj)) {
+            if (x14_ClearContactFlagOnLanding(obj)) {
                 obj->timer = 240;
                 obj->unk9C = 0;
                 obj->rot = 0;
@@ -2493,7 +2493,7 @@ void func_8011DAB0(Obj *obj) {
                     Anim_ReloadCountdown(obj);
                 }
 #ifndef VERSION_JP
-                func_80115F60(obj);
+                x14_SpawnType15Child(obj);
 #endif
             }
         }
@@ -2539,7 +2539,7 @@ void func_8011DAB0(Obj *obj) {
 }
 
 /* Time the animation changes, then turn the player toward the object and reset. */
-void func_8011DE4C(Obj *obj) {
+void x14_TimeAnimChangesTurnPlayer(Obj *obj) {
     Obj *player;
 
     switch (obj->substate2) {
@@ -2661,7 +2661,7 @@ void func_8011DE4C(Obj *obj) {
 }
 
 /* Track the falling object, play an impact effect, then bounce and settle. */
-void func_8011E194(Obj *obj) {
+void x14_TrackFallingObjPlayImpact(Obj *obj) {
     s32 hit;
     /* Holding X and the bounds pointer separately keeps the animation
        pointer load between the two tracking stores. */
@@ -2700,10 +2700,10 @@ void func_8011E194(Obj *obj) {
     case 1:
         if (obj->dirFlags & 2) {
             obj->y.w += 0x48000;
-            hit = func_8011CAF4(obj);
+            hit = x14_ClearContactFlagOnLanding(obj);
         } else {
             Obj_MoveXByFacingTable(obj);
-            hit = func_8011CA00(obj);
+            hit = x14_ClampOuterBoundsProbeAhead(obj);
         }
         if (hit) {
             /* Load all impact coordinates before advancing the state. */
@@ -2738,12 +2738,12 @@ void func_8011E194(Obj *obj) {
             obj->rot = (obj->rot - 20) & 255;
         }
         Obj_MoveXByTable(obj, obj->unk7A);
-        func_8011C948(obj);
+        x14_ClampCoordOuterBoundsProbe(obj);
         if ((obj->velY += 64) > 1024) obj->velY = 1024;
         obj->y.w += obj->velY << 8;
         if (obj->velY > 0) {
             obj->unk9C = 2;
-            if (func_8011CAF4(obj)) {
+            if (x14_ClearContactFlagOnLanding(obj)) {
                 obj->unk9C = 0;
                 obj->rot = 0;
                 obj->substate2++;
@@ -2773,7 +2773,7 @@ track:
         D_1F800190 = obj->y.w;
         D_800A38BB = 6;
 #ifndef VERSION_JP
-        func_80115F60(obj);
+        x14_SpawnType15Child(obj);
 #endif
         break;
     case 5:
@@ -2791,7 +2791,7 @@ extern u8 D_8009C273[];
 extern s16 D_80125164[];
 
 /* Play the area event once, wait for it to finish, then restore the animation. */
-void func_8011E55C(Obj *obj) {
+void x14_PlayAreaEventWaitFinish(Obj *obj) {
     SPos pos;
     Obj *event;
 
@@ -2886,13 +2886,13 @@ void func_8011E55C(Obj *obj) {
 }
 
 /* Initialize the area event and dispatch its active and hit reaction states. */
-void func_8011E824(Obj *obj) {
+void x14_InitAreaEventDispatchHit(Obj *obj) {
     switch (obj->state) {
     case 0:
         switch (obj->substate) {
         case 0:
             Obj_SetFacingByX(obj);
-            func_8011CD14(obj);
+            x14_InitEventTblsChooseArea(obj);
             if (!obj->subtype) {
                 {
                     u8 *bounds = (u8 *)obj->parent;
@@ -2924,7 +2924,7 @@ void func_8011E824(Obj *obj) {
             break;
         case 1:
             if (D_8009BCA2) {
-                func_8011E55C(obj);
+                x14_PlayAreaEventWaitFinish(obj);
             }
             break;
         }
@@ -2933,13 +2933,13 @@ void func_8011E824(Obj *obj) {
         Obj_DispatchIfVisible(obj);
         switch (obj->substate) {
         case 0:
-            func_8011CFA0(obj);
+            x14_ChooseVisDestPlayDeparture(obj);
             break;
         case 1:
-            func_8011D894(obj);
+            x14_ChooseActionFaceCamRun(obj);
             break;
         case 2:
-            func_8011CE54(obj);
+            x14_CountDownAnimSwitchAction(obj);
             break;
         }
         obj->animSelect++;
@@ -2953,16 +2953,16 @@ void func_8011E824(Obj *obj) {
         Obj_DispatchIfVisible(obj);
         switch (obj->substate) {
         case 0:
-            func_8011DAB0(obj);
+            x14_BounceTwiceSpinningOnSecond(obj);
             break;
         case 1:
-            func_8011DE4C(obj);
+            x14_TimeAnimChangesTurnPlayer(obj);
             break;
         case 2:
             switch (obj->substate2) {
             case 0:
 #ifndef VERSION_JP
-                func_80115F60(obj);
+                x14_SpawnType15Child(obj);
 #endif
                 obj->rot = 0;
                 obj->substate2++;
@@ -2992,7 +2992,7 @@ void func_8011E824(Obj *obj) {
             }
             break;
         case 3:
-            func_8011E194(obj);
+            x14_TrackFallingObjPlayImpact(obj);
             break;
         case 4:
             if (obj->substate2 == 1) {
@@ -3011,13 +3011,13 @@ void func_8011E824(Obj *obj) {
 extern s32 D_80125174[];
 
 /* Play the sound selected by the current area. */
-void func_8011EB94(void) {
+void x14_PlayAreaSound(void) {
     Sound_PlayGetChannel(D_80125174[g_Area]);
 }
 
 extern s32 D_80125194[];
 
 /* Play the sound selected by the current area. */
-void func_8011EBCC(void) {
+void x14_PlayAreaSound2(void) {
     Sound_PlayGetChannel(D_80125194[g_Area]);
 }

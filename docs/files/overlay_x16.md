@@ -6,63 +6,63 @@ Area overlay. Its own code is in `src/overlays/x16/x16.c` and `src/overlays/x16/
 
 | Function | What it does |
 |---|---|
-| `func_801152D8` | Dispatch exits for six areas and run a timed camera movement on the first crossing in areas 1 and 4. Proposed name: `x16_AreaExits`. |
-| `func_80115620` | Initialize the subtype animation and update camera-relative coordinates. Subtype 2 waits for D_8009C16D to reach 0xFF. |
-| `func_8011585C` | Check whether the player overlaps the object. Proposed name: `x16_PlayerOverlaps`. |
-| `func_80115970` | Run a timed transition and activate two linked objects. |
-| `func_80115B00` | Handle contact and start the transition to stage 14, area 2. |
-| `func_80115DB0` | Initialize the linked parts, update their positions and dispatch transitions. |
-| `func_801161A8` | Return immediately. |
-| `func_801161B0` | Set the player mode or adjust the player coordinate by one. |
-| `func_80116240` | Set the object's state to 3. |
-| `func_8011624C` | Advance, update or release the object. |
-| `func_801162D8` | Spawn objects from the first list when `D_8009C155` equals 255. Proposed name: `x16_SpawnList1`. |
-| `func_801164CC` | Return immediately. |
-| `func_801164D4` | Set the object's state to 3. |
-| `func_801164E0` | Initialize, advance or release the object. |
-| `func_80116578` | Spawn objects from the second list. Proposed name: `x16_SpawnList2`. |
-| `func_80116744` | Return immediately. |
-| `func_8011674C` | Set the object's state to 3. |
-| `func_80116758` | Initialize, advance or release the object. |
-| `func_801167F0` | Advance state and clear both substates. |
-| `func_80116808` | Lock the player, spawn a helper and optionally wait 200 ticks before release. |
-| `func_801169CC` | Lock the player for the timed event, then restore the player state. |
-| `func_80116B00` | Advance the event when the player is in range and a trigger is active. |
-| `func_80116BC0` | Dispatch the range-gated event substates. |
-| `func_80116CE8` | Set the object's state to 3. |
-| `func_80116CF4` | Initialize and dispatch the range-gated event, then release its object. |
-| `func_80116E90` | Start the contact animation and restore the player state. |
-| `func_80117084` | Limit the player value and activate the object's substate when triggered. |
-| `func_801170D0` | Check the trigger or run the active substate. |
-| `func_80117154` | Load the subtype collision box, model, and animation, then advance the state. |
-| `func_801172B0` | Initialize, activate or release the contact object. |
-| `func_801173C4` | Start the directional animation when its index changes. |
-| `func_8011744C` | Select the contact dialogue, play the optional cue, then restore the saved facing and idle animation. |
-| `func_801177A8` | Run three dialogue helpers, change direction between them and restore the idle animation. |
-| `func_80117B74` | Consume the event flag or respond to the object contact flag. |
-| `func_80117BE8` | Dispatch the progress-filtered contact substates. |
-| `func_80117CC4` | Initialize the subtype and close the object when its progress flag is set. |
-| `func_80117E38` | Initialize, dispatch the event substates, advance, or release the object. |
+| `x16_AreaExits` | Dispatch exits for six areas and run a timed camera movement on the first crossing in areas 1 and 4. Proposed name: `x16_AreaExits`. |
+| `x16_SetUpSubtypeAnimDraw` | Initialize the subtype animation and update camera-relative coordinates. Subtype 2 waits for D_8009C16D to reach 0xFF. |
+| `x16_PlayerOverlaps` | Check whether the player overlaps the object. Proposed name: `x16_PlayerOverlaps`. |
+| `x16_RunTimedTransActivateTwo` | Run a timed transition and activate two linked objects. |
+| `x16_StartStage14Area2` | Handle contact and start the transition to stage 14, area 2. |
+| `x16_AnimLinkedPartsDispatchMain` | Initialize the linked parts, update their positions and dispatch transitions. |
+| `x16_Nop` | Return immediately. |
+| `x16_SetPlayerModeAdjustPlayer` | Set the player mode or adjust the player coordinate by one. |
+| `x16_ObjClose` | Set the object's state to 3. |
+| `x16_AdvanceUpdateReleaseObjState` | Advance, update or release the object. |
+| `x16_SpawnList1` | Spawn objects from the first list when `D_8009C155` equals 255. Proposed name: `x16_SpawnList1`. |
+| `x16_Nop2` | Return immediately. |
+| `x16_ObjClose2` | Set the object's state to 3. |
+| `x16_InitObjAdvanceStateRelease` | Initialize, advance or release the object. |
+| `x16_SpawnList2` | Spawn objects from the second list. Proposed name: `x16_SpawnList2`. |
+| `x16_Nop3` | Return immediately. |
+| `x16_ObjClose3` | Set the object's state to 3. |
+| `x16_InitObjAdvanceStateRelease2` | Initialize, advance or release the object. |
+| `x16_AdvanceObjsStateClearSubstates` | Advance state and clear both substates. |
+| `x16_StartPlayerHelperWaitTimed` | Lock the player, spawn a helper and optionally wait 200 ticks before release. |
+| `x16_LockPlayerTimedEventRestore` | Lock the player for the timed event, then restore the player state. |
+| `x16_AdvanceEventPlayerInRange` | Advance the event when the player is in range and a trigger is active. |
+| `x16_CheckPlayerRangeRunEvent` | Dispatch the range-gated event substates. |
+| `x16_ObjClose4` | Set the object's state to 3. |
+| `x16_AdvanceRangeGatedEventSubstates` | Initialize and dispatch the range-gated event, then release its object. |
+| `x16_StartContactAnimWaitHelper` | Start the contact animation and restore the player state. |
+| `x16_LimitPlayerValueActivateObjs` | Limit the player value and activate the object's substate when triggered. |
+| `x16_CheckTriggerRunSubstate` | Check the trigger or run the active substate. |
+| `x16_LoadSubtypeCollBoxModel` | Load the subtype collision box, model, and animation, then advance the state. |
+| `x16_InitContactObjDispatchStep` | Initialize, activate or release the contact object. |
+| `x16_StartDirAnimIdxChanges` | Start the directional animation when its index changes. |
+| `x16_SelectContactDialogRestoreIdle` | Select the contact dialogue, play the optional cue, then restore the saved facing and idle animation. |
+| `x16_RunThreeDialogHelpersIn` | Run three dialogue helpers, change direction between them and restore the idle animation. |
+| `x16_ConsumeEventFlagRespondObj` | Consume the event flag or respond to the object contact flag. |
+| `x16_CheckEventContactFlagsRun` | Dispatch the progress-filtered contact substates. |
+| `x16_InitSubtypeCloseObjProg` | Initialize the subtype and close the object when its progress flag is set. |
+| `x16_InitRunEventSubstatesAdvance` | Initialize, dispatch the event substates, advance, or release the object. |
 
 All 37 functions match. Both files own their jump tables.
 Refresh generated inputs with `python3 tools/sync_overlay_src.py x16`.
 
-Probably: the event module begins at `func_801167F0`, after the preceding
+Probably: the event module begins at `x16_AdvanceObjsStateClearSubstates`, after the preceding
 object's state dispatcher. The exact boundary is uncertain. Giving the event
 module its own rodata lets GCC align `jtbl_80115244` relative to that section
 without inserting four bytes before it.
 
 | Routine | Jump tables |
 |---|---|
-| `func_801152D8` | `jtbl_801151F8`, `jtbl_80115218` |
-| `func_80115620` | `jtbl_80115230` |
-| `func_80116808` | `jtbl_80115244` |
-| `func_8011744C` | `jtbl_80115284` |
-| `func_801177A8` | `jtbl_801152AC` |
+| `x16_AreaExits` | `jtbl_801151F8`, `jtbl_80115218` |
+| `x16_SetUpSubtypeAnimDraw` | `jtbl_80115230` |
+| `x16_StartPlayerHelperWaitTimed` | `jtbl_80115244` |
+| `x16_SelectContactDialogRestoreIdle` | `jtbl_80115284` |
+| `x16_RunThreeDialogHelpersIn` | `jtbl_801152AC` |
 
 ## Range-gated event
 
-`func_80116B00` and the idle path of `func_80116CF4` use the same
+`x16_AdvanceEventPlayerInRange` and the idle path of `x16_AdvanceRangeGatedEventSubstates` use the same
 trigger check. It requires `D_8009C16D != 0xFF`, a player X from
 130 through 169, and a player height of −61.
 
@@ -72,7 +72,7 @@ selects step 2. Otherwise, it requires bit `0x10` of
 `D_8009BCA6` and selects step 1. Both successful paths clear
 `unk6`.
 
-The task runs `func_801169CC` in step 2. Its first update puts the
+The task runs `x16_LockPlayerTimedEventRestore` in step 2. Its first update puts the
 player in state 5 and sets the interaction flags. Its next update
 starts the cue and loads the 200-update timer. When the timer reaches
 zero or below, it clears the flags, returns the player to state 1,
@@ -80,16 +80,16 @@ and resets the event to the trigger check.
 
 ## Progress-filtered contact task
 
-In `func_8011744C`, step 2 advances when the decremented timer is nonzero. Both initial values (4 and 200) therefore advance on the first check. Scalar stores to the facing and timer fields keep GCC from moving the flag reads earlier.
+In `x16_SelectContactDialogRestoreIdle`, step 2 advances when the decremented timer is nonzero. Both initial values (4 and 200) therefore advance on the first check. Scalar stores to the facing and timer fields keep GCC from moving the flag reads earlier.
 
-`func_80117E38` initializes through `func_80117CC4`, which
+`x16_InitRunEventSubstatesAdvance` initializes through `x16_InitSubtypeCloseObjProg`, which
 loads the subtype's bounds, model, and animation before checking
 `D_8009C155`. If that byte is `0xFF`, the initializer selects
 state 3 and the next update releases the object.
 
 In state 1, the task calls `Obj_DispatchIfVisible` before dispatching
 on `unk5`. The substate-zero check also runs through
-`func_80117B74`. A nonzero `D_8009BCA8` takes precedence over
+`x16_ConsumeEventFlagRespondObj`. A nonzero `D_8009BCA8` takes precedence over
 local contact and is cleared whether or not it triggers a transition.
 It selects substate 2 only when `D_8009BCA9 == 3` and
 `D_8009C497 == 0`. With `D_8009BCA8` clear, a nonzero
@@ -110,17 +110,17 @@ The table records where the former split interrupted each routine.
 
 | Routine start | Former internal splits | Evidence |
 |---|---|---|
-| `func_801152D8` | `func_801155A8`, `func_80115608` | The first split continues the state handler. The final fragment restores the frame opened at `func_801152D8`. |
-| `func_801152D8` | Dispatch exits for six areas and run a timed camera movement on the first crossing in areas 1 and 4. |
-| `func_80115620` | Initialize the subtype animation and update camera-relative coordinates. Subtype 2 waits for D_8009C16D to reach 0xFF. |
-| `func_8011585C` | `func_801158DC` | The continuation reads the player coordinate through the pointer loaded by the first fragment. |
-| `func_80115DB0` | `func_801160A0` | The continuation opens with the store in the preceding jump's delay slot and contains the shared return. |
-| `func_80116808` | `func_80116814` | The first fragment allocates the frame and saves the object pointer. The next saves the return address into that frame. |
-| `func_80116E90` | `func_80116FFC`, `func_8011700C` | The splits interrupt the animation pointer load and then place the pointer store in the delay slot of the preceding call. |
-| `func_8011744C` | `func_8011767C`, `func_80117790` | The first split separates a timer decrement from its store. The final split interrupts restoration of the original frame. |
-| `func_801177A8` | `func_801178B8` | The continuation begins with the animation pointer store in the preceding call's delay slot and restores the original frame at return. |
-| `func_80115B00` | `func_80115C70`, `func_80115D0C` | The first split lands in a jump delay slot. Jumps from both earlier fragments reach the shared return in the last fragment. |
-| `func_80116BC0` | `func_80116C78` | The substate comparison branches into the continuation, which restores the original frame. |
-| `func_801172B0` | `func_801172E8`, `func_80117390` | Branches out of the first fragment reach the middle fragment. The final fragment returns using the opening frame. |
-| `func_801173C4` | `func_801173FC` | The continuation uses the subtype loaded immediately before the split and restores the frame. |
-| `func_80117BE8` | `func_80117C4C`, `func_80117C60` | Both splits interrupt progress flag checks. The last fragment finishes the routine and restores the return address. |
+| `x16_AreaExits` | `func_801155A8`, `func_80115608` | The first split continues the state handler. The final fragment restores the frame opened at `x16_AreaExits`. |
+| `x16_AreaExits` | Dispatch exits for six areas and run a timed camera movement on the first crossing in areas 1 and 4. |
+| `x16_SetUpSubtypeAnimDraw` | Initialize the subtype animation and update camera-relative coordinates. Subtype 2 waits for D_8009C16D to reach 0xFF. |
+| `x16_PlayerOverlaps` | `func_801158DC` | The continuation reads the player coordinate through the pointer loaded by the first fragment. |
+| `x16_AnimLinkedPartsDispatchMain` | `func_801160A0` | The continuation opens with the store in the preceding jump's delay slot and contains the shared return. |
+| `x16_StartPlayerHelperWaitTimed` | `func_80116814` | The first fragment allocates the frame and saves the object pointer. The next saves the return address into that frame. |
+| `x16_StartContactAnimWaitHelper` | `func_80116FFC`, `func_8011700C` | The splits interrupt the animation pointer load and then place the pointer store in the delay slot of the preceding call. |
+| `x16_SelectContactDialogRestoreIdle` | `func_8011767C`, `func_80117790` | The first split separates a timer decrement from its store. The final split interrupts restoration of the original frame. |
+| `x16_RunThreeDialogHelpersIn` | `func_801178B8` | The continuation begins with the animation pointer store in the preceding call's delay slot and restores the original frame at return. |
+| `x16_StartStage14Area2` | `func_80115C70`, `func_80115D0C` | The first split lands in a jump delay slot. Jumps from both earlier fragments reach the shared return in the last fragment. |
+| `x16_CheckPlayerRangeRunEvent` | `func_80116C78` | The substate comparison branches into the continuation, which restores the original frame. |
+| `x16_InitContactObjDispatchStep` | `func_801172E8`, `func_80117390` | Branches out of the first fragment reach the middle fragment. The final fragment returns using the opening frame. |
+| `x16_StartDirAnimIdxChanges` | `func_801173FC` | The continuation uses the subtype loaded immediately before the split and restores the frame. |
+| `x16_CheckEventContactFlagsRun` | `func_80117C4C`, `func_80117C60` | Both splits interrupt progress flag checks. The last fragment finishes the routine and restores the return address. |

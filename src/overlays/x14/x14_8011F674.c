@@ -2,29 +2,29 @@
 
 
 /* Spawn type 0x48 at the start of the animation sequence. */
-void func_8011F674(Obj *obj) {
+void x14_SpawnType48(Obj *obj) {
     switch (obj->unk7) {
     case 0:
-        func_8011CBD0(obj, 20);
+        x14_LoadAnimFourBoundingValues(obj, 20);
         obj->unk7++;
-        func_8011EB94();
-        func_80121B04(obj);
+        x14_PlayAreaSound();
+        x14_SpawnType482(obj);
         break;
     case 1:
         if (Anim_Tick(obj)) {
-            func_8011CBD0(obj, 21);
+            x14_LoadAnimFourBoundingValues(obj, 21);
             obj->unk7++;
         }
         break;
     case 2:
         if (Anim_Tick(obj)) {
-            func_8011CC8C(obj);
+            x14_PickAnimBoundsBits1(obj);
 #ifndef VERSION_JP
-            func_80115FEC(obj);
+            x14_SpawnChildParentPosSubstate(obj);
 #endif
             obj->timer = 20;
             obj->unk7++;
-            func_8011EBCC();
+            x14_PlayAreaSound2();
         }
         break;
     case 3:
@@ -35,7 +35,7 @@ void func_8011F674(Obj *obj) {
             obj->unk7++;
             timing += index;
             obj->timer = timing->delay;
-            func_8011CBD0(obj, 18);
+            x14_LoadAnimFourBoundingValues(obj, 18);
         }
         break;
     case 4:

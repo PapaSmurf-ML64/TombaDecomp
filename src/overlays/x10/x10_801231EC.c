@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* Probe the sides indicated by the angle and return the combined contact flags. */
-s32 func_801231EC(Obj *obj, u8 angle) {
+s32 x10_ProbeSidesIndicatedAngleReturn(Obj *obj, u8 angle) {
     s32 flags = 0;
 
     switch (angle >> 4) {
@@ -64,7 +64,7 @@ s32 func_801231EC(Obj *obj, u8 angle) {
 }
 
 /* Check the ground below the object and probe both sides while in range. */
-s32 func_801233D8(Obj *obj) {
+s32 x10_CheckGroundObjProbeSides(Obj *obj) {
     if (obj->unk69 == 1) {
         return 1;
     }
@@ -86,7 +86,7 @@ s32 func_801233D8(Obj *obj) {
 }
 
 /* Adjust horizontal speed according to the subtype and motion flags. */
-void func_801234AC(Obj *obj) {
+void x10_AdjustHorizSpeedSubtypeMotion(Obj *obj) {
     switch (obj->subtype) {
     case 0:
         switch (obj->velX2 & 3) {
@@ -145,7 +145,7 @@ void func_801234AC(Obj *obj) {
 }
 
 /* Alternate random and horizontal motion, reversing after contact. */
-void func_80123690(Obj *obj) {
+void x10_AltRandHorizMotionRev(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->substate2++;
@@ -196,7 +196,7 @@ void func_80123690(Obj *obj) {
                 obj->unk30 = 128;
             }
         }
-        if (func_801231EC(obj, obj->unk38)) {
+        if (x10_ProbeSidesIndicatedAngleReturn(obj, obj->unk38)) {
             *(s16 *)&obj->unkAC = 2;
             obj->anim = (*(void ***)((u8 *)obj + 0xA8))[2];
             Anim_ReloadCountdown(obj);
@@ -219,7 +219,7 @@ void func_80123690(Obj *obj) {
         if (!((D_1F8001F8 + D_1F800198) & 31)) {
             obj->velX2 = Rand() & 3;
         }
-        func_801234AC(obj);
+        x10_AdjustHorizSpeedSubtypeMotion(obj);
         break;
     case 2:
         Anim_Tick(obj);
@@ -256,7 +256,7 @@ void func_80123690(Obj *obj) {
                 obj->unk30 = Rand() & 0x80;
             }
         }
-        if (func_801231EC(obj, obj->unk38)) {
+        if (x10_ProbeSidesIndicatedAngleReturn(obj, obj->unk38)) {
             *(s16 *)&obj->unkAC = 2;
             obj->anim = (*(void ***)((u8 *)obj + 0xA8))[2];
             Anim_ReloadCountdown(obj);
@@ -301,13 +301,13 @@ void func_80123690(Obj *obj) {
             obj->xRef->w += dx * 256;
             obj->y.w += dy * 256;
         }
-        func_801231EC(obj, obj->unk38);
+        x10_ProbeSidesIndicatedAngleReturn(obj, obj->unk38);
         break;
     }
 }
 
 /* Steer toward the target, reverse on contact and stop tracking outside the player range. */
-void func_80123D20(Obj *obj) {
+void x10_SteerTowardTargetRevOn(Obj *obj) {
     u8 state = obj->substate2;
 
     switch (state) {
@@ -362,7 +362,7 @@ void func_80123D20(Obj *obj) {
                 obj->unk38 = *(u8 *)&obj->unk38;
             }
         }
-        if (func_801231EC(obj, obj->unk38)) {
+        if (x10_ProbeSidesIndicatedAngleReturn(obj, obj->unk38)) {
             *(s16 *)&obj->unkAC = 2;
             obj->anim = (*(void ***)((u8 *)obj + 0xA8))[2];
             Anim_ReloadCountdown(obj);
@@ -437,13 +437,13 @@ void func_80123D20(Obj *obj) {
             obj->xRef->w += dx * 256;
             obj->y.w += dy * 256;
         }
-        func_801231EC(obj, obj->unk38);
+        x10_ProbeSidesIndicatedAngleReturn(obj, obj->unk38);
         break;
     }
 }
 
 /* Animate the falling sprite and rotate it according to its facing. */
-void func_8012422C(Obj *obj) {
+void x10_AnimFallingSpriteRotFacing(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->active = 2;
@@ -477,7 +477,7 @@ void func_8012422C(Obj *obj) {
 extern void **D_8012E6C8[];
 
 /* Initialize the moving sprite, dispatch tracking and falling, and restore its saved position. */
-void func_80124360(Obj *obj) {
+void x10_InitMoveSpriteDispatchTracking(Obj *obj) {
     s16 *saved = (s16 *)((u8 *)obj + 0xB4);
     u8 state;
     void **anims;
@@ -524,10 +524,10 @@ void func_80124360(Obj *obj) {
         Obj_DispatchIfVisible(obj);
         switch (obj->substate) {
         case 0:
-            func_80123690(obj);
+            x10_AltRandHorizMotionRev(obj);
             break;
         case 1:
-            func_80123D20(obj);
+            x10_SteerTowardTargetRevOn(obj);
             break;
         }
         if ((u8)(obj->unk38 - 64) < 128) {
@@ -564,7 +564,7 @@ void func_80124360(Obj *obj) {
             break;
         case 0:
         case 2:
-            func_8012422C(obj);
+            x10_AnimFallingSpriteRotFacing(obj);
             if (!obj->inView) {
                 obj->state = 3;
             }

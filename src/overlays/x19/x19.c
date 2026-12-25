@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* Run the current callback and select a transition from player or camera coordinates. */
-void func_801151F8(Obj *obj) {
+void x19_AreaUpdate(Obj *obj) {
     u8 state = obj->substate;
 
     switch (state) {

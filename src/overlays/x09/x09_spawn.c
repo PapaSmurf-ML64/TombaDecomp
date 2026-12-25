@@ -1,17 +1,17 @@
 #include "common.h"
 
-Obj *func_8011A268(Obj *parent, s32 index);
+Obj *x09_SpawnChildSignedOffsetTbl(Obj *parent, s32 index);
 
 /* Map the object's subtype to a child offset entry. */
-void func_8011A1E4(Obj *obj) {
+void x09_MapObjsSubtypeChildOffset(Obj *obj) {
     switch (obj->subtype) {
-    case 1: func_8011A268(obj, 0); break;
-    case 2: func_8011A268(obj, 1); break;
-    case 5: func_8011A268(obj, 2); break;
-    case 6: func_8011A268(obj, 3); break;
-    case 7: func_8011A268(obj, 4); break;
-    case 8: func_8011A268(obj, 5); break;
-    case 9: func_8011A268(obj, 6); break;
+    case 1: x09_SpawnChildSignedOffsetTbl(obj, 0); break;
+    case 2: x09_SpawnChildSignedOffsetTbl(obj, 1); break;
+    case 5: x09_SpawnChildSignedOffsetTbl(obj, 2); break;
+    case 6: x09_SpawnChildSignedOffsetTbl(obj, 3); break;
+    case 7: x09_SpawnChildSignedOffsetTbl(obj, 4); break;
+    case 8: x09_SpawnChildSignedOffsetTbl(obj, 5); break;
+    case 9: x09_SpawnChildSignedOffsetTbl(obj, 6); break;
     }
 }
 
@@ -25,7 +25,7 @@ typedef struct {
 extern X09SpawnOffset D_8012A560[];
 
 /* Spawn a child at the signed offset selected by the table index. */
-Obj *func_8011A268(Obj *parent, s32 index) {
+Obj *x09_SpawnChildSignedOffsetTbl(Obj *parent, s32 index) {
     Obj *child = Actor_AllocType2();
     u8 subtype;
 
@@ -62,7 +62,7 @@ extern u8 D_80011FBC[][4];
 extern void *D_8012D3D0;
 
 /* Attach to the player at the offset of its current animation frame; release on the listed events. */
-void func_8011A36C(Obj *obj) {
+void x09_AttachPlayerOffsetAnimFrame(Obj *obj) {
     u8 *entry;
     s16 angle; /* Also counts the matching events in substate 0. */
     s16 dx;
@@ -144,7 +144,7 @@ void func_8011A36C(Obj *obj) {
 }
 
 /* Copy the player position and set the velocity for a 20-tick move. */
-void func_8011A6F8(Obj *obj) {
+void x09_CopyPlayerPosSetVel(Obj *obj) {
     s32 unused[4]; /* Preserve the original stack frame. */
     s32 dx, dy;
     s32 ticks; /* Keep the second division in a register. */
@@ -174,13 +174,13 @@ void func_8011A6F8(Obj *obj) {
 }
 
 /* Follow the player or start moving away while active. */
-void func_8011A858(Obj *obj) {
+void x09_FollowPlayerStartMove(Obj *obj) {
     if (obj->inView) {
         switch (obj->substate) {
         case 0:
             break;
         case 1:
-            func_8011A36C(obj);
+            x09_AttachPlayerOffsetAnimFrame(obj);
             break;
         case 2:
             {
@@ -221,7 +221,7 @@ extern s16 D_8012A58E[];
 extern void **D_8012A590[];
 
 /* Initialize a subtype sprite and run its active and release states. */
-void func_8011AA0C(Obj *obj) {
+void x09_InitSubtypeSpriteRunRelease(Obj *obj) {
     s32 state = obj->state;
 
     switch (state) {
@@ -242,7 +242,7 @@ void func_8011AA0C(Obj *obj) {
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
-        func_8011A858(obj);
+        x09_FollowPlayerStartMove(obj);
         break;
     case 2:
         Obj_DispatchIfVisible(obj);
@@ -272,7 +272,7 @@ void func_8011AA0C(Obj *obj) {
 extern void *D_8012CF18[], *D_8012CF20[];
 
 /* Animate a rotating sprite or place it on a circle around its parent. */
-void func_8011AC30(Obj *obj) {
+void x09_AnimRotSpritePlaceOn(Obj *obj) {
     Obj *parent;
     u8 state = obj->state;
 

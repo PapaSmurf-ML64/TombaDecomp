@@ -1,11 +1,11 @@
 #include "common.h"
 
 extern SAnimSet D_80119808[], D_801198B4[];
-void func_801162CC(Obj *obj);
-void func_801164FC(Obj *obj);
+void x18_LoadSubtypeCfgCloseObj(Obj *obj);
+void x18_SpawnList1(Obj *obj);
 
 /* Update the starting frame when the requested animation changes. */
-void func_80115EA8(Obj *obj, s16 animation, s16 frame) {
+void x18_UpdateStartingFrameRequestedAnim(Obj *obj, s16 animation, s16 frame) {
     if (animation != obj->lastAnimIndex) {
         obj->anim = D_80119808[obj->subtype].anims[animation];
         Anim_Step(obj, frame);
@@ -19,7 +19,7 @@ extern u8 D_8009C348;
  * reset and the saved facing read before the scratchpad reset. */
 /* The local animation index stays in a saved register across the frame call. */
 /* Trigger dialogue by variant and restore player control and facing afterward. */
-void func_80115F2C(Obj *obj) {
+void x18_InInteractHandlersVolatileTimer(Obj *obj) {
     SPos pos;
 
     switch (obj->substate2) {
@@ -113,16 +113,16 @@ void func_80115F2C(Obj *obj) {
 }
 
 /* Run the secondary handler while the substate is zero. */
-void func_8011629C(Obj *obj) {
+void x18_RunSecondaryHandlerSubstateZero(Obj *obj) {
     if (obj->substate == 0) {
-        func_80115F2C(obj);
+        x18_InInteractHandlersVolatileTimer(obj);
     }
 }
 
 extern SBoxAttr D_80119800[];
 
 /* Load the subtype configuration and close the object if its progress flag is unset. */
-void func_801162CC(Obj *obj) {
+void x18_LoadSubtypeCfgCloseObj(Obj *obj) {
     u8 state, flags;
 
     obj->unk6C = D_80119800[obj->subtype].box[0];
@@ -153,17 +153,17 @@ void func_801162CC(Obj *obj) {
 }
 
 /* Dispatch object initialization, animation, state advance and removal. */
-void func_80116444(Obj *obj) {
+void x18_DispatchObjInitializationAnimState(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
     case 0:
-        func_801162CC(obj);
+        x18_LoadSubtypeCfgCloseObj(obj);
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
         if (obj->substate == 0) {
-            func_80115F2C(obj);
+            x18_InInteractHandlersVolatileTimer(obj);
         }
         break;
     case 2:
@@ -178,7 +178,7 @@ void func_80116444(Obj *obj) {
 extern SpawnRecord *D_8011986C;
 
 /* Spawn the list and close selected children based on progress flags. */
-void func_801164FC(Obj *parent) {
+void x18_SpawnList1(Obj *parent) {
     SpawnRecord *list = D_8011986C;
     SpawnRecord *entry;
     Obj *obj;
@@ -244,19 +244,19 @@ void func_801164FC(Obj *parent) {
 }
 
 /* Return immediately. */
-void func_80116728(void) {
+void x18_Nop(void) {
 }
 
 /* Set the object's state to 3. */
-void func_80116730(Obj *obj) {
+void x18_ObjClose(Obj *obj) {
     obj->state = 3;
 }
 
 /* Initialize the object, advance its state, or release it. */
-void func_8011673C(Obj *obj) {
+void x18_InitObjAdvanceStateRelease(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_801164FC(obj);
+        x18_SpawnList1(obj);
         obj->state++;
         break;
     case 1:
@@ -273,7 +273,7 @@ void func_8011673C(Obj *obj) {
 extern SpawnRecord *D_801198A8;
 
 /* Spawn type-0x32 actors and attach the unflagged entries to the parent task. */
-void func_801167D4(Obj *parent) {
+void x18_SpawnList2(Obj *parent) {
     SpawnRecord *list = D_801198A8;
     SpawnRecord *entry;
     Obj *obj;
@@ -323,10 +323,10 @@ extern u8 D_8009C17E, D_8009C180;
 extern u8 D_8009C341, D_8009C342;
 
 /* Initialize the task and set two progress flags, or advance its closing state. */
-void func_801169AC(Obj *obj) {
+void x18_InitTaskSetTwoProg(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_801167D4(obj);
+        x18_SpawnList2(obj);
         if (D_8009C17E == 0xFF) {
             D_8009C341 = 1;
         } else {
@@ -351,7 +351,7 @@ void func_801169AC(Obj *obj) {
 }
 
 /* Update the starting frame when the requested animation changes. */
-void func_80116A9C(Obj *obj, s16 animation, s16 frame) {
+void x18_UpdateStartingFrameRequestedAnim2(Obj *obj, s16 animation, s16 frame) {
     if (animation != obj->lastAnimIndex) {
         obj->anim = D_801198B4[obj->subtype].anims[animation];
         Anim_Step(obj, frame);
@@ -362,7 +362,7 @@ void func_80116A9C(Obj *obj, s16 animation, s16 frame) {
 extern u8 D_8009C184;
 
 /* Run messages 0 and 14 with a delay after each completed message. */
-void func_80116B20(Obj *obj) {
+void x18_RunMsgs014Delay(Obj *obj) {
     SPos pos;
     s32 state = obj->substate2;
 
@@ -486,7 +486,7 @@ void func_80116B20(Obj *obj) {
 }
 
 /* Run messages 2 and 3, then wait before restoring the interaction. */
-void func_80116F88(Obj *obj) {
+void x18_RunMsgs23Wait(Obj *obj) {
     SPos pos;
     s32 state = obj->substate2;
 
@@ -584,7 +584,7 @@ void func_80116F88(Obj *obj) {
 extern u8 D_8009C49A, D_8009C41F;
 
 /* Choose dialogue 3 or 4 and wait for the timed event after dialogue 4. */
-void func_801172FC(Obj *obj) {
+void x18_ChooseDialog34Wait(Obj *obj) {
     SPos pos;
     s32 state = obj->substate2;
 
@@ -675,7 +675,7 @@ void func_801172FC(Obj *obj) {
 }
 
 /* Run message 5 and restore the animation and facing during cleanup. */
-void func_8011764C(Obj *obj) {
+void x18_RunMsg5RestoreAnim(Obj *obj) {
     SPos pos;
     s32 state = obj->substate2;
 
@@ -747,7 +747,7 @@ void func_8011764C(Obj *obj) {
 }
 
 /* Sequence four messages, changes of facing and two animation waits. */
-void func_801178DC(Obj *obj) {
+void x18_SeqFourMsgsChangesFacing(Obj *obj) {
     SPos pos;
     s32 state = obj->substate2;
 
@@ -948,7 +948,7 @@ void func_801178DC(Obj *obj) {
 }
 
 /* Run the interaction and finish it when the helper or timer completes. */
-void func_80117FD4(Obj *obj) {
+void x18_RunInteractFinishHelperTimer(Obj *obj) {
     SPos pos;
     s32 state = obj->substate2;
 
@@ -1024,7 +1024,7 @@ void func_80117FD4(Obj *obj) {
 extern u8 D_8009C190;
 
 /* Run the interaction and finish it when the helper or timer completes. */
-void func_80118264(Obj *obj) {
+void x18_RunInteractFinishHelperTimer2(Obj *obj) {
     SPos pos;
     s32 state = obj->substate2;
 
@@ -1102,7 +1102,7 @@ void func_80118264(Obj *obj) {
 }
 
 /* Run dialogue 12, trigger the timed event and restore facing and control. */
-void func_8011852C(Obj *obj) {
+void x18_RunDialog12TriggerTimed(Obj *obj) {
     SPos pos;
 
     switch (obj->substate2) {
@@ -1183,7 +1183,7 @@ void func_8011852C(Obj *obj) {
 }
 
 /* Run the object interaction and restore its saved orientation when it ends. */
-void func_80118824(Obj *obj) {
+void x18_RunObjInteractRestoreOrientation(Obj *obj) {
     SPos pos;
     s32 state = obj->substate2;
 
@@ -1252,7 +1252,7 @@ void func_80118824(Obj *obj) {
 extern u8 D_8009C358[];
 
 /* Track six event flags and select the message for the first missing one. */
-void func_80118A8C(Obj *obj) {
+void x18_PickMissingFlagMsg(Obj *obj) {
     SPos pos;
     s16 i;
     s32 state = obj->substate2;
@@ -1483,7 +1483,7 @@ void func_80118A8C(Obj *obj) {
 
 
 /* Choose an interaction from progress flags on contact or consume a pending event. */
-void func_80119388(Obj *obj) {
+void x18_ChooseInteractProgFlagsOn(Obj *obj) {
     if (obj->onFlaggedCell) {
         if (D_8009C190 == 0xFF) {
             obj->substate = 9;
@@ -1557,7 +1557,7 @@ void func_80119388(Obj *obj) {
 extern SBoxAttr D_801198AC[];
 
 /* Initialize subtype collision bounds, animation and layer. */
-void func_80119504(Obj *obj) {
+void x18_InitSubtypeCollBoundsAnim(Obj *obj) {
     u8 flags, state;
 
     obj->unk6C = D_801198AC[obj->subtype].box[0];
@@ -1581,46 +1581,46 @@ void func_80119504(Obj *obj) {
 }
 
 /* Initialize the object and dispatch the active interaction by substate. */
-void func_8011967C(Obj *obj) {
+void x18_InitObjDispatchInteractSubstate(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_80119504(obj);
+        x18_InitSubtypeCollBoundsAnim(obj);
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
         switch (obj->substate) {
         case 0:
-            func_80119388(obj);
+            x18_ChooseInteractProgFlagsOn(obj);
             break;
         case 1:
-            func_80116B20(obj);
+            x18_RunMsgs014Delay(obj);
             break;
         case 2:
-            func_80116F88(obj);
+            x18_RunMsgs23Wait(obj);
             break;
         case 3:
-            func_801172FC(obj);
+            x18_ChooseDialog34Wait(obj);
             break;
         case 4:
-            func_8011764C(obj);
+            x18_RunMsg5RestoreAnim(obj);
             break;
         case 5:
-            func_801178DC(obj);
+            x18_SeqFourMsgsChangesFacing(obj);
             break;
         case 6:
-            func_80117FD4(obj);
+            x18_RunInteractFinishHelperTimer(obj);
             break;
         case 7:
-            func_80118264(obj);
+            x18_RunInteractFinishHelperTimer2(obj);
             break;
         case 8:
-            func_8011852C(obj);
+            x18_RunDialog12TriggerTimed(obj);
             break;
         case 9:
-            func_80118824(obj);
+            x18_RunObjInteractRestoreOrientation(obj);
             break;
         case 10:
-            func_80118A8C(obj);
+            x18_PickMissingFlagMsg(obj);
             break;
         }
         break;

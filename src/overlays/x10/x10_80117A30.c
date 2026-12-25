@@ -4,7 +4,7 @@ extern u8 D_8009BCC0[], D_8009BCA6;
 s16 Coll_RecordFirstGroundSpan(Obj *, s32, s32);
 
 /* Accelerate from the saved position and reset after reaching the end of the path. */
-void func_80117A30(Obj *obj) {
+void x10_AccelPosResetReachingEnd(Obj *obj) {
     switch (obj->substate) {
     case 0:
         if (!obj->scriptControl) {
@@ -126,7 +126,7 @@ void func_80117A30(Obj *obj) {
 }
 
 /* Set the bounds and save the starting coordinates, then animate and update. */
-void func_80117DC8(Obj *obj) {
+void x10_SetBoundsSaveStartingCoords(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
@@ -141,7 +141,7 @@ void func_80117DC8(Obj *obj) {
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
-        func_80117A30(obj);
+        x10_AccelPosResetReachingEnd(obj);
         obj->unk69 = 0;
         break;
     case 2:

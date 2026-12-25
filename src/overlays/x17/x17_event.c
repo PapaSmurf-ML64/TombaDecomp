@@ -23,7 +23,7 @@ extern void *D_8011B52C;
 extern void *D_8011B530;
 
 /* Set up a scenery sprite by subtype and update its camera-relative position. */
-void func_80116068(Obj *obj) {
+void x17_SetUpScenerySpriteSubtype(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -184,13 +184,13 @@ void func_80116068(Obj *obj) {
 }
 
 /* Select the object's animation and set its starting frame. */
-void func_80116520(Obj *obj, u16 animation, s16 frame) {
+void x17_SelectObjsAnimSetStarting(Obj *obj, u16 animation, s16 frame) {
     obj->anim = D_80118CE0[obj->subtype].anims[animation];
     Anim_Step(obj, frame);
 }
 
 /* Run the contact interaction or switch to walking on the pending event. */
-void func_80116574(Obj *obj) {
+void x17_RunContactInteractSwitchWalking(Obj *obj) {
     SPos pos;
 
     switch (obj->substate2) {
@@ -258,7 +258,7 @@ void func_80116574(Obj *obj) {
 }
 
 /* Run one of two contact interactions and restore the actor and player. */
-void func_8011685C(Obj *obj) {
+void x17_RunOneTwoContactInteract(Obj *obj) {
     SPos pos;
 
     switch (obj->substate2) {
@@ -342,7 +342,7 @@ void func_8011685C(Obj *obj) {
 }
 
 /* Walk left, switching the player state after 60 updates. */
-void func_80116BB4(Obj *obj) {
+void x17_WalkLeft(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         g_GameState.eventLock = 1;
@@ -378,7 +378,7 @@ void func_80116BB4(Obj *obj) {
 }
 
 /* Start a scripted interaction on contact and restore the actor and player afterward. */
-void func_80116D3C(Obj *obj) {
+void x17_StartScriptedInteractOnContact(Obj *obj) {
     SPos pos;
 
     switch (obj->substate2) {
@@ -437,7 +437,7 @@ void func_80116D3C(Obj *obj) {
 }
 
 /* Dispatch actor interactions and handle the timed player state change. */
-void func_80116FD4(Obj *obj) {
+void x17_DispatchActorInteractHandleTimed(Obj *obj) {
     switch (obj->substate) {
     case 0:
         if (g_GameState.unk8) {
@@ -462,13 +462,13 @@ void func_80116FD4(Obj *obj) {
         }
         break;
     case 1:
-        func_80116574(obj);
+        x17_RunContactInteractSwitchWalking(obj);
         break;
     case 2:
-        func_8011685C(obj);
+        x17_RunOneTwoContactInteract(obj);
         break;
     case 3:
-        func_80116BB4(obj);
+        x17_WalkLeft(obj);
         break;
     case 4:
         switch (obj->substate2) {
@@ -497,7 +497,7 @@ void func_80116FD4(Obj *obj) {
         }
         break;
     case 5:
-        func_80116D3C(obj);
+        x17_StartScriptedInteractOnContact(obj);
         break;
     }
 }
@@ -512,7 +512,7 @@ typedef struct {
 extern X17Setup D_80118CD8[];
 
 /* Initialize bounds and animation, then request release if unkBA is zero and the flag is 0xFF. */
-void func_801171EC(Obj *obj) {
+void x17_InitBoundsAnimRequestRelease(Obj *obj) {
     obj->unk6C = D_80118CD8[obj->subtype].bounds[0];
     obj->unk6E = D_80118CD8[obj->subtype].bounds[1];
     obj->unk70 = D_80118CD8[obj->subtype].bounds[2];
@@ -533,14 +533,14 @@ void func_801171EC(Obj *obj) {
 }
 
 /* Initialize, update or release the actor according to its lifecycle state. */
-void func_80117364(Obj *obj) {
+void x17_InitUpdateReleaseActorLifecycle(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_801171EC(obj);
+        x17_InitBoundsAnimRequestRelease(obj);
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
-        func_80116FD4(obj);
+        x17_DispatchActorInteractHandleTimed(obj);
         break;
     case 2:
         obj->state++;
@@ -552,13 +552,13 @@ void func_80117364(Obj *obj) {
 }
 
 /* Select the object's animation from the second table and set its starting frame. */
-void func_8011740C(Obj *obj, u16 animation, s16 frame) {
+void x17_SelectObjsAnimSecondTbl(Obj *obj, u16 animation, s16 frame) {
     obj->anim = D_80118CEC[obj->subtype].anims[animation];
     Anim_Step(obj, frame);
 }
 
 /* Start the subtype's interaction, wait for completion and restore the actor's facing. */
-void func_80117460(Obj *obj) {
+void x17_StartSubtypesInteractWaitCompletion(Obj *obj) {
     SPos pos;
 
     switch (obj->substate2) {
@@ -610,17 +610,17 @@ void func_80117460(Obj *obj) {
 }
 
 /* Return immediately. */
-void func_80117680(void) {
+void x17_Nop(void) {
 }
 
 /* Advance the animation or run the secondary state handler. */
-void func_80117688(Obj *obj) {
+void x17_AdvanceAnimRunSecondaryState(Obj *obj) {
     switch (obj->substate) {
     case 0:
         Anim_Tick(obj);
         break;
     case 1:
-        func_80117460(obj);
+        x17_StartSubtypesInteractWaitCompletion(obj);
         break;
     }
 }
@@ -628,7 +628,7 @@ void func_80117688(Obj *obj) {
 extern X17Setup D_80118CE4[];
 
 /* Initialize the second actor type and choose its starting substate. */
-void func_801176D8(Obj *obj) {
+void x17_InitSecondActorTypeChoose(Obj *obj) {
     obj->unk6C = D_80118CE4[obj->subtype].bounds[0];
     obj->unk6E = D_80118CE4[obj->subtype].bounds[1];
     obj->unk70 = D_80118CE4[obj->subtype].bounds[2];
@@ -651,10 +651,10 @@ void func_801176D8(Obj *obj) {
 }
 
 /* Initialize, update or release the actor using the second animation table. */
-void func_8011784C(Obj *obj) {
+void x17_InitUpdateReleaseActorSecond(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_801176D8(obj);
+        x17_InitSecondActorTypeChoose(obj);
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
@@ -663,7 +663,7 @@ void func_8011784C(Obj *obj) {
             Anim_Tick(obj);
             break;
         case 1:
-            func_80117460(obj);
+            x17_StartSubtypesInteractWaitCompletion(obj);
             break;
         }
         break;
@@ -677,13 +677,13 @@ void func_8011784C(Obj *obj) {
 }
 
 /* Return immediately. */
-void func_8011792C(void) {
+void x17_Nop2(void) {
 }
 
 extern u8 D_8009C36F;
 
 /* Shake the camera, switch player animations and move the player right. */
-void func_80117934(Obj *obj) {
+void x17_CameraShake(Obj *obj) {
     s32 jitter;
     s16 base;
     s16 *cameraX;
@@ -812,18 +812,18 @@ void func_80117934(Obj *obj) {
 }
 
 /* Set the object's state to 3. */
-void func_80117BC4(Obj *obj) {
+void x17_ObjClose(Obj *obj) {
     obj->state = 3;
 }
 
 /* Advance the task, run its update in state 1 and release it in state 3. */
-void func_80117BD0(Obj *obj) {
+void x17_AdvanceTaskRunUpdateIn(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
         break;
     case 1:
-        func_80117934(obj);
+        x17_CameraShake(obj);
         break;
     case 2:
         obj->state = 3;

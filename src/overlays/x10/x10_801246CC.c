@@ -1,6 +1,6 @@
 #include "common.h"
 
-void func_80125120(Obj *obj);
+void x10_SelectInteractSubstatesContactBit(Obj *obj);
 
 extern SBoxAttr D_8012E6D0[];
 extern u8 D_8009C4AB;
@@ -13,7 +13,7 @@ extern void Thread_Open(s32, void *);
 extern void Seq_StartStageDefault(void);
 
 /* JP-only transition sequence handler for stage exit/fade and event 22. */
-void func_jp_x10_80123744(Obj *obj, s32 arg) {
+void x10_JpTransSeqHandlerStageJp(Obj *obj, s32 arg) {
     switch (obj->substate) {
     case 0:
         obj->substate++;
@@ -77,7 +77,7 @@ void func_jp_x10_80123744(Obj *obj, s32 arg) {
 #define X10_NEXT_STATE(obj) (*(u16 *)((u8 *)(obj) + 0xC2))
 
 /* Run the event dialogue, timed movement and player release for variant 0x28. */
-void func_801246CC(Obj *obj) {
+void x10_OverlayStores16BitContinuation(Obj *obj) {
     SPos pos;
     u8 progress;
     s32 available;
@@ -269,7 +269,7 @@ void func_801246CC(Obj *obj) {
 
 
 /* Initialize bounds and select the first animation frame. */
-void func_80124E00(Obj *obj) {
+void x10_InitBoundsSelectFirstAnim(Obj *obj) {
     u8 flags, state, layer;
 
     obj->unk6C = D_8012E6D0[obj->subtype].box[0];
@@ -294,10 +294,10 @@ void func_80124E00(Obj *obj) {
 }
 
 /* Run the variant 0x28 interaction and animate active objects. */
-void func_80124F70(Obj *obj) {
+void x10_RunVariant28InteractAnim(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_80124E00(obj);
+        x10_InitBoundsSelectFirstAnim(obj);
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
@@ -314,7 +314,7 @@ void func_80124F70(Obj *obj) {
                 obj->substate++;
                 break;
             case 1:
-                func_801246CC(obj);
+                x10_OverlayStores16BitContinuation(obj);
                 break;
             }
         }
@@ -334,7 +334,7 @@ void func_80124F70(Obj *obj) {
 extern SAnimSet D_8012E6E4[];
 
 /* Select the animation and its starting frame for the object subtype. */
-void func_801250CC(Obj *obj, s16 anim, s16 frame) {
+void x10_SelectAnimStartingFrameObj(Obj *obj, s16 anim, s16 frame) {
     obj->anim = D_8012E6E4[obj->subtype].anims[anim];
     Anim_Step(obj, frame);
 }
@@ -344,7 +344,7 @@ extern u8 D_8009C1A8, D_8009C18B;
 extern u8 D_8009C465, D_8009C469, D_8009C46A, D_8009C46B, D_8009C47F;
 
 /* Select the interaction substates from the contact bit and progress flags. */
-void func_80125120(Obj *obj) {
+void x10_SelectInteractSubstatesContactBit(Obj *obj) {
     s16 i;
     s16 count;
     s8 complete;

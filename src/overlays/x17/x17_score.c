@@ -4,7 +4,7 @@ extern s16 D_80118B4A[][9];
 extern s16 *D_80118CC4[];
 
 /* Animate the six digits and the trailing display element, then release the slot. */
-void func_801158DC(ScoreDisplay *o) {
+void x17_ScorePopupUpdate(ScoreDisplay *o) {
     s32 i;
     ScoreDigit *digit;
     s16 *motion;
@@ -96,7 +96,7 @@ void func_801158DC(ScoreDisplay *o) {
 }
 
 /* Set up the visible digits in a free display slot. Probably: a score popup. */
-void func_80115C70(s32 value, s16 x, s16 y, s16 z, s16 mode) {
+void x17_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     ScoreDisplay *o;
     ScoreDigit *digit;
     s32 i, count;

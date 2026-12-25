@@ -19,10 +19,10 @@ typedef struct {
     void **animations;
 } X10Event;
 
-void func_801264F8(Obj *, s32);
+void x10_OscPlayersHeightMoveMode(Obj *, s32);
 
 /* Run the two jumps, update the player position and start dialogues 19 through 21. */
-void func_8012668C(Obj *obj) {
+void x10_RunTwoJumpsUpdatePlayer(Obj *obj) {
     s16 *playerX;
 
     switch (obj->substate2) {
@@ -79,11 +79,11 @@ void func_8012668C(Obj *obj) {
             obj->anim = ((X10Event *)obj)->animations[7];
             Anim_ReloadCountdown(obj);
         } else if (obj->timer < 30) {
-            func_801264F8(obj, 1);
+            x10_OscPlayersHeightMoveMode(obj, 1);
         }
         break;
     case 3:
-        func_801264F8(obj, 1);
+        x10_OscPlayersHeightMoveMode(obj, 1);
         Anim_Tick(obj);
         obj->xRef->w += obj->velX << 8;
         obj->y.w += obj->velY << 8;
@@ -97,7 +97,7 @@ void func_8012668C(Obj *obj) {
         obj->timer--;
         break;
     case 4:
-        func_801264F8(obj, 1);
+        x10_OscPlayersHeightMoveMode(obj, 1);
         Anim_Tick(obj);
         obj->xRef->w += obj->velX << 8;
         obj->y.w += obj->velY << 8;
@@ -116,7 +116,7 @@ void func_8012668C(Obj *obj) {
         }
         break;
     case 5:
-        func_801264F8(obj, 1);
+        x10_OscPlayersHeightMoveMode(obj, 1);
         if (--obj->timer == -1) {
             s32 targetY;
             /* Reuse v0 for the first phase increment and the launch values.
@@ -283,7 +283,7 @@ void func_8012668C(Obj *obj) {
 }
 
 /* Handle contact and dialogue triggers, then release the player when the dialogue ends. */
-void func_80126E98(Obj *obj) {
+void x10_HandleContactDialogTriggersRelease(Obj *obj) {
     u8 *trigger;
     Obj *dialogue;
 
@@ -357,7 +357,7 @@ void func_80126E98(Obj *obj) {
 }
 
 /* Start dialogue on contact or set a timer between dialogues 23 and 24. */
-void func_80127128(Obj *obj) {
+void x10_StartDialogOnContactSet(Obj *obj) {
     u8 *trigger;
     Obj *dialogue;
 
@@ -452,7 +452,7 @@ void func_80127128(Obj *obj) {
 extern u8 D_8009C284;
 extern s16 D_8012E6E8[];
 /* Move the player through the dialogue sequence and request a stage transition. */
-void func_8012741C(Obj *obj) {
+void x10_MovePlayerDialogSeqRequest(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->anim = ((X10Event *)obj)->animations[0];
@@ -482,20 +482,20 @@ void func_8012741C(Obj *obj) {
         }
         break;
     case 2:
-        func_801264F8(obj, 1);
+        x10_OscPlayersHeightMoveMode(obj, 1);
         if (--obj->timer == -1) {
             obj->substate2++;
         }
         break;
     case 3:
-        func_801264F8(obj, 1);
+        x10_OscPlayersHeightMoveMode(obj, 1);
         obj->anim = ((X10Event *)obj)->animations[5];
         Anim_ReloadCountdown(obj);
         obj->substate2++;
         obj->parent = Text_CreateDefault(2, 25, &obj->x);
         break;
     case 4:
-        func_801264F8(obj, 1);
+        x10_OscPlayersHeightMoveMode(obj, 1);
         {
             Obj *dialogue;
 
@@ -508,7 +508,7 @@ void func_8012741C(Obj *obj) {
         }
         break;
     case 5:
-        func_801264F8(obj, 1);
+        x10_OscPlayersHeightMoveMode(obj, 1);
         common_SetHudAnimAndLatch(&g_Player, 71, 0);
 #ifdef VERSION_JP
         g_Player.y.h.i -= 18;
@@ -524,9 +524,9 @@ void func_8012741C(Obj *obj) {
         break;
     case 6:
 #ifdef VERSION_JP
-        func_801264F8(obj, 2);
+        x10_OscPlayersHeightMoveMode(obj, 2);
 #else
-        func_801264F8(obj, 4);
+        x10_OscPlayersHeightMoveMode(obj, 4);
 #endif
         {
             Obj *dialogue;
@@ -541,18 +541,18 @@ void func_8012741C(Obj *obj) {
         break;
     case 7:
 #ifdef VERSION_JP
-        func_801264F8(obj, 4);
+        x10_OscPlayersHeightMoveMode(obj, 4);
 #else
-        func_801264F8(obj, 2);
+        x10_OscPlayersHeightMoveMode(obj, 2);
 #endif
         obj->substate2++;
         obj->parent = Text_CreateDefault(2, D_8012E6E8[D_8009C284], &obj->x);
         break;
     case 8:
 #ifdef VERSION_JP
-        func_801264F8(obj, 4);
+        x10_OscPlayersHeightMoveMode(obj, 4);
 #else
-        func_801264F8(obj, 2);
+        x10_OscPlayersHeightMoveMode(obj, 2);
 #endif
         {
             Obj *dialogue;
@@ -566,12 +566,12 @@ void func_8012741C(Obj *obj) {
         }
         break;
     case 9:
-        func_801264F8(obj, 3);
+        x10_OscPlayersHeightMoveMode(obj, 3);
         obj->substate2++;
         obj->parent = Text_CreateDefault(2, 35, &obj->x);
         break;
     case 10:
-        func_801264F8(obj, 3);
+        x10_OscPlayersHeightMoveMode(obj, 3);
         {
             Obj *dialogue;
 
@@ -584,12 +584,12 @@ void func_8012741C(Obj *obj) {
         }
         break;
     case 11:
-        func_801264F8(obj, 2);
+        x10_OscPlayersHeightMoveMode(obj, 2);
         obj->substate2++;
         obj->parent = Text_CreateDefault(2, 36, &obj->x);
         break;
     case 12:
-        func_801264F8(obj, 2);
+        x10_OscPlayersHeightMoveMode(obj, 2);
         {
             Obj *dialogue;
 
@@ -602,7 +602,7 @@ void func_8012741C(Obj *obj) {
         }
         break;
     case 13:
-        func_801264F8(obj, 3);
+        x10_OscPlayersHeightMoveMode(obj, 3);
         {
             u32 *flags = &D_8009BCEC;
             *flags |= 8;
@@ -612,7 +612,7 @@ void func_8012741C(Obj *obj) {
         obj->substate2++;
         break;
     case 14:
-        func_801264F8(obj, 3);
+        x10_OscPlayersHeightMoveMode(obj, 3);
         if (--obj->timer == -1) {
             D_8009C0FC = 10;
             D_8009C108 = 3;
@@ -624,9 +624,9 @@ void func_8012741C(Obj *obj) {
         break;
     case 15:
 #ifdef VERSION_JP
-        func_801264F8(obj, 2);
+        x10_OscPlayersHeightMoveMode(obj, 2);
 #else
-        func_801264F8(obj, 4);
+        x10_OscPlayersHeightMoveMode(obj, 4);
 #endif
         if (g_GameState.unk3D == 1) {
             sp_CurThread->exitRequest = 7;
@@ -639,7 +639,7 @@ void func_8012741C(Obj *obj) {
 extern void *D_80131C18[];
 
 /* Initialize the event object and dispatch its four phases. */
-void func_8012787C(Obj *obj) {
+void x10_InitEventObjDispatchFour(Obj *obj) {
     switch (obj->state) {
     case 0:
         if (D_8009C114 == 255 || D_8009C3E0 == 4) {
@@ -685,16 +685,16 @@ void func_8012787C(Obj *obj) {
         Obj_DispatchIfVisible(obj);
         switch (obj->substate) {
         case 0:
-            func_8012668C(obj);
+            x10_RunTwoJumpsUpdatePlayer(obj);
             break;
         case 1:
-            func_80126E98(obj);
+            x10_HandleContactDialogTriggersRelease(obj);
             break;
         case 2:
-            func_80127128(obj);
+            x10_StartDialogOnContactSet(obj);
             break;
         case 3:
-            func_8012741C(obj);
+            x10_MovePlayerDialogSeqRequest(obj);
             break;
         }
         break;
@@ -706,7 +706,7 @@ void func_8012787C(Obj *obj) {
 }
 
 /* Jump toward the target, then bounce in place with periodic sounds. */
-void func_80127A84(Obj *obj) {
+void x10_JumpTowardTargetBounceIn(Obj *obj) {
     s32 onGround;
     switch (obj->substate2) {
     case 0:
@@ -902,7 +902,7 @@ void func_80127A84(Obj *obj) {
 }
 
 /* Raise the sprite and check for a nearby target every fourth tick. */
-void func_80128098(Obj *obj) {
+void x10_RaiseSpriteCheckTargetFourth(Obj *obj) {
     s32 inRange;
     switch (obj->substate2) {
     case 0:
@@ -1010,7 +1010,7 @@ void func_80128098(Obj *obj) {
 }
 
 /* Raise the sprite for eight frames and test for contact before advancing. */
-void func_80128368(Obj *obj) {
+void x10_RaiseSpriteEightFramesTest(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         Obj_SetFacingByX(obj);
@@ -1062,7 +1062,7 @@ void func_80128368(Obj *obj) {
 extern u8 D_8012E794[], D_8012E7A4[];
 
 /* Alternate pauses and sideways steps until a nearby target starts the next phase. */
-void func_801284E4(Obj *obj) {
+void x10_AltPausesSidewaysStepsTarget(Obj *obj) {
     s32 inRange;
     switch (obj->substate2) {
     case 0:
@@ -1270,7 +1270,7 @@ void func_801284E4(Obj *obj) {
 extern u8 D_8012E79C[];
 
 /* Jump in place and choose a new delay or return to walking after landing. */
-void func_80128AF8(Obj *obj) {
+void x10_JumpInPlaceChooseDelay(Obj *obj) {
     s32 inRange;
     s32 onGround;
     Obj_SetFacingByX(obj);
@@ -1628,7 +1628,7 @@ void func_80128AF8(Obj *obj) {
 extern u8 D_8012E7B4[];
 
 /* Choose a high or low jump after landing and check the target range after a low jump. */
-void func_8012929C(Obj *obj) {
+void x10_ChooseHighLowJumpLanding(Obj *obj) {
     s32 inRange;
     s32 onGround;
     Obj_SetFacingByX(obj);
@@ -1940,7 +1940,7 @@ void func_8012929C(Obj *obj) {
 }
 
 /* Launch the object, slow its slide after landing and restore its active state. */
-void func_80129984(Obj *obj) {
+void x10_LaunchObjSlowSlideLanding(Obj *obj) {
     s16 frontHit;
     s32 onGround;
     switch (obj->substate2) {
@@ -2100,7 +2100,7 @@ void func_80129984(Obj *obj) {
 }
 
 /* Launch the object, accelerate it downward and spin it according to its facing. */
-void func_80129E04(Obj *obj) {
+void x10_LaunchObjAccelDownwardSpin(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->active = 2;
@@ -2144,7 +2144,7 @@ typedef struct {
 } X10Spawn;
 
 /* Dispatch four object variants, handle contact and restore the spawn after a delay. */
-void func_80129F68(Obj *obj) {
+void x10_DispatchFourObjVariantsHandle(Obj *obj) {
     s32 visible;
     X10Spawn *spawn = (X10Spawn *)((u8 *)obj + 0xB4);
 
@@ -2250,23 +2250,23 @@ void func_80129F68(Obj *obj) {
             case 0:
                 switch (obj->substate) {
                 case 0:
-                    func_80128098(obj);
+                    x10_RaiseSpriteCheckTargetFourth(obj);
                     break;
                 case 1:
-                    func_8012929C(obj);
+                    x10_ChooseHighLowJumpLanding(obj);
                     break;
                 }
                 break;
             case 1:
                 switch (obj->substate) {
                 case 0:
-                    func_80128368(obj);
+                    x10_RaiseSpriteEightFramesTest(obj);
                     break;
                 case 1:
-                    func_801284E4(obj);
+                    x10_AltPausesSidewaysStepsTarget(obj);
                     break;
                 case 2:
-                    func_80128AF8(obj);
+                    x10_JumpInPlaceChooseDelay(obj);
                     break;
                 }
                 break;
@@ -2296,7 +2296,7 @@ void func_80129F68(Obj *obj) {
                 }
                 break;
             case 3:
-                func_80127A84(obj);
+                x10_JumpTowardTargetBounceIn(obj);
                 break;
             }
 #ifdef VERSION_JP
@@ -2455,7 +2455,7 @@ void func_80129F68(Obj *obj) {
         Obj_DispatchIfVisible(obj);
         switch (obj->substate) {
         case 0:
-            func_80129984(obj);
+            x10_LaunchObjSlowSlideLanding(obj);
 #ifdef VERSION_JP
             {
                 if ((u16)(obj->x.h.i - D_1F800176 + 160) > 640) {
@@ -2508,7 +2508,7 @@ void func_80129F68(Obj *obj) {
             }
             break;
         case 2:
-            func_80129E04(obj);
+            x10_LaunchObjAccelDownwardSpin(obj);
             if (!obj->inView) {
                 obj->state = 3;
             }
@@ -2549,7 +2549,7 @@ void func_80129F68(Obj *obj) {
 }
 
 /* Initialize a falling sprite and spin it until it leaves the active area. */
-void func_8012AA08(Obj *obj) {
+void x10_InitFallingSpriteSpinLeaves(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;

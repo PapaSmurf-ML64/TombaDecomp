@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern FrameBuffer *D_1F8001E4;   /* buffer being drawn this frame */
+extern FrameBuffer *sp_DrawFrameBuffer;   /* buffer being drawn this frame */
 
 void Gfx_CompactOTLinks(void *);
 void DrawOTag(void *);
@@ -244,11 +244,11 @@ void Gfx_FlipBuffers(void) {
 #endif
     prev = (FrameBuffer *)sp_CurFrameBuffer;
     sp_CurFrameBuffer = (u8 *)&g_FrameBuffers[idx];
-    D_1F8001E4 = prev;
+    sp_DrawFrameBuffer = prev;
     PutDispEnv(((FrameBuffer *)sp_CurFrameBuffer)->disp);
     PutDrawEnv(((FrameBuffer *)sp_CurFrameBuffer)->draw);
-    Gfx_CompactOTLinks(&D_1F8001E4->ot[0x327]);
-    DrawOTag(&D_1F8001E4->ot[0x327]);
+    Gfx_CompactOTLinks(&sp_DrawFrameBuffer->ot[0x327]);
+    DrawOTag(&sp_DrawFrameBuffer->ot[0x327]);
 #ifndef VERSION_JP
     ClearOTagR(((FrameBuffer *)sp_CurFrameBuffer)->ot, 0x328);
 #endif

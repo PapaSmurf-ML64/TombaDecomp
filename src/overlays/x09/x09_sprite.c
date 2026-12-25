@@ -3,7 +3,7 @@
 extern void *D_8012CEA0[];
 
 /* Select the sprite by subtype, then animate it relative to the camera. */
-void func_80118C2C(Obj *obj) {
+void x09_SelectSpriteSubtypeAnimRel(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -99,7 +99,7 @@ typedef struct {
 extern X09SpriteType D_80129F04[];
 
 /* Set up a sprite, then draw and animate it relative to the camera. */
-void func_80118EFC(Obj *obj) {
+void x09_SetUpSpriteDrawAnim(Obj *obj) {
     u8 state = obj->state;
     X09SpriteType *type;
 
@@ -153,7 +153,7 @@ typedef struct {
 extern X09PathPoint D_80129FD0[];
 
 /* Advance past completed path segments and calculate the active segment angles. */
-void func_8011907C(Obj *obj) {
+void x09_PathAdvance(Obj *obj) {
     X09PathState *path = (X09PathState *)&obj->animSelect;
     s32 dx;
     s32 dz;
@@ -181,7 +181,7 @@ void func_8011907C(Obj *obj) {
 }
 
 /* Position the object and player along the current path segment. */
-void func_8011919C(Obj *obj) {
+void x09_PathPlace(Obj *obj) {
     X09PathState *path = (X09PathState *)&obj->animSelect;
     /* Keep the Y offset separate from the path index during scheduling. */
     register s32 dy __asm__("$3");
@@ -205,7 +205,7 @@ extern s16 D_1F800256;
 extern Obj **D_1F80026C;
 
 /* Move along the path by mode, then turn the object and the D_800A38B8 angles toward the path. */
-void func_801192AC(Obj *obj) {
+void x09_PathMove(Obj *obj) {
     s32 *cam = (s32 *)D_800A38B8;
     X09PathState *path = (X09PathState *)&obj->animSelect;
     s32 cur;
@@ -225,7 +225,7 @@ void func_801192AC(Obj *obj) {
         obj->x.h.i = D_80129FD0[2].x;
         obj->y.h.i = D_80129FD0[path->segment].y - 8;
         obj->z.h.i = D_80129FD0[path->segment].z;
-        func_8011907C(obj);
+        x09_PathAdvance(obj);
         break;
     found:
         other->active = 6;
@@ -242,9 +242,9 @@ void func_801192AC(Obj *obj) {
         if ((u32)path->length < (u32)path->remaining) {
             path->remaining -= path->length;
             path->segment++;
-            func_8011907C(obj);
+            x09_PathAdvance(obj);
         }
-        func_8011919C(obj);
+        x09_PathPlace(obj);
         if (path->segment >= 0x66) {
             n = D_1F800256;
             list = D_1F80026C;
@@ -273,9 +273,9 @@ void func_801192AC(Obj *obj) {
         if ((u32)path->length < (u32)path->remaining) {
             path->remaining -= path->length;
             path->segment++;
-            func_8011907C(obj);
+            x09_PathAdvance(obj);
         }
-        func_8011919C(obj);
+        x09_PathPlace(obj);
         if (path->segment >= 0x6C) {
             obj->substate++;
             g_GameState.unk3D = 3;
@@ -291,9 +291,9 @@ void func_801192AC(Obj *obj) {
             if ((u32)path->length < (u32)path->remaining) {
                 path->remaining -= path->length;
                 path->segment++;
-                func_8011907C(obj);
+                x09_PathAdvance(obj);
             }
-            func_8011919C(obj);
+            x09_PathPlace(obj);
         }
         if (g_GameState.unk3D == 1) {
             sp_CurThread->exitRequest = 7;
@@ -406,7 +406,7 @@ void func_801192AC(Obj *obj) {
 extern void *D_8012A4D8[], *D_8012A4EC[], *D_80130408;
 
 /* Save the initial coordinates, load two palette rows, then update the sprite. */
-void func_801197F8(Obj *obj) {
+void x09_SaveInitCoordsLoadTwo(Obj *obj) {
     switch (obj->state) {
     case 0:
         g_Player.active = 5;
@@ -440,7 +440,7 @@ void func_801197F8(Obj *obj) {
         Anim_ReloadCountdown(obj);
         break;
     case 1:
-        func_801192AC(obj);
+        x09_PathMove(obj);
         Anim_Tick(obj);
         obj->inView = 1;
         ObjList3_Push(obj);
@@ -453,7 +453,7 @@ void func_801197F8(Obj *obj) {
 }
 
 /* Attach below an active type-10 object within range of the player. */
-s32 func_801199F0(Obj *obj) {
+s32 x09_AttachType10ObjRange(Obj *obj) {
     Obj **list = (Obj **)D_1F800260;
     Obj *player = &g_Player;
     Obj *other;
@@ -482,7 +482,7 @@ done:
 extern void *D_8012D40C[];
 
 /* Follow a nearby target, flag it after a delay, then clear the event. */
-void func_80119B30(Obj *obj) {
+void x09_FollowTargetFlagDelayClear(Obj *obj) {
     u8 state = obj->state;
     Obj *target;
 
@@ -499,7 +499,7 @@ void func_80119B30(Obj *obj) {
     case 1:
         switch (obj->substate) {
         case 0:
-            if (D_8009BCA8 && D_8009BCA9 == 0x75 && func_801199F0(obj)) {
+            if (D_8009BCA8 && D_8009BCA9 == 0x75 && x09_AttachType10ObjRange(obj)) {
                 obj->timer = 30;
                 obj->substate++;
             }
@@ -545,7 +545,7 @@ void func_80119B30(Obj *obj) {
 }
 
 /* Start and advance the rotation sequence when the player is in range. */
-void func_80119D54(Obj *obj) {
+void x09_RotationSequence(Obj *obj) {
     u8 phase = obj->substate2;
 
     switch (phase) {
@@ -591,7 +591,7 @@ void func_80119D54(Obj *obj) {
 
 
 /* Update the paired rotating objects and synchronize their phases. */
-void func_80119E94(Obj *obj) {
+void x09_UpdatePairedRotObjsSync(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -614,7 +614,7 @@ void func_80119E94(Obj *obj) {
         }
         break;
     primary:
-        func_80119D54(obj);
+        x09_RotationSequence(obj);
         break;
     paired: {
         s32 phase = obj->substate2;
@@ -659,11 +659,11 @@ void func_80119E94(Obj *obj) {
 }
 
 extern s16 D_8012A500[][4];
-void func_8011A1E4(Obj *);
-void func_80116814(Obj *);
+void x09_MapObjsSubtypeChildOffset(Obj *);
+void x09_ApplyParentMatrix(Obj *);
 
 /* Load subtype bounds, save the initial position and update the object's range. */
-void func_8011A01C(Obj *obj) {
+void x09_LoadSubtypeBoundsSaveInit(Obj *obj) {
     u8 state = obj->state;
     u8 step;
     s16 range;
@@ -688,13 +688,13 @@ void func_8011A01C(Obj *obj) {
             obj->unk5C = obj->x.h.i;
             *(s32 *)((u8 *)obj + 0x60) = obj->y.h.i;
             obj->scale = obj->z.h.i;
-            func_8011A1E4(obj);
+            x09_MapObjsSubtypeChildOffset(obj);
             break;
         }
         break;
     case 1:
         if (g_GameState.unk2C == 32 || D_8009BCA2 != 1) {
-            func_80116814(obj);
+            x09_ApplyParentMatrix(obj);
             range = obj->unk6E - obj->unk6C;
             if (range < obj->unk6C) range = obj->unk6C + 16;
             Obj_DispatchIfVisibleMargin(obj, range);

@@ -284,7 +284,7 @@ extern u8 D_8009C3E7;
 extern u8 D_800121C8[];
 
 /* Item handler (only when g_GameState == 0): raise max hp D_8009BCD9 by
-   D_8009C3E8 (capped at 16) and refill hp, then set D_8009C3E7 = 1 and
+   g_MaxHealthStep (capped at 16) and refill hp, then set D_8009C3E7 = 1 and
    point D_800B078C at D_800121C8 (probably a message/HUD script). */
 void Item_RaiseMaxHealth(Obj *o) {
 #ifndef VERSION_JP
@@ -294,7 +294,7 @@ void Item_RaiseMaxHealth(Obj *o) {
         u8 *p = &D_8009BCD9;
         u32 hp;
         if (*p < 16) {
-            *p += D_8009C3E8;
+            *p += g_MaxHealthStep;
             if (*p > 16) {
                 *p = 16;
             }

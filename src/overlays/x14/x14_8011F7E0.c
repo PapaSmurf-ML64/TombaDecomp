@@ -3,7 +3,7 @@
 extern u8 D_8009BCA6;
 
 /* Spawn type 0x4F and reset the animation state when the timer expires. */
-void func_8011F7E0(Obj *obj) {
+void x14_SpawnType4F2(Obj *obj) {
     X14EventWork *work = (X14EventWork *)&obj->animSelect;
 
     switch (obj->unk7) {
@@ -14,26 +14,26 @@ void func_8011F7E0(Obj *obj) {
 #endif
         D_8009BCA6 = 1;
         D_8009BCAA = 1;
-        func_8011CBD0(obj, 20);
+        x14_LoadAnimFourBoundingValues(obj, 20);
         obj->unk7++;
-        func_8011EB94();
+        x14_PlayAreaSound();
         break;
     case 1:
         if (Anim_Tick(obj)) {
-            func_8011CBD0(obj, 21);
+            x14_LoadAnimFourBoundingValues(obj, 21);
             obj->unk7++;
         }
         break;
     case 2:
         if (Anim_Tick(obj)) {
-            func_80116778(obj);
+            x14_SpawnType4F(obj);
             D_8009BCC0 = 0;
-            func_8011CC8C(obj);
+            x14_PickAnimBoundsBits1(obj);
 #ifndef VERSION_JP
-            func_80115FEC(obj);
+            x14_SpawnChildParentPosSubstate(obj);
 #endif
             obj->unk7++;
-            func_8011EBCC();
+            x14_PlayAreaSound2();
         }
         break;
     case 3:
@@ -44,7 +44,7 @@ void func_8011F7E0(Obj *obj) {
             obj->unk7++;
             timing += index;
             obj->timer = timing->delay;
-            func_8011CBD0(obj, 18);
+            x14_LoadAnimFourBoundingValues(obj, 18);
         }
         break;
     case 4:
@@ -60,7 +60,7 @@ void func_8011F7E0(Obj *obj) {
 }
 
 /* Spawn type 0x43 at the parent's integer coordinates. */
-s32 func_8011F97C(Obj *obj) {
+s32 x14_SpawnType43(Obj *obj) {
     Obj *child = Actor_AllocType2();
     /* The caller ignores the result. Keep the null allocation in v0 across the test. */
     register s32 z asm("v0") = (s32)child;
@@ -82,7 +82,7 @@ s16 Coll_ProbeSideB(u8 *, s16, s16);
 extern void *D_80129344[];
 
 /* Carry and rotate the player, then release on contact or separation. */
-void func_8011FA04(Obj *obj) {
+void x14_CarryRotPlayerReleaseOn(Obj *obj) {
     Obj *player = &g_Player;
     u8 state = obj->state;
 
@@ -278,7 +278,7 @@ void func_8011FA04(Obj *obj) {
 extern s16 D_801258F4[];
 
 /* Spawn three objects with the selected facing, offsets and initial speeds. */
-void func_8011FF98(Obj *parent, s32 flags) {
+void x14_SpawnThreeObjsFacingOffsets(Obj *parent, s32 flags) {
     s32 offset, facing, i;
 
     if ((flags & 3) == 2) {
@@ -316,7 +316,7 @@ void func_8011FF98(Obj *parent, s32 flags) {
 }
 
 /* Bounce off a wall, scatter fragments and report ground contact. */
-s32 func_801200E4(Obj *obj) {
+s32 x14_BounceOffWallScatterFragments(Obj *obj) {
     s32 side;
     s32 dx;
     s16 collision;
@@ -427,7 +427,7 @@ s32 func_801200E4(Obj *obj) {
 }
 
 /* Spawn type 0x46 at a camera offset using the parent's integer Z. */
-s32 func_801204B4(Obj *obj) {
+s32 x14_SpawnType462(Obj *obj) {
     Obj *child = Actor_AllocType2();
     /* The caller ignores the result. Keep the null allocation in v0 across the test. */
     register s32 z asm("v0") = (s32)child;
@@ -449,7 +449,7 @@ extern s16 D_801258D4[];
 extern s16 D_801258E4[];
 
 /* Start above the camera, accelerate and spin until ground contact. */
-void func_80120534(Obj *obj) {
+void x14_StartCamAccelSpinGround(Obj *obj) {
     s16 dx;
     s16 dy;
 
@@ -480,7 +480,7 @@ void func_80120534(Obj *obj) {
         } else {
             obj->rot = (obj->rot - 64) & 0xFFF;
         }
-        if (func_801200E4(obj)) {
+        if (x14_BounceOffWallScatterFragments(obj)) {
             obj->substate++;
         }
         break;
@@ -493,7 +493,7 @@ void func_80120534(Obj *obj) {
 extern u8 D_80125900[];
 
 /* Move and spin a type 0x46 fragment, then blink near the end of its timer. */
-void func_80120738(Obj *obj) {
+void x14_MoveSpinType46Fragment(Obj *obj) {
     switch (obj->substate) {
     case 0:
         obj->timer = (Rand() & 0x30) + 90;
@@ -538,7 +538,7 @@ void func_80120738(Obj *obj) {
 }
 
 /* Select the model and bounds for the falling object or its fragments. */
-void func_801208F4(Obj *obj) {
+void x14_SelectModelBoundsFallingObj(Obj *obj) {
     /* Keep both model file loads and the offset table increment separate. */
     u8 *volatile *base;
     s32 *offsets;
@@ -587,9 +587,9 @@ void func_801208F4(Obj *obj) {
             Obj_DispatchIfVisible(obj);
         } else if (!obj->subtype) {
             Obj_DispatchIfVisible(obj);
-            func_80120534(obj);
+            x14_StartCamAccelSpinGround(obj);
         } else {
-            func_80120738(obj);
+            x14_MoveSpinType46Fragment(obj);
         }
         break;
     case 2:
@@ -600,7 +600,7 @@ void func_801208F4(Obj *obj) {
 }
 
 /* Spawn type 0x47 beside the parent and set its direction. */
-s32 func_80120AB0(Obj *obj, u8 index) {
+s32 x14_SpawnType47(Obj *obj, u8 index) {
     Obj *child = Actor_AllocType2();
     /* The caller ignores the result. Keep the null allocation in v0 across the test. */
     register s32 angle asm("v0") = (s32)child;
@@ -629,7 +629,7 @@ s32 func_80120AB0(Obj *obj, u8 index) {
 }
 
 /* Spawn six type 0x47 objects with the parent's appearance and position. */
-void func_80120BA0(Obj *parent, u8 subtype) {
+void x14_SpawnSixType47Objs(Obj *parent, u8 subtype) {
     s32 i;
 
     for (i = 0; i < 6; i++) {
@@ -654,7 +654,7 @@ void func_80120BA0(Obj *parent, u8 subtype) {
 }
 
 /* Spawn one of two pairs of children at fixed offsets. */
-void func_80120C90(Obj *parent, s32 variant) {
+void x14_SpawnOneTwoPairsChildren(Obj *parent, s32 variant) {
     switch ((s16)variant) {
     case 0:
         {
@@ -728,11 +728,7 @@ void func_80120C90(Obj *parent, s32 variant) {
 }
 
 /* Move along a fixed angle until contact or leaving the camera bounds. */
-#if defined(VERSION_EU) || defined(VERSION_JP)
-void func_eu0_x14_801215B0(Obj *obj) {
-#else
-void func_80120E90(Obj *obj) {
-#endif
+void x14_MoveAlongFixedAngle(Obj *obj) {
     s16 dx;
     s16 dy;
     s16 side;
@@ -806,7 +802,7 @@ extern void *D_80129374[][3];
 extern s16 D_80125908[];
 
 /* Split into six children, then move and blink each one until its timer expires. */
-void func_8012104C(Obj *obj) {
+void x14_SplitInSix(Obj *obj) {
     u8 state = obj->substate;
     s16 dx;
     s16 dy;

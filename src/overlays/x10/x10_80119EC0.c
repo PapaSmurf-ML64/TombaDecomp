@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* Rotate the first subtype or drop the others and signal their linked objects. */
-void func_80119EC0(Obj *obj) {
+void x10_RotFirstSubtypeDropOthers(Obj *obj) {
     if (obj->subtype == 0) {
         if (obj->substate == 0) {
             obj->rot += 32;
@@ -65,7 +65,7 @@ void func_80119EC0(Obj *obj) {
 extern u8 D_8009C3E0;
 
 /* Initialize subtype bounds and start the action on contact or a camera trigger. */
-void func_8011A0A4(Obj *obj) {
+void x10_InitSubtypeBoundsStartAction(Obj *obj) {
     switch (obj->state) {
     case 0:
         if (D_8009C3E0) {
@@ -107,13 +107,13 @@ void func_8011A0A4(Obj *obj) {
         }
         obj->unk69 = 0;
         if (obj->health) {
-            func_80119EC0(obj);
+            x10_RotFirstSubtypeDropOthers(obj);
         }
 #ifndef VERSION_JP
         if (obj->subtype == 1 && !obj->health && sp_CameraX > 3200 && D_1F80016E >= -39) {
             obj->health = 1;
             obj->brightness = 1;
-            func_80119EC0(obj);
+            x10_RotFirstSubtypeDropOthers(obj);
         }
 #endif
         break;
@@ -127,7 +127,7 @@ void func_8011A0A4(Obj *obj) {
 
 
 /* Initialize the object’s position and rotation, update it, or release it. */
-void func_8011A270(Obj *obj) {
+void x10_InitObjsPosRotUpdate(Obj *obj) {
     switch (obj->state) {
     case 0: {
         u8 next;

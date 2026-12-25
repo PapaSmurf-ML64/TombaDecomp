@@ -3,7 +3,7 @@
 extern SBoxAttr D_8012E6DC[];
 
 /* Run dialogues 6 through 9, restore player health, and handle events 0x7E and 0x9C. */
-void func_801252D4(Obj *obj) {
+void x10_RunDialogs69Restore(Obj *obj) {
     SPos pos;
     s16 i;
     u8 subtype;
@@ -163,7 +163,7 @@ void func_801252D4(Obj *obj) {
 }
 
 /* Run dialogues 10 through 14 and handle the two stages of event 0x7F. */
-void func_801257D4(Obj *obj) {
+void x10_RunDialogs1014Handle(Obj *obj) {
     SPos pos;
 
     switch (obj->substate2) {
@@ -318,7 +318,7 @@ void func_801257D4(Obj *obj) {
 extern u8 D_8009C296[];
 
 /* Select the dialogue sequence from progress and record each completed conversation. */
-void func_80125BF4(Obj *obj) {
+void x10_SelectDialogSeqProgRecord(Obj *obj) {
     SPos pos;
 
     switch (obj->substate2) {
@@ -476,29 +476,29 @@ void func_80125BF4(Obj *obj) {
     }
 }
 
-void func_80125120(Obj *obj);
+void x10_SelectInteractSubstatesContactBit(Obj *obj);
 
 /* Dispatch the current substate, then advance the animation. */
-void func_801261C0(Obj *obj) {
+void x10_DispatchSubstateAdvanceAnim(Obj *obj) {
     switch (obj->substate) {
     case 0:
-        func_80125120(obj);
+        x10_SelectInteractSubstatesContactBit(obj);
         break;
     case 1:
-        func_80125BF4(obj);
+        x10_SelectDialogSeqProgRecord(obj);
         break;
     case 2:
-        func_801252D4(obj);
+        x10_RunDialogs69Restore(obj);
         break;
     case 3:
-        func_801257D4(obj);
+        x10_RunDialogs1014Handle(obj);
         break;
     }
     Anim_Tick(obj);
 }
 
 /* Initialize bounds and animation and offset the layer from the player. */
-void func_80126268(Obj *obj) {
+void x10_InitBoundsAnimOffsetLayer(Obj *obj) {
     u8 flags, state, layer;
 
     obj->unk6C = D_8012E6DC[obj->subtype].box[0];
@@ -522,25 +522,25 @@ void func_80126268(Obj *obj) {
 }
 
 /* Initialize, update the animation and substate, or release the object. */
-void func_801263CC(Obj *obj) {
+void x10_InitUpdateAnimSubstateRelease(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_80126268(obj);
+        x10_InitBoundsAnimOffsetLayer(obj);
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
         switch (obj->substate) {
         case 0:
-            func_80125120(obj);
+            x10_SelectInteractSubstatesContactBit(obj);
             break;
         case 1:
-            func_80125BF4(obj);
+            x10_SelectDialogSeqProgRecord(obj);
             break;
         case 2:
-            func_801252D4(obj);
+            x10_RunDialogs69Restore(obj);
             break;
         case 3:
-            func_801257D4(obj);
+            x10_RunDialogs1014Handle(obj);
             break;
         }
         Anim_Tick(obj);
@@ -555,7 +555,7 @@ void func_801263CC(Obj *obj) {
 }
 
 /* Oscillate the player's height and move horizontally according to the mode. */
-void func_801264F8(Obj *obj, s32 mode) {
+void x10_OscPlayersHeightMoveMode(Obj *obj, s32 mode) {
     s32 offset;
 
     if (mode >= 2) {

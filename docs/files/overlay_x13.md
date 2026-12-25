@@ -9,25 +9,25 @@ The local code in `src/overlays/x13/x13.c` begins at `0x80115304`.
 All 13 local routines match. The tail data begins at
 `0x80117448`, after the glyph helper.
 
-Probably: `x13_display.c` begins at `func_80116330`. Its first table,
+Probably: `x13_display.c` begins at `x13_DispatchScriptRecordsIncludingProg`. Its first table,
 `jtbl_8011528C`, needs a separate rodata alignment base. The exact
 source boundary is inferred from the grouping of display routines.
 
 | Function | Status | Purpose |
 |---|---|---|
-| `func_80115304` | MATCH | Dispatch the area-zero state update. |
-| `func_80115584` | MATCH | Copy and clamp the player coordinates. Proposed name: `x13_ClampPlayerCoords`. |
-| `func_80115620` | MATCH | Run the area-zero update or clamp player coordinates. |
-| `func_801156E8` | MATCH | Update player and object motion. |
-| `func_80115A30` | MATCH | Resolve a header-relative data pointer. Proposed name: `x13_ResolveHeaderPtr`. |
-| `func_80115A48` | MATCH | Update a camera-relative sprite. |
-| `func_8011602C` | MATCH | Select setup by subtype and update the object. |
-| `func_80116330` | MATCH | Dispatch the object lifecycle. |
-| `func_80116D04` | MATCH | Draw four sprite lists and four rows of numbers. Proposed name: `x13_DrawScoreboard`. |
-| `func_80116E9C` | MATCH | Submit an 8 × 16 sprite to ordering-table entry 5. Proposed name: `x13_DrawSprite8x16`. |
-| `func_80116F60` | MATCH | Draw a decimal number. Proposed name: `x13_DrawNumber`. |
-| `func_80117164` | MATCH | Draw two values with a separator. |
-| `func_80117378` | MATCH | Draw a glyph using the indexed texture coordinates. Proposed name: `x13_DrawGlyph`. |
+| `x13_UpdateAreaZeroRunTimed` | MATCH | Dispatch the area-zero state update. |
+| `x13_ClampPlayerCoords` | MATCH | Copy and clamp the player coordinates. Proposed name: `x13_ClampPlayerCoords`. |
+| `x13_RunAreaZeroUpdateClamp` | MATCH | Run the area-zero update or clamp player coordinates. |
+| `x13_MovePlayerObjLandingRun` | MATCH | Update player and object motion. |
+| `x13_ResolveHeaderPtr` | MATCH | Resolve a header-relative data pointer. Proposed name: `x13_ResolveHeaderPtr`. |
+| `x13_InitSpritePosRelCam` | MATCH | Update a camera-relative sprite. |
+| `x13_SetUpItemSubtypeUpdate` | MATCH | Select setup by subtype and update the object. |
+| `x13_DispatchScriptRecordsIncludingProg` | MATCH | Dispatch the object lifecycle. |
+| `x13_DrawScoreboard` | MATCH | Draw four sprite lists and four rows of numbers. Proposed name: `x13_DrawScoreboard`. |
+| `x13_DrawSprite8x16` | MATCH | Submit an 8 × 16 sprite to ordering-table entry 5. Proposed name: `x13_DrawSprite8x16`. |
+| `x13_DrawNumber` | MATCH | Draw a decimal number. Proposed name: `x13_DrawNumber`. |
+| `x13_DrawUpThreeDigitsSeparator` | MATCH | Draw two values with a separator. |
+| `x13_DrawGlyph` | MATCH | Draw a glyph using the indexed texture coordinates. Proposed name: `x13_DrawGlyph`. |
 
 The six jump tables now belong to their four dispatch routines.
 Refresh generated inputs with `python3 tools/sync_overlay_src.py x13`.
@@ -36,7 +36,7 @@ Refresh generated inputs with `python3 tools/sync_overlay_src.py x13`.
 
 When this overlay is loaded, `Area_DispatchSlot5` in
 `src/main_8002B704.c` can enter its local code through
-`func_80115584`. It selects that address when `g_Area` is zero.
+`x13_ClampPlayerCoords`. It selects that address when `g_Area` is zero.
 
 ## Function boundaries
 
@@ -46,7 +46,7 @@ Refresh an older checkout with `python3 tools/sync_overlay_src.py x13`.
 
 ## Coordinate clamps
 
-`func_80115584` copies the full player X word from the buffer
+`x13_ClampPlayerCoords` copies the full player X word from the buffer
 pointed to by `D_800A53D8` into the buffer pointed to by object
 offset `0x34`. It then compares the signed integer half of the
 copy against the upper bound at object offset `0x2E` and the
@@ -62,12 +62,12 @@ with the corresponding bound and a zero fraction.
 
 ## Area-dependent coordinate update
 
-`func_80115620` reads the unsigned area halfword
+`x13_RunAreaZeroUpdateClamp` reads the unsigned area halfword
 `g_Area`. A nonzero area uses the same X and Y clamps
-as `func_80115584`. Area 0 calls `func_80115304` with the
+as `x13_ClampPlayerCoords`. Area 0 calls `x13_UpdateAreaZeroRunTimed` with the
 original object pointer.
 
-`func_80115304` uses object byte 5 as the state. The six
+`x13_UpdateAreaZeroRunTimed` uses object byte 5 as the state. The six
 targets in `jtbl_801151F8` lie inside the routine. Higher
 state values return.
 
@@ -82,7 +82,7 @@ state values return.
 
 ## Player and object motion sequence
 
-`func_801156E8` calls `Obj_DispatchIfVisible` before dispatching on
+`x13_MovePlayerObjLandingRun` calls `Obj_DispatchIfVisible` before dispatching on
 object byte 6. The eight entries of `jtbl_80115210` address
 code in this routine. Higher substate values take the
 shared return path.
@@ -100,7 +100,7 @@ shared return path.
 
 ## Local record and sprite lifecycle
 
-`func_80115A30` sets byte 3 of its first argument to 1.
+`x13_ResolveHeaderPtr` sets byte 3 of its first argument to 1.
 It reads the word at offset 4 of its second argument as a
 relative offset from that argument and stores the resolved
 pointer at offset 4 of its first argument.
@@ -108,7 +108,7 @@ pointer at offset 4 of its first argument.
 For subtype 1, binding the width local to `v1` lets GCC reuse it for
 the activation flag after both width stores.
 
-`func_8011602C` dispatches on object byte 4 using a switch.
+`x13_SetUpItemSubtypeUpdate` dispatches on object byte 4 using a switch.
 State 0 selects setup by
 object byte 3. Subtype 0 waits when `D_8009BCA8` is
 nonzero and `D_8009BCA9` differs from `0x7E`. When both
@@ -130,7 +130,7 @@ releases it on the same call. State 3 calls
 
 ## Record-driven object update
 
-`func_80116330` selects the lifecycle state from object byte
+`x13_DispatchScriptRecordsIncludingProg` selects the lifecycle state from object byte
 4. State 0 clears halfwords `0xB4`, `0xB6`, and `0x20`,
 clears byte 5 and `D_8009C3F0`, sets byte 0 to 2, and
 advances to state 1. State 2 advances to state 3. State 3
@@ -187,7 +187,7 @@ table at `g_EventFlags`, skipping index `0x12` in both
 counts. It stores the resulting values in the four words
 from `D_80119C74` through `D_80119C80`. The same call
 advances the substate and draws the values with
-`func_80116D04`.
+`x13_DrawScoreboard`.
 
 The operation 17 sequence continues as follows. Each
 creation call uses `Text_CreateAtPos(3, index, 160, 160)`,
@@ -212,11 +212,11 @@ when byte 7 of the created object equals 1.
 
 ## Sprite list drawing
 
-`func_80116D04` visits the six-byte records in
+`x13_DrawScoreboard` visits the six-byte records in
 `D_80117560`, `D_80117574`, `D_801175AC`, and
 `D_801175F4`, in that order. Each list ends when its
 first signed halfword is −1. The routine submits every
-preceding record through `func_80116E9C`.
+preceding record through `x13_DrawSprite8x16`.
 
 Each record supplies the sprite's X and Y halfwords and
 its two texture-coordinate bytes. The helper emits an
@@ -225,7 +225,7 @@ of 128, palette field `0x7812`, and semitransparency disabled.
 It inserts the packet at ordering-table entry 5 and advances
 the cursor by 20 bytes.
 
-After the lists, `func_80116D04` calls the numeric drawing
+After the lists, `x13_DrawScoreboard` calls the numeric drawing
 helpers with X fixed at 192. It draws `D_8009BCD4` at Y 60,
 passes its first and second arguments together at Y 92,
 and draws its third and fourth arguments at Y 124 and 156.
@@ -233,7 +233,7 @@ It finishes by calling `Gfx_AddDrawMode(14, 5)`.
 
 ## Camera-relative sprite lifecycle
 
-`func_80115A48` selects
+`x13_InitSpritePosRelCam` selects
 the lifecycle state from object byte 4. State 0 advances
 the state, sets integer Z to 200, and saves the signed
 integer X and Y from offsets `0x12` and `0x16` in words
@@ -256,7 +256,7 @@ State 2 advances to state 3, which calls
 
 ### Decimal drawing
 
-`func_80116F60` takes a value followed by the initial X and Y coordinates.
+`x13_DrawNumber` takes a value followed by the initial X and Y coordinates.
 It uses signed division to compute the decimal places and walks eight
 digit slots, from the ten-millions place to the units place.
 
@@ -264,12 +264,12 @@ For nonnegative values in that range, the loop skips leading
 zeros without moving X. It always draws the units place, so
 a value of zero still produces one digit. Once it starts
 drawing, each digit uses the current X and the same Y in
-`func_80117378`. Each drawn digit advances X by eight.
+`x13_DrawGlyph`. Each drawn digit advances X by eight.
 
 ### Paired values
 
-`func_80117164` draws two values on the same row using
-`func_80117378`. The first value uses its three lowest decimal
+`x13_DrawUpThreeDigitsSeparator` draws two values on the same row using
+`x13_DrawGlyph`. The first value uses its three lowest decimal
 places. Leading hundreds and tens zeroes are skipped, but the
 units place is always drawn. The next glyph uses index 10 as a
 separator. The routine then draws the
@@ -279,7 +279,7 @@ by eight for each emitted glyph.
 
 ### Glyph sprite helper
 
-`func_80117378` takes a glyph index followed by X and Y. It
+`x13_DrawGlyph` takes a glyph index followed by X and Y. It
 uses the index to select a four-byte entry from the table at
 `0x80117454` and takes the low byte of each halfword as a
 texture coordinate. It emits an 8 × 16 sprite with RGB

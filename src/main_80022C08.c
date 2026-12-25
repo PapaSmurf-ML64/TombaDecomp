@@ -288,7 +288,7 @@ void Obj_AssignAxisPointers(void) {
         }
     }
     {
-        u8 *entry = D_800A3D08;
+        u8 *entry = g_Pool6C;
 
         for (D_1F80019C = 0; D_1F80019C < 10; D_1F80019C++, entry += 0x6C) {
             Obj *obj = (Obj *)entry;
@@ -4125,7 +4125,7 @@ u8 Health_Refill(void) {
         if (D_8009BCD9 < 8) {
             D_8009BCD8 = D_800A5432 = g_PlayerHealth = ++D_8009BCD9;
         } else {
-            D_8009C3E8++;
+            g_MaxHealthStep++;
         }
     } else if (D_8009BCD9 < 16) {
         D_8009BCD8 = D_800A5432 = g_PlayerHealth = ++D_8009BCD9;
@@ -4138,7 +4138,7 @@ u8 Health_Refill(void) {
         if (D_8009BCD9 < 8) {
             D_8009BCD9++;
         } else {
-            D_8009C3E8++;
+            g_MaxHealthStep++;
         }
     } else if (D_8009BCD9 < 16) {
         D_8009BCD9++;
@@ -4149,12 +4149,12 @@ u8 Health_Refill(void) {
 #endif
 }
 
-/* Add D_8009C3E8 to a counter (capped at 16), play sound 10 and mirror the value; returns D_8009BCD8. */
+/* Add g_MaxHealthStep to a counter (capped at 16), play sound 10 and mirror the value; returns D_8009BCD8. */
 u8 Health_RaiseMax(void)
 {
     u8 *lv = &D_8009BCD9;
     if (*lv < 16) {
-        *lv += D_8009C3E8;
+        *lv += g_MaxHealthStep;
         if (*lv > 16) *lv = 16;
         Text_AllocObject(0x87, 0);
         Sound_PlayGetChannel(10);

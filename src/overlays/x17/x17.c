@@ -3,7 +3,7 @@
 extern u8 D_8009C369;
 
 /* Check area exits and scroll the camera through the scripted transition. */
-void func_8011546C(Obj *obj) {
+void x17_AreaExits(Obj *obj) {
     Obj *player = &g_Player;
     s16 *y;
 

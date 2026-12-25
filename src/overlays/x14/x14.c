@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* Update movement according to the player state and check for held buttons. */
-void func_80115524(u8 *obj) {
+void x14_UpdateMovePlayerStateCheck(u8 *obj) {
     Obj *player = &g_Player;
 
     if (!D_8009BCA1) {
@@ -82,7 +82,7 @@ extern void (*D_801249D0[])(Obj *);
 extern s16 D_801249EC[];
 
 /* Dispatch area updates, run the transition sequence and shake the camera in area seven. */
-void func_8011570C(Obj *obj) {
+void x14_AreaUpdate(Obj *obj) {
     Obj *player = &g_Player;
     Obj *child;
     s32 ready;
@@ -201,7 +201,7 @@ update:
         *(volatile s16 *)obj->pad48 = 120;
         ((s16 *)obj->pad48)[6] = y;
 #ifndef VERSION_JP
-        func_8011781C();
+        x14_SpawnType61();
 #endif
         break;
     case 13:
@@ -236,8 +236,8 @@ shake:
 
 
 /* Run the object update. */
-void func_80115BF0(Obj *obj) {
-    func_8011570C(obj);
+void x14_RunObjUpdate(Obj *obj) {
+    x14_AreaUpdate(obj);
 }
 
 extern s32 Camera_DecayPitchOffset(u8 *);
@@ -245,7 +245,7 @@ extern void Camera_ApproachX(u8 *);
 extern void Camera_ApproachY(u8 *);
 
 /* Run the four movement update routines for the object. */
-void func_80115C10(u8 *obj) {
+void x14_RunFourMoveUpdateRoutines(u8 *obj) {
     Player_DecaySpeed24(obj);
     Camera_DecayPitchOffset(obj);
     Camera_ApproachX(obj);
@@ -258,7 +258,7 @@ extern u16 D_80124A7C[][16];
 extern u16 D_80124ABC[][16];
 
 /* Upload one 16-color palette to the selected VRAM row. */
-void func_80115C50(s16 slot, s16 index) {
+void x14_UploadPalette(s16 slot, s16 index) {
     TileRect rect;
 
     switch (slot) {
@@ -318,7 +318,7 @@ typedef struct {
 } X14ModelList;
 
 /* Cycle the area palettes and select the first model part. */
-void func_80115D60(X14ModelList *out, u8 *file) {
+void x14_CycleAreaPalsSelectFirst(X14ModelList *out, u8 *file) {
     s32 *offsets = (s32 *)(file + 4);
     TileRect rect;
     s16 index;
@@ -326,10 +326,10 @@ void func_80115D60(X14ModelList *out, u8 *file) {
 
     if (g_Area == 6) {
         if (!out->initialized) {
-            func_80115C50(0, 0);
-            func_80115C50(1, 0);
-            func_80115C50(2, 0);
-            func_80115C50(3, 0);
+            x14_UploadPalette(0, 0);
+            x14_UploadPalette(1, 0);
+            x14_UploadPalette(2, 0);
+            x14_UploadPalette(3, 0);
             out->initialized++;
             out->timer = 60;
         }
@@ -374,7 +374,7 @@ void func_80115D60(X14ModelList *out, u8 *file) {
 
 #ifndef VERSION_JP
 /* Spawn a child carrying the parent state and position. */
-void func_80115F60(Obj *parent) {
+void x14_SpawnType15Child(Obj *parent) {
     Obj *child = Actor_AllocType3();
 
     if (child != 0) {
@@ -394,7 +394,7 @@ void func_80115F60(Obj *parent) {
 }
 
 /* Spawn a child at the parent position with its substate and a lower draw priority. */
-void func_80115FEC(Obj *parent) {
+void x14_SpawnChildParentPosSubstate(Obj *parent) {
     Obj *child = Actor_AllocType3();
 
     if (child != 0) {
@@ -414,7 +414,7 @@ void func_80115FEC(Obj *parent) {
 
 /* Follow the parent while its substate matches the sprite variant.
    Scalar stores keep the timer and event flag accesses in order. */
-void func_8011606C(Obj *obj) {
+void x14_FollowParentSubstateMatchesSprite(Obj *obj) {
     u8 state = obj->state;
     Obj *parent;
     s32 dx;
@@ -467,7 +467,7 @@ extern s8 *D_80124F44[];
 extern u8 D_80129558[];
 
 /* Initialize the sprite, then animate it at its parent's table-selected offset. */
-void func_80116210(Obj *obj) {
+void x14_InitSpriteAnimParentsTbl(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -530,7 +530,7 @@ void func_80116210(Obj *obj) {
 #endif
 
 /* Spawn type 0x23 with the requested variant at the parent's position. */
-s32 func_801163EC(Obj *obj, s32 variant) {
+s32 x14_SpawnType23(Obj *obj, s32 variant) {
     Obj *child = Actor_AllocType3();
     /* The caller ignores the result. Keep the null allocation in v0 across the test. */
     register s32 z asm("v0") = (s32)child;
@@ -552,7 +552,7 @@ extern s16 D_80124F64[];
 extern s16 D_80124F6C[];
 
 /* Play the first animation once or move the other variants for a random duration. */
-void func_80116464(Obj *obj) {
+void x14_PlayFirstAnimMoveVariants(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -608,7 +608,7 @@ void func_80116464(Obj *obj) {
 extern void *D_801293B8;
 
 /* Move the sprite horizontally until the timer expires, pausing during events. */
-void func_8011662C(Obj *obj) {
+void x14_MoveSpriteTimerExpiresPausing(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
@@ -659,7 +659,7 @@ void func_8011662C(Obj *obj) {
 }
 
 /* Spawn type 0x4F at the parent's integer coordinates. */
-s32 func_80116778(Obj *obj) {
+s32 x14_SpawnType4F(Obj *obj) {
     Obj *child = Actor_AllocType3();
     /* The caller ignores the result. Keep the null allocation in v0 across the test. */
     register s32 z asm("v0") = (s32)child;
@@ -678,7 +678,7 @@ s32 func_80116778(Obj *obj) {
 extern void *D_801293BC;
 
 /* Animate the sprite for 120 updates before releasing it. */
-void func_801167E0(Obj *obj) {
+void x14_AnimSprite120UpdatesRelease(Obj *obj) {
     void *animation;
     u8 state = obj->state;
 
@@ -719,7 +719,7 @@ extern void *D_80129340;
 void Gfx_DrawScreenFade(s32);
 
 /* Initialize the sprite and update its animation and triggered substate. */
-void func_801168F0(Obj *obj) {
+void x14_InitSpriteUpdateAnimTrigger(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -788,7 +788,7 @@ void func_801168F0(Obj *obj) {
 extern void *D_801293C0;
 
 /* Set up the scaled sprite, activate it, or release it. */
-void func_80116A60(Obj *obj) {
+void x14_SetUpScaleSpriteActivate(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -821,7 +821,7 @@ void func_80116A60(Obj *obj) {
 extern void *D_801293D0[];
 
 /* Set up the subtype animation, update it, or release the sprite. */
-void func_80116B14(Obj *obj) {
+void x14_SetUpSubtypeAnimUpdate(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -867,7 +867,7 @@ typedef struct {
 extern X14EffectHeights D_80115264;
 
 /* Spawn twelve triangles at an offset from the parent. */
-void func_80116C1C(Obj *parent, s16 x, s16 y, s16 z) {
+void x14_SpawnTwelveTrisOffsetParent(Obj *parent, s16 x, s16 y, s16 z) {
     X14EffectHeights heights = D_80115264;
     s32 i;
     Obj *child;

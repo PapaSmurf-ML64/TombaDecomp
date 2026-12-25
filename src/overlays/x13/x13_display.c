@@ -12,11 +12,11 @@ extern s32 D_80119C74, D_80119C78, D_80119C7C, D_80119C80;
 extern char D_800A1588[];
 extern int sprintf(char *, const char *, ...);
 #else
-void func_80116D04(s32, s32, s32, s32);
+void x13_DrawScoreboard(s32, s32, s32, s32);
 #endif
 
 /* Dispatch script records, including the progress display and its messages. */
-void func_80116330(Obj *obj) {
+void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
     u8 state = obj->state;
     X13Command *cmd;
     /* Share a base register for the player and its X coordinate in command 9. */
@@ -296,7 +296,7 @@ void func_80116330(Obj *obj) {
                 obj->substate++;
                 /* Fall through. */
             case 1:
-                func_80116D04(D_80119C74, D_80119C78, D_80119C7C, D_80119C80);
+                x13_DrawScoreboard(D_80119C74, D_80119C78, D_80119C7C, D_80119C80);
                 if (sp_PadPressed & 0x6008) {
                     if (D_8009C1B0 == 0xFF && D_8009C133 == 0xFF && D_8009C642 && D_8009C173 == 0xFF) {
                         g_GameState.unk3D = 3;
@@ -384,7 +384,7 @@ void func_80116330(Obj *obj) {
                 }
                 break;
             case 11:
-                func_80116D04(D_80119C74, D_80119C78, D_80119C7C, D_80119C80);
+                x13_DrawScoreboard(D_80119C74, D_80119C78, D_80119C7C, D_80119C80);
                 /* Fall through. */
             case 10:
                 if (g_GameState.unk3D == 1) {
@@ -432,30 +432,30 @@ typedef struct {
 } X13Sprite;
 
 extern X13SpriteRecord D_80117560[], D_80117574[], D_801175AC[], D_801175F4[];
-void func_80116E9C(X13SpriteRecord *record);
-void func_80116F60(s32 value, s16 x, s16 y);
-void func_80117164(s32 first, s32 second, s16 x, s16 y);
+void x13_DrawSprite8x16(X13SpriteRecord *record);
+void x13_DrawNumber(s32 value, s16 x, s16 y);
+void x13_DrawUpThreeDigitsSeparator(s32 first, s32 second, s16 x, s16 y);
 
 /* Draw four sprite lists and the four rows of numbers beside them. */
-void func_80116D04(s32 first, s32 second, s32 third, s32 fourth) {
+void x13_DrawScoreboard(s32 first, s32 second, s32 third, s32 fourth) {
     X13SpriteRecord *record;
 
     for (record = D_80117560; record->x != -1; ) {
-        func_80116E9C(record++);
+        x13_DrawSprite8x16(record++);
     }
     for (record = D_80117574; record->x != -1; ) {
-        func_80116E9C(record++);
+        x13_DrawSprite8x16(record++);
     }
     for (record = D_801175AC; record->x != -1; ) {
-        func_80116E9C(record++);
+        x13_DrawSprite8x16(record++);
     }
     for (record = D_801175F4; record->x != -1; ) {
-        func_80116E9C(record++);
+        x13_DrawSprite8x16(record++);
     }
-    func_80116F60(D_8009BCD4, 192, 60);
-    func_80117164(first, second, 192, 92);
-    func_80116F60(third, 192, 124);
-    func_80116F60(fourth, 192, 156);
+    x13_DrawNumber(D_8009BCD4, 192, 60);
+    x13_DrawUpThreeDigitsSeparator(first, second, 192, 92);
+    x13_DrawNumber(third, 192, 124);
+    x13_DrawNumber(fourth, 192, 156);
 #ifndef VERSION_EU
     if (GetGraphType() != 1) {
         GetGraphType();
@@ -465,7 +465,7 @@ void func_80116D04(s32 first, s32 second, s32 third, s32 fourth) {
 }
 
 /* Link an 8 by 16 sprite from the record into ordering-table entry 5. */
-void func_80116E9C(X13SpriteRecord *record) {
+void x13_DrawSprite8x16(X13SpriteRecord *record) {
     X13Sprite *sprite = (X13Sprite *)sp_NextPrim;
 
     sprite->tag.len = 4;
@@ -486,10 +486,10 @@ void func_80116E9C(X13SpriteRecord *record) {
     sp_NextPrim += sizeof(*sprite);
 }
 
-void func_80117378(s32, s16, s16);
+void x13_DrawGlyph(s32, s16, s16);
 
 /* Draw the low eight decimal digits, skipping leading zeros. */
-void func_80116F60(s32 value, s16 x, s16 y) {
+void x13_DrawNumber(s32 value, s16 x, s16 y) {
     s32 digits[8];
     s32 i;
     s32 started;
@@ -505,7 +505,7 @@ void func_80116F60(s32 value, s16 x, s16 y) {
     started = 0;
     for (i = 0; i < 8; i++) {
         if (started || digits[i] != 0 || i == 7) {
-            func_80117378(digits[i], x, y);
+            x13_DrawGlyph(digits[i], x, y);
             x += 8;
             started = 1;
         }
@@ -513,38 +513,38 @@ void func_80116F60(s32 value, s16 x, s16 y) {
 }
 
 /* Draw up to three digits, a separator and two zero-padded digits. */
-void func_80117164(s32 first, s32 second, s16 x, s16 y) {
+void x13_DrawUpThreeDigitsSeparator(s32 first, s32 second, s16 x, s16 y) {
     s32 digit1 = first / 100 % 10;
     s32 digit2 = first / 10 % 10;
     s32 digit3 = first % 10;
 
     if (digit1 != 0) {
-        func_80117378(digit1, x, y);
-        func_80117378(digit2, x + 8, y);
-        func_80117378(digit3, x + 16, y);
+        x13_DrawGlyph(digit1, x, y);
+        x13_DrawGlyph(digit2, x + 8, y);
+        x13_DrawGlyph(digit3, x + 16, y);
         x += 24;
     } else if (digit2 != 0) {
-        func_80117378(digit2, x, y);
-        func_80117378(digit3, x + 8, y);
+        x13_DrawGlyph(digit2, x, y);
+        x13_DrawGlyph(digit3, x + 8, y);
         x += 16;
     } else {
-        func_80117378(digit3, x, y);
+        x13_DrawGlyph(digit3, x, y);
         x += 8;
     }
-    func_80117378(10, x, y);
+    x13_DrawGlyph(10, x, y);
     x += 8;
     /* Reuse the first two digit slots to preserve register allocation. */
     digit1 = second / 10 % 10;
     digit2 = second % 10;
-    func_80117378(digit1, x, y);
+    x13_DrawGlyph(digit1, x, y);
     x += 8;
-    func_80117378(digit2, x, y);
+    x13_DrawGlyph(digit2, x, y);
 }
 
 extern u16 D_80117454[][2];
 
 /* Draw one glyph at the supplied coordinates using its texture entry. */
-void func_80117378(s32 glyph, s16 x, s16 y) {
+void x13_DrawGlyph(s32 glyph, s16 x, s16 y) {
     X13Sprite *sprite = (X13Sprite *)sp_NextPrim;
 
     sprite->tag.len = 4;
