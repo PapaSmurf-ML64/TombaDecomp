@@ -648,3 +648,18 @@ info2_TwoMsgFadeScene = 0x800FD410; // type:func
 info2_AreaSceneDispatchF = 0x800FD848; // type:func
 info2_TaskCloseF = 0x800FDB1C; // type:func
 info2_AreaTaskG = 0x800FDB28; // type:func
+
+// Named overlay globals
+info2_areaBounds = 0x800FDBDC;
+info2_mapCellFlags = 0x800FDCB0;
+info2_objBoxesA = 0x800FDD7C;
+info2_objTypesB = 0x800FDDC4;
+info2_objTypesC = 0x800FDDD0;
+info2_objTypesD = 0x800FDE04;
+info2_objTypesE = 0x800FDE34;
+info2_objBoxesF = 0x800FDEB8;
+info2_objBoxesG = 0x800FDEF4;
+info2_objBoxesH = 0x800FDF64;
+info2_objBoxesI = 0x800FDFA0;
+info2_animSets = 0x800FDFFC;
+info2_objTypesJ = 0x800FE054;

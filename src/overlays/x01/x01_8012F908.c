@@ -1117,7 +1117,7 @@ void x01_FollowSlopeBounceEdgeAdvance(Obj *obj) {
     }
 }
 
-extern s16 D_8013BCDC[];
+extern s16 x01_spawnOffsets[];
 
 /* Spawn the seven indexed objects, advancing the offset table on each successful allocation. */
 void func_801319D0(x, y, z)
@@ -1125,7 +1125,7 @@ void func_801319D0(x, y, z)
     s16 y;
     s16 z;
 {
-    s16 *offsets = D_8013BCDC;
+    s16 *offsets = x01_spawnOffsets;
     s32 i = 0;
 
     for (; i < 7; i++) {

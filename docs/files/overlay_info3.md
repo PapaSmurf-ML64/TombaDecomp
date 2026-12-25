@@ -11,7 +11,7 @@ the text boundary is provisional: the second file starts somewhere after
 `info3_PlayerTask`, at or before `info3_MapResolveSlope`.
 
 ## Structures
-Animation set table D_800EE0B0 (by unk3); map collision bytes *D_800EE044.
+Animation set table info3_animSets (by unk3); map collision bytes *info3_mapCellFlags.
 Decorations use unk84/unk88/unk8C (rotation, 0x8C = unk2E << 9), unk20
 timer, unk8 s16 timer.
 
@@ -135,7 +135,7 @@ returns the player to state 1, and resets both task substates.
 
 `info3_CheckPlayerContacts` uses the same update gates and object queue as
 [`func_800ECEEC` in info2](overlay_info2.md#area-bounds-and-contact-pass).
-It reads the bounds from `D_800EE00C[g_PlayerAnim[1]]` before testing
+It reads the bounds from `info3_areaBounds[g_PlayerAnim[1]]` before testing
 whether to scan. During the scan it passes the player and each active
 object of kind `0x44`, `0x45`, or `0x4C` to `info3_SeparateOverlappingObjs`.
 

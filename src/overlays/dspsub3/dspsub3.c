@@ -1452,14 +1452,14 @@ void dspsub3_DrawItemNames(D3Ctx *ctx) {
     }
 }
 
-extern D3Position D_800FFA6C[], D_800FFA9C[];
+extern D3Position dspsub3_pageIconList[], D_800FFA9C[];
 
 /* Draw the current and total page numbers among the fixed menu icons. */
 void dspsub3_DrawPageNumbers(D3Ctx *ctx, s32 total) {
     D3Position *pos;
     s32 digit;
 
-    for (pos = D_800FFA6C; pos->x != -1; pos++) {
+    for (pos = dspsub3_pageIconList; pos->x != -1; pos++) {
         D_800FFE68.x = pos->x;
         D_800FFE68.y = pos->y;
         D_800FFE68.page = ctx->unk10 + pos->page;

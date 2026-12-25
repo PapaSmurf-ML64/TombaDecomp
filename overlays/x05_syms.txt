@@ -462,3 +462,7 @@ x05_ObjLifecycle = 0x801164F4; // type:func
 x05_Nop = 0x80116968; // type:func
 x05_ObjClose = 0x80116970; // type:func
 x05_SpawnObjsDependentsAdvanceState = 0x8011697C; // type:func
+
+// Named overlay globals
+x05_subtypeConfig = 0x80116A14;
+x05_spawnList = 0x80116E18;

@@ -132,14 +132,14 @@ passed by its caller. `dspsub_ProgressListNavigate` rounds the result of
 
 ## Text window selection
 
-Both openers populate the text window state at `D_801102F4`. They set X to
+Both openers populate the text window state at `dspsub_textWindowState`. They set X to
 `0x10`, copy `D3Ctx.unk10` into the window's `unk4` field, select the font
 `D_800FEE44`, and call `dspsub_DrawGlyphStream(5, 0)`.
 
 | Function | Window Y | Stage `0xE` message | Other stages | Mode overrides |
 |---|---|---|---|---|
-| `dspsub_OpenStageMessage` | `0xB8` | `D_80107F08[area]` | `D_80107F28[index]` | `0x26`, `0x27`, and `0x2E` use `D_80107D8C`. Mode `0xC` uses `D_80107DA0`. |
-| `dspsub_OpenIndexedMessage` | `0xC8` | `D_80108124[area]` | `D_801082D8[category][index]` | Mode `0xC` uses `D_801082E0[2]`. |
+| `dspsub_OpenStageMessage` | `0xB8` | `dspsub_stageMsgByArea[area]` | `D_80107F28[index]` | `0x26`, `0x27`, and `0x2E` use `D_80107D8C`. Mode `0xC` uses `dspsub_stageMsgModeC`. |
+| `dspsub_OpenIndexedMessage` | `0xC8` | `dspsub_indexedMsgByArea[area]` | `dspsub_indexedMsgTable[category][index]` | Mode `0xC` uses `D_801082E0[2]`. |
 
 The stage comes from `g_Stage` and the area from `g_Area`.
 The mode override runs after the stage-based selection.
@@ -176,7 +176,7 @@ when no entry qualifies and when only the first entry qualifies.
 
 `dspsub_ReserveMenuTextList` reserves the first of four lists whose count is −1.
 It returns null when all four lists are occupied. On success the routine
-sets up the object at `D_801093D0` with a 256 by 48 text window. It
+sets up the object at `dspsub_menuObj` with a 256 by 48 text window. It
 uses the group offset and message number to select an index, then
 reloads the bank pointer to resolve the command stream. This follows
 the same table layout as `Text_Create` in the main executable.

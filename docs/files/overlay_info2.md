@@ -36,7 +36,7 @@ Shared with other support overlays, see `include/obj.h`:
   0xD2 current animation index.
 - `SAnimSet` (12 bytes): first word is the animation table. Per-character
   tables: D_800FDBD8, D_800FDD84, D_800FDEC0, D_800FDEFC, D_800FDF6C,
-  D_800FDFFC.
+  info2_animSets.
 - `SGameState` (g_GameState): 0x02, 0x07, 0x0A (pause/event lock),
   0x978 (= g_PlayerControlMode, mode byte; 3 = keep own y).
 - `Obj` (g_Player): 0x01, 0x05, 0x06, 0xAC.
@@ -72,9 +72,9 @@ info2_AnimWhileSub0, info2_TaskCloseE, info2_TaskCloseF, info2_AreaTaskG.
 | `info2_MapResolveSlope` | Resolve a slope or edge within an eight-pixel cell. Type 9 pushes the object out and retries at the adjusted coordinates. |
 | `info2_NpcInitFromProgress` | Pick the interaction animation and resume the saved progress step. |
 | `info2_NpcDialogueUpdate` | Open the subtype's dialogue on contact, restore player control after it closes, and set brightness from the selector. |
-| `info2_CharTaskB` | Initialize from `D_800FDDD0`, update through `info2_CharDrawActive`, then release. |
+| `info2_CharTaskB` | Initialize from `info2_objTypesC`, update through `info2_CharDrawActive`, then release. |
 | `info2_CharMoveThreeStops` | Move types 13 and 14 between three stops and update the type 15 animation. |
-| `info2_CharTaskC` | Initialize from `D_800FDE04`, update through `info2_CharMoveThreeStops`, then release. |
+| `info2_CharTaskC` | Initialize from `info2_objTypesD`, update through `info2_CharMoveThreeStops`, then release. |
 | `info2_RunInteractionA` | Start the interaction and restore control immediately or after a timed event. |
 
 ## Bounded movement
@@ -93,11 +93,11 @@ clamps both integer coordinates and negates each active velocity.
 | `D_800FDEC0` | `info2_PatrolVertB` | `info2_PatrolHorizB` | `info2_PatrolDiagSameB` | `info2_PatrolDiagOppB` |
 | `D_800FDEFC` | `info2_PatrolVertC` | `info2_PatrolHorizC` | `info2_PatrolDiagSameC` | `info2_PatrolDiagOppC` |
 | `D_800FDF6C` | `info2_PatrolVertD` | `info2_PatrolHorizD` | `info2_PatrolDiagSameD` | `info2_PatrolDiagOppD` |
-| `D_800FDFFC` | `info2_PatrolVertE` | `info2_PatrolHorizE` | `info2_PatrolDiagYE` | `info2_PatrolDiagXE` |
+| `info2_animSets` | `info2_PatrolVertE` | `info2_PatrolHorizE` | `info2_PatrolDiagYE` | `info2_PatrolDiagXE` |
 
 The animation index is the direction plus four. `D_800FDEFC` uses
 the full index and the other tables use its signed low halfword.
-`D_800FDD84` and `D_800FDFFC` skip the animation restart when the
+`D_800FDD84` and `info2_animSets` skip the animation restart when the
 index matches `unkD2`. Both store the new index after restarting.
 `D_800FDF6C` also stores the index but always restarts.
 
@@ -105,7 +105,7 @@ index matches `unkD2`. Both store the new index after restarting.
 
 `info2_MapLoad` reads two unsigned 16-bit dimensions from the resource
 at `D_1F800390`, stores both dimensions and their quarter-size values
-in `g_MapView`, and copies the next 16 KiB into `D_800FDCB0`.
+in `g_MapView`, and copies the next 16 KiB into `info2_mapCellFlags`.
 The graphics resource at `D_1F800394` supplies the palette bytes at
 offset `0x14` and the image pointer at offset `0x220`. The routine
 sets up two texture page IDs and loads the palette at VRAM
@@ -195,11 +195,11 @@ From the source comments; not yet described in the sections above.
 | `info2_Nop2` | Return immediately. |
 | `info2_SelectVariantInteraction` | Choose a message or set progress flags for the variant, then report whether to continue the interaction. |
 | `info2_TalkFaceAndRestoreA` | Face the player, process follow-up messages and restore the saved direction. |
-| `info2_CharInitTableFDD7C` | Object init from box/type table D_800FDD7C; hidden while unkB6 is set. |
-| `info2_CharInitTableFDDC4` | Object init from type table D_800FDDC4: animation by unkB4; hidden (unk6B = 0) when unkB6 is set. |
-| `info2_CharInitTableFDDD0` | Object init from type table D_800FDDD0: animation by unkB4; hidden (unk6B = 0) when unkB6 is set. |
-| `info2_CharInitTableFDE04` | Object init from type table D_800FDE04 (see info2_CharInitTableFDDC4). |
-| `info2_CharInitTableFDE34` | Object init from type table D_800FDE34 (see info2_CharInitTableFDDC4); a non-zero unkC sets unkD to 0x80. |
+| `info2_CharInitTableFDD7C` | Object init from box/type table info2_objBoxesA; hidden while unkB6 is set. |
+| `info2_CharInitTableFDDC4` | Object init from type table info2_objTypesB: animation by unkB4; hidden (unk6B = 0) when unkB6 is set. |
+| `info2_CharInitTableFDDD0` | Object init from type table info2_objTypesC: animation by unkB4; hidden (unk6B = 0) when unkB6 is set. |
+| `info2_CharInitTableFDE04` | Object init from type table info2_objTypesD (see info2_CharInitTableFDDC4). |
+| `info2_CharInitTableFDE34` | Object init from type table info2_objTypesE (see info2_CharInitTableFDDC4); a non-zero unkC sets unkD to 0x80. |
 | `info2_CharTaskD` | Object task: 0 = init (info2_CharInitTableFDE34), 1 = visibility by selector, animate and draw twice, 2 = advance, 3 = free (Actor_FreeEffect). |
 | `info2_CharInitByMode` | Initialize the object from D_800FDE58 and select its animation and brightness by mode. In mode 1, a progress flag can move the object to state 3. |
 | `info2_CharInitTableFDE70` | Object init: type attributes from the D_800FDE70 entry, animation by the low 7 bits of unkC; bit 7 of unkC skips straight to state 3. |
@@ -207,24 +207,24 @@ From the source comments; not yet described in the sections above.
 | `info2_SpawnHelperC311` | Spawns the helper object (kind 2/4 the first time, counted in C311; kind 2/5 afterwards, or always once C15B is set). |
 | `info2_Nop3` | Return immediately. |
 | `info2_Nop4` | Return immediately. |
-| `info2_CharInitTableFDEB8` | Object init from box/type table D_800FDEB8: collision box, attributes and animation (by unkB4); brightness 0x7F. |
+| `info2_CharInitTableFDEB8` | Object init from box/type table info2_objBoxesF: collision box, attributes and animation (by unkB4); brightness 0x7F. |
 | `info2_SpawnParentHelperC312` | Probably spawns a helper object at this object's position (kind 2/2 if C14A is set, kind 2/0 unless C149 is set, in which case it only bumps C312 and returns 0). Stores the spawned object as the parent link. |
 | `info2_SelectEvent9Or10Helper` | Select the event helper or set the progress flag for events 9 and 10. |
 | `info2_TalkFaceAndRestoreB` | Face the player and restore the saved direction after the helper finishes. |
-| `info2_CharInitTableFDEF4` | Object init from box/type table D_800FDEF4; animation by unk2E, started at frame 0. |
+| `info2_CharInitTableFDEF4` | Object init from box/type table info2_objBoxesG; animation by unk2E, started at frame 0. |
 | `info2_SpawnHelperC16D` | Spawns the helper object; its kind depends on progress flags C16D-C16F. |
 | `info2_SpawnEffectOrAdvance` | Select a group 3 helper line from progress flags or update progress without spawning a helper. Line 3 can also set `unk6` to 2. |
 | `info2_Nop5` | Return immediately. |
 | `info2_Nop6` | Return immediately. |
-| `info2_CharInitTableFDF64` | Object init from box/type table D_800FDF64: collision box, attributes and animation (by unkB4); brightness 0x7F. |
-| `info2_CharInitTableFDFA0` | Object init from box/type table D_800FDFA0: collision box, attributes and animation (by unkB4); brightness 0x7F. |
+| `info2_CharInitTableFDF64` | Object init from box/type table info2_objBoxesH: collision box, attributes and animation (by unkB4); brightness 0x7F. |
+| `info2_CharInitTableFDFA0` | Object init from box/type table info2_objBoxesI: collision box, attributes and animation (by unkB4); brightness 0x7F. |
 | `info2_CharTaskPadCycle` | Object task: 0 = init, 1 = animate (the pad button 0x1000 cycles through 8 animation variants), 2 = advance, 3 = free. |
-| `info2_AnimSubStateD` | Animation sub-state like info2_AnimSubState, using animation sets D_800FDFFC. |
+| `info2_AnimSubStateD` | Animation sub-state like info2_AnimSubState, using animation sets info2_animSets. |
 | `info2_Nop7` | Return immediately. |
 | `info2_Nop8` | Return immediately. |
 | `info2_TalkFaceAndRestoreD` | Face the player, run the selected interaction and restore control after its last step. |
 | `info2_PopulateAreaActorsA` | Spawn actors and props for the selected area, adjust individual slots for progress and optionally add an actor in slot 20. |
-| `info2_CharInitTableFE054` | Object init from type table D_800FE054 (see info2_CharInitTableFDDC4). |
+| `info2_CharInitTableFE054` | Object init from type table info2_objTypesJ (see info2_CharInitTableFDDC4). |
 | `info2_Nop9` | Return immediately. |
 | `info2_Nop10` | Return immediately. |
 | `info2_PopulateAreaActorsC` | Populate actors and props, shifting slot 1 offscreen when D_8009C159 is zero. |
@@ -260,7 +260,7 @@ From the source comments; not yet described in the sections above.
 ## Area bounds and contact pass
 
 `info2_CheckPlayerContacts` runs when `sp_ContactFlag` is zero. It uses
-`g_PlayerAnim[1]` to select four halfwords from `D_800FDBDC`,
+`g_PlayerAnim[1]` to select four halfwords from `info2_areaBounds`,
 then copies them to `D_800A5404`, `D_800A5406`, `D_800A5408`,
 and `D_800A540A` before checking whether to scan for contacts.
 

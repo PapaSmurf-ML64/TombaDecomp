@@ -175,11 +175,11 @@ void x18_DispatchObjInitializationAnimState(Obj *obj) {
     }
 }
 
-extern SpawnRecord *D_8011986C;
+extern SpawnRecord *x18_spawnList1;
 
 /* Spawn the list and close selected children based on progress flags. */
 void x18_SpawnList1(Obj *parent) {
-    SpawnRecord *list = D_8011986C;
+    SpawnRecord *list = x18_spawnList1;
     SpawnRecord *entry;
     Obj *obj;
     s16 i = 0;
@@ -270,11 +270,11 @@ void x18_InitObjAdvanceStateRelease(Obj *obj) {
     }
 }
 
-extern SpawnRecord *D_801198A8;
+extern SpawnRecord *x18_spawnList2;
 
 /* Spawn type-0x32 actors and attach the unflagged entries to the parent task. */
 void x18_SpawnList2(Obj *parent) {
-    SpawnRecord *list = D_801198A8;
+    SpawnRecord *list = x18_spawnList2;
     SpawnRecord *entry;
     Obj *obj;
     s16 i;

@@ -28,6 +28,7 @@ options:
 
   symbol_addrs_path:
     - symbol_addrs.txt
+    - config/main_ovl_syms.txt
   reloc_addrs_path:
     - reloc_addrs.txt
 

@@ -482,3 +482,6 @@ x02_SpawnThreeObjGroupsAdjust = 0x80118D6C; // type:func
 x02_SpawnRandomBurstEffect = 0x80119268; // type:func
 x02_ObjClose2 = 0x8011B944; // type:func
 x02_ObjLifecycle = 0x8011B950; // type:func
+
+// Named overlay globals
+x02_anims = 0x8011BA04;

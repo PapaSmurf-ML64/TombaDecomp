@@ -243,9 +243,9 @@ the progress check reads the child even if that allocation failed.
 
 `x04_ImageSequence` advances only when decrementing `unk22` produces −1.
 It increments the frame byte in `unk6B`, wraps it at seven, and
-reloads the timer from `D_801301AC[frame]`. The separate table
-`D_801301B4[frame]` selects the 160-byte image block starting at
-`D_8012FFCC`. The routine uploads that block to a 16-by-5 VRAM
+reloads the timer from `x04_imageSeqTimers[frame]`. The separate table
+`x04_imageSeqFrames[frame]` selects the 160-byte image block starting at
+`x04_imageSeqPixels`. The routine uploads that block to a 16-by-5 VRAM
 rectangle at (208, 480).
 
 ## Progress-based effect setup
@@ -279,10 +279,10 @@ applying the requested frame through `Anim_Step`.
 
 | Selector | Table | When it selects the requested frame |
 |---|---|---|
-| `x04_SelectAnimStartingFrameObj` | `D_80130424` | Every call |
-| `x04_ChangeAnimResetFrameIdx` | `D_80130430` | The animation index differs from `unkD2` |
-| `x04_SelectAnimStartingFrameSecond` | `D_80130460` | Every call |
-| `x04_SelectAnimStartingFrameTbl` | `D_80130478` | Every call |
+| `x04_SelectAnimStartingFrameObj` | `x04_animsA` | Every call |
+| `x04_ChangeAnimResetFrameIdx` | `x04_animsB` | The animation index differs from `unkD2` |
+| `x04_SelectAnimStartingFrameSecond` | `x04_animsC` | Every call |
+| `x04_SelectAnimStartingFrameTbl` | `x04_animsD` | Every call |
 
 `x04_ChangeAnimResetFrameIdx` updates `unkD2` after selecting the frame. Requests
 with the same animation index leave the current frame in place,

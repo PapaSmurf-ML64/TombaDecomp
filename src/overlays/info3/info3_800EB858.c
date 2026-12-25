@@ -5,8 +5,8 @@
  * rodata object at 0x800E7758. The text boundary is provisional: the
  * file starts somewhere after info3_PlayerTask, at or before info3_MapResolveSlope. */
 
-extern SAnimSet D_800EE0B0[];
-extern u8 *D_800EE044;
+extern SAnimSet info3_animSets[];
+extern u8 *info3_mapCellFlags;
 extern u8 D_8009C189, D_8009C19C;
 void info3_PushOutOfCell(Obj *obj, s16 x, s16 y, s16 flags);
 void Obj_SetVelocityFromAngle2(Obj *obj, s32 angle, s32 speed);
@@ -35,7 +35,7 @@ s32 info3_MapResolveSlope(Obj *obj, s32 x, s32 y, s32 angle) {
         /* Keep the column in v0 until the sum goes into v1, before loading the map. */
         register s32 column __asm__("v0") = (s16)x >> 3;
         register u16 index __asm__("v1") = column + row * *width;
-        initial = D_800EE044[index] & 0x7F;
+        initial = info3_mapCellFlags[index] & 0x7F;
     }
     type = initial;
     if (!type) {
@@ -53,7 +53,7 @@ s32 info3_MapResolveSlope(Obj *obj, s32 x, s32 y, s32 angle) {
         sample = (s32)((u32)sample << 16) >> 16;
         sample >>= 3;
         index = sample + ((py + 0x540) >> 3) * *width;
-        sample = D_800EE044[index] & 0x7F;
+        sample = info3_mapCellFlags[index] & 0x7F;
         type = sample;
         if (!sample) {
             return 0;
@@ -124,7 +124,7 @@ s32 info3_MapResolveSlope(Obj *obj, s32 x, s32 y, s32 angle) {
 void info3_MapCellFlag(Obj *obj, s16 x, s16 y) {
     if (!(obj->active & 4)) {
         s32 row = ((y + 0x540) >> 3) * g_MapView.w;
-        u8 cell = D_800EE044[(s16)((x >> 3) + row)];
+        u8 cell = info3_mapCellFlags[(s16)((x >> 3) + row)];
         obj->onFlaggedCell = 0;
         if (cell & 0x80) {
             obj->onFlaggedCell = 1;
@@ -260,7 +260,7 @@ void info3_EventSpriteUpdate(Obj *obj) {
 /* Sets animation unk2E + anim from the object's set and remembers it. */
 void info3_SetDirAnimRemember(Obj *obj, s16 anim, s16 frame) {
     u16 i = obj->dirFlags + anim;
-    obj->anim = D_800EE0B0[obj->subtype].anims[(s16)i];
+    obj->anim = info3_animSets[obj->subtype].anims[(s16)i];
     Anim_Step(obj, frame);
     obj->lastAnimIndex = i;
 }
@@ -270,7 +270,7 @@ void info3_AnimSubState(Obj *obj) {
     switch (obj->substate2) {
     case 0: {
         s16 i = obj->dirFlags;
-        obj->anim = D_800EE0B0[obj->subtype].anims[i];
+        obj->anim = info3_animSets[obj->subtype].anims[i];
         Anim_Step(obj, 0);
         obj->lastAnimIndex = i;
         obj->substate2++;
@@ -290,7 +290,7 @@ void info3_PatrolVertical(Obj *obj) {
         {
             s16 i = obj->dirFlags + 8;
 
-            obj->anim = D_800EE0B0[obj->subtype].anims[i];
+            obj->anim = info3_animSets[obj->subtype].anims[i];
             Anim_Step(obj, 0);
             obj->lastAnimIndex = i;
         }
@@ -320,7 +320,7 @@ void info3_PatrolVertical(Obj *obj) {
             {
                 s16 i = obj->dirFlags + 8;
 
-                obj->anim = D_800EE0B0[obj->subtype].anims[i];
+                obj->anim = info3_animSets[obj->subtype].anims[i];
                 Anim_Step(obj, 0);
                 obj->lastAnimIndex = i;
             }
@@ -338,7 +338,7 @@ void info3_PatrolHorizontal(Obj *obj) {
         {
             s16 i = obj->dirFlags + 8;
 
-            obj->anim = D_800EE0B0[obj->subtype].anims[i];
+            obj->anim = info3_animSets[obj->subtype].anims[i];
             Anim_Step(obj, 0);
             obj->lastAnimIndex = i;
         }
@@ -368,7 +368,7 @@ void info3_PatrolHorizontal(Obj *obj) {
             {
                 s16 i = obj->dirFlags + 8;
 
-                obj->anim = D_800EE0B0[obj->subtype].anims[i];
+                obj->anim = info3_animSets[obj->subtype].anims[i];
                 Anim_Step(obj, 0);
                 obj->lastAnimIndex = i;
             }
@@ -387,7 +387,7 @@ void info3_PatrolDiagY(Obj *obj) {
         {
             s16 i = obj->dirFlags + 8;
 
-            obj->anim = D_800EE0B0[obj->subtype].anims[i];
+            obj->anim = info3_animSets[obj->subtype].anims[i];
             Anim_Step(obj, 0);
             obj->lastAnimIndex = i;
         }
@@ -419,7 +419,7 @@ void info3_PatrolDiagY(Obj *obj) {
             {
                 s16 i = obj->dirFlags + 8;
 
-                obj->anim = D_800EE0B0[obj->subtype].anims[i];
+                obj->anim = info3_animSets[obj->subtype].anims[i];
                 Anim_Step(obj, 0);
                 obj->lastAnimIndex = i;
             }
@@ -438,7 +438,7 @@ void info3_PatrolDiagX(Obj *obj) {
         {
             s16 i = obj->dirFlags + 8;
 
-            obj->anim = D_800EE0B0[obj->subtype].anims[i];
+            obj->anim = info3_animSets[obj->subtype].anims[i];
             Anim_Step(obj, 0);
             obj->lastAnimIndex = i;
         }
@@ -470,7 +470,7 @@ void info3_PatrolDiagX(Obj *obj) {
             {
                 s16 i = obj->dirFlags + 8;
 
-                obj->anim = D_800EE0B0[obj->subtype].anims[i];
+                obj->anim = info3_animSets[obj->subtype].anims[i];
                 Anim_Step(obj, 0);
                 obj->lastAnimIndex = i;
             }
@@ -616,7 +616,7 @@ void info3_TalkSequence(Obj *obj) {
         obj->slopeAngle = obj->dirFlags;
         anim = obj->hitFlag + 3;
         obj->dirFlags = obj->hitFlag - 1;
-        obj->anim = D_800EE0B0[obj->subtype].anims[anim];
+        obj->anim = info3_animSets[obj->subtype].anims[anim];
         Anim_Step(obj, 0);
         obj->lastAnimIndex = anim;
         obj->onFlaggedCell = 2;
@@ -728,7 +728,7 @@ void info3_PlatformTask(Obj *obj) {
             case 0: {
                 s16 anim = obj->dirFlags;
 
-                obj->anim = D_800EE0B0[obj->subtype].anims[anim];
+                obj->anim = info3_animSets[obj->subtype].anims[anim];
                 Anim_Step(obj, 0);
                 obj->lastAnimIndex = anim;
                 obj->substate2++;

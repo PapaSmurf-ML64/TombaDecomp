@@ -478,3 +478,6 @@ x11_SpawnList = 0x80118CBC; // type:func
 x11_Nop2 = 0x80118E60; // type:func
 x11_ObjClose = 0x80118E68; // type:func
 x11_InitTaskAdvanceClosingState = 0x80118E74; // type:func
+
+// Named overlay globals
+x11_spawnList = 0x80118FC8;

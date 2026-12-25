@@ -204,3 +204,11 @@ dspsub_DrawSquare8 = 0x800EFA10; // type:func
 dspsub_DrawMapRoutes = 0x800EFB3C; // type:func
 dspsub_OpenStageMessage = 0x800EFEEC; // type:func
 dspsub_OpenIndexedMessage = 0x800EFFF8; // type:func
+
+// Named overlay globals
+dspsub_stageMsgModeC = 0x80107DA0;
+dspsub_stageMsgByArea = 0x80107F08;
+dspsub_indexedMsgByArea = 0x80108124;
+dspsub_indexedMsgTable = 0x801082D8;
+dspsub_menuObj = 0x801093D0;
+dspsub_textWindowState = 0x801102F4;

@@ -2,8 +2,8 @@
 #include "gte_macros.h"
 #include "info.h"
 
-extern SAnimSet D_800EE0B0[];
-extern u8 *D_800EE044;
+extern SAnimSet info3_animSets[];
+extern u8 *info3_mapCellFlags;
 
 extern u8 D_8009C189, D_8009C19C;
 
@@ -1969,11 +1969,11 @@ void info3_MapTask(Obj *obj) {
         g_MapView.w = hdr[0];
         g_MapView.h = hdr[1];
         g_MapView.w4 = hdr[0] >> 2;
-        D_800EE044 = (u8 *)0x80124000; /* fixed map-flag buffer, no symbol in the original */
+        info3_mapCellFlags = (u8 *)0x80124000; /* fixed map-flag buffer, no symbol in the original */
         g_MapView.h4 = hdr[1] >> 2;
         src = (u8 *)(hdr + 2);
         for (i = 0; i < 0x9FF0; i++) {
-            D_800EE044[i] = *src++;
+            info3_mapCellFlags[i] = *src++;
         }
         obj->state++;
         break;
@@ -2068,7 +2068,7 @@ void info3_SeparateOverlappingObjs(Obj *player, Obj *obj) {
 
 extern u8 sp_ContactFlag, g_PlayerHitFlag;
 extern s16 *g_PlayerAnim;
-extern s16 D_800EE00C[][4];
+extern s16 info3_areaBounds[][4];
 
 /* Load the player bounds and process active contacts from the collision queue. */
 void info3_CheckPlayerContacts(void) {
@@ -2076,7 +2076,7 @@ void info3_CheckPlayerContacts(void) {
     if (!sp_ContactFlag)
 #endif
     {
-        s16 *bounds = D_800EE00C[g_PlayerAnim[1]];
+        s16 *bounds = info3_areaBounds[g_PlayerAnim[1]];
         Obj *player = &g_Player;
 
         D_800A5404 = *bounds++;

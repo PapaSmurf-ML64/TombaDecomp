@@ -2,9 +2,9 @@
 #include "gte_macros.h"
 #include "info.h"
 
-extern SAnimSet D_800EDAC0[];
+extern SAnimSet info_animSets[];
 extern SAnimSet D_800EDB30[];
-extern u8 *D_800EDAE4;
+extern u8 *info_mapCellFlags;
 
 
 /* Wait for the event, run position triggers and the subtype update, or finish. */
@@ -38,7 +38,7 @@ void info_AreaEventUpdate(Obj *obj) {
 
 /* Starts the object's stored animation (unk74, frame unk76) from its set. */
 void info_StartStoredAnim(Obj *obj) {
-    obj->anim = D_800EDAC0[obj->subtype].anims[obj->animIndex];
+    obj->anim = info_animSets[obj->subtype].anims[obj->animIndex];
     Anim_Step(obj, obj->animStartFrame);
 }
 
@@ -1654,7 +1654,7 @@ void info_MapLoad(void) {
     INFO_MAP_VIEW->h4 = hdr[1] >> 2;
     src = (u8 *)(hdr + 2);
     for (i = 0; i < 0x4000; i++) {
-        D_800EDAE4[i] = *src++;
+        info_mapCellFlags[i] = *src++;
     }
     clut = &INFO_MAP_VIEW->clutData;
     *clut = D_1F800394;
@@ -1672,7 +1672,7 @@ void info_MapLoad(void) {
     g_MapView.h4 = hdr[1] >> 2;
     src = (u8 *)(hdr + 2);
     for (i = 0; i < 0x4000; i++) {
-        D_800EDAE4[i] = *src++;
+        info_mapCellFlags[i] = *src++;
     }
     clut = &g_MapView.clutData;
     *clut = D_1F800394;

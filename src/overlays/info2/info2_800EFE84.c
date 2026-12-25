@@ -5,7 +5,7 @@ extern SAnimSet D_800FDEC0[];
 extern SAnimSet D_800FDEFC[];
 extern SAnimSet D_800FDF6C[];
 extern u8 D_8009C310;
-extern SAnimSet D_800FDFFC[];
+extern SAnimSet info2_animSets[];
 typedef struct { u16 unk0; u16 pad[5]; } SU16x12;
 typedef struct { s16 unk0; s16 pad[5]; } SS16x12;
 extern SU16x12 D_800FDBD4[];
@@ -38,7 +38,7 @@ void info2_PlayerRectTriggerCheck(Obj *obj);
 extern u16 sp_PadPrev;
 extern u8 D_8009EB58[];
 extern u16 D_800FDCB8[][6];
-extern u8 *D_800FDCB0; 
+extern u8 *info2_mapCellFlags; 
 extern u16 *D_1F800390;
 extern u8 *D_1F800394;
 extern u16 LoadClut(void *clut, s32 x, s32 y);
@@ -46,7 +46,7 @@ extern void info2_MapCopyLayer(s32 layer, u8 *buf);
 extern u8 *D_800FDCB4;
 extern u8 sp_ContactFlag, g_PlayerHitFlag;
 extern s16 *g_PlayerAnim;
-extern s16 D_800FDBDC[][4];
+extern s16 info2_areaBounds[][4];
 extern Obj **sp_ObjList2;
 extern s16 D_800FDCF4[][4], D_800FDD44[];
 extern void *D_80106448[];
@@ -54,11 +54,11 @@ extern SAnimSet32 D_80106458[];
 extern s16 D_800FDD54[][4], D_800FDD56[][4];
 extern s16 D_800FDD58[][4];
 extern void *D_800122FC[];
-extern SBoxAttr D_800FDD7C[];
-extern STypeAttr D_800FDDC4[];
-extern STypeAttr D_800FDDD0[];
+extern SBoxAttr info2_objBoxesA[];
+extern STypeAttr info2_objTypesB[];
+extern STypeAttr info2_objTypesC[];
 void info2_CharDrawActive(Obj *obj);
-extern STypeAttr D_800FDE04[];
+extern STypeAttr info2_objTypesD[];
 
 /* Source file of the info2 overlay whose rodata starts at 0x800E791C (jtbl_800E791C).
  * The text boundary is provisional: the file starts after info2_CharDrawActive, at or
@@ -149,7 +149,7 @@ void info2_CharMoveThreeStops(Obj *obj) {
     case 15:
         if (obj->animSelect != D_8009C309 + 13) {
             obj->animSelect = D_8009C309 + 13;
-            obj->anim = D_800FDE04[obj->subtype].anims[obj->animSelect];
+            obj->anim = info2_objTypesD[obj->subtype].anims[obj->animSelect];
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -175,10 +175,10 @@ void info2_CharTaskC(Obj *obj) {
 
     switch (state) {
     case 0:
-        obj->tpage = D_800FDE04[obj->subtype].unk1E;
-        *(u32 *)((u8 *)obj + 0x3C) = sp_TexSlots[D_800FDE04[obj->subtype].idx];
+        obj->tpage = info2_objTypesD[obj->subtype].unk1E;
+        *(u32 *)((u8 *)obj + 0x3C) = sp_TexSlots[info2_objTypesD[obj->subtype].idx];
         obj->renderFlags = 1;
-        obj->anim = D_800FDE04[obj->subtype].anims[obj->animSelect];
+        obj->anim = info2_objTypesD[obj->subtype].anims[obj->animSelect];
         Anim_ReloadCountdown(obj);
         obj->rot = 0;
         if (obj->unkB6 != 0) {
@@ -204,15 +204,15 @@ void info2_CharTaskC(Obj *obj) {
     }
 }
 
-extern STypeAttr D_800FDE34[];
+extern STypeAttr info2_objTypesE[];
 
-/* Object init from type table D_800FDE34 (see info2_CharInitTableFDDC4); a non-zero
+/* Object init from type table info2_objTypesE (see info2_CharInitTableFDDC4); a non-zero
    unkC sets unkD to 0x80. */
 void info2_CharInitTableFDE34(Obj *obj) {
-    obj->tpage = D_800FDE34[obj->subtype].unk1E;
-    *(u32 *)((u8 *)obj + 0x3C) = sp_TexSlots[D_800FDE34[obj->subtype].idx];
+    obj->tpage = info2_objTypesE[obj->subtype].unk1E;
+    *(u32 *)((u8 *)obj + 0x3C) = sp_TexSlots[info2_objTypesE[obj->subtype].idx];
     obj->renderFlags = 1;
-    obj->anim = D_800FDE34[obj->subtype].anims[obj->animSelect];
+    obj->anim = info2_objTypesE[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->rot = 0;
     obj->brightness = 0x80;
@@ -865,18 +865,18 @@ void info2_CharUpdateB(Obj *obj) {
     }
 }
 
-extern SBoxAttr D_800FDEB8[];
+extern SBoxAttr info2_objBoxesF[];
 
-/* Object init from box/type table D_800FDEB8: collision box, attributes and
+/* Object init from box/type table info2_objBoxesF: collision box, attributes and
    animation (by unkB4); brightness 0x7F. */
 void info2_CharInitTableFDEB8(Obj *obj) {
-    obj->boxHalfW = D_800FDEB8[obj->subtype].box[0];
-    obj->boxW = D_800FDEB8[obj->subtype].box[1];
-    obj->boxHalfH = D_800FDEB8[obj->subtype].box[2];
-    obj->boxH = D_800FDEB8[obj->subtype].box[3];
-    obj->tpage = D_800FDEB8[obj->subtype].unk1E;
-    obj->model = sp_TexSlots[D_800FDEB8[obj->subtype].idx];
-    obj->anim = D_800FDEB8[obj->subtype].anims[obj->animSelect];
+    obj->boxHalfW = info2_objBoxesF[obj->subtype].box[0];
+    obj->boxW = info2_objBoxesF[obj->subtype].box[1];
+    obj->boxHalfH = info2_objBoxesF[obj->subtype].box[2];
+    obj->boxH = info2_objBoxesF[obj->subtype].box[3];
+    obj->tpage = info2_objBoxesF[obj->subtype].unk1E;
+    obj->model = sp_TexSlots[info2_objBoxesF[obj->subtype].idx];
+    obj->anim = info2_objBoxesF[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->brightness = 0x7F;
     obj->rot = 0;

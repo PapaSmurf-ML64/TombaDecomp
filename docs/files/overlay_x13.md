@@ -137,7 +137,7 @@ advances to state 1. State 2 advances to state 3. State 3
 calls `Actor_FreeEnemy(obj)`. Higher states return.
 
 State 1 uses the unsigned halfword at `0xB4` to select a
-record list from `D_8011754C` and the unsigned halfword at
+record list from `x13_spawnList` and the unsigned halfword at
 `0xB6` to select a four-byte record. The record's first
 signed halfword selects an operation from the 18 entries of
 `jtbl_8011528C`. Values outside 0–17 return. Operation 8

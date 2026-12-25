@@ -162,3 +162,6 @@ dspsub3_ReserveMenuTextList = 0x800EC7AC; // type:func
 dspsub3_TextUpdate = 0x800EC96C; // type:func
 dspsub3_MenuUpdate = 0x800ECED8; // type:func
 dspsub3_DrawScreen = 0x800ED0B8; // type:func
+
+// Named overlay globals
+dspsub3_pageIconList = 0x800FFA6C;

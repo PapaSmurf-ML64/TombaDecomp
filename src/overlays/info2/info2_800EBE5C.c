@@ -6,7 +6,7 @@ extern SAnimSet D_800FDEC0[];
 extern SAnimSet D_800FDEFC[];
 extern SAnimSet D_800FDF6C[];
 extern u8 D_8009C310;
-extern SAnimSet D_800FDFFC[];
+extern SAnimSet info2_animSets[];
 typedef struct { u16 unk0; u16 pad[5]; } SU16x12;
 typedef struct { s16 unk0; s16 pad[5]; } SS16x12;
 extern SU16x12 D_800FDBD4[];
@@ -39,7 +39,7 @@ void info2_PlayerRectTriggerCheck(Obj *obj);
 extern u16 sp_PadPrev;
 extern u8 D_8009EB58[];
 extern u16 D_800FDCB8[][6];
-extern u8 *D_800FDCB0; 
+extern u8 *info2_mapCellFlags; 
 extern u16 *D_1F800390;
 extern u8 *D_1F800394;
 extern u16 LoadClut(void *clut, s32 x, s32 y);
@@ -546,7 +546,7 @@ void info2_SeparateOverlappingObjs(Obj *player, Obj *obj) {
 
 extern u8 sp_ContactFlag, g_PlayerHitFlag;
 extern s16 *g_PlayerAnim;
-extern s16 D_800FDBDC[][4];
+extern s16 info2_areaBounds[][4];
 
 /* Refresh area bounds and test the player against qualifying active objects. */
 void info2_CheckPlayerContacts(void) {
@@ -554,7 +554,7 @@ void info2_CheckPlayerContacts(void) {
     if (sp_ContactFlag == 0)
 #endif
     {
-        s16 *bounds = D_800FDBDC[g_PlayerAnim[1]];
+        s16 *bounds = info2_areaBounds[g_PlayerAnim[1]];
         Obj *player = &g_Player;
 
         D_800A5404 = *bounds++;

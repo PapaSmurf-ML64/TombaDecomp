@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern SAnimSet D_80130460[];
+extern SAnimSet x04_animsC[];
 
 /* Start the contact event, wait for its helper and restore the player. */
 void x04_StartContactEventWaitHelper(Obj *obj) {
@@ -23,7 +23,7 @@ void x04_StartContactEventWaitHelper(Obj *obj) {
         pos = *(SPos *)&obj->x;
         /* Store the helper before reading the subtype for the animation. */
         ((volatile Obj *)obj)->parent = Text_CreateDefault(2, 1, &pos);
-        obj->anim = D_80130460[((volatile Obj *)obj)->subtype].anims[3];
+        obj->anim = x04_animsC[((volatile Obj *)obj)->subtype].anims[3];
         Anim_Step(obj, 0);
         obj->substate2++;
         break;
@@ -31,7 +31,7 @@ void x04_StartContactEventWaitHelper(Obj *obj) {
         Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            obj->anim = D_80130460[obj->subtype].anims[0];
+            obj->anim = x04_animsC[obj->subtype].anims[0];
             Anim_Step(obj, 0);
             obj->substate2 = 15;
             if (!D_8009C144) {
@@ -179,11 +179,11 @@ void x04_InitObjUpdateAnimSubtype(Obj *obj) {
     }
 }
 
-extern SAnimSet D_80130478[];
+extern SAnimSet x04_animsD[];
 
 /* Select the animation and starting frame from the third table. */
 void x04_SelectAnimStartingFrameTbl(Obj *obj, s16 anim, s16 frame) {
-    obj->anim = D_80130478[obj->subtype].anims[anim];
+    obj->anim = x04_animsD[obj->subtype].anims[anim];
     Anim_Step(obj, frame);
 }
 
@@ -218,7 +218,7 @@ void x04_MovePastTriggerGuidePlayer(Obj *obj) {
     case 1:
         pos = *(SPos *)&obj->x;
         obj->parent = Text_CreateDefault(2, 0, &pos);
-        obj->anim = D_80130478[obj->subtype].anims[3];
+        obj->anim = x04_animsD[obj->subtype].anims[3];
         Anim_Step(obj, 0);
         obj->substate2++;
         break;
@@ -229,7 +229,7 @@ void x04_MovePastTriggerGuidePlayer(Obj *obj) {
             obj->dirFlags = 1;
             obj->velX = 1;
             obj->brightness = 0;
-            obj->anim = D_80130478[obj->subtype].anims[2];
+            obj->anim = x04_animsD[obj->subtype].anims[2];
             Anim_Step(obj, 0);
             obj->substate2++;
         }

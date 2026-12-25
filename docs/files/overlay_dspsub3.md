@@ -76,7 +76,7 @@ input. Normal entries advance the cursor by the cached image width.
 Type 0x6000 holds the cursor in place. Type 0x5000 advances the cursor
 and processes the next command immediately.
 
-`dspsub3_DrawPageNumbers` walks the records at `D_800FFA6C` until X is −1.
+`dspsub3_DrawPageNumbers` walks the records at `dspsub3_pageIconList` until X is −1.
 Indices −1 and −2 select the tens and units of the page index plus one.
 Indices −3 and −4 do the same for the supplied total. Both numbers omit a
 zero tens digit. Other indices select icons from the context's fifth table.

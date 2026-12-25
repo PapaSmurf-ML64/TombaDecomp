@@ -177,8 +177,8 @@ with `unkAC != 2` and bit 1 of `unk0` clear. All three clear
 
 `x14_SetUpScaleSpriteActivate` and `x14_SetUpSubtypeAnimUpdate` both use the model at
 `sp_StageSpriteModels[0]`. The first sets scale `0x6000` and uses the
-fixed animation pointer `D_801293C0`. The second selects
-`D_801293D0[unk3]` and calls `Anim_ReloadCountdown` during setup. It
+fixed animation pointer `x14_fixedAnim`. The second selects
+`x14_anims[unk3]` and calls `Anim_ReloadCountdown` during setup. It
 writes `(0, 0x40)` to bytes `0xA5` and `0xA6` for subtype
 zero, or `(-80, 0)` for other subtypes.
 

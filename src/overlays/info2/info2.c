@@ -30,7 +30,7 @@ extern SAnimSet D_800FDEC0[];
 extern SAnimSet D_800FDEFC[];
 extern SAnimSet D_800FDF6C[];
 extern u8 D_8009C310;
-extern SAnimSet D_800FDFFC[];
+extern SAnimSet info2_animSets[];
 typedef struct { u16 unk0; u16 pad[5]; } SU16x12;
 typedef struct { s16 unk0; s16 pad[5]; } SS16x12;
 extern SU16x12 D_800FDBD4[];
@@ -2105,7 +2105,7 @@ void info2_MapMarker(Obj *obj) {
     }
 }
 
-extern u8 *D_800FDCB0; /* map cell flags */
+extern u8 *info2_mapCellFlags; /* map cell flags */
 extern u16 *D_1F800390;
 extern u8 *D_1F800394;
 extern u16 LoadClut(void *clut, s32 x, s32 y);
@@ -2124,7 +2124,7 @@ void info2_MapLoad(void) {
     g_MapView.h4 = hdr[1] >> 2;
     src = (u8 *)(hdr + 2);
     for (i = 0; i < 0x4000; i++) {
-        D_800FDCB0[i] = *src++;
+        info2_mapCellFlags[i] = *src++;
     }
     clut = &g_MapView.clutData;
     *clut = D_1F800394;

@@ -73,8 +73,8 @@ void gover_InitLighting(void)
 
 
 
-extern s16 D_800E7FF4[];
-extern s16 D_800E8004[];
+extern s16 gover_letterSlotX[];
+extern s16 gover_letterSlotY[];
 
 /* Probably moves a letter object toward its target slot: state 0 computes a
    velocity covering the distance in 24 frames and starts a hop, state 1
@@ -83,8 +83,8 @@ void gover_LetterHop(Obj *o)
 {
     switch (o->substate2) {
     case 0:
-        o->originX = ((D_800E7FF4[o->type] - o->x.h.i) << 16) / 24;
-        o->originY = ((D_800E8004[o->type] - o->y.h.i) << 16) / 24;
+        o->originX = ((gover_letterSlotX[o->type] - o->x.h.i) << 16) / 24;
+        o->originY = ((gover_letterSlotY[o->type] - o->y.h.i) << 16) / 24;
         o->velY2 = 0x200;
         o->velY = -0x1600;
         o->substate2++;

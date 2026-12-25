@@ -37,3 +37,7 @@ optsub00_DrawSignedOffset = 0x800E8A24; // type:func
 optsub00_DrawGlyphs = 0x800E8B6C; // type:func
 optsub00_DrawPalettePreview = 0x800E8E78; // type:func
 optsub00_DrawPaletteQuad = 0x800E90CC; // type:func
+
+// Named overlay globals
+optsub00_optionRowSprites = 0x800E9EB4;
+optsub00_titleBounce = 0x800EA36C;

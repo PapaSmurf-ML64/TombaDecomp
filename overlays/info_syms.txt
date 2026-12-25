@@ -160,3 +160,9 @@ info_NpcCheckPlayerContact = 0x800ED488; // type:func
 info_NpcInitFromProgress = 0x800ED6DC; // type:func
 info_NpcDialogueUpdate = 0x800ED800; // type:func
 info_NpcTask = 0x800ED9B8; // type:func
+
+// Named overlay globals
+info_animSets = 0x800EDAC0;
+info_areaBounds = 0x800EDADC;
+info_mapCellFlags = 0x800EDAE4;
+info_objBoxes = 0x800EDB28;

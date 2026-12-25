@@ -423,7 +423,7 @@ void info_SeparateOverlappingObjs(Obj *player, Obj *obj) {
 
 extern u8 sp_ContactFlag, g_PlayerHitFlag;
 extern s16 *g_PlayerAnim;
-extern s16 D_800EDADC[][4];
+extern s16 info_areaBounds[][4];
 
 /* Refresh area bounds and test the player against qualifying active objects. */
 void info_CheckPlayerContacts(void) {
@@ -431,7 +431,7 @@ void info_CheckPlayerContacts(void) {
     if (sp_ContactFlag == 0)
 #endif
     {
-        s16 *bounds = D_800EDADC[g_PlayerAnim[1]];
+        s16 *bounds = info_areaBounds[g_PlayerAnim[1]];
         Obj *player = &g_Player;
 
         D_800A5404 = *bounds++;

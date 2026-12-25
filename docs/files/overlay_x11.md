@@ -19,7 +19,7 @@ Area overlay. Its own code is in `src/overlays/x11/x11.c` and `src/overlays/x11/
 | `x11_InitBoundsAnimSubtypeSpecific` | Set bounds, animation and palette by subtype, then advance the state. |
 | `x11_InitObjUpdateAdvanceRelease` | Initialize via `x11_InitBoundsAnimSubtypeSpecific`, update via `x11_SelectInteractSubtypeProgUpdate`, advance state 2, or release in state 3. |
 | `x11_Nop` | Return immediately. |
-| `x11_SpawnList` | Spawn objects from the list at `D_80118FC8` and link them to the parent. Check progress flags for entry 3. Proposed name: `x11_SpawnList`. |
+| `x11_SpawnList` | Spawn objects from the list at `x11_spawnList` and link them to the parent. Check progress flags for entry 3. Proposed name: `x11_SpawnList`. |
 | `x11_Nop2` | Return immediately. |
 | `x11_ObjClose` | Set the object's state to 3. |
 | `x11_InitTaskAdvanceClosingState` | Initialize the task, advance its closing state, or free it. |

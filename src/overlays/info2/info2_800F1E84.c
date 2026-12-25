@@ -5,7 +5,7 @@ extern SAnimSet D_800FDEC0[];
 extern SAnimSet D_800FDEFC[];
 extern SAnimSet D_800FDF6C[];
 extern u8 D_8009C310;
-extern SAnimSet D_800FDFFC[];
+extern SAnimSet info2_animSets[];
 typedef struct { u16 unk0; u16 pad[5]; } SU16x12;
 typedef struct { s16 unk0; s16 pad[5]; } SS16x12;
 extern SU16x12 D_800FDBD4[];
@@ -38,7 +38,7 @@ void info2_PlayerRectTriggerCheck(Obj *obj);
 extern u16 sp_PadPrev;
 extern u8 D_8009EB58[];
 extern u16 D_800FDCB8[][6];
-extern u8 *D_800FDCB0; 
+extern u8 *info2_mapCellFlags; 
 extern u16 *D_1F800390;
 extern u8 *D_1F800394;
 extern u16 LoadClut(void *clut, s32 x, s32 y);
@@ -46,7 +46,7 @@ extern void info2_MapCopyLayer(s32 layer, u8 *buf);
 extern u8 *D_800FDCB4;
 extern u8 sp_ContactFlag, g_PlayerHitFlag;
 extern s16 *g_PlayerAnim;
-extern s16 D_800FDBDC[][4];
+extern s16 info2_areaBounds[][4];
 extern Obj **sp_ObjList2;
 extern s16 D_800FDCF4[][4], D_800FDD44[];
 extern void *D_80106448[];
@@ -54,20 +54,20 @@ extern SAnimSet32 D_80106458[];
 extern s16 D_800FDD54[][4], D_800FDD56[][4];
 extern s16 D_800FDD58[][4];
 extern void *D_800122FC[];
-extern SBoxAttr D_800FDD7C[];
-extern STypeAttr D_800FDDC4[];
-extern STypeAttr D_800FDDD0[];
+extern SBoxAttr info2_objBoxesA[];
+extern STypeAttr info2_objTypesB[];
+extern STypeAttr info2_objTypesC[];
 void info2_CharDrawActive(Obj *obj);
-extern STypeAttr D_800FDE04[];
+extern STypeAttr info2_objTypesD[];
 void info2_CharMoveThreeStops(Obj *obj);
-extern STypeAttr D_800FDE34[];
+extern STypeAttr info2_objTypesE[];
 extern SBoxAttr D_800FDE58[];
 extern volatile u8 D_8009C269;
 extern u16 D_800FDE70;
 extern s16 D_800FDE74;
 extern void **D_800FDE78;
 extern u8 D_8009C311;
-extern SBoxAttr D_800FDEB8[];
+extern SBoxAttr info2_objBoxesF[];
 extern u8 D_8009C149;
 extern u8 D_8009C14A;
 extern u8 D_8009C312;
@@ -429,18 +429,18 @@ void info2_CharUpdateC(Obj *obj) {
     }
 }
 
-extern SBoxAttr D_800FDEF4[];
+extern SBoxAttr info2_objBoxesG[];
 
-/* Object init from box/type table D_800FDEF4; animation by unk2E, started
+/* Object init from box/type table info2_objBoxesG; animation by unk2E, started
    at frame 0. */
 void info2_CharInitTableFDEF4(Obj *obj) {
-    obj->boxHalfW = D_800FDEF4[obj->subtype].box[0];
-    obj->boxW = D_800FDEF4[obj->subtype].box[1];
-    obj->boxHalfH = D_800FDEF4[obj->subtype].box[2];
-    obj->boxH = D_800FDEF4[obj->subtype].box[3];
-    obj->tpage = D_800FDEF4[obj->subtype].unk1E;
-    obj->model = sp_TexSlots[D_800FDEF4[obj->subtype].idx];
-    obj->anim = D_800FDEF4[obj->subtype].anims[obj->dirFlags];
+    obj->boxHalfW = info2_objBoxesG[obj->subtype].box[0];
+    obj->boxW = info2_objBoxesG[obj->subtype].box[1];
+    obj->boxHalfH = info2_objBoxesG[obj->subtype].box[2];
+    obj->boxH = info2_objBoxesG[obj->subtype].box[3];
+    obj->tpage = info2_objBoxesG[obj->subtype].unk1E;
+    obj->model = sp_TexSlots[info2_objBoxesG[obj->subtype].idx];
+    obj->anim = info2_objBoxesG[obj->subtype].anims[obj->dirFlags];
     Anim_Step(obj, 0);
     obj->brightness = 0x7F;
     obj->rot = 0;

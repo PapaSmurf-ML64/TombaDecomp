@@ -785,7 +785,7 @@ void x14_InitSpriteUpdateAnimTrigger(Obj *obj) {
     }
 }
 
-extern void *D_801293C0;
+extern void *x14_fixedAnim;
 
 /* Set up the scaled sprite, activate it, or release it. */
 void x14_SetUpScaleSpriteActivate(Obj *obj) {
@@ -801,7 +801,7 @@ void x14_SetUpScaleSpriteActivate(Obj *obj) {
         obj->tpage = 13;
         obj->renderFlags = 0x80;
         model = sp_StageSpriteModels[0];
-        animation = D_801293C0;
+        animation = x14_fixedAnim;
         obj->model = model;
         obj->anim = animation;
         break;
@@ -818,7 +818,7 @@ void x14_SetUpScaleSpriteActivate(Obj *obj) {
     }
 }
 
-extern void *D_801293D0[];
+extern void *x14_anims[];
 
 /* Set up the subtype animation, update it, or release the sprite. */
 void x14_SetUpSubtypeAnimUpdate(Obj *obj) {
@@ -842,7 +842,7 @@ void x14_SetUpSubtypeAnimUpdate(Obj *obj) {
         obj->rot = 0;
         obj->renderFlags = 0;
         obj->model = sp_StageSpriteModels[0];
-        obj->anim = D_801293D0[subtype];
+        obj->anim = x14_anims[subtype];
         Anim_ReloadCountdown(obj);
         break;
     }

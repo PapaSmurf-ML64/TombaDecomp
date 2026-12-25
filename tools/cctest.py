@@ -24,9 +24,11 @@ SYM_MAP = {}
 
 def load_symfile(paths):
     for path in paths:
+        if not os.path.exists(path):
+            continue
         with open(path) as f:
             for line in f:
-                m = re.match(r'\s*(\w+)\s*=\s*(0x[0-9A-Fa-f]+|\d+)\s*;', line)
+                m = re.match(r'\s*(?:PROVIDE\(\s*)?(\w+)\s*=\s*(0x[0-9A-Fa-f]+|\d+)\s*\)?\s*;', line)
                 if m:
                     SYM_MAP[m.group(1)] = int(m.group(2), 0)
 
@@ -228,8 +230,18 @@ def main():
     ap.add_argument('-D', '--define', action='append', default=[])
     ap.add_argument('-v', action='store_true')
     a = ap.parse_args()
+    load_symfile([os.path.join(ROOT, 'config', 'scratchpad_syms.ld')])
     if a.symfile:
         load_symfile(a.symfile)
+    else:
+        default_syms = [
+            os.path.join(ROOT, 'symbol_addrs.txt'),
+            os.path.join(ROOT, 'config', 'main_ovl_syms.txt'),
+        ]
+        m_ovl = re.search(r'(?:^|/)src/overlays/([^/]+)/', a.cfile.replace(os.sep, '/'))
+        if m_ovl:
+            default_syms.append(os.path.join(ROOT, 'overlays', f'{m_ovl.group(1)}_syms.txt'))
+        load_symfile(default_syms)
     reorder = a.reorder or is_reorder_src(a.cfile)
     ow, om, ot = original(a.func, a.cfile, asm_dir=a.asm_dir)
     while ow and ow[-1] == 0 and len(ow) > 2 and ow[-2] != 0x03E00008:

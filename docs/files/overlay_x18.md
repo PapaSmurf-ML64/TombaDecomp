@@ -50,7 +50,7 @@ before assigning the flag pointer and the constant, then advancing the
 index in a `for` loop, reproduces the register allocation with ordinary
 C locals.
 
-`x18_SpawnList1` reads the list at `D_8011986C` until the flags halfword
+`x18_SpawnList1` reads the list at `x18_spawnList1` until the flags halfword
 equals `0xFF`. Bit 7 selects type `0x1A` from `Actor_AllocProp`. The other
 entries use type `0x32` from `Actor_AllocEnemy` and copy the animation fields
 and parent pointer. The type `0x32` path checks `unkBA` outside the
@@ -58,7 +58,7 @@ allocation success test, so it can read through a null pointer if the
 pool is exhausted. When `unkBA` is 1, the object goes to state 2 if
 `D_8009C1A9` differs from 1 or the byte at offset `0x19F` from it is set.
 
-`x18_SpawnList2` reads the list at `D_801198A8`. Both branches spawn
+`x18_SpawnList2` reads the list at `x18_spawnList2`. Both branches spawn
 type 0x32. Bit 7 chooses the allocator. Entries with that bit clear
 copy animation fields and link to the parent. Failed allocations skip
 the entry.

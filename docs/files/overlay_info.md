@@ -20,8 +20,8 @@ jtbl_800E752C, ...) follow.
 
 ## Structures
 See overlay_info2.md and include/obj.h. Info-specific: animation sets
-D_800EDAC0 / D_800EDB30 indexed by unk3, animation index unk74 (also flags,
-bit 0x80) and start frame unk76; map collision bytes at *D_800EDAE4 with
+info_animSets / D_800EDB30 indexed by unk3, animation index unk74 (also flags,
+bit 0x80) and start frame unk76; map collision bytes at *info_mapCellFlags with
 row width D_800A39D8.
 
 ## Functions
@@ -140,7 +140,7 @@ From the source comments; not yet described in the sections above.
 | `info_MapTask` | Map screen task (same as info2 func_800ECB64). Proposed name: `info_MapTask`. |
 | `info_SubstateAnimTimerA` | Sub-state: move along direction unk2E (in 1/1024 turns, speed unk7C) unless the target direction byte unk69 says to stop, track the map cell, and count down the timer. |
 | `info_SubstateAnimTimerB` | Sub-state: move along direction unk2E (in 1/1024 turns, speed unk7C) unless the target direction byte unk69 says to stop, track the map cell, and count down the timer. (Identical to info_SubstateAnimTimerA.) |
-| `info_ObjInitFromTable` | Object init from box/type table D_800EDB28 with its first animation. |
+| `info_ObjInitFromTable` | Object init from box/type table info_objBoxes with its first animation. |
 | `info_CheckPlayerContacts` | Refresh area bounds and check the player against qualifying active objects. Proposed name: `info_CheckPlayerContacts`. |
 | `info_PadMove` | Update controller-driven movement and consume the contact state. Proposed name: `info_PadMove`. |
 
@@ -148,7 +148,7 @@ From the source comments; not yet described in the sections above.
 
 `info_CheckPlayerContacts` uses the same update gates and object queue as
 [`func_800ECEEC` in info2](overlay_info2.md#area-bounds-and-contact-pass).
-It reads the four bounds from `D_800EDADC[g_PlayerAnim[1]]`. When the
+It reads the four bounds from `info_areaBounds[g_PlayerAnim[1]]`. When the
 scan runs, it tests the active bit in each object's `unk0` and calls
 `info_SeparateOverlappingObjs` for kinds `0x19`, `0x25`, and `0x26`.
 
@@ -170,6 +170,6 @@ as the index.
 
 | Helper | X bias | Y bias | Cell bytes |
 |---|---|---|---|
-| `info_MapCellFlag` (info) | `+0x80` | `-0x30` | `D_800EDAE4` |
+| `info_MapCellFlag` (info) | `+0x80` | `-0x30` | `info_mapCellFlags` |
 | `func_800ED440` (info2) | `+0x80` | `-0x30` | `D_800FDCB0` |
 | `func_800EBAF8` (info3) | 0 | `+0x540` | `D_800EE044` |

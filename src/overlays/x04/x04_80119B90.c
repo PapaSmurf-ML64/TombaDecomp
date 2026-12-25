@@ -1754,7 +1754,7 @@ void x04_CycleSpritesImageDrawWrapped(Obj *obj) {
     }
 }
 
-extern u8 D_801301AC[], D_801301B4[], D_8012FFCC[];
+extern u8 x04_imageSeqTimers[], x04_imageSeqFrames[], x04_imageSeqPixels[];
 
 /* Advance the timed image sequence and upload its next frame. */
 void x04_ImageSequence(Obj *obj) {
@@ -1768,12 +1768,12 @@ void x04_ImageSequence(Obj *obj) {
         obj->brightness = 0;
     }
     frame = obj->brightness;
-    obj->timer2 = D_801301AC[frame];
+    obj->timer2 = x04_imageSeqTimers[frame];
     rect.x = 208;
     rect.y = 480;
     rect.width = 16;
     rect.height = 5;
-    LoadImage(&rect, D_8012FFCC + D_801301B4[frame] * 160);
+    LoadImage(&rect, x04_imageSeqPixels + x04_imageSeqFrames[frame] * 160);
 }
 
 extern Obj *g_LinkedObj;

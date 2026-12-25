@@ -24,7 +24,7 @@ extern void optsub00_DrawPage1(s32 page);
 extern void optsub00_DrawTextKind2(s16 x, s16 y, s32 idx);
 extern void optsub00_DrawGlyphs(OptText *t, s32 a, s32 b, s32 c);
 extern u8 D_800E9C64[];
-extern s16 D_800EA36C;
+extern s16 optsub00_titleBounce;
 extern s16 D_800EA370;
 extern s16 D_800EA374;
 extern s16 D_800EA378;
@@ -424,7 +424,7 @@ void optsub00_DrawFixedSprites(void) {
 /* Resets the option-screen view parameters. */
 void optsub00_ResetTitleBounce(void) {
     D_800EA378 = 0x1000;
-    D_800EA36C = 0;
+    optsub00_titleBounce = 0;
     D_800EA370 = 0;
     D_800EA374 = 0;
     D_800EA37C = 0x40;
@@ -610,7 +610,7 @@ void optsub00_DrawPage1Highlight(void) {
     }
 }
 
-extern s16 D_800E9EB4[];
+extern s16 optsub00_optionRowSprites[];
 #ifdef VERSION_JP
 extern s16 D_800EAA38[][8];
 extern s16 D_800EAA78[][8];
@@ -619,7 +619,7 @@ extern s16 D_800EAA78[][8];
 /* Draw the options menu, shifting its last rows up when the third option is hidden. */
 void optsub00_DrawOptionRows(s32 first, s32 second) {
     s32 tpage = GetTPage(0, 0, 512, 0);
-    s16 *p = D_800E9EB4;
+    s16 *p = optsub00_optionRowSprites;
 
     while (*p != -1) {
         s16 *q = p;

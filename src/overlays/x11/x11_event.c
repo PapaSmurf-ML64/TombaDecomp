@@ -1264,11 +1264,11 @@ void x11_InitObjUpdateAdvanceRelease(Obj *obj) {
 void x11_Nop(void) {
 }
 
-extern SpawnRecord *D_80118FC8;
+extern SpawnRecord *x11_spawnList;
 
 /* Spawn the area's objects and check progress flags for the fourth entry. */
 void x11_SpawnList(Obj *parent) {
-    SpawnRecord *list = D_80118FC8;
+    SpawnRecord *list = x11_spawnList;
     SpawnRecord *entry;
     Obj *obj;
     s16 i = 0;

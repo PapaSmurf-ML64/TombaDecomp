@@ -55,7 +55,7 @@ row and zeros the other rows.
 ## Letter motion and drawing
 
 `gover_LetterHop` uses the actor's index to read the target X from
-`D_800E7FF4` and Y from `D_800E8004`. Substate 0 subtracts each integer position
+`gover_letterSlotX` and Y from `gover_letterSlotY`. Substate 0 subtracts each integer position
 component from its target, converts the displacement to 16.16,
 and divides by 24 to get the base velocity. Substate 1 adds
 the base velocities to the position, adds the signed hop velocity

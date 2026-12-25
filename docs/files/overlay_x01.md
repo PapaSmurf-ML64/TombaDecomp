@@ -286,7 +286,7 @@ from 0 through 4 because the switch leaves the bounds unset otherwise.
 
 `func_801319D0` makes seven allocation attempts. Each successful
 allocation sets kind `0x21` and uses the attempt index as the subtype.
-It consumes the next signed X/Y offset pair from `D_8013BCDC`,
+It consumes the next signed X/Y offset pair from `x01_spawnOffsets`,
 adds it to the supplied X and Y, and writes the resulting coordinates
 and the supplied Z as 16.16 values.
 

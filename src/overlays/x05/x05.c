@@ -8,7 +8,7 @@ typedef struct {
 } X05ObjectConfig;
 
 extern u8 D_8009C370;
-extern X05ObjectConfig D_80116A14[];
+extern X05ObjectConfig x05_subtypeConfig[];
 
 /* Dispatch the area update and advance the sequence at the camera threshold. */
 void x05_AreaUpdate(Obj *obj) {
@@ -188,7 +188,7 @@ void x05_ChooseContactHelperHandleAnim(Obj *obj) {
             obj->parent->state = 3;
             obj->dirFlags = 1;
             obj->active = 4;
-            obj->anim = D_80116A14[obj->subtype].animations[1];
+            obj->anim = x05_subtypeConfig[obj->subtype].animations[1];
             Anim_ReloadCountdown(obj);
             obj->substate2++;
         }
@@ -218,7 +218,7 @@ void x05_ChooseContactHelperHandleAnim(Obj *obj) {
     case 5:
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            obj->anim = D_80116A14[obj->subtype].animations[0];
+            obj->anim = x05_subtypeConfig[obj->subtype].animations[0];
             Anim_ReloadCountdown(obj);
             Audio_InvalidateAndRestart(0x31, 0);
             obj->substate2++;
@@ -617,13 +617,13 @@ void x05_SelectInteractHandlerSpawnRecords(Obj *obj) {
 void x05_LoadObjsSubtypeCfgStart(Obj *obj) {
     u8 state, flags;
 
-    obj->boxHalfW = D_80116A14[obj->subtype].unk0;
-    obj->boxW = D_80116A14[obj->subtype].unk1;
-    obj->boxHalfH = D_80116A14[obj->subtype].unk2;
-    obj->boxH = D_80116A14[obj->subtype].unk3;
-    obj->tpage = D_80116A14[obj->subtype].unk4;
-    obj->model = sp_TexSlots[D_80116A14[obj->subtype].unk6];
-    obj->anim = D_80116A14[obj->subtype].animations[obj->animSelect];
+    obj->boxHalfW = x05_subtypeConfig[obj->subtype].unk0;
+    obj->boxW = x05_subtypeConfig[obj->subtype].unk1;
+    obj->boxHalfH = x05_subtypeConfig[obj->subtype].unk2;
+    obj->boxH = x05_subtypeConfig[obj->subtype].unk3;
+    obj->tpage = x05_subtypeConfig[obj->subtype].unk4;
+    obj->model = sp_TexSlots[x05_subtypeConfig[obj->subtype].unk6];
+    obj->anim = x05_subtypeConfig[obj->subtype].animations[obj->animSelect];
     Anim_ReloadCountdown(obj);
     state = obj->state + 1;
     flags = obj->dispatchList | 0x80;
@@ -655,12 +655,12 @@ void x05_ObjLifecycle(Obj *obj) {
     }
 }
 
-extern SpawnRecord *D_80116E18[];
+extern SpawnRecord *x05_spawnList[];
 extern u8 D_8009C146;
 
 /* Spawn the selected list and two additional contact objects. */
 void x05_SpawnListTwoContactObjs(Obj *obj) {
-    SpawnRecord *list = D_80116E18[D_8009C255];
+    SpawnRecord *list = x05_spawnList[D_8009C255];
     s16 i = 0;
     SpawnRecord *entry = &list[i];
     Obj *child;

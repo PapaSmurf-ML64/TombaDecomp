@@ -707,3 +707,12 @@ x04_InitUpdateReleaseActorLifecycle2 = 0x8012EDFC; // type:func
 x04_RunContactEventFollowUp = 0x8012EEA4; // type:func
 x04_InitCollBoundsModelAnim2 = 0x8012F460; // type:func
 x04_StartSubstateProgFlagsPermit = 0x8012F5D0; // type:func
+
+// Named overlay globals
+x04_imageSeqPixels = 0x8012FFCC;
+x04_imageSeqTimers = 0x801301AC;
+x04_imageSeqFrames = 0x801301B4;
+x04_animsA = 0x80130424;
+x04_animsB = 0x80130430;
+x04_animsC = 0x80130460;
+x04_animsD = 0x80130478;

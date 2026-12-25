@@ -4,7 +4,7 @@ typedef struct {
     s16 op, arg;
 } X13Command;
 
-extern X13Command *D_8011754C[];
+extern X13Command *x13_spawnList[];
 extern s16 D_80117550[], D_80117552[];
 extern u16 D_8009C642;
 extern s32 D_80119C74, D_80119C78, D_80119C7C, D_80119C80;
@@ -39,7 +39,7 @@ void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
         obj->state++;
         break;
     case 1:
-        cmd = D_8011754C[obj->animSelect];
+        cmd = x13_spawnList[obj->animSelect];
         cmd += obj->unkB6;
         player = &g_Player;
         switch (cmd->op) {

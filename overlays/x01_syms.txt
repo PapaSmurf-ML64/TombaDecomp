@@ -747,3 +747,6 @@ x01_InitDispatchEventReadyRelease = 0x8013AF5C; // type:func
 x01_InitTaskUpdateProgIncomplete = 0x8013B0D8; // type:func
 x01_StartSpawnTimerOn32 = 0x8013B180; // type:func
 x01_SpawnUpTwoObjsRandomized = 0x8013B360; // type:func
+
+// Named overlay globals
+x01_spawnOffsets = 0x8013BCDC;

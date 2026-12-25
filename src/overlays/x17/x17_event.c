@@ -1,7 +1,7 @@
 #include "common.h"
 
-extern SAnimSet D_80118CE0[];
-extern SAnimSet D_80118CEC[];
+extern SAnimSet x17_animsA[];
+extern SAnimSet x17_animsB[];
 extern u8 D_8009C182, D_8009C349, D_8009C4A7;
 
 extern void *D_8011B4E0;
@@ -185,7 +185,7 @@ void x17_SetUpScenerySpriteSubtype(Obj *obj) {
 
 /* Select the object's animation and set its starting frame. */
 void x17_SelectObjsAnimSetStarting(Obj *obj, u16 animation, s16 frame) {
-    obj->anim = D_80118CE0[obj->subtype].anims[animation];
+    obj->anim = x17_animsA[obj->subtype].anims[animation];
     Anim_Step(obj, frame);
 }
 
@@ -204,7 +204,7 @@ void x17_RunContactInteractSwitchWalking(Obj *obj) {
             g_Player.substate2 = 0;
             *(u16 *)obj->padBC = obj->dirFlags;
             obj->dirFlags = obj->onFlaggedCell & 1;
-            obj->anim = D_80118CE0[obj->subtype].anims[2];
+            obj->anim = x17_animsA[obj->subtype].anims[2];
             Anim_Step(obj, 0);
             obj->parent = Text_CreateDefault(2, 0x2C, &pos);
             obj->substate2++;
@@ -220,7 +220,7 @@ void x17_RunContactInteractSwitchWalking(Obj *obj) {
         Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            obj->anim = D_80118CE0[obj->subtype].anims[0];
+            obj->anim = x17_animsA[obj->subtype].anims[0];
             Anim_Step(obj, 0);
             g_GameState.eventLock = 0;
             g_Player.moveSpeed = 0;
@@ -245,7 +245,7 @@ void x17_RunContactInteractSwitchWalking(Obj *obj) {
         g_Player.moveSpeed = 0;
         obj->dirFlags = *(u16 *)obj->padBC;
         sp_FadeLevel = 0;
-        obj->anim = D_80118CE0[obj->subtype].anims[0];
+        obj->anim = x17_animsA[obj->subtype].anims[0];
         Anim_Step(obj, 0);
         g_Player.state = 1;
         g_Player.substate = 0;
@@ -271,7 +271,7 @@ void x17_RunOneTwoContactInteract(Obj *obj) {
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
-            obj->anim = D_80118CE0[obj->subtype].anims[2];
+            obj->anim = x17_animsA[obj->subtype].anims[2];
             Anim_Step(obj, 0);
             *(u16 *)obj->padBC = obj->dirFlags;
             /* Keep the facing store before the interaction flag check. */
@@ -294,7 +294,7 @@ void x17_RunOneTwoContactInteract(Obj *obj) {
             g_GameState.eventLock = 0;
             g_Player.moveSpeed = 0;
             obj->timer = 4;
-            obj->anim = D_80118CE0[obj->subtype].anims[0];
+            obj->anim = x17_animsA[obj->subtype].anims[0];
             Anim_Step(obj, 0);
             obj->substate2 = 2;
         }
@@ -314,7 +314,7 @@ void x17_RunOneTwoContactInteract(Obj *obj) {
             g_GameState.unk7 = 0;
             g_Player.moveSpeed = 0;
             obj->timer = 4;
-            obj->anim = D_80118CE0[obj->subtype].anims[0];
+            obj->anim = x17_animsA[obj->subtype].anims[0];
             Anim_Step(obj, 0);
             if (!D_8009C4A7) {
                 Inventory_Add(0x9B, 1, 1);
@@ -329,7 +329,7 @@ void x17_RunOneTwoContactInteract(Obj *obj) {
         g_Player.moveSpeed = 0;
         obj->dirFlags = *(u16 *)obj->padBC;
         sp_FadeLevel = 0;
-        obj->anim = D_80118CE0[obj->subtype].anims[0];
+        obj->anim = x17_animsA[obj->subtype].anims[0];
         Anim_Step(obj, 0);
         g_Player.state = 1;
         g_Player.substate = 0;
@@ -351,7 +351,7 @@ void x17_WalkLeft(Obj *obj) {
         g_Player.state = 5;
         g_Player.substate = 0;
         g_Player.substate2 = 0;
-        obj->anim = D_80118CE0[obj->subtype].anims[1];
+        obj->anim = x17_animsA[obj->subtype].anims[1];
         Anim_Step(obj, 0);
         obj->dirFlags = 1;
         obj->timer = 60;
@@ -392,7 +392,7 @@ void x17_StartScriptedInteractOnContact(Obj *obj) {
             g_Player.substate2 = 0;
             *(u16 *)obj->padBC = obj->dirFlags;
             obj->dirFlags = obj->onFlaggedCell & 1;
-            obj->anim = D_80118CE0[obj->subtype].anims[2];
+            obj->anim = x17_animsA[obj->subtype].anims[2];
             Anim_Step(obj, 0);
             /* Keep the pointer store before the flag check. */
             *(Obj *volatile *)&obj->parent = Text_CreateDefault(2, 0x30, &pos);
@@ -408,7 +408,7 @@ void x17_StartScriptedInteractOnContact(Obj *obj) {
         Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            obj->anim = D_80118CE0[obj->subtype].anims[0];
+            obj->anim = x17_animsA[obj->subtype].anims[0];
             Anim_Step(obj, 0);
             obj->substate2 = 2;
         }
@@ -424,7 +424,7 @@ void x17_StartScriptedInteractOnContact(Obj *obj) {
         g_Player.moveSpeed = 0;
         obj->dirFlags = *(u16 *)obj->padBC;
         sp_FadeLevel = 0;
-        obj->anim = D_80118CE0[obj->subtype].anims[0];
+        obj->anim = x17_animsA[obj->subtype].anims[0];
         Anim_Step(obj, 0);
         g_Player.state = 1;
         g_Player.substate = 0;
@@ -519,7 +519,7 @@ void x17_InitBoundsAnimRequestRelease(Obj *obj) {
     obj->boxH = D_80118CD8[obj->subtype].bounds[3];
     obj->tpage = D_80118CD8[obj->subtype].unk4;
     obj->model = sp_TexSlots[D_80118CD8[obj->subtype].texture];
-    obj->anim = D_80118CE0[obj->subtype].anims[obj->animSelect];
+    obj->anim = x17_animsA[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->rot = 0;
     obj->renderFlags = 0;
@@ -553,7 +553,7 @@ void x17_InitUpdateReleaseActorLifecycle(Obj *obj) {
 
 /* Select the object's animation from the second table and set its starting frame. */
 void x17_SelectObjsAnimSecondTbl(Obj *obj, u16 animation, s16 frame) {
-    obj->anim = D_80118CEC[obj->subtype].anims[animation];
+    obj->anim = x17_animsB[obj->subtype].anims[animation];
     Anim_Step(obj, frame);
 }
 
@@ -570,7 +570,7 @@ void x17_StartSubtypesInteractWaitCompletion(Obj *obj) {
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
-            obj->anim = D_80118CEC[obj->subtype].anims[2];
+            obj->anim = x17_animsB[obj->subtype].anims[2];
             Anim_Step(obj, 0);
             *(u16 *)obj->padBC = obj->dirFlags;
             obj->dirFlags = obj->onFlaggedCell & 1;
@@ -596,7 +596,7 @@ void x17_StartSubtypesInteractWaitCompletion(Obj *obj) {
         sp_FadeLevel = 0;
         g_GameState.eventLock = 0;
         g_Player.moveSpeed = 0;
-        obj->anim = D_80118CEC[obj->subtype].anims[0];
+        obj->anim = x17_animsB[obj->subtype].anims[0];
         Anim_Step(obj, 0);
         obj->dirFlags = *(u16 *)obj->padBC;
         g_Player.state = 1;
@@ -635,7 +635,7 @@ void x17_InitSecondActorTypeChoose(Obj *obj) {
     obj->boxH = D_80118CE4[obj->subtype].bounds[3];
     obj->tpage = D_80118CE4[obj->subtype].unk4;
     obj->model = sp_TexSlots[D_80118CE4[obj->subtype].texture];
-    obj->anim = D_80118CEC[obj->subtype].anims[obj->animSelect];
+    obj->anim = x17_animsB[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     /* Keep the rotation reset before the substate flag load. */
     *(volatile s32 *)&obj->rot = 0;

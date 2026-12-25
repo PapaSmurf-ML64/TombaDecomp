@@ -48,7 +48,7 @@ state to 3. If `D_8009C17F` is clear, it calls
 ## Subtype setup and task release
 
 `x05_LoadObjsSubtypeCfgStart` takes bounds and model selection from the
-`D_80116A14` row indexed by `unk3`. It takes the animation from
+`x05_subtypeConfig` row indexed by `unk3`. It takes the animation from
 the same row using `unkB4` and initializes its first frame through
 `Anim_ReloadCountdown`. It sets bit 7 of `unk1C`, clears `unk8C`,
 `unkD`, and `unkF`, and advances the object state.
@@ -63,7 +63,7 @@ in state 0, leaves state 1 idle, and releases through
 ## Dependent object initialization
 
 `x05_SpawnListTwoContactObjs` uses `D_8009C255` to select a record list from
-`D_80116E18`. Each record is `0x1C` bytes. A first halfword of
+`x05_spawnList`. Each record is `0x1C` bytes. A first halfword of
 `0xFF` ends the list. The initializer skips a record whose halfword
 at `0x0E` equals 3 when `D_8009C442` is clear.
 

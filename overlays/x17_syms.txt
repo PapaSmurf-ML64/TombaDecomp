@@ -477,3 +477,8 @@ x17_SpawnActorList = 0x80117FBC; // type:func
 x17_SeqPlayerMoveMovieTwo = 0x801181F0; // type:func
 x17_ObjClose3 = 0x80118A90; // type:func
 x17_ManageObjListInitializationUpdate = 0x80118A9C; // type:func
+
+// Named overlay globals
+x17_animsA = 0x80118CE0;
+x17_animsB = 0x80118CEC;
+x17_spawnList = 0x80118DA8;

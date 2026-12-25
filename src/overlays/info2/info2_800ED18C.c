@@ -6,7 +6,7 @@ extern SAnimSet D_800FDEC0[];
 extern SAnimSet D_800FDEFC[];
 extern SAnimSet D_800FDF6C[];
 extern u8 D_8009C310;
-extern SAnimSet D_800FDFFC[];
+extern SAnimSet info2_animSets[];
 typedef struct { u16 unk0; u16 pad[5]; } SU16x12;
 typedef struct { s16 unk0; s16 pad[5]; } SS16x12;
 extern SU16x12 D_800FDBD4[];
@@ -40,14 +40,14 @@ void info2_PlayerRectTriggerCheck(Obj *obj);
 extern u16 sp_PadPrev;
 extern u8 D_8009EB58[];
 extern u16 D_800FDCB8[][6];
-extern u8 *D_800FDCB0; 
+extern u8 *info2_mapCellFlags; 
 extern u16 *D_1F800390;
 extern u8 *D_1F800394;
 extern u16 LoadClut(void *clut, s32 x, s32 y);
 extern void info2_MapCopyLayer(s32 layer, u8 *buf);
 extern u8 *D_800FDCB4;
 extern s16 *g_PlayerAnim;
-extern s16 D_800FDBDC[][4];
+extern s16 info2_areaBounds[][4];
 extern Obj **sp_ObjList2;
 
 /* Third source file of the info2 overlay: its rodata starts a new object at
@@ -79,7 +79,7 @@ s32 info2_MapResolveSlope(Obj *obj, s32 x, s32 y, s32 angle) {
 #endif
     {
         s16 index = (((s16)x + 0x80) >> 3) + row * *width;
-        initial = D_800FDCB0[index] & 0x7F;
+        initial = info2_mapCellFlags[index] & 0x7F;
     }
     type = initial;
     if (!type) {
@@ -94,7 +94,7 @@ s32 info2_MapResolveSlope(Obj *obj, s32 x, s32 y, s32 angle) {
         sample = sp_ProjXY;
         px = sample;
         sample = (s32)((u32)sample << 16) >> 16;
-        sample = D_800FDCB0[(s16)(((sample + 0x80) >> 3) + ((py - 0x28) >> 3) * *width)] & 0x7F;
+        sample = info2_mapCellFlags[(s16)(((sample + 0x80) >> 3) + ((py - 0x28) >> 3) * *width)] & 0x7F;
         type = sample;
         if (!sample) {
             return 0;
@@ -172,7 +172,7 @@ void info2_MapCellFlag(Obj *obj, s16 x, s16 y) {
         s32 row = ((y - 0x30) >> 3) * g_MapView.w;
 #endif
         obj->onFlaggedCell = 0;
-        if (D_800FDCB0[(s16)(((x + 0x80) >> 3) + row)] & 0x80) {
+        if (info2_mapCellFlags[(s16)(((x + 0x80) >> 3) + row)] & 0x80) {
             obj->onFlaggedCell = 1;
         }
     }
@@ -1118,17 +1118,17 @@ void info2_CharUpdateA(Obj *obj) {
     }
 }
 
-extern SBoxAttr D_800FDD7C[];
+extern SBoxAttr info2_objBoxesA[];
 
-/* Object init from box/type table D_800FDD7C; hidden while unkB6 is set. */
+/* Object init from box/type table info2_objBoxesA; hidden while unkB6 is set. */
 void info2_CharInitTableFDD7C(Obj *obj) {
-    obj->boxHalfW = D_800FDD7C[obj->subtype].box[0];
-    obj->boxW = D_800FDD7C[obj->subtype].box[1];
-    obj->boxHalfH = D_800FDD7C[obj->subtype].box[2];
-    obj->boxH = D_800FDD7C[obj->subtype].box[3];
-    obj->tpage = D_800FDD7C[obj->subtype].unk1E;
-    obj->model = sp_TexSlots[D_800FDD7C[obj->subtype].idx];
-    obj->anim = D_800FDD7C[obj->subtype].anims[obj->animSelect];
+    obj->boxHalfW = info2_objBoxesA[obj->subtype].box[0];
+    obj->boxW = info2_objBoxesA[obj->subtype].box[1];
+    obj->boxHalfH = info2_objBoxesA[obj->subtype].box[2];
+    obj->boxH = info2_objBoxesA[obj->subtype].box[3];
+    obj->tpage = info2_objBoxesA[obj->subtype].unk1E;
+    obj->model = sp_TexSlots[info2_objBoxesA[obj->subtype].idx];
+    obj->anim = info2_objBoxesA[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->rot = 0;
     obj->renderFlags = 0;
@@ -1163,15 +1163,15 @@ void info2_CharTaskA(Obj *obj) {
     }
 }
 
-extern STypeAttr D_800FDDC4[];
+extern STypeAttr info2_objTypesB[];
 
-/* Object init from type table D_800FDDC4: animation by unkB4; hidden (unk6B = 0)
+/* Object init from type table info2_objTypesB: animation by unkB4; hidden (unk6B = 0)
    when unkB6 is set. */
 void info2_CharInitTableFDDC4(Obj *obj) {
-    obj->tpage = D_800FDDC4[obj->subtype].unk1E;
-    *(u32 *)((u8 *)obj + 0x3C) = sp_TexSlots[D_800FDDC4[obj->subtype].idx];
+    obj->tpage = info2_objTypesB[obj->subtype].unk1E;
+    *(u32 *)((u8 *)obj + 0x3C) = sp_TexSlots[info2_objTypesB[obj->subtype].idx];
     obj->renderFlags = 1;
-    obj->anim = D_800FDDC4[obj->subtype].anims[obj->animSelect];
+    obj->anim = info2_objTypesB[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->rot = 0;
     if (obj->unkB6 != 0) {
@@ -1210,10 +1210,10 @@ void info2_CharTaskSelectA(Obj *obj) {
 
     switch (state) {
     case 0:
-        obj->tpage = D_800FDDC4[obj->subtype].unk1E;
-        *(u32 *)((u8 *)obj + 0x3C) = sp_TexSlots[D_800FDDC4[obj->subtype].idx];
+        obj->tpage = info2_objTypesB[obj->subtype].unk1E;
+        *(u32 *)((u8 *)obj + 0x3C) = sp_TexSlots[info2_objTypesB[obj->subtype].idx];
         obj->renderFlags = 1;
-        obj->anim = D_800FDDC4[obj->subtype].anims[obj->animSelect];
+        obj->anim = info2_objTypesB[obj->subtype].anims[obj->animSelect];
         Anim_ReloadCountdown(obj);
         obj->rot = 0;
         if (obj->unkB6 != 0) {
@@ -1251,14 +1251,14 @@ void info2_CharTaskSelectA(Obj *obj) {
     }
 }
 
-extern STypeAttr D_800FDDD0[];
+extern STypeAttr info2_objTypesC[];
 
-/* Initialize the character from D_800FDDD0. */
+/* Initialize the character from info2_objTypesC. */
 void info2_CharInitTableFDDD0(Obj *obj) {
-    obj->tpage = D_800FDDD0[obj->subtype].unk1E;
-    *(u32 *)((u8 *)obj + 0x3C) = sp_TexSlots[D_800FDDD0[obj->subtype].idx];
+    obj->tpage = info2_objTypesC[obj->subtype].unk1E;
+    *(u32 *)((u8 *)obj + 0x3C) = sp_TexSlots[info2_objTypesC[obj->subtype].idx];
     obj->renderFlags = 1;
-    obj->anim = D_800FDDD0[obj->subtype].anims[obj->animSelect];
+    obj->anim = info2_objTypesC[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->rot = 0;
     if (obj->unkB6 != 0) {

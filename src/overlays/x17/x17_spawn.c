@@ -112,11 +112,11 @@ void x17_InitObjApplyRangeCheck(Obj *obj) {
     }
 }
 
-extern X17Spawn *D_80118DA8;
+extern X17Spawn *x17_spawnList;
 
 /* Spawn each list entry, registering type-0x32 actors in the script slots. */
 void x17_SpawnActorList(Obj *parent) {
-    X17Spawn *list = D_80118DA8;
+    X17Spawn *list = x17_spawnList;
     X17Spawn *entry;
     Obj *obj;
     s16 i;

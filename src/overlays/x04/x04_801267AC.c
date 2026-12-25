@@ -369,11 +369,11 @@ void x04_SaveStartingPosBobDispatch(Obj *obj) {
     }
 }
 
-extern SAnimSet D_80130424[];
+extern SAnimSet x04_animsA[];
 
 /* Select the animation and starting frame for the object subtype. */
 void x04_SelectAnimStartingFrameObj(Obj *obj, s16 anim, s16 frame) {
-    obj->anim = D_80130424[obj->subtype].anims[anim];
+    obj->anim = x04_animsA[obj->subtype].anims[anim];
     Anim_Step(obj, frame);
 }
 
@@ -403,14 +403,14 @@ void x04_SelectContactEvent03(Obj *obj) {
         } else {
             obj->parent = Text_CreateDefault(4, 0, &pos);
         }
-        obj->anim = D_80130424[obj->subtype].anims[2];
+        obj->anim = x04_animsA[obj->subtype].anims[2];
         Anim_Step(obj, 0);
         obj->substate2++;
         break;
     case 2:
         if (obj->parent->state == step) {
             obj->parent->state = 3;
-            obj->anim = D_80130424[obj->subtype].anims[0];
+            obj->anim = x04_animsA[obj->subtype].anims[0];
             Anim_Step(obj, 0);
             obj->substate2++;
         }
@@ -457,14 +457,14 @@ void x04_ConsumeItem94RunThree(Obj *obj) {
     case 2:
         pos = *(SPos *)&obj->x;
         obj->parent = Text_CreateDefault(4, 1, &pos);
-        obj->anim = D_80130424[obj->subtype].anims[2];
+        obj->anim = x04_animsA[obj->subtype].anims[2];
         Anim_Step(obj, 0);
         obj->substate2++;
         break;
     case 3:
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            obj->anim = D_80130424[obj->subtype].anims[0];
+            obj->anim = x04_animsA[obj->subtype].anims[0];
             Anim_Step(obj, 0);
             Audio_InvalidateAndRestart(0x70, 0);
             obj->timer = 300;
@@ -475,7 +475,7 @@ void x04_ConsumeItem94RunThree(Obj *obj) {
         if (--obj->timer <= 0) {
             pos = *(SPos *)&obj->x;
             obj->parent = Text_CreateDefault(4, 2, &pos);
-            obj->anim = D_80130424[obj->subtype].anims[2];
+            obj->anim = x04_animsA[obj->subtype].anims[2];
             Anim_Step(obj, 0);
             obj->substate2++;
         }
@@ -483,7 +483,7 @@ void x04_ConsumeItem94RunThree(Obj *obj) {
     case 5:
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            obj->anim = D_80130424[obj->subtype].anims[0];
+            obj->anim = x04_animsA[obj->subtype].anims[0];
             Anim_Step(obj, 0);
             Audio_StartUncachedEntry(0x99, 0, 0);
             obj->timer = 300;
@@ -498,7 +498,7 @@ void x04_ConsumeItem94RunThree(Obj *obj) {
     case 7:
         pos = *(SPos *)&obj->x;
         obj->parent = Text_CreateDefault(4, 3, &pos);
-        obj->anim = D_80130424[obj->subtype].anims[2];
+        obj->anim = x04_animsA[obj->subtype].anims[2];
         Anim_Step(obj, 0);
         obj->substate2++;
         break;
@@ -510,7 +510,7 @@ void x04_ConsumeItem94RunThree(Obj *obj) {
     case 8:
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            obj->anim = D_80130424[obj->subtype].anims[0];
+            obj->anim = x04_animsA[obj->subtype].anims[0];
             Anim_Step(obj, 0);
             obj->substate2 = 15;
         }
@@ -565,7 +565,7 @@ void x04_EventSequence(Obj *obj) {
         if (--obj->timer <= 0) {
             pos = *(SPos *)&obj->x;
             obj->parent = Text_CreateDefault(4, 4, &pos);
-            obj->anim = D_80130424[obj->subtype].anims[2];
+            obj->anim = x04_animsA[obj->subtype].anims[2];
             Anim_Step(obj, 0);
             obj->substate2++;
         }
@@ -581,7 +581,7 @@ void x04_EventSequence(Obj *obj) {
     case 3:
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            obj->anim = D_80130424[obj->subtype].anims[0];
+            obj->anim = x04_animsA[obj->subtype].anims[0];
             Anim_Step(obj, 0);
             common_SetHudAnimAndLatch(&g_Player, 0x44, 0);
             obj->timer = 20;
@@ -598,7 +598,7 @@ void x04_EventSequence(Obj *obj) {
             g_Player.rot = 192;
             pos = *(SPos *)&obj->x;
             obj->parent = Text_CreateDefault(4, 6, &pos);
-            obj->anim = D_80130424[obj->subtype].anims[2];
+            obj->anim = x04_animsA[obj->subtype].anims[2];
             Anim_Step(obj, 0);
             obj->substate2++;
         }
@@ -606,7 +606,7 @@ void x04_EventSequence(Obj *obj) {
     case 5:
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            obj->anim = D_80130424[obj->subtype].anims[0];
+            obj->anim = x04_animsA[obj->subtype].anims[0];
             Anim_Step(obj, 0);
             obj->substate2++;
         }
@@ -623,7 +623,7 @@ void x04_EventSequence(Obj *obj) {
             obj->timer = 20;
             pos = *(SPos *)&obj->x;
             obj->parent = Text_CreateDefault(4, 7, &pos);
-            obj->anim = D_80130424[obj->subtype].anims[2];
+            obj->anim = x04_animsA[obj->subtype].anims[2];
             Anim_Step(obj, 0);
             obj->substate2++;
         }
@@ -631,7 +631,7 @@ void x04_EventSequence(Obj *obj) {
     case 8:
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            obj->anim = D_80130424[obj->subtype].anims[0];
+            obj->anim = x04_animsA[obj->subtype].anims[0];
             Anim_Step(obj, 0);
             obj->substate2++;
         }
@@ -734,7 +734,7 @@ void x04_EventSequence(Obj *obj) {
             g_Player.substate2 = 0;
             pos = *(SPos *)&obj->x;
             obj->parent = Text_CreateDefault(4, 8, &pos);
-            obj->anim = D_80130424[obj->subtype].anims[2];
+            obj->anim = x04_animsA[obj->subtype].anims[2];
             Anim_Step(obj, 0);
             obj->substate2++;
         }
@@ -742,7 +742,7 @@ void x04_EventSequence(Obj *obj) {
     case 21:
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            obj->anim = D_80130424[obj->subtype].anims[0];
+            obj->anim = x04_animsA[obj->subtype].anims[0];
             Anim_Step(obj, 0);
             obj->timer = 30;
             obj->substate2++;
@@ -752,7 +752,7 @@ void x04_EventSequence(Obj *obj) {
         if (--obj->timer <= 0) {
             pos = *(SPos *)&obj->x;
             obj->parent = Text_CreateDefault(4, 9, &pos);
-            obj->anim = D_80130424[obj->subtype].anims[2];
+            obj->anim = x04_animsA[obj->subtype].anims[2];
             Anim_Step(obj, 0);
             obj->substate2++;
         }
@@ -760,7 +760,7 @@ void x04_EventSequence(Obj *obj) {
     case 23:
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            obj->anim = D_80130424[obj->subtype].anims[0];
+            obj->anim = x04_animsA[obj->subtype].anims[0];
             Anim_Step(obj, 0);
             Audio_StartUncachedEntry(0x77, 0, 0);
             obj->timer = 200;
@@ -949,12 +949,12 @@ void x04_InitUpdateReleaseActorLifecycle(Obj *obj) {
     }
 }
 
-extern SAnimSet D_80130430[];
+extern SAnimSet x04_animsB[];
 
 /* Change animation and reset its frame when the index changes. */
 void x04_ChangeAnimResetFrameIdx(Obj *obj, s16 anim, s16 frame) {
     if (anim != obj->lastAnimIndex) {
-        obj->anim = D_80130430[obj->subtype].anims[anim];
+        obj->anim = x04_animsB[obj->subtype].anims[anim];
         Anim_Step(obj, frame);
         obj->lastAnimIndex = anim;
     }
@@ -978,7 +978,7 @@ void x04_CountFirstContactRunEvent(Obj *obj) {
             g_Player.substate2 = 0;
             anim = 2;
             if (anim != obj->lastAnimIndex) {
-                obj->anim = D_80130430[obj->subtype].anims[anim];
+                obj->anim = x04_animsB[obj->subtype].anims[anim];
                 Anim_Step(obj, 0);
                 obj->lastAnimIndex = anim;
             }
@@ -998,7 +998,7 @@ void x04_CountFirstContactRunEvent(Obj *obj) {
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             if (0 != obj->lastAnimIndex) {
-                obj->anim = D_80130430[obj->subtype].anims[0];
+                obj->anim = x04_animsB[obj->subtype].anims[0];
                 Anim_Step(obj, 0);
                 obj->lastAnimIndex = 0;
             }
@@ -1090,11 +1090,11 @@ void x04_InitActorUpdateSubstatesAdvance(Obj *obj) {
     }
 }
 
-extern SAnimSet D_80130460[];
+extern SAnimSet x04_animsC[];
 
 /* Select the animation and starting frame from the second table. */
 void x04_SelectAnimStartingFrameSecond(Obj *obj, s16 anim, s16 frame) {
-    obj->anim = D_80130460[obj->subtype].anims[anim];
+    obj->anim = x04_animsC[obj->subtype].anims[anim];
     Anim_Step(obj, frame);
 }
 

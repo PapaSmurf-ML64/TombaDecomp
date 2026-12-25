@@ -5,7 +5,7 @@ extern SAnimSet D_800FDEC0[];
 extern SAnimSet D_800FDEFC[];
 extern SAnimSet D_800FDF6C[];
 extern u8 D_8009C310;
-extern SAnimSet D_800FDFFC[];
+extern SAnimSet info2_animSets[];
 typedef struct { u16 unk0; u16 pad[5]; } SU16x12;
 typedef struct { s16 unk0; s16 pad[5]; } SS16x12;
 extern SU16x12 D_800FDBD4[];
@@ -38,7 +38,7 @@ void info2_PlayerRectTriggerCheck(Obj *obj);
 extern u16 sp_PadPrev;
 extern u8 D_8009EB58[];
 extern u16 D_800FDCB8[][6];
-extern u8 *D_800FDCB0; 
+extern u8 *info2_mapCellFlags; 
 extern u16 *D_1F800390;
 extern u8 *D_1F800394;
 extern u16 LoadClut(void *clut, s32 x, s32 y);
@@ -46,7 +46,7 @@ extern void info2_MapCopyLayer(s32 layer, u8 *buf);
 extern u8 *D_800FDCB4;
 extern u8 sp_ContactFlag, g_PlayerHitFlag;
 extern s16 *g_PlayerAnim;
-extern s16 D_800FDBDC[][4];
+extern s16 info2_areaBounds[][4];
 extern Obj **sp_ObjList2;
 extern s16 sp_ObjList2Count;
 extern s16 D_800FDCF4[][4], D_800FDD44[];
@@ -55,24 +55,24 @@ extern SAnimSet32 D_80106458[];
 extern s16 D_800FDD54[][4], D_800FDD56[][4];
 extern s16 D_800FDD58[][4];
 extern void *D_800122FC[];
-extern SBoxAttr D_800FDD7C[];
-extern STypeAttr D_800FDDC4[];
-extern STypeAttr D_800FDDD0[];
+extern SBoxAttr info2_objBoxesA[];
+extern STypeAttr info2_objTypesB[];
+extern STypeAttr info2_objTypesC[];
 void info2_CharDrawActive(Obj *obj);
-extern STypeAttr D_800FDE04[];
+extern STypeAttr info2_objTypesD[];
 void info2_CharMoveThreeStops(Obj *obj);
-extern STypeAttr D_800FDE34[];
+extern STypeAttr info2_objTypesE[];
 extern SBoxAttr D_800FDE58[];
 extern volatile u8 D_8009C269;
 extern u16 D_800FDE70;
 extern s16 D_800FDE74;
 extern void **D_800FDE78;
 extern u8 D_8009C311;
-extern SBoxAttr D_800FDEB8[];
+extern SBoxAttr info2_objBoxesF[];
 extern u8 D_8009C149;
 extern u8 D_8009C14A;
 extern u8 D_8009C312;
-extern SBoxAttr D_800FDEF4[];
+extern SBoxAttr info2_objBoxesG[];
 extern u8 D_8009C16F;
 
 /* Source file of the info2 overlay whose rodata starts at 0x800E79E4 (jtbl_800E79E4).
@@ -569,18 +569,18 @@ void info2_CharUpdateD(Obj *obj) {
     }
 }
 
-extern SBoxAttr D_800FDF64[];
+extern SBoxAttr info2_objBoxesH[];
 
-/* Object init from box/type table D_800FDF64: collision box, attributes and
+/* Object init from box/type table info2_objBoxesH: collision box, attributes and
    animation (by unkB4); brightness 0x7F. */
 void info2_CharInitTableFDF64(Obj *obj) {
-    obj->boxHalfW = D_800FDF64[obj->subtype].box[0];
-    obj->boxW = D_800FDF64[obj->subtype].box[1];
-    obj->boxHalfH = D_800FDF64[obj->subtype].box[2];
-    obj->boxH = D_800FDF64[obj->subtype].box[3];
-    obj->tpage = D_800FDF64[obj->subtype].unk1E;
-    obj->model = sp_TexSlots[D_800FDF64[obj->subtype].idx];
-    obj->anim = D_800FDF64[obj->subtype].anims[obj->animSelect];
+    obj->boxHalfW = info2_objBoxesH[obj->subtype].box[0];
+    obj->boxW = info2_objBoxesH[obj->subtype].box[1];
+    obj->boxHalfH = info2_objBoxesH[obj->subtype].box[2];
+    obj->boxH = info2_objBoxesH[obj->subtype].box[3];
+    obj->tpage = info2_objBoxesH[obj->subtype].unk1E;
+    obj->model = sp_TexSlots[info2_objBoxesH[obj->subtype].idx];
+    obj->anim = info2_objBoxesH[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->brightness = 0x7F;
     obj->rot = 0;
@@ -611,18 +611,18 @@ void info2_CharTaskH(Obj *obj) {
     }
 }
 
-extern SBoxAttr D_800FDFA0[];
+extern SBoxAttr info2_objBoxesI[];
 
-/* Object init from box/type table D_800FDFA0: collision box, attributes and
+/* Object init from box/type table info2_objBoxesI: collision box, attributes and
    animation (by unkB4); brightness 0x7F. */
 void info2_CharInitTableFDFA0(Obj *obj) {
-    obj->boxHalfW = D_800FDFA0[obj->subtype].box[0];
-    obj->boxW = D_800FDFA0[obj->subtype].box[1];
-    obj->boxHalfH = D_800FDFA0[obj->subtype].box[2];
-    obj->boxH = D_800FDFA0[obj->subtype].box[3];
-    obj->tpage = D_800FDFA0[obj->subtype].unk1E;
-    obj->model = sp_TexSlots[D_800FDFA0[obj->subtype].idx];
-    obj->anim = D_800FDFA0[obj->subtype].anims[obj->animSelect];
+    obj->boxHalfW = info2_objBoxesI[obj->subtype].box[0];
+    obj->boxW = info2_objBoxesI[obj->subtype].box[1];
+    obj->boxHalfH = info2_objBoxesI[obj->subtype].box[2];
+    obj->boxH = info2_objBoxesI[obj->subtype].box[3];
+    obj->tpage = info2_objBoxesI[obj->subtype].unk1E;
+    obj->model = sp_TexSlots[info2_objBoxesI[obj->subtype].idx];
+    obj->anim = info2_objBoxesI[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->brightness = 0x7F;
     obj->rot = 0;
@@ -650,7 +650,7 @@ void info2_CharTaskPadCycle(Obj *obj) {
         if (sp_PadPressed & 0x1000) {
 #endif
             obj->animSelect = (obj->animSelect + 1) & 7;
-            obj->anim = D_800FDFA0[obj->subtype].anims[obj->animSelect];
+            obj->anim = info2_objBoxesI[obj->subtype].anims[obj->animSelect];
             Anim_ReloadCountdown(obj);
         }
         Anim_Tick(obj);
@@ -669,13 +669,13 @@ void info2_SetDirAnimIfChangedB(Obj *obj, s16 anim, s16 frame) {
     u16 i = obj->dirFlags + anim;
 
     if ((s16)i != obj->lastAnimIndex) {
-        obj->anim = D_800FDFFC[obj->subtype].anims[(s16)i];
+        obj->anim = info2_animSets[obj->subtype].anims[(s16)i];
         Anim_Step(obj, frame);
         obj->lastAnimIndex = i;
     }
 }
 
-/* Animation sub-state like info2_AnimSubState, using animation sets D_800FDFFC. */
+/* Animation sub-state like info2_AnimSubState, using animation sets info2_animSets. */
 void info2_AnimSubStateD(Obj *obj) {
     s16 anim;
 
@@ -683,7 +683,7 @@ void info2_AnimSubStateD(Obj *obj) {
     case 0:
         anim = obj->dirFlags;
         if (anim != obj->lastAnimIndex) {
-            obj->anim = D_800FDFFC[obj->subtype].anims[anim];
+            obj->anim = info2_animSets[obj->subtype].anims[anim];
             Anim_Step(obj, 0);
             obj->lastAnimIndex = anim;
         }
@@ -704,7 +704,7 @@ void info2_PatrolVertE(Obj *obj) {
         obj->velY2 = obj->dirFlags & 2 ? 128 : -128;
         anim = obj->dirFlags + 4;
         if (anim != obj->lastAnimIndex) {
-            obj->anim = D_800FDFFC[obj->subtype].anims[anim];
+            obj->anim = info2_animSets[obj->subtype].anims[anim];
             Anim_Step(obj, 0);
             obj->lastAnimIndex = anim;
         }
@@ -733,7 +733,7 @@ void info2_PatrolVertE(Obj *obj) {
             obj->velY2 = -obj->velY2;
             anim = obj->dirFlags + 4;
             if (anim != obj->lastAnimIndex) {
-                obj->anim = D_800FDFFC[obj->subtype].anims[anim];
+                obj->anim = info2_animSets[obj->subtype].anims[anim];
                 Anim_Step(obj, 0);
                 obj->lastAnimIndex = anim;
             }
@@ -752,7 +752,7 @@ void info2_PatrolHorizE(Obj *obj) {
         obj->velX2 = obj->dirFlags & 2 ? -128 : 128;
         anim = obj->dirFlags + 4;
         if (anim != obj->lastAnimIndex) {
-            obj->anim = D_800FDFFC[obj->subtype].anims[anim];
+            obj->anim = info2_animSets[obj->subtype].anims[anim];
             Anim_Step(obj, 0);
             obj->lastAnimIndex = anim;
         }
@@ -781,7 +781,7 @@ void info2_PatrolHorizE(Obj *obj) {
             obj->velX2 = -obj->velX2;
             anim = obj->dirFlags + 4;
             if (anim != obj->lastAnimIndex) {
-                obj->anim = D_800FDFFC[obj->subtype].anims[anim];
+                obj->anim = info2_animSets[obj->subtype].anims[anim];
                 Anim_Step(obj, 0);
                 obj->lastAnimIndex = anim;
             }
@@ -801,7 +801,7 @@ void info2_PatrolDiagYE(Obj *obj) {
         obj->velY2 = obj->dirFlags & 2 ? 128 : -128;
         anim = obj->dirFlags + 4;
         if (anim != obj->lastAnimIndex) {
-            obj->anim = D_800FDFFC[obj->subtype].anims[anim];
+            obj->anim = info2_animSets[obj->subtype].anims[anim];
             Anim_Step(obj, 0);
             obj->lastAnimIndex = anim;
         }
@@ -832,7 +832,7 @@ void info2_PatrolDiagYE(Obj *obj) {
             obj->velY2 = -obj->velY2;
             anim = obj->dirFlags + 4;
             if (anim != obj->lastAnimIndex) {
-                obj->anim = D_800FDFFC[obj->subtype].anims[anim];
+                obj->anim = info2_animSets[obj->subtype].anims[anim];
                 Anim_Step(obj, 0);
                 obj->lastAnimIndex = anim;
             }
@@ -852,7 +852,7 @@ void info2_PatrolDiagXE(Obj *obj) {
         obj->velY2 = obj->dirFlags & 2 ? 128 : -128;
         anim = obj->dirFlags + 4;
         if (anim != obj->lastAnimIndex) {
-            obj->anim = D_800FDFFC[obj->subtype].anims[anim];
+            obj->anim = info2_animSets[obj->subtype].anims[anim];
             Anim_Step(obj, 0);
             obj->lastAnimIndex = anim;
         }
@@ -883,7 +883,7 @@ void info2_PatrolDiagXE(Obj *obj) {
             obj->velY2 = -obj->velY2;
             anim = obj->dirFlags + 4;
             if (anim != obj->lastAnimIndex) {
-                obj->anim = D_800FDFFC[obj->subtype].anims[anim];
+                obj->anim = info2_animSets[obj->subtype].anims[anim];
                 Anim_Step(obj, 0);
                 obj->lastAnimIndex = anim;
             }

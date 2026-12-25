@@ -480,3 +480,7 @@ x18_RunDialog12TriggerTimed = 0x8011852C; // type:func
 x18_RunObjInteractRestoreOrientation = 0x80118824; // type:func
 x18_PickMissingFlagMsg = 0x80118A8C; // type:func
 x18_InitSubtypeCollBoundsAnim = 0x80119504; // type:func
+
+// Named overlay globals
+x18_spawnList1 = 0x8011986C;
+x18_spawnList2 = 0x801198A8;

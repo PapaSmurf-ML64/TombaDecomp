@@ -2872,7 +2872,7 @@ extern u8 D_801093D4; /* obj.unk4 */
 void dspsub_TextUpdate(DMenuText *o, s32 bank);
 
 /* Separate symbols preserve independent stores into the menu text object. */
-extern u8 D_801093D0; /* obj.unk0 */
+extern u8 dspsub_menuObj; /* obj.unk0 */
 extern u8 (*D_800FECE8[])[2];
 extern s16 D_80108F58[], D_80108F68[], D_80108F80[];
 extern s32 D_801102F8;
@@ -3372,13 +3372,13 @@ showMessage:
         }
         break;
     case 5:
-        dspsub_TextUpdate((DMenuText *)&D_801093D0, 2);
+        dspsub_TextUpdate((DMenuText *)&dspsub_menuObj, 2);
         if (D_801093D4 == 2) {
             ctx->pad0[1] = 4;
         }
         break;
     case 6:
-        dspsub_TextUpdate((DMenuText *)&D_801093D0, 2);
+        dspsub_TextUpdate((DMenuText *)&dspsub_menuObj, 2);
         if (D_801093D4 == 2) {
             ctx->pad0[1] = 2;
         }
@@ -3426,7 +3426,7 @@ void *dspsub_ReserveMenuTextList(s32 group, s32 message, s32 bank) {
     s32 groupOffset;
 
     i = 0;
-    object = &D_801093D0;
+    object = &dspsub_menuObj;
     for (; i < 4; i++) {
         if (g_TextListHeaders[i].count == -1) {
             *object = 1;
@@ -3674,7 +3674,7 @@ s32 dspsub_ProgressPageUpdate(D3Ctx *ctx) {
         }
         break;
     case 3:
-        dspsub_TextUpdate((DMenuText *)&D_801093D0, 3);
+        dspsub_TextUpdate((DMenuText *)&dspsub_menuObj, 3);
         if (D_801093D4 == 2) {
             ctx->pad0[1] = 2;
         }
@@ -3716,7 +3716,7 @@ typedef struct DText {
     void *msg;  /* 0x10 */
     void *font; /* 0x14 */
 } DText;
-extern DText D_801102F4;
+extern DText dspsub_textWindowState;
 void dspsub_MapViewClamp(Obj *obj);
 
 extern void *D_800FDD90;
@@ -3780,7 +3780,7 @@ Obj *dspsub_MapMarkerInit(void) {
     marker->y.w = ((y1 + y2) / 2) << 16;
     marker->z.w = ((z1 + z2) / 2) << 16;
     *(DspPosition *)&marker->originX = *(DspPosition *)&marker->x;
-    D_801102F4.mode = *index;
+    dspsub_textWindowState.mode = *index;
     marker->animSelect = 0;
     marker->unkB6 = link->unk2;
     /* Keep the link field store before the final flag update. */
@@ -4053,7 +4053,7 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
         if (g_GameState.stage == 14) {
             break;
         }
-        link = &D_800FCB80[D_801102F4.mode];
+        link = &D_800FCB80[dspsub_textWindowState.mode];
         dir = dspsub_MapMoveOrReadDir();
         if (dir == link->dir) {
             marker->originX = ((D_800FC4E4[link->from].x << 16) - marker->x.w) / 4;
@@ -4097,7 +4097,7 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
         dir = dspsub_MapMoveOrReadDir();
         while (route[0] != 0xFF) {
             link = &D_800FCB80[route[2]];
-            D_801102F4.mode = route[2];
+            dspsub_textWindowState.mode = route[2];
             if (route[0] == dir && D_8009C62C[link->unk2] != 0) {
                 marker->originX = ((((D_800FC4E4[link->from].x + D_800FC4E4[link->to].x) / 2) << 16) - marker->x.w) / 4;
                 marker->originY = ((((D_800FC4E4[link->from].y + D_800FC4E4[link->to].y) / 2) << 16) - marker->y.w) / 4;
@@ -4203,7 +4203,7 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
         if (g_Stage == 14) {
             break;
         }
-        link = &D_800FCB80[D_801102F4.mode];
+        link = &D_800FCB80[dspsub_textWindowState.mode];
         dir = dspsub_MapMoveOrReadDir();
         if (dir == link->dir) {
             marker->originX = (((D_800FC4E4[link->from].x + 8) << 16) - marker->x.w) / 4;
@@ -4250,7 +4250,7 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
         dir = dspsub_MapMoveOrReadDir();
         while (route[0] != 0xFF) {
             link = &D_800FCB80[route[2]];
-            D_801102F4.mode = route[2];
+            dspsub_textWindowState.mode = route[2];
             if (route[0] == dir && D_8009C62C[link->unk2] != 0) {
                 marker->originX = ((((D_800FC4E4[link->from].x + 8 + D_800FC4E4[link->to].x + 8) / 2) << 16) - marker->x.w) / 4;
                 marker->originY = ((((D_800FC4E4[link->from].y + 2 + D_800FC4E4[link->to].y + 2) / 2) << 16) - marker->y.w) / 4;
@@ -4339,7 +4339,7 @@ s32 dspsub_BrowseItemDescriptions(D3Ctx *ctx) {
         }
         break;
     case 2:
-        dspsub_TextUpdate((DMenuText *)&D_801093D0, 2);
+        dspsub_TextUpdate((DMenuText *)&dspsub_menuObj, 2);
         if (D_801093D4 == 2) {
             ctx->pad0[1] = 1;
         }
@@ -4527,7 +4527,7 @@ draw:
         g_TextListHeaders[o->text.list].x = o->text.x;
         g_TextListHeaders[o->text.list].y = o->text.y;
         if (g_TextListHeaders[o->text.list].count != -1) {
-            Text_DrawList(&D_801093D0);
+            Text_DrawList(&dspsub_menuObj);
         }
         break;
     case 2:
@@ -4649,14 +4649,14 @@ extern DPosition D_801083FC[], D_801083D8[], D_801083A0[];
 extern DPosition D_80108DC8[], D_80108E28[], D_80108E40[];
 #ifdef VERSION_JP
 extern DPosition D_8010941C[], D_80109434[], D_80108394[];
-extern void *D_80107EB8[], *D_80107F08[], **D_801081A8[];
+extern void *D_80107EB8[], *dspsub_stageMsgByArea[], **D_801081A8[];
 extern s16 D_800B07B8;
 void Hud_DrawDigitBackdrop(void *, s32, s32);
 void Render_DrawScreenSpaceParts(Obj *);
 #else
 extern void *D_80108394[], **D_80107EB8[], **D_801081A8[];
 #ifdef VERSION_EU
-extern void *D_80107F08[];
+extern void *dspsub_stageMsgByArea[];
 #endif
 #endif
 extern u8 D_801083F8[];
@@ -4745,7 +4745,7 @@ void dspsub_DrawScreen(void) {
             D_80110314 = ((void **)ctx->handlers[3])[D_801083F8[idx]];
         }
         dspsub_DrawFrameSprites(1);
-        D_801102F4.x = icon->x;
+        dspsub_textWindowState.x = icon->x;
         D_8011030E = *(u16 *)&icon->y;
         D_80110310 = *(u16 *)&ctx->unk10 + *(u16 *)&icon->page;
         D_80110312 = 0x7C15;
@@ -4780,16 +4780,16 @@ void dspsub_DrawScreen(void) {
         if (g_Stage == 9) {
             D_8011031C = D_80107EB8[g_Area];
         } else {
-            D_8011031C = D_80107F08[g_Stage];
+            D_8011031C = dspsub_stageMsgByArea[g_Stage];
         }
-        D_801102F4.font = D_800FEE44;
+        dspsub_textWindowState.font = D_800FEE44;
         dspsub_DrawGlyphStream(5);
-        D_801102F4.x = 48;
-        D_801102F4.y = 44;
-        D_801102F4.unk6 = 0x7C15;
-        D_801102F4.unk4 = ctx->unk10 + 1;
+        dspsub_textWindowState.x = 48;
+        dspsub_textWindowState.y = 44;
+        dspsub_textWindowState.unk6 = 0x7C15;
+        dspsub_textWindowState.unk4 = ctx->unk10 + 1;
         D_8011031C = D_801081A8[g_Stage][g_Area];
-        D_801102F4.font = D_800FEE44;
+        dspsub_textWindowState.font = D_800FEE44;
         dspsub_DrawGlyphStream(5);
         for (p = D_80108394; p->x != -1; p++) {
             D_8011030C.x = p->x;
@@ -5167,9 +5167,9 @@ void dspsub_DrawScreen(void) {
             D_8011030C.x = label->x;
             D_8011030E = *(u16 *)&label->y;
             D_80110310 = *(u16 *)&ctx->unk10 + *(u16 *)&label->page;
-            D_801102F4.unk6 = 0x7C15;
+            dspsub_textWindowState.unk6 = 0x7C15;
             D_8011031C = D_80108394[(s16)*(u16 *)&label->index];
-            D_801102F4.font = D_800FEE44;
+            dspsub_textWindowState.font = D_800FEE44;
 #ifdef VERSION_JP
             dspsub_DrawGlyphStream(5);
 #else
@@ -5188,7 +5188,7 @@ void dspsub_DrawScreen(void) {
         D_80110312 = 0x7892;
         D_80110314 = ((void **)ctx->handlers[3])[D_801083F8[g_MushroomEffect]];
         dspsub_DrawFrameSprites(1);
-        D_801102F4.x = icon->x;
+        dspsub_textWindowState.x = icon->x;
         D_8011030E = *(u16 *)&icon->y;
         D_80110310 = *(u16 *)&ctx->unk10 + *(u16 *)&icon->page;
         palette = 0x7C15;
@@ -5200,21 +5200,21 @@ void dspsub_DrawScreen(void) {
         Hud_DrawCounterDigits(D_800B0770, 288, 106);
         *x = 16;
         D_8011030E = 200;
-        D_801102F4.unk4 = ctx->unk10 + 1;
-        D_801102F4.unk6 = palette;
+        dspsub_textWindowState.unk4 = ctx->unk10 + 1;
+        dspsub_textWindowState.unk6 = palette;
         if (g_Stage == 9) {
-            D_8011031C = D_80107F08[g_Area];
+            D_8011031C = dspsub_stageMsgByArea[g_Area];
         } else {
             D_8011031C = ((void **)D_80107EB8)[g_Stage];
         }
-        D_801102F4.font = D_800FEE44;
+        dspsub_textWindowState.font = D_800FEE44;
         dspsub_DrawGlyphStream(5, 0);
-        D_801102F4.x = 16;
-        D_801102F4.y = 216;
-        D_801102F4.unk4 = ctx->unk10 + 1;
-        D_801102F4.unk6 = 0x7C15;
+        dspsub_textWindowState.x = 16;
+        dspsub_textWindowState.y = 216;
+        dspsub_textWindowState.unk4 = ctx->unk10 + 1;
+        dspsub_textWindowState.unk6 = 0x7C15;
         D_8011031C = D_801081A8[g_Stage][g_Area];
-        D_801102F4.font = D_800FEE44;
+        dspsub_textWindowState.font = D_800FEE44;
         dspsub_DrawGlyphStream(5, 0);
 #else
 #ifndef VERSION_JP
@@ -5224,21 +5224,21 @@ void dspsub_DrawScreen(void) {
         left = 16;
         *x = left;
         D_8011030E = 184;
-        D_801102F4.unk4 = ctx->unk10;
-        D_801102F4.unk6 = palette;
+        dspsub_textWindowState.unk4 = ctx->unk10;
+        dspsub_textWindowState.unk6 = palette;
         D_8011031C = D_80107EB8[g_Stage][g_Area];
-        D_801102F4.font = D_800FEE44;
+        dspsub_textWindowState.font = D_800FEE44;
 #ifdef VERSION_JP
         dspsub_DrawGlyphStream(5);
 #else
         dspsub_DrawGlyphStream(5, 0);
 #endif
         *x = left;
-        D_801102F4.y = 200;
-        D_801102F4.unk4 = ctx->unk10;
-        D_801102F4.unk6 = palette;
+        dspsub_textWindowState.y = 200;
+        dspsub_textWindowState.unk4 = ctx->unk10;
+        dspsub_textWindowState.unk6 = palette;
         D_8011031C = D_801081A8[g_Stage][g_Area];
-        D_801102F4.font = D_800FEE44;
+        dspsub_textWindowState.font = D_800FEE44;
 #ifdef VERSION_JP
         dspsub_DrawGlyphStream(5);
 #else
@@ -5574,11 +5574,11 @@ void dspsub_DrawMapRoutes(void) {
     }
 }
 
-extern void *D_80108124[];
-extern void **D_801082D8[];
+extern void *dspsub_indexedMsgByArea[];
+extern void **dspsub_indexedMsgTable[];
 
-extern void *D_80107F08[], *D_80107F28[];
-extern void *D_80107D8C, *D_80107DA0;
+extern void *dspsub_stageMsgByArea[], *D_80107F28[];
+extern void *D_80107D8C, *dspsub_stageMsgModeC;
 
 /* Select the message for the stage and mode, then open the text window. */
 void dspsub_OpenStageMessage(D3Ctx *ctx, s32 index, s32 unused) {
@@ -5587,58 +5587,58 @@ void dspsub_OpenStageMessage(D3Ctx *ctx, s32 index, s32 unused) {
     s16 y;
 
 #ifdef VERSION_JP
-    D_801102F4.x = 0x38;
-    D_801102F4.y = 0x18;
+    dspsub_textWindowState.x = 0x38;
+    dspsub_textWindowState.y = 0x18;
     if (stage == 0xE) {
         s32 area = g_Area + 14;
-        D_801102F4.msg = D_80107F08[area];
+        dspsub_textWindowState.msg = dspsub_stageMsgByArea[area];
     } else {
-        D_801102F4.msg = D_801078A8[index];
+        dspsub_textWindowState.msg = D_801078A8[index];
     }
 #else
-    D_801102F4.x = 0x10;
+    dspsub_textWindowState.x = 0x10;
 #ifdef VERSION_EU
-    D_801102F4.y = 0xD8;
+    dspsub_textWindowState.y = 0xD8;
     if (stage == 0xE) {
         s32 area = g_Area + 14;
-        D_801102F4.msg = ((void **)D_80107EB8)[area];
+        dspsub_textWindowState.msg = ((void **)D_80107EB8)[area];
     } else {
-        D_801102F4.msg = D_80107F28[index];
+        dspsub_textWindowState.msg = D_80107F28[index];
     }
 #else
-    D_801102F4.y = 0xB8;
+    dspsub_textWindowState.y = 0xB8;
     if (stage == 0xE) {
-        D_801102F4.msg = D_80107F08[g_Area];
+        dspsub_textWindowState.msg = dspsub_stageMsgByArea[g_Area];
     } else {
-        D_801102F4.msg = D_80107F28[index];
+        dspsub_textWindowState.msg = D_80107F28[index];
     }
 #endif
 #endif
-    switch (D_801102F4.mode) {
+    switch (dspsub_textWindowState.mode) {
     case 0x26:
     case 0x27:
     case 0x2E:
         message = D_80107D8C;
         goto set_message;
     case 0xC:
-        message = D_80107DA0;
+        message = dspsub_stageMsgModeC;
     set_message:
-        D_801102F4.msg = message;
+        dspsub_textWindowState.msg = message;
         break;
     }
     y = ctx->unk10;
 #ifdef VERSION_JP
-    D_801102F4.unk6 = 0x7C15;
-    D_801102F4.font = D_800FEE44;
-    D_801102F4.unk4 = y + 1;
+    dspsub_textWindowState.unk6 = 0x7C15;
+    dspsub_textWindowState.font = D_800FEE44;
+    dspsub_textWindowState.unk4 = y + 1;
     dspsub_DrawGlyphStream(5);
 #else
-    D_801102F4.unk6 = 0x7B92;
-    D_801102F4.font = D_800FEE44;
+    dspsub_textWindowState.unk6 = 0x7B92;
+    dspsub_textWindowState.font = D_800FEE44;
 #ifdef VERSION_EU
-    D_801102F4.unk4 = y + 1;
+    dspsub_textWindowState.unk4 = y + 1;
 #else
-    D_801102F4.unk4 = y;
+    dspsub_textWindowState.unk4 = y;
 #endif
     dspsub_DrawGlyphStream(5, 0);
 #endif
@@ -5654,57 +5654,57 @@ void dspsub_OpenIndexedMessage(D3Ctx *ctx, s32 category, s32 index) {
     u32 mode;
 
     if (category == 5) {
-        D_801102F4.x = 0x96;
+        dspsub_textWindowState.x = 0x96;
     } else {
-        D_801102F4.x = 0x86;
+        dspsub_textWindowState.x = 0x86;
     }
     stage = g_Stage;
-    D_801102F4.y = 0x18;
+    dspsub_textWindowState.y = 0x18;
     if (stage == 0xE) {
-        D_801102F4.msg = ((void ***)D_80108124)[0][g_Area];
+        dspsub_textWindowState.msg = ((void ***)dspsub_indexedMsgByArea)[0][g_Area];
     } else {
-        D_801102F4.msg = D_801082D8[category][index];
+        dspsub_textWindowState.msg = dspsub_indexedMsgTable[category][index];
     }
-    mode = D_801102F4.mode;
+    mode = dspsub_textWindowState.mode;
     if (mode == 0xC) {
         /* Reuse the mode temporary for the alternate table address. */
         mode = (u32)D_801082E0;
-        D_801102F4.msg = ((void **)mode)[2];
+        dspsub_textWindowState.msg = ((void **)mode)[2];
     }
     y = ctx->unk10;
-    D_801102F4.unk6 = 0x7C15;
-    D_801102F4.font = D_800FEE44;
-    D_801102F4.unk4 = y + 1;
+    dspsub_textWindowState.unk6 = 0x7C15;
+    dspsub_textWindowState.font = D_800FEE44;
+    dspsub_textWindowState.unk4 = y + 1;
     dspsub_DrawGlyphStream(5);
 #else
     s32 stage = g_Stage;
     s16 y;
     u32 mode;
 
-    D_801102F4.x = 0x10;
+    dspsub_textWindowState.x = 0x10;
 #ifdef VERSION_EU
-    D_801102F4.y = 0xE8;
+    dspsub_textWindowState.y = 0xE8;
 #else
-    D_801102F4.y = 0xC8;
+    dspsub_textWindowState.y = 0xC8;
 #endif
     if (stage == 0xE) {
-        D_801102F4.msg = D_80108124[g_Area];
+        dspsub_textWindowState.msg = dspsub_indexedMsgByArea[g_Area];
     } else {
-        D_801102F4.msg = D_801082D8[category][index];
+        dspsub_textWindowState.msg = dspsub_indexedMsgTable[category][index];
     }
-    mode = D_801102F4.mode;
+    mode = dspsub_textWindowState.mode;
     if (mode == 0xC) {
         /* Reuse the mode temporary for the alternate table address. */
         mode = (u32)D_801082E0;
-        D_801102F4.msg = ((void **)mode)[2];
+        dspsub_textWindowState.msg = ((void **)mode)[2];
     }
     y = ctx->unk10;
-    D_801102F4.unk6 = 0x7B92;
-    D_801102F4.font = D_800FEE44;
+    dspsub_textWindowState.unk6 = 0x7B92;
+    dspsub_textWindowState.font = D_800FEE44;
 #ifdef VERSION_EU
-    D_801102F4.unk4 = y + 1;
+    dspsub_textWindowState.unk4 = y + 1;
 #else
-    D_801102F4.unk4 = y;
+    dspsub_textWindowState.unk4 = y;
 #endif
     dspsub_DrawGlyphStream(5, 0);
 #endif

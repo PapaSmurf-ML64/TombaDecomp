@@ -8,7 +8,7 @@ with optsub00_SubmitTransSprite, text via optsub00_DrawGlyphs, title bounce anim
   x == -1 (D_800EA2EC, D_800E9EE4, per-page table D_800EA2A4[]).
 - `OptText` (local in optsub00.c): draw request {x, y, kind, pad, data,
   font, extra} passed to optsub00_DrawGlyphs(t, 0, 1, mode).
-- Title bounce state: D_800EA36C..D_800EA37C (s16 every 4 bytes; 0x370 =
+- Title bounce state: optsub00_titleBounce..D_800EA37C (s16 every 4 bytes; 0x370 =
   current offset, 0x378 = amplitude, 0x37C = phase).
 - Task context `STask` (*0x1F8001D4) step at +0x4E, exit flag +0x4C; pad
   buttons sp_PadPressed (0x2000 back, 0x4000 select).
@@ -199,7 +199,7 @@ for each sprite at ordering-table entry 8.
 
 ### Main options menu drawing
 
-`optsub00_DrawOptionRows` draws the sprite list at `D_800E9EB4` using
+`optsub00_DrawOptionRows` draws the sprite list at `optsub00_optionRowSprites` using
 `GetTPage(0, 0, 512, 0)`. The list uses 16-byte records
 terminated by an X halfword of −1. Text entries 1 and 2
 label the rows at Y 44 and 68. Their right-hand values use

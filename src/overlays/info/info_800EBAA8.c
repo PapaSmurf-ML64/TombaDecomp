@@ -6,7 +6,7 @@
  * starts after info_MapCopyLayer, at or before info_MapResolveSlope. */
 
 extern SAnimSet D_800EDB30[];
-extern u8 *D_800EDAE4;
+extern u8 *info_mapCellFlags;
 void info_SpawnChild19(Obj *obj, u8 type);
 void info_SpawnChild19Sub3(Obj *obj);
 void info_UpdateDirAnim(Obj *obj);
@@ -40,7 +40,7 @@ s32 info_MapResolveSlope(Obj *obj, s32 x, s32 y, s32 angle) {
 #endif
     {
         s16 index = (((s16)x + 0x80) >> 3) + row * *width;
-        initial = D_800EDAE4[index] & 0x7F;
+        initial = info_mapCellFlags[index] & 0x7F;
     }
     type = initial;
     if (!type) {
@@ -55,7 +55,7 @@ s32 info_MapResolveSlope(Obj *obj, s32 x, s32 y, s32 angle) {
         sample = sp_ProjXY;
         px = sample;
         sample = (s32)((u32)sample << 16) >> 16;
-        sample = D_800EDAE4[(s16)(((sample + 0x80) >> 3) + ((py - 0x30) >> 3) * *width)] & 0x7F;
+        sample = info_mapCellFlags[(s16)(((sample + 0x80) >> 3) + ((py - 0x30) >> 3) * *width)] & 0x7F;
         type = sample;
         if (!sample) {
             return 0;
@@ -131,7 +131,7 @@ void info_MapCellFlag(Obj *obj, s16 x, s16 y) {
         s32 row = ((y - 0x30) >> 3) * g_MapView.w;
 #endif
         obj->onFlaggedCell = 0;
-        if (D_800EDAE4[(s16)(((x + 0x80) >> 3) + row)] & 0x80) {
+        if (info_mapCellFlags[(s16)(((x + 0x80) >> 3) + row)] & 0x80) {
             obj->onFlaggedCell = 1;
         }
     }
@@ -495,20 +495,20 @@ void info_ObjModeUpdate(Obj *obj) {
     }
 }
 
-extern SBoxAttr D_800EDB28[];
+extern SBoxAttr info_objBoxes[];
 
 /* Load the subtype attributes, start its animation and update the object. */
 void info_ObjInitAndUpdate(Obj *obj) {
     s32 frame = obj->animStartFrame;
     u8 state, flags;
 
-    obj->boxHalfW = D_800EDB28[obj->subtype].box[0];
-    obj->boxW = D_800EDB28[obj->subtype].box[1];
-    obj->boxHalfH = D_800EDB28[obj->subtype].box[2];
-    obj->boxH = D_800EDB28[obj->subtype].box[3];
-    obj->tpage = D_800EDB28[obj->subtype].unk1E;
-    obj->model = sp_TexSlots[D_800EDB28[obj->subtype].idx];
-    obj->anim = D_800EDB28[obj->subtype].anims[obj->animIndex];
+    obj->boxHalfW = info_objBoxes[obj->subtype].box[0];
+    obj->boxW = info_objBoxes[obj->subtype].box[1];
+    obj->boxHalfH = info_objBoxes[obj->subtype].box[2];
+    obj->boxH = info_objBoxes[obj->subtype].box[3];
+    obj->tpage = info_objBoxes[obj->subtype].unk1E;
+    obj->model = sp_TexSlots[info_objBoxes[obj->subtype].idx];
+    obj->anim = info_objBoxes[obj->subtype].anims[obj->animIndex];
     Anim_Step(obj, frame);
     state = obj->state + 1;
     obj->clut = 0x7809;
@@ -520,15 +520,15 @@ void info_ObjInitAndUpdate(Obj *obj) {
     Obj_DispatchIfVisible(obj);
 }
 
-/* Object init from box/type table D_800EDB28 with its first animation. */
+/* Object init from box/type table info_objBoxes with its first animation. */
 void info_ObjInitFromTable(Obj *obj) {
-    obj->boxHalfW = D_800EDB28[obj->subtype].box[0];
-    obj->boxW = D_800EDB28[obj->subtype].box[1];
-    obj->boxHalfH = D_800EDB28[obj->subtype].box[2];
-    obj->boxH = D_800EDB28[obj->subtype].box[3];
-    obj->tpage = D_800EDB28[obj->subtype].unk1E;
-    obj->model = sp_TexSlots[D_800EDB28[obj->subtype].idx];
-    obj->anim = D_800EDB28[obj->subtype].anims[0];
+    obj->boxHalfW = info_objBoxes[obj->subtype].box[0];
+    obj->boxW = info_objBoxes[obj->subtype].box[1];
+    obj->boxHalfH = info_objBoxes[obj->subtype].box[2];
+    obj->boxH = info_objBoxes[obj->subtype].box[3];
+    obj->tpage = info_objBoxes[obj->subtype].unk1E;
+    obj->model = sp_TexSlots[info_objBoxes[obj->subtype].idx];
+    obj->anim = info_objBoxes[obj->subtype].anims[0];
     Anim_ReloadCountdown(obj);
     obj->state++;
 }

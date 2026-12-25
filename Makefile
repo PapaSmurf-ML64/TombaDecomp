@@ -43,9 +43,9 @@ $(BUILD)/scratchpad_syms.txt: $(ALL_C) config/scratchpad_syms.ld
 	@mkdir -p $(BUILD)
 	@{ cat config/scratchpad_syms.ld; grep -oh 'D_1F80[0-9A-F]\{4\}' $(ALL_C) | sort -u | sed 's/D_\(.*\)/D_\1 = 0x\1;/'; } > $@
 
-$(BUILD)/bss_syms.txt: symbol_addrs.txt
+$(BUILD)/bss_syms.txt: symbol_addrs.txt config/main_ovl_syms.txt
 	@mkdir -p $(BUILD)
-	@grep 'absolute:True' symbol_addrs.txt | sed 's/[[:space:]]*\/\/.*//' > $@
+	@grep -h 'absolute:True' symbol_addrs.txt config/main_ovl_syms.txt | sed 's/[[:space:]]*\/\/.*//' > $@
 
 $(BUILD)/$(TARGET).elf: $(O_FILES) $(TARGET).ld $(BUILD)/bss_syms.txt $(BUILD)/scratchpad_syms.txt
 	$(LD) $(LDFLAGS) -o $@

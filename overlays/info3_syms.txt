@@ -173,3 +173,8 @@ info3_SelectTriggerTarget = 0x800EDC18; // type:func
 info3_PickNextSubstate = 0x800EDD58; // type:func
 info3_AreaStepDispatch = 0x800EDDBC; // type:func
 info3_AreaTask = 0x800EDF64; // type:func
+
+// Named overlay globals
+info3_areaBounds = 0x800EE00C;
+info3_mapCellFlags = 0x800EE044;
+info3_animSets = 0x800EE0B0;

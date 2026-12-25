@@ -80,7 +80,7 @@ on a state-3 update.
 
 ## Object list
 
-`x17_SpawnActorList` walks 28-byte records at `D_80118DA8` until the first
+`x17_SpawnActorList` walks 28-byte records at `x17_spawnList` until the first
 halfword equals 0xFF. Bit 7 selects type 0x1A. Otherwise it spawns
 type 0x32, writes its pointer into `g_ScriptObjSlots` at the record index,
 and links it to the list task. A failed allocation skips only that entry.
@@ -107,8 +107,8 @@ Substate 9 restores the flags and returns the player to state 1.
 
 ## Animation selection
 
-`x17_SelectObjsAnimSetStarting` reads animations from `D_80118CE0` and
-`x17_SelectObjsAnimSecondTbl` reads them from `D_80118CEC`. Both index the row
+`x17_SelectObjsAnimSetStarting` reads animations from `x17_animsA` and
+`x17_SelectObjsAnimSecondTbl` reads them from `x17_animsB`. Both index the row
 by object subtype and then index its animation array by the request.
 They replace `unk24` with the selected base pointer on every call
 before applying the signed frame offset via `Anim_Step`.

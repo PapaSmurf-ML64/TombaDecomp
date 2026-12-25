@@ -5,7 +5,7 @@ extern SAnimSet D_800FDEC0[];
 extern SAnimSet D_800FDEFC[];
 extern SAnimSet D_800FDF6C[];
 extern u8 D_8009C310;
-extern SAnimSet D_800FDFFC[];
+extern SAnimSet info2_animSets[];
 typedef struct { u16 unk0; u16 pad[5]; } SU16x12;
 typedef struct { s16 unk0; s16 pad[5]; } SS16x12;
 extern SU16x12 D_800FDBD4[];
@@ -38,7 +38,7 @@ void info2_PlayerRectTriggerCheck(Obj *obj);
 extern u16 sp_PadPrev;
 extern u8 D_8009EB58[];
 extern u16 D_800FDCB8[][6];
-extern u8 *D_800FDCB0; 
+extern u8 *info2_mapCellFlags; 
 extern u16 *D_1F800390;
 extern u8 *D_1F800394;
 extern u16 LoadClut(void *clut, s32 x, s32 y);
@@ -46,7 +46,7 @@ extern void info2_MapCopyLayer(s32 layer, u8 *buf);
 extern u8 *D_800FDCB4;
 extern u8 sp_ContactFlag, g_PlayerHitFlag;
 extern s16 *g_PlayerAnim;
-extern s16 D_800FDBDC[][4];
+extern s16 info2_areaBounds[][4];
 extern Obj **sp_ObjList2;
 extern s16 sp_ObjList2Count;
 extern s16 D_800FDCF4[][4], D_800FDD44[];
@@ -68,27 +68,27 @@ typedef enum {
     WALK_DF6C,
     WALK_DFFC
 } WalkTable;
-extern SBoxAttr D_800FDD7C[];
-extern STypeAttr D_800FDDC4[];
-extern STypeAttr D_800FDDD0[];
+extern SBoxAttr info2_objBoxesA[];
+extern STypeAttr info2_objTypesB[];
+extern STypeAttr info2_objTypesC[];
 void info2_CharDrawActive(Obj *obj);
-extern STypeAttr D_800FDE04[];
+extern STypeAttr info2_objTypesD[];
 void info2_CharMoveThreeStops(Obj *obj);
-extern STypeAttr D_800FDE34[];
+extern STypeAttr info2_objTypesE[];
 extern SBoxAttr D_800FDE58[];
 extern volatile u8 D_8009C269;
 extern u16 D_800FDE70;
 extern s16 D_800FDE74;
 extern void **D_800FDE78;
 extern u8 D_8009C311;
-extern SBoxAttr D_800FDEB8[];
+extern SBoxAttr info2_objBoxesF[];
 extern u8 D_8009C149;
 extern u8 D_8009C14A;
 extern u8 D_8009C312;
-extern SBoxAttr D_800FDEF4[];
+extern SBoxAttr info2_objBoxesG[];
 extern u8 D_8009C16F;
-extern SBoxAttr D_800FDF64[];
-extern SBoxAttr D_800FDFA0[];
+extern SBoxAttr info2_objBoxesH[];
+extern SBoxAttr info2_objBoxesI[];
 void info2_CharInitTableFDFA0(Obj *obj);
 
 /* Source file of the info2 overlay whose rodata starts at 0x800E7A40 (jtbl_800E7A40).
@@ -181,7 +181,7 @@ void info2_TalkFaceAndRestoreD(Obj *obj) {
             s16 anim = obj->dirFlags + 8;
 
             if (anim != obj->lastAnimIndex) {
-                obj->anim = D_800FDFFC[obj->subtype].anims[anim];
+                obj->anim = info2_animSets[obj->subtype].anims[anim];
                 Anim_Step(obj, 0);
                 obj->lastAnimIndex = anim;
             }
@@ -191,7 +191,7 @@ void info2_TalkFaceAndRestoreD(Obj *obj) {
                 s16 anim = obj->dirFlags + 12;
 
                 if (anim != obj->lastAnimIndex) {
-                    obj->anim = D_800FDFFC[obj->subtype].anims[anim];
+                    obj->anim = info2_animSets[obj->subtype].anims[anim];
                     Anim_Step(obj, 0);
                     obj->lastAnimIndex = anim;
                 }
@@ -267,7 +267,7 @@ void info2_TalkFaceAndRestoreD(Obj *obj) {
                 s16 anim = obj->dirFlags + 8;
 
                 if (anim != obj->lastAnimIndex) {
-                    obj->anim = D_800FDFFC[obj->subtype].anims[anim];
+                    obj->anim = info2_animSets[obj->subtype].anims[anim];
                     Anim_Step(obj, 0);
                     obj->lastAnimIndex = anim;
                 }
@@ -294,7 +294,7 @@ void info2_TalkFaceAndRestoreD(Obj *obj) {
                 s16 anim = obj->dirFlags + 8;
 
                 if (anim != obj->lastAnimIndex) {
-                    obj->anim = D_800FDFFC[obj->subtype].anims[anim];
+                    obj->anim = info2_animSets[obj->subtype].anims[anim];
                     Anim_Step(obj, 0);
                     obj->lastAnimIndex = anim;
                 }
@@ -346,7 +346,7 @@ void info2_CharUpdateE(Obj *obj) {
                 s16 anim = obj->dirFlags;
 
                 if (anim != obj->lastAnimIndex) {
-                    obj->anim = D_800FDFFC[obj->subtype].anims[anim];
+                    obj->anim = info2_animSets[obj->subtype].anims[anim];
                     Anim_Step(obj, 0);
                     obj->lastAnimIndex = anim;
                 }
@@ -464,14 +464,14 @@ void info2_CharTaskI(Obj *obj) {
     }
 }
 
-extern STypeAttr D_800FE054[];
+extern STypeAttr info2_objTypesJ[];
 
-/* Object init from type table D_800FE054 (see info2_CharInitTableFDDC4). */
+/* Object init from type table info2_objTypesJ (see info2_CharInitTableFDDC4). */
 void info2_CharInitTableFE054(Obj *obj) {
-    obj->tpage = D_800FE054[obj->subtype].unk1E;
-    *(u32 *)((u8 *)obj + 0x3C) = sp_TexSlots[D_800FE054[obj->subtype].idx];
+    obj->tpage = info2_objTypesJ[obj->subtype].unk1E;
+    *(u32 *)((u8 *)obj + 0x3C) = sp_TexSlots[info2_objTypesJ[obj->subtype].idx];
     obj->renderFlags = 1;
-    obj->anim = D_800FE054[obj->subtype].anims[obj->animSelect];
+    obj->anim = info2_objTypesJ[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->rot = 0;
     if (obj->unkB6 != 0) {
@@ -510,10 +510,10 @@ void info2_CharTaskSelectB(Obj *obj) {
 
     switch (state) {
     case 0:
-        obj->tpage = D_800FE054[obj->subtype].unk1E;
-        *(u32 *)((u8 *)obj + 0x3C) = sp_TexSlots[D_800FE054[obj->subtype].idx];
+        obj->tpage = info2_objTypesJ[obj->subtype].unk1E;
+        *(u32 *)((u8 *)obj + 0x3C) = sp_TexSlots[info2_objTypesJ[obj->subtype].idx];
         obj->renderFlags = 1;
-        obj->anim = D_800FE054[obj->subtype].anims[obj->animSelect];
+        obj->anim = info2_objTypesJ[obj->subtype].anims[obj->animSelect];
         Anim_ReloadCountdown(obj);
         obj->rot = 0;
         if (obj->unkB6 != 0) {

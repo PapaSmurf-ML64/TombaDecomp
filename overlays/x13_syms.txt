@@ -460,3 +460,6 @@ x13_RunAreaZeroUpdateClamp = 0x80115620; // type:func
 x13_ResolveHeaderPtr = 0x80115A30; // type:func
 x13_DrawScoreboard = 0x80116D04; // type:func
 x13_DrawSprite8x16 = 0x80116E9C; // type:func
+
+// Named overlay globals
+x13_spawnList = 0x8011754C;

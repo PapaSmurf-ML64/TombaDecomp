@@ -635,3 +635,7 @@ x14_RandomByCameraDist = 0x80123D14; // type:func
 x14_LaunchObjRollSlopesSlow = 0x80123E14; // type:func
 x14_AnimTwoVariantsExpandFixed = 0x8012426C; // type:func
 x14_DispatchBossRollingAttack = 0x801244F8; // type:func
+
+// Named overlay globals
+x14_fixedAnim = 0x801293C0;
+x14_anims = 0x801293D0;

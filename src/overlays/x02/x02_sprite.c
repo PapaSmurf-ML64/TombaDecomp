@@ -47,7 +47,7 @@ typedef struct {
     s32 unk4;
 } X02AnimSet;
 
-extern X02AnimSet D_8011BA04[];
+extern X02AnimSet x02_anims[];
 extern void **D_8011BA4C;
 
 /* Select the subtype animation and set the layer for subtype 1. */
@@ -61,11 +61,11 @@ void x02_SelectSubtypeAnimSetLayer(Obj *obj, s16 animation, s16 frame) {
             Anim_Step(obj, frame);
         } else {
             obj->tpage = 2;
-            obj->anim = D_8011BA04[1].anims[animation];
+            obj->anim = x02_anims[1].anims[animation];
             Anim_Step(obj, frame);
         }
     } else {
-        obj->anim = D_8011BA04[obj->subtype].anims[animation];
+        obj->anim = x02_anims[obj->subtype].anims[animation];
         Anim_Step(obj, frame);
     }
 }
@@ -99,11 +99,11 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                 Anim_Step(obj, 0);
             } else if (D_8009C1A9 == 0xFF) {
                 obj->tpage = 2;
-                obj->anim = D_8011BA04[1].anims[2];
+                obj->anim = x02_anims[1].anims[2];
                 Anim_Step(obj, 0);
             } else {
                 obj->tpage = 2;
-                obj->anim = D_8011BA04[1].anims[0];
+                obj->anim = x02_anims[1].anims[0];
                 Anim_Step(obj, 0);
             }
         } else if (!D_8009C1A9) {
@@ -114,19 +114,19 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                 if (g_EvilPigsDefeated & 0x2) {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
-                        obj->anim = D_8011BA04[1].anims[0];
+                        obj->anim = x02_anims[1].anims[0];
                         Anim_Step(obj, 0);
                     } else {
-                        obj->anim = D_8011BA04[obj->subtype].anims[0];
+                        obj->anim = x02_anims[obj->subtype].anims[0];
                         Anim_Step(obj, 0);
                     }
                 } else {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
-                        obj->anim = D_8011BA04[1].anims[2];
+                        obj->anim = x02_anims[1].anims[2];
                         Anim_Step(obj, 0);
                     } else {
-                        obj->anim = D_8011BA04[obj->subtype].anims[2];
+                        obj->anim = x02_anims[obj->subtype].anims[2];
                         Anim_Step(obj, 0);
                     }
                 }
@@ -135,19 +135,19 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                 if (g_EvilPigsDefeated & 0x10) {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
-                        obj->anim = D_8011BA04[1].anims[0];
+                        obj->anim = x02_anims[1].anims[0];
                         Anim_Step(obj, 0);
                     } else {
-                        obj->anim = D_8011BA04[obj->subtype].anims[0];
+                        obj->anim = x02_anims[obj->subtype].anims[0];
                         Anim_Step(obj, 0);
                     }
                 } else {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
-                        obj->anim = D_8011BA04[1].anims[2];
+                        obj->anim = x02_anims[1].anims[2];
                         Anim_Step(obj, 0);
                     } else {
-                        obj->anim = D_8011BA04[obj->subtype].anims[2];
+                        obj->anim = x02_anims[obj->subtype].anims[2];
                         Anim_Step(obj, 0);
                     }
                 }
@@ -156,19 +156,19 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                 if (g_EvilPigsDefeated & 0x40) {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
-                        obj->anim = D_8011BA04[1].anims[0];
+                        obj->anim = x02_anims[1].anims[0];
                         Anim_Step(obj, 0);
                     } else {
-                        obj->anim = D_8011BA04[obj->subtype].anims[0];
+                        obj->anim = x02_anims[obj->subtype].anims[0];
                         Anim_Step(obj, 0);
                     }
                 } else {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
-                        obj->anim = D_8011BA04[1].anims[2];
+                        obj->anim = x02_anims[1].anims[2];
                         Anim_Step(obj, 0);
                     } else {
-                        obj->anim = D_8011BA04[obj->subtype].anims[2];
+                        obj->anim = x02_anims[obj->subtype].anims[2];
                         Anim_Step(obj, 0);
                     }
                 }
@@ -177,19 +177,19 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                 if (g_EvilPigsDefeated & 0x4) {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
-                        obj->anim = D_8011BA04[1].anims[0];
+                        obj->anim = x02_anims[1].anims[0];
                         Anim_Step(obj, 0);
                     } else {
-                        obj->anim = D_8011BA04[obj->subtype].anims[0];
+                        obj->anim = x02_anims[obj->subtype].anims[0];
                         Anim_Step(obj, 0);
                     }
                 } else {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
-                        obj->anim = D_8011BA04[1].anims[2];
+                        obj->anim = x02_anims[1].anims[2];
                         Anim_Step(obj, 0);
                     } else {
-                        obj->anim = D_8011BA04[obj->subtype].anims[2];
+                        obj->anim = x02_anims[obj->subtype].anims[2];
                         Anim_Step(obj, 0);
                     }
                 }
@@ -198,19 +198,19 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                 if (g_EvilPigsDefeated & 0x1) {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
-                        obj->anim = D_8011BA04[1].anims[0];
+                        obj->anim = x02_anims[1].anims[0];
                         Anim_Step(obj, 0);
                     } else {
-                        obj->anim = D_8011BA04[obj->subtype].anims[0];
+                        obj->anim = x02_anims[obj->subtype].anims[0];
                         Anim_Step(obj, 0);
                     }
                 } else {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
-                        obj->anim = D_8011BA04[1].anims[2];
+                        obj->anim = x02_anims[1].anims[2];
                         Anim_Step(obj, 0);
                     } else {
-                        obj->anim = D_8011BA04[obj->subtype].anims[2];
+                        obj->anim = x02_anims[obj->subtype].anims[2];
                         Anim_Step(obj, 0);
                     }
                 }
@@ -219,19 +219,19 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                 if (g_EvilPigsDefeated & 0x20) {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
-                        obj->anim = D_8011BA04[1].anims[0];
+                        obj->anim = x02_anims[1].anims[0];
                         Anim_Step(obj, 0);
                     } else {
-                        obj->anim = D_8011BA04[obj->subtype].anims[0];
+                        obj->anim = x02_anims[obj->subtype].anims[0];
                         Anim_Step(obj, 0);
                     }
                 } else {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
-                        obj->anim = D_8011BA04[1].anims[2];
+                        obj->anim = x02_anims[1].anims[2];
                         Anim_Step(obj, 0);
                     } else {
-                        obj->anim = D_8011BA04[obj->subtype].anims[2];
+                        obj->anim = x02_anims[obj->subtype].anims[2];
                         Anim_Step(obj, 0);
                     }
                 }
@@ -240,19 +240,19 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                 if (g_EvilPigsDefeated & 0x8) {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
-                        obj->anim = D_8011BA04[1].anims[0];
+                        obj->anim = x02_anims[1].anims[0];
                         Anim_Step(obj, 0);
                     } else {
-                        obj->anim = D_8011BA04[obj->subtype].anims[0];
+                        obj->anim = x02_anims[obj->subtype].anims[0];
                         Anim_Step(obj, 0);
                     }
                 } else {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
-                        obj->anim = D_8011BA04[1].anims[2];
+                        obj->anim = x02_anims[1].anims[2];
                         Anim_Step(obj, 0);
                     } else {
-                        obj->anim = D_8011BA04[obj->subtype].anims[2];
+                        obj->anim = x02_anims[obj->subtype].anims[2];
                         Anim_Step(obj, 0);
                     }
                 }
@@ -264,19 +264,19 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                 if (D_8009C343) {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
-                        obj->anim = D_8011BA04[1].anims[0];
+                        obj->anim = x02_anims[1].anims[0];
                         Anim_Step(obj, 0);
                     } else {
-                        obj->anim = D_8011BA04[obj->subtype].anims[0];
+                        obj->anim = x02_anims[obj->subtype].anims[0];
                         Anim_Step(obj, 0);
                     }
                 } else {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
-                        obj->anim = D_8011BA04[1].anims[2];
+                        obj->anim = x02_anims[1].anims[2];
                         Anim_Step(obj, 0);
                     } else {
-                        obj->anim = D_8011BA04[obj->subtype].anims[2];
+                        obj->anim = x02_anims[obj->subtype].anims[2];
                         Anim_Step(obj, 0);
                     }
                 }
@@ -285,19 +285,19 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                 if (D_8009C344[0]) {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
-                        obj->anim = D_8011BA04[1].anims[0];
+                        obj->anim = x02_anims[1].anims[0];
                         Anim_Step(obj, 0);
                     } else {
-                        obj->anim = D_8011BA04[obj->subtype].anims[0];
+                        obj->anim = x02_anims[obj->subtype].anims[0];
                         Anim_Step(obj, 0);
                     }
                 } else {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
-                        obj->anim = D_8011BA04[1].anims[2];
+                        obj->anim = x02_anims[1].anims[2];
                         Anim_Step(obj, 0);
                     } else {
-                        obj->anim = D_8011BA04[obj->subtype].anims[2];
+                        obj->anim = x02_anims[obj->subtype].anims[2];
                         Anim_Step(obj, 0);
                     }
                 }
@@ -306,19 +306,19 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                 if (D_8009C344[1]) {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
-                        obj->anim = D_8011BA04[1].anims[0];
+                        obj->anim = x02_anims[1].anims[0];
                         Anim_Step(obj, 0);
                     } else {
-                        obj->anim = D_8011BA04[obj->subtype].anims[0];
+                        obj->anim = x02_anims[obj->subtype].anims[0];
                         Anim_Step(obj, 0);
                     }
                 } else {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
-                        obj->anim = D_8011BA04[1].anims[2];
+                        obj->anim = x02_anims[1].anims[2];
                         Anim_Step(obj, 0);
                     } else {
-                        obj->anim = D_8011BA04[obj->subtype].anims[2];
+                        obj->anim = x02_anims[obj->subtype].anims[2];
                         Anim_Step(obj, 0);
                     }
                 }
@@ -327,19 +327,19 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                 if (D_8009C344[2]) {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
-                        obj->anim = D_8011BA04[1].anims[0];
+                        obj->anim = x02_anims[1].anims[0];
                         Anim_Step(obj, 0);
                     } else {
-                        obj->anim = D_8011BA04[obj->subtype].anims[0];
+                        obj->anim = x02_anims[obj->subtype].anims[0];
                         Anim_Step(obj, 0);
                     }
                 } else {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
-                        obj->anim = D_8011BA04[1].anims[2];
+                        obj->anim = x02_anims[1].anims[2];
                         Anim_Step(obj, 0);
                     } else {
-                        obj->anim = D_8011BA04[obj->subtype].anims[2];
+                        obj->anim = x02_anims[obj->subtype].anims[2];
                         Anim_Step(obj, 0);
                     }
                 }
@@ -348,19 +348,19 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                 if (D_8009C344[3]) {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
-                        obj->anim = D_8011BA04[1].anims[0];
+                        obj->anim = x02_anims[1].anims[0];
                         Anim_Step(obj, 0);
                     } else {
-                        obj->anim = D_8011BA04[obj->subtype].anims[0];
+                        obj->anim = x02_anims[obj->subtype].anims[0];
                         Anim_Step(obj, 0);
                     }
                 } else {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
-                        obj->anim = D_8011BA04[1].anims[2];
+                        obj->anim = x02_anims[1].anims[2];
                         Anim_Step(obj, 0);
                     } else {
-                        obj->anim = D_8011BA04[obj->subtype].anims[2];
+                        obj->anim = x02_anims[obj->subtype].anims[2];
                         Anim_Step(obj, 0);
                     }
                 }
@@ -369,19 +369,19 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                 if (D_8009C344[4]) {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
-                        obj->anim = D_8011BA04[1].anims[0];
+                        obj->anim = x02_anims[1].anims[0];
                         Anim_Step(obj, 0);
                     } else {
-                        obj->anim = D_8011BA04[obj->subtype].anims[0];
+                        obj->anim = x02_anims[obj->subtype].anims[0];
                         Anim_Step(obj, 0);
                     }
                 } else {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
-                        obj->anim = D_8011BA04[1].anims[2];
+                        obj->anim = x02_anims[1].anims[2];
                         Anim_Step(obj, 0);
                     } else {
-                        obj->anim = D_8011BA04[obj->subtype].anims[2];
+                        obj->anim = x02_anims[obj->subtype].anims[2];
                         Anim_Step(obj, 0);
                     }
                 }
@@ -390,19 +390,19 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                 if (D_8009C344[5]) {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
-                        obj->anim = D_8011BA04[1].anims[0];
+                        obj->anim = x02_anims[1].anims[0];
                         Anim_Step(obj, 0);
                     } else {
-                        obj->anim = D_8011BA04[obj->subtype].anims[0];
+                        obj->anim = x02_anims[obj->subtype].anims[0];
                         Anim_Step(obj, 0);
                     }
                 } else {
                     if (obj->subtype == 1) {
                         obj->tpage = 2;
-                        obj->anim = D_8011BA04[1].anims[2];
+                        obj->anim = x02_anims[1].anims[2];
                         Anim_Step(obj, 0);
                     } else {
-                        obj->anim = D_8011BA04[obj->subtype].anims[2];
+                        obj->anim = x02_anims[obj->subtype].anims[2];
                         Anim_Step(obj, 0);
                     }
                 }
