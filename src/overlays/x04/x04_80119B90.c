@@ -202,7 +202,7 @@ void x04_WaitProgShrinkSpriteTimer(Obj *obj) {
     }
 }
 
-extern void *D_8013406C[];
+extern void *x04_actorAnimsF[];
 
 /* Set the animation and refresh the timer for nonzero subtypes. */
 void x04_SetAnimRefreshTimerNonzero(Obj *obj) {
@@ -220,9 +220,9 @@ void x04_SetAnimRefreshTimerNonzero(Obj *obj) {
         subtype = obj->subtype;
         obj->model = model;
         if (subtype == 0) {
-            obj->anim = D_8013406C[0];
+            obj->anim = x04_actorAnimsF[0];
         } else {
-            obj->anim = D_8013406C[subtype];
+            obj->anim = x04_actorAnimsF[subtype];
         }
         break;
     }

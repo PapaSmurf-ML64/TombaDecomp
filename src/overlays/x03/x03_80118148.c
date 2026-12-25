@@ -1413,7 +1413,7 @@ done:
     return 1;
 }
 
-extern void *D_80138C18[];
+extern void *x03_propAnimsA[];
 
 /* Idle and face the player until the player enters range. */
 void x03_IdleFacePlayerEntersRange(Obj *obj) {
@@ -1423,7 +1423,7 @@ void x03_IdleFacePlayerEntersRange(Obj *obj) {
         obj->drawMode = 7;
         *(u16 *)((u8 *)obj + 0xAC) = 0;
         obj->substate2++;
-        obj->anim = D_80138C18[0];
+        obj->anim = x03_propAnimsA[0];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -1486,7 +1486,7 @@ void x03_TrackPlayerStartPullingOn(Obj *obj) {
     case 0:
         obj->substate2++;
         *(u16 *)((u8 *)obj + 0xAC) = 0;
-        obj->anim = D_80138C18[0];
+        obj->anim = x03_propAnimsA[0];
         Anim_ReloadCountdown(obj);
         break;
     case 1:

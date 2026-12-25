@@ -171,3 +171,6 @@ info_spriteTypes = 0x800EDAB8;
 info_textBuf = 0x800EDAE8;
 info_actorAnims = 0x800F4640;
 info_actorDefaultAnim = 0x800F4650;
+info_areaEntries = 0x800EDAEC;
+info_regions = 0x800EDB58;
+info_variantKeyTypes = 0x800EDBB0;

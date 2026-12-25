@@ -1365,7 +1365,7 @@ typedef struct {
     s16 left, top, right, bottom;
 } ContactRect;
 
-extern ContactRect *D_800FDC9C[];
+extern ContactRect *info2_contactRects[];
 
 #ifdef VERSION_JP
 #define INFO2_PAD_DIRECTION(obj)                                  \
@@ -1536,7 +1536,7 @@ void info2_PlayerRectTriggerCheck(Obj *obj) {
             area = 4;
             break;
         }
-        rect = D_800FDC9C[area];
+        rect = info2_contactRects[area];
         i = 0;
         if (rect->left == 255) {
             return;

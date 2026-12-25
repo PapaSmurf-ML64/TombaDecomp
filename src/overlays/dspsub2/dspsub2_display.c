@@ -48,7 +48,7 @@ typedef struct DspText {
     void *font;  /* 0x14 */
 } DspText;
 extern DspText dspsub2_cardDrawCtx;
-extern void **D_800F5C10[];
+extern void **dspsub2_cardMsgTables[];
 extern u8 dspsub2_cardFontData[];
 
 typedef struct {
@@ -65,14 +65,14 @@ typedef struct {
    the primitive buffer. Keeping a local sprite pointer shares the base address. */
 #define CARD_SPRITE ((CardSprite *)0x1F800000)
 
-extern s16 D_800F5680[];
+extern s16 dspsub2_cardSlotLayout[];
 
 /* Draw each background sprite and its texture page at the listed depth. */
 void dspsub2_DrawBackground(CardMenu *menu, s32 unused) {
     CardSprite *sprite = CARD_SPRITE;
     /* Bind only the initial list address. This keeps the cursor in s5
        and the link mask in s4 while GCC derives a second layer pointer. */
-    register s16 *base __asm__("$21") = D_800F5680;
+    register s16 *base __asm__("$21") = dspsub2_cardSlotLayout;
     s16 *p = base;
     u32 *prim;
     u32 *mode;
@@ -556,8 +556,8 @@ void dspsub2_DrawCursorTile(s16 x, s16 y) {
 }
 #endif
 
-extern s16 D_800F57C0[], dspsub2_cardPanelSprites[];
-extern void *D_800F566C;
+extern s16 dspsub2_cardFrameSprites[], dspsub2_cardPanelSprites[];
+extern void *dspsub2_panelTextData;
 
 /* Draw either menu list, with an inset message for the second list. */
 void dspsub2_DrawMenuList(s32 kind, s32 depth, s32 palette, s32 bright) {
@@ -570,7 +570,7 @@ void dspsub2_DrawMenuList(s32 kind, s32 depth, s32 palette, s32 bright) {
     s16 x, y;
 
     if (!kind) {
-        p = D_800F57C0;
+        p = dspsub2_cardFrameSprites;
     } else {
         s16 *pos = &dspsub2_cardDrawCtx.x;
 
@@ -582,7 +582,7 @@ void dspsub2_DrawMenuList(s32 kind, s32 depth, s32 palette, s32 bright) {
         dspsub2_cardDrawCtx.clut = GetClut(336, 496);
         p = dspsub2_cardPanelSprites;
         dspsub2_cardDrawCtx.font = dspsub2_cardFontData;
-        dspsub2_cardDrawCtx.data = D_800F566C;
+        dspsub2_cardDrawCtx.data = dspsub2_panelTextData;
 #ifdef VERSION_JP
         dspsub2_DrawString(6);
 #else
@@ -746,18 +746,18 @@ void dspsub2_DrawTexRow(s32 row, s32 depth, s32 x, s32 y) {
     Gfx_AddDrawMode(dspsub2_cardDrawCtx.kind, depth);
 }
 
-extern s16 D_800F5880[][4];
+extern s16 dspsub2_dialogBoxRects[][4];
 #ifdef VERSION_EU
 extern s16 dspsub2_confirmRectA[][4], dspsub2_confirmRectB[][4], dspsub2_confirmRectC[][4];
 #else
 extern s16 dspsub2_confirmRectA[][2], dspsub2_confirmRectB[][2], dspsub2_confirmRectC[][2];
 #endif
-extern void *D_800F5630[], *D_800F5678;
+extern void *dspsub2_dialogTextTable[], *D_800F5678;
 
 /* Draw the card prompt, its optional selection marker and the footer. */
 void dspsub2_DrawPromptWindow(s32 index) {
     DspWin w;
-    s16 *rect = D_800F5880[index];
+    s16 *rect = dspsub2_dialogBoxRects[index];
 #ifdef VERSION_EU
     s16 y = rect[1] - (s16)(rect[3] / 2 - 128);
     STile *tile = SCR;
@@ -773,7 +773,7 @@ void dspsub2_DrawPromptWindow(s32 index) {
     dspsub2_cardDrawCtx.y = y + 8;
     dspsub2_cardDrawCtx.kind = 4;
     dspsub2_cardDrawCtx.clut = GetClut(336, 496);
-    dspsub2_cardDrawCtx.data = D_800F5630[index];
+    dspsub2_cardDrawCtx.data = dspsub2_dialogTextTable[index];
     dspsub2_cardDrawCtx.font = dspsub2_cardFontData;
 #ifdef VERSION_JP
     dspsub2_DrawString(1);
@@ -1428,7 +1428,7 @@ void dspsub2_DrawPlayTime(s32 frames, s32 posX, s32 posY, s32 bright) {
 #endif
 }
 
-extern u16 D_800F5954[], D_800F5956[], D_800F5958[], D_800F595A[];
+extern u16 dspsub2_digitSpriteU[], dspsub2_digitSpriteV[], dspsub2_digitSpriteW[], dspsub2_digitSpriteH[];
 
 /* Draw two decimal digits, optionally suppressing the leading zero. */
 #ifdef VERSION_JP
@@ -1479,10 +1479,10 @@ void dspsub2_DrawTwoDigits(s32 n, s32 posX, s32 posY, s32 leadingZero) {
             sprite->y = y;
             column++;
 #endif
-            sprite->u = D_800F5954[*digit * 8];
-            sprite->v = D_800F5956[*digit * 8];
-            sprite->w = D_800F5958[*digit * 8];
-            sprite->h = D_800F595A[*digit * 8];
+            sprite->u = dspsub2_digitSpriteU[*digit * 8];
+            sprite->v = dspsub2_digitSpriteV[*digit * 8];
+            sprite->w = dspsub2_digitSpriteW[*digit * 8];
+            sprite->h = dspsub2_digitSpriteH[*digit * 8];
             sprite->clut = GetClut(304, 496);
             prim = (u32 *)sp_NextPrim;
             *(CardSprite *)prim = *sprite;
@@ -1507,7 +1507,7 @@ void dspsub2_DrawMessage(s32 table, s32 idx, s32 x, s32 y) {
     dspsub2_cardDrawCtx.y = y;
     dspsub2_cardDrawCtx.kind = 4;
     dspsub2_cardDrawCtx.clut = GetClut(0x150, 0x1F0);
-    dspsub2_cardDrawCtx.data = D_800F5C10[table][idx];
+    dspsub2_cardDrawCtx.data = dspsub2_cardMsgTables[table][idx];
     dspsub2_cardDrawCtx.font = dspsub2_cardFontData;
 #ifdef VERSION_JP
     dspsub2_DrawString(5);
@@ -1516,7 +1516,7 @@ void dspsub2_DrawMessage(s32 table, s32 idx, s32 x, s32 y) {
 #endif
 }
 
-extern u16 D_800F5C60[], D_800F5C62[];
+extern u16 dspsub2_badgeSpriteU[], dspsub2_badgeSpriteV[];
 
 /* Submit a 16 by 16 sprite and set its texture page in ordering table entry 2. */
 void dspsub2_DrawSprite16(s32 index, s32 x, s32 y) {
@@ -1536,8 +1536,8 @@ void dspsub2_DrawSprite16(s32 index, s32 x, s32 y) {
     sprite->b = 128;
     sprite->code &= ~2;
     sprite->y = y;
-    sprite->u = D_800F5C60[index * 2];
-    sprite->v = D_800F5C62[index * 2];
+    sprite->u = dspsub2_badgeSpriteU[index * 2];
+    sprite->v = dspsub2_badgeSpriteV[index * 2];
     sprite->w = 16;
     sprite->h = 16;
     sprite->clut = GetClut(304, 496);

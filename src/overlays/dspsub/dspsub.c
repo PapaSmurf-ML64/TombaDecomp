@@ -52,13 +52,13 @@ void dspsub_RestoreSavedCounters(void) {
 }
 #endif
 
-extern u8 D_800FED10[], D_800FED11[], dspsub_menuItemList[];
-extern u8 D_800FEE30[][5];
+extern u8 dspsub_menuCategories[], dspsub_menuItemIds[], dspsub_menuItemList[];
+extern u8 dspsub_menuSortOrder[][5];
 
 /* Supply this overlay's item tables and preset functions. */
-#define MENU_SORT_ORDER D_800FEE30
-#define MENU_CATEGORIES D_800FED10
-#define MENU_ITEM_IDS D_800FED11
+#define MENU_SORT_ORDER dspsub_menuSortOrder
+#define MENU_CATEGORIES dspsub_menuCategories
+#define MENU_ITEM_IDS dspsub_menuItemIds
 #define MENU_LIST dspsub_menuItemList
 #define MENU_APPLY_PRESET dspsub_RestorePlayerSettings
 #define MENU_RESTORE_SETTINGS dspsub_RestoreSavedCounters
@@ -914,7 +914,7 @@ void dspsub_DrawDigits(u8 *ctx, s16 x, s16 y) {
 #endif
 
 extern void *dspsub_textFrameViews[];
-extern DPosition D_8010841C[], D_80108464[], D_80108494[], D_801084C4[];
+extern DPosition dspsub_tabPosA[], dspsub_tabPosB[], dspsub_tabPosC[], D_801084C4[];
 extern s16 dspsub_menuIconFrames[][12];
 
 /* Draw menu frames. The caller must supply mode 0 through 3 or 7. */
@@ -926,13 +926,13 @@ void dspsub_DrawMenuFrames(D3Ctx *ctx) {
     case 0:
     case 1:
     case 2:
-        p = D_8010841C;
+        p = dspsub_tabPosA;
         break;
     case 3:
-        p = D_80108494;
+        p = dspsub_tabPosC;
         break;
     case 7:
-        p = D_80108464;
+        p = dspsub_tabPosB;
         break;
     }
     while (p->x != -1) {
@@ -1441,14 +1441,14 @@ void dspsub_DrawItemNames(D3Ctx *ctx) {
     }
 }
 
-extern DPosition D_80108DE0[], D_80108E10[];
+extern DPosition dspsub_pageIconPosA[], dspsub_pageIconPosB[];
 
 /* Draw the current and total page numbers among the fixed menu icons. */
 void dspsub_DrawPageNumbers(D3Ctx *ctx, s32 total) {
     DPosition *pos;
     s32 digit;
 
-    for (pos = D_80108DE0; pos->x != -1; pos++) {
+    for (pos = dspsub_pageIconPosA; pos->x != -1; pos++) {
         dspsub_textDrawCtx.x = pos->x;
         dspsub_textDrawCtx.y = pos->y;
         dspsub_textDrawCtx.page = ctx->unk10 + pos->page;
@@ -1490,7 +1490,7 @@ void dspsub_DrawPageNumbers(D3Ctx *ctx, s32 total) {
 
 /* Draw the slot icon and its completion percentage through the tens place. */
 void dspsub_DrawSlotPercent(D3Ctx *ctx, s32 slot) {
-    DPosition *pos = &D_80108E10[slot];
+    DPosition *pos = &dspsub_pageIconPosB[slot];
     s32 percent;
     s16 offset;
 
@@ -1674,7 +1674,7 @@ typedef struct {
     s16 arg1, arg2;
 } DItemTest;
 
-extern u8 D_80108E58[], dspsub_itemTestIndex[];
+extern u8 dspsub_itemIconClutOffsets[], dspsub_itemTestIndex[];
 extern DItemTest *dspsub_itemTestLists[];
 extern s32 (*dspsub_itemTestFuncs[])(s32, s32, s32);
 
@@ -1702,7 +1702,7 @@ void dspsub_DrawItemIcon(s32 item, s32 selected, s32 marked, s32 row) {
     sprite->y = dspsub_textDrawCtx.y;
     sprite->u = item % 15 * 16 + 8;
     sprite->v = item / 15 * 16 + 8;
-    sprite->clut = ((D_80108E58[item] + 480) << 6) | 0x13;
+    sprite->clut = ((dspsub_itemIconClutOffsets[item] + 480) << 6) | 0x13;
     prim = (DSprite *)sp_NextPrim;
     *prim = *sprite;
     prim->addr = ((STile *)(sp_CurFrameBuffer + 20))->addr;
@@ -1786,7 +1786,7 @@ typedef struct {
     u8 u, v, w, h, offset;
 } DGlyph;
 
-extern DGlyph *D_80110320;
+extern DGlyph *dspsub_glyphTablePtr;
 
 /* Draw a command stream of glyphs, moving wide glyphs up two pixels. */
 #ifdef VERSION_JP
@@ -1808,7 +1808,7 @@ void dspsub_DrawGlyphStream(s32 layer, s32 lines) {
     stream = dspsub_textDrawStream;
     x = dspsub_textDrawCtx.x;
     y = dspsub_textDrawY;
-    font = D_80110320;
+    font = dspsub_glyphTablePtr;
     while ((cmd = *stream++) != -1) {
         switch (cmd) {
         case -6:
@@ -2874,7 +2874,7 @@ void dspsub_TextUpdate(DMenuText *o, s32 bank);
 /* Separate symbols preserve independent stores into the menu text object. */
 extern u8 dspsub_menuObj; /* obj.unk0 */
 extern u8 (*D_800FECE8[])[2];
-extern s16 D_80108F58[], D_80108F68[], D_80108F80[];
+extern s16 dspsub_warpGroupListA[], dspsub_warpGroupListB[], dspsub_warpGroupListC[];
 extern s32 dspsub_selectedItemId;
 #ifdef VERSION_JP
 extern s32 dspsub_warpDestStage, dspsub_warpDestArea;
@@ -3139,19 +3139,19 @@ s32 dspsub_InventoryUpdate(D3Ctx *ctx) {
                     }
                 } else {
                     s32 item = dspsub_selectedItemId;
-                    for (list = D_80108F58; *list != -1; list++) {
+                    for (list = dspsub_warpGroupListA; *list != -1; list++) {
                         if (item == *list) {
                             message = 0;
                             goto showMessage;
                         }
                     }
-                    for (list = D_80108F68; *list != -1; list++) {
+                    for (list = dspsub_warpGroupListB; *list != -1; list++) {
                         if (item == *list) {
                             message = 1;
                             goto showMessage;
                         }
                     }
-                    for (list = D_80108F80; *list != -1; list++) {
+                    for (list = dspsub_warpGroupListC; *list != -1; list++) {
                         if (item == *list) {
 #ifdef VERSION_JP
                             message = 3;
@@ -3388,34 +3388,34 @@ showMessage:
 }
 
 /* Separate symbols preserve independent stores into the menu text object. */
-extern u8 D_801093D2; /* obj.unk2 */
-extern u8 D_801093DA; /* obj.unkA */
-extern u8 D_801093DC; /* obj.unkC */
-extern u8 D_801093DF; /* obj.unkF */
-extern s32 D_801093E0; /* obj.x.w */
-extern s32 D_801093E4; /* obj.y.w */
-extern s32 D_801093E8; /* obj.z.w */
-extern u16 D_801093EE; /* obj.unk1E */
-extern u16 D_801093F0; /* obj.unk20 */
-extern u16 D_801093F2; /* obj.unk22 */
-extern u16 D_801093FC; /* obj.unk2C */
-extern u8 *D_80109464; /* text.commands */
-extern u16 D_80109484; /* text.delay */
-extern u16 D_80109486; /* text.unkB6 */
-extern u16 D_80109488; /* text.unkB8 */
-extern s16 D_8010948A; /* text.dx */
-extern s16 D_8010948C; /* text.dy */
-extern u16 D_8010948E; /* text.x */
-extern u16 D_80109490; /* text.y */
-extern u16 D_80109492; /* text.width */
-extern u16 D_80109494; /* text.height */
-extern u16 D_80109496; /* text.unkC6 */
+extern u8 dspsub_textObjType; /* obj.unk2 */
+extern u8 dspsub_textObjDrawMode; /* obj.unkA */
+extern u8 dspsub_textObjVariant; /* obj.unkC */
+extern u8 dspsub_textObjDepth; /* obj.unkF */
+extern s32 dspsub_textObjX; /* obj.x.w */
+extern s32 dspsub_textObjY; /* obj.y.w */
+extern s32 dspsub_textObjZ; /* obj.z.w */
+extern u16 dspsub_textObjTpage; /* obj.unk1E */
+extern u16 dspsub_textObjTimer; /* obj.unk20 */
+extern u16 dspsub_textObjTimer2; /* obj.unk22 */
+extern u16 dspsub_textObjAnimTimer; /* obj.unk2C */
+extern u8 *dspsub_textCommands; /* text.commands */
+extern u16 dspsub_textDelay; /* text.delay */
+extern u16 dspsub_textPrevChar; /* text.unkB6 */
+extern u16 dspsub_textCharCount; /* text.unkB8 */
+extern s16 dspsub_textOffsetX; /* text.dx */
+extern s16 dspsub_textOffsetY; /* text.dy */
+extern u16 dspsub_textBoxX; /* text.x */
+extern u16 dspsub_textBoxY; /* text.y */
+extern u16 dspsub_textBoxW; /* text.width */
+extern u16 dspsub_textBoxH; /* text.height */
+extern u16 dspsub_textSelectedIdx; /* text.unkC6 */
 extern u16 dspsub_textMsgIndex; /* text.index */
-extern u16 D_8010949A; /* text.list */
-extern u16 D_8010949C; /* text.unkCC */
-extern u16 D_8010949E; /* text.cursorX */
+extern u16 dspsub_textListIdx; /* text.list */
+extern u16 dspsub_textPageFlag; /* text.unkCC */
+extern u16 dspsub_textCursorX; /* text.cursorX */
 extern u16 dspsub_textCursorY; /* text.cursorY */
-extern u16 D_801094A2; /* text.unkD2 */
+extern u16 dspsub_textLastIndex; /* text.unkD2 */
 
 /* Reserve a menu text list and resolve the first command in the selected bank. */
 void *dspsub_ReserveMenuTextList(s32 group, s32 message, s32 bank) {
@@ -3430,36 +3430,36 @@ void *dspsub_ReserveMenuTextList(s32 group, s32 message, s32 bank) {
     for (; i < 4; i++) {
         if (g_TextListHeaders[i].count == -1) {
             *object = 1;
-            D_801093D2 = 0x1A;
-            D_801093DA = 10;
-            D_801093DC = group;
-            D_801093EE = 20;
-            D_801093DF = 50;
-            D_801093FC = 0;
-            D_801093E0 = 160 << 16;
-            D_801093E4 = 120 << 16;
-            D_801093E8 = 0;
-            D_80109484 = 4;
-            D_80109492 = 256;
-            D_80109494 = 48;
-            D_80109486 = 0xFFFF;
-            D_80109488 = 0;
-            D_8010948A = -128;
-            D_8010948C = -48;
-            D_8010948E = 32;
-            D_80109490 = 72;
-            D_80109496 = 0xFFFF;
-            D_8010949A = i;
-            D_8010949C = 1;
-            D_8010949E = 8;
+            dspsub_textObjType = 0x1A;
+            dspsub_textObjDrawMode = 10;
+            dspsub_textObjVariant = group;
+            dspsub_textObjTpage = 20;
+            dspsub_textObjDepth = 50;
+            dspsub_textObjAnimTimer = 0;
+            dspsub_textObjX = 160 << 16;
+            dspsub_textObjY = 120 << 16;
+            dspsub_textObjZ = 0;
+            dspsub_textDelay = 4;
+            dspsub_textBoxW = 256;
+            dspsub_textBoxH = 48;
+            dspsub_textPrevChar = 0xFFFF;
+            dspsub_textCharCount = 0;
+            dspsub_textOffsetX = -128;
+            dspsub_textOffsetY = -48;
+            dspsub_textBoxX = 32;
+            dspsub_textBoxY = 72;
+            dspsub_textSelectedIdx = 0xFFFF;
+            dspsub_textListIdx = i;
+            dspsub_textPageFlag = 1;
+            dspsub_textCursorX = 8;
 #ifdef VERSION_JP
             dspsub_textCursorY = 8;
 #else
             dspsub_textCursorY = 6;
 #endif
-            D_801094A2 = 0xFFFF;
-            D_801093F0 = 1;
-            D_801093F2 = 0;
+            dspsub_textLastIndex = 0xFFFF;
+            dspsub_textObjTimer = 1;
+            dspsub_textObjTimer2 = 0;
             g_TextListHeaders[i].count = 0;
             /* The command lookup reloads the bank after writing the index. */
             base = (u8 *)*(volatile s32 *)&sp_TextResTable[bank];
@@ -3469,7 +3469,7 @@ void *dspsub_ReserveMenuTextList(s32 group, s32 message, s32 bank) {
             base = (u8 *)*(volatile s32 *)&sp_TextResTable[bank];
             base += *(u16 *)(base + 8);
             base += *(u16 *)(base + offset);
-            D_80109464 = base;
+            dspsub_textCommands = base;
             return (void *)object;
         }
     }
@@ -3692,9 +3692,9 @@ typedef struct { u16 x, y, pad4[4]; } DspAreaView;
 extern SViewCam dspsub_savedViewCam;
 extern Obj dspsub_mapMarkerObj, dspsub_mapCursorObj, dspsub_mapBgObj;
 extern u8 dspsub_mapBorderObjs[][0xD4];
-extern void *D_800FDD88[];
+extern void *dspsub_mapBorderAnims[];
 extern s16 dspsub_mapBorderCoords[][2];
-extern DspAreaPoint *D_800FC494[];
+extern DspAreaPoint *dspsub_areaPoints[];
 extern DspAreaView dspsub_areaViews[];
 extern DspAreaLink dspsub_areaLinks[];
 extern DspAreaPoint dspsub_mapNodeCoords[];
@@ -3719,8 +3719,8 @@ typedef struct DText {
 extern DText dspsub_textWindowState;
 void dspsub_MapViewClamp(Obj *obj);
 
-extern void *D_800FDD90;
-extern s16 *D_800FD110[];
+extern void *dspsub_mapNodeAnim;
+extern s16 *dspsub_stageAreaLinkIdx[];
 
 /* Center the marker between the two endpoints of the current area link. */
 Obj *dspsub_MapMarkerInit(void) {
@@ -3743,7 +3743,7 @@ Obj *dspsub_MapMarkerInit(void) {
         enabled = 1;
     } while (0);
     do {
-        anim = D_800FDD90;
+        anim = dspsub_mapNodeAnim;
         model = sp_UiSpriteModels[0];
         stage = g_Stage;
     } while (0);
@@ -3759,7 +3759,7 @@ Obj *dspsub_MapMarkerInit(void) {
     marker->dirFlags = enabled;
     marker->anim = anim;
     marker->model = model;
-    index = &D_800FD110[stage][area];
+    index = &dspsub_stageAreaLinkIdx[stage][area];
     link = &dspsub_areaLinks[*index];
 #ifdef VERSION_JP
     x1 = dspsub_mapNodeCoords[link->from].x;
@@ -3793,7 +3793,7 @@ typedef struct {
     s16 x, y, z, anim;
 } DspPlacement;
 
-extern DspPlacement *D_801091FC[];
+extern DspPlacement *dspsub_mapPlacements[];
 extern u8 dspsub_mapObjs[][0xD4];
 extern void *dspsub_mapObjAnims[];
 
@@ -3806,7 +3806,7 @@ void dspsub_PopulateMapObjects(void) {
 
     for (i = 0; i < 8; i++) {
         if (g_VisitedAreaMasks[i] == 0) {
-            entry = D_801091FC[i];
+            entry = dspsub_mapPlacements[i];
             while (entry->anim != -1) {
                 obj = (Obj *)dspsub_mapObjs[count];
                 obj->tpage = 5;
@@ -3983,7 +3983,7 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
         dspsub_mapBgObj.anim = dspsub_mapObjAnims[0];
         dspsub_mapBgObj.model = sp_UiSpriteModels[0];
         dspsub_mapBgObj.depth = -10;
-        point = &D_800FC494[g_Stage][g_Area];
+        point = &dspsub_areaPoints[g_Stage][g_Area];
         dspsub_mapBgObj.x.w = point->x << 16;
 #ifdef VERSION_JP
         dspsub_mapBgObj.y.w = point->y << 16;
@@ -4018,7 +4018,7 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
             obj->renderFlags = 1;
             obj->dirFlags = 1;
             obj->clut = 0x7A92;
-            obj->anim = D_800FDD88[j];
+            obj->anim = dspsub_mapBorderAnims[j];
             /* Set before the model pointer so that 10 is hoisted out of the loop
                but the pointer address is not. */
             depth = 10;
@@ -5483,8 +5483,8 @@ typedef struct {
     s16 x3, y3;
 } DspPolyF4;
 
-extern DspMapRoute *D_800FCB3C[];
-extern s16 D_800FD160[][8];
+extern DspMapRoute *dspsub_mapRouteEntries[];
+extern s16 dspsub_mapDirOffsets[][8];
 
 /* Project unlocked map nodes and route connectors with the GTE and emit squares and flat quads. */
 void dspsub_DrawMapRoutes(void) {
@@ -5500,7 +5500,7 @@ void dspsub_DrawMapRoutes(void) {
 
     for (i = 0; i < 12; i++) {
         if (g_VisitedAreaMasks[i] != 0) {
-            entry = D_800FCB3C[i];
+            entry = dspsub_mapRouteEntries[i];
             while (entry->type != -1) {
                 p1 = entry->p1;
                 v.x = dspsub_mapNodeCoords[p1].x;
@@ -5533,7 +5533,7 @@ void dspsub_DrawMapRoutes(void) {
                     v.x = dspsub_mapNodeCoords[p0].x;
                     v.y = dspsub_mapNodeCoords[p0].y;
                     v.z = dspsub_mapNodeCoords[p0].z;
-                    off = D_800FD160[dir];
+                    off = dspsub_mapDirOffsets[dir];
                     gte_ldv0(&v);
                     gte_rtps();
                     gte_stsxy(&sxy1);
@@ -5578,7 +5578,7 @@ extern void *dspsub_indexedMsgByArea[];
 extern void **dspsub_indexedMsgTable[];
 
 extern void *dspsub_stageMsgByArea[], *D_80107F28[];
-extern void *D_80107D8C, *dspsub_stageMsgModeC;
+extern void *dspsub_stageMsgDefault, *dspsub_stageMsgModeC;
 
 /* Select the message for the stage and mode, then open the text window. */
 void dspsub_OpenStageMessage(D3Ctx *ctx, s32 index, s32 unused) {
@@ -5618,7 +5618,7 @@ void dspsub_OpenStageMessage(D3Ctx *ctx, s32 index, s32 unused) {
     case 0x26:
     case 0x27:
     case 0x2E:
-        message = D_80107D8C;
+        message = dspsub_stageMsgDefault;
         goto set_message;
     case 0xC:
         message = dspsub_stageMsgModeC;

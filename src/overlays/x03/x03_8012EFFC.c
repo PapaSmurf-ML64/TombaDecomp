@@ -2,7 +2,7 @@
 
 extern u8 g_HudHidden, D_8009C276;
 
-extern void *x03_effectAnims[], *D_8013838C[];
+extern void *x03_effectAnims[], *x03_effectAnimsB[];
 
 /* Run a conversation in stages, waiting for the item and timed events. */
 void x03_RunConversationInStagesWaiting(Obj *obj) {
@@ -172,7 +172,7 @@ void x03_RunConversationInStagesWaiting(Obj *obj) {
         g_Player.substate2 = 0;
         obj->substate2 = 0;
         *(u16 *)((u8 *)obj + 0xAC) = 6;
-        obj->anim = D_8013838C[0];
+        obj->anim = x03_effectAnimsB[0];
         break;
     }
 }
@@ -191,7 +191,7 @@ void x03_SetBoundsPalAnimRunning(Obj *obj) {
         obj->renderFlags = 1;
         obj->clut = GetClut(160, 481);
         *(s16 *)&obj->actionId = 6;
-        obj->anim = D_8013838C[0];
+        obj->anim = x03_effectAnimsB[0];
         obj->model = sp_StageModels[2];
         Anim_ReloadCountdown(obj);
         break;
@@ -208,7 +208,7 @@ void x03_SetBoundsPalAnimRunning(Obj *obj) {
 }
 
 extern u8 D_8009C372;
-extern void *x03_effectAnimB, *D_8013972C, *D_8013975C, *D_80139768;
+extern void *x03_effectAnimB, *x03_effectAnimC, *x03_effectAnimD, *x03_effectAnimE;
 
 /* Mark the first completion and restore the player on subsequent completions. */
 void x03_MarkFirstCompletionRestorePlayer(Obj *obj) {
@@ -242,7 +242,7 @@ void x03_MarkFirstCompletionRestorePlayer(Obj *obj) {
 #endif
             *(volatile u16 *)&obj->dirFlags = contact & 1;
         }
-        obj->anim = D_8013972C;
+        obj->anim = x03_effectAnimC;
         Anim_ReloadCountdown(obj);
         break;
     case 2:
@@ -298,7 +298,7 @@ void x03_RunContactAnimRestorePlayer(Obj *obj) {
 #endif
             *(volatile u16 *)&obj->dirFlags = contact & 1;
         }
-        obj->anim = D_8013972C;
+        obj->anim = x03_effectAnimC;
         Anim_ReloadCountdown(obj);
         break;
     case 2:
@@ -345,7 +345,7 @@ void x03_MarkFirstCompletionRestorePlayer2(Obj *obj) {
             *(u16 *)((u8 *)obj + 0xAC) = 3;
             *(volatile u16 *)&obj->dirFlags = contact & 1;
         }
-        obj->anim = D_80139768;
+        obj->anim = x03_effectAnimE;
         Anim_ReloadCountdown(obj);
         break;
     case 2:
@@ -397,7 +397,7 @@ void x03_RunContactAnimRestorePlayer2(Obj *obj) {
             *(u16 *)((u8 *)obj + 0xAC) = 3;
             *(volatile u16 *)&obj->dirFlags = contact & 1;
         }
-        obj->anim = D_80139768;
+        obj->anim = x03_effectAnimE;
         Anim_ReloadCountdown(obj);
         break;
     case 2:
@@ -410,7 +410,7 @@ void x03_RunContactAnimRestorePlayer2(Obj *obj) {
             g_Player.substate = 0;
             g_Player.substate2 = 0;
             *(u16 *)((u8 *)obj + 0xAC) = 0;
-            obj->anim = D_8013975C;
+            obj->anim = x03_effectAnimD;
             obj->substate2 = 0;
         }
         break;
@@ -448,7 +448,7 @@ void x03_InitOneTwoSpritesDispatch(Obj *obj) {
             obj->clut = GetClut(208, 482);
             *(volatile s32 *)&obj->model = sp_StageModels[0];
             *(s16 *)((u8 *)obj + 0xAC) = 0;
-            obj->anim = D_8013975C;
+            obj->anim = x03_effectAnimD;
             Anim_ReloadCountdown(obj);
         }
         break;

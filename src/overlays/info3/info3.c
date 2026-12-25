@@ -1301,7 +1301,7 @@ typedef struct {
     s16 left, top, right, bottom;
 } ContactRect;
 
-extern ContactRect D_800EE014[];
+extern ContactRect info3_contactRects[];
 
 /* Update player movement and select the first contact rectangle containing the player. */
 void info3_PlayerRectTriggerCheck(Obj *obj) {
@@ -1524,7 +1524,7 @@ void info3_PlayerRectTriggerCheck(Obj *obj) {
     }
     info3_MapCellFlag(obj, obj->xRef->h.i, obj->y.h.i);
     if (obj->onFlaggedCell) {
-        rect = D_800EE014;
+        rect = info3_contactRects;
         i = 0;
         if (rect->left == 255) {
             return;

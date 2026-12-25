@@ -235,7 +235,7 @@ the progress check reads the child even if that allocation failed.
   allocation fails. State 3 releases it through `Actor_FreeEnemy`.
 - `x04_SpawnChildInStartingState` tries `Actor_AllocEnemy` in state 0 only when
   `g_EvTenMathBeads` is set. A child receives kind `0x32` and the defaults
-  from `D_801306E4` through `D_801306EE`. The parent always clears both
+  from `x04_childADirFlags` through `x04_childAPosZ`. The parent always clears both
   substates and advances to state 1. State 1 is idle, state 2 advances
   to 3, and state 3 releases the parent through `ObjPool10_Free`.
 

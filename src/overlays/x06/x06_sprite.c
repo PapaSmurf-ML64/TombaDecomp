@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern u8 D_8009C336;
-extern void *D_80122358[], *D_8012235C[];
+extern void *x06_spriteAnimsA[], *x06_spriteAnimsB[];
 
 void x06_SpawnClockDigitList(s16 index, s16 x, s16 y);
 
@@ -22,7 +22,7 @@ void x06_RaceCountdown(Obj *obj) {
         obj->state++;
         {
             u32 base = sp_CommonSpriteModel;
-            void *anim = D_80122358[0];
+            void *anim = x06_spriteAnimsA[0];
 
             obj->model = base;
             obj->anim = anim;
@@ -57,7 +57,7 @@ void x06_RaceCountdown(Obj *obj) {
             obj->substate++;
             obj->parent = Text_CreateDefault(2, 0, &obj->x);
             D_8009C336 = 1;
-            obj->anim = D_8012235C[0];
+            obj->anim = x06_spriteAnimsB[0];
             Anim_ReloadCountdown(obj);
             break;
         case 3:
@@ -80,12 +80,12 @@ void x06_RaceCountdown(Obj *obj) {
         case 7:
             obj->substate++;
             obj->parent = Text_CreateDefault(2, 1, &obj->x);
-            obj->anim = D_8012235C[0];
+            obj->anim = x06_spriteAnimsB[0];
             Anim_ReloadCountdown(obj);
             break;
         case 9:
             obj->substate++;
-            obj->anim = D_80122358[0];
+            obj->anim = x06_spriteAnimsA[0];
             Anim_ReloadCountdown(obj);
             break;
         case 10:
@@ -238,7 +238,7 @@ void x06_RaceCountdown(Obj *obj) {
 }
 
 extern s16 D_8009C34A;
-extern void *D_8012216C[], *D_8012219C[], *D_801221AC[];
+extern void *x06_spriteVariantAnims[], *D_8012219C[], *D_801221AC[];
 
 /* Display a timed glyph, selecting a digit or separator for the race clock. */
 void x06_ClockDigit(Obj *obj) {
@@ -284,7 +284,7 @@ void x06_ClockDigit(Obj *obj) {
             if (--obj->timer == 0) {
                 obj->state++;
             }
-            obj->anim = D_8012216C[obj->variant];
+            obj->anim = x06_spriteVariantAnims[obj->variant];
             Anim_ReloadCountdown(obj);
             break;
         case 4:
@@ -322,7 +322,7 @@ void x06_ClockDigit(Obj *obj) {
                 digit = obj->variant;
                 break;
             }
-            obj->anim = D_8012216C[digit];
+            obj->anim = x06_spriteVariantAnims[digit];
             if (--obj->timer == 0) {
                 obj->state++;
             }

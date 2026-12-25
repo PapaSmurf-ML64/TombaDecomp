@@ -373,10 +373,10 @@ typedef struct {
     s16 x, y, subtype, variant;
 } Info2Prop;
 
-extern Info2Spawn *D_800FF080;
-extern Info2Prop D_800FEE24[];
+extern Info2Spawn *info2_spawnListC;
+extern Info2Prop info2_propsStageC[];
 
-extern Info2Prop *D_800FF1D4, *D_800FF1D8;
+extern Info2Prop *info2_propsStageD1, *info2_propsStageD2;
 
 /* Set the stage variant, spawn the actors and move slot 1 offscreen before the props. */
 void info2_PopulateAreaActorsC(Obj *parent) {
@@ -392,7 +392,7 @@ void info2_PopulateAreaActorsC(Obj *parent) {
     /* Storing D_8009C30D through the game state keeps it before the first ID read. */
     ((u8 *)&g_GameState)[0x66D] = stage;
     {
-        Info2Spawn *list = D_800FF080;
+        Info2Spawn *list = info2_spawnListC;
         Info2Spawn *p;
         Obj *obj;
         s32 i, next;
@@ -441,7 +441,7 @@ void info2_PopulateAreaActorsC(Obj *parent) {
         ((Obj *)g_ScriptObjSlots[1])->x.h.i = -200;
     }
     {
-        Info2Prop *p = D_800FEE24;
+        Info2Prop *p = info2_propsStageC;
         s16 i;
 
         i = 0;
@@ -502,7 +502,7 @@ void info2_AreaTaskC(Obj *obj) {
     }
 }
 
-extern Info2Spawn *D_800FF364;
+extern Info2Spawn *info2_spawnListD;
 
 /* Filter actor variants by progress and choose the prop list for the current step. */
 void info2_PopulateAreaActorsD(Obj *parent) {
@@ -522,7 +522,7 @@ void info2_PopulateAreaActorsD(Obj *parent) {
     } else {
         D_8009C2C8 = 0;
     }
-    list = D_800FF364;
+    list = info2_spawnListD;
     i = 0;
     p = list;
     if (p->id == 255) {
@@ -582,11 +582,11 @@ void info2_PopulateAreaActorsD(Obj *parent) {
     }
 propsOnly:
     {
-        Info2Prop *p = D_800FF1D4;
+        Info2Prop *p = info2_propsStageD1;
         s16 i;
 
         if (D_8009C310 == 4) {
-            p = D_800FF1D8;
+            p = info2_propsStageD2;
         }
         i = 0;
         for (; p->id != 255; p++) {

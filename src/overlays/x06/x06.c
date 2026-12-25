@@ -496,7 +496,7 @@ void x06_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
 }
 
 extern void *x06_actorAnimsA[];
-extern void *D_8011E610[], *D_8011E624[];
+extern void *x06_clutImagesA[], *x06_clutImagesB[];
 
 /* Place the player and camera at an animated offset from the parent. */
 void x06_PlacePlayerCamAnimOffset(Obj *obj) {
@@ -521,11 +521,11 @@ void x06_PlacePlayerCamAnimOffset(Obj *obj) {
 #else
         if (g_MouseFormActive || g_PsychicFishActive) {
 #endif
-            Gfx_LoadImageXYWH(D_8011E610[4], 144, 496, 16, 1);
-            Gfx_LoadImageXYWH(D_8011E624[4], 144, 497, 16, 1);
+            Gfx_LoadImageXYWH(x06_clutImagesA[4], 144, 496, 16, 1);
+            Gfx_LoadImageXYWH(x06_clutImagesB[4], 144, 497, 16, 1);
         } else {
-            Gfx_LoadImageXYWH(D_8011E610[g_PlayerOutfit], 144, 496, 16, 1);
-            Gfx_LoadImageXYWH(D_8011E624[g_EquippedPants], 144, 497, 16, 1);
+            Gfx_LoadImageXYWH(x06_clutImagesA[g_PlayerOutfit], 144, 496, 16, 1);
+            Gfx_LoadImageXYWH(x06_clutImagesB[g_EquippedPants], 144, 497, 16, 1);
         }
         break;
     case 1:

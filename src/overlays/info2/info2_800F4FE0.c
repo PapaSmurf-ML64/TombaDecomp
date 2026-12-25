@@ -562,8 +562,8 @@ typedef struct {
     s16 x, y, subtype, variant;
 } Info2Prop;
 
-extern Info2Spawn *D_800FED7C[];
-extern Info2Prop D_800FE06C[];
+extern Info2Spawn *info2_stageSpawnLists[];
+extern Info2Prop info2_propsStageA[];
 
 /* Populate the area from its actor and prop lists, adjusting individual slots for progress. */
 void info2_PopulateAreaActorsA(Obj *parent) {
@@ -576,7 +576,7 @@ void info2_PopulateAreaActorsA(Obj *parent) {
     void **slots;
     s32 end, group;
 
-    list = D_800FED7C[*stage];
+    list = info2_stageSpawnLists[*stage];
     i = 0;
     p = list;
     if (p->id == 255) {
@@ -722,7 +722,7 @@ void info2_PopulateAreaActorsA(Obj *parent) {
 props:
     i = 0;
     /* Assigning prop in the test preserves the increment on allocation failure. */
-    for (; (prop = &D_800FE06C[i])->id != 255; i++) {
+    for (; (prop = &info2_propsStageA[i])->id != 255; i++) {
         Obj *obj = Actor_AllocEffect();
 
         if (!obj) {

@@ -181,3 +181,4 @@ info3_animSets = 0x800EE0B0;
 info3_objBoxes = 0x800EE0A8;
 info3_rewardItems = 0x800EE048;
 info3_variantAnims = 0x800F0780;
+info3_contactRects = 0x800EE014;

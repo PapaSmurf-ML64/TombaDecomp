@@ -868,3 +868,4 @@ x00_bossAnimA = 0x8013A614;
 x00_bossAnimB = 0x8013A618;
 x00_bossAnimC = 0x8013A620;
 x00_bossAnimD = 0x8013A628;
+x00_subtypeBoundsPtrs = 0x80138578;

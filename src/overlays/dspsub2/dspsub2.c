@@ -80,17 +80,17 @@ typedef struct {
     u8 tail[12];
 } CardEntry;
 
-extern char *dspsub2_cardDevPrefixes[], *D_800EC194[];
-extern char dspsub2_cardScanPattern[], D_800E741C[], D_800E7420[];
+extern char *dspsub2_cardDevPrefixes[], *dspsub2_cardSlotSuffixes[];
+extern char dspsub2_cardScanPattern[], dspsub2_cardWildcardSuffix[], D_800E7420[];
 #ifdef VERSION_JP
 extern char D_800E9BA0[];
 #elif defined(VERSION_EU)
 extern s16 sp_CardSlotIdx;
 extern char *D_800F6B4C[];
 #endif
-extern u16 dspsub2_cardReadBuf[], D_800F5C8A;
-extern u8 D_800F5CA8, D_800F5C9B;
-extern s32 D_800F5C94, D_800F5C90;
+extern u16 dspsub2_cardReadBuf[], dspsub2_readAreaId;
+extern u8 dspsub2_readEventsCleared, dspsub2_readLives;
+extern s32 dspsub2_readScore, dspsub2_readPlayFrames;
 char *strcpy(char *, const char *);
 char *strcat(char *, const char *);
 char *strncat(char *, const char *, s32);
@@ -122,7 +122,7 @@ s32 dspsub2_CardScanFiles(CardState *card, s32 channel) {
         scan.used[i] = 0;
     }
     strcpy(dspsub2_cardScanPattern, dspsub2_cardDevPrefixes[channel]);
-    strcat(dspsub2_cardScanPattern, D_800E741C);
+    strcat(dspsub2_cardScanPattern, dspsub2_cardWildcardSuffix);
     if (func_8005B4CC(dspsub2_cardScanPattern, &scan.entry) == &scan.entry) {
         do {
 #ifdef VERSION_JP
@@ -144,13 +144,13 @@ s32 dspsub2_CardScanFiles(CardState *card, s32 channel) {
 #endif
                 /* Scalar stores keep the reads interleaved with the summary writes. */
                 *(s16 *)((u8 *)summary + 2) = dspsub2_cardReadBuf[0];
-                *(s16 *)((u8 *)summary + 4) = D_800F5C8A;
-                *(s16 *)((u8 *)summary + 18) = D_800F5CA8;
-                *(s32 *)((u8 *)summary + 8) = D_800F5C94;
-                *(s16 *)((u8 *)summary + 6) = D_800F5C9B;
-                *(s32 *)((u8 *)summary + 12) = D_800F5C90;
+                *(s16 *)((u8 *)summary + 4) = dspsub2_readAreaId;
+                *(s16 *)((u8 *)summary + 18) = dspsub2_readEventsCleared;
+                *(s32 *)((u8 *)summary + 8) = dspsub2_readScore;
+                *(s16 *)((u8 *)summary + 6) = dspsub2_readLives;
+                *(s32 *)((u8 *)summary + 12) = dspsub2_readPlayFrames;
                 for (i = 0; i < 15; i++) {
-                    if (strstr(dspsub2_cardScanPattern, D_800EC194[i])) {
+                    if (strstr(dspsub2_cardScanPattern, dspsub2_cardSlotSuffixes[i])) {
                         card->slots[block] = i;
                         summary->slot = i;
                         scan.used[i] = 1;

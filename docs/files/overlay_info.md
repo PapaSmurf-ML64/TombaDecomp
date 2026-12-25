@@ -78,7 +78,7 @@ row width D_800A39D8.
 `info_NpcInitFromProgress` starts the animation at `info_actorAnims[0]`, reads the
 initial step from `D_8009C3CC[unkC]` and dispatches active updates to
 `info_NpcCheckPlayerContact`. Each update checks the player against the rectangle
-indexed by `unkC` in `D_800EDB58`. Disabled rectangles use the value
+indexed by `unkC` in `info_regions`. Disabled rectangles use the value
 of `g_PlayerBrightness` instead.
 
 At step 1, the object starts the animation at `info_actorDefaultAnim` and copies

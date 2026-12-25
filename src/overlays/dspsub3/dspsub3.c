@@ -51,13 +51,13 @@ void dspsub3_RestoreSettings(void) {
 }
 #endif
 
-extern u8 D_800F596C[], D_800F596D[], dspsub3_menuItemList[];
-extern u8 D_800F5A8C[][5];
+extern u8 dspsub3_menuCategories[], dspsub3_menuItemIds[], dspsub3_menuItemList[];
+extern u8 dspsub3_menuSortOrder[][5];
 
 /* Supply this overlay's item tables and preset functions. */
-#define MENU_SORT_ORDER D_800F5A8C
-#define MENU_CATEGORIES D_800F596C
-#define MENU_ITEM_IDS D_800F596D
+#define MENU_SORT_ORDER dspsub3_menuSortOrder
+#define MENU_CATEGORIES dspsub3_menuCategories
+#define MENU_ITEM_IDS dspsub3_menuItemIds
 #define MENU_LIST dspsub3_menuItemList
 #define MENU_APPLY_PRESET dspsub3_ApplyPlayerPreset
 #define MENU_RESTORE_SETTINGS dspsub3_RestoreSettings
@@ -916,7 +916,7 @@ typedef struct {
 } D3Position;
 
 extern void *dspsub3_textFrameViews[];
-extern D3Position D_800FF0A8[], D_800FF0F0[], D_800FF120[], D_800FF150[];
+extern D3Position dspsub3_tabPosA[], dspsub3_tabPosB[], dspsub3_tabPosC[], D_800FF150[];
 extern s16 dspsub3_menuIconFrames[][12];
 
 /* Draw menu frames. The caller must supply mode 0 through 3 or 7.
@@ -929,13 +929,13 @@ void dspsub3_DrawMenuFrames(D3Ctx *ctx) {
     case 0:
     case 1:
     case 2:
-        p = D_800FF0A8;
+        p = dspsub3_tabPosA;
         break;
     case 3:
-        p = D_800FF120;
+        p = dspsub3_tabPosC;
         break;
     case 7:
-        p = D_800FF0F0;
+        p = dspsub3_tabPosB;
         break;
     }
     while (p->x != -1) {
@@ -1078,7 +1078,7 @@ void dspsub3_DrawCompletedIcons(D3Ctx *ctx) {
     }
 }
 
-extern void *D_800FFE78; /* dspsub3_textDrawCtx.entry, stored independently of the font. */
+extern void *dspsub3_textDrawEntry; /* dspsub3_textDrawCtx.entry, stored independently of the font. */
 extern void *dspsub3_eventNameTable[], *dspsub3_unknownEventName;
 
 /* Draw a page of entries and highlight the selected row with a green tile. */
@@ -1110,7 +1110,7 @@ void dspsub3_DrawEntryPage(D3Ctx *ctx) {
             dspsub3_textDrawCtx.clut = 0x7C55;
         }
         entry = g_EventFlags[index] ? dspsub3_eventNameTable[index] : dspsub3_unknownEventName;
-        D_800FFE78 = entry;
+        dspsub3_textDrawEntry = entry;
         dspsub3_textDrawCtx.font = dspsub3_defaultFont;
 #ifdef VERSION_JP
         dspsub3_DrawGlyphStream(5);
@@ -1452,7 +1452,7 @@ void dspsub3_DrawItemNames(D3Ctx *ctx) {
     }
 }
 
-extern D3Position dspsub3_pageIconList[], D_800FFA9C[];
+extern D3Position dspsub3_pageIconList[], dspsub3_pageIconPosB[];
 
 /* Draw the current and total page numbers among the fixed menu icons. */
 void dspsub3_DrawPageNumbers(D3Ctx *ctx, s32 total) {
@@ -1501,7 +1501,7 @@ void dspsub3_DrawPageNumbers(D3Ctx *ctx, s32 total) {
 
 /* Draw the slot icon and its completion percentage through the tens place. */
 void dspsub3_DrawSlotPercent(D3Ctx *ctx, s32 slot) {
-    D3Position *pos = &D_800FFA9C[slot];
+    D3Position *pos = &dspsub3_pageIconPosB[slot];
     s32 percent;
     s16 offset;
 
@@ -1684,7 +1684,7 @@ typedef struct {
     s16 arg1, arg2;
 } D3ItemTest;
 
-extern u8 D_800FFAE4[], dspsub3_itemTestIndex[];
+extern u8 dspsub3_itemIconClutOffsets[], dspsub3_itemTestIndex[];
 extern D3ItemTest *dspsub3_itemTestLists[];
 extern s32 (*dspsub3_itemTestFuncs[])(s32, s32, s32);
 
@@ -1712,7 +1712,7 @@ void dspsub3_DrawItemIcon(s32 item, s32 selected, s32 marked, s32 row) {
     sprite->y = dspsub3_textDrawCtx.y;
     sprite->u = item % 15 * 16 + 8;
     sprite->v = item / 15 * 16 + 8;
-    sprite->clut = ((D_800FFAE4[item] + 480) << 6) | 0x13;
+    sprite->clut = ((dspsub3_itemIconClutOffsets[item] + 480) << 6) | 0x13;
     prim = (D3Sprite *)sp_NextPrim;
     *prim = *sprite;
     prim->addr = ((STile *)(sp_CurFrameBuffer + 20))->addr;
@@ -2433,7 +2433,7 @@ void dspsub3_TextUpdate(D3Text *o, s32 bank);
 /* Separate symbols preserve independent stores into the menu text object. */
 extern u8 dspsub3_textObjState; /* obj.unk0 */
 extern u8 (*D_800F5944[])[2];
-extern s16 D_800FFBE4[], D_800FFBF4[], D_800FFC0C[];
+extern s16 dspsub3_warpGroupListA[], dspsub3_warpGroupListB[], D_800FFC0C[];
 extern s32 dspsub3_selectedItemId;
 extern u8 dspsub3_cursorColPos, dspsub3_cursorRowPos;
 void *dspsub3_ReserveMenuTextList(s32 group, s32 message, s32 bank);
@@ -2669,13 +2669,13 @@ s32 dspsub3_InventoryUpdate(D3Ctx *ctx) {
                     }
                 } else {
                     s32 item = dspsub3_selectedItemId;
-                    for (list = D_800FFBE4; *list != -1; list++) {
+                    for (list = dspsub3_warpGroupListA; *list != -1; list++) {
                         if (item == *list) {
                             message = 0;
                             goto showMessage;
                         }
                     }
-                    for (list = D_800FFBF4; *list != -1; list++) {
+                    for (list = dspsub3_warpGroupListB; *list != -1; list++) {
                         if (item == *list) {
                             message = 1;
                             goto showMessage;
@@ -2915,34 +2915,34 @@ showMessage:
 }
 
 /* Separate symbols preserve independent stores into the menu text object. */
-extern u8 D_800FFD8A; /* obj.unk2 */
-extern u8 D_800FFD92; /* obj.unkA */
-extern u8 D_800FFD94; /* obj.unkC */
-extern u8 D_800FFD97; /* obj.unkF */
-extern s32 D_800FFD98; /* obj.x.w */
-extern s32 D_800FFD9C; /* obj.y.w */
-extern s32 D_800FFDA0; /* obj.z.w */
-extern u16 D_800FFDA6; /* obj.unk1E */
-extern u16 D_800FFDA8; /* obj.unk20 */
-extern u16 D_800FFDAA; /* obj.unk22 */
-extern u16 D_800FFDB4; /* obj.unk2C */
-extern u8 *D_800FFE1C; /* text.commands */
-extern u16 D_800FFE3C; /* text.delay */
-extern u16 D_800FFE3E; /* text.unkB6 */
-extern u16 D_800FFE40; /* text.unkB8 */
-extern s16 D_800FFE42; /* text.dx */
-extern s16 D_800FFE44; /* text.dy */
-extern u16 D_800FFE46; /* text.x */
-extern u16 D_800FFE48; /* text.y */
-extern u16 D_800FFE4A; /* text.width */
-extern u16 D_800FFE4C; /* text.height */
-extern u16 D_800FFE4E; /* text.unkC6 */
+extern u8 dspsub3_textObjType; /* obj.unk2 */
+extern u8 dspsub3_textObjDrawMode; /* obj.unkA */
+extern u8 dspsub3_textObjVariant; /* obj.unkC */
+extern u8 dspsub3_textObjDepth; /* obj.unkF */
+extern s32 dspsub3_textObjX; /* obj.x.w */
+extern s32 dspsub3_textObjY; /* obj.y.w */
+extern s32 dspsub3_textObjZ; /* obj.z.w */
+extern u16 dspsub3_textObjTpage; /* obj.unk1E */
+extern u16 dspsub3_textObjTimer; /* obj.unk20 */
+extern u16 dspsub3_textObjTimer2; /* obj.unk22 */
+extern u16 dspsub3_textObjAnimTimer; /* obj.unk2C */
+extern u8 *dspsub3_textCommands; /* text.commands */
+extern u16 dspsub3_textDelay; /* text.delay */
+extern u16 dspsub3_textPrevChar; /* text.unkB6 */
+extern u16 dspsub3_textCharCount; /* text.unkB8 */
+extern s16 dspsub3_textOffsetX; /* text.dx */
+extern s16 dspsub3_textOffsetY; /* text.dy */
+extern u16 dspsub3_textBoxX; /* text.x */
+extern u16 dspsub3_textBoxY; /* text.y */
+extern u16 dspsub3_textBoxW; /* text.width */
+extern u16 dspsub3_textBoxH; /* text.height */
+extern u16 dspsub3_textSelectedIdx; /* text.unkC6 */
 extern u16 dspsub3_textMsgIndex; /* text.index */
-extern u16 D_800FFE52; /* text.list */
-extern u16 D_800FFE54; /* text.unkCC */
-extern u16 D_800FFE56; /* text.cursorX */
+extern u16 dspsub3_textListIdx; /* text.list */
+extern u16 dspsub3_textPageFlag; /* text.unkCC */
+extern u16 dspsub3_textCursorX; /* text.cursorX */
 extern u16 dspsub3_textCursorY; /* text.cursorY */
-extern u16 D_800FFE5A; /* text.unkD2 */
+extern u16 dspsub3_textLastIndex; /* text.unkD2 */
 
 /* Reserve a menu text list and resolve the first command in the selected bank. */
 void *dspsub3_ReserveMenuTextList(s32 group, s32 message, s32 bank) {
@@ -2958,36 +2958,36 @@ void *dspsub3_ReserveMenuTextList(s32 group, s32 message, s32 bank) {
     for (; (available = i < 4); i++) {
         if (g_TextListHeaders[i].count == -1) {
             *object = 1;
-            D_800FFD8A = 0x1A;
-            D_800FFD92 = 10;
-            D_800FFD94 = group;
-            D_800FFDA6 = 20;
-            D_800FFD97 = 50;
-            D_800FFDB4 = 0;
-            D_800FFD98 = 160 << 16;
-            D_800FFD9C = 120 << 16;
-            D_800FFDA0 = 0;
-            D_800FFE3C = 4;
-            D_800FFE4A = 256;
-            D_800FFE4C = 48;
-            D_800FFE3E = 0xFFFF;
-            D_800FFE40 = 0;
-            D_800FFE42 = -128;
-            D_800FFE44 = -48;
-            D_800FFE46 = 32;
-            D_800FFE48 = 72;
-            D_800FFE4E = 0xFFFF;
-            D_800FFE52 = i;
-            D_800FFE54 = 1;
-            D_800FFE56 = 8;
+            dspsub3_textObjType = 0x1A;
+            dspsub3_textObjDrawMode = 10;
+            dspsub3_textObjVariant = group;
+            dspsub3_textObjTpage = 20;
+            dspsub3_textObjDepth = 50;
+            dspsub3_textObjAnimTimer = 0;
+            dspsub3_textObjX = 160 << 16;
+            dspsub3_textObjY = 120 << 16;
+            dspsub3_textObjZ = 0;
+            dspsub3_textDelay = 4;
+            dspsub3_textBoxW = 256;
+            dspsub3_textBoxH = 48;
+            dspsub3_textPrevChar = 0xFFFF;
+            dspsub3_textCharCount = 0;
+            dspsub3_textOffsetX = -128;
+            dspsub3_textOffsetY = -48;
+            dspsub3_textBoxX = 32;
+            dspsub3_textBoxY = 72;
+            dspsub3_textSelectedIdx = 0xFFFF;
+            dspsub3_textListIdx = i;
+            dspsub3_textPageFlag = 1;
+            dspsub3_textCursorX = 8;
 #ifdef VERSION_JP
             dspsub3_textCursorY = 8;
 #else
             dspsub3_textCursorY = 6;
 #endif
-            D_800FFE5A = 0xFFFF;
-            D_800FFDA8 = 1;
-            D_800FFDAA = 0;
+            dspsub3_textLastIndex = 0xFFFF;
+            dspsub3_textObjTimer = 1;
+            dspsub3_textObjTimer2 = 0;
             g_TextListHeaders[i].count = 0;
             /* The command lookup reloads the bank after writing the index. */
             base = (u8 *)*(volatile s32 *)&sp_TextResTable[bank];
@@ -2998,7 +2998,7 @@ void *dspsub3_ReserveMenuTextList(s32 group, s32 message, s32 bank) {
             base += *(u16 *)(base + 8);
             offset = *(u16 *)(base + offset);
             base += offset;
-            D_800FFE1C = base;
+            dspsub3_textCommands = base;
             return (void *)object;
         }
     }
@@ -3259,7 +3259,7 @@ s32 dspsub3_MenuUpdate(s32 result) {
     return result;
 }
 
-extern D3Position D_800FFA54[], dspsub3_mapMarkerPosB[];
+extern D3Position dspsub3_mapMarkerPosA[], dspsub3_mapMarkerPosB[];
 #ifdef VERSION_JP
 extern D3Position D_800FE6CC[], D_800FE6E4[];
 #endif
@@ -3323,7 +3323,7 @@ void dspsub3_DrawScreen(void) {
     dspsub3_DrawItemNames(ctx);
     if (pages >= 2) {
         dspsub3_DrawPageNumbers(ctx, pages);
-        p = D_800FFA54;
+        p = dspsub3_mapMarkerPosA;
         while (p->x != -1) {
             if ((p->index == 22 && ctx->pad14 == 0) ||
                 (p->index == 23 && ctx->pad14 >= pages - 1)) {

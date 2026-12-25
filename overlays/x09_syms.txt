@@ -735,3 +735,5 @@ x09_effectAnimB = 0x8012E230;
 x09_motionAnimB = 0x8012E240;
 x09_motionAnimC = 0x8012E250;
 x09_motionAnimD = 0x8012E254;
+x09_spawnPosY = 0x80129C7A;
+x09_randChanceTableB = 0x8012A61C;

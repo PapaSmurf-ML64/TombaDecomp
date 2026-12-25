@@ -77,7 +77,7 @@ extern u8 D_8009C312;
  * before info2_SelectEvent9Or10Helper. */
 
 extern u8 D_8009C2C8;
-extern u8 D_800FDF24[][4];
+extern u8 info2_npcDialogIds[][4];
 
 /* Select the event helper or set the progress flag for events 9 and 10. */
 s16 info2_SelectEvent9Or10Helper(Obj *obj) {
@@ -140,7 +140,7 @@ bump:
     case 7:
     case 13:
     case 14:
-        obj->parent = Text_CreateDefault(3, D_800FDF24[obj->variant][D_8009C2C8], &pos);
+        obj->parent = Text_CreateDefault(3, info2_npcDialogIds[obj->variant][D_8009C2C8], &pos);
         count++;
         break;
     case 15:

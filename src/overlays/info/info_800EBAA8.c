@@ -741,7 +741,7 @@ void info_SpawnChild19Sub3(Obj *obj) {
 }
 
 extern void *info_actorAnims[];
-extern s16 D_800EDBB0[];
+extern s16 info_variantKeyTypes[];
 
 /* Start the animation and process the object's progress trigger. */
 void info_NpcProgressTrigger(Obj *obj) {
@@ -756,7 +756,7 @@ void info_NpcProgressTrigger(Obj *obj) {
         break;
     case 1:
         if (obj->onFlaggedCell) {
-            switch (D_800EDBB0[obj->variant]) {
+            switch (info_variantKeyTypes[obj->variant]) {
             case 0:
                 ready = g_Inv100YearOldKey != 0;
                 break;
@@ -793,7 +793,7 @@ typedef struct {
     s16 enabled, x, y, w, h, unkA;
 } InfoRegion;
 
-extern InfoRegion D_800EDB58[];
+extern InfoRegion info_regions[];
 extern void *info_actorDefaultAnim;
 
 /* Update the interaction flags from the player position and record contact. */
@@ -801,7 +801,7 @@ void info_NpcCheckPlayerContact(Obj *obj) {
     InfoRegion *region;
 
     Obj_DispatchIfVisible(obj);
-    region = &D_800EDB58[obj->variant];
+    region = &info_regions[obj->variant];
     obj->inView = 0;
     obj->brightness = 0;
     if (region->enabled) {

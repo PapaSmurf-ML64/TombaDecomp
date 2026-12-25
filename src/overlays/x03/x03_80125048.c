@@ -6,7 +6,7 @@ extern s16 x03_randTimerLong[];
 extern u8 x03_randTimerMed[], x03_randTimerShort[];
 extern u8 x03_stepAnimIds[], D_801350B3[];
 extern void *x03_actorAnimsB[];
-extern void *D_801388C4;
+extern void *x03_actorAnimE;
 extern void *x03_actorAnimB;
 
 /* Animation numbers span the two bytes at unkAC and unkAD. */
@@ -623,7 +623,7 @@ void x03_AdvanceWallPlayerDescendTurn(Obj *obj) {
         obj->rotY = 0;
         obj->rot = 0;
         obj->substate2++;
-        obj->anim = D_801388C4;
+        obj->anim = x03_actorAnimE;
         {
             u8 *bounds = x03_variantHitboxes + ANIM(obj) * 4;
             obj->boxHalfW = *bounds++;
@@ -684,7 +684,7 @@ void x03_MoveRightWallDescendObj(Obj *obj) {
         obj->rotY = 0;
         obj->rot = 0;
         obj->substate2++;
-        obj->anim = D_801388C4;
+        obj->anim = x03_actorAnimE;
         {
             u8 *bounds = x03_variantHitboxes + ANIM(obj) * 4;
             obj->boxHalfW = *bounds++;
@@ -1031,7 +1031,7 @@ void x03_JumpSlideStopOnLanding(Obj *obj) {
     }
 }
 
-extern void *D_801388D8, *D_801388DC;
+extern void *D_801388D8, *x03_actorAnimF;
 
 /* Advance the timed animation sequence and update the player's action. */
 void x03_AdvanceTimedAnimSeqUpdate(Obj *obj) {
@@ -1133,7 +1133,7 @@ void x03_AdvanceTimedAnimSeqUpdate(Obj *obj) {
         g_PlayerActionId = 3;
         obj->substate2++;
         STORE_ANIM(obj, 10);
-        obj->anim = D_801388DC;
+        obj->anim = x03_actorAnimF;
         {
             u8 *bounds = x03_variantHitboxes + ANIM(obj) * 4;
             obj->boxHalfW = *bounds++;
@@ -1181,7 +1181,7 @@ void x03_LaunchSpinningSpriteAccelDownward(Obj *obj) {
             anim <<= 2;
             obj->dirFlags = facing;
             obj->substate2 = st;
-            obj->anim = D_801388DC;
+            obj->anim = x03_actorAnimF;
             {
                 anim += (s32)x03_variantHitboxes;
                 obj->boxHalfW = *(u8 *)anim;

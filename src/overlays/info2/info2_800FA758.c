@@ -428,8 +428,8 @@ typedef struct {
     s16 x, y, subtype, variant;
 } Info2Prop;
 
-extern Info2Spawn *D_800FF784;
-extern Info2Prop D_800FF368[];
+extern Info2Spawn *info2_spawnListE;
+extern Info2Prop info2_propsStageE[];
 
 /* Select the stage variant, allocate actors and props, and reset both movement flags. */
 void info2_PopulateAreaActorsE(Obj *parent) {
@@ -447,7 +447,7 @@ void info2_PopulateAreaActorsE(Obj *parent) {
     /* Storing D_8009C30D through the game state keeps it before the first ID read. */
     ((u8 *)&g_GameState)[0x66D] = stage;
     {
-        Info2Spawn *list = D_800FF784;
+        Info2Spawn *list = info2_spawnListE;
         Info2Spawn *p;
         Obj *obj;
         s32 i, next;
@@ -493,7 +493,7 @@ void info2_PopulateAreaActorsE(Obj *parent) {
         }
     }
     i = 0;
-    for (p = D_800FF368; p->id != 255; p++) {
+    for (p = info2_propsStageE; p->id != 255; p++) {
         Obj *obj = Actor_AllocEffect();
 
         if (obj) {
@@ -839,7 +839,7 @@ void info2_WalkOntoMovingObj(Obj *obj) {
     }
 }
 
-extern s16 D_800FF788[7][2];
+extern s16 info2_sceneCoords[7][2];
 
 /* Checks the player position against 7 small trigger points (sub-state 3,
    remembering the index in unk24) and four fixed areas (sub-states 8-11). */
@@ -852,7 +852,7 @@ void info2_CheckSevenTriggerPoints(Obj *obj) {
     u8 next;
 
     i = 0;
-    tbl = &D_800FF788[0][0];
+    tbl = &info2_sceneCoords[0][0];
     yp = tbl + 1;
     xp = tbl;
     x = g_PlayerX;
@@ -1325,11 +1325,11 @@ void info2_AreaTaskE(Obj *obj) {
     }
 }
 
-extern Info2Spawn *D_800FF8D8;
+extern Info2Spawn *info2_spawnListF;
 
 /* Populate the object slots from the spawn list, retaining each entry's index. */
 void info2_PopulateIndexedSlots(Obj *parent) {
-        register Info2Spawn *list __asm__("s3") = D_800FF8D8;
+        register Info2Spawn *list __asm__("s3") = info2_spawnListF;
     Info2Spawn *p;
     Obj *obj;
     s32 i, next;
@@ -1409,12 +1409,12 @@ void info2_AreaTaskF(Obj *obj) {
     }
 }
 
-extern Info2Spawn *D_800FFB00;
-extern Info2Prop D_800FF8DC[];
+extern Info2Spawn *info2_spawnListG;
+extern Info2Prop info2_propsStageG[];
 
 /* Populate actors and props, filtering slots 5 and 7 through 9 by progress. */
 void info2_PopulateAreaActorsF(Obj *parent) {
-    Info2Spawn *list = D_800FFB00;
+    Info2Spawn *list = info2_spawnListG;
     Info2Spawn *p;
     Info2Prop *prop;
     void **slots;
@@ -1543,7 +1543,7 @@ void info2_PopulateAreaActorsF(Obj *parent) {
 props:
     i = 0;
     /* Assigning prop in the test keeps the index increment on allocation failure. */
-    for (; (prop = &D_800FF8DC[i])->id != 255; i++) {
+    for (; (prop = &info2_propsStageG[i])->id != 255; i++) {
         Obj *obj = Actor_AllocEffect();
 
         if (obj) {

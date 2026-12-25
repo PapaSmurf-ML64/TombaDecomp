@@ -1536,7 +1536,7 @@ void info_DrawSpriteParts(Obj *obj) {
     } while (--*count != 0);
 }
 
-extern u16 D_800EDAEC[][6];
+extern u16 info_areaEntries[][6];
 
 #ifdef VERSION_EU
 /* EU0 map view adds a third texture page/CLUT pair for the extra PAL strips. */
@@ -1590,7 +1590,7 @@ void info_MapMarker(Obj *obj) {
             sprite = (OptSprite *)sp_NextPrim;
             sprite->tag.len = 4;
             sprite->code = 0x65;
-            entry = D_800EDAEC[i];
+            entry = info_areaEntries[i];
             sprite->x = entry[0] + x;
             sprite->y = entry[1] + y;
             sprite->u = entry[2];

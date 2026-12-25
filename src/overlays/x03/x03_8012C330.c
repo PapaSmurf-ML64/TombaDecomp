@@ -504,7 +504,7 @@ void x03_PatrolVertOscSpawnEffect(Obj *obj) {
     }
 }
 
-extern void *D_80139A50[];
+extern void *x03_sceneAnims[];
 
 /* Start a timed animation, oscillate vertically and advance to the next phase. */
 void x03_StartTimedAnimOscAdvance(Obj *obj) {
@@ -515,7 +515,7 @@ void x03_StartTimedAnimOscAdvance(Obj *obj) {
             obj->timer = 120;
             *(s16 *)&obj->actionId = 26;
             obj->substate2++;
-            obj->anim = D_80139A50[25];
+            obj->anim = x03_sceneAnims[25];
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -531,7 +531,7 @@ void x03_StartTimedAnimOscAdvance(Obj *obj) {
             obj->substate = phase + 1;
             Obj_SetFacingByX(obj);
             *(s16 *)&obj->actionId = 1;
-            obj->anim = D_80139A50[0];
+            obj->anim = x03_sceneAnims[0];
             Anim_ReloadCountdown(obj);
         }
         break;

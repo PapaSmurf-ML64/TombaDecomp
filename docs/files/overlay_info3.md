@@ -101,7 +101,7 @@ From the source comments; not yet described in the sections above.
 | `info3_UpdateDirAnim` | Set the state-block animation id from `unk2E` (plus 0x10 while the `sp_BtnConfirm` button is held) and start the matching animation when it changed. |
 | `info3_PlayerApplyEvent` | Reset movement and face the current direction, then, while `g_ItemUseActive` is set, run the action for event `g_ActiveItemId` (flag updates, the descent in state 4, or the timed sequence). |
 | `info3_PlayerDispatchMode` | Player mode dispatcher by `unk5`: idle animation, timed pose, timed walk, stand facing, the two scripted sequences, set `unk1`. |
-| `info3_PlayerRectTriggerCheck` | Update player facing and movement, then record the one-based index of the first rectangle in `D_800EE014` containing the player during contact. |
+| `info3_PlayerRectTriggerCheck` | Update player facing and movement, then record the one-based index of the first rectangle in `info3_contactRects` containing the player during contact. |
 | `info3_PlayerTask` | Player task: save the pad state, apply the fallback preset for variants 1 and 2, reset an out-of-range `g_PlayerControlMode`, run the state, publish the camera target and restore the pad state. Proposed name: `info3_PlayerTask`. |
 | `info3_SelectCueOrSubstate` | Spawn the dialogue object for event `unkBA`, choosing the text from progress flags; some texts also set substate 2 with a cue in `unkAC`, or substate 4 or 5. Returns 1 for a known event. |
 | `info3_TalkSequence` | Talk sequence: take player control, start the facing animation, spawn the dialogue, wait for it to close, play the follow-up cue or event, then restore control and facing. Proposed name: `info3_TalkSequence`. |

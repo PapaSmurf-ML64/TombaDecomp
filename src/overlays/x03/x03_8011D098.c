@@ -4044,7 +4044,7 @@ void x03_InitObjDispatchMoveHit(Obj *obj) {
     }
 }
 
-extern Frame8 *D_80138274[];
+extern Frame8 *x03_subtypeFrameAnims[];
 extern u16 x03_frameRectTable[][4];
 
 /* Play the triggered animation and use the subtype's first frame for idle bounds. */
@@ -4076,7 +4076,7 @@ void x03_PlayTriggerAnimUseSubtypes(Obj *obj) {
                     Sound_PlayGetChannel(115);
                     obj->active = 2;
                     obj->substate++;
-                    obj->anim = D_80138274[obj->subtype];
+                    obj->anim = x03_subtypeFrameAnims[obj->subtype];
                     Anim_ReloadCountdown(obj);
                 }
                 break;
@@ -4091,7 +4091,7 @@ void x03_PlayTriggerAnimUseSubtypes(Obj *obj) {
             }
             frame = obj->anim;
             if (!frame) {
-                frame = D_80138274[obj->subtype];
+                frame = x03_subtypeFrameAnims[obj->subtype];
             }
             do {
                 offset = frame->unk2 * sizeof(x03_frameRectTable[0]);

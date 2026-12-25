@@ -235,7 +235,7 @@ void x03_WindUpSwingLaunchPlayer(Obj *obj) {
     }
 }
 
-extern void *D_80138C30;
+extern void *x03_targetAnimA;
 extern s16 D_8007B8B8, D_8007B8BA;
 
 /* Move the player toward the paired object or a fixed destination. */
@@ -261,7 +261,7 @@ void x03_MovePlayerTowardPairedObj(Obj *obj) {
             target->drawMode = 0;
             *(volatile s16 *)&target->y.h.i = target->y.h.i + 48;
             SWING_ANIM(target) = 6;
-            target->anim = D_80138C30;
+            target->anim = x03_targetAnimA;
             Anim_ReloadCountdown(target);
         }
         break;
@@ -601,7 +601,7 @@ void x03_SetUpSwingChildDispatch(Obj *obj) {
             obj->drawMode = 0;
             *(volatile s16 *)&obj->y.h.i = obj->y.h.i + 48;
             SWING_ANIM(obj) = 6;
-            obj->anim = D_80138C30;
+            obj->anim = x03_targetAnimA;
             Anim_ReloadCountdown(obj);
         }
         break;

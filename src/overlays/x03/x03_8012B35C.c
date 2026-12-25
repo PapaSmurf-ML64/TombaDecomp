@@ -353,7 +353,7 @@ void x03_UseHalfwordOffsetsTimersVel(Obj *obj) {
 }
 
 extern void *x03_actorAnimA;
-extern void *D_80138D80;
+extern void *x03_actorAnimG;
 
 /* Use halfword facing stores to keep the state and animation updates ordered. */
 /* On contact, turn toward the player and wait for message 5 to finish. */
@@ -366,7 +366,7 @@ void x03_UseHalfwordFacingStoresState(Obj *obj) {
         obj->onFlaggedCell = 0;
         *(s16 *)((u8 *)obj + 0xAC) = 9;
         obj->substate2++;
-        obj->anim = D_80138D80;
+        obj->anim = x03_actorAnimG;
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -417,7 +417,7 @@ void x03_AdvanceOnEventState3(Obj *obj) {
         obj->onFlaggedCell = 0;
         *(s16 *)((u8 *)obj + 0xAC) = 9;
         obj->substate2++;
-        obj->anim = D_80138D80;
+        obj->anim = x03_actorAnimG;
         Anim_ReloadCountdown(obj);
         break;
     case 1:

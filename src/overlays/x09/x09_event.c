@@ -3391,7 +3391,7 @@ void x09_SelectTypePlayAnimPeriodic(Obj *obj) {
     }
 }
 
-extern u8 D_8012A61C[];
+extern u8 x09_randChanceTableB[];
 
 /* Pick the next timed action based on camera range and the progress flag. */
 void x09_PickNextTimedActionOn(Obj *obj) {
@@ -3420,12 +3420,12 @@ void x09_PickNextTimedActionOn(Obj *obj) {
         inRange = (u16)(*(u16 *)0x1F80016E - (u16)obj->y.h.i + 80) < 201;
     }
     if (inRange) {
-        if (D_8012A61C[Rand() & 7] != 0) {
+        if (x09_randChanceTableB[Rand() & 7] != 0) {
             return;
         }
         obj->substate = 7;
     } else {
-        if (D_8012A61C[Rand() & 7] != 0) {
+        if (x09_randChanceTableB[Rand() & 7] != 0) {
             return;
         }
         obj->substate = 2;

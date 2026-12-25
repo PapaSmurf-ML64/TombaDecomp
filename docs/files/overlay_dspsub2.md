@@ -12,7 +12,7 @@ remains separate. Run `python3 tools/sync_overlay_src.py dspsub2` to refresh.
   g_CardSwEvEnd..g_CardSwEvNew (4 each: done / error / timeout / new card).
 - `DspText` at 0x800F5D48: text draw request {x, y, kind, clut, ..., data
   (+0x10), font (+0x14)} consumed by dspsub2_DrawString; message tables
-  D_800F5C10[table][idx].
+  dspsub2_cardMsgTables[table][idx].
 - `STile` (include/obj.h): TILE staged at scratchpad 0x1F800000.
 
 ## Functions

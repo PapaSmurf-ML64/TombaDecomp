@@ -795,7 +795,7 @@ Obj *x09_SpawnParentLinkedActor(Obj *parent, s32 index) {
 
 extern u8 D_80129C80[][6];
 extern s16 D_80129C78[];
-extern s16 D_80129C7A[];
+extern s16 x09_spawnPosY[];
 
 /* Spawn an object at its preset position and save the offset from its parent. */
 Obj *x09_SpawnObjPresetPosSave(Obj *parent, s32 index) {
@@ -803,7 +803,7 @@ Obj *x09_SpawnObjPresetPosSave(Obj *parent, s32 index) {
 
     obj->dirFlags = 0;
     obj->x.w = (u32)D_80129C78[index * 2] << 16;
-    obj->y.w = (u32)D_80129C7A[index * 2] << 16;
+    obj->y.w = (u32)x09_spawnPosY[index * 2] << 16;
     obj->z.w = 2880 << 16;
     obj->originX = obj->x.w - parent->x.w;
     obj->originY = obj->y.w - parent->y.w;
@@ -868,7 +868,7 @@ void x09_WaitAnimSixTracksRun(Obj *obj) {
                 track->unkC += track->unkE;
                 track->unk10 += track->unk12;
                 if (--track->timer <= 0) {
-                    step = &D_80129C7A[track->mode * 9];
+                    step = &x09_spawnPosY[track->mode * 9];
                     track->timer = *step++;
                     track->unkC = *step++;
                     track->unkE = *step++;

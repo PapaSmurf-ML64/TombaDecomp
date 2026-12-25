@@ -932,7 +932,7 @@ void x00_RepeatAnimSevenSfxRestart(Obj *obj) {
 }
 
 extern void *x00_effectAnimA, *x00_effectAnimD, *x00_effectAnimE;
-extern s16 *D_80138578[], D_801385A4[];
+extern s16 *x00_subtypeBoundsPtrs[], D_801385A4[];
 extern u8 g_MoveTableBounceA[];
 
 typedef struct { Fix32 x, y, z; } X00Position;
@@ -1080,7 +1080,7 @@ void x00_PatrolEnemy(Obj *obj) {
             Anim_ReloadCountdown(obj);
             obj->substate3++;
         } else {
-            limits = D_80138578[obj->subtype];
+            limits = x00_subtypeBoundsPtrs[obj->subtype];
             if (obj->xRef->h.i < limits[0] || obj->xRef->h.i > limits[1]) {
                 *(u16 *)&obj->actionId = 2;
                 obj->anim = x00_effectAnimA;
@@ -1376,7 +1376,7 @@ void x00_DiveTowardPlayerCarryContact(Obj *obj) {
                 obj->timer = 30;
                 obj->substate3 = 11;
             } else {
-                limits = D_80138578[obj->subtype];
+                limits = x00_subtypeBoundsPtrs[obj->subtype];
                 if (obj->xRef->h.i < limits[0] || obj->xRef->h.i > limits[1]) {
                     obj->scriptControl = 0;
                     *(u16 *)&obj->actionId = 2;

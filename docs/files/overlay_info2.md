@@ -241,7 +241,7 @@ From the source comments; not yet described in the sections above.
 | `info2_DialogueWalkLeft` | Run the first dialogue or, when both flags equal 1, move the speaker around the player before moving both left. |
 | `info2_DialogueTwoSpeakersB` | Alternate lines 19 through 27 between two speakers. When `D_8009C294` is set, start at line 26. |
 | `info2_RunHelperInteraction` | Start an interaction with the speaker, wait for the helper to finish and restore player control. |
-| `info2_PopulateAreaActorsB` | Spawn actors from `D_800FEE20` at their listed indices. `D_8009C331` disables the task and `g_FlagGotPipe` skips slot 1. |
+| `info2_PopulateAreaActorsB` | Spawn actors from `info2_spawnListB` at their listed indices. `D_8009C331` disables the task and `g_FlagGotPipe` skips slot 1. |
 | `info2_DialogueThreeSpeakers` | Handle contact with three speakers. When both progress flags are set, move the first speaker with the player after a 60-update delay. |
 | `info2_ScriptedWalkUp84` | Move the player up for 84 frames. The first walk sets the progress flag halfway through and again at the end. |
 | `info2_PopulateIndexedSlots` | Allocate actors from the spawn list and register each successful allocation at its original index. |

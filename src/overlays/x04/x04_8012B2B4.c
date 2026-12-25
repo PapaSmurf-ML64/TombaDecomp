@@ -74,7 +74,7 @@ void x04_SelectContactEvent910(Obj *obj) {
     }
 }
 
-extern void *D_80134ABC, *D_80134AC4, *D_80134AD8;
+extern void *x04_effectAnimE, *x04_effectAnimF, *x04_effectAnimG;
 
 /* Select event 11 or 12 and restore the corresponding animation when it ends. */
 void x04_SelectEvent1112Restore(Obj *obj) {
@@ -87,7 +87,7 @@ void x04_SelectEvent1112Restore(Obj *obj) {
         if (g_EvUnbreakableWire && g_EvUnbreakableWire != 0xFF) {
             obj->substate2 = 3;
             *(s16 *)&obj->actionId = 0;
-            obj->anim = D_80134ABC;
+            obj->anim = x04_effectAnimE;
         } else {
             obj->substate2++;
         }
@@ -108,7 +108,7 @@ void x04_SelectEvent1112Restore(Obj *obj) {
                 *(u16 *)((u8 *)obj + 0xAC) = 2;
                 *(volatile u16 *)&obj->dirFlags = contact & 1;
             }
-            obj->anim = D_80134AC4;
+            obj->anim = x04_effectAnimF;
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -122,7 +122,7 @@ void x04_SelectEvent1112Restore(Obj *obj) {
             g_Player.substate = 0;
             g_Player.substate2 = 0;
             *(s16 *)&obj->actionId = 7;
-            obj->anim = D_80134AD8;
+            obj->anim = x04_effectAnimG;
             obj->substate2 = 0;
         }
         break;
@@ -142,7 +142,7 @@ void x04_SelectEvent1112Restore(Obj *obj) {
                 *(u16 *)((u8 *)obj + 0xAC) = 2;
                 *(volatile u16 *)&obj->dirFlags = contact & 1;
             }
-            obj->anim = D_80134AC4;
+            obj->anim = x04_effectAnimF;
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -156,7 +156,7 @@ void x04_SelectEvent1112Restore(Obj *obj) {
             g_Player.substate = 0;
             g_Player.substate2 = 0;
             *(s16 *)&obj->actionId = 0;
-            obj->anim = D_80134ABC;
+            obj->anim = x04_effectAnimE;
             obj->substate2 = 0;
         }
         break;
@@ -664,7 +664,7 @@ void x04_RunItem90ContactSeq(Obj *obj) {
 }
 
 extern u8 g_EvTheBossTreasure;
-extern void *D_80134AE4, *D_80134AE8, *D_80134AEC;
+extern void *x04_effectAnimH, *D_80134AE8, *x04_effectAnimI;
 
 /* Run contact event 2 or 3 and move the actor left during the second sequence. */
 void x04_RunContactEvent23(Obj *obj) {
@@ -694,7 +694,7 @@ void x04_RunContactEvent23(Obj *obj) {
             /* Keep the helper store before the animation load. */
             *(Obj **)((u8 *)obj + 0x90) = Text_CreateDefault(5, 2, &obj->x);
             *(u16 *)((u8 *)obj + 0xAC) = 2;
-            obj->anim = D_80134AEC;
+            obj->anim = x04_effectAnimI;
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -708,7 +708,7 @@ void x04_RunContactEvent23(Obj *obj) {
             g_Player.substate = 0;
             g_Player.substate2 = 0;
             *(u16 *)((u8 *)obj + 0xAC) = 0;
-            obj->anim = D_80134AE4;
+            obj->anim = x04_effectAnimH;
             obj->substate2 = 0;
         }
         break;
@@ -723,7 +723,7 @@ void x04_RunContactEvent23(Obj *obj) {
             /* Keep the helper store before the animation load. */
             *(Obj **)((u8 *)obj + 0x90) = Text_CreateDefault(5, 3, &obj->x);
             *(u16 *)((u8 *)obj + 0xAC) = 2;
-            obj->anim = D_80134AEC;
+            obj->anim = x04_effectAnimI;
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -815,7 +815,7 @@ void x04_SetUpOneFourAppearances(Obj *obj) {
             obj->renderFlags = 1;
             *(s16 *)((u8 *)obj + 8) = GetClut(288, 482);
             *(u16 *)((u8 *)obj + 0xAC) = 7;
-            obj->anim = D_80134AD8;
+            obj->anim = x04_effectAnimG;
             break;
         case 3:
             obj->boxHalfW = 16;
@@ -826,7 +826,7 @@ void x04_SetUpOneFourAppearances(Obj *obj) {
             obj->renderFlags = 1;
             *(s16 *)((u8 *)obj + 8) = GetClut(288, 483);
             *(u16 *)((u8 *)obj + 0xAC) = 0;
-            obj->anim = D_80134AE4;
+            obj->anim = x04_effectAnimH;
             break;
         }
         obj->model = sp_ExtraSpriteModels[0];
@@ -1392,7 +1392,7 @@ void x04_UpdateTaskEnterTerminalState(Obj *obj) {
 }
 
 /* Keep the default halfword loads interleaved with the child stores. */
-extern volatile u16 D_801306E4, D_801306E6, D_801306E8, D_801306EA, D_801306EC, D_801306EE;
+extern volatile u16 x04_childADirFlags, x04_childASubtype, x04_childAVariant, x04_childAPosX, x04_childAPosY, x04_childAPosZ;
 
 /* Spawn a type-0x32 object when the progress flag is set and advance the spawner. */
 void x04_SpawnOverlayActorIfSet(Obj *o) {
@@ -1402,12 +1402,12 @@ void x04_SpawnOverlayActorIfSet(Obj *o) {
         if (child != NULL) {
             child[0] = 3;
             child[2] = OBJ_ENEMY_OVERLAY_DISPATCH;
-            *(u16 *)(child + 0x2E) = D_801306E4;
-            child[3] = D_801306E6;
-            child[0xC] = D_801306E8;
-            *(u16 *)(child + 0x12) = D_801306EA;
-            *(u16 *)(child + 0x16) = D_801306EC;
-            *(u16 *)(child + 0x1A) = D_801306EE;
+            *(u16 *)(child + 0x2E) = x04_childADirFlags;
+            child[3] = x04_childASubtype;
+            child[0xC] = x04_childAVariant;
+            *(u16 *)(child + 0x12) = x04_childAPosX;
+            *(u16 *)(child + 0x16) = x04_childAPosY;
+            *(u16 *)(child + 0x1A) = x04_childAPosZ;
         }
     }
     o->state++;
@@ -1434,12 +1434,12 @@ void x04_SpawnChildInStartingState(Obj *obj) {
             if (child != NULL) {
                 child[0] = 3;
                 child[2] = OBJ_ENEMY_OVERLAY_DISPATCH;
-                *(u16 *)(child + 0x2E) = D_801306E4;
-                child[3] = D_801306E6;
-                child[0xC] = D_801306E8;
-                *(u16 *)(child + 0x12) = D_801306EA;
-                *(u16 *)(child + 0x16) = D_801306EC;
-                *(u16 *)(child + 0x1A) = D_801306EE;
+                *(u16 *)(child + 0x2E) = x04_childADirFlags;
+                child[3] = x04_childASubtype;
+                child[0xC] = x04_childAVariant;
+                *(u16 *)(child + 0x12) = x04_childAPosX;
+                *(u16 *)(child + 0x16) = x04_childAPosY;
+                *(u16 *)(child + 0x1A) = x04_childAPosZ;
             }
         }
         {
@@ -1462,7 +1462,7 @@ void x04_SpawnChildInStartingState(Obj *obj) {
 }
 
 /* Keep the default halfword loads interleaved with the child stores. */
-extern volatile u16 D_801306F4, D_801306F6, D_801306F8, D_801306FA, D_801306FC, D_801306FE;
+extern volatile u16 x04_childBDirFlags, x04_childBSubtype, x04_childBVariant, x04_childBPosX, x04_childBPosY, x04_childBPosZ;
 
 /* Spawn a type-0x32 object when the progress flag is clear and advance the spawner. */
 void x04_SpawnOverlayActorIfClear(Obj *o) {
@@ -1472,13 +1472,13 @@ void x04_SpawnOverlayActorIfClear(Obj *o) {
         if (child != NULL) {
             child[0] = 3;
             child[2] = OBJ_ENEMY_OVERLAY_DISPATCH;
-            *(u16 *)(child + 0x2E) = D_801306F4;
-            child[3] = D_801306F6;
-            child[0xC] = D_801306F8;
-            *(u16 *)(child + 0x12) = D_801306FA;
-            *(u16 *)(child + 0x16) = D_801306FC;
+            *(u16 *)(child + 0x2E) = x04_childBDirFlags;
+            child[3] = x04_childBSubtype;
+            child[0xC] = x04_childBVariant;
+            *(u16 *)(child + 0x12) = x04_childBPosX;
+            *(u16 *)(child + 0x16) = x04_childBPosY;
             {
-                u16 z = D_801306FE;
+                u16 z = x04_childBPosZ;
 
                 child[0x6B] = 0;
                 *(u16 *)(child + 0x1A) = z;
@@ -1513,13 +1513,13 @@ void x04_SpawnCfgChildProgSuppresses(Obj *obj) {
             if (child != NULL) {
                 child[0] = 3;
                 child[2] = OBJ_ENEMY_OVERLAY_DISPATCH;
-                *(u16 *)(child + 0x2E) = D_801306F4;
-                child[3] = D_801306F6;
-                child[0xC] = D_801306F8;
-                *(u16 *)(child + 0x12) = D_801306FA;
-                *(u16 *)(child + 0x16) = D_801306FC;
+                *(u16 *)(child + 0x2E) = x04_childBDirFlags;
+                child[3] = x04_childBSubtype;
+                child[0xC] = x04_childBVariant;
+                *(u16 *)(child + 0x12) = x04_childBPosX;
+                *(u16 *)(child + 0x16) = x04_childBPosY;
                 {
-                    u16 z = D_801306FE;
+                    u16 z = x04_childBPosZ;
 
                     child[0x6B] = 0;
                     *(u16 *)(child + 0x1A) = z;
@@ -1946,7 +1946,7 @@ void x04_SkipReleaseFlag8Set(Obj *obj) {
     }
 }
 
-extern SAnimSet D_80130764[];
+extern SAnimSet x04_animSetsB[];
 
 /* Face the contact, run event 0 and restore the original facing and player state. */
 void x04_FaceContactRunEvent0(Obj *obj) {
@@ -1965,7 +1965,7 @@ void x04_FaceContactRunEvent0(Obj *obj) {
             *(u16 *)obj->padBC = obj->dirFlags;
             obj->dirFlags = obj->onFlaggedCell & 1;
             obj->parent = Text_CreateDefault(5, 0, &pos);
-            obj->anim = D_80130764[obj->subtype].anims[1];
+            obj->anim = x04_animSetsB[obj->subtype].anims[1];
             Anim_ReloadCountdown(obj);
             obj->substate2++;
         }
@@ -1997,7 +1997,7 @@ void x04_FaceContactRunEvent0(Obj *obj) {
         sp_FadeLevel = 0;
         g_GameState.eventLock = 0;
         g_Player.moveSpeed = 0;
-        obj->anim = D_80130764[obj->subtype].anims[0];
+        obj->anim = x04_animSetsB[obj->subtype].anims[0];
         Anim_ReloadCountdown(obj);
         obj->dirFlags = *(u16 *)obj->padBC;
         g_Player.state = 1;

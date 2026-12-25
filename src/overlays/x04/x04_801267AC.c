@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern u8 x04_clutOffsets[];
-extern void *D_80134018[];
+extern void *x04_actorAnimsE[];
 s32 x04_UseDepthRange90540(Obj *obj);
 
 /* Hide collected objects and cycle the last palette until the first 22 are collected. */
@@ -39,7 +39,7 @@ void x04_HideCollectedObjsCycleLast(Obj *obj) {
             obj->boxHalfH = 24;
             obj->scriptControl = 0;
             obj->boxH = 48;
-            obj->anim = D_80134018[0];
+            obj->anim = x04_actorAnimsE[0];
             obj->originX = obj->xRef->h.i;
             obj->originY = obj->y.h.i;
             obj->unkA7 = obj->depth;
@@ -60,7 +60,7 @@ void x04_HideCollectedObjsCycleLast(Obj *obj) {
                 }
             }
             obj->active = 2;
-            obj->anim = D_80134018[obj->variant];
+            obj->anim = x04_actorAnimsE[obj->variant];
             obj->depth = obj->variant == 1 ? 1 : -10;
             break;
         }

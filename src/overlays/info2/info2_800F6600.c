@@ -1631,14 +1631,14 @@ typedef struct {
     s16 field10, field12, x, y, subtype, variant;
 } Info2Spawn;
 
-extern Info2Spawn *D_800FEE20;
+extern Info2Spawn *info2_spawnListB;
 extern u8 D_8009C331;
 
 /* Spawn the actor list unless disabled, skipping slot one when its flag is set. */
 void info2_PopulateAreaActorsB(Obj *owner) {
     /* Keep the parent and the active flag in saved registers across allocations. */
     register Obj *parent __asm__("s2") = owner;
-    Info2Spawn *list = D_800FEE20;
+    Info2Spawn *list = info2_spawnListB;
     Info2Spawn *p;
     void **slots;
     s16 i;
