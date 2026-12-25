@@ -553,3 +553,6 @@ x02_subtypeAnimsA = 0x8011E5EC;
 x02_motionAnimA = 0x8011EBF4;
 x02_motionAnimsB = 0x8011EBF8;
 x02_subtypeAnimsB = 0x8011EF08;
+x02_spriteDefs = 0x8011BA00;
+x02_spriteAnimPtr = 0x8011BA4C;
+x02_motionSubtypeAnims = 0x8011EEEC;

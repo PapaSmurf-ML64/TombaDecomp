@@ -1059,7 +1059,7 @@ void x10_RaiseSpriteEightFramesTest(Obj *obj) {
     }
 }
 
-extern u8 D_8012E794[], D_8012E7A4[];
+extern u8 x10_randTimerShort[], x10_randTimerLong[];
 
 /* Alternate pauses and sideways steps until a nearby target starts the next phase. */
 void x10_AltPausesSidewaysStepsTarget(Obj *obj) {
@@ -1073,7 +1073,7 @@ void x10_AltPausesSidewaysStepsTarget(Obj *obj) {
         obj->substate2++;
         Obj_SetFacingByX(obj);
         obj->unk7A = obj->dirFlags;
-        obj->timer = D_8012E794[Rand() & 7];
+        obj->timer = x10_randTimerShort[Rand() & 7];
         if (obj->animSelect) {
             s16 left = x10_triggerRects[1][0];
             s16 width = x10_triggerRects[1][1];
@@ -1258,7 +1258,7 @@ void x10_AltPausesSidewaysStepsTarget(Obj *obj) {
             }
             if (inRange) {
                 obj->unkA7 = 1;
-                obj->timer2 = D_8012E7A4[Rand() & 15];
+                obj->timer2 = x10_randTimerLong[Rand() & 15];
             }
         }
     } else if (--obj->timer2 == -1) {
@@ -1430,7 +1430,7 @@ void x10_JumpInPlaceChooseDelay(Obj *obj) {
                 obj->substate = 1;
                 obj->substate2 = 0;
             } else if (Rand() & 1) {
-                obj->timer = D_8012E7A4[Rand() & 15];
+                obj->timer = x10_randTimerLong[Rand() & 15];
                 if (!obj->timer) {
                     if (obj->inView) {
                         Sound_PlayGetChannel(164);
@@ -1496,7 +1496,7 @@ void x10_JumpInPlaceChooseDelay(Obj *obj) {
                     }
                 }
             } else {
-                obj->timer = D_8012E794[Rand() & 7];
+                obj->timer = x10_randTimerShort[Rand() & 7];
                 obj->substate2 = 6;
                 if (obj->animSelect) {
                     s16 left = x10_triggerRects[1][0];

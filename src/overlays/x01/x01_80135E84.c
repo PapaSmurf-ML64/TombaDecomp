@@ -224,7 +224,7 @@ released:
     }
 }
 
-extern void *D_8013D8E8, *D_8013DA78;
+extern void *x01_propAnimA, *D_8013DA78;
 extern u8 D_8009C215;
 
 /* Set up the two subtypes and choose a sound level from the player height. */
@@ -249,7 +249,7 @@ void x01_SetUpTwoSubtypesChoose(Obj *obj) {
             obj->dispatchList |= 0x80;
             /* Store the model before fetching the animation. */
             *(volatile u32 *)&obj->model = sp_StageSpriteModels[0];
-            obj->anim = D_8013D8E8;
+            obj->anim = x01_propAnimA;
             obj->drawMode = 2;
             Anim_ReloadCountdown(obj);
             obj->depth = -10;
@@ -443,7 +443,7 @@ void x01_DriftInWavePauseRev(Obj *obj) {
     }
 }
 
-extern void *D_8013DA54;
+extern void *x01_propAnimB;
 extern u8 g_InvLeafButterfly;
 
 #ifndef VERSION_JP
@@ -452,7 +452,7 @@ void x01_AlignPlayerObjHoldCtrl(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->depth = -7;
-        obj->anim = D_8013DA54;
+        obj->anim = x01_propAnimB;
         Anim_ReloadCountdown(obj);
         obj->rot = 0;
         obj->substate2++;
@@ -557,7 +557,7 @@ void x01_AccelParentBoundsReachingUpper(Obj *obj) {
     }
 }
 
-extern s16 D_8013BD14[][2];
+extern s16 x01_animVelTable[][2];
 
 /* Alternate between waving, waiting and sliding within the parent bounds. */
 void x01_AltWavingWaitingSlidingParent(Obj *obj) {
@@ -595,8 +595,8 @@ void x01_AltWavingWaitingSlidingParent(Obj *obj) {
     case 1:
         obj->dirFlags = Rand() & 1;
         obj->animIndex = Rand() & 3;
-        obj->velX2 = D_8013BD14[obj->animIndex][0];
-        waves = D_8013BD14;
+        obj->velX2 = x01_animVelTable[obj->animIndex][0];
+        waves = x01_animVelTable;
         if (obj->dirFlags & 1) {
             obj->velX2 = -obj->velX2;
         }
@@ -747,7 +747,7 @@ void x01_DispatchSpriteMoveCountCompleted(Obj *obj) {
 #ifdef VERSION_JP
             if (!obj->substate2) {
                 obj->depth = -7;
-                obj->anim = D_8013DA54;
+                obj->anim = x01_propAnimB;
                 Anim_ReloadCountdown(obj);
                 obj->rot = 0;
                 obj->substate2++;
@@ -760,7 +760,7 @@ void x01_DispatchSpriteMoveCountCompleted(Obj *obj) {
         case 1:
         case 2:
             if (!obj->substate2) {
-                obj->anim = D_8013DA54;
+                obj->anim = x01_propAnimB;
                 Anim_ReloadCountdown(obj);
 #ifdef VERSION_JP
                 if (D_8009C217 == 1 && !g_InvLeafButterfly) {

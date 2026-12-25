@@ -815,7 +815,7 @@ void x10_InitSpriteLayerUpdateRelease(Obj *obj) {
     }
 }
 
-extern void *D_80131FC0[], *D_80131FD8[];
+extern void *D_80131FC0[], *x10_variantAnims[];
 
 /* Choose the sprite palette and oscillate subtype two horizontally. */
 void x10_ChooseSpritePalOscSubtype(Obj *obj) {
@@ -841,13 +841,13 @@ void x10_ChooseSpritePalOscSubtype(Obj *obj) {
             obj->renderFlags = 0x81;
             obj->clut = GetClut(144, 480);
             obj->tpage = 6;
-            obj->anim = D_80131FD8[obj->variant];
+            obj->anim = x10_variantAnims[obj->variant];
             break;
         case 2:
             obj->renderFlags = 1;
             obj->clut = GetClut(144, 480);
             obj->tpage = 6;
-            obj->anim = D_80131FD8[obj->variant];
+            obj->anim = x10_variantAnims[obj->variant];
             obj->timer = Rand() & 7;
             obj->timer2 = 0;
             break;

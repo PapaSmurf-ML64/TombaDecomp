@@ -174,7 +174,7 @@ checkDistance:
 }
 
 extern s16 D_80124F84[], D_80124F94[];
-extern u8 D_801249C8[], D_80124FA4[], D_80124FAC[];
+extern u8 x14_areaMovieIds[], D_80124FA4[], D_80124FAC[];
 extern void *D_80129324, *D_80129328, *D_80129334;
 void x14_SpawnTwelveTrisOffsetParent(Obj *parent, s16 x, s16 y, s16 z);
 
@@ -355,7 +355,7 @@ void x14_PullInLinkedObjBounce(Obj *obj) {
             obj->slopeAngle = 64;
             obj->depth = -9;
             do {
-                Movie_SeekAndStartCd(D_801249C8[g_Area]);
+                Movie_SeekAndStartCd(x14_areaMovieIds[g_Area]);
             } while (0);
         }
         break;
@@ -830,7 +830,7 @@ void x14_SetLargerBoundsFollowParent(Obj *obj) {
     }
 }
 
-extern void *D_801293C4[];
+extern void *x14_eventSubtypeAnims[];
 
 /* Set up a sprite and draw it at a quarter of its offset from the camera. */
 void x14_SetUpSpriteDrawQuarter(Obj *actor) {
@@ -860,7 +860,7 @@ void x14_SetUpSpriteDrawQuarter(Obj *actor) {
         obj->renderFlags = 0;
         obj->tpage = 13;
         obj->y.h.i += 96;
-        obj->anim = D_801293C4[obj->subtype];
+        obj->anim = x14_eventSubtypeAnims[obj->subtype];
         obj->model = sp_StageSpriteModels[0];
         obj->depth = 3;
         obj->originX = obj->xRef->h.i;
@@ -871,7 +871,7 @@ void x14_SetUpSpriteDrawQuarter(Obj *actor) {
         obj->tpage = 13;
         obj->renderFlags = 0;
         x = obj->xRef;
-        obj->anim = D_801293C4[type];
+        obj->anim = x14_eventSubtypeAnims[type];
         model = sp_StageSpriteModels[0];
         /* Keep the priority store before the state reload. */
         *(volatile s8 *)&obj->depth = 3;
@@ -1976,7 +1976,7 @@ void x14_InitEventTblsChooseArea(Obj *obj) {
     }
 }
 
-extern u8 D_801250C4[];
+extern u8 x14_randChanceTableD[];
 
 /* Count down the current animation and switch to a nearby action if available. */
 void x14_CountDownAnimSwitchAction(Obj *obj) {
@@ -2013,7 +2013,7 @@ void x14_CountDownAnimSwitchAction(Obj *obj) {
             selected = 0;
             goto checkAction;
         }
-        if (!D_801250C4[Rand() & 15]) {
+        if (!x14_randChanceTableD[Rand() & 15]) {
             *(s16 *)&obj->unkC6 = 2;
         } else {
             *(s16 *)&obj->unkC6 = 1;
@@ -2228,8 +2228,8 @@ void x14_ChooseVisDestPlayDeparture(Obj *obj) {
     }
 }
 
-extern u8 D_8012500C[];
-extern u8 D_80124FFC[];
+extern u8 x14_randChanceTableC[];
+extern u8 x14_randChanceTableB[];
 extern u8 x14_randChanceTable[];
 extern void (*x14_areaHandlers[])(Obj *);
 extern u16 D_80125154[];
@@ -2247,9 +2247,9 @@ void x14_FaceCamCycleAreaSeven(Obj *obj) {
         Obj_SetFacingByX(obj);
         if (!*(u16 *)&obj->unkC6) {
             if (obj->animSelect < 1800) {
-                table = D_8012500C;
+                table = x14_randChanceTableC;
             } else if (obj->animSelect < 3600) {
-                table = D_80124FFC;
+                table = x14_randChanceTableB;
             } else {
                 table = x14_randChanceTable;
             }
@@ -2305,7 +2305,7 @@ void x14_FaceCamCycleAreaSeven(Obj *obj) {
             selected = 0;
             goto checkAction;
         }
-        if (!D_801250C4[Rand() & 15]) {
+        if (!x14_randChanceTableD[Rand() & 15]) {
             *(s16 *)&obj->unkC6 = 2;
         } else {
             *(s16 *)&obj->unkC6 = 1;
@@ -2350,9 +2350,9 @@ void x14_ChooseActionFaceCamRun(Obj *obj) {
     case 0:
         Obj_SetFacingByX(obj);
         if (obj->animSelect < 1800) {
-            table = D_8012500C;
+            table = x14_randChanceTableC;
         } else if (obj->animSelect < 3600) {
-            table = D_80124FFC;
+            table = x14_randChanceTableB;
         } else {
             table = x14_randChanceTable;
         }

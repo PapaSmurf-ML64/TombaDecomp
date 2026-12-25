@@ -104,7 +104,7 @@ void x16_AreaExits(Obj *obj) {
     }
 }
 
-extern void *D_8011A7A8[], *D_8011A7B8[], *D_8011A7C4[];
+extern void *x16_variantAnims[], *D_8011A7B8[], *D_8011A7C4[];
 
 /* Set up the subtype animation and draw it relative to the camera. */
 void x16_SetUpSubtypeAnimDraw(Obj *obj) {
@@ -124,14 +124,14 @@ void x16_SetUpSubtypeAnimDraw(Obj *obj) {
             obj->renderFlags = 1;
             obj->tpage = 4;
             obj->depth = 2;
-            obj->anim = D_8011A7A8[obj->variant];
+            obj->anim = x16_variantAnims[obj->variant];
             break;
         case 2:
             obj->renderFlags = 1;
             obj->tpage = 4;
             obj->depth = 2;
             obj->z.h.i = 200;
-            obj->anim = D_8011A7A8[obj->variant];
+            obj->anim = x16_variantAnims[obj->variant];
             break;
         case 3:
             obj->renderFlags = 1;

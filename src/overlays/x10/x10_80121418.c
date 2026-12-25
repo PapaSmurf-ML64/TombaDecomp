@@ -665,7 +665,7 @@ void x10_MoveUpwardParentsSidesSave(Obj *obj) {
     }
 }
 
-extern s16 D_8012E6B8[][2];
+extern s16 x10_animVelTable[][2];
 
 /* Select a motion pattern and constrain it to the parent bounds. */
 void x10_SelectMotionPatternConstrainParent(Obj *obj) {
@@ -704,8 +704,8 @@ void x10_SelectMotionPatternConstrainParent(Obj *obj) {
     case 1:
         obj->dirFlags = Rand() & 1;
         obj->animIndex = Rand() & 3;
-        obj->velX2 = D_8012E6B8[obj->animIndex][0];
-        motion = D_8012E6B8;
+        obj->velX2 = x10_animVelTable[obj->animIndex][0];
+        motion = x10_animVelTable;
         if (obj->dirFlags & 1) {
             obj->velX2 = -obj->velX2;
         }

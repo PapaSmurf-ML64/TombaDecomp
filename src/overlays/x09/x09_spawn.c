@@ -22,7 +22,7 @@ typedef struct {
     s8 z;
 } X09SpawnOffset;
 
-extern X09SpawnOffset D_8012A560[];
+extern X09SpawnOffset x09_spawnOffsets[];
 
 /* Spawn a child at the signed offset selected by the table index. */
 Obj *x09_SpawnChildSignedOffsetTbl(Obj *parent, s32 index) {
@@ -35,15 +35,15 @@ Obj *x09_SpawnChildSignedOffsetTbl(Obj *parent, s32 index) {
     child->active = 1;
     child->unk1D = 0;
     child->type = OBJ_ENEMY_X09_RESPAWN_ENEMY;
-    subtype = D_8012A560[index].subtype;
+    subtype = x09_spawnOffsets[index].subtype;
     child->variant = 0;
     child->drawMode = 0;
     child->dirFlags = 1;
     child->depth = 0;
     child->subtype = subtype;
-    child->originX = D_8012A560[index].x;
-    child->originY = D_8012A560[index].y;
-    child->originZ = D_8012A560[index].z;
+    child->originX = x09_spawnOffsets[index].x;
+    child->originY = x09_spawnOffsets[index].y;
+    child->originZ = x09_spawnOffsets[index].z;
     child->x.w = child->originX * 65536 + parent->x.w;
     child->y.w = child->originY * 65536 + parent->y.w;
     child->z.w = child->originZ * 65536 + parent->z.w;
@@ -59,7 +59,7 @@ extern u8 D_jp_80011B68[][4];
 #else
 extern u8 D_80011FBC[][4];
 #endif
-extern void *D_8012D3D0;
+extern void *x09_spawnAnimA;
 
 /* Attach to the player at the offset of its current animation frame; release on the listed events. */
 void x09_AttachPlayerOffsetAnimFrame(Obj *obj) {
@@ -95,7 +95,7 @@ void x09_AttachPlayerOffsetAnimFrame(Obj *obj) {
             obj->state = 3;
             break;
         }
-        obj->anim = D_8012D3D0;
+        obj->anim = x09_spawnAnimA;
         if (obj->dirFlags & 1) {
             s16 back = (u32)g_Player.rot + 128 - (s8)entry[2];
 
@@ -152,7 +152,7 @@ void x09_CopyPlayerPosSetVel(Obj *obj) {
     if (obj->substate2 == 0) {
         obj->inView = g_Player.inView;
         obj->dirFlags = g_Player.dirFlags & 1;
-        obj->anim = D_8012D3D0;
+        obj->anim = x09_spawnAnimA;
         obj->xRef->h.i = g_Player.xRef->h.i;
         obj->y.h.i = g_Player.y.h.i;
         obj->xRef2->h.i = g_Player.xRef2->h.i;
@@ -191,7 +191,7 @@ void x09_FollowPlayerStartMove(Obj *obj) {
                 if (obj->substate2 == 0) {
                     obj->inView = g_Player.inView;
                     obj->dirFlags = g_Player.dirFlags & 1;
-                    obj->anim = D_8012D3D0;
+                    obj->anim = x09_spawnAnimA;
                     obj->xRef->h.i = g_Player.xRef->h.i;
                     obj->y.h.i = g_Player.y.h.i;
                     obj->xRef2->h.i = g_Player.xRef2->h.i;

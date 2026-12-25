@@ -6,8 +6,8 @@ typedef struct {
 } X00Command;
 
 extern X00Command *D_801389E4[];
-extern void *D_8013A614, *D_8013A618, *D_8013A61C, *D_8013A620;
-extern void *D_8013A624, *D_8013A628, *D_8013A634;
+extern void *x00_bossAnimA, *x00_bossAnimB, *D_8013A61C, *x00_bossAnimC;
+extern void *D_8013A624, *x00_bossAnimD, *D_8013A634;
 extern u8 g_MoveTableBounceA[], g_EvInsideKokkaEggs, g_PlayerHitFlag;
 #ifdef VERSION_JP
 extern u16 sp_BtnCancel;
@@ -69,7 +69,7 @@ void x00_InteractionScript(Obj *obj) {
         obj->renderFlags = 1;
         obj->clut = GetClut(192, 480);
         obj->model = sp_StageSpriteModels[0];
-        obj->anim = D_8013A614;
+        obj->anim = x00_bossAnimA;
         Anim_ReloadCountdown(obj);
         obj->drawMode = 0;
         obj->depth = 0;
@@ -112,7 +112,7 @@ void x00_InteractionScript(Obj *obj) {
                     }
                     g_PlayerControlMode = 0;
                     g_InputLocked = 1;
-                    obj->anim = D_8013A628;
+                    obj->anim = x00_bossAnimD;
                     Anim_ReloadCountdown(obj);
                     obj->timer2 = 60;
                     obj->substate++;
@@ -130,7 +130,7 @@ void x00_InteractionScript(Obj *obj) {
                     g_PlayerSubstate2 = 0;
                     g_PlayerControlMode = 0;
                     g_InputLocked = 1;
-                    obj->anim = D_8013A628;
+                    obj->anim = x00_bossAnimD;
                     Anim_ReloadCountdown(obj);
                     obj->timer2 = 60;
                     obj->substate++;
@@ -177,7 +177,7 @@ void x00_InteractionScript(Obj *obj) {
         case 4:
             switch (obj->substate) {
             case 0:
-                obj->anim = D_8013A618;
+                obj->anim = x00_bossAnimB;
                 Anim_ReloadCountdown(obj);
                 obj->substate++;
                 /* fall through */
@@ -244,7 +244,7 @@ void x00_InteractionScript(Obj *obj) {
             break;
         case 8:
             if (obj->parent->state >= 2) {
-                obj->anim = D_8013A614;
+                obj->anim = x00_bossAnimA;
                 Anim_ReloadCountdown(obj);
                 obj->parent->state++;
                 obj->unkB6++;
@@ -336,7 +336,7 @@ void x00_InteractionScript(Obj *obj) {
             case 0:
                 /* Set facing before fetching the animation. */
                 *(volatile u16 *)&obj->dirFlags = 1;
-                obj->anim = D_8013A618;
+                obj->anim = x00_bossAnimB;
                 Anim_ReloadCountdown(obj);
                 obj->moveTable = g_MoveTableBounceA;
                 obj->substate++;
@@ -350,7 +350,7 @@ void x00_InteractionScript(Obj *obj) {
             case 2:
                 Obj_MoveXByTable(obj, obj->dirFlags);
                 if (obj->xRef->h.i < 110) {
-                    obj->anim = D_8013A620;
+                    obj->anim = x00_bossAnimC;
                     Anim_ReloadCountdown(obj);
                     g_GameState.pad3 = 1;
                     obj->timer2 = 60;
@@ -370,7 +370,7 @@ void x00_InteractionScript(Obj *obj) {
             case 0:
                 /* Set facing before fetching the animation. */
                 *(volatile u16 *)&obj->dirFlags = 1;
-                obj->anim = D_8013A620;
+                obj->anim = x00_bossAnimC;
                 Anim_ReloadCountdown(obj);
                 obj->timer2 = 60;
                 obj->substate++;

@@ -525,7 +525,7 @@ void x01_SetUpObjDispatchMove(Obj *obj) {
     }
 }
 
-extern void **D_8013BCB4[];
+extern void **x01_subtypeAnimPtrs[];
 extern void *D_8013D9EC, *D_8013D9F8;
 
 /* Spawn the second part on progress step two, then play each part's final animation. */
@@ -540,7 +540,7 @@ void x01_SpawnSecondPartOnProg(Obj *obj) {
         obj->state++;
         obj->tpage = 8;
         obj->renderFlags = 128;
-        obj->anim = *D_8013BCB4[obj->subtype];
+        obj->anim = *x01_subtypeAnimPtrs[obj->subtype];
         obj->model = sp_StageSpriteModels[0];
         obj->boxHalfW = 11;
         obj->boxW = 22;
@@ -578,7 +578,7 @@ void x01_SpawnSecondPartOnProg(Obj *obj) {
                     part->z.w = obj->z.w;
                     part->tpage = 7;
                     part->renderFlags = 0;
-                    part->anim = *D_8013BCB4[part->subtype];
+                    part->anim = *x01_subtypeAnimPtrs[part->subtype];
                     part->model = sp_StageSpriteModels[0];
                     part->boxHalfW = 11;
                     part->boxW = 22;
@@ -1259,7 +1259,7 @@ void x01_OscAngleReachesTargetDelay(Obj *obj) {
     }
 }
 
-extern void *x01_actorAnimsA[], *x01_actorAnimsF[], *D_8013E3DC;
+extern void *x01_actorAnimsA[], *x01_actorAnimsF[], *x01_actorAnimG;
 
 /* Steer the moving chain around contacts and reverse at the two X limits. */
 void x01_SteerMoveChainContactsRev(Obj *obj) {
@@ -1286,7 +1286,7 @@ void x01_SteerMoveChainContactsRev(Obj *obj) {
             *(s32 *)((u8 *)obj + 0x8C) = 0;
             *(s16 *)((u8 *)obj + 0xAC) = 12;
             obj->substate2++;
-            obj->anim = D_8013E3DC;
+            obj->anim = x01_actorAnimG;
             Anim_ReloadCountdown(obj);
             for (part = obj->child; part; part = part->child) {
                 part->rotX = 192;
@@ -1721,7 +1721,7 @@ void x01_InitLinkedPiecesSteerHead(Obj *obj) {
             *(s32 *)((u8 *)obj + 0x8C) = 0;
             *(s16 *)((u8 *)obj + 0xAC) = 12;
             obj->substate2++;
-            obj->anim = D_8013E3DC;
+            obj->anim = x01_actorAnimG;
             Anim_ReloadCountdown(obj);
             for (part = obj->child; part; part = part->child) {
                 part->rotX = 192;
@@ -1953,7 +1953,7 @@ void x01_FollowParentAngleLimitingSeparation(Obj *obj) {
 }
 
 extern void *D_8013E578, *D_8013E57C, *D_8013E580, *D_8013E584;
-extern void *D_8013E534;
+extern void *x01_actorAnimH;
 
 /* Move the chain until contact, rock the head and return the pieces to normal movement. */
 void x01_MoveChainContactRockHead(Obj *obj) {
@@ -2069,7 +2069,7 @@ void x01_MoveChainContactRockHead(Obj *obj) {
             part->active = 1;
             part->scriptControl = 0;
             /* Hoist the address while reloading the animation for each piece. */
-            animation = &D_8013E534;
+            animation = &x01_actorAnimH;
             part->anim = *animation;
         }
         break;
@@ -2542,7 +2542,7 @@ void x01_AllocateFourSixLinkedPieces(Obj *obj) {
         *(s16 *)((u8 *)part + 0x1E) = 1;
         part->renderFlags = 0;
         part->model = sp_AuxSpriteModel2;
-        part->anim = D_8013E534;
+        part->anim = x01_actorAnimH;
         part->dirFlags = 0;
         part->state = 0;
         part->substate = 1;
@@ -2572,7 +2572,7 @@ void x01_AllocateFourSixLinkedPieces(Obj *obj) {
     }
 }
 
-extern void *D_8013D170[], *D_8013D1C4[];
+extern void *x01_frameAnimListA[], *x01_frameAnimListB[];
 
 /* Follow the player and run event 12 at the limits in areas one and three. */
 void x01_FollowPlayerRunEvent12(Obj *obj) {
@@ -2588,9 +2588,9 @@ void x01_FollowPlayerRunEvent12(Obj *obj) {
         *((u8 *)obj + 0x1C) |= 128;
         offset = g_PlayerFrameOffsets + g_PlayerFrameToPose[*(u16 *)g_PlayerAnim];
         if (g_Stage == 1 && g_Area < 2) {
-            obj->anim = D_8013D1C4[offset->frame];
+            obj->anim = x01_frameAnimListB[offset->frame];
         } else {
-            obj->anim = D_8013D170[offset->frame];
+            obj->anim = x01_frameAnimListA[offset->frame];
         }
         if (obj->dirFlags & 1) {
             angle = g_PlayerRotZ + 128;
@@ -2654,9 +2654,9 @@ void x01_FollowPlayerRunEvent12(Obj *obj) {
             offset->frame = Rand() & 1;
         }
         if (g_Stage == 1 && g_Area < 2) {
-            obj->anim = D_8013D1C4[offset->frame];
+            obj->anim = x01_frameAnimListB[offset->frame];
         } else {
-            obj->anim = D_8013D170[offset->frame];
+            obj->anim = x01_frameAnimListA[offset->frame];
         }
         if (obj->dirFlags & 1) {
             angle = g_PlayerRotZ + 128;
@@ -2694,7 +2694,7 @@ void x01_FollowPlayerRunEvent12(Obj *obj) {
     }
 }
 
-extern void *D_8013D180, *D_8013D0C8;
+extern void *x01_npcAnimF, *x01_npcAnimA;
 extern void *D_8013D1B0, *D_8013D1AC, *D_8013D154, *D_8013D150;
 extern volatile u32 sp_AuxSpriteModel1;
 extern u16 D_8009C628;
@@ -2721,7 +2721,7 @@ void x01_SelectAreaAnimRetireObjs(Obj *obj) {
             obj->anim = D_8013D1AC;
             break;
         default:
-            obj->anim = D_8013D180;
+            obj->anim = x01_npcAnimF;
             break;
         }
     } else {
@@ -2734,7 +2734,7 @@ void x01_SelectAreaAnimRetireObjs(Obj *obj) {
             obj->anim = D_8013D150;
             break;
         default:
-            obj->anim = D_8013D0C8;
+            obj->anim = x01_npcAnimA;
             break;
         }
     }
@@ -2748,7 +2748,7 @@ void x01_SelectAreaAnimRetireObjs(Obj *obj) {
     }
 }
 
-extern void *D_8013D168, *D_8013D16C;
+extern void *D_8013D168, *x01_npcAnimE;
 
 /* Walk for sixty ticks before turning, or face the player when interrupted. */
 void x01_WalkSixtyTicksTurningFace(Obj *obj) {
@@ -2770,7 +2770,7 @@ void x01_WalkSixtyTicksTurningFace(Obj *obj) {
             Anim_Tick(obj);
             Obj_MoveXByFacingTable(obj);
             if (--obj->timer <= 0) {
-                obj->anim = D_8013D16C;
+                obj->anim = x01_npcAnimE;
                 Anim_ReloadCountdown(obj);
                 obj->substate2++;
             }
@@ -2791,7 +2791,7 @@ void x01_WalkSixtyTicksTurningFace(Obj *obj) {
             obj->brightness = obj->dirFlags;
             /* Store facing before loading the turn animation. */
             *(s16 *)((u8 *)obj + 0x2E) = obj->xRef->h.i > g_PlayerXRef[1];
-            obj->anim = D_8013D16C;
+            obj->anim = x01_npcAnimE;
             Anim_ReloadCountdown(obj);
             obj->substate2++;
         }
@@ -2863,7 +2863,7 @@ void x01_RecordVariantCapProgCounter(Obj *obj) {
     x01_ClaimFirstUnusedSlotReplace(obj);
 }
 
-extern void *D_8013D1A4, *D_8013D140, *D_8013D184, *D_8013D128;
+extern void *x01_npcAnimH, *x01_npcAnimC, *x01_npcAnimG, *x01_npcAnimB;
 
 /* Pause at the first jump's peak, turn on landing and continue jumping. */
 void x01_PauseFirstJumpsPeakTurn(Obj *obj) {
@@ -2884,9 +2884,9 @@ void x01_PauseFirstJumpsPeakTurn(Obj *obj) {
         /* Keep the pointer store ahead of the stage read. */
         *(void **)((u8 *)obj + 0x28) = g_MoveTableBounceA;
         if (g_Stage == 1 && g_Area < 2) {
-            obj->anim = D_8013D184;
+            obj->anim = x01_npcAnimG;
         } else {
-            obj->anim = D_8013D128;
+            obj->anim = x01_npcAnimB;
         }
         Anim_ReloadCountdown(obj);
         obj->hitFlag = 0;
@@ -2919,9 +2919,9 @@ void x01_PauseFirstJumpsPeakTurn(Obj *obj) {
         }
         if (obj->hitFlag | Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, (s16)(obj->y.h.i + (obj->boxH - obj->boxHalfH)))) {
             if (g_Stage == 1 && g_Area < 2) {
-                obj->anim = D_8013D1A4;
+                obj->anim = x01_npcAnimH;
             } else {
-                obj->anim = D_8013D140;
+                obj->anim = x01_npcAnimC;
             }
             Anim_ReloadCountdown(obj);
             obj->dirFlags = g_PlayerXRef[1] < obj->xRef->h.i;
@@ -2936,9 +2936,9 @@ void x01_PauseFirstJumpsPeakTurn(Obj *obj) {
     case 5:
         obj->active = 4;
         if (g_Stage == 1 && g_Area < 2) {
-            obj->anim = D_8013D184;
+            obj->anim = x01_npcAnimG;
         } else {
-            obj->anim = D_8013D128;
+            obj->anim = x01_npcAnimB;
         }
         Anim_ReloadCountdown(obj);
         switch (g_Area) {
@@ -2999,9 +2999,9 @@ void x01_AdvanceEventWaitAnimJump(Obj *obj) {
         x01_RecordVariantCapProgCounter(obj);
         obj->active = 4;
         if (g_Stage == 1 && g_Area < 2) {
-            obj->anim = D_8013D1A4;
+            obj->anim = x01_npcAnimH;
         } else {
-            obj->anim = D_8013D140;
+            obj->anim = x01_npcAnimC;
         }
         Anim_ReloadCountdown(obj);
         obj->dirFlags = obj->xRef->h.i > g_PlayerXRef[1];
@@ -3036,9 +3036,9 @@ void x01_AdvanceEventWaitAnimJump(Obj *obj) {
             break;
         }
         if (g_Stage == 1 && g_Area < 2) {
-            obj->anim = D_8013D184;
+            obj->anim = x01_npcAnimG;
         } else {
-            obj->anim = D_8013D128;
+            obj->anim = x01_npcAnimB;
         }
         Anim_ReloadCountdown(obj);
         obj->velX2 = obj->dirFlags & 1 ? -512 : 512;
@@ -3074,7 +3074,7 @@ void x01_AdvanceEventWaitAnimJump(Obj *obj) {
     }
 }
 
-extern void *D_8013D1B4, *D_8013D15C;
+extern void *x01_npcAnimI, *x01_npcAnimD;
 
 /* Choose the stage-specific model and dispatch animation and movement by subtype. */
 void x01_ChooseStageSpecificModelDispatch(Obj *obj) {
@@ -3090,10 +3090,10 @@ void x01_ChooseStageSpecificModelDispatch(Obj *obj) {
             *((u8 *)obj + 0xD) = 0;
             if (g_Stage == 1 && g_Area < 2) {
                 *(s32 *)((u8 *)obj + 0x3C) = sp_CommonSpriteModel;
-                obj->anim = D_8013D1B4;
+                obj->anim = x01_npcAnimI;
             } else {
                 *(s32 *)((u8 *)obj + 0x3C) = sp_AuxSpriteModel1;
-                obj->anim = D_8013D15C;
+                obj->anim = x01_npcAnimD;
             }
             obj->dispatchList |= 0x80;
             Anim_ReloadCountdown(obj);
@@ -3196,10 +3196,10 @@ Obj *x01_SpawnNumberedStageActor(s16 flags, s16 value, s16 number, s16 x, s16 y,
             obj->drawMode = 2;
             if (g_Stage == 1 && g_Area < 2) {
                 obj->model = *(s32 *)0x1F8002D0;
-                obj->anim = D_8013D180;
+                obj->anim = x01_npcAnimF;
             } else {
                 obj->model = *(s32 *)0x1F8002E4;
-                obj->anim = D_8013D0C8;
+                obj->anim = x01_npcAnimA;
             }
             Anim_ReloadCountdown(obj);
             return obj;
@@ -3225,10 +3225,10 @@ void x01_SpawnStageModelActor(s32 x, s32 y, s32 z) {
         *(s32 *)((u8 *)obj + 0x8C) = 0;
         if (g_Stage == 1 && g_Area < 2) {
             *(s32 *)((u8 *)obj + 0x3C) = *(s32 *)0x1F8002D0;
-            obj->anim = D_8013D1B4;
+            obj->anim = x01_npcAnimI;
         } else {
             *(s32 *)((u8 *)obj + 0x3C) = *(s32 *)0x1F8002E4;
-            obj->anim = D_8013D15C;
+            obj->anim = x01_npcAnimD;
         }
         obj->renderFlags = 0;
         obj->drawMode = 2;
@@ -3240,7 +3240,7 @@ void x01_SpawnStageModelActor(s32 x, s32 y, s32 z) {
     }
 }
 
-extern void *D_8013D8E8;
+extern void *x01_propAnimA;
 
 /* Initialize the sprite only in progress modes 1 and 2. */
 void x01_InitSpriteInProgModes(Obj *obj) {
@@ -3257,7 +3257,7 @@ void x01_InitSpriteInProgModes(Obj *obj) {
         obj->dispatchList |= 0x80;
         /* Store the model before loading the animation. */
         *(s32 *)((u8 *)obj + 0x3C) = sp_StageSpriteModels[0];
-        obj->anim = D_8013D8E8;
+        obj->anim = x01_propAnimA;
         obj->drawMode = 2;
         Anim_ReloadCountdown(obj);
         obj->depth = -10;

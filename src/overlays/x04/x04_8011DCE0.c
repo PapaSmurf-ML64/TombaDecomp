@@ -3669,7 +3669,7 @@ void x04_RockPlayerLinkedPartsTogether(Obj *obj) {
     }
 }
 
-extern void *D_8013A44C;
+extern void *x04_propAnimA;
 
 typedef struct X04Position {
     Fix32 x, y, z;
@@ -3709,7 +3709,7 @@ void x04_AnimObjSpawnChildPos(Obj *obj) {
         }
         switch (obj->substate) {
         case 0:
-            obj->anim = D_8013A44C;
+            obj->anim = x04_propAnimA;
             Anim_ReloadCountdown(obj);
             obj->substate++;
             break;

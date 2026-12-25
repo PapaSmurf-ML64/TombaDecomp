@@ -54,7 +54,7 @@ void x10_PaletteFlash(Obj *obj) {
     }
 }
 
-extern void *D_80131668, *D_8013166C, *D_80131670, *D_80131674, *x10_effectAnim;
+extern void *x10_effectAnimB, *x10_effectAnimC, *D_80131670, *D_80131674, *x10_effectAnim;
 
 /* Run dialogues 4 through 7 and move out and back between messages. */
 void x10_DialogueSequence(Obj *obj) {
@@ -90,7 +90,7 @@ void x10_DialogueSequence(Obj *obj) {
             if (--obj->timer == -1) {
                 *(s16 *)&obj->actionId = 1;
                 obj->substate3++;
-                obj->anim = D_80131668;
+                obj->anim = x10_effectAnimB;
                 Anim_ReloadCountdown(obj);
             }
             break;
@@ -133,7 +133,7 @@ void x10_DialogueSequence(Obj *obj) {
             obj->substate3 = 0;
             *(s16 *)&obj->actionId = 2;
             obj->substate2++;
-            obj->anim = D_8013166C;
+            obj->anim = x10_effectAnimC;
             Anim_ReloadCountdown(obj);
             break;
         }
@@ -359,7 +359,7 @@ void x10_MoveDialogs3840Mark(Obj *obj) {
 playTurn:
                 *(s16 *)&obj->actionId = 1;
                 obj->substate3++;
-                obj->anim = D_80131668;
+                obj->anim = x10_effectAnimB;
                 Anim_ReloadCountdown(obj);
             }
             break;
@@ -533,7 +533,7 @@ void x10_AnimFloatingObjUpdatePal(Obj *obj) {
         obj->state++;
         /* Load the animation after updating state and before the layer. */
         do {
-            obj->anim = D_8013166C;
+            obj->anim = x10_effectAnimC;
         } while (0);
         obj->model = sp_CommonSpriteModel;
         Anim_ReloadCountdown(obj);
@@ -592,7 +592,7 @@ void x10_AnimFloatingObjUpdatePal(Obj *obj) {
     }
 }
 
-extern void *D_80131710;
+extern void *x10_effectAnimD;
 
 /* Start the contact sequence, wait for its child, and reset for the next contact. */
 void x10_StartContactSeqWaitChild(Obj *obj) {
@@ -621,7 +621,7 @@ void x10_StartContactSeqWaitChild(Obj *obj) {
             *(u16 *)((u8 *)obj + 0xAC) = 31;
             *(volatile u16 *)&obj->dirFlags = contact & 1;
         }
-        obj->anim = D_80131710;
+        obj->anim = x10_effectAnimD;
         Anim_ReloadCountdown(obj);
         break;
     case 2:
@@ -638,7 +638,7 @@ void x10_StartContactSeqWaitChild(Obj *obj) {
             g_PlayerSubstate2 = 0;
             *(u16 *)((u8 *)obj + 0xAC) = 31;
             next = obj->substate2;
-            animation = D_80131710;
+            animation = x10_effectAnimD;
             obj->anim = animation;
             obj->substate2 = next + 1;
         }
@@ -679,7 +679,7 @@ void x10_StartContactSeqWaitChild2(Obj *obj) {
             *(u16 *)((u8 *)obj + 0xAC) = 31;
             *(volatile u16 *)&obj->dirFlags = contact & 1;
         }
-        obj->anim = D_80131710;
+        obj->anim = x10_effectAnimD;
         Anim_ReloadCountdown(obj);
         break;
     case 2:

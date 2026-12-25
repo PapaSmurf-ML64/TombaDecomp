@@ -208,7 +208,7 @@ void x03_SetBoundsPalAnimRunning(Obj *obj) {
 }
 
 extern u8 D_8009C372;
-extern void *D_8013971C, *D_8013972C, *D_8013975C, *D_80139768;
+extern void *x03_effectAnimB, *D_8013972C, *D_8013975C, *D_80139768;
 
 /* Mark the first completion and restore the player on subsequent completions. */
 void x03_MarkFirstCompletionRestorePlayer(Obj *obj) {
@@ -250,7 +250,7 @@ void x03_MarkFirstCompletionRestorePlayer(Obj *obj) {
         if (obj->parent->state == substate) {
             obj->parent->state = 3;
             *(u16 *)((u8 *)obj + 0xAC) = 0;
-            obj->anim = D_8013971C;
+            obj->anim = x03_effectAnimB;
             obj->substate2 = 0;
             /* Check the shared flag after restoring the idle animation. */
             if (*(volatile u8 *)&D_8009C372) {
@@ -311,7 +311,7 @@ void x03_RunContactAnimRestorePlayer(Obj *obj) {
             g_Player.substate = 0;
             g_Player.substate2 = 0;
             *(u16 *)((u8 *)obj + 0xAC) = 0;
-            obj->anim = D_8013971C;
+            obj->anim = x03_effectAnimB;
             obj->substate2 = 0;
         }
         break;
@@ -353,7 +353,7 @@ void x03_MarkFirstCompletionRestorePlayer2(Obj *obj) {
         if (obj->parent->state == substate) {
             obj->parent->state = 3;
             *(u16 *)((u8 *)obj + 0xAC) = 0;
-            obj->anim = D_8013971C;
+            obj->anim = x03_effectAnimB;
             obj->substate2 = 0;
             /* Check the shared flag after restoring the idle animation. */
             if (*(volatile u8 *)&D_8009C372) {
@@ -436,7 +436,7 @@ void x03_InitOneTwoSpritesDispatch(Obj *obj) {
             init->renderFlags = 0;
             *(volatile s32 *)&obj->model = sp_CommonSpriteModel;
             *(s16 *)((u8 *)obj + 0xAC) = 0;
-            obj->anim = D_8013971C;
+            obj->anim = x03_effectAnimB;
             Anim_ReloadCountdown(obj);
         } else {
             obj->boxHalfW = 10;
@@ -974,7 +974,7 @@ void x03_SpawnTwoChildrenInPlayer(Obj *obj) {
 #undef LIVE_COUNT
 
 extern u8 g_EvStormyPigBag;
-extern SpawnRecord D_801352A4[], D_80135314[], D_8013534C[];
+extern SpawnRecord x03_spawnListA[], x03_spawnListB[], x03_spawnListC[];
 
 /* Select the event list by area and progress, then register its actors.
  * Reload the type bit separately after each sentinel check. */
@@ -988,7 +988,7 @@ void x03_SelectEventListAreaProg(Obj *parent) {
             parent->state = 3;
             return;
         }
-        for (i = 0, entry = D_8013534C; entry->flags != 0xFF; entry = &D_8013534C[++i]) {
+        for (i = 0, entry = x03_spawnListC; entry->flags != 0xFF; entry = &x03_spawnListC[++i]) {
             obj = Actor_AllocEnemy();
             if (obj) {
                 obj->active = 3;
@@ -1020,7 +1020,7 @@ void x03_SelectEventListAreaProg(Obj *parent) {
             parent->state = 3;
             return;
         }
-        for (i = 0, entry = D_801352A4; entry->flags != 0xFF; entry = &D_801352A4[++i]) {
+        for (i = 0, entry = x03_spawnListA; entry->flags != 0xFF; entry = &x03_spawnListA[++i]) {
             if (*(volatile u16 *)&entry->flags & 0x80) {
                 Obj *sprite = Actor_AllocProp();
 
@@ -1072,7 +1072,7 @@ void x03_SelectEventListAreaProg(Obj *parent) {
             parent->state = 3;
             return;
         }
-        for (i = 0, entry = D_80135314; entry->flags != 0xFF; entry = &D_80135314[++i]) {
+        for (i = 0, entry = x03_spawnListB; entry->flags != 0xFF; entry = &x03_spawnListB[++i]) {
             if (*(volatile u16 *)&entry->flags & 0x80) {
                 Obj *sprite = Actor_AllocProp();
 

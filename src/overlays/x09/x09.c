@@ -1132,7 +1132,7 @@ void x09_SetUpAnimObjAllocate(Obj *obj) {
     }
 }
 
-extern void *D_8012DD90[];
+extern void *x09_stageAnims[];
 
 /* Set up two sprites with separate palettes and fixed corner coordinates. */
 void x09_SetUpTwoSpritesPals(Obj *obj) {
@@ -1161,7 +1161,7 @@ void x09_SetUpTwoSpritesPals(Obj *obj) {
     obj->depthLayer = 0;
     obj->model = *model;
     obj->subtype = 1;
-    obj->anim = D_8012DD90[2];
+    obj->anim = x09_stageAnims[2];
     obj->timer = 0;
     child = Actor_AllocEffect();
     if (child != NULL) {
@@ -1196,7 +1196,7 @@ void x09_SetUpTwoSpritesPals(Obj *obj) {
         child->depthLayer = 0;
         childModel = *model;
         child->subtype = 0;
-        frame = D_8012DD90[0];
+        frame = x09_stageAnims[0];
         {
             s16 *coords = (s16 *)&child->animSelect;
 

@@ -4,7 +4,7 @@
 #define SWING_ANIM(obj) (*(s16 *)((u8 *)(obj) + 0xAC))
 
 extern u8 D_8009C62A;
-extern void *D_80138C24;
+extern void *x03_actorAnimD;
 
 /* Swing around the center angle and count the remaining half swings. */
 void x03_SwingCenterAngleCountHalf(Obj *obj) {
@@ -26,7 +26,7 @@ void x03_SwingCenterAngleCountHalf(Obj *obj) {
             obj->substate2 = 2;
         }
         SWING_ANIM(obj) = 3;
-        obj->anim = D_80138C24;
+        obj->anim = x03_actorAnimD;
         Anim_ReloadCountdown(obj);
         return;
     case 1:
@@ -405,7 +405,7 @@ void x03_BringPlayerSwingResumeSwinging(Obj *obj) {
             SWING_ANIM(obj) = 3;
             /* Finish the lift before fetching the animation. */
             *(volatile s16 *)&obj->y.h.i = obj->y.h.i - 48;
-            obj->anim = D_80138C24;
+            obj->anim = x03_actorAnimD;
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -512,7 +512,7 @@ void x03_DispatchReceivingSwingResumeSwinging(Obj *obj) {
                 SWING_ANIM(obj) = 3;
                 /* Finish the lift before loading the new script. */
                 *(volatile s16 *)&obj->y.h.i = obj->y.h.i - 48;
-                obj->anim = D_80138C24;
+                obj->anim = x03_actorAnimD;
                 Anim_ReloadCountdown(obj);
             }
             break;

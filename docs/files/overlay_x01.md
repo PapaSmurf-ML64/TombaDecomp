@@ -309,7 +309,7 @@ until the next projection also avoids an extra copy.
 
 ## Wave motion
 
-`x01_AltWavingWaitingSlidingParent` selects one of four rows in `D_8013BD14`. The first
+`x01_AltWavingWaitingSlidingParent` selects one of four rows in `x01_animVelTable`. The first
 halfword gives the horizontal speed and the second gives the vertical
 amplitude. Subtracting `obj->unk74 * -1` from the row pointer keeps the
 table base first in GCC 2.7.2's address calculation. Ordinary indexing
@@ -321,7 +321,7 @@ and unary negation both reverse the operands.
 byte and reverses the facing. A separate motion pointer for each bounce
 leaves the saved state pointer in `s3` for the angle and remaining count.
 
-All three recovery paths select frame 5 and use `D_8013CE74`. Each path
+All three recovery paths select frame 5 and use `x01_frameAnimC`. Each path
 repeats the recovery sequence and puts the frame pointer assignment in
 its own `do ... while (0)` block. A shared recovery label makes GCC merge
 the landing paths too early. Keeping the blocks separate lets GCC store

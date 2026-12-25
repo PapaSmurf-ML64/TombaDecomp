@@ -557,7 +557,7 @@ void x14_AimGroupsInwardNearEdges(Obj *parent) {
     }
 }
 
-extern s16 D_80125A18[];
+extern s16 x14_brightnessVelY[];
 
 /* Launch the object and test for contact on the downward part of the arc. */
 void x14_LaunchObjTestContactOn(Obj *obj) {
@@ -578,7 +578,7 @@ void x14_LaunchObjTestContactOn(Obj *obj) {
         break;
     case 1:
         {
-            s16 dy = obj->velY + D_80125A18[obj->brightness];
+            s16 dy = obj->velY + x14_brightnessVelY[obj->brightness];
 
             obj->x.w += obj->velX << 8;
             obj->velY = dy;
@@ -589,7 +589,7 @@ void x14_LaunchObjTestContactOn(Obj *obj) {
         }
         break;
     case 2:
-        obj->velY += D_80125A18[obj->brightness];
+        obj->velY += x14_brightnessVelY[obj->brightness];
         if (obj->velY > 1024) {
             obj->velY = 1024;
         }
@@ -1192,7 +1192,7 @@ void x14_LaunchObjRollSlopesSlow(Obj *obj) {
     obj->rot = *(u8 *)&obj->rot;
 }
 
-extern s16 D_80125A6C[][4], D_80125A9C[][4];
+extern s16 x14_animHitboxTableA[][4], x14_animHitboxTableB[][4];
 
 /* Animate the two variants, then expand them for a fixed time before release. */
 void x14_AnimTwoVariantsExpandFixed(Obj *obj) {
@@ -1204,7 +1204,7 @@ void x14_AnimTwoVariantsExpandFixed(Obj *obj) {
             {
                 /* Reuse v0 for the first bound so v1 can advance through the row. */
                 register u32 offset __asm__("v0") = 0;
-                register s16 *row __asm__("v1") = (s16 *)(offset + (u8 *)D_80125A9C);
+                register s16 *row __asm__("v1") = (s16 *)(offset + (u8 *)x14_animHitboxTableB);
                 register s16 first __asm__("v0") = *row++;
 
                 obj->boxHalfW = first;
@@ -1223,8 +1223,8 @@ void x14_AnimTwoVariantsExpandFixed(Obj *obj) {
         } else {
             {
                 /* Reuse v0 for the first bound so v1 can advance through the row. */
-                register u32 offset __asm__("v0") = ((u16 *)obj->anim)[1] * sizeof(*D_80125A6C);
-                register s16 *row __asm__("v1") = (s16 *)(offset + (u8 *)D_80125A6C);
+                register u32 offset __asm__("v0") = ((u16 *)obj->anim)[1] * sizeof(*x14_animHitboxTableA);
+                register s16 *row __asm__("v1") = (s16 *)(offset + (u8 *)x14_animHitboxTableA);
                 register s16 first __asm__("v0") = *row++;
 
                 obj->boxHalfW = first;
@@ -1252,8 +1252,8 @@ void x14_AnimTwoVariantsExpandFixed(Obj *obj) {
             }
             {
                 /* Reuse v0 for the first bound so v1 can advance through the row. */
-                register u32 offset __asm__("v0") = (obj->unkA5 >> 4) * sizeof(*D_80125A9C);
-                register s16 *row __asm__("v1") = (s16 *)(offset + (u8 *)D_80125A9C);
+                register u32 offset __asm__("v0") = (obj->unkA5 >> 4) * sizeof(*x14_animHitboxTableB);
+                register s16 *row __asm__("v1") = (s16 *)(offset + (u8 *)x14_animHitboxTableB);
                 register s16 first __asm__("v0") = *row++;
 
                 obj->boxHalfW = first;

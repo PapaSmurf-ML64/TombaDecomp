@@ -362,7 +362,7 @@ void x03_TurnTowardPlayerAccelDiagonally(Obj *obj) {
     }
 }
 
-extern u8 D_801351C8[], D_801351D0[], D_801351E0[];
+extern u8 x03_speedAnimIds[], D_801351D0[], D_801351E0[];
 
 /* Rotate toward a random heading and back, spawning children at two rates. */
 void x03_RotTowardRandHeadingBack(Obj *obj) {
@@ -425,12 +425,12 @@ void x03_RotTowardRandHeadingBack(Obj *obj) {
                 } else {
                     obj->timer2 = 2;
                     obj->timer = 120;
-                    ANIMATION(obj) = D_801351C8[obj->velX2];
+                    ANIMATION(obj) = x03_speedAnimIds[obj->velX2];
                     obj->substate2++;
                 }
             } else {
                 obj->velX2 = (obj->velX2 + obj->velY) & 7;
-                ANIMATION(obj) = D_801351C8[obj->velX2];
+                ANIMATION(obj) = x03_speedAnimIds[obj->velX2];
             }
             obj->anim = x03_actorAnimsC[ANIMATION(obj)];
             Anim_ReloadCountdown(obj);

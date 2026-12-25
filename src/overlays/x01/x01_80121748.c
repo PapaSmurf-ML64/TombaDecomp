@@ -3115,7 +3115,7 @@ void x01_TurnTowardPosBoundsChoose(Obj *obj) {
 }
 
 extern u8 x01_randActionTableB[], x01_randActionTable[];
-extern void *D_8013F028, *D_8013F030;
+extern void *x01_effectAnimH, *D_8013F030;
 
 /* Track the ground until the timer expires, then turn and choose the next action. */
 void x01_TrackGroundTimerExpiresTurn(Obj *obj) {
@@ -3132,7 +3132,7 @@ void x01_TrackGroundTimerExpiresTurn(Obj *obj) {
         *(void **)((u8 *)obj + 0x28) = g_MoveTableBounceD;
         *(s16 *)&obj->actionId = 16;
         obj->substate2++;
-        obj->anim = D_8013F028;
+        obj->anim = x01_effectAnimH;
         Anim_ReloadCountdown(obj);
         /* fall through */
     case 1:

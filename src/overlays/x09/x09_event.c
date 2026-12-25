@@ -1619,7 +1619,7 @@ done:
 }
 
 extern u8 D_8009C25E[], D_8009C34D[];
-extern void *D_8012D3F8, *D_8012D3FC;
+extern void *x09_eventAnimA, *D_8012D3FC;
 
 /* Spin while falling, play the impact animation and mark the slot as used. */
 void x09_SpinFallingPlayImpactAnim(Obj *obj) {
@@ -1632,7 +1632,7 @@ void x09_SpinFallingPlayImpactAnim(Obj *obj) {
         obj->boxH = 16;
         obj->tpage = 9;
         obj->model = sp_StageSpriteModels[0];
-        obj->anim = D_8012D3F8;
+        obj->anim = x09_eventAnimA;
         Anim_ReloadCountdown(obj);
         obj->rot = 0;
         obj->active = 2;
@@ -3083,7 +3083,7 @@ s32 x09_TestFacingSideLimitSnap(Obj *obj) {
     return 0;
 }
 
-extern void *x09_eventAnimsA[], *D_8012DDE4[], *D_8012DDE8[];
+extern void *x09_eventAnimsA[], *x09_eventAnimsC[], *D_8012DDE8[];
 
 /* Place the object at its saved offset, rise and change animation after 48 pixels. */
 void x09_PlaceObjOffsetRiseChange(Obj *obj) {
@@ -3099,7 +3099,7 @@ void x09_PlaceObjOffsetRiseChange(Obj *obj) {
         obj->velY = 0;
         *(s16 *)&obj->actionId = 16;
         obj->substate2++;
-        obj->anim = D_8012DDE4[0];
+        obj->anim = x09_eventAnimsC[0];
         Anim_ReloadCountdown(obj);
 #ifdef VERSION_JP
         Obj_PlaySoundIfVisible((u8 *)obj, 152);
@@ -3204,7 +3204,7 @@ void x09_StartMoveScriptApplyY(Obj *obj) {
     }
 }
 
-extern u8 D_8012A614[];
+extern u8 x09_randChanceTable[];
 extern void *x09_eventAnimsB[], *D_8012DDAC[];
 
 /* Wait for the camera or a subtype timer, checking for a fall while active. */
@@ -3233,7 +3233,7 @@ void x09_WaitCamSubtypeTimerChecking(Obj *obj) {
         if (!obj->inView) return;
         if (obj->subtype & 0x80) {
             obj->substate2++;
-            if (!D_8012A614[Rand() & 7]) {
+            if (!x09_randChanceTable[Rand() & 7]) {
                 obj->timer = 300;
             } else {
                 obj->timer = 480;
@@ -3249,7 +3249,7 @@ void x09_WaitCamSubtypeTimerChecking(Obj *obj) {
                 near = (u16)(sp_CameraY - obj->y.h.i + 80) <= 200;
             }
             if (near) {
-                if (!D_8012A614[Rand() & 7]) {
+                if (!x09_randChanceTable[Rand() & 7]) {
                     obj->timer = 60;
                 } else {
                     obj->timer = 120;
@@ -3365,7 +3365,7 @@ void x09_SelectTypePlayAnimPeriodic(Obj *obj) {
     case 6:
         Obj_SetFacingByX(obj);
         if (obj->subtype & 0x80) {
-            if (!D_8012A614[Rand() & 7]) {
+            if (!x09_randChanceTable[Rand() & 7]) {
                 obj->timer = 60;
             } else {
                 obj->timer = 120;
@@ -3552,7 +3552,7 @@ void x09_JumpForwardCheckSideGround(Obj *obj) {
 }
 
 extern u8 g_MoveTableBounceJ[];
-extern void *D_8012DDC0, *D_8012DDC8, *D_8012DDCC, *D_8012DDDC;
+extern void *D_8012DDC0, *x09_eventAnimC, *x09_eventAnimD, *D_8012DDDC;
 
 /* Jump toward the target, drop when crossing it, and pick a new action after landing. */
 void x09_JumpTowardTargetDropCrossing(Obj *obj) {
@@ -3610,7 +3610,7 @@ void x09_JumpTowardTargetDropCrossing(Obj *obj) {
             obj->hitFlag = 0;
             *(s16 *)&obj->actionId = 9;
             obj->substate2++;
-            obj->anim = D_8012DDC8;
+            obj->anim = x09_eventAnimC;
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -3656,7 +3656,7 @@ void x09_JumpTowardTargetDropCrossing(Obj *obj) {
             obj->substate2 = 5;
             obj->groundState = 0;
             *(s16 *)&obj->actionId = 10;
-            obj->anim = D_8012DDCC;
+            obj->anim = x09_eventAnimD;
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -3666,7 +3666,7 @@ void x09_JumpTowardTargetDropCrossing(Obj *obj) {
         obj->hitFlag = 0;
         *(s16 *)&obj->actionId = 9;
         obj->substate2++;
-        obj->anim = D_8012DDC8;
+        obj->anim = x09_eventAnimC;
         Anim_ReloadCountdown(obj);
         /* fall through */
     case 4:
@@ -3687,7 +3687,7 @@ void x09_JumpTowardTargetDropCrossing(Obj *obj) {
             obj->substate2 = 5;
             obj->groundState = 0;
             *(s16 *)&obj->actionId = 10;
-            obj->anim = D_8012DDCC;
+            obj->anim = x09_eventAnimD;
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -3718,7 +3718,7 @@ void x09_JumpTowardTargetDropCrossing(Obj *obj) {
     if (obj->timer) obj->timer--;
 }
 
-extern void *D_8012DDB0;
+extern void *x09_eventAnimB;
 
 /* Walk, pause after turning, and pick another action when the timer expires. */
 void x09_WalkPauseTurningPickAction(Obj *obj) {
@@ -3741,7 +3741,7 @@ void x09_WalkPauseTurningPickAction(Obj *obj) {
             *(s16 *)&obj->actionId = 3;
         } while (0);
         obj->substate2 = state + 1;
-        obj->anim = D_8012DDB0;
+        obj->anim = x09_eventAnimB;
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -3824,7 +3824,7 @@ void x09_WalkPauseTurningPickAction(Obj *obj) {
             obj->moveTable = g_MoveTableBounceH;
         } while (0);
         *(s16 *)&obj->actionId = 3;
-        obj->anim = D_8012DDB0;
+        obj->anim = x09_eventAnimB;
         Anim_ReloadCountdown(obj);
         if (obj->inView) Sound_PlayGetChannel(150);
         break;
@@ -4419,7 +4419,7 @@ periodic:
             obj->substate2 = 0;
             obj->substate3 = 0;
             *(s16 *)&obj->actionId = 16;
-            obj->anim = D_8012DDE4[0];
+            obj->anim = x09_eventAnimsC[0];
             Anim_ReloadCountdown(obj);
             if (!(obj->subtype & 0x7F)) {
                 parent = obj->parent;
@@ -4456,7 +4456,7 @@ void x09_MarkItemAdvanceEventCounter(Obj *obj) {
         obj->moveTable = g_MoveTableBounceC;
         obj->substate2++;
         obj->dirFlags &= 1;
-        obj->anim = D_8012D3F8;
+        obj->anim = x09_eventAnimA;
         Anim_ReloadCountdown(obj);
         Text_AllocObject(D_8009C25E[0] + 41, 2);
         D_8009C25E[0]++;
@@ -4514,7 +4514,7 @@ void x09_InitUncollectedItemAnimSpin(Obj *obj) {
             obj->drawMode = 13;
         }
         obj->model = sp_StageSpriteModels[0];
-        obj->anim = D_8012D3F8;
+        obj->anim = x09_eventAnimA;
         obj->depth = -9;
         obj->rotX = 0;
         obj->rotY = 0;

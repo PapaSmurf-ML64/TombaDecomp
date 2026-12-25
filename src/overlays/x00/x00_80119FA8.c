@@ -191,7 +191,7 @@ void x00_AnimLargeSpriteTimerExpires(Obj *obj) {
     }
 }
 
-extern void *D_8013A478;
+extern void *x00_npcAnimE;
 
 /* Initialize the sprite in two steps, then update or release it. */
 void x00_InitSpriteInTwoSteps(Obj *obj) {
@@ -204,7 +204,7 @@ void x00_InitSpriteInTwoSteps(Obj *obj) {
         switch (substate) {
         case 0: {
             u32 model = sp_AuxSpriteModel2;
-            void *animation = D_8013A478;
+            void *animation = x00_npcAnimE;
             u8 next = ((volatile Obj *)obj)->substate;
 
             obj->tpage = 1;
@@ -239,7 +239,7 @@ void x00_InitSpriteInTwoSteps(Obj *obj) {
     }
 }
 
-extern s16 D_801379D4[], D_801379DC[], D_801379E4[];
+extern s16 D_801379D4[], x00_subtypeEnabled[], D_801379E4[];
 extern void **D_801379C4[];
 
 /* Decode the subtype palette, scale and angle, then update its display. */
@@ -252,9 +252,9 @@ void x00_DecodeSubtypePalScaleAngle(Obj *obj) {
         obj->state++;
         obj->tpage = 7;
         obj->renderFlags = 0;
-        if (D_801379DC[obj->subtype]) {
+        if (x00_subtypeEnabled[obj->subtype]) {
             obj->renderFlags = 1;
-            obj->clut = GetClut(D_801379D4[obj->subtype], D_801379DC[obj->subtype] + obj->variant);
+            obj->clut = GetClut(D_801379D4[obj->subtype], x00_subtypeEnabled[obj->subtype] + obj->variant);
         }
         obj->model = sp_StageSpriteModels[4];
         obj->anim = *D_801379C4[obj->subtype];
@@ -407,7 +407,7 @@ void x00_InitSpriteEventFlagPermits(Obj *obj) {
 }
 
 extern s8 x00_swingSinIndices[], x00_swingFrameOffsets[], D_80137B68[];
-extern s8 D_80137A5C[][12], D_80137A8C[][12], D_80137B28[][12];
+extern s8 D_80137A5C[][12], x00_swingScaleTable[][12], D_80137B28[][12];
 extern u8 *D_80137B18[];
 extern Pair16 D_80137B58[], D_80137B5A[];
 
@@ -528,10 +528,10 @@ void x00_SwingLinkedObjsTblAngles(Obj *obj) {
                 rotation[1] = 0;
                 if (obj->dirFlags == 0) {
                     rotation[2] = 4096 - g_SinTable[x00_swingSinIndices[SWING(part)->frame]] /
-                                  D_80137A8C[SWING(part)->action][index + x00_swingFrameOffsets[obj->subtype]];
+                                  x00_swingScaleTable[SWING(part)->action][index + x00_swingFrameOffsets[obj->subtype]];
                 } else {
                     rotation[2] = g_SinTable[x00_swingSinIndices[SWING(part)->frame]] /
-                                  D_80137A8C[SWING(part)->action][index + x00_swingFrameOffsets[obj->subtype]];
+                                  x00_swingScaleTable[SWING(part)->action][index + x00_swingFrameOffsets[obj->subtype]];
                 }
                 RotMatrix(rotation, &matrix);
                 if (!part->child) {
@@ -583,7 +583,7 @@ extern u8 g_MoveTableBounceA[];
 /* This address has a different function in x09. */
 extern void x00_SpawnTwoCounterSprites(s16 mode, s16 x, s16 y, s16 z);
 
-extern s8 x00_swayDivOffsets[], D_80137B74[], x00_swayPitchDivs[], D_80137B84[];
+extern s8 x00_swayDivOffsets[], x00_swayInitPitchDivs[], x00_swayPitchDivs[], x00_swayRollDivs[];
 
 typedef struct {
     s8 *pitchDiv, *rollDiv;
@@ -627,8 +627,8 @@ void x00_ChainSwing(Obj *obj) {
                 part->unkBA = 0;
                 *(u16 *)part->padBC = 128;
                 *(u16 *)&part->unkBE = 128;
-                SWAY(part)->pitchDiv = D_80137B74 + x00_swayDivOffsets[obj->subtype];
-                SWAY(part)->rollDiv = D_80137B74 + x00_swayDivOffsets[obj->subtype];
+                SWAY(part)->pitchDiv = x00_swayInitPitchDivs + x00_swayDivOffsets[obj->subtype];
+                SWAY(part)->rollDiv = x00_swayInitPitchDivs + x00_swayDivOffsets[obj->subtype];
                 SWAY(part)->pitchAmp = 0;
                 SWAY(part)->rollAmp = 0;
                 SWAY(part)->pitch = 0;
@@ -738,7 +738,7 @@ void x00_ChainSwing(Obj *obj) {
                     /* fall through */
                 case 1:
                     sway->pitchDiv = x00_swayPitchDivs + x00_swayDivOffsets[obj->subtype];
-                    sway->rollDiv = D_80137B84 + x00_swayDivOffsets[obj->subtype];
+                    sway->rollDiv = x00_swayRollDivs + x00_swayDivOffsets[obj->subtype];
                     obj->unkB8 = 9;
                     obj->unkBA = 9;
                     *(u16 *)obj->padBC = 128;
@@ -749,7 +749,7 @@ void x00_ChainSwing(Obj *obj) {
                     /* fall through */
                 case 2:
                     sway->pitchDiv = x00_swayPitchDivs + x00_swayDivOffsets[obj->subtype];
-                    sway->rollDiv = D_80137B84 + x00_swayDivOffsets[obj->subtype];
+                    sway->rollDiv = x00_swayRollDivs + x00_swayDivOffsets[obj->subtype];
                     obj->unkB8 = 17;
                     obj->unkBA = 9;
                     *(u16 *)obj->padBC = 128;
@@ -761,7 +761,7 @@ void x00_ChainSwing(Obj *obj) {
                     /* fall through */
                 case 4:
                     sway->pitchDiv = x00_swayPitchDivs + x00_swayDivOffsets[obj->subtype];
-                    sway->rollDiv = D_80137B84 + x00_swayDivOffsets[obj->subtype];
+                    sway->rollDiv = x00_swayRollDivs + x00_swayDivOffsets[obj->subtype];
                     obj->unkB8 = 9;
                     obj->unkBA = 9;
                     *(u16 *)obj->padBC = 32;
@@ -837,7 +837,7 @@ typedef struct {
 
 #define ANGLES(part) ((X00Angles *)&(part)->unkB8)
 
-extern s16 D_80137B8C[], D_80137B90[], D_80137BB0[], D_80137CFC[];
+extern s16 x00_tiltTableA[], x00_tiltTableB[], x00_tiltTableC[], x00_pitchAngleTable[];
 extern s16 D_80137C0C[][4], D_80137C4C[][4], D_80137C8C[][4];
 extern s16 D_80137CCC[][3], D_80137CCE[][3], D_80137CD0[][3];
 extern s16 D_80137D00[], D_80137D20[], D_80137D54[], D_80137D74[], D_80137DA8[], D_80137DC8[];
@@ -867,9 +867,9 @@ void x00_StartRotSeqContactTip(Obj *obj) {
             for (;;) {
                 part->animSelect = 0;
                 part->unkB6 = 0;
-                ANGLES(part)->pitch = D_80137CFC;
-                ANGLES(part)->yaw = D_80137CFC;
-                ANGLES(part)->roll = D_80137CFC;
+                ANGLES(part)->pitch = x00_pitchAngleTable;
+                ANGLES(part)->yaw = x00_pitchAngleTable;
+                ANGLES(part)->roll = x00_pitchAngleTable;
                 ANGLES(part)->pitchDiv = D_80137C0C[obj->subtype];
                 ANGLES(part)->yawDiv = D_80137C4C[obj->subtype];
                 ANGLES(part)->rollDiv = D_80137C8C[obj->subtype];
@@ -878,7 +878,7 @@ void x00_StartRotSeqContactTip(Obj *obj) {
                     part->boxW = 40;
                     part->boxHalfH = 15;
                     part->boxH = 30;
-                    ANGLES(part)->tilt = D_80137B8C;
+                    ANGLES(part)->tilt = x00_tiltTableA;
                     if (obj->subtype == 4) {
                         child = Actor_AllocEnemy();
                         if (child) {
@@ -896,7 +896,7 @@ void x00_StartRotSeqContactTip(Obj *obj) {
                     }
                 } else {
                     part->active = 2;
-                    ANGLES(part)->tilt = D_80137B8C;
+                    ANGLES(part)->tilt = x00_tiltTableA;
                 }
                 part = part->child;
                 if (!part) break;
@@ -970,21 +970,21 @@ void x00_StartRotSeqContactTip(Obj *obj) {
                 switch (obj->animSelect) {
                 case 1:
                     angles->pitch = D_80137D00;
-                    angles->tilt = D_80137B90;
+                    angles->tilt = x00_tiltTableB;
                     break;
                 case 2:
                     angles->yaw = D_80137D54;
                     angles->roll = D_80137DA8;
-                    angles->tilt = D_80137B90;
+                    angles->tilt = x00_tiltTableB;
                     break;
                 case 3:
                     angles->pitch = D_80137D20;
-                    angles->tilt = D_80137BB0;
+                    angles->tilt = x00_tiltTableC;
                     break;
                 case 4:
                     angles->yaw = D_80137D74;
                     angles->roll = D_80137DC8;
-                    angles->tilt = D_80137BB0;
+                    angles->tilt = x00_tiltTableC;
                     break;
                 }
             }

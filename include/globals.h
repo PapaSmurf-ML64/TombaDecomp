@@ -210,7 +210,7 @@ extern u8 D_8009C218;
 extern u8 D_8009C25C;
 extern u8 g_EvMonsterHunt, g_EvCantStopCrying, D_8009C24F, D_8009C253;
 extern u8 D_8009C25B, D_8009C292, D_8009C293, D_8009C305;
-extern u8 D_801249C8[]; /* x14 */
+extern u8 x14_areaMovieIds[]; /* x14 */
 extern volatile u16 g_PadHeldPrev;
 extern volatile u16 g_CardMenuCmd;
 extern u8 D_800B07D5;

@@ -48,7 +48,7 @@ typedef struct {
 } X02AnimSet;
 
 extern X02AnimSet x02_anims[];
-extern void **D_8011BA4C;
+extern void **x02_spriteAnimPtr;
 
 /* Select the subtype animation and set the layer for subtype 1. */
 void x02_SelectSubtypeAnimSetLayer(Obj *obj, s16 animation, s16 frame) {
@@ -57,7 +57,7 @@ void x02_SelectSubtypeAnimSetLayer(Obj *obj, s16 animation, s16 frame) {
         if ((u16)animation == 4) {
             /* Preserve the layer store before the animation lookup. */
             *(s16 *)((u8 *)obj + 0x1E) = 5;
-            obj->anim = D_8011BA4C[0];
+            obj->anim = x02_spriteAnimPtr[0];
             Anim_Step(obj, frame);
         } else {
             obj->tpage = 2;
@@ -75,7 +75,7 @@ typedef struct {
     void **anims;
 } X02Sprite;
 
-extern X02Sprite D_8011BA00[];
+extern X02Sprite x02_spriteDefs[];
 
 /* Choose the sprite animation from progress flags and track the camera. */
 void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
@@ -89,13 +89,13 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
         obj->drawMode = 7;
         obj->renderFlags = 1;
         obj->clut = GetClut(128, 511);
-        obj->tpage = D_8011BA00[obj->subtype].layer;
-        obj->model = sp_TexSlots[D_8011BA00[obj->subtype].texture];
+        obj->tpage = x02_spriteDefs[obj->subtype].layer;
+        obj->model = sp_TexSlots[x02_spriteDefs[obj->subtype].texture];
         if (obj->subtype == 1) {
             if (!g_EvSevenFriends) {
                 /* Preserve the layer store before the animation lookup. */
                 *(s16 *)((u8 *)obj + 0x1E) = 5;
-                obj->anim = D_8011BA4C[0];
+                obj->anim = x02_spriteAnimPtr[0];
                 Anim_Step(obj, 0);
             } else if (g_EvSevenFriends == 0xFF) {
                 obj->tpage = 2;

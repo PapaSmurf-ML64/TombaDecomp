@@ -485,7 +485,7 @@ void x01_SetSubtypeAnimCollBounds(u8 *obj) {
 }
 
 extern u8 D_80011F90[][4];
-extern void *D_8013DA80, *D_8013DA84;
+extern void *D_8013DA80, *x01_propAnimC;
 
 /* Attach to the player at the offset of its current animation frame; release on the listed events. */
 void x01_AttachPlayerOffsetAnimFrame(Obj *obj) {
@@ -523,7 +523,7 @@ void x01_AttachPlayerOffsetAnimFrame(Obj *obj) {
             break;
         }
         if (D_8009C215 == 1) {
-            obj->anim = D_8013DA84;
+            obj->anim = x01_propAnimC;
         } else {
             obj->anim = D_8013DA80;
         }
@@ -678,7 +678,7 @@ void x01_MovePlayerTargetSpinSpawn(Obj *obj) {
         }
         obj->rot = angle & 255;
         if (--obj->timer <= 0) {
-            obj->anim = D_8013DA84;
+            obj->anim = x01_propAnimC;
             Anim_ReloadCountdown(obj);
             obj->timer = 80;
             other = Actor_AllocEnemy();
@@ -793,7 +793,7 @@ void x01_InitSubtypeSpriteRunRelease(Obj *obj) {
     }
 }
 
-extern void *D_8013D944[];
+extern void *x01_subtypeAnims[];
 extern struct SpawnDesc D_8013BA98;
 void x01_SpawnUp32ObjsIn(s16 x, s16 y, s16 z);
 
@@ -809,7 +809,7 @@ void x01_SpawnBurstObjPosBlink(Obj *obj) {
         obj->tpage = 11;
         obj->renderFlags = 0;
         obj->model = sp_StageSpriteModels[0];
-        obj->anim = D_8013D944[obj->subtype];
+        obj->anim = x01_subtypeAnims[obj->subtype];
         obj->boxHalfW = 16;
         obj->boxW = 28;
         obj->boxHalfH = 14;

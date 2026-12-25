@@ -915,7 +915,7 @@ void dspsub_DrawDigits(u8 *ctx, s16 x, s16 y) {
 
 extern void *dspsub_textFrameViews[];
 extern DPosition D_8010841C[], D_80108464[], D_80108494[], D_801084C4[];
-extern s16 D_801084D4[][12];
+extern s16 dspsub_menuIconFrames[][12];
 
 /* Draw menu frames. The caller must supply mode 0 through 3 or 7. */
 void dspsub_DrawMenuFrames(D3Ctx *ctx) {
@@ -941,7 +941,7 @@ void dspsub_DrawMenuFrames(D3Ctx *ctx) {
         dspsub_textDrawCtx.y = p->y;
         dspsub_textDrawCtx.page = ctx->unk10 + p->page;
         dspsub_textDrawCtx.clut = 0x7C15;
-        frame = D_801084D4[ctx->cursorCol][p->index];
+        frame = dspsub_menuIconFrames[ctx->cursorCol][p->index];
         if (frame != -1) {
             dspsub_textDrawCtx.frame = ((void **)ctx->handlers[4])[frame];
             dspsub_DrawFrameSprites(1);
@@ -968,7 +968,7 @@ void dspsub_DrawMenuFrames(D3Ctx *ctx) {
         dspsub_textDrawCtx.x = p->x;
         dspsub_textDrawCtx.y = p->y;
         dspsub_textDrawCtx.page = ctx->unk10 + p->page;
-        frame = D_801084D4[ctx->cursorCol][p->index];
+        frame = dspsub_menuIconFrames[ctx->cursorCol][p->index];
         if (frame != -1) {
             if (p->index < 4) {
                 if (p->index == ctx->cursorRow) {
@@ -1014,7 +1014,7 @@ void dspsub_DrawMenuFrames(D3Ctx *ctx) {
 }
 
 extern void *dspsub_textDrawStream; /* dspsub_textDrawCtx.entry, stored independently of the font. */
-extern DPosition D_801075A8[];
+extern DPosition dspsub_eventListPos[];
 extern u8 dspsub_itemGridSlots[];
 extern void *dspsub_eventNameTable[], *dspsub_unknownEventName;
 
@@ -1023,7 +1023,7 @@ extern void *dspsub_textDrawFont;
 
 /* Draw icons for fully marked entries with the palette selected by item index. */
 void dspsub_DrawCompletedIcons(D3Ctx *ctx) {
-    DPosition *p = D_801075A8;
+    DPosition *p = dspsub_eventListPos;
     s16 index;
 
     for (; p->x != -1; p++) {
@@ -1062,7 +1062,7 @@ void dspsub_DrawCompletedIcons(D3Ctx *ctx) {
 
 /* Draw a page of entries and highlight the selected row with a green tile. */
 void dspsub_DrawEntryPage(D3Ctx *ctx) {
-    DPosition *p = D_801075A8;
+    DPosition *p = dspsub_eventListPos;
     STile *tile = SCR;
     STile *prim;
     s16 index;
@@ -1229,7 +1229,7 @@ void dspsub_CountEntries(D3Ctx *ctx) {
     }
 }
 
-extern DPosition D_801075F0[];
+extern DPosition dspsub_itemListPos[];
 extern u8 dspsub_itemNameIndices[], dspsub_itemIconCluts[];
 extern void *dspsub_itemNameTable[];
 
@@ -1237,7 +1237,7 @@ void dspsub_DrawItemIcon(s32 item, s32 selected, s32 marked, s32 row);
 
 /* Draw item icons with the selected slot and item-specific marker flags. */
 void dspsub_DrawItemIconPage(D3Ctx *ctx) {
-    DPosition *p = D_801075F0;
+    DPosition *p = dspsub_itemListPos;
     s16 index;
     s32 selected, marked;
 
@@ -1378,7 +1378,7 @@ void dspsub_DrawItemIconPage(D3Ctx *ctx) {
 /* Draw item names and append counts for entries whose high flag is set. */
 void dspsub_DrawItemNames(D3Ctx *ctx) {
     /* Bind the record pointer so GCC does not split the sentinel and position reads across two registers. */
-    register DPosition *p __asm__("s3") = D_801075F0;
+    register DPosition *p __asm__("s3") = dspsub_itemListPos;
     s32 index, count;
 
     for (; p->x != -1; p++) {
@@ -3410,11 +3410,11 @@ extern u16 D_80109490; /* text.y */
 extern u16 D_80109492; /* text.width */
 extern u16 D_80109494; /* text.height */
 extern u16 D_80109496; /* text.unkC6 */
-extern u16 D_80109498; /* text.index */
+extern u16 dspsub_textMsgIndex; /* text.index */
 extern u16 D_8010949A; /* text.list */
 extern u16 D_8010949C; /* text.unkCC */
 extern u16 D_8010949E; /* text.cursorX */
-extern u16 D_801094A0; /* text.cursorY */
+extern u16 dspsub_textCursorY; /* text.cursorY */
 extern u16 D_801094A2; /* text.unkD2 */
 
 /* Reserve a menu text list and resolve the first command in the selected bank. */
@@ -3453,9 +3453,9 @@ void *dspsub_ReserveMenuTextList(s32 group, s32 message, s32 bank) {
             D_8010949C = 1;
             D_8010949E = 8;
 #ifdef VERSION_JP
-            D_801094A0 = 8;
+            dspsub_textCursorY = 8;
 #else
-            D_801094A0 = 6;
+            dspsub_textCursorY = 6;
 #endif
             D_801094A2 = 0xFFFF;
             D_801093F0 = 1;
@@ -3464,8 +3464,8 @@ void *dspsub_ReserveMenuTextList(s32 group, s32 message, s32 bank) {
             /* The command lookup reloads the bank after writing the index. */
             base = (u8 *)*(volatile s32 *)&sp_TextResTable[bank];
             groupOffset = group * 2 + 16;
-            D_80109498 = *(u16 *)(base + groupOffset) + message;
-            offset = D_80109498 * 2;
+            dspsub_textMsgIndex = *(u16 *)(base + groupOffset) + message;
+            offset = dspsub_textMsgIndex * 2;
             base = (u8 *)*(volatile s32 *)&sp_TextResTable[bank];
             base += *(u16 *)(base + 8);
             base += *(u16 *)(base + offset);
@@ -3691,16 +3691,16 @@ typedef struct { u16 x, y, pad4[4]; } DspAreaView;
 
 extern SViewCam dspsub_savedViewCam;
 extern Obj dspsub_mapMarkerObj, dspsub_mapCursorObj, dspsub_mapBgObj;
-extern u8 D_80110120[][0xD4];
+extern u8 dspsub_mapBorderObjs[][0xD4];
 extern void *D_800FDD88[];
-extern s16 D_80109220[][2];
+extern s16 dspsub_mapBorderCoords[][2];
 extern DspAreaPoint *D_800FC494[];
 extern DspAreaView dspsub_areaViews[];
 extern DspAreaLink dspsub_areaLinks[];
 extern DspAreaPoint dspsub_mapNodeCoords[];
 extern u8 *dspsub_mapRoutes[];
 extern s32 sp_MenuAnimData[];
-extern s16 D_801102CC, D_801102D4, D_801102D8, D_801102DC, D_801102E0, D_801102E4;
+extern s16 dspsub_mapViewAngle, dspsub_mapViewZoom, dspsub_mapViewTilt, dspsub_mapPanOffsetX, dspsub_mapPanOffsetY, dspsub_mapPanOffsetZ;
 /* Text window state at 0x801102F4. */
 typedef struct DText {
     s32 mode;   /* 0x801102F4 */
@@ -4013,7 +4013,7 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
         dspsub_mapCursorObj.animSelect = 0;
         dspsub_PopulateMapObjects();
         for (i = 0, j = 0; j < 2; i++, j++) {
-            obj = (Obj *)D_80110120[i];
+            obj = (Obj *)dspsub_mapBorderObjs[i];
             obj->tpage = 1;
             obj->renderFlags = 1;
             obj->dirFlags = 1;
@@ -4025,20 +4025,20 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
             obj->model = sp_UiSpriteModels[0];
             obj->depth = depth;
             obj->drawMode = 1;
-            obj->x.w = D_80109220[i][0] << 16;
-            obj->y.w = D_80109220[i][1] << 16;
+            obj->x.w = dspsub_mapBorderCoords[i][0] << 16;
+            obj->y.w = dspsub_mapBorderCoords[i][1] << 16;
             obj->z.w = 0;
             *(DspPosition *)&obj->originX = *(DspPosition *)&obj->x;
         }
 #ifdef VERSION_JP
         dspsub_warpDestArea = 1000;
-        D_801102DC = 0;
-        D_801102E0 = 0;
-        D_801102E4 = 0;
-        D_801102CC = 0;
+        dspsub_mapPanOffsetX = 0;
+        dspsub_mapPanOffsetY = 0;
+        dspsub_mapPanOffsetZ = 0;
+        dspsub_mapViewAngle = 0;
         dspsub_warpDestStage = 0;
-        D_801102D4 = 0x30E;
-        D_801102D8 = 100;
+        dspsub_mapViewZoom = 0x30E;
+        dspsub_mapViewTilt = 100;
         dspsub_mapCursorX = dspsub_areaViews[g_Stage].x;
         dspsub_mapCursorY = dspsub_areaViews[g_Stage].y;
         ctx->pad0[1]++;
@@ -4123,12 +4123,12 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
         break;
 #else
         ctx->cursorRow = 7;
-        D_801102DC = 0;
-        D_801102E0 = 0;
-        D_801102E4 = 0;
-        D_801102CC = 0;
-        D_801102D4 = 0x30E;
-        D_801102D8 = 100;
+        dspsub_mapPanOffsetX = 0;
+        dspsub_mapPanOffsetY = 0;
+        dspsub_mapPanOffsetZ = 0;
+        dspsub_mapViewAngle = 0;
+        dspsub_mapViewZoom = 0x30E;
+        dspsub_mapViewTilt = 100;
         /* Read the stage through the struct so the load stays after the ctx store. */
         dspsub_mapCursorX = dspsub_areaViews[g_GameState.stage].x;
         dspsub_mapCursorY = dspsub_areaViews[g_GameState.stage].y;
@@ -4643,9 +4643,9 @@ s32 dspsub_CountUnlockedMapNodes(void) {
 /* Read the marker link fields and the object list fields separately so
  * the compiler does not keep the object bases live across calls. */
 extern u16 dspsub_pendingMsgStage, dspsub_pendingMsgArea, dspsub_pendingMsgFlag;
-extern u8 D_8010973A[];
-extern u8 D_8010972A[];
-extern DPosition D_801083FC[], D_801083D8[], D_801083A0[];
+extern u8 dspsub_mapObjDepths[];
+extern u8 dspsub_mapObjDrawModes[];
+extern DPosition dspsub_labelTextPos[], dspsub_labelIconPos[], dspsub_subAreaIconPos[];
 extern DPosition dspsub_mapMarkerPosA[], dspsub_mapMarkerPosB[], dspsub_mapMarkerPosC[];
 #ifdef VERSION_JP
 extern DPosition D_8010941C[], D_80109434[], dspsub_msgTriggerPos[];
@@ -4659,7 +4659,7 @@ extern void *dspsub_msgTriggerPos[], **dspsub_areaMsgStreams[], **dspsub_stageAr
 extern void *dspsub_stageMsgByArea[];
 #endif
 #endif
-extern u8 D_801083F8[];
+extern u8 dspsub_labelFontIdx[];
 
 void dspsub_DrawMapRoutes(void);
 void dspsub_OpenStageMessage(D3Ctx *ctx, s32 index, s32 unused);
@@ -4727,7 +4727,7 @@ void dspsub_DrawScreen(void) {
         dspsub_DrawSlotPercent(ctx, 1);
         dspsub_DrawSlotPercent(ctx, 2);
         dspsub_DrawMenuEntries(ctx);
-        for (label = D_801083FC; label->x != -1; label++) {
+        for (label = dspsub_labelTextPos; label->x != -1; label++) {
             dspsub_textDrawCtx.x = label->x;
             dspsub_textDrawY = *(u16 *)&label->y;
             dspsub_textDrawPage = *(u16 *)&ctx->unk10 + *(u16 *)&label->page;
@@ -4739,10 +4739,10 @@ void dspsub_DrawScreen(void) {
         {
             s32 idx = g_GameState.unk979;
             dspsub_textDrawCtx.y = 184;
-            icon = &D_801083D8[idx];
+            icon = &dspsub_labelIconPos[idx];
             dspsub_textDrawPage = *(u16 *)&ctx->unk10 + *(u16 *)&icon->page;
             dspsub_textDrawClut = 0x7892;
-            dspsub_textDrawFont = ((void **)ctx->handlers[3])[D_801083F8[idx]];
+            dspsub_textDrawFont = ((void **)ctx->handlers[3])[dspsub_labelFontIdx[idx]];
         }
         dspsub_DrawFrameSprites(1);
         dspsub_textWindowState.x = icon->x;
@@ -4801,7 +4801,7 @@ void dspsub_DrawScreen(void) {
         }
         {
             DPosition *p2;
-            for (p2 = D_801083A0; p2->x != -1; p2++) {
+            for (p2 = dspsub_subAreaIconPos; p2->x != -1; p2++) {
                 dspsub_textDrawCtx.x = p2->x;
                 dspsub_textDrawY = *(u16 *)&p2->y;
                 dspsub_textDrawPage = *(u16 *)&ctx->unk10 + *(u16 *)&p2->page;
@@ -5037,8 +5037,8 @@ void dspsub_DrawScreen(void) {
             i = 0;
             RotMatrixX(dspsub_mapCursorX, &sp_ViewCam);
             sp_ViewCam.mat.t[0] = 0;
-            sp_ViewCam.mat.t[1] = D_801102D4;
-            sp_ViewCam.mat.t[2] = D_801102D8 + 1000;
+            sp_ViewCam.mat.t[1] = dspsub_mapViewZoom;
+            sp_ViewCam.mat.t[2] = dspsub_mapViewTilt + 1000;
             sp_GteVecIn.x = 0;
             sp_GteVecIn.y = 0;
             sp_GteVecIn.z = 0;
@@ -5051,7 +5051,7 @@ void dspsub_DrawScreen(void) {
             dspsub_mapCursorObj.z.h.i = 0;
             Render_DrawModelParityRot((u8 *)&dspsub_mapCursorObj);
             for (; i < 2; i++) {
-                Render_DrawScreenSpaceParts((Obj *)D_80110120[i]);
+                Render_DrawScreenSpaceParts((Obj *)dspsub_mapBorderObjs[i]);
             }
             i = 0;
             Render_DrawBillboardParts(&dspsub_mapBgObj);
@@ -5061,8 +5061,8 @@ void dspsub_DrawScreen(void) {
                 s32 sine = rsin(dspsub_mapCursorX - 426);
                 /* Keep the list base in a0 until the final address addition. */
                 register u8 *base __asm__("$4") = (u8 *)dspsub_mapObjs;
-                sp_DrawScale = 4096 + (sine - *(s16 *)&D_8010973A[offset]) * 3;
-                D_8010972A[offset] = 0;
+                sp_DrawScale = 4096 + (sine - *(s16 *)&dspsub_mapObjDepths[offset]) * 3;
+                dspsub_mapObjDrawModes[offset] = 0;
                 Render_DrawScaledBillboardParts((Obj *)(offset + base));
             }
             dspsub_DrawMapRoutes();
@@ -5163,7 +5163,7 @@ void dspsub_DrawScreen(void) {
         dspsub_DrawMenuEntries(ctx);
         /* The text object overlaps the draw fields. Using the text view
          * for the font and palette lets the loop share their base. */
-        for (label = D_801083FC; label->x != -1; label++) {
+        for (label = dspsub_labelTextPos; label->x != -1; label++) {
             dspsub_textDrawCtx.x = label->x;
             dspsub_textDrawY = *(u16 *)&label->y;
             dspsub_textDrawPage = *(u16 *)&ctx->unk10 + *(u16 *)&label->page;
@@ -5183,10 +5183,10 @@ void dspsub_DrawScreen(void) {
 #else
         dspsub_textDrawY = 86;
 #endif
-        icon = &D_801083D8[g_MushroomEffect];
+        icon = &dspsub_labelIconPos[g_MushroomEffect];
         dspsub_textDrawPage = *(u16 *)&ctx->unk10 + *(u16 *)&icon->page;
         dspsub_textDrawClut = 0x7892;
-        dspsub_textDrawFont = ((void **)ctx->handlers[3])[D_801083F8[g_MushroomEffect]];
+        dspsub_textDrawFont = ((void **)ctx->handlers[3])[dspsub_labelFontIdx[g_MushroomEffect]];
         dspsub_DrawFrameSprites(1);
         dspsub_textWindowState.x = icon->x;
         dspsub_textDrawY = *(u16 *)&icon->y;
@@ -5245,7 +5245,7 @@ void dspsub_DrawScreen(void) {
         dspsub_DrawGlyphStream(5, 0);
 #endif
 #endif
-        for (p = D_801083A0; p->x != -1; p++) {
+        for (p = dspsub_subAreaIconPos; p->x != -1; p++) {
             dspsub_textDrawCtx.x = p->x;
             dspsub_textDrawY = *(u16 *)&p->y;
             dspsub_textDrawPage = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
@@ -5385,8 +5385,8 @@ void dspsub_DrawScreen(void) {
             i = 0;
             RotMatrixX(dspsub_mapCursorX, &sp_ViewCam);
             sp_ViewCam.mat.t[0] = 0;
-            sp_ViewCam.mat.t[1] = D_801102D4;
-            sp_ViewCam.mat.t[2] = D_801102D8 + 1000;
+            sp_ViewCam.mat.t[1] = dspsub_mapViewZoom;
+            sp_ViewCam.mat.t[2] = dspsub_mapViewTilt + 1000;
             sp_GteVecIn.x = 0;
             sp_GteVecIn.y = 0;
             sp_GteVecIn.z = 0;
@@ -5405,8 +5405,8 @@ void dspsub_DrawScreen(void) {
                 s32 sine = rsin(dspsub_mapCursorX - 426);
                 /* Keep the list base in a0 until the final address addition. */
                 register u8 *base __asm__("$4") = (u8 *)dspsub_mapObjs;
-                sp_DrawScale = 4096 + (sine - *(s16 *)&D_8010973A[offset]) * 3;
-                D_8010972A[offset] = 0;
+                sp_DrawScale = 4096 + (sine - *(s16 *)&dspsub_mapObjDepths[offset]) * 3;
+                dspsub_mapObjDrawModes[offset] = 0;
                 Render_DrawScaledBillboardParts((Obj *)(offset + base));
             }
             dspsub_DrawMapRoutes();
@@ -5644,7 +5644,7 @@ void dspsub_OpenStageMessage(D3Ctx *ctx, s32 index, s32 unused) {
 #endif
 }
 
-extern void **D_801082E0;
+extern void **dspsub_mapModePtr;
 
 /* Select the indexed message and open its text window. */
 void dspsub_OpenIndexedMessage(D3Ctx *ctx, s32 category, s32 index) {
@@ -5668,7 +5668,7 @@ void dspsub_OpenIndexedMessage(D3Ctx *ctx, s32 category, s32 index) {
     mode = dspsub_textWindowState.mode;
     if (mode == 0xC) {
         /* Reuse the mode temporary for the alternate table address. */
-        mode = (u32)D_801082E0;
+        mode = (u32)dspsub_mapModePtr;
         dspsub_textWindowState.msg = ((void **)mode)[2];
     }
     y = ctx->unk10;
@@ -5695,7 +5695,7 @@ void dspsub_OpenIndexedMessage(D3Ctx *ctx, s32 category, s32 index) {
     mode = dspsub_textWindowState.mode;
     if (mode == 0xC) {
         /* Reuse the mode temporary for the alternate table address. */
-        mode = (u32)D_801082E0;
+        mode = (u32)dspsub_mapModePtr;
         dspsub_textWindowState.msg = ((void **)mode)[2];
     }
     y = ctx->unk10;

@@ -377,7 +377,7 @@ void x03_SetUpUpdateSpriteEvent(Obj *obj) {
     }
 }
 
-extern void *D_80138238[];
+extern void *x03_variantAnims[];
 
 /* Animate the sprite or pulse its scale and height on independent timers. */
 void x03_AnimSpritePulseScaleHeight(Obj *obj) {
@@ -388,7 +388,7 @@ void x03_AnimSpritePulseScaleHeight(Obj *obj) {
         obj->tpage = 13;
         obj->renderFlags = 128;
         obj->model = sp_StageSpriteModels[0];
-        obj->anim = D_80138238[obj->variant];
+        obj->anim = x03_variantAnims[obj->variant];
         Anim_ReloadCountdown(obj);
         obj->scale = 0x2000;
         break;
@@ -414,7 +414,7 @@ void x03_AnimSpritePulseScaleHeight(Obj *obj) {
             obj->scale = 0x1800;
         }
         obj->model = sp_StageSpriteModels[0];
-        obj->anim = D_80138238[obj->variant];
+        obj->anim = x03_variantAnims[obj->variant];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -616,7 +616,7 @@ void x03_RotLinkParentAddSmaller(Obj *obj) {
     Obj_DispatchIfVisible(obj);
 }
 
-extern s16 D_80134C00[], D_80134C20[], D_80134CC8[], D_80134CE8[];
+extern s16 x03_rollAnglesA[], x03_rollAnglesB[], D_80134CC8[], D_80134CE8[];
 extern s16 D_80134D1C[], D_80134D3C[], D_80134D70[], D_80134D90[];
 extern s16 D_80134C94[][3], D_80134C96[][3], D_80134C98[][3];
 
@@ -690,21 +690,21 @@ void x03_PickMotionLastLinksContacts(Obj *obj) {
             switch (obj->animSelect) {
             case 1:
                 angles->x = D_80134CC8;
-                angles->roll = D_80134C00;
+                angles->roll = x03_rollAnglesA;
                 break;
             case 2:
                 angles->y = D_80134D1C;
                 angles->z = D_80134D70;
-                angles->roll = D_80134C00;
+                angles->roll = x03_rollAnglesA;
                 break;
             case 3:
                 angles->x = D_80134CE8;
-                angles->roll = D_80134C20;
+                angles->roll = x03_rollAnglesB;
                 break;
             case 4:
                 angles->y = D_80134D3C;
                 angles->z = D_80134D90;
-                angles->roll = D_80134C20;
+                angles->roll = x03_rollAnglesB;
                 break;
             }
         }

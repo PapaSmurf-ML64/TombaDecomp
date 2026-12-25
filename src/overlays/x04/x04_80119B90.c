@@ -2,7 +2,7 @@
 
 
 extern Pair16 g_MoveTableBounceA[];
-extern void *D_80134024[];
+extern void *x04_stateAnims[];
 
 /* Move the effect through three rising phases, resetting its scale at each transition. */
 void x04_MoveEffectThreeRisingPhases(Obj *obj) {
@@ -27,7 +27,7 @@ void x04_MoveEffectThreeRisingPhases(Obj *obj) {
         break;
     case 2:
         obj->substate++;
-        obj->anim = D_80134024[1];
+        obj->anim = x04_stateAnims[1];
         obj->scale = 0x1000;
         obj->timer = 64;
         /* fall through */
@@ -46,7 +46,7 @@ void x04_MoveEffectThreeRisingPhases(Obj *obj) {
     case 4:
         obj->moveTable = g_MoveTableBounceB;
         obj->substate++;
-        obj->anim = D_80134024[2];
+        obj->anim = x04_stateAnims[2];
         obj->scale = 0x1000;
         obj->timer = 160;
         /* fall through */
@@ -84,7 +84,7 @@ void x04_SpawnRisingEffect64Ticks(Obj *obj) {
                     effect->tpage = 8;
                     effect->renderFlags = 0x80;
                     model = sp_StageSpriteModels[0];
-                    animation = D_80134024[0];
+                    animation = x04_stateAnims[0];
                     effect->drawMode = 1;
                     effect->model = model;
                     effect->anim = animation;
@@ -1947,7 +1947,7 @@ void x04_ShakeObjFallsRetryHigh(Obj *obj) {
     }
 }
 
-extern u32 *D_8013A44C;
+extern u32 *x04_propAnimA;
 s16 Coll_ProbeSideB(u8 *, s16, s16);
 
 /* Spin and accelerate a dropped object until ground contact. */
@@ -1960,7 +1960,7 @@ void x04_SpinAccelDroppedObjGround(Obj *obj) {
             obj->velY2 = -512;
         }
         *(u8 **)((u8 *)obj + 0x28) = g_MoveTableBounceK;
-        obj->anim = D_8013A44C;
+        obj->anim = x04_propAnimA;
         Anim_ReloadCountdown(obj);
         obj->substate++;
         /* fall through */
@@ -2014,7 +2014,7 @@ void x04_InitContainerUpdateFallMark(Obj *obj) {
         *(s32 *)((u8 *)obj + 0x8C) = 0;
         obj->unkA5 = 1;
         *(s32 *)((u8 *)obj + 0x3C) = value;
-        obj->anim = D_8013A44C;
+        obj->anim = x04_propAnimA;
         Anim_ReloadCountdown(obj);
         break;
     case 1:

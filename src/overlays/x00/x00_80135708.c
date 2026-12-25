@@ -10,7 +10,7 @@ extern u16 sp_BtnCancel;
 #endif
 extern u8 D_8009C371, D_800A5402;
 extern s16 D_800A5418, D_800A541A;
-extern void *D_8013A478, *D_8013A47C, *x00_npcAnimC, *D_8013A484, *D_8013A488, *D_8013A490;
+extern void *x00_npcAnimE, *D_8013A47C, *x00_npcAnimC, *D_8013A484, *D_8013A488, *D_8013A490;
 extern struct SpawnDesc D_80138A08;
 
 void common_SpawnStageEffect(s32, s16, s16, s16);
@@ -155,7 +155,7 @@ void x00_CoordPlayerMoveDialogLinked(Obj *obj) {
             g_AbilityFlags |= 40;
             g_PlayerParent->state = 3;
             obj->clut = 2;
-            actor->anim = D_8013A478;
+            actor->anim = x00_npcAnimE;
             Anim_ReloadCountdown(actor);
             *message = 3;
             obj->state = 3;
@@ -643,7 +643,7 @@ s16 x00_CountAvailableEventTriggersRemember(Obj *obj) {
 }
 
 extern struct SpawnDesc D_80138A0E;
-extern void *x00_npcAnimA, *D_80139F60, *D_80139F68, *D_80139F6C, *x00_npcAnimB;
+extern void *x00_npcAnimA, *x00_npcAnimD, *D_80139F68, *D_80139F6C, *x00_npcAnimB;
 
 /* Run the type-0x15 event, including the progress-dependent dialogue and actor animations. */
 void x00_RunApproachEnemyDialog(Obj *obj) {
@@ -710,7 +710,7 @@ void x00_RunApproachEnemyDialog(Obj *obj) {
             break;
         case 1:
             g_PlayerParent->state = 3;
-            actor->anim = D_80139F60;
+            actor->anim = x00_npcAnimD;
             Anim_ReloadCountdown(actor);
             actor->active = 1;
             actor->state = 1;

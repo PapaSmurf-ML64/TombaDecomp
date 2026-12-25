@@ -917,7 +917,7 @@ typedef struct {
 
 extern void *dspsub3_textFrameViews[];
 extern D3Position D_800FF0A8[], D_800FF0F0[], D_800FF120[], D_800FF150[];
-extern s16 D_800FF160[][12];
+extern s16 dspsub3_menuIconFrames[][12];
 
 /* Draw menu frames. The caller must supply mode 0 through 3 or 7.
    The main dispatcher selects this overlay for mode 7. */
@@ -944,7 +944,7 @@ void dspsub3_DrawMenuFrames(D3Ctx *ctx) {
         dspsub3_textDrawCtx.y = p->y;
         dspsub3_textDrawCtx.page = ctx->unk10 + p->page;
         dspsub3_textDrawCtx.clut = 0x7C15;
-        frame = D_800FF160[ctx->cursorCol][p->index];
+        frame = dspsub3_menuIconFrames[ctx->cursorCol][p->index];
         if (frame != -1) {
             dspsub3_textDrawCtx.frame = ((void **)ctx->handlers[4])[frame];
             dspsub3_DrawFrameSprites(1);
@@ -971,7 +971,7 @@ void dspsub3_DrawMenuFrames(D3Ctx *ctx) {
         dspsub3_textDrawCtx.x = p->x;
         dspsub3_textDrawCtx.y = p->y;
         dspsub3_textDrawCtx.page = ctx->unk10 + p->page;
-        frame = D_800FF160[ctx->cursorCol][p->index];
+        frame = dspsub3_menuIconFrames[ctx->cursorCol][p->index];
         if (frame != -1) {
             if (p->index < 4) {
                 if (p->index == ctx->cursorRow) {
@@ -1016,12 +1016,12 @@ void dspsub3_DrawMenuFrames(D3Ctx *ctx) {
     }
 }
 
-extern D3Position D_800FE234[];
+extern D3Position dspsub3_eventListPos[];
 extern u8 dspsub3_itemGridSlots[];
 
 /* Draw icons for completed entries with their individual palettes. */
 void dspsub3_DrawCompletedIcons(D3Ctx *ctx) {
-    D3Position *p = D_800FE234;
+    D3Position *p = dspsub3_eventListPos;
     s32 index;
     s16 frame;
 
@@ -1083,7 +1083,7 @@ extern void *dspsub3_eventNameTable[], *dspsub3_unknownEventName;
 
 /* Draw a page of entries and highlight the selected row with a green tile. */
 void dspsub3_DrawEntryPage(D3Ctx *ctx) {
-    D3Position *p = D_800FE234;
+    D3Position *p = dspsub3_eventListPos;
     STile *tile = SCR;
     STile *prim;
     s16 index;
@@ -1246,13 +1246,13 @@ void dspsub3_CountEntries(D3Ctx *ctx) {
     }
 }
 
-extern D3Position D_800FE27C[];
+extern D3Position dspsub3_itemListPos[];
 extern u8 dspsub3_itemNameIndices[], dspsub3_itemIconCluts[];
 void dspsub3_DrawItemIcon(s32 item, s32 selected, s32 marked, s32 row);
 
 /* Draw the current page of item icons and mark active items. */
 void dspsub3_DrawItemIconPage(D3Ctx *ctx) {
-    D3Position *p = D_800FE27C;
+    D3Position *p = dspsub3_itemListPos;
     s16 index;
     s32 selected, marked;
 
@@ -1389,7 +1389,7 @@ extern void *dspsub3_itemNameTable[];
 /* Draw item names and append counts for entries whose high flag is set. */
 void dspsub3_DrawItemNames(D3Ctx *ctx) {
     /* Keep a single record pointer for the sentinel, position and index. */
-    register D3Position *p __asm__("s3") = D_800FE27C;
+    register D3Position *p __asm__("s3") = dspsub3_itemListPos;
     s32 index, count;
 
     for (; p->x != -1; p++) {
@@ -1684,9 +1684,9 @@ typedef struct {
     s16 arg1, arg2;
 } D3ItemTest;
 
-extern u8 D_800FFAE4[], D_800F49F0[];
-extern D3ItemTest *D_800F5800[];
-extern s32 (*D_800F58B8[])(s32, s32, s32);
+extern u8 D_800FFAE4[], dspsub3_itemTestIndex[];
+extern D3ItemTest *dspsub3_itemTestLists[];
+extern s32 (*dspsub3_itemTestFuncs[])(s32, s32, s32);
 
 /* Draw an item icon, optional marker and the selection highlight. */
 void dspsub3_DrawItemIcon(s32 item, s32 selected, s32 marked, s32 row) {
@@ -1757,9 +1757,9 @@ void dspsub3_DrawItemIcon(s32 item, s32 selected, s32 marked, s32 row) {
         tile->g0 = 255;
         tile->b0 = 0;
         if (!row) {
-            test = start = D_800F5800[D_800F49F0[item]];
+            test = start = dspsub3_itemTestLists[dspsub3_itemTestIndex[item]];
             for (;;) {
-                active = D_800F58B8[test->test](test->value, test->arg1, test->arg2);
+                active = dspsub3_itemTestFuncs[test->test](test->value, test->arg1, test->arg2);
                 if (test->next == -1) {
                     break;
                 }
@@ -2610,9 +2610,9 @@ s32 dspsub3_InventoryUpdate(D3Ctx *ctx) {
 #endif
             if (ctx->cursorRow == 0) {
                 dspsub3_selectedItemId = dspsub3_menuItemList[ctx->unk1E];
-                test = start = D_800F5800[D_800F49F0[dspsub3_selectedItemId]];
+                test = start = dspsub3_itemTestLists[dspsub3_itemTestIndex[dspsub3_selectedItemId]];
                 for (;;) {
-                    active = D_800F58B8[test->test](test->value, test->arg1, test->arg2);
+                    active = dspsub3_itemTestFuncs[test->test](test->value, test->arg1, test->arg2);
                     if (test->next == -1) {
                         break;
                     }
@@ -2937,11 +2937,11 @@ extern u16 D_800FFE48; /* text.y */
 extern u16 D_800FFE4A; /* text.width */
 extern u16 D_800FFE4C; /* text.height */
 extern u16 D_800FFE4E; /* text.unkC6 */
-extern u16 D_800FFE50; /* text.index */
+extern u16 dspsub3_textMsgIndex; /* text.index */
 extern u16 D_800FFE52; /* text.list */
 extern u16 D_800FFE54; /* text.unkCC */
 extern u16 D_800FFE56; /* text.cursorX */
-extern u16 D_800FFE58; /* text.cursorY */
+extern u16 dspsub3_textCursorY; /* text.cursorY */
 extern u16 D_800FFE5A; /* text.unkD2 */
 
 /* Reserve a menu text list and resolve the first command in the selected bank. */
@@ -2981,9 +2981,9 @@ void *dspsub3_ReserveMenuTextList(s32 group, s32 message, s32 bank) {
             D_800FFE54 = 1;
             D_800FFE56 = 8;
 #ifdef VERSION_JP
-            D_800FFE58 = 8;
+            dspsub3_textCursorY = 8;
 #else
-            D_800FFE58 = 6;
+            dspsub3_textCursorY = 6;
 #endif
             D_800FFE5A = 0xFFFF;
             D_800FFDA8 = 1;
@@ -2992,8 +2992,8 @@ void *dspsub3_ReserveMenuTextList(s32 group, s32 message, s32 bank) {
             /* The command lookup reloads the bank after writing the index. */
             base = (u8 *)*(volatile s32 *)&sp_TextResTable[bank];
             groupOffset = group * 2 + 16;
-            D_800FFE50 = *(u16 *)(base + groupOffset) + message;
-            offset = D_800FFE50 * 2;
+            dspsub3_textMsgIndex = *(u16 *)(base + groupOffset) + message;
+            offset = dspsub3_textMsgIndex * 2;
             base = (u8 *)*(volatile s32 *)&sp_TextResTable[bank];
             base += *(u16 *)(base + 8);
             offset = *(u16 *)(base + offset);
@@ -3259,7 +3259,7 @@ s32 dspsub3_MenuUpdate(s32 result) {
     return result;
 }
 
-extern D3Position D_800FFA54[], D_800FFAB4[];
+extern D3Position D_800FFA54[], dspsub3_mapMarkerPosB[];
 #ifdef VERSION_JP
 extern D3Position D_800FE6CC[], D_800FE6E4[];
 #endif
@@ -3362,7 +3362,7 @@ void dspsub3_DrawScreen(void) {
     }
     dspsub3_DrawFrameSprites(1);
     dspsub3_textDrawClut = 0x7BD3;
-    for (p = D_800FFAB4; p->x != -1; p++) {
+    for (p = dspsub3_mapMarkerPosB; p->x != -1; p++) {
         dspsub3_textDrawCtx.x = p->x;
         dspsub3_textDrawY = *(u16 *)&p->y;
         dspsub3_textDrawPage = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
@@ -3371,7 +3371,7 @@ void dspsub3_DrawScreen(void) {
     }
 #else
     dspsub3_textDrawClut = 0x7812;
-    for (p = D_800FFAB4; p->x != -1; p++) {
+    for (p = dspsub3_mapMarkerPosB; p->x != -1; p++) {
         dspsub3_textDrawCtx.x = p->x;
         dspsub3_textDrawY = *(u16 *)&p->y;
         dspsub3_textDrawPage = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;

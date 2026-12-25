@@ -931,7 +931,7 @@ void x00_RepeatAnimSevenSfxRestart(Obj *obj) {
     Anim_Tick(obj);
 }
 
-extern void *x00_effectAnimA, *D_8013A0A4, *D_8013A0B4;
+extern void *x00_effectAnimA, *x00_effectAnimD, *x00_effectAnimE;
 extern s16 *D_80138578[], D_801385A4[];
 extern u8 g_MoveTableBounceA[];
 
@@ -1062,7 +1062,7 @@ void x00_PatrolEnemy(Obj *obj) {
                 FLAP_TIMER(obj) = 56;
                 *(void *volatile *)&obj->moveTable = g_MoveTableBounceC;
                 *(u16 *)&obj->actionId = 11;
-                obj->anim = D_8013A0A4;
+                obj->anim = x00_effectAnimD;
                 Anim_ReloadCountdown(obj);
                 obj->timer2 = 180;
                 obj->substate3++;
@@ -1100,7 +1100,7 @@ void x00_PatrolEnemy(Obj *obj) {
             FLAP_TIMER(obj) = 1;
             *(void *volatile *)&obj->moveTable = g_MoveTableBounceM;
             *(u16 *)&obj->actionId = 15;
-            obj->anim = D_8013A0B4;
+            obj->anim = x00_effectAnimE;
             Anim_ReloadCountdown(obj);
             FLAP_DIR(obj) = 0;
             next = obj->substate3 + 1;
@@ -1134,7 +1134,7 @@ advance:
                 *(void *volatile *)&obj->moveTable = g_MoveTableBounceC;
                 *(volatile u16 *)&obj->dirFlags = obj->dirFlags ^ 1;
                 *(u16 *)&obj->actionId = 11;
-                obj->anim = D_8013A0A4;
+                obj->anim = x00_effectAnimD;
                 Anim_ReloadCountdown(obj);
                 obj->substate3++;
             }
@@ -1143,7 +1143,7 @@ advance:
             FLAP_TIMER(obj) = 56;
             FLAP_DIR(obj) ^= 1;
             *(u16 *)&obj->actionId = 15;
-            obj->anim = D_8013A0B4;
+            obj->anim = x00_effectAnimE;
             Anim_ReloadCountdown(obj);
             if (AUDIBLE(obj)) Sound_PlayGetChannel(18);
         }
@@ -1282,7 +1282,7 @@ void x00_RepeatAnimThirteenChooseNext(Obj *obj) {
     Anim_Tick(obj);
 }
 
-extern void *D_8013A0B8, *D_8013A0C0, *D_8013A0C4;
+extern void *D_8013A0B8, *D_8013A0C0, *x00_effectAnimF;
 extern u16 D_801385C4[];
 
 /* Dive toward the player, carry them after contact, then release and rise. */
@@ -1415,7 +1415,7 @@ void x00_DiveTowardPlayerCarryContact(Obj *obj) {
             g_PlayerSubstate = 0;
             g_PlayerSubstate2 = 0;
             *(u16 *)&obj->actionId = 19;
-            obj->anim = D_8013A0C4;
+            obj->anim = x00_effectAnimF;
             Anim_ReloadCountdown(obj);
             obj->substate3 = 8;
         } else if (--obj->timer2 == 0) {
@@ -1428,7 +1428,7 @@ void x00_DiveTowardPlayerCarryContact(Obj *obj) {
             g_PlayerSubstate2 = 1;
             Contact_DecTimer98((u8 *)player, 1);
             *(u16 *)&obj->actionId = 19;
-            obj->anim = D_8013A0C4;
+            obj->anim = x00_effectAnimF;
             Anim_ReloadCountdown(obj);
             obj->substate3 = 8;
         }
@@ -1465,7 +1465,7 @@ void x00_DiveTowardPlayerCarryContact(Obj *obj) {
     Anim_Tick(obj);
 }
 
-extern void *D_8013A088, *D_8013A08C;
+extern void *D_8013A088, *x00_effectAnimC;
 
 /* Initialize the bounds or reset the animation for the current action. */
 void x00_InitBoundsResetAnimAction(Obj *obj) {
@@ -1490,7 +1490,7 @@ void x00_InitBoundsResetAnimAction(Obj *obj) {
     case 4:
     case 7:
         *(u16 *)&obj->actionId = 5;
-        obj->anim = D_8013A08C;
+        obj->anim = x00_effectAnimC;
         Anim_ReloadCountdown(obj);
         break;
     }
@@ -1652,7 +1652,7 @@ void x00_DispatchFlightHitReactsAlt(Obj *obj) {
                 *(u32 *)&obj->moveTable = (u32)g_MoveTableBounceA;
                 obj->substate2++;
                 *(u16 *)&obj->actionId = 5;
-                obj->anim = D_8013A08C;
+                obj->anim = x00_effectAnimC;
                 Anim_ReloadCountdown(obj);
                 break;
             case 1:

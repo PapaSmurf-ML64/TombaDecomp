@@ -802,3 +802,5 @@ x04_actorAnimC = 0x801340C0;
 x04_actorAnimD = 0x801340C4;
 x04_effectAnimC = 0x80134A54;
 x04_effectAnimD = 0x80134A5C;
+x04_stateAnims = 0x80134024;
+x04_propAnimA = 0x8013A44C;

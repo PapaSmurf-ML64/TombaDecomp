@@ -463,7 +463,7 @@ void x11_LoadModelEnabledUpdateObj(Obj *obj) {
     }
 }
 
-extern void *D_8011B750[];
+extern void *x11_stageAnims[];
 extern s16 g_MoveTableBounceI[];
 
 /* Move vertically through two cycles, moving horizontally on the first, then turn. */
@@ -475,7 +475,7 @@ void x11_MoveTwoCyclesMoveOn(Obj *obj) {
         obj->rotY = 0;
         obj->velY = 96;
         *(s16 *)&obj->actionId = 0;
-        obj->anim = D_8011B750[0];
+        obj->anim = x11_stageAnims[0];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -517,7 +517,7 @@ void x11_SetUpObjsDimensionsAnim(Obj *obj) {
         obj->clut = 0x7952;
         obj->tpage = 9;
         model = sp_AreaSpriteModels[0];
-        anim = D_8011B750[0];
+        anim = x11_stageAnims[0];
         obj->model = model;
         obj->anim = anim;
         *(s16 *)&obj->actionId = 0;

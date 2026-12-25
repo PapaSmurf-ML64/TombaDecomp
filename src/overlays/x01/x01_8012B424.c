@@ -1,11 +1,11 @@
 #include "common.h"
 
-extern Frame8 *D_8013CE64;
+extern Frame8 *x01_frameAnimB;
 s32 x01_AdvanceAnimReportRepeatFlagged(Obj *obj);
 extern u8 x01_frameHitboxes[][4];
 
 extern u8 g_MoveTableBounceH[];
-extern Frame8 *D_8013CE60[];
+extern Frame8 *x01_frameAnimA[];
 
 extern Frame8 *D_8013CE68, *D_8013CE6C;
 /* The label marks slope zero. Signed indices reach eight entries either side. */
@@ -289,7 +289,7 @@ void x01_PlayWaitingAnim90Ticks(Obj *obj) {
         obj->wallFlags = 0;
         *(s16 *)&obj->actionId = 1;
         obj->substate3++;
-        obj->anim = D_8013CE64;
+        obj->anim = x01_frameAnimB;
         {
             u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
@@ -313,7 +313,7 @@ void x01_PlayWaitingAnim90Ticks(Obj *obj) {
     }
 }
 
-extern Frame8 *D_8013CE84;
+extern Frame8 *x01_frameAnimG;
 
 /* Launch the object, then spin it while applying gravity. */
 void x01_LaunchObjSpinApplyingGravity(Obj *obj) {
@@ -327,7 +327,7 @@ void x01_LaunchObjSpinApplyingGravity(Obj *obj) {
         *(void *volatile *)&obj->moveTable = g_MoveTableBounceC;
         *(s16 *)&obj->actionId = 9;
         obj->substate2++;
-        obj->anim = D_8013CE84;
+        obj->anim = x01_frameAnimG;
         {
             u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
@@ -354,7 +354,7 @@ void x01_LaunchObjSpinApplyingGravity(Obj *obj) {
     }
 }
 
-extern Frame8 *D_8013CE78, *D_8013CE7C, *D_8013CE80;
+extern Frame8 *x01_frameAnimD, *x01_frameAnimE, *x01_frameAnimF;
 
 /* Spawn a companion object, slide in the saved direction and stop on contact. */
 void x01_SpawnCompObjSlideIn(Obj *obj) {
@@ -371,7 +371,7 @@ void x01_SpawnCompObjSlideIn(Obj *obj) {
         obj->onFlaggedCell = 0;
         *(s16 *)&obj->actionId = 7;
         obj->substate2++;
-        obj->anim = D_8013CE7C;
+        obj->anim = x01_frameAnimE;
         {
             u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
@@ -560,7 +560,7 @@ void x01_SpawnCompObjSlideIn(Obj *obj) {
         }
         if (obj->velX < 336) {
             *(s16 *)&obj->actionId = 8;
-            obj->anim = D_8013CE80;
+            obj->anim = x01_frameAnimF;
             {
                 u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
@@ -580,7 +580,7 @@ void x01_SpawnCompObjSlideIn(Obj *obj) {
         /* Install the movement table before looking up the animation. */
         *(void *volatile *)&obj->moveTable = g_MoveTableBounceB;
         *(s16 *)&obj->actionId = 6;
-        obj->anim = D_8013CE78;
+        obj->anim = x01_frameAnimD;
         {
             u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
@@ -619,7 +619,7 @@ void x01_SpawnCompObjSlideIn(Obj *obj) {
         break;
     case 7:
         *(s16 *)&obj->actionId = 9;
-        obj->anim = D_8013CE84;
+        obj->anim = x01_frameAnimG;
         {
             u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
@@ -699,7 +699,7 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
         *(volatile s16 *)&obj->timer = 4;
         *(s16 *)&obj->actionId = 6;
         obj->substate2++;
-        obj->anim = D_8013CE78;
+        obj->anim = x01_frameAnimD;
         {
             u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
@@ -744,7 +744,7 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
             *(volatile s16 *)&obj->timer = 8;
             *(s16 *)&obj->actionId = 7;
             obj->substate2++;
-            obj->anim = D_8013CE7C;
+            obj->anim = x01_frameAnimE;
             {
                 u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
@@ -807,7 +807,7 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
     case 4:
         if (--obj->timer == -1) {
             *(s16 *)&obj->actionId = 8;
-            obj->anim = D_8013CE80;
+            obj->anim = x01_frameAnimF;
             {
                 u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
@@ -922,7 +922,7 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
         if (--obj->timer == -1) {
             g_PlayerActionId = 3;
             *(s16 *)&obj->actionId = 6;
-            obj->anim = D_8013CE78;
+            obj->anim = x01_frameAnimD;
             {
                 u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
@@ -937,7 +937,7 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
         break;
     case 6:
         *(s16 *)&obj->actionId = 6;
-        obj->anim = D_8013CE78;
+        obj->anim = x01_frameAnimD;
         {
             u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
@@ -978,7 +978,7 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
         break;
     case 7:
         *(s16 *)&obj->actionId = 9;
-        obj->anim = D_8013CE84;
+        obj->anim = x01_frameAnimG;
         {
             u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
@@ -996,7 +996,7 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
 }
 
 extern u8 g_MoveTableBounceA[];
-extern Frame8 *D_8013CE70, *D_8013CE74;
+extern Frame8 *D_8013CE70, *x01_frameAnimC;
 extern Frame8 *D_8013CE88, *D_8013CE8C, *D_8013CE90, *D_8013CE94;
 
 typedef struct BounceState {
@@ -1129,7 +1129,7 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
                 *(s16 *)&obj->actionId = 5;
                 obj->rot = angle;
                 do {
-                    obj->anim = D_8013CE74;
+                    obj->anim = x01_frameAnimC;
                 } while (0);
                 {
                     u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
@@ -1228,7 +1228,7 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
                 *(volatile s16 *)&obj->timer = 360;
                 *(s16 *)&obj->actionId = 5;
                 do {
-                    obj->anim = D_8013CE74;
+                    obj->anim = x01_frameAnimC;
                 } while (0);
                 {
                     u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
@@ -1253,7 +1253,7 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
                 obj->timer = 360;
                 *(s16 *)&obj->actionId = 5;
                 do {
-                    obj->anim = D_8013CE74;
+                    obj->anim = x01_frameAnimC;
                 } while (0);
                 {
                     u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
@@ -1470,7 +1470,7 @@ void x01_EnterScreenEdgeLandSwitch(Obj *obj) {
                 obj->substate2++;
             }
         }
-        obj->anim = D_8013CE60[*(s16 *)&obj->actionId];
+        obj->anim = x01_frameAnimA[*(s16 *)&obj->actionId];
         {
             u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 

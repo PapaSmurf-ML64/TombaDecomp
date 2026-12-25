@@ -186,7 +186,7 @@ void x01_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     digit->endY = -3200;
 }
 
-extern void *D_8013D944[];
+extern void *x01_subtypeAnims[];
 void x01_AdvanceHeadingBlinkLast30(Obj *obj);
 
 /* Start the delayed sprite, set up subtype 2 vertices and update by subtype. */
@@ -201,7 +201,7 @@ void x01_StartDelaySpriteSetUp(Obj *obj) {
         obj->tpage = 11;
         obj->renderFlags = 0;
         obj->model = sp_StageSpriteModels[0];
-        obj->anim = D_8013D944[obj->subtype];
+        obj->anim = x01_subtypeAnims[obj->subtype];
         if (obj->subtype == 2) {
             GteSVec *vertices = (GteSVec *)&obj->animSelect;
 
@@ -331,7 +331,7 @@ void x01_SetSpriteScaleRotPacked(Obj *obj) {
     }
 }
 
-extern s16 D_8013B73C[], D_8013B760[];
+extern s16 D_8013B73C[], x01_subtypeEnabled[];
 extern void **D_8013B6FC[];
 
 /* Select the sprite and optional palette, then decode its scale and rotation. */
@@ -342,9 +342,9 @@ void x01_SelectSpritePalDecodeScale(Obj *obj) {
     case 0:
         obj->tpage = 9;
         obj->renderFlags = 0;
-        if (D_8013B760[obj->subtype]) {
+        if (x01_subtypeEnabled[obj->subtype]) {
             obj->renderFlags = 1;
-            obj->clut = GetClut(D_8013B73C[obj->subtype], D_8013B760[obj->subtype] + obj->variant);
+            obj->clut = GetClut(D_8013B73C[obj->subtype], x01_subtypeEnabled[obj->subtype] + obj->variant);
         }
         obj->model = sp_StageSpriteModels[0];
         obj->anim = *D_8013B6FC[obj->subtype];

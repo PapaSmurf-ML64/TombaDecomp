@@ -1,7 +1,7 @@
 #include "common.h"
 
 void x01_TurnTowardPosBoundsChoose(Obj *obj);
-extern void *x01_effectAnimB, *D_8013F018;
+extern void *x01_effectAnimB, *x01_effectAnimG;
 extern u8 g_MoveTableBounceA[];
 extern u8 x01_randActionTable[];
 
@@ -399,7 +399,7 @@ applyAnimation:
     }
 }
 
-extern void *D_8013EFFC, *D_8013EFF4;
+extern void *x01_effectAnimD, *D_8013EFF4;
 
 /* Jump toward the ceiling, slow sideways motion and rotate into alignment. */
 void x01_JumpTowardCeilSlowSideways(Obj *obj) {
@@ -412,7 +412,7 @@ void x01_JumpTowardCeilSlowSideways(Obj *obj) {
         obj->groundState = 0;
         *(s16 *)&obj->actionId = 5;
         obj->substate2++;
-        obj->anim = D_8013EFFC;
+        obj->anim = x01_effectAnimD;
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -472,7 +472,7 @@ void x01_JumpTowardCeilSlowSideways(Obj *obj) {
         obj->hitFlag = 0;
         *(s16 *)&obj->actionId = 12;
         obj->substate2++;
-        obj->anim = D_8013F018;
+        obj->anim = x01_effectAnimG;
         Anim_ReloadCountdown(obj);
         break;
     case 6:
@@ -640,7 +640,7 @@ void x01_RotUprightFallingChangeState(Obj *obj) {
             obj->substate = 6;
             obj->substate2 = 0;
             *(s16 *)&obj->actionId = 5;
-            obj->anim = D_8013EFFC;
+            obj->anim = x01_effectAnimD;
             Anim_ReloadCountdown(obj);
             break;
         }
@@ -852,7 +852,7 @@ void x01_TravelTowardTargetTurnCeil(Obj *obj) {
     }
 }
 
-extern void *D_8013F000, *D_8013F004, *D_8013F044;
+extern void *x01_effectAnimE, *D_8013F004, *D_8013F044;
 
 /* Lift the player, release them near the top of the jump and resume movement. */
 void x01_LiftPlayerReleaseNearTop(Obj *obj) {
@@ -867,7 +867,7 @@ void x01_LiftPlayerReleaseNearTop(Obj *obj) {
             *(s16 *)((u8 *)obj + 0x82) = -1024;
             *(s16 *)&obj->actionId = 6;
             obj->substate2++;
-            obj->anim = D_8013F000;
+            obj->anim = x01_effectAnimE;
             Anim_ReloadCountdown(obj);
         }
         g_Player.hitFlag = 1;
@@ -955,7 +955,7 @@ void x01_FallContactAlignGroundChoose(Obj *obj) {
         *(volatile s16 *)&obj->velY = 0;
         *(s16 *)&obj->actionId = 6;
         obj->substate2++;
-        obj->anim = D_8013F000;
+        obj->anim = x01_effectAnimE;
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -1111,7 +1111,7 @@ void x01_FollowCeilWallGapTimeout(Obj *obj) {
             *(s16 *)((u8 *)obj + 0x82) = 0;
             obj->substate2 = 0;
             *(s16 *)&obj->actionId = 12;
-            obj->anim = D_8013F018;
+            obj->anim = x01_effectAnimG;
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -1352,7 +1352,7 @@ void x01_LaunchObjSlideStopOn(Obj *obj) {
     }
 }
 
-extern void *D_8013F00C;
+extern void *x01_effectAnimF;
 
 /* Launch the sprite, accelerate it downward and spin it according to facing. */
 void x01_LaunchSpriteAccelDownwardSpin(Obj *obj) {
@@ -1367,7 +1367,7 @@ void x01_LaunchSpriteAccelDownwardSpin(Obj *obj) {
         *(s16 *)((u8 *)obj + 0xAC) = 9;
         *(u16 *)((u8 *)obj + 0x2E) &= 1;
         obj->substate2++;
-        obj->anim = D_8013F00C;
+        obj->anim = x01_effectAnimF;
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -1392,7 +1392,7 @@ void x01_LaunchSpriteAccelDownwardSpin(Obj *obj) {
 
 void x01_TrackGroundTimerExpiresTurn(Obj *);
 void x01_FollowGroundWallGapTimeout(Obj *);
-extern void *D_8013F008, *D_8013F028;
+extern void *D_8013F008, *x01_effectAnimH;
 
 /* Dispatch movement and hit reactions, reset offscreen and follow a scripted jump. */
 void x01_DispatchMoveHitReactsReset(Obj *obj) {
@@ -1546,7 +1546,7 @@ void x01_DispatchMoveHitReactsReset(Obj *obj) {
             case 2:
                 obj->substate2++;
                 *(s16 *)&obj->actionId = 9;
-                obj->anim = D_8013F00C;
+                obj->anim = x01_effectAnimF;
                 Anim_ReloadCountdown(obj);
                 break;
             }
@@ -1604,7 +1604,7 @@ void x01_DispatchMoveHitReactsReset(Obj *obj) {
             obj->substate++;
             data[4] = 0;
             *(s16 *)&obj->actionId = 16;
-            obj->anim = D_8013F028;
+            obj->anim = x01_effectAnimH;
             Anim_ReloadCountdown(obj);
             break;
         case 1:
@@ -1766,7 +1766,7 @@ s32 x01_CheckFacingFlagProbeRot(Obj *obj) {
     return Coll_ClassifySideContact(obj, obj->xRef->h.i + dx, obj->y.h.i + dy) != 0;
 }
 
-extern Frame8 *D_8013CE60, *D_8013CE64;
+extern Frame8 *x01_frameAnimA, *x01_frameAnimB;
 
 /* Optionally pause, follow the ground, and emit a pair of effects at the edge. */
 void x01_PauseFollowGroundEmitPair(Obj *obj) {
@@ -1789,7 +1789,7 @@ void x01_PauseFollowGroundEmitPair(Obj *obj) {
         *(volatile s16 *)&obj->timer = 60;
         *(s16 *)&obj->actionId = 1;
         obj->substate3++;
-        obj->anim = D_8013CE64;
+        obj->anim = x01_frameAnimB;
         {
             u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
@@ -1813,7 +1813,7 @@ void x01_PauseFollowGroundEmitPair(Obj *obj) {
         *(void *volatile *)&obj->moveTable = g_MoveTableBounceC;
         *(s16 *)&obj->actionId = 0;
         obj->substate3++;
-        obj->anim = D_8013CE60;
+        obj->anim = x01_frameAnimA;
         {
             u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 

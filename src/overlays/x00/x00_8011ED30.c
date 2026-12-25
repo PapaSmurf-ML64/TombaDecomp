@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern void *x00_parentActorAnim, *x00_childActorAnim, *D_8013A49C;
+extern void *x00_parentActorAnim, *x00_childActorAnim, *x00_childActorAnimB;
 
 /* Carry the player between the two endpoints and animate the linked sprite. */
 void x00_CarryPlayerTwoEndptsAnim(Obj *obj) {
@@ -71,7 +71,7 @@ void x00_CarryPlayerTwoEndptsAnim(Obj *obj) {
         if (--obj->timer > 0) {
             if (obj->timer == 20) {
                 child = obj->parent;
-                child->anim = D_8013A49C;
+                child->anim = x00_childActorAnimB;
                 Anim_ReloadCountdown(child);
             }
         } else {
@@ -174,7 +174,7 @@ void x00_CarryPlayerTwoEndptsAnim(Obj *obj) {
         if (--obj->timer > 0) {
             if (obj->timer == 20) {
                 child = obj->parent;
-                child->anim = D_8013A49C;
+                child->anim = x00_childActorAnimB;
                 Anim_ReloadCountdown(child);
             }
         } else {

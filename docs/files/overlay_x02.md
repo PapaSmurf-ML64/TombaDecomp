@@ -75,7 +75,7 @@ group is skipped when `g_EvSevenFriends` is nonzero. The third group starts
 at slot 20 and uses shorter records with three coordinates and a subtype.
 
 For subtype 1, `x02_SelectSubtypeAnimSetLayer` selects layer 5 and the first animation
-from `D_8011BA4C` for animation 4. Other animation indices select layer
+from `x02_spriteAnimPtr` for animation 4. Other animation indices select layer
 2. The regular table at `x02_anims` supplies all remaining animations.
 GCC merges the separate calls to `Anim_Step` in the three branches.
 

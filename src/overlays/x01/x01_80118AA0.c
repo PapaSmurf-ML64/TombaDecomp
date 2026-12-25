@@ -1923,7 +1923,7 @@ void x01_AdvancePtAngleRemainsLimit(Obj *obj) {
     }
 }
 
-extern void *D_8013DA3C[];
+extern void *x01_effectAnimsA[];
 
 /* Build a vertical chain of nineteen objects and link each to its neighbors. */
 void x01_BuildVertChainNineteenObjs(Obj *obj) {
@@ -1954,7 +1954,7 @@ void x01_BuildVertChainNineteenObjs(Obj *obj) {
             obj->renderFlags = 0;
             obj->model = sp_StageSpriteModels[0];
             obj->variant = 0;
-            obj->anim = D_8013DA3C[0];
+            obj->anim = x01_effectAnimsA[0];
             *(s16 *)&obj->actionId = 0;
             obj->rot = 0;
             obj->state++;
@@ -1969,7 +1969,7 @@ void x01_BuildVertChainNineteenObjs(Obj *obj) {
                 part->variant = i % 4;
                 part->drawMode = prev->drawMode;
                 part->model = sp_StageSpriteModels[0];
-                part->anim = D_8013DA3C[obj->variant];
+                part->anim = x01_effectAnimsA[obj->variant];
                 part->tpage = prev->tpage;
                 part->boxHalfW = 4;
                 part->boxW = 8;

@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern void *x00_actorAnimsC[], *D_8013A4CC, *D_8013A4D0;
+extern void *x00_actorAnimsC[], *x00_actorAnimE, *x00_actorAnimF;
 
 /* Launch the sprite, change its animation on contact and wait for landing. */
 void x00_LaunchSpriteChangeAnimOn(Obj *obj) {
@@ -17,7 +17,7 @@ void x00_LaunchSpriteChangeAnimOn(Obj *obj) {
         /* Scalar stores preserve the order of the area and animation loads. */
         *(s16 *)((u8 *)obj + 0x7C) = obj->xRef->h.i;
         *(s16 *)((u8 *)obj + 0x7E) = -1024;
-        obj->anim = D_8013A4CC;
+        obj->anim = x00_actorAnimE;
         Anim_ReloadCountdown(obj);
         area = g_Area;
 #ifndef VERSION_JP
@@ -42,7 +42,7 @@ void x00_LaunchSpriteChangeAnimOn(Obj *obj) {
         obj->velY2 += 32;
         if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 32)) {
             *(u16 *)((u8 *)obj + 0x2E) = g_PlayerDirFlags ^ 1;
-            obj->anim = D_8013A4D0;
+            obj->anim = x00_actorAnimF;
             Anim_ReloadCountdown(obj);
             obj->substate2 = 3;
         }
@@ -109,7 +109,7 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
             obj->renderFlags = 0;
             /* Scalar stores preserve the order of the model and animation loads. */
             *(s32 *)((u8 *)obj + 0x3C) = sp_StageSpriteModels[0];
-            anim = D_8013A4CC;
+            anim = x00_actorAnimE;
             obj->drawMode = 2;
             obj->anim = anim;
             Anim_ReloadCountdown(obj);
@@ -402,7 +402,7 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
                 obj->y.w += obj->velY2 << 8;
                 obj->velY2 += 32;
                 if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 8)) {
-                    obj->anim = D_8013A4D0;
+                    obj->anim = x00_actorAnimF;
                     Anim_ReloadCountdown(obj);
                     obj->substate2++;
                 }
@@ -509,7 +509,7 @@ void x00_SpawnFollowingLaunchEnemy(s32 x, s32 y, s32 z) {
         obj->dirFlags = facing & 1;
         /* The scalar store keeps the animation load after the model store. */
         *(s32 *)((u8 *)obj + 0x3C) = sp_StageSpriteModels[0];
-        obj->anim = D_8013A4CC;
+        obj->anim = x00_actorAnimE;
         obj->drawMode = 2;
         Anim_ReloadCountdown(obj);
         obj->state = 2;
@@ -518,7 +518,7 @@ void x00_SpawnFollowingLaunchEnemy(s32 x, s32 y, s32 z) {
     }
 }
 
-extern void *x00_propAnimB, *D_8013A5BC;
+extern void *x00_propAnimB, *x00_propAnimF;
 
 /* Separate identical cases keep the original switch comparisons. */
 /* Choose a random animation and play it for 32 or 64 updates. */
@@ -533,7 +533,7 @@ void x00_IdenticalCasesOriginalSwitch(Obj *obj) {
                 obj->timer = 64;
                 obj->substate2 = 2;
             } else {
-                obj->anim = D_8013A5BC;
+                obj->anim = x00_propAnimF;
                 Anim_ReloadCountdown(obj);
                 obj->timer = 32;
                 obj->substate2 = 1;
@@ -561,13 +561,13 @@ void x00_IdenticalCasesOriginalSwitch(Obj *obj) {
                 obj->substate2 = 1;
                 break;
             case 2:
-                obj->anim = D_8013A5BC;
+                obj->anim = x00_propAnimF;
                 Anim_ReloadCountdown(obj);
                 obj->timer = 32;
                 obj->substate2 = 1;
                 break;
             case 3:
-                obj->anim = D_8013A5BC;
+                obj->anim = x00_propAnimF;
                 Anim_ReloadCountdown(obj);
                 obj->timer = 32;
                 obj->substate2 = 1;
@@ -818,7 +818,7 @@ void x00_JumpPlayerApproachesMoveFixed(Obj *obj) {
 }
 #endif
 
-extern void *D_80139F60, *D_80139F7C, *D_80139F84;
+extern void *x00_npcAnimD, *D_80139F7C, *D_80139F84;
 
 /* Run the type-0x15 sprite's approach, event animations and repeated jumps. */
 void x00_RunApproachEnemyEvent(Obj *obj) {
@@ -834,7 +834,7 @@ void x00_RunApproachEnemyEvent(Obj *obj) {
         *(s8 *)((u8 *)obj + 0xF) = -8;
         *(u8 *)((u8 *)obj + 0xD) = 0;
         *(u32 *)((u8 *)obj + 0x3C) = sp_CommonSpriteModel;
-        obj->anim = D_80139F60;
+        obj->anim = x00_npcAnimD;
         Anim_ReloadCountdown(obj);
 #ifdef VERSION_JP
         *(volatile s32 *)&obj->rot = 0;

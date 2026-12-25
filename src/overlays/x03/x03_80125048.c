@@ -4,7 +4,7 @@ extern u8 g_MoveTableBounceA[];
 extern u8 x03_variantHitboxes[];
 extern s16 x03_randTimerLong[];
 extern u8 x03_randTimerMed[], x03_randTimerShort[];
-extern u8 D_801350AB[], D_801350B3[];
+extern u8 x03_stepAnimIds[], D_801350B3[];
 extern void *x03_actorAnimsB[];
 extern void *D_801388C4;
 extern void *x03_actorAnimB;
@@ -516,7 +516,7 @@ void x03_HoldVariantSpecificAnimRand(Obj *obj) {
         Obj_SetFacingByX(obj);
         obj->timer = x03_randTimerLong[Rand() & 7];
         obj->substate3++;
-        ANIM(obj) = D_801350AB[(s16)obj->unkB6];
+        ANIM(obj) = x03_stepAnimIds[(s16)obj->unkB6];
         obj->anim = x03_actorAnimsB[ANIM(obj)];
         {
             u8 *bounds = x03_variantHitboxes + ANIM(obj) * 4;
@@ -726,7 +726,7 @@ void x03_MoveRightWallDescendObj(Obj *obj) {
     }
 }
 
-extern void *D_801388D4;
+extern void *x03_actorAnimC;
 
 /* Jump, slide to a stop on landing or spin downward before resuming movement. */
 void x03_JumpSlideStopOnLanding(Obj *obj) {
@@ -876,7 +876,7 @@ void x03_JumpSlideStopOnLanding(Obj *obj) {
 
                 state[0] = 1;
                 STORE_ANIM(obj, 8);
-                obj->anim = D_801388D4;
+                obj->anim = x03_actorAnimC;
                 {
                     u8 *bounds = x03_variantHitboxes + ANIM(obj) * 4;
                     obj->boxHalfW = *bounds++;
@@ -919,7 +919,7 @@ void x03_JumpSlideStopOnLanding(Obj *obj) {
 
                 state[0] = 1;
                 STORE_ANIM(obj, 8);
-                obj->anim = D_801388D4;
+                obj->anim = x03_actorAnimC;
                 {
                     u8 *bounds = x03_variantHitboxes + ANIM(obj) * 4;
                     obj->boxHalfW = *bounds++;
@@ -1005,7 +1005,7 @@ void x03_JumpSlideStopOnLanding(Obj *obj) {
 
                     state[0] = 1;
                     STORE_ANIM(obj, 8);
-                    obj->anim = D_801388D4;
+                    obj->anim = x03_actorAnimC;
                     {
                         u8 *bounds = x03_variantHitboxes + ANIM(obj) * 4;
                         obj->boxHalfW = *bounds++;
@@ -1062,7 +1062,7 @@ void x03_AdvanceTimedAnimSeqUpdate(Obj *obj) {
 #endif
             obj->substate2++;
             state[1]++;
-            ANIM(obj) = D_801350AB[state[1]];
+            ANIM(obj) = x03_stepAnimIds[state[1]];
             obj->anim = x03_actorAnimsB[ANIM(obj)];
             {
                 u8 *bounds = x03_variantHitboxes + ANIM(obj) * 4;

@@ -139,7 +139,7 @@ Both openers populate the text window state at `dspsub_textWindowState`. They se
 | Function | Window Y | Stage `0xE` message | Other stages | Mode overrides |
 |---|---|---|---|---|
 | `dspsub_OpenStageMessage` | `0xB8` | `dspsub_stageMsgByArea[area]` | `D_80107F28[index]` | `0x26`, `0x27`, and `0x2E` use `D_80107D8C`. Mode `0xC` uses `dspsub_stageMsgModeC`. |
-| `dspsub_OpenIndexedMessage` | `0xC8` | `dspsub_indexedMsgByArea[area]` | `dspsub_indexedMsgTable[category][index]` | Mode `0xC` uses `D_801082E0[2]`. |
+| `dspsub_OpenIndexedMessage` | `0xC8` | `dspsub_indexedMsgByArea[area]` | `dspsub_indexedMsgTable[category][index]` | Mode `0xC` uses `dspsub_mapModePtr[2]`. |
 
 The stage comes from `g_Stage` and the area from `g_Area`.
 The mode override runs after the stage-based selection.
@@ -186,7 +186,7 @@ the same table layout as `Text_Create` in the main executable.
 State 0 copies the view block at `sp_ViewCam` to `dspsub_savedViewCam` (restored
 on every exit), sets up the marker `dspsub_mapMarkerObj`, the area label object
 `dspsub_mapBgObj`, the object at `dspsub_mapCursorObj` and the two objects at
-`D_80110120`, and positions the menu view. States 2 and 4 read the
+`dspsub_mapBorderObjs`, and positions the menu view. States 2 and 4 read the
 direction from `dspsub_MapMoveOrReadDir` and start a four-frame move toward a
 linked point; states 3 and 5 apply it. Area links are six-byte records
 in `dspsub_areaLinks` (two point indices into `dspsub_mapNodeCoords`, two values copied to

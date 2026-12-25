@@ -676,7 +676,7 @@ void x00_AdvanceRotSpawnOffsetSprite(Obj *obj) {
     }
 }
 
-extern u8 D_801380B0[];
+extern u8 x00_dropItemDesc[];
 
 /* Delay the pair of offset effects, then blink before release. */
 void x00_DelayPairOffsetEffectsBlink(Obj *obj) {
@@ -695,9 +695,9 @@ void x00_DelayPairOffsetEffectsBlink(Obj *obj) {
     case 3:
         if (!obj->variant) {
             if (obj->animSelect == 120) {
-                Obj_SpawnClass4Kind9(D_801380B0, (s16 *)&obj->x, 32, -1024, (u8 *)obj);
+                Obj_SpawnClass4Kind9(x00_dropItemDesc, (s16 *)&obj->x, 32, -1024, (u8 *)obj);
             } else if (obj->animSelect == 90) {
-                Obj_SpawnClass4Kind9(D_801380B0, (s16 *)&obj->x, -32, -1024, (u8 *)obj);
+                Obj_SpawnClass4Kind9(x00_dropItemDesc, (s16 *)&obj->x, -32, -1024, (u8 *)obj);
             }
         }
         if (--obj->animSelect == 0xFFFF) {

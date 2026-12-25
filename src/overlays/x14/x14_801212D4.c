@@ -285,7 +285,7 @@ typedef struct {
     s16 x, y, unk4, unk6;
 } X14SpawnPoint;
 
-extern X14SpawnPoint D_80125918[], D_80125998[];
+extern X14SpawnPoint x14_spawnPointsA[], x14_spawnPointsB[];
 
 void x14_SpawnBossPairedBurstSub3(s16, s16, s16);
 
@@ -305,9 +305,9 @@ void x14_ChooseSpawnPtSpawnPair(Obj *obj) {
     if (g_EventLocked == 1) {
         return;
     }
-    point = D_80125918;
+    point = x14_spawnPointsA;
     if (g_Area == 7) {
-        point = D_80125998;
+        point = x14_spawnPointsB;
     }
     o->slopeAngle = 0;
     count = 0;
@@ -356,9 +356,9 @@ scan:
     } else {
         *(s16 *)o->padAE = 0;
     }
-    point = D_80125918;
+    point = x14_spawnPointsA;
     if (g_Area == 7) {
-        point = D_80125998;
+        point = x14_spawnPointsB;
     }
     point += *(s16 *)o->padAE;
     o->x.h.i = o->velX2 = point->x;

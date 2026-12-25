@@ -412,7 +412,7 @@ void x00_SpawnFourOscSpritesLarger(Obj *parent, s32 subtype) {
     }
 }
 
-extern void *D_8013A55C[];
+extern void *x00_subtypeAnimsB[];
 
 /* Animate in range, attempt a type-2 spawn, then wait before the next attempt. */
 void x00_AnimInRangeAttemptType(Obj *obj) {
@@ -463,7 +463,7 @@ void x00_AnimInRangeAttemptType(Obj *obj) {
             } else {
                 obj->substate = 0;
             }
-            obj->anim = D_8013A55C[obj->subtype];
+            obj->anim = x00_subtypeAnimsB[obj->subtype];
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -482,7 +482,7 @@ void x00_SetSubtypeAnimRunSubtype(Obj *obj) {
         obj->drawMode = 0;
         obj->dirFlags = 0;
         obj->state++;
-        obj->anim = D_8013A55C[obj->subtype];
+        obj->anim = x00_subtypeAnimsB[obj->subtype];
         obj->model = sp_StageSpriteModels[0];
         Anim_ReloadCountdown(obj);
         break;
@@ -607,7 +607,7 @@ void x00_SpawnThreeRisingDriftEffects(s16 x, s16 y, s16 z) {
     }
 }
 
-extern void *D_8013A460;
+extern void *x00_propAnimD;
 
 /* Restart the sprite animation when the player state matches its variant. */
 void x00_RestartSpriteAnimPlayerState(Obj *obj) {
@@ -625,7 +625,7 @@ void x00_RestartSpriteAnimPlayerState(Obj *obj) {
         obj->renderFlags = 0;
         obj->drawMode = 0;
         obj->depth = -7;
-        animation = D_8013A460;
+        animation = x00_propAnimD;
         obj->model = model;
         obj->anim = animation;
         Anim_ReloadCountdown(obj);
@@ -645,7 +645,7 @@ void x00_RestartSpriteAnimPlayerState(Obj *obj) {
         break;
     restart:
         if (g_PlayerWork[0xA] == obj->variant) {
-            obj->anim = D_8013A460;
+            obj->anim = x00_propAnimD;
             Anim_ReloadCountdown(obj);
             obj->substate++;
         }

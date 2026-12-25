@@ -648,7 +648,7 @@ typedef struct {
 } X00OffsetFrame;
 
 extern void *D_8013A428, *D_801340D0;
-extern u16 D_80138250[];
+extern u16 x00_offsetFrameIndex[];
 extern X00OffsetFrame x00_offsetFrames[];
 
 /* Follow a linked object with a fixed offset or a timed sequence of offsets. */
@@ -701,7 +701,7 @@ void x00_FollowLinkedObjFixedOffset(Obj *obj) {
         case 1:
             switch (obj->substate) {
             case 0:
-                obj->unkB8 = D_80138250[(u16)child->unkB8];
+                obj->unkB8 = x00_offsetFrameIndex[(u16)child->unkB8];
                 obj->timer2 = x00_offsetFrames[(u16)obj->unkB8].duration;
                 obj->substate++;
                 /* fall through */
@@ -712,7 +712,7 @@ void x00_FollowLinkedObjFixedOffset(Obj *obj) {
                     frame = &x00_offsetFrames[(u16)obj->unkB8];
                 }
                 if (frame->duration == -1) {
-                    obj->unkB8 = D_80138250[(u16)child->unkB8];
+                    obj->unkB8 = x00_offsetFrameIndex[(u16)child->unkB8];
                     frame = &x00_offsetFrames[(u16)obj->unkB8];
                 }
                 if (--obj->timer2 == 0) {
@@ -760,7 +760,7 @@ void x00_SpawnEffect7(Obj *parent, s16 *position, s32 variant) {
 }
 
 extern u8 g_EvBitingPlantFlower;
-extern Pair16 D_801382D0[];
+extern Pair16 x00_dirVelTable[];
 
 /* Launch the object on contact, follow it with the camera and damp its bounce. */
 void x00_LaunchObjOnContactFollow(Obj *obj) {
@@ -783,8 +783,8 @@ void x00_LaunchObjOnContactFollow(Obj *obj) {
                 do {
                     obj->onFlaggedCell = 0;
                     obj->groundState = 0;
-                    obj->velX = D_801382D0[obj->dirFlags].unk0;
-                    obj->velY = D_801382D0[obj->dirFlags].unk2;
+                    obj->velX = x00_dirVelTable[obj->dirFlags].unk0;
+                    obj->velY = x00_dirVelTable[obj->dirFlags].unk2;
                     obj->substate++;
                 } while (0);
                 if (!g_EvBitingPlantFlower && !obj->dirFlags) {
@@ -2368,7 +2368,7 @@ void x00_OnOverlapUpdateLinkedObjs(void *a, void *b) {
     }
 }
 
-extern Frame8 *D_8013A514, *D_8013A518;
+extern Frame8 *x00_propAnimE, *D_8013A518;
 void x00_SpawnSixFallingSprites(Obj *parent, s16 x, s16 y, s16 z);
 
 /* Toggle contact animations and sounds, then spawn six sprites on release. */
@@ -2387,7 +2387,7 @@ void x00_ToggleContactAnimsSoundsSpawn(Obj *obj) {
         obj->hitFlag = 0;
         obj->renderFlags = 0;
         obj->tpage = 9;
-        obj->anim = D_8013A514;
+        obj->anim = x00_propAnimE;
         obj->model = sp_StageSpriteModels[0];
         Anim_ReloadCountdown(obj);
         break;
@@ -2406,7 +2406,7 @@ void x00_ToggleContactAnimsSoundsSpawn(Obj *obj) {
                 if (!obj->hitFlag) {
                     obj->substate = 0;
                     obj->timer = 0;
-                    obj->anim = D_8013A514;
+                    obj->anim = x00_propAnimE;
                     Anim_ReloadCountdown(obj);
                 } else if (obj->hitFlag == 1) {
                     obj->hitFlag = 0;
@@ -3662,7 +3662,7 @@ checkMargin:
     }
 }
 
-extern u8 D_801382EC[], D_801382FC[];
+extern u8 D_801382EC[], x00_repeatChoiceTable[];
 
 /* Alternate short runs in opposite directions while in range, then choose a repeat. */
 void x00_AltShortRunsInOpp(Obj *obj) {
@@ -3844,7 +3844,7 @@ void x00_AltShortRunsInOpp(Obj *obj) {
             break;
         }
         choices = D_801382EC;
-        if (saved->repeats) choices = D_801382FC;
+        if (saved->repeats) choices = x00_repeatChoiceTable;
         if (choices[Rand() & 15]) {
             obj->substate2 = 3;
             obj->substate3 = 0;
@@ -4031,7 +4031,7 @@ void x00_WalkPauseRandAnimsChoose(Obj *obj) {
         obj->wallFlags = 0;
         obj->timer = 56;
         obj->substate3++;
-        if (D_801382FC[Rand() & 15]) obj->timer = 96;
+        if (x00_repeatChoiceTable[Rand() & 15]) obj->timer = 96;
         *(u16 *)&obj->actionId = 7;
         obj->anim = x00_actorAnims[7];
         {
@@ -6157,7 +6157,7 @@ typedef struct {
     Fix32 x, y, z;
 } X00Position;
 
-extern void *D_8013A44C;
+extern void *x00_propAnimC;
 
 /* Spawn type 3 at the original position or type 2 at the player position, then release. */
 void x00_SpawnCounterOrFallingSprite(Obj *obj) {
@@ -6214,7 +6214,7 @@ void x00_SpawnCounterOrFallingSprite(Obj *obj) {
         }
         if (!obj->substate2) {
             obj->hitFlag = 0;
-            obj->anim = D_8013A44C;
+            obj->anim = x00_propAnimC;
             Anim_ReloadCountdown(obj);
             obj->substate2++;
         }
@@ -6226,7 +6226,7 @@ void x00_SpawnCounterOrFallingSprite(Obj *obj) {
         }
         switch (obj->substate) {
         case 0:
-            obj->anim = D_8013A44C;
+            obj->anim = x00_propAnimC;
             Anim_ReloadCountdown(obj);
             obj->substate = 1;
             break;
@@ -6349,9 +6349,9 @@ void x00_AltCheckingPlayerFourObj(Obj *obj) {
     }
 }
 
-extern s16 D_80138478[], D_80138480[][3];
-extern void *D_80138498[][3];
-extern s16 *D_80138528[];
+extern s16 x00_subtypeAnimCounts[], D_80138480[][3];
+extern void *x00_subtypeAnimGrid[][3];
+extern s16 *x00_subtypeVelTables[];
 
 /* Advance on contact, notify a lagging child and scatter effects before removal. */
 void x00_AdvanceOnContactNotifyLagging(Obj *obj) {
@@ -6366,7 +6366,7 @@ void x00_AdvanceOnContactNotifyLagging(Obj *obj) {
         obj->animSelect = 0;
         obj->unkB6 = 0;
         obj->unkB8 = 0;
-        obj->anim = D_80138498[obj->subtype][obj->animSelect];
+        obj->anim = x00_subtypeAnimGrid[obj->subtype][obj->animSelect];
         obj->model = sp_StageSpriteModels[0];
         obj->dirFlags = 1;
         obj->drawMode = 0;
@@ -6377,7 +6377,7 @@ void x00_AdvanceOnContactNotifyLagging(Obj *obj) {
         case 3:
             {
                 /* Reuse v0 for the first value so the cursor stays in v1. */
-                register s16 *base asm("v0") = D_80138528[obj->subtype];
+                register s16 *base asm("v0") = x00_subtypeVelTables[obj->subtype];
                 s16 *bounds;
                 register s16 first asm("v0");
 
@@ -6408,7 +6408,7 @@ void x00_AdvanceOnContactNotifyLagging(Obj *obj) {
         }
         if (obj->onFlaggedCell) {
             if (obj->onFlaggedCell == 1) {
-                if (++obj->animSelect >= D_80138478[obj->subtype]) {
+                if (++obj->animSelect >= x00_subtypeAnimCounts[obj->subtype]) {
                     obj->drawMode = 0xFF;
                 }
                 child = obj->child;
@@ -6421,11 +6421,11 @@ void x00_AdvanceOnContactNotifyLagging(Obj *obj) {
                     pos[2].h.i = 0;
                     Obj_SpawnVelMode3(0, 0, (s32)pos, -256, -256);
                 }
-                obj->anim = D_80138498[obj->subtype][obj->animSelect];
+                obj->anim = x00_subtypeAnimGrid[obj->subtype][obj->animSelect];
                 Anim_Step(obj, 0);
                 {
                     /* Reuse v0 for the first value so the cursor stays in v1. */
-                    register s16 *base asm("v0") = D_80138528[obj->subtype];
+                    register s16 *base asm("v0") = x00_subtypeVelTables[obj->subtype];
                     s16 *bounds;
                     register s16 first asm("v0");
 
@@ -6454,7 +6454,7 @@ void x00_AdvanceOnContactNotifyLagging(Obj *obj) {
             obj->unkB8--;
         }
         if (obj->timer && --obj->timer == 0) {
-            if (obj->animSelect >= D_80138478[obj->subtype]) {
+            if (obj->animSelect >= x00_subtypeAnimCounts[obj->subtype]) {
                 StageFlags_Set(obj->brightness);
                 obj->state++;
             } else {

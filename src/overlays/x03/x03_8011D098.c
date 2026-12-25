@@ -3286,7 +3286,7 @@ void x03_RecoilHitBounceRestoreState(Obj *obj) {
     }
 }
 
-extern u8 D_80134FAC[];
+extern u8 x03_variantAnimIds[];
 s32 x03_LimitGroundTiltEightUnits(Obj *);
 
 /* Load the animation bounds and apply vertical motion until ground contact. */
@@ -3298,7 +3298,7 @@ void x03_LoadAnimBoundsApplyVert(Obj *obj) {
         obj->moveTable = g_MoveTableBounceB;
         obj->hitFlag = 0;
         obj->substate2++;
-        anim = D_80134FAC[obj->variant];
+        anim = x03_variantAnimIds[obj->variant];
         *(s16 *)&obj->actionId = anim;
         obj->anim = x03_actorAnimsA[anim];
         {
@@ -3417,7 +3417,7 @@ void x03_AnimJumpDepthAdjustmentSwitch(Obj *obj) {
     case 0:
         obj->depth = 0;
         obj->substate2++;
-        anim = D_80134FAC[obj->variant];
+        anim = x03_variantAnimIds[obj->variant];
         *(s16 *)((u8 *)obj + 0xAC) = anim;
         obj->anim = x03_actorAnimsA[anim];
         {
@@ -4045,7 +4045,7 @@ void x03_InitObjDispatchMoveHit(Obj *obj) {
 }
 
 extern Frame8 *D_80138274[];
-extern u16 D_80134FC8[][4];
+extern u16 x03_frameRectTable[][4];
 
 /* Play the triggered animation and use the subtype's first frame for idle bounds. */
 void x03_PlayTriggerAnimUseSubtypes(Obj *obj) {
@@ -4094,8 +4094,8 @@ void x03_PlayTriggerAnimUseSubtypes(Obj *obj) {
                 frame = D_80138274[obj->subtype];
             }
             do {
-                offset = frame->unk2 * sizeof(D_80134FC8[0]);
-                table = (u8 *)D_80134FC8;
+                offset = frame->unk2 * sizeof(x03_frameRectTable[0]);
+                table = (u8 *)x03_frameRectTable;
             } while (0);
             box = (u16 *)(offset + table);
             offset = *box++;
@@ -4183,7 +4183,7 @@ void x03_RockSpriteSlowingRevRot(Obj *obj) {
     }
 }
 
-extern void *D_80138248, *D_8013824C, *D_80138250;
+extern void *x03_scriptAnimA, *D_8013824C, *D_80138250;
 
 /* Change animation as the sprite rises and falls, then restore its starting height. */
 void x03_ChangeAnimSpriteRisesFalls(Obj *obj) {
@@ -4218,7 +4218,7 @@ void x03_ChangeAnimSpriteRisesFalls(Obj *obj) {
         break;
     case 4: {
         s32 y = obj->originY;
-        void *script = D_80138248;
+        void *script = x03_scriptAnimA;
 
         obj->velY = 512;
         obj->velY2 = 32;
@@ -4247,7 +4247,7 @@ void x03_RockInPlacePlayerEnters(Obj *obj) {
         obj->boxW = 4;
         obj->boxH = 16;
         obj->dirFlags = 1;
-        init->anim = D_80138248;
+        init->anim = x03_scriptAnimA;
         texture = sp_StageSpriteModels[0];
         obj->brightness = 0;
         obj->scriptControl = 0;

@@ -234,8 +234,8 @@ void x13_ResolveHeaderPtr(X13DataState *state, const X13DataHeader *header) {
 
 extern void *D_80119C8C, *D_80119C90, *D_80119C94[], *D_80119CA0;
 extern void *D_80119CA4, *D_80119CA8, *D_80119CAC;
-extern void *D_80119CB0, *D_80119CB8, *D_80119CD8, *D_80119CE0;
-extern void *D_80119CE8, *D_80119CF0, *D_80119CF8, *D_80119D00;
+extern void *x13_endingAnimA, *D_80119CB8, *x13_endingAnimB, *D_80119CE0;
+extern void *x13_endingAnimC, *D_80119CF0, *x13_endingAnimD, *D_80119D00;
 
 /* Initialize a sprite, then position it relative to the camera and update its animation. */
 void x13_InitSpritePosRelCam(Obj *obj) {
@@ -308,28 +308,28 @@ void x13_InitSpritePosRelCam(Obj *obj) {
             obj->renderFlags = 1;
             obj->dirFlags = 0;
             obj->clut = GetClut(192, 480);
-            obj->anim = D_80119CB0;
+            obj->anim = x13_endingAnimA;
             obj->model = sp_TexSlots[3];
             break;
         case 9:
             obj->renderFlags = 0;
             obj->tpage = 9;
             obj->dirFlags = 1;
-            obj->anim = D_80119CD8;
+            obj->anim = x13_endingAnimB;
             obj->model = sp_TexSlots[5];
             break;
         case 10:
             obj->renderFlags = 0;
             obj->tpage = 10;
             obj->dirFlags = 1;
-            obj->anim = D_80119CE8;
+            obj->anim = x13_endingAnimC;
             obj->model = sp_TexSlots[6];
             break;
         case 11:
             obj->renderFlags = 0;
             obj->tpage = 12;
             obj->dirFlags = 1;
-            obj->anim = D_80119CF8;
+            obj->anim = x13_endingAnimD;
             obj->model = sp_TexSlots[7];
             break;
         }
@@ -371,7 +371,7 @@ void x13_InitSpritePosRelCam(Obj *obj) {
                 if (index == 0) {
                     obj->anim = D_80119CB8;
                 } else {
-                    obj->anim = D_80119CB0;
+                    obj->anim = x13_endingAnimA;
                 }
                 updated = &D_8009C3F0;
                 *updated |= 0x10;
@@ -386,7 +386,7 @@ void x13_InitSpritePosRelCam(Obj *obj) {
                 if (index == 1) {
                     obj->anim = D_80119CE0;
                 } else {
-                    obj->anim = D_80119CD8;
+                    obj->anim = x13_endingAnimB;
                 }
                 updated = &D_8009C3F0;
                 *updated |= 0x20;
@@ -401,7 +401,7 @@ void x13_InitSpritePosRelCam(Obj *obj) {
                 if (index == 2) {
                     obj->anim = D_80119CF0;
                 } else {
-                    obj->anim = D_80119CE8;
+                    obj->anim = x13_endingAnimC;
                 }
                 updated = &D_8009C3F0;
                 *updated |= 0x40;
@@ -416,7 +416,7 @@ void x13_InitSpritePosRelCam(Obj *obj) {
                 if (index == 3) {
                     obj->anim = D_80119D00;
                 } else {
-                    obj->anim = D_80119CF8;
+                    obj->anim = x13_endingAnimD;
                 }
                 updated = &D_8009C3F0;
                 *updated |= 0x80;

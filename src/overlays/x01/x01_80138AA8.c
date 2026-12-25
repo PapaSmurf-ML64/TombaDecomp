@@ -6,7 +6,7 @@
 #define X01_TALK_BTN sp_BtnConfirm
 #endif
 
-extern void *D_8013EE44, *D_8013EE30;
+extern void *D_8013EE44, *x01_eventAnimA;
 
 /* Select the message by facing and release the player when it closes. */
 void x01_SelectMsgFacingReleasePlayer(Obj *obj) {
@@ -62,7 +62,7 @@ void x01_SelectMsgFacingReleasePlayer(Obj *obj) {
                 *(s16 *)&obj->actionId = 10;
                 obj->dirFlags = restore;
             } while (0);
-            obj->anim = D_8013EE30;
+            obj->anim = x01_eventAnimA;
             Anim_ReloadCountdown(obj);
             obj->substate2 = 0;
         }
@@ -102,7 +102,7 @@ void x01_InitVariantSelectInteractHandler(Obj *obj) {
                 obj->state = 3;
             } else {
                 *(s16 *)&obj->actionId = 10;
-                obj->anim = D_8013EE30;
+                obj->anim = x01_eventAnimA;
                 Anim_ReloadCountdown(obj);
                 obj->brightness = 1;
             }
@@ -1493,7 +1493,7 @@ void x01_InitTaskUpdateProgIncomplete(Obj *obj) {
     }
 }
 
-extern s16 D_8013BD38[];
+extern s16 x01_randClutTable[];
 
 /* Start the spawn timer on a 32-unit boundary and track up to two children. */
 void x01_StartSpawnTimerOn32(Obj *obj) {
@@ -1507,7 +1507,7 @@ void x01_StartSpawnTimerOn32(Obj *obj) {
         work[1] = 0;
         work[2] = 0;
         /* Set the delay before checking the progress flag. */
-        *(volatile s16 *)&obj->clut = D_8013BD38[Rand() & 7];
+        *(volatile s16 *)&obj->clut = x01_randClutTable[Rand() & 7];
         if (g_EvSaveTheDwarves) {
             obj->state++;
         } else {
@@ -1530,7 +1530,7 @@ void x01_StartSpawnTimerOn32(Obj *obj) {
             }
             work[1] = 0;
         }
-        obj->clut = D_8013BD38[Rand() & 7];
+        obj->clut = x01_randClutTable[Rand() & 7];
         child = Actor_AllocEnemy();
         if (child) {
             child->active = 2;
@@ -1553,7 +1553,7 @@ void x01_StartSpawnTimerOn32(Obj *obj) {
 }
 
 extern struct { s32 x, y, z; } sp_CamPosX32;
-extern Pair16 D_8013BD48[];
+extern Pair16 x01_spawnOffsetPairs[];
 extern s16 D_8013BD58[];
 
 /* Spawn up to two objects with randomized delays and positions. */
@@ -1580,9 +1580,9 @@ void x01_SpawnUpTwoObjsRandomized(Obj *obj) {
                 child->variant = 0;
                 index = Rand() & 3;
                 child->x.w = sp_CamPosX32.x;
-                child->y.w = D_8013BD48[index].unk2 * 65536;
+                child->y.w = x01_spawnOffsetPairs[index].unk2 * 65536;
                 /* Store z before reloading the spawner to increment its count. */
-                *(volatile s32 *)&child->z.w = D_8013BD48[index].unk0 * 65536;
+                *(volatile s32 *)&child->z.w = x01_spawnOffsetPairs[index].unk0 * 65536;
                 (*(s16 *)&((Obj *)g_ActiveTargetObj)->drawMode)++;
             }
         }

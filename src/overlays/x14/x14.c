@@ -78,7 +78,7 @@ void x14_UpdateMovePlayerStateCheck(u8 *obj) {
 }
 
 extern u8 g_AreaTransitionState;
-extern void (*D_801249D0[])(Obj *);
+extern void (*x14_subtypeHandlers[])(Obj *);
 extern s16 D_801249EC[];
 
 /* Dispatch area updates, run the transition sequence and shake the camera in area seven. */
@@ -116,7 +116,7 @@ void x14_AreaUpdate(Obj *obj) {
         Player_ApproachOffset20((u8 *)obj);
         break;
     case 2:
-        D_801249D0[obj->subtype](obj);
+        x14_subtypeHandlers[obj->subtype](obj);
         g_AreaEntry = 0;
         break;
     case 4:
@@ -141,7 +141,7 @@ void x14_AreaUpdate(Obj *obj) {
             sp_FadeLevel = 2;
             Sound_StopAll();
             sp_MainState = 1;
-            sp_MovieId = D_801249C8[g_Area];
+            sp_MovieId = x14_areaMovieIds[g_Area];
             Thread_Open(1, Movie_Thread);
             obj->substate++;
         }
@@ -190,7 +190,7 @@ void x14_AreaUpdate(Obj *obj) {
         /* Fall through. */
     case 3:
 update:
-        D_801249D0[obj->subtype](obj);
+        x14_subtypeHandlers[obj->subtype](obj);
         break;
     case 12:
         /* Preserve the X save and the step and timer stores in that order. */

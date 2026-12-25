@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern void *D_8011EEEC[];
+extern void *x02_motionSubtypeAnims[];
 extern u8 D_8009C352;
 
 typedef struct {
@@ -333,7 +333,7 @@ void x02_CommandList(Obj *obj) {
 void x02_StartSubtypeAnimWaitEvent(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        obj->anim = D_8011EEEC[obj->subtype];
+        obj->anim = x02_motionSubtypeAnims[obj->subtype];
         Anim_ReloadCountdown(obj);
         obj->substate2++;
         break;
@@ -389,7 +389,7 @@ void x02_AdvanceObjEventFlagsAnim(Obj *obj) {
     case 1:
         switch (obj->substate2) {
         case 0:
-            obj->anim = D_8011EEEC[obj->subtype];
+            obj->anim = x02_motionSubtypeAnims[obj->subtype];
             Anim_ReloadCountdown(obj);
             obj->substate2++;
             break;

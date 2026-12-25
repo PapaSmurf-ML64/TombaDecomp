@@ -547,3 +547,4 @@ common_itemBoxH = 0x8011513A;
 common_itemTpage = 0x8011513C;
 common_itemTexSlot = 0x8011513E;
 common_itemAnims = 0x80115140;
+x16_variantAnims = 0x8011A7A8;

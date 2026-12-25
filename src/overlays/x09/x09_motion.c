@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern u8 g_MoveTableBounceF[];
-extern void *x09_effectAnim, *D_8012E230;
+extern void *x09_effectAnim, *x09_effectAnimB;
 
 /* Dive along a wave, and wait while the player is near before diving again. */
 void x09_DiveWaveWaitPlayerNear(Obj *obj) {
@@ -84,7 +84,7 @@ void x09_DiveWaveWaitPlayerNear(Obj *obj) {
     }
 }
 
-extern void *D_8012E240;
+extern void *x09_motionAnimB;
 
 /* Swim beside the carrier object at 0xA8; while it signals, follow its moves, else switch to mode 4 or back to mode 0. */
 void x09_SwimBesideCarrierObjA8(Obj *obj) {
@@ -107,7 +107,7 @@ void x09_SwimBesideCarrierObjA8(Obj *obj) {
         *(volatile s16 *)&obj->velY2 = -24;
         *(s16 *)&obj->actionId = 0;
         obj->substate2++;
-        obj->anim = D_8012E230;
+        obj->anim = x09_effectAnimB;
         Anim_ReloadCountdown(obj);
         obj->originX = (*(Obj **)obj->padA8)->xRef->h.i;
         obj->originY = (*(Obj **)obj->padA8)->y.h.i;
@@ -147,7 +147,7 @@ void x09_SwimBesideCarrierObjA8(Obj *obj) {
         } else {
             *(s16 *)&obj->actionId = 4;
             obj->substate2++;
-            obj->anim = D_8012E240;
+            obj->anim = x09_motionAnimB;
             Anim_ReloadCountdown(obj);
             obj->moveTable = g_MoveTableBounceF;
         }
@@ -315,7 +315,7 @@ void x09_ApproachCamPtGrabLift(Obj *obj) {
         *(volatile s16 *)&obj->velX = 0x180;
         *(volatile s16 *)&obj->timer = 180;
         *(volatile s16 *)&obj->actionId = 0;
-        obj->anim = D_8012E230;
+        obj->anim = x09_effectAnimB;
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -527,7 +527,7 @@ void x09_HopUpDownTowardParents(Obj *obj) {
     case 0:
         obj->substate2++;
         *(s16 *)&obj->actionId = 0;
-        obj->anim = D_8012E230;
+        obj->anim = x09_effectAnimB;
         Anim_ReloadCountdown(obj);
         if ((*(Obj **)((u8 *)obj + 0xA8))->y.h.i > obj->y.h.i) {
             obj->animIndex = 0;
@@ -757,7 +757,7 @@ void x09_LungeForwardRecoilOnContact(Obj *obj) {
         /* Keep the timer and speed stores before their animation loads. */
         *(volatile s16 *)&obj->timer = 32;
         *(s16 *)&obj->actionId = 0;
-        obj->anim = D_8012E230;
+        obj->anim = x09_effectAnimB;
         Anim_ReloadCountdown(obj);
         obj->drawMode = 0;
         obj->rot = 0;
@@ -786,14 +786,14 @@ void x09_LungeForwardRecoilOnContact(Obj *obj) {
             obj->timer = 0;
             *(s16 *)&obj->actionId = 4;
             *(volatile s16 *)&obj->velX = obj->velX + obj->velX2;
-            animation = D_8012E240;
+            animation = x09_motionAnimB;
             goto animate;
         } else {
             Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 48);
             if (--obj->timer == -1) {
                 obj->substate2++;
                 *(s16 *)&obj->actionId = 4;
-                obj->anim = D_8012E240;
+                obj->anim = x09_motionAnimB;
                 Anim_ReloadCountdown(obj);
                 obj->velX += obj->velX2;
             }
@@ -869,7 +869,7 @@ animate:
     }
 }
 
-extern void *D_8012E24C, *D_8012E250;
+extern void *D_8012E24C, *x09_motionAnimC;
 
 /* Roll along the ground while spinning, turn at walls, then hop up and land back in the idle state. */
 void x09_RollGroundSpinningTurnWalls(Obj *obj) {
@@ -963,7 +963,7 @@ void x09_RollGroundSpinningTurnWalls(Obj *obj) {
             obj->substate2 = 5;
             obj->drawMode = 0;
             *(s16 *)&obj->actionId = 1;
-            obj->anim = D_8012E250;
+            obj->anim = x09_motionAnimC;
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -1002,7 +1002,7 @@ void x09_RollGroundSpinningTurnWalls(Obj *obj) {
         if (obj->velY < -0x1FF) {
             obj->substate2 = 5;
             *(s16 *)&obj->actionId = 1;
-            obj->anim = D_8012E250;
+            obj->anim = x09_motionAnimC;
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -1181,7 +1181,7 @@ extern u8 g_EvMonsterHunt;
 #endif
 
 extern u8 g_InvRiseAndShinePowder, D_8009C3E6, D_8009C3EB;
-extern void *D_8012E254, *D_8012E258;
+extern void *x09_motionAnimD, *D_8012E258;
 
 /* Knocked away: bounce off walls and the floor a few times, then rise while spinning; on the last hit, wait and spawn object 0x8A or 12 (Probably: the reward). */
 void x09_KnockedBounceOffWallsFloor(Obj *obj) {
@@ -1198,7 +1198,7 @@ void x09_KnockedBounceOffWallsFloor(Obj *obj) {
             obj->active = 2;
         }
         *(s16 *)&obj->actionId = 0;
-        obj->anim = D_8012E254;
+        obj->anim = x09_motionAnimD;
         Anim_ReloadCountdown(obj);
         if (obj->brightness) {
             (*(Obj **)obj->padA8)->dirFlags = 1 - obj->dirFlags;
@@ -1433,7 +1433,7 @@ void x09_KnockedBounceOffWallsFloor(Obj *obj) {
         *(volatile s32 *)&obj->rot = 0x80;
         *(s16 *)&obj->actionId = 0;
         obj->substate2++;
-        obj->anim = D_8012E254;
+        obj->anim = x09_motionAnimD;
         Anim_ReloadCountdown(obj);
     case 6:
         Anim_Tick(obj);
@@ -1459,7 +1459,7 @@ void x09_KnockedBounceOffWallsFloor(Obj *obj) {
         obj->drawMode = 0;
         *(s16 *)&obj->actionId = 1;
         obj->substate2++;
-        obj->anim = D_8012E250;
+        obj->anim = x09_motionAnimC;
         Anim_ReloadCountdown(obj);
         break;
     case 8:
@@ -2087,7 +2087,7 @@ void x09_InitUpdateAdvanceReleaseObj(Obj *obj) {
     }
 }
 
-extern void *D_8012D424, *D_8012D428;
+extern void *x09_motionAnimA, *D_8012D428;
 
 /* Wait for the player in range, then run the grab cutscene that carries the player away. */
 void x09_WaitPlayerInRangeRun(Obj *obj) {
@@ -2104,7 +2104,7 @@ void x09_WaitPlayerInRangeRun(Obj *obj) {
 #ifdef VERSION_JP
         {
             register u32 model_jp asm("a1") = sp_AuxSpriteModel2;
-            register void *anim_jp asm("v1") = D_8012D424;
+            register void *anim_jp asm("v1") = x09_motionAnimA;
 
             obj->tpage = 13;
             obj->renderFlags = 1;
@@ -2123,7 +2123,7 @@ void x09_WaitPlayerInRangeRun(Obj *obj) {
         }
 #else
         model = sp_AuxSpriteModel2;
-        anim = D_8012D424;
+        anim = x09_motionAnimA;
         obj->tpage = 13;
         obj->drawMode = 2;
         obj->depth = 5;
@@ -2354,7 +2354,7 @@ typedef struct {
     s16 subtype, variant;
 } X09Spawn;
 
-extern X09Spawn D_8012A630[];
+extern X09Spawn x09_spawnEntries[];
 extern u8 g_EvWorldsGreatestPout;
 
 /* Spawn the area list and set each registered actor's state from progress flags. */
@@ -2367,12 +2367,12 @@ void x09_SpawnAreaListSetRegistered(Obj *parent) {
     s32 end;
 
     i = 0;
-    entry = D_8012A630;
+    entry = x09_spawnEntries;
     if (entry->flags == 0xFF) return;
     active = 3;
     end = 0xFF;
     flags = &g_EvTearsFromAFlower;
-    for (; entry->flags != end; entry = &D_8012A630[++i]) {
+    for (; entry->flags != end; entry = &x09_spawnEntries[++i]) {
         /* Reload the flags separately from the terminator check. */
         if (*(volatile u16 *)&entry->flags & 0x80) {
             Obj *child = Actor_AllocProp();

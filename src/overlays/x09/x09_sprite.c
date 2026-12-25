@@ -403,7 +403,7 @@ void x09_PathMove(Obj *obj) {
     cam[8] &= 0xFFF;
 }
 
-extern void *D_8012A4D8[], *D_8012A4EC[], *D_80130408;
+extern void *x09_clutImagesA[], *x09_clutImagesB[], *D_80130408;
 
 /* Save the initial coordinates, load two palette rows, then update the sprite. */
 void x09_SaveInitCoordsLoadTwo(Obj *obj) {
@@ -421,16 +421,16 @@ void x09_SaveInitCoordsLoadTwo(Obj *obj) {
         obj->scale = obj->z.h.i;
         /* Index g_MouseFormActive through the flag table to keep the load after the saves. */
         if (g_EventFlags2[0x62]) {
-            Gfx_LoadImageXYWH(D_8012A4D8[4], 144, 496, 16, 1);
-            Gfx_LoadImageXYWH(D_8012A4EC[4], 144, 497, 16, 1);
+            Gfx_LoadImageXYWH(x09_clutImagesA[4], 144, 496, 16, 1);
+            Gfx_LoadImageXYWH(x09_clutImagesB[4], 144, 497, 16, 1);
 #ifndef VERSION_JP
         } else if (g_PsychicFishActive) {
-            Gfx_LoadImageXYWH(D_8012A4D8[4], 144, 496, 16, 1);
-            Gfx_LoadImageXYWH(D_8012A4EC[4], 144, 497, 16, 1);
+            Gfx_LoadImageXYWH(x09_clutImagesA[4], 144, 496, 16, 1);
+            Gfx_LoadImageXYWH(x09_clutImagesB[4], 144, 497, 16, 1);
 #endif
         } else {
-            Gfx_LoadImageXYWH(D_8012A4D8[g_PlayerOutfit], 144, 496, 16, 1);
-            Gfx_LoadImageXYWH(D_8012A4EC[g_EquippedPants], 144, 497, 16, 1);
+            Gfx_LoadImageXYWH(x09_clutImagesA[g_PlayerOutfit], 144, 496, 16, 1);
+            Gfx_LoadImageXYWH(x09_clutImagesB[g_EquippedPants], 144, 497, 16, 1);
         }
         obj->tpage = 1;
         obj->renderFlags = 0x80;
@@ -658,7 +658,7 @@ void x09_UpdatePairedRotObjsSync(Obj *obj) {
     }
 }
 
-extern s16 D_8012A500[][4];
+extern s16 x09_subtypeBoxes[][4];
 void x09_MapObjsSubtypeChildOffset(Obj *);
 void x09_ApplyParentMatrix(Obj *);
 
@@ -674,10 +674,10 @@ void x09_LoadSubtypeBoundsSaveInit(Obj *obj) {
         switch (step) {
         case 0:
             obj->substate = step + 1;
-            obj->boxHalfW = D_8012A500[obj->subtype][0];
-            obj->boxW = D_8012A500[obj->subtype][1];
-            obj->boxHalfH = D_8012A500[obj->subtype][2];
-            obj->boxH = D_8012A500[obj->subtype][3];
+            obj->boxHalfW = x09_subtypeBoxes[obj->subtype][0];
+            obj->boxW = x09_subtypeBoxes[obj->subtype][1];
+            obj->boxHalfH = x09_subtypeBoxes[obj->subtype][2];
+            obj->boxH = x09_subtypeBoxes[obj->subtype][3];
             break;
         case 1:
             obj->state++;

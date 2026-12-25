@@ -664,7 +664,7 @@ void x10_InitEventTaskWaitProg(Obj *obj) {
 }
 
 /* Keep the default halfword loads interleaved with the child stores. */
-extern volatile u16 D_8012E8B8, D_8012E8BA, D_8012E8BC, D_8012E8BE, D_8012E8C0, D_8012E8C2;
+extern volatile u16 x10_childDirFlags, x10_childSubtype, x10_childVariant, x10_childPosX, x10_childPosY, x10_childPosZ;
 
 /* Spawn a type-0x32 object from the overlay defaults and advance the spawner. */
 void x10_SpawnOverlayActorDefault(Obj *o) {
@@ -673,12 +673,12 @@ void x10_SpawnOverlayActorDefault(Obj *o) {
     if (child != NULL) {
         child[0] = 3;
         child[2] = OBJ_ENEMY_OVERLAY_DISPATCH;
-        *(u16 *)(child + 0x2E) = D_8012E8B8;
-        child[3] = D_8012E8BA;
-        child[0xC] = D_8012E8BC;
-        *(u16 *)(child + 0x12) = D_8012E8BE;
-        *(u16 *)(child + 0x16) = D_8012E8C0;
-        *(u16 *)(child + 0x1A) = D_8012E8C2;
+        *(u16 *)(child + 0x2E) = x10_childDirFlags;
+        child[3] = x10_childSubtype;
+        child[0xC] = x10_childVariant;
+        *(u16 *)(child + 0x12) = x10_childPosX;
+        *(u16 *)(child + 0x16) = x10_childPosY;
+        *(u16 *)(child + 0x1A) = x10_childPosZ;
     }
     o->state++;
     o->substate = 0;
@@ -695,8 +695,8 @@ void x10_ObjClose6(Obj *obj) {
 }
 
 /* Preserve the halfword loads for the child defaults, including the byte fields. */
-extern volatile u16 D_8012E8B8, D_8012E8BA, D_8012E8BC;
-extern volatile u16 D_8012E8BE, D_8012E8C0, D_8012E8C2;
+extern volatile u16 x10_childDirFlags, x10_childSubtype, x10_childVariant;
+extern volatile u16 x10_childPosX, x10_childPosY, x10_childPosZ;
 
 /* Spawn the configured child and advance the spawner. */
 void x10_SpawnCfgChildAdvanceSpawner(Obj *obj) {
@@ -708,12 +708,12 @@ void x10_SpawnCfgChildAdvanceSpawner(Obj *obj) {
         if (child != NULL) {
             child->active = 3;
             child->type = OBJ_ENEMY_OVERLAY_DISPATCH;
-            child->dirFlags = D_8012E8B8;
-            child->subtype = D_8012E8BA;
-            child->variant = D_8012E8BC;
-            child->x.h.i = D_8012E8BE;
-            child->y.h.i = D_8012E8C0;
-            child->z.h.i = D_8012E8C2;
+            child->dirFlags = x10_childDirFlags;
+            child->subtype = x10_childSubtype;
+            child->variant = x10_childVariant;
+            child->x.h.i = x10_childPosX;
+            child->y.h.i = x10_childPosY;
+            child->z.h.i = x10_childPosZ;
         }
         state = obj->state;
         obj->substate = 0;
