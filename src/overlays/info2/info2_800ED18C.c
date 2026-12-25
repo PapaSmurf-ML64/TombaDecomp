@@ -1,10 +1,10 @@
 #include "common.h"
 #include "info.h"
-extern SAnimSet D_800FDBD8[];
-extern SAnimSet D_800FDD84[];
-extern SAnimSet D_800FDEC0[];
-extern SAnimSet D_800FDEFC[];
-extern SAnimSet D_800FDF6C[];
+extern SAnimSet info2_npcAnimSetsA[];
+extern SAnimSet info2_npcAnimSetsB[];
+extern SAnimSet info2_npcAnimSetsC[];
+extern SAnimSet info2_npcAnimSetsD[];
+extern SAnimSet info2_npcAnimSetsE[];
 extern u8 D_8009C310;
 extern SAnimSet info2_animSets[];
 typedef struct { u16 unk0; u16 pad[5]; } SU16x12;
@@ -45,7 +45,7 @@ extern u16 *sp_MapViewHeader;
 extern u8 *sp_MapViewClut;
 extern u16 LoadClut(void *clut, s32 x, s32 y);
 extern void info2_MapCopyLayer(s32 layer, u8 *buf);
-extern u8 *D_800FDCB4;
+extern u8 *info2_mapLayerConfig;
 extern s16 *g_PlayerAnim;
 extern s16 info2_areaBounds[][4];
 extern Obj **sp_ObjList2;
@@ -417,7 +417,7 @@ void info2_ObjTask(Obj *obj) {
 
 /* Sets the animation from the object's own set (by unk3), entry `anim`. */
 void info2_SetOwnAnim(Obj *obj, u16 anim, s16 frame) {
-    obj->anim = D_800FDD84[obj->subtype].anims[anim];
+    obj->anim = info2_npcAnimSetsB[obj->subtype].anims[anim];
     Anim_Step(obj, frame);
 }
 
@@ -426,7 +426,7 @@ void info2_SetDirAnimIfChangedA(Obj *obj, s16 anim, s16 frame) {
     u16 i = obj->dirFlags + anim;
 
     if ((s16)i != obj->lastAnimIndex) {
-        obj->anim = D_800FDD84[obj->subtype].anims[(s16)i];
+        obj->anim = info2_npcAnimSetsB[obj->subtype].anims[(s16)i];
         Anim_Step(obj, frame);
         obj->lastAnimIndex = i;
     }
@@ -441,7 +441,7 @@ void info2_AnimSubState(Obj *obj) {
     case 0:
         anim = obj->dirFlags;
         if (anim != obj->lastAnimIndex) {
-            obj->anim = D_800FDD84[obj->subtype].anims[anim];
+            obj->anim = info2_npcAnimSetsB[obj->subtype].anims[anim];
             Anim_Step(obj, 0);
             obj->lastAnimIndex = anim;
         }
@@ -464,7 +464,7 @@ void info2_PatrolVertA(Obj *obj) {
         obj->velY2 = obj->dirFlags & 2 ? 128 : -128;
         anim = obj->dirFlags + 4;
         if (anim != obj->lastAnimIndex) {
-            obj->anim = D_800FDD84[obj->subtype].anims[anim];
+            obj->anim = info2_npcAnimSetsB[obj->subtype].anims[anim];
             Anim_Step(obj, 0);
             obj->lastAnimIndex = anim;
         }
@@ -493,7 +493,7 @@ void info2_PatrolVertA(Obj *obj) {
             obj->velY2 = -obj->velY2;
             anim = obj->dirFlags + 4;
             if (anim != obj->lastAnimIndex) {
-                obj->anim = D_800FDD84[obj->subtype].anims[anim];
+                obj->anim = info2_npcAnimSetsB[obj->subtype].anims[anim];
                 Anim_Step(obj, 0);
                 obj->lastAnimIndex = anim;
             }
@@ -512,7 +512,7 @@ void info2_PatrolHorizA(Obj *obj) {
         obj->velX2 = obj->dirFlags & 2 ? -128 : 128;
         anim = obj->dirFlags + 4;
         if (anim != obj->lastAnimIndex) {
-            obj->anim = D_800FDD84[obj->subtype].anims[anim];
+            obj->anim = info2_npcAnimSetsB[obj->subtype].anims[anim];
             Anim_Step(obj, 0);
             obj->lastAnimIndex = anim;
         }
@@ -541,7 +541,7 @@ void info2_PatrolHorizA(Obj *obj) {
             obj->velX2 = -obj->velX2;
             anim = obj->dirFlags + 4;
             if (anim != obj->lastAnimIndex) {
-                obj->anim = D_800FDD84[obj->subtype].anims[anim];
+                obj->anim = info2_npcAnimSetsB[obj->subtype].anims[anim];
                 Anim_Step(obj, 0);
                 obj->lastAnimIndex = anim;
             }
@@ -561,7 +561,7 @@ void info2_PatrolDiagYA(Obj *obj) {
         obj->velY2 = obj->dirFlags & 2 ? 128 : -128;
         anim = obj->dirFlags + 4;
         if (anim != obj->lastAnimIndex) {
-            obj->anim = D_800FDD84[obj->subtype].anims[anim];
+            obj->anim = info2_npcAnimSetsB[obj->subtype].anims[anim];
             Anim_Step(obj, 0);
             obj->lastAnimIndex = anim;
         }
@@ -592,7 +592,7 @@ void info2_PatrolDiagYA(Obj *obj) {
             obj->velY2 = -obj->velY2;
             anim = obj->dirFlags + 4;
             if (anim != obj->lastAnimIndex) {
-                obj->anim = D_800FDD84[obj->subtype].anims[anim];
+                obj->anim = info2_npcAnimSetsB[obj->subtype].anims[anim];
                 Anim_Step(obj, 0);
                 obj->lastAnimIndex = anim;
             }
@@ -612,7 +612,7 @@ void info2_PatrolDiagXA(Obj *obj) {
         obj->velY2 = obj->dirFlags & 2 ? 128 : -128;
         anim = obj->dirFlags + 4;
         if (anim != obj->lastAnimIndex) {
-            obj->anim = D_800FDD84[obj->subtype].anims[anim];
+            obj->anim = info2_npcAnimSetsB[obj->subtype].anims[anim];
             Anim_Step(obj, 0);
             obj->lastAnimIndex = anim;
         }
@@ -643,7 +643,7 @@ void info2_PatrolDiagXA(Obj *obj) {
             obj->velY2 = -obj->velY2;
             anim = obj->dirFlags + 4;
             if (anim != obj->lastAnimIndex) {
-                obj->anim = D_800FDD84[obj->subtype].anims[anim];
+                obj->anim = info2_npcAnimSetsB[obj->subtype].anims[anim];
                 Anim_Step(obj, 0);
                 obj->lastAnimIndex = anim;
             }
@@ -923,7 +923,7 @@ void info2_TalkFaceAndRestoreA(Obj *obj) {
         obj->dirFlags = obj->hitFlag - 1;
         anim = obj->dirFlags + 8;
         if (anim != obj->lastAnimIndex) {
-            obj->anim = D_800FDD84[obj->subtype].anims[anim];
+            obj->anim = info2_npcAnimSetsB[obj->subtype].anims[anim];
             Anim_Step(obj, 0);
             obj->lastAnimIndex = anim;
         }
@@ -1065,7 +1065,7 @@ void info2_CharUpdateA(Obj *obj) {
                 s16 anim = obj->dirFlags;
 
                 if (anim != obj->lastAnimIndex) {
-                    obj->anim = D_800FDD84[obj->subtype].anims[anim];
+                    obj->anim = info2_npcAnimSetsB[obj->subtype].anims[anim];
                     Anim_Step(obj, 0);
                     obj->lastAnimIndex = anim;
                 }

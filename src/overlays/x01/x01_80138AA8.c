@@ -70,7 +70,7 @@ void x01_SelectMsgFacingReleasePlayer(Obj *obj) {
     }
 }
 
-extern void *D_8013EE08[];
+extern void *x01_actorAnimsC[];
 extern u8 D_8009C127;
 void x01_AltAnimFramesTimeEvent(Obj *obj);
 
@@ -95,7 +95,7 @@ void x01_InitVariantSelectInteractHandler(Obj *obj) {
         obj->health = *(volatile u16 *)&obj->dirFlags;
         obj->model = sp_AreaSpriteModels[0];
         *(s16 *)&obj->actionId = variant;
-        *(void *volatile *)&obj->anim = D_8013EE08[variant];
+        *(void *volatile *)&obj->anim = x01_actorAnimsC[variant];
         obj->brightness = 0;
         if (D_8009C127 == 255) {
             if (obj->variant) {

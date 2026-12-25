@@ -16,7 +16,7 @@ typedef struct {
     s16 saves;
 } CardState;
 
-/* Save file summary read from a card (D_800F6088[slot][15]). */
+/* Save file summary read from a card (dspsub2_cardSlotSummaries[slot][15]). */
 typedef struct {
     s16 slot, unk2, unk4, unk6;
     s32 unk8, unkC;
@@ -33,11 +33,11 @@ typedef struct {
 } CardMenu;
 
 extern CardState D_800F5DD0[];       /* both card slots */
-extern CardSummary D_800F6088[][15]; /* file summaries per slot */
+extern CardSummary dspsub2_cardSlotSummaries[][15]; /* file summaries per slot */
 extern s16 D_800F5DAC[];             /* listed file count per slot */
-extern s16 D_800F5D6C[][16];         /* listed file indices per slot */
+extern s16 dspsub2_cardBlockIndices[][16];         /* listed file indices per slot */
 extern s32 D_800F5DB8;
 extern s32 D_800F5DBC[], D_800F5DC4, D_800F5DC8;
-extern s16 D_800F5D60, D_800F5D64, D_800F5D68; /* list cursor and scroll */
+extern s16 dspsub2_scrollTargetY, dspsub2_scrollCurY, dspsub2_scrollTopY; /* list cursor and scroll */
 
 #endif

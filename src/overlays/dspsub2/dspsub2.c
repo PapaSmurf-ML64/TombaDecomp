@@ -115,9 +115,9 @@ s32 dspsub2_CardScanFiles(CardState *card, s32 channel) {
     for (i = 0; i < 15; i++) {
         card->slots[i] = 255;
 #ifdef VERSION_JP
-        D_800F6088[0][i].slot = -1;
+        dspsub2_cardSlotSummaries[0][i].slot = -1;
 #else
-        D_800F6088[channel][i].slot = -1;
+        dspsub2_cardSlotSummaries[channel][i].slot = -1;
 #endif
         scan.used[i] = 0;
     }
@@ -138,9 +138,9 @@ s32 dspsub2_CardScanFiles(CardState *card, s32 channel) {
                 strncpy(card->names[block], scan.entry.name, 20);
                 dspsub2_CardReadFile(D_800F5C68, D_800F5C88, 512, 128);
 #ifdef VERSION_JP
-                summary = &D_800F6088[0][block];
+                summary = &dspsub2_cardSlotSummaries[0][block];
 #else
-                summary = &D_800F6088[channel][block];
+                summary = &dspsub2_cardSlotSummaries[channel][block];
 #endif
                 /* Scalar stores keep the reads interleaved with the summary writes. */
                 *(s16 *)((u8 *)summary + 2) = D_800F5C88[0];
@@ -162,9 +162,9 @@ s32 dspsub2_CardScanFiles(CardState *card, s32 channel) {
                 for (i = 0; i < scan.entry.size / 8192; i++) {
                     card->slots[block + i] = 255;
 #ifdef VERSION_JP
-                    D_800F6088[0][block + i].slot = -2;
+                    dspsub2_cardSlotSummaries[0][block + i].slot = -2;
 #else
-                    D_800F6088[channel][block + i].slot = -2;
+                    dspsub2_cardSlotSummaries[channel][block + i].slot = -2;
 #endif
                 }
             }
@@ -177,9 +177,9 @@ s32 dspsub2_CardScanFiles(CardState *card, s32 channel) {
     if (card->blocks < 15) {
         for (i = card->blocks; i < 15; i++) {
 #ifdef VERSION_JP
-            summary = &D_800F6088[0][i];
+            summary = &dspsub2_cardSlotSummaries[0][i];
 #else
-            summary = &D_800F6088[channel][i];
+            summary = &dspsub2_cardSlotSummaries[channel][i];
 #endif
             summary->unk2 = -1;
             for (j = 0; j < 15; j++) {

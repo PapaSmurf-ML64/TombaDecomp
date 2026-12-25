@@ -503,7 +503,7 @@ void x00_LaunchObjSlowHorizMove(Obj *obj) {
             obj->velX = 0;
             obj->velY = 0;
             *(s16 *)(g_PlayerWork + 0x2E) = 255;
-            obj->rot = D_80114638[obj->slopeAngle];
+            obj->rot = common_slopeRotTable[obj->slopeAngle];
             obj->state = 1;
             obj->substate = 0;
             obj->substate2 = 0;
@@ -564,7 +564,7 @@ void x00_RotFacingUpdateContactStates(Obj *obj) {
         if (obj->hitFlag) {
             obj->hitFlag = 0;
             obj->velY2 = 0;
-            obj->rot = D_80114638[obj->slopeAngle];
+            obj->rot = common_slopeRotTable[obj->slopeAngle];
             break;
         }
         Coll_ProbeGroundThreePoints(obj, 0, 0);
@@ -2432,7 +2432,7 @@ void x00_ToggleContactAnimsSoundsSpawn(Obj *obj) {
     }
 }
 
-extern u8 D_8013831C[][4];
+extern u8 x00_frameHitboxes[][4];
 
 /* Advance the animation and apply the new frame's bounds and duration. */
 s32 x00_AdvanceAnimApplyFramesBounds(Obj *obj) {
@@ -2445,7 +2445,7 @@ s32 x00_AdvanceAnimApplyFramesBounds(Obj *obj) {
         case 0:
             obj->anim = frame + 1;
             {
-                u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
@@ -2458,7 +2458,7 @@ s32 x00_AdvanceAnimApplyFramesBounds(Obj *obj) {
             obj->anim = frame + 1;
             obj->anim = *(Frame8 **)obj->anim;
             {
-                u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
@@ -2474,7 +2474,7 @@ s32 x00_AdvanceAnimApplyFramesBounds(Obj *obj) {
             obj->anim = frame + 1;
             obj->anim = *(Frame8 **)obj->anim;
             {
-                u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
@@ -2505,7 +2505,7 @@ s32 x00_MoveFrameOffsetsAdvanceNonterminal(Obj *obj) {
                 u16 offset;
 
                 {
-                    u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                    u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                     obj->boxHalfW = *bounds++;
                     obj->boxW = *bounds++;
@@ -2533,7 +2533,7 @@ s32 x00_MoveFrameOffsetsAdvanceNonterminal(Obj *obj) {
                 u16 offset;
 
                 {
-                    u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                    u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                     obj->boxHalfW = *bounds++;
                     obj->boxW = *bounds++;
@@ -2661,7 +2661,7 @@ typedef struct {
 } X00Jump;
 
 extern u8 g_MoveTableBounceA[];
-extern Frame8 *D_801394A8[];
+extern Frame8 *x00_actorAnims[];
 
 /* Rotate through a fall and two bounces, then resume the saved action. */
 void x00_RotFallTwoBouncesResume(Obj *obj) {
@@ -2689,9 +2689,9 @@ void x00_RotFallTwoBouncesResume(Obj *obj) {
             obj->substate3++;
             saved->rotation = 192;
             *(u16 *)&obj->actionId = 30;
-            obj->anim = D_801394A8[30];
+            obj->anim = x00_actorAnims[30];
             {
-                u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
@@ -2726,9 +2726,9 @@ void x00_RotFallTwoBouncesResume(Obj *obj) {
             obj->timer = 2;
             obj->substate3++;
             *(u16 *)&obj->actionId = 29;
-            obj->anim = D_801394A8[29];
+            obj->anim = x00_actorAnims[29];
             {
-                u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
@@ -2747,9 +2747,9 @@ void x00_RotFallTwoBouncesResume(Obj *obj) {
             obj->groundState = 1;
             obj->substate3++;
             *(u16 *)&obj->actionId = 30;
-            obj->anim = D_801394A8[30];
+            obj->anim = x00_actorAnims[30];
             {
-                u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
@@ -2781,9 +2781,9 @@ void x00_RotFallTwoBouncesResume(Obj *obj) {
                 obj->timer = 2;
                 obj->substate3++;
                 *(u16 *)&obj->actionId = 29;
-                obj->anim = D_801394A8[29];
+                obj->anim = x00_actorAnims[29];
                 {
-                    u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                    u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                     obj->boxHalfW = *bounds++;
                     obj->boxW = *bounds++;
@@ -2803,9 +2803,9 @@ void x00_RotFallTwoBouncesResume(Obj *obj) {
             obj->hitFlag = 0;
             obj->substate3++;
             *(u16 *)&obj->actionId = 30;
-            obj->anim = D_801394A8[30];
+            obj->anim = x00_actorAnims[30];
             {
-                u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
@@ -2826,9 +2826,9 @@ void x00_RotFallTwoBouncesResume(Obj *obj) {
                 saved->rotation = 224;
                 obj->timer = 1;
                 *(u16 *)&obj->actionId = 31;
-                obj->anim = D_801394A8[31];
+                obj->anim = x00_actorAnims[31];
                 {
-                    u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                    u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                     obj->boxHalfW = *bounds++;
                     obj->boxW = *bounds++;
@@ -2860,9 +2860,9 @@ void x00_RotFallTwoBouncesResume(Obj *obj) {
                 obj->timer = 20;
                 obj->substate3++;
                 *(u16 *)&obj->actionId = 23;
-                obj->anim = D_801394A8[23];
+                obj->anim = x00_actorAnims[23];
                 {
-                    u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                    u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                     obj->boxHalfW = *bounds++;
                     obj->boxW = *bounds++;
@@ -2905,9 +2905,9 @@ void x00_JumpSpawnLandingEffectRestore(Obj *obj) {
         obj->hitFlag = 0;
         obj->substate3++;
         *(u16 *)&obj->actionId = 22;
-        obj->anim = D_801394A8[22];
+        obj->anim = x00_actorAnims[22];
         {
-            u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+            u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
@@ -2960,9 +2960,9 @@ void x00_JumpSpawnLandingEffectRestore(Obj *obj) {
         obj->timer = 30;
         obj->substate3++;
         *(u16 *)&obj->actionId = 23;
-        obj->anim = D_801394A8[23];
+        obj->anim = x00_actorAnims[23];
         {
-            u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+            u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
@@ -3001,9 +3001,9 @@ void x00_RunJumpSlideStopChoose(Obj *obj) {
         obj->timer = 40;
         obj->moveTable = g_MoveTableBounceA;
         *(u16 *)&obj->actionId = 9;
-        obj->anim = D_801394A8[9];
+        obj->anim = x00_actorAnims[9];
         {
-            u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+            u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
@@ -3023,9 +3023,9 @@ void x00_RunJumpSlideStopChoose(Obj *obj) {
             obj->hitFlag = 0;
             obj->substate3++;
             *(u16 *)&obj->actionId = 17;
-            obj->anim = D_801394A8[17];
+            obj->anim = x00_actorAnims[17];
             {
-                u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
@@ -3067,9 +3067,9 @@ void x00_RunJumpSlideStopChoose(Obj *obj) {
         obj->hitFlag = 0;
         obj->substate3++;
         *(u16 *)&obj->actionId = 13;
-        obj->anim = D_801394A8[13];
+        obj->anim = x00_actorAnims[13];
         {
-            u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+            u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
@@ -3175,9 +3175,9 @@ void x00_RunJumpSlideStopChoose(Obj *obj) {
         obj->timer = 120;
         obj->substate3++;
         *(u16 *)&obj->actionId = 14;
-        obj->anim = D_801394A8[14];
+        obj->anim = x00_actorAnims[14];
         {
-            u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+            u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
@@ -3192,9 +3192,9 @@ void x00_RunJumpSlideStopChoose(Obj *obj) {
             obj->timer = 60;
             obj->substate3++;
             *(u16 *)&obj->actionId = 11;
-            obj->anim = D_801394A8[11];
+            obj->anim = x00_actorAnims[11];
             {
-                u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
@@ -3240,9 +3240,9 @@ void x00_JumpBackwardSpinOnRebound(Obj *obj) {
         obj->moveTable = g_MoveTableBounceC;
         obj->substate3++;
         *(u16 *)&obj->actionId = 32;
-        obj->anim = D_801394A8[32];
+        obj->anim = x00_actorAnims[32];
         {
-            u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+            u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
@@ -3309,9 +3309,9 @@ void x00_JumpBackwardSpinOnRebound(Obj *obj) {
                 obj->timer = 30;
 #endif
                 *(u16 *)&obj->actionId = 34;
-                obj->anim = D_801394A8[34];
+                obj->anim = x00_actorAnims[34];
                 {
-                    u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                    u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                     obj->boxHalfW = *bounds++;
                     obj->boxW = *bounds++;
@@ -3328,9 +3328,9 @@ void x00_JumpBackwardSpinOnRebound(Obj *obj) {
             obj->substate3++;
             spin->bounces = 1;
             *(u16 *)&obj->actionId = 33;
-            obj->anim = D_801394A8[33];
+            obj->anim = x00_actorAnims[33];
             {
-                u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
@@ -3374,9 +3374,9 @@ void x00_JumpBackwardSpinOnRebound(Obj *obj) {
                     obj->timer = 30;
 #endif
                     *(u16 *)&obj->actionId = 34;
-                    obj->anim = D_801394A8[34];
+                    obj->anim = x00_actorAnims[34];
                     {
-                        u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                        u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                         obj->boxHalfW = *bounds++;
                         obj->boxW = *bounds++;
@@ -3400,9 +3400,9 @@ void x00_JumpBackwardSpinOnRebound(Obj *obj) {
 #endif
                     obj->substate3++;
                     *(u16 *)&obj->actionId = 34;
-                    obj->anim = D_801394A8[34];
+                    obj->anim = x00_actorAnims[34];
                     {
-                        u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                        u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                         obj->boxHalfW = *bounds++;
                         obj->boxW = *bounds++;
@@ -3418,9 +3418,9 @@ void x00_JumpBackwardSpinOnRebound(Obj *obj) {
         if (--obj->timer == -1) {
             obj->substate3++;
             *(u16 *)&obj->actionId = 42;
-            obj->anim = D_801394A8[42];
+            obj->anim = x00_actorAnims[42];
             {
-                u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
@@ -3440,9 +3440,9 @@ void x00_JumpBackwardSpinOnRebound(Obj *obj) {
             obj->timer = 60;
             obj->substate3++;
             *(u16 *)&obj->actionId = 43;
-            obj->anim = D_801394A8[43];
+            obj->anim = x00_actorAnims[43];
             {
-                u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
@@ -3460,9 +3460,9 @@ void x00_JumpBackwardSpinOnRebound(Obj *obj) {
             obj->timer = 60;
             obj->substate3++;
             *(u16 *)&obj->actionId = 44;
-            obj->anim = D_801394A8[44];
+            obj->anim = x00_actorAnims[44];
             {
-                u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
@@ -3504,9 +3504,9 @@ void x00_AccelBrakePastCamMargin(Obj *obj) {
         Obj_SetFacingByX(obj);
         obj->timer = 40;
         *(u16 *)&obj->actionId = 9;
-        obj->anim = D_801394A8[9];
+        obj->anim = x00_actorAnims[9];
         {
-            u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+            u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
@@ -3525,9 +3525,9 @@ void x00_AccelBrakePastCamMargin(Obj *obj) {
             obj->hitFlag = 0;
             obj->substate3++;
             *(u16 *)&obj->actionId = 17;
-            obj->anim = D_801394A8[17];
+            obj->anim = x00_actorAnims[17];
             {
-                u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
@@ -3585,9 +3585,9 @@ checkMargin:
         obj->onFlaggedCell = 0;
         obj->substate3++;
         *(u16 *)&obj->actionId = 18;
-        obj->anim = D_801394A8[18];
+        obj->anim = x00_actorAnims[18];
         {
-            u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+            u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
@@ -3617,9 +3617,9 @@ checkMargin:
             obj->timer = 40;
             obj->substate3++;
             *(u16 *)&obj->actionId = 19;
-            obj->anim = D_801394A8[19];
+            obj->anim = x00_actorAnims[19];
             {
-                u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
@@ -3635,9 +3635,9 @@ checkMargin:
             obj->timer = 90;
             obj->substate3++;
             *(u16 *)&obj->actionId = 39;
-            obj->anim = D_801394A8[39];
+            obj->anim = x00_actorAnims[39];
             {
-                u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
@@ -3688,9 +3688,9 @@ void x00_AltShortRunsInOpp(Obj *obj) {
         Obj_SetFacingByX(obj);
         obj->moveTable = g_MoveTableBounceB;
         *(u16 *)&obj->actionId = 15;
-        obj->anim = D_801394A8[15];
+        obj->anim = x00_actorAnims[15];
         {
-            u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+            u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
@@ -3709,9 +3709,9 @@ void x00_AltShortRunsInOpp(Obj *obj) {
                 obj->timer = 8;
                 obj->substate3++;
                 *(u16 *)&obj->actionId = 16;
-                obj->anim = D_801394A8[16];
+                obj->anim = x00_actorAnims[16];
                 {
-                    u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                    u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                     obj->boxHalfW = *bounds++;
                     obj->boxW = *bounds++;
@@ -3741,9 +3741,9 @@ void x00_AltShortRunsInOpp(Obj *obj) {
             obj->timer = 60;
             obj->substate3++;
             *(u16 *)&obj->actionId = 15;
-            obj->anim = D_801394A8[15];
+            obj->anim = x00_actorAnims[15];
             {
-                u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
@@ -3764,9 +3764,9 @@ void x00_AltShortRunsInOpp(Obj *obj) {
                 saved->unkE = 0;
                 obj->timer = 8;
                 *(u16 *)&obj->actionId = 16;
-                obj->anim = D_801394A8[16];
+                obj->anim = x00_actorAnims[16];
                 {
-                    u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                    u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                     obj->boxHalfW = *bounds++;
                     obj->boxW = *bounds++;
@@ -3809,9 +3809,9 @@ void x00_AltShortRunsInOpp(Obj *obj) {
             Obj_SetFacingByX(obj);
             obj->timer = 60;
             *(u16 *)&obj->actionId = 15;
-            obj->anim = D_801394A8[15];
+            obj->anim = x00_actorAnims[15];
             {
-                u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
@@ -3853,9 +3853,9 @@ void x00_AltShortRunsInOpp(Obj *obj) {
             saved->repeats++;
             obj->timer = 8;
             *(u16 *)&obj->actionId = 16;
-            obj->anim = D_801394A8[16];
+            obj->anim = x00_actorAnims[16];
             {
-                u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
@@ -3887,9 +3887,9 @@ void x00_MoveGroundChooseJumpPause(Obj *obj) {
         Obj_SetFacingByX(obj);
         obj->moveTable = g_MoveTableBounceC;
         *(u16 *)&obj->actionId = 8;
-        obj->anim = D_801394A8[8];
+        obj->anim = x00_actorAnims[8];
         {
-            u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+            u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
@@ -3932,9 +3932,9 @@ checkMargin:
         obj->wallFlags = 0;
         obj->substate3++;
         *(u16 *)&obj->actionId = 11;
-        obj->anim = D_801394A8[11];
+        obj->anim = x00_actorAnims[11];
         {
-            u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+            u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
@@ -3964,9 +3964,9 @@ checkMargin:
     case 5:
         obj->substate3++;
         *(u16 *)&obj->actionId = 6;
-        obj->anim = D_801394A8[6];
+        obj->anim = x00_actorAnims[6];
         {
-            u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+            u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
@@ -4033,9 +4033,9 @@ void x00_WalkPauseRandAnimsChoose(Obj *obj) {
         obj->substate3++;
         if (D_801382FC[Rand() & 15]) obj->timer = 96;
         *(u16 *)&obj->actionId = 7;
-        obj->anim = D_801394A8[7];
+        obj->anim = x00_actorAnims[7];
         {
-            u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+            u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
@@ -4068,9 +4068,9 @@ void x00_WalkPauseRandAnimsChoose(Obj *obj) {
                 obj->substate3 = 13;
                 obj->timer = 80;
                 *(u16 *)&obj->actionId = 40;
-                obj->anim = D_801394A8[40];
+                obj->anim = x00_actorAnims[40];
                 {
-                    u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                    u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                     obj->boxHalfW = *bounds++;
                     obj->boxW = *bounds++;
@@ -4097,9 +4097,9 @@ void x00_WalkPauseRandAnimsChoose(Obj *obj) {
         saved->variant = 0;
         index = D_8013830C[Rand() & 15];
         *(u16 *)&obj->actionId = index;
-        obj->anim = D_801394A8[index];
+        obj->anim = x00_actorAnims[index];
         {
-            u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+            u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
@@ -4131,9 +4131,9 @@ void x00_WalkPauseRandAnimsChoose(Obj *obj) {
                 obj->substate3++;
                 *(s16 *)&obj->actionId = 3;
                 if (saved->variant == 1) *(s16 *)&obj->actionId = 5;
-                obj->anim = D_801394A8[*(s16 *)&obj->actionId];
+                obj->anim = x00_actorAnims[*(s16 *)&obj->actionId];
                 {
-                    u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                    u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                     obj->boxHalfW = *bounds++;
                     obj->boxW = *bounds++;
@@ -4169,9 +4169,9 @@ void x00_WalkPauseRandAnimsChoose(Obj *obj) {
         obj->wallFlags = 0;
         obj->substate3++;
         *(u16 *)&obj->actionId = 10;
-        obj->anim = D_801394A8[10];
+        obj->anim = x00_actorAnims[10];
         {
-            u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+            u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
@@ -4196,9 +4196,9 @@ void x00_WalkPauseRandAnimsChoose(Obj *obj) {
     case 8:
         obj->substate3++;
         *(u16 *)&obj->actionId = 6;
-        obj->anim = D_801394A8[6];
+        obj->anim = x00_actorAnims[6];
         {
-            u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+            u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
@@ -4224,9 +4224,9 @@ void x00_WalkPauseRandAnimsChoose(Obj *obj) {
         obj->wallFlags = 0;
         obj->substate3++;
         *(u16 *)&obj->actionId = 10;
-        obj->anim = D_801394A8[10];
+        obj->anim = x00_actorAnims[10];
         {
-            u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+            u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
@@ -4283,7 +4283,7 @@ void x00_LaunchAccelDownwardRotFacing(Obj *obj) {
         obj->substate2++;
         obj->anim = D_80139540[0];
         {
-            u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+            u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
@@ -4336,9 +4336,9 @@ void x00_FallSpawnEffectFollowGround(Obj *obj) {
         obj->timer = 4;
         obj->substate2++;
         *(u16 *)&obj->actionId = 35;
-        obj->anim = D_801394A8[35];
+        obj->anim = x00_actorAnims[35];
         {
-            u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+            u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
@@ -4356,9 +4356,9 @@ void x00_FallSpawnEffectFollowGround(Obj *obj) {
             obj->timer = 8;
             obj->substate2++;
             *(u16 *)&obj->actionId = 36;
-            obj->anim = D_801394A8[36];
+            obj->anim = x00_actorAnims[36];
             {
-                u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
@@ -4386,9 +4386,9 @@ void x00_FallSpawnEffectFollowGround(Obj *obj) {
     case 4:
         if (--obj->timer == -1) {
             *(u16 *)&obj->actionId = 37;
-            obj->anim = D_801394A8[37];
+            obj->anim = x00_actorAnims[37];
             {
-                u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
@@ -4429,9 +4429,9 @@ void x00_FallSpawnEffectFollowGround(Obj *obj) {
         if (--obj->timer == -1) {
             g_PlayerActionId = 3;
             *(u16 *)&obj->actionId = 35;
-            obj->anim = D_801394A8[35];
+            obj->anim = x00_actorAnims[35];
             {
-                u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
@@ -4444,9 +4444,9 @@ void x00_FallSpawnEffectFollowGround(Obj *obj) {
         break;
     case 6:
         *(u16 *)&obj->actionId = 35;
-        obj->anim = D_801394A8[35];
+        obj->anim = x00_actorAnims[35];
         {
-            u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+            u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
@@ -4461,9 +4461,9 @@ void x00_FallSpawnEffectFollowGround(Obj *obj) {
         break;
     case 7:
         *(u16 *)&obj->actionId = 38;
-        obj->anim = D_801394A8[38];
+        obj->anim = x00_actorAnims[38];
         {
-            u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+            u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
@@ -4495,9 +4495,9 @@ void x00_ReboundHitWaitOnGround(Obj *obj) {
         obj->dirFlags = (1 - obj->unk7A) & 1;
         obj->substate2++;
         *(u16 *)&obj->actionId = 41;
-        obj->anim = D_801394A8[41];
+        obj->anim = x00_actorAnims[41];
         {
-            u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+            u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
@@ -4558,9 +4558,9 @@ void x00_ReboundHitWaitOnGround(Obj *obj) {
                 obj->substate2 = 4;
                 obj->timer = 360;
                 *(u16 *)&obj->actionId = 34;
-                obj->anim = D_801394A8[34];
+                obj->anim = x00_actorAnims[34];
                 {
-                    u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                    u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                     obj->boxHalfW = *bounds++;
                     obj->boxW = *bounds++;
@@ -4582,9 +4582,9 @@ void x00_ReboundHitWaitOnGround(Obj *obj) {
             spin->bounces = 1;
             obj->hitFlag = 0;
             *(u16 *)&obj->actionId = 33;
-            obj->anim = D_801394A8[33];
+            obj->anim = x00_actorAnims[33];
             {
-                u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
@@ -4624,9 +4624,9 @@ void x00_ReboundHitWaitOnGround(Obj *obj) {
                     obj->substate2 = 4;
                     obj->timer = 360;
                     *(u16 *)&obj->actionId = 34;
-                    obj->anim = D_801394A8[34];
+                    obj->anim = x00_actorAnims[34];
                     {
-                        u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                        u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                         obj->boxHalfW = *bounds++;
                         obj->boxW = *bounds++;
@@ -4649,9 +4649,9 @@ void x00_ReboundHitWaitOnGround(Obj *obj) {
                     obj->timer = 360;
                     obj->substate2++;
                     *(u16 *)&obj->actionId = 34;
-                    obj->anim = D_801394A8[34];
+                    obj->anim = x00_actorAnims[34];
                     {
-                        u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                        u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                         obj->boxHalfW = *bounds++;
                         obj->boxW = *bounds++;
@@ -4670,9 +4670,9 @@ void x00_ReboundHitWaitOnGround(Obj *obj) {
         if (--obj->timer == -1) {
             obj->substate2++;
             *(u16 *)&obj->actionId = 42;
-            obj->anim = D_801394A8[42];
+            obj->anim = x00_actorAnims[42];
             {
-                u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
@@ -4692,9 +4692,9 @@ void x00_ReboundHitWaitOnGround(Obj *obj) {
             obj->timer = 120;
             obj->substate2++;
             *(u16 *)&obj->actionId = 43;
-            obj->anim = D_801394A8[43];
+            obj->anim = x00_actorAnims[43];
             {
-                u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
@@ -4712,9 +4712,9 @@ void x00_ReboundHitWaitOnGround(Obj *obj) {
             obj->timer = 60;
             obj->substate2++;
             *(u16 *)&obj->actionId = 44;
-            obj->anim = D_801394A8[44];
+            obj->anim = x00_actorAnims[44];
             {
-                u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
@@ -4764,9 +4764,9 @@ void x00_LandWaitNearCamWalk(Obj *obj) {
         obj->substate2++;
         index = D_80138430[obj->subtype];
         *(u16 *)&obj->actionId = index;
-        obj->anim = D_801394A8[index];
+        obj->anim = x00_actorAnims[index];
         {
-            u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+            u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
@@ -4800,9 +4800,9 @@ void x00_LandWaitNearCamWalk(Obj *obj) {
         obj->substate2++;
         index = D_80138438[obj->subtype];
         *(u16 *)&obj->actionId = index;
-        obj->anim = D_801394A8[index];
+        obj->anim = x00_actorAnims[index];
         {
-            u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+            u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
@@ -4820,9 +4820,9 @@ void x00_LandWaitNearCamWalk(Obj *obj) {
                     obj->substate2 = 2;
                     index = D_80138430[obj->subtype];
                     *(u16 *)&obj->actionId = index;
-                    obj->anim = D_801394A8[index];
+                    obj->anim = x00_actorAnims[index];
                     {
-                        u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                        u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                         obj->boxHalfW = *bounds++;
                         obj->boxW = *bounds++;
@@ -4841,9 +4841,9 @@ void x00_LandWaitNearCamWalk(Obj *obj) {
                 Obj_SetFacingByX(obj);
                 obj->moveTable = g_MoveTableBounceA;
                 *(u16 *)&obj->actionId = 47;
-                obj->anim = D_801394A8[47];
+                obj->anim = x00_actorAnims[47];
                 {
-                    u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                    u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                     obj->boxHalfW = *bounds++;
                     obj->boxW = *bounds++;
@@ -4863,9 +4863,9 @@ void x00_LandWaitNearCamWalk(Obj *obj) {
             obj->timer = 60;
             obj->substate2++;
             *(u16 *)&obj->actionId = 48;
-            obj->anim = D_801394A8[48];
+            obj->anim = x00_actorAnims[48];
             {
-                u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
@@ -4885,9 +4885,9 @@ void x00_LandWaitNearCamWalk(Obj *obj) {
                 obj->substate2 = 2;
                 index = D_80138430[obj->subtype];
                 *(u16 *)&obj->actionId = index;
-                obj->anim = D_801394A8[index];
+                obj->anim = x00_actorAnims[index];
                 {
-                    u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                    u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                     obj->boxHalfW = *bounds++;
                     obj->boxW = *bounds++;
@@ -4898,9 +4898,9 @@ void x00_LandWaitNearCamWalk(Obj *obj) {
             } else {
                 obj->substate2++;
                 *(u16 *)&obj->actionId = 66;
-                obj->anim = D_801394A8[66];
+                obj->anim = x00_actorAnims[66];
                 {
-                    u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                    u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                     obj->boxHalfW = *bounds++;
                     obj->boxW = *bounds++;
@@ -4939,9 +4939,9 @@ void x00_DetachThreeTiltCyclesBounce(Obj *obj) {
         obj->substate2++;
         index = D_80138430[obj->subtype];
         *(u16 *)&obj->actionId = index;
-        obj->anim = D_801394A8[index];
+        obj->anim = x00_actorAnims[index];
         {
-            u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+            u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
@@ -4987,9 +4987,9 @@ void x00_DetachThreeTiltCyclesBounce(Obj *obj) {
             obj->hitFlag = 0;
             obj->substate2++;
             *(u16 *)&obj->actionId = 30;
-            obj->anim = D_801394A8[30];
+            obj->anim = x00_actorAnims[30];
             {
-                u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
@@ -5026,9 +5026,9 @@ void x00_DetachThreeTiltCyclesBounce(Obj *obj) {
             obj->groundState = 0;
             obj->substate2++;
             *(u16 *)&obj->actionId = 29;
-            obj->anim = D_801394A8[29];
+            obj->anim = x00_actorAnims[29];
             {
-                u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
@@ -5047,9 +5047,9 @@ void x00_DetachThreeTiltCyclesBounce(Obj *obj) {
             obj->rot = 0;
             obj->substate2++;
             *(u16 *)&obj->actionId = 30;
-            obj->anim = D_801394A8[30];
+            obj->anim = x00_actorAnims[30];
             {
-                u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
@@ -5084,9 +5084,9 @@ void x00_DetachThreeTiltCyclesBounce(Obj *obj) {
             obj->groundState = 0;
             obj->substate2++;
             *(u16 *)&obj->actionId = 29;
-            obj->anim = D_801394A8[29];
+            obj->anim = x00_actorAnims[29];
             {
-                u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
@@ -5104,9 +5104,9 @@ void x00_DetachThreeTiltCyclesBounce(Obj *obj) {
             obj->rot = 0;
             obj->substate2++;
             *(u16 *)&obj->actionId = 30;
-            obj->anim = D_801394A8[30];
+            obj->anim = x00_actorAnims[30];
             {
-                u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
@@ -5128,9 +5128,9 @@ void x00_DetachThreeTiltCyclesBounce(Obj *obj) {
                 obj->rot = 224;
                 obj->timer = 1;
                 *(u16 *)&obj->actionId = 31;
-                obj->anim = D_801394A8[31];
+                obj->anim = x00_actorAnims[31];
                 {
-                    u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                    u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                     obj->boxHalfW = *bounds++;
                     obj->boxW = *bounds++;
@@ -5160,9 +5160,9 @@ void x00_DetachThreeTiltCyclesBounce(Obj *obj) {
             obj->rot = 0;
             obj->substate2++;
             *(u16 *)&obj->actionId = 23;
-            obj->anim = D_801394A8[23];
+            obj->anim = x00_actorAnims[23];
             {
-                u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
@@ -5196,9 +5196,9 @@ void x00_WaitInCamRangeLanding(Obj *obj) {
         obj->hitFlag = 0;
         obj->substate2++;
         *(u16 *)&obj->actionId = 45;
-        obj->anim = D_801394A8[45];
+        obj->anim = x00_actorAnims[45];
         {
-            u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+            u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
@@ -5234,9 +5234,9 @@ void x00_WaitInCamRangeLanding(Obj *obj) {
         obj->timer = 180;
         obj->substate2++;
         *(u16 *)&obj->actionId = 48;
-        obj->anim = D_801394A8[48];
+        obj->anim = x00_actorAnims[48];
         {
-            u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+            u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
@@ -5250,9 +5250,9 @@ void x00_WaitInCamRangeLanding(Obj *obj) {
         if (--obj->timer == -1) {
             obj->substate2 = 8;
             *(u16 *)&obj->actionId = 66;
-            obj->anim = D_801394A8[66];
+            obj->anim = x00_actorAnims[66];
             {
-                u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
@@ -5265,9 +5265,9 @@ void x00_WaitInCamRangeLanding(Obj *obj) {
     case 5:
         obj->substate2++;
         *(u16 *)&obj->actionId = 61;
-        obj->anim = D_801394A8[61];
+        obj->anim = x00_actorAnims[61];
         {
-            u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+            u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
@@ -5281,9 +5281,9 @@ void x00_WaitInCamRangeLanding(Obj *obj) {
             obj->timer = 180;
             obj->substate2++;
             *(u16 *)&obj->actionId = 11;
-            obj->anim = D_801394A8[11];
+            obj->anim = x00_actorAnims[11];
             {
-                u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
@@ -5322,9 +5322,9 @@ void x00_WaitNearCamLinkPlay(Obj *obj) {
         obj->hitFlag = 0;
         obj->substate2++;
         *(u16 *)&obj->actionId = D_80138430[obj->subtype];
-        obj->anim = D_801394A8[*(u16 *)&obj->actionId];
+        obj->anim = x00_actorAnims[*(u16 *)&obj->actionId];
         {
-            u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+            u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
@@ -5355,9 +5355,9 @@ void x00_WaitNearCamLinkPlay(Obj *obj) {
         obj->substate2++;
         obj->timer = 180;
         *(u16 *)&obj->actionId = 49;
-        obj->anim = D_801394A8[49];
+        obj->anim = x00_actorAnims[49];
         {
-            u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+            u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
@@ -5375,9 +5375,9 @@ void x00_WaitNearCamLinkPlay(Obj *obj) {
         if (--obj->timer == -1) {
             obj->substate2++;
             *(u16 *)&obj->actionId = 66;
-            obj->anim = D_801394A8[66];
+            obj->anim = x00_actorAnims[66];
             {
-                u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+                u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
@@ -5414,7 +5414,7 @@ void x00_LaunchSpriteDetectLandingWait(Obj *obj) {
         *(u16 *)&obj->actionId = 24;
         obj->anim = D_80139508;
         {
-            u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+            u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
@@ -5443,7 +5443,7 @@ void x00_LaunchSpriteDetectLandingWait(Obj *obj) {
         *(u16 *)&obj->actionId = 25;
         obj->anim = D_8013950C;
         {
-            u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+            u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
@@ -5480,9 +5480,9 @@ void x00_LandWaitCamLimitsResuming(Obj *obj) {
         obj->substate2++;
         index = D_80138430[obj->subtype];
         *(u16 *)&obj->actionId = index;
-        obj->anim = D_801394A8[index];
+        obj->anim = x00_actorAnims[index];
         {
-            u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+            u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
@@ -5874,7 +5874,7 @@ void x00_FollowLinkedObjsPosCounter(Obj *obj) {
         obj->substate2++;
         obj->anim = D_8013955C[0];
         {
-            u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+            u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
@@ -5905,7 +5905,7 @@ void x00_StartAnimUpdateGroundTilt(Obj *obj) {
         obj->substate2++;
         obj->anim = D_80139590[0];
         {
-            u8 *bounds = D_8013831C[((Frame8 *)obj->anim)->unk2];
+            u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;

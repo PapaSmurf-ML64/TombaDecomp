@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern s16 D_8013BD24[][3];
-extern void *D_8013DA88[];
+extern void *x01_actorAnimsB[];
 
 /* Probably: update the falling and turning platform and carry the player on contact. */
 void x01_UpdateFallingTurningPlatCarry(Obj *obj) {
@@ -28,7 +28,7 @@ void x01_UpdateFallingTurningPlatCarry(Obj *obj) {
         obj->tpage = 7;
         obj->depth = -9;
         obj->renderFlags = 128;
-        animation = D_8013DA88[0];
+        animation = x01_actorAnimsB[0];
         obj->rotX = 0;
         obj->rotY = 0;
         obj->rot = 0;
@@ -45,7 +45,7 @@ void x01_UpdateFallingTurningPlatCarry(Obj *obj) {
         switch (obj->substate) {
         case 0:
             if (--obj->timer == 0) {
-                obj->anim = D_8013DA88[1];
+                obj->anim = x01_actorAnimsB[1];
                 Anim_ReloadCountdown(obj);
                 obj->scriptControl = 0;
                 obj->active = 1;
@@ -54,7 +54,7 @@ void x01_UpdateFallingTurningPlatCarry(Obj *obj) {
             break;
         case 1:
             if (Anim_Tick(obj)) {
-                obj->anim = D_8013DA88[5];
+                obj->anim = x01_actorAnimsB[5];
                 obj->y.h.i += 24;
                 Anim_ReloadCountdown(obj);
                 obj->velY2 = 0;
@@ -72,14 +72,14 @@ void x01_UpdateFallingTurningPlatCarry(Obj *obj) {
                 D_800A53AC += obj->velY2 * 256;
             }
             if (obj->hitFlag) {
-                obj->anim = D_8013DA88[2];
+                obj->anim = x01_actorAnimsB[2];
                 Anim_ReloadCountdown(obj);
                 obj->hitFlag = 0;
                 obj->substate++;
             } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 8)) {
                 obj->rot = 0;
                 obj->active = 2;
-                obj->anim = D_8013DA88[6];
+                obj->anim = x01_actorAnimsB[6];
                 Anim_ReloadCountdown(obj);
                 obj->velY2 = 0;
                 obj->substate = 6;
@@ -89,7 +89,7 @@ void x01_UpdateFallingTurningPlatCarry(Obj *obj) {
             if (obj->hitFlag) {
                 obj->hitFlag = 0;
                 if (((obj->rot + 64) & 0xFF) > 128U) {
-                    obj->anim = D_8013DA88[4];
+                    obj->anim = x01_actorAnimsB[4];
                     Anim_ReloadCountdown(obj);
                     obj->timer2 = 4;
                     obj->substate++;
@@ -98,11 +98,11 @@ void x01_UpdateFallingTurningPlatCarry(Obj *obj) {
                 if ((u32)angle < 8) {
                     if (obj->scriptControl) {
                         if (Anim_Tick(obj)) {
-                            obj->anim = D_8013DA88[9];
+                            obj->anim = x01_actorAnimsB[9];
                             Anim_ReloadCountdown(obj);
                         }
                     } else {
-                        obj->anim = D_8013DA88[2];
+                        obj->anim = x01_actorAnimsB[2];
                     }
                 } else {
                     angle = obj->rot;
@@ -123,17 +123,17 @@ void x01_UpdateFallingTurningPlatCarry(Obj *obj) {
                             D_800A53AC += (g_SinTable256[angle] * dy) >> 4;
                         }
                         if (Anim_Tick(obj)) {
-                            obj->anim = D_8013DA88[10];
+                            obj->anim = x01_actorAnimsB[10];
                             Anim_ReloadCountdown(obj);
                         }
                     } else {
-                        obj->anim = D_8013DA88[3];
+                        obj->anim = x01_actorAnimsB[3];
                     }
                     obj->y.h.i += 2;
                 }
                 Anim_ReloadCountdown(obj);
             } else {
-                obj->anim = D_8013DA88[4];
+                obj->anim = x01_actorAnimsB[4];
                 Anim_ReloadCountdown(obj);
                 obj->timer2 = 4;
                 obj->substate++;
@@ -141,7 +141,7 @@ void x01_UpdateFallingTurningPlatCarry(Obj *obj) {
             break;
         case 4:
             if (--obj->timer2 == 0) {
-                obj->anim = D_8013DA88[5];
+                obj->anim = x01_actorAnimsB[5];
                 Anim_ReloadCountdown(obj);
                 obj->scriptControl = 0;
                 obj->velY2 = 0;
@@ -152,7 +152,7 @@ void x01_UpdateFallingTurningPlatCarry(Obj *obj) {
         case 5:
             obj->rot = 0;
             obj->active = 2;
-            obj->anim = D_8013DA88[6];
+            obj->anim = x01_actorAnimsB[6];
             Anim_ReloadCountdown(obj);
             obj->velY2 = 0;
             obj->substate++;
@@ -161,7 +161,7 @@ void x01_UpdateFallingTurningPlatCarry(Obj *obj) {
                 obj->x.w = D_8013BD24[obj->variant][2] * 65536;
                 obj->y.w = D_8013BD24[obj->variant][1] * 65536;
                 resetZ = D_8013BD24[obj->variant][0];
-                resetAnimation = D_8013DA88[0];
+                resetAnimation = x01_actorAnimsB[0];
                 obj->rot = 0;
                 obj->anim = resetAnimation;
                 obj->z.w = resetZ * 65536;
@@ -195,7 +195,7 @@ void x01_InitSpriteAdvanceStateAnim(u8 *obj) {
         *(s32 *)(obj + 0x8C) = 0;
         obj[0xD] = 128;
         *(s32 *)(obj + 0x3C) = sp_StageSpriteModels[0];
-        *(void **)(obj + 0x24) = D_8013DA88[7];
+        *(void **)(obj + 0x24) = x01_actorAnimsB[7];
         Anim_ReloadCountdown((Obj *)obj);
         goto advance;
     case 1:
@@ -233,7 +233,7 @@ void x01_UpdatePlatAnimVariant(Obj *obj) {
             obj->rot = 0;
             obj->renderFlags = 128;
             obj->model = sp_StageSpriteModels[0];
-            obj->anim = D_8013DA88[7];
+            obj->anim = x01_actorAnimsB[7];
             Anim_ReloadCountdown(obj);
             goto advance;
         case 1:

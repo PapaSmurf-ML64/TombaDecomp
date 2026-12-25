@@ -51,14 +51,14 @@ void dspsub3_RestoreSettings(void) {
 }
 #endif
 
-extern u8 D_800F596C[], D_800F596D[], D_800FFC80[];
+extern u8 D_800F596C[], D_800F596D[], dspsub3_menuItemList[];
 extern u8 D_800F5A8C[][5];
 
 /* Supply this overlay's item tables and preset functions. */
 #define MENU_SORT_ORDER D_800F5A8C
 #define MENU_CATEGORIES D_800F596C
 #define MENU_ITEM_IDS D_800F596D
-#define MENU_LIST D_800FFC80
+#define MENU_LIST dspsub3_menuItemList
 #define MENU_APPLY_PRESET dspsub3_ApplyPlayerPreset
 #define MENU_RESTORE_SETTINGS dspsub3_RestoreSettings
 
@@ -700,13 +700,13 @@ typedef struct {
     void *font;
 } D3Draw;
 
-extern D3Draw D_800FFE68;
+extern D3Draw dspsub3_textDrawCtx;
 /* Use individual draw fields and halfword reads to keep each store before
    the next record field is loaded, including the signed frame index. */
-extern s16 D_800FFE6A, D_800FFE6C, D_800FFE6E;
+extern s16 D_800FFE6A, D_800FFE6C, dspsub3_textDrawClut;
 extern void *D_800FFE70;
 extern void *D_800FF000[];
-extern u8 D_800F5AA0[];
+extern u8 dspsub3_defaultFont[];
 #ifdef VERSION_JP
 void dspsub3_DrawGlyphStream(s32);
 #else
@@ -723,132 +723,132 @@ void dspsub3_DrawMenuEntries(D3Ctx *ctx) {
 
     if (g_AbilityFlags & 0x40) {
 #ifdef VERSION_JP
-        D_800FFE68.x = 176;
-        D_800FFE68.y = 96;
-        D_800FFE68.page = ctx->unk10 + 1;
-        D_800FFE68.clut = 0x7C15;
-        D_800FFE68.entry = D_800FF000[1];
-        D_800FFE68.font = D_800F5AA0;
+        dspsub3_textDrawCtx.x = 176;
+        dspsub3_textDrawCtx.y = 96;
+        dspsub3_textDrawCtx.page = ctx->unk10 + 1;
+        dspsub3_textDrawCtx.clut = 0x7C15;
+        dspsub3_textDrawCtx.entry = D_800FF000[1];
+        dspsub3_textDrawCtx.font = dspsub3_defaultFont;
         dspsub3_DrawGlyphStream(5);
 #else
 #ifdef VERSION_EU_SLOT_2
-        D_800FFE68.x = 80;
-        D_800FFE68.y = 168;
-        D_800FFE68.page = ctx->unk10 + 1;
+        dspsub3_textDrawCtx.x = 80;
+        dspsub3_textDrawCtx.y = 168;
+        dspsub3_textDrawCtx.page = ctx->unk10 + 1;
 #elif defined(VERSION_EU_SLOT_4)
-        D_800FFE68.x = 112;
-        D_800FFE68.y = 152;
-        D_800FFE68.page = ctx->unk10 + 1;
+        dspsub3_textDrawCtx.x = 112;
+        dspsub3_textDrawCtx.y = 152;
+        dspsub3_textDrawCtx.page = ctx->unk10 + 1;
 #elif defined(VERSION_EU)
-        D_800FFE68.x = 96;
-        D_800FFE68.y = 152;
-        D_800FFE68.page = ctx->unk10 + 1;
+        dspsub3_textDrawCtx.x = 96;
+        dspsub3_textDrawCtx.y = 152;
+        dspsub3_textDrawCtx.page = ctx->unk10 + 1;
 #else
-        D_800FFE68.x = 96;
-        D_800FFE68.y = 136;
-        D_800FFE68.page = ctx->unk10;
+        dspsub3_textDrawCtx.x = 96;
+        dspsub3_textDrawCtx.y = 136;
+        dspsub3_textDrawCtx.page = ctx->unk10;
 #endif
-        D_800FFE68.clut = 0x7C15;
-        D_800FFE68.entry = D_800FF000[1];
-        D_800FFE68.font = D_800F5AA0;
+        dspsub3_textDrawCtx.clut = 0x7C15;
+        dspsub3_textDrawCtx.entry = D_800FF000[1];
+        dspsub3_textDrawCtx.font = dspsub3_defaultFont;
         dspsub3_DrawGlyphStream(5, 1);
 #endif
     }
     index = D_8009C119;
     if (index >= 2) {
 #ifdef VERSION_JP
-        D_800FFE68.x = 176;
-        D_800FFE68.y = 111;
-        D_800FFE68.page = ctx->unk10 + 1;
-        D_800FFE68.clut = 0x7C15;
+        dspsub3_textDrawCtx.x = 176;
+        dspsub3_textDrawCtx.y = 111;
+        dspsub3_textDrawCtx.page = ctx->unk10 + 1;
+        dspsub3_textDrawCtx.clut = 0x7C15;
         if (index == 255) {
             index = 5;
         }
-        D_800FFE68.entry = D_800FF000[index];
-        D_800FFE68.font = D_800F5AA0;
+        dspsub3_textDrawCtx.entry = D_800FF000[index];
+        dspsub3_textDrawCtx.font = dspsub3_defaultFont;
         dspsub3_DrawGlyphStream(5);
 #else
 #ifdef VERSION_EU_SLOT_2
-        D_800FFE68.x = 112;
-        D_800FFE68.y = 152;
-        D_800FFE68.page = ctx->unk10 + 1;
+        dspsub3_textDrawCtx.x = 112;
+        dspsub3_textDrawCtx.y = 152;
+        dspsub3_textDrawCtx.page = ctx->unk10 + 1;
 #elif defined(VERSION_EU_SLOT_4)
-        D_800FFE68.x = 112;
-        D_800FFE68.y = 168;
-        D_800FFE68.page = ctx->unk10 + 1;
+        dspsub3_textDrawCtx.x = 112;
+        dspsub3_textDrawCtx.y = 168;
+        dspsub3_textDrawCtx.page = ctx->unk10 + 1;
 #elif defined(VERSION_EU)
-        D_800FFE68.x = 96;
-        D_800FFE68.y = 168;
-        D_800FFE68.page = ctx->unk10 + 1;
+        dspsub3_textDrawCtx.x = 96;
+        dspsub3_textDrawCtx.y = 168;
+        dspsub3_textDrawCtx.page = ctx->unk10 + 1;
 #else
-        D_800FFE68.x = 96;
-        D_800FFE68.y = 152;
-        D_800FFE68.page = ctx->unk10;
+        dspsub3_textDrawCtx.x = 96;
+        dspsub3_textDrawCtx.y = 152;
+        dspsub3_textDrawCtx.page = ctx->unk10;
 #endif
-        D_800FFE68.clut = 0x7C15;
+        dspsub3_textDrawCtx.clut = 0x7C15;
         if (index == 255) {
             index = 5;
         }
-        D_800FFE68.entry = D_800FF000[index];
-        D_800FFE68.font = D_800F5AA0;
+        dspsub3_textDrawCtx.entry = D_800FF000[index];
+        dspsub3_textDrawCtx.font = dspsub3_defaultFont;
         dspsub3_DrawGlyphStream(5, 1);
 #endif
     }
     if (D_8009C114 == 255) {
 #ifdef VERSION_JP
-        D_800FFE68.x = 176;
-        D_800FFE68.y = 126;
-        D_800FFE68.page = ctx->unk10 + 1;
-        D_800FFE68.clut = 0x7C15;
-        D_800FFE68.entry = D_800FF000[6];
-        D_800FFE68.font = D_800F5AA0;
+        dspsub3_textDrawCtx.x = 176;
+        dspsub3_textDrawCtx.y = 126;
+        dspsub3_textDrawCtx.page = ctx->unk10 + 1;
+        dspsub3_textDrawCtx.clut = 0x7C15;
+        dspsub3_textDrawCtx.entry = D_800FF000[6];
+        dspsub3_textDrawCtx.font = dspsub3_defaultFont;
         dspsub3_DrawGlyphStream(5);
 #else
 #ifdef VERSION_EU_SLOT_2
-        D_800FFE68.x = 232;
-        D_800FFE68.y = 168;
-        D_800FFE68.page = ctx->unk10 + 1;
+        dspsub3_textDrawCtx.x = 232;
+        dspsub3_textDrawCtx.y = 168;
+        dspsub3_textDrawCtx.page = ctx->unk10 + 1;
 #elif defined(VERSION_EU)
-        D_800FFE68.x = 240;
-        D_800FFE68.y = 152;
-        D_800FFE68.page = ctx->unk10 + 1;
+        dspsub3_textDrawCtx.x = 240;
+        dspsub3_textDrawCtx.y = 152;
+        dspsub3_textDrawCtx.page = ctx->unk10 + 1;
 #else
-        D_800FFE68.x = 240;
-        D_800FFE68.y = 136;
-        D_800FFE68.page = ctx->unk10;
+        dspsub3_textDrawCtx.x = 240;
+        dspsub3_textDrawCtx.y = 136;
+        dspsub3_textDrawCtx.page = ctx->unk10;
 #endif
-        D_800FFE68.clut = 0x7C15;
-        D_800FFE68.entry = D_800FF000[6];
-        D_800FFE68.font = D_800F5AA0;
+        dspsub3_textDrawCtx.clut = 0x7C15;
+        dspsub3_textDrawCtx.entry = D_800FF000[6];
+        dspsub3_textDrawCtx.font = dspsub3_defaultFont;
         dspsub3_DrawGlyphStream(5, 1);
 #endif
     }
     if (D_8009C1A5 == 255) {
 #ifdef VERSION_JP
-        D_800FFE68.x = 176;
-        D_800FFE68.y = 141;
-        D_800FFE68.page = ctx->unk10 + 1;
-        D_800FFE68.clut = 0x7C15;
-        D_800FFE68.entry = D_800FF000[7];
-        D_800FFE68.font = D_800F5AA0;
+        dspsub3_textDrawCtx.x = 176;
+        dspsub3_textDrawCtx.y = 141;
+        dspsub3_textDrawCtx.page = ctx->unk10 + 1;
+        dspsub3_textDrawCtx.clut = 0x7C15;
+        dspsub3_textDrawCtx.entry = D_800FF000[7];
+        dspsub3_textDrawCtx.font = dspsub3_defaultFont;
         dspsub3_DrawGlyphStream(5);
 #else
 #ifdef VERSION_EU_SLOT_2
-        D_800FFE68.x = 232;
-        D_800FFE68.y = 152;
-        D_800FFE68.page = ctx->unk10 + 1;
+        dspsub3_textDrawCtx.x = 232;
+        dspsub3_textDrawCtx.y = 152;
+        dspsub3_textDrawCtx.page = ctx->unk10 + 1;
 #elif defined(VERSION_EU)
-        D_800FFE68.x = 240;
-        D_800FFE68.y = 168;
-        D_800FFE68.page = ctx->unk10 + 1;
+        dspsub3_textDrawCtx.x = 240;
+        dspsub3_textDrawCtx.y = 168;
+        dspsub3_textDrawCtx.page = ctx->unk10 + 1;
 #else
-        D_800FFE68.x = 240;
-        D_800FFE68.y = 152;
-        D_800FFE68.page = ctx->unk10;
+        dspsub3_textDrawCtx.x = 240;
+        dspsub3_textDrawCtx.y = 152;
+        dspsub3_textDrawCtx.page = ctx->unk10;
 #endif
-        D_800FFE68.clut = 0x7C15;
-        D_800FFE68.entry = D_800FF000[7];
-        D_800FFE68.font = D_800F5AA0;
+        dspsub3_textDrawCtx.clut = 0x7C15;
+        dspsub3_textDrawCtx.entry = D_800FF000[7];
+        dspsub3_textDrawCtx.font = dspsub3_defaultFont;
         dspsub3_DrawGlyphStream(5, 1);
 #endif
     }
@@ -940,74 +940,74 @@ void dspsub3_DrawMenuFrames(D3Ctx *ctx) {
     }
     while (p->x != -1) {
 #ifdef VERSION_JP
-        D_800FFE68.x = p->x;
-        D_800FFE68.y = p->y;
-        D_800FFE68.page = ctx->unk10 + p->page;
-        D_800FFE68.clut = 0x7C15;
+        dspsub3_textDrawCtx.x = p->x;
+        dspsub3_textDrawCtx.y = p->y;
+        dspsub3_textDrawCtx.page = ctx->unk10 + p->page;
+        dspsub3_textDrawCtx.clut = 0x7C15;
         frame = D_800FF160[ctx->cursorCol][p->index];
         if (frame != -1) {
-            D_800FFE68.frame = ((void **)ctx->handlers[4])[frame];
+            dspsub3_textDrawCtx.frame = ((void **)ctx->handlers[4])[frame];
             dspsub3_DrawFrameSprites(1);
             if (p->index == ctx->cursorRow) {
-                D_800FFE68.x = p->x - 10;
-                D_800FFE68.y = p->y - 5;
-                D_800FFE68.page = ctx->unk10;
-                D_800FFE68.clut = 0x79D2;
-                D_800FFE68.frame = ((void **)ctx->handlers[0])[5];
+                dspsub3_textDrawCtx.x = p->x - 10;
+                dspsub3_textDrawCtx.y = p->y - 5;
+                dspsub3_textDrawCtx.page = ctx->unk10;
+                dspsub3_textDrawCtx.clut = 0x79D2;
+                dspsub3_textDrawCtx.frame = ((void **)ctx->handlers[0])[5];
                 dspsub3_DrawFrameSprites(1);
                 if (ctx->cursorCol == 3) {
-                    D_800FFE68.x = p->x + 22;
+                    dspsub3_textDrawCtx.x = p->x + 22;
                 } else {
-                    D_800FFE68.x = p->x + 30;
+                    dspsub3_textDrawCtx.x = p->x + 30;
                 }
-                D_800FFE68.y = p->y - 5;
-                D_800FFE68.page = ctx->unk10;
-                D_800FFE68.clut = 0x7A12;
-                D_800FFE68.frame = ((void **)ctx->handlers[0])[6];
+                dspsub3_textDrawCtx.y = p->y - 5;
+                dspsub3_textDrawCtx.page = ctx->unk10;
+                dspsub3_textDrawCtx.clut = 0x7A12;
+                dspsub3_textDrawCtx.frame = ((void **)ctx->handlers[0])[6];
                 dspsub3_DrawFrameSprites(1);
             }
         }
 #else
-        D_800FFE68.x = p->x;
-        D_800FFE68.y = p->y;
-        D_800FFE68.page = ctx->unk10 + p->page;
+        dspsub3_textDrawCtx.x = p->x;
+        dspsub3_textDrawCtx.y = p->y;
+        dspsub3_textDrawCtx.page = ctx->unk10 + p->page;
         frame = D_800FF160[ctx->cursorCol][p->index];
         if (frame != -1) {
             if (p->index < 4) {
                 if (p->index == ctx->cursorRow) {
-                    D_800FFE68.clut = 0xF912;
-                    D_800FFE68.frame = ((void **)ctx->handlers[0])[7];
+                    dspsub3_textDrawCtx.clut = 0xF912;
+                    dspsub3_textDrawCtx.frame = ((void **)ctx->handlers[0])[7];
                     dspsub3_DrawFrameSprites(2);
-                    D_800FFE68.clut = 0x7BD2;
+                    dspsub3_textDrawCtx.clut = 0x7BD2;
                 } else {
-                    D_800FFE68.clut = 0x7912;
+                    dspsub3_textDrawCtx.clut = 0x7912;
                 }
             } else if (p->index == ctx->cursorRow) {
-                D_800FFE68.clut = 0x7F52;
+                dspsub3_textDrawCtx.clut = 0x7F52;
             } else if ((p->index == 4 && ctx->cursorCol == 1) ||
                        (p->index == 5 && ctx->cursorCol == 2) ||
                        (p->index == 6 && ctx->cursorCol == 0) ||
                        (p->index == 7 && ctx->cursorCol == 3) ||
                        (p->index == 4 && ctx->cursorCol == 7)) {
-                D_800FFE68.clut = 0x7F92;
+                dspsub3_textDrawCtx.clut = 0x7F92;
             } else {
-                D_800FFE68.clut = 0x7852;
+                dspsub3_textDrawCtx.clut = 0x7852;
             }
             if (p->x == -2) {
                 p = D_800FF150;
-                D_800FFE68.x = p->x;
-                D_800FFE68.y = p->y;
-                D_800FFE68.page = ctx->unk10 + p->page;
-                D_800FFE68.frame = D_800F45D8[0];
+                dspsub3_textDrawCtx.x = p->x;
+                dspsub3_textDrawCtx.y = p->y;
+                dspsub3_textDrawCtx.page = ctx->unk10 + p->page;
+                dspsub3_textDrawCtx.frame = D_800F45D8[0];
                 dspsub3_DrawFrameQuads(1);
                 p++;
-                D_800FFE68.x = p->x;
-                D_800FFE68.y = p->y;
-                D_800FFE68.page = ctx->unk10 + p->page;
-                D_800FFE68.frame = D_800F45D8[1];
+                dspsub3_textDrawCtx.x = p->x;
+                dspsub3_textDrawCtx.y = p->y;
+                dspsub3_textDrawCtx.page = ctx->unk10 + p->page;
+                dspsub3_textDrawCtx.frame = D_800F45D8[1];
                 dspsub3_DrawFrameQuads(1);
             } else {
-                D_800FFE68.frame = ((void **)ctx->handlers[0])[frame];
+                dspsub3_textDrawCtx.frame = ((void **)ctx->handlers[0])[frame];
                 dspsub3_DrawFrameSprites(1);
             }
         }
@@ -1026,9 +1026,9 @@ void dspsub3_DrawCompletedIcons(D3Ctx *ctx) {
     s16 frame;
 
     for (; p->x != -1; p++) {
-        D_800FFE68.x = p->x;
-        D_800FFE68.y = p->y;
-        D_800FFE68.page = ctx->unk10 + p->page + 2;
+        dspsub3_textDrawCtx.x = p->x;
+        dspsub3_textDrawCtx.y = p->y;
+        dspsub3_textDrawCtx.page = ctx->unk10 + p->page + 2;
 #ifdef VERSION_EU
         index = D_800FE134[ctx->pad14 * 10 + p->index] - 1;
 #elif defined(VERSION_JP)
@@ -1040,31 +1040,31 @@ void dspsub3_DrawCompletedIcons(D3Ctx *ctx) {
         if (index < 255) {
             switch (index) {
             case 86:
-                D_800FFE6E = 0x7D12;
+                dspsub3_textDrawClut = 0x7D12;
                 break;
             case 87:
-                D_800FFE6E = 0x7D52;
+                dspsub3_textDrawClut = 0x7D52;
                 break;
             case 88:
-                D_800FFE6E = 0x7D92;
+                dspsub3_textDrawClut = 0x7D92;
                 break;
             case 116:
-                D_800FFE6E = 0x7DD2;
+                dspsub3_textDrawClut = 0x7DD2;
                 break;
             case 151:
-                D_800FFE6E = 0x7A93;
+                dspsub3_textDrawClut = 0x7A93;
                 break;
             case 157:
-                D_800FFE6E = 0x7AD3;
+                dspsub3_textDrawClut = 0x7AD3;
                 break;
             case 159:
-                D_800FFE6E = 0x7B13;
+                dspsub3_textDrawClut = 0x7B13;
                 break;
             case 164:
-                D_800FFE6E = 0x7B53;
+                dspsub3_textDrawClut = 0x7B53;
                 break;
             default:
-                D_800FFE6E = 0;
+                dspsub3_textDrawClut = 0;
                 break;
             }
             if (frame < 0) {
@@ -1078,7 +1078,7 @@ void dspsub3_DrawCompletedIcons(D3Ctx *ctx) {
     }
 }
 
-extern void *D_800FFE78; /* D_800FFE68.entry, stored independently of the font. */
+extern void *D_800FFE78; /* dspsub3_textDrawCtx.entry, stored independently of the font. */
 extern void *D_800FF220[], *D_800FF52C;
 
 /* Draw a page of entries and highlight the selected row with a green tile. */
@@ -1090,28 +1090,28 @@ void dspsub3_DrawEntryPage(D3Ctx *ctx) {
     void *entry;
 
     for (; p->x != -1; p++) {
-        D_800FFE68.x = p->x + 20;
+        dspsub3_textDrawCtx.x = p->x + 20;
 #ifdef VERSION_JP
-        D_800FFE68.y = p->y - 3;
-        D_800FFE68.page = ctx->unk10 + p->page;
+        dspsub3_textDrawCtx.y = p->y - 3;
+        dspsub3_textDrawCtx.page = ctx->unk10 + p->page;
         index = D_800FE134[ctx->pad14 * 16 + p->index] - 1;
 #elif defined(VERSION_EU)
-        D_800FFE68.y = p->y - 8;
-        D_800FFE68.page = ctx->unk10 + p->page;
+        dspsub3_textDrawCtx.y = p->y - 8;
+        dspsub3_textDrawCtx.page = ctx->unk10 + p->page;
         index = D_800FE134[ctx->pad14 * 10 + p->index] - 1;
 #else
-        D_800FFE68.y = p->y - 8;
-        D_800FFE68.page = ctx->unk10;
+        dspsub3_textDrawCtx.y = p->y - 8;
+        dspsub3_textDrawCtx.page = ctx->unk10;
         index = D_800FE134[ctx->pad14 * 8 + p->index] - 1;
 #endif
         if (!g_EventFlags[index] || g_EventFlags[index] == 255) {
-            D_800FFE68.clut = 0x7C15;
+            dspsub3_textDrawCtx.clut = 0x7C15;
         } else {
-            D_800FFE68.clut = 0x7C55;
+            dspsub3_textDrawCtx.clut = 0x7C55;
         }
         entry = g_EventFlags[index] ? D_800FF220[index] : D_800FF52C;
         D_800FFE78 = entry;
-        D_800FFE68.font = D_800F5AA0;
+        dspsub3_textDrawCtx.font = dspsub3_defaultFont;
 #ifdef VERSION_JP
         dspsub3_DrawGlyphStream(5);
         if (ctx->unk1E == ctx->pad14 * 16 + p->index) {
@@ -1123,8 +1123,8 @@ void dspsub3_DrawEntryPage(D3Ctx *ctx) {
             tile->w = 154;
             tile->h = 18;
             tile->code |= 2;
-            tile->x0 = D_800FFE68.x - 32;
-            tile->y0 = D_800FFE68.y - 6;
+            tile->x0 = dspsub3_textDrawCtx.x - 32;
+            tile->y0 = dspsub3_textDrawCtx.y - 6;
             prim = (STile *)sp_NextPrim;
             *prim = *tile;
             prim->addr = ((STile *)(sp_CurFrameBuffer + 24))->addr;
@@ -1146,8 +1146,8 @@ void dspsub3_DrawEntryPage(D3Ctx *ctx) {
             tile->w = 240;
             tile->h = 18;
             tile->code |= 2;
-            tile->x0 = D_800FFE68.x - 32;
-            tile->y0 = D_800FFE68.y - 1;
+            tile->x0 = dspsub3_textDrawCtx.x - 32;
+            tile->y0 = dspsub3_textDrawCtx.y - 1;
             prim = (STile *)sp_NextPrim;
             *prim = *tile;
             prim->addr = ((STile *)(sp_CurFrameBuffer + 24))->addr;
@@ -1185,9 +1185,9 @@ void dspsub3_CountEntries(D3Ctx *ctx) {
         digits[1] = tens;
         d = digits;
         i = 0;
-        row = (void *)&D_800FFE68.y;
+        row = (void *)&dspsub3_textDrawCtx.y;
         for (; i < 3; i++) {
-            D_800FFE68.x = 8 + i * 10;
+            dspsub3_textDrawCtx.x = 8 + i * 10;
             row->y = y;
             D_800FFE6C = ctx->unk10;
             row->clut = 0x7C15;
@@ -1196,15 +1196,15 @@ void dspsub3_CountEntries(D3Ctx *ctx) {
         }
     }
 #ifdef VERSION_JP
-    D_800FFE68.x = 38;
+    dspsub3_textDrawCtx.x = 38;
     D_800FFE6A = 48;
 #else
-    D_800FFE68.x = 32;
+    dspsub3_textDrawCtx.x = 32;
     D_800FFE6A = 200;
 #endif
     /* Read the raw halfword after writing the separator position. */
     D_800FFE6C = *(u16 *)&ctx->unk10;
-    D_800FFE6E = 0x7C15;
+    dspsub3_textDrawClut = 0x7C15;
     D_800FFE70 = (*(void ***)&ctx->handlers[4])[24];
     dspsub3_DrawFrameSprites(1);
 
@@ -1230,12 +1230,12 @@ void dspsub3_CountEntries(D3Ctx *ctx) {
         digits[1] = tens;
         d = digits;
         i = 0;
-        row = (void *)&D_800FFE68.y;
+        row = (void *)&dspsub3_textDrawCtx.y;
         for (; i < 3; i++) {
 #ifdef VERSION_JP
-            D_800FFE68.x = 48 + i * 10;
+            dspsub3_textDrawCtx.x = 48 + i * 10;
 #else
-            D_800FFE68.x = 40 + i * 10;
+            dspsub3_textDrawCtx.x = 40 + i * 10;
 #endif
             row->y = y;
             D_800FFE6C = ctx->unk10;
@@ -1257,10 +1257,10 @@ void dspsub3_DrawItemIconPage(D3Ctx *ctx) {
     s32 selected, marked;
 
     for (; p->x != -1; p++) {
-        D_800FFE68.x = p->x;
-        D_800FFE68.y = p->y;
-        D_800FFE68.frame = D_80012370;
-        D_800FFE68.page = ctx->unk10 + 2;
+        dspsub3_textDrawCtx.x = p->x;
+        dspsub3_textDrawCtx.y = p->y;
+        dspsub3_textDrawCtx.frame = D_80012370;
+        dspsub3_textDrawCtx.page = ctx->unk10 + 2;
 #ifdef VERSION_EU
         index = ctx->pad14 * 10 + p->index;
 #elif defined(VERSION_JP)
@@ -1271,7 +1271,7 @@ void dspsub3_DrawItemIconPage(D3Ctx *ctx) {
         if (index < g_InventoryTotal) {
             selected = index == ctx->unk1E;
             marked = 0;
-            switch (D_800FFC80[index]) {
+            switch (dspsub3_menuItemList[index]) {
             case 10:
                 if (D_8009C25F == 1) {
                     marked = 1;
@@ -1379,7 +1379,7 @@ void dspsub3_DrawItemIconPage(D3Ctx *ctx) {
                 }
                 break;
             }
-            dspsub3_DrawItemIcon(D_800FFC80[index], selected, marked, ctx->cursorRow);
+            dspsub3_DrawItemIcon(dspsub3_menuItemList[index], selected, marked, ctx->cursorRow);
         }
     }
 }
@@ -1393,59 +1393,59 @@ void dspsub3_DrawItemNames(D3Ctx *ctx) {
     s32 index, count;
 
     for (; p->x != -1; p++) {
-        D_800FFE68.x = p->x + 24;
+        dspsub3_textDrawCtx.x = p->x + 24;
 #ifdef VERSION_JP
-        D_800FFE68.y = p->y + 5;
-        D_800FFE68.page = ctx->unk10 + 1;
+        dspsub3_textDrawCtx.y = p->y + 5;
+        dspsub3_textDrawCtx.page = ctx->unk10 + 1;
         index = ctx->pad14 * 16 + p->index;
 #elif defined(VERSION_EU)
-        D_800FFE68.y = p->y;
-        D_800FFE68.page = ctx->unk10 + 1;
+        dspsub3_textDrawCtx.y = p->y;
+        dspsub3_textDrawCtx.page = ctx->unk10 + 1;
         index = ctx->pad14 * 10 + p->index;
 #else
-        D_800FFE68.y = p->y;
-        D_800FFE68.page = ctx->unk10;
+        dspsub3_textDrawCtx.y = p->y;
+        dspsub3_textDrawCtx.page = ctx->unk10;
         index = ctx->pad14 * 8 + p->index;
 #endif
         if (index < g_InventoryTotal) {
-            D_800FFE68.entry = D_800FF5F8[D_800FF530[D_800FFC80[index]]];
-            D_800FFE68.font = D_800F5AA0;
+            dspsub3_textDrawCtx.entry = D_800FF5F8[D_800FF530[dspsub3_menuItemList[index]]];
+            dspsub3_textDrawCtx.font = dspsub3_defaultFont;
             if (index == ctx->unk1E) {
-                D_800FFE68.clut = 0x7C15;
+                dspsub3_textDrawCtx.clut = 0x7C15;
             } else {
-                D_800FFE68.clut = (((D_800FF954[D_800FFC80[index]] & 0x7F) + 496) << 6) | 0x15;
+                dspsub3_textDrawCtx.clut = (((D_800FF954[dspsub3_menuItemList[index]] & 0x7F) + 496) << 6) | 0x15;
             }
 #ifdef VERSION_JP
             dspsub3_DrawGlyphStream(5);
-            count = g_InventoryCounts[D_800FFC80[index]];
-            if (D_800FF954[D_800FFC80[index]] & 0x80) {
-                D_800FFE68.x += 88;
-                D_800FFE68.y += 10;
+            count = g_InventoryCounts[dspsub3_menuItemList[index]];
+            if (D_800FF954[dspsub3_menuItemList[index]] & 0x80) {
+                dspsub3_textDrawCtx.x += 88;
+                dspsub3_textDrawCtx.y += 10;
 #else
             dspsub3_DrawGlyphStream(5, 1);
-            count = g_InventoryCounts[D_800FFC80[index]];
-            if (D_800FF954[D_800FFC80[index]] & 0x80) {
-                D_800FFE68.x += 176;
-                D_800FFE68.y += 16;
+            count = g_InventoryCounts[dspsub3_menuItemList[index]];
+            if (D_800FF954[dspsub3_menuItemList[index]] & 0x80) {
+                dspsub3_textDrawCtx.x += 176;
+                dspsub3_textDrawCtx.y += 16;
 #endif
-                D_800FFE68.page = ctx->unk10;
-                D_800FFE68.frame = ((void **)ctx->handlers[5])[10];
+                dspsub3_textDrawCtx.page = ctx->unk10;
+                dspsub3_textDrawCtx.frame = ((void **)ctx->handlers[5])[10];
                 dspsub3_DrawFrameSprites(1);
 #ifdef VERSION_JP
                 if (count >= 10) {
-                    D_800FFE68.x += 10;
-                    D_800FFE68.frame = ((void **)ctx->handlers[5])[count / 10 % 10];
+                    dspsub3_textDrawCtx.x += 10;
+                    dspsub3_textDrawCtx.frame = ((void **)ctx->handlers[5])[count / 10 % 10];
                     dspsub3_DrawFrameSprites(1);
                 }
 #else
-                D_800FFE68.x += 10;
+                dspsub3_textDrawCtx.x += 10;
                 if (count >= 10) {
-                    D_800FFE68.frame = ((void **)ctx->handlers[5])[count / 10 % 10];
+                    dspsub3_textDrawCtx.frame = ((void **)ctx->handlers[5])[count / 10 % 10];
                     dspsub3_DrawFrameSprites(1);
                 }
 #endif
-                D_800FFE68.x += 10;
-                D_800FFE68.frame = ((void **)ctx->handlers[5])[count % 10];
+                dspsub3_textDrawCtx.x += 10;
+                dspsub3_textDrawCtx.frame = ((void **)ctx->handlers[5])[count % 10];
                 dspsub3_DrawFrameSprites(1);
             }
         }
@@ -1460,22 +1460,22 @@ void dspsub3_DrawPageNumbers(D3Ctx *ctx, s32 total) {
     s32 digit;
 
     for (pos = dspsub3_pageIconList; pos->x != -1; pos++) {
-        D_800FFE68.x = pos->x;
-        D_800FFE68.y = pos->y;
-        D_800FFE68.page = ctx->unk10 + pos->page;
-        D_800FFE68.clut = 0x7C15;
+        dspsub3_textDrawCtx.x = pos->x;
+        dspsub3_textDrawCtx.y = pos->y;
+        dspsub3_textDrawCtx.page = ctx->unk10 + pos->page;
+        dspsub3_textDrawCtx.clut = 0x7C15;
         switch (pos->index) {
         case -1:
             digit = (ctx->pad14 + 1) / 10;
             if (digit == 0) {
                 continue;
             }
-            D_800FFE68.frame = ((void **)ctx->handlers[5])[digit];
+            dspsub3_textDrawCtx.frame = ((void **)ctx->handlers[5])[digit];
             dspsub3_DrawFrameSprites(1);
             break;
         case -2:
             digit = (ctx->pad14 + 1) % 10;
-            D_800FFE68.frame = ((void **)ctx->handlers[5])[digit];
+            dspsub3_textDrawCtx.frame = ((void **)ctx->handlers[5])[digit];
             dspsub3_DrawFrameSprites(1);
             break;
         case -3:
@@ -1483,16 +1483,16 @@ void dspsub3_DrawPageNumbers(D3Ctx *ctx, s32 total) {
             if (digit == 0) {
                 continue;
             }
-            D_800FFE68.frame = ((void **)ctx->handlers[5])[digit];
+            dspsub3_textDrawCtx.frame = ((void **)ctx->handlers[5])[digit];
             dspsub3_DrawFrameSprites(1);
             break;
         case -4:
             digit = total % 10;
-            D_800FFE68.frame = ((void **)ctx->handlers[5])[digit];
+            dspsub3_textDrawCtx.frame = ((void **)ctx->handlers[5])[digit];
             dspsub3_DrawFrameSprites(1);
             break;
         default:
-            D_800FFE68.frame = ((void **)ctx->handlers[4])[pos->index];
+            dspsub3_textDrawCtx.frame = ((void **)ctx->handlers[4])[pos->index];
             dspsub3_DrawFrameSprites(1);
             break;
         }
@@ -1505,40 +1505,40 @@ void dspsub3_DrawSlotPercent(D3Ctx *ctx, s32 slot) {
     s32 percent;
     s16 offset;
 
-    D_800FFE68.x = pos->x;
-    D_800FFE68.y = pos->y;
-    D_800FFE68.page = ctx->unk10 + pos->page;
-    D_800FFE68.clut = 0x7C15;
-    D_800FFE68.frame = ((void **)ctx->handlers[4])[pos->index];
+    dspsub3_textDrawCtx.x = pos->x;
+    dspsub3_textDrawCtx.y = pos->y;
+    dspsub3_textDrawCtx.page = ctx->unk10 + pos->page;
+    dspsub3_textDrawCtx.clut = 0x7C15;
+    dspsub3_textDrawCtx.frame = ((void **)ctx->handlers[4])[pos->index];
     dspsub3_DrawFrameSprites(1);
     percent = (60 - g_GemExp[slot]) * 100 / 60;
     offset = 0;
     if (percent == 100) {
 #ifdef VERSION_JP
-        D_800FFE68.x = pos->x + 30;
+        dspsub3_textDrawCtx.x = pos->x + 30;
 #else
-        D_800FFE68.x = pos->x + 38;
+        dspsub3_textDrawCtx.x = pos->x + 38;
 #endif
-        D_800FFE68.y = pos->y;
-        D_800FFE68.frame = ((void **)ctx->handlers[5])[1];
+        dspsub3_textDrawCtx.y = pos->y;
+        dspsub3_textDrawCtx.frame = ((void **)ctx->handlers[5])[1];
         dspsub3_DrawFrameSprites(1);
         offset = 8;
     }
 #ifdef VERSION_JP
     if (percent >= 10) {
-        D_800FFE68.x = pos->x + (s16)(offset + 30);
-        D_800FFE68.y = pos->y;
-        D_800FFE68.frame = ((void **)ctx->handlers[5])[percent / 10 % 10];
+        dspsub3_textDrawCtx.x = pos->x + (s16)(offset + 30);
+        dspsub3_textDrawCtx.y = pos->y;
+        dspsub3_textDrawCtx.frame = ((void **)ctx->handlers[5])[percent / 10 % 10];
         dspsub3_DrawFrameSprites(1);
     }
-    D_800FFE68.x = pos->x + (s16)(offset + 40);
-    D_800FFE68.y = pos->y;
-    D_800FFE68.frame = ((void **)ctx->handlers[5])[percent % 10];
+    dspsub3_textDrawCtx.x = pos->x + (s16)(offset + 40);
+    dspsub3_textDrawCtx.y = pos->y;
+    dspsub3_textDrawCtx.frame = ((void **)ctx->handlers[5])[percent % 10];
     dspsub3_DrawFrameSprites(1);
 #else
-    D_800FFE68.x = pos->x + (s16)(offset + 38);
-    D_800FFE68.y = pos->y;
-    D_800FFE68.frame = ((void **)ctx->handlers[5])[percent / 10 % 10];
+    dspsub3_textDrawCtx.x = pos->x + (s16)(offset + 38);
+    dspsub3_textDrawCtx.y = pos->y;
+    dspsub3_textDrawCtx.frame = ((void **)ctx->handlers[5])[percent / 10 % 10];
     dspsub3_DrawFrameSprites(1);
 #endif
 }
@@ -1548,7 +1548,7 @@ void dspsub3_DrawFrameSprites(s32 layer) {
     D3Sprite *q = (D3Sprite *)SCR;
     D3Sprite *prim;
     s32 *remaining = (s32 *)(q + 1);
-    u16 index = *(u16 *)D_800FFE68.frame;
+    u16 index = *(u16 *)dspsub3_textDrawCtx.frame;
     s16 *header = (s16 *)sp_UiSpriteModels[0] + index * 2;
     u8 *part = (u8 *)*(volatile s32 *)sp_UiSpriteModels + header[1];
 
@@ -1561,26 +1561,26 @@ void dspsub3_DrawFrameSprites(s32 layer) {
         q->g = 128;
         q->b = 128;
 #ifdef VERSION_JP
-        if (D_800FFE68.clut & 0x80) {
+        if (dspsub3_textDrawCtx.clut & 0x80) {
 #else
-        if (D_800FFE68.clut & 0x8000) {
+        if (dspsub3_textDrawCtx.clut & 0x8000) {
 #endif
             q->code |= 2;
         } else {
             q->code &= ~2;
         }
-        q->x = D_800FFE68.x + (s8)part[14];
-        q->y = D_800FFE68.y + (s8)part[15];
+        q->x = dspsub3_textDrawCtx.x + (s8)part[14];
+        q->y = dspsub3_textDrawCtx.y + (s8)part[15];
         q->u = part[0];
         q->v = part[1];
         q->w = part[10];
         q->h = part[11];
 #ifdef VERSION_JP
-        if (D_800FFE68.clut & 0x7F) {
+        if (dspsub3_textDrawCtx.clut & 0x7F) {
 #else
-        if (D_800FFE68.clut & 0x7FFF) {
+        if (dspsub3_textDrawCtx.clut & 0x7FFF) {
 #endif
-            q->clut = D_800FFE68.clut;
+            q->clut = dspsub3_textDrawCtx.clut;
         } else {
             q->clut = *(u16 *)(part + 2);
         }
@@ -1591,7 +1591,7 @@ void dspsub3_DrawFrameSprites(s32 layer) {
         sp_NextPrim += sizeof(*prim);
         part += 16;
     } while (--*remaining);
-    Gfx_AddDrawMode(D_800FFE68.page, layer + 4);
+    Gfx_AddDrawMode(dspsub3_textDrawCtx.page, layer + 4);
 }
 
 #ifndef VERSION_JP
@@ -1618,7 +1618,7 @@ void dspsub3_DrawFrameQuads(s32 layer) {
     D3Quad *q = (D3Quad *)SCR;
     D3Quad *prim;
     s32 *remaining = (s32 *)(q + 1);
-    u16 index = *(u16 *)D_800FFE68.frame;
+    u16 index = *(u16 *)dspsub3_textDrawCtx.frame;
     s16 *header = (s16 *)sp_UiSpriteModels[0] + index * 2;
     /* Reload the frame bank before applying the part offset. */
     u8 *part = (u8 *)*(volatile s32 *)sp_UiSpriteModels + header[1];
@@ -1631,13 +1631,13 @@ void dspsub3_DrawFrameQuads(s32 layer) {
         q->r = 128;
         q->g = 128;
         q->b = 128;
-        if (D_800FFE68.clut & 0x80) {
+        if (dspsub3_textDrawCtx.clut & 0x80) {
             q->code |= 2;
         } else {
             q->code &= ~2;
         }
-        q->x0 = D_800FFE68.x + (s8)part[14];
-        q->y0 = D_800FFE68.y + (s8)part[15];
+        q->x0 = dspsub3_textDrawCtx.x + (s8)part[14];
+        q->y0 = dspsub3_textDrawCtx.y + (s8)part[15];
         q->x1 = q->x0 + part[10];
         q->y1 = q->y0;
         q->x2 = q->x0;
@@ -1652,9 +1652,9 @@ void dspsub3_DrawFrameQuads(s32 layer) {
         q->v2 = part[9];
         q->u3 = part[12];
         q->v3 = part[13];
-        q->page = D_800FFE68.page;
-        if (D_800FFE68.clut & 0x7F) {
-            q->clut = D_800FFE68.clut;
+        q->page = dspsub3_textDrawCtx.page;
+        if (dspsub3_textDrawCtx.clut & 0x7F) {
+            q->clut = dspsub3_textDrawCtx.clut;
         } else {
             q->clut = *(u16 *)(part + 2);
         }
@@ -1708,8 +1708,8 @@ void dspsub3_DrawItemIcon(s32 item, s32 selected, s32 marked, s32 row) {
     sprite->code &= ~2;
     sprite->w = 16;
     sprite->h = 16;
-    sprite->x = D_800FFE68.x;
-    sprite->y = D_800FFE68.y;
+    sprite->x = dspsub3_textDrawCtx.x;
+    sprite->y = dspsub3_textDrawCtx.y;
     sprite->u = item % 15 * 16 + 8;
     sprite->v = item / 15 * 16 + 8;
     sprite->clut = ((D_800FFAE4[item] + 480) << 6) | 0x13;
@@ -1718,7 +1718,7 @@ void dspsub3_DrawItemIcon(s32 item, s32 selected, s32 marked, s32 row) {
     prim->addr = ((STile *)(sp_CurFrameBuffer + 20))->addr;
     ((STile *)(sp_CurFrameBuffer + 20))->addr = (u32)prim;
     sp_NextPrim += sizeof(*prim);
-    Gfx_AddDrawMode(D_800FFE68.page, 5);
+    Gfx_AddDrawMode(dspsub3_textDrawCtx.page, 5);
     if (marked) {
         /* Keep the frame store between bank reads and reuse the bank register for part. */
         register u16 frame asm("a0") = *(volatile u16 *)D_800FFE70;
@@ -1735,8 +1735,8 @@ void dspsub3_DrawItemIcon(s32 item, s32 selected, s32 marked, s32 row) {
         sprite->g = 128;
         sprite->b = 128;
         sprite->code &= ~2;
-        sprite->x = D_800FFE68.x + (s8)part[14] - 4;
-        sprite->y = D_800FFE68.y + (s8)part[15] + 8;
+        sprite->x = dspsub3_textDrawCtx.x + (s8)part[14] - 4;
+        sprite->y = dspsub3_textDrawCtx.y + (s8)part[15] + 8;
         sprite->u = part[0];
         sprite->v = part[1];
         sprite->w = part[10];
@@ -1747,7 +1747,7 @@ void dspsub3_DrawItemIcon(s32 item, s32 selected, s32 marked, s32 row) {
         prim->addr = ((STile *)(sp_CurFrameBuffer + 20))->addr;
         ((STile *)(sp_CurFrameBuffer + 20))->addr = (u32)prim;
         sp_NextPrim += sizeof(*prim);
-        D_800FFE68.page = 21;
+        dspsub3_textDrawCtx.page = 21;
         Gfx_AddDrawMode(21, 5);
     }
     if (selected) {
@@ -1782,8 +1782,8 @@ void dspsub3_DrawItemIcon(s32 item, s32 selected, s32 marked, s32 row) {
 #endif
         tile->h = 18;
         tile->code |= 2;
-        tile->x0 = D_800FFE68.x - 1;
-        tile->y0 = D_800FFE68.y - 1;
+        tile->x0 = dspsub3_textDrawCtx.x - 1;
+        tile->y0 = dspsub3_textDrawCtx.y - 1;
         highlight = (STile *)sp_NextPrim;
         *highlight = *tile;
         highlight->addr = ((STile *)(sp_CurFrameBuffer + 24))->addr;
@@ -1813,10 +1813,10 @@ void dspsub3_DrawGlyphStream(s32 layer, s32 lines) {
 
     GetDrawEnv(&env);
     Gfx_AddDrawMode((u16)env.tpage, layer);
-    stream = D_800FFE68.entry;
-    x = D_800FFE68.x;
-    y = D_800FFE68.y;
-    font = D_800FFE68.font;
+    stream = dspsub3_textDrawCtx.entry;
+    x = dspsub3_textDrawCtx.x;
+    y = dspsub3_textDrawCtx.y;
+    font = dspsub3_textDrawCtx.font;
     while ((cmd = *stream++) != -1) {
         switch (cmd) {
         case -6:
@@ -1824,11 +1824,11 @@ void dspsub3_DrawGlyphStream(s32 layer, s32 lines) {
             break;
         case -3:
 #ifdef VERSION_JP
-            x = D_800FFE68.x;
+            x = dspsub3_textDrawCtx.x;
             y += 8;
 #else
             if (lines) {
-                x = D_800FFE68.x;
+                x = dspsub3_textDrawCtx.x;
                 y += 8;
             }
 #endif
@@ -1868,7 +1868,7 @@ void dspsub3_DrawGlyphStream(s32 layer, s32 lines) {
             }
             sprite->w = glyph.w;
             sprite->h = glyph.h;
-            sprite->clut = D_800FFE68.clut;
+            sprite->clut = dspsub3_textDrawCtx.clut;
             prim = (D3Sprite *)sp_NextPrim;
             *prim = *sprite;
             prim->addr = ((STile *)(sp_CurFrameBuffer + layer * 4))->addr;
@@ -1877,10 +1877,10 @@ void dspsub3_DrawGlyphStream(s32 layer, s32 lines) {
             break;
         }
     }
-    Gfx_AddDrawMode(D_800FFE68.page, layer);
+    Gfx_AddDrawMode(dspsub3_textDrawCtx.page, layer);
 }
 
-extern s16 D_800FFC10, D_800FFC14, D_800FFC18, D_800FFC1C;
+extern s16 dspsub3_eventRowIdx, dspsub3_eventRowCount, dspsub3_eventSubRowIdx, D_800FFC1C;
 extern s16 D_800FFC20[], D_800FFC40[];
 extern void *D_800FE534[], **D_800FEFC4[];
 
@@ -1900,22 +1900,22 @@ void dspsub3_DrawColumns(D3Ctx *ctx) {
     s16 y;
     D3Window *win;
 
-    for (i = 0; i < D_800FFC14; i++) {
+    for (i = 0; i < dspsub3_eventRowCount; i++) {
         y = i * 16 + 120;
 #ifdef VERSION_EU
-        D_800FFE68.x = 12;
-        D_800FFE68.y = y - D_800FFC14 * 8 + 6;
+        dspsub3_textDrawCtx.x = 12;
+        dspsub3_textDrawCtx.y = y - dspsub3_eventRowCount * 8 + 6;
 #elif defined(VERSION_JP)
-        D_800FFE68.x = 44;
-        D_800FFE68.y = y - D_800FFC14 * 8 + 12;
+        dspsub3_textDrawCtx.x = 44;
+        dspsub3_textDrawCtx.y = y - dspsub3_eventRowCount * 8 + 12;
 #else
-        D_800FFE68.x = 28;
-        D_800FFE68.y = y - D_800FFC14 * 8 + 6;
+        dspsub3_textDrawCtx.x = 28;
+        dspsub3_textDrawCtx.y = y - dspsub3_eventRowCount * 8 + 6;
 #endif
-        D_800FFE68.page = 2;
-        D_800FFE68.clut = 0x7C15;
-        D_800FFE68.entry = D_800FE534[D_800FFC20[i]];
-        D_800FFE68.font = D_800F5AA0;
+        dspsub3_textDrawCtx.page = 2;
+        dspsub3_textDrawCtx.clut = 0x7C15;
+        dspsub3_textDrawCtx.entry = D_800FE534[D_800FFC20[i]];
+        dspsub3_textDrawCtx.font = dspsub3_defaultFont;
 #ifdef VERSION_JP
         dspsub3_DrawGlyphStream(1);
 #else
@@ -1939,8 +1939,8 @@ void dspsub3_DrawColumns(D3Ctx *ctx) {
     tile->w = 128;
 #endif
     tile->h = 16;
-    y = D_800FFC10 * 16 + 120;
-    tile->y0 = y - D_800FFC14 * 8 + 6;
+    y = dspsub3_eventRowIdx * 16 + 120;
+    tile->y0 = y - dspsub3_eventRowCount * 8 + 6;
     prim = (STile *)sp_NextPrim;
     *prim = *tile;
     prim->addr = ((STile *)(sp_CurFrameBuffer + 8))->addr;
@@ -1950,33 +1950,33 @@ void dspsub3_DrawColumns(D3Ctx *ctx) {
     w.unk10 = -1;
 #ifdef VERSION_EU
     w.x = 8;
-    w.y = 120 - D_800FFC14 * 8;
+    w.y = 120 - dspsub3_eventRowCount * 8;
     w.w = 152;
 #elif defined(VERSION_JP)
     w.x = 40;
-    w.y = 120 - D_800FFC14 * 8;
+    w.y = 120 - dspsub3_eventRowCount * 8;
     w.w = 120;
 #else
     w.x = 24;
-    w.y = 120 - D_800FFC14 * 8;
+    w.y = 120 - dspsub3_eventRowCount * 8;
     w.w = 136;
 #endif
-    w.h = D_800FFC14 * 16 + 12;
+    w.h = dspsub3_eventRowCount * 16 + 12;
     Gfx_DrawWindow(win, 0, 20);
 
-    if (D_800FFC18 >= 0) {
+    if (dspsub3_eventSubRowIdx >= 0) {
         for (i = 0; i < D_800FFC1C; i++) {
             y = i * 16 + 120;
-            D_800FFE68.x = 164;
+            dspsub3_textDrawCtx.x = 164;
 #ifdef VERSION_JP
-            D_800FFE68.y = y - D_800FFC1C * 8 + 12;
+            dspsub3_textDrawCtx.y = y - D_800FFC1C * 8 + 12;
 #else
-            D_800FFE68.y = y - D_800FFC1C * 8 + 6;
+            dspsub3_textDrawCtx.y = y - D_800FFC1C * 8 + 6;
 #endif
-            D_800FFE68.page = 2;
-            D_800FFE68.clut = 0x7C15;
-            D_800FFE68.entry = D_800FEFC4[D_800FFC20[D_800FFC10]][D_800FFC40[i]];
-            D_800FFE68.font = D_800F5AA0;
+            dspsub3_textDrawCtx.page = 2;
+            dspsub3_textDrawCtx.clut = 0x7C15;
+            dspsub3_textDrawCtx.entry = D_800FEFC4[D_800FFC20[dspsub3_eventRowIdx]][D_800FFC40[i]];
+            dspsub3_textDrawCtx.font = dspsub3_defaultFont;
 #ifdef VERSION_JP
             dspsub3_DrawGlyphStream(1);
 #else
@@ -1990,7 +1990,7 @@ void dspsub3_DrawColumns(D3Ctx *ctx) {
         tile->b0 = 0;
         tile->code &= ~2;
         tile->x0 = 164;
-        y = D_800FFC18 * 16 + 120;
+        y = dspsub3_eventSubRowIdx * 16 + 120;
         tile->y0 = y - D_800FFC1C * 8 + 6;
 #ifdef VERSION_EU
         tile->w = 144;
@@ -2434,7 +2434,7 @@ void dspsub3_TextUpdate(D3Text *o, s32 bank);
 extern u8 D_800FFD88; /* obj.unk0 */
 extern u8 (*D_800F5944[])[2];
 extern s16 D_800FFBE4[], D_800FFBF4[], D_800FFC0C[];
-extern s32 D_800FFE5C;
+extern s32 dspsub3_selectedItemId;
 extern u8 D_800FFE60, D_800FFE64;
 void *dspsub3_ReserveMenuTextList(s32 group, s32 message, s32 bank);
 
@@ -2458,7 +2458,7 @@ s32 dspsub3_InventoryUpdate(D3Ctx *ctx) {
             s32 i;
             u16 *count = &g_InventoryTotal;
             for (i = 0; i < *count; i++) {
-                D_800FFC80[i] = g_MenuItemList[i];
+                dspsub3_menuItemList[i] = g_MenuItemList[i];
             }
         }
         ctx->pad0[1]++;
@@ -2609,8 +2609,8 @@ s32 dspsub3_InventoryUpdate(D3Ctx *ctx) {
         } else if (sp_PadPressed & 0x5008) {
 #endif
             if (ctx->cursorRow == 0) {
-                D_800FFE5C = D_800FFC80[ctx->unk1E];
-                test = start = D_800F5800[D_800F49F0[D_800FFE5C]];
+                dspsub3_selectedItemId = dspsub3_menuItemList[ctx->unk1E];
+                test = start = D_800F5800[D_800F49F0[dspsub3_selectedItemId]];
                 for (;;) {
                     active = D_800F58B8[test->test](test->value, test->arg1, test->arg2);
                     if (test->next == -1) {
@@ -2623,35 +2623,35 @@ s32 dspsub3_InventoryUpdate(D3Ctx *ctx) {
                     }
                 }
                 if (active) {
-                    if (D_800FFE5C == 7 || D_800FFE5C == 14) {
-                        D_800FFC10 = 0;
+                    if (dspsub3_selectedItemId == 7 || dspsub3_selectedItemId == 14) {
+                        dspsub3_eventRowIdx = 0;
                         count = 0;
                         for (i = 0; i < 9; i++) {
                             if (D_8009C62C[i]) {
                                 D_800FFC20[count++] = i;
                             }
                         }
-                        D_800FFC14 = count;
-                        D_800FFC18 = -1;
+                        dspsub3_eventRowCount = count;
+                        dspsub3_eventSubRowIdx = -1;
                         Sound_Play(10, 10);
                         ctx->pad0[2] = 0;
                         ctx->pad0[1]++;
                     } else {
-                        switch (dspsub3_ApplyItemEffect(D_800FFE5C)) {
+                        switch (dspsub3_ApplyItemEffect(dspsub3_selectedItemId)) {
                         case 1:
 #ifdef VERSION_EU
-                            if (D_800FFE5C == 20 || D_800FFE5C == 21 ||
-                                D_800FFE5C == 22 || D_800FFE5C == 23 ||
-                                D_800FFE5C == 27 || D_800FFE5C == 33 ||
-                                D_800FFE5C == 34 || D_800FFE5C == 32 ||
-                                D_800FFE5C == 28 || D_800FFE5C == 29 ||
-                                D_800FFE5C == 24) {
-                                Text_AllocObject(D_800FFE5C, 4);
+                            if (dspsub3_selectedItemId == 20 || dspsub3_selectedItemId == 21 ||
+                                dspsub3_selectedItemId == 22 || dspsub3_selectedItemId == 23 ||
+                                dspsub3_selectedItemId == 27 || dspsub3_selectedItemId == 33 ||
+                                dspsub3_selectedItemId == 34 || dspsub3_selectedItemId == 32 ||
+                                dspsub3_selectedItemId == 28 || dspsub3_selectedItemId == 29 ||
+                                dspsub3_selectedItemId == 24) {
+                                Text_AllocObject(dspsub3_selectedItemId, 4);
                             } else {
-                                Text_AllocObject(D_800FFE5C, 1);
+                                Text_AllocObject(dspsub3_selectedItemId, 1);
                             }
 #else
-                            Text_AllocObject(D_800FFE5C, 1);
+                            Text_AllocObject(dspsub3_selectedItemId, 1);
 #endif
                             return 1;
                         case 3:
@@ -2668,7 +2668,7 @@ s32 dspsub3_InventoryUpdate(D3Ctx *ctx) {
                         }
                     }
                 } else {
-                    s32 item = D_800FFE5C;
+                    s32 item = dspsub3_selectedItemId;
                     for (list = D_800FFBE4; *list != -1; list++) {
                         if (item == *list) {
                             message = 0;
@@ -2706,7 +2706,7 @@ showMessage:
     case 3:
         switch (ctx->pad0[2]) {
         case 0:
-            D_800FFC18 = -1;
+            dspsub3_eventSubRowIdx = -1;
             ctx->pad0[2]++;
             /* fall through */
         case 1:
@@ -2715,8 +2715,8 @@ showMessage:
 #else
             if (sp_PadPressed & 0x10) {
 #endif
-                if (D_800FFC10 > 0) {
-                    D_800FFC10--;
+                if (dspsub3_eventRowIdx > 0) {
+                    dspsub3_eventRowIdx--;
                     Sound_PlayGetChannel(8);
                 }
 #ifdef VERSION_JP
@@ -2724,8 +2724,8 @@ showMessage:
 #else
             } else if (sp_PadPressed & 0x40) {
 #endif
-                if (D_800FFC10 < D_800FFC14 - 1) {
-                    D_800FFC10++;
+                if (dspsub3_eventRowIdx < dspsub3_eventRowCount - 1) {
+                    dspsub3_eventRowIdx++;
                     Sound_PlayGetChannel(8);
                 }
 #ifdef VERSION_JP
@@ -2733,7 +2733,7 @@ showMessage:
 #else
             } else if (sp_PadPressed & 0x2000) {
 #endif
-                D_800FFC10 = -1;
+                dspsub3_eventRowIdx = -1;
                 Sound_Play(27, 28);
                 ctx->pad0[1]--;
 #ifdef VERSION_JP
@@ -2742,14 +2742,14 @@ showMessage:
             } else if (sp_PadPressed & 0x5008) {
 #endif
                 count = 0;
-                mask = D_8009C62C[D_800FFC20[D_800FFC10]];
+                mask = D_8009C62C[D_800FFC20[dspsub3_eventRowIdx]];
                 for (i = 0; i < 9; i++, mask >>= 1) {
                     if (mask & 1) {
                         D_800FFC40[count++] = i;
                     }
                 }
                 D_800FFC1C = count;
-                D_800FFC18 = 0;
+                dspsub3_eventSubRowIdx = 0;
                 Sound_Play(10, 10);
                 ctx->pad0[2]++;
             }
@@ -2760,8 +2760,8 @@ showMessage:
 #else
             if (sp_PadPressed & 0x10) {
 #endif
-                if (D_800FFC18 > 0) {
-                    D_800FFC18--;
+                if (dspsub3_eventSubRowIdx > 0) {
+                    dspsub3_eventSubRowIdx--;
                     Sound_PlayGetChannel(8);
                 }
 #ifdef VERSION_JP
@@ -2769,8 +2769,8 @@ showMessage:
 #else
             } else if (sp_PadPressed & 0x40) {
 #endif
-                if (D_800FFC18 < D_800FFC1C - 1) {
-                    D_800FFC18++;
+                if (dspsub3_eventSubRowIdx < D_800FFC1C - 1) {
+                    dspsub3_eventSubRowIdx++;
                     Sound_PlayGetChannel(8);
                 }
 #ifdef VERSION_JP
@@ -2778,12 +2778,12 @@ showMessage:
 #else
             } else if (sp_PadPressed & 0x2000) {
 #endif
-                D_800FFC18 = -1;
+                dspsub3_eventSubRowIdx = -1;
                 Sound_Play(27, 28);
                 ctx->pad0[2]--;
 #ifdef VERSION_JP
             } else if (sp_PadPressed & 0x830) {
-                dspsub3_ResolveWarpDest(D_800FFC20[D_800FFC10], D_800FFC40[D_800FFC18]);
+                dspsub3_ResolveWarpDest(D_800FFC20[dspsub3_eventRowIdx], D_800FFC40[dspsub3_eventSubRowIdx]);
                 g_NextStage = D_800FFE60;
                 g_NextArea = D_800FFE64;
                 g_NextEntry = 0;
@@ -2791,12 +2791,12 @@ showMessage:
                 g_PlayerSubstate = 48;
                 g_PlayerSubstate2 = 0;
                 g_ItemUseActive = 1;
-                g_ActiveItemId = D_800FFE5C;
+                g_ActiveItemId = dspsub3_selectedItemId;
 #else
             } else if (sp_PadPressed & 0x5008) {
                 /* Preserve the column in a0 and the row in v0 during lookup. */
-                register s32 column __asm__("$4") = D_800FFC20[D_800FFC10];
-                register s32 row __asm__("$2") = D_800FFC40[D_800FFC18];
+                register s32 column __asm__("$4") = D_800FFC20[dspsub3_eventRowIdx];
+                register s32 row __asm__("$2") = D_800FFC40[dspsub3_eventSubRowIdx];
                 destination = D_800F5944[column][row];
                 D_800FFE60 = destination[0];
                 D_800FFE64 = destination[1];
@@ -2809,9 +2809,9 @@ showMessage:
                 g_PlayerSubstate2 = 0;
                 g_Player.active = 3;
                 g_ItemUseActive = 1;
-                g_ActiveItemId = D_800FFE5C;
+                g_ActiveItemId = dspsub3_selectedItemId;
 #endif
-                if (D_800FFE5C == 14) {
+                if (dspsub3_selectedItemId == 14) {
                     obj = Actor_AllocEnemy();
                     if (obj) {
                         obj->active = 1;
@@ -2822,7 +2822,7 @@ showMessage:
                 } else {
                     Text_AllocObject(7, 1);
                 }
-                D_800FFC10 = -1;
+                dspsub3_eventRowIdx = -1;
                 Sound_Play(10, 10);
                 return 1;
             }
@@ -2892,7 +2892,7 @@ showMessage:
 #else
         } else if (sp_PadPressed & 0x5008) {
 #endif
-            dspsub3_ReserveMenuTextList(1, D_800FFC80[ctx->unk1E], 2);
+            dspsub3_ReserveMenuTextList(1, dspsub3_menuItemList[ctx->unk1E], 2);
             D_800FFD8C = 0;
             Sound_Play(10, 10);
             ctx->pad0[1]++;
@@ -3232,7 +3232,7 @@ s32 dspsub3_MenuUpdate(s32 result) {
         ctx->unk10 = 1;
         /* Preserve the two cursor resets around the menu defaults. */
         *(volatile s16 *)&ctx->unk1E = -1;
-        D_800FFC10 = -1;
+        dspsub3_eventRowIdx = -1;
         ctx->cursorRow = 0;
         ctx->unk1E = -1;
         g_CardMenuState[1] = 0;
@@ -3289,27 +3289,27 @@ void dspsub3_DrawScreen(void) {
 
         neg1 = *(u16 *)&ctx->unk10;
         neg1 += *(u16 *)&p->page;
-        D_800FFE68.page = neg1;
+        dspsub3_textDrawCtx.page = neg1;
         for (; neg1 = -1, p->x != neg1; p++) {
             register s32 clut asm("a0");
             register s32 four asm("v0");
             register s32 y asm("v0");
 
-            D_800FFE68.x = p->x;
+            dspsub3_textDrawCtx.x = p->x;
             y = *(u16 *)&p->y;
             clut = 0x7A92;
-            D_800FFE6E = clut;
+            dspsub3_textDrawClut = clut;
             ((D3Position *)&D_800FFE6A)->x = y;
             four = 4;
             if (p->index == four) {
-                D_800FFE6E = clut;
+                dspsub3_textDrawClut = clut;
             }
             D_800FFE70 = ((void **)ctx->handlers[0])[p->index];
             dspsub3_DrawFrameSprites(1);
         }
     }
 #endif
-    if (D_800FFC10 >= 0) {
+    if (dspsub3_eventRowIdx >= 0) {
         dspsub3_DrawColumns(ctx);
     }
 #ifdef VERSION_EU
@@ -3330,27 +3330,27 @@ void dspsub3_DrawScreen(void) {
                 p++;
                 continue;
             }
-            D_800FFE68.x = p->x;
+            dspsub3_textDrawCtx.x = p->x;
             D_800FFE6A = *(u16 *)&p->y;
             D_800FFE6C = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
-            D_800FFE6E = 0x7C15;
+            dspsub3_textDrawClut = 0x7C15;
             D_800FFE70 = ((void **)ctx->handlers[4])[(s16)*(u16 *)&p->index];
             dspsub3_DrawFrameSprites(1);
             p++;
         }
     }
 #ifdef VERSION_JP
-    D_800FFE6E = 0x7912;
+    dspsub3_textDrawClut = 0x7912;
     D_800FFE6C = ctx->unk10;
     {
         void *frame;
 
         if (ctx->cursorCol >= 6) {
-            D_800FFE68.x = 32;
+            dspsub3_textDrawCtx.x = 32;
             D_800FFE6A = 16;
             frame = ((void **)ctx->handlers[1])[1];
         } else {
-            D_800FFE68.x = 32;
+            dspsub3_textDrawCtx.x = 32;
             if (ctx->cursorCol == 3) {
                 D_800FFE6A = 24;
             } else {
@@ -3361,18 +3361,18 @@ void dspsub3_DrawScreen(void) {
         D_800FFE70 = frame;
     }
     dspsub3_DrawFrameSprites(1);
-    D_800FFE6E = 0x7BD3;
+    dspsub3_textDrawClut = 0x7BD3;
     for (p = D_800FFAB4; p->x != -1; p++) {
-        D_800FFE68.x = p->x;
+        dspsub3_textDrawCtx.x = p->x;
         D_800FFE6A = *(u16 *)&p->y;
         D_800FFE6C = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
         D_800FFE70 = ((void **)ctx->handlers[6])[(s16)*(u16 *)&p->index];
         dspsub3_DrawFrameSprites(3);
     }
 #else
-    D_800FFE6E = 0x7812;
+    dspsub3_textDrawClut = 0x7812;
     for (p = D_800FFAB4; p->x != -1; p++) {
-        D_800FFE68.x = p->x;
+        dspsub3_textDrawCtx.x = p->x;
         D_800FFE6A = *(u16 *)&p->y;
         D_800FFE6C = *(u16 *)&ctx->unk10 + *(u16 *)&p->page;
         D_800FFE70 = D_800F45A4[(s16)*(u16 *)&p->index];

@@ -1250,7 +1250,7 @@ void x09_PlayCueSelectAnimAdvance(Obj *obj) {
     state = obj->substate2;
     obj->unkAA = 0;
     obj->rotY = 0;
-    rotation = D_80114638[index];
+    rotation = common_slopeRotTable[index];
     obj->substate2 = state + 1;
     obj->rot = rotation;
 }
@@ -1405,7 +1405,7 @@ void x09_JumpOffCarrierCheckContact(Obj *obj) {
                 state = obj->substate2;
                 obj->unkAA = 0;
                 obj->rotY = 0;
-                rotation = D_80114638[index];
+                rotation = common_slopeRotTable[index];
                 obj->substate2 = state + 1;
                 obj->rot = rotation;
             } else if (--obj->timer <= 0) {
@@ -1435,7 +1435,7 @@ void x09_JumpOffCarrierCheckContact(Obj *obj) {
             obj->unkAA = 0;
             obj->anim = D_800108A8;
             Anim_ReloadCountdown(obj);
-            obj->rot = D_80114638[obj->slopeAngle];
+            obj->rot = common_slopeRotTable[obj->slopeAngle];
             obj->substate = 0;
             obj->substate2 = 0;
         }
@@ -1489,7 +1489,7 @@ void x09_MoveCarrierProbingAheadContact(Obj *obj) {
             if (!(sp_FrameCount & 15)) Sound_Play(0x1D, 0);
             obj->y.w += 0x28000;
             if (obj->hitFlag) {
-                obj->rot = D_80114638[obj->slopeAngle];
+                obj->rot = common_slopeRotTable[obj->slopeAngle];
                 obj->unkAA = 0;
                 obj->contactState = 0;
                 obj->substate = 0;
@@ -1502,7 +1502,7 @@ void x09_MoveCarrierProbingAheadContact(Obj *obj) {
             x = px - (other->xRef->h.i - other->boxHalfW);
             y -= other->y.h.i + (other->boxH - other->boxHalfH);
             if ((u16)x < other->boxW && (obj->hitFlag || x09_SelectCollStreamRunProbe2(obj, x, y, other->subtype))) {
-                obj->rot = D_80114638[obj->slopeAngle];
+                obj->rot = common_slopeRotTable[obj->slopeAngle];
                 obj->unkAA = 0;
                 obj->contactState = 0;
                 obj->substate = 0;
@@ -1570,7 +1570,7 @@ void x09_MoveCarrierProbingAheadContact(Obj *obj) {
         obj->groundState = 0;
         obj->contactState = 0;
         obj->unkAA = 0;
-        obj->rot = D_80114638[obj->slopeAngle];
+        obj->rot = common_slopeRotTable[obj->slopeAngle];
         obj->substate = 3;
         obj->substate2 = 1;
     } else if (Coll_ProbeGroundThreePoints(obj, 0, 0)) {
@@ -1581,7 +1581,7 @@ void x09_MoveCarrierProbingAheadContact(Obj *obj) {
         obj->groundState = 0;
         obj->contactState = 0;
         obj->unkAA = 0;
-        obj->rot = D_80114638[obj->slopeAngle];
+        obj->rot = common_slopeRotTable[obj->slopeAngle];
         obj->substate = 0;
         obj->substate2 = 0;
     }

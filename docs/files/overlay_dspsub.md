@@ -134,7 +134,7 @@ passed by its caller. `dspsub_ProgressListNavigate` rounds the result of
 
 Both openers populate the text window state at `dspsub_textWindowState`. They set X to
 `0x10`, copy `D3Ctx.unk10` into the window's `unk4` field, select the font
-`D_800FEE44`, and call `dspsub_DrawGlyphStream(5, 0)`.
+`dspsub_defaultFont`, and call `dspsub_DrawGlyphStream(5, 0)`.
 
 | Function | Window Y | Stage `0xE` message | Other stages | Mode overrides |
 |---|---|---|---|---|
@@ -153,10 +153,10 @@ even when it moves the menu.
 
 | Held bit | Coordinate adjustment |
 |---|---|
-| `0x10` | Add 2 to `D_801102C8` |
-| `0x40` | Subtract 2 from `D_801102C8` |
-| `0x80` | Add 2 to `D_801102D0` |
-| `0x20` | Subtract 2 from `D_801102D0` |
+| `0x10` | Add 2 to `dspsub_mapCursorX` |
+| `0x40` | Subtract 2 from `dspsub_mapCursorX` |
+| `0x80` | Add 2 to `dspsub_mapCursorY` |
+| `0x20` | Subtract 2 from `dspsub_mapCursorY` |
 
 Without a modifier, it reads pressed buttons from `sp_PadPressed`.
 Bits `0x80`, `0x20`, `0x10`, and `0x40` take precedence in
@@ -165,10 +165,10 @@ pressed, it returns −1.
 
 ## Progress scan
 
-`dspsub_CountUnlockedMapNodes` visits all 256 bytes of `D_801074A8`. A value
+`dspsub_CountUnlockedMapNodes` visits all 256 bytes of `dspsub_itemGridSlots`. A value
 of `0xFF` skips that entry and the scan continues. Other values
 index the flag table at `D_8009C10B`. Each nonzero flag replaces
-the saved index with the current position in `D_801074A8`.
+the saved index with the current position in `dspsub_itemGridSlots`.
 The saved index starts at zero, so the return value is 1 both
 when no entry qualifies and when only the first entry qualifies.
 
@@ -185,11 +185,11 @@ the same table layout as `Text_Create` in the main executable.
 
 State 0 copies the view block at `sp_ViewCam` to `D_80109398` (restored
 on every exit), sets up the marker `D_801094A4`, the area label object
-`D_8010964C`, the object at `D_80109578` and the two objects at
+`dspsub_mapBgObj`, the object at `dspsub_mapCursorObj` and the two objects at
 `D_80110120`, and positions the menu view. States 2 and 4 read the
 direction from `dspsub_MapMoveOrReadDir` and start a four-frame move toward a
 linked point; states 3 and 5 apply it. Area links are six-byte records
-in `D_800FCB80` (two point indices into `D_800FC4E4`, two values copied to
+in `D_800FCB80` (two point indices into `dspsub_mapNodeCoords`, two values copied to
 the marker, a direction); `D_800FCF1C` lists, per point, four-byte routes
 ending in 0xFF.
 

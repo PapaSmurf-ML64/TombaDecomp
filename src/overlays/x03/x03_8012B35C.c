@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern SBoxAttr D_80135138[];
+extern SBoxAttr x03_objBoxesB[];
 extern u8 D_8009C12D;
 
 /* The continuation field spans unkC2 and padC3. */
@@ -79,7 +79,7 @@ void x03_RunTrigger41sDialogMove(Obj *obj) {
         obj->velX2 = -160;
         obj->hitFlag = 0;
         obj->substate2 = 71;
-        obj->anim = D_80135138[obj->subtype].anims[6];
+        obj->anim = x03_objBoxesB[obj->subtype].anims[6];
         Anim_Step(obj, 0);
         break;
     case 71:
@@ -90,7 +90,7 @@ void x03_RunTrigger41sDialogMove(Obj *obj) {
         break;
     case 72:
         Audio_InvalidateAndRestart(33, 0);
-        obj->anim = D_80135138[obj->subtype].anims[4];
+        obj->anim = x03_objBoxesB[obj->subtype].anims[4];
         Anim_Step(obj, 0);
         /* fall through */
     case 52:
@@ -98,7 +98,7 @@ void x03_RunTrigger41sDialogMove(Obj *obj) {
         NEXT_PHASE(obj) = 251;
         break;
     case 90:
-        obj->anim = D_80135138[obj->subtype].anims[1];
+        obj->anim = x03_objBoxesB[obj->subtype].anims[1];
         Anim_Step(obj, 0);
         obj->substate2 = 91;
         break;
@@ -106,10 +106,10 @@ void x03_RunTrigger41sDialogMove(Obj *obj) {
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             if (D_8009C12D != 0xFF) {
-                obj->anim = D_80135138[obj->subtype].anims[5];
+                obj->anim = x03_objBoxesB[obj->subtype].anims[5];
                 Anim_Step(obj, 0);
             } else {
-                obj->anim = D_80135138[obj->subtype].anims[4];
+                obj->anim = x03_objBoxesB[obj->subtype].anims[4];
                 Anim_Step(obj, 0);
             }
             obj->substate2 = NEXT_PHASE(obj);
@@ -208,18 +208,18 @@ void x03_RunTrigger41sDialogMove(Obj *obj) {
 void x03_InitObjBoundsChooseAnim2(Obj *obj) {
     u8 flags, state, layer;
 
-    obj->boxHalfW = D_80135138[obj->subtype].box[0];
-    obj->boxW = D_80135138[obj->subtype].box[1];
-    obj->boxHalfH = D_80135138[obj->subtype].box[2];
-    obj->boxH = D_80135138[obj->subtype].box[3];
-    obj->tpage = D_80135138[obj->subtype].tpage;
+    obj->boxHalfW = x03_objBoxesB[obj->subtype].box[0];
+    obj->boxW = x03_objBoxesB[obj->subtype].box[1];
+    obj->boxHalfH = x03_objBoxesB[obj->subtype].box[2];
+    obj->boxH = x03_objBoxesB[obj->subtype].box[3];
+    obj->tpage = x03_objBoxesB[obj->subtype].tpage;
     /* Store the model before reading the animation progress flag. */
-    *(volatile s32 *)&obj->model = sp_TexSlots[D_80135138[obj->subtype].idx];
+    *(volatile s32 *)&obj->model = sp_TexSlots[x03_objBoxesB[obj->subtype].idx];
     if (D_8009C12D != 0xFF) {
-        obj->anim = D_80135138[obj->subtype].anims[5];
+        obj->anim = x03_objBoxesB[obj->subtype].anims[5];
         Anim_Step(obj, 0);
     } else {
-        obj->anim = D_80135138[obj->subtype].anims[4];
+        obj->anim = x03_objBoxesB[obj->subtype].anims[4];
         Anim_Step(obj, 0);
 #ifdef VERSION_JP
         obj->xRef->h.i -= 32;

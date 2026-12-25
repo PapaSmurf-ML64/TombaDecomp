@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern SBoxAttr D_80135108[];
+extern SBoxAttr x03_objBoxesA[];
 extern u8 D_8009C12F;
 
 /* The continuation phase occupies two bytes in this actor. */
@@ -196,10 +196,10 @@ void x03_MovePlayerActorRunDeparture(Obj *obj) {
         obj->hitFlag = 0;
         if (D_8009C12F != 0xFF) {
             obj->substate2 = 71;
-            obj->anim = D_80135108[obj->subtype].anims[1];
+            obj->anim = x03_objBoxesA[obj->subtype].anims[1];
             Anim_Step(obj, 0);
         } else {
-            obj->anim = D_80135108[obj->subtype].anims[2];
+            obj->anim = x03_objBoxesA[obj->subtype].anims[2];
             Anim_Step(obj, 0);
             obj->timer = 60;
             obj->substate2 = 75;
@@ -212,14 +212,14 @@ void x03_MovePlayerActorRunDeparture(Obj *obj) {
         obj->substate2++;
         break;
     case 73:
-        obj->anim = D_80135108[obj->subtype].anims[0];
+        obj->anim = x03_objBoxesA[obj->subtype].anims[0];
         Anim_Step(obj, 0);
         obj->timer = 100;
         obj->substate2++;
         break;
     case 74:
         if (--obj->timer == 0) {
-            obj->anim = D_80135108[obj->subtype].anims[2];
+            obj->anim = x03_objBoxesA[obj->subtype].anims[2];
             Anim_Step(obj, 0);
             obj->timer = 60;
             obj->substate2++;
@@ -227,7 +227,7 @@ void x03_MovePlayerActorRunDeparture(Obj *obj) {
         break;
     case 75:
         if (--obj->timer == 0) {
-            obj->anim = D_80135108[obj->subtype].anims[3];
+            obj->anim = x03_objBoxesA[obj->subtype].anims[3];
             Anim_Step(obj, 0);
             obj->timer = 60;
             obj->substate2++;
@@ -235,7 +235,7 @@ void x03_MovePlayerActorRunDeparture(Obj *obj) {
         break;
     case 76:
         if (--obj->timer == 0) {
-            obj->anim = D_80135108[obj->subtype].anims[3];
+            obj->anim = x03_objBoxesA[obj->subtype].anims[3];
             Anim_Step(obj, 0);
             obj->timer = 30;
             obj->substate2++;
@@ -243,7 +243,7 @@ void x03_MovePlayerActorRunDeparture(Obj *obj) {
         break;
     case 77:
         if (--obj->timer == 0) {
-            obj->anim = D_80135108[obj->subtype].anims[3];
+            obj->anim = x03_objBoxesA[obj->subtype].anims[3];
             Anim_Step(obj, 0);
             obj->timer = 30;
             obj->substate2++;
@@ -251,7 +251,7 @@ void x03_MovePlayerActorRunDeparture(Obj *obj) {
         break;
     case 78:
         if (--obj->timer == 0) {
-            obj->anim = D_80135108[obj->subtype].anims[4];
+            obj->anim = x03_objBoxesA[obj->subtype].anims[4];
             Anim_Step(obj, 0);
             obj->substate2++;
         }
@@ -265,7 +265,7 @@ void x03_MovePlayerActorRunDeparture(Obj *obj) {
         g_Player.y.h.i = obj->y.h.i - 16;
         if (--obj->timer == 0) {
             obj->velY2 = -512;
-            obj->anim = D_80135108[obj->subtype].anims[5];
+            obj->anim = x03_objBoxesA[obj->subtype].anims[5];
             Anim_Step(obj, 0);
             obj->timer = 60;
             obj->substate2++;
@@ -276,7 +276,7 @@ void x03_MovePlayerActorRunDeparture(Obj *obj) {
         g_Player.y.h.i = obj->y.h.i - 16;
         if (--obj->timer == 0) {
             obj->dirFlags = 0;
-            obj->anim = D_80135108[obj->subtype].anims[5];
+            obj->anim = x03_objBoxesA[obj->subtype].anims[5];
             Anim_Step(obj, 0);
             obj->timer = 60;
             obj->velX2 = -80;
@@ -317,14 +317,14 @@ void x03_MovePlayerActorRunDeparture(Obj *obj) {
         }
         break;
     case 90:
-        obj->anim = D_80135108[obj->subtype].anims[1];
+        obj->anim = x03_objBoxesA[obj->subtype].anims[1];
         Anim_Step(obj, 0);
         obj->substate2 = 91;
         break;
     case 91:
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            obj->anim = D_80135108[obj->subtype].anims[1];
+            obj->anim = x03_objBoxesA[obj->subtype].anims[1];
             Anim_Step(obj, 0);
             obj->substate2 = NEXT_PHASE(obj);
         }
@@ -424,17 +424,17 @@ void x03_MovePlayerActorRunDeparture(Obj *obj) {
 void x03_InitObjBoundsChooseAnim(Obj *obj) {
     u8 flags, state, layer;
 
-    obj->boxHalfW = D_80135108[obj->subtype].box[0];
-    obj->boxW = D_80135108[obj->subtype].box[1];
-    obj->boxHalfH = D_80135108[obj->subtype].box[2];
-    obj->boxH = D_80135108[obj->subtype].box[3];
-    obj->tpage = D_80135108[obj->subtype].tpage;
+    obj->boxHalfW = x03_objBoxesA[obj->subtype].box[0];
+    obj->boxW = x03_objBoxesA[obj->subtype].box[1];
+    obj->boxHalfH = x03_objBoxesA[obj->subtype].box[2];
+    obj->boxH = x03_objBoxesA[obj->subtype].box[3];
+    obj->tpage = x03_objBoxesA[obj->subtype].tpage;
     /* Store the model before reading the animation progress flag. */
-    *(volatile s32 *)&obj->model = sp_TexSlots[D_80135108[obj->subtype].idx];
+    *(volatile s32 *)&obj->model = sp_TexSlots[x03_objBoxesA[obj->subtype].idx];
     if (D_8009C12F != 0xFF) {
-        obj->anim = D_80135108[obj->subtype].anims[1];
+        obj->anim = x03_objBoxesA[obj->subtype].anims[1];
     } else {
-        obj->anim = D_80135108[obj->subtype].anims[2];
+        obj->anim = x03_objBoxesA[obj->subtype].anims[2];
     }
     Anim_ReloadCountdown(obj);
     flags = obj->dispatchList;

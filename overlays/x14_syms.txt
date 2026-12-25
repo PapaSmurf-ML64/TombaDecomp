@@ -639,3 +639,7 @@ x14_DispatchBossRollingAttack = 0x801244F8; // type:func
 // Named overlay globals
 x14_fixedAnim = 0x801293C0;
 x14_anims = 0x801293D0;
+common_slopeRotTable = 0x80114638;
+common_moveSpeedMin = 0x80114860;
+common_moveSpeedMax = 0x80114862;
+common_moveSpeedCap = 0x80114864;

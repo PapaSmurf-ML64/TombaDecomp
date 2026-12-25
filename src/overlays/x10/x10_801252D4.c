@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern SBoxAttr D_8012E6DC[];
+extern SBoxAttr x10_objBoxesA[];
 
 /* Run dialogues 6 through 9, restore player health, and handle events 0x7E and 0x9C. */
 void x10_RunDialogs69Restore(Obj *obj) {
@@ -29,7 +29,7 @@ void x10_RunDialogs69Restore(Obj *obj) {
         if (--obj->timer <= 0) {
             pos = *(SPos *)&obj->x;
             obj->parent = Text_CreateDefault(5, 6, &pos);
-            obj->anim = D_8012E6DC[obj->subtype].anims[2];
+            obj->anim = x10_objBoxesA[obj->subtype].anims[2];
             Anim_Step(obj, 0);
             for (i = 0; i < 10; i++) {
                 Inventory_Remove(i + 0x43, D_8009C44F[i]);
@@ -49,7 +49,7 @@ void x10_RunDialogs69Restore(Obj *obj) {
     case 4:
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            obj->anim = D_8012E6DC[obj->subtype].anims[0];
+            obj->anim = x10_objBoxesA[obj->subtype].anims[0];
             Anim_Step(obj, 0);
             obj->timer = 60;
             obj->substate2++;
@@ -67,7 +67,7 @@ void x10_RunDialogs69Restore(Obj *obj) {
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             Inventory_Add(0x95, 1, 1);
-            obj->anim = D_8012E6DC[obj->subtype].anims[0];
+            obj->anim = x10_objBoxesA[obj->subtype].anims[0];
             Anim_Step(obj, 0);
             Audio_StartUncachedEntry(0x9C, 0, 0);
             obj->timer = 300;
@@ -113,7 +113,7 @@ void x10_RunDialogs69Restore(Obj *obj) {
 #endif
         }
     talkAnim:
-        obj->anim = D_8012E6DC[subtype].anims[2];
+        obj->anim = x10_objBoxesA[subtype].anims[2];
         Anim_Step(obj, 0);
         obj->substate2++;
         break;
@@ -121,7 +121,7 @@ void x10_RunDialogs69Restore(Obj *obj) {
         if (obj->parent->state == 2) {
 #ifdef VERSION_JP
             obj->parent->state = 3;
-            obj->anim = D_8012E6DC[obj->subtype].anims[0];
+            obj->anim = x10_objBoxesA[obj->subtype].anims[0];
             Anim_Step(obj, 0);
             g_PlayerState = 1;
             g_InputLocked = 0;
@@ -144,7 +144,7 @@ void x10_RunDialogs69Restore(Obj *obj) {
                 *hp = max;
                 Sound_PlayGetChannel(10);
             }
-            obj->anim = D_8012E6DC[obj->subtype].anims[0];
+            obj->anim = x10_objBoxesA[obj->subtype].anims[0];
             Anim_Step(obj, 0);
             g_PlayerState = 1;
             g_InputLocked = 0;
@@ -180,7 +180,7 @@ void x10_RunDialogs1014Handle(Obj *obj) {
     case 2:
         pos = *(SPos *)&obj->x;
         obj->parent = Text_CreateDefault(5, 10, &pos);
-        obj->anim = D_8012E6DC[obj->subtype].anims[2];
+        obj->anim = x10_objBoxesA[obj->subtype].anims[2];
         Anim_Step(obj, 0);
         obj->substate2++;
         break;
@@ -201,7 +201,7 @@ void x10_RunDialogs1014Handle(Obj *obj) {
             g_EventLocked = 1;
             pos = *(SPos *)&obj->x;
             obj->parent = Text_CreateDefault(5, 11, &pos);
-            obj->anim = D_8012E6DC[obj->subtype].anims[2];
+            obj->anim = x10_objBoxesA[obj->subtype].anims[2];
             Anim_Step(obj, 0);
             obj->substate2 = 15;
         }
@@ -219,7 +219,7 @@ void x10_RunDialogs1014Handle(Obj *obj) {
     case 7:
         pos = *(SPos *)&obj->x;
         obj->parent = Text_CreateDefault(5, 12, &pos);
-        obj->anim = D_8012E6DC[obj->subtype].anims[2];
+        obj->anim = x10_objBoxesA[obj->subtype].anims[2];
         Anim_Step(obj, 0);
         obj->substate2++;
         break;
@@ -241,7 +241,7 @@ void x10_RunDialogs1014Handle(Obj *obj) {
         if (--obj->timer <= 0) {
             pos = *(SPos *)&obj->x;
             obj->parent = Text_CreateDefault(5, 13, &pos);
-            obj->anim = D_8012E6DC[obj->subtype].anims[2];
+            obj->anim = x10_objBoxesA[obj->subtype].anims[2];
             Anim_Step(obj, 0);
             obj->substate2++;
         }
@@ -288,14 +288,14 @@ void x10_RunDialogs1014Handle(Obj *obj) {
     lastDialogue:
         pos = *(SPos *)&obj->x;
         obj->parent = Text_CreateDefault(5, 14, &pos);
-        obj->anim = D_8012E6DC[obj->subtype].anims[2];
+        obj->anim = x10_objBoxesA[obj->subtype].anims[2];
         Anim_Step(obj, 0);
         obj->substate2 = 15;
         break;
     case 15:
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            obj->anim = D_8012E6DC[obj->subtype].anims[0];
+            obj->anim = x10_objBoxesA[obj->subtype].anims[0];
             Anim_Step(obj, 0);
             g_PlayerState = 1;
             g_InputLocked = 0;
@@ -343,14 +343,14 @@ void x10_SelectDialogSeqProgRecord(Obj *obj) {
     case 2:
         pos = *(SPos *)&obj->x;
         obj->parent = Text_CreateDefault(5, 0, &pos);
-        obj->anim = D_8012E6DC[obj->subtype].anims[2];
+        obj->anim = x10_objBoxesA[obj->subtype].anims[2];
         Anim_Step(obj, 0);
         obj->substate2++;
         break;
     case 3:
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            obj->anim = D_8012E6DC[obj->subtype].anims[0];
+            obj->anim = x10_objBoxesA[obj->subtype].anims[0];
             Anim_Step(obj, 0);
             Audio_InvalidateAndRestart(0x76, 0);
             obj->timer = 300;
@@ -361,7 +361,7 @@ void x10_SelectDialogSeqProgRecord(Obj *obj) {
         if (--obj->timer <= 0) {
             pos = *(SPos *)&obj->x;
             obj->parent = Text_CreateDefault(5, 1, &pos);
-            obj->anim = D_8012E6DC[obj->subtype].anims[2];
+            obj->anim = x10_objBoxesA[obj->subtype].anims[2];
             Anim_Step(obj, 0);
             obj->substate2++;
         }
@@ -369,7 +369,7 @@ void x10_SelectDialogSeqProgRecord(Obj *obj) {
     case 5:
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            obj->anim = D_8012E6DC[obj->subtype].anims[0];
+            obj->anim = x10_objBoxesA[obj->subtype].anims[0];
             Anim_Step(obj, 0);
             Audio_StartUncachedEntry(0x7E, 0, 0);
             obj->timer = 300;
@@ -380,7 +380,7 @@ void x10_SelectDialogSeqProgRecord(Obj *obj) {
         if (--obj->timer <= 0) {
             pos = *(SPos *)&obj->x;
             obj->parent = Text_CreateDefault(5, 2, &pos);
-            obj->anim = D_8012E6DC[obj->subtype].anims[2];
+            obj->anim = x10_objBoxesA[obj->subtype].anims[2];
             Anim_Step(obj, 0);
             obj->substate2++;
         }
@@ -388,7 +388,7 @@ void x10_SelectDialogSeqProgRecord(Obj *obj) {
     case 7:
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            obj->anim = D_8012E6DC[obj->subtype].anims[0];
+            obj->anim = x10_objBoxesA[obj->subtype].anims[0];
             Anim_Step(obj, 0);
             obj->substate2++;
         }
@@ -396,14 +396,14 @@ void x10_SelectDialogSeqProgRecord(Obj *obj) {
     case 8:
         pos = *(SPos *)&obj->x;
         obj->parent = Text_CreateDefault(5, 3, &pos);
-        obj->anim = D_8012E6DC[obj->subtype].anims[2];
+        obj->anim = x10_objBoxesA[obj->subtype].anims[2];
         Anim_Step(obj, 0);
         obj->substate2++;
         break;
     case 9:
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            obj->anim = D_8012E6DC[obj->subtype].anims[0];
+            obj->anim = x10_objBoxesA[obj->subtype].anims[0];
             Anim_Step(obj, 0);
             D_8009C296[0] = 1;
             obj->substate2 = 30;
@@ -412,14 +412,14 @@ void x10_SelectDialogSeqProgRecord(Obj *obj) {
     case 15:
         pos = *(SPos *)&obj->x;
         obj->parent = Text_CreateDefault(5, 4, &pos);
-        obj->anim = D_8012E6DC[obj->subtype].anims[2];
+        obj->anim = x10_objBoxesA[obj->subtype].anims[2];
         Anim_Step(obj, 0);
         obj->substate2++;
         break;
     case 16:
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            obj->anim = D_8012E6DC[obj->subtype].anims[0];
+            obj->anim = x10_objBoxesA[obj->subtype].anims[0];
             Anim_Step(obj, 0);
 #ifdef VERSION_JP
             Audio_StartUncachedEntry(0x74, 0, 0);
@@ -437,7 +437,7 @@ void x10_SelectDialogSeqProgRecord(Obj *obj) {
         break;
     case 17:
         if (--obj->timer <= 0) {
-            obj->anim = D_8012E6DC[obj->subtype].anims[0];
+            obj->anim = x10_objBoxesA[obj->subtype].anims[0];
             Anim_Step(obj, 0);
             obj->substate2++;
         }
@@ -445,14 +445,14 @@ void x10_SelectDialogSeqProgRecord(Obj *obj) {
     case 18:
         pos = *(SPos *)&obj->x;
         obj->parent = Text_CreateDefault(5, 5, &pos);
-        obj->anim = D_8012E6DC[obj->subtype].anims[2];
+        obj->anim = x10_objBoxesA[obj->subtype].anims[2];
         Anim_Step(obj, 0);
         obj->substate2++;
         break;
     case 19:
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            obj->anim = D_8012E6DC[obj->subtype].anims[0];
+            obj->anim = x10_objBoxesA[obj->subtype].anims[0];
             Anim_Step(obj, 0);
             D_8009C296[1] = 1;
             obj->substate2 = 30;
@@ -501,13 +501,13 @@ void x10_DispatchSubstateAdvanceAnim(Obj *obj) {
 void x10_InitBoundsAnimOffsetLayer(Obj *obj) {
     u8 flags, state, layer;
 
-    obj->boxHalfW = D_8012E6DC[obj->subtype].box[0];
-    obj->boxW = D_8012E6DC[obj->subtype].box[1];
-    obj->boxHalfH = D_8012E6DC[obj->subtype].box[2];
-    obj->boxH = D_8012E6DC[obj->subtype].box[3];
-    obj->tpage = D_8012E6DC[obj->subtype].tpage;
-    obj->model = sp_TexSlots[D_8012E6DC[obj->subtype].idx];
-    obj->anim = D_8012E6DC[obj->subtype].anims[0];
+    obj->boxHalfW = x10_objBoxesA[obj->subtype].box[0];
+    obj->boxW = x10_objBoxesA[obj->subtype].box[1];
+    obj->boxHalfH = x10_objBoxesA[obj->subtype].box[2];
+    obj->boxH = x10_objBoxesA[obj->subtype].box[3];
+    obj->tpage = x10_objBoxesA[obj->subtype].tpage;
+    obj->model = sp_TexSlots[x10_objBoxesA[obj->subtype].idx];
+    obj->anim = x10_objBoxesA[obj->subtype].anims[0];
     Anim_ReloadCountdown(obj);
     flags = obj->dispatchList;
     obj->drawMode = 2;

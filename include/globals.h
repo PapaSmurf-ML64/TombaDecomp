@@ -258,7 +258,7 @@ extern s16 g_ControlScheme;
 extern u32 g_NextVitalityAP;
 extern u8 D_8009C122, D_8009C262, D_8009C26F, D_8009C270, D_8009C271;
 extern u8 D_8009C27B, g_MushroomEffect, D_800A5461, D_800A5464, D_800A546B;
-extern u8 D_80114638[];
+extern u8 common_slopeRotTable[];
 extern u8 D_8009C263;
 extern u8 D_800D7188[];
 extern u8 *sp_SmallItemArchive;

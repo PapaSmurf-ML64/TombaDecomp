@@ -377,14 +377,14 @@ void x16_InitContactObjDispatchStep(Obj *obj) {
     }
 }
 
-extern SBoxAttr D_8011807C[];
+extern SBoxAttr x16_objBoxes[];
 
 /* Start the selected directional animation only when its index changes. */
 void x16_StartDirAnimIdxChanges(Obj *obj, s16 anim, s16 frame) {
     u16 index = obj->dirFlags + anim;
 
     if ((s16)index != obj->lastAnimIndex) {
-        obj->anim = D_8011807C[obj->subtype].anims[(s16)index];
+        obj->anim = x16_objBoxes[obj->subtype].anims[(s16)index];
         Anim_Step(obj, frame);
         obj->lastAnimIndex = index;
     }
@@ -406,7 +406,7 @@ void x16_SelectContactDialogRestoreIdle(Obj *obj) {
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
-            obj->anim = D_8011807C[obj->subtype].anims[2];
+            obj->anim = x16_objBoxes[obj->subtype].anims[2];
             Anim_Step(obj, 0);
             facing = obj->onFlaggedCell & 1;
             flags = obj->dirFlags;
@@ -468,7 +468,7 @@ void x16_SelectContactDialogRestoreIdle(Obj *obj) {
         sp_FadeLevel = 0;
         g_GameState.eventLock = 0;
         g_Player.moveSpeed = 0;
-        obj->anim = D_8011807C[obj->subtype].anims[0];
+        obj->anim = x16_objBoxes[obj->subtype].anims[0];
         Anim_Step(obj, 0);
         obj->dirFlags = *(u16 *)obj->padBC;
         g_Player.state = 1;
@@ -499,7 +499,7 @@ void x16_RunThreeDialogHelpersIn(Obj *obj) {
             u16 index = obj->dirFlags + 2;
 
             if ((s16)index != obj->lastAnimIndex) {
-                obj->anim = D_8011807C[obj->subtype].anims[(s16)index];
+                obj->anim = x16_objBoxes[obj->subtype].anims[(s16)index];
                 Anim_Step(obj, 0);
                 obj->lastAnimIndex = index;
             }
@@ -517,7 +517,7 @@ void x16_RunThreeDialogHelpersIn(Obj *obj) {
             obj->dirFlags ^= 1;
             pos = *(SPos *)&obj->x;
             obj->parent = Text_CreateDefault(2, 0x12, &pos);
-            obj->anim = D_8011807C[obj->subtype].anims[5];
+            obj->anim = x16_objBoxes[obj->subtype].anims[5];
             Anim_Step(obj, 0);
             obj->timer = 120;
             obj->substate2 = 2;
@@ -533,7 +533,7 @@ void x16_RunThreeDialogHelpersIn(Obj *obj) {
             obj->parent->state = 3;
             obj->dirFlags = obj->onFlaggedCell & 1;
             pos = *(SPos *)&obj->x;
-            obj->anim = D_8011807C[obj->subtype].anims[2];
+            obj->anim = x16_objBoxes[obj->subtype].anims[2];
             Anim_Step(obj, 0);
             obj->parent = Text_CreateDefault(2, 0x13, &pos);
             obj->substate2++;
@@ -552,7 +552,7 @@ void x16_RunThreeDialogHelpersIn(Obj *obj) {
         g_GameState.eventLock = 0;
         g_GameState.unk8 = 0;
         g_Player.moveSpeed = 0;
-        obj->anim = D_8011807C[obj->subtype].anims[0];
+        obj->anim = x16_objBoxes[obj->subtype].anims[0];
         Anim_Step(obj, 0);
         Inventory_Remove(3, 1);
         obj->dirFlags = *(u16 *)obj->padBC;
@@ -613,13 +613,13 @@ void x16_CheckEventContactFlagsRun(Obj *obj) {
 void x16_InitSubtypeCloseObjProg(Obj *obj) {
     u8 state, flags;
 
-    obj->boxHalfW = D_8011807C[obj->subtype].box[0];
-    obj->boxW = D_8011807C[obj->subtype].box[1];
-    obj->boxHalfH = D_8011807C[obj->subtype].box[2];
-    obj->boxH = D_8011807C[obj->subtype].box[3];
-    obj->tpage = D_8011807C[obj->subtype].tpage;
-    obj->model = sp_TexSlots[D_8011807C[obj->subtype].idx];
-    obj->anim = D_8011807C[obj->subtype].anims[obj->animSelect];
+    obj->boxHalfW = x16_objBoxes[obj->subtype].box[0];
+    obj->boxW = x16_objBoxes[obj->subtype].box[1];
+    obj->boxHalfH = x16_objBoxes[obj->subtype].box[2];
+    obj->boxH = x16_objBoxes[obj->subtype].box[3];
+    obj->tpage = x16_objBoxes[obj->subtype].tpage;
+    obj->model = sp_TexSlots[x16_objBoxes[obj->subtype].idx];
+    obj->anim = x16_objBoxes[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     state = obj->state + 1;
     flags = obj->dispatchList | 0x80;

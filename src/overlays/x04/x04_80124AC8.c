@@ -1,7 +1,7 @@
 #include "common.h"
 
 s16 Coll_ProbeSideB(u8 *, s16, s16);
-extern void *D_801338C0[];
+extern void *x04_actorAnimsB[];
 extern u16 D_801303D0[];
 
 extern Pair16 g_MoveTableBounceA[], D_800772A4[];
@@ -20,7 +20,7 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
             obj->timer2 = 240;
             *(u16 *)obj->padBC = 1;
             *(u16 *)((u8 *)obj + 0xAC) = 1;
-            obj->anim = D_801338C0[1];
+            obj->anim = x04_actorAnimsB[1];
             Anim_ReloadCountdown(obj);
             obj->substate3 = 4;
         } else {
@@ -28,7 +28,7 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
             obj->animSelect = 1;
             *(u16 *)obj->padBC = 1;
             *(u16 *)((u8 *)obj + 0xAC) = 22;
-            obj->anim = D_801338C0[22];
+            obj->anim = x04_actorAnimsB[22];
             Anim_ReloadCountdown(obj);
             obj->moveTable = g_MoveTableBounceA;
             obj->substate3++;
@@ -43,7 +43,7 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
             obj->timer2 = 0;
 #endif
             *(u16 *)((u8 *)obj + 0xAC) = 23;
-            obj->anim = D_801338C0[23];
+            obj->anim = x04_actorAnimsB[23];
             Anim_ReloadCountdown(obj);
             obj->substate3++;
         }
@@ -79,7 +79,7 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
 #endif
         if (obj->velY >= 0 || Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i, obj->y.h.i - 24)) {
             *(u16 *)((u8 *)obj + 0xAC) = 1;
-            obj->anim = D_801338C0[1];
+            obj->anim = x04_actorAnimsB[1];
             Anim_ReloadCountdown(obj);
             *(u16 *)obj->padBC = 1;
 #ifdef VERSION_JP
@@ -109,7 +109,7 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
         if (!--obj->timer2) {
             obj->timer = 240;
             *(u16 *)((u8 *)obj + 0xAC) = 1;
-            obj->anim = D_801338C0[1];
+            obj->anim = x04_actorAnimsB[1];
             Anim_ReloadCountdown(obj);
 #ifdef VERSION_JP
             if (obj->unkC4 < obj->xRef->h.i) {
@@ -157,7 +157,7 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
                     *(u16 *)obj->padBC = 56;
                     obj->moveTable = g_MoveTableBounceC;
                     *(u16 *)((u8 *)obj + 0xAC) = 6;
-                    obj->anim = D_801338C0[6];
+                    obj->anim = x04_actorAnimsB[6];
                     Anim_ReloadCountdown(obj);
                     obj->timer2 = 180;
                     obj->substate3++;
@@ -168,7 +168,7 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
                     *(u16 *)obj->padBC = 56;
                     obj->moveTable = g_MoveTableBounceC;
                     *(u16 *)((u8 *)obj + 0xAC) = 6;
-                    obj->anim = D_801338C0[6];
+                    obj->anim = x04_actorAnimsB[6];
                     Anim_ReloadCountdown(obj);
                     obj->timer2 = 180;
                     obj->substate3++;
@@ -187,7 +187,7 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
             Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i + 24)) {
             obj->timer2 = 40;
             *(u16 *)((u8 *)obj + 0xAC) = 1;
-            obj->anim = D_801338C0[1];
+            obj->anim = x04_actorAnimsB[1];
             Anim_ReloadCountdown(obj);
             obj->substate3++;
         }
@@ -220,7 +220,7 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
             Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i + 24)) {
             obj->timer2 = 40;
             *(u16 *)((u8 *)obj + 0xAC) = 1;
-            obj->anim = D_801338C0[1];
+            obj->anim = x04_actorAnimsB[1];
             Anim_ReloadCountdown(obj);
             obj->substate3++;
         }
@@ -240,7 +240,7 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
             *(u16 *)obj->padBC = 1;
             obj->moveTable = D_800772A4;
             *(u16 *)((u8 *)obj + 0xAC) = 1;
-            obj->anim = D_801338C0[1];
+            obj->anim = x04_actorAnimsB[1];
             Anim_ReloadCountdown(obj);
 #ifdef VERSION_JP
             *(u16 *)&obj->unkCC = 0;
@@ -273,7 +273,7 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
                 obj->moveTable = g_MoveTableBounceC;
                 obj->dirFlags ^= 1;
                 *(u16 *)((u8 *)obj + 0xAC) = 6;
-                obj->anim = D_801338C0[6];
+                obj->anim = x04_actorAnimsB[6];
                 Anim_ReloadCountdown(obj);
                 obj->substate3++;
             }
@@ -282,7 +282,7 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
             *(u16 *)obj->padBC = 40;
             *(u16 *)&obj->unkCC ^= 1;
             *(u16 *)((u8 *)obj + 0xAC) = 7;
-            obj->anim = D_801338C0[7];
+            obj->anim = x04_actorAnimsB[7];
             Anim_ReloadCountdown(obj);
             if (*(u16 *)&obj->padC8[2]) {
                 Sound_PlayGetChannel(18);
@@ -307,7 +307,7 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
         if ((u16)range < 8 || Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i + 24)) {
             obj->timer2 = 60;
             *(u16 *)((u8 *)obj + 0xAC) = 1;
-            obj->anim = D_801338C0[1];
+            obj->anim = x04_actorAnimsB[1];
             Anim_ReloadCountdown(obj);
 #ifdef VERSION_JP
             if (obj->unkC4 < obj->xRef->h.i) {
@@ -491,7 +491,7 @@ void x04_RiseAccelTowardPlayerRebound(Obj *obj) {
         *(u16 *)((u8 *)obj + 0xCC) = obj->dirFlags;
         obj->timer2 = 56;
         *(u16 *)((u8 *)obj + 0xAC) = 20;
-        obj->anim = D_801338C0[20];
+        obj->anim = x04_actorAnimsB[20];
         Anim_ReloadCountdown(obj);
         if (*(u16 *)&obj->padC8[2]) {
             Sound_PlayGetChannel(19);
@@ -504,7 +504,7 @@ void x04_RiseAccelTowardPlayerRebound(Obj *obj) {
             obj->timer2 = 56;
             obj->velX = 0;
             *(u16 *)((u8 *)obj + 0xAC) = 1;
-            obj->anim = D_801338C0[1];
+            obj->anim = x04_actorAnimsB[1];
             Anim_ReloadCountdown(obj);
             obj->substate3++;
         }
@@ -522,7 +522,7 @@ void x04_RiseAccelTowardPlayerRebound(Obj *obj) {
             obj->timer2 = 120;
             obj->unkB6 = 0;
             *(u16 *)((u8 *)obj + 0xAC) = 13;
-            obj->anim = D_801338C0[13];
+            obj->anim = x04_actorAnimsB[13];
             Anim_ReloadCountdown(obj);
             from.x = obj->xRef->h.i;
             from.y = obj->y.h.i;
@@ -571,7 +571,7 @@ void x04_RiseAccelTowardPlayerRebound(Obj *obj) {
         obj->velY = -1024;
         obj->timer = 30;
         *(u16 *)((u8 *)obj + 0xAC) = 14;
-        obj->anim = D_801338C0[14];
+        obj->anim = x04_actorAnimsB[14];
         Anim_ReloadCountdown(obj);
         obj->substate3++;
         break;
@@ -774,7 +774,7 @@ void x04_InitActorDispatchPatrolAttack(Obj *obj) {
         obj->rotY = 0;
         obj->rot = 0;
         *(u16 *)((u8 *)obj + 0xAC) = 21;
-        obj->anim = D_801338C0[21];
+        obj->anim = x04_actorAnimsB[21];
         Anim_ReloadCountdown(obj);
 #ifdef VERSION_JP
         model = sp_ExtraSpriteModels[0];
@@ -868,7 +868,7 @@ void x04_InitActorDispatchPatrolAttack(Obj *obj) {
                 obj->timer = 120;
                 obj->timer2 = 1;
                 *(u16 *)((u8 *)obj + 0xAC) = 16;
-                obj->anim = D_801338C0[16];
+                obj->anim = x04_actorAnimsB[16];
                 Anim_ReloadCountdown(obj);
                 obj->moveTable = D_800772B0;
                 obj->substate2++;
@@ -876,7 +876,7 @@ void x04_InitActorDispatchPatrolAttack(Obj *obj) {
             case 1:
                 if (!--obj->timer) {
                     *(u16 *)((u8 *)obj + 0xAC) = 23;
-                    obj->anim = D_801338C0[23];
+                    obj->anim = x04_actorAnimsB[23];
                     Anim_ReloadCountdown(obj);
                     obj->substate2++;
                 }
@@ -930,7 +930,7 @@ void x04_InitActorDispatchPatrolAttack(Obj *obj) {
                 obj->moveTable = g_MoveTableBounceA;
                 obj->substate2++;
                 *(u16 *)((u8 *)obj + 0xAC) = 24;
-                obj->anim = D_801338C0[24];
+                obj->anim = x04_actorAnimsB[24];
                 Anim_ReloadCountdown(obj);
                 break;
             case 1:

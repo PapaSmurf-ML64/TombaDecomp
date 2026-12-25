@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern SAnimSet D_80119808[], D_801198B4[];
+extern SAnimSet D_80119808[], x18_animSets[];
 void x18_LoadSubtypeCfgCloseObj(Obj *obj);
 void x18_SpawnList1(Obj *obj);
 
@@ -353,7 +353,7 @@ void x18_InitTaskSetTwoProg(Obj *obj) {
 /* Update the starting frame when the requested animation changes. */
 void x18_UpdateStartingFrameRequestedAnim2(Obj *obj, s16 animation, s16 frame) {
     if (animation != obj->lastAnimIndex) {
-        obj->anim = D_801198B4[obj->subtype].anims[animation];
+        obj->anim = x18_animSets[obj->subtype].anims[animation];
         Anim_Step(obj, frame);
         obj->lastAnimIndex = animation;
     }
@@ -384,7 +384,7 @@ void x18_RunMsgs014Delay(Obj *obj) {
             {
                 s16 requested = 4;
                 if (requested != obj->lastAnimIndex) {
-                    obj->anim = D_801198B4[obj->subtype].anims[requested];
+                    obj->anim = x18_animSets[obj->subtype].anims[requested];
                     Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
@@ -401,7 +401,7 @@ void x18_RunMsgs014Delay(Obj *obj) {
             {
                 s16 requested = 1;
                 if (requested != obj->lastAnimIndex) {
-                    obj->anim = D_801198B4[obj->subtype].anims[requested];
+                    obj->anim = x18_animSets[obj->subtype].anims[requested];
                     Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
@@ -421,7 +421,7 @@ void x18_RunMsgs014Delay(Obj *obj) {
             {
                 s16 requested = 4;
                 if (requested != obj->lastAnimIndex) {
-                    obj->anim = D_801198B4[obj->subtype].anims[requested];
+                    obj->anim = x18_animSets[obj->subtype].anims[requested];
                     Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
@@ -438,7 +438,7 @@ void x18_RunMsgs014Delay(Obj *obj) {
             {
                 s16 requested = 1;
                 if (requested != obj->lastAnimIndex) {
-                    obj->anim = D_801198B4[obj->subtype].anims[requested];
+                    obj->anim = x18_animSets[obj->subtype].anims[requested];
                     Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
@@ -470,7 +470,7 @@ void x18_RunMsgs014Delay(Obj *obj) {
         {
             s16 requested = 1;
             if (requested != obj->lastAnimIndex) {
-                obj->anim = D_801198B4[obj->subtype].anims[requested];
+                obj->anim = x18_animSets[obj->subtype].anims[requested];
                 Anim_Step(obj, 0);
                 obj->lastAnimIndex = requested;
             }
@@ -508,7 +508,7 @@ void x18_RunMsgs23Wait(Obj *obj) {
             {
                 s16 requested = 4;
                 if (requested != obj->lastAnimIndex) {
-                    obj->anim = D_801198B4[obj->subtype].anims[requested];
+                    obj->anim = x18_animSets[obj->subtype].anims[requested];
                     Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
@@ -534,7 +534,7 @@ void x18_RunMsgs23Wait(Obj *obj) {
             {
                 s16 requested = 1;
                 if (requested != obj->lastAnimIndex) {
-                    obj->anim = D_801198B4[obj->subtype].anims[requested];
+                    obj->anim = x18_animSets[obj->subtype].anims[requested];
                     Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
@@ -566,7 +566,7 @@ void x18_RunMsgs23Wait(Obj *obj) {
         {
             s16 requested = 1;
             if (requested != obj->lastAnimIndex) {
-                obj->anim = D_801198B4[obj->subtype].anims[requested];
+                obj->anim = x18_animSets[obj->subtype].anims[requested];
                 Anim_Step(obj, 0);
                 obj->lastAnimIndex = requested;
             }
@@ -606,7 +606,7 @@ void x18_ChooseDialog34Wait(Obj *obj) {
             {
                 s16 requested = 4;
                 if (requested != obj->lastAnimIndex) {
-                    obj->anim = D_801198B4[obj->subtype].anims[requested];
+                    obj->anim = x18_animSets[obj->subtype].anims[requested];
                     Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
@@ -659,7 +659,7 @@ void x18_ChooseDialog34Wait(Obj *obj) {
         {
             s16 requested = 1;
             if (requested != obj->lastAnimIndex) {
-                obj->anim = D_801198B4[obj->subtype].anims[requested];
+                obj->anim = x18_animSets[obj->subtype].anims[requested];
                 Anim_Step(obj, 0);
                 obj->lastAnimIndex = requested;
             }
@@ -697,7 +697,7 @@ void x18_RunMsg5RestoreAnim(Obj *obj) {
             {
                 s16 requested = 4;
                 if (requested != obj->lastAnimIndex) {
-                    obj->anim = D_801198B4[obj->subtype].anims[requested];
+                    obj->anim = x18_animSets[obj->subtype].anims[requested];
                     Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
@@ -730,7 +730,7 @@ void x18_RunMsg5RestoreAnim(Obj *obj) {
         {
             s16 requested = 1;
             if (requested != obj->lastAnimIndex) {
-                obj->anim = D_801198B4[obj->subtype].anims[requested];
+                obj->anim = x18_animSets[obj->subtype].anims[requested];
                 Anim_Step(obj, 0);
                 obj->lastAnimIndex = requested;
             }
@@ -769,7 +769,7 @@ void x18_SeqFourMsgsChangesFacing(Obj *obj) {
             {
                 s16 requested = 4;
                 if (requested != obj->lastAnimIndex) {
-                    obj->anim = D_801198B4[obj->subtype].anims[requested];
+                    obj->anim = x18_animSets[obj->subtype].anims[requested];
                     Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
@@ -786,7 +786,7 @@ void x18_SeqFourMsgsChangesFacing(Obj *obj) {
             {
                 s16 requested = 1;
                 if (requested != obj->lastAnimIndex) {
-                    obj->anim = D_801198B4[obj->subtype].anims[requested];
+                    obj->anim = x18_animSets[obj->subtype].anims[requested];
                     Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
@@ -804,7 +804,7 @@ void x18_SeqFourMsgsChangesFacing(Obj *obj) {
             {
                 s16 requested = 4;
                 if (requested != obj->lastAnimIndex) {
-                    obj->anim = D_801198B4[obj->subtype].anims[requested];
+                    obj->anim = x18_animSets[obj->subtype].anims[requested];
                     Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
@@ -819,7 +819,7 @@ void x18_SeqFourMsgsChangesFacing(Obj *obj) {
             {
                 s16 requested = 2;
                 if (requested != obj->lastAnimIndex) {
-                    obj->anim = D_801198B4[obj->subtype].anims[requested];
+                    obj->anim = x18_animSets[obj->subtype].anims[requested];
                     Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
@@ -836,7 +836,7 @@ void x18_SeqFourMsgsChangesFacing(Obj *obj) {
             {
                 s16 requested = 1;
                 if (requested != obj->lastAnimIndex) {
-                    obj->anim = D_801198B4[obj->subtype].anims[requested];
+                    obj->anim = x18_animSets[obj->subtype].anims[requested];
                     Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
@@ -852,7 +852,7 @@ void x18_SeqFourMsgsChangesFacing(Obj *obj) {
             {
                 s16 requested = 4;
                 if (requested != obj->lastAnimIndex) {
-                    obj->anim = D_801198B4[obj->subtype].anims[requested];
+                    obj->anim = x18_animSets[obj->subtype].anims[requested];
                     Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
@@ -876,7 +876,7 @@ void x18_SeqFourMsgsChangesFacing(Obj *obj) {
             {
                 s16 requested = 8;
                 if (requested != obj->lastAnimIndex) {
-                    obj->anim = D_801198B4[obj->subtype].anims[requested];
+                    obj->anim = x18_animSets[obj->subtype].anims[requested];
                     Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
@@ -890,7 +890,7 @@ void x18_SeqFourMsgsChangesFacing(Obj *obj) {
             {
                 s16 requested = 7;
                 if (requested != obj->lastAnimIndex) {
-                    obj->anim = D_801198B4[obj->subtype].anims[requested];
+                    obj->anim = x18_animSets[obj->subtype].anims[requested];
                     Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
@@ -903,7 +903,7 @@ void x18_SeqFourMsgsChangesFacing(Obj *obj) {
             {
                 s16 requested = 1;
                 if (requested != obj->lastAnimIndex) {
-                    obj->anim = D_801198B4[obj->subtype].anims[requested];
+                    obj->anim = x18_animSets[obj->subtype].anims[requested];
                     Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
@@ -930,7 +930,7 @@ void x18_SeqFourMsgsChangesFacing(Obj *obj) {
             {
                 s16 requested = 1;
                 if (requested != previous) {
-                    obj->anim = D_801198B4[obj->subtype].anims[requested];
+                    obj->anim = x18_animSets[obj->subtype].anims[requested];
                     Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
@@ -970,7 +970,7 @@ void x18_RunInteractFinishHelperTimer(Obj *obj) {
             {
                 s16 requested = 4;
                 if (requested != obj->lastAnimIndex) {
-                    obj->anim = D_801198B4[obj->subtype].anims[requested];
+                    obj->anim = x18_animSets[obj->subtype].anims[requested];
                     Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
@@ -987,7 +987,7 @@ void x18_RunInteractFinishHelperTimer(Obj *obj) {
             {
                 s16 requested = 1;
                 if (requested != obj->lastAnimIndex) {
-                    obj->anim = D_801198B4[obj->subtype].anims[requested];
+                    obj->anim = x18_animSets[obj->subtype].anims[requested];
                     Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
@@ -1046,7 +1046,7 @@ void x18_RunInteractFinishHelperTimer2(Obj *obj) {
             {
                 s16 requested = 4;
                 if (requested != obj->lastAnimIndex) {
-                    obj->anim = D_801198B4[obj->subtype].anims[requested];
+                    obj->anim = x18_animSets[obj->subtype].anims[requested];
                     Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
@@ -1069,7 +1069,7 @@ void x18_RunInteractFinishHelperTimer2(Obj *obj) {
             {
                 s16 requested = 1;
                 if (requested != obj->lastAnimIndex) {
-                    obj->anim = D_801198B4[obj->subtype].anims[requested];
+                    obj->anim = x18_animSets[obj->subtype].anims[requested];
                     Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
@@ -1120,7 +1120,7 @@ void x18_RunDialog12TriggerTimed(Obj *obj) {
         {
             s16 requested = 4;
             if (requested != obj->lastAnimIndex) {
-                obj->anim = D_801198B4[obj->subtype].anims[requested];
+                obj->anim = x18_animSets[obj->subtype].anims[requested];
                 Anim_Step(obj, 0);
                 obj->lastAnimIndex = requested;
             }
@@ -1137,7 +1137,7 @@ void x18_RunDialog12TriggerTimed(Obj *obj) {
             {
                 s16 requested = 1;
                 if (requested != obj->lastAnimIndex) {
-                    obj->anim = D_801198B4[obj->subtype].anims[requested];
+                    obj->anim = x18_animSets[obj->subtype].anims[requested];
                     Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
@@ -1205,7 +1205,7 @@ void x18_RunObjInteractRestoreOrientation(Obj *obj) {
             {
                 s16 requested = 4;
                 if (requested != obj->lastAnimIndex) {
-                    obj->anim = D_801198B4[obj->subtype].anims[requested];
+                    obj->anim = x18_animSets[obj->subtype].anims[requested];
                     Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
@@ -1222,7 +1222,7 @@ void x18_RunObjInteractRestoreOrientation(Obj *obj) {
             {
                 s16 requested = 1;
                 if (requested != obj->lastAnimIndex) {
-                    obj->anim = D_801198B4[obj->subtype].anims[requested];
+                    obj->anim = x18_animSets[obj->subtype].anims[requested];
                     Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
@@ -1273,7 +1273,7 @@ void x18_PickMissingFlagMsg(Obj *obj) {
         {
             s16 requested = 4;
             if (requested != obj->lastAnimIndex) {
-                obj->anim = D_801198B4[obj->subtype].anims[requested];
+                obj->anim = x18_animSets[obj->subtype].anims[requested];
                 Anim_Step(obj, 0);
                 obj->lastAnimIndex = requested;
             }
@@ -1384,7 +1384,7 @@ void x18_PickMissingFlagMsg(Obj *obj) {
         {
             s16 requested = 4;
             if (requested != obj->lastAnimIndex) {
-                obj->anim = D_801198B4[obj->subtype].anims[requested];
+                obj->anim = x18_animSets[obj->subtype].anims[requested];
                 Anim_Step(obj, 0);
                 obj->lastAnimIndex = requested;
             }
@@ -1424,7 +1424,7 @@ void x18_PickMissingFlagMsg(Obj *obj) {
                 {
                     s16 requested = 4;
                     if (requested != obj->lastAnimIndex) {
-                        obj->anim = D_801198B4[obj->subtype].anims[requested];
+                        obj->anim = x18_animSets[obj->subtype].anims[requested];
                         Anim_Step(obj, 0);
                         obj->lastAnimIndex = requested;
                     }
@@ -1441,7 +1441,7 @@ void x18_PickMissingFlagMsg(Obj *obj) {
         break;
     case 99:
         if (obj->lastAnimIndex != 0) {
-            obj->anim = D_801198B4[obj->subtype].anims[0];
+            obj->anim = x18_animSets[obj->subtype].anims[0];
             Anim_Step(obj, 0);
             obj->lastAnimIndex = 0;
         }

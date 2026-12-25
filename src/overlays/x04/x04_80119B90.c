@@ -1828,7 +1828,7 @@ void x04_HoldEventFlagAnim41(Obj *obj) {
         Anim_Tick(obj);
         if (--obj->timer <= 0) {
             g_GameState.unk7 = 0;
-            obj->rot = D_80114638[obj->slopeAngle];
+            obj->rot = common_slopeRotTable[obj->slopeAngle];
             obj->moveSpeed = 0;
             obj->actionId = 0;
             obj->unkAB = 0;
@@ -1866,7 +1866,7 @@ void x04_RunAnim42ChangingEvent(Obj *obj) {
             obj->moveSpeed = 0;
             obj->actionId = 0;
             obj->unkAB = 0;
-            obj->rot = D_80114638[obj->slopeAngle];
+            obj->rot = common_slopeRotTable[obj->slopeAngle];
             obj->state = 1;
             obj->substate = 0x20;
             obj->substate2 = 0;
@@ -1938,7 +1938,7 @@ void x04_ShakeObjFallsRetryHigh(Obj *obj) {
             obj->velX2 = 0;
             obj->velY2 = 0;
             *(s16 *)(g_PlayerWork + 32) = 0;
-            obj->rot = D_80114638[obj->slopeAngle];
+            obj->rot = common_slopeRotTable[obj->slopeAngle];
             obj->state = 1;
             obj->substate = 0;
             obj->substate2 = 0;

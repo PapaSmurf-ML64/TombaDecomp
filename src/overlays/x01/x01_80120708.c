@@ -413,7 +413,7 @@ void x01_Descend32TicksCheckGround(Obj *obj) {
             obj->unkAA = 0;
             obj->hitFlag = 0;
             obj->contactState = 0;
-            obj->rot = D_80114638[obj->slopeAngle];
+            obj->rot = common_slopeRotTable[obj->slopeAngle];
             obj->substate = 0;
             obj->substate2 = 0;
         }

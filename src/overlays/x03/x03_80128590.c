@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern u8 D_8009C258;
-extern SBoxAttr D_801350CC[];
+extern SBoxAttr x03_objBoxesC[];
 
 /* Move left and down to a fixed point, then wait twice and set the event flag. */
 void x03_MoveLeftDownFixedPt(Obj *obj) {
@@ -15,7 +15,7 @@ void x03_MoveLeftDownFixedPt(Obj *obj) {
         obj->tpage = 1;
         obj->rotX = 0;
         obj->subtype = 1;
-        obj->model = sp_TexSlots[D_801350CC[obj->subtype].idx];
+        obj->model = sp_TexSlots[x03_objBoxesC[obj->subtype].idx];
         obj->substate2++;
         break;
     case 1:
@@ -70,7 +70,7 @@ void x03_MoveUpwardPlayerHeld16(Obj *obj) {
         obj->dirFlags = 0;
         obj->originY = obj->y.w;
         g_GameState.unk1 = 1;
-        obj->anim = D_801350CC[obj->subtype].anims[5];
+        obj->anim = x03_objBoxesC[obj->subtype].anims[5];
         Anim_ReloadCountdown(obj);
         obj->substate2++;
         /* fall through */
@@ -122,7 +122,7 @@ void x03_ShowMsg15OnInteract(Obj *obj) {
             g_EventLocked = 1;
             pos = *(SPos *)&obj->x;
             obj->parent = Text_CreateDefault(2, 15, &pos);
-            obj->anim = D_801350CC[obj->subtype].anims[9];
+            obj->anim = x03_objBoxesC[obj->subtype].anims[9];
             Anim_Step(obj, 0);
 #ifdef VERSION_JP
             g_PlayerDirFlags = 0;
@@ -148,7 +148,7 @@ void x03_ShowMsg15OnInteract(Obj *obj) {
 #ifndef VERSION_JP
             obj->dirFlags = 1;
 #endif
-            obj->anim = D_801350CC[obj->subtype].anims[0];
+            obj->anim = x03_objBoxesC[obj->subtype].anims[0];
             Anim_Step(obj, 0);
             g_InputLocked = 0;
             g_EventLocked = 0;
@@ -247,20 +247,20 @@ void x03_DispatchActorVariantRestrictPlayer(Obj *obj) {
 
 /* Set subtype bounds, model and animation, then apply the area 2 override. */
 void x03_SetSubtypeBoundsModelAnim(Obj *obj) {
-    obj->boxHalfW = D_801350CC[obj->subtype].box[0];
-    obj->boxW = D_801350CC[obj->subtype].box[1];
-    obj->boxHalfH = D_801350CC[obj->subtype].box[2];
-    obj->boxH = D_801350CC[obj->subtype].box[3];
-    obj->tpage = D_801350CC[obj->subtype].tpage;
-    obj->model = sp_TexSlots[D_801350CC[obj->subtype].idx];
-    obj->anim = D_801350CC[obj->subtype].anims[obj->animSelect];
+    obj->boxHalfW = x03_objBoxesC[obj->subtype].box[0];
+    obj->boxW = x03_objBoxesC[obj->subtype].box[1];
+    obj->boxHalfH = x03_objBoxesC[obj->subtype].box[2];
+    obj->boxH = x03_objBoxesC[obj->subtype].box[3];
+    obj->tpage = x03_objBoxesC[obj->subtype].tpage;
+    obj->model = sp_TexSlots[x03_objBoxesC[obj->subtype].idx];
+    obj->anim = x03_objBoxesC[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     /* Reset rotation before the area check. */
     *(volatile s32 *)&obj->rot = 0;
     obj->renderFlags = 0;
     obj->drawMode = 0;
     if (g_Area == 2) {
-        obj->anim = D_801350CC[obj->subtype].anims[0];
+        obj->anim = x03_objBoxesC[obj->subtype].anims[0];
         Anim_ReloadCountdown(obj);
         obj->active = 10;
         obj->renderFlags = 1;

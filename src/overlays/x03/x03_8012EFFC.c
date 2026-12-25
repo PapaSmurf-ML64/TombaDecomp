@@ -2332,7 +2332,7 @@ void x03_InitAdvanceReleaseObjState4(Obj *obj) {
     }
 }
 
-extern SBoxAttr D_80135490[];
+extern SBoxAttr x03_objBoxesD[];
 
 /* Trigger dialogue in the player range, then bounce until out of view. */
 void x03_TriggerDialogInPlayerRange(Obj *obj) {
@@ -2352,7 +2352,7 @@ void x03_TriggerDialogInPlayerRange(Obj *obj) {
             /* Keep the facing save and restore ordered with the event flags. */
             *(u16 *)((u8 *)obj + 0xBC) = *(volatile u16 *)&obj->dirFlags;
             obj->dirFlags = 1;
-            obj->anim = D_80135490[obj->subtype].anims[1];
+            obj->anim = x03_objBoxesD[obj->subtype].anims[1];
             Anim_ReloadCountdown(obj);
             if (D_8009C1A3 == 1) {
                 obj->parent = Text_CreateDefault(5, 0, &pos);
@@ -2367,7 +2367,7 @@ void x03_TriggerDialogInPlayerRange(Obj *obj) {
         Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            obj->anim = D_80135490[obj->subtype].anims[0];
+            obj->anim = x03_objBoxesD[obj->subtype].anims[0];
             Anim_ReloadCountdown(obj);
             obj->velX2 = -384;
             obj->velY2 = -1024;
@@ -2392,7 +2392,7 @@ void x03_TriggerDialogInPlayerRange(Obj *obj) {
         obj->y.w += obj->velY2 * 256;
         obj->velY2 += 64;
         if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i)) {
-            obj->anim = D_80135490[obj->subtype].anims[0];
+            obj->anim = x03_objBoxesD[obj->subtype].anims[0];
             Anim_ReloadCountdown(obj);
             obj->velX2 = -384;
             obj->velY2 = -1024;
@@ -2419,13 +2419,13 @@ void x03_TriggerDialogInPlayerRange(Obj *obj) {
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             if (!D_8009C4A6) {
-                obj->anim = D_80135490[obj->subtype].anims[0];
+                obj->anim = x03_objBoxesD[obj->subtype].anims[0];
                 Anim_ReloadCountdown(obj);
                 pos = *(SPos *)&obj->x;
                 obj->parent = Text_CreateDefault(5, 2, &pos);
                 obj->substate2 = 11;
             } else {
-                obj->anim = D_80135490[obj->subtype].anims[0];
+                obj->anim = x03_objBoxesD[obj->subtype].anims[0];
                 Anim_ReloadCountdown(obj);
                 pos = *(SPos *)&obj->x;
                 obj->parent = Text_CreateDefault(5, 1, &pos);
@@ -2479,13 +2479,13 @@ void x03_StartSubstateProgPermitsUpdate(Obj *obj) {
 
 /* Initialize collision bounds, model and animation from the subtype table. */
 void x03_InitCollBoundsModelAnim(Obj *obj) {
-    obj->boxHalfW = D_80135490[obj->subtype].box[0];
-    obj->boxW = D_80135490[obj->subtype].box[1];
-    obj->boxHalfH = D_80135490[obj->subtype].box[2];
-    obj->boxH = D_80135490[obj->subtype].box[3];
-    obj->tpage = D_80135490[obj->subtype].tpage;
-    obj->model = sp_TexSlots[D_80135490[obj->subtype].idx];
-    obj->anim = D_80135490[obj->subtype].anims[obj->animSelect];
+    obj->boxHalfW = x03_objBoxesD[obj->subtype].box[0];
+    obj->boxW = x03_objBoxesD[obj->subtype].box[1];
+    obj->boxHalfH = x03_objBoxesD[obj->subtype].box[2];
+    obj->boxH = x03_objBoxesD[obj->subtype].box[3];
+    obj->tpage = x03_objBoxesD[obj->subtype].tpage;
+    obj->model = sp_TexSlots[x03_objBoxesD[obj->subtype].idx];
+    obj->anim = x03_objBoxesD[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->renderFlags = 1;
     obj->clut = 0x780A;

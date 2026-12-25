@@ -1,17 +1,17 @@
 #include "common.h"
 #ifdef VERSION_JP
 #define D_800F5DAC D_800F5DAC_arr
-#define D_800F5D6C D_800F5D6C_arr
-#define D_800F6088 D_800F6088_arr
+#define dspsub2_cardBlockIndices D_800F5D6C_arr
+#define dspsub2_cardSlotSummaries D_800F6088_arr
 #endif
 #include "dspsub2.h"
 #ifdef VERSION_JP
 #undef D_800F5DAC
-#undef D_800F5D6C
-#undef D_800F6088
+#undef dspsub2_cardBlockIndices
+#undef dspsub2_cardSlotSummaries
 extern s16 D_800F5DAC;
-extern s16 D_800F5D6C[];
-extern CardSummary D_800F6088[];
+extern s16 dspsub2_cardBlockIndices[];
+extern CardSummary dspsub2_cardSlotSummaries[];
 #endif
 
 #ifndef VERSION_JP
@@ -47,7 +47,7 @@ typedef struct DspText {
     void *data;  /* 0x10 */
     void *font;  /* 0x14 */
 } DspText;
-extern DspText D_800F5D48;
+extern DspText dspsub2_cardDrawCtx;
 extern void **D_800F5C10[];
 extern u8 D_800ECD90[];
 
@@ -132,7 +132,7 @@ typedef struct DspWin {
     s16 unk10;
 } DspWin;
 
-extern s16 D_800F55F4[][2];
+extern s16 dspsub2_slotEntryCoords[][2];
 extern void *D_800ECD2C;
 
 /* Draw the save/load screen: background, mode label, the prompt for the
@@ -149,7 +149,7 @@ void dspsub2_DrawSaveScreen(void) {
 
     /* The original passes this pointer before it is set. */
     dspsub2_DrawBackground(menu, 0);
-    D_800F5D48.kind = 1;
+    dspsub2_cardDrawCtx.kind = 1;
 #ifdef VERSION_EU
     dspsub2_DrawTexRow(((CardMenu *)g_CardMenuState)->saving, 2, 16, 32);
 #else
@@ -217,40 +217,40 @@ void dspsub2_DrawSaveScreen(void) {
         }
         if (card->poll != -1 && card->poll >= 0 && card->poll == 0 && card->status == 2) {
             if (D_800F5DAC != 0) {
-                top = D_800F5D68 - 0x60;
-                D_800F5D48.kind = 1;
-                dspsub2_DrawFixedSprites(2, D_800F55F4[menu->unk16][0], D_800F5D64 - top);
+                top = dspsub2_scrollTopY - 0x60;
+                dspsub2_cardDrawCtx.kind = 1;
+                dspsub2_DrawFixedSprites(2, dspsub2_slotEntryCoords[menu->unk16][0], dspsub2_scrollCurY - top);
             }
             for (i = 0; i < D_800F5DAC; i++) {
-                entry = &D_800F6088[D_800F5D6C[i]];
+                entry = &dspsub2_cardSlotSummaries[dspsub2_cardBlockIndices[i]];
                 if (entry->unk2 == -1) {
                     if (menu->saving) {
-                        D_800F5D48.x = D_800F55F4[i][0];
-                        row = D_800F5D68 - 0x60;
-                        D_800F5D48.y = D_800F55F4[i][1] - row;
-                        D_800F5D48.kind = 1;
-                        D_800F5D48.unk8 = D_800ECD2C;
+                        dspsub2_cardDrawCtx.x = dspsub2_slotEntryCoords[i][0];
+                        row = dspsub2_scrollTopY - 0x60;
+                        dspsub2_cardDrawCtx.y = dspsub2_slotEntryCoords[i][1] - row;
+                        dspsub2_cardDrawCtx.kind = 1;
+                        dspsub2_cardDrawCtx.unk8 = D_800ECD2C;
                         dspsub2_DrawMenuList(1, 3, entry->slot, i == menu->unk16);
                     }
                 } else {
-                    D_800F5D48.x = D_800F55F4[i][0];
-                    row = D_800F5D68 - 0x60;
-                    D_800F5D48.y = D_800F55F4[i][1] - row;
-                    D_800F5D48.kind = 1;
-                    D_800F5D48.unk8 = D_800ECD2C;
+                    dspsub2_cardDrawCtx.x = dspsub2_slotEntryCoords[i][0];
+                    row = dspsub2_scrollTopY - 0x60;
+                    dspsub2_cardDrawCtx.y = dspsub2_slotEntryCoords[i][1] - row;
+                    dspsub2_cardDrawCtx.kind = 1;
+                    dspsub2_cardDrawCtx.unk8 = D_800ECD2C;
                     sel = i == menu->unk16;
                     dspsub2_DrawMenuList(0, 3, entry->slot, sel);
-                    dspsub2_DrawLabeledDigits(entry->unk8, D_800F5D48.x + 0x54, D_800F5D48.y + 4, sel);
-                    dspsub2_DrawPlayTime(entry->unkC, D_800F5D48.x + 0x54, D_800F5D48.y + 0xC, sel);
-                    dspsub2_DrawTwoDigits(entry->unk6, D_800F5D48.x + 0x20, D_800F5D48.y + 2);
-                    dspsub2_DrawTwoDigits(entry->unk12, D_800F5D48.x + 0x84, D_800F5D48.y + 0x16);
-                    dspsub2_DrawMessage(entry->unk2, entry->unk4, D_800F5D48.x + 4, D_800F5D48.y + 0x18);
+                    dspsub2_DrawLabeledDigits(entry->unk8, dspsub2_cardDrawCtx.x + 0x54, dspsub2_cardDrawCtx.y + 4, sel);
+                    dspsub2_DrawPlayTime(entry->unkC, dspsub2_cardDrawCtx.x + 0x54, dspsub2_cardDrawCtx.y + 0xC, sel);
+                    dspsub2_DrawTwoDigits(entry->unk6, dspsub2_cardDrawCtx.x + 0x20, dspsub2_cardDrawCtx.y + 2);
+                    dspsub2_DrawTwoDigits(entry->unk12, dspsub2_cardDrawCtx.x + 0x84, dspsub2_cardDrawCtx.y + 0x16);
+                    dspsub2_DrawMessage(entry->unk2, entry->unk4, dspsub2_cardDrawCtx.x + 4, dspsub2_cardDrawCtx.y + 0x18);
                 }
             }
-            if (D_800F5D68 > 0) {
+            if (dspsub2_scrollTopY > 0) {
                 dspsub2_DrawSprite16(0, 0x98, 0x51);
             }
-            if (D_800F5D68 < (((D_800F5DAC - 1) >> 1) - 1) * 56) {
+            if (dspsub2_scrollTopY < (((D_800F5DAC - 1) >> 1) - 1) * 56) {
                 dspsub2_DrawSprite16(1, 0x98, 0xC6);
             }
         }
@@ -343,66 +343,66 @@ void dspsub2_DrawSaveScreen(void) {
         if (card->poll != -1 && card->poll >= 0 && card->poll == 0 && card->status == 2) {
             if (D_800F5DAC[menu->slot] != 0) {
 #ifdef VERSION_EU
-                D_800F5D48.kind = 1;
-                dspsub2_DrawFixedSprites(2, D_800F55F4[menu->unk16][0], (s16)(D_800F5D64 - (s16)(D_800F5D68 - 0x58)));
+                dspsub2_cardDrawCtx.kind = 1;
+                dspsub2_DrawFixedSprites(2, dspsub2_slotEntryCoords[menu->unk16][0], (s16)(dspsub2_scrollCurY - (s16)(dspsub2_scrollTopY - 0x58)));
 #else
-                top = D_800F5D68 - 0x48;
-                D_800F5D48.kind = 1;
-                dspsub2_DrawFixedSprites(2, D_800F55F4[menu->unk16][0], D_800F5D64 - top);
+                top = dspsub2_scrollTopY - 0x48;
+                dspsub2_cardDrawCtx.kind = 1;
+                dspsub2_DrawFixedSprites(2, dspsub2_slotEntryCoords[menu->unk16][0], dspsub2_scrollCurY - top);
 #endif
             }
             for (i = 0; i < D_800F5DAC[menu->slot]; i++) {
-                entry = &D_800F6088[menu->slot][D_800F5D6C[menu->slot][i]];
+                entry = &dspsub2_cardSlotSummaries[menu->slot][dspsub2_cardBlockIndices[menu->slot][i]];
                 if (entry->unk2 == -1) {
                     if (menu->saving) {
-                        D_800F5D48.x = D_800F55F4[i][0];
+                        dspsub2_cardDrawCtx.x = dspsub2_slotEntryCoords[i][0];
 #ifdef VERSION_EU
-                        row = D_800F5D68 - 0x58;
+                        row = dspsub2_scrollTopY - 0x58;
 #else
-                        row = D_800F5D68 - 0x48;
+                        row = dspsub2_scrollTopY - 0x48;
 #endif
-                        D_800F5D48.y = D_800F55F4[i][1] - row;
-                        D_800F5D48.kind = 1;
-                        D_800F5D48.unk8 = D_800ECD2C;
+                        dspsub2_cardDrawCtx.y = dspsub2_slotEntryCoords[i][1] - row;
+                        dspsub2_cardDrawCtx.kind = 1;
+                        dspsub2_cardDrawCtx.unk8 = D_800ECD2C;
                         dspsub2_DrawMenuList(1, 3, entry->slot, i == menu->unk16);
                     }
                 } else {
-                    D_800F5D48.x = D_800F55F4[i][0];
+                    dspsub2_cardDrawCtx.x = dspsub2_slotEntryCoords[i][0];
 #ifdef VERSION_EU
-                    row = D_800F5D68 - 0x58;
+                    row = dspsub2_scrollTopY - 0x58;
 #else
-                    row = D_800F5D68 - 0x48;
+                    row = dspsub2_scrollTopY - 0x48;
 #endif
-                    D_800F5D48.y = D_800F55F4[i][1] - row;
-                    D_800F5D48.kind = 1;
-                    D_800F5D48.unk8 = D_800ECD2C;
+                    dspsub2_cardDrawCtx.y = dspsub2_slotEntryCoords[i][1] - row;
+                    dspsub2_cardDrawCtx.kind = 1;
+                    dspsub2_cardDrawCtx.unk8 = D_800ECD2C;
                     sel = i == menu->unk16;
                     dspsub2_DrawMenuList(0, 3, entry->slot, sel);
 #ifdef VERSION_EU
-                    dspsub2_DrawLabeledDigits(entry->unk8, (s16)(D_800F5D48.x + 0xC0), (s16)(D_800F5D48.y + 3), sel);
-                    dspsub2_DrawPlayTime(entry->unkC, (s16)(D_800F5D48.x + 0x7C), (s16)(D_800F5D48.y + 3), sel);
-                    dspsub2_DrawTwoDigits(entry->unk6, (s16)(D_800F5D48.x + 0x38), (s16)(D_800F5D48.y + 2), 0);
-                    dspsub2_DrawTwoDigits(entry->slot + 1, (s16)(D_800F5D48.x + 10), (s16)(D_800F5D48.y + 6), 1);
-                    dspsub2_DrawTwoDigits(entry->unk12, (s16)(D_800F5D48.x + 0x68), (s16)(D_800F5D48.y + 2), 0);
-                    dspsub2_DrawMessage(entry->unk2, entry->unk4, (s16)(D_800F5D48.x + 0x20), (s16)(D_800F5D48.y + 0x14));
+                    dspsub2_DrawLabeledDigits(entry->unk8, (s16)(dspsub2_cardDrawCtx.x + 0xC0), (s16)(dspsub2_cardDrawCtx.y + 3), sel);
+                    dspsub2_DrawPlayTime(entry->unkC, (s16)(dspsub2_cardDrawCtx.x + 0x7C), (s16)(dspsub2_cardDrawCtx.y + 3), sel);
+                    dspsub2_DrawTwoDigits(entry->unk6, (s16)(dspsub2_cardDrawCtx.x + 0x38), (s16)(dspsub2_cardDrawCtx.y + 2), 0);
+                    dspsub2_DrawTwoDigits(entry->slot + 1, (s16)(dspsub2_cardDrawCtx.x + 10), (s16)(dspsub2_cardDrawCtx.y + 6), 1);
+                    dspsub2_DrawTwoDigits(entry->unk12, (s16)(dspsub2_cardDrawCtx.x + 0x68), (s16)(dspsub2_cardDrawCtx.y + 2), 0);
+                    dspsub2_DrawMessage(entry->unk2, entry->unk4, (s16)(dspsub2_cardDrawCtx.x + 0x20), (s16)(dspsub2_cardDrawCtx.y + 0x14));
 #else
-                    dspsub2_DrawLabeledDigits(entry->unk8, D_800F5D48.x + 0xC0, D_800F5D48.y + 3, sel);
-                    dspsub2_DrawPlayTime(entry->unkC, D_800F5D48.x + 0x7C, D_800F5D48.y + 3, sel);
-                    dspsub2_DrawTwoDigits(entry->unk6, D_800F5D48.x + 0x38, D_800F5D48.y + 2, 0);
-                    dspsub2_DrawTwoDigits(entry->slot + 1, D_800F5D48.x + 10, D_800F5D48.y + 6, 1);
-                    dspsub2_DrawTwoDigits(entry->unk12, D_800F5D48.x + 0x68, D_800F5D48.y + 2, 0);
-                    dspsub2_DrawMessage(entry->unk2, entry->unk4, D_800F5D48.x + 0x20, D_800F5D48.y + 0x14);
+                    dspsub2_DrawLabeledDigits(entry->unk8, dspsub2_cardDrawCtx.x + 0xC0, dspsub2_cardDrawCtx.y + 3, sel);
+                    dspsub2_DrawPlayTime(entry->unkC, dspsub2_cardDrawCtx.x + 0x7C, dspsub2_cardDrawCtx.y + 3, sel);
+                    dspsub2_DrawTwoDigits(entry->unk6, dspsub2_cardDrawCtx.x + 0x38, dspsub2_cardDrawCtx.y + 2, 0);
+                    dspsub2_DrawTwoDigits(entry->slot + 1, dspsub2_cardDrawCtx.x + 10, dspsub2_cardDrawCtx.y + 6, 1);
+                    dspsub2_DrawTwoDigits(entry->unk12, dspsub2_cardDrawCtx.x + 0x68, dspsub2_cardDrawCtx.y + 2, 0);
+                    dspsub2_DrawMessage(entry->unk2, entry->unk4, dspsub2_cardDrawCtx.x + 0x20, dspsub2_cardDrawCtx.y + 0x14);
 #endif
                 }
             }
-            if (D_800F5D68 > 0) {
+            if (dspsub2_scrollTopY > 0) {
 #ifdef VERSION_EU
                 dspsub2_DrawSprite16(0, 8, 0x48);
 #else
                 dspsub2_DrawSprite16(0, 8, 0x38);
 #endif
             }
-            if (D_800F5D68 < (D_800F5DAC[menu->slot] - 3) * 40) {
+            if (dspsub2_scrollTopY < (D_800F5DAC[menu->slot] - 3) * 40) {
 #ifdef VERSION_EU
                 dspsub2_DrawSprite16(1, 8, 0xC8);
 #else
@@ -435,7 +435,7 @@ void dspsub2_DrawYesNoPrompt(s32 opt1, s32 opt2, s32 sel) {
         } else if (sel == 2) {
             dspsub2_DrawCursorTile(0xA8, 0x80);
         }
-        D_800F5D48.kind = 1;
+        dspsub2_cardDrawCtx.kind = 1;
         Gfx_AddDrawMode(1, 1);
         w.unk10 = -1;
         w.x = 0x60;
@@ -454,7 +454,7 @@ void dspsub2_DrawYesNoPrompt(s32 opt1, s32 opt2, s32 sel) {
         } else if (sel == 2) {
             dspsub2_DrawCursorTile(0xA8, 0x70);
         }
-        D_800F5D48.kind = 1;
+        dspsub2_cardDrawCtx.kind = 1;
         Gfx_AddDrawMode(1, 1);
         w.unk10 = -1;
         w.x = 0x60;
@@ -572,24 +572,24 @@ void dspsub2_DrawMenuList(s32 kind, s32 depth, s32 palette, s32 bright) {
     if (!kind) {
         p = D_800F57C0;
     } else {
-        s16 *pos = &D_800F5D48.x;
+        s16 *pos = &dspsub2_cardDrawCtx.x;
 
-        D_800F5D48.kind = 4;
+        dspsub2_cardDrawCtx.kind = 4;
         x = *pos;
-        y = D_800F5D48.y;
+        y = dspsub2_cardDrawCtx.y;
         *pos += 16;
-        D_800F5D48.y += 16;
-        D_800F5D48.clut = GetClut(336, 496);
+        dspsub2_cardDrawCtx.y += 16;
+        dspsub2_cardDrawCtx.clut = GetClut(336, 496);
         p = D_800F5810;
-        D_800F5D48.font = D_800ECD90;
-        D_800F5D48.data = D_800F566C;
+        dspsub2_cardDrawCtx.font = D_800ECD90;
+        dspsub2_cardDrawCtx.data = D_800F566C;
 #ifdef VERSION_JP
         dspsub2_DrawString(6);
 #else
         dspsub2_DrawString(6, 0);
 #endif
         *pos = x;
-        D_800F5D48.y = y;
+        dspsub2_cardDrawCtx.y = y;
     }
 
     do {
@@ -605,8 +605,8 @@ void dspsub2_DrawMenuList(s32 kind, s32 depth, s32 palette, s32 bright) {
             sprite->b = 80;
         }
         sprite->code &= ~2;
-        sprite->x = D_800F5D48.x + p[0];
-        sprite->y = D_800F5D48.y + p[1];
+        sprite->x = dspsub2_cardDrawCtx.x + p[0];
+        sprite->y = dspsub2_cardDrawCtx.y + p[1];
         sprite->u = p[2];
         sprite->v = p[3];
         sprite->w = p[4];
@@ -630,7 +630,7 @@ void dspsub2_DrawMenuList(s32 kind, s32 depth, s32 palette, s32 bright) {
         next = *p;
         sp_NextPrim = cursor + sizeof(CardSprite);
     } while (next != -1);
-    D_800F5D48.kind = 1;
+    dspsub2_cardDrawCtx.kind = 1;
     Gfx_AddDrawMode(1, depth + 4);
 }
 
@@ -666,7 +666,7 @@ void dspsub2_DrawFixedSprites(s32 depth, s32 posX, s32 posY) {
     *prim = (*prim & 0xFF000000) | (ot[depth] & mask);
     ot[depth] = (ot[depth] & 0xFF000000) | ((u32)prim & mask);
     sp_NextPrim += sizeof(CardSprite);
-    Gfx_AddDrawMode(D_800F5D48.kind, depth);
+    Gfx_AddDrawMode(dspsub2_cardDrawCtx.kind, depth);
 #else
     s16 x = posX;
     s16 y = posY;
@@ -701,7 +701,7 @@ void dspsub2_DrawFixedSprites(s32 depth, s32 posX, s32 posY) {
         next = *p;
         sp_NextPrim = cursor + sizeof(CardSprite);
     } while (next != -1);
-    Gfx_AddDrawMode(D_800F5D48.kind, depth);
+    Gfx_AddDrawMode(dspsub2_cardDrawCtx.kind, depth);
 #endif
 }
 
@@ -743,7 +743,7 @@ void dspsub2_DrawTexRow(s32 row, s32 depth, s32 x, s32 y) {
     *prim = (*prim & 0xFF000000) | (ot[depth] & mask);
     ot[depth] = (ot[depth] & 0xFF000000) | ((u32)prim & mask);
     sp_NextPrim += sizeof(CardSprite);
-    Gfx_AddDrawMode(D_800F5D48.kind, depth);
+    Gfx_AddDrawMode(dspsub2_cardDrawCtx.kind, depth);
 }
 
 extern s16 D_800F5880[][4];
@@ -769,12 +769,12 @@ void dspsub2_DrawPromptWindow(s32 index) {
 #endif
     STile *prim;
 
-    D_800F5D48.x = x + 8;
-    D_800F5D48.y = y + 8;
-    D_800F5D48.kind = 4;
-    D_800F5D48.clut = GetClut(336, 496);
-    D_800F5D48.data = D_800F5630[index];
-    D_800F5D48.font = D_800ECD90;
+    dspsub2_cardDrawCtx.x = x + 8;
+    dspsub2_cardDrawCtx.y = y + 8;
+    dspsub2_cardDrawCtx.kind = 4;
+    dspsub2_cardDrawCtx.clut = GetClut(336, 496);
+    dspsub2_cardDrawCtx.data = D_800F5630[index];
+    dspsub2_cardDrawCtx.font = D_800ECD90;
 #ifdef VERSION_JP
     dspsub2_DrawString(1);
     w.unk10 = -1;
@@ -835,23 +835,23 @@ void dspsub2_DrawPromptWindow(s32 index) {
     w.w = sp_MsgBoxWidth + 16;
     w.h = sp_MsgBoxHeight + 16;
     Gfx_DrawWindow(&w, 0, 20);
-    D_800F5D48.x = 0x50;
-    D_800F5D48.y = 0xD4;
-    D_800F5D48.kind = 4;
-    D_800F5D48.clut = GetClut(336, 496);
-    D_800F5D48.data = D_800F5678;
-    D_800F5D48.font = D_800ECD90;
+    dspsub2_cardDrawCtx.x = 0x50;
+    dspsub2_cardDrawCtx.y = 0xD4;
+    dspsub2_cardDrawCtx.kind = 4;
+    dspsub2_cardDrawCtx.clut = GetClut(336, 496);
+    dspsub2_cardDrawCtx.data = D_800F5678;
+    dspsub2_cardDrawCtx.font = D_800ECD90;
     dspsub2_DrawString(1, 2);
 #else
     w.w = rect[2];
     w.h = rect[3];
     Gfx_DrawWindow(&w, 0, 20);
-    D_800F5D48.x = 40;
-    D_800F5D48.y = 196;
-    D_800F5D48.kind = 4;
-    D_800F5D48.clut = GetClut(336, 496);
-    D_800F5D48.data = D_800F5678;
-    D_800F5D48.font = D_800ECD90;
+    dspsub2_cardDrawCtx.x = 40;
+    dspsub2_cardDrawCtx.y = 196;
+    dspsub2_cardDrawCtx.kind = 4;
+    dspsub2_cardDrawCtx.clut = GetClut(336, 496);
+    dspsub2_cardDrawCtx.data = D_800F5678;
+    dspsub2_cardDrawCtx.font = D_800ECD90;
     dspsub2_DrawString(1, 1);
 #endif
 #endif
@@ -863,7 +863,7 @@ typedef struct {
     u8 u, v, w, h, overlay;
 } DspGlyph;
 
-/* Draw the text string in D_800F5D48 at the given depth. Codes -7 to -1
+/* Draw the text string in dspsub2_cardDrawCtx at the given depth. Codes -7 to -1
    are controls: -6 skips three halfwords, -3 starts a new line when
    newline is set; other codes index the font. */
 #ifdef VERSION_JP
@@ -892,10 +892,10 @@ void dspsub2_DrawString(s32 depth, s32 newline) {
 
     GetDrawEnv(&env);
     Gfx_AddDrawMode((u16)env.tpage, depth);
-    s = D_800F5D48.data;
-    x = D_800F5D48.x;
-    y = D_800F5D48.y;
-    font = D_800F5D48.font;
+    s = dspsub2_cardDrawCtx.data;
+    x = dspsub2_cardDrawCtx.x;
+    y = dspsub2_cardDrawCtx.y;
+    font = dspsub2_cardDrawCtx.font;
 #ifdef VERSION_EU
     lineW = 0;
     sp_MsgBoxWidth = 0;
@@ -904,10 +904,10 @@ void dspsub2_DrawString(s32 depth, s32 newline) {
     while ((c = *s++) != -1) {
 #ifdef VERSION_EU
         if (newline == 2 && c == 0xA8) {
-            D_800F5D48.x = 0x50;
-            D_800F5D48.y += 16;
-            x = D_800F5D48.x;
-            y = D_800F5D48.y;
+            dspsub2_cardDrawCtx.x = 0x50;
+            dspsub2_cardDrawCtx.y += 16;
+            x = dspsub2_cardDrawCtx.x;
+            y = dspsub2_cardDrawCtx.y;
         }
 #endif
         switch (c) {
@@ -921,20 +921,20 @@ void dspsub2_DrawString(s32 depth, s32 newline) {
         case -3:
 #ifdef VERSION_JP
             y += 14;
-            x = D_800F5D48.x;
+            x = dspsub2_cardDrawCtx.x;
 #else
             if (newline) {
 #ifdef VERSION_EU
                 sp_MsgBoxHeight += 8;
                 y += 9;
-                x = D_800F5D48.x;
+                x = dspsub2_cardDrawCtx.x;
                 if (sp_MsgBoxWidth < lineW) {
                     sp_MsgBoxWidth = lineW;
                 }
                 lineW = 0;
 #else
                 y += 9;
-                x = D_800F5D48.x;
+                x = dspsub2_cardDrawCtx.x;
 #endif
             }
 #endif
@@ -971,7 +971,7 @@ void dspsub2_DrawString(s32 depth, s32 newline) {
             }
             sprite->w = glyph[2];
             sprite->h = glyph[3];
-            sprite->clut = D_800F5D48.clut;
+            sprite->clut = dspsub2_cardDrawCtx.clut;
             prim = (u32 *)sp_NextPrim;
             *(CardSprite *)prim = *sprite;
             ot = (u32 *)sp_CurFrameBuffer;
@@ -991,7 +991,7 @@ void dspsub2_DrawString(s32 depth, s32 newline) {
         sp_MsgBoxWidth = lineW;
     }
 #endif
-    Gfx_AddDrawMode(D_800F5D48.kind, depth);
+    Gfx_AddDrawMode(dspsub2_cardDrawCtx.kind, depth);
 }
 
 extern u8 D_800F5938[], D_800F593A[];
@@ -1503,12 +1503,12 @@ void dspsub2_DrawTwoDigits(s32 n, s32 posX, s32 posY, s32 leadingZero) {
 
 /* Draws text `idx` of message table `table` at (x, y). */
 void dspsub2_DrawMessage(s32 table, s32 idx, s32 x, s32 y) {
-    D_800F5D48.x = x;
-    D_800F5D48.y = y;
-    D_800F5D48.kind = 4;
-    D_800F5D48.clut = GetClut(0x150, 0x1F0);
-    D_800F5D48.data = D_800F5C10[table][idx];
-    D_800F5D48.font = D_800ECD90;
+    dspsub2_cardDrawCtx.x = x;
+    dspsub2_cardDrawCtx.y = y;
+    dspsub2_cardDrawCtx.kind = 4;
+    dspsub2_cardDrawCtx.clut = GetClut(0x150, 0x1F0);
+    dspsub2_cardDrawCtx.data = D_800F5C10[table][idx];
+    dspsub2_cardDrawCtx.font = D_800ECD90;
 #ifdef VERSION_JP
     dspsub2_DrawString(5);
 #else

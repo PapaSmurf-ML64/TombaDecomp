@@ -1,11 +1,11 @@
 #include "common.h"
 
 extern u8 g_MoveTableBounceA[];
-extern u8 D_80135000[];
+extern u8 x03_variantHitboxes[];
 extern s16 D_8013507C[];
 extern u8 D_8013509C[], D_801350A4[];
 extern u8 D_801350AB[], D_801350B3[];
-extern void *D_801388B4[];
+extern void *x03_actorAnimsB[];
 extern void *D_801388C4;
 extern void *D_8013892C;
 
@@ -191,9 +191,9 @@ setTimer:
                         ANIM(obj) = 30;
                     }
 startAnimation:
-                    obj->anim = D_801388B4[ANIM(obj)];
+                    obj->anim = x03_actorAnimsB[ANIM(obj)];
                     {
-                        u8 *bounds = D_80135000 + ANIM(obj) * 4;
+                        u8 *bounds = x03_variantHitboxes + ANIM(obj) * 4;
                         obj->boxHalfW = *bounds++;
                         obj->boxW = *bounds++;
                         obj->boxHalfH = *bounds++;
@@ -229,9 +229,9 @@ void x03_AltTimedMoveTurnsAdvance(Obj *obj) {
         } else {
             ANIM(obj) = 30;
         }
-        obj->anim = D_801388B4[ANIM(obj)];
+        obj->anim = x03_actorAnimsB[ANIM(obj)];
         {
-            u8 *bounds = D_80135000 + ANIM(obj) * 4;
+            u8 *bounds = x03_variantHitboxes + ANIM(obj) * 4;
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
             obj->boxHalfH = *bounds++;
@@ -276,9 +276,9 @@ void x03_AltTimedMoveTurnsAdvance(Obj *obj) {
             ANIM(obj) = 27;
             obj->substate3++;
         }
-        obj->anim = D_801388B4[ANIM(obj)];
+        obj->anim = x03_actorAnimsB[ANIM(obj)];
         {
-            u8 *bounds = D_80135000 + ANIM(obj) * 4;
+            u8 *bounds = x03_variantHitboxes + ANIM(obj) * 4;
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
             obj->boxHalfH = *bounds++;
@@ -298,9 +298,9 @@ void x03_AltTimedMoveTurnsAdvance(Obj *obj) {
                 ANIM(obj) = 3;
                 obj->substate3++;
             }
-            obj->anim = D_801388B4[ANIM(obj)];
+            obj->anim = x03_actorAnimsB[ANIM(obj)];
             {
-                u8 *bounds = D_80135000 + ANIM(obj) * 4;
+                u8 *bounds = x03_variantHitboxes + ANIM(obj) * 4;
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
                 obj->boxHalfH = *bounds++;
@@ -338,9 +338,9 @@ void x03_AltTimedMoveTurnsAdvance(Obj *obj) {
                 obj->timer2 = 60;
                 STORE_ANIM(obj, 29);
                 obj->substate3++;
-                obj->anim = D_801388B4[29];
+                obj->anim = x03_actorAnimsB[29];
                 {
-                    u8 *bounds = D_80135000 + ANIM(obj) * 4;
+                    u8 *bounds = x03_variantHitboxes + ANIM(obj) * 4;
                     obj->boxHalfW = *bounds++;
                     obj->boxW = *bounds++;
                     obj->boxHalfH = *bounds++;
@@ -352,9 +352,9 @@ void x03_AltTimedMoveTurnsAdvance(Obj *obj) {
                 obj->timer2 = 30;
                 STORE_ANIM(obj, 29);
                 obj->substate3++;
-                obj->anim = D_801388B4[29];
+                obj->anim = x03_actorAnimsB[29];
                 {
-                    u8 *bounds = D_80135000 + ANIM(obj) * 4;
+                    u8 *bounds = x03_variantHitboxes + ANIM(obj) * 4;
                     obj->boxHalfW = *bounds++;
                     obj->boxW = *bounds++;
                     obj->boxHalfH = *bounds++;
@@ -372,9 +372,9 @@ void x03_AltTimedMoveTurnsAdvance(Obj *obj) {
             STORE_ANIM(obj, 3);
             obj->substate3++;
             obj->dirFlags = 1 - obj->dirFlags;
-            obj->anim = D_801388B4[3];
+            obj->anim = x03_actorAnimsB[3];
             {
-                u8 *bounds = D_80135000 + ANIM(obj) * 4;
+                u8 *bounds = x03_variantHitboxes + ANIM(obj) * 4;
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
                 obj->boxHalfH = *bounds++;
@@ -395,9 +395,9 @@ void x03_AltTimedMoveTurnsAdvance(Obj *obj) {
             state[1] = 1;
             obj->moveTable = g_MoveTableBounceA;
             STORE_ANIM(obj, 12);
-            obj->anim = D_801388B4[12];
+            obj->anim = x03_actorAnimsB[12];
             {
-                u8 *bounds = D_80135000 + ANIM(obj) * 4;
+                u8 *bounds = x03_variantHitboxes + ANIM(obj) * 4;
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
                 obj->boxHalfH = *bounds++;
@@ -449,9 +449,9 @@ void x03_AltTimedMoveTurnsAdvance(Obj *obj) {
             obj->substate3 = 10;
             state[1] = 0;
             STORE_ANIM(obj, 14);
-            obj->anim = D_801388B4[14];
+            obj->anim = x03_actorAnimsB[14];
             {
-                u8 *bounds = D_80135000 + ANIM(obj) * 4;
+                u8 *bounds = x03_variantHitboxes + ANIM(obj) * 4;
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
                 obj->boxHalfH = *bounds++;
@@ -517,9 +517,9 @@ void x03_HoldVariantSpecificAnimRand(Obj *obj) {
         obj->timer = D_8013507C[Rand() & 7];
         obj->substate3++;
         ANIM(obj) = D_801350AB[(s16)obj->unkB6];
-        obj->anim = D_801388B4[ANIM(obj)];
+        obj->anim = x03_actorAnimsB[ANIM(obj)];
         {
-            u8 *bounds = D_80135000 + ANIM(obj) * 4;
+            u8 *bounds = x03_variantHitboxes + ANIM(obj) * 4;
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
             obj->boxHalfH = *bounds++;
@@ -534,9 +534,9 @@ void x03_HoldVariantSpecificAnimRand(Obj *obj) {
             obj->substate3++;
             ANIM(obj) = D_801350B3[(s16)obj->unkB6];
             obj->unkB6 = 0;
-            obj->anim = D_801388B4[ANIM(obj)];
+            obj->anim = x03_actorAnimsB[ANIM(obj)];
             {
-                u8 *bounds = D_80135000 + ANIM(obj) * 4;
+                u8 *bounds = x03_variantHitboxes + ANIM(obj) * 4;
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
                 obj->boxHalfH = *bounds++;
@@ -562,7 +562,7 @@ void x03_RiseUpperProbeHitsAlign(Obj *obj) {
         STORE_ANIM(obj, 30);
         obj->anim = D_8013892C;
         {
-            u8 *bounds = D_80135000 + ANIM(obj) * 4;
+            u8 *bounds = x03_variantHitboxes + ANIM(obj) * 4;
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
             obj->boxHalfH = *bounds++;
@@ -591,7 +591,7 @@ void x03_MoveDownLowerProbeTouches(Obj *obj) {
         obj->substate2++;
         obj->anim = D_8013892C;
         {
-            u8 *bounds = D_80135000 + ANIM(obj) * 4;
+            u8 *bounds = x03_variantHitboxes + ANIM(obj) * 4;
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
             obj->boxHalfH = *bounds++;
@@ -625,7 +625,7 @@ void x03_AdvanceWallPlayerDescendTurn(Obj *obj) {
         obj->substate2++;
         obj->anim = D_801388C4;
         {
-            u8 *bounds = D_80135000 + ANIM(obj) * 4;
+            u8 *bounds = x03_variantHitboxes + ANIM(obj) * 4;
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
             obj->boxHalfH = *bounds++;
@@ -686,7 +686,7 @@ void x03_MoveRightWallDescendObj(Obj *obj) {
         obj->substate2++;
         obj->anim = D_801388C4;
         {
-            u8 *bounds = D_80135000 + ANIM(obj) * 4;
+            u8 *bounds = x03_variantHitboxes + ANIM(obj) * 4;
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
             obj->boxHalfH = *bounds++;
@@ -878,7 +878,7 @@ void x03_JumpSlideStopOnLanding(Obj *obj) {
                 STORE_ANIM(obj, 8);
                 obj->anim = D_801388D4;
                 {
-                    u8 *bounds = D_80135000 + ANIM(obj) * 4;
+                    u8 *bounds = x03_variantHitboxes + ANIM(obj) * 4;
                     obj->boxHalfW = *bounds++;
                     obj->boxW = *bounds++;
                     obj->boxHalfH = *bounds++;
@@ -921,7 +921,7 @@ void x03_JumpSlideStopOnLanding(Obj *obj) {
                 STORE_ANIM(obj, 8);
                 obj->anim = D_801388D4;
                 {
-                    u8 *bounds = D_80135000 + ANIM(obj) * 4;
+                    u8 *bounds = x03_variantHitboxes + ANIM(obj) * 4;
                     obj->boxHalfW = *bounds++;
                     obj->boxW = *bounds++;
                     obj->boxHalfH = *bounds++;
@@ -1007,7 +1007,7 @@ void x03_JumpSlideStopOnLanding(Obj *obj) {
                     STORE_ANIM(obj, 8);
                     obj->anim = D_801388D4;
                     {
-                        u8 *bounds = D_80135000 + ANIM(obj) * 4;
+                        u8 *bounds = x03_variantHitboxes + ANIM(obj) * 4;
                         obj->boxHalfW = *bounds++;
                         obj->boxW = *bounds++;
                         obj->boxHalfH = *bounds++;
@@ -1047,7 +1047,7 @@ void x03_AdvanceTimedAnimSeqUpdate(Obj *obj) {
             STORE_ANIM(obj, 9);
             obj->anim = D_801388D8;
             {
-                u8 *bounds = D_80135000 + ANIM(obj) * 4;
+                u8 *bounds = x03_variantHitboxes + ANIM(obj) * 4;
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
                 obj->boxHalfH = *bounds++;
@@ -1063,9 +1063,9 @@ void x03_AdvanceTimedAnimSeqUpdate(Obj *obj) {
             obj->substate2++;
             state[1]++;
             ANIM(obj) = D_801350AB[state[1]];
-            obj->anim = D_801388B4[ANIM(obj)];
+            obj->anim = x03_actorAnimsB[ANIM(obj)];
             {
-                u8 *bounds = D_80135000 + ANIM(obj) * 4;
+                u8 *bounds = x03_variantHitboxes + ANIM(obj) * 4;
                 obj->boxHalfW = *bounds++;
                 obj->boxW = *bounds++;
                 obj->boxHalfH = *bounds++;
@@ -1135,7 +1135,7 @@ void x03_AdvanceTimedAnimSeqUpdate(Obj *obj) {
         STORE_ANIM(obj, 10);
         obj->anim = D_801388DC;
         {
-            u8 *bounds = D_80135000 + ANIM(obj) * 4;
+            u8 *bounds = x03_variantHitboxes + ANIM(obj) * 4;
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
             obj->boxHalfH = *bounds++;
@@ -1183,7 +1183,7 @@ void x03_LaunchSpinningSpriteAccelDownward(Obj *obj) {
             obj->substate2 = st;
             obj->anim = D_801388DC;
             {
-                anim += (s32)D_80135000;
+                anim += (s32)x03_variantHitboxes;
                 obj->boxHalfW = *(u8 *)anim;
                 anim++;
                 obj->boxW = *(u8 *)anim;
@@ -1213,10 +1213,10 @@ void x03_LaunchSpinningSpriteAccelDownward(Obj *obj) {
         } else {
             ANIM(obj) = 10;
         }
-        obj->anim = D_801388B4[ANIM(obj)];
+        obj->anim = x03_actorAnimsB[ANIM(obj)];
 #endif
         {
-            u8 *bounds = D_80135000 + ANIM(obj) * 4;
+            u8 *bounds = x03_variantHitboxes + ANIM(obj) * 4;
             obj->boxHalfW = *bounds++;
             obj->boxW = *bounds++;
             obj->boxHalfH = *bounds++;
@@ -1430,7 +1430,7 @@ void x03_StartSpinningObjAccelDownward(Obj *obj) {
         obj->rotY = 0;
         obj->model = sp_ExtraSpriteModels[0];
         ANIM(obj) = 5;
-        obj->anim = D_801388B4[5];
+        obj->anim = x03_actorAnimsB[5];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -1443,7 +1443,7 @@ void x03_StartSpinningObjAccelDownward(Obj *obj) {
                 obj->moveTable = g_MoveTableBounceC;
                 ANIM(obj) = 5;
                 obj->substate++;
-                obj->anim = D_801388B4[5];
+                obj->anim = x03_actorAnimsB[5];
                 Anim_ReloadCountdown(obj);
                 break;
             case 1:

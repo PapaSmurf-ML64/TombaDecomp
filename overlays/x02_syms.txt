@@ -485,3 +485,8 @@ x02_ObjLifecycle = 0x8011B950; // type:func
 
 // Named overlay globals
 x02_anims = 0x8011BA04;
+common_slopeRotTable = 0x80114638;
+common_moveSpeedMin = 0x80114860;
+common_moveSpeedMax = 0x80114862;
+common_moveSpeedCap = 0x80114864;
+x02_spawnOffsets = 0x80115344;

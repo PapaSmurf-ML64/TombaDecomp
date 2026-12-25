@@ -581,7 +581,7 @@ void x10_ClimbRotSegReleaseOn(Obj *player) {
         }
         if (obj->hitFlag || Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i + ((obj->dirFlags & 1) ? 9 : -9),
                                        obj->y.h.i + 16)) {
-            obj->rot = D_80114638[obj->slopeAngle];
+            obj->rot = common_slopeRotTable[obj->slopeAngle];
             *(s16 *)(g_PlayerWork + 2) = 0;
             obj->unkAA = 0;
             obj->contactState = 0;

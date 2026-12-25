@@ -150,7 +150,7 @@ typedef struct {
     s32 length;
 } X09PathState;
 
-extern X09PathPoint D_80129FD0[];
+extern X09PathPoint x09_railPoints[];
 
 /* Advance past completed path segments and calculate the active segment angles. */
 void x09_PathAdvance(Obj *obj) {
@@ -163,9 +163,9 @@ void x09_PathAdvance(Obj *obj) {
     for (;;) {
         s32 index = path->segment;
 
-        dx = D_80129FD0[index + 1].x - D_80129FD0[index].x;
-        dz = D_80129FD0[index + 1].z - D_80129FD0[index].z;
-        dy = D_80129FD0[index + 1].y - D_80129FD0[index].y;
+        dx = x09_railPoints[index + 1].x - x09_railPoints[index].x;
+        dz = x09_railPoints[index + 1].z - x09_railPoints[index].z;
+        dy = x09_railPoints[index + 1].y - x09_railPoints[index].y;
         length = SquareRoot0(dx * dx + dz * dz);
         if (length != 0) {
             path->length = length * 256;
@@ -189,10 +189,10 @@ void x09_PathPlace(Obj *obj) {
     obj->originZ = (rsin(path->azimuth) * path->remaining) >> 20;
     obj->originX = (rcos(path->azimuth) * path->remaining) >> 20;
     obj->originY = (rsin(path->pitch) * path->remaining) >> 20;
-    obj->x.h.i = D_80129FD0[path->segment].x + obj->originX;
+    obj->x.h.i = x09_railPoints[path->segment].x + obj->originX;
     dy = obj->originY - 8;
-    obj->y.h.i = D_80129FD0[path->segment].y + dy;
-    obj->z.h.i = D_80129FD0[path->segment].z + obj->originZ;
+    obj->y.h.i = x09_railPoints[path->segment].y + dy;
+    obj->z.h.i = x09_railPoints[path->segment].z + obj->originZ;
     g_Player.x.h.i = obj->x.h.i;
     g_Player.y.h.i = obj->y.h.i;
     g_Player.z.h.i = obj->z.h.i;
@@ -222,9 +222,9 @@ void x09_PathMove(Obj *obj) {
         path->speed = 0x400;
         path->segment = 2;
         path->remaining = 0;
-        obj->x.h.i = D_80129FD0[2].x;
-        obj->y.h.i = D_80129FD0[path->segment].y - 8;
-        obj->z.h.i = D_80129FD0[path->segment].z;
+        obj->x.h.i = x09_railPoints[2].x;
+        obj->y.h.i = x09_railPoints[path->segment].y - 8;
+        obj->z.h.i = x09_railPoints[path->segment].z;
         x09_PathAdvance(obj);
         break;
     found:

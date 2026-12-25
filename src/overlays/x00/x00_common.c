@@ -186,7 +186,7 @@ void common_ClearHudActionState(Obj *o) {
 void common_ApproachTargetAngle(Obj *o) {
     register s32 angle __asm__("a1") = o->rot;
     /* Test the signed distance and its unsigned copy in separate registers. */
-    register u32 diff __asm__("v0") = (u8)(D_80114638[o->slopeAngle] - angle);
+    register u32 diff __asm__("v0") = (u8)(common_slopeRotTable[o->slopeAngle] - angle);
     register s32 distance __asm__("v1");
     register u32 delta __asm__("a2");
     do {
@@ -216,7 +216,7 @@ void common_SetRotFromIndexTable(Obj *o, s16 flag) {
     if (flag) {
         o->rot = D_8011465C[o->slopeAngle];
     } else {
-        o->rot = D_80114638[o->slopeAngle];
+        o->rot = common_slopeRotTable[o->slopeAngle];
     }
 }
 
@@ -644,7 +644,7 @@ void common_ResetMotionPickReleaseAnim(Obj *o) {
         o->unkA7 = 0;
         o->actionId = 0;
         o->groundState = 0;
-        o->rot = D_80114638[o->slopeAngle];
+        o->rot = common_slopeRotTable[o->slopeAngle];
         if (o->unkBE & 8) {
             g_PlayerWork[8] = *(u8 *)&o->dirFlags & 1;
             if ((o->unkBE & 1) != o->dirFlags) {
@@ -2765,7 +2765,7 @@ void common_DecelSaveSpeedRelease(Obj *o) {
     o->moveSpeed = o->velX2;
     o->velX2 = 0;
     o->velY2 = 0;
-    o->rot = D_80114638[o->slopeAngle];
+    o->rot = common_slopeRotTable[o->slopeAngle];
     o->unkA5 = 0;
     *(u16 *)(g_PlayerWork + 0x20) = 0;
     if (D_8009C26E && o->subtype != 1) {
@@ -2970,7 +2970,7 @@ void common_PlayerAirborneUpdateA(Obj *o) {
             o->moveSpeed = o->velX2;
             o->velX2 = 0;
             o->velY2 = 0;
-            o->rot = D_80114638[o->slopeAngle];
+            o->rot = common_slopeRotTable[o->slopeAngle];
             o->unkA5 = 0;
             *(u16 *)(g_PlayerWork + 0x20) = 0;
             if (D_8009C26E && o->subtype != 1) {
@@ -3004,7 +3004,7 @@ void common_PlayerAirborneUpdateA(Obj *o) {
                 *(u16 *)(h + 46) = 65535;
                 *(u16 *)(h + 40) = 65535;
                 *(u16 *)(h + 42) = 65535;
-                o->rot = D_80114638[o->slopeAngle];
+                o->rot = common_slopeRotTable[o->slopeAngle];
                 o->substate = 1;
                 o->substate2 = 0;
                 if (sp_PadPressed & sp_BtnJump) {
@@ -3036,7 +3036,7 @@ void common_PlayerAirborneUpdateA(Obj *o) {
             o->moveSpeed = o->velX2;
             o->velX2 = 0;
             o->velY2 = 0;
-            o->rot = D_80114638[o->slopeAngle];
+            o->rot = common_slopeRotTable[o->slopeAngle];
             o->unkA5 = 0;
             *(u16 *)(g_PlayerWork + 0x20) = 0;
             if (D_8009C26E && o->subtype != 1) {
@@ -3168,7 +3168,7 @@ void common_ResetWithSfx1COr3E(Obj *o) {
     o->unkA7 = 0;
     o->actionId = 0;
     o->groundState = 0;
-    o->rot = D_80114638[o->slopeAngle];
+    o->rot = common_slopeRotTable[o->slopeAngle];
     if (o->unkBE & 0x20) {
         Sound_PlayGetChannel(0x3E);
         common_SpawnShortAreaEffect(o->xRef->h.i, o->y.h.i, o->xRef2->h.i, 0);
@@ -3426,7 +3426,7 @@ void common_PlayerAirborneUpdateB(Obj *o) {
             o->unkA7 = 0;
             o->actionId = 0;
             o->groundState = 0;
-            o->rot = D_80114638[o->slopeAngle];
+            o->rot = common_slopeRotTable[o->slopeAngle];
             if (o->unkBE & 0x20) {
                 Sound_PlayGetChannel(0x3E);
                 common_SpawnShortAreaEffect(o->xRef->h.i, o->y.h.i, o->xRef2->h.i, 0);
@@ -3606,7 +3606,7 @@ void common_ResetAndSelectState1F(Obj *o) {
     o->unkA7 = 0;
     o->actionId = 0;
     o->wallFlags = 0;
-    o->rot = D_80114638[o->slopeAngle];
+    o->rot = common_slopeRotTable[o->slopeAngle];
     if (o->unkBE & 0x20) {
         o->substate = 0x1F;
         o->substate2 = 1;
@@ -3924,7 +3924,7 @@ void common_PlayerHeldDirAction(Obj *o) {
             o->unkA7 = 0;
             o->actionId = 0;
             o->wallFlags = 0;
-            o->rot = D_80114638[o->slopeAngle];
+            o->rot = common_slopeRotTable[o->slopeAngle];
             if (o->unkBE & 0x20) {
                 o->substate = 0x1F;
                 o->substate2 = 1;
@@ -3951,7 +3951,7 @@ void common_PlayerHeldDirAction(Obj *o) {
             o->unkA7 = 0;
             o->actionId = 0;
             o->wallFlags = 0;
-            o->rot = D_80114638[o->slopeAngle];
+            o->rot = common_slopeRotTable[o->slopeAngle];
             if (o->unkBE & 0x20) {
                 o->substate = 0x1F;
                 o->substate2 = 1;
@@ -4965,7 +4965,7 @@ void common_StopAndStepForward14(Obj *o) {
         a = 0xF0;
     }
     o->rotY = a;
-    o->rot = D_80114638[o->slopeAngle];
+    o->rot = common_slopeRotTable[o->slopeAngle];
     {
         Fix32 *p = o->xRef;
         s32 x = p->h.i;
@@ -5187,7 +5187,7 @@ void common_PlayerSwingMovingTarget(Obj *o) {
                 a = 0xF0;
             }
             o->rotY = a;
-            o->rot = D_80114638[o->slopeAngle];
+            o->rot = common_slopeRotTable[o->slopeAngle];
             {
                 Fix32 *p = o->xRef;
                 s32 x = p->h.i;
@@ -5291,7 +5291,7 @@ void common_PlayerSwingMovingTarget(Obj *o) {
                 a = 0xF0;
             }
             o->rotY = a;
-            o->rot = D_80114638[o->slopeAngle];
+            o->rot = common_slopeRotTable[o->slopeAngle];
             {
                 Fix32 *p = o->xRef;
                 s32 x = p->h.i;
@@ -5333,7 +5333,7 @@ void common_PlayerSwingMovingTarget(Obj *o) {
                 a = 0xF0;
             }
             o->rotY = a;
-            o->rot = D_80114638[o->slopeAngle];
+            o->rot = common_slopeRotTable[o->slopeAngle];
             {
                 Fix32 *p = o->xRef;
                 s32 x = p->h.i;
@@ -5364,7 +5364,7 @@ void common_StartAnimDB0NextSub(Obj *o) {
     o->anim = D_80010DB0;
     Anim_Step(o, 4);
     o->rotY = 0;
-    o->rot = D_80114638[o->slopeAngle];
+    o->rot = common_slopeRotTable[o->slopeAngle];
     o->substate2++;
 }
 
@@ -5493,7 +5493,7 @@ void common_PlayerJumpRotOrFall(Obj *o) {
             o->anim = D_80010DB0;
             Anim_Step(o, 4);
             o->rotY = 0;
-            o->rot = D_80114638[o->slopeAngle];
+            o->rot = common_slopeRotTable[o->slopeAngle];
             o->substate2++;
         } else if (--o->timer <= 0) {
             o->actionId = 1;
@@ -5512,7 +5512,7 @@ void common_PlayerJumpRotOrFall(Obj *o) {
             o->unkAA = 0;
             o->velX2 = 0;
             o->velY2 = 0;
-            o->rot = D_80114638[o->slopeAngle];
+            o->rot = common_slopeRotTable[o->slopeAngle];
             o->anim = D_800108A8;
             Anim_ReloadCountdown(o);
             o->substate = 0;
@@ -5530,7 +5530,7 @@ void common_StartAnimDB0Sub5Table(Obj *o) {
     o->anim = D_80010DB0;
     Anim_Step(o, 1);
     o->rotY = 0;
-    o->rot = D_80114638[o->slopeAngle];
+    o->rot = common_slopeRotTable[o->slopeAngle];
     o->substate2 = 5;
 }
 
@@ -5547,7 +5547,7 @@ void common_StartAttackNudge12(Obj *o) {
     x = p->h.i;
     p->h.i = (o->dirFlags & 1) ? x - 0xC : x + 0xC;
     o->rotY = 0;
-    o->rot = D_80114638[o->slopeAngle];
+    o->rot = common_slopeRotTable[o->slopeAngle];
     o->substate2++;
 }
 
@@ -5627,7 +5627,7 @@ void common_PlayerJumpRotLanding(Obj *o) {
             o->anim = D_80010DB0;
             Anim_Step(o, 1);
             o->rotY = 0;
-            o->rot = D_80114638[o->slopeAngle];
+            o->rot = common_slopeRotTable[o->slopeAngle];
             o->substate2 = 5;
         }
         break;
@@ -5653,7 +5653,7 @@ void common_PlayerJumpRotLanding(Obj *o) {
             Anim_Step(o, 1);
             o->xRef->h.i += (o->dirFlags & 1) ? -12 : 12;
             o->rotY = 0;
-            o->rot = D_80114638[o->slopeAngle];
+            o->rot = common_slopeRotTable[o->slopeAngle];
             o->substate2++;
         } else if (Coll_ProbeGroundThreePoints(o, 0, 0)) {
             Sound_Play2(28, 127);
@@ -5663,7 +5663,7 @@ void common_PlayerJumpRotLanding(Obj *o) {
             Anim_Step(o, 1);
             o->xRef->h.i += (o->dirFlags & 1) ? -12 : 12;
             o->rotY = 0;
-            o->rot = D_80114638[o->slopeAngle];
+            o->rot = common_slopeRotTable[o->slopeAngle];
             o->substate2++;
         }
         break;
@@ -5677,7 +5677,7 @@ void common_PlayerJumpRotLanding(Obj *o) {
             o->velY2 = 0;
             o->dirFlags = 0;
             o->timer = 70;
-            o->rot = D_80114638[o->slopeAngle];
+            o->rot = common_slopeRotTable[o->slopeAngle];
             o->xRef->h.i += (o->dirFlags & 1) ? 10 : -10;
             o->anim = D_800108A8;
             Anim_ReloadCountdown(o);
@@ -5701,7 +5701,7 @@ void common_StartAnimE00NextSub(Obj *o) {
     o->depth = -8;
     o->anim = D_80010E00;
     Anim_Step(o, 4);
-    o->rot = D_80114638[o->slopeAngle];
+    o->rot = common_slopeRotTable[o->slopeAngle];
     o->substate2++;
 }
 
@@ -5804,7 +5804,7 @@ void common_PlayerVerticalLaunch(Obj *o) {
             o->depth = -8;
             o->anim = D_80010E00;
             Anim_Step(o, 4);
-            o->rot = D_80114638[o->slopeAngle];
+            o->rot = common_slopeRotTable[o->slopeAngle];
             o->substate2++;
         } else if (o->substate == 0x49 && o->velY2 > 512) {
 #ifndef VERSION_JP
@@ -5839,7 +5839,7 @@ void common_PlayerVerticalLaunch(Obj *o) {
             o->unkA2 = 0;
             o->velX2 = 0;
             o->velY2 = 0;
-            o->rot = D_80114638[o->slopeAngle];
+            o->rot = common_slopeRotTable[o->slopeAngle];
             o->substate = 0;
             o->substate2 = 0;
         }
@@ -6205,7 +6205,7 @@ void common_PlayerDescentOrLandAnim(Obj *o) {
             *(u16 *)(g_PlayerWork + 0x2E) = 0xFFFF;
             *(u16 *)(g_PlayerWork + 0x28) = 0xFFFF;
             *(u16 *)(g_PlayerWork + 0x2A) = 0xFFFF;
-            o->rot = D_80114638[o->slopeAngle];
+            o->rot = common_slopeRotTable[o->slopeAngle];
             o->substate = 0;
             o->substate2 = 0;
         }
@@ -6601,7 +6601,7 @@ void common_PlayerSpinFallRecover(Obj *o) {
             common_SelectStageRecoveryPoint(o, 0);
         }
         angle = o->rot;
-        diff = (u8)(D_80114638[o->slopeAngle] - angle);
+        diff = (u8)(common_slopeRotTable[o->slopeAngle] - angle);
         do { distance = diff; } while (0);
         delta = diff;
         if (!distance)
@@ -6643,7 +6643,7 @@ void common_PlayerSpinFallRecover(Obj *o) {
             o->substate3 = diff + 1;
             distance = o->slopeAngle;
             angle = o->rot;
-            diff = (u8)(D_80114638[distance] - angle);
+            diff = (u8)(common_slopeRotTable[distance] - angle);
         }
         do { distance = diff; } while (0);
         delta = diff;
@@ -6685,7 +6685,7 @@ void common_PlayerSpinFallRecover(Obj *o) {
             o->substate3 = 0;
         }
         angle = o->rot;
-        diff = (u8)(D_80114638[o->slopeAngle] - angle);
+        diff = (u8)(common_slopeRotTable[o->slopeAngle] - angle);
         do { distance = diff; } while (0);
         delta = diff;
         if (!distance)
@@ -6915,7 +6915,7 @@ void common_PlayerResetCheckOverhead(Obj *o) {
         o->actionId = 0;
         o->wallFlags = 0;
         o->padC8[0] = 0;
-        o->rot = D_80114638[index];
+        o->rot = common_slopeRotTable[index];
         o->substate = 0;
         o->substate2 = 0;
     } else if (Coll_ProbeGroundThreePoints(o, 0, 0)) {
@@ -6930,7 +6930,7 @@ void common_PlayerResetCheckOverhead(Obj *o) {
         o->actionId = 0;
         o->wallFlags = 0;
         o->padC8[0] = 0;
-        o->rot = D_80114638[o->slopeAngle];
+        o->rot = common_slopeRotTable[o->slopeAngle];
         o->substate = 1;
         o->substate2 = 0;
     }
@@ -7088,7 +7088,7 @@ void common_PlayerSwingArcUpdate(Obj *o) {
             o->actionId = 0;
             o->wallFlags = 0;
             o->padC8[0] = 0;
-            o->rot = D_80114638[index];
+            o->rot = common_slopeRotTable[index];
             o->substate = 0;
             o->substate2 = 0;
             break;
@@ -7802,7 +7802,7 @@ void common_PlayerKnockbackAirSpin(Obj *o) {
             }
         }
         angle = o->rot;
-        diff = (u8)(D_80114638[o->slopeAngle] - angle);
+        diff = (u8)(common_slopeRotTable[o->slopeAngle] - angle);
         do { distance = diff; } while (0);
         delta = diff;
         if (!distance)
@@ -7908,7 +7908,7 @@ void common_PlayerKnockbackAirSpin(Obj *o) {
             o->substate3 = 5;
         }
         angle = o->rot;
-        diff = (u8)(D_80114638[o->slopeAngle] - angle);
+        diff = (u8)(common_slopeRotTable[o->slopeAngle] - angle);
         do { distance = diff; } while (0);
         delta = diff;
         if (!distance)
@@ -8045,7 +8045,7 @@ void common_PlayerKnockbackAirSpin(Obj *o) {
             }
         }
         angle = o->rot;
-        diff = (u8)(D_80114638[o->slopeAngle] - angle);
+        diff = (u8)(common_slopeRotTable[o->slopeAngle] - angle);
         do { distance = diff; } while (0);
         delta = diff;
         if (!distance)
@@ -8125,7 +8125,7 @@ void common_PlayerKnockbackAirSpin(Obj *o) {
             o->substate3++;
         }
         angle = o->rot;
-        diff = (u8)(D_80114638[o->slopeAngle] - angle);
+        diff = (u8)(common_slopeRotTable[o->slopeAngle] - angle);
         do { distance = diff; } while (0);
         delta = diff;
         if (!distance)
@@ -8790,7 +8790,7 @@ void common_PlayerFallRespawn(Obj *o) {
             } else {
                 u8 ang;
                 g_PlayerWork[8] = 0;
-                ang = D_80114638[o->slopeAngle];
+                ang = common_slopeRotTable[o->slopeAngle];
                 o->state = 1;
                 o->substate = 0;
                 o->substate2 = 0;
@@ -8867,7 +8867,7 @@ void common_PlayerFallRespawn(Obj *o) {
         o->unkD1 = 0;
         g_PlayerWork[8] = 0;
         {
-            u8 ang = D_80114638[o->slopeAngle];
+            u8 ang = common_slopeRotTable[o->slopeAngle];
             o->state = 1;
             o->substate = 2;
             o->substate2 = 3;
@@ -9731,9 +9731,9 @@ void common_PlayerApplyPendingEvent(Obj *o) {
         }
 #endif
 #ifdef VERSION_JP
-        do { o->rot = D_80114638[o->slopeAngle]; } while (0);
+        do { o->rot = common_slopeRotTable[o->slopeAngle]; } while (0);
 #else
-        o->rot = D_80114638[o->slopeAngle];
+        o->rot = common_slopeRotTable[o->slopeAngle];
 #endif
 #ifndef VERSION_JP
         color = ((u8 *)o)[0xD3];
@@ -10060,7 +10060,7 @@ void common_PlayerDispatchAction(Obj *o) {
         }
         common_PlayerStandingUpdate(o);
         angle = o->rot;
-        diff = (u8)(D_80114638[o->slopeAngle] - angle);
+        diff = (u8)(common_slopeRotTable[o->slopeAngle] - angle);
         do { distance = diff; } while (0);
         delta = diff;
         if (distance) {
@@ -10124,7 +10124,7 @@ void common_PlayerDispatchAction(Obj *o) {
         }
         common_HandleButtonByHoldMode(o, 0);
         angle = o->rot;
-        diff = (u8)(D_80114638[o->slopeAngle] - angle);
+        diff = (u8)(common_slopeRotTable[o->slopeAngle] - angle);
         do { distance = diff; } while (0);
         delta = diff;
         if (distance) {
@@ -10168,7 +10168,7 @@ void common_PlayerDispatchAction(Obj *o) {
     case 3:
         common_PlayerHeldDirAction(o);
         angle = o->rot;
-        diff = (u8)(D_80114638[o->slopeAngle] - angle);
+        diff = (u8)(common_slopeRotTable[o->slopeAngle] - angle);
         do { distance = diff; } while (0);
         delta = diff;
         if (distance) {
@@ -10219,7 +10219,7 @@ void common_PlayerDispatchAction(Obj *o) {
         }
         common_PlayerAirborneUpdateB(o);
         angle = o->rot;
-        diff = (u8)(D_80114638[o->slopeAngle] - angle);
+        diff = (u8)(common_slopeRotTable[o->slopeAngle] - angle);
         do { distance = diff; } while (0);
         delta = diff;
         if (distance) {
@@ -10307,7 +10307,7 @@ void common_PlayerDispatchAction(Obj *o) {
         g_PlayerControlMode = 1;
         common_PlayerSlideInitAndInput(o);
         angle = o->rot;
-        diff = (u8)(D_80114638[o->slopeAngle] - angle);
+        diff = (u8)(common_slopeRotTable[o->slopeAngle] - angle);
         do { distance = diff; } while (0);
         delta = diff;
         if (distance) {
@@ -10339,7 +10339,7 @@ void common_PlayerDispatchAction(Obj *o) {
     case 24:
         common_FollowHeldRestoreChain(o);
         angle = o->rot;
-        diff = (u8)(D_80114638[o->slopeAngle] - angle);
+        diff = (u8)(common_slopeRotTable[o->slopeAngle] - angle);
         do { distance = diff; } while (0);
         delta = diff;
         if (distance) {
@@ -10399,7 +10399,7 @@ void common_PlayerDispatchAction(Obj *o) {
         }
         common_HandleButtonByHoldMode(o, 0);
         angle = o->rot;
-        diff = (u8)(D_80114638[o->slopeAngle] - angle);
+        diff = (u8)(common_slopeRotTable[o->slopeAngle] - angle);
         do { distance = diff; } while (0);
         delta = diff;
         if (distance) {
@@ -10464,7 +10464,7 @@ void common_PlayerDispatchAction(Obj *o) {
     case 42:
         common_TimedMoveAnim40Or60(o);
         angle = o->rot;
-        diff = (u8)(D_80114638[o->slopeAngle] - angle);
+        diff = (u8)(common_slopeRotTable[o->slopeAngle] - angle);
         do { distance = diff; } while (0);
         delta = diff;
         if (distance) {
@@ -10491,7 +10491,7 @@ void common_PlayerDispatchAction(Obj *o) {
     case 43:
         common_TimedMoveAnimRestore(o);
         angle = o->rot;
-        diff = (u8)(D_80114638[o->slopeAngle] - angle);
+        diff = (u8)(common_slopeRotTable[o->slopeAngle] - angle);
         do { distance = diff; } while (0);
         delta = diff;
         if (distance) {
@@ -10748,7 +10748,7 @@ void common_PlayerResetFirstTime(Obj *o) {
     o->moveSpeed = 0;
     o->velX2 = 0;
     o->velY2 = 0;
-    o->rot = D_80114638[o->slopeAngle];
+    o->rot = common_slopeRotTable[o->slopeAngle];
     *(s16 *)(g_PlayerWork + 0x20) = 0;
     o->anim = D_800108A8;
     Anim_Step(o, 0);
@@ -10825,7 +10825,7 @@ void common_PlayerReleaseAndResume(Obj *o) {
         o->moveSpeed = 0;
         o->velX2 = 0;
         o->velY2 = 0;
-        o->rot = D_80114638[o->slopeAngle];
+        o->rot = common_slopeRotTable[o->slopeAngle];
         *(u16 *)(g_PlayerWork + 0x20) = 0;
         o->anim = D_800108A8;
         Anim_Step(o, 0);
@@ -10877,7 +10877,7 @@ void common_PlayerReleaseAndResume(Obj *o) {
         o->moveSpeed = 0;
         o->velX2 = 0;
         o->velY2 = 0;
-        o->rot = D_80114638[o->slopeAngle];
+        o->rot = common_slopeRotTable[o->slopeAngle];
         *(u16 *)(g_PlayerWork + 0x20) = 0;
         o->anim = D_800108A8;
         Anim_Step(o, 0);
@@ -10941,7 +10941,7 @@ void common_PlayerDispatchScripted(Obj *o) {
             o->depth = -5;
         else
             o->depth = -8;
-        o->rot = D_80114638[o->slopeAngle];
+        o->rot = common_slopeRotTable[o->slopeAngle];
         o->state = 1;
         o->substate = 0;
         o->substate2 = 0;
@@ -11001,7 +11001,7 @@ void common_PlayerDispatchScripted(Obj *o) {
         if (o->hitFlag)
             o->y.h.i += 2;
         Coll_ProbeGroundThreePoints(o, 0, 0);
-        o->rot = D_80114638[o->slopeAngle];
+        o->rot = common_slopeRotTable[o->slopeAngle];
         break;
     case 11:
         x03_MoveObjInDepthTrigger(o);
@@ -11434,7 +11434,7 @@ void common_PlayerState57Jp(Obj *o) {
             o->moveSpeed = o->velX2;
             o->velX2 = 0;
             o->velY2 = 0;
-            o->rot = D_80114638[o->slopeAngle];
+            o->rot = common_slopeRotTable[o->slopeAngle];
             o->unkA5 = 0;
             *(u16 *)(g_PlayerWork + 0x20) = 0;
             if (D_8009C26E && o->subtype != 1) {
@@ -11464,7 +11464,7 @@ void common_PlayerState57Jp(Obj *o) {
                 *(u16 *)(h + 46) = 65535;
                 *(u16 *)(h + 40) = 65535;
                 *(u16 *)(h + 42) = 65535;
-                o->rot = D_80114638[o->slopeAngle];
+                o->rot = common_slopeRotTable[o->slopeAngle];
                 o->substate = 1;
                 o->substate2 = 0;
                 if (sp_PadPressed & sp_BtnJump) {
@@ -11474,7 +11474,7 @@ void common_PlayerState57Jp(Obj *o) {
             }
         } else if (Coll_ProbeGroundThreePoints(o, 4, 0)) {
             Sound_Play2(28, 127);
-            o->rot = D_80114638[o->slopeAngle];
+            o->rot = common_slopeRotTable[o->slopeAngle];
             o->unkA7 = 0;
             o->groundState = 0;
             o->actionId = 0;
@@ -12540,7 +12540,7 @@ void common_AlignLinkedDispatchType(Obj *o) {
     }
 }
 
-/* Probably: reset actor state fields; 0x8C from the D_80114638 index table. */
+/* Probably: reset actor state fields; 0x8C from the common_slopeRotTable index table. */
 void common_ResetActorTableRot(Obj *o) {
     g_PlayerWork[8] = 0;
     o->groundState = 0;
@@ -12548,7 +12548,7 @@ void common_ResetActorTableRot(Obj *o) {
     o->moveSpeed = 0;
     o->velY2 = 0;
     o->actionId = 0;
-    o->rot = D_80114638[o->slopeAngle];
+    o->rot = common_slopeRotTable[o->slopeAngle];
     o->substate = 0;
     o->substate2 = 0;
 }
@@ -12586,7 +12586,7 @@ void common_TurnToFacingAndCheckGrab(Obj *o) {
         o->moveSpeed = 0;
         o->velY2 = 0;
         o->actionId = 0;
-        o->rot = D_80114638[o->slopeAngle];
+        o->rot = common_slopeRotTable[o->slopeAngle];
         o->substate = 0;
         o->substate2 = 0;
         return;
@@ -13010,7 +13010,7 @@ void common_CarryObjJumpSpawnReplace(Obj *o) {
 
 /* Probably: reset; if the current object is type 0x1C pick state 0x2A/0x2B by g_MushroomEffect and set 0xAB bit 7. */
 void common_ResetAndPickState2A2B(Obj *o) {
-    o->rot = D_80114638[o->slopeAngle];
+    o->rot = common_slopeRotTable[o->slopeAngle];
     g_PlayerWork[8] = 0;
     o->groundState = 0;
     o->unkA7 = 0;
@@ -13235,7 +13235,7 @@ void common_CarryReleaseCheckLand(Obj *o) {
             break;
         }
         if (o->hitFlag == 1) {
-            o->rot = D_80114638[o->slopeAngle];
+            o->rot = common_slopeRotTable[o->slopeAngle];
             g_PlayerWork[8] = 0;
             o->groundState = 0;
             o->unkA7 = 0;
@@ -13270,7 +13270,7 @@ void common_CarryReleaseCheckLand(Obj *o) {
             break;
         }
         if (Coll_ProbeGroundThreePoints(o, 0, 0)) {
-            o->rot = D_80114638[o->slopeAngle];
+            o->rot = common_slopeRotTable[o->slopeAngle];
             g_PlayerWork[8] = 0;
             o->groundState = 0;
             o->unkA7 = 0;
@@ -13619,7 +13619,7 @@ void common_TimedMoveAnim40Or60(Obj *o) {
             o->moveSpeed = 0;
             o->actionId = 0;
             o->unkAB = 0;
-            o->rot = D_80114638[o->slopeAngle];
+            o->rot = common_slopeRotTable[o->slopeAngle];
             o->state = 1;
             o->substate = 0;
             o->substate2 = 0;
@@ -13645,7 +13645,7 @@ void common_TimedMoveAnim40Or60(Obj *o) {
         common_MoveWithWindDrift(o);
         Anim_Tick(o);
         if (--o->timer <= 0) {
-            o->rot = D_80114638[o->slopeAngle];
+            o->rot = common_slopeRotTable[o->slopeAngle];
             o->unkAB = 0;
             o->state = 1;
             o->substate = 0;
@@ -13683,7 +13683,7 @@ void common_TimedMoveAnimRestore(Obj *o) {
         Anim_Tick(o);
         if (--o->timer <= 0) {
             o->active = 1;
-            o->rot = D_80114638[o->slopeAngle];
+            o->rot = common_slopeRotTable[o->slopeAngle];
             o->moveSpeed = 0;
             o->actionId = 0;
             o->unkAB = 0;
@@ -13707,7 +13707,7 @@ void common_TimedMoveAnimRestore(Obj *o) {
         common_MoveWithWindDrift(o);
         Anim_Tick(o);
         if (--o->timer <= 0) {
-            o->rot = D_80114638[o->slopeAngle];
+            o->rot = common_slopeRotTable[o->slopeAngle];
             o->moveSpeed = 0;
             o->actionId = 0;
             o->unkAB = 0;
@@ -13968,7 +13968,7 @@ void common_SlideFallAndLandJump(Obj *o) {
             g_PlayerWork[8] = 0;
             o->groundState = 0;
             o->rotY = 0;
-            o->rot = D_80114638[o->slopeAngle];
+            o->rot = common_slopeRotTable[o->slopeAngle];
             o->unkA4 = 0;
             o->substate = 1;
             o->substate2 = 0;
@@ -14059,7 +14059,7 @@ void common_SlideFallAndLandJump(Obj *o) {
             g_PlayerWork[8] = 0;
             o->groundState = 0;
             o->rotY = 0;
-            o->rot = D_80114638[o->slopeAngle];
+            o->rot = common_slopeRotTable[o->slopeAngle];
             o->unkA4 = 0;
             if (!((o->dirFlags & 1) ? g_PadHeld[0] & JP_PAD(128) : g_PadHeld[0] & JP_PAD(32)))
                 o->moveSpeed = 0;
@@ -14678,7 +14678,7 @@ void common_StepSidewaysAnim44(Obj *o) {
         o->velY2 = 0;
         *(u16 *)(g_PlayerWork + 0x20) = 0;
         o->active = 1;
-        o->rot = D_80114638[o->slopeAngle];
+        o->rot = common_slopeRotTable[o->slopeAngle];
         o->state = 1;
         o->substate = 0;
         o->substate2 = 0;
@@ -14696,7 +14696,7 @@ void common_StartAnimF94SetZ(Obj *o) {
     o->anim = D_80010F94;
     Anim_Step(o, 2);
     o->xRef2->h.i = OBJ_UNK_F6(o);
-    o->rot = D_80114638[o->slopeAngle];
+    o->rot = common_slopeRotTable[o->slopeAngle];
     o->actionId = 0;
     o->substate2 = 3;
 }
@@ -14713,7 +14713,7 @@ void common_ResetDepthState(Obj *o) {
     o->moveSpeed = 0;
     o->velX2 = 0;
     o->velY2 = 0;
-    o->rot = D_80114638[o->slopeAngle];
+    o->rot = common_slopeRotTable[o->slopeAngle];
     *(s16 *)(g_PlayerWork + 0x20) = 0;
     o->state = 1;
     o->substate = 0;
@@ -14825,7 +14825,7 @@ void common_JumpAdjacentDepthPlane(Obj *o) {
             o->anim = D_80010F94;
             Anim_Step(o, 2);
             o->xRef2->h.i = OBJ_UNK_F6(o);
-            o->rot = D_80114638[o->slopeAngle];
+            o->rot = common_slopeRotTable[o->slopeAngle];
             o->actionId = 0;
             o->substate2 = 3;
         } else if (Coll_ProbeGroundThreePoints(o, 0, 0)) {
@@ -14835,7 +14835,7 @@ void common_JumpAdjacentDepthPlane(Obj *o) {
             o->actionId = 0;
             Anim_Step(o, 2);
             o->xRef2->h.i = OBJ_UNK_F6(o);
-            o->rot = D_80114638[o->slopeAngle];
+            o->rot = common_slopeRotTable[o->slopeAngle];
             o->substate2 = 3;
         }
 #else
@@ -14846,7 +14846,7 @@ void common_JumpAdjacentDepthPlane(Obj *o) {
             o->anim = D_80010F94;
             Anim_Step(o, 2);
             o->xRef2->h.i = OBJ_UNK_F6(o);
-            o->rot = D_80114638[o->slopeAngle];
+            o->rot = common_slopeRotTable[o->slopeAngle];
             o->actionId = 0;
             o->substate2 = 3;
         } else if (Coll_ProbeGroundThreePoints(o, 0, 0)) {
@@ -14855,7 +14855,7 @@ void common_JumpAdjacentDepthPlane(Obj *o) {
             o->anim = D_80010F94;
             Anim_Step(o, 2);
             o->xRef2->h.i = OBJ_UNK_F6(o);
-            o->rot = D_80114638[o->slopeAngle];
+            o->rot = common_slopeRotTable[o->slopeAngle];
             o->actionId = 0;
             o->substate2 = 3;
         }
@@ -14878,7 +14878,7 @@ void common_JumpAdjacentDepthPlane(Obj *o) {
             o->moveSpeed = 0;
             o->velX2 = 0;
             o->velY2 = 0;
-            o->rot = D_80114638[o->slopeAngle];
+            o->rot = common_slopeRotTable[o->slopeAngle];
             *(u16 *)(g_PlayerWork + 32) = 0;
             o->state = 1;
             o->substate = 0;
@@ -14951,7 +14951,7 @@ void common_LaunchToTargetDepth(Obj *o) {
             o->anim = D_80010F94;
             Anim_Step(o, 2);
             o->xRef2->h.i = OBJ_UNK_F6(o);
-            o->rot = D_80114638[o->slopeAngle];
+            o->rot = common_slopeRotTable[o->slopeAngle];
             o->substate2 = 3;
         } else if (Coll_ProbeGroundThreePoints(o, 0, 0)) {
             Sound_Play2(28, 127);
@@ -14959,7 +14959,7 @@ void common_LaunchToTargetDepth(Obj *o) {
             o->anim = D_80010F94;
             Anim_Step(o, 2);
             o->xRef2->h.i = OBJ_UNK_F6(o);
-            o->rot = D_80114638[o->slopeAngle];
+            o->rot = common_slopeRotTable[o->slopeAngle];
             o->substate2 = 3;
         }
         break;
@@ -14978,7 +14978,7 @@ void common_LaunchToTargetDepth(Obj *o) {
             o->velX2 = 0;
             o->velY2 = 0;
             *(u16 *)(g_PlayerWork + 32) = 0;
-            rot = D_80114638[o->slopeAngle];
+            rot = common_slopeRotTable[o->slopeAngle];
             o->state = 1;
             o->substate = 0;
             o->substate2 = 0;
@@ -14993,7 +14993,7 @@ void common_LaunchToTargetDepth(Obj *o) {
             o->anim = D_80010F94;
             Anim_Step(o, 2);
             o->xRef2->h.i = OBJ_UNK_F6(o);
-            o->rot = D_80114638[o->slopeAngle];
+            o->rot = common_slopeRotTable[o->slopeAngle];
             o->actionId = 0;
             o->substate2 = 3;
             o->unkA3 = 0;
@@ -15018,7 +15018,7 @@ void common_LaunchToTargetDepth(Obj *o) {
             o->moveSpeed = 0;
             o->velX2 = 0;
             o->velY2 = 0;
-            o->rot = D_80114638[index];
+            o->rot = common_slopeRotTable[index];
             *(u16 *)(g_PlayerWork + 32) = 0;
             o->state = 1;
             o->substate = 0;
@@ -15064,7 +15064,7 @@ void common_HeldDirHorizMove(Obj *o) {
             break;
         }
     } else {
-        u8 rotation = D_80114638[o->slopeAngle];
+        u8 rotation = common_slopeRotTable[o->slopeAngle];
         o->padC3 = 0;
         o->moveSpeed = 0;
         o->substate = 0;
@@ -15147,7 +15147,7 @@ void common_PlayerClimbUpdate(Obj *o) {
                     o->substate = 27;
                     o->substate2 = 0;
                 } else {
-                    o->rot = D_80114638[o->slopeAngle];
+                    o->rot = common_slopeRotTable[o->slopeAngle];
                     o->substate = 0;
                     o->substate2 = 0;
                 }
@@ -15170,7 +15170,7 @@ void common_PlayerClimbUpdate(Obj *o) {
                     o->substate = 27;
                     o->substate2 = 0;
                 } else {
-                    o->rot = D_80114638[o->slopeAngle];
+                    o->rot = common_slopeRotTable[o->slopeAngle];
                     o->substate = 0;
                     o->substate2 = 0;
                 }
@@ -15535,7 +15535,7 @@ void common_DescendToSavedHeight(Obj *o) {
             o->state = 1;
             o->substate = 0;
             o->substate2 = 0;
-            o->rot = D_80114638[o->slopeAngle];
+            o->rot = common_slopeRotTable[o->slopeAngle];
         } while (0);
         g_GameplayActive = 1;
         g_PlayerControlMode = 0;
@@ -15653,7 +15653,7 @@ void common_ResetStartAnim8A8(Obj *o) {
     *(s16 *)(g_PlayerWork + 0x2E) = 0;
     o->anim = D_800108A8;
     Anim_ReloadCountdown(o);
-    o->rot = D_80114638[o->slopeAngle];
+    o->rot = common_slopeRotTable[o->slopeAngle];
     o->substate2++;
 }
 
@@ -15746,7 +15746,7 @@ void common_CheckLinkedJumpLand(Obj *o) {
             *(u16 *)(g_PlayerWork + 46) = 0;
             o->anim = D_800108A8;
             Anim_ReloadCountdown(o);
-            o->rot = D_80114638[o->slopeAngle];
+            o->rot = common_slopeRotTable[o->slopeAngle];
             o->substate2++;
         }
         break;
@@ -15769,7 +15769,7 @@ void common_ResetStartAnim8A8Sub4(Obj *o) {
     *(s16 *)(g_PlayerWork + 0x2C) = 0;
     o->anim = D_800108A8;
     Anim_ReloadCountdown(o);
-    o->rot = D_80114638[o->slopeAngle];
+    o->rot = common_slopeRotTable[o->slopeAngle];
     o->substate2 = 4;
 }
 
@@ -15857,7 +15857,7 @@ void common_CountdownJumpToDescent(Obj *o) {
             *(u16 *)(h + 44) = 0;
             o->anim = D_800108A8;
             Anim_ReloadCountdown(o);
-            o->rot = D_80114638[o->slopeAngle];
+            o->rot = common_slopeRotTable[o->slopeAngle];
             o->substate2 = 4;
         }
         break;

@@ -484,3 +484,8 @@ x18_InitSubtypeCollBoundsAnim = 0x80119504; // type:func
 // Named overlay globals
 x18_spawnList1 = 0x8011986C;
 x18_spawnList2 = 0x801198A8;
+common_slopeRotTable = 0x80114638;
+common_moveSpeedMin = 0x80114860;
+common_moveSpeedMax = 0x80114862;
+common_moveSpeedCap = 0x80114864;
+x18_animSets = 0x801198B4;

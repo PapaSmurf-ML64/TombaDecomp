@@ -1,10 +1,10 @@
 #include "common.h"
 #include "info.h"
-extern SAnimSet D_800FDBD8[];
-extern SAnimSet D_800FDD84[];
-extern SAnimSet D_800FDEC0[];
-extern SAnimSet D_800FDEFC[];
-extern SAnimSet D_800FDF6C[];
+extern SAnimSet info2_npcAnimSetsA[];
+extern SAnimSet info2_npcAnimSetsB[];
+extern SAnimSet info2_npcAnimSetsC[];
+extern SAnimSet info2_npcAnimSetsD[];
+extern SAnimSet info2_npcAnimSetsE[];
 extern u8 D_8009C310;
 extern SAnimSet info2_animSets[];
 typedef struct { u16 unk0; u16 pad[5]; } SU16x12;
@@ -372,7 +372,7 @@ void info2_MapBuildGrid(Obj *obj) {
     }
 }
 
-extern u8 *D_800FDCB4;
+extern u8 *info2_mapLayerConfig;
 
 /* Scroll the map, refresh both texture pages and select the brightness. */
 void info2_MapScroll(Obj *obj) {
@@ -391,18 +391,18 @@ void info2_MapScroll(Obj *obj) {
     info2_MapBuildGrid(obj);
 
 #ifdef VERSION_EU
-    info2_MapUploadLayerEu(0, D_800FDCB4);
+    info2_MapUploadLayerEu(0, info2_mapLayerConfig);
     DrawSync(0);
-    info2_MapUploadLayerEu(1, D_800FDCB4);
-    info2_MapUploadLayerEu(2, D_800FDCB4);
-    info2_MapUploadLayerEu(3, D_800FDCB4);
-    info2_MapUploadLayerEu(4, D_800FDCB4);
+    info2_MapUploadLayerEu(1, info2_mapLayerConfig);
+    info2_MapUploadLayerEu(2, info2_mapLayerConfig);
+    info2_MapUploadLayerEu(3, info2_mapLayerConfig);
+    info2_MapUploadLayerEu(4, info2_mapLayerConfig);
 #else
-    buf = D_800FDCB4;
+    buf = info2_mapLayerConfig;
     info2_MapCopyLayer(0, (u32 *)buf);
     Gfx_LoadImageXYWH(buf, 768, 0, 128, 256);
     DrawSync(0);
-    buf = D_800FDCB4;
+    buf = info2_mapLayerConfig;
     info2_MapCopyLayer(1, (u32 *)buf);
     Gfx_LoadImageXYWH(buf, 896, 0, 64, 256);
 #endif
@@ -450,12 +450,12 @@ void info2_MapTask(Obj *obj) {
         obj->xRef->h.i = 31 - (((u16)sp_ViewLeft + 160) & 31);
         obj->y.h.i = 31 - ((sp_ViewY[0] - 240) & 31);
         info2_MapBuildGrid(obj);
-        info2_MapUploadLayerEu(0, D_800FDCB4);
+        info2_MapUploadLayerEu(0, info2_mapLayerConfig);
         DrawSync(0);
-        info2_MapUploadLayerEu(1, D_800FDCB4);
-        info2_MapUploadLayerEu(2, D_800FDCB4);
-        info2_MapUploadLayerEu(3, D_800FDCB4);
-        info2_MapUploadLayerEu(4, D_800FDCB4);
+        info2_MapUploadLayerEu(1, info2_mapLayerConfig);
+        info2_MapUploadLayerEu(2, info2_mapLayerConfig);
+        info2_MapUploadLayerEu(3, info2_mapLayerConfig);
+        info2_MapUploadLayerEu(4, info2_mapLayerConfig);
         if (g_PlayerBrightness == 0) {
             obj->brightness = 128;
         } else {

@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern void *D_80139A4C[];
+extern void *x03_actorAnimsC[];
 
 /* The animation index spans the two bytes at unkAC and unkAD. */
 #define ANIMATION(obj) (*(s16 *)((u8 *)(obj) + 0xAC))
@@ -32,7 +32,7 @@ void x03_Patrol(Obj *obj) {
         obj->substate2++;
         obj->timer = D_801351B8[Rand() & 7];
         ANIMATION(obj) = 1;
-        obj->anim = D_80139A4C[1];
+        obj->anim = x03_actorAnimsC[1];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -48,7 +48,7 @@ void x03_Patrol(Obj *obj) {
             obj->timer = 60;
             ANIMATION(obj) = 4;
             obj->substate2++;
-            obj->anim = D_80139A4C[4];
+            obj->anim = x03_actorAnimsC[4];
             Anim_ReloadCountdown(obj);
         } else {
             s32 outside;
@@ -237,7 +237,7 @@ void x03_Patrol(Obj *obj) {
         case 0:
             obj->substate3++;
             ANIMATION(obj) = 6;
-            obj->anim = D_80139A4C[6];
+            obj->anim = x03_actorAnimsC[6];
             Anim_ReloadCountdown(obj);
             break;
         case 1:
@@ -251,7 +251,7 @@ void x03_Patrol(Obj *obj) {
                 obj->velX2 = obj->dirFlags << 2;
                 ANIMATION(obj) = animation;
                 obj->substate2 = phase;
-                obj->anim = D_80139A4C[(s16)animation];
+                obj->anim = x03_actorAnimsC[(s16)animation];
                 Anim_ReloadCountdown(obj);
             }
             break;
@@ -282,7 +282,7 @@ void x03_TurnTowardPlayerAccelDiagonally(Obj *obj) {
             ANIMATION(obj) = 6;
             obj->substate2++;
         }
-        obj->anim = D_80139A4C[ANIMATION(obj)];
+        obj->anim = x03_actorAnimsC[ANIMATION(obj)];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -293,7 +293,7 @@ void x03_TurnTowardPlayerAccelDiagonally(Obj *obj) {
             obj->substate2++;
             obj->dirFlags = 1 - obj->dirFlags;
             obj->velX2 = obj->dirFlags << 2;
-            obj->anim = D_80139A4C[3];
+            obj->anim = x03_actorAnimsC[3];
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -331,7 +331,7 @@ void x03_TurnTowardPlayerAccelDiagonally(Obj *obj) {
                     obj->velX2 = 1;
                 }
             }
-            obj->anim = D_80139A4C[ANIMATION(obj)];
+            obj->anim = x03_actorAnimsC[ANIMATION(obj)];
             Anim_ReloadCountdown(obj);
         } else {
             obj->substate = 1;
@@ -390,7 +390,7 @@ void x03_RotTowardRandHeadingBack(Obj *obj) {
         obj->timer2 = 5;
         ANIMATION(obj) = 15;
         obj->substate2++;
-        obj->anim = D_80139A4C[15];
+        obj->anim = x03_actorAnimsC[15];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -432,7 +432,7 @@ void x03_RotTowardRandHeadingBack(Obj *obj) {
                 obj->velX2 = (obj->velX2 + obj->velY) & 7;
                 ANIMATION(obj) = D_801351C8[obj->velX2];
             }
-            obj->anim = D_80139A4C[ANIMATION(obj)];
+            obj->anim = x03_actorAnimsC[ANIMATION(obj)];
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -517,7 +517,7 @@ void x03_FollowJumpArcRiseLanding(Obj *obj) {
         phase++;
         obj->dirFlags = 1 - facing;
         obj->substate2 = phase;
-        obj->anim = D_80139A4C[7];
+        obj->anim = x03_actorAnimsC[7];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -586,7 +586,7 @@ void x03_FollowJumpArcRiseLanding(Obj *obj) {
         obj->timer = 64;
         ANIMATION(obj) = 8;
         obj->substate2++;
-        obj->anim = D_80139A4C[8];
+        obj->anim = x03_actorAnimsC[8];
         Anim_ReloadCountdown(obj);
         break;
     case 4:
@@ -606,7 +606,7 @@ void x03_FollowJumpArcRiseLanding(Obj *obj) {
             obj->timer = 60;
             ANIMATION(obj) = 9;
             obj->substate2++;
-            obj->anim = D_80139A4C[9];
+            obj->anim = x03_actorAnimsC[9];
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -638,7 +638,7 @@ void x03_RevVertMotionHoverTracking(Obj *obj) {
         obj->rot = 0;
         ANIMATION(obj) = 10;
         obj->substate2++;
-        obj->anim = D_80139A4C[10];
+        obj->anim = x03_actorAnimsC[10];
         Anim_ReloadCountdown(obj);
         Obj_MoveXByTable(obj, obj->unk7A);
         break;
@@ -729,7 +729,7 @@ void x03_RevVertMotionHoverTracking(Obj *obj) {
         obj->dirFlags = g_Player.dirFlags & 1;
         ANIMATION(obj) = 11;
         obj->substate2++;
-        obj->anim = D_80139A4C[11];
+        obj->anim = x03_actorAnimsC[11];
         Anim_ReloadCountdown(obj);
         break;
     case 7:
@@ -750,7 +750,7 @@ void x03_StartFallingAnimUpdatePlayer(Obj *obj) {
         obj->velY = 0;
         *(s16 *)&obj->actionId = 29;
         obj->substate2++;
-        obj->anim = D_80139A4C[29];
+        obj->anim = x03_actorAnimsC[29];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -804,7 +804,7 @@ void x03_StartSubtypeAnimAccelSpin(Obj *obj) {
         } else {
             *(s16 *)&obj->actionId = 11;
         }
-        obj->anim = D_80139A4C[*(s16 *)&obj->actionId];
+        obj->anim = x03_actorAnimsC[*(s16 *)&obj->actionId];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -1051,7 +1051,7 @@ void x03_MoveSpriteRelParentAngular(Obj *obj) {
             obj->velX = 1152;
             *(s16 *)&obj->actionId = 18;
         }
-        obj->anim = D_80139A4C[*(s16 *)&obj->actionId];
+        obj->anim = x03_actorAnimsC[*(s16 *)&obj->actionId];
         Anim_ReloadCountdown(obj);
         break;
     case 1:

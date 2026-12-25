@@ -1079,7 +1079,7 @@ void x09_CopyFourCoordPairsFrame(Obj *obj) {
     coords[14] = 0;
 }
 
-extern void *D_8012DD68[];
+extern void *x09_actorAnims[];
 
 /* Set up the animated object and allocate a child with the other frame. */
 void x09_SetUpAnimObjAllocate(Obj *obj) {
@@ -1092,7 +1092,7 @@ void x09_SetUpAnimObjAllocate(Obj *obj) {
     obj->model = *model;
     obj->subtype = 1;
     obj->variant = 1;
-    obj->anim = D_8012DD68[1];
+    obj->anim = x09_actorAnims[1];
     Anim_ReloadCountdown(obj);
     x09_CopyFourCoordPairsFrame(obj);
     obj->timer = 0;
@@ -1127,7 +1127,7 @@ void x09_SetUpAnimObjAllocate(Obj *obj) {
         child->model = *model;
         child->subtype = 0;
         child->variant = 0;
-        child->anim = D_8012DD68[0];
+        child->anim = x09_actorAnims[0];
         x09_CopyFourCoordPairsFrame(child);
     }
 }

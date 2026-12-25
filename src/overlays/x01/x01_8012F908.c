@@ -1259,7 +1259,7 @@ void x01_OscAngleReachesTargetDelay(Obj *obj) {
     }
 }
 
-extern void *D_8013E3AC[], *D_8013E3EC[], *D_8013E3DC;
+extern void *x01_actorAnimsA[], *D_8013E3EC[], *D_8013E3DC;
 
 /* Steer the moving chain around contacts and reverse at the two X limits. */
 void x01_SteerMoveChainContactsRev(Obj *obj) {
@@ -1300,7 +1300,7 @@ void x01_SteerMoveChainContactsRev(Obj *obj) {
         obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
         obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
         *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
-        obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
+        obj->anim = x01_actorAnimsA[*(s16 *)&obj->actionId];
         break;
     case 2:
         obj->originX = 0;
@@ -1342,7 +1342,7 @@ void x01_SteerMoveChainContactsRev(Obj *obj) {
             obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
             obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
             *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
-            obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
+            obj->anim = x01_actorAnimsA[*(s16 *)&obj->actionId];
         }
         break;
     case 4:
@@ -1354,7 +1354,7 @@ void x01_SteerMoveChainContactsRev(Obj *obj) {
         obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
         obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
         *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
-        obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
+        obj->anim = x01_actorAnimsA[*(s16 *)&obj->actionId];
         if (obj->xRef->h.i > 1360) {
             if (obj->y.h.i >= -320) {
                 obj->substate2 = 27;
@@ -1416,7 +1416,7 @@ void x01_SteerMoveChainContactsRev(Obj *obj) {
             obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
             obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
             *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
-            obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
+            obj->anim = x01_actorAnimsA[*(s16 *)&obj->actionId];
         }
         break;
     case 8:
@@ -1428,7 +1428,7 @@ void x01_SteerMoveChainContactsRev(Obj *obj) {
         obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
         obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
         *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
-        obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
+        obj->anim = x01_actorAnimsA[*(s16 *)&obj->actionId];
         if (obj->y.h.i < -320) {
             obj->substate2 = 18;
             obj->substate3 = 0;
@@ -1474,7 +1474,7 @@ void x01_SteerMoveChainContactsRev(Obj *obj) {
             obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
             obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
             *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
-            obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
+            obj->anim = x01_actorAnimsA[*(s16 *)&obj->actionId];
         }
         break;
     case 12:
@@ -1486,7 +1486,7 @@ void x01_SteerMoveChainContactsRev(Obj *obj) {
         obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
         obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
         *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
-        obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
+        obj->anim = x01_actorAnimsA[*(s16 *)&obj->actionId];
         if (obj->y.h.i < -320) {
             obj->substate2++;
             obj->substate3 = 0;
@@ -1532,7 +1532,7 @@ void x01_SteerMoveChainContactsRev(Obj *obj) {
             obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
             obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
             *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
-            obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
+            obj->anim = x01_actorAnimsA[*(s16 *)&obj->actionId];
         }
         break;
     case 16:
@@ -1544,7 +1544,7 @@ void x01_SteerMoveChainContactsRev(Obj *obj) {
         obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
         obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
         *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
-        obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
+        obj->anim = x01_actorAnimsA[*(s16 *)&obj->actionId];
         if (obj->xRef->h.i < 280) {
             if (obj->y.h.i >= -320) {
                 obj->substate2 = 18;
@@ -1594,7 +1594,7 @@ void x01_SteerMoveChainContactsRev(Obj *obj) {
         obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
         obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
         *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
-        obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
+        obj->anim = x01_actorAnimsA[*(s16 *)&obj->actionId];
         break;
     case 20:
         obj->substate2 = 4;
@@ -1628,7 +1628,7 @@ void x01_SteerMoveChainContactsRev(Obj *obj) {
         obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
         obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
         *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
-        obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
+        obj->anim = x01_actorAnimsA[*(s16 *)&obj->actionId];
         break;
     case 24:
         obj->originX = 0;
@@ -1658,7 +1658,7 @@ void x01_SteerMoveChainContactsRev(Obj *obj) {
         obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
         obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
         *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
-        obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
+        obj->anim = x01_actorAnimsA[*(s16 *)&obj->actionId];
         break;
     case 26:
         obj->substate2 = 4;
@@ -1692,7 +1692,7 @@ void x01_SteerMoveChainContactsRev(Obj *obj) {
         obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
         obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
         *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
-        obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
+        obj->anim = x01_actorAnimsA[*(s16 *)&obj->actionId];
         break;
     case 23:
     case 29:
@@ -1735,7 +1735,7 @@ void x01_InitLinkedPiecesSteerHead(Obj *obj) {
         obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
         obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
         *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
-        obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
+        obj->anim = x01_actorAnimsA[*(s16 *)&obj->actionId];
         break;
     case 2:
         obj->originX = 0;
@@ -1777,7 +1777,7 @@ void x01_InitLinkedPiecesSteerHead(Obj *obj) {
             obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
             obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
             *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
-            obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
+            obj->anim = x01_actorAnimsA[*(s16 *)&obj->actionId];
         }
         break;
     case 4:
@@ -1789,7 +1789,7 @@ void x01_InitLinkedPiecesSteerHead(Obj *obj) {
         obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
         obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
         *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
-        obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
+        obj->anim = x01_actorAnimsA[*(s16 *)&obj->actionId];
         if (obj->xRef->h.i > 1360) {
             obj->substate3 = 0;
             obj->substate2++;
@@ -1823,7 +1823,7 @@ void x01_InitLinkedPiecesSteerHead(Obj *obj) {
         obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
         obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
         *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
-        obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
+        obj->anim = x01_actorAnimsA[*(s16 *)&obj->actionId];
         break;
     case 8:
         obj->originX = 128;
@@ -1853,7 +1853,7 @@ void x01_InitLinkedPiecesSteerHead(Obj *obj) {
         obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
         obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
         *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
-        obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
+        obj->anim = x01_actorAnimsA[*(s16 *)&obj->actionId];
         break;
     case 10:
         obj->timer = -4096;
@@ -1864,7 +1864,7 @@ void x01_InitLinkedPiecesSteerHead(Obj *obj) {
         obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
         obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
         *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
-        obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
+        obj->anim = x01_actorAnimsA[*(s16 *)&obj->actionId];
         if (obj->xRef->h.i < 280) {
             obj->substate3 = 0;
             obj->substate2++;
@@ -1898,7 +1898,7 @@ void x01_InitLinkedPiecesSteerHead(Obj *obj) {
         obj->xRef->w += g_CosTable256[obj->rotY & 255] * obj->velX >> 4;
         obj->y.w += g_SinTable[obj->rotY & 255] * obj->velX >> 4;
         *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
-        obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
+        obj->anim = x01_actorAnimsA[*(s16 *)&obj->actionId];
         break;
     }
 }
@@ -2105,7 +2105,7 @@ void x01_CurlTwoHalvesChainPiece(Obj *obj) {
     }
     if (!obj->variant) {
         *(s16 *)&obj->actionId = ((obj->rotX + 8) & 255) >> 4;
-        obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
+        obj->anim = x01_actorAnimsA[*(s16 *)&obj->actionId];
     } else {
         *(s16 *)&obj->actionId = ((obj->rotX + 8) & 255) >> 4;
         obj->anim = D_8013E3EC[*(s16 *)&obj->actionId];
@@ -2122,7 +2122,7 @@ void x01_CurlTwoHalvesChainPiece(Obj *obj) {
             part->y.w += g_SinTable[part->rotX & 255] * 192;
             if (!part->variant) {
                 *(s16 *)&part->actionId = ((part->rotX + 8) & 255) >> 4;
-                part->anim = D_8013E3AC[*(s16 *)&part->actionId];
+                part->anim = x01_actorAnimsA[*(s16 *)&part->actionId];
             } else {
                 *(s16 *)&part->actionId = ((part->rotX + 8) & 255) >> 4;
                 part->anim = D_8013E3EC[*(s16 *)&part->actionId];
@@ -2133,7 +2133,7 @@ void x01_CurlTwoHalvesChainPiece(Obj *obj) {
             part->y.w -= g_SinTable[part->rotX & 255] * 192;
             if (!part->variant) {
                 *(s16 *)&part->actionId = ((-part->rotX - 8) & 255) >> 4;
-                part->anim = D_8013E3AC[*(s16 *)&part->actionId];
+                part->anim = x01_actorAnimsA[*(s16 *)&part->actionId];
             } else {
                 *(s16 *)&part->actionId = ((-part->rotX - 8) & 255) >> 4;
                 part->anim = D_8013E3EC[*(s16 *)&part->actionId];
@@ -2240,7 +2240,7 @@ void x01_FanOutLinkedPiecesApply(Obj *obj) {
                 obj->dirFlags = 0;
             }
             *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
-            obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
+            obj->anim = x01_actorAnimsA[*(s16 *)&obj->actionId];
         } else {
 #else
         obj->substate2++;
@@ -2265,7 +2265,7 @@ void x01_FanOutLinkedPiecesApply(Obj *obj) {
                 obj->dirFlags = 0;
             }
             *(s16 *)&obj->actionId = ((obj->rotY + 8) & 255) >> 4;
-            obj->anim = D_8013E3AC[*(s16 *)&obj->actionId];
+            obj->anim = x01_actorAnimsA[*(s16 *)&obj->actionId];
         } else {
 #endif
             obj->dirFlags = obj->parent->dirFlags;

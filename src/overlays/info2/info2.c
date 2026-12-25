@@ -24,11 +24,11 @@ extern Info2MapViewEU g_MapView;
 #include "info.h"
 #endif
 
-extern SAnimSet D_800FDBD8[];
-extern SAnimSet D_800FDD84[];
-extern SAnimSet D_800FDEC0[];
-extern SAnimSet D_800FDEFC[];
-extern SAnimSet D_800FDF6C[];
+extern SAnimSet info2_npcAnimSetsA[];
+extern SAnimSet info2_npcAnimSetsB[];
+extern SAnimSet info2_npcAnimSetsC[];
+extern SAnimSet info2_npcAnimSetsD[];
+extern SAnimSet info2_npcAnimSetsE[];
 extern u8 D_8009C310;
 extern SAnimSet info2_animSets[];
 typedef struct { u16 unk0; u16 pad[5]; } SU16x12;
@@ -262,7 +262,7 @@ void info2_AreaNpcSelect(Obj *obj) {
 /* Sets an object's animation from animation set `set`, entry `anim`, then
    starts it at frame `frame`. */
 void info2_SetObjAnimFromSet(Obj *obj, s16 set, s16 anim, s16 frame) {
-    obj->anim = D_800FDBD8[set].anims[anim];
+    obj->anim = info2_npcAnimSetsA[set].anims[anim];
     Anim_Step(obj, frame);
 }
 
@@ -271,7 +271,7 @@ void info2_SetObjAnimFromSet(Obj *obj, s16 set, s16 anim, s16 frame) {
 void info2_InitObjFromTypeTable(Obj *obj) {
     obj->tpage = D_800FDBD4[obj->subtype].unk0;
     *(u32 *)((u8 *)obj + 0x3C) = sp_TexSlots[D_800FDBD6[obj->subtype].unk0];
-    obj->anim = D_800FDBD8[obj->subtype].anims[0x20];
+    obj->anim = info2_npcAnimSetsA[obj->subtype].anims[0x20];
     Anim_ReloadCountdown(obj);
     obj->state++;
 }
@@ -307,7 +307,7 @@ void info2_ChildFollowParent(Obj *obj) {
         if (obj->subtype == 0) {
             obj->tpage = D_800FDBD4[0].unk0;
             obj->model = sp_TexSlots[D_800FDBD6[obj->subtype].unk0];
-            obj->anim = D_800FDBD8[obj->subtype].anims[0x20];
+            obj->anim = info2_npcAnimSetsA[obj->subtype].anims[0x20];
             Anim_ReloadCountdown(obj);
             obj->state++;
         }

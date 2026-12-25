@@ -463,3 +463,7 @@ x13_DrawSprite8x16 = 0x80116E9C; // type:func
 
 // Named overlay globals
 x13_spawnList = 0x8011754C;
+common_slopeRotTable = 0x80114638;
+common_moveSpeedMin = 0x80114860;
+common_moveSpeedMax = 0x80114862;
+common_moveSpeedCap = 0x80114864;

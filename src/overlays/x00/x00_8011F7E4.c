@@ -528,7 +528,7 @@ void x00_SpawnFivePartsTriggerTogether(Obj *obj) {
     }
 }
 
-extern u8 D_801380B8[][8][12];
+extern u8 x00_waterPrimColors[][8][12];
 
 /* Initialize or cycle the four vertex colors of each model primitive. */
 void x00_CycleVertexColors(Obj *obj) {
@@ -558,18 +558,18 @@ void x00_CycleVertexColors(Obj *obj) {
             p2[80] = 0;
             p2[81] = 0;
             p2[82] = 0;
-            prim[0] = D_801380B8[group][index][0];
-            prim[1] = D_801380B8[group][index][1];
-            prim[2] = D_801380B8[group][index][2];
-            prim[4] = D_801380B8[group][index][3];
-            prim[5] = D_801380B8[group][index][4];
-            prim[6] = D_801380B8[group][index][5];
-            prim[8] = D_801380B8[group][index][6];
-            prim[9] = D_801380B8[group][index][7];
-            prim[10] = D_801380B8[group][index][8];
-            prim[12] = D_801380B8[group][index][9];
-            prim[13] = D_801380B8[group][index][10];
-            prim[14] = D_801380B8[group][index][11];
+            prim[0] = x00_waterPrimColors[group][index][0];
+            prim[1] = x00_waterPrimColors[group][index][1];
+            prim[2] = x00_waterPrimColors[group][index][2];
+            prim[4] = x00_waterPrimColors[group][index][3];
+            prim[5] = x00_waterPrimColors[group][index][4];
+            prim[6] = x00_waterPrimColors[group][index][5];
+            prim[8] = x00_waterPrimColors[group][index][6];
+            prim[9] = x00_waterPrimColors[group][index][7];
+            prim[10] = x00_waterPrimColors[group][index][8];
+            prim[12] = x00_waterPrimColors[group][index][9];
+            prim[13] = x00_waterPrimColors[group][index][10];
+            prim[14] = x00_waterPrimColors[group][index][11];
             *(s16 *)(p2 + 0x16) = index;
             p2 += 0x54;
             prim += 0x54;
@@ -583,18 +583,18 @@ void x00_CycleVertexColors(Obj *obj) {
         do {
             group = (32 - count) >> 3;
             *(s16 *)(p2 + 0x16) = (*(s16 *)(p2 + 0x16) + 1) & 7;
-            prim[0] = D_801380B8[group][*(s16 *)(p2 + 0x16)][0];
-            prim[1] = D_801380B8[group][*(s16 *)(p2 + 0x16)][1];
-            prim[2] = D_801380B8[group][*(s16 *)(p2 + 0x16)][2];
-            prim[4] = D_801380B8[group][*(s16 *)(p2 + 0x16)][3];
-            prim[5] = D_801380B8[group][*(s16 *)(p2 + 0x16)][4];
-            prim[6] = D_801380B8[group][*(s16 *)(p2 + 0x16)][5];
-            prim[8] = D_801380B8[group][*(s16 *)(p2 + 0x16)][6];
-            prim[9] = D_801380B8[group][*(s16 *)(p2 + 0x16)][7];
-            prim[10] = D_801380B8[group][*(s16 *)(p2 + 0x16)][8];
-            prim[12] = D_801380B8[group][*(s16 *)(p2 + 0x16)][9];
-            prim[13] = D_801380B8[group][*(s16 *)(p2 + 0x16)][10];
-            prim[14] = D_801380B8[group][*(s16 *)(p2 + 0x16)][11];
+            prim[0] = x00_waterPrimColors[group][*(s16 *)(p2 + 0x16)][0];
+            prim[1] = x00_waterPrimColors[group][*(s16 *)(p2 + 0x16)][1];
+            prim[2] = x00_waterPrimColors[group][*(s16 *)(p2 + 0x16)][2];
+            prim[4] = x00_waterPrimColors[group][*(s16 *)(p2 + 0x16)][3];
+            prim[5] = x00_waterPrimColors[group][*(s16 *)(p2 + 0x16)][4];
+            prim[6] = x00_waterPrimColors[group][*(s16 *)(p2 + 0x16)][5];
+            prim[8] = x00_waterPrimColors[group][*(s16 *)(p2 + 0x16)][6];
+            prim[9] = x00_waterPrimColors[group][*(s16 *)(p2 + 0x16)][7];
+            prim[10] = x00_waterPrimColors[group][*(s16 *)(p2 + 0x16)][8];
+            prim[12] = x00_waterPrimColors[group][*(s16 *)(p2 + 0x16)][9];
+            prim[13] = x00_waterPrimColors[group][*(s16 *)(p2 + 0x16)][10];
+            prim[14] = x00_waterPrimColors[group][*(s16 *)(p2 + 0x16)][11];
             p2 += 0x54;
             prim += 0x54;
         } while (--count);
@@ -613,18 +613,18 @@ void x00_CycleVertexColors(Obj *obj) {
             data[80] = 0;
             data[81] = 0;
             data[82] = 0;
-            data[0] = D_801380B8[group][index][0];
-            data[1] = D_801380B8[group][index][1];
-            data[2] = D_801380B8[group][index][2];
-            data[4] = D_801380B8[group][index][3];
-            data[5] = D_801380B8[group][index][4];
-            data[6] = D_801380B8[group][index][5];
-            data[8] = D_801380B8[group][index][6];
-            data[9] = D_801380B8[group][index][7];
-            data[10] = D_801380B8[group][index][8];
-            data[12] = D_801380B8[group][index][9];
-            data[13] = D_801380B8[group][index][10];
-            data[14] = D_801380B8[group][index][11];
+            data[0] = x00_waterPrimColors[group][index][0];
+            data[1] = x00_waterPrimColors[group][index][1];
+            data[2] = x00_waterPrimColors[group][index][2];
+            data[4] = x00_waterPrimColors[group][index][3];
+            data[5] = x00_waterPrimColors[group][index][4];
+            data[6] = x00_waterPrimColors[group][index][5];
+            data[8] = x00_waterPrimColors[group][index][6];
+            data[9] = x00_waterPrimColors[group][index][7];
+            data[10] = x00_waterPrimColors[group][index][8];
+            data[12] = x00_waterPrimColors[group][index][9];
+            data[13] = x00_waterPrimColors[group][index][10];
+            data[14] = x00_waterPrimColors[group][index][11];
             *(s16 *)(data + 0x36) = index;
             data += 0x54;
         } while (--count);
@@ -633,18 +633,18 @@ void x00_CycleVertexColors(Obj *obj) {
         do {
             group = (32 - count) >> 3;
             *(s16 *)(data + 0x36) = (*(s16 *)(data + 0x36) + 1) & 7;
-            data[0] = D_801380B8[group][*(s16 *)(data + 0x36)][0];
-            data[1] = D_801380B8[group][*(s16 *)(data + 0x36)][1];
-            data[2] = D_801380B8[group][*(s16 *)(data + 0x36)][2];
-            data[4] = D_801380B8[group][*(s16 *)(data + 0x36)][3];
-            data[5] = D_801380B8[group][*(s16 *)(data + 0x36)][4];
-            data[6] = D_801380B8[group][*(s16 *)(data + 0x36)][5];
-            data[8] = D_801380B8[group][*(s16 *)(data + 0x36)][6];
-            data[9] = D_801380B8[group][*(s16 *)(data + 0x36)][7];
-            data[10] = D_801380B8[group][*(s16 *)(data + 0x36)][8];
-            data[12] = D_801380B8[group][*(s16 *)(data + 0x36)][9];
-            data[13] = D_801380B8[group][*(s16 *)(data + 0x36)][10];
-            data[14] = D_801380B8[group][*(s16 *)(data + 0x36)][11];
+            data[0] = x00_waterPrimColors[group][*(s16 *)(data + 0x36)][0];
+            data[1] = x00_waterPrimColors[group][*(s16 *)(data + 0x36)][1];
+            data[2] = x00_waterPrimColors[group][*(s16 *)(data + 0x36)][2];
+            data[4] = x00_waterPrimColors[group][*(s16 *)(data + 0x36)][3];
+            data[5] = x00_waterPrimColors[group][*(s16 *)(data + 0x36)][4];
+            data[6] = x00_waterPrimColors[group][*(s16 *)(data + 0x36)][5];
+            data[8] = x00_waterPrimColors[group][*(s16 *)(data + 0x36)][6];
+            data[9] = x00_waterPrimColors[group][*(s16 *)(data + 0x36)][7];
+            data[10] = x00_waterPrimColors[group][*(s16 *)(data + 0x36)][8];
+            data[12] = x00_waterPrimColors[group][*(s16 *)(data + 0x36)][9];
+            data[13] = x00_waterPrimColors[group][*(s16 *)(data + 0x36)][10];
+            data[14] = x00_waterPrimColors[group][*(s16 *)(data + 0x36)][11];
             data += 0x54;
         } while (--count);
         break;

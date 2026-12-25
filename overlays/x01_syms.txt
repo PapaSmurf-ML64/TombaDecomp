@@ -750,3 +750,11 @@ x01_SpawnUpTwoObjsRandomized = 0x8013B360; // type:func
 
 // Named overlay globals
 x01_spawnOffsets = 0x8013BCDC;
+common_slopeRotTable = 0x80114638;
+common_moveSpeedMin = 0x80114860;
+common_moveSpeedMax = 0x80114862;
+common_moveSpeedCap = 0x80114864;
+x01_frameHitboxes = 0x8013BB38;
+x01_actorAnimsB = 0x8013DA88;
+x01_actorAnimsA = 0x8013E3AC;
+x01_actorAnimsC = 0x8013EE08;

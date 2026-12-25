@@ -481,3 +481,8 @@ x11_InitTaskAdvanceClosingState = 0x80118E74; // type:func
 
 // Named overlay globals
 x11_spawnList = 0x80118FC8;
+common_slopeRotTable = 0x80114638;
+common_moveSpeedMin = 0x80114860;
+common_moveSpeedMax = 0x80114862;
+common_moveSpeedCap = 0x80114864;
+x11_objBoxes = 0x80118F0C;

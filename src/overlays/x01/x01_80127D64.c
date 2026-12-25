@@ -1687,7 +1687,7 @@ void x01_DispatchMoveHitReactsReset(Obj *obj) {
     }
 }
 
-extern u8 D_8013BB38[][4];
+extern u8 x01_frameHitboxes[][4];
 
 /* Advance the animation and report a repeat or a flagged frame transition. */
 s32 x01_AdvanceAnimReportRepeatFlagged(Obj *obj) {
@@ -1699,7 +1699,7 @@ s32 x01_AdvanceAnimReportRepeatFlagged(Obj *obj) {
         case 0:
             obj->anim = frame + 1;
             {
-                u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
@@ -1712,7 +1712,7 @@ s32 x01_AdvanceAnimReportRepeatFlagged(Obj *obj) {
             obj->anim = frame + 1;
             obj->anim = *(Frame8 **)obj->anim;
             {
-                u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
@@ -1728,7 +1728,7 @@ s32 x01_AdvanceAnimReportRepeatFlagged(Obj *obj) {
             obj->anim = frame + 1;
             obj->anim = *(Frame8 **)obj->anim;
             {
-                u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
@@ -1791,7 +1791,7 @@ void x01_PauseFollowGroundEmitPair(Obj *obj) {
         obj->substate3++;
         obj->anim = D_8013CE64;
         {
-            u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
@@ -1815,7 +1815,7 @@ void x01_PauseFollowGroundEmitPair(Obj *obj) {
         obj->substate3++;
         obj->anim = D_8013CE60;
         {
-            u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;

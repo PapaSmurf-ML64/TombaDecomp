@@ -482,3 +482,7 @@ x17_ManageObjListInitializationUpdate = 0x80118A9C; // type:func
 x17_animsA = 0x80118CE0;
 x17_animsB = 0x80118CEC;
 x17_spawnList = 0x80118DA8;
+common_slopeRotTable = 0x80114638;
+common_moveSpeedMin = 0x80114860;
+common_moveSpeedMax = 0x80114862;
+common_moveSpeedCap = 0x80114864;

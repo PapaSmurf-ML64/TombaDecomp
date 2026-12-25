@@ -119,7 +119,7 @@ clears both event substates.
 On successful allocation, `x02_SpawnRandomBurstEffect` marks the object active, sets
 kind `0x31` and subtype 1, and initializes the integer halves of its inline
 X, Y, and Z coordinates from the supplied position. It selects a signed X/Y
-offset pair from `D_80115344` using the low bit of the group argument and
+offset pair from `x02_spawnOffsets` using the low bit of the group argument and
 the low three bits of the frame counter `sp_FrameCount`.
 
 The X offset updates the integer half of the first coordinate in the position
@@ -140,7 +140,7 @@ routine starts at `0x80115D10`.
 
 The eleven switch tables migrate with their routines. Each group is
 aligned relative to the start of its own object file. The spawn offsets
-at `D_80115344` stay in a separate read-only section between the event
+at `x02_spawnOffsets` stay in a separate read-only section between the event
 and spawn tables.
 
 ## Interaction cleanup

@@ -2,7 +2,7 @@
 
 extern Frame8 *D_8013CE64;
 s32 x01_AdvanceAnimReportRepeatFlagged(Obj *obj);
-extern u8 D_8013BB38[][4];
+extern u8 x01_frameHitboxes[][4];
 
 extern u8 D_80077250[];
 extern Frame8 *D_8013CE60[];
@@ -28,7 +28,7 @@ void x01_JumpSlideSlopeStoppedWait(Obj *obj) {
         obj->substate3++;
         obj->anim = D_8013CE68;
         {
-            u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
@@ -248,7 +248,7 @@ void x01_JumpSlideSlopeStoppedWait(Obj *obj) {
         obj->substate3++;
         obj->anim = D_8013CE6C;
         {
-            u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
@@ -291,7 +291,7 @@ void x01_PlayWaitingAnim90Ticks(Obj *obj) {
         obj->substate3++;
         obj->anim = D_8013CE64;
         {
-            u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
@@ -329,7 +329,7 @@ void x01_LaunchObjSpinApplyingGravity(Obj *obj) {
         obj->substate2++;
         obj->anim = D_8013CE84;
         {
-            u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
@@ -373,7 +373,7 @@ void x01_SpawnCompObjSlideIn(Obj *obj) {
         obj->substate2++;
         obj->anim = D_8013CE7C;
         {
-            u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
@@ -562,7 +562,7 @@ void x01_SpawnCompObjSlideIn(Obj *obj) {
             *(s16 *)&obj->actionId = 8;
             obj->anim = D_8013CE80;
             {
-                u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
@@ -582,7 +582,7 @@ void x01_SpawnCompObjSlideIn(Obj *obj) {
         *(s16 *)&obj->actionId = 6;
         obj->anim = D_8013CE78;
         {
-            u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
@@ -621,7 +621,7 @@ void x01_SpawnCompObjSlideIn(Obj *obj) {
         *(s16 *)&obj->actionId = 9;
         obj->anim = D_8013CE84;
         {
-            u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
@@ -701,7 +701,7 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
         obj->substate2++;
         obj->anim = D_8013CE78;
         {
-            u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
@@ -746,7 +746,7 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
             obj->substate2++;
             obj->anim = D_8013CE7C;
             {
-                u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
@@ -809,7 +809,7 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
             *(s16 *)&obj->actionId = 8;
             obj->anim = D_8013CE80;
             {
-                u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
@@ -924,7 +924,7 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
             *(s16 *)&obj->actionId = 6;
             obj->anim = D_8013CE78;
             {
-                u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
@@ -939,7 +939,7 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
         *(s16 *)&obj->actionId = 6;
         obj->anim = D_8013CE78;
         {
-            u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
@@ -980,7 +980,7 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
         *(s16 *)&obj->actionId = 9;
         obj->anim = D_8013CE84;
         {
-            u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
@@ -1036,7 +1036,7 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
             obj->anim = D_8013CE88;
         } while (0);
         {
-            u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;
@@ -1132,7 +1132,7 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
                     obj->anim = D_8013CE74;
                 } while (0);
                 {
-                    u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
+                    u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                     obj->boxHalfW = *box++;
                     obj->boxW = *box++;
@@ -1154,7 +1154,7 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
                 *(s16 *)&obj->actionId = 4;
                 obj->anim = D_8013CE70;
                 {
-                    u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
+                    u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                     obj->boxHalfW = *box++;
                     obj->boxW = *box++;
@@ -1231,7 +1231,7 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
                     obj->anim = D_8013CE74;
                 } while (0);
                 {
-                    u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
+                    u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                     obj->boxHalfW = *box++;
                     obj->boxW = *box++;
@@ -1256,7 +1256,7 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
                     obj->anim = D_8013CE74;
                 } while (0);
                 {
-                    u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
+                    u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                     obj->boxHalfW = *box++;
                     obj->boxW = *box++;
@@ -1276,7 +1276,7 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
             obj->substate2++;
             obj->anim = D_8013CE8C;
             {
-                u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
@@ -1323,7 +1323,7 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
             obj->substate2++;
             obj->anim = D_8013CE90;
             {
-                u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
@@ -1368,7 +1368,7 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
             obj->substate2++;
             obj->anim = D_8013CE94;
             {
-                u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
+                u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
                 obj->boxHalfW = *box++;
                 obj->boxW = *box++;
@@ -1472,7 +1472,7 @@ void x01_EnterScreenEdgeLandSwitch(Obj *obj) {
         }
         obj->anim = D_8013CE60[*(s16 *)&obj->actionId];
         {
-            u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
+            u8 *box = x01_frameHitboxes[((Frame8 *)obj->anim)->unk2];
 
             obj->boxHalfW = *box++;
             obj->boxW = *box++;

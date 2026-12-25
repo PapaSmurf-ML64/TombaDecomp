@@ -1,9 +1,9 @@
 #include "common.h"
-extern SAnimSet D_800FDBD8[];
-extern SAnimSet D_800FDD84[];
-extern SAnimSet D_800FDEC0[];
-extern SAnimSet D_800FDEFC[];
-extern SAnimSet D_800FDF6C[];
+extern SAnimSet info2_npcAnimSetsA[];
+extern SAnimSet info2_npcAnimSetsB[];
+extern SAnimSet info2_npcAnimSetsC[];
+extern SAnimSet info2_npcAnimSetsD[];
+extern SAnimSet info2_npcAnimSetsE[];
 extern u8 D_8009C310;
 extern SAnimSet info2_animSets[];
 typedef struct { u16 unk0; u16 pad[5]; } SU16x12;
@@ -43,7 +43,7 @@ extern u16 *sp_MapViewHeader;
 extern u8 *sp_MapViewClut;
 extern u16 LoadClut(void *clut, s32 x, s32 y);
 extern void info2_MapCopyLayer(s32 layer, u8 *buf);
-extern u8 *D_800FDCB4;
+extern u8 *info2_mapLayerConfig;
 extern u8 sp_ContactFlag, g_PlayerHitFlag;
 extern s16 *g_PlayerAnim;
 extern s16 info2_areaBounds[][4];
@@ -294,7 +294,7 @@ void info2_AnimTickWrap(void) {
     Anim_Tick();
 }
 
-extern SBoxAttr D_800FDE58[];
+extern SBoxAttr info2_objBoxesE[];
 extern volatile u8 D_8009C269;
 
 /* Set the character's bounds and choose its animation and brightness by mode. */
@@ -302,13 +302,13 @@ void info2_CharInitByMode(Obj *obj) {
     u8 state, flags;
     s32 mode;
 
-    obj->boxHalfW = D_800FDE58[obj->subtype].box[0];
-    obj->boxW = D_800FDE58[obj->subtype].box[1];
-    obj->boxHalfH = D_800FDE58[obj->subtype].box[2];
-    obj->boxH = D_800FDE58[obj->subtype].box[3];
-    obj->tpage = D_800FDE58[obj->subtype].tpage;
-    obj->model = sp_TexSlots[D_800FDE58[obj->subtype].idx];
-    obj->anim = D_800FDE58[obj->subtype].anims[0];
+    obj->boxHalfW = info2_objBoxesE[obj->subtype].box[0];
+    obj->boxW = info2_objBoxesE[obj->subtype].box[1];
+    obj->boxHalfH = info2_objBoxesE[obj->subtype].box[2];
+    obj->boxH = info2_objBoxesE[obj->subtype].box[3];
+    obj->tpage = info2_objBoxesE[obj->subtype].tpage;
+    obj->model = sp_TexSlots[info2_objBoxesE[obj->subtype].idx];
+    obj->anim = info2_objBoxesE[obj->subtype].anims[0];
     Anim_ReloadCountdown(obj);
     state = obj->state;
     flags = obj->dispatchList;
@@ -320,7 +320,7 @@ void info2_CharInitByMode(Obj *obj) {
     obj->state = state;
     switch (mode) {
     case 1:
-        obj->anim = D_800FDE58[obj->subtype].anims[7];
+        obj->anim = info2_objBoxesE[obj->subtype].anims[7];
         Anim_ReloadCountdown(obj);
         obj->renderFlags = 1;
         /* Keep the mode-specific stores in order before checking the progress flag. */
@@ -331,7 +331,7 @@ void info2_CharInitByMode(Obj *obj) {
         }
         break;
     case 0:
-        obj->anim = D_800FDE58[obj->subtype].anims[1];
+        obj->anim = info2_objBoxesE[obj->subtype].anims[1];
         Anim_ReloadCountdown(obj);
         obj->brightness = 127;
         break;
@@ -538,7 +538,7 @@ s16 info2_SpawnHelperGroupA(Obj *obj) {
 /* Sets animation unk2E + anim from the object's set. */
 void info2_SetDirAnimB(Obj *obj, s16 anim, s16 frame) {
     s16 i = obj->dirFlags + anim;
-    obj->anim = D_800FDEC0[obj->subtype].anims[i];
+    obj->anim = info2_npcAnimSetsC[obj->subtype].anims[i];
     Anim_Step(obj, frame);
 }
 
@@ -557,7 +557,7 @@ void info2_RunInteractionA(Obj *obj) {
         obj->slopeAngle = obj->dirFlags;
         anim = obj->hitFlag + 7;
         obj->dirFlags = obj->hitFlag - 1;
-        obj->anim = D_800FDEC0[obj->subtype].anims[anim];
+        obj->anim = info2_npcAnimSetsC[obj->subtype].anims[anim];
         Anim_Step(obj, 0);
         obj->onFlaggedCell = 2;
         obj->substate2++;
@@ -612,7 +612,7 @@ void info2_AnimSubStateB(Obj *obj) {
     switch (obj->substate2) {
     case 0: {
         s16 i = obj->dirFlags;
-        obj->anim = D_800FDEC0[obj->subtype].anims[i];
+        obj->anim = info2_npcAnimSetsC[obj->subtype].anims[i];
         Anim_Step(obj, 0);
         obj->substate2++;
     }
@@ -631,7 +631,7 @@ void info2_PatrolVertB(Obj *obj) {
         obj->dirFlags |= 1;
         obj->velY2 = obj->dirFlags & 2 ? 128 : -128;
         anim = obj->dirFlags + 4;
-        obj->anim = D_800FDEC0[obj->subtype].anims[anim];
+        obj->anim = info2_npcAnimSetsC[obj->subtype].anims[anim];
         Anim_Step(obj, 0);
         obj->substate2++;
         /* fall through */
@@ -657,7 +657,7 @@ void info2_PatrolVertB(Obj *obj) {
             obj->dirFlags ^= 2;
             obj->velY2 = -obj->velY2;
             anim = obj->dirFlags + 4;
-            obj->anim = D_800FDEC0[obj->subtype].anims[anim];
+            obj->anim = info2_npcAnimSetsC[obj->subtype].anims[anim];
             Anim_Step(obj, 0);
         }
         break;
@@ -673,7 +673,7 @@ void info2_PatrolHorizB(Obj *obj) {
         obj->dirFlags &= 0xE;
         obj->velX2 = obj->dirFlags & 2 ? -128 : 128;
         anim = obj->dirFlags + 4;
-        obj->anim = D_800FDEC0[obj->subtype].anims[anim];
+        obj->anim = info2_npcAnimSetsC[obj->subtype].anims[anim];
         Anim_Step(obj, 0);
         obj->substate2++;
         /* fall through */
@@ -699,7 +699,7 @@ void info2_PatrolHorizB(Obj *obj) {
             obj->dirFlags ^= 2;
             obj->velX2 = -obj->velX2;
             anim = obj->dirFlags + 4;
-            obj->anim = D_800FDEC0[obj->subtype].anims[anim];
+            obj->anim = info2_npcAnimSetsC[obj->subtype].anims[anim];
             Anim_Step(obj, 0);
         }
         break;
@@ -716,7 +716,7 @@ void info2_PatrolDiagSameB(Obj *obj) {
         obj->velX2 = obj->dirFlags & 2 ? 128 : -128;
         obj->velY2 = obj->dirFlags & 2 ? 128 : -128;
         anim = obj->dirFlags + 4;
-        obj->anim = D_800FDEC0[obj->subtype].anims[anim];
+        obj->anim = info2_npcAnimSetsC[obj->subtype].anims[anim];
         Anim_Step(obj, 0);
         obj->substate2++;
         /* fall through */
@@ -744,7 +744,7 @@ void info2_PatrolDiagSameB(Obj *obj) {
             obj->velX2 = -obj->velX2;
             obj->velY2 = -obj->velY2;
             anim = obj->dirFlags + 4;
-            obj->anim = D_800FDEC0[obj->subtype].anims[anim];
+            obj->anim = info2_npcAnimSetsC[obj->subtype].anims[anim];
             Anim_Step(obj, 0);
         }
         break;
@@ -761,7 +761,7 @@ void info2_PatrolDiagOppB(Obj *obj) {
         obj->velX2 = obj->dirFlags & 2 ? -128 : 128;
         obj->velY2 = obj->dirFlags & 2 ? 128 : -128;
         anim = obj->dirFlags + 4;
-        obj->anim = D_800FDEC0[obj->subtype].anims[anim];
+        obj->anim = info2_npcAnimSetsC[obj->subtype].anims[anim];
         Anim_Step(obj, 0);
         obj->substate2++;
         /* fall through */
@@ -789,7 +789,7 @@ void info2_PatrolDiagOppB(Obj *obj) {
             obj->velX2 = -obj->velX2;
             obj->velY2 = -obj->velY2;
             anim = obj->dirFlags + 4;
-            obj->anim = D_800FDEC0[obj->subtype].anims[anim];
+            obj->anim = info2_npcAnimSetsC[obj->subtype].anims[anim];
             Anim_Step(obj, 0);
         }
         break;
@@ -815,7 +815,7 @@ void info2_CharUpdateB(Obj *obj) {
         case 0:
             switch (obj->substate2) {
             case 0:
-                obj->anim = D_800FDEC0[obj->subtype].anims[(s16)obj->dirFlags];
+                obj->anim = info2_npcAnimSetsC[obj->subtype].anims[(s16)obj->dirFlags];
                 Anim_Step(obj, 0);
                 obj->substate2++;
                 /* fall through */
@@ -910,7 +910,7 @@ void info2_CharTaskF(Obj *obj) {
 /* Sets animation unk2E + anim from the object's set and remembers it. */
 void info2_SetDirAnimRememberA(Obj *obj, s16 anim, s16 frame) {
     u16 i = obj->dirFlags + anim;
-    obj->anim = D_800FDEFC[obj->subtype].anims[(s16)i];
+    obj->anim = info2_npcAnimSetsD[obj->subtype].anims[(s16)i];
     Anim_Step(obj, frame);
     obj->lastAnimIndex = i;
 }

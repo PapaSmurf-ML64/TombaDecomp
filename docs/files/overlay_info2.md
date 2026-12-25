@@ -35,7 +35,7 @@ Shared with other support overlays, see `include/obj.h`:
   map cell", 0x6B brightness, 0x90 parent, 0x94 child, 0xB6 character id,
   0xD2 current animation index.
 - `SAnimSet` (12 bytes): first word is the animation table. Per-character
-  tables: D_800FDBD8, D_800FDD84, D_800FDEC0, D_800FDEFC, D_800FDF6C,
+  tables: info2_npcAnimSetsA, info2_npcAnimSetsB, info2_npcAnimSetsC, info2_npcAnimSetsD, info2_npcAnimSetsE,
   info2_animSets.
 - `SGameState` (g_GameState): 0x02, 0x07, 0x0A (pause/event lock),
   0x978 (= g_PlayerControlMode, mode byte; 3 = keep own y).
@@ -89,17 +89,17 @@ clamps both integer coordinates and negates each active velocity.
 
 | Animation table | Vertical | Horizontal | Diagonal, same signs | Diagonal, opposite signs |
 |---|---|---|---|---|
-| `D_800FDD84` | `info2_PatrolVertA` | `info2_PatrolHorizA` | `info2_PatrolDiagYA` | `info2_PatrolDiagXA` |
-| `D_800FDEC0` | `info2_PatrolVertB` | `info2_PatrolHorizB` | `info2_PatrolDiagSameB` | `info2_PatrolDiagOppB` |
-| `D_800FDEFC` | `info2_PatrolVertC` | `info2_PatrolHorizC` | `info2_PatrolDiagSameC` | `info2_PatrolDiagOppC` |
-| `D_800FDF6C` | `info2_PatrolVertD` | `info2_PatrolHorizD` | `info2_PatrolDiagSameD` | `info2_PatrolDiagOppD` |
+| `info2_npcAnimSetsB` | `info2_PatrolVertA` | `info2_PatrolHorizA` | `info2_PatrolDiagYA` | `info2_PatrolDiagXA` |
+| `info2_npcAnimSetsC` | `info2_PatrolVertB` | `info2_PatrolHorizB` | `info2_PatrolDiagSameB` | `info2_PatrolDiagOppB` |
+| `info2_npcAnimSetsD` | `info2_PatrolVertC` | `info2_PatrolHorizC` | `info2_PatrolDiagSameC` | `info2_PatrolDiagOppC` |
+| `info2_npcAnimSetsE` | `info2_PatrolVertD` | `info2_PatrolHorizD` | `info2_PatrolDiagSameD` | `info2_PatrolDiagOppD` |
 | `info2_animSets` | `info2_PatrolVertE` | `info2_PatrolHorizE` | `info2_PatrolDiagYE` | `info2_PatrolDiagXE` |
 
-The animation index is the direction plus four. `D_800FDEFC` uses
+The animation index is the direction plus four. `info2_npcAnimSetsD` uses
 the full index and the other tables use its signed low halfword.
-`D_800FDD84` and `info2_animSets` skip the animation restart when the
+`info2_npcAnimSetsB` and `info2_animSets` skip the animation restart when the
 index matches `unkD2`. Both store the new index after restarting.
-`D_800FDF6C` also stores the index but always restarts.
+`info2_npcAnimSetsE` also stores the index but always restarts.
 
 ## Map screen task
 
@@ -201,7 +201,7 @@ From the source comments; not yet described in the sections above.
 | `info2_CharInitTableFDE04` | Object init from type table info2_objTypesD (see info2_CharInitTableFDDC4). |
 | `info2_CharInitTableFDE34` | Object init from type table info2_objTypesE (see info2_CharInitTableFDDC4); a non-zero unkC sets unkD to 0x80. |
 | `info2_CharTaskD` | Object task: 0 = init (info2_CharInitTableFDE34), 1 = visibility by selector, animate and draw twice, 2 = advance, 3 = free (Actor_FreeEffect). |
-| `info2_CharInitByMode` | Initialize the object from D_800FDE58 and select its animation and brightness by mode. In mode 1, a progress flag can move the object to state 3. |
+| `info2_CharInitByMode` | Initialize the object from info2_objBoxesE and select its animation and brightness by mode. In mode 1, a progress flag can move the object to state 3. |
 | `info2_CharInitTableFDE70` | Object init: type attributes from the D_800FDE70 entry, animation by the low 7 bits of unkC; bit 7 of unkC skips straight to state 3. |
 | `info2_CharTaskDraw` | Object task: 0 = init (inlined info2_CharInitTableFDE70), 1 = draw, 2 = advance, 3 = free (Actor_FreeEffect). |
 | `info2_SpawnHelperC311` | Spawns the helper object (kind 2/4 the first time, counted in C311; kind 2/5 afterwards, or always once C15B is set). |

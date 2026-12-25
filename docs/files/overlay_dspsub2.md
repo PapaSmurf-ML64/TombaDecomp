@@ -41,7 +41,7 @@ remains separate. Run `python3 tools/sync_overlay_src.py dspsub2` to refresh.
 | dspsub2_DrawFixedSprites | matched | Draw a fixed sprite list at the requested depth. |
 | dspsub2_DrawTexRow | matched | Stage a sprite from one of two texture rows. |
 | dspsub2_DrawPromptWindow | matched | Draw a prompt window with an optional marker and footer. Proposed name: `dspsub2_DrawPromptWindow`. |
-| dspsub2_DrawString | matched | Draw the text string in `D_800F5D48`; codes -7 to -1 are controls (-6 skips three halfwords, -3 is a line break when enabled). Proposed name: `dspsub2_DrawString`. |
+| dspsub2_DrawString | matched | Draw the text string in `dspsub2_cardDrawCtx`; codes -7 to -1 are controls (-6 skips three halfwords, -3 is a line break when enabled). Proposed name: `dspsub2_DrawString`. |
 | dspsub2_DrawLabeledDigits | matched | Draw a two-character label and up to eight decimal digits, suppressing leading zeros. |
 | dspsub2_DrawPlayTime | matched | Draw the elapsed hours and minutes, suppressing leading zeroes in the hour field. Proposed name: `dspsub2_DrawPlayTime`. |
 | dspsub2_DrawTwoDigits | matched | Draw two digits with an optional leading zero. Proposed name: `dspsub2_DrawTwoDigits`. |
@@ -95,7 +95,7 @@ Matching notes (2026-12-15, W1):
 - The message switch calls `dspsub2_DrawPromptWindow` in every case; GCC merges the
   calls. Assigning a message number and calling once turns case 0 into a
   branchless select.
-- `x - (D_800F5D68 - 0x48)` is folded to `(x + 0x48) - D_800F5D68`; a
+- `x - (dspsub2_scrollTopY - 0x48)` is folded to `(x + 0x48) - dspsub2_scrollTopY`; a
   temporary for the scroll offset (an `s16` in the text position code)
   keeps the original order.
 - The poll check is three separate tests (`!= -1`, `>= 0`, `== 0`).
@@ -134,7 +134,7 @@ constant. The template supplies the colon between the hours and minutes.
 
 ## File selection and confirmation
 
-`dspsub2_SaveLoadConfirm` builds the visible list in `D_800F5D6C` and sorts it by
+`dspsub2_SaveLoadConfirm` builds the visible list in `dspsub2_cardBlockIndices` and sorts it by
 save number. Loading skips empty entries. Saving includes them and can
 select the first empty entry when `D_8009BCDF` is 255. The menu moves
 the cursor in 40-pixel steps. Separate prompts confirm an overwrite, a
@@ -153,7 +153,7 @@ nonzero slot. It checks the existing status at offset `0x146` before
 loading the card. A successful load sets this status to 1 and returns
 zero. A timeout clears it and returns −1. Other errors return −2.
 
-`dspsub2_CardScanFiles` fills the 15 summaries for one card in `D_800F6088`.
+`dspsub2_CardScanFiles` fills the 15 summaries for one card in `dspsub2_cardSlotSummaries`.
 For each matching name it reads 128 bytes at file offset 512 and
 copies six fields into the summary. Scalar stores keep GCC from
 grouping the six reads ahead of their writes. A file outside the

@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern void *D_8013EE08[];
+extern void *x01_actorAnimsC[];
 
 /* Start the first event variant with animation 16. */
 void x01_StartFirstEventVariantAnim(Obj *obj) {
@@ -10,7 +10,7 @@ void x01_StartFirstEventVariantAnim(Obj *obj) {
         *(s16 *)&obj->actionId = 16;
         obj->substate2++;
         obj->dirFlags = 1 - obj->dirFlags;
-        obj->anim = D_8013EE08[16];
+        obj->anim = x01_actorAnimsC[16];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -23,7 +23,7 @@ void x01_StartFirstEventVariantAnim(Obj *obj) {
         *(s16 *)&obj->actionId = 8;
         obj->substate2++;
         obj->dirFlags = 1 - obj->dirFlags;
-        obj->anim = D_8013EE08[8];
+        obj->anim = x01_actorAnimsC[8];
         Anim_ReloadCountdown(obj);
         break;
     case 3:
@@ -39,7 +39,7 @@ void x01_StartFirstEventVariantAnim(Obj *obj) {
     case 4:
         *(s16 *)&obj->actionId = 14;
         obj->substate2++;
-        obj->anim = D_8013EE08[14];
+        obj->anim = x01_actorAnimsC[14];
         Anim_ReloadCountdown(obj);
         break;
     case 5:
@@ -55,7 +55,7 @@ void x01_StartFirstEventVariantAnim(Obj *obj) {
     case 6:
         *(s16 *)&obj->actionId = 9;
         obj->substate2++;
-        obj->anim = D_8013EE08[9];
+        obj->anim = x01_actorAnimsC[9];
         Anim_ReloadCountdown(obj);
         break;
     case 7:
@@ -70,7 +70,7 @@ void x01_StartFirstEventVariantAnim(Obj *obj) {
     case 8:
         *(s16 *)&obj->actionId = 12;
         obj->substate2++;
-        obj->anim = D_8013EE08[12];
+        obj->anim = x01_actorAnimsC[12];
         Anim_ReloadCountdown(obj);
         break;
     case 9:
@@ -101,7 +101,7 @@ void x01_StartSecondEventVariantAnim(Obj *obj) {
         *(s16 *)&obj->actionId = 13;
         obj->substate2++;
         obj->dirFlags = 1 - obj->dirFlags;
-        obj->anim = D_8013EE08[13];
+        obj->anim = x01_actorAnimsC[13];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -114,7 +114,7 @@ void x01_StartSecondEventVariantAnim(Obj *obj) {
         *(s16 *)&obj->actionId = 8;
         obj->substate2++;
         obj->dirFlags = 1 - obj->dirFlags;
-        obj->anim = D_8013EE08[8];
+        obj->anim = x01_actorAnimsC[8];
         Anim_ReloadCountdown(obj);
         break;
     case 3:
@@ -130,7 +130,7 @@ void x01_StartSecondEventVariantAnim(Obj *obj) {
     case 4:
         *(s16 *)&obj->actionId = 14;
         obj->substate2++;
-        obj->anim = D_8013EE08[14];
+        obj->anim = x01_actorAnimsC[14];
         Anim_ReloadCountdown(obj);
         break;
     case 5:
@@ -146,7 +146,7 @@ void x01_StartSecondEventVariantAnim(Obj *obj) {
     case 6:
         *(s16 *)&obj->actionId = 9;
         obj->substate2++;
-        obj->anim = D_8013EE08[9];
+        obj->anim = x01_actorAnimsC[9];
         Anim_ReloadCountdown(obj);
         break;
     case 7:
@@ -161,7 +161,7 @@ void x01_StartSecondEventVariantAnim(Obj *obj) {
     case 8:
         *(s16 *)&obj->actionId = 12;
         obj->substate2++;
-        obj->anim = D_8013EE08[12];
+        obj->anim = x01_actorAnimsC[12];
         Anim_ReloadCountdown(obj);
         break;
     case 9:
@@ -196,7 +196,7 @@ void x01_AltAnimFramesTimeEvent(Obj *obj) {
     case 1:
         if (!((sp_FrameCount + sp_LoopIdx) & 3)) {
             *(s16 *)&obj->actionId += 4;
-            obj->anim = D_8013EE08[*(s16 *)&obj->actionId];
+            obj->anim = x01_actorAnimsC[*(s16 *)&obj->actionId];
             obj->substate++;
         }
         break;
@@ -207,12 +207,12 @@ void x01_AltAnimFramesTimeEvent(Obj *obj) {
                 switch (*(s16 *)&obj->actionId) {
                 case 4:
                     *(s16 *)&obj->actionId = 10;
-                    obj->anim = D_8013EE08[10];
+                    obj->anim = x01_actorAnimsC[10];
                     Anim_ReloadCountdown(obj);
                     break;
                 case 5:
                     *(s16 *)&obj->actionId = 11;
-                    obj->anim = D_8013EE08[11];
+                    obj->anim = x01_actorAnimsC[11];
                     Anim_ReloadCountdown(obj);
                     break;
                 case 6:
@@ -221,7 +221,7 @@ void x01_AltAnimFramesTimeEvent(Obj *obj) {
                 }
             } else {
                 *(s16 *)&obj->actionId -= 4;
-                obj->anim = D_8013EE08[*(s16 *)&obj->actionId];
+                obj->anim = x01_actorAnimsC[*(s16 *)&obj->actionId];
                 obj->substate--;
             }
         }

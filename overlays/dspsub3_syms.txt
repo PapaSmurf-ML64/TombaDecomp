@@ -165,3 +165,11 @@ dspsub3_DrawScreen = 0x800ED0B8; // type:func
 
 // Named overlay globals
 dspsub3_pageIconList = 0x800FFA6C;
+dspsub3_defaultFont = 0x800F5AA0;
+dspsub3_eventRowIdx = 0x800FFC10;
+dspsub3_eventRowCount = 0x800FFC14;
+dspsub3_eventSubRowIdx = 0x800FFC18;
+dspsub3_menuItemList = 0x800FFC80;
+dspsub3_selectedItemId = 0x800FFE5C;
+dspsub3_textDrawCtx = 0x800FFE68;
+dspsub3_textDrawClut = 0x800FFE6E;

@@ -708,7 +708,7 @@ void x10_StartContactSeqWaitChild2(Obj *obj) {
     }
 }
 
-extern void *D_80131694[];
+extern void *x10_actorAnims[];
 
 /* Initialize the contact object and run one of its two random sequences. */
 void x10_InitContactObjRunOne(Obj *obj) {
@@ -725,7 +725,7 @@ void x10_InitContactObjRunOne(Obj *obj) {
         *(s16 *)&obj->actionId = 30;
         obj->renderFlags = 0;
         obj->model = sp_TexSlots[2];
-        obj->anim = D_80131694[*(s16 *)&obj->actionId];
+        obj->anim = x10_actorAnims[*(s16 *)&obj->actionId];
         Anim_ReloadCountdown(obj);
         break;
     case 1:

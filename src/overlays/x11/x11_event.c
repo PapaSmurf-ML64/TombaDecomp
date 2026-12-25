@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern SBoxAttr D_80118F0C[];
+extern SBoxAttr x11_objBoxes[];
 #ifdef VERSION_JP
 extern u16 sp_BtnCancel;
 #endif
@@ -35,7 +35,7 @@ void x11_StartInteractRunMsgs6(Obj *obj) {
             *(s16 *)obj->padBC = obj->dirFlags;
             obj->dirFlags = facing & 1;
             pos = *(SPos *)&obj->x;
-            obj->anim = D_80118F0C[obj->subtype].anims[1];
+            obj->anim = x11_objBoxes[obj->subtype].anims[1];
             Anim_ReloadCountdown(obj);
             obj->parent = Text_CreateDefault(2, 6, &pos);
             obj->substate2++;
@@ -57,7 +57,7 @@ void x11_StartInteractRunMsgs6(Obj *obj) {
                 child->depth = 0;
                 child->dirFlags = 0;
             }
-            obj->anim = D_80118F0C[obj->subtype].anims[0];
+            obj->anim = x11_objBoxes[obj->subtype].anims[0];
             Anim_ReloadCountdown(obj);
             obj->substate2 = 2;
         }
@@ -66,7 +66,7 @@ void x11_StartInteractRunMsgs6(Obj *obj) {
         if (D_8009C3EA == 1) {
             pos = *(SPos *)&obj->x;
 #ifndef VERSION_JP
-            obj->anim = D_80118F0C[obj->subtype].anims[2];
+            obj->anim = x11_objBoxes[obj->subtype].anims[2];
             Anim_ReloadCountdown(obj);
 #endif
             obj->parent = Text_CreateDefault(2, 7, &pos);
@@ -115,7 +115,7 @@ void x11_StartInteractRunMsgs6(Obj *obj) {
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
 #ifndef VERSION_JP
-            obj->anim = D_80118F0C[obj->subtype].anims[0];
+            obj->anim = x11_objBoxes[obj->subtype].anims[0];
             Anim_ReloadCountdown(obj);
 #endif
             obj->substate2++;
@@ -185,7 +185,7 @@ void x11_ConsumeEvent65RunMsg(Obj *obj) {
             *(s16 *)obj->padBC = obj->dirFlags;
             obj->dirFlags = obj->onFlaggedCell & 1;
 #ifndef VERSION_JP
-            obj->anim = D_80118F0C[obj->subtype].anims[2];
+            obj->anim = x11_objBoxes[obj->subtype].anims[2];
             Anim_ReloadCountdown(obj);
 #endif
             obj->parent = Text_CreateDefault(2, 10, &pos);
@@ -196,7 +196,7 @@ void x11_ConsumeEvent65RunMsg(Obj *obj) {
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
 #ifndef VERSION_JP
-            obj->anim = D_80118F0C[obj->subtype].anims[0];
+            obj->anim = x11_objBoxes[obj->subtype].anims[0];
             Anim_ReloadCountdown(obj);
 #endif
             obj->substate2++;
@@ -238,7 +238,7 @@ void x11_RunMsgs7820(Obj *obj) {
         *(s16 *)obj->padBC = obj->dirFlags;
         obj->dirFlags = obj->onFlaggedCell & 1;
 #ifndef VERSION_JP
-        obj->anim = D_80118F0C[obj->subtype].anims[2];
+        obj->anim = x11_objBoxes[obj->subtype].anims[2];
         Anim_ReloadCountdown(obj);
 #endif
         obj->parent = Text_CreateDefault(3, 7, &pos);
@@ -283,7 +283,7 @@ void x11_RunMsgs7820(Obj *obj) {
                 child->depth = 0;
                 child->dirFlags = 0;
             }
-            obj->anim = D_80118F0C[obj->subtype].anims[1];
+            obj->anim = x11_objBoxes[obj->subtype].anims[1];
             Anim_ReloadCountdown(obj);
             obj->substate2++;
         }
@@ -296,7 +296,7 @@ void x11_RunMsgs7820(Obj *obj) {
             obj->dirFlags = 1;
             obj->timer = 60;
             *event = 4;
-            obj->anim = D_80118F0C[obj->subtype].anims[0];
+            obj->anim = x11_objBoxes[obj->subtype].anims[0];
             Anim_ReloadCountdown(obj);
             obj->substate2++;
         }
@@ -327,7 +327,7 @@ void x11_RunMsgs7820(Obj *obj) {
     case 6:
         if (--obj->timer == -1) {
             obj->dirFlags = 1;
-            obj->anim = D_80118F0C[obj->subtype].anims[0];
+            obj->anim = x11_objBoxes[obj->subtype].anims[0];
             Anim_ReloadCountdown(obj);
             obj->timer = 32;
             obj->velY = -640;
@@ -384,7 +384,7 @@ void x11_RunInteractMsgs02(Obj *obj) {
             *(s16 *)obj->padBC = obj->dirFlags;
             obj->dirFlags = obj->onFlaggedCell & 1;
 #ifndef VERSION_JP
-            obj->anim = D_80118F0C[obj->subtype].anims[2];
+            obj->anim = x11_objBoxes[obj->subtype].anims[2];
             Anim_ReloadCountdown(obj);
 #endif
             obj->parent = Text_CreateDefault(2, 0, &pos);
@@ -426,7 +426,7 @@ void x11_RunInteractMsgs02(Obj *obj) {
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
 #ifndef VERSION_JP
-            obj->anim = D_80118F0C[obj->subtype].anims[0];
+            obj->anim = x11_objBoxes[obj->subtype].anims[0];
             Anim_ReloadCountdown(obj);
 #endif
             obj->substate2++;
@@ -469,7 +469,7 @@ void x11_RunInteractMsgs12(Obj *obj) {
             *(s16 *)obj->padBC = obj->dirFlags;
             obj->dirFlags = obj->onFlaggedCell & 1;
 #ifndef VERSION_JP
-            obj->anim = D_80118F0C[obj->subtype].anims[2];
+            obj->anim = x11_objBoxes[obj->subtype].anims[2];
             Anim_ReloadCountdown(obj);
 #endif
             obj->parent = Text_CreateDefault(2, 1, &pos);
@@ -492,7 +492,7 @@ void x11_RunInteractMsgs12(Obj *obj) {
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
 #ifndef VERSION_JP
-            obj->anim = D_80118F0C[obj->subtype].anims[0];
+            obj->anim = x11_objBoxes[obj->subtype].anims[0];
             Anim_ReloadCountdown(obj);
 #endif
             obj->substate2++;
@@ -538,7 +538,7 @@ void x11_RunInteractMsg12(Obj *obj) {
             }
             pos = *(SPos *)&obj->x;
 #ifndef VERSION_JP
-            obj->anim = D_80118F0C[obj->subtype].anims[2];
+            obj->anim = x11_objBoxes[obj->subtype].anims[2];
             Anim_ReloadCountdown(obj);
 #endif
             obj->parent = Text_CreateDefault(2, 12, &pos);
@@ -549,7 +549,7 @@ void x11_RunInteractMsg12(Obj *obj) {
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
 #ifndef VERSION_JP
-            obj->anim = D_80118F0C[obj->subtype].anims[0];
+            obj->anim = x11_objBoxes[obj->subtype].anims[0];
             Anim_ReloadCountdown(obj);
 #endif
             obj->substate2++;
@@ -595,7 +595,7 @@ void x11_RunMsgs1315Delay(Obj *obj) {
             }
             pos = *(SPos *)&obj->x;
 #ifndef VERSION_JP
-            obj->anim = D_80118F0C[obj->subtype].anims[2];
+            obj->anim = x11_objBoxes[obj->subtype].anims[2];
             Anim_ReloadCountdown(obj);
 #endif
             obj->parent = Text_CreateDefault(2, 13, &pos);
@@ -629,7 +629,7 @@ void x11_RunMsgs1315Delay(Obj *obj) {
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
 #ifndef VERSION_JP
-            obj->anim = D_80118F0C[obj->subtype].anims[0];
+            obj->anim = x11_objBoxes[obj->subtype].anims[0];
             Anim_ReloadCountdown(obj);
 #endif
             obj->substate2++;
@@ -675,7 +675,7 @@ void x11_RunInteractionMsg15(Obj *obj) {
             }
             pos = *(SPos *)&obj->x;
 #ifndef VERSION_JP
-            obj->anim = D_80118F0C[obj->subtype].anims[2];
+            obj->anim = x11_objBoxes[obj->subtype].anims[2];
             Anim_ReloadCountdown(obj);
 #endif
             obj->parent = Text_CreateDefault(2, 15, &pos);
@@ -686,7 +686,7 @@ void x11_RunInteractionMsg15(Obj *obj) {
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
 #ifndef VERSION_JP
-            obj->anim = D_80118F0C[obj->subtype].anims[0];
+            obj->anim = x11_objBoxes[obj->subtype].anims[0];
             Anim_ReloadCountdown(obj);
 #endif
             obj->substate2++;
@@ -751,7 +751,7 @@ void x11_RunInteractMsg16(Obj *obj) {
             }
             pos = *(SPos *)&obj->x;
 #ifndef VERSION_JP
-            obj->anim = D_80118F0C[obj->subtype].anims[2];
+            obj->anim = x11_objBoxes[obj->subtype].anims[2];
             Anim_ReloadCountdown(obj);
 #endif
             obj->parent = Text_CreateDefault(2, 16, &pos);
@@ -763,7 +763,7 @@ void x11_RunInteractMsg16(Obj *obj) {
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
 #ifndef VERSION_JP
-            obj->anim = D_80118F0C[obj->subtype].anims[0];
+            obj->anim = x11_objBoxes[obj->subtype].anims[0];
             Anim_ReloadCountdown(obj);
 #endif
             obj->substate2++;
@@ -809,7 +809,7 @@ void x11_RunInteractMsg17(Obj *obj) {
             }
             pos = *(SPos *)&obj->x;
 #ifndef VERSION_JP
-            obj->anim = D_80118F0C[obj->subtype].anims[2];
+            obj->anim = x11_objBoxes[obj->subtype].anims[2];
             Anim_ReloadCountdown(obj);
 #endif
             obj->parent = Text_CreateDefault(2, 17, &pos);
@@ -820,7 +820,7 @@ void x11_RunInteractMsg17(Obj *obj) {
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
 #ifndef VERSION_JP
-            obj->anim = D_80118F0C[obj->subtype].anims[0];
+            obj->anim = x11_objBoxes[obj->subtype].anims[0];
             Anim_ReloadCountdown(obj);
 #endif
             obj->substate2++;
@@ -866,7 +866,7 @@ void x11_RunInteractMsg18(Obj *obj) {
             }
             pos = *(SPos *)&obj->x;
 #ifndef VERSION_JP
-            obj->anim = D_80118F0C[obj->subtype].anims[2];
+            obj->anim = x11_objBoxes[obj->subtype].anims[2];
             Anim_ReloadCountdown(obj);
 #endif
             obj->parent = Text_CreateDefault(2, 18, &pos);
@@ -877,7 +877,7 @@ void x11_RunInteractMsg18(Obj *obj) {
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
 #ifndef VERSION_JP
-            obj->anim = D_80118F0C[obj->subtype].anims[0];
+            obj->anim = x11_objBoxes[obj->subtype].anims[0];
             Anim_ReloadCountdown(obj);
 #endif
             obj->substate2++;
@@ -922,7 +922,7 @@ void x11_PlayMsgs45Wait(Obj *obj) {
             }
             pos = *(SPos *)&obj->x;
 #ifndef VERSION_JP
-            obj->anim = D_80118F0C[obj->subtype].anims[2];
+            obj->anim = x11_objBoxes[obj->subtype].anims[2];
             Anim_ReloadCountdown(obj);
 #endif
             obj->parent = Text_CreateDefault(2, 4, &pos);
@@ -941,7 +941,7 @@ void x11_PlayMsgs45Wait(Obj *obj) {
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
 #ifndef VERSION_JP
-            obj->anim = D_80118F0C[obj->subtype].anims[0];
+            obj->anim = x11_objBoxes[obj->subtype].anims[0];
             Anim_ReloadCountdown(obj);
 #endif
             Audio_StartUncachedEntry(0x4F, 0, 0);
@@ -994,7 +994,7 @@ void x11_RunInteractMsg5(Obj *obj) {
             }
             pos = *(SPos *)&obj->x;
 #ifndef VERSION_JP
-            obj->anim = D_80118F0C[obj->subtype].anims[2];
+            obj->anim = x11_objBoxes[obj->subtype].anims[2];
             Anim_ReloadCountdown(obj);
 #endif
             obj->parent = Text_CreateDefault(2, 5, &pos);
@@ -1005,7 +1005,7 @@ void x11_RunInteractMsg5(Obj *obj) {
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
 #ifndef VERSION_JP
-            obj->anim = D_80118F0C[obj->subtype].anims[0];
+            obj->anim = x11_objBoxes[obj->subtype].anims[0];
             Anim_ReloadCountdown(obj);
 #endif
             obj->substate2++;
@@ -1046,7 +1046,7 @@ void x11_StartInteractCountFirstContact(Obj *obj) {
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
-            obj->anim = D_80118F0C[obj->subtype].anims[0];
+            obj->anim = x11_objBoxes[obj->subtype].anims[0];
             Anim_ReloadCountdown(obj);
             *(u16 *)obj->padBC = obj->dirFlags;
             obj->dirFlags = obj->onFlaggedCell & 1;
@@ -1064,7 +1064,7 @@ void x11_StartInteractCountFirstContact(Obj *obj) {
         Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            obj->anim = D_80118F0C[obj->subtype].anims[0];
+            obj->anim = x11_objBoxes[obj->subtype].anims[0];
             Anim_ReloadCountdown(obj);
             g_Player.moveSpeed = 0;
             obj->timer = 4;
@@ -1211,13 +1211,13 @@ void x11_SelectInteractSubtypeProgUpdate(Obj *obj) {
 void x11_InitBoundsAnimSubtypeSpecific(Obj *obj) {
     s32 subtype;
 
-    obj->boxHalfW = D_80118F0C[obj->subtype].box[0];
-    obj->boxW = D_80118F0C[obj->subtype].box[1];
-    obj->boxHalfH = D_80118F0C[obj->subtype].box[2];
-    obj->boxH = D_80118F0C[obj->subtype].box[3];
-    obj->tpage = D_80118F0C[obj->subtype].tpage;
-    obj->model = sp_TexSlots[D_80118F0C[obj->subtype].idx];
-    obj->anim = D_80118F0C[obj->subtype].anims[obj->animSelect];
+    obj->boxHalfW = x11_objBoxes[obj->subtype].box[0];
+    obj->boxW = x11_objBoxes[obj->subtype].box[1];
+    obj->boxHalfH = x11_objBoxes[obj->subtype].box[2];
+    obj->boxH = x11_objBoxes[obj->subtype].box[3];
+    obj->tpage = x11_objBoxes[obj->subtype].tpage;
+    obj->model = sp_TexSlots[x11_objBoxes[obj->subtype].idx];
+    obj->anim = x11_objBoxes[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->renderFlags = 1;
     obj->rot = 0;

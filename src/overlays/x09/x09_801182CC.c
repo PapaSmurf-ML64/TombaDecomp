@@ -16,7 +16,7 @@ void x09_PlayRequestedSfxPairMove(Obj *obj);
 void x09_MoveDownTimedIntervalSelect(Obj *obj);
 void x09_MoveUpTimedIntervalSelect(Obj *obj);
 Obj *x09_SpawnParentLinkedActor(Obj *parent, s32 index);
-extern void *D_8012DD68[];
+extern void *x09_actorAnims[];
 
 extern u8 D_8009C3E6;
 
@@ -57,7 +57,7 @@ void x09_WaitStartFlagSetUp(Obj *obj) {
             box[12] = 0x34;
             box[13] = 0x14;
             box[14] = 0;
-            obj->anim = D_8012DD68[11];
+            obj->anim = x09_actorAnims[11];
         }
         obj->timer = 8;
         obj->substate++;
@@ -75,12 +75,12 @@ void x09_WaitStartFlagSetUp(Obj *obj) {
         if (obj->subtype == 0) {
             obj->subtype = 0;
             obj->variant = 0;
-            obj->anim = D_8012DD68[0];
+            obj->anim = x09_actorAnims[0];
             x09_CopyFourCoordPairsFrame(obj);
         } else {
             obj->subtype = 1;
             obj->variant = 3;
-            obj->anim = D_8012DD68[3];
+            obj->anim = x09_actorAnims[3];
             Anim_ReloadCountdown(obj);
             x09_CopyFourCoordPairsFrame(obj);
             g_GameState.unk8 = 0;
@@ -172,13 +172,13 @@ void x09_SwitchThreePosesLinkedObjs(Obj *obj) {
             if (mode == 1) {
                 obj->substate2 = 1;
                 obj->variant = 4;
-                obj->anim = D_8012DD68[4];
+                obj->anim = x09_actorAnims[4];
                 Anim_ReloadCountdown(obj);
                 x09_CopyFourCoordPairsFrame(obj);
             } else if (mode == 2) {
                 obj->substate2 = 2;
                 obj->variant = 9;
-                obj->anim = D_8012DD68[9];
+                obj->anim = x09_actorAnims[9];
                 Anim_ReloadCountdown(obj);
                 x09_CopyFourCoordPairsFrame(obj);
             }
@@ -188,7 +188,7 @@ void x09_SwitchThreePosesLinkedObjs(Obj *obj) {
                 obj->substate = 1;
                 obj->substate2 = 0;
                 obj->variant = 2;
-                obj->anim = D_8012DD68[2];
+                obj->anim = x09_actorAnims[2];
                 Anim_ReloadCountdown(obj);
                 x09_CopyFourCoordPairsFrame(obj);
             }
@@ -198,7 +198,7 @@ void x09_SwitchThreePosesLinkedObjs(Obj *obj) {
                 obj->substate = 2;
                 obj->substate2 = 0;
                 obj->variant = 3;
-                obj->anim = D_8012DD68[3];
+                obj->anim = x09_actorAnims[3];
                 Anim_ReloadCountdown(obj);
                 x09_CopyFourCoordPairsFrame(obj);
             }
@@ -219,13 +219,13 @@ void x09_SwitchThreePosesLinkedObjs(Obj *obj) {
             } else if (mode == 3) {
                 obj->substate2 = 1;
                 obj->variant = 5;
-                obj->anim = D_8012DD68[5];
+                obj->anim = x09_actorAnims[5];
                 Anim_ReloadCountdown(obj);
                 x09_CopyFourCoordPairsFrame(obj);
             } else if (mode == 2) {
                 obj->substate2 = 2;
                 obj->variant = 6;
-                obj->anim = D_8012DD68[6];
+                obj->anim = x09_actorAnims[6];
                 Anim_ReloadCountdown(obj);
                 x09_CopyFourCoordPairsFrame(obj);
             }
@@ -235,7 +235,7 @@ void x09_SwitchThreePosesLinkedObjs(Obj *obj) {
                 obj->substate = 0;
                 obj->substate2 = 0;
                 obj->variant = 1;
-                obj->anim = D_8012DD68[1];
+                obj->anim = x09_actorAnims[1];
                 Anim_ReloadCountdown(obj);
                 x09_CopyFourCoordPairsFrame(obj);
             }
@@ -245,7 +245,7 @@ void x09_SwitchThreePosesLinkedObjs(Obj *obj) {
                 obj->substate = 2;
                 obj->substate2 = 0;
                 obj->variant = 3;
-                obj->anim = D_8012DD68[3];
+                obj->anim = x09_actorAnims[3];
                 Anim_ReloadCountdown(obj);
                 x09_CopyFourCoordPairsFrame(obj);
             }
@@ -265,13 +265,13 @@ void x09_SwitchThreePosesLinkedObjs(Obj *obj) {
             if (mode == 3) {
                 obj->substate2 = 1;
                 obj->variant = 8;
-                obj->anim = D_8012DD68[8];
+                obj->anim = x09_actorAnims[8];
                 Anim_ReloadCountdown(obj);
                 x09_CopyFourCoordPairsFrame(obj);
             } else if (mode == 1) {
                 obj->substate2 = 2;
                 obj->variant = 7;
-                obj->anim = D_8012DD68[7];
+                obj->anim = x09_actorAnims[7];
                 Anim_ReloadCountdown(obj);
                 x09_CopyFourCoordPairsFrame(obj);
             }
@@ -281,7 +281,7 @@ void x09_SwitchThreePosesLinkedObjs(Obj *obj) {
                 obj->substate = 0;
                 obj->substate2 = 0;
                 obj->variant = 1;
-                obj->anim = D_8012DD68[1];
+                obj->anim = x09_actorAnims[1];
                 Anim_ReloadCountdown(obj);
                 x09_CopyFourCoordPairsFrame(obj);
             }
@@ -291,7 +291,7 @@ void x09_SwitchThreePosesLinkedObjs(Obj *obj) {
                 obj->substate = 1;
                 obj->substate2 = 0;
                 obj->variant = 2;
-                obj->anim = D_8012DD68[2];
+                obj->anim = x09_actorAnims[2];
                 Anim_ReloadCountdown(obj);
                 x09_CopyFourCoordPairsFrame(obj);
             }

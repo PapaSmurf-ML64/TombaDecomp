@@ -6,11 +6,11 @@ typedef struct {
     s16 offset[2][8][2];
 } X02SpawnOffsets;
 
-extern X02SpawnOffsets D_80115344;
+extern X02SpawnOffsets x02_spawnOffsets;
 
 /* Spawn a subtype-one object and offset its position using the frame counter. */
 void x02_SpawnRandomBurstEffect(s32 group, s32 x, s32 y, s32 z) {
-    X02SpawnOffsets table = D_80115344;
+    X02SpawnOffsets table = x02_spawnOffsets;
     Obj *obj = Actor_AllocEffect();
     if (obj != NULL) {
         s16 *offset;
@@ -64,7 +64,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
             register s16 y asm("s2") = g_PlayerY;
             s16 x = px[1];
             s16 z = pz[1];
-            X02SpawnOffsets table = D_80115344;
+            X02SpawnOffsets table = x02_spawnOffsets;
             Obj *child = Actor_AllocEffect();
             if (child != NULL) {
                 s16 *offset;
@@ -95,7 +95,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
             register s16 y asm("s2") = g_PlayerY;
             s16 x = px[1];
             s16 z = pz[1];
-            X02SpawnOffsets table = D_80115344;
+            X02SpawnOffsets table = x02_spawnOffsets;
             Obj *child = Actor_AllocEffect();
             if (child != NULL) {
                 s16 *offset;
@@ -123,7 +123,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
             register s16 y asm("s2") = falling->y.h.i;
             s16 x = px->h.i;
             s16 z = pz->h.i;
-            X02SpawnOffsets table = D_80115344;
+            X02SpawnOffsets table = x02_spawnOffsets;
             Obj *child = Actor_AllocEffect();
             if (child != NULL) {
                 s16 *offset;
@@ -170,7 +170,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
 #endif
             {
                 register s16 z asm("s3") = 300;
-                X02SpawnOffsets table = D_80115344;
+                X02SpawnOffsets table = x02_spawnOffsets;
                 Obj *child = Actor_AllocEffect();
                 if (child != NULL) {
                     s16 *offset;
@@ -195,7 +195,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
 #endif
             {
                 register s16 z asm("s3") = 300;
-                X02SpawnOffsets table = D_80115344;
+                X02SpawnOffsets table = x02_spawnOffsets;
                 Obj *child = Actor_AllocEffect();
                 if (child != NULL) {
                     s16 *offset;
@@ -220,7 +220,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
 #endif
             {
                 register s16 z asm("s3") = 300;
-                X02SpawnOffsets table = D_80115344;
+                X02SpawnOffsets table = x02_spawnOffsets;
                 Obj *child = Actor_AllocEffect();
                 if (child != NULL) {
                     s16 *offset;
@@ -258,7 +258,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
 #endif
             {
                 register s16 z asm("s3") = 300;
-                X02SpawnOffsets table = D_80115344;
+                X02SpawnOffsets table = x02_spawnOffsets;
                 Obj *child = Actor_AllocEffect();
                 if (child != NULL) {
                     s16 *offset;
@@ -283,7 +283,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
 #endif
             {
                 register s16 z asm("s3") = 300;
-                X02SpawnOffsets table = D_80115344;
+                X02SpawnOffsets table = x02_spawnOffsets;
                 Obj *child = Actor_AllocEffect();
                 if (child != NULL) {
                     s16 *offset;
@@ -308,7 +308,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
 #endif
             {
                 register s16 z asm("s3") = 300;
-                X02SpawnOffsets table = D_80115344;
+                X02SpawnOffsets table = x02_spawnOffsets;
                 Obj *child = Actor_AllocEffect();
                 if (child != NULL) {
                     s16 *offset;
@@ -349,7 +349,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
 #endif
             {
                 register s16 z asm("s3") = 300;
-                X02SpawnOffsets table = D_80115344;
+                X02SpawnOffsets table = x02_spawnOffsets;
                 Obj *child = Actor_AllocEffect();
                 if (child != NULL) {
                     s16 *offset;
@@ -374,7 +374,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
 #endif
             {
                 register s16 z asm("s3") = 300;
-                X02SpawnOffsets table = D_80115344;
+                X02SpawnOffsets table = x02_spawnOffsets;
                 Obj *child = Actor_AllocEffect();
                 if (child != NULL) {
                     s16 *offset;
@@ -399,7 +399,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
 #endif
             {
                 register s16 z asm("s3") = 300;
-                X02SpawnOffsets table = D_80115344;
+                X02SpawnOffsets table = x02_spawnOffsets;
                 Obj *child = Actor_AllocEffect();
                 if (child != NULL) {
                     s16 *offset;
@@ -440,7 +440,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
 #endif
             {
                 register s16 z asm("s3") = 300;
-                X02SpawnOffsets table = D_80115344;
+                X02SpawnOffsets table = x02_spawnOffsets;
                 Obj *child = Actor_AllocEffect();
                 if (child != NULL) {
                     s16 *offset;
@@ -465,7 +465,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
 #endif
             {
                 register s16 z asm("s3") = 300;
-                X02SpawnOffsets table = D_80115344;
+                X02SpawnOffsets table = x02_spawnOffsets;
                 Obj *child = Actor_AllocEffect();
                 if (child != NULL) {
                     s16 *offset;
@@ -490,7 +490,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
 #endif
             {
                 register s16 z asm("s3") = 300;
-                X02SpawnOffsets table = D_80115344;
+                X02SpawnOffsets table = x02_spawnOffsets;
                 Obj *child = Actor_AllocEffect();
                 if (child != NULL) {
                     s16 *offset;

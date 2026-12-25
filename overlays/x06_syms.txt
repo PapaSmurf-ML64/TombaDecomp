@@ -495,3 +495,7 @@ x06_TriggerContactReactDecLinked = 0x8011D6F8; // type:func
 x06_RunPlayerUpdateRoutines = 0x8011D858; // type:func
 x06_SubmitVisible = 0x8011DF14; // type:func
 x06_AnimObjSpinArcRelease = 0x8011E068; // type:func
+common_slopeRotTable = 0x80114638;
+common_moveSpeedMin = 0x80114860;
+common_moveSpeedMax = 0x80114862;
+common_moveSpeedCap = 0x80114864;
