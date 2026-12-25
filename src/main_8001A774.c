@@ -1527,7 +1527,7 @@ s32 Stage_RemapArea(void) {
     register u16 stage __asm__("$2");
 
     switch (g_Stage) {
-    case 7:
+    case STAGE_DWARF_FOREST_PURIFIED:
         if (D_8009EBA0 != 6) {
             changed = 1;
         }
@@ -1538,7 +1538,7 @@ s32 Stage_RemapArea(void) {
         D_8009EBA0 = 6;
         *flags = value | 1;
         break;
-    case 1:
+    case STAGE_DWARF_FOREST:
         if (D_8009C62B & 1) {
             if (D_8009EBA0 != 6) {
                 changed = 1;
@@ -1548,7 +1548,7 @@ s32 Stage_RemapArea(void) {
             goto clear;
         }
         break;
-    case 19:
+    case STAGE_HIDDEN_VILLAGE:
         if (g_Area == 2) {
             goto clear;
         }
@@ -1558,7 +1558,7 @@ s32 Stage_RemapArea(void) {
         D_8009EBA0 = 17;
         g_Stage = 2;
         break;
-    case 2:
+    case STAGE_DWARF_VILLAGE:
         if (D_8009EBA0) {
             changed = 1;
         }
@@ -1568,7 +1568,7 @@ s32 Stage_RemapArea(void) {
             g_Stage = 2;
         }
         break;
-    case 3:
+    case STAGE_PHOENIX_MOUNTAIN:
         if (D_8009EBA0) {
             changed = 1;
         }
@@ -1577,7 +1577,7 @@ s32 Stage_RemapArea(void) {
             g_Area += 4;
         }
         break;
-    case 12:
+    case STAGE_HAUNTED_MANSION_PURIFIED:
         if (D_8009EBA0 != 8) {
             changed = 1;
         }
@@ -1588,7 +1588,7 @@ s32 Stage_RemapArea(void) {
         D_8009EBA0 = 8;
         *flags = value | 8;
         break;
-    case 4:
+    case STAGE_HAUNTED_MANSION:
         if (D_8009C62B & 8) {
             if (D_8009EBA0 != 8) {
                 changed = 1;
@@ -1596,24 +1596,24 @@ s32 Stage_RemapArea(void) {
             D_8009EBA0 = 8;
             break;
         }
-    case 0:
-    case 6:
-    case 8:
-    case 9:
-    case 11:
-    case 13:
-    case 14:
-    case 15:
-    case 16:
-    case 17:
-    case 18:
+    case STAGE_VILLAGE_OF_ALL_BEGINNINGS:
+    case STAGE_DIRT_MOTOCROSS:
+    case STAGE_MANSION_EXTERIOR:
+    case STAGE_MUSHROOM_FOREST:
+    case STAGE_LUMBERJACK_FACTORY:
+    case STAGE_CHARITY_SQUARE:
+    case STAGE_EVIL_PIG_LAIR:
+    case STAGE_UNUSED_15:
+    case STAGE_CLOCK_TOWER:
+    case STAGE_IRON_CASTLE:
+    case STAGE_Y_CROSSING:
 clear:
         if (D_8009EBA0) {
             changed = 1;
         }
         D_8009EBA0 = 0;
         break;
-    case 5:
+    case STAGE_BACCUS_VILLAGE:
         if (D_8009EBA0) {
             changed = 1;
         }
@@ -1622,7 +1622,7 @@ clear:
             g_Area += 2;
         }
         break;
-    case 10:
+    case STAGE_DEEP_JUNGLE:
         if (D_8009EBA0) {
             changed = 1;
         }
@@ -2397,16 +2397,16 @@ void ActorPool_Dispatch(void) {
     for (D_1F800198 = 0; D_1F800198 < 200; D_1F800198++) {
         if (obj[0]) {
             switch (type[0x1A] & 0x7F) {
-            case 2:
+            case ACTOR_CLASS_ENEMY:
                 D_800772BC[*type](obj);
                 break;
-            case 3:
+            case ACTOR_CLASS_EFFECT:
                 D_8007C6B0[*type](obj);
                 break;
-            case 4:
+            case ACTOR_CLASS_PROP:
                 D_8007D30C[*type](obj);
                 break;
-            case 5:
+            case ACTOR_CLASS_ITEM:
                 D_8007E8A8[*type](obj);
                 break;
             }

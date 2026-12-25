@@ -219,7 +219,7 @@ void common_InitSubtypeContactResp(Obj *o) {
         o->state++;
         break;
     case 3:
-        Actor_FreeType4(o);
+        Actor_FreeProp(o);
         break;
     }
 }

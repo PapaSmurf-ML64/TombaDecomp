@@ -8,7 +8,7 @@ void common_TurnToFacingAndCheckGrab(Obj *);
 void common_SlowAtFourRatesClamp(Obj *);
 
 /* Update the linked object and spawn type 1 subtype 5 at the end of the animation. */
-void x01_SpawnType1(Obj *obj) {
+void x01_SpawnLinkedEffectSub5(Obj *obj) {
     Obj *linked;
     Obj *child;
 

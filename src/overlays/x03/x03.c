@@ -565,7 +565,7 @@ void x03_ScorePopupUpdate(ScoreDisplay *o) {
         o->obj.state++;
         break;
     case 3:
-        Actor_FreeType3(o);
+        Actor_FreeEffect(o);
         break;
     }
 }
@@ -586,7 +586,7 @@ void x03_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     if (i < 0) {
         return;
     }
-    o = Actor_AllocType3();
+    o = Actor_AllocEffect();
     if (!o) {
         return;
     }
@@ -695,7 +695,7 @@ void x03_SelectSpriteAnimSubtypeProg(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }

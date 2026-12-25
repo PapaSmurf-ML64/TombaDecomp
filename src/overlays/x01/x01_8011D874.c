@@ -479,7 +479,7 @@ void x01_SetSubtypeAnimCollBounds(u8 *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4((Obj *)obj);
+        Actor_FreeProp((Obj *)obj);
         break;
     }
 }
@@ -681,11 +681,11 @@ void x01_MovePlayerTargetSpinSpawn(Obj *obj) {
             obj->anim = D_8013DA84;
             Anim_ReloadCountdown(obj);
             obj->timer = 80;
-            other = Actor_AllocType2();
+            other = Actor_AllocEnemy();
             if (other) {
                 other->active = 1;
                 other->subtype = 1;
-                other->type = 34;
+                other->type = OBJ_ENEMY_X01_PLATFORM_VARIANT;
                 other->x.h.i = obj->x.h.i;
                 other->y.h.i = obj->y.h.i + 32;
                 *(s16 *)((u8 *)other + 0x1A) = obj->z.h.i;
@@ -788,7 +788,7 @@ void x01_InitSubtypeSpriteRunRelease(Obj *obj) {
         break;
     case 3:
         D_8009C25F = 0;
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -825,7 +825,7 @@ void x01_SpawnBurstObjPosBlink(Obj *obj) {
             obj->substate++;
             Obj_DispatchIfVisible(obj);
             x01_SpawnUp32ObjsIn(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i);
-            Effect_SpawnType32(2, obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i);
+            Effect_SpawnBurstEmitter(2, obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i);
             position[0].h.i = obj->xRef->h.i;
             position[1].h.i = obj->y.h.i;
             position[2].h.i = obj->xRef2->h.i;
@@ -849,7 +849,7 @@ void x01_SpawnBurstObjPosBlink(Obj *obj) {
         }
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -903,7 +903,7 @@ void x01_InitInteractUpdateProgPermits(u8 *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4((Obj *)obj);
+        Actor_FreeProp((Obj *)obj);
         break;
     }
 }
@@ -967,9 +967,9 @@ void x01_UpdateModelOnContactMove(Obj *obj) {
                     /* Publish the event flag before fetching the model offset. */
                     D_8009C3EC = 1;
                     *(u8 **)((u8 *)obj + 0xA0) = ((volatile s32 *)sp_ModelFile)[13] + (u8 *)D_1F8002F8[15];
-                    effect = Actor_AllocType3();
+                    effect = Actor_AllocEffect();
                     if (effect) {
-                        effect->type = 0x3D;
+                        effect->type = OBJ_EFFECT_X01_ALT_ROT_SPRITE;
                         effect->active = 1;
                         effect->subtype = 0;
                         effect->timer = 24;
@@ -1025,7 +1025,7 @@ void x01_UpdateModelOnContactMove(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -1304,7 +1304,7 @@ void x01_InitTransObjDrawTwo(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -1478,19 +1478,19 @@ void x01_DrawPosScrollRelCam(Obj *obj) {
 
 extern Obj *D_8009E454;
 extern u8 D_8009C11A, D_8009C426;
-void x01_SpawnType17(u8 subtype, s32 x, s32 y, s32 z);
-void x01_SpawnType16(s32 x, s32 y, s32 z);
+void x01_SpawnTwoSubtypeActor(u8 subtype, s32 x, s32 y, s32 z);
+void x01_SpawnStageModelActor(s32 x, s32 y, s32 z);
 
 /* Spawn the area objects and update progress flags. */
 void x01_SpawnAreaObjsUpdateProg(Obj *obj) {
     D_8009E454 = NULL;
     if (D_8009C213 == 3) {
-        x01_SpawnType17(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+        x01_SpawnTwoSubtypeActor(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
     }
     if (D_8009C11A != 0xFF) {
         if (D_8009BCEC & 0x100) {
             if (g_Area == 3 || g_Area == 1) {
-                x01_SpawnType16(obj->x.h.i, obj->y.h.i, obj->z.h.i);
+                x01_SpawnStageModelActor(obj->x.h.i, obj->y.h.i, obj->z.h.i);
             }
         }
     } else if (D_8009BCEC & 0x100) {

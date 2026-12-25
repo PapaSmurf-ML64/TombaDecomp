@@ -387,14 +387,14 @@ void Obj_NopStub3(void) {
 }
 #endif
 
-/* If D_8009BCBC == 0, allocate an entry via Actor_AllocType3 and init it as type 0xD with param a0 at +0xC. */
-void Obj_SpawnType0D(u8 a0) {
+/* If D_8009BCBC == 0, allocate an entry via Actor_AllocEffect and init it as type 0xD with param a0 at +0xC. */
+void Effect_SpawnOverlaySprite(u8 a0) {
     u8 *e;
     if (D_8009BCBC == 0) {
-        e = Actor_AllocType3();
+        e = Actor_AllocEffect();
         if (e != NULL) {
             e[0] = 1;
-            e[2] = 0xD;
+            e[2] = OBJ_EFFECT_OVERLAY_SPRITE;
             e[0xC] = a0;
         }
     }
@@ -402,11 +402,11 @@ void Obj_SpawnType0D(u8 a0) {
 
 #ifndef VERSION_JP
 /* Spawns a type-0xD child object of `src` (one depth layer in front), copying its position and variant. */
-void Obj_SpawnType0DChild(u8 *src) {
-    u8 *o = Actor_AllocType3();
+void Effect_SpawnOverlaySpriteChild(u8 *src) {
+    u8 *o = Actor_AllocEffect();
     if (o != NULL) {
         o[0] = 1;
-        o[2] = 0xD;
+        o[2] = OBJ_EFFECT_OVERLAY_SPRITE;
         o[3] = 1;
         o[0xC] = src[2];
         o[0xF] = src[0xF] - 1;
@@ -425,7 +425,7 @@ extern void **D_8007C838[];
 /* Update a type-0x0D sprite relative to its parent or the camera.
    Unhandled placements retain the incoming offset registers. Scalar writes
    through byte offsets preserve the order of model and camera reads. */
-void Obj_UpdateType0D(Obj *obj, s32 dx, s32 dy)
+void Effect_UpdateOverlaySprite(Obj *obj, s32 dx, s32 dy)
 {
     s32 state = obj->state;
     Obj *parent;
@@ -571,7 +571,7 @@ void Obj_UpdateType0D(Obj *obj, s32 dx, s32 dy)
         obj->state++;
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -637,7 +637,7 @@ void Obj_AnimateSubtypeNearPlayer(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }

@@ -9,14 +9,14 @@ typedef struct {
 extern X02SpawnOffsets D_80115344;
 
 /* Spawn a subtype-one object and offset its position using the frame counter. */
-void x02_SpawnType31(s32 group, s32 x, s32 y, s32 z) {
+void x02_SpawnRandomBurstEffect(s32 group, s32 x, s32 y, s32 z) {
     X02SpawnOffsets table = D_80115344;
-    Obj *obj = Actor_AllocType3();
+    Obj *obj = Actor_AllocEffect();
     if (obj != NULL) {
         s16 *offset;
         Fix32 *xPos;
         obj->active = 1;
-        obj->type = 0x31;
+        obj->type = OBJ_EFFECT_RANDOM_BURST;
         obj->subtype = 1;
         xPos = obj->xRef;
         obj->x.h.i = x;
@@ -65,12 +65,12 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
             s16 x = px[1];
             s16 z = pz[1];
             X02SpawnOffsets table = D_80115344;
-            Obj *child = Actor_AllocType3();
+            Obj *child = Actor_AllocEffect();
             if (child != NULL) {
                 s16 *offset;
                 Fix32 *xPos;
                 child->active = 1;
-                child->type = 0x31;
+                child->type = OBJ_EFFECT_RANDOM_BURST;
                 child->subtype = 1;
                 xPos = child->xRef;
                 child->x.h.i = x;
@@ -96,12 +96,12 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
             s16 x = px[1];
             s16 z = pz[1];
             X02SpawnOffsets table = D_80115344;
-            Obj *child = Actor_AllocType3();
+            Obj *child = Actor_AllocEffect();
             if (child != NULL) {
                 s16 *offset;
                 Fix32 *xPos;
                 child->active = 1;
-                child->type = 0x31;
+                child->type = OBJ_EFFECT_RANDOM_BURST;
                 child->subtype = 1;
                 xPos = child->xRef;
                 child->x.h.i = x;
@@ -124,12 +124,12 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
             s16 x = px->h.i;
             s16 z = pz->h.i;
             X02SpawnOffsets table = D_80115344;
-            Obj *child = Actor_AllocType3();
+            Obj *child = Actor_AllocEffect();
             if (child != NULL) {
                 s16 *offset;
                 Fix32 *xPos;
                 child->active = 1;
-                child->type = 0x31;
+                child->type = OBJ_EFFECT_RANDOM_BURST;
                 child->subtype = 1;
                 xPos = child->xRef;
                 child->x.h.i = x;
@@ -171,12 +171,12 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
             {
                 register s16 z asm("s3") = 300;
                 X02SpawnOffsets table = D_80115344;
-                Obj *child = Actor_AllocType3();
+                Obj *child = Actor_AllocEffect();
                 if (child != NULL) {
                     s16 *offset;
                     Fix32 *xPos;
                     child->active = 1;
-                    child->type = 0x31;
+                    child->type = OBJ_EFFECT_RANDOM_BURST;
                     child->subtype = 1;
                     xPos = child->xRef;
                     child->x.h.i = x;
@@ -196,12 +196,12 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
             {
                 register s16 z asm("s3") = 300;
                 X02SpawnOffsets table = D_80115344;
-                Obj *child = Actor_AllocType3();
+                Obj *child = Actor_AllocEffect();
                 if (child != NULL) {
                     s16 *offset;
                     Fix32 *xPos;
                     child->active = 1;
-                    child->type = 0x31;
+                    child->type = OBJ_EFFECT_RANDOM_BURST;
                     child->subtype = 1;
                     xPos = child->xRef;
                     child->x.h.i = x;
@@ -221,12 +221,12 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
             {
                 register s16 z asm("s3") = 300;
                 X02SpawnOffsets table = D_80115344;
-                Obj *child = Actor_AllocType3();
+                Obj *child = Actor_AllocEffect();
                 if (child != NULL) {
                     s16 *offset;
                     Fix32 *xPos;
                     child->active = 1;
-                    child->type = 0x31;
+                    child->type = OBJ_EFFECT_RANDOM_BURST;
                     child->subtype = 1;
                     xPos = child->xRef;
                     child->x.h.i = x;
@@ -259,12 +259,12 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
             {
                 register s16 z asm("s3") = 300;
                 X02SpawnOffsets table = D_80115344;
-                Obj *child = Actor_AllocType3();
+                Obj *child = Actor_AllocEffect();
                 if (child != NULL) {
                     s16 *offset;
                     Fix32 *xPos;
                     child->active = 1;
-                    child->type = 0x31;
+                    child->type = OBJ_EFFECT_RANDOM_BURST;
                     child->subtype = 1;
                     xPos = child->xRef;
                     child->x.h.i = x;
@@ -284,12 +284,12 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
             {
                 register s16 z asm("s3") = 300;
                 X02SpawnOffsets table = D_80115344;
-                Obj *child = Actor_AllocType3();
+                Obj *child = Actor_AllocEffect();
                 if (child != NULL) {
                     s16 *offset;
                     Fix32 *xPos;
                     child->active = 1;
-                    child->type = 0x31;
+                    child->type = OBJ_EFFECT_RANDOM_BURST;
                     child->subtype = 1;
                     xPos = child->xRef;
                     child->x.h.i = x;
@@ -309,12 +309,12 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
             {
                 register s16 z asm("s3") = 300;
                 X02SpawnOffsets table = D_80115344;
-                Obj *child = Actor_AllocType3();
+                Obj *child = Actor_AllocEffect();
                 if (child != NULL) {
                     s16 *offset;
                     Fix32 *xPos;
                     child->active = 1;
-                    child->type = 0x31;
+                    child->type = OBJ_EFFECT_RANDOM_BURST;
                     child->subtype = 1;
                     xPos = child->xRef;
                     child->x.h.i = x;
@@ -350,12 +350,12 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
             {
                 register s16 z asm("s3") = 300;
                 X02SpawnOffsets table = D_80115344;
-                Obj *child = Actor_AllocType3();
+                Obj *child = Actor_AllocEffect();
                 if (child != NULL) {
                     s16 *offset;
                     Fix32 *xPos;
                     child->active = 1;
-                    child->type = 0x31;
+                    child->type = OBJ_EFFECT_RANDOM_BURST;
                     child->subtype = 1;
                     xPos = child->xRef;
                     child->x.h.i = x;
@@ -375,12 +375,12 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
             {
                 register s16 z asm("s3") = 300;
                 X02SpawnOffsets table = D_80115344;
-                Obj *child = Actor_AllocType3();
+                Obj *child = Actor_AllocEffect();
                 if (child != NULL) {
                     s16 *offset;
                     Fix32 *xPos;
                     child->active = 1;
-                    child->type = 0x31;
+                    child->type = OBJ_EFFECT_RANDOM_BURST;
                     child->subtype = 1;
                     xPos = child->xRef;
                     child->x.h.i = x;
@@ -400,12 +400,12 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
             {
                 register s16 z asm("s3") = 300;
                 X02SpawnOffsets table = D_80115344;
-                Obj *child = Actor_AllocType3();
+                Obj *child = Actor_AllocEffect();
                 if (child != NULL) {
                     s16 *offset;
                     Fix32 *xPos;
                     child->active = 1;
-                    child->type = 0x31;
+                    child->type = OBJ_EFFECT_RANDOM_BURST;
                     child->subtype = 1;
                     xPos = child->xRef;
                     child->x.h.i = x;
@@ -441,12 +441,12 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
             {
                 register s16 z asm("s3") = 300;
                 X02SpawnOffsets table = D_80115344;
-                Obj *child = Actor_AllocType3();
+                Obj *child = Actor_AllocEffect();
                 if (child != NULL) {
                     s16 *offset;
                     Fix32 *xPos;
                     child->active = 1;
-                    child->type = 0x31;
+                    child->type = OBJ_EFFECT_RANDOM_BURST;
                     child->subtype = 1;
                     xPos = child->xRef;
                     child->x.h.i = x;
@@ -466,12 +466,12 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
             {
                 register s16 z asm("s3") = 300;
                 X02SpawnOffsets table = D_80115344;
-                Obj *child = Actor_AllocType3();
+                Obj *child = Actor_AllocEffect();
                 if (child != NULL) {
                     s16 *offset;
                     Fix32 *xPos;
                     child->active = 1;
-                    child->type = 0x31;
+                    child->type = OBJ_EFFECT_RANDOM_BURST;
                     child->subtype = 1;
                     xPos = child->xRef;
                     child->x.h.i = x;
@@ -491,12 +491,12 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
             {
                 register s16 z asm("s3") = 300;
                 X02SpawnOffsets table = D_80115344;
-                Obj *child = Actor_AllocType3();
+                Obj *child = Actor_AllocEffect();
                 if (child != NULL) {
                     s16 *offset;
                     Fix32 *xPos;
                     child->active = 1;
-                    child->type = 0x31;
+                    child->type = OBJ_EFFECT_RANDOM_BURST;
                     child->subtype = 1;
                     xPos = child->xRef;
                     child->x.h.i = x;

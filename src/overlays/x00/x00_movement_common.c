@@ -1123,7 +1123,7 @@ void common_ActorLifecyclePause45(Obj *o) {
 }
 
 /* Spawn a type-0xA object at the player position (D_800A53A8..B0). */
-void common_SpawnType0AAtPlayer(s32 a0, s32 a1, s32 a2) {
+void common_SpawnLaunchBounceItemAtPlayer(s32 a0, s32 a1, s32 a2) {
     Obj *p;
     if ((p = PoolEC_Alloc()) != NULL) {
         p->active = 1;
@@ -1965,7 +1965,7 @@ void common_SelectStageGfxDispatch(Obj *o) {
         D_80115118[o->subtype](o);
         break;
     case 3:
-        Actor_FreeType2(o);
+        Actor_FreeEnemy(o);
         break;
     }
 }
@@ -2439,7 +2439,7 @@ void common_InitSubtypeBoundsDispatch(Obj *o) {
             common_TimerSpawnStageEffect(o);
         break;
     case 3:
-        Actor_FreeType2(o);
+        Actor_FreeEnemy(o);
         break;
     }
 }
@@ -2457,11 +2457,11 @@ void common_Stage1DispatchHook(void) {
 }
 
 /* Spawn a type-0x1F object at (x, y, z) with parent a0. */
-void common_SpawnType1FWithParent(a0, id, x, y, z) s32 a0; u8 id; s32 x; s32 y; s16 z; {
-    Obj *p = Actor_AllocType2();
+void common_SpawnFallingBlinkWithParent(a0, id, x, y, z) s32 a0; u8 id; s32 x; s32 y; s16 z; {
+    Obj *p = Actor_AllocEnemy();
     if (p != NULL) {
         p->active = 1;
-        p->type = 0x1F;
+        p->type = OBJ_ENEMY_COMMON_STAGE1_HOOK;
         p->subtype = id;
         p->xRef->w = x << 16;
         p->y.w = y << 16;
@@ -2472,10 +2472,10 @@ void common_SpawnType1FWithParent(a0, id, x, y, z) s32 a0; u8 id; s32 x; s32 y; 
 
 /* Spawn a type-0x1F object at (x, y, z) and count it in D_8009BCC1. */
 void common_SpawnType1FCounted(a0, id, x, y, z) s32 a0; u8 id; s32 x; s32 y; s16 z; {
-    Obj *p = Actor_AllocType2();
+    Obj *p = Actor_AllocEnemy();
     if (p != NULL) {
         p->active = 1;
-        p->type = 0x1F;
+        p->type = OBJ_ENEMY_COMMON_STAGE1_HOOK;
         p->subtype = id;
         p->xRef->w = x << 16;
         p->y.w = y << 16;

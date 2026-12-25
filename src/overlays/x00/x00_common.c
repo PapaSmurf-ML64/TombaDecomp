@@ -92,7 +92,7 @@ void common_ObjLifecycle10(Obj *o) {
         o->state++;
         break;
     case 3:
-        Actor_FreeType4(o);
+        Actor_FreeProp(o);
         break;
     }
 }
@@ -144,7 +144,7 @@ void common_VariantBoundsLifecycle(Obj *o) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(o);
+        Actor_FreeProp(o);
         break;
     }
 }
@@ -169,7 +169,7 @@ void common_ResetHudAndMotion(Obj *o) {
 /* Probably: init a 10-frame state; heading 0x10 or 0xF0 depending on facing bit. */
 void common_ClearHudActionState(Obj *o) {
 #ifdef VERSION_JP
-    Actor_FreeType4(o);
+    Actor_FreeProp(o);
 #else
     s32 a = 0x10;
     o->timer = 10;
@@ -580,10 +580,10 @@ s16 common_SpawnPresetEffect(void) {
         if (D_1F800238 < 6) {
             return 0;
         }
-        p = Actor_AllocType3();
+        p = Actor_AllocEffect();
         if (p) {
             p->active = 1;
-            p->type = 78;
+            p->type = OBJ_EFFECT_PLAYER_AURA;
             /* Load the X pointer first and preserve the order of the three coordinate stores. */
             x = *(Fix32 *volatile *)&p->xRef;
             p->subtype = D_8009BCF8 - 1;
@@ -601,14 +601,14 @@ s16 common_SpawnPresetEffect(void) {
 }
 
 /* Probably: spawn a type-0x31 effect at (x, y, z) with a random offset from D_80114530 (bank chosen by flag bit 0). */
-void common_SpawnType31RandomOffset(s32 flag, s16 x, s16 y, s16 z) {
+void common_SpawnRandomBurstOffset(s32 flag, s16 x, s16 y, s16 z) {
     Obj *p;
     s16 *d;
     if (common_SpawnPresetEffect() == 0 && D_1F800238 >= 6) {
-        p = Actor_AllocType3();
+        p = Actor_AllocEffect();
         if (p != NULL) {
             p->active = 1;
-            p->type = 0x31;
+            p->type = OBJ_EFFECT_RANDOM_BURST;
             p->subtype = 1;
             p->x.h.i = x;
             p->y.h.i = y;
@@ -1397,14 +1397,14 @@ void common_NudgeDownProbeGround(Obj *o) {
 }
 
 void Player_SpawnShadowEffect(void);
-void Obj_SpawnType13Child(Obj *, s16, s32);
+void Effect_SpawnSubtypeDispatchChild(Obj *, s16, s32);
 void x00_SetAreaSpecificPrioritySpawn(Obj *);
 void x01_SpawnAreaObjsUpdateProg(Obj *);
 void x03_SelectObjsStartingStateArea(Obj *);
 void x04_SetStartingStateSpawnEffect(Obj *);
 void x09_ClearEventFlagTriggerPositional(Obj *);
 void x00_SetTimerAreaProgConds(Obj *);
-void x09_SpawnType26(void);
+void x09_SpawnAnimReleaseEffect(void);
 extern u8 **D_801144E0[];
 
 typedef struct {
@@ -1555,7 +1555,7 @@ void common_PlayerAreaInit(Obj *o) {
         o->timer = entry[1];
         {
             /* Retail emits a fresh move from s1 for each mode comparison block;
-               otherwise GCC 2.7.2 CSEs the first s16 sign-extend across Obj_SpawnType13Child. */
+               otherwise GCC 2.7.2 CSEs the first s16 sign-extend across Effect_SpawnSubtypeDispatchChild. */
             register s16 m asm("v1") = mode;
             if (m == 0x63) {
                 o->state = 5;
@@ -1573,7 +1573,7 @@ void common_PlayerAreaInit(Obj *o) {
             }
         }
         if (o->dirFlags & 0x80) {
-            Obj_SpawnType13Child(o, 0, 0);
+            Effect_SpawnSubtypeDispatchChild(o, 0, 0);
         }
         if (o->dirFlags & 0x40) {
             o->unk22 = 60;
@@ -1610,7 +1610,7 @@ void common_PlayerAreaInit(Obj *o) {
             g_GameState.unk2 = 1;
             break;
         case 3:
-            x09_SpawnType26();
+            x09_SpawnAnimReleaseEffect();
             ((ObjPosSave *)o)->unkEE = o->xRef->h.i;
             ((ObjPosSave *)o)->unkF2 = o->y.h.i;
             {
@@ -2548,10 +2548,10 @@ void common_PlayerRunAndWallUpdate(Obj *o) {
             s16 *d;
 
             if (common_SpawnPresetEffect() == 0 && D_1F800238 >= 6) {
-                p = Actor_AllocType3();
+                p = Actor_AllocEffect();
                 if (p != NULL) {
                     p->active = 1;
-                    p->type = 0x31;
+                    p->type = OBJ_EFFECT_RANDOM_BURST;
                     p->subtype = 1;
                     p->x.h.i = x;
                     p->y.h.i = y;
@@ -2570,10 +2570,10 @@ void common_PlayerRunAndWallUpdate(Obj *o) {
             s16 *d;
 
             if (common_SpawnPresetEffect() == 0 && D_1F800238 >= 6) {
-                p = Actor_AllocType3();
+                p = Actor_AllocEffect();
                 if (p != NULL) {
                     p->active = 1;
-                    p->type = 0x31;
+                    p->type = OBJ_EFFECT_RANDOM_BURST;
                     p->subtype = 1;
                     p->x.h.i = x;
                     p->y.h.i = y;
@@ -2659,10 +2659,10 @@ void common_StartAnim4WithTrail(Obj *o) {
         s16 *d;
 
         if (common_SpawnPresetEffect() == 0 && D_1F800238 >= 6) {
-            p = Actor_AllocType3();
+            p = Actor_AllocEffect();
             if (p != NULL) {
                 p->active = 1;
-                p->type = 0x31;
+                p->type = OBJ_EFFECT_RANDOM_BURST;
                 p->subtype = 1;
                 p->x.h.i = x;
                 p->y.h.i = y;
@@ -2868,10 +2868,10 @@ void common_PlayerAirborneUpdateA(Obj *o) {
             s16 *d;
 
             if (common_SpawnPresetEffect() == 0 && D_1F800238 >= 6) {
-                p = Actor_AllocType3();
+                p = Actor_AllocEffect();
                 if (p != NULL) {
                     p->active = 1;
-                    p->type = 0x31;
+                    p->type = OBJ_EFFECT_RANDOM_BURST;
                     p->subtype = 1;
                     p->x.h.i = x;
                     p->y.h.i = y;
@@ -8189,7 +8189,7 @@ void common_PlayerKnockbackAirSpin(Obj *o) {
     }
 }
 
-void Effect_SpawnType4EWithMode(s32, s32, s32);
+void Effect_SpawnPlayerAuraWithMode(s32, s32, s32);
 void common_PlayerKnockbackAirSpin(Obj *);
 
 /* Apply knockback, choose the damage animation and transition to landing. */
@@ -8353,7 +8353,7 @@ void common_PlayerDamageKnockback(Obj *o) {
                 Anim_Step(o, 0);
                 *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
             }
-            Effect_SpawnType4EWithMode(9, 0, 0);
+            Effect_SpawnPlayerAuraWithMode(9, 0, 0);
             break;
         case 3:
             *(u16 *)(h + 0x2C) = 80;
@@ -9800,13 +9800,13 @@ void common_PlayerApplyPendingEvent(Obj *o) {
         case 10:
             D_8009BCA8 = 0;
             if (*(u32 *)&g_Stage == 0x30001 && D_8009C1BD < 3)
-                Obj_SpawnType20WithProgress(1, o->x.h.i, o->y.h.i, o->z.h.i);
+                Prop_SpawnSubtypeOverlayWithProg(1, o->x.h.i, o->y.h.i, o->z.h.i);
             break;
         case 18:
             D_8009BCA8 = 0;
             if (*(u32 *)&g_Stage == 1 && D_8009C1BD < 2 &&
                 (u32)((u16)o->xRef->h.i - 1867) < 240) {
-                Obj_SpawnType20WithProgress(2, o->x.h.i, o->y.h.i, o->z.h.i);
+                Prop_SpawnSubtypeOverlayWithProg(2, o->x.h.i, o->y.h.i, o->z.h.i);
                 goto freeze;
             }
             break;
@@ -9918,7 +9918,7 @@ void common_PlayerApplyPendingEvent(Obj *o) {
         case 12:
             D_8009BCA8 = 0;
             if (*(u32 *)&g_Stage == 9 && D_8009C134 != 255)
-                Obj_SpawnType20WithProgress(0, o->x.h.i, o->y.h.i, o->z.h.i);
+                Prop_SpawnSubtypeOverlayWithProg(0, o->x.h.i, o->y.h.i, o->z.h.i);
             break;
         case 14:
             o->unkA4 = 0;
@@ -11797,7 +11797,7 @@ void common_AttachToCurrentObj(Obj *o) {
     o->substate2 = 2;
 }
 
-Obj *x01_SpawnNumberedType16Obj(s16, s16, s16, s16, s16, s16);
+Obj *x01_SpawnNumberedStageActor(s16, s16, s16, s16, s16, s16);
 
 /* Approach the linked actor, track its position and handle release by type. */
 void common_ApproachLinkedTrackPos(Obj *o) {
@@ -11884,7 +11884,7 @@ void common_ApproachLinkedTrackPos(Obj *o) {
             o->unkB2 = 0;
             if (D_8009C650->type == 11) {
                 if (D_8009C650->variant)
-                    o->parent = x01_SpawnNumberedType16Obj(6, 0, D_8009C650->variant, D_8009C650->x.h.i,
+                    o->parent = x01_SpawnNumberedStageActor(6, 0, D_8009C650->variant, D_8009C650->x.h.i,
                                              D_8009C650->y.h.i, D_8009C650->z.h.i);
                 D_8009C650->substate2 = 1;
             }
@@ -13433,7 +13433,7 @@ void common_CarryDriftCheckFall(Obj *o) {
 }
 
 extern void x09_MoveLinkedObjCarrierRelease(Obj *);
-extern void x01_SpawnType1(Obj *);
+extern void x01_SpawnLinkedEffectSub5(Obj *);
 
 /* Position the held object and dispatch its action by type. */
 void common_PositionHeldDispatchType(Obj *o) {
@@ -13523,7 +13523,7 @@ void common_PositionHeldDispatchType(Obj *o) {
             x09_MoveLinkedObjCarrierRelease(o);
             break;
         case 19:
-            x01_SpawnType1(o);
+            x01_SpawnLinkedEffectSub5(o);
             break;
         }
         break;
@@ -15453,7 +15453,7 @@ void common_SelectFacingAngleTable(Obj *o) {
     }
 }
 
-void Obj_SpawnType13Child(Obj *, s16, s32);
+void Effect_SpawnSubtypeDispatchChild(Obj *, s16, s32);
 
 /* Reset movement and animation, descend to the saved height and restore control. */
 void common_DescendToSavedHeight(Obj *o) {
@@ -15493,13 +15493,13 @@ void common_DescendToSavedHeight(Obj *o) {
         D_8009BCAA = 1;
         D_8009BCA7 = 1;
         if (*(s32 *)&g_Stage == 0x30000)
-            Obj_SpawnType13Child(o, 0, 0);
+            Effect_SpawnSubtypeDispatchChild(o, 0, 0);
         o->substate2++;
         if (D_8009C361) {
-            effect = Actor_AllocType2();
+            effect = Actor_AllocEnemy();
             if (effect) {
                 effect->active = 2;
-                effect->type = 84;
+                effect->type = OBJ_ENEMY_TRANSITION_ROUTER;
                 effect->subtype = 1;
             }
             o->substate2 = 3;
@@ -17080,7 +17080,7 @@ void common_LaunchUpSwitchDescentPose(Obj *o) {
         o->y.w += g_GameState.windY * 256;
         Anim_Tick(o);
         if (o->unkA7)
-            common_SpawnType31RandomOffset(0, o->x.h.i, o->y.h.i, o->z.h.i);
+            common_SpawnRandomBurstOffset(0, o->x.h.i, o->y.h.i, o->z.h.i);
         common_MoveVelX2AndFinish(o);
         if (o->velY2 > -900)
             common_TiltFrameRestoreIdle(o);

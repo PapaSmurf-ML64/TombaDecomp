@@ -99,7 +99,7 @@ void x03_PathMove(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -129,7 +129,7 @@ void x03_InitSubtypeAnimUpdateSprite(u8 *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -335,7 +335,7 @@ void x03_SetPalDepthChooseDrift(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -372,7 +372,7 @@ void x03_SetUpUpdateSpriteEvent(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -478,7 +478,7 @@ void x03_AnimSpritePulseScaleHeight(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -823,7 +823,7 @@ void x03_ChooseChainInitUpdateArea(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -1150,7 +1150,7 @@ void x03_CoordPairedObjsPausePlayer(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -1229,7 +1229,7 @@ void x03_SetBoundsSubtypeTblClear(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -1305,7 +1305,7 @@ void x03_SetBoundsUpdateSwingClearing(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }

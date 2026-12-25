@@ -17,7 +17,7 @@ void x14_SpawnEffectSecondAnimClear(Obj *obj) {
         break;
     case 2:
         if (Anim_Tick(obj)) {
-            x14_SpawnType49(obj);
+            x14_SpawnBossVortex(obj);
             D_8009BCC0 = 0;
             x14_PickAnimBoundsBits1(obj);
 #ifndef VERSION_JP

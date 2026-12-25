@@ -689,7 +689,7 @@ void info_ObjDispatchSubtype(Obj *obj) {
         break;
     case 3:
         obj->inView = 1;
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -697,11 +697,11 @@ void info_ObjDispatchSubtype(Obj *obj) {
 /* Spawns a type-0x19 child of sub-type `type` linked both ways
    (child->unk90 = obj, obj->unk94 = child). */
 void info_SpawnChild19(Obj *obj, u8 type) {
-    Obj *c = Actor_AllocType2();
+    Obj *c = Actor_AllocEnemy();
 
     if (c != NULL) {
         c->active = 2;
-        c->type = 0x19;
+        c->type = OBJ_ENEMY_INFO_SUBTYPE;
         c->unk6C = 1;
         c->unk6E = 2;
         c->unk70 = 1;
@@ -725,11 +725,11 @@ void info_SpawnChild19(Obj *obj, u8 type) {
 
 /* Spawns a type-0x19 (sub-type 3) object at this object's position. */
 void info_SpawnChild19Sub3(Obj *obj) {
-    Obj *c = Actor_AllocType2();
+    Obj *c = Actor_AllocEnemy();
 
     if (c != NULL) {
         c->active = 2;
-        c->type = 0x19;
+        c->type = OBJ_ENEMY_INFO_SUBTYPE;
         c->x = obj->x;
         c->y = obj->y;
         c->z = obj->z;
@@ -904,7 +904,7 @@ void info_NpcInitFromProgress(Obj *obj) {
         }
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -1010,7 +1010,7 @@ void info_NpcTask(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }

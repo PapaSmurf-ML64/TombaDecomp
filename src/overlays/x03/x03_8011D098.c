@@ -1548,10 +1548,10 @@ void x03_RotFallBounceTwiceResume(Obj *obj) {
                 Obj *effect;
 
                 if (!(obj->unk69 & 8)) {
-                    effect = Actor_AllocType3();
+                    effect = Actor_AllocEffect();
                     if (effect) {
                         effect->active = 1;
-                        effect->type = 16;
+                        effect->type = OBJ_EFFECT_STAGE_ANIM;
                         effect->subtype = 1;
                         effect->x.h.i = obj->x.h.i;
                         effect->y.h.i = obj->y.h.i + 16;
@@ -1614,10 +1614,10 @@ void x03_RotFallBounceTwiceResume(Obj *obj) {
                     Obj *effect;
 
                     if (!(obj->unk69 & 8)) {
-                        effect = Actor_AllocType3();
+                        effect = Actor_AllocEffect();
                         if (effect) {
                             effect->active = 1;
-                            effect->type = 16;
+                            effect->type = OBJ_EFFECT_STAGE_ANIM;
                             effect->subtype = 1;
                             effect->x.h.i = obj->x.h.i;
                             effect->y.h.i = obj->y.h.i + 16;
@@ -1697,10 +1697,10 @@ void x03_RotFallBounceTwiceResume(Obj *obj) {
                     Obj *effect;
 
                     if (!(obj->unk69 & 8)) {
-                        effect = Actor_AllocType3();
+                        effect = Actor_AllocEffect();
                         if (effect) {
                             effect->active = 1;
-                            effect->type = 16;
+                            effect->type = OBJ_EFFECT_STAGE_ANIM;
                             effect->subtype = 1;
                             effect->x.h.i = obj->x.h.i;
                             effect->y.h.i = obj->y.h.i + 16;
@@ -1805,10 +1805,10 @@ void x03_JumpCreateLandingEffectResume(Obj *obj) {
         obj->y.w += obj->velY * 256;
         if (x03_LimitGroundTiltEightUnits(obj)) {
             if (!(obj->unk69 & 8)) {
-                effect = Actor_AllocType3();
+                effect = Actor_AllocEffect();
                 if (effect) {
                     effect->active = 1;
-                    effect->type = 16;
+                    effect->type = OBJ_EFFECT_STAGE_ANIM;
                     effect->subtype = 1;
                     effect->x.h.i = obj->x.h.i;
                     effect->y.h.i = obj->y.h.i + 16;
@@ -2894,10 +2894,10 @@ void x03_DropGroundRunTimedImpact(Obj *obj) {
                 obj->unk72 = *box;
                 obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
             }
-            effect = Actor_AllocType3();
+            effect = Actor_AllocEffect();
             if (effect) {
                 effect->active = 1;
-                effect->type = 16;
+                effect->type = OBJ_EFFECT_STAGE_ANIM;
                 effect->subtype = 0;
                 offset = -16;
                 if (obj->dirFlags & 1) {
@@ -3104,7 +3104,7 @@ void x03_RecoilHitBounceRestoreState(Obj *obj) {
                     obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
                 }
 #ifndef VERSION_JP
-                Obj_SpawnType0DChild((u8 *)obj);
+                Effect_SpawnOverlaySpriteChild((u8 *)obj);
 #endif
             } else {
                 obj->unk9C = 1;
@@ -3174,7 +3174,7 @@ void x03_RecoilHitBounceRestoreState(Obj *obj) {
                         obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
                     }
 #ifndef VERSION_JP
-                    Obj_SpawnType0DChild((u8 *)obj);
+                    Effect_SpawnOverlaySpriteChild((u8 *)obj);
 #endif
                 } else if (work->count--) {
                     obj->velY = ~(obj->velY - 128) + 1;
@@ -3201,7 +3201,7 @@ void x03_RecoilHitBounceRestoreState(Obj *obj) {
                         obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
                     }
 #ifndef VERSION_JP
-                    Obj_SpawnType0DChild((u8 *)obj);
+                    Effect_SpawnOverlaySpriteChild((u8 *)obj);
 #endif
                 }
             }
@@ -3654,10 +3654,10 @@ void x03_TrackBouncingObjTriggerEvent(Obj *obj) {
                 Obj *effect;
 
                 if (!(obj->unk69 & 8)) {
-                    effect = Actor_AllocType3();
+                    effect = Actor_AllocEffect();
                     if (effect) {
                         effect->active = 1;
-                        effect->type = 16;
+                        effect->type = OBJ_EFFECT_STAGE_ANIM;
                         effect->subtype = 1;
                         effect->x.h.i = obj->x.h.i;
                         effect->y.h.i = obj->y.h.i + 16;
@@ -3720,10 +3720,10 @@ void x03_TrackBouncingObjTriggerEvent(Obj *obj) {
                     Obj *effect;
 
                     if (!(obj->unk69 & 8)) {
-                        effect = Actor_AllocType3();
+                        effect = Actor_AllocEffect();
                         if (effect) {
                             effect->active = 1;
-                            effect->type = 16;
+                            effect->type = OBJ_EFFECT_STAGE_ANIM;
                             effect->subtype = 1;
                             effect->x.h.i = obj->x.h.i;
                             effect->y.h.i = obj->y.h.i + 16;
@@ -3803,10 +3803,10 @@ void x03_TrackBouncingObjTriggerEvent(Obj *obj) {
                     Obj *effect;
 
                     if (!(obj->unk69 & 8)) {
-                        effect = Actor_AllocType3();
+                        effect = Actor_AllocEffect();
                         if (effect) {
                             effect->active = 1;
-                            effect->type = 16;
+                            effect->type = OBJ_EFFECT_STAGE_ANIM;
                             effect->subtype = 1;
                             effect->x.h.i = obj->x.h.i;
                             effect->y.h.i = obj->y.h.i + 16;
@@ -4036,10 +4036,10 @@ void x03_InitObjDispatchMoveHit(Obj *obj) {
     case 3:
         if (obj->subtype >= 2) {
             (*(u16 *)obj->parent)--;
-            Actor_FreeType2(obj);
+            Actor_FreeEnemy(obj);
             break;
         }
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -4108,7 +4108,7 @@ void x03_PlayTriggerAnimUseSubtypes(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -4137,7 +4137,7 @@ void x03_SetSpritesBoundsTexUpdate(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -4289,7 +4289,7 @@ void x03_RockInPlacePlayerEnters(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }

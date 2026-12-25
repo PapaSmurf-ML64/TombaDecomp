@@ -825,10 +825,10 @@ void x01_FollowFallingItemCamScatter(Obj *obj) {
                 obj->timer = 30;
                 obj->substate++;
             } else {
-                effect = Actor_AllocType3();
+                effect = Actor_AllocEffect();
                 if (effect) {
                     effect->active = 1;
-                    effect->type = 49;
+                    effect->type = OBJ_EFFECT_RANDOM_BURST;
                     effect->subtype = 1;
                     effect->variant = ((u8)D_1F8001F8 + D_1F800198) & 3;
                     effect->xRef->w = obj->xRef->w;
@@ -861,18 +861,18 @@ void x01_FollowFallingItemCamScatter(Obj *obj) {
         D_8007DE28[D_8007DD88[obj->subtype]](obj);
         break;
     case 3:
-        Actor_FreeType5(obj);
+        Actor_FreeItem(obj);
         break;
     }
 }
 
 /* Spawn item 19 at the supplied integer coordinates with the requested X velocity. */
 void x01_SpawnItem19(Fix32 *position, u8 variant, s16 velocity) {
-    Obj *child = (Obj *)Actor_AllocType5();
+    Obj *child = (Obj *)Actor_AllocItem();
 
     if (child != NULL) {
         child->active = 1;
-        child->type = 6;
+        child->type = OBJ_ITEM_SCATTER_DROP;
         child->subtype = 19;
         child->variant = 0x80;
         child->depth = g_ItemDescs[D_8007E61C[child->subtype]][3];
@@ -929,7 +929,7 @@ void x01_SetUpModelBoundsPlay(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType5(obj);
+        Actor_FreeItem(obj);
         break;
     }
 }
@@ -1883,7 +1883,7 @@ void x01_PropagateHitRespLinkedPieces(Obj *obj, Obj *other) {
                     other->active = 3;
 #ifndef VERSION_JP
                     if (other->state != 2) {
-                        Obj_SpawnType0DChild((u8 *)other);
+                        Effect_SpawnOverlaySpriteChild((u8 *)other);
                     }
 #endif
                 }
@@ -1953,7 +1953,7 @@ void x01_PropagateHitRespLinkedPieces(Obj *obj, Obj *other) {
                     piece->dirFlags = (obj->dirFlags & 1) + 2;
 #ifndef VERSION_JP
                     if (!piece->variant && piece->state != 2) {
-                        Obj_SpawnType0DChild((u8 *)piece);
+                        Effect_SpawnOverlaySpriteChild((u8 *)piece);
                     }
 #endif
                     piece->state = 2;
@@ -2029,7 +2029,7 @@ void x01_RespondHitReducingCounterStarting(Obj *obj, Obj *other) {
         other->state = 2;
         other->substate = 0;
         func_801319D0(other->xRef->h.i, other->y.h.i, other->xRef2->h.i);
-        Effect_SpawnType32(0, other->xRef->h.i, other->y.h.i, other->xRef2->h.i);
+        Effect_SpawnBurstEmitter(0, other->xRef->h.i, other->y.h.i, other->xRef2->h.i);
     } else {
         if (hit == 2) {
             /* Keep each effect call in its own branch for the shared tail. */

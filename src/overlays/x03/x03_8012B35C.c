@@ -269,7 +269,7 @@ void x03_UpdateTriggerIdx41Advance(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }

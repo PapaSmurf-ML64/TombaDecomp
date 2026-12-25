@@ -398,11 +398,11 @@ void x03_RotTowardRandHeadingBack(Obj *obj) {
         if (--obj->unk22 == -1) {
             obj->unk22 = 5;
             {
-                Obj *child = Actor_AllocType2();
+                Obj *child = Actor_AllocEnemy();
 
                 if (child) {
                     child->active = 2;
-                    child->type = 0x39;
+                    child->type = OBJ_ENEMY_X03_ANGULAR_FOLLOWER;
                     child->subtype = 0;
                     child->rot = (obj->velX2 * 32) & 0xF0;
                     if (obj->dirFlags) {
@@ -442,11 +442,11 @@ void x03_RotTowardRandHeadingBack(Obj *obj) {
             {
                 /* Keep the second subtype live across allocation. */
                 register s32 subtype asm("s1") = 1;
-                Obj *child = Actor_AllocType2();
+                Obj *child = Actor_AllocEnemy();
 
                 if (child) {
                     child->active = 2;
-                    child->type = 0x39;
+                    child->type = OBJ_ENEMY_X03_ANGULAR_FOLLOWER;
                     child->subtype = subtype;
                     child->rot = (obj->velX2 * 32) & 0xF0;
                     if (obj->dirFlags) {
@@ -577,7 +577,7 @@ void x03_FollowJumpArcRiseLanding(Obj *obj) {
                 obj->unk9C = 0;
                 obj->substate2++;
 #ifndef VERSION_JP
-                Obj_SpawnType0DChild((u8 *)obj);
+                Effect_SpawnOverlaySpriteChild((u8 *)obj);
 #endif
             }
         }
@@ -1074,7 +1074,7 @@ void x03_MoveSpriteRelParentAngular(Obj *obj) {
         break;
     case 2:
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -1108,7 +1108,7 @@ void x03_InitSpriteAdvanceAnimRelease(Obj *obj) {
         break;
     case 2:
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }

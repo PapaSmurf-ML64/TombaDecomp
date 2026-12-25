@@ -167,7 +167,7 @@ void info2_CharTaskB(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }

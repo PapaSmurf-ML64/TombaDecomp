@@ -21,7 +21,7 @@ void x14_RepeatAnimAdvanceRandIdx(Obj *obj) {
         break;
     case 2:
         if (Anim_Tick(obj)) {
-            x14_SpawnType50(obj, 1, (u8)work->variant);
+            x14_SpawnBossRollingAttack(obj, 1, (u8)work->variant);
             x14_PickAnimBoundsBits1(obj);
 #ifndef VERSION_JP
             x14_SpawnChildParentPosSubstate(obj);

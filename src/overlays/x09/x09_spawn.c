@@ -26,7 +26,7 @@ extern X09SpawnOffset D_8012A560[];
 
 /* Spawn a child at the signed offset selected by the table index. */
 Obj *x09_SpawnChildSignedOffsetTbl(Obj *parent, s32 index) {
-    Obj *child = Actor_AllocType2();
+    Obj *child = Actor_AllocEnemy();
     u8 subtype;
 
     if (child == NULL) {
@@ -34,7 +34,7 @@ Obj *x09_SpawnChildSignedOffsetTbl(Obj *parent, s32 index) {
     }
     child->active = 1;
     child->unk1D = 0;
-    child->type = 10;
+    child->type = OBJ_ENEMY_X09_RESPAWN_ENEMY;
     subtype = D_8012A560[index].subtype;
     child->variant = 0;
     child->unkA = 0;
@@ -264,7 +264,7 @@ void x09_InitSubtypeSpriteRunRelease(Obj *obj) {
         break;
     case 3:
         D_8009C360 = 0;
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -327,7 +327,7 @@ void x09_AnimRotSpritePlaceOn(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }

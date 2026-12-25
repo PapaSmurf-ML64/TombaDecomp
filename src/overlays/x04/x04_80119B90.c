@@ -74,10 +74,10 @@ void x04_SpawnRisingEffect64Ticks(Obj *obj) {
         switch (obj->subtype) {
         case 0:
             if (!(D_1F8001F8 & 63)) {
-                effect = Actor_AllocType3();
+                effect = Actor_AllocEffect();
                 if (effect != NULL) {
                     effect->active = 1;
-                    effect->type = 0x2A;
+                    effect->type = OBJ_EFFECT_X04_RISING_64;
                     effect->subtype = 1;
                     effect->variant = 0;
                     effect->dirFlags = 1;
@@ -107,7 +107,7 @@ void x04_SpawnRisingEffect64Ticks(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -151,7 +151,7 @@ void x04_SetUpEffectPlayArea(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -197,7 +197,7 @@ void x04_WaitProgShrinkSpriteTimer(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -239,7 +239,7 @@ void x04_SetAnimRefreshTimerNonzero(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -931,7 +931,7 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -939,7 +939,7 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
 extern u8 D_8009C3F9;
 
 /* Spawn a type 0x3C child and advance D_800A38E6 by 320, or shrink the active child. */
-void x04_SpawnType3CChild(Obj *obj) {
+void x04_SpawnShrinkSpriteChild(Obj *obj) {
     u8 state = obj->state;
     /* Separate pointers keep the two updates in their original branches. */
     s16 *limit, *nextLimit;
@@ -1002,10 +1002,10 @@ void x04_SpawnType3CChild(Obj *obj) {
         break;
     case 2:
         if (!obj->subtype) {
-            child = Actor_AllocType3();
+            child = Actor_AllocEffect();
             if (child != NULL) {
                 child->active = 1;
-                child->type = 0x3C;
+                child->type = OBJ_EFFECT_X04_SHRINK_SPRITE;
                 child->subtype = 1;
                 child->xRef->w = (obj->xRef->h.i - 8) * 65536;
                 child->y.w = (obj->y.h.i + 16) * 65536;
@@ -1019,7 +1019,7 @@ void x04_SpawnType3CChild(Obj *obj) {
         }
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -1134,7 +1134,7 @@ void x04_MoveTwoEndptsOnContact(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -1193,7 +1193,7 @@ void x04_SetSubtypeBoundsRestoreOne(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -1245,7 +1245,7 @@ void x04_SetInitRotGateDrawing(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -1285,7 +1285,7 @@ void x04_InitObjRunUpdateAdvance(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -1574,7 +1574,7 @@ void x04_RunTransOnParentRot(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -1661,7 +1661,7 @@ void x04_ClampPlayerNearObjContact(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -2184,18 +2184,18 @@ void x04_FollowLinkedObjFixedOffset(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType5(obj);
+        Actor_FreeItem(obj);
         break;
     }
 }
 
 /* Spawn a type-7 effect at the supplied position and inherit its parent's timer. */
-void x04_SpawnType7Effect(Obj *parent, s16 *position, s32 variant) {
-    Obj *child = (Obj *)Actor_AllocType5();
+void x04_SpawnStageItemEffect(Obj *parent, s16 *position, s32 variant) {
+    Obj *child = (Obj *)Actor_AllocItem();
 
     if (child != NULL) {
         child->active = 4;
-        child->type = 7;
+        child->type = OBJ_ITEM_STAGE_DISPATCH;
         child->subtype = variant;
         child->variant = 0;
         child->depth = -10;
@@ -2277,7 +2277,7 @@ void x04_StartOscSpriteItem7E(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType5(obj);
+        Actor_FreeItem(obj);
         break;
     }
 }

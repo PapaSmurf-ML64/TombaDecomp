@@ -335,19 +335,19 @@ void info2_ChildFollowParent(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
 
 /* Spawn a type-0x3A child at the parent position and one layer above it. */
 void info2_SpawnChild3A(Obj *obj) {
-    Obj *child = Actor_AllocType3();
+    Obj *child = Actor_AllocEffect();
     u8 layer;
 
     if (child != NULL) {
         child->active = 1;
-        child->type = 0x3A;
+        child->type = OBJ_EFFECT_INFO2_CHILD_FOLLOW;
         child->x = obj->x;
         child->y = obj->y;
         child->z = obj->z;
@@ -1312,10 +1312,10 @@ void info2_PlayerDescendLanding(Obj *obj) {
         D_8009BCA7 = 1;
         obj->substate2++;
         if (D_8009C361) {
-            effect = Actor_AllocType2();
+            effect = Actor_AllocEnemy();
             if (effect) {
                 effect->active = 2;
-                effect->type = 0x54;
+                effect->type = OBJ_ENEMY_TRANSITION_ROUTER;
                 effect->subtype = 1;
             }
             obj->substate2 = 3;

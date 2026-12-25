@@ -576,10 +576,10 @@ void x03_SetUpSwingChildDispatch(Obj *obj) {
         init->animIndex = 0;
         obj->unk30 = x->h.i;
         obj->animSelect = y;
-        child = Actor_AllocType3();
+        child = Actor_AllocEffect();
         if (child) {
             child->active = 2;
-            child->type = 56;
+            child->type = OBJ_EFFECT_X03_PARENT_ROCK;
             child->unkA = 2;
             child->unk84 = 0;
             child->unk88 = 0;
@@ -620,7 +620,7 @@ void x03_SetUpSwingChildDispatch(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -695,7 +695,7 @@ void x03_PickFrameParentAngleRock(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -981,7 +981,7 @@ void x03_InitTransObjsUpdateParent(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }

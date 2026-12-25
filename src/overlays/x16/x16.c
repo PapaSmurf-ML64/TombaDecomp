@@ -163,7 +163,7 @@ void x16_SetUpSubtypeAnimDraw(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -457,7 +457,7 @@ void x16_AnimLinkedPartsDispatchMain(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -565,12 +565,12 @@ void x16_SpawnList1(Obj *obj) {
             Obj *child;
 
             if (entry->flags & 0x80) {
-                child = Actor_AllocType4();
+                child = Actor_AllocProp();
                 if (!child) {
                     continue;
                 }
                 child->active = 1;
-                child->type = 0x1A;
+                child->type = OBJ_PROP_UNUSED_1A;
                 child->unkA = 0x10;
                 child->dirFlags = entry->facing;
                 child->subtype = entry->subtype;
@@ -579,12 +579,12 @@ void x16_SpawnList1(Obj *obj) {
                 child->y.h.i = entry->y;
                 child->z.h.i = entry->z;
             } else {
-                child = Actor_AllocType2();
+                child = Actor_AllocEnemy();
                 if (!child) {
                     continue;
                 }
                 child->active = 3;
-                child->type = 0x32;
+                child->type = OBJ_ENEMY_OVERLAY_DISPATCH;
                 child->unkA = 0;
                 child->dirFlags = entry->facing;
                 child->subtype = entry->subtype;
@@ -647,12 +647,12 @@ void x16_SpawnList2(Obj *obj) {
             Obj *child;
 
             if (entry->flags & 0x80) {
-                child = Actor_AllocType4();
+                child = Actor_AllocProp();
                 if (!child) {
                     continue;
                 }
                 child->active = 1;
-                child->type = 0x1A;
+                child->type = OBJ_PROP_UNUSED_1A;
                 child->unkA = 0x10;
                 child->dirFlags = entry->facing;
                 child->subtype = entry->subtype;
@@ -661,12 +661,12 @@ void x16_SpawnList2(Obj *obj) {
                 child->y.h.i = entry->y;
                 child->z.h.i = entry->z;
             } else {
-                child = Actor_AllocType2();
+                child = Actor_AllocEnemy();
                 if (!child) {
                     continue;
                 }
                 child->active = 3;
-                child->type = 0x32;
+                child->type = OBJ_ENEMY_OVERLAY_DISPATCH;
                 child->unkA = 0;
                 child->dirFlags = entry->facing;
                 child->subtype = entry->subtype;

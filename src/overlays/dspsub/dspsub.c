@@ -508,7 +508,7 @@ s32 dspsub_ApplyItemEffect(s32 item) {
         return 1;
     }
     case 11: {
-        obj = Actor_AllocType4();
+        obj = Actor_AllocProp();
         if (obj) {
             modelPtr = &sp_ModelFile;
             count = 1;
@@ -516,7 +516,7 @@ s32 dspsub_ApplyItemEffect(s32 item) {
             base = *modelPtr;
             offset = *(s32 *)(model + 0x24);
             obj->dispatchList = 4;
-            obj->type = 18;
+            obj->type = OBJ_PROP_X01_INTERACT_EVENT;
             obj->subtype = 1;
             obj->unkA4 = 0;
             obj->brightness = 0;
@@ -3285,10 +3285,10 @@ showMessage:
                 D_8009BCA9 = D_801102F8;
 #endif
                 if (D_801102F8 == 14) {
-                    obj = Actor_AllocType2();
+                    obj = Actor_AllocEnemy();
                     if (obj) {
                         obj->active = 1;
-                        obj->type = 84;
+                        obj->type = OBJ_ENEMY_TRANSITION_ROUTER;
                         obj->subtype = 1;
                     }
                     Text_AllocObject(14, 1);

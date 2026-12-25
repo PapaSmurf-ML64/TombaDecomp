@@ -81,14 +81,14 @@ record 16 units above and to the left of the coordinates at
 
 ## Type-0x12 sprite creation
 
-Both constructors allocate through `Actor_AllocType3`. On
+Both constructors allocate through `Actor_AllocEffect`. On
 success they mark the slot active, set kind `0x12`, use
 the texture pointer at `D_1F8002CC`, set bit `0x80` in
 byte `0x1C`, and set byte `0x1D` to `0x4D`.
 
 | Constructor | Variant | Position and appearance |
 |---|---|---|
-| `Obj_SpawnType12Child` | 0 | Convert the supplied integer coordinates to 16.16. Copy the source's halfword at `0x2E` and retain its pointer at `0x90`. Read the frame and CLUT halfwords from offsets 8 and 10 of the block at `D_8009B6A0`. |
+| `Effect_SpawnTwoVariantChild` | 0 | Convert the supplied integer coordinates to 16.16. Copy the source's halfword at `0x2E` and retain its pointer at `0x90`. Read the frame and CLUT halfwords from offsets 8 and 10 of the block at `D_8009B6A0`. |
 | `Player_SpawnShadowEffect` | 1 | Allocate only when `D_8009C260` is nonzero. Copy the player's 16.16 coordinates and low facing bit. Use frame zero and `GetClut(128, 499)`. |
 
 `Obj_UpdateTwoVariantSprite` uses byte 3 as the variant selector in
@@ -100,7 +100,7 @@ variants 0 and 1 respectively.
 
 ## Type-`0x13` sprite creation and dispatch
 
-`Obj_SpawnType13Child` calls `Actor_AllocType3` and returns when the
+`Effect_SpawnSubtypeDispatchChild` calls `Actor_AllocEffect` and returns when the
 pool has no free entry. On success it marks the object active,
 copies the source's full 16.16 position and halfword `0x2E`,
 and stores the source pointer at `0x90`. It stores the low
@@ -190,7 +190,7 @@ through `D_800A53D8` is at least 243. Otherwise Y is −40.
 State 0 has one earlier override: Y is −36 when the halfword
 at `D_800A539C` equals `0x0405`.
 
-State 2 advances to 3, which calls `Actor_FreeType3(obj)`.
+State 2 advances to 3, which calls `Actor_FreeEffect(obj)`.
 Higher lifecycle states return.
 
 ## Player-relative animation in `Obj_UpdateFrontSprite`
@@ -204,7 +204,7 @@ State 1 calls `Obj_DispatchIfVisible` before checking byte 1. If byte 1
 is nonzero, substate 0 increments byte 5 and falls through to
 substate 1. Both process animation on that update. A nonzero
 return from `Anim_Tick` advances to state 2. State 2 advances
-to state 3, which calls `Actor_FreeType3`.
+to state 3, which calls `Actor_FreeEffect`.
 
 ## Timed rising sprite in `Obj_UpdateRisingOscSprite`
 
@@ -243,13 +243,13 @@ through the pointer at `0x40`. It subtracts one integer
 unit from the 16.16 Y word on every update. The timer
 decrements after each update and reaching zero selects
 state 2. State 2 advances to 3, which calls
-`Actor_FreeType3(obj)`.
+`Actor_FreeEffect(obj)`.
 
 ## Text command timing in `Text_ProcessCommands`
 
 Lifecycle state 0 clears halfword `0xC8` and substate byte 5
 and advances to state 1. State 2 returns. State 3 releases
-the object through `Actor_FreeType3`. Higher states return.
+the object through `Actor_FreeEffect`. Higher states return.
 
 State 1 increments the halfword at `0x22` and resets it to
 zero when the signed result reaches 60. When the signed
@@ -401,7 +401,7 @@ command −2, and assigns lifecycle state 3.
 
 `Text_Create` scans the four eight-byte records beginning
 at `g_TextListHeaders` in index order. A record is available when
-its first halfword is −1. The routine calls `Actor_AllocType3`
+its first halfword is −1. The routine calls `Actor_AllocEffect`
 only for an available record and continues the scan if that
 call returns null. Exhausting the scan returns null.
 
@@ -534,7 +534,7 @@ stage index in `D_8007CF44`. Other modes use the first
 argument as a byte offset from the current stage's pointer
 in `D_8007D288`.
 
-The routine then calls `Actor_AllocType3`. On success, it marks
+The routine then calls `Actor_AllocEffect`. On success, it marks
 the object active with kind `0x1C` and saves the low halves
 of the first two arguments at `0xB4` and `0xB6`.
 
@@ -607,7 +607,7 @@ The angular phase at `0xB6` advances by 8 modulo 256.
 The X word through the pointer at `0x40` becomes the anchor
 plus the result of `Math_SinTableScale(phase, 16)` scaled to 16.16.
 The Y word adds signed velocity halfword `0x82` times 16.
-State 2 advances to state 3, which calls `Actor_FreeType3`.
+State 2 advances to state 3, which calls `Actor_FreeEffect`.
 
 ## Timed object submission in `Effect_UpdateTimedSprite`
 
@@ -623,7 +623,7 @@ the substate. Submission begins on the next update. Substate 1
 decrements the second countdown, sets byte 1 to 1, and calls
 `ObjList3_Push` on every update, including the expiry update
 when it advances to lifecycle state 2. State 2 advances to 3,
-which calls `Actor_FreeType3`. Both countdowns compare against
+which calls `Actor_FreeEffect`. Both countdowns compare against
 exactly zero after decrementing.
 
 ## Type-`0x31` update in `Effect_UpdateRandomBurst`
@@ -632,7 +632,7 @@ State 0 uses object byte 3 to select initialization. Subtype 0
 runs only when the frame counter at `0x1F8001F8` plus the object
 loop index at `0x1F800198` is odd. It decrements halfword
 `0x20` and selects state 3 if the signed result is −1. Otherwise
-it attempts to allocate a child through `Actor_AllocType3`. A
+it attempts to allocate a child through `Actor_AllocEffect`. A
 failed allocation leaves the decremented timer in place.
 Subtype 1 initializes the object itself as an active state-1
 sprite. Higher subtypes skip initialization.
@@ -641,7 +641,7 @@ Both initialized sprites use the animation word from
 `D_80012364` and the model word from `0x1F8002D8`, followed by
 `Anim_ReloadCountdown`. State 1 calls `Obj_DispatchIfVisible` and
 `Anim_Tick`, entering state 3 when the second call returns
-nonzero. State 3 calls `Actor_FreeType3`. State 2 returns.
+nonzero. State 3 calls `Actor_FreeEffect`. State 2 returns.
 
 On successful child allocation, a single call to `Rand`
 supplies both the direction and distance. Bits 4–7 select the
@@ -656,20 +656,20 @@ and Z are copied through the coordinate pointers at `0x40`
 and `0x44`, and Y is copied from inline word `0x14`.
 Only X and Y receive the offsets.
 
-## Type-`0x32` lifecycle in `Effect_UpdateType32Emitter`
+## Type-`0x32` lifecycle in `Effect_UpdateBurstEmitter`
 
 In state 0, subtype 0 uses the same odd frame-plus-slot check
 as `Effect_UpdateRandomBurst`. On eligible updates it decrements the timer
 at `0x20`. A result of −1 selects state 3. Otherwise it attempts
 to allocate a child. A successful child enters state 1 and runs
-`Effect_InitType32` after positioning. Subtype 1 enters state 1 and
-runs `Effect_InitType32` on the original object. Higher subtypes
+`Effect_InitBurstEmitter` after positioning. Subtype 1 enters state 1 and
+runs `Effect_InitBurstEmitter` on the original object. Higher subtypes
 skip initialization.
 
 State 1 calls `Obj_DispatchIfVisible(obj)`, then adds `0x200` to the
 word at `0x64` if the halfword at `0xAC` is 1. It calls
 `Anim_Tick(obj)` and selects state 3 on a nonzero result.
-State 2 returns. State 3 calls `Actor_FreeType3(obj)`.
+State 2 returns. State 3 calls `Actor_FreeEffect(obj)`.
 
 ### Type-`0x32` child placement
 

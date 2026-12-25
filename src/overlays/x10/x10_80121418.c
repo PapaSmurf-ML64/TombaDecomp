@@ -930,7 +930,7 @@ void x10_DispatchWaveMovePlayerEvent(Obj *obj) {
         }
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }

@@ -1265,7 +1265,7 @@ void x10_SetUpThreeLinkedParts(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }

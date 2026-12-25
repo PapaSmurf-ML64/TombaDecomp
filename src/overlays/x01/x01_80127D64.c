@@ -1282,7 +1282,7 @@ void x01_LaunchObjSlideStopOn(Obj *obj) {
             }
 #ifndef VERSION_JP
             else {
-                Obj_SpawnType0DChild((u8 *)obj);
+                Effect_SpawnOverlaySpriteChild((u8 *)obj);
             }
 #endif
         }

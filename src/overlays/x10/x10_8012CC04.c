@@ -195,7 +195,7 @@ void x10_InitWaitTwoProgFlags(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -203,7 +203,7 @@ void x10_InitWaitTwoProgFlags(Obj *obj) {
 extern SpawnRecord *D_8012E894;
 
 /* Spawn type-0x32 actors, skipping variant 0x28 when its progress flag is complete. */
-void x10_SpawnType32(Obj *parent) {
+void x10_SpawnOverlayActorsA(Obj *parent) {
     SpawnRecord *list = D_8012E894;
     SpawnRecord *entry;
     Obj *obj;
@@ -216,10 +216,10 @@ void x10_SpawnType32(Obj *parent) {
         }
         /* Test the type bit with a fresh load after the sentinel check. */
         if (*(volatile u16 *)&entry->flags & 0x80) {
-            obj = Actor_AllocType4();
+            obj = Actor_AllocProp();
             if (obj) {
                 obj->active = 1;
-                obj->type = 0x32;
+                obj->type = OBJ_PROP_X10_EVENT_5C_GATE;
                 obj->unkA = 0x10;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
@@ -229,10 +229,10 @@ void x10_SpawnType32(Obj *parent) {
                 obj->z.h.i = entry->z;
             }
         } else {
-            obj = Actor_AllocType2();
+            obj = Actor_AllocEnemy();
             if (obj) {
                 obj->active = 3;
-                obj->type = 0x32;
+                obj->type = OBJ_ENEMY_OVERLAY_DISPATCH;
                 obj->unkA = 0;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
@@ -312,7 +312,7 @@ void x10_ObjClose3(Obj *obj) {
 void x10_InitTaskUpdateAreaRelease(Obj *obj) {
     switch (obj->state) {
     case 0:
-        x10_SpawnType32(obj);
+        x10_SpawnOverlayActorsA(obj);
         obj->state++;
         break;
     case 1:
@@ -332,7 +332,7 @@ void x10_InitTaskUpdateAreaRelease(Obj *obj) {
 extern SpawnRecord *D_8012E8B4;
 
 /* Spawn type-0x32 actors and attach the unflagged entries to the parent task. */
-void x10_SpawnType322(Obj *parent) {
+void x10_SpawnOverlayActorsB(Obj *parent) {
     SpawnRecord *list = D_8012E8B4;
     SpawnRecord *entry;
     Obj *obj;
@@ -341,10 +341,10 @@ void x10_SpawnType322(Obj *parent) {
     for (i = 0, entry = list; entry->flags != 0xFF; entry = &list[++i]) {
         /* Test the type bit with a fresh load after the sentinel check. */
         if (*(volatile u16 *)&entry->flags & 0x80) {
-            obj = Actor_AllocType4();
+            obj = Actor_AllocProp();
             if (obj) {
                 obj->active = 1;
-                obj->type = 0x32;
+                obj->type = OBJ_PROP_X10_EVENT_5C_GATE;
                 obj->unkA = 0x10;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
@@ -354,10 +354,10 @@ void x10_SpawnType322(Obj *parent) {
                 obj->z.h.i = entry->z;
             }
         } else {
-            obj = Actor_AllocType2();
+            obj = Actor_AllocEnemy();
             if (obj) {
                 obj->active = 3;
-                obj->type = 0x32;
+                obj->type = OBJ_ENEMY_OVERLAY_DISPATCH;
                 obj->unkA = 0;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
@@ -382,7 +382,7 @@ void x10_SpawnType322(Obj *parent) {
 void x10_SpawnActorGroupHoldPlayer(Obj *obj) {
     switch (obj->state) {
     case 0:
-        x10_SpawnType322(obj);
+        x10_SpawnOverlayActorsB(obj);
         obj->state++;
         break;
     case 1:
@@ -667,12 +667,12 @@ void x10_InitEventTaskWaitProg(Obj *obj) {
 extern volatile u16 D_8012E8B8, D_8012E8BA, D_8012E8BC, D_8012E8BE, D_8012E8C0, D_8012E8C2;
 
 /* Spawn a type-0x32 object from the overlay defaults and advance the spawner. */
-void x10_SpawnType323(Obj *o) {
-    u8 *child = Actor_AllocType2();
+void x10_SpawnOverlayActorDefault(Obj *o) {
+    u8 *child = Actor_AllocEnemy();
 
     if (child != NULL) {
         child[0] = 3;
-        child[2] = 0x32;
+        child[2] = OBJ_ENEMY_OVERLAY_DISPATCH;
         *(u16 *)(child + 0x2E) = D_8012E8B8;
         child[3] = D_8012E8BA;
         child[0xC] = D_8012E8BC;
@@ -702,12 +702,12 @@ extern volatile u16 D_8012E8BE, D_8012E8C0, D_8012E8C2;
 void x10_SpawnCfgChildAdvanceSpawner(Obj *obj) {
     switch (obj->state) {
     case 0: {
-        volatile Obj *child = Actor_AllocType2();
+        volatile Obj *child = Actor_AllocEnemy();
         u8 state;
 
         if (child != NULL) {
             child->active = 3;
-            child->type = 0x32;
+            child->type = OBJ_ENEMY_OVERLAY_DISPATCH;
             child->dirFlags = D_8012E8B8;
             child->subtype = D_8012E8BA;
             child->variant = D_8012E8BC;

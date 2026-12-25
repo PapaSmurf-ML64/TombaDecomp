@@ -611,7 +611,7 @@ setDirection:
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -684,7 +684,7 @@ void x14_SpinModelSetOffsetPlayers(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -725,7 +725,7 @@ void x14_SetSpriteBoundsAnimUpdate(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -775,7 +775,7 @@ void x14_SetSmallerBoundsFollowParent(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -825,7 +825,7 @@ void x14_SetLargerBoundsFollowParent(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -1475,7 +1475,7 @@ void x14_OnOverlapRunContactReact(u8 *a, u8 *b) {
             obj->state = 2;
             obj->substate = 0;
             obj->substate2 = 0;
-            Effect_SpawnType32(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+            Effect_SpawnBurstEmitter(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
         }
         D_1F80019E = 0;
     }
@@ -1807,7 +1807,7 @@ void x14_OnOverlapSwitchFirstObj(Obj *obj, Obj *other) {
     obj->state = 2;
     obj->substate = 0;
     obj->substate2 = 0;
-    Effect_SpawnType32(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+    Effect_SpawnBurstEmitter(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
 }
 
 
@@ -2392,7 +2392,7 @@ void x14_ChooseActionFaceCamRun(Obj *obj) {
     }
 }
 
-void x14_SpawnType15Child(Obj *parent);
+void x14_SpawnBossFollowSprite(Obj *parent);
 
 /* Bounce twice, spinning on the second bounce, then wait after landing. */
 void x14_BounceTwiceSpinningOnSecond(Obj *obj) {
@@ -2493,7 +2493,7 @@ void x14_BounceTwiceSpinningOnSecond(Obj *obj) {
                     Anim_ReloadCountdown(obj);
                 }
 #ifndef VERSION_JP
-                x14_SpawnType15Child(obj);
+                x14_SpawnBossFollowSprite(obj);
 #endif
             }
         }
@@ -2773,7 +2773,7 @@ track:
         D_1F800190 = obj->y.w;
         D_800A38BB = 6;
 #ifndef VERSION_JP
-        x14_SpawnType15Child(obj);
+        x14_SpawnBossFollowSprite(obj);
 #endif
         break;
     case 5:
@@ -2962,7 +2962,7 @@ void x14_InitAreaEventDispatchHit(Obj *obj) {
             switch (obj->substate2) {
             case 0:
 #ifndef VERSION_JP
-                x14_SpawnType15Child(obj);
+                x14_SpawnBossFollowSprite(obj);
 #endif
                 obj->rot = 0;
                 obj->substate2++;
@@ -3003,7 +3003,7 @@ void x14_InitAreaEventDispatchHit(Obj *obj) {
         obj->animSelect++;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }

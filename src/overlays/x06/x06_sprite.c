@@ -3,7 +3,7 @@
 extern u8 D_8009C336;
 extern void *D_80122358[], *D_8012235C[];
 
-void x06_SpawnType56List(s16 index, s16 x, s16 y);
+void x06_SpawnClockDigitList(s16 index, s16 x, s16 y);
 
 /* Run the start countdown and handle the finish, retry and exit sequences. */
 void x06_RaceCountdown(Obj *obj) {
@@ -89,7 +89,7 @@ void x06_RaceCountdown(Obj *obj) {
             Anim_ReloadCountdown(obj);
             break;
         case 10:
-            x06_SpawnType56List(obj->variant, 160, 80);
+            x06_SpawnClockDigitList(obj->variant, 160, 80);
             Sound_PlayGetChannel(obj->variant == 0 ? 256 : 255);
             obj->timer = 60;
             obj->substate++;
@@ -127,7 +127,7 @@ void x06_RaceCountdown(Obj *obj) {
         switch (obj->substate) {
         case 0:
             if (task->unk2C > 192) {
-                x06_SpawnType56List(4, 100, 120);
+                x06_SpawnClockDigitList(4, 100, 120);
                 obj->state = 3;
             } else if (D_8009BCAA == 1) {
                 Sound_SendCommand1000(obj->unk30);
@@ -232,7 +232,7 @@ void x06_RaceCountdown(Obj *obj) {
         }
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -343,7 +343,7 @@ void x06_ClockDigit(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -355,15 +355,15 @@ typedef struct {
 extern X06Spawn *D_8011E710[];
 
 /* Spawn type 0x56 objects at the offsets in the selected list. */
-void x06_SpawnType56List(s16 index, s16 x, s16 y) {
+void x06_SpawnClockDigitList(s16 index, s16 x, s16 y) {
     X06Spawn *entry = D_8011E710[index];
 
     for (; entry->variant != -1; entry++) {
-        Obj *obj = Actor_AllocType3();
+        Obj *obj = Actor_AllocEffect();
 
         if (obj != NULL) {
             obj->active = 1;
-            obj->type = 0x56;
+            obj->type = OBJ_EFFECT_RACE_CLOCK_DIGIT;
             obj->xRef->w = (x + entry->x) << 16;
             obj->y.w = (y + entry->y) << 16;
             obj->xRef2->w = 0;
@@ -1597,10 +1597,10 @@ void x06_InitUpdateLinkedModelChild(Obj *obj) {
                 RotMatrix(&angles, matrix);
             }
             if (!g_Area) {
-                Obj *camera = Actor_AllocType3();
+                Obj *camera = Actor_AllocEffect();
                 if (camera) {
                     camera->active = 1;
-                    camera->type = 59;
+                    camera->type = OBJ_EFFECT_X06_CAM_OFFSET;
                     camera->unk30 = -4;
                     camera->unk34 = -22;
                     camera->unk38 = 0;
@@ -1860,7 +1860,7 @@ void x06_InitUpdateLinkedModelChild(Obj *obj) {
                 obj->substate = sub + 1;
                 child->anim = D_80121D4C[0];
                 Anim_ReloadCountdown(child);
-                x06_SpawnType56List(6, 100, 100);
+                x06_SpawnClockDigitList(6, 100, 100);
                 break;
             case 1:
                 break;
@@ -1871,7 +1871,7 @@ void x06_InitUpdateLinkedModelChild(Obj *obj) {
         }
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -1898,7 +1898,7 @@ void x06_InitTaskAdvanceAnimRelease(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -2343,7 +2343,7 @@ void x06_InitAnimDispatchReleaseItem(Obj *obj) {
         D_8007DE28[D_8007DD88[obj->subtype]](obj);
         break;
     case 3:
-        Actor_FreeType5(obj);
+        Actor_FreeItem(obj);
         break;
     }
 }

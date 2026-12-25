@@ -34,10 +34,10 @@ void x14_DispatchEffectVariantEmitPaired(Obj *obj) {
                 obj->state = 3;
             }
             for (i = 0; i < 2; i++) {
-                child = Actor_AllocType3();
+                child = Actor_AllocEffect();
                 if (child != NULL) {
                     child->active = 1;
-                    child->type = 0x61;
+                    child->type = OBJ_EFFECT_BOSS_PAIRED_BURST;
                     child->subtype = 4;
                     child->variant = obj->timer;
                     child->unkA = 20;
@@ -59,10 +59,10 @@ void x14_DispatchEffectVariantEmitPaired(Obj *obj) {
                 break;
             case 1:
                 if (!(D_1F8001F8 & 3)) {
-                    child = Actor_AllocType3();
+                    child = Actor_AllocEffect();
                     if (child != NULL) {
                         child->active = 1;
-                        child->type = 0x61;
+                        child->type = OBJ_EFFECT_BOSS_PAIRED_BURST;
                         child->subtype = 6;
                         child->unkA = 22;
                         child->variant = obj->timer;
@@ -84,7 +84,7 @@ void x14_DispatchEffectVariantEmitPaired(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -420,10 +420,10 @@ void x14_SpawnFourLinkedPartsRot(Obj *obj) {
         i = 0;
         models = &sp_ModelFile;
         for (; i < 4; i++) {
-            child = Actor_AllocType4();
+            child = Actor_AllocProp();
             if (child != NULL) {
                 child->active = 2;
-                child->type = 0x2A;
+                child->type = OBJ_PROP_X14_FOUR_ROT_PARTS;
                 child->subtype = 1;
                 child->variant = i;
                 child->unkA = 21;
@@ -476,7 +476,7 @@ void x14_SpawnFourLinkedPartsRot(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -500,7 +500,7 @@ void x14_InitUpdateReleaseObjState(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }

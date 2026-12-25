@@ -176,7 +176,7 @@ void x01_UpdateFallingTurningPlatCarry(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -209,7 +209,7 @@ void x01_InitSpriteAdvanceStateAnim(u8 *obj) {
         obj[4] = state + 1;
         break;
     case 3:
-        Actor_FreeType2((Obj *)obj);
+        Actor_FreeEnemy((Obj *)obj);
         break;
     }
 }
@@ -247,7 +247,7 @@ void x01_UpdatePlatAnimVariant(Obj *obj) {
             obj->state = state + 1;
             break;
         case 3:
-            Actor_FreeType2(obj);
+            Actor_FreeEnemy(obj);
             break;
         }
         break;

@@ -10,7 +10,7 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 | `x00_LaunchObjSlowHorizMove` | Launch the object, slow its horizontal movement on contact and reset after animation. |
 | `x00_RotFacingUpdateContactStates` | Rotate according to facing, update contact states and accelerate while unsupported. |
 | `x00_FollowLinkedObjFixedOffset` | Follow the linked object with a fixed offset or a timed sequence of offsets. |
-| `x00_SpawnType3` | Spawn type 3 at the original position or type 2 at the player position, then release. |
+| `x00_SpawnCounterOrFallingSprite` | Spawn type 3 at the original position or type 2 at the player position, then release. |
 | `x00_LaunchSpriteDetectLandingWait` | Launch the sprite, wait for landing and resume the active state after a delay. |
 | `x00_StartOscSpriteItem7E` | Oscillate the sprite for item 0x7E and reset the counters for slot zero. |
 | `x00_LaunchObjOnContactFollow` | Launch on contact, update the camera and damp each bounce. |
@@ -44,8 +44,8 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 | `x00_PatrolEnemy` | Patrol, check for the player and return to the starting position while snapping to nearby depth lanes. Proposed name: `x00_PatrolEnemy`. |
 | `x00_RepeatAnimThirteenChooseNext` | Repeat animation thirteen and use player distance and random rolls to choose the next action. |
 | `x00_CoordPlayerMoveDialogLinked` | Coordinate player movement, dialogue and animation changes with the linked actor. |
-| `x00_RunType14DialogSelect` | Select the type-0x14 dialogue from progress flags and wait between messages. |
-| `x00_RunType15EventIncluding` | Update the type-0x15 event and choose the dialogue and actor animations. |
+| `x00_RunCycleAnimNpcDialog` | Select the type-0x14 dialogue from progress flags and wait between messages. |
+| `x00_RunApproachEnemyDialog` | Update the type-0x15 event and choose the dialogue and actor animations. |
 | `x00_SetUpLinkedPartsSelect` | Initialize three linked parts and dispatch motion based on proximity and contact. |
 | `x00_SwingLinkedPartsLowerRot` | Swing the linked parts and lower them to the target height before the final spin and release. |
 | `x00_FacePlayerWaitHopRelease` | Face the player, choose whether to wait or hop, and release past the boundary in area zero. |
@@ -119,7 +119,7 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 | `x00_InitSpriteRotLowerRelease` | Initialize the sprite, then rotate and lower it before release. |
 | `x00_StartShortJumpRepeatLonger` | Move the sprite through a short jump, then repeat longer jumps after each landing. |
 | `x00_JumpPlayerApproachesMoveFixed` | Jump when the player approaches, then move to the event position and set the progress flag. |
-| `x00_RunType15SpritesApproach` | Initialize the type-0x15 sprite and dispatch its approach, animations and jumps. |
+| `x00_RunApproachEnemyEvent` | Initialize the type-0x15 sprite and dispatch its approach, animations and jumps. |
 | `x00_ShiftVtxLikeLinkedPart` | Apply the same contact displacement to the object and its parent only. |
 | `x00_SlowRevRotAccelIn` | Alternate between slowing the rotation and accelerating it in the opposite direction. |
 | `x00_FollowParentRotFirstPart` | Follow the parent, rotate the first part and expand its bounds at rest. |
@@ -135,15 +135,15 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 | `x00_OffsetFourVtxMoveX` | Offset four vertices vertically and move their horizontal coordinates in opposite pairs. |
 | `x00_SlideSpriteLeftEventReturn` | Slide the sprite left during the event and return to the saved position. |
 | `x00_SetSubtypeMotionAnimFall` | Initialize the subtype motion and animation, then fall until ground contact. |
-| `x00_SpawnSixType2Sprites` | Spawn six horizontally spaced type-2 sprites, alternating their height. |
+| `x00_SpawnSixFallingSprites` | Spawn six horizontally spaced type-2 sprites, alternating their height. |
 | `x00_InStageZeroSwitchFirst` | Check the first type-2 subtype-1 sprite against the contact bounds in stage zero and trigger state 2 on overlap. |
-| `x00_InitType3SpriteAdjust` | Initialize the type-3 sprite, adjust its counters and check for contact in variant one. |
+| `x00_InitCounterSpriteAdjust` | Initialize the type-3 sprite, adjust its counters and check for contact in variant one. |
 | `x00_CheckPlayerTargetLatchInteract` | Check player position against the current type-0x14 target and latch the interaction. |
 | `x00_CountAvailableEventTriggersRemember` | Count available triggers and record the active type-0x15 target. |
-| `x00_TriggerTwoDelayType59` | Trigger two delayed type-0x59 spawns and release the event task. |
+| `x00_TriggerTwoDelayedMsgEvents` | Trigger two delayed type-0x59 spawns and release the event task. |
 | `x00_LaunchSpriteChangeAnimOn` | Launch the sprite and change its animation on ground contact and landing. |
 | `x00_FollowPlayerFrameOffsetsLaunch` | Position the sprite relative to the player and handle area-specific jumps, landings and release. |
-| `x00_SpawnType12Sprite` | Create a type-0x12 sprite facing the same way as the player. |
+| `x00_SpawnFollowingLaunchEnemy` | Create a type-0x12 sprite facing the same way as the player. |
 | `x00_SetUpSpriteCycleAnim` | Cycle the sprite animation, handle its launch sequence and release it. |
 | `x00_IdenticalCasesOriginalSwitch` | Choose a random animation and run it for 32 or 64 updates. |
 | `x00_SpawnFivePartsTriggerTogether` | Spawn five parts, retain the last twice and trigger the group after a delay. |
@@ -152,12 +152,12 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 | `x00_AdvanceRotSpawnOffsetSprite` | Rotate the object and spawn an offset type-0x31 sprite every eight updates. |
 | `x00_DelayPairOffsetEffectsBlink` | Trigger two offset effects, then blink before release. |
 | `x00_CtrlPartSeqRotChild` | Control the part sequence and synchronize the rotating child with the parent. |
-| `x00_InitDrawType9Group` | Initialize the type-9 group, dispatch the subtype update and release each sprite after the event. |
-| `x00_SpawnMainType9Obj` | Spawn a type-9 parent, its companion and four orbiting sprites. |
+| `x00_InitDrawOrbitGroup` | Initialize the type-9 group, dispatch the subtype update and release each sprite after the event. |
+| `x00_SpawnOrbitGroup` | Spawn a type-9 parent, its companion and four orbiting sprites. |
 | `x00_SpawnFourOscSpritesLarger` | Attempt four sprite spawns with progressively larger horizontal and vertical radii. |
 | `x00_AnimInRangeAttemptType` | Trigger an animation in range, attempt a type-2 spawn and wait before retrying. |
 | `x00_FollowParentThreeOsc` | Oscillate on three axes around a parent and inherit its scale. |
-| `x00_MoveType9GroupEvent` | Move the group through the player event or copy the parent’s movement, then apply oscillation. |
+| `x00_MoveOrbitGroupEvent` | Move the group through the player event or copy the parent’s movement, then apply oscillation. |
 | `x00_DelayMoveSpriteUpwardAlt` | Delay the sprite, then oscillate its drift and rotation for up to 120 updates. |
 | `x00_CarryPlayerTwoEndptsAnim` | Move the player and the linked sprite between endpoints, change their animations and release the event. |
 | `x00_SetUpThreeLinkedArea` | Set up three area objects and store their pointers unless progress disables the event. |
@@ -166,14 +166,14 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 | `x00_CreateCompSpriteRunEvent` | Create the companion sprite and advance the event while visible. |
 | `x00_InteractionScript` | Run the interaction script for movement, dialogue, fades and health recovery. Proposed name: `x00_InteractionScript`. |
 | `x00_TurnTowardCamSteeringBack` | Steer toward the camera and return toward a fixed point after leaving the bounds. |
-| `x00_SpawnTwoType3Variants` | Spawn both type 3 variants at the same coordinates. |
-| `x00_SpawnTypeC` | Spawn a type 0xC object using the supplied integer coordinates and current area. |
+| `x00_SpawnTwoCounterSprites` | Spawn both type 3 variants at the same coordinates. |
+| `x00_SpawnAnimPickupItem` | Spawn a type 0xC object using the supplied integer coordinates and current area. |
 | `x00_UploadTexture` | Clear a VRAM slot and upload the selected texture and palette. Proposed name: `x00_UploadTexture`. |
 | `x00_InitSpriteAdvanceAnimRelease` | Initialize the sprite, advance its animation and release it when finished. |
-| `x00_AttemptThreeTypeBSpawn` | Attempt three type-0xB spawns along a diagonal with random variants and timers. |
+| `x00_SpawnThreeRisingDriftEffects` | Attempt three type-0xB spawns along a diagonal with random variants and timers. |
 | `x00_RunLaunchSeqEventCtrl` | Launch the sprite and accelerate it downward until inactive. |
 | `x00_CheckProgInitSpriteUpdate` | Check progress, initialize the sprite and update it by subtype. |
-| `x00_SpawnType14` | Spawn a type-0x14 object at a position selected by progress flags. |
+| `x00_SpawnCycleAnimNpc` | Spawn a type-0x14 object at a position selected by progress flags. |
 | `x00_LinkTargetStartContactReact` | Link the target or start the contact reaction according to the hit result. |
 | `x00_ResolveContactSlopeFloorLower` | Resolve contact with the sloped floor or lower wall. |
 | `x00_AnimPairedObjsAdvanceEvent` | Animate the paired objects and advance the event once the player is ready. |
@@ -213,7 +213,7 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 | `x00_ActivateSecondObjOnOverlap` | Activate the second object on overlap unless the first has type 8. |
 | `x00_ClearScratchCounterOnSuccessful` | Clear the scratch counter on a successful check when the second object has no child. |
 | `x00_ClearScratchCounterOnSuccessful2` | Clear the scratch counter on a successful check when the second object has no child. |
-| `x00_SpawnType8` | Spawn a type 8 object at the supplied integer coordinates. Proposed name: `x00_SpawnType8`. |
+| `x00_SpawnAnimReleaseEffect` | Spawn a type 8 object at the supplied integer coordinates. Proposed name: `x00_SpawnAnimReleaseEffect`. |
 | `x00_UpdateSubtypeZeroObjTwo` | Update the object and its two distinct child parts when its subtype is zero. |
 | `x00_UpdateSubtypeZeroObjPropagate` | Update the subtype-zero object and propagate its substate to both child parts. |
 | `x00_UpdateSubtypeZeroObjPropagate2` | Update the subtype-zero object and propagate its substate to both child parts. |
@@ -222,7 +222,7 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 | `x00_EnterState2OnSix` | Enter state 2 on the six objects referenced by the controller. |
 | `x00_SetTimerAreaProgConds` | Set the timer when the area and progress conditions hold. |
 | `x00_OnOverlapUpdateLinkedObjs` | On overlap, update the linked objects and trigger the second object’s state. |
-| `x00_SpawnType44` | Spawn a type 0x44 object with the specified variant and coordinates. Proposed name: `x00_SpawnType44`. |
+| `x00_SpawnBlinkSpriteEffect` | Spawn a type 0x44 object with the specified variant and coordinates. Proposed name: `x00_SpawnBlinkSpriteEffect`. |
 | `x00_SelectSecondObjsFacingContact` | Select the second object’s facing from the contact result. |
 | `x00_SpawnEffect7` | Spawn a type-7 effect at the supplied position and inherit its parent’s timer. Proposed name: `x00_SpawnEffect7`. |
 | `x00_MarkContactOverlapSubtypeOne` | Mark contact with an overlapping subtype-one object. |
@@ -238,7 +238,7 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 | `x00_InitVertMotionAdvanceColl` | Initialize the vertical motion and advance it until the collision check succeeds. |
 | `x00_SetSubtypeAnimRunSubtype` | Initialize the subtype animation, run the subtype-zero update when active, or release the sprite. |
 | `x00_Start128TickRotDescent` | Rotate and descend for 128 ticks after the player reaches substate 5. |
-| `x00_SpawnType15TargetProg` | Spawn a type-0x15 target when the progress count is below six. |
+| `x00_SpawnApproachEnemyTarget` | Spawn a type-0x15 target when the progress count is below six. |
 | `x00_InitTaskRunUpdatePlayer` | Initialize the task, update after the player reaches the X threshold, or finish and release the task. |
 | `x00_InitTaskRunUpdateReady` | Initialize the task, update when ready, or finish and release it. |
 | `x00_SpawnTargetRunEventReady` | Spawn the target, update when ready, or finish and release the task. |

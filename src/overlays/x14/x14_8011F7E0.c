@@ -3,7 +3,7 @@
 extern u8 D_8009BCA6;
 
 /* Spawn type 0x4F and reset the animation state when the timer expires. */
-void x14_SpawnType4F2(Obj *obj) {
+void x14_AttackBossAimedShot(Obj *obj) {
     X14EventWork *work = (X14EventWork *)&obj->animSelect;
 
     switch (obj->unk7) {
@@ -26,7 +26,7 @@ void x14_SpawnType4F2(Obj *obj) {
         break;
     case 2:
         if (Anim_Tick(obj)) {
-            x14_SpawnType4F(obj);
+            x14_SpawnBossSparkEffect(obj);
             D_8009BCC0 = 0;
             x14_PickAnimBoundsBits1(obj);
 #ifndef VERSION_JP
@@ -60,14 +60,14 @@ void x14_SpawnType4F2(Obj *obj) {
 }
 
 /* Spawn type 0x43 at the parent's integer coordinates. */
-s32 x14_SpawnType43(Obj *obj) {
-    Obj *child = Actor_AllocType2();
+s32 x14_SpawnBossGrabSpin(Obj *obj) {
+    Obj *child = Actor_AllocEnemy();
     /* The caller ignores the result. Keep the null allocation in v0 across the test. */
     register s32 z asm("v0") = (s32)child;
 
     if (child) {
         child->active = 1;
-        child->type = 0x43;
+        child->type = OBJ_ENEMY_BOSS_GRAB_SPIN;
         child->subtype = obj->dirFlags & 1;
         child->animSelect = obj->dirFlags & 1;
         child->x.h.i = obj->x.h.i;
@@ -270,7 +270,7 @@ void x14_CarryRotPlayerReleaseOn(Obj *obj) {
         }
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -289,11 +289,11 @@ void x14_SpawnThreeObjsFacingOffsets(Obj *parent, s32 flags) {
         facing = 0;
     }
     for (i = 0; i < 3; i++) {
-        Obj *obj = Actor_AllocType2();
+        Obj *obj = Actor_AllocEnemy();
 
         if (obj) {
             obj->active = 2;
-            obj->type = 0x46;
+            obj->type = OBJ_ENEMY_BOSS_FALLING_HAZARD;
             obj->subtype = i + 1;
             obj->dirFlags = facing;
             obj->velX = D_801258F4[i * 2];
@@ -347,11 +347,11 @@ s32 x14_BounceOffWallScatterFragments(Obj *obj) {
                     facing = 0;
                 }
                 for (i = 0; i < 3; i++) {
-                    Obj *child = Actor_AllocType2();
+                    Obj *child = Actor_AllocEnemy();
 
                     if (child) {
                         child->active = 2;
-                        child->type = 0x46;
+                        child->type = OBJ_ENEMY_BOSS_FALLING_HAZARD;
                         child->subtype = i + 1;
                         child->dirFlags = facing;
                         child->velX = D_801258F4[i * 2];
@@ -372,7 +372,7 @@ s32 x14_BounceOffWallScatterFragments(Obj *obj) {
                     }
                 }
             }
-            Effect_SpawnType32(0, (s16)(obj->x.h.i + dx), obj->y.h.i, obj->z.h.i);
+            Effect_SpawnBurstEmitter(0, (s16)(obj->x.h.i + dx), obj->y.h.i, obj->z.h.i);
             obj->velY -= obj->velY >> 2;
         }
     }
@@ -381,11 +381,11 @@ s32 x14_BounceOffWallScatterFragments(Obj *obj) {
             s32 i, facing = 0;
 
             for (i = 0; i < 3; i++) {
-                Obj *child = Actor_AllocType2();
+                Obj *child = Actor_AllocEnemy();
 
                 if (child) {
                     child->active = 2;
-                    child->type = 0x46;
+                    child->type = OBJ_ENEMY_BOSS_FALLING_HAZARD;
                     child->subtype = i + 1;
                     child->dirFlags = facing;
                     child->velX = D_801258F4[i * 2];
@@ -403,11 +403,11 @@ s32 x14_BounceOffWallScatterFragments(Obj *obj) {
             s32 i, facing = 1;
 
             for (i = 0; i < 3; i++) {
-                Obj *child = Actor_AllocType2();
+                Obj *child = Actor_AllocEnemy();
 
                 if (child) {
                     child->active = 2;
-                    child->type = 0x46;
+                    child->type = OBJ_ENEMY_BOSS_FALLING_HAZARD;
                     child->subtype = i + 1;
                     child->dirFlags = facing;
                     child->velX = D_801258F4[i * 2];
@@ -420,21 +420,21 @@ s32 x14_BounceOffWallScatterFragments(Obj *obj) {
                 }
             }
         }
-        Effect_SpawnType32(2, obj->x.h.i, (s16)(obj->y.h.i + 36), obj->z.h.i);
+        Effect_SpawnBurstEmitter(2, obj->x.h.i, (s16)(obj->y.h.i + 36), obj->z.h.i);
         return 1;
     }
     return 0;
 }
 
 /* Spawn type 0x46 at a camera offset using the parent's integer Z. */
-s32 x14_SpawnType462(Obj *obj) {
-    Obj *child = Actor_AllocType2();
+s32 x14_SpawnBossFallingHazard(Obj *obj) {
+    Obj *child = Actor_AllocEnemy();
     /* The caller ignores the result. Keep the null allocation in v0 across the test. */
     register s32 z asm("v0") = (s32)child;
 
     if (child) {
         child->active = 1;
-        child->type = 0x46;
+        child->type = OBJ_ENEMY_BOSS_FALLING_HAZARD;
         child->subtype = 0;
         child->variant = 0;
         child->x.h.i = D_1F800176 + 160;
@@ -493,7 +493,7 @@ void x14_StartCamAccelSpinGround(Obj *obj) {
 extern u8 D_80125900[];
 
 /* Move and spin a type 0x46 fragment, then blink near the end of its timer. */
-void x14_MoveSpinType46Fragment(Obj *obj) {
+void x14_MoveSpinBossFragment(Obj *obj) {
     switch (obj->substate) {
     case 0:
         obj->timer = (Rand() & 0x30) + 90;
@@ -589,26 +589,26 @@ void x14_SelectModelBoundsFallingObj(Obj *obj) {
             Obj_DispatchIfVisible(obj);
             x14_StartCamAccelSpinGround(obj);
         } else {
-            x14_MoveSpinType46Fragment(obj);
+            x14_MoveSpinBossFragment(obj);
         }
         break;
     case 2:
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
 
 /* Spawn type 0x47 beside the parent and set its direction. */
-s32 x14_SpawnType47(Obj *obj, u8 index) {
-    Obj *child = Actor_AllocType2();
+s32 x14_SpawnBossRollingShot(Obj *obj, u8 index) {
+    Obj *child = Actor_AllocEnemy();
     /* The caller ignores the result. Keep the null allocation in v0 across the test. */
     register s32 angle asm("v0") = (s32)child;
     s16 x, dx, dy;
 
     if (child) {
         child->active = 1;
-        child->type = 0x47;
+        child->type = OBJ_ENEMY_BOSS_ROLLING_SHOT;
         child->subtype = index;
         child->variant = 0;
         if (obj->dirFlags & 1) {
@@ -629,15 +629,15 @@ s32 x14_SpawnType47(Obj *obj, u8 index) {
 }
 
 /* Spawn six type 0x47 objects with the parent's appearance and position. */
-void x14_SpawnSixType47Objs(Obj *parent, u8 subtype) {
+void x14_SpawnSixBossRollingShots(Obj *parent, u8 subtype) {
     s32 i;
 
     for (i = 0; i < 6; i++) {
-        Obj *child = Actor_AllocType2();
+        Obj *child = Actor_AllocEnemy();
 
         if (child) {
             child->active = 2;
-            child->type = 0x47;
+            child->type = OBJ_ENEMY_BOSS_ROLLING_SHOT;
             child->subtype = subtype;
             child->variant = i + 1;
             child->state = 2;
@@ -658,11 +658,11 @@ void x14_SpawnOneTwoPairsChildren(Obj *parent, s32 variant) {
     switch ((s16)variant) {
     case 0:
         {
-            Obj *child = Actor_AllocType4();
+            Obj *child = Actor_AllocProp();
 
             if (child) {
                 child->active = 1;
-                child->type = 0x43;
+                child->type = OBJ_PROP_X14_LARGE_FOLLOWER;
                 child->subtype = 0;
                 child->unk30 = -53 * 65536;
                 child->unk34 = -25 * 65536;
@@ -674,11 +674,11 @@ void x14_SpawnOneTwoPairsChildren(Obj *parent, s32 variant) {
             }
         }
         {
-            Obj *child = Actor_AllocType4();
+            Obj *child = Actor_AllocProp();
 
             if (child) {
                 child->active = 1;
-                child->type = 0x43;
+                child->type = OBJ_PROP_X14_LARGE_FOLLOWER;
                 child->subtype = 0;
                 child->unk30 = -3 * 65536;
                 child->unk34 = 68 * 65536;
@@ -692,11 +692,11 @@ void x14_SpawnOneTwoPairsChildren(Obj *parent, s32 variant) {
         break;
     case 1:
         {
-            Obj *child = Actor_AllocType4();
+            Obj *child = Actor_AllocProp();
 
             if (child) {
                 child->active = 1;
-                child->type = 0x43;
+                child->type = OBJ_PROP_X14_LARGE_FOLLOWER;
                 child->subtype = 0;
                 child->unk30 = 19 * 65536;
                 child->unk34 = -43 * 65536;
@@ -708,11 +708,11 @@ void x14_SpawnOneTwoPairsChildren(Obj *parent, s32 variant) {
             }
         }
         {
-            Obj *child = Actor_AllocType4();
+            Obj *child = Actor_AllocProp();
 
             if (child) {
                 child->active = 1;
-                child->type = 0x43;
+                child->type = OBJ_PROP_X14_LARGE_FOLLOWER;
                 child->subtype = 0;
                 child->unk30 = -18 * 65536;
                 child->unk34 = 42 * 65536;
@@ -814,11 +814,11 @@ void x14_SplitInSix(Obj *obj) {
             s32 i;
 
             for (i = 0; i < 6; i++) {
-                Obj *child = Actor_AllocType2();
+                Obj *child = Actor_AllocEnemy();
 
                 if (child) {
                     child->active = 2;
-                    child->type = 0x47;
+                    child->type = OBJ_ENEMY_BOSS_ROLLING_SHOT;
                     child->subtype = subtype;
                     child->variant = i + 1;
                     child->state = 2;

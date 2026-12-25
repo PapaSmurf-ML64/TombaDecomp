@@ -211,7 +211,7 @@ void x04_HideCollectedObjsCycleLast(Obj *obj) {
         }
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -364,7 +364,7 @@ void x04_SaveStartingPosBobDispatch(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -944,7 +944,7 @@ void x04_InitUpdateReleaseActorLifecycle(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -1085,7 +1085,7 @@ void x04_InitActorUpdateSubstatesAdvance(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }

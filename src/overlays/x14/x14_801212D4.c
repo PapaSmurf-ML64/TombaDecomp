@@ -180,10 +180,10 @@ void x14_InitUpdateSpriteRollingModel(Obj *obj) {
             obj->unkA = 17;
             obj->variant = 0;
             x14_SpawnOneTwoPairsChildren(obj, 0);
-            child = Actor_AllocType4();
+            child = Actor_AllocProp();
             if (child != NULL) {
                 child->active = 1;
-                child->type = 0x42;
+                child->type = OBJ_PROP_X14_SMALL_FOLLOWER;
                 child->subtype = 0;
                 child->unk30 = 0x150000;
                 child->unk34 = -0x40000;
@@ -257,20 +257,20 @@ void x14_InitUpdateSpriteRollingModel(Obj *obj) {
         }
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
 
 /* Spawn type 0x48 at the camera offset with the parent's Z position. */
-s32 x14_SpawnType482(Obj *obj) {
-    Obj *child = Actor_AllocType2();
+s32 x14_SpawnBossPigBag(Obj *obj) {
+    Obj *child = Actor_AllocEnemy();
     /* The caller ignores the result. Keep the null allocation in v0 across the test. */
     register s32 z asm("v0") = (s32)child;
 
     if (child) {
         child->active = 1;
-        child->type = 0x48;
+        child->type = OBJ_ENEMY_BOSS_PIG_BAG;
         child->subtype = 0;
         child->variant = 0;
         child->x.w = (u32)(D_1F800176 + 160) << 16;
@@ -287,13 +287,13 @@ typedef struct {
 
 extern X14SpawnPoint D_80125918[], D_80125998[];
 
-void x14_SpawnType612(s16, s16, s16);
+void x14_SpawnBossPairedBurstSub3(s16, s16, s16);
 
 /* Choose a nearby spawn point, then spawn a pair facing opposite directions. */
 void x14_ChooseSpawnPtSpawnPair(Obj *obj) {
     X14SpawnPoint *point;
 #ifdef VERSION_JP
-    /* Keep obj in s2 so found stays in s1 and i stays in s0 without US x14_SpawnType612. */
+    /* Keep obj in s2 so found stays in s1 and i stays in s0 without US x14_SpawnBossPairedBurstSub3. */
     register Obj *o asm("s2") = obj;
     s32 count, i, found, idx, x, y;
 #else
@@ -369,10 +369,10 @@ scan:
     y = point->y << 16;
 #ifdef VERSION_JP
     for (i = 0; i < 2; i++) {
-        child = Actor_AllocType3();
+        child = Actor_AllocEffect();
         if (child != NULL) {
             child->active = 2;
-            child->type = 0x25;
+            child->type = OBJ_EFFECT_BOSS_TIMED_SPRITE;
             child->dirFlags = i;
             child->x.w = x;
             child->y.w = y;
@@ -381,17 +381,17 @@ scan:
     }
 #else
     for (found = 0; found < 2; found++) {
-        child = Actor_AllocType3();
+        child = Actor_AllocEffect();
         if (child != NULL) {
             child->active = 2;
-            child->type = 0x25;
+            child->type = OBJ_EFFECT_BOSS_TIMED_SPRITE;
             child->dirFlags = found & 1;
             child->x.w = x;
             child->y.w = y;
             child->z.w = 0;
         }
     }
-    x14_SpawnType612(point->x, point->y, 0);
+    x14_SpawnBossPairedBurstSub3(point->x, point->y, 0);
 #endif
     Sound_PlayGetChannel(g_Area == 7 ? 245 : 233);
 }

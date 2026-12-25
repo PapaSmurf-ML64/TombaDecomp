@@ -102,7 +102,7 @@ void x02_SetSpritePalAnimSubtypes(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }

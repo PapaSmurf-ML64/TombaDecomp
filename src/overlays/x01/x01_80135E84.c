@@ -306,18 +306,18 @@ void x01_SetUpTwoSubtypesChoose(Obj *obj) {
         }
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
 
 /* Spawn a type 0x17 object in state 2 with the player facing bit. */
-void x01_SpawnType17(u8 subtype, s32 x, s32 y, s32 z) {
-    Obj *obj = Actor_AllocType2();
+void x01_SpawnTwoSubtypeActor(u8 subtype, s32 x, s32 y, s32 z) {
+    Obj *obj = Actor_AllocEnemy();
 
     if (obj) {
         obj->active = 1;
-        obj->type = 0x17;
+        obj->type = OBJ_ENEMY_X01_TWO_SUBTYPE_ACTOR;
         obj->dirFlags = D_800A53C6 & 1;
         /* Scalar position stores keep the facing load ahead of all three writes. */
         *(s32 *)((u8 *)obj + 0x10) = (u32)x << 16;
@@ -788,7 +788,7 @@ void x01_DispatchSpriteMoveCountCompleted(Obj *obj) {
         }
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }

@@ -201,7 +201,7 @@ update:
         *(volatile s16 *)obj->pad48 = 120;
         ((s16 *)obj->pad48)[6] = y;
 #ifndef VERSION_JP
-        x14_SpawnType61();
+        x14_SpawnBossPairedBurst();
 #endif
         break;
     case 13:
@@ -213,10 +213,10 @@ update:
             player->state = 1;
             player->substate = 48;
             player->substate2 = 0;
-            child = Actor_AllocType2();
+            child = Actor_AllocEnemy();
             if (child) {
                 child->active = 2;
-                child->type = 0x54;
+                child->type = OBJ_ENEMY_TRANSITION_ROUTER;
                 child->subtype = 1;
             }
         }
@@ -374,14 +374,14 @@ void x14_CycleAreaPalsSelectFirst(X14ModelList *out, u8 *file) {
 
 #ifndef VERSION_JP
 /* Spawn a child carrying the parent state and position. */
-void x14_SpawnType15Child(Obj *parent) {
-    Obj *child = Actor_AllocType3();
+void x14_SpawnBossFollowSprite(Obj *parent) {
+    Obj *child = Actor_AllocEffect();
 
     if (child != 0) {
         s8 layer;
 
         child->active = 1;
-        child->type = 0x15;
+        child->type = OBJ_EFFECT_BOSS_FOLLOW_SPRITE;
         child->variant = parent->substate;
         layer = parent->depth;
         child->parent = parent;
@@ -395,13 +395,13 @@ void x14_SpawnType15Child(Obj *parent) {
 
 /* Spawn a child at the parent position with its substate and a lower draw priority. */
 void x14_SpawnChildParentPosSubstate(Obj *parent) {
-    Obj *child = Actor_AllocType3();
+    Obj *child = Actor_AllocEffect();
 
     if (child != 0) {
         s8 layer;
 
         child->active = 1;
-        child->type = 0x60;
+        child->type = OBJ_EFFECT_BOSS_PARENT_TBL;
         child->variant = parent->substate;
         layer = parent->depth;
         child->parent = parent;
@@ -457,7 +457,7 @@ void x14_FollowParentSubstateMatchesSprite(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -523,21 +523,21 @@ void x14_InitSpriteAnimParentsTbl(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
 #endif
 
 /* Spawn type 0x23 with the requested variant at the parent's position. */
-s32 x14_SpawnType23(Obj *obj, s32 variant) {
-    Obj *child = Actor_AllocType3();
+s32 x14_SpawnBossVariantEffect(Obj *obj, s32 variant) {
+    Obj *child = Actor_AllocEffect();
     /* The caller ignores the result. Keep the null allocation in v0 across the test. */
     register s32 z asm("v0") = (s32)child;
 
     if (child) {
         child->active = 2;
-        child->type = 0x23;
+        child->type = OBJ_EFFECT_BOSS_VARIANT_SPRITE;
         child->subtype = variant;
         child->x.w = obj->x.w;
         child->y.w = obj->y.w;
@@ -600,7 +600,7 @@ void x14_PlayFirstAnimMoveVariants(Obj *obj) {
         break;
     case 2:
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -653,20 +653,20 @@ void x14_MoveSpriteTimerExpiresPausing(Obj *obj) {
         break;
     case 2:
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
 
 /* Spawn type 0x4F at the parent's integer coordinates. */
-s32 x14_SpawnType4F(Obj *obj) {
-    Obj *child = Actor_AllocType3();
+s32 x14_SpawnBossSparkEffect(Obj *obj) {
+    Obj *child = Actor_AllocEffect();
     /* The caller ignores the result. Keep the null allocation in v0 across the test. */
     register s32 z asm("v0") = (s32)child;
 
     if (child) {
         child->active = 2;
-        child->type = 0x4F;
+        child->type = OBJ_EFFECT_BOSS_SPARK_120;
         child->x.h.i = obj->x.h.i;
         child->y.h.i = obj->y.h.i;
         z = (u16)obj->z.h.i;
@@ -710,7 +710,7 @@ void x14_AnimSprite120UpdatesRelease(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -780,7 +780,7 @@ void x14_InitSpriteUpdateAnimTrigger(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -813,7 +813,7 @@ void x14_SetUpScaleSpriteActivate(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -854,7 +854,7 @@ void x14_SetUpSubtypeAnimUpdate(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -874,10 +874,10 @@ void x14_SpawnTwelveTrisOffsetParent(Obj *parent, s16 x, s16 y, s16 z) {
     GteSVec *vertices;
 
     for (i = 0; i < 12; i++) {
-        child = Actor_AllocType3();
+        child = Actor_AllocEffect();
         if (child) {
             child->active = 1;
-            child->type = 0x61;
+            child->type = OBJ_EFFECT_BOSS_PAIRED_BURST;
             child->subtype = 0;
             child->variant = i >> 1;
             child->unkA = 20;

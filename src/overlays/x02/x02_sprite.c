@@ -37,7 +37,7 @@ void x02_SaveSpritesStartingPosSubtract(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -423,7 +423,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -719,7 +719,7 @@ void x02_InitTransObjsUpdateParent(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }

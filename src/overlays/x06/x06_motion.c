@@ -242,7 +242,7 @@ void x06_ChooseResultScriptAdvanceDialog(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -369,7 +369,7 @@ void x06_AnimObjSpinArcRelease(Obj *obj) {
         }
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }

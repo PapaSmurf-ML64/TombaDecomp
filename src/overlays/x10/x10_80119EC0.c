@@ -120,7 +120,7 @@ void x10_InitSubtypeBoundsStartAction(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -152,7 +152,7 @@ void x10_InitObjsPosRotUpdate(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }

@@ -56,10 +56,10 @@ void x14_SpawnTwoGroupsTwelveEffects(s16 subtype, s16 x, s16 y, s16 z) {
     s32 delay;
 
     for (i = 0; i < 24; i++) {
-        child = Actor_AllocType3();
+        child = Actor_AllocEffect();
         if (child) {
             child->active = 1;
-            child->type = 0x61;
+            child->type = OBJ_EFFECT_BOSS_PAIRED_BURST;
             child->subtype = subtype;
             child->variant = i;
             child->unkA = 21;
@@ -278,12 +278,12 @@ void x14_RetractFourVtxTwiceRot(Obj *obj) {
 }
 
 /* Spawn a type 0x61 object with subtype 3 and a 32-tick timer. */
-void x14_SpawnType612(s16 x, s16 y, s16 z) {
-    Obj *obj = Actor_AllocType3();
+void x14_SpawnBossPairedBurstSub3(s16 x, s16 y, s16 z) {
+    Obj *obj = Actor_AllocEffect();
 
     if (obj) {
         obj->active = 1;
-        obj->type = 0x61;
+        obj->type = OBJ_EFFECT_BOSS_PAIRED_BURST;
         obj->subtype = 3;
         obj->xRef->h.i = x;
         obj->y.h.i = y;
@@ -338,8 +338,8 @@ void x14_InitRotTriMoveVtx(Obj *obj) {
 extern s16 D_1F80017E[];
 
 /* Spawn a type-0x61 object near the camera position. */
-void x14_SpawnType61(void) {
-    Obj *obj = Actor_AllocType3();
+void x14_SpawnBossPairedBurst(void) {
+    Obj *obj = Actor_AllocEffect();
 
     if (obj != NULL) {
         Fix32 *x = obj->xRef;
@@ -347,7 +347,7 @@ void x14_SpawnType61(void) {
         s16 y;
 
         obj->active = 1;
-        obj->type = 0x61;
+        obj->type = OBJ_EFFECT_BOSS_PAIRED_BURST;
         obj->subtype = 5;
         x->h.i = D_1F800176;
         y = D_1F80017A[0];

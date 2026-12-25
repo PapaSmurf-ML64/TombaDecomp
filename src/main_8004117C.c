@@ -32,48 +32,48 @@ void Item_Update(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->unk22 = 0;
-        if (obj->subtype == 0x3F && D_8009C132 != 255) {
+        if (obj->subtype == ITEM_FLOWER_SEEDS && D_8009C132 != 255) {
             obj->state = 3;
             break;
         }
-        if (obj->subtype == 0x9E && g_EventFlags[0x57] != 255) {
+        if (obj->subtype == ITEM_SEAWEED && g_EventFlags[0x57] != 255) {
             obj->state = 3;
             break;
         }
-        if (obj->subtype == 0x90 && D_8009C3EF < 4) {
+        if (obj->subtype == ITEM_WHAT_THE_THIEF_FORGOT && D_8009C3EF < 4) {
             break;
         }
-        if (obj->subtype == 0x3C && (!D_8009C175 || D_8009C175 == 255)) {
+        if (obj->subtype == ITEM_BOMB && (!D_8009C175 || D_8009C175 == 255)) {
             obj->state = 3;
             break;
         }
-        if (obj->subtype == 3 && obj->variant == 1 && (D_8009C114 != 255 || D_8009C371)) {
+        if (obj->subtype == ITEM_BANANAS && obj->variant == 1 && (D_8009C114 != 255 || D_8009C371)) {
             obj->state = 3;
             break;
         }
         Item_InitFromDesc(obj);
         switch (obj->type) {
-        case 1:
+        case OBJ_ITEM_DELAYED:
             obj->timer = 60;
             break;
-        case 2:
+        case OBJ_ITEM_DROPPED:
             obj->animSelect = 1;
             break;
-        case 3:
+        case OBJ_ITEM_CHEST_DROP:
             obj->active = 4;
             obj->animSelect = 1;
             obj->timer = 30;
             break;
-        case 4:
+        case OBJ_ITEM_SETTLED:
             obj->animSelect = 0;
             break;
-        case 5:
-        case 8:
+        case OBJ_ITEM_ARC_LAUNCH:
+        case OBJ_ITEM_ARC_BONUS:
             obj->velY2 = -0x500;
             obj->timer = 60;
             obj->unk34 = obj->y.h.i << 16;
             break;
-        case 10:
+        case OBJ_ITEM_LAUNCH_BOUNCE:
             if (obj->velY) {
                 obj->animSelect = 1;
             } else {
@@ -87,24 +87,24 @@ void Item_Update(Obj *obj) {
     case 1:
 #ifndef VERSION_JP
         offset = 8;
-        if (obj->subtype == 2 && obj->variant >= 4) {
+        if (obj->subtype == PICKUP_AP_GEM && obj->variant >= 4) {
             offset = 28;
         }
 #endif
         switch (obj->type) {
-        case 1:
-        case 3:
-        case 10:
+        case OBJ_ITEM_DELAYED:
+        case OBJ_ITEM_CHEST_DROP:
+        case OBJ_ITEM_LAUNCH_BOUNCE:
             if (obj->timer && !--obj->timer) {
                 obj->active = 1;
             }
             break;
         }
         switch (obj->type) {
-        case 2:
-        case 3:
-        case 4:
-        case 10:
+        case OBJ_ITEM_DROPPED:
+        case OBJ_ITEM_CHEST_DROP:
+        case OBJ_ITEM_SETTLED:
+        case OBJ_ITEM_LAUNCH_BOUNCE:
             if (obj->onFlaggedCell & 1) {
                 obj->onFlaggedCell = 0;
                 obj->animSelect = 1;
@@ -113,7 +113,7 @@ void Item_Update(Obj *obj) {
             } else if (obj->unk69 & 1) {
                 obj->unk69 = 0;
                 if (obj->velY <= 0x100) {
-                    if (obj->type == 4) {
+                    if (obj->type == OBJ_ITEM_SETTLED) {
                         obj->velX = 0;
                         obj->velY = 0;
                     }
@@ -128,7 +128,7 @@ void Item_Update(Obj *obj) {
             } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + offset)) {
 #endif
                 if (obj->velY <= 0x100) {
-                    if (obj->type == 4) {
+                    if (obj->type == OBJ_ITEM_SETTLED) {
                         obj->velX = 0;
                         obj->velY = 0;
                     }
@@ -142,7 +142,7 @@ void Item_Update(Obj *obj) {
                 obj->velX = -obj->velX;
             }
             if (obj->animSelect) {
-                if (obj->type == 10) {
+                if (obj->type == OBJ_ITEM_LAUNCH_BOUNCE) {
                     Obj_ApplyVelocity(obj);
                     if (obj->velY < 0x800) {
                         obj->velY += 32;
@@ -157,8 +157,8 @@ void Item_Update(Obj *obj) {
                 }
             }
             break;
-        case 5:
-        case 8:
+        case OBJ_ITEM_ARC_LAUNCH:
+        case OBJ_ITEM_ARC_BONUS:
             obj->unk30 += obj->velX << 8;
             obj->unk34 += obj->velY << 8;
             obj->unk34 += obj->velY2 << 8;
@@ -187,7 +187,7 @@ void Item_Update(Obj *obj) {
         D_8007DE28[D_8007DD88[obj->subtype]](obj);
         break;
     case 3:
-        Actor_FreeType5(obj);
+        Actor_FreeItem(obj);
         break;
     }
 }
@@ -249,7 +249,7 @@ void Obj_SpawnWithVelocity(mode, type, param, p, vx, vy)
     flag = param;
     /* Keep the ID copy before allocation and the flag computation after it. */
     do {
-        o = (Obj *)Actor_AllocType5();
+        o = (Obj *)Actor_AllocItem();
     } while (0);
     if (!o) {
         return;
@@ -409,7 +409,7 @@ void Item_BounceAndCallback(Obj *obj) {
     case 1:
 #ifndef VERSION_JP
         offset = 8;
-        if (obj->subtype == 2 && obj->variant >= 4) {
+        if (obj->subtype == PICKUP_AP_GEM && obj->variant >= 4) {
             offset = 28;
         }
 #endif
@@ -476,18 +476,18 @@ void Item_BounceAndCallback(Obj *obj) {
         D_8007DE28[D_8007DD88[obj->subtype]](obj);
         break;
     case 3:
-        Actor_FreeType5(obj);
+        Actor_FreeItem(obj);
         break;
     }
 }
 
-/* Spawns an object (Actor_AllocType5) of class 4, kind 9 from spawn record src (+1 type, +2 param),
+/* Spawns an object (Actor_AllocItem) of class 4, kind 9 from spawn record src (+1 type, +2 param),
  * placing it at pos (x/z/y halves at +2/+6/+0xA as 16.16) and copying +0x6B from parent. */
 void Obj_SpawnClass4Kind9(u8 *src, s16 *pos, s16 a2, s16 a3, u8 *parent) {
-    u8 *o = Actor_AllocType5();
+    u8 *o = Actor_AllocItem();
     if (o != NULL) {
         o[0] = 4;
-        o[2] = 9;
+        o[2] = OBJ_ITEM_BOUNCE_CALLBACK;
         o[3] = src[1];
         o[0xC] = src[2];
         o[0xF] = g_ItemDescs[D_8007E61C[src[1]]][3];
@@ -562,7 +562,7 @@ void Item_UpdateLaunchBounce(Obj *obj) {
         D_8007DE28[D_8007DD88[obj->subtype]](obj);
         break;
     case 3:
-        Actor_FreeType5(obj);
+        Actor_FreeItem(obj);
         break;
     }
 }
@@ -572,10 +572,10 @@ void Item_UpdateLaunchBounce(Obj *obj) {
  * from parent+0x94. */
 void Obj_SpawnFromParentWithPos(parent, type, param, pos, a4, a5) u8 *parent; s16 type; s16 param; s16 *pos; u16 a4; u16 a5; {
 
-    u8 *o = Actor_AllocType5();
+    u8 *o = Actor_AllocItem();
     if (o != NULL) {
         o[0] = 4;
-        o[2] = 3;
+        o[2] = OBJ_ITEM_CHEST_DROP;
         o[3] = type;
         o[0xC] = param | 0x80;
         o[0xF] = g_ItemDescs[D_8007E61C[type]][3];

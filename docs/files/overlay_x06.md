@@ -16,7 +16,7 @@ The local code begins at `x06_CameraMoveY`, which `x06_TrackCamSpawnGroupUpdate`
 | `x06_SetSubtypePalDrawAnim` | Set a subtype palette and draw the animation relative to the camera. | matched |
 | `x06_RaceCountdown` | Run the countdown, display the finish time or handle retry and exit. Proposed name: `x06_RaceCountdown`. | matched |
 | `x06_ClockDigit` | Display a timed glyph or a clock digit and release it after the countdown. Proposed name: `x06_ClockDigit`. | matched |
-| `x06_SpawnType56List` | Spawn type 0x56 objects from a list of position offsets. | matched |
+| `x06_SpawnClockDigitList` | Spawn type 0x56 objects from a list of position offsets. | matched |
 | `x06_PathAdvanceSegment` | Advance past empty or spent segments and update the path angles and height difference. Proposed name: `x06_PathAdvanceSegment`. | matched |
 | `x06_PathAddSpeed` | Add signed speed to path progress and handle segment crossings in either direction. Proposed name: `x06_PathAddSpeed`. | matched |
 | `x06_SelectMotionOffsetApplyFalling` | Select the motion offset and apply falling or oscillating motion. | matched |

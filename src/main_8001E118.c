@@ -59,7 +59,7 @@ u8 Audio_CheckCacheStatus(s32 i, s32 alternate, s32 arg) {
             Stage_CreateAreaObjects(i, 0, 60, arg);
             Hud_DrawDigits(i, 0);
             Sound_PlayGetChannel(42);
-            Obj_SpawnType0D(0);
+            Effect_SpawnOverlaySprite(0);
         }
     } else {
         Score_Update(D_80077520[D_80077608[i]]);
@@ -90,7 +90,7 @@ u8 Audio_StartUncachedEntry(s32 i, s32 unused, s32 arg) {
             Stage_CreateAreaObjects(i, 0, 60, arg);
             Hud_DrawDigits(i, 0);
             Sound_PlayGetChannel(42);
-            Obj_SpawnType0D(0);
+            Effect_SpawnOverlaySprite(0);
         }
     }
     return g_EventFlags[i];
@@ -745,10 +745,10 @@ void Hud_DrawDigits(s32 i, s32 mode) {
         count = 8;
     }
     for (j = 0; j < count; j++) {
-        obj = Actor_AllocType3();
+        obj = Actor_AllocEffect();
         if (obj) {
             obj->active = 1;
-            obj->type = 0x22;
+            obj->type = OBJ_EFFECT_TIMED_SPRITE;
             obj->subtype = mode;
             obj->variant = digits[j];
             obj->unkD = 1;

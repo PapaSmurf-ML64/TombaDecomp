@@ -61,6 +61,9 @@ typedef struct {
 typedef struct { s32 w[8]; } Blk32;
 typedef struct { s16 unk0; s16 unk2; } Pair16;
 
+#include "stages.h"
+#include "items.h"
+#include "obj_types.h"
 #include "obj.h"
 #include "functions.h"
 #include "globals.h"

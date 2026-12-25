@@ -336,13 +336,13 @@ void info3_DecorTask(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
 
 /* Object task: 0 = skip straight to 3 if D_8009C19C is set, 1 = animate
-   unless a character is selected, 3 = free (Actor_FreeType4). */
+   unless a character is selected, 3 = free (Actor_FreeProp). */
 void info3_PropTaskFlagC19C(Obj *obj) {
     u8 state = obj->state;
 
@@ -362,13 +362,13 @@ void info3_PropTaskFlagC19C(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
 
 /* Object task: 0 = activate (unk0 = 2), 1 = animate unless a character is
-   selected, 3 = free (Actor_FreeType4). */
+   selected, 3 = free (Actor_FreeProp). */
 void info3_PropTaskActive(Obj *obj) {
     u8 state = obj->state;
 
@@ -385,7 +385,7 @@ void info3_PropTaskActive(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -1099,10 +1099,10 @@ void info3_PlayerDescendLanding(Obj *obj) {
         D_8009BCA7 = 1;
         obj->substate2++;
         if (D_8009C361) {
-            effect = Actor_AllocType2();
+            effect = Actor_AllocEnemy();
             if (effect) {
                 effect->active = 2;
-                effect->type = 0x54;
+                effect->type = OBJ_ENEMY_TRANSITION_ROUTER;
                 effect->subtype = 1;
             }
             obj->substate2 = 3;

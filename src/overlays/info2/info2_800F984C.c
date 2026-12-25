@@ -407,7 +407,7 @@ void info2_PopulateAreaActorsC(Obj *parent) {
             end = 255;
             kind = 0x30;
             do {
-                obj = Actor_AllocType2();
+                obj = Actor_AllocEnemy();
                 next = i + 1;
                 if (obj) {
                     obj->active = 1;
@@ -446,11 +446,11 @@ void info2_PopulateAreaActorsC(Obj *parent) {
 
         i = 0;
         for (; p->id != 255; p++) {
-            Obj *obj = Actor_AllocType3();
+            Obj *obj = Actor_AllocEffect();
 
             if (obj) {
                 obj->active = 1;
-                obj->type = 0x1D;
+                obj->type = OBJ_EFFECT_INFO2_STAGE_OBJ;
                 obj->unkA = 13;
                 obj->dirFlags = 0;
                 obj->subtype = p->subtype;
@@ -555,11 +555,11 @@ void info2_PopulateAreaActorsD(Obj *parent) {
             }
             break;
         }
-        obj = Actor_AllocType2();
+        obj = Actor_AllocEnemy();
 
         if (obj) {
             obj->active = 1;
-            obj->type = 0x30;
+            obj->type = OBJ_ENEMY_STAGE_CONTROLLER;
             obj->unkA = 13;
             obj->dirFlags = p->base;
             obj->subtype = p->subtype;
@@ -590,11 +590,11 @@ propsOnly:
         }
         i = 0;
         for (; p->id != 255; p++) {
-            Obj *obj = Actor_AllocType3();
+            Obj *obj = Actor_AllocEffect();
 
             if (obj) {
                 obj->active = 1;
-                obj->type = 0x1D;
+                obj->type = OBJ_EFFECT_INFO2_STAGE_OBJ;
                 obj->unkA = 13;
                 obj->dirFlags = 0;
                 obj->subtype = p->subtype;

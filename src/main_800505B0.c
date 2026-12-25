@@ -1149,7 +1149,7 @@ void Contact_ResolveShiftedSubtype(Obj *a, Obj *b) {
 }
 
 /* Clears b+0x69, then on overlap: unless b's type (+2) is 0x26 set a+0xA0 = 4; set b+0x69 = 1. */
-void Contact_TestMarkType26(u8 *a, u8 *b) {
+void Contact_TestMarkNonNpc(u8 *a, u8 *b) {
     s16 hit;
 
     b[0x69] = 0;
@@ -1484,11 +1484,11 @@ void Contact_ApplyReactionAndPlace(Obj *a, Obj *b) {
         return;
     }
     if ((u8)(a->type - 5) < 3) {
-        Obj *effect = Actor_AllocType3();
+        Obj *effect = Actor_AllocEffect();
 
         if (effect) {
             effect->active = 2;
-            effect->type = 0x5B;
+            effect->type = OBJ_EFFECT_CHILD_FOLLOW;
             effect->parent = a;
             effect->child = b;
             b->active = 5;
@@ -3955,7 +3955,7 @@ void Contact_TransferFlagShallowSide(Obj *a, Obj *b) {
 }
 
 /* If a is type 0x22/0x2C and overlaps b (using b sizes only), reset a state to 2 and increment b counter at +6. */
-void Contact_HandleType22Or2C(u8 *a, u8 *b) {
+void Contact_HandlePlatformOrDrift(u8 *a, u8 *b) {
     if (a[2] == 0x22 || a[2] == 0x2C) {
         if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) < 0x5B &&
             (u16)(A16(b, 0x6C) + (A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2))) <= S16(b, 0x6E) &&

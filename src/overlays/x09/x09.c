@@ -710,51 +710,51 @@ void x09_MoveUpTimedIntervalSelect(Obj *obj) {
     }
 }
 
-Obj *x09_SpawnType1C(Obj *parent, s32 index);
+Obj *x09_SpawnParentLinkedActor(Obj *parent, s32 index);
 
 /* Spawn the child group for this subtype, retaining two children of subtype 5. */
 void x09_SpawnChildGroupSubtypeRetaining(Obj *obj) {
     switch (obj->subtype) {
     case 0:
-        x09_SpawnType1C(obj, 0);
+        x09_SpawnParentLinkedActor(obj, 0);
         break;
     case 1:
-        x09_SpawnType1C(obj, 1);
-        x09_SpawnType1C(obj, 2);
-        x09_SpawnType1C(obj, 3);
+        x09_SpawnParentLinkedActor(obj, 1);
+        x09_SpawnParentLinkedActor(obj, 2);
+        x09_SpawnParentLinkedActor(obj, 3);
         break;
     case 2:
-        x09_SpawnType1C(obj, 4);
-        x09_SpawnType1C(obj, 5);
-        x09_SpawnType1C(obj, 6);
-        x09_SpawnType1C(obj, 7);
+        x09_SpawnParentLinkedActor(obj, 4);
+        x09_SpawnParentLinkedActor(obj, 5);
+        x09_SpawnParentLinkedActor(obj, 6);
+        x09_SpawnParentLinkedActor(obj, 7);
         break;
     case 4:
-        x09_SpawnType1C(obj, 8);
-        x09_SpawnType1C(obj, 9);
+        x09_SpawnParentLinkedActor(obj, 8);
+        x09_SpawnParentLinkedActor(obj, 9);
         break;
     case 5:
-        D_8009BCB0 = (u32)x09_SpawnType1C(obj, 10);
-        D_8009BCB4 = x09_SpawnType1C(obj, 11);
-        x09_SpawnType1C(obj, 12);
+        D_8009BCB0 = (u32)x09_SpawnParentLinkedActor(obj, 10);
+        D_8009BCB4 = x09_SpawnParentLinkedActor(obj, 11);
+        x09_SpawnParentLinkedActor(obj, 12);
         break;
     case 8:
-        x09_SpawnType1C(obj, 13);
-        x09_SpawnType1C(obj, 14);
-        x09_SpawnType1C(obj, 15);
-        x09_SpawnType1C(obj, 16);
-        x09_SpawnType1C(obj, 17);
-        x09_SpawnType1C(obj, 18);
+        x09_SpawnParentLinkedActor(obj, 13);
+        x09_SpawnParentLinkedActor(obj, 14);
+        x09_SpawnParentLinkedActor(obj, 15);
+        x09_SpawnParentLinkedActor(obj, 16);
+        x09_SpawnParentLinkedActor(obj, 17);
+        x09_SpawnParentLinkedActor(obj, 18);
         break;
     case 9:
-        x09_SpawnType1C(obj, 19);
+        x09_SpawnParentLinkedActor(obj, 19);
         break;
     case 10:
-        x09_SpawnType1C(obj, 20);
+        x09_SpawnParentLinkedActor(obj, 20);
         break;
     case 11:
-        x09_SpawnType1C(obj, 21);
-        x09_SpawnType1C(obj, 22);
+        x09_SpawnParentLinkedActor(obj, 21);
+        x09_SpawnParentLinkedActor(obj, 22);
         break;
     }
 }
@@ -766,15 +766,15 @@ extern s16 D_80129BC4[];
 extern s16 D_80129BC6[];
 
 /* Spawn a type 0x1C object and record its parent-relative position for flag 1. */
-Obj *x09_SpawnType1C(Obj *parent, s32 index) {
-    Obj *obj = Actor_AllocType2();
+Obj *x09_SpawnParentLinkedActor(Obj *parent, s32 index) {
+    Obj *obj = Actor_AllocEnemy();
 
     if (!obj) {
         return 0;
     }
     obj->active = 1;
     obj->unk1D = 0;
-    obj->type = 0x1C;
+    obj->type = OBJ_ENEMY_X09_PARENT_LINKED;
     obj->subtype = D_80129BC0[index * 8];
     obj->variant = D_80129BC1[index * 8];
     obj->unkA = 0;
@@ -914,7 +914,7 @@ void x09_WaitAnimSixTracksRun(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -935,7 +935,7 @@ void x09_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     if (i < 0) {
         return;
     }
-    o = Actor_AllocType3();
+    o = Actor_AllocEffect();
     if (!o) {
         return;
     }
@@ -1035,21 +1035,21 @@ void x09_InitSpriteReleaseAnimFinishes(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
 
 /* Spawn a type 0x26 object at its fixed starting position. */
-void x09_SpawnType26(void) {
-    Obj *obj = Actor_AllocType3();
+void x09_SpawnAnimReleaseEffect(void) {
+    Obj *obj = Actor_AllocEffect();
 
     if (obj != NULL) {
         Fix32 *x = obj->xRef;
         Fix32 *z;
 
         obj->active = 1;
-        obj->type = 0x26;
+        obj->type = OBJ_EFFECT_X09_ANIM_RELEASE;
         x->w = 0x7430000;
         z = obj->xRef2;
         obj->y.w = (s32)0xFCC00000;
@@ -1097,7 +1097,7 @@ void x09_SetUpAnimObjAllocate(Obj *obj) {
     x09_CopyFourCoordPairsFrame(obj);
     obj->timer = 0;
 
-    child = Actor_AllocType3();
+    child = Actor_AllocEffect();
     if (child != NULL) {
         child->active = 1;
         child->unk1D = obj->unk1D;
@@ -1163,7 +1163,7 @@ void x09_SetUpTwoSpritesPals(Obj *obj) {
     obj->subtype = 1;
     obj->anim = D_8012DD90[2];
     obj->timer = 0;
-    child = Actor_AllocType3();
+    child = Actor_AllocEffect();
     if (child != NULL) {
         u32 childModel;
         void *frame;
@@ -1234,20 +1234,20 @@ void x09_CountDown60SpawnTwo(Obj *obj) {
         }
         break;
     case 2:
-        child = Actor_AllocType2();
+        child = Actor_AllocEnemy();
         if (child != NULL) {
             child->active = 1;
-            child->type = 0x2C;
+            child->type = OBJ_ENEMY_X09_DRIFT_SPRITE;
             child->xRef->w = obj->xRef->w - (22 << 16);
             child->y = obj->y;
             child->xRef2->w = obj->xRef2->w - (26 << 16);
             child->subtype = 1;
             child->rot = 0xC0;
         }
-        child = Actor_AllocType2();
+        child = Actor_AllocEnemy();
         if (child != NULL) {
             child->active = 1;
-            child->type = 0x2C;
+            child->type = OBJ_ENEMY_X09_DRIFT_SPRITE;
             child->xRef->w = obj->xRef->w + (14 << 16);
             child->y = obj->y;
             child->xRef2->w = obj->xRef2->w - (22 << 16);

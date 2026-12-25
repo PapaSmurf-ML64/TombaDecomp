@@ -519,7 +519,7 @@ void x04_ApplyReactSubtractingTwoHp(Obj *obj, Obj *other) {
                 dir = one - dir;
                 other->dirFlags = dir;
                 if (other->state != 2) {
-                    Obj_SpawnType0DChild((u8 *)other);
+                    Effect_SpawnOverlaySpriteChild((u8 *)other);
                 }
                 other->state = 2;
                 other->substate = 0;
@@ -904,10 +904,10 @@ void x04_FallReboundTwiceRotFacing(Obj *obj) {
         }
         if (x04_ProbeGround(obj)) {
             if (!(obj->unk69 & 8)) {
-                effect = Actor_AllocType3();
+                effect = Actor_AllocEffect();
                 if (effect) {
                     effect->active = 1;
-                    effect->type = 16;
+                    effect->type = OBJ_EFFECT_STAGE_ANIM;
                     effect->subtype = 1;
                     effect->x.h.i = obj->x.h.i;
                     effect->y.h.i = obj->y.h.i + 16;
@@ -967,10 +967,10 @@ void x04_FallReboundTwiceRotFacing(Obj *obj) {
             obj->unk9C = 2;
             if (x04_ProbeGround(obj)) {
                 if (!(obj->unk69 & 8)) {
-                    effect = Actor_AllocType3();
+                    effect = Actor_AllocEffect();
                     if (effect) {
                         effect->active = 1;
-                        effect->type = 16;
+                        effect->type = OBJ_EFFECT_STAGE_ANIM;
                         effect->subtype = 1;
                         effect->x.h.i = obj->x.h.i;
                         effect->y.h.i = obj->y.h.i + 16;
@@ -1051,10 +1051,10 @@ void x04_FallReboundTwiceRotFacing(Obj *obj) {
             obj->unk9C = 2;
             if (x04_ProbeGround(obj)) {
                 if (!(obj->unk69 & 8)) {
-                    effect = Actor_AllocType3();
+                    effect = Actor_AllocEffect();
                     if (effect) {
                         effect->active = 1;
-                        effect->type = 16;
+                        effect->type = OBJ_EFFECT_STAGE_ANIM;
                         effect->subtype = 1;
                         effect->x.h.i = obj->x.h.i;
                         effect->y.h.i = obj->y.h.i + 16;
@@ -1155,10 +1155,10 @@ void x04_JumpSpawnLandingEffectOn(Obj *obj) {
         obj->y.w += obj->velY * 256;
         if (x04_ProbeGround(obj)) {
             if (!(obj->unk69 & 8)) {
-                effect = Actor_AllocType3();
+                effect = Actor_AllocEffect();
                 if (effect) {
                     effect->active = 1;
-                    effect->type = 16;
+                    effect->type = OBJ_EFFECT_STAGE_ANIM;
                     effect->subtype = 1;
                     effect->x.h.i = obj->x.h.i;
                     effect->y.h.i = obj->y.h.i + 16;
@@ -2199,10 +2199,10 @@ void x04_ApplyGravityCycleReactFrames(Obj *obj) {
                 obj->unk72 = *box;
                 obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
             }
-            effect = Actor_AllocType3();
+            effect = Actor_AllocEffect();
             if (effect) {
                 effect->active = 1;
-                effect->type = 16;
+                effect->type = OBJ_EFFECT_STAGE_ANIM;
                 effect->subtype = 0;
                 offset = obj->dirFlags & 1 ? 16 : -16;
                 effect->x.h.i = obj->x.h.i + offset;
@@ -2407,7 +2407,7 @@ void x04_ApplySpinningRecoilWaitOn(Obj *obj) {
                     obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
                 }
 #ifndef VERSION_JP
-                Obj_SpawnType0DChild((u8 *)obj);
+                Effect_SpawnOverlaySpriteChild((u8 *)obj);
 #endif
             } else {
                 obj->unk9C = 1;
@@ -2477,7 +2477,7 @@ void x04_ApplySpinningRecoilWaitOn(Obj *obj) {
                         obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
                     }
 #ifndef VERSION_JP
-                    Obj_SpawnType0DChild((u8 *)obj);
+                    Effect_SpawnOverlaySpriteChild((u8 *)obj);
 #endif
                 } else if (work->repeats--) {
                     obj->velY -= 128;
@@ -2503,7 +2503,7 @@ void x04_ApplySpinningRecoilWaitOn(Obj *obj) {
                         obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
                     }
 #ifndef VERSION_JP
-                    Obj_SpawnType0DChild((u8 *)obj);
+                    Effect_SpawnOverlaySpriteChild((u8 *)obj);
 #endif
                 }
             }
@@ -2914,7 +2914,7 @@ void x04_InitActorDispatchVisActions(Obj *obj) {
         }
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -3071,7 +3071,7 @@ void x04_SetUpLinkedPartChoose(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -3734,7 +3734,7 @@ void x04_AnimObjSpawnChildPos(Obj *obj) {
         }
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }

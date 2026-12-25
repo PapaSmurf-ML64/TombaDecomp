@@ -376,7 +376,7 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -398,7 +398,7 @@ void x04_InitSpriteUpdateAnimRelease(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }

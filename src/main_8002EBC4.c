@@ -158,20 +158,20 @@ void Obj_UpdateTwoVariantSprite(u8 *o) {
         o[4]++;
         break;
     case 3:
-        Actor_FreeType3(o);
+        Actor_FreeEffect(o);
         break;
     }
 }
 
 /* Spawns a type-0x12 sprite child of `src` at integer (x, y, z), taking its frame/clut from D_8009B6A0. */
-void Obj_SpawnType12Child(Obj *src, s32 x, s32 y, s32 z) {
-    Obj *o = (Obj *)Actor_AllocType3();
+void Effect_SpawnTwoVariantChild(Obj *src, s32 x, s32 y, s32 z) {
+    Obj *o = (Obj *)Actor_AllocEffect();
     if (o != NULL) {
         s16 t;
         u16 u;
         u8 *p;
         o->active = 1;
-        o->type = 0x12;
+        o->type = OBJ_EFFECT_TWO_VARIANT_SPRITE;
         t = src->dirFlags;
         p = D_8009B6A0;
         o->x.w = x << 16;
@@ -199,10 +199,10 @@ void Obj_SpawnType12Child(Obj *src, s32 x, s32 y, s32 z) {
 void Player_SpawnShadowEffect(void) {
     Obj *o;
     if (D_8009C260 != 0) {
-        o = (Obj *)Actor_AllocType3();
+        o = (Obj *)Actor_AllocEffect();
         if (o != NULL) {
             o->active = 1;
-            o->type = 0x12;
+            o->type = OBJ_EFFECT_TWO_VARIANT_SPRITE;
             o->dirFlags = g_Player.dirFlags & 1;
             o->x = g_Player.x;
             o->y = g_Player.y;
@@ -278,7 +278,7 @@ void Obj_TrackPlayerHeight(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -324,7 +324,7 @@ void Obj_UpdateFrontSprite(Obj *o) {
         o->state++;
         break;
     case 3:
-        Actor_FreeType3((u8 *)o);
+        Actor_FreeEffect((u8 *)o);
         break;
     }
 }
@@ -401,7 +401,7 @@ void Obj_UpdateRisingOscSprite(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -412,11 +412,11 @@ void Obj_DispatchSubtype7C848(u8 *obj) {
 }
 
 /* Spawns a type-0x13 child sprite of `src` at its position; mode a1 == 0 uses clut (0x80,0x1F0) and texture D_1F8002CC, otherwise frame 0x14 with texture D_1F8002D8 one layer in front of the player. */
-void Obj_SpawnType13Child(Obj *src, s16 mode, s32 param) {
-    Obj *o = (Obj *)Actor_AllocType3();
+void Effect_SpawnSubtypeDispatchChild(Obj *src, s16 mode, s32 param) {
+    Obj *o = (Obj *)Actor_AllocEffect();
     if (o != NULL) {
         o->active = 1;
-        o->type = 0x13;
+        o->type = OBJ_EFFECT_SUBTYPE_DISPATCH;
         o->dirFlags = src->dirFlags;
         *(Vec3A *)&o->x = *(Vec3A *)&src->x;
         if (mode == 0) {
@@ -867,7 +867,7 @@ void Text_ProcessCommands(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(&t->obj);
+        Actor_FreeEffect(&t->obj);
         break;
     }
 }
@@ -925,7 +925,7 @@ void *Text_Create(s32 group, s32 message, void *pos, s32 mode, s32 arg) {
 
     for (i = 0; (available = i < 4); i++) {
         if (g_TextListHeaders[i].count == -1) {
-            t = Actor_AllocType3();
+            t = Actor_AllocEffect();
             if (t) {
                 t->obj.active = 1;
                 t->obj.type = 0x1A;

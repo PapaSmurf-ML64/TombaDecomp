@@ -73,7 +73,7 @@ void x10_WaitEvent5CSetPlayer(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -177,7 +177,7 @@ void x10_InitBoundsSelectDrivenConstant(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }

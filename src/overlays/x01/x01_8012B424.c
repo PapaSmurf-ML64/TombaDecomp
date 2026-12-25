@@ -387,10 +387,10 @@ void x01_SpawnCompObjSlideIn(Obj *obj) {
             Obj *child;
             s16 offset;
 
-            child = Actor_AllocType3();
+            child = Actor_AllocEffect();
             if (child) {
                 child->active = 1;
-                child->type = 16;
+                child->type = OBJ_EFFECT_STAGE_ANIM;
                 if (obj->dirFlags & 1) {
                     offset = 16;
                 } else {
@@ -758,10 +758,10 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
                 Obj *child;
                 s16 offset;
 
-                child = Actor_AllocType3();
+                child = Actor_AllocEffect();
                 if (child) {
                     child->active = 1;
-                    child->type = 16;
+                    child->type = OBJ_EFFECT_STAGE_ANIM;
                     child->subtype = 0;
                     if (obj->dirFlags & 1) {
                         offset = 16;
@@ -1141,7 +1141,7 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
                     obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
                 }
 #ifndef VERSION_JP
-                Obj_SpawnType0DChild((u8 *)obj);
+                Effect_SpawnOverlaySpriteChild((u8 *)obj);
 #endif
             } else {
                 obj->active = 3;
@@ -1240,7 +1240,7 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
                     obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
                 }
 #ifndef VERSION_JP
-                Obj_SpawnType0DChild((u8 *)obj);
+                Effect_SpawnOverlaySpriteChild((u8 *)obj);
 #endif
             } else if (state->remaining--) {
                 obj->unk28 = D_800771FC;
@@ -1265,7 +1265,7 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
                     obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
                 }
 #ifndef VERSION_JP
-                Obj_SpawnType0DChild((u8 *)obj);
+                Effect_SpawnOverlaySpriteChild((u8 *)obj);
 #endif
             }
         }
@@ -1754,7 +1754,7 @@ void x01_DispatchObjBehaviorShakeBriefly(Obj *obj) {
         if (obj->subtype == 8 && !obj->variant) {
             (*(s16 *)obj->child)--;
         }
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -1889,7 +1889,7 @@ void x01_RotRootChainDetachSpawn(Obj *obj) {
         }
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }

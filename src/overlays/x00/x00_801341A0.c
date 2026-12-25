@@ -433,7 +433,7 @@ void x00_InteractionScript(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }

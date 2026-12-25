@@ -51,8 +51,8 @@ index in a `for` loop, reproduces the register allocation with ordinary
 C locals.
 
 `x18_SpawnList1` reads the list at `D_8011986C` until the flags halfword
-equals `0xFF`. Bit 7 selects type `0x1A` from `Actor_AllocType4`. The other
-entries use type `0x32` from `Actor_AllocType2` and copy the animation fields
+equals `0xFF`. Bit 7 selects type `0x1A` from `Actor_AllocProp`. The other
+entries use type `0x32` from `Actor_AllocEnemy` and copy the animation fields
 and parent pointer. The type `0x32` path checks `unkBA` outside the
 allocation success test, so it can read through a null pointer if the
 pool is exhausted. When `unkBA` is 1, the object goes to state 2 if
@@ -107,7 +107,7 @@ third halfword of each group, then leaves movement to substate 1.
 Each moving update adds `0xC000` to the 16.16 X coordinate. When
 the integer half exceeds 480, it resets that half to −120 and
 keeps the fractional half. State 2 is idle and state 3 releases
-the object through `Actor_FreeType3`.
+the object through `Actor_FreeEffect`.
 
 ## Switch tables
 

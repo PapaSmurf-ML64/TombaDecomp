@@ -549,7 +549,7 @@ void x10_InitUpdateAnimSubstateRelease(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }

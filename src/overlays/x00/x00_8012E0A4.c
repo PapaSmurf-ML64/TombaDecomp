@@ -9,7 +9,7 @@ typedef struct {
 extern void *D_8013A56C[];
 extern s16 D_8013854C[][4];
 
-void x00_SpawnTypeC(Fix32 *);
+void x00_SpawnAnimPickupItem(Fix32 *);
 void x00_UpdateSubtypeZeroObjPropagate(Obj *);
 void x00_UpdateSubtypeZeroObjTwo(Obj *);
 void x00_UpdateSubtypeZeroObjPropagate2(Obj *);
@@ -34,7 +34,7 @@ void x00_SetUpLinkedPartsSelect(Obj *obj) {
                     pos[0].h.i = obj->xRef->h.i;
                     pos[1].h.i = obj->y.h.i - 16;
                     pos[2].h.i = obj->xRef2->h.i;
-                    x00_SpawnTypeC(pos);
+                    x00_SpawnAnimPickupItem(pos);
                 }
                 obj->state = 3;
                 break;
@@ -126,7 +126,7 @@ dispatch:
         obj->state++;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -783,7 +783,7 @@ void x00_SwingLinkedPartsLowerRot(Obj *obj) {
                 pos[0].h.i = obj->xRef->h.i;
                 pos[1].h.i = obj->y.h.i - 16;
                 pos[2].h.i = obj->xRef2->h.i;
-                x00_SpawnTypeC(pos);
+                x00_SpawnAnimPickupItem(pos);
             }
         }
         break;
@@ -1670,7 +1670,7 @@ void x00_DispatchFlightHitReactsAlt(Obj *obj) {
         }
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
     if (*(u16 *)&obj->padC8[2] == 1 && obj->unkC4 != *(u16 *)obj->anim) {
@@ -1740,7 +1740,7 @@ void x00_InitFourVtxSpriteRestore(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }

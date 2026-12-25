@@ -90,7 +90,7 @@ void x01_ScorePopupUpdate(ScoreDisplay *o) {
         o->obj.state++;
         break;
     case 3:
-        Actor_FreeType3(o);
+        Actor_FreeEffect(o);
         break;
     }
 }
@@ -111,7 +111,7 @@ void x01_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     if (i < 0) {
         return;
     }
-    o = Actor_AllocType3();
+    o = Actor_AllocEffect();
     if (!o) {
         return;
     }
@@ -232,7 +232,7 @@ void x01_StartDelaySpriteSetUp(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -263,11 +263,11 @@ void x01_SpawnUp32ObjsIn(s16 x, s16 y, s16 z) {
     s32 i;
 
     for (i = 0; i < 32; i++) {
-        Obj *obj = Actor_AllocType3();
+        Obj *obj = Actor_AllocEffect();
 
         if (obj) {
             obj->active = 1;
-            obj->type = 14;
+            obj->type = OBJ_EFFECT_X01_DELAYED_SPRITE;
             obj->xRef->w = (u32)x << 16;
             obj->y.w = (u32)y << 16;
             obj->xRef2->w = (u32)z << 16;
@@ -326,7 +326,7 @@ void x01_SetSpriteScaleRotPacked(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -368,7 +368,7 @@ void x01_SelectSpritePalDecodeScale(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -385,10 +385,10 @@ void x01_EmitSeriesFallingSpritesBlink(Obj *obj) {
         case 0:
             if (!((D_1F8001F8 + D_1F800198) & 1)) {
                 if (--obj->timer != -1) {
-                    child = Actor_AllocType3();
+                    child = Actor_AllocEffect();
                     if (child) {
                         child->active = 1;
-                        child->type = 0x1F;
+                        child->type = OBJ_EFFECT_X01_FALLING_BLINK;
                         child->subtype = 1;
                         child->xRef->w = obj->xRef->w;
                         child->xRef->h.i += obj->timer - 16;
@@ -488,21 +488,21 @@ void x01_EmitSeriesFallingSpritesBlink(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
 
 /* Spawn a type 0x1F object and start its lifetime timer. */
-void x01_SpawnType1F(s32 x, s32 y, s32 z) {
-    Obj *obj = Actor_AllocType3();
+void x01_SpawnFallingBlinkEffect(s32 x, s32 y, s32 z) {
+    Obj *obj = Actor_AllocEffect();
 
     if (obj != NULL) {
         Fix32 *xPos = obj->xRef;
         Fix32 *zPos;
 
         obj->active = 1;
-        obj->type = 0x1F;
+        obj->type = OBJ_EFFECT_X01_FALLING_BLINK;
         obj->subtype = 0;
         xPos->w = (u32)x << 16;
         zPos = obj->xRef2;
@@ -545,14 +545,14 @@ void x01_InitScaleSpriteAdvanceAnim(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
 
 /* Spawn a type 0x2D object with the supplied subtype and position. */
-void x01_SpawnType2D(u8 subtype, s32 x, s32 y, s32 z) {
-    Obj *obj = Actor_AllocType3();
+void x01_SpawnScaleAnimEffect(u8 subtype, s32 x, s32 y, s32 z) {
+    Obj *obj = Actor_AllocEffect();
 
     if (obj != NULL) {
         Fix32 *xPos = obj->xRef;
@@ -560,7 +560,7 @@ void x01_SpawnType2D(u8 subtype, s32 x, s32 y, s32 z) {
 
         obj->subtype = subtype;
         obj->active = 1;
-        obj->type = 0x2D;
+        obj->type = OBJ_EFFECT_X01_SCALE_ANIM;
         xPos->w = (u32)x << 16;
         zPos = obj->xRef2;
         obj->y.w = (u32)y << 16;
@@ -568,7 +568,7 @@ void x01_SpawnType2D(u8 subtype, s32 x, s32 y, s32 z) {
     }
 }
 
-void x01_InitType3DObjStart(Obj *obj);
+void x01_InitAltRotEffect(Obj *obj);
 
 /* Spawn alternating sprites, then move and rotate each along its arc. */
 void x01_SpawnAltSpritesMoveRot(Obj *obj) {
@@ -583,7 +583,7 @@ void x01_SpawnAltSpritesMoveRot(Obj *obj) {
                     obj->state = 3;
                     break;
                 }
-                child = Actor_AllocType3();
+                child = Actor_AllocEffect();
                 if (child) {
                     u16 timer;
                     u8 frame;
@@ -597,13 +597,13 @@ void x01_SpawnAltSpritesMoveRot(Obj *obj) {
                     child->xRef->w = obj->xRef->w + 0x100000;
                     child->y.w = obj->y.w - 0x180000;
                     child->xRef2->w = obj->xRef2->w;
-                    x01_InitType3DObjStart(child);
+                    x01_InitAltRotEffect(child);
                 }
             }
             break;
         case 1:
             obj->state = 1;
-            x01_InitType3DObjStart(obj);
+            x01_InitAltRotEffect(obj);
             obj->dirFlags = (D_1F8001F8 + D_1F800198) & 1;
             obj->x.h.i += (Rand() & 3) * 8;
             obj->y.h.i += (Rand() & 3) * 12;
@@ -648,7 +648,7 @@ void x01_SpawnAltSpritesMoveRot(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -656,7 +656,7 @@ void x01_SpawnAltSpritesMoveRot(Obj *obj) {
 extern void *D_8013DACC[];
 
 /* Initialize the type 0x3D object and start its selected animation. */
-void x01_InitType3DObjStart(Obj *obj) {
+void x01_InitAltRotEffect(Obj *obj) {
     s32 index;
 
     obj->active = 1;

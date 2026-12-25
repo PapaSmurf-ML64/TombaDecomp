@@ -303,8 +303,8 @@ void Effect_UpdateMode0Or1(Obj *o) {
     }
 }
 
-/* Object state machine on +4: 0 init (Effect_InitFromTable7D2E8), 1 run Effect_UpdateMode0Or1 unless player class is 5, 2 advance, 3 free (Actor_FreeType3). */
-void Effect_UpdateType4E(u8 *o) {
+/* Object state machine on +4: 0 init (Effect_InitFromTable7D2E8), 1 run Effect_UpdateMode0Or1 unless player class is 5, 2 advance, 3 free (Actor_FreeEffect). */
+void Effect_UpdatePlayerAura(u8 *o) {
     switch (o[4]) {
     case 0:
 #ifdef VERSION_JP
@@ -335,17 +335,17 @@ void Effect_UpdateType4E(u8 *o) {
         o[4]++;
         break;
     case 3:
-        Actor_FreeType3(o);
+        Actor_FreeEffect(o);
         break;
     }
 }
 
-/* Like Effect_SpawnType4EAtPlayer but with the mode byte (+5) given by the caller. */
-void Effect_SpawnType4EWithMode(s32 id, s32 param, s32 mode) {
-    u8 *o = Actor_AllocType3();
+/* Like Effect_SpawnPlayerAuraAtPlayer but with the mode byte (+5) given by the caller. */
+void Effect_SpawnPlayerAuraWithMode(s32 id, s32 param, s32 mode) {
+    u8 *o = Actor_AllocEffect();
     if (o != NULL) {
         o[0] = 1;
-        o[2] = 0x4E;
+        o[2] = OBJ_EFFECT_PLAYER_AURA;
         o[3] = id;
         o[0xC] = param;
         *(s32 *)(o + 0x10) = g_Player.x.w;
@@ -356,11 +356,11 @@ void Effect_SpawnType4EWithMode(s32 id, s32 param, s32 mode) {
 }
 
 /* Spawns an object of type 0x4E with id a0 and param a1 at the player's position (D_800A53A8..B0). */
-void Effect_SpawnType4EAtPlayer(s32 id, s32 param) {
-    u8 *o = Actor_AllocType3();
+void Effect_SpawnPlayerAuraAtPlayer(s32 id, s32 param) {
+    u8 *o = Actor_AllocEffect();
     if (o != NULL) {
         o[0] = 1;
-        o[2] = 0x4E;
+        o[2] = OBJ_EFFECT_PLAYER_AURA;
         o[3] = id;
         o[0xC] = param;
         *(s32 *)(o + 0x10) = g_Player.x.w;
@@ -373,10 +373,10 @@ void Effect_SpawnType4EAtPlayer(s32 id, s32 param) {
 /* Spawn the selected group of type-0x4E actors at the player. */
 #define SPAWN_TYPE_4E(id, param, mode) do { \
     s32 _p = (param); \
-    u8 *o = Actor_AllocType3(); \
+    u8 *o = Actor_AllocEffect(); \
     if (o != NULL) { \
         o[0] = 1; \
-        o[2] = 0x4E; \
+        o[2] = OBJ_EFFECT_PLAYER_AURA; \
         o[3] = (id); \
         o[0xC] = _p; \
         *(s32 *)(o + 0x10) = g_Player.x.w; \
@@ -397,11 +397,11 @@ void Actor_SpawnGroups(s16 selector) {
     g_Player.unkCC = 2;
     switch (selector) {
     case 0:
-        common_SpawnType0AAtPlayer(0, 0, 0);
+        common_SpawnLaunchBounceItemAtPlayer(0, 0, 0);
         SPAWN_TYPE_4E(selector, 1, 0);
         break;
     case 1:
-        common_SpawnType0AAtPlayer(1, 0, 0);
+        common_SpawnLaunchBounceItemAtPlayer(1, 0, 0);
         SPAWN_TYPE_4E(selector, 5, 0);
         SPAWN_TYPE_4E(selector, 6, 0);
         SPAWN_TYPE_4E(selector, 7, 0);

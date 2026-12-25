@@ -178,7 +178,7 @@ void x17_SetUpScenerySpriteSubtype(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -546,7 +546,7 @@ void x17_InitUpdateReleaseActorLifecycle(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -671,7 +671,7 @@ void x17_InitUpdateReleaseActorSecond(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }

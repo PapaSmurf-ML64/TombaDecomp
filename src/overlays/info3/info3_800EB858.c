@@ -252,7 +252,7 @@ void info3_EventSpriteUpdate(Obj *obj) {
         }
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -839,7 +839,7 @@ void info3_CharTask(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -953,7 +953,7 @@ void info3_ObjTask(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -992,11 +992,11 @@ void info3_PopulateIndexedSlots(Obj *parent) {
                 goto advance;
             }
         }
-        obj = Actor_AllocType2();
+        obj = Actor_AllocEnemy();
         next = i + 1;
         if (obj) {
             obj->active = 1;
-            obj->type = 0x45;
+            obj->type = OBJ_ENEMY_INFO3_CHAR;
             obj->unkA = 13;
             obj->dirFlags = p->base;
             obj->subtype = p->subtype;

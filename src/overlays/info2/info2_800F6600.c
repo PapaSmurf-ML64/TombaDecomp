@@ -1664,7 +1664,7 @@ void info2_PopulateAreaActorsB(Obj *owner) {
         if (i == active && D_8009C269) {
             continue;
         }
-        obj = Actor_AllocType2();
+        obj = Actor_AllocEnemy();
         if (!obj) {
             continue;
         }
@@ -1672,7 +1672,7 @@ void info2_PopulateAreaActorsB(Obj *owner) {
         do {
             obj->active = active;
         } while (0);
-        obj->type = 0x30;
+        obj->type = OBJ_ENEMY_STAGE_CONTROLLER;
         obj->unkA = 13;
         obj->dirFlags = p->base;
         obj->subtype = p->subtype;

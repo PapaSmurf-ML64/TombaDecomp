@@ -11,7 +11,7 @@
 
     /* The first three cases retain the common item-use test. */
     switch (item) {
-    case 10: {
+    case ITEM_BUCKET: {
         u8 *flag = &D_8009C25F;
         if (*flag) {
             *flag = 0;
@@ -19,7 +19,7 @@
             *flag = 1;
         }
         Sound_PlayGetChannel(25);
-        if (item != 148) {
+        if (item != ITEM_SEASHELL_NECKLACE) {
             D_800A539C = 1;
             D_800A539D = 48;
             D_800A539E = 0;
@@ -28,7 +28,7 @@
         D_8009BCA9 = item;
         return 2;
     }
-    case 12: {
+    case ITEM_TEAR_JAR: {
         u8 *flag = &D_8009C360;
         if (*flag) {
             *flag = 0;
@@ -36,7 +36,7 @@
             *flag = 1;
         }
         Sound_PlayGetChannel(25);
-        if (item != 148) {
+        if (item != ITEM_SEASHELL_NECKLACE) {
             D_800A539C = 1;
             D_800A539D = 48;
             D_800A539E = 0;
@@ -45,10 +45,10 @@
         D_8009BCA9 = item;
         return 2;
     }
-    case 20: {
+    case ITEM_FUNKY_PARASOL: {
         u8 *flag;
         Sound_PlayGetChannel(25);
-        if (item != 148) {
+        if (item != ITEM_SEASHELL_NECKLACE) {
             D_800A539C = 1;
             D_800A539D = 48;
             D_800A539E = 0;
@@ -65,7 +65,7 @@
         D_800A5461 = 1;
         return 1;
     }
-    case 130: {
+    case ITEM_MYSTERIOUS_MUSHROOM: {
         u8 *flag = &D_8009C619;
         switch (*flag) {
         case 0:
@@ -81,7 +81,7 @@
         Sound_PlayGetChannel(25);
         return 1;
     }
-    case 146: {
+    case ITEM_ORDINARY_MUSHROOM: {
         u8 *flag = &D_8009C619;
         switch (*flag) {
         case 0:
@@ -97,7 +97,7 @@
         Sound_PlayGetChannel(25);
         return 1;
     }
-    case 24: {
+    case ITEM_DASHING_PANTS: {
         MENU_APPLY_PRESET();
         MENU_RESTORE_SETTINGS();
         D_8009C3F1[7] = 255;
@@ -114,7 +114,7 @@
         Sound_PlayGetChannel(25);
         return 1;
     }
-    case 28: {
+    case ITEM_FLASH_PANTS: {
         MENU_APPLY_PRESET();
         MENU_RESTORE_SETTINGS();
         D_8009C3F1[7] = 255;
@@ -131,7 +131,7 @@
         Sound_PlayGetChannel(25);
         return 1;
     }
-    case 29: {
+    case ITEM_JUMPING_PANTS: {
         u8 active;
         /* Keep the reused 1 in a0 and the flag load after the clear. */
         register s32 selected __asm__("$4");
@@ -155,7 +155,7 @@
         Sound_PlayGetChannel(25);
         return 1;
     }
-    case 32: {
+    case ITEM_NORMAL_PANTS: {
         MENU_APPLY_PRESET();
         MENU_RESTORE_SETTINGS();
         D_8009C3F1[7] = 255;
@@ -172,7 +172,7 @@
         Sound_PlayGetChannel(25);
         return 1;
     }
-    case 96: {
+    case ITEM_PSYCHIC_FISH: {
         u8 *flag = &D_8009C36E;
         if (!*flag) {
             if (D_8009C3F1[7] == 255) {
@@ -191,7 +191,7 @@
         Sound_PlayGetChannel(25);
         return 4;
     }
-    case 132: {
+    case ITEM_SACRED_FISH: {
         u8 *flag = &D_8009C363;
         if (!*flag) {
             if (D_8009C3F1[7] == 255) {
@@ -242,7 +242,7 @@
         Sound_PlayGetChannel(25);
         return 5;
     }
-    case 98: {
+    case ITEM_JEWEL_OF_FIRE: {
         u8 *active = &D_8009BCF8;
         if (*active == 1) {
             *active = 0;
@@ -286,7 +286,7 @@
         Sound_PlayGetChannel(25);
         return 1;
     }
-    case 99: {
+    case ITEM_JEWEL_OF_WATER: {
         /* Keep duration in v0 and the reused enable value in v1. */
         register s32 enabled __asm__("$3");
         register s32 duration __asm__("$2");
@@ -332,7 +332,7 @@
         Sound_PlayGetChannel(25);
         return 1;
     }
-    case 100: {
+    case ITEM_JEWEL_OF_WIND: {
         /* Keep duration in v0 and the reused enable value in v1. */
         register s32 enabled __asm__("$3");
         register s32 duration __asm__("$2");
@@ -378,7 +378,7 @@
         Sound_PlayGetChannel(25);
         return 1;
     }
-    case 27: {
+    case ITEM_BLACKJACK: {
         D_8009C61A = 0;
         Archive_LoadEntry(0);
         D_800A539C = 1;
@@ -387,7 +387,7 @@
         Sound_PlayGetChannel(25);
         return 1;
     }
-    case 33: {
+    case ITEM_GRAPPLE: {
         D_8009C61A = 8;
         Archive_LoadEntry(1);
         D_800A539C = 1;
@@ -396,7 +396,7 @@
         Sound_PlayGetChannel(25);
         return 1;
     }
-    case 34: {
+    case ITEM_GRAPPLEJACK: {
         D_8009C61A = 9;
         Archive_LoadEntry(2);
         D_800A539C = 1;
@@ -405,7 +405,7 @@
         Sound_PlayGetChannel(25);
         return 1;
     }
-    case 21: {
+    case ITEM_WOOD_BOOMERANG: {
         D_8009C61A = 5;
         D_800A539C = 1;
         D_800A539D = 48;
@@ -413,7 +413,7 @@
         Sound_PlayGetChannel(25);
         return 1;
     }
-    case 22: {
+    case ITEM_STONE_BOOMERANG: {
         D_8009C61A = 6;
         D_800A539C = 1;
         D_800A539D = 48;
@@ -421,7 +421,7 @@
         Sound_PlayGetChannel(25);
         return 1;
     }
-    case 23: {
+    case ITEM_IRON_BOOMERANG: {
         D_8009C61A = 7;
         D_800A539C = 1;
         D_800A539D = 48;
@@ -429,7 +429,7 @@
         Sound_PlayGetChannel(25);
         return 1;
     }
-    case 5: {
+    case ITEM_100_YEAR_OLD_BELL: {
         D_8009C0FC = 0;
         D_8009C0FE = 3;
         D_8009C108 = 0;
@@ -442,7 +442,7 @@
         D_8009BCA9 = item;
         return 1;
     }
-    case 124: {
+    case ITEM_1000_YEAR_OLD_BELL: {
         D_8009C0FC = 4;
         D_8009C0FE = 15;
         D_8009C108 = 0;
@@ -455,7 +455,7 @@
         D_8009BCA9 = item;
         return 1;
     }
-    case 151: {
+    case ITEM_10000_YEAR_OLD_BELL: {
         D_8009C0FC = 10;
         D_8009C0FE = 8;
         D_8009C108 = 0;
@@ -468,7 +468,7 @@
         D_8009BCA9 = item;
         return 1;
     }
-    case 152: {
+    case ITEM_MILLION_YEAR_OLD_BELL: {
         D_8009C0FC = 2;
         D_8009C0FE = 4;
         D_8009C108 = 0;
@@ -481,8 +481,8 @@
         D_8009BCA9 = item;
         return 1;
     }
-    case 11: {
-        obj = Actor_AllocType4();
+    case ITEM_TELESCOPE: {
+        obj = Actor_AllocProp();
         if (obj) {
             modelPtr = &sp_ModelFile;
             count = 1;
@@ -490,7 +490,7 @@
             base = *modelPtr;
             offset = *(s32 *)(model + 0x24);
             obj->dispatchList = 4;
-            obj->type = 18;
+            obj->type = OBJ_ITEM_STAGE_DISPATCH_C;
             obj->subtype = 1;
             obj->unkA4 = 0;
             obj->brightness = 0;
@@ -505,7 +505,7 @@
         }
         return 1;
     }
-    case 111: {
+    case ITEM_BLUE_CANDY: {
         health = &g_PlayerHealth;
         *health += 4;
         if (*health > D_8009BCD9) {
@@ -516,7 +516,7 @@
         Inventory_Remove(item, 1);
         return 1;
     }
-    case 154: {
+    case ITEM_YANS_LUNCH_BOX: {
         D_8009C27B = 0;
         g_PlayerHealth = D_8009BCD9;
         D_800A5432 = g_PlayerHealth;
@@ -524,13 +524,13 @@
         Inventory_Remove(item, 1);
         return 1;
     }
-    case 30: {
+    case ITEM_LUNCH_BOX: {
         if (g_Stage == 19) {
             break;
         }
         /* fall through */
     }
-    case 112: {
+    case ITEM_GREEN_CANDY: {
         health = &g_PlayerHealth;
         *health += 8;
         if (*health > D_8009BCD9) {
@@ -541,20 +541,20 @@
         Inventory_Remove(item, 1);
         return 1;
     }
-    case 31: {
+    case ITEM_LARGE_LUNCH_BOX: {
         if (g_Stage == 19) {
             break;
         }
         /* fall through */
     }
-    case 113: {
+    case ITEM_BLACK_CANDY: {
         g_PlayerHealth = D_8009BCD9;
         D_800A5432 = g_PlayerHealth;
         D_8009BCD8 = g_PlayerHealth;
         Inventory_Remove(item, 1);
         return 1;
     }
-    case 63: {
+    case ITEM_FLOWER_SEEDS: {
         D_8009BCF4 = D_8009BCD4 + 100000;
         Audio_InvalidateAndRestart(15, 1);
         Inventory_Remove(63, 1);
@@ -566,31 +566,31 @@
             D_8009BCA7 = 1;
         }
         switch (item) {
-        case 156:
+        case ITEM_HEALING_HERBS:
             D_8009C26F = 1;
             Inventory_Remove(156, 1);
             break;
-        case 157:
+        case ITEM_KNOWLEDGE_FRUIT:
             D_8009C270 = 1;
             Inventory_Remove(157, 1);
             break;
-        case 158:
+        case ITEM_SEAWEED:
             D_8009C271 = 1;
             Inventory_Remove(158, 1);
             break;
-        case 60:
+        case ITEM_BOMB:
             if (g_Stage == 17) {
                 Inventory_Remove(60, 1);
             }
             break;
-        case 117:
+        case ITEM_BLUE_POWDER:
             Inventory_Remove(117, 1);
             break;
         }
         break;
     }
     }
-    if (item != 148) {
+    if (item != ITEM_SEASHELL_NECKLACE) {
         D_800A539C = 1;
         D_800A539D = 48;
         D_800A539E = 0;

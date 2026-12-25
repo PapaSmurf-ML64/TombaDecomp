@@ -153,7 +153,7 @@ void common_ActorAnimLifecycle(Obj *o) {
         o->state++;
         break;
     case 3:
-        Actor_FreeType3(o);
+        Actor_FreeEffect(o);
         break;
     }
 }
@@ -227,7 +227,7 @@ void common_SpinFallingEffect(Obj *o) {
         o->state++;
         break;
     case 3:
-        Actor_FreeType3(o);
+        Actor_FreeEffect(o);
         break;
     }
 }
@@ -239,11 +239,11 @@ void common_SpawnSixOffsetEffects(src, x, y, z) u8 *src; s16 x; s16 y; s16 z; {
     Obj *o = (Obj *)src;
     s32 i;
     for (i = 0; i < 6; i++) {
-        Obj *p = Actor_AllocType3();
+        Obj *p = Actor_AllocEffect();
         if (p) {
             s8 *offset = D_80113DD0[i];
             p->active = 2;
-            p->type = 5;
+            p->type = OBJ_EFFECT_SPIN_FALL;
             p->dirFlags = 0;
             p->x.w = (x + *offset++) * 65536;
             p->y.w = (y + *offset++) * 65536;
@@ -265,7 +265,7 @@ extern void *func_8013A4EC[], *D_8013D8FC[], *func_8012D3D8[];
 extern s16 D_80113DE8[], D_80113DF8[];
 
 /* Spawn type 12 particles and update their drift and rotation until they expire. */
-void common_UpdateType12Particles(Obj *o) {
+void common_UpdateParticleBurst(Obj *o) {
     Obj *p;
     switch (o->state) {
     case 0:
@@ -274,10 +274,10 @@ void common_UpdateType12Particles(Obj *o) {
             if (--o->unk22 != -1)
                 break;
             o->unk22 = Rand() & 15;
-            p = Actor_AllocType3();
+            p = Actor_AllocEffect();
             if (p) {
                 p->active = 1;
-                p->type = 12;
+                p->type = OBJ_EFFECT_PARTICLE_BURST;
                 p->subtype = 1;
                 *(s16 *)&p->unkAC = (D_1F800198 + *(u16 *)&D_1F8001F8) & 1;
                 p->variant = Rand() & 7;
@@ -353,10 +353,10 @@ void common_UpdateType12Particles(Obj *o) {
             break;
 #ifndef VERSION_JP
         case 2:
-            p = Actor_AllocType3();
+            p = Actor_AllocEffect();
             if (p) {
                 p->active = 1;
-                p->type = 12;
+                p->type = OBJ_EFFECT_PARTICLE_BURST;
                 p->subtype = 3;
                 *(s16 *)&p->unkAC = (D_1F800198 + *(u16 *)&D_1F8001F8) & 1;
                 p->variant = o->timer + 7;
@@ -455,7 +455,7 @@ void common_UpdateType12Particles(Obj *o) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(o);
+        Actor_FreeEffect(o);
         break;
     }
 }
@@ -476,10 +476,10 @@ void common_SpawnShortAreaEffect(s32 x, s32 y, s32 z, s32 suppress) {
     stage = &g_Stage;
     if (*stage < 2 || *(s32 *)stage == 9) {
         if (*stage != 1 || !(D_8009C62B & 1)) {
-            p = Actor_AllocType3();
+            p = Actor_AllocEffect();
             if (p != NULL) {
                 p->active = 1;
-                p->type = 12;
+                p->type = OBJ_EFFECT_PARTICLE_BURST;
                 p->subtype = 0;
                 p->xRef->w = x << 16;
                 p->y.w = y << 16;
@@ -515,10 +515,10 @@ void common_SpawnShortAreaEffect(s32 x, s32 y, s32 z, s32 suppress) {
 void common_SpawnStage1Effect0C(s32 x, s32 y, s32 z) {
     Obj *p;
     if (g_GameState.stage == 1 && g_GameState.area < 2 && !(D_8009C62B & 1)) {
-        p = Actor_AllocType3();
+        p = Actor_AllocEffect();
         if (p != NULL) {
             p->active = 1;
-            p->type = 0xC;
+            p->type = OBJ_EFFECT_PARTICLE_BURST;
             p->subtype = 2;
             p->xRef->w = x << 16;
             p->y.w = y << 16;
@@ -577,7 +577,7 @@ void common_AnimateStageEffect(Obj *o) {
         o->state++;
         break;
     case 3:
-        Actor_FreeType3(o);
+        Actor_FreeEffect(o);
         break;
     }
 }
@@ -679,7 +679,7 @@ void common_AnimateVisibleSubtype(Obj *o) {
         o->state++;
         break;
     case 3:
-        Actor_FreeType3(o);
+        Actor_FreeEffect(o);
         break;
     }
 }
@@ -694,11 +694,11 @@ void common_SpawnStageEffect(s32 type, s16 x, s16 y, s16 z) {
     register s32 pos asm("s0");
     register s16 variant asm("s2") = type;
     register volatile u16 *stage asm("a0");
-    Obj *p = Actor_AllocType3();
+    Obj *p = Actor_AllocEffect();
 
     if (p != NULL) {
         p->active = 1;
-        p->type = 27;
+        p->type = OBJ_EFFECT_VISIBLE_SUBTYPE;
         p->x.w = x << 16;
         p->y.w = y << 16;
         depth = z << 16;
@@ -778,7 +778,7 @@ void common_SpinFallBlinkingEffect(Obj *o) {
         o->state++;
         break;
     case 3:
-        Actor_FreeType3(o);
+        Actor_FreeEffect(o);
         break;
     }
 }
@@ -791,10 +791,10 @@ void common_BurstFiveDebris(Obj *o, s16 x, s16 y, s16 z) {
     s32 i;
     Obj *p;
     for (i = 0; i < 5; i++) {
-        p = Actor_AllocType3();
+        p = Actor_AllocEffect();
         if (p != NULL) {
             p->active = 1;
-            p->type = 0x1E;
+            p->type = OBJ_EFFECT_BLINK_DEBRIS;
             p->variant = o->variant & 0x7F;
             p->x.w = (x + *d++) << 16;
             p->y.w = (y + *d) << 16;
@@ -855,7 +855,7 @@ void common_UpdateBlinkingSprite(Obj *o) {
         }
         break;
     case 3:
-        Actor_FreeType3(o);
+        Actor_FreeEffect(o);
         break;
     }
 }
@@ -890,7 +890,7 @@ void common_ChildFollowAndRelease(Obj *o) {
         o->state++;
         break;
     case 1:
-        Actor_FreeType3(o);
+        Actor_FreeEffect(o);
         break;
     }
 }
@@ -1010,7 +1010,7 @@ void common_FollowPlayerFacingOffset(Obj *o) {
     }
 }
 
-void common_SpawnCopyType5C(Obj *, s16, s16, s16);
+void common_SpawnSubEffectCopy(Obj *, s16, s16, s16);
 
 /* Orbit the parent and spawn trailing copies during its active states. */
 void common_OrbitParentWithTrails(Obj *o) {
@@ -1095,13 +1095,13 @@ void common_OrbitParentWithTrails(Obj *o) {
             o->y.h.i = dy + (parent->y.h.i + o->velY);
             o->xRef2->h.i = parent->xRef2->h.i;
             o->unk2C = 6;
-            common_SpawnCopyType5C(o, 0, 0, 0);
+            common_SpawnSubEffectCopy(o, 0, 0, 0);
             if (*(s16 *)parent->padA8 < 0x600) {
                 o->unk2C = 6;
                 if (Rand() & 1)
-                    common_SpawnCopyType5C(o, 4, 4, 0);
+                    common_SpawnSubEffectCopy(o, 4, 4, 0);
                 else
-                    common_SpawnCopyType5C(o, -4, -4, 0);
+                    common_SpawnSubEffectCopy(o, -4, -4, 0);
             }
             break;
         case 7:
@@ -1210,17 +1210,17 @@ void common_InitAndDispatchEffectSub(Obj *o) {
         o->state++;
         break;
     case 3:
-        Actor_FreeType3(o);
+        Actor_FreeEffect(o);
         break;
     }
 }
 
 /* Probably: spawn a type-0x5C (id 9) copy of this object offset by (dx, dy, dz), sharing its resources and animation. */
-void common_SpawnCopyType5C(Obj *o, s16 dx, s16 dy, s16 dz) {
-    Obj *p = Actor_AllocType3();
+void common_SpawnSubEffectCopy(Obj *o, s16 dx, s16 dy, s16 dz) {
+    Obj *p = Actor_AllocEffect();
     if (p != NULL) {
         p->active = 1;
-        p->type = 0x5C;
+        p->type = OBJ_EFFECT_SUB_EFFECT;
         p->subtype = 9;
         p->x = o->x;
         p->y = o->y;
@@ -1275,10 +1275,10 @@ void common_SpawnChildGroupAtParent(s16 kind, Obj *parent) {
         break;
     }
     for (i = 0; i < count; i++) {
-        child = Actor_AllocType3();
+        child = Actor_AllocEffect();
         if (child) {
             child->active = 1;
-            child->type = 92;
+            child->type = OBJ_EFFECT_SUB_EFFECT;
             child->subtype = subtype;
             child->variant = i;
             child->x.w = parent->x.w;
@@ -1314,10 +1314,10 @@ void common_SpawnEightColorParticles(s32 color) {
         break;
     }
     for (i = 0; i < 8; i++) {
-        p = Actor_AllocType3();
+        p = Actor_AllocEffect();
         if (p != NULL) {
             p->active = 1;
-            p->type = 0x5F;
+            p->type = OBJ_EFFECT_ORBIT_CAM_FADE;
             p->subtype = color;
             p->unkA = 19;
             p->variant = i;
@@ -1419,7 +1419,7 @@ void common_OrbitCameraFadeEffect(Obj *o) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(o);
+        Actor_FreeEffect(o);
         break;
     }
 }
@@ -1581,7 +1581,7 @@ void common_InitBoundsAndContact(Obj *o) {
         o->state++;
         break;
     case 3:
-        Actor_FreeType4(o);
+        Actor_FreeProp(o);
         break;
     }
 }
@@ -1649,7 +1649,7 @@ void common_SpringModelCompress(Obj *o) {
             Model_ApplyVertexDeltas(model->work, model->targets[0], model->weight[0]);
             o->velY += o->velY2 / ++o->timer;
             if (o->subtype == 0 && o->timer == 4)
-                Actor_SpawnType3Fixed(6, o->x.h.i, o->y.h.i - 10, o->z.h.i);
+                Effect_SpawnAtFixedPos(6, o->x.h.i, o->y.h.i - 10, o->z.h.i);
         } else {
             o->substate2 = 2;
             o->brightness = 0;

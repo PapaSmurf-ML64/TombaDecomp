@@ -29,7 +29,7 @@ void func_8011967C(Obj *);
 /* Dispatch the object by stage, area and subtype. */
 void Obj_DispatchOverlay(Obj *obj) {
     switch (g_Stage) {
-    case 2:
+    case STAGE_DWARF_VILLAGE:
         switch (g_Area) {
         case 2:
         case 3:
@@ -39,7 +39,7 @@ void Obj_DispatchOverlay(Obj *obj) {
             break;
         }
         break;
-    case 3:
+    case STAGE_PHOENIX_MOUNTAIN:
         switch (g_Area) {
         case 0:
         case 4:
@@ -74,8 +74,8 @@ void Obj_DispatchOverlay(Obj *obj) {
             break;
         }
         break;
-    case 4:
-    case 12:
+    case STAGE_HAUNTED_MANSION:
+    case STAGE_HAUNTED_MANSION_PURIFIED:
         switch (g_Area) {
         case 7:
             func_80128D4C(obj);
@@ -97,13 +97,13 @@ void Obj_DispatchOverlay(Obj *obj) {
             break;
         }
         break;
-    case 5:
+    case STAGE_BACCUS_VILLAGE:
         func_801164F4(obj);
         break;
-    case 9:
+    case STAGE_MUSHROOM_FOREST:
         func_801287FC(obj);
         break;
-    case 10:
+    case STAGE_DEEP_JUNGLE:
         switch (g_Area) {
         case 0:
         case 4:
@@ -128,7 +128,7 @@ void Obj_DispatchOverlay(Obj *obj) {
             break;
         }
         break;
-    case 11:
+    case STAGE_LUMBERJACK_FACTORY:
         switch (g_Area) {
         case 0:
         case 2:
@@ -140,7 +140,7 @@ void Obj_DispatchOverlay(Obj *obj) {
             break;
         }
         break;
-    case 16:
+    case STAGE_CLOCK_TOWER:
         switch (g_Area) {
         case 5:
             func_801172B0(obj);
@@ -150,7 +150,7 @@ void Obj_DispatchOverlay(Obj *obj) {
             break;
         }
         break;
-    case 17:
+    case STAGE_IRON_CASTLE:
         switch (g_Area) {
         case 0:
         case 1:
@@ -166,7 +166,7 @@ void Obj_DispatchOverlay(Obj *obj) {
             break;
         }
         break;
-    case 18:
+    case STAGE_Y_CROSSING:
         switch (g_Area) {
         case 0:
             break;

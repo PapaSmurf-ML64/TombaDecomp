@@ -448,9 +448,9 @@ void Sort_U32Insertion(s32 n, u32 *a)
 }
 
 /* Spawn a type-3 actor at (x,y,z) (16.16 fixed). */
-void Actor_SpawnType3Fixed(u8 a, s16 x, s16 y, s16 z)
+void Effect_SpawnAtFixedPos(u8 a, s16 x, s16 y, s16 z)
 {
-    u8 *p = Actor_AllocType3();
+    u8 *p = Actor_AllocEffect();
     if (p) {
         p[0] = 1;
         p[2] = a;
@@ -492,7 +492,7 @@ Obj *Stage_SpawnFlaggedEntry(u8 *entry) {
     if (entry[4] != 2) {
         return NULL;
     }
-    obj = Actor_AllocType2();
+    obj = Actor_AllocEnemy();
     if (obj == NULL) {
         return NULL;
     }
@@ -4035,10 +4035,10 @@ void Event_SetFlagAndSpawnMarker(s32 i, u8 v)
 {
     u8 *p;
     D_800B07CC[i] = v;
-    p = Actor_AllocType3();
+    p = Actor_AllocEffect();
     if (p) {
         p[0] = 1;
-        p[2] = 0x20;
+        p[2] = OBJ_EFFECT_RISING_SPRITE;
         p[0xC] = i;
     }
 }

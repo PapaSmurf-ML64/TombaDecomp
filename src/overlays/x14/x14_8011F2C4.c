@@ -23,7 +23,7 @@ void x14_RepeatAnimIndicesRandNumber(Obj *obj) {
     case 2:
         if (Anim_Tick(obj)) {
             Obj_SetFacingByX(obj);
-            x14_SpawnType47(obj, (u8)work->variant);
+            x14_SpawnBossRollingShot(obj, (u8)work->variant);
             x14_PickAnimBoundsBits1(obj);
 #ifndef VERSION_JP
             x14_SpawnChildParentPosSubstate(obj);

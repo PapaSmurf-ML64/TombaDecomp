@@ -48,10 +48,10 @@ void x11_StartInteractRunMsgs6(Obj *obj) {
             D_8009BCAA = 0;
             g_Player.unkB2 = 0;
             obj->dirFlags = 1;
-            child = (Obj *)Actor_AllocType5();
+            child = (Obj *)Actor_AllocItem();
             if (child) {
                 child->active = 2;
-                child->type = 15;
+                child->type = OBJ_ITEM_LAUNCHED;
                 child->subtype = 51;
                 child->variant = 128;
                 child->depth = 0;
@@ -274,10 +274,10 @@ void x11_RunMsgs7820(Obj *obj) {
             D_1F8001C6 = 0;
             D_8009BCAA = 0;
             g_Player.unkB2 = 0;
-            child = (Obj *)Actor_AllocType5();
+            child = (Obj *)Actor_AllocItem();
             if (child) {
                 child->active = 2;
-                child->type = 15;
+                child->type = OBJ_ITEM_LAUNCHED;
                 child->subtype = 51;
                 child->variant = 128;
                 child->depth = 0;
@@ -1255,7 +1255,7 @@ void x11_InitObjUpdateAdvanceRelease(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -1282,10 +1282,10 @@ void x11_SpawnList(Obj *parent) {
     type = 3;
     flags = &D_8009C1A9;
     for (; entry->flags != 0xFF; entry = &list[++i]) {
-        obj = Actor_AllocType2();
+        obj = Actor_AllocEnemy();
         if (obj) {
             obj->active = type;
-            obj->type = 0x32;
+            obj->type = OBJ_ENEMY_OVERLAY_DISPATCH;
             obj->unkA = 0;
             obj->dirFlags = entry->facing;
             obj->subtype = entry->subtype;

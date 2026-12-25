@@ -120,7 +120,7 @@ void Text_UpdateAndExpireList(u8 *o) {
         break;
     }
     case 3:
-        Actor_FreeType3(o);
+        Actor_FreeEffect(o);
         break;
     }
 }
@@ -172,7 +172,7 @@ u8 *Text_AllocObject(s32 id, s32 mode) {
         entry += id;
     }
     skip = 0;
-    t = Actor_AllocType3();
+    t = Actor_AllocEffect();
     if (t) {
         t->obj.active = 1;
         t->obj.type = 0x1C;
@@ -362,7 +362,7 @@ u8 *Text_AllocObject(s32 id, s32 mode) {
         entry += id;
     }
     skip = 0;
-    t = Actor_AllocType3();
+    t = Actor_AllocEffect();
     if (t) {
         t->obj.active = 1;
         t->obj.type = 0x1C;

@@ -258,7 +258,7 @@ void x03_StartInteractOnContactEvent(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -551,7 +551,7 @@ void x03_InitTriggerDispatchUpdateRelease(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }

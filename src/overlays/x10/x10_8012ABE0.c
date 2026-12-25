@@ -587,7 +587,7 @@ void x10_AnimFloatingObjUpdatePal(Obj *obj) {
         x10_ApplyPlayersHorizVelSelect(obj);
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -743,7 +743,7 @@ void x10_InitContactObjRunOne(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -775,9 +775,9 @@ void x10_SpawnUpEightObjsRel(Obj *obj) {
         if (--obj->unk8 == 0) {
             offset = D_8012E7CC;
             for (i = 0; i < 8; i++) {
-                child = Actor_AllocType2();
+                child = Actor_AllocEnemy();
                 if (child) {
-                    child->type = 0x3A;
+                    child->type = OBJ_ENEMY_X10_FOUR_VARIANT;
                     child->active = 2;
                     child->variant = i;
                     child->subtype = 3;
@@ -874,9 +874,9 @@ void x10_SpawnKindsEventObjsList(Obj *obj) {
     for (i = 0, entry = list; entry->flags != 0xFF; entry = &list[++i]) {
         /* Reload the type bit after checking the sentinel. */
         if (*(volatile u16 *)&entry->flags & 0x80) {
-            child = Actor_AllocType4();
+            child = Actor_AllocProp();
             if (child) {
-                child->type = 0x1A;
+                child->type = OBJ_PROP_UNUSED_1A;
                 child->active = 1;
                 child->unkA = 16;
                 child->dirFlags = entry->facing;
@@ -887,10 +887,10 @@ void x10_SpawnKindsEventObjsList(Obj *obj) {
                 child->z.h.i = entry->z;
             }
         } else {
-            child = Actor_AllocType2();
+            child = Actor_AllocEnemy();
             if (child) {
                 child->active = 1;
-                child->type = 0x32;
+                child->type = OBJ_ENEMY_OVERLAY_DISPATCH;
                 child->unkA = 0;
                 child->dirFlags = entry->facing;
                 child->subtype = entry->subtype;

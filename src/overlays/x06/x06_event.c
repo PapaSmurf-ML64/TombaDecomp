@@ -70,7 +70,7 @@ void x06_SetSubtypePalDrawAnim(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }

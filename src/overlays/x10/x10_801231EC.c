@@ -487,7 +487,7 @@ void x10_InitMoveSpriteDispatchTracking(Obj *obj) {
     switch (obj->state) {
     case 0:
         if (D_8009C62B & 0x40) {
-            Actor_FreeType2(obj);
+            Actor_FreeEnemy(obj);
             break;
         }
         obj->variant = obj->subtype;

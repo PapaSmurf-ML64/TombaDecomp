@@ -246,10 +246,10 @@ void x00_CreateCompSpriteRunEvent(Obj *obj) {
             obj->unk69 = 0;
             obj->onFlaggedCell = 0;
             obj->depth = 4;
-            child = Actor_AllocType3();
+            child = Actor_AllocEffect();
             if (child) {
                 child->active = 1;
-                child->type = 4;
+                child->type = OBJ_EFFECT_ANIM_ONCE;
                 child->x.w = obj->x.w;
                 child->y.w = obj->y.w + (16 << 16);
                 child->z.w = obj->z.w;
@@ -283,7 +283,7 @@ void x00_CreateCompSpriteRunEvent(Obj *obj) {
         obj->state = 3;
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }

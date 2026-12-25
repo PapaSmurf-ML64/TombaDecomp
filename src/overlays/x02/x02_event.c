@@ -83,7 +83,7 @@ extern void Obj_SpawnVelMode0(s16, s16, s32);
 
 /* Spawn object 0x5F when the progress and event flags allow it. */
 #ifdef VERSION_JP
-void x02_SpawnType5FIfReady(Obj *obj) {
+void x02_SpawnGoldFlowerIfReady(Obj *obj) {
     SPos pos;
     s8 spawned = 0;
 
@@ -99,7 +99,7 @@ void x02_SpawnType5FIfReady(Obj *obj) {
     }
 }
 #else
-void x02_SpawnType5FIfReady(void) {
+void x02_SpawnGoldFlowerIfReady(void) {
     SPos pos;
 
     if ((u32)g_GameState.unk34 >= D_8009BCF4 && D_8009C133 && !D_8009C34C) {
@@ -223,14 +223,14 @@ void x02_SpawnThreeObjGroupsAdjust(Obj *parent) {
     s16 i;
 
     for (i = 0; (entry = &D_8011BCAC[i])->flags != 0xFF; i++) {
-        obj = Actor_AllocType2();
+        obj = Actor_AllocEnemy();
 
         if (obj) {
             obj->active = 3;
             if (obj->subtype) {
                 obj->active = 2;
             }
-            obj->type = 0x32;
+            obj->type = OBJ_ENEMY_OVERLAY_DISPATCH;
             obj->unkA = 0;
             obj->dirFlags = entry->facing;
             obj->subtype = entry->subtype;
@@ -267,11 +267,11 @@ void x02_SpawnThreeObjGroupsAdjust(Obj *parent) {
     }
     if (!D_8009C1A9) {
         for (i = 0; (entry = &D_8011BDC4[i])->flags != 0xFF; i++) {
-            obj = Actor_AllocType2();
+            obj = Actor_AllocEnemy();
 
             if (obj) {
                 obj->active = 2;
-                obj->type = 0x52;
+                obj->type = OBJ_ENEMY_X02_DELAYED_ACTOR;
                 obj->unkA = 0;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
@@ -337,11 +337,11 @@ void x02_SpawnThreeObjGroupsAdjust(Obj *parent) {
         }
     }
     for (i = 0; (sprite = &D_8011BC64[i])->x != 0xFF; i++) {
-        Obj *obj = Actor_AllocType3();
+        Obj *obj = Actor_AllocEffect();
 
         if (obj) {
             obj->active = 1;
-            obj->type = 0x4C;
+            obj->type = OBJ_EFFECT_X02_PROG_SPRITE;
             obj->subtype = sprite->subtype;
             obj->variant = 0;
             obj->unkE = 0;

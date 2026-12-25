@@ -30,7 +30,7 @@ The local code starts at `x04_Turn90DegreesAdjustTilt`. The next routine starts 
 | `x04_UseSubtypeSpecificTriggerRange` | Use the subtype-specific trigger range and slide 32 units in either direction. |
 | `x04_MoveSecondAxisWaitReturn` | Move along the second axis, wait and return when the subtype trigger is active. |
 | `x04_UpdatePairedObjsPlayContact` | Coordinate paired objects, play contact sounds and pause control for timed events. |
-| `x04_SpawnType3CChild` | Spawn a type 0x3C child, advance `D_800A38E6` by 320 and shrink the activated child. |
+| `x04_SpawnShrinkSpriteChild` | Spawn a type 0x3C child, advance `D_800A38E6` by 320 and shrink the activated child. |
 | `x04_MoveTwoEndptsOnContact` | Travel between the two points in `D_8012FF7C` on contact and wait for the camera to pass. |
 | `x04_SetSubtypeBoundsRestoreOne` | Restore one health point every 60 ticks of sustained contact, up to the current maximum. |
 | `x04_TestPlayersOverlapObjContact` | Check player contact flags and overlap on three axes. |
@@ -77,7 +77,7 @@ The local code starts at `x04_Turn90DegreesAdjustTilt`. The next routine starts 
 | `x04_SelectEventScriptProgExecute` | Select an event script from progress and run its movement, contact, timer and player-state commands. |
 | `x04_InitSpriteUpdateAnimRelease` | Initialize the sprite, update its animation, or release it. |
 | `x04_InitObjRunUpdateAdvance` | Initialize the object, run its update, advance its state, or release it. |
-| `x04_SpawnType7Effect` | Spawn a type-7 effect at the supplied position and inherit its parent’s timer. |
+| `x04_SpawnStageItemEffect` | Spawn a type-7 effect at the supplied position and inherit its parent’s timer. |
 | `x04_StartMarkedReactOnSuccessful` | Start the marked reaction on a successful object-pair check. |
 | `x04_RunObjPairHandlerClearing` | Run the object-pair handler after clearing the second object flag. |
 | `x04_ClearScratchCounterOnSuccessful` | Clear the scratch counter on a successful object-pair check. |
@@ -161,9 +161,9 @@ The local code starts at `x04_Turn90DegreesAdjustTilt`. The next routine starts 
 | `x04_SetUpObjsModelAnim` | Set up the object’s model, animation and palette. |
 | `x04_InitObjSubtypeBrightnessAnim` | Initialize the object from its subtype and brightness-selected animation. |
 | `x04_InitObjProgFlagClear` | Initialize the object when the progress flag is clear. |
-| `x04_SpawnType32` | Spawn a type-0x32 object when the progress flag is set and advance the spawner. |
+| `x04_SpawnOverlayActorIfSet` | Spawn a type-0x32 object when the progress flag is set and advance the spawner. |
 | `x04_InitCollBoundsModelAnim2` | Initialize collision bounds, model and animation from the subtype table. |
-| `x04_SpawnType322` | Spawn a type-0x32 object when the progress flag is clear and advance the spawner. |
+| `x04_SpawnOverlayActorIfClear` | Spawn a type-0x32 object when the progress flag is clear and advance the spawner. |
 | `x04_SelectEventSubstateProgContact` | Select an event substate from progress and contact. |
 | `x04_ImageSequence` | Advance the timed image sequence and upload its next frame. Proposed name: `x04_ImageSequence`. |
 | `x04_SubmitVisible` | Check depth from −180 through 450, scale the camera bounds and submit visible objects by draw type. Proposed name: `x04_SubmitVisible`. |
@@ -194,7 +194,7 @@ The local code starts at `x04_Turn90DegreesAdjustTilt`. The next routine starts 
 | `x04_RunContactEventFollowUp` | Run event 14 and an optional follow-up, then bounce until the actor leaves. |
 | `x04_SpawnListCloseChildrenOn` | Spawn objects and check progress flags for linked children with `unkBA == 1`. |
 | `x04_SpawnListProgByteEquals` | Spawn the second list when `D_8009C18C` equals 1. |
-| `x04_SpawnType1A` | Spawn the third list when `D_8009C113` is set and `D_8009C333` is clear. |
+| `x04_SpawnTextAndOverlayActors` | Spawn the third list when `D_8009C113` is set and `D_8009C333` is clear. |
 | `x04_SetProgressBit` | Set the selected progress flag bit. Proposed name: `x04_SetProgressBit`. |
 | `x04_InitActorUpdateSubstatesAdvance` | Initialize the actor, run its active substates, advance or release it. |
 | `x04_StartContactEventWaitHelper` | Start contact event 1 and wait for the helper, with a 200-tick delay if flag 0x38 is clear. |
@@ -221,7 +221,7 @@ on the first update of substate 2.
 
 ## Child allocation and parent state
 
-`x04_SpawnListCloseChildrenOn`, `x04_SpawnListProgByteEquals` and `x04_SpawnType1A` use 28-byte
+`x04_SpawnListCloseChildrenOn`, `x04_SpawnListProgByteEquals` and `x04_SpawnTextAndOverlayActors` use 28-byte
 spawn records. The first halfword of 255 ends a list. Bit 7 selects
 the type 0x1A allocation pool. With that bit clear the child receives
 type 0x32, the extended fields and a parent pointer. In `x04_SpawnListCloseChildrenOn`
@@ -232,8 +232,8 @@ the progress check reads the child even if that allocation failed.
   `PoolEC_Alloc`. A child receives the parent's position, subtype,
   and appearance fields, and its direction field is set to
   `(parent->unk2E & 1) | 2`. The parent enters state 3 even if the
-  allocation fails. State 3 releases it through `Actor_FreeType2`.
-- `x04_SpawnChildInStartingState` tries `Actor_AllocType2` in state 0 only when
+  allocation fails. State 3 releases it through `Actor_FreeEnemy`.
+- `x04_SpawnChildInStartingState` tries `Actor_AllocEnemy` in state 0 only when
   `D_8009C18A` is set. A child receives kind `0x32` and the defaults
   from `D_801306E4` through `D_801306EE`. The parent always clears both
   substates and advances to state 1. State 1 is idle, state 2 advances

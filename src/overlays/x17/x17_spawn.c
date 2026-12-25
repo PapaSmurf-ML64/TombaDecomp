@@ -34,9 +34,9 @@ void x17_SpawnActorListApplyRelease(Obj *parent) {
     for (; entry->flags != 0xFF; entry = &list[++i]) {
         /* Reload the flags separately from the terminator check. */
         if (*(volatile u16 *)&entry->flags & 0x80) {
-            obj = Actor_AllocType4();
+            obj = Actor_AllocProp();
             if (obj != NULL) {
-                obj->type = 0x1A;
+                obj->type = OBJ_PROP_UNUSED_1A;
                 obj->active = active;
                 obj->unkA = 0x10;
                 obj->dirFlags = entry->unk2;
@@ -47,10 +47,10 @@ void x17_SpawnActorListApplyRelease(Obj *parent) {
                 obj->z.h.i = entry->z;
             }
         } else {
-            obj = Actor_AllocType2();
+            obj = Actor_AllocEnemy();
             if (obj != NULL) {
                 obj->active = 3;
-                obj->type = 0x32;
+                obj->type = OBJ_ENEMY_OVERLAY_DISPATCH;
                 obj->unkA = 0;
                 obj->dirFlags = entry->unk2;
                 obj->subtype = entry->subtype;
@@ -124,9 +124,9 @@ void x17_SpawnActorList(Obj *parent) {
     for (i = 0, entry = list; entry->flags != 0xFF; entry = &list[++i]) {
         /* Reload the flags separately from the terminator check. */
         if (*(volatile u16 *)&entry->flags & 0x80) {
-            obj = Actor_AllocType4();
+            obj = Actor_AllocProp();
             if (obj != NULL) {
-                obj->type = 0x1A;
+                obj->type = OBJ_PROP_UNUSED_1A;
                 obj->active = 1;
                 obj->unkA = 0x10;
                 obj->dirFlags = entry->unk2;
@@ -137,10 +137,10 @@ void x17_SpawnActorList(Obj *parent) {
                 obj->z.h.i = entry->z;
             }
         } else {
-            obj = Actor_AllocType2();
+            obj = Actor_AllocEnemy();
             if (obj != NULL) {
                 obj->active = 3;
-                obj->type = 0x32;
+                obj->type = OBJ_ENEMY_OVERLAY_DISPATCH;
                 obj->unkA = 0;
                 obj->dirFlags = entry->unk2;
                 obj->subtype = entry->subtype;

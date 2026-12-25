@@ -700,7 +700,7 @@ void x10_InitEventObjDispatchFour(Obj *obj) {
         break;
     case 2:
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -2341,10 +2341,10 @@ void x10_DispatchFourObjVariantsHandle(Obj *obj) {
 
                 obj->onFlaggedCell = 0;
                 obj->animSelect = 1;
-                child = Actor_AllocType3();
+                child = Actor_AllocEffect();
                 if (child) {
                     child->active = 2;
-                    child->type = 72;
+                    child->type = OBJ_EFFECT_X10_FALLING_LEAVES;
                     child->dirFlags = obj->unk7A;
                     if (obj->dirFlags) {
                         child->x.h.i = obj->x.h.i - 13;
@@ -2597,7 +2597,7 @@ void x10_InitFallingSpriteSpinLeaves(Obj *obj) {
         break;
     case 2:
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }

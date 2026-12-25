@@ -153,7 +153,7 @@ void x09_CarryPlayerLeftOnBobbing(Obj *obj) {
         }
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -170,11 +170,11 @@ void x09_SpawnSixEventPartsIn(Obj *obj) {
             s32 secondSlot;
 
             {
-                Obj *part = Actor_AllocType3();
+                Obj *part = Actor_AllocEffect();
 
                 if (part) {
                     part->active = active;
-                    part->type = 0x44;
+                    part->type = OBJ_EFFECT_BLINK_SPRITE;
                     part->variant = active;
                     part->x.w = 1864 << 16;
                     part->y.w = -480 * 65536;
@@ -184,11 +184,11 @@ void x09_SpawnSixEventPartsIn(Obj *obj) {
             }
             secondSlot = 5;
             {
-                Obj *part = Actor_AllocType3();
+                Obj *part = Actor_AllocEffect();
 
                 if (part) {
                     part->active = active;
-                    part->type = 0x44;
+                    part->type = OBJ_EFFECT_BLINK_SPRITE;
                     part->variant = secondSlot;
                     part->x.w = 1880 << 16;
                     part->y.w = -480 * 65536;
@@ -197,11 +197,11 @@ void x09_SpawnSixEventPartsIn(Obj *obj) {
                 parts[1] = part;
             }
             {
-                Obj *part = Actor_AllocType3();
+                Obj *part = Actor_AllocEffect();
 
                 if (part) {
                     part->active = active;
-                    part->type = 0x44;
+                    part->type = OBJ_EFFECT_BLINK_SPRITE;
                     part->variant = 0;
                     part->x.w = 1896 << 16;
                     part->y.w = -480 * 65536;
@@ -210,11 +210,11 @@ void x09_SpawnSixEventPartsIn(Obj *obj) {
                 parts[2] = part;
             }
             {
-                Obj *part = Actor_AllocType3();
+                Obj *part = Actor_AllocEffect();
 
                 if (part) {
                     part->active = active;
-                    part->type = 0x44;
+                    part->type = OBJ_EFFECT_BLINK_SPRITE;
                     part->variant = 0;
                     part->x.w = 1912 << 16;
                     part->y.w = -480 * 65536;
@@ -223,11 +223,11 @@ void x09_SpawnSixEventPartsIn(Obj *obj) {
                 parts[3] = part;
             }
             {
-                Obj *part = Actor_AllocType3();
+                Obj *part = Actor_AllocEffect();
 
                 if (part) {
                     part->active = active;
-                    part->type = 0x44;
+                    part->type = OBJ_EFFECT_BLINK_SPRITE;
                     part->variant = 0;
                     part->x.w = 1928 << 16;
                     part->y.w = -480 * 65536;
@@ -236,11 +236,11 @@ void x09_SpawnSixEventPartsIn(Obj *obj) {
                 parts[4] = part;
             }
             {
-                Obj *part = Actor_AllocType3();
+                Obj *part = Actor_AllocEffect();
 
                 if (part) {
                     part->active = active;
-                    part->type = 0x44;
+                    part->type = OBJ_EFFECT_BLINK_SPRITE;
                     part->variant = 0;
                     part->x.w = 1944 << 16;
                     part->y.w = -480 * 65536;
@@ -464,7 +464,7 @@ void x09_EventController(Obj *obj) {
         }
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -762,7 +762,7 @@ void x09_AnimLinkedPartsDispatchMain(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -827,7 +827,7 @@ void x09_SubmitSpriteDirectlyScrollRel(Obj *obj) {
     }
 }
 
-void Obj_SpawnType20WithProgress(s32 kind, s16 x, s16 y, s16 z);
+void Prop_SpawnSubtypeOverlayWithProg(s32 kind, s16 x, s16 y, s16 z);
 
 /* Clear the event flag and trigger the positional effect when enabled. */
 void x09_ClearEventFlagTriggerPositional(Obj *obj) {
@@ -837,7 +837,7 @@ void x09_ClearEventFlagTriggerPositional(Obj *obj) {
     D_8009C25F = 0;
 #endif
     if (enabled != 0) {
-        Obj_SpawnType20WithProgress(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+        Prop_SpawnSubtypeOverlayWithProg(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
     }
 }
 
@@ -1590,7 +1590,7 @@ void x09_MoveCarrierProbingAheadContact(Obj *obj) {
 s16 x09_SelectCollStreamRunProbe3(void *, s32, s32, s32);
 
 /* Find an active type-0x1C object whose collision probe succeeds. */
-s32 x09_FindType1CObjWhose(Obj *obj) {
+s32 x09_FindParentLinkedActor(Obj *obj) {
     Obj **list = (Obj **)D_1F800268;
     Obj *other;
     s16 x, y;
@@ -1649,7 +1649,7 @@ void x09_SpinFallingPlayImpactAnim(Obj *obj) {
             obj->rot = (obj->rot - 20) & 0xFF;
         }
         obj->y.w += 5 << 16;
-        if (x09_FindType1CObjWhose(obj) || Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 8)) {
+        if (x09_FindParentLinkedActor(obj) || Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 8)) {
             obj->active = 2;
             obj->unkA5 = 0;
             obj->state = 2;
@@ -1730,7 +1730,7 @@ void x09_InitReleaseItemDispatchSubtype(Obj *obj) {
         D_8007DE28[D_8007DD88[obj->subtype]](obj);
         break;
     case 3:
-        Actor_FreeType5(obj);
+        Actor_FreeItem(obj);
         break;
     }
 }
@@ -2641,10 +2641,10 @@ void x09_SelectContactRespSpawnType(Obj *obj, Obj *other) {
             } else if (other->animSelect != 3) {
                 if (obj->type == 1) {
                     if (obj->subtype == 4 && (obj->unkD | other->unkD)) {
-                        effect = Actor_AllocType2();
+                        effect = Actor_AllocEnemy();
                         if (effect) {
                             effect->active = 1;
-                            effect->type = 0x1C;
+                            effect->type = OBJ_ENEMY_X09_PARENT_LINKED;
                             effect->subtype = 4;
                             effect->variant = 4;
                             effect->x.h.i = other->x.h.i;
@@ -4564,7 +4564,7 @@ void x09_InitUncollectedItemAnimSpin(Obj *obj) {
         }
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -4669,7 +4669,7 @@ void x09_TrackParentPassTypeLinked(Obj *obj) {
         }
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }

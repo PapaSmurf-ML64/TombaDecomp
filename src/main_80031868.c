@@ -111,7 +111,7 @@ void Effect_UpdateRisingSprite(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 #else
@@ -192,7 +192,7 @@ void Effect_UpdateRisingSprite(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 #endif
@@ -234,7 +234,7 @@ void Effect_UpdateTimedSprite(Obj *o) {
         o->state++;
         break;
     case 3:
-        Actor_FreeType3((u8 *)o);
+        Actor_FreeEffect((u8 *)o);
         break;
     }
 }
@@ -262,7 +262,7 @@ void Effect_UpdateRandomBurst(Obj *obj) {
                 if (--obj->timer == -1) {
                     obj->state = 3;
                 } else {
-                    child = Actor_AllocType3();
+                    child = Actor_AllocEffect();
                     if (child) {
                         seed = Rand();
                         radius = ((seed & 1) << 11) + 0x800;
@@ -293,7 +293,7 @@ void Effect_UpdateRandomBurst(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -382,7 +382,7 @@ void Debug_MoveSpriteJp(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -426,7 +426,7 @@ void Effect_UpdateRandomBurst(Obj *obj) {
                 if (--obj->timer == -1) {
                     obj->state = 3;
                 } else {
-                    child = Actor_AllocType3();
+                    child = Actor_AllocEffect();
                     if (child) {
                         seed = Rand();
                         radius = ((seed & 1) << 11) + 0x800;
@@ -438,7 +438,7 @@ void Effect_UpdateRandomBurst(Obj *obj) {
                         child->y.w += (g_SinTable[angle] * radius) >> 4;
                         child->state = 1;
                         child->active = 1;
-                        child->type = 0x31;
+                        child->type = OBJ_EFFECT_RANDOM_BURST;
                         child->dirFlags = 1;
                         child->unkA = 0;
                         child->unkB = 0;
@@ -489,18 +489,18 @@ init:
     case 2:
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
 #endif
 
 /* Spawns an object of type 0x31 at (a0, a1, a2) (integer coords, stored as 16.16). */
-void Effect_SpawnType31(s32 x, s32 y, s32 z) {
-    u8 *o = Actor_AllocType3();
+void Effect_SpawnRandomBurst(s32 x, s32 y, s32 z) {
+    u8 *o = Actor_AllocEffect();
     if (o != NULL) {
         o[0] = 1;
-        o[2] = 0x31;
+        o[2] = OBJ_EFFECT_RANDOM_BURST;
         o[3] = 0;
         o[0xC] = 0;
         **(s32 **)(o + 0x40) = x << 16;
@@ -510,10 +510,10 @@ void Effect_SpawnType31(s32 x, s32 y, s32 z) {
     }
 }
 
-void Effect_InitType32(u8 *o);
+void Effect_InitBurstEmitter(u8 *o);
 
 /* Emit type-0x32 sprites on alternate updates or animate a single sprite. */
-void Effect_UpdateType32Emitter(Obj *obj) {
+void Effect_UpdateBurstEmitter(Obj *obj) {
     Obj *child;
     u16 random, seed;
     s16 radius;
@@ -528,7 +528,7 @@ void Effect_UpdateType32Emitter(Obj *obj) {
                 if (--obj->timer == -1) {
                     obj->state = 3;
                 } else {
-                    child = Actor_AllocType3();
+                    child = Actor_AllocEffect();
                     if (child) {
                         seed = Rand();
                         bit = seed & 1;
@@ -564,14 +564,14 @@ void Effect_UpdateType32Emitter(Obj *obj) {
                         child->xRef->w += (D_8007DB88[angle] * (s32)radius) >> 4;
                         child->y.w += (g_SinTable[angle] * (s32)radius) >> 4;
                         child->state = 1;
-                        Effect_InitType32((u8 *)child);
+                        Effect_InitBurstEmitter((u8 *)child);
                     }
                 }
             }
             break;
         case 1:
             obj->state = 1;
-            Effect_InitType32((u8 *)obj);
+            Effect_InitBurstEmitter((u8 *)obj);
             break;
         }
         break;
@@ -587,13 +587,13 @@ void Effect_UpdateType32Emitter(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
 
 /* Probably an object init: sets class/type 0x32, timers and flags, takes the model pointer from D_1F8002D8 and the per-variant data from D_80012368[+0xAC], then calls Anim_ReloadCountdown. */
-void Effect_InitType32(u8 *o) {
+void Effect_InitBurstEmitter(u8 *o) {
     o[0] = 1;
     o[2] = 0x32;
     *(s16 *)(o + 0x2E) = 1;
@@ -607,11 +607,11 @@ void Effect_InitType32(u8 *o) {
 }
 
 /* Spawns a type-0x32 object with variant a0 at (a1, a2, a3); +0x20 is set per variant (0x10/0x18/0x20). */
-void Effect_SpawnType32(u8 var, s32 x, s32 y, s32 z) {
-    u8 *o = Actor_AllocType3();
+void Effect_SpawnBurstEmitter(u8 var, s32 x, s32 y, s32 z) {
+    u8 *o = Actor_AllocEffect();
     if (o != NULL) {
         o[0] = 1;
-        o[2] = 0x32;
+        o[2] = OBJ_EFFECT_BURST_EMITTER;
         o[3] = 0;
         o[0xC] = var;
         **(s32 **)(o + 0x40) = x << 16;

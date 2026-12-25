@@ -520,7 +520,7 @@ void x01_SetUpObjDispatchMove(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -568,10 +568,10 @@ void x01_SpawnSecondPartOnProg(Obj *obj) {
             Anim_Tick(obj);
             savedProgress = &D_8009C1BD;
             if (*savedProgress == 2) {
-                part = Actor_AllocType2();
+                part = Actor_AllocEnemy();
                 if (part) {
                     part->active = 1;
-                    part->type = 15;
+                    part->type = OBJ_ENEMY_X01_SECOND_PART;
                     part->subtype = 1;
                     part->x.w = obj->x.w;
                     part->y.w = obj->y.w;
@@ -627,7 +627,7 @@ void x01_SpawnSecondPartOnProg(Obj *obj) {
         }
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -655,7 +655,7 @@ void x01_SetBoundsModelAnimUpdate(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -1112,7 +1112,7 @@ void x01_FollowSlopeBounceEdgeAdvance(Obj *obj) {
         }
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -1129,12 +1129,12 @@ void func_801319D0(x, y, z)
     s32 i = 0;
 
     for (; i < 7; i++) {
-        Obj *obj = Actor_AllocType3();
+        Obj *obj = Actor_AllocEffect();
         if (obj != NULL) {
             s32 offset;
 
             obj->active = 2;
-            obj->type = 0x21;
+            obj->type = OBJ_EFFECT_X01_SPIN_FALL_BLINK;
             obj->subtype = i;
             offset = *offsets++;
             obj->xRef->w = (x + offset) * 65536;
@@ -1196,7 +1196,7 @@ void x01_SpinFallVelBlinkingLast(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -2474,7 +2474,7 @@ void x01_BuildMoveChainShakingHead(Obj *obj) {
         obj->unk69 = 0;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -2506,7 +2506,7 @@ void x01_AllocateFourSixLinkedPieces(Obj *obj) {
     type = obj->subtype;
     parts[0] = obj;
     for (i = 1; i < count; i++) {
-        parts[i] = Actor_AllocType2();
+        parts[i] = Actor_AllocEnemy();
     }
     Sort_U32Insertion(count, (u32 *)parts);
     obj = parts[0];
@@ -3167,21 +3167,21 @@ void x01_ChooseStageSpecificModelDispatch(Obj *obj) {
         }
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
 
 
 /* Spawn a numbered type 0x16 object if its progress bit is clear. */
-Obj *x01_SpawnNumberedType16Obj(s16 flags, s16 value, s16 number, s16 x, s16 y, s16 z) {
+Obj *x01_SpawnNumberedStageActor(s16 flags, s16 value, s16 number, s16 x, s16 y, s16 z) {
     Obj *obj;
 
     if (number && !((D_8009C628 >> (number - 1)) & 1)) {
-        obj = Actor_AllocType2();
+        obj = Actor_AllocEnemy();
         if (obj) {
             obj->active = 1;
-            obj->type = 0x16;
+            obj->type = OBJ_ENEMY_X01_STAGE_MODEL_ACTOR;
             obj->x.w = (u32)x << 16;
             obj->y.w = (u32)y << 16;
             obj->z.w = (u32)z << 16;
@@ -3210,12 +3210,12 @@ Obj *x01_SpawnNumberedType16Obj(s16 flags, s16 value, s16 number, s16 x, s16 y, 
 
 
 /* Spawn a type 0x16 object and select its model and animation by area. */
-void x01_SpawnType16(s32 x, s32 y, s32 z) {
-    Obj *obj = Actor_AllocType2();
+void x01_SpawnStageModelActor(s32 x, s32 y, s32 z) {
+    Obj *obj = Actor_AllocEnemy();
 
     if (obj) {
         obj->active = 1;
-        obj->type = 0x16;
+        obj->type = OBJ_ENEMY_X01_STAGE_MODEL_ACTOR;
         /* Scalar stores preserve the order of the stage and animation reads. */
         *(s32 *)((u8 *)obj + 0x10) = (u32)x << 16;
         *(s32 *)((u8 *)obj + 0x14) = (u32)y << 16;

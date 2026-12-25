@@ -170,7 +170,7 @@ void x18_DispatchObjInitializationAnimState(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -197,9 +197,9 @@ void x18_SpawnList1(Obj *parent) {
     for (; entry->flags != 0xFF; entry = &list[++i]) {
         /* Test the type bit with a fresh load after the sentinel check. */
         if (*(volatile u16 *)&entry->flags & 0x80) {
-            obj = Actor_AllocType4();
+            obj = Actor_AllocProp();
             if (obj) {
-                obj->type = 0x1A;
+                obj->type = OBJ_PROP_UNUSED_1A;
                 obj->active = one;
                 obj->unkA = 0x10;
                 obj->dirFlags = entry->facing;
@@ -210,10 +210,10 @@ void x18_SpawnList1(Obj *parent) {
                 obj->z.h.i = entry->z;
             }
         } else {
-            obj = Actor_AllocType2();
+            obj = Actor_AllocEnemy();
             if (obj) {
                 obj->active = 3;
-                obj->type = 0x32;
+                obj->type = OBJ_ENEMY_OVERLAY_DISPATCH;
                 obj->unkA = 0;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
@@ -282,10 +282,10 @@ void x18_SpawnList2(Obj *parent) {
     for (i = 0, entry = list; entry->flags != 0xFF; entry = &list[++i]) {
         /* Test the type bit with a fresh load after the sentinel check. */
         if (*(volatile u16 *)&entry->flags & 0x80) {
-            obj = Actor_AllocType4();
+            obj = Actor_AllocProp();
             if (obj) {
                 obj->active = 1;
-                obj->type = 0x32;
+                obj->type = OBJ_PROP_X10_EVENT_5C_GATE;
                 obj->unkA = 0x10;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
@@ -295,10 +295,10 @@ void x18_SpawnList2(Obj *parent) {
                 obj->z.h.i = entry->z;
             }
         } else {
-            obj = Actor_AllocType2();
+            obj = Actor_AllocEnemy();
             if (obj) {
                 obj->active = 3;
-                obj->type = 0x32;
+                obj->type = OBJ_ENEMY_OVERLAY_DISPATCH;
                 obj->unkA = 0;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
@@ -1628,7 +1628,7 @@ void x18_InitObjDispatchInteractSubstate(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }

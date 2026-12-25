@@ -788,7 +788,7 @@ void Transition_RoutePairedMovement(Obj *obj) {
         break;
     case 2:
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     case 4:
         func_801156E8(obj);
@@ -1492,7 +1492,7 @@ void Obj_AllocPlaced(u8 *p, s32 flag) {
 
     switch (type) {
     case 2:
-        D_8009B100 = Actor_AllocType2();
+        D_8009B100 = Actor_AllocEnemy();
         if (!D_8009B100) {
             return;
         }
@@ -1510,13 +1510,13 @@ void Obj_AllocPlaced(u8 *p, s32 flag) {
         }
         break;
     case 3:
-        D_8009B100 = Actor_AllocType3();
+        D_8009B100 = Actor_AllocEffect();
         if (!D_8009B100) {
             return;
         }
         break;
     case 4:
-        D_8009B100 = Actor_AllocType4();
+        D_8009B100 = Actor_AllocProp();
         if (!D_8009B100) {
             return;
         }
@@ -1536,7 +1536,7 @@ void Obj_AllocPlaced(u8 *p, s32 flag) {
         }
         break;
     case 5:
-        D_8009B100 = (Obj *)Actor_AllocType5();
+        D_8009B100 = (Obj *)Actor_AllocItem();
         if (!D_8009B100) {
             return;
         }

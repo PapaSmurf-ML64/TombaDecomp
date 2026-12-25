@@ -126,7 +126,7 @@ routine writes 9 to `D_8009C100`, 60 to `D_8009C104`
 and `D_800B07CC`, 1 to `D_800B07D4`, and 30 to
 `D_800B07D0`. It advances the object to state 3 and
 releases it on the same call. State 3 calls
-`Actor_FreeType5(obj)`, the common release path.
+`Actor_FreeItem(obj)`, the common release path.
 
 ## Record-driven object update
 
@@ -134,7 +134,7 @@ releases it on the same call. State 3 calls
 4. State 0 clears halfwords `0xB4`, `0xB6`, and `0x20`,
 clears byte 5 and `D_8009C3F0`, sets byte 0 to 2, and
 advances to state 1. State 2 advances to state 3. State 3
-calls `Actor_FreeType2(obj)`. Higher states return.
+calls `Actor_FreeEnemy(obj)`. Higher states return.
 
 State 1 uses the unsigned halfword at `0xB4` to select a
 record list from `D_8011754C` and the unsigned halfword at
@@ -252,7 +252,7 @@ subtypes 1–11 to index `jtbl_80115260`. The common update
 calls `Anim_Tick(obj)`.
 
 State 2 advances to state 3, which calls
-`Actor_FreeType3(obj)`. Higher state values return.
+`Actor_FreeEffect(obj)`. Higher state values return.
 
 ### Decimal drawing
 

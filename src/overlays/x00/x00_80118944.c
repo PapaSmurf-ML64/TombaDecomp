@@ -19,10 +19,10 @@ typedef struct {
 #define MOTION(o) ((X00Motion *)&(o)->animSelect)
 
 void x00_FollowParentThreeOsc(Obj *obj);
-void x00_MoveType9GroupEvent(Obj *obj);
+void x00_MoveOrbitGroupEvent(Obj *obj);
 
 /* Initialize and draw the type-9 group until the event ends. */
-void x00_InitDrawType9Group(Obj *obj) {
+void x00_InitDrawOrbitGroup(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
@@ -90,7 +90,7 @@ void x00_InitDrawType9Group(Obj *obj) {
         break;
     case 1:
         if (obj->subtype != 4) {
-            x00_MoveType9GroupEvent(obj);
+            x00_MoveOrbitGroupEvent(obj);
             if (obj->subtype == 1) obj->depth = g_Player.depth + 10;
             else obj->depth = g_Player.depth - 2;
         } else {
@@ -109,7 +109,7 @@ void x00_InitDrawType9Group(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -130,11 +130,11 @@ void x00_FollowParentThreeOsc(Obj *obj) {
     if (parent->state >= 2) obj->state++;
 }
 
-void x00_SpawnMainType9Obj(s16 x, s16 y, s16 z, u8 subtype);
+void x00_SpawnOrbitGroup(s16 x, s16 y, s16 z, u8 subtype);
 
 /* Move the type-9 group through the event, or mirror the parent's motion.
  * Scalar stores preserve the ordering of the scratchpad reads and flag changes. */
-void x00_MoveType9GroupEvent(Obj *obj) {
+void x00_MoveOrbitGroupEvent(Obj *obj) {
     Obj *parent;
     s32 i;
     s32 delta;
@@ -238,13 +238,13 @@ void x00_MoveType9GroupEvent(Obj *obj) {
             break;
         case 6:
 #ifdef VERSION_JP
-            x00_SpawnMainType9Obj(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 2);
-            x00_SpawnMainType9Obj(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 2);
-            x00_SpawnMainType9Obj(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 2);
+            x00_SpawnOrbitGroup(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 2);
+            x00_SpawnOrbitGroup(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 2);
+            x00_SpawnOrbitGroup(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 2);
 #endif
-            x00_SpawnMainType9Obj(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 2);
-            x00_SpawnMainType9Obj(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 2);
-            x00_SpawnMainType9Obj(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 2);
+            x00_SpawnOrbitGroup(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 2);
+            x00_SpawnOrbitGroup(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 2);
+            x00_SpawnOrbitGroup(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 2);
             MOTION(obj)->sound = Sound_PlayGetChannel(0x36);
             obj->substate++;
             break;
@@ -311,7 +311,7 @@ extern void *D_8013A4FC, *D_8013A500[];
 void x00_SpawnFourOscSpritesLarger(Obj *parent, s32 subtype);
 
 /* Spawn the main type-9 object, its companion and four orbiting sprites. */
-void x00_SpawnMainType9Obj(s16 x, s16 y, s16 z, u8 subtype) {
+void x00_SpawnOrbitGroup(s16 x, s16 y, s16 z, u8 subtype) {
     Obj *parent, *child;
     X00Motion *motion;
 
@@ -319,10 +319,10 @@ void x00_SpawnMainType9Obj(s16 x, s16 y, s16 z, u8 subtype) {
     if (!(D_8009BCEC & 1)) return;
 #endif
     if (D_8009BCCE >= 3) return;
-    parent = Actor_AllocType3();
+    parent = Actor_AllocEffect();
     if (!parent) return;
     parent->active = 1;
-    parent->type = 9;
+    parent->type = OBJ_EFFECT_X00_ORBIT_GROUP;
     parent->subtype = subtype;
     parent->x.w = x << 16;
 #ifdef VERSION_JP
@@ -363,10 +363,10 @@ void x00_SpawnMainType9Obj(s16 x, s16 y, s16 z, u8 subtype) {
     motion->initial[2] = motion->radius[2];
     motion->timer = 128;
 
-    child = Actor_AllocType3();
+    child = Actor_AllocEffect();
     if (child) {
         child->active = 1;
-        child->type = 9;
+        child->type = OBJ_EFFECT_X00_ORBIT_GROUP;
         child->subtype = subtype + 1;
         *(X00Position *)&child->x = *(X00Position *)&parent->x;
         *(s8 *)&child->unk1D = -1;
@@ -385,13 +385,13 @@ void x00_SpawnFourOscSpritesLarger(Obj *parent, s32 subtype) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        Obj *child = Actor_AllocType3();
+        Obj *child = Actor_AllocEffect();
 
         if (child) {
             X00Motion *motion = MOTION(child);
 
             child->active = 1;
-            child->type = 9;
+            child->type = OBJ_EFFECT_X00_ORBIT_GROUP;
             child->subtype = subtype;
             *(X00Position *)&child->x = *(X00Position *)&parent->x;
             *(s8 *)&child->unk1D = -1;
@@ -437,10 +437,10 @@ void x00_AnimInRangeAttemptType(Obj *obj) {
     case 1:
         Anim_Tick(obj);
         if (--obj->timer == -1) {
-            child = Actor_AllocType2();
+            child = Actor_AllocEnemy();
             if (child) {
                 child->active = 2;
-                child->type = 2;
+                child->type = OBJ_ENEMY_STAGE_CONTACT;
                 child->xRef->w = obj->xRef->h.i << 16;
                 child->y.w = obj->y.h.i << 16;
                 child->xRef2->w = 90 << 16;
@@ -494,7 +494,7 @@ void x00_SetSubtypeAnimRunSubtype(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -582,21 +582,21 @@ void x00_DelayMoveSpriteUpwardAlt(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
 
 /* Attempt three type-0xB spawns along a diagonal with random variants and timers. */
-void x00_AttemptThreeTypeBSpawn(s16 x, s16 y, s16 z) {
+void x00_SpawnThreeRisingDriftEffects(s16 x, s16 y, s16 z) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        Obj *obj = Actor_AllocType3();
+        Obj *obj = Actor_AllocEffect();
 
         if (obj != NULL) {
             obj->active = 1;
-            obj->type = 0xB;
+            obj->type = OBJ_EFFECT_X00_RISING_DRIFT;
             obj->xRef->w = (x + i * 24 - 24) << 16;
             obj->y.w = (y + (i - 1) * 16) << 16;
             obj->xRef2->w = z << 16;
@@ -659,7 +659,7 @@ void x00_RestartSpriteAnimPlayerState(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }

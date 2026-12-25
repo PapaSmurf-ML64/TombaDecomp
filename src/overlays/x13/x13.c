@@ -431,7 +431,7 @@ void x13_InitSpritePosRelCam(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -548,7 +548,7 @@ void x13_SetUpItemSubtypeUpdate(Obj *obj) {
         }
         /* Fall through. */
     case 3:
-        Actor_FreeType5(obj);
+        Actor_FreeItem(obj);
         break;
     }
 }

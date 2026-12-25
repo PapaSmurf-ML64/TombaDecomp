@@ -170,7 +170,7 @@ void x00_SyncLinkedPartsStartSix(Obj *obj) {
         }
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -344,15 +344,15 @@ void x00_DrawFarLayerWrappingVariant(Obj *obj) {
     }
 }
 
-void x00_SpawnMainType9Obj(s16 x, s16 y, s16 z, u8 subtype);
-void x00_SpawnType12Sprite(s32 x, s32 y, s32 z);
+void x00_SpawnOrbitGroup(s16 x, s16 y, s16 z, u8 subtype);
+void x00_SpawnFollowingLaunchEnemy(s32 x, s32 y, s32 z);
 
 /* Set area-specific priority and spawn the enabled objects. */
 void x00_SetAreaSpecificPrioritySpawn(Obj *obj) {
     if (g_GameState.area == 4) obj->depth = 8;
     if (g_GameState.area == 5) obj->depth = -5;
-    if (D_8009BCEC & 2) x00_SpawnType12Sprite(obj->x.h.i, obj->y.h.i, obj->z.h.i);
-    if (D_8009C10E != 255) x00_SpawnMainType9Obj(0, 0, 0, 6);
+    if (D_8009BCEC & 2) x00_SpawnFollowingLaunchEnemy(obj->x.h.i, obj->y.h.i, obj->z.h.i);
+    if (D_8009C10E != 255) x00_SpawnOrbitGroup(0, 0, 0, 6);
     if (!D_8009C617) {
         obj->state = 5;
         obj->substate = 0;
@@ -735,18 +735,18 @@ void x00_FollowLinkedObjFixedOffset(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType5(obj);
+        Actor_FreeItem(obj);
         break;
     }
 }
 
 /* Spawn a type-7 effect at the supplied position and inherit its parent's timer. */
 void x00_SpawnEffect7(Obj *parent, s16 *position, s32 variant) {
-    Obj *child = (Obj *)Actor_AllocType5();
+    Obj *child = (Obj *)Actor_AllocItem();
 
     if (child != NULL) {
         child->active = 4;
-        child->type = 7;
+        child->type = OBJ_ITEM_STAGE_DISPATCH;
         child->subtype = variant;
         child->variant = 0;
         child->depth = -10;
@@ -840,7 +840,7 @@ void x00_LaunchObjOnContactFollow(Obj *obj) {
         }
         break;
     case 3:
-        Actor_FreeType5(obj);
+        Actor_FreeItem(obj);
         break;
     }
 }
@@ -874,18 +874,18 @@ void x00_WaitAnimDispatchReleaseItem(Obj *obj) {
         D_8007DE28[D_8007DD88[obj->subtype]](obj);
         break;
     case 3:
-        Actor_FreeType5(obj);
+        Actor_FreeItem(obj);
         break;
     }
 }
 
 /* Spawn a type 0xC object at the supplied integer coordinates. */
-void x00_SpawnTypeC(Fix32 *position) {
-    Obj *obj = (Obj *)Actor_AllocType5();
+void x00_SpawnAnimPickupItem(Fix32 *position) {
+    Obj *obj = (Obj *)Actor_AllocItem();
 
     if (obj) {
         obj->active = 1;
-        obj->type = 0xC;
+        obj->type = OBJ_ITEM_ANIM_PICKUP;
         obj->subtype = 8;
         obj->variant = 0x80;
         obj->depth = g_ItemDescs[D_8007E61C[22]][3];
@@ -958,7 +958,7 @@ void x00_StartOscSpriteItem7E(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType5(obj);
+        Actor_FreeItem(obj);
         break;
     }
 }
@@ -1798,7 +1798,7 @@ void x00_ApplyContactRespTurnTarget(Obj *obj, Obj *other) {
             if (hit == 1) {
                 other->active = 3;
                 other->dirFlags = 1 - (obj->dirFlags & 1);
-                if (other->state != 2) Obj_SpawnType0DChild((u8 *)other);
+                if (other->state != 2) Effect_SpawnOverlaySpriteChild((u8 *)other);
                 other->state = 2;
                 other->substate = 0;
                 other->substate2 = 0;
@@ -2369,7 +2369,7 @@ void x00_OnOverlapUpdateLinkedObjs(void *a, void *b) {
 }
 
 extern Frame8 *D_8013A514, *D_8013A518;
-void x00_SpawnSixType2Sprites(Obj *parent, s16 x, s16 y, s16 z);
+void x00_SpawnSixFallingSprites(Obj *parent, s16 x, s16 y, s16 z);
 
 /* Toggle contact animations and sounds, then spawn six sprites on release. */
 void x00_ToggleContactAnimsSoundsSpawn(Obj *obj) {
@@ -2424,10 +2424,10 @@ void x00_ToggleContactAnimsSoundsSpawn(Obj *obj) {
     case 2:
         obj->state++;
         if (obj->scriptControl) Sound_PlayGetChannel(49);
-        x00_SpawnSixType2Sprites(obj, obj->x.h.i + 8, obj->y.h.i - 6, obj->z.h.i);
+        x00_SpawnSixFallingSprites(obj, obj->x.h.i + 8, obj->y.h.i - 6, obj->z.h.i);
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -2710,10 +2710,10 @@ void x00_RotFallTwoBouncesResume(Obj *obj) {
         if (saved->rotation > 255) saved->rotation = 256;
         if (x00_CheckGroundContactUpdateTilt(obj)) {
             if (!(obj->unk69 & 8)) {
-                effect = Actor_AllocType3();
+                effect = Actor_AllocEffect();
                 if (effect) {
                     effect->active = 1;
-                    effect->type = 0x10;
+                    effect->type = OBJ_EFFECT_STAGE_ANIM;
                     effect->subtype = 1;
                     effect->x.h.i = obj->x.h.i;
                     effect->y.h.i = obj->y.h.i + 16;
@@ -2768,10 +2768,10 @@ void x00_RotFallTwoBouncesResume(Obj *obj) {
             obj->unk9C = 2;
             if (x00_CheckGroundContactUpdateTilt(obj)) {
                 if (!(obj->unk69 & 8)) {
-                    effect = Actor_AllocType3();
+                    effect = Actor_AllocEffect();
                     if (effect) {
                         effect->active = 1;
-                        effect->type = 0x10;
+                        effect->type = OBJ_EFFECT_STAGE_ANIM;
                         effect->subtype = 1;
                         effect->x.h.i = obj->x.h.i;
                         effect->y.h.i = obj->y.h.i + 16;
@@ -2845,10 +2845,10 @@ void x00_RotFallTwoBouncesResume(Obj *obj) {
             obj->unk9C = 2;
             if (x00_CheckGroundContactUpdateTilt(obj)) {
                 if (!(obj->unk69 & 8)) {
-                    effect = Actor_AllocType3();
+                    effect = Actor_AllocEffect();
                     if (effect) {
                         effect->active = 1;
-                        effect->type = 0x10;
+                        effect->type = OBJ_EFFECT_STAGE_ANIM;
                         effect->subtype = 1;
                         effect->x.h.i = obj->x.h.i;
                         effect->y.h.i = obj->y.h.i + 16;
@@ -2940,10 +2940,10 @@ void x00_JumpSpawnLandingEffectRestore(Obj *obj) {
         obj->y.w += obj->velY * 256;
         if (x00_CheckGroundContactUpdateTilt(obj)) {
             if (!(obj->unk69 & 8)) {
-                effect = Actor_AllocType3();
+                effect = Actor_AllocEffect();
                 if (effect) {
                     effect->active = 1;
-                    effect->type = 0x10;
+                    effect->type = OBJ_EFFECT_STAGE_ANIM;
                     effect->subtype = 1;
                     effect->x.h.i = obj->x.h.i;
                     effect->y.h.i = obj->y.h.i + 16;
@@ -4366,10 +4366,10 @@ void x00_FallSpawnEffectFollowGround(Obj *obj) {
                 obj->unk72 = *bounds;
                 obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
             }
-            effect = Actor_AllocType3();
+            effect = Actor_AllocEffect();
             if (effect) {
                 effect->active = 1;
-                effect->type = 16;
+                effect->type = OBJ_EFFECT_STAGE_ANIM;
                 effect->subtype = 0;
                 dx = (obj->dirFlags & 1) ? 16 : -16;
                 effect->x.h.i = obj->x.h.i + dx;
@@ -4569,7 +4569,7 @@ void x00_ReboundHitWaitOnGround(Obj *obj) {
                     obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
                 }
 #ifndef VERSION_JP
-                Obj_SpawnType0DChild((u8 *)obj);
+                Effect_SpawnOverlaySpriteChild((u8 *)obj);
 #endif
                 break;
             }
@@ -4635,7 +4635,7 @@ void x00_ReboundHitWaitOnGround(Obj *obj) {
                         obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
                     }
 #ifndef VERSION_JP
-                    Obj_SpawnType0DChild((u8 *)obj);
+                    Effect_SpawnOverlaySpriteChild((u8 *)obj);
 #endif
                     break;
                 }
@@ -4660,7 +4660,7 @@ void x00_ReboundHitWaitOnGround(Obj *obj) {
                         obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
                     }
 #ifndef VERSION_JP
-                    Obj_SpawnType0DChild((u8 *)obj);
+                    Effect_SpawnOverlaySpriteChild((u8 *)obj);
 #endif
                 }
             }
@@ -5010,10 +5010,10 @@ void x00_DetachThreeTiltCyclesBounce(Obj *obj) {
             Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             if (((sp_GroundAttr >> 5) & 15) == 15) obj->health = 0;
             if (!(obj->unk69 & 8)) {
-                effect = Actor_AllocType3();
+                effect = Actor_AllocEffect();
                 if (effect) {
                     effect->active = 1;
-                    effect->type = 0x10;
+                    effect->type = OBJ_EFFECT_STAGE_ANIM;
                     effect->subtype = 1;
                     effect->x.h.i = obj->x.h.i;
                     effect->y.h.i = obj->y.h.i + 16;
@@ -5069,10 +5069,10 @@ void x00_DetachThreeTiltCyclesBounce(Obj *obj) {
             Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             if (((sp_GroundAttr >> 5) & 15) == 15) obj->health = 0;
             if (!(obj->unk69 & 8)) {
-                effect = Actor_AllocType3();
+                effect = Actor_AllocEffect();
                 if (effect) {
                     effect->active = 1;
-                    effect->type = 0x10;
+                    effect->type = OBJ_EFFECT_STAGE_ANIM;
                     effect->subtype = 1;
                     effect->x.h.i = obj->x.h.i;
                     effect->y.h.i = obj->y.h.i + 16;
@@ -5145,10 +5145,10 @@ void x00_DetachThreeTiltCyclesBounce(Obj *obj) {
         }
         if (obj->unk69 == 1 || Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             if (((sp_GroundAttr >> 5) & 15) == 15) obj->health = 0;
-            effect = Actor_AllocType3();
+            effect = Actor_AllocEffect();
             if (effect) {
                 effect->active = 1;
-                effect->type = 0x10;
+                effect->type = OBJ_EFFECT_STAGE_ANIM;
                 effect->subtype = 1;
                 effect->x.h.i = obj->x.h.i;
                 effect->y.h.i = obj->y.h.i + 16;
@@ -5675,12 +5675,12 @@ void x00_DispatchSubtypeMoveHandlersShake(Obj *obj) {
                 x = obj->xRef->w;
                 D_1F800190 = obj->y.w;
                 D_1F80018C = x;
-                Effect_SpawnType32(1, px, py, pz);
-                Effect_SpawnType32(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
-                next = Actor_AllocType2();
+                Effect_SpawnBurstEmitter(1, px, py, pz);
+                Effect_SpawnBurstEmitter(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+                next = Actor_AllocEnemy();
                 if (next) {
                     next->active = 1;
-                    next->type = 0x2B;
+                    next->type = OBJ_ENEMY_X00_RANDOM_PATROL;
                     next->brightness = obj->brightness;
                     next->unk1D = obj->unk1D;
                     next->x.h.i = obj->x.h.i;
@@ -5700,7 +5700,7 @@ void x00_DispatchSubtypeMoveHandlersShake(Obj *obj) {
         break;
     case 3:
         if (obj->subtype == 5) (*(u16 *)obj->child)--;
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -5855,7 +5855,7 @@ void x00_FallGroundCycleRandMovements(Obj *obj) {
         }
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -6117,14 +6117,14 @@ void x00_InitSpriteDispatchMoveAnim(Obj *obj) {
         }
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
 
 /* Spawn a randomly facing object one priority below the player. */
 void x00_SpawnRandomlyFacingObjOne(s16 x, s16 y, s16 z) {
-    Obj *obj = Actor_AllocType2();
+    Obj *obj = Actor_AllocEnemy();
 
     if (obj != NULL) {
         obj->active = 2;
@@ -6132,7 +6132,7 @@ void x00_SpawnRandomlyFacingObjOne(s16 x, s16 y, s16 z) {
         obj->unk6E = 12;
         obj->unk70 = 6;
         obj->unk72 = 12;
-        obj->type = 3;
+        obj->type = OBJ_ENEMY_X00_MOVE_ANIM;
         obj->dirFlags = Rand() & 1;
         obj->x.w = x << 16;
         obj->y.w = y << 16;
@@ -6160,7 +6160,7 @@ typedef struct {
 extern void *D_8013A44C;
 
 /* Spawn type 3 at the original position or type 2 at the player position, then release. */
-void x00_SpawnType3(Obj *obj) {
+void x00_SpawnCounterOrFallingSprite(Obj *obj) {
     Obj *child;
 
     switch (obj->state) {
@@ -6183,10 +6183,10 @@ void x00_SpawnType3(Obj *obj) {
                 obj->substate++;
             } while (0);
             if ((D_8009C616 >> obj->subtype) & 1) {
-                child = Actor_AllocType2();
+                child = Actor_AllocEnemy();
                 if (child) {
                     child->active = 1;
-                    child->type = 3;
+                    child->type = OBJ_ENEMY_X00_MOVE_ANIM;
                     child->subtype = obj->subtype;
                     child->variant = obj->variant;
                     *(X00Position *)&child->x = *(X00Position *)&obj->x;
@@ -6249,7 +6249,7 @@ void x00_SpawnType3(Obj *obj) {
         }
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -6288,13 +6288,13 @@ void x00_AltCheckingPlayerFourObj(Obj *obj) {
                     contact = 1;
                 }
                 if (contact) {
-                    x00_AttemptThreeTypeBSpawn(player->x.h.i, player->y.h.i - 16, player->z.h.i);
+                    x00_SpawnThreeRisingDriftEffects(player->x.h.i, player->y.h.i - 16, player->z.h.i);
                     Sound_Play(0x39, 10);
                     if (obj->subtype == 0) {
-                        Actor_SpawnType3Fixed(22, 340, -190, 0);
-                        Actor_SpawnType3Fixed(22, 380, -190, 0);
+                        Effect_SpawnAtFixedPos(22, 340, -190, 0);
+                        Effect_SpawnAtFixedPos(22, 380, -190, 0);
                     } else {
-                        Actor_SpawnType3Fixed(22, 850, -150, 90);
+                        Effect_SpawnAtFixedPos(22, 850, -150, 90);
                     }
                     obj->timer = 120;
                     obj->substate++;
@@ -6316,13 +6316,13 @@ void x00_AltCheckingPlayerFourObj(Obj *obj) {
                             contact = 1;
                         }
                         if (contact) {
-                            x00_AttemptThreeTypeBSpawn(other->x.h.i, other->y.h.i, other->z.h.i);
+                            x00_SpawnThreeRisingDriftEffects(other->x.h.i, other->y.h.i, other->z.h.i);
                             Sound_Play(0x39, 10);
                             if (obj->subtype == 0) {
-                                Actor_SpawnType3Fixed(22, 340, -190, 0);
-                                Actor_SpawnType3Fixed(22, 380, -190, 0);
+                                Effect_SpawnAtFixedPos(22, 340, -190, 0);
+                                Effect_SpawnAtFixedPos(22, 380, -190, 0);
                             } else {
-                                Actor_SpawnType3Fixed(22, 850, -150, 90);
+                                Effect_SpawnAtFixedPos(22, 850, -150, 90);
                             }
                             obj->timer = 120;
                             obj->substate++;
@@ -6344,7 +6344,7 @@ void x00_AltCheckingPlayerFourObj(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -6446,7 +6446,7 @@ void x00_AdvanceOnContactNotifyLagging(Obj *obj) {
         if (*(u16 *)&obj->unkB8 && --obj->unkB6 == 0) {
             dx = (Rand() & 31) + D_80138480[obj->subtype][obj->animSelect];
             dy = Rand() & 63;
-            x00_SpawnType8((s32)obj, (s16)(obj->x.h.i - dx), (s16)(obj->y.h.i - dy), obj->z.h.i);
+            x00_SpawnAnimReleaseEffect((s32)obj, (s16)(obj->x.h.i - dx), (s16)(obj->y.h.i - dy), obj->z.h.i);
             if ((obj->unkB8 & 3) == 0) {
                 Sound_PlayGetChannel(0x33);
             }
@@ -6467,7 +6467,7 @@ void x00_AdvanceOnContactNotifyLagging(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }

@@ -4,7 +4,7 @@ Local code starts at `x14_UpdateMovePlayerStateCheck` with a game state check. T
 also compiles the [shared area code](overlay_common.md).
 
 The 25 switch tables are grouped by alignment. From `x14_SpawnEffectSecondAnimClear`
-through `x14_SpawnType4F2`, consecutive five-entry tables start four bytes
+through `x14_AttackBossAimedShot`, consecutive five-entry tables start four bytes
 apart modulo eight. Each therefore needs a separate object so that the
 compiler can align its first table without inserting padding between
 tables. The offsets and position data stay in separate read-only sections.
@@ -22,9 +22,9 @@ table shares the start of the module's read-only section with the label
 | `x14_AreaUpdate` | Dispatch area updates, run the transition sequence and shake the camera in area seven. Proposed name: `x14_AreaUpdate`. |
 | `x14_CycleAreaPalsSelectFirst` | Cycle area palettes and select the first model part. |
 | `x14_FollowParentSubstateMatchesSprite` | Follow the parent while its substate matches the sprite variant. |
-| `x14_SpawnType23` | Spawn type 0x23 with the requested variant at the parent’s position. |
+| `x14_SpawnBossVariantEffect` | Spawn type 0x23 with the requested variant at the parent’s position. |
 | `x14_PlayFirstAnimMoveVariants` | Play the first animation once or move the other variants for a random duration. |
-| `x14_SpawnType4F` | Spawn type 0x4F using the integer parts of the parent’s coordinates. |
+| `x14_SpawnBossSparkEffect` | Spawn type 0x4F using the integer parts of the parent’s coordinates. |
 | `x14_AnimSprite120UpdatesRelease` | Animate the sprite for 120 updates before releasing it. |
 | `x14_SpawnTwelveTrisOffsetParent` | Spawn twelve triangles at an offset from the parent. |
 | `x14_FollowParentSpinTriEdge` | Follow the parent and spin a triangle as its edge extends and retracts. |
@@ -35,20 +35,20 @@ table shares the start of the module's read-only section with the label
 | `x14_SpawnFourLinkedPartsRot` | Spawn four linked parts, rotate the parent and transform each part. |
 | `x14_ExtendFourVtxThreeTimes` | Extend four vertices three times, rotating between cycles. |
 | `x14_RetractFourVtxTwiceRot` | Retract four vertices twice, rotating between cycles. |
-| `x14_SpawnType612` | Spawn a type 0x61 object with subtype 3 and a 32-tick timer. |
+| `x14_SpawnBossPairedBurstSub3` | Spawn a type 0x61 object with subtype 3 and a 32-tick timer. |
 | `x14_InitRotTriMoveVtx` | Set the triangle rotation and move the vertices down until the timer expires. |
 | `x14_RollBackForthAdjustingSpeed` | Roll back and forth, adjusting speed to the slope and pausing at each end. |
 | `x14_InitUpdateSpriteRollingModel` | Initialize and update sprite and rolling model variants. |
-| `x14_SpawnType482` | Spawn type 0x48 at a camera offset using the integer part of the parent’s Z coordinate. |
+| `x14_SpawnBossPigBag` | Spawn type 0x48 at a camera offset using the integer part of the parent’s Z coordinate. |
 | `x14_ChooseSpawnPtSpawnPair` | Choose a nearby spawn point and spawn a pair facing opposite directions. |
 | `x14_SpawnEffectSecondAnimClear` | Spawn an effect at the end of animation 21 and clear the event flag. |
-| `x14_SpawnType46` | Spawn type 0x46 after animation 21. |
+| `x14_AttackBossFallingHazard` | Spawn type 0x46 after animation 21. |
 | `x14_SelectSingleSpawnThreeSpawn` | Select one spawn or three spawns at different angles. |
-| `x14_SpawnType4B` | Spawn type 0x4B beside the parent after animation 21. |
+| `x14_AttackBossMinion` | Spawn type 0x4B beside the parent after animation 21. |
 | `x14_RepeatAnimIndicesRandNumber` | Repeat with successive variants for a randomly selected number of cycles. |
 | `x14_RepeatAnimAdvanceRandIdx` | Repeat once, advancing the randomly selected variant modulo four. |
-| `x14_SpawnType48` | Spawn type 0x48 when animation 20 begins. |
-| `x14_SpawnType4F2` | Spawn type 0x4F, reset the animation state and set the completion flag. |
+| `x14_AttackBossPigBag` | Spawn type 0x48 when animation 20 begins. |
+| `x14_AttackBossAimedShot` | Spawn type 0x4F, reset the animation state and set the completion flag. |
 | `x14_ResetSecondObjOnContact` | Reset the second object on contact and spawn an effect for type 10. |
 | `x14_SelectContactRespObjsRel` | Choose the contact response from the relative horizontal positions. |
 | `x14_LoadAnimFourBoundingValues` | Set the selected animation and its four bounds. |
@@ -67,7 +67,7 @@ table shares the start of the module's read-only section with the label
 | `x14_OnOverlapRunContactReact` | Run the contact reaction and reset the second object on a hit. |
 | `x14_TriggerNonzeroSubtypeObjOn` | Trigger the nonzero-subtype object on contact and update the first object when allowed. |
 | `x14_SpawnChildParentPosSubstate` | Spawn a child at the parent position with its substate and a lower draw priority. |
-| `x14_SpawnType15Child` | Spawn a type 0x15 child carrying the parent state and position. Proposed name: `x14_SpawnType15Child`. |
+| `x14_SpawnBossFollowSprite` | Spawn a type 0x15 child carrying the parent state and position. Proposed name: `x14_SpawnBossFollowSprite`. |
 | `x14_InitUpdateReleaseObjState` | Initialize, update, or release the object according to its state. |
 | `x14_Reflect16WayDirScreen` | Reflect the direction at the screen margins and play a sound. |
 | `x14_SpinModelSetOffsetPlayers` | Turn the model and calculate an offset from the player’s distance and angle. |
@@ -93,25 +93,25 @@ table shares the start of the module's read-only section with the label
 | `x14_ClearContactFlagOnLanding` | Clear the contact flag on landing or probe both sides in the air. |
 | `x14_InitEventTblsChooseArea` | Initialize event tables and choose the area-seven level by counting entries equal to 0xFF. |
 | `x14_StartHitReactOrientFirst` | Start the hit reaction and orient the first object toward the second. |
-| `x14_SpawnType61` | Spawn a type-0x61 object near the camera position. Proposed name: `x14_SpawnType61`. |
+| `x14_SpawnBossPairedBurst` | Spawn a type-0x61 object near the camera position. Proposed name: `x14_SpawnBossPairedBurst`. |
 | `x14_OffsetFallingModelSpinLeaves` | Offset the falling model and spin it until it leaves the screen. |
 | `x14_StartHitReactResetObjs` | Start the hit reaction and reset both objects’ substates. |
 | `x14_ApplyHitReactObjSecond` | Apply the hit reaction to the object selected by the second object’s subtype. |
 | `x14_MoveHeightSpawnPairedEffects` | Move to the chosen height, spawn paired effects, blink and alternate two palettes. |
 | `x14_InitAreaModelDispatchTwo` | Initialize the area model and dispatch the effect phases. |
-| `x14_SpawnType49` | Spawn type 0x49 at the parent’s integer coordinates and copy its variant. |
+| `x14_SpawnBossVortex` | Spawn type 0x49 at the parent’s integer coordinates and copy its variant. |
 | `x14_DrawPlayerTowardObjSpin` | Draw the player toward the object, spin and lift them, then release. |
 | `x14_AimGroupsInwardNearEdges` | Launch two groups of three children inward at the edges or apart in the middle. |
 | `x14_LaunchObjTestContactOn` | Launch a child and check for contact on the downward part of its arc. |
 | `x14_RelaunchCamMoveChildObj` | Relaunch above the camera and move a child along with the object until contact. |
-| `x14_InitType4BDispatchSprite` | Initialize and update the type 0x4B object variants. |
-| `x14_SpawnType4F3` | Spawn type 0x4F beside the parent with the supplied angle. |
+| `x14_InitBossMinionDispatch` | Initialize and update the type 0x4B object variants. |
+| `x14_SpawnBossAimedShot` | Spawn type 0x4F beside the parent with the supplied angle. |
 | `x14_AccelStartingAngleEmitEffects` | Accelerate along the starting angle and emit effects at random intervals. |
-| `x14_SpawnType50` | Spawn type 0x50 with the supplied mode and index and copy the parent’s facing. |
+| `x14_SpawnBossRollingAttack` | Spawn type 0x50 with the supplied mode and index and copy the parent’s facing. |
 | `x14_LaunchObjRollSlopesSlow` | Launch the object, roll along slopes and slow it when it leaves the floor. |
 | `x14_AnimTwoVariantsExpandFixed` | Update animation bounds, expand the effect and advance to the release state after the timer expires. |
-| `x14_DispatchType50AnimRolling` | Dispatch the type 0x50 animation, rolling object and paired effects. |
-| `x14_SpawnType4BChild` | Spawn a type-0x4B object eight units to the side of its parent. Proposed name: `x14_SpawnType4BChild`. |
+| `x14_DispatchBossRollingAttack` | Dispatch the type 0x50 animation, rolling object and paired effects. |
+| `x14_SpawnBossMinionChild` | Spawn a type-0x4B object eight units to the side of its parent. Proposed name: `x14_SpawnBossMinionChild`. |
 | `x14_SetUpScaleSpriteActivate` | Set up the scaled sprite, activate it, or release it. |
 | `x14_SetUpSubtypeAnimUpdate` | Set up the subtype animation, update it, or release the sprite. |
 | `x14_RunFourMoveUpdateRoutines` | Run the four movement update routines for the object. |
@@ -124,19 +124,19 @@ table shares the start of the module's read-only section with the label
 | `x14_SetSmallerBoundsFollowParent` | Set 6/12 bounds and update the object at a rotated offset from its parent. |
 | `x14_SetLargerBoundsFollowParent` | Set 10/20 bounds and update the object at a rotated offset from its parent. |
 | `x14_ApplyAreaSpecificContactReact` | Choose the contact reaction by area, then reset the second object. |
-| `x14_SpawnType43` | Spawn type 0x43 at the parent’s integer coordinates using its facing bit. |
+| `x14_SpawnBossGrabSpin` | Spawn type 0x43 at the parent’s integer coordinates using its facing bit. |
 | `x14_CarryRotPlayerReleaseOn` | Carry and rotate the player, then release on contact or separation. |
 | `x14_BounceOffWallScatterFragments` | Reflect on wall contact, scatter fragments and report ground contact. |
-| `x14_SpawnType462` | Spawn type 0x46 at a camera offset with the parent’s integer Z. |
+| `x14_SpawnBossFallingHazard` | Spawn type 0x46 at a camera offset with the parent’s integer Z. |
 | `x14_StartCamAccelSpinGround` | Start above the camera, accelerate and spin until ground contact. |
 | `x14_SelectModelBoundsFallingObj` | Select the model and bounds for the falling object or its fragments. |
 | `x14_SpawnOneTwoPairsChildren` | Spawn one of two pairs of type 0x43 children at fixed offsets. |
 | `x14_MoveAlongFixedAngle` | Move along a fixed angle until contact or leaving the camera bounds. |
 | `x14_SplitInSix` | Split into six children and move each one with intermittent drawing. Proposed name: `x14_SplitInSix`. |
 | `x14_SpawnThreeObjsFacingOffsets` | Spawn three type 0x46 objects using the paired speed table and direction flags. |
-| `x14_MoveSpinType46Fragment` | Move and spin a fragment, then blink during the final 40 updates. |
-| `x14_SpawnType47` | Spawn type 0x47 beside the parent and compute its direction. |
-| `x14_SpawnSixType47Objs` | Spawn six type 0x47 objects with the parent's appearance and position. |
+| `x14_MoveSpinBossFragment` | Move and spin a fragment, then blink during the final 40 updates. |
+| `x14_SpawnBossRollingShot` | Spawn type 0x47 beside the parent and compute its direction. |
+| `x14_SpawnSixBossRollingShots` | Spawn six type 0x47 objects with the parent's appearance and position. |
 | `x14_SetUpSpriteDrawQuarter` | Draw the sprite at a quarter of its offset from the camera. |
 | `x14_LinkSecondObjSelectContact` | Link the second object or select the contact reaction by mode and relative X. |
 | `x14_CountDownAnimSwitchAction` | Load the animation delay and check for a nearby action in area seven. |
@@ -151,10 +151,10 @@ All local functions in `x14` are matched.
 The callers ignore the results of these helpers. Keeping the null allocation
 result in `v0` through the test prevents GCC from setting the active flag
 value in the branch delay slot. Each returns zero on allocation failure.
-On success, `x14_SpawnType23`, `x14_SpawnType482` and `x14_SpawnType4F3` return
-the full Z value stored in the child. `x14_SpawnType4F`, `x14_SpawnType43`,
-`x14_SpawnType462` and `x14_SpawnType49` return the zero-extended integer half.
-`x14_SpawnType47` returns the angle and `x14_SpawnType50` returns the facing bit.
+On success, `x14_SpawnBossVariantEffect`, `x14_SpawnBossPigBag` and `x14_SpawnBossAimedShot` return
+the full Z value stored in the child. `x14_SpawnBossSparkEffect`, `x14_SpawnBossGrabSpin`,
+`x14_SpawnBossFallingHazard` and `x14_SpawnBossVortex` return the zero-extended integer half.
+`x14_SpawnBossRollingShot` returns the angle and `x14_SpawnBossRollingAttack` returns the facing bit.
 
 ## Contact reactions
 
@@ -185,11 +185,11 @@ zero, or `(-80, 0)` for other subtypes.
 In state 1 both set `unk1` and submit the sprite through
 `ObjList3_Push`. The second also advances the animation before
 submission. State 2 is idle, and state 3 releases the sprite with
-`Actor_FreeType3`.
+`Actor_FreeEffect`.
 
 ## Five-state animation handlers
 
-The eight handlers from `x14_SpawnEffectSecondAnimClear` through `x14_SpawnType4F2` use
+The eight handlers from `x14_SpawnEffectSecondAnimClear` through `x14_AttackBossAimedShot` use
 `unk7` to advance through animations 20, 21, an animation chosen by
 `x14_PickAnimBoundsBits1`, and 18. They use `unk94` as an array of eight-byte
 `X14Timing` records indexed by the signed halfword at offset `0xAE`.

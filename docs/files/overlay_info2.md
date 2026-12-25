@@ -43,7 +43,7 @@ Shared with other support overlays, see `include/obj.h`:
 
 ## Common templates
 - Object task (`switch unk4`): 0 init, 1 Obj_DispatchIfVisible + update, 2 advance,
-  3 Actor_FreeType2 (free). E.g. info2_CharTaskA, info2_CharTaskE, ...
+  3 Actor_FreeEnemy (free). E.g. info2_CharTaskA, info2_CharTaskE, ...
 - Menu task: 0 init + advance, 1 update, 2 set 3, 3 ObjPool10_Free.
 - Animation setters: `unk24 = SET[unk3].anims[unk2E + n]; Anim_Step`.
 
@@ -200,10 +200,10 @@ From the source comments; not yet described in the sections above.
 | `info2_CharInitTableFDDD0` | Object init from type table D_800FDDD0: animation by unkB4; hidden (unk6B = 0) when unkB6 is set. |
 | `info2_CharInitTableFDE04` | Object init from type table D_800FDE04 (see info2_CharInitTableFDDC4). |
 | `info2_CharInitTableFDE34` | Object init from type table D_800FDE34 (see info2_CharInitTableFDDC4); a non-zero unkC sets unkD to 0x80. |
-| `info2_CharTaskD` | Object task: 0 = init (info2_CharInitTableFDE34), 1 = visibility by selector, animate and draw twice, 2 = advance, 3 = free (Actor_FreeType3). |
+| `info2_CharTaskD` | Object task: 0 = init (info2_CharInitTableFDE34), 1 = visibility by selector, animate and draw twice, 2 = advance, 3 = free (Actor_FreeEffect). |
 | `info2_CharInitByMode` | Initialize the object from D_800FDE58 and select its animation and brightness by mode. In mode 1, a progress flag can move the object to state 3. |
 | `info2_CharInitTableFDE70` | Object init: type attributes from the D_800FDE70 entry, animation by the low 7 bits of unkC; bit 7 of unkC skips straight to state 3. |
-| `info2_CharTaskDraw` | Object task: 0 = init (inlined info2_CharInitTableFDE70), 1 = draw, 2 = advance, 3 = free (Actor_FreeType3). |
+| `info2_CharTaskDraw` | Object task: 0 = init (inlined info2_CharInitTableFDE70), 1 = draw, 2 = advance, 3 = free (Actor_FreeEffect). |
 | `info2_SpawnHelperC311` | Spawns the helper object (kind 2/4 the first time, counted in C311; kind 2/5 afterwards, or always once C15B is set). |
 | `info2_Nop3` | Return immediately. |
 | `info2_Nop4` | Return immediately. |
@@ -213,7 +213,7 @@ From the source comments; not yet described in the sections above.
 | `info2_TalkFaceAndRestoreB` | Face the player and restore the saved direction after the helper finishes. |
 | `info2_CharInitTableFDEF4` | Object init from box/type table D_800FDEF4; animation by unk2E, started at frame 0. |
 | `info2_SpawnHelperC16D` | Spawns the helper object; its kind depends on progress flags C16D-C16F. |
-| `info2_SpawnType3OrAdvance` | Select a group 3 helper line from progress flags or update progress without spawning a helper. Line 3 can also set `unk6` to 2. |
+| `info2_SpawnEffectOrAdvance` | Select a group 3 helper line from progress flags or update progress without spawning a helper. Line 3 can also set `unk6` to 2. |
 | `info2_Nop5` | Return immediately. |
 | `info2_Nop6` | Return immediately. |
 | `info2_CharInitTableFDF64` | Object init from box/type table D_800FDF64: collision box, attributes and animation (by unkB4); brightness 0x7F. |

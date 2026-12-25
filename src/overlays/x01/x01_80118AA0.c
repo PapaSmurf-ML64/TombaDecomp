@@ -9,10 +9,10 @@ s32 x01_TrySpawnOnAltTicks(Obj *parent) {
             s32 angle;
             s32 radius;
 
-            obj = Actor_AllocType3();
+            obj = Actor_AllocEffect();
             if (obj != NULL) {
                 obj->active = 1;
-                obj->type = 0x31;
+                obj->type = OBJ_EFFECT_RANDOM_BURST;
                 obj->subtype = 1;
                 obj->variant = 0;
                 random = Rand();
@@ -102,7 +102,7 @@ void x01_AdvanceEventAnimTaskChange(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -116,10 +116,10 @@ s32 x01_TrySpawnOnAltTicks2(Obj *parent) {
             s32 angle;
             s32 radius;
 
-            obj = Actor_AllocType3();
+            obj = Actor_AllocEffect();
             if (obj != NULL) {
                 obj->active = 1;
-                obj->type = 0x31;
+                obj->type = OBJ_EFFECT_RANDOM_BURST;
                 obj->subtype = 1;
                 obj->variant = 0;
                 random = Rand();
@@ -211,7 +211,7 @@ void x01_MoveCamTowardX2910(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -308,7 +308,7 @@ void x01_SetUpSixAnimVariants(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -448,7 +448,7 @@ clearContact:
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -549,8 +549,8 @@ s32 x01_OscXPosHalveSwing(Obj *obj) {
 }
 
 extern u8 D_8013B7AC[];
-void x01_SpawnType1F(s32 x, s32 y, s32 z);
-Obj *x01_SpawnNumberedType16Obj(s16 flags, s16 value, s16 number, s16 x, s16 y, s16 z);
+void x01_SpawnFallingBlinkEffect(s32 x, s32 y, s32 z);
+Obj *x01_SpawnNumberedStageActor(s16 flags, s16 value, s16 number, s16 x, s16 y, s16 z);
 
 /* Oscillate, spawn the selected object on the return stroke, then settle. */
 void x01_OscSpawnObjOnReturn(Obj *obj) {
@@ -653,7 +653,7 @@ void x01_OscSpawnObjOnReturn(Obj *obj) {
                     part->y.w = obj->y.w;
                     part->xRef2->w = obj->xRef2->w;
                     obj->health = 1;
-                    x01_SpawnType1F(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i);
+                    x01_SpawnFallingBlinkEffect(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i);
                     obj->brightness = 1;
                     if (!g_Area) {
                         Sound_PlayGetChannel(68);
@@ -667,10 +667,10 @@ void x01_OscSpawnObjOnReturn(Obj *obj) {
             case 3:
             case 4:
                 if (!obj->health) {
-                    obj->parent = x01_SpawnNumberedType16Obj(0, 0, obj->variant, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+                    obj->parent = x01_SpawnNumberedStageActor(0, 0, obj->variant, obj->x.h.i, obj->y.h.i, obj->z.h.i);
                     obj->health = 1;
                     if (obj->parent) {
-                        x01_SpawnType1F(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i);
+                        x01_SpawnFallingBlinkEffect(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i);
                         obj->brightness = 1;
                         if (!g_Area) {
                             Sound_PlayGetChannel(68);
@@ -684,7 +684,7 @@ void x01_OscSpawnObjOnReturn(Obj *obj) {
         }
         if (((obj->unk88 >> 8) & 255) > 64) {
             if (!obj->brightness) {
-                x01_SpawnType1F(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i);
+                x01_SpawnFallingBlinkEffect(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i);
                 obj->brightness = 1;
                 if (!g_Area) {
                     Sound_PlayGetChannel(68);
@@ -1473,7 +1473,7 @@ void x01_RotSubtypeAreaProgParent(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -1521,7 +1521,7 @@ void x01_InitCollBoundsUpdateSprite(u8 *obj) {
         obj[4] = state + 1;
         break;
     case 3:
-        Actor_FreeType4((Obj *)obj);
+        Actor_FreeProp((Obj *)obj);
         break;
     }
 }
@@ -1558,7 +1558,7 @@ void x01_SetSubtypeBoundsUpdateObj(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -1619,7 +1619,7 @@ void x01_AccelRotOnContactUpdate(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -1701,12 +1701,12 @@ void x01_BuildLinkedPathSwingPts(Obj *obj) {
                         obj->unkBA = 0;
                         *(u16 *)&obj->unkC2 = 0xFFFF;
                     } else {
-                        part = Actor_AllocType4();
+                        part = Actor_AllocProp();
                         if (part) {
                             s32 data = *(s32 *)((u8 *)obj + 0xA0);
                             part->dispatchList = 4;
                             part->active = 1;
-                            part->type = 15;
+                            part->type = OBJ_PROP_X01_SWING_PATH;
                             part->unkA4 = 0;
                             part->brightness = 0;
                             part->subtype = j;
@@ -1852,7 +1852,7 @@ void x01_BuildLinkedPathSwingPts(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -1937,7 +1937,7 @@ void x01_BuildVertChainNineteenObjs(Obj *obj) {
         if (!obj->subtype) {
             parts[0] = obj;
             for (i = 1; i < 19; i++) {
-                prev = Actor_AllocType4();
+                prev = Actor_AllocProp();
                 if (!prev) {
                     break;
                 }
@@ -1999,7 +1999,7 @@ void x01_BuildVertChainNineteenObjs(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -2142,7 +2142,7 @@ void x01_StartInteractRememberEventRun(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -2376,7 +2376,7 @@ void x01_InitWideObjAdvanceRot(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -2472,7 +2472,7 @@ void x01_StartSwingOnContactAttenuate(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -2525,7 +2525,7 @@ void x01_ClearEntryFlagsUpdateObj(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }

@@ -80,7 +80,7 @@ extern u8 D_8009C16F;
  * before info2_SpawnHelperGroupB. */
 
 extern u8 D_8009C30D;
-s16 info2_SpawnType3OrAdvance(Obj *obj);
+s16 info2_SpawnEffectOrAdvance(Obj *obj);
 
 /* Probably: spawn the helper object for variant unkBA (kind 2 or 5, n
    chosen by progress flags and the stage choice D_8009C30D); as
@@ -132,7 +132,7 @@ s16 info2_SpawnHelperGroupB(Obj *obj) {
         count = 1;
         break;
     case 3:
-        count = info2_SpawnType3OrAdvance(obj);
+        count = info2_SpawnEffectOrAdvance(obj);
         break;
     case 4:
         break;
@@ -590,7 +590,7 @@ void info2_CharInitTableFDF64(Obj *obj) {
 }
 
 /* Object task: 0 = init (info2_CharInitTableFDF64), 1 = animate + update (info2_CharUpdateD),
-   2 = advance, 3 = free (Actor_FreeType2). */
+   2 = advance, 3 = free (Actor_FreeEnemy). */
 void info2_CharTaskH(Obj *obj) {
     u8 state = obj->state;
 
@@ -606,7 +606,7 @@ void info2_CharTaskH(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -659,7 +659,7 @@ void info2_CharTaskPadCycle(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }

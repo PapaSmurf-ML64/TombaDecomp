@@ -152,7 +152,7 @@ void x00_PosSpriteRelCamCycle(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -186,7 +186,7 @@ void x00_AnimLargeSpriteTimerExpires(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -234,7 +234,7 @@ void x00_InitSpriteInTwoSteps(Obj *obj) {
         obj->state = 3;
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -282,7 +282,7 @@ void x00_DecodeSubtypePalScaleAngle(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -340,7 +340,7 @@ void x00_DispIdxMsgOnSide(Obj *obj) {
             obj->parent->state = 3;
             D_8009BCA7 = 0;
             D_8009BCA6 = 0;
-            Actor_FreeType3(obj);
+            Actor_FreeEffect(obj);
         }
         break;
     }
@@ -363,7 +363,7 @@ void x00_UseMsgZeroFirstEvent(Obj *obj) {
                 obj->parent->state = 3;
                 D_8009BCA7 = 0;
                 D_8009BCA6 = 0;
-                Actor_FreeType3(obj);
+                Actor_FreeEffect(obj);
             }
             break;
         }
@@ -401,7 +401,7 @@ void x00_InitSpriteEventFlagPermits(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -462,11 +462,11 @@ void x00_SwingLinkedObjsTblAngles(Obj *obj) {
                 part->unk88 = 4096;
                 part->rot = 4096;
                 if (!part->child && (obj->subtype < 2 || obj->subtype == 3)) {
-                    child = Actor_AllocType2();
+                    child = Actor_AllocEnemy();
                     if (child) {
                         child->active = 1;
                         child->unk1D = obj->unk1D;
-                        child->type = 2;
+                        child->type = OBJ_ENEMY_STAGE_CONTACT;
                         if (obj->subtype == 3) child->subtype = 7;
                         else child->subtype = 2;
                         child->dirFlags = 1;
@@ -571,7 +571,7 @@ void x00_SwingLinkedObjsTblAngles(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -581,7 +581,7 @@ void x00_SwingLinkedObjsTblAngles(Obj *obj) {
 /* Use the x00 motion declaration. Other overlays use Pair16 for the same symbol. */
 extern u8 D_800771FC[];
 /* This address has a different function in x09. */
-extern void x00_SpawnTwoType3Variants(s16 mode, s16 x, s16 y, s16 z);
+extern void x00_SpawnTwoCounterSprites(s16 mode, s16 x, s16 y, s16 z);
 
 extern s8 D_80137B70[], D_80137B74[], D_80137B7C[], D_80137B84[];
 
@@ -771,7 +771,7 @@ void x00_ChainSwing(Obj *obj) {
             }
             for (;;) {
                 if (update == 2 && !part->child && !obj->timer) {
-                    x00_SpawnTwoType3Variants(obj->subtype, part->x.h.i + 16, part->y.h.i + 32, part->z.h.i);
+                    x00_SpawnTwoCounterSprites(obj->subtype, part->x.h.i + 16, part->y.h.i + 32, part->z.h.i);
                     Sound_PlayGetChannel(50);
                     obj->timer = 120;
                 }
@@ -822,7 +822,7 @@ void x00_ChainSwing(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -880,11 +880,11 @@ void x00_StartRotSeqContactTip(Obj *obj) {
                     part->unk72 = 30;
                     ANGLES(part)->tilt = D_80137B8C;
                     if (obj->subtype == 4) {
-                        child = Actor_AllocType2();
+                        child = Actor_AllocEnemy();
                         if (child) {
                             child->active = 1;
                             child->unk1D = obj->unk1D;
-                            child->type = 2;
+                            child->type = OBJ_ENEMY_STAGE_CONTACT;
                             child->dirFlags = 1;
                             child->subtype = 4;
                             child->variant = 0;
@@ -1033,7 +1033,7 @@ void x00_StartRotSeqContactTip(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -1113,7 +1113,7 @@ void x00_InitCfgObjDispatchUpdate(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -1864,7 +1864,7 @@ void x00_RotSubtypeTriggerSeqVis(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -1889,7 +1889,7 @@ void x00_StaticModelRange360Jp(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -2056,7 +2056,7 @@ void x00_StoreLinkOffsetsRotChain(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -2114,7 +2114,7 @@ void x00_ChainRotate(Obj *obj) {
                     } while (0);
 #ifndef VERSION_JP
                     if (!(D_8009BCEC & 1)) {
-                        x00_SpawnMainType9Obj(part->x.h.i, part->y.h.i, part->z.h.i, 0);
+                        x00_SpawnOrbitGroup(part->x.h.i, part->y.h.i, part->z.h.i, 0);
                     }
 #endif
                     break;
@@ -2178,7 +2178,7 @@ void x00_ChainRotate(Obj *obj) {
                         *(volatile u32 *)&D_8009BCEC = flags | 1;
 #ifdef VERSION_JP
                         part = part->child;
-                        x00_SpawnMainType9Obj(part->x.h.i, part->y.h.i, part->z.h.i, 0);
+                        x00_SpawnOrbitGroup(part->x.h.i, part->y.h.i, part->z.h.i, 0);
 #endif
                         Audio_StartUncachedEntry(2, 0, 0);
                         Sound_PlayGetChannel(0x35);
@@ -2238,7 +2238,7 @@ void x00_ChainRotate(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -2270,7 +2270,7 @@ void x00_SelectTwelfthModelEventFlag(Obj *obj) {
         break;
     case 2:
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -2351,7 +2351,7 @@ void x00_LowerSprite240UpdatesRestore(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -2441,7 +2441,7 @@ void x00_InitSpriteRotLowerRelease(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }

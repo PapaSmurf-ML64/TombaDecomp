@@ -2,7 +2,7 @@
 
 
 /* Spawn type 0x46 after the second animation and advance on timeout. */
-void x14_SpawnType46(Obj *obj) {
+void x14_AttackBossFallingHazard(Obj *obj) {
     switch (obj->unk7) {
     case 0:
         x14_LoadAnimFourBoundingValues(obj, 20);
@@ -17,7 +17,7 @@ void x14_SpawnType46(Obj *obj) {
         break;
     case 2:
         if (Anim_Tick(obj)) {
-            x14_SpawnType462(obj);
+            x14_SpawnBossFallingHazard(obj);
             x14_PickAnimBoundsBits1(obj);
 #ifndef VERSION_JP
             x14_SpawnChildParentPosSubstate(obj);

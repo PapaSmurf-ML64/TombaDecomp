@@ -38,9 +38,9 @@ void x14_SelectSingleSpawnThreeSpawn(Obj *obj) {
         if (Anim_Tick(obj)) {
             Obj_SetFacingByX(obj);
             if (work->variant == 0) {
-                x14_SpawnType4F3(obj, (u8)work->angle);
+                x14_SpawnBossAimedShot(obj, (u8)work->angle);
             } else {
-                x14_SpawnType43(obj);
+                x14_SpawnBossGrabSpin(obj);
             }
             x14_PickAnimBoundsBits1(obj);
 #ifndef VERSION_JP

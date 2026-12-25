@@ -1,9 +1,9 @@
 #include "x14.h"
 
-void x14_SpawnType4BChild(Obj *obj);
+void x14_SpawnBossMinionChild(Obj *obj);
 
 /* Spawn type 0x4B beside the parent after the second animation. */
-void x14_SpawnType4B(Obj *obj) {
+void x14_AttackBossMinion(Obj *obj) {
     switch (obj->unk7) {
     case 0:
         x14_LoadAnimFourBoundingValues(obj, 20);
@@ -18,7 +18,7 @@ void x14_SpawnType4B(Obj *obj) {
         break;
     case 2:
         if (Anim_Tick(obj)) {
-            x14_SpawnType4BChild(obj);
+            x14_SpawnBossMinionChild(obj);
             x14_PickAnimBoundsBits1(obj);
 #ifndef VERSION_JP
             x14_SpawnChildParentPosSubstate(obj);

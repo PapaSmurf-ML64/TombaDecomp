@@ -885,10 +885,10 @@ void x03_JumpSlideStopOnLanding(Obj *obj) {
                     obj->unk72 = *bounds;
                     Anim_ReloadCountdown(obj);
                 }
-                child = Actor_AllocType3();
+                child = Actor_AllocEffect();
                 if (child) {
                     child->active = 2;
-                    child->type = 47;
+                    child->type = OBJ_EFFECT_X03_SPIN_FALL;
                     child->dirFlags = 1 - obj->unk7A;
                     child->x.h.i = obj->x.h.i;
                     child->y.h.i = obj->y.h.i;
@@ -928,10 +928,10 @@ void x03_JumpSlideStopOnLanding(Obj *obj) {
                     obj->unk72 = *bounds;
                     Anim_ReloadCountdown(obj);
                 }
-                child = Actor_AllocType3();
+                child = Actor_AllocEffect();
                 if (child) {
                     child->active = 2;
-                    child->type = 47;
+                    child->type = OBJ_EFFECT_X03_SPIN_FALL;
                     child->dirFlags = 1 - obj->unk7A;
                     child->x.h.i = obj->x.h.i;
                     child->y.h.i = obj->y.h.i;
@@ -1014,10 +1014,10 @@ void x03_JumpSlideStopOnLanding(Obj *obj) {
                         obj->unk72 = *bounds;
                         Anim_ReloadCountdown(obj);
                     }
-                    child = Actor_AllocType3();
+                    child = Actor_AllocEffect();
                     if (child) {
                         child->active = 2;
-                        child->type = 47;
+                        child->type = OBJ_EFFECT_X03_SPIN_FALL;
                         child->dirFlags = 1 - obj->unk7A;
                         child->x.h.i = obj->x.h.i;
                         child->y.h.i = obj->y.h.i;
@@ -1394,7 +1394,7 @@ void x03_DispatchPatrolImpactStatesRemove(Obj *obj) {
     case 3:
         if (obj->subtype >= 2) {
             (*(s16 *)obj->parent)--;
-            Actor_FreeType2(obj);
+            Actor_FreeEnemy(obj);
         } else {
             obj->depth = -9;
             obj->timer = D_8013508C[Rand() & 7] + 300;
@@ -1466,7 +1466,7 @@ void x03_StartSpinningObjAccelDownward(Obj *obj) {
         break;
     case 2:
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }

@@ -12,7 +12,7 @@ Area overlay. Its 12 local source files under `src/overlays/x03/` own their swit
 | `x03_SkipSubtype4MarkObj` | Skip subtype 4 and mark the second object before reacting to contact. |
 | `x03_LinkSecondObjContactResult` | Link the second object for contact result 2 when its variant is nonzero. |
 | `x03_StopPlayerTriggerStartActors` | Stop the player at X 440, start both actors and wait for their arrival. |
-| `x03_SpawnType323` | Spawn type-0x32 actors and adjust the subtype of unflagged entries in area 1. |
+| `x03_SpawnOverlayActorsC` | Spawn type-0x32 actors and adjust the subtype of unflagged entries in area 1. |
 | `x03_AltTimedMoveTurnsAdvance` | Alternate timed movement and turns, advancing when the player enters range. |
 | `x03_StartSpinningObjAccelDownward` | Start a spinning object and accelerate it downward as it moves. |
 | `x03_BringPlayerSwingResumeSwinging` | Move the player to the receiving swing and resume swinging after the catch. |
@@ -213,9 +213,9 @@ Area overlay. Its 12 local source files under `src/overlays/x03/` own their swit
 | `x03_RunTimedTransActivateTwo` | Run a timed transition and activate two linked objects. |
 | `x03_MarkFirstCompletionRestorePlayer`, `x03_MarkFirstCompletionRestorePlayer2` | Run event 13 on contact and restore the player if the completion flag was already set. |
 | `x03_RunContactAnimRestorePlayer`, `x03_RunContactAnimRestorePlayer2` | Run event 14 on contact and restore the player when it ends. |
-| `x03_SpawnType1A` | Spawn type 0x1A and 0x32 objects when the progress flags permit. |
-| `x03_SpawnType32` | Spawn type 0x32 objects and attach unflagged entries to the parent. |
-| `x03_SpawnType322` | Spawn a second type 0x32 list unless the progress byte equals 255. |
+| `x03_SpawnTextAndOverlayActors` | Spawn type 0x1A and 0x32 objects when the progress flags permit. |
+| `x03_SpawnOverlayActorsA` | Spawn type 0x32 objects and attach unflagged entries to the parent. |
+| `x03_SpawnOverlayActorsB` | Spawn a second type 0x32 list unless the progress byte equals 255. |
 | `x03_CheckFacingFlagProbeRot` | Check the facing flag and probe at a rotated 16-unit offset. |
 | `x03_UpdateActorWaitVariant3` | Update the actor and wait for variant 3 to finish animating before release. |
 | `x03_CheckProgFlags` | Test that `D_8009C430` is set and `D_8009C1C5` is below 255. |
@@ -233,12 +233,12 @@ The three list readers stop at a flags value of 255. Bit 7 selects the
 allocation pool. With bit 7 clear the object also receives the extended
 record fields and a pointer to the parent.
 
-In `x03_SpawnType322` the per-entry selector is the result of comparing
+In `x03_SpawnOverlayActorsB` the per-entry selector is the result of comparing
 the slot with 40. The next check compares that result with 40, so it
 cannot skip a record. The initial check of `D_8009C130` still gates the
 whole list.
 
-`x03_SpawnType323` also compares the boolean slot test with 40 and 41, so
+`x03_SpawnOverlayActorsC` also compares the boolean slot test with 40 and 41, so
 neither check can skip an entry. In area 1 it increments the subtype
 of each unflagged entry.
 

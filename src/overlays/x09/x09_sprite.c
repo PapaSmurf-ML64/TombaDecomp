@@ -83,7 +83,7 @@ void x09_SelectSpriteSubtypeAnimRel(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -131,7 +131,7 @@ void x09_SetUpSpriteDrawAnim(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -447,13 +447,13 @@ void x09_SaveInitCoordsLoadTwo(Obj *obj) {
         break;
     case 2:
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
 
 /* Attach below an active type-10 object within range of the player. */
-s32 x09_AttachType10ObjRange(Obj *obj) {
+s32 x09_AttachStageEffectInRange(Obj *obj) {
     Obj **list = (Obj **)D_1F800260;
     Obj *player = &g_Player;
     Obj *other;
@@ -499,7 +499,7 @@ void x09_FollowTargetFlagDelayClear(Obj *obj) {
     case 1:
         switch (obj->substate) {
         case 0:
-            if (D_8009BCA8 && D_8009BCA9 == 0x75 && x09_AttachType10ObjRange(obj)) {
+            if (D_8009BCA8 && D_8009BCA9 == 0x75 && x09_AttachStageEffectInRange(obj)) {
                 obj->timer = 30;
                 obj->substate++;
             }
@@ -539,7 +539,7 @@ void x09_FollowTargetFlagDelayClear(Obj *obj) {
         break;
     case 2:
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -653,7 +653,7 @@ void x09_UpdatePairedRotObjsSync(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -703,7 +703,7 @@ void x09_LoadSubtypeBoundsSaveInit(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }

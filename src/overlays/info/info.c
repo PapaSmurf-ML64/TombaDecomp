@@ -167,7 +167,7 @@ void info_SpriteSubstateUpdate(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -911,10 +911,10 @@ void info_PlayerDescendLanding(Obj *obj) {
         D_8009BCA7 = 1;
         obj->substate2++;
         if (D_8009C361) {
-            effect = Actor_AllocType2();
+            effect = Actor_AllocEnemy();
             if (effect) {
                 effect->active = 2;
-                effect->type = 0x54;
+                effect->type = OBJ_ENEMY_TRANSITION_ROUTER;
                 effect->subtype = 1;
             }
             obj->substate2 = 3;

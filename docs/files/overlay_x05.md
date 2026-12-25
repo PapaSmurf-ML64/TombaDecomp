@@ -55,7 +55,7 @@ the same row using `unkB4` and initializes its first frame through
 
 `x05_ObjLifecycle` uses that setup in state 0. Its active state calls
 `Obj_DispatchIfVisible` before `x05_SelectInteractHandlerSpawnRecords`, and state 3 releases the
-object through `Actor_FreeType2`. The dependent-object task,
+object through `Actor_FreeEnemy`. The dependent-object task,
 `x05_SpawnObjsDependentsAdvanceState`, calls the initializer `x05_SpawnListTwoContactObjs`
 in state 0, leaves state 1 idle, and releases through
 `ObjPool10_Free` in state 3. Both use state 2 to advance to state 3.
@@ -67,8 +67,8 @@ in state 0, leaves state 1 idle, and releases through
 `0xFF` ends the list. The initializer skips a record whose halfword
 at `0x0E` equals 3 when `D_8009C442` is clear.
 
-A set bit `0x80` in the first halfword selects `Actor_AllocType4` and
-object type `0x1A`. The other records use `Actor_AllocType2` and type
+A set bit `0x80` in the first halfword selects `Actor_AllocProp` and
+object type `0x1A`. The other records use `Actor_AllocEnemy` and type
 `0x32`, copy the update selector at record offset `0x0E` to object
 offset `0xBA`, and store the owner pointer at `0x90`. Both object
 types get their position and facing from the record. A failed

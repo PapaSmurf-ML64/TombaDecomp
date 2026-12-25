@@ -462,7 +462,7 @@ void info2_PopulateAreaActorsE(Obj *parent) {
             end = 255;
             kind = 0x30;
             do {
-                obj = Actor_AllocType2();
+                obj = Actor_AllocEnemy();
                 next = i + 1;
                 if (obj) {
                     obj->active = 1;
@@ -494,11 +494,11 @@ void info2_PopulateAreaActorsE(Obj *parent) {
     }
     i = 0;
     for (p = D_800FF368; p->id != 255; p++) {
-        Obj *obj = Actor_AllocType3();
+        Obj *obj = Actor_AllocEffect();
 
         if (obj) {
             obj->active = 1;
-            obj->type = 0x1D;
+            obj->type = OBJ_EFFECT_INFO2_STAGE_OBJ;
             obj->unkA = 13;
             obj->dirFlags = 0;
             obj->subtype = p->subtype;
@@ -1345,7 +1345,7 @@ void info2_PopulateIndexedSlots(Obj *parent) {
     end = 255;
     kind = 0x30;
     do {
-        obj = Actor_AllocType2();
+        obj = Actor_AllocEnemy();
         next = i + 1;
         if (obj) {
             obj->active = 1;
@@ -1447,13 +1447,13 @@ void info2_PopulateAreaActorsF(Obj *parent) {
         if (i == 9 && (*flags == end || !flags[0x179])) {
             continue;
         }
-        obj = Actor_AllocType2();
+        obj = Actor_AllocEnemy();
         if (!obj) {
             continue;
         }
         obj->active = 1;
         if (p->character == end) {
-            obj->type = 0x30;
+            obj->type = OBJ_ENEMY_STAGE_CONTROLLER;
             obj->unkA = group;
             obj->dirFlags = p->base;
             obj->subtype = p->subtype;
@@ -1544,11 +1544,11 @@ props:
     i = 0;
     /* Assigning prop in the test keeps the index increment on allocation failure. */
     for (; (prop = &D_800FF8DC[i])->id != 255; i++) {
-        Obj *obj = Actor_AllocType3();
+        Obj *obj = Actor_AllocEffect();
 
         if (obj) {
             obj->active = 1;
-            obj->type = 0x1D;
+            obj->type = OBJ_EFFECT_INFO2_STAGE_OBJ;
             obj->unkA = 13;
             obj->dirFlags = 0;
             obj->subtype = prop->subtype;

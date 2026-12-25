@@ -349,10 +349,10 @@ void x09_ApproachCamPtGrabLift(Obj *obj) {
             obj->substate2++;
             obj->anim = D_8012E25C;
             Anim_ReloadCountdown(obj);
-            child = Actor_AllocType2();
+            child = Actor_AllocEnemy();
             if (child) {
                 child->active = 2;
-                child->type = 0x21;
+                child->type = OBJ_ENEMY_X09_MAIN_ACTOR;
                 child->subtype = obj->subtype;
                 child->variant = 1;
                 child->unkA = 0;
@@ -1731,7 +1731,7 @@ void x09_MainStateMachineSpawnRun(Obj *obj) {
         obj->unk9D = 0;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -1791,7 +1791,7 @@ void x09_MoveSpriteUpwardSidewaysSpeed(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -2082,7 +2082,7 @@ void x09_InitUpdateAdvanceReleaseObj(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -2219,7 +2219,7 @@ void x09_WaitPlayerInRangeRun(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -2375,10 +2375,10 @@ void x09_SpawnAreaListSetRegistered(Obj *parent) {
     for (; entry->flags != end; entry = &D_8012A630[++i]) {
         /* Reload the flags separately from the terminator check. */
         if (*(volatile u16 *)&entry->flags & 0x80) {
-            Obj *child = Actor_AllocType4();
+            Obj *child = Actor_AllocProp();
             if (child != NULL) {
                 child->active = 1;
-                child->type = 0x1A;
+                child->type = OBJ_PROP_UNUSED_1A;
                 child->unkA = 0x10;
                 child->dirFlags = entry->unk2;
                 child->subtype = entry->subtype;
@@ -2388,13 +2388,13 @@ void x09_SpawnAreaListSetRegistered(Obj *parent) {
                 child->z.h.i = entry->z;
             }
         } else {
-            obj = Actor_AllocType2();
+            obj = Actor_AllocEnemy();
             if (obj != NULL) {
                 /* Keep this comparison constant inside the loop. Otherwise GCC hoists it into s5. */
                 register s32 one __asm__("v0");
 
                 obj->active = active;
-                obj->type = 0x32;
+                obj->type = OBJ_ENEMY_OVERLAY_DISPATCH;
                 obj->unkA = 0;
                 obj->dirFlags = entry->unk2;
                 obj->subtype = entry->subtype;

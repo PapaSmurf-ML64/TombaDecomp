@@ -60,7 +60,7 @@ void x10_SetRotSubtypeBoundsUpdate(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -159,7 +159,7 @@ void x10_UpdateMoveObjRunDelay(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -200,7 +200,7 @@ void x10_InitObjBoundsVariantUpdate(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }

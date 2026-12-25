@@ -658,7 +658,7 @@ void x00_ScorePopupUpdate(ScoreDisplay *o) {
         o->obj.state++;
         break;
     case 3:
-        Actor_FreeType3(o);
+        Actor_FreeEffect(o);
         break;
     }
 }
@@ -679,7 +679,7 @@ void x00_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     if (i < 0) {
         return;
     }
-    o = Actor_AllocType3();
+    o = Actor_AllocEffect();
     if (!o) {
         return;
     }
@@ -805,7 +805,7 @@ void x00_LoadFourSpriteVtxDispatch(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -1005,21 +1005,21 @@ void x00_SetSubtypeMotionAnimFall(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
 
 /* Spawn six type-2 sprites, staggering every other sprite vertically. */
-void x00_SpawnSixType2Sprites(Obj *parent, s16 x, s16 y, s16 z) {
+void x00_SpawnSixFallingSprites(Obj *parent, s16 x, s16 y, s16 z) {
     s32 i;
 
     for (i = 0; i < 6; i++) {
-        Obj *obj = Actor_AllocType3();
+        Obj *obj = Actor_AllocEffect();
 
         if (obj) {
             obj->active = 1;
-            obj->type = 2;
+            obj->type = OBJ_EFFECT_X00_FALLING_SPRITE;
             obj->x.w = (x - i * 2) << 16;
             obj->y.w = (y - (i % 2) * 8) << 16;
             obj->z.w = z << 16;
@@ -1072,7 +1072,7 @@ scan:
 extern void *D_8013A450[];
 
 /* Initialize the type-3 sprite, adjust its counters and check variant-one contact. */
-void x00_InitType3SpriteAdjust(Obj *obj) {
+void x00_InitCounterSpriteAdjust(Obj *obj) {
     s16 step;
 
     switch (obj->state) {
@@ -1141,21 +1141,21 @@ void x00_InitType3SpriteAdjust(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
 
 /* Spawn the two type 3 variants at the same position. */
-void x00_SpawnTwoType3Variants(s16 mode, s16 x, s16 y, s16 z) {
+void x00_SpawnTwoCounterSprites(s16 mode, s16 x, s16 y, s16 z) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
-        Obj *obj = Actor_AllocType3();
+        Obj *obj = Actor_AllocEffect();
 
         if (obj) {
             obj->active = 1;
-            obj->type = 3;
+            obj->type = OBJ_EFFECT_X00_COUNTER_SPRITE;
             obj->subtype = i;
             obj->unkA = 5;
             obj->unk2C = 0;
@@ -1199,7 +1199,7 @@ void x00_InitSpritePlaySfxUpdate(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -1236,7 +1236,7 @@ void x00_SetSpritePalAnimUpdate(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -1271,18 +1271,18 @@ void x00_InitSpriteAdvanceAnimRelease(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
 
 /* Spawn a type 8 object at the supplied integer coordinates. */
-void x00_SpawnType8(s32 unused, s32 x, s32 y, s32 z) {
-    Obj *obj = Actor_AllocType3();
+void x00_SpawnAnimReleaseEffect(s32 unused, s32 x, s32 y, s32 z) {
+    Obj *obj = Actor_AllocEffect();
 
     if (obj != 0) {
         obj->active = 1;
-        obj->type = 8;
+        obj->type = OBJ_EFFECT_X00_ANIM_RELEASE;
         obj->x.w = (u32)x << 16;
         obj->y.w = (u32)y << 16;
         obj->z.w = (u32)z << 16;

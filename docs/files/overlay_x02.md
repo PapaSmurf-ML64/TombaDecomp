@@ -10,7 +10,7 @@ come from [x00_common.c](overlay_common.md).
 | `x02_collision.c` | `x02_SelectInteractOnContactDispatch` | `jtbl_80115248` |
 | `x02_motion.c` | `x02_CommandList` | `jtbl_80115294` |
 | `x02_event.c` | `x02_AreaFade` | `jtbl_80115310` |
-| `x02_spawn.c` | `x02_SpawnType31` | `jtbl_80115388` |
+| `x02_spawn.c` | `x02_SpawnRandomBurstEffect` | `jtbl_80115388` |
 
 ## Matched functions
 
@@ -31,13 +31,13 @@ come from [x00_common.c](overlay_common.md).
 | `x02_ChangeStartingFrameRequestedAnim` | Change the animation and starting frame when needed. |
 | `x02_StartSubtypeAnimWaitEvent` | Start the subtype animation and advance once the event flag changes. |
 | `x02_WaitTimerMoveSignalLinked` | Wait for the timer, then move vertically and signal the linked object. |
-| `x02_SpawnType5FIfReady` | Spawn object 0x5F when the progress and event flags allow it. |
+| `x02_SpawnGoldFlowerIfReady` | Spawn object 0x5F when the progress and event flags allow it. |
 | `x02_LockPlayerCtrlProgEvent` | Lock player control for the progress event, then restore it after the timer. |
 | `x02_ObjClose` | Set the object's state to 3. |
 | `x02_ManageProgObjSpawnUpdate` | Manage the progress object through spawning, updating, and removal. |
 | `x02_ObjClose2` | Set the object's state to 3. |
 | `x02_ObjLifecycle` | Dispatch initialization, update, state advance and release. |
-| `x02_SpawnType31` | Spawn a type 0x31 object and offset its position using the frame counter. Proposed name: `x02_SpawnType31`. |
+| `x02_SpawnRandomBurstEffect` | Spawn a type 0x31 object and offset its position using the frame counter. Proposed name: `x02_SpawnRandomBurstEffect`. |
 | `x02_AdvanceObjEventFlagsAnim` | Advance the object through event flags, animation, and vertical motion. |
 | `x02_SetSpritePalAnimSubtypes` | Set the sprite palette and animation, then animate subtypes other than 4. |
 | `x02_SelectInteractOnContactDispatch` | Choose an interaction on contact and run its dialogue handler. |
@@ -116,7 +116,7 @@ clears both event substates.
 
 ## Spawn offsets
 
-On successful allocation, `x02_SpawnType31` marks the object active, sets
+On successful allocation, `x02_SpawnRandomBurstEffect` marks the object active, sets
 kind `0x31` and subtype 1, and initializes the integer halves of its inline
 X, Y, and Z coordinates from the supplied position. It selects a signed X/Y
 offset pair from `D_80115344` using the low bit of the group argument and

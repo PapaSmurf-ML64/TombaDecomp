@@ -294,7 +294,7 @@ void info2_NpcInitFromProgress(Obj *obj) {
         }
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -410,7 +410,7 @@ void info2_ObjTask(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -991,7 +991,7 @@ void info2_TalkFaceAndRestoreA(Obj *obj) {
         pos = *(SPos *)&obj->x;
         pos.y += 80;
         obj->parent = Text_CreateDefault(2, 0x61, &pos);
-        Obj_SpawnType0D(0);
+        Effect_SpawnOverlaySprite(0);
         obj->substate2++;
         break;
     case 6:
@@ -1142,7 +1142,7 @@ void info2_CharInitTableFDD7C(Obj *obj) {
 }
 
 /* Object task: 0 = init (info2_CharInitTableFDD7C), 1 = animate + update (info2_CharUpdateA),
-   2 = advance, 3 = free (Actor_FreeType2). */
+   2 = advance, 3 = free (Actor_FreeEnemy). */
 void info2_CharTaskA(Obj *obj) {
     u8 state = obj->state;
 
@@ -1158,7 +1158,7 @@ void info2_CharTaskA(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -1246,7 +1246,7 @@ void info2_CharTaskSelectA(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }

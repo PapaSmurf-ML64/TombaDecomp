@@ -6,7 +6,7 @@ typedef struct {
 } X14ModelObject;
 
 void x14_UploadPalette(s16, s16);
-void x14_SpawnType612(s16, s16, s16);
+void x14_SpawnBossPairedBurstSub3(s16, s16, s16);
 
 /* Move to the chosen height, spawn paired effects, then alternate palettes. */
 void x14_MoveHeightSpawnPairedEffects(Obj *obj) {
@@ -42,11 +42,11 @@ void x14_MoveHeightSpawnPairedEffects(Obj *obj) {
                 obj->timer = 30;
             }
             for (i = 0; i < 2; i++) {
-                Obj *child = Actor_AllocType3();
+                Obj *child = Actor_AllocEffect();
 
                 if (child) {
                     child->active = 2;
-                    child->type = 0x25;
+                    child->type = OBJ_EFFECT_BOSS_TIMED_SPRITE;
 #ifdef VERSION_JP
                     child->dirFlags = i;
 #else
@@ -58,7 +58,7 @@ void x14_MoveHeightSpawnPairedEffects(Obj *obj) {
                 }
             }
 #ifndef VERSION_JP
-            x14_SpawnType612(obj->x.h.i, obj->y.h.i, obj->z.h.i);
+            x14_SpawnBossPairedBurstSub3(obj->x.h.i, obj->y.h.i, obj->z.h.i);
 #endif
             if (g_Area == 7) {
                 Sound_PlayGetChannel(246);
@@ -154,20 +154,20 @@ void x14_InitAreaModelDispatchTwo(Obj *obj) {
         break;
     case 2:
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
 
 /* Spawn type 0x49 at the parent's integer coordinates. */
-s32 x14_SpawnType49(Obj *obj) {
-    Obj *child = Actor_AllocType2();
+s32 x14_SpawnBossVortex(Obj *obj) {
+    Obj *child = Actor_AllocEnemy();
     /* The caller ignores the result. Keep the null allocation in v0 across the test. */
     register s32 z asm("v0") = (s32)child;
 
     if (child) {
         child->active = 1;
-        child->type = 0x49;
+        child->type = OBJ_ENEMY_BOSS_VORTEX;
         child->unkA = 2;
         child->subtype = obj->dirFlags;
         child->animSelect = obj->unkB8;
@@ -391,20 +391,20 @@ checked:
         }
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
 
 /* Spawn a type-0x4B object eight units to the side of its parent. */
-void x14_SpawnType4BChild(Obj *parent) {
-    Obj *child = Actor_AllocType2();
+void x14_SpawnBossMinionChild(Obj *parent) {
+    Obj *child = Actor_AllocEnemy();
 
     if (child != NULL) {
         s32 offset;
 
         child->active = 2;
-        child->type = 0x4B;
+        child->type = OBJ_ENEMY_BOSS_MINION;
         child->depth = -12;
         child->unkA = 2;
         child->rot = 0;
@@ -425,11 +425,11 @@ void x14_AimGroupsInwardNearEdges(Obj *parent) {
             s32 i;
 
             for (i = 0; i < 3; i++) {
-                Obj *child = Actor_AllocType2();
+                Obj *child = Actor_AllocEnemy();
 
                 if (child) {
                     child->active = 1;
-                    child->type = 0x4B;
+                    child->type = OBJ_ENEMY_BOSS_MINION;
                     child->depth = parent->depth + 1;
                     child->subtype = 2;
                     child->variant = i + 2;
@@ -447,11 +447,11 @@ void x14_AimGroupsInwardNearEdges(Obj *parent) {
             s32 i;
 
             for (i = 0; i < 3; i++) {
-                Obj *child = Actor_AllocType2();
+                Obj *child = Actor_AllocEnemy();
 
                 if (child) {
                     child->active = 1;
-                    child->type = 0x4B;
+                    child->type = OBJ_ENEMY_BOSS_MINION;
                     child->depth = parent->depth + 1;
                     child->subtype = 2;
                     child->variant = i + 5;
@@ -470,11 +470,11 @@ void x14_AimGroupsInwardNearEdges(Obj *parent) {
             s32 i;
 
             for (i = 0; i < 3; i++) {
-                Obj *child = Actor_AllocType2();
+                Obj *child = Actor_AllocEnemy();
 
                 if (child) {
                     child->active = 1;
-                    child->type = 0x4B;
+                    child->type = OBJ_ENEMY_BOSS_MINION;
                     child->depth = parent->depth + 1;
                     child->subtype = 2;
                     child->variant = i + 2;
@@ -492,11 +492,11 @@ void x14_AimGroupsInwardNearEdges(Obj *parent) {
             s32 i;
 
             for (i = 0; i < 3; i++) {
-                Obj *child = Actor_AllocType2();
+                Obj *child = Actor_AllocEnemy();
 
                 if (child) {
                     child->active = 1;
-                    child->type = 0x4B;
+                    child->type = OBJ_ENEMY_BOSS_MINION;
                     child->depth = parent->depth + 1;
                     child->subtype = 2;
                     child->variant = i + 5;
@@ -515,11 +515,11 @@ void x14_AimGroupsInwardNearEdges(Obj *parent) {
             s32 i;
 
             for (i = 0; i < 3; i++) {
-                Obj *child = Actor_AllocType2();
+                Obj *child = Actor_AllocEnemy();
 
                 if (child) {
                     child->active = 1;
-                    child->type = 0x4B;
+                    child->type = OBJ_ENEMY_BOSS_MINION;
                     child->depth = parent->depth + 1;
                     child->subtype = 2;
                     child->variant = i + 2;
@@ -537,11 +537,11 @@ void x14_AimGroupsInwardNearEdges(Obj *parent) {
             s32 i;
 
             for (i = 0; i < 3; i++) {
-                Obj *child = Actor_AllocType2();
+                Obj *child = Actor_AllocEnemy();
 
                 if (child) {
                     child->active = 1;
-                    child->type = 0x4B;
+                    child->type = OBJ_ENEMY_BOSS_MINION;
                     child->depth = parent->depth + 1;
                     child->subtype = 2;
                     child->variant = i + 5;
@@ -673,10 +673,10 @@ void x14_RelaunchCamMoveChildObj(Obj *obj) {
                                        (s16)(D_1F80016E - obj->y.h.i));
             obj->rot = (obj->unk38 + 64) & 0xFF;
             obj->unk38 = *(u8 *)&obj->unk38;
-            effect = Actor_AllocType2();
+            effect = Actor_AllocEnemy();
             if (effect) {
                 effect->active = 2;
-                effect->type = 0x4B;
+                effect->type = OBJ_ENEMY_BOSS_MINION;
                 effect->depth = obj->depth - 4;
                 effect->unkA = 10;
                 effect->subtype = 0;
@@ -756,7 +756,7 @@ extern u8 D_80125A34[][2];
 extern void *D_8012934C[];
 
 /* Initialize type 0x4B and dispatch its sprite, falling and fragment variants. */
-void x14_InitType4BDispatchSprite(Obj *obj) {
+void x14_InitBossMinionDispatch(Obj *obj) {
     switch (obj->state) {
     case 0: {
         u8 *bounds = D_80125A34[obj->subtype];
@@ -829,20 +829,20 @@ void x14_InitType4BDispatchSprite(Obj *obj) {
         }
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
 
 /* Spawn type 0x4F beside the parent and set its direction. */
-s32 x14_SpawnType4F3(Obj *obj, u8 angle) {
-    Obj *child = Actor_AllocType2();
+s32 x14_SpawnBossAimedShot(Obj *obj, u8 angle) {
+    Obj *child = Actor_AllocEnemy();
     /* The caller ignores the result. Keep the null allocation in v0 across the test. */
     register s32 z asm("v0") = (s32)child;
 
     if (child) {
         child->active = 1;
-        child->type = 0x4F;
+        child->type = OBJ_ENEMY_BOSS_AIMED_SHOT;
         child->subtype = 0;
         child->variant = 0;
         if (obj->dirFlags & 1) {
@@ -903,7 +903,7 @@ void x14_AccelStartingAngleEmitEffects(Obj *obj) {
             obj->velX2 = 8;
             obj->substate++;
             if (g_Area != 7) {
-                x14_SpawnType23(obj, 1);
+                x14_SpawnBossVariantEffect(obj, 1);
             }
             obj->timer = 6;
             break;
@@ -915,7 +915,7 @@ void x14_AccelStartingAngleEmitEffects(Obj *obj) {
                     variant = 2;
                 }
                 if (g_Area != 7) {
-                    x14_SpawnType23(obj, variant);
+                    x14_SpawnBossVariantEffect(obj, variant);
                 }
             }
             dx = (obj->velX * D_8007DB88[obj->rot]) >> 12;
@@ -964,25 +964,25 @@ void x14_AccelStartingAngleEmitEffects(Obj *obj) {
         Anim_Tick(obj);
         break;
     case 2:
-        x14_SpawnType23(obj, 0);
+        x14_SpawnBossVariantEffect(obj, 0);
         obj->state++;
         Obj_DispatchIfVisible(obj);
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
 
 /* Spawn type 0x50 beside the parent and set its direction. */
-s32 x14_SpawnType50(Obj *obj, u8 mode, u8 index) {
-    Obj *child = Actor_AllocType2();
+s32 x14_SpawnBossRollingAttack(Obj *obj, u8 mode, u8 index) {
+    Obj *child = Actor_AllocEnemy();
     /* The caller ignores the result. Keep the null allocation in v0 across the test. */
     register s32 facing asm("v0") = (s32)child;
 
     if (child) {
         child->active = 1;
-        child->type = 0x50;
+        child->type = OBJ_ENEMY_BOSS_ROLLING_ATTACK;
         child->subtype = mode;
         child->variant = 0;
         child->animSelect = index;
@@ -1288,7 +1288,7 @@ void x14_AnimTwoVariantsExpandFixed(Obj *obj) {
 extern void *D_801293AC[];
 
 /* Dispatch the type 0x50 animation, rolling object and paired effects. */
-void x14_DispatchType50AnimRolling(Obj *obj) {
+void x14_DispatchBossRollingAttack(Obj *obj) {
     /* Keep the next state live across the second allocation. */
     s32 next;
 
@@ -1343,11 +1343,11 @@ void x14_DispatchType50AnimRolling(Obj *obj) {
                 obj->y.h.i += 8;
                 {
                     u8 subtype = 2;
-                    Obj *child = Actor_AllocType2();
+                    Obj *child = Actor_AllocEnemy();
 
                     if (child) {
                         child->active = 2;
-                        child->type = 0x50;
+                        child->type = OBJ_ENEMY_BOSS_ROLLING_ATTACK;
                         child->subtype = subtype;
                         child->variant = 0;
                         child->x.w = obj->x.h.i << 16;
@@ -1359,11 +1359,11 @@ void x14_DispatchType50AnimRolling(Obj *obj) {
                 next = 3;
                 {
                     u8 subtype = 2;
-                    Obj *child = Actor_AllocType2();
+                    Obj *child = Actor_AllocEnemy();
 
                     if (child) {
                         child->active = 2;
-                        child->type = 0x50;
+                        child->type = OBJ_ENEMY_BOSS_ROLLING_ATTACK;
                         child->subtype = subtype;
                         child->variant = 1;
                         child->x.w = obj->x.h.i << 16;
@@ -1406,11 +1406,11 @@ void x14_DispatchType50AnimRolling(Obj *obj) {
         if (obj->subtype == 1) {
             {
                 u8 subtype = 0;
-                Obj *child = Actor_AllocType2();
+                Obj *child = Actor_AllocEnemy();
 
                 if (child) {
                     child->active = 2;
-                    child->type = 0x50;
+                    child->type = OBJ_ENEMY_BOSS_ROLLING_ATTACK;
                     child->subtype = subtype;
                     child->variant = 0;
                     child->x.w = obj->x.h.i << 16;
@@ -1423,7 +1423,7 @@ void x14_DispatchType50AnimRolling(Obj *obj) {
         }
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }

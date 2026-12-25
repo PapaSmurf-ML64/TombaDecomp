@@ -199,7 +199,7 @@ void info2_CharTaskC(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -253,7 +253,7 @@ void info2_CharHighlightAndAnim(Obj *obj) {
 }
 
 /* Object task: 0 = init (info2_CharInitTableFDE34), 1 = visibility by selector,
-   animate and draw twice, 2 = advance, 3 = free (Actor_FreeType3). */
+   animate and draw twice, 2 = advance, 3 = free (Actor_FreeEffect). */
 void info2_CharTaskD(Obj *obj) {
     u8 state = obj->state;
 
@@ -284,7 +284,7 @@ void info2_CharTaskD(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -342,7 +342,7 @@ void info2_CharInitByMode(Obj *obj) {
 }
 
 /* Object task: 0 = init (info2_CharInitByMode), 1 = animate + update (Anim_Tick),
-   2 = advance, 3 = free (Actor_FreeType2). */
+   2 = advance, 3 = free (Actor_FreeEnemy). */
 void info2_CharTaskE(Obj *obj) {
     u8 state = obj->state;
 
@@ -358,7 +358,7 @@ void info2_CharTaskE(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -395,7 +395,7 @@ void info2_PushObjList3(u8 *task) {
 }
 
 /* Object task: 0 = init (inlined info2_CharInitTableFDE70), 1 = draw, 2 = advance,
-   3 = free (Actor_FreeType3). */
+   3 = free (Actor_FreeEffect). */
 void info2_CharTaskDraw(Obj *obj) {
     u8 state = obj->state;
 
@@ -426,7 +426,7 @@ void info2_CharTaskDraw(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -886,7 +886,7 @@ void info2_CharInitTableFDEB8(Obj *obj) {
 }
 
 /* Object task: 0 = init (info2_CharInitTableFDEB8), 1 = animate + update (info2_CharUpdateB),
-   2 = advance, 3 = free (Actor_FreeType2). */
+   2 = advance, 3 = free (Actor_FreeEnemy). */
 void info2_CharTaskF(Obj *obj) {
     u8 state = obj->state;
 
@@ -902,7 +902,7 @@ void info2_CharTaskF(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }

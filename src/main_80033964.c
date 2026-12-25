@@ -195,7 +195,7 @@ void DialogueObj_Update(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -227,15 +227,15 @@ void Obj_DispatchSubtypeOverlay(u8 *obj) {
 
 
 /* Create a type 32 object and apply the progress override to its initial state. */
-void Obj_SpawnType20WithProgress(s32 kind, s16 x, s16 y, s16 z) {
-    Obj *obj = Actor_AllocType4();
+void Prop_SpawnSubtypeOverlayWithProg(s32 kind, s16 x, s16 y, s16 z) {
+    Obj *obj = Actor_AllocProp();
     /* Keep the copied ID separate from the original parameter after allocation. */
     register s16 id __asm__("$17") = kind;
     u16 facing;
 
     if (obj) {
         obj->active = 1;
-        obj->type = 0x20;
+        obj->type = OBJ_PROP_SUBTYPE_OVERLAY;
         facing = D_800A53C6;
         obj->x.w = x << 16;
         obj->y.w = y << 16;

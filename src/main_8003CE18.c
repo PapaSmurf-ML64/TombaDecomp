@@ -37,7 +37,7 @@ void ScriptOp_Spawn(void) {
     case 2:
     case 9:
     case 10: {
-        Obj *obj = Actor_AllocType2();
+        Obj *obj = Actor_AllocEnemy();
         if (obj) {
             obj->active = kind == 9 ? 1 : 2;
             obj->type = kind == 9 ? 0x19 : 0x18;
@@ -77,10 +77,10 @@ void ScriptOp_Spawn(void) {
         break;
     }
     case 3: {
-        Obj *obj = Actor_AllocType3();
+        Obj *obj = Actor_AllocEffect();
         if (obj) {
             obj->active = 1;
-            obj->type = 0x2E;
+            obj->type = OBJ_EFFECT_INFO_SPRITE;
             obj->dirFlags = 0;
             obj->subtype = subtype;
             obj->x.w = (u32)x << 16;
@@ -104,10 +104,10 @@ void ScriptOp_Spawn(void) {
         break;
     }
     case 4: {
-        Obj *obj = Actor_AllocType4();
+        Obj *obj = Actor_AllocProp();
         if (obj) {
             obj->active = 1;
-            obj->type = 0x1E;
+            obj->type = OBJ_PROP_X04_SHRINK_SPAWNER;
             obj->dirFlags = 0;
             obj->subtype = subtype;
             obj->x.w = (u32)x << 16;
@@ -666,7 +666,7 @@ void ScriptOp_GetPlayerField9E(void) {
 }
 
 /* Script op: detach (var1 == 0) or call func_800ED1D4 on object[var0] of type 0x19. */
-void ScriptOp_DetachOrUpdateType19(void) {
+void ScriptOp_DetachOrSpawnInfoChild(void) {
     ScriptCtx *ctx = g_ScriptCtx;
     Obj *obj = g_ScriptObjSlots[ctx->arg0];
     s32 arg = ctx->arg1;
@@ -1627,7 +1627,7 @@ void Container_UpdateAndOpen(u8 *obj) {
                 u8 *child;
 
                 D_8009C616 |= 1U << F_U8(obj, 3);
-                child = Actor_AllocType2();
+                child = Actor_AllocEnemy();
                 if (child != NULL) {
                     F_U8(child, 0) = 1;
                     F_U8(child, 2) = 3;

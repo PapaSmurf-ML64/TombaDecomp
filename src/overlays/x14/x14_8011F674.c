@@ -2,13 +2,13 @@
 
 
 /* Spawn type 0x48 at the start of the animation sequence. */
-void x14_SpawnType48(Obj *obj) {
+void x14_AttackBossPigBag(Obj *obj) {
     switch (obj->unk7) {
     case 0:
         x14_LoadAnimFourBoundingValues(obj, 20);
         obj->unk7++;
         x14_PlayAreaSound();
-        x14_SpawnType482(obj);
+        x14_SpawnBossPigBag(obj);
         break;
     case 1:
         if (Anim_Tick(obj)) {

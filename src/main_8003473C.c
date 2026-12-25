@@ -553,7 +553,7 @@ void Thrown_Swing(u8 *raw) {
             x = obj->x.h.i;
             pos = x + ((obj->dirFlags & 1) ? -16 : 16);
             xpos = pos;
-            Obj_SpawnType12Child(obj, xpos, obj->y.h.i, obj->z.h.i);
+            Effect_SpawnTwoVariantChild(obj, xpos, obj->y.h.i, obj->z.h.i);
         }
         obj->substate2++;
         break;
@@ -2302,7 +2302,7 @@ void Thrown_SwingCharge(u8 *raw) {
             x = obj->x.h.i;
             pos = x + ((obj->dirFlags & 1) ? -16 : 16);
             xpos = pos;
-            Obj_SpawnType12Child(obj, xpos, obj->y.h.i, obj->z.h.i);
+            Effect_SpawnTwoVariantChild(obj, xpos, obj->y.h.i, obj->z.h.i);
         }
         obj->substate2 = 4;
         break;

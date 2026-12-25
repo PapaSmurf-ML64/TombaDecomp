@@ -170,7 +170,7 @@ void x10_InitRotRangeTurnOn(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -332,7 +332,7 @@ void x10_InitSpriteRunSubtypeHandler(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -619,7 +619,7 @@ void x10_InitTransObjDrawTwo(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }

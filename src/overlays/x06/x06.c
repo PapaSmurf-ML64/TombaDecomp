@@ -112,7 +112,7 @@ void x06_CameraRotate(u8 *obj) {
     sp_ViewCam.mat.t[2] += D_1F800068.z;
 }
 
-void x06_SpawnType56List(s16 index, s16 x, s16 y);
+void x06_SpawnClockDigitList(s16 index, s16 x, s16 y);
 
 /* Track the camera, spawn a group and update the task after a delay. */
 void x06_TrackCamSpawnGroupUpdate(Obj *obj) {
@@ -144,7 +144,7 @@ void x06_TrackCamSpawnGroupUpdate(Obj *obj) {
         goto track;
     case 4:
         if (target->unk2C >= 193) {
-            x06_SpawnType56List(5, 100, 70);
+            x06_SpawnClockDigitList(5, 100, 70);
             Sound_PlayGetChannel(259);
             obj->substate++;
             D_8009BCA7 = 1;
@@ -399,7 +399,7 @@ void x06_ScorePopupUpdate(ScoreDisplay *o) {
         o->obj.state++;
         break;
     case 3:
-        Actor_FreeType3(o);
+        Actor_FreeEffect(o);
         break;
     }
 }
@@ -420,7 +420,7 @@ void x06_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     if (i < 0) {
         return;
     }
-    o = Actor_AllocType3();
+    o = Actor_AllocEffect();
     if (!o) {
         return;
     }
@@ -562,7 +562,7 @@ void x06_PlacePlayerCamAnimOffset(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }

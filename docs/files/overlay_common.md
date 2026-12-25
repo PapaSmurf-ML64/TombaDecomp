@@ -38,7 +38,7 @@ After pulling the split, refresh all area overlays with
 ## Function status
 Matched: common_ApplyGravityStep, common_ClearHudActionState, common_ApplyVel8_8, common_SetHudFieldsTable4570, common_SetHudFieldsTable4578,
 common_SetMirroredAngle84, common_CopyByte88ToRot, common_ClearActorState, common_RunTimerEffectUnlessSub5, common_AttachToCurrentObj,
-common_SpawnType0AAtPlayer, common_StartAttackNudge12, common_SpawnType1FWithParent, common_SpawnType1FCounted, common_ResetMotionAnim1E,
+common_SpawnLaunchBounceItemAtPlayer, common_StartAttackNudge12, common_SpawnFallingBlinkWithParent, common_SpawnType1FCounted, common_ResetMotionAnim1E,
 common_AnimateWindDriftTimer (plus common_EffectsNop, common_MovementNop earlier).
 
 Session 2 (agent O, 2026-11-28) added ~65 more matches (see `git log`).
@@ -51,7 +51,7 @@ inside the containing functions.
 ## Matching notes
 - Player position reads must go through the g_Player struct, not D_800A53A8
   scalars, or GCC hoists the loads.
-- Spawn helpers (common_SpawnType1FWithParent/CB8) need K&R definitions with `u8 id` and
+- Spawn helpers (common_SpawnFallingBlinkWithParent/CB8) need K&R definitions with `u8 id` and
   `s16 z` to get the original argument register order.
 - `s32 x = p->h.i; p->h.i = flag ? x - 12 : x + 12;` gives the lh + delay-slot form.
 
@@ -74,8 +74,8 @@ inside the containing functions.
 ## Session 3 (2026-11-28)
 Matched: common_SetJumpVelFromPad, common_ReleaseAndResetAction, common_InitStageAnimSet, common_InitEffectFromSpawnDef, common_CarryCurrentObjMove,
 common_StartHurtKnockback, common_SpawnEffect0DAboveTimer, common_ObjLifecycle10, common_IsActionAllowedInArea, common_BeginGrabAttack1C,
-common_WaitChildState2Restart, common_SpawnType31RandomOffset, common_HoldCurrentObjOnCircle, common_BurstFiveDebris, common_ExtendVariableJump,
-common_FlyAlongAngleWithWind, common_ClassifyChargeLevel, common_SpawnCopyType5C, common_RecordTargetTestGrab.
+common_WaitChildState2Restart, common_SpawnRandomBurstOffset, common_HoldCurrentObjOnCircle, common_BurstFiveDebris, common_ExtendVariableJump,
+common_FlyAlongAngleWithWind, common_ClassifyChargeLevel, common_SpawnSubEffectCopy, common_RecordTargetTestGrab.
 - Pad reads can be written `*(volatile u16 *)&g_PadHeld` inline (re-materialises the
   address after stores instead of hoisting it).
 - `lhu` + `bltz` on a u16 field = `switch` (GCC keeps the sign test); 0-12/13 tables.
@@ -100,7 +100,7 @@ From the source comments; not yet described in the sections above.
 | `common_InitEffectSubtype` | Reset the actor and select draw priority and animation by subtype. |
 | `common_SpinFallingEffect` | Apply spin and gravity, then check for contact on descent and remove the object. |
 | `common_SpawnSixOffsetEffects` | Spawn six effects at signed offsets when slots are available and copy the source model. |
-| `common_UpdateType12Particles` | Spawn type 12 particles and update drift and rotation until expiry. |
+| `common_UpdateParticleBurst` | Spawn type 12 particles and update drift and rotation until expiry. |
 | `common_SpawnShortAreaEffect` | Spawn a short effect and occasionally a second object under the area limits. |
 | `common_SpawnStage1Effect0C` | Probably: in stage 1 areas 0-1 (unless flag D_8009C62B&1), spawn a type-0xC/2 object at (x, y, z) for 8 frames. |
 | `common_AnimateStageEffect` | Choose a stage effect and release it after animation, timeout or loss of visibility. |

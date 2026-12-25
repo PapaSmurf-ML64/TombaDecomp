@@ -91,7 +91,7 @@ the player's X coordinate exceeds 40.
 
 `info_NpcTask` initializes the object and its animation in state 0.
 In active state 1 it calls `Obj_DispatchIfVisible` before running the dialogue
-handler. State 2 advances to state 3, which calls `Actor_FreeType2`.
+handler. State 2 advances to state 3, which calls `Actor_FreeEnemy`.
 
 `info_NpcDialogueUpdate` uses `unk6` for the dialogue sub-state and updates
 `unk1` from `D_800A5403` on each call.

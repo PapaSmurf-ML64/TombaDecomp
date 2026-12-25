@@ -139,7 +139,7 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 | `x01_AccelParentBoundsReachingUpper` | Accelerate within the parent bounds and stop at the upper edge. |
 | `x01_AltWavingWaitingSlidingParent` | Alternate between wave motion, pauses and vertical slides within the parent bounds. |
 | `x01_DispatchSpriteMoveCountCompleted` | Dispatch movement and update the stage counter when the interaction completes. |
-| `x01_SpawnType1` | Update a linked object and spawn type 1 subtype 5 at the end of the animation. |
+| `x01_SpawnLinkedEffectSub5` | Update a linked object and spawn type 1 subtype 5 at the end of the animation. |
 | `x01_SelectFallingAnimUpdateVert` | Select the falling animation and update vertical speed and rotation. |
 | `x01_ResetActionInactiveLaunchOn` | Reset the current action when inactive and launch on a button press. |
 | `x01_StartEffectUpdateMoveAccept` | Start the effect, update movement and accept input after the animation resets. |
@@ -204,8 +204,8 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 | `x01_SetObjsTwoPairsBounds` | Set the object’s two pairs of bounds. |
 | `x01_SelectSpritePalDecodeScale` | Select the palette and sprite and decode its packed scale and rotation. |
 | `x01_EmitSeriesFallingSpritesBlink` | Spawn falling sprites with varying speeds and lifetimes. |
-| `x01_SpawnType1F` | Spawn a type 0x1F object and start its lifetime timer. Proposed name: `x01_SpawnType1F`. |
-| `x01_SpawnType2D` | Spawn a type 0x2D object with the supplied subtype and position. Proposed name: `x01_SpawnType2D`. |
+| `x01_SpawnFallingBlinkEffect` | Spawn a type 0x1F object and start its lifetime timer. Proposed name: `x01_SpawnFallingBlinkEffect`. |
+| `x01_SpawnScaleAnimEffect` | Spawn a type 0x2D object with the supplied subtype and position. Proposed name: `x01_SpawnScaleAnimEffect`. |
 | `x01_SetSecondObjsHitState` | Set the second object's hit state and facing after the collision check. |
 | `x01_SetHitStateStartSubtype` | Set the hit state and start the subtype-zero message when applicable. |
 | `x01_StartMarkedHitReactFirst` | Start the marked hit reaction when the first object is ready. |
@@ -214,7 +214,7 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 | `x01_AmbientSound` | Occasionally play the area sound, with volume based on player height. Proposed name: `x01_AmbientSound`. |
 | `x01_CheckPlayerOverlapEventPlayer` | Check player overlap while the event is active and the player can interact. |
 | `x01_SpawnAltSpritesMoveRot` | Spawn alternating sprites and rotate each as it moves along an arc. |
-| `x01_InitType3DObjStart` | Initialize a type-0x3D object and start its selected animation. |
+| `x01_InitAltRotEffect` | Initialize a type-0x3D object and start its selected animation. |
 | `x01_RecordContactRelOffsetsSubtype` | Record the contact and relative offsets for a subtype-six object. |
 | `x01_InitScaleSpriteAdvanceAnim` | Initialize the scaled sprite and advance when its animation finishes. |
 | `x01_SetSubtypeBoundsUpdateObj` | Set subtype bounds, update the object, or release it. |
@@ -232,10 +232,10 @@ Area overlay. Its 14 local source files under `src/overlays/x01/` own their swit
 | `x01_SpawnAreaObjsUpdateProg` | Spawn objects at the supplied position according to area and progress flags. |
 | `x01_UseOriginalAngleAddPerpendicular`, `x01_UseOriginalAngleAddPerpendicular2` | Run the object-pair check and add a perpendicular check for nonzero subtypes. |
 | `x01_RetryFailedCheckPerpendicularAngle`, `x01_ReturnPairCheckResultRetrying` | Retry a failed pair check at a right angle for nonzero subtypes. The latter returns the result. |
-| `x01_SpawnNumberedType16Obj` | Spawn a type 0x16 object if its number is nonzero and its progress bit is clear. |
-| `x01_SpawnType16` | Spawn a type 0x16 object and select its model and animation by area. |
+| `x01_SpawnNumberedStageActor` | Spawn a type 0x16 object if its number is nonzero and its progress bit is clear. |
+| `x01_SpawnStageModelActor` | Spawn a type 0x16 object and select its model and animation by area. |
 | `x01_InitSpriteInProgModes` | Initialize the sprite when progress is 1 or 2. |
-| `x01_SpawnType17` | Spawn a type 0x17 object in state 2 and copy the player facing bit. |
+| `x01_SpawnTwoSubtypeActor` | Spawn a type 0x17 object in state 2 and copy the player facing bit. |
 | `x01_SpawnTargetAreaTriggerProg` | Spawn a type 0x16 target for the first input trigger. |
 | `x01_SpawnTriggerTargetLinkSecond` | Attempt two spawns and link the second object to the first. |
 | `x01_SpawnItem19` | Spawn item 19 with the supplied position, variant and X velocity. Proposed name: `x01_SpawnItem19`. |

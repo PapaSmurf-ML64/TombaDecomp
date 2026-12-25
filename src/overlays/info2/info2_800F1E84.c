@@ -450,7 +450,7 @@ void info2_CharInitTableFDEF4(Obj *obj) {
 }
 
 /* Object task: 0 = init (info2_CharInitTableFDEF4), 1 = animate + update (info2_CharUpdateC),
-   2 = advance, 3 = free (Actor_FreeType2). */
+   2 = advance, 3 = free (Actor_FreeEnemy). */
 void info2_CharTaskG(Obj *obj) {
     u8 state = obj->state;
 
@@ -466,7 +466,7 @@ void info2_CharTaskG(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -507,7 +507,7 @@ s32 info2_SpawnHelperC16D(Obj *obj) {
 extern u8 D_8009C158, D_8009C482;
 
 /* Spawn the type 3 helper or advance the progress flags without starting a message. */
-s16 info2_SpawnType3OrAdvance(Obj *obj) {
+s16 info2_SpawnEffectOrAdvance(Obj *obj) {
     SPos pos;
     u8 progress;
     s16 result;

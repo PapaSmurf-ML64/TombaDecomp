@@ -218,7 +218,7 @@ void x03_InitActorDispatchEventPhase(Obj *obj) {
         break;
     case 2:
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -346,11 +346,11 @@ void x03_StartRandDelayNearCam(Obj *obj) {
             obj->anim = 0;
             obj->state++;
             if (Camera_IsPointVisible(obj->x.h.i, obj->y.h.i)) {
-                Obj *effect = Actor_AllocType3();
+                Obj *effect = Actor_AllocEffect();
 
                 if (effect) {
                     effect->active = 2;
-                    effect->type = 0x43;
+                    effect->type = OBJ_EFFECT_X03_ANIM_RELEASE;
                     effect->x.h.i = obj->x.h.i;
                     effect->y.h.i = obj->y.h.i + 16;
                     effect->z.h.i = obj->z.h.i;
@@ -479,11 +479,11 @@ void x03_PatrolVertOscSpawnEffect(Obj *obj) {
         break;
     case 3:
         if (obj->inView) {
-            Obj *effect = Actor_AllocType3();
+            Obj *effect = Actor_AllocEffect();
 
             if (effect) {
                 effect->active = 2;
-                effect->type = 0x43;
+                effect->type = OBJ_EFFECT_X03_ANIM_RELEASE;
                 effect->x.h.i = obj->x.h.i;
                 effect->y.h.i = obj->y.h.i + 16;
                 effect->z.h.i = obj->z.h.i;

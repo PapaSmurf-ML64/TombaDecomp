@@ -15,7 +15,7 @@ void x09_SpawnChildGroupSubtypeRetaining(Obj *obj);
 void x09_PlayRequestedSfxPairMove(Obj *obj);
 void x09_MoveDownTimedIntervalSelect(Obj *obj);
 void x09_MoveUpTimedIntervalSelect(Obj *obj);
-Obj *x09_SpawnType1C(Obj *parent, s32 index);
+Obj *x09_SpawnParentLinkedActor(Obj *parent, s32 index);
 extern void *D_8012DD68[];
 
 extern u8 D_8009C3E6;
@@ -155,7 +155,7 @@ void x09_InitUpdateSpritePairResuming(Obj *obj) {
         }
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -341,7 +341,7 @@ void x09_DecodeScaleRotTwoNibbles(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }

@@ -107,7 +107,7 @@ void x11_ConfigureSpriteSubtypeApplyCam(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -234,7 +234,7 @@ void x11_RunModelTransMoveLeft(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -412,7 +412,7 @@ void x11_LaunchItem(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType5(obj);
+        Actor_FreeItem(obj);
         break;
     }
 }
@@ -458,7 +458,7 @@ void x11_LoadModelEnabledUpdateObj(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType5(obj);
+        Actor_FreeItem(obj);
         break;
     }
 }
@@ -529,7 +529,7 @@ void x11_SetUpObjsDimensionsAnim(Obj *obj) {
         break;
     case 2:
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }

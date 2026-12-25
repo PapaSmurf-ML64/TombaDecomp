@@ -955,7 +955,7 @@ void x04_InitActorDispatchPatrolAttack(Obj *obj) {
         }
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }

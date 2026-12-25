@@ -89,7 +89,7 @@ The return path of `x10_InitFourVtxStrip` ends just before `x10_InitSpriteRunSub
 | `x10_SteerTowardTargetRevOn` | Steer toward the target, reverse on contact and stop tracking outside the player range. |
 | `x10_InitMoveSpriteDispatchTracking` | Initialize the moving sprite, dispatch tracking and falling, and restore its saved position. |
 | `x10_HandleContactBranchDialogSeq` | Handle contact, branch through the dialogue sequence, and bounce until inactive. |
-| `x10_SpawnType32` | Spawn type-0x32 actors, skipping variant 0x28 when its progress flag is complete. |
+| `x10_SpawnOverlayActorsA` | Spawn type-0x32 actors, skipping variant 0x28 when its progress flag is complete. |
 | `x10_WaitAreaActivationHoldPlayer` | Wait for area activation and hold the player for 200 ticks during event 0x7B. |
 | `x10_OverlayStores16BitContinuation` | Run the event dialogue, timed movement and player release for variant 0x28. |
 | `x10_SelectInteractSubstatesContactBit` | Select the interaction substates from the contact bit and progress flags. |
@@ -111,7 +111,7 @@ The return path of `x10_InitFourVtxStrip` ends just before `x10_InitSpriteRunSub
 | `x10_UpdateMoveObjRunDelay` | Update the moving object and play the delayed sound for subtype 1. |
 | `x10_InitSubtypeBoundsStartAction` | Set the subtype bounds and start the action on contact or a camera trigger. |
 | `x10_RunVariant28InteractAnim` | Handle the variant 0x28 interaction and animate active objects. |
-| `x10_SpawnType322` | Spawn type-0x32 actors and link unflagged entries to the parent. |
+| `x10_SpawnOverlayActorsB` | Spawn type-0x32 actors and link unflagged entries to the parent. |
 | `x10_SpawnActorGroupHoldPlayer` | Spawn the actor group and manage the timed player event. |
 | `x10_MoveDownInSubtypesCam` | Move down in the subtype's camera range, then play a sound. |
 | `x10_AdjustAngularSpeedSignedOffset` | Adjust angular speed by the signed offset or slow it toward zero. |
@@ -145,7 +145,7 @@ The return path of `x10_InitFourVtxStrip` ends just before `x10_InitSpriteRunSub
 | `x10_AdvanceStateClearSubstates` | Advance the state and clear both substates. |
 | `x10_EnterSubstate1ProgFlag` | Enter substate 1 when the progress flag is clear. |
 | `x10_ObjClose5` | Set the object state to 3. |
-| `x10_SpawnType323` | Spawn a type-0x32 object from the overlay defaults and advance the spawner. |
+| `x10_SpawnOverlayActorDefault` | Spawn a type-0x32 object from the overlay defaults and advance the spawner. |
 | `x10_Nop4` | Return immediately. |
 | `x10_ObjClose6` | Set the object state to 3. |
 | `x10_RunHitReactClearScratch` | Run the hit reaction and clear the scratch counter when the object-pair check succeeds. |

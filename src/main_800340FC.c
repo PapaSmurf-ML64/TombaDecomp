@@ -1,7 +1,7 @@
 #include "common.h"
 #include "script.h"
 
-extern void Obj_DispatchType0To3Overlay(u8 *);
+extern void Actor_DispatchCoreOverlay(u8 *);
 
 extern void func_8011FD7C(Obj *);
 extern void func_80116C44(Obj *);
@@ -130,7 +130,7 @@ void Obj_DispatchSubtypeBounds(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -227,7 +227,7 @@ void Player_Update(void) {
         return;
     }
     if (pl->active != 0) {
-        Obj_DispatchType0To3Overlay((u8 *)pl);
+        Actor_DispatchCoreOverlay((u8 *)pl);
     }
     if (g_Area == 7 && D_8009BCA6 != 0) {
         return;
@@ -241,7 +241,7 @@ extern void func_800EA898(u8 *);
 extern void func_800E9ED0(u8 *);
 
 /* Dispatch on obj[2] (type 0..3) to overlay handlers. */
-void Obj_DispatchType0To3Overlay(u8 *obj) {
+void Actor_DispatchCoreOverlay(u8 *obj) {
     switch (obj[2]) {
     case 0:
         common_PlayerMainStateMachine(obj);

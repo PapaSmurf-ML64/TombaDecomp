@@ -485,7 +485,7 @@ void x00_InitUpdateLinkedModelChild(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
@@ -495,7 +495,7 @@ typedef struct {
     Obj *parts[6];
 } X00PartController;
 
-Obj *x00_SpawnType44(u8 variant, s32 x, s32 y, s32 z);
+Obj *x00_SpawnBlinkSpriteEffect(u8 variant, s32 x, s32 y, s32 z);
 void x00_EnterState2OnSix(X00PartController *controller);
 
 /* Spawn five parts, trigger them together and wait before restarting. */
@@ -505,11 +505,11 @@ void x00_SpawnFivePartsTriggerTogether(Obj *obj) {
         if (obj->unk69 == 1) {
             X00PartController *controller = (X00PartController *)obj;
 
-            controller->parts[0] = x00_SpawnType44(5, 2680, -1240, 370);
-            controller->parts[1] = x00_SpawnType44(0, 2696, -1240, 370);
-            controller->parts[2] = x00_SpawnType44(0, 2712, -1240, 370);
-            controller->parts[3] = x00_SpawnType44(0, 2728, -1240, 370);
-            controller->parts[4] = x00_SpawnType44(0, 2744, -1240, 370);
+            controller->parts[0] = x00_SpawnBlinkSpriteEffect(5, 2680, -1240, 370);
+            controller->parts[1] = x00_SpawnBlinkSpriteEffect(0, 2696, -1240, 370);
+            controller->parts[2] = x00_SpawnBlinkSpriteEffect(0, 2712, -1240, 370);
+            controller->parts[3] = x00_SpawnBlinkSpriteEffect(0, 2728, -1240, 370);
+            controller->parts[4] = x00_SpawnBlinkSpriteEffect(0, 2744, -1240, 370);
             controller->parts[5] = controller->parts[4];
             obj->unk22 = 120;
             obj->substate2++;
@@ -662,10 +662,10 @@ void x00_AdvanceRotSpawnOffsetSprite(Obj *obj) {
     if (!(++obj->timer & 7)) x00_CycleVertexColors(obj);
     obj->unk88 = (obj->unk88 + 24) & 0xFFF;
     if (!(++obj->unk22 & 7)) {
-        child = Actor_AllocType3();
+        child = Actor_AllocEffect();
         if (child) {
             child->active = 1;
-            child->type = 0x31;
+            child->type = OBJ_EFFECT_RANDOM_BURST;
             child->subtype = 1;
             child->variant = (D_1F800198 + *(u8 *)&D_1F8001F8) & 3;
             index = ((u32)obj->unk88 >> 8) & 0x1FE;
@@ -768,19 +768,19 @@ void x00_CtrlPartSeqRotChild(Obj *obj) {
         x00_DelayPairOffsetEffectsBlink(obj);
         break;
     case 3:
-        Actor_FreeType4(obj);
+        Actor_FreeProp(obj);
         break;
     }
 }
 
 /* Spawn a type 0x44 object at the supplied integer coordinates. */
-Obj *x00_SpawnType44(u8 variant, s32 x, s32 y, s32 z) {
-    Obj *obj = Actor_AllocType3();
+Obj *x00_SpawnBlinkSpriteEffect(u8 variant, s32 x, s32 y, s32 z) {
+    Obj *obj = Actor_AllocEffect();
 
     if (obj != NULL) {
         obj->active = 1;
         obj->variant = variant;
-        obj->type = 0x44;
+        obj->type = OBJ_EFFECT_BLINK_SPRITE;
         obj->x.w = (u32)x << 16;
         obj->y.w = (u32)y << 16;
         obj->z.w = (u32)z << 16;
@@ -808,62 +808,62 @@ void x00_SpawnSixPartsZTrigger(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         if (obj->unk69 == 1 && D_800A543A == 1) {
-            part = Actor_AllocType3();
+            part = Actor_AllocEffect();
             active = 1;
             if (part != NULL) {
                 part->active = active;
                 part->variant = active;
-                part->type = 0x44;
+                part->type = OBJ_EFFECT_BLINK_SPRITE;
                 part->x.w = 2620 << 16;
                 part->y.w = (u32)-350 << 16;
                 part->z.w = 158 << 16;
             }
             controller->parts[0] = part;
-            part = Actor_AllocType3();
+            part = Actor_AllocEffect();
             if (part != NULL) {
                 part->active = active;
                 part->variant = 0;
-                part->type = 0x44;
+                part->type = OBJ_EFFECT_BLINK_SPRITE;
                 part->x.w = 2620 << 16;
                 part->y.w = (u32)-350 << 16;
                 part->z.w = 174 << 16;
             }
             controller->parts[1] = part;
-            part = Actor_AllocType3();
+            part = Actor_AllocEffect();
             if (part != NULL) {
                 part->active = active;
                 part->variant = 0;
-                part->type = 0x44;
+                part->type = OBJ_EFFECT_BLINK_SPRITE;
                 part->x.w = 2620 << 16;
                 part->y.w = (u32)-350 << 16;
                 part->z.w = 190 << 16;
             }
             controller->parts[2] = part;
-            part = Actor_AllocType3();
+            part = Actor_AllocEffect();
             if (part != NULL) {
                 part->active = active;
                 part->variant = 0;
-                part->type = 0x44;
+                part->type = OBJ_EFFECT_BLINK_SPRITE;
                 part->x.w = 2620 << 16;
                 part->y.w = (u32)-350 << 16;
                 part->z.w = 206 << 16;
             }
             controller->parts[3] = part;
-            part = Actor_AllocType3();
+            part = Actor_AllocEffect();
             if (part != NULL) {
                 part->active = active;
                 part->variant = 0;
-                part->type = 0x44;
+                part->type = OBJ_EFFECT_BLINK_SPRITE;
                 part->x.w = 2620 << 16;
                 part->y.w = (u32)-350 << 16;
                 part->z.w = 222 << 16;
             }
             controller->parts[4] = part;
-            part = Actor_AllocType3();
+            part = Actor_AllocEffect();
             if (part != NULL) {
                 part->active = active;
                 part->variant = 0;
-                part->type = 0x44;
+                part->type = OBJ_EFFECT_BLINK_SPRITE;
                 part->x.w = 2620 << 16;
                 part->y.w = (u32)-350 << 16;
                 part->z.w = 238 << 16;

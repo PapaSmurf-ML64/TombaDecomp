@@ -326,7 +326,7 @@ void x10_RunVariant28InteractAnim(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }

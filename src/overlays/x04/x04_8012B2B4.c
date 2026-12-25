@@ -864,7 +864,7 @@ void x04_SetUpOneFourAppearances(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -891,9 +891,9 @@ void x04_SpawnListCloseChildrenOn(Obj *parent) {
     for (; entry->flags != 0xFF; entry = &list[++i]) {
         /* Test the type bit with a fresh load after the sentinel check. */
         if (*(volatile u16 *)&entry->flags & 0x80) {
-            obj = Actor_AllocType4();
+            obj = Actor_AllocProp();
             if (obj) {
-                obj->type = 0x1A;
+                obj->type = OBJ_PROP_UNUSED_1A;
                 obj->active = one;
                 obj->unkA = 0x10;
                 obj->dirFlags = entry->facing;
@@ -904,10 +904,10 @@ void x04_SpawnListCloseChildrenOn(Obj *parent) {
                 obj->z.h.i = entry->z;
             }
         } else {
-            obj = Actor_AllocType2();
+            obj = Actor_AllocEnemy();
             if (obj) {
                 obj->active = 3;
-                obj->type = 0x32;
+                obj->type = OBJ_ENEMY_OVERLAY_DISPATCH;
                 obj->unkA = 0;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
@@ -987,12 +987,12 @@ void x04_SpawnListProgByteEquals(Obj *obj) {
             Obj *child;
 
             if (entry->flags & 0x80) {
-                child = Actor_AllocType4();
+                child = Actor_AllocProp();
                 if (!child) {
                     continue;
                 }
                 child->active = 1;
-                child->type = 0x1A;
+                child->type = OBJ_PROP_UNUSED_1A;
                 child->unkA = 0x10;
                 child->dirFlags = entry->facing;
                 child->subtype = entry->subtype;
@@ -1001,12 +1001,12 @@ void x04_SpawnListProgByteEquals(Obj *obj) {
                 child->y.h.i = entry->y;
                 child->z.h.i = entry->z;
             } else {
-                child = Actor_AllocType2();
+                child = Actor_AllocEnemy();
                 if (!child) {
                     continue;
                 }
                 child->active = 3;
-                child->type = 0x32;
+                child->type = OBJ_ENEMY_OVERLAY_DISPATCH;
                 child->unkA = 0;
                 child->dirFlags = entry->facing;
                 child->subtype = entry->subtype;
@@ -1058,7 +1058,7 @@ extern u8 D_8009C333;
 extern SpawnRecord *D_801306E0;
 
 /* Spawn type 0x1A and 0x32 objects when the progress flags permit. */
-void x04_SpawnType1A(Obj *parent) {
+void x04_SpawnTextAndOverlayActors(Obj *parent) {
     SpawnRecord *list;
     SpawnRecord *entry;
     Obj *obj;
@@ -1077,10 +1077,10 @@ void x04_SpawnType1A(Obj *parent) {
     for (i = 0, entry = list; entry->flags != 0xFF; entry = &list[++i]) {
         /* Test the type bit with a fresh load after the sentinel check. */
         if (*(volatile u16 *)&entry->flags & 0x80) {
-            obj = Actor_AllocType4();
+            obj = Actor_AllocProp();
             if (obj) {
                 obj->active = 1;
-                obj->type = 0x1A;
+                obj->type = OBJ_PROP_UNUSED_1A;
                 obj->unkA = 0x10;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
@@ -1090,10 +1090,10 @@ void x04_SpawnType1A(Obj *parent) {
                 obj->z.h.i = entry->z;
             }
         } else {
-            obj = Actor_AllocType2();
+            obj = Actor_AllocEnemy();
             if (obj) {
                 obj->active = 1;
-                obj->type = 0x32;
+                obj->type = OBJ_ENEMY_OVERLAY_DISPATCH;
                 obj->unkA = 0;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
@@ -1128,7 +1128,7 @@ void x04_ObjClose3(Obj *obj) {
 void x04_InitAdvanceReleaseObjState3(Obj *obj) {
     switch (obj->state) {
     case 0:
-        x04_SpawnType1A(obj);
+        x04_SpawnTextAndOverlayActors(obj);
         obj->state++;
         break;
     case 1:
@@ -1395,13 +1395,13 @@ void x04_UpdateTaskEnterTerminalState(Obj *obj) {
 extern volatile u16 D_801306E4, D_801306E6, D_801306E8, D_801306EA, D_801306EC, D_801306EE;
 
 /* Spawn a type-0x32 object when the progress flag is set and advance the spawner. */
-void x04_SpawnType32(Obj *o) {
+void x04_SpawnOverlayActorIfSet(Obj *o) {
     if (D_8009C18A) {
-        u8 *child = Actor_AllocType2();
+        u8 *child = Actor_AllocEnemy();
 
         if (child != NULL) {
             child[0] = 3;
-            child[2] = 0x32;
+            child[2] = OBJ_ENEMY_OVERLAY_DISPATCH;
             *(u16 *)(child + 0x2E) = D_801306E4;
             child[3] = D_801306E6;
             child[0xC] = D_801306E8;
@@ -1429,11 +1429,11 @@ void x04_SpawnChildInStartingState(Obj *obj) {
     switch (obj->state) {
     case 0:
         if (D_8009C18A) {
-            u8 *child = Actor_AllocType2();
+            u8 *child = Actor_AllocEnemy();
 
             if (child != NULL) {
                 child[0] = 3;
-                child[2] = 0x32;
+                child[2] = OBJ_ENEMY_OVERLAY_DISPATCH;
                 *(u16 *)(child + 0x2E) = D_801306E4;
                 child[3] = D_801306E6;
                 child[0xC] = D_801306E8;
@@ -1465,13 +1465,13 @@ void x04_SpawnChildInStartingState(Obj *obj) {
 extern volatile u16 D_801306F4, D_801306F6, D_801306F8, D_801306FA, D_801306FC, D_801306FE;
 
 /* Spawn a type-0x32 object when the progress flag is clear and advance the spawner. */
-void x04_SpawnType322(Obj *o) {
+void x04_SpawnOverlayActorIfClear(Obj *o) {
     if (D_8009C295 == 0) {
-        u8 *child = Actor_AllocType2();
+        u8 *child = Actor_AllocEnemy();
 
         if (child != NULL) {
             child[0] = 3;
-            child[2] = 0x32;
+            child[2] = OBJ_ENEMY_OVERLAY_DISPATCH;
             *(u16 *)(child + 0x2E) = D_801306F4;
             child[3] = D_801306F6;
             child[0xC] = D_801306F8;
@@ -1508,11 +1508,11 @@ void x04_SpawnCfgChildProgSuppresses(Obj *obj) {
             goto release;
         }
         if (D_8009C295 == 0) {
-            u8 *child = Actor_AllocType2();
+            u8 *child = Actor_AllocEnemy();
 
             if (child != NULL) {
                 child[0] = 3;
-                child[2] = 0x32;
+                child[2] = OBJ_ENEMY_OVERLAY_DISPATCH;
                 *(u16 *)(child + 0x2E) = D_801306F4;
                 child[3] = D_801306F6;
                 child[0xC] = D_801306F8;
@@ -1559,11 +1559,11 @@ extern SpawnData D_80130704[];
 /* Spawn at the configured position or start at the player with a target position. */
 void x04_SpawnCfgPosStartPlayer(s16 index, s16 fixed) {
     SpawnData *data = &D_80130704[index];
-    Obj *obj = Actor_AllocType2();
+    Obj *obj = Actor_AllocEnemy();
 
     if (obj != NULL) {
         obj->active = 4;
-        obj->type = 0x32;
+        obj->type = OBJ_ENEMY_OVERLAY_DISPATCH;
         obj->dirFlags = data->flags;
         obj->subtype = data->subtype;
         obj->variant = data->variant;
@@ -1591,12 +1591,12 @@ extern u8 D_8009C28C[];
 
 /* Spawn the base object and one fixed object per enabled progress flag. */
 void x04_SpawnBaseObjOneFixed(Obj *parent) {
-    Obj *obj = Actor_AllocType2();
+    Obj *obj = Actor_AllocEnemy();
     s16 i;
 
     if (obj != NULL) {
         obj->active = 3;
-        obj->type = 0x32;
+        obj->type = OBJ_ENEMY_OVERLAY_DISPATCH;
         obj->dirFlags = D_8013074C.flags;
         obj->subtype = D_8013074C.subtype;
         obj->variant = D_8013074C.variant;
@@ -1607,11 +1607,11 @@ void x04_SpawnBaseObjOneFixed(Obj *parent) {
     for (i = 0; i < 5; i++) {
         if (D_8009C28C[i]) {
             SpawnData *data = &D_80130704[i];
-            Obj *child = Actor_AllocType2();
+            Obj *child = Actor_AllocEnemy();
 
             if (child != NULL) {
                 child->active = 4;
-                child->type = 0x32;
+                child->type = OBJ_ENEMY_OVERLAY_DISPATCH;
                 child->dirFlags = data->flags;
                 child->subtype = data->subtype;
                 child->variant = data->variant;
@@ -1642,11 +1642,11 @@ void x04_SpawnObjPlayerWaitStop(Obj *obj) {
             }
             if ((item & 255) >= 0x2E) {
                 SpawnData *data = &D_80130704[index];
-                Obj *child = Actor_AllocType2();
+                Obj *child = Actor_AllocEnemy();
 
                 if (child != NULL) {
                     child->active = 4;
-                    child->type = 0x32;
+                    child->type = OBJ_ENEMY_OVERLAY_DISPATCH;
                     child->dirFlags = data->flags;
                     child->subtype = data->subtype;
                     child->variant = data->variant;
@@ -2048,7 +2048,7 @@ void x04_InitUpdateReleaseActorLifecycle2(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -2268,7 +2268,7 @@ void x04_StartSubstateProgFlagsPermit(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }

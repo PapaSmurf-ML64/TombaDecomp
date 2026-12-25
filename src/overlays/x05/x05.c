@@ -81,7 +81,7 @@ void x05_SetUpSubtypeAnimUpdate(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -114,7 +114,7 @@ void x05_InitAnimObjProgCounter(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -650,7 +650,7 @@ void x05_ObjLifecycle(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -673,12 +673,12 @@ void x05_SpawnListTwoContactObjs(Obj *obj) {
             continue;
         }
         if (entry->flags & 0x80) {
-            Obj *effect = Actor_AllocType4();
+            Obj *effect = Actor_AllocProp();
             if (!effect) {
                 continue;
             }
             effect->active = 1;
-            effect->type = 0x1A;
+            effect->type = OBJ_PROP_UNUSED_1A;
             effect->unkA = 0x10;
             effect->dirFlags = entry->facing;
             effect->subtype = entry->subtype;
@@ -687,12 +687,12 @@ void x05_SpawnListTwoContactObjs(Obj *obj) {
             effect->y.h.i = entry->y;
             effect->z.h.i = entry->z;
         } else {
-            child = Actor_AllocType2();
+            child = Actor_AllocEnemy();
             if (!child) {
                 continue;
             }
             child->active = 3;
-            child->type = 0x32;
+            child->type = OBJ_ENEMY_OVERLAY_DISPATCH;
             child->unkA = 0;
             child->dirFlags = entry->facing;
             child->subtype = entry->subtype;
@@ -715,10 +715,10 @@ void x05_SpawnListTwoContactObjs(Obj *obj) {
             }
         }
     }
-    child = Actor_AllocType2();
+    child = Actor_AllocEnemy();
     if (child) {
         child->active = 3;
-        child->type = 0x32;
+        child->type = OBJ_ENEMY_OVERLAY_DISPATCH;
         child->unkA = 0;
         /* Scalar halfword stores preserve setup order before the mode check. */
         *(s16 *)((u8 *)child + 0x2E) = 1;
@@ -743,10 +743,10 @@ void x05_SpawnListTwoContactObjs(Obj *obj) {
             child->state = 2;
         }
     }
-    child = Actor_AllocType2();
+    child = Actor_AllocEnemy();
     if (child) {
         child->active = 3;
-        child->type = 0x32;
+        child->type = OBJ_ENEMY_OVERLAY_DISPATCH;
         child->unkA = 0;
         /* Scalar halfword stores preserve setup order before the mode check. */
         *(s16 *)((u8 *)child + 0x2E) = 1;

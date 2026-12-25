@@ -174,7 +174,7 @@ void x04_InitObjUpdateAnimSubtype(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -370,7 +370,7 @@ void x04_RunTriggerObjsInitializationUpdate(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -680,14 +680,14 @@ void x04_InitFollowerUpdateAnimBound(Obj *obj) {
         }
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
 
 /* Spawn the sprite at the player's position with the player's facing. */
 void x04_SpawnAtPlayer(Obj *parent) {
-    Obj *obj = Actor_AllocType2();
+    Obj *obj = Actor_AllocEnemy();
 
     if (obj != NULL) {
         u16 direction;
@@ -695,7 +695,7 @@ void x04_SpawnAtPlayer(Obj *parent) {
         s32 model;
 
         obj->active = 1;
-        obj->type = 0x33;
+        obj->type = OBJ_ENEMY_X04_FOLLOWER;
         obj->x.w = g_Player.x.w;
         obj->y.w = g_Player.y.w;
         obj->z.w = g_Player.z.w;

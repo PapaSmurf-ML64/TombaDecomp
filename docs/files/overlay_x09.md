@@ -12,7 +12,7 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `x09_RunTimedTransActivateTwo` | Run a timed transition and activate two linked objects at full scale. | matched |
 | `x09_StartStage14Area5` | Start the stage 14 area 5 transition on player contact. | matched |
 | `x09_AnimLinkedPartsDispatchMain` | Animate the linked parts and dispatch the main object's transition. | matched |
-| `x09_FindType1CObjWhose` | Scan active type-0x1C objects until a collision probe succeeds. | matched |
+| `x09_FindParentLinkedActor` | Scan active type-0x1C objects until a collision probe succeeds. | matched |
 | `x09_ProbeAheadObjMoveToward` | Probe ahead of the object and move toward the contact point. | matched |
 | `x09_MarkItemAdvanceEventCounter` | Set the item flag, advance the counter and spin while falling. | matched |
 | `x09_ProbeOverlapObjMarkContact` | Probe an overlapping object and set the contact flag for ground attribute bit 1. | matched |
@@ -22,7 +22,7 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `x09_PlayAnimWait120Ticks` | Play an animation and wait 120 ticks before changing modes. | matched |
 | `x09_AccelUpSpeedLimitSpin` | Accelerate vertically to a speed limit while spinning according to direction. | matched |
 | `x09_SaveInitCoordsLoadTwo` | Save the initial coordinates, load two palette rows and update the sprite. | matched |
-| `x09_AttachType10ObjRange` | Attach below a type-10 object within range of the player. | matched |
+| `x09_AttachStageEffectInRange` | Attach below a type-10 object within range of the player. | matched |
 | `x09_FollowTargetFlagDelayClear` | Follow the attached object, change its state after a delay and clear the event. | matched |
 | `x09_DiveWaveWaitPlayerNear` | Dive along a wave, and wait while the player is near before diving again. | matched |
 | `x09_SwimBesideCarrierObjA8` | Swim beside the carrier object at 0xA8; follow its moves while it signals, else switch to mode 4 or back to mode 0. | matched |
@@ -59,7 +59,7 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `x09_DispatchMoveUpdateSubstate` | Dispatch the movement update by substate. | matched |
 | `x09_MoveUpTimedIntervalSelect` | Move up for a timed interval and select the next step. | matched |
 | `x09_SpawnChildGroupSubtypeRetaining` | Spawn a group of children based on subtype, retaining two pointers for subtype 5. | matched |
-| `x09_SpawnType1C` | Spawn a type 0x1C object and save its parent-relative position when the flags equal 1. | matched |
+| `x09_SpawnParentLinkedActor` | Spawn a type 0x1C object and save its parent-relative position when the flags equal 1. | matched |
 | `x09_SpawnObjPresetPosSave` | Spawn an object at a preset position and save its offset from the parent. | matched |
 | `x09_InitSpriteReleaseAnimFinishes` | Initialize the sprite and release it after the animation finishes. | matched |
 | `x09_CheckPlayerOverlapEventPlayer` | Check player overlap while the event is active and the player can interact. | matched |
@@ -80,7 +80,7 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `x09_InitUpdateSpritePairResuming` | Initialize, update, pause or release the sprite pair. | matched |
 | `x09_PathPlace` | Set the object and player positions from the active path segment. Proposed name: `x09_PathPlace`. | matched |
 | `x09_InitObjMatrix` | Initialize the object matrix and set its rotation. | matched. Proposed name: `x09_InitObjMatrix`. |
-| `x09_SpawnType26` | Spawn a type 0x26 object at its fixed starting position. | matched. Proposed name: `x09_SpawnType26`. |
+| `x09_SpawnAnimReleaseEffect` | Spawn a type 0x26 object at its fixed starting position. | matched. Proposed name: `x09_SpawnAnimReleaseEffect`. |
 | `x09_SelectCollStreamRunProbe`, `x09_SelectCollStreamRunProbe2`, `x09_SelectCollStreamRunProbe3` | Select the collision stream and run the corresponding probe. | matched |
 | `x09_SelectCollStreamPassMode` | Select the collision stream and pass its mode to the probe. | matched |
 | `x09_RunObjPairCheckExcept` | Run the object-pair check for types other than 0x1C. | matched |

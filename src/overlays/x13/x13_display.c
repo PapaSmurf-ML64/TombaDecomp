@@ -406,7 +406,7 @@ void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }

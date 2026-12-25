@@ -99,10 +99,10 @@ void Obj_PlaySoundIfVisible(u8 *p, s32 x) { if (p[1]) Sound_PlayGetChannel(x); }
 /* Spawn a type-3 effect actor with kind a and position (b,c,d). */
 void Effect_Spawn(u8 a, s16 b, s16 c, s16 d)
 {
-    u8 *p = Actor_AllocType3();
+    u8 *p = Actor_AllocEffect();
     if (p) {
         p[0] = 1;
-        p[2] = 0xF;
+        p[2] = OBJ_EFFECT_NEAR_PLAYER_ANIM;
         p[3] = a;
         *(s16 *)(p + 0x12) = b;
         *(s16 *)(p + 0x16) = c;

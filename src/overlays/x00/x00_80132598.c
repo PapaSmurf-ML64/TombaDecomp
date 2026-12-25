@@ -486,20 +486,20 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
         }
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
 
 /* Spawn a type-0x12 sprite facing the same way as the player. */
-void x00_SpawnType12Sprite(s32 x, s32 y, s32 z) {
-    Obj *obj = Actor_AllocType2();
+void x00_SpawnFollowingLaunchEnemy(s32 x, s32 y, s32 z) {
+    Obj *obj = Actor_AllocEnemy();
 
     if (obj) {
         u16 facing;
 
         obj->active = 1;
-        obj->type = 0x12;
+        obj->type = OBJ_ENEMY_X00_FOLLOW_LAUNCH;
         facing = D_800A53C6;
         obj->x.w = x << 16;
         obj->y.w = y << 16;
@@ -682,7 +682,7 @@ void x00_SetUpSpriteCycleAnim(Obj *obj) {
         }
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -821,7 +821,7 @@ void x00_JumpPlayerApproachesMoveFixed(Obj *obj) {
 extern void *D_80139F60, *D_80139F7C, *D_80139F84;
 
 /* Run the type-0x15 sprite's approach, event animations and repeated jumps. */
-void x00_RunType15SpritesApproach(Obj *obj) {
+void x00_RunApproachEnemyEvent(Obj *obj) {
     switch (obj->state) {
     case 0:
         /* Keep all setup stores before loading the model from scratchpad. */
@@ -909,7 +909,7 @@ void x00_RunType15SpritesApproach(Obj *obj) {
         }
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }

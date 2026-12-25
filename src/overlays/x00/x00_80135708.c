@@ -196,16 +196,16 @@ void x00_ObjClose(Obj *obj) {
 }
 
 /* Spawn a type-0x14 object at the position selected by progress flags. */
-void x00_SpawnType14(Obj *obj) {
+void x00_SpawnCycleAnimNpc(Obj *obj) {
     u8 *state = (u8 *)obj + 0x1C;
     Obj *child;
 
     switch (D_8009C111) {
     case 0:
-        child = Actor_AllocType2();
+        child = Actor_AllocEnemy();
         if (child != NULL) {
             child->active = 1;
-            child->type = 0x14;
+            child->type = OBJ_ENEMY_X00_CYCLE_ANIM_NPC;
             child->dirFlags = 0;
             child->subtype = 0;
             child->x.h.i = 2616;
@@ -218,11 +218,11 @@ void x00_SpawnType14(Obj *obj) {
         obj->state = 3;
         return;
     default:
-        child = Actor_AllocType2();
+        child = Actor_AllocEnemy();
         if (child != NULL) {
             /* Halfword stores via byte offsets keep the flag read after setup. */
             child->active = 1;
-            child->type = 0x14;
+            child->type = OBJ_ENEMY_X00_CYCLE_ANIM_NPC;
             *(u16 *)((u8 *)child + 0x2E) = 0;
             child->subtype = 0;
             *(s16 *)((u8 *)child + 0x12) = 2616;
@@ -231,7 +231,7 @@ void x00_SpawnType14(Obj *obj) {
             if (D_8009BCEC & 8) {
                 if (D_8009BCEC & 16) {
                     child->active = 1;
-                    child->type = 0x14;
+                    child->type = OBJ_ENEMY_X00_CYCLE_ANIM_NPC;
                     child->dirFlags = 0;
                     child->subtype = 1;
                     child->x.h.i = 3113;
@@ -285,7 +285,7 @@ s16 x00_CheckPlayerTargetLatchInteract(Obj *obj) {
 extern u8 D_8009C226;
 
 /* Run the type-0x14 dialogue and select follow-ups from the progress flags. */
-void x00_RunType14DialogSelect(Obj *obj) {
+void x00_RunCycleAnimNpcDialog(Obj *obj) {
     u16 *facing;
     u32 *flags;
     Obj *target = *(Obj **)&obj->timer;
@@ -499,7 +499,7 @@ void x00_ObjClose2(Obj *obj) {
 extern u8 D_8009C225;
 
 /* Spawn the selected type-0x15 target while the progress count is below six. */
-void x00_SpawnType15TargetProg(Obj *obj) {
+void x00_SpawnApproachEnemyTarget(Obj *obj) {
 #ifdef VERSION_JP
     Obj *child;
 
@@ -507,10 +507,10 @@ void x00_SpawnType15TargetProg(Obj *obj) {
         obj->state = 3;
     }
     if (D_8009C225 < 6) {
-        child = Actor_AllocType2();
+        child = Actor_AllocEnemy();
         if (child) {
             child->active = 1;
-            child->type = 0x15;
+            child->type = OBJ_ENEMY_X00_APPROACH_EVENT;
             child->dirFlags = 0;
             child->x.h.i = 312;
             child->y.h.i = -284;
@@ -529,10 +529,10 @@ void x00_SpawnType15TargetProg(Obj *obj) {
         obj->state = 3;
     }
     if (D_8009C225 < 6) {
-        child = Actor_AllocType2();
+        child = Actor_AllocEnemy();
         if (child) {
             child->active = 1;
-            child->type = 0x15;
+            child->type = OBJ_ENEMY_X00_APPROACH_EVENT;
             if (D_8009C376 == 0) {
                 child->dirFlags = 1;
                 child->x.h.i = 320;
@@ -646,7 +646,7 @@ extern struct SpawnDesc D_80138A0E;
 extern void *D_80139F5C, *D_80139F60, *D_80139F68, *D_80139F6C, *D_80139F74;
 
 /* Run the type-0x15 event, including the progress-dependent dialogue and actor animations. */
-void x00_RunType15EventIncluding(Obj *obj) {
+void x00_RunApproachEnemyDialog(Obj *obj) {
     Obj *actor = *(Obj **)&obj->dispatchList;
     Fix32 pos[3];
     s16 active;
@@ -924,11 +924,11 @@ void x00_InitTaskRunUpdatePlayer(Obj *obj) {
 void x00_InitTaskRunUpdateReady(Obj *obj) {
     switch (obj->state) {
     case 0:
-        x00_SpawnType14(obj);
+        x00_SpawnCycleAnimNpc(obj);
         break;
     case 1:
         if (x00_CheckPlayerTargetLatchInteract(obj)) {
-            x00_RunType14DialogSelect(obj);
+            x00_RunCycleAnimNpcDialog(obj);
         }
         break;
     case 2:
@@ -952,10 +952,10 @@ void x00_SpawnTargetRunEventReady(Obj *obj) {
                 obj->state = 3;
             }
             if (D_8009C225 < 6) {
-                child = Actor_AllocType2();
+                child = Actor_AllocEnemy();
                 if (child) {
                     child->active = 1;
-                    child->type = 0x15;
+                    child->type = OBJ_ENEMY_X00_APPROACH_EVENT;
                     child->dirFlags = 0;
                     child->x.h.i = 312;
                     child->y.h.i = -284;
@@ -974,10 +974,10 @@ void x00_SpawnTargetRunEventReady(Obj *obj) {
                 obj->state = 3;
             }
             if (D_8009C225 < 6) {
-                child = Actor_AllocType2();
+                child = Actor_AllocEnemy();
                 if (child) {
                     child->active = 1;
-                    child->type = 0x15;
+                    child->type = OBJ_ENEMY_X00_APPROACH_EVENT;
                     if (D_8009C376 == 0) {
                         child->dirFlags = 1;
                         child->x.h.i = 320;
@@ -1002,7 +1002,7 @@ void x00_SpawnTargetRunEventReady(Obj *obj) {
         break;
     case 1:
         if (x00_CountAvailableEventTriggersRemember(obj)) {
-            x00_RunType15EventIncluding(obj);
+            x00_RunApproachEnemyDialog(obj);
         }
         break;
     case 2:
@@ -1019,7 +1019,7 @@ void x00_OpenEventMsgWaitFinish(Obj *obj);
 #endif
 
 /* Trigger two delayed type-0x59 spawns and release the event task. */
-void x00_TriggerTwoDelayType59(Obj *obj) {
+void x00_TriggerTwoDelayedMsgEvents(Obj *obj) {
     Obj *child;
     u8 *progress;
 
@@ -1043,10 +1043,10 @@ void x00_TriggerTwoDelayType59(Obj *obj) {
                     if (!*progress) *progress = 1;
                     D_8009BCA7 = 1;
                     D_8009BCA6 = 1;
-                    child = Actor_AllocType3();
+                    child = Actor_AllocEffect();
                     if (child) {
                         child->active = 2;
-                        child->type = 0x59;
+                        child->type = OBJ_EFFECT_X00_EVENT_MSG;
                     }
                 }
                 break;
@@ -1066,10 +1066,10 @@ void x00_TriggerTwoDelayType59(Obj *obj) {
                     *progress = 2;
                     D_8009BCA7 = 1;
                     D_8009BCA6 = 1;
-                    child = Actor_AllocType3();
+                    child = Actor_AllocEffect();
                     if (child) {
                         child->active = 2;
-                        child->type = 0x59;
+                        child->type = OBJ_EFFECT_X00_EVENT_MSG;
                     }
                 }
                 break;

@@ -443,7 +443,7 @@ void info2_CharInitPalette(Obj *obj) {
 }
 
 /* Object task: 0 = init (info2_CharInitPalette), 1 = animate + update (info2_CharUpdateE),
-   2 = advance, 3 = free (Actor_FreeType2). */
+   2 = advance, 3 = free (Actor_FreeEnemy). */
 void info2_CharTaskI(Obj *obj) {
     u8 state = obj->state;
 
@@ -459,7 +459,7 @@ void info2_CharTaskI(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -546,7 +546,7 @@ void info2_CharTaskSelectB(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        Actor_FreeType3(obj);
+        Actor_FreeEffect(obj);
         break;
     }
 }
@@ -589,13 +589,13 @@ void info2_PopulateAreaActorsA(Obj *parent) {
     /* Use D_8009C62B as a common base for D_8009C1A9 and D_8009C346. */
     flags = stage + 0x3D6;
     for (; p->id != end; p = &list[++i]) {
-        obj = Actor_AllocType2();
+        obj = Actor_AllocEnemy();
         if (!obj) {
             continue;
         }
         obj->active = 1;
         if (p->character == end) {
-            obj->type = 0x30;
+            obj->type = OBJ_ENEMY_STAGE_CONTROLLER;
             obj->unkA = group;
             obj->dirFlags = p->base;
             obj->subtype = p->subtype;
@@ -723,13 +723,13 @@ props:
     i = 0;
     /* Assigning prop in the test preserves the increment on allocation failure. */
     for (; (prop = &D_800FE06C[i])->id != 255; i++) {
-        Obj *obj = Actor_AllocType3();
+        Obj *obj = Actor_AllocEffect();
 
         if (!obj) {
             continue;
         }
         obj->active = 1;
-        obj->type = 0x1D;
+        obj->type = OBJ_EFFECT_INFO2_STAGE_OBJ;
         obj->unkA = 13;
         obj->dirFlags = 0;
         obj->subtype = prop->subtype;
@@ -742,10 +742,10 @@ props:
         obj->unkB6 = prop->character;
     }
     if (D_8009C13D == 255) {
-        obj = Actor_AllocType2();
+        obj = Actor_AllocEnemy();
         if (obj) {
             obj->active = 1;
-            obj->type = 0x30;
+            obj->type = OBJ_ENEMY_STAGE_CONTROLLER;
             obj->unkA = 13;
             obj->dirFlags = 3;
             obj->subtype = 5;

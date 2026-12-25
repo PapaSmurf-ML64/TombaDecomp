@@ -1056,28 +1056,28 @@ void *PoolEC_Alloc(void)
 u8 *Actor_Alloc(u8 type) POOL208_ALLOC(type)
 
 /* Allocate actor of type 2. */
-void *Actor_AllocType2(void)
+void *Actor_AllocEnemy(void)
 {
     u8 type = 2;
     POOL208_ALLOC(type)
 }
 
 /* Allocate actor of type 3. */
-void *Actor_AllocType3(void)
+void *Actor_AllocEffect(void)
 {
     u8 type = 3;
     POOL208_ALLOC(type)
 }
 
 /* Allocate actor of type 4. */
-void *Actor_AllocType4(void)
+void *Actor_AllocProp(void)
 {
     u8 type = 4;
     POOL208_ALLOC(type)
 }
 
 /* Allocate actor of type 5. */
-u8 *Actor_AllocType5(void)
+u8 *Actor_AllocItem(void)
 {
     u8 type = 5;
     POOL208_ALLOC(type)
@@ -1158,7 +1158,7 @@ void PoolEC_Free(PoolObj *p)
 }
 
 /* Clear the actor and return it to the free stack. */
-void Actor_FreeType2(Obj *obj) {
+void Actor_FreeEnemy(Obj *obj) {
     /* Volatile stores preserve the order of the clears and pool reads. */
     volatile PoolObj *p = (PoolObj *)obj;
     s16 count;
@@ -1181,7 +1181,7 @@ void Actor_FreeType2(Obj *obj) {
 }
 
 /* Clear the actor and return it to the free stack. */
-void Actor_FreeType3(void *obj) {
+void Actor_FreeEffect(void *obj) {
     /* Volatile stores preserve the order of the clears and pool reads. */
     volatile PoolObj *p = (PoolObj *)obj;
     s16 count;
@@ -1204,7 +1204,7 @@ void Actor_FreeType3(void *obj) {
 }
 
 /* Clear the actor and return it to the free stack. */
-void Actor_FreeType4(Obj *obj) {
+void Actor_FreeProp(Obj *obj) {
     /* Volatile stores preserve the order of the clears and pool reads. */
     volatile PoolObj *p = (PoolObj *)obj;
     s16 count;
@@ -1241,7 +1241,7 @@ void PoolD4b_Free(PoolObj *p)
 }
 
 /* Clear the actor and return it to the free stack. */
-void Actor_FreeType5(void *obj) {
+void Actor_FreeItem(void *obj) {
     /* Volatile stores preserve the order of the clears and pool reads. */
     volatile PoolObj *p = (PoolObj *)obj;
     s16 count;

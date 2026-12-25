@@ -116,7 +116,7 @@ void x00_CheckProgInitSpriteUpdate(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -140,10 +140,10 @@ void x00_SetUpThreeLinkedArea(Obj *obj) {
     D_800A5403 = 0;
     g_Player.scriptControl = 0;
 
-    first = Actor_AllocType3();
+    first = Actor_AllocEffect();
     if (first) {
         first->active = 1;
-        first->type = 0x17;
+        first->type = OBJ_EFFECT_X00_TWO_STEP_SPRITE;
         first->x.w = 2600 << 16;
         first->y.w = -(320 << 16);
         first->z.w = 678 << 16;
@@ -155,10 +155,10 @@ void x00_SetUpThreeLinkedArea(Obj *obj) {
         first->substate = 0;
         first->substate2 = 0;
     }
-    second = Actor_AllocType4();
+    second = Actor_AllocProp();
     if (second) {
         second->active = 1;
-        second->type = 0x18;
+        second->type = OBJ_PROP_X00_COMPANION_EVENT;
         second->x.w = 2630 << 16;
         second->y.w = -(268 << 16);
         second->z.w = 308 << 16;
@@ -170,7 +170,7 @@ void x00_SetUpThreeLinkedArea(Obj *obj) {
         second->substate = 0;
         second->substate2 = 0;
     }
-    model = Actor_AllocType4();
+    model = Actor_AllocProp();
     if (model) {
         /* Preserve the two scratchpad reads for the offsets and data base. */
         u8 *volatile *base = &sp_ModelFile;
@@ -180,7 +180,7 @@ void x00_SetUpThreeLinkedArea(Obj *obj) {
 
         model->unkA4 = 1;
         model->active = 1;
-        model->type = 0x17;
+        model->type = OBJ_PROP_X00_ROT_LOWER;
         model->x.w = 2538 << 16;
         model->y.w = -(289 << 16);
         model->z.w = 693 << 16;

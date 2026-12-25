@@ -202,7 +202,7 @@ void x03_SetBoundsPalAnimRunning(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -470,7 +470,7 @@ void x03_InitOneTwoSpritesDispatch(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -607,10 +607,10 @@ void x03_SpawnAreasActorsLinkingChildren(Obj *obj) {
     case 0:
     case 4:
         list = D_80135250;
-        child = Actor_AllocType4();
+        child = Actor_AllocProp();
         if (child) {
             child->active = 1;
-            child->type = 46;
+            child->type = OBJ_PROP_X03_SWING_PLATFORM;
             child->unkA = 7;
             child->x.h.i = list[0].x;
             child->y.h.i = list[0].y;
@@ -619,10 +619,10 @@ void x03_SpawnAreasActorsLinkingChildren(Obj *obj) {
             child->variant = list[0].variant;
             child->parent = 0;
         }
-        child = Actor_AllocType4();
+        child = Actor_AllocProp();
         if (child) {
             child->active = 1;
-            child->type = 46;
+            child->type = OBJ_PROP_X03_SWING_PLATFORM;
             child->unkA = 7;
             child->x.h.i = list[1].x;
             child->y.h.i = list[1].y;
@@ -635,10 +635,10 @@ void x03_SpawnAreasActorsLinkingChildren(Obj *obj) {
     case 1:
     case 5:
         list = D_80135220;
-        child = Actor_AllocType4();
+        child = Actor_AllocProp();
         if (child) {
             child->active = 1;
-            child->type = 46;
+            child->type = OBJ_PROP_X03_SWING_PLATFORM;
             child->unkA = 7;
             child->x.h.i = list[0].x;
             child->y.h.i = list[0].y;
@@ -650,10 +650,10 @@ void x03_SpawnAreasActorsLinkingChildren(Obj *obj) {
         } else {
             parent = NULL;
         }
-        child = Actor_AllocType4();
+        child = Actor_AllocProp();
         if (child) {
             child->active = 1;
-            child->type = 46;
+            child->type = OBJ_PROP_X03_SWING_PLATFORM;
             child->unkA = 7;
             child->x.h.i = list[1].x;
             child->y.h.i = list[1].y;
@@ -662,10 +662,10 @@ void x03_SpawnAreasActorsLinkingChildren(Obj *obj) {
             child->variant = list[1].variant;
             child->parent = parent;
         }
-        child = Actor_AllocType4();
+        child = Actor_AllocProp();
         if (child) {
             child->active = 1;
-            child->type = 46;
+            child->type = OBJ_PROP_X03_SWING_PLATFORM;
             child->unkA = 7;
             child->x.h.i = list[2].x;
             child->y.h.i = list[2].y;
@@ -677,10 +677,10 @@ void x03_SpawnAreasActorsLinkingChildren(Obj *obj) {
         } else {
             parent = NULL;
         }
-        child = Actor_AllocType4();
+        child = Actor_AllocProp();
         if (child) {
             child->active = 1;
-            child->type = 46;
+            child->type = OBJ_PROP_X03_SWING_PLATFORM;
             child->unkA = 7;
             child->x.h.i = list[3].x;
             child->y.h.i = list[3].y;
@@ -689,10 +689,10 @@ void x03_SpawnAreasActorsLinkingChildren(Obj *obj) {
             child->variant = list[3].variant;
             child->parent = parent;
         }
-        child = Actor_AllocType4();
+        child = Actor_AllocProp();
         if (child) {
             child->active = 1;
-            child->type = 46;
+            child->type = OBJ_PROP_X03_SWING_PLATFORM;
             child->unkA = 7;
             child->x.h.i = list[4].x;
             child->y.h.i = list[4].y;
@@ -701,10 +701,10 @@ void x03_SpawnAreasActorsLinkingChildren(Obj *obj) {
             child->variant = list[4].variant;
             child->parent = parent;
         }
-        child = Actor_AllocType4();
+        child = Actor_AllocProp();
         if (child) {
             child->active = 1;
-            child->type = 46;
+            child->type = OBJ_PROP_X03_SWING_PLATFORM;
             child->unkA = 7;
             child->x.h.i = list[5].x;
             child->y.h.i = list[5].y;
@@ -761,11 +761,11 @@ void x03_SpawnPathAltSidesOn(Obj *obj) {
                 {
                     s32 x = (u16)D_1F800176 - 64;
                     s16 y = -1740;
-                    Obj *lower = Actor_AllocType2();
+                    Obj *lower = Actor_AllocEnemy();
 
                     if (lower) {
                         lower->active = 1;
-                        lower->type = 40;
+                        lower->type = OBJ_ENEMY_X03_PATROL_ENEMY;
                         lower->unkA = 2;
                         lower->subtype = obj->subtype;
                         lower->x.h.i = x;
@@ -784,11 +784,11 @@ void x03_SpawnPathAltSidesOn(Obj *obj) {
                 {
                     s32 x = (u16)D_1F800176 - 64;
                     s16 y = -1824;
-                    Obj *lower = Actor_AllocType2();
+                    Obj *lower = Actor_AllocEnemy();
 
                     if (lower) {
                         lower->active = 1;
-                        lower->type = 40;
+                        lower->type = OBJ_ENEMY_X03_PATROL_ENEMY;
                         lower->unkA = 2;
                         lower->subtype = obj->subtype;
                         lower->x.h.i = x;
@@ -822,10 +822,10 @@ void x03_SpawnPathAltSidesOn(Obj *obj) {
             if ((u32)((u16)*camera - 4265) >= 115 || (D_1F8001F8 & 15) || !(Rand() & 1)) {
                 break;
             }
-            child = Actor_AllocType2();
+            child = Actor_AllocEnemy();
             if (child) {
                 child->active = 1;
-                child->type = 40;
+                child->type = OBJ_ENEMY_X03_PATROL_ENEMY;
                 child->unkA = 2;
                 child->subtype = 2;
                 child->dirFlags = obj->timer;
@@ -882,10 +882,10 @@ void x03_SpawnTwoChildrenInPlayer(Obj *obj) {
                 u16 x = D_80135260, y = D_80135262;
                 Obj *child;
 
-                child = Actor_AllocType2();
+                child = Actor_AllocEnemy();
                 if (child) {
                     child->active = 2;
-                    child->type = 2;
+                    child->type = OBJ_ENEMY_STAGE_CONTACT;
                     child->unkA = 2;
                     child->subtype = 2;
                     child->variant = 4;
@@ -912,10 +912,10 @@ void x03_SpawnTwoChildrenInPlayer(Obj *obj) {
                     u16 x = point->unk0, y = point->unk2;
                     Obj *child;
 
-                    child = Actor_AllocType2();
+                    child = Actor_AllocEnemy();
                     if (child) {
                         child->active = 2;
-                        child->type = 2;
+                        child->type = OBJ_ENEMY_STAGE_CONTACT;
                         child->unkA = 2;
                         child->subtype = 2;
                         child->variant = 4;
@@ -943,10 +943,10 @@ void x03_SpawnTwoChildrenInPlayer(Obj *obj) {
                     u16 x = point->unk0, y = point->unk2;
                     Obj *child;
 
-                    child = Actor_AllocType2();
+                    child = Actor_AllocEnemy();
                     if (child) {
                         child->active = 2;
-                        child->type = 2;
+                        child->type = OBJ_ENEMY_STAGE_CONTACT;
                         child->unkA = 2;
                         child->subtype = 2;
                         child->variant = 4;
@@ -989,10 +989,10 @@ void x03_SelectEventListAreaProg(Obj *parent) {
             return;
         }
         for (i = 0, entry = D_8013534C; entry->flags != 0xFF; entry = &D_8013534C[++i]) {
-            obj = Actor_AllocType2();
+            obj = Actor_AllocEnemy();
             if (obj) {
                 obj->active = 3;
-                obj->type = 0x32;
+                obj->type = OBJ_ENEMY_OVERLAY_DISPATCH;
                 obj->unkA = 0;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
@@ -1022,11 +1022,11 @@ void x03_SelectEventListAreaProg(Obj *parent) {
         }
         for (i = 0, entry = D_801352A4; entry->flags != 0xFF; entry = &D_801352A4[++i]) {
             if (*(volatile u16 *)&entry->flags & 0x80) {
-                Obj *sprite = Actor_AllocType4();
+                Obj *sprite = Actor_AllocProp();
 
                 if (sprite) {
                     sprite->active = 1;
-                    sprite->type = 0x1A;
+                    sprite->type = OBJ_PROP_UNUSED_1A;
                     sprite->unkA = 0x10;
                     sprite->dirFlags = entry->facing;
                     sprite->subtype = entry->subtype;
@@ -1036,10 +1036,10 @@ void x03_SelectEventListAreaProg(Obj *parent) {
                     sprite->z.h.i = entry->z;
                 }
             } else {
-                obj = Actor_AllocType2();
+                obj = Actor_AllocEnemy();
                 if (obj) {
                     obj->active = 3;
-                    obj->type = 0x32;
+                    obj->type = OBJ_ENEMY_OVERLAY_DISPATCH;
                     obj->unkA = 0;
                     obj->dirFlags = entry->facing;
                     obj->subtype = entry->subtype;
@@ -1074,11 +1074,11 @@ void x03_SelectEventListAreaProg(Obj *parent) {
         }
         for (i = 0, entry = D_80135314; entry->flags != 0xFF; entry = &D_80135314[++i]) {
             if (*(volatile u16 *)&entry->flags & 0x80) {
-                Obj *sprite = Actor_AllocType4();
+                Obj *sprite = Actor_AllocProp();
 
                 if (sprite) {
                     sprite->active = 1;
-                    sprite->type = 0x1A;
+                    sprite->type = OBJ_PROP_UNUSED_1A;
                     sprite->unkA = 0x10;
                     sprite->dirFlags = entry->facing;
                     sprite->subtype = entry->subtype;
@@ -1088,10 +1088,10 @@ void x03_SelectEventListAreaProg(Obj *parent) {
                     sprite->z.h.i = entry->z;
                 }
             } else {
-                obj = Actor_AllocType2();
+                obj = Actor_AllocEnemy();
                 if (obj) {
                     obj->active = 2;
-                    obj->type = 0x32;
+                    obj->type = OBJ_ENEMY_OVERLAY_DISPATCH;
                     obj->unkA = 0;
                     obj->dirFlags = entry->facing;
                     obj->subtype = entry->subtype;
@@ -1725,7 +1725,7 @@ extern u8 D_8009C335;
 extern SpawnRecord *D_801353BC;
 
 /* Spawn type 0x1A and 0x32 objects when the progress flags permit. */
-void x03_SpawnType1A(Obj *parent) {
+void x03_SpawnTextAndOverlayActors(Obj *parent) {
     SpawnRecord *list;
     SpawnRecord *entry;
     Obj *obj;
@@ -1744,10 +1744,10 @@ void x03_SpawnType1A(Obj *parent) {
     for (i = 0, entry = list; entry->flags != 0xFF; entry = &list[++i]) {
         /* Test the type bit with a fresh load after the sentinel check. */
         if (*(volatile u16 *)&entry->flags & 0x80) {
-            obj = Actor_AllocType4();
+            obj = Actor_AllocProp();
             if (obj) {
                 obj->active = 1;
-                obj->type = 0x1A;
+                obj->type = OBJ_PROP_UNUSED_1A;
                 obj->unkA = 0x10;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
@@ -1757,10 +1757,10 @@ void x03_SpawnType1A(Obj *parent) {
                 obj->z.h.i = entry->z;
             }
         } else {
-            obj = Actor_AllocType2();
+            obj = Actor_AllocEnemy();
             if (obj) {
                 obj->active = 1;
-                obj->type = 0x32;
+                obj->type = OBJ_ENEMY_OVERLAY_DISPATCH;
                 obj->unkA = 0;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
@@ -1795,7 +1795,7 @@ void x03_ObjClose2(Obj *obj) {
 void x03_InitAdvanceReleaseObjState(Obj *obj) {
     switch (obj->state) {
     case 0:
-        x03_SpawnType1A(obj);
+        x03_SpawnTextAndOverlayActors(obj);
         obj->state++;
         break;
     case 1:
@@ -2075,7 +2075,7 @@ void x03_StartTaskUpdateEventFlag(Obj *obj) {
 extern SpawnRecord *D_801353F8;
 
 /* Spawn type-0x32 actors and attach the unflagged entries to the parent task. */
-void x03_SpawnType32(Obj *parent) {
+void x03_SpawnOverlayActorsA(Obj *parent) {
     SpawnRecord *list = D_801353F8;
     SpawnRecord *entry;
     Obj *obj;
@@ -2084,10 +2084,10 @@ void x03_SpawnType32(Obj *parent) {
     for (i = 0, entry = list; entry->flags != 0xFF; entry = &list[++i]) {
         /* Test the type bit with a fresh load after the sentinel check. */
         if (*(volatile u16 *)&entry->flags & 0x80) {
-            obj = Actor_AllocType4();
+            obj = Actor_AllocProp();
             if (obj) {
                 obj->active = 1;
-                obj->type = 0x32;
+                obj->type = OBJ_PROP_X10_EVENT_5C_GATE;
                 obj->unkA = 0x10;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
@@ -2097,10 +2097,10 @@ void x03_SpawnType32(Obj *parent) {
                 obj->z.h.i = entry->z;
             }
         } else {
-            obj = Actor_AllocType2();
+            obj = Actor_AllocEnemy();
             if (obj) {
                 obj->active = 3;
-                obj->type = 0x32;
+                obj->type = OBJ_ENEMY_OVERLAY_DISPATCH;
                 obj->unkA = 0;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
@@ -2134,7 +2134,7 @@ void x03_ObjClose5(Obj *obj) {
 void x03_InitAdvanceReleaseObjState2(Obj *obj) {
     switch (obj->state) {
     case 0:
-        x03_SpawnType32(obj);
+        x03_SpawnOverlayActorsA(obj);
         obj->state++;
         break;
     case 1:
@@ -2152,7 +2152,7 @@ extern u8 D_8009C130;
 extern SpawnRecord *D_80135434;
 
 /* Spawn type-0x32 actors and attach the unflagged entries to the parent task. */
-void x03_SpawnType322(Obj *parent) {
+void x03_SpawnOverlayActorsB(Obj *parent) {
     SpawnRecord *list = D_80135434;
     SpawnRecord *entry;
     Obj *obj;
@@ -2171,10 +2171,10 @@ void x03_SpawnType322(Obj *parent) {
         }
         /* Test the type bit with a fresh load after the sentinel check. */
         if (*(volatile u16 *)&entry->flags & 0x80) {
-            obj = Actor_AllocType4();
+            obj = Actor_AllocProp();
             if (obj) {
                 obj->active = 1;
-                obj->type = 0x32;
+                obj->type = OBJ_PROP_X10_EVENT_5C_GATE;
                 obj->unkA = 0x10;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
@@ -2184,10 +2184,10 @@ void x03_SpawnType322(Obj *parent) {
                 obj->z.h.i = entry->z;
             }
         } else {
-            obj = Actor_AllocType2();
+            obj = Actor_AllocEnemy();
             if (obj) {
                 obj->active = 3;
-                obj->type = 0x32;
+                obj->type = OBJ_ENEMY_OVERLAY_DISPATCH;
                 obj->unkA = 0;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
@@ -2212,7 +2212,7 @@ void x03_SpawnType322(Obj *parent) {
 void x03_InitAdvanceReleaseObjState3(Obj *obj) {
     switch (obj->state) {
     case 0:
-        x03_SpawnType322(obj);
+        x03_SpawnOverlayActorsB(obj);
         obj->state++;
         break;
     case 1:
@@ -2229,7 +2229,7 @@ void x03_InitAdvanceReleaseObjState3(Obj *obj) {
 extern SpawnRecord *D_8013548C;
 
 /* Spawn type-0x32 actors and attach the unflagged entries to the parent task. */
-void x03_SpawnType323(Obj *parent) {
+void x03_SpawnOverlayActorsC(Obj *parent) {
     SpawnRecord *list = D_8013548C;
     SpawnRecord *entry;
     Obj *obj;
@@ -2254,7 +2254,7 @@ void x03_SpawnType323(Obj *parent) {
         /* Reload the flags after the sentinel check. Reuse v0 for each pool's
            initial fields so GCC does not hoist the type into a saved register. */
         if (*(volatile u16 *)&entry->flags & 0x80) {
-            Obj *effect = Actor_AllocType4();
+            Obj *effect = Actor_AllocProp();
             if (effect) {
                 register s32 value __asm__("v0");
                 value = 1;
@@ -2271,7 +2271,7 @@ void x03_SpawnType323(Obj *parent) {
                 effect->z.h.i = entry->z;
             }
         } else {
-            obj = Actor_AllocType2();
+            obj = Actor_AllocEnemy();
             if (obj) {
                 register s32 value __asm__("v0");
                 value = 3;
@@ -2318,7 +2318,7 @@ void x03_ObjClose6(Obj *obj) {
 void x03_InitAdvanceReleaseObjState4(Obj *obj) {
     switch (obj->state) {
     case 0:
-        x03_SpawnType323(obj);
+        x03_SpawnOverlayActorsC(obj);
         obj->state++;
         break;
     case 1:
@@ -2521,7 +2521,7 @@ void x03_InitActorStartSubstateProg(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }

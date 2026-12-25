@@ -1006,7 +1006,7 @@ void x10_ExternU8D800b07d6D(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        Actor_FreeType5(obj);
+        Actor_FreeItem(obj);
         break;
     }
 }

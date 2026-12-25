@@ -119,7 +119,7 @@ void x01_InitVariantSelectInteractHandler(Obj *obj) {
     case 2:
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
@@ -143,10 +143,10 @@ void x01_SpawnTargetAreaTriggerProg(X01Trigger *trigger) {
     Obj *obj;
 
     if (D_8009C11A < 2 && !(D_8009BCEC & 0x100)) {
-        obj = Actor_AllocType2();
+        obj = Actor_AllocEnemy();
         if (obj) {
             obj->active = 1;
-            obj->type = 0x16;
+            obj->type = OBJ_ENEMY_X01_STAGE_MODEL_ACTOR;
             obj->unkA = 2;
             obj->x.h.i = 4187;
             obj->y.h.i = -1286;
@@ -453,10 +453,10 @@ void x01_SpawnTriggerTargetLinkSecond(X01Trigger *trigger) {
     Obj *partner;
 
     if (!D_8009C362 && !D_8009C41A && D_8009C213 && D_8009C213 != 0xFF && D_8009C213 < 3) {
-        target = Actor_AllocType2();
+        target = Actor_AllocEnemy();
         if (target) {
             target->active = 1;
-            target->type = 0x16;
+            target->type = OBJ_ENEMY_X01_STAGE_MODEL_ACTOR;
             target->unkA = 2;
             target->x.h.i = 2765;
             target->dirFlags = 0;
@@ -466,10 +466,10 @@ void x01_SpawnTriggerTargetLinkSecond(X01Trigger *trigger) {
             target->z.h.i = 0;
             trigger->target = target;
         }
-        partner = Actor_AllocType2();
+        partner = Actor_AllocEnemy();
         if (partner) {
             partner->active = 1;
-            partner->type = 0x17;
+            partner->type = OBJ_ENEMY_X01_TWO_SUBTYPE_ACTOR;
             partner->unkA = 2;
             partner->x.h.i = 2472;
             partner->dirFlags = 0;
@@ -605,10 +605,10 @@ void x01_ActivateTriggerTargetCouldSpawned(Obj *obj) {
     case 3:
         progress = &D_8009C246;
         if (*progress == 1) {
-            child = Actor_AllocType2();
+            child = Actor_AllocEnemy();
             if (child) {
                 child->active = 1;
-                child->type = 13;
+                child->type = OBJ_ENEMY_X01_DISPATCH_MOVE;
                 child->dirFlags = 1;
                 child->unkA = 2;
                 child->x.h.i = 4187;
@@ -623,10 +623,10 @@ void x01_ActivateTriggerTargetCouldSpawned(Obj *obj) {
                 obj->state = 1;
             }
         } else {
-            child = Actor_AllocType2();
+            child = Actor_AllocEnemy();
             if (child) {
                 child->active = 1;
-                child->type = 13;
+                child->type = OBJ_ENEMY_X01_DISPATCH_MOVE;
                 child->dirFlags = 1;
                 child->unkA = 2;
                 child->x.h.i = 4187;
@@ -640,10 +640,10 @@ void x01_ActivateTriggerTargetCouldSpawned(Obj *obj) {
         }
         break;
     case 2:
-        child = Actor_AllocType2();
+        child = Actor_AllocEnemy();
         if (child) {
             child->active = 1;
-            child->type = 13;
+            child->type = OBJ_ENEMY_X01_DISPATCH_MOVE;
             child->dirFlags = 1;
             child->unkA = 2;
             child->x.h.i = 4187;
@@ -1146,7 +1146,7 @@ void x01_LinkTwoTargetsSpawnThirty(Obj *obj) {
         count = 30;
     }
     for (i = 0; i < count; i++) {
-        common_SpawnType1FWithParent((s32)first, 2, first->x.h.i, first->y.h.i, 2172);
+        common_SpawnFallingBlinkWithParent((s32)first, 2, first->x.h.i, first->y.h.i, 2172);
     }
 }
 
@@ -1200,7 +1200,7 @@ void x01_ShakeTargetRaisePlayerPartner(Obj *obj) {
                 do {
                     dx = Rand() & 3;
                     dy = Rand() & 3;
-                    common_SpawnType1FWithParent((s32)target, 1, (s16)(position->x + dx), (s16)(position->y - dy),
+                    common_SpawnFallingBlinkWithParent((s32)target, 1, (s16)(position->x + dx), (s16)(position->y - dy),
                                   (s16)(position->z - 16));
                 } while (++i < count);
             }
@@ -1293,10 +1293,10 @@ void x01_InitFirstInputTriggerRun(X01Trigger *trigger) {
             Obj *obj;
 
             if (D_8009C11A < 2 && !(D_8009BCEC & 0x100)) {
-                obj = Actor_AllocType2();
+                obj = Actor_AllocEnemy();
                 if (obj) {
                     obj->active = 1;
-                    obj->type = 0x16;
+                    obj->type = OBJ_ENEMY_X01_STAGE_MODEL_ACTOR;
                     obj->unkA = 2;
                     obj->x.h.i = 4187;
                     obj->y.h.i = -1286;
@@ -1531,10 +1531,10 @@ void x01_StartSpawnTimerOn32(Obj *obj) {
             work[1] = 0;
         }
         obj->unk8 = D_8013BD38[Rand() & 7];
-        child = Actor_AllocType2();
+        child = Actor_AllocEnemy();
         if (child) {
             child->active = 2;
-            child->type = 2;
+            child->type = OBJ_ENEMY_STAGE_CONTACT;
             /* Initialize facing and x before reading the camera position. */
             *(volatile u16 *)&child->dirFlags = 0;
             child->subtype = 8;
@@ -1572,10 +1572,10 @@ void x01_SpawnUpTwoObjsRandomized(Obj *obj) {
     case 1:
         if (*(s16 *)&obj->unkA < 2 && --obj->unk8 == -1) {
             obj->unk8 = D_8013BD58[Rand() & 3];
-            child = Actor_AllocType2();
+            child = Actor_AllocEnemy();
             if (child) {
                 child->active = 2;
-                child->type = 19;
+                child->type = OBJ_ENEMY_X01_SHAKING_CHAIN;
                 child->subtype = (*(u8 *)&D_1F8001F8 + D_1F800198) & 1;
                 child->variant = 0;
                 index = Rand() & 3;

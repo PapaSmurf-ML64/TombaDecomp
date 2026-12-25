@@ -294,7 +294,7 @@ void x03_UpdateActorWaitVariant3(Obj *obj) {
         }
         break;
     case 3:
-        Actor_FreeType2(obj);
+        Actor_FreeEnemy(obj);
         break;
     }
 }
