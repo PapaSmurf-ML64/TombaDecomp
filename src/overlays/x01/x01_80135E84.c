@@ -4,7 +4,7 @@ extern PlayerFrameOffset D_80011F64[];
 extern void *D_8013D8E0[];
 
 /* Follow the player frame, then hop away and reset when off camera. */
-void func_80135E84(Obj *obj) {
+void x01_FollowPlayerFrameHopReset(Obj *obj) {
     PlayerFrameOffset *offset;
     /* Mask once in v0 and copy the halfword to s0 for both projections. */
     register s16 angle asm("s0");
@@ -228,7 +228,7 @@ extern void *D_8013D8E8, *D_8013DA78;
 extern u8 D_8009C215;
 
 /* Set up the two subtypes and choose a sound level from the player height. */
-void func_80136554(Obj *obj) {
+void x01_SetUpTwoSubtypesChoose(Obj *obj) {
     s32 volume;
 
     switch (obj->state) {
@@ -296,7 +296,7 @@ void func_80136554(Obj *obj) {
         Obj_DispatchIfVisible(obj);
         switch (obj->subtype) {
         case 0:
-            func_80135E84(obj);
+            x01_FollowPlayerFrameHopReset(obj);
             break;
         case 1:
             Inventory_Add(10, 1, 1);
@@ -312,7 +312,7 @@ void func_80136554(Obj *obj) {
 }
 
 /* Spawn a type 0x17 object in state 2 with the player facing bit. */
-void func_801367F8(u8 subtype, s32 x, s32 y, s32 z) {
+void x01_SpawnType17(u8 subtype, s32 x, s32 y, s32 z) {
     Obj *obj = Actor_AllocType2();
 
     if (obj) {
@@ -341,7 +341,7 @@ extern void *D_8013DA50;
 extern u8 D_8009C217;
 
 /* Start the sprite and record its parent offset for attached subtypes. */
-void func_801368D4(Obj *obj) {
+void x01_StartSpriteRecordParentOffset(Obj *obj) {
     Obj *parent;
 
     obj->unk6C = 10;
@@ -392,7 +392,7 @@ void func_801368D4(Obj *obj) {
 
 
 /* Drift in a wave, pause, reverse and retire off camera. */
-void func_80136A4C(Obj *obj) {
+void x01_DriftInWavePauseRev(Obj *obj) {
     s32 visible;
 
     switch (obj->substate2) {
@@ -448,7 +448,7 @@ extern u8 D_8009C41C;
 
 #ifndef VERSION_JP
 /* Align the player with the object and hold the control flags for 250 ticks. */
-void func_80136CA0(Obj *obj) {
+void x01_AlignPlayerObjHoldCtrl(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->depth = -7;
@@ -486,7 +486,7 @@ void func_80136CA0(Obj *obj) {
 #endif
 
 /* Accelerate between the parent bounds until reaching its upper edge. */
-void func_80136E34(Obj *obj) {
+void x01_AccelParentBoundsReachingUpper(Obj *obj) {
     Obj *parent = obj->parent;
     s16 edge;
     Fix32 *x;
@@ -560,7 +560,7 @@ void func_80136E34(Obj *obj) {
 extern s16 D_8013BD14[][2];
 
 /* Alternate between waving, waiting and sliding within the parent bounds. */
-void func_801370C4(Obj *obj) {
+void x01_AltWavingWaitingSlidingParent(Obj *obj) {
     u8 unused[8]; /* Preserve the original frame size. */
     s16 (*waves)[2];
     Obj *parent = obj->parent;
@@ -729,15 +729,15 @@ void func_801370C4(Obj *obj) {
 extern u8 D_8009C272, D_8009C330;
 
 /* Dispatch sprite movement and count completed interactions by stage. */
-void func_801376D4(Obj *obj) {
+void x01_DispatchSpriteMoveCountCompleted(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_801368D4(obj);
+        x01_StartSpriteRecordParentOffset(obj);
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
         if (!obj->substate) {
-            func_80136A4C(obj);
+            x01_DriftInWavePauseRev(obj);
         }
         break;
     case 2:
@@ -754,7 +754,7 @@ void func_801376D4(Obj *obj) {
                 obj->dispatchList |= 0x80;
             }
 #else
-            func_80136CA0(obj);
+            x01_AlignPlayerObjHoldCtrl(obj);
 #endif
             break;
         case 1:
@@ -780,10 +780,10 @@ void func_801376D4(Obj *obj) {
             }
             break;
         case 3:
-            func_80136E34(obj);
+            x01_AccelParentBoundsReachingUpper(obj);
             break;
         case 4:
-            func_801370C4(obj);
+            x01_AltWavingWaitingSlidingParent(obj);
             break;
         }
         break;

@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* Test whether the player reached the position threshold. */
-s32 func_80135708(void) {
+s32 x00_PlayerReachedThreshold(void) {
     return D_800A53D8[1] >= 0xD9;
 }
 
@@ -16,7 +16,7 @@ extern struct SpawnDesc D_80138A08;
 void common_SpawnStageEffect(s32, s16, s16, s16);
 
 /* Coordinate player movement and dialogue with the linked actor. */
-void func_80135728(Obj *obj) {
+void x00_CoordPlayerMoveDialogLinked(Obj *obj) {
     Obj *actor = *(Obj **)&obj->dispatchList;
     Fix32 pos[3];
     u8 *state;
@@ -191,12 +191,12 @@ void func_80135728(Obj *obj) {
 }
 
 /* Set the object state to 3. */
-void func_80135DD0(Obj *obj) {
+void x00_ObjClose(Obj *obj) {
     obj->state = 3;
 }
 
 /* Spawn a type-0x14 object at the position selected by progress flags. */
-void func_80135DDC(Obj *obj) {
+void x00_SpawnType14(Obj *obj) {
     u8 *state = (u8 *)obj + 0x1C;
     Obj *child;
 
@@ -247,7 +247,7 @@ void func_80135DDC(Obj *obj) {
 }
 
 /* Check the player against the active target and latch the interaction. */
-s16 func_80135F04(Obj *obj) {
+s16 x00_CheckPlayerTargetLatchInteract(Obj *obj) {
     Obj *target = *(Obj **)&obj->timer;
     s16 ready = 0;
 
@@ -285,7 +285,7 @@ s16 func_80135F04(Obj *obj) {
 extern u8 D_8009C226;
 
 /* Run the type-0x14 dialogue and select follow-ups from the progress flags. */
-void func_80136024(Obj *obj) {
+void x00_RunType14DialogSelect(Obj *obj) {
     u16 *facing;
     u32 *flags;
     Obj *target = *(Obj **)&obj->timer;
@@ -492,14 +492,14 @@ void func_80136024(Obj *obj) {
 }
 
 /* Set the object state to 3. */
-void func_801366B0(Obj *obj) {
+void x00_ObjClose2(Obj *obj) {
     obj->state = 3;
 }
 
 extern u8 D_8009C225;
 
 /* Spawn the selected type-0x15 target while the progress count is below six. */
-void func_801366BC(Obj *obj) {
+void x00_SpawnType15TargetProg(Obj *obj) {
 #ifdef VERSION_JP
     Obj *child;
 
@@ -556,7 +556,7 @@ void func_801366BC(Obj *obj) {
 }
 
 /* Count available event triggers and remember the type-0x15 target. */
-s16 func_8013679C(Obj *obj) {
+s16 x00_CountAvailableEventTriggersRemember(Obj *obj) {
     s16 ready = 0;
     Obj **target = (Obj **)&obj->dispatchList;
 
@@ -646,7 +646,7 @@ extern struct SpawnDesc D_80138A0E;
 extern void *D_80139F5C, *D_80139F60, *D_80139F68, *D_80139F6C, *D_80139F74;
 
 /* Run the type-0x15 event, including the progress-dependent dialogue and actor animations. */
-void func_80136AFC(Obj *obj) {
+void x00_RunType15EventIncluding(Obj *obj) {
     Obj *actor = *(Obj **)&obj->dispatchList;
     Fix32 pos[3];
     s16 active;
@@ -891,24 +891,24 @@ void func_80136AFC(Obj *obj) {
 }
 
 /* Set the object state to 3. */
-void func_8013728C(Obj *obj) {
+void x00_ObjClose3(Obj *obj) {
     obj->state = 3;
 }
 
-void func_80135528(Obj *obj);
+void x00_SetUpThreeLinkedArea(Obj *obj);
 
 /* Initialize the task and run its update once the player reaches the X threshold. */
-void func_80137298(Obj *obj) {
+void x00_InitTaskRunUpdatePlayer(Obj *obj) {
     s16 ready;
 
     switch (obj->state) {
     case 0:
-        func_80135528(obj);
+        x00_SetUpThreeLinkedArea(obj);
         break;
     case 1:
         ready = D_800A53D8[1] >= 0xD9;
         if (ready) {
-            func_80135728(obj);
+            x00_CoordPlayerMoveDialogLinked(obj);
         }
         break;
     case 2:
@@ -921,14 +921,14 @@ void func_80137298(Obj *obj) {
 }
 
 /* Initialize the task, run the update when ready, or finish and release it. */
-void func_8013734C(Obj *obj) {
+void x00_InitTaskRunUpdateReady(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_80135DDC(obj);
+        x00_SpawnType14(obj);
         break;
     case 1:
-        if (func_80135F04(obj)) {
-            func_80136024(obj);
+        if (x00_CheckPlayerTargetLatchInteract(obj)) {
+            x00_RunType14DialogSelect(obj);
         }
         break;
     case 2:
@@ -941,7 +941,7 @@ void func_8013734C(Obj *obj) {
 }
 
 /* Spawn the target, run the event when ready, or finish and release the task. */
-void func_801373FC(Obj *obj) {
+void x00_SpawnTargetRunEventReady(Obj *obj) {
     switch (obj->state) {
     case 0:
         {
@@ -1001,8 +1001,8 @@ void func_801373FC(Obj *obj) {
         }
         break;
     case 1:
-        if (func_8013679C(obj)) {
-            func_80136AFC(obj);
+        if (x00_CountAvailableEventTriggersRemember(obj)) {
+            x00_RunType15EventIncluding(obj);
         }
         break;
     case 2:
@@ -1015,11 +1015,11 @@ void func_801373FC(Obj *obj) {
 }
 
 #ifndef VERSION_JP
-void func_8011A800(Obj *obj);
+void x00_OpenEventMsgWaitFinish(Obj *obj);
 #endif
 
 /* Trigger two delayed type-0x59 spawns and release the event task. */
-void func_8013755C(Obj *obj) {
+void x00_TriggerTwoDelayType59(Obj *obj) {
     Obj *child;
     u8 *progress;
 
@@ -1082,7 +1082,7 @@ void func_8013755C(Obj *obj) {
 #ifndef VERSION_JP
         break;
     case 1:
-        func_8011A800(obj);
+        x00_OpenEventMsgWaitFinish(obj);
         break;
     }
 #endif

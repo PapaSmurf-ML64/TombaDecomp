@@ -97,13 +97,13 @@ void common_ObjLifecycle10(Obj *o) {
     }
 }
 
-void func_80121468(void);
+void x00_SyncLinkedPartsStartSix(void);
 void func_8011B91C(void);
 
 /* Probably: stage-dependent hook (stage 0 / stage 9). */
 void common_StageHook(void) {
     if (g_GameState.stage == 0) {
-        func_80121468();
+        x00_SyncLinkedPartsStartSix();
     } else if (g_GameState.stage == 9) {
         func_8011B91C();
     }
@@ -1398,12 +1398,12 @@ void common_NudgeDownProbeGround(Obj *o) {
 
 void Player_SpawnShadowEffect(void);
 void Obj_SpawnType13Child(Obj *, s16, s32);
-void func_80121C00(Obj *);
-void func_801205D8(Obj *);
-void func_8011CF9C(Obj *);
-void func_8011CC08(Obj *);
+void x00_SetAreaSpecificPrioritySpawn(Obj *);
+void x01_SpawnAreaObjsUpdateProg(Obj *);
+void x03_SelectObjsStartingStateArea(Obj *);
+void x04_SetStartingStateSpawnEffect(Obj *);
 void func_8011C678(Obj *);
-void func_80121CD4(Obj *);
+void x00_SetTimerAreaProgConds(Obj *);
 void func_80117C60(void);
 extern u8 **D_801144E0[];
 
@@ -1495,18 +1495,18 @@ void common_PlayerAreaInit(Obj *o) {
         }
         switch (g_GameState.stage) {
         case 0:
-            func_80121C00(o);
+            x00_SetAreaSpecificPrioritySpawn(o);
             break;
         case 1:
         case 7:
-            func_801205D8(o);
+            x01_SpawnAreaObjsUpdateProg(o);
             break;
         case 3:
-            func_8011CF9C(o);
+            x03_SelectObjsStartingStateArea(o);
             break;
         case 4:
         case 12:
-            func_8011CC08(o);
+            x04_SetStartingStateSpawnEffect(o);
             break;
         case 9:
             func_8011C678(o);
@@ -1594,7 +1594,7 @@ void common_PlayerAreaInit(Obj *o) {
         o->substate2 = 0;
         o->unk7 = 0;
         if (g_GameState.stage == 0) {
-            func_80121CD4(o);
+            x00_SetTimerAreaProgConds(o);
         }
         switch (o->substate) {
         case 2:
@@ -5029,7 +5029,7 @@ s16 common_RecordTargetTestGrab(Obj *o) {
             D_8009E454->unk69 = 1;
         }
 #else
-        r = func_80121FF4(o);
+        r = x01_SelectOffsetHeldObjsAngle(o);
 #endif
         break;
 #ifndef VERSION_JP
@@ -10008,22 +10008,22 @@ void func_8011A650(Obj *);
 void func_8011AAF4(Obj *);
 void func_8011B1CC(Obj *);
 void func_8011CB24(Obj *);
-void func_8011CCE8(Obj *);
-void func_8011CF50(Obj *);
+void x04_HoldEventFlagAnim41(Obj *);
+void x04_ShakeObjFallsRetryHigh(Obj *);
 void func_8011D1A8(Obj *);
 void func_8011D41C(Obj *);
-void func_8011D6A8(Obj *);
+void x03_LaunchObjRotInFlight(Obj *);
 void func_8011D9CC(Obj *);
-void func_8011DA00(Obj *);
-void func_8011DE38(Obj *);
-void func_80120AC8(Obj *);
-void func_80120E90(Obj *);
-void func_801210A4(Obj *);
-void func_8012137C(Obj *);
-void func_80121748(Obj *);
-void func_80121F54(Obj *);
-void func_80122258(Obj *);
-void func_80122B1C(Obj *);
+void x03_LaunchSidewaysRotTwentyTicks(Obj *);
+void x03_StartActionAdvanceCountdownRot(Obj *);
+void x01_SelectFallingAnimUpdateVert(Obj *);
+void x01_StartEffectUpdateMoveAccept(Obj *);
+void x01_MoveEnterAction22On(Obj *);
+void x01_Descend32TicksCheckGround(Obj *);
+void x01_FollowRotLinkMoveUp(Obj *);
+void x00_LaunchObjSlowHorizMove(Obj *);
+void x00_RotFacingUpdateContactStates(Obj *);
+void x01_CheckLaunchInputReturnMove(Obj *);
 
 /* Read directional input for the current player action and dispatch its update. */
 void common_PlayerDispatchAction(Obj *o) {
@@ -10334,7 +10334,7 @@ void common_PlayerDispatchAction(Obj *o) {
         common_TimedAnimSnapDepthLane(o);
         break;
     case 23:
-        func_80122258(o);
+        x00_RotFacingUpdateContactStates(o);
         break;
     case 24:
         common_FollowHeldRestoreChain(o);
@@ -10427,21 +10427,21 @@ void common_PlayerDispatchAction(Obj *o) {
         common_PlayerResetOrDropForward(o);
         break;
     case 30:
-        func_80122B1C(o);
+        x01_CheckLaunchInputReturnMove(o);
         break;
     case 31:
         D_8009C618 = 1;
-        func_80120E90(o);
+        x01_StartEffectUpdateMoveAccept(o);
         common_HandleButtonByHoldMode(o, 0);
         break;
     case 32:
         common_DepthMove120AfterFlag(o);
         break;
     case 33:
-        func_80120AC8(o);
+        x01_SelectFallingAnimUpdateVert(o);
         break;
     case 34:
-        func_80121748(o);
+        x01_FollowRotLinkMoveUp(o);
         break;
     case 36:
         func_8011CB24(o);
@@ -10456,10 +10456,10 @@ void common_PlayerDispatchAction(Obj *o) {
         func_8011D41C(o);
         break;
     case 40:
-        func_801210A4(o);
+        x01_MoveEnterAction22On(o);
         break;
     case 41:
-        func_8012137C(o);
+        x01_Descend32TicksCheckGround(o);
         break;
     case 42:
         common_TimedMoveAnim40Or60(o);
@@ -10531,16 +10531,16 @@ void common_PlayerDispatchAction(Obj *o) {
         common_PlayerSwingArcUpdate(o);
         break;
     case 51:
-        func_8011D6A8(o);
+        x03_LaunchObjRotInFlight(o);
         break;
     case 52:
-        func_8011DA00(o);
+        x03_LaunchSidewaysRotTwentyTicks(o);
         break;
     case 53:
-        func_80121F54(o);
+        x00_LaunchObjSlowHorizMove(o);
         break;
     case 54:
-        func_8011DE38(o);
+        x03_StartActionAdvanceCountdownRot(o);
         break;
     case 55:
         common_LookupLaunchSpeedByAngle(o);
@@ -10567,10 +10567,10 @@ void common_PlayerDispatchAction(Obj *o) {
         break;
 #endif
     case 58:
-        func_8011CF50(o);
+        x04_ShakeObjFallsRetryHigh(o);
         break;
     case 59:
-        func_8011CCE8(o);
+        x04_HoldEventFlagAnim41(o);
         break;
     case 60:
         common_StageHook3Or4(o);
@@ -10924,8 +10924,8 @@ void common_DescendToSavedHeight(Obj *);
 void common_TwoPhaseVerticalMove(Obj *);
 void common_AccelUpToHeightLimit(Obj *);
 void common_FootstepSfxAndWallAnim(Obj *);
-void func_8011D098(Obj *);
-void func_80122538(Obj *);
+void x03_MoveObjInDepthTrigger(Obj *);
+void x00_SpawnGroupFourObjsAnim(Obj *);
 
 /* Dispatch the scripted player action and skip the contact check for excluded states. */
 void common_PlayerDispatchScripted(Obj *o) {
@@ -10956,7 +10956,7 @@ void common_PlayerDispatchScripted(Obj *o) {
         common_LaunchToTargetDepth(o);
         break;
     case 3:
-        func_80122538(o);
+        x00_SpawnGroupFourObjsAnim(o);
         break;
     case 4:
         common_DescendToSavedHeight(o);
@@ -11004,7 +11004,7 @@ void common_PlayerDispatchScripted(Obj *o) {
         o->rot = D_80114638[o->unkB0];
         break;
     case 11:
-        func_8011D098(o);
+        x03_MoveObjInDepthTrigger(o);
         break;
     case 12:
         common_AccelUpToHeightLimit(o);
@@ -11377,7 +11377,7 @@ void common_PlayerMainStateMachine(Obj *o) {
 void common_StageHook1Or10(Obj *obj) {
     switch (g_GameState.stage) {
     case 1:
-        func_8012228C(obj);
+        x01_ClimbRotSegReleaseOn(obj);
         break;
     case 10:
         func_8011BFF8(obj);
@@ -11797,7 +11797,7 @@ void common_AttachToCurrentObj(Obj *o) {
     o->substate2 = 2;
 }
 
-Obj *func_80135A94(s16, s16, s16, s16, s16, s16);
+Obj *x01_SpawnNumberedType16Obj(s16, s16, s16, s16, s16, s16);
 
 /* Approach the linked actor, track its position and handle release by type. */
 void common_ApproachLinkedTrackPos(Obj *o) {
@@ -11884,7 +11884,7 @@ void common_ApproachLinkedTrackPos(Obj *o) {
             o->unkB2 = 0;
             if (D_8009C650->type == 11) {
                 if (D_8009C650->variant)
-                    o->parent = func_80135A94(6, 0, D_8009C650->variant, D_8009C650->x.h.i,
+                    o->parent = x01_SpawnNumberedType16Obj(6, 0, D_8009C650->variant, D_8009C650->x.h.i,
                                              D_8009C650->y.h.i, D_8009C650->z.h.i);
                 D_8009C650->substate2 = 1;
             }
@@ -13433,7 +13433,7 @@ void common_CarryDriftCheckFall(Obj *o) {
 }
 
 extern void func_8011C730(Obj *);
-extern void func_80120708(Obj *);
+extern void x01_SpawnType1(Obj *);
 
 /* Position the held object and dispatch its action by type. */
 void common_PositionHeldDispatchType(Obj *o) {
@@ -13523,7 +13523,7 @@ void common_PositionHeldDispatchType(Obj *o) {
             func_8011C730(o);
             break;
         case 19:
-            func_80120708(o);
+            x01_SpawnType1(o);
             break;
         }
         break;
@@ -13719,17 +13719,17 @@ void common_TimedMoveAnimRestore(Obj *o) {
     }
 }
 
-void func_8011D4F4(void);
-void func_8011CE24(void);
+void x03_RunAnim42TwoTimed(void);
+void x04_RunAnim42ChangingEvent(void);
 
 /* Probably: stage-dependent hook (stage 3 / stage 4). */
 void common_StageHook3Or4(Obj *o) {
     switch (g_GameState.stage) {
     case 3:
-        func_8011D4F4();
+        x03_RunAnim42TwoTimed();
         break;
     case 4:
-        func_8011CE24();
+        x04_RunAnim42ChangingEvent();
         break;
     }
 }

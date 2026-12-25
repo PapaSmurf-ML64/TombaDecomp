@@ -3,7 +3,7 @@
 extern u8 D_8009C116;
 
 /* Count down the event and restore the player's movement state. */
-void func_80119FA8(Obj *obj) {
+void x00_CountDownEventRestorePlayers(Obj *obj) {
     switch (obj->substate) {
     case 0:
     case 2:
@@ -50,7 +50,7 @@ void func_80119FA8(Obj *obj) {
 extern void *D_8013A5EC[];
 
 /* Position the sprite relative to the camera and cycle the palettes for types 1 and 3. */
-void func_8011A0E8(Obj *obj) {
+void x00_PosSpriteRelCamCycle(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
@@ -143,7 +143,7 @@ void func_8011A0E8(Obj *obj) {
             }
             break;
         case 4:
-            func_80119FA8(obj);
+            x00_CountDownEventRestorePlayers(obj);
             break;
         }
         Anim_Tick(obj);
@@ -160,7 +160,7 @@ void func_8011A0E8(Obj *obj) {
 extern void *D_8013A464;
 
 /* Animate the enlarged sprite until its timer expires or it leaves view. */
-void func_8011A424(Obj *obj) {
+void x00_AnimLargeSpriteTimerExpires(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
@@ -194,7 +194,7 @@ void func_8011A424(Obj *obj) {
 extern void *D_8013A478;
 
 /* Initialize the sprite in two steps, then update or release it. */
-void func_8011A530(Obj *obj) {
+void x00_InitSpriteInTwoSteps(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -243,7 +243,7 @@ extern s16 D_801379D4[], D_801379DC[], D_801379E4[];
 extern void **D_801379C4[];
 
 /* Decode the subtype palette, scale and angle, then update its display. */
-void func_8011A638(Obj *obj) {
+void x00_DecodeSubtypePalScaleAngle(Obj *obj) {
     u8 scale, angle;
     s32 offset;
 
@@ -289,7 +289,7 @@ void func_8011A638(Obj *obj) {
 
 #ifndef VERSION_JP
 /* Open the event message, wait for it to finish and release the task. */
-void func_8011A800(Obj *obj) {
+void x00_OpenEventMsgWaitFinish(Obj *obj) {
     Obj **message = (Obj **)&obj->dispatchList;
 
     switch (obj->substate) {
@@ -325,7 +325,7 @@ void func_8011A800(Obj *obj) {
 extern s16 D_801379EC[];
 
 /* Display the indexed message on the side away from the player. */
-void func_8011A92C(Obj *obj) {
+void x00_DispIdxMsgOnSide(Obj *obj) {
     switch (obj->substate) {
     case 0:
         obj->substate++;
@@ -347,7 +347,7 @@ void func_8011A92C(Obj *obj) {
 }
 
 /* Use message zero for the first event stage, otherwise use the indexed message. */
-void func_8011AA30(Obj *obj) {
+void x00_UseMsgZeroFirstEvent(Obj *obj) {
     if (D_8009C36D == 1) {
         switch (obj->substate) {
         case 0:
@@ -368,14 +368,14 @@ void func_8011AA30(Obj *obj) {
             break;
         }
     } else {
-        func_8011A92C(obj);
+        x00_DispIdxMsgOnSide(obj);
     }
 }
 
 extern void *D_8013A4B0[];
 
 /* Initialize the sprite when its event flag permits, update it, or release it. */
-void func_8011AB40(Obj *obj) {
+void x00_InitSpriteEventFlagPermits(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -420,7 +420,7 @@ typedef struct {
 #define SWING(part) ((X00Swing *)&(part)->animSelect)
 
 /* Swing linked objects through a table of angles, restarting the motion on contact. */
-void func_8011AC10(Obj *obj) {
+void x00_SwingLinkedObjsTblAngles(Obj *obj) {
     s32 in[4], out[4];
     s16 rotation[4];
     GteMatrix matrix;
@@ -581,7 +581,7 @@ void func_8011AC10(Obj *obj) {
 /* Use the x00 motion declaration. Other overlays use Pair16 for the same symbol. */
 extern u8 D_800771FC[];
 /* This address has a different function in x09. */
-extern void func_80118500(s16 mode, s16 x, s16 y, s16 z);
+extern void x00_SpawnTwoType3Variants(s16 mode, s16 x, s16 y, s16 z);
 
 extern s8 D_80137B70[], D_80137B74[], D_80137B7C[], D_80137B84[];
 
@@ -593,7 +593,7 @@ typedef struct {
 #define SWAY(part) ((X00Sway *)((u8 *)(part) + 0xC0))
 
 /* Start a two-axis swing from tip contact and damp it while rotating the links. */
-void func_8011B2B8(Obj *obj) {
+void x00_ChainSwing(Obj *obj) {
     GteMatrix matrix;
     s32 in[4], out[4];
     s16 rotation[4];
@@ -771,7 +771,7 @@ void func_8011B2B8(Obj *obj) {
             }
             for (;;) {
                 if (update == 2 && !part->child && !obj->timer) {
-                    func_80118500(obj->subtype, part->x.h.i + 16, part->y.h.i + 32, part->z.h.i);
+                    x00_SpawnTwoType3Variants(obj->subtype, part->x.h.i + 16, part->y.h.i + 32, part->z.h.i);
                     Sound_PlayGetChannel(50);
                     obj->timer = 120;
                 }
@@ -843,7 +843,7 @@ extern s16 D_80137CCC[][3], D_80137CCE[][3], D_80137CD0[][3];
 extern s16 D_80137D00[], D_80137D20[], D_80137D54[], D_80137D74[], D_80137DA8[], D_80137DC8[];
 
 /* Start a rotation sequence from contact at the tip and transform each link. */
-void func_8011BB54(Obj *obj) {
+void x00_StartRotSeqContactTip(Obj *obj) {
     s32 in[4], out[4];
     s16 rotation[4];
     GteMatrix matrix;
@@ -1044,7 +1044,7 @@ extern u16 (*D_80137EB4[])[8];
 extern void (*D_80137EC0[])(Obj *), (*D_80137ECC[])(Obj *), (*D_80137EDC[])(Obj *);
 
 /* Initialize the configured object and dispatch its update by subtype and variant. */
-void func_8011C360(Obj *obj) {
+void x00_InitCfgObjDispatchUpdate(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -1119,7 +1119,7 @@ void func_8011C360(Obj *obj) {
 }
 
 /* Move the flags value one step toward 0x80. */
-void func_8011C554(Obj *obj) {
+void x00_FlagsStepTo80(Obj *obj) {
     u16 value = obj->dirFlags;
 
     if (value != 0x80) {
@@ -1132,7 +1132,7 @@ void func_8011C554(Obj *obj) {
 }
 
 /* Increase the flags value unless it is already 0x8F. */
-void func_8011C580(Obj *obj) {
+void x00_IncreaseFlagsValueAlready8F(Obj *obj) {
     u16 value = obj->dirFlags;
 
     if (value != 0x8F) {
@@ -1141,7 +1141,7 @@ void func_8011C580(Obj *obj) {
 }
 
 /* Move the flags value one step toward 0x87. */
-void func_8011C5A0(Obj *obj) {
+void x00_MoveFlagsValueOneStep(Obj *obj) {
     u16 value = obj->dirFlags;
 
     if (value != 0x87) {
@@ -1154,7 +1154,7 @@ void func_8011C5A0(Obj *obj) {
 }
 
 /* Move the flags value one step toward 0x83. */
-void func_8011C5CC(Obj *obj) {
+void x00_MoveFlagsValueOneStep2(Obj *obj) {
     u16 value = obj->dirFlags;
 
     if (value != 0x83) {
@@ -1167,21 +1167,21 @@ void func_8011C5CC(Obj *obj) {
 }
 
 /* Increase the flags value by two, capped at 0x8F. */
-void func_8011C5F8(Obj *obj) {
+void x00_IncreaseFlagsValueTwoCapped(Obj *obj) {
     if ((obj->dirFlags += 2) > 0x8F) {
         obj->dirFlags = 0x8F;
     }
 }
 
 /* Increase the flags value by two, capped at 0x87. */
-void func_8011C624(Obj *obj) {
+void x00_IncreaseFlagsValueTwoCapped2(Obj *obj) {
     if ((obj->dirFlags += 2) > 0x87) {
         obj->dirFlags = 0x87;
     }
 }
 
 /* Adjust three angles starting at the second child according to contact and time. */
-void func_8011C650(Obj *obj) {
+void x00_AdjustThreeAnglesStartingSecond(Obj *obj) {
     /* Direct angle stores keep GCC from merging separate contact cases. */
     Obj *first, *child, *tip;
     u8 contacts;
@@ -1309,7 +1309,7 @@ void func_8011C650(Obj *obj) {
 }
 
 /* Adjust three child angles according to their contacts and the elapsed timer. */
-void func_8011C9C0(Obj *obj) {
+void x00_AdjustThreeChildAnglesContacts(Obj *obj) {
     Obj *first, *child, *tip;
     u8 contacts;
     u16 value;
@@ -1436,7 +1436,7 @@ void func_8011C9C0(Obj *obj) {
 }
 
 /* Adjust the three linked angles according to contact and the elapsed timer. */
-void func_8011CD28(Obj *obj) {
+void x00_AdjustThreeLinkedAnglesContact(Obj *obj) {
     Obj *child, *tip;
     u8 contacts;
     u16 value;
@@ -1563,7 +1563,7 @@ void func_8011CD28(Obj *obj) {
 
 
 /* Position the child before dispatching the subtype update. */
-void func_8011D080(Obj *obj) {
+void x00_PosChildDispatchSubtypeUpdate(Obj *obj) {
     Obj *child;
     s32 x, y;
     s8 distance;
@@ -1583,19 +1583,19 @@ void func_8011D080(Obj *obj) {
     obj->unk72 = obj->velX2 + (y < 0 ? -y >> 16 : y >> 16);
     switch (obj->subtype) {
     case 0:
-        func_8011CD28(obj);
+        x00_AdjustThreeLinkedAnglesContact(obj);
         break;
     case 1:
-        func_8011C9C0(obj);
+        x00_AdjustThreeChildAnglesContacts(obj);
         break;
     case 2:
-        func_8011C650(obj);
+        x00_AdjustThreeAnglesStartingSecond(obj);
         break;
     }
 }
 
 /* Position the child and update the bounds. */
-void func_8011D1D4(Obj *obj) {
+void x00_PosChildUpdateBounds(Obj *obj) {
     Obj *child;
     s32 x, y;
     s8 distance;
@@ -1615,7 +1615,7 @@ void func_8011D1D4(Obj *obj) {
 }
 
 /* Apply the horizontal offset and vertical oscillation to the child. */
-void func_8011D2B0(Obj *obj) {
+void x00_ApplyHorizOffsetVertOsc(Obj *obj) {
     Obj *child;
     s32 x, y;
     s8 distance;
@@ -1635,7 +1635,7 @@ void func_8011D2B0(Obj *obj) {
 }
 
 /* Project the signed distance two steps ahead of the rotation and update the bounds. */
-void func_8011D378(Obj *obj) {
+void x00_ProjectSignedDistTwoSteps(Obj *obj) {
     s32 x, y;
     s8 distance;
 
@@ -1651,7 +1651,7 @@ void func_8011D378(Obj *obj) {
 }
 
 /* Project the signed distance along the rotation and update the bounds. */
-void func_8011D43C(Obj *obj) {
+void x00_ProjectSignedDistRotUpdate(Obj *obj) {
     s32 x, y;
     s8 distance;
 
@@ -1667,7 +1667,7 @@ void func_8011D43C(Obj *obj) {
 }
 
 /* Turn within the trigger region and reset once the event flag is set. */
-void func_8011D500(Obj *obj) {
+void x00_TurnTriggerRegionResetEvent(Obj *obj) {
     switch (obj->substate2) {
     case 0:
 #ifdef VERSION_JP
@@ -1705,7 +1705,7 @@ void func_8011D500(Obj *obj) {
 }
 
 /* Rotate each subtype through its trigger sequence while visible. */
-void func_8011D65C(Obj *obj) {
+void x00_RotSubtypeTriggerSeqVis(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
@@ -1738,7 +1738,7 @@ void func_8011D65C(Obj *obj) {
             break;
         case 1:
             if (D_8009C173) {
-                func_8011D500(obj);
+                x00_TurnTriggerRegionResetEvent(obj);
             }
             break;
         case 2:
@@ -1871,7 +1871,7 @@ void func_8011D65C(Obj *obj) {
 
 #ifdef VERSION_JP
 /* Initialize and display a static model with a 360-unit visibility range. */
-void func_jp_x00_8011D824(Obj *obj) {
+void x00_StaticModelRange360Jp(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -1909,7 +1909,7 @@ extern s16 D_80137EF0[];
 extern u16 D_80137F0C[];
 
 /* Store link offsets and rotate the chain from the parent in response to contact. */
-void func_8011DB88(Obj *obj) {
+void x00_StoreLinkOffsetsRotChain(Obj *obj) {
     s32 in[4], out[4];
     s16 rotation[4];
     GteMatrix matrix, *transform;
@@ -2075,7 +2075,7 @@ extern u16 D_80138050[];
 extern u16 *D_80138098[], *D_801380A4[];
 
 /* Rotate successive links from two angle streams and set the event flag after contact. */
-void func_8011DFB8(Obj *obj) {
+void x00_ChainRotate(Obj *obj) {
     s32 in[4], out[4];
     s16 rotation[4];
     GteMatrix matrix;
@@ -2114,7 +2114,7 @@ void func_8011DFB8(Obj *obj) {
                     } while (0);
 #ifndef VERSION_JP
                     if (!(D_8009BCEC & 1)) {
-                        func_80119498(part->x.h.i, part->y.h.i, part->z.h.i, 0);
+                        x00_SpawnMainType9Obj(part->x.h.i, part->y.h.i, part->z.h.i, 0);
                     }
 #endif
                     break;
@@ -2178,7 +2178,7 @@ void func_8011DFB8(Obj *obj) {
                         *(volatile u32 *)&D_8009BCEC = flags | 1;
 #ifdef VERSION_JP
                         part = part->child;
-                        func_80119498(part->x.h.i, part->y.h.i, part->z.h.i, 0);
+                        x00_SpawnMainType9Obj(part->x.h.i, part->y.h.i, part->z.h.i, 0);
 #endif
                         Audio_StartUncachedEntry(2, 0, 0);
                         Sound_PlayGetChannel(0x35);
@@ -2246,7 +2246,7 @@ void func_8011DFB8(Obj *obj) {
 #undef CHAIN
 
 /* Select the twelfth model when the event flag is set, then update or release it. */
-void func_8011E520(Obj *obj) {
+void x00_SelectTwelfthModelEventFlag(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
@@ -2277,7 +2277,7 @@ void func_8011E520(Obj *obj) {
 
 
 /* Lower the sprite over 240 updates and restore the player's movement state. */
-void func_8011E5D8(Obj *obj) {
+void x00_LowerSprite240UpdatesRestore(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->unkA = 0;
@@ -2358,7 +2358,7 @@ void func_8011E5D8(Obj *obj) {
 
 
 /* Set subtype-zero bounds and align the sprite with the player. */
-void func_8011E850(Obj *obj) {
+void x00_SetSubtypeZeroBoundsAlign(Obj *obj) {
     u8 layer;
 
     if (obj->subtype != 0) return;
@@ -2378,7 +2378,7 @@ void func_8011E850(Obj *obj) {
 }
 
 /* Start a 128-tick rotation and descent when the player enters substate 5. */
-void func_8011E8D0(Obj *obj) {
+void x00_Start128TickRotDescent(Obj *obj) {
     switch (obj->substate) {
     case 0:
         if (g_Player.substate == 5) {
@@ -2398,7 +2398,7 @@ void func_8011E8D0(Obj *obj) {
 }
 
 /* Initialize the sprite, then rotate and lower it before release. */
-void func_8011E958(Obj *obj) {
+void x00_InitSpriteRotLowerRelease(Obj *obj) {
     u8 layer;
 
     switch (obj->state) {
@@ -2450,7 +2450,7 @@ extern void *D_8013A494, *D_8013A498;
 extern u8 D_800A5401;
 
 /* Animate the paired objects and advance the event once the player is ready. */
-void func_8011EAEC(Obj *obj) {
+void x00_AnimPairedObjsAdvanceEvent(Obj *obj) {
     s16 offset;
 
     switch (obj->substate2) {

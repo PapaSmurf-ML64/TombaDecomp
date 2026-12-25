@@ -18,11 +18,11 @@ typedef struct {
 
 #define MOTION(o) ((X00Motion *)&(o)->animSelect)
 
-void func_80118BB4(Obj *obj);
-void func_80118CD8(Obj *obj);
+void x00_FollowParentThreeOsc(Obj *obj);
+void x00_MoveType9GroupEvent(Obj *obj);
 
 /* Initialize and draw the type-9 group until the event ends. */
-void func_80118944(Obj *obj) {
+void x00_InitDrawType9Group(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
@@ -90,11 +90,11 @@ void func_80118944(Obj *obj) {
         break;
     case 1:
         if (obj->subtype != 4) {
-            func_80118CD8(obj);
+            x00_MoveType9GroupEvent(obj);
             if (obj->subtype == 1) obj->depth = g_Player.depth + 10;
             else obj->depth = g_Player.depth - 2;
         } else {
-            func_80118BB4(obj);
+            x00_FollowParentThreeOsc(obj);
             obj->depth = g_Player.depth;
         }
         Anim_Tick(obj);
@@ -115,7 +115,7 @@ void func_80118944(Obj *obj) {
 }
 
 /* Follow the parent with three independent oscillations. */
-void func_80118BB4(Obj *obj) {
+void x00_FollowParentThreeOsc(Obj *obj) {
     Obj *parent = obj->parent;
     X00Motion *motion = MOTION(obj);
 
@@ -130,11 +130,11 @@ void func_80118BB4(Obj *obj) {
     if (parent->state >= 2) obj->state++;
 }
 
-void func_80119498(s16 x, s16 y, s16 z, u8 subtype);
+void x00_SpawnMainType9Obj(s16 x, s16 y, s16 z, u8 subtype);
 
 /* Move the type-9 group through the event, or mirror the parent's motion.
  * Scalar stores preserve the ordering of the scratchpad reads and flag changes. */
-void func_80118CD8(Obj *obj) {
+void x00_MoveType9GroupEvent(Obj *obj) {
     Obj *parent;
     s32 i;
     s32 delta;
@@ -238,13 +238,13 @@ void func_80118CD8(Obj *obj) {
             break;
         case 6:
 #ifdef VERSION_JP
-            func_80119498(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 2);
-            func_80119498(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 2);
-            func_80119498(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 2);
+            x00_SpawnMainType9Obj(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 2);
+            x00_SpawnMainType9Obj(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 2);
+            x00_SpawnMainType9Obj(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 2);
 #endif
-            func_80119498(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 2);
-            func_80119498(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 2);
-            func_80119498(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 2);
+            x00_SpawnMainType9Obj(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 2);
+            x00_SpawnMainType9Obj(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 2);
+            x00_SpawnMainType9Obj(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 2);
             MOTION(obj)->sound = Sound_PlayGetChannel(0x36);
             obj->substate++;
             break;
@@ -308,10 +308,10 @@ void func_80118CD8(Obj *obj) {
 }
 
 extern void *D_8013A4FC, *D_8013A500[];
-void func_80119648(Obj *parent, s32 subtype);
+void x00_SpawnFourOscSpritesLarger(Obj *parent, s32 subtype);
 
 /* Spawn the main type-9 object, its companion and four orbiting sprites. */
-void func_80119498(s16 x, s16 y, s16 z, u8 subtype) {
+void x00_SpawnMainType9Obj(s16 x, s16 y, s16 z, u8 subtype) {
     Obj *parent, *child;
     X00Motion *motion;
 
@@ -375,13 +375,13 @@ void func_80119498(s16 x, s16 y, s16 z, u8 subtype) {
         parent->child = child;
         child->parent = parent;
     }
-    func_80119648(parent, 4);
+    x00_SpawnFourOscSpritesLarger(parent, 4);
 }
 
 extern void *D_8013A504[];
 
 /* Spawn four oscillating sprites with progressively larger X and Y radii. */
-void func_80119648(Obj *parent, s32 subtype) {
+void x00_SpawnFourOscSpritesLarger(Obj *parent, s32 subtype) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
@@ -415,7 +415,7 @@ void func_80119648(Obj *parent, s32 subtype) {
 extern void *D_8013A55C[];
 
 /* Animate in range, attempt a type-2 spawn, then wait before the next attempt. */
-void func_80119768(Obj *obj) {
+void x00_AnimInRangeAttemptType(Obj *obj) {
     Obj *child;
 
     switch (obj->substate) {
@@ -471,7 +471,7 @@ void func_80119768(Obj *obj) {
 }
 
 /* Set the subtype animation and run the subtype-zero update while active. */
-void func_8011998C(Obj *obj) {
+void x00_SetSubtypeAnimRunSubtype(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->health = 10;
@@ -488,7 +488,7 @@ void func_8011998C(Obj *obj) {
         break;
     case 1:
         if (Obj_DispatchIfVisible(obj) && obj->subtype == 0) {
-            func_80119768(obj);
+            x00_AnimInRangeAttemptType(obj);
         }
         break;
     case 2:
@@ -502,7 +502,7 @@ void func_8011998C(Obj *obj) {
 extern void *D_8013A58C[];
 
 /* After a delay, move the sprite upward and alternate its drift and rotation. */
-void func_80119A94(Obj *obj) {
+void x00_DelayMoveSpriteUpwardAlt(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -588,7 +588,7 @@ void func_80119A94(Obj *obj) {
 }
 
 /* Attempt three type-0xB spawns along a diagonal with random variants and timers. */
-void func_80119D80(s16 x, s16 y, s16 z) {
+void x00_AttemptThreeTypeBSpawn(s16 x, s16 y, s16 z) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
@@ -610,7 +610,7 @@ void func_80119D80(s16 x, s16 y, s16 z) {
 extern void *D_8013A460;
 
 /* Restart the sprite animation when the player state matches its variant. */
-void func_80119E60(Obj *obj) {
+void x00_RestartSpriteAnimPlayerState(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {

@@ -7,7 +7,7 @@ extern u8 D_8009C12D;
 #define NEXT_PHASE(obj) (*(u16 *)((u8 *)(obj) + 0xC2))
 
 /* Run trigger 41's dialogue and movement sequence and restore control. */
-void func_8012B35C(Obj *obj) {
+void x03_RunTrigger41sDialogMove(Obj *obj) {
     SPos pos;
     s32 progress;
     s32 ready;
@@ -205,7 +205,7 @@ void func_8012B35C(Obj *obj) {
 
 
 /* Initialize the object bounds and choose its animation from the progress flag. */
-void func_8012B9DC(Obj *obj) {
+void x03_InitObjBoundsChooseAnim2(Obj *obj) {
     u8 flags, state, layer;
 
     obj->unk6C = D_80135138[obj->subtype].box[0];
@@ -242,10 +242,10 @@ void func_8012B9DC(Obj *obj) {
 
 
 /* Update the trigger at index 41 and advance active animations. */
-void func_8012BBA8(Obj *obj) {
+void x03_UpdateTriggerIdx41Advance(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_8012B9DC(obj);
+        x03_InitObjBoundsChooseAnim2(obj);
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
@@ -257,7 +257,7 @@ void func_8012BBA8(Obj *obj) {
                 }
                 break;
             case 1:
-                func_8012B35C(obj);
+                x03_RunTrigger41sDialogMove(obj);
                 break;
             }
         }
@@ -282,7 +282,7 @@ extern void *D_80138D8C;
 /* Use halfword offsets for the timers and velocities so their stores stay
  * ahead of the animation changes. The animation index spans unkAC and unkAD. */
 /* Move the player with the falling actor and wait briefly after landing. */
-void func_8012BCCC(Obj *obj) {
+void x03_UseHalfwordOffsetsTimersVel(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         if (D_8009C62B & 2) {
@@ -357,7 +357,7 @@ extern void *D_80138D80;
 
 /* Use halfword facing stores to keep the state and animation updates ordered. */
 /* On contact, turn toward the player and wait for message 5 to finish. */
-void func_8012BF60(Obj *obj) {
+void x03_UseHalfwordFacingStoresState(Obj *obj) {
     SPos pos = *(SPos *)&obj->x;
 
     switch (obj->substate2) {
@@ -409,7 +409,7 @@ void func_8012BF60(Obj *obj) {
 }
 
 /* Advance on event state 3 or show message 6 and release the player. */
-void func_8012C110(Obj *obj) {
+void x03_AdvanceOnEventState3(Obj *obj) {
     SPos pos = *(SPos *)&obj->x;
 
     switch (obj->substate2) {

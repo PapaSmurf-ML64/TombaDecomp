@@ -3,7 +3,7 @@
 extern void *D_8013A4C4[], *D_8013A4CC, *D_8013A4D0;
 
 /* Launch the sprite, change its animation on contact and wait for landing. */
-void func_80132598(Obj *obj) {
+void x00_LaunchSpriteChangeAnimOn(Obj *obj) {
     u16 area;
     u16 flags;
 
@@ -77,7 +77,7 @@ typedef struct {
 } X00Position;
 
 /* Follow the player using frame offsets, then launch or release the sprite by area. */
-void func_801327B8(Obj *obj) {
+void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
     X00Position pos;
     s8 *frame;
     u8 *player;
@@ -125,10 +125,10 @@ void func_801327B8(Obj *obj) {
         if (Obj_DispatchIfVisible(obj)) {
             switch (obj->substate) {
             case 0:
-                func_80132598(obj);
+                x00_LaunchSpriteChangeAnimOn(obj);
                 break;
             case 1:
-                func_801322C4(obj);
+                x00_FacePlayerWaitHopRelease(obj);
                 break;
             }
         }
@@ -492,7 +492,7 @@ void func_801327B8(Obj *obj) {
 }
 
 /* Spawn a type-0x12 sprite facing the same way as the player. */
-void func_80133408(s32 x, s32 y, s32 z) {
+void x00_SpawnType12Sprite(s32 x, s32 y, s32 z) {
     Obj *obj = Actor_AllocType2();
 
     if (obj) {
@@ -522,7 +522,7 @@ extern void *D_8013A5B8, *D_8013A5BC;
 
 /* Separate identical cases keep the original switch comparisons. */
 /* Choose a random animation and play it for 32 or 64 updates. */
-void func_801334D4(Obj *obj) {
+void x00_IdenticalCasesOriginalSwitch(Obj *obj) {
     switch (obj->substate) {
     case 0:
         switch (obj->substate2) {
@@ -584,7 +584,7 @@ void func_801334D4(Obj *obj) {
 }
 
 /* Run the launch sequence independently of the event controller. */
-void func_8013364C(Obj *obj) {
+void x00_RunLaunchSeqEventCtrl(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->anim = D_8013A5B8;
@@ -613,7 +613,7 @@ void func_8013364C(Obj *obj) {
 }
 
 /* Set up the sprite, cycle its animation and launch it on command. */
-void func_80133748(Obj *obj) {
+void x00_SetUpSpriteCycleAnim(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->unk6C = 10;
@@ -642,7 +642,7 @@ void func_80133748(Obj *obj) {
         } else if (!obj->inView) {
             break;
         }
-        func_801334D4(obj);
+        x00_IdenticalCasesOriginalSwitch(obj);
         break;
     case 2:
         Obj_DispatchIfVisible(obj);
@@ -690,7 +690,7 @@ void func_80133748(Obj *obj) {
 extern void *D_80139F74, *D_80139F78;
 
 /* Start with a short jump, then repeat longer jumps after each landing. */
-void func_80133A04(Obj *obj) {
+void x00_StartShortJumpRepeatLonger(Obj *obj) {
     s16 hit;
 
     switch (obj->substate2) {
@@ -757,7 +757,7 @@ void func_80133A04(Obj *obj) {
 extern void *D_80139F5C, *D_80139F8C;
 
 /* Jump as the player approaches, then move to the fixed event position. */
-void func_80133CC4(Obj *obj) {
+void x00_JumpPlayerApproachesMoveFixed(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->anim = D_80139F5C;
@@ -821,7 +821,7 @@ void func_80133CC4(Obj *obj) {
 extern void *D_80139F60, *D_80139F7C, *D_80139F84;
 
 /* Run the type-0x15 sprite's approach, event animations and repeated jumps. */
-void func_80133F64(Obj *obj) {
+void x00_RunType15SpritesApproach(Obj *obj) {
     switch (obj->state) {
     case 0:
         /* Keep all setup stores before loading the model from scratchpad. */
@@ -860,7 +860,7 @@ void func_80133F64(Obj *obj) {
 #else
         if (obj->subtype == 99) {
             Obj_DispatchIfVisible(obj);
-            func_80133CC4(obj);
+            x00_JumpPlayerApproachesMoveFixed(obj);
         } else if (D_8009C1B2 == 255) {
             obj->active = 2;
             Obj_DispatchIfVisible(obj);
@@ -901,7 +901,7 @@ void func_80133F64(Obj *obj) {
             obj->state = 3;
             break;
         case 3:
-            func_80133A04(obj);
+            x00_StartShortJumpRepeatLonger(obj);
             break;
         case 4:
             Anim_Tick(obj);

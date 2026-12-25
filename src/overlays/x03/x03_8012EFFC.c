@@ -5,7 +5,7 @@ extern u8 D_8009BCA6, D_8009C276;
 extern void *D_8013837C[], *D_8013838C[];
 
 /* Run a conversation in stages, waiting for the item and timed events. */
-void func_8012EFFC(Obj *obj) {
+void x03_RunConversationInStagesWaiting(Obj *obj) {
     /* Store the dialogue pointer before reading contact and setting facing. */
     switch (obj->substate2) {
     case 0:
@@ -178,7 +178,7 @@ void func_8012EFFC(Obj *obj) {
 }
 
 /* Set the bounds, palette and animation before running the sprite update. */
-void func_8012F400(Obj *obj) {
+void x03_SetBoundsPalAnimRunning(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
@@ -197,7 +197,7 @@ void func_8012F400(Obj *obj) {
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
-        func_8012EFFC(obj);
+        x03_RunConversationInStagesWaiting(obj);
         break;
     case 2:
         break;
@@ -211,7 +211,7 @@ extern u8 D_8009C372;
 extern void *D_8013971C, *D_8013972C, *D_8013975C, *D_80139768;
 
 /* Mark the first completion and restore the player on subsequent completions. */
-void func_8012F510(Obj *obj) {
+void x03_MarkFirstCompletionRestorePlayer(Obj *obj) {
     /* Reload substate and keep the dialogue, contact and facing accesses in order. */
     u8 substate = obj->substate2;
 
@@ -268,7 +268,7 @@ void func_8012F510(Obj *obj) {
 }
 
 /* Run the contact animation and restore the player on completion. */
-void func_8012F69C(Obj *obj) {
+void x03_RunContactAnimRestorePlayer(Obj *obj) {
     u8 substate = obj->substate2;
 
     switch (substate) {
@@ -319,7 +319,7 @@ void func_8012F69C(Obj *obj) {
 }
 
 /* Mark the first completion and restore the player on subsequent completions. */
-void func_8012F808(Obj *obj) {
+void x03_MarkFirstCompletionRestorePlayer2(Obj *obj) {
     u8 substate = obj->substate2;
 
     switch (substate) {
@@ -371,7 +371,7 @@ void func_8012F808(Obj *obj) {
 }
 
 /* Run the contact animation and restore the player on completion. */
-void func_8012F994(Obj *obj) {
+void x03_RunContactAnimRestorePlayer2(Obj *obj) {
     u8 substate = obj->substate2;
 
     switch (substate) {
@@ -418,7 +418,7 @@ void func_8012F994(Obj *obj) {
 }
 
 /* Initialize one of two sprites and dispatch the contact event by progress. */
-void func_8012FB00(Obj *obj) {
+void x03_InitOneTwoSpritesDispatch(Obj *obj) {
     /* Preserve bounds and sprite data stores before loading the script. */
     volatile Obj *init = obj;
 
@@ -457,14 +457,14 @@ void func_8012FB00(Obj *obj) {
         Obj_DispatchIfVisible(obj);
         if (!(D_8009C62B & 16)) {
             if (!D_8009C141) {
-                func_8012F510(obj);
+                x03_MarkFirstCompletionRestorePlayer(obj);
             } else {
-                func_8012F69C(obj);
+                x03_RunContactAnimRestorePlayer(obj);
             }
         } else if (!D_8009C141) {
-            func_8012F808(obj);
+            x03_MarkFirstCompletionRestorePlayer2(obj);
         } else {
-            func_8012F994(obj);
+            x03_RunContactAnimRestorePlayer2(obj);
         }
         break;
     case 2:
@@ -479,7 +479,7 @@ extern u8 D_800A543B;
 extern s16 D_80135210[], D_80135218[];
 
 /* Apply horizontal drift above the height limit or vertical gusts in three ranges. */
-void func_8012FCE0(Obj *obj) {
+void x03_ApplyHorizDriftHeightLimit(Obj *obj) {
     Obj *player = &g_Player;
     s16 speed;
 
@@ -599,7 +599,7 @@ typedef struct {
 extern AreaSpawn D_80135220[], D_80135250[];
 
 /* Spawn the area's actors, linking children to the first and third entries. */
-void func_8013018C(Obj *obj) {
+void x03_SpawnAreasActorsLinkingChildren(Obj *obj) {
     AreaSpawn *list;
     Obj *parent, *child;
 
@@ -722,7 +722,7 @@ void func_8013018C(Obj *obj) {
 #define LIVE_COUNT(obj) (*(u16 *)((u8 *)(obj) + 0x1C))
 
 /* Spawn along either path, alternating sides on the higher path. */
-void func_8013058C(Obj *obj) {
+void x03_SpawnPathAltSidesOn(Obj *obj) {
     Obj *player = &g_Player;
     Obj *child;
     s16 *camera;
@@ -858,7 +858,7 @@ extern Pair16 D_80135264[], D_80135274[];
 extern u16 D_80135284[];
 
 /* Spawn at most two children in the player range selected by subtype. */
-void func_80130900(Obj *obj) {
+void x03_SpawnTwoChildrenInPlayer(Obj *obj) {
     Obj *player = &g_Player;
     Pair16 *point;
 
@@ -978,7 +978,7 @@ extern SpawnRecord D_801352A4[], D_80135314[], D_8013534C[];
 
 /* Select the event list by area and progress, then register its actors.
  * Reload the type bit separately after each sentinel check. */
-void func_80130C34(Obj *parent) {
+void x03_SelectEventListAreaProg(Obj *parent) {
     SpawnRecord *entry;
     Obj *obj;
     s16 i;
@@ -1117,10 +1117,10 @@ void func_80130C34(Obj *parent) {
     }
 }
 
-void func_80127D18(Obj *obj, s16 anim, s16 frame);
+void x03_SelectAnimStartingFrameObj(Obj *obj, s16 anim, s16 frame);
 
 /* Stop the player at the trigger, start both actors and wait for their arrival. */
-void func_80131194(Obj *obj) {
+void x03_StopPlayerTriggerStartActors(Obj *obj) {
     Obj *first = g_ScriptObjSlots[0];
     Obj *second = g_ScriptObjSlots[1];
 
@@ -1159,8 +1159,8 @@ void func_80131194(Obj *obj) {
     case 1:
         if (D_800A5401) {
             D_8009C257 = 1;
-            func_80127D18(first, 0, 0);
-            func_80127D18(second, 0, 0);
+            x03_SelectAnimStartingFrameObj(first, 0, 0);
+            x03_SelectAnimStartingFrameObj(second, 0, 0);
             obj->substate2++;
         }
         break;
@@ -1181,7 +1181,7 @@ void func_80131194(Obj *obj) {
 }
 
 /* Pause the player, run the third actor's timed dialogue, then release both. */
-void func_8013133C(Obj *obj) {
+void x03_PausePlayerRunActorsTimed(Obj *obj) {
     Obj *actor = g_ScriptObjSlots[2];
     SPos pos;
 
@@ -1212,7 +1212,7 @@ void func_8013133C(Obj *obj) {
         if (--obj->unk8 <= 0) {
             pos = *(SPos *)&actor->x;
             actor->parent = Text_CreateDefault(2, 15, &pos);
-            func_80127D18(actor, 9, 0);
+            x03_SelectAnimStartingFrameObj(actor, 9, 0);
             obj->substate2++;
         }
         break;
@@ -1220,7 +1220,7 @@ void func_8013133C(Obj *obj) {
         Anim_Tick(actor);
         if (actor->parent->state == 2) {
             actor->parent->state = 3;
-            func_80127D18(actor, 0, 0);
+            x03_SelectAnimStartingFrameObj(actor, 0, 0);
             Audio_InvalidateAndRestart(26, 0);
             obj->unk8 = 200;
             obj->substate2 = 15;
@@ -1246,7 +1246,7 @@ void func_8013133C(Obj *obj) {
 }
 
 /* Alternate dialogue between two actors, then move them offscreen in turn. */
-void func_80131564(Obj *obj) {
+void x03_AltDialogTwoActorsMove(Obj *obj) {
     Obj *first = g_ScriptObjSlots[0];
     Obj *second = g_ScriptObjSlots[1];
     SPos pos;
@@ -1255,7 +1255,7 @@ void func_80131564(Obj *obj) {
     case 0:
         pos = *(SPos *)&second->x;
         second->parent = Text_CreateDefault(2, 4, &pos);
-        func_80127D18(first, 0, 0);
+        x03_SelectAnimStartingFrameObj(first, 0, 0);
         obj->substate2++;
         break;
     case 1:
@@ -1269,8 +1269,8 @@ void func_80131564(Obj *obj) {
         if (--obj->unk8 <= 0) {
             pos = *(SPos *)&first->x;
             first->parent = Text_CreateDefault(2, 5, &pos);
-            func_80127D18(first, 3, 0);
-            func_80127D18(second, 0, 0);
+            x03_SelectAnimStartingFrameObj(first, 3, 0);
+            x03_SelectAnimStartingFrameObj(second, 0, 0);
             obj->substate2++;
         }
         break;
@@ -1279,8 +1279,8 @@ void func_80131564(Obj *obj) {
             first->parent->state = 3;
             pos = *(SPos *)&second->x;
             second->parent = Text_CreateDefault(2, 6, &pos);
-            func_80127D18(first, 0, 0);
-            func_80127D18(second, 3, 0);
+            x03_SelectAnimStartingFrameObj(first, 0, 0);
+            x03_SelectAnimStartingFrameObj(second, 3, 0);
             obj->substate2++;
         }
         break;
@@ -1289,8 +1289,8 @@ void func_80131564(Obj *obj) {
             second->parent->state = 3;
             pos = *(SPos *)&first->x;
             first->parent = Text_CreateDefault(2, 7, &pos);
-            func_80127D18(first, 3, 0);
-            func_80127D18(second, 0, 0);
+            x03_SelectAnimStartingFrameObj(first, 3, 0);
+            x03_SelectAnimStartingFrameObj(second, 0, 0);
             obj->substate2++;
         }
         break;
@@ -1299,8 +1299,8 @@ void func_80131564(Obj *obj) {
             first->parent->state = 3;
             pos = *(SPos *)&second->x;
             second->parent = Text_CreateDefault(2, 8, &pos);
-            func_80127D18(first, 0, 0);
-            func_80127D18(second, 3, 0);
+            x03_SelectAnimStartingFrameObj(first, 0, 0);
+            x03_SelectAnimStartingFrameObj(second, 3, 0);
             obj->substate2++;
         }
         break;
@@ -1309,8 +1309,8 @@ void func_80131564(Obj *obj) {
             second->parent->state = 3;
             pos = *(SPos *)&first->x;
             first->parent = Text_CreateDefault(2, 9, &pos);
-            func_80127D18(first, 3, 0);
-            func_80127D18(second, 0, 0);
+            x03_SelectAnimStartingFrameObj(first, 3, 0);
+            x03_SelectAnimStartingFrameObj(second, 0, 0);
             obj->substate2++;
         }
         break;
@@ -1328,8 +1328,8 @@ void func_80131564(Obj *obj) {
         if (--obj->unk8 <= 0) {
             pos = *(SPos *)&first->x;
             first->parent = Text_CreateDefault(2, 10, &pos);
-            func_80127D18(first, 3, 0);
-            func_80127D18(second, 0, 0);
+            x03_SelectAnimStartingFrameObj(first, 3, 0);
+            x03_SelectAnimStartingFrameObj(second, 0, 0);
             obj->substate2++;
         }
         break;
@@ -1346,7 +1346,7 @@ void func_80131564(Obj *obj) {
         if (!first->inView) {
             pos = *(SPos *)&second->x;
             second->parent = Text_CreateDefault(2, 11, &pos);
-            func_80127D18(second, 3, 0);
+            x03_SelectAnimStartingFrameObj(second, 3, 0);
             first->state = 3;
             obj->substate2++;
         }
@@ -1372,7 +1372,7 @@ void func_80131564(Obj *obj) {
         if (--obj->unk8 <= 0) {
             pos = *(SPos *)&second->x;
             second->parent = Text_CreateDefault(2, 12, &pos);
-            func_80127D18(second, 3, 0);
+            x03_SelectAnimStartingFrameObj(second, 3, 0);
             obj->substate2++;
         }
         break;
@@ -1401,7 +1401,7 @@ void func_80131564(Obj *obj) {
     case 16:
         if (--obj->unk8 <= 0) {
             obj->unk8 = 60;
-            func_80127D18(first, 0, 0);
+            x03_SelectAnimStartingFrameObj(first, 0, 0);
             first->unk30 = first->xRef->h.i;
             first->unk34 = first->y.h.i;
             obj->substate2 = 8;
@@ -1413,7 +1413,7 @@ void func_80131564(Obj *obj) {
 extern s16 D_800A5414;
 
 /* Wait for the actor's cue, then jump the player toward the actor. */
-void func_80131CB0(Obj *obj) {
+void x03_WaitActorsCueJumpPlayer(Obj *obj) {
     Obj *actor = g_ScriptObjSlots[63];
     u8 *trigger;
     s16 *playerY;
@@ -1529,7 +1529,7 @@ void func_80131CB0(Obj *obj) {
 extern u8 D_8009C1B8, D_8009C364;
 
 /* Run the first actor's conversation, skipping the reward on repeat visits. */
-void func_801320D0(Obj *obj) {
+void x03_RunFirstActorsConversationSkipping(Obj *obj) {
     Obj *actor = g_ScriptObjSlots[0];
     SPos pos;
 
@@ -1568,7 +1568,7 @@ void func_801320D0(Obj *obj) {
             if (D_8009C364) {
                 pos = *(SPos *)&actor->x;
                 actor->parent = Text_CreateDefault(7, 2, &pos);
-                func_80127D18(actor, 3, 0);
+                x03_SelectAnimStartingFrameObj(actor, 3, 0);
                 obj->substate2 = 17;
             }
         }
@@ -1577,7 +1577,7 @@ void func_801320D0(Obj *obj) {
         actor->dirFlags = 1;
         pos = *(SPos *)&actor->x;
         actor->parent = Text_CreateDefault(7, 0, &pos);
-        func_80127D18(actor, 3, 0);
+        x03_SelectAnimStartingFrameObj(actor, 3, 0);
         obj->substate2++;
         break;
     case 12:
@@ -1585,7 +1585,7 @@ void func_801320D0(Obj *obj) {
             actor->parent->state = 3;
             pos = *(SPos *)&actor->x;
             actor->parent = Text_CreateDefault(7, 1, &pos);
-            func_80127D18(actor, 3, 0);
+            x03_SelectAnimStartingFrameObj(actor, 3, 0);
             obj->substate2++;
         }
         break;
@@ -1595,14 +1595,14 @@ void func_801320D0(Obj *obj) {
             actor->dirFlags = 0;
             pos = *(SPos *)&actor->x;
             actor->parent = Text_CreateDefault(7, 2, &pos);
-            func_80127D18(actor, 3, 0);
+            x03_SelectAnimStartingFrameObj(actor, 3, 0);
             obj->substate2++;
         }
         break;
     case 14:
         if (actor->parent->state == 2) {
             actor->parent->state = 3;
-            func_80127D18(actor, 0, 0);
+            x03_SelectAnimStartingFrameObj(actor, 0, 0);
             obj->unk8 = 8;
             obj->substate2++;
         }
@@ -1612,7 +1612,7 @@ void func_801320D0(Obj *obj) {
             actor->dirFlags = 1;
             pos = *(SPos *)&actor->x;
             actor->parent = Text_CreateDefault(7, 3, &pos);
-            func_80127D18(actor, 3, 0);
+            x03_SelectAnimStartingFrameObj(actor, 3, 0);
             obj->substate2++;
         }
         break;
@@ -1646,7 +1646,7 @@ void func_801320D0(Obj *obj) {
             D_800A539C = 1;
             D_800A539D = 0;
             D_800A539E = 0;
-            func_80127D18(actor, 0, 0);
+            x03_SelectAnimStartingFrameObj(actor, 0, 0);
             obj->substate2 = 0;
         }
         break;
@@ -1654,38 +1654,38 @@ void func_801320D0(Obj *obj) {
 }
 
 /* Update an active event. */
-void func_8013254C(Obj *obj) {
+void x03_UpdateEvent(Obj *obj) {
     if (g_Area == 0) {
         switch (obj->substate) {
         case 0:
-            func_80131194(obj);
+            x03_StopPlayerTriggerStartActors(obj);
             break;
         case 1:
-            func_80131564(obj);
+            x03_AltDialogTwoActorsMove(obj);
             break;
         case 2:
-            func_8013133C(obj);
+            x03_PausePlayerRunActorsTimed(obj);
             break;
         }
     } else if (g_Area == 1) {
         if (obj->substate == 0) {
-            func_80131CB0(obj);
+            x03_WaitActorsCueJumpPlayer(obj);
         }
     } else {
-        func_801320D0(obj);
+        x03_RunFirstActorsConversationSkipping(obj);
     }
 }
 
 /* Set the object state to 3. */
-void func_80132610(Obj *obj) {
+void x03_ObjClose(Obj *obj) {
     obj->state = 3;
 }
 
 /* Initialize the event and select its update from the area and substate. */
-void func_8013261C(Obj *obj) {
+void x03_InitEventSelectUpdateArea(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_80130C34(obj);
+        x03_SelectEventListAreaProg(obj);
         obj->state++;
         if (!g_Area && !D_8009C129) {
             obj->substate = 2;
@@ -1695,21 +1695,21 @@ void func_8013261C(Obj *obj) {
         if (g_Area == 0) {
             switch (obj->substate) {
             case 0:
-                func_80131194(obj);
+                x03_StopPlayerTriggerStartActors(obj);
                 break;
             case 1:
-                func_80131564(obj);
+                x03_AltDialogTwoActorsMove(obj);
                 break;
             case 2:
-                func_8013133C(obj);
+                x03_PausePlayerRunActorsTimed(obj);
                 break;
             }
         } else if (g_Area == 1) {
             if (obj->substate == 0) {
-                func_80131CB0(obj);
+                x03_WaitActorsCueJumpPlayer(obj);
             }
         } else {
-            func_801320D0(obj);
+            x03_RunFirstActorsConversationSkipping(obj);
         }
         break;
     case 2:
@@ -1725,7 +1725,7 @@ extern u8 D_8009C335;
 extern SpawnRecord *D_801353BC;
 
 /* Spawn type 0x1A and 0x32 objects when the progress flags permit. */
-void func_80132798(Obj *parent) {
+void x03_SpawnType1A(Obj *parent) {
     SpawnRecord *list;
     SpawnRecord *entry;
     Obj *obj;
@@ -1783,19 +1783,19 @@ void func_80132798(Obj *parent) {
 }
 
 /* Return immediately. */
-void func_801329A4(void) {
+void x03_Nop2(void) {
 }
 
 /* Set the object state to 3. */
-void func_801329AC(Obj *obj) {
+void x03_ObjClose2(Obj *obj) {
     obj->state = 3;
 }
 
 /* Initialize, advance, or release the object according to its state. */
-void func_801329B8(Obj *obj) {
+void x03_InitAdvanceReleaseObjState(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_80132798(obj);
+        x03_SpawnType1A(obj);
         obj->state++;
         break;
     case 1:
@@ -1810,13 +1810,13 @@ void func_801329B8(Obj *obj) {
 }
 
 /* Return immediately. */
-void func_80132A50(void) {
+void x03_Nop3(void) {
 }
 
 extern u8 D_8009C1B6;
 
 /* Advance the event when the player reaches the trigger position. */
-void func_80132A58(Obj *obj) {
+void x03_PlayerTrigger(Obj *obj) {
     s32 enabled = D_800A543A;
 
     if (enabled == 1 && (u32)((u16)D_800A53D8[1] - 0xC8E) < 40 && g_PlayerY == -1979) {
@@ -1838,7 +1838,7 @@ void func_80132A58(Obj *obj) {
 }
 
 /* Start or finish event 0xAA and restore the player state after 200 ticks. */
-void func_80132B04(Obj *obj) {
+void x03_StartFinishEventAARestore(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         D_800A539C = 5;
@@ -1881,7 +1881,7 @@ void func_80132B04(Obj *obj) {
 }
 
 /* Check the trigger position or run the active event timer. */
-void func_80132C88(Obj *obj) {
+void x03_CheckTriggerPosRunEvent(Obj *obj) {
     switch (obj->substate) {
     case 0: {
         s32 enabled = D_800A543A;
@@ -1905,18 +1905,18 @@ void func_80132C88(Obj *obj) {
         break;
     }
     case 1:
-        func_80132B04(obj);
+        x03_StartFinishEventAARestore(obj);
         break;
     }
 }
 
 /* Set the object state to 3. */
-void func_80132D70(Obj *obj) {
+void x03_ObjClose3(Obj *obj) {
     obj->state = 3;
 }
 
 /* Update event 0xAA while enabled and release the task when finished. */
-void func_80132D7C(Obj *obj) {
+void x03_UpdateEventAAEnabledRelease(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
@@ -1946,7 +1946,7 @@ void func_80132D7C(Obj *obj) {
                 break;
             }
             case 1:
-                func_80132B04(obj);
+                x03_StartFinishEventAARestore(obj);
                 break;
             }
         }
@@ -1961,13 +1961,13 @@ void func_80132D7C(Obj *obj) {
 }
 
 /* Return immediately. */
-void func_80132EE4(void) {
+void x03_Nop4(void) {
 }
 
 extern u8 D_8009C1B7;
 
 /* Advance the substates when both progress conditions hold. */
-void func_80132EEC(Obj *obj) {
+void x03_AdvanceSubstatesProgCondsHold(Obj *obj) {
     if (D_8009C1B7 != 0xFF && D_8009C44E >= 5) {
         obj->substate = 1;
         obj->substate2 = 2;
@@ -1975,7 +1975,7 @@ void func_80132EEC(Obj *obj) {
 }
 
 /* Run the event countdown and clear its flags when the task ends. */
-void func_80132F2C(Obj *obj) {
+void x03_RunEventCountdownClearFlags(Obj *obj) {
     u8 active;
 
     switch (obj->substate2) {
@@ -2006,7 +2006,7 @@ void func_80132F2C(Obj *obj) {
 }
 
 /* Check the progress conditions or run the countdown for event 0xAB. */
-void func_80133004(Obj *obj) {
+void x03_CheckProgCondsRunCountdown(Obj *obj) {
     switch (obj->substate) {
     case 0:
         if (D_8009C1B7 != 0xFF && D_8009C44E >= 5) {
@@ -2048,19 +2048,19 @@ void func_80133004(Obj *obj) {
 }
 
 /* Set the object state to 3. */
-void func_80133138(Obj *obj) {
+void x03_ObjClose4(Obj *obj) {
     obj->state = 3;
 }
 
 /* Start the task, update while the event flag is set, or finish and release it. */
-void func_80133144(Obj *obj) {
+void x03_StartTaskUpdateEventFlag(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
         break;
     case 1:
         if (D_8009BCA2) {
-            func_80133004(obj);
+            x03_CheckProgCondsRunCountdown(obj);
         }
         break;
     case 2:
@@ -2075,7 +2075,7 @@ void func_80133144(Obj *obj) {
 extern SpawnRecord *D_801353F8;
 
 /* Spawn type-0x32 actors and attach the unflagged entries to the parent task. */
-void func_801331E4(Obj *parent) {
+void x03_SpawnType32(Obj *parent) {
     SpawnRecord *list = D_801353F8;
     SpawnRecord *entry;
     Obj *obj;
@@ -2122,19 +2122,19 @@ void func_801331E4(Obj *parent) {
 }
 
 /* Return immediately. */
-void func_801333BC(void) {
+void x03_Nop5(void) {
 }
 
 /* Set the object state to 3. */
-void func_801333C4(Obj *obj) {
+void x03_ObjClose5(Obj *obj) {
     obj->state = 3;
 }
 
 /* Initialize, advance, or release the object according to its state. */
-void func_801333D0(Obj *obj) {
+void x03_InitAdvanceReleaseObjState2(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_801331E4(obj);
+        x03_SpawnType32(obj);
         obj->state++;
         break;
     case 1:
@@ -2152,7 +2152,7 @@ extern u8 D_8009C130;
 extern SpawnRecord *D_80135434;
 
 /* Spawn type-0x32 actors and attach the unflagged entries to the parent task. */
-void func_80133468(Obj *parent) {
+void x03_SpawnType322(Obj *parent) {
     SpawnRecord *list = D_80135434;
     SpawnRecord *entry;
     Obj *obj;
@@ -2209,10 +2209,10 @@ void func_80133468(Obj *parent) {
 }
 
 /* Initialize, advance, or release the object according to its state. */
-void func_8013368C(Obj *obj) {
+void x03_InitAdvanceReleaseObjState3(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_80133468(obj);
+        x03_SpawnType322(obj);
         obj->state++;
         break;
     case 1:
@@ -2229,7 +2229,7 @@ void func_8013368C(Obj *obj) {
 extern SpawnRecord *D_8013548C;
 
 /* Spawn type-0x32 actors and attach the unflagged entries to the parent task. */
-void func_80133724(Obj *parent) {
+void x03_SpawnType323(Obj *parent) {
     SpawnRecord *list = D_8013548C;
     SpawnRecord *entry;
     Obj *obj;
@@ -2306,19 +2306,19 @@ void func_80133724(Obj *parent) {
 }
 
 /* Return immediately. */
-void func_8013396C(void) {
+void x03_Nop6(void) {
 }
 
 /* Set the object state to 3. */
-void func_80133974(Obj *obj) {
+void x03_ObjClose6(Obj *obj) {
     obj->state = 3;
 }
 
 /* Initialize, advance, or release the object according to its state. */
-void func_80133980(Obj *obj) {
+void x03_InitAdvanceReleaseObjState4(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_80133724(obj);
+        x03_SpawnType323(obj);
         obj->state++;
         break;
     case 1:
@@ -2335,7 +2335,7 @@ void func_80133980(Obj *obj) {
 extern SBoxAttr D_80135490[];
 
 /* Trigger dialogue in the player range, then bounce until out of view. */
-void func_80133A18(Obj *obj) {
+void x03_TriggerDialogInPlayerRange(Obj *obj) {
     SPos pos;
     u8 *count;
 
@@ -2463,7 +2463,7 @@ void func_80133A18(Obj *obj) {
 }
 
 /* Start the active substate when progress permits and update it thereafter. */
-void func_80133FD4(Obj *obj) {
+void x03_StartSubstateProgPermitsUpdate(Obj *obj) {
     switch (obj->substate) {
     case 0:
         if (D_8009C113 == 1 && !D_8009C335) {
@@ -2472,13 +2472,13 @@ void func_80133FD4(Obj *obj) {
         }
         break;
     case 1:
-        func_80133A18(obj);
+        x03_TriggerDialogInPlayerRange(obj);
         break;
     }
 }
 
 /* Initialize collision bounds, model and animation from the subtype table. */
-void func_80134048(Obj *obj) {
+void x03_InitCollBoundsModelAnim(Obj *obj) {
     obj->unk6C = D_80135490[obj->subtype].box[0];
     obj->unk6E = D_80135490[obj->subtype].box[1];
     obj->unk70 = D_80135490[obj->subtype].box[2];
@@ -2498,10 +2498,10 @@ void func_80134048(Obj *obj) {
 }
 
 /* Initialize the actor, start its active substate when progress permits, or finish and release it. */
-void func_801341B0(Obj *obj) {
+void x03_InitActorStartSubstateProg(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_80134048(obj);
+        x03_InitCollBoundsModelAnim(obj);
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
@@ -2513,7 +2513,7 @@ void func_801341B0(Obj *obj) {
             }
             break;
         case 1:
-            func_80133A18(obj);
+            x03_TriggerDialogInPlayerRange(obj);
             break;
         }
         break;

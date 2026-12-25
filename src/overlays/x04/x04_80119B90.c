@@ -5,7 +5,7 @@ extern Pair16 D_800771FC[];
 extern void *D_80134024[];
 
 /* Move the effect through three rising phases, resetting its scale at each transition. */
-void func_80119B90(Obj *obj) {
+void x04_MoveEffectThreeRisingPhases(Obj *obj) {
     s16 speed;
 
     switch (obj->substate) {
@@ -61,10 +61,10 @@ void func_80119B90(Obj *obj) {
     }
 }
 
-s32 func_8011DF28(Obj *obj);
+s32 x04_UseDepthRange90540(Obj *obj);
 
 /* Spawn the rising effect every 64 ticks or update and release an existing effect. */
-void func_80119D8C(Obj *obj) {
+void x04_SpawnRisingEffect64Ticks(Obj *obj) {
     Obj *effect;
     u32 model;
     void *animation;
@@ -101,8 +101,8 @@ void func_80119D8C(Obj *obj) {
         }
         break;
     case 1:
-        func_8011DF28(obj);
-        func_80119B90(obj);
+        x04_UseDepthRange90540(obj);
+        x04_MoveEffectThreeRisingPhases(obj);
         break;
     case 2:
         break;
@@ -115,7 +115,7 @@ void func_80119D8C(Obj *obj) {
 extern void *D_80134030[];
 
 /* Set up the effect, optionally play the area sound and delay its animation. */
-void func_80119EF0(Obj *obj) {
+void x04_SetUpEffectPlayArea(Obj *obj) {
     switch (obj->state) {
     case 0:
         switch (obj->substate) {
@@ -159,7 +159,7 @@ void func_80119EF0(Obj *obj) {
 extern void *D_801340D4;
 
 /* Wait for progress or shrink the sprite until its timer expires. */
-void func_8011A074(Obj *obj) {
+void x04_WaitProgShrinkSpriteTimer(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
@@ -205,7 +205,7 @@ void func_8011A074(Obj *obj) {
 extern void *D_8013406C[];
 
 /* Set the animation and refresh the timer for nonzero subtypes. */
-void func_8011A1EC(Obj *obj) {
+void x04_SetAnimRefreshTimerNonzero(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -245,7 +245,7 @@ void func_8011A1EC(Obj *obj) {
 }
 
 /* Test the camera range, choose a rotation phase and update the angle. */
-s32 func_8011A2F8(Obj *obj) {
+s32 x04_TestCamRangeChooseRot(Obj *obj) {
     switch (obj->substate2) {
     case 0:
 #ifdef VERSION_JP
@@ -296,7 +296,7 @@ s32 func_8011A2F8(Obj *obj) {
 }
 
 /* Follow the parent state and rotate forward or back in 32-unit steps. */
-void func_8011A488(Obj *obj) {
+void x04_FollowParentStateRotForward(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->substate2 = obj->parent->substate2;
@@ -328,7 +328,7 @@ void func_8011A488(Obj *obj) {
 }
 
 /* Use the subtype-specific trigger range and slide 32 units in either direction. */
-s32 func_8011A568(Obj *obj) {
+s32 x04_UseSubtypeSpecificTriggerRange(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         if (obj->subtype == 12) {
@@ -391,7 +391,7 @@ s32 func_8011A568(Obj *obj) {
 extern u8 D_800A38BD;
 
 /* Move along the second axis, wait and return when the subtype trigger is active. */
-void func_8011A788(Obj *obj) {
+void x04_MoveSecondAxisWaitReturn(Obj *obj) {
     switch (obj->substate) {
     case 0:
         if (obj->subtype == 23) {
@@ -552,7 +552,7 @@ void func_8011A788(Obj *obj) {
 extern u8 D_8009C136;
 
 /* Update paired objects, play contact sounds and hold control during timed events. */
-void func_8011AB14(Obj *obj) {
+void x04_UpdatePairedObjsPlayContact(Obj *obj) {
     u8 state = obj->state;
     s32 contact;
     s16 *z;
@@ -582,7 +582,7 @@ void func_8011AB14(Obj *obj) {
         break;
     case 1:
         if (obj->subtype < 22) {
-            func_8011DCE0(obj);
+            x04_SubmitVisible(obj);
         } else {
             obj->inView = 1;
             ObjList4_Push(obj);
@@ -590,7 +590,7 @@ void func_8011AB14(Obj *obj) {
         switch (obj->subtype) {
         case 4:
             if (!(D_1F8001C8 & 1)) {
-                contact = func_8011A2F8(obj);
+                contact = x04_TestCamRangeChooseRot(obj);
                 if (contact == 1 && D_1F800172 == 900) {
                     if (D_8009C442) {
                         Audio_InvalidateAndRestart(51, 0);
@@ -609,7 +609,7 @@ void func_8011AB14(Obj *obj) {
         case 16:
         case 18:
         case 20:
-            if (func_8011A2F8(obj) == 2) {
+            if (x04_TestCamRangeChooseRot(obj) == 2) {
                 Sound_PlayGetChannel(126);
             }
             break;
@@ -620,11 +620,11 @@ void func_8011AB14(Obj *obj) {
         case 17:
         case 19:
         case 21:
-            func_8011A488(obj);
+            x04_FollowParentStateRotForward(obj);
             break;
         case 0:
             if (!(D_1F8001C8 & 1) && *(z = &D_1F800172) < 900) {
-                contact = func_8011A568(obj);
+                contact = x04_UseSubtypeSpecificTriggerRange(obj);
                 if (contact == 1 && *z == 810) {
                     if (D_800A5443 == 1) {
                         Audio_InvalidateAndRestart(41, 0);
@@ -639,7 +639,7 @@ void func_8011AB14(Obj *obj) {
             break;
         case 10:
             if (D_1F8001C8 & 1) {
-                contact = func_8011A568(obj);
+                contact = x04_UseSubtypeSpecificTriggerRange(obj);
                 if (contact == 1 && D_1F800172 == 1350) {
                     if (D_800A5443 == 2) {
                         Audio_InvalidateAndRestart(42, 0);
@@ -654,7 +654,7 @@ void func_8011AB14(Obj *obj) {
             break;
         case 8:
             if (!(D_1F8001C8 & 1)) {
-                contact = func_8011A568(obj);
+                contact = x04_UseSubtypeSpecificTriggerRange(obj);
                 if (contact == 1 && D_1F800172 == 450) {
                     if (D_8009C441) {
                         Audio_InvalidateAndRestart(55, 0);
@@ -668,7 +668,7 @@ void func_8011AB14(Obj *obj) {
             }
             break;
         case 12:
-            if (!(D_1F8001C8 & 1) && func_8011A568(obj) == 2) {
+            if (!(D_1F8001C8 & 1) && x04_UseSubtypeSpecificTriggerRange(obj) == 2) {
                 Sound_PlayGetChannel(127);
             }
             break;
@@ -708,7 +708,7 @@ void func_8011AB14(Obj *obj) {
             break;
         case 22:
         case 23:
-            func_8011A788(obj);
+            x04_MoveSecondAxisWaitReturn(obj);
             break;
         }
         break;
@@ -726,7 +726,7 @@ void func_8011AB14(Obj *obj) {
         switch (obj->subtype) {
         case 4:
             if (!(D_1F8001C8 & 1)) {
-                contact = func_8011A2F8(obj);
+                contact = x04_TestCamRangeChooseRot(obj);
                 if (D_8009C442) {
                     if (contact != 2) {
                         break;
@@ -756,12 +756,12 @@ void func_8011AB14(Obj *obj) {
         case 14:
         case 16:
         case 18:
-            if (func_8011A2F8(obj) == 2) {
+            if (x04_TestCamRangeChooseRot(obj) == 2) {
                 Sound_PlayGetChannel(126);
             }
             break;
         case 20:
-            if (g_Area == 2 && func_8011A2F8(obj) == 2) {
+            if (g_Area == 2 && x04_TestCamRangeChooseRot(obj) == 2) {
                 Sound_PlayGetChannel(126);
             }
             break;
@@ -772,11 +772,11 @@ void func_8011AB14(Obj *obj) {
         case 17:
         case 19:
         case 21:
-            func_8011A488(obj);
+            x04_FollowParentStateRotForward(obj);
             break;
         case 0:
             if (!(D_1F8001C8 & 1) && *(z = &D_1F800172) < 900) {
-                contact = func_8011A568(obj);
+                contact = x04_UseSubtypeSpecificTriggerRange(obj);
                 if (contact == 1 && *z == 810) {
                     if (D_800A5443 == 1) {
                         if (D_8009C135 != 255) {
@@ -797,7 +797,7 @@ void func_8011AB14(Obj *obj) {
             break;
         case 10:
             if (D_1F8001C8 & 1) {
-                contact = func_8011A568(obj);
+                contact = x04_UseSubtypeSpecificTriggerRange(obj);
                 if (contact == 1 && D_1F800172 == 1350) {
                     if (D_800A5443 == 2) {
                         if (D_8009C136 != 255) {
@@ -818,7 +818,7 @@ void func_8011AB14(Obj *obj) {
             break;
         case 8:
             if (!(D_1F8001C8 & 1)) {
-                contact = func_8011A568(obj);
+                contact = x04_UseSubtypeSpecificTriggerRange(obj);
                 if (D_8009C441) {
                     if (contact != 2) {
                         break;
@@ -844,7 +844,7 @@ void func_8011AB14(Obj *obj) {
             }
             break;
         case 12:
-            if (!(D_1F8001C8 & 1) && func_8011A568(obj) == 2) {
+            if (!(D_1F8001C8 & 1) && x04_UseSubtypeSpecificTriggerRange(obj) == 2) {
                 Sound_PlayGetChannel(127);
             }
             break;
@@ -884,7 +884,7 @@ void func_8011AB14(Obj *obj) {
             break;
         case 22:
         case 23:
-            func_8011A788(obj);
+            x04_MoveSecondAxisWaitReturn(obj);
             break;
         }
         switch (obj->unk7) {
@@ -939,7 +939,7 @@ void func_8011AB14(Obj *obj) {
 extern u8 D_8009C3F9;
 
 /* Spawn a type 0x3C child and advance D_800A38E6 by 320, or shrink the active child. */
-void func_8011B260(Obj *obj) {
+void x04_SpawnType3CChild(Obj *obj) {
     u8 state = obj->state;
     /* Separate pointers keep the two updates in their original branches. */
     s16 *limit, *nextLimit;
@@ -1027,7 +1027,7 @@ void func_8011B260(Obj *obj) {
 extern Pair16 D_8012FF7C[];
 
 /* Move between two endpoints on contact and restart after the camera passes. */
-void func_8011B508(Obj *obj) {
+void x04_MoveTwoEndptsOnContact(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -1140,7 +1140,7 @@ void func_8011B508(Obj *obj) {
 }
 
 /* Set subtype bounds and restore one health point every 60 ticks of contact. */
-void func_8011B890(Obj *obj) {
+void x04_SetSubtypeBoundsRestoreOne(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -1199,7 +1199,7 @@ void func_8011B890(Obj *obj) {
 }
 
 /* Set the initial rotation and gate drawing by subtype, area and camera position. */
-void func_8011BA58(Obj *obj) {
+void x04_SetInitRotGateDrawing(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
@@ -1253,7 +1253,7 @@ void func_8011BA58(Obj *obj) {
 extern void *D_8013408C;
 
 /* Initialize the object, run its update, advance its state, or release it. */
-void func_8011BBE0(Obj *obj) {
+void x04_InitObjRunUpdateAdvance(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -1291,7 +1291,7 @@ void func_8011BBE0(Obj *obj) {
 }
 
 /* Test the player's overlap with the object when contact is enabled. */
-s32 func_8011BCBC(Obj *obj) {
+s32 x04_TestPlayersOverlapObjContact(Obj *obj) {
     if (!D_8009BCA2) {
         goto miss;
     }
@@ -1315,7 +1315,7 @@ s32 func_8011BCBC(Obj *obj) {
 extern u8 D_8009BCA6, D_8009C279;
 
 /* Run the timed transition and activate two linked objects at full scale. */
-void func_8011BDD0(Obj *obj) {
+void x04_RunTimedTransActivateTwo(Obj *obj) {
     Obj *child;
     s32 x, y;
 
@@ -1366,14 +1366,14 @@ void func_8011BDD0(Obj *obj) {
 }
 
 /* On player contact, start the transition and expand until the task can change. */
-void func_8011BF60(Obj *obj) {
+void x04_OnPlayerContactStartTrans(Obj *obj) {
     s32 x, y;
     /* Write the task state before the color bytes. */
     volatile STask *task;
 
     switch (obj->substate2) {
     case 0:
-        if (obj->inView && func_8011BCBC(obj)) {
+        if (obj->inView && x04_TestPlayersOverlapObjContact(obj)) {
             obj->substate2++;
             g_Player.active = 2;
             D_8009BCA7 = 1;
@@ -1381,7 +1381,7 @@ void func_8011BF60(Obj *obj) {
             D_8009BCAA = 1;
             D_800A38BB = 3;
             D_800A38D0 = 0;
-            /* Read positions after the flags, as in func_8011BDD0. */
+            /* Read positions after the flags, as in x04_RunTimedTransActivateTwo. */
             x = (*(Fix32 *volatile *)&obj->xRef)->w;
             y = *(volatile s32 *)&obj->y.w;
             D_1F800190 = y;
@@ -1452,7 +1452,7 @@ extern u8 D_8009C434, D_8012FF84[];
 extern s16 D_8012FFC4[];
 
 /* Run the transition on the parent and rotate its two children in opposite directions. */
-void func_8011C210(Obj *obj) {
+void x04_RunTransOnParentRot(Obj *obj) {
     X04ImageRect rect;
     Obj *parent;
     s32 dx, dy;
@@ -1563,10 +1563,10 @@ void func_8011C210(Obj *obj) {
                 break;
             }
             case 1:
-                func_8011BDD0(obj);
+                x04_RunTimedTransActivateTwo(obj);
                 break;
             case 2:
-                func_8011BF60(obj);
+                x04_OnPlayerContactStartTrans(obj);
                 break;
             }
         }
@@ -1580,7 +1580,7 @@ void func_8011C210(Obj *obj) {
 }
 
 /* Clamp the player near the object until contact, then slide right and delay release. */
-void func_8011C608(Obj *obj) {
+void x04_ClampPlayerNearObjContact(Obj *obj) {
     Obj *player = &g_Player;
     u8 state = obj->state;
 
@@ -1667,10 +1667,10 @@ void func_8011C608(Obj *obj) {
 }
 
 extern void *D_8013405C[];
-void func_8011CB48(Obj *obj);
+void x04_ImageSequence(Obj *obj);
 
 /* Cycle the sprite's image and draw it at a wrapped, camera-relative position. */
-void func_8011C894(Obj *obj) {
+void x04_CycleSpritesImageDrawWrapped(Obj *obj) {
     u8 state = obj->state;
     s16 x, y;
 
@@ -1693,7 +1693,7 @@ void func_8011C894(Obj *obj) {
         break;
     case 1:
         if (!(D_8009C62B & 8) && obj->subtype) {
-            func_8011CB48(obj);
+            x04_ImageSequence(obj);
             switch (obj->substate) {
             case 0:
                 if (!g_GameState.unk3D) {
@@ -1757,7 +1757,7 @@ void func_8011C894(Obj *obj) {
 extern u8 D_801301AC[], D_801301B4[], D_8012FFCC[];
 
 /* Advance the timed image sequence and upload its next frame. */
-void func_8011CB48(Obj *obj) {
+void x04_ImageSequence(Obj *obj) {
     X04ImageRect rect;
     u8 frame;
 
@@ -1778,10 +1778,10 @@ void func_8011CB48(Obj *obj) {
 
 extern Obj *D_8009E454;
 extern u8 D_8009C13E;
-void func_8012A638(Obj *parent);
+void x04_SpawnAtPlayer(Obj *parent);
 
 /* Set the starting state and spawn an effect when progress permits. */
-void func_8011CC08(Obj *obj) {
+void x04_SetStartingStateSpawnEffect(Obj *obj) {
     s32 area = g_GameState.area;
     u8 *progress;
     s32 ready;
@@ -1796,15 +1796,15 @@ void func_8011CC08(Obj *obj) {
     current = *progress;
     ready = 1;
     if (current == ready) {
-        func_8012A638(obj);
+        x04_SpawnAtPlayer(obj);
     }
     if (*progress == 0xFF && D_8009C13D == ready && D_8009C268 != 0 && D_8009C26C != 0) {
-        func_8012A638(obj);
+        x04_SpawnAtPlayer(obj);
     }
 }
 
 /* Hold the event flag during animation 0x41. */
-void func_8011CCE8(Obj *obj) {
+void x04_HoldEventFlagAnim41(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         D_8009BCA7 = 1;
@@ -1841,7 +1841,7 @@ void func_8011CCE8(Obj *obj) {
 }
 
 /* Run animation 0x42 without changing the event flag. */
-void func_8011CE24(Obj *obj) {
+void x04_RunAnim42ChangingEvent(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->unkB2 = 0;
@@ -1876,7 +1876,7 @@ void func_8011CE24(Obj *obj) {
 }
 
 /* Shake the object as it falls, retry if the high nibble is 4, then restore its state. */
-void func_8011CF50(Obj *obj) {
+void x04_ShakeObjFallsRetryHigh(Obj *obj) {
     u8 saved;
     /* Keep the state constant separate from the flag read. */
     register s32 state asm("v1");
@@ -1951,7 +1951,7 @@ extern u32 *D_8013A44C;
 s16 Coll_ProbeSideB(u8 *, s16, s16);
 
 /* Spin and accelerate a dropped object until ground contact. */
-void func_8011D1A4(Obj *obj) {
+void x04_SpinAccelDroppedObjGround(Obj *obj) {
     switch (obj->substate) {
     case 0:
         if (obj->dirFlags & 2) {
@@ -1995,7 +1995,7 @@ void func_8011D1A4(Obj *obj) {
 void PoolEC_Free(u8 *);
 
 /* Initialize the container, update its fall and mark its subtype after opening. */
-void func_8011D33C(Obj *obj) {
+void x04_InitContainerUpdateFallMark(Obj *obj) {
     u8 *flags;
     s32 value;
 
@@ -2019,7 +2019,7 @@ void func_8011D33C(Obj *obj) {
         break;
     case 1:
         if (Obj_DispatchIfVisible(obj)) {
-            func_8011D1A4(obj);
+            x04_SpinAccelDroppedObjGround(obj);
         }
         break;
     case 2:
@@ -2046,7 +2046,7 @@ extern u16 D_801301BC[];
 extern X04OffsetFrame D_801301C4[];
 
 /* Follow a linked object with a fixed offset or a timed sequence of offsets. */
-void func_8011D498(Obj *obj) {
+void x04_FollowLinkedObjFixedOffset(Obj *obj) {
     Obj *child;
     X04OffsetFrame *frame;
 
@@ -2190,7 +2190,7 @@ void func_8011D498(Obj *obj) {
 }
 
 /* Spawn a type-7 effect at the supplied position and inherit its parent's timer. */
-void func_8011D79C(Obj *parent, s16 *position, s32 variant) {
+void x04_SpawnType7Effect(Obj *parent, s16 *position, s32 variant) {
     Obj *child = (Obj *)Actor_AllocType5();
 
     if (child != NULL) {
@@ -2214,7 +2214,7 @@ extern void *D_80134090;
 s32 rcos(s32 angle);
 
 /* Start a horizontally oscillating sprite for item 0x7E and reset the slot 1 counters. */
-void func_8011D844(Obj *obj) {
+void x04_StartOscSpriteItem7E(Obj *obj) {
     u8 *active;
 
     switch (obj->state) {
@@ -2288,7 +2288,7 @@ typedef struct {
 } X04Frame;
 
 /* Draw two sprite layers, raising the second by the object's vertical offset. */
-void func_8011DA28(Obj *obj) {
+void x04_DrawTwoSpriteLayersRaising(Obj *obj) {
     s32 i, count;
     s32 code;
     X04Frame *frame;

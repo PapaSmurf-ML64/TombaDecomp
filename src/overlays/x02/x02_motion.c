@@ -13,7 +13,7 @@ extern void *D_8011EBF4, *D_8011EBF8[], *D_8011EBFC, *D_8011EC00;
 extern u8 D_800771FC[], D_8009C19C;
 
 /* Run the area command list for movement, dialogue, fades and health recovery. */
-void func_801179D4(Obj *obj) {
+void x02_CommandList(Obj *obj) {
     u8 state = obj->state;
     X02Command *cmd;
     Obj *player;
@@ -330,7 +330,7 @@ void func_801179D4(Obj *obj) {
 }
 
 /* Start the subtype animation, then wait for the event to advance the state. */
-void func_80118340(Obj *obj) {
+void x02_StartSubtypeAnimWaitEvent(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->anim = D_8011EEEC[obj->subtype];
@@ -349,7 +349,7 @@ void func_80118340(Obj *obj) {
 extern Obj *D_8009E694[];
 
 /* Wait for the timer, then move vertically and signal the linked object. */
-void func_801183D8(Obj *obj) {
+void x02_WaitTimerMoveSignalLinked(Obj *obj) {
     Obj *linked = D_8009E694[obj->subtype];
 
     switch (obj->substate2) {
@@ -364,7 +364,7 @@ void func_801183D8(Obj *obj) {
 
         obj->y.w += velocity * 256;
         if ((obj->velY2 -= 0x10) == -0x80) {
-            func_80115C78(linked, 1, 0);
+            x02_SelectSubtypeAnimSetLayer(linked, 1, 0);
         }
         if (obj->velY2 < -0x600) {
             obj->velY2 = -0x600;
@@ -378,7 +378,7 @@ void func_801183D8(Obj *obj) {
 }
 
 /* Advance the object through the event flags, animation, and vertical motion. */
-void func_801184C8(Obj *obj) {
+void x02_AdvanceObjEventFlagsAnim(Obj *obj) {
     switch (obj->substate) {
     case 0:
         if (D_8009C352 == 1) {
@@ -417,7 +417,7 @@ void func_801184C8(Obj *obj) {
 
                 obj->y.w += velocity * 256;
                 if ((obj->velY2 -= 0x10) == -0x80) {
-                    func_80115C78(linked, 1, 0);
+                    x02_SelectSubtypeAnimSetLayer(linked, 1, 0);
                 }
                 if (obj->velY2 < -0x600) {
                     obj->velY2 = -0x600;
@@ -434,11 +434,11 @@ void func_801184C8(Obj *obj) {
 }
 
 #ifndef VERSION_JP
-/* In retail, func_80118680 is a separate TU (exposed in JP by 4-byte .rodata alignment). */
+/* In retail, x02_SetSubtypeSpecificDelayUpdate is a separate TU (exposed in JP by 4-byte .rodata alignment). */
 extern void *D_8011EF08[];
 
 /* Set a subtype-specific delay and update motion until the object closes. */
-void func_80118680(Obj *obj) {
+void x02_SetSubtypeSpecificDelayUpdate(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -482,7 +482,7 @@ void func_80118680(Obj *obj) {
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
-        func_801184C8(obj);
+        x02_AdvanceObjEventFlagsAnim(obj);
         break;
     case 2:
         obj->state = state + 1;

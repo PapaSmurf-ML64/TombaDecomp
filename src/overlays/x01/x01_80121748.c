@@ -30,11 +30,11 @@ extern s16 Contact_ResolveHorizOrTop(void *, void *);
 typedef struct {
     s16 value[12];
 } LinkSteps;
-void func_801215FC(Obj *);
+void x01_OnBtnPressResetMove(Obj *);
 extern LinkSteps D_801153C0;
 
 /* Follow a rotating link, move up or down and switch sides on input. */
-void func_80121748(Obj *obj) {
+void x01_FollowRotLinkMoveUp(Obj *obj) {
     LinkSteps steps = D_801153C0;
     Obj *other, *source;
     Obj *child, *first;
@@ -95,7 +95,7 @@ void func_80121748(Obj *obj) {
         if (--obj->timer == 0) {
             obj->substate2++;
         }
-        func_801215FC(obj);
+        x01_OnBtnPressResetMove(obj);
         break;
     case 3:
         Anim_Tick(obj);
@@ -279,7 +279,7 @@ checkChild:
 #endif
         obj->unk88 = 0;
         common_HandleButtonByHoldMode(obj, 2);
-        func_801215FC(obj);
+        x01_OnBtnPressResetMove(obj);
         break;
     case 4:
         Anim_Tick(obj);
@@ -334,7 +334,7 @@ checkChild:
 
 #ifndef VERSION_JP
 /* Select an offset from the held object's angle and report contact. */
-s16 func_80121FF4(Obj *obj) {
+s16 x01_SelectOffsetHeldObjsAngle(Obj *obj) {
     /* Keep the selected angle in s0 across both trig calls, separate from opposite. */
     register s32 angle __asm__("$16") = D_8009E454->rot;
     s32 opposite = (angle + 2048) & 4095;
@@ -380,11 +380,11 @@ s16 func_80121FF4(Obj *obj) {
 }
 #endif
 
-s32 func_801237D8(Obj *, Obj *, u8, s32);
-s32 func_801269B4(Obj *, Obj *);
+s32 x01_ObjRotSegRecordContact(Obj *, Obj *, u8, s32);
+s32 x01_ReturnPairCheckResultRetrying(Obj *, Obj *);
 
 /* Climb a rotating segment and release on contact loss or a button press. */
-void func_8012228C(Obj *obj) {
+void x01_ClimbRotSegReleaseOn(Obj *obj) {
     /* The segment mode must be 0, 1 or 2 to initialize both coordinates. */
     s16 y, bound;
     s32 x;
@@ -469,10 +469,10 @@ void func_8012228C(Obj *obj) {
         }
         switch (D_8009E454->unk7A) {
         case 1:
-            func_801237D8(obj, D_8009E454, 2, (D_8009E454->rot + 1024) & 4095);
+            x01_ObjRotSegRecordContact(obj, D_8009E454, 2, (D_8009E454->rot + 1024) & 4095);
             break;
         case 2:
-            func_801237D8(obj, D_8009E454, 1, D_8009E454->rot);
+            x01_ObjRotSegRecordContact(obj, D_8009E454, 1, D_8009E454->rot);
             break;
         }
         if (obj->unk69 || Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i + ((obj->dirFlags & 1) ? 9 : -9),
@@ -625,7 +625,7 @@ projectPerpendicular:
             X01_PROJ_X(obj) = projectPos->h.i + x;
             X01_PROJ_Y(obj) = obj->y.h.i + y;
         }
-        if (!func_801269B4(obj, target)) {
+        if (!x01_ReturnPairCheckResultRetrying(obj, target)) {
             obj->xRef->h.i += (obj->dirFlags & 1) ? 4 : -4;
             obj->unk9E = 0;
             obj->velX2 = 0;
@@ -682,7 +682,7 @@ projectPerpendicular:
 }
 
 /* Check for a launch input, then return to movement as speed falls or contact changes. */
-void func_80122B1C(Obj *obj) {
+void x01_CheckLaunchInputReturnMove(Obj *obj) {
     u16 pressed;
 
     switch (obj->substate2) {
@@ -796,7 +796,7 @@ void func_80122B1C(Obj *obj) {
 }
 
 /* Follow the falling item with the camera and scatter effects until landing. */
-void func_80122E68(Obj *obj) {
+void x01_FollowFallingItemCamScatter(Obj *obj) {
     Obj *effect;
 
     switch (obj->state) {
@@ -867,7 +867,7 @@ void func_80122E68(Obj *obj) {
 }
 
 /* Spawn item 19 at the supplied integer coordinates with the requested X velocity. */
-void func_80123188(Fix32 *position, u8 variant, s16 velocity) {
+void x01_SpawnItem19(Fix32 *position, u8 variant, s16 velocity) {
     Obj *child = (Obj *)Actor_AllocType5();
 
     if (child != NULL) {
@@ -886,7 +886,7 @@ void func_80123188(Fix32 *position, u8 variant, s16 velocity) {
 }
 
 /* Set up the model and bounds, then play the sound and add item 11 on activation. */
-void func_8012325C(Obj *obj) {
+void x01_SetUpModelBoundsPlay(Obj *obj) {
     /* Read the model pointer twice and keep its base and offset apart from
        the bounds constants until the final pointer store. */
     register u8 *table asm("v0");
@@ -936,7 +936,7 @@ void func_8012325C(Obj *obj) {
 
 #ifndef VERSION_JP
 /* Set the first object's state and the second object's flag when the pair check succeeds. */
-void func_80123390(u8 *a, u8 *b) {
+void x01_SetFirstObjsStateSecond(u8 *a, u8 *b) {
     b[0x69] = 0;
     if ((s16)Contact_TestBoxOverlapA(a, b)) {
         a[0xA0] = 0x35;
@@ -946,7 +946,7 @@ void func_80123390(u8 *a, u8 *b) {
 #endif
 
 /* Link a contacted object, apply its hit reaction or award points based on player state. */
-void func_801233E0(Obj *obj, Obj *other) {
+void x01_LinkContactedObjApplyHit(Obj *obj, Obj *other) {
     s16 hit = Contact_ClassifyWithMargin(obj, other);
 
     if (hit == -1) {
@@ -1013,7 +1013,7 @@ void func_801233E0(Obj *obj, Obj *other) {
 }
 
 /* Set the second object's hit state and facing after the collision check. */
-void func_801235F8(Obj *obj, Obj *other) {
+void x01_SetSecondObjsHitState(Obj *obj, Obj *other) {
     if (other->subtype != 0) {
         s32 hit = (s16)Contact_ClassifyWithMargin(obj, other);
 
@@ -1029,7 +1029,7 @@ void func_801235F8(Obj *obj, Obj *other) {
 }
 
 /* Set the hit state and start the subtype-zero message when applicable. */
-void func_80123680(Obj *obj, Obj *other) {
+void x01_SetHitStateStartSubtype(Obj *obj, Obj *other) {
     s32 hit = (s16)Contact_ClassifyWithMargin(obj, other);
 
     if (hit != -1 && hit < 3) {
@@ -1048,7 +1048,7 @@ void func_80123680(Obj *obj, Obj *other) {
 }
 
 /* Store whether the object-pair check succeeded in byte 0x6A. */
-void func_8012370C(u8 *a, u8 *b) {
+void x01_StoreObjPairCheckSucceeded(u8 *a, u8 *b) {
     b[0x6A] = 0;
     if ((s16)Contact_TestBoxOverlapA(a, b)) {
         b[0x6A] = 1;
@@ -1056,7 +1056,7 @@ void func_8012370C(u8 *a, u8 *b) {
 }
 
 /* Start the marked hit reaction when the first object is ready. */
-void func_80123748(Obj *obj, Obj *other) {
+void x01_StartMarkedHitReactFirst(Obj *obj, Obj *other) {
     s32 hit = (s16)Contact_ClassifyWithMargin(obj, other);
 
     if (hit != -1 && hit < 3 && obj->unkAC == 1) {
@@ -1072,7 +1072,7 @@ void func_80123748(Obj *obj, Obj *other) {
 }
 
 /* Separate the object from a rotating segment and record contact. */
-s32 func_801237D8(Obj *obj, Obj *other, u8 mode, s32 angle) {
+s32 x01_ObjRotSegRecordContact(Obj *obj, Obj *other, u8 mode, s32 angle) {
     /* Widen the offsets into v1 for the projection multiplies. */
     s16 dx, dy;
     register s32 delta __asm__("$3");
@@ -1359,21 +1359,21 @@ s32 func_801237D8(Obj *obj, Obj *other, u8 mode, s32 angle) {
 }
 
 /* Use the original angle and add a perpendicular check for nonzero subtypes. */
-void func_80123EE0(Obj *first, Obj *second) {
+void x01_UseOriginalAngleAddPerpendicular(Obj *first, Obj *second) {
     u8 subtype = second->subtype;
 
     if (!subtype) {
-        func_801237D8(first, second, 0, second->rot);
+        x01_ObjRotSegRecordContact(first, second, 0, second->rot);
     } else {
-        func_801237D8(first, second, subtype, second->rot);
-        func_801237D8(first, second, 2, ((u32)second->rot + 0x400) & 0xFFF);
+        x01_ObjRotSegRecordContact(first, second, subtype, second->rot);
+        x01_ObjRotSegRecordContact(first, second, 2, ((u32)second->rot + 0x400) & 0xFFF);
     }
 }
 
 extern s16 *D_8013B9DC[];
 
 /* Separate side hits using a height-indexed offset, or land on top. */
-s32 func_80123F58(Obj *a, Obj *b) {
+s32 x01_SideHitsHeightIdxOffset(Obj *a, Obj *b) {
     s16 dy, dx, height, index, shift, offset, width;
     s16 bx, ax, bw, aw;
     s16 *table;
@@ -1436,7 +1436,7 @@ s32 func_80123F58(Obj *a, Obj *b) {
 }
 
 /* Resolve contact with the slope and limit the horizontal push to eight. */
-s32 func_8012416C(Obj *a, Obj *b) {
+s32 x01_ResolveContactSlopeLimitHoriz(Obj *a, Obj *b) {
     s16 dx, dy, width, height, rise;
     s16 speed;
     s16 at, bt, ah, bh;
@@ -1501,28 +1501,28 @@ s32 func_8012416C(Obj *a, Obj *b) {
 }
 
 /* Run the object-pair handler when the second object has subtype zero. */
-void func_8012437C(Obj *obj, Obj *other) {
+void x01_RunObjPairHandlerSecond(Obj *obj, Obj *other) {
     if (other->subtype == 0) {
         Contact_SeparateSideOrTopImpulse(obj, other);
     }
 }
 
 /* Run the object-pair handler when the second object has subtype zero. */
-void func_801243AC(Obj *obj, Obj *other) {
+void x01_RunObjPairHandlerSecond2(Obj *obj, Obj *other) {
     if (other->subtype == 0) {
         Contact_ResolveHorizOrTop(obj, other);
     }
 }
 
 /* On contact, face the other object and start the hit response. */
-void func_801243DC(Obj *obj, Obj *other) {
+void x01_OnContactFaceObjStart(Obj *obj, Obj *other) {
     s16 contact;
 
     if (obj->substate != 0x22) {
         if (other->subtype == 7) {
             contact = Contact_SeparateSideOrTopImpulse(obj, other);
         } else {
-            contact = func_80123F58(obj, other);
+            contact = x01_SideHitsHeightIdxOffset(obj, other);
         }
 #ifdef VERSION_JP
         if (contact == 1 && !(obj->active & 2) && !(other->active & 2)) {
@@ -1545,7 +1545,7 @@ void func_801243DC(Obj *obj, Obj *other) {
 }
 
 /* Separate side hits and adjust vertical position on the upper and lower edges. */
-void func_801244E8(Obj *a, Obj *b) {
+void x01_SideHitsAdjustVertPos(Obj *a, Obj *b) {
     s32 pad[1]; /* Preserve the local frame used for the overlap test. */
     s16 dx, dy, x, top, originalX;
     s16 bx, ax, bw, aw;
@@ -1614,15 +1614,15 @@ void func_801244E8(Obj *a, Obj *b) {
 }
 
 /* Run the object-pair handler after clearing the second object flag. */
-void func_801246C4(Obj *obj, Obj *other) {
+void x01_RunObjPairHandlerClearing(Obj *obj, Obj *other) {
     other->unk69 = 0;
-    func_8012416C(obj, other);
+    x01_ResolveContactSlopeLimitHoriz(obj, other);
 }
 
 extern u8 D_8013BAE8[];
 
 /* Test contact against a rotated segment and set the direction and strength of its response. */
-s32 func_801246E4(Obj *a, Obj *b, s32 subtype, s32 angle) {
+s32 x01_SegmentContact(Obj *a, Obj *b, s32 subtype, s32 angle) {
     /* Keep the angle in s3 and subtype in s6 across the two trig calls. */
     register s32 theta asm("s3") = angle;
     register s32 kind asm("s6") = subtype;
@@ -1781,32 +1781,32 @@ s32 func_801246E4(Obj *a, Obj *b, s32 subtype, s32 angle) {
 }
 
 /* Retry a failed check at a perpendicular angle for nonzero subtypes. */
-void func_80124BA0(Obj *first, Obj *second) {
+void x01_RetryFailedCheckPerpendicularAngle(Obj *first, Obj *second) {
     u8 subtype = second->subtype;
 
     if (!subtype) {
-        func_801246E4(first, second, 0, second->rot);
-    } else if (!func_801246E4(first, second, subtype, second->rot)) {
-        func_801246E4(first, second, 2, ((u32)second->rot + 0x400) & 0xFFF);
+        x01_SegmentContact(first, second, 0, second->rot);
+    } else if (!x01_SegmentContact(first, second, subtype, second->rot)) {
+        x01_SegmentContact(first, second, 2, ((u32)second->rot + 0x400) & 0xFFF);
     }
 }
 
 /* Run the hit reaction on a successful check when the second subtype is zero. */
-void func_80124C1C(u8 *a, u8 *b) {
+void x01_RunHitReactOnSuccessful(u8 *a, u8 *b) {
     if (b[3] == 0 && (s16)Contact_TestBoxOverlapB(a, b) >= 0) {
         Contact_ApplyResponseA(a, b);
     }
 }
 
 /* Run the hit reaction on a successful check when the second subtype is zero. */
-void func_80124C74(u8 *a, u8 *b) {
+void x01_RunHitReactOnSuccessful2(u8 *a, u8 *b) {
     if (b[3] == 0 && (s16)Contact_TestBoxOverlapB(a, b) >= 0) {
         Contact_ApplyResponseA(a, b);
     }
 }
 
 /* Check a height-dependent contact profile and copy the facing on a hit. */
-void func_80124CCC(Obj *a, Obj *b) {
+void x01_CheckHeightDependentContactProfile(Obj *a, Obj *b) {
     s16 dy, dx, index, offset, width;
     s16 *table;
 
@@ -1840,7 +1840,7 @@ void func_80124CCC(Obj *a, Obj *b) {
 }
 
 /* Record the reaction strength and choose the affected object's facing. */
-void func_80124E1C(Obj *obj, Obj *other) {
+void x01_RecordReactStrengthChooseAffected(Obj *obj, Obj *other) {
     if (other->subtype == 0) {
         s32 contact = Contact_ClassifyShallowXOrY((u8 *)obj, (u8 *)other);
         s16 direction = contact;
@@ -1863,7 +1863,7 @@ void func_80124E1C(Obj *obj, Obj *other) {
 s32 Contact_TestBoxOverlapC(u8 *, u8 *);
 
 /* Propagate the hit response along the linked pieces in both directions. */
-void func_80124EC0(Obj *obj, Obj *other) {
+void x01_PropagateHitRespLinkedPieces(Obj *obj, Obj *other) {
     Obj *piece;
     s32 result;
 
@@ -1975,7 +1975,7 @@ void func_80124EC0(Obj *obj, Obj *other) {
 }
 
 /* Reset script control on contact and advance the affected object on a hit. */
-void func_8012523C(Obj *obj, Obj *other) {
+void x01_ResetScriptCtrlOnContact(Obj *obj, Obj *other) {
     if ((s16)Contact_TestBoxOverlapC((u8 *)obj, (u8 *)other) != -1) {
         if (other->scriptControl == 2) {
             g_Player.active = 1;
@@ -1996,7 +1996,7 @@ void func_8012523C(Obj *obj, Obj *other) {
 }
 
 /* Run the hit reaction when the object-pair check succeeds. */
-void func_801252F4(u8 *a, u8 *b) {
+void x01_ContactOverlapBApplyResponse(u8 *a, u8 *b) {
     if ((s16)Contact_TestBoxOverlapB(a, b) >= 0) {
         Contact_ApplyResponseA(a, b);
     }
@@ -2006,7 +2006,7 @@ extern u8 D_8009C218;
 void func_801319D0(s32 x, s32 y, s32 z);
 
 /* Respond to a hit by reducing the counter or starting the removal effects. */
-void func_8012533C(Obj *obj, Obj *other) {
+void x01_RespondHitReducingCounterStarting(Obj *obj, Obj *other) {
     s32 hit;
 
     if ((s16)Contact_TestBoxOverlapB((u8 *)obj, (u8 *)other) < 0) {
@@ -2047,7 +2047,7 @@ void func_8012533C(Obj *obj, Obj *other) {
 }
 
 /* Classify contact against the secondary bounds, allowing an extra horizontal margin. */
-s32 func_80125484(Obj *a, Obj *b) {
+s32 x01_ClassifyContactSecondaryBounds(Obj *a, Obj *b) {
     s32 pad[1]; /* Preserve the local frame used for the overlap test. */
     s16 dx, dy, x, y;
     s16 bx, bw, width, height;
@@ -2096,10 +2096,10 @@ s32 func_80125484(Obj *a, Obj *b) {
 }
 
 /* Link the contacted object or trigger a reaction according to the contact side. */
-void func_80125630(Obj *obj, Obj *other) {
+void x01_LinkContactedObjTriggerReact(Obj *obj, Obj *other) {
     u8 state;
     s32 mode;
-    s32 side = func_80125484(obj, other);
+    s32 side = x01_ClassifyContactSecondaryBounds(obj, other);
 
     if ((s16)side == -1) {
         return;
@@ -2173,7 +2173,7 @@ void func_80125630(Obj *obj, Obj *other) {
 }
 
 /* Propagate contact and release in both directions along the linked pieces. */
-void func_8012589C(Obj *obj, Obj *other) {
+void x01_PropagateContactReleaseInDirections(Obj *obj, Obj *other) {
     s16 side = Contact_ClassifyWithMargin(obj, other);
     Obj *part;
 
@@ -2269,7 +2269,7 @@ void func_8012589C(Obj *obj, Obj *other) {
 }
 
 /* Handle contact by selecting a side, linking the other object or reacting to a hit. */
-void func_80125BB4(Obj *obj, Obj *other) {
+void x01_HandleContactSelectSideLinking(Obj *obj, Obj *other) {
     u8 state;
     s16 hit;
 
@@ -2348,7 +2348,7 @@ void func_80125BB4(Obj *obj, Obj *other) {
 extern u8 D_8009C234[];
 
 /* Handle contact, trigger event 0xB1 once and start the hit response. */
-void func_80125DA8(Obj *obj, Obj *other) {
+void x01_HandleContactTriggerEventB1(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
     if ((s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other) && !(obj->active & 2)) {
 #else
@@ -2380,13 +2380,13 @@ void func_80125DA8(Obj *obj, Obj *other) {
 }
 
 /* Run the object-pair handler. */
-void func_80125ED4(Obj *obj, Obj *other) {
+void x01_ContactResolveHorizOrTop(Obj *obj, Obj *other) {
     Contact_ResolveHorizOrTop(obj, other);
 }
 
 
 /* Set the contact reaction or copy the script mode to the affected object. */
-void func_80125EF4(Obj *obj, Obj *other) {
+void x01_SetContactReactCopyScript(Obj *obj, Obj *other) {
     other->scriptControl = 0;
     if (Contact_SeparateMinAxis(obj, other) && D_8009C218 == 0) {
         if (other->health != 0) {
@@ -2419,7 +2419,7 @@ void func_80125EF4(Obj *obj, Obj *other) {
 
 
 /* Copy the contact byte on collision result 2 when the first object's flag is set. */
-void func_80125FFC(u8 *a, u8 *b) {
+void x01_CopyContactByteOnColl(u8 *a, u8 *b) {
     b[0x6A] = 0;
     if ((s16)Contact_SeparateMinAxis(a, b) == 2 && a[0xC3] != 0) {
         b[0x6A] = a[0xA6];
@@ -2427,7 +2427,7 @@ void func_80125FFC(u8 *a, u8 *b) {
 }
 
 /* Snap a contacting object to the facing edge of the vertical profile. */
-void func_80126064(Obj *obj, Obj *other) {
+void x01_SnapContactingObjFacingEdge(Obj *obj, Obj *other) {
     u8 subtype = other->subtype;
     s16 dx, offset, width;
     /* Reuse a0 for the edge after the vertical delta has selected the row. */
@@ -2484,7 +2484,7 @@ void func_80126064(Obj *obj, Obj *other) {
 }
 
 /* Record the contact and relative offsets for a subtype-six object. */
-void func_801261C4(Obj *obj, Obj *other) {
+void x01_RecordContactRelOffsetsSubtype(Obj *obj, Obj *other) {
     s32 otherY;
     u16 positionY;
 
@@ -2513,7 +2513,7 @@ void func_801261C4(Obj *obj, Obj *other) {
 
 
 /* Record the collision offset and mark the nonzero-subtype object on contact. */
-void func_8012629C(Obj *obj, Obj *other) {
+void x01_RecordCollOffsetMarkNonzero(Obj *obj, Obj *other) {
     if (other->subtype != 0 && (s16)Contact_TestPointPushOutA((u8 *)obj, (u8 *)other)) {
         u16 offset;
         obj->unk9E = 4;
@@ -2528,7 +2528,7 @@ void func_8012629C(Obj *obj, Obj *other) {
 }
 
 /* Record contact with a subtype-zero object and copy the facing as bit 1. */
-void func_8012631C(Obj *obj, Obj *other) {
+void x01_RecordContactSubtypeZeroObj(Obj *obj, Obj *other) {
     if (other->subtype == 0 && (s16)Contact_TestPointPushOutA((u8 *)obj, (u8 *)other)) {
         u16 offset;
         u16 facing;
@@ -2547,7 +2547,7 @@ void func_8012631C(Obj *obj, Obj *other) {
 }
 
 /* Test contact with the rotating segment and save the attachment offsets. */
-s32 func_801263AC(Obj *obj, Obj *other, u8 mode, s32 angle) {
+s32 x01_SegmentAttach(Obj *obj, Obj *other, u8 mode, s32 angle) {
     /* Preserve the offsets in s3 and s6 across the trig calls. Widen them
        into v1 for multiplication so GCC keeps the original offsets. */
     register s16 dx __asm__("$19"), dy __asm__("$22");
@@ -2769,20 +2769,20 @@ s32 func_801263AC(Obj *obj, Obj *other, u8 mode, s32 angle) {
 }
 
 /* Return the pair check result, retrying at a right angle for nonzero subtypes. */
-s32 func_801269B4(Obj *first, Obj *second) {
+s32 x01_ReturnPairCheckResultRetrying(Obj *first, Obj *second) {
     u8 subtype = second->subtype;
 
     if (!subtype) {
-        return func_801263AC(first, second, 0, second->rot);
+        return x01_SegmentAttach(first, second, 0, second->rot);
     }
-    if (func_801263AC(first, second, subtype, second->rot)) {
+    if (x01_SegmentAttach(first, second, subtype, second->rot)) {
         return 1;
     }
-    return func_801263AC(first, second, 2, ((u32)second->rot + 0x400) & 0xFFF);
+    return x01_SegmentAttach(first, second, 2, ((u32)second->rot + 0x400) & 0xFFF);
 }
 
 /* Snap the object to a sloped surface and carry over its angle. */
-s32 func_80126A38(Obj *obj, Obj *other) {
+s32 x01_SnapObjSlopeSurfaceCarry(Obj *obj, Obj *other) {
     s16 x, left, y, extent;
     s16 bottom, dx, dy, width, rise;
     s16 base, top;
@@ -2826,14 +2826,14 @@ s32 func_80126A38(Obj *obj, Obj *other) {
 extern s32 Contact_ResolveShallowSideOrTop(Obj *obj, Obj *other);
 
 /* Clear the scratch counter on a successful object-pair check. */
-void func_80126BC4(Obj *obj, Obj *other) {
+void x01_ClearScratchCounterOnSuccessful(Obj *obj, Obj *other) {
     if ((s16)Contact_ResolveShallowSideOrTop(obj, other)) {
         D_1F80019E = 0;
     }
 }
 
 /* Align an object with a rotating segment and set its contact angle. */
-s32 func_80126BF8(Obj *obj, Obj *other, u8 mode, s32 angle) {
+s32 x01_AlignObjRotSegSet(Obj *obj, Obj *other, u8 mode, s32 angle) {
     /* Widen the offsets into v1 for the projection multiplies. */
     s16 dx, dy;
     register s32 delta __asm__("$3");
@@ -3034,19 +3034,19 @@ s32 func_80126BF8(Obj *obj, Obj *other, u8 mode, s32 angle) {
 }
 
 /* Use the original angle and add a perpendicular check for nonzero subtypes. */
-void func_80127314(Obj *first, Obj *second) {
+void x01_UseOriginalAngleAddPerpendicular2(Obj *first, Obj *second) {
     u8 subtype = second->subtype;
 
     if (!subtype) {
-        func_80126BF8(first, second, 0, second->rot);
+        x01_AlignObjRotSegSet(first, second, 0, second->rot);
     } else {
-        func_80126BF8(first, second, subtype, second->rot);
-        func_80126BF8(first, second, 2, ((u32)second->rot + 0x400) & 0xFFF);
+        x01_AlignObjRotSegSet(first, second, subtype, second->rot);
+        x01_AlignObjRotSegSet(first, second, 2, ((u32)second->rot + 0x400) & 0xFFF);
     }
 }
 
 /* Advance both objects and play a sound on the eligible overlap. */
-void func_8012738C(Obj *obj, Obj *other) {
+void x01_AdvanceObjsPlaySfxOn(Obj *obj, Obj *other) {
     if (obj->type == 0 && obj->variant == 1 && (s16)Contact_SeparateMinAxisStateful(obj, other)) {
         obj->active = 2;
         obj->state = 2;
@@ -3061,8 +3061,8 @@ void func_8012738C(Obj *obj, Obj *other) {
 }
 
 /* Clear the scratch counter on a successful object-pair check. */
-void func_80127414(Obj *obj, Obj *other) {
-    if ((s16)func_80126A38(obj, other)) {
+void x01_ClearScratchCounterOnSuccessful2(Obj *obj, Obj *other) {
+    if ((s16)x01_SnapObjSlopeSurfaceCarry(obj, other)) {
         D_1F80019E = 0;
     }
 }
@@ -3070,7 +3070,7 @@ void func_80127414(Obj *obj, Obj *other) {
 extern u8 D_8013BB18[], D_8013BB28[];
 
 /* Turn toward the saved position outside its bounds, or choose a nearby action. */
-void func_80127448(Obj *obj) {
+void x01_TurnTowardPosBoundsChoose(Obj *obj) {
     s16 *data = (s16 *)&obj->animSelect;
     s32 outside;
 
@@ -3118,7 +3118,7 @@ extern u8 D_8013BAF0[], D_8013BB00[];
 extern void *D_8013F028, *D_8013F030;
 
 /* Track the ground until the timer expires, then turn and choose the next action. */
-void func_80127608(Obj *obj) {
+void x01_TrackGroundTimerExpiresTurn(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->unk9C = 0;
@@ -3214,7 +3214,7 @@ extern u8 D_8013BB10[];
 extern void *D_8013EFEC;
 
 /* Follow the ground until a wall, gap or timeout changes the movement mode. */
-void func_8012791C(Obj *obj) {
+void x01_FollowGroundWallGapTimeout(Obj *obj) {
     s32 atWall;
     s32 landed;
     s16 *data = (s16 *)&obj->animSelect;
@@ -3350,7 +3350,7 @@ void func_8012791C(Obj *obj) {
         }
         break;
     case 2:
-        func_80127448(obj);
+        x01_TurnTowardPosBoundsChoose(obj);
         obj->substate2 = 0;
         obj->unkA7 = 0;
         break;

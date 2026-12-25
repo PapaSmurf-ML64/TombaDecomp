@@ -3,7 +3,7 @@
 extern void *D_8013EE08[];
 
 /* Start the first event variant with animation 16. */
-void func_801381B4(Obj *obj) {
+void x01_StartFirstEventVariantAnim(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->depth = -6;
@@ -94,7 +94,7 @@ void func_801381B4(Obj *obj) {
 }
 
 /* Start the second event variant with animation 13. */
-void func_801384AC(Obj *obj) {
+void x01_StartSecondEventVariantAnim(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->depth = -6;
@@ -185,7 +185,7 @@ void func_801384AC(Obj *obj) {
 }
 
 /* Alternate animation frames, time the event and dispatch its two variants. */
-void func_801387A4(Obj *obj) {
+void x01_AltAnimFramesTimeEvent(Obj *obj) {
     switch (obj->substate) {
     case 0:
         if (D_8009C3E9 == 1) {
@@ -251,10 +251,10 @@ void func_801387A4(Obj *obj) {
             obj->substate++;
             break;
         case 1:
-            func_801381B4(obj);
+            x01_StartFirstEventVariantAnim(obj);
             break;
         case 2:
-            func_801384AC(obj);
+            x01_StartSecondEventVariantAnim(obj);
             break;
         }
         break;

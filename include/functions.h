@@ -98,18 +98,18 @@ void info2_SortActorsByY(void);
 void info2_CheckPlayerContacts(void);
 
 /* Stage callbacks selected by Stage_DispatchObjToOverlay. */
-void func_8011D65C(Obj *obj);
-void func_8011B0D4(Obj *obj);
+void x00_RotSubtypeTriggerSeqVis(Obj *obj);
+void x01_RotSubtypeAreaProgParent(Obj *obj);
 void func_800E80F0(Obj *obj);
-void func_80119BC4(Obj *obj);
-void func_8011AB14(Obj *obj);
+void x03_CoordPairedObjsPausePlayer(Obj *obj);
+void x04_UpdatePairedObjsPlayContact(Obj *obj);
 void func_80119E94(Obj *obj);
 void func_801178A8(Obj *obj);
 void func_80115D20(Obj *obj);
 
 /* x02 overlay callbacks. */
-void func_80115C78(Obj *obj, s16 animation, s16 frame);
-void func_80118D6C(Obj *obj);
+void x02_SelectSubtypeAnimSetLayer(Obj *obj, s16 animation, s16 frame);
+void x02_SpawnThreeObjGroupsAdjust(Obj *obj);
 
 u8 Audio_CheckCacheStatus(s32, s32, s32);
 u8 Audio_StartUncachedEntry(s32, s32, s32);
@@ -176,10 +176,10 @@ void common_AccelerateTowardFacing(Obj *);
 void common_SpawnType0AAtPlayer(s32, s32, s32);
 void common_SpawnType1FWithParent(s32, s32, s32, s32, s32);
 void common_HandleButtonByHoldMode(Obj *obj, s16 mode);
-void func_801188D4(s32 unused, s32 x, s32 y, s32 z);
-void func_80119498(s16 x, s16 y, s16 z, u8 subtype);
-void func_80119D80(s16 x, s16 y, s16 z);
-void func_8011AF40(void);
+void x00_SpawnType8(s32 unused, s32 x, s32 y, s32 z);
+void x00_SpawnMainType9Obj(s16 x, s16 y, s16 z, u8 subtype);
+void x00_AttemptThreeTypeBSpawn(s16 x, s16 y, s16 z);
+void x06_ResetEventCountersArmUpdate(void);
 void func_8011B07C(Obj *obj);
 void func_8011781C(void); /* x14 */
 s32 func_8011F97C(Obj *obj);
@@ -190,12 +190,12 @@ void func_80121B24(Obj *);
 void func_80121E60(Obj *);
 s16 func_8011BD20(Obj *);
 void func_8011BFF8(Obj *);
-s16 func_80121FF4(Obj *);
+s16 x01_SelectOffsetHeldObjsAngle(Obj *);
 s32 func_8012225C(Obj *obj);
-void func_8012228C(Obj *);
+void x01_ClimbRotSegReleaseOn(Obj *);
 s32 func_80123760(Obj *obj, u8 angle);
 s32 func_80123B8C(Obj *obj, u8 mode, u8 index);
-void func_801322C4(Obj *);
+void x00_FacePlayerWaitHopRelease(Obj *);
 void Archive_LoadEntry(s32);
 void Text_DrawList(void *);
 void Gfx_DrawWindow(void *w, s32 a, s32 b);
@@ -248,9 +248,9 @@ void Obj_ApplyVelY2(Obj *);
 Obj *Stage_SpawnFlaggedEntry(u8 *entry);
 void Stage_LoadEntryCoords(u8 *);
 void Stage_CopyAreaBound3ToObj(u16 *);
-void func_80115AA8(u8 *);
-void func_80115910(u8 *);
-void func_801162C4(u8 *);
+void x00_AdjustOffsetPosInArea(u8 *);
+void x01_LerpHeightSlopeSectionArea(u8 *);
+void x03_HeightProfile(u8 *);
 s32 func_801163EC(Obj *obj, s32 variant);
 s32 func_80116778(Obj *obj);
 void Gfx_DrawVideoModeBars(s16);

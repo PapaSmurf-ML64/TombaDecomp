@@ -6,28 +6,28 @@ Area overlay. Its own code is in `src/overlays/x05/x05.c`; the code shared by al
 
 | Function | What it does |
 |---|---|
-| `func_80115234` | Dispatch the area update and advance at the camera threshold. Proposed name: `x05_AreaUpdate`. |
-| `func_80115330` | Initialize the subtype animation and update its position relative to the camera. |
-| `func_801154F8` | Initialize the object at a progress count of six or more, then animate it. |
-| `func_80115604` | Choose a contact helper and run the follow-up animation or release the player. |
-| `func_801159E0` | Spawn a helper on trigger and restore saved flags when it finishes. |
-| `func_80115B40` | Choose one of three contact helpers by mode and progress. |
-| `func_80115CDC` | Choose one of four contact helpers by mode and progress. |
-| `func_80115E94` | Select a helper by the event flag and set the flag when it finishes. |
-| `func_80116048` | Run helper `0x62` and conditionally play a cue on completion. |
-| `func_801161C8` | Dispatch by mode and run the contact sequence directly for mode 3. |
-| `func_801163A0` | Load subtype configuration and start the selected animation. |
-| `func_801164F4` | Dispatch object initialization, animation, state advance and removal. Proposed name: `x05_ObjLifecycle`. |
-| `func_8011659C` | Spawn a record list and two additional contact objects. |
-| `func_80116968` | Return immediately. |
-| `func_80116970` | Set the object's state to 3. |
-| `func_8011697C` | Spawn dependent objects, advance state or release the object. |
+| `x05_AreaUpdate` | Dispatch the area update and advance at the camera threshold. Proposed name: `x05_AreaUpdate`. |
+| `x05_SetUpSubtypeAnimUpdate` | Initialize the subtype animation and update its position relative to the camera. |
+| `x05_InitAnimObjProgCounter` | Initialize the object at a progress count of six or more, then animate it. |
+| `x05_ChooseContactHelperHandleAnim` | Choose a contact helper and run the follow-up animation or release the player. |
+| `x05_SpawnHelperTriggerRestoreFlags` | Spawn a helper on trigger and restore saved flags when it finishes. |
+| `x05_SelectContactHelperModeBit` | Choose one of three contact helpers by mode and progress. |
+| `x05_SelectContactHelperModeBit2` | Choose one of four contact helpers by mode and progress. |
+| `x05_SelectHelperEventFlagSet` | Select a helper by the event flag and set the flag when it finishes. |
+| `x05_StartHelper62PlayCue` | Run helper `0x62` and conditionally play a cue on completion. |
+| `x05_SelectInteractHandlerSpawnRecords` | Dispatch by mode and run the contact sequence directly for mode 3. |
+| `x05_LoadObjsSubtypeCfgStart` | Load subtype configuration and start the selected animation. |
+| `x05_ObjLifecycle` | Dispatch object initialization, animation, state advance and removal. Proposed name: `x05_ObjLifecycle`. |
+| `x05_SpawnListTwoContactObjs` | Spawn a record list and two additional contact objects. |
+| `x05_Nop` | Return immediately. |
+| `x05_ObjClose` | Set the object's state to 3. |
+| `x05_SpawnObjsDependentsAdvanceState` | Spawn dependent objects, advance state or release the object. |
 
 All 16 functions match. Both jump tables now belong to x05 rodata. Refresh generated inputs with `python3 tools/sync_overlay_src.py x05`.
 
 ## Contact helpers
 
-`func_801159E0` and `func_80115E94` start a helper at the object's
+`x05_SpawnHelperTriggerRestoreFlags` and `x05_SelectHelperEventFlagSet` start a helper at the object's
 position when contact is set. Both save `unk2E` at offset `0xBC`
 and use the low contact bit as the temporary facing. The first
 starts helper `0x33`. The second starts `0x65` while `D_8009C370`
@@ -39,7 +39,7 @@ handler, it calls `Inventory_Add(0x41, 1, 1)` before setting
 `D_8009C370`. Both handlers clear the contact and interaction state.
 They restore the player to state 1 only when `g_GameState.unk7` is clear.
 
-`func_80116048` follows
+`x05_StartHelper62PlayCue` follows
 the same contact lifecycle with helper `0x62`. When the helper
 reaches state 2, the routine marks it for release by setting its
 state to 3. If `D_8009C17F` is clear, it calls
@@ -47,22 +47,22 @@ state to 3. If `D_8009C17F` is clear, it calls
 
 ## Subtype setup and task release
 
-`func_801163A0` takes bounds and model selection from the
+`x05_LoadObjsSubtypeCfgStart` takes bounds and model selection from the
 `D_80116A14` row indexed by `unk3`. It takes the animation from
 the same row using `unkB4` and initializes its first frame through
 `Anim_ReloadCountdown`. It sets bit 7 of `unk1C`, clears `unk8C`,
 `unkD`, and `unkF`, and advances the object state.
 
-`func_801164F4` uses that setup in state 0. Its active state calls
-`Obj_DispatchIfVisible` before `func_801161C8`, and state 3 releases the
+`x05_ObjLifecycle` uses that setup in state 0. Its active state calls
+`Obj_DispatchIfVisible` before `x05_SelectInteractHandlerSpawnRecords`, and state 3 releases the
 object through `Actor_FreeType2`. The dependent-object task,
-`func_8011697C`, calls the initializer `func_8011659C`
+`x05_SpawnObjsDependentsAdvanceState`, calls the initializer `x05_SpawnListTwoContactObjs`
 in state 0, leaves state 1 idle, and releases through
 `ObjPool10_Free` in state 3. Both use state 2 to advance to state 3.
 
 ## Dependent object initialization
 
-`func_8011659C` uses `D_8009C255` to select a record list from
+`x05_SpawnListTwoContactObjs` uses `D_8009C255` to select a record list from
 `D_80116E18`. Each record is `0x1C` bytes. A first halfword of
 `0xFF` ends the list. The initializer skips a record whose halfword
 at `0x0E` equals 3 when `D_8009C442` is clear.
@@ -84,31 +84,31 @@ from the list, bit `0x10` of `D_8009C62B` adds 2 to object byte
 
 ## Subtype update dispatch
 
-`func_801161C8` reads the unsigned halfword at object offset `0xBA`
+`x05_SelectInteractHandlerSpawnRecords` reads the unsigned halfword at object offset `0xBA`
 and uses values 0 through 6 to index `jtbl_80115218`.
 
 | Value | Update |
 |---|---|
-| 0 | Call `func_80115604`. |
-| 1 | Call `func_80115B40`. |
-| 2 | Call `func_80115CDC`. |
+| 0 | Call `x05_ChooseContactHelperHandleAnim`. |
+| 1 | Call `x05_SelectContactHelperModeBit`. |
+| 2 | Call `x05_SelectContactHelperModeBit2`. |
 | 3 | Run the contact sequence below. |
 | 4 | Return. |
-| 5 | Call `func_80116048`. |
-| 6 | Call `func_80115E94`. |
+| 5 | Call `x05_StartHelper62PlayCue`. |
+| 6 | Call `x05_SelectHelperEventFlagSet`. |
 | 7 or above | Return. |
 
-Value 3 runs the same contact sequence as `func_801159E0`.
+Value 3 runs the same contact sequence as `x05_SpawnHelperTriggerRestoreFlags`.
 Nonzero contact starts helper `0x33`, sets `D_8009C618` to 2,
 and puts the player in state 5. The object waits for the helper
 in step 1, then restores the facing and clears its contact and step.
 
 ## Matching notes
 
-- In `func_80115604`, the shared exit labels preserve the common facing store. Step 6 reads the saved flags before clearing `D_1F8001C6`. In mode 2, missing either progress flag leaves step 0 active even though contact still locks the player.
+- In `x05_ChooseContactHelperHandleAnim`, the shared exit labels preserve the common facing store. Step 6 reads the saved flags before clearing `D_1F8001C6`. In mode 2, missing either progress flag leaves step 0 active even though contact still locks the player.
 
-- In `func_80115330`, writing the integer X half through a scalar pointer keeps the camera Y read after the X update.
-- In `func_80115E94`, a local pointer preserves the event flag address across the call. An explicit idle case in `func_8011697C` preserves the retail switch dispatch.
+- In `x05_SetUpSubtypeAnimUpdate`, writing the integer X half through a scalar pointer keeps the camera Y read after the X update.
+- In `x05_SelectHelperEventFlagSet`, a local pointer preserves the event flag address across the call. An explicit idle case in `x05_SpawnObjsDependentsAdvanceState` preserves the retail switch dispatch.
 
 ## Function boundaries
 
@@ -118,10 +118,10 @@ The table records where the former split interrupted each routine.
 
 | Routine start | Former internal split | Evidence |
 |---|---|---|
-| `func_80115B40` | `func_80115C70` | The continuation updates the object state and returns through the frame set up by the first fragment. |
-| `func_80115CDC` | `func_80115D0C` | Branches within the first fragment reach the continuation, which uses the saved object pointer and restores the frame. |
-| `func_80116048` | `func_801160A0` | The split interrupts construction of a local position record. The latter fragment contains the shared return. |
-| `func_8011659C` | `func_80116814` | The continuation finishes object initialization and restores the first fragment's frame. |
-| `func_80115234` | `func_80115274` | The continuation consumes the preceding fragment's state comparison value and restores its frame. |
-| `func_801154F8` | `func_801155A8` | The split interrupts object field setup. The second fragment continues with the saved object pointer and returns through the same frame. |
-| `func_80115604` | `func_80115608`, `func_801158DC` | The first entry only allocates the frame. The next saves registers into it, and the last completes a pending global store before reaching the return. |
+| `x05_SelectContactHelperModeBit` | `func_80115C70` | The continuation updates the object state and returns through the frame set up by the first fragment. |
+| `x05_SelectContactHelperModeBit2` | `func_80115D0C` | Branches within the first fragment reach the continuation, which uses the saved object pointer and restores the frame. |
+| `x05_StartHelper62PlayCue` | `func_801160A0` | The split interrupts construction of a local position record. The latter fragment contains the shared return. |
+| `x05_SpawnListTwoContactObjs` | `func_80116814` | The continuation finishes object initialization and restores the first fragment's frame. |
+| `x05_AreaUpdate` | `func_80115274` | The continuation consumes the preceding fragment's state comparison value and restores its frame. |
+| `x05_InitAnimObjProgCounter` | `func_801155A8` | The split interrupts object field setup. The second fragment continues with the saved object pointer and returns through the same frame. |
+| `x05_ChooseContactHelperHandleAnim` | `func_80115608`, `func_801158DC` | The first entry only allocates the frame. The next saves registers into it, and the last completes a pending global store before reaching the return. |

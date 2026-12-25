@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* Move the vertical camera toward the target outside its tracking band. */
-void func_8011545C(Obj *obj) {
+void x06_CameraMoveY(Obj *obj) {
     typedef union {
         Fix32 fixed;
         float copy;
@@ -87,7 +87,7 @@ accelerate:
 }
 
 /* Rotate the view and set the camera translation from its position and offset. */
-void func_801155A4(u8 *obj) {
+void x06_CameraRotate(u8 *obj) {
     s32 *camera = (s32 *)&sp_ViewCam.h[8];
 
     *(s32 *)(obj + 8) = **(s32 **)(obj + 0x34) - (160 << 16);
@@ -112,23 +112,23 @@ void func_801155A4(u8 *obj) {
     sp_ViewCam.mat.t[2] += D_1F800068.z;
 }
 
-void func_80117654(s16 index, s16 x, s16 y);
+void x06_SpawnType56List(s16 index, s16 x, s16 y);
 
 /* Track the camera, spawn a group and update the task after a delay. */
-void func_80115708(Obj *obj) {
+void x06_TrackCamSpawnGroupUpdate(Obj *obj) {
     Obj *target = D_8009BCB4;
 
     switch (obj->substate) {
     case 0:
         obj->substate++;
-        func_8011545C(obj);
+        x06_CameraMoveY(obj);
         break;
     case 1:
         if (D_8009BCA2) {
             obj->substate++;
         }
     track:
-        func_8011545C(obj);
+        x06_CameraMoveY(obj);
         break;
     case 2:
         if (target->unk2C >= 176) {
@@ -144,7 +144,7 @@ void func_80115708(Obj *obj) {
         goto track;
     case 4:
         if (target->unk2C >= 193) {
-            func_80117654(5, 100, 70);
+            x06_SpawnType56List(5, 100, 70);
             Sound_PlayGetChannel(259);
             obj->substate++;
             D_8009BCA7 = 1;
@@ -178,11 +178,11 @@ void func_80115708(Obj *obj) {
     default:
         return;
     }
-    func_801155A4((u8 *)obj);
+    x06_CameraRotate((u8 *)obj);
 }
 
 /* Update the NPC and select dialogue by area and player position. */
-void func_8011590C(Obj *obj) {
+void x06_NpcUpdate(Obj *obj) {
     u8 state = obj->substate;
 
     switch (state) {
@@ -228,11 +228,11 @@ void func_8011590C(Obj *obj) {
 }
 
 /* Dispatch the object update by area. */
-void func_80115AB4(Obj *obj) {
+void x06_DispatchObjUpdateArea(Obj *obj) {
     if (g_Area != 0) {
-        func_8011590C(obj);
+        x06_NpcUpdate(obj);
     } else {
-        func_80115708(obj);
+        x06_TrackCamSpawnGroupUpdate(obj);
     }
 }
 
@@ -252,7 +252,7 @@ typedef struct {
 } X06ModelList;
 
 /* Append fixed model parts and a range from the variable part list in area zero. */
-void func_80115AF0(X06ModelList *out, u8 *file) {
+void x06_AppendFixedModelPartsRange(X06ModelList *out, u8 *file) {
     u8 count = *file;
     s32 *offsets = (s32 *)(file + 4);
     s16 i;
@@ -313,7 +313,7 @@ extern s16 D_8011E342[][9];
 extern s16 *D_8011E4BC[];
 
 /* Animate the six digits and the trailing display element, then release the slot. */
-void func_80115D0C(ScoreDisplay *o) {
+void x06_ScorePopupUpdate(ScoreDisplay *o) {
     s32 i;
     ScoreDigit *digit;
     s16 *motion;
@@ -405,7 +405,7 @@ void func_80115D0C(ScoreDisplay *o) {
 }
 
 /* Set up the visible digits in a free display slot. Probably: a score popup. */
-void func_801160A0(s32 value, s16 x, s16 y, s16 z, s16 mode) {
+void x06_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     ScoreDisplay *o;
     ScoreDigit *digit;
     s32 i, count;
@@ -499,7 +499,7 @@ extern void *D_80121D50[];
 extern void *D_8011E610[], *D_8011E624[];
 
 /* Place the player and camera at an animated offset from the parent. */
-void func_80116498(Obj *obj) {
+void x06_PlacePlayerCamAnimOffset(Obj *obj) {
     Obj *parent;
 
     switch (obj->state) {

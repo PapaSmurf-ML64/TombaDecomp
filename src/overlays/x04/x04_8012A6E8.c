@@ -12,7 +12,7 @@ extern u8 D_8009BCA3;
 extern volatile u32 D_1F8002D0;
 
 /* Select an event script from progress and execute one command per update. */
-void func_8012A6E8(Obj *obj) {
+void x04_SelectEventScriptProgExecute(Obj *obj) {
     X04Command *cmd;
     s16 pos[6];
 
@@ -382,7 +382,7 @@ void func_8012A6E8(Obj *obj) {
 }
 
 /* Initialize the sprite, update its animation, or release it. */
-void func_8012B208(Obj *obj) {
+void x04_InitSpriteUpdateAnimRelease(Obj *obj) {
     switch (obj->state) {
     case 0:
         /* Keep the two setup stores before the scratchpad texture load. */

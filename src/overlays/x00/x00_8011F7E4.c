@@ -35,7 +35,7 @@ typedef struct {
 }
 
 /* Blend three model pairs, overshoot the last, then restore the first model. */
-s32 func_8011F7E4(Obj *obj) {
+s32 x00_BlendThreeModelPairsOvershoot(Obj *obj) {
     u8 *header;
     u8 *target;
     u8 *source;
@@ -92,7 +92,7 @@ s32 func_8011F7E4(Obj *obj) {
 #undef SETUP_MODEL_PAIR
 
 /* Run event 0x33 for variant one and advance its parent after the delay. */
-void func_8011FA84(Obj *obj) {
+void x00_RunEvent33VariantOne(Obj *obj) {
     if (obj->variant == 1) {
         switch (obj->substate2) {
         case 0:
@@ -105,7 +105,7 @@ void func_8011FA84(Obj *obj) {
             }
             break;
         case 1:
-            if (func_8011F7E4(obj)) {
+            if (x00_BlendThreeModelPairsOvershoot(obj)) {
                 obj->timer = 120;
                 obj->substate2++;
             }
@@ -125,7 +125,7 @@ void func_8011FA84(Obj *obj) {
 }
 
 /* Move the player toward the object, then lift and settle them into place. */
-void func_8011FBE0(Obj *obj) {
+void x00_MovePlayerTowardObjLift(Obj *obj) {
     Obj *player;
     s16 dx;
 
@@ -239,7 +239,7 @@ void func_8011FBE0(Obj *obj) {
 }
 
 /* Move along the ground and transfer the position and angle to the player. */
-void func_8011FF1C(Obj *obj) {
+void x00_MoveGroundTransferPosAngle(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->substate2++;
@@ -268,7 +268,7 @@ void func_8011FF1C(Obj *obj) {
 }
 
 /* Initialize or update a linked model and its child transforms. */
-void func_80120054(Obj *obj) {
+void x00_InitUpdateLinkedModelChild(Obj *obj) {
     Obj *child;
     GteSVec angles;
     GteMatrix *matrix;
@@ -393,16 +393,16 @@ void func_80120054(Obj *obj) {
         if (!g_Area) break;
         switch (obj->substate) {
         case 0:
-            func_8011FA84(obj);
+            x00_RunEvent33VariantOne(obj);
             break;
         case 1:
-            func_8011FBE0(obj);
+            x00_MovePlayerTowardObjLift(obj);
             break;
         case 2:
             obj->unkA = 21;
             switch (obj->variant) {
             case 0:
-                func_8011FF1C(obj);
+                x00_MoveGroundTransferPosAngle(obj);
                 matrix = (GteMatrix *)obj->pad48;
                 Gte_CopyBaseCameraMatrix(matrix);
                 angles.x = obj->unk84;
@@ -495,21 +495,21 @@ typedef struct {
     Obj *parts[6];
 } X00PartController;
 
-Obj *func_80120DAC(u8 variant, s32 x, s32 y, s32 z);
-void func_80120E30(X00PartController *controller);
+Obj *x00_SpawnType44(u8 variant, s32 x, s32 y, s32 z);
+void x00_EnterState2OnSix(X00PartController *controller);
 
 /* Spawn five parts, trigger them together and wait before restarting. */
-void func_80120474(Obj *obj) {
+void x00_SpawnFivePartsTriggerTogether(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         if (obj->unk69 == 1) {
             X00PartController *controller = (X00PartController *)obj;
 
-            controller->parts[0] = func_80120DAC(5, 2680, -1240, 370);
-            controller->parts[1] = func_80120DAC(0, 2696, -1240, 370);
-            controller->parts[2] = func_80120DAC(0, 2712, -1240, 370);
-            controller->parts[3] = func_80120DAC(0, 2728, -1240, 370);
-            controller->parts[4] = func_80120DAC(0, 2744, -1240, 370);
+            controller->parts[0] = x00_SpawnType44(5, 2680, -1240, 370);
+            controller->parts[1] = x00_SpawnType44(0, 2696, -1240, 370);
+            controller->parts[2] = x00_SpawnType44(0, 2712, -1240, 370);
+            controller->parts[3] = x00_SpawnType44(0, 2728, -1240, 370);
+            controller->parts[4] = x00_SpawnType44(0, 2744, -1240, 370);
             controller->parts[5] = controller->parts[4];
             obj->unk22 = 120;
             obj->substate2++;
@@ -517,7 +517,7 @@ void func_80120474(Obj *obj) {
         break;
     case 1:
         if (--obj->unk22 == -1) {
-            func_80120E30((X00PartController *)obj);
+            x00_EnterState2OnSix((X00PartController *)obj);
             obj->unk22 = 30;
             obj->substate2++;
         }
@@ -531,7 +531,7 @@ void func_80120474(Obj *obj) {
 extern u8 D_801380B8[][8][12];
 
 /* Initialize or cycle the four vertex colors of each model primitive. */
-void func_801205CC(Obj *obj) {
+void x00_CycleVertexColors(Obj *obj) {
     s16 group;
     s16 index;
     u8 *data = ((X00Model *)obj)->source;
@@ -655,11 +655,11 @@ void func_801205CC(Obj *obj) {
 extern s8 D_80138238[], D_80138239[];
 
 /* Advance the rotation and spawn an offset sprite every eight updates. */
-void func_8012095C(Obj *obj) {
+void x00_AdvanceRotSpawnOffsetSprite(Obj *obj) {
     Obj *child;
     s32 index;
 
-    if (!(++obj->timer & 7)) func_801205CC(obj);
+    if (!(++obj->timer & 7)) x00_CycleVertexColors(obj);
     obj->unk88 = (obj->unk88 + 24) & 0xFFF;
     if (!(++obj->unk22 & 7)) {
         child = Actor_AllocType3();
@@ -679,7 +679,7 @@ void func_8012095C(Obj *obj) {
 extern u8 D_801380B0[];
 
 /* Delay the pair of offset effects, then blink before release. */
-void func_80120A6C(Obj *obj) {
+void x00_DelayPairOffsetEffectsBlink(Obj *obj) {
     switch (obj->substate) {
     case 0:
         obj->animSelect = 60;
@@ -713,7 +713,7 @@ void func_80120A6C(Obj *obj) {
 }
 
 /* Control the part sequence and keep the rotating child in the parent's state. */
-void func_80120BC0(Obj *obj) {
+void x00_CtrlPartSeqRotChild(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
@@ -739,7 +739,7 @@ void func_80120BC0(Obj *obj) {
     case 1:
         Obj_DispatchIfVisible(obj);
         if (obj->variant == 0) {
-            func_80120474(obj);
+            x00_SpawnFivePartsTriggerTogether(obj);
             switch (obj->substate) {
             case 0:
                 if (obj->unk69 == 1) obj->substate++;
@@ -752,20 +752,20 @@ void func_80120BC0(Obj *obj) {
                     Audio_InvalidateAndRestart(16, 0);
                     obj->state = 2;
                     obj->substate = 0;
-                    if (!obj->variant) func_80120E30((X00PartController *)obj);
+                    if (!obj->variant) x00_EnterState2OnSix((X00PartController *)obj);
                 }
                 break;
             }
             obj->unk69 = 0;
         } else {
-            func_8012095C(obj);
+            x00_AdvanceRotSpawnOffsetSprite(obj);
             obj->state = obj->parent->state;
         }
         break;
     case 2:
         Obj_DispatchIfVisible(obj);
-        if (obj->variant) func_8012095C(obj);
-        func_80120A6C(obj);
+        if (obj->variant) x00_AdvanceRotSpawnOffsetSprite(obj);
+        x00_DelayPairOffsetEffectsBlink(obj);
         break;
     case 3:
         Actor_FreeType4(obj);
@@ -774,7 +774,7 @@ void func_80120BC0(Obj *obj) {
 }
 
 /* Spawn a type 0x44 object at the supplied integer coordinates. */
-Obj *func_80120DAC(u8 variant, s32 x, s32 y, s32 z) {
+Obj *x00_SpawnType44(u8 variant, s32 x, s32 y, s32 z) {
     Obj *obj = Actor_AllocType3();
 
     if (obj != NULL) {
@@ -789,7 +789,7 @@ Obj *func_80120DAC(u8 variant, s32 x, s32 y, s32 z) {
 }
 
 /* Enter state 2 on the six objects referenced by the controller. */
-void func_80120E30(X00PartController *controller) {
+void x00_EnterState2OnSix(X00PartController *controller) {
     controller->parts[0]->state = 2;
     controller->parts[1]->state = 2;
     controller->parts[2]->state = 2;
@@ -799,7 +799,7 @@ void func_80120E30(X00PartController *controller) {
 }
 
 /* Spawn six parts along Z and trigger them when the contact changes. */
-void func_80120E78(Obj *obj) {
+void x00_SpawnSixPartsZTrigger(Obj *obj) {
     Obj *part;
     /* Keep the common byte value live across all six allocations. */
     u8 active;

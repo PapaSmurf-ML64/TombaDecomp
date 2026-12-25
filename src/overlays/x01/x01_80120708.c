@@ -8,7 +8,7 @@ void common_TurnToFacingAndCheckGrab(Obj *);
 void common_SlowAtFourRatesClamp(Obj *);
 
 /* Update the linked object and spawn type 1 subtype 5 at the end of the animation. */
-void func_80120708(Obj *obj) {
+void x01_SpawnType1(Obj *obj) {
     Obj *linked;
     Obj *child;
 
@@ -106,7 +106,7 @@ void func_80120708(Obj *obj) {
 }
 
 /* Select the falling animation and update vertical speed and rotation. */
-void func_80120AC8(Obj *obj) {
+void x01_SelectFallingAnimUpdateVert(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         D_8009B698[11] = obj->dirFlags;
@@ -197,7 +197,7 @@ void func_80120AC8(Obj *obj) {
 }
 
 /* Reset the current action when inactive and launch on a button press. */
-void func_80120D48(Obj *obj) {
+void x01_ResetActionInactiveLaunchOn(Obj *obj) {
     if (!D_8009B698[0] && !obj->unkC6) {
         common_SelectMoveAnim((u8 *)obj);
         obj->unk9D = 0;
@@ -229,7 +229,7 @@ void func_80120D48(Obj *obj) {
 }
 
 /* Start the effect, update movement and accept input after the animation resets. */
-void func_80120E90(Obj *obj) {
+void x01_StartEffectUpdateMoveAccept(Obj *obj) {
     Obj *linked;
 
     obj->unkAC = 0;
@@ -253,7 +253,7 @@ void func_80120E90(Obj *obj) {
         common_SlowAtFourRatesClamp(obj);
         common_MoveWithWindDrift(obj);
         common_ContactResponseOrFall(obj);
-        func_80120D48(obj);
+        x01_ResetActionInactiveLaunchOn(obj);
         if (!obj->unkB2) {
             obj->substate2 = 3;
         }
@@ -303,7 +303,7 @@ void func_80120E90(Obj *obj) {
 }
 
 /* Move vertically and enter action 22 on contact at either upper corner. */
-void func_801210A4(Obj *obj) {
+void x01_MoveEnterAction22On(Obj *obj) {
     s16 left, right, y, z;
 
     switch (obj->substate2) {
@@ -372,7 +372,7 @@ void func_801210A4(Obj *obj) {
 }
 
 /* Descend for 32 ticks, then check for ground until the object lands. */
-void func_8012137C(Obj *obj) {
+void x01_Descend32TicksCheckGround(Obj *obj) {
     s16 x;
 
     switch (obj->substate2) {
@@ -425,7 +425,7 @@ void func_8012137C(Obj *obj) {
 }
 
 /* Position the object at its rotated offset from the reference object. */
-void func_8012154C(Obj *obj) {
+void x01_PlaceAtRotatedOffset(Obj *obj) {
     s32 angle = ((u32)D_8009E454->rot + 0x400) & 0xFFF;
     s32 x = (rcos(angle) * (s16)obj->unkBA) >> 12;
     s32 sine = rsin(angle);
@@ -437,7 +437,7 @@ void func_8012154C(Obj *obj) {
 }
 
 /* On a button press, reset movement and release the linked objects. */
-void func_801215FC(Obj *obj) {
+void x01_OnBtnPressResetMove(Obj *obj) {
     Obj *child, *first;
 
     if (sp_PadPressed & D_1F8003C6) {

@@ -5,7 +5,7 @@ extern u8 D_8009C1BF, D_8009BCDE;
 extern volatile u8 D_8009BCDD;
 
 /* Load the area color and advance the fade in steps of eight. */
-void func_801187FC(Obj *obj) {
+void x02_AreaFade(Obj *obj) {
     switch (obj->state) {
     case 0: {
         u8 *color = D_8007F938[g_Stage] + g_Area * 4;
@@ -83,7 +83,7 @@ extern void Obj_SpawnVelMode0(s16, s16, s32);
 
 /* Spawn object 0x5F when the progress and event flags allow it. */
 #ifdef VERSION_JP
-void func_80118A60(Obj *obj) {
+void x02_SpawnType5FIfReady(Obj *obj) {
     SPos pos;
     s8 spawned = 0;
 
@@ -99,7 +99,7 @@ void func_80118A60(Obj *obj) {
     }
 }
 #else
-void func_80118A60(void) {
+void x02_SpawnType5FIfReady(void) {
     SPos pos;
 
     if ((u32)g_GameState.unk34 >= D_8009BCF4 && D_8009C133 && !D_8009C34C) {
@@ -113,7 +113,7 @@ void func_80118A60(void) {
 
 
 /* Lock player control for the progress event, then restore it after the timer. */
-void func_80118AD8(Obj *obj) {
+void x02_LockPlayerCtrlProgEvent(Obj *obj) {
     u8 unused[12]; /* Preserve the original stack frame. */
 
     switch (obj->substate2) {
@@ -162,12 +162,12 @@ void func_80118AD8(Obj *obj) {
 }
 
 /* Set the object's state to 3. */
-void func_80118C58(Obj *obj) {
+void x02_ObjClose(Obj *obj) {
     obj->state = 3;
 }
 
 /* Manage the progress object through spawning, updating, and removal. */
-void func_80118C64(Obj *obj) {
+void x02_ManageProgObjSpawnUpdate(Obj *obj) {
     switch (obj->state) {
     case 0:
         {
@@ -197,7 +197,7 @@ void func_80118C64(Obj *obj) {
         obj->state++;
         break;
     case 1:
-        func_80118AD8(obj);
+        x02_LockPlayerCtrlProgEvent(obj);
         break;
     case 2:
         obj->state = 3;
@@ -216,7 +216,7 @@ extern SpawnRecord D_8011BCAC[], D_8011BDC4[];
 extern X02SpriteRecord D_8011BC64[];
 
 /* Spawn three object groups and adjust their heights according to progress. */
-void func_80118D6C(Obj *parent) {
+void x02_SpawnThreeObjGroupsAdjust(Obj *parent) {
     SpawnRecord *entry;
     Obj *obj;
     X02SpriteRecord *sprite;

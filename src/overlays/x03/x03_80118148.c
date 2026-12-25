@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* Choose a path and start the sprite just left of the view. */
-void func_80118148(Obj *obj) {
+void x03_PathSelect(Obj *obj) {
     s16 *top = (s16 *)&D_1F800186;
 
     obj->x.w = (D_1F800176 - 16) * 65536;
@@ -42,7 +42,7 @@ void func_80118148(Obj *obj) {
 extern void *D_80138264[];
 
 /* Move a sprite along its chosen path and restart it when it leaves view. */
-void func_8011828C(Obj *obj) {
+void x03_PathMove(Obj *obj) {
     switch (obj->state) {
     case 0:
 #ifdef VERSION_JP
@@ -64,7 +64,7 @@ void func_8011828C(Obj *obj) {
         switch (obj->substate) {
         case 0:
             obj->substate++;
-            func_80118148(obj);
+            x03_PathSelect(obj);
             break;
         case 1:
             switch (obj->subtype) {
@@ -107,7 +107,7 @@ void func_8011828C(Obj *obj) {
 extern void *D_8013827C[];
 
 /* Initialize the subtype animation, update the sprite, or release it. */
-void func_8011845C(u8 *obj) {
+void x03_InitSubtypeAnimUpdateSprite(u8 *obj) {
     u8 state = obj[4];
     u8 index;
     u32 model;
@@ -141,7 +141,7 @@ typedef struct {
 extern s16 D_80134BEC[];
 
 /* Drift quickly across the view and restart from the left edge. */
-void func_80118514(Obj *obj) {
+void x03_DriftQuicklyViewRestartLeft(Obj *obj) {
     s32 offset;
 
     switch (obj->substate) {
@@ -207,7 +207,7 @@ void func_80118514(Obj *obj) {
 }
 
 /* Drift more slowly and choose the starting height according to area. */
-void func_80118720(Obj *obj) {
+void x03_DriftSlowlyChooseStartingHeight(Obj *obj) {
     s32 offset;
 
     switch (obj->substate) {
@@ -307,7 +307,7 @@ void func_80118720(Obj *obj) {
 extern void *D_80138290[];
 
 /* Set the palette and depth, then choose the drift pattern by area. */
-void func_80118A48(Obj *obj) {
+void x03_SetPalDepthChooseDrift(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
@@ -327,9 +327,9 @@ void func_80118A48(Obj *obj) {
         obj->inView = 1;
         ObjList3_Push(obj);
         if (g_Area != 3 && g_Area < 4) {
-            func_80118514(obj);
+            x03_DriftQuicklyViewRestartLeft(obj);
         } else {
-            func_80118720(obj);
+            x03_DriftSlowlyChooseStartingHeight(obj);
         }
         break;
     case 2:
@@ -343,7 +343,7 @@ void func_80118A48(Obj *obj) {
 extern void *D_8013828C[];
 
 /* Set up and update the sprite while its event flag allows it. */
-void func_80118B88(Obj *obj) {
+void x03_SetUpUpdateSpriteEvent(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -380,7 +380,7 @@ void func_80118B88(Obj *obj) {
 extern void *D_80138238[];
 
 /* Animate the sprite or pulse its scale and height on independent timers. */
-void func_80118C7C(Obj *obj) {
+void x03_AnimSpritePulseScaleHeight(Obj *obj) {
     switch (obj->state) {
     case 0:
 #ifdef VERSION_JP
@@ -484,7 +484,7 @@ void func_80118C7C(Obj *obj) {
 }
 
 /* Reset motion and record the object’s position relative to its parent. */
-void func_80118F9C(Obj *obj) {
+void x03_ResetMotionRecordObjsPos(Obj *obj) {
     u8 unused[0x48]; /* Preserve the original stack frame. */
     Obj *parent = obj->parent;
 
@@ -517,7 +517,7 @@ extern s16 D_80134CC4[], D_80134BFC[];
 extern s16 D_80134C7C[][4], D_80134C84[][4], D_80134C8C[][4];
 
 /* Initialize each link's rotation tables, offsets and end bounds. */
-void func_80119038(Obj *obj) {
+void x03_InitLinksRotTblsOffsets(Obj *obj) {
     u8 unused[0x48]; /* Preserve the original matrix workspace. */
     Obj *link;
     Obj *prev;
@@ -570,7 +570,7 @@ void func_80119038(Obj *obj) {
 void *ApplyMatrixLV(void *matrix, void *in, void *out);
 
 /* Rotate a link about its parent and add a smaller oscillation at the end. */
-void func_80119158(Obj *obj) {
+void x03_RotLinkParentAddSmaller(Obj *obj) {
     s32 in[4], out[4];
     s16 rotation[4];
     s32 matrix[8];
@@ -621,7 +621,7 @@ extern s16 D_80134D1C[], D_80134D3C[], D_80134D70[], D_80134D90[];
 extern s16 D_80134C94[][3], D_80134C96[][3], D_80134C98[][3];
 
 /* Pick a motion from the last link's contacts and rotate the chain from the root. */
-void func_801192E0(Obj *obj) {
+void x03_PickMotionLastLinksContacts(Obj *obj) {
     s32 in[4], out[4];
     s16 rotation[4];
     s32 matrix[8];
@@ -760,7 +760,7 @@ void func_801192E0(Obj *obj) {
 
 /* Choose the chain initializer and update by area, then release on state three.
  * Separate area 2 from the default to preserve the comparison order. */
-void func_80119894(Obj *obj) {
+void x03_ChooseChainInitUpdateArea(Obj *obj) {
     switch (obj->state) {
     case 0:
 #ifndef VERSION_JP
@@ -793,10 +793,10 @@ void func_80119894(Obj *obj) {
             }
             break;
         case 2:
-            func_80119038(obj);
+            x03_InitLinksRotTblsOffsets(obj);
             break;
         default:
-            func_80119038(obj);
+            x03_InitLinksRotTblsOffsets(obj);
             break;
         }
         obj->state++;
@@ -805,16 +805,16 @@ void func_80119894(Obj *obj) {
         switch (g_Area) {
         case 0:
         case 1:
-            func_80119158(obj);
+            x03_RotLinkParentAddSmaller(obj);
             break;
         case 2:
-            func_801192E0(obj);
+            x03_PickMotionLastLinksContacts(obj);
             break;
         default:
 #ifdef VERSION_JP
             Obj_DispatchIfVisibleX(obj, 64);
 #else
-            func_801192E0(obj);
+            x03_PickMotionLastLinksContacts(obj);
 #endif
             break;
         }
@@ -829,7 +829,7 @@ void func_80119894(Obj *obj) {
 }
 
 /* Signal the nearby player state and slide left and back around the event. */
-s32 func_80119A14(Obj *obj) {
+s32 x03_SignalPlayerStateSlideLeft(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         if ((u16)(obj->xRef->h.i - sp_CameraX + 32) <= 64 &&
@@ -881,7 +881,7 @@ s32 func_80119A14(Obj *obj) {
 extern u8 D_8009C135, D_800A5443;
 
 /* Coordinate paired objects and pause the player during timed events. */
-void func_80119BC4(Obj *obj) {
+void x03_CoordPairedObjsPausePlayer(Obj *obj) {
     s32 state;
 
     switch (obj->state) {
@@ -895,7 +895,7 @@ void func_80119BC4(Obj *obj) {
         Obj_DispatchIfVisible(obj);
         switch (obj->subtype) {
         case 0:
-            state = func_80119A14(obj);
+            state = x03_SignalPlayerStateSlideLeft(obj);
             if (state == 1) {
                 if (D_800A5443 == 1) {
 #ifdef VERSION_JP
@@ -979,7 +979,7 @@ void func_80119BC4(Obj *obj) {
             }
             break;
         case 4:
-            state = func_80119A14(obj);
+            state = x03_SignalPlayerStateSlideLeft(obj);
 #ifdef VERSION_JP
             if (state) {
                 if (!(D_8009C62B & 2)) {
@@ -1031,7 +1031,7 @@ void func_80119BC4(Obj *obj) {
             }
             break;
         case 8:
-            state = func_80119A14(obj);
+            state = x03_SignalPlayerStateSlideLeft(obj);
 #ifdef VERSION_JP
             if (D_8009C441) {
                 if (state == 2) {
@@ -1156,7 +1156,7 @@ void func_80119BC4(Obj *obj) {
 }
 
 /* Rock on contact, then spin and drop out of view after four cycles. */
-void func_8011A124(Obj *obj) {
+void x03_RockOnContactSpinDrop(Obj *obj) {
     switch (obj->substate) {
     case 0:
         obj->substate++;
@@ -1213,7 +1213,7 @@ void func_8011A124(Obj *obj) {
 extern u8 D_80134DBC[][3];
 
 /* Set bounds from the subtype table and clear the hit flag after each update. */
-void func_8011A318(Obj *obj) {
+void x03_SetBoundsSubtypeTblClear(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
@@ -1223,7 +1223,7 @@ void func_8011A318(Obj *obj) {
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
-        func_8011A124(obj);
+        x03_RockOnContactSpinDrop(obj);
         obj->unk69 = 0;
         break;
     case 2:
@@ -1235,7 +1235,7 @@ void func_8011A318(Obj *obj) {
 }
 
 /* Trigger a diminishing rotation on contact and reset after the final swing. */
-void func_8011A408(Obj *obj) {
+void x03_TriggerDampRotOnContact(Obj *obj) {
     switch (obj->substate) {
     case 0:
         obj->substate++;
@@ -1287,7 +1287,7 @@ void func_8011A408(Obj *obj) {
 }
 
 /* Set the bounds and update the swing before clearing the contact flag. */
-void func_8011A5C0(Obj *obj) {
+void x03_SetBoundsUpdateSwingClearing(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
@@ -1299,7 +1299,7 @@ void func_8011A5C0(Obj *obj) {
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
-        func_8011A408(obj);
+        x03_TriggerDampRotOnContact(obj);
         obj->onFlaggedCell = 0;
         break;
     case 2:
@@ -1311,7 +1311,7 @@ void func_8011A5C0(Obj *obj) {
 }
 
 /* Pull the player toward the object with increasing speed until within 16 units. */
-s32 func_8011A674(Obj *obj) {
+s32 x03_PullPlayerTowardObjIncreasing(Obj *obj) {
     s32 dx = sp_CameraX - obj->xRef->h.i;
     s32 dy = D_1F80016E - obj->y.h.i;
     s32 angle;
@@ -1332,7 +1332,7 @@ s32 func_8011A674(Obj *obj) {
 }
 
 /* Check player eligibility, depth, approach angle and distance. */
-s32 func_8011A7B0(Obj *obj) {
+s32 x03_CheckPlayerEligibilityDepthApproach(Obj *obj) {
     s32 dx;
     s32 dy;
     s32 angle;
@@ -1361,7 +1361,7 @@ s32 func_8011A7B0(Obj *obj) {
 extern u8 D_80134DC8[];
 
 /* Turn toward the chosen angle in steps of at most two, respecting both limits. */
-s32 func_8011A8D8(Obj *obj, s32 mode, s32 angle) {
+s32 x03_TurnTowardAngleInSteps(Obj *obj, s32 mode, s32 angle) {
     s32 target;
     u8 delta;
     u8 threshold;
@@ -1416,7 +1416,7 @@ done:
 extern void *D_80138C18[];
 
 /* Idle and face the player until the player enters range. */
-void func_8011AA44(Obj *obj) {
+void x03_IdleFacePlayerEntersRange(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->unkA7 = 0;
@@ -1427,7 +1427,7 @@ void func_8011AA44(Obj *obj) {
         Anim_ReloadCountdown(obj);
         break;
     case 1:
-        func_8011A8D8(obj, 1, 0);
+        x03_TurnTowardAngleInSteps(obj, 1, 0);
         {
             u32 inRange;
             {
@@ -1481,7 +1481,7 @@ void func_8011AA44(Obj *obj) {
 }
 
 /* Track the player, start pulling on contact or return to idle out of range. */
-void func_8011ABC0(Obj *obj) {
+void x03_TrackPlayerStartPullingOn(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->substate2++;
@@ -1502,8 +1502,8 @@ void func_8011ABC0(Obj *obj) {
             sample >>= 6;
             obj->unkA6 = sample;
         }
-        func_8011A8D8(obj, 0, 0);
-        if (func_8011A7B0(obj)) {
+        x03_TurnTowardAngleInSteps(obj, 0, 0);
+        if (x03_CheckPlayerEligibilityDepthApproach(obj)) {
             obj->unkA = 2;
             obj->velX = 128;
             D_800A539C = 1;
@@ -1556,11 +1556,11 @@ void func_8011ABC0(Obj *obj) {
 extern void *D_80138C20[];
 
 /* Pull the player in, then move forward and reverse to the stored position. */
-void func_8011AD84(Obj *obj) {
+void x03_PullPlayerInMoveForward(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        func_8011A8D8(obj, 0, 0);
-        if (func_8011A674(obj)) {
+        x03_TurnTowardAngleInSteps(obj, 0, 0);
+        if (x03_PullPlayerTowardObjIncreasing(obj)) {
             obj->substate2++;
             g_Player.active = 5;
             D_800A539C = 5;

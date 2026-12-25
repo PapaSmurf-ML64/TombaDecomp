@@ -69,7 +69,7 @@ static void x03_jp_warp_80128ADC(Obj *obj, s32 a1) {
 #endif
 
 /* Move the player onto the actor and run the departure sequence. */
-void func_80129010(Obj *obj) {
+void x03_MovePlayerActorRunDeparture(Obj *obj) {
     /* Preserve the unused stack space in this event handler. */
 #ifdef VERSION_JP
     u8 unused[16];
@@ -421,7 +421,7 @@ void func_80129010(Obj *obj) {
 
 
 /* Initialize the object bounds and choose its animation from the progress flag. */
-void func_80129A28(Obj *obj) {
+void x03_InitObjBoundsChooseAnim(Obj *obj) {
     u8 flags, state, layer;
 
     obj->unk6C = D_80135108[obj->subtype].box[0];
@@ -452,12 +452,12 @@ void func_80129A28(Obj *obj) {
 extern u8 D_8009C36C, D_8009C3FC;
 
 /* Start the progress event and prepare the transition to stage 10. */
-void func_80129BE0(Obj *obj) {
+void x03_StartProgEventPrepareTrans(Obj *obj) {
     u8 step;
 
     switch (obj->state) {
     case 0:
-        func_80129A28(obj);
+        x03_InitObjBoundsChooseAnim(obj);
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
@@ -476,7 +476,7 @@ void func_80129BE0(Obj *obj) {
             }
             break;
         case 1:
-            func_80129010(obj);
+            x03_MovePlayerActorRunDeparture(obj);
             break;
         }
         break;
@@ -537,7 +537,7 @@ void func_80129BE0(Obj *obj) {
 
 #ifdef VERSION_JP
 /* Unused duplicate of the JP area warp helper emitted at the end of this TU. */
-void func_80129974(Obj *obj, s32 a1) {
+void x03_UnusedDuplicateJpAreaWarp(Obj *obj, s32 a1) {
     switch (obj->substate) {
     case 0:
         obj->substate++;

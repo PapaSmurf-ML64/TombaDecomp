@@ -21,11 +21,11 @@ extern u16 D_801351B8[];
         } \
     } while (0)
 #else
-s32 func_8012C9BC(Obj *obj);
+s32 x03_TestFacingProbeAheadHeight(Obj *obj);
 #endif
 
 /* Patrol between limits, turn on contact and alternate between attack choices. */
-void func_8012D124(Obj *obj) {
+void x03_Patrol(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->velX2 = obj->dirFlags << 2;
@@ -61,7 +61,7 @@ void func_8012D124(Obj *obj) {
                 }
             }
 #else
-            if (func_8012C9BC(obj)) {
+            if (x03_TestFacingProbeAheadHeight(obj)) {
                 goto turnAfterPause;
             }
 #endif
@@ -121,7 +121,7 @@ void func_8012D124(Obj *obj) {
                     }
                 }
 #else
-                if (func_8012C9BC(obj)) {
+                if (x03_TestFacingProbeAheadHeight(obj)) {
                     goto turnAfterWalk;
                 }
 #endif
@@ -199,7 +199,7 @@ void func_8012D124(Obj *obj) {
                 }
             }
 #else
-            if (func_8012C9BC(obj)) {
+            if (x03_TestFacingProbeAheadHeight(obj)) {
                 goto turnAfterArc;
             }
 #endif
@@ -262,10 +262,10 @@ void func_8012D124(Obj *obj) {
     }
 }
 
-s32 func_8012C868(Obj *obj);
+s32 x03_TestVertProbesHorizMove(Obj *obj);
 
 /* Turn toward the player, then accelerate diagonally until blocked or timed out. */
-void func_8012D6C8(Obj *obj) {
+void x03_TurnTowardPlayerAccelDiagonally(Obj *obj) {
     s32 direction;
     s32 angle;
     s16 dx, dy;
@@ -346,7 +346,7 @@ void func_8012D6C8(Obj *obj) {
         dy = (obj->velX * g_SinTable[angle]) >> 12;
         obj->x.w += dx * 256;
         obj->y.w += dy * 256;
-        if (func_8012C868(obj)) {
+        if (x03_TestVertProbesHorizMove(obj)) {
             obj->timer = 0;
         }
         obj->velX += 32;
@@ -365,7 +365,7 @@ void func_8012D6C8(Obj *obj) {
 extern u8 D_801351C8[], D_801351D0[], D_801351E0[];
 
 /* Rotate toward a random heading and back, spawning children at two rates. */
-void func_8012DA00(Obj *obj) {
+void x03_RotTowardRandHeadingBack(Obj *obj) {
     s16 delta;
 
     switch (obj->substate2) {
@@ -500,7 +500,7 @@ void func_8012DA00(Obj *obj) {
 }
 
 /* Follow a jump arc, rise from the landing point and hover before resuming. */
-void func_8012DE7C(Obj *obj) {
+void x03_FollowJumpArcRiseLanding(Obj *obj) {
     /* Keep the phase in v1 so it is incremented before the facing is reversed. */
     register u8 phase asm("v1");
     u16 facing;
@@ -626,7 +626,7 @@ void func_8012DE7C(Obj *obj) {
 }
 
 /* Reverse vertical motion, then hover while tracking the player's facing. */
-void func_8012E28C(Obj *obj) {
+void x03_RevVertMotionHoverTracking(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->unk9C = 0;
@@ -679,7 +679,7 @@ void func_8012E28C(Obj *obj) {
             }
         }
 #else
-        func_8012C9BC(obj);
+        x03_TestFacingProbeAheadHeight(obj);
 #endif
         break;
     case 4:
@@ -703,7 +703,7 @@ void func_8012E28C(Obj *obj) {
             }
         }
 #else
-        func_8012C9BC(obj);
+        x03_TestFacingProbeAheadHeight(obj);
 #endif
         break;
     case 5:
@@ -722,7 +722,7 @@ void func_8012E28C(Obj *obj) {
             }
         }
 #else
-        func_8012C9BC(obj);
+        x03_TestFacingProbeAheadHeight(obj);
 #endif
         break;
     case 6:
@@ -740,7 +740,7 @@ void func_8012E28C(Obj *obj) {
 #undef ANIMATION
 
 /* Start the falling animation and update the player mode on the second step. */
-void func_8012E584(Obj *obj) {
+void x03_StartFallingAnimUpdatePlayer(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         Event_SetFlagAndSpawnMarker(1, 6);
@@ -784,7 +784,7 @@ void func_8012E584(Obj *obj) {
 }
 
 /* Start the subtype animation, then accelerate and spin by facing direction. */
-void func_8012E700(Obj *obj) {
+void x03_StartSubtypeAnimAccelSpin(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->active = 2;
@@ -821,10 +821,10 @@ void func_8012E700(Obj *obj) {
     }
 }
 
-void func_8012CA90(Obj *);
-void func_8012CC64(Obj *);
-void func_8012CDB8(Obj *);
-void func_8012CFFC(Obj *);
+void x03_StartRandDelayNearCam(Obj *);
+void x03_RunTimedAnimSelectNext(Obj *);
+void x03_PatrolVertOscSpawnEffect(Obj *);
+void x03_StartTimedAnimOscAdvance(Obj *);
 
 typedef struct {
     s16 delay;
@@ -834,7 +834,7 @@ typedef struct {
 } PatrolHome;
 
 /* Dispatch both patrol variants and restore the spawn position after a delay. */
-void func_8012E874(Obj *obj) {
+void x03_DispatchPatrolVariantsRestoreSpawn(Obj *obj) {
     s32 model;
     s32 phase;
     PatrolHome *home = (PatrolHome *)((u8 *)obj + 0xB4);
@@ -876,7 +876,7 @@ void func_8012E874(Obj *obj) {
             break;
         case 1:
             if (!D_8009BCAA) {
-                func_8012CA90(obj);
+                x03_StartRandDelayNearCam(obj);
             }
             break;
         }
@@ -892,26 +892,26 @@ void func_8012E874(Obj *obj) {
             case 0:
                 switch (obj->substate) {
                 case 0:
-                    func_8012CC64(obj);
+                    x03_RunTimedAnimSelectNext(obj);
                     break;
                 case 1:
-                    func_8012CDB8(obj);
+                    x03_PatrolVertOscSpawnEffect(obj);
                     break;
                 }
                 break;
             case 1:
                 switch (obj->substate) {
                 case 0:
-                    func_8012CFFC(obj);
+                    x03_StartTimedAnimOscAdvance(obj);
                     break;
                 case 1:
-                    func_8012D124(obj);
+                    x03_Patrol(obj);
                     break;
                 case 2:
-                    func_8012D6C8(obj);
+                    x03_TurnTowardPlayerAccelDiagonally(obj);
                     break;
                 case 3:
-                    func_8012DA00(obj);
+                    x03_RotTowardRandHeadingBack(obj);
                     break;
                 }
                 break;
@@ -953,7 +953,7 @@ void func_8012E874(Obj *obj) {
                 }
                 break;
             }
-            func_8012E584(obj);
+            x03_StartFallingAnimUpdatePlayer(obj);
             Obj_DispatchIfVisible(obj);
             break;
         case 1:
@@ -973,15 +973,15 @@ void func_8012E874(Obj *obj) {
             }
             break;
         jump:
-            func_8012DE7C(obj);
+            x03_FollowJumpArcRiseLanding(obj);
             Obj_DispatchIfVisible(obj);
             break;
         rise:
-            func_8012E28C(obj);
+            x03_RevVertMotionHoverTracking(obj);
             Obj_DispatchIfVisible(obj);
             break;
         spin:
-            func_8012E700(obj);
+            x03_StartSubtypeAnimAccelSpin(obj);
             if (!Obj_DispatchIfVisible(obj)) {
                 obj->state = 3;
             }
@@ -1017,7 +1017,7 @@ void func_8012E874(Obj *obj) {
 extern s8 D_801351F0[], D_80135200[];
 
 /* Move a sprite relative to its parent using angular offsets and a subtype speed. */
-void func_8012ECF0(Obj *obj) {
+void x03_MoveSpriteRelParentAngular(Obj *obj) {
     Obj *parent;
     s8 *offset;
     s32 x, y, dx, dy;
@@ -1082,7 +1082,7 @@ void func_8012ECF0(Obj *obj) {
 extern void *D_80139AB8[];
 
 /* Initialize the sprite, advance its animation, or release it. */
-void func_8012EF14(Obj *obj) {
+void x03_InitSpriteAdvanceAnimRelease(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {

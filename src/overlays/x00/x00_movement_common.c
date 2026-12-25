@@ -1137,16 +1137,16 @@ void common_SpawnType0AAtPlayer(s32 a0, s32 a1, s32 a2) {
     }
 }
 
-void func_8012E0A4(void);
-void func_80122E44(void);
+void x00_SetUpLinkedPartsSelect(void);
+void x04_SetUpLinkedPartChoose(void);
 void func_80120ECC(void);
 
 /* Probably: stage-dependent hook (stages 0 / 4 / 10). */
 void common_StageHook0_4_10(void) {
     if (g_GameState.stage == 0) {
-        func_8012E0A4();
+        x00_SetUpLinkedPartsSelect();
     } else if (g_GameState.stage == 4) {
-        func_80122E44();
+        x04_SetUpLinkedPartChoose();
     } else if (g_GameState.stage == 10) {
         func_80120ECC();
     }
@@ -2444,13 +2444,13 @@ void common_InitSubtypeBoundsDispatch(Obj *o) {
     }
 }
 
-void func_801376D4(void);
+void x01_DispatchSpriteMoveCountCompleted(void);
 void func_80123038(void);
 
 /* Probably: area-dependent dispatch (g_GameState.unk28 == 1). */
 void common_Stage1DispatchHook(void) {
     if (g_GameState.stage == 1) {
-        func_801376D4();
+        x01_DispatchSpriteMoveCountCompleted();
     } else {
         func_80123038();
     }
@@ -2484,14 +2484,14 @@ void common_SpawnType1FCounted(a0, id, x, y, z) s32 a0; u8 id; s32 x; s32 y; s16
     }
 }
 
-void func_8012F400(void);
-void func_8012C75C(void);
+void x03_SetBoundsPalAnimRunning(void);
+void x04_SetUpOneFourAppearances(void);
 
 /* Probably: area-dependent dispatch (g_GameState.unk28 == 3). */
 void common_Stage3DispatchHook(void) {
     if (g_GameState.stage == 3) {
-        func_8012F400();
+        x03_SetBoundsPalAnimRunning();
     } else {
-        func_8012C75C();
+        x04_SetUpOneFourAppearances();
     }
 }

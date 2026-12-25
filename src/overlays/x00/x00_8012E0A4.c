@@ -9,15 +9,15 @@ typedef struct {
 extern void *D_8013A56C[];
 extern s16 D_8013854C[][4];
 
-void func_80122EA8(Fix32 *);
-void func_8012E4F8(Obj *);
-void func_8012E6C4(Obj *);
-void func_8012EE80(Obj *);
-void func_8012F1DC(Obj *);
-void func_8012F5E4(Obj *);
+void x00_SpawnTypeC(Fix32 *);
+void x00_UpdateSubtypeZeroObjPropagate(Obj *);
+void x00_UpdateSubtypeZeroObjTwo(Obj *);
+void x00_UpdateSubtypeZeroObjPropagate2(Obj *);
+void x00_UpdateSubtypeZeroObjPropagate3(Obj *);
+void x00_UpdateSubtypeZeroObjPropagate4(Obj *);
 
 /* Set up the linked parts and select a movement handler by proximity and contact. */
-void func_8012E0A4(Obj *obj) {
+void x00_SetUpLinkedPartsSelect(Obj *obj) {
     Fix32 pos[3];
     s16 *box;
 
@@ -34,7 +34,7 @@ void func_8012E0A4(Obj *obj) {
                     pos[0].h.i = obj->xRef->h.i;
                     pos[1].h.i = obj->y.h.i - 16;
                     pos[2].h.i = obj->xRef2->h.i;
-                    func_80122EA8(pos);
+                    x00_SpawnTypeC(pos);
                 }
                 obj->state = 3;
                 break;
@@ -113,11 +113,11 @@ void func_8012E0A4(Obj *obj) {
         }
 dispatch:
         switch (obj->substate) {
-        case 0: func_8012E4F8(obj); break;
-        case 1: func_8012E6C4(obj); break;
-        case 2: func_8012EE80(obj); break;
-        case 3: func_8012F1DC(obj); break;
-        case 4: func_8012F5E4(obj); break;
+        case 0: x00_UpdateSubtypeZeroObjPropagate(obj); break;
+        case 1: x00_UpdateSubtypeZeroObjTwo(obj); break;
+        case 2: x00_UpdateSubtypeZeroObjPropagate2(obj); break;
+        case 3: x00_UpdateSubtypeZeroObjPropagate3(obj); break;
+        case 4: x00_UpdateSubtypeZeroObjPropagate4(obj); break;
         }
         obj->onFlaggedCell = 0;
         obj->unk69 = 0;
@@ -131,26 +131,26 @@ dispatch:
     }
 }
 
-void func_8012E56C(Obj *);
-void func_8012E6B0(Obj *);
+void x00_SlowRevRotAccelIn(Obj *);
+void x00_CopyParentsLowRotByte(Obj *);
 
 /* Update the subtype-zero object and propagate its substate to both child parts. */
-void func_8012E4F8(Obj *obj) {
+void x00_UpdateSubtypeZeroObjPropagate(Obj *obj) {
     if (obj->subtype == 0) {
         s32 i;
         Obj *part;
 
-        func_8012E56C(obj);
+        x00_SlowRevRotAccelIn(obj);
         part = obj->child;
         for (i = 1; i < 3; i++, part = part->child) {
-            func_8012E6B0(part);
+            x00_CopyParentsLowRotByte(part);
             part->substate2 = obj->substate2;
         }
     }
 }
 
 /* Slow and reverse the rotation, then accelerate in the opposite direction. */
-void func_8012E56C(Obj *obj) {
+void x00_SlowRevRotAccelIn(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->velX = 128;
@@ -185,31 +185,31 @@ void func_8012E56C(Obj *obj) {
 }
 
 /* Copy the parent’s low rotation byte into the object. */
-void func_8012E6B0(Obj *obj) {
+void x00_CopyParentsLowRotByte(Obj *obj) {
     obj->rot = *(u8 *)&obj->parent->rot;
 }
 
-void func_8012E738(Obj *);
-void func_8012EBA8(Obj *);
-void func_8012ED24(Obj *);
+void x00_StretchJumpingSpriteBounceAgain(Obj *);
+void x00_FollowParentRotFirstPart(Obj *);
+void x00_RotSecondPartPlaySfx(Obj *);
 
 /* Update the subtype-zero object and its two distinct child parts. */
-void func_8012E6C4(Obj *obj) {
+void x00_UpdateSubtypeZeroObjTwo(Obj *obj) {
     if (obj->subtype == 0) {
         Obj *part;
 
-        func_8012E738(obj);
+        x00_StretchJumpingSpriteBounceAgain(obj);
         part = obj->child;
-        func_8012EBA8(part);
+        x00_FollowParentRotFirstPart(part);
         part->substate2 = obj->substate2;
         part = part->child;
-        func_8012ED24(part);
+        x00_RotSecondPartPlaySfx(part);
         part->substate2 = obj->substate2;
     }
 }
 
 /* Stretch the jumping sprite and bounce again when the player is in range. */
-void func_8012E738(Obj *obj) {
+void x00_StretchJumpingSpriteBounceAgain(Obj *obj) {
     X00Vertex *a = &VERTICES(obj)[0];
     X00Vertex *b = &VERTICES(obj)[1];
     X00Vertex *c = &VERTICES(obj)[2];
@@ -354,7 +354,7 @@ void func_8012E738(Obj *obj) {
 }
 
 /* Follow the parent, rotate the first part and expand its bounds at rest. */
-void func_8012EBA8(Obj *obj) {
+void x00_FollowParentRotFirstPart(Obj *obj) {
     obj->y.w = obj->parent->y.w;
     switch (obj->substate2) {
     case 0:
@@ -400,7 +400,7 @@ void func_8012EBA8(Obj *obj) {
 }
 
 /* Rotate the second part and play a sound when it returns to zero. */
-void func_8012ED24(Obj *obj) {
+void x00_RotSecondPartPlaySfx(Obj *obj) {
     obj->y.w = obj->parent->y.w;
     switch (obj->substate2) {
     case 0:
@@ -437,26 +437,26 @@ void func_8012ED24(Obj *obj) {
     }
 }
 
-void func_8012EEF4(Obj *);
-void func_8012F1C8(Obj *);
+void x00_RevSwingSmallerStepsOn(Obj *);
+void x00_CopyParentsLowRotByte2(Obj *);
 
 /* Update the subtype-zero object and propagate its substate to both child parts. */
-void func_8012EE80(Obj *obj) {
+void x00_UpdateSubtypeZeroObjPropagate2(Obj *obj) {
     if (obj->subtype == 0) {
         s32 i;
         Obj *part;
 
-        func_8012EEF4(obj);
+        x00_RevSwingSmallerStepsOn(obj);
         part = obj->child;
         for (i = 1; i < 3; i++, part = part->child) {
-            func_8012F1C8(part);
+            x00_CopyParentsLowRotByte2(part);
             part->substate2 = obj->substate2;
         }
     }
 }
 
 /* Reverse the swing with smaller steps on successive turns. */
-void func_8012EEF4(Obj *obj) {
+void x00_RevSwingSmallerStepsOn(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->rot = 0;
@@ -545,29 +545,29 @@ void func_8012EEF4(Obj *obj) {
 }
 
 /* Copy the parent’s low rotation byte into the object. */
-void func_8012F1C8(Obj *obj) {
+void x00_CopyParentsLowRotByte2(Obj *obj) {
     obj->rot = *(u8 *)&obj->parent->rot;
 }
 
-void func_8012F250(Obj *);
+void x00_SwingPlayerObjTogetherLowering(Obj *);
 
 /* Update the subtype-zero object and propagate its substate to both child parts. */
-void func_8012F1DC(Obj *obj) {
+void x00_UpdateSubtypeZeroObjPropagate3(Obj *obj) {
     if (obj->subtype == 0) {
         s32 i;
         Obj *part;
 
-        func_8012F250(obj);
+        x00_SwingPlayerObjTogetherLowering(obj);
         part = obj->child;
         for (i = 1; i < 3; i++, part = part->child) {
-            func_8012F250(part);
+            x00_SwingPlayerObjTogetherLowering(part);
             part->substate2 = obj->substate2;
         }
     }
 }
 
 /* Swing the player and object together before lowering the object to its start height. */
-void func_8012F250(Obj *obj) {
+void x00_SwingPlayerObjTogetherLowering(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         switch (obj->subtype) {
@@ -672,25 +672,25 @@ void func_8012F250(Obj *obj) {
     }
 }
 
-void func_8012F658(Obj *);
+void x00_SwingLinkedPartsLowerRot(Obj *);
 
 /* Update the subtype-zero object and propagate its substate to both child parts. */
-void func_8012F5E4(Obj *obj) {
+void x00_UpdateSubtypeZeroObjPropagate4(Obj *obj) {
     if (obj->subtype == 0) {
         s32 i;
         Obj *part;
 
-        func_8012F658(obj);
+        x00_SwingLinkedPartsLowerRot(obj);
         part = obj->child;
         for (i = 1; i < 3; i++, part = part->child) {
-            func_8012F658(part);
+            x00_SwingLinkedPartsLowerRot(part);
             part->substate2 = obj->substate2;
         }
     }
 }
 
 /* Swing the linked parts, lower them, then rotate the side parts and release. */
-void func_8012F658(Obj *obj) {
+void x00_SwingLinkedPartsLowerRot(Obj *obj) {
     Fix32 pos[3];
     u8 phase;
     void *anim;
@@ -783,7 +783,7 @@ void func_8012F658(Obj *obj) {
                 pos[0].h.i = obj->xRef->h.i;
                 pos[1].h.i = obj->y.h.i - 16;
                 pos[2].h.i = obj->xRef2->h.i;
-                func_80122EA8(pos);
+                x00_SpawnTypeC(pos);
             }
         }
         break;
@@ -806,7 +806,7 @@ void func_8012F658(Obj *obj) {
 }
 
 /* Clear a VRAM slot and upload the selected texture and palette. */
-void func_8012FA34(s16 index, s32 slot) {
+void x00_UploadTexture(s16 index, s32 slot) {
     TileRect rect;
 
     rect.x = 448 + slot * 32;
@@ -822,7 +822,7 @@ extern void *D_8013A078;
 extern u16 D_80138584[];
 
 /* Choose the next action when the animation timer expires. */
-void func_8012FAE4(Obj *obj) {
+void x00_ChooseNextActionAnimTimer(Obj *obj) {
     switch (obj->unk7) {
     case 0:
         *(volatile s16 *)&obj->timer = 112;
@@ -857,7 +857,7 @@ void func_8012FAE4(Obj *obj) {
 extern void *D_8013A090, *D_8013A094;
 
 /* Repeat animation six three times before choosing an action. */
-void func_8012FC1C(Obj *obj) {
+void x00_RepeatAnimSixThreeTimes(Obj *obj) {
     switch (obj->unk7) {
     case 0:
         obj->timer = 138;
@@ -894,7 +894,7 @@ void func_8012FC1C(Obj *obj) {
 }
 
 /* Repeat animation seven with an optional sound at each restart. */
-void func_8012FD7C(Obj *obj) {
+void x00_RepeatAnimSevenSfxRestart(Obj *obj) {
     switch (obj->unk7) {
     case 0:
         obj->timer = 138;
@@ -944,7 +944,7 @@ typedef struct { Fix32 x, y, z; } X00Position;
 #define AUDIBLE(obj) (*(u16 *)&(obj)->padC8[2])
 
 /* Patrol, check for the player and fly back to the starting position. */
-void func_8012FEF4(Obj *obj) {
+void x00_PatrolEnemy(Obj *obj) {
     SVec2 from, to;
     s16 dx, step;
     s16 *limits;
@@ -1234,7 +1234,7 @@ animate:
 extern void *D_8013A0AC;
 
 /* Repeat animation thirteen and choose the next action based on player distance. */
-void func_80130B28(Obj *obj) {
+void x00_RepeatAnimThirteenChooseNext(Obj *obj) {
     switch (obj->unk7) {
     case 0:
         obj->timer = 168;
@@ -1286,7 +1286,7 @@ extern void *D_8013A0B8, *D_8013A0C0, *D_8013A0C4;
 extern u16 D_801385C4[];
 
 /* Dive toward the player, carry them after contact, then release and rise. */
-void func_80130D14(Obj *obj) {
+void x00_DiveTowardPlayerCarryContact(Obj *obj) {
     SVec2 from, to;
     s16 *limits;
     Obj *player;
@@ -1468,7 +1468,7 @@ void func_80130D14(Obj *obj) {
 extern void *D_8013A088, *D_8013A08C;
 
 /* Initialize the bounds or reset the animation for the current action. */
-void func_801313EC(Obj *obj) {
+void x00_InitBoundsResetAnimAction(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->unk6C = 20;
@@ -1499,7 +1499,7 @@ void func_801313EC(Obj *obj) {
 extern void *D_8013A084;
 
 /* Dispatch flight and hit reactions, alternating texture buffers on each new frame. */
-void func_801314B8(Obj *obj) {
+void x00_DispatchFlightHitReactsAlt(Obj *obj) {
     s16 step;
 
     switch (obj->state) {
@@ -1546,15 +1546,15 @@ void func_801314B8(Obj *obj) {
             switch (obj->substate) {
             case 0:
                 switch (obj->substate2) {
-                case 0: func_8012FAE4(obj); break;
-                case 1: func_8012FC1C(obj); break;
-                case 2: func_8012FD7C(obj); break;
-                case 3: func_8012FEF4(obj); break;
-                case 4: func_80130B28(obj); break;
+                case 0: x00_ChooseNextActionAnimTimer(obj); break;
+                case 1: x00_RepeatAnimSixThreeTimes(obj); break;
+                case 2: x00_RepeatAnimSevenSfxRestart(obj); break;
+                case 3: x00_PatrolEnemy(obj); break;
+                case 4: x00_RepeatAnimThirteenChooseNext(obj); break;
                 }
                 break;
             case 1:
-                func_80130D14(obj);
+                x00_DiveTowardPlayerCarryContact(obj);
                 break;
             }
         } else if (!obj->pad9F[0]) {
@@ -1635,7 +1635,7 @@ void func_801314B8(Obj *obj) {
             }
             break;
         case 1:
-            func_801313EC(obj);
+            x00_InitBoundsResetAnimAction(obj);
             if (Obj_DispatchIfVisible(obj)) {
                 Anim_Tick(obj);
                 *(u16 *)&obj->padC8[2] = 1;
@@ -1701,7 +1701,7 @@ extern void (*D_80138624[])(Obj *);
 extern X00Vertex D_80138630[][4];
 
 /* Initialize a four-vertex sprite and restore its shape after contact. */
-void func_80131BF8(Obj *obj) {
+void x00_InitFourVtxSpriteRestore(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->unk6C = 32;
@@ -1746,11 +1746,11 @@ void func_80131BF8(Obj *obj) {
 }
 
 /* Return immediately. */
-void func_80131EF4(void) {
+void x00_Nop(void) {
 }
 
 /* Shift the linked vertices on contact and restore them over time. */
-void func_80131EFC(Obj *obj) {
+void x00_ShiftLinkedVtxOnContact(Obj *obj) {
     /* Block-local links keep the timer calculation in its original register. */
     switch (obj->substate) {
     case 0:
@@ -1815,7 +1815,7 @@ void func_80131EFC(Obj *obj) {
 }
 
 /* Shift vertices like the linked part, omitting the child. */
-void func_80132114(Obj *obj) {
+void x00_ShiftVtxLikeLinkedPart(Obj *obj) {
     switch (obj->substate) {
     case 0:
         if (obj->unk69) {
@@ -1871,7 +1871,7 @@ void func_80132114(Obj *obj) {
 extern void *D_8013A4C4[], *D_8013A4C8, *D_8013A4D4;
 
 /* Face the player, wait or hop, and release past the area-zero boundary. */
-void func_801322C4(Obj *obj) {
+void x00_FacePlayerWaitHopRelease(Obj *obj) {
     s16 near;
     s16 x;
     s32 origin;

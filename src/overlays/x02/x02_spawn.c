@@ -1,6 +1,6 @@
 #include "common.h"
 
-void func_8011B814(Obj *obj);
+void x02_DispatchProgEventUpdatePlayer(Obj *obj);
 
 typedef struct {
     s16 offset[2][8][2];
@@ -9,7 +9,7 @@ typedef struct {
 extern X02SpawnOffsets D_80115344;
 
 /* Spawn a subtype-one object and offset its position using the frame counter. */
-void func_80119268(s32 group, s32 x, s32 y, s32 z) {
+void x02_SpawnType31(s32 group, s32 x, s32 y, s32 z) {
     X02SpawnOffsets table = D_80115344;
     Obj *obj = Actor_AllocType3();
     if (obj != NULL) {
@@ -29,7 +29,7 @@ void func_80119268(s32 group, s32 x, s32 y, s32 z) {
 }
 
 /* Select the substate from progress flags and reset its step. */
-void func_801193D0(Obj *obj) {
+void x02_SelectSubstateProgFlagsReset(Obj *obj) {
     if (D_8009C1A9 == 0xFF) {
         obj->substate = 3;
     } else if (D_8009C35F == 6) {
@@ -42,12 +42,12 @@ void func_801193D0(Obj *obj) {
     obj->substate2 = 0;
 }
 
-void func_8011703C(Obj *obj, s16 animation, s16 frame);
+void x02_ChangeStartingFrameRequestedAnim(Obj *obj, s16 animation, s16 frame);
 void Gfx_DrawScreenFade(s32);
 extern u8 D_800A5401, D_8009BCA4, D_8009C352, D_8009C17D, D_8009C123, D_8009C41A;
 
 /* Run the progress sequence with orbiting sprites and timed dialogue. */
-void func_8011943C(Obj *obj) {
+void x02_RunProgSeqOrbitSprites(Obj *obj) {
     SPos pos;
     Obj *speaker = g_ScriptObjSlots[0];
     Obj *actor = g_ScriptObjSlots[1];
@@ -328,7 +328,7 @@ void func_8011943C(Obj *obj) {
         }
         if (g_GameState.unk3D == 0) {
             D_8009BCA4 = 1;
-            func_80115C78(sprite, 0, 0);
+            x02_SelectSubtypeAnimSetLayer(sprite, 0, 0);
             *(s16 *)&obj->unkA = 200;
             obj->substate2++;
         }
@@ -512,7 +512,7 @@ void func_8011943C(Obj *obj) {
         Gfx_DrawScreenFade(obj->unk8);
         if (obj->unk8 <= 0) {
             obj->unk8 = 120;
-            func_80115C78(sprite, 1, 0);
+            x02_SelectSubtypeAnimSetLayer(sprite, 1, 0);
             obj->substate2 = 8;
         }
         break;
@@ -522,7 +522,7 @@ void func_8011943C(Obj *obj) {
             pos = *(SPos *)&speaker->x;
             pos.y -= 80;
             speaker->parent = Text_CreateDefault(7, 3, &pos);
-            func_8011703C(speaker, 2, 0);
+            x02_ChangeStartingFrameRequestedAnim(speaker, 2, 0);
             obj->substate2++;
         }
         break;
@@ -530,7 +530,7 @@ void func_8011943C(Obj *obj) {
         Anim_Tick(speaker);
         if (speaker->parent->state == 2) {
             speaker->parent->state = 3;
-            func_8011703C(speaker, 1, 0);
+            x02_ChangeStartingFrameRequestedAnim(speaker, 1, 0);
             obj->unk8 = 64;
             obj->substate2++;
         }
@@ -590,16 +590,16 @@ void func_8011943C(Obj *obj) {
         if (--obj->unk8 <= 0) {
             pos = *(SPos *)&speaker->x;
             pos.y -= 80;
-            func_80115C78(sprite, 3, 0);
+            x02_SelectSubtypeAnimSetLayer(sprite, 3, 0);
             speaker->parent = Text_CreateDefault(7, 4, &pos);
-            func_8011703C(speaker, 2, 0);
+            x02_ChangeStartingFrameRequestedAnim(speaker, 2, 0);
             obj->substate2++;
         }
         break;
     case 18:
         if (speaker->parent->state == 2) {
             speaker->parent->state = 3;
-            func_8011703C(speaker, 1, 0);
+            x02_ChangeStartingFrameRequestedAnim(speaker, 1, 0);
             obj->unk8 = 8;
             obj->substate2++;
         }
@@ -608,7 +608,7 @@ void func_8011943C(Obj *obj) {
         Anim_Tick(speaker);
         speaker->xRef->h.i++;
         if (--obj->unk8 <= 0) {
-            func_8011703C(speaker, 0, 0);
+            x02_ChangeStartingFrameRequestedAnim(speaker, 0, 0);
             g_GameState.unk6 = 1;
             Audio_StartUncachedEntry(0x9D, 0, 0);
             obj->unk8 = 200;
@@ -620,7 +620,7 @@ void func_8011943C(Obj *obj) {
             pos = *(SPos *)&speaker->x;
             pos.y -= 80;
             speaker->parent = Text_CreateDefault(7, 5, &pos);
-            func_8011703C(speaker, 2, 0);
+            x02_ChangeStartingFrameRequestedAnim(speaker, 2, 0);
             obj->substate2++;
         }
         break;
@@ -628,23 +628,23 @@ void func_8011943C(Obj *obj) {
         Anim_Tick(obj);
         if (speaker->parent->state == 2) {
             speaker->parent->state = 3;
-            func_8011703C(speaker, 0, 0);
+            x02_ChangeStartingFrameRequestedAnim(speaker, 0, 0);
             if (D_8009C17D == 0xFF) {
                 /* This path passes the position without initializing it. */
                 speaker->parent = Text_CreateDefault(7, 6, &pos);
-                func_8011703C(speaker, 2, 0);
+                x02_ChangeStartingFrameRequestedAnim(speaker, 2, 0);
                 obj->substate2 = 25;
             } else if (D_8009C123) {
                 pos = *(SPos *)&speaker->x;
                 pos.y -= 80;
                 speaker->parent = Text_CreateDefault(7, 7, &pos);
-                func_8011703C(speaker, 2, 0);
+                x02_ChangeStartingFrameRequestedAnim(speaker, 2, 0);
                 obj->substate2 = 22;
             } else {
                 pos = *(SPos *)&speaker->x;
                 pos.y -= 80;
                 speaker->parent = Text_CreateDefault(7, 8, &pos);
-                func_8011703C(speaker, 2, 0);
+                x02_ChangeStartingFrameRequestedAnim(speaker, 2, 0);
                 obj->substate2 = 22;
             }
         }
@@ -652,10 +652,10 @@ void func_8011943C(Obj *obj) {
     case 22:
         if (speaker->parent->state == 2) {
             speaker->parent->state = 3;
-            func_8011703C(speaker, 0, 0);
+            x02_ChangeStartingFrameRequestedAnim(speaker, 0, 0);
             actor->depth = -8;
             actor->dirFlags = 1;
-            func_8011703C(actor, 3, 0);
+            x02_ChangeStartingFrameRequestedAnim(actor, 3, 0);
             obj->unk8 = actor->xRef->h.i - D_800A53D8[1];
             obj->substate2++;
         }
@@ -677,7 +677,7 @@ void func_8011943C(Obj *obj) {
             pos = *(SPos *)&speaker->x;
             pos.y -= 80;
             speaker->parent = Text_CreateDefault(7, 6, &pos);
-            func_8011703C(speaker, 2, 0);
+            x02_ChangeStartingFrameRequestedAnim(speaker, 2, 0);
             obj->substate2 = 25;
         }
         break;
@@ -709,7 +709,7 @@ void func_8011943C(Obj *obj) {
 }
 
 /* Sequence four messages, two actor jumps and the player's exit movement. */
-void func_8011B0D0(Obj *obj) {
+void x02_SeqFourMsgsTwoActor(Obj *obj) {
     SPos pos;
     Obj *speaker = g_ScriptObjSlots[0];
     Obj *actor = g_ScriptObjSlots[1];
@@ -734,14 +734,14 @@ void func_8011B0D0(Obj *obj) {
         pos = *(SPos *)&speaker->x;
         pos.y -= 80;
         speaker->parent = Text_CreateDefault(7, 9, &pos);
-        func_8011703C(speaker, 2, 0);
+        x02_ChangeStartingFrameRequestedAnim(speaker, 2, 0);
         obj->substate2++;
         break;
     case 2:
         Anim_Tick(speaker);
         if (speaker->parent->state == 2) {
             speaker->parent->state = 3;
-            func_8011703C(speaker, 1, 0);
+            x02_ChangeStartingFrameRequestedAnim(speaker, 1, 0);
             obj->unk8 = 60;
             obj->substate2++;
         }
@@ -754,7 +754,7 @@ void func_8011B0D0(Obj *obj) {
             actor->velX2 = (40 - actor->xRef->h.i) * 4;
             actor->velY2 = (-70 - actor->y.h.i) * 4;
             actor->velY = -512;
-            func_8011703C(actor, 4, 0);
+            x02_ChangeStartingFrameRequestedAnim(actor, 4, 0);
             obj->unk8 = 64;
             obj->substate2++;
         }
@@ -766,8 +766,8 @@ void func_8011B0D0(Obj *obj) {
         actor->velY += 16;
         if (--obj->unk8 <= 0) {
             actor->depth = 4;
-            func_8011703C(actor, 0, 0);
-            func_80115C78(second, 3, 0);
+            x02_ChangeStartingFrameRequestedAnim(actor, 0, 0);
+            x02_SelectSubtypeAnimSetLayer(second, 3, 0);
             /* Keep the timer ahead of the progress flag. */
 #ifdef VERSION_JP
             obj->unk8 = 60;
@@ -793,7 +793,7 @@ void func_8011B0D0(Obj *obj) {
             pos = *(SPos *)&speaker->x;
             pos.y -= 80;
             speaker->parent = Text_CreateDefault(7, 10, &pos);
-            func_8011703C(speaker, 2, 0);
+            x02_ChangeStartingFrameRequestedAnim(speaker, 2, 0);
             obj->substate2++;
         }
         break;
@@ -821,7 +821,7 @@ void func_8011B0D0(Obj *obj) {
         Anim_Tick(speaker);
         if (speaker->parent->state == 2) {
             speaker->parent->state = 3;
-            func_80115C78(first, 1, 0);
+            x02_SelectSubtypeAnimSetLayer(first, 1, 0);
             obj->unk8 = 120;
             obj->substate2 = 11;
         }
@@ -852,7 +852,7 @@ void func_8011B0D0(Obj *obj) {
             actor->velY2 = (-70 - actor->y.h.i) * 4;
             actor->velY = -512;
             actor->dirFlags = 0;
-            func_8011703C(actor, 4, 0);
+            x02_ChangeStartingFrameRequestedAnim(actor, 4, 0);
             obj->unk8 = 64;
             obj->substate2++;
         }
@@ -893,7 +893,7 @@ void func_8011B0D0(Obj *obj) {
 
 
 /* Dispatch the progress event or update the player flags inside its X range. */
-void func_8011B814(Obj *obj) {
+void x02_DispatchProgEventUpdatePlayer(Obj *obj) {
     switch (obj->substate) {
     case 0: {
         s32 next;
@@ -916,10 +916,10 @@ void func_8011B814(Obj *obj) {
         break;
     }
     case 1:
-        func_8011943C(obj);
+        x02_RunProgSeqOrbitSprites(obj);
         break;
     case 2:
-        func_8011B0D0(obj);
+        x02_SeqFourMsgsTwoActor(obj);
         break;
     case 3:
         if ((u32)((u16)D_800A53D8[1] - 146) < 32) {
@@ -934,19 +934,19 @@ void func_8011B814(Obj *obj) {
 }
 
 /* Set the object's state to 3. */
-void func_8011B944(Obj *obj) {
+void x02_ObjClose2(Obj *obj) {
     obj->state = 3;
 }
 
 /* Initialize, update, advance or release the object according to its state. */
-void func_8011B950(Obj *obj) {
+void x02_ObjLifecycle(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_80118D6C(obj);
+        x02_SpawnThreeObjGroupsAdjust(obj);
         obj->state++;
         break;
     case 1:
-        func_8011B814(obj);
+        x02_DispatchProgEventUpdatePlayer(obj);
         break;
     case 2:
         obj->state = 3;

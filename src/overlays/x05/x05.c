@@ -11,7 +11,7 @@ extern u8 D_8009C370;
 extern X05ObjectConfig D_80116A14[];
 
 /* Dispatch the area update and advance the sequence at the camera threshold. */
-void func_80115234(Obj *obj) {
+void x05_AreaUpdate(Obj *obj) {
     switch (obj->substate) {
     case 0:
         if (D_8009BCA2) {
@@ -34,7 +34,7 @@ void func_80115234(Obj *obj) {
 extern void *D_801193B8[];
 
 /* Set up a subtype animation, then update it relative to the camera. */
-void func_80115330(Obj *obj) {
+void x05_SetUpSubtypeAnimUpdate(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
@@ -89,7 +89,7 @@ void func_80115330(Obj *obj) {
 extern void *D_801197E0[];
 
 /* Initialize and animate the object when the progress counter reaches six. */
-void func_801154F8(Obj *obj) {
+void x05_InitAnimObjProgCounter(Obj *obj) {
     switch (obj->state) {
     case 0:
         if (D_8009C3E9 < 6) {
@@ -122,7 +122,7 @@ void func_801154F8(Obj *obj) {
 extern u8 D_8009C13A, D_8009C255;
 
 /* Choose a contact helper, then handle its animation and release the player. */
-void func_80115604(Obj *obj) {
+void x05_ChooseContactHelperHandleAnim(Obj *obj) {
     SPos pos;
     u16 facing;
     u16 flags;
@@ -244,7 +244,7 @@ set_facing:
 }
 
 /* Spawn the helper when triggered and restore the saved flags when it finishes. */
-void func_801159E0(Obj *obj) {
+void x05_SpawnHelperTriggerRestoreFlags(Obj *obj) {
     SPos pos;
 
     switch (obj->substate2) {
@@ -297,7 +297,7 @@ void func_801159E0(Obj *obj) {
 }
 
 /* Select the contact helper from the mode bit and progress flag. */
-void func_80115B40(Obj *obj) {
+void x05_SelectContactHelperModeBit(Obj *obj) {
     SPos pos;
 
     switch (obj->substate2) {
@@ -358,7 +358,7 @@ void func_80115B40(Obj *obj) {
 extern u8 D_8009C145;
 
 /* Select the contact helper from the mode bit and two progress values. */
-void func_80115CDC(Obj *obj) {
+void x05_SelectContactHelperModeBit2(Obj *obj) {
     SPos pos;
 
     switch (obj->substate2) {
@@ -419,7 +419,7 @@ void func_80115CDC(Obj *obj) {
 }
 
 /* Select a helper by the event flag and set the flag when the helper finishes. */
-void func_80115E94(Obj *obj) {
+void x05_SelectHelperEventFlagSet(Obj *obj) {
     SPos pos;
 
     switch (obj->substate2) {
@@ -484,7 +484,7 @@ void func_80115E94(Obj *obj) {
 extern u8 D_8009C17F;
 
 /* Start helper 0x62 and play the cue on completion if its flag is clear. */
-void func_80116048(Obj *obj) {
+void x05_StartHelper62PlayCue(Obj *obj) {
     SPos pos;
 
     switch (obj->substate2) {
@@ -540,16 +540,16 @@ void func_80116048(Obj *obj) {
 }
 
 /* Select the interaction handler from the spawn record's mode. */
-void func_801161C8(Obj *obj) {
+void x05_SelectInteractHandlerSpawnRecords(Obj *obj) {
     switch (obj->unkBA) {
     case 0:
-        func_80115604(obj);
+        x05_ChooseContactHelperHandleAnim(obj);
         break;
     case 1:
-        func_80115B40(obj);
+        x05_SelectContactHelperModeBit(obj);
         break;
     case 2:
-        func_80115CDC(obj);
+        x05_SelectContactHelperModeBit2(obj);
         break;
     case 3:
         {
@@ -605,16 +605,16 @@ void func_801161C8(Obj *obj) {
         }
         break;
     case 5:
-        func_80116048(obj);
+        x05_StartHelper62PlayCue(obj);
         break;
     case 6:
-        func_80115E94(obj);
+        x05_SelectHelperEventFlagSet(obj);
         break;
     }
 }
 
 /* Load the object's subtype configuration and start its selected animation. */
-void func_801163A0(Obj *obj) {
+void x05_LoadObjsSubtypeCfgStart(Obj *obj) {
     u8 state, flags;
 
     obj->unk6C = D_80116A14[obj->subtype].unk0;
@@ -635,16 +635,16 @@ void func_801163A0(Obj *obj) {
 }
 
 /* Initialize, animate, advance or remove the object according to its state. */
-void func_801164F4(Obj *obj) {
+void x05_ObjLifecycle(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
     case 0:
-        func_801163A0(obj);
+        x05_LoadObjsSubtypeCfgStart(obj);
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
-        func_801161C8(obj);
+        x05_SelectInteractHandlerSpawnRecords(obj);
         break;
     case 2:
         obj->state = state + 1;
@@ -659,7 +659,7 @@ extern SpawnRecord *D_80116E18[];
 extern u8 D_8009C146;
 
 /* Spawn the selected list and two additional contact objects. */
-void func_8011659C(Obj *obj) {
+void x05_SpawnListTwoContactObjs(Obj *obj) {
     SpawnRecord *list = D_80116E18[D_8009C255];
     s16 i = 0;
     SpawnRecord *entry = &list[i];
@@ -778,19 +778,19 @@ void func_8011659C(Obj *obj) {
 }
 
 /* Return immediately. */
-void func_80116968(void) {
+void x05_Nop(void) {
 }
 
 /* Set the object's state to 3. */
-void func_80116970(Obj *obj) {
+void x05_ObjClose(Obj *obj) {
     obj->state = 3;
 }
 
 /* Spawn the object's dependents, advance its state, or release it. */
-void func_8011697C(Obj *obj) {
+void x05_SpawnObjsDependentsAdvanceState(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_8011659C(obj);
+        x05_SpawnListTwoContactObjs(obj);
         obj->state++;
         break;
     case 1:

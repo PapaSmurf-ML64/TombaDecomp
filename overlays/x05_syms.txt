@@ -134,14 +134,14 @@ func_800EEDD0 = 0x800EEDD0; // type:label
 func_8012D3D8 = 0x8012D3D8; // type:func
 func_80134000 = 0x80134000; // type:func
 func_8013A4EC = 0x8013A4EC; // type:func
-func_80115234 = 0x80115234; // type:func size:0xFC
-func_801154F8 = 0x801154F8; // type:func size:0x10C
-func_80115604 = 0x80115604; // type:func size:0x3DC
-func_80115B40 = 0x80115B40; // type:func size:0x19C
-func_80115CDC = 0x80115CDC; // type:func size:0x1B8
-func_80116048 = 0x80116048; // type:func size:0x180
-func_8011659C = 0x8011659C; // type:func size:0x3CC
-func_80115214 = 0x80115214; // function_owner:func_80115604
+x05_AreaUpdate = 0x80115234; // type:func size:0xFC
+x05_InitAnimObjProgCounter = 0x801154F8; // type:func size:0x10C
+x05_ChooseContactHelperHandleAnim = 0x80115604; // type:func size:0x3DC
+x05_SelectContactHelperModeBit = 0x80115B40; // type:func size:0x19C
+x05_SelectContactHelperModeBit2 = 0x80115CDC; // type:func size:0x1B8
+x05_StartHelper62PlayCue = 0x80116048; // type:func size:0x180
+x05_SpawnListTwoContactObjs = 0x8011659C; // type:func size:0x3CC
+func_80115214 = 0x80115214; // function_owner:x05_ChooseContactHelperHandleAnim
 D_800E7764 = 0x800E7764; // size:0x168 force_not_migration:True
 
 // Named common functions
@@ -451,3 +451,14 @@ common_Stage1DispatchHook = 0x80113BE0; // type:func
 common_SpawnType1FWithParent = 0x80113C20; // type:func
 common_SpawnType1FCounted = 0x80113CB8; // type:func
 common_Stage3DispatchHook = 0x80113D58; // type:func
+
+// Named overlay functions
+x05_SetUpSubtypeAnimUpdate = 0x80115330; // type:func
+x05_SpawnHelperTriggerRestoreFlags = 0x801159E0; // type:func
+x05_SelectHelperEventFlagSet = 0x80115E94; // type:func
+x05_SelectInteractHandlerSpawnRecords = 0x801161C8; // type:func
+x05_LoadObjsSubtypeCfgStart = 0x801163A0; // type:func
+x05_ObjLifecycle = 0x801164F4; // type:func
+x05_Nop = 0x80116968; // type:func
+x05_ObjClose = 0x80116970; // type:func
+x05_SpawnObjsDependentsAdvanceState = 0x8011697C; // type:func

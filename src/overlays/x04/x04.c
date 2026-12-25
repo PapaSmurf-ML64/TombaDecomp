@@ -28,7 +28,7 @@ typedef struct {
 } X04Turn;
 
 /* Turn through 90 degrees and adjust the tilt as the turn progresses. */
-s32 func_80115AB4(X04Turn *ctx) {
+s32 x04_Turn90DegreesAdjustTilt(X04Turn *ctx) {
     s32 complete = 0;
 
     switch (ctx->step) {
@@ -94,7 +94,7 @@ s32 func_80115AB4(X04Turn *ctx) {
 void Obj_AssignAxisPointers(void);
 
 /* Wait for both updates, turn, then switch the active axis and restore the area. */
-void func_80115C84(X04Turn *ctx) {
+void x04_WaitUpdatesTurnSwitchAxis(X04Turn *ctx) {
     s32 ready;
 
     if (g_GameState.unk0) {
@@ -114,7 +114,7 @@ void func_80115C84(X04Turn *ctx) {
         D_8009C10A = 1;
         break;
     case 2:
-        if (func_80115AB4(ctx)) {
+        if (x04_Turn90DegreesAdjustTilt(ctx)) {
             ctx->state++;
 #ifdef VERSION_JP
             D_8009C10A = 0;
@@ -146,7 +146,7 @@ void func_80115C84(X04Turn *ctx) {
 extern u8 D_800A5442;
 
 /* Select entry 7 at the right boundary or entry 8 on input in the second range. */
-void func_80115E30(u8 *ctx) {
+void x04_SelectEntry7RightBound(u8 *ctx) {
     if (sp_CameraX >= 1744 && D_1F800172 == 360) {
         if (Event_TryStart(ctx, 1, 7)) {
             D_8009C618 = 0;
@@ -178,7 +178,7 @@ void func_80115E30(u8 *ctx) {
 }
 
 /* Select entry 0 at the left boundary or entry 2 on input in the exit range. */
-void func_80115F5C(u8 *ctx) {
+void x04_SelectEntry0LeftBound(u8 *ctx) {
     if (sp_CameraX < 120 && D_1F800172 == 1350) {
         if (Event_TryStart(ctx, 1, 0)) {
             D_8009C618 = 0;
@@ -220,7 +220,7 @@ void func_80115F5C(u8 *ctx) {
 extern u8 *D_8012F88C[];
 
 /* Handle area exits, turns and the vertical ride between the two levels. */
-void func_8011608C(Obj *obj) {
+void x04_AreaExits(Obj *obj) {
     Obj *player = &g_Player;
     s32 ready;
 
@@ -432,7 +432,7 @@ void func_8011608C(Obj *obj) {
                 g_Player.depth = -8;
             }
             if (!(D_8009C62B & 8) && D_8009C13D != 255) {
-                func_80115F5C((u8 *)obj);
+                x04_SelectEntry0LeftBound((u8 *)obj);
                 break;
             }
             if (sp_CameraX >= 1619 && D_1F800172 == 1260 && D_1F80016E >= -549) {
@@ -575,7 +575,7 @@ void func_8011608C(Obj *obj) {
                 g_Player.depth = -8;
             }
             if (!(D_8009C62B & 8) && D_8009C13D != 255) {
-                func_80115E30((u8 *)obj);
+                x04_SelectEntry7RightBound((u8 *)obj);
                 break;
             }
 #ifdef VERSION_JP
@@ -1093,8 +1093,8 @@ void func_8011608C(Obj *obj) {
 }
 
 /* Forward the object to the state dispatcher. */
-void func_80117A50(Obj *obj) {
-    func_8011608C(obj);
+void x04_ForwardObjStateDispatcher(Obj *obj) {
+    x04_AreaExits(obj);
 }
 
 #ifndef VERSION_JP
@@ -1105,7 +1105,7 @@ typedef struct {
 extern X04Point D_80132DE8[][4];
 
 /* Build the four corners of a view plane at the specified depth. */
-void func_80117A70(s16 distance, s32 plane) {
+void x04_ViewCorners(s16 distance, s32 plane) {
     /* Retain the second point slot for the original stack size. */
     X04Point p, unused[1];
     s32 z = distance + 544;
@@ -1163,7 +1163,7 @@ void func_80117A70(s16 distance, s32 plane) {
 }
 
 /* Test the depth and horizontal limits of the view with a 45-unit margin. */
-s32 func_80117C40(X04Point *point) {
+s32 x04_TestDepthHorizLimitsView(X04Point *point) {
     X04Point edge;
 
     if (point->z + 45 < D_80132DE8[0][0].z && point->z + 45 < D_80132DE8[0][1].z &&
@@ -1226,7 +1226,7 @@ typedef struct {
 } X04Visible;
 
 /* Append visible area entries in camera order, stopping at 88 pointers. */
-void func_80117F4C(X04Visible *out, u8 *base) {
+void x04_AppendVisible(X04Visible *out, u8 *base) {
 #ifdef VERSION_JP
     u32 *offsets = (u32 *)(base + 4);
     s16 x, z, i, j;
@@ -1452,8 +1452,8 @@ void func_80117F4C(X04Visible *out, u8 *base) {
         if (g_GameState.unk46A) {
             far = 540;
         }
-        func_80117A70(near, 0);
-        func_80117A70(far, 1);
+        x04_ViewCorners(near, 0);
+        x04_ViewCorners(far, 1);
         for (i = 0; i < count; i++) {
             if (out->count >= 88) {
                 break;
@@ -1514,7 +1514,7 @@ void func_80117F4C(X04Visible *out, u8 *base) {
             in.z = z;
             ApplyRotMatrix(&in, matrix.t);
             /* The corner test reads x and z from the rotated vector. */
-            if (func_80117C40((X04Point *)matrix.t)) {
+            if (x04_TestDepthHorizLimitsView((X04Point *)matrix.t)) {
                 out->items[out->count] = base + offsets[index];
                 out->count++;
             }
@@ -1526,12 +1526,12 @@ void func_80117F4C(X04Visible *out, u8 *base) {
 #endif
 }
 
-void func_8011877C(Obj *obj);
-void func_80118998(Obj *obj);
-void func_80118D54(Obj *obj);
+void x04_ShiftQuadsTexCoordsUpdates(Obj *obj);
+void x04_ScrollQuads(Obj *obj);
+void x04_ScrollPolys(Obj *obj);
 
 /* Draw visible models, update texture coordinates and request a final adjustment on exit. */
-void func_80118464(Obj *obj) {
+void x04_DrawModels(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -1559,7 +1559,7 @@ void func_80118464(Obj *obj) {
             }
             obj->inView = 1;
             ObjList7_Push(obj);
-            func_8011877C(obj);
+            x04_ShiftQuadsTexCoordsUpdates(obj);
             break;
         case 1:
             if (g_GameState.unk0) {
@@ -1575,7 +1575,7 @@ void func_80118464(Obj *obj) {
             }
             obj->inView = 1;
             ObjList7_Push(obj);
-            func_80118998(obj);
+            x04_ScrollQuads(obj);
             break;
         case 2:
             if (g_GameState.unk0) {
@@ -1585,7 +1585,7 @@ void func_80118464(Obj *obj) {
             }
             obj->inView = 1;
             ObjList7_Push(obj);
-            func_80118D54(obj);
+            x04_ScrollPolys(obj);
             break;
         }
         break;
@@ -1599,19 +1599,19 @@ void func_80118464(Obj *obj) {
         case 0:
             if (obj->unk22 & 1) {
                 obj->timer = 1;
-                func_8011877C(obj);
+                x04_ShiftQuadsTexCoordsUpdates(obj);
             }
             break;
         case 1:
             if (obj->unk22 & 3) {
                 obj->substate2 = 2;
-                func_80118998(obj);
+                x04_ScrollQuads(obj);
             }
             break;
         case 2:
             if (obj->unk22 & 3) {
                 obj->substate2 = 2;
-                func_80118D54(obj);
+                x04_ScrollPolys(obj);
             }
             break;
         default:
@@ -1626,7 +1626,7 @@ void func_80118464(Obj *obj) {
 }
 
 /* Shift each quad's texture coordinates every ten updates, stopping after the first U shift. */
-void func_8011877C(Obj *obj) {
+void x04_ShiftQuadsTexCoordsUpdates(Obj *obj) {
 #ifdef VERSION_JP
     u32 *p;
     u8 *data;
@@ -1812,7 +1812,7 @@ void func_8011877C(Obj *obj) {
 }
 
 /* Update two groups of textured quads, undoing the first group's offset in state 2. */
-void func_80118998(Obj *obj) {
+void x04_ScrollQuads(Obj *obj) {
 #ifdef VERSION_JP
     u32 *p;
     u8 *data;
@@ -2044,7 +2044,7 @@ void func_80118998(Obj *obj) {
 }
 
 /* Scroll the four polygon groups every five updates, then restore their U coordinates. */
-void func_80118D54(Obj *obj) {
+void x04_ScrollPolys(Obj *obj) {
 #ifdef VERSION_JP
     s16 a, b, c, d;
     u8 *data;
@@ -2432,7 +2432,7 @@ extern s16 D_8012FDDA[][9];
 extern s16 *D_8012FF54[];
 
 /* Animate the six digits and the trailing display element, then release the slot. */
-void func_80119404(ScoreDisplay *o) {
+void x04_ScorePopupUpdate(ScoreDisplay *o) {
     s32 i;
     ScoreDigit *digit;
     s16 *motion;
@@ -2524,7 +2524,7 @@ void func_80119404(ScoreDisplay *o) {
 }
 
 /* Set up the visible digits in a free display slot. Probably: a score popup. */
-void func_80119798(s32 value, s16 x, s16 y, s16 z, s16 mode) {
+void x04_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     ScoreDisplay *o;
     ScoreDigit *digit;
     s32 i, count;

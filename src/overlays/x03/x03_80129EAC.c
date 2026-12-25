@@ -7,7 +7,7 @@ extern u8 D_8009C130, D_8009C36B;
 #define NEXT_PHASE(obj) (*(u16 *)((u8 *)(obj) + 0xC2))
 
 /* Face the player, run the dialogue and jump sequence, then restore control. */
-void func_80129EAC(Obj *obj) {
+void x03_FacePlayerRunDialogJump(Obj *obj) {
     SPos pos;
     s32 progress;
     s32 ready;
@@ -198,7 +198,7 @@ void func_80129EAC(Obj *obj) {
 
 
 /* Initialize bounds and select the starting animation frame. */
-void func_8012A634(Obj *obj) {
+void x03_InitBoundsSelectStartingAnim(Obj *obj) {
     u8 flags, state, layer;
 
     obj->unk6C = D_80135114[obj->subtype].box[0];
@@ -223,10 +223,10 @@ void func_8012A634(Obj *obj) {
 }
 
 /* Start the interaction on contact or event 0x7D and animate the active sprite. */
-void func_8012A7A4(Obj *obj) {
+void x03_StartInteractOnContactEvent(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_8012A634(obj);
+        x03_InitBoundsSelectStartingAnim(obj);
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
@@ -246,7 +246,7 @@ void func_8012A7A4(Obj *obj) {
                 }
                 break;
             case 1:
-                func_80129EAC(obj);
+                x03_FacePlayerRunDialogJump(obj);
                 break;
             }
         }
@@ -266,7 +266,7 @@ void func_8012A7A4(Obj *obj) {
 extern u8 D_8009C1C5;
 
 /* Advance on contact or initialize the active substate when progress is complete. */
-void func_8012A92C(Obj *obj) {
+void x03_AdvanceOnContactInitSubstate(Obj *obj) {
     if (obj->onFlaggedCell) {
         obj->substate++;
     }
@@ -280,7 +280,7 @@ void func_8012A92C(Obj *obj) {
 }
 
 /* Check both progress flags. */
-s16 func_8012A98C(void) {
+s16 x03_CheckProgFlags(void) {
     if (D_8009C430 && D_8009C1C5 != 0xFF) {
         return 1;
     }
@@ -290,7 +290,7 @@ s16 func_8012A98C(void) {
 extern SBoxAttr D_80135120[];
 
 /* Handle interaction, dialogue, jumping and player release for trigger 40. */
-void func_8012A9BC(Obj *obj) {
+void x03_HandleInteractDialogJumpingPlayer(Obj *obj) {
     SPos pos;
     s32 progress;
     s32 ready;
@@ -466,7 +466,7 @@ void func_8012A9BC(Obj *obj) {
 #undef NEXT_PHASE
 
 /* Advance the trigger and run its active substate for index 40. */
-void func_8012B008(Obj *obj) {
+void x03_AdvanceTriggerRunSubstateIdx(Obj *obj) {
     if (obj->variant == 40) {
         switch (obj->substate) {
         case 0:
@@ -482,14 +482,14 @@ void func_8012B008(Obj *obj) {
             }
             break;
         case 1:
-            func_8012A9BC(obj);
+            x03_HandleInteractDialogJumpingPlayer(obj);
             break;
         }
     }
 }
 
 /* Set the trigger bounds and animation, then retire completed triggers. */
-void func_8012B0AC(Obj *obj) {
+void x03_SetTriggerBoundsAnimRetire(Obj *obj) {
     u8 flags, state, layer;
 
     obj->unk6C = D_80135120[obj->subtype].box[0];
@@ -520,10 +520,10 @@ void func_8012B0AC(Obj *obj) {
 }
 
 /* Initialize the trigger, dispatch its active update and release it. */
-void func_8012B22C(Obj *obj) {
+void x03_InitTriggerDispatchUpdateRelease(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_8012B0AC(obj);
+        x03_SetTriggerBoundsAnimRetire(obj);
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
@@ -542,7 +542,7 @@ void func_8012B22C(Obj *obj) {
                 }
                 break;
             case 1:
-                func_8012A9BC(obj);
+                x03_HandleInteractDialogJumpingPlayer(obj);
                 break;
             }
         }
@@ -558,7 +558,7 @@ void func_8012B22C(Obj *obj) {
 
 #ifdef VERSION_JP
 /* Unused duplicate of the JP area warp helper emitted at the end of this TU. */
-void func_8012AFF0(Obj *obj, s32 a1) {
+void x03_UnusedDuplicateJpAreaWarp2(Obj *obj, s32 a1) {
     switch (obj->substate) {
     case 0:
         obj->substate++;

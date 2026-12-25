@@ -3,7 +3,7 @@
 extern void *D_80138D70, *D_80138D74, *D_80138D78;
 
 /* Sequence three effects, award item 20 if missing, then release the player and move left. */
-void func_8012C330(Obj *obj) {
+void x03_SeqThreeEffectsAwardItem(Obj *obj) {
     SPos pos = *(SPos *)&obj->x;
 
     switch (obj->substate2) {
@@ -115,12 +115,12 @@ extern u8 D_8009C1B9;
 extern u8 D_8009C26B;
 extern void *volatile D_80138D7C;
 
-void func_8012BCCC(Obj *);
-void func_8012C110(Obj *);
-void func_8012BF60(Obj *);
+void x03_UseHalfwordOffsetsTimersVel(Obj *);
+void x03_AdvanceOnEventState3(Obj *);
+void x03_UseHalfwordFacingStoresState(Obj *);
 
 /* Initialize the actor and dispatch its current event phase. */
-void func_8012C5D0(Obj *obj) {
+void x03_InitActorDispatchEventPhase(Obj *obj) {
     /* Preserve initialization order across the scratchpad model read. */
     volatile Obj *init = obj;
     s32 model;
@@ -164,7 +164,7 @@ void func_8012C5D0(Obj *obj) {
         Obj_DispatchIfVisible(obj);
         switch (obj->substate) {
         case 0:
-            func_8012BCCC(obj);
+            x03_UseHalfwordOffsetsTimersVel(obj);
             break;
         case 1:
             {
@@ -206,13 +206,13 @@ void func_8012C5D0(Obj *obj) {
             }
             break;
         case 2:
-            func_8012C110(obj);
+            x03_AdvanceOnEventState3(obj);
             break;
         case 3:
-            func_8012C330(obj);
+            x03_SeqThreeEffectsAwardItem(obj);
             break;
         case 4:
-            func_8012BF60(obj);
+            x03_UseHalfwordFacingStoresState(obj);
             break;
         }
         break;
@@ -224,7 +224,7 @@ void func_8012C5D0(Obj *obj) {
 }
 
 /* Test the vertical probes and the horizontal movement limits. */
-s32 func_8012C868(Obj *obj) {
+s32 x03_TestVertProbesHorizMove(Obj *obj) {
     u32 hit;
 
     switch (obj->velX2 & 7) {
@@ -270,7 +270,7 @@ bounds:
 
 #ifndef VERSION_JP
 /* Test facing and probe ahead at the current height and four units above. */
-s32 func_8012C9BC(Obj *obj) {
+s32 x03_TestFacingProbeAheadHeight(Obj *obj) {
     u8 flags = obj->unk9D;
     s16 facing;
     s32 step;
@@ -302,7 +302,7 @@ s32 func_8012C9BC(Obj *obj) {
 extern u16 D_80135170[];
 
 /* Start a random delay near the camera, then select bounds and spawn an effect. */
-void func_8012CA90(Obj *obj) {
+void x03_StartRandDelayNearCam(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         if (((D_1F8001F8 + D_1F800198) & 3) == 0) {
@@ -365,7 +365,7 @@ extern void *D_80139ABC;
 extern u16 D_80135190[];
 
 /* Run the timed animation and select the next delay. */
-void func_8012CC64(Obj *obj) {
+void x03_RunTimedAnimSelectNext(Obj *obj) {
     u8 phase;
     s16 timer;
 
@@ -407,7 +407,7 @@ void func_8012CC64(Obj *obj) {
 }
 
 /* Patrol with vertical oscillation, then spawn an effect and reset the bounds. */
-void func_8012CDB8(Obj *obj) {
+void x03_PatrolVertOscSpawnEffect(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         if (obj->animSelect) {
@@ -449,7 +449,7 @@ void func_8012CDB8(Obj *obj) {
                 }
             }
 #else
-            if (func_8012C9BC(obj)) {
+            if (x03_TestFacingProbeAheadHeight(obj)) {
                 goto turnAfterDirection;
             }
 #endif
@@ -507,7 +507,7 @@ void func_8012CDB8(Obj *obj) {
 extern void *D_80139A50[];
 
 /* Start a timed animation, oscillate vertically and advance to the next phase. */
-void func_8012CFFC(Obj *obj) {
+void x03_StartTimedAnimOscAdvance(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         if (--obj->timer == -1) {

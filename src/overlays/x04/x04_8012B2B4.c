@@ -5,7 +5,7 @@ extern u8 D_8009C295;
 extern void *D_80134A54, *D_80134A5C, *D_80134A88, *D_80134A90;
 
 /* Select contact event 9 or 10. */
-void func_8012B2B4(Obj *obj) {
+void x04_SelectContactEvent910(Obj *obj) {
     switch (obj->substate2) {
     case 0:
 #ifndef VERSION_JP
@@ -77,7 +77,7 @@ void func_8012B2B4(Obj *obj) {
 extern void *D_80134ABC, *D_80134AC4, *D_80134AD8;
 
 /* Select event 11 or 12 and restore the corresponding animation when it ends. */
-void func_8012B458(Obj *obj) {
+void x04_SelectEvent1112Restore(Obj *obj) {
     switch (obj->substate2) {
     case 0:
 #ifndef VERSION_JP
@@ -164,7 +164,7 @@ void func_8012B458(Obj *obj) {
 }
 
 /* Select contact event 7 or 8. */
-void func_8012B680(Obj *obj) {
+void x04_SelectContactEvent78(Obj *obj) {
     switch (obj->substate2) {
     case 0:
 #ifndef VERSION_JP
@@ -234,7 +234,7 @@ void func_8012B680(Obj *obj) {
 }
 
 /* Select contact event 4 or 5. */
-void func_8012B824(Obj *obj) {
+void x04_SelectContactEvent45(Obj *obj) {
     switch (obj->substate2) {
     case 0:
 #ifndef VERSION_JP
@@ -304,7 +304,7 @@ void func_8012B824(Obj *obj) {
 }
 
 /* Run event 6 on contact and restore the player when the helper finishes. */
-void func_8012B9C8(Obj *obj) {
+void x04_RunEvent6OnContact(Obj *obj) {
     u8 substate = obj->substate2;
 
     switch (substate) {
@@ -353,7 +353,7 @@ void func_8012B9C8(Obj *obj) {
 }
 
 /* Run event 13 on contact and restore the player when the helper finishes. */
-void func_8012BB34(Obj *obj) {
+void x04_RunEvent13OnContact(Obj *obj) {
     u8 substate = obj->substate2;
 
     switch (substate) {
@@ -404,7 +404,7 @@ void func_8012BB34(Obj *obj) {
 extern u8 D_8009C1CA, D_8009C1CB, D_8009C3EE;
 
 /* Run the item 0x90 contact sequence, including the rise and exit jump. */
-void func_8012BCA0(Obj *obj) {
+void x04_RunItem90ContactSeq(Obj *obj) {
     /* Keep the two facing calculations in their original registers. */
     register u16 facing asm("v0");
     u8 step;
@@ -667,7 +667,7 @@ extern u8 D_8009C15D;
 extern void *D_80134AE4, *D_80134AE8, *D_80134AEC;
 
 /* Run contact event 2 or 3 and move the actor left during the second sequence. */
-void func_8012C448(Obj *obj) {
+void x04_RunContactEvent23(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         if (D_8009C15D) {
@@ -777,7 +777,7 @@ void func_8012C448(Obj *obj) {
 }
 
 /* Set up one of four appearances and dispatch the subtype's contact handler. */
-void func_8012C75C(Obj *obj) {
+void x04_SetUpOneFourAppearances(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
@@ -836,28 +836,28 @@ void func_8012C75C(Obj *obj) {
         Obj_DispatchIfVisible(obj);
         switch (obj->subtype) {
         case 0:
-            func_8012B2B4(obj);
+            x04_SelectContactEvent910(obj);
             break;
         case 1:
-            func_8012B458(obj);
+            x04_SelectEvent1112Restore(obj);
             break;
         case 2:
-            func_8012B680(obj);
+            x04_SelectContactEvent78(obj);
             break;
         case 3:
-            func_8012B824(obj);
+            x04_SelectContactEvent45(obj);
             break;
         case 4:
-            func_8012B9C8(obj);
+            x04_RunEvent6OnContact(obj);
             break;
         case 5:
-            func_8012BB34(obj);
+            x04_RunEvent13OnContact(obj);
             break;
         case 6:
-            func_8012BCA0(obj);
+            x04_RunItem90ContactSeq(obj);
             break;
         case 7:
-            func_8012C448(obj);
+            x04_RunContactEvent23(obj);
             break;
         }
         break;
@@ -872,7 +872,7 @@ void func_8012C75C(Obj *obj) {
 extern SpawnRecord *D_80130668;
 
 /* Spawn the list and close selected children based on progress flags. */
-void func_8012CA38(Obj *parent) {
+void x04_SpawnListCloseChildrenOn(Obj *parent) {
     SpawnRecord *list = D_80130668;
     SpawnRecord *entry;
     Obj *obj;
@@ -938,19 +938,19 @@ void func_8012CA38(Obj *parent) {
 }
 
 /* Return immediately. */
-void func_8012CC64(void) {
+void x04_Nop(void) {
 }
 
 /* Set the object state to 3. */
-void func_8012CC6C(Obj *obj) {
+void x04_ObjClose(Obj *obj) {
     obj->state = 3;
 }
 
 /* Initialize, advance, or release the object according to its state. */
-void func_8012CC78(Obj *obj) {
+void x04_InitAdvanceReleaseObjState(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_8012CA38(obj);
+        x04_SpawnListCloseChildrenOn(obj);
         obj->state++;
         break;
     case 1:
@@ -967,7 +967,7 @@ void func_8012CC78(Obj *obj) {
 extern SpawnRecord *D_801306A4;
 
 /* Spawn the list only when the progress byte equals one. */
-void func_8012CD10(Obj *obj) {
+void x04_SpawnListProgByteEquals(Obj *obj) {
     SpawnRecord *list;
     s16 i;
     SpawnRecord *entry;
@@ -1028,19 +1028,19 @@ void func_8012CD10(Obj *obj) {
 }
 
 /* Return immediately. */
-void func_8012CEF8(void) {
+void x04_Nop2(void) {
 }
 
 /* Set the object state to 3. */
-void func_8012CF00(Obj *obj) {
+void x04_ObjClose2(Obj *obj) {
     obj->state = 3;
 }
 
 /* Initialize, advance, or release the object according to its state. */
-void func_8012CF0C(Obj *obj) {
+void x04_InitAdvanceReleaseObjState2(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_8012CD10(obj);
+        x04_SpawnListProgByteEquals(obj);
         obj->state++;
         break;
     case 1:
@@ -1058,7 +1058,7 @@ extern u8 D_8009C333;
 extern SpawnRecord *D_801306E0;
 
 /* Spawn type 0x1A and 0x32 objects when the progress flags permit. */
-void func_8012CFA4(Obj *parent) {
+void x04_SpawnType1A(Obj *parent) {
     SpawnRecord *list;
     SpawnRecord *entry;
     Obj *obj;
@@ -1116,19 +1116,19 @@ void func_8012CFA4(Obj *parent) {
 }
 
 /* Return immediately. */
-void func_8012D1B0(void) {
+void x04_Nop3(void) {
 }
 
 /* Set the object state to 3. */
-void func_8012D1B8(Obj *obj) {
+void x04_ObjClose3(Obj *obj) {
     obj->state = 3;
 }
 
 /* Initialize, advance, or release the object according to its state. */
-void func_8012D1C4(Obj *obj) {
+void x04_InitAdvanceReleaseObjState3(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_8012CFA4(obj);
+        x04_SpawnType1A(obj);
         obj->state++;
         break;
     case 1:
@@ -1143,7 +1143,7 @@ void func_8012D1C4(Obj *obj) {
 }
 
 /* Clear the progress flag. */
-void func_8012D25C(void) {
+void x04_ClearProgFlag(void) {
     D_8009C291 = 0;
 }
 
@@ -1151,7 +1151,7 @@ extern u8 D_8009C143, D_8009C441, D_8009C13F;
 extern s16 D_800A53B8;
 
 /* Run the event for the first trigger. */
-void func_8012D26C(Obj *obj) {
+void x04_RunEventFirstTrigger(Obj *obj) {
     s16 *timer;
     s16 remaining;
 
@@ -1231,7 +1231,7 @@ void func_8012D26C(Obj *obj) {
 }
 
 /* Run the event for the second trigger. */
-void func_8012D4B4(Obj *obj) {
+void x04_RunEventSecondTrigger(Obj *obj) {
     s16 *timer;
     s16 remaining;
 
@@ -1311,7 +1311,7 @@ void func_8012D4B4(Obj *obj) {
 }
 
 /* Select an event substate from the player position and progress flags. */
-void func_8012D6FC(Obj *obj) {
+void x04_SelectEventSubstatePlayerPos(Obj *obj) {
     if (D_800A543A != 1) {
         return;
     }
@@ -1336,7 +1336,7 @@ void func_8012D6FC(Obj *obj) {
 }
 
 /* Check both trigger positions or run the selected event. */
-void func_8012D804(Obj *obj) {
+void x04_CheckTriggerPosRunEvent(Obj *obj) {
     switch (obj->substate) {
     case 0:
         if (D_800A543A != 1) {
@@ -1362,24 +1362,24 @@ void func_8012D804(Obj *obj) {
         }
         break;
     case 1:
-        func_8012D26C(obj);
+        x04_RunEventFirstTrigger(obj);
         break;
     case 2:
-        func_8012D4B4(obj);
+        x04_RunEventSecondTrigger(obj);
         break;
     }
 }
 
 /* Set the object state to 3. */
-void func_8012D974(Obj *obj) {
+void x04_ObjClose4(Obj *obj) {
     obj->state = 3;
 }
 
 /* Update the task, enter its terminal state, or release it. */
-void func_8012D980(Obj *obj) {
+void x04_UpdateTaskEnterTerminalState(Obj *obj) {
     switch (obj->state) {
     case 1:
-        func_8012D804(obj);
+        x04_CheckTriggerPosRunEvent(obj);
         break;
     case 2:
     case 0:
@@ -1395,7 +1395,7 @@ void func_8012D980(Obj *obj) {
 extern volatile u16 D_801306E4, D_801306E6, D_801306E8, D_801306EA, D_801306EC, D_801306EE;
 
 /* Spawn a type-0x32 object when the progress flag is set and advance the spawner. */
-void func_8012DA00(Obj *o) {
+void x04_SpawnType32(Obj *o) {
     if (D_8009C18A) {
         u8 *child = Actor_AllocType2();
 
@@ -1416,16 +1416,16 @@ void func_8012DA00(Obj *o) {
 }
 
 /* Return immediately. */
-void func_8012DAC4(void) {
+void x04_Nop4(void) {
 }
 
 /* Set the object state to 3. */
-void func_8012DACC(Obj *obj) {
+void x04_ObjClose5(Obj *obj) {
     obj->state = 3;
 }
 
 /* Spawn a child in the starting state when the progress flag is set. */
-void func_8012DAD8(Obj *obj) {
+void x04_SpawnChildInStartingState(Obj *obj) {
     switch (obj->state) {
     case 0:
         if (D_8009C18A) {
@@ -1465,7 +1465,7 @@ void func_8012DAD8(Obj *obj) {
 extern volatile u16 D_801306F4, D_801306F6, D_801306F8, D_801306FA, D_801306FC, D_801306FE;
 
 /* Spawn a type-0x32 object when the progress flag is clear and advance the spawner. */
-void func_8012DC00(Obj *o) {
+void x04_SpawnType322(Obj *o) {
     if (D_8009C295 == 0) {
         u8 *child = Actor_AllocType2();
 
@@ -1492,16 +1492,16 @@ void func_8012DC00(Obj *o) {
 }
 
 /* Return immediately. */
-void func_8012DCCC(void) {
+void x04_Nop5(void) {
 }
 
 /* Set the object state to 3. */
-void func_8012DCD4(Obj *obj) {
+void x04_ObjClose6(Obj *obj) {
     obj->state = 3;
 }
 
 /* Spawn the configured child unless progress suppresses it. */
-void func_8012DCE0(Obj *obj) {
+void x04_SpawnCfgChildProgSuppresses(Obj *obj) {
     switch (obj->state) {
     case 0:
         if (D_8009C62B & 8) {
@@ -1557,7 +1557,7 @@ typedef struct {
 extern SpawnData D_80130704[];
 
 /* Spawn at the configured position or start at the player with a target position. */
-void func_8012DE28(s16 index, s16 fixed) {
+void x04_SpawnCfgPosStartPlayer(s16 index, s16 fixed) {
     SpawnData *data = &D_80130704[index];
     Obj *obj = Actor_AllocType2();
 
@@ -1590,7 +1590,7 @@ extern SpawnData D_8013074C;
 extern u8 D_8009C28C[];
 
 /* Spawn the base object and one fixed object per enabled progress flag. */
-void func_8012DF50(Obj *parent) {
+void x04_SpawnBaseObjOneFixed(Obj *parent) {
     Obj *obj = Actor_AllocType2();
     s16 i;
 
@@ -1627,7 +1627,7 @@ void func_8012DF50(Obj *parent) {
 }
 
 /* Spawn the selected object at the player, wait for it to stop and restore control. */
-void func_8012E0C4(Obj *obj) {
+void x04_SpawnObjPlayerWaitStop(Obj *obj) {
     s16 index;
     s32 item;
 
@@ -1701,7 +1701,7 @@ void func_8012E0C4(Obj *obj) {
 }
 
 /* Enter substate 2 when all five progress flags are set. */
-void func_8012E344(Obj *obj) {
+void x04_EnterSubstate2FiveProg(Obj *obj) {
     s16 i;
 
     if (obj->substate2 != 0) {
@@ -1721,7 +1721,7 @@ void func_8012E344(Obj *obj) {
 }
 
 /* Run event 0x38, restore the player state and delay completion by 60 ticks. */
-void func_8012E3BC(Obj *obj) {
+void x04_RunEvent38RestorePlayer(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         D_800A539C = 5;
@@ -1764,10 +1764,10 @@ void func_8012E3BC(Obj *obj) {
 }
 
 /* Dispatch the current substate and check progress in substate 1. */
-void func_8012E524(Obj *obj) {
+void x04_DispatchSubstateCheckProgIn(Obj *obj) {
     switch (obj->substate) {
     case 0:
-        func_8012E0C4(obj);
+        x04_SpawnObjPlayerWaitStop(obj);
         break;
     case 1:
         {
@@ -1790,25 +1790,25 @@ void func_8012E524(Obj *obj) {
         }
         break;
     case 2:
-        func_8012E3BC(obj);
+        x04_RunEvent38RestorePlayer(obj);
         break;
     }
 }
 
 /* Set the object state to 3. */
-void func_8012E600(Obj *obj) {
+void x04_ObjClose7(Obj *obj) {
     obj->state = 3;
 }
 
 /* Skip disabled events or initialize and dispatch their progress checks. */
-void func_8012E60C(Obj *obj) {
+void x04_SkipDisabledEventsInitDispatch(Obj *obj) {
     switch (obj->state) {
     case 0:
         if ((D_8009C62B & 8) || D_8009C144 == 0xFF) {
             obj->state = 3;
             break;
         }
-        func_8012DF50(obj);
+        x04_SpawnBaseObjOneFixed(obj);
         obj->substate = 0;
         obj->substate2 = 0;
         obj->state++;
@@ -1816,7 +1816,7 @@ void func_8012E60C(Obj *obj) {
     case 1:
         switch (obj->substate) {
         case 0:
-            func_8012E0C4(obj);
+            x04_SpawnObjPlayerWaitStop(obj);
             break;
         case 1:
             {
@@ -1839,7 +1839,7 @@ void func_8012E60C(Obj *obj) {
             }
             break;
         case 2:
-            func_8012E3BC(obj);
+            x04_RunEvent38RestorePlayer(obj);
             break;
         }
         break;
@@ -1853,7 +1853,7 @@ void func_8012E60C(Obj *obj) {
 }
 
 /* Advance the state and clear both substates. */
-void func_8012E7A0(Obj *obj) {
+void x04_AdvanceStateClearSubstates(Obj *obj) {
     u8 state = obj->state;
 
     obj->substate = 0;
@@ -1864,7 +1864,7 @@ void func_8012E7A0(Obj *obj) {
 extern u8 D_8009C1BA;
 
 /* Skip the completed event or run event 0xAE and restore the player after 200 ticks. */
-void func_8012E7B8(Obj *obj) {
+void x04_SkipCompletedEventRunEvent(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         if (D_8009C1BA) {
@@ -1909,19 +1909,19 @@ void func_8012E7B8(Obj *obj) {
 }
 
 /* Run the object update while substate 5 is zero. */
-void func_8012E910(Obj *obj) {
+void x04_RunObjUpdateSubstate5(Obj *obj) {
     if (obj->substate == 0) {
-        func_8012E7B8(obj);
+        x04_SkipCompletedEventRunEvent(obj);
     }
 }
 
 /* Set the object state to 3. */
-void func_8012E940(Obj *obj) {
+void x04_ObjClose8(Obj *obj) {
     obj->state = 3;
 }
 
 /* Skip to release when flag 8 is set, otherwise start and update the task. */
-void func_8012E94C(Obj *obj) {
+void x04_SkipReleaseFlag8Set(Obj *obj) {
     switch (obj->state) {
     case 0:
         if (D_8009C62B & 8) {
@@ -1934,7 +1934,7 @@ void func_8012E94C(Obj *obj) {
         break;
     case 1:
         if (obj->substate == 0) {
-            func_8012E7B8(obj);
+            x04_SkipCompletedEventRunEvent(obj);
         }
         break;
     case 2:
@@ -1949,7 +1949,7 @@ void func_8012E94C(Obj *obj) {
 extern SAnimSet D_80130764[];
 
 /* Face the contact, run event 0 and restore the original facing and player state. */
-void func_8012EA0C(Obj *obj) {
+void x04_FaceContactRunEvent0(Obj *obj) {
     SPos pos;
     u8 step = obj->substate2;
 
@@ -2011,14 +2011,14 @@ void func_8012EA0C(Obj *obj) {
 }
 
 /* Run the object update. */
-void func_8012EC84(Obj *obj) {
-    func_8012EA0C(obj);
+void x04_RunObjUpdate(Obj *obj) {
+    x04_FaceContactRunEvent0(obj);
 }
 
 extern SBoxAttr D_8013075C[];
 
 /* Initialize collision bounds, model and animation from the subtype table. */
-void func_8012ECA4(Obj *obj) {
+void x04_InitCollBoundsModelAnim(Obj *obj) {
     obj->unk6C = D_8013075C[obj->subtype].box[0];
     obj->unk6E = D_8013075C[obj->subtype].box[1];
     obj->unk70 = D_8013075C[obj->subtype].box[2];
@@ -2035,14 +2035,14 @@ void func_8012ECA4(Obj *obj) {
 }
 
 /* Initialize, update or release the actor according to its lifecycle state. */
-void func_8012EDFC(Obj *obj) {
+void x04_InitUpdateReleaseActorLifecycle2(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_8012ECA4(obj);
+        x04_InitCollBoundsModelAnim(obj);
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
-        func_8012EA0C(obj);
+        x04_FaceContactRunEvent0(obj);
         break;
     case 2:
         obj->state++;
@@ -2057,7 +2057,7 @@ extern SAnimSet D_80130770[];
 extern u8 D_8009C1A3, D_8009C332, D_8009C4A6;
 
 /* Run the contact event and optional follow-up, then bounce until the actor leaves. */
-void func_8012EEA4(Obj *obj) {
+void x04_RunContactEventFollowUp(Obj *obj) {
     SPos pos;
     u8 *counter;
     u8 count;
@@ -2207,7 +2207,7 @@ void func_8012EEA4(Obj *obj) {
 }
 
 /* Wait for the progress flags before running the active update. */
-void func_8012F3EC(Obj *obj) {
+void x04_WaitProgFlagsRunningUpdate(Obj *obj) {
     switch (obj->substate) {
     case 0:
         if (D_8009C113 == 1 && !D_8009C333) {
@@ -2216,7 +2216,7 @@ void func_8012F3EC(Obj *obj) {
         }
         break;
     case 1:
-        func_8012EEA4(obj);
+        x04_RunContactEventFollowUp(obj);
         break;
     }
 }
@@ -2224,7 +2224,7 @@ void func_8012F3EC(Obj *obj) {
 extern SBoxAttr D_80130768[];
 
 /* Initialize collision bounds, model and animation from the subtype table. */
-void func_8012F460(Obj *obj) {
+void x04_InitCollBoundsModelAnim2(Obj *obj) {
     obj->unk6C = D_80130768[obj->subtype].box[0];
     obj->unk6E = D_80130768[obj->subtype].box[1];
     obj->unk70 = D_80130768[obj->subtype].box[2];
@@ -2245,10 +2245,10 @@ void func_8012F460(Obj *obj) {
 }
 
 /* Start the active substate once the progress flags permit it. */
-void func_8012F5D0(Obj *obj) {
+void x04_StartSubstateProgFlagsPermit(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_8012F460(obj);
+        x04_InitCollBoundsModelAnim2(obj);
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
@@ -2260,7 +2260,7 @@ void func_8012F5D0(Obj *obj) {
             }
             break;
         case 1:
-            func_8012EEA4(obj);
+            x04_RunContactEventFollowUp(obj);
             break;
         }
         break;

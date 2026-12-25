@@ -4,7 +4,7 @@ extern u8 D_8009C258;
 extern SBoxAttr D_801350CC[];
 
 /* Move left and down to a fixed point, then wait twice and set the event flag. */
-void func_80128590(Obj *obj) {
+void x03_MoveLeftDownFixedPt(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->dirFlags = 0;
@@ -62,7 +62,7 @@ void func_80128590(Obj *obj) {
 extern u8 D_8009C12F;
 
 /* Move upward with the player held 16 units above the actor. */
-void func_80128780(Obj *obj) {
+void x03_MoveUpwardPlayerHeld16(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->velX2 = 128;
@@ -95,22 +95,22 @@ void func_80128780(Obj *obj) {
 }
 
 /* Select the update for the current substate. */
-void func_80128900(Obj *obj) {
+void x03_SelectUpdateSubstate3(Obj *obj) {
     switch (obj->substate) {
     case 0:
         Anim_Tick(obj);
         break;
     case 1:
-        func_80128590(obj);
+        x03_MoveLeftDownFixedPt(obj);
         break;
     case 2:
-        func_80128780(obj);
+        x03_MoveUpwardPlayerHeld16(obj);
         break;
     }
 }
 
 /* Show message 15 on interaction and restore the player when it finishes. */
-void func_8012897C(Obj *obj) {
+void x03_ShowMsg15OnInteract(Obj *obj) {
     SPos pos;
 
     switch (obj->substate2) {
@@ -168,48 +168,48 @@ void func_8012897C(Obj *obj) {
 }
 
 /* Animate or run the active substate. */
-void func_80128B68(Obj *obj) {
+void x03_AnimRunSubstate(Obj *obj) {
     switch (obj->substate) {
     case 0:
         Anim_Tick(obj);
         break;
     case 1:
-        func_8012897C(obj);
+        x03_ShowMsg15OnInteract(obj);
         break;
     }
 }
 
-void func_80127D6C(Obj *obj);
-void func_80127F58(Obj *obj);
-void func_80128148(Obj *obj);
-void func_801282F0(Obj *obj);
+void x03_MoveSpritePosAdvancePaired(Obj *obj);
+void x03_AnimMoveSecondSpritePos(Obj *obj);
+void x03_AnimObjDescendsReboundOn(Obj *obj);
+void x03_AnimReboundVariantFasterHoriz(Obj *obj);
 
 /* Dispatch the actor variant and restrict player movement for variant 4. */
-void func_80128BB8(Obj *obj) {
+void x03_DispatchActorVariantRestrictPlayer(Obj *obj) {
     switch (obj->unkBA) {
     case 0:
         switch (obj->substate) {
         case 0:
-            func_80127D6C(obj);
+            x03_MoveSpritePosAdvancePaired(obj);
             break;
         case 1:
             Anim_Tick(obj);
             break;
         case 2:
-            func_80128148(obj);
+            x03_AnimObjDescendsReboundOn(obj);
             break;
         }
         break;
     case 1:
         switch (obj->substate) {
         case 0:
-            func_80127F58(obj);
+            x03_AnimMoveSecondSpritePos(obj);
             break;
         case 1:
             Anim_Tick(obj);
             break;
         case 2:
-            func_801282F0(obj);
+            x03_AnimReboundVariantFasterHoriz(obj);
             break;
         }
         break;
@@ -219,10 +219,10 @@ void func_80128BB8(Obj *obj) {
             Anim_Tick(obj);
             break;
         case 1:
-            func_80128590(obj);
+            x03_MoveLeftDownFixedPt(obj);
             break;
         case 2:
-            func_80128780(obj);
+            x03_MoveUpwardPlayerHeld16(obj);
             break;
         }
         break;
@@ -232,7 +232,7 @@ void func_80128BB8(Obj *obj) {
             Anim_Tick(obj);
             break;
         case 1:
-            func_8012897C(obj);
+            x03_ShowMsg15OnInteract(obj);
             break;
         }
         break;
@@ -246,7 +246,7 @@ void func_80128BB8(Obj *obj) {
 }
 
 /* Set subtype bounds, model and animation, then apply the area 2 override. */
-void func_80128D7C(Obj *obj) {
+void x03_SetSubtypeBoundsModelAnim(Obj *obj) {
     obj->unk6C = D_801350CC[obj->subtype].box[0];
     obj->unk6E = D_801350CC[obj->subtype].box[1];
     obj->unk70 = D_801350CC[obj->subtype].box[2];
@@ -273,14 +273,14 @@ void func_80128D7C(Obj *obj) {
 }
 
 /* Update the actor and wait for variant 3 to finish animating before release. */
-void func_80128F34(Obj *obj) {
+void x03_UpdateActorWaitVariant3(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_80128D7C(obj);
+        x03_SetSubtypeBoundsModelAnim(obj);
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
-        func_80128BB8(obj);
+        x03_DispatchActorVariantRestrictPlayer(obj);
         break;
     case 2:
         if (obj->unkBA == 3) {

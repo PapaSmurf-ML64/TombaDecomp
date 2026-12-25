@@ -4,7 +4,7 @@ extern s16 D_8013BD24[][3];
 extern void *D_8013DA88[];
 
 /* Probably: update the falling and turning platform and carry the player on contact. */
-void func_80137888(Obj *obj) {
+void x01_UpdateFallingTurningPlatCarry(Obj *obj) {
     u8 state = obj->state;
     s32 angle, dx, dy;
     s32 z, resetZ;
@@ -182,7 +182,7 @@ void func_80137888(Obj *obj) {
 }
 
 /* Initialize the sprite and advance its state when the animation ends. */
-void func_80137F84(u8 *obj) {
+void x01_InitSpriteAdvanceStateAnim(u8 *obj) {
     u8 state = obj[4];
 
     switch (state) {
@@ -215,10 +215,10 @@ void func_80137F84(u8 *obj) {
 }
 
 /* Probably: update the platform or its animation-only variant. */
-void func_80138084(Obj *obj) {
+void x01_UpdatePlatAnimVariant(Obj *obj) {
     switch (obj->subtype) {
     case 0:
-        func_80137888(obj);
+        x01_UpdateFallingTurningPlatCarry(obj);
         break;
     case 1: {
         u8 state = obj->state;

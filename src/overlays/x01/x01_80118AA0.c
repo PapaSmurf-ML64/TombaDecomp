@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* Try spawning on alternate ticks and report 90 attempts. */
-s32 func_80118AA0(Obj *parent) {
+s32 x01_TrySpawnOnAltTicks(Obj *parent) {
     if ((D_1F8001F8 + D_1F800198) & 1) {
         {
             Obj *obj;
@@ -33,7 +33,7 @@ s32 func_80118AA0(Obj *parent) {
 extern void *D_8013D8C0;
 
 /* Advance the event through animation, a task change and the final delay. */
-void func_80118BC4(Obj *obj) {
+void x01_AdvanceEventAnimTaskChange(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
@@ -59,7 +59,7 @@ void func_80118BC4(Obj *obj) {
             Obj_DispatchIfVisible(obj);
             break;
         case 2:
-            if (func_80118AA0(obj)) {
+            if (x01_TrySpawnOnAltTicks(obj)) {
                 D_8009C3E9 = 3;
                 obj->substate++;
             }
@@ -108,7 +108,7 @@ void func_80118BC4(Obj *obj) {
 }
 
 /* Try spawning on alternate ticks and report 120 attempts. */
-s32 func_80118E20(Obj *parent) {
+s32 x01_TrySpawnOnAltTicks2(Obj *parent) {
     if ((D_1F8001F8 + D_1F800198) & 1) {
         {
             Obj *obj;
@@ -140,7 +140,7 @@ s32 func_80118E20(Obj *parent) {
 extern void *D_8013D8B8;
 
 /* Move from the camera toward x = 2910 while spinning and spawning objects. */
-void func_80118F44(Obj *obj) {
+void x01_MoveCamTowardX2910(Obj *obj) {
     /* A field access makes GCC reload the camera after the velocity store. */
     struct CameraX { s16 x; } *camera;
 
@@ -196,7 +196,7 @@ void func_80118F44(Obj *obj) {
             } else {
                 obj->rot -= 4;
             }
-            func_80118E20(obj);
+            x01_TrySpawnOnAltTicks2(obj);
             if (--obj->timer == -1) {
                 obj->substate++;
             }
@@ -221,7 +221,7 @@ extern void *D_8013D88C, *D_8013D894, *D_8013D89C;
 extern void *D_8013D8A0[], *D_8013D8A8, *D_8013D8B0;
 
 /* Set up six animation variants and bob the fourth one vertically. */
-void func_8011923C(Obj *obj) {
+void x01_SetUpSixAnimVariants(Obj *obj) {
     u8 state = obj->state;
     u8 phase;
 
@@ -317,10 +317,10 @@ extern void *D_8013D934[];
 
 extern void *D_8013D924;
 extern u8 D_8013B7B4[];
-void func_80119878(Obj *obj);
+void x01_UpdatePrimaryObjLinkedPart(Obj *obj);
 
 /* Initialize the linked parts and select their motion from contact flags. */
-void func_80119510(Obj *obj) {
+void x01_InitLinkedPartsSelectMotion(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -438,7 +438,7 @@ void func_80119510(Obj *obj) {
         } else {
             Obj_DispatchIfVisibleX(obj, 64);
         }
-        func_80119878(obj);
+        x01_UpdatePrimaryObjLinkedPart(obj);
 clearContact:
         obj->onFlaggedCell = 0;
         obj->unk69 = 0;
@@ -457,7 +457,7 @@ extern void (*D_8013B784[])(Obj *);
 extern void (*D_8013B798[])(Obj *);
 
 /* Update the primary object and its linked part, then draw the part if needed. */
-void func_80119878(Obj *obj) {
+void x01_UpdatePrimaryObjLinkedPart(Obj *obj) {
     if (obj->subtype == 0) {
         D_8013B784[obj->substate](obj);
         D_8013B798[obj->substate](obj->child);
@@ -470,7 +470,7 @@ void func_80119878(Obj *obj) {
 }
 
 /* Restore the starting position and initialize the strip on the linked part. */
-void func_8011992C(Obj *obj) {
+void x01_RestoreStartingPosInitStrip(Obj *obj) {
     if (!obj->substate2) {
         obj->y.w = obj->unk34;
         obj->xRef->w = obj->unk30;
@@ -525,7 +525,7 @@ void func_8011992C(Obj *obj) {
 }
 
 /* Oscillate around the saved x position and halve the swing at each full cycle. */
-s32 func_80119A7C(Obj *obj) {
+s32 x01_OscXPosHalveSwing(Obj *obj) {
     /* Multiplication by -1 keeps both acceleration loads signed. */
     obj->xRef->w = obj->unk30 + g_SinTable[(obj->unk84 >> 8) & 255] * (s8)obj->unkA6 * 16;
     obj->unk84 += obj->velX;
@@ -549,11 +549,11 @@ s32 func_80119A7C(Obj *obj) {
 }
 
 extern u8 D_8013B7AC[];
-void func_80118534(s32 x, s32 y, s32 z);
-Obj *func_80135A94(s16 flags, s16 value, s16 number, s16 x, s16 y, s16 z);
+void x01_SpawnType1F(s32 x, s32 y, s32 z);
+Obj *x01_SpawnNumberedType16Obj(s16 flags, s16 value, s16 number, s16 x, s16 y, s16 z);
 
 /* Oscillate, spawn the selected object on the return stroke, then settle. */
-void func_80119BAC(Obj *obj) {
+void x01_OscSpawnObjOnReturn(Obj *obj) {
     Obj *part;
     u32 angle;
 
@@ -602,7 +602,7 @@ void func_80119BAC(Obj *obj) {
             obj->substate2++;
             break;
         }
-        if ((obj->dirFlags >> 1) != 2 && func_80119A7C(obj)) {
+        if ((obj->dirFlags >> 1) != 2 && x01_OscXPosHalveSwing(obj)) {
             obj->dirFlags = 4;
         }
         angle = (obj->unk88 >> 8) & 255;
@@ -653,7 +653,7 @@ void func_80119BAC(Obj *obj) {
                     part->y.w = obj->y.w;
                     part->xRef2->w = obj->xRef2->w;
                     obj->health = 1;
-                    func_80118534(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i);
+                    x01_SpawnType1F(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i);
                     obj->brightness = 1;
                     if (!g_Area) {
                         Sound_PlayGetChannel(68);
@@ -667,10 +667,10 @@ void func_80119BAC(Obj *obj) {
             case 3:
             case 4:
                 if (!obj->health) {
-                    obj->parent = func_80135A94(0, 0, obj->variant, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+                    obj->parent = x01_SpawnNumberedType16Obj(0, 0, obj->variant, obj->x.h.i, obj->y.h.i, obj->z.h.i);
                     obj->health = 1;
                     if (obj->parent) {
-                        func_80118534(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i);
+                        x01_SpawnType1F(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i);
                         obj->brightness = 1;
                         if (!g_Area) {
                             Sound_PlayGetChannel(68);
@@ -684,7 +684,7 @@ void func_80119BAC(Obj *obj) {
         }
         if (((obj->unk88 >> 8) & 255) > 64) {
             if (!obj->brightness) {
-                func_80118534(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i);
+                x01_SpawnType1F(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i);
                 obj->brightness = 1;
                 if (!g_Area) {
                     Sound_PlayGetChannel(68);
@@ -745,7 +745,7 @@ void func_80119BAC(Obj *obj) {
 }
 
 /* Choose the strip width and animation from the parent angle and movement phase. */
-void func_8011A24C(Obj *obj) {
+void x01_ChooseStripWidthAnimParent(Obj *obj) {
     s32 angle;
 
     switch (obj->substate2) {
@@ -875,11 +875,7 @@ void func_8011A24C(Obj *obj) {
 }
 
 /* Swing around the saved position and damp the motion each cycle. */
-#if defined(VERSION_EU) || defined(VERSION_JP)
-void func_eu0_x01_8011AC20(Obj *obj) {
-#else
-void func_8011A4B4(Obj *obj) {
-#endif
+void x01_SwingDampAroundSavedPos(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->y.w = obj->unk34;
@@ -970,7 +966,7 @@ void func_8011A4B4(Obj *obj) {
 }
 
 /* Initialize the strip once, then update its far end. */
-void func_8011A7E8(Obj *obj) {
+void x01_InitStripUpdateFarEnd(Obj *obj) {
     u8 state = obj->substate2;
 
     switch (state) {
@@ -1040,7 +1036,7 @@ void func_8011A7E8(Obj *obj) {
 }
 
 /* Move through a vertical arc and return to the saved position. */
-void func_8011A974(Obj *obj) {
+void x01_MoveVertArcReturnPos(Obj *obj) {
     u8 state = obj->substate2;
 
     switch (state) {
@@ -1082,7 +1078,7 @@ void func_8011A974(Obj *obj) {
 }
 
 /* Update the strip and select its animation from the current state. */
-void func_8011AA9C(Obj *obj) {
+void x01_UpdateStripSelectAnimState(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         *(s16 *)&obj->unkAC = 3;
@@ -1171,7 +1167,7 @@ void func_8011AA9C(Obj *obj) {
 }
 
 /* Apply one cycle of vertical motion, stopping early on contact. */
-void func_8011ACA8(Obj *obj) {
+void x01_ApplyOneCycleVertMotion(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->y.w = obj->unk34;
@@ -1222,7 +1218,7 @@ void func_8011ACA8(Obj *obj) {
 }
 
 /* Clear the animation index when starting this strip. */
-void func_8011AE2C(Obj *obj) {
+void x01_ClearAnimIdxStartingStrip(Obj *obj) {
     u8 state = obj->substate2;
 
     switch (state) {
@@ -1293,7 +1289,7 @@ void func_8011AE2C(Obj *obj) {
 }
 
 /* Rotate the linked pair near the camera and reset once both parts leave view. */
-void func_8011AFBC(Obj *obj) {
+void x01_RotLinkedPairNearCam(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         switch (g_Area) {
@@ -1330,7 +1326,7 @@ void func_8011AFBC(Obj *obj) {
 }
 
 /* Rotate each subtype according to area, progress and parent state. */
-void func_8011B0D4(Obj *obj) {
+void x01_RotSubtypeAreaProgParent(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
@@ -1373,7 +1369,7 @@ void func_8011B0D4(Obj *obj) {
 #endif
             break;
         case 1:
-            func_8011AFBC(obj);
+            x01_RotLinkedPairNearCam(obj);
             break;
         case 2:
             switch (obj->substate2) {
@@ -1486,7 +1482,7 @@ extern u16 D_8013B7BC, D_8013B7BE, D_8013B7C0, D_8013B7C2;
 
 
 /* Initialize collision bounds and update the sprite while its progress flags permit. */
-void func_8011B4A8(u8 *obj) {
+void x01_InitCollBoundsUpdateSprite(u8 *obj) {
     u8 state = obj[4];
     s16 left;
     s16 top;
@@ -1531,7 +1527,7 @@ void func_8011B4A8(u8 *obj) {
 }
 
 /* Set subtype bounds, update the object, or release it. */
-void func_8011B5C4(Obj *obj) {
+void x01_SetSubtypeBoundsUpdateObj(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -1568,7 +1564,7 @@ void func_8011B5C4(Obj *obj) {
 }
 
 /* Accelerate the rotation on contact and update the offset position. */
-void func_8011B6A4(Obj *obj) {
+void x01_AccelRotOnContactUpdate(Obj *obj) {
     s32 offset;
 
     switch (obj->state) {
@@ -1657,11 +1653,11 @@ extern SwingSample D_800A5820;
 extern struct { s16 index; } D_800A5826;
 extern u8 D_8013B7C8[];
 
-void func_8011C218(SwingSample *sample);
-void func_8011C5DC(Obj *obj);
+void x01_ComputePosArcTwoSwing(SwingSample *sample);
+void x01_AdvancePtAngleRemainsLimit(Obj *obj);
 
 /* Build a linked path across the swing points and carry the player on contact. */
-void func_8011B8C4(Obj *obj) {
+void x01_BuildLinkedPathSwingPts(Obj *obj) {
     Obj *part;
     Obj *prev;
     Obj *extra;
@@ -1695,7 +1691,7 @@ void func_8011B8C4(Obj *obj) {
                         sample->index = 0;
                         sample->activeIndex = -1;
                         sample->pivot = 0;
-                        func_8011C218(sample);
+                        x01_ComputePosArcTwoSwing(sample);
                         obj->x.w = (D_800A37D8[0].z + sample->z) << 16;
                         obj->y.w = (D_800A37D8[0].y + sample->y) << 16;
                         obj->z.w = (D_800A37D8[0].x + sample->x) << 16;
@@ -1724,7 +1720,7 @@ void func_8011B8C4(Obj *obj) {
                             sample->index = j;
                             sample->activeIndex = -1;
                             sample->pivot = 0;
-                            func_8011C218(sample);
+                            x01_ComputePosArcTwoSwing(sample);
                             part->x.w = (D_800A37DC[j][0] + sample->z) << 16;
                             part->y.w = (D_800A37DA[j][0] + sample->y) << 16;
                             part->z.w = (D_800A37D8[j].x + sample->x) << 16;
@@ -1772,7 +1768,7 @@ void func_8011B8C4(Obj *obj) {
                         }
                     }
                     sample->pivot = part->variant;
-                    func_8011C5DC(part);
+                    x01_AdvancePtAngleRemainsLimit(part);
                     break;
                 }
             }
@@ -1791,7 +1787,7 @@ void func_8011B8C4(Obj *obj) {
                 sample->step = obj->variant;
                 sample->count = D_800A37E6[obj->subtype][0];
                 sample->index = obj->subtype;
-                func_8011C218(sample);
+                x01_ComputePosArcTwoSwing(sample);
                 obj->unkB6 = D_800A37DA[obj->subtype][0] + sample->y;
                 if (obj->animSelect != obj->unkB6) {
                     obj->animSelect += (obj->unkB6 - obj->animSelect) >> 2;
@@ -1862,7 +1858,7 @@ void func_8011B8C4(Obj *obj) {
 }
 
 /* Compute a position along the arc between two swing points. */
-void func_8011C218(SwingSample *sample) {
+void x01_ComputePosArcTwoSwing(SwingSample *sample) {
     SwingPoint *point = &D_800A37D8[sample->index];
     s32 step = sample->step;
     s32 scale = (sample->count - step) * point->unk20 / sample->count;
@@ -1892,12 +1888,12 @@ void func_8011C218(SwingSample *sample) {
 }
 
 /* Negate the selected table angle and wrap it to 12 bits. */
-s32 func_8011C5B4(s32 index) {
+s32 x01_NegateTableAngle(s32 index) {
     return -D_800A37F2[index][0] & 0xFFF;
 }
 
 /* Advance each point while its angle remains within the corresponding limit. */
-void func_8011C5DC(Obj *obj) {
+void x01_AdvancePtAngleRemainsLimit(Obj *obj) {
     SwingPoint *point = &D_800A37D8[obj->subtype];
 
     if (point->angle < point->maxAngle) {
@@ -1930,7 +1926,7 @@ void func_8011C5DC(Obj *obj) {
 extern void *D_8013DA3C[];
 
 /* Build a vertical chain of nineteen objects and link each to its neighbors. */
-void func_8011C820(Obj *obj) {
+void x01_BuildVertChainNineteenObjs(Obj *obj) {
     Obj *parts[19];
     Obj *prev;
     Obj *part;
@@ -2013,7 +2009,7 @@ extern u8 D_8009BCDD, D_8009C1A8;
 extern u8 D_8009C3FA[];
 
 /* Start an interaction and remember whether the selected event has run. */
-void func_8011CA8C(Obj *obj) {
+void x01_StartInteractRememberEventRun(Obj *obj) {
     u8 state = obj->state;
     u8 step;
 
@@ -2152,7 +2148,7 @@ void func_8011CA8C(Obj *obj) {
 }
 
 /* The wider variant uses only the signed low byte of the initial facing. */
-void func_8011CDD8(Obj *obj) {
+void x01_WiderVariantUsesSignedLow(Obj *obj) {
     switch (obj->subtype) {
     case 0:
         obj->unk6C = 118;
@@ -2193,7 +2189,7 @@ void func_8011CDD8(Obj *obj) {
 }
 
 /* Tilt under contact, then slow to a stop when the center is unloaded. */
-void func_8011CEAC(Obj *obj) {
+void x01_TiltContactSlowStopCenter(Obj *obj) {
     s16 speed;
 
     obj->dirFlags = 2;
@@ -2277,7 +2273,7 @@ void func_8011CEAC(Obj *obj) {
 extern struct SpawnDesc D_8013B89C;
 
 /* Initialize the wide object and advance its rotation during the event. */
-void func_8011D0E4(Obj *obj) {
+void x01_InitWideObjAdvanceRot(Obj *obj) {
     Fix32 position[3];
     u8 state = obj->state;
 
@@ -2331,13 +2327,13 @@ void func_8011D0E4(Obj *obj) {
         Obj_DispatchIfVisibleMargin(obj, 120);
         if (!obj->variant) {
             if (!D_8009BCAA) {
-                func_8011CEAC(obj);
+                x01_TiltContactSlowStopCenter(obj);
             }
             break;
         }
         switch (obj->substate) {
         case 0:
-            func_8011CEAC(obj);
+            x01_TiltContactSlowStopCenter(obj);
             if (g_GameState.unk576 == 1) {
                 obj->rot = 0;
                 obj->velX = 0;
@@ -2388,7 +2384,7 @@ void func_8011D0E4(Obj *obj) {
 extern s16 D_8013BA08[][2], D_8013BA34[], D_8013BA4C[];
 
 /* Start a swing on contact and attenuate its rotation over 48 ticks. */
-void func_8011D424(Obj *obj) {
+void x01_StartSwingOnContactAttenuate(Obj *obj) {
     u8 state = obj->state;
     s16 radius;
     s16 *bounds;
@@ -2481,10 +2477,10 @@ void func_8011D424(Obj *obj) {
     }
 }
 
-void func_8011D874(Obj *obj, s16 offset);
+void x01_BendStripContactPtDamp(Obj *obj, s16 offset);
 
 /* Clear the per-entry flags, then update the object with its camera offset. */
-void func_8011D75C(Obj *obj) {
+void x01_ClearEntryFlagsUpdateObj(Obj *obj) {
     u8 *flags;
     s16 count;
 
@@ -2522,7 +2518,7 @@ void func_8011D75C(Obj *obj) {
             obj->inView = 1;
             ObjList4_Push(obj);
         }
-        func_8011D874(obj, (s16)(sp_CameraX - obj->x.h.i) >> 4);
+        x01_BendStripContactPtDamp(obj, (s16)(sp_CameraX - obj->x.h.i) >> 4);
         obj->onFlaggedCell = 0;
         break;
     case 2:

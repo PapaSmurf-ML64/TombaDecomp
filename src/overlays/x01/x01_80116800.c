@@ -13,7 +13,7 @@ typedef struct {
 } X01PartFile;
 
 /* Append visible model columns for the five areas of this overlay. */
-void func_80116800(X01PartList *list, X01PartFile *file) {
+void x01_AppendVisModelColsFive(X01PartList *list, X01PartFile *file) {
 #ifdef VERSION_JP
     s16 start, end, i;
     s32 count = file->count;
@@ -234,10 +234,10 @@ void func_80116800(X01PartList *list, X01PartFile *file) {
 #endif
 }
 
-s32 func_8011C5B4(s32 index);
+s32 x01_NegateTableAngle(s32 index);
 
 /* Clear the collision box, scale rotation toward zero, or release the object. */
-void func_80116F24(Obj *obj) {
+void x01_ClearCollBoxScaleRot(Obj *obj) {
     s32 angle;
 
     switch (obj->state) {
@@ -250,7 +250,7 @@ void func_80116F24(Obj *obj) {
         break;
     case 1:
         if (Obj_DispatchIfVisibleX(obj, 0x50)) {
-            angle = (s16)func_8011C5B4(obj->subtype);
+            angle = (s16)x01_NegateTableAngle(obj->subtype);
             if (angle < 0x800) {
                 obj->rot = angle * 3 / 4;
             } else {
@@ -267,7 +267,7 @@ void func_80116F24(Obj *obj) {
 }
 
 /* Reset vertical speed or apply upward acceleration up to the speed limit. */
-void func_8011702C(Obj *obj) {
+void x01_AccelerateUp(Obj *obj) {
     switch (obj->substate) {
     case 0:
         obj->velY2 = 0;
@@ -286,7 +286,7 @@ void func_8011702C(Obj *obj) {
 }
 
 /* Position the object relative to its parent. */
-void func_801170C0(Obj *obj) {
+void x01_PlaceRelativeToParent(Obj *obj) {
     Obj *parent = obj->parent;
 
     obj->xRef->h.i = parent->xRef->h.i - 30;
@@ -295,7 +295,7 @@ void func_801170C0(Obj *obj) {
 }
 
 /* Set the object's two pairs of bounds. */
-void func_8011710C(Obj *obj) {
+void x01_SetObjsTwoPairsBounds(Obj *obj) {
     obj->unk6C = 0x33;
     obj->unk6E = 0x66;
     obj->unk70 = 0x1A;
@@ -303,7 +303,7 @@ void func_8011710C(Obj *obj) {
 }
 
 /* Initialize bounds, update motion by subtype and release the object when done. */
-void func_80117130(Obj *obj) {
+void x01_InitBoundsUpdateMotionSubtype(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->unk6C = 0x33;

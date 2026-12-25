@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern Frame8 *D_8013CE64;
-s32 func_8012AE50(Obj *obj);
+s32 x01_AdvanceAnimReportRepeatFlagged(Obj *obj);
 extern u8 D_8013BB38[][4];
 
 extern u8 D_80077250[];
@@ -12,7 +12,7 @@ extern Frame8 *D_8013CE68, *D_8013CE6C;
 extern s16 D_8013BC20[];
 
 /* Jump, slide along the slope until stopped and wait before moving again. */
-void func_8012B424(Obj *obj) {
+void x01_JumpSlideSlopeStoppedWait(Obj *obj) {
     s32 landed;
     u16 *data = &obj->animSelect;
 
@@ -46,7 +46,7 @@ void func_8012B424(Obj *obj) {
         }
         /* fall through */
     case 1:
-        func_8012AE50(obj);
+        x01_AdvanceAnimReportRepeatFlagged(obj);
         {
             /* Keep dx in s1 before the second call. GCC otherwise delays the copy.
                Use v1 for the scaled step and v0 for its destination to leave dx intact. */
@@ -226,7 +226,7 @@ void func_8012B424(Obj *obj) {
             obj->xRef->w += obj->velX * 256;
         }
         if (obj->velX < 336) {
-            func_8012AE50(obj);
+            x01_AdvanceAnimReportRepeatFlagged(obj);
             if (obj->velX < 0) {
                 obj->velX = 0;
                 obj->unk7++;
@@ -258,7 +258,7 @@ void func_8012B424(Obj *obj) {
         }
         /* fall through */
     case 5:
-        func_8012AE50(obj);
+        x01_AdvanceAnimReportRepeatFlagged(obj);
         if (--obj->timer == -1) {
             if (!obj->variant) {
                 if (obj->dirFlags) {
@@ -281,7 +281,7 @@ void func_8012B424(Obj *obj) {
 }
 
 /* Play the waiting animation for 90 ticks and switch to state 8. */
-void func_8012BC24(Obj *obj) {
+void x01_PlayWaitingAnim90Ticks(Obj *obj) {
     switch (obj->unk7) {
     case 0:
         /* Start the timer before advancing the animation state. */
@@ -304,7 +304,7 @@ void func_8012BC24(Obj *obj) {
         if (!--obj->timer) {
             obj->unk7++;
         }
-        func_8012AE50(obj);
+        x01_AdvanceAnimReportRepeatFlagged(obj);
         break;
     case 2:
         obj->substate2 = 8;
@@ -316,7 +316,7 @@ void func_8012BC24(Obj *obj) {
 extern Frame8 *D_8013CE84;
 
 /* Launch the object, then spin it while applying gravity. */
-void func_8012BD40(Obj *obj) {
+void x01_LaunchObjSpinApplyingGravity(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->unkB = 1;
@@ -357,7 +357,7 @@ void func_8012BD40(Obj *obj) {
 extern Frame8 *D_8013CE78, *D_8013CE7C, *D_8013CE80;
 
 /* Spawn a companion object, slide in the saved direction and stop on contact. */
-void func_8012BEB0(Obj *obj) {
+void x01_SpawnCompObjSlideIn(Obj *obj) {
     s32 landed;
     s16 *data = (s16 *)&obj->animSelect;
 
@@ -637,7 +637,7 @@ void func_8012BEB0(Obj *obj) {
 }
 
 /* Fall, advance the timed animations and switch to sliding on a downhill slope. */
-void func_8012C7E4(Obj *obj) {
+void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
     s32 landed;
     s16 *data = (s16 *)&obj->animSelect;
 
@@ -1006,7 +1006,7 @@ typedef struct BounceState {
 } BounceState;
 
 /* Jump backwards, spin through the bounces and resume movement after recovery. */
-void func_8012D2D0(Obj *obj) {
+void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
     /* Keep the saved state in s3 across calls. Reusing it for motion
      * changes the allocation of the side probe offset. */
     register BounceState *state asm("s3") = (BounceState *)&obj->animSelect;
@@ -1313,7 +1313,7 @@ void func_8012D2D0(Obj *obj) {
         }
         break;
     case 5:
-        if (func_8012AE50(obj)) {
+        if (x01_AdvanceAnimReportRepeatFlagged(obj)) {
 #ifdef VERSION_JP
             obj->active = 1;
 #endif
@@ -1360,7 +1360,7 @@ void func_8012D2D0(Obj *obj) {
         }
         break;
     case 6:
-        func_8012AE50(obj);
+        x01_AdvanceAnimReportRepeatFlagged(obj);
         if (--obj->timer == -1) {
             /* Reset the timer before advancing the state. */
             *(volatile s16 *)&obj->timer = 60;
@@ -1405,7 +1405,7 @@ void func_8012D2D0(Obj *obj) {
         }
         break;
     case 7:
-        func_8012AE50(obj);
+        x01_AdvanceAnimReportRepeatFlagged(obj);
         if (--obj->timer == -1) {
             obj->depth = -9;
             obj->active = 1;
@@ -1447,7 +1447,7 @@ void func_8012D2D0(Obj *obj) {
 }
 
 /* Enter from the screen edge, land and switch to the next movement phase. */
-void func_8012DE20(Obj *obj) {
+void x01_EnterScreenEdgeLandSwitch(Obj *obj) {
     s32 landed;
     u16 *data = &obj->animSelect;
 
@@ -1540,7 +1540,7 @@ void func_8012DE20(Obj *obj) {
         case 0:
             Obj_DispatchIfVisible(obj);
             Obj_MoveByFacingTable(obj);
-            func_8012AE50(obj);
+            x01_AdvanceAnimReportRepeatFlagged(obj);
             if (obj->unk69 == 1) {
                 obj->rot = 0;
                 obj->unkB2 = 0;
@@ -1590,7 +1590,7 @@ void func_8012DE20(Obj *obj) {
             break;
         case 2:
             if (Obj_DispatchIfVisible(obj)) {
-                func_8012AE50(obj);
+                x01_AdvanceAnimReportRepeatFlagged(obj);
             }
             break;
         }
@@ -1599,10 +1599,10 @@ void func_8012DE20(Obj *obj) {
 }
 
 extern void (*D_8013BC34[])(Obj *);
-void func_8012B0A4(Obj *);
+void x01_PauseFollowGroundEmitPair(Obj *);
 
 /* Dispatch object behavior, shake briefly on request and release inactive objects. */
-void func_8012E2FC(Obj *obj) {
+void x01_DispatchObjBehaviorShakeBriefly(Obj *obj) {
     struct {
         u8 unk0, unk1;
         s16 unk2, offset;
@@ -1668,7 +1668,7 @@ void func_8012E2FC(Obj *obj) {
                 Obj_DispatchIfVisible(obj);
                 switch (obj->substate2) {
                 case 0:
-                    func_8012BC24(obj);
+                    x01_PlayWaitingAnim90Ticks(obj);
                     break;
                 case 1:
                 case 2:
@@ -1678,10 +1678,10 @@ void func_8012E2FC(Obj *obj) {
                 case 6:
                 case 7:
                 case 8:
-                    func_8012B424(obj);
+                    x01_JumpSlideSlopeStoppedWait(obj);
                     break;
                 case 9:
-                    func_8012B0A4(obj);
+                    x01_PauseFollowGroundEmitPair(obj);
                     break;
                 }
                 if (!obj->variant) {
@@ -1721,7 +1721,7 @@ void func_8012E2FC(Obj *obj) {
         switch (obj->substate) {
         case 0:
             if (!D_8009BCAA) {
-                func_8012D2D0(obj);
+                x01_JumpBackwardsSpinBouncesResume(obj);
                 Obj_DispatchIfVisible(obj);
 #ifdef VERSION_EU
                 if (!((D_1F8001F8 + D_1F800198) & 15) && obj->y.h.i > D_800A38EA + 160) {
@@ -1735,17 +1735,17 @@ void func_8012E2FC(Obj *obj) {
             }
             break;
         case 1:
-            func_8012C7E4(obj);
+            x01_FallAdvanceTimedAnimsSwitch(obj);
             Obj_DispatchIfVisible(obj);
             break;
         case 2:
-            func_8012BD40(obj);
+            x01_LaunchObjSpinApplyingGravity(obj);
             if (!Obj_DispatchIfVisible(obj)) {
                 obj->state = 3;
             }
             break;
         case 3:
-            func_8012BEB0(obj);
+            x01_SpawnCompObjSlideIn(obj);
             Obj_DispatchIfVisible(obj);
             break;
         }
@@ -1766,7 +1766,7 @@ extern void **D_8013BC70[];
 extern u8 D_8013BC82[][6];
 
 /* Rotate around the root of the chain, then detach and spawn the indexed item. */
-void func_8012E780(Obj *obj) {
+void x01_RotRootChainDetachSpawn(Obj *obj) {
     Fix32 position[3];
     Obj *root;
     s32 angle;
@@ -1895,15 +1895,15 @@ void func_8012E780(Obj *obj) {
 }
 
 extern s16 D_800A3914;
-void func_8012ECC0(Obj *obj);
+void x01_FollowGroundTipEdgeWait(Obj *obj);
 
 /* Run the object update. */
-void func_8012ECA0(Obj *obj) {
-    func_8012ECC0(obj);
+void x01_RunObjUpdate2(Obj *obj) {
+    x01_FollowGroundTipEdgeWait(obj);
 }
 
 /* Follow the ground, then tip over the edge and wait for the landing event. */
-void func_8012ECC0(Obj *obj) {
+void x01_FollowGroundTipEdgeWait(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
@@ -2047,7 +2047,7 @@ const MoveChoices func_801155A8 = {{0, 1, 1, 1, 0, 1, 1, 1}};
 extern void *D_8013DAB8, *D_8013DAC4;
 
 /* Choose between waiting and walking, turning at the ends of the range. */
-void func_8012F284(Obj *obj) {
+void x01_ChooseWaitingWalkingTurningEnds(Obj *obj) {
     MoveChoices choices = func_801155A8;
     s32 speed;
 
@@ -2096,7 +2096,7 @@ void func_8012F284(Obj *obj) {
 }
 
 /* Move left and bounce when the object contacts the ground. */
-void func_8012F44C(Obj *obj) {
+void x01_MoveLeftBounceObjContacts(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         /* Set facing before looking up the animation. */
@@ -2132,7 +2132,7 @@ void func_8012F44C(Obj *obj) {
 }
 
 /* Follow the ground until visible and advance when the camera passes. */
-void func_8012F5D0(Obj *obj) {
+void x01_FollowGroundVisAdvanceCam(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->dirFlags = 1;
@@ -2170,7 +2170,7 @@ void func_8012F5D0(Obj *obj) {
 extern u8 D_8007725C[];
 
 /* Follow the slope and distinguish a blocked path from a missing floor. */
-void func_8012F758(Obj *obj) {
+void x01_FollowSlopeDistinguishBlockedPath(Obj *obj) {
     s16 *work = (s16 *)&obj->animSelect;
     s16 facing;
     s32 offset;

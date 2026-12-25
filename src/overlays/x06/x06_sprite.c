@@ -3,10 +3,10 @@
 extern u8 D_8009C336;
 extern void *D_80122358[], *D_8012235C[];
 
-void func_80117654(s16 index, s16 x, s16 y);
+void x06_SpawnType56List(s16 index, s16 x, s16 y);
 
 /* Run the start countdown and handle the finish, retry and exit sequences. */
-void func_80116A00(Obj *obj) {
+void x06_RaceCountdown(Obj *obj) {
     Obj *task = D_8009BCB4;
 
     switch (obj->state) {
@@ -89,7 +89,7 @@ void func_80116A00(Obj *obj) {
             Anim_ReloadCountdown(obj);
             break;
         case 10:
-            func_80117654(obj->variant, 160, 80);
+            x06_SpawnType56List(obj->variant, 160, 80);
             Sound_PlayGetChannel(obj->variant == 0 ? 256 : 255);
             obj->timer = 60;
             obj->substate++;
@@ -127,7 +127,7 @@ void func_80116A00(Obj *obj) {
         switch (obj->substate) {
         case 0:
             if (task->unk2C > 192) {
-                func_80117654(4, 100, 120);
+                x06_SpawnType56List(4, 100, 120);
                 obj->state = 3;
             } else if (D_8009BCAA == 1) {
                 Sound_SendCommand1000(obj->unk30);
@@ -241,7 +241,7 @@ extern s16 D_8009C34A;
 extern void *D_8012216C[], *D_8012219C[], *D_801221AC[];
 
 /* Display a timed glyph, selecting a digit or separator for the race clock. */
-void func_8011712C(Obj *obj) {
+void x06_ClockDigit(Obj *obj) {
     s16 frames;
     s16 digit;
 
@@ -355,7 +355,7 @@ typedef struct {
 extern X06Spawn *D_8011E710[];
 
 /* Spawn type 0x56 objects at the offsets in the selected list. */
-void func_80117654(s16 index, s16 x, s16 y) {
+void x06_SpawnType56List(s16 index, s16 x, s16 y) {
     X06Spawn *entry = D_8011E710[index];
 
     for (; entry->variant != -1; entry++) {
@@ -384,7 +384,7 @@ typedef struct {
 } X06Path;
 
 /* Skip spent or zero-length segments, then compute slope and heading. */
-void func_80117740(Obj *obj) {
+void x06_PathAdvanceSegment(Obj *obj) {
     X06Path *path = (X06Path *)&obj->animSelect;
     s32 dx, dy, dz, distance;
 
@@ -415,7 +415,7 @@ void func_80117740(Obj *obj) {
 }
 
 /* Advance the path and search backward for the previous nonempty segment on reversal. */
-void func_80117840(Obj *obj) {
+void x06_PathAddSpeed(Obj *obj) {
     X06Path *path = (X06Path *)&obj->animSelect;
     s32 dx, dy, dz, distance;
 
@@ -457,13 +457,13 @@ void func_80117840(Obj *obj) {
     } else {
         path->progress -= path->length;
         obj->unk2C++;
-        func_80117740(obj);
+        x06_PathAdvanceSegment(obj);
         path->total += path->length;
     }
 }
 
 /* Select the motion offset, then apply falling or oscillating motion. */
-void func_801179BC(Obj *obj) {
+void x06_SelectMotionOffsetApplyFalling(Obj *obj) {
     s32 mode = obj->unk7A & 3;
     u16 oldY = obj->y.h.i;
     s16 *motion = (s16 *)((u8 *)obj + 0xB4);
@@ -517,7 +517,7 @@ void func_801179BC(Obj *obj) {
 }
 
 /* Apply the path speed command or adjust speed and rotation from held buttons. */
-void func_80117B60(Obj *obj) {
+void x06_PathSpeedInput(Obj *obj) {
     X06Path *path = (X06Path *)&obj->animSelect;
     s32 mode;
     X06Point *point;
@@ -669,11 +669,11 @@ extern X06Point D_8011E73C[], D_8011F1E4[];
 extern void *D_80121D50[], *D_80121D78[];
 
 /* Follow the path during a jump and restore the linked animation on landing. */
-void func_80117FBC(Obj *obj) {
+void x06_FollowPathJumpRestoreLinked(Obj *obj) {
     s32 onPath;
     Obj *linked = D_8009BCB8;
 
-    func_80117B60(obj);
+    x06_PathSpeedInput(obj);
     {
         X06Path *path = (X06Path *)&obj->animSelect;
 
@@ -710,7 +710,7 @@ void func_80117FBC(Obj *obj) {
             break;
         }
     }
-    func_80117840(obj);
+    x06_PathAddSpeed(obj);
     {
         X06Path *path = (X06Path *)&obj->animSelect;
         X06Point *point = *(X06Point **)obj->padA8;
@@ -827,7 +827,7 @@ void func_80117FBC(Obj *obj) {
 extern void *D_80121D7C[], *D_80121D80[];
 
 /* Follow the jump path, then delay restoring the linked animation. */
-void func_80118470(Obj *obj) {
+void x06_FollowJumpPathDelayRestore(Obj *obj) {
     s32 onPath;
     X06Path *path = (X06Path *)&obj->animSelect;
     Obj *linked = D_8009BCB8;
@@ -868,7 +868,7 @@ void func_80118470(Obj *obj) {
             break;
         }
     }
-    func_80117840(obj);
+    x06_PathAddSpeed(obj);
     {
         X06Path *path = (X06Path *)&obj->animSelect;
         X06Point *point = *(X06Point **)obj->padA8;
@@ -997,7 +997,7 @@ void func_80118470(Obj *obj) {
             obj->substate = 1;
             obj->substate2 = 0;
         }
-        func_801179BC(obj);
+        x06_SelectMotionOffsetApplyFalling(obj);
         if (obj->unk69) {
             obj->velX2 = path->speed >> 1;
         } else {
@@ -1011,7 +1011,7 @@ void func_80118470(Obj *obj) {
 }
 
 /* Reduce speed by the angle difference and set the upward velocity. */
-void func_80118A4C(Obj *obj) {
+void x06_ReduceSpeedAngleDifferenceSet(Obj *obj) {
     s16 *motion = (s16 *)&obj->animSelect;
     s16 angle;
 
@@ -1052,7 +1052,7 @@ extern void *D_80121D74, *D_80121D88;
 extern s16 D_8011E72C[];
 
 /* Follow the course, handle jumps and update the player and camera angles. */
-void func_80118C40(Obj *obj) {
+void x06_CourseFollow(Obj *obj) {
     s32 onPath;
     s32 *camera = (s32 *)D_800A38B8;
     Obj *linked = D_8009BCB8;
@@ -1090,7 +1090,7 @@ void func_80118C40(Obj *obj) {
             do { D_1F800172 = obj->z.h.i; } while (0);
         }
         g_GameState.unk2C = 0;
-        func_80117740(obj);
+        x06_PathAdvanceSegment(obj);
         path->total += path->length;
         path->active = 128;
         path->unk1A = 30;
@@ -1104,7 +1104,7 @@ void func_80118C40(Obj *obj) {
         obj->unk7A = 0;
         break;
     case 1:
-        func_80117B60(obj);
+        x06_PathSpeedInput(obj);
         {
             X06Path *path = (X06Path *)&obj->animSelect;
 
@@ -1141,7 +1141,7 @@ void func_80118C40(Obj *obj) {
                 break;
             }
         }
-        func_80117840(obj);
+        x06_PathAddSpeed(obj);
         {
             X06Path *path = (X06Path *)&obj->animSelect;
             X06Point *point = *(X06Point **)obj->padA8;
@@ -1158,7 +1158,7 @@ void func_80118C40(Obj *obj) {
             obj->x.h.i = point->x + obj->unk30;
             obj->z.h.i = point->z + obj->unk38;
         }
-        func_801179BC(obj);
+        x06_SelectMotionOffsetApplyFalling(obj);
         if (obj->unk69) {
             if (!D_8009BCA6 && !path->unk18 && (sp_PadPressed & D_1F8003C6)) {
                 linked->anim = D_80121D74;
@@ -1188,7 +1188,7 @@ void func_80118C40(Obj *obj) {
         }
         break;
     case 2:
-        func_80117B60(obj);
+        x06_PathSpeedInput(obj);
         {
             X06Path *path = (X06Path *)&obj->animSelect;
 
@@ -1225,7 +1225,7 @@ void func_80118C40(Obj *obj) {
                 break;
             }
         }
-        func_80117840(obj);
+        x06_PathAddSpeed(obj);
         {
             X06Path *path = (X06Path *)&obj->animSelect;
             X06Point *point = *(X06Point **)obj->padA8;
@@ -1263,7 +1263,7 @@ void func_80118C40(Obj *obj) {
         }
         break;
     case 3:
-        func_80117B60(obj);
+        x06_PathSpeedInput(obj);
         {
             X06Path *path = (X06Path *)&obj->animSelect;
 
@@ -1300,7 +1300,7 @@ void func_80118C40(Obj *obj) {
                 break;
             }
         }
-        func_80117840(obj);
+        x06_PathAddSpeed(obj);
         {
             X06Path *path = (X06Path *)&obj->animSelect;
             X06Point *point = *(X06Point **)obj->padA8;
@@ -1377,14 +1377,14 @@ void func_80118C40(Obj *obj) {
             linked->anim = D_80121D50[0];
             Anim_ReloadCountdown(linked);
             obj->unk9C = 0;
-            func_80118A4C(obj);
+            x06_ReduceSpeedAngleDifferenceSet(obj);
         }
         break;
     case 4:
-        func_80118470(obj);
+        x06_FollowJumpPathDelayRestore(obj);
         break;
     case 5:
-        func_80117FBC(obj);
+        x06_FollowPathJumpRestoreLinked(obj);
         break;
     }
 
@@ -1512,11 +1512,11 @@ storeHeading:
     }
 }
 
-s32 func_8011A304(Obj *obj);
-s32 func_8011A588(Obj *obj);
+s32 x06_BlendModelMoveFourLinked(Obj *obj);
+s32 x06_BlendNextModelInSeq(Obj *obj);
 
 /* Start model transitions from the parent's state and oscillate while unpaused. */
-void func_80119A8C(Obj *obj) {
+void x06_StartModelTransParentsState(Obj *obj) {
     Obj *parent = obj->parent;
     s16 *motion = (s16 *)&parent->animSelect;
 
@@ -1536,17 +1536,17 @@ void func_80119A8C(Obj *obj) {
         break;
     case 2:
         if (!parent->unk9C) {
-            func_8011A304(obj);
+            x06_BlendModelMoveFourLinked(obj);
             obj->substate++;
         }
         break;
     case 3:
-        if (func_8011A304(obj) == 1) {
+        if (x06_BlendModelMoveFourLinked(obj) == 1) {
             obj->substate = 1;
         }
         break;
     case 4:
-        func_8011A588(obj);
+        x06_BlendNextModelInSeq(obj);
         break;
     }
     if (!D_8009BCAA) {
@@ -1557,10 +1557,10 @@ void func_80119A8C(Obj *obj) {
 }
 
 extern void *D_80121D4C[];
-void func_8011A2D4(Obj *obj);
+void x06_ResolveModelPtr(Obj *obj);
 
 /* Initialize or update a linked model and its child transforms. */
-void func_80119BCC(Obj *obj) {
+void x06_InitUpdateLinkedModelChild(Obj *obj) {
     Obj *child;
     /* Keep the parent across the matrix operations. */
     register Obj *parent asm("s0");
@@ -1701,7 +1701,7 @@ void func_80119BCC(Obj *obj) {
         switch (obj->variant) {
         case 0:
             if (!g_Area) {
-                func_80118C40(obj);
+                x06_CourseFollow(obj);
             } else {
                 u8 sub = obj->substate;
                 switch (sub) {
@@ -1737,7 +1737,7 @@ void func_80119BCC(Obj *obj) {
             break;
         case 1:
             if (!g_Area) {
-                func_80119A8C(obj);
+                x06_StartModelTransParentsState(obj);
             } else {
                 Obj *root = obj->parent;
                 u8 sub = obj->substate;
@@ -1749,7 +1749,7 @@ void func_80119BCC(Obj *obj) {
 #else
                     if (g_GameState.area == 1 && D_8009BCEA) {
                         *(s16 *)&obj->unkAC = 3;
-                        func_8011A2D4(obj);
+                        x06_ResolveModelPtr(obj);
                         obj->substate = 3;
                     } else {
                         *(s16 *)&obj->unkAC = 1;
@@ -1763,7 +1763,7 @@ void func_80119BCC(Obj *obj) {
                     }
                     break;
                 case 2:
-                    if (func_8011A588(obj) == 2) {
+                    if (x06_BlendNextModelInSeq(obj) == 2) {
                         obj->substate++;
                     }
                     break;
@@ -1860,7 +1860,7 @@ void func_80119BCC(Obj *obj) {
                 obj->substate = sub + 1;
                 child->anim = D_80121D4C[0];
                 Anim_ReloadCountdown(child);
-                func_80117654(6, 100, 100);
+                x06_SpawnType56List(6, 100, 100);
                 break;
             case 1:
                 break;
@@ -1877,7 +1877,7 @@ void func_80119BCC(Obj *obj) {
 }
 
 /* Initialize the task, advance its animation, or release it. */
-void func_8011A238(Obj *obj) {
+void x06_InitTaskAdvanceAnimRelease(Obj *obj) {
     switch (obj->state) {
     case 0: {
         u8 next;
@@ -1904,7 +1904,7 @@ void func_8011A238(Obj *obj) {
 }
 
 /* Resolve the object's model pointer through its table offset. */
-void func_8011A2D4(Obj *obj) {
+void x06_ResolveModelPtr(Obj *obj) {
     /* Reuse the index register for the base address and read the table twice. */
     u8 *volatile *table = &sp_ModelFile;
     s32 *entry = (s32 *)*table;
@@ -1931,7 +1931,7 @@ typedef struct {
 extern u8 *D_1F80031C;
 
 /* Blend the model and move the four linked objects apart and back. */
-s32 func_8011A304(Obj *obj) {
+s32 x06_BlendModelMoveFourLinked(Obj *obj) {
     Obj *child;
     /* Preserve both model base reads before calculating the target. */
     /* Keep the target base in v1 while reading the file header. */
@@ -2024,7 +2024,7 @@ s32 func_8011A304(Obj *obj) {
 }
 
 /* Blend to the next model in the sequence and adjust the camera offset. */
-s32 func_8011A588(Obj *obj) {
+s32 x06_BlendNextModelInSeq(Obj *obj) {
     Obj *camera = D_8009BCB8;
     /* Keep the target base in v1 while reading the file header. */
     register u8 *target asm("v1");
@@ -2141,7 +2141,7 @@ s32 func_8011A588(Obj *obj) {
 }
 
 /* Blend in reverse order and bounce once before settling on model zero. */
-s32 func_8011A8B0(Obj *obj) {
+s32 x06_BlendInRevOrderBounce(Obj *obj) {
     /* Keep the target base in v1 while reading the file header. */
     register u8 *target asm("v1");
     u8 *header;
@@ -2270,7 +2270,7 @@ extern void *D_801221D4[];
 extern s32 D_800A38D8;
 
 /* Position the sprite relative to the camera and draw it within the visible range. */
-void func_8011ABF4(Obj *obj) {
+void x06_PosSpriteRelCamDraw(Obj *obj) {
     u8 state = obj->state;
     s16 x, y;
 
@@ -2315,12 +2315,12 @@ void func_8011ABF4(Obj *obj) {
     }
 }
 
-s32 func_8011DF14(Obj *);
+s32 x06_SubmitVisible(Obj *);
 extern u8 D_8007DD88[];
 extern void (*D_8007DE28[])(Obj *);
 
 /* Initialize, animate, dispatch, or release the item according to its state. */
-void func_8011AD80(Obj *obj) {
+void x06_InitAnimDispatchReleaseItem(Obj *obj) {
     switch (obj->state) {
     case 0: {
         u8 state;
@@ -2334,7 +2334,7 @@ void func_8011AD80(Obj *obj) {
 #ifdef VERSION_JP
         if (Obj_DispatchIfVisible(obj)) {
 #else
-        if (func_8011DF14(obj)) {
+        if (x06_SubmitVisible(obj)) {
 #endif
             Anim_Tick(obj);
         }
@@ -2359,7 +2359,7 @@ typedef struct {
 void SetSprt8(void *);
 
 /* Allocate and submit an eight-pixel sprite using the selected palette. */
-void func_8011AE68(s16 x, s16 y, u8 u, u8 v, s32 palette) {
+void x06_DrawSprite8(s16 x, s16 y, u8 u, u8 v, s32 palette) {
     X06Sprite8 *sprite = (X06Sprite8 *)sp_NextPrim;
 
     SetSprt8(sprite);
@@ -2375,7 +2375,7 @@ void func_8011AE68(s16 x, s16 y, u8 u, u8 v, s32 palette) {
 }
 
 /* Reset the event counters and arm the update. */
-void func_8011AF40(void) {
+void x06_ResetEventCountersArmUpdate(void) {
     D_800B0770[0] = 1;
     D_800B0770[2] = 0;
     D_800B0770[3] = 0;
@@ -2384,10 +2384,10 @@ void func_8011AF40(void) {
 }
 
 extern s16 D_800B0778;
-void func_8011AFF0(u8 *context);
+void x06_DrawEventHud(u8 *context);
 
 /* Reset the countdown while paused and draw when the event is ready. */
-void func_8011AF78(void) {
+void x06_ResetCountdownPausedDrawEvent(void) {
     u8 *context = D_800B0770;
 
     if (g_GameState.unk2 != 0) {
@@ -2399,38 +2399,38 @@ void func_8011AF78(void) {
 #else
         if (D_800B0778 == 0 && (context[0] & 1)) {
 #endif
-            func_8011AFF0(context);
+            x06_DrawEventHud(context);
         }
     }
 }
 
-void func_8011B084(u8 *, s16, s16);
-void func_8011B7F0(u8 *, s16, s16);
-void func_8011BF5C(u8 *, s32, s16, s16);
-void func_8011C0BC(u8 *, s16, s16);
+void x06_DrawLiveTime(u8 *, s16, s16);
+void x06_DrawTargetTime(u8 *, s16, s16);
+void x06_AnimIconZeroDrawGauge(u8 *, s32, s16, s16);
+void x06_DrawCounterDigits(u8 *, s16, s16);
 
 /* Draw the event HUD using separate sprite banks for the gauge and counter. */
-void func_8011AFF0(u8 *context) {
+void x06_DrawEventHud(u8 *context) {
     DrawEnvBuf env;
 
     GetDrawEnv(&env);
     Gfx_AddDrawMode((u16)env.tpage, 1);
     *(u32 *)(context + 0x18) = D_1F8002D4[0];
-    func_8011B084(context, 16, 16);
-    func_8011B7F0(context, 16, 26);
+    x06_DrawLiveTime(context, 16, 16);
+    x06_DrawTargetTime(context, 16, 26);
 #ifdef VERSION_EU
-    func_8011BF5C(context, 0, 136, 240);
+    x06_AnimIconZeroDrawGauge(context, 0, 136, 240);
     *(u32 *)(context + 0x18) = D_1F8002D8;
-    func_8011C0BC(context, 24, 240);
+    x06_DrawCounterDigits(context, 24, 240);
 #else
-    func_8011BF5C(context, 0, 136, 208);
+    x06_AnimIconZeroDrawGauge(context, 0, 136, 208);
     *(u32 *)(context + 0x18) = D_1F8002D8;
-    func_8011C0BC(context, 24, 208);
+    x06_DrawCounterDigits(context, 24, 208);
 #endif
 }
 
 /* Draw the live time label, separators and five digits. */
-void func_8011B084(u8 *context, s16 x, s16 y) {
+void x06_DrawLiveTime(u8 *context, s16 x, s16 y) {
     s16 frames = D_8009C34A;
     s16 value, digit;
 
@@ -2637,7 +2637,7 @@ void func_8011B084(u8 *context, s16 x, s16 y) {
 }
 
 /* Draw the threshold time label, separators and five digits. */
-void func_8011B7F0(u8 *context, s16 x, s16 y) {
+void x06_DrawTargetTime(u8 *context, s16 x, s16 y) {
     s16 value, digit;
 
     /* Stage each glyph's X and U before allocating the sprite. */
@@ -2847,7 +2847,7 @@ extern u16 D_8011F5AE[];
 extern u16 *D_801221C0;
 
 /* Animate the icon at zero and draw the gauge over its background. */
-void func_8011BF5C(u8 *context, s32 unused, s16 x, s16 y) {
+void x06_AnimIconZeroDrawGauge(u8 *context, s32 unused, s16 x, s16 y) {
     Obj *task = D_8009BCB4;
     TileRect rect;
     u16 icon;
@@ -2885,7 +2885,7 @@ extern u16 *D_8001225C[];
 #endif
 
 /* Draw one or two counter digits and the accompanying icon. */
-void func_8011C0BC(u8 *context, s16 x, s16 y) {
+void x06_DrawCounterDigits(u8 *context, s16 x, s16 y) {
     u8 *count = &D_8009BCE8;
     s32 icon;
 
@@ -2922,7 +2922,7 @@ typedef struct {
 } X06Part;
 
 /* Draw visible sprite parts at their original size with optional mirroring. */
-void func_8011C234(Obj *obj) {
+void x06_DrawSpriteParts(Obj *obj) {
     X06Quad *quad;
     X06Part *part;
     s16 *frame;
@@ -3034,7 +3034,7 @@ void func_8011C234(Obj *obj) {
 }
 
 /* Scale the animation frame and draw its visible parts with optional mirroring. */
-void func_8011C500(Obj *obj) {
+void x06_ScaleAnimFrameDrawVis(Obj *obj) {
     X06Quad *quad;
     X06Part *part;
     s16 *frame;
@@ -3180,7 +3180,7 @@ extern s32 D_1F800078;
 }
 
 /* Draw the rotated sprite, mirroring the parts by facing. */
-void func_8011C824(Obj *obj) {
+void x06_DrawSpritePartsRotated(Obj *obj) {
     X06Quad *quad;
     X06Part *part;
     /* Keep the frame in a1 and reload its base for the part offset. */
@@ -3313,7 +3313,7 @@ void func_8011C824(Obj *obj) {
 }
 
 /* Draw the scaled and rotated sprite, mirroring the parts by facing. */
-void func_8011CF38(Obj *obj) {
+void x06_DrawSpritePartsScaled(Obj *obj) {
     X06Quad *quad;
     X06Part *part;
     /* Keep the frame in a1 and reload its base for the part offset. */
@@ -3437,11 +3437,7 @@ void func_8011CF38(Obj *obj) {
 #undef X06_PROJECT
 
 /* Classify the current value against the three thresholds. */
-#if defined(VERSION_EU) || defined(VERSION_JP)
-s32 func_eu0_x06_8011DE20(void) {
-#else
-s32 func_8011D6A8(void) {
-#endif
+s32 x06_ClassifyThreshold(void) {
     s32 value = D_8009C34A;
     s32 result;
 
@@ -3456,7 +3452,7 @@ s32 func_8011D6A8(void) {
 }
 
 /* Trigger the contact reaction and decrement the linked task counter. */
-void func_8011D6F8(Obj *obj, Obj *other) {
+void x06_TriggerContactReactDecLinked(Obj *obj, Obj *other) {
     /* Keep the combined result in v0 for the final contact check. */
     register s32 overlap asm("v0");
 
@@ -3509,7 +3505,7 @@ extern void Contact_UpdateOverlappingQueued(Obj *obj);
 extern void Contact_DispatchPlayerQueue21C(Obj *obj);
 
 /* Run both player update routines. */
-void func_8011D858(void) {
+void x06_RunPlayerUpdateRoutines(void) {
     Obj *player = &g_Player;
 
     Contact_UpdateOverlappingQueued(player);

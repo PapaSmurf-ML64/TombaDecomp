@@ -14,10 +14,10 @@ extern u16 D_1F8003C8;
 #endif
 
 void Obj_MoveYByTable(Obj *, u16);
-void func_80134E50(Obj *obj);
+void x00_TurnTowardCamSteeringBack(Obj *obj);
 
 /* Run the area interaction script, including dialogue and health recovery. */
-void func_801341A0(Obj *obj) {
+void x00_InteractionScript(Obj *obj) {
     u8 state = obj->state;
     X00Command *cmd;
     SPos pos;
@@ -439,7 +439,7 @@ void func_801341A0(Obj *obj) {
 }
 
 /* Turn toward the camera, steering back toward a fixed point outside the bounds. */
-void func_80134E50(Obj *obj) {
+void x00_TurnTowardCamSteeringBack(Obj *obj) {
     SVec2 from, to;
     u32 delta;
 

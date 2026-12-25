@@ -5,7 +5,7 @@ extern SAnimSet D_8011BAA0[];
 extern void *D_8011EBEC[];
 
 /* Save the sprite's starting position and subtract the camera offsets each frame. */
-void func_80115B0C(Obj *obj) {
+void x02_SaveSpritesStartingPosSubtract(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
@@ -51,7 +51,7 @@ extern X02AnimSet D_8011BA04[];
 extern void **D_8011BA4C;
 
 /* Select the subtype animation and set the layer for subtype 1. */
-void func_80115C78(Obj *obj, s16 animation, s16 frame) {
+void x02_SelectSubtypeAnimSetLayer(Obj *obj, s16 animation, s16 frame) {
     /* Separate calls let GCC merge the frame setup with each table lookup. */
     if (obj->subtype == 1) {
         if ((u16)animation == 4) {
@@ -78,7 +78,7 @@ typedef struct {
 extern X02Sprite D_8011BA00[];
 
 /* Choose the sprite animation from progress flags and track the camera. */
-void func_80115D10(Obj *obj) {
+void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -429,7 +429,7 @@ void func_80115D10(Obj *obj) {
 }
 
 /* Check player overlap while the event is active and the player can interact. */
-s32 func_801166F0(Obj *obj) {
+s32 x02_CheckPlayerOverlapEventPlayer(Obj *obj) {
     if (!D_8009BCA2) {
         return 0;
     }
@@ -448,7 +448,7 @@ s32 func_801166F0(Obj *obj) {
 extern u8 D_8009BCA6, D_8009C277;
 
 /* Run the timed transition and activate two linked objects at full scale. */
-void func_80116804(Obj *obj) {
+void x02_RunTimedTransActivateTwo(Obj *obj) {
     Obj *child;
     s32 x, y;
 
@@ -503,11 +503,11 @@ extern volatile u8 D_8009BCDD;
 extern u8 D_8009BCA4;
 
 /* Start the area transition on player contact and advance its timed phases. */
-void func_80116994(Obj *obj) {
+void x02_StartAreaTransOnPlayer(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        if (obj->inView && func_801166F0(obj)) {
+        if (obj->inView && x02_CheckPlayerOverlapEventPlayer(obj)) {
             s32 x;
             s32 y;
 
@@ -602,7 +602,7 @@ extern u16 D_8011BA50[];
 extern s16 D_8011BA90[];
 
 /* Initialize the transition objects and update either the parent or a scaled child. */
-void func_80116C44(Obj *obj) {
+void x02_InitTransObjsUpdateParent(Obj *obj) {
     s16 rect[4];
     Obj *parent;
     s32 initial, scale, x, y;
@@ -708,10 +708,10 @@ void func_80116C44(Obj *obj) {
                 break;
             }
             case 1:
-                func_80116804(obj);
+                x02_RunTimedTransActivateTwo(obj);
                 break;
             case 2:
-                func_80116994(obj);
+                x02_StartAreaTransOnPlayer(obj);
                 break;
             }
         }
@@ -725,7 +725,7 @@ void func_80116C44(Obj *obj) {
 }
 
 /* Change the starting frame when the requested animation changes. */
-void func_8011703C(Obj *obj, s16 animation, s16 frame) {
+void x02_ChangeStartingFrameRequestedAnim(Obj *obj, s16 animation, s16 frame) {
     /* Keep the animation check after the player state stores. */
     if (animation != *(volatile u16 *)&obj->lastAnimIndex) {
         obj->anim = D_8011BAA0[obj->subtype].anims[animation];
@@ -737,7 +737,7 @@ void func_8011703C(Obj *obj, s16 animation, s16 frame) {
 extern u8 D_8009C1AC;
 
 /* Choose the interaction by progress and trigger event 0xA0 when enabled. */
-void func_801170C0(Obj *obj) {
+void x02_ChooseInteractProgTriggerEvent(Obj *obj) {
     SPos pos;
 
     switch (obj->substate2) {
@@ -816,7 +816,7 @@ void func_801170C0(Obj *obj) {
 }
 
 /* Spawn a random interaction and restore player control when it finishes. */
-void func_80117378(Obj *obj) {
+void x02_RandomInteraction(Obj *obj) {
     SPos pos;
 
     switch (obj->substate2) {

@@ -9,7 +9,7 @@
 extern void *D_8013EE44, *D_8013EE30;
 
 /* Select the message by facing and release the player when it closes. */
-void func_80138AA8(Obj *obj) {
+void x01_SelectMsgFacingReleasePlayer(Obj *obj) {
     u8 state = obj->substate2;
 
     switch (state) {
@@ -72,10 +72,10 @@ void func_80138AA8(Obj *obj) {
 
 extern void *D_8013EE08[];
 extern u8 D_8009C127;
-void func_801387A4(Obj *obj);
+void x01_AltAnimFramesTimeEvent(Obj *obj);
 
 /* Initialize the variant and select its interaction handler from the progress flag. */
-void func_80138C4C(Obj *obj) {
+void x01_InitVariantSelectInteractHandler(Obj *obj) {
     u8 state = obj->state;
     s32 variant;
 
@@ -111,9 +111,9 @@ void func_80138C4C(Obj *obj) {
     case 1:
         Obj_DispatchIfVisible(obj);
         if (!obj->brightness) {
-            func_801387A4(obj);
+            x01_AltAnimFramesTimeEvent(obj);
         } else {
-            func_80138AA8(obj);
+            x01_SelectMsgFacingReleasePlayer(obj);
         }
         break;
     case 2:
@@ -135,11 +135,11 @@ typedef struct {
 
 extern u8 D_8009C1C1, D_8009C246, D_8009C247;
 extern u8 D_8009C11A, D_8009C426;
-void func_80139C04(Obj *obj);
-void func_801397E8(Obj *obj);
+void x01_MovePlayerEventPosWait(Obj *obj);
+void x01_ActivateTriggerTargetCouldSpawned(Obj *obj);
 
 /* Spawn the target of the area trigger while progress permits. */
-void func_80138DB8(X01Trigger *trigger) {
+void x01_SpawnTargetAreaTriggerProg(X01Trigger *trigger) {
     Obj *obj;
 
     if (D_8009C11A < 2 && !(D_8009BCEC & 0x100)) {
@@ -163,7 +163,7 @@ void func_80138DB8(X01Trigger *trigger) {
 }
 
 /* Arm the area event when the player is near its target and presses the required input. */
-s32 func_80138E64(X01Trigger *trigger) {
+s32 x01_ArmAreaEventPlayerNear(X01Trigger *trigger) {
     u32 mode = D_8009C11A;
     Obj *target = trigger->target;
     s32 success = 0;
@@ -215,7 +215,7 @@ done:
 extern u8 D_8009C224;
 
 /* Show the message for this stage and launch the target toward the player on the second visit. */
-void func_80138F88(X01Trigger *trigger) {
+void x01_ShowMsgStageLaunchTarget(X01Trigger *trigger) {
     Obj *obj = (Obj *)trigger;
     Obj *target = trigger->target;
     Obj *message;
@@ -441,14 +441,14 @@ void func_80138F88(X01Trigger *trigger) {
 }
 
 /* Set the object state to 3. */
-void func_80139404(Obj *obj) {
+void x01_ObjClose(Obj *obj) {
     obj->state = 3;
 }
 
 extern u8 D_8009C362, D_8009C41A;
 
 /* Spawn the trigger target and link a second object to it in modes 1 and 2. */
-void func_80139410(X01Trigger *trigger) {
+void x01_SpawnTriggerTargetLinkSecond(X01Trigger *trigger) {
     Obj *target;
     Obj *partner;
 
@@ -487,7 +487,7 @@ void func_80139410(X01Trigger *trigger) {
 }
 
 /* Enable the area event when the player is in range and presses the required input. */
-s32 func_8013952C(Obj *obj) {
+s32 x01_EnableAreaEventPlayerIn(Obj *obj) {
     u32 mode = D_8009C213;
     s32 success = 0;
     u16 pressed;
@@ -523,7 +523,7 @@ done:
 }
 
 /* Face the target while the message for the current mode is open. */
-void func_80139610(Obj *obj) {
+void x01_FaceTargetMsgModeOpen(Obj *obj) {
     Obj *target = ((X01Trigger *)obj)->target;
     Obj *message;
     s16 **animation;
@@ -589,12 +589,12 @@ void func_80139610(Obj *obj) {
 }
 
 /* Set the object state to 3. */
-void func_801397DC(Obj *obj) {
+void x01_ObjClose2(Obj *obj) {
     obj->state = 3;
 }
 
 /* Activate the trigger only if the target could be spawned. */
-void func_801397E8(Obj *obj) {
+void x01_ActivateTriggerTargetCouldSpawned(Obj *obj) {
     Obj **target = &((X01Trigger *)obj)->target;
     Obj *child;
     u8 *progress;
@@ -659,7 +659,7 @@ void func_801397E8(Obj *obj) {
 }
 
 /* Check the progress-specific trigger and latch the input while the player is in range. */
-s16 func_8013999C(Obj *obj) {
+s16 x01_CheckProgSpecificTriggerLatch(Obj *obj) {
     X01Trigger *trigger = (X01Trigger *)obj;
     Obj *target = trigger->target;
     s32 success = 0;
@@ -734,7 +734,7 @@ s16 func_8013999C(Obj *obj) {
 }
 
 /* Move the player to the event position and wait for the message to close. */
-void func_80139C04(Obj *obj) {
+void x01_MovePlayerEventPosWait(Obj *obj) {
     Obj *target = ((X01Trigger *)obj)->target;
     Obj *message;
 
@@ -785,7 +785,7 @@ void func_80139C04(Obj *obj) {
 }
 
 /* Run one of two conversations and restore player control after the final delay. */
-void func_80139DF0(Obj *obj) {
+void x01_RunOneTwoConversationsRestore(Obj *obj) {
     Obj *target = ((X01Trigger *)obj)->target;
     /* Separate message and progress pointers preserve the register choices in each phase. */
     Obj *message, *finalMessage;
@@ -956,7 +956,7 @@ void func_80139DF0(Obj *obj) {
 }
 
 /* Turn the player and target toward each other, show a message and reload the area. */
-void func_8013A248(Obj *obj) {
+void x01_TurnPlayerTargetTowardShow(Obj *obj) {
     Obj *target = ((X01Trigger *)obj)->target;
     Obj *message;
 
@@ -1003,7 +1003,7 @@ void func_8013A248(Obj *obj) {
 }
 
 /* Show the event message, then return control to the player and reset the target. */
-void func_8013A42C(Obj *obj) {
+void x01_ShowEventMsgReturnCtrl(Obj *obj) {
     Obj *target = ((X01Trigger *)obj)->target;
     Obj *message;
 
@@ -1044,45 +1044,45 @@ void func_8013A42C(Obj *obj) {
     }
 }
 
-void func_8013A248(Obj *obj);
-void func_8013A42C(Obj *obj);
+void x01_TurnPlayerTargetTowardShow(Obj *obj);
+void x01_ShowEventMsgReturnCtrl(Obj *obj);
 
 /* Select the event handler from the two progress bytes. */
-void func_8013A58C(Obj *obj) {
+void x01_SelectEventHandlerTwoProg(Obj *obj) {
     switch (D_8009C1C1) {
     case 1:
         switch (D_8009C246) {
         case 0:
-            func_80139C04(obj);
+            x01_MovePlayerEventPosWait(obj);
             break;
         case 1:
-            func_80139DF0(obj);
+            x01_RunOneTwoConversationsRestore(obj);
             break;
         }
         break;
     case 2:
         if (D_8009C246 == 0) {
-            func_8013A248(obj);
+            x01_TurnPlayerTargetTowardShow(obj);
         }
         break;
     case 3:
         if (D_8009C246 == 0) {
-            func_8013A42C(obj);
+            x01_ShowEventMsgReturnCtrl(obj);
         }
         break;
     case 0xFF:
-        func_80139DF0(obj);
+        x01_RunOneTwoConversationsRestore(obj);
         break;
     }
 }
 
 /* Set the object state to 3. */
-void func_8013A670(Obj *obj) {
+void x01_ObjClose3(Obj *obj) {
     obj->state = 3;
 }
 
 /* Link the two targets and spawn at most thirty children according to progress. */
-void func_8013A67C(Obj *obj) {
+void x01_LinkTwoTargetsSpawnThirty(Obj *obj) {
     Obj *first, *second;
     s16 count, i;
 
@@ -1151,7 +1151,7 @@ void func_8013A67C(Obj *obj) {
 }
 
 /* Test whether the progress flag is below 0xFF. */
-s32 func_8013A83C(void) {
+s32 x01_TestProgFlagFF(void) {
     return D_8009C1BE != 0xFF;
 }
 
@@ -1173,7 +1173,7 @@ typedef struct X01Lift {
 } X01Lift;
 
 /* Shake the target, then raise it with the player and partner before the area change. */
-void func_8013A854(Obj *obj) {
+void x01_ShakeTargetRaisePlayerPartner(Obj *obj) {
     X01Lift *lift = (X01Lift *)obj;
     Obj *target = lift->target;
     Obj *partner;
@@ -1280,13 +1280,13 @@ void func_8013A854(Obj *obj) {
 }
 
 /* Set the object state to 3. */
-void func_8013ACB0(Obj *obj) {
+void x01_ObjClose4(Obj *obj) {
     obj->state = 3;
 }
 
 
 /* Initialize the first input trigger, run its armed event or release the task. */
-void func_8013ACBC(X01Trigger *trigger) {
+void x01_InitFirstInputTriggerRun(X01Trigger *trigger) {
     switch (trigger->state) {
     case 0:
         {
@@ -1351,12 +1351,12 @@ void func_8013ACBC(X01Trigger *trigger) {
             result = success;
         check:
             if (result) {
-                func_80138F88(trigger);
+                x01_ShowMsgStageLaunchTarget(trigger);
             }
         }
 #else
-        if ((s16)func_80138E64(trigger)) {
-            func_80138F88(trigger);
+        if ((s16)x01_ArmAreaEventPlayerNear(trigger)) {
+            x01_ShowMsgStageLaunchTarget(trigger);
         }
 #endif
         break;
@@ -1371,10 +1371,10 @@ void func_8013ACBC(X01Trigger *trigger) {
 
 
 /* Initialize the second input trigger, run its armed event or release the task. */
-void func_8013ADE8(Obj *obj) {
+void x01_InitSecondInputTriggerRun(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_80139410((X01Trigger *)obj);
+        x01_SpawnTriggerTargetLinkSecond((X01Trigger *)obj);
         break;
     case 1:
         {
@@ -1410,7 +1410,7 @@ void func_8013ADE8(Obj *obj) {
 #endif
         done:
             if ((s16)success) {
-                func_80139610(obj);
+                x01_FaceTargetMsgModeOpen(obj);
             }
         }
         break;
@@ -1423,39 +1423,39 @@ void func_8013ADE8(Obj *obj) {
     }
 }
 
-void func_801397E8(Obj *obj);
+void x01_ActivateTriggerTargetCouldSpawned(Obj *obj);
 
 /* Initialize, dispatch the selected event when ready, or release the task. */
-void func_8013AF5C(Obj *obj) {
+void x01_InitDispatchEventReadyRelease(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_801397E8(obj);
+        x01_ActivateTriggerTargetCouldSpawned(obj);
         break;
     case 1:
-        if (func_8013999C(obj)) {
+        if (x01_CheckProgSpecificTriggerLatch(obj)) {
             switch (D_8009C1C1) {
             case 1:
                 switch (D_8009C246) {
                 case 0:
-                    func_80139C04(obj);
+                    x01_MovePlayerEventPosWait(obj);
                     break;
                 case 1:
-                    func_80139DF0(obj);
+                    x01_RunOneTwoConversationsRestore(obj);
                     break;
                 }
                 break;
             case 2:
                 if (D_8009C246 == 0) {
-                    func_8013A248(obj);
+                    x01_TurnPlayerTargetTowardShow(obj);
                 }
                 break;
             case 3:
                 if (D_8009C246 == 0) {
-                    func_8013A42C(obj);
+                    x01_ShowEventMsgReturnCtrl(obj);
                 }
                 break;
             case 0xFF:
-                func_80139DF0(obj);
+                x01_RunOneTwoConversationsRestore(obj);
                 break;
             }
         }
@@ -1471,17 +1471,17 @@ void func_8013AF5C(Obj *obj) {
 
 
 /* Initialize the task, update while progress is incomplete, or finish and release it. */
-void func_8013B0D8(Obj *obj) {
+void x01_InitTaskUpdateProgIncomplete(Obj *obj) {
     s32 active;
 
     switch (obj->state) {
     case 0:
-        func_8013A67C(obj);
+        x01_LinkTwoTargetsSpawnThirty(obj);
         break;
     case 1:
         active = D_8009C1BE != 0xFF;
         if (active) {
-            func_8013A854(obj);
+            x01_ShakeTargetRaisePlayerPartner(obj);
         }
         break;
     case 2:
@@ -1496,7 +1496,7 @@ void func_8013B0D8(Obj *obj) {
 extern s16 D_8013BD38[];
 
 /* Start the spawn timer on a 32-unit boundary and track up to two children. */
-void func_8013B180(Obj *obj) {
+void x01_StartSpawnTimerOn32(Obj *obj) {
     s16 *work = (s16 *)&obj->dispatchList;
     Obj *child;
     u16 position;
@@ -1557,7 +1557,7 @@ extern Pair16 D_8013BD48[];
 extern s16 D_8013BD58[];
 
 /* Spawn up to two objects with randomized delays and positions. */
-void func_8013B360(Obj *obj) {
+void x01_SpawnUpTwoObjsRandomized(Obj *obj) {
     Obj *child;
     s32 index;
 

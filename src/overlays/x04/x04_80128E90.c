@@ -3,7 +3,7 @@
 extern SAnimSet D_80130460[];
 
 /* Start the contact event, wait for its helper and restore the player. */
-void func_80128E90(Obj *obj) {
+void x04_StartContactEventWaitHelper(Obj *obj) {
     SPos pos;
 
     switch (obj->substate2) {
@@ -63,7 +63,7 @@ void func_80128E90(Obj *obj) {
 }
 
 /* Move toward the target coordinates and clear the flag after both axes stop. */
-void func_801290C4(Obj *obj) {
+void x04_MoveTowardTargetCoordsClear(Obj *obj) {
     if (*(s32 *)&obj->velX != 0) {
         if (obj->velX != 0) {
             if (obj->xRef->h.i < obj->velX2) {
@@ -98,7 +98,7 @@ void func_801290C4(Obj *obj) {
 }
 
 /* Dispatch the subtype update, waiting for the trigger in subtype zero. */
-void func_801291C0(Obj *obj) {
+void x04_DispatchSubtypeUpdateWaitingTrigger(Obj *obj) {
     switch (obj->subtype) {
     case 0:
         switch (obj->substate) {
@@ -108,7 +108,7 @@ void func_801291C0(Obj *obj) {
             }
             break;
         case 1:
-            func_80128E90(obj);
+            x04_StartContactEventWaitHelper(obj);
             break;
         case 3:
             Anim_Tick(obj);
@@ -116,7 +116,7 @@ void func_801291C0(Obj *obj) {
         }
         break;
     case 1:
-        func_801290C4(obj);
+        x04_MoveTowardTargetCoordsClear(obj);
         break;
     }
 }
@@ -124,7 +124,7 @@ void func_801291C0(Obj *obj) {
 extern SBoxAttr D_80130458[];
 
 /* Initialize the object from its subtype and brightness-selected animation. */
-void func_80129278(Obj *obj) {
+void x04_InitObjSubtypeBrightnessAnim(Obj *obj) {
     obj->unk6C = D_80130458[obj->subtype].box[0];
     obj->unk6E = D_80130458[obj->subtype].box[1];
     obj->unk70 = D_80130458[obj->subtype].box[2];
@@ -142,10 +142,10 @@ void func_80129278(Obj *obj) {
 }
 
 /* Initialize the object, update its animation and subtype, then release it. */
-void func_801293D4(Obj *obj) {
+void x04_InitObjUpdateAnimSubtype(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_80129278(obj);
+        x04_InitObjSubtypeBrightnessAnim(obj);
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
@@ -158,7 +158,7 @@ void func_801293D4(Obj *obj) {
                 }
                 break;
             case 1:
-                func_80128E90(obj);
+                x04_StartContactEventWaitHelper(obj);
                 break;
             case 3:
                 Anim_Tick(obj);
@@ -166,7 +166,7 @@ void func_801293D4(Obj *obj) {
             }
             break;
         case 1:
-            func_801290C4(obj);
+            x04_MoveTowardTargetCoordsClear(obj);
             break;
         }
         break;
@@ -182,7 +182,7 @@ void func_801293D4(Obj *obj) {
 extern SAnimSet D_80130478[];
 
 /* Select the animation and starting frame from the third table. */
-void func_8012951C(Obj *obj, s16 anim, s16 frame) {
+void x04_SelectAnimStartingFrameTbl(Obj *obj, s16 anim, s16 frame) {
     obj->anim = D_80130478[obj->subtype].anims[anim];
     Anim_Step(obj, frame);
 }
@@ -191,7 +191,7 @@ extern u8 D_8009C295;
 extern s16 D_1F800246;
 
 /* Advance the substate or clear the trigger when the scratch count is too high. */
-void func_80129570(Obj *obj) {
+void x04_AdvanceSubstateClearTriggerScratch(Obj *obj) {
     if (D_8009C295 == 0 && obj->onFlaggedCell != 0) {
         if (D_1F800246 < 2) {
             obj->substate++;
@@ -203,7 +203,7 @@ void func_80129570(Obj *obj) {
 }
 
 /* Move past the trigger, guide the player to x = 160 and run event 0x36. */
-void func_801295CC(Obj *obj) {
+void x04_MovePastTriggerGuidePlayer(Obj *obj) {
     SPos pos;
 
     switch (obj->substate2) {
@@ -287,7 +287,7 @@ void func_801295CC(Obj *obj) {
 }
 
 /* Advance animation and handle the trigger or active substate. */
-void func_80129920(Obj *obj) {
+void x04_AdvanceAnimHandleTriggerSubstate(Obj *obj) {
     Anim_Tick(obj);
     switch (obj->substate) {
     case 0:
@@ -301,7 +301,7 @@ void func_80129920(Obj *obj) {
         }
         break;
     case 1:
-        func_801295CC(obj);
+        x04_MovePastTriggerGuidePlayer(obj);
         break;
     case 3:
         Anim_Tick(obj);
@@ -312,7 +312,7 @@ void func_80129920(Obj *obj) {
 extern SBoxAttr D_80130470[];
 
 /* Initialize the object when the progress flag is clear. */
-void func_801299F0(Obj *obj) {
+void x04_InitObjProgFlagClear(Obj *obj) {
     u8 flags, state, layer;
 
     if (D_8009C295 != 0) {
@@ -339,10 +339,10 @@ void func_801299F0(Obj *obj) {
 }
 
 /* Run the trigger object's initialization, active update and release. */
-void func_80129B68(Obj *obj) {
+void x04_RunTriggerObjsInitializationUpdate(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_801299F0(obj);
+        x04_InitObjProgFlagClear(obj);
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
@@ -359,7 +359,7 @@ void func_80129B68(Obj *obj) {
             }
             break;
         case 1:
-            func_801295CC(obj);
+            x04_MovePastTriggerGuidePlayer(obj);
             break;
         case 3:
             Anim_Tick(obj);
@@ -378,7 +378,7 @@ void func_80129B68(Obj *obj) {
 extern void *D_80133FEC;
 
 /* Follow the player, constrain movement at the area boundaries and run event 10. */
-void func_80129CC0(Obj *obj) {
+void x04_FollowPlayerConstrainMoveArea(Obj *obj) {
     /* Share the table and index but keep each frame load local. */
     s32 index;
     PlayerFrameOffset *base;
@@ -635,7 +635,7 @@ void func_80129CC0(Obj *obj) {
 }
 
 /* Initialize the follower, update its animation or boundary event, then release it. */
-void func_8012A4C0(Obj *obj) {
+void x04_InitFollowerUpdateAnimBound(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->unk6C = 8;
@@ -667,7 +667,7 @@ void func_8012A4C0(Obj *obj) {
             Anim_Tick(obj);
             break;
         case 3:
-            func_80129CC0(obj);
+            x04_FollowPlayerConstrainMoveArea(obj);
             break;
         case 4:
             if (!obj->inView) {
@@ -686,7 +686,7 @@ void func_8012A4C0(Obj *obj) {
 }
 
 /* Spawn the sprite at the player's position with the player's facing. */
-void func_8012A638(Obj *parent) {
+void x04_SpawnAtPlayer(Obj *parent) {
     Obj *obj = Actor_AllocType2();
 
     if (obj != NULL) {

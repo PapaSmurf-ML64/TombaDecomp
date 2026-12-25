@@ -34,11 +34,11 @@ void common_VariantAnimLifecycle(Obj *o) {
 }
 
 
-void func_80116FFC(ScoreDisplay *);
-void func_801172E8(ScoreDisplay *);
-void func_801178B8(ScoreDisplay *);
-void func_80119404(ScoreDisplay *);
-void func_80115D0C(ScoreDisplay *);
+void x00_ScorePopupUpdate(ScoreDisplay *);
+void x01_ScorePopupUpdate(ScoreDisplay *);
+void x03_ScorePopupUpdate(ScoreDisplay *);
+void x04_ScorePopupUpdate(ScoreDisplay *);
+void x06_ScorePopupUpdate(ScoreDisplay *);
 void func_80115214(ScoreDisplay *);
 void func_801173FC(Obj *);
 void func_80116C78(ScoreDisplay *);
@@ -49,19 +49,19 @@ void func_801158DC(ScoreDisplay *);
 void common_ScorePopupDispatch(ScoreDisplay *o) {
     switch (g_Stage) {
     case 0:
-        func_80116FFC(o);
+        x00_ScorePopupUpdate(o);
         break;
     case 1:
-        func_801172E8(o);
+        x01_ScorePopupUpdate(o);
         break;
     case 3:
-        func_801178B8(o);
+        x03_ScorePopupUpdate(o);
         break;
     case 4:
-        func_80119404(o);
+        x04_ScorePopupUpdate(o);
         break;
     case 6:
-        func_80115D0C(o);
+        x06_ScorePopupUpdate(o);
         break;
     case 7:
         func_80115214(o);
@@ -83,11 +83,11 @@ void common_ScorePopupDispatch(ScoreDisplay *o) {
     }
 }
 
-void func_80117390(s32, s16, s16, s16, s16);
-void func_8011767C(s32, s16, s16, s16, s16);
-void func_80117C4C(s32, s16, s16, s16, s16);
-void func_80119798(s32, s16, s16, s16, s16);
-void func_801160A0(s32, s16, s16, s16, s16);
+void x00_ScorePopupInit(s32, s16, s16, s16, s16);
+void x01_ScorePopupInit(s32, s16, s16, s16, s16);
+void x03_ScorePopupInit(s32, s16, s16, s16, s16);
+void x04_ScorePopupInit(s32, s16, s16, s16, s16);
+void x06_ScorePopupInit(s32, s16, s16, s16, s16);
 void func_801155A8(s32, s16, s16, s16, s16);
 void func_80117790(s32, s16, s16, s16, s16);
 void func_8011700C(s32, s16, s16, s16, s16);
@@ -98,19 +98,19 @@ void func_80115C70(s32, s16, s16, s16, s16);
 void common_SpawnStageScoreDisplay(s32 value, s32 x, s32 y, s32 z) {
     switch (g_Stage) {
     case 0:
-        func_80117390(value, x, y, z, 1);
+        x00_ScorePopupInit(value, x, y, z, 1);
         break;
     case 1:
-        func_8011767C(value, x, y, z, 1);
+        x01_ScorePopupInit(value, x, y, z, 1);
         break;
     case 3:
-        func_80117C4C(value, x, y, z, 1);
+        x03_ScorePopupInit(value, x, y, z, 1);
         break;
     case 4:
-        func_80119798(value, x, y, z, 1);
+        x04_ScorePopupInit(value, x, y, z, 1);
         break;
     case 6:
-        func_801160A0(value, x, y, z, 1);
+        x06_ScorePopupInit(value, x, y, z, 1);
         break;
     case 7:
         func_801155A8(value, x, y, z, 1);

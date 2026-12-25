@@ -8,15 +8,10 @@ typedef struct {
 extern X06Command *D_8011F6C0[];
 extern void *D_80121FBC[];
 extern u8 D_800771FC[];
-#if defined(VERSION_EU) || defined(VERSION_JP)
-s32 func_eu0_x06_8011DE20(void);
-#define func_8011D6A8 func_eu0_x06_8011DE20
-#else
-s32 func_8011D6A8(void);
-#endif
+s32 x06_ClassifyThreshold(void);
 
 /* Choose the result script and advance its dialogue and player-control commands. */
-void func_8011D890(Obj *obj) {
+void x06_ChooseResultScriptAdvanceDialog(Obj *obj) {
     X06Command *step;
     void *anim;
     s32 model;
@@ -25,7 +20,7 @@ void func_8011D890(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->animSelect = 6;
-        switch (func_8011D6A8()) {
+        switch (x06_ClassifyThreshold()) {
         case 0:
             if (D_8009C40C[0x59]) {
                 obj->animSelect = 5;
@@ -256,7 +251,7 @@ void func_8011D890(Obj *obj) {
 extern s16 D_1F80017E;
 
 /* Test camera-relative bounds and submit visible objects by draw type. */
-s32 func_8011DF14(Obj *obj) {
+s32 x06_SubmitVisible(Obj *obj) {
     if (!obj->active) {
         return 0;
     }
@@ -301,7 +296,7 @@ s32 func_8011DF14(Obj *obj) {
 extern void *D_80122360[];
 
 /* Animate the object, then spin through an arc and release it offscreen. */
-void func_8011E068(Obj *obj) {
+void x06_AnimObjSpinArcRelease(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -326,7 +321,7 @@ void func_8011E068(Obj *obj) {
 #ifdef VERSION_JP
         Obj_DispatchIfVisibleMargin(obj, 160);
 #else
-        func_8011DF14(obj);
+        x06_SubmitVisible(obj);
 #endif
         Anim_Tick(obj);
         break;
@@ -334,7 +329,7 @@ void func_8011E068(Obj *obj) {
 #ifdef VERSION_JP
         Obj_DispatchIfVisibleMargin(obj, 160);
 #else
-        func_8011DF14(obj);
+        x06_SubmitVisible(obj);
 #endif
         switch (obj->substate) {
         case 0:

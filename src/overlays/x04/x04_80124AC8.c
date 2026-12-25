@@ -8,7 +8,7 @@ extern Pair16 D_800771FC[], D_800772A4[];
 extern s16 D_801303F0[];
 
 /* Ascend, patrol around the starting position, then approach the saved landing point. */
-void func_80124AC8(Obj *obj) {
+void x04_AscendPatrolStartingPosApproach(Obj *obj) {
     SVec2 from, to;
     s16 offset, range;
     u16 angle;
@@ -422,7 +422,7 @@ void func_80124AC8(Obj *obj) {
 extern void *D_801338C8, *D_801338DC;
 
 /* Restart the animation on a timer and choose the next action by player distance. */
-void func_80125714(Obj *obj) {
+void x04_RestartAnimOnTimerChoose(Obj *obj) {
     s16 near;
     s32 trigger;
     s32 dy;
@@ -477,7 +477,7 @@ void func_80125714(Obj *obj) {
 }
 
 /* Rise, accelerate toward the player, then rebound and return to action 3. */
-void func_80125938(Obj *obj) {
+void x04_RiseAccelTowardPlayerRebound(Obj *obj) {
     s32 blocked;
     SVec2 from, to;
 
@@ -645,7 +645,7 @@ void func_80125938(Obj *obj) {
 extern void *D_80133920;
 
 /* Initialize the bounds or restart animation 24 in the active substates. */
-void func_80125F00(Obj *obj) {
+void x04_InitBoundsRestartAnim24(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->unk6C = 20;
@@ -674,39 +674,39 @@ void func_80125F00(Obj *obj) {
     }
 }
 
-void func_801246D0(Obj *obj);
-void func_80124804(Obj *obj);
-void func_80124958(Obj *obj);
+void x04_StartAnim10SelectNext(Obj *obj);
+void x04_RestartAnim46UpdatesAction(Obj *obj);
+void x04_RestartAnim1146Updates(Obj *obj);
 
 /* Dispatch the current action and ease toward one of two depths. */
-void func_80125FB4(Obj *obj) {
+void x04_DispatchActionEaseTowardOne(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        func_801246D0(obj);
+        x04_StartAnim10SelectNext(obj);
         if (!Coll_RecordFirstGroundSpan(obj, obj->xRef->h.i, (s16)(obj->y.h.i + 24))) {
             obj->substate2 = 3;
             obj->unk7 = 0;
         }
         break;
     case 1:
-        func_80124804(obj);
+        x04_RestartAnim46UpdatesAction(obj);
         if (!Coll_RecordFirstGroundSpan(obj, obj->xRef->h.i, (s16)(obj->y.h.i + 24))) {
             obj->substate2 = 3;
             obj->unk7 = 0;
         }
         break;
     case 2:
-        func_80124958(obj);
+        x04_RestartAnim1146Updates(obj);
         if (!Coll_RecordFirstGroundSpan(obj, obj->xRef->h.i, (s16)(obj->y.h.i + 24))) {
             obj->substate2 = 3;
             obj->unk7 = 0;
         }
         break;
     case 3:
-        func_80124AC8(obj);
+        x04_AscendPatrolStartingPosApproach(obj);
         break;
     case 4:
-        func_80125714(obj);
+        x04_RestartAnimOnTimerChoose(obj);
         break;
     }
 #ifdef VERSION_JP
@@ -749,10 +749,10 @@ void func_80125FB4(Obj *obj) {
 }
 
 extern Pair16 D_800772B0[];
-s32 func_8011DF28(Obj *);
+s32 x04_UseDepthRange90540(Obj *);
 
 /* Initialize the actor and dispatch patrol, attack, reaction and falling states. */
-void func_80126104(Obj *obj) {
+void x04_InitActorDispatchPatrolAttack(Obj *obj) {
     s32 dx;
     s32 model;
     u16 x, y, z, axis;
@@ -818,16 +818,16 @@ void func_80126104(Obj *obj) {
         break;
     case 1:
         if (D_8009BCAA) {
-            func_8011DF28(obj);
+            x04_UseDepthRange90540(obj);
             break;
         }
         if (!obj->unk9E) {
             switch (obj->substate) {
             case 0:
-                func_80125FB4(obj);
+                x04_DispatchActionEaseTowardOne(obj);
                 break;
             case 1:
-                func_80125938(obj);
+                x04_RiseAccelTowardPlayerRebound(obj);
                 break;
             }
         } else if (!obj->pad9F[0]) {
@@ -841,7 +841,7 @@ void func_80126104(Obj *obj) {
                 obj->xRef->h.i = obj->lastAnimIndex;
             }
         }
-        if (func_8011DF28(obj)) {
+        if (x04_UseDepthRange90540(obj)) {
             Anim_Tick(obj);
             *(u16 *)&obj->padC8[2] = 1;
         } else {
@@ -858,7 +858,7 @@ void func_80126104(Obj *obj) {
         break;
     case 2:
         if (D_8009BCAA) {
-            func_8011DF28(obj);
+            x04_UseDepthRange90540(obj);
             break;
         }
         switch (obj->substate) {
@@ -905,7 +905,7 @@ void func_80126104(Obj *obj) {
                 }
                 break;
             }
-            if (func_8011DF28(obj)) {
+            if (x04_UseDepthRange90540(obj)) {
                 Anim_Tick(obj);
                 *(u16 *)&obj->padC8[2] = 1;
             } else {
@@ -913,8 +913,8 @@ void func_80126104(Obj *obj) {
             }
             break;
         case 1:
-            func_80125F00(obj);
-            if (func_8011DF28(obj)) {
+            x04_InitBoundsRestartAnim24(obj);
+            if (x04_UseDepthRange90540(obj)) {
                 Anim_Tick(obj);
                 *(u16 *)&obj->padC8[2] = 1;
             } else {
@@ -947,7 +947,7 @@ void func_80126104(Obj *obj) {
             } else {
                 obj->rot = (obj->rot - 20) & 255;
             }
-            if (!func_8011DF28(obj)) {
+            if (!x04_UseDepthRange90540(obj)) {
                 obj->state = 3;
             }
             Anim_Tick(obj);
@@ -961,14 +961,14 @@ void func_80126104(Obj *obj) {
 }
 
 /* Read the selected progress flag bit (flag IDs are nonnegative). */
-s32 func_8012672C(s32 flag) {
+s32 x04_GetProgressBit(s32 flag) {
     s32 index = flag / 8;
     s32 shift = flag % 8;
     return D_8009C264[index] & (1U << shift);
 }
 
 /* Set the selected progress bit in the flag table. */
-void func_80126760(s32 flag) {
+void x04_SetProgressBit(s32 flag) {
     s32 index = flag / 8 + 0x58;
     s32 shift = flag % 8;
     g_EventFlags2[index] = g_EventFlags2[index] | (1U << shift);

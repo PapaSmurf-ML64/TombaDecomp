@@ -7,7 +7,7 @@ typedef struct {
 } X03Profile;
 
 /* Interpolate the vertical limit along each area's horizontal profile. */
-void func_801162C4(u8 *obj) {
+void x03_HeightProfile(u8 *obj) {
     X03Profile *profile = (X03Profile *)obj;
     s16 x = profile->position->h.i;
     u16 area = g_Area;
@@ -64,7 +64,7 @@ void func_801162C4(u8 *obj) {
 extern u8 D_8009C12B, D_8009C12D, D_8009C12F, D_8009C130, D_8009C258;
 
 /* Run the area callback, check exits and handle player transitions. */
-void func_801167E4(Obj *obj) {
+void x03_AreaUpdate(Obj *obj) {
     switch (obj->substate) {
     case 0: {
         u8 *flag = &D_8009C10A;
@@ -291,8 +291,8 @@ void func_801167E4(Obj *obj) {
 }
 
 /* Run the object update. */
-void func_80117114(Obj *obj) {
-    func_801167E4(obj);
+void x03_RunObjUpdate(Obj *obj) {
+    x03_AreaUpdate(obj);
 }
 
 typedef struct {
@@ -308,10 +308,10 @@ typedef struct {
     s32 offset[1];  /* File contains count offsets. */
 } X03PartFile;
 
-void func_801175D4(u8 *ctx);
+void x03_CyclePalettes(u8 *ctx);
 
 /* Select visible model columns and update the area-specific graphics. */
-void func_80117134(X03PartList *list, X03PartFile *file) {
+void x03_SelectVisModelColsUpdate(X03PartList *list, X03PartFile *file) {
     u8 count = file->count;
     s32 *offsets = file->offset;
     s16 start, end, i;
@@ -376,7 +376,7 @@ void func_80117134(X03PartList *list, X03PartFile *file) {
                 list->count++;
             }
         }
-        func_801175D4((u8 *)list);
+        x03_CyclePalettes((u8 *)list);
         break;
     case 3:
 #ifndef VERSION_JP
@@ -414,7 +414,7 @@ extern u8 D_801349F0[], D_80134A00[], D_80134A10[], D_80134A24[];
 extern u8 D_80134A38[], D_80134A50[], D_80134A60[];
 
 /* Advance seven independent palette sequences every eight ticks. */
-void func_801175D4(u8 *ctx) {
+void x03_CyclePalettes(u8 *ctx) {
     s16 rect[4];
 #ifdef VERSION_JP
 #define X03_PAL_BASE 0x105
@@ -479,7 +479,7 @@ extern s16 D_80134A5E[][9];
 extern s16 *D_80134BD8[];
 
 /* Animate the six digits and the trailing display element, then release the slot. */
-void func_801178B8(ScoreDisplay *o) {
+void x03_ScorePopupUpdate(ScoreDisplay *o) {
     s32 i;
     ScoreDigit *digit;
     s16 *motion;
@@ -571,7 +571,7 @@ void func_801178B8(ScoreDisplay *o) {
 }
 
 /* Set up the visible digits in a free display slot. Probably: a score popup. */
-void func_80117C4C(s32 value, s16 x, s16 y, s16 z, s16 mode) {
+void x03_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     ScoreDisplay *o;
     ScoreDigit *digit;
     s32 i, count;
@@ -664,7 +664,7 @@ void func_80117C4C(s32 value, s16 x, s16 y, s16 z, s16 mode) {
 extern void *D_80138254[];
 
 /* Select the sprite animation by subtype and progress, then update or release it. */
-void func_80118044(Obj *obj) {
+void x03_SelectSpriteAnimSubtypeProg(Obj *obj) {
     switch (obj->state) {
     case 0: {
         u8 state;

@@ -7,7 +7,7 @@ extern u8 D_8009C62A;
 extern void *D_80138C24;
 
 /* Swing around the center angle and count the remaining half swings. */
-void func_8011B018(Obj *obj) {
+void x03_SwingCenterAngleCountHalf(Obj *obj) {
     u8 delta;
 
     switch (obj->substate2) {
@@ -121,7 +121,7 @@ checkSwings:
 extern void *D_80138C28;
 
 /* Wind up, swing and launch the player in the chosen direction. */
-void func_8011B3A0(Obj *obj) {
+void x03_WindUpSwingLaunchPlayer(Obj *obj) {
     Obj *player = &g_Player;
 
     switch (obj->substate2) {
@@ -239,7 +239,7 @@ extern void *D_80138C30;
 extern s16 D_8007B8B8, D_8007B8BA;
 
 /* Move the player toward the paired object or a fixed destination. */
-void func_8011B728(Obj *obj) {
+void x03_MovePlayerTowardPairedObj(Obj *obj) {
     Obj *target = obj->parent;
     Obj *player = &g_Player;
     s32 dx, dy, dz;
@@ -332,7 +332,7 @@ void func_8011B728(Obj *obj) {
 }
 
 /* Bring the player to the swing and resume swinging after the catch. */
-void func_8011BB4C(Obj *obj) {
+void x03_BringPlayerSwingResumeSwinging(Obj *obj) {
     Obj *player = &g_Player;
     s32 dx, dy;
     s32 y;
@@ -413,27 +413,27 @@ void func_8011BB4C(Obj *obj) {
 }
 
 extern void *D_80138C2C;
-void func_8011AA44(Obj *obj);
-void func_8011ABC0(Obj *obj);
-void func_8011AD84(Obj *obj);
+void x03_IdleFacePlayerEntersRange(Obj *obj);
+void x03_TrackPlayerStartPullingOn(Obj *obj);
+void x03_PullPlayerInMoveForward(Obj *obj);
 
 /* Dispatch the swing states and turn the sprite to follow the swing. */
-void func_8011BDC0(Obj *obj) {
+void x03_DispatchSwingStatesTurnSprite(Obj *obj) {
     switch (obj->substate) {
     case 0:
-        func_8011AA44(obj);
+        x03_IdleFacePlayerEntersRange(obj);
         break;
     case 1:
-        func_8011ABC0(obj);
+        x03_TrackPlayerStartPullingOn(obj);
         break;
     case 2:
-        func_8011AD84(obj);
+        x03_PullPlayerInMoveForward(obj);
         break;
     case 3:
-        func_8011B018(obj);
+        x03_SwingCenterAngleCountHalf(obj);
         break;
     case 4:
-        func_8011B3A0(obj);
+        x03_WindUpSwingLaunchPlayer(obj);
         break;
     case 5:
         switch (obj->substate2) {
@@ -464,7 +464,7 @@ void func_8011BDC0(Obj *obj) {
         }
         break;
     case 6:
-        func_8011B728(obj);
+        x03_MovePlayerTowardPairedObj(obj);
         break;
     }
     if (obj->animIndex & 2) {
@@ -483,22 +483,22 @@ void func_8011BDC0(Obj *obj) {
 }
 
 /* Dispatch the receiving swing and resume swinging after the catch. */
-void func_8011BFDC(Obj *obj) {
+void x03_DispatchReceivingSwingResumeSwinging(Obj *obj) {
     switch (obj->substate) {
     case 0:
-        func_8011AA44(obj);
+        x03_IdleFacePlayerEntersRange(obj);
         break;
     case 1:
-        func_8011ABC0(obj);
+        x03_TrackPlayerStartPullingOn(obj);
         break;
     case 2:
-        func_8011AD84(obj);
+        x03_PullPlayerInMoveForward(obj);
         break;
     case 3:
-        func_8011B018(obj);
+        x03_SwingCenterAngleCountHalf(obj);
         break;
     case 4:
-        func_8011B3A0(obj);
+        x03_WindUpSwingLaunchPlayer(obj);
         break;
     case 7:
         switch (obj->substate2) {
@@ -519,7 +519,7 @@ void func_8011BFDC(Obj *obj) {
         }
         break;
     case 8:
-        func_8011BB4C(obj);
+        x03_BringPlayerSwingResumeSwinging(obj);
         break;
     }
     if (obj->animIndex & 2) {
@@ -538,7 +538,7 @@ void func_8011BFDC(Obj *obj) {
 }
 
 /* Set up the swing and its child, then dispatch by the swing direction flag. */
-void func_8011C174(Obj *obj) {
+void x03_SetUpSwingChildDispatch(Obj *obj) {
     Obj *child;
     s32 side;
     volatile Obj *init;
@@ -610,10 +610,10 @@ void func_8011C174(Obj *obj) {
         side = obj->subtype & 4;
         switch (side != 0) {
         case 0:
-            func_8011BDC0(obj);
+            x03_DispatchSwingStatesTurnSprite(obj);
             break;
         case 1:
-            func_8011BFDC(obj);
+            x03_DispatchReceivingSwingResumeSwinging(obj);
             break;
         }
         break;
@@ -629,7 +629,7 @@ extern u8 D_80134DD8[];
 extern void *D_80138C34[];
 
 /* Pick a frame from the parent angle and rock the parent about its starting position. */
-void func_8011C3CC(Obj *obj) {
+void x03_PickFrameParentAngleRock(Obj *obj) {
     Obj *parent;
     s32 frame;
     s32 x;
@@ -703,7 +703,7 @@ void func_8011C3CC(Obj *obj) {
 #undef SWING_ANIM
 
 /* Check player overlap while the event is active and the player can interact. */
-s32 func_8011C648(Obj *obj) {
+s32 x03_CheckPlayerOverlapEventPlayer(Obj *obj) {
     if (!D_8009BCA2) {
         return 0;
     }
@@ -722,7 +722,7 @@ s32 func_8011C648(Obj *obj) {
 extern u8 D_8009BCA6, D_8009C276;
 
 /* Run the timed transition and activate two linked objects at full scale. */
-void func_8011C75C(Obj *obj) {
+void x03_RunTimedTransActivateTwo(Obj *obj) {
     Obj *child;
     s32 x, y;
 
@@ -773,12 +773,12 @@ void func_8011C75C(Obj *obj) {
 }
 
 /* Hold the player on contact, grow the object and start the stage transition. */
-void func_8011C8EC(Obj *obj) {
+void x03_HoldPlayerOnContactGrow(Obj *obj) {
     s32 x, y;
 
     switch (obj->substate2) {
     case 0:
-        if (obj->inView && func_8011C648(obj)) {
+        if (obj->inView && x03_CheckPlayerOverlapEventPlayer(obj)) {
             obj->substate2++;
             g_Player.active = 2;
             D_8009BCA7 = 1;
@@ -856,7 +856,7 @@ extern u16 D_80134DF8[];
 extern s16 D_80134E38[];
 
 /* Initialize the transition objects and update either the parent or a scaled child. */
-void func_8011CB9C(Obj *obj) {
+void x03_InitTransObjsUpdateParent(Obj *obj) {
     s16 rect[4];
     Obj *parent;
     s32 initial, scale, x, y;
@@ -970,10 +970,10 @@ void func_8011CB9C(Obj *obj) {
                 }
                 break;
             case 1:
-                func_8011C75C(obj);
+                x03_RunTimedTransActivateTwo(obj);
                 break;
             case 2:
-                func_8011C8EC(obj);
+                x03_HoldPlayerOnContactGrow(obj);
                 break;
             }
         }
@@ -987,14 +987,14 @@ void func_8011CB9C(Obj *obj) {
 }
 
 /* Return immediately. */
-void func_8011CF94(void) {
+void x03_Nop(void) {
 }
 
 extern Obj *D_8009E454;
 extern u8 D_8009C12B;
 
 /* Select the object's starting state from the current area and progress. */
-void func_8011CF9C(Obj *obj) {
+void x03_SelectObjsStartingStateArea(Obj *obj) {
     s32 area = g_GameState.area;
     u8 *trigger;
 

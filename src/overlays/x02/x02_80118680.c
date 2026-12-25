@@ -1,10 +1,10 @@
 #include "common.h"
 
 extern void *D_8011EF08[];
-void func_801184C8(Obj *obj);
+void x02_AdvanceObjEventFlagsAnim(Obj *obj);
 
 /* Set a subtype-specific delay and update motion until the object closes. */
-void func_80118680(Obj *obj) {
+void x02_SetSubtypeSpecificDelayUpdate(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -48,7 +48,7 @@ void func_80118680(Obj *obj) {
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
-        func_801184C8(obj);
+        x02_AdvanceObjEventFlagsAnim(obj);
         break;
     case 2:
         obj->state = state + 1;

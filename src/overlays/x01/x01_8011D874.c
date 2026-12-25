@@ -30,10 +30,10 @@ typedef struct {
 } StripQuad;
 #endif
 
-void func_8011E210(Obj *obj);
+void x01_SpreadHeightStripJoinAdj(Obj *obj);
 
 /* Bend the strip at the contact point and damp the oscillation after impact. */
-void func_8011D874(Obj *obj, s16 offset) {
+void x01_BendStripContactPtDamp(Obj *obj, s16 offset) {
     /* Reuse a3 for the header and first quad to keep one advancing pointer. */
     register s32 *header asm("a3") = *(s32 **)((u8 *)obj + 0xA0);
     register StripQuad *base asm("a3");
@@ -315,11 +315,11 @@ void func_8011D874(Obj *obj, s16 offset) {
         }
         break;
     }
-    func_8011E210(obj);
+    x01_SpreadHeightStripJoinAdj(obj);
 }
 
 /* Spread the selected height across the strip and join the adjacent edges. */
-void func_8011E210(Obj *input) {
+void x01_SpreadHeightStripJoinAdj(Obj *input) {
 #ifdef VERSION_JP
     register s32 *header asm("t1") = *(s32 **)((u8 *)input + 0xA0);
     s16 index = input->brightness;
@@ -445,7 +445,7 @@ void func_8011E210(Obj *input) {
 extern void *D_8013D960[];
 
 /* Set the subtype animation and collision bounds, then update or release the sprite. */
-void func_8011E4F8(u8 *obj) {
+void x01_SetSubtypeAnimCollBounds(u8 *obj) {
     u8 state = obj[4];
     s32 index;
     s32 mode;
@@ -488,7 +488,7 @@ extern u8 D_80011F90[][4];
 extern void *D_8013DA80, *D_8013DA84;
 
 /* Attach to the player at the offset of its current animation frame; release on the listed events. */
-void func_8011E600(Obj *obj) {
+void x01_AttachPlayerOffsetAnimFrame(Obj *obj) {
     u8 *entry;
     s16 angle; /* Also counts the matching events in substate 0. */
     s16 dx;
@@ -606,7 +606,7 @@ extern void *D_8013DA7C;
 extern struct SpawnDesc D_8013BA60;
 
 /* Move from the player to the target, spin, then spawn the next two objects. */
-void func_8011EA14(Obj *obj) {
+void x01_MovePlayerTargetSpinSpawn(Obj *obj) {
     Obj *other;
     /* Keep both quotients in v1 and a0. Reuse v0 for the scaled
        position and the divisor so a1 retains the position pointer. */
@@ -714,16 +714,16 @@ void func_8011EA14(Obj *obj) {
 }
 
 /* Dispatch substates 1 and 2 while the object flag is set. */
-void func_8011EDF8(Obj *obj) {
+void x01_DispatchSubstates12Obj(Obj *obj) {
     if (obj->inView) {
         switch (obj->substate) {
         case 0:
             break;
         case 1:
-            func_8011E600(obj);
+            x01_AttachPlayerOffsetAnimFrame(obj);
             break;
         case 2:
-            func_8011EA14(obj);
+            x01_MovePlayerTargetSpinSpawn(obj);
             break;
         }
     }
@@ -734,7 +734,7 @@ extern s16 D_8013BA72[];
 extern void **D_8013BA74[];
 
 /* Initialize a subtype sprite and run its active and release states. */
-void func_8011EE60(Obj *obj) {
+void x01_InitSubtypeSpriteRunRelease(Obj *obj) {
     s32 state = obj->state;
 
     switch (state) {
@@ -760,10 +760,10 @@ void func_8011EE60(Obj *obj) {
             case 0:
                 break;
             case 1:
-                func_8011E600(obj);
+                x01_AttachPlayerOffsetAnimFrame(obj);
                 break;
             case 2:
-                func_8011EA14(obj);
+                x01_MovePlayerTargetSpinSpawn(obj);
                 break;
             }
         }
@@ -795,10 +795,10 @@ void func_8011EE60(Obj *obj) {
 
 extern void *D_8013D944[];
 extern struct SpawnDesc D_8013BA98;
-void func_80117CE8(s16 x, s16 y, s16 z);
+void x01_SpawnUp32ObjsIn(s16 x, s16 y, s16 z);
 
 /* Spawn the burst at the object position, blink, then release both sprites. */
-void func_8011F0CC(Obj *obj) {
+void x01_SpawnBurstObjPosBlink(Obj *obj) {
     Fix32 position[3];
     u8 state = obj->state;
     u8 substate;
@@ -824,7 +824,7 @@ void func_8011F0CC(Obj *obj) {
         case 0:
             obj->substate++;
             Obj_DispatchIfVisible(obj);
-            func_80117CE8(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i);
+            x01_SpawnUp32ObjsIn(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i);
             Effect_SpawnType32(2, obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i);
             position[0].h.i = obj->xRef->h.i;
             position[1].h.i = obj->y.h.i;
@@ -855,7 +855,7 @@ void func_8011F0CC(Obj *obj) {
 }
 
 /* Initialize the interaction and update it when progress permits. */
-void func_8011F30C(u8 *obj) {
+void x01_InitInteractUpdateProgPermits(u8 *obj) {
     u8 state = obj[4];
     u8 substate;
     u8 *progress;
@@ -911,7 +911,7 @@ void func_8011F30C(u8 *obj) {
 extern volatile u8 D_8009C3EC;
 
 /* Update the model on contact and move the other subtypes with the event. */
-void func_8011F43C(Obj *obj) {
+void x01_UpdateModelOnContactMove(Obj *obj) {
     u8 state = obj->state;
     u8 substate;
     Obj *effect;
@@ -1031,7 +1031,7 @@ void func_8011F43C(Obj *obj) {
 }
 
 /* Check player overlap while the event is active and the player can interact. */
-s32 func_8011F82C(Obj *obj) {
+s32 x01_CheckPlayerOverlapEventPlayer(Obj *obj) {
     if (!D_8009BCA2) {
         return 0;
     }
@@ -1050,7 +1050,7 @@ s32 func_8011F82C(Obj *obj) {
 extern u8 D_8009C273;
 
 /* Center the camera and scale up the object before enabling both children. */
-void func_8011F940(Obj *obj) {
+void x01_CenterCamScaleUpObj(Obj *obj) {
     Obj *child;
 
     switch (obj->substate2) {
@@ -1098,10 +1098,10 @@ void func_8011F940(Obj *obj) {
 }
 
 /* Start a timed area transition on contact and enlarge the sprite. */
-void func_8011FAD0(Obj *obj) {
+void x01_StartTimedAreaTransOn(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        if (obj->inView && func_8011F82C(obj)) {
+        if (obj->inView && x01_CheckPlayerOverlapEventPlayer(obj)) {
             obj->substate2++;
             g_Player.active = 2;
             D_8009BCA7 = 1;
@@ -1175,7 +1175,7 @@ extern u16 D_8013BAA0[];
 extern s16 D_8013BAE0[];
 
 /* Initialize the transition object and draw its two scaled child sprites. */
-void func_8011FD7C(Obj *obj) {
+void x01_InitTransObjDrawTwo(Obj *obj) {
     s16 rect[4];
     u8 state = obj->state;
     Obj *parent;
@@ -1293,10 +1293,10 @@ void func_8011FD7C(Obj *obj) {
                 break;
             }
             case 1:
-                func_8011F940(obj);
+                x01_CenterCamScaleUpObj(obj);
                 break;
             case 2:
-                func_8011FAD0(obj);
+                x01_StartTimedAreaTransOn(obj);
                 break;
             }
         }
@@ -1310,7 +1310,7 @@ void func_8011FD7C(Obj *obj) {
 }
 
 /* Scroll the object horizontally and wrap the camera-relative height. */
-void func_80120174(Obj *obj) {
+void x01_ScrollWrap(Obj *obj) {
     /* Keep the height in v0 and reuse a0 for scroll and the call argument. */
     register s32 height asm("v0");
     register u32 scroll asm("a0");
@@ -1370,7 +1370,7 @@ move:
 extern void *D_8013D90C[];
 
 /* Set up the scrolling object and pause its update past the threshold. */
-void func_8012029C(Obj *obj) {
+void x01_SetUpScrollingObjPause(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->unk1E = 10;
@@ -1397,7 +1397,7 @@ void func_8012029C(Obj *obj) {
             if (D_1F800176 > 0x42C) {
                 obj->substate++;
             }
-            func_80120174(obj);
+            x01_ScrollWrap(obj);
             break;
         case 1:
             if (D_1F800176 < 0x42C) {
@@ -1421,7 +1421,7 @@ void func_8012029C(Obj *obj) {
 extern void *D_8013DA28[];
 
 /* Draw at the stored position or scroll relative to the camera with wrapping. */
-void func_8012042C(Obj *obj) {
+void x01_DrawPosScrollRelCam(Obj *obj) {
     s16 offset;
 
     switch (obj->state) {
@@ -1478,19 +1478,19 @@ void func_8012042C(Obj *obj) {
 
 extern Obj *D_8009E454;
 extern u8 D_8009C11A, D_8009C426;
-void func_801367F8(u8 subtype, s32 x, s32 y, s32 z);
-void func_80135C0C(s32 x, s32 y, s32 z);
+void x01_SpawnType17(u8 subtype, s32 x, s32 y, s32 z);
+void x01_SpawnType16(s32 x, s32 y, s32 z);
 
 /* Spawn the area objects and update progress flags. */
-void func_801205D8(Obj *obj) {
+void x01_SpawnAreaObjsUpdateProg(Obj *obj) {
     D_8009E454 = NULL;
     if (D_8009C213 == 3) {
-        func_801367F8(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+        x01_SpawnType17(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
     }
     if (D_8009C11A != 0xFF) {
         if (D_8009BCEC & 0x100) {
             if (g_Area == 3 || g_Area == 1) {
-                func_80135C0C(obj->x.h.i, obj->y.h.i, obj->z.h.i);
+                x01_SpawnType16(obj->x.h.i, obj->y.h.i, obj->z.h.i);
             }
         }
     } else if (D_8009BCEC & 0x100) {

@@ -2,7 +2,7 @@
 
 #ifndef VERSION_JP
 /* Check the score threshold and hold the event flags during the wait. */
-void func_801211A0(Obj *obj) {
+void x00_CheckScoreThreshHoldEvent(Obj *obj) {
     switch (obj->substate) {
     case 0:
         if (obj->unk69 == 1 && D_800A543A == 1) obj->substate++;
@@ -47,7 +47,7 @@ void func_801211A0(Obj *obj) {
 #endif
 
 /* Advance the rotation or timer phase for the current variant. */
-void func_80121330(Obj *obj) {
+void x00_AdvanceRotTimerPhaseVariant(Obj *obj) {
     switch (obj->variant) {
     case 0:
         obj->unk84 = (obj->unk84 + 32) & 0xFFF;
@@ -77,10 +77,10 @@ void func_80121330(Obj *obj) {
 }
 
 extern u8 D_80138248[];
-void func_80120E78(Obj *obj);
+void x00_SpawnSixPartsZTrigger(Obj *obj);
 
 /* Synchronize the linked parts and start all six motion sequences. */
-void func_80121468(Obj *obj) {
+void x00_SyncLinkedPartsStartSix(Obj *obj) {
     Fix32 pos[3];
 
     switch (obj->state) {
@@ -114,7 +114,7 @@ void func_80121468(Obj *obj) {
     case 1:
         Obj_DispatchIfVisible(obj);
         if (!obj->variant) {
-            func_80120E78(obj);
+            x00_SpawnSixPartsZTrigger(obj);
 #ifdef VERSION_JP
             switch (obj->substate) {
             case 0:
@@ -132,7 +132,7 @@ void func_80121468(Obj *obj) {
                 break;
             }
 #else
-            func_801211A0(obj);
+            x00_CheckScoreThreshHoldEvent(obj);
 #endif
             obj->unk69 = 0;
         } else {
@@ -162,7 +162,7 @@ void func_80121468(Obj *obj) {
             obj->substate++;
             break;
         case 1:
-            func_80121330(obj);
+            x00_AdvanceRotTimerPhaseVariant(obj);
             break;
         case 2:
             obj->state = 3;
@@ -178,7 +178,7 @@ void func_80121468(Obj *obj) {
 extern Frame8 *D_8013A544[];
 
 /* Save the initial position and draw with camera-relative parallax. */
-void func_801216BC(Obj *obj) {
+void x00_SaveInitPosDrawCam(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->unk1E = 11;
@@ -220,7 +220,7 @@ void func_801216BC(Obj *obj) {
 extern Frame8 *D_8013A550;
 
 /* Draw the near layer and cycle its palette back and forth every 15 frames. */
-void func_80121810(Obj *obj) {
+void x00_DrawNearLayerCyclePal(Obj *obj) {
     s16 x, y;
     u16 row;
 
@@ -302,7 +302,7 @@ void func_80121810(Obj *obj) {
 extern Frame8 *D_8013A554[];
 
 /* Draw the distant layer, wrapping variant zero at the left edge. */
-void func_80121A74(Obj *obj) {
+void x00_DrawFarLayerWrappingVariant(Obj *obj) {
     s16 x;
 
     switch (obj->state) {
@@ -344,15 +344,15 @@ void func_80121A74(Obj *obj) {
     }
 }
 
-void func_80119498(s16 x, s16 y, s16 z, u8 subtype);
-void func_80133408(s32 x, s32 y, s32 z);
+void x00_SpawnMainType9Obj(s16 x, s16 y, s16 z, u8 subtype);
+void x00_SpawnType12Sprite(s32 x, s32 y, s32 z);
 
 /* Set area-specific priority and spawn the enabled objects. */
-void func_80121C00(Obj *obj) {
+void x00_SetAreaSpecificPrioritySpawn(Obj *obj) {
     if (g_GameState.area == 4) obj->depth = 8;
     if (g_GameState.area == 5) obj->depth = -5;
-    if (D_8009BCEC & 2) func_80133408(obj->x.h.i, obj->y.h.i, obj->z.h.i);
-    if (D_8009C10E != 255) func_80119498(0, 0, 0, 6);
+    if (D_8009BCEC & 2) x00_SpawnType12Sprite(obj->x.h.i, obj->y.h.i, obj->z.h.i);
+    if (D_8009C10E != 255) x00_SpawnMainType9Obj(0, 0, 0, 6);
     if (!D_8009C617) {
         obj->state = 5;
         obj->substate = 0;
@@ -363,7 +363,7 @@ void func_80121C00(Obj *obj) {
 }
 
 /* Set the timer when the area and progress conditions hold. */
-void func_80121CD4(Obj *obj) {
+void x00_SetTimerAreaProgConds(Obj *obj) {
     if (g_Area == 3 && D_8009C10D == 0xFF && D_8009BCEA == 0) {
         obj->timer = 0x8C;
     }
@@ -427,7 +427,7 @@ void common_ApproachLinkedStopJp(Obj *obj) {
 #endif
 
 /* Launch the object, slow its horizontal movement on contact and reset after animation. */
-void func_80121F54(Obj *obj) {
+void x00_LaunchObjSlowHorizMove(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->velX2 = (obj->dirFlags & 1) ? -512 : 512;
@@ -514,7 +514,7 @@ void func_80121F54(Obj *obj) {
 }
 
 /* Rotate according to facing, update contact states and accelerate while unsupported. */
-void func_80122258(Obj *obj) {
+void x00_RotFacingUpdateContactStates(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->unkAC = 0;
@@ -609,10 +609,10 @@ void func_80122258(Obj *obj) {
 #endif
 }
 
-void func_8012D3FC(s16 x, s16 y, s16 z);
+void x00_SpawnRandomlyFacingObjOne(s16 x, s16 y, s16 z);
 
 /* Spawn a group of four objects at animation frame 0xBD. */
-void func_80122538(Obj *obj) {
+void x00_SpawnGroupFourObjsAnim(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->rot = 0;
@@ -629,10 +629,10 @@ void func_80122538(Obj *obj) {
 #else
         if (*(u16 *)obj->anim == 0xBD) {
 #endif
-            func_8012D3FC(obj->x.h.i, obj->y.h.i, obj->z.h.i);
-            func_8012D3FC(obj->x.h.i + 1, obj->y.h.i - 2, obj->z.h.i);
-            func_8012D3FC(obj->x.h.i - 2, obj->y.h.i + 2, obj->z.h.i);
-            func_8012D3FC(obj->x.h.i + 2, obj->y.h.i, obj->z.h.i);
+            x00_SpawnRandomlyFacingObjOne(obj->x.h.i, obj->y.h.i, obj->z.h.i);
+            x00_SpawnRandomlyFacingObjOne(obj->x.h.i + 1, obj->y.h.i - 2, obj->z.h.i);
+            x00_SpawnRandomlyFacingObjOne(obj->x.h.i - 2, obj->y.h.i + 2, obj->z.h.i);
+            x00_SpawnRandomlyFacingObjOne(obj->x.h.i + 2, obj->y.h.i, obj->z.h.i);
             Inventory_Remove(0, 4);
             obj->substate2++;
         }
@@ -652,7 +652,7 @@ extern u16 D_80138250[];
 extern X00OffsetFrame D_80138258[];
 
 /* Follow a linked object with a fixed offset or a timed sequence of offsets. */
-void func_80122688(Obj *obj) {
+void x00_FollowLinkedObjFixedOffset(Obj *obj) {
     Obj *child;
     X00OffsetFrame *frame;
 
@@ -741,7 +741,7 @@ void func_80122688(Obj *obj) {
 }
 
 /* Spawn a type-7 effect at the supplied position and inherit its parent's timer. */
-void func_8012298C(Obj *parent, s16 *position, s32 variant) {
+void x00_SpawnEffect7(Obj *parent, s16 *position, s32 variant) {
     Obj *child = (Obj *)Actor_AllocType5();
 
     if (child != NULL) {
@@ -763,7 +763,7 @@ extern u8 D_8009C1B5;
 extern Pair16 D_801382D0[];
 
 /* Launch the object on contact, follow it with the camera and damp its bounce. */
-void func_80122A34(Obj *obj) {
+void x00_LaunchObjOnContactFollow(Obj *obj) {
     switch (obj->state) {
     case 0:
         Item_InitFromDesc(obj);
@@ -846,7 +846,7 @@ void func_80122A34(Obj *obj) {
 }
 
 /* Wait for the animation, then dispatch or release the item by state. */
-void func_80122D60(Obj *obj) {
+void x00_WaitAnimDispatchReleaseItem(Obj *obj) {
     switch (obj->state) {
     case 0:
         Item_InitFromDesc(obj);
@@ -880,7 +880,7 @@ void func_80122D60(Obj *obj) {
 }
 
 /* Spawn a type 0xC object at the supplied integer coordinates. */
-void func_80122EA8(Fix32 *position) {
+void x00_SpawnTypeC(Fix32 *position) {
     Obj *obj = (Obj *)Actor_AllocType5();
 
     if (obj) {
@@ -901,7 +901,7 @@ void func_80122EA8(Fix32 *position) {
 extern void *D_8013A420;
 
 /* Start a horizontally oscillating sprite for item 0x7E and reset the slot 0 counters. */
-void func_80122F64(Obj *obj) {
+void x00_StartOscSpriteItem7E(Obj *obj) {
     u8 *active;
 
     switch (obj->state) {
@@ -977,7 +977,7 @@ typedef struct {
 } X00Quad;
 
 /* Draw the current frame as a translucent quad expanded by the object's margins. */
-void func_80123148(Obj *obj) {
+void x00_DrawFrameTransQuadExpand(Obj *obj) {
     X00Quad *quad;
     u8 *frame;
     s32 screen;
@@ -1041,7 +1041,7 @@ void func_80123148(Obj *obj) {
      (((dy) * (table)[((angle) + (turn)) & 255]) >> 12))
 
 /* Draw the scaled, rotated parts of the current frame, mirrored by facing. */
-void func_80123314(Obj *obj) {
+void x00_DrawSpriteParts(Obj *obj) {
     X00Quad *quad;
     s32 screen, count;
     s16 x, y;
@@ -1145,7 +1145,7 @@ typedef struct {
 } X00FlatQuad;
 
 /* Submit the textured quad and optionally extend its right edge with a white quad. */
-void func_80123AC4(Obj *obj) {
+void x00_SubmitTexQuadExtendRight(Obj *obj) {
     X00Quad *quad = (X00Quad *)sp_NextPrim;
     X00FlatQuad *flat;
     s32 screen, base;
@@ -1206,7 +1206,7 @@ void func_80123AC4(Obj *obj) {
 }
 
 /* Mark contact with an overlapping subtype-one object. */
-void func_80123D24(Obj *obj, Obj *other) {
+void x00_MarkContactOverlapSubtypeOne(Obj *obj, Obj *other) {
     if (other->subtype != 1) {
         return;
     }
@@ -1222,7 +1222,7 @@ void func_80123D24(Obj *obj, Obj *other) {
 }
 
 /* Land on the slope between the second object's stored endpoints. */
-s32 func_80123DC8(Obj *obj, Obj *other) {
+s32 x00_LandOnSlopeSecondObjs(Obj *obj, Obj *other) {
     s16 run, rise, pos, offset;
     u16 vertical;
     u16 horizontal;
@@ -1246,7 +1246,7 @@ s32 func_80123DC8(Obj *obj, Obj *other) {
 }
 
 /* Push the object's horizontal edge to the slope at its current height. */
-s32 func_80123F00(Obj *obj, Obj *other) {
+s32 x00_PushObjsHorizEdgeSlope(Obj *obj, Obj *other) {
     s16 run, rise, pos, offset;
     u16 horizontal, vertical;
 
@@ -1267,14 +1267,14 @@ s32 func_80123F00(Obj *obj, Obj *other) {
 }
 
 /* Choose a contact test by variant and notify each affected object. */
-void func_80124054(Obj *obj, Obj *other) {
+void x00_ChooseContactTestVariantNotify(Obj *obj, Obj *other) {
     if ((u16)(obj->xRef2->h.i - other->xRef2->h.i + 45) > 90) return;
     switch (other->variant) {
     case 0: case 1: case 2:
-        func_80123F00(obj, other);
+        x00_PushObjsHorizEdgeSlope(obj, other);
         break;
     case 3: case 4: case 5: case 6: case 7:
-        if (func_80123F00(obj, other)) {
+        if (x00_PushObjsHorizEdgeSlope(obj, other)) {
             if (obj->substate != 23) {
                 obj->substate = 23;
                 obj->substate2 = 0;
@@ -1286,7 +1286,7 @@ void func_80124054(Obj *obj, Obj *other) {
         }
         break;
     case 8: case 9:
-        if (func_80123DC8(obj, other)) {
+        if (x00_LandOnSlopeSecondObjs(obj, other)) {
             if (obj->state != 2) {
                 if (obj->substate != 23) {
                     obj->substate = 23;
@@ -1299,7 +1299,7 @@ void func_80124054(Obj *obj, Obj *other) {
         }
         break;
     case 10: case 11:
-        if (func_80123DC8(obj, other)) {
+        if (x00_LandOnSlopeSecondObjs(obj, other)) {
             obj->unkBE = 5;
             obj->unkB0 = other->variant - 12;
             other->unk69 = 1;
@@ -1307,7 +1307,7 @@ void func_80124054(Obj *obj, Obj *other) {
         }
         break;
     case 12:
-        if (func_80123DC8(obj, other)) {
+        if (x00_LandOnSlopeSecondObjs(obj, other)) {
             other->unk69 = 1;
             obj->unkBE = 5;
             obj->unkB0 = -1;
@@ -1321,7 +1321,7 @@ s16 Contact_ResolveHorizOrTop(void *, void *);
 s32 Contact_PushOutSolidX(u8 *, u8 *);
 
 /* Select the object-pair handler based on whether the second object has a child. */
-void func_80124200(Obj *obj, Obj *other) {
+void x00_SelectObjPairHandlerOn(Obj *obj, Obj *other) {
     if (other->child == 0) {
 #ifdef VERSION_JP
         Contact_SeparateMinAxis(obj, other);
@@ -1335,18 +1335,18 @@ void func_80124200(Obj *obj, Obj *other) {
 
 
 /* Run the object-pair handler. */
-void func_80124240(Obj *obj, Obj *other) {
+void x00_ContactSeparateMinAxis(Obj *obj, Obj *other) {
     Contact_SeparateMinAxis(obj, other);
 }
 
 /* Run the object-pair handler. */
-void func_80124260(Obj *obj, Obj *other) {
+void x00_ContactSeparateMinAxis2(Obj *obj, Obj *other) {
     Contact_SeparateMinAxis(obj, other);
 }
 
 
 /* Select the second object's facing from the contact result. */
-void func_80124280(Obj *obj, Obj *other) {
+void x00_SelectSecondObjsFacingContact(Obj *obj, Obj *other) {
     if (other->child == NULL) {
         s32 contact = (s16)Contact_SeparateSideOrTopImpulse(obj, other);
         u16 facing;
@@ -1366,20 +1366,20 @@ void func_80124280(Obj *obj, Obj *other) {
 
 
 /* Run the object-pair handler when the second object has no child. */
-void func_801242E8(Obj *obj, Obj *other) {
+void x00_ContactClassifyTopIfNoChild(Obj *obj, Obj *other) {
     if (other->child == NULL) {
         Contact_ClassifyTopFirst(obj, other);
     }
 }
 
 /* Run the object-pair handler. */
-void func_80124318(Obj *obj, Obj *other) {
+void x00_ContactSeparateSideOrTop(Obj *obj, Obj *other) {
     Contact_SeparateSideOrTopImpulse(obj, other);
 }
 
 /* Land on the slope or push the object below its underside.
    Keep the two interpolations separate so GCC emits both paths. */
-s16 func_80124338(Obj *obj, Obj *other) {
+s16 x00_LandOnSlopePushObj(Obj *obj, Obj *other) {
     s16 dx, dy, pos, rise, run, offset;
 
     if ((u16)(obj->xRef2->h.i - other->xRef2->h.i + 45) > 90) {
@@ -1437,17 +1437,17 @@ s16 func_80124338(Obj *obj, Obj *other) {
 }
 
 /* Handle a sloped contact and copy the low byte of unk2C on landing for nonzero variants. */
-void func_801245FC(Obj *obj, Obj *other) {
+void x00_HandleSlopeContactCopyLow(Obj *obj, Obj *other) {
     s16 dx, dy, x, pos, rise, run, offset;
     u16 test;
 
     other->unk69 = 0;
     if (other->variant) {
         if (other->subtype == 2) {
-            if (obj->unkA2 != 3 && func_80124338(obj, other) == 1) {
+            if (obj->unkA2 != 3 && x00_LandOnSlopePushObj(obj, other) == 1) {
                 obj->pad9F[1] = other->unk2C;
             }
-        } else if (func_80124338(obj, other) == 1) {
+        } else if (x00_LandOnSlopePushObj(obj, other) == 1) {
             obj->pad9F[1] = other->unk2C;
         }
         return;
@@ -1500,7 +1500,7 @@ void func_801245FC(Obj *obj, Obj *other) {
 }
 
 /* Resolve contact with a linked group, including side and underside hits. */
-void func_801248A0(Obj *obj, Obj *other) {
+void x00_ResolveContactLinkedGroupIncluding(Obj *obj, Obj *other) {
     s16 dx, dy, x, width, side;
     u16 test;
 
@@ -1585,7 +1585,7 @@ void func_801248A0(Obj *obj, Obj *other) {
 
 
 /* Set the contact reaction according to the object mode and hit result. */
-void func_80124B38(Obj *obj, Obj *other) {
+void x00_SetContactReactObjMode(Obj *obj, Obj *other) {
     s32 hit = (s16)Contact_ClassifyWithMargin(obj, other);
 
     if (hit == -1) {
@@ -1647,7 +1647,7 @@ void func_80124B38(Obj *obj, Obj *other) {
 s32 Contact_TestBoxOverlapC(u8 *, u8 *);
 
 /* Run the contact reaction and update facing for eligible object types. */
-void func_80124CC8(Obj *obj, Obj *other) {
+void x00_RunContactReactUpdateFacing(Obj *obj, Obj *other) {
     if (other->child == NULL && (s16)Contact_TestBoxOverlapC((u8 *)obj, (u8 *)other) >= 0) {
         u16 facing;
         u8 type;
@@ -1674,7 +1674,7 @@ void func_80124CC8(Obj *obj, Obj *other) {
 }
 
 /* On a hit, copy facing and frame information to the affected object. */
-void func_80124D6C(Obj *obj, Obj *other) {
+void x00_OnHitCopyFacingFrame(Obj *obj, Obj *other) {
     if ((s16)Contact_ClassifyShallowXOrY((u8 *)obj, (u8 *)other) >= 0 &&
         Contact_ApplyResponseA((u8 *)obj, (u8 *)other)) {
         Obj *target = other;
@@ -1691,7 +1691,7 @@ void func_80124D6C(Obj *obj, Obj *other) {
 }
 
 /* Apply type-specific contact changes and trigger the second object's reaction. */
-void func_80124DF0(Obj *obj, Obj *other) {
+void x00_ApplyTypeSpecificContactChanges(Obj *obj, Obj *other) {
     if ((s16)Contact_TestBoxOverlapC((u8 *)obj, (u8 *)other) != -1) {
         switch (obj->type) {
         case 0:
@@ -1751,7 +1751,7 @@ void func_80124DF0(Obj *obj, Obj *other) {
 }
 
 /* Activate the second object on overlap unless the first has type 8. */
-void func_80124F60(Obj *obj, Obj *other) {
+void x00_ActivateSecondObjOnOverlap(Obj *obj, Obj *other) {
     if (other->state == 0 && (s16)Contact_TestBoxOverlapC((u8 *)obj, (u8 *)other) >= 0 &&
         obj->type != 8) {
         other->state = 1;
@@ -1760,7 +1760,7 @@ void func_80124F60(Obj *obj, Obj *other) {
 }
 
 /* Apply the contact response and turn the target away from the source. */
-void func_80124FC8(Obj *obj, Obj *other) {
+void x00_ApplyContactRespTurnTarget(Obj *obj, Obj *other) {
     s32 hit;
 
     if ((s16)Contact_TestBoxOverlapC((u8 *)obj, (u8 *)other) != -1) {
@@ -1817,7 +1817,7 @@ void func_80124FC8(Obj *obj, Obj *other) {
 }
 
 /* Emit a type-specific effect on contact when the second object lacks flag 2. */
-void func_801250E8(Obj *obj, Obj *other) {
+void x00_EmitTypeSpecificEffectOn(Obj *obj, Obj *other) {
     if (!(other->active & 2) && (s16)Contact_TestBoxOverlapC((u8 *)obj, (u8 *)other) != -1) {
         switch (obj->type) {
         case 0:
@@ -1871,7 +1871,7 @@ void func_801250E8(Obj *obj, Obj *other) {
 }
 
 /* On contact, reduce the magnitude of values outside the signed 256-unit range. */
-void func_80125274(Obj *obj, Obj *other) {
+void x00_OnContactReduceMagnitudeValues(Obj *obj, Obj *other) {
     if ((s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other)) {
         other->unk69 = 1;
         if (obj->unk9C == 1 && *(u16 *)(D_8009B698 + 0x20) == 1) {
@@ -1891,7 +1891,7 @@ void func_80125274(Obj *obj, Obj *other) {
 }
 
 /* Link the target or start the contact reaction according to the hit result. */
-void func_80125354(Obj *obj, Obj *other) {
+void x00_LinkTargetStartContactReact(Obj *obj, Obj *other) {
     s32 hit = Coll_ClassifyBox(obj, other);
 
     if ((s16)hit == -1) {
@@ -1916,7 +1916,7 @@ void func_80125354(Obj *obj, Obj *other) {
 
 
 /* Link the affected object and advance both objects' reaction states. */
-void func_8012543C(Obj *obj, Obj *other) {
+void x00_LinkAffectedObjAdvanceObjs(Obj *obj, Obj *other) {
     if (other->type != 0x12 || other->state != 0) {
         s16 hit = Coll_ClassifyBox(obj, other);
 
@@ -1933,7 +1933,7 @@ void func_8012543C(Obj *obj, Obj *other) {
 }
 
 /* Update the collision flags and start an effect on an eligible hit. */
-void func_801254DC(Obj *obj, Obj *other) {
+void x00_UpdateCollFlagsStartEffect(Obj *obj, Obj *other) {
     s16 hit = Contact_SeparateMinAxis(obj, other);
 
     if (hit != 0) {
@@ -1956,7 +1956,7 @@ void func_801254DC(Obj *obj, Obj *other) {
 }
 
 /* Separate overlapping objects and flag a side hit or landing. */
-void func_80125584(Obj *obj, Obj *other) {
+void x00_OverlapObjsFlagSideHit(Obj *obj, Obj *other) {
     s16 dx, dy, x, y, width, height;
 
     if (obj->unk9E == 5) {
@@ -2020,7 +2020,7 @@ void func_80125584(Obj *obj, Obj *other) {
 }
 
 /* Link the target or update the player and object reactions on contact. */
-void func_801257A8(Obj *obj, Obj *other) {
+void x00_LinkTargetUpdatePlayerObj(Obj *obj, Obj *other) {
     s32 hit = Contact_ClassifyWithMargin(obj, other);
 
     if ((s16)hit == -1) {
@@ -2088,7 +2088,7 @@ void func_801257A8(Obj *obj, Obj *other) {
 }
 
 /* Record the side of contact when the two collision boxes overlap. */
-void func_801259DC(Obj *obj, Obj *other) {
+void x00_RecordSideContactTwoColl(Obj *obj, Obj *other) {
     s32 x;
 
     other->unk69 = 0;
@@ -2109,7 +2109,7 @@ void func_801259DC(Obj *obj, Obj *other) {
 
 
 /* Resolve contact with the sloped floor or the lower wall. */
-void func_80125AB4(Obj *obj) {
+void x00_ResolveContactSlopeFloorLower(Obj *obj) {
     s16 z = obj->xRef2->h.i;
 
     if (z > 180) {
@@ -2174,7 +2174,7 @@ void func_80125AB4(Obj *obj) {
 
 
 /* Record a contact and set up the linked object’s facing and trigger. */
-void func_80125C84(Obj *obj, Obj *other) {
+void x00_RecordContactSetUpLinked(Obj *obj, Obj *other) {
     if (other->child == NULL && (s16)Contact_TestPointPushOutA((u8 *)obj, (u8 *)other)) {
         u16 offset;
         u16 facing;
@@ -2195,7 +2195,7 @@ void func_80125C84(Obj *obj, Obj *other) {
 
 
 /* Record contact and set the linked object's reaction and facing. */
-void func_80125D14(Obj *obj, Obj *other) {
+void x00_RecordContactSetLinkedObjs(Obj *obj, Obj *other) {
     if (other->child == NULL && (s16)Contact_TestPointPushOutB((u8 *)obj, (u8 *)other)) {
         Obj *linked;
         u16 offset;
@@ -2216,7 +2216,7 @@ void func_80125D14(Obj *obj, Obj *other) {
 }
 
 /* Record the contact when the target lies within the facing-side bounds. */
-void func_80125DA8(Obj *obj, Obj *other) {
+void x00_RecordContactTargetLiesFacing(Obj *obj, Obj *other) {
     if (other->variant == 0 && other->subtype != 2 &&
         (u16)(obj->xRef2->h.i - other->xRef2->h.i + 45) < 91 &&
         (u16)(other->unk6C + (*(u16 *)(OBJ_PAD_E4(obj) + 4) - other->xRef->h.i)) < 19 &&
@@ -2235,7 +2235,7 @@ void func_80125DA8(Obj *obj, Obj *other) {
 }
 
 /* Transfer facing and the pending hit to the linked target. */
-void func_80125E94(Obj *obj, Obj *other) {
+void x00_TransferFacingPendingHitLinked(Obj *obj, Obj *other) {
     Obj *target;
     u16 facing;
 
@@ -2266,7 +2266,7 @@ void func_80125E94(Obj *obj, Obj *other) {
 }
 
 /* Clear the scratch counter on a successful check when the second object has no child. */
-void func_80125FA4(Obj *obj, Obj *other) {
+void x00_ClearScratchCounterOnSuccessful(Obj *obj, Obj *other) {
     if (other->child == 0 && (s16)Contact_SeparateMinAxisStateful(obj, other)) {
         D_1F80019E = 0;
     }
@@ -2275,7 +2275,7 @@ void func_80125FA4(Obj *obj, Obj *other) {
 void Contact_ResolveDepthOverlap(Obj *, Obj *);
 
 /* Select the object-pair handler by type when the second object has no child. */
-void func_80125FE8(Obj *obj, Obj *other) {
+void x00_SelectObjPairHandlerType(Obj *obj, Obj *other) {
     if (other->child == 0) {
         u8 type = obj->dispatchList;
         if (type == 2 && obj->type == type) {
@@ -2287,21 +2287,21 @@ void func_80125FE8(Obj *obj, Obj *other) {
 }
 
 /* Clear the scratch counter on a successful check when the second object has no child. */
-void func_80126048(Obj *obj, Obj *other) {
+void x00_ClearScratchCounterOnSuccessful2(Obj *obj, Obj *other) {
     if (other->child == 0 && (s16)Contact_SeparateMinAxisStateful(obj, other)) {
         D_1F80019E = 0;
     }
 }
 
 /* Clear the scratch counter on a successful object-pair check. */
-void func_8012608C(Obj *obj, Obj *other) {
+void x00_ContactStatefulClearScratch(Obj *obj, Obj *other) {
     if ((s16)Contact_SeparateMinAxisStateful(obj, other)) {
         D_1F80019E = 0;
     }
 }
 
 /* Resolve subtype-two collisions at the left edge, top and underside. */
-void func_801260C0(Obj *obj, Obj *other) {
+void x00_ResolveSubtypeTwoCollLeft(Obj *obj, Obj *other) {
     s16 dx, dy, x, width;
     u16 test;
     s16 edge;
@@ -2345,7 +2345,7 @@ void func_801260C0(Obj *obj, Obj *other) {
 s32 Contact_TestBoxOverlapE(u8 *, u8 *);
 
 /* On overlap, update the linked objects and trigger the second object's state. */
-void func_801262AC(void *a, void *b) {
+void x00_OnOverlapUpdateLinkedObjs(void *a, void *b) {
     Obj *obj = a;
     Obj *other = b;
 
@@ -2369,10 +2369,10 @@ void func_801262AC(void *a, void *b) {
 }
 
 extern Frame8 *D_8013A514, *D_8013A518;
-void func_801180DC(Obj *parent, s16 x, s16 y, s16 z);
+void x00_SpawnSixType2Sprites(Obj *parent, s16 x, s16 y, s16 z);
 
 /* Toggle contact animations and sounds, then spawn six sprites on release. */
-void func_80126330(Obj *obj) {
+void x00_ToggleContactAnimsSoundsSpawn(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
@@ -2424,7 +2424,7 @@ void func_80126330(Obj *obj) {
     case 2:
         obj->state++;
         if (obj->scriptControl) Sound_PlayGetChannel(49);
-        func_801180DC(obj, obj->x.h.i + 8, obj->y.h.i - 6, obj->z.h.i);
+        x00_SpawnSixType2Sprites(obj, obj->x.h.i + 8, obj->y.h.i - 6, obj->z.h.i);
         break;
     case 3:
         Actor_FreeType2(obj);
@@ -2435,7 +2435,7 @@ void func_80126330(Obj *obj) {
 extern u8 D_8013831C[][4];
 
 /* Advance the animation and apply the new frame's bounds and duration. */
-s32 func_80126558(Obj *obj) {
+s32 x00_AdvanceAnimApplyFramesBounds(Obj *obj) {
     /* Keep a separate bounds cursor per frame change to preserve register allocation. */
     Frame8 *frame;
 
@@ -2489,7 +2489,7 @@ s32 func_80126558(Obj *obj) {
 }
 
 /* Move by the frame offsets after advancing a nonterminal animation frame. */
-s32 func_801266C4(Obj *obj) {
+s32 x00_MoveFrameOffsetsAdvanceNonterminal(Obj *obj) {
     Frame8 *frame;
 
     if (--obj->unk2C == 0) {
@@ -2562,7 +2562,7 @@ s32 func_801266C4(Obj *obj) {
 }
 
 /* Check ground contact and update the tilt, or reset it on request. */
-s32 func_80126810(Obj *obj) {
+s32 x00_CheckGroundContactUpdateTilt(Obj *obj) {
     if (obj->unk69 == 1) {
         obj->rot = 0;
         obj->unkB2 = 0;
@@ -2594,7 +2594,7 @@ s32 func_80126810(Obj *obj) {
 }
 
 /* Test the leading edge along the incline, with a separate limit for subtype nine. */
-s32 func_80126928(Obj *obj) {
+s32 x00_TestLeadingEdgeInclineLimit(Obj *obj) {
     typedef struct { u16 unk0, angle; s16 offset; } Probe;
     Probe *work = (Probe *)&obj->animSelect;
     s16 dx, dy;
@@ -2622,7 +2622,7 @@ s32 func_80126928(Obj *obj) {
 extern u8 *D_80138424[];
 
 /* Pick a random entry based on distance from the camera. */
-s32 func_80126A64(Obj *obj) {
+s32 x00_RandomByCameraDist(Obj *obj) {
     s32 dx;
     s16 distance;
     s32 innerBucket;
@@ -2664,7 +2664,7 @@ extern u8 D_800771FC[];
 extern Frame8 *D_801394A8[];
 
 /* Rotate through a fall and two bounces, then resume the saved action. */
-void func_80126B64(Obj *obj) {
+void x00_RotFallTwoBouncesResume(Obj *obj) {
     Obj *effect;
     X00Jump *saved = (X00Jump *)&obj->animSelect;
 
@@ -2708,7 +2708,7 @@ void func_80126B64(Obj *obj) {
         obj->y.w += obj->velY * 256;
         saved->rotation += 5;
         if (saved->rotation > 255) saved->rotation = 256;
-        if (func_80126810(obj)) {
+        if (x00_CheckGroundContactUpdateTilt(obj)) {
             if (!(obj->unk69 & 8)) {
                 effect = Actor_AllocType3();
                 if (effect) {
@@ -2766,7 +2766,7 @@ void func_80126B64(Obj *obj) {
         obj->y.w += obj->velY * 256;
         if (obj->velY > 0) {
             obj->unk9C = 2;
-            if (func_80126810(obj)) {
+            if (x00_CheckGroundContactUpdateTilt(obj)) {
                 if (!(obj->unk69 & 8)) {
                     effect = Actor_AllocType3();
                     if (effect) {
@@ -2843,7 +2843,7 @@ void func_80126B64(Obj *obj) {
         }
         if (obj->velY > 0) {
             obj->unk9C = 2;
-            if (func_80126810(obj)) {
+            if (x00_CheckGroundContactUpdateTilt(obj)) {
                 if (!(obj->unk69 & 8)) {
                     effect = Actor_AllocType3();
                     if (effect) {
@@ -2874,7 +2874,7 @@ void func_80126B64(Obj *obj) {
         }
         break;
     case 7:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         if (--obj->timer == -1) {
             obj->substate2 = saved->action;
             obj->unk7 = saved->step;
@@ -2887,7 +2887,7 @@ void func_80126B64(Obj *obj) {
 }
 
 /* Jump, spawn a landing effect and restore the saved state after a delay. */
-void func_801271F4(Obj *obj) {
+void x00_JumpSpawnLandingEffectRestore(Obj *obj) {
     Obj *effect;
     X00Jump *saved = (X00Jump *)&obj->animSelect;
 
@@ -2918,7 +2918,7 @@ void func_801271F4(Obj *obj) {
         break;
     case 2:
         Obj_MoveXByFacingTable(obj);
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         obj->velY += 32;
         obj->y.w += obj->velY * 256;
         if (obj->velY > 0) {
@@ -2932,13 +2932,13 @@ void func_801271F4(Obj *obj) {
         if (obj->velY < 1024) {
             Obj_MoveXByFacingTable(obj);
         }
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         obj->velY += 32;
         if (obj->velY > 1280) {
             obj->velY = 1280;
         }
         obj->y.w += obj->velY * 256;
-        if (func_80126810(obj)) {
+        if (x00_CheckGroundContactUpdateTilt(obj)) {
             if (!(obj->unk69 & 8)) {
                 effect = Actor_AllocType3();
                 if (effect) {
@@ -2972,7 +2972,7 @@ void func_801271F4(Obj *obj) {
         }
         break;
     case 5:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         if (--obj->timer == -1) {
             obj->substate2 = saved->action;
             obj->unk7 = saved->step;
@@ -2983,7 +2983,7 @@ void func_801271F4(Obj *obj) {
 }
 
 /* Run into a jump, slide to a stop and choose a new action after a rest. */
-void func_801274D4(Obj *obj) {
+void x00_RunJumpSlideStopChoose(Obj *obj) {
     X00Jump *saved = (X00Jump *)&obj->animSelect;
     s16 slope;
     /* Both slope checks need the sign in v0 and the facing in v1 for the XOR. */
@@ -3012,10 +3012,10 @@ void func_801274D4(Obj *obj) {
             obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
         }
         obj->y.h.i += 2;
-        func_80126810(obj);
+        x00_CheckGroundContactUpdateTilt(obj);
         break;
     case 1:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         if (--obj->timer == -1) {
             obj->timer = 12;
             obj->onFlaggedCell = 1;
@@ -3035,25 +3035,25 @@ void func_801274D4(Obj *obj) {
             }
         }
         obj->y.h.i += 2;
-        func_80126810(obj);
+        x00_CheckGroundContactUpdateTilt(obj);
         break;
     case 2:
         if (--obj->timer == -1) obj->unk7++;
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         Obj_MoveYByFacingTable(obj);
         if (obj->dirFlags) {
             obj->xRef->w -= obj->velX * 256;
         } else {
             obj->xRef->w += obj->velX * 256;
         }
-        if (!func_80126810(obj)) {
+        if (!x00_CheckGroundContactUpdateTilt(obj)) {
             saved->action = 1;
             saved->step = 2;
             obj->substate2 = 7;
             obj->unk7 = 0;
             break;
         }
-        if (func_80126928(obj)) {
+        if (x00_TestLeadingEdgeInclineLimit(obj)) {
             obj->substate2 = 4;
             obj->unk7 = 0;
         }
@@ -3079,7 +3079,7 @@ void func_801274D4(Obj *obj) {
         }
         /* fall through */
     case 4:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         Obj_MoveXByFacingTable(obj);
         obj->velY += 64;
         obj->y.w += obj->velY * 256;
@@ -3088,17 +3088,17 @@ void func_801274D4(Obj *obj) {
             obj->unk69 = 0;
             obj->unk7++;
         }
-        if (func_80126928(obj)) {
+        if (x00_TestLeadingEdgeInclineLimit(obj)) {
             obj->substate2 = 4;
             obj->unk7 = 0;
         }
         break;
     case 5:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         Obj_MoveXByFacingTable(obj);
         obj->velY += 64;
         obj->y.w += obj->velY * 256;
-        if (func_80126810(obj)) {
+        if (x00_CheckGroundContactUpdateTilt(obj)) {
             obj->rot = saved->unk2;
             if (obj->inView) {
                 if (obj->dirFlags) saved->dx = -16;
@@ -3108,16 +3108,16 @@ void func_801274D4(Obj *obj) {
             obj->timer = 15;
             obj->unk7++;
         }
-        if (func_80126928(obj)) {
+        if (x00_TestLeadingEdgeInclineLimit(obj)) {
             obj->substate2 = 4;
             obj->unk7 = 0;
         }
         break;
     case 6:
         if (--obj->timer == -1) obj->unk7++;
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         Obj_MoveByFacingTable(obj);
-        if (!func_80126810(obj)) {
+        if (!x00_CheckGroundContactUpdateTilt(obj)) {
             saved->action = 1;
             saved->step = 2;
             obj->substate2 = 7;
@@ -3130,7 +3130,7 @@ void func_801274D4(Obj *obj) {
             uphill ^= facing;
             if (uphill) obj->timer = 15;
         }
-        if (func_80126928(obj)) {
+        if (x00_TestLeadingEdgeInclineLimit(obj)) {
             obj->substate2 = 4;
             obj->unk7 = 0;
         }
@@ -3141,15 +3141,15 @@ void func_801274D4(Obj *obj) {
         obj->unk7++;
         /* fall through */
     case 8:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         Obj_MoveYByFacingTable(obj);
         if (obj->dirFlags) {
             obj->xRef->w -= obj->velX * 256;
         } else {
             obj->xRef->w += obj->velX * 256;
         }
-        func_80126928(obj);
-        if (func_80126810(obj)) {
+        x00_TestLeadingEdgeInclineLimit(obj);
+        if (x00_CheckGroundContactUpdateTilt(obj)) {
             slope = obj->unkB2;
             if (slope) {
                 uphill = slope > 0;
@@ -3187,7 +3187,7 @@ void func_801274D4(Obj *obj) {
         }
         /* fall through */
     case 10:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         if (--obj->timer == -1) {
             obj->timer = 60;
             obj->unk7++;
@@ -3204,19 +3204,19 @@ void func_801274D4(Obj *obj) {
             }
         }
         obj->y.h.i += 2;
-        func_80126810(obj);
+        x00_CheckGroundContactUpdateTilt(obj);
         break;
     case 11:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         if (--obj->timer == -1) {
             obj->substate2 = 0;
             obj->unk7 = 0;
-            action = func_80126A64(obj);
+            action = x00_RandomByCameraDist(obj);
             if (action == 255) break;
             obj->substate2 = action;
         }
         obj->y.h.i += 2;
-        func_80126810(obj);
+        x00_CheckGroundContactUpdateTilt(obj);
         break;
     }
 }
@@ -3228,7 +3228,7 @@ typedef struct {
 } X00Spin;
 
 /* Jump backward, spin on the rebound and recover through three poses. */
-void func_80127BFC(Obj *obj) {
+void x00_JumpBackwardSpinOnRebound(Obj *obj) {
     /* Each motion step uses its own local so GCC reloads the probe offset. */
     X00Spin *spin = (X00Spin *)&obj->animSelect;
 
@@ -3253,7 +3253,7 @@ void func_80127BFC(Obj *obj) {
         obj->unk9C = 1;
         /* fall through */
     case 1:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         {
             X00Spin *step = (X00Spin *)&obj->animSelect;
 
@@ -3279,7 +3279,7 @@ void func_80127BFC(Obj *obj) {
         }
         break;
     case 2:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         {
             X00Spin *step = (X00Spin *)&obj->animSelect;
 
@@ -3299,7 +3299,7 @@ void func_80127BFC(Obj *obj) {
             obj->velY += 64;
             obj->y.w += obj->velY * 256;
         }
-        if (func_80126810(obj)) {
+        if (x00_CheckGroundContactUpdateTilt(obj)) {
             if (!obj->unk28) {
                 obj->rot = spin->rotation;
                 obj->unk7 = 4;
@@ -3364,7 +3364,7 @@ void func_80127BFC(Obj *obj) {
         }
         if (obj->velY > 0) {
             obj->unk9C = 2;
-            if (func_80126810(obj)) {
+            if (x00_CheckGroundContactUpdateTilt(obj)) {
                 if (!obj->unk28) {
                     obj->rot = spin->rotation;
                     obj->unk7 = 4;
@@ -3430,10 +3430,10 @@ void func_80127BFC(Obj *obj) {
             }
         }
         obj->y.h.i += 2;
-        func_80126810(obj);
+        x00_CheckGroundContactUpdateTilt(obj);
         break;
     case 5:
-        if (func_80126558(obj)) {
+        if (x00_AdvanceAnimApplyFramesBounds(obj)) {
 #ifdef VERSION_JP
             obj->active = 1;
 #endif
@@ -3452,10 +3452,10 @@ void func_80127BFC(Obj *obj) {
             }
         }
         obj->y.h.i += 2;
-        func_80126810(obj);
+        x00_CheckGroundContactUpdateTilt(obj);
         break;
     case 6:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         if (--obj->timer == -1) {
             obj->timer = 60;
             obj->unk7++;
@@ -3472,10 +3472,10 @@ void func_80127BFC(Obj *obj) {
             }
         }
         obj->y.h.i += 2;
-        func_80126810(obj);
+        x00_CheckGroundContactUpdateTilt(obj);
         break;
     case 7:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         if (--obj->timer == -1) {
             obj->substate2 = 1;
             obj->unk69 = 0;
@@ -3484,13 +3484,13 @@ void func_80127BFC(Obj *obj) {
             obj->unk9C = 0;
         }
         obj->y.h.i += 2;
-        func_80126810(obj);
+        x00_CheckGroundContactUpdateTilt(obj);
         break;
     }
 }
 
 /* Accelerate, brake past the camera margin and turn around after a delay. */
-void func_801282F0(Obj *obj) {
+void x00_AccelBrakePastCamMargin(Obj *obj) {
     /* A shared test keeps both directional comparisons as branches. */
     s32 atMargin;
     X00Jump *saved = (X00Jump *)&obj->animSelect;
@@ -3514,10 +3514,10 @@ void func_801282F0(Obj *obj) {
             obj->unk72 = *bounds;
             obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
         }
-        func_80126810(obj);
+        x00_CheckGroundContactUpdateTilt(obj);
         break;
     case 1:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         if (--obj->timer == -1) {
             obj->onFlaggedCell = 1;
             obj->velX = 640;
@@ -3538,24 +3538,24 @@ void func_801282F0(Obj *obj) {
             break;
         }
         obj->y.h.i += 2;
-        func_80126810(obj);
+        x00_CheckGroundContactUpdateTilt(obj);
         break;
     case 2:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         Obj_MoveYByFacingTable(obj);
         if (obj->dirFlags) {
             obj->xRef->w -= obj->velX * 256;
         } else {
             obj->xRef->w += obj->velX * 256;
         }
-        if (!func_80126810(obj) && saved->unkE++ >= 4) {
+        if (!x00_CheckGroundContactUpdateTilt(obj) && saved->unkE++ >= 4) {
             saved->action = 1;
             saved->step = 2;
             obj->substate2 = 7;
             obj->unk7 = 0;
             break;
         }
-        if (func_80126928(obj)) {
+        if (x00_TestLeadingEdgeInclineLimit(obj)) {
             obj->substate2 = 4;
             obj->unk7 = 0;
             break;
@@ -3597,15 +3597,15 @@ checkMargin:
         }
         /* fall through */
     case 4:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         Obj_MoveYByFacingTable(obj);
         if (obj->dirFlags) {
             obj->xRef->w -= obj->velX * 256;
         } else {
             obj->xRef->w += obj->velX * 256;
         }
-        func_80126928(obj);
-        if (!func_80126810(obj) && saved->unkE++ >= 4) {
+        x00_TestLeadingEdgeInclineLimit(obj);
+        if (!x00_CheckGroundContactUpdateTilt(obj) && saved->unkE++ >= 4) {
             saved->action = 1;
             saved->step = 2;
             obj->substate2 = 7;
@@ -3630,7 +3630,7 @@ checkMargin:
         }
         break;
     case 5:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         if (--obj->timer == -1) {
             obj->timer = 90;
             obj->unk7++;
@@ -3647,17 +3647,17 @@ checkMargin:
             }
         }
         obj->y.h.i += 2;
-        func_80126810(obj);
+        x00_CheckGroundContactUpdateTilt(obj);
         break;
     case 6:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         if (--obj->timer == -1) {
             obj->substate2 = 1;
             obj->unk7 = 2;
             obj->dirFlags = 1 - obj->dirFlags;
         }
         obj->y.h.i += 2;
-        func_80126810(obj);
+        x00_CheckGroundContactUpdateTilt(obj);
         break;
     }
 }
@@ -3665,7 +3665,7 @@ checkMargin:
 extern u8 D_801382EC[], D_801382FC[];
 
 /* Alternate short runs in opposite directions while in range, then choose a repeat. */
-void func_80128840(Obj *obj) {
+void x00_AltShortRunsInOpp(Obj *obj) {
     s32 inRange;
     typedef struct {
         u8 unk0, repeats;
@@ -3700,7 +3700,7 @@ void func_80128840(Obj *obj) {
         }
         /* fall through */
     case 1:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         if (--obj->timer == -1) {
             if ((u16)(obj->xRef2->h.i - D_1F800172 + 45) > 90) inRange = 0;
             else if ((u16)(obj->y.h.i - D_1F80016E + 70) > 110) inRange = 0;
@@ -3725,19 +3725,19 @@ void func_80128840(Obj *obj) {
             }
         }
         obj->y.h.i += 2;
-        func_80126810(obj);
+        x00_CheckGroundContactUpdateTilt(obj);
         break;
     case 2:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         Obj_MoveByFacingTable(obj);
-        if (!func_80126810(obj) && saved->unkE++ >= 4) {
+        if (!x00_CheckGroundContactUpdateTilt(obj) && saved->unkE++ >= 4) {
             saved->action = 1;
             saved->step = 2;
             obj->substate2 = 7;
             obj->unk7 = 0;
             break;
         }
-        if (--obj->timer == -1 || func_80126928(obj)) {
+        if (--obj->timer == -1 || x00_TestLeadingEdgeInclineLimit(obj)) {
             obj->timer = 60;
             obj->unk7++;
             *(u16 *)&obj->unkAC = 15;
@@ -3754,7 +3754,7 @@ void func_80128840(Obj *obj) {
         }
         break;
     case 3:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         if (--obj->timer == -1) {
             if ((u16)(obj->xRef2->h.i - D_1F800172 + 45) > 90) inRange = 0;
             else if ((u16)(obj->y.h.i - D_1F80016E + 70) > 110) inRange = 0;
@@ -3780,12 +3780,12 @@ void func_80128840(Obj *obj) {
             }
         }
         obj->y.h.i += 2;
-        func_80126810(obj);
+        x00_CheckGroundContactUpdateTilt(obj);
         break;
     case 4:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         Obj_MoveByTable(obj, 1 - obj->dirFlags);
-        if (!func_80126810(obj) && saved->unkE++ >= 4) {
+        if (!x00_CheckGroundContactUpdateTilt(obj) && saved->unkE++ >= 4) {
             saved->action = 1;
             saved->step = 2;
             obj->substate2 = 7;
@@ -3822,7 +3822,7 @@ void func_80128840(Obj *obj) {
         }
         break;
     case 5:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         if ((u16)(obj->xRef2->h.i - D_1F800172 + 45) > 90) inRange = 0;
         else if ((u16)(obj->y.h.i - D_1F80016E + 70) > 110) inRange = 0;
         else inRange = (u16)(obj->xRef->h.i - sp_CameraX + 128) <= 256;
@@ -3833,11 +3833,11 @@ void func_80128840(Obj *obj) {
             obj->unk7 = 0;
         }
         obj->y.h.i += 2;
-        func_80126810(obj);
+        x00_CheckGroundContactUpdateTilt(obj);
         break;
     case 6:
         obj->y.h.i += 2;
-        func_80126810(obj);
+        x00_CheckGroundContactUpdateTilt(obj);
         if (saved->repeats == 2) {
             obj->substate2 = 3;
             obj->unk7 = 0;
@@ -3869,7 +3869,7 @@ void func_80128840(Obj *obj) {
 }
 
 /* Move along the ground and choose a jump, pause or animation at the movement limits. */
-void func_80128EF4(Obj *obj) {
+void x00_MoveGroundChooseJumpPause(Obj *obj) {
     s16 sound;
     /* A shared test keeps both directional comparisons as branches. */
     s32 atMargin;
@@ -3899,16 +3899,16 @@ void func_80128EF4(Obj *obj) {
         }
         /* fall through */
     case 1:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         Obj_MoveByFacingTable(obj);
-        if (!func_80126810(obj) && saved->unkE++ >= 4) {
+        if (!x00_CheckGroundContactUpdateTilt(obj) && saved->unkE++ >= 4) {
             saved->action = 1;
             saved->step = 2;
             obj->substate2 = 7;
             obj->unk7 = 0;
             break;
         }
-        if (func_80126928(obj)) {
+        if (x00_TestLeadingEdgeInclineLimit(obj)) {
             obj->unk7 = 5;
             break;
         }
@@ -3943,20 +3943,20 @@ checkMargin:
             obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
         }
         obj->y.h.i += 2;
-        func_80126810(obj);
+        x00_CheckGroundContactUpdateTilt(obj);
         break;
     case 3:
         if (--obj->timer == 0) {
             obj->unk7++;
         }
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         obj->y.h.i += 2;
-        func_80126810(obj);
+        x00_CheckGroundContactUpdateTilt(obj);
         break;
     case 4:
         obj->substate2 = 0;
         obj->unk7 = 0;
-        action = func_80126A64(obj);
+        action = x00_RandomByCameraDist(obj);
         if (action != 255) {
             obj->substate2 = action;
         }
@@ -3977,14 +3977,14 @@ checkMargin:
         break;
     case 6:
         if (obj->unk2C == 1) {
-            done = func_80126558(obj);
+            done = x00_AdvanceAnimApplyFramesBounds(obj);
             sound = ((Frame8 *)obj->anim)->unk4;
             if (sound) Sound_Play(sound >> 8, sound & 255);
         } else {
-            done = func_80126558(obj);
+            done = x00_AdvanceAnimApplyFramesBounds(obj);
         }
         if (done) {
-            action = func_80126A64(obj);
+            action = x00_RandomByCameraDist(obj);
             if (action != 255) {
                 obj->substate2 = action;
                 obj->unk7 = 0;
@@ -4001,7 +4001,7 @@ checkMargin:
 extern u8 D_8013830C[];
 
 /* Walk, pause for random animations and choose a new action or jump in range. */
-void func_801292F8(Obj *obj) {
+void x00_WalkPauseRandAnimsChoose(Obj *obj) {
     u16 index;
     s16 sound;
     typedef struct {
@@ -4046,16 +4046,16 @@ void func_801292F8(Obj *obj) {
         break;
     case 2:
         if (--obj->timer == -1) obj->unk7++;
-        func_801266C4(obj);
+        x00_MoveFrameOffsetsAdvanceNonterminal(obj);
         obj->y.h.i += 4;
-        if (!func_80126810(obj) && saved->unkE++ >= 4) {
+        if (!x00_CheckGroundContactUpdateTilt(obj) && saved->unkE++ >= 4) {
             saved->action = 1;
             saved->step = 2;
             obj->substate2 = 7;
             obj->unk7 = 0;
             break;
         }
-        hit = func_80126928(obj);
+        hit = x00_TestLeadingEdgeInclineLimit(obj);
         if (hit) {
             if (hit == 1) {
                 obj->unk7 = 8;
@@ -4080,7 +4080,7 @@ void func_801292F8(Obj *obj) {
                 }
             }
         } else {
-            action = func_80126A64(obj);
+            action = x00_RandomByCameraDist(obj);
             if (action != 255) {
                 obj->substate2 = action;
                 obj->unk7 = 0;
@@ -4110,17 +4110,17 @@ void func_801292F8(Obj *obj) {
         break;
     case 4:
         Obj_MoveYByFacingTable(obj);
-        func_80126810(obj);
+        x00_CheckGroundContactUpdateTilt(obj);
         if (obj->unk2C == 1) {
-            hit = func_80126558(obj);
+            hit = x00_AdvanceAnimApplyFramesBounds(obj);
             sound = ((Frame8 *)obj->anim)->unk4;
             if (sound) Sound_Play(sound >> 8, sound & 255);
         } else {
-            hit = func_80126558(obj);
+            hit = x00_AdvanceAnimApplyFramesBounds(obj);
         }
         if (hit) {
             if (!saved->variant) {
-                action = func_80126A64(obj);
+                action = x00_RandomByCameraDist(obj);
                 if (action != 255) {
                     obj->substate2 = action;
                     obj->unk7 = 0;
@@ -4146,16 +4146,16 @@ void func_801292F8(Obj *obj) {
         break;
     case 5:
         Obj_MoveYByFacingTable(obj);
-        func_80126810(obj);
+        x00_CheckGroundContactUpdateTilt(obj);
         if (obj->unk2C == 1) {
-            hit = func_80126558(obj);
+            hit = x00_AdvanceAnimApplyFramesBounds(obj);
             sound = ((Frame8 *)obj->anim)->unk4;
             if (sound) Sound_Play(sound >> 8, sound & 255);
         } else {
-            hit = func_80126558(obj);
+            hit = x00_AdvanceAnimApplyFramesBounds(obj);
         }
         if (hit) {
-            action = func_80126A64(obj);
+            action = x00_RandomByCameraDist(obj);
             if (action != 255) {
                 obj->substate2 = action;
                 obj->unk7 = 0;
@@ -4185,13 +4185,13 @@ void func_801292F8(Obj *obj) {
             Obj_SetFacingByX(obj);
             obj->substate2 = 0;
             obj->unk7 = 0;
-            action = func_80126A64(obj);
+            action = x00_RandomByCameraDist(obj);
             if (action == 255) break;
             obj->substate2 = action;
         }
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         Obj_MoveYByFacingTable(obj);
-        func_80126810(obj);
+        x00_CheckGroundContactUpdateTilt(obj);
         break;
     case 8:
         obj->unk7++;
@@ -4209,15 +4209,15 @@ void func_801292F8(Obj *obj) {
         break;
     case 9:
         if (obj->unk2C == 1) {
-            hit = func_80126558(obj);
+            hit = x00_AdvanceAnimApplyFramesBounds(obj);
             sound = ((Frame8 *)obj->anim)->unk4;
             if (sound) Sound_Play(sound >> 8, sound & 255);
         } else {
-            hit = func_80126558(obj);
+            hit = x00_AdvanceAnimApplyFramesBounds(obj);
         }
         if (hit) obj->unk7++;
         Obj_MoveYByFacingTable(obj);
-        func_80126810(obj);
+        x00_CheckGroundContactUpdateTilt(obj);
         break;
     case 10:
         obj->timer = 60;
@@ -4238,17 +4238,17 @@ void func_801292F8(Obj *obj) {
     case 11:
         if (--obj->timer == -1) {
             obj->unk7 = 12;
-            action = func_80126A64(obj);
+            action = x00_RandomByCameraDist(obj);
             if (action == 255) break;
             obj->substate2 = action;
             obj->unk7 = 0;
         }
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         Obj_MoveYByFacingTable(obj);
-        func_80126810(obj);
+        x00_CheckGroundContactUpdateTilt(obj);
         break;
     case 13:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         if (--obj->timer == -1) {
             /* Scalar store keeps the facing reset before the scratchpad read. */
             *(u16 *)((u8 *)obj + 0x2E) = 0;
@@ -4270,7 +4270,7 @@ void func_801292F8(Obj *obj) {
 extern Frame8 *D_80139540[];
 
 /* Launch, accelerate downward and rotate according to facing. */
-void func_801299E8(Obj *obj) {
+void x00_LaunchAccelDownwardRotFacing(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->unkB = 1;
@@ -4304,7 +4304,7 @@ void func_801299E8(Obj *obj) {
 }
 
 /* Fall, spawn an effect and follow the ground through a sequence of poses. */
-void func_80129B64(Obj *obj) {
+void x00_FallSpawnEffectFollowGround(Obj *obj) {
     Obj *effect;
     s32 dx;
 
@@ -4329,7 +4329,7 @@ void func_80129B64(Obj *obj) {
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 8, obj->y.h.i + 8, 0);
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i - 8, obj->y.h.i + 8, 1);
         obj->y.w += obj->velY * 256;
-        if (func_80126810(obj)) obj->velY = 0;
+        if (x00_CheckGroundContactUpdateTilt(obj)) obj->velY = 0;
         break;
     case 2:
         D_800A539E = 2;
@@ -4349,7 +4349,7 @@ void func_80129B64(Obj *obj) {
         Obj_MoveYByFacingTable(obj);
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 8, obj->y.h.i + 8, 0);
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i - 8, obj->y.h.i + 8, 1);
-        func_80126810(obj);
+        x00_CheckGroundContactUpdateTilt(obj);
         break;
     case 3:
         if (--obj->timer == -1) {
@@ -4381,7 +4381,7 @@ void func_80129B64(Obj *obj) {
         Obj_MoveYByFacingTable(obj);
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 8, obj->y.h.i + 8, 0);
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i - 8, obj->y.h.i + 8, 1);
-        func_80126810(obj);
+        x00_CheckGroundContactUpdateTilt(obj);
         break;
     case 4:
         if (--obj->timer == -1) {
@@ -4402,14 +4402,14 @@ void func_80129B64(Obj *obj) {
         Obj_MoveYByFacingTable(obj);
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 8, obj->y.h.i + 8, 0);
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i - 8, obj->y.h.i + 8, 1);
-        func_80126810(obj);
+        x00_CheckGroundContactUpdateTilt(obj);
         break;
     case 5:
         Obj_MoveXByFacingTable(obj);
         obj->y.h.i += 3;
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 8, obj->y.h.i + 8, 0);
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i - 8, obj->y.h.i + 8, 1);
-        if (func_80126810(obj)) {
+        if (x00_CheckGroundContactUpdateTilt(obj)) {
             {
                 typedef struct { u8 pad[0xAE]; u16 contact; } State;
                 s16 angle;
@@ -4457,7 +4457,7 @@ void func_80129B64(Obj *obj) {
         Obj_MoveYByFacingTable(obj);
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 8, obj->y.h.i + 8, 0);
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i - 8, obj->y.h.i + 8, 1);
-        func_80126810(obj);
+        x00_CheckGroundContactUpdateTilt(obj);
         break;
     case 7:
         *(u16 *)&obj->unkAC = 38;
@@ -4479,7 +4479,7 @@ void func_80129B64(Obj *obj) {
 }
 
 /* Rebound from a hit, wait on the ground and return to the active state. */
-void func_8012A160(Obj *obj) {
+void x00_ReboundHitWaitOnGround(Obj *obj) {
     /* Each motion step uses its own local so GCC reloads the probe offset. */
     X00Spin *spin = (X00Spin *)&obj->animSelect;
 
@@ -4552,7 +4552,7 @@ void func_8012A160(Obj *obj) {
             obj->velY += 64;
             obj->y.w += obj->velY * 256;
         }
-        if (func_80126810(obj)) {
+        if (x00_CheckGroundContactUpdateTilt(obj)) {
             if (!obj->unk28) {
                 obj->rot = spin->rotation;
                 obj->substate2 = 4;
@@ -4618,7 +4618,7 @@ void func_8012A160(Obj *obj) {
         }
         if (obj->velY > 0) {
             obj->unk9C = 2;
-            if (func_80126810(obj)) {
+            if (x00_CheckGroundContactUpdateTilt(obj)) {
                 if (!obj->unk28) {
                     obj->rot = spin->rotation;
                     obj->substate2 = 4;
@@ -4682,10 +4682,10 @@ void func_8012A160(Obj *obj) {
             }
         }
         obj->y.h.i += 2;
-        func_80126810(obj);
+        x00_CheckGroundContactUpdateTilt(obj);
         break;
     case 5:
-        if (func_80126558(obj)) {
+        if (x00_AdvanceAnimApplyFramesBounds(obj)) {
 #ifdef VERSION_JP
             obj->active = 1;
 #endif
@@ -4704,10 +4704,10 @@ void func_8012A160(Obj *obj) {
             }
         }
         obj->y.h.i += 2;
-        func_80126810(obj);
+        x00_CheckGroundContactUpdateTilt(obj);
         break;
     case 6:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         if (--obj->timer == -1) {
             obj->timer = 60;
             obj->substate2++;
@@ -4724,10 +4724,10 @@ void func_8012A160(Obj *obj) {
             }
         }
         obj->y.h.i += 2;
-        func_80126810(obj);
+        x00_CheckGroundContactUpdateTilt(obj);
         break;
     case 7:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         if (--obj->timer == -1) {
             obj->depth = -9;
             obj->dispatchList &= 0x7F;
@@ -4742,7 +4742,7 @@ void func_8012A160(Obj *obj) {
             obj->unk9C = 0;
         }
         obj->y.h.i += 2;
-        func_80126810(obj);
+        x00_CheckGroundContactUpdateTilt(obj);
         break;
     }
 }
@@ -4750,7 +4750,7 @@ void func_8012A160(Obj *obj) {
 extern u8 D_80138430[], D_80138438[];
 
 /* Land and wait near the camera, then walk or choose an action by subtype. */
-void func_8012A914(Obj *obj) {
+void x00_LandWaitNearCamWalk(Obj *obj) {
     u16 index;
     s32 inRange;
     X00Jump *saved = (X00Jump *)&obj->animSelect;
@@ -4776,16 +4776,16 @@ void func_8012A914(Obj *obj) {
         }
         break;
     case 1:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         Obj_MoveYByFacingTable(obj);
-        if (func_80126810(obj)) {
+        if (x00_CheckGroundContactUpdateTilt(obj)) {
             obj->rot = saved->unk2;
             obj->timer = 0;
             obj->substate2++;
         }
         break;
     case 2:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         if (obj->variant == 1) break;
         x = obj->xRef->h.i - sp_CameraX + 160;
         z = obj->xRef2->h.i - D_1F800172 + 45;
@@ -4812,10 +4812,10 @@ void func_8012A914(Obj *obj) {
         }
         break;
     case 4:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         if (--obj->timer == -1) {
             if (obj->subtype) {
-                action = func_80126A64(obj);
+                action = x00_RandomByCameraDist(obj);
                 if (action == 255) {
                     obj->substate2 = 2;
                     index = D_80138430[obj->subtype];
@@ -4855,10 +4855,10 @@ void func_8012A914(Obj *obj) {
         }
         break;
     case 5:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         Obj_MoveByFacingTable(obj);
-        if (func_80126928(obj)) obj->timer = 0;
-        func_80126810(obj);
+        if (x00_TestLeadingEdgeInclineLimit(obj)) obj->timer = 0;
+        x00_CheckGroundContactUpdateTilt(obj);
         if (--obj->timer == -1) {
             obj->timer = 60;
             obj->substate2++;
@@ -4876,7 +4876,7 @@ void func_8012A914(Obj *obj) {
         }
         break;
     case 6:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         if (--obj->timer == -1) {
             if ((u16)(obj->xRef2->h.i - D_1F800172 + 45) > 90) inRange = 0;
             else if ((u16)(obj->y.h.i - D_1F80016E + 70) > 110) inRange = 0;
@@ -4912,12 +4912,12 @@ void func_8012A914(Obj *obj) {
         }
         break;
     case 7:
-        if (func_80126558(obj)) {
+        if (x00_AdvanceAnimApplyFramesBounds(obj)) {
             obj->substate++;
             Obj_SetFacingByX(obj);
             obj->substate2 = 0;
             obj->unk7 = 0;
-            action = func_80126A64(obj);
+            action = x00_RandomByCameraDist(obj);
             if (action != 255) obj->substate2 = action;
         }
         break;
@@ -4925,7 +4925,7 @@ void func_8012A914(Obj *obj) {
 }
 
 /* Detach after three tilt cycles and bounce twice before returning to movement. */
-void func_8012ADD8(Obj *obj) {
+void x00_DetachThreeTiltCyclesBounce(Obj *obj) {
     u16 index;
     Obj *effect;
     Obj *link;
@@ -4951,7 +4951,7 @@ void func_8012ADD8(Obj *obj) {
         }
         break;
     case 1:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         link = obj->child;
 
         obj->xRef->h.i = (s16)(link->xRef->h.i - 14) - (u16)obj->unk22 * 2;
@@ -5173,7 +5173,7 @@ void func_8012ADD8(Obj *obj) {
         }
         break;
     case 9:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         if (--obj->timer == -1) {
             obj->substate = 1;
             obj->substate2 = 1;
@@ -5186,7 +5186,7 @@ void func_8012ADD8(Obj *obj) {
 }
 
 /* Wait in camera range after landing, then select a timed animation sequence by depth. */
-void func_8012B60C(Obj *obj) {
+void x00_WaitInCamRangeLanding(Obj *obj) {
     X00Jump *saved = (X00Jump *)&obj->animSelect;
     u16 x, z;
 
@@ -5208,16 +5208,16 @@ void func_8012B60C(Obj *obj) {
         }
         break;
     case 1:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         Obj_MoveYByFacingTable(obj);
-        if (func_80126810(obj)) {
+        if (x00_CheckGroundContactUpdateTilt(obj)) {
             obj->rot = saved->unk2;
             obj->timer = 0;
             obj->substate2++;
         }
         break;
     case 2:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         x = obj->xRef->h.i - sp_CameraX + 160;
         z = obj->xRef2->h.i - D_1F800172 + 45;
         if (x > 320) {
@@ -5246,7 +5246,7 @@ void func_8012B60C(Obj *obj) {
         }
         break;
     case 4:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         if (--obj->timer == -1) {
             obj->substate2 = 8;
             *(u16 *)&obj->unkAC = 66;
@@ -5277,7 +5277,7 @@ void func_8012B60C(Obj *obj) {
         }
         break;
     case 6:
-        if (func_80126558(obj)) {
+        if (x00_AdvanceAnimApplyFramesBounds(obj)) {
             obj->timer = 180;
             obj->substate2++;
             *(u16 *)&obj->unkAC = 11;
@@ -5294,14 +5294,14 @@ void func_8012B60C(Obj *obj) {
         }
         break;
     case 7:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         if (--obj->timer == -1) {
             obj->substate2 = 0;
             obj->substate++;
         }
         break;
     case 8:
-        if (func_80126558(obj)) {
+        if (x00_AdvanceAnimApplyFramesBounds(obj)) {
             obj->substate2 = 0;
             obj->substate++;
         }
@@ -5311,7 +5311,7 @@ void func_8012B60C(Obj *obj) {
 
 
 /* Wait near the camera while following the link, then play the two animations. */
-void func_8012B8DC(Obj *obj) {
+void x00_WaitNearCamLinkPlay(Obj *obj) {
     Obj *link;
 
     switch (obj->substate2) {
@@ -5334,7 +5334,7 @@ void func_8012B8DC(Obj *obj) {
         }
         break;
     case 1:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         link = obj->child;
         obj->xRef->h.i = link->xRef->h.i;
         obj->y.h.i = link->y.h.i - 30;
@@ -5371,7 +5371,7 @@ void func_8012B8DC(Obj *obj) {
         obj->xRef->h.i = link->xRef->h.i;
         obj->y.h.i = link->y.h.i - 30;
         obj->rot = -(link->rot >> 4) & 255;
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         if (--obj->timer == -1) {
             obj->substate2++;
             *(u16 *)&obj->unkAC = 66;
@@ -5392,7 +5392,7 @@ void func_8012B8DC(Obj *obj) {
         obj->xRef->h.i = link->xRef->h.i;
         obj->y.h.i = link->y.h.i - 30;
         obj->rot = -(link->rot >> 4) & 255;
-        if (func_80126558(obj)) {
+        if (x00_AdvanceAnimApplyFramesBounds(obj)) {
             obj->substate2 = 0;
             obj->substate++;
         }
@@ -5403,7 +5403,7 @@ void func_8012B8DC(Obj *obj) {
 extern Frame8 *D_80139508, *D_8013950C;
 
 /* Launch the sprite, detect landing, then wait before returning to the active state. */
-void func_8012BC30(Obj *obj) {
+void x00_LaunchSpriteDetectLandingWait(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         /* Scalar stores keep the speed and timer writes before the frame lookup. */
@@ -5424,17 +5424,17 @@ void func_8012BC30(Obj *obj) {
         }
         break;
     case 1:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         obj->velY += 48;
         obj->y.w += obj->velY << 8;
         if (obj->velY > 0) obj->substate2++;
         break;
     case 2:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         obj->velY += 48;
         if (obj->velY > 2048) obj->velY = 2048;
         obj->y.w += obj->velY << 8;
-        if (func_80126810(obj)) obj->substate2++;
+        if (x00_CheckGroundContactUpdateTilt(obj)) obj->substate2++;
         break;
     case 3:
         obj->active = 1;
@@ -5453,7 +5453,7 @@ void func_8012BC30(Obj *obj) {
         }
         break;
     case 4:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         if (--obj->timer == -1) {
             obj->substate = 1;
             obj->substate2 = 1;
@@ -5466,7 +5466,7 @@ void func_8012BC30(Obj *obj) {
 }
 
 /* Land and wait within the camera limits before resuming the movement sequence. */
-void func_8012BE28(Obj *obj) {
+void x00_LandWaitCamLimitsResuming(Obj *obj) {
     u16 index;
     /* Keep the horizontal offset in v1 through the depth calculation. */
     register u16 x asm("v1");
@@ -5492,15 +5492,15 @@ void func_8012BE28(Obj *obj) {
         }
         break;
     case 1:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         Obj_MoveYByFacingTable(obj);
-        if (func_80126810(obj)) {
+        if (x00_CheckGroundContactUpdateTilt(obj)) {
             obj->timer = 0;
             obj->substate2++;
         }
         break;
     case 2:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         /* Group the reads to preserve coordinate load order. */
         do {
             x = obj->xRef->h.i;
@@ -5519,7 +5519,7 @@ void func_8012BE28(Obj *obj) {
         }
         break;
     case 3:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         if (--obj->timer == -1) {
             obj->substate = 1;
             obj->substate2 = 1;
@@ -5534,7 +5534,7 @@ void func_8012BE28(Obj *obj) {
 extern void (*D_8013843C[])(Obj *);
 
 /* Dispatch subtype and movement handlers, shake on request and spawn the next object. */
-void func_8012C03C(Obj *obj) {
+void x00_DispatchSubtypeMoveHandlersShake(Obj *obj) {
     u8 *saved = (u8 *)&obj->animSelect;
     Obj *next;
     s32 jitter;
@@ -5599,14 +5599,14 @@ void func_8012C03C(Obj *obj) {
             case 1:
                 if (!obj->inView) break;
                 switch (obj->substate2) {
-                case 0: func_801292F8(obj); break;
-                case 1: func_80128EF4(obj); break;
-                case 2: func_80128840(obj); break;
-                case 3: func_801282F0(obj); break;
-                case 4: func_80127BFC(obj); break;
-                case 5: func_801274D4(obj); break;
-                case 6: func_801271F4(obj); break;
-                case 7: func_80126B64(obj); break;
+                case 0: x00_WalkPauseRandAnimsChoose(obj); break;
+                case 1: x00_MoveGroundChooseJumpPause(obj); break;
+                case 2: x00_AltShortRunsInOpp(obj); break;
+                case 3: x00_AccelBrakePastCamMargin(obj); break;
+                case 4: x00_JumpBackwardSpinOnRebound(obj); break;
+                case 5: x00_RunJumpSlideStopChoose(obj); break;
+                case 6: x00_JumpSpawnLandingEffectRestore(obj); break;
+                case 7: x00_RotFallTwoBouncesResume(obj); break;
                 case 8:
                 case 9:
                     break;
@@ -5641,7 +5641,7 @@ void func_8012C03C(Obj *obj) {
                 Obj_DispatchIfVisible(obj);
                 break;
             }
-            func_8012A160(obj);
+            x00_ReboundHitWaitOnGround(obj);
             Obj_DispatchIfVisible(obj);
             if (!obj->health) {
                 obj->active = 2;
@@ -5651,11 +5651,11 @@ void func_8012C03C(Obj *obj) {
             }
             break;
         case 1:
-            func_80129B64(obj);
+            x00_FallSpawnEffectFollowGround(obj);
             Obj_DispatchIfVisible(obj);
             break;
         case 2:
-            func_801299E8(obj);
+            x00_LaunchAccelDownwardRotFacing(obj);
             if (!Obj_DispatchIfVisible(obj)) obj->state = 3;
             break;
         case 3:
@@ -5708,7 +5708,7 @@ void func_8012C03C(Obj *obj) {
 extern Frame8 *D_80139F00[];
 
 /* Fall onto the ground, cycle through random movements and update event flags on completion. */
-void func_8012C5D8(Obj *obj) {
+void x00_FallGroundCycleRandMovements(Obj *obj) {
     s16 dx;
 
     switch (obj->state) {
@@ -5863,7 +5863,7 @@ void func_8012C5D8(Obj *obj) {
 extern Frame8 *D_8013955C[];
 
 /* Follow the linked object's position and counter its rotation. */
-void func_8012CB40(Obj *obj) {
+void x00_FollowLinkedObjsPosCounter(Obj *obj) {
     Obj *parent;
 
     switch (obj->substate2) {
@@ -5884,7 +5884,7 @@ void func_8012CB40(Obj *obj) {
         }
         break;
     case 1:
-        func_80126558(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
         parent = obj->child;
         obj->xRef->h.i = parent->xRef->h.i;
         obj->y.h.i = parent->y.h.i - 23;
@@ -5896,7 +5896,7 @@ void func_8012CB40(Obj *obj) {
 extern Frame8 *D_80139590[];
 
 /* Start the animation and update its ground tilt. */
-void func_8012CC5C(Obj *obj) {
+void x00_StartAnimUpdateGroundTilt(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->unk69 = 1;
@@ -5915,8 +5915,8 @@ void func_8012CC5C(Obj *obj) {
         }
         break;
     case 1:
-        func_80126558(obj);
-        func_80126810(obj);
+        x00_AdvanceAnimApplyFramesBounds(obj);
+        x00_CheckGroundContactUpdateTilt(obj);
         break;
     }
 }
@@ -5925,7 +5925,7 @@ extern void *D_8013A5B4;
 extern u8 D_80138468[];
 
 /* Choose a delay, a short walk around the saved X coordinate or a jump. */
-void func_8012CD40(Obj *obj) {
+void x00_ChooseDelayShortWalkX(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->unk28 = D_800771FC;
@@ -6004,7 +6004,7 @@ void func_8012CD40(Obj *obj) {
 }
 
 /* Initialize the vertical motion, then advance it until the collision check succeeds. */
-void func_8012D040(Obj *obj) {
+void x00_InitVertMotionAdvanceColl(Obj *obj) {
     s16 x;
     u16 random;
     u8 kind;
@@ -6056,19 +6056,19 @@ void func_8012D040(Obj *obj) {
 }
 
 /* Dispatch the update for substates 0 and 1. */
-void func_8012D1D0(Obj *obj) {
+void x00_DispatchUpdateSubstates01(Obj *obj) {
     switch (obj->substate) {
     case 0:
-        func_8012D040(obj);
+        x00_InitVertMotionAdvanceColl(obj);
         break;
     case 1:
-        func_8012CD40(obj);
+        x00_ChooseDelayShortWalkX(obj);
         break;
     }
 }
 
 /* Initialize the sprite and dispatch movement, animation and removal. */
-void func_8012D220(Obj *obj) {
+void x00_InitSpriteDispatchMoveAnim(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->unk6C = 6;
@@ -6091,10 +6091,10 @@ void func_8012D220(Obj *obj) {
         if (obj->inView) {
             switch (obj->substate) {
             case 0:
-                func_8012D040(obj);
+                x00_InitVertMotionAdvanceColl(obj);
                 break;
             case 1:
-                func_8012CD40(obj);
+                x00_ChooseDelayShortWalkX(obj);
                 break;
             }
         }
@@ -6123,7 +6123,7 @@ void func_8012D220(Obj *obj) {
 }
 
 /* Spawn a randomly facing object one priority below the player. */
-void func_8012D3FC(s16 x, s16 y, s16 z) {
+void x00_SpawnRandomlyFacingObjOne(s16 x, s16 y, s16 z) {
     Obj *obj = Actor_AllocType2();
 
     if (obj != NULL) {
@@ -6160,7 +6160,7 @@ typedef struct {
 extern void *D_8013A44C;
 
 /* Spawn type 3 at the original position or type 2 at the player position, then release. */
-void func_8012D504(Obj *obj) {
+void x00_SpawnType3(Obj *obj) {
     Obj *child;
 
     switch (obj->state) {
@@ -6255,7 +6255,7 @@ void func_8012D504(Obj *obj) {
 }
 
 /* Alternate between checking the player and the four object slots for contact. */
-void func_8012D808(Obj *obj) {
+void x00_AltCheckingPlayerFourObj(Obj *obj) {
     s32 contact;
     Obj *other, *player;
 
@@ -6288,7 +6288,7 @@ void func_8012D808(Obj *obj) {
                     contact = 1;
                 }
                 if (contact) {
-                    func_80119D80(player->x.h.i, player->y.h.i - 16, player->z.h.i);
+                    x00_AttemptThreeTypeBSpawn(player->x.h.i, player->y.h.i - 16, player->z.h.i);
                     Sound_Play(0x39, 10);
                     if (obj->subtype == 0) {
                         Actor_SpawnType3Fixed(22, 340, -190, 0);
@@ -6316,7 +6316,7 @@ void func_8012D808(Obj *obj) {
                             contact = 1;
                         }
                         if (contact) {
-                            func_80119D80(other->x.h.i, other->y.h.i, other->z.h.i);
+                            x00_AttemptThreeTypeBSpawn(other->x.h.i, other->y.h.i, other->z.h.i);
                             Sound_Play(0x39, 10);
                             if (obj->subtype == 0) {
                                 Actor_SpawnType3Fixed(22, 340, -190, 0);
@@ -6354,7 +6354,7 @@ extern void *D_80138498[][3];
 extern s16 *D_80138528[];
 
 /* Advance on contact, notify a lagging child and scatter effects before removal. */
-void func_8012DC08(Obj *obj) {
+void x00_AdvanceOnContactNotifyLagging(Obj *obj) {
     Fix32 pos[3];
     Obj *child;
     s32 dx, dy;
@@ -6446,7 +6446,7 @@ void func_8012DC08(Obj *obj) {
         if (*(u16 *)&obj->unkB8 && --obj->unkB6 == 0) {
             dx = (Rand() & 31) + D_80138480[obj->subtype][obj->animSelect];
             dy = Rand() & 63;
-            func_801188D4((s32)obj, (s16)(obj->x.h.i - dx), (s16)(obj->y.h.i - dy), obj->z.h.i);
+            x00_SpawnType8((s32)obj, (s16)(obj->x.h.i - dx), (s16)(obj->y.h.i - dy), obj->z.h.i);
             if ((obj->unkB8 & 3) == 0) {
                 Sound_PlayGetChannel(0x33);
             }

@@ -3,7 +3,7 @@
 extern void (*D_8007C5B8[])(Obj *);
 
 /* Run the current callback and request a transition below the height limit. */
-void func_801151F8(Obj *obj) {
+void x08_AreaUpdate(Obj *obj) {
     u8 state = obj->substate;
 
     switch (state) {

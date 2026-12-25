@@ -4,7 +4,7 @@ extern s16 D_8013B56E[][9];
 extern s16 *D_8013B6E8[];
 
 /* Animate the six digits and the trailing display element, then release the slot. */
-void func_801172E8(ScoreDisplay *o) {
+void x01_ScorePopupUpdate(ScoreDisplay *o) {
     s32 i;
     ScoreDigit *digit;
     s16 *motion;
@@ -96,7 +96,7 @@ void func_801172E8(ScoreDisplay *o) {
 }
 
 /* Set up the visible digits in a free display slot. Probably: a score popup. */
-void func_8011767C(s32 value, s16 x, s16 y, s16 z, s16 mode) {
+void x01_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     ScoreDisplay *o;
     ScoreDigit *digit;
     s32 i, count;
@@ -187,10 +187,10 @@ void func_8011767C(s32 value, s16 x, s16 y, s16 z, s16 mode) {
 }
 
 extern void *D_8013D944[];
-void func_80117BBC(Obj *obj);
+void x01_AdvanceHeadingBlinkLast30(Obj *obj);
 
 /* Start the delayed sprite, set up subtype 2 vertices and update by subtype. */
-void func_80117A74(Obj *obj) {
+void x01_StartDelaySpriteSetUp(Obj *obj) {
     switch (obj->state) {
     case 0:
         if (obj->unk22) {
@@ -222,7 +222,7 @@ void func_80117A74(Obj *obj) {
     case 1:
         switch (obj->subtype) {
         case 1:
-            func_80117BBC(obj);
+            x01_AdvanceHeadingBlinkLast30(obj);
             break;
         case 2:
             Obj_DispatchIfVisible(obj);
@@ -238,7 +238,7 @@ void func_80117A74(Obj *obj) {
 }
 
 /* Advance along the selected heading and blink during the last 30 ticks. */
-void func_80117BBC(Obj *obj) {
+void x01_AdvanceHeadingBlinkLast30(Obj *obj) {
     s32 speed = D_8007DB88[obj->unk88];
 
     obj->unk88++;
@@ -259,7 +259,7 @@ void func_80117BBC(Obj *obj) {
 }
 
 /* Spawn up to 32 objects in pairs around the supplied point. */
-void func_80117CE8(s16 x, s16 y, s16 z) {
+void x01_SpawnUp32ObjsIn(s16 x, s16 y, s16 z) {
     s32 i;
 
     for (i = 0; i < 32; i++) {
@@ -290,7 +290,7 @@ void func_80117CE8(s16 x, s16 y, s16 z) {
 extern void *D_8013DA0C[];
 
 /* Set the sprite scale and rotation from the packed parameter byte. */
-void func_80117E10(Obj *obj) {
+void x01_SetSpriteScaleRotPacked(Obj *obj) {
     u32 scale, rotation;
 
     switch (obj->state) {
@@ -335,7 +335,7 @@ extern s16 D_8013B73C[], D_8013B760[];
 extern void **D_8013B6FC[];
 
 /* Select the sprite and optional palette, then decode its scale and rotation. */
-void func_80117F6C(Obj *obj) {
+void x01_SelectSpritePalDecodeScale(Obj *obj) {
     u32 scale, rotation;
 
     switch (obj->state) {
@@ -376,7 +376,7 @@ void func_80117F6C(Obj *obj) {
 extern void *D_8013D928[];
 
 /* Emit a series of falling sprites, then blink each near expiry. */
-void func_801180F8(Obj *obj) {
+void x01_EmitSeriesFallingSpritesBlink(Obj *obj) {
     Obj *child;
 
     switch (obj->state) {
@@ -494,7 +494,7 @@ void func_801180F8(Obj *obj) {
 }
 
 /* Spawn a type 0x1F object and start its lifetime timer. */
-void func_80118534(s32 x, s32 y, s32 z) {
+void x01_SpawnType1F(s32 x, s32 y, s32 z) {
     Obj *obj = Actor_AllocType3();
 
     if (obj != NULL) {
@@ -515,7 +515,7 @@ void func_80118534(s32 x, s32 y, s32 z) {
 extern void *D_8013D9FC[];
 
 /* Initialize the scaled sprite and advance when its animation finishes. */
-void func_801185B8(Obj *obj) {
+void x01_InitScaleSpriteAdvanceAnim(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -551,7 +551,7 @@ void func_801185B8(Obj *obj) {
 }
 
 /* Spawn a type 0x2D object with the supplied subtype and position. */
-void func_801186AC(u8 subtype, s32 x, s32 y, s32 z) {
+void x01_SpawnType2D(u8 subtype, s32 x, s32 y, s32 z) {
     Obj *obj = Actor_AllocType3();
 
     if (obj != NULL) {
@@ -568,10 +568,10 @@ void func_801186AC(u8 subtype, s32 x, s32 y, s32 z) {
     }
 }
 
-void func_80118A30(Obj *obj);
+void x01_InitType3DObjStart(Obj *obj);
 
 /* Spawn alternating sprites, then move and rotate each along its arc. */
-void func_80118734(Obj *obj) {
+void x01_SpawnAltSpritesMoveRot(Obj *obj) {
     Obj *child;
 
     switch (obj->state) {
@@ -597,13 +597,13 @@ void func_80118734(Obj *obj) {
                     child->xRef->w = obj->xRef->w + 0x100000;
                     child->y.w = obj->y.w - 0x180000;
                     child->xRef2->w = obj->xRef2->w;
-                    func_80118A30(child);
+                    x01_InitType3DObjStart(child);
                 }
             }
             break;
         case 1:
             obj->state = 1;
-            func_80118A30(obj);
+            x01_InitType3DObjStart(obj);
             obj->dirFlags = (D_1F8001F8 + D_1F800198) & 1;
             obj->x.h.i += (Rand() & 3) * 8;
             obj->y.h.i += (Rand() & 3) * 12;
@@ -656,7 +656,7 @@ void func_80118734(Obj *obj) {
 extern void *D_8013DACC[];
 
 /* Initialize the type 0x3D object and start its selected animation. */
-void func_80118A30(Obj *obj) {
+void x01_InitType3DObjStart(Obj *obj) {
     s32 index;
 
     obj->active = 1;

@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* Interpolate the height for each sloped section of the current area. */
-void func_80115910(u8 *obj) {
+void x01_LerpHeightSlopeSectionArea(u8 *obj) {
     s16 x = (*(Fix32 **)(obj + 0x34))->h.i;
 
     if (g_Area == 0) {
@@ -69,7 +69,7 @@ void func_80115910(u8 *obj) {
 extern u8 D_8009C1C0;
 
 /* Run the area callback, check exits and manage the timed player transitions. */
-void func_80115CE0(Obj *obj) {
+void x01_AreaUpdate(Obj *obj) {
     switch (obj->substate) {
     case 0: {
         u8 *flag = &D_8009C10A;
@@ -344,6 +344,6 @@ void func_80115CE0(Obj *obj) {
 }
 
 /* Run the object update. */
-void func_801167E0(Obj *obj) {
-    func_80115CE0(obj);
+void x01_RunObjUpdate(Obj *obj) {
+    x01_AreaUpdate(obj);
 }

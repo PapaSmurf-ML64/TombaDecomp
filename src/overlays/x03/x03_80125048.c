@@ -15,10 +15,10 @@ extern void *D_8013892C;
 /* Preserve the animation store before setBounds reloads the index. */
 #define STORE_ANIM(obj, n) (*(volatile s16 *)((u8 *)(obj) + 0xAC) = (n))
 
-s32 func_80124A44(Obj *obj, s16 facing);
+s32 x03_Probe24UnitsAheadWall(Obj *obj, s16 facing);
 
 /* Alternate walking and waiting, turning at obstacles or toward the player. */
-void func_80125048(Obj *obj) {
+void x03_AltWalkingWaitingTurningObstacle(Obj *obj) {
     s16 *state = (s16 *)((u8 *)obj + 0xB4);
     u16 timer;
 
@@ -120,7 +120,7 @@ setTimer:
                 }
             }
         }
-        if (func_80124A44(obj, (s16)obj->dirFlags)) {
+        if (x03_Probe24UnitsAheadWall(obj, (s16)obj->dirFlags)) {
             obj->unk7++;
             if (state[0]) {
                 ANIM(obj) = 15;
@@ -217,7 +217,7 @@ checkView:
 }
 
 /* Alternate timed movement and turns, advancing when the player is in range. */
-void func_8012567C(Obj *obj) {
+void x03_AltTimedMoveTurnsAdvance(Obj *obj) {
     s16 *state = (s16 *)((u8 *)obj + 0xB4);
 
     switch (obj->unk7) {
@@ -334,7 +334,7 @@ void func_8012567C(Obj *obj) {
                     }
                 }
             }
-            if (func_80124A44(obj, (s16)obj->dirFlags)) {
+            if (x03_Probe24UnitsAheadWall(obj, (s16)obj->dirFlags)) {
                 obj->unk22 = 60;
                 STORE_ANIM(obj, 29);
                 obj->unk7++;
@@ -482,7 +482,7 @@ void func_8012567C(Obj *obj) {
                     }
                 }
             }
-            if (func_80124A44(obj, (s16)obj->dirFlags)) {
+            if (x03_Probe24UnitsAheadWall(obj, (s16)obj->dirFlags)) {
                 obj->unk22 = 60;
                 obj->unk7++;
             } else if (!((D_1F8001F8 + D_1F800198) & 63) &&
@@ -509,7 +509,7 @@ void func_8012567C(Obj *obj) {
 }
 
 /* Hold a variant-specific animation for a random interval, then play its exit. */
-void func_80125EB8(Obj *obj) {
+void x03_HoldVariantSpecificAnimRand(Obj *obj) {
     switch (obj->unk7) {
     case 0:
         obj->rot = 0;
@@ -555,7 +555,7 @@ void func_80125EB8(Obj *obj) {
 }
 
 /* Rise until the upper probe hits and align to the ceiling. */
-void func_80126068(Obj *obj) {
+void x03_RiseUpperProbeHitsAlign(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->substate2++;
@@ -583,7 +583,7 @@ void func_80126068(Obj *obj) {
 }
 
 /* Move down until the lower probe touches ground, then adopt the ground angle. */
-void func_80126174(Obj *obj) {
+void x03_MoveDownLowerProbeTouches(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->unk28 = D_800771FC;
@@ -611,7 +611,7 @@ void func_80126174(Obj *obj) {
 }
 
 /* Advance to a wall or the player, then descend and turn to the ground slope. */
-void func_80126288(Obj *obj) {
+void x03_AdvanceWallPlayerDescendTurn(Obj *obj) {
     s32 offset;
 
     switch (obj->substate2) {
@@ -673,7 +673,7 @@ void func_80126288(Obj *obj) {
 }
 
 /* Move to the right wall, then descend until the object leaves the screen. */
-void func_8012659C(Obj *obj) {
+void x03_MoveRightWallDescendObj(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->unk9C = 1;
@@ -729,7 +729,7 @@ void func_8012659C(Obj *obj) {
 extern void *D_801388D4;
 
 /* Jump, slide to a stop on landing or spin downward before resuming movement. */
-void func_801267DC(Obj *obj) {
+void x03_JumpSlideStopOnLanding(Obj *obj) {
     s16 *state = (s16 *)((u8 *)obj + 0xB4);
 
     switch (obj->substate2) {
@@ -1034,7 +1034,7 @@ void func_801267DC(Obj *obj) {
 extern void *D_801388D8, *D_801388DC;
 
 /* Advance the timed animation sequence and update the player's action. */
-void func_80127098(Obj *obj) {
+void x03_AdvanceTimedAnimSeqUpdate(Obj *obj) {
     s16 *state = (s16 *)((u8 *)obj + 0xB4);
 
     switch (obj->substate2) {
@@ -1149,7 +1149,7 @@ void func_80127098(Obj *obj) {
 }
 
 /* Launch a spinning sprite, then accelerate it downward. */
-void func_801273B0(Obj *obj) {
+void x03_LaunchSpinningSpriteAccelDownward(Obj *obj) {
     /* Read the spin phase before writing movement and rotation fields. */
     volatile Obj *init = obj;
     u8 state;
@@ -1241,11 +1241,11 @@ void func_801273B0(Obj *obj) {
 
 extern u16 D_8013508C[];
 extern void (*D_801350BC[])(Obj *);
-void func_80124B84(Obj *obj);
-void func_80124CFC(Obj *obj);
+void x03_InitSpriteAdjustTiltDrops(Obj *obj);
+void x03_StartDelayEntryShortAnim(Obj *obj);
 
 /* Dispatch patrol and impact states, then remove the object or delay its respawn. */
-void func_8012754C(Obj *obj) {
+void x03_DispatchPatrolImpactStatesRemove(Obj *obj) {
     s16 *state = (s16 *)((u8 *)obj + 0xB4);
 
     switch (obj->state) {
@@ -1287,19 +1287,19 @@ void func_8012754C(Obj *obj) {
             case 1:
                 switch (obj->substate2) {
                 case 0:
-                    func_80124B84(obj);
+                    x03_InitSpriteAdjustTiltDrops(obj);
                     break;
                 case 1:
-                    func_80124CFC(obj);
+                    x03_StartDelayEntryShortAnim(obj);
                     break;
                 case 2:
-                    func_80125048(obj);
+                    x03_AltWalkingWaitingTurningObstacle(obj);
                     break;
                 case 3:
-                    func_8012567C(obj);
+                    x03_AltTimedMoveTurnsAdvance(obj);
                     break;
                 case 4:
-                    func_80125EB8(obj);
+                    x03_HoldVariantSpecificAnimRand(obj);
                     break;
                 }
                 break;
@@ -1332,7 +1332,7 @@ void func_8012754C(Obj *obj) {
                 } else {
                     obj->unk30++;
                 }
-                if (func_80124A44(obj, obj->unk7A)) {
+                if (x03_Probe24UnitsAheadWall(obj, obj->unk7A)) {
                     if (obj->unk7A) {
                         obj->unk30++;
                     } else {
@@ -1375,16 +1375,16 @@ void func_8012754C(Obj *obj) {
         Obj_DispatchIfVisible(obj);
         switch (obj->substate) {
         case 0:
-            func_801267DC(obj);
+            x03_JumpSlideStopOnLanding(obj);
             if (!obj->inView) {
                 Obj_CullOffscreen(obj);
             }
             break;
         case 1:
-            func_80127098(obj);
+            x03_AdvanceTimedAnimSeqUpdate(obj);
             break;
         case 2:
-            func_801273B0(obj);
+            x03_LaunchSpinningSpriteAccelDownward(obj);
             if (!obj->inView) {
                 obj->state = 3;
             }
@@ -1420,7 +1420,7 @@ void func_8012754C(Obj *obj) {
 }
 
 /* Start the spinning object and accelerate downward as it moves. */
-void func_80127B48(Obj *obj) {
+void x03_StartSpinningObjAccelDownward(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
@@ -1477,7 +1477,7 @@ void func_80127B48(Obj *obj) {
 extern SAnimSet D_801350D4[];
 
 /* Select the animation and starting frame for the object subtype. */
-void func_80127D18(Obj *obj, s16 anim, s16 frame) {
+void x03_SelectAnimStartingFrameObj(Obj *obj, s16 anim, s16 frame) {
     obj->anim = D_801350D4[obj->subtype].anims[anim];
     Anim_Step(obj, frame);
 }
@@ -1485,7 +1485,7 @@ void func_80127D18(Obj *obj, s16 anim, s16 frame) {
 extern u8 D_8009C257;
 
 /* Move the sprite into position and advance the paired-object event on contact. */
-void func_80127D6C(Obj *obj) {
+void x03_MoveSpritePosAdvancePaired(Obj *obj) {
     switch (obj->substate2) {
     case 0: {
         u8 subtype = obj->subtype;
@@ -1541,7 +1541,7 @@ void func_80127D6C(Obj *obj) {
 }
 
 /* Animate and move the second sprite into position for the paired-object event. */
-void func_80127F58(Obj *obj) {
+void x03_AnimMoveSecondSpritePos(Obj *obj) {
     switch (obj->substate2) {
     case 0: {
         u8 subtype = obj->subtype;
@@ -1598,7 +1598,7 @@ void func_80127F58(Obj *obj) {
 
 
 /* Animate the object as it descends and rebounds on contact. */
-void func_80128148(Obj *obj) {
+void x03_AnimObjDescendsReboundOn(Obj *obj) {
     switch (obj->substate2) {
     case 0: {
         u8 subtype = obj->subtype;
@@ -1648,7 +1648,7 @@ void func_80128148(Obj *obj) {
 }
 
 /* Animate the rebound variant with a faster horizontal drift. */
-void func_801282F0(Obj *obj) {
+void x03_AnimReboundVariantFasterHoriz(Obj *obj) {
     switch (obj->substate2) {
     case 0: {
         u8 subtype = obj->subtype;
@@ -1697,38 +1697,38 @@ void func_801282F0(Obj *obj) {
     }
 }
 
-void func_80127D6C(Obj *);
-void func_80128148(Obj *);
+void x03_MoveSpritePosAdvancePaired(Obj *);
+void x03_AnimObjDescendsReboundOn(Obj *);
 
 /* Select the update for the current substate. */
-void func_80128498(Obj *obj) {
+void x03_SelectUpdateSubstate(Obj *obj) {
     switch (obj->substate) {
     case 0:
-        func_80127D6C(obj);
+        x03_MoveSpritePosAdvancePaired(obj);
         break;
     case 1:
         Anim_Tick(obj);
         break;
     case 2:
-        func_80128148(obj);
+        x03_AnimObjDescendsReboundOn(obj);
         break;
     }
 }
 
-void func_80127F58(Obj *);
-void func_801282F0(Obj *);
+void x03_AnimMoveSecondSpritePos(Obj *);
+void x03_AnimReboundVariantFasterHoriz(Obj *);
 
 /* Select the update for the current substate. */
-void func_80128514(Obj *obj) {
+void x03_SelectUpdateSubstate2(Obj *obj) {
     switch (obj->substate) {
     case 0:
-        func_80127F58(obj);
+        x03_AnimMoveSecondSpritePos(obj);
         break;
     case 1:
         Anim_Tick(obj);
         break;
     case 2:
-        func_801282F0(obj);
+        x03_AnimReboundVariantFasterHoriz(obj);
         break;
     }
 }

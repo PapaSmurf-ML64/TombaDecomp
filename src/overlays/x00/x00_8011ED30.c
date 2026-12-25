@@ -3,7 +3,7 @@
 extern void *D_8013A494, *D_8013A498, *D_8013A49C;
 
 /* Carry the player between the two endpoints and animate the linked sprite. */
-void func_8011ED30(Obj *obj) {
+void x00_CarryPlayerTwoEndptsAnim(Obj *obj) {
     Obj *child;
     s16 offset;
 
@@ -190,16 +190,16 @@ void func_8011ED30(Obj *obj) {
     }
 }
 
-void func_8011EAEC(Obj *);
+void x00_AnimPairedObjsAdvanceEvent(Obj *);
 
 /* Dispatch the paired event, then move left with a vertical oscillation. */
-void func_8011F4B4(Obj *obj) {
+void x00_DispatchPairedEventMoveLeft(Obj *obj) {
     switch (obj->substate) {
     case 0:
-        func_8011EAEC(obj);
+        x00_AnimPairedObjsAdvanceEvent(obj);
         break;
     case 1:
-        func_8011ED30(obj);
+        x00_CarryPlayerTwoEndptsAnim(obj);
         break;
     case 2:
         switch (obj->substate2) {
@@ -227,7 +227,7 @@ void func_8011F4B4(Obj *obj) {
 }
 
 /* Create the companion sprite and run the event while the object is visible. */
-void func_8011F5F4(Obj *obj) {
+void x00_CreateCompSpriteRunEvent(Obj *obj) {
     Obj *child;
     u8 state = obj->state;
 
@@ -277,7 +277,7 @@ void func_8011F5F4(Obj *obj) {
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
-        if (obj->inView) func_8011F4B4(obj);
+        if (obj->inView) x00_DispatchPairedEventMoveLeft(obj);
         break;
     case 2:
         obj->state = 3;

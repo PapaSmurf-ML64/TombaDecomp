@@ -3,7 +3,7 @@
 extern u8 D_8009C11A, D_8009C213, D_8009C426;
 
 /* Turn onto a wall and switch to floor or ceiling movement at its end. */
-void func_8012F908(Obj *obj) {
+void x01_TurnWallSwitchFloorCeil(Obj *obj) {
     s16 wallHit;
     s16 *data;
     s32 dx, dy, hit, target, angle;
@@ -265,7 +265,7 @@ void func_8012F908(Obj *obj) {
 }
 
 /* Follow the ceiling and change state at a wall, a gap or the end of the route. */
-void func_801300FC(Obj *obj) {
+void x01_FollowCeilChangeStateWall(Obj *obj) {
     s16 facing;
     s32 offset;
 
@@ -306,7 +306,7 @@ void func_801300FC(Obj *obj) {
 
 
 /* Advance the fall and enter the landing state on contact. */
-void func_80130284(Obj *obj) {
+void x01_AdvanceFallEnterLandingState(Obj *obj) {
     s32 hit;
 
     switch (obj->substate2) {
@@ -347,7 +347,7 @@ void func_80130284(Obj *obj) {
 extern void *D_8013DAB8, *D_8013DAC4, *D_8013DAC8;
 
 /* Wait, climb into position and follow the slope to the stopping point. */
-void func_801303D4(Obj *obj) {
+void x01_WaitClimbPosFollowSlope(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         /* Scalar stores keep each state change ahead of the animation read. */
@@ -410,13 +410,13 @@ void func_801303D4(Obj *obj) {
     }
 }
 
-void func_8012F284(Obj *);
-void func_8012F44C(Obj *);
-void func_8012F5D0(Obj *);
-void func_8012F758(Obj *);
+void x01_ChooseWaitingWalkingTurningEnds(Obj *);
+void x01_MoveLeftBounceObjContacts(Obj *);
+void x01_FollowGroundVisAdvanceCam(Obj *);
+void x01_FollowSlopeDistinguishBlockedPath(Obj *);
 
 /* Set up the object and dispatch the movement mode for its subtype. */
-void func_80130630(Obj *obj) {
+void x01_SetUpObjDispatchMove(Obj *obj) {
     /* Keep the state in a0 and the active flag in s1 across setup.
        Reuse v0 for the three constants so their stores stay interleaved. */
     register u32 state asm("a0");
@@ -475,22 +475,22 @@ void func_80130630(Obj *obj) {
             Obj_DispatchIfVisible(obj);
             switch (obj->substate) {
             case 0:
-                func_8012F5D0(obj);
+                x01_FollowGroundVisAdvanceCam(obj);
                 break;
             case 1:
-                func_8012F758(obj);
+                x01_FollowSlopeDistinguishBlockedPath(obj);
                 break;
             case 2:
-                func_8012F908(obj);
+                x01_TurnWallSwitchFloorCeil(obj);
                 break;
             case 3:
-                func_801300FC(obj);
+                x01_FollowCeilChangeStateWall(obj);
                 break;
             case 4:
-                func_80130284(obj);
+                x01_AdvanceFallEnterLandingState(obj);
                 break;
             case 5:
-                func_801303D4(obj);
+                x01_WaitClimbPosFollowSlope(obj);
                 break;
             }
         } else {
@@ -508,10 +508,10 @@ void func_80130630(Obj *obj) {
                 }
                 break;
             case 1:
-                func_8012F284(obj);
+                x01_ChooseWaitingWalkingTurningEnds(obj);
                 break;
             case 3:
-                func_8012F44C(obj);
+                x01_MoveLeftBounceObjContacts(obj);
                 break;
             }
         }
@@ -529,7 +529,7 @@ extern void **D_8013BCB4[];
 extern void *D_8013D9EC, *D_8013D9F8;
 
 /* Spawn the second part on progress step two, then play each part's final animation. */
-void func_80130914(Obj *obj) {
+void x01_SpawnSecondPartOnProg(Obj *obj) {
     Obj *part;
     Fix32 position[3];
     /* Only the second progress pointer must survive an allocation. */
@@ -635,7 +635,7 @@ void func_80130914(Obj *obj) {
 extern void *D_8013DA08;
 
 /* Set the bounds, model and animation, then update or release the object. */
-void func_80130C3C(Obj *obj) {
+void x01_SetBoundsModelAnimUpdate(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->unkD = 0;
@@ -663,7 +663,7 @@ void func_80130C3C(Obj *obj) {
 extern u8 D_800771FC[];
 
 /* Follow the parent until release, then spread the model faces and blink while falling. */
-void func_80130D00(Obj *obj) {
+void x01_FollowParentReleaseSpreadModel(Obj *obj) {
     Obj *parent;
     s32 count, amount, i;
     s16 *vertex;
@@ -792,7 +792,7 @@ typedef struct X01RollState {
 } X01RollState;
 
 /* Follow the slope, bounce at the edge and advance the event when the object settles. */
-void func_80130FDC(Obj *obj) {
+void x01_FollowSlopeBounceEdgeAdvance(Obj *obj) {
     s32 nearby;
     X01RollState *state = (X01RollState *)&obj->animSelect;
     Obj *child;
@@ -1149,7 +1149,7 @@ extern s16 D_8013BCF8[][2];
 extern void *D_8013DA5C[];
 
 /* Spin and fall with the selected velocity, blinking for the last thirty ticks. */
-void func_80131A98(Obj *obj) {
+void x01_SpinFallVelBlinkingLast(Obj *obj) {
     s16 *params;
 
     switch (obj->state) {
@@ -1202,7 +1202,7 @@ void func_80131A98(Obj *obj) {
 }
 
 /* Adjust the angle if byte 0x69 is set, otherwise run the collision probes. */
-s32 func_80131C9C(Obj *obj) {
+s32 x01_AdjustAngleByte69Set(Obj *obj) {
     u8 facing = (u32)obj->unk88 - 64 < 128;
 
     if (obj->unk69) {
@@ -1228,7 +1228,7 @@ s32 func_80131C9C(Obj *obj) {
 }
 
 /* Oscillate the angle until it reaches the target after the delay. */
-void func_80131D74(Obj *obj) {
+void x01_OscAngleReachesTargetDelay(Obj *obj) {
     s32 unused; /* Preserve the local frame. */
 
     switch (obj->unk7) {
@@ -1262,7 +1262,7 @@ void func_80131D74(Obj *obj) {
 extern void *D_8013E3AC[], *D_8013E3EC[], *D_8013E3DC;
 
 /* Steer the moving chain around contacts and reverse at the two X limits. */
-void func_80131E9C(Obj *obj) {
+void x01_SteerMoveChainContactsRev(Obj *obj) {
     s32 contact;
 
     switch (obj->substate2) {
@@ -1296,7 +1296,7 @@ void func_80131E9C(Obj *obj) {
         }
         break;
     case 1:
-        func_80131D74(obj);
+        x01_OscAngleReachesTargetDelay(obj);
         obj->xRef->w += D_8007DB88[obj->unk88 & 255] * obj->velX >> 4;
         obj->y.w += g_SinTable[obj->unk88 & 255] * obj->velX >> 4;
         *(s16 *)&obj->unkAC = ((obj->unk88 + 8) & 255) >> 4;
@@ -1350,7 +1350,7 @@ void func_80131E9C(Obj *obj) {
         obj->substate2++;
         /* fall through */
     case 5:
-        func_80131D74(obj);
+        x01_OscAngleReachesTargetDelay(obj);
         obj->xRef->w += D_8007DB88[obj->unk88 & 255] * obj->velX >> 4;
         obj->y.w += g_SinTable[obj->unk88 & 255] * obj->velX >> 4;
         *(s16 *)&obj->unkAC = ((obj->unk88 + 8) & 255) >> 4;
@@ -1363,7 +1363,7 @@ void func_80131E9C(Obj *obj) {
             }
             obj->unk7 = 0;
         }
-        contact = func_80131C9C(obj);
+        contact = x01_AdjustAngleByte69Set(obj);
         if (contact == 1) {
             obj->substate2 = 6;
             obj->unk7 = 0;
@@ -1424,7 +1424,7 @@ void func_80131E9C(Obj *obj) {
         obj->substate2++;
         /* fall through */
     case 9:
-        func_80131D74(obj);
+        x01_OscAngleReachesTargetDelay(obj);
         obj->xRef->w += D_8007DB88[obj->unk88 & 255] * obj->velX >> 4;
         obj->y.w += g_SinTable[obj->unk88 & 255] * obj->velX >> 4;
         *(s16 *)&obj->unkAC = ((obj->unk88 + 8) & 255) >> 4;
@@ -1482,7 +1482,7 @@ void func_80131E9C(Obj *obj) {
         obj->substate2++;
         /* fall through */
     case 13:
-        func_80131D74(obj);
+        x01_OscAngleReachesTargetDelay(obj);
         obj->xRef->w += D_8007DB88[obj->unk88 & 255] * obj->velX >> 4;
         obj->y.w += g_SinTable[obj->unk88 & 255] * obj->velX >> 4;
         *(s16 *)&obj->unkAC = ((obj->unk88 + 8) & 255) >> 4;
@@ -1540,7 +1540,7 @@ void func_80131E9C(Obj *obj) {
         obj->substate2++;
         /* fall through */
     case 17:
-        func_80131D74(obj);
+        x01_OscAngleReachesTargetDelay(obj);
         obj->xRef->w += D_8007DB88[obj->unk88 & 255] * obj->velX >> 4;
         obj->y.w += g_SinTable[obj->unk88 & 255] * obj->velX >> 4;
         *(s16 *)&obj->unkAC = ((obj->unk88 + 8) & 255) >> 4;
@@ -1553,7 +1553,7 @@ void func_80131E9C(Obj *obj) {
             }
             obj->unk7 = 0;
         }
-        contact = func_80131C9C(obj);
+        contact = x01_AdjustAngleByte69Set(obj);
         if (contact == 1) {
             obj->substate2 = 10;
             obj->unk7 = 0;
@@ -1703,7 +1703,7 @@ void func_80131E9C(Obj *obj) {
 }
 
 /* Initialize the linked pieces and steer the head between two X limits. */
-void func_80132814(Obj *obj) {
+void x01_InitLinkedPiecesSteerHead(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         {
@@ -1731,7 +1731,7 @@ void func_80132814(Obj *obj) {
         }
         break;
     case 1:
-        func_80131D74(obj);
+        x01_OscAngleReachesTargetDelay(obj);
         obj->xRef->w += D_8007DB88[obj->unk88 & 255] * obj->velX >> 4;
         obj->y.w += g_SinTable[obj->unk88 & 255] * obj->velX >> 4;
         *(s16 *)&obj->unkAC = ((obj->unk88 + 8) & 255) >> 4;
@@ -1785,7 +1785,7 @@ void func_80132814(Obj *obj) {
         obj->substate2++;
         /* fall through */
     case 5:
-        func_80131D74(obj);
+        x01_OscAngleReachesTargetDelay(obj);
         obj->xRef->w += D_8007DB88[obj->unk88 & 255] * obj->velX >> 4;
         obj->y.w += g_SinTable[obj->unk88 & 255] * obj->velX >> 4;
         *(s16 *)&obj->unkAC = ((obj->unk88 + 8) & 255) >> 4;
@@ -1860,7 +1860,7 @@ void func_80132814(Obj *obj) {
         obj->substate2++;
         /* fall through */
     case 11:
-        func_80131D74(obj);
+        x01_OscAngleReachesTargetDelay(obj);
         obj->xRef->w += D_8007DB88[obj->unk88 & 255] * obj->velX >> 4;
         obj->y.w += g_SinTable[obj->unk88 & 255] * obj->velX >> 4;
         *(s16 *)&obj->unkAC = ((obj->unk88 + 8) & 255) >> 4;
@@ -1904,7 +1904,7 @@ void func_80132814(Obj *obj) {
 }
 
 /* Follow the parent angle, limiting separation until the delay expires. */
-void func_80132D5C(Obj *obj) {
+void x01_FollowParentAngleLimitingSeparation(Obj *obj) {
     s32 unused[1]; /* Keep the original local frame. */
     Obj *settings = *(Obj **)&obj->padA8;
     s16 delay = settings->unk7A;
@@ -1956,7 +1956,7 @@ extern void *D_8013E578, *D_8013E57C, *D_8013E580, *D_8013E584;
 extern void *D_8013E534;
 
 /* Move the chain until contact, rock the head and return the pieces to normal movement. */
-void func_80132EDC(Obj *obj) {
+void x01_MoveChainContactRockHead(Obj *obj) {
     Obj *part;
     void **animation;
 
@@ -2082,7 +2082,7 @@ void func_80132EDC(Obj *obj) {
 }
 
 /* Curl the two halves of the chain around the current piece. */
-void func_801333A8(Obj *obj) {
+void x01_CurlTwoHalvesChainPiece(Obj *obj) {
     Obj *prev, *part;
     s16 step;
 
@@ -2167,7 +2167,7 @@ void func_801333A8(Obj *obj) {
 extern void *D_8013E574;
 
 /* Remove the linked pieces and spin the remaining piece under gravity. */
-void func_80133834(Obj *obj) {
+void x01_RemoveLinkedPiecesSpinPiece(Obj *obj) {
     Obj *link;
     void *animation;
     u8 state = obj->substate2;
@@ -2209,7 +2209,7 @@ void func_80133834(Obj *obj) {
 }
 
 /* Fan out the linked pieces and apply horizontal deceleration and gravity. */
-void func_801339AC(Obj *obj) {
+void x01_FanOutLinkedPiecesApply(Obj *obj) {
     Obj *part;
     /* Keep the initial speed in v1 so the priority byte loads before both stores. */
     register s32 velocity __asm__("$3");
@@ -2302,7 +2302,7 @@ void func_801339AC(Obj *obj) {
 }
 
 /* Dispatch linked movement, fall and removal for the head and its pieces. */
-void func_80133C7C(Obj *obj) {
+void x01_DispatchLinkedMoveFallRemoval(Obj *obj) {
     Obj *part;
 
     switch (obj->substate) {
@@ -2314,10 +2314,10 @@ void func_80133C7C(Obj *obj) {
                 obj->substate = 5;
                 obj->substate2 = 0;
             } else {
-                func_80132EDC(obj);
+                x01_MoveChainContactRockHead(obj);
             }
         } else {
-            func_80132D5C(obj);
+            x01_FollowParentAngleLimitingSeparation(obj);
             obj->xRef2->w = obj->parent->xRef2->w;
             obj->xRef->w = obj->parent->xRef->w;
             obj->xRef->w -= D_8007DB88[obj->unk84 & 255] << 8;
@@ -2335,7 +2335,7 @@ void func_80133C7C(Obj *obj) {
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
-        func_801333A8(obj);
+        x01_CurlTwoHalvesChainPiece(obj);
         break;
     case 2:
         if (!Obj_DispatchIfVisible(obj)) {
@@ -2351,7 +2351,7 @@ void func_80133C7C(Obj *obj) {
             obj->state = 3;
 #endif
         } else {
-            func_80133834(obj);
+            x01_RemoveLinkedPiecesSpinPiece(obj);
         }
         break;
     case 3:
@@ -2383,17 +2383,17 @@ void func_80133C7C(Obj *obj) {
             }
 #endif
         } else {
-            func_801339AC(obj);
+            x01_FanOutLinkedPiecesApply(obj);
         }
         break;
     }
     }
 }
 
-void func_80134220(Obj *obj);
+void x01_AllocateFourSixLinkedPieces(Obj *obj);
 
 /* Build and move the chain, shaking the head briefly when requested. */
-void func_80133F38(Obj *obj) {
+void x01_BuildMoveChainShakingHead(Obj *obj) {
     switch (obj->state) {
     case 0:
         switch (obj->substate) {
@@ -2401,7 +2401,7 @@ void func_80133F38(Obj *obj) {
             if (D_8009C62B & 1) {
                 obj->state = 3;
             } else {
-                func_80134220(obj);
+                x01_AllocateFourSixLinkedPieces(obj);
             }
             break;
         case 1:
@@ -2426,13 +2426,13 @@ void func_80133F38(Obj *obj) {
                 switch (obj->subtype) {
                 case 0:
                 case 1:
-                    func_80131E9C(obj);
+                    x01_SteerMoveChainContactsRev(obj);
                     break;
                 case 2:
-                    func_80131E9C(obj);
+                    x01_SteerMoveChainContactsRev(obj);
                     break;
                 case 3:
-                    func_80131E9C(obj);
+                    x01_SteerMoveChainContactsRev(obj);
                     break;
                 }
                 if ((u32)(obj->unk88 - 64) < 128) {
@@ -2455,7 +2455,7 @@ void func_80133F38(Obj *obj) {
                 }
             }
         } else {
-            func_80132D5C(obj);
+            x01_FollowParentAngleLimitingSeparation(obj);
             obj->xRef->w = obj->parent->xRef->w;
             obj->xRef2->w = obj->parent->xRef2->w;
             obj->y.w = obj->parent->y.w;
@@ -2470,7 +2470,7 @@ void func_80133F38(Obj *obj) {
 #endif
         break;
     case 2:
-        func_80133C7C(obj);
+        x01_DispatchLinkedMoveFallRemoval(obj);
         obj->unk69 = 0;
         break;
     case 3:
@@ -2483,7 +2483,7 @@ extern s16 D_1F800238;
 extern void *D_8013E4AC;
 
 /* Allocate four or six linked pieces and give each a reference to the head. */
-void func_80134220(Obj *obj) {
+void x01_AllocateFourSixLinkedPieces(Obj *obj) {
     Obj *parts[6];
     Obj *part;
     s16 count;
@@ -2575,7 +2575,7 @@ void func_80134220(Obj *obj) {
 extern void *D_8013D170[], *D_8013D1C4[];
 
 /* Follow the player and run event 12 at the limits in areas one and three. */
-void func_8013449C(Obj *obj) {
+void x01_FollowPlayerRunEvent12(Obj *obj) {
     PlayerFrameOffset *offset;
     s16 angle, dx, dy;
 
@@ -2700,7 +2700,7 @@ extern volatile u32 D_1F8002E4;
 extern u16 D_8009C628;
 
 /* Select the area animation and retire both objects if the progress bit is set. */
-void func_801349F8(Obj *obj) {
+void x01_SelectAreaAnimRetireObjs(Obj *obj) {
     /* Scalar bounds stores keep the stage read after the writes. */
     *(s16 *)((u8 *)obj + 0x6C) = 8;
     *(s16 *)((u8 *)obj + 0x6E) = 16;
@@ -2751,7 +2751,7 @@ void func_801349F8(Obj *obj) {
 extern void *D_8013D168, *D_8013D16C;
 
 /* Walk for sixty ticks before turning, or face the player when interrupted. */
-void func_80134B88(Obj *obj) {
+void x01_WalkSixtyTicksTurningFace(Obj *obj) {
     switch (obj->substate) {
     case 0:
         if (g_Stage == 1 && g_Area < 2) {
@@ -2802,7 +2802,7 @@ void func_80134B88(Obj *obj) {
 extern u8 D_8009C229[], D_8009C234[], D_8009C235[];
 
 /* Claim the first unused slot and replace references to this variant in the other slots. */
-void func_80134D4C(Obj *obj) {
+void x01_ClaimFirstUnusedSlotReplace(Obj *obj) {
     s32 unused[4]; /* Keep the original local frame. */
     s16 i;
 
@@ -2823,7 +2823,7 @@ void func_80134D4C(Obj *obj) {
 }
 
 /* Record the variant, cap the progress counter and assign the next available slot. */
-void func_80134E80(Obj *obj) {
+void x01_RecordVariantCapProgCounter(Obj *obj) {
     u8 *progress;
     u8 variant = obj->variant;
 
@@ -2860,13 +2860,13 @@ void func_80134E80(Obj *obj) {
         D_8009C229[6] = 1;
         break;
     }
-    func_80134D4C(obj);
+    x01_ClaimFirstUnusedSlotReplace(obj);
 }
 
 extern void *D_8013D1A4, *D_8013D140, *D_8013D184, *D_8013D128;
 
 /* Pause at the first jump's peak, turn on landing and continue jumping. */
-void func_80134FC8(Obj *obj) {
+void x01_PauseFirstJumpsPeakTurn(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         D_8009BCA7 = 1;
@@ -2879,7 +2879,7 @@ void func_80134FC8(Obj *obj) {
             obj->child->state = 3;
             break;
         }
-        func_80134E80(obj);
+        x01_RecordVariantCapProgCounter(obj);
         obj->active = 4;
         /* Keep the pointer store ahead of the stage read. */
         *(void **)((u8 *)obj + 0x28) = D_800771FC;
@@ -2987,7 +2987,7 @@ void func_80134FC8(Obj *obj) {
 }
 
 /* Advance the event, wait for the animation and jump repeatedly until inactive. */
-void func_8013549C(Obj *obj) {
+void x01_AdvanceEventWaitAnimJump(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         switch (obj->subtype) {
@@ -2996,7 +2996,7 @@ void func_8013549C(Obj *obj) {
             obj->child->state = 3;
             break;
         }
-        func_80134E80(obj);
+        x01_RecordVariantCapProgCounter(obj);
         obj->active = 4;
         if (g_Stage == 1 && g_Area < 2) {
             obj->anim = D_8013D1A4;
@@ -3077,7 +3077,7 @@ void func_8013549C(Obj *obj) {
 extern void *D_8013D1B4, *D_8013D15C;
 
 /* Choose the stage-specific model and dispatch animation and movement by subtype. */
-void func_801357D4(Obj *obj) {
+void x01_ChooseStageSpecificModelDispatch(Obj *obj) {
     switch (obj->state) {
     case 0:
         if (!obj->subtype) {
@@ -3099,13 +3099,13 @@ void func_801357D4(Obj *obj) {
             Anim_ReloadCountdown(obj);
             obj->state++;
         } else {
-            func_801349F8(obj);
+            x01_SelectAreaAnimRetireObjs(obj);
         }
         break;
     case 1:
         if (Obj_DispatchIfVisible(obj)) {
             if (!obj->subtype) {
-                func_80134B88(obj);
+                x01_WalkSixtyTicksTurningFace(obj);
             } else {
                 if (*(s32 *)&g_Stage == 0x20001) {
                     obj->unk1E = 2;
@@ -3144,7 +3144,7 @@ void func_801357D4(Obj *obj) {
                 Anim_Tick(obj);
                 break;
             case 3:
-                func_8013449C(obj);
+                x01_FollowPlayerRunEvent12(obj);
                 break;
             case 4:
                 if (obj->inView) {
@@ -3158,11 +3158,11 @@ void func_801357D4(Obj *obj) {
             break;
         case 1:
         case 2:
-            func_80134FC8(obj);
+            x01_PauseFirstJumpsPeakTurn(obj);
             break;
         case 3:
         case 4:
-            func_8013549C(obj);
+            x01_AdvanceEventWaitAnimJump(obj);
             break;
         }
         break;
@@ -3174,7 +3174,7 @@ void func_801357D4(Obj *obj) {
 
 
 /* Spawn a numbered type 0x16 object if its progress bit is clear. */
-Obj *func_80135A94(s16 flags, s16 value, s16 number, s16 x, s16 y, s16 z) {
+Obj *x01_SpawnNumberedType16Obj(s16 flags, s16 value, s16 number, s16 x, s16 y, s16 z) {
     Obj *obj;
 
     if (number && !((D_8009C628 >> (number - 1)) & 1)) {
@@ -3210,7 +3210,7 @@ Obj *func_80135A94(s16 flags, s16 value, s16 number, s16 x, s16 y, s16 z) {
 
 
 /* Spawn a type 0x16 object and select its model and animation by area. */
-void func_80135C0C(s32 x, s32 y, s32 z) {
+void x01_SpawnType16(s32 x, s32 y, s32 z) {
     Obj *obj = Actor_AllocType2();
 
     if (obj) {
@@ -3243,7 +3243,7 @@ void func_80135C0C(s32 x, s32 y, s32 z) {
 extern void *D_8013D8E8;
 
 /* Initialize the sprite only in progress modes 1 and 2. */
-void func_80135D30(Obj *obj) {
+void x01_InitSpriteInProgModes(Obj *obj) {
     u32 mode = D_8009C213;
 
     if (mode && mode < 3) {
@@ -3269,7 +3269,7 @@ void func_80135D30(Obj *obj) {
 
 #ifndef VERSION_JP
 /* Occasionally play the area sound, with volume based on player height. */
-void func_80135DE4(void) {
+void x01_AmbientSound(void) {
     if ((u32)((u16)D_800A53D8[1] - 0x8AE) < 0x200 && !(Rand() & 0x3F)) {
         s32 y = g_PlayerY;
         s32 volume;
@@ -3288,6 +3288,6 @@ void func_80135DE4(void) {
 #endif
 
 /* Advance the object animation. */
-void func_80135E64(Obj *obj) {
+void x01_AdvanceObjAnim(Obj *obj) {
     Anim_Tick(obj);
 }

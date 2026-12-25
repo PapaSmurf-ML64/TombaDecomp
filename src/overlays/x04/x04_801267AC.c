@@ -2,10 +2,10 @@
 
 extern u8 D_80130410[];
 extern void *D_80134018[];
-s32 func_8011DF28(Obj *obj);
+s32 x04_UseDepthRange90540(Obj *obj);
 
 /* Hide collected objects and cycle the last palette until the first 22 are collected. */
-void func_801267AC(Obj *obj) {
+void x04_HideCollectedObjsCycleLast(Obj *obj) {
     s32 flag, index, shift, x;
     s32 locked;
 
@@ -67,7 +67,7 @@ void func_801267AC(Obj *obj) {
         break;
     case 1:
         if (g_Area < 4) {
-            func_8011DF28(obj);
+            x04_UseDepthRange90540(obj);
         } else {
             Obj_DispatchIfVisible(obj);
         }
@@ -100,7 +100,7 @@ void func_801267AC(Obj *obj) {
         break;
     case 2:
         if (g_Area < 4) {
-            func_8011DF28(obj);
+            x04_UseDepthRange90540(obj);
         } else {
             Obj_DispatchIfVisible(obj);
         }
@@ -219,7 +219,7 @@ void func_801267AC(Obj *obj) {
 extern void *D_80134094;
 
 /* Approach the camera coordinates, track them on arrival and exit above y = -130. */
-void func_80126DC4(Obj *obj) {
+void x04_ApproachCamCoordsTrackOn(Obj *obj) {
     SVec2 from, to;
     s32 close;
 
@@ -272,7 +272,7 @@ void func_80126DC4(Obj *obj) {
 extern void *D_80134090;
 
 /* Move down while slowing horizontally, then restore the saved position. */
-void func_80127004(Obj *obj) {
+void x04_MoveDownSlowingRestorePos(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->substate2++;
@@ -311,7 +311,7 @@ void func_80127004(Obj *obj) {
 }
 
 /* Save the starting position, bob vertically and dispatch the approach and return. */
-void func_80127174(Obj *obj) {
+void x04_SaveStartingPosBobDispatch(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -353,10 +353,10 @@ void func_80127174(Obj *obj) {
                 }
                 break;
             case 1:
-                func_80126DC4(obj);
+                x04_ApproachCamCoordsTrackOn(obj);
                 break;
             case 2:
-                func_80127004(obj);
+                x04_MoveDownSlowingRestorePos(obj);
                 break;
             }
         }
@@ -372,13 +372,13 @@ void func_80127174(Obj *obj) {
 extern SAnimSet D_80130424[];
 
 /* Select the animation and starting frame for the object subtype. */
-void func_80127370(Obj *obj, s16 anim, s16 frame) {
+void x04_SelectAnimStartingFrameObj(Obj *obj, s16 anim, s16 frame) {
     obj->anim = D_80130424[obj->subtype].anims[anim];
     Anim_Step(obj, frame);
 }
 
 /* Select contact event 0, 3 or 9 by progress and restore control when it ends. */
-void func_801273C4(Obj *obj) {
+void x04_SelectContactEvent03(Obj *obj) {
     SPos pos;
     u8 step = obj->substate2;
 
@@ -434,7 +434,7 @@ void func_801273C4(Obj *obj) {
 extern u8 D_8009C4A0;
 
 /* Consume item 0x94 and run three events with two 300-tick delays. */
-void func_801275B4(Obj *obj) {
+void x04_ConsumeItem94RunThree(Obj *obj) {
     SPos pos;
 
     switch (obj->substate2) {
@@ -534,7 +534,7 @@ void func_801275B4(Obj *obj) {
 extern u8 D_8009C183;
 
 /* Run events 4 through 9, moving and rotating the player between each exchange. */
-void func_8012791C(Obj *obj) {
+void x04_EventSequence(Obj *obj) {
     SPos pos;
 
     Anim_Tick(&g_Player);
@@ -787,7 +787,7 @@ void func_8012791C(Obj *obj) {
 }
 
 /* Select an event substate from progress and contact. */
-void func_80128444(Obj *obj) {
+void x04_SelectEventSubstateProgContact(Obj *obj) {
     u8 progress;
     u8 contact;
 
@@ -818,7 +818,7 @@ void func_80128444(Obj *obj) {
 }
 
 /* Dispatch the selected event substate and advance the animation. */
-void func_80128500(Obj *obj) {
+void x04_DispatchEventSubstateAdvanceAnim(Obj *obj) {
     switch (obj->substate) {
     case 0:
         {
@@ -852,13 +852,13 @@ void func_80128500(Obj *obj) {
         }
         break;
     case 1:
-        func_801273C4(obj);
+        x04_SelectContactEvent03(obj);
         break;
     case 2:
-        func_801275B4(obj);
+        x04_ConsumeItem94RunThree(obj);
         break;
     case 3:
-        func_8012791C(obj);
+        x04_EventSequence(obj);
         break;
     }
     Anim_Tick(obj);
@@ -867,7 +867,7 @@ void func_80128500(Obj *obj) {
 extern SBoxAttr D_8013041C[];
 
 /* Initialize the object when the progress flag is set, then advance its state. */
-void func_80128650(Obj *obj) {
+void x04_InitObjProgFlagSet(Obj *obj) {
     if (D_8009C18A) {
         obj->unk6C = D_8013041C[obj->subtype].box[0];
         obj->unk6E = D_8013041C[obj->subtype].box[1];
@@ -889,10 +889,10 @@ void func_80128650(Obj *obj) {
 }
 
 /* Initialize, update or release the actor according to its lifecycle state. */
-void func_801287D4(Obj *obj) {
+void x04_InitUpdateReleaseActorLifecycle(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_80128650(obj);
+        x04_InitObjProgFlagSet(obj);
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
@@ -926,18 +926,18 @@ void func_801287D4(Obj *obj) {
             }
             break;
         case 1:
-            func_801273C4(obj);
+            x04_SelectContactEvent03(obj);
             break;
         case 2:
-            func_801275B4(obj);
+            x04_ConsumeItem94RunThree(obj);
             break;
         case 3:
-            func_8012791C(obj);
+            x04_EventSequence(obj);
             break;
         }
         Anim_Tick(obj);
 #else
-        func_80128500(obj);
+        x04_DispatchEventSubstateAdvanceAnim(obj);
 #endif
         break;
     case 2:
@@ -952,7 +952,7 @@ void func_801287D4(Obj *obj) {
 extern SAnimSet D_80130430[];
 
 /* Change animation and reset its frame when the index changes. */
-void func_8012887C(Obj *obj, s16 anim, s16 frame) {
+void x04_ChangeAnimResetFrameIdx(Obj *obj, s16 anim, s16 frame) {
     if (anim != obj->lastAnimIndex) {
         obj->anim = D_80130430[obj->subtype].anims[anim];
         Anim_Step(obj, frame);
@@ -963,7 +963,7 @@ void func_8012887C(Obj *obj, s16 anim, s16 frame) {
 extern u8 D_8009C345;
 
 /* Count the first contact, run event 1 and restore the previous facing. */
-void func_80128900(Obj *obj) {
+void x04_CountFirstContactRunEvent(Obj *obj) {
     s16 anim;
     SPos pos;
 
@@ -1024,7 +1024,7 @@ void func_80128900(Obj *obj) {
 }
 
 /* Run the object update in substates 0 and 1. */
-void func_80128B8C(Obj *obj) {
+void x04_RunObjUpdateInSubstates(Obj *obj) {
     u8 state = obj->substate;
 
     if (state == 0) {
@@ -1032,14 +1032,14 @@ void func_80128B8C(Obj *obj) {
     }
     if (state == 1) {
     update:
-        func_80128900(obj);
+        x04_CountFirstContactRunEvent(obj);
     }
 }
 
 extern SBoxAttr D_80130428[];
 
 /* Set up the object’s model, animation and palette. */
-void func_80128BC4(Obj *obj) {
+void x04_SetUpObjsModelAnim(Obj *obj) {
     obj->unk6C = D_80130428[obj->subtype].box[0];
     obj->unk6E = D_80130428[obj->subtype].box[1];
     obj->unk70 = D_80130428[obj->subtype].box[2];
@@ -1062,10 +1062,10 @@ void func_80128BC4(Obj *obj) {
 }
 
 /* Initialize the actor, update active substates, advance or release it. */
-void func_80128D4C(Obj *obj) {
+void x04_InitActorUpdateSubstatesAdvance(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_80128BC4(obj);
+        x04_SetUpObjsModelAnim(obj);
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
@@ -1077,7 +1077,7 @@ void func_80128D4C(Obj *obj) {
             }
             if (state == 1) {
             update:
-                func_80128900(obj);
+                x04_CountFirstContactRunEvent(obj);
             }
         }
         break;
@@ -1093,13 +1093,13 @@ void func_80128D4C(Obj *obj) {
 extern SAnimSet D_80130460[];
 
 /* Select the animation and starting frame from the second table. */
-void func_80128E14(Obj *obj, s16 anim, s16 frame) {
+void x04_SelectAnimStartingFrameSecond(Obj *obj, s16 anim, s16 frame) {
     obj->anim = D_80130460[obj->subtype].anims[anim];
     Anim_Step(obj, frame);
 }
 
 /* Advance substate 5 when triggered. */
-void func_80128E68(Obj *obj) {
+void x04_AdvanceSubstate5Trigger(Obj *obj) {
     if (obj->onFlaggedCell) {
         obj->substate++;
     }

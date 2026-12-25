@@ -1,12 +1,12 @@
 #include "common.h"
 
-void func_80135528(Obj *obj);
+void x00_SetUpThreeLinkedArea(Obj *obj);
 
 extern Pair16 D_80077208[];
 extern void *D_8013A4A4[], *D_8013A4E4, *D_8013A4E8[];
 
 /* Run two vertical motion cycles, wait, then reverse direction. */
-void func_801350F4(Obj *obj) {
+void x00_RunTwoVertMotionCycles(Obj *obj) {
     switch (obj->substate) {
     case 0:
         obj->brightness = 0;
@@ -76,10 +76,10 @@ void func_801350F4(Obj *obj) {
     }
 }
 
-void func_80134E50(Obj *obj);
+void x00_TurnTowardCamSteeringBack(Obj *obj);
 
 /* Check progress, initialize the sprite and update it by subtype. */
-void func_801353D4(Obj *obj) {
+void x00_CheckProgInitSpriteUpdate(Obj *obj) {
     switch (obj->state) {
     case 0:
         if (D_8009C114 != 0xFF) {
@@ -108,9 +108,9 @@ void func_801353D4(Obj *obj) {
         Obj_DispatchIfVisible(obj);
         if (!obj->subtype) {
             Anim_Tick(obj);
-            func_80134E50(obj);
+            x00_TurnTowardCamSteeringBack(obj);
         } else {
-            func_801350F4(obj);
+            x00_RunTwoVertMotionCycles(obj);
         }
         break;
     case 2:
@@ -124,7 +124,7 @@ void func_801353D4(Obj *obj) {
 extern u8 D_8009C227;
 
 /* Set up three linked area objects unless progress has disabled the event. */
-void func_80135528(Obj *obj) {
+void x00_SetUpThreeLinkedArea(Obj *obj) {
     Obj *first, *second, *model;
     Obj **links = (Obj **)((u8 *)obj + 0x1C);
 

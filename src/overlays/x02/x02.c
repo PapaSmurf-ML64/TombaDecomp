@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* Run the current area callback and select an exit from player or camera coordinates. */
-void func_801156A8(Obj *obj) {
+void x02_AreaExits(Obj *obj) {
     u8 state = obj->substate;
 
     switch (state) {
@@ -53,7 +53,7 @@ void func_801156A8(Obj *obj) {
 extern void *D_8011E5EC[], *D_8011E510;
 
 /* Set the sprite palette and animation, then animate subtypes other than 4. */
-void func_8011592C(Obj *obj) {
+void x02_SetSpritePalAnimSubtypes(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {

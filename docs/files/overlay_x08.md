@@ -9,7 +9,7 @@ the [shared area module](overlay_common.md).
 
 | Function | Status | Known callers |
 |---|---|---|
-| `func_801151F8` | MATCH | The main executable's `Area_DispatchSlot1` dispatches to this address for area values 1 and 3. `Area_DispatchSlot6` dispatches to it for area value 1. Proposed name: `x08_AreaUpdate`. |
+| `x08_AreaUpdate` | MATCH | The main executable's `Area_DispatchSlot1` dispatches to this address for area values 1 and 3. `Area_DispatchSlot6` dispatches to it for area value 1. Proposed name: `x08_AreaUpdate`. |
 
 The dispatcher addresses refer to the currently loaded overlay. The local
 routine uses one stack frame for all states and shares a single return.
@@ -20,9 +20,9 @@ The [stage-driven coordinate update](main_8002B704.md#stage-driven-coordinate-up
 calls the stage entry in `D_8007C5F0` with the object pointer in
 object states 1 and 2 (byte 4). Stage 8 selects `Area_DispatchSlot1`
 and stage 19 selects `Area_DispatchSlot6`. Both can forward the object
-to `func_801151F8` in the loaded overlay.
+to `x08_AreaUpdate` in the loaded overlay.
 
-| Stage | Area values calling `func_801151F8` | Area 0 or 2 |
+| Stage | Area values calling `x08_AreaUpdate` | Area 0 or 2 |
 |---|---|---|
 | 8 | 1 or 3 | Call `func_800E7FE0`. |
 | 19 | 1 | Call `func_800E84BC`. |

@@ -1,6 +1,6 @@
 #include "common.h"
 
-void func_80127448(Obj *obj);
+void x01_TurnTowardPosBoundsChoose(Obj *obj);
 extern void *D_8013EFEC, *D_8013F018;
 extern u8 D_800771FC[];
 extern u8 D_8013BB00[];
@@ -10,7 +10,7 @@ extern void *D_8013EFE8[];
 extern void *D_8013EFF0, *D_8013F03C, *D_8013F040;
 
 /* Follow a wall, turn at corners and resume movement on the floor or ceiling. */
-void func_80127D64(Obj *obj) {
+void x01_FollowWallTurnCornersResume(Obj *obj) {
     s32 atWall;
     s16 *data = (s16 *)&obj->animSelect;
     s32 dx, dy;
@@ -158,7 +158,7 @@ void func_80127D64(Obj *obj) {
         }
         if (--obj->timer == -1) {
             obj->timer = 128;
-            func_80127448(obj);
+            x01_TurnTowardPosBoundsChoose(obj);
             if (obj->substate == 1) {
                 obj->substate = 2;
                 obj->unkA7 = 0;
@@ -402,7 +402,7 @@ applyAnimation:
 extern void *D_8013EFFC, *D_8013EFF4;
 
 /* Jump toward the ceiling, slow sideways motion and rotate into alignment. */
-void func_801288C0(Obj *obj) {
+void x01_JumpTowardCeilSlowSideways(Obj *obj) {
     s16 *data = (s16 *)&obj->animSelect;
     s16 delta;
 
@@ -592,7 +592,7 @@ void func_801288C0(Obj *obj) {
 }
 
 /* Rotate upright while falling and change state on landing or a scripted hit. */
-void func_80128E64(Obj *obj) {
+void x01_RotUprightFallingChangeState(Obj *obj) {
     s32 landed;
     switch (obj->substate2) {
     case 0:
@@ -677,7 +677,7 @@ void func_80128E64(Obj *obj) {
             obj->unk9C = 0;
             obj->scriptControl = 0;
             obj->unk69 &= 1;
-            func_80127448(obj);
+            x01_TurnTowardPosBoundsChoose(obj);
             obj->substate2 = 0;
         }
         break;
@@ -687,7 +687,7 @@ void func_80128E64(Obj *obj) {
 extern u8 D_80077220[];
 
 /* Travel toward the target and turn when a ceiling or wall is detected. */
-void func_801290E4(Obj *obj) {
+void x01_TravelTowardTargetTurnCeil(Obj *obj) {
     s32 atWall;
     s16 delta;
     s16 *data = (s16 *)&obj->animSelect;
@@ -855,7 +855,7 @@ void func_801290E4(Obj *obj) {
 extern void *D_8013F000, *D_8013F004, *D_8013F044;
 
 /* Lift the player, release them near the top of the jump and resume movement. */
-void func_801295C8(Obj *obj) {
+void x01_LiftPlayerReleaseNearTop(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->unk9C = 1;
@@ -943,7 +943,7 @@ void func_801295C8(Obj *obj) {
 }
 
 /* Fall until contact, then align with the ground and choose the facing direction. */
-void func_80129904(Obj *obj) {
+void x01_FallContactAlignGroundChoose(Obj *obj) {
     s32 landed;
     switch (obj->substate2) {
     case 0:
@@ -1003,7 +1003,7 @@ void func_80129904(Obj *obj) {
 extern u8 D_8013BB10[];
 
 /* Follow the ceiling until a wall, gap or timeout changes the movement mode. */
-void func_80129ACC(Obj *obj) {
+void x01_FollowCeilWallGapTimeout(Obj *obj) {
     s32 atWall;
     s16 *data = (s16 *)&obj->animSelect;
 
@@ -1089,7 +1089,7 @@ void func_80129ACC(Obj *obj) {
         }
         break;
     case 2:
-        func_80127448(obj);
+        x01_TurnTowardPosBoundsChoose(obj);
         obj->substate2 = 0;
         if (obj->substate == 1) {
             if (D_8013BB00[Rand() & 15]) {
@@ -1121,7 +1121,7 @@ void func_80129ACC(Obj *obj) {
 extern void *D_8013F034, *D_8013F038;
 
 /* Launch the object, slide to a stop on landing and wait for recovery. */
-void func_80129E9C(Obj *obj) {
+void x01_LaunchObjSlideStopOn(Obj *obj) {
     s32 wallHit;
     s32 landed;
     /* Keep the phase in v1 and facing in a0 to load the phase first.
@@ -1355,7 +1355,7 @@ void func_80129E9C(Obj *obj) {
 extern void *D_8013F00C;
 
 /* Launch the sprite, accelerate it downward and spin it according to facing. */
-void func_8012A4BC(Obj *obj) {
+void x01_LaunchSpriteAccelDownwardSpin(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->active = 2;
@@ -1390,12 +1390,12 @@ void func_8012A4BC(Obj *obj) {
     }
 }
 
-void func_80127608(Obj *);
-void func_8012791C(Obj *);
+void x01_TrackGroundTimerExpiresTurn(Obj *);
+void x01_FollowGroundWallGapTimeout(Obj *);
 extern void *D_8013F008, *D_8013F028;
 
 /* Dispatch movement and hit reactions, reset offscreen and follow a scripted jump. */
-void func_8012A60C(Obj *obj) {
+void x01_DispatchMoveHitReactsReset(Obj *obj) {
     s32 landed;
     s16 *data = (s16 *)&obj->animSelect;
     s32 model;
@@ -1469,31 +1469,31 @@ void func_8012A60C(Obj *obj) {
         if (!obj->unk9E) {
             switch (obj->substate) {
             case 0:
-                func_80127608(obj);
+                x01_TrackGroundTimerExpiresTurn(obj);
                 break;
             case 1:
-                func_8012791C(obj);
+                x01_FollowGroundWallGapTimeout(obj);
                 break;
             case 2:
-                func_80127D64(obj);
+                x01_FollowWallTurnCornersResume(obj);
                 break;
             case 3:
-                func_801288C0(obj);
+                x01_JumpTowardCeilSlowSideways(obj);
                 break;
             case 4:
-                func_80128E64(obj);
+                x01_RotUprightFallingChangeState(obj);
                 break;
             case 5:
-                func_801290E4(obj);
+                x01_TravelTowardTargetTurnCeil(obj);
                 break;
             case 6:
-                func_801295C8(obj);
+                x01_LiftPlayerReleaseNearTop(obj);
                 break;
             case 7:
-                func_80129904(obj);
+                x01_FallContactAlignGroundChoose(obj);
                 break;
             case 8:
-                func_80129ACC(obj);
+                x01_FollowCeilWallGapTimeout(obj);
                 break;
             }
             if (!((D_1F8001F8 + D_1F800198) & 7)) {
@@ -1526,7 +1526,7 @@ void func_8012A60C(Obj *obj) {
     case 2:
         switch (obj->substate) {
         case 0:
-            func_80129E9C(obj);
+            x01_LaunchObjSlideStopOn(obj);
             Obj_DispatchIfVisible(obj);
             break;
         case 1:
@@ -1553,7 +1553,7 @@ void func_8012A60C(Obj *obj) {
             Obj_DispatchIfVisible(obj);
             break;
         case 2:
-            func_8012A4BC(obj);
+            x01_LaunchSpriteAccelDownwardSpin(obj);
             if (!Obj_DispatchIfVisible(obj)) {
                 obj->state = 3;
             }
@@ -1690,7 +1690,7 @@ void func_8012A60C(Obj *obj) {
 extern u8 D_8013BB38[][4];
 
 /* Advance the animation and report a repeat or a flagged frame transition. */
-s32 func_8012AE50(Obj *obj) {
+s32 x01_AdvanceAnimReportRepeatFlagged(Obj *obj) {
     Frame8 *frame;
 
     if (--obj->unk2C == 0) {
@@ -1743,7 +1743,7 @@ s32 func_8012AE50(Obj *obj) {
 }
 
 /* Check the facing flag, then probe at the rotated 16-unit offset. */
-s32 func_8012AFBC(Obj *obj) {
+s32 x01_CheckFacingFlagProbeRot(Obj *obj) {
     s16 *work = (s16 *)&obj->animSelect;
     s16 dx, dy;
 
@@ -1769,7 +1769,7 @@ s32 func_8012AFBC(Obj *obj) {
 extern Frame8 *D_8013CE60, *D_8013CE64;
 
 /* Optionally pause, follow the ground, and emit a pair of effects at the edge. */
-void func_8012B0A4(Obj *obj) {
+void x01_PauseFollowGroundEmitPair(Obj *obj) {
     s32 pause;
     s16 slope;
 
@@ -1801,7 +1801,7 @@ void func_8012B0A4(Obj *obj) {
         }
         /* fall through */
     case 1:
-        func_8012AE50(obj);
+        x01_AdvanceAnimReportRepeatFlagged(obj);
         if (--obj->timer != -1) {
             break;
         }
@@ -1826,7 +1826,7 @@ void func_8012B0A4(Obj *obj) {
         /* fall through */
     case 3:
         Obj_MoveByFacingTable(obj);
-        func_8012AE50(obj);
+        x01_AdvanceAnimReportRepeatFlagged(obj);
         if (obj->unk69 == 1) {
             obj->rot = 0;
             obj->unkB2 = 0;

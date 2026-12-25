@@ -1,10 +1,10 @@
 #include "common.h"
 
-void func_801170C0(Obj *obj);
-void func_80117378(Obj *obj);
+void x02_ChooseInteractProgTriggerEvent(Obj *obj);
+void x02_RandomInteraction(Obj *obj);
 
 /* Select an interaction on contact and dispatch the active dialogue. */
-void func_801175FC(Obj *obj) {
+void x02_SelectInteractOnContactDispatch(Obj *obj) {
     switch (obj->substate) {
     case 0:
         if (obj->onFlaggedCell) {
@@ -29,10 +29,10 @@ void func_801175FC(Obj *obj) {
         }
         break;
     case 1:
-        func_801170C0(obj);
+        x02_ChooseInteractProgTriggerEvent(obj);
         break;
     case 2:
-        func_80117378(obj);
+        x02_RandomInteraction(obj);
         break;
     }
 }
@@ -40,7 +40,7 @@ void func_801175FC(Obj *obj) {
 extern SBoxAttr D_8011BA98[];
 
 /* Initialize bounds, animation and subtype-specific palette, then advance the state. */
-void func_801176BC(Obj *obj) {
+void x02_InitBoundsAnimSubtypeSpecific(Obj *obj) {
     u8 flags, state;
 
     obj->unk6C = D_8011BA98[obj->subtype].box[0];
@@ -75,12 +75,12 @@ void func_801176BC(Obj *obj) {
 }
 
 /* Initialize the actor and update its contact dialogue while active. */
-void func_80117884(Obj *obj) {
+void x02_InitActorUpdateContactDialog(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
     case 0:
-        func_801176BC(obj);
+        x02_InitBoundsAnimSubtypeSpecific(obj);
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
@@ -108,10 +108,10 @@ void func_80117884(Obj *obj) {
             }
             break;
         case 1:
-            func_801170C0(obj);
+            x02_ChooseInteractProgTriggerEvent(obj);
             break;
         case 2:
-            func_80117378(obj);
+            x02_RandomInteraction(obj);
             break;
         }
         break;

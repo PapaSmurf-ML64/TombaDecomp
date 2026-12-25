@@ -3,7 +3,7 @@
 extern void *D_80121FA0[];
 
 /* Set the subtype palette and draw the animation relative to the camera. */
-void func_801167B8(Obj *obj) {
+void x06_SetSubtypePalDrawAnim(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;

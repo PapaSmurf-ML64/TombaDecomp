@@ -1,7 +1,7 @@
 #include "common.h"
 
 /* Adjust the offset by position in area one or by a flag in area five. */
-void func_80115AA8(u8 *obj) {
+void x00_AdjustOffsetPosInArea(u8 *obj) {
     s16 delta;
 
     if (g_Area == 1) {
@@ -36,7 +36,7 @@ typedef struct {
 } X00Pan;
 
 /* Trigger the area-zero event and pan out and back in timed phases. */
-void func_80115B68(X00Pan *pan) {
+void x00_TriggerAreaZeroEventPan(X00Pan *pan) {
     Obj *player = &g_Player;
     Obj *child;
 
@@ -185,7 +185,7 @@ extern void (*D_80137760[])(X00Pan *);
 extern u8 D_80137804[];
 
 /* Update area callbacks, camera limits and exits for the current phase. */
-void func_80116064(X00Pan *obj) {
+void x00_AreaUpdate(X00Pan *obj) {
     switch (obj->unk5) {
     case 0:
         obj->savedHigh = obj->high;
@@ -402,7 +402,7 @@ void func_80116064(X00Pan *obj) {
 }
 
 /* Choose the area-three path by position or run the default update. */
-void func_801168F4(Obj *obj) {
+void x00_ChooseAreaThreePathPos(Obj *obj) {
     if (g_Area == 3) {
         switch (obj->substate) {
         case 0:
@@ -422,7 +422,7 @@ void func_801168F4(Obj *obj) {
             break;
         }
     } else {
-        func_80116064((X00Pan *)obj);
+        x00_AreaUpdate((X00Pan *)obj);
     }
 }
 
@@ -439,7 +439,7 @@ typedef struct {
 } X00PartFile;
 
 /* Append visible model columns for the current area. */
-void func_80116A28(X00PartList *list, X00PartFile *file) {
+void x00_AppendModelColumns(X00PartList *list, X00PartFile *file) {
     u8 count = file->count;
     s32 *offsets = file->offsets;
     s16 start, end, i;
@@ -572,7 +572,7 @@ extern s16 D_801377FA[][9];
 extern s16 *D_80137974[];
 
 /* Animate the six digits and the trailing display element, then release the slot. */
-void func_80116FFC(ScoreDisplay *o) {
+void x00_ScorePopupUpdate(ScoreDisplay *o) {
     s32 i;
     ScoreDigit *digit;
     s16 *motion;
@@ -664,7 +664,7 @@ void func_80116FFC(ScoreDisplay *o) {
 }
 
 /* Set up the visible digits in a free display slot. Probably: a score popup. */
-void func_80117390(s32 value, s16 x, s16 y, s16 z, s16 mode) {
+void x00_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     ScoreDisplay *o;
     ScoreDigit *digit;
     s32 i, count;
@@ -764,11 +764,11 @@ extern s16 D_1F80017E;
 extern void *D_8013A584[];
 extern Pair16 D_80137988[][4];
 
-void func_80117988(Obj *obj);
-void func_80117CEC(Obj *obj);
+void x00_AltVtxOffsetsRevHoriz(Obj *obj);
+void x00_SlideSpriteLeftEventReturn(Obj *obj);
 
 /* Load the four sprite vertices and dispatch the subtype motion. */
-void func_80117788(Obj *obj) {
+void x00_LoadFourSpriteVtxDispatch(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
@@ -794,11 +794,11 @@ void func_80117788(Obj *obj) {
     case 1:
         switch (obj->subtype) {
         case 0:
-            func_80117988(obj);
+            x00_AltVtxOffsetsRevHoriz(obj);
             break;
         case 1:
             obj->xRef2->h.i = D_1F80017E;
-            func_80117CEC(obj);
+            x00_SlideSpriteLeftEventReturn(obj);
             break;
         }
         break;
@@ -811,7 +811,7 @@ void func_80117788(Obj *obj) {
 }
 
 /* Alternate the vertex offsets and reverse horizontal acceleration at the speed limits. */
-void func_80117988(Obj *obj) {
+void x00_AltVtxOffsetsRevHoriz(Obj *obj) {
     switch (obj->substate) {
     case 0:
         obj->substate = Rand() & 1;
@@ -862,7 +862,7 @@ void func_80117988(Obj *obj) {
 }
 
 /* Offset the four vertices vertically, then move their X coordinates in pairs. */
-void func_80117B5C(Obj *obj) {
+void x00_OffsetFourVtxMoveX(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->velY = 128;
@@ -892,7 +892,7 @@ void func_80117B5C(Obj *obj) {
 }
 
 /* Slide the sprite left during the event and return to its saved position. */
-void func_80117CEC(Obj *obj) {
+void x00_SlideSpriteLeftEventReturn(Obj *obj) {
     switch (obj->substate) {
     case 0:
         if (D_8009BCCE == 3 || D_8009C10E == 255) {
@@ -923,7 +923,7 @@ void func_80117CEC(Obj *obj) {
         break;
     case 2:
         if (obj->xRef->h.i >= 1241) obj->xRef->w -= 0x18000;
-        func_80117B5C(obj);
+        x00_OffsetFourVtxMoveX(obj);
         obj->inView = 1;
         ObjList3_Push(obj);
         switch (D_8009BCCE) {
@@ -956,7 +956,7 @@ void func_80117CEC(Obj *obj) {
             break;
         }
         obj->xRef->w += 0x18000;
-        func_80117B5C(obj);
+        x00_OffsetFourVtxMoveX(obj);
         obj->inView = 1;
         ObjList3_Push(obj);
         break;
@@ -968,7 +968,7 @@ extern Pair16 D_801379A8[];
 extern void *D_8013A51C[];
 
 /* Set the subtype motion and animation, then fall until ground contact. */
-void func_80117F10(Obj *obj) {
+void x00_SetSubtypeMotionAnimFall(Obj *obj) {
     Pair16 *config;
 
     switch (obj->state) {
@@ -1011,7 +1011,7 @@ void func_80117F10(Obj *obj) {
 }
 
 /* Spawn six type-2 sprites, staggering every other sprite vertically. */
-void func_801180DC(Obj *parent, s16 x, s16 y, s16 z) {
+void x00_SpawnSixType2Sprites(Obj *parent, s16 x, s16 y, s16 z) {
     s32 i;
 
     for (i = 0; i < 6; i++) {
@@ -1034,7 +1034,7 @@ void func_801180DC(Obj *parent, s16 x, s16 y, s16 z) {
 }
 
 /* In stage zero, switch the first type-2 subtype-1 object to state 2 if nearby. */
-void func_801181C0(Obj *obj) {
+void x00_InStageZeroSwitchFirst(Obj *obj) {
     Obj *other;
     s16 count;
     /* Keep the list in a3 so the remaining count stays in a2. */
@@ -1072,7 +1072,7 @@ scan:
 extern void *D_8013A450[];
 
 /* Initialize the type-3 sprite, adjust its counters and check variant-one contact. */
-void func_801182E0(Obj *obj) {
+void x00_InitType3SpriteAdjust(Obj *obj) {
     s16 step;
 
     switch (obj->state) {
@@ -1119,7 +1119,7 @@ void func_801182E0(Obj *obj) {
                     obj->unkBA++;
                 }
             }
-            if (obj->subtype == 1 && obj->variant == 1) func_801181C0(obj);
+            if (obj->subtype == 1 && obj->variant == 1) x00_InStageZeroSwitchFirst(obj);
         }
 #else
         if (--obj->timer == 0) {
@@ -1133,7 +1133,7 @@ void func_801182E0(Obj *obj) {
                 obj->unkBA++;
             }
         }
-        if (obj->subtype == 1 && obj->variant == 1) func_801181C0(obj);
+        if (obj->subtype == 1 && obj->variant == 1) x00_InStageZeroSwitchFirst(obj);
 #endif
         if (Anim_Tick(obj)) obj->state++;
         break;
@@ -1147,7 +1147,7 @@ void func_801182E0(Obj *obj) {
 }
 
 /* Spawn the two type 3 variants at the same position. */
-void func_80118500(s16 mode, s16 x, s16 y, s16 z) {
+void x00_SpawnTwoType3Variants(s16 mode, s16 x, s16 y, s16 z) {
     s32 i;
 
     for (i = 0; i < 2; i++) {
@@ -1174,7 +1174,7 @@ void func_80118500(s16 mode, s16 x, s16 y, s16 z) {
 extern void *D_8013A538;
 
 /* Initialize the sprite and play its sound, then update or release it. */
-void func_801185BC(Obj *obj) {
+void x00_InitSpritePlaySfxUpdate(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -1208,7 +1208,7 @@ extern s16 D_801379C0[];
 extern void *D_8013A53C[];
 
 /* Set the sprite palette and animation, then update or release it. */
-void func_801186AC(Obj *obj) {
+void x00_SetSpritePalAnimUpdate(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
@@ -1244,7 +1244,7 @@ void func_801186AC(Obj *obj) {
 extern u8 D_8013AB58[];
 
 /* Initialize the sprite, advance its animation and release it when done. */
-void func_801187B8(Obj *obj) {
+void x00_InitSpriteAdvanceAnimRelease(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
@@ -1277,7 +1277,7 @@ void func_801187B8(Obj *obj) {
 }
 
 /* Spawn a type 8 object at the supplied integer coordinates. */
-void func_801188D4(s32 unused, s32 x, s32 y, s32 z) {
+void x00_SpawnType8(s32 unused, s32 x, s32 y, s32 z) {
     Obj *obj = Actor_AllocType3();
 
     if (obj != 0) {
