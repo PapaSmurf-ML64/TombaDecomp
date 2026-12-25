@@ -29,7 +29,7 @@ extern void **sp_ObjList3Saved;
 extern short sp_ObjList3SavedCount;
 extern void ImageSlots_Init(void);
 extern void Player_Clear(void), PoolEC_Init(void), ActorPool_Init(void), ObjList2_Reset(void), Pool8C_Init(void), PoolStack470_Init(void), PoolD4b_Init(void), PoolStack4F0_Init(void), ModelList_Clear(void), ObjPool10_ResetWithLists(void), Block38B8_Clear(void), ObjPool10_Init(void), HudState_Clear(void);
-extern u8 D_800A55C8[][0x3C];
+extern u8 g_ObjPool10[][0x3C];
 extern void *D_800B0518[];
 extern short sp_ObjList4Count, sp_ObjList5SavedCount, sp_ObjList5Count;
 
@@ -41,7 +41,7 @@ extern u16 sp_CardSlotIdx;
 void Game_SetStartupDefaults(void)
 {
 #ifndef VERSION_JP
-    D_8009EB5A = 0xFFFF;
+    g_RawPad1Buttons = 0xFFFF;
     D_8009EB7C = 0xFFFF;
     sp_LoadedAreaEntry = 0xFF;
     sp_LoadedOverlayId = 0xFF;
@@ -66,7 +66,7 @@ void Game_SetStartupDefaults(void)
     sp_CamFollowMode = 0;
 #ifndef VERSION_JP
     D_8009C9DA = 0;
-    D_8009C9DE = 0;
+    g_Pad2HeldPrev = 0;
     D_8009C940 = 0;
     D_8009EB52 = 0;
 #ifdef VERSION_EU
@@ -141,24 +141,24 @@ void Gfx_InitEnvs(u8 r, u8 g, u8 b) {
     SetDefDispEnv(disp, 704, 256, 320, 256);
     SetDefDrawEnv(draw + 0xD10, 704, 256, 320, 256);
     SetDefDispEnv(draw + 0xCFC, 384, 256, 320, 256);
-    D_8009D6BC = 256;
-    D_8009D6BE = 256;
-    D_8009E3CC = 256;
-    D_8009E3CE = 256;
+    g_DispEnv0ScreenW = 256;
+    g_DispEnv0ScreenH = 256;
+    g_DispEnv1ScreenW = 256;
+    g_DispEnv1ScreenH = 256;
 #elif defined(VERSION_JP)
     SetDefDrawEnv(draw, 384, 256, 320, 224);
     disp = draw - 0x14;
     SetDefDispEnv(disp, 704, 256, 320, 224);
     SetDefDrawEnv(draw + 0xD10, 704, 256, 320, 224);
     SetDefDispEnv(draw + 0xCFC, 384, 256, 320, 224);
-    D_8009D6B8 = 0;
-    D_8009D6BA = 8;
-    D_8009D6BC = 256;
-    D_8009D6BE = 224;
-    D_8009E3C8 = 0;
-    D_8009E3CA = 8;
-    D_8009E3CC = 256;
-    D_8009E3CE = 224;
+    g_DispEnv0ScreenX = 0;
+    g_DispEnv0ScreenY = 8;
+    g_DispEnv0ScreenW = 256;
+    g_DispEnv0ScreenH = 224;
+    g_DispEnv1ScreenX = 0;
+    g_DispEnv1ScreenY = 8;
+    g_DispEnv1ScreenW = 256;
+    g_DispEnv1ScreenH = 224;
 #else
     SetDefDrawEnv(draw, 384, 256, 320, 224);
     disp = draw - 0x14;
@@ -168,11 +168,11 @@ void Gfx_InitEnvs(u8 r, u8 g, u8 b) {
     {
         /* Finish the width stores before fetching the display offsets. */
         register s16 width __asm__("$3") = 256;
-        D_8009D6BC = width;
-        D_8009E3CC = width;
+        g_DispEnv0ScreenW = width;
+        g_DispEnv1ScreenW = width;
     }
-    D_8009D6BE = 224;
-    D_8009E3CE = 224;
+    g_DispEnv0ScreenH = 224;
+    g_DispEnv1ScreenH = 224;
 #endif
     D_8009D6DC = D_8009E3EC = 1;
     D_8009D6DA = D_8009E3EA = 1;
@@ -184,10 +184,10 @@ void Gfx_InitEnvs(u8 r, u8 g, u8 b) {
     g_BgColorG1 = g;
     g_BgColorB1 = b;
 #ifndef VERSION_JP
-    D_8009D6B8 = g_ScreenOffsetX;
-    D_8009D6BA = g_ScreenOffsetY;
-    D_8009E3C8 = g_ScreenOffsetX;
-    D_8009E3CA = g_ScreenOffsetY;
+    g_DispEnv0ScreenX = g_ScreenOffsetX;
+    g_DispEnv0ScreenY = g_ScreenOffsetY;
+    g_DispEnv1ScreenX = g_ScreenOffsetX;
+    g_DispEnv1ScreenY = g_ScreenOffsetY;
 #endif
     PutDispEnv(disp);
     PutDrawEnv(draw);
@@ -208,28 +208,28 @@ void Gfx_InitHiResRegion(u8 r, u8 g, u8 b) {
     SetDefDispEnv(disp, 384, 0, 640, 512);
     SetDefDrawEnv(draw + 0xD10, 384, 0, 640, 512);
     SetDefDispEnv(draw + 0xCFC, 384, 0, 640, 512);
-    D_8009D6B8 = 0;
-    D_8009D6BA = y;
-    D_8009D6BC = 256;
-    D_8009D6BE = 256;
-    D_8009E3C8 = 0;
-    D_8009E3CA = y;
-    D_8009E3CC = 256;
-    D_8009E3CE = 256;
+    g_DispEnv0ScreenX = 0;
+    g_DispEnv0ScreenY = y;
+    g_DispEnv0ScreenW = 256;
+    g_DispEnv0ScreenH = 256;
+    g_DispEnv1ScreenX = 0;
+    g_DispEnv1ScreenY = y;
+    g_DispEnv1ScreenW = 256;
+    g_DispEnv1ScreenH = 256;
 #else
     SetDefDrawEnv(draw, 384, 0, 640, 480);
     disp = draw - 0x14;
     SetDefDispEnv(disp, 384, 0, 640, 480);
     SetDefDrawEnv(draw + 0xD10, 384, 0, 640, 480);
     SetDefDispEnv(draw + 0xCFC, 384, 0, 640, 480);
-    D_8009D6B8 = 0;
-    D_8009D6BA = 0;
-    D_8009D6BC = 256;
-    D_8009D6BE = 240;
-    D_8009E3C8 = 0;
-    D_8009E3CA = 0;
-    D_8009E3CC = 256;
-    D_8009E3CE = 240;
+    g_DispEnv0ScreenX = 0;
+    g_DispEnv0ScreenY = 0;
+    g_DispEnv0ScreenW = 256;
+    g_DispEnv0ScreenH = 240;
+    g_DispEnv1ScreenX = 0;
+    g_DispEnv1ScreenY = 0;
+    g_DispEnv1ScreenW = 256;
+    g_DispEnv1ScreenH = 240;
 #endif
     D_8009D6DC = D_8009E3EC = 1;
     D_8009D6DA = D_8009E3EA = 1;
@@ -843,14 +843,14 @@ void Player_Clear(void) { memset(&g_Player, 0, 0x168); }
 void Player_Clear(void) { memset(&g_Player, 0, 0x178); }
 #endif
 
-/* Init pool 0x1F800210: 10 objects of 0x3C bytes at D_800A55C8. */
+/* Init pool 0x1F800210: 10 objects of 0x3C bytes at g_ObjPool10. */
 void ObjPool10_Init(void)
 {
     int i;
     u8 *p;
     for (i = 0; i < 10; i++)
-        memset(D_800A55C8[i], 0, 0x3C);
-    p = D_800A55C8[9];
+        memset(g_ObjPool10[i], 0, 0x3C);
+    p = g_ObjPool10[9];
     sp_ObjPool10Free = D_800B0518;
     for (i = 0; i < 10; i++) {
         *--sp_ObjPool10Free = p;
@@ -1580,26 +1580,26 @@ extern void InitCARD(s32 mode);
 extern void StartCARD(void);
 extern void _bu_init(void);
 
-extern s32 D_8009E474;
-extern s32 D_8009E478;
-extern s32 D_8009E47C;
-extern s32 D_8009E480;
-extern s32 D_8009E45C;
-extern s32 D_8009E460;
-extern s32 D_8009E464;
-extern s32 D_8009E468;
+extern s32 g_CardSwEvEnd;
+extern s32 g_CardSwEvError;
+extern s32 g_CardSwEvTimeout;
+extern s32 g_CardSwEvNew;
+extern s32 g_CardHwEvEnd;
+extern s32 g_CardHwEvError;
+extern s32 g_CardHwEvTimeout;
+extern s32 g_CardHwEvNew;
 
 /* Initialize the memory card driver and enable its BIOS events. */
 void Card_Init(void) {
     EnterCriticalSection();
-    D_8009E474 = OpenEvent(0xF4000001, 0x4, 0x2000, NULL);
-    D_8009E478 = OpenEvent(0xF4000001, 0x8000, 0x2000, NULL);
-    D_8009E47C = OpenEvent(0xF4000001, 0x100, 0x2000, NULL);
-    D_8009E480 = OpenEvent(0xF4000001, 0x2000, 0x2000, NULL);
-    D_8009E45C = OpenEvent(0xF0000011, 0x4, 0x2000, NULL);
-    D_8009E460 = OpenEvent(0xF0000011, 0x8000, 0x2000, NULL);
-    D_8009E464 = OpenEvent(0xF0000011, 0x100, 0x2000, NULL);
-    D_8009E468 = OpenEvent(0xF0000011, 0x2000, 0x2000, NULL);
+    g_CardSwEvEnd = OpenEvent(0xF4000001, 0x4, 0x2000, NULL);
+    g_CardSwEvError = OpenEvent(0xF4000001, 0x8000, 0x2000, NULL);
+    g_CardSwEvTimeout = OpenEvent(0xF4000001, 0x100, 0x2000, NULL);
+    g_CardSwEvNew = OpenEvent(0xF4000001, 0x2000, 0x2000, NULL);
+    g_CardHwEvEnd = OpenEvent(0xF0000011, 0x4, 0x2000, NULL);
+    g_CardHwEvError = OpenEvent(0xF0000011, 0x8000, 0x2000, NULL);
+    g_CardHwEvTimeout = OpenEvent(0xF0000011, 0x100, 0x2000, NULL);
+    g_CardHwEvNew = OpenEvent(0xF0000011, 0x2000, 0x2000, NULL);
 #ifdef VERSION_JP
     InitCARD(1);
 #else
@@ -1609,14 +1609,14 @@ void Card_Init(void) {
     StartCARD();
     _bu_init();
 
-    EnableEvent(D_8009E474);
-    EnableEvent(D_8009E478);
-    EnableEvent(D_8009E47C);
-    EnableEvent(D_8009E480);
-    EnableEvent(D_8009E45C);
-    EnableEvent(D_8009E460);
-    EnableEvent(D_8009E464);
-    EnableEvent(D_8009E468);
+    EnableEvent(g_CardSwEvEnd);
+    EnableEvent(g_CardSwEvError);
+    EnableEvent(g_CardSwEvTimeout);
+    EnableEvent(g_CardSwEvNew);
+    EnableEvent(g_CardHwEvEnd);
+    EnableEvent(g_CardHwEvError);
+    EnableEvent(g_CardHwEvTimeout);
+    EnableEvent(g_CardHwEvNew);
 }
 
 extern u8 g_PrimBuffers[];

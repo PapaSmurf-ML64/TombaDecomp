@@ -58,11 +58,11 @@
         g_ActiveItemId = item;
         if (*flag) {
             *flag = 0;
-            D_800A5461 = 0;
+            g_PlayerParasolFlag = 0;
             return 3;
         }
         *flag = 1;
-        D_800A5461 = 1;
+        g_PlayerParasolFlag = 1;
         return 1;
     }
     case ITEM_MYSTERIOUS_MUSHROOM: {

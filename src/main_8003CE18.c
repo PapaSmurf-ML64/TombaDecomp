@@ -1418,7 +1418,7 @@ typedef struct {
     u8 **animations;
 } DropDescriptor;
 
-extern DropDescriptor D_8007D6E0[];
+extern DropDescriptor g_DropDescs[];
 extern u8 *D_80131D84[];
 extern u8 D_8007728C[];
 void x00_UploadTexture(s32, s32);
@@ -1433,14 +1433,14 @@ void Item_DropUpdate(u8 *o) {
         u8 kind = F_U8(o, 3);
 
         F_U8(o, 4) = state + 1;
-        F_S16(o, 0x6C) = D_8007D6E0[F_U8(o, 3)].bounds[0];
-        F_S16(o, 0x6E) = D_8007D6E0[F_U8(o, 3)].bounds[1];
-        F_S16(o, 0x70) = D_8007D6E0[F_U8(o, 3)].bounds[2];
-        F_S16(o, 0x72) = D_8007D6E0[F_U8(o, 3)].bounds[3];
-        F_S16(o, 0x1E) = D_8007D6E0[F_U8(o, 3)].page;
-        F_S32(o, 0x3C) = sp_TexSlots[D_8007D6E0[F_U8(o, 3)].bank];
-        F_S16(o, 0xA6) = D_8007D6E0[F_U8(o, 3)].variant;
-        F_PTR(o, 0x24) = D_8007D6E0[kind].animations[F_S16(o, 0xA6)];
+        F_S16(o, 0x6C) = g_DropDescs[F_U8(o, 3)].bounds[0];
+        F_S16(o, 0x6E) = g_DropDescs[F_U8(o, 3)].bounds[1];
+        F_S16(o, 0x70) = g_DropDescs[F_U8(o, 3)].bounds[2];
+        F_S16(o, 0x72) = g_DropDescs[F_U8(o, 3)].bounds[3];
+        F_S16(o, 0x1E) = g_DropDescs[F_U8(o, 3)].page;
+        F_S32(o, 0x3C) = sp_TexSlots[g_DropDescs[F_U8(o, 3)].bank];
+        F_S16(o, 0xA6) = g_DropDescs[F_U8(o, 3)].variant;
+        F_PTR(o, 0x24) = g_DropDescs[kind].animations[F_S16(o, 0xA6)];
         switch (F_U8(o, 3)) {
         case 1:
             x00_UploadTexture(14, 0);

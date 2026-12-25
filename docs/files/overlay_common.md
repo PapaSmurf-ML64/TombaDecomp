@@ -271,7 +271,7 @@ From the source comments; not yet described in the sections above.
 | `common_DepthJumpAlignLane` | Move between depth lanes during a jump and check for contact before the next step. |
 | `common_DepthMoveByStage` | Choose depth movement by stage and alternate depth and height in stage 1, area 4. |
 | `common_StepSidewaysAnim44` | Step sideways during animation 44, then return to normal movement. |
-| `common_StartAnimF94SetZ` | Probably: play sound 0x1C, start animation D_80010F94, set z from 0xF6, sub-state 3. |
+| `common_StartAnimF94SetZ` | Probably: play sound 0x1C, start animation g_PlayerDepthJumpAnim, set z from 0xF6, sub-state 3. |
 | `common_ResetDepthState` | Probably: reset object for a new state (0xF = -8, 0x8C from index table, state 1/0/0). |
 | `common_JumpAdjacentDepthPlane` | Jump to the adjacent depth plane and restore control after landing. |
 | `common_LaunchToTargetDepth` | Launch toward the target depth and restore control after the landing animation. |
@@ -291,7 +291,7 @@ From the source comments; not yet described in the sections above.
 | `common_FollowHeldRestoreChain` | Follow the held object, then restore its child chain and select a release action. |
 | `common_StopRestoreHeldShift16` | Stop movement, restore held-object activity and shift the actor by sixteen pixels. |
 | `common_TryStartButtonAction` | Probably: on button press start an action (state 2/0); returns 1 if started. |
-| `common_StartAnimF0CSfx1E` | Probably: start animation D_80010F0C, flag HUD, play sound 0x1E, set HUD x speed from g_LinkedObj 0x6E by facing. |
+| `common_StartAnimF0CSfx1E` | Probably: start animation g_PlayerSlideAnim, flag HUD, play sound 0x1E, set HUD x speed from g_LinkedObj 0x6E by facing. |
 | `common_SwingHeldObj12Frames` | Track a held object and swing to the other side over twelve frames. |
 | `common_KeepContactOffset` | Maintain the offset from the contact object or step away when contact ends. |
 | `common_StopStepSideways` | Stop horizontal and vertical movement and step sixteen pixels according to input or facing. |

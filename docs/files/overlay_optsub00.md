@@ -104,7 +104,7 @@ is −1. The routine draws text entries `0x14`, `0x16`, and
 `optsub00_ScreenPosTask` saves the current display offsets in
 `D_800EA38C` and `D_800EA390` at task step 0, clears the
 repeat state, and advances to step 1. In step 1 it derives the
-repeat mask from the inverted pad halfword at `D_8009EB5A`.
+repeat mask from the inverted pad halfword at `g_RawPad1Buttons`.
 A change to the directional bits reloads a 16-tick countdown.
 When an unchanged mask counts down to zero, the routine adds
 those bits to the pressed-button halfword and reloads six ticks.
@@ -207,7 +207,7 @@ the first argument plus 6 and the second argument plus 9
 as text indices.
 
 When `D_800EA380` is nonzero, the function draws entry 3 at
-Y 92 with value `D_8009C97A + 11`, then entries 4 and 5
+Y 92 with value `g_RumbleEnabled + 11`, then entries 4 and 5
 at Y 116 and 140. When it is zero, the third row is omitted
 and entries 4 and 5 move up to Y 92 and 116.
 
@@ -236,7 +236,7 @@ row, bit `0x2000` invokes the early return described above.
 |---|---|---|
 | 1 | `0x40`, `0x2000`, `0x4000` | `0x40` advances to step 2. `0x4000` cycles `g_TextSpeed` through 0–2. |
 | 2 | `0x10`, `0x40`, `0x2000`, `0x4000` | `0x10` goes to step 1. `0x40` goes to step 3 if `D_800EA380` is nonzero or step 4 otherwise. `0x4000` cycles `g_SoundMode` between 0 and 1 and applies stereo for 0 or mono for 1. |
-| 3 | `0x10`, `0x40`, `0x2000`, `0x4000` | `0x10` goes to step 2 and `0x40` goes to step 4. `0x4000` toggles bit 0 of `D_8009C97A`. |
+| 3 | `0x10`, `0x40`, `0x2000`, `0x4000` | `0x10` goes to step 2 and `0x40` goes to step 4. `0x4000` toggles bit 0 of `g_RumbleEnabled`. |
 | 4 | `0x10`, `0x40`, `0x2000`, `0x4000` | `0x10` returns to step 3 if the extra row is enabled or step 2 otherwise. `0x40` advances to step 5. `0x4000` clears the step and sets task halfword `0x4C` to 3. |
 | 5 | `0x10`, `0x2000`, `0x4000` | `0x10` goes to step 4. `0x4000` clears the step and sets task halfword `0x4C` to 2. |
 

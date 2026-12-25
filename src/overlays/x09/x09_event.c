@@ -3734,7 +3734,7 @@ void x09_WalkPauseTurningPickAction(Obj *obj) {
         Obj_SetFacingByX(obj);
         do {
             obj->timer2 = 200;
-            obj->moveTable = D_80077244;
+            obj->moveTable = g_MoveTableBounceG;
         } while (0);
         do {
             state = obj->substate2;
@@ -3821,7 +3821,7 @@ void x09_WalkPauseTurningPickAction(Obj *obj) {
         Obj_SetFacingByX(obj);
         do {
             obj->substate2 = 1;
-            obj->moveTable = D_80077250;
+            obj->moveTable = g_MoveTableBounceH;
         } while (0);
         *(s16 *)&obj->actionId = 3;
         obj->anim = D_8012DDB0;
@@ -4037,7 +4037,7 @@ void x09_SetPlayerStateShortDelay(Obj *obj) {
                 obj->timer = 5;
                 obj->velY = -512;
                 obj->groundState = 1;
-                obj->moveTable = D_80077244;
+                obj->moveTable = g_MoveTableBounceG;
                 obj->hitFlag = 0;
                 *(s16 *)&obj->actionId = 19;
             } while (0);

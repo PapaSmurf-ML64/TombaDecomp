@@ -888,7 +888,7 @@ void x00_SpawnAnimPickupItem(Fix32 *position) {
         obj->type = OBJ_ITEM_ANIM_PICKUP;
         obj->subtype = 8;
         obj->variant = 0x80;
-        obj->depth = g_ItemDescs[D_8007E61C[22]][3];
+        obj->depth = g_ItemDescs[g_ItemDescIds[22]][3];
         obj->dirFlags = 0;
         obj->xRef->w = (u32)position[0].h.i << 16;
         obj->y.w = (u32)position[1].h.i << 16;
@@ -2058,7 +2058,7 @@ void x00_LinkTargetUpdatePlayerObj(Obj *obj, Obj *other) {
                 g_PlayerState = 1;
                 g_PlayerSubstate = 0x40;
                 g_PlayerSubstate2 = 0;
-                D_800A539F = 0;
+                g_PlayerSubstate3 = 0;
             } else {
                 obj->active = 2;
                 obj->dirFlags = other->xRef->h.i > obj->xRef->h.i;
@@ -3062,7 +3062,7 @@ void x00_RunJumpSlideStopChoose(Obj *obj) {
         break;
     case 3:
         obj->groundState = 1;
-        obj->moveTable = D_80077250;
+        obj->moveTable = g_MoveTableBounceH;
         obj->velY = -768;
         obj->hitFlag = 0;
         obj->substate3++;
@@ -5748,7 +5748,7 @@ void x00_FallGroundCycleRandMovements(Obj *obj) {
                 if (obj->velY > 1024) obj->velY = 1024;
                 if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 8)) {
                     obj->substate2 = 3;
-                    obj->moveTable = D_80077244;
+                    obj->moveTable = g_MoveTableBounceG;
                     obj->timer = 30;
                     obj->substate++;
                     g_FadeMode = 6;
@@ -5764,7 +5764,7 @@ void x00_FallGroundCycleRandMovements(Obj *obj) {
                 switch (Rand() & 3) {
                 case 0:
                     obj->substate2 = 2;
-                    obj->moveTable = D_80077244;
+                    obj->moveTable = g_MoveTableBounceG;
                     obj->timer = 120;
                     *(u16 *)&obj->actionId = 1;
                     obj->anim = x00_actorAnimsB[1];
@@ -5790,7 +5790,7 @@ void x00_FallGroundCycleRandMovements(Obj *obj) {
                     break;
                 case 3:
                     obj->substate2 = 3;
-                    obj->moveTable = D_80077244;
+                    obj->moveTable = g_MoveTableBounceG;
                     obj->timer = 150;
                     *(u16 *)&obj->actionId = 2;
                     obj->anim = x00_actorAnimsB[2];

@@ -153,7 +153,7 @@ void x01_FollowRotLinkMoveUp(Obj *obj) {
             obj->velY2 = 0;
             if (obj->dirFlags & 1) {
                 if (sp_PadPressed & 0x80) {
-                    obj->anim = D_80010F0C;
+                    obj->anim = g_PlayerSlideAnim;
                     Anim_Step(obj, 0);
                     g_PlayerWork[4] = 1;
                     g_LinkedObj->hitFlag = 4;
@@ -162,7 +162,7 @@ void x01_FollowRotLinkMoveUp(Obj *obj) {
                     obj->substate2++;
                 }
             } else if (sp_PadPressed & 0x20) {
-                obj->anim = D_80010F0C;
+                obj->anim = g_PlayerSlideAnim;
                 Anim_Step(obj, 0);
                 g_PlayerWork[4] = 1;
                 g_LinkedObj->hitFlag = 4;
@@ -875,7 +875,7 @@ void x01_SpawnItem19(Fix32 *position, u8 variant, s16 velocity) {
         child->type = OBJ_ITEM_SCATTER_DROP;
         child->subtype = 19;
         child->variant = 0x80;
-        child->depth = g_ItemDescs[D_8007E61C[child->subtype]][3];
+        child->depth = g_ItemDescs[g_ItemDescIds[child->subtype]][3];
         child->dirFlags = 0;
         child->brightness = variant;
         child->xRef->w = position[0].h.i * 65536;

@@ -1,8 +1,8 @@
 #include "common.h"
 #include "script.h"
 
-extern s32 D_8007912C[];
-extern u8 D_80077FA8;
+extern s32 g_SoundSubBankTable[];
+extern u8 g_SoundInitialized;
 s32 Seq_StartStage(s16);
 extern s32 Sound_QueueCommand(s32, s32);
 s32 Loader_PublishEntries(s32);
@@ -11,8 +11,8 @@ extern void func_8006E048(void);
 extern void SsEnd(void);
 extern void SpuSetKey(s32, s32);
 extern void SsSeqSetVol(s16, s16, s16);
-extern u8 D_8007775C[];
-extern s16 D_80078F80[];
+extern u8 g_MovieCdIndex[];
+extern s16 g_MovieFileIndices[];
 extern u8 g_CdFileTable[][8];
 extern s32 SpuReserveReverbWorkArea(s32);
 extern s32 SpuSetReverbDepth(void *);
@@ -27,17 +27,17 @@ extern Frame8 *g_SfxBankTable[];
 typedef struct { s32 a, b; } IntPair;
 extern IntPair g_LoaderRing[];
 extern s32 sp_LoaderAllocPtr, sp_SoundLoadEnd, sp_RandSeed;
-extern s32 D_80078EB0[];
-extern u16 D_800A2818, D_8009C9F8;
+extern s32 g_SoundLoadTable[];
+extern u16 g_SfxPitchOverride, g_SfxVolOverride;
 /* Keep the transition flag and mode stores ordered. */
-extern volatile u8 D_800A3941;
+extern volatile u8 g_CardMenuBusy;
 extern volatile u16 g_CardMenuCmd, g_CardMenuArg2;
 extern u16 g_CardMenuArg1;
 extern u16 sp_SavedThreadMode, sp_SavedThreadStep;
 extern u8 g_SpuKeyStatus[];
-extern s16 g_SfxVoiceQueue[], D_8009BC48[];
+extern s16 g_SfxVoiceQueue[], g_SfxQueuePriority[];
 extern s16 g_SfxVoicePriority[];
-extern u8 g_PrimBuffers[], D_800C3188[], D_800D3188[], D_800D5188[];
+extern u8 g_PrimBuffers[], g_MovieInputBuf1[], g_MovieOutputBuf0[], g_MovieOutputBuf1[];
 
 extern u8 g_StageLoadedOnce, g_KeepBgmOnEntry;
 void Loader_QueueSound(s32);
@@ -45,7 +45,7 @@ void Loader_QueueEntry(s32, s32);
 void Sound_StopAll(void);
 s32 dspsub2_SaveLoadInput(void);
 
-extern s32 D_80077520[];
+extern s32 g_ScorePointTable[];
 extern u8 D_80077540[], D_80077608[];
 void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg);
 void Hud_DrawDigits(s32 i, s32 mode);
@@ -54,7 +54,7 @@ void Seq_Mute(void);
 /* Select one of two audio tables and return the entry's cache status. */
 u8 Audio_CheckCacheStatus(s32 i, s32 alternate, s32 arg) {
     if (!alternate) {
-        Score_Update(D_80077520[D_80077540[i]]);
+        Score_Update(g_ScorePointTable[D_80077540[i]]);
         if (i != 10) {
             Stage_CreateAreaObjects(i, 0, 60, arg);
             Hud_DrawDigits(i, 0);
@@ -62,7 +62,7 @@ u8 Audio_CheckCacheStatus(s32 i, s32 alternate, s32 arg) {
             Effect_SpawnOverlaySprite(0);
         }
     } else {
-        Score_Update(D_80077520[D_80077608[i]]);
+        Score_Update(g_ScorePointTable[D_80077608[i]]);
         if (i != 10) {
             Stage_CreateAreaObjects(i, 1, 1, arg);
             Hud_DrawDigits(i, 1);
@@ -85,7 +85,7 @@ u8 Audio_StartUncachedEntry(s32 i, s32 unused, s32 arg) {
         } else {
             g_EventFlags[i]++;
         }
-        Score_Update(D_80077520[D_80077540[i]]);
+        Score_Update(g_ScorePointTable[D_80077540[i]]);
         if (i != 10) {
             Stage_CreateAreaObjects(i, 0, 60, arg);
             Hud_DrawDigits(i, 0);
@@ -106,7 +106,7 @@ u8 Audio_InvalidateAndRestart(s32 i, s32 arg) {
             index = D_80077608[i];
             g_EventFlags[i] = 0xFF;
         } while (0);
-        Score_Update(D_80077520[index]);
+        Score_Update(g_ScorePointTable[index]);
         if (i != 10) {
             Stage_CreateAreaObjects(i, 1, 1, arg);
             Hud_DrawDigits(i, 1);
@@ -703,9 +703,9 @@ void Hud_DrawDigits(s32 i, s32 mode) {
     Obj *obj;
 
     if (!mode) {
-        value = D_80077520[D_80077540[i]];
+        value = g_ScorePointTable[D_80077540[i]];
     } else {
-        value = D_80077520[D_80077608[i]];
+        value = g_ScorePointTable[D_80077608[i]];
     }
     if (!value) {
         return;
@@ -791,7 +791,7 @@ typedef struct {
 } MovieFrameHeader;
 
 extern s16 D_80077728[];
-extern u8 D_80077758[];
+extern u8 g_CdMixParams[];
 s32 StGetNext(u32 **data, MovieFrameHeader **header);
 s32 CdMix(void *mix);
 s32 DecDCTvlc(void *data, void *dest);
@@ -813,7 +813,7 @@ s32 Movie_AcquireFrame(MovieBuffer *buf) {
         }
         if (header->frame >= D_80077728[sp_MovieId] - 3) {
             *(s16 *)((u8 *)sp_CurThread + 0x48) = 3;
-            CdMix(D_80077758);
+            CdMix(g_CdMixParams);
         }
         if (sp_MovieId == 21 && !*((u8 *)sp_CurThread + 0x68) && header->frame >= 15) {
             Seq_ReplacePrimary(0);

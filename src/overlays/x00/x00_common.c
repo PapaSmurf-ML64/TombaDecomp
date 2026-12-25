@@ -445,7 +445,7 @@ void common_SetHudAnimIfChanged(Obj *o, s32 id) {
 }
 
 extern u8 D_80011440[];
-extern u8 D_80010C48[];
+extern u8 g_PlayerIdleWindAnim[];
 
 /* Probably: pick idle animation; a windy variant in stage 3 when g_WindVelX != 0. */
 void common_SelectIdleAnim(Obj *o) {
@@ -453,7 +453,7 @@ void common_SelectIdleAnim(Obj *o) {
         o->anim = D_80011440;
         Anim_ReloadCountdown(o);
     } else {
-        o->anim = D_80010C48;
+        o->anim = g_PlayerIdleWindAnim;
         Anim_Step(o, 3);
     }
     o->rot = 0;
@@ -498,7 +498,7 @@ void common_TiltFrameRestoreIdle(Obj *o) {
                     o->anim = D_80011440;
                     Anim_ReloadCountdown(o);
                 } else {
-                    o->anim = D_80010C48;
+                    o->anim = g_PlayerIdleWindAnim;
                     Anim_Step(o, 3);
                 }
                 o->rot = 0;
@@ -512,7 +512,7 @@ void common_TiltFrameRestoreIdle(Obj *o) {
                     o->anim = D_80011440;
                     Anim_ReloadCountdown(o);
                 } else {
-                    o->anim = D_80010C48;
+                    o->anim = g_PlayerIdleWindAnim;
                     Anim_Step(o, 3);
                 }
                 o->rot = 0;
@@ -2693,7 +2693,7 @@ void common_PlayerWindDriftUpdate(Obj *o) {
             *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
         }
     } else {
-        o->anim = D_80010C48;
+        o->anim = g_PlayerIdleWindAnim;
         Anim_Step(o, 3);
     }
     Anim_Tick(o);
@@ -8255,7 +8255,7 @@ void common_PlayerDamageKnockback(Obj *o) {
         o->unkA4 = 0;
         o->hitFlag = 0;
         o->velY = 0;
-        o->moveTable = D_80077244;
+        o->moveTable = g_MoveTableBounceG;
 #ifdef VERSION_JP
         h = g_PlayerWork;
         *(u16 *)(h + 0x2C) = 57;
@@ -14194,7 +14194,7 @@ void common_SlideDescentUpdate(Obj *o) {
                     o->dirFlags = 1;
                 if (*pad & JP_PAD(32))
                     o->dirFlags = 0;
-                o->anim = D_80010C48;
+                o->anim = g_PlayerIdleWindAnim;
                 Anim_Step(o, 3);
                 o->substate = 2;
                 o->substate2 = 3;
@@ -14686,14 +14686,14 @@ void common_StepSidewaysAnim44(Obj *o) {
     }
 }
 
-extern u8 D_80010F94[];
+extern u8 g_PlayerDepthJumpAnim[];
 
-/* Probably: play sound 0x1C, start animation D_80010F94, set z from 0xF6, sub-state 3. */
+/* Probably: play sound 0x1C, start animation g_PlayerDepthJumpAnim, set z from 0xF6, sub-state 3. */
 #ifndef VERSION_JP
 void common_StartAnimF94SetZ(Obj *o) {
     Sound_Play2(0x1C, 0x7F);
     o->unkA3 = 1;
-    o->anim = D_80010F94;
+    o->anim = g_PlayerDepthJumpAnim;
     Anim_Step(o, 2);
     o->xRef2->h.i = OBJ_UNK_F6(o);
     o->rot = common_slopeRotTable[o->slopeAngle];
@@ -14822,7 +14822,7 @@ void common_JumpAdjacentDepthPlane(Obj *o) {
             Sound_Play2(28, 127);
             o->unkA3 = 1;
             o->depth = -8;
-            o->anim = D_80010F94;
+            o->anim = g_PlayerDepthJumpAnim;
             Anim_Step(o, 2);
             o->xRef2->h.i = OBJ_UNK_F6(o);
             o->rot = common_slopeRotTable[o->slopeAngle];
@@ -14831,7 +14831,7 @@ void common_JumpAdjacentDepthPlane(Obj *o) {
         } else if (Coll_ProbeGroundThreePoints(o, 0, 0)) {
             Sound_Play2(28, 127);
             o->unkA3 = 1;
-            o->anim = D_80010F94;
+            o->anim = g_PlayerDepthJumpAnim;
             o->actionId = 0;
             Anim_Step(o, 2);
             o->xRef2->h.i = OBJ_UNK_F6(o);
@@ -14843,7 +14843,7 @@ void common_JumpAdjacentDepthPlane(Obj *o) {
             o->depth = -8;
             Sound_Play2(28, 127);
             o->unkA3 = 1;
-            o->anim = D_80010F94;
+            o->anim = g_PlayerDepthJumpAnim;
             Anim_Step(o, 2);
             o->xRef2->h.i = OBJ_UNK_F6(o);
             o->rot = common_slopeRotTable[o->slopeAngle];
@@ -14852,7 +14852,7 @@ void common_JumpAdjacentDepthPlane(Obj *o) {
         } else if (Coll_ProbeGroundThreePoints(o, 0, 0)) {
             Sound_Play2(28, 127);
             o->unkA3 = 1;
-            o->anim = D_80010F94;
+            o->anim = g_PlayerDepthJumpAnim;
             Anim_Step(o, 2);
             o->xRef2->h.i = OBJ_UNK_F6(o);
             o->rot = common_slopeRotTable[o->slopeAngle];
@@ -14948,7 +14948,7 @@ void common_LaunchToTargetDepth(Obj *o) {
             Sound_Play2(28, 127);
             o->depth = -8;
             o->unkA3 = 0;
-            o->anim = D_80010F94;
+            o->anim = g_PlayerDepthJumpAnim;
             Anim_Step(o, 2);
             o->xRef2->h.i = OBJ_UNK_F6(o);
             o->rot = common_slopeRotTable[o->slopeAngle];
@@ -14956,7 +14956,7 @@ void common_LaunchToTargetDepth(Obj *o) {
         } else if (Coll_ProbeGroundThreePoints(o, 0, 0)) {
             Sound_Play2(28, 127);
             o->unkA3 = 0;
-            o->anim = D_80010F94;
+            o->anim = g_PlayerDepthJumpAnim;
             Anim_Step(o, 2);
             o->xRef2->h.i = OBJ_UNK_F6(o);
             o->rot = common_slopeRotTable[o->slopeAngle];
@@ -14990,7 +14990,7 @@ void common_LaunchToTargetDepth(Obj *o) {
         if (o->hitFlag == 1 || Coll_ProbeGroundThreePoints(o, 0, 0)) {
             Sound_Play2(28, 127);
             o->unkA3 = 1;
-            o->anim = D_80010F94;
+            o->anim = g_PlayerDepthJumpAnim;
             Anim_Step(o, 2);
             o->xRef2->h.i = OBJ_UNK_F6(o);
             o->rot = common_slopeRotTable[o->slopeAngle];
@@ -15488,7 +15488,7 @@ void common_DescendToSavedHeight(Obj *o) {
         o->inView = 1;
         o->timer2 = 0;
         common_HandControlAndClear(o);
-        o->anim = D_80010C48;
+        o->anim = g_PlayerIdleWindAnim;
         Anim_Step(o, 3);
         g_EventLocked = 1;
         g_InputLocked = 1;
@@ -16142,14 +16142,14 @@ s16 common_TryStartButtonAction(Obj *o) {
     return r;
 }
 
-extern u8 D_80010F0C[];
+extern u8 g_PlayerSlideAnim[];
 
-/* Probably: start animation D_80010F0C, flag HUD, play sound 0x1E, set HUD x speed from g_LinkedObj 0x6E by facing. */
+/* Probably: start animation g_PlayerSlideAnim, flag HUD, play sound 0x1E, set HUD x speed from g_LinkedObj 0x6E by facing. */
 void common_StartAnimF0CSfx1E(Obj *o) {
     s32 v;
     u8 *h;
 #ifndef VERSION_JP
-    o->anim = D_80010F0C;
+    o->anim = g_PlayerSlideAnim;
     Anim_Step(o, 0);
 #endif
     g_PlayerWork[4] = 1;
@@ -16276,7 +16276,7 @@ void common_SwingHeldObj12Frames(Obj *o) {
         direction = (o->dirFlags & 1) ? sp_PadPressed & JP_PAD(128) : sp_PadPressed & JP_PAD(32);
         if (direction) {
 #ifndef VERSION_JP
-            o->anim = D_80010F0C;
+            o->anim = g_PlayerSlideAnim;
             Anim_Step(o, 0);
 #endif
             g_PlayerWork[4] = 1;

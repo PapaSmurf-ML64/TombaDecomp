@@ -259,7 +259,7 @@ void Obj_SpawnWithVelocity(mode, type, param, p, vx, vy)
     o->variant = a;
     o->type = mode;
     o->subtype = id;
-    o->depth = g_ItemDescs[D_8007E61C[type]][3];
+    o->depth = g_ItemDescs[g_ItemDescIds[type]][3];
     o->dirFlags = 0;
     o->xRef->w = (u32)src[1] << 16;
     o->y.w = (u32)src[3] << 16;
@@ -336,7 +336,7 @@ void Obj_SpawnWithVelocity(mode, type, param, p, vx, vy)
             coord = (s32 *)g_PlayerXRef;
             a = *coord;
             o->originX = a;
-            a = D_800A53AC;
+            a = g_PlayerY32;
             o->originY = a;
             coord = (s32 *)g_PlayerZRef;
             a = *coord;
@@ -363,7 +363,7 @@ void Obj_SpawnWithVelocity(mode, type, param, p, vx, vy)
             coord = (s32 *)g_PlayerXRef;
             a = *coord;
             o->originZ = a;
-            a = D_800A53AC;
+            a = g_PlayerY32;
             o->originY = a;
             coord = (s32 *)g_PlayerZRef;
             a = *coord;
@@ -490,7 +490,7 @@ void Obj_SpawnClass4Kind9(u8 *src, s16 *pos, s16 a2, s16 a3, u8 *parent) {
         o[2] = OBJ_ITEM_BOUNCE_CALLBACK;
         o[3] = src[1];
         o[0xC] = src[2];
-        o[0xF] = g_ItemDescs[D_8007E61C[src[1]]][3];
+        o[0xF] = g_ItemDescs[g_ItemDescIds[src[1]]][3];
         S16(o, 0x2E) = 0;
         *(s32 *)PTR(o, 0x40) = pos[1] << 16;
         *(s32 *)(o + 0x14) = pos[3] << 16;
@@ -578,7 +578,7 @@ void Obj_SpawnFromParentWithPos(parent, type, param, pos, a4, a5) u8 *parent; s1
         o[2] = OBJ_ITEM_CHEST_DROP;
         o[3] = type;
         o[0xC] = param | 0x80;
-        o[0xF] = g_ItemDescs[D_8007E61C[type]][3];
+        o[0xF] = g_ItemDescs[g_ItemDescIds[type]][3];
         S16(o, 0x2E) = 0;
         *(s32 *)PTR(o, 0x40) = pos[1] << 16;
         *(s32 *)(o + 0x14) = pos[3] << 16;
@@ -1099,7 +1099,7 @@ s16 Coll_ProbeGroundThreePoints(Obj *obj, s32 yOffset, s32 keepY) {
 
 extern s16 sp_GroundTopY;
 extern s16 D_8009B0D0, D_8009B0D4, D_8009B0D8, D_8009B0DC;
-extern s16 D_8009B0E0, D_8009B0E8, D_8009B0EC, D_8009B0F0;
+extern s16 g_CollRecordSpan, D_8009B0E8, g_CollRecordFlags, D_8009B0F0;
 extern s16 D_8009B0F4, D_8009B0F8;
 extern u16 D_8009B0E4;
 
@@ -1136,11 +1136,11 @@ s16 Coll_SnapToGround(p, x, probe)
                 continue;
             }
             D_8009B0DC = *sp_CollRecords++;
-            D_8009B0E0 = *sp_CollRecords++;
-            D_8009B0EC = *sp_CollRecords++;
+            g_CollRecordSpan = *sp_CollRecords++;
+            g_CollRecordFlags = *sp_CollRecords++;
             if (seen) {
-                if (D_8009B0E0 > 0) {
-                    if (y > D_8009B0DC + D_8009B0E0 + 32) {
+                if (g_CollRecordSpan > 0) {
+                    if (y > D_8009B0DC + g_CollRecordSpan + 32) {
                         return 0;
                     }
                 } else if (y > D_8009B0DC + 32) {
@@ -1149,28 +1149,28 @@ s16 Coll_SnapToGround(p, x, probe)
             }
             seen++;
             top = D_8009B0DC;
-            if (!D_8009B0E0) {
+            if (!g_CollRecordSpan) {
                 D_8009B0D0 = top;
             } else {
-                D_8009B0F4 = D_8009B0EC & 15;
-                D_8009B0F8 = (D_8009B0EC >> 4) & 15;
+                D_8009B0F4 = g_CollRecordFlags & 15;
+                D_8009B0F8 = (g_CollRecordFlags >> 4) & 15;
                 if (!D_8009B0F8) {
-                    if (D_8009B0E0 > 0) {
+                    if (g_CollRecordSpan > 0) {
                         D_8009B0D0 = top;
                     } else {
-                        D_8009B0D0 = top + D_8009B0E0;
+                        D_8009B0D0 = top + g_CollRecordSpan;
                     }
                 } else {
                     D_8009B0E8 = x & 7;
-                    D_8009B0D0 = top + D_8009B0E0 * (D_8009B0E8 - D_8009B0F4) / D_8009B0F8;
+                    D_8009B0D0 = top + g_CollRecordSpan * (D_8009B0E8 - D_8009B0F4) / D_8009B0F8;
                 }
             }
             surface = D_8009B0D0;
             delta = surface - y;
             D_8009B0D4 = delta;
-            D_8009B0F0 = D_8009B0EC >> 8;
+            D_8009B0F0 = g_CollRecordFlags >> 8;
             if (D_8009B0F0 == 1) {
-                margin = D_8009B0EC & 15;
+                margin = g_CollRecordFlags & 15;
                 D_8009B0F4 = margin;
                 margin = (x & 7) - margin + 16;
                 D_8009B0E8 = x & 7;
@@ -1178,8 +1178,8 @@ s16 Coll_SnapToGround(p, x, probe)
                     continue;
                 }
             } else if (D_8009B0F0 == 2) {
-                margin = D_8009B0EC & 15;
-                D_8009B0F8 = (D_8009B0EC >> 4) & 15;
+                margin = g_CollRecordFlags & 15;
+                D_8009B0F8 = (g_CollRecordFlags >> 4) & 15;
                 D_8009B0F4 = margin;
                 margin = margin + D_8009B0F8 - (x & 7) + 16;
                 D_8009B0E8 = x & 7;
@@ -1192,7 +1192,7 @@ s16 Coll_SnapToGround(p, x, probe)
 accept:
             obj->y.h.i += delta;
             obj->y.h.frac = 0;
-            sp_GroundSlope = D_8009B0E0;
+            sp_GroundSlope = g_CollRecordSpan;
             sp_GroundTopY = D_8009B0DC;
             sp_GroundAttr = D_8009B0E4;
             sp_GroundSurface = (D_8009B0E4 & 0xE00) >> 9;

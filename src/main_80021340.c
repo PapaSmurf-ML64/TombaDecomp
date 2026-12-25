@@ -8,8 +8,8 @@ extern u8 g_EvilPigsDefeated[];
 #endif
 #include "script.h"
 
-extern s32 D_8007912C[];
-extern u8 D_80077FA8;
+extern s32 g_SoundSubBankTable[];
+extern u8 g_SoundInitialized;
 s32 Seq_StartStage(s16);
 extern s32 Sound_QueueCommand(s32, s32);
 s32 Loader_PublishEntries(s32);
@@ -18,9 +18,9 @@ extern void func_8006E048(void);
 extern void SsEnd(void);
 extern void SpuSetKey(s32, s32);
 extern void SsSeqSetVol(s16, s16, s16);
-extern u8 D_8007775C[];
+extern u8 g_MovieCdIndex[];
 extern s16 sp_SoundPitch[];
-extern s16 D_80078F80[];
+extern s16 g_MovieFileIndices[];
 #ifdef VERSION_JP
 typedef struct {
     u8 pos[4];
@@ -43,17 +43,17 @@ extern Frame8 *g_SfxBankTable[];
 typedef struct { s32 a, b; } IntPair;
 extern IntPair g_LoaderRing[];
 extern s32 sp_LoaderAllocPtr, sp_SoundLoadEnd, sp_RandSeed;
-extern s32 D_80078EB0[];
-extern u16 D_800A2818, D_8009C9F8;
+extern s32 g_SoundLoadTable[];
+extern u16 g_SfxPitchOverride, g_SfxVolOverride;
 /* Keep the transition flag and mode stores ordered. */
-extern volatile u8 D_800A3941;
+extern volatile u8 g_CardMenuBusy;
 extern volatile u16 g_CardMenuCmd, g_CardMenuArg2;
 extern u16 g_CardMenuArg1;
 extern u16 sp_SavedThreadMode, sp_SavedThreadStep;
 extern u8 g_SpuKeyStatus[];
-extern s16 g_SfxVoiceQueue[], D_8009BC48[];
+extern s16 g_SfxVoiceQueue[], g_SfxQueuePriority[];
 extern s16 g_SfxVoicePriority[];
-extern u8 g_PrimBuffers[], D_800C3188[], D_800D3188[], D_800D5188[];
+extern u8 g_PrimBuffers[], g_MovieInputBuf1[], g_MovieOutputBuf0[], g_MovieOutputBuf1[];
 
 extern u8 g_StageLoadedOnce, g_KeepBgmOnEntry;
 void Loader_QueueSound(s32);
@@ -497,13 +497,13 @@ s32 Loader_ReadCdSyncJp(void *dest, Resource *desc) {
 /* Load sound bank entry i. */
 void SoundBank_Load(s32 a, s32 i) {
 #ifdef VERSION_JP
-    Loader_PublishEntries(((s32 **)D_8007912C)[a][i]);
+    Loader_PublishEntries(((s32 **)g_SoundSubBankTable)[a][i]);
     sp_LoadReady = 0;
     if (D_801FD8E0 == 0) {
         Thread_Open(2, Loader_Thread);
     }
 #else
-    Loader_PublishEntries(D_8007912C[i]);
+    Loader_PublishEntries(g_SoundSubBankTable[i]);
 #endif
 }
 
@@ -543,7 +543,7 @@ void SoundBank_LoadHeader(s32 a, s32 b, s32 c)
         Loader_PublishEntries((s32)D_80079150[a]);
         sp_LoaderSlotAddrs[0] = sp_LoaderAllocPtr;
     }
-    Loader_PublishEntries(((s32 **)D_8007912C)[a][b]);
+    Loader_PublishEntries(((s32 **)g_SoundSubBankTable)[a][b]);
     sp_LoadReady = 0;
     sp_SoundSubBankEnd = sp_LoaderAllocPtr;
     if (D_801FD8E0 == 0) {
@@ -660,7 +660,7 @@ s32 Loader_PublishEntries(s32 address) {
             case 0x80: sp_AreaResTable[index] = dest; break;
             case 0x90: break;
             case 0xA0: break;
-            case 0xB0: D_8009C998[index] = (void *)dest; break;
+            case 0xB0: g_SeqDataAddrs[index] = (void *)dest; break;
             case 0xC0: (*(ScriptPointers *)&sp_ScriptHeader)[index] = (ScriptHeader *)dest; break;
             case 0xD0: sp_TextResTable[index] = dest; break;
             }
@@ -691,7 +691,7 @@ s32 Loader_PublishEntries(s32 address) {
                 case 0x80: sp_AreaResTable[index] = dest; break;
                 case 0x90: g_VabBodyAddrs[index] = dest; break;
                 case 0xA0: g_VabHeaderAddrs[index] = dest; break;
-                case 0xB0: D_8009C998[index] = (void *)dest; break;
+                case 0xB0: g_SeqDataAddrs[index] = (void *)dest; break;
                 case 0xC0: (*(ScriptPointers *)&sp_ScriptHeader)[index] = (ScriptHeader *)dest; break;
                 case 0xD0: sp_TextResTable[index] = dest; break;
                 }
@@ -730,7 +730,7 @@ extern s32 D_80099C44[];
 /* Clear any cached group, queue an entry and optionally start the loader. */
 void Loader_QueueEntry(s32 i, s32 start) {
 #ifdef VERSION_JP
-    Loader_PublishEntries(D_80078EB0[i]);
+    Loader_PublishEntries(g_SoundLoadTable[i]);
     sp_LoadReady = 0;
     if (D_801FD8E0 == 0) {
         Thread_Open(2, Loader_Thread);
@@ -758,6 +758,6 @@ void Loader_QueueEntry(s32 i, s32 start) {
 
 #ifndef VERSION_JP
 /* Queue sound data entry i and save the resulting destination cursor. */
-void Loader_QueueSound(s32 i) { Loader_PublishEntries(D_80078EB0[i]); sp_SoundLoadEnd = sp_LoaderAllocPtr; }
+void Loader_QueueSound(s32 i) { Loader_PublishEntries(g_SoundLoadTable[i]); sp_SoundLoadEnd = sp_LoaderAllocPtr; }
 #endif
 

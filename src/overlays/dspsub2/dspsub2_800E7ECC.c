@@ -18,7 +18,7 @@ s32 dspsub2_CardReadFile(char *, void *, s32, s32);
 s32 dspsub2_CardWriteFile(char *name, void *buf, s32 size, s32 blocks);
 
 typedef struct { u8 bytes[0x988]; } CardData;
-extern u8 D_800E1188[];
+extern u8 g_CardIoBuf[];
 void dspsub2_BuildSaveBlock(s32 slot);
 s32 dspsub2_VerifyChecksum(u8 *p, s32 n);
 
@@ -225,7 +225,7 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
         strncat(dspsub2_cardPathBuf, D_800E7468, 12);
         strncat(dspsub2_cardPathBuf, dspsub2_cardFileNameBuf, 8);
         if (dspsub2_CardPoll(card, menu->slot) == 0 &&
-            dspsub2_CardWriteFile(dspsub2_cardPathBuf, D_800E1188, 0xC00, 1) != 0) {
+            dspsub2_CardWriteFile(dspsub2_cardPathBuf, g_CardIoBuf, 0xC00, 1) != 0) {
             menu->message = 0;
             menu->prompt = 11;
         } else {
@@ -245,9 +245,9 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
         strncat(dspsub2_cardPathBuf, card->names[dspsub2_cardBlockIndices[0][menu->unk16]], 20);
         retries = 3;
         do {
-            if (dspsub2_CardReadFile(dspsub2_cardPathBuf, D_800E1188, 0, 0xC00) == 0 &&
-                (u8)dspsub2_VerifyChecksum(D_800E1188 + 0x200, 0xA00)) {
-                *(CardData *)&g_Stage = *(CardData *)(D_800E1188 + 0x200);
+            if (dspsub2_CardReadFile(dspsub2_cardPathBuf, g_CardIoBuf, 0, 0xC00) == 0 &&
+                (u8)dspsub2_VerifyChecksum(g_CardIoBuf + 0x200, 0xA00)) {
+                *(CardData *)&g_Stage = *(CardData *)(g_CardIoBuf + 0x200);
                 card->status = 0;
                 menu->prompt = 0;
                 menu->timer = 1;
@@ -516,7 +516,7 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
 #endif
         strncat(dspsub2_cardPathBuf, dspsub2_cardFileNameBuf, 8);
         if (!dspsub2_CardPoll(card, menu->slot)) {
-            if (dspsub2_CardWriteFile(dspsub2_cardPathBuf, D_800E1188, 0xC00, 1)) {
+            if (dspsub2_CardWriteFile(dspsub2_cardPathBuf, g_CardIoBuf, 0xC00, 1)) {
                 menu->message = 0;
                 menu->prompt = 11;
                 break;
@@ -544,9 +544,9 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
         strncat(dspsub2_cardPathBuf, card->names[CARD_SELECTION], 20);
         retries = 3;
         do {
-            if (!dspsub2_CardReadFile(dspsub2_cardPathBuf, D_800E1188, 0, 0xC00) &&
-                (u8)dspsub2_VerifyChecksum(D_800E1188 + 0x200, 0xA00)) {
-                *(CardData *)&g_Stage = *(CardData *)(D_800E1188 + 0x200);
+            if (!dspsub2_CardReadFile(dspsub2_cardPathBuf, g_CardIoBuf, 0, 0xC00) &&
+                (u8)dspsub2_VerifyChecksum(g_CardIoBuf + 0x200, 0xA00)) {
+                *(CardData *)&g_Stage = *(CardData *)(g_CardIoBuf + 0x200);
                 {
                     u8 *state;
                     /* A single pass keeps the base of all three fields
@@ -1079,7 +1079,7 @@ u8 dspsub2_WriteChecksum(u8 *p, s32 n);
 void dspsub2_BuildSaveBlock(s32 slot) {
 #ifdef VERSION_JP
     /* Preserve the destination in s0 across both memset calls. */
-    register u8 *block asm("s0") = D_800E1188;
+    register u8 *block asm("s0") = g_CardIoBuf;
     u8 digits[5];
     u8 *digit, *base;
     s32 i;
@@ -1133,7 +1133,7 @@ void dspsub2_BuildSaveBlock(s32 slot) {
     dspsub2_WriteChecksum(D_800E1388, 0xA00);
 #else
     /* Preserve the destination in s0 across both memset calls. */
-    register u8 *block asm("s0") = D_800E1188;
+    register u8 *block asm("s0") = g_CardIoBuf;
     u8 digits[5];
     u8 *digit, *base;
     s32 i;
@@ -1157,7 +1157,7 @@ void dspsub2_BuildSaveBlock(s32 slot) {
     (*(struct { u8 x; } *)&D_8009C64E).x = g_ControlScheme;
     (*(struct { u8 x; } *)&g_SaveTextSpeed).x = g_TextSpeed;
     (*(struct { u8 x; } *)&g_SaveSoundMode).x = g_SoundMode;
-    (*(struct { u8 x; } *)&D_8009BCFA).x = D_8009C97A;
+    (*(struct { u8 x; } *)&D_8009BCFA).x = g_RumbleEnabled;
     *(CardTitle *)(block + 4) = *D_800F6538[sp_CardSlotIdx];
 #else
     g_AreaEntry = 0;
@@ -1169,7 +1169,7 @@ void dspsub2_BuildSaveBlock(s32 slot) {
     D_8009C64E = g_ControlScheme;
     g_SaveTextSpeed = g_TextSpeed;
     g_SaveSoundMode = g_SoundMode;
-    D_8009BCFA = D_8009C97A;
+    D_8009BCFA = g_RumbleEnabled;
     *(CardTitle *)(block + 4) = D_800E74F4;
 #endif
 

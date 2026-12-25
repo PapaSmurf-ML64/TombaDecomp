@@ -1,8 +1,8 @@
 #include "common.h"
 #include "script.h"
 
-extern s32 D_8007912C[];
-extern u8 D_80077FA8;
+extern s32 g_SoundSubBankTable[];
+extern u8 g_SoundInitialized;
 s32 Seq_StartStage(s16);
 extern s32 Sound_QueueCommand(s32, s32);
 s32 Loader_PublishEntries(s32);
@@ -11,8 +11,8 @@ extern void func_8006E048(void);
 extern void SsEnd(void);
 extern void SpuSetKey(s32, s32);
 extern void SsSeqSetVol(s16, s16, s16);
-extern u8 D_8007775C[];
-extern s16 D_80078F80[];
+extern u8 g_MovieCdIndex[];
+extern s16 g_MovieFileIndices[];
 extern u8 g_CdFileTable[][8];
 extern s32 SpuReserveReverbWorkArea(s32);
 extern s32 SpuSetReverbDepth(void *);
@@ -27,17 +27,17 @@ extern Frame8 *g_SfxBankTable[];
 typedef struct { s32 a, b; } IntPair;
 extern IntPair g_LoaderRing[];
 extern s32 sp_LoaderAllocPtr, sp_SoundLoadEnd, sp_RandSeed;
-extern s32 D_80078EB0[];
-extern u16 D_800A2818, D_8009C9F8;
+extern s32 g_SoundLoadTable[];
+extern u16 g_SfxPitchOverride, g_SfxVolOverride;
 /* Keep the transition flag and mode stores ordered. */
-extern volatile u8 D_800A3941;
+extern volatile u8 g_CardMenuBusy;
 extern volatile u16 g_CardMenuCmd, g_CardMenuArg2;
 extern u16 g_CardMenuArg1;
 extern u16 sp_SavedThreadMode, sp_SavedThreadStep;
 extern u8 g_SpuKeyStatus[];
-extern s16 g_SfxVoiceQueue[], D_8009BC48[];
+extern s16 g_SfxVoiceQueue[], g_SfxQueuePriority[];
 extern s16 g_SfxVoicePriority[];
-extern u8 g_PrimBuffers[], D_800C3188[], D_800D3188[], D_800D5188[];
+extern u8 g_PrimBuffers[], g_MovieInputBuf1[], g_MovieOutputBuf0[], g_MovieOutputBuf1[];
 
 extern u8 g_StageLoadedOnce, g_KeepBgmOnEntry;
 #ifdef VERSION_JP
@@ -1638,7 +1638,7 @@ clear:
     return changed;
 }
 
-extern u8 *D_80077084[];
+extern u8 *g_StageThreadModes[];
 void SoundBank_LoadAndWait(s32);
 s32 Audio_SelectStageMusic(s32);
 void SoundBank_LoadHeader(s32, s32, s32);
@@ -1648,7 +1648,7 @@ void Loader_Start(void);
 void Stage_PrepareLoad(s16 flags) {
 #ifdef VERSION_JP
     flags |= Stage_RemapArea() & 255;
-    sp_PendingThreadMode = D_80077084[g_Stage + g_StageOffset][g_Area];
+    sp_PendingThreadMode = g_StageThreadModes[g_Stage + g_StageOffset][g_Area];
     sp_PendingThreadStep = 0;
     g_LoadedStage = g_Stage;
     g_LoadedArea = g_Area;
@@ -1672,7 +1672,7 @@ void Stage_PrepareLoad(s16 flags) {
     stage = *cursor++;
     area = *cursor;
     /* Add the area first to keep the original operand order. */
-    mode = *(u8 *)((u32)area + (u32)D_80077084[stage + g_StageOffset]);
+    mode = *(u8 *)((u32)area + (u32)g_StageThreadModes[stage + g_StageOffset]);
     sp_PendingThreadMode = mode;
     sp_PendingThreadStep = 0;
     g_LoadedStage = stage;
@@ -1697,7 +1697,7 @@ void Stage_PrepareLoad(s16 flags) {
 
 /* Probably: look up a byte from the stage table and set it as the context sub-mode. */
 void Stage_SetSubModeFromTable(void) {
-    u8 *t = D_80077084[g_Stage + g_StageOffset];
+    u8 *t = g_StageThreadModes[g_Stage + g_StageOffset];
     t += g_Area;
     sp_CurThread->exitRequest = *t;
     sp_CurThread->step = 0;
@@ -1753,7 +1753,7 @@ void Stage_LoadDestination(void) {
         location->area = location->nextArea;
         location->entry = location->nextEntry;
         remapped = Stage_RemapArea() & 255;
-        sp_PendingThreadMode = D_80077084[g_Stage + g_StageOffset][g_Area];
+        sp_PendingThreadMode = g_StageThreadModes[g_Stage + g_StageOffset][g_Area];
         sp_PendingThreadStep = 0;
         g_LoadedStage = g_Stage;
         g_LoadedArea = g_Area;
@@ -1818,7 +1818,7 @@ void Stage_LoadDestination(void) {
         location->area = location->nextArea;
         location->entry = location->nextEntry;
         remapped = Stage_RemapArea() & 255;
-        sp_PendingThreadMode = D_80077084[g_Stage + g_StageOffset][g_Area];
+        sp_PendingThreadMode = g_StageThreadModes[g_Stage + g_StageOffset][g_Area];
         sp_PendingThreadStep = 0;
         g_LoadedStage = g_Stage;
         g_LoadedArea = g_Area;
@@ -2016,7 +2016,7 @@ void Task_SaveSubstatesAndTransition(s32 mode) {
     u16 previous_step = ctx->step;
 
     g_CardMenuState[0] = 0;
-    D_800A3941 = 0;
+    g_CardMenuBusy = 0;
     g_CardMenuCmd = mode;
     g_CardMenuArg2 = 0;
     ctx->exitRequest = 3;
@@ -2303,7 +2303,7 @@ void Pause_MenuUpdate(void) {
                         savedStep = ctx->step;
                         g_CardMenuCmd = 5;
                         g_CardMenuState[0] = 0;
-                        D_800A3941 = 0;
+                        g_CardMenuBusy = 0;
                         g_CardMenuArg2 = 0;
                         ctx->exitRequest = 3;
                         ctx->step = 0;

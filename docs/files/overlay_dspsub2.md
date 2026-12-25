@@ -8,8 +8,8 @@ the drawing routines in `dspsub2_display.c`. The menu data at `D_800E74F4`
 remains separate. Run `python3 tools/sync_overlay_src.py dspsub2` to refresh.
 
 ## Structures
-- Card event handles: software D_8009E45C..D_8009E468, hardware
-  D_8009E474..D_8009E480 (4 each: done / error / timeout / new card).
+- Card event handles: software g_CardHwEvEnd..g_CardHwEvNew, hardware
+  g_CardSwEvEnd..g_CardSwEvNew (4 each: done / error / timeout / new card).
 - `DspText` at 0x800F5D48: text draw request {x, y, kind, clut, ..., data
   (+0x10), font (+0x14)} consumed by dspsub2_DrawString; message tables
   D_800F5C10[table][idx].

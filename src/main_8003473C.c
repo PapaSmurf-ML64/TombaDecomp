@@ -11,7 +11,7 @@ extern void Thrown_Update(u8 *);
 extern void Thrown_StartAtPlayer(u8 *, s32);
 extern u8 g_PlayerWallFlags;
 extern void PoolEC_Free(u8 *);
-extern s8 D_800A547B;
+extern s8 g_PlayerActiveWeapons;
 extern u8 D_800A545F;
 extern u8 *g_CurrentEffect;
 
@@ -250,8 +250,8 @@ void Thrown_InitWindowAbovePlayer(u8 *o) {
 }
 
 extern void common_SpawnStage1Effect0C(s32, s32, s32, s32);
-extern u16 D_8007D60C[];
-extern s16 D_8007D5E4[], D_8007D5E6[], D_8007D608[], g_ThrowAngleTable[];
+extern u16 g_ThrowStartAngles[];
+extern s16 D_8007D5E4[], D_8007D5E6[], g_ThrowBubbleAngles[], g_ThrowAngleTable[];
 extern u8 D_800A543C;
 extern Obj *g_LinkedObj;
 /* Signature inferred from the call at launch. The overlay handler is still a stub. */
@@ -395,7 +395,7 @@ void Thrown_Swing(u8 *raw) {
             start[7] = *(volatile u16 *)&obj->dirFlags;
         }
         index = (obj->dirFlags << 1) + obj->dirFlags;
-        result = D_8007D60C[index];
+        result = g_ThrowStartAngles[index];
         obj->drawMode = 0;
         obj->active = 2;
         {
@@ -536,7 +536,7 @@ void Thrown_Swing(u8 *raw) {
             break;
         }
         index = (obj->dirFlags << 1) + obj->dirFlags;
-        THROW_ANGLE(obj) = D_8007D60C[index];
+        THROW_ANGLE(obj) = g_ThrowStartAngles[index];
         obj->velX2 = obj->xRef->h.i + Math_CosScale((THROW_ANGLE(obj) + 128) & 0xFF, 24);
         obj->velY2 = obj->y.h.i + Math_SinScale((THROW_ANGLE(obj) + 128) & 0xFF, 24);
         {
@@ -639,7 +639,7 @@ void Thrown_Swing(u8 *raw) {
             break;
         }
         index = (obj->dirFlags << 1) + obj->dirFlags;
-        THROW_ANGLE(obj) = D_8007D60C[index] + 128;
+        THROW_ANGLE(obj) = g_ThrowStartAngles[index] + 128;
         if (obj->dirFlags & 1) {
             s16 base;
             u16 facing = *(volatile u16 *)&obj->unkAA;
@@ -767,7 +767,7 @@ void Thrown_Swing(u8 *raw) {
                 value = flags << 1;
                 index = flags + value;
             }
-            g_BubbleAngle = D_8007D608[index];
+            g_BubbleAngle = g_ThrowBubbleAngles[index];
             do {
                 THROW_ANGLE(obj) += g_ThrowAngleTable[index];
             } while (0);
@@ -826,7 +826,7 @@ void Thrown_Swing(u8 *raw) {
                 value = flags << 1;
                 index = flags + value;
             }
-            g_BubbleAngle = D_8007D608[index];
+            g_BubbleAngle = g_ThrowBubbleAngles[index];
             do {
                 THROW_ANGLE(obj) += g_ThrowAngleTable[index];
             } while (0);
@@ -859,7 +859,7 @@ void Thrown_Swing(u8 *raw) {
         D_800A543D = 0;
         g_PlayerSubstate = 14;
         g_PlayerSubstate2 = 0;
-        D_800A539F = 0;
+        g_PlayerSubstate3 = 0;
         *(u16 *)(state + 0x2C) = 13;
         if (*(u16 *)(state + 0x2E) != 13) {
             common_SetAnimFromStatus(obj);
@@ -945,8 +945,8 @@ void Thrown_UpdateSwingObj(u8 *o) {
     case 2:
         g_CurrentEffect[0xC] = 0;
         *g_PlayerWork = 0;
-        if (--D_800A547B < 0) {
-            D_800A547B = 0;
+        if (--g_PlayerActiveWeapons < 0) {
+            g_PlayerActiveWeapons = 0;
         }
         o[4] = 3;
         break;
@@ -1141,7 +1141,7 @@ s32 Thrown_Flight(Obj *obj) {
         u16 angle;
         u8 *state;
         index = (flags << 1) + flags;
-        angle = D_8007D60C[index];
+        angle = g_ThrowStartAngles[index];
         state = g_PlayerWork;
         *(u16 *)&obj->unkAA = angle;
         g_PlayerWallFlags = 0;
@@ -1179,7 +1179,7 @@ void Thrown_SelectPhaseByTargetY(Obj *obj) {
     index = flags + (flags << 1);
     Player_SelectAnimTable(obj);
     Anim_Step(&g_Player, 0);
-    *(u16 *)&obj->actionId = D_8007D60C[index];
+    *(u16 *)&obj->actionId = g_ThrowStartAngles[index];
     switch (obj->dirFlags & 7) {
     case 0:
     case 2:
@@ -1390,7 +1390,7 @@ void Thrown_Update(u8 *raw) {
             start[7] = *(volatile u16 *)&obj->dirFlags;
         }
         index = (obj->dirFlags << 1) + obj->dirFlags;
-        result = D_8007D60C[index];
+        result = g_ThrowStartAngles[index];
         obj->active = 2;
         {
             u8 *target = g_PlayerWork;
@@ -1760,7 +1760,7 @@ void Thrown_Update(u8 *raw) {
                 value = flags << 1;
                 index = flags + value;
             }
-            g_BubbleAngle = D_8007D608[index];
+            g_BubbleAngle = g_ThrowBubbleAngles[index];
             do {
                 THROW_ANGLE(obj) += g_ThrowAngleTable[index];
             } while (0);
@@ -1827,7 +1827,7 @@ void Thrown_Update(u8 *raw) {
                 value = flags << 1;
                 index = flags + value;
             }
-            g_BubbleAngle = D_8007D608[index];
+            g_BubbleAngle = g_ThrowBubbleAngles[index];
             do {
                 THROW_ANGLE(obj) += g_ThrowAngleTable[index];
             } while (0);
@@ -1878,7 +1878,7 @@ void Thrown_RunUpdateModes(u8 *obj) {
 
 /* Object update for another script-driven character: init (Thrown_InitStateFromC61A
    inlined), run (anim + Thrown_RunUpdateModes inlined), on D_800A545F decrement
-   D_800A547B and free. */
+   g_PlayerActiveWeapons and free. */
 void Thrown_UpdateAndTeardown(u8 *o) {
     if (D_800A545F != 0) {
         o[4] = 2;
@@ -1906,8 +1906,8 @@ void Thrown_UpdateAndTeardown(u8 *o) {
         }
         break;
     case 2:
-        if (--D_800A547B < 0) {
-            D_800A547B = 0;
+        if (--g_PlayerActiveWeapons < 0) {
+            g_PlayerActiveWeapons = 0;
         }
         o[4] = 3;
         break;
@@ -2136,7 +2136,7 @@ void Thrown_SwingCharge(u8 *raw) {
             start[7] = *(volatile u16 *)&obj->dirFlags;
         }
         index = (obj->dirFlags << 1) + obj->dirFlags;
-        result = D_8007D60C[index];
+        result = g_ThrowStartAngles[index];
         obj->active = 2;
         obj->drawMode = 0;
         {
@@ -2285,7 +2285,7 @@ void Thrown_SwingCharge(u8 *raw) {
             break;
         }
         index = (obj->dirFlags << 1) + obj->dirFlags;
-        THROW_ANGLE(obj) = D_8007D60C[index];
+        THROW_ANGLE(obj) = g_ThrowStartAngles[index];
         obj->velX2 = obj->xRef->h.i + Math_CosScale((THROW_ANGLE(obj) + 128) & 0xFF, 24);
         obj->velY2 = obj->y.h.i + Math_SinScale((THROW_ANGLE(obj) + 128) & 0xFF, 24);
         {
@@ -2391,7 +2391,7 @@ void Thrown_SwingCharge(u8 *raw) {
             obj->child->active = g_PlayerWork[6];
         }
         index = (obj->dirFlags << 1) + obj->dirFlags;
-        THROW_ANGLE(obj) = D_8007D60C[index] + 128;
+        THROW_ANGLE(obj) = g_ThrowStartAngles[index] + 128;
         if (obj->dirFlags & 1) {
             s16 base;
             u16 facing = *(volatile u16 *)&obj->unkAA;
@@ -2459,7 +2459,7 @@ void Thrown_SwingCharge(u8 *raw) {
                 value = flags << 1;
                 index = flags + value;
             }
-            g_BubbleAngle = D_8007D608[index];
+            g_BubbleAngle = g_ThrowBubbleAngles[index];
             do {
                 THROW_ANGLE(obj) += g_ThrowAngleTable[index];
             } while (0);
@@ -2525,7 +2525,7 @@ void Thrown_SwingCharge(u8 *raw) {
                 value = flags << 1;
                 index = flags + value;
             }
-            g_BubbleAngle = D_8007D608[index];
+            g_BubbleAngle = g_ThrowBubbleAngles[index];
             do {
                 THROW_ANGLE(obj) += g_ThrowAngleTable[index];
             } while (0);
@@ -2566,7 +2566,7 @@ void Thrown_SwingCharge(u8 *raw) {
         D_800A543D = 0;
         g_PlayerSubstate = 14;
         g_PlayerSubstate2 = 0;
-        D_800A539F = 0;
+        g_PlayerSubstate3 = 0;
         *(u16 *)(state + 0x2C) = 13;
         if (*(u16 *)(state + 0x2E) != 13) {
             common_SetAnimFromStatus(obj);
@@ -2790,7 +2790,7 @@ extern void Thrown_InitWindowAbovePlayer2(u8 *);
 
 /* Object update: init (Thrown_InitWindowAbovePlayer2), run (anim + Thrown_UpdateRotAndPlatform); when
    D_800A545F is set go to state 2, which clears two linked entries and
-   decrements counter D_800A547B (floored at 0) before freeing in state 3. */
+   decrements counter g_PlayerActiveWeapons (floored at 0) before freeing in state 3. */
 void Thrown_UpdateSwingChargeObj(u8 *o) {
     if (D_800A545F != 0) {
         o[4] = 2;
@@ -2830,8 +2830,8 @@ void Thrown_UpdateSwingChargeObj(u8 *o) {
     case 2:
         g_CurrentEffect[0xC] = 0;
         *g_PlayerWork = 0;
-        if (--D_800A547B < 0) {
-            D_800A547B = 0;
+        if (--g_PlayerActiveWeapons < 0) {
+            g_PlayerActiveWeapons = 0;
         }
         o[4] = 3;
         break;

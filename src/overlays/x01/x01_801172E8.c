@@ -177,7 +177,7 @@ void x01_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     }
     digit = (ScoreDigit *)&g_ScorePopupPool[o->display.slot] + 6;
     g_Pool214Stack[0] = g_HudDigitAnims;
-    D_800AFF10 = D_800123F8;
+    g_HudGaugeSpritePtr = g_HudGaugeSprites;
     digit->active = 1;
     digit->delay = (count << 2) | 1;
     digit->x = count * 400;

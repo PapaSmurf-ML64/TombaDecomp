@@ -1,8 +1,8 @@
 #include "common.h"
-extern u8 ***D_8007F0C8[];
+extern u8 ***g_StageSpawnTables[];
 void Obj_AllocPlaced(u8 *, s32);
 extern u8 **D_8007F6A4[];
-extern u8 D_800A55C8[];
+extern u8 g_ObjPool10[];
 extern void (*D_8007F6F4[])(u8 *);
 
 void Stage_RespawnPlacedObjects2(void);
@@ -1237,9 +1237,9 @@ void Stage_SpawnAreaObjects(void) {
     }
 }
 
-/* Runs the update handler D_8007F6F4[type] for each active entry of D_800A55C8 (10 entries of 0x3C bytes), index kept in scratchpad sp_LoopIdx. */
+/* Runs the update handler D_8007F6F4[type] for each active entry of g_ObjPool10 (10 entries of 0x3C bytes), index kept in scratchpad sp_LoopIdx. */
 void ObjPool10_RunHandlers(void) {
-    u8 *p = D_800A55C8;
+    u8 *p = g_ObjPool10;
     void (**tbl)(u8 *) = D_8007F6F4;
     for (sp_LoopIdx = 0; sp_LoopIdx < 0xA; sp_LoopIdx++, p += 0x3C) {
         if (p[0]) {
@@ -1385,9 +1385,9 @@ void Pool_CullByDepth(u8 *source) {
     }
 }
 
-/* Probably (re)spawns the stage's placed objects: first the area list D_8007F0C8[stage][area & 7] unconditionally, then the shared list (index g_StageAreaCounts[stage], max 15) for entries whose area byte matches (or is ~area) and whose flag (+0xF >> 2) is not yet set. */
+/* Probably (re)spawns the stage's placed objects: first the area list g_StageSpawnTables[stage][area & 7] unconditionally, then the shared list (index g_StageAreaCounts[stage], max 15) for entries whose area byte matches (or is ~area) and whose flag (+0xF >> 2) is not yet set. */
 void Stage_RespawnPlacedObjects(u8 *unused) {
-    u8 ***t = D_8007F0C8[g_Stage];
+    u8 ***t = g_StageSpawnTables[g_Stage];
     u8 *p;
     s16 k;
     s32 f;
@@ -1413,7 +1413,7 @@ extern u8 D_8009BCE9;
 /* Spawn flagged objects from the previous area and the stage's shared list. */
 void Stage_SpawnPrevAndSharedObjects(Obj *obj) {
     if (D_8009BCE9 == 1 && (s8)obj->depthLayer > 0) {
-        u8 ***entries = D_8007F0C8[g_Stage];
+        u8 ***entries = g_StageSpawnTables[g_Stage];
         u8 *entry;
         s16 shared;
         s32 flag;
@@ -1440,7 +1440,7 @@ void Stage_SpawnPrevAndSharedObjects(Obj *obj) {
 void Stage_SpawnCurrentAreaObjects(u8 *obj) {
     u16 stage = g_Stage;
     u16 area = g_Area;
-    u8 ***entries = D_8007F0C8[stage];
+    u8 ***entries = g_StageSpawnTables[stage];
     u8 *entry;
     s16 shared;
     s16 flag;
@@ -1463,7 +1463,7 @@ void Stage_SpawnCurrentAreaObjects(u8 *obj) {
     if ((s8)obj[0xE] > 0) {
         stage = g_Stage;
         area = g_Area;
-        entries = D_8007F0C8[stage];
+        entries = g_StageSpawnTables[stage];
         for (entry = *entries[(area - 1) & 7]; entry[2] < 0xFF; entry += 0x10) {
             if ((s8)entry[0] < 0) {
                 Obj_AllocPlaced(entry, -1);
@@ -1730,7 +1730,7 @@ void Area_InitOnce(u8 *obj) {
 
 /* Identical copy of Stage_RespawnPlacedObjects. */
 void Stage_RespawnPlacedObjects2(void) {
-    u8 ***t = D_8007F0C8[g_Stage];
+    u8 ***t = g_StageSpawnTables[g_Stage];
     u8 *p;
     s16 k;
     s32 f;

@@ -116,7 +116,7 @@ void x06_SpawnClockDigitList(s16 index, s16 x, s16 y);
 
 /* Track the camera, spawn a group and update the task after a delay. */
 void x06_TrackCamSpawnGroupUpdate(Obj *obj) {
-    Obj *target = D_8009BCB4;
+    Obj *target = g_StageTaskObj;
 
     switch (obj->substate) {
     case 0:
@@ -486,7 +486,7 @@ void x06_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     }
     digit = (ScoreDigit *)&g_ScorePopupPool[o->display.slot] + 6;
     g_Pool214Stack[0] = g_HudDigitAnims;
-    D_800AFF10 = D_800123F8;
+    g_HudGaugeSpritePtr = g_HudGaugeSprites;
     digit->active = 1;
     digit->delay = (count << 2) | 1;
     digit->x = count * 400;

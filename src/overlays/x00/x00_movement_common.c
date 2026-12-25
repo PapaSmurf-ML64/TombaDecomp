@@ -5,7 +5,7 @@ extern u8 g_MoveTableBounceA[];
 extern void **common_sharedEffectAnims[];
 extern void **common_stageEffectAnims[];
 
-extern u8 D_8009C980;
+extern u8 g_PadAnalogFlag;
 extern s16 common_moveSpeedMin[][58], common_moveSpeedMax[][58], common_moveSpeedCap[][58], common_moveSpeedBounds[][58];
 extern u16 D_80114868[][58], D_8011486A[][58], D_8011486C[][58], D_8011486E[][58];
 extern u16 D_80114870[][58], D_80114872[][58], D_80114874[][58], D_80114876[][58];
@@ -37,7 +37,7 @@ void common_UpdateHorizSpeed(Obj *o) {
 
 #ifndef VERSION_JP
     if (g_DualShockPads == 7) {
-        mag = D_8009C980;
+        mag = g_PadAnalogFlag;
         switch (actor->dirFlags) {
         case 0:
         case 4:
@@ -883,7 +883,7 @@ void common_ApplyFourDecelRates(Obj *o) {
     actor->moveSpeed = value;
 }
 
-extern u8 D_8009C980;
+extern u8 g_PadAnalogFlag;
 
 /* Set horizontal speed from the direction buttons and the current speed level. */
 void common_SetHorizSpeedFromPad(Obj *o) {
@@ -907,7 +907,7 @@ void common_SetHorizSpeedFromPad(Obj *o) {
 
     if (g_DualShockPads == 7) {
         register s32 base asm("a0") = 0x200;
-        speed = base >> (3 - D_8009C980);
+        speed = base >> (3 - g_PadAnalogFlag);
     }
     pad = g_PadHeld;
     if (*pad & 0x80) {
@@ -2470,7 +2470,7 @@ void common_SpawnFallingBlinkWithParent(a0, id, x, y, z) s32 a0; u8 id; s32 x; s
     }
 }
 
-/* Spawn a type-0x1F object at (x, y, z) and count it in D_8009BCC1. */
+/* Spawn a type-0x1F object at (x, y, z) and count it in g_SpawnedType1FCount. */
 void common_SpawnType1FCounted(a0, id, x, y, z) s32 a0; u8 id; s32 x; s32 y; s16 z; {
     Obj *p = Actor_AllocEnemy();
     if (p != NULL) {

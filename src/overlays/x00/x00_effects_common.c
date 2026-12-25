@@ -499,7 +499,7 @@ void common_SpawnShortAreaEffect(s32 x, s32 y, s32 z, s32 suppress) {
             if (right + left >= 30)
                 return;
             limit = 25 - D_8009C272;
-            if (limit > 0 && D_8009BCC1 < limit && !(Rand() & 15)) {
+            if (limit > 0 && g_SpawnedType1FCount < limit && !(Rand() & 15)) {
                 /* Keep depth separate from the two coordinates passed in registers. */
                 register s32 depth asm("v0") = pz;
                 /* If allocation was skipped, p is unset. The callee ignores it. */

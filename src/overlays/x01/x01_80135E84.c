@@ -438,7 +438,7 @@ void x01_DriftInWavePauseRev(Obj *obj) {
             obj->active = 2;
             obj->state = 3;
             /* Reuse the counter address across the read and write. */
-            *(volatile u8 *)&D_8009BCC1 = *(volatile u8 *)&D_8009BCC1 - 1;
+            *(volatile u8 *)&g_SpawnedType1FCount = *(volatile u8 *)&g_SpawnedType1FCount - 1;
         }
     }
 }
@@ -767,7 +767,7 @@ void x01_DispatchSpriteMoveCountCompleted(Obj *obj) {
                     Audio_StartUncachedEntry(178, 0, 0);
                 }
 #endif
-                D_8009BCC1--;
+                g_SpawnedType1FCount--;
                 Inventory_Add(16, 1, 1);
                 if (g_Stage == 1) {
                     D_8009C272++;

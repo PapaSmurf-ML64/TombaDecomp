@@ -93,7 +93,7 @@ extern SBoxAttr info2_objBoxesK[];
 extern u8 g_EvLeafButterflies;
 extern STypeAttr info2_objTypesJ[];
 extern u8 g_EvMousePigBag;
-extern Obj *D_8009E66C;
+extern Obj *g_DialogSpeakerObj;
 extern u8 g_HudHidden;
 
 /* Source file of the info2 overlay whose rodata starts at 0x800E7D44 (jtbl_800E7D44).

@@ -1148,7 +1148,7 @@ void x04_ClearProgFlag(void) {
 }
 
 extern u8 g_EvLargeKeyHole, D_8009C441, g_EvSmallKeyHole;
-extern s16 D_800A53B8;
+extern s16 g_PlayerTimer;
 
 /* Run the event for the first trigger. */
 void x04_RunEventFirstTrigger(Obj *obj) {
@@ -1186,7 +1186,7 @@ void x04_RunEventFirstTrigger(Obj *obj) {
             g_PlayerState = 1;
             g_PlayerSubstate = 32;
             g_PlayerSubstate2 = 0;
-            D_800A53B8 = 1;
+            g_PlayerTimer = 1;
             obj->substate2 = 5;
         } else {
             Audio_InvalidateAndRestart(0x37, 0);
@@ -1199,14 +1199,14 @@ void x04_RunEventFirstTrigger(Obj *obj) {
             g_PlayerState = 1;
             g_PlayerSubstate = 32;
             g_PlayerSubstate2 = 0;
-            D_800A53B8 = 1;
+            g_PlayerTimer = 1;
             obj->substate2++;
         }
         break;
     case 5:
         /* Keep the timer address live across the flag updates. */
         do {
-            timer = &D_800A53B8;
+            timer = &g_PlayerTimer;
         } while (0);
         remaining = *timer;
         D_8009C291 = 1;
@@ -1266,7 +1266,7 @@ void x04_RunEventSecondTrigger(Obj *obj) {
             g_PlayerState = 1;
             g_PlayerSubstate = 32;
             g_PlayerSubstate2 = 0;
-            D_800A53B8 = 1;
+            g_PlayerTimer = 1;
             obj->substate2 = 5;
         } else {
             Audio_InvalidateAndRestart(0x33, 0);
@@ -1279,14 +1279,14 @@ void x04_RunEventSecondTrigger(Obj *obj) {
             g_PlayerState = 1;
             g_PlayerSubstate = 32;
             g_PlayerSubstate2 = 0;
-            D_800A53B8 = 1;
+            g_PlayerTimer = 1;
             obj->substate2++;
         }
         break;
     case 5:
         /* Keep the timer address live across the flag updates. */
         do {
-            timer = &D_800A53B8;
+            timer = &g_PlayerTimer;
         } while (0);
         remaining = *timer;
         D_8009C291 = 1;

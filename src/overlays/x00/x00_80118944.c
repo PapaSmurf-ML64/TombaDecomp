@@ -172,7 +172,7 @@ void x00_MoveOrbitGroupEvent(Obj *obj) {
             obj->originY += ((MOTION(obj)->startY << 16) - obj->originY) >> 5;
             if (obj->originX >= (MOTION(obj)->startX << 16) - (22 << 16) &&
                 obj->originX <= (MOTION(obj)->startX << 16) + (22 << 16)) {
-                D_8009BCA1 = 1;
+                g_CameraLocked = 1;
                 MOTION(obj)->phase[0] = 0;
                 MOTION(obj)->phase[1] = 0;
                 MOTION(obj)->phase[2] = 0;
@@ -198,7 +198,7 @@ void x00_MoveOrbitGroupEvent(Obj *obj) {
                 *(u16 *)((u8 *)obj + 0xC2) = 0;
                 *(u16 *)((u8 *)obj + 0xC4) = 0;
                 *(u16 *)((u8 *)obj + 0xCC) = 120;
-                D_8009BCA1 = 0;
+                g_CameraLocked = 0;
                 obj->substate++;
             }
             *(X00Position *)&g_Player.x = *(X00Position *)&obj->x;

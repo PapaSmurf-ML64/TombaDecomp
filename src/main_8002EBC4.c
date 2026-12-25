@@ -5,7 +5,7 @@ extern s16 g_HudFlashTimer;
 extern u8 sp_DialogSkipLocked;
 void Task_SaveSubstatesAndTransition(s32);
 extern s32 D_80012354[];
-extern u8 D_80014C94[], g_EffectDefaultAnim[];
+extern u8 g_EffectAltAnim[], g_EffectDefaultAnim[];
 /* Per-type sprite setup table (12-byte entries). */
 typedef struct {
     u16 unk0;   /* -> obj +0x1E */
@@ -122,13 +122,13 @@ void Obj_FollowPlayerVariant1(u8 *o) {
     }
 }
 
-/* Object state machine on +4 for a two-variant object (+3 = 0/1): 0 init anim (D_80014C94 / g_EffectDefaultAnim), 1 run Obj_DispatchIfVisible then Obj_FollowParentOffset / Obj_FollowPlayerVariant1, 2 advance, 3 free. */
+/* Object state machine on +4 for a two-variant object (+3 = 0/1): 0 init anim (g_EffectAltAnim / g_EffectDefaultAnim), 1 run Obj_DispatchIfVisible then Obj_FollowParentOffset / Obj_FollowPlayerVariant1, 2 advance, 3 free. */
 void Obj_UpdateTwoVariantSprite(u8 *o) {
     switch (o[4]) {
     case 0:
         switch (o[3]) {
         case 0:
-            *(u8 **)(o + 0x24) = D_80014C94;
+            *(u8 **)(o + 0x24) = g_EffectAltAnim;
             Anim_ReloadCountdown((Obj *)o);
             o[4] = 1;
             o[5] = 0;

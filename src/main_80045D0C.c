@@ -655,7 +655,7 @@ typedef struct {
 
 extern u8 g_PlayerWallFlags;
 extern s16 D_800A5448;
-extern s16 D_8007EB7C;
+extern s16 g_SpriteTileSize;
 extern s16 D_8007EB80;
 extern s16 D_8007EB82;
 void Gfx_UpdateTrail();
@@ -1149,7 +1149,7 @@ void Weapon_DrawWithTrail(Obj *obj) {
     {
         /* Pin u0/u1/u/u_val to v0/v1/a0/v0 to match retail mult/mflo register allocation. */
         register s32 u0 asm("v0") = sp_FrameCount & 3;
-        register s32 u1 asm("v1") = D_8007EB7C;
+        register s32 u1 asm("v1") = g_SpriteTileSize;
         register s32 u asm("a0") = u0 * u1;
         TrailQuads *trail;
         u16 clut;
@@ -1162,10 +1162,10 @@ void Weapon_DrawWithTrail(Obj *obj) {
             q->u0 = u_val;
         }
         q->v0 = 0;
-        q->u1 = q->u0 + D_8007EB7C - 1;
+        q->u1 = q->u0 + g_SpriteTileSize - 1;
         q->v1 = q->v0;
         q->u2 = q->u0;
-        q->v2 = q->v0 + (&D_8007EB7C)[1] - 1;
+        q->v2 = q->v0 + (&g_SpriteTileSize)[1] - 1;
         q->clut = clut;
         q->u3 = q->u1;
         q->v3 = q->v2;
@@ -1181,20 +1181,20 @@ void Weapon_DrawWithTrail(Obj *obj) {
         back = (angle + 0x80) & 0xFF;
     }
     if (obj->dirFlags & 1) {
-        s16 dx = -(D_8007EB80 + D_8007EB7C);
+        s16 dx = -(D_8007EB80 + g_SpriteTileSize);
         s16 dy = D_8007EB82;
         s32 x1, y1;
 
         q->x1 = ROT_PROJECT(sx, g_CosTable256, -dx, -dy, back, 192);
         q->y1 = ROT_PROJECT(sy, g_SinTable, -dx, -dy, back, 192);
-        x1 = dx + D_8007EB7C;
+        x1 = dx + g_SpriteTileSize;
         q->x0 = ROT_PROJECT(sx, g_CosTable256, x1, -dy, angle, 64);
         q->y0 = ROT_PROJECT(sy, g_SinTable, x1, -dy, angle, 64);
         {
             /* Match retail mflo/table-load register allocation after u1 v1 binding. */
             register s32 b0 asm("v0") = g_CosTable256[back];
             register s32 p0 asm("a0") = (-dx) * b0;
-            register s32 h asm("v1") = (&D_8007EB7C)[1];
+            register s32 h asm("v1") = (&g_SpriteTileSize)[1];
             register s32 t asm("v0") = g_CosTable256[(back + 64) & 255];
             y1 = dy + h;
             {
@@ -1214,14 +1214,14 @@ void Weapon_DrawWithTrail(Obj *obj) {
 
         q->x0 = ROT_PROJECT(sx, g_CosTable256, -dx, -dy, back, 192);
         q->y0 = ROT_PROJECT(sy, g_SinTable, -dx, -dy, back, 192);
-        x1 = dx + D_8007EB7C;
+        x1 = dx + g_SpriteTileSize;
         q->x1 = ROT_PROJECT(sx, g_CosTable256, x1, -dy, angle, 64);
         q->y1 = ROT_PROJECT(sy, g_SinTable, x1, -dy, angle, 64);
         {
             /* Match retail mflo/table-load register allocation after u1 v1 binding. */
             register s32 b0 asm("v0") = g_CosTable256[back];
             register s32 p0 asm("a0") = (-dx) * b0;
-            register s32 h asm("v1") = (&D_8007EB7C)[1];
+            register s32 h asm("v1") = (&g_SpriteTileSize)[1];
             register s32 t asm("v0") = g_CosTable256[(back + 64) & 255];
             y1 = dy + h;
             {
@@ -2863,7 +2863,7 @@ void Render_DrawScoreDigits(Obj *obj) {
     {
         /* Keep frame pointer in a2 and part base in v1 to match retail registers. */
         register s16 *frame asm("a2") = (s16 *)obj->model;
-        register s16 *anim asm("v0") = (s16 *)D_800AFF10;
+        register s16 *anim asm("v0") = (s16 *)g_HudGaugeSpritePtr;
         register u8 *part_base asm("v1");
 
         q = (WinPolyFT4 *)sp_NextPrim;
@@ -3210,7 +3210,7 @@ typedef struct {
 } WinPtrUV;
 
 extern WinCornerUV D_8007EB84[4];
-extern WinEdgeUV D_8007EB8C[4];
+extern WinEdgeUV g_WinEdgeUVs[4];
 extern WinPtrUV D_8007EBAC[8];
 
 /* Draw a window with an optional pointer, textured borders and a solid interior. */
@@ -3466,14 +3466,14 @@ s16 tpage;
         ft4->y2 = pts[i][5];
         ft4->x3 = pts[i][6];
         ft4->y3 = pts[i][7];
-        ft4->u0 = D_8007EB8C[i].u0;
-        ft4->v0 = D_8007EB8C[i].v0;
-        ft4->u1 = D_8007EB8C[i].u1;
-        ft4->v1 = D_8007EB8C[i].v1;
-        ft4->u2 = D_8007EB8C[i].u2;
-        ft4->v2 = D_8007EB8C[i].v2;
-        ft4->u3 = D_8007EB8C[i].u3;
-        ft4->v3 = D_8007EB8C[i].v3;
+        ft4->u0 = g_WinEdgeUVs[i].u0;
+        ft4->v0 = g_WinEdgeUVs[i].v0;
+        ft4->u1 = g_WinEdgeUVs[i].u1;
+        ft4->v1 = g_WinEdgeUVs[i].v1;
+        ft4->u2 = g_WinEdgeUVs[i].u2;
+        ft4->v2 = g_WinEdgeUVs[i].v2;
+        ft4->u3 = g_WinEdgeUVs[i].u3;
+        ft4->v3 = g_WinEdgeUVs[i].v3;
         ft4->clut = GetClut(0x160, palette + 0x1E3);
         ft4->tpage = tpage;
         dst = (WinPolyFT4 *)sp_NextPrim;

@@ -127,7 +127,7 @@ void x10_FollowRotLinkMoveUp(Obj *obj) {
             if (obj->dirFlags & 1) {
                 if (sp_PadPressed & 0x80) {
                     obj->timer = 0;
-                    obj->anim = D_80010F0C;
+                    obj->anim = g_PlayerSlideAnim;
                     Anim_Step(obj, 0);
                     g_PlayerWork[4] = 1;
                     g_LinkedObj->hitFlag = 4;
@@ -137,7 +137,7 @@ void x10_FollowRotLinkMoveUp(Obj *obj) {
                 }
             } else if (sp_PadPressed & 0x20) {
                 obj->timer = 0;
-                obj->anim = D_80010F0C;
+                obj->anim = g_PlayerSlideAnim;
                 Anim_Step(obj, 0);
                 g_PlayerWork[4] = 1;
                 g_LinkedObj->hitFlag = 4;

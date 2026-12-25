@@ -909,7 +909,7 @@ void x10_DispatchWaveMovePlayerEvent(Obj *obj) {
                     Audio_StartUncachedEntry(178, 0, 0);
                 }
 #endif
-                D_8009BCC1--;
+                g_SpawnedType1FCount--;
                 Inventory_Add(16, 1, 1);
                 if (g_Stage == 1) {
                     D_8009C272++;

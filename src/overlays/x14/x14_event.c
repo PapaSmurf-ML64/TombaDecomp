@@ -937,7 +937,7 @@ void x14_FlipFacingLaunchPlayerApply(Obj *obj) {
         obj->unkA4 = 0;
         obj->hitFlag = 0;
         obj->velY = 0;
-        obj->moveTable = D_80077244;
+        obj->moveTable = g_MoveTableBounceG;
         common_SetHudAnimIfChanged(obj, 57);
         obj->y.w += obj->velY2 << 8;
         Sound_Play(35, 36);

@@ -80,7 +80,7 @@ extern u8 sp_GroundHitThisFrame;
 extern u8 sp_MoviePlayFlag;
 extern u16 g_InventoryTotal;
 extern u16 *g_HudDigitAnims[], D_80012650;
-extern u8 D_800123F8[];
+extern u8 g_HudGaugeSprites[];
 extern s32 D_800122B0[];
 extern u8 g_EvFoodForFuel, g_EvWhatsUnderForest, g_EvBreakTheRustyDoor, g_EvINeedABomb;
 extern s32 sp_DrawScale;
@@ -126,7 +126,7 @@ extern s16 sp_ObjList6Count, sp_ObjList1Count, sp_ObjList2Count, sp_ObjList3Coun
 extern u8 sp_ContactFlag;
 extern s16 *g_PlayerAnim;
 extern u8 sp_AreaExitRequest;
-extern u8 D_8007E61C[];
+extern u8 g_ItemDescIds[];
 extern s16 g_SinTable256[];
 extern s16 sp_CamRotY;
 extern s16 sp_CamPosX;
@@ -147,7 +147,7 @@ extern u8 g_TransitionActive;
 extern u8 g_EvWiseMan100, g_EvClearTheFog, g_EvUnbreakableWire;
 extern void (*g_AreaObjHandlers[])(Obj *);
 extern u8 g_EvWhoAreYou, g_EvSaveTheDwarves;
-extern u8 g_PlayerIdleAnim[], g_PlayerLandAnim[], D_80010F0C[];
+extern u8 g_PlayerIdleAnim[], g_PlayerLandAnim[], g_PlayerSlideAnim[];
 extern s8 g_PlayerFrameToPose[];
 extern void *D_800123CC;
 extern Obj *g_HeldObj;
@@ -157,7 +157,7 @@ extern u8 g_PlayerTempFlags[], D_8009BCCE, g_KeepBgmOnEntry;
 extern u8 g_CameraTransitionFlag, g_HudHidden;
 extern s32 g_PlayerRotZ;
 extern Obj *g_PlayerParent;
-extern s16 D_800A53B8;
+extern s16 g_PlayerTimer;
 extern u8 g_EvStormyPigBag;
 extern u8 g_EvSmile, g_EvSmallKeyHole, D_800A5443;
 extern u8 g_EvWheresBabyMouse, g_EvRoadToBaccusLake, D_8009C255;
@@ -177,7 +177,7 @@ extern u8 D_8009C307[2], D_8009C30D;
 extern u8 D_8009C30F;
 extern u8 D_8009C356;
 extern u8 D_8009C3E0;
-extern u8 D_8009C3E3, D_800A539F;
+extern u8 D_8009C3E3, g_PlayerSubstate3;
 extern u8 g_EvPaintingOfBigKey, g_EvBreakTheMagicEgg, g_EvTreeOfKnowledgeKnows, g_EvFiveGoldenItems, D_8009C291;
 extern u8 g_EvPowerUpForTools, g_EvTenMathBeads;
 extern u8 g_EvSomethingsCookin, g_EvLeafButterflies, g_EvWhereBarrelRolls, D_8009C213, D_8009C215, D_8009C216, D_8009C217;
@@ -194,7 +194,7 @@ extern u8 g_EvLetsRideTheRaft;
 extern u8 g_EvBeginnersDwarfLang, g_EvWhatsUnderwater;
 extern u8 g_EvSevenFriends, D_800A5440;
 extern u8 D_8009C35F, g_EvilPigsDefeated;
-extern s16 g_ScreenOffsetX, g_ScreenOffsetY, D_8009C97A;
+extern s16 g_ScreenOffsetX, g_ScreenOffsetY, g_RumbleEnabled;
 /* Preserve reset-store ordering in the x02 transition handler. */
 extern volatile u8 g_BgColorR0, g_BgColorG0, g_BgColorB0, g_BgColorR1, g_BgColorG1, g_BgColorB1;
 typedef struct { s16 unk0; char pad[0x8A]; } Unk3348;
@@ -216,7 +216,7 @@ extern volatile u16 g_CardMenuCmd;
 extern u8 D_800B07D5;
 extern u8 g_PoolEC[4][0xEC];
 extern u16 sp_PadPrev, D_8009EB7C;
-extern u8 D_8009C980;
+extern u8 g_PadAnalogFlag;
 extern s16 *g_PlayerZRef;
 extern u16 g_PlayerBoxHalfW, g_PlayerBoxHalfH;
 extern s16 g_PlayerBoxW, g_PlayerBoxH;
@@ -245,7 +245,7 @@ extern volatile u16 sp_VSyncCount;
 extern u16 sp_DebugPaused, sp_FrameTime;
 extern s32 sp_LoaderRingWrite;
 extern s32 sp_LoaderRingRead;
-extern u8 D_8009BCA1;
+extern u8 g_CameraLocked;
 extern s32 g_AdventurePoints;
 extern u8 g_HudHealth, g_MaxHealth;
 extern u8 D_8009C10B[], g_MenuItemList[];
@@ -257,10 +257,10 @@ extern u8 g_SoundMode;
 extern s16 g_ControlScheme;
 extern u32 g_NextVitalityAP;
 extern u8 g_EvLookAndSee, D_8009C262, D_8009C26F, D_8009C270, D_8009C271;
-extern u8 D_8009C27B, g_MushroomEffect, D_800A5461, D_800A5464, D_800A546B;
+extern u8 D_8009C27B, g_MushroomEffect, g_PlayerParasolFlag, D_800A5464, D_800A546B;
 extern u8 common_slopeRotTable[];
 extern u8 D_8009C263;
-extern u8 D_800D7188[];
+extern u8 g_StreamRingBuf[];
 extern u8 *sp_SmallItemArchive;
 extern s16 sp_VisListCount;
 extern void **sp_VisList;
@@ -274,25 +274,25 @@ extern s32 sp_AreaSpriteModels[];
 extern u8 g_ParasolEquipped;
 extern u8 g_TearJarEquipped;
 extern u8 D_8009C361;
-extern u8 *D_800AFF10;
+extern u8 *g_HudGaugeSpritePtr;
 extern u16 D_8009C60E;
 extern u8 D_8009BCDA, D_8009BCDB, D_8009BCDF;
 extern u8 g_EquippedWeapon;
 extern u8 D_8009C343;
 extern u8 D_8009C344[];
 extern s32 g_LoadWaitFrames;
-extern u16 D_8009EB5A;
+extern u16 g_RawPad1Buttons;
 extern u8 D_8009BC9B;
-extern u8 D_8009BCC1; /* g_GameState.unk21 */
+extern u8 g_SpawnedType1FCount; /* g_GameState.unk21 */
 extern u8 g_MaxHealthStep; /* maximum health increment */
 extern u8 *g_ScriptBytecode; /* current script bytecode */
-extern void *D_8009C998[];
+extern void *g_SeqDataAddrs[];
 extern u16 sp_PadPressed; /* buttons pressed */
 extern volatile u16 g_PadHeld[]; /* held buttons, reloaded for each test */
-extern volatile s16 D_8009C9DA, D_8009C9DE;
+extern volatile s16 D_8009C9DA, g_Pad2HeldPrev;
 extern u16 sp_FadeTarget;
 extern u16 g_StageOffset; /* stage offset added before dispatch */
-extern u8 *D_800B078C;
+extern u8 *g_HudHeartAnimPtr;
 extern s16 sp_CameraX; /* camera x */
 extern s16 sp_ViewLeft;
 extern s16 sp_CurBufIdx;
@@ -435,7 +435,7 @@ extern s32 g_PopupEffectActive;
 extern u16 g_Stage; /* stage number (g_GameState.unk28); *(s32 *)&g_Stage compares stage and area (g_Area) together */
 extern u8 D_8009BCCC;
 extern u16 g_Area; /* area within stage */
-extern u16 D_8009C62C[];
+extern u16 g_VisitedAreaMasks[];
 
 /* GTE short vector (PsyQ SVECTOR); sp_GteVecIn/68 are scratch vectors. */
 typedef struct {
@@ -457,7 +457,7 @@ extern Obj g_Player;
 extern u8 g_PlayerDepth; /* player draw priority */
 extern s16 D_800A5412;
 typedef struct { s8 frame, layer, angle, distance; } PlayerFrameOffset;
-extern PlayerFrameOffset D_80011F38[];
+extern PlayerFrameOffset g_PlayerFrameOffsets[];
 extern void *D_80138D70; /* x03 */
 extern u8 g_PlayerInView;
 extern u8 g_PlayerType; /* player type */
@@ -465,20 +465,20 @@ extern u8 g_PlayerState, g_PlayerSubstate, g_PlayerSubstate2; /* player offsets 
 extern u8 g_PlayerActionId, g_PlayerStatusFlags;
 extern u8 D_8009C3CC[];
 extern u8 D_800A543A, D_800A5460;
-extern s32 D_800A53AC; /* g_Player.y.w */
+extern s32 g_PlayerY32; /* g_Player.y.w */
 extern s16 D_800A5414;
 extern s16 D_80114670[][4];
 extern s16 D_800A5416;
-extern s16 D_8009D6B8, D_8009D6BA, D_8009D6BC, D_8009D6BE;
-extern s16 D_8009E3C8, D_8009E3CA, D_8009E3CC, D_8009E3CE;
+extern s16 g_DispEnv0ScreenX, g_DispEnv0ScreenY, g_DispEnv0ScreenW, g_DispEnv0ScreenH;
+extern s16 g_DispEnv1ScreenX, g_DispEnv1ScreenY, g_DispEnv1ScreenW, g_DispEnv1ScreenH;
 extern u8 g_PlayerLives;
 extern u16 g_AreaEntry;
-extern Obj *D_8009BCB4;
+extern Obj *g_StageTaskObj;
 extern s16 D_800771F0[];
 extern Pair16 g_MoveTableBounceD[];
 extern Pair16 g_MoveTableBounceB[];
 extern Pair16 D_800772A4[], D_800772B0[];
-extern u8 D_80077244[], D_80077250[], g_MoveTableBounceE[], D_8007728C[];
+extern u8 g_MoveTableBounceG[], g_MoveTableBounceH[], g_MoveTableBounceE[], D_8007728C[];
 extern u8 D_80077274[];
 extern u16 g_LoadedStage, g_LoadedArea, g_LoadedEntry;
 extern u8 D_8009C616;

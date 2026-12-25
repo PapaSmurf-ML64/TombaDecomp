@@ -1,8 +1,8 @@
 #include "common.h"
 #include "script.h"
 
-extern s32 D_8007912C[];
-extern u8 D_80077FA8;
+extern s32 g_SoundSubBankTable[];
+extern u8 g_SoundInitialized;
 s32 Seq_StartStage(s16);
 extern s32 Sound_QueueCommand(s32, s32);
 s32 Loader_PublishEntries(s32);
@@ -11,8 +11,8 @@ extern void func_8006E048(void);
 extern void SsEnd(void);
 extern void SpuSetKey(s32, s32);
 extern void SsSeqSetVol(s16, s16, s16);
-extern u8 D_8007775C[];
-extern s16 D_80078F80[];
+extern u8 g_MovieCdIndex[];
+extern s16 g_MovieFileIndices[];
 extern u8 g_CdFileTable[][8];
 extern s32 SpuReserveReverbWorkArea(s32);
 extern s32 SpuSetReverbDepth(void *);
@@ -27,17 +27,17 @@ extern Frame8 *g_SfxBankTable[];
 typedef struct { s32 a, b; } IntPair;
 extern IntPair g_LoaderRing[];
 extern s32 sp_LoaderAllocPtr, sp_SoundLoadEnd, sp_RandSeed;
-extern s32 D_80078EB0[];
-extern u16 D_800A2818, D_8009C9F8;
+extern s32 g_SoundLoadTable[];
+extern u16 g_SfxPitchOverride, g_SfxVolOverride;
 /* Keep the transition flag and mode stores ordered. */
-extern volatile u8 D_800A3941;
+extern volatile u8 g_CardMenuBusy;
 extern volatile u16 g_CardMenuCmd, g_CardMenuArg2;
 extern u16 g_CardMenuArg1;
 extern u16 sp_SavedThreadMode, sp_SavedThreadStep;
 extern u8 g_SpuKeyStatus[];
-extern s16 g_SfxVoiceQueue[], D_8009BC48[];
+extern s16 g_SfxVoiceQueue[], g_SfxQueuePriority[];
 extern s16 g_SfxVoicePriority[];
-extern u8 g_PrimBuffers[], D_800C3188[], D_800D3188[], D_800D5188[];
+extern u8 g_PrimBuffers[], g_MovieInputBuf1[], g_MovieOutputBuf0[], g_MovieOutputBuf1[];
 
 extern u8 g_StageLoadedOnce, g_KeepBgmOnEntry;
 void Loader_QueueSound(s32);
@@ -55,20 +55,20 @@ extern u16 D_8009EB52;
 void Pad_Read(void) {
 #ifdef VERSION_JP
     g_PadHeldPrev = g_PadHeld[0];
-    D_8009C9DE = g_PadHeld[1];
+    g_Pad2HeldPrev = g_PadHeld[1];
     g_PadHeld[0] = *(volatile u16 *)g_RawPadBuf;
     g_PadHeld[1] = ((volatile u16 *)g_RawPadBuf)[1];
     sp_PadPressed = ~g_PadHeldPrev & g_PadHeld[0];
-    D_8009C958 = ~(u16)D_8009C9DE & g_PadHeld[1];
+    D_8009C958 = ~(u16)g_Pad2HeldPrev & g_PadHeld[1];
     sp_PadPrev = ~g_PadHeld[0] & g_PadHeldPrev;
-    D_8009EB52 = ~g_PadHeld[1] & (u16)D_8009C9DE;
+    D_8009EB52 = ~g_PadHeld[1] & (u16)g_Pad2HeldPrev;
 #else
     volatile u16 *held = g_PadHeld;
     s32 pressed;
     s32 current;
 
     g_PadHeldPrev = *held;
-    D_8009C9DE = D_8009C9DA;
+    g_Pad2HeldPrev = D_8009C9DA;
     *held = Pad_ReadButtons(0);
     pressed = ~g_PadHeldPrev & *held;
     /* Refer to the array directly to reload the mask before storing the presses. */

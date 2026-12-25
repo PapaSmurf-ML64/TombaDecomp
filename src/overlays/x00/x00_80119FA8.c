@@ -1795,7 +1795,7 @@ void x00_RotSubtypeTriggerSeqVis(Obj *obj) {
                 g_PlayerState = 5;
                 g_PlayerSubstate = 2;
                 g_PlayerSubstate2 = 0;
-                D_800A539F = 0;
+                g_PlayerSubstate3 = 0;
                 break;
             }
             break;

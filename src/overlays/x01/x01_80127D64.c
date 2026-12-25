@@ -684,7 +684,7 @@ void x01_RotUprightFallingChangeState(Obj *obj) {
     }
 }
 
-extern u8 D_80077220[];
+extern u8 g_MoveTableBounceF[];
 
 /* Travel toward the target and turn when a ceiling or wall is detected. */
 void x01_TravelTowardTargetTurnCeil(Obj *obj) {
@@ -697,13 +697,13 @@ void x01_TravelTowardTargetTurnCeil(Obj *obj) {
         obj->rot = 0;
         obj->groundState = 1;
         if (obj->timer2) {
-            obj->moveTable = D_80077220;
+            obj->moveTable = g_MoveTableBounceF;
             obj->timer = 500;
         } else {
             if (x01_randActionTable[Rand() & 15]) {
                 obj->moveTable = g_MoveTableBounceB;
             } else {
-                obj->moveTable = D_80077220;
+                obj->moveTable = g_MoveTableBounceF;
             }
             if (!x01_randActionTable[Rand() & 15]) {
                 obj->timer = 60;

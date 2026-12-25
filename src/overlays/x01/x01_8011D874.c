@@ -85,7 +85,7 @@ void x01_BendStripContactPtDamp(Obj *obj, s16 offset) {
     height = obj->y.h.i + quad->topLeft;
     if ((u16)(bottom - height) < 25 && g_PlayerGroundState != 1) {
         *playerY = height - g_PlayerBoxHalfH;
-        *(s16 *)&D_800A53AC = 0;
+        *(s16 *)&g_PlayerY32 = 0;
         D_800A5416 = 0;
         g_PlayerHitFlag = 1;
         obj->onFlaggedCell = 1;

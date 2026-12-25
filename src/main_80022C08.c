@@ -12,7 +12,7 @@ extern s16 sp_CamRotY;
 typedef struct { u16 a, b, c, d; } Quad16;
 extern Quad16 D_8007B2C4[];
 extern u16 sp_BtnJump, sp_BtnCancel, sp_BtnMenu;
-extern u8 D_8009C97C, D_8009C97D, D_8009C97E, D_8009C97F, D_8009C982, D_8009C983;
+extern u8 g_RumbleMotor0, g_RumbleMotor1, g_RumbleActive, D_8009C97F, D_8009C982, D_8009C983;
 extern u8 g_RawPadBuf[];
 extern void func_8006A9EC(void *, void *);
 extern void func_80068A1C(void);
@@ -669,7 +669,7 @@ typedef union {
 } MenuSize;
 
 extern u16 D_8007B30C[], D_8007B30E[];
-extern MenuSize D_8007B310[][6];
+extern MenuSize g_MenuBoxSizes[][6];
 extern s16 D_8007B314[], D_8007B316[];
 
 /* Expand a menu texture about its center and prepend it to the ordering table. */
@@ -716,19 +716,19 @@ void Menu_DrawScaledRect(s16 x, s16 y, s16 index, s16 page, s16 angle) {
     i = index;
     quad->x0 = x - size;
     quad->y0 = y - size;
-    quad->x1 = size + (x + D_8007B310[i][0].full);
+    quad->x1 = size + (x + g_MenuBoxSizes[i][0].full);
     quad->y1 = y - size;
     quad->x2 = x - size;
-    quad->y2 = size + (y + D_8007B310[i][1].full);
-    quad->x3 = size + (x + D_8007B310[i][0].full);
-    quad->y3 = size + (y + D_8007B310[i][1].full);
+    quad->y2 = size + (y + g_MenuBoxSizes[i][1].full);
+    quad->x3 = size + (x + g_MenuBoxSizes[i][0].full);
+    quad->y3 = size + (y + g_MenuBoxSizes[i][1].full);
 
     quad->u0 = D_8007B30C[i * 6];
     quad->v0 = D_8007B30E[i * 6];
-    quad->u1 = quad->u0 + D_8007B310[i][0].lo - 1;
+    quad->u1 = quad->u0 + g_MenuBoxSizes[i][0].lo - 1;
     quad->v1 = quad->v0;
     quad->u2 = quad->u0;
-    quad->v2 = quad->v0 + D_8007B310[i][1].lo - 1;
+    quad->v2 = quad->v0 + g_MenuBoxSizes[i][1].lo - 1;
     quad->u3 = quad->u1;
     quad->v3 = quad->v2;
     quad->clut = GetClut(D_8007B314[i * 6], D_8007B316[i * 6]);
@@ -3453,10 +3453,10 @@ void Pad_EnableAnalogModeEu(void)
 /* Reset some event flags and re-init. */
 void Game_ResetFlagsAndReinit(void)
 {
-    D_8009C97A = 1;
-    D_8009C97C = 0;
-    D_8009C97D = 0;
-    D_8009C97E = 0;
+    g_RumbleEnabled = 1;
+    g_RumbleMotor0 = 0;
+    g_RumbleMotor1 = 0;
+    g_RumbleActive = 0;
     D_8009C97F = 0;
     D_8009C982 = 0;
     D_8009C983 = 0;
@@ -3530,8 +3530,8 @@ void Pad_AnalogToButtons(void) {
 
     g_PadHeldPrev = D_800A5474;
     buttons = g_PadHeld[0] & 0xFF0F;
-    x = D_8009C980;
-    D_8009C980 = 0;
+    x = g_PadAnalogFlag;
+    g_PadAnalogFlag = 0;
     delta = (s16)x - 80;
     center = (u32)delta < 96;
     if (center) {
@@ -3540,15 +3540,15 @@ void Pad_AnalogToButtons(void) {
         delta = (s16)x - 48;
         middle = (u16)delta;
         if (middle < 160) {
-            D_8009C980 = 1;
+            g_PadAnalogFlag = 1;
             direction = 0x20;
             negative = middle < 80;
         } else if ((outer = (u16)(delta = (s16)x - 16)) < 224) {
-            D_8009C980 = 2;
+            g_PadAnalogFlag = 2;
             direction = 0x20;
             negative = outer < 112;
         } else {
-            D_8009C980 = 3;
+            g_PadAnalogFlag = 3;
             direction = 0x20;
             negative = x < 128;
         }
@@ -3601,12 +3601,12 @@ void Pad_StartVibration(u8 port, u8 first, u8 second, u8 duration) {
     PadSetup setup = D_80010368; /* Preserve the unused setup copy. */
     u32 buffer = (u32)&g_DualShockPads;
 
-    if (*(u16 *)&D_8009C97A && !D_8009C97E && !*(u16 *)&D_8009C97C) {
-        D_8009C97D = second;
-        D_8009C97C = first;
+    if (*(u16 *)&g_RumbleEnabled && !g_RumbleActive && !*(u16 *)&g_RumbleMotor0) {
+        g_RumbleMotor1 = second;
+        g_RumbleMotor0 = first;
         func_80068E5C(port, (u8 *)(buffer + 4), 2);
         D_8009C97F = duration;
-        D_8009C97E = 1;
+        g_RumbleActive = 1;
     }
 }
 
@@ -3615,14 +3615,14 @@ void Pad_UpdateVibration(void) {
     PadSetup setup = D_80010368;
     u32 buffer = (u32)&g_DualShockPads;
 
-    if (*(u16 *)&D_8009C97A == 0) {
+    if (*(u16 *)&g_RumbleEnabled == 0) {
         return;
     }
-    switch (D_8009C97E) {
+    switch (g_RumbleActive) {
     case 0:
-        if (*(u16 *)&D_8009C97C != 0) {
-            D_8009C97C = 0;
-            D_8009C97D = 0;
+        if (*(u16 *)&g_RumbleMotor0 != 0) {
+            g_RumbleMotor0 = 0;
+            g_RumbleMotor1 = 0;
             func_80068E5C(0, (u8 *)(buffer + 4), 2);
         }
         if (func_80068AA8(0) == 6) {
@@ -3632,24 +3632,24 @@ void Pad_UpdateVibration(void) {
     case 1:
         if (func_80068AA8(0) == 6) {
             func_80068DDC(0, &setup);
-            D_8009C97E = 2;
+            g_RumbleActive = 2;
         }
         break;
     case 2:
         if (D_8009C97F != 0) {
             D_8009C97F--;
         } else {
-            D_8009C97C = 0;
-            D_8009C97D = 0;
+            g_RumbleMotor0 = 0;
+            g_RumbleMotor1 = 0;
             func_80068E5C(0, (u8 *)(buffer + 4), 2);
             D_8009C97F = 0;
-            D_8009C97E = 3;
+            g_RumbleActive = 3;
         }
         break;
     case 3:
         if (func_80068AA8(0) == 6) {
             func_80068DDC(0, &setup);
-            D_8009C97E = 0;
+            g_RumbleActive = 0;
         }
         break;
     }
@@ -3659,9 +3659,9 @@ void Pad_UpdateVibration(void) {
 void Pad_ConfigPort0(void) {
     PadSetup setup = D_80010368;
 
-    D_8009C97C = 0;
-    D_8009C97D = 0;
-    func_80068E5C(0, &D_8009C97C, 2);
+    g_RumbleMotor0 = 0;
+    g_RumbleMotor1 = 0;
+    func_80068E5C(0, &g_RumbleMotor0, 2);
     if (func_80068AA8(0) == 6) {
         func_80068DDC(0, &setup);
     }
@@ -3687,7 +3687,7 @@ s16 Pad_ReadButtons(s16 port) {
             return 0;
         }
         func_80068B68(0, 2, 0);
-        buttons = ~D_8009EB5A;
+        buttons = ~g_RawPad1Buttons;
         type = pad->type = (D_8009EB59 >> 4) & 7;
         break;
     case 1:
@@ -3775,14 +3775,14 @@ void Hud_Init(void) {
     D_800B07C0 = g_HudHealth;
     D_800B07C4 = g_HudHealth;
     if (D_8009C3E7 == 0) {
-        D_800B078C = D_800121A8;
+        g_HudHeartAnimPtr = D_800121A8;
     } else {
-        D_800B078C = D_800121C8;
+        g_HudHeartAnimPtr = D_800121C8;
     }
     *(u8 **)(p + 0x20) = D_8001224C;
     *(u16 ***)(p + 0x24) = g_HudDigitAnims;
     *(s32 **)(p + 0x28) = D_800122B0;
-    *(u8 **)(p + 0x2C) = D_800123F8;
+    *(u8 **)(p + 0x2C) = g_HudGaugeSprites;
     *(u16 **)(p + 0x30) = &D_80012650;
     *(u8 **)(p + 0x34) = D_800127D0;
     for (i = 0; i < 3; i++) {
@@ -4166,7 +4166,7 @@ u8 Health_RaiseMax(void)
         }
     }
     D_8009C3E7 = 1;
-    D_800B078C = D_800121C8;
+    g_HudHeartAnimPtr = D_800121C8;
     return g_HudHealth;
 }
 
@@ -4432,7 +4432,7 @@ void Camera_ClampTrackedPos(Obj *obj)
     s32 *x;
     Obj *player;
 
-    if (D_8009BCA1) return;
+    if (g_CameraLocked) return;
 
     *(s32 *)obj->originY = *(s32 *)g_PlayerXRef;
     player = &g_Player;
@@ -4475,9 +4475,9 @@ void Camera_TrackPlayerY(u8 *data) {
     negative = 0;
     bias = 64 << 16;
 #ifdef VERSION_EU
-    delta = D_800A53AC - (128 << 16);
+    delta = g_PlayerY32 - (128 << 16);
 #else
-    delta = D_800A53AC - (120 << 16);
+    delta = g_PlayerY32 - (120 << 16);
 #endif
     delta -= sp_CamPosY32;
     delta += bias;

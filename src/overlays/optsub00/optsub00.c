@@ -218,7 +218,7 @@ s32 optsub00_MainMenu(void) {
         } else if (sp_PadPressed & 0x4000) {
             s16 *setting;
             Sound_PlayGetChannel(8);
-            setting = &D_8009C97A;
+            setting = &g_RumbleEnabled;
             *setting ^= 1;
         }
         break;
@@ -336,7 +336,7 @@ s32 optsub00_ScreenPosTask(void) {
             direction = 4;
         }
 
-        held = ~D_8009EB5A & 0xF0;
+        held = ~g_RawPad1Buttons & 0xF0;
         if (held != D_800EA384) {
             D_800EA384 = held;
             D_800EA388 = 16;
@@ -389,20 +389,20 @@ s32 optsub00_ScreenPosTask(void) {
             sp_CurThread->exitRequest = 1;
         }
 
-        D_8009D6BC = 256;
+        g_DispEnv0ScreenW = 256;
 #ifdef VERSION_EU
-        D_8009D6BE = 256;
-        D_8009E3CC = 256;
-        D_8009E3CE = 256;
+        g_DispEnv0ScreenH = 256;
+        g_DispEnv1ScreenW = 256;
+        g_DispEnv1ScreenH = 256;
 #else
-        D_8009D6BE = 224;
-        D_8009E3CC = 256;
-        D_8009E3CE = 224;
+        g_DispEnv0ScreenH = 224;
+        g_DispEnv1ScreenW = 256;
+        g_DispEnv1ScreenH = 224;
 #endif
-        D_8009D6B8 = g_ScreenOffsetX;
-        D_8009D6BA = g_ScreenOffsetY;
-        D_8009E3C8 = g_ScreenOffsetX;
-        D_8009E3CA = g_ScreenOffsetY;
+        g_DispEnv0ScreenX = g_ScreenOffsetX;
+        g_DispEnv0ScreenY = g_ScreenOffsetY;
+        g_DispEnv1ScreenX = g_ScreenOffsetX;
+        g_DispEnv1ScreenY = g_ScreenOffsetY;
         Sound_Update();
         break;
     }
@@ -411,9 +411,9 @@ s32 optsub00_ScreenPosTask(void) {
 }
 #endif
 
-/* Installs D_800E9C64 as the current handler table (D_8009C998). */
+/* Installs D_800E9C64 as the current handler table (g_SeqDataAddrs). */
 void optsub00_InstallHandlers(void) {
-    D_8009C998[0] = D_800E9C64;
+    g_SeqDataAddrs[0] = D_800E9C64;
 }
 
 /* Draw the fixed sprite list at its original coordinates. */
@@ -639,7 +639,7 @@ void optsub00_DrawOptionRows(s32 first, s32 second) {
     optsub00_DrawTextKind2(96, 208, 0x16);
     if (D_800EA380) {
         optsub00_DrawTextKind9(80, 108, 3);
-        optsub00_DrawTextKind9(176, 108, (u16)D_8009C97A + 11);
+        optsub00_DrawTextKind9(176, 108, (u16)g_RumbleEnabled + 11);
         optsub00_DrawTextKind9(80, 132, 4);
         optsub00_DrawTextKind9(80, 156, 5);
     } else {
@@ -656,7 +656,7 @@ void optsub00_DrawOptionRows(s32 first, s32 second) {
     optsub00_DrawTextKind2(96, 192, 0x16);
     if (D_800EA380) {
         optsub00_DrawTextKind9(80, 92, 3);
-        optsub00_DrawTextKind9(176, 92, (u16)D_8009C97A + 11);
+        optsub00_DrawTextKind9(176, 92, (u16)g_RumbleEnabled + 11);
         optsub00_DrawTextKind9(80, 116, 4);
         optsub00_DrawTextKind9(80, 140, 5);
     } else {

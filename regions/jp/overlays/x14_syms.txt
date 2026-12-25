@@ -455,7 +455,7 @@ x14_AttackBossPigBag = 0x8011D660; // type:func
 x14_AttackBossAimedShot = 0x8011D7C4; // type:func
 // Additional JP x14 main and tail data symbols
 g_MoveTableBounceB = 0x800716DC; // absolute:True
-D_80077244 = 0x8007170C; // absolute:True
+g_MoveTableBounceG = 0x8007170C; // absolute:True
 g_ActiveItemId = 0x8009E4E9; // absolute:True
 g_WindVelX = 0x8009E4EC; // absolute:True
 g_WindVelY = 0x8009E4EE; // absolute:True

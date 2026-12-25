@@ -7,7 +7,7 @@ void x06_SpawnClockDigitList(s16 index, s16 x, s16 y);
 
 /* Run the start countdown and handle the finish, retry and exit sequences. */
 void x06_RaceCountdown(Obj *obj) {
-    Obj *task = D_8009BCB4;
+    Obj *task = g_StageTaskObj;
 
     switch (obj->state) {
     case 0:
@@ -664,14 +664,14 @@ void x06_PathSpeedInput(Obj *obj) {
     }
 }
 
-extern Obj *D_8009BCB8;
+extern Obj *g_StageLinkedObj;
 extern X06Point x06_pathPoints[], D_8011F1E4[];
 extern void *x06_actorAnimsA[], *D_80121D78[];
 
 /* Follow the path during a jump and restore the linked animation on landing. */
 void x06_FollowPathJumpRestoreLinked(Obj *obj) {
     s32 onPath;
-    Obj *linked = D_8009BCB8;
+    Obj *linked = g_StageLinkedObj;
 
     x06_PathSpeedInput(obj);
     {
@@ -830,7 +830,7 @@ extern void *D_80121D7C[], *D_80121D80[];
 void x06_FollowJumpPathDelayRestore(Obj *obj) {
     s32 onPath;
     X06Path *path = (X06Path *)&obj->animSelect;
-    Obj *linked = D_8009BCB8;
+    Obj *linked = g_StageLinkedObj;
 
     {
         X06Path *path = (X06Path *)&obj->animSelect;
@@ -1055,7 +1055,7 @@ extern s16 D_8011E72C[];
 void x06_CourseFollow(Obj *obj) {
     s32 onPath;
     s32 *camera = (s32 *)g_CameraWork;
-    Obj *linked = D_8009BCB8;
+    Obj *linked = g_StageLinkedObj;
     X06Path *path = (X06Path *)&obj->animSelect;
     s16 diff;
 
@@ -1606,9 +1606,9 @@ void x06_InitUpdateLinkedModelChild(Obj *obj) {
                     camera->originZ = 0;
                     camera->parent = obj;
                 }
-                D_8009BCB8 = camera;
+                g_StageLinkedObj = camera;
             }
-            D_8009BCB4 = obj;
+            g_StageTaskObj = obj;
             break;
         case 1:
             parent = obj->parent;
@@ -1854,7 +1854,7 @@ void x06_InitUpdateLinkedModelChild(Obj *obj) {
         Obj_DispatchIfVisible(obj);
         if (!obj->variant) {
             u8 sub = obj->substate;
-            child = D_8009BCB8;
+            child = g_StageLinkedObj;
             switch (sub) {
             case 0:
                 obj->substate = sub + 1;
@@ -2025,7 +2025,7 @@ s32 x06_BlendModelMoveFourLinked(Obj *obj) {
 
 /* Blend to the next model in the sequence and adjust the camera offset. */
 s32 x06_BlendNextModelInSeq(Obj *obj) {
-    Obj *camera = D_8009BCB8;
+    Obj *camera = g_StageLinkedObj;
     /* Keep the target base in v1 while reading the file header. */
     register u8 *target asm("v1");
     u8 *header;
@@ -2848,7 +2848,7 @@ extern u16 *D_801221C0;
 
 /* Animate the icon at zero and draw the gauge over its background. */
 void x06_AnimIconZeroDrawGauge(u8 *context, s32 unused, s16 x, s16 y) {
-    Obj *task = D_8009BCB4;
+    Obj *task = g_StageTaskObj;
     TileRect rect;
     u16 icon;
 
@@ -3491,7 +3491,7 @@ checked:
         other->substate2 = 0;
         other->dirFlags = secondX < firstX;
         Effect_Spawn(0, px, py, other->z.h.i);
-        task = D_8009BCB4;
+        task = g_StageTaskObj;
         task->substate = 4;
         task->substate2 = 0;
         if ((*(s16 *)((u8 *)task + 0xD0) -= 0x10) < 0) {

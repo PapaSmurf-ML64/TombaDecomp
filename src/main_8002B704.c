@@ -9,7 +9,7 @@ extern u8 g_PoolD4b[];
 extern void (*g_SceneObjHandlers[])(u8 *);
 
 extern s32 g_PopupEffectActive;
-extern u8 D_80014C94[], g_EffectDefaultAnim[];
+extern u8 g_EffectAltAnim[], g_EffectDefaultAnim[];
 extern void info2_AreaTrigger2(void);
 extern void x11_AreaExits(void);
 extern void info2_AreaTrigger3(void);
@@ -890,7 +890,7 @@ void Camera_UpdateAndClamp(u8 *o) {
     u8 c;
     Obj *pl;
 
-    if (!D_8009BCA1) {
+    if (!g_CameraLocked) {
         switch (g_PlayerContactState) {
         case 0:
         case 6:

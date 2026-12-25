@@ -9,7 +9,7 @@ extern u8 g_PoolD4b[];
 extern void (*g_SceneObjHandlers[])(u8 *);
 
 extern s32 g_PopupEffectActive;
-extern u8 D_80014C94[], g_EffectDefaultAnim[];
+extern u8 g_EffectAltAnim[], g_EffectDefaultAnim[];
 extern void info2_AreaTrigger2(void);
 extern void x11_AreaExits(void);
 extern void info2_AreaTrigger3(void);
@@ -642,9 +642,9 @@ void Obj_AnimateSubtypeNearPlayer(Obj *obj) {
     }
 }
 
-/* Object init: set data pointer +0x24 to D_80014C94, call Anim_ReloadCountdown, set bytes 4/5/6 = 1/0/0. */
+/* Object init: set data pointer +0x24 to g_EffectAltAnim, call Anim_ReloadCountdown, set bytes 4/5/6 = 1/0/0. */
 void Obj_InitAnim4C94(u8 *obj) {
-    *(u8 **)(obj + 0x24) = D_80014C94;
+    *(u8 **)(obj + 0x24) = g_EffectAltAnim;
     Anim_ReloadCountdown((Obj *)obj);
     obj[4] = 1;
     obj[5] = 0;

@@ -4,7 +4,7 @@ extern Frame8 *D_8013CE64;
 s32 x01_AdvanceAnimReportRepeatFlagged(Obj *obj);
 extern u8 x01_frameHitboxes[][4];
 
-extern u8 D_80077250[];
+extern u8 g_MoveTableBounceH[];
 extern Frame8 *D_8013CE60[];
 
 extern Frame8 *D_8013CE68, *D_8013CE6C;
@@ -19,7 +19,7 @@ void x01_JumpSlideSlopeStoppedWait(Obj *obj) {
     switch (obj->substate3) {
     case 0:
         /* Set the movement table before the animation lookup. */
-        *(void *volatile *)&obj->moveTable = D_80077250;
+        *(void *volatile *)&obj->moveTable = g_MoveTableBounceH;
         obj->groundState = 1;
         /* Initialize velocity before advancing the state. */
         *(volatile s16 *)&obj->velY = -768;
@@ -1455,7 +1455,7 @@ void x01_EnterScreenEdgeLandSwitch(Obj *obj) {
     case 0:
         obj->wallFlags = 0;
         obj->hitFlag = 0;
-        obj->moveTable = D_80077250;
+        obj->moveTable = g_MoveTableBounceH;
         obj->unkC4 = obj->dirFlags;
         if (!obj->variant) {
             obj->substate2 = 2;

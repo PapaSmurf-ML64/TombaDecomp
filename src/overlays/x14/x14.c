@@ -4,7 +4,7 @@
 void x14_UpdateMovePlayerStateCheck(u8 *obj) {
     Obj *player = &g_Player;
 
-    if (!D_8009BCA1) {
+    if (!g_CameraLocked) {
         switch (g_PlayerContactState) {
         case 0:
         case 6:

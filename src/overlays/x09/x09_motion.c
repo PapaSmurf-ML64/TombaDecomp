@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern u8 D_80077220[];
+extern u8 g_MoveTableBounceF[];
 extern void *x09_effectAnim, *D_8012E230;
 
 /* Dive along a wave, and wait while the player is near before diving again. */
@@ -15,7 +15,7 @@ void x09_DiveWaveWaitPlayerNear(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         /* Keep the first three stores in order and on the saved register. */
-        *(void *volatile *)&obj->moveTable = D_80077220;
+        *(void *volatile *)&obj->moveTable = g_MoveTableBounceF;
         *(volatile s32 *)&obj->rotY = 0;
         *(volatile s16 *)&obj->velY = 0x100;
         *(s16 *)&obj->actionId = 0;
@@ -149,7 +149,7 @@ void x09_SwimBesideCarrierObjA8(Obj *obj) {
             obj->substate2++;
             obj->anim = D_8012E240;
             Anim_ReloadCountdown(obj);
-            obj->moveTable = D_80077220;
+            obj->moveTable = g_MoveTableBounceF;
         }
         break;
     case 3:
@@ -552,7 +552,7 @@ void x09_HopUpDownTowardParents(Obj *obj) {
             *(s16 *)&obj->actionId = 0;
             obj->anim = x09_effectAnim;
             Anim_ReloadCountdown(obj);
-            obj->moveTable = D_80077220;
+            obj->moveTable = g_MoveTableBounceF;
             obj->substate2++;
         }
         break;
@@ -621,7 +621,7 @@ void x09_DiveWaveTurnTowardParent(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         /* Keep the first three stores in order and on the saved register. */
-        *(void *volatile *)&obj->moveTable = D_80077220;
+        *(void *volatile *)&obj->moveTable = g_MoveTableBounceF;
         *(volatile s32 *)&obj->rotY = 0;
         *(volatile s16 *)&obj->velY = 0x100;
         *(s16 *)&obj->actionId = 0;
@@ -687,7 +687,7 @@ void x09_DiveWaveTurnTowardParent(Obj *obj) {
         }
         break;
     case 3:
-        obj->moveTable = D_80077220;
+        obj->moveTable = g_MoveTableBounceF;
         obj->velY = -0x100;
         obj->velY2 = 2;
         obj->substate2++;

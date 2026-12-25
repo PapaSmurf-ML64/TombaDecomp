@@ -605,12 +605,12 @@ void info2_DialogueItemExchange(Obj *obj) {
     }
 }
 
-extern Obj *D_8009E66C;
+extern Obj *g_DialogSpeakerObj;
 extern u8 D_8009C25C;
 
 /* Run the dialogue or walk the speaker around the player and move both left. */
 void info2_DialogueWalkLeft(Obj *obj) {
-    Obj *speaker = D_8009E66C;
+    Obj *speaker = g_DialogSpeakerObj;
     SPos pos;
 
     switch (obj->substate2) {
@@ -744,13 +744,13 @@ void info2_DialogueWalkLeft(Obj *obj) {
 }
 
 
-/* Probably: scripted scene with the speaker D_8009E66C, by step unk6:
+/* Probably: scripted scene with the speaker g_DialogSpeakerObj, by step unk6:
    0 = put the player 0x20 to the speaker's right, 1 = once game-state byte
    2 is set, start the talk (player state 4) and go to 18; 18 = spawn the
    helper (kind 2/0x60); 19 = when the helper reaches state 2, advance it,
    set C13D to 2 and go to 9; 9 = restore player control and finish. */
 void info2_SceneStepC13D(Obj *obj) {
-    Obj *speaker = D_8009E66C;
+    Obj *speaker = g_DialogSpeakerObj;
     SPos pos;
     Obj *helper;
 
@@ -1481,7 +1481,7 @@ void info2_WaitFlagStartAudio(Obj *obj) {
 
 /* Start an interaction, wait for the helper and restore player control. */
 void info2_RunHelperInteraction(Obj *obj) {
-    Obj *speaker = D_8009E66C;
+    Obj *speaker = g_DialogSpeakerObj;
     SPos pos;
     Obj *helper;
 

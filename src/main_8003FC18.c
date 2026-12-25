@@ -62,7 +62,7 @@ void Item_InitFromDesc(Obj *o) {
     }
     o->onFlaggedCell = 0;
     o->hitFlag = 0;
-    d = (ItemDesc *)g_ItemDescs[D_8007E61C[o->subtype]];
+    d = (ItemDesc *)g_ItemDescs[g_ItemDescIds[o->subtype]];
     o->drawMode = d->drawMode;
     o->tpage = d->tpage;
     o->depth = -9;
@@ -285,7 +285,7 @@ extern u8 D_800121C8[];
 
 /* Item handler (only when g_GameState == 0): raise max hp g_MaxHealth by
    g_MaxHealthStep (capped at 16) and refill hp, then set D_8009C3E7 = 1 and
-   point D_800B078C at D_800121C8 (probably a message/HUD script). */
+   point g_HudHeartAnimPtr at D_800121C8 (probably a message/HUD script). */
 void Item_RaiseMaxHealth(Obj *o) {
 #ifndef VERSION_JP
     if (g_GameState.unk0 == 0)
@@ -305,14 +305,14 @@ void Item_RaiseMaxHealth(Obj *o) {
             g_HudHealth = hp;
         }
         D_8009C3E7 = 1;
-        D_800B078C = D_800121C8;
+        g_HudHeartAnimPtr = D_800121C8;
         Sound_PlayGetChannel(0xA);
         ITEM_FINISH(o);
     }
 }
 
 extern u8 D_8009C3E3;
-extern u8 D_800A539F;
+extern u8 g_PlayerSubstate3;
 
 /* Item handler with a timed cutscene: on collect set event 8, play 0xA9,
    lock the game (BCA7/BCAA = 1) and put the player in state 5 for 300
@@ -342,7 +342,7 @@ void ItemHandler_CollectBitingPlantFlower(Obj *o) {
         g_PlayerState = 5;
         g_PlayerSubstate = 0;
         g_PlayerSubstate2 = 0;
-        D_800A539F = 0;
+        g_PlayerSubstate3 = 0;
         o->substate++;
         break;
     case 1:
@@ -352,7 +352,7 @@ void ItemHandler_CollectBitingPlantFlower(Obj *o) {
             g_PlayerState = 1;
             g_PlayerSubstate = 0;
             g_PlayerSubstate2 = 0;
-            D_800A539F = 0;
+            g_PlayerSubstate3 = 0;
             o->state++;
         }
         break;

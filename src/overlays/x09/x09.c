@@ -522,7 +522,7 @@ void x09_LinkChildChainObjUpdate(Obj *obj) {
         if (obj->dirFlags == 2) {
             /* A plain pointer store keeps the second load after it. */
             *(Obj **)(g_ActiveTargetObj + 0x94) = obj;
-            D_8009BCB4->child = obj;
+            g_StageTaskObj->child = obj;
         } else {
             x09_SpawnChildGroupSubtypeRetaining(obj);
         }
@@ -735,7 +735,7 @@ void x09_SpawnChildGroupSubtypeRetaining(Obj *obj) {
         break;
     case 5:
         g_ActiveTargetObj = (u32)x09_SpawnParentLinkedActor(obj, 10);
-        D_8009BCB4 = x09_SpawnParentLinkedActor(obj, 11);
+        g_StageTaskObj = x09_SpawnParentLinkedActor(obj, 11);
         x09_SpawnParentLinkedActor(obj, 12);
         break;
     case 8:
@@ -1001,7 +1001,7 @@ void x09_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     }
     digit = (ScoreDigit *)&g_ScorePopupPool[o->display.slot] + 6;
     g_Pool214Stack[0] = g_HudDigitAnims;
-    D_800AFF10 = D_800123F8;
+    g_HudGaugeSpritePtr = g_HudGaugeSprites;
     digit->active = 1;
     digit->delay = (count << 2) | 1;
     digit->x = count * 400;

@@ -5,7 +5,7 @@ extern s16 g_HudFlashTimer;
 extern u8 sp_DialogSkipLocked;
 void Task_SaveSubstatesAndTransition(s32);
 extern s32 D_80012354[];
-extern u8 D_80014C94[], g_EffectDefaultAnim[];
+extern u8 g_EffectAltAnim[], g_EffectDefaultAnim[];
 /* Per-type sprite setup table (12-byte entries). */
 typedef struct {
     u16 unk0;   /* -> obj +0x1E */
@@ -658,7 +658,7 @@ void Effect_InitFromTable7D2E8(Obj *o) {
     o->state++;
 }
 
-/* Object step on sub-state +6: 0 = init (anim data from D_8007D2F0[type][variant], copy player layer, priority 0x7F or 0x40 when g_PlayerOutfit == 3), 1 = run Anim_Tick and switch to state 2 when it finishes or +1 clears. */
+/* Object step on sub-state +6: 0 = init (anim data from g_EffectAnimTable[type][variant], copy player layer, priority 0x7F or 0x40 when g_PlayerOutfit == 3), 1 = run Anim_Tick and switch to state 2 when it finishes or +1 clears. */
 void Effect_StepFromTable7D2F0(Obj *o) {
     switch (o->substate2) {
     case 0:

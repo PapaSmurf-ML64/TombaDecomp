@@ -146,7 +146,7 @@ The mode override runs after the stage-based selection.
 
 ## Direction input
 
-`dspsub_MapMoveOrReadDir` complements the controller word at `D_8009EB5A`
+`dspsub_MapMoveOrReadDir` complements the controller word at `g_RawPad1Buttons`
 to obtain held buttons. If either modifier bit in `0xC00` is held,
 it uses the first held direction in the order below and returns −1,
 even when it moves the menu.

@@ -16,7 +16,7 @@ extern s32 sp_TexSlots[];
 #endif
 
 /* Each 12-byte record starts with the animation table pointer. */
-extern s32 *D_8007D2F0[][3];
+extern s32 *g_EffectAnimTable[][3];
 
 extern void x00_StartRotSeqContactTip(void);
 extern void x03_ChooseChainInitUpdateArea(void);
@@ -36,27 +36,27 @@ void Effect_OrbitSixAroundPlayer(Obj *o) {
         switch (o->variant) {
         case 5:
             o->rotX = 0;
-            o->anim = (void *)D_8007D2F0[o->subtype][0][5];
+            o->anim = (void *)g_EffectAnimTable[o->subtype][0][5];
             break;
         case 6:
             o->rotX = 86;
-            o->anim = (void *)D_8007D2F0[o->subtype][0][6];
+            o->anim = (void *)g_EffectAnimTable[o->subtype][0][6];
             break;
         case 7:
             o->rotX = 171;
-            o->anim = (void *)D_8007D2F0[o->subtype][0][7];
+            o->anim = (void *)g_EffectAnimTable[o->subtype][0][7];
             break;
         case 8:
             o->rotX = 44;
-            o->anim = (void *)D_8007D2F0[o->subtype][0][5];
+            o->anim = (void *)g_EffectAnimTable[o->subtype][0][5];
             break;
         case 9:
             o->rotX = 127;
-            o->anim = (void *)D_8007D2F0[o->subtype][0][6];
+            o->anim = (void *)g_EffectAnimTable[o->subtype][0][6];
             break;
         case 10:
             o->rotX = 212;
-            o->anim = (void *)D_8007D2F0[o->subtype][0][7];
+            o->anim = (void *)g_EffectAnimTable[o->subtype][0][7];
             break;
         }
         Anim_ReloadCountdown(o);
@@ -147,7 +147,7 @@ void Effect_ExpandThreeAroundPlayer(Obj *o) {
 
     switch (o->substate2) {
     case 0:
-        o->anim = (void *)D_8007D2F0[o->subtype][0][0];
+        o->anim = (void *)g_EffectAnimTable[o->subtype][0][0];
         Anim_ReloadCountdown(o);
         o->substate2++;
         switch (o->variant) {
@@ -276,7 +276,7 @@ void Effect_UpdateMode0Or1(Obj *o) {
     case 1:
         switch (o->substate2) {
         case 0:
-            o->anim = (void *)D_8007D2F0[o->subtype][0][o->variant];
+            o->anim = (void *)g_EffectAnimTable[o->subtype][0][o->variant];
             Anim_ReloadCountdown(o);
             o->inView = g_Player.inView;
             o->depth = g_Player.depth - 1;

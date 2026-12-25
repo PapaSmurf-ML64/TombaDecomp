@@ -125,11 +125,11 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
         g_ActiveItemId = item;
         if (*flag) {
             *flag = 0;
-            D_800A5461 = 0;
+            g_PlayerParasolFlag = 0;
             return 3;
         }
         *flag = 1;
-        D_800A5461 = 1;
+        g_PlayerParasolFlag = 1;
         return 1;
     }
     case 130: {
@@ -2627,7 +2627,7 @@ s32 dspsub3_InventoryUpdate(D3Ctx *ctx) {
                         dspsub3_eventRowIdx = 0;
                         count = 0;
                         for (i = 0; i < 9; i++) {
-                            if (D_8009C62C[i]) {
+                            if (g_VisitedAreaMasks[i]) {
                                 dspsub3_eventCategoryIds[count++] = i;
                             }
                         }
@@ -2742,7 +2742,7 @@ showMessage:
             } else if (sp_PadPressed & 0x5008) {
 #endif
                 count = 0;
-                mask = D_8009C62C[dspsub3_eventCategoryIds[dspsub3_eventRowIdx]];
+                mask = g_VisitedAreaMasks[dspsub3_eventCategoryIds[dspsub3_eventRowIdx]];
                 for (i = 0; i < 9; i++, mask >>= 1) {
                     if (mask & 1) {
                         D_800FFC40[count++] = i;

@@ -7,7 +7,7 @@ void DrawOTag(void *);
 
 extern s32 sp_LoaderRingRead, sp_TimerEvent;
 extern u8 sp_DebugDispAdjust, sp_DebugPauseToggle, sp_DebugStepMode;
-extern s16 D_8009AFE8[];
+extern s16 g_DebugDispEnv[];
 extern u8 g_GlyphPrimBuf[];
 
 void __main(void);
@@ -130,9 +130,9 @@ void Game_Main(void) {
     GsSetOrign(1, 1);
     Sound_Init();
 #ifdef VERSION_EU
-    SetDefDispEnv(D_8009AFE8, 0, 0, 512, 256);
+    SetDefDispEnv(g_DebugDispEnv, 0, 0, 512, 256);
 #else
-    SetDefDispEnv(D_8009AFE8, 0, 0, 512, 240);
+    SetDefDispEnv(g_DebugDispEnv, 0, 0, 512, 240);
 #endif
     Card_Init();
     Game_ResetFlagsAndReinit();
@@ -141,7 +141,7 @@ void Game_Main(void) {
     EnterCriticalSection();
     sp_TimerEvent = OpenEvent(0xF2000003, 2, 0x1000, Timer_Tick);
     ExitCriticalSection();
-    buttons = &D_8009EB5A;
+    buttons = &g_RawPad1Buttons;
     EnableEvent(sp_TimerEvent);
     SetDispMask(1);
 
@@ -164,19 +164,19 @@ void Game_Main(void) {
         if (sp_DebugDispAdjust && (sp_ResetFlag | sp_PauseFlag)) {
             while (~*buttons & 0x200) {
                 if (~*buttons & 0x80) {
-                    D_8009AFE8[0] -= 4;
+                    g_DebugDispEnv[0] -= 4;
                 }
                 if (~*buttons & 0x20) {
-                    D_8009AFE8[0] += 4;
+                    g_DebugDispEnv[0] += 4;
                 }
                 if (~*buttons & 0x10) {
-                    D_8009AFE8[1] -= 4;
+                    g_DebugDispEnv[1] -= 4;
                 }
                 if (~*buttons & 0x40) {
-                    D_8009AFE8[1] += 4;
+                    g_DebugDispEnv[1] += 4;
                 }
                 VSync(0);
-                PutDispEnv(D_8009AFE8);
+                PutDispEnv(g_DebugDispEnv);
             }
         }
 

@@ -93,7 +93,7 @@ extern SBoxAttr info2_objBoxesK[];
 extern u8 g_EvLeafButterflies;
 extern STypeAttr info2_objTypesJ[];
 extern u8 g_EvMousePigBag;
-extern Obj *D_8009E66C;
+extern Obj *g_DialogSpeakerObj;
 extern u8 g_HudHidden;
 
 /* Source file of the info2 overlay whose rodata starts at 0x800E7D10 (jtbl_800E7D10).
@@ -315,7 +315,7 @@ void info2_DialogueThreeSpeakers(Obj *obj) {
         } while (0);
         x = g_PlayerXRef;
         *(volatile u16 *)&first->xRef->h.i = x[1];
-        first->y.h.i = ((Fix32 *)&D_800A53AC)->h.i - 4;
+        first->y.h.i = ((Fix32 *)&g_PlayerY32)->h.i - 4;
         break;
     }
     }

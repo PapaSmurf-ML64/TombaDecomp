@@ -814,8 +814,8 @@ void x00_UploadTexture(s16 index, s32 slot) {
     rect.w = 32;
     rect.h = 96;
     ClearImage(&rect, 0, 0, 0);
-    Archive_Unpack(sp_SmallItemArchive, index, D_800D7188, 0xA001C0);
-    Gfx_LoadTim(D_800D7188, (s16)(449 + slot * 32), 160, 224, 496);
+    Archive_Unpack(sp_SmallItemArchive, index, g_StreamRingBuf, 0xA001C0);
+    Gfx_LoadTim(g_StreamRingBuf, (s16)(449 + slot * 32), 160, 224, 496);
 }
 
 extern void *D_8013A078;
@@ -1408,7 +1408,7 @@ void x00_DiveTowardPlayerCarryContact(Obj *obj) {
         player = &g_Player;
         g_PlayerXRef[1] = obj->xRef->h.i;
         g_PlayerY = obj->y.h.i + 40;
-        if (D_800A539F == 1) {
+        if (g_PlayerSubstate3 == 1) {
             obj->scriptControl = 0;
             player->active = 1;
             g_PlayerState = 1;
@@ -1689,9 +1689,9 @@ void x00_DispatchFlightHitReactsAlt(Obj *obj) {
             rect.w = 32;
             rect.h = 96;
             ClearImage(&rect, 0, 0, 0);
-            pixels = D_800D7188;
+            pixels = g_StreamRingBuf;
             Archive_Unpack(sp_SmallItemArchive, index, pixels, 0xA001C0);
-            Gfx_LoadTim(D_800D7188, (s16)(449 + slot * 32), 160, 224, 496);
+            Gfx_LoadTim(g_StreamRingBuf, (s16)(449 + slot * 32), 160, 224, 496);
         }
     }
 }

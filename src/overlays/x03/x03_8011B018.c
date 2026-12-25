@@ -358,14 +358,14 @@ void x03_BringPlayerSwingResumeSwinging(Obj *obj) {
             dx = (obj->velX * g_CosTable256[obj->slopeAngle]) >> 12;
             dy = (obj->velX * g_SinTable256[obj->slopeAngle]) >> 12;
             *(s32 *)g_PlayerXRef += dx * 256;
-            y = D_800A53AC + dy * 256;
+            y = g_PlayerY32 + dy * 256;
         } while (0);
         {
             Fix32 *target;
             register s16 *x __asm__("v0");
             do {
                 x = g_PlayerXRef;
-                D_800A53AC = y;
+                g_PlayerY32 = y;
             } while (0);
             target = obj->xRef;
             dx = x[1] - target->h.i + 16;

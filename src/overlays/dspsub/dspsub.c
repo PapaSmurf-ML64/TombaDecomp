@@ -126,11 +126,11 @@ s32 dspsub_ApplyItemEffect(s32 item) {
         g_ActiveItemId = item;
         if (*flag) {
             *flag = 0;
-            D_800A5461 = 0;
+            g_PlayerParasolFlag = 0;
             return 3;
         }
         *flag = 1;
-        D_800A5461 = 1;
+        g_PlayerParasolFlag = 1;
         return 1;
     }
     case 130: {
@@ -3097,7 +3097,7 @@ s32 dspsub_InventoryUpdate(D3Ctx *ctx) {
                         dspsub_eventRowIdx = 0;
                         count = 0;
                         for (i = 0; i < 9; i++) {
-                            if (D_8009C62C[i]) {
+                            if (g_VisitedAreaMasks[i]) {
                                 dspsub_eventCategoryIds[count++] = i;
                             }
                         }
@@ -3214,7 +3214,7 @@ showMessage:
             } else if (sp_PadPressed & 0x4008) {
 #endif
                 count = 0;
-                mask = D_8009C62C[dspsub_eventCategoryIds[dspsub_eventRowIdx]];
+                mask = g_VisitedAreaMasks[dspsub_eventCategoryIds[dspsub_eventRowIdx]];
                 for (i = 0; i < 9; i++, mask >>= 1) {
                     if (mask & 1) {
                         D_80109258[count++] = i;
@@ -3805,7 +3805,7 @@ void dspsub_PopulateMapObjects(void) {
     Obj *obj;
 
     for (i = 0; i < 8; i++) {
-        if (D_8009C62C[i] == 0) {
+        if (g_VisitedAreaMasks[i] == 0) {
             entry = D_801091FC[i];
             while (entry->anim != -1) {
                 obj = (Obj *)D_80109720[count];
@@ -3863,7 +3863,7 @@ s32 dspsub_MapMoveOrReadDir(void) {
     }
     return -1;
 #else
-    u16 held = ~D_8009EB5A;
+    u16 held = ~g_RawPad1Buttons;
 
     if (held & 0xC00) {
         if (held & 0x10) {
@@ -3938,7 +3938,7 @@ void dspsub_MapViewClamp(Obj *obj) {
 
     last = 0;
     for (i = 0; i < 8; i++) {
-        if (D_8009C62C[i] != 0) {
+        if (g_VisitedAreaMasks[i] != 0) {
             last = i;
         }
     }
@@ -4098,7 +4098,7 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
         while (route[0] != 0xFF) {
             link = &D_800FCB80[route[2]];
             dspsub_textWindowState.mode = route[2];
-            if (route[0] == dir && D_8009C62C[link->unk2] != 0) {
+            if (route[0] == dir && g_VisitedAreaMasks[link->unk2] != 0) {
                 marker->originX = ((((dspsub_mapNodeCoords[link->from].x + dspsub_mapNodeCoords[link->to].x) / 2) << 16) - marker->x.w) / 4;
                 marker->originY = ((((dspsub_mapNodeCoords[link->from].y + dspsub_mapNodeCoords[link->to].y) / 2) << 16) - marker->y.w) / 4;
                 marker->originZ = ((((dspsub_mapNodeCoords[link->from].z + dspsub_mapNodeCoords[link->to].z) / 2) << 16) - marker->z.w) / 4;
@@ -4251,7 +4251,7 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
         while (route[0] != 0xFF) {
             link = &D_800FCB80[route[2]];
             dspsub_textWindowState.mode = route[2];
-            if (route[0] == dir && D_8009C62C[link->unk2] != 0) {
+            if (route[0] == dir && g_VisitedAreaMasks[link->unk2] != 0) {
                 marker->originX = ((((dspsub_mapNodeCoords[link->from].x + 8 + dspsub_mapNodeCoords[link->to].x + 8) / 2) << 16) - marker->x.w) / 4;
                 marker->originY = ((((dspsub_mapNodeCoords[link->from].y + 2 + dspsub_mapNodeCoords[link->to].y + 2) / 2) << 16) - marker->y.w) / 4;
                 marker->originZ = ((((dspsub_mapNodeCoords[link->from].z + dspsub_mapNodeCoords[link->to].z) / 2) << 16) - marker->z.w) / 4;
@@ -5499,7 +5499,7 @@ void dspsub_DrawMapRoutes(void) {
     s32 dir;
 
     for (i = 0; i < 12; i++) {
-        if (D_8009C62C[i] != 0) {
+        if (g_VisitedAreaMasks[i] != 0) {
             entry = D_800FCB3C[i];
             while (entry->type != -1) {
                 p1 = entry->p1;

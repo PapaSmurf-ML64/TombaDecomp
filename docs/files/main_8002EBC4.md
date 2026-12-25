@@ -11,7 +11,7 @@ Functions are listed in address order.
 |---|---|---|
 | 8002EBC4 | Update the variant-0 sprite relative to its parent. | matched |
 | 8002ED1C | Select the variant-1 sprite animation and place it relative to the player. | matched |
-| 8002EF20 | Object state machine on +4 for a two-variant object (+3 = 0/1): 0 init anim (D_80014C94 / g_EffectDefaultAnim), 1 run Obj_DispatchIfVisible then Obj_FollowParentOffset / Obj_FollowPlayerVariant1, 2 advance, 3 free. | matched |
+| 8002EF20 | Object state machine on +4 for a two-variant object (+3 = 0/1): 0 init anim (g_EffectAltAnim / g_EffectDefaultAnim), 1 run Obj_DispatchIfVisible then Obj_FollowParentOffset / Obj_FollowPlayerVariant1, 2 advance, 3 free. | matched |
 | 8002F05C | Spawns a type-0x12 sprite child of `src` at integer (x, y, z), taking its frame/clut from g_CurrentEffect. | matched |
 | 8002F138 | If g_ParasolEquipped is set, spawns a type-0x12 sprite at the player's position facing the same way (probably a shadow/effect). | matched |
 | 8002F220 | Maintain the player-aligned sprite and select its height. | matched |
@@ -41,7 +41,7 @@ Functions are listed in address order.
 | 80032230 | Probably an object init: sets class/type 0x32, timers and flags, takes the model pointer from sp_CommonEffectModel and the per-variant data from D_80012368[+0xAC], then calls Anim_ReloadCountdown. | matched |
 | 800322A4 | Spawns a type-0x32 object with variant a0 at (a1, a2, a3); +0x20 is set per variant (0x10/0x18/0x20). | matched |
 | 80032374 | Object init from g_EffectAnimSets[type] (type 9 uses entry 0): sets +0x1E, the texture data and anim pointer, then common sprite flags; advances state +4. | matched |
-| 800324B4 | Object step on sub-state +6: 0 = init (anim data from D_8007D2F0[type][variant], copy player layer, priority 0x7F or 0x40 when g_PlayerOutfit == 3), 1 = run Anim_Tick and switch to state 2 when it finishes or +1 clears. | matched |
+| 800324B4 | Object step on sub-state +6: 0 = init (anim data from g_EffectAnimTable[type][variant], copy player layer, priority 0x7F or 0x40 when g_PlayerOutfit == 3), 1 = run Anim_Tick and switch to state 2 when it finishes or +1 clears. | matched |
 | 800325C0 | Follow the player and fade until the object timer expires. | matched |
 | 800327D8 | Object that follows the player (state +6: 0 init with a 60-frame timer, 1 run): fades priority +0x6B in/out with the timer, then sticks to the player's position offset by facing. | matched |
 
@@ -167,7 +167,7 @@ the player's integer Y plus 4. The final value of object byte
 `0xF` is `g_PlayerDepth` plus a table offset. The first
 halfword through `g_PlayerAnim` indexes the signed-byte table
 at `g_PlayerFrameToPose`. That result selects the offset byte in
-`D_80011F0D` with a stride of four. If `D_800A5461` is
+`D_80011F0D` with a stride of four. If `g_PlayerParasolFlag` is
 zero, the update sets lifecycle byte 4 to 3.
 
 ## Player-aligned sprite in `Obj_TrackPlayerHeight`

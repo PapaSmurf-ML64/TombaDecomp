@@ -454,7 +454,7 @@ void x00_RunCycleAnimNpcDialog(Obj *obj) {
     case 3:
         if (--obj->clut == 0) {
             flags = &g_AbilityFlags;
-            D_800A53B8 = 80;
+            g_PlayerTimer = 80;
             g_Player.active = 3;
             g_PlayerState = 5;
             /* Both views of the player facing field are cleared here. */
@@ -462,7 +462,7 @@ void x00_RunCycleAnimNpcDialog(Obj *obj) {
             g_PlayerDirFlags = 0;
             g_PlayerSubstate = 1;
             g_PlayerSubstate2 = 0;
-            D_800A539F = 0;
+            g_PlayerSubstate3 = 0;
             obj->state = 0;
             obj->substate = 0;
             *(u16 *)&obj->dispatchList = 0;

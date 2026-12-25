@@ -149,7 +149,7 @@ typedef struct {
     u16 subtype, objVariant;
 } SpawnRecord;
 
-/* Item graphics descriptor (g_ItemDescs[D_8007E61C[id]]), read by Item_InitFromDesc. */
+/* Item graphics descriptor (g_ItemDescs[g_ItemDescIds[id]]), read by Item_InitFromDesc. */
 typedef struct ItemDesc {
     u8 drawMode;    /* 0x00: -> obj->drawMode */
     u8 pad1;

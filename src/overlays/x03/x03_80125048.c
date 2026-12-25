@@ -27,7 +27,7 @@ void x03_AltWalkingWaitingTurningObstacle(Obj *obj) {
         if ((s16)Obj_IsRightOfCamera(obj) != obj->dirFlags) {
             obj->substate3 = 3;
             if (state[0]) {
-                obj->moveTable = D_80077244;
+                obj->moveTable = g_MoveTableBounceG;
                 ANIM(obj) = 15;
             } else {
                 ANIM(obj) = 30;
@@ -41,7 +41,7 @@ void x03_AltWalkingWaitingTurningObstacle(Obj *obj) {
         obj->substate3++;
         if (state[0]) {
             timer = D_801350A4[Rand() & 7];
-            obj->moveTable = D_80077244;
+            obj->moveTable = g_MoveTableBounceG;
             ANIM(obj) = 8;
         } else {
             timer = D_8013509C[Rand() & 7];
@@ -89,7 +89,7 @@ setTimer:
             if (state[0]) {
                 timer = D_8013509C[Rand() & 7];
                 ANIM(obj) = 7;
-                obj->moveTable = D_80077244;
+                obj->moveTable = g_MoveTableBounceG;
             } else {
                 timer = D_8013507C[Rand() & 7];
                 ANIM(obj) = 0;

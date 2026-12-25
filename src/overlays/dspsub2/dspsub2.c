@@ -2,8 +2,8 @@
 #include "dspsub2.h"
 
 /* Memory card event handles (software and hardware sets). */
-extern s32 D_8009E45C, D_8009E460, D_8009E464, D_8009E468;
-extern s32 D_8009E474, D_8009E478, D_8009E47C, D_8009E480;
+extern s32 g_CardHwEvEnd, g_CardHwEvError, g_CardHwEvTimeout, g_CardHwEvNew;
+extern s32 g_CardSwEvEnd, g_CardSwEvError, g_CardSwEvTimeout, g_CardSwEvNew;
 extern s32 TestEvent(s32 ev);
 extern s32 open(char *name, s32 mode);
 extern s32 lseek(s32 fd, s32 off, s32 whence);
@@ -248,16 +248,16 @@ s32 dspsub2_CardWriteFile(char *name, void *buf, s32 size, s32 blocks) {
    2 = timeout, 3 = new card (probably). */
 s32 dspsub2_CardOpenEvents(void) {
     while (1) {
-        if (TestEvent(D_8009E474) == 1) {
+        if (TestEvent(g_CardSwEvEnd) == 1) {
             return 0;
         }
-        if (TestEvent(D_8009E478) == 1) {
+        if (TestEvent(g_CardSwEvError) == 1) {
             return 1;
         }
-        if (TestEvent(D_8009E47C) == 1) {
+        if (TestEvent(g_CardSwEvTimeout) == 1) {
             return 2;
         }
-        if (TestEvent(D_8009E480) == 1) {
+        if (TestEvent(g_CardSwEvNew) == 1) {
             return 3;
         }
     }
@@ -267,16 +267,16 @@ s32 dspsub2_CardOpenEvents(void) {
    2 = timeout, 3 = new card (probably). */
 s32 dspsub2_CardWaitEvent(void) {
     while (1) {
-        if (TestEvent(D_8009E45C) == 1) {
+        if (TestEvent(g_CardHwEvEnd) == 1) {
             return 0;
         }
-        if (TestEvent(D_8009E460) == 1) {
+        if (TestEvent(g_CardHwEvError) == 1) {
             return 1;
         }
-        if (TestEvent(D_8009E464) == 1) {
+        if (TestEvent(g_CardHwEvTimeout) == 1) {
             return 2;
         }
-        if (TestEvent(D_8009E468) == 1) {
+        if (TestEvent(g_CardHwEvNew) == 1) {
             return 3;
         }
     }
@@ -284,18 +284,18 @@ s32 dspsub2_CardWaitEvent(void) {
 
 /* Clears the four hardware card events. */
 void dspsub2_CardClearEvents(void) {
-    TestEvent(D_8009E474);
-    TestEvent(D_8009E478);
-    TestEvent(D_8009E47C);
-    TestEvent(D_8009E480);
+    TestEvent(g_CardSwEvEnd);
+    TestEvent(g_CardSwEvError);
+    TestEvent(g_CardSwEvTimeout);
+    TestEvent(g_CardSwEvNew);
 }
 
 /* Clear the four software card events. */
 void dspsub2_CardClearSwEvents(void) {
-    TestEvent(D_8009E45C);
-    TestEvent(D_8009E460);
-    TestEvent(D_8009E464);
-    TestEvent(D_8009E468);
+    TestEvent(g_CardHwEvEnd);
+    TestEvent(g_CardHwEvError);
+    TestEvent(g_CardHwEvTimeout);
+    TestEvent(g_CardHwEvNew);
 }
 
 extern s32 CloseEvent(s32 ev);
@@ -303,13 +303,13 @@ extern s32 CloseEvent(s32 ev);
 /* Close both card event sets in a single critical section. */
 void dspsub2_CardCloseEvents(void) {
     EnterCriticalSection();
-    CloseEvent(D_8009E474);
-    CloseEvent(D_8009E478);
-    CloseEvent(D_8009E47C);
-    CloseEvent(D_8009E480);
-    CloseEvent(D_8009E45C);
-    CloseEvent(D_8009E460);
-    CloseEvent(D_8009E464);
-    CloseEvent(D_8009E468);
+    CloseEvent(g_CardSwEvEnd);
+    CloseEvent(g_CardSwEvError);
+    CloseEvent(g_CardSwEvTimeout);
+    CloseEvent(g_CardSwEvNew);
+    CloseEvent(g_CardHwEvEnd);
+    CloseEvent(g_CardHwEvError);
+    CloseEvent(g_CardHwEvTimeout);
+    CloseEvent(g_CardHwEvNew);
     ExitCriticalSection();
 }
