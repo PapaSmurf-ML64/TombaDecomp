@@ -495,7 +495,7 @@ void x06_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     digit->endY = -3200;
 }
 
-extern void *D_80121D50[];
+extern void *x06_actorAnimsA[];
 extern void *D_8011E610[], *D_8011E624[];
 
 /* Place the player and camera at an animated offset from the parent. */
@@ -514,7 +514,7 @@ void x06_PlacePlayerCamAnimOffset(Obj *obj) {
         obj->depth = -4;
         obj->rot = 0;
         obj->dirFlags = 0;
-        obj->anim = D_80121D50[0];
+        obj->anim = x06_actorAnimsA[0];
         Anim_ReloadCountdown(obj);
 #ifdef VERSION_JP
         if (g_MouseFormActive) {

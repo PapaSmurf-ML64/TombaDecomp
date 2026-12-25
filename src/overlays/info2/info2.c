@@ -33,8 +33,8 @@ extern u8 D_8009C310;
 extern SAnimSet info2_animSets[];
 typedef struct { u16 unk0; u16 pad[5]; } SU16x12;
 typedef struct { s16 unk0; s16 pad[5]; } SS16x12;
-extern SU16x12 D_800FDBD4[];
-extern SS16x12 D_800FDBD6[];
+extern SU16x12 info2_npcTpages[];
+extern SS16x12 info2_npcTexSlots[];
 /* 12-byte per-type attribute entry: unk1E value, scratchpad table index,
    animation table. */
 typedef struct SAnimSet32 {
@@ -269,8 +269,8 @@ void info2_SetObjAnimFromSet(Obj *obj, s16 set, s16 anim, s16 frame) {
 /* Probably an object init step: copies per-type attributes (unk1E, a
    scratchpad table entry, animation 0x20 of its set) and advances state. */
 void info2_InitObjFromTypeTable(Obj *obj) {
-    obj->tpage = D_800FDBD4[obj->subtype].unk0;
-    *(u32 *)((u8 *)obj + 0x3C) = sp_TexSlots[D_800FDBD6[obj->subtype].unk0];
+    obj->tpage = info2_npcTpages[obj->subtype].unk0;
+    *(u32 *)((u8 *)obj + 0x3C) = sp_TexSlots[info2_npcTexSlots[obj->subtype].unk0];
     obj->anim = info2_npcAnimSetsA[obj->subtype].anims[0x20];
     Anim_ReloadCountdown(obj);
     obj->state++;
@@ -305,8 +305,8 @@ void info2_ChildFollowParent(Obj *obj) {
     switch (state) {
     case 0:
         if (obj->subtype == 0) {
-            obj->tpage = D_800FDBD4[0].unk0;
-            obj->model = sp_TexSlots[D_800FDBD6[obj->subtype].unk0];
+            obj->tpage = info2_npcTpages[0].unk0;
+            obj->model = sp_TexSlots[info2_npcTexSlots[obj->subtype].unk0];
             obj->anim = info2_npcAnimSetsA[obj->subtype].anims[0x20];
             Anim_ReloadCountdown(obj);
             obj->state++;
@@ -352,7 +352,7 @@ void info2_SpawnChild3A(Obj *obj) {
         child->y = obj->y;
         child->z = obj->z;
         child->subtype = 0;
-        child->tpage = D_800FDBD4[0].unk0;
+        child->tpage = info2_npcTpages[0].unk0;
         child->renderFlags = 0x80;
         child->drawMode = 0;
         layer = obj->depth;
@@ -2011,7 +2011,7 @@ void info2_DrawSpriteParts(Obj *obj) {
     } while (--*count != 0);
 }
 
-extern u16 D_800FDCB8[][6];
+extern u16 info2_mapSprites[][6];
 
 /* Probably: draw the two-part map marker sprite at the object's position
    (shifted 32 up-left once positive), brightness unk6B, each half with its
@@ -2048,7 +2048,7 @@ void info2_MapMarker(Obj *obj) {
             sprite = (OptSprite *)sp_NextPrim;
             sprite->tag.len = 4;
             sprite->code = 0x65;
-            entry = D_800FDCB8[i];
+            entry = info2_mapSprites[i];
             sprite->x = entry[0] + x;
             sprite->y = entry[1] + y;
             sprite->u = entry[2];
@@ -2078,7 +2078,7 @@ void info2_MapMarker(Obj *obj) {
             sprite = (OptSprite *)sp_NextPrim;
             sprite->tag.len = 4;
             sprite->code = 0x65;
-            entry = D_800FDCB8[i];
+            entry = info2_mapSprites[i];
             sprite->x = entry[0] + x;
             sprite->y = entry[1] + y;
             sprite->u = entry[2];

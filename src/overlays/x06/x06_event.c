@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern void *D_80121FA0[];
+extern void *x06_eventAnims[];
 
 /* Set the subtype palette and draw the animation relative to the camera. */
 void x06_SetSubtypePalDrawAnim(Obj *obj) {
@@ -16,43 +16,43 @@ void x06_SetSubtypePalDrawAnim(Obj *obj) {
             obj->renderFlags = 1;
             obj->clut = GetClut(128, 511);
             obj->tpage = 2;
-            obj->anim = D_80121FA0[obj->variant];
+            obj->anim = x06_eventAnims[obj->variant];
             break;
         case 1:
             obj->renderFlags = 1;
             obj->clut = GetClut(128, 511);
             obj->tpage = 4;
-            obj->anim = D_80121FA0[obj->variant];
+            obj->anim = x06_eventAnims[obj->variant];
             break;
         case 2:
             obj->renderFlags = 1;
             obj->clut = GetClut(128, 511);
             obj->tpage = 4;
-            obj->anim = D_80121FA0[obj->variant];
+            obj->anim = x06_eventAnims[obj->variant];
             break;
         case 3:
             obj->renderFlags = 1;
             obj->clut = GetClut(128, 511);
             obj->tpage = 4;
-            obj->anim = D_80121FA0[obj->variant];
+            obj->anim = x06_eventAnims[obj->variant];
             break;
         case 4:
             obj->renderFlags = 1;
             obj->clut = GetClut(128, 511);
             obj->tpage = 6;
-            obj->anim = D_80121FA0[obj->variant];
+            obj->anim = x06_eventAnims[obj->variant];
             break;
         case 5:
             obj->renderFlags = 1;
             obj->clut = GetClut(144, 480);
             obj->tpage = 8;
-            obj->anim = D_80121FA0[obj->variant];
+            obj->anim = x06_eventAnims[obj->variant];
             break;
         case 6:
             obj->renderFlags = 1;
             obj->clut = GetClut(128, 510);
             obj->tpage = 16;
-            obj->anim = D_80121FA0[obj->variant];
+            obj->anim = x06_eventAnims[obj->variant];
             break;
         }
         obj->model = sp_TexSlots[3];

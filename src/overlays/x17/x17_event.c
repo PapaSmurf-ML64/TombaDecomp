@@ -509,16 +509,16 @@ typedef struct {
     void **anims;
 } X17Setup;
 
-extern X17Setup D_80118CD8[];
+extern X17Setup x17_objBoxesA[];
 
 /* Initialize bounds and animation, then request release if unkBA is zero and the flag is 0xFF. */
 void x17_InitBoundsAnimRequestRelease(Obj *obj) {
-    obj->boxHalfW = D_80118CD8[obj->subtype].bounds[0];
-    obj->boxW = D_80118CD8[obj->subtype].bounds[1];
-    obj->boxHalfH = D_80118CD8[obj->subtype].bounds[2];
-    obj->boxH = D_80118CD8[obj->subtype].bounds[3];
-    obj->tpage = D_80118CD8[obj->subtype].unk4;
-    obj->model = sp_TexSlots[D_80118CD8[obj->subtype].texture];
+    obj->boxHalfW = x17_objBoxesA[obj->subtype].bounds[0];
+    obj->boxW = x17_objBoxesA[obj->subtype].bounds[1];
+    obj->boxHalfH = x17_objBoxesA[obj->subtype].bounds[2];
+    obj->boxH = x17_objBoxesA[obj->subtype].bounds[3];
+    obj->tpage = x17_objBoxesA[obj->subtype].unk4;
+    obj->model = sp_TexSlots[x17_objBoxesA[obj->subtype].texture];
     obj->anim = x17_animsA[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->rot = 0;
@@ -625,16 +625,16 @@ void x17_AdvanceAnimRunSecondaryState(Obj *obj) {
     }
 }
 
-extern X17Setup D_80118CE4[];
+extern X17Setup x17_objBoxesB[];
 
 /* Initialize the second actor type and choose its starting substate. */
 void x17_InitSecondActorTypeChoose(Obj *obj) {
-    obj->boxHalfW = D_80118CE4[obj->subtype].bounds[0];
-    obj->boxW = D_80118CE4[obj->subtype].bounds[1];
-    obj->boxHalfH = D_80118CE4[obj->subtype].bounds[2];
-    obj->boxH = D_80118CE4[obj->subtype].bounds[3];
-    obj->tpage = D_80118CE4[obj->subtype].unk4;
-    obj->model = sp_TexSlots[D_80118CE4[obj->subtype].texture];
+    obj->boxHalfW = x17_objBoxesB[obj->subtype].bounds[0];
+    obj->boxW = x17_objBoxesB[obj->subtype].bounds[1];
+    obj->boxHalfH = x17_objBoxesB[obj->subtype].bounds[2];
+    obj->boxH = x17_objBoxesB[obj->subtype].bounds[3];
+    obj->tpage = x17_objBoxesB[obj->subtype].unk4;
+    obj->model = sp_TexSlots[x17_objBoxesB[obj->subtype].texture];
     obj->anim = x17_animsB[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     /* Keep the rotation reset before the substate flag load. */

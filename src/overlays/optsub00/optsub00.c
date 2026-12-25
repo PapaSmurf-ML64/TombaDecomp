@@ -25,7 +25,7 @@ extern void optsub00_DrawTextKind2(s16 x, s16 y, s32 idx);
 extern void optsub00_DrawGlyphs(OptText *t, s32 a, s32 b, s32 c);
 extern u8 D_800E9C64[];
 extern s16 optsub00_titleBounce;
-extern s16 D_800EA370;
+extern s16 optsub00_titleBounceY;
 extern s16 D_800EA374;
 extern s16 D_800EA378;
 extern u16 D_800EA37C;
@@ -425,7 +425,7 @@ void optsub00_DrawFixedSprites(void) {
 void optsub00_ResetTitleBounce(void) {
     D_800EA378 = 0x1000;
     optsub00_titleBounce = 0;
-    D_800EA370 = 0;
+    optsub00_titleBounceY = 0;
     D_800EA374 = 0;
     D_800EA37C = 0x40;
 }
@@ -441,9 +441,9 @@ void optsub00_DrawTitle(s32 *paused) {
     TileRect r;
 #endif
     if (*paused == 0) {
-        D_800EA370 = (s16)Math_SinTableScale((u8)D_800EA37C, D_800EA378) >> 4;
-        if (D_800EA370 < 0) {
-            D_800EA370 = -D_800EA370;
+        optsub00_titleBounceY = (s16)Math_SinTableScale((u8)D_800EA37C, D_800EA378) >> 4;
+        if (optsub00_titleBounceY < 0) {
+            optsub00_titleBounceY = -optsub00_titleBounceY;
         }
         D_800EA37C += 2;
         if (D_800EA378 > 0) {
@@ -457,7 +457,7 @@ void optsub00_DrawTitle(s32 *paused) {
     r.h = 8;
     Gfx_AddTileFront(&r, 0, 0, 1);
 #endif
-    optsub00_DrawSpriteListAtOffset(D_800E9E14, 0, (s16)-D_800EA370, 0);
+    optsub00_DrawSpriteListAtOffset(D_800E9E14, 0, (s16)-optsub00_titleBounceY, 0);
     optsub00_DrawSpriteListAtOffset(D_800E9E44, 0, 0, 0);
 }
 
@@ -520,7 +520,7 @@ void optsub00_SubmitTransSprite(s16 *entry, s16 tpage, u8 layer) {
 }
 
 extern s16 D_800E9EA4[][4];
-extern s16 D_800E9E74[][4];
+extern s16 optsub00_tileRects[][4];
 
 /* Highlight the selected row, accounting for the optional menu entry. */
 void optsub00_DrawRowHighlight(s32 index) {
@@ -534,10 +534,10 @@ void optsub00_DrawRowHighlight(s32 index) {
     tile->b0 = 0;
     tile->code = 0x62;
 #ifdef VERSION_JP
-    tile->x0 = D_800E9E74[index][0];
-    tile->y0 = D_800E9E74[index][1];
-    tile->w = D_800E9E74[index][2];
-    tile->h = D_800E9E74[index][3];
+    tile->x0 = optsub00_tileRects[index][0];
+    tile->y0 = optsub00_tileRects[index][1];
+    tile->w = optsub00_tileRects[index][2];
+    tile->h = optsub00_tileRects[index][3];
 #else
     if (index >= 4 && D_800EA380 == 0) {
         tile->x0 = D_800E9EA4[index - 4][0];
@@ -545,10 +545,10 @@ void optsub00_DrawRowHighlight(s32 index) {
         tile->w = D_800E9EA4[index - 4][2];
         tile->h = D_800E9EA4[index - 4][3];
     } else {
-        tile->x0 = D_800E9E74[index][0];
-        tile->y0 = D_800E9E74[index][1];
-        tile->w = D_800E9E74[index][2];
-        tile->h = D_800E9E74[index][3];
+        tile->x0 = optsub00_tileRects[index][0];
+        tile->y0 = optsub00_tileRects[index][1];
+        tile->w = optsub00_tileRects[index][2];
+        tile->h = optsub00_tileRects[index][3];
     }
 #endif
     prim = (STile *)sp_NextPrim;

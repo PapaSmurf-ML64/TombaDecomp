@@ -1,15 +1,15 @@
 #include "common.h"
 #ifdef VERSION_JP
-#define D_800F5DAC D_800F5DAC_arr
+#define dspsub2_cardFileCount D_800F5DAC_arr
 #define dspsub2_cardBlockIndices D_800F5D6C_arr
 #define dspsub2_cardSlotSummaries D_800F6088_arr
 #endif
 #include "dspsub2.h"
 #ifdef VERSION_JP
-#undef D_800F5DAC
+#undef dspsub2_cardFileCount
 #undef dspsub2_cardBlockIndices
 #undef dspsub2_cardSlotSummaries
-extern s16 D_800F5DAC;
+extern s16 dspsub2_cardFileCount;
 extern s16 dspsub2_cardBlockIndices[];
 extern CardSummary dspsub2_cardSlotSummaries[];
 #endif
@@ -163,7 +163,7 @@ void dspsub2_DrawSaveScreen(void) {
     case 1:
     case 2:
     case 3:
-        card = &D_800F5DD0[menu->slot];
+        card = &dspsub2_cardStates[menu->slot];
         switch (menu->message) {
         case 0:
             dspsub2_DrawPromptWindow(0);
@@ -216,12 +216,12 @@ void dspsub2_DrawSaveScreen(void) {
             break;
         }
         if (card->poll != -1 && card->poll >= 0 && card->poll == 0 && card->status == 2) {
-            if (D_800F5DAC != 0) {
+            if (dspsub2_cardFileCount != 0) {
                 top = dspsub2_scrollTopY - 0x60;
                 dspsub2_cardDrawCtx.kind = 1;
                 dspsub2_DrawFixedSprites(2, dspsub2_slotEntryCoords[menu->unk16][0], dspsub2_scrollCurY - top);
             }
-            for (i = 0; i < D_800F5DAC; i++) {
+            for (i = 0; i < dspsub2_cardFileCount; i++) {
                 entry = &dspsub2_cardSlotSummaries[dspsub2_cardBlockIndices[i]];
                 if (entry->unk2 == -1) {
                     if (menu->saving) {
@@ -250,7 +250,7 @@ void dspsub2_DrawSaveScreen(void) {
             if (dspsub2_scrollTopY > 0) {
                 dspsub2_DrawSprite16(0, 0x98, 0x51);
             }
-            if (dspsub2_scrollTopY < (((D_800F5DAC - 1) >> 1) - 1) * 56) {
+            if (dspsub2_scrollTopY < (((dspsub2_cardFileCount - 1) >> 1) - 1) * 56) {
                 dspsub2_DrawSprite16(1, 0x98, 0xC6);
             }
         }
@@ -259,18 +259,18 @@ void dspsub2_DrawSaveScreen(void) {
     case 1:
         if (D_800F5DC8 == 0) {
             msg = 1;
-        } else if (D_800F5DC4 == 0) {
+        } else if (dspsub2_cardActiveSlot == 0) {
             msg = 2;
         } else {
             msg = 0x11;
         }
         dspsub2_DrawPromptWindow(msg);
-        dspsub2_DrawYesNoPrompt(D_800F5DBC[0], D_800F5DBC[1], D_800F5DC4);
+        dspsub2_DrawYesNoPrompt(dspsub2_cardSlotPresent[0], dspsub2_cardSlotPresent[1], dspsub2_cardActiveSlot);
         break;
     case 2:
     case 3:
     case 4:
-        card = &D_800F5DD0[menu->slot];
+        card = &dspsub2_cardStates[menu->slot];
         switch (menu->message) {
         case 0:
             if (!menu->saving) {
@@ -341,7 +341,7 @@ void dspsub2_DrawSaveScreen(void) {
         }
         /* Three separate tests on the poll result, as in the original. */
         if (card->poll != -1 && card->poll >= 0 && card->poll == 0 && card->status == 2) {
-            if (D_800F5DAC[menu->slot] != 0) {
+            if (dspsub2_cardFileCount[menu->slot] != 0) {
 #ifdef VERSION_EU
                 dspsub2_cardDrawCtx.kind = 1;
                 dspsub2_DrawFixedSprites(2, dspsub2_slotEntryCoords[menu->unk16][0], (s16)(dspsub2_scrollCurY - (s16)(dspsub2_scrollTopY - 0x58)));
@@ -351,7 +351,7 @@ void dspsub2_DrawSaveScreen(void) {
                 dspsub2_DrawFixedSprites(2, dspsub2_slotEntryCoords[menu->unk16][0], dspsub2_scrollCurY - top);
 #endif
             }
-            for (i = 0; i < D_800F5DAC[menu->slot]; i++) {
+            for (i = 0; i < dspsub2_cardFileCount[menu->slot]; i++) {
                 entry = &dspsub2_cardSlotSummaries[menu->slot][dspsub2_cardBlockIndices[menu->slot][i]];
                 if (entry->unk2 == -1) {
                     if (menu->saving) {
@@ -402,7 +402,7 @@ void dspsub2_DrawSaveScreen(void) {
                 dspsub2_DrawSprite16(0, 8, 0x38);
 #endif
             }
-            if (dspsub2_scrollTopY < (D_800F5DAC[menu->slot] - 3) * 40) {
+            if (dspsub2_scrollTopY < (dspsub2_cardFileCount[menu->slot] - 3) * 40) {
 #ifdef VERSION_EU
                 dspsub2_DrawSprite16(1, 8, 0xC8);
 #else

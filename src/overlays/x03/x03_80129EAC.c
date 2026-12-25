@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern SBoxAttr D_80135114[];
+extern SBoxAttr x03_objBoxesE[];
 extern u8 D_8009C130, D_8009C36B;
 
 /* The trigger stores a halfword continuation across unkC2 and padC3. */
@@ -70,7 +70,7 @@ void x03_FacePlayerRunDialogJump(Obj *obj) {
         obj->velY2 = -1536;
         obj->hitFlag = 0;
         obj->substate2 = 71;
-        obj->anim = D_80135114[obj->subtype].anims[1];
+        obj->anim = x03_objBoxesE[obj->subtype].anims[1];
         Anim_Step(obj, 0);
         break;
     case 71:
@@ -94,20 +94,20 @@ void x03_FacePlayerRunDialogJump(Obj *obj) {
     case 73:
         Audio_InvalidateAndRestart(36, 0);
         obj->dirFlags ^= 1;
-        obj->anim = D_80135114[obj->subtype].anims[4];
+        obj->anim = x03_objBoxesE[obj->subtype].anims[4];
         Anim_Step(obj, 0);
         obj->substate2 = 120;
         NEXT_PHASE(obj) = 251;
         break;
     case 90:
-        obj->anim = D_80135114[obj->subtype].anims[5];
+        obj->anim = x03_objBoxesE[obj->subtype].anims[5];
         Anim_Step(obj, 0);
         obj->substate2 = 91;
         break;
     case 91:
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            obj->anim = D_80135114[obj->subtype].anims[4];
+            obj->anim = x03_objBoxesE[obj->subtype].anims[4];
             Anim_Step(obj, 0);
             obj->substate2 = NEXT_PHASE(obj);
         }
@@ -201,14 +201,14 @@ void x03_FacePlayerRunDialogJump(Obj *obj) {
 void x03_InitBoundsSelectStartingAnim(Obj *obj) {
     u8 flags, state, layer;
 
-    obj->boxHalfW = D_80135114[obj->subtype].box[0];
-    obj->boxW = D_80135114[obj->subtype].box[1];
-    obj->boxHalfH = D_80135114[obj->subtype].box[2];
-    obj->boxH = D_80135114[obj->subtype].box[3];
-    obj->tpage = D_80135114[obj->subtype].tpage;
-    obj->model = sp_TexSlots[D_80135114[obj->subtype].idx];
+    obj->boxHalfW = x03_objBoxesE[obj->subtype].box[0];
+    obj->boxW = x03_objBoxesE[obj->subtype].box[1];
+    obj->boxHalfH = x03_objBoxesE[obj->subtype].box[2];
+    obj->boxH = x03_objBoxesE[obj->subtype].box[3];
+    obj->tpage = x03_objBoxesE[obj->subtype].tpage;
+    obj->model = sp_TexSlots[x03_objBoxesE[obj->subtype].idx];
     Anim_ReloadCountdown(obj);
-    obj->anim = D_80135114[obj->subtype].anims[4];
+    obj->anim = x03_objBoxesE[obj->subtype].anims[4];
     Anim_Step(obj, 0);
     flags = obj->dispatchList;
     obj->drawMode = 2;
@@ -287,7 +287,7 @@ s16 x03_CheckProgFlags(void) {
     return 0;
 }
 
-extern SBoxAttr D_80135120[];
+extern SBoxAttr x03_objBoxesF[];
 
 /* Handle interaction, dialogue, jumping and player release for trigger 40. */
 void x03_HandleInteractDialogJumpingPlayer(Obj *obj) {
@@ -352,7 +352,7 @@ void x03_HandleInteractDialogJumpingPlayer(Obj *obj) {
     case 51:
         break;
     case 70:
-        obj->anim = D_80135120[obj->subtype].anims[2];
+        obj->anim = x03_objBoxesF[obj->subtype].anims[2];
         Anim_Step(obj, 0);
         obj->velX2 = 256;
         obj->velY2 = -1024;
@@ -390,14 +390,14 @@ void x03_HandleInteractDialogJumpingPlayer(Obj *obj) {
         NEXT_PHASE(obj) = 250;
         break;
     case 90:
-        obj->anim = D_80135120[obj->subtype].anims[1];
+        obj->anim = x03_objBoxesF[obj->subtype].anims[1];
         Anim_Step(obj, 0);
         obj->substate2 = 91;
         break;
     case 91:
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            obj->anim = D_80135120[obj->subtype].anims[0];
+            obj->anim = x03_objBoxesF[obj->subtype].anims[0];
             Anim_Step(obj, 0);
             obj->substate2 = NEXT_PHASE(obj);
         }
@@ -492,13 +492,13 @@ void x03_AdvanceTriggerRunSubstateIdx(Obj *obj) {
 void x03_SetTriggerBoundsAnimRetire(Obj *obj) {
     u8 flags, state, layer;
 
-    obj->boxHalfW = D_80135120[obj->subtype].box[0];
-    obj->boxW = D_80135120[obj->subtype].box[1];
-    obj->boxHalfH = D_80135120[obj->subtype].box[2];
-    obj->boxH = D_80135120[obj->subtype].box[3];
-    obj->tpage = D_80135120[obj->subtype].tpage;
-    obj->model = sp_TexSlots[D_80135120[obj->subtype].idx];
-    obj->anim = D_80135120[obj->subtype].anims[0];
+    obj->boxHalfW = x03_objBoxesF[obj->subtype].box[0];
+    obj->boxW = x03_objBoxesF[obj->subtype].box[1];
+    obj->boxHalfH = x03_objBoxesF[obj->subtype].box[2];
+    obj->boxH = x03_objBoxesF[obj->subtype].box[3];
+    obj->tpage = x03_objBoxesF[obj->subtype].tpage;
+    obj->model = sp_TexSlots[x03_objBoxesF[obj->subtype].idx];
+    obj->anim = x03_objBoxesF[obj->subtype].anims[0];
     Anim_ReloadCountdown(obj);
     flags = obj->dispatchList;
     obj->drawMode = 2;

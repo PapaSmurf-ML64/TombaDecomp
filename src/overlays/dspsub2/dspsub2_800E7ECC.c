@@ -1,9 +1,9 @@
 #include "common.h"
 #ifdef VERSION_JP
-#define D_800F5DAC D_800F5DAC_arr
+#define dspsub2_cardFileCount D_800F5DAC_arr
 #include "dspsub2.h"
-#undef D_800F5DAC
-extern s16 D_800F5DAC;
+#undef dspsub2_cardFileCount
+extern s16 dspsub2_cardFileCount;
 #else
 #include "dspsub2.h"
 #endif
@@ -22,8 +22,8 @@ extern u8 D_800E1188[];
 void dspsub2_BuildSaveBlock(s32 slot);
 s32 dspsub2_VerifyChecksum(u8 *p, s32 n);
 
-extern char *D_800F55EC[];
-extern char dspsub2_cardPathBuf[], D_800F5D28[], D_800E7468[], D_800E7478[];
+extern char *dspsub2_cardDevicePaths[];
+extern char dspsub2_cardPathBuf[], dspsub2_cardFileNameBuf[], D_800E7468[], D_800E7478[];
 #ifdef VERSION_EU
 extern s16 sp_CardSlotIdx;
 extern char *D_800F6520[];
@@ -68,9 +68,9 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
                     }
                 }
             }
-            D_800F5DAC = n;
-            for (i = 0; i < D_800F5DAC - 1; i++) {
-                for (j = i + 1; j < D_800F5DAC; j++) {
+            dspsub2_cardFileCount = n;
+            for (i = 0; i < dspsub2_cardFileCount - 1; i++) {
+                for (j = i + 1; j < dspsub2_cardFileCount; j++) {
                     if (card->slots[dspsub2_cardBlockIndices[0][i]] > card->slots[dspsub2_cardBlockIndices[0][j]]) {
                         s32 temp = dspsub2_cardBlockIndices[0][i];
                         dspsub2_cardBlockIndices[0][i] = dspsub2_cardBlockIndices[0][j];
@@ -84,7 +84,7 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
                 if (last->x == 255) {
                     if (menu->saving) {
                         menu->unk16 = 0;
-                        for (i = 0; i < D_800F5DAC; i++) {
+                        for (i = 0; i < dspsub2_cardFileCount; i++) {
                             if (dspsub2_cardSlotSummaries[0][dspsub2_cardBlockIndices[0][i]].unk2 == -1) {
                                 menu->unk16 = i;
                                 break;
@@ -95,7 +95,7 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
                     }
                 } else {
                     menu->unk16 = 0;
-                    for (i = 0; i < D_800F5DAC; i++) {
+                    for (i = 0; i < dspsub2_cardFileCount; i++) {
                         if (card->slots[dspsub2_cardBlockIndices[0][i]] == last->x) {
                             menu->unk16 = i;
                             break;
@@ -147,7 +147,7 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
             }
         } else if (sp_PadPressed & 0x4000) {
             /* Match the register assignment for the lower-bound check. */
-            register s32 limit asm("v1") = D_800F5DAC - 2;
+            register s32 limit asm("v1") = dspsub2_cardFileCount - 2;
             if (menu->unk16 < limit) {
                 menu->unk16 += 2;
                 dspsub2_scrollTargetY += 56;
@@ -161,7 +161,7 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
             }
         } else if (sp_PadPressed & 0x2000) {
             /* Match the register assignment for the right-column check. */
-            register s32 count asm("v0") = D_800F5DAC;
+            register s32 count asm("v0") = dspsub2_cardFileCount;
             register s32 limit asm("v1") = count - 1;
             if (!(menu->unk16 & 1) && menu->unk16 < limit) {
                 menu->unk16++;
@@ -202,9 +202,9 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
         }
         break;
     case 6:
-        strcpy(dspsub2_cardPathBuf, D_800F55EC[menu->slot]);
+        strcpy(dspsub2_cardPathBuf, dspsub2_cardDevicePaths[menu->slot]);
         strncat(dspsub2_cardPathBuf, card->names[dspsub2_cardBlockIndices[0][menu->unk16]], 20);
-        strncpy(D_800F5D28, card->names[dspsub2_cardBlockIndices[0][menu->unk16]] + 12, 8);
+        strncpy(dspsub2_cardFileNameBuf, card->names[dspsub2_cardBlockIndices[0][menu->unk16]] + 12, 8);
         if (erase(dspsub2_cardPathBuf)) {
             menu->timer = 1;
             menu->prompt++;
@@ -221,9 +221,9 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
         break;
     case 8:
         dspsub2_BuildSaveBlock(card->slots[dspsub2_cardBlockIndices[0][menu->unk16]]);
-        strcpy(dspsub2_cardPathBuf, D_800F55EC[menu->slot]);
+        strcpy(dspsub2_cardPathBuf, dspsub2_cardDevicePaths[menu->slot]);
         strncat(dspsub2_cardPathBuf, D_800E7468, 12);
-        strncat(dspsub2_cardPathBuf, D_800F5D28, 8);
+        strncat(dspsub2_cardPathBuf, dspsub2_cardFileNameBuf, 8);
         if (dspsub2_CardPoll(card, menu->slot) == 0 &&
             dspsub2_CardWriteFile(dspsub2_cardPathBuf, D_800E1188, 0xC00, 1) != 0) {
             menu->message = 0;
@@ -241,7 +241,7 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
         }
         break;
     case 10:
-        strcpy(dspsub2_cardPathBuf, D_800F55EC[menu->slot]);
+        strcpy(dspsub2_cardPathBuf, dspsub2_cardDevicePaths[menu->slot]);
         strncat(dspsub2_cardPathBuf, card->names[dspsub2_cardBlockIndices[0][menu->unk16]], 20);
         retries = 3;
         do {
@@ -289,7 +289,7 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
             Sound_Play(27, 28);
             menu->prompt = 2;
         } else if (sp_PadPressed & 0x10) {
-            sprintf(D_800F5D28, D_800E7478, card->slots[dspsub2_cardBlockIndices[0][menu->unk16]]);
+            sprintf(dspsub2_cardFileNameBuf, D_800E7478, card->slots[dspsub2_cardBlockIndices[0][menu->unk16]]);
             menu->message = 6;
             menu->timer = 4;
             Sound_Play(10, 10);
@@ -311,8 +311,8 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
             menu->timer = 3;
             menu->prompt++;
         } else {
-            if (menu->unk16 >= D_800F5DAC[menu->slot]) {
-                menu->unk16 = D_800F5DAC[menu->slot] - 1;
+            if (menu->unk16 >= dspsub2_cardFileCount[menu->slot]) {
+                menu->unk16 = dspsub2_cardFileCount[menu->slot] - 1;
             }
             dspsub2_scrollTargetY = menu->unk16 * 40;
             dspsub2_scrollCurY = dspsub2_scrollTargetY;
@@ -342,9 +342,9 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
                     }
                 }
             }
-            D_800F5DAC[menu->slot] = n;
-            for (i = 0; i < D_800F5DAC[menu->slot] - 1; i++) {
-                for (j = i + 1; j < D_800F5DAC[menu->slot]; j++) {
+            dspsub2_cardFileCount[menu->slot] = n;
+            for (i = 0; i < dspsub2_cardFileCount[menu->slot] - 1; i++) {
+                for (j = i + 1; j < dspsub2_cardFileCount[menu->slot]; j++) {
                     if (card->slots[CARD_INDEX(i)] > card->slots[CARD_INDEX(j)]) {
                         s32 temp = CARD_INDEX(i);
                         CARD_INDEX(i) = CARD_INDEX(j);
@@ -365,7 +365,7 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
                 if (selected == 255) {
                     if (menu->saving) {
                         menu->unk16 = 0;
-                        for (i = 0; i < D_800F5DAC[menu->slot]; i++) {
+                        for (i = 0; i < dspsub2_cardFileCount[menu->slot]; i++) {
                             if (dspsub2_cardSlotSummaries[menu->slot][CARD_INDEX(i)].unk2 == -1) {
                                 menu->unk16 = i;
                                 break;
@@ -376,7 +376,7 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
                     }
                 } else {
                     menu->unk16 = 0;
-                    for (i = 0; i < D_800F5DAC[menu->slot]; i++) {
+                    for (i = 0; i < dspsub2_cardFileCount[menu->slot]; i++) {
                         if (card->slots[CARD_INDEX(i)] == *last) {
                             menu->unk16 = i;
                             break;
@@ -427,7 +427,7 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
                 menu->phase++;
             }
         } else if (sp_PadPressed & 0x40) {
-            if (menu->unk16 < D_800F5DAC[menu->slot] - 1) {
+            if (menu->unk16 < dspsub2_cardFileCount[menu->slot] - 1) {
                 menu->unk16++;
                 dspsub2_scrollTargetY += 40;
                 Sound_PlayGetChannel(8);
@@ -489,9 +489,9 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
         }
         break;
     case 6:
-        strcpy(dspsub2_cardPathBuf, D_800F55EC[menu->slot]);
+        strcpy(dspsub2_cardPathBuf, dspsub2_cardDevicePaths[menu->slot]);
         strncat(dspsub2_cardPathBuf, card->names[CARD_SELECTION], 20);
-        strncpy(D_800F5D28, card->names[CARD_SELECTION] + 12, 8);
+        strncpy(dspsub2_cardFileNameBuf, card->names[CARD_SELECTION] + 12, 8);
         if (erase(dspsub2_cardPathBuf)) {
             menu->timer = 1;
             menu->prompt++;
@@ -508,13 +508,13 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
         break;
     case 8:
         dspsub2_BuildSaveBlock(card->slots[CARD_SELECTION]);
-        strcpy(dspsub2_cardPathBuf, D_800F55EC[menu->slot]);
+        strcpy(dspsub2_cardPathBuf, dspsub2_cardDevicePaths[menu->slot]);
 #ifdef VERSION_EU
         strncat(dspsub2_cardPathBuf, D_800F6520[sp_CardSlotIdx], 12);
 #else
         strncat(dspsub2_cardPathBuf, D_800E7468, 12);
 #endif
-        strncat(dspsub2_cardPathBuf, D_800F5D28, 8);
+        strncat(dspsub2_cardPathBuf, dspsub2_cardFileNameBuf, 8);
         if (!dspsub2_CardPoll(card, menu->slot)) {
             if (dspsub2_CardWriteFile(dspsub2_cardPathBuf, D_800E1188, 0xC00, 1)) {
                 menu->message = 0;
@@ -540,7 +540,7 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
         }
         break;
     case 10:
-        strcpy(dspsub2_cardPathBuf, D_800F55EC[menu->slot]);
+        strcpy(dspsub2_cardPathBuf, dspsub2_cardDevicePaths[menu->slot]);
         strncat(dspsub2_cardPathBuf, card->names[CARD_SELECTION], 20);
         retries = 3;
         do {
@@ -620,7 +620,7 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
                 Sound_Play(27, 28);
                 menu->prompt = 2;
             } else if (sp_PadPressed & 0x4000) {
-                sprintf(D_800F5D28, D_800E7478, card->slots[CARD_SELECTION]);
+                sprintf(dspsub2_cardFileNameBuf, D_800E7478, card->slots[CARD_SELECTION]);
                 menu->message = 6;
                 menu->timer = 4;
                 Sound_Play(10, 10);
@@ -723,7 +723,7 @@ s32 dspsub2_CardFormatConfirm(CardMenu *menu, CardState *card) {
         menu->message = 8;
         menu->prompt = 5;
         do {
-            if (format(D_800F55EC[menu->slot]) == 1) {
+            if (format(dspsub2_cardDevicePaths[menu->slot]) == 1) {
                 retries = 0;
                 menu->message = 12;
                 menu->prompt = 4;
@@ -764,10 +764,10 @@ s32 dspsub2_CardSlotDispatch(void) {
 
     switch (menu->phase) {
     case 0:
-        D_800F5DD0[0].poll = -3;
-        D_800F5DD0[0].lastPoll = -3;
-        D_800F5DAC = 0;
-        D_800F5DD0[0].status = 0;
+        dspsub2_cardStates[0].poll = -3;
+        dspsub2_cardStates[0].lastPoll = -3;
+        dspsub2_cardFileCount = 0;
+        dspsub2_cardStates[0].status = 0;
         menu->slot = 0;
         menu->message = 1;
         menu->pollTimer = 4;
@@ -776,7 +776,7 @@ s32 dspsub2_CardSlotDispatch(void) {
         menu->phase++;
         break;
     case 1:
-        card = &D_800F5DD0[menu->slot];
+        card = &dspsub2_cardStates[menu->slot];
         if (--menu->pollTimer == 0) {
             menu->pollTimer = 90;
             card->poll = dspsub2_CardPoll(card, menu->slot);
@@ -856,13 +856,13 @@ s32 dspsub2_CardSlotDispatch(void) {
     case 0:
         menu->slot = 0;
         for (i = 0; i < 2; i++) {
-            card = &D_800F5DD0[i];
+            card = &dspsub2_cardStates[i];
             card->status = 0;
             card->poll = -3;
             card->lastPoll = -3;
-            D_800F5DAC[i] = 0;
+            dspsub2_cardFileCount[i] = 0;
         }
-        D_800F5DC4 = 0;
+        dspsub2_cardActiveSlot = 0;
         D_800F5DC8 = 0;
         menu->message = 1;
         menu->pollTimer = 4;
@@ -875,38 +875,38 @@ s32 dspsub2_CardSlotDispatch(void) {
             D_800F5DC8 = 1;
             menu->pollTimer = 30;
             for (i = 1; i >= 0; i--) {
-                card = &D_800F5DD0[i];
+                card = &dspsub2_cardStates[i];
                 card->poll = dspsub2_CardPoll(card, i);
                 if (card->poll != card->lastPoll) {
                     card->lastPoll = card->poll;
                     if (card->status == 1 || card->status == -1) {
-                        D_800F5DBC[i] = 1;
-                        D_800F5DC4 = i + 1;
+                        dspsub2_cardSlotPresent[i] = 1;
+                        dspsub2_cardActiveSlot = i + 1;
                     } else {
-                        D_800F5DBC[i] = 0;
+                        dspsub2_cardSlotPresent[i] = 0;
                     }
                 }
             }
         }
-        if (D_800F5DBC[0]) {
-            if (D_800F5DBC[1]) {
-                if ((sp_PadPressed & 0x80) && D_800F5DC4 == 2) {
-                    D_800F5DC4 = 1;
+        if (dspsub2_cardSlotPresent[0]) {
+            if (dspsub2_cardSlotPresent[1]) {
+                if ((sp_PadPressed & 0x80) && dspsub2_cardActiveSlot == 2) {
+                    dspsub2_cardActiveSlot = 1;
                     Sound_PlayGetChannel(8);
-                } else if ((sp_PadPressed & 0x20) && D_800F5DC4 == 1) {
-                    D_800F5DC4 = 2;
+                } else if ((sp_PadPressed & 0x20) && dspsub2_cardActiveSlot == 1) {
+                    dspsub2_cardActiveSlot = 2;
                     Sound_PlayGetChannel(8);
                 }
             } else {
-                D_800F5DC4 = 1;
+                dspsub2_cardActiveSlot = 1;
             }
-        } else if (D_800F5DBC[1]) {
-            D_800F5DC4 = 2;
+        } else if (dspsub2_cardSlotPresent[1]) {
+            dspsub2_cardActiveSlot = 2;
         } else {
-            D_800F5DC4 = 0;
+            dspsub2_cardActiveSlot = 0;
         }
-        if ((sp_PadPressed & 0x4000) && D_800F5DC4) {
-            menu->slot = D_800F5DC4 - 1;
+        if ((sp_PadPressed & 0x4000) && dspsub2_cardActiveSlot) {
+            menu->slot = dspsub2_cardActiveSlot - 1;
             Sound_Play(10, 10);
             menu->message = 1;
             menu->pollTimer = 1;
@@ -918,7 +918,7 @@ s32 dspsub2_CardSlotDispatch(void) {
         }
         break;
     case 2:
-        card = &D_800F5DD0[menu->slot];
+        card = &dspsub2_cardStates[menu->slot];
         if (--menu->pollTimer == 0) {
             menu->pollTimer = 90;
             card->poll = dspsub2_CardPoll(card, menu->slot);
@@ -1056,13 +1056,13 @@ typedef struct { u8 bytes[32]; } CardPalette;
 typedef struct { u8 bytes[384]; } CardIcons;
 #ifdef VERSION_JP
 typedef struct { s8 bytes[22]; } CardStageName;
-extern CardStageName **D_800F5424[];
+extern CardStageName **dspsub2_cardTitleGlyphs[];
 extern CardGlyph *D_800F28B0[];
 extern CardTitle D_800E74F4;
 extern CardPalette D_800F55CC;
 extern CardIcons D_800F544C;
 #else
-extern CardGlyph *D_800F5424[];
+extern CardGlyph *dspsub2_cardTitleGlyphs[];
 #ifdef VERSION_EU
 extern CardTitle *D_800F6538[];
 extern CardPalette *D_800F6530[];
@@ -1102,7 +1102,7 @@ void dspsub2_BuildSaveBlock(s32 slot) {
     totalHours = g_PlayTimeFrames / 216000;
     hours = totalHours % 1000;
     minutes = g_PlayTimeFrames / 3600 - totalHours * 60;
-    digit = (u8 *)D_800F5424[g_Stage][g_Area];
+    digit = (u8 *)dspsub2_cardTitleGlyphs[g_Stage][g_Area];
     *(CardStageName *)(block + 0x2E) = *(CardStageName *)digit;
     digit = digits;
     *digit++ = hours / 100 % 10;
@@ -1182,9 +1182,9 @@ void dspsub2_BuildSaveBlock(s32 slot) {
     base = block;
     for (i = 0; i < 2; i++) {
 #ifdef VERSION_EU
-        *(CardGlyph *)(base + i * 2 + 0x16) = *D_800F5424[*digit++];
+        *(CardGlyph *)(base + i * 2 + 0x16) = *dspsub2_cardTitleGlyphs[*digit++];
 #else
-        *(CardGlyph *)(base + i * 2 + 0x14) = *D_800F5424[*digit++];
+        *(CardGlyph *)(base + i * 2 + 0x14) = *dspsub2_cardTitleGlyphs[*digit++];
 #endif
     }
 
@@ -1207,9 +1207,9 @@ void dspsub2_BuildSaveBlock(s32 slot) {
     for (i = 0; i < 6; i++) {
         if (i != 3) {
 #ifdef VERSION_EU
-            *(CardGlyph *)(base + i * 2 + 0x1E) = *D_800F5424[*digit++];
+            *(CardGlyph *)(base + i * 2 + 0x1E) = *dspsub2_cardTitleGlyphs[*digit++];
 #else
-            *(CardGlyph *)(base + i * 2 + 0x1C) = *D_800F5424[*digit++];
+            *(CardGlyph *)(base + i * 2 + 0x1C) = *dspsub2_cardTitleGlyphs[*digit++];
 #endif
         }
     }
@@ -1223,9 +1223,9 @@ void dspsub2_BuildSaveBlock(s32 slot) {
     base = block;
     for (i = 0; i < 2; i++) {
 #ifdef VERSION_EU
-        *(CardGlyph *)(base + i * 2 + 0x30) = *D_800F5424[*digit++];
+        *(CardGlyph *)(base + i * 2 + 0x30) = *dspsub2_cardTitleGlyphs[*digit++];
 #else
-        *(CardGlyph *)(base + i * 2 + 0x2E) = *D_800F5424[*digit++];
+        *(CardGlyph *)(base + i * 2 + 0x2E) = *dspsub2_cardTitleGlyphs[*digit++];
 #endif
     }
 
@@ -1238,9 +1238,9 @@ void dspsub2_BuildSaveBlock(s32 slot) {
     base = block;
     for (i = 0; i < 2; i++) {
 #ifdef VERSION_EU
-        *(CardGlyph *)(base + i * 2 + 0x40) = *D_800F5424[*digit++];
+        *(CardGlyph *)(base + i * 2 + 0x40) = *dspsub2_cardTitleGlyphs[*digit++];
 #else
-        *(CardGlyph *)(base + i * 2 + 0x3E) = *D_800F5424[*digit++];
+        *(CardGlyph *)(base + i * 2 + 0x3E) = *dspsub2_cardTitleGlyphs[*digit++];
 #endif
     }
 

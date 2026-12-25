@@ -121,17 +121,17 @@ void x04_DispatchSubtypeUpdateWaitingTrigger(Obj *obj) {
     }
 }
 
-extern SBoxAttr D_80130458[];
+extern SBoxAttr x04_objBoxesC[];
 
 /* Initialize the object from its subtype and brightness-selected animation. */
 void x04_InitObjSubtypeBrightnessAnim(Obj *obj) {
-    obj->boxHalfW = D_80130458[obj->subtype].box[0];
-    obj->boxW = D_80130458[obj->subtype].box[1];
-    obj->boxHalfH = D_80130458[obj->subtype].box[2];
-    obj->boxH = D_80130458[obj->subtype].box[3];
-    obj->tpage = D_80130458[obj->subtype].tpage;
-    obj->model = sp_TexSlots[D_80130458[obj->subtype].idx];
-    obj->anim = D_80130458[obj->subtype].anims[obj->brightness];
+    obj->boxHalfW = x04_objBoxesC[obj->subtype].box[0];
+    obj->boxW = x04_objBoxesC[obj->subtype].box[1];
+    obj->boxHalfH = x04_objBoxesC[obj->subtype].box[2];
+    obj->boxH = x04_objBoxesC[obj->subtype].box[3];
+    obj->tpage = x04_objBoxesC[obj->subtype].tpage;
+    obj->model = sp_TexSlots[x04_objBoxesC[obj->subtype].idx];
+    obj->anim = x04_objBoxesC[obj->subtype].anims[obj->brightness];
     Anim_ReloadCountdown(obj);
     obj->drawMode = 2;
     obj->rot = 0;
@@ -309,7 +309,7 @@ void x04_AdvanceAnimHandleTriggerSubstate(Obj *obj) {
     }
 }
 
-extern SBoxAttr D_80130470[];
+extern SBoxAttr x04_objBoxesD[];
 
 /* Initialize the object when the progress flag is clear. */
 void x04_InitObjProgFlagClear(Obj *obj) {
@@ -318,13 +318,13 @@ void x04_InitObjProgFlagClear(Obj *obj) {
     if (D_8009C295 != 0) {
         return;
     }
-    obj->boxHalfW = D_80130470[obj->subtype].box[0];
-    obj->boxW = D_80130470[obj->subtype].box[1];
-    obj->boxHalfH = D_80130470[obj->subtype].box[2];
-    obj->boxH = D_80130470[obj->subtype].box[3];
-    obj->tpage = D_80130470[obj->subtype].tpage;
-    obj->model = sp_TexSlots[D_80130470[obj->subtype].idx];
-    obj->anim = D_80130470[obj->subtype].anims[obj->brightness];
+    obj->boxHalfW = x04_objBoxesD[obj->subtype].box[0];
+    obj->boxW = x04_objBoxesD[obj->subtype].box[1];
+    obj->boxHalfH = x04_objBoxesD[obj->subtype].box[2];
+    obj->boxH = x04_objBoxesD[obj->subtype].box[3];
+    obj->tpage = x04_objBoxesD[obj->subtype].tpage;
+    obj->model = sp_TexSlots[x04_objBoxesD[obj->subtype].idx];
+    obj->anim = x04_objBoxesD[obj->subtype].anims[obj->brightness];
     Anim_ReloadCountdown(obj);
     flags = obj->dispatchList;
     obj->drawMode = 2;

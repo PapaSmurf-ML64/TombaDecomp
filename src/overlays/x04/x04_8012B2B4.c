@@ -2,7 +2,7 @@
 
 extern u8 D_8009C295;
 
-extern void *D_80134A54, *D_80134A5C, *D_80134A88, *D_80134A90;
+extern void *D_80134A54, *D_80134A5C, *x04_effectAnimA, *x04_effectAnimB;
 
 /* Select contact event 9 or 10. */
 void x04_SelectContactEvent910(Obj *obj) {
@@ -262,7 +262,7 @@ void x04_SelectContactEvent45(Obj *obj) {
                 *(u16 *)((u8 *)obj + 0xAC) = 2;
                 *(volatile u16 *)&obj->dirFlags = contact & 1;
             }
-            obj->anim = D_80134A90;
+            obj->anim = x04_effectAnimB;
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -281,7 +281,7 @@ void x04_SelectContactEvent45(Obj *obj) {
                 *(u16 *)((u8 *)obj + 0xAC) = 2;
                 *(volatile u16 *)&obj->dirFlags = contact & 1;
             }
-            obj->anim = D_80134A90;
+            obj->anim = x04_effectAnimB;
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -296,7 +296,7 @@ void x04_SelectContactEvent45(Obj *obj) {
             g_Player.substate = 0;
             g_Player.substate2 = 0;
             *(s16 *)&obj->actionId = 0;
-            obj->anim = D_80134A88;
+            obj->anim = x04_effectAnimA;
             obj->substate2 = 0;
         }
         break;
@@ -381,7 +381,7 @@ void x04_RunEvent13OnContact(Obj *obj) {
             *(u16 *)((u8 *)obj + 0xAC) = 2;
             *(volatile u16 *)&obj->dirFlags = contact & 1;
         }
-        obj->anim = D_80134A90;
+        obj->anim = x04_effectAnimB;
         Anim_ReloadCountdown(obj);
         break;
     case 2:
@@ -394,7 +394,7 @@ void x04_RunEvent13OnContact(Obj *obj) {
             g_Player.substate = 0;
             g_Player.substate2 = 0;
             *(u16 *)((u8 *)obj + 0xAC) = 0;
-            obj->anim = D_80134A88;
+            obj->anim = x04_effectAnimA;
             obj->substate2 = 0;
         }
         break;
@@ -443,7 +443,7 @@ void x04_RunItem90ContactSeq(Obj *obj) {
             facing = g_PlayerDirFlags;
             *(u16 *)((u8 *)obj + 0xAC) = 2;
             *(u16 *)((u8 *)obj + 0x2E) = ~facing & 1;
-            obj->anim = D_80134A90;
+            obj->anim = x04_effectAnimB;
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -459,7 +459,7 @@ void x04_RunItem90ContactSeq(Obj *obj) {
                 g_InputLocked = 0;
                 g_EventLocked = 0;
                 *(u16 *)((u8 *)obj + 0xAC) = 0;
-                obj->anim = D_80134A88;
+                obj->anim = x04_effectAnimA;
                 obj->substate2 = 0;
             }
         }
@@ -469,7 +469,7 @@ void x04_RunItem90ContactSeq(Obj *obj) {
             g_InputLocked = 0;
             g_EventLocked = 0;
             *(u16 *)((u8 *)obj + 0xAC) = 0;
-            obj->anim = D_80134A88;
+            obj->anim = x04_effectAnimA;
             obj->substate2 = 0;
         }
         break;
@@ -487,7 +487,7 @@ void x04_RunItem90ContactSeq(Obj *obj) {
             *(Obj **)((u8 *)obj + 0x90) = Text_CreateDefault(3, 0, &obj->x);
             *(u16 *)((u8 *)obj + 0xAC) = 2;
             *(u16 *)((u8 *)obj + 0x2E) = obj->onFlaggedCell & 1;
-            obj->anim = D_80134A90;
+            obj->anim = x04_effectAnimB;
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -501,7 +501,7 @@ void x04_RunItem90ContactSeq(Obj *obj) {
             g_Player.substate = 0;
             g_Player.substate2 = 0;
             *(u16 *)((u8 *)obj + 0xAC) = 0;
-            obj->anim = D_80134A88;
+            obj->anim = x04_effectAnimA;
             obj->substate2 = 0;
         }
         break;
@@ -523,7 +523,7 @@ void x04_RunItem90ContactSeq(Obj *obj) {
             *(u16 *)((u8 *)obj + 0xAC) = 2;
         } while (0);
         *(u16 *)((u8 *)obj + 0x2E) = ~facing & 1;
-        obj->anim = D_80134A90;
+        obj->anim = x04_effectAnimB;
         Anim_ReloadCountdown(obj);
         break;
     case 7:
@@ -532,7 +532,7 @@ void x04_RunItem90ContactSeq(Obj *obj) {
             obj->parent->state = 3;
             *(u16 *)&obj->actionId = 0;
             obj->substate2++;
-            obj->anim = D_80134A88;
+            obj->anim = x04_effectAnimA;
         }
         break;
     case 8:
@@ -558,7 +558,7 @@ void x04_RunItem90ContactSeq(Obj *obj) {
             *(u16 *)&obj->actionId = 2;
             obj->substate2++;
             *(u16 *)((u8 *)obj + 0x2E) = 1 - obj->dirFlags;
-            obj->anim = D_80134A90;
+            obj->anim = x04_effectAnimB;
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -567,7 +567,7 @@ void x04_RunItem90ContactSeq(Obj *obj) {
         /* Scalar stores keep the helper and animation changes in order. */
         *(Obj **)((u8 *)obj + 0x90) = Text_CreateDefault(3, 2, &obj->x);
         *(u16 *)((u8 *)obj + 0xAC) = 2;
-        obj->anim = D_80134A90;
+        obj->anim = x04_effectAnimB;
         Anim_ReloadCountdown(obj);
         break;
     case 11:
@@ -576,7 +576,7 @@ void x04_RunItem90ContactSeq(Obj *obj) {
             obj->parent->state = 3;
             *(u16 *)&obj->actionId = 0;
             obj->substate2++;
-            obj->anim = D_80134A88;
+            obj->anim = x04_effectAnimA;
             obj->timer = 320;
             Audio_InvalidateAndRestart(0xBF, 0);
         }
@@ -591,7 +591,7 @@ void x04_RunItem90ContactSeq(Obj *obj) {
         /* Scalar stores keep the helper and animation changes in order. */
         *(Obj **)((u8 *)obj + 0x90) = Text_CreateDefault(3, 3, &obj->x);
         *(u16 *)((u8 *)obj + 0xAC) = 2;
-        obj->anim = D_80134A90;
+        obj->anim = x04_effectAnimB;
         Anim_ReloadCountdown(obj);
         break;
     case 14:
@@ -600,7 +600,7 @@ void x04_RunItem90ContactSeq(Obj *obj) {
             obj->parent->state = 3;
             *(u16 *)&obj->actionId = 0;
             obj->substate2++;
-            obj->anim = D_80134A88;
+            obj->anim = x04_effectAnimA;
             obj->timer = 120;
         }
         break;
@@ -617,7 +617,7 @@ void x04_RunItem90ContactSeq(Obj *obj) {
         /* Scalar stores keep the helper and animation changes in order. */
         *(Obj **)((u8 *)obj + 0x90) = Text_CreateDefault(3, 4, &obj->x);
         *(u16 *)((u8 *)obj + 0xAC) = 2;
-        obj->anim = D_80134A90;
+        obj->anim = x04_effectAnimB;
         Anim_ReloadCountdown(obj);
         break;
     case 17:
@@ -627,7 +627,7 @@ void x04_RunItem90ContactSeq(Obj *obj) {
             *(u16 *)&obj->actionId = 0;
             obj->substate2++;
             *(u16 *)((u8 *)obj + 0x2E) = 1 - obj->dirFlags;
-            obj->anim = D_80134A88;
+            obj->anim = x04_effectAnimA;
         }
         break;
     case 18:
@@ -804,7 +804,7 @@ void x04_SetUpOneFourAppearances(Obj *obj) {
             obj->renderFlags = 1;
             *(s16 *)((u8 *)obj + 8) = GetClut(288, 481);
             *(u16 *)((u8 *)obj + 0xAC) = 0;
-            obj->anim = D_80134A88;
+            obj->anim = x04_effectAnimA;
             break;
         case 2:
             obj->boxHalfW = 10;
@@ -1586,7 +1586,7 @@ void x04_SpawnCfgPosStartPlayer(s16 index, s16 fixed) {
     }
 }
 
-extern SpawnData D_8013074C;
+extern SpawnData x04_defaultSpawn;
 extern u8 D_8009C28C[];
 
 /* Spawn the base object and one fixed object per enabled progress flag. */
@@ -1597,12 +1597,12 @@ void x04_SpawnBaseObjOneFixed(Obj *parent) {
     if (obj != NULL) {
         obj->active = 3;
         obj->type = OBJ_ENEMY_OVERLAY_DISPATCH;
-        obj->dirFlags = D_8013074C.flags;
-        obj->subtype = D_8013074C.subtype;
-        obj->variant = D_8013074C.variant;
-        obj->x.h.i = D_8013074C.x;
-        obj->y.h.i = D_8013074C.y;
-        obj->z.h.i = D_8013074C.z;
+        obj->dirFlags = x04_defaultSpawn.flags;
+        obj->subtype = x04_defaultSpawn.subtype;
+        obj->variant = x04_defaultSpawn.variant;
+        obj->x.h.i = x04_defaultSpawn.x;
+        obj->y.h.i = x04_defaultSpawn.y;
+        obj->z.h.i = x04_defaultSpawn.z;
     }
     for (i = 0; i < 5; i++) {
         if (D_8009C28C[i]) {
@@ -2015,17 +2015,17 @@ void x04_RunObjUpdate(Obj *obj) {
     x04_FaceContactRunEvent0(obj);
 }
 
-extern SBoxAttr D_8013075C[];
+extern SBoxAttr x04_objBoxesE[];
 
 /* Initialize collision bounds, model and animation from the subtype table. */
 void x04_InitCollBoundsModelAnim(Obj *obj) {
-    obj->boxHalfW = D_8013075C[obj->subtype].box[0];
-    obj->boxW = D_8013075C[obj->subtype].box[1];
-    obj->boxHalfH = D_8013075C[obj->subtype].box[2];
-    obj->boxH = D_8013075C[obj->subtype].box[3];
-    obj->tpage = D_8013075C[obj->subtype].tpage;
-    obj->model = sp_TexSlots[D_8013075C[obj->subtype].idx];
-    obj->anim = D_8013075C[obj->subtype].anims[obj->animSelect];
+    obj->boxHalfW = x04_objBoxesE[obj->subtype].box[0];
+    obj->boxW = x04_objBoxesE[obj->subtype].box[1];
+    obj->boxHalfH = x04_objBoxesE[obj->subtype].box[2];
+    obj->boxH = x04_objBoxesE[obj->subtype].box[3];
+    obj->tpage = x04_objBoxesE[obj->subtype].tpage;
+    obj->model = sp_TexSlots[x04_objBoxesE[obj->subtype].idx];
+    obj->anim = x04_objBoxesE[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->depth = -6;
     obj->rot = 0;
@@ -2221,17 +2221,17 @@ void x04_WaitProgFlagsRunningUpdate(Obj *obj) {
     }
 }
 
-extern SBoxAttr D_80130768[];
+extern SBoxAttr x04_objBoxesF[];
 
 /* Initialize collision bounds, model and animation from the subtype table. */
 void x04_InitCollBoundsModelAnim2(Obj *obj) {
-    obj->boxHalfW = D_80130768[obj->subtype].box[0];
-    obj->boxW = D_80130768[obj->subtype].box[1];
-    obj->boxHalfH = D_80130768[obj->subtype].box[2];
-    obj->boxH = D_80130768[obj->subtype].box[3];
-    obj->tpage = D_80130768[obj->subtype].tpage;
-    obj->model = sp_TexSlots[D_80130768[obj->subtype].idx];
-    obj->anim = D_80130768[obj->subtype].anims[obj->animSelect];
+    obj->boxHalfW = x04_objBoxesF[obj->subtype].box[0];
+    obj->boxW = x04_objBoxesF[obj->subtype].box[1];
+    obj->boxHalfH = x04_objBoxesF[obj->subtype].box[2];
+    obj->boxH = x04_objBoxesF[obj->subtype].box[3];
+    obj->tpage = x04_objBoxesF[obj->subtype].tpage;
+    obj->model = sp_TexSlots[x04_objBoxesF[obj->subtype].idx];
+    obj->anim = x04_objBoxesF[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->renderFlags = 1;
     obj->clut = 0x780A;

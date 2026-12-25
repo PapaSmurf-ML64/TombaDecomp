@@ -183,8 +183,8 @@ the same table layout as `Text_Create` in the main executable.
 
 ## Map mode (`dspsub_MapMode`)
 
-State 0 copies the view block at `sp_ViewCam` to `D_80109398` (restored
-on every exit), sets up the marker `D_801094A4`, the area label object
+State 0 copies the view block at `sp_ViewCam` to `dspsub_savedViewCam` (restored
+on every exit), sets up the marker `dspsub_mapMarkerObj`, the area label object
 `dspsub_mapBgObj`, the object at `dspsub_mapCursorObj` and the two objects at
 `D_80110120`, and positions the menu view. States 2 and 4 read the
 direction from `dspsub_MapMoveOrReadDir` and start a four-frame move toward a

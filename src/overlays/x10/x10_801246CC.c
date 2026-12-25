@@ -2,7 +2,7 @@
 
 void x10_SelectInteractSubstatesContactBit(Obj *obj);
 
-extern SBoxAttr D_8012E6D0[];
+extern SBoxAttr x10_objBoxesC[];
 extern u8 D_8009C4AB;
 
 #ifdef VERSION_JP
@@ -152,7 +152,7 @@ void x10_OverlayStores16BitContinuation(Obj *obj) {
         obj->substate2 = 71;
         obj->hitFlag = 0;
         obj->timer = 200;
-        obj->anim = D_8012E6D0[obj->subtype].anims[1];
+        obj->anim = x10_objBoxesC[obj->subtype].anims[1];
         Anim_Step(obj, 0);
         Audio_InvalidateAndRestart(0x4E, 0);
         break;
@@ -169,14 +169,14 @@ void x10_OverlayStores16BitContinuation(Obj *obj) {
     case 73:
         break;
     case 90:
-        obj->anim = D_8012E6D0[obj->subtype].anims[2];
+        obj->anim = x10_objBoxesC[obj->subtype].anims[2];
         Anim_Step(obj, 0);
         obj->substate2 = 91;
         break;
     case 91:
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            obj->anim = D_8012E6D0[obj->subtype].anims[0];
+            obj->anim = x10_objBoxesC[obj->subtype].anims[0];
             Anim_Step(obj, 0);
             obj->substate2 = X10_NEXT_STATE(obj);
         }
@@ -272,14 +272,14 @@ void x10_OverlayStores16BitContinuation(Obj *obj) {
 void x10_InitBoundsSelectFirstAnim(Obj *obj) {
     u8 flags, state, layer;
 
-    obj->boxHalfW = D_8012E6D0[obj->subtype].box[0];
-    obj->boxW = D_8012E6D0[obj->subtype].box[1];
-    obj->boxHalfH = D_8012E6D0[obj->subtype].box[2];
-    obj->boxH = D_8012E6D0[obj->subtype].box[3];
-    obj->tpage = D_8012E6D0[obj->subtype].tpage;
-    obj->model = sp_TexSlots[D_8012E6D0[obj->subtype].idx];
+    obj->boxHalfW = x10_objBoxesC[obj->subtype].box[0];
+    obj->boxW = x10_objBoxesC[obj->subtype].box[1];
+    obj->boxHalfH = x10_objBoxesC[obj->subtype].box[2];
+    obj->boxH = x10_objBoxesC[obj->subtype].box[3];
+    obj->tpage = x10_objBoxesC[obj->subtype].tpage;
+    obj->model = sp_TexSlots[x10_objBoxesC[obj->subtype].idx];
     Anim_ReloadCountdown(obj);
-    obj->anim = D_8012E6D0[obj->subtype].anims[0];
+    obj->anim = x10_objBoxesC[obj->subtype].anims[0];
     Anim_Step(obj, 0);
     flags = obj->dispatchList;
     obj->drawMode = 2;

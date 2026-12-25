@@ -5,7 +5,7 @@
  * 0x800E750C (jtbl_800E750C). The text boundary is provisional: the file
  * starts after info_MapCopyLayer, at or before info_MapResolveSlope. */
 
-extern SAnimSet D_800EDB30[];
+extern SAnimSet info_actorAnimSets[];
 extern u8 *info_mapCellFlags;
 void info_SpawnChild19(Obj *obj, u8 type);
 void info_SpawnChild19Sub3(Obj *obj);
@@ -139,7 +139,7 @@ void info_MapCellFlag(Obj *obj, s16 x, s16 y) {
 
 /* Starts the object's stored animation (unk74, frame unk76) from its set. */
 void info_ObjStartStoredAnim(Obj *obj) {
-    obj->anim = D_800EDB30[obj->subtype].anims[obj->animIndex];
+    obj->anim = info_actorAnimSets[obj->subtype].anims[obj->animIndex];
     Anim_Step(obj, obj->animStartFrame);
 }
 
@@ -568,56 +568,56 @@ void info_ObjProgressUpdate(Obj *obj) {
     switch (g_PlayerDirFlags & 7) {
     case 0:
         obj->dirFlags = 0;
-        obj->anim = D_800EDB30[obj->subtype].anims[0xD2];
+        obj->anim = info_actorAnimSets[obj->subtype].anims[0xD2];
         obj->x.h.i = g_Player.x.h.i - 4;
         obj->y.h.i = g_Player.y.h.i - 0x10;
         obj->depth = g_Player.depth + 1;
         break;
     case 1:
         obj->dirFlags = 0;
-        obj->anim = D_800EDB30[obj->subtype].anims[0xD3];
+        obj->anim = info_actorAnimSets[obj->subtype].anims[0xD3];
         obj->x.h.i = g_Player.x.h.i - 4;
         obj->y.h.i = g_Player.y.h.i - 0x10;
         obj->depth = g_Player.depth - 2;
         break;
     case 2:
         obj->dirFlags = 0;
-        obj->anim = D_800EDB30[obj->subtype].anims[0xD3];
+        obj->anim = info_actorAnimSets[obj->subtype].anims[0xD3];
         obj->x.h.i = g_Player.x.h.i;
         obj->y.h.i = g_Player.y.h.i - 0x10;
         obj->depth = g_Player.depth - 2;
         break;
     case 3:
         obj->dirFlags = 2;
-        obj->anim = D_800EDB30[obj->subtype].anims[0xD3];
+        obj->anim = info_actorAnimSets[obj->subtype].anims[0xD3];
         obj->x.h.i = g_Player.x.h.i + 4;
         obj->y.h.i = g_Player.y.h.i - 0x10;
         obj->depth = g_Player.depth - 2;
         break;
     case 4:
         obj->dirFlags = 2;
-        obj->anim = D_800EDB30[obj->subtype].anims[0xD2];
+        obj->anim = info_actorAnimSets[obj->subtype].anims[0xD2];
         obj->x.h.i = g_Player.x.h.i + 4;
         obj->y.h.i = g_Player.y.h.i - 0x10;
         obj->depth = g_Player.depth + 1;
         break;
     case 5:
         obj->dirFlags = 2;
-        obj->anim = D_800EDB30[obj->subtype].anims[0xD3];
+        obj->anim = info_actorAnimSets[obj->subtype].anims[0xD3];
         obj->x.h.i = g_Player.x.h.i + 4;
         obj->y.h.i = g_Player.y.h.i - 0x10;
         obj->depth = g_Player.depth + 1;
         break;
     case 6:
         obj->dirFlags = 0;
-        obj->anim = D_800EDB30[obj->subtype].anims[0xD3];
+        obj->anim = info_actorAnimSets[obj->subtype].anims[0xD3];
         obj->x.h.i = g_Player.x.h.i;
         obj->y.h.i = g_Player.y.h.i - 0x10;
         obj->depth = g_Player.depth + 1;
         break;
     case 7:
         obj->dirFlags = 0;
-        obj->anim = D_800EDB30[obj->subtype].anims[0xD3];
+        obj->anim = info_actorAnimSets[obj->subtype].anims[0xD3];
         obj->x.h.i = g_Player.x.h.i - 4;
         obj->y.h.i = g_Player.y.h.i - 0x10;
         obj->depth = g_Player.depth + 1;

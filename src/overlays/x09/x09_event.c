@@ -4717,7 +4717,7 @@ void x09_LowerObjWaitRaiseReset(Obj *obj) {
     }
 }
 
-extern void *D_8012E22C;
+extern void *x09_effectAnim;
 
 /* Aim above the nearer screen edge, then fly toward it and check for contact. */
 void x09_AimNearerScreenEdgeFly(Obj *obj) {
@@ -4749,7 +4749,7 @@ void x09_AimNearerScreenEdgeFly(Obj *obj) {
             obj->rotY = Math_AngleBetween(start, target);
             *(volatile s16 *)&obj->animIndex = target.x;
             *(s16 *)&obj->actionId = 0;
-            obj->anim = D_8012E22C;
+            obj->anim = x09_effectAnim;
             Anim_ReloadCountdown(obj);
         } else {
             obj->substate2 = 2;
@@ -4770,7 +4770,7 @@ void x09_AimNearerScreenEdgeFly(Obj *obj) {
                 obj->velX = 1;
                 *(s16 *)&obj->actionId = 0;
             } while (0);
-            obj->anim = D_8012E22C;
+            obj->anim = x09_effectAnim;
             Anim_ReloadCountdown(obj);
         } else {
             if (!(obj->dirFlags & 1)) {

@@ -931,7 +931,7 @@ void x00_RepeatAnimSevenSfxRestart(Obj *obj) {
     Anim_Tick(obj);
 }
 
-extern void *D_8013A080, *D_8013A0A4, *D_8013A0B4;
+extern void *x00_effectAnimA, *D_8013A0A4, *D_8013A0B4;
 extern s16 *D_80138578[], D_801385A4[];
 extern u8 g_MoveTableBounceA[];
 
@@ -956,7 +956,7 @@ void x00_PatrolEnemy(Obj *obj) {
             *(volatile s16 *)&obj->timer2 = 240;
             FLAP_TIMER(obj) = 1;
             *(u16 *)&obj->actionId = 2;
-            obj->anim = D_8013A080;
+            obj->anim = x00_effectAnimA;
             Anim_ReloadCountdown(obj);
             /* Share the state write with the transition out of case 6. */
             next = 4;
@@ -966,7 +966,7 @@ void x00_PatrolEnemy(Obj *obj) {
             *(volatile u16 *)&obj->animSelect = 1;
             FLAP_TIMER(obj) = 1;
             *(u16 *)&obj->actionId = 2;
-            obj->anim = D_8013A080;
+            obj->anim = x00_effectAnimA;
             Anim_ReloadCountdown(obj);
             obj->moveTable = g_MoveTableBounceA;
             obj->substate3++;
@@ -988,7 +988,7 @@ void x00_PatrolEnemy(Obj *obj) {
         obj->velY -= 16;
         if (obj->velY <= -512 || Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i, obj->y.h.i - 24)) {
             *(u16 *)&obj->actionId = 2;
-            obj->anim = D_8013A080;
+            obj->anim = x00_effectAnimA;
             Anim_ReloadCountdown(obj);
             FLAP_TIMER(obj) = 1;
             FLAP_DIR(obj) = 0;
@@ -1004,7 +1004,7 @@ void x00_PatrolEnemy(Obj *obj) {
         obj->velY += 16;
         if (obj->velY >= 0 || Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i, obj->y.h.i - 24)) {
             *(u16 *)&obj->actionId = 2;
-            obj->anim = D_8013A080;
+            obj->anim = x00_effectAnimA;
             Anim_ReloadCountdown(obj);
             FLAP_TIMER(obj) = 1;
             FLAP_DIR(obj) = 0;
@@ -1025,7 +1025,7 @@ void x00_PatrolEnemy(Obj *obj) {
         if (--obj->timer2 == 0) {
             *(volatile s16 *)&obj->timer = 240;
             *(u16 *)&obj->actionId = 2;
-            obj->anim = D_8013A080;
+            obj->anim = x00_effectAnimA;
             Anim_ReloadCountdown(obj);
             obj->substate3 = 9;
         }
@@ -1076,14 +1076,14 @@ void x00_PatrolEnemy(Obj *obj) {
             Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i + step, obj->y.h.i + 24)) {
             *(volatile s16 *)&obj->timer2 = 60;
             *(u16 *)&obj->actionId = 2;
-            obj->anim = D_8013A080;
+            obj->anim = x00_effectAnimA;
             Anim_ReloadCountdown(obj);
             obj->substate3++;
         } else {
             limits = D_80138578[obj->subtype];
             if (obj->xRef->h.i < limits[0] || obj->xRef->h.i > limits[1]) {
                 *(u16 *)&obj->actionId = 2;
-                obj->anim = D_8013A080;
+                obj->anim = x00_effectAnimA;
                 Anim_ReloadCountdown(obj);
                 obj->substate3 = 9;
             }
@@ -1155,7 +1155,7 @@ advance:
         if ((u16)dx < 8 || Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i + step, obj->y.h.i + 24)) {
             *(volatile s16 *)&obj->timer2 = 60;
             *(u16 *)&obj->actionId = 2;
-            obj->anim = D_8013A080;
+            obj->anim = x00_effectAnimA;
             Anim_ReloadCountdown(obj);
             obj->substate3++;
         }
@@ -1310,7 +1310,7 @@ void x00_DiveTowardPlayerCarryContact(Obj *obj) {
             *(volatile s16 *)&obj->timer2 = 56;
             *(volatile s16 *)&obj->velX = 0;
             *(u16 *)&obj->actionId = 2;
-            obj->anim = D_8013A080;
+            obj->anim = x00_effectAnimA;
             Anim_ReloadCountdown(obj);
             obj->substate3++;
         }
@@ -1356,7 +1356,7 @@ void x00_DiveTowardPlayerCarryContact(Obj *obj) {
         } else if (--obj->timer2 == 0) {
             obj->scriptControl = 0;
             *(u16 *)&obj->actionId = 2;
-            obj->anim = D_8013A080;
+            obj->anim = x00_effectAnimA;
             Anim_ReloadCountdown(obj);
             obj->velY = -1024;
             obj->timer = 30;
@@ -1370,7 +1370,7 @@ void x00_DiveTowardPlayerCarryContact(Obj *obj) {
             if (blocked) {
                 obj->scriptControl = 0;
                 *(u16 *)&obj->actionId = 2;
-                obj->anim = D_8013A080;
+                obj->anim = x00_effectAnimA;
                 Anim_ReloadCountdown(obj);
                 obj->velY = -1024;
                 obj->timer = 30;
@@ -1380,7 +1380,7 @@ void x00_DiveTowardPlayerCarryContact(Obj *obj) {
                 if (obj->xRef->h.i < limits[0] || obj->xRef->h.i > limits[1]) {
                     obj->scriptControl = 0;
                     *(u16 *)&obj->actionId = 2;
-                    obj->anim = D_8013A080;
+                    obj->anim = x00_effectAnimA;
                     Anim_ReloadCountdown(obj);
                     obj->velY = -1024;
                     obj->timer = 30;
@@ -1517,7 +1517,7 @@ void x00_DispatchFlightHitReactsAlt(Obj *obj) {
         *(volatile s32 *)&obj->rotY = 0;
         *(volatile s32 *)&obj->rot = 0;
         *(u16 *)&obj->actionId = 2;
-        obj->anim = D_8013A080;
+        obj->anim = x00_effectAnimA;
         Anim_ReloadCountdown(obj);
         obj->model = sp_ExtraSpriteModels[0];
         obj->moveTable = g_MoveTableBounceA;
@@ -1594,7 +1594,7 @@ void x00_DispatchFlightHitReactsAlt(Obj *obj) {
             case 1:
                 if (--obj->timer == 0) {
                     *(u16 *)&obj->actionId = 2;
-                    obj->anim = D_8013A080;
+                    obj->anim = x00_effectAnimA;
                     Anim_ReloadCountdown(obj);
                     obj->substate2++;
                 }
@@ -1698,7 +1698,7 @@ void x00_DispatchFlightHitReactsAlt(Obj *obj) {
 
 extern void *D_8013A594[];
 extern void (*D_80138624[])(Obj *);
-extern X00Vertex D_80138630[][4];
+extern X00Vertex x00_quadVertsB[][4];
 
 /* Initialize a four-vertex sprite and restore its shape after contact. */
 void x00_InitFourVtxSpriteRestore(Obj *obj) {
@@ -1719,20 +1719,20 @@ void x00_InitFourVtxSpriteRestore(Obj *obj) {
         obj->brightness = 0;
         obj->substate = 0;
         obj->state++;
-        VERTICES(obj)[0] = D_80138630[obj->variant][0];
-        VERTICES(obj)[1] = D_80138630[obj->variant][1];
-        VERTICES(obj)[2] = D_80138630[obj->variant][2];
-        VERTICES(obj)[3] = D_80138630[obj->variant][3];
+        VERTICES(obj)[0] = x00_quadVertsB[obj->variant][0];
+        VERTICES(obj)[1] = x00_quadVertsB[obj->variant][1];
+        VERTICES(obj)[2] = x00_quadVertsB[obj->variant][2];
+        VERTICES(obj)[3] = x00_quadVertsB[obj->variant][3];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
         if (Obj_DispatchIfVisible(obj)) {
             D_80138624[obj->subtype](obj);
         } else if (obj->substate) {
-            VERTICES(obj)[0] = D_80138630[obj->variant][0];
-            VERTICES(obj)[1] = D_80138630[obj->variant][1];
-            VERTICES(obj)[2] = D_80138630[obj->variant][2];
-            VERTICES(obj)[3] = D_80138630[obj->variant][3];
+            VERTICES(obj)[0] = x00_quadVertsB[obj->variant][0];
+            VERTICES(obj)[1] = x00_quadVertsB[obj->variant][1];
+            VERTICES(obj)[2] = x00_quadVertsB[obj->variant][2];
+            VERTICES(obj)[3] = x00_quadVertsB[obj->variant][3];
             obj->substate = 0;
         }
         break;
@@ -1868,7 +1868,7 @@ void x00_ShiftVtxLikeLinkedPart(Obj *obj) {
     }
 }
 
-extern void *D_8013A4C4[], *D_8013A4C8, *D_8013A4D4;
+extern void *x00_actorAnimsC[], *D_8013A4C8, *x00_effectAnimB;
 
 /* Face the player, wait or hop, and release past the area-zero boundary. */
 void x00_FacePlayerWaitHopRelease(Obj *obj) {
@@ -1885,7 +1885,7 @@ void x00_FacePlayerWaitHopRelease(Obj *obj) {
     case 0:
         obj->dirFlags = obj->xRef->h.i < g_PlayerXRef[1];
         if (Rand() & 1) {
-            obj->anim = D_8013A4D4;
+            obj->anim = x00_effectAnimB;
             Anim_Step(obj, 1);
             obj->moveTable = g_MoveTableBounceB;
             obj->velY2 = -512;
@@ -1916,7 +1916,7 @@ void x00_FacePlayerWaitHopRelease(Obj *obj) {
         obj->y.w += obj->velY2 << 8;
         obj->velY2 += 32;
         if (obj->velY2 > 0) {
-            obj->anim = D_8013A4D4;
+            obj->anim = x00_effectAnimB;
             Anim_Step(obj, 4);
             obj->substate2 = 3;
         }
@@ -1934,7 +1934,7 @@ void x00_FacePlayerWaitHopRelease(Obj *obj) {
         obj->y.w += obj->velY2 << 8;
         obj->velY2 += 32;
         if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 8)) {
-            obj->anim = D_8013A4C4[0];
+            obj->anim = x00_actorAnimsC[0];
             Anim_ReloadCountdown(obj);
             obj->substate2 = 0;
         }

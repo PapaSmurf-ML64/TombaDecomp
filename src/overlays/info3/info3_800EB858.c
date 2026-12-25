@@ -777,19 +777,19 @@ void info3_PlatformTask(Obj *obj) {
     }
 }
 
-extern SBoxAttr D_800EE0A8[];
+extern SBoxAttr info3_objBoxes[];
 
 /* Load subtype attributes and start the selected animation. */
 void info3_CharInitFromSubtype(Obj *obj) {
     u8 state, flags;
 
-    obj->boxHalfW = D_800EE0A8[obj->subtype].box[0];
-    obj->boxW = D_800EE0A8[obj->subtype].box[1];
-    obj->boxHalfH = D_800EE0A8[obj->subtype].box[2];
-    obj->boxH = D_800EE0A8[obj->subtype].box[3];
-    obj->tpage = D_800EE0A8[obj->subtype].tpage;
-    obj->model = sp_TexSlots[D_800EE0A8[obj->subtype].idx];
-    obj->anim = D_800EE0A8[obj->subtype].anims[obj->animSelect];
+    obj->boxHalfW = info3_objBoxes[obj->subtype].box[0];
+    obj->boxW = info3_objBoxes[obj->subtype].box[1];
+    obj->boxHalfH = info3_objBoxes[obj->subtype].box[2];
+    obj->boxH = info3_objBoxes[obj->subtype].box[3];
+    obj->tpage = info3_objBoxes[obj->subtype].tpage;
+    obj->model = sp_TexSlots[info3_objBoxes[obj->subtype].idx];
+    obj->anim = info3_objBoxes[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     state = obj->state + 1;
     obj->brightness = 0x7F;

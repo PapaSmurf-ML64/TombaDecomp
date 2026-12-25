@@ -2044,7 +2044,7 @@ typedef struct MoveChoices {
 } MoveChoices;
 
 const MoveChoices func_801155A8 = {{0, 1, 1, 1, 0, 1, 1, 1}};
-extern void *D_8013DAB8, *D_8013DAC4;
+extern void *x01_effectAnimA, *D_8013DAC4;
 
 /* Choose between waiting and walking, turning at the ends of the range. */
 void x01_ChooseWaitingWalkingTurningEnds(Obj *obj) {
@@ -2059,7 +2059,7 @@ void x01_ChooseWaitingWalkingTurningEnds(Obj *obj) {
     case 1:
         switch (choices.state[Rand() & 7]) {
         case 0:
-            obj->anim = D_8013DAB8;
+            obj->anim = x01_effectAnimA;
             Anim_ReloadCountdown(obj);
             obj->timer = 30;
             obj->substate2 = 2;
@@ -2145,7 +2145,7 @@ void x01_FollowGroundVisAdvanceCam(Obj *obj) {
         *(volatile s16 *)&obj->slopeAngle = 0;
         *(s16 *)&obj->actionId = 0;
         obj->substate2++;
-        obj->anim = D_8013DAB8;
+        obj->anim = x01_effectAnimA;
         Anim_ReloadCountdown(obj);
         /* fall through */
     case 1:

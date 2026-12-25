@@ -711,7 +711,7 @@ void dspsub_DrawFrameQuads(s32 layer);
 #endif
 
 extern DDraw dspsub_textDrawCtx;
-extern void *D_80108374[];
+extern void *dspsub_menuLabelEntries[];
 extern u8 dspsub_defaultFont[];
 #ifdef VERSION_JP
 void dspsub_DrawGlyphStream(s32);
@@ -729,7 +729,7 @@ void dspsub_DrawMenuEntries(D3Ctx *ctx) {
         dspsub_textDrawCtx.y = 96;
         dspsub_textDrawCtx.page = ctx->unk10 + 1;
         dspsub_textDrawCtx.clut = 0x7C15;
-        dspsub_textDrawCtx.entry = D_80108374[1];
+        dspsub_textDrawCtx.entry = dspsub_menuLabelEntries[1];
         dspsub_textDrawCtx.font = dspsub_defaultFont;
         dspsub_DrawGlyphStream(5);
 #else
@@ -751,7 +751,7 @@ void dspsub_DrawMenuEntries(D3Ctx *ctx) {
         dspsub_textDrawCtx.page = ctx->unk10;
 #endif
         dspsub_textDrawCtx.clut = 0x7C15;
-        dspsub_textDrawCtx.entry = D_80108374[1];
+        dspsub_textDrawCtx.entry = dspsub_menuLabelEntries[1];
         dspsub_textDrawCtx.font = dspsub_defaultFont;
         dspsub_DrawGlyphStream(5, 1);
 #endif
@@ -766,7 +766,7 @@ void dspsub_DrawMenuEntries(D3Ctx *ctx) {
         if (index == 255) {
             index = 5;
         }
-        dspsub_textDrawCtx.entry = D_80108374[index];
+        dspsub_textDrawCtx.entry = dspsub_menuLabelEntries[index];
         dspsub_textDrawCtx.font = dspsub_defaultFont;
         dspsub_DrawGlyphStream(5);
 #else
@@ -791,7 +791,7 @@ void dspsub_DrawMenuEntries(D3Ctx *ctx) {
         if (index == 255) {
             index = 5;
         }
-        dspsub_textDrawCtx.entry = D_80108374[index];
+        dspsub_textDrawCtx.entry = dspsub_menuLabelEntries[index];
         dspsub_textDrawCtx.font = dspsub_defaultFont;
         dspsub_DrawGlyphStream(5, 1);
 #endif
@@ -802,7 +802,7 @@ void dspsub_DrawMenuEntries(D3Ctx *ctx) {
         dspsub_textDrawCtx.y = 126;
         dspsub_textDrawCtx.page = ctx->unk10 + 1;
         dspsub_textDrawCtx.clut = 0x7C15;
-        dspsub_textDrawCtx.entry = D_80108374[6];
+        dspsub_textDrawCtx.entry = dspsub_menuLabelEntries[6];
         dspsub_textDrawCtx.font = dspsub_defaultFont;
         dspsub_DrawGlyphStream(5);
 #else
@@ -820,7 +820,7 @@ void dspsub_DrawMenuEntries(D3Ctx *ctx) {
         dspsub_textDrawCtx.page = ctx->unk10;
 #endif
         dspsub_textDrawCtx.clut = 0x7C15;
-        dspsub_textDrawCtx.entry = D_80108374[6];
+        dspsub_textDrawCtx.entry = dspsub_menuLabelEntries[6];
         dspsub_textDrawCtx.font = dspsub_defaultFont;
         dspsub_DrawGlyphStream(5, 1);
 #endif
@@ -831,7 +831,7 @@ void dspsub_DrawMenuEntries(D3Ctx *ctx) {
         dspsub_textDrawCtx.y = 141;
         dspsub_textDrawCtx.page = ctx->unk10 + 1;
         dspsub_textDrawCtx.clut = 0x7C15;
-        dspsub_textDrawCtx.entry = D_80108374[7];
+        dspsub_textDrawCtx.entry = dspsub_menuLabelEntries[7];
         dspsub_textDrawCtx.font = dspsub_defaultFont;
         dspsub_DrawGlyphStream(5);
 #else
@@ -849,7 +849,7 @@ void dspsub_DrawMenuEntries(D3Ctx *ctx) {
         dspsub_textDrawCtx.page = ctx->unk10;
 #endif
         dspsub_textDrawCtx.clut = 0x7C15;
-        dspsub_textDrawCtx.entry = D_80108374[7];
+        dspsub_textDrawCtx.entry = dspsub_menuLabelEntries[7];
         dspsub_textDrawCtx.font = dspsub_defaultFont;
         dspsub_DrawGlyphStream(5, 1);
 #endif
@@ -1871,8 +1871,8 @@ void dspsub_DrawGlyphStream(s32 layer, s32 lines) {
     Gfx_AddDrawMode(dspsub_textDrawPage, layer);
 }
 
-extern s16 dspsub_eventRowIdx, dspsub_eventRowCount, dspsub_eventSubRowIdx, D_80109234;
-extern s16 D_80109238[], D_80109258[];
+extern s16 dspsub_eventRowIdx, dspsub_eventRowCount, dspsub_eventSubRowIdx, dspsub_eventSubRowCount;
+extern s16 dspsub_eventCategoryIds[], D_80109258[];
 extern void *D_801078A8[], **D_80108338[];
 
 typedef struct {
@@ -1905,7 +1905,7 @@ void dspsub_DrawColumns(D3Ctx *ctx) {
 #endif
         dspsub_textDrawCtx.page = 2;
         dspsub_textDrawCtx.clut = 0x7C15;
-        dspsub_textDrawCtx.entry = D_801078A8[D_80109238[i]];
+        dspsub_textDrawCtx.entry = D_801078A8[dspsub_eventCategoryIds[i]];
         dspsub_textDrawCtx.font = dspsub_defaultFont;
 #ifdef VERSION_JP
         dspsub_DrawGlyphStream(1);
@@ -1956,17 +1956,17 @@ void dspsub_DrawColumns(D3Ctx *ctx) {
     Gfx_DrawWindow(win, 0, 20);
 
     if (dspsub_eventSubRowIdx >= 0) {
-        for (i = 0; i < D_80109234; i++) {
+        for (i = 0; i < dspsub_eventSubRowCount; i++) {
             y = i * 16 + 120;
             dspsub_textDrawCtx.x = 164;
 #ifdef VERSION_JP
-            dspsub_textDrawCtx.y = y - D_80109234 * 8 + 12;
+            dspsub_textDrawCtx.y = y - dspsub_eventSubRowCount * 8 + 12;
 #else
-            dspsub_textDrawCtx.y = y - D_80109234 * 8 + 6;
+            dspsub_textDrawCtx.y = y - dspsub_eventSubRowCount * 8 + 6;
 #endif
             dspsub_textDrawCtx.page = 2;
             dspsub_textDrawCtx.clut = 0x7C15;
-            dspsub_textDrawCtx.entry = D_80108338[D_80109238[dspsub_eventRowIdx]][D_80109258[i]];
+            dspsub_textDrawCtx.entry = D_80108338[dspsub_eventCategoryIds[dspsub_eventRowIdx]][D_80109258[i]];
             dspsub_textDrawCtx.font = dspsub_defaultFont;
 #ifdef VERSION_JP
             dspsub_DrawGlyphStream(1);
@@ -1982,7 +1982,7 @@ void dspsub_DrawColumns(D3Ctx *ctx) {
         tile->code &= ~2;
         tile->x0 = 164;
         y = dspsub_eventSubRowIdx * 16 + 120;
-        tile->y0 = y - D_80109234 * 8 + 6;
+        tile->y0 = y - dspsub_eventSubRowCount * 8 + 6;
 #ifdef VERSION_EU
         tile->w = 144;
 #elif defined(VERSION_JP)
@@ -1998,7 +1998,7 @@ void dspsub_DrawColumns(D3Ctx *ctx) {
         sp_NextPrim += sizeof(*prim);
         win->unk10 = -1;
         win->x = 160;
-        win->y = 120 - D_80109234 * 8;
+        win->y = 120 - dspsub_eventSubRowCount * 8;
 #ifdef VERSION_EU
         win->w = 152;
 #elif defined(VERSION_JP)
@@ -2006,7 +2006,7 @@ void dspsub_DrawColumns(D3Ctx *ctx) {
 #else
         win->w = 136;
 #endif
-        win->h = D_80109234 * 16 + 12;
+        win->h = dspsub_eventSubRowCount * 16 + 12;
         Gfx_DrawWindow(win, 0, 20);
     }
 }
@@ -2022,8 +2022,8 @@ extern void *D_80104330[];
 #endif
 extern void *D_800FD948[];
 extern void *D_800FD950[];
-extern void *D_800FD984[];
-extern void *D_800FD990[];
+extern void *dspsub_menuHandlers2[];
+extern void *dspsub_menuHandlers1[];
 extern u8 D_800FD9F4[];
 extern u8 D_800FDD20[];
 extern u8 D_800FDA20[];
@@ -2043,16 +2043,16 @@ void dspsub_MenuInit(D3Ctx *ctx) {
 #ifdef VERSION_JP
         *(void **)((u8 *)ctx + 0x20) = D_80103BD8;
         ctx->handlers[0] = D_800FD950;
-        ctx->handlers[1] = D_800FD990;
-        ctx->handlers[2] = D_800FD984;
+        ctx->handlers[1] = dspsub_menuHandlers1;
+        ctx->handlers[2] = dspsub_menuHandlers2;
         ctx->handlers[3] = D_80104314;
         ctx->handlers[4] = D_80104330;
 #else
         ctx->handlers[0] = D_800FD950;
-        ctx->handlers[1] = D_800FD990;
-        ctx->handlers[2] = D_800FD984;
-        /* These views of the contiguous pointer tables repeat D_800FD984 and
-           D_800FD990 without GCC reusing their earlier address loads. */
+        ctx->handlers[1] = dspsub_menuHandlers1;
+        ctx->handlers[2] = dspsub_menuHandlers2;
+        /* These views of the contiguous pointer tables repeat dspsub_menuHandlers2 and
+           dspsub_menuHandlers1 without GCC reusing their earlier address loads. */
         ctx->handlers[3] = &D_800FD97C[2];
         ctx->handlers[4] = &D_800FD948[18];
 #endif
@@ -2868,7 +2868,7 @@ typedef union {
     } text;
 } DMenuText;
 
-extern u8 D_801093D4; /* obj.unk4 */
+extern u8 dspsub_mapViewState; /* obj.unk4 */
 void dspsub_TextUpdate(DMenuText *o, s32 bank);
 
 /* Separate symbols preserve independent stores into the menu text object. */
@@ -3098,7 +3098,7 @@ s32 dspsub_InventoryUpdate(D3Ctx *ctx) {
                         count = 0;
                         for (i = 0; i < 9; i++) {
                             if (D_8009C62C[i]) {
-                                D_80109238[count++] = i;
+                                dspsub_eventCategoryIds[count++] = i;
                             }
                         }
                         dspsub_eventRowCount = count;
@@ -3167,7 +3167,7 @@ s32 dspsub_InventoryUpdate(D3Ctx *ctx) {
                     message = 2;
 showMessage:
                     dspsub_ReserveMenuTextList(0, message, 2);
-                    D_801093D4 = 0;
+                    dspsub_mapViewState = 0;
                     Sound_Play(10, 10);
                     ctx->pad0[1] = 6;
                 }
@@ -3214,13 +3214,13 @@ showMessage:
             } else if (sp_PadPressed & 0x4008) {
 #endif
                 count = 0;
-                mask = D_8009C62C[D_80109238[dspsub_eventRowIdx]];
+                mask = D_8009C62C[dspsub_eventCategoryIds[dspsub_eventRowIdx]];
                 for (i = 0; i < 9; i++, mask >>= 1) {
                     if (mask & 1) {
                         D_80109258[count++] = i;
                     }
                 }
-                D_80109234 = count;
+                dspsub_eventSubRowCount = count;
                 dspsub_eventSubRowIdx = 0;
                 Sound_Play(10, 10);
                 ctx->pad0[2]++;
@@ -3241,7 +3241,7 @@ showMessage:
 #else
             } else if (sp_PadPressed & 0x40) {
 #endif
-                if (dspsub_eventSubRowIdx < D_80109234 - 1) {
+                if (dspsub_eventSubRowIdx < dspsub_eventSubRowCount - 1) {
                     dspsub_eventSubRowIdx++;
                     Sound_PlayGetChannel(8);
                 }
@@ -3255,7 +3255,7 @@ showMessage:
                 ctx->pad0[2]--;
 #ifdef VERSION_JP
             } else if (sp_PadPressed & 0x820) {
-                dspsub_ResolveWarpDest(D_80109238[dspsub_eventRowIdx], D_80109258[dspsub_eventSubRowIdx]);
+                dspsub_ResolveWarpDest(dspsub_eventCategoryIds[dspsub_eventRowIdx], D_80109258[dspsub_eventSubRowIdx]);
                 g_NextStage = D_80111400;
                 g_NextArea = D_80111404;
                 g_NextEntry = 0;
@@ -3268,7 +3268,7 @@ showMessage:
 #else
             } else if (sp_PadPressed & 0x4008) {
                 /* Preserve the column in a0 and the row in v0 during lookup. */
-                register s32 column __asm__("$4") = D_80109238[dspsub_eventRowIdx];
+                register s32 column __asm__("$4") = dspsub_eventCategoryIds[dspsub_eventRowIdx];
                 register s32 row __asm__("$2") = D_80109258[dspsub_eventSubRowIdx];
                 destination = D_800FECE8[column][row];
                 D_80110304 = destination[0];
@@ -3366,20 +3366,20 @@ showMessage:
         } else if (sp_PadPressed & 0x4008) {
 #endif
             dspsub_ReserveMenuTextList(1, dspsub_menuItemList[ctx->unk1E], 2);
-            D_801093D4 = 0;
+            dspsub_mapViewState = 0;
             Sound_Play(10, 10);
             ctx->pad0[1]++;
         }
         break;
     case 5:
         dspsub_TextUpdate((DMenuText *)&dspsub_menuObj, 2);
-        if (D_801093D4 == 2) {
+        if (dspsub_mapViewState == 2) {
             ctx->pad0[1] = 4;
         }
         break;
     case 6:
         dspsub_TextUpdate((DMenuText *)&dspsub_menuObj, 2);
-        if (D_801093D4 == 2) {
+        if (dspsub_mapViewState == 2) {
             ctx->pad0[1] = 2;
         }
         break;
@@ -3667,7 +3667,7 @@ s32 dspsub_ProgressPageUpdate(D3Ctx *ctx) {
             index = dspsub_itemGridSlots[ctx->unk1E];
             if (D_8009C10B[index]) {
                 dspsub_ReserveMenuTextList(0, index - 1, 3);
-                D_801093D4 = 0;
+                dspsub_mapViewState = 0;
                 Sound_Play(10, 10);
                 ctx->pad0[1]++;
             }
@@ -3675,7 +3675,7 @@ s32 dspsub_ProgressPageUpdate(D3Ctx *ctx) {
         break;
     case 3:
         dspsub_TextUpdate((DMenuText *)&dspsub_menuObj, 3);
-        if (D_801093D4 == 2) {
+        if (dspsub_mapViewState == 2) {
             ctx->pad0[1] = 2;
         }
         break;
@@ -3689,8 +3689,8 @@ typedef struct { s16 x, y, z, pad; } DspAreaPoint;
 typedef struct { u8 from, to, unk2, unk3, dir, pad5; } DspAreaLink;
 typedef struct { u16 x, y, pad4[4]; } DspAreaView;
 
-extern SViewCam D_80109398;
-extern Obj D_801094A4, dspsub_mapCursorObj, dspsub_mapBgObj;
+extern SViewCam dspsub_savedViewCam;
+extern Obj dspsub_mapMarkerObj, dspsub_mapCursorObj, dspsub_mapBgObj;
 extern u8 D_80110120[][0xD4];
 extern void *D_800FDD88[];
 extern s16 D_80109220[][2];
@@ -3727,7 +3727,7 @@ Obj *dspsub_MapMarkerInit(void) {
     s16 *index;
     DspAreaLink *link;
     s16 x1, y1, z1, x2, y2, z2;
-    Obj *marker = &D_801094A4;
+    Obj *marker = &dspsub_mapMarkerObj;
 
     /* Keep the halfword flag in t1 across the position copy. Separate
      * bindings for the byte state, table inputs and indices preserve
@@ -3903,7 +3903,7 @@ typedef struct {
     s16 unk8;
     s16 unkA;
 } DspViewBounds;
-extern DspViewBounds D_800FBF9C[];
+extern DspViewBounds dspsub_mapCursorBounds[];
 
 /* Project the map marker with the GTE, scroll the view when near screen edges, and clamp view angles. */
 void dspsub_MapViewClamp(Obj *obj) {
@@ -3943,26 +3943,26 @@ void dspsub_MapViewClamp(Obj *obj) {
         }
     }
 
-    if (dspsub_mapCursorY > D_800FBF9C[last].maxD0) {
-        dspsub_mapCursorY = D_800FBF9C[last].maxD0;
+    if (dspsub_mapCursorY > dspsub_mapCursorBounds[last].maxD0) {
+        dspsub_mapCursorY = dspsub_mapCursorBounds[last].maxD0;
     }
-    if (dspsub_mapCursorY < D_800FBF9C[last].minD0) {
-        dspsub_mapCursorY = D_800FBF9C[last].minD0;
+    if (dspsub_mapCursorY < dspsub_mapCursorBounds[last].minD0) {
+        dspsub_mapCursorY = dspsub_mapCursorBounds[last].minD0;
     }
-    if (dspsub_mapCursorX > D_800FBF9C[last].maxC8) {
-        dspsub_mapCursorX = D_800FBF9C[last].maxC8;
+    if (dspsub_mapCursorX > dspsub_mapCursorBounds[last].maxC8) {
+        dspsub_mapCursorX = dspsub_mapCursorBounds[last].maxC8;
     }
-    if (dspsub_mapCursorX < D_800FBF9C[last].minC8) {
-        dspsub_mapCursorX = D_800FBF9C[last].minC8;
+    if (dspsub_mapCursorX < dspsub_mapCursorBounds[last].minC8) {
+        dspsub_mapCursorX = dspsub_mapCursorBounds[last].minC8;
     }
 }
 
 
 /* Probably: the menu's map mode. State 0 saves the view and sets up the map objects;
-   later states move the marker (D_801094A4) between linked area points with the pad,
+   later states move the marker (dspsub_mapMarkerObj) between linked area points with the pad,
    four frames per step. Returns 1 or 2 when leaving the mode, else 0. */
 s32 dspsub_MapMode(D3Ctx *ctx) {
-    Obj *marker = &D_801094A4;
+    Obj *marker = &dspsub_mapMarkerObj;
     DspAreaLink *link;
     u8 *route;
     DspAreaPoint *point;
@@ -3974,7 +3974,7 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
 
     switch (ctx->pad0[1]) {
     case 0:
-        D_80109398 = sp_ViewCam;
+        dspsub_savedViewCam = sp_ViewCam;
         dspsub_mapBgObj.tpage = 1;
         dspsub_mapBgObj.renderFlags = 1;
         dspsub_mapBgObj.drawMode = 1;
@@ -4045,7 +4045,7 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
         break;
     case 1:
         if (sp_PadPressed & 0x60) {
-            sp_ViewCam = D_80109398;
+            sp_ViewCam = dspsub_savedViewCam;
             return 1;
         }
         ctx->cursorRow = 11;
@@ -4086,7 +4086,7 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
         break;
     case 3:
         if (sp_PadPressed & 0x40) {
-            sp_ViewCam = D_80109398;
+            sp_ViewCam = dspsub_savedViewCam;
             Sound_Play(27, 28);
             return 1;
         }
@@ -4140,7 +4140,7 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
             return 0;
         }
         if (sp_PadPressed & 0x2000) {
-            sp_ViewCam = D_80109398;
+            sp_ViewCam = dspsub_savedViewCam;
             Sound_Play(27, 28);
             return 1;
         }
@@ -4156,7 +4156,7 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
                 ctx->cursorRow = 0;
                 ctx->unk1E = -1;
                 ctx->pad0[1] = 0;
-                sp_ViewCam = D_80109398;
+                sp_ViewCam = dspsub_savedViewCam;
                 Sound_KeyOnNote(10, 10);
                 return 2;
             case 5:
@@ -4164,13 +4164,13 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
                 ctx->cursorRow = 0;
                 ctx->unk1E = -1;
                 ctx->pad0[1] = 0;
-                sp_ViewCam = D_80109398;
+                sp_ViewCam = dspsub_savedViewCam;
                 Sound_KeyOnNote(10, 10);
                 return 2;
             case 6:
                 ctx->cursorCol = 0;
                 ctx->pad0[1] = 0;
-                sp_ViewCam = D_80109398;
+                sp_ViewCam = dspsub_savedViewCam;
                 Sound_KeyOnNote(10, 10);
                 return 2;
             case 7:
@@ -4188,7 +4188,7 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
             case 9:
             case 10:
             case 11:
-                sp_ViewCam = D_80109398;
+                sp_ViewCam = dspsub_savedViewCam;
                 Sound_Play(10, 10);
                 return 1;
             }
@@ -4333,14 +4333,14 @@ s32 dspsub_BrowseItemDescriptions(D3Ctx *ctx) {
             return 1;
         } else if (sp_PadPressed & 0x820) {
             dspsub_ReserveMenuTextList(1, dspsub_menuItemList[ctx->unk1E], 2);
-            D_801093D4 = 0;
+            dspsub_mapViewState = 0;
             Sound_Play(10, 10);
             ctx->pad0[1]++;
         }
         break;
     case 2:
         dspsub_TextUpdate((DMenuText *)&dspsub_menuObj, 2);
-        if (D_801093D4 == 2) {
+        if (dspsub_mapViewState == 2) {
             ctx->pad0[1] = 1;
         }
         break;
@@ -4562,16 +4562,16 @@ s32 dspsub_MenuUpdate(void) {
 #ifdef VERSION_JP
             *(void **)((u8 *)ctx + 0x20) = D_80103BD8;
             ctx->handlers[0] = D_800FD950;
-            ctx->handlers[1] = D_800FD990;
-            ctx->handlers[2] = D_800FD984;
+            ctx->handlers[1] = dspsub_menuHandlers1;
+            ctx->handlers[2] = dspsub_menuHandlers2;
             ctx->handlers[3] = D_80104314;
             ctx->handlers[4] = D_80104330;
 #else
             ctx->handlers[0] = D_800FD950;
-            ctx->handlers[1] = D_800FD990;
-            ctx->handlers[2] = D_800FD984;
-            /* These views of the contiguous pointer tables repeat D_800FD984 and
-               D_800FD990 without GCC reusing their earlier address loads. */
+            ctx->handlers[1] = dspsub_menuHandlers1;
+            ctx->handlers[2] = dspsub_menuHandlers2;
+            /* These views of the contiguous pointer tables repeat dspsub_menuHandlers2 and
+               dspsub_menuHandlers1 without GCC reusing their earlier address loads. */
             ctx->handlers[3] = &D_800FD97C[2];
             ctx->handlers[4] = &D_800FD948[18];
 #endif
@@ -5056,7 +5056,7 @@ void dspsub_DrawScreen(void) {
             i = 0;
             Render_DrawBillboardParts(&dspsub_mapBgObj);
             offset = 0;
-            Render_DrawBillboardParts(&D_801094A4);
+            Render_DrawBillboardParts(&dspsub_mapMarkerObj);
             for (; i < 128; i++, offset += sizeof(D_80109720[0])) {
                 s32 sine = rsin(dspsub_mapCursorX - 426);
                 /* Keep the list base in a0 until the final address addition. */
@@ -5400,7 +5400,7 @@ void dspsub_DrawScreen(void) {
             offset = 0;
             Render_DrawModelParityRot((u8 *)&dspsub_mapCursorObj);
             Render_DrawBillboardParts(&dspsub_mapBgObj);
-            Render_DrawBillboardParts(&D_801094A4);
+            Render_DrawBillboardParts(&dspsub_mapMarkerObj);
             for (; i < 128; i++, offset += sizeof(D_80109720[0])) {
                 s32 sine = rsin(dspsub_mapCursorX - 426);
                 /* Keep the list base in a0 until the final address addition. */

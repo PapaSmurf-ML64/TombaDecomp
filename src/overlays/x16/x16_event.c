@@ -223,7 +223,7 @@ void x16_AdvanceRangeGatedEventSubstates(Obj *obj) {
     }
 }
 
-extern SBoxAttr D_80118064[];
+extern SBoxAttr x16_objBoxesA[];
 
 /* Start the contact animation, wait for the helper and restore the player. */
 void x16_StartContactAnimWaitHelper(Obj *obj) {
@@ -241,7 +241,7 @@ void x16_StartContactAnimWaitHelper(Obj *obj) {
             g_Player.substate2 = 0;
             g_PlayerControlMode = 2;
             *(u16 *)obj->padBC = obj->dirFlags;
-            obj->anim = D_80118064[obj->subtype].anims[2];
+            obj->anim = x16_objBoxesA[obj->subtype].anims[2];
             Anim_ReloadCountdown(obj);
             obj->dirFlags = obj->onFlaggedCell & 1;
             obj->parent = Text_CreateDefault(2, 12, &pos);
@@ -252,7 +252,7 @@ void x16_StartContactAnimWaitHelper(Obj *obj) {
         Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            obj->anim = D_80118064[obj->subtype].anims[0];
+            obj->anim = x16_objBoxesA[obj->subtype].anims[0];
             Anim_ReloadCountdown(obj);
             obj->substate2 = 9;
         }
@@ -318,13 +318,13 @@ void x16_CheckTriggerRunSubstate(Obj *obj) {
 void x16_LoadSubtypeCollBoxModel(Obj *obj) {
     u8 state, flags;
 
-    obj->boxHalfW = D_80118064[obj->subtype].box[0];
-    obj->boxW = D_80118064[obj->subtype].box[1];
-    obj->boxHalfH = D_80118064[obj->subtype].box[2];
-    obj->boxH = D_80118064[obj->subtype].box[3];
-    obj->tpage = D_80118064[obj->subtype].tpage;
-    obj->model = sp_TexSlots[D_80118064[obj->subtype].idx];
-    obj->anim = D_80118064[obj->subtype].anims[obj->animSelect];
+    obj->boxHalfW = x16_objBoxesA[obj->subtype].box[0];
+    obj->boxW = x16_objBoxesA[obj->subtype].box[1];
+    obj->boxHalfH = x16_objBoxesA[obj->subtype].box[2];
+    obj->boxH = x16_objBoxesA[obj->subtype].box[3];
+    obj->tpage = x16_objBoxesA[obj->subtype].tpage;
+    obj->model = sp_TexSlots[x16_objBoxesA[obj->subtype].idx];
+    obj->anim = x16_objBoxesA[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     state = obj->state + 1;
     flags = obj->dispatchList | 0x80;

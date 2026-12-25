@@ -2,7 +2,7 @@
 
 s16 Coll_ProbeSideB(u8 *, s16, s16);
 extern void *x04_actorAnimsB[];
-extern u16 D_801303D0[];
+extern u16 x04_randActionTable[];
 
 extern Pair16 g_MoveTableBounceA[], D_800772A4[];
 extern s16 D_801303F0[];
@@ -398,7 +398,7 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
         if ((u16)(*(u16 *)&obj->unkC6 - obj->y.h.i + 2) < 4) {
             if (Coll_RecordFirstGroundSpan(obj, obj->xRef->h.i, (s16)(obj->y.h.i + 24))) {
                 obj->animSelect = 0;
-                obj->substate2 = D_801303D0[Rand() & 15];
+                obj->substate2 = x04_randActionTable[Rand() & 15];
                 obj->substate3 = 0;
                 if (obj->xRef2->h.i == g_PlayerZRef[1]) {
                     dy = (u16)g_PlayerY - (u16)obj->y.h.i + 48;
@@ -467,7 +467,7 @@ void x04_RestartAnimOnTimerChoose(Obj *obj) {
                 obj->substate2 = 0;
                 obj->substate3 = 0;
             } else {
-                u16 action = D_801303D0[Rand() & 15];
+                u16 action = x04_randActionTable[Rand() & 15];
                 obj->substate3 = 0;
                 obj->substate2 = action;
             }

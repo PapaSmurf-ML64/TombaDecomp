@@ -728,8 +728,8 @@ void common_SpawnStageEffect(s32 type, s16 x, s16 y, s16 z) {
 }
 
 extern s16 D_80113F2C[][4];
-extern void **D_80114D58[];
-extern void **D_80114C98[];
+extern void **common_sharedEffectAnims[];
+extern void **common_stageEffectAnims[];
 
 /* Start a stage-specific animation, then fall and spin with intermittent drawing near expiry. */
 void common_SpinFallBlinkingEffect(Obj *o) {
@@ -749,9 +749,9 @@ void common_SpinFallBlinkingEffect(Obj *o) {
         o->brightness = *p++;
         /* Reload the stage halfword after the combined stage and area test. */
         if (*(s32 *)&g_Stage == 0x30009)
-            o->anim = D_80114D58[o->variant][o->brightness];
+            o->anim = common_sharedEffectAnims[o->variant][o->brightness];
         else
-            o->anim = D_80114C98[*(volatile u16 *)&g_Stage * 4 + o->variant][o->brightness];
+            o->anim = common_stageEffectAnims[*(volatile u16 *)&g_Stage * 4 + o->variant][o->brightness];
         o->velY = *p;
         Anim_ReloadCountdown(o);
         break;

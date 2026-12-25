@@ -313,7 +313,7 @@ void x01_SetUpSixAnimVariants(Obj *obj) {
     }
 }
 
-extern void *D_8013D934[];
+extern void *x01_actorAnimsE[];
 
 extern void *D_8013D924;
 extern u8 D_8013B7B4[];
@@ -366,7 +366,7 @@ void x01_InitLinkedPartsSelectMotion(Obj *obj) {
         case 2:
             obj->depth = 2;
             obj->active = 2;
-            obj->anim = D_8013D934[0];
+            obj->anim = x01_actorAnimsE[0];
             obj->boxHalfW = 4;
             obj->boxW = 4;
             obj->boxHalfH = 0;
@@ -487,7 +487,7 @@ void x01_RestoreStartingPosInitStrip(Obj *obj) {
                 Obj *parent;
                 s16 dx, dy;
 
-                obj->anim = D_8013D934[0];
+                obj->anim = x01_actorAnimsE[0];
                 parent = obj->parent;
                 dy = parent->y.h.i - obj->y.h.i;
                 dx = parent->xRef->h.i - obj->xRef->h.i;
@@ -871,7 +871,7 @@ void x01_ChooseStripWidthAnimParent(Obj *obj) {
         *(s16 *)&obj->actionId = 0;
         break;
     }
-    obj->anim = D_8013D934[*(s16 *)&obj->actionId];
+    obj->anim = x01_actorAnimsE[*(s16 *)&obj->actionId];
 }
 
 /* Swing around the saved position and damp the motion each cycle. */
@@ -977,7 +977,7 @@ void x01_InitStripUpdateFarEnd(Obj *obj) {
             Obj *parent;
             s16 dx, dy;
 
-            obj->anim = D_8013D934[0];
+            obj->anim = x01_actorAnimsE[0];
             parent = obj->parent;
             dy = parent->y.h.i - obj->y.h.i;
             dx = parent->xRef->h.i - obj->xRef->h.i;
@@ -1163,7 +1163,7 @@ void x01_UpdateStripSelectAnimState(Obj *obj) {
         }
         break;
     }
-    obj->anim = D_8013D934[*(s16 *)&obj->actionId];
+    obj->anim = x01_actorAnimsE[*(s16 *)&obj->actionId];
 }
 
 /* Apply one cycle of vertical motion, stopping early on contact. */
@@ -1230,7 +1230,7 @@ void x01_ClearAnimIdxStartingStrip(Obj *obj) {
             Obj *parent;
             s16 dx, dy;
 
-            obj->anim = D_8013D934[0];
+            obj->anim = x01_actorAnimsE[0];
             parent = obj->parent;
             dy = parent->y.h.i - obj->y.h.i;
             dx = parent->xRef->h.i - obj->xRef->h.i;

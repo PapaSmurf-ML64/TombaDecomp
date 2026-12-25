@@ -165,7 +165,7 @@ use the low 24 address bits and preserve the upper tag byte.
 
 `optsub00_DrawRowHighlight` draws a translucent green tile. It takes the
 rectangle's X, Y, width, and height from four consecutive
-halfwords in `D_800E9E74[index]`. When the index is at least
+halfwords in `optsub00_tileRects[index]`. When the index is at least
 4 and `D_800EA380` is zero, it instead uses rectangle
 `index - 4` in the table at `D_800E9EA4`.
 

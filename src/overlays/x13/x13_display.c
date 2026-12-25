@@ -7,7 +7,7 @@ typedef struct {
 extern X13Command *x13_spawnList[];
 extern s16 D_80117550[], D_80117552[];
 extern u16 D_8009C642;
-extern s32 D_80119C74, D_80119C78, D_80119C7C, D_80119C80;
+extern s32 x13_playTimeHours, x13_playTimeMinutes, x13_eventsTotal, x13_eventsCleared;
 #ifdef VERSION_JP
 extern char g_DebugTextBuf[];
 extern int sprintf(char *, const char *, ...);
@@ -191,29 +191,29 @@ void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
 #ifdef VERSION_JP
             switch (obj->substate) {
             case 0:
-                D_80119C74 = g_PlayTimeFrames / 216000 % 1000;
-                D_80119C78 = g_PlayTimeFrames / 3600 % 60;
-                D_80119C7C = 0;
+                x13_playTimeHours = g_PlayTimeFrames / 216000 % 1000;
+                x13_playTimeMinutes = g_PlayTimeFrames / 3600 % 60;
+                x13_eventsTotal = 0;
                 for (i = 0; i < 256; i++) {
                     if (i != 18 && g_EventFlags[i]) {
-                        D_80119C7C++;
+                        x13_eventsTotal++;
                     }
                 }
-                D_80119C80 = 0;
+                x13_eventsCleared = 0;
                 for (i = 0; i < 256; i++) {
                     if (i != 18 && g_EventFlags[i] == 0xFF) {
-                        D_80119C80++;
+                        x13_eventsCleared++;
                     }
                 }
                 obj->timer = 600;
                 obj->substate++;
                 /* Fall through. */
             case 1:
-                sprintf(g_DebugTextBuf, "TIME  %3d:%2d", D_80119C74, D_80119C78);
+                sprintf(g_DebugTextBuf, "TIME  %3d:%2d", x13_playTimeHours, x13_playTimeMinutes);
                 Text_DrawGlyphs8(0x20, 0x40, 0, g_DebugTextBuf);
                 sprintf(g_DebugTextBuf, "AP    %8ld", g_AdventurePoints);
                 Text_DrawGlyphs8(0x20, 0x58, 0, g_DebugTextBuf);
-                sprintf(g_DebugTextBuf, "EVENT %3d / %3d", D_80119C80, D_80119C7C);
+                sprintf(g_DebugTextBuf, "EVENT %3d / %3d", x13_eventsCleared, x13_eventsTotal);
                 Text_DrawGlyphs8(0x20, 0x70, 0, g_DebugTextBuf);
                 if (sp_PadPressed & 0x800) {
                     obj->substate++;
@@ -275,28 +275,28 @@ void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
             switch (obj->substate) {
             case 0:
 #ifdef VERSION_EU
-                D_80119C74 = g_PlayTimeFrames / 180000 % 1000;
-                D_80119C78 = g_PlayTimeFrames / 3000 % 60;
+                x13_playTimeHours = g_PlayTimeFrames / 180000 % 1000;
+                x13_playTimeMinutes = g_PlayTimeFrames / 3000 % 60;
 #else
-                D_80119C74 = g_PlayTimeFrames / 216000 % 1000;
-                D_80119C78 = g_PlayTimeFrames / 3600 % 60;
+                x13_playTimeHours = g_PlayTimeFrames / 216000 % 1000;
+                x13_playTimeMinutes = g_PlayTimeFrames / 3600 % 60;
 #endif
-                D_80119C7C = 0;
+                x13_eventsTotal = 0;
                 for (i = 0; i < 256; i++) {
                     if (i != 18 && g_EventFlags[i]) {
-                        D_80119C7C++;
+                        x13_eventsTotal++;
                     }
                 }
-                D_80119C80 = 0;
+                x13_eventsCleared = 0;
                 for (i = 0; i < 256; i++) {
                     if (i != 18 && g_EventFlags[i] == 0xFF) {
-                        D_80119C80++;
+                        x13_eventsCleared++;
                     }
                 }
                 obj->substate++;
                 /* Fall through. */
             case 1:
-                x13_DrawScoreboard(D_80119C74, D_80119C78, D_80119C7C, D_80119C80);
+                x13_DrawScoreboard(x13_playTimeHours, x13_playTimeMinutes, x13_eventsTotal, x13_eventsCleared);
                 if (sp_PadPressed & 0x6008) {
                     if (D_8009C1B0 == 0xFF && D_8009C133 == 0xFF && D_8009C642 && D_8009C173 == 0xFF) {
                         g_GameState.unk3D = 3;
@@ -384,7 +384,7 @@ void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
                 }
                 break;
             case 11:
-                x13_DrawScoreboard(D_80119C74, D_80119C78, D_80119C7C, D_80119C80);
+                x13_DrawScoreboard(x13_playTimeHours, x13_playTimeMinutes, x13_eventsTotal, x13_eventsCleared);
                 /* Fall through. */
             case 10:
                 if (g_GameState.unk3D == 1) {

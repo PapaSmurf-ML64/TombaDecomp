@@ -122,7 +122,7 @@ values of `unk5` leave the animation alone.
 ## Actor setup and interactions
 
 `x17_InitBoundsAnimRequestRelease` and `x17_InitSecondActorTypeChoose` use 12-byte records starting at
-`D_80118CD8` and `D_80118CE4`. The last word of each record points to
+`x17_objBoxesA` and `x17_objBoxesB`. The last word of each record points to
 the animation table. The first routine requests release when `unkBA`
 is zero and `D_8009C155` is 0xFF. The second starts in substate 1
 when `D_8009C182` is nonzero.

@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern void *D_8013A4C4[], *D_8013A4CC, *D_8013A4D0;
+extern void *x00_actorAnimsC[], *D_8013A4CC, *D_8013A4D0;
 
 /* Launch the sprite, change its animation on contact and wait for landing. */
 void x00_LaunchSpriteChangeAnimOn(Obj *obj) {
@@ -58,7 +58,7 @@ void x00_LaunchSpriteChangeAnimOn(Obj *obj) {
         break;
     case 4:
         if (Anim_Tick(obj)) {
-            obj->anim = D_8013A4C4[0];
+            obj->anim = x00_actorAnimsC[0];
             Anim_ReloadCountdown(obj);
             obj->substate = 1;
             obj->substate2 = 0;
@@ -70,7 +70,7 @@ void x00_LaunchSpriteChangeAnimOn(Obj *obj) {
 extern u8 D_8009C10F;
 extern s32 D_800A53FC;
 extern s8 D_80011F0C[][4];
-extern void *D_8013A4D4;
+extern void *x00_effectAnimB;
 
 typedef struct {
     u8 data[12];
@@ -211,7 +211,7 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
             /* Scalar stores keep the frame and position reads in order. */
             *(u16 *)((u8 *)obj + 0x2E) = facing & 1;
             frame = D_80011F0C[g_PlayerFrameToPose[(u16)*g_PlayerAnim]];
-            obj->anim = D_8013A4C4[frame[0]];
+            obj->anim = x00_actorAnimsC[frame[0]];
 #ifdef VERSION_JP
             {
                 u16 dir;
@@ -302,7 +302,7 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
                 /* Keep the rotation reset before the animation load. */
                 *(s32 *)((u8 *)obj + 0x8C) = 0;
                 Inventory_Remove(1, 1);
-                obj->anim = D_8013A4D4;
+                obj->anim = x00_effectAnimB;
                 Anim_ReloadCountdown(obj);
                 obj->moveTable = D_80077250;
                 obj->velY2 = -640;
@@ -375,7 +375,7 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
             case 0:
                 *(s32 *)((u8 *)obj + 0x8C) = 0;
                 obj->active = 2;
-                obj->anim = D_8013A4D4;
+                obj->anim = x00_effectAnimB;
                 Anim_ReloadCountdown(obj);
                 Inventory_Remove(1, 1);
                 obj->moveTable = g_MoveTableBounceE;
@@ -420,7 +420,7 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
                 if (Anim_Tick(obj)) obj->substate2++;
                 break;
             case 5:
-                obj->anim = D_8013A4C4[0];
+                obj->anim = x00_actorAnimsC[0];
                 Anim_ReloadCountdown(obj);
                 obj->moveTable = g_MoveTableBounceE;
                 obj->velY2 = -768;
@@ -441,7 +441,7 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
                 obj->y.w += obj->velY2 << 8;
                 obj->velY2 += 32;
                 if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 8)) {
-                    obj->anim = D_8013A4C4[0];
+                    obj->anim = x00_actorAnimsC[0];
                     Anim_ReloadCountdown(obj);
                     obj->substate2 = 5;
                 }
@@ -454,7 +454,7 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
                 obj->active = 2;
                 /* Keep the facing reset before the animation load. */
                 *(s16 *)((u8 *)obj + 0x2E) = 0;
-                obj->anim = D_8013A4D4;
+                obj->anim = x00_effectAnimB;
                 Anim_ReloadCountdown(obj);
                 obj->moveTable = D_80077238;
                 obj->velY2 = -512;

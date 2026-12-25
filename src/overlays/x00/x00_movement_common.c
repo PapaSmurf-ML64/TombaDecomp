@@ -2,11 +2,11 @@
 
 void common_TimerSpawnStageEffect(Obj *);
 extern u8 g_MoveTableBounceA[];
-extern void **D_80114D58[];
-extern void **D_80114C98[];
+extern void **common_sharedEffectAnims[];
+extern void **common_stageEffectAnims[];
 
 extern u8 D_8009C980;
-extern s16 common_moveSpeedMin[][58], common_moveSpeedMax[][58], common_moveSpeedCap[][58], D_80114866[][58];
+extern s16 common_moveSpeedMin[][58], common_moveSpeedMax[][58], common_moveSpeedCap[][58], common_moveSpeedBounds[][58];
 extern u16 D_80114868[][58], D_8011486A[][58], D_8011486C[][58], D_8011486E[][58];
 extern u16 D_80114870[][58], D_80114872[][58], D_80114874[][58], D_80114876[][58];
 extern u16 D_80114878[][58], D_8011487A[][58], D_8011487C[][58], D_8011487E[][58];
@@ -422,7 +422,7 @@ void common_AdjustSpeedTwoDirFlags(Obj *o) {
             else if ((value = speed < bound))
                 actor->moveSpeed = value = saved + *(u16 *)((u8 *)D_801148AA + index);
             else {
-                bound = value = *(s16 *)((u8 *)D_80114866 + index);
+                bound = value = *(s16 *)((u8 *)common_moveSpeedBounds + index);
                 if ((value = speed < value))
                     actor->moveSpeed = value = saved + *(u16 *)((u8 *)D_801148AC + index);
                 else
@@ -451,7 +451,7 @@ void common_AdjustSpeedTwoDirFlags(Obj *o) {
             else if ((value = speed > -bound))
                 actor->moveSpeed = value = saved - *(u16 *)((u8 *)D_801148AA + index);
             else {
-                bound = value = *(s16 *)((u8 *)D_80114866 + index);
+                bound = value = *(s16 *)((u8 *)common_moveSpeedBounds + index);
                 /* Keep the positive bound for the clamp. */
                 do {
                     value = -value;
@@ -641,13 +641,13 @@ void common_ApplySpeedAdjustClamp(Obj *o) {
 clamp:
     /* Rebuild the row row after the speed write and keep each bound in a separate register. */
     index = saved;
-    value = index * (sizeof(D_80114866[0]) / sizeof(s32));
+    value = index * (sizeof(common_moveSpeedBounds[0]) / sizeof(s32));
     row = value << 2;
-    limit = index = *(s16 *)((u8 *)D_80114866 + row);
+    limit = index = *(s16 *)((u8 *)common_moveSpeedBounds + row);
     index = -index;
     if (actor->moveSpeed < index)
         actor->moveSpeed = (value = -limit);
-    limit = value = *(s16 *)((u8 *)D_80114866 + row);
+    limit = value = *(s16 *)((u8 *)common_moveSpeedBounds + row);
     index = actor->moveSpeed;
     value = value < index;
     if (value)
@@ -717,13 +717,13 @@ void common_SlowAtFourRatesClamp(Obj *o) {
 clamp:
     /* Rebuild the row offset after the speed write and keep each bound in a separate register. */
     index = saved;
-    value = index * (sizeof(D_80114866[0]) / sizeof(s32));
+    value = index * (sizeof(common_moveSpeedBounds[0]) / sizeof(s32));
     offset = value << 2;
-    limit = index = *(s16 *)((u8 *)D_80114866 + offset);
+    limit = index = *(s16 *)((u8 *)common_moveSpeedBounds + offset);
     index = -index;
     if (actor->moveSpeed < index)
         actor->moveSpeed = (value = -limit);
-    limit = value = *(s16 *)((u8 *)D_80114866 + offset);
+    limit = value = *(s16 *)((u8 *)common_moveSpeedBounds + offset);
     index = actor->moveSpeed;
     value = value < index;
     if (value)
@@ -1362,9 +1362,9 @@ void common_CarryPlayerThenFall(Obj *o) {
         ((volatile Obj *)o)->timer = 10;
         *(volatile u16 *)&o->actionId = 1;
         if (*(s32 *)&g_Stage == 0x30009)
-            o->anim = D_80114D58[o->variant & 0x7F][1];
+            o->anim = common_sharedEffectAnims[o->variant & 0x7F][1];
         else
-            o->anim = D_80114C98[g_Stage * 4 + (o->variant & 0x7F)][1];
+            o->anim = common_stageEffectAnims[g_Stage * 4 + (o->variant & 0x7F)][1];
         Anim_ReloadCountdown(o);
         o->hitFlag = 0;
         o->velX2 = 128;
@@ -1456,9 +1456,9 @@ void common_DropLaunchPairStageAnim(Obj *o) {
         *(s16 *)((u8 *)o + 32) = 10;
         *(s16 *)&o->actionId = 1;
         if (*(s32 *)&g_Stage == 0x30009) {
-            o->anim = D_80114D58[o->variant & 0x7F][1];
+            o->anim = common_sharedEffectAnims[o->variant & 0x7F][1];
         } else {
-            o->anim = D_80114C98[g_Stage * 4 + (o->variant & 0x7F)][1];
+            o->anim = common_stageEffectAnims[g_Stage * 4 + (o->variant & 0x7F)][1];
         }
         Anim_ReloadCountdown(o);
         break;
@@ -1569,18 +1569,18 @@ void common_SetStageAnimCheckGround(Obj *o) {
         if (!g_GameState.stage && D_8009C412) {
             *(s16 *)((u8 *)o + 0xAC) = 1;
             if (*(s32 *)&g_Stage == 0x30009) {
-                o->anim = D_80114D58[o->variant & 0x7F][1];
+                o->anim = common_sharedEffectAnims[o->variant & 0x7F][1];
             } else {
-                o->anim = D_80114C98[g_Stage * 4 + (o->variant & 0x7F)][1];
+                o->anim = common_stageEffectAnims[g_Stage * 4 + (o->variant & 0x7F)][1];
             }
             Anim_ReloadCountdown(o);
         }
         if ((g_GameState.stage == 4 || g_GameState.stage == 12) && D_8009C430) {
             *(s16 *)((u8 *)o + 0xAC) = 1;
             if (*(s32 *)&g_Stage == 0x30009) {
-                o->anim = D_80114D58[o->variant & 0x7F][1];
+                o->anim = common_sharedEffectAnims[o->variant & 0x7F][1];
             } else {
-                o->anim = D_80114C98[g_Stage * 4 + (o->variant & 0x7F)][1];
+                o->anim = common_stageEffectAnims[g_Stage * 4 + (o->variant & 0x7F)][1];
             }
             Anim_ReloadCountdown(o);
         }
@@ -1658,9 +1658,9 @@ void common_DropShakeSpawnEffect(Obj *o) {
         ((volatile Obj *)o)->timer = 10;
         *(volatile u16 *)&o->actionId = 1;
         if (*(s32 *)&g_Stage == 0x30009)
-            o->anim = D_80114D58[o->variant & 0x7F][1];
+            o->anim = common_sharedEffectAnims[o->variant & 0x7F][1];
         else
-            o->anim = D_80114C98[g_Stage * 4 + (o->variant & 0x7F)][1];
+            o->anim = common_stageEffectAnims[g_Stage * 4 + (o->variant & 0x7F)][1];
         Anim_ReloadCountdown(o);
         Sound_Play(24, 8);
         if (o->subtype == 6)
@@ -1799,9 +1799,9 @@ void common_CheckSubtypeFlagOrShake(Obj *o) {
         ((volatile Obj *)o)->timer = 10;
         *(volatile u16 *)&o->actionId = 1;
         if (*(s32 *)&g_Stage == 0x30009)
-            o->anim = D_80114D58[o->variant & 0x7F][1];
+            o->anim = common_sharedEffectAnims[o->variant & 0x7F][1];
         else
-            o->anim = D_80114C98[g_Stage * 4 + (o->variant & 0x7F)][1];
+            o->anim = common_stageEffectAnims[g_Stage * 4 + (o->variant & 0x7F)][1];
         Anim_ReloadCountdown(o);
         Sound_Play(24, 8);
         break;
@@ -1890,9 +1890,9 @@ void common_InitStageAnimSet(Obj *o) {
         o->substate++;
         *(s16 *)&o->actionId = 1;
         if (*(s32 *)&g_Stage == 0x30009) {
-            o->anim = D_80114D58[o->variant & 0x7F][1];
+            o->anim = common_sharedEffectAnims[o->variant & 0x7F][1];
         } else {
-            o->anim = D_80114C98[g_Stage * 4 + (o->variant & 0x7F)][1];
+            o->anim = common_stageEffectAnims[g_Stage * 4 + (o->variant & 0x7F)][1];
         }
         Anim_ReloadCountdown(o);
         Sound_Play(0x18, 8);
@@ -1952,9 +1952,9 @@ void common_SelectStageGfxDispatch(Obj *o) {
         o->depth = -3;
         *(u16 *)&o->actionId = 0;
         if (*(s32 *)&g_Stage == 0x30009)
-            o->anim = D_80114D58[o->variant & 0x7F][0];
+            o->anim = common_sharedEffectAnims[o->variant & 0x7F][0];
         else
-            o->anim = D_80114C98[g_Stage * 4 + (o->variant & 0x7F)][0];
+            o->anim = common_stageEffectAnims[g_Stage * 4 + (o->variant & 0x7F)][0];
         Anim_ReloadCountdown(o);
         D_801150E0[o->subtype](o);
         break;

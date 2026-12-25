@@ -1474,11 +1474,11 @@ void x03_StartSpinningObjAccelDownward(Obj *obj) {
 #undef STORE_ANIM
 #undef ANIM
 
-extern SAnimSet D_801350D4[];
+extern SAnimSet x03_animSets[];
 
 /* Select the animation and starting frame for the object subtype. */
 void x03_SelectAnimStartingFrameObj(Obj *obj, s16 anim, s16 frame) {
-    obj->anim = D_801350D4[obj->subtype].anims[anim];
+    obj->anim = x03_animSets[obj->subtype].anims[anim];
     Anim_Step(obj, frame);
 }
 
@@ -1492,7 +1492,7 @@ void x03_MoveSpritePosAdvancePaired(Obj *obj) {
         u8 state;
 
         obj->dirFlags = 1;
-        obj->anim = D_801350D4[subtype].anims[1];
+        obj->anim = x03_animSets[subtype].anims[1];
         Anim_ReloadCountdown(obj);
         obj->velX2 = -512;
         state = obj->substate2;
@@ -1504,7 +1504,7 @@ void x03_MoveSpritePosAdvancePaired(Obj *obj) {
         if (D_8009C257 == 0) {
             break;
         }
-        obj->anim = D_801350D4[obj->subtype].anims[1];
+        obj->anim = x03_animSets[obj->subtype].anims[1];
         Anim_ReloadCountdown(obj);
         goto advance;
     case 2: {
@@ -1548,7 +1548,7 @@ void x03_AnimMoveSecondSpritePos(Obj *obj) {
         u8 state;
 
         obj->dirFlags = 1;
-        obj->anim = D_801350D4[subtype].anims[1];
+        obj->anim = x03_animSets[subtype].anims[1];
         Anim_ReloadCountdown(obj);
         obj->velX2 = -512;
         state = obj->substate2;
@@ -1561,7 +1561,7 @@ void x03_AnimMoveSecondSpritePos(Obj *obj) {
         if (D_8009C257 == 0) {
             break;
         }
-        obj->anim = D_801350D4[obj->subtype].anims[1];
+        obj->anim = x03_animSets[obj->subtype].anims[1];
         Anim_ReloadCountdown(obj);
         goto advance;
     case 2: {
@@ -1605,7 +1605,7 @@ void x03_AnimObjDescendsReboundOn(Obj *obj) {
         u8 state;
 
         obj->dirFlags = 1;
-        obj->anim = D_801350D4[subtype].anims[1];
+        obj->anim = x03_animSets[subtype].anims[1];
         Anim_ReloadCountdown(obj);
         obj->velX2 = -0x300;
         state = obj->substate2;
@@ -1655,7 +1655,7 @@ void x03_AnimReboundVariantFasterHoriz(Obj *obj) {
         u8 state;
 
         obj->dirFlags = 1;
-        obj->anim = D_801350D4[subtype].anims[1];
+        obj->anim = x03_animSets[subtype].anims[1];
         Anim_ReloadCountdown(obj);
         obj->velX2 = -0x300;
         state = obj->substate2;

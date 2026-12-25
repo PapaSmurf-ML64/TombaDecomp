@@ -8,8 +8,8 @@ extern u8 D_8009C310;
 extern SAnimSet info2_animSets[];
 typedef struct { u16 unk0; u16 pad[5]; } SU16x12;
 typedef struct { s16 unk0; s16 pad[5]; } SS16x12;
-extern SU16x12 D_800FDBD4[];
-extern SS16x12 D_800FDBD6[];
+extern SU16x12 info2_npcTpages[];
+extern SS16x12 info2_npcTexSlots[];
 typedef struct SAnimSet32 {
     void *anims;
     u8 pad4[0x1C];
@@ -37,7 +37,7 @@ void Pad_AnalogToButtons(void);
 void info2_PlayerRectTriggerCheck(Obj *obj);
 extern u16 sp_PadPrev;
 extern u8 g_RawPadBuf[];
-extern u16 D_800FDCB8[][6];
+extern u16 info2_mapSprites[][6];
 extern u8 *info2_mapCellFlags; 
 extern u16 *sp_MapViewHeader;
 extern u8 *sp_MapViewClut;
@@ -48,11 +48,11 @@ extern u8 sp_ContactFlag, g_PlayerHitFlag;
 extern s16 *g_PlayerAnim;
 extern s16 info2_areaBounds[][4];
 extern Obj **sp_ObjList2;
-extern s16 D_800FDCF4[][4], D_800FDD44[];
-extern void *D_80106448[];
-extern SAnimSet32 D_80106458[];
-extern s16 D_800FDD54[][4], D_800FDD56[][4];
-extern s16 D_800FDD58[][4];
+extern s16 info2_npcRewardTable[][4], info2_npcVariantMap[];
+extern void *info2_npcWalkAnims[];
+extern SAnimSet32 info2_npcAnimSets32[];
+extern s16 info2_npcTextGroups[][4], info2_npcTextIds[][4];
+extern s16 info2_npcAnimIds[][4];
 extern void *g_InfoNpcAnimTable[];
 extern SBoxAttr info2_objBoxesA[];
 extern STypeAttr info2_objTypesB[];
@@ -363,19 +363,19 @@ void info2_CharTaskE(Obj *obj) {
     }
 }
 
-extern u16 D_800FDE70;
-extern s16 D_800FDE74;
-extern void **D_800FDE78;
+extern u16 info2_propDefaultTpage;
+extern s16 info2_propDefaultTexSlot;
+extern void **info2_propAnims;
 
-/* Object init: type attributes from the D_800FDE70 entry, animation by the
+/* Object init: type attributes from the info2_propDefaultTpage entry, animation by the
    low 7 bits of unkC; bit 7 of unkC skips straight to state 3. */
 void info2_CharInitTableFDE70(Obj *obj) {
-    *(u16 *)((u8 *)obj + 0x1E) = D_800FDE70;
-    *(u32 *)((u8 *)obj + 0x3C) = sp_TexSlots[D_800FDE74];
+    *(u16 *)((u8 *)obj + 0x1E) = info2_propDefaultTpage;
+    *(u32 *)((u8 *)obj + 0x3C) = sp_TexSlots[info2_propDefaultTexSlot];
     obj->renderFlags = 1;
     obj->dirFlags = 0;
     obj->clut = 0x7FC8;
-    obj->anim = D_800FDE78[obj->variant & 0x7F];
+    obj->anim = info2_propAnims[obj->variant & 0x7F];
     Anim_ReloadCountdown(obj);
     obj->brightness = 0x80;
     obj->drawMode = 0xD;
@@ -401,12 +401,12 @@ void info2_CharTaskDraw(Obj *obj) {
 
     switch (state) {
     case 0:
-        *(u16 *)((u8 *)obj + 0x1E) = D_800FDE70;
-        *(u32 *)((u8 *)obj + 0x3C) = sp_TexSlots[D_800FDE74];
+        *(u16 *)((u8 *)obj + 0x1E) = info2_propDefaultTpage;
+        *(u32 *)((u8 *)obj + 0x3C) = sp_TexSlots[info2_propDefaultTexSlot];
         obj->renderFlags = 1;
         obj->dirFlags = 0;
         obj->clut = 0x7FC8;
-        obj->anim = D_800FDE78[obj->variant & 0x7F];
+        obj->anim = info2_propAnims[obj->variant & 0x7F];
         Anim_ReloadCountdown(obj);
         obj->brightness = 0x80;
         obj->drawMode = 0xD;

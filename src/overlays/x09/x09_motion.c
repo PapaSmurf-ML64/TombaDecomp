@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern u8 D_80077220[];
-extern void *D_8012E22C, *D_8012E230;
+extern void *x09_effectAnim, *D_8012E230;
 
 /* Dive along a wave, and wait while the player is near before diving again. */
 void x09_DiveWaveWaitPlayerNear(Obj *obj) {
@@ -20,7 +20,7 @@ void x09_DiveWaveWaitPlayerNear(Obj *obj) {
         *(volatile s16 *)&obj->velY = 0x100;
         *(s16 *)&obj->actionId = 0;
         obj->substate2++;
-        obj->anim = D_8012E22C;
+        obj->anim = x09_effectAnim;
         Anim_ReloadCountdown(obj);
         Sound_PlayGetChannel(0x97);
         break;
@@ -183,7 +183,7 @@ void x09_SwimBesideCarrierObjA8(Obj *obj) {
     case 4:
         *(s16 *)&obj->actionId = 0;
         obj->substate2++;
-        obj->anim = D_8012E22C;
+        obj->anim = x09_effectAnim;
         Anim_ReloadCountdown(obj);
         obj->velY = 0x100;
         obj->rotY = 0;
@@ -462,7 +462,7 @@ void x09_ApproachCamPtGrabLift(Obj *obj) {
         if (Anim_Tick(obj)) {
             *(s16 *)&obj->actionId = 0;
             obj->substate2++;
-            obj->anim = D_8012E22C;
+            obj->anim = x09_effectAnim;
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -550,7 +550,7 @@ void x09_HopUpDownTowardParents(Obj *obj) {
             /* Keep the timer store first. */
             *(volatile s16 *)&obj->timer = 24;
             *(s16 *)&obj->actionId = 0;
-            obj->anim = D_8012E22C;
+            obj->anim = x09_effectAnim;
             Anim_ReloadCountdown(obj);
             obj->moveTable = D_80077220;
             obj->substate2++;
@@ -626,7 +626,7 @@ void x09_DiveWaveTurnTowardParent(Obj *obj) {
         *(volatile s16 *)&obj->velY = 0x100;
         *(s16 *)&obj->actionId = 0;
         obj->substate2++;
-        obj->anim = D_8012E22C;
+        obj->anim = x09_effectAnim;
         Anim_ReloadCountdown(obj);
         Sound_PlayGetChannel(0x97);
         break;
@@ -821,7 +821,7 @@ void x09_LungeForwardRecoilOnContact(Obj *obj) {
     case 3:
         if (Anim_Tick(obj)) {
             *(s16 *)&obj->actionId = 0;
-            obj->anim = D_8012E22C;
+            obj->anim = x09_effectAnim;
             Anim_ReloadCountdown(obj);
         }
         obj->xRef->w -= obj->velX << 8;
@@ -850,7 +850,7 @@ void x09_LungeForwardRecoilOnContact(Obj *obj) {
         *(volatile s16 *)&obj->timer = wait;
         obj->substate2++;
         *(s16 *)&obj->actionId = 0;
-        animation = D_8012E22C;
+        animation = x09_effectAnim;
 animate:
         target = obj;
         target->anim = animation;
@@ -1013,7 +1013,7 @@ void x09_RollGroundSpinningTurnWalls(Obj *obj) {
             *(volatile s16 *)&obj->timer = 32;
             *(s16 *)&obj->actionId = 0;
             obj->substate2++;
-            obj->anim = D_8012E22C;
+            obj->anim = x09_effectAnim;
             Anim_ReloadCountdown(obj);
             obj->unk9A = 0;
         }
@@ -1554,7 +1554,7 @@ void x09_SpawnAvailablePickupsInitLinked(Obj *obj) {
     obj->state++;
     obj->unk7A = obj->brightness;
     obj->model = sp_TexSlots[10];
-    obj->anim = D_8012E22C;
+    obj->anim = x09_effectAnim;
     *(s16 *)&obj->actionId = 0;
     Anim_ReloadCountdown(obj);
     obj->boxHalfW = 16;
@@ -1796,11 +1796,11 @@ void x09_MoveSpriteUpwardSidewaysSpeed(Obj *obj) {
     }
 }
 
-extern SAnimSet D_8012A62C[];
+extern SAnimSet x09_animSets[];
 
 /* Select the animation and its starting frame. */
 void x09_SelectAnimStartingFrame(Obj *obj, s16 animation, s16 frame) {
-    obj->anim = D_8012A62C[obj->subtype].anims[animation];
+    obj->anim = x09_animSets[obj->subtype].anims[animation];
     Anim_Step(obj, frame);
 }
 
@@ -1816,7 +1816,7 @@ void x09_StartAnimMoveLeftObj(Obj *obj) {
     case 0:
         subtype = obj->subtype;
         obj->dirFlags = 1;
-        obj->anim = D_8012A62C[subtype].anims[24];
+        obj->anim = x09_animSets[subtype].anims[24];
         Anim_ReloadCountdown(obj);
         phase = obj->substate2;
         obj->velX2 = -256;
@@ -1857,7 +1857,7 @@ void x09_RunDialogInteractRestoreObjs(Obj *obj) {
             g_PlayerState = 5;
             g_PlayerSubstate = 0;
             g_PlayerSubstate2 = 0;
-            obj->anim = D_8012A62C[obj->subtype].anims[32];
+            obj->anim = x09_animSets[obj->subtype].anims[32];
             Anim_Step(obj, 0);
             facing = obj->onFlaggedCell;
             *(s16 *)obj->padBC = obj->dirFlags;
@@ -1874,7 +1874,7 @@ void x09_RunDialogInteractRestoreObjs(Obj *obj) {
         Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            obj->anim = D_8012A62C[obj->subtype].anims[24];
+            obj->anim = x09_animSets[obj->subtype].anims[24];
             Anim_ReloadCountdown(obj);
             /* Set the default delay before the progress flag is read. */
             *(volatile s16 *)&obj->timer = 4;
@@ -1921,7 +1921,7 @@ void x09_Patrol(Obj *obj) {
         u8 state;
 
         obj->dirFlags = 1;
-        obj->anim = D_8012A62C[subtype].anims[24];
+        obj->anim = x09_animSets[subtype].anims[24];
         Anim_ReloadCountdown(obj);
         state = obj->substate2;
         obj->velX2 = -256;
@@ -1948,7 +1948,7 @@ void x09_Patrol(Obj *obj) {
         u8 state;
 
         obj->dirFlags = 0;
-        obj->anim = D_8012A62C[subtype].anims[24];
+        obj->anim = x09_animSets[subtype].anims[24];
         Anim_ReloadCountdown(obj);
         state = obj->substate2;
         obj->velX2 = 256;
@@ -2000,7 +2000,7 @@ void x09_PushPlayerBackSpritesSide(Obj *obj) {
                 u8 state;
 
                 obj->dirFlags = 1;
-                obj->anim = D_8012A62C[subtype].anims[24];
+                obj->anim = x09_animSets[subtype].anims[24];
                 Anim_ReloadCountdown(obj);
                 state = obj->substate2;
                 obj->velX2 = -256;
@@ -2042,17 +2042,17 @@ void x09_PushPlayerBackSpritesSide(Obj *obj) {
     }
 }
 
-extern SBoxAttr D_8012A624[];
+extern SBoxAttr x09_objBoxes[];
 
 /* Initialize collision bounds, model and animation from the subtype table. */
 void x09_InitCollBoundsModelAnim(Obj *obj) {
-    obj->boxHalfW = D_8012A624[obj->subtype].box[0];
-    obj->boxW = D_8012A624[obj->subtype].box[1];
-    obj->boxHalfH = D_8012A624[obj->subtype].box[2];
-    obj->boxH = D_8012A624[obj->subtype].box[3];
-    obj->tpage = D_8012A624[obj->subtype].tpage;
-    obj->model = sp_TexSlots[D_8012A624[obj->subtype].idx];
-    obj->anim = D_8012A624[obj->subtype].anims[obj->animSelect];
+    obj->boxHalfW = x09_objBoxes[obj->subtype].box[0];
+    obj->boxW = x09_objBoxes[obj->subtype].box[1];
+    obj->boxHalfH = x09_objBoxes[obj->subtype].box[2];
+    obj->boxH = x09_objBoxes[obj->subtype].box[3];
+    obj->tpage = x09_objBoxes[obj->subtype].tpage;
+    obj->model = sp_TexSlots[x09_objBoxes[obj->subtype].idx];
+    obj->anim = x09_objBoxes[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->active = 10;
     obj->renderFlags = 1;

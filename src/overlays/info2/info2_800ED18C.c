@@ -9,8 +9,8 @@ extern u8 D_8009C310;
 extern SAnimSet info2_animSets[];
 typedef struct { u16 unk0; u16 pad[5]; } SU16x12;
 typedef struct { s16 unk0; s16 pad[5]; } SS16x12;
-extern SU16x12 D_800FDBD4[];
-extern SS16x12 D_800FDBD6[];
+extern SU16x12 info2_npcTpages[];
+extern SS16x12 info2_npcTexSlots[];
 typedef struct SAnimSet32 {
     void *anims;
     u8 pad4[0x1C];
@@ -39,7 +39,7 @@ void Pad_AnalogToButtons(void);
 void info2_PlayerRectTriggerCheck(Obj *obj);
 extern u16 sp_PadPrev;
 extern u8 g_RawPadBuf[];
-extern u16 D_800FDCB8[][6];
+extern u16 info2_mapSprites[][6];
 extern u8 *info2_mapCellFlags; 
 extern u16 *sp_MapViewHeader;
 extern u8 *sp_MapViewClut;
@@ -178,8 +178,8 @@ void info2_MapCellFlag(Obj *obj, s16 x, s16 y) {
     }
 }
 
-extern s16 D_800FDCF4[][4], D_800FDD44[];
-extern void *D_80106448[];
+extern s16 info2_npcRewardTable[][4], info2_npcVariantMap[];
+extern void *info2_npcWalkAnims[];
 
 /* Start the animation and process the object’s progress trigger. */
 void info2_NpcProgressTrigger(Obj *obj) {
@@ -187,14 +187,14 @@ void info2_NpcProgressTrigger(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        obj->anim = D_80106448[D_800FDCF4[obj->subtype][0]];
+        obj->anim = info2_npcWalkAnims[info2_npcRewardTable[obj->subtype][0]];
         Anim_ReloadCountdown(obj);
         obj->onFlaggedCell = 0;
         obj->substate2++;
         break;
     case 1:
         if (obj->onFlaggedCell) {
-            switch (D_800FDD44[obj->variant]) {
+            switch (info2_npcVariantMap[obj->variant]) {
             case 0:
                 ready = D_8009C412 != 0;
                 break;
@@ -214,7 +214,7 @@ void info2_NpcProgressTrigger(Obj *obj) {
             }
             if (ready) {
                 D_8009C3CC[obj->variant] = 2;
-                Inventory_Add(D_800FDCF4[obj->subtype][1], 1, 1);
+                Inventory_Add(info2_npcRewardTable[obj->subtype][1], 1, 1);
                 obj->substate = 2;
                 obj->substate2 = 0;
             }
@@ -224,7 +224,7 @@ void info2_NpcProgressTrigger(Obj *obj) {
     }
 }
 
-extern SAnimSet32 D_80106458[];
+extern SAnimSet32 info2_npcAnimSets32[];
 
 /* Object update: animate, run sub-state 0 (info2_NpcProgressTrigger) or 2 (switch to
    the type's animation once), then show it (unk6B = 0x80) only when it
@@ -240,7 +240,7 @@ void info2_NpcCheckSelector(Obj *obj) {
         break;
     case 2:
         if (obj->substate2 == 0) {
-            obj->anim = D_80106458[*(s16 *)((u8 *)D_800FDD44 + c)].anims;
+            obj->anim = info2_npcAnimSets32[*(s16 *)((u8 *)info2_npcVariantMap + c)].anims;
             Anim_ReloadCountdown(obj);
             obj->substate2++;
         }
@@ -276,7 +276,7 @@ void info2_NpcInitFromProgress(Obj *obj) {
         obj->boxH = 29;
         obj->depth = 0;
         obj->model = model;
-        obj->anim = D_80106448[D_800FDD44[variant] * 8];
+        obj->anim = info2_npcWalkAnims[info2_npcVariantMap[variant] * 8];
         Anim_ReloadCountdown(obj);
         obj->state = 1;
         obj->substate = D_8009C3CC[obj->variant];
@@ -288,7 +288,7 @@ void info2_NpcInitFromProgress(Obj *obj) {
         break;
     case 2:
         if (obj->substate2 == 0) {
-            obj->anim = D_80106448[D_800FDD44[obj->variant] * 8];
+            obj->anim = info2_npcWalkAnims[info2_npcVariantMap[obj->variant] * 8];
             Anim_ReloadCountdown(obj);
             obj->substate2++;
         }
@@ -299,7 +299,7 @@ void info2_NpcInitFromProgress(Obj *obj) {
     }
 }
 
-extern s16 D_800FDD54[][4], D_800FDD56[][4];
+extern s16 info2_npcTextGroups[][4], info2_npcTextIds[][4];
 
 /* Open the dialogue on contact, wait for it to finish, and restore player control. */
 void info2_NpcDialogueUpdate(Obj *obj) {
@@ -316,8 +316,8 @@ void info2_NpcDialogueUpdate(Obj *obj) {
 
             if (mode == 2 && (g_PlayerDirFlags & 7) == mode) {
                 /* Store the dialogue pointer before locking control. */
-                *(Obj *volatile *)&obj->parent = Text_CreateAtPos(D_800FDD54[obj->subtype][0],
-                                                             D_800FDD56[obj->subtype][0], 160, 140);
+                *(Obj *volatile *)&obj->parent = Text_CreateAtPos(info2_npcTextGroups[obj->subtype][0],
+                                                             info2_npcTextIds[obj->subtype][0], 160, 140);
                 g_PlayerControlMode = 2;
                 g_EventLocked = 1;
                 g_InputLocked = 1;
@@ -373,11 +373,11 @@ void info2_NpcDialogueUpdate(Obj *obj) {
     }
 }
 
-extern s16 D_800FDD58[][4];
+extern s16 info2_npcAnimIds[][4];
 extern void *g_InfoNpcAnimTable[];
 
 /* Object task: 0 = init (collision box 4/8/8/32, animation from the global
-   table via D_800FDD58), 1 = animate + update (info2_NpcDialogueUpdate), 2 = advance,
+   table via info2_npcAnimIds), 1 = animate + update (info2_NpcDialogueUpdate), 2 = advance,
    3 = free. */
 void info2_ObjTask(Obj *obj) {
     u8 state = obj->state;
@@ -394,7 +394,7 @@ void info2_ObjTask(Obj *obj) {
         obj->renderFlags = 0;
         obj->depth = -0xB;
         obj->model = t;
-        obj->anim = g_InfoNpcAnimTable[D_800FDD58[obj->subtype][0]];
+        obj->anim = g_InfoNpcAnimTable[info2_npcAnimIds[obj->subtype][0]];
         Anim_ReloadCountdown(obj);
         obj->onFlaggedCell = 0;
         obj->hitFlag = 0;

@@ -665,8 +665,8 @@ void x06_PathSpeedInput(Obj *obj) {
 }
 
 extern Obj *D_8009BCB8;
-extern X06Point D_8011E73C[], D_8011F1E4[];
-extern void *D_80121D50[], *D_80121D78[];
+extern X06Point x06_pathPoints[], D_8011F1E4[];
+extern void *x06_actorAnimsA[], *D_80121D78[];
 
 /* Follow the path during a jump and restore the linked animation on landing. */
 void x06_FollowPathJumpRestoreLinked(Obj *obj) {
@@ -703,7 +703,7 @@ void x06_FollowPathJumpRestoreLinked(Obj *obj) {
                 path->unk18 = 0;
             }
             if (obj->animTimer == 119) {
-                *(X06Point **)obj->padA8 = D_8011E73C;
+                *(X06Point **)obj->padA8 = x06_pathPoints;
                 obj->animTimer = 170;
                 path->unk14 = 1;
             }
@@ -814,7 +814,7 @@ void x06_FollowPathJumpRestoreLinked(Obj *obj) {
 #ifndef VERSION_JP
             Pad_StartVibration(0, 0, 128, 5);
 #endif
-            linked->anim = D_80121D50[0];
+            linked->anim = x06_actorAnimsA[0];
             Anim_ReloadCountdown(linked);
             obj->substate = 1;
             obj->substate2 = 0;
@@ -861,7 +861,7 @@ void x06_FollowJumpPathDelayRestore(Obj *obj) {
                 path->unk18 = 0;
             }
             if (obj->animTimer == 119) {
-                *(X06Point **)obj->padA8 = D_8011E73C;
+                *(X06Point **)obj->padA8 = x06_pathPoints;
                 obj->animTimer = 170;
                 path->unk14 = 1;
             }
@@ -992,7 +992,7 @@ void x06_FollowJumpPathDelayRestore(Obj *obj) {
             path->speed -= 8;
         }
         if (--obj->timer == -1) {
-            linked->anim = D_80121D50[0];
+            linked->anim = x06_actorAnimsA[0];
             Anim_ReloadCountdown(linked);
             obj->substate = 1;
             obj->substate2 = 0;
@@ -1077,13 +1077,13 @@ void x06_CourseFollow(Obj *obj) {
         path->unk14 = 0;
         obj->animTimer = 0;
         obj->velX = 0;
-        *(X06Point **)obj->padA8 = D_8011E73C;
-        obj->x.h.i = D_8011E73C[obj->animTimer].x;
-        obj->y.h.i = D_8011E73C[obj->animTimer].y - 32;
+        *(X06Point **)obj->padA8 = x06_pathPoints;
+        obj->x.h.i = x06_pathPoints[obj->animTimer].x;
+        obj->y.h.i = x06_pathPoints[obj->animTimer].y - 32;
         {
             /* Keep z in v0 and store it before copying x to the camera.
              * Single passes keep the y and z reads with their stores. */
-            register u16 z asm("v0") = D_8011E73C[obj->animTimer].z;
+            register u16 z asm("v0") = x06_pathPoints[obj->animTimer].z;
             *(volatile s16 *)&obj->z.h.i = z;
             sp_CameraX = obj->x.h.i;
             do { sp_CameraY = obj->y.h.i; } while (0);
@@ -1099,7 +1099,7 @@ void x06_CourseFollow(Obj *obj) {
         path->unk16 = 0;
         D_8009C34A = 0;
         g_GameState.unk2 = 1;
-        linked->anim = D_80121D50[0];
+        linked->anim = x06_actorAnimsA[0];
         Anim_ReloadCountdown(linked);
         obj->unk7A = 0;
         break;
@@ -1134,7 +1134,7 @@ void x06_CourseFollow(Obj *obj) {
                     path->unk18 = 0;
                 }
                 if (obj->animTimer == 119) {
-                    *(X06Point **)obj->padA8 = D_8011E73C;
+                    *(X06Point **)obj->padA8 = x06_pathPoints;
                     obj->animTimer = 170;
                     path->unk14 = 1;
                 }
@@ -1218,7 +1218,7 @@ void x06_CourseFollow(Obj *obj) {
                     path->unk18 = 0;
                 }
                 if (obj->animTimer == 119) {
-                    *(X06Point **)obj->padA8 = D_8011E73C;
+                    *(X06Point **)obj->padA8 = x06_pathPoints;
                     obj->animTimer = 170;
                     path->unk14 = 1;
                 }
@@ -1293,7 +1293,7 @@ void x06_CourseFollow(Obj *obj) {
                     path->unk18 = 0;
                 }
                 if (obj->animTimer == 119) {
-                    *(X06Point **)obj->padA8 = D_8011E73C;
+                    *(X06Point **)obj->padA8 = x06_pathPoints;
                     obj->animTimer = 170;
                     path->unk14 = 1;
                 }
@@ -1374,7 +1374,7 @@ void x06_CourseFollow(Obj *obj) {
 #ifndef VERSION_JP
             Pad_StartVibration(0, 0, 224, 5);
 #endif
-            linked->anim = D_80121D50[0];
+            linked->anim = x06_actorAnimsA[0];
             Anim_ReloadCountdown(linked);
             obj->groundState = 0;
             x06_ReduceSpeedAngleDifferenceSet(obj);

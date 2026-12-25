@@ -178,3 +178,4 @@ info3_AreaTask = 0x800EDF64; // type:func
 info3_areaBounds = 0x800EE00C;
 info3_mapCellFlags = 0x800EE044;
 info3_animSets = 0x800EE0B0;
+info3_objBoxes = 0x800EE0A8;

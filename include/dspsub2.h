@@ -4,7 +4,7 @@
 /* Memory card save/load screen types shared by dspsub2.c and
    dspsub2_display.c. */
 
-/* Per-slot card state (D_800F5DD0[2], 0x15A bytes each). */
+/* Per-slot card state (dspsub2_cardStates[2], 0x15A bytes each). */
 typedef struct {
     char names[15][20];
     u8 pad12C[0x140 - 0x12C];
@@ -32,12 +32,12 @@ typedef struct {
     s16 unk14, unk16, slot, message, saving;
 } CardMenu;
 
-extern CardState D_800F5DD0[];       /* both card slots */
+extern CardState dspsub2_cardStates[];       /* both card slots */
 extern CardSummary dspsub2_cardSlotSummaries[][15]; /* file summaries per slot */
-extern s16 D_800F5DAC[];             /* listed file count per slot */
+extern s16 dspsub2_cardFileCount[];             /* listed file count per slot */
 extern s16 dspsub2_cardBlockIndices[][16];         /* listed file indices per slot */
 extern s32 D_800F5DB8;
-extern s32 D_800F5DBC[], D_800F5DC4, D_800F5DC8;
+extern s32 dspsub2_cardSlotPresent[], dspsub2_cardActiveSlot, D_800F5DC8;
 extern s16 dspsub2_scrollTargetY, dspsub2_scrollCurY, dspsub2_scrollTopY; /* list cursor and scroll */
 
 #endif

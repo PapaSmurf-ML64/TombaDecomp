@@ -189,7 +189,7 @@ From the source comments; not yet described in the sections above.
 | `info2_AreaTrigger0` | Dispatch the next update and test the three player trigger windows. |
 | `info2_NpcProgressTrigger` | Start the animation and process the object’s progress trigger. |
 | `info2_NpcCheckSelector` | Object update: animate, run sub-state 0 (info2_NpcProgressTrigger) or 2 (switch to the type's animation once), then show it (unk6B = 0x80) only when it matches the player's current selector g_PlayerBrightness. |
-| `info2_ObjTask` | Object task: 0 = init (collision box 4/8/8/32, animation from the global table via D_800FDD58), 1 = animate + update (info2_NpcDialogueUpdate), 2 = advance, 3 = free. Proposed name: `info2_ObjTask`. |
+| `info2_ObjTask` | Object task: 0 = init (collision box 4/8/8/32, animation from the global table via info2_npcAnimIds), 1 = animate + update (info2_NpcDialogueUpdate), 2 = advance, 3 = free. Proposed name: `info2_ObjTask`. |
 | `info2_AnimSubState` | Animation sub-state: on entry switch to animation unk2E of set unk3 if it changed, then keep animating. Proposed name: `info2_AnimSubState`. |
 | `info2_Nop1` | Return immediately. |
 | `info2_Nop2` | Return immediately. |
@@ -202,7 +202,7 @@ From the source comments; not yet described in the sections above.
 | `info2_CharInitTableFDE34` | Object init from type table info2_objTypesE (see info2_CharInitTableFDDC4); a non-zero unkC sets unkD to 0x80. |
 | `info2_CharTaskD` | Object task: 0 = init (info2_CharInitTableFDE34), 1 = visibility by selector, animate and draw twice, 2 = advance, 3 = free (Actor_FreeEffect). |
 | `info2_CharInitByMode` | Initialize the object from info2_objBoxesE and select its animation and brightness by mode. In mode 1, a progress flag can move the object to state 3. |
-| `info2_CharInitTableFDE70` | Object init: type attributes from the D_800FDE70 entry, animation by the low 7 bits of unkC; bit 7 of unkC skips straight to state 3. |
+| `info2_CharInitTableFDE70` | Object init: type attributes from the info2_propDefaultTpage entry, animation by the low 7 bits of unkC; bit 7 of unkC skips straight to state 3. |
 | `info2_CharTaskDraw` | Object task: 0 = init (inlined info2_CharInitTableFDE70), 1 = draw, 2 = advance, 3 = free (Actor_FreeEffect). |
 | `info2_SpawnHelperC311` | Spawns the helper object (kind 2/4 the first time, counted in C311; kind 2/5 afterwards, or always once C15B is set). |
 | `info2_Nop3` | Return immediately. |

@@ -138,7 +138,7 @@ typedef struct {
     s16 x, y, z, pad;
 } SpriteVertex;
 
-extern s16 D_80134BEC[];
+extern s16 x03_quadVerts[];
 
 /* Drift quickly across the view and restart from the left edge. */
 void x03_DriftQuicklyViewRestartLeft(Obj *obj) {
@@ -157,18 +157,18 @@ void x03_DriftQuicklyViewRestartLeft(Obj *obj) {
             SpriteVertex *vertices = (SpriteVertex *)((u8 *)obj + 0xB4);
             s16 y;
 
-            vertices[0].x = D_80134BEC[0];
-            vertices[0].y = D_80134BEC[1];
+            vertices[0].x = x03_quadVerts[0];
+            vertices[0].y = x03_quadVerts[1];
             vertices[0].z = 0;
-            vertices[1].x = D_80134BEC[2];
-            vertices[1].y = D_80134BEC[3];
+            vertices[1].x = x03_quadVerts[2];
+            vertices[1].y = x03_quadVerts[3];
             vertices[1].z = 0;
-            vertices[2].x = D_80134BEC[4];
-            vertices[2].y = D_80134BEC[5];
+            vertices[2].x = x03_quadVerts[4];
+            vertices[2].y = x03_quadVerts[5];
             vertices[2].z = 0;
-            vertices[3].x = D_80134BEC[6];
+            vertices[3].x = x03_quadVerts[6];
             /* Keep the last depth store between the y load and store. */
-            y = D_80134BEC[7];
+            y = x03_quadVerts[7];
             *(volatile s16 *)&vertices[3].z = 0;
             *(volatile s16 *)&vertices[3].y = y;
         }
@@ -219,18 +219,18 @@ void x03_DriftSlowlyChooseStartingHeight(Obj *obj) {
             SpriteVertex *vertices = (SpriteVertex *)((u8 *)obj + 0xB4);
             s16 y;
 
-            vertices[0].x = D_80134BEC[0];
-            vertices[0].y = D_80134BEC[1];
+            vertices[0].x = x03_quadVerts[0];
+            vertices[0].y = x03_quadVerts[1];
             vertices[0].z = 0;
-            vertices[1].x = D_80134BEC[2];
-            vertices[1].y = D_80134BEC[3];
+            vertices[1].x = x03_quadVerts[2];
+            vertices[1].y = x03_quadVerts[3];
             vertices[1].z = 0;
-            vertices[2].x = D_80134BEC[4];
-            vertices[2].y = D_80134BEC[5];
+            vertices[2].x = x03_quadVerts[4];
+            vertices[2].y = x03_quadVerts[5];
             vertices[2].z = 0;
-            vertices[3].x = D_80134BEC[6];
+            vertices[3].x = x03_quadVerts[6];
             /* Keep the last depth store between the y load and store. */
-            y = D_80134BEC[7];
+            y = x03_quadVerts[7];
             *(volatile s16 *)&vertices[3].z = 0;
             *(volatile s16 *)&vertices[3].y = y;
         }
@@ -251,18 +251,18 @@ void x03_DriftSlowlyChooseStartingHeight(Obj *obj) {
             SpriteVertex *vertices = (SpriteVertex *)((u8 *)obj + 0xB4);
             s16 y;
 
-            vertices[0].x = D_80134BEC[0];
-            vertices[0].y = D_80134BEC[1];
+            vertices[0].x = x03_quadVerts[0];
+            vertices[0].y = x03_quadVerts[1];
             vertices[0].z = 0;
-            vertices[1].x = D_80134BEC[2];
-            vertices[1].y = D_80134BEC[3];
+            vertices[1].x = x03_quadVerts[2];
+            vertices[1].y = x03_quadVerts[3];
             vertices[1].z = 0;
-            vertices[2].x = D_80134BEC[4];
-            vertices[2].y = D_80134BEC[5];
+            vertices[2].x = x03_quadVerts[4];
+            vertices[2].y = x03_quadVerts[5];
             vertices[2].z = 0;
-            vertices[3].x = D_80134BEC[6];
+            vertices[3].x = x03_quadVerts[6];
             /* Keep the last depth store between the y load and store. */
-            y = D_80134BEC[7];
+            y = x03_quadVerts[7];
             *(volatile s16 *)&vertices[3].z = 0;
             *(volatile s16 *)&vertices[3].y = y;
         }

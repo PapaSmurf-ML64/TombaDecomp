@@ -864,18 +864,18 @@ void x04_DispatchEventSubstateAdvanceAnim(Obj *obj) {
     Anim_Tick(obj);
 }
 
-extern SBoxAttr D_8013041C[];
+extern SBoxAttr x04_objBoxesA[];
 
 /* Initialize the object when the progress flag is set, then advance its state. */
 void x04_InitObjProgFlagSet(Obj *obj) {
     if (D_8009C18A) {
-        obj->boxHalfW = D_8013041C[obj->subtype].box[0];
-        obj->boxW = D_8013041C[obj->subtype].box[1];
-        obj->boxHalfH = D_8013041C[obj->subtype].box[2];
-        obj->boxH = D_8013041C[obj->subtype].box[3];
-        obj->tpage = D_8013041C[obj->subtype].tpage;
-        obj->model = sp_TexSlots[D_8013041C[obj->subtype].idx];
-        obj->anim = D_8013041C[obj->subtype].anims[0];
+        obj->boxHalfW = x04_objBoxesA[obj->subtype].box[0];
+        obj->boxW = x04_objBoxesA[obj->subtype].box[1];
+        obj->boxHalfH = x04_objBoxesA[obj->subtype].box[2];
+        obj->boxH = x04_objBoxesA[obj->subtype].box[3];
+        obj->tpage = x04_objBoxesA[obj->subtype].tpage;
+        obj->model = sp_TexSlots[x04_objBoxesA[obj->subtype].idx];
+        obj->anim = x04_objBoxesA[obj->subtype].anims[0];
         Anim_ReloadCountdown(obj);
         obj->renderFlags = 1;
         obj->clut = 0x7809;
@@ -1036,17 +1036,17 @@ void x04_RunObjUpdateInSubstates(Obj *obj) {
     }
 }
 
-extern SBoxAttr D_80130428[];
+extern SBoxAttr x04_objBoxesB[];
 
 /* Set up the object’s model, animation and palette. */
 void x04_SetUpObjsModelAnim(Obj *obj) {
-    obj->boxHalfW = D_80130428[obj->subtype].box[0];
-    obj->boxW = D_80130428[obj->subtype].box[1];
-    obj->boxHalfH = D_80130428[obj->subtype].box[2];
-    obj->boxH = D_80130428[obj->subtype].box[3];
-    obj->tpage = D_80130428[obj->subtype].tpage;
-    obj->model = sp_TexSlots[D_80130428[obj->subtype].idx];
-    obj->anim = D_80130428[obj->subtype].anims[obj->animSelect];
+    obj->boxHalfW = x04_objBoxesB[obj->subtype].box[0];
+    obj->boxW = x04_objBoxesB[obj->subtype].box[1];
+    obj->boxHalfH = x04_objBoxesB[obj->subtype].box[2];
+    obj->boxH = x04_objBoxesB[obj->subtype].box[3];
+    obj->tpage = x04_objBoxesB[obj->subtype].tpage;
+    obj->model = sp_TexSlots[x04_objBoxesB[obj->subtype].idx];
+    obj->anim = x04_objBoxesB[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->rot = 0;
     obj->renderFlags = 1;

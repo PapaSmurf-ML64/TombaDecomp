@@ -1024,7 +1024,7 @@ void x04_SpawnShrinkSpriteChild(Obj *obj) {
     }
 }
 
-extern Pair16 D_8012FF7C[];
+extern Pair16 x04_spawnCoords[];
 
 /* Move between two endpoints on contact and restart after the camera passes. */
 void x04_MoveTwoEndptsOnContact(Obj *obj) {
@@ -1049,8 +1049,8 @@ void x04_MoveTwoEndptsOnContact(Obj *obj) {
         } while (0);
         if (sp_CameraX > obj->x.h.i) {
             obj->dirFlags = 1;
-            obj->x.w = D_8012FF7C[1].unk0 * 65536;
-            obj->y.w = D_8012FF7C[obj->dirFlags].unk2 * 65536;
+            obj->x.w = x04_spawnCoords[1].unk0 * 65536;
+            obj->y.w = x04_spawnCoords[obj->dirFlags].unk2 * 65536;
         } else {
             obj->dirFlags = 0;
         }
@@ -1085,13 +1085,13 @@ void x04_MoveTwoEndptsOnContact(Obj *obj) {
         case 2:
             switch (obj->substate2) {
             case 0:
-                if (obj->x.h.i >= D_8012FF7C[1].unk0) {
+                if (obj->x.h.i >= x04_spawnCoords[1].unk0) {
                     obj->velY = 0;
                     obj->velX = 0;
                     obj->dirFlags = 1;
-                    obj->x.w = D_8012FF7C[1].unk0 * 65536;
+                    obj->x.w = x04_spawnCoords[1].unk0 * 65536;
                     /* Byte offsets keep the endpoint base first in both Y lookups. */
-                    obj->y.w = *(s16 *)((u32)D_8012FF7C + obj->dirFlags * 4 + 2) * 65536;
+                    obj->y.w = *(s16 *)((u32)x04_spawnCoords + obj->dirFlags * 4 + 2) * 65536;
                     obj->substate2++;
                     obj->scriptControl = 1;
                     Sound_SendCommand1000(obj->unkA7);
@@ -1109,12 +1109,12 @@ void x04_MoveTwoEndptsOnContact(Obj *obj) {
         case 3:
             switch (obj->substate2) {
             case 0:
-                if (obj->x.h.i <= D_8012FF7C[0].unk0) {
+                if (obj->x.h.i <= x04_spawnCoords[0].unk0) {
                     obj->dirFlags = 0;
                     obj->velY = 0;
                     obj->velX = 0;
-                    obj->x.h.i = D_8012FF7C[0].unk0;
-                    obj->y.h.i = *(s16 *)((u32)D_8012FF7C + obj->dirFlags * 4 + 2);
+                    obj->x.h.i = x04_spawnCoords[0].unk0;
+                    obj->y.h.i = *(s16 *)((u32)x04_spawnCoords + obj->dirFlags * 4 + 2);
                     obj->substate2++;
                     obj->scriptControl = 1;
                     Sound_SendCommand1000(obj->unkA7);

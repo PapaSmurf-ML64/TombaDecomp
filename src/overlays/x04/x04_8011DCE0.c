@@ -3740,7 +3740,7 @@ void x04_AnimObjSpawnChildPos(Obj *obj) {
 }
 
 extern void *D_801338E8, *x04_actorAnimsB, *D_801338EC;
-extern u16 D_801303D0[];
+extern u16 x04_randActionTable[];
 
 /* Start animation 10 and select the next action after 112 updates. */
 void x04_StartAnim10SelectNext(Obj *obj) {
@@ -3759,7 +3759,7 @@ void x04_StartAnim10SelectNext(Obj *obj) {
         /* Fall through. */
     case 1:
         if (--obj->timer == 0) {
-            u16 action = D_801303D0[Rand() & 15];
+            u16 action = x04_randActionTable[Rand() & 15];
             obj->substate3 = 0;
             obj->substate2 = action;
             if (obj->xRef2->h.i == g_PlayerZRef[1]) {
@@ -3795,7 +3795,7 @@ void x04_RestartAnim46UpdatesAction(Obj *obj) {
             obj->timer2 = 46;
         }
         if (--obj->timer == 0) {
-            u16 action = D_801303D0[Rand() & 15];
+            u16 action = x04_randActionTable[Rand() & 15];
             obj->substate3 = 0;
             obj->substate2 = action;
             if (obj->xRef2->h.i == g_PlayerZRef[1]) {
@@ -3834,7 +3834,7 @@ void x04_RestartAnim1146Updates(Obj *obj) {
             obj->timer2 = 46;
         }
         if (--obj->timer == 0) {
-            u16 action = D_801303D0[Rand() & 15];
+            u16 action = x04_randActionTable[Rand() & 15];
             obj->substate3 = 0;
             obj->substate2 = action;
             if (obj->xRef2->h.i == g_PlayerZRef[1]) {

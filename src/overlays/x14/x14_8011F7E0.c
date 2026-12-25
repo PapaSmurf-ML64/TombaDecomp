@@ -275,7 +275,7 @@ void x14_CarryRotPlayerReleaseOn(Obj *obj) {
     }
 }
 
-extern s16 D_801258F4[];
+extern s16 x14_bossShotVels[];
 
 /* Spawn three objects with the selected facing, offsets and initial speeds. */
 void x14_SpawnThreeObjsFacingOffsets(Obj *parent, s32 flags) {
@@ -296,11 +296,11 @@ void x14_SpawnThreeObjsFacingOffsets(Obj *parent, s32 flags) {
             obj->type = OBJ_ENEMY_BOSS_FALLING_HAZARD;
             obj->subtype = i + 1;
             obj->dirFlags = facing;
-            obj->velX = D_801258F4[i * 2];
+            obj->velX = x14_bossShotVels[i * 2];
             if ((flags & 3) == 1) {
                 obj->velX = -obj->velX;
             }
-            obj->velY = D_801258F4[i * 2 + 1];
+            obj->velY = x14_bossShotVels[i * 2 + 1];
             if (!(flags & 4)) {
                 obj->x.h.i = parent->x.h.i + offset;
                 obj->variant = 0;
@@ -354,11 +354,11 @@ s32 x14_BounceOffWallScatterFragments(Obj *obj) {
                         child->type = OBJ_ENEMY_BOSS_FALLING_HAZARD;
                         child->subtype = i + 1;
                         child->dirFlags = facing;
-                        child->velX = D_801258F4[i * 2];
+                        child->velX = x14_bossShotVels[i * 2];
                         if ((side & 3) == 1) {
                             child->velX = -child->velX;
                         }
-                        child->velY = D_801258F4[i * 2 + 1];
+                        child->velY = x14_bossShotVels[i * 2 + 1];
                         if (!(side & 4)) {
                             child->x.h.i = obj->x.h.i + offset;
                             child->variant = 0;
@@ -388,9 +388,9 @@ s32 x14_BounceOffWallScatterFragments(Obj *obj) {
                     child->type = OBJ_ENEMY_BOSS_FALLING_HAZARD;
                     child->subtype = i + 1;
                     child->dirFlags = facing;
-                    child->velX = D_801258F4[i * 2];
+                    child->velX = x14_bossShotVels[i * 2];
                     child->velX = -child->velX;
-                    child->velY = D_801258F4[i * 2 + 1];
+                    child->velY = x14_bossShotVels[i * 2 + 1];
                     child->velY -= 512;
                     child->variant = 1;
                     child->x.h.i = obj->x.h.i;
@@ -410,8 +410,8 @@ s32 x14_BounceOffWallScatterFragments(Obj *obj) {
                     child->type = OBJ_ENEMY_BOSS_FALLING_HAZARD;
                     child->subtype = i + 1;
                     child->dirFlags = facing;
-                    child->velX = D_801258F4[i * 2];
-                    child->velY = D_801258F4[i * 2 + 1];
+                    child->velX = x14_bossShotVels[i * 2];
+                    child->velY = x14_bossShotVels[i * 2 + 1];
                     child->velY -= 512;
                     child->variant = 1;
                     child->x.h.i = obj->x.h.i;

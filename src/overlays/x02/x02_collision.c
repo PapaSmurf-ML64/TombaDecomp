@@ -37,19 +37,19 @@ void x02_SelectInteractOnContactDispatch(Obj *obj) {
     }
 }
 
-extern SBoxAttr D_8011BA98[];
+extern SBoxAttr x02_objBoxes[];
 
 /* Initialize bounds, animation and subtype-specific palette, then advance the state. */
 void x02_InitBoundsAnimSubtypeSpecific(Obj *obj) {
     u8 flags, state;
 
-    obj->boxHalfW = D_8011BA98[obj->subtype].box[0];
-    obj->boxW = D_8011BA98[obj->subtype].box[1];
-    obj->boxHalfH = D_8011BA98[obj->subtype].box[2];
-    obj->boxH = D_8011BA98[obj->subtype].box[3];
-    obj->tpage = D_8011BA98[obj->subtype].tpage;
-    obj->model = sp_TexSlots[D_8011BA98[obj->subtype].idx];
-    obj->anim = D_8011BA98[obj->subtype].anims[obj->animSelect];
+    obj->boxHalfW = x02_objBoxes[obj->subtype].box[0];
+    obj->boxW = x02_objBoxes[obj->subtype].box[1];
+    obj->boxHalfH = x02_objBoxes[obj->subtype].box[2];
+    obj->boxH = x02_objBoxes[obj->subtype].box[3];
+    obj->tpage = x02_objBoxes[obj->subtype].tpage;
+    obj->model = sp_TexSlots[x02_objBoxes[obj->subtype].idx];
+    obj->anim = x02_objBoxes[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->rot = 0;
     obj->renderFlags = 0;

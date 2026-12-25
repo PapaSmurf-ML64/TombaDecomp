@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern s16 D_8013BD24[][3];
+extern s16 x01_spawnPositions[][3];
 extern void *x01_actorAnimsB[];
 
 /* Probably: update the falling and turning platform and carry the player on contact. */
@@ -22,9 +22,9 @@ void x01_UpdateFallingTurningPlatCarry(Obj *obj) {
         obj->scriptControl = 0;
         obj->hitFlag = 0;
         obj->brightness = 1;
-        obj->x.w = D_8013BD24[obj->variant][2] * 65536;
-        obj->y.w = D_8013BD24[obj->variant][1] * 65536;
-        z = D_8013BD24[obj->variant][0];
+        obj->x.w = x01_spawnPositions[obj->variant][2] * 65536;
+        obj->y.w = x01_spawnPositions[obj->variant][1] * 65536;
+        z = x01_spawnPositions[obj->variant][0];
         obj->tpage = 7;
         obj->depth = -9;
         obj->renderFlags = 128;
@@ -158,9 +158,9 @@ void x01_UpdateFallingTurningPlatCarry(Obj *obj) {
             obj->substate++;
         case 6:
             if (Anim_Tick(obj)) {
-                obj->x.w = D_8013BD24[obj->variant][2] * 65536;
-                obj->y.w = D_8013BD24[obj->variant][1] * 65536;
-                resetZ = D_8013BD24[obj->variant][0];
+                obj->x.w = x01_spawnPositions[obj->variant][2] * 65536;
+                obj->y.w = x01_spawnPositions[obj->variant][1] * 65536;
+                resetZ = x01_spawnPositions[obj->variant][0];
                 resetAnimation = x01_actorAnimsB[0];
                 obj->rot = 0;
                 obj->anim = resetAnimation;

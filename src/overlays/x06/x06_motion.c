@@ -6,7 +6,7 @@ typedef struct {
 } X06Command;
 
 extern X06Command *D_8011F6C0[];
-extern void *D_80121FBC[];
+extern void *x06_actorAnimsB[];
 extern u8 g_MoveTableBounceA[];
 s32 x06_ClassifyThreshold(void);
 
@@ -61,7 +61,7 @@ void x06_ChooseResultScriptAdvanceDialog(Obj *obj) {
         obj->clut = GetClut(144, 480);
         /* Load both resources before storing either pointer. */
         model = sp_TexSlots[3];
-        anim = D_80121FBC[0];
+        anim = x06_actorAnimsB[0];
         obj->model = model;
         obj->anim = anim;
         Anim_ReloadCountdown(obj);
@@ -89,7 +89,7 @@ void x06_ChooseResultScriptAdvanceDialog(Obj *obj) {
         case 2:
             switch (obj->substate) {
             case 0:
-                obj->anim = D_80121FBC[1];
+                obj->anim = x06_actorAnimsB[1];
                 Anim_ReloadCountdown(obj);
                 obj->dirFlags = 1;
                 obj->substate++;
@@ -105,7 +105,7 @@ void x06_ChooseResultScriptAdvanceDialog(Obj *obj) {
         case 3:
             switch (obj->substate) {
             case 0:
-                obj->anim = D_80121FBC[1];
+                obj->anim = x06_actorAnimsB[1];
                 Anim_ReloadCountdown(obj);
                 obj->dirFlags = 1;
                 obj->substate++;
@@ -127,14 +127,14 @@ void x06_ChooseResultScriptAdvanceDialog(Obj *obj) {
             }
             break;
         case 4:
-            obj->anim = D_80121FBC[2];
+            obj->anim = x06_actorAnimsB[2];
             obj->dirFlags = 1;
             Anim_ReloadCountdown(obj);
             obj->parent = Text_CreateAtPos(2, step->argument, 220, 126);
             obj->unkB6++;
             break;
         case 5:
-            obj->anim = D_80121FBC[0];
+            obj->anim = x06_actorAnimsB[0];
             obj->dirFlags = 1;
             Anim_ReloadCountdown(obj);
             obj->parent = Text_CreateAtPos(2, step->argument, 220, 126);
@@ -142,7 +142,7 @@ void x06_ChooseResultScriptAdvanceDialog(Obj *obj) {
             break;
         case 6:
             if (obj->parent->state >= 2) {
-                obj->anim = D_80121FBC[0];
+                obj->anim = x06_actorAnimsB[0];
                 Anim_ReloadCountdown(obj);
                 obj->parent->state++;
                 obj->unkB6++;

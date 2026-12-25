@@ -556,7 +556,7 @@ void common_HandControlAndClear(Obj *o) {
 }
 
 extern s16 sp_ActorPoolAvail;
-extern s16 D_80114530[2][8][2];
+extern s16 common_effectOffsets[2][8][2];
 
 /* Choose an effect by player preset and spawn it at a frame-dependent offset. */
 s16 common_SpawnPresetEffect(void) {
@@ -588,7 +588,7 @@ s16 common_SpawnPresetEffect(void) {
             x = *(Fix32 *volatile *)&p->xRef;
             p->subtype = g_PlayerOutfit - 1;
             p->variant = effect;
-            d = D_80114530[0][(*(u16 *)&sp_FrameCount + 2) & 7];
+            d = common_effectOffsets[0][(*(u16 *)&sp_FrameCount + 2) & 7];
             *(volatile s16 *)&p->x.h.i = g_PlayerX;
             *(volatile s16 *)&p->y.h.i = g_PlayerY;
             *(volatile s16 *)&p->z.h.i = g_PlayerZ;
@@ -600,7 +600,7 @@ s16 common_SpawnPresetEffect(void) {
     return effect;
 }
 
-/* Probably: spawn a type-0x31 effect at (x, y, z) with a random offset from D_80114530 (bank chosen by flag bit 0). */
+/* Probably: spawn a type-0x31 effect at (x, y, z) with a random offset from common_effectOffsets (bank chosen by flag bit 0). */
 void common_SpawnRandomBurstOffset(s32 flag, s16 x, s16 y, s16 z) {
     Obj *p;
     s16 *d;
@@ -613,7 +613,7 @@ void common_SpawnRandomBurstOffset(s32 flag, s16 x, s16 y, s16 z) {
             p->x.h.i = x;
             p->y.h.i = y;
             p->z.h.i = z;
-            d = D_80114530[flag & 1][*(u16 *)&sp_FrameCount & 7];
+            d = common_effectOffsets[flag & 1][*(u16 *)&sp_FrameCount & 7];
             p->xRef->h.i += d[0];
             p->y.h.i += d[1];
         }
@@ -2556,7 +2556,7 @@ void common_PlayerRunAndWallUpdate(Obj *o) {
                     p->x.h.i = x;
                     p->y.h.i = y;
                     p->z.h.i = z;
-                    d = D_80114530[0][*(u16 *)&sp_FrameCount & 7];
+                    d = common_effectOffsets[0][*(u16 *)&sp_FrameCount & 7];
                     p->xRef->h.i += d[0];
                     p->y.h.i += d[1];
                 }
@@ -2578,7 +2578,7 @@ void common_PlayerRunAndWallUpdate(Obj *o) {
                     p->x.h.i = x;
                     p->y.h.i = y;
                     p->z.h.i = z;
-                    d = D_80114530[0][*(u16 *)&sp_FrameCount & 7];
+                    d = common_effectOffsets[0][*(u16 *)&sp_FrameCount & 7];
                     p->xRef->h.i += d[0];
                     p->y.h.i += d[1];
                 }
@@ -2667,7 +2667,7 @@ void common_StartAnim4WithTrail(Obj *o) {
                 p->x.h.i = x;
                 p->y.h.i = y;
                 p->z.h.i = z;
-                d = D_80114530[0][*(u16 *)&sp_FrameCount & 7];
+                d = common_effectOffsets[0][*(u16 *)&sp_FrameCount & 7];
                 p->xRef->h.i += d[0];
                 p->y.h.i += d[1];
             }
@@ -2876,7 +2876,7 @@ void common_PlayerAirborneUpdateA(Obj *o) {
                     p->x.h.i = x;
                     p->y.h.i = y;
                     p->z.h.i = z;
-                    d = D_80114530[0][*(u16 *)&sp_FrameCount & 7];
+                    d = common_effectOffsets[0][*(u16 *)&sp_FrameCount & 7];
                     p->xRef->h.i += d[0];
                     p->y.h.i += d[1];
                 }
@@ -18041,9 +18041,9 @@ typedef struct OvlJumpParm {
     s16 unk4;   /* initial y velocity when HUD timer is 0..12 */
     s16 pad6[7];
 } OvlJumpParm;
-extern OvlJumpParm D_801147B8[];
+extern OvlJumpParm common_gravityAccel[];
 
-extern s16 D_801147B6[];
+extern s16 common_fallSpeedLimit[];
 
 /* Apply movement-group gravity based on jump hold time and clamp vertical speed. */
 void common_ApplyGroupJumpGravity(Obj *o) {
@@ -18078,14 +18078,14 @@ void common_ApplyGroupJumpGravity(Obj *o) {
     savedIndex = index;
     switch (time) {
     case 0 ... 12:
-        actor->velY2 = (u16)actor->velY2 + (u16)D_801147B8[index].unk0;
+        actor->velY2 = (u16)actor->velY2 + (u16)common_gravityAccel[index].unk0;
         break;
     default:
         {
             register s32 off0 asm("v0") = savedIndex * 20;
             register s32 delta asm("v1") = (s16)speed >> 7;
             register s32 vel asm("a0") = (u16)actor->velY2;
-            s32 grav = *(u16 *)((u8 *)D_801147B8 + off0);
+            s32 grav = *(u16 *)((u8 *)common_gravityAccel + off0);
             vel -= 8;
             vel += grav - delta;
             actor->velY2 = vel;
@@ -18094,10 +18094,10 @@ void common_ApplyGroupJumpGravity(Obj *o) {
     }
     {
         register s32 off asm("a2") = savedIndex * 20;
-        if (actor->velY2 > *(s16 *)((u8 *)D_801147B6 + off))
-            actor->velY2 = *(s16 *)((u8 *)D_801147B6 + off);
-        if (actor->velY2 < -*(s16 *)((u8 *)D_801147B6 + off))
-            actor->velY2 = -*(s16 *)((u8 *)D_801147B6 + off);
+        if (actor->velY2 > *(s16 *)((u8 *)common_fallSpeedLimit + off))
+            actor->velY2 = *(s16 *)((u8 *)common_fallSpeedLimit + off);
+        if (actor->velY2 < -*(s16 *)((u8 *)common_fallSpeedLimit + off))
+            actor->velY2 = -*(s16 *)((u8 *)common_fallSpeedLimit + off);
     }
 }
 
@@ -18128,13 +18128,13 @@ void common_ApplyJumpGravity(Obj *o) {
         goto falling;
     if (value >= 0) {
         velocity = (u16)actor->velY2;
-        value = (u16)D_801147B8[index].unk0;
+        value = (u16)common_gravityAccel[index].unk0;
         velocity += value;
     } else {
     falling:
         value = (s16)speed >> 7;
         velocity = (u16)actor->velY2 - 8;
-        speed = (u16)D_801147B8[index].unk0 - value;
+        speed = (u16)common_gravityAccel[index].unk0 - value;
         velocity += speed;
     }
     do {
@@ -18142,11 +18142,11 @@ void common_ApplyJumpGravity(Obj *o) {
         *(volatile s16 *)&actor->velY2 = velocity;
     } while (0);
     slot = index * 2;
-    limit = *(u16 *)((u8 *)D_801147B6 + slot);
+    limit = *(u16 *)((u8 *)common_fallSpeedLimit + slot);
     value = actor->velY2;
     if ((s16)limit < value) {
         actor->velY2 = limit;
-        limit = *(u16 *)((u8 *)D_801147B6 + slot);
+        limit = *(u16 *)((u8 *)common_fallSpeedLimit + slot);
         value = actor->velY2;
     }
     value = value < -(s16)limit;
@@ -18176,10 +18176,10 @@ void common_SelectJumpVelByHold(Obj *o) {
     time = *(u16 *)(g_PlayerWork + 0x20);
     switch (time) {
     case 0 ... 12:
-        actor->velY2 = D_801147B8[index].unk4;
+        actor->velY2 = common_gravityAccel[index].unk4;
         break;
     case 13:
-        actor->velY2 = D_801147B8[index].unk2;
+        actor->velY2 = common_gravityAccel[index].unk2;
         break;
     }
 }

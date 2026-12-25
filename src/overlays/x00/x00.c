@@ -762,7 +762,7 @@ typedef struct {
 
 extern s16 sp_ViewZ;
 extern void *D_8013A584[];
-extern Pair16 D_80137988[][4];
+extern Pair16 x00_quadVertsA[][4];
 
 void x00_AltVtxOffsetsRevHoriz(Obj *obj);
 void x00_SlideSpriteLeftEventReturn(Obj *obj);
@@ -778,17 +778,17 @@ void x00_LoadFourSpriteVtxDispatch(Obj *obj) {
         obj->drawMode = 17;
         obj->anim = D_8013A584[obj->subtype];
         obj->model = sp_StageSpriteModels[0];
-        VERTICES(obj)[0].x = D_80137988[obj->subtype][0].unk0;
-        VERTICES(obj)[0].y = D_80137988[obj->subtype][0].unk2;
+        VERTICES(obj)[0].x = x00_quadVertsA[obj->subtype][0].unk0;
+        VERTICES(obj)[0].y = x00_quadVertsA[obj->subtype][0].unk2;
         VERTICES(obj)[0].z = 0;
-        VERTICES(obj)[1].x = D_80137988[obj->subtype][1].unk0;
-        VERTICES(obj)[1].y = D_80137988[obj->subtype][1].unk2;
+        VERTICES(obj)[1].x = x00_quadVertsA[obj->subtype][1].unk0;
+        VERTICES(obj)[1].y = x00_quadVertsA[obj->subtype][1].unk2;
         VERTICES(obj)[1].z = 0;
-        VERTICES(obj)[2].x = D_80137988[obj->subtype][2].unk0;
-        VERTICES(obj)[2].y = D_80137988[obj->subtype][2].unk2;
+        VERTICES(obj)[2].x = x00_quadVertsA[obj->subtype][2].unk0;
+        VERTICES(obj)[2].y = x00_quadVertsA[obj->subtype][2].unk2;
         VERTICES(obj)[2].z = 0;
-        VERTICES(obj)[3].x = D_80137988[obj->subtype][3].unk0;
-        VERTICES(obj)[3].y = D_80137988[obj->subtype][3].unk2;
+        VERTICES(obj)[3].x = x00_quadVertsA[obj->subtype][3].unk0;
+        VERTICES(obj)[3].y = x00_quadVertsA[obj->subtype][3].unk2;
         VERTICES(obj)[3].z = 0;
         break;
     case 1:

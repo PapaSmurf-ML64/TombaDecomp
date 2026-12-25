@@ -54,7 +54,7 @@ void x10_PaletteFlash(Obj *obj) {
     }
 }
 
-extern void *D_80131668, *D_8013166C, *D_80131670, *D_80131674, *D_80131678;
+extern void *D_80131668, *D_8013166C, *D_80131670, *D_80131674, *x10_effectAnim;
 
 /* Run dialogues 4 through 7 and move out and back between messages. */
 void x10_DialogueSequence(Obj *obj) {
@@ -115,7 +115,7 @@ void x10_DialogueSequence(Obj *obj) {
             *(volatile u16 *)&obj->dirFlags = 1;
             *(s16 *)&obj->actionId = 5;
             obj->substate2++;
-            obj->anim = D_80131678;
+            obj->anim = x10_effectAnim;
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -186,7 +186,7 @@ void x10_RunDialog7(Obj *obj) {
         g_PlayerSubstate = 0;
         g_PlayerSubstate2 = 0;
         *(s16 *)&obj->actionId = 5;
-        obj->anim = D_80131678;
+        obj->anim = x10_effectAnim;
         Anim_ReloadCountdown(obj);
         obj->parent = Text_CreateDefault(2, 7, &obj->x);
         break;
@@ -221,7 +221,7 @@ void x10_RunDialogs810Record(Obj *obj) {
         g_PlayerSubstate = 0;
         g_PlayerSubstate2 = 0;
         *(s16 *)&obj->actionId = 5;
-        obj->anim = D_80131678;
+        obj->anim = x10_effectAnim;
         Anim_ReloadCountdown(obj);
         obj->parent = Text_CreateDefault(2, 8, &obj->x);
         break;
@@ -278,7 +278,7 @@ void x10_RunDialog10(Obj *obj) {
         g_PlayerSubstate = 0;
         g_PlayerSubstate2 = 0;
         *(s16 *)&obj->actionId = 5;
-        obj->anim = D_80131678;
+        obj->anim = x10_effectAnim;
         Anim_ReloadCountdown(obj);
         obj->parent = Text_CreateDefault(2, 10, &obj->x);
         break;
@@ -313,7 +313,7 @@ void x10_MoveDialogs3840Mark(Obj *obj) {
         g_PlayerSubstate = 0;
         g_PlayerSubstate2 = 0;
         *(s16 *)&obj->actionId = 5;
-        obj->anim = D_80131678;
+        obj->anim = x10_effectAnim;
         Anim_ReloadCountdown(obj);
         obj->parent = Text_CreateDefault(2, 38, &obj->x);
         /* fall through */
@@ -347,7 +347,7 @@ void x10_MoveDialogs3840Mark(Obj *obj) {
                     obj->substate3++;
                     obj->dirFlags = 1 - obj->dirFlags;
                 } while (0);
-                obj->anim = D_80131678;
+                obj->anim = x10_effectAnim;
                 Anim_ReloadCountdown(obj);
             }
             break;
@@ -366,7 +366,7 @@ playTurn:
         case 3:
             if (Anim_Tick(obj)) {
                 *(s16 *)&obj->actionId = 5;
-                obj->anim = D_80131678;
+                obj->anim = x10_effectAnim;
                 Anim_ReloadCountdown(obj);
                 obj->substate3 = 0;
                 obj->substate2++;
@@ -422,7 +422,7 @@ void x10_RunDialog40(Obj *obj) {
         g_PlayerSubstate = 0;
         g_PlayerSubstate2 = 0;
         *(s16 *)&obj->actionId = 5;
-        obj->anim = D_80131678;
+        obj->anim = x10_effectAnim;
         Anim_ReloadCountdown(obj);
         obj->parent = Text_CreateDefault(2, 40, &obj->x);
         break;
@@ -551,7 +551,7 @@ void x10_AnimFloatingObjUpdatePal(Obj *obj) {
                 *(volatile s16 *)&obj->velY = 256;
                 *(volatile s32 *)&obj->rotY = 0;
                 *(s16 *)&obj->actionId = 5;
-                obj->anim = D_80131678;
+                obj->anim = x10_effectAnim;
                 Anim_ReloadCountdown(obj);
                 obj->substate2++;
                 break;

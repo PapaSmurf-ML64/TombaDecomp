@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern PlayerFrameOffset D_80011F64[];
-extern void *D_8013D8E0[];
+extern void *x01_actorAnimsD[];
 
 /* Follow the player frame, then hop away and reset when off camera. */
 void x01_FollowPlayerFrameHopReset(Obj *obj) {
@@ -45,7 +45,7 @@ void x01_FollowPlayerFrameHopReset(Obj *obj) {
             obj->dirFlags = delta & 1;
         } while (0);
         offset = D_80011F64 + g_PlayerFrameToPose[*(u16 *)g_PlayerAnim];
-        obj->anim = D_8013D8E0[offset->frame];
+        obj->anim = x01_actorAnimsD[offset->frame];
         if (offset->frame == 6) {
             obj->dirFlags ^= 1;
         }
@@ -136,7 +136,7 @@ released:
         case 0:
             obj->active = 2;
             D_8009C213 = 2;
-            obj->anim = D_8013D8E0[0];
+            obj->anim = x01_actorAnimsD[0];
             Anim_ReloadCountdown(obj);
             obj->moveTable = g_MoveTableBounceE;
             obj->velY2 = -0x400;
@@ -158,7 +158,7 @@ released:
             obj->y.w += obj->velY2 << 8;
             obj->velY2 += 32;
             if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 32)) {
-                obj->anim = D_8013D8E0[0];
+                obj->anim = x01_actorAnimsD[0];
                 Anim_ReloadCountdown(obj);
                 obj->substate2++;
             }
@@ -178,7 +178,7 @@ released:
             }
             break;
         case 5:
-            obj->anim = D_8013D8E0[0];
+            obj->anim = x01_actorAnimsD[0];
             Anim_ReloadCountdown(obj);
             obj->moveTable = g_MoveTableBounceE;
             obj->velY2 = -0x300;
@@ -201,7 +201,7 @@ released:
             obj->y.w += obj->velY2 << 8;
             obj->velY2 += 32;
             if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
-                obj->anim = D_8013D8E0[0];
+                obj->anim = x01_actorAnimsD[0];
                 Anim_ReloadCountdown(obj);
                 obj->substate2 = 5;
             }
@@ -328,7 +328,7 @@ void x01_SpawnTwoSubtypeActor(u8 subtype, s32 x, s32 y, s32 z) {
         obj->renderFlags = 0;
         obj->model = sp_StageSpriteModels[0];
         /* A scalar view keeps the first frame load before the scratchpad read. */
-        obj->anim = *(void **)&D_8013D8E0;
+        obj->anim = *(void **)&x01_actorAnimsD;
         obj->drawMode = 2;
         Anim_ReloadCountdown(obj);
         obj->state = 2;

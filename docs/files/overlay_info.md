@@ -20,7 +20,7 @@ jtbl_800E752C, ...) follow.
 
 ## Structures
 See overlay_info2.md and include/obj.h. Info-specific: animation sets
-info_animSets / D_800EDB30 indexed by unk3, animation index unk74 (also flags,
+info_animSets / info_actorAnimSets indexed by unk3, animation index unk74 (also flags,
 bit 0x80) and start frame unk76; map collision bytes at *info_mapCellFlags with
 row width D_800A39D8.
 

@@ -3114,7 +3114,7 @@ void x01_TurnTowardPosBoundsChoose(Obj *obj) {
     }
 }
 
-extern u8 D_8013BAF0[], D_8013BB00[];
+extern u8 D_8013BAF0[], x01_randActionTable[];
 extern void *D_8013F028, *D_8013F030;
 
 /* Track the ground until the timer expires, then turn and choose the next action. */
@@ -3189,7 +3189,7 @@ void x01_TrackGroundTimerExpiresTurn(Obj *obj) {
                 }
                 goto setAction;
             case 2:
-                if (D_8013BB00[Rand() & 15]) {
+                if (x01_randActionTable[Rand() & 15]) {
                     obj->substate = 1;
                     break;
                 }
@@ -3211,7 +3211,7 @@ void x01_TrackGroundTimerExpiresTurn(Obj *obj) {
 }
 
 extern u8 D_8013BB10[];
-extern void *D_8013EFEC;
+extern void *x01_effectAnimB;
 
 /* Follow the ground until a wall, gap or timeout changes the movement mode. */
 void x01_FollowGroundWallGapTimeout(Obj *obj) {
@@ -3224,7 +3224,7 @@ void x01_FollowGroundWallGapTimeout(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->groundState = 0;
-        if (D_8013BB00[Rand() & 15]) {
+        if (x01_randActionTable[Rand() & 15]) {
             obj->moveTable = g_MoveTableBounceD;
         } else {
             obj->moveTable = g_MoveTableBounceB;
@@ -3237,7 +3237,7 @@ void x01_FollowGroundWallGapTimeout(Obj *obj) {
             obj->unkA7 = 1;
         }
         *(s16 *)&obj->actionId = 1;
-        obj->anim = D_8013EFEC;
+        obj->anim = x01_effectAnimB;
         Anim_ReloadCountdown(obj);
         obj->substate2++;
         data[4] = 0;

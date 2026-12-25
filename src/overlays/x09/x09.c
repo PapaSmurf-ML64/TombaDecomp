@@ -1059,23 +1059,23 @@ void x09_SpawnAnimReleaseEffect(void) {
     }
 }
 
-extern s16 D_80129E08[][8];
+extern s16 x09_frameCoords[][8];
 
 /* Copy four coordinate pairs for the current frame and clear the third components. */
 void x09_CopyFourCoordPairsFrame(Obj *obj) {
     s16 *coords = (s16 *)&obj->animSelect;
 
-    coords[0] = D_80129E08[*(u16 *)obj->anim][0];
-    coords[1] = D_80129E08[*(u16 *)obj->anim][1];
+    coords[0] = x09_frameCoords[*(u16 *)obj->anim][0];
+    coords[1] = x09_frameCoords[*(u16 *)obj->anim][1];
     coords[2] = 0;
-    coords[4] = D_80129E08[*(u16 *)obj->anim][2];
-    coords[5] = D_80129E08[*(u16 *)obj->anim][3];
+    coords[4] = x09_frameCoords[*(u16 *)obj->anim][2];
+    coords[5] = x09_frameCoords[*(u16 *)obj->anim][3];
     coords[6] = 0;
-    coords[8] = D_80129E08[*(u16 *)obj->anim][4];
-    coords[9] = D_80129E08[*(u16 *)obj->anim][5];
+    coords[8] = x09_frameCoords[*(u16 *)obj->anim][4];
+    coords[9] = x09_frameCoords[*(u16 *)obj->anim][5];
     coords[10] = 0;
-    coords[12] = D_80129E08[*(u16 *)obj->anim][6];
-    coords[13] = D_80129E08[*(u16 *)obj->anim][7];
+    coords[12] = x09_frameCoords[*(u16 *)obj->anim][6];
+    coords[13] = x09_frameCoords[*(u16 *)obj->anim][7];
     coords[14] = 0;
 }
 

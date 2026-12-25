@@ -185,7 +185,7 @@ values from `g_PlayTimeFrames`. It also counts the nonzero
 entries and the entries equal to `0xFF` in the 256-byte
 table at `g_EventFlags`, skipping index `0x12` in both
 counts. It stores the resulting values in the four words
-from `D_80119C74` through `D_80119C80`. The same call
+from `x13_playTimeHours` through `x13_eventsCleared`. The same call
 advances the substate and draws the values with
 `x13_DrawScoreboard`.
 

@@ -4747,7 +4747,7 @@ void x00_ReboundHitWaitOnGround(Obj *obj) {
     }
 }
 
-extern u8 D_80138430[], D_80138438[];
+extern u8 x00_subtypeIndexTable[], D_80138438[];
 
 /* Land and wait near the camera, then walk or choose an action by subtype. */
 void x00_LandWaitNearCamWalk(Obj *obj) {
@@ -4762,7 +4762,7 @@ void x00_LandWaitNearCamWalk(Obj *obj) {
         obj->moveTable = g_MoveTableBounceB;
         obj->hitFlag = 0;
         obj->substate2++;
-        index = D_80138430[obj->subtype];
+        index = x00_subtypeIndexTable[obj->subtype];
         *(u16 *)&obj->actionId = index;
         obj->anim = x00_actorAnims[index];
         {
@@ -4818,7 +4818,7 @@ void x00_LandWaitNearCamWalk(Obj *obj) {
                 action = x00_RandomByCameraDist(obj);
                 if (action == 255) {
                     obj->substate2 = 2;
-                    index = D_80138430[obj->subtype];
+                    index = x00_subtypeIndexTable[obj->subtype];
                     *(u16 *)&obj->actionId = index;
                     obj->anim = x00_actorAnims[index];
                     {
@@ -4883,7 +4883,7 @@ void x00_LandWaitNearCamWalk(Obj *obj) {
             else inRange = (u16)(obj->xRef->h.i - sp_CameraX + 128) <= 256;
             if (inRange) {
                 obj->substate2 = 2;
-                index = D_80138430[obj->subtype];
+                index = x00_subtypeIndexTable[obj->subtype];
                 *(u16 *)&obj->actionId = index;
                 obj->anim = x00_actorAnims[index];
                 {
@@ -4937,7 +4937,7 @@ void x00_DetachThreeTiltCyclesBounce(Obj *obj) {
         obj->timer2 = 0;
         obj->hitFlag = 0;
         obj->substate2++;
-        index = D_80138430[obj->subtype];
+        index = x00_subtypeIndexTable[obj->subtype];
         *(u16 *)&obj->actionId = index;
         obj->anim = x00_actorAnims[index];
         {
@@ -5321,7 +5321,7 @@ void x00_WaitNearCamLinkPlay(Obj *obj) {
         obj->timer2 = 0;
         obj->hitFlag = 0;
         obj->substate2++;
-        *(u16 *)&obj->actionId = D_80138430[obj->subtype];
+        *(u16 *)&obj->actionId = x00_subtypeIndexTable[obj->subtype];
         obj->anim = x00_actorAnims[*(u16 *)&obj->actionId];
         {
             u8 *bounds = x00_frameHitboxes[((Frame8 *)obj->anim)->unk2];
@@ -5478,7 +5478,7 @@ void x00_LandWaitCamLimitsResuming(Obj *obj) {
         obj->moveTable = g_MoveTableBounceB;
         obj->hitFlag = 0;
         obj->substate2++;
-        index = D_80138430[obj->subtype];
+        index = x00_subtypeIndexTable[obj->subtype];
         *(u16 *)&obj->actionId = index;
         obj->anim = x00_actorAnims[index];
         {
@@ -5705,7 +5705,7 @@ void x00_DispatchSubtypeMoveHandlersShake(Obj *obj) {
     }
 }
 
-extern Frame8 *D_80139F00[];
+extern Frame8 *x00_actorAnimsB[];
 
 /* Fall onto the ground, cycle through random movements and update event flags on completion. */
 void x00_FallGroundCycleRandMovements(Obj *obj) {
@@ -5728,7 +5728,7 @@ void x00_FallGroundCycleRandMovements(Obj *obj) {
         obj->rot = 0;
         obj->state++;
         *(u16 *)&obj->actionId = 0;
-        obj->anim = D_80139F00[0];
+        obj->anim = x00_actorAnimsB[0];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -5767,7 +5767,7 @@ void x00_FallGroundCycleRandMovements(Obj *obj) {
                     obj->moveTable = D_80077244;
                     obj->timer = 120;
                     *(u16 *)&obj->actionId = 1;
-                    obj->anim = D_80139F00[1];
+                    obj->anim = x00_actorAnimsB[1];
                     Anim_ReloadCountdown(obj);
                     Obj_SetFacingByX(obj);
                     break;
@@ -5776,7 +5776,7 @@ void x00_FallGroundCycleRandMovements(Obj *obj) {
                     obj->moveTable = g_MoveTableBounceA;
                     obj->timer = 100;
                     *(u16 *)&obj->actionId = 1;
-                    obj->anim = D_80139F00[1];
+                    obj->anim = x00_actorAnimsB[1];
                     Anim_ReloadCountdown(obj);
                     break;
                 case 2:
@@ -5784,7 +5784,7 @@ void x00_FallGroundCycleRandMovements(Obj *obj) {
                     obj->moveTable = g_MoveTableBounceB;
                     obj->timer = 50;
                     *(u16 *)&obj->actionId = 1;
-                    obj->anim = D_80139F00[1];
+                    obj->anim = x00_actorAnimsB[1];
                     Anim_ReloadCountdown(obj);
                     obj->dirFlags = Rand() & 1;
                     break;
@@ -5793,7 +5793,7 @@ void x00_FallGroundCycleRandMovements(Obj *obj) {
                     obj->moveTable = D_80077244;
                     obj->timer = 150;
                     *(u16 *)&obj->actionId = 2;
-                    obj->anim = D_80139F00[2];
+                    obj->anim = x00_actorAnimsB[2];
                     Anim_ReloadCountdown(obj);
                     break;
                 }
@@ -5840,7 +5840,7 @@ void x00_FallGroundCycleRandMovements(Obj *obj) {
         case 0:
             obj->substate++;
             *(u16 *)&obj->actionId = 0;
-            obj->anim = D_80139F00[0];
+            obj->anim = x00_actorAnimsB[0];
             Anim_ReloadCountdown(obj);
             break;
         case 1:

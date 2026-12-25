@@ -344,7 +344,7 @@ void x01_AdvanceFallEnterLandingState(Obj *obj) {
     }
 }
 
-extern void *D_8013DAB8, *D_8013DAC4, *D_8013DAC8;
+extern void *x01_effectAnimA, *D_8013DAC4, *D_8013DAC8;
 
 /* Wait, climb into position and follow the slope to the stopping point. */
 void x01_WaitClimbPosFollowSlope(Obj *obj) {
@@ -358,7 +358,7 @@ void x01_WaitClimbPosFollowSlope(Obj *obj) {
         *(s16 *)((u8 *)obj + 0x20) = 10;
         *(s16 *)&obj->actionId = 0;
         obj->substate2++;
-        obj->anim = D_8013DAB8;
+        obj->anim = x01_effectAnimA;
         Anim_ReloadCountdown(obj);
         /* fall through */
     case 1:
@@ -398,7 +398,7 @@ void x01_WaitClimbPosFollowSlope(Obj *obj) {
         *(s32 *)((u8 *)obj + 0x8C) = obj->rotX;
         *(s16 *)&obj->actionId = 0;
         obj->substate2++;
-        obj->anim = D_8013DAB8;
+        obj->anim = x01_effectAnimA;
         Anim_ReloadCountdown(obj);
         {
             u8 *flag = &D_8009C247;
@@ -458,7 +458,7 @@ void x01_SetUpObjDispatchMove(Obj *obj) {
         obj->state = state;
         *(s16 *)&obj->actionId = 0;
         obj->depth = priority + 1;
-        obj->anim = D_8013DAB8;
+        obj->anim = x01_effectAnimA;
         Anim_ReloadCountdown(obj);
         switch (D_8009C1C1) {
         case 1:
@@ -498,7 +498,7 @@ void x01_SetUpObjDispatchMove(Obj *obj) {
             switch (obj->substate) {
             case 0:
                 if (!obj->substate2) {
-                    obj->anim = D_8013DAB8;
+                    obj->anim = x01_effectAnimA;
                     Anim_ReloadCountdown(obj);
                     obj->y.h.i += 4;
                     if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
@@ -1259,7 +1259,7 @@ void x01_OscAngleReachesTargetDelay(Obj *obj) {
     }
 }
 
-extern void *x01_actorAnimsA[], *D_8013E3EC[], *D_8013E3DC;
+extern void *x01_actorAnimsA[], *x01_actorAnimsF[], *D_8013E3DC;
 
 /* Steer the moving chain around contacts and reverse at the two X limits. */
 void x01_SteerMoveChainContactsRev(Obj *obj) {
@@ -2108,7 +2108,7 @@ void x01_CurlTwoHalvesChainPiece(Obj *obj) {
         obj->anim = x01_actorAnimsA[*(s16 *)&obj->actionId];
     } else {
         *(s16 *)&obj->actionId = ((obj->rotX + 8) & 255) >> 4;
-        obj->anim = D_8013E3EC[*(s16 *)&obj->actionId];
+        obj->anim = x01_actorAnimsF[*(s16 *)&obj->actionId];
     }
     prev = obj;
     for (part = prev->parent; part; part = part->parent) {
@@ -2125,7 +2125,7 @@ void x01_CurlTwoHalvesChainPiece(Obj *obj) {
                 part->anim = x01_actorAnimsA[*(s16 *)&part->actionId];
             } else {
                 *(s16 *)&part->actionId = ((part->rotX + 8) & 255) >> 4;
-                part->anim = D_8013E3EC[*(s16 *)&part->actionId];
+                part->anim = x01_actorAnimsF[*(s16 *)&part->actionId];
             }
         } else {
             part->rotX = (prev->rotX - step) & 255;
@@ -2136,7 +2136,7 @@ void x01_CurlTwoHalvesChainPiece(Obj *obj) {
                 part->anim = x01_actorAnimsA[*(s16 *)&part->actionId];
             } else {
                 *(s16 *)&part->actionId = ((-part->rotX - 8) & 255) >> 4;
-                part->anim = D_8013E3EC[*(s16 *)&part->actionId];
+                part->anim = x01_actorAnimsF[*(s16 *)&part->actionId];
             }
         }
         prev = part;
@@ -2152,13 +2152,13 @@ void x01_CurlTwoHalvesChainPiece(Obj *obj) {
             part->xRef->w -= g_CosTable256[part->rotX & 255] * 192;
             part->y.w -= g_SinTable[part->rotX & 255] * 192;
             *(s16 *)&part->actionId = ((-part->rotX - 8) & 255) >> 4;
-            part->anim = D_8013E3EC[*(s16 *)&part->actionId];
+            part->anim = x01_actorAnimsF[*(s16 *)&part->actionId];
         } else {
             part->rotX = (prev->rotX + step) & 255;
             part->xRef->w += g_CosTable256[part->rotX & 255] * 192;
             part->y.w += g_SinTable[part->rotX & 255] * 192;
             *(s16 *)&part->actionId = ((part->rotX + 8) & 255) >> 4;
-            part->anim = D_8013E3EC[*(s16 *)&part->actionId];
+            part->anim = x01_actorAnimsF[*(s16 *)&part->actionId];
         }
         prev = part;
     }
@@ -2280,7 +2280,7 @@ void x01_FanOutLinkedPiecesApply(Obj *obj) {
             obj->xRef->w -= g_CosTable256[obj->rotX & 255] * 192;
             obj->y.w -= g_SinTable[obj->rotX & 255] * 192;
             *(s16 *)&obj->actionId = ((obj->rotX + 8) & 255) >> 4;
-            obj->anim = D_8013E3EC[*(s16 *)&obj->actionId];
+            obj->anim = x01_actorAnimsF[*(s16 *)&obj->actionId];
         }
         break;
     case 1:

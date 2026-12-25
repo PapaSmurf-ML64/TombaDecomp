@@ -119,19 +119,19 @@ void x18_RunSecondaryHandlerSubstateZero(Obj *obj) {
     }
 }
 
-extern SBoxAttr D_80119800[];
+extern SBoxAttr x18_objBoxesA[];
 
 /* Load the subtype configuration and close the object if its progress flag is unset. */
 void x18_LoadSubtypeCfgCloseObj(Obj *obj) {
     u8 state, flags;
 
-    obj->boxHalfW = D_80119800[obj->subtype].box[0];
-    obj->boxW = D_80119800[obj->subtype].box[1];
-    obj->boxHalfH = D_80119800[obj->subtype].box[2];
-    obj->boxH = D_80119800[obj->subtype].box[3];
-    obj->tpage = D_80119800[obj->subtype].tpage;
-    obj->model = sp_TexSlots[D_80119800[obj->subtype].idx];
-    obj->anim = D_80119800[obj->subtype].anims[obj->animSelect];
+    obj->boxHalfW = x18_objBoxesA[obj->subtype].box[0];
+    obj->boxW = x18_objBoxesA[obj->subtype].box[1];
+    obj->boxHalfH = x18_objBoxesA[obj->subtype].box[2];
+    obj->boxH = x18_objBoxesA[obj->subtype].box[3];
+    obj->tpage = x18_objBoxesA[obj->subtype].tpage;
+    obj->model = sp_TexSlots[x18_objBoxesA[obj->subtype].idx];
+    obj->anim = x18_objBoxesA[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     state = obj->state + 1;
 #ifndef VERSION_JP
@@ -1554,19 +1554,19 @@ void x18_ChooseInteractProgFlagsOn(Obj *obj) {
 #endif
 }
 
-extern SBoxAttr D_801198AC[];
+extern SBoxAttr x18_objBoxesB[];
 
 /* Initialize subtype collision bounds, animation and layer. */
 void x18_InitSubtypeCollBoundsAnim(Obj *obj) {
     u8 flags, state;
 
-    obj->boxHalfW = D_801198AC[obj->subtype].box[0];
-    obj->boxW = D_801198AC[obj->subtype].box[1];
-    obj->boxHalfH = D_801198AC[obj->subtype].box[2];
-    obj->boxH = D_801198AC[obj->subtype].box[3];
-    obj->tpage = D_801198AC[obj->subtype].tpage;
-    obj->model = sp_TexSlots[D_801198AC[obj->subtype].idx];
-    obj->anim = D_801198AC[obj->subtype].anims[obj->animSelect];
+    obj->boxHalfW = x18_objBoxesB[obj->subtype].box[0];
+    obj->boxW = x18_objBoxesB[obj->subtype].box[1];
+    obj->boxHalfH = x18_objBoxesB[obj->subtype].box[2];
+    obj->boxH = x18_objBoxesB[obj->subtype].box[3];
+    obj->tpage = x18_objBoxesB[obj->subtype].tpage;
+    obj->model = sp_TexSlots[x18_objBoxesB[obj->subtype].idx];
+    obj->anim = x18_objBoxesB[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     flags = obj->dispatchList | 0x80;
     obj->renderFlags = 1;

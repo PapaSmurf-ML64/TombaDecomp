@@ -8,8 +8,8 @@ extern u8 D_8009C310;
 extern SAnimSet info2_animSets[];
 typedef struct { u16 unk0; u16 pad[5]; } SU16x12;
 typedef struct { s16 unk0; s16 pad[5]; } SS16x12;
-extern SU16x12 D_800FDBD4[];
-extern SS16x12 D_800FDBD6[];
+extern SU16x12 info2_npcTpages[];
+extern SS16x12 info2_npcTexSlots[];
 typedef struct SAnimSet32 {
     void *anims;
     u8 pad4[0x1C];
@@ -37,7 +37,7 @@ void Pad_AnalogToButtons(void);
 void info2_PlayerRectTriggerCheck(Obj *obj);
 extern u16 sp_PadPrev;
 extern u8 g_RawPadBuf[];
-extern u16 D_800FDCB8[][6];
+extern u16 info2_mapSprites[][6];
 extern u8 *info2_mapCellFlags; 
 extern u16 *sp_MapViewHeader;
 extern u8 *sp_MapViewClut;
@@ -49,11 +49,11 @@ extern s16 *g_PlayerAnim;
 extern s16 info2_areaBounds[][4];
 extern Obj **sp_ObjList2;
 extern s16 sp_ObjList2Count;
-extern s16 D_800FDCF4[][4], D_800FDD44[];
-extern void *D_80106448[];
-extern SAnimSet32 D_80106458[];
-extern s16 D_800FDD54[][4], D_800FDD56[][4];
-extern s16 D_800FDD58[][4];
+extern s16 info2_npcRewardTable[][4], info2_npcVariantMap[];
+extern void *info2_npcWalkAnims[];
+extern SAnimSet32 info2_npcAnimSets32[];
+extern s16 info2_npcTextGroups[][4], info2_npcTextIds[][4];
+extern s16 info2_npcAnimIds[][4];
 extern void *g_InfoNpcAnimTable[];
 typedef enum {
     WALK_VERTICAL,
@@ -77,9 +77,9 @@ void info2_CharMoveThreeStops(Obj *obj);
 extern STypeAttr info2_objTypesE[];
 extern SBoxAttr info2_objBoxesE[];
 extern volatile u8 D_8009C269;
-extern u16 D_800FDE70;
-extern s16 D_800FDE74;
-extern void **D_800FDE78;
+extern u16 info2_propDefaultTpage;
+extern s16 info2_propDefaultTexSlot;
+extern void **info2_propAnims;
 extern u8 D_8009C311;
 extern SBoxAttr info2_objBoxesF[];
 extern u8 D_8009C149;
@@ -399,20 +399,20 @@ void info2_CharUpdateE(Obj *obj) {
     }
 }
 
-extern SBoxAttr D_800FDFF4[];
+extern SBoxAttr info2_objBoxesK[];
 extern u8 D_8009C1BE;
 
 /* Initialize the character object and choose its palette from its mode and progress. */
 void info2_CharInitPalette(Obj *obj) {
     u8 state, flags;
 
-    obj->boxHalfW = D_800FDFF4[obj->subtype].box[0];
-    obj->boxW = D_800FDFF4[obj->subtype].box[1];
-    obj->boxHalfH = D_800FDFF4[obj->subtype].box[2];
-    obj->boxH = D_800FDFF4[obj->subtype].box[3];
-    obj->tpage = D_800FDFF4[obj->subtype].tpage;
-    obj->model = sp_TexSlots[D_800FDFF4[obj->subtype].idx];
-    obj->anim = D_800FDFF4[obj->subtype].anims[obj->animSelect];
+    obj->boxHalfW = info2_objBoxesK[obj->subtype].box[0];
+    obj->boxW = info2_objBoxesK[obj->subtype].box[1];
+    obj->boxHalfH = info2_objBoxesK[obj->subtype].box[2];
+    obj->boxH = info2_objBoxesK[obj->subtype].box[3];
+    obj->tpage = info2_objBoxesK[obj->subtype].tpage;
+    obj->model = sp_TexSlots[info2_objBoxesK[obj->subtype].idx];
+    obj->anim = info2_objBoxesK[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->rot = 0;
     obj->renderFlags = 0;

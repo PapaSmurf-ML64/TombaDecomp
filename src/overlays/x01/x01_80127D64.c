@@ -1,9 +1,9 @@
 #include "common.h"
 
 void x01_TurnTowardPosBoundsChoose(Obj *obj);
-extern void *D_8013EFEC, *D_8013F018;
+extern void *x01_effectAnimB, *D_8013F018;
 extern u8 g_MoveTableBounceA[];
-extern u8 D_8013BB00[];
+extern u8 x01_randActionTable[];
 
 extern void *D_8013EFE8[];
 
@@ -17,7 +17,7 @@ void x01_FollowWallTurnCornersResume(Obj *obj) {
     s16 slope;
     /* Use a0 and v0 at the shared animation call. Cases 7 and 10 set
        a0 first to keep their updates separate from cases 1 and 6.
-       D_8013EFEC is entry 1 of D_8013EFE8. */
+       x01_effectAnimB is entry 1 of D_8013EFE8. */
     register Obj *target asm("a0");
     register void *animation asm("v0");
 
@@ -235,7 +235,7 @@ void x01_FollowWallTurnCornersResume(Obj *obj) {
                     obj->substate = 8;
                     *(s16 *)&obj->actionId = 1;
                     *(u16 *)((u8 *)obj + 0x2E) = 1 - obj->dirFlags;
-                    animation = D_8013EFEC;
+                    animation = x01_effectAnimB;
                     goto setAnimation;
                 } else {
                     data[4] = 0;
@@ -257,7 +257,7 @@ void x01_FollowWallTurnCornersResume(Obj *obj) {
                     data[3] = 0;
                     obj->substate = 1;
                     *(s16 *)&obj->actionId = 1;
-                    animation = D_8013EFEC;
+                    animation = x01_effectAnimB;
                     goto setAnimation;
                 } else {
                     obj->substate = 7;
@@ -291,7 +291,7 @@ void x01_FollowWallTurnCornersResume(Obj *obj) {
             do {
                 target = obj;
             } while (0);
-            animation = D_8013EFEC;
+            animation = x01_effectAnimB;
             goto applyAnimation;
         }
         break;
@@ -462,7 +462,7 @@ void x01_JumpTowardCeilSlowSideways(Obj *obj) {
             obj->velY = -1280;
             goto setJump; /* Keep the fixed speed path separate from the random choice. */
         }
-        if (D_8013BB00[Rand() & 15]) {
+        if (x01_randActionTable[Rand() & 15]) {
             obj->velY = -1280;
         } else {
             obj->velY = -1024;
@@ -566,7 +566,7 @@ void x01_JumpTowardCeilSlowSideways(Obj *obj) {
             obj->substate = 8;
             obj->substate2 = 0;
             *(s16 *)&obj->actionId = 1;
-            obj->anim = D_8013EFEC;
+            obj->anim = x01_effectAnimB;
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -584,7 +584,7 @@ void x01_JumpTowardCeilSlowSideways(Obj *obj) {
             obj->substate = 8;
             obj->substate2 = 0;
             *(s16 *)&obj->actionId = 1;
-            obj->anim = D_8013EFEC;
+            obj->anim = x01_effectAnimB;
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -700,12 +700,12 @@ void x01_TravelTowardTargetTurnCeil(Obj *obj) {
             obj->moveTable = D_80077220;
             obj->timer = 500;
         } else {
-            if (D_8013BB00[Rand() & 15]) {
+            if (x01_randActionTable[Rand() & 15]) {
                 obj->moveTable = g_MoveTableBounceB;
             } else {
                 obj->moveTable = D_80077220;
             }
-            if (!D_8013BB00[Rand() & 15]) {
+            if (!x01_randActionTable[Rand() & 15]) {
                 obj->timer = 60;
             } else {
                 obj->timer = 120;
@@ -819,7 +819,7 @@ void x01_TravelTowardTargetTurnCeil(Obj *obj) {
             /* Write the movement table before reading the animation. */
             *(void **)((u8 *)obj + 0x28) = g_MoveTableBounceA;
             *(s16 *)&obj->actionId = 1;
-            obj->anim = D_8013EFEC;
+            obj->anim = x01_effectAnimB;
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -845,7 +845,7 @@ void x01_TravelTowardTargetTurnCeil(Obj *obj) {
             /* Write the movement table before reading the animation. */
             *(void **)((u8 *)obj + 0x28) = g_MoveTableBounceA;
             *(s16 *)&obj->actionId = 1;
-            obj->anim = D_8013EFEC;
+            obj->anim = x01_effectAnimB;
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -921,7 +921,7 @@ void x01_LiftPlayerReleaseNearTop(Obj *obj) {
         break;
     case 5:
         obj->substate2++;
-        if (!D_8013BB00[Rand() & 15]) {
+        if (!x01_randActionTable[Rand() & 15]) {
             obj->timer = 50;
         } else {
             obj->timer = 80;
@@ -1014,7 +1014,7 @@ void x01_FollowCeilWallGapTimeout(Obj *obj) {
         *(s16 *)((u8 *)obj + 0xBC) = 1;
         *(s16 *)&obj->actionId = 1;
         obj->substate2++;
-        obj->anim = D_8013EFEC;
+        obj->anim = x01_effectAnimB;
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -1092,7 +1092,7 @@ void x01_FollowCeilWallGapTimeout(Obj *obj) {
         x01_TurnTowardPosBoundsChoose(obj);
         obj->substate2 = 0;
         if (obj->substate == 1) {
-            if (D_8013BB00[Rand() & 15]) {
+            if (x01_randActionTable[Rand() & 15]) {
                 obj->moveTable = g_MoveTableBounceD;
             } else {
                 obj->moveTable = g_MoveTableBounceB;

@@ -47,7 +47,7 @@ void x00_CountDownEventRestorePlayers(Obj *obj) {
     }
 }
 
-extern void *D_8013A5EC[];
+extern void *x00_actorAnimsD[];
 
 /* Position the sprite relative to the camera and cycle the palettes for types 1 and 3. */
 void x00_PosSpriteRelCamCycle(Obj *obj) {
@@ -64,25 +64,25 @@ void x00_PosSpriteRelCamCycle(Obj *obj) {
         obj->originY = obj->y.h.i;
         switch (obj->subtype) {
         case 0:
-            obj->anim = D_8013A5EC[0];
+            obj->anim = x00_actorAnimsD[0];
             break;
         case 1:
             obj->renderFlags = 1;
-            obj->anim = D_8013A5EC[1];
+            obj->anim = x00_actorAnimsD[1];
             obj->timer = 10;
             obj->timer2 = 0;
             break;
         case 2:
-            obj->anim = D_8013A5EC[2 + obj->variant];
+            obj->anim = x00_actorAnimsD[2 + obj->variant];
             break;
         case 3:
             obj->renderFlags = 0x81;
-            obj->anim = D_8013A5EC[5];
+            obj->anim = x00_actorAnimsD[5];
             obj->timer = 10;
             obj->timer2 = 0;
             break;
         case 4:
-            obj->anim = D_8013A5EC[6];
+            obj->anim = x00_actorAnimsD[6];
             obj->tpage = 9;
             obj->renderFlags = 0;
             obj->timer = 10;
@@ -91,7 +91,7 @@ void x00_PosSpriteRelCamCycle(Obj *obj) {
             obj->substate2 = 0;
             break;
         case 5:
-            obj->anim = D_8013A5EC[7];
+            obj->anim = x00_actorAnimsD[7];
             obj->z.h.i = 0;
             obj->renderFlags = 1;
             obj->clut = GetClut(128, 511);
@@ -101,7 +101,7 @@ void x00_PosSpriteRelCamCycle(Obj *obj) {
             break;
         case 6:
             obj->z.h.i = 0;
-            obj->anim = D_8013A5EC[8];
+            obj->anim = x00_actorAnimsD[8];
             obj->renderFlags = 1;
             obj->clut = GetClut(128, 511);
             obj->dirFlags = 1;
@@ -109,7 +109,7 @@ void x00_PosSpriteRelCamCycle(Obj *obj) {
             obj->depth = 10;
             break;
         case 7:
-            obj->anim = D_8013A5EC[9];
+            obj->anim = x00_actorAnimsD[9];
             obj->renderFlags = 1;
             obj->clut = GetClut(128, 511);
             obj->dirFlags = 1;
@@ -583,7 +583,7 @@ extern u8 g_MoveTableBounceA[];
 /* This address has a different function in x09. */
 extern void x00_SpawnTwoCounterSprites(s16 mode, s16 x, s16 y, s16 z);
 
-extern s8 D_80137B70[], D_80137B74[], D_80137B7C[], D_80137B84[];
+extern s8 x00_swayDivOffsets[], D_80137B74[], D_80137B7C[], D_80137B84[];
 
 typedef struct {
     s8 *pitchDiv, *rollDiv;
@@ -627,8 +627,8 @@ void x00_ChainSwing(Obj *obj) {
                 part->unkBA = 0;
                 *(u16 *)part->padBC = 128;
                 *(u16 *)&part->unkBE = 128;
-                SWAY(part)->pitchDiv = D_80137B74 + D_80137B70[obj->subtype];
-                SWAY(part)->rollDiv = D_80137B74 + D_80137B70[obj->subtype];
+                SWAY(part)->pitchDiv = D_80137B74 + x00_swayDivOffsets[obj->subtype];
+                SWAY(part)->rollDiv = D_80137B74 + x00_swayDivOffsets[obj->subtype];
                 SWAY(part)->pitchAmp = 0;
                 SWAY(part)->rollAmp = 0;
                 SWAY(part)->pitch = 0;
@@ -737,8 +737,8 @@ void x00_ChainSwing(Obj *obj) {
                     SWAY(obj)->roll = (128 - SWAY(obj)->roll) & 255;
                     /* fall through */
                 case 1:
-                    sway->pitchDiv = D_80137B7C + D_80137B70[obj->subtype];
-                    sway->rollDiv = D_80137B84 + D_80137B70[obj->subtype];
+                    sway->pitchDiv = D_80137B7C + x00_swayDivOffsets[obj->subtype];
+                    sway->rollDiv = D_80137B84 + x00_swayDivOffsets[obj->subtype];
                     obj->unkB8 = 9;
                     obj->unkBA = 9;
                     *(u16 *)obj->padBC = 128;
@@ -748,8 +748,8 @@ void x00_ChainSwing(Obj *obj) {
                     SWAY(obj)->roll = (128 - SWAY(obj)->roll) & 255;
                     /* fall through */
                 case 2:
-                    sway->pitchDiv = D_80137B7C + D_80137B70[obj->subtype];
-                    sway->rollDiv = D_80137B84 + D_80137B70[obj->subtype];
+                    sway->pitchDiv = D_80137B7C + x00_swayDivOffsets[obj->subtype];
+                    sway->rollDiv = D_80137B84 + x00_swayDivOffsets[obj->subtype];
                     obj->unkB8 = 17;
                     obj->unkBA = 9;
                     *(u16 *)obj->padBC = 128;
@@ -760,8 +760,8 @@ void x00_ChainSwing(Obj *obj) {
                     SWAY(obj)->roll = (128 - SWAY(obj)->roll) & 255;
                     /* fall through */
                 case 4:
-                    sway->pitchDiv = D_80137B7C + D_80137B70[obj->subtype];
-                    sway->rollDiv = D_80137B84 + D_80137B70[obj->subtype];
+                    sway->pitchDiv = D_80137B7C + x00_swayDivOffsets[obj->subtype];
+                    sway->rollDiv = D_80137B84 + x00_swayDivOffsets[obj->subtype];
                     obj->unkB8 = 9;
                     obj->unkBA = 9;
                     *(u16 *)obj->padBC = 32;
@@ -2282,7 +2282,7 @@ void x00_LowerSprite240UpdatesRestore(Obj *obj) {
     case 0:
         obj->drawMode = 0;
         obj->depth = g_PlayerDepth + 1;
-        obj->anim = D_8013A5EC[6];
+        obj->anim = x00_actorAnimsD[6];
         obj->model = sp_StageSpriteModels[0];
         obj->tpage = 9;
         obj->renderFlags = 0;

@@ -3,7 +3,7 @@
 #include "info.h"
 
 extern SAnimSet info_animSets[];
-extern SAnimSet D_800EDB30[];
+extern SAnimSet info_actorAnimSets[];
 extern u8 *info_mapCellFlags;
 
 
