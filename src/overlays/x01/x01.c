@@ -171,7 +171,9 @@ void func_80115CE0(Obj *obj) {
                     obj->unk5 = 4;
                     D_8009BCA7 = 1;
                     D_8009BCAA = 1;
+#ifndef VERSION_JP
                     D_8009C25F = 0;
+#endif
                     D_8009C618 = 0;
                     D_800A5398.unk0 = 5;
                     D_800A539C = 5;

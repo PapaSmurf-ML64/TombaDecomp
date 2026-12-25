@@ -70,6 +70,7 @@ void func_80135E84(Obj *obj) {
         *(s16 *)((u8 *)obj->unk44 + 2) = D_800A53DC[1];
         *(s32 *)((u8 *)obj + 0x8C) = D_800A5424;
         obj->unkF = D_800A53A7 + offset->layer;
+#ifndef VERSION_JP
         if (D_800A5398.unk64) {
             base = 1;
             state = 2;
@@ -81,6 +82,7 @@ void func_80135E84(Obj *obj) {
             obj->unk20 = 60;
             goto released;
         }
+#endif
         if (D_800A53D8[1] < 881) {
             D_8009BCAA = 1;
             D_8009BCA7 = 1;
@@ -105,6 +107,16 @@ void func_80135E84(Obj *obj) {
             obj->unk6 = 0;
         }
         if (D_800A53DC[1] > 0) {
+#ifdef VERSION_JP
+            D_8009BCAA = 1;
+            D_8009BCA7 = 1;
+            D_8009BCA6 = 1;
+            D_8009C213 = 2;
+            *(volatile u16 *)&obj->unk2E = 1;
+            obj->unk4 = 2;
+            obj->unk5 = 5;
+            obj->unk6 = 0;
+#else
             base = 1;
             state = 2;
             D_8009BCAA = base;
@@ -116,6 +128,7 @@ released:
             obj->unk4 = state;
             obj->unk5 = 5;
             obj->unk6 = 0;
+#endif
         }
         break;
     case 5:
@@ -263,6 +276,7 @@ void func_80136554(Obj *obj) {
         }
         break;
     case 1:
+#ifndef VERSION_JP
         if ((u32)(u16)D_800A53D8[1] - 2222 < 512 && !(func_80022570() & 63)) {
             if (D_800A53AE < -400) {
                 volume = 127;
@@ -273,6 +287,7 @@ void func_80136554(Obj *obj) {
             }
             func_800200EC(65, volume);
         }
+#endif
         if (func_80022E44(obj) && !obj->unk3) {
             func_80022A50(obj);
         }
@@ -431,6 +446,7 @@ void func_80136A4C(Obj *obj) {
 extern void *D_8013DA54;
 extern u8 D_8009C41C;
 
+#ifndef VERSION_JP
 /* Align the player with the object and hold the control flags for 250 ticks. */
 void func_80136CA0(Obj *obj) {
     switch (obj->unk6) {
@@ -467,6 +483,7 @@ void func_80136CA0(Obj *obj) {
         break;
     }
 }
+#endif
 
 /* Accelerate between the parent bounds until reaching its upper edge. */
 void func_80136E34(Obj *obj) {
@@ -506,6 +523,7 @@ void func_80136E34(Obj *obj) {
         obj->y.w += obj->unk7E << 8;
         obj->unk7C += obj->unk80;
         obj->unk7E -= 16;
+#ifndef VERSION_JP
         edge = parent->unk40->h.i - parent->unk6C;
         if (obj->unk40->h.i < edge) {
             obj->unk40->h.i = edge;
@@ -515,6 +533,7 @@ void func_80136E34(Obj *obj) {
                 obj->unk40->h.i = edge;
             }
         }
+#endif
         obj->unk84 = (obj->unk84 + 2) & 255;
         edge = parent->y.h.i - parent->unk70;
         if (obj->y.h.i < edge) {
@@ -725,13 +744,29 @@ void func_801376D4(Obj *obj) {
         func_80022E44(obj);
         switch (obj->unk5) {
         case 0:
+#ifdef VERSION_JP
+            if (!obj->unk6) {
+                obj->unkF = -7;
+                obj->unk24 = D_8013DA54;
+                func_800229FC(obj);
+                obj->unk8C = 0;
+                obj->unk6++;
+                obj->unk1C |= 0x80;
+            }
+#else
             func_80136CA0(obj);
+#endif
             break;
         case 1:
         case 2:
             if (!obj->unk6) {
                 obj->unk24 = D_8013DA54;
                 func_800229FC(obj);
+#ifdef VERSION_JP
+                if (D_8009C217 == 1 && !D_8009C41C) {
+                    func_8001E220(178, 0, 0);
+                }
+#endif
                 D_8009BCC1--;
                 func_80029788(16, 1, 1);
                 if (D_8009BCC8 == 1) {

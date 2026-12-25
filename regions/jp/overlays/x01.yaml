@@ -35,8 +35,17 @@ segments:
     start: 0x0
     vram: 0x800E9AF8
     subsegments:
-      - [0x0, rodata, common_rodata]
-      - [0x1D04, asm, common_text]
+      - [0x0, rodata, header]
+      - [0x4, .rodata, x01_effects_part1]
+      - [0x70, .rodata, x01_effects_part2]
+      - [0xC4, .rodata, x01_contact_common]
+      - [0xE8, .rodata, x01_common]
+      - [0x1B4C, .rodata, x01_movement_common]
+      - [0x1C1C, c, x01_effects_part1]
+      - [0x1F64, c, x01_effects_part2]
+      - [0x433C, c, x01_contact_common]
+      - [0x48B4, c, x01_common]
+      - [0x2514C, c, x01_movement_common]
   - name: x01_data
     type: code
     align: 4
@@ -50,7 +59,34 @@ segments:
     start: 0x2B684
     vram: 0x8011517C
     subsegments:
-      - [0x2B684, rodata, area_rodata]
-      - [0x2BD9C, asm, area_text]
+      - [0x2B684, .rodata, x01]
+      - [0x2B6C8, .rodata, x01_80116800]
+      - [0x2B6DC, .rodata, x01_801172E8]
+      - [0x2B6F8, .rodata, x01_80118AA0]
+      - [0x2B7C4, .rodata, x01_8011D874]
+      - [0x2B820, .rodata, x01_80120708]
+      - [0x2B84C, rodata, x01_positions]
+      - [0x2B868, .rodata, x01_80121748]
+      - [0x2B87C, .rodata, x01_80127D64]
+      - [0x2B990, .rodata, x01_8012B424]
+      - [0x2BA3C, .rodata, x01_8012F908]
+      - [0x2BC50, .rodata, x01_80135E84]
+      - [0x2BCC4, .rodata, x01_80137888]
+      - [0x2BCE0, .rodata, x01_801381B4]
+      - [0x2BD64, .rodata, x01_80138AA8]
+      - [0x2BD9C, c, x01]
+      - [0x2CC84, c, x01_80116800]
+      - [0x2D478, c, x01_801172E8]
+      - [0x2EC30, c, x01_80118AA0]
+      - [0x33918, c, x01_8011D874]
+      - [0x367E0, c, x01_80120708]
+      - [0x3781C, c, x01_80121748]
+      - [0x3D878, c, x01_80127D64]
+      - [0x40F28, c, x01_8012B424]
+      - [0x453AC, c, x01_8012F908]
+      - [0x4B880, c, x01_80135E84]
+      - [0x4D05C, c, x01_80137888]
+      - [0x4D988, c, x01_801381B4]
+      - [0x4E27C, c, x01_80138AA8]
       - [0x50CA4, data, tail]
   - [0x53CE0]

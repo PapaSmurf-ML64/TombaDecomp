@@ -1,5 +1,11 @@
 #include "common.h"
 
+#ifdef VERSION_JP
+#define X01_TALK_BTN D_1F8003C8
+#else
+#define X01_TALK_BTN D_1F8003C4
+#endif
+
 extern void *D_8013EE44, *D_8013EE30;
 
 /* Select the message by facing and release the player when it closes. */
@@ -170,10 +176,16 @@ s32 func_80138E64(X01Trigger *trigger) {
     if (D_8009BCEC & 0x100) {
         goto done;
     }
+#ifdef VERSION_JP
+    if (D_800A5401 == 0) {
+        goto done;
+    }
+#else
     phase = D_800A539C;
     if (phase != 1 || D_800A5401 == 0) {
         goto done;
     }
+#endif
     if ((u16)(D_800A53AE + 1290) >= 16) {
         goto done;
     }
@@ -183,11 +195,13 @@ s32 func_80138E64(X01Trigger *trigger) {
     if (trigger->armed) {
         success = 1;
     } else {
+#ifndef VERSION_JP
         if (D_8009C618 != phase) {
             goto done;
         }
+#endif
         pressed = D_1F8001FC;
-        if (pressed & D_1F8003C4) {
+        if (pressed & X01_TALK_BTN) {
             success = 1;
             trigger->armed = 1;
             D_8009BCAA = 1;
@@ -207,8 +221,12 @@ void func_80138F88(X01Trigger *trigger) {
     Obj *message;
     s16 **animation;
     u8 *progress;
+#ifdef VERSION_JP
+    u32 *flags;
+#else
     /* Reuse v1 after finishTrigger and set up a0 before testing the timer. */
     register u32 *flags asm("v1");
+#endif
     u32 old;
     register s32 messageId asm("a0");
 
@@ -251,7 +269,9 @@ void func_80138F88(X01Trigger *trigger) {
                 target->unk6 = 1;
                 target->unk2E = target->unk6B;
                 trigger->armed = 0;
+#ifndef VERSION_JP
                 ((Obj *)D_8009B698)->unk2E = 0xFFFF;
+#endif
                 goto release;
             case 1:
                 message->unk4 = 3;
@@ -261,7 +281,9 @@ void func_80138F88(X01Trigger *trigger) {
                 D_800A539E = 0;
                 obj->unk5 = 2;
                 obj->unk6 = 0;
+#ifndef VERSION_JP
                 ((Obj *)D_8009B698)->unk2E = 0xFFFF;
+#endif
                 *progress = 2;
                 /* Keep the trigger write before clearing the player flag. */
                 *(volatile u16 *)&trigger->armed = 1;
@@ -292,6 +314,24 @@ void func_80138F88(X01Trigger *trigger) {
             }
             messageId = 19;
             if (!--obj->unk8) {
+#ifdef VERSION_JP
+                D_800A539C = 1;
+                D_800A539D = 0;
+                D_800A539E = 0;
+                target->unk69 = 0;
+                target->unk80 = 0;
+                target->unk82 = 0;
+                target->unk7C = 0;
+                target->unk7E = 0;
+                target->unk4 = 2;
+                target->unk5 = 3;
+                target->unk6 = 0;
+                obj->unk4 = 3;
+                obj->unk5 = 0;
+                obj->unk6 = 0;
+                D_8009C11A = 2;
+                *(u32 *)((u8 *)&D_8009BCA0 + 0x4C) |= 0x100;
+#else
                 {
                     /* Reuse v0 for the state constants and reserve v1 for the linked object.
                        Otherwise GCC loads the progress pointer before clearing the link field. */
@@ -322,6 +362,7 @@ void func_80138F88(X01Trigger *trigger) {
                 old = *flags;
                 D_8009C11A = 2;
                 *flags = old | 0x100;
+#endif
                 func_80031124(messageId, 2);
             release:
                 D_8009BCA6 = 0;
@@ -335,6 +376,28 @@ void func_80138F88(X01Trigger *trigger) {
             target->y.w += target->unk7E * 256;
             target->unk7E += 48;
             if (!--obj->unk8) {
+#ifdef VERSION_JP
+                D_800A539C = 1;
+                D_800A539D = 0;
+                D_800A539E = 0;
+                target->unk69 = 0;
+                target->unk80 = 0;
+                target->unk82 = 0;
+                target->unk7C = 0;
+                target->unk7E = 0;
+                target->unk4 = 2;
+                target->unk5 = 3;
+                target->unk6 = 0;
+                obj->unk4 = 3;
+                obj->unk5 = 0;
+                obj->unk6 = 0;
+                D_8009C11A = 2;
+                D_8009BCAA = 0;
+                D_800A5458 = 0;
+                D_8009BCA7 = 0;
+                D_8009BCA6 = 0;
+                *(u32 *)((u8 *)&D_8009BCA0 + 0x4C) |= 0x100;
+#else
                 {
                     /* Reuse v0 for the state constants and reserve v1 for the linked object.
                        Otherwise GCC loads the progress pointer before clearing the link field. */
@@ -369,6 +432,7 @@ void func_80138F88(X01Trigger *trigger) {
                 D_8009BCA7 = 0;
                 D_8009BCA6 = 0;
                 *flags = old | 0x100;
+#endif
             }
             break;
         }
@@ -441,15 +505,19 @@ s32 func_8013952C(Obj *obj) {
         success = 1;
         goto done;
     }
+#ifndef VERSION_JP
     if (D_8009C618 == 1) {
+#endif
         pressed = D_1F8001FC;
-        if (pressed & D_1F8003C4) {
+        if (pressed & X01_TALK_BTN) {
             success = 1;
             D_8009BCAA = 1;
             D_800A5458 = 1;
             obj->unk2C = 1;
         }
+#ifndef VERSION_JP
     }
+#endif
 done:
     return success;
 }
@@ -618,9 +686,13 @@ s16 func_8013999C(Obj *obj) {
             (u16)(D_800A53AE + 1748) < 4) {
             if (trigger->armed) {
                 success = 1;
+#ifdef VERSION_JP
+            } else {
+#else
             } else if (D_8009C618 == 1) {
+#endif
                 pressed = D_1F8001FC;
-                if (pressed & D_1F8003C4) {
+                if (pressed & X01_TALK_BTN) {
                     success = 1;
                     D_8009BCAA = 1;
                     D_800A5458 = 1;
@@ -630,13 +702,21 @@ s16 func_8013999C(Obj *obj) {
         }
         break;
     case 3:
+#ifdef VERSION_JP
+        if (D_800A5401 &&
+            (u16)(D_800A53D8[1] - target->unk40->h.i + 32) < 64 && D_800A53AE >= -380) {
+            if (trigger->armed) {
+                success = 1;
+            } else {
+#else
         if (D_800A539C == 1 && D_800A5401 &&
             (u16)(D_800A53D8[1] - target->unk40->h.i + 32) < 64 && D_800A53AE >= -380) {
             if (trigger->armed) {
                 success = 1;
             } else if (D_8009C618 == 1) {
+#endif
                 pressed = D_1F8001FC;
-                if (pressed & D_1F8003C4) {
+                if (pressed & X01_TALK_BTN) {
                     success = 1;
                     D_8009BCAA = 1;
                     D_800A5458 = 1;
@@ -672,8 +752,10 @@ void func_80139C04(Obj *obj) {
         /* fall through */
     case 1:
         D_800A5398.unk40->w += 65536;
+#ifndef VERSION_JP
         D_800A5398.y.w += 5 * 65536;
         func_800431CC(&D_800A5398, 0, 0);
+#endif
         if (D_800A5398.unk40->h.i >= 633) {
             target->unk2E = 0;
             D_800A5398.unk90 = func_80030734(2, 25, 128, 108);
@@ -715,6 +797,35 @@ void func_80139DF0(Obj *obj) {
         obj->unk5++;
         break;
     case 1:
+#ifdef VERSION_JP
+        if (D_800A5401 && (u16)(D_800A53AE + 1750) < 6) {
+            progress = &D_8009C247;
+            if (!*progress) {
+                D_800A5398.unk0 = 1;
+                D_800A53C6 = 1;
+                D_800A539C = 5;
+                D_800A539D = 0;
+                D_800A539E = 0;
+                D_800A5436 = 0;
+                D_800A5442 = 0;
+                D_800A543A = 0;
+                D_800A5458 = 0;
+                if (target->unk5 != 5) {
+                    target->unk5 = 5;
+                    target->unk6 = 0;
+                }
+                *progress = 1;
+                obj->unk5++;
+            } else if (*progress == 254) {
+                D_800A5398.unk0 = 1;
+                D_800A53C6 = 1;
+                D_800A539C = 5;
+                D_800A539D = 0;
+                D_800A539E = 0;
+                D_800A5436 = 0;
+                D_800A5442 = 0;
+                D_800A543A = 0;
+#else
         phase = &D_800A539C;
         if (*phase == 1 && D_800A5401 && (u16)(D_800A53AE + 1750) < 6) {
             progress = &D_8009C247;
@@ -743,6 +854,7 @@ void func_80139DF0(Obj *obj) {
                 D_800A5436 = 0;
                 D_800A5442 = 0;
                 D_800A543A = 0;
+#endif
                 D_800A5458 = 0;
                 if (target->unk5 != 5) {
                     target->unk5 = 5;
@@ -1201,9 +1313,52 @@ void func_8013ACBC(X01Trigger *trigger) {
         }
         break;
     case 1:
+#ifdef VERSION_JP
+        {
+            Obj *target = trigger->target;
+            s32 success = 0;
+            s16 result;
+            u16 pressed;
+
+            if (D_8009C11A >= 2) {
+                result = 0;
+                goto check;
+            }
+            if (D_8009BCEC & 0x100) {
+                goto done;
+            }
+            if (D_800A5401 == 0) {
+                goto done;
+            }
+            if ((u16)(D_800A53AE + 1290) >= 16) {
+                goto done;
+            }
+            if ((u16)(D_800A53D8[1] - target->unk40->h.i + 48) >= 96) {
+                goto done;
+            }
+            if (trigger->armed) {
+                success = 1;
+            } else {
+                pressed = D_1F8001FC;
+                if (pressed & X01_TALK_BTN) {
+                    success = 1;
+                    trigger->armed = 1;
+                    D_8009BCAA = 1;
+                    D_800A5458 = 1;
+                }
+            }
+        done:
+            result = success;
+        check:
+            if (result) {
+                func_80138F88(trigger);
+            }
+        }
+#else
         if ((s16)func_80138E64(trigger)) {
             func_80138F88(trigger);
         }
+#endif
         break;
     case 2:
         trigger->state = 3;
@@ -1240,15 +1395,19 @@ void func_8013ADE8(Obj *obj) {
                 success = 1;
                 goto done;
             }
+#ifndef VERSION_JP
             if (D_8009C618 == 1) {
+#endif
                 pressed = D_1F8001FC;
-                if (pressed & D_1F8003C4) {
+                if (pressed & X01_TALK_BTN) {
                     success = 1;
                     D_8009BCAA = 1;
                     D_800A5458 = 1;
                     obj->unk2C = 1;
                 }
+#ifndef VERSION_JP
             }
+#endif
         done:
             if ((s16)success) {
                 func_80139610(obj);

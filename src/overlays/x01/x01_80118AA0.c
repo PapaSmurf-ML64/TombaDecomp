@@ -327,7 +327,9 @@ void func_80119510(Obj *obj) {
     case 0:
         obj->unk1E = 8;
         obj->unkD = 0;
+#ifndef VERSION_JP
         obj->unkE = obj->unkF;
+#endif
         obj->unk3C = D_1F8002D4[0];
         obj->unk4++;
         obj->unk5 = 0;
@@ -350,8 +352,13 @@ void func_80119510(Obj *obj) {
             obj->unk72 = 26;
             break;
         case 1:
+#ifdef VERSION_JP
+            obj->unkF = 6;
+            obj->unk0 = 2;
+#else
             obj->unk0 = 2;
             obj->unkF = obj->unkE + 6;
+#endif
             obj->unk70 = 0;
             obj->unk6C = 4;
             obj->unk6E = 4;
@@ -868,7 +875,7 @@ void func_8011A24C(Obj *obj) {
 }
 
 /* Swing around the saved position and damp the motion each cycle. */
-#ifdef VERSION_EU
+#if defined(VERSION_EU) || defined(VERSION_JP)
 void func_eu0_x01_8011AC20(Obj *obj) {
 #else
 void func_8011A4B4(Obj *obj) {
@@ -1330,9 +1337,11 @@ void func_8011B0D4(Obj *obj) {
         obj->unk84 = 0;
         obj->unk88 = 0;
         obj->unk8C = 0;
+#ifndef VERSION_JP
         if (!obj->unk3) {
             obj->unk6B = obj->unkF;
         }
+#endif
         break;
     case 1:
         func_80022E44(obj);
@@ -1359,7 +1368,9 @@ void func_8011B0D4(Obj *obj) {
                 }
                 break;
             }
+#ifndef VERSION_JP
             obj->unkF = obj->unk6B - 4;
+#endif
             break;
         case 1:
             func_8011AFBC(obj);
@@ -1503,7 +1514,11 @@ void func_8011B4A8(u8 *obj) {
         close:
             obj[4] = 3;
         } else {
+#ifdef VERSION_JP
+            func_80022C08((Obj *)obj, 0x5C);
+#else
             func_80022C08((Obj *)obj, 0x92);
+#endif
         }
         break;
     case 2:
@@ -1583,7 +1598,11 @@ void func_8011B6A4(Obj *obj) {
                         obj->unkB4 += 16;
                     }
                 }
+#ifdef VERSION_JP
+                offset = func_800229CC(((obj->unk8C >> 4) + 64) & 255, 410);
+#else
                 offset = func_800229CC(((obj->unk8C >> 4) + 64) & 255, 410) + 16;
+#endif
                 obj->unk30 = obj->unk40->h.i + offset;
                 /* Store Y before reading the player depth. */
                 *(s32 *)((u8 *)obj + 0x34) = obj->y.h.i + func_8002299C(((obj->unk8C >> 4) + 64) & 255, 410);
@@ -1759,12 +1778,16 @@ void func_8011B8C4(Obj *obj) {
             }
             *(u16 *)&obj->unkC2 = sample->activeIndex;
         }
+#ifdef VERSION_JP
+        if (func_80022E44(obj)) {
+#else
         func_80022D3C(obj, 160);
         if (obj->unk1) {
             if (!func_80022F6C(obj)) {
                 obj->unk1 = 0;
             }
             if (obj->unk1) {
+#endif
                 sample->step = obj->unkC;
                 sample->count = D_800A37E6[obj->unk3][0];
                 sample->index = obj->unk3;
@@ -1825,7 +1848,9 @@ void func_8011B8C4(Obj *obj) {
                     obj->unk72 = obj->unk70 + 12;
                 }
             }
+#ifndef VERSION_JP
         }
+#endif
         break;
     case 2:
         obj->unk4++;
@@ -2001,6 +2026,13 @@ void func_8011CA8C(Obj *obj) {
         obj->x.w = 4178 << 16;
         obj->y.w = -1773 * 65536;
         obj->z.w = 1344 << 16;
+#ifdef VERSION_JP
+        obj->unk0 = 2;
+        obj->unk84 = 0;
+        obj->unk88 = 0;
+        obj->unk8C = 0;
+        obj->unk69 = 0;
+#else
         obj->unk6C = 8;
         obj->unk6E = 16;
         obj->unk70 = 8;
@@ -2010,6 +2042,7 @@ void func_8011CA8C(Obj *obj) {
         obj->unk8C = 0;
         obj->unk0 = 1;
         obj->unk69 = 0;
+#endif
         obj->unk4++;
         if (obj->unk3 == 1) {
             obj->unk5 = 1;
@@ -2023,7 +2056,11 @@ void func_8011CA8C(Obj *obj) {
         step = obj->unk5;
         switch (step) {
         case 0:
+#ifdef VERSION_JP
+            if (obj->unk69) {
+#else
             if (D_8009C618 == 1 && obj->unk69 && (D_1F8001FC & 16)) {
+#endif
                 obj->unk5 = step + 1;
                 obj->unk6 = 0;
                 obj->unk69 = 0;
@@ -2033,14 +2070,28 @@ void func_8011CA8C(Obj *obj) {
             switch (obj->unk6) {
             case 0:
                 func_80020C00(1);
+#ifdef VERSION_JP
+                D_800A539C = 5;
+                D_800A539D = 98;
                 D_8009BCA7 = 1;
                 D_8009BCDD = 3;
+#else
+                D_8009BCA7 = 1;
+                D_8009BCDD = 3;
+#endif
                 obj->unk6++;
                 /* fall through */
             case 1:
                 if (D_8009BCDD == 1) {
                     func_80020FAC();
                     D_1F8001CC = 1;
+#ifdef VERSION_JP
+                    if (D_8009C1A8) {
+                        D_1F8001CD = 8;
+                    } else {
+                        D_1F8001CD = 5;
+                    }
+#else
                     if (D_8009C1A8) {
                         D_1F8001CD = 8;
                         if (!D_8009BCA0.unk75A[1]) {
@@ -2058,6 +2109,7 @@ void func_8011CA8C(Obj *obj) {
                             D_1F8003D0 = 1;
                         }
                     }
+#endif
                     D_1F8001C6 = 2;
                     func_80017154(1, D_8001F1C0);
                     obj->unk5++;
@@ -2076,6 +2128,11 @@ void func_8011CA8C(Obj *obj) {
             case 1:
                 if (!D_8009BCDD) {
                     D_800A544A = 0;
+#ifdef VERSION_JP
+                    D_800A539C = 1;
+                    D_800A539D = 0;
+                    D_800A539E = 0;
+#endif
                     D_8009BCA7 = 0;
                     func_8001E31C(22, 0);
                     obj->unk5 = 0;
@@ -2433,11 +2490,25 @@ void func_8011D75C(Obj *obj) {
 
     switch (obj->unk4) {
     case 0:
+#ifdef VERSION_JP
+        {
+            u8 *p = *(u8 **)((u8 *)obj + 0xA0);
+
+            p += 4;
+            count = *(u16 *)p;
+            p += 4;
+            do {
+                *(s16 *)(p + 34) = 0;
+                p += 52;
+            } while (--count);
+        }
+#else
         flags = &obj->unkA5;
         count = (*(u16 **)((u8 *)obj + 0xA0))[2];
         do {
             *flags++ = 0;
         } while (--count);
+#endif
         obj->unk68 = 0;
         obj->unk6B = 0;
         obj->unk6A = 0;

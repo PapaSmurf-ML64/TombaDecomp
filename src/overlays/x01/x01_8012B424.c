@@ -1140,7 +1140,9 @@ void func_8012D2D0(Obj *obj) {
                     obj->unk72 = *box;
                     obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
                 }
+#ifndef VERSION_JP
                 func_8002E404((u8 *)obj);
+#endif
             } else {
                 obj->unk0 = 3;
                 obj->unk82 = -640;
@@ -1237,7 +1239,9 @@ void func_8012D2D0(Obj *obj) {
                     obj->unk72 = *box;
                     obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
                 }
+#ifndef VERSION_JP
                 func_8002E404((u8 *)obj);
+#endif
             } else if (state->remaining--) {
                 obj->unk28 = D_800771FC;
                 obj->unk82 -= 128;
@@ -1260,7 +1264,9 @@ void func_8012D2D0(Obj *obj) {
                     obj->unk72 = *box;
                     obj->unk2C = ((Frame8 *)obj->unk24)->unk6 & 0x3FFF;
                 }
+#ifndef VERSION_JP
                 func_8002E404((u8 *)obj);
+#endif
             }
         }
         break;
@@ -1308,6 +1314,9 @@ void func_8012D2D0(Obj *obj) {
         break;
     case 5:
         if (func_8012AE50(obj)) {
+#ifdef VERSION_JP
+            obj->unk0 = 1;
+#endif
             /* Reset the timer before advancing the state. */
             *(volatile s16 *)&obj->unk20 = 120;
             *(s16 *)&obj->unkAC = 12;
@@ -1767,8 +1776,10 @@ void func_8012E780(Obj *obj) {
     switch (obj->unk4) {
     case 0:
         obj->unk4++;
+#ifndef VERSION_JP
         obj->unk6B = obj->unk2E;
         obj->unk2E = 0;
+#endif
         obj->unkD = 0;
         obj->unk6C = D_8013BC60[obj->unk3 * 10];
         obj->unk6E = D_8013BC62[obj->unk3 * 10];
@@ -1836,7 +1847,11 @@ void func_8012E780(Obj *obj) {
         case 1:
             if (obj->unk6 == 1) {
                 obj->unk6++;
+#ifdef VERSION_JP
+                if (obj->unk6B != 255) {
+#else
                 if (obj->unk6B) {
+#endif
                     position[0].h.i = obj->unk40->h.i;
                     position[1].h.i = obj->y.h.i;
                     position[2].h.i = obj->unk44->h.i;

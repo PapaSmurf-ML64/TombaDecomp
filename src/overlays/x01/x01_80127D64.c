@@ -1279,9 +1279,12 @@ void func_80129E9C(Obj *obj) {
                 *(s16 *)&obj->unkAC = 19;
                 obj->unk24 = D_8013F034;
                 func_800229FC(obj);
-            } else {
+            }
+#ifndef VERSION_JP
+            else {
                 func_8002E404((u8 *)obj);
             }
+#endif
         }
         break;
     case 4:

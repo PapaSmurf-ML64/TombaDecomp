@@ -34,7 +34,11 @@ void func_80120708(Obj *obj) {
         func_80022A50(obj);
         if (obj->unk69 || func_80045310(obj, obj->unk40->h.i, (s16)(obj->y.h.i + 48)) ||
             (D_1F8001FC & D_1F8003C8) || (D_1F8001FC & D_1F8003C6) || func_800431CC(obj, 4, 0)) {
+#ifdef VERSION_JP
+            if (D_8009C9D8[0] & 0x4000) {
+#else
             if (D_8009C9D8[0] & 0x40) {
+#endif
                 ((Obj *)D_8009B698)->unk2C = 15;
             } else {
                 ((Obj *)D_8009B698)->unk2C = 14;
@@ -61,7 +65,11 @@ void func_80120708(Obj *obj) {
                 child->unk2 = 1;
                 child->unk3 = 5;
                 child->unk2E = obj->unk2E & 1;
+#ifdef VERSION_JP
+                if (D_8009C9D8[0] & 0x4000) {
+#else
                 if (D_8009C9D8[0] & 0x40) {
+#endif
                     child->unk2E |= 2;
                 }
                 child->x.h.i = obj->x.h.i;
@@ -115,7 +123,7 @@ void func_80120AC8(Obj *obj) {
         obj->unkC7 = 1;
         obj->unk9D = 0;
         obj->unkC6 = 0;
-        obj->unkE3 = 0;
+        OBJ_UNK_E3(obj) = 0;
         obj->unk8C = 0;
         obj->unk7C = 0;
         obj->unk7E = 256;
@@ -147,6 +155,27 @@ void func_80120AC8(Obj *obj) {
                 obj->unkB2 = 0;
             }
             obj->unkA4 = 0;
+#ifdef VERSION_JP
+            {
+                s32 rotY;
+
+                if (!D_8009B698[0]) {
+                    obj->unkAC = 1;
+                    obj->unk84 = 0;
+                    rotY = (obj->unk2E & 1) ? 0xF0 : 0x10;
+                    obj->unk20 = 10;
+                    obj->unk5 = 2;
+                } else {
+                    obj->unk20 = 10;
+                    obj->unk84 = 0;
+                    rotY = (obj->unk2E & 1) ? 0xF0 : 0x10;
+                    obj->unk5 = 4;
+                }
+                obj->unk88 = rotY;
+                obj->unk8C = 0;
+                obj->unk6 = 3;
+            }
+#else
             if (!D_8009B698[0]) {
                 obj->unkAC = 1;
                 func_800ED788(obj);
@@ -156,6 +185,7 @@ void func_80120AC8(Obj *obj) {
                 obj->unk5 = 4;
             }
             obj->unk6 = 3;
+#endif
         }
         if (obj->unkBE & 2) {
             obj->unk5 = 19;
@@ -180,7 +210,9 @@ void func_80120D48(Obj *obj) {
         }
     }
     if (D_1F8001FC & D_1F8003C6) {
+#ifndef VERSION_JP
         D_8009C618 = 0;
+#endif
         func_8001FFE8(62);
         func_800EA16C(obj->unk40->h.i, obj->y.h.i, obj->unk44->h.i, 0);
         func_800EA16C(obj->unk40->h.i, obj->y.h.i, obj->unk44->h.i, 0);
@@ -204,7 +236,9 @@ void func_80120E90(Obj *obj) {
     switch (obj->unk6) {
     case 0:
         func_8001FFE8(62);
+#ifndef VERSION_JP
         func_80028A74(0, 0, 255, 20);
+#endif
         func_800EA16C(obj->unk40->h.i, obj->y.h.i, obj->unk44->h.i, 0);
         obj->unk6++;
         /* fall through */
@@ -241,11 +275,17 @@ void func_80120E90(Obj *obj) {
         /* fall through */
     case 4:
         func_800EE844(obj);
+#ifdef VERSION_JP
+        if (D_1F8001FC & 0xA000) {
+#else
         if (D_1F8001FC & 0xA0) {
+#endif
             func_8001FFE8(62);
         }
         if (D_1F8001FC & D_1F8003C6) {
+#ifndef VERSION_JP
             D_8009C618 = 0;
+#endif
             func_8001FFE8(62);
             func_800EA16C(obj->unk40->h.i, obj->y.h.i, obj->unk44->h.i, 0);
             obj->unk9C = 1;
@@ -268,7 +308,9 @@ void func_801210A4(Obj *obj) {
 
     switch (obj->unk6) {
     case 0:
+#ifndef VERSION_JP
         obj->pad9F[1] = 0;
+#endif
         func_800EDEBC(obj, 27);
         obj->unkB6 = 0;
         ((s16 *)D_8009B698)[1] = 0;
@@ -363,7 +405,9 @@ void func_8012137C(Obj *obj) {
         func_80022A50(obj);
         x = obj->unk40->h.i;
         if (func_800436CC((u8 *)obj, x + ((obj->unk2E & 1) ? 9 : -9), obj->y.h.i + 16)) {
+#ifndef VERSION_JP
             func_80042FE4(obj);
+#endif
             D_8009BCA0.unkA = 0;
             D_8009BCA0.unk7 = 0;
             obj->unkAA = 0;
@@ -397,7 +441,9 @@ void func_801215FC(Obj *obj) {
     Obj *child, *first;
 
     if (D_1F8001FC & D_1F8003C6) {
+#ifndef VERSION_JP
         D_8009C618 = 0;
+#endif
         obj->padA8[1] = 0;
         if (D_8009C61A - 5 < 3) {
             D_8009E454->unk0 = 1;

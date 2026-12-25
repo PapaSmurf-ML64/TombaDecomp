@@ -14,6 +14,89 @@ typedef struct {
 
 /* Append visible model columns for the five areas of this overlay. */
 void func_80116800(X01PartList *list, X01PartFile *file) {
+#ifdef VERSION_JP
+    s16 start, end, i;
+    s32 count = file->count;
+    s32 *offsets = file->ofs;
+
+    switch (D_8009BCCA) {
+    case 0:
+        if (D_8009C10A) {
+            start = (D_1F800176 + 80) / 80;
+            end = start + 8;
+        } else if (!D_800A38DC) {
+            start = (D_1F800176 + 120) / 80;
+            end = start + 9;
+        } else {
+            start = (D_1F800176 + func_8002D964() + 120) / 80;
+            end = start + 9;
+        }
+        break;
+    case 1:
+        if (D_8009C10A) {
+            start = (D_1F800176 - 80) / 80;
+            end = start + 8;
+        } else if (!D_800A38DC) {
+            start = (D_1F800176 + 100) / 80;
+            end = start + 9;
+        } else {
+            start = (D_1F800176 + func_8002D964() + 100) / 80;
+            end = start + 10;
+        }
+        break;
+    case 2:
+        if (D_8009C10A) {
+            start = (D_1F800176 - 80) / 80;
+            end = start + 15;
+        } else if (!D_800A38DC) {
+            start = (D_1F800176 - 60) / 80;
+            end = start + 15;
+        } else {
+            start = (D_1F800176 + func_8002D9D4() - 220) / 80;
+            end = start + 15;
+        }
+        break;
+    case 3:
+        if (D_8009C10A) {
+            start = (s16)*(u16 *)&D_1F800176 / 80;
+            end = start + 9;
+        } else if (!D_800A38DC) {
+            start = (s16)*(u16 *)&D_1F800176 / 80;
+            end = start + 9;
+        } else {
+            start = (D_1F800176 + func_8002D964()) / 80;
+            end = start + 9;
+        }
+        break;
+    case 4:
+        if (D_8009C10A) {
+            if (D_1F80016A >= 3901) {
+                start = (D_1F800176 - 1500) / 80;
+                end = start + 8;
+            } else {
+                end = (D_1F800176 - 900) / 80;
+                start = end - 18;
+            }
+        } else if (!D_800A38DC) {
+            start = (D_1F800176 - 1600) / 80;
+            end = start + 12;
+        } else {
+            start = (D_1F800176 + func_8002D964() - 1500) / 80;
+            end = start + 12;
+        }
+        break;
+    }
+    if (start < 0) {
+        start = 0;
+    }
+    if (end >= count) {
+        end = count - 1;
+    }
+    for (i = start; i <= end; i++) {
+        list->part[list->count] = (u8 *)file + offsets[i];
+        list->count++;
+    }
+#else
     s16 start, end, i, lo, hi;
     s32 count = file->count;
     s32 *offsets = file->ofs;
@@ -148,6 +231,7 @@ void func_80116800(X01PartList *list, X01PartFile *file) {
         list->part[list->count] = (u8 *)file + offsets[i];
         list->count++;
     }
+#endif
 }
 
 s32 func_8011C5B4(s32 index);
@@ -229,7 +313,11 @@ void func_80117130(Obj *obj) {
         obj->unk4++;
         break;
     case 1:
+#ifdef VERSION_JP
+        func_80022C08(obj, 0x28);
+#else
         func_80022C08(obj, 0x60);
+#endif
         switch (obj->unk3) {
         case 0:
             switch (obj->unk5) {

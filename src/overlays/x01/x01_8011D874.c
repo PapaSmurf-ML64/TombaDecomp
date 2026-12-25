@@ -2,6 +2,21 @@
 
 extern s16 D_8007DB08[];
 
+#ifdef VERSION_JP
+typedef struct {
+    s16 pad0[11];
+    s16 topLeft;
+    s16 pad18[3];
+    s16 topRight;
+    s16 pad20;
+    s16 flag;
+    s16 pad24;
+    s16 bottomLeft;
+    s16 pad28[3];
+    s16 bottomRight;
+    s16 pad30[2];
+} StripQuad;
+#else
 typedef struct {
     s16 pad0[5];
     s16 topLeft;
@@ -13,6 +28,7 @@ typedef struct {
     s16 bottomRight;
     s16 pad24[2];
 } StripQuad;
+#endif
 
 void func_8011E210(Obj *obj);
 
@@ -34,6 +50,21 @@ void func_8011D874(Obj *obj, s16 offset) {
         return;
     }
     if (D_1F8000EE > 1200 && obj->unk6A) {
+#ifdef VERSION_JP
+        StripQuad *p = base;
+
+        obj->unk6A = 0;
+        obj->unk5 = 0;
+        do {
+            p->topLeft = 0;
+            p->topRight = 0;
+            p->bottomLeft = 5;
+            p->bottomRight = 5;
+            p->flag = 0;
+            p++;
+            base++;
+        } while (--count);
+#else
         flags = &obj->unkA5;
         obj->unk6A = 0;
         obj->unk5 = 0;
@@ -45,6 +76,7 @@ void func_8011D874(Obj *obj, s16 offset) {
             base->bottomRight = 5;
             *flags++ = 0;
         } while (--count);
+#endif
     }
     quad = base + offset;
     obj->unk68 = 0;
@@ -95,6 +127,26 @@ void func_8011D874(Obj *obj, s16 offset) {
         /* fall through */
     case 1:
         quad = base + obj->unk6B;
+#ifdef VERSION_JP
+        switch (quad->flag) {
+        case 0:
+            quad->topLeft += obj->unk82 >> 8;
+            quad->topRight += obj->unk82 >> 8;
+            quad->bottomLeft += obj->unk82 >> 8;
+            quad->bottomRight += obj->unk82 >> 8;
+            break;
+        case 1:
+            quad->flag = 0;
+            quad->topLeft = quad->topRight;
+            quad->bottomLeft = quad->bottomRight;
+            break;
+        case 2:
+            quad->flag = 0;
+            quad->topRight = quad->topLeft;
+            quad->bottomRight = quad->bottomLeft;
+            break;
+        }
+#else
         flags = &obj->unkA5;
         flags += obj->unk6B;
         switch (*flags) {
@@ -115,6 +167,7 @@ void func_8011D874(Obj *obj, s16 offset) {
             *flags = 0;
             break;
         }
+#endif
         if (quad->topLeft >= obj->unk34) {
             obj->unk5++;
         }
@@ -267,6 +320,59 @@ void func_8011D874(Obj *obj, s16 offset) {
 
 /* Spread the selected height across the strip and join the adjacent edges. */
 void func_8011E210(Obj *input) {
+#ifdef VERSION_JP
+    register s32 *header asm("t1") = *(s32 **)((u8 *)input + 0xA0);
+    s16 index = input->unk6B;
+    s16 count;
+    StripQuad *center;
+    register StripQuad *quad asm("v0");
+    register StripQuad *base asm("t1");
+    s32 i;
+    register s32 denominator asm("a0"), left asm("a1");
+    s32 height, next, end;
+
+    header++;
+    count = *header++;
+    base = (StripQuad *)header;
+    if (!index || index == count - 1) {
+        return;
+    }
+    center = base;
+    center->bottomLeft = 5;
+    center->topLeft = 0;
+    center += index;
+    for (i = 1; i < index; i++) {
+        denominator = index;
+        height = (center->topLeft + center->topLeft * D_8007DB08[(i * 64) / denominator]) >> 12;
+        quad = base + index - i;
+        quad->topLeft = height;
+        quad->bottomLeft = height + 5;
+    }
+    for (i = 1; i <= index; i++) {
+        center = base + index - i;
+        center->flag = 1;
+        center->topRight = center[1].topLeft;
+        center->bottomRight = center[1].bottomLeft;
+    }
+    center = base + index;
+    for (i = 1; i < count - index; i++) {
+        left = index;
+        height = (center->topLeft + center->topLeft * D_8007DB08[(i * 64) / (count - left)]) >> 12;
+        quad = base + index + i;
+        quad->topLeft = height;
+        quad->bottomLeft = height + 5;
+    }
+    for (i = 1; end = count, next = index + 1, i < end - next; i++) {
+        center = base + index + i;
+        center->flag = 2;
+        center->topRight = center[1].topLeft;
+        center->bottomRight = center[1].bottomLeft;
+    }
+    center = base + (count - 1);
+    center->bottomRight = 5;
+    center->topRight = 0;
+    center->flag = 2;
+#else
     /* Keep the flags relative to t4 inside the loops. Reuse t1 for the
        first quad once the header has been consumed. */
     register Obj *obj asm("t4") = input;
@@ -333,6 +439,7 @@ void func_8011E210(Obj *input) {
         register u8 *last asm("v1") = (u8 *)obj + count;
         last[0xA4] = 2;
     }
+#endif
 }
 
 extern void *D_8013D960[];
@@ -394,7 +501,9 @@ void func_8011E600(Obj *obj) {
             switch (D_8009BCA9) {
             case 5:
             case 7:
+#ifndef VERSION_JP
             case 0xE:
+#endif
             case 0x7C:
             case 0x97:
             case 0x98:
@@ -785,7 +894,11 @@ void func_8011F30C(u8 *obj) {
         }
         break;
     update:
+#ifdef VERSION_JP
+        func_80022D3C((Obj *)obj, 0x80);
+#else
         func_80022D3C((Obj *)obj, 0x90);
+#endif
         break;
     case 2:
         break;
@@ -1020,7 +1133,9 @@ void func_8011FAD0(Obj *obj) {
         if (!obj->unk20) {
             D_8009BCA0.unk3D = 3;
             D_8009BCA0.unk4 = 1;
+#ifndef VERSION_JP
             D_1F8003D1 = 1;
+#endif
             obj->unk6++;
         } else {
             obj->unk20--;
