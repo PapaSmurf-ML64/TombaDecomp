@@ -555,7 +555,7 @@ void x03_SetUpSwingChildDispatch(Obj *obj) {
         obj->unkA6 = 0;
         obj->unkA7 = 0;
         obj->tpage = 14;
-        obj->model = D_1F8002DC[1];
+        obj->model = sp_ExtraSpriteModels[1];
         obj->depth = -12;
         obj->renderFlags = 1;
         obj->clut = 0x7C90;
@@ -639,7 +639,7 @@ void x03_PickFrameParentAngleRock(Obj *obj) {
     case 0:
         obj->state++;
         obj->tpage = 14;
-        obj->model = D_1F8002DC[1];
+        obj->model = sp_ExtraSpriteModels[1];
         obj->depth = -9;
         obj->renderFlags = 1;
         obj->clut = 0x7C90;
@@ -736,8 +736,8 @@ void x03_RunTimedTransActivateTwo(Obj *obj) {
         /* Keep both position reads after the transition flag writes. */
         x = (*(Fix32 *volatile *)&obj->xRef)->w;
         y = *(volatile s32 *)&obj->y.w;
-        D_1F800190 = y;
-        D_1F80018C = x;
+        sp_CamTargetY = y;
+        sp_CamTargetX = x;
         obj->timer = 60;
         obj->substate2++;
         break;
@@ -789,9 +789,9 @@ void x03_HoldPlayerOnContactGrow(Obj *obj) {
             /* Keep both position reads after the transition flag writes. */
             x = (*(Fix32 *volatile *)&obj->xRef)->w;
             y = *(volatile s32 *)&obj->y.w;
-            D_1F800190 = y;
+            sp_CamTargetY = y;
             obj->timer = 10;
-            D_1F80018C = x;
+            sp_CamTargetX = x;
         }
         break;
     case 1:
@@ -957,11 +957,11 @@ void x03_InitTransObjsUpdateParent(Obj *obj) {
                             inRange = 0;
                             goto rangeChecked;
                         }
-                        if ((u16)(obj->xRef->h.i - D_1F800176) > 300) {
+                        if ((u16)(obj->xRef->h.i - sp_ViewLeft) > 300) {
                             inRange = 0;
                             goto rangeChecked;
                         }
-                        inRange = (u16)(D_1F800186 - (obj->y.h.i + 16)) <= 200;
+                        inRange = (u16)(sp_ViewBottom - (obj->y.h.i + 16)) <= 200;
                     }
                 rangeChecked:
                     if (inRange) {

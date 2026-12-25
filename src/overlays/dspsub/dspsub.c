@@ -1538,9 +1538,9 @@ void dspsub_DrawFrameSprites(s32 layer) {
     DSprite *prim;
     s32 *remaining = (s32 *)(q + 1);
     u16 index = *(u16 *)D_8011030C.frame;
-    s16 *header = (s16 *)D_1F8002EC[0] + index * 2;
+    s16 *header = (s16 *)sp_UiSpriteModels[0] + index * 2;
     /* Reload the frame bank before applying the part offset. */
-    u8 *part = (u8 *)*(volatile s32 *)D_1F8002EC + header[1];
+    u8 *part = (u8 *)*(volatile s32 *)sp_UiSpriteModels + header[1];
 
     *(u16 *)(remaining + 1) = index;
     *remaining = header[0];
@@ -1609,9 +1609,9 @@ void dspsub_DrawFrameQuads(s32 layer) {
     DQuad *prim;
     s32 *remaining = (s32 *)(q + 1);
     u16 index = *(u16 *)D_8011030C.frame;
-    s16 *header = (s16 *)D_1F8002EC[0] + index * 2;
+    s16 *header = (s16 *)sp_UiSpriteModels[0] + index * 2;
     /* Reload the frame bank before applying the part offset. */
-    u8 *part = (u8 *)*(volatile s32 *)D_1F8002EC + header[1];
+    u8 *part = (u8 *)*(volatile s32 *)sp_UiSpriteModels + header[1];
 
     *(u16 *)(remaining + 1) = index;
     *remaining = header[0];
@@ -3744,7 +3744,7 @@ Obj *dspsub_MapMarkerInit(void) {
     } while (0);
     do {
         anim = D_800FDD90;
-        model = D_1F8002EC[0];
+        model = sp_UiSpriteModels[0];
         stage = g_Stage;
     } while (0);
     do {
@@ -3814,7 +3814,7 @@ void dspsub_PopulateMapObjects(void) {
                 obj->dirFlags = 1;
                 obj->clut = 0x7FC8;
                 obj->anim = D_800FDD64[entry->anim];
-                obj->model = D_1F8002EC[0];
+                obj->model = sp_UiSpriteModels[0];
                 obj->depth = 0;
                 obj->drawMode = 1;
                 obj->x.w = entry->x << 16;
@@ -3981,7 +3981,7 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
         D_8010964C.dirFlags = 1;
         D_8010964C.clut = 0x7A52;
         D_8010964C.anim = D_800FDD64[0];
-        D_8010964C.model = D_1F8002EC[0];
+        D_8010964C.model = sp_UiSpriteModels[0];
         D_8010964C.depth = -10;
         point = &D_800FC494[g_Stage][g_Area];
         D_8010964C.x.w = point->x << 16;
@@ -4022,7 +4022,7 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
             /* Set before the model pointer so that 10 is hoisted out of the loop
                but the pointer address is not. */
             depth = 10;
-            obj->model = D_1F8002EC[0];
+            obj->model = sp_UiSpriteModels[0];
             obj->depth = depth;
             obj->drawMode = 1;
             obj->x.w = D_80109220[i][0] << 16;
@@ -5039,13 +5039,13 @@ void dspsub_DrawScreen(void) {
             sp_ViewCam.mat.t[0] = 0;
             sp_ViewCam.mat.t[1] = D_801102D4;
             sp_ViewCam.mat.t[2] = D_801102D8 + 1000;
-            D_1F800060.x = 0;
-            D_1F800060.y = 0;
-            D_1F800060.z = 0;
-            ApplyMatrixSV(&sp_ViewCam, &D_1F800060, &D_1F800068);
-            sp_ViewCam.mat.t[0] += D_1F800068.x;
-            sp_ViewCam.mat.t[1] += D_1F800068.y;
-            sp_ViewCam.mat.t[2] += D_1F800068.z;
+            sp_GteVecIn.x = 0;
+            sp_GteVecIn.y = 0;
+            sp_GteVecIn.z = 0;
+            ApplyMatrixSV(&sp_ViewCam, &sp_GteVecIn, &sp_GteVecOut);
+            sp_ViewCam.mat.t[0] += sp_GteVecOut.x;
+            sp_ViewCam.mat.t[1] += sp_GteVecOut.y;
+            sp_ViewCam.mat.t[2] += sp_GteVecOut.z;
             D_80109578.x.h.i = 0;
             D_80109578.y.h.i = -1000;
             D_80109578.z.h.i = 0;
@@ -5387,13 +5387,13 @@ void dspsub_DrawScreen(void) {
             sp_ViewCam.mat.t[0] = 0;
             sp_ViewCam.mat.t[1] = D_801102D4;
             sp_ViewCam.mat.t[2] = D_801102D8 + 1000;
-            D_1F800060.x = 0;
-            D_1F800060.y = 0;
-            D_1F800060.z = 0;
-            ApplyMatrixSV(&sp_ViewCam, &D_1F800060, &D_1F800068);
-            sp_ViewCam.mat.t[0] += D_1F800068.x;
-            sp_ViewCam.mat.t[1] += D_1F800068.y;
-            sp_ViewCam.mat.t[2] += D_1F800068.z;
+            sp_GteVecIn.x = 0;
+            sp_GteVecIn.y = 0;
+            sp_GteVecIn.z = 0;
+            ApplyMatrixSV(&sp_ViewCam, &sp_GteVecIn, &sp_GteVecOut);
+            sp_ViewCam.mat.t[0] += sp_GteVecOut.x;
+            sp_ViewCam.mat.t[1] += sp_GteVecOut.y;
+            sp_ViewCam.mat.t[2] += sp_GteVecOut.z;
             D_80109578.x.h.i = 0;
             D_80109578.y.h.i = -1000;
             D_80109578.z.h.i = 0;

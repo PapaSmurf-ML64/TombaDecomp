@@ -99,7 +99,7 @@ void x18_InInteractHandlersVolatileTimer(Obj *obj) {
         D_8009BCAA = 0;
         D_800A544A = 0;
         facing = *(volatile s16 *)obj->padBC;
-        D_1F8001C6 = 0;
+        sp_FadeLevel = 0;
         *(volatile s16 *)&obj->dirFlags = facing;
         D_800A539C = 1;
         D_800A539D = 0;
@@ -130,7 +130,7 @@ void x18_LoadSubtypeCfgCloseObj(Obj *obj) {
     obj->boxHalfH = D_80119800[obj->subtype].box[2];
     obj->boxH = D_80119800[obj->subtype].box[3];
     obj->tpage = D_80119800[obj->subtype].unk1E;
-    obj->model = D_1F8002C8[D_80119800[obj->subtype].idx];
+    obj->model = sp_TexSlots[D_80119800[obj->subtype].idx];
     obj->anim = D_80119800[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     state = obj->state + 1;
@@ -464,7 +464,7 @@ void x18_RunMsgs014Delay(Obj *obj) {
         D_800A544A = 0;
         {
             s16 facing = *(volatile s16 *)obj->padBC;
-            D_1F8001C6 = 0;
+            sp_FadeLevel = 0;
             obj->dirFlags = facing;
         }
         {
@@ -560,7 +560,7 @@ void x18_RunMsgs23Wait(Obj *obj) {
         D_800A544A = 0;
         {
             s16 facing = *(volatile s16 *)obj->padBC;
-            D_1F8001C6 = 0;
+            sp_FadeLevel = 0;
             obj->dirFlags = facing;
         }
         {
@@ -653,7 +653,7 @@ void x18_ChooseDialog34Wait(Obj *obj) {
         D_800A544A = 0;
         {
             s16 facing = *(volatile s16 *)obj->padBC;
-            D_1F8001C6 = 0;
+            sp_FadeLevel = 0;
             obj->dirFlags = facing;
         }
         {
@@ -726,7 +726,7 @@ void x18_RunMsg5RestoreAnim(Obj *obj) {
         g_GameState.eventLock = 0;
         /* Keep the player reset before the animation check and the facing restore before the state reset. */
         g_Player.moveSpeed = 0;
-        D_1F8001C6 = 0;
+        sp_FadeLevel = 0;
         {
             s16 requested = 1;
             if (requested != obj->lastAnimIndex) {
@@ -926,7 +926,7 @@ void x18_SeqFourMsgsChangesFacing(Obj *obj) {
             /* Read the animation before clearing the scratchpad halfword. */
             u16 previous = *(u16 *)((u8 *)obj + 0xD2);
 
-            D_1F8001C6 = 0;
+            sp_FadeLevel = 0;
             {
                 s16 requested = 1;
                 if (requested != previous) {
@@ -1008,7 +1008,7 @@ void x18_RunInteractFinishHelperTimer(Obj *obj) {
         D_8009BCAA = 0;
         D_800A544A = 0;
         facing = *(volatile s16 *)obj->padBC;
-        D_1F8001C6 = 0;
+        sp_FadeLevel = 0;
         *(volatile s16 *)&obj->dirFlags = facing;
         D_800A539C = 1;
         D_800A539D = 0;
@@ -1088,7 +1088,7 @@ void x18_RunInteractFinishHelperTimer2(Obj *obj) {
         D_8009BCAA = 0;
         D_800A544A = 0;
         facing = *(volatile s16 *)obj->padBC;
-        D_1F8001C6 = 0;
+        sp_FadeLevel = 0;
         *(volatile s16 *)&obj->dirFlags = facing;
         D_800A539C = 1;
         D_800A539D = 0;
@@ -1169,7 +1169,7 @@ void x18_RunDialog12TriggerTimed(Obj *obj) {
         D_8009BCAA = 0;
         D_800A544A = 0;
         facing = *(volatile s16 *)obj->padBC;
-        D_1F8001C6 = 0;
+        sp_FadeLevel = 0;
         *(volatile s16 *)&obj->dirFlags = facing;
         D_800A539C = 1;
         D_800A539D = 0;
@@ -1236,7 +1236,7 @@ void x18_RunObjInteractRestoreOrientation(Obj *obj) {
         D_8009BCAA = 0;
         D_800A544A = 0;
         facing = *(volatile s16 *)obj->padBC;
-        D_1F8001C6 = 0;
+        sp_FadeLevel = 0;
         *(volatile s16 *)&obj->dirFlags = facing;
         D_800A539C = 1;
         D_800A539D = 0;
@@ -1452,7 +1452,7 @@ void x18_PickMissingFlagMsg(Obj *obj) {
         D_800A544A = 0;
         {
             s16 facing = *(volatile s16 *)obj->padBC;
-            D_1F8001C6 = 0;
+            sp_FadeLevel = 0;
             *(volatile s16 *)&obj->dirFlags = facing;
         }
         D_800A539C = 1;
@@ -1565,7 +1565,7 @@ void x18_InitSubtypeCollBoundsAnim(Obj *obj) {
     obj->boxHalfH = D_801198AC[obj->subtype].box[2];
     obj->boxH = D_801198AC[obj->subtype].box[3];
     obj->tpage = D_801198AC[obj->subtype].unk1E;
-    obj->model = D_1F8002C8[D_801198AC[obj->subtype].idx];
+    obj->model = sp_TexSlots[D_801198AC[obj->subtype].idx];
     obj->anim = D_801198AC[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     flags = obj->dispatchList | 0x80;

@@ -433,8 +433,8 @@ void x04_RunItem90ContactSeq(Obj *obj) {
         if (D_8009BCA8 && D_8009BCA9 != 0x90) {
             break;
         }
-        if ((D_1F80016E < -0x40B && (g_Player.unkAA || D_800A5436)) ||
-            D_1F80016E == -0x450) {
+        if ((sp_CameraY < -0x40B && (g_Player.unkAA || D_800A5436)) ||
+            sp_CameraY == -0x450) {
             obj->substate2++;
             D_8009C3EE = 1;
             D_8009BCA7 = 1;
@@ -829,7 +829,7 @@ void x04_SetUpOneFourAppearances(Obj *obj) {
             obj->anim = D_80134AE4;
             break;
         }
-        obj->model = D_1F8002DC[0];
+        obj->model = sp_ExtraSpriteModels[0];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -1978,7 +1978,7 @@ void x04_FaceContactRunEvent0(Obj *obj) {
             g_Player.moveSpeed = 0;
             /* Store the timer before reading the progress flag. */
             *(s16 *)((u8 *)obj + 0x20) = 4;
-            D_1F8001C6 = 0;
+            sp_FadeLevel = 0;
             if (D_8009C18C == step) {
                 Audio_InvalidateAndRestart(0x80, 1);
                 Inventory_Add(0x96, 1, 1);
@@ -1994,7 +1994,7 @@ void x04_FaceContactRunEvent0(Obj *obj) {
         }
         break;
     case 9:
-        D_1F8001C6 = 0;
+        sp_FadeLevel = 0;
         g_GameState.eventLock = 0;
         g_Player.moveSpeed = 0;
         obj->anim = D_80130764[obj->subtype].anims[0];
@@ -2024,7 +2024,7 @@ void x04_InitCollBoundsModelAnim(Obj *obj) {
     obj->boxHalfH = D_8013075C[obj->subtype].box[2];
     obj->boxH = D_8013075C[obj->subtype].box[3];
     obj->tpage = D_8013075C[obj->subtype].unk1E;
-    obj->model = D_1F8002C8[D_8013075C[obj->subtype].idx];
+    obj->model = sp_TexSlots[D_8013075C[obj->subtype].idx];
     obj->anim = D_8013075C[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->depth = -6;
@@ -2138,7 +2138,7 @@ void x04_RunContactEventFollowUp(Obj *obj) {
         facing = *(u16 *)obj->padBC;
         /* Keep the counter address live while restoring the player. */
         counter = &D_8009C332;
-        D_1F8001C6 = 0;
+        sp_FadeLevel = 0;
         *(u16 *)((u8 *)obj + 0x2E) = facing;
         count = *counter;
         g_Player.state = 1;
@@ -2230,7 +2230,7 @@ void x04_InitCollBoundsModelAnim2(Obj *obj) {
     obj->boxHalfH = D_80130768[obj->subtype].box[2];
     obj->boxH = D_80130768[obj->subtype].box[3];
     obj->tpage = D_80130768[obj->subtype].unk1E;
-    obj->model = D_1F8002C8[D_80130768[obj->subtype].idx];
+    obj->model = sp_TexSlots[D_80130768[obj->subtype].idx];
     obj->anim = D_80130768[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->renderFlags = 1;

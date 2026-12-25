@@ -270,7 +270,7 @@ void Obj_SpawnWithVelocity(mode, type, param, p, vx, vy)
     /* Single-pass blocks finish each velocity store before the next coordinate load. */
     switch (mode) {
     case 5:
-        if (!(D_1F8001C8 & 1)) {
+        if (!(sp_FadeTarget & 1)) {
             do {
                 a = D_800A53D8[1];
                 b = src[1];
@@ -314,7 +314,7 @@ void Obj_SpawnWithVelocity(mode, type, param, p, vx, vy)
         break;
     case 8:
         /* Reuse each coordinate register for its player pointer to preserve reloads. */
-        if (!(D_1F8001C8 & 1)) {
+        if (!(sp_FadeTarget & 1)) {
             do {
                 register s16 *player asm("v1");
                 a = src[1];
@@ -664,7 +664,7 @@ s32 Coll_SelectStrip(x, z)
         table = D_8007E9F8[g_Stage];
         origin = table + g_Area;
     } else if ((g_Stage == 4 || g_Stage == 12) && g_Area < 4) {
-        base = D_1F800308[D_1F8001C8 & 1];
+        base = D_1F800308[sp_FadeTarget & 1];
         origin = &D_8007E9E8[g_Area];
     } else if (g_Stage == 3 && (g_Area == 1 || g_Area == 5)) {
         if (D_800A53DC[1] < 0) {
@@ -681,7 +681,7 @@ s32 Coll_SelectStrip(x, z)
         table = D_8007E9F8[g_Stage];
         origin = table + g_Area;
     }
-    if (D_1F8001C8 & 1) {
+    if (sp_FadeTarget & 1) {
         row = (origin->z - (s16)z) / 90;
     } else {
         row = ((s16)z - origin->z) / 90;
@@ -956,24 +956,24 @@ void Coll_ApplyGroundSlope(Obj *obj) {
     s32 high;
     u16 surface;
 
-    slope = D_1F80027E;
+    slope = sp_GroundSlope;
     if (slope < 0) {
         slope = -slope;
     }
     if (slope > 8) {
         slope = 8;
     }
-    if (D_1F80027E < 0) {
+    if (sp_GroundSlope < 0) {
         slope = -slope;
     }
     obj->hitFlag = 1;
 #ifdef VERSION_JP
     flags = sp_GroundAttr;
-    surface = D_1F800284;
+    surface = sp_GroundSurface;
     obj->slopeAngle = slope;
     D_1F8001D2 = 1;
 #else
-    surface = D_1F800284;
+    surface = sp_GroundSurface;
     D_1F8001D2 = 1;
     obj->pad9F[1] = 0;
     obj->unkBE = 0;
@@ -1192,10 +1192,10 @@ s16 Coll_SnapToGround(p, x, probe)
 accept:
             obj->y.h.i += delta;
             obj->y.h.frac = 0;
-            D_1F80027E = D_8009B0E0;
+            sp_GroundSlope = D_8009B0E0;
             D_1F800280 = D_8009B0DC;
             sp_GroundAttr = D_8009B0E4;
-            D_1F800284 = (D_8009B0E4 & 0xE00) >> 9;
+            sp_GroundSurface = (D_8009B0E4 & 0xE00) >> 9;
             return 1;
 checkHeight:
             if (delta <= 0) {
@@ -1286,7 +1286,7 @@ loop_top:
                 ((Obj *)p)->xRef->h.i += 8 - col;
                 result = 2;
             }
-            D_1F800284 = (flags & 0xE00) >> 9;
+            sp_GroundSurface = (flags & 0xE00) >> 9;
             retries++;
             if (retries >= 8) {
                 break;
@@ -1317,7 +1317,7 @@ loop_top:
             if (!dir) {
                 if (flags & 4) {
                     if (delta >= 0) {
-                        D_1F800284 = (flags & 0xE00) >> 9;
+                        sp_GroundSurface = (flags & 0xE00) >> 9;
                         sp_GroundAttr = flags;
                         ((Obj *)p)->xRef->h.i -= delta;
                         return 1;
@@ -1327,7 +1327,7 @@ loop_top:
             } else {
                 if (flags & 8) {
                     if (delta <= 0) {
-                        D_1F800284 = (flags & 0xE00) >> 9;
+                        sp_GroundSurface = (flags & 0xE00) >> 9;
                         sp_GroundAttr = flags;
                         ((Obj *)p)->xRef->h.i -= delta;
                         return 2;
@@ -1411,7 +1411,7 @@ s16 Coll_SnapToCeiling(p, x, y)
         if (delta > 0) {
             obj->y.h.i += delta;
             obj->y.h.frac = 0;
-            D_1F80027E = height;
+            sp_GroundSlope = height;
             D_1F800280 = top;
             sp_GroundAttr = flags;
             return 1;
@@ -1633,7 +1633,7 @@ s16 Coll_CacheMatchingRecord(void *obj, s32 x, s32 y) {
         }
         hit = 0;
         if (flags & 0x10) {
-            D_1F800284 = (flags & 0xE00) >> 9;
+            sp_GroundSurface = (flags & 0xE00) >> 9;
             {
                 s32 inside;
                 u16 h, w, top;
@@ -1657,7 +1657,7 @@ s16 Coll_CacheMatchingRecord(void *obj, s32 x, s32 y) {
                 hit = inside;
             }
         } else {
-            D_1F800284 = (flags & 0xE00) >> 9;
+            sp_GroundSurface = (flags & 0xE00) >> 9;
             switch (flags & 15) {
             case 1:
                 hit = Coll_AcceptSurfaceBelow((s16)x, (s16)y);
@@ -1755,7 +1755,7 @@ s16 Coll_ClassifySideContact(Obj *obj, s16 x, s16 y) {
                 goto check;
             }
         }
-        D_1F800284 = (flags & 0xE00) >> 9;
+        sp_GroundSurface = (flags & 0xE00) >> 9;
         if (flags & 16) {
             if (flags & 4) {
                 return 1;
@@ -1868,7 +1868,7 @@ check:;
     return 0;
 }
 
-extern s16 D_1F80027C;
+extern s16 sp_CollHitY;
 
 /* Resolve side collisions with sloped spans and follow adjacent terrain strips. */
 s16 Coll_ResolveSlopedSideB(p, xArg, yArg, modeArg)
@@ -2002,11 +2002,11 @@ loop_top:
                         }
                         {
                             s16 ang = Math_Atan2(w, (s16)height);
-                            D_1F80027C = ang;
+                            sp_CollHitY = ang;
                             if (ang < 64) {
-                                D_1F80027C = ang + 192;
+                                sp_CollHitY = ang + 192;
                             } else if (ang > 192) {
-                                D_1F80027C = ang - 192;
+                                sp_CollHitY = ang - 192;
                             }
                         }
                         {
@@ -2099,11 +2099,11 @@ loop_top:
                         }
                         {
                             s16 ang = Math_Atan2(w, (s16)height);
-                            D_1F80027C = ang;
+                            sp_CollHitY = ang;
                             if (ang < 64) {
-                                D_1F80027C = ang + 192;
+                                sp_CollHitY = ang + 192;
                             } else if (ang > 192) {
-                                D_1F80027C = ang - 192;
+                                sp_CollHitY = ang - 192;
                             }
                         }
                         {
@@ -2185,11 +2185,11 @@ s32 Coll_ReportSlopedContact(Obj *obj, s32 x, s32 y) {
                 return 0;
             }
         } else {
-            D_1F80027C = Math_Atan2(width, height);
-            if (D_1F80027C < 64) {
-                D_1F80027C += 192;
-            } else if (D_1F80027C > 192) {
-                D_1F80027C -= 192;
+            sp_CollHitY = Math_Atan2(width, height);
+            if (sp_CollHitY < 64) {
+                sp_CollHitY += 192;
+            } else if (sp_CollHitY > 192) {
+                sp_CollHitY -= 192;
             }
             top += 8;
             if ((u16)(y - top - height - 1) > -height) {
@@ -2265,10 +2265,10 @@ s16 Coll_RecordFirstGroundSpan(obj, x, y)
         }
         delta = surface - y;
         if (delta <= 0) {
-            D_1F80027E = height;
+            sp_GroundSlope = height;
             D_1F800280 = top;
             sp_GroundAttr = flags;
-            D_1F800284 = (flags & 0xE00) >> 9;
+            sp_GroundSurface = (flags & 0xE00) >> 9;
             return 1;
         }
     } while (count);
@@ -2477,8 +2477,8 @@ s32 Coll_ProbeSpecialSurfaceJp(Obj *obj) {
         height = *sp_CollRecords++;
         sp_CollRecords++;
         if ((s16)(top + height - obj->y.h.i) <= 0) {
-            D_1F800284 = (flags & 0xE00) >> 9;
-            D_1F80027E = height;
+            sp_GroundSurface = (flags & 0xE00) >> 9;
+            sp_GroundSlope = height;
             D_1F800280 = top;
             sp_GroundAttr = flags;
             if (((flags >> 5) & 0xF) == 13) {

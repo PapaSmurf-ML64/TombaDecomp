@@ -22,66 +22,66 @@ void x01_AppendVisModelColsFive(X01PartList *list, X01PartFile *file) {
     switch (g_Area) {
     case 0:
         if (D_8009C10A) {
-            start = (D_1F800176 + 80) / 80;
+            start = (sp_ViewLeft + 80) / 80;
             end = start + 8;
         } else if (!D_800A38DC) {
-            start = (D_1F800176 + 120) / 80;
+            start = (sp_ViewLeft + 120) / 80;
             end = start + 9;
         } else {
-            start = (D_1F800176 + Math_CameraAngleBias() + 120) / 80;
+            start = (sp_ViewLeft + Math_CameraAngleBias() + 120) / 80;
             end = start + 9;
         }
         break;
     case 1:
         if (D_8009C10A) {
-            start = (D_1F800176 - 80) / 80;
+            start = (sp_ViewLeft - 80) / 80;
             end = start + 8;
         } else if (!D_800A38DC) {
-            start = (D_1F800176 + 100) / 80;
+            start = (sp_ViewLeft + 100) / 80;
             end = start + 9;
         } else {
-            start = (D_1F800176 + Math_CameraAngleBias() + 100) / 80;
+            start = (sp_ViewLeft + Math_CameraAngleBias() + 100) / 80;
             end = start + 10;
         }
         break;
     case 2:
         if (D_8009C10A) {
-            start = (D_1F800176 - 80) / 80;
+            start = (sp_ViewLeft - 80) / 80;
             end = start + 15;
         } else if (!D_800A38DC) {
-            start = (D_1F800176 - 60) / 80;
+            start = (sp_ViewLeft - 60) / 80;
             end = start + 15;
         } else {
-            start = (D_1F800176 + Math_CameraAngleSin() - 220) / 80;
+            start = (sp_ViewLeft + Math_CameraAngleSin() - 220) / 80;
             end = start + 15;
         }
         break;
     case 3:
         if (D_8009C10A) {
-            start = (s16)*(u16 *)&D_1F800176 / 80;
+            start = (s16)*(u16 *)&sp_ViewLeft / 80;
             end = start + 9;
         } else if (!D_800A38DC) {
-            start = (s16)*(u16 *)&D_1F800176 / 80;
+            start = (s16)*(u16 *)&sp_ViewLeft / 80;
             end = start + 9;
         } else {
-            start = (D_1F800176 + Math_CameraAngleBias()) / 80;
+            start = (sp_ViewLeft + Math_CameraAngleBias()) / 80;
             end = start + 9;
         }
         break;
     case 4:
         if (D_8009C10A) {
             if (sp_CameraX >= 3901) {
-                start = (D_1F800176 - 1500) / 80;
+                start = (sp_ViewLeft - 1500) / 80;
                 end = start + 8;
             } else {
-                end = (D_1F800176 - 900) / 80;
+                end = (sp_ViewLeft - 900) / 80;
                 start = end - 18;
             }
         } else if (!D_800A38DC) {
-            start = (D_1F800176 - 1600) / 80;
+            start = (sp_ViewLeft - 1600) / 80;
             end = start + 12;
         } else {
-            start = (D_1F800176 + Math_CameraAngleBias() - 1500) / 80;
+            start = (sp_ViewLeft + Math_CameraAngleBias() - 1500) / 80;
             end = start + 12;
         }
         break;
@@ -105,31 +105,31 @@ void x01_AppendVisModelColsFive(X01PartList *list, X01PartFile *file) {
     switch (g_Area) {
     case 0:
         if (D_8009C10A) {
-            start = (D_1F800176 + 80) / 80;
+            start = (sp_ViewLeft + 80) / 80;
             end = start + 8;
         } else if (!D_800A38DC) {
-            start = (D_1F800176 + 120) / 80;
+            start = (sp_ViewLeft + 120) / 80;
             end = start + 9;
         } else {
-            start = (D_1F800176 + Math_CameraAngleBias() - 40) / 80;
+            start = (sp_ViewLeft + Math_CameraAngleBias() - 40) / 80;
             end = start + 12;
         }
         break;
     case 1:
         if (D_8009C10A) {
-            start = (D_1F800176 - 80) / 80;
+            start = (sp_ViewLeft - 80) / 80;
             end = start + 8;
         } else if (!D_800A38DC) {
-            start = (D_1F800176 + 100) / 80;
+            start = (sp_ViewLeft + 100) / 80;
             end = start + 9;
         } else {
-            start = (D_1F800176 + Math_CameraAngleBias() + 100) / 80;
+            start = (sp_ViewLeft + Math_CameraAngleBias() + 100) / 80;
             end = start + 10;
         }
         break;
     case 2:
         if (!D_800A38DC) {
-            start = (D_1F800176 - 120) / 80;
+            start = (sp_ViewLeft - 120) / 80;
             end = start + 17;
             if (start < 0) {
                 start = 0;
@@ -137,7 +137,7 @@ void x01_AppendVisModelColsFive(X01PartList *list, X01PartFile *file) {
             if (end > 32) {
                 end = 32;
             }
-            lo = (D_1F800176 - 80) / 80 + 33;
+            lo = (sp_ViewLeft - 80) / 80 + 33;
             hi = lo + 11;
             if (lo < 33) {
                 lo = 33;
@@ -152,7 +152,7 @@ void x01_AppendVisModelColsFive(X01PartList *list, X01PartFile *file) {
         } else {
             /* Keep the adjusted offset separate and reuse the camera address across calls. */
             s32 delta = Math_CameraAngleBias() - 280;
-            register s16 *x asm("s5") = &D_1F800176;
+            register s16 *x asm("s5") = &sp_ViewLeft;
 
             start = (*x + delta) / 80;
             end = start + 18;
@@ -175,8 +175,8 @@ void x01_AppendVisModelColsFive(X01PartList *list, X01PartFile *file) {
                 list->count++;
             }
         }
-        if (D_1F80017A[0] + D_1F8000E6 >= -89 || (D_800A38D8 < 0 && D_1F80017A[0] >= -119)) {
-            lo = (D_1F800176 - 220) / 80 + 63;
+        if (D_1F80017A[0] + sp_CamRotY >= -89 || (D_800A38D8 < 0 && D_1F80017A[0] >= -119)) {
+            lo = (sp_ViewLeft - 220) / 80 + 63;
             hi = lo + 7;
             if (lo < 63) {
                 lo = 63;
@@ -193,30 +193,30 @@ void x01_AppendVisModelColsFive(X01PartList *list, X01PartFile *file) {
     case 3:
         /* Keep both halfword loads and their explicit sign extensions. */
         if (D_8009C10A) {
-            start = (s16)*(u16 *)&D_1F800176 / 80;
+            start = (s16)*(u16 *)&sp_ViewLeft / 80;
             end = start + 9;
         } else if (!D_800A38DC) {
-            start = (s16)*(u16 *)&D_1F800176 / 80;
+            start = (s16)*(u16 *)&sp_ViewLeft / 80;
             end = start + 9;
         } else {
-            start = (D_1F800176 + Math_CameraAngleBias()) / 80;
+            start = (sp_ViewLeft + Math_CameraAngleBias()) / 80;
             end = start + 9;
         }
         break;
     case 4:
         if (D_8009C10A) {
             if (sp_CameraX >= 3901) {
-                start = (D_1F800176 - 1500) / 80;
+                start = (sp_ViewLeft - 1500) / 80;
                 end = start + 8;
             } else {
-                end = (D_1F800176 - 900) / 80;
+                end = (sp_ViewLeft - 900) / 80;
                 start = end - 18;
             }
         } else if (!D_800A38DC) {
-            start = (D_1F800176 - 1590) / 80;
+            start = (sp_ViewLeft - 1590) / 80;
             end = start + 9;
         } else {
-            start = (D_1F800176 + Math_CameraAngleBias() - 1630) / 80;
+            start = (sp_ViewLeft + Math_CameraAngleBias() - 1630) / 80;
             end = start + 10;
         }
         break;

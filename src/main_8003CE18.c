@@ -1291,22 +1291,22 @@ void Lz_Decompress(void *src, void *dst) {
 
     p += 4;
     /* Both bytes 1 and 3 contribute to bits 8 through 15. */
-    D_1F800070 = ((p[1] << 8) | p[0]) | ((p[3] << 8) | (p[2] << 16));
+    sp_ProjXY = ((p[1] << 8) | p[0]) | ((p[3] << 8) | (p[2] << 16));
     p += 4;
     D_8009B0CC = (p[1] << 8) | p[0];
     p += 2;
     D_8009B0C8 = 0;
-    D_1F800074 = 0;
+    sp_ProjZ = 0;
     do {
         if ((D_8009B0CC >> D_8009B0C8) & 1) {
             distance = *p++;
             count = *p++;
             bcopy(out - distance, out, count);
             out += count;
-            D_1F800074 += count;
+            sp_ProjZ += count;
         } else {
             *out++ = *p++;
-            D_1F800074++;
+            sp_ProjZ++;
         }
         if (++D_8009B0C8 < 16U) {
             reload = 0;
@@ -1320,7 +1320,7 @@ void Lz_Decompress(void *src, void *dst) {
             p += 2;
             D_8009B0C8 = 0;
         }
-    } while (D_1F800070 > D_1F800074);
+    } while (sp_ProjXY > sp_ProjZ);
 }
 
 /* Clear buffer a1 (size a2), then Lz_Decompress(a0, a1). */
@@ -1346,13 +1346,13 @@ void Stage_Update(void) {
 void PoolEC_Update(void) {
     u8 *p = (u8 *)&g_PoolEC;
     void (**tbl)(void *) = D_8007D6A4;
-    D_1F800198 = 0;
+    sp_LoopIdx = 0;
     do {
         if (p[0] != 0) {
             tbl[p[2]](p);
         }
         p += 0xEC;
-    } while (++D_1F800198 < 4);
+    } while (++sp_LoopIdx < 4);
 }
 
 extern u8 D_8007D6D0[];
@@ -1438,7 +1438,7 @@ void Item_DropUpdate(u8 *o) {
         F_S16(o, 0x70) = D_8007D6E0[F_U8(o, 3)].bounds[2];
         F_S16(o, 0x72) = D_8007D6E0[F_U8(o, 3)].bounds[3];
         F_S16(o, 0x1E) = D_8007D6E0[F_U8(o, 3)].page;
-        F_S32(o, 0x3C) = D_1F8002C8[D_8007D6E0[F_U8(o, 3)].bank];
+        F_S32(o, 0x3C) = sp_TexSlots[D_8007D6E0[F_U8(o, 3)].bank];
         F_S16(o, 0xA6) = D_8007D6E0[F_U8(o, 3)].variant;
         F_PTR(o, 0x24) = D_8007D6E0[kind].animations[F_S16(o, 0xA6)];
         switch (F_U8(o, 3)) {
@@ -1490,7 +1490,7 @@ void Item_DropUpdate(u8 *o) {
         if (Coll_ProbeSideB(o, F_S16(F_PTR(o, 0x40), 2), F_S16(o, 0x16))) {
             F_U8(o, 0) = 2;
             F_U8(o, 0xA5) = 0;
-            F_S32(o, 0x8C) = (u8)(-D_1F80027E * 4);
+            F_S32(o, 0x8C) = (u8)(-sp_GroundSlope * 4);
             F_U8(o, 4) = 2;
             F_U8(o, 5) = 0;
             F_U8(o, 6) = 0;
@@ -1591,7 +1591,7 @@ void Container_UpdateAndOpen(u8 *obj) {
         F_S16(obj, 0x70) = 0x10;
         F_S16(obj, 0x72) = 0x20;
         F_U8(obj, 4)++;
-        F_S32(obj, 0x3C) = D_1F8002D4[0];
+        F_S32(obj, 0x3C) = sp_StageSpriteModels[0];
         if (g_Stage == 0) {
             F_S16(obj, 0x1E) = width;
             F_PTR(obj, 0x24) = (u8 *)D_8013A44C;

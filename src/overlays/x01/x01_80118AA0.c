@@ -2,7 +2,7 @@
 
 /* Try spawning on alternate ticks and report 90 attempts. */
 s32 x01_TrySpawnOnAltTicks(Obj *parent) {
-    if ((D_1F8001F8 + D_1F800198) & 1) {
+    if ((sp_FrameCount + sp_LoopIdx) & 1) {
         {
             Obj *obj;
             u16 random;
@@ -39,7 +39,7 @@ void x01_AdvanceEventAnimTaskChange(Obj *obj) {
         obj->state++;
         obj->tpage = 7;
         obj->renderFlags = 0;
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->anim = D_8013D8C0;
         obj->depth = -12;
         Anim_ReloadCountdown(obj);
@@ -73,9 +73,9 @@ void x01_AdvanceEventAnimTaskChange(Obj *obj) {
             break;
         case 4:
             if (g_GameState.unk3D == 1) {
-                D_1F8001CC = 1;
+                sp_MainState = 1;
                 D_1F8001CD = 9;
-                D_1F8001C6 = 2;
+                sp_FadeLevel = 2;
                 Seq_PrepareStage(0);
                 Thread_Open(1, Movie_Thread);
                 obj->substate++;
@@ -109,7 +109,7 @@ void x01_AdvanceEventAnimTaskChange(Obj *obj) {
 
 /* Try spawning on alternate ticks and report 120 attempts. */
 s32 x01_TrySpawnOnAltTicks2(Obj *parent) {
-    if ((D_1F8001F8 + D_1F800198) & 1) {
+    if ((sp_FrameCount + sp_LoopIdx) & 1) {
         {
             Obj *obj;
             u16 random;
@@ -150,7 +150,7 @@ void x01_MoveCamTowardX2910(Obj *obj) {
         obj->tpage = 10;
         obj->renderFlags = 0;
         /* Scalar writes keep the model and animation reads in order. */
-        *(s32 *)((u8 *)obj + 0x3C) = D_1F8002D4[0];
+        *(s32 *)((u8 *)obj + 0x3C) = sp_StageSpriteModels[0];
         *(void **)((u8 *)obj + 0x24) = D_8013D8B8;
         obj->originX = obj->xRef->h.i;
         obj->originY = obj->y.h.i;
@@ -165,8 +165,8 @@ void x01_MoveCamTowardX2910(Obj *obj) {
             if (D_8009BCA8 && D_8009BCA9 == 13) {
                 /* Keep the camera reads interleaved with the coordinate writes. */
                 *(s16 *)((u8 *)obj->xRef + 2) = sp_CameraX;
-                *(s16 *)((u8 *)obj + 0x16) = D_1F80016E - 32;
-                obj->xRef2->h.i = D_1F800172;
+                *(s16 *)((u8 *)obj + 0x16) = sp_CameraY - 32;
+                obj->xRef2->h.i = sp_CameraZ;
                 obj->substate++;
             }
             break;
@@ -229,7 +229,7 @@ void x01_SetUpSixAnimVariants(Obj *obj) {
     case 0:
         obj->state = state + 1;
         obj->tpage = 11;
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         switch (obj->variant) {
         case 0:
             obj->renderFlags = 0;
@@ -330,7 +330,7 @@ void x01_InitLinkedPartsSelectMotion(Obj *obj) {
 #ifndef VERSION_JP
         obj->unkE = obj->depth;
 #endif
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->state++;
         obj->substate = 0;
         obj->substate2 = 0;
@@ -378,7 +378,7 @@ void x01_InitLinkedPartsSelectMotion(Obj *obj) {
                 parent = obj->parent;
                 dy = parent->y.h.i - obj->y.h.i;
                 dx = parent->xRef->h.i - obj->xRef->h.i;
-                if (D_1F8001C8 & 1) {
+                if (sp_FadeTarget & 1) {
                     v[0].y = 0;
                     v[0].x = 0;
                     v[1].y = 0;
@@ -491,7 +491,7 @@ void x01_RestoreStartingPosInitStrip(Obj *obj) {
                 parent = obj->parent;
                 dy = parent->y.h.i - obj->y.h.i;
                 dx = parent->xRef->h.i - obj->xRef->h.i;
-                if (D_1F8001C8 & 1) {
+                if (sp_FadeTarget & 1) {
                     v[0].y = 0;
                     v[0].x = 0;
                     v[1].y = 0;
@@ -760,7 +760,7 @@ void x01_ChooseStripWidthAnimParent(Obj *obj) {
             parent = obj->parent;
             dy = parent->y.h.i - obj->y.h.i;
             dx = parent->xRef->h.i - obj->xRef->h.i;
-            if (D_1F8001C8 & 1) {
+            if (sp_FadeTarget & 1) {
                 v[0].y = 0;
                 v[0].x = 0;
                 v[1].y = 0;
@@ -811,7 +811,7 @@ void x01_ChooseStripWidthAnimParent(Obj *obj) {
             s16 dy = parent->y.h.i - obj->y.h.i;
             s16 dx = parent->xRef->h.i - obj->xRef->h.i;
 
-            if (D_1F8001C8 & 1) {
+            if (sp_FadeTarget & 1) {
                 v[2].y = dy;
                 v[3].y = dy;
                 v[2].z = dx - obj->boxHalfW;
@@ -834,7 +834,7 @@ void x01_ChooseStripWidthAnimParent(Obj *obj) {
             s16 dy = parent->y.h.i - obj->y.h.i;
             s16 dx = parent->xRef->h.i - obj->xRef->h.i;
 
-            if (D_1F8001C8 & 1) {
+            if (sp_FadeTarget & 1) {
                 v[2].y = dy;
                 v[3].y = dy;
                 v[2].z = dx - obj->boxHalfW;
@@ -854,7 +854,7 @@ void x01_ChooseStripWidthAnimParent(Obj *obj) {
             s16 dy = parent->y.h.i - obj->y.h.i;
             s16 dx = parent->xRef->h.i - obj->xRef->h.i;
 
-            if (D_1F8001C8 & 1) {
+            if (sp_FadeTarget & 1) {
                 v[2].y = dy;
                 v[3].y = dy;
                 v[2].z = dx - obj->boxHalfW;
@@ -981,7 +981,7 @@ void x01_InitStripUpdateFarEnd(Obj *obj) {
             parent = obj->parent;
             dy = parent->y.h.i - obj->y.h.i;
             dx = parent->xRef->h.i - obj->xRef->h.i;
-            if (D_1F8001C8 & 1) {
+            if (sp_FadeTarget & 1) {
                 v[0].y = 0;
                 v[0].x = 0;
                 v[1].y = 0;
@@ -1017,7 +1017,7 @@ void x01_InitStripUpdateFarEnd(Obj *obj) {
             s16 dy = parent->y.h.i - obj->y.h.i;
             s16 dx = parent->xRef->h.i - obj->xRef->h.i;
 
-            if (D_1F8001C8 & 1) {
+            if (sp_FadeTarget & 1) {
                 v[2].y = dy;
                 v[3].y = dy;
                 v[2].z = dx - obj->boxHalfW;
@@ -1091,7 +1091,7 @@ void x01_UpdateStripSelectAnimState(Obj *obj) {
             parent = obj->parent;
             dy = parent->y.h.i - obj->y.h.i;
             dx = parent->xRef->h.i - obj->xRef->h.i;
-            if (D_1F8001C8 & 1) {
+            if (sp_FadeTarget & 1) {
                 v[0].y = 0;
                 v[0].x = 0;
                 v[1].y = 0;
@@ -1128,7 +1128,7 @@ void x01_UpdateStripSelectAnimState(Obj *obj) {
             s16 dy = parent->y.h.i - obj->y.h.i;
             s16 dx = parent->xRef->h.i - obj->xRef->h.i;
 
-            if (D_1F8001C8 & 1) {
+            if (sp_FadeTarget & 1) {
                 v[2].y = dy;
                 v[3].y = dy;
                 v[2].z = dx - obj->boxHalfW;
@@ -1149,7 +1149,7 @@ void x01_UpdateStripSelectAnimState(Obj *obj) {
             s16 dy = parent->y.h.i - obj->y.h.i;
             s16 dx = parent->xRef->h.i - obj->xRef->h.i;
 
-            if (D_1F8001C8 & 1) {
+            if (sp_FadeTarget & 1) {
                 v[2].y = dy;
                 v[3].y = dy;
                 v[2].z = dx - obj->boxHalfW;
@@ -1234,7 +1234,7 @@ void x01_ClearAnimIdxStartingStrip(Obj *obj) {
             parent = obj->parent;
             dy = parent->y.h.i - obj->y.h.i;
             dx = parent->xRef->h.i - obj->xRef->h.i;
-            if (D_1F8001C8 & 1) {
+            if (sp_FadeTarget & 1) {
                 v[0].y = 0;
                 v[0].x = 0;
                 v[1].y = 0;
@@ -1270,7 +1270,7 @@ void x01_ClearAnimIdxStartingStrip(Obj *obj) {
             s16 dy = parent->y.h.i - obj->y.h.i;
             s16 dx = parent->xRef->h.i - obj->xRef->h.i;
 
-            if (D_1F8001C8 & 1) {
+            if (sp_FadeTarget & 1) {
                 v[2].y = dy;
                 v[3].y = dy;
                 v[2].z = dx - obj->boxHalfW;
@@ -1304,7 +1304,7 @@ void x01_RotLinkedPairNearCam(Obj *obj) {
         }
         break;
     case 1:
-        if (D_1F80016E >= -320 && (u32)((u16)sp_CameraX - 2851) < 149) {
+        if (sp_CameraY >= -320 && (u32)((u16)sp_CameraX - 2851) < 149) {
             obj->substate2++;
         }
         break;
@@ -1347,7 +1347,7 @@ void x01_RotSubtypeAreaProgParent(Obj *obj) {
             case 0:
                 if (!D_8009C11D) {
                     obj->substate2 = 3;
-                } else if (D_1F80016E >= -320 && (u16)(obj->xRef->h.i - sp_CameraX + 64) < 128) {
+                } else if (sp_CameraY >= -320 && (u16)(obj->xRef->h.i - sp_CameraX + 64) < 128) {
                     obj->substate2++;
                 }
                 break;
@@ -1952,7 +1952,7 @@ void x01_BuildVertChainNineteenObjs(Obj *obj) {
             obj->boxH = 20;
             obj->tpage = 10;
             obj->renderFlags = 0;
-            obj->model = D_1F8002D4[0];
+            obj->model = sp_StageSpriteModels[0];
             obj->variant = 0;
             obj->anim = D_8013DA3C[0];
             *(s16 *)&obj->actionId = 0;
@@ -1968,7 +1968,7 @@ void x01_BuildVertChainNineteenObjs(Obj *obj) {
                 *(s16 *)&part->actionId = i;
                 part->variant = i % 4;
                 part->drawMode = prev->drawMode;
-                part->model = D_1F8002D4[0];
+                part->model = sp_StageSpriteModels[0];
                 part->anim = D_8013DA3C[obj->variant];
                 part->tpage = prev->tpage;
                 part->boxHalfW = 4;
@@ -2080,7 +2080,7 @@ void x01_StartInteractRememberEventRun(Obj *obj) {
             case 1:
                 if (D_8009BCDD == 1) {
                     Sound_StopAll();
-                    D_1F8001CC = 1;
+                    sp_MainState = 1;
 #ifdef VERSION_JP
                     if (D_8009C1A8) {
                         D_1F8001CD = 8;
@@ -2106,7 +2106,7 @@ void x01_StartInteractRememberEventRun(Obj *obj) {
                         }
                     }
 #endif
-                    D_1F8001C6 = 2;
+                    sp_FadeLevel = 2;
                     Thread_Open(1, Movie_Thread);
                     obj->substate++;
                     obj->substate2 = 0;
@@ -2514,7 +2514,7 @@ void x01_ClearEntryFlagsUpdateObj(Obj *obj) {
         obj->state++;
         break;
     case 1:
-        if (D_1F8000EE < 1200) {
+        if (sp_CamPosX < 1200) {
             obj->inView = 1;
             ObjList4_Push(obj);
         }

@@ -4,9 +4,9 @@
 extern unsigned short D_8009EB7C;
 extern short D_8009C940, D_8009EB52;
 
-extern unsigned char D_1F8001C4, D_1F8001C5, D_1F8001CF, D_1F8003CC, D_1F8003D2, D_1F8003D3;
+extern unsigned char D_1F8001C4, D_1F8001C5, sp_LoadBusy, D_1F8003CC, D_1F8003D2, D_1F8003D3;
 extern short D_1F8001F2;
-extern volatile s16 D_1F8001F6;
+extern volatile s16 sp_VSyncTick;
 
 /* Thread slots are STask (include/globals.h): +0 state, +4 thread id, +8 sp, +C entry, +10 gp (probably). */
 extern void ChangeTh(int);
@@ -18,20 +18,20 @@ extern int OpenTh(void *, int, int);
 extern int GetGp(void);
 extern void Thread_SaveEntryAfterDrawSync(int *, int);
 
-extern void **D_1F80021C;
-extern short D_1F800246;
+extern void **sp_ObjList2;
+extern short sp_ObjList2Count;
 extern void *D_800B0470[], *D_800B04F0[];
-extern void **D_1F800224, **D_1F800228, **D_1F80026C;
-extern void **D_1F800204, **D_1F800208, **D_1F80020C, **D_1F800210, **D_1F800214, **D_1F800218;
-extern void **D_1F800220, **D_1F80022C, **D_1F800230;
-extern short D_1F800236, D_1F800238, D_1F80023A, D_1F80023C, D_1F80023E, D_1F800240, D_1F800242, D_1F800244, D_1F80024A;
+extern void **sp_ObjList4, **sp_ObjList5, **D_1F80026C;
+extern void **sp_PoolECFree, **sp_Pool6CFree, **sp_PoolD4bFree, **sp_ObjPool10Free, **D_1F800214, **sp_ObjList1;
+extern void **sp_ObjList3, **sp_ObjList6, **sp_ObjList7;
+extern short D_1F800236, D_1F800238, D_1F80023A, D_1F80023C, D_1F80023E, sp_ObjList6Count, sp_ObjList7Count, sp_ObjList1Count, sp_ObjList3Count;
 extern void **D_1F800264;
 extern short D_1F800252;
 extern void ImageSlots_Init(void);
 extern void Player_Clear(void), PoolEC_Init(void), ActorPool_Init(void), ObjList2_Reset(void), Pool8C_Init(void), PoolStack470_Init(void), PoolD4b_Init(void), PoolStack4F0_Init(void), ModelList_Clear(void), ObjPool10_ResetWithLists(void), Block38B8_Clear(void), ObjPool10_Init(void), HudState_Clear(void);
 extern u8 D_800A55C8[][0x3C];
 extern void *D_800B0518[];
-extern short D_1F80024C, D_1F800256, D_1F800248;
+extern short sp_ObjList4Count, D_1F800256, sp_ObjList5Count;
 
 #ifdef VERSION_EU
 extern u16 D_1F8003D8;
@@ -49,18 +49,18 @@ void Game_SetStartupDefaults(void)
 #ifdef VERSION_EU
     D_8009C864 = 4;
 #endif
-    D_1F8001F0 = 0;
+    sp_FrameTime = 0;
     D_1F8001F2 = 0;
     D_1F8001EE = 0;
-    D_1F8001F6 = 0;
-    D_1F8001F8 = 0;
-    D_1F8001CC = 0;
-    D_1F8001D0 = 0;
-    D_1F8001D1 = 0;
-    D_1F8001CE = 0;
-    D_1F8001CF = 0;
+    sp_VSyncTick = 0;
+    sp_FrameCount = 0;
+    sp_MainState = 0;
+    sp_PauseFlag = 0;
+    sp_ResetFlag = 0;
+    sp_LoadReady = 0;
+    sp_LoadBusy = 0;
     D_1F8001D3 = 0;
-    D_1F8001C6 = 0;
+    sp_FadeLevel = 0;
     D_1F8001C4 = 0;
     D_1F8001C5 = 0;
     D_1F8003CC = 0;
@@ -79,13 +79,13 @@ void Game_SetStartupDefaults(void)
 #endif
 }
 
-extern short D_1F8000EA, D_1F8000E2, D_1F8000E6, D_1F8000F6;
+extern short sp_CamDistZ, sp_CamRotX, sp_CamRotY, sp_CamPosZ;
 void SetGeomOffset(s32, s32);
 void Gfx_InitEnvs(u8, u8, u8);
 
 /* Initialize projection, camera and lighting, then clear VRAM and both ordering tables. */
 void Gfx_Init(void) {
-    GteMatrix *m = (GteMatrix *)&D_1F8000F8;
+    GteMatrix *m = (GteMatrix *)&sp_BaseCamMatrix;
     TileRect rect;
 
 #ifdef VERSION_EU
@@ -105,12 +105,12 @@ void Gfx_Init(void) {
     m->m[2][2] = 0x1000;
     m->t[0] = m->t[1] = m->t[2] = 0;
     Gte_CopyBaseCameraMatrix(&sp_ViewCam.mat);
-    D_1F8000E2 = 0;
-    D_1F8000E6 = 0;
-    D_1F8000EA = -544;
-    D_1F8000EE = 0;
-    D_1F8000F2 = 0;
-    D_1F8000F6 = 0;
+    sp_CamRotX = 0;
+    sp_CamRotY = 0;
+    sp_CamDistZ = -544;
+    sp_CamPosX = 0;
+    sp_CamPosY = 0;
+    sp_CamPosZ = 0;
     Gte_InitObjLighting((u8 *)&sp_GoverLight);
     Gfx_InitEnvs(96, 151, 255);
 
@@ -121,7 +121,7 @@ void Gfx_Init(void) {
     ClearImage(&rect, 0, 0, 0);
     ClearOTagR(g_FrameBuffers[0].ot, 0x328);
     ClearOTagR(g_FrameBuffers[1].ot, 0x328);
-    D_1F8001F4 = 0;
+    sp_CurBufIdx = 0;
     sp_CurFrameBuffer = (u8 *)g_FrameBuffers;
 }
 
@@ -414,20 +414,20 @@ void Timer_Tick(void) {
     cur1 = *pad;
     old2 = D_800A1386;
     cur2 = D_800A1382;
-    tick = D_1F8001F6 + 1;
-    D_1F8001E8 = D_1F8001E8 + 1;
-    (void)D_1F8001E8;
+    tick = sp_VSyncTick + 1;
+    sp_VSyncCount = sp_VSyncCount + 1;
+    (void)sp_VSyncCount;
     D_1F8001FA = cur1 & ~old1;
     D_8009E4B6 = cur2 & ~old2;
-    D_1F8001F6 = tick;
+    sp_VSyncTick = tick;
 #else
     u16 tick;
 
-    D_1F8001E8 = D_1F8001E8 + 1;
-    tick = D_1F8001F6;
+    sp_VSyncCount = sp_VSyncCount + 1;
+    tick = sp_VSyncTick;
     /* Keep the original discarded scratchpad read. */
-    (void)D_1F8001E8;
-    D_1F8001F6 = tick + 1;
+    (void)sp_VSyncCount;
+    sp_VSyncTick = tick + 1;
 #endif
 }
 
@@ -551,34 +551,34 @@ void Pool_InitHeads(void)
 {
     void **pool = D_800A5858;
 
-    D_1F800218 = (void **)D_800B0528;
+    sp_ObjList1 = (void **)D_800B0528;
     D_1F80025C = (void **)D_800B0528;
-    D_1F80021C = (void **)g_ActorPool;
-    D_1F800260 = (void **)g_ActorPool;
-    D_1F800220 = D_800B0680;
+    sp_ObjList2 = (void **)g_ActorPool;
+    sp_VisList = (void **)g_ActorPool;
+    sp_ObjList3 = D_800B0680;
     D_1F800264 = D_800B0680;
-    D_1F800224 = D_800B0470;
+    sp_ObjList4 = D_800B0470;
     D_1F800268 = D_800B0470;
-    D_1F800230 = (void **)D_800B3184;
+    sp_ObjList7 = (void **)D_800B3184;
     D_1F800274 = (void **)D_800B3184;
-    D_1F800228 = D_800B04F0;
+    sp_ObjList5 = D_800B04F0;
     D_1F80026C = D_800B04F0;
     D_1F80024E = 0;
-    D_1F800244 = 0;
-    D_1F800250 = 0;
-    D_1F800246 = 0;
+    sp_ObjList1Count = 0;
+    sp_VisListCount = 0;
+    sp_ObjList2Count = 0;
     D_1F800252 = 0;
-    D_1F80024A = 0;
+    sp_ObjList3Count = 0;
     D_1F800254 = 0;
-    D_1F80024C = 0;
+    sp_ObjList4Count = 0;
     D_1F800258 = 0;
-    D_1F800242 = 0;
+    sp_ObjList7Count = 0;
     D_1F800256 = 0;
-    D_1F800248 = 0;
-    D_1F80022C = pool;
+    sp_ObjList5Count = 0;
+    sp_ObjList6 = pool;
     D_1F800270 = pool;
     D_1F80025A = 0;
-    D_1F800240 = 0;
+    sp_ObjList6Count = 0;
 }
 
 #ifndef VERSION_JP
@@ -588,19 +588,19 @@ extern unsigned char D_1F8003CE;
 void Camera_Reset(void)
 {
     Gte_CopyBaseCameraMatrix(&sp_ViewCam.mat);
-    D_1F8000EA = -0x220;
-    D_1F8000EE = 0xA0;
+    sp_CamDistZ = -0x220;
+    sp_CamPosX = 0xA0;
 #ifdef VERSION_EU
-    D_1F8000F2 = -0x80;
+    sp_CamPosY = -0x80;
 #else
-    D_1F8000F2 = -0x78;
+    sp_CamPosY = -0x78;
 #endif
     sp_RandSeed = 0x45;
-    D_1F8000E2 = 0;
-    D_1F8000E6 = 0;
-    D_1F8000F6 = 0;
+    sp_CamRotX = 0;
+    sp_CamRotY = 0;
+    sp_CamPosZ = 0;
     D_1F8003CE = 0;
-    D_1F8001C8 = 0;
+    sp_FadeTarget = 0;
     D_1F8003D1 = 0;
     D_1F8003D2 = 0xFF;
     D_1F8003D3 = 0xFF;
@@ -699,7 +699,7 @@ void Game_InitStateDefaults(void) {
             D_8009C60E = 0x8000;
         }
     }
-    D_1F8001C8 = 0;
+    sp_FadeTarget = 0;
     sp_RandSeed = 0x45;
 #else
     /* Reuse the seed and sentinel registers for the two defaults loaded next.
@@ -746,7 +746,7 @@ void Game_InitStateDefaults(void) {
     D_8009BCD9 = 4;
     D_8009BCD8 = 4;
     D_1F8003CE = 0;
-    D_1F8001C8 = 0;
+    sp_FadeTarget = 0;
     D_1F8003D1 = 0;
     D_8009EBA0 = 0;
     g_Area = 0;
@@ -812,7 +812,7 @@ void Game_ResetWorkState(void) {
     u32 value;
 
     memset(D_8009BC98, 0, 0x2C);
-    D_1F8001C6 = 0;
+    sp_FadeLevel = 0;
 #ifndef VERSION_JP
     g_GameState.unk3D = 1;
     D_1F8003D0 = 0;
@@ -851,9 +851,9 @@ void ObjPool10_Init(void)
     for (i = 0; i < 10; i++)
         memset(D_800A55C8[i], 0, 0x3C);
     p = D_800A55C8[9];
-    D_1F800210 = D_800B0518;
+    sp_ObjPool10Free = D_800B0518;
     for (i = 0; i < 10; i++) {
-        *--D_1F800210 = p;
+        *--sp_ObjPool10Free = p;
         p -= 0x3C;
     }
     D_1F80023E = 10;
@@ -867,17 +867,17 @@ void PoolEC_Init(void)
     for (i = 0; i < 4; i++)
         memset(g_PoolEC[i], 0, 0xEC);
     p = g_PoolEC[3];
-    D_1F800204 = (void **)D_800A38B8;
+    sp_PoolECFree = (void **)D_800A38B8;
     for (i = 0; i < 4; i++) {
         p[0x1C] = 1;
-        *--D_1F800204 = p;
+        *--sp_PoolECFree = p;
         p -= 0xEC;
     }
     D_1F800236 = 4;
-    D_1F800218 = (void **)D_800B0528;
+    sp_ObjList1 = (void **)D_800B0528;
     D_1F80025C = (void **)D_800B0528;
     D_1F80024E = 0;
-    D_1F800244 = 0;
+    sp_ObjList1Count = 0;
 }
 
 /* Init pool 0x1F800208: 200 objects of 0xD4 bytes at g_ActorPool (main actor pool). */
@@ -888,32 +888,32 @@ void ActorPool_Init(void)
     for (i = 0; i < 200; i++)
         memset(g_ActorPool[i], 0, 0xD4);
     p = g_ActorPool[199];
-    D_1F800208 = (void **)g_Pool6C;
+    sp_Pool6CFree = (void **)g_Pool6C;
     for (i = 0; i < 200; i++) {
         p[0x1C] = 0;
-        *--D_1F800208 = p;
+        *--sp_Pool6CFree = p;
         p -= 0xD4;
     }
     D_1F800238 = 200;
 }
 
-/* Reset the object list heads D_1F80021C and D_1F800260 to g_ActorPool and clear the counters D_1F800250 and D_1F800246. */
+/* Reset the object list heads sp_ObjList2 and sp_VisList to g_ActorPool and clear the counters sp_VisListCount and sp_ObjList2Count. */
 void ObjList2_Reset(void)
 {
-    D_1F80021C = (void **)g_ActorPool;
-    D_1F800260 = (void **)g_ActorPool;
-    D_1F800250 = 0;
-    D_1F800246 = 0;
+    sp_ObjList2 = (void **)g_ActorPool;
+    sp_VisList = (void **)g_ActorPool;
+    sp_VisListCount = 0;
+    sp_ObjList2Count = 0;
 }
 
 /* Init pool 0x1F800220 and mark the 8 D_800A3348 entries (0x8C bytes each) unused. */
 void Pool8C_Init(void)
 {
     int i;
-    D_1F800220 = D_800B0680;
+    sp_ObjList3 = D_800B0680;
     D_1F800264 = D_800B0680;
     D_1F800252 = 0;
-    D_1F80024A = 0;
+    sp_ObjList3Count = 0;
     for (i = 7; i >= 0; i--)
         D_800A3348[i].unk0 = -1;
     ImageSlots_Init();
@@ -922,10 +922,10 @@ void Pool8C_Init(void)
 /* Init free-list stack 0x1F800224 (D_800B0470). */
 void PoolStack470_Init(void)
 {
-    D_1F800224 = D_800B0470;
+    sp_ObjList4 = D_800B0470;
     D_1F800268 = D_800B0470;
     D_1F800254 = 0;
-    D_1F80024C = 0;
+    sp_ObjList4Count = 0;
 }
 
 extern u8 D_800B0B88[45][0xD4];
@@ -939,27 +939,27 @@ void PoolD4b_Init(void)
     for (i = 0; i < 45; i++)
         memset(D_800B0B88[i], 0, 0xD4);
     p = D_800B0B88[44];
-    D_1F80020C = (void **)D_800A55C4;
+    sp_PoolD4bFree = (void **)D_800A55C4;
     for (i = 0; i < 45; i++) {
         p[0x1C] = 8;
-        *--D_1F80020C = p;
+        *--sp_PoolD4bFree = p;
         p -= 0xD4;
     }
     D_1F80023A = 45;
-    D_1F800230 = (void **)D_800B3184;
+    sp_ObjList7 = (void **)D_800B3184;
     D_1F800274 = (void **)D_800B3184;
     D_1F800258 = 0;
-    D_1F800242 = 0;
+    sp_ObjList7Count = 0;
     Gfx_BuildSpriteUVTable();
 }
 
 /* Init free-list stack 0x1F800228 (D_800B04F0). */
 void PoolStack4F0_Init(void)
 {
-    D_1F800228 = D_800B04F0;
+    sp_ObjList5 = D_800B04F0;
     D_1F80026C = D_800B04F0;
     D_1F800256 = 0;
-    D_1F800248 = 0;
+    sp_ObjList5Count = 0;
 }
 
 /* Clear D_800A38B8 (0x84 bytes). */
@@ -993,10 +993,10 @@ void ObjPool10_ResetWithLists(void) {
     }
 
     D_1F80023C = 10;
-    D_1F80022C = D_800A5858;
+    sp_ObjList6 = D_800A5858;
     D_1F800270 = D_800A5858;
     D_1F80025A = 0;
-    D_1F800240 = 0;
+    sp_ObjList6Count = 0;
 }
 
 /* Clear D_800B0770 (0x68 bytes). */
@@ -1012,12 +1012,12 @@ void *PoolEC_Alloc(void)
     void **sp;
     u8 *o;
     if (n > 0) {
-        sp = D_1F800204;
+        sp = sp_PoolECFree;
         D_1F800236 = n - 1;
-        D_1F800204 = sp + 1;
+        sp_PoolECFree = sp + 1;
         o = *sp;
 
-        if (!(D_1F8001C8 & 1)) {
+        if (!(sp_FadeTarget & 1)) {
             *(u8 **)(o + 0x40) = o + 0x10;
             *(u8 **)(o + 0x44) = o + 0x18;
         } else {
@@ -1036,12 +1036,12 @@ void *PoolEC_Alloc(void)
         void **sp;                                          \
         u8 *o;                                              \
         if (n > 0) {                                        \
-            sp = D_1F800208;                                \
+            sp = sp_Pool6CFree;                                \
             D_1F800238 = n - 1;                             \
-            D_1F800208 = sp + 1;                            \
+            sp_Pool6CFree = sp + 1;                            \
             o = *sp;                                        \
             o[0x1C] = type;                                 \
-            if (!(D_1F8001C8 & 1)) {                        \
+            if (!(sp_FadeTarget & 1)) {                        \
                 *(u8 **)(o + 0x40) = o + 0x10;              \
                 *(u8 **)(o + 0x44) = o + 0x18;              \
             } else {                                        \
@@ -1090,12 +1090,12 @@ u8 *PoolD4b_Alloc(void)
     void **sp;
     u8 *o;
     if (n > 0) {
-        sp = D_1F80020C;
+        sp = sp_PoolD4bFree;
         D_1F80023A = n - 1;
-        D_1F80020C = sp + 1;
+        sp_PoolD4bFree = sp + 1;
         o = *sp;
 
-        if (!(D_1F8001C8 & 1)) {
+        if (!(sp_FadeTarget & 1)) {
             *(u8 **)(o + 0x40) = o + 0x10;
             *(u8 **)(o + 0x44) = o + 0x18;
         } else {
@@ -1119,7 +1119,7 @@ u8 *Pool214_Alloc(void)
         D_1F800214 = sp + 1;
         o = *sp;
 
-        if (!(D_1F8001C8 & 1)) {
+        if (!(sp_FadeTarget & 1)) {
             *(u8 **)(o + 0x40) = o + 0x10;
             *(u8 **)(o + 0x44) = o + 0x18;
         } else {
@@ -1137,9 +1137,9 @@ void *ObjPool10_Alloc(void)
     short n = D_1F80023E;
     void **sp;
     if (n > 0) {
-        sp = D_1F800210;
+        sp = sp_ObjPool10Free;
         D_1F80023E = n - 1;
-        D_1F800210 = sp + 1;
+        sp_ObjPool10Free = sp + 1;
         return *sp;
     }
     return 0;
@@ -1154,7 +1154,7 @@ void PoolEC_Free(PoolObj *p)
     p->unkC = 0;
     p->unk1C &= 0x7F;
     D_1F800236++;
-    *--D_1F800204 = p;
+    *--sp_PoolECFree = p;
 }
 
 /* Clear the actor and return it to the free stack. */
@@ -1174,9 +1174,9 @@ void Actor_FreeEnemy(Obj *obj) {
     p->unk9E = 0;
     p->unk9F = 0;
     count = D_1F800238;
-    stack = D_1F800208;
+    stack = sp_Pool6CFree;
     D_1F800238 = count + 1;
-    D_1F800208 = stack - 1;
+    sp_Pool6CFree = stack - 1;
     stack[-1] = obj;
 }
 
@@ -1197,9 +1197,9 @@ void Actor_FreeEffect(void *obj) {
     p->unk9E = 0;
     p->unk9F = 0;
     count = D_1F800238;
-    stack = D_1F800208;
+    stack = sp_Pool6CFree;
     D_1F800238 = count + 1;
-    D_1F800208 = stack - 1;
+    sp_Pool6CFree = stack - 1;
     stack[-1] = obj;
 }
 
@@ -1220,9 +1220,9 @@ void Actor_FreeProp(Obj *obj) {
     p->unk9E = 0;
     p->unk9F = 0;
     count = D_1F800238;
-    stack = D_1F800208;
+    stack = sp_Pool6CFree;
     D_1F800238 = count + 1;
-    D_1F800208 = stack - 1;
+    sp_Pool6CFree = stack - 1;
     stack[-1] = obj;
 }
 
@@ -1237,7 +1237,7 @@ void PoolD4b_Free(PoolObj *p)
     p->unk9D = 0;
     p->unk1C &= 0x7F;
     D_1F80023A++;
-    *--D_1F80020C = p;
+    *--sp_PoolD4bFree = p;
 }
 
 /* Clear the actor and return it to the free stack. */
@@ -1257,9 +1257,9 @@ void Actor_FreeItem(void *obj) {
     p->unk9E = 0;
     p->unk9F = 0;
     count = D_1F800238;
-    stack = D_1F800208;
+    stack = sp_Pool6CFree;
     D_1F800238 = count + 1;
-    D_1F800208 = stack - 1;
+    sp_Pool6CFree = stack - 1;
     stack[-1] = obj;
 }
 
@@ -1282,7 +1282,7 @@ void ObjPool10_Free(s32 *p)
     p[0] = 0;
     p[1] = 0;
     D_1F80023E++;
-    *--D_1F800210 = p;
+    *--sp_ObjPool10Free = p;
 }
 
 /* Return an object to the free stack selected by its pool type. */
@@ -1295,7 +1295,7 @@ void Obj_FreeByPoolType(PoolObj *obj) {
         obj->unkC = 0;
         obj->unk1C &= 0x7F;
         D_1F800236++;
-        *--D_1F800204 = obj;
+        *--sp_PoolECFree = obj;
         break;
     case 2:
         {
@@ -1314,9 +1314,9 @@ void Obj_FreeByPoolType(PoolObj *obj) {
             p->unk9E = 0;
             p->unk9F = 0;
             count = D_1F800238;
-            stack = D_1F800208;
+            stack = sp_Pool6CFree;
             D_1F800238 = count + 1;
-            D_1F800208 = stack - 1;
+            sp_Pool6CFree = stack - 1;
             stack[-1] = obj;
         }
         break;
@@ -1337,9 +1337,9 @@ void Obj_FreeByPoolType(PoolObj *obj) {
             p->unk9E = 0;
             p->unk9F = 0;
             count = D_1F800238;
-            stack = D_1F800208;
+            stack = sp_Pool6CFree;
             D_1F800238 = count + 1;
-            D_1F800208 = stack - 1;
+            sp_Pool6CFree = stack - 1;
             stack[-1] = obj;
         }
         break;
@@ -1360,9 +1360,9 @@ void Obj_FreeByPoolType(PoolObj *obj) {
             p->unk9E = 0;
             p->unk9F = 0;
             count = D_1F800238;
-            stack = D_1F800208;
+            stack = sp_Pool6CFree;
             D_1F800238 = count + 1;
-            D_1F800208 = stack - 1;
+            sp_Pool6CFree = stack - 1;
             stack[-1] = obj;
         }
         break;
@@ -1383,9 +1383,9 @@ void Obj_FreeByPoolType(PoolObj *obj) {
             p->unk9E = 0;
             p->unk9F = 0;
             count = D_1F800238;
-            stack = D_1F800208;
+            stack = sp_Pool6CFree;
             D_1F800238 = count + 1;
-            D_1F800208 = stack - 1;
+            sp_Pool6CFree = stack - 1;
             stack[-1] = obj;
         }
         break;
@@ -1407,7 +1407,7 @@ void Obj_FreeByPoolType(PoolObj *obj) {
         obj->unk9D = 0;
         obj->unk1C &= 0x7F;
         D_1F80023A++;
-        *--D_1F80020C = obj;
+        *--sp_PoolD4bFree = obj;
         break;
     }
 }
@@ -1415,52 +1415,52 @@ void Obj_FreeByPoolType(PoolObj *obj) {
 /* Push p onto free stack 0x1F800218. */
 void ObjList1_Push(void *p)
 {
-    *--D_1F800218 = p;
-    D_1F800244++;
+    *--sp_ObjList1 = p;
+    sp_ObjList1Count++;
 }
 
 /* Push p onto free stack 0x1F80021C. */
 void ObjList2_Push(void *p)
 {
-    *--D_1F80021C = p;
-    D_1F800246++;
+    *--sp_ObjList2 = p;
+    sp_ObjList2Count++;
 }
 
 /* Push p onto free stack 0x1F800220 (capacity 0x56). */
 void ObjList3_Push(void *p)
 {
-    if (D_1F80024A < 0x56) {
-        *--D_1F800220 = p;
-        D_1F80024A++;
+    if (sp_ObjList3Count < 0x56) {
+        *--sp_ObjList3 = p;
+        sp_ObjList3Count++;
     }
 }
 
 /* Push p onto free stack 0x1F800224. */
 void ObjList4_Push(void *p)
 {
-    *--D_1F800224 = p;
-    D_1F80024C++;
+    *--sp_ObjList4 = p;
+    sp_ObjList4Count++;
 }
 
 /* Push p onto free stack 0x1F800230. */
 void ObjList7_Push(void *p)
 {
-    *--D_1F800230 = p;
-    D_1F800242++;
+    *--sp_ObjList7 = p;
+    sp_ObjList7Count++;
 }
 
 /* Push p onto free stack 0x1F800228. */
 void ObjList5_Push(void *p)
 {
-    *--D_1F800228 = p;
-    D_1F800248++;
+    *--sp_ObjList5 = p;
+    sp_ObjList5Count++;
 }
 
 /* Push p onto free stack 0x1F80022C. */
 void ObjList6_Push(void *p)
 {
-    *--D_1F80022C = p;
-    D_1F800240++;
+    *--sp_ObjList6 = p;
+    sp_ObjList6Count++;
 }
 
 /* Initialize 60 slots and clear the four group entries. */
@@ -1651,8 +1651,8 @@ void Startup_TaskLoop(void) {
     D_8009E3ED = 0;
     D_8009E3EE = 0;
     D_8009E3EF = 0;
-    D_1F8001D1 = 0;
-    D_1F8001D0 = 0;
+    sp_ResetFlag = 0;
+    sp_PauseFlag = 0;
     D_8009E744 = 0;
     D_8009C9E4 = 1;
     D_8009E450 = 0;
@@ -1668,7 +1668,7 @@ void Startup_TaskLoop(void) {
     for (;;) {
         switch (STARTUP_STATE(sp_CurThread)) {
         case 0:
-            D_1F8001CE = 0;
+            sp_LoadReady = 0;
 #ifdef VERSION_JP
             func_8002073C(0);
 #else
@@ -1682,7 +1682,7 @@ void Startup_TaskLoop(void) {
             STARTUP_STATE(sp_CurThread)++;
             break;
         case 1:
-            if (D_1F8001CE) {
+            if (sp_LoadReady) {
                 Movie_SeekAndStartCd(21);
                 STARTUP_STATE(sp_CurThread) = 4;
             }
@@ -1694,7 +1694,7 @@ void Startup_TaskLoop(void) {
             break;
         case 3:
             task = sp_CurThread;
-            sp_NextPrim = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
+            sp_NextPrim = (u8 *)((u32)(D_800B3188 + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
             if (--STARTUP_TIMER(task) == -1) {
                 STARTUP_STATE(task)++;
             }
@@ -1710,12 +1710,12 @@ void Startup_TaskLoop(void) {
 #ifndef VERSION_JP
         case 9:
             SetDispMask(0);
-            D_1F8001CE = 0;
+            sp_LoadReady = 0;
             Loader_QueueEntry(94, 1);
             STARTUP_STATE(sp_CurThread) = 10;
             break;
         case 10:
-            if (D_1F8001CE) {
+            if (sp_LoadReady) {
                 SetDispMask(0);
 #ifdef VERSION_EU
                 Gfx_InitHiResRegion(0, 0, 0, 0);
@@ -1730,7 +1730,7 @@ void Startup_TaskLoop(void) {
             break;
         case 11:
             task = sp_CurThread;
-            sp_NextPrim = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
+            sp_NextPrim = (u8 *)((u32)(D_800B3188 + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
             switch (task->mode) {
             case 0:
                 STARTUP_BRIGHTNESS(task) = 1;
@@ -1754,8 +1754,8 @@ void Startup_TaskLoop(void) {
                 if (--STARTUP_BRIGHTNESS(task) == 0) {
                     SetDispMask(0);
                     Gfx_InitEnvs(0, 0, 0);
-                    D_1F8001D1 = 0;
-                    D_1F8001F6 = 0;
+                    sp_ResetFlag = 0;
+                    sp_VSyncTick = 0;
                     STARTUP_STATE(sp_CurThread) = 0;
                     sp_CurThread->mode = 0;
                 }

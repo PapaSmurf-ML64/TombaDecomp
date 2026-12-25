@@ -44,7 +44,7 @@ void x14_RollBackForthAdjustingSpeed(Obj *obj) {
         } else if (obj->xRef->h.i < D_800A38E6 + 160) {
             obj->y.h.i += 4;
             if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + obj->boxHalfH)) {
-                obj->moveSpeed = D_1F80027E;
+                obj->moveSpeed = sp_GroundSlope;
             } else {
                 obj->moveSpeed = 0;
             }
@@ -93,7 +93,7 @@ void x14_RollBackForthAdjustingSpeed(Obj *obj) {
         } else if (obj->xRef->h.i > D_800A38E4 - 160) {
             obj->y.h.i += 4;
             if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + obj->boxHalfH)) {
-                obj->moveSpeed = D_1F80027E;
+                obj->moveSpeed = sp_GroundSlope;
             } else {
                 obj->moveSpeed = 0;
             }
@@ -126,7 +126,7 @@ void x14_RollBackForthAdjustingSpeed(Obj *obj) {
     }
 }
 
-extern u32 D_1F8002DC[];
+extern u32 sp_ExtraSpriteModels[];
 extern void *D_80129374[][3];
 
 void RotMatrix(void *, void *);
@@ -157,7 +157,7 @@ void x14_InitUpdateSpriteRollingModel(Obj *obj) {
             obj->tpage = 1;
             obj->variant = 0;
             obj->renderFlags = 0;
-            obj->model = D_1F8002DC[0];
+            obj->model = sp_ExtraSpriteModels[0];
             *(s16 *)&obj->actionId = 0;
             obj->anim = D_80129374[obj->subtype][0];
             Anim_ReloadCountdown(obj);
@@ -273,7 +273,7 @@ s32 x14_SpawnBossPigBag(Obj *obj) {
         child->type = OBJ_ENEMY_BOSS_PIG_BAG;
         child->subtype = 0;
         child->variant = 0;
-        child->x.w = (u32)(D_1F800176 + 160) << 16;
+        child->x.w = (u32)(sp_ViewLeft + 160) << 16;
         child->y.w = (u32)(D_1F80017A[0] - 240) << 16;
         z = (u32)obj->z.h.i << 16;
         child->z.w = z;
@@ -315,8 +315,8 @@ void x14_ChooseSpawnPtSpawnPair(Obj *obj) {
     /* A label keeps GCC from hoisting the scratchpad reads out of the loop. */
 scan:
     {
-        found = (u16)(point->x - D_1F8000EE + 158) < 317 &&
-                (u16)(point->y - D_1F8000F2 + 70) < 171;
+        found = (u16)(point->x - sp_CamPosX + 158) < 317 &&
+                (u16)(point->y - sp_CamPosY + 70) < 171;
         point++;
         count += found;
         o->slopeAngle |= found << idx;

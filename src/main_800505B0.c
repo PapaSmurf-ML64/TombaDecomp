@@ -49,11 +49,11 @@ void func_800EAA5C(void *);
 void func_800EA094(void *);
 extern s16 D_800B0778;
 void Hud_Draw(u8 *);
-extern s16 D_1F800256, D_1F800248;
-extern void **D_1F800228, **D_1F80026C, **D_1F800224, **D_1F800230, **D_1F800274;
-extern s16 D_1F80024C, D_1F800258, D_1F800242;
-extern s16 D_1F800246;
-extern void **D_1F80021C;
+extern s16 D_1F800256, sp_ObjList5Count;
+extern void **sp_ObjList5, **D_1F80026C, **sp_ObjList4, **sp_ObjList7, **D_1F800274;
+extern s16 sp_ObjList4Count, D_1F800258, sp_ObjList7Count;
+extern s16 sp_ObjList2Count;
+extern void **sp_ObjList2;
 void func_801262AC(void *, void *);
 typedef struct {
     u8 unk0[3];
@@ -1251,7 +1251,7 @@ s32 Contact_ClassifyShallowXOrY(u8 *first, u8 *second) {
     if (test > a->boxH + b->boxH) {
         return -1;
     }
-    D_1F80019E = 0;
+    sp_ScanCount = 0;
     x = dx;
     if (dx < 0) {
         dx = -dx;
@@ -1267,7 +1267,7 @@ s32 Contact_ClassifyShallowXOrY(u8 *first, u8 *second) {
     return 2;
 }
 
-/* Bounding-box overlap test between two objects (Y within +-45 via 0x44->+2, X via 0x40->+2 and half-widths 0x6C/0x6E, Z via 0x16 and 0x70/0x72). On overlap clears D_1F80019E and returns 1 if a is right of b (else 0); -1 if no overlap. */
+/* Bounding-box overlap test between two objects (Y within +-45 via 0x44->+2, X via 0x40->+2 and half-widths 0x6C/0x6E, Z via 0x16 and 0x70/0x72). On overlap clears sp_ScanCount and returns 1 if a is right of b (else 0); -1 if no overlap. */
 s32 Contact_TestBoxOverlapB(u8 *a, u8 *b) {
     s32 dx;
     if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B) {
@@ -1278,7 +1278,7 @@ s32 Contact_TestBoxOverlapB(u8 *a, u8 *b) {
         return -1;
     }
     if ((u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) <= S16(a, 0x72) + S16(b, 0x72)) {
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
         return (s16)dx >= 0;
     }
     return -1;
@@ -1386,7 +1386,7 @@ void Contact_ApplyShiftedResponse(u8 *a, u8 *b) {
             Sound_PlayGetChannel((b[0x1C] & 0x7F) == 4 ? 6 : 7);
         }
     }
-    D_1F80019E = 0;
+    sp_ScanCount = 0;
 }
 
 /* Set the target facing and contact byte after a successful side hit. */
@@ -1404,7 +1404,7 @@ void Contact_ApplySideHitFacing(u8 *a, u8 *b) {
             (u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
             side = -1;
         } else {
-            D_1F80019E = 0;
+            sp_ScanCount = 0;
             if ((s16)dx < 0) {
                 side = 0;
             } else {
@@ -1492,7 +1492,7 @@ void Contact_ApplyReactionAndPlace(Obj *a, Obj *b) {
             effect->parent = a;
             effect->child = b;
             b->active = 5;
-            b->xRef->h.i = a->xRef->h.i + ((D_1F80019E & 3) << 2);
+            b->xRef->h.i = a->xRef->h.i + ((sp_ScanCount & 3) << 2);
             b->y.h.i = a->y.h.i;
             b->xRef2->h.i = a->xRef2->h.i;
             placed = 1;
@@ -1500,7 +1500,7 @@ void Contact_ApplyReactionAndPlace(Obj *a, Obj *b) {
             placed = 0;
         }
         if (placed) {
-            D_1F80019E = 0;
+            sp_ScanCount = 0;
             return;
         }
     }
@@ -1512,7 +1512,7 @@ void Contact_ApplyReactionAndPlace(Obj *a, Obj *b) {
     } else {
         b->dirFlags = 2;
     }
-    D_1F80019E = 0;
+    sp_ScanCount = 0;
 }
 
 void func_8011EDBC(u8 *, u8 *);
@@ -1564,7 +1564,7 @@ void Contact_SelectTargetState(u8 *a, u8 *b) {
             b[6] = 0;
             break;
         }
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
@@ -1581,7 +1581,7 @@ void Contact_ApplyOnSideOverlap(u8 *a, u8 *b) {
             (u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
             side = -1;
         } else {
-            D_1F80019E = 0;
+            sp_ScanCount = 0;
             if ((s16)dx < 0) {
                 side = 0;
             } else {
@@ -1704,7 +1704,7 @@ void Contact_ApplyBoxAndStop(u8 *a, u8 *b) {
             Effect_Spawn(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
             Sound_PlayGetChannel((b[0x1C] & 0x7F) == 4 ? 6 : 7);
         }
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
@@ -1746,7 +1746,7 @@ void Contact_PropagateSideHitGroup(u8 *a, u8 *b) {
             (u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
             side = -1;
         } else {
-            D_1F80019E = 0;
+            sp_ScanCount = 0;
             if ((s16)dx < 0) {
                 side = 0;
             } else {
@@ -1846,7 +1846,7 @@ void Contact_ForwardToStageB(Obj *a, Obj *b) {
     }
 }
 
-/* Collision handler: like Contact_GrabOnClassify3 using Contact_ResolveHorizOrTop; also clears D_1F80019E on any hit. */
+/* Collision handler: like Contact_GrabOnClassify3 using Contact_ResolveHorizOrTop; also clears sp_ScanCount on any hit. */
 void Contact_GrabAndClearHitFlag(u8 *a0, u8 *a1) {
     s16 r = Contact_ResolveHorizOrTop(a0, a1);
     if (r != 0) {
@@ -1859,7 +1859,7 @@ void Contact_GrabAndClearHitFlag(u8 *a0, u8 *a1) {
             *(u8 **)OBJ_PAD_E4((Obj *)a0) = a1;
             a0[0xAC] = 2;
         }
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
@@ -1890,7 +1890,7 @@ void Contact_AdvanceTargetOnOverlap(u8 *a, u8 *b) {
             *(u8 **)OBJ_PAD_E4((Obj *)a) = b;
             a[0xAC] = 2;
             Effect_Spawn(2, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
-            D_1F80019E = 0;
+            sp_ScanCount = 0;
         }
     }
 }
@@ -1928,7 +1928,7 @@ void Contact_HandleSubtype50OrBox(u8 *a, u8 *b) {
                     a[0xAC] = 2;
                     Effect_Spawn(2, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
                 }
-                D_1F80019E = 0;
+                sp_ScanCount = 0;
             } else if (S16(PTR(a, 0x40), 2) > S16(PTR(b, 0x40), 2)) {
                 a[0xBE] = 8;
                 S16(a, 0xB0) = 2;
@@ -2094,13 +2094,13 @@ void Contact_DispatchByVariant(u8 *a0, u8 *a1) {
 
 /* Scan active source objects against targets selected by the source kind. */
 void Contact_ScanSources(void) {
-    s16 count = D_1F800244;
-    Obj **outer = (Obj **)D_1F800218;
+    s16 count = sp_ObjList1Count;
+    Obj **outer = (Obj **)sp_ObjList1;
     Obj **inner;
     Obj *a, *b;
     s32 mode;
 
-    if (!D_1F800248) {
+    if (!sp_ObjList5Count) {
         return;
     }
     while (count) {
@@ -2109,12 +2109,12 @@ void Contact_ScanSources(void) {
         if (!(a->active & 1) || !a->unkA5) {
             continue;
         }
-        inner = (Obj **)D_1F800228;
+        inner = (Obj **)sp_ObjList5;
         mode = a->type >= 5 && a->type <= 7;
-        D_1F80019E = D_1F800248;
-        while (D_1F80019E) {
+        sp_ScanCount = sp_ObjList5Count;
+        while (sp_ScanCount) {
             b = *inner++;
-            D_1F80019E--;
+            sp_ScanCount--;
             switch (mode) {
             case 0:
                 if ((b->active & 1) && (b->subtype == 0 || b->subtype == 2)) {
@@ -2152,12 +2152,12 @@ void func_8012533C(Obj *, Obj *);
 
 /* Dispatch active target contacts by type for each enabled source. */
 void Contact_DispatchActiveTargets(void) {
-    s16 count = D_1F800244;
-    Obj **outer = (Obj **)D_1F800218;
+    s16 count = sp_ObjList1Count;
+    Obj **outer = (Obj **)sp_ObjList1;
     Obj **inner;
     Obj *a, *b;
 
-    if (!D_1F800246) {
+    if (!sp_ObjList2Count) {
         return;
     }
     while (count) {
@@ -2166,11 +2166,11 @@ void Contact_DispatchActiveTargets(void) {
         if (!(a->active & 1) || !a->unkA5) {
             continue;
         }
-        inner = (Obj **)D_1F80021C;
-        D_1F80019E = D_1F800246;
-        while (D_1F80019E) {
+        inner = (Obj **)sp_ObjList2;
+        sp_ScanCount = sp_ObjList2Count;
+        while (sp_ScanCount) {
             b = *inner++;
-            D_1F80019E--;
+            sp_ScanCount--;
             if (!(b->active & 1)) {
                 continue;
             }
@@ -2200,7 +2200,7 @@ void Contact_DispatchActiveTargets(void) {
                             (u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
                             side = -1;
                         } else {
-                            D_1F80019E = 0;
+                            sp_ScanCount = 0;
                             if ((s16)dx < 0) {
                                 side = 0;
                             } else {
@@ -2277,7 +2277,7 @@ void Contact_DispatchActiveTargets(void) {
                             (u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
                             side = -1;
                         } else {
-                            D_1F80019E = 0;
+                            sp_ScanCount = 0;
                             if ((s16)dx < 0) {
                                 side = 0;
                             } else {
@@ -2374,7 +2374,7 @@ void Contact_DispatchActiveTargets(void) {
                             (u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
                             side = -1;
                         } else {
-                            D_1F80019E = 0;
+                            sp_ScanCount = 0;
                             if ((s16)dx < 0) {
                                 side = 0;
                             } else {
@@ -2504,12 +2504,12 @@ void func_801252F4(u8 *, u8 *);
 
 /* Dispatch contact pairs against the active targets in the second queue. */
 void Contact_DispatchQueue2Pairs(void) {
-    s16 count = D_1F800244;
-    Obj **outer = (Obj **)D_1F800218;
+    s16 count = sp_ObjList1Count;
+    Obj **outer = (Obj **)sp_ObjList1;
     Obj **inner;
     Obj *a, *b;
 
-    if (!D_1F80024C) {
+    if (!sp_ObjList4Count) {
         return;
     }
     while (count) {
@@ -2518,11 +2518,11 @@ void Contact_DispatchQueue2Pairs(void) {
         if (!(a->active & 1) || !a->unkA5) {
             continue;
         }
-        inner = (Obj **)D_1F800224;
-        D_1F80019E = D_1F80024C;
-        while (D_1F80019E) {
+        inner = (Obj **)sp_ObjList4;
+        sp_ScanCount = sp_ObjList4Count;
+        while (sp_ScanCount) {
             b = *inner++;
-            D_1F80019E--;
+            sp_ScanCount--;
             if (!(b->active & 1)) {
                 continue;
             }
@@ -2568,7 +2568,7 @@ void Contact_DispatchQueue2Pairs(void) {
                             (u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
                             side = -1;
                         } else {
-                            D_1F80019E = 0;
+                            sp_ScanCount = 0;
                             if ((s16)dx < 0) {
                                 side = 0;
                             } else {
@@ -2645,7 +2645,7 @@ void Contact_DispatchQueue2Pairs(void) {
                             (u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
                             side = -1;
                         } else {
-                            D_1F80019E = 0;
+                            sp_ScanCount = 0;
                             if ((s16)dx < 0) {
                                 side = 0;
                             } else {
@@ -2728,7 +2728,7 @@ void Contact_DispatchQueue2Pairs(void) {
                             (u16)((A16(a, 0x16) - A16(b, 0x16)) + (A16(a, 0x70) + A16(b, 0x70))) > S16(a, 0x72) + S16(b, 0x72)) {
                             side = -1;
                         } else {
-                            D_1F80019E = 0;
+                            sp_ScanCount = 0;
                             if ((s16)dx < 0) {
                                 side = 0;
                             } else {
@@ -2869,15 +2869,15 @@ void func_801245FC(Obj *, Obj *);
 void func_801246C4(Obj *, Obj *);
 void func_80125FFC(u8 *, u8 *);
 
-/* Dispatch player contacts in the target queue at D_1F800224. */
+/* Dispatch player contacts in the target queue at sp_ObjList4. */
 void Contact_DispatchPlayerQueue224(Obj *a) {
-    Obj **inner = (Obj **)D_1F800224;
+    Obj **inner = (Obj **)sp_ObjList4;
     Obj *b;
 
-    D_1F80019E = D_1F80024C;
-    while (D_1F80019E) {
+    sp_ScanCount = sp_ObjList4Count;
+    while (sp_ScanCount) {
         b = *inner++;
-        D_1F80019E--;
+        sp_ScanCount--;
         if (!(b->active & 1)) {
             continue;
         }
@@ -3144,7 +3144,7 @@ void func_80125DA8(Obj *, Obj *);
 #endif
 void func_80125EF4(Obj *, Obj *);
 
-/* Dispatch player contacts in the target queue at D_1F80021C when enabled. */
+/* Dispatch player contacts in the target queue at sp_ObjList2 when enabled. */
 void Contact_DispatchPlayerQueue21C(Obj *a) {
     Obj **inner;
     Obj *b;
@@ -3152,11 +3152,11 @@ void Contact_DispatchPlayerQueue21C(Obj *a) {
     if (!D_8009BCA2) {
         return;
     }
-    inner = (Obj **)D_1F80021C;
-    D_1F80019E = D_1F800246;
-    while (D_1F80019E) {
+    inner = (Obj **)sp_ObjList2;
+    sp_ScanCount = sp_ObjList2Count;
+    while (sp_ScanCount) {
         b = *inner++;
-        D_1F80019E--;
+        sp_ScanCount--;
         if (!(b->active & 1)) {
             continue;
         }
@@ -3197,7 +3197,7 @@ void Contact_DispatchPlayerQueue21C(Obj *a) {
                         *(Obj **)OBJ_PAD_E4(a) = b;
                         a->actionId = 2;
                     }
-                    D_1F80019E = 0;
+                    sp_ScanCount = 0;
                 }
             }
             break;
@@ -3214,7 +3214,7 @@ void Contact_DispatchPlayerQueue21C(Obj *a) {
                         *(Obj **)OBJ_PAD_E4(a) = b;
                         a->actionId = 2;
                     }
-                    D_1F80019E = 0;
+                    sp_ScanCount = 0;
                 }
             }
             break;
@@ -3390,16 +3390,16 @@ void Contact_UpdateOverlappingQueued(u8 *obj) {
 #else
     if (*(u8 *)&g_GameState == 0 && D_8009C618 != 3) {
 #endif
-        void **entry = D_1F800228;
+        void **entry = sp_ObjList5;
 
-        D_1F80019E = D_1F800248;
-        while (D_1F80019E != 0) {
+        sp_ScanCount = sp_ObjList5Count;
+        while (sp_ScanCount != 0) {
             u8 *other = *entry++;
 #ifndef VERSION_EU
             s16 hit;
 #endif
 
-            --D_1F80019E;
+            --sp_ScanCount;
             if (!(other[0] & 3)) {
                 continue;
             }
@@ -3438,11 +3438,11 @@ void Contact_TestQueue2AgainstTargets(void);
 #define CHECK_ITEM_QUEUE(obj)                                           \
     do {                                                                \
         if (*(u8 *)&g_GameState == 0 && D_8009C618 != 3) {               \
-            void **entry = D_1F800228;                                  \
-            D_1F80019E = D_1F800248;                                    \
-            while (D_1F80019E != 0) {                                   \
+            void **entry = sp_ObjList5;                                  \
+            sp_ScanCount = sp_ObjList5Count;                                    \
+            while (sp_ScanCount != 0) {                                   \
                 u8 *other = *entry++;                                   \
-                --D_1F80019E;                                           \
+                --sp_ScanCount;                                           \
                 if (!(other[0] & 3)) {                                  \
                     continue;                                           \
                 }                                                       \
@@ -3458,7 +3458,7 @@ void Contact_RunPlayerPasses(void) {
     s16 *bounds;
 
 #ifndef VERSION_JP
-    if (D_1F8001A5) {
+    if (sp_ContactFlag) {
         return;
     }
 #endif
@@ -3500,7 +3500,7 @@ void Contact_RunPlayerPasses(void) {
             if (sp_CurThread->exitRequest == 1 &&
                 player->y.h.i > D_800A38EA + 152) {
 #else
-            if (!D_1F8001A4 && sp_CurThread->exitRequest == 1 && D_8009C618 != 3 &&
+            if (!sp_ContactBlocked && sp_CurThread->exitRequest == 1 && D_8009C618 != 3 &&
 #ifdef VERSION_EU
                 player->y.h.i > D_800A38EA + 160) {
 #else
@@ -3526,7 +3526,7 @@ void Contact_RunPlayerPasses(void) {
             if (sp_CurThread->exitRequest == 1 &&
                 player->y.h.i > D_800A38EA + 152) {
 #else
-            if (!D_1F8001A4 && sp_CurThread->exitRequest == 1 && D_8009C618 != 3 &&
+            if (!sp_ContactBlocked && sp_CurThread->exitRequest == 1 && D_8009C618 != 3 &&
 #ifdef VERSION_EU
                 player->y.h.i > D_800A38EA + 160) {
 #else
@@ -3937,7 +3937,7 @@ void Contact_TransferFlagShallowSide(Obj *a, Obj *b) {
         return;
     }
     top = b->y.h.i - (b->boxHalfH + (a->boxH - a->boxHalfH));
-    D_1F80019E = 0;
+    sp_ScanCount = 0;
     a->y.h.frac = 0;
     a->hitFlag = 1;
     a->y.h.i = top;
@@ -4021,8 +4021,8 @@ void func_80120B3C(Obj *, Obj *);
 
 /* Scan queued object pairs and dispatch contact handlers by target kind. */
 void Contact_ScanPairs(void) {
-    s16 count = D_1F800246;
-    Obj **outer = (Obj **)D_1F80021C;
+    s16 count = sp_ObjList2Count;
+    Obj **outer = (Obj **)sp_ObjList2;
     Obj **inner;
     Obj *a, *b;
 
@@ -4032,34 +4032,34 @@ void Contact_ScanPairs(void) {
         if (a->active == 2 || !D_8007EE64[a->type]) {
             continue;
         }
-        inner = (Obj **)D_1F80021C;
-        D_1F80019E = D_1F800246;
-        while (D_1F80019E != 0) {
+        inner = (Obj **)sp_ObjList2;
+        sp_ScanCount = sp_ObjList2Count;
+        while (sp_ScanCount != 0) {
             b = *inner++;
-            D_1F80019E--;
+            sp_ScanCount--;
             if (b->active == 2) {
                 continue;
             }
             switch (b->type) {
             case 4:
                 if ((s16)Contact_ResolveShallowSideOrTop(a, b)) {
-                    D_1F80019E = 0;
+                    sp_ScanCount = 0;
                 }
                 break;
             case 6:
                 if ((s16)Contact_PushOutMirroredX((u8 *)a, (u8 *)b)) {
-                    D_1F80019E = 0;
+                    sp_ScanCount = 0;
                 }
                 break;
             case 7:
                 if ((s16)Contact_PlaceTopStepOutX(a, b)) {
-                    D_1F80019E = 0;
+                    sp_ScanCount = 0;
                 }
                 break;
             case 0xE:
             case 0x10:
                 if ((s16)Contact_SeparateMinAxisStateful(a, b)) {
-                    D_1F80019E = 0;
+                    sp_ScanCount = 0;
                 }
                 break;
             case 0x1C:
@@ -4088,8 +4088,8 @@ s32 Contact_TestBoxOverlapE(u8 *a, u8 *b) {
 }
 
 /* Stage 0, area 1 only: for every active kind-7 object (type nonzero, +0xC == 1, +0x69 clear) in the
- * D_1F80021C list, finds the first active kind-11 object in the D_1F800228 queue and runs the stage
- * overlay handler func_801262AC on the pair. D_1F80019E is used as the inner loop counter. */
+ * sp_ObjList2 list, finds the first active kind-11 object in the sp_ObjList5 queue and runs the stage
+ * overlay handler func_801262AC on the pair. sp_ScanCount is used as the inner loop counter. */
 void Contact_Stage0Area1Kind7(void) {
     s16 n;
     u8 **p;
@@ -4097,17 +4097,17 @@ void Contact_Stage0Area1Kind7(void) {
     u8 *o;
     u8 *e;
     if (*(s32 *)&g_Stage == 0x10000) {
-    n = D_1F800246;
-    p = (u8 **)D_1F80021C;
+    n = sp_ObjList2Count;
+    p = (u8 **)sp_ObjList2;
     while (n != 0) {
         o = *p++;
         n--;
         if ((o[0] & 3) && o[2] == 7 && o[3] != 0 && o[0xC] == 1 && o[0x69] == 0) {
-            q = (u8 **)D_1F800228;
-            D_1F80019E = D_1F800248;
-            while (D_1F80019E != 0) {
+            q = (u8 **)sp_ObjList5;
+            sp_ScanCount = sp_ObjList5Count;
+            while (sp_ScanCount != 0) {
                 e = *q;
-                D_1F80019E--;
+                sp_ScanCount--;
                 q++;
                 if ((e[0] & 3) && e[2] == 11) {
                     func_801262AC(o, e);
@@ -4139,12 +4139,12 @@ void func_8011ED98(u8 *, u8 *);
 
 /* Dispatch eligible source objects to active contact targets. */
 void Contact_DispatchEligibleSources(void) {
-    s16 count = D_1F800246;
-    Obj **outer = (Obj **)D_1F80021C;
+    s16 count = sp_ObjList2Count;
+    Obj **outer = (Obj **)sp_ObjList2;
     Obj **inner;
     Obj *a, *b;
 
-    if (!D_1F80024C) {
+    if (!sp_ObjList4Count) {
         return;
     }
     while (count) {
@@ -4153,11 +4153,11 @@ void Contact_DispatchEligibleSources(void) {
         if (a->active == 2 || !D_8007EDFC[a->type]) {
             continue;
         }
-        inner = (Obj **)D_1F800224;
-        D_1F80019E = D_1F80024C;
-        while (D_1F80019E) {
+        inner = (Obj **)sp_ObjList4;
+        sp_ScanCount = sp_ObjList4Count;
+        while (sp_ScanCount) {
             b = *inner++;
-            D_1F80019E--;
+            sp_ScanCount--;
             if (!(b->active & 1)) {
                 continue;
             }
@@ -4243,12 +4243,12 @@ void Contact_DispatchEligibleSources(void) {
 
 /* Test active objects in the second queue against the contact targets. */
 void Contact_TestQueue2AgainstTargets(void) {
-    s16 count = D_1F800248;
-    Obj **outer = (Obj **)D_1F800228;
+    s16 count = sp_ObjList5Count;
+    Obj **outer = (Obj **)sp_ObjList5;
     Obj **inner;
     Obj *a, *b;
 
-    if (!D_1F80024C) {
+    if (!sp_ObjList4Count) {
         return;
     }
     while (count) {
@@ -4257,11 +4257,11 @@ void Contact_TestQueue2AgainstTargets(void) {
         if (!(a->active & 1)) {
             continue;
         }
-        inner = (Obj **)D_1F800224;
-        D_1F80019E = D_1F80024C;
-        while (D_1F80019E) {
+        inner = (Obj **)sp_ObjList4;
+        sp_ScanCount = sp_ObjList4Count;
+        while (sp_ScanCount) {
             b = *inner++;
-            D_1F80019E--;
+            sp_ScanCount--;
             if (!(b->active & 1)) {
                 continue;
             }

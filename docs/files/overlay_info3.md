@@ -98,7 +98,7 @@ From the source comments; not yet described in the sections above.
 | `info3_PlayerInitFromMode` | Probably player setup: reset the state block at `D_8009B698`, pick variant and facing from progress flags and set the default animation. |
 | `info3_PlayerIdleAnimStep` | Pick a facing column from `unk2E & 7`, then start idle animation `0x5A` (randomly), `0x5B` or `0x5C` by `D_8009C377` and advance it. |
 | `info3_SetModeDirAnim` | Set the animation for a mode (0 to 2; others like 0) and direction, then start it. |
-| `info3_UpdateDirAnim` | Set the state-block animation id from `unk2E` (plus 0x10 while the `D_1F8003C4` button is held) and start the matching animation when it changed. |
+| `info3_UpdateDirAnim` | Set the state-block animation id from `unk2E` (plus 0x10 while the `sp_BtnConfirm` button is held) and start the matching animation when it changed. |
 | `info3_PlayerApplyEvent` | Reset movement and face the current direction, then, while `D_8009BCA8` is set, run the action for event `D_8009BCA9` (flag updates, the descent in state 4, or the timed sequence). |
 | `info3_PlayerDispatchMode` | Player mode dispatcher by `unk5`: idle animation, timed pose, timed walk, stand facing, the two scripted sequences, set `unk1`. |
 | `info3_PlayerRectTriggerCheck` | Update player facing and movement, then record the one-based index of the first rectangle in `D_800EE014` containing the player during contact. |

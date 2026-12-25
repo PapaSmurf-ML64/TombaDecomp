@@ -10,7 +10,7 @@ extern u8 D_80014C94[], D_80014C8C[];
 typedef struct {
     u16 unk0;   /* -> obj +0x1E */
     u8 pad2[2];
-    s16 unk4;   /* index into scratchpad D_1F8002C8[] (texture/model data) */
+    s16 unk4;   /* index into scratchpad sp_TexSlots[] (texture/model data) */
     u8 pad6[2];
     s32 *tbl;   /* per-variant anim data */
 } AnimSetA;
@@ -79,8 +79,8 @@ void Effect_UpdateRisingSprite(Obj *obj) {
         *(u32 *)((u8 *)obj + 0x3C) = D_1F8002D8;
         *(s32 *)((u8 *)obj + 0x30) = sp_CameraX * 0x10000;
         z = obj->xRef2;
-        *(s16 *)((u8 *)obj + 0x16) = D_1F80016E;
-        z->h.i = D_1F800172;
+        *(s16 *)((u8 *)obj + 0x16) = sp_CameraY;
+        z->h.i = sp_CameraZ;
         obj->velY = -0xC00;
         obj->timer = 1;
         obj->animSelect = 0x80;
@@ -142,11 +142,11 @@ void Effect_UpdateRisingSprite(Obj *obj) {
 #ifdef VERSION_JP
         *(s32 *)((u8 *)obj + 0x30) = sp_CameraX * 0x10000;
         {
-            s16 y = D_1F80016E;
+            s16 y = sp_CameraY;
             s16 zval;
             register Obj *a0_obj asm("a0") = obj;
             *(s16 *)((u8 *)a0_obj + 0x16) = y;
-            zval = D_1F800172;
+            zval = sp_CameraZ;
             *(s16 *)((u8 *)a0_obj + 0x82) = -0xC00;
             *(s16 *)((u8 *)a0_obj + 0x20) = 1;
             *(s16 *)((u8 *)a0_obj + 0xB4) = 0x80;
@@ -159,8 +159,8 @@ void Effect_UpdateRisingSprite(Obj *obj) {
 #else
         *(s32 *)((u8 *)obj + 0x30) = sp_CameraX * 0x10000;
         z = obj->xRef2;
-        *(s16 *)((u8 *)obj + 0x16) = D_1F80016E;
-        z->h.i = D_1F800172;
+        *(s16 *)((u8 *)obj + 0x16) = sp_CameraY;
+        z->h.i = sp_CameraZ;
         obj->velY = -0xC00;
         obj->timer = 1;
         obj->animSelect = 0x80;
@@ -258,7 +258,7 @@ void Effect_UpdateRandomBurst(Obj *obj) {
     case 0:
         switch (obj->subtype) {
         case 0:
-            if ((D_1F8001F8 + D_1F800198) & 1) {
+            if ((sp_FrameCount + sp_LoopIdx) & 1) {
                 if (--obj->timer == -1) {
                     obj->state = 3;
                 } else {
@@ -373,8 +373,8 @@ void Debug_MoveSpriteJp(Obj *obj) {
             {
                 s32 x = (*(Fix32 *volatile *)&obj->xRef)->w;
                 s32 y = *(volatile s32 *)&obj->y.w;
-                D_1F800190 = y;
-                D_1F80018C = x;
+                sp_CamTargetY = y;
+                sp_CamTargetX = x;
             }
             break;
         }
@@ -422,7 +422,7 @@ void Effect_UpdateRandomBurst(Obj *obj) {
     case 0:
         switch (obj->subtype) {
         case 0:
-            if ((D_1F8001F8 + D_1F800198) & 1) {
+            if ((sp_FrameCount + sp_LoopIdx) & 1) {
                 if (--obj->timer == -1) {
                     obj->state = 3;
                 } else {
@@ -524,7 +524,7 @@ void Effect_UpdateBurstEmitter(Obj *obj) {
     case 0:
         switch (obj->subtype) {
         case 0:
-            if ((D_1F8001F8 + D_1F800198) & 1) {
+            if ((sp_FrameCount + sp_LoopIdx) & 1) {
                 if (--obj->timer == -1) {
                     obj->state = 3;
                 } else {
@@ -635,16 +635,16 @@ void Effect_SpawnBurstEmitter(u8 var, s32 x, s32 y, s32 z) {
 void Effect_InitFromTable7D2E8(Obj *o) {
 #ifdef VERSION_JP
     o->tpage = D_8007D2E8[o->subtype].unk0;
-    o->model = D_1F8002C8[D_8007D2E8[o->subtype].unk4];
+    o->model = sp_TexSlots[D_8007D2E8[o->subtype].unk4];
     o->anim = (void *)D_8007D2E8[o->subtype].tbl[o->variant];
 #else
     if (o->subtype != 9) {
         o->tpage = D_8007D2E8[o->subtype].unk0;
-        o->model = D_1F8002C8[D_8007D2E8[o->subtype].unk4];
+        o->model = sp_TexSlots[D_8007D2E8[o->subtype].unk4];
         o->anim = (void *)D_8007D2E8[o->subtype].tbl[o->variant];
     } else {
         o->tpage = D_8007D2E8[0].unk0;
-        o->model = D_1F8002C8[D_8007D2E8[0].unk4];
+        o->model = sp_TexSlots[D_8007D2E8[0].unk4];
         o->anim = (void *)D_8007D2E8[0].tbl[0];
     }
 #endif
@@ -705,7 +705,7 @@ void Effect_FollowPlayerFade(Obj *obj) {
         /* Fall through to the first update. */
     case 1:
 #ifndef VERSION_JP
-        if (obj->variant == 0 && (D_1F8001F8 & 3) == 0) {
+        if (obj->variant == 0 && (sp_FrameCount & 3) == 0) {
             Pad_StartVibration(0, 0, 0xFF, 2);
         }
 #endif

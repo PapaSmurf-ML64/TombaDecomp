@@ -69,7 +69,7 @@ void x14_MoveHeightSpawnPairedEffects(Obj *obj) {
         break;
     case 3:
         obj->rotY = (obj->rotY + 128) & 0xFFF;
-        if (D_1F8001F8 & 1) {
+        if (sp_FrameCount & 1) {
             obj->inView = 1;
         } else {
             obj->inView = 0;
@@ -87,7 +87,7 @@ void x14_MoveHeightSpawnPairedEffects(Obj *obj) {
         obj->subtype = 1;
         obj->inView = 1;
         ((X14ModelObject *)obj)->model = NULL;
-        if (D_1F8001F8 & 1) {
+        if (sp_FrameCount & 1) {
             x14_UploadPalette(*(s16 *)&obj->actionId, 0);
         } else {
             x14_UploadPalette(*(s16 *)&obj->actionId, 1);
@@ -211,7 +211,7 @@ void x14_DrawPlayerTowardObjSpin(Obj *obj) {
         obj->rotX = 0;
         obj->rotY = 0;
         obj->rot = 0;
-        obj->model = D_1F8002DC[0];
+        obj->model = sp_ExtraSpriteModels[0];
         obj->anim = D_80129344[obj->subtype];
         Anim_ReloadCountdown(obj);
         /* Scalar stores keep both timers and speed ahead of the area lookup. */
@@ -601,9 +601,9 @@ void x14_LaunchObjTestContactOn(Obj *obj) {
         }
         hit = Coll_ClassifySideContact(obj, obj->xRef->h.i, obj->y.h.i);
 
-        if (hit && side == hit && !*(s16 *)&D_1F800284) {
+        if (hit && side == hit && !*(s16 *)&sp_GroundSurface) {
             contact = side + 1;
-        } else if (Coll_RecordFirstGroundSpan(obj, obj->xRef->h.i, obj->y.h.i) && !*(s16 *)&D_1F800284) {
+        } else if (Coll_RecordFirstGroundSpan(obj, obj->xRef->h.i, obj->y.h.i) && !*(s16 *)&sp_GroundSurface) {
             contact = 1;
         } else {
             contact = 0;
@@ -666,11 +666,11 @@ void x14_RelaunchCamMoveChildObj(Obj *obj) {
             Anim_ReloadCountdown(obj);
             obj->velX = 0x480;
             /* Scalar stores preserve the camera reloads before the angle calculation. */
-            *(s16 *)((u8 *)obj->xRef + 2) = D_1F800176 + D_80125A24[Rand() & 7];
+            *(s16 *)((u8 *)obj->xRef + 2) = sp_ViewLeft + D_80125A24[Rand() & 7];
             *(s16 *)((u8 *)obj + 0x16) = D_1F80017A[0] - 240;
-            *(s16 *)((u8 *)obj->xRef2 + 2) = D_1F800172;
+            *(s16 *)((u8 *)obj->xRef2 + 2) = sp_CameraZ;
             obj->originZ = Math_Atan2((s16)(sp_CameraX - obj->xRef->h.i),
-                                       (s16)(D_1F80016E - obj->y.h.i));
+                                       (s16)(sp_CameraY - obj->y.h.i));
             obj->rot = (obj->originZ + 64) & 0xFF;
             obj->originZ = *(u8 *)&obj->originZ;
             effect = Actor_AllocEnemy();
@@ -709,9 +709,9 @@ void x14_RelaunchCamMoveChildObj(Obj *obj) {
         }
         hit = Coll_ClassifySideContact(obj, obj->xRef->h.i, obj->y.h.i);
 
-        if (hit && side == hit && !*(s16 *)&D_1F800284) {
+        if (hit && side == hit && !*(s16 *)&sp_GroundSurface) {
             contact = side + 1;
-        } else if (Coll_RecordFirstGroundSpan(obj, obj->xRef->h.i, obj->y.h.i) && !*(s16 *)&D_1F800284) {
+        } else if (Coll_RecordFirstGroundSpan(obj, obj->xRef->h.i, obj->y.h.i) && !*(s16 *)&sp_GroundSurface) {
             contact = 1;
         } else {
             contact = 0;
@@ -778,7 +778,7 @@ void x14_InitBossMinionDispatch(Obj *obj) {
         } else {
             obj->renderFlags = 128;
         }
-        obj->model = D_1F8002DC[0];
+        obj->model = sp_ExtraSpriteModels[0];
         obj->anim = D_8012934C[obj->variant];
         Anim_ReloadCountdown(obj);
         break;
@@ -884,7 +884,7 @@ void x14_AccelStartingAngleEmitEffects(Obj *obj) {
         obj->tpage = 1;
         obj->dirFlags = 1;
         obj->renderFlags = 0;
-        obj->model = D_1F8002DC[0];
+        obj->model = sp_ExtraSpriteModels[0];
         animation = D_80129398;
         *(s16 *)&obj->actionId = 0;
         obj->anim = animation;
@@ -1036,7 +1036,7 @@ s32 x14_RandomByCameraDist(Obj *arg) {
     if ((u16)(obj->xRef->h.i - sp_CameraX + 64) > width) {
         inside = 0;
     } else {
-        inside = (u16)(obj->y.h.i - D_1F80016E + 64) <= width;
+        inside = (u16)(obj->y.h.i - sp_CameraY + 64) <= width;
     }
     if (inside) {
         return D_80125A3C[Rand() & 15];
@@ -1046,7 +1046,7 @@ s32 x14_RandomByCameraDist(Obj *arg) {
     if (inside > width) {
         inside = 0;
     } else {
-        inside = (u16)(obj->y.h.i - D_1F80016E + 128) <= width;
+        inside = (u16)(obj->y.h.i - sp_CameraY + 128) <= width;
     }
     {
         /* A separate final test lets GCC clear v0 on the exit branch. */
@@ -1119,8 +1119,8 @@ void x14_LaunchObjRollSlopesSlow(Obj *obj) {
         obj->y.w += obj->velY << 8;
         obj->moveSpeed = 0;
         if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 10)) {
-            s16 flags = D_1F800284;
-            s16 slope = D_1F80027E;
+            s16 flags = sp_GroundSurface;
+            s16 slope = sp_GroundSlope;
 
             *(s16 *)obj->padAE = flags;
             obj->moveSpeed = slope;
@@ -1148,8 +1148,8 @@ void x14_LaunchObjRollSlopesSlow(Obj *obj) {
         obj->y.h.i += 3;
         obj->moveSpeed = 0;
         if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 10)) {
-            s16 flags = D_1F800284;
-            s16 slope = D_1F80027E;
+            s16 flags = sp_GroundSurface;
+            s16 slope = sp_GroundSlope;
 
             *(s16 *)obj->padAE = flags;
             obj->moveSpeed = slope;
@@ -1332,7 +1332,7 @@ void x14_DispatchBossRollingAttack(Obj *obj) {
         obj->rot = 0;
         obj->tpage = 1;
         obj->state++;
-        obj->model = D_1F8002DC[0];
+        obj->model = sp_ExtraSpriteModels[0];
         obj->anim = D_801293AC[obj->subtype];
         Anim_ReloadCountdown(obj);
         break;

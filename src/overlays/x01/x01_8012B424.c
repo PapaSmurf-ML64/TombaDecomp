@@ -114,19 +114,19 @@ void x01_JumpSlideSlopeStoppedWait(Obj *obj) {
         } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
-            slope = D_1F80027E;
+            slope = sp_GroundSlope;
             if (slope < 0) {
                 slope = -slope;
             }
             if (slope > 8) {
                 slope = 8;
             }
-            if (D_1F80027E < 0) {
+            if (sp_GroundSlope < 0) {
                 slope = -slope;
             }
             obj->rot = (-slope) & 255;
             obj->moveSpeed = slope;
-            *(s16 *)obj->padAE = D_1F800284;
+            *(s16 *)obj->padAE = sp_GroundSurface;
             obj->unkB6 = (u8)((u16)(-slope) << 2);
             obj->groundState = 0;
             landed = 1;
@@ -172,19 +172,19 @@ void x01_JumpSlideSlopeStoppedWait(Obj *obj) {
         } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
-            slope = D_1F80027E;
+            slope = sp_GroundSlope;
             if (slope < 0) {
                 slope = -slope;
             }
             if (slope > 8) {
                 slope = 8;
             }
-            if (D_1F80027E < 0) {
+            if (sp_GroundSlope < 0) {
                 slope = -slope;
             }
             obj->rot = (-slope) & 255;
             obj->moveSpeed = slope;
-            *(s16 *)obj->padAE = D_1F800284;
+            *(s16 *)obj->padAE = sp_GroundSurface;
             obj->unkB6 = (u8)((u16)(-slope) << 2);
             obj->groundState = 0;
             landed = 1;
@@ -445,19 +445,19 @@ void x01_SpawnCompObjSlideIn(Obj *obj) {
         } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
-            slope = D_1F80027E;
+            slope = sp_GroundSlope;
             if (slope < 0) {
                 slope = -slope;
             }
             if (slope > 8) {
                 slope = 8;
             }
-            if (D_1F80027E < 0) {
+            if (sp_GroundSlope < 0) {
                 slope = -slope;
             }
             obj->rot = (-slope) & 255;
             obj->moveSpeed = slope;
-            *(s16 *)obj->padAE = D_1F800284;
+            *(s16 *)obj->padAE = sp_GroundSurface;
             obj->unkB6 = (u8)((u16)(-slope) << 2);
             obj->groundState = 0;
             landed = 1;
@@ -503,19 +503,19 @@ void x01_SpawnCompObjSlideIn(Obj *obj) {
         } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
-            slope = D_1F80027E;
+            slope = sp_GroundSlope;
             if (slope < 0) {
                 slope = -slope;
             }
             if (slope > 8) {
                 slope = 8;
             }
-            if (D_1F80027E < 0) {
+            if (sp_GroundSlope < 0) {
                 slope = -slope;
             }
             obj->rot = (-slope) & 255;
             obj->moveSpeed = slope;
-            *(s16 *)obj->padAE = D_1F800284;
+            *(s16 *)obj->padAE = sp_GroundSurface;
             obj->unkB6 = (u8)((u16)(-slope) << 2);
             obj->groundState = 0;
             landed = 1;
@@ -600,19 +600,19 @@ void x01_SpawnCompObjSlideIn(Obj *obj) {
         } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
-            slope = D_1F80027E;
+            slope = sp_GroundSlope;
             if (slope < 0) {
                 slope = -slope;
             }
             if (slope > 8) {
                 slope = 8;
             }
-            if (D_1F80027E < 0) {
+            if (sp_GroundSlope < 0) {
                 slope = -slope;
             }
             obj->rot = (-slope) & 255;
             obj->moveSpeed = slope;
-            *(s16 *)obj->padAE = D_1F800284;
+            *(s16 *)obj->padAE = sp_GroundSurface;
             obj->unkB6 = (u8)((u16)(-slope) << 2);
             obj->groundState = 0;
         }
@@ -670,19 +670,19 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
         } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
-            slope = D_1F80027E;
+            slope = sp_GroundSlope;
             if (slope < 0) {
                 slope = -slope;
             }
             if (slope > 8) {
                 slope = 8;
             }
-            if (D_1F80027E < 0) {
+            if (sp_GroundSlope < 0) {
                 slope = -slope;
             }
             obj->rot = (-slope) & 255;
             obj->moveSpeed = slope;
-            *(s16 *)obj->padAE = D_1F800284;
+            *(s16 *)obj->padAE = sp_GroundSurface;
             obj->unkB6 = (u8)((u16)(-slope) << 2);
             obj->groundState = 0;
             landed = 1;
@@ -721,19 +721,19 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
         } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
-            slope = D_1F80027E;
+            slope = sp_GroundSlope;
             if (slope < 0) {
                 slope = -slope;
             }
             if (slope > 8) {
                 slope = 8;
             }
-            if (D_1F80027E < 0) {
+            if (sp_GroundSlope < 0) {
                 slope = -slope;
             }
             obj->rot = (-slope) & 255;
             obj->moveSpeed = slope;
-            *(s16 *)obj->padAE = D_1F800284;
+            *(s16 *)obj->padAE = sp_GroundSurface;
             obj->unkB6 = (u8)((u16)(-slope) << 2);
             obj->groundState = 0;
         }
@@ -787,19 +787,19 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
         } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
-            slope = D_1F80027E;
+            slope = sp_GroundSlope;
             if (slope < 0) {
                 slope = -slope;
             }
             if (slope > 8) {
                 slope = 8;
             }
-            if (D_1F80027E < 0) {
+            if (sp_GroundSlope < 0) {
                 slope = -slope;
             }
             obj->rot = (-slope) & 255;
             obj->moveSpeed = slope;
-            *(s16 *)obj->padAE = D_1F800284;
+            *(s16 *)obj->padAE = sp_GroundSurface;
             obj->unkB6 = (u8)((u16)(-slope) << 2);
             obj->groundState = 0;
         }
@@ -832,19 +832,19 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
         } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
-            slope = D_1F80027E;
+            slope = sp_GroundSlope;
             if (slope < 0) {
                 slope = -slope;
             }
             if (slope > 8) {
                 slope = 8;
             }
-            if (D_1F80027E < 0) {
+            if (sp_GroundSlope < 0) {
                 slope = -slope;
             }
             obj->rot = (-slope) & 255;
             obj->moveSpeed = slope;
-            *(s16 *)obj->padAE = D_1F800284;
+            *(s16 *)obj->padAE = sp_GroundSurface;
             obj->unkB6 = (u8)((u16)(-slope) << 2);
             obj->groundState = 0;
         }
@@ -864,19 +864,19 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
         } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
-            slope = D_1F80027E;
+            slope = sp_GroundSlope;
             if (slope < 0) {
                 slope = -slope;
             }
             if (slope > 8) {
                 slope = 8;
             }
-            if (D_1F80027E < 0) {
+            if (sp_GroundSlope < 0) {
                 slope = -slope;
             }
             obj->rot = (-slope) & 255;
             obj->moveSpeed = slope;
-            *(s16 *)obj->padAE = D_1F800284;
+            *(s16 *)obj->padAE = sp_GroundSurface;
             obj->unkB6 = (u8)((u16)(-slope) << 2);
             obj->groundState = 0;
             landed = 1;
@@ -887,19 +887,19 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
             {
                 s16 slope;
 
-                slope = D_1F80027E;
+                slope = sp_GroundSlope;
                 if (slope < 0) {
                     slope = -slope;
                 }
                 if (slope > 8) {
                     slope = 8;
                 }
-                if (D_1F80027E < 0) {
+                if (sp_GroundSlope < 0) {
                     slope = -slope;
                 }
                 obj->rot = (-slope) & 255;
                 obj->moveSpeed = slope;
-                *(s16 *)obj->padAE = D_1F800284;
+                *(s16 *)obj->padAE = sp_GroundSurface;
                 obj->unkB6 = (u8)((u16)(-slope) << 2);
             }
             obj->groundState = 0;
@@ -959,19 +959,19 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
         } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
-            slope = D_1F80027E;
+            slope = sp_GroundSlope;
             if (slope < 0) {
                 slope = -slope;
             }
             if (slope > 8) {
                 slope = 8;
             }
-            if (D_1F80027E < 0) {
+            if (sp_GroundSlope < 0) {
                 slope = -slope;
             }
             obj->rot = (-slope) & 255;
             obj->moveSpeed = slope;
-            *(s16 *)obj->padAE = D_1F800284;
+            *(s16 *)obj->padAE = sp_GroundSurface;
             obj->unkB6 = (u8)((u16)(-slope) << 2);
             obj->groundState = 0;
         }
@@ -1098,19 +1098,19 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
         } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
-            slope = D_1F80027E;
+            slope = sp_GroundSlope;
             if (slope < 0) {
                 slope = -slope;
             }
             if (slope > 8) {
                 slope = 8;
             }
-            if (D_1F80027E < 0) {
+            if (sp_GroundSlope < 0) {
                 slope = -slope;
             }
             obj->rot = (-slope) & 255;
             obj->moveSpeed = slope;
-            *(s16 *)obj->padAE = D_1F800284;
+            *(s16 *)obj->padAE = sp_GroundSurface;
             obj->unkB6 = (u8)((u16)(-slope) << 2);
             obj->groundState = 0;
             landed = 1;
@@ -1202,19 +1202,19 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
         } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
-            slope = D_1F80027E;
+            slope = sp_GroundSlope;
             if (slope < 0) {
                 slope = -slope;
             }
             if (slope > 8) {
                 slope = 8;
             }
-            if (D_1F80027E < 0) {
+            if (sp_GroundSlope < 0) {
                 slope = -slope;
             }
             obj->rot = (-slope) & 255;
             obj->moveSpeed = slope;
-            *(s16 *)obj->padAE = D_1F800284;
+            *(s16 *)obj->padAE = sp_GroundSurface;
             obj->unkB6 = (u8)((u16)(-slope) << 2);
             obj->groundState = 0;
             landed = 1;
@@ -1295,19 +1295,19 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
         } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
-            slope = D_1F80027E;
+            slope = sp_GroundSlope;
             if (slope < 0) {
                 slope = -slope;
             }
             if (slope > 8) {
                 slope = 8;
             }
-            if (D_1F80027E < 0) {
+            if (sp_GroundSlope < 0) {
                 slope = -slope;
             }
             obj->rot = (-slope) & 255;
             obj->moveSpeed = slope;
-            *(s16 *)obj->padAE = D_1F800284;
+            *(s16 *)obj->padAE = sp_GroundSurface;
             obj->unkB6 = (u8)((u16)(-slope) << 2);
             obj->groundState = 0;
         }
@@ -1342,19 +1342,19 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
         } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
-            slope = D_1F80027E;
+            slope = sp_GroundSlope;
             if (slope < 0) {
                 slope = -slope;
             }
             if (slope > 8) {
                 slope = 8;
             }
-            if (D_1F80027E < 0) {
+            if (sp_GroundSlope < 0) {
                 slope = -slope;
             }
             obj->rot = (-slope) & 255;
             obj->moveSpeed = slope;
-            *(s16 *)obj->padAE = D_1F800284;
+            *(s16 *)obj->padAE = sp_GroundSurface;
             obj->unkB6 = (u8)((u16)(-slope) << 2);
             obj->groundState = 0;
         }
@@ -1387,19 +1387,19 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
         } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
-            slope = D_1F80027E;
+            slope = sp_GroundSlope;
             if (slope < 0) {
                 slope = -slope;
             }
             if (slope > 8) {
                 slope = 8;
             }
-            if (D_1F80027E < 0) {
+            if (sp_GroundSlope < 0) {
                 slope = -slope;
             }
             obj->rot = (-slope) & 255;
             obj->moveSpeed = slope;
-            *(s16 *)obj->padAE = D_1F800284;
+            *(s16 *)obj->padAE = sp_GroundSurface;
             obj->unkB6 = (u8)((u16)(-slope) << 2);
             obj->groundState = 0;
         }
@@ -1426,19 +1426,19 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
         } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
-            slope = D_1F80027E;
+            slope = sp_GroundSlope;
             if (slope < 0) {
                 slope = -slope;
             }
             if (slope > 8) {
                 slope = 8;
             }
-            if (D_1F80027E < 0) {
+            if (sp_GroundSlope < 0) {
                 slope = -slope;
             }
             obj->rot = (-slope) & 255;
             obj->moveSpeed = slope;
-            *(s16 *)obj->padAE = D_1F800284;
+            *(s16 *)obj->padAE = sp_GroundSurface;
             obj->unkB6 = (u8)((u16)(-slope) << 2);
             obj->groundState = 0;
         }
@@ -1489,13 +1489,13 @@ void x01_EnterScreenEdgeLandSwitch(Obj *obj) {
     case 2:
         if (!obj->variant) {
             if (!obj->dirFlags) {
-                obj->xRef->h.i = D_1F800176 - 16;
+                obj->xRef->h.i = sp_ViewLeft - 16;
                 if (obj->xRef->h.i < 970) {
                     obj->state = 3;
                     break;
                 }
             } else {
-                obj->xRef->h.i = D_1F800176 + 336;
+                obj->xRef->h.i = sp_ViewLeft + 336;
             }
         }
         Obj_MoveYByFacingTable(obj);
@@ -1509,19 +1509,19 @@ void x01_EnterScreenEdgeLandSwitch(Obj *obj) {
         } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
-            slope = D_1F80027E;
+            slope = sp_GroundSlope;
             if (slope < 0) {
                 slope = -slope;
             }
             if (slope > 8) {
                 slope = 8;
             }
-            if (D_1F80027E < 0) {
+            if (sp_GroundSlope < 0) {
                 slope = -slope;
             }
             obj->rot = (-slope) & 255;
             obj->moveSpeed = slope;
-            *(s16 *)obj->padAE = D_1F800284;
+            *(s16 *)obj->padAE = sp_GroundSurface;
             obj->unkB6 = (u8)((u16)(-slope) << 2);
             obj->groundState = 0;
             landed = 1;
@@ -1550,23 +1550,23 @@ void x01_EnterScreenEdgeLandSwitch(Obj *obj) {
             } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
                 s16 slope;
 
-                slope = D_1F80027E;
+                slope = sp_GroundSlope;
                 if (slope < 0) {
                     slope = -slope;
                 }
                 if (slope > 8) {
                     slope = 8;
                 }
-                if (D_1F80027E < 0) {
+                if (sp_GroundSlope < 0) {
                     slope = -slope;
                 }
                 obj->rot = (-slope) & 255;
                 obj->moveSpeed = slope;
-                *(s16 *)obj->padAE = D_1F800284;
+                *(s16 *)obj->padAE = sp_GroundSurface;
                 data[1] = (u8)((u16)(-slope) << 2);
                 obj->groundState = 0;
             }
-            if ((u16)(obj->xRef->h.i - 48 - D_1F800176) < 224) {
+            if ((u16)(obj->xRef->h.i - 48 - sp_ViewLeft) < 224) {
                 obj->substate2 = 8;
                 obj->substate3 = 0;
                 obj->substate++;
@@ -1622,7 +1622,7 @@ void x01_DispatchObjBehaviorShakeBriefly(Obj *obj) {
             obj->boxHalfH = 16;
             /* Finish writing the bounds before reading the model. */
             *(volatile s16 *)&obj->boxH = 32;
-            obj->model = D_1F8002D0;
+            obj->model = sp_CommonSpriteModel;
             obj->tpage = 1;
             obj->drawMode = 2;
             obj->renderFlags = 0;
@@ -1656,9 +1656,9 @@ void x01_DispatchObjBehaviorShakeBriefly(Obj *obj) {
                 D_8013BC34[obj->subtype](obj);
                 if (!obj->variant) {
 #ifdef VERSION_EU
-                    if (!((D_1F8001F8 + D_1F800198) & 15) && obj->y.h.i > D_800A38EA + 160) {
+                    if (!((sp_FrameCount + sp_LoopIdx) & 15) && obj->y.h.i > D_800A38EA + 160) {
 #else
-                    if (!((D_1F8001F8 + D_1F800198) & 15) && obj->y.h.i > D_800A38EA + 152) {
+                    if (!((sp_FrameCount + sp_LoopIdx) & 15) && obj->y.h.i > D_800A38EA + 152) {
 #endif
                         obj->state = 3;
                     }
@@ -1685,14 +1685,14 @@ void x01_DispatchObjBehaviorShakeBriefly(Obj *obj) {
                     break;
                 }
                 if (!obj->variant) {
-                    if (!((D_1F8001F8 + D_1F800198) & 15)) {
+                    if (!((sp_FrameCount + sp_LoopIdx) & 15)) {
                         Obj_CullOffscreenWide(obj, 80);
                     }
                 } else {
 #ifdef VERSION_EU
-                    if (!((D_1F8001F8 + D_1F800198) & 15) && obj->y.h.i > D_800A38EA + 160) {
+                    if (!((sp_FrameCount + sp_LoopIdx) & 15) && obj->y.h.i > D_800A38EA + 160) {
 #else
-                    if (!((D_1F8001F8 + D_1F800198) & 15) && obj->y.h.i > D_800A38EA + 152) {
+                    if (!((sp_FrameCount + sp_LoopIdx) & 15) && obj->y.h.i > D_800A38EA + 152) {
 #endif
                         obj->state = 3;
                     }
@@ -1724,9 +1724,9 @@ void x01_DispatchObjBehaviorShakeBriefly(Obj *obj) {
                 x01_JumpBackwardsSpinBouncesResume(obj);
                 Obj_DispatchIfVisible(obj);
 #ifdef VERSION_EU
-                if (!((D_1F8001F8 + D_1F800198) & 15) && obj->y.h.i > D_800A38EA + 160) {
+                if (!((sp_FrameCount + sp_LoopIdx) & 15) && obj->y.h.i > D_800A38EA + 160) {
 #else
-                if (!((D_1F8001F8 + D_1F800198) & 15) && obj->y.h.i > D_800A38EA + 152) {
+                if (!((sp_FrameCount + sp_LoopIdx) & 15) && obj->y.h.i > D_800A38EA + 152) {
 #endif
                     obj->state = 3;
                 }
@@ -1786,7 +1786,7 @@ void x01_RotRootChainDetachSpawn(Obj *obj) {
         obj->boxHalfH = D_8013BC64[obj->subtype * 10];
         obj->boxH = D_8013BC66[obj->subtype * 10];
         obj->tpage = D_8013BC68[obj->subtype * 10];
-        obj->model = D_1F8002C8[D_8013BC6C[obj->subtype * 5]];
+        obj->model = sp_TexSlots[D_8013BC6C[obj->subtype * 5]];
         *(s16 *)&obj->actionId = D_8013BC6A[obj->subtype * 10];
         obj->anim = D_8013BC70[obj->subtype * 5][*(s16 *)&obj->actionId];
         Anim_ReloadCountdown(obj);
@@ -1926,7 +1926,7 @@ void x01_FollowGroundTipEdgeWait(Obj *obj) {
         case 0:
             obj->y.h.i += 4;
             if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i + 32, obj->y.h.i + 24)) {
-                obj->rot = (-D_1F80027E * 64) & 0xFC0;
+                obj->rot = (-sp_GroundSlope * 64) & 0xFC0;
                 obj->substate++;
             }
             break;
@@ -1941,7 +1941,7 @@ void x01_FollowGroundTipEdgeWait(Obj *obj) {
             obj->y.h.i += 2;
             Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 32, obj->y.h.i, 0);
             if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 24)) {
-                obj->rot = (-D_1F80027E * 64) & 0xFC0;
+                obj->rot = (-sp_GroundSlope * 64) & 0xFC0;
             }
             if (obj->xRef->h.i < 720) {
                 /* Keep the next state in v1 to avoid merging the store with case 2. */
@@ -1958,8 +1958,8 @@ void x01_FollowGroundTipEdgeWait(Obj *obj) {
                 D_800A38D0 = 0;
                 D_800A3914 = 0;
                 /* Read the position pointer after setting the camera mode. */
-                D_1F80018C = (*(Fix32 *volatile *)&obj->xRef)->w;
-                D_1F800190 = obj->y.w;
+                sp_CamTargetX = (*(Fix32 *volatile *)&obj->xRef)->w;
+                sp_CamTargetY = obj->y.w;
                 obj->velX = 0;
                 obj->timer = 32;
                 next = obj->substate + 1;
@@ -1978,7 +1978,7 @@ void x01_FollowGroundTipEdgeWait(Obj *obj) {
                 obj->velY = 0;
                 obj->substate++;
             } else {
-                obj->rot = (-D_1F80027E * 64) & 0xFC0;
+                obj->rot = (-sp_GroundSlope * 64) & 0xFC0;
             }
             break;
         case 3:
@@ -2010,8 +2010,8 @@ void x01_FollowGroundTipEdgeWait(Obj *obj) {
                 obj->substate++;
                 D_8009C216 = 2;
             }
-            D_1F80018C = obj->xRef->w;
-            D_1F800190 = obj->y.w;
+            sp_CamTargetX = obj->xRef->w;
+            sp_CamTargetY = obj->y.w;
             break;
         case 5:
             if (D_8009C216 == 3) {
@@ -2138,7 +2138,7 @@ void x01_FollowGroundVisAdvanceCam(Obj *obj) {
         obj->dirFlags = 1;
         obj->y.h.i += 4;
         if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
-            obj->rotX = (-D_1F80027E * 4) & 255;
+            obj->rotX = (-sp_GroundSlope * 4) & 255;
         }
         /* Clear rotation and mode before advancing the state. */
         *(volatile s32 *)&obj->rot = 0;
@@ -2151,7 +2151,7 @@ void x01_FollowGroundVisAdvanceCam(Obj *obj) {
     case 1:
         obj->y.h.i += 4;
         if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
-            obj->rotX = (-D_1F80027E * 4) & 255;
+            obj->rotX = (-sp_GroundSlope * 4) & 255;
         }
         if (obj->inView) {
             obj->substate2++;
@@ -2204,7 +2204,7 @@ void x01_FollowSlopeDistinguishBlockedPath(Obj *obj) {
         }
         if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             ground = 1;
-            obj->rotX = (-D_1F80027E * 4) & 255;
+            obj->rotX = (-sp_GroundSlope * 4) & 255;
         } else {
             ground = 0;
         }

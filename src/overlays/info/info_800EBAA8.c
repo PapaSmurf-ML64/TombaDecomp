@@ -14,7 +14,7 @@ void info_PushOutOfCell(Obj *obj, s16 x, s16 y, s16 flags);
 void Obj_SetVelocityFromAngle2(Obj *obj, s32 angle, s32 speed);
 void info_PlayerRectTriggerCheck(Obj *obj);
 extern u16 LoadClut(void *clut, s32 x, s32 y);
-extern Obj **D_1F80021C;
+extern Obj **sp_ObjList2;
 
 /* Resolve a map cell, retrying type 9 at the neighboring sample. */
 s32 info_MapResolveSlope(Obj *obj, s32 x, s32 y, s32 angle) {
@@ -51,8 +51,8 @@ s32 info_MapResolveSlope(Obj *obj, s32 x, s32 y, s32 angle) {
         register s32 sample __asm__("v0");
 
         info_PushOutOfCell(obj, x, y, angle);
-        py = D_1F800074;
-        sample = D_1F800070;
+        py = sp_ProjZ;
+        sample = sp_ProjXY;
         px = sample;
         sample = (s32)((u32)sample << 16) >> 16;
         sample = D_800EDAE4[(s16)(((sample + 0x80) >> 3) + ((py - 0x30) >> 3) * *width)] & 0x7F;
@@ -507,7 +507,7 @@ void info_ObjInitAndUpdate(Obj *obj) {
     obj->boxHalfH = D_800EDB28[obj->subtype].box[2];
     obj->boxH = D_800EDB28[obj->subtype].box[3];
     obj->tpage = D_800EDB28[obj->subtype].unk1E;
-    obj->model = D_1F8002C8[D_800EDB28[obj->subtype].idx];
+    obj->model = sp_TexSlots[D_800EDB28[obj->subtype].idx];
     obj->anim = D_800EDB28[obj->subtype].anims[obj->animIndex];
     Anim_Step(obj, frame);
     state = obj->state + 1;
@@ -527,7 +527,7 @@ void info_ObjInitFromTable(Obj *obj) {
     obj->boxHalfH = D_800EDB28[obj->subtype].box[2];
     obj->boxH = D_800EDB28[obj->subtype].box[3];
     obj->tpage = D_800EDB28[obj->subtype].unk1E;
-    obj->model = D_1F8002C8[D_800EDB28[obj->subtype].idx];
+    obj->model = sp_TexSlots[D_800EDB28[obj->subtype].idx];
     obj->anim = D_800EDB28[obj->subtype].anims[0];
     Anim_ReloadCountdown(obj);
     obj->state++;
@@ -877,7 +877,7 @@ void info_NpcInitFromProgress(Obj *obj) {
         void *animation;
 
         obj->tpage = 15;
-        model = D_1F8002F8[0];
+        model = sp_StageModels[0];
         obj->boxHalfW = 16;
         obj->boxW = 32;
         obj->boxHalfH = 13;
@@ -928,7 +928,7 @@ void info_NpcDialogueUpdate(Obj *obj) {
                 D_8009BCAA = 1;
                 D_8009BCA7 = 1;
                 D_800A539C = 4;
-                D_1F8001C6 = 0;
+                sp_FadeLevel = 0;
                 D_800A5458 = 0;
                 D_800A539D = 6;
                 D_800A539E = 0;
@@ -961,7 +961,7 @@ void info_NpcDialogueUpdate(Obj *obj) {
         D_800A539C = 1;
         D_800A539D = 0;
         D_800A539E = 0;
-        D_1F8001C6 = 0;
+        sp_FadeLevel = 0;
         D_800A5458 = 0;
         obj->substate2 = 0;
         break;

@@ -37,7 +37,7 @@ extern u8 D_8009BCDD;
 void Obj_SetVelocityFromAngle2(Obj *obj, s32 angle, s32 speed);
 void Pad_AnalogToButtons(void);
 void info2_PlayerRectTriggerCheck(Obj *obj);
-extern u16 D_1F8001FE;
+extern u16 sp_PadPrev;
 extern u8 D_8009EB58[];
 extern u16 D_800FDCB8[][6];
 extern u8 *D_800FDCB0; 
@@ -48,7 +48,7 @@ extern void info2_MapCopyLayer(s32 layer, u8 *buf);
 extern u8 *D_800FDCB4;
 extern s16 *D_800A53BC;
 extern s16 D_800FDBDC[][4];
-extern Obj **D_1F80021C;
+extern Obj **sp_ObjList2;
 
 /* Third source file of the info2 overlay: its rodata starts a new object at
  * 0x800E782C (jtbl_800E782C). The text boundary is provisional: the file
@@ -90,8 +90,8 @@ s32 info2_MapResolveSlope(Obj *obj, s32 x, s32 y, s32 angle) {
         register s32 sample __asm__("v0");
 
         info2_PushOutOfCell(obj, x, y, angle);
-        py = D_1F800074;
-        sample = D_1F800070;
+        py = sp_ProjZ;
+        sample = sp_ProjXY;
         px = sample;
         sample = (s32)((u32)sample << 16) >> 16;
         sample = D_800FDCB0[(s16)(((sample + 0x80) >> 3) + ((py - 0x28) >> 3) * *width)] & 0x7F;
@@ -267,7 +267,7 @@ void info2_NpcInitFromProgress(Obj *obj) {
         s32 variant;
 
         obj->tpage = 15;
-        model = D_1F8002F8[0];
+        model = sp_StageModels[0];
         variant = obj->variant;
         obj->boxHalfW = 16;
         obj->boxW = 32;
@@ -322,7 +322,7 @@ void info2_NpcDialogueUpdate(Obj *obj) {
                 D_8009BCAA = 1;
                 D_8009BCA7 = 1;
                 g_Player.state = 4;
-                D_1F8001C6 = 0;
+                sp_FadeLevel = 0;
                 g_Player.padBF[1] = 0;
                 D_800A539D = 6;
                 D_800A539E = 0;
@@ -355,7 +355,7 @@ void info2_NpcDialogueUpdate(Obj *obj) {
         g_Player.state = 1;
         D_800A539D = 0;
         D_800A539E = 0;
-        D_1F8001C6 = 0;
+        sp_FadeLevel = 0;
         g_Player.padBF[1] = 0;
         obj->substate2 = 0;
         break;
@@ -1127,7 +1127,7 @@ void info2_CharInitTableFDD7C(Obj *obj) {
     obj->boxHalfH = D_800FDD7C[obj->subtype].box[2];
     obj->boxH = D_800FDD7C[obj->subtype].box[3];
     obj->tpage = D_800FDD7C[obj->subtype].unk1E;
-    obj->model = D_1F8002C8[D_800FDD7C[obj->subtype].idx];
+    obj->model = sp_TexSlots[D_800FDD7C[obj->subtype].idx];
     obj->anim = D_800FDD7C[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->rot = 0;
@@ -1169,7 +1169,7 @@ extern STypeAttr D_800FDDC4[];
    when unkB6 is set. */
 void info2_CharInitTableFDDC4(Obj *obj) {
     obj->tpage = D_800FDDC4[obj->subtype].unk1E;
-    *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDDC4[obj->subtype].idx];
+    *(u32 *)((u8 *)obj + 0x3C) = sp_TexSlots[D_800FDDC4[obj->subtype].idx];
     obj->renderFlags = 1;
     obj->anim = D_800FDDC4[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
@@ -1211,7 +1211,7 @@ void info2_CharTaskSelectA(Obj *obj) {
     switch (state) {
     case 0:
         obj->tpage = D_800FDDC4[obj->subtype].unk1E;
-        *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDDC4[obj->subtype].idx];
+        *(u32 *)((u8 *)obj + 0x3C) = sp_TexSlots[D_800FDDC4[obj->subtype].idx];
         obj->renderFlags = 1;
         obj->anim = D_800FDDC4[obj->subtype].anims[obj->animSelect];
         Anim_ReloadCountdown(obj);
@@ -1256,7 +1256,7 @@ extern STypeAttr D_800FDDD0[];
 /* Initialize the character from D_800FDDD0. */
 void info2_CharInitTableFDDD0(Obj *obj) {
     obj->tpage = D_800FDDD0[obj->subtype].unk1E;
-    *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDDD0[obj->subtype].idx];
+    *(u32 *)((u8 *)obj + 0x3C) = sp_TexSlots[D_800FDDD0[obj->subtype].idx];
     obj->renderFlags = 1;
     obj->anim = D_800FDDD0[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);

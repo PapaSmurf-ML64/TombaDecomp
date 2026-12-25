@@ -349,7 +349,7 @@ void x14_SpawnBossPairedBurst(void) {
         obj->active = 1;
         obj->type = OBJ_EFFECT_BOSS_PAIRED_BURST;
         obj->subtype = 5;
-        x->h.i = D_1F800176;
+        x->h.i = sp_ViewLeft;
         y = D_1F80017A[0];
         z = obj->xRef2;
         obj->y.h.i = y - 0x104;

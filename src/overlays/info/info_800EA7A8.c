@@ -133,7 +133,7 @@ void info_MapCopyLayer(u8 layer, u32 *buf) {
 #endif
 }
 
-extern Obj **D_1F80021C;
+extern Obj **sp_ObjList2;
 
 /* The shift keeps the stack base first in the address calculation.
    The swap uses normal indexing to get the opposite order. */
@@ -154,9 +154,9 @@ void info_SortActorsByY(void) {
         ORDER_ENTRY(i) = NULL;
     }
     i = 0;
-    count = D_1F800246;
+    count = sp_ObjList2Count;
     left = count;
-    slot = D_1F80021C;
+    slot = sp_ObjList2;
     /* Separate rejections keep count in the same register across both passes. */
     while (left) {
         obj = *slot++;
@@ -169,8 +169,8 @@ void info_SortActorsByY(void) {
             ORDER_ENTRY(i++) = obj;
         }
     }
-    left = D_1F80024A;
-    slot = (Obj **)D_1F800220;
+    left = sp_ObjList3Count;
+    slot = (Obj **)sp_ObjList3;
     count += left;
     while (left) {
         obj = *slot++;
@@ -266,7 +266,7 @@ extern u8 *D_800EDAE8;
 
 /* Scroll the map, refresh both texture pages and select the brightness. */
 void info_MapScroll(Obj *obj) {
-    s16 *x = &D_1F800176;
+    s16 *x = &sp_ViewLeft;
     /* Keep the buffer live across each redraw and upload. */
     register u8 *buf __asm__("s0");
 
@@ -417,18 +417,18 @@ void info_SeparateOverlappingObjs(Obj *player, Obj *obj) {
         player->actionId = 2;
         obj->onFlaggedCell = 1;
         player->parent = obj;
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
-extern u8 D_1F8001A5, D_800A5401;
+extern u8 sp_ContactFlag, D_800A5401;
 extern s16 *D_800A53BC;
 extern s16 D_800EDADC[][4];
 
 /* Refresh area bounds and test the player against qualifying active objects. */
 void info_CheckPlayerContacts(void) {
 #ifndef VERSION_JP
-    if (D_1F8001A5 == 0)
+    if (sp_ContactFlag == 0)
 #endif
     {
         s16 *bounds = D_800EDADC[D_800A53BC[1]];
@@ -445,14 +445,14 @@ void info_CheckPlayerContacts(void) {
             if (state >= 4 || state == 0 || D_8009BCA2 == 0) {
                 return;
             }
-            slot = D_1F80021C;
+            slot = sp_ObjList2;
 
             D_800A5401 = 0;
-            D_1F80019E = D_1F800246;
-            while (D_1F80019E != 0) {
+            sp_ScanCount = sp_ObjList2Count;
+            while (sp_ScanCount != 0) {
                 Obj *obj = *slot;
 
-                D_1F80019E--;
+                sp_ScanCount--;
                 slot++;
                 if (obj->active & 1) {
                     switch (obj->type) {
@@ -518,6 +518,6 @@ void info_PushOutOfCell(Obj *obj, s16 x, s16 y, s16 flags) {
         }
         break;
     }
-    D_1F800070 = nextX;
-    D_1F800074 = nextY;
+    sp_ProjXY = nextX;
+    sp_ProjZ = nextY;
 }

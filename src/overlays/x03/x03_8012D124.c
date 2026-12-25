@@ -305,9 +305,9 @@ void x03_TurnTowardPlayerAccelDiagonally(Obj *obj) {
         }
         break;
     case 3:
-        if ((u16)(D_1F80016E - obj->y.h.i + 96) < 192) {
+        if ((u16)(sp_CameraY - obj->y.h.i + 96) < 192) {
             direction = 0;
-        } else if (D_1F80016E > obj->y.h.i) {
+        } else if (sp_CameraY > obj->y.h.i) {
             direction = 6;
         } else {
             direction = 2;
@@ -853,7 +853,7 @@ void x03_DispatchPatrolVariantsRestoreSpawn(Obj *obj) {
             obj->boxW = 16;
             obj->boxHalfH = 8;
             obj->boxH = 16;
-            model = D_1F8002DC[0];
+            model = sp_ExtraSpriteModels[0];
             obj->tpage = 1;
             obj->renderFlags = 0;
             obj->hitFlag = 0;
@@ -916,7 +916,7 @@ void x03_DispatchPatrolVariantsRestoreSpawn(Obj *obj) {
                 }
                 break;
             }
-            if (((D_1F8001F8 + D_1F800198) & 15) == 0) {
+            if (((sp_FrameCount + sp_LoopIdx) & 15) == 0) {
                 Obj_CullOffscreen(obj);
             }
         } else if (!obj->pad9F[0]) {
@@ -1037,7 +1037,7 @@ void x03_MoveSpriteRelParentAngular(Obj *obj) {
         obj->tpage = 1;
         subtype = obj->subtype;
         obj->state = state + 1;
-        obj->model = D_1F8002DC[0];
+        obj->model = sp_ExtraSpriteModels[0];
         obj->depth = -10;
         obj->renderFlags = 0x80;
         obj->drawMode = 0;
@@ -1091,7 +1091,7 @@ void x03_InitSpriteAdvanceAnimRelease(Obj *obj) {
 
         obj->state = state + 1;
         obj->tpage = 1;
-        model = D_1F8002DC[0];
+        model = sp_ExtraSpriteModels[0];
         obj->depth = -11;
         obj->renderFlags = 0x80;
         *(u16 *)&obj->actionId = 27;

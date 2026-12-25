@@ -2,9 +2,9 @@
 
 /* Choose a path and start the sprite just left of the view. */
 void x03_PathSelect(Obj *obj) {
-    s16 *top = (s16 *)&D_1F800186;
+    s16 *top = (s16 *)&sp_ViewBottom;
 
-    obj->x.w = (D_1F800176 - 16) * 65536;
+    obj->x.w = (sp_ViewLeft - 16) * 65536;
     if (*top >= -259) {
         obj->subtype = Rand() & 3;
         obj->y.w = (-340 - (Rand() & 15) * 14) * 65536;
@@ -56,7 +56,7 @@ void x03_PathMove(Obj *obj) {
         obj->state++;
         obj->tpage = 8;
         obj->renderFlags = 128;
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->anim = D_80138264[obj->variant];
         obj->scale = 0x1400;
         break;
@@ -172,9 +172,9 @@ void x03_DriftQuicklyViewRestartLeft(Obj *obj) {
             *(volatile s16 *)&vertices[3].z = 0;
             *(volatile s16 *)&vertices[3].y = y;
         }
-        obj->x.w = (D_1F800176 - 160) * 65536;
+        obj->x.w = (sp_ViewLeft - 160) * 65536;
         offset = (Rand() & 7) * 24 + 16;
-        obj->y.w = (*(s16 *)&D_1F800186 - offset) * 65536;
+        obj->y.w = (*(s16 *)&sp_ViewBottom - offset) * 65536;
         obj->velX = obj->subtype * 128;
         break;
     case 2:
@@ -198,7 +198,7 @@ void x03_DriftQuicklyViewRestartLeft(Obj *obj) {
                 vertices[1].x += *(volatile s16 *)&obj->velX2 >> 8;
                 obj->timer = timer;
             }
-            if (obj->xRef->h.i + vertices[2].x > D_1F800176 + 360) {
+            if (obj->xRef->h.i + vertices[2].x > sp_ViewLeft + 360) {
                 obj->substate = 1;
             }
         }
@@ -234,12 +234,12 @@ void x03_DriftSlowlyChooseStartingHeight(Obj *obj) {
             *(volatile s16 *)&vertices[3].z = 0;
             *(volatile s16 *)&vertices[3].y = y;
         }
-        obj->x.w = (D_1F800176 + obj->subtype * 52) * 65536;
+        obj->x.w = (sp_ViewLeft + obj->subtype * 52) * 65536;
         if (g_Area == 3) {
             obj->y.w = (-626 - (Rand() & 15) * 42) * 65536;
         } else {
             offset = (Rand() & 7) * 32 + 96;
-            obj->y.w = (*(s16 *)&D_1F800186 - offset) * 65536;
+            obj->y.w = (*(s16 *)&sp_ViewBottom - offset) * 65536;
         }
         obj->velX = obj->subtype * 24;
         break;
@@ -266,12 +266,12 @@ void x03_DriftSlowlyChooseStartingHeight(Obj *obj) {
             *(volatile s16 *)&vertices[3].z = 0;
             *(volatile s16 *)&vertices[3].y = y;
         }
-        obj->x.w = (D_1F800176 - 160) * 65536;
+        obj->x.w = (sp_ViewLeft - 160) * 65536;
         if (g_GameState.area == 3) {
             obj->y.w = (-626 - (Rand() & 15) * 42) * 65536;
         } else {
             offset = (Rand() & 7) * 32 + 24;
-            obj->y.w = (*(s16 *)&D_1F800186 - offset) * 65536;
+            obj->y.w = (*(s16 *)&sp_ViewBottom - offset) * 65536;
         }
         obj->velX = obj->subtype * 24;
         break;
@@ -296,7 +296,7 @@ void x03_DriftSlowlyChooseStartingHeight(Obj *obj) {
                 vertices[1].x += *(volatile s16 *)&obj->velX2 >> 8;
                 obj->timer = timer;
             }
-            if (obj->xRef->h.i + vertices[2].x > D_1F800176 + 620) {
+            if (obj->xRef->h.i + vertices[2].x > sp_ViewLeft + 620) {
                 obj->substate = 1;
             }
         }
@@ -319,7 +319,7 @@ void x03_SetPalDepthChooseDrift(Obj *obj) {
             obj->tpage = 9;
             obj->clut = 0x780B;
         }
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->anim = D_80138290[obj->variant];
         obj->xRef2->h.i -= obj->subtype * 4;
         break;
@@ -358,7 +358,7 @@ void x03_SetUpUpdateSpriteEvent(Obj *obj) {
             obj->tpage = 14;
             obj->renderFlags = 0x81;
             obj->clut = 0x7C0E;
-            model = D_1F8002D4[0];
+            model = sp_StageSpriteModels[0];
             animation = D_8013828C[0];
             obj->model = model;
             obj->anim = animation;
@@ -387,7 +387,7 @@ void x03_AnimSpritePulseScaleHeight(Obj *obj) {
         obj->state++;
         obj->tpage = 13;
         obj->renderFlags = 128;
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->anim = D_80138238[obj->variant];
         Anim_ReloadCountdown(obj);
         obj->scale = 0x2000;
@@ -413,7 +413,7 @@ void x03_AnimSpritePulseScaleHeight(Obj *obj) {
             obj->tpage = 9;
             obj->scale = 0x1800;
         }
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->anim = D_80138238[obj->variant];
         Anim_ReloadCountdown(obj);
         break;
@@ -833,7 +833,7 @@ s32 x03_SignalPlayerStateSlideLeft(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         if ((u16)(obj->xRef->h.i - sp_CameraX + 32) <= 64 &&
-            (u16)(obj->y.h.i - D_1F80016E + 48) <= 96) {
+            (u16)(obj->y.h.i - sp_CameraY + 48) <= 96) {
             if (D_800A543A == 1) {
                 return 1;
             }
@@ -1313,7 +1313,7 @@ void x03_SetBoundsUpdateSwingClearing(Obj *obj) {
 /* Pull the player toward the object with increasing speed until within 16 units. */
 s32 x03_PullPlayerTowardObjIncreasing(Obj *obj) {
     s32 dx = sp_CameraX - obj->xRef->h.i;
-    s32 dy = D_1F80016E - obj->y.h.i;
+    s32 dy = sp_CameraY - obj->y.h.i;
     s32 angle;
 
     if (SquareRoot0(dx * dx + dy * dy) > 16) {
@@ -1337,16 +1337,16 @@ s32 x03_CheckPlayerEligibilityDepthApproach(Obj *obj) {
     s32 dy;
     s32 angle;
 
-    if (!D_1F8001A4) {
+    if (!sp_ContactBlocked) {
         if (g_Player.active != 1 || D_800A5444 == 2 || D_8009BCA8) {
             return 0;
         }
-        dx = D_1F800172 - obj->xRef2->h.i + 45;
+        dx = sp_CameraZ - obj->xRef2->h.i + 45;
         if ((u16)dx > 90) {
             return 0;
         }
         dx = sp_CameraX - obj->xRef->h.i;
-        dy = D_1F80016E - obj->y.h.i;
+        dy = sp_CameraY - obj->y.h.i;
         angle = Math_Atan2(dx, dy);
         obj->slopeAngle = angle & 255;
         if ((u8)(angle - obj->originZ + 48) > 96) {
@@ -1367,7 +1367,7 @@ s32 x03_TurnTowardAngleInSteps(Obj *obj, s32 mode, s32 angle) {
     u8 threshold;
 
     if (!mode) {
-        target = Math_Atan2(sp_CameraX - obj->xRef->h.i, D_1F80016E - obj->y.h.i);
+        target = Math_Atan2(sp_CameraX - obj->xRef->h.i, sp_CameraY - obj->y.h.i);
     } else if (mode == 1) {
         if (obj->subtype & 2) {
             target = (obj->subtype & 1) << 7;
@@ -1440,7 +1440,7 @@ void x03_IdleFacePlayerEntersRange(Obj *obj) {
                     inRange = 0;
                     goto rangeChecked;
                 }
-                offset = (u16)(D_1F800172 - obj->xRef2->h.i + 45);
+                offset = (u16)(sp_CameraZ - obj->xRef2->h.i + 45);
                 if ((u32)offset > 90) {
                     inRange = 0;
                     goto rangeChecked;
@@ -1455,7 +1455,7 @@ void x03_IdleFacePlayerEntersRange(Obj *obj) {
                     inRange = 0;
                     goto rangeChecked;
                 }
-                height = (u16)(D_1F80016E - obj->y.h.i + 110);
+                height = (u16)(sp_CameraY - obj->y.h.i + 110);
                 inRange = height <= 110 + 64;
             }
         rangeChecked:
@@ -1525,7 +1525,7 @@ void x03_TrackPlayerStartPullingOn(Obj *obj) {
                     inRange = 0;
                     goto rangeChecked;
                 }
-                offset = (u16)(D_1F800172 - obj->xRef2->h.i + 45);
+                offset = (u16)(sp_CameraZ - obj->xRef2->h.i + 45);
                 if ((u32)offset > 90) {
                     inRange = 0;
                     goto rangeChecked;
@@ -1540,7 +1540,7 @@ void x03_TrackPlayerStartPullingOn(Obj *obj) {
                     inRange = 0;
                     goto rangeChecked;
                 }
-                height = (u16)(D_1F80016E - obj->y.h.i + 120);
+                height = (u16)(sp_CameraY - obj->y.h.i + 120);
                 inRange = height <= 120 + 64;
             }
         rangeChecked:

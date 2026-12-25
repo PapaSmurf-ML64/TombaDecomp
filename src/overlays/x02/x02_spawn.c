@@ -22,7 +22,7 @@ void x02_SpawnRandomBurstEffect(s32 group, s32 x, s32 y, s32 z) {
         obj->x.h.i = x;
         obj->y.h.i = y;
         obj->z.h.i = z;
-        offset = table.offset[group & 1][D_1F8001F8 & 7];
+        offset = table.offset[group & 1][sp_FrameCount & 7];
         xPos->h.i += offset[0];
         obj->y.h.i += offset[1];
     }
@@ -76,7 +76,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
                 child->x.h.i = x;
                 child->y.h.i = y;
                 child->z.h.i = z;
-                offset = table.offset[0][D_1F8001F8 & 7];
+                offset = table.offset[0][sp_FrameCount & 7];
                 xPos->h.i += offset[0];
                 child->y.h.i += offset[1];
             }
@@ -107,7 +107,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
                 child->x.h.i = x;
                 child->y.h.i = y;
                 child->z.h.i = z;
-                offset = table.offset[0][D_1F8001F8 & 7];
+                offset = table.offset[0][sp_FrameCount & 7];
                 xPos->h.i += offset[0];
                 child->y.h.i += offset[1];
             }
@@ -135,7 +135,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
                 child->x.h.i = x;
                 child->y.h.i = y;
                 child->z.h.i = z;
-                offset = table.offset[0][D_1F8001F8 & 7];
+                offset = table.offset[0][sp_FrameCount & 7];
                 xPos->h.i += offset[0];
                 child->y.h.i += offset[1];
             }
@@ -182,7 +182,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
                     child->x.h.i = x;
                     child->y.h.i = y;
                     child->z.h.i = z;
-                    offset = table.offset[0][D_1F8001F8 & 7];
+                    offset = table.offset[0][sp_FrameCount & 7];
                     xPos->h.i += offset[0];
                     child->y.h.i += offset[1];
                 }
@@ -207,7 +207,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
                     child->x.h.i = x;
                     child->y.h.i = y;
                     child->z.h.i = z;
-                    offset = table.offset[0][D_1F8001F8 & 7];
+                    offset = table.offset[0][sp_FrameCount & 7];
                     xPos->h.i += offset[0];
                     child->y.h.i += offset[1];
                 }
@@ -232,7 +232,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
                     child->x.h.i = x;
                     child->y.h.i = y;
                     child->z.h.i = z;
-                    offset = table.offset[0][D_1F8001F8 & 7];
+                    offset = table.offset[0][sp_FrameCount & 7];
                     xPos->h.i += offset[0];
                     child->y.h.i += offset[1];
                 }
@@ -270,7 +270,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
                     child->x.h.i = x;
                     child->y.h.i = y;
                     child->z.h.i = z;
-                    offset = table.offset[0][D_1F8001F8 & 7];
+                    offset = table.offset[0][sp_FrameCount & 7];
                     xPos->h.i += offset[0];
                     child->y.h.i += offset[1];
                 }
@@ -295,7 +295,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
                     child->x.h.i = x;
                     child->y.h.i = y;
                     child->z.h.i = z;
-                    offset = table.offset[0][D_1F8001F8 & 7];
+                    offset = table.offset[0][sp_FrameCount & 7];
                     xPos->h.i += offset[0];
                     child->y.h.i += offset[1];
                 }
@@ -320,7 +320,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
                     child->x.h.i = x;
                     child->y.h.i = y;
                     child->z.h.i = z;
-                    offset = table.offset[0][D_1F8001F8 & 7];
+                    offset = table.offset[0][sp_FrameCount & 7];
                     xPos->h.i += offset[0];
                     child->y.h.i += offset[1];
                 }
@@ -361,7 +361,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
                     child->x.h.i = x;
                     child->y.h.i = y;
                     child->z.h.i = z;
-                    offset = table.offset[0][D_1F8001F8 & 7];
+                    offset = table.offset[0][sp_FrameCount & 7];
                     xPos->h.i += offset[0];
                     child->y.h.i += offset[1];
                 }
@@ -386,7 +386,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
                     child->x.h.i = x;
                     child->y.h.i = y;
                     child->z.h.i = z;
-                    offset = table.offset[0][D_1F8001F8 & 7];
+                    offset = table.offset[0][sp_FrameCount & 7];
                     xPos->h.i += offset[0];
                     child->y.h.i += offset[1];
                 }
@@ -411,7 +411,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
                     child->x.h.i = x;
                     child->y.h.i = y;
                     child->z.h.i = z;
-                    offset = table.offset[0][D_1F8001F8 & 7];
+                    offset = table.offset[0][sp_FrameCount & 7];
                     xPos->h.i += offset[0];
                     child->y.h.i += offset[1];
                 }
@@ -452,7 +452,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
                     child->x.h.i = x;
                     child->y.h.i = y;
                     child->z.h.i = z;
-                    offset = table.offset[0][D_1F8001F8 & 7];
+                    offset = table.offset[0][sp_FrameCount & 7];
                     xPos->h.i += offset[0];
                     child->y.h.i += offset[1];
                 }
@@ -477,7 +477,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
                     child->x.h.i = x;
                     child->y.h.i = y;
                     child->z.h.i = z;
-                    offset = table.offset[0][D_1F8001F8 & 7];
+                    offset = table.offset[0][sp_FrameCount & 7];
                     xPos->h.i += offset[0];
                     child->y.h.i += offset[1];
                 }
@@ -502,7 +502,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
                     child->x.h.i = x;
                     child->y.h.i = y;
                     child->z.h.i = z;
-                    offset = table.offset[0][D_1F8001F8 & 7];
+                    offset = table.offset[0][sp_FrameCount & 7];
                     xPos->h.i += offset[0];
                     child->y.h.i += offset[1];
                 }
@@ -696,7 +696,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
         {
             /* Read the saved layer before clearing the scratchpad flag. */
             s16 layer = *(volatile s16 *)&obj->anim;
-            D_1F8001C6 = 0;
+            sp_FadeLevel = 0;
             *(volatile u8 *)&obj->depth = layer;
         }
         D_800A539C = 1;
@@ -840,7 +840,7 @@ void x02_SeqFourMsgsTwoActor(Obj *obj) {
         D_800A53D8[1]--;
         if (--obj->clut <= 0) {
             common_SetHudAnimAndLatch(&g_Player, 43, 0);
-            D_1F8001C6 = 0;
+            sp_FadeLevel = 0;
             obj->clut = 80;
             obj->substate2++;
         }
@@ -879,7 +879,7 @@ void x02_SeqFourMsgsTwoActor(Obj *obj) {
         {
             /* Read the saved layer before clearing the scratchpad flag. */
             s16 layer = *(volatile s16 *)&obj->anim;
-            D_1F8001C6 = 0;
+            sp_FadeLevel = 0;
             *(volatile u8 *)&obj->depth = layer;
         }
         D_800A539C = 1;

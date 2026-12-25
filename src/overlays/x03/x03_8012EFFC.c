@@ -192,7 +192,7 @@ void x03_SetBoundsPalAnimRunning(Obj *obj) {
         obj->clut = GetClut(160, 481);
         *(s16 *)&obj->actionId = 6;
         obj->anim = D_8013838C[0];
-        obj->model = D_1F8002F8[2];
+        obj->model = sp_StageModels[2];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -434,7 +434,7 @@ void x03_InitOneTwoSpritesDispatch(Obj *obj) {
             init->boxH = 28;
             init->tpage = 1;
             init->renderFlags = 0;
-            *(volatile s32 *)&obj->model = D_1F8002D0;
+            *(volatile s32 *)&obj->model = sp_CommonSpriteModel;
             *(s16 *)((u8 *)obj + 0xAC) = 0;
             obj->anim = D_8013971C;
             Anim_ReloadCountdown(obj);
@@ -446,7 +446,7 @@ void x03_InitOneTwoSpritesDispatch(Obj *obj) {
             obj->tpage = 10;
             obj->renderFlags = 1;
             obj->clut = GetClut(208, 482);
-            *(volatile s32 *)&obj->model = D_1F8002F8[0];
+            *(volatile s32 *)&obj->model = sp_StageModels[0];
             *(s16 *)((u8 *)obj + 0xAC) = 0;
             obj->anim = D_8013975C;
             Anim_ReloadCountdown(obj);
@@ -495,7 +495,7 @@ void x03_ApplyHorizDriftHeightLimit(Obj *obj) {
         D_8009BCAC = 0;
         break;
     case 1:
-        if (D_1F8001A4) {
+        if (sp_ContactBlocked) {
             D_8009BCAC = 0;
             break;
         }
@@ -755,11 +755,11 @@ void x03_SpawnPathAltSidesOn(Obj *obj) {
             }
             /* Separate child pointers keep both coordinates live across each allocation. */
             if ((u32)((u16)player->x.h.i - 4230) < 190) {
-                if ((D_1F8001F8 & 15) || !(Rand() & 1)) {
+                if ((sp_FrameCount & 15) || !(Rand() & 1)) {
                     break;
                 }
                 {
-                    s32 x = (u16)D_1F800176 - 64;
+                    s32 x = (u16)sp_ViewLeft - 64;
                     s16 y = -1740;
                     Obj *lower = Actor_AllocEnemy();
 
@@ -778,11 +778,11 @@ void x03_SpawnPathAltSidesOn(Obj *obj) {
                     obj->substate++;
                 }
             } else if ((u32)((u16)player->x.h.i - 4420) < 175) {
-                if ((D_1F8001F8 & 15) || !(Rand() & 1)) {
+                if ((sp_FrameCount & 15) || !(Rand() & 1)) {
                     break;
                 }
                 {
-                    s32 x = (u16)D_1F800176 - 64;
+                    s32 x = (u16)sp_ViewLeft - 64;
                     s16 y = -1824;
                     Obj *lower = Actor_AllocEnemy();
 
@@ -818,8 +818,8 @@ void x03_SpawnPathAltSidesOn(Obj *obj) {
                 obj->substate = 0;
                 break;
             }
-            camera = &D_1F800176;
-            if ((u32)((u16)*camera - 4265) >= 115 || (D_1F8001F8 & 15) || !(Rand() & 1)) {
+            camera = &sp_ViewLeft;
+            if ((u32)((u16)*camera - 4265) >= 115 || (sp_FrameCount & 15) || !(Rand() & 1)) {
                 break;
             }
             child = Actor_AllocEnemy();
@@ -2408,7 +2408,7 @@ void x03_TriggerDialogInPlayerRange(Obj *obj) {
         D_800A544A = 0;
         *(volatile u16 *)&obj->dirFlags = *(u16 *)((u8 *)obj + 0xBC);
         count = &D_8009C332;
-        D_1F8001C6 = 0;
+        sp_FadeLevel = 0;
         (*count)++;
         obj->onFlaggedCell = 0;
         obj->substate = 0;
@@ -2484,7 +2484,7 @@ void x03_InitCollBoundsModelAnim(Obj *obj) {
     obj->boxHalfH = D_80135490[obj->subtype].box[2];
     obj->boxH = D_80135490[obj->subtype].box[3];
     obj->tpage = D_80135490[obj->subtype].unk1E;
-    obj->model = D_1F8002C8[D_80135490[obj->subtype].idx];
+    obj->model = sp_TexSlots[D_80135490[obj->subtype].idx];
     obj->anim = D_80135490[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->renderFlags = 1;

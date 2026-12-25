@@ -5,7 +5,7 @@ extern FrameBuffer *sp_DrawFrameBuffer;   /* buffer being drawn this frame */
 void Gfx_CompactOTLinks(void *);
 void DrawOTag(void *);
 
-extern s32 D_1F8002A0, D_1F8001D8;
+extern s32 D_1F8002A0, sp_TimerEvent;
 extern u8 D_1F8001BD, D_1F8001BE, D_1F8001BF;
 extern s16 D_8009AFE8[];
 extern u8 D_800A1890[];
@@ -71,34 +71,34 @@ void Game_Main(void) {
     Thread_InitSlots();
     Thread_SetEntryAndOpen(0, Startup_TaskLoop);
     EnterCriticalSection();
-    D_1F8001D8 = OpenEvent(0xF2000003, 2, 0x1000, Timer_Tick);
+    sp_TimerEvent = OpenEvent(0xF2000003, 2, 0x1000, Timer_Tick);
     ExitCriticalSection();
-    EnableEvent(D_1F8001D8);
+    EnableEvent(sp_TimerEvent);
     SetRCnt(0xF2000003, 1, 0x1000);
     StartRCnt(0xF2000003);
     SetDispMask(1);
 
     for (;;) {
-        D_1F8001E8 = 0;
+        sp_VSyncCount = 0;
         ClearOTagR(((FrameBuffer *)sp_CurFrameBuffer)->ot, 0x328);
-        if (D_1F8001F0 <= 0x4000) {
-            D_8009C8A8 = D_800A1890 + D_1F8001F4 * 0x780;
+        if (sp_FrameTime <= 0x4000) {
+            D_8009C8A8 = D_800A1890 + sp_CurBufIdx * 0x780;
             Thread_Schedule();
         }
         if (D_1F8001EC) {
             DrawSync(0);
         }
-        while (D_1F8001E8 < D_1F8001EA) {
+        while (sp_VSyncCount < D_1F8001EA) {
             /* The event callback increments the tick counter. */
         }
         if (!D_1F8001EC) {
             ResetGraph(1);
         }
 
-        switch (D_1F8001CC) {
+        switch (sp_MainState) {
         case 0:
         case 1:
-            if (D_1F8001F0 <= 0x4000) {
+            if (sp_FrameTime <= 0x4000) {
                 Gfx_FlipBuffers();
                 Thread_TickSleepers();
             }
@@ -106,8 +106,8 @@ void Game_Main(void) {
         case 2:
             break;
         case 3:
-            D_1F8001CC = 2;
-            if (D_1F8001F0 <= 0x4000) {
+            sp_MainState = 2;
+            if (sp_FrameTime <= 0x4000) {
                 Gfx_FlipBuffers();
                 Thread_TickSleepers();
             }
@@ -139,29 +139,29 @@ void Game_Main(void) {
     Thread_InitSlots();
     Thread_SetEntryAndOpen(0, Startup_TaskLoop);
     EnterCriticalSection();
-    D_1F8001D8 = OpenEvent(0xF2000003, 2, 0x1000, Timer_Tick);
+    sp_TimerEvent = OpenEvent(0xF2000003, 2, 0x1000, Timer_Tick);
     ExitCriticalSection();
     buttons = &D_8009EB5A;
-    EnableEvent(D_1F8001D8);
+    EnableEvent(sp_TimerEvent);
     SetDispMask(1);
 
     for (;;) {
-        D_1F8001E8 = 0;
-        if (D_1F8001F0 <= 0x4000) {
-            D_8009C8A8 = D_800A1890 + D_1F8001F4 * 0x780;
+        sp_VSyncCount = 0;
+        if (sp_FrameTime <= 0x4000) {
+            D_8009C8A8 = D_800A1890 + sp_CurBufIdx * 0x780;
             Thread_Schedule();
         }
         if (D_1F8001EC) {
             DrawSync(0);
         }
-        while (D_1F8001E8 < D_1F8001EA) {
+        while (sp_VSyncCount < D_1F8001EA) {
             /* The event callback increments the tick counter. */
         }
         if (!D_1F8001EC) {
             ResetGraph(1);
         }
 
-        if (D_1F8001BD && (D_1F8001D1 | D_1F8001D0)) {
+        if (D_1F8001BD && (sp_ResetFlag | sp_PauseFlag)) {
             while (~*buttons & 0x200) {
                 if (~*buttons & 0x80) {
                     D_8009AFE8[0] -= 4;
@@ -180,10 +180,10 @@ void Game_Main(void) {
             }
         }
 
-        switch (D_1F8001CC) {
+        switch (sp_MainState) {
         case 0:
         case 1:
-            if (D_1F8001F0 <= 0x4000) {
+            if (sp_FrameTime <= 0x4000) {
                 Gfx_FlipBuffers();
                 Thread_TickSleepers();
             }
@@ -191,8 +191,8 @@ void Game_Main(void) {
         case 2:
             break;
         case 3:
-            D_1F8001CC = 2;
-            if (D_1F8001F0 <= 0x4000) {
+            sp_MainState = 2;
+            if (sp_FrameTime <= 0x4000) {
                 Gfx_FlipBuffers();
                 Thread_TickSleepers();
             }
@@ -200,29 +200,29 @@ void Game_Main(void) {
         }
 
         if (D_1F8001BF) {
-            if (!D_1F8001CC && (D_1F8001D1 | D_1F8001D0) && D_1F8001CE == 1) {
+            if (!sp_MainState && (sp_ResetFlag | sp_PauseFlag) && sp_LoadReady == 1) {
                 if (sp_PadPressed & 0x400) {
-                    D_1F8001F0 = 0x8000 - D_1F8001F0;
+                    sp_FrameTime = 0x8000 - sp_FrameTime;
                 }
             }
         } else if (D_1F8001BE) {
-            if (!D_1F8001CC && (D_1F8001D1 | D_1F8001D0) && D_1F8001CE == 1) {
+            if (!sp_MainState && (sp_ResetFlag | sp_PauseFlag) && sp_LoadReady == 1) {
                 if (sp_PadPressed & 0x400) {
                     D_1F8001EE = 1 - D_1F8001EE;
-                    D_1F8001F0 = D_1F8001EE << 15;
+                    sp_FrameTime = D_1F8001EE << 15;
                 }
                 if (D_1F8001EE) {
-                    D_1F8001F0 = 0x8000;
+                    sp_FrameTime = 0x8000;
                     if (sp_PadPressed & 0x100) {
-                        D_1F8001F0 = 0;
+                        sp_FrameTime = 0;
                     }
                 } else if (sp_PadPressed & 0x100) {
-                    D_1F8001F0 = (~D_1F8001F0 & 0x4000) | (D_1F8001F0 & 0xBFFF);
-                    if (!(D_1F8001F0 & 0x4000)) {
-                        D_1F8001F0 &= 0xFFF0;
+                    sp_FrameTime = (~sp_FrameTime & 0x4000) | (sp_FrameTime & 0xBFFF);
+                    if (!(sp_FrameTime & 0x4000)) {
+                        sp_FrameTime &= 0xFFF0;
                     }
-                } else if (D_1F8001F0 & 0x4000) {
-                    D_1F8001F0 = (D_1F8001F0 + 1) & 0xFFF3;
+                } else if (sp_FrameTime & 0x4000) {
+                    sp_FrameTime = (sp_FrameTime + 1) & 0xFFF3;
                 }
             }
         }
@@ -238,9 +238,9 @@ void Gfx_FlipBuffers(void) {
     s16 idx;
 
 #ifdef VERSION_JP
-    D_1F8001F4 = idx = D_1F8001F4 ^ 1;
+    sp_CurBufIdx = idx = sp_CurBufIdx ^ 1;
 #else
-    D_1F8001F4 = idx = 1 - D_1F8001F4;
+    sp_CurBufIdx = idx = 1 - sp_CurBufIdx;
 #endif
     prev = (FrameBuffer *)sp_CurFrameBuffer;
     sp_CurFrameBuffer = (u8 *)&g_FrameBuffers[idx];

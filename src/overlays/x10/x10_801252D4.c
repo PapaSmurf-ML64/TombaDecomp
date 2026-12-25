@@ -506,7 +506,7 @@ void x10_InitBoundsAnimOffsetLayer(Obj *obj) {
     obj->boxHalfH = D_8012E6DC[obj->subtype].box[2];
     obj->boxH = D_8012E6DC[obj->subtype].box[3];
     obj->tpage = D_8012E6DC[obj->subtype].unk1E;
-    obj->model = D_1F8002C8[D_8012E6DC[obj->subtype].idx];
+    obj->model = sp_TexSlots[D_8012E6DC[obj->subtype].idx];
     obj->anim = D_8012E6DC[obj->subtype].anims[0];
     Anim_ReloadCountdown(obj);
     flags = obj->dispatchList;
@@ -585,7 +585,7 @@ void x10_OscPlayersHeightMoveMode(Obj *obj, s32 mode) {
         offset = g_SinTable[obj->unkA7];
         g_Player.y.w = obj->originY;
         g_Player.y.w += offset * 128;
-        if (mode && !(D_1F8001F8 & 31)) {
+        if (mode && !(sp_FrameCount & 31)) {
             Sound_PlayGetChannel(14);
         }
     }

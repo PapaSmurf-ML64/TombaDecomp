@@ -16,7 +16,7 @@ void x19_AreaUpdate(Obj *obj) {
         D_8007C5D4[obj->subtype](obj);
         if (g_PlayerX < 30 && g_PlayerY >= -59) {
             Event_TryStart((u8 *)obj, 1, 0);
-        } else if (D_1F800172 == 90 && sp_CameraX < 17 && D_1F80016E >= -77) {
+        } else if (sp_CameraZ == 90 && sp_CameraX < 17 && sp_CameraY >= -77) {
             Event_TryStart((u8 *)obj, 1, 1);
         }
         break;

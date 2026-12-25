@@ -21,7 +21,7 @@ void x05_AreaUpdate(Obj *obj) {
         break;
     case 1:
         D_8007C5D4[obj->subtype](obj);
-        if (sp_CameraX < 20 && D_1F80016E >= -59) {
+        if (sp_CameraX < 20 && sp_CameraY >= -59) {
             Event_TryStart((u8 *)obj, 1, 0);
         }
         break;
@@ -66,14 +66,14 @@ void x05_SetUpSubtypeAnimUpdate(Obj *obj) {
             obj->anim = D_801193B8[obj->subtype];
             break;
         }
-        obj->model = D_1F8002C8[3];
+        obj->model = sp_TexSlots[3];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
         obj->inView = 1;
         /* The scalar X store keeps the camera Y load after it. */
-        *(s16 *)((u8 *)obj + 0x12) = obj->originX - D_1F800176;
-        obj->y.h.i = obj->originY - D_1F800186;
+        *(s16 *)((u8 *)obj + 0x12) = obj->originX - sp_ViewLeft;
+        obj->y.h.i = obj->originY - sp_ViewBottom;
         ObjList3_Push(obj);
         Anim_Tick(obj);
         break;
@@ -103,7 +103,7 @@ void x05_InitAnimObjProgCounter(Obj *obj) {
         obj->boxH = 16;
         obj->tpage = 7;
         obj->renderFlags = 0;
-        obj->model = D_1F8002C8[10];
+        obj->model = sp_TexSlots[10];
         obj->anim = D_801197E0[obj->variant];
         Anim_ReloadCountdown(obj);
         break;
@@ -170,7 +170,7 @@ void x05_ChooseContactHelperHandleAnim(Obj *obj) {
     case 1:
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            D_1F8001C6 = 0;
+            sp_FadeLevel = 0;
             g_GameState.eventLock = 0;
             g_Player.moveSpeed = 0;
             if (!g_GameState.unk7) {
@@ -202,7 +202,7 @@ void x05_ChooseContactHelperHandleAnim(Obj *obj) {
         break;
     case 4:
         Audio_InvalidateAndRestart(0x2E, 0);
-        D_1F8001C6 = 0;
+        sp_FadeLevel = 0;
         D_8009C255 = 2;
         g_GameState.eventLock = 0;
         g_Player.moveSpeed = 0;
@@ -232,7 +232,7 @@ void x05_ChooseContactHelperHandleAnim(Obj *obj) {
         g_Player.substate = 0;
         g_Player.substate2 = 0;
         facing = *(u16 *)obj->padBC;
-        D_1F8001C6 = 0;
+        sp_FadeLevel = 0;
         obj->onFlaggedCell = 0;
 clear_step:
         obj->substate = 0;
@@ -277,7 +277,7 @@ void x05_SpawnHelperTriggerRestoreFlags(Obj *obj) {
             {
                 u16 flags;
 
-                D_1F8001C6 = 0;
+                sp_FadeLevel = 0;
                 g_GameState.eventLock = 0;
                 g_Player.moveSpeed = 0;
                 if (!g_GameState.unk7) {
@@ -336,7 +336,7 @@ void x05_SelectContactHelperModeBit(Obj *obj) {
             {
                 u16 flags;
 
-                D_1F8001C6 = 0;
+                sp_FadeLevel = 0;
                 g_GameState.eventLock = 0;
                 g_Player.moveSpeed = 0;
                 if (!g_GameState.unk7) {
@@ -399,7 +399,7 @@ void x05_SelectContactHelperModeBit2(Obj *obj) {
             {
                 u16 flags;
 
-                D_1F8001C6 = 0;
+                sp_FadeLevel = 0;
                 g_GameState.eventLock = 0;
                 g_Player.moveSpeed = 0;
                 if (!g_GameState.unk7) {
@@ -462,7 +462,7 @@ void x05_SelectHelperEventFlagSet(Obj *obj) {
             {
                 u16 flags;
 
-                D_1F8001C6 = 0;
+                sp_FadeLevel = 0;
                 g_GameState.eventLock = 0;
                 g_Player.moveSpeed = 0;
                 if (!g_GameState.unk7) {
@@ -520,7 +520,7 @@ void x05_StartHelper62PlayCue(Obj *obj) {
             {
                 u16 flags;
 
-                D_1F8001C6 = 0;
+                sp_FadeLevel = 0;
                 g_GameState.eventLock = 0;
                 g_Player.moveSpeed = 0;
                 if (!g_GameState.unk7) {
@@ -585,7 +585,7 @@ void x05_SelectInteractHandlerSpawnRecords(Obj *obj) {
                     {
                         u16 flags;
 
-                        D_1F8001C6 = 0;
+                        sp_FadeLevel = 0;
                         g_GameState.eventLock = 0;
                         g_Player.moveSpeed = 0;
                         if (!g_GameState.unk7) {
@@ -622,7 +622,7 @@ void x05_LoadObjsSubtypeCfgStart(Obj *obj) {
     obj->boxHalfH = D_80116A14[obj->subtype].unk2;
     obj->boxH = D_80116A14[obj->subtype].unk3;
     obj->tpage = D_80116A14[obj->subtype].unk4;
-    obj->model = D_1F8002C8[D_80116A14[obj->subtype].unk6];
+    obj->model = sp_TexSlots[D_80116A14[obj->subtype].unk6];
     obj->anim = D_80116A14[obj->subtype].animations[obj->animSelect];
     Anim_ReloadCountdown(obj);
     state = obj->state + 1;

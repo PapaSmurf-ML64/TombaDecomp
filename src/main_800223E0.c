@@ -20,7 +20,7 @@ extern u32 SpuSetReverbVoice(s32, u32);
 extern s32 Sound_AllocVoice(s32);
 extern s16 D_800A3030[];
 extern s16 D_800A2790, D_8009B074, D_8009B078;
-extern u8 D_1F8001CF;
+extern u8 sp_LoadBusy;
 extern void Pool_ResetAll(void);
 extern u8 D_800778E4[], D_800778E5[];
 extern Frame8 *D_80077AEC[];
@@ -45,7 +45,7 @@ void Loader_QueueEntry(s32, s32);
 void Sound_StopAll(void);
 s32 func_800E9438(void);
 
-extern u16 D_1F8001FE;
+extern u16 sp_PadPrev;
 #ifdef VERSION_JP
 extern u16 D_8009C958;
 extern u16 D_8009EB52;
@@ -60,7 +60,7 @@ void Pad_Read(void) {
     g_PadHeld[1] = ((volatile u16 *)D_8009EB58)[1];
     sp_PadPressed = ~D_8009C9DC & g_PadHeld[0];
     D_8009C958 = ~(u16)D_8009C9DE & g_PadHeld[1];
-    D_1F8001FE = ~g_PadHeld[0] & D_8009C9DC;
+    sp_PadPrev = ~g_PadHeld[0] & D_8009C9DC;
     D_8009EB52 = ~g_PadHeld[1] & (u16)D_8009C9DE;
 #else
     volatile u16 *held = g_PadHeld;
@@ -74,7 +74,7 @@ void Pad_Read(void) {
     /* Refer to the array directly to reload the mask before storing the presses. */
     current = g_PadHeld[0];
     sp_PadPressed = pressed;
-    D_1F8001FE = ~current & D_8009C9DC;
+    sp_PadPrev = ~current & D_8009C9DC;
     Pad_UpdateVibration();
 #endif
 }

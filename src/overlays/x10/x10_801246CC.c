@@ -277,7 +277,7 @@ void x10_InitBoundsSelectFirstAnim(Obj *obj) {
     obj->boxHalfH = D_8012E6D0[obj->subtype].box[2];
     obj->boxH = D_8012E6D0[obj->subtype].box[3];
     obj->tpage = D_8012E6D0[obj->subtype].unk1E;
-    obj->model = D_1F8002C8[D_8012E6D0[obj->subtype].idx];
+    obj->model = sp_TexSlots[D_8012E6D0[obj->subtype].idx];
     Anim_ReloadCountdown(obj);
     obj->anim = D_8012E6D0[obj->subtype].anims[0];
     Anim_Step(obj, 0);

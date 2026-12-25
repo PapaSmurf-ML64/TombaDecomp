@@ -83,7 +83,7 @@ GCC merges the separate calls to `Anim_Step` in the three branches.
 
 `x02_StartAreaTransOnPlayer` dispatches on `unk6`. Contact in substate 0 starts
 the transition only when `unk1` is set and `x02_CheckPlayerOverlapEventPlayer` succeeds.
-It saves the object's X and Y in `D_1F80018C` and `D_1F800190` and
+It saves the object's X and Y in `sp_CamTargetX` and `sp_CamTargetY` and
 sets the timer to 10.
 
 - Substate 1 decrements the timer and switches phase when it reaches
@@ -120,7 +120,7 @@ On successful allocation, `x02_SpawnRandomBurstEffect` marks the object active, 
 kind `0x31` and subtype 1, and initializes the integer halves of its inline
 X, Y, and Z coordinates from the supplied position. It selects a signed X/Y
 offset pair from `D_80115344` using the low bit of the group argument and
-the low three bits of the frame counter `D_1F8001F8`.
+the low three bits of the frame counter `sp_FrameCount`.
 
 The X offset updates the integer half of the first coordinate in the position
 buffer selected by `unk40`. The Y offset updates the integer half of the

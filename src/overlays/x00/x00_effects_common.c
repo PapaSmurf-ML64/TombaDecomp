@@ -170,7 +170,7 @@ void common_InitEffectSubtype(Obj *o) {
     if (o->subtype == 0)
         priority = 1;
     o->depth = priority;
-    o->model = D_1F8002D4[0];
+    o->model = sp_StageSpriteModels[0];
     o->anim = D_8013A458[o->subtype];
     Anim_ReloadCountdown(o);
 }
@@ -279,7 +279,7 @@ void common_UpdateParticleBurst(Obj *o) {
                 p->active = 1;
                 p->type = OBJ_EFFECT_PARTICLE_BURST;
                 p->subtype = 1;
-                *(s16 *)&p->actionId = (D_1F800198 + *(u16 *)&D_1F8001F8) & 1;
+                *(s16 *)&p->actionId = (sp_LoopIdx + *(u16 *)&sp_FrameCount) & 1;
                 p->variant = Rand() & 7;
                 p->xRef->w = o->xRef->w;
                 p->xRef->h.i += o->timer * 2 - 8;
@@ -294,7 +294,7 @@ void common_UpdateParticleBurst(Obj *o) {
             break;
         case 1:
             o->state++;
-            if ((*(u16 *)&D_1F8001F8 + D_1F800198) & 1)
+            if ((*(u16 *)&sp_FrameCount + sp_LoopIdx) & 1)
                 o->timer = 50;
             else
                 o->timer = 30;
@@ -310,7 +310,7 @@ void common_UpdateParticleBurst(Obj *o) {
                 o->tpage = 9;
                 o->anim = func_8012D3D8[*(s16 *)&o->actionId];
             }
-            o->model = D_1F8002D4[0];
+            o->model = sp_StageSpriteModels[0];
             switch (o->variant) {
             case 0: case 1:
                 o->drawMode = 0;
@@ -358,7 +358,7 @@ void common_UpdateParticleBurst(Obj *o) {
                 p->active = 1;
                 p->type = OBJ_EFFECT_PARTICLE_BURST;
                 p->subtype = 3;
-                *(s16 *)&p->actionId = (D_1F800198 + *(u16 *)&D_1F8001F8) & 1;
+                *(s16 *)&p->actionId = (sp_LoopIdx + *(u16 *)&sp_FrameCount) & 1;
                 p->variant = o->timer + 7;
                 p->xRef->w = o->xRef->w;
                 p->y.w = o->y.w;
@@ -372,7 +372,7 @@ void common_UpdateParticleBurst(Obj *o) {
             o->renderFlags = 0;
             o->tpage = 8;
             o->anim = D_8013D8FC[*(s16 *)&o->actionId];
-            o->model = D_1F8002D4[0];
+            o->model = sp_StageSpriteModels[0];
             o->drawMode = 2;
             o->rot = (Rand() & 3) * 16;
             if (!((o->variant - 8) & 1))
@@ -542,7 +542,7 @@ void common_AnimateStageEffect(Obj *o) {
     switch (o->state) {
     case 0:
         o->state++;
-        model = D_1F8002D0;
+        model = sp_CommonSpriteModel;
         subtype = o->subtype;
         o->tpage = 1;
         o->depth = -30;
@@ -709,7 +709,7 @@ void common_SpawnStageEffect(s32 type, s16 x, s16 y, s16 z) {
         p->subtype = variant;
         p->z.w = depth;
         p->tpage = D_80113E34[*stage][0];
-        p->model = D_1F8002C8[D_80113E36[*stage][0]];
+        p->model = sp_TexSlots[D_80113E36[*stage][0]];
         if ((s16)type == 2 && *(s32 *)stage == 0x50000) {
             variant = 3;
         }
@@ -769,7 +769,7 @@ void common_SpinFallBlinkingEffect(Obj *o) {
             o->rot = angle & 255;
         } while (0);
         Obj_MoveXByTable(o, o->timer2);
-        if (o->timer >= 30 || ((D_1F8001F8 + D_1F800198) & 1))
+        if (o->timer >= 30 || ((sp_FrameCount + sp_LoopIdx) & 1))
             Obj_DispatchIfVisible(o);
         if (--o->timer == -1)
             o->state = 2;
@@ -845,7 +845,7 @@ void common_UpdateBlinkingSprite(Obj *o) {
             o->substate++;
             break;
         case 1:
-            if ((*(u16 *)&D_1F8001F8 >> 2) & 1) {
+            if ((*(u16 *)&sp_FrameCount >> 2) & 1) {
                 Obj_DispatchIfVisible(o);
             }
             if (--o->timer == -1) {
@@ -896,7 +896,7 @@ void common_ChildFollowAndRelease(Obj *o) {
 }
 
 typedef struct OvlSpawnDef {
-    s16 slot;    /* index into the scratchpad pointer table D_1F8002C8 */
+    s16 slot;    /* index into the scratchpad pointer table sp_TexSlots */
     s16 pad2;
     void **anims; /* animation table, indexed by obj 0xC */
     s32 pad8;
@@ -908,7 +908,7 @@ extern OvlSpawnDef D_80113F70[];
 void common_InitEffectFromSpawnDef(Obj *o) {
     u16 f;
     *(s16 *)((u8 *)o + 0x1E) = 0x13;
-    *(s32 *)((u8 *)o + 0x3C) = D_1F8002C8[D_80113F70[o->subtype].slot];
+    *(s32 *)((u8 *)o + 0x3C) = sp_TexSlots[D_80113F70[o->subtype].slot];
     o->anim = D_80113F70[o->subtype].anims[o->variant];
     Anim_ReloadCountdown(o);
     f = g_Player.dirFlags;
@@ -1173,7 +1173,7 @@ void common_InitAndDispatchEffectSub(Obj *o) {
             break;
         }
         o->tpage = 0x13;
-        o->model = D_1F8002C8[D_80113F70[o->subtype].slot];
+        o->model = sp_TexSlots[D_80113F70[o->subtype].slot];
         o->anim = D_80113F70[o->subtype].anims[o->variant];
         Anim_ReloadCountdown(o);
         f = D_800A53C6;
@@ -1326,7 +1326,7 @@ void common_SpawnEightColorParticles(s32 color) {
             p->unkA5 = 12;
             p->dirFlags = i << 5;
             p->rotX = 176;
-            switch (D_1F8001C8 & 1) {
+            switch (sp_FadeTarget & 1) {
             case 0:
                 p->rotY = ((p->dirFlags - 64) & 255) << 4;
                 break;
@@ -1365,22 +1365,22 @@ void common_OrbitCameraFadeEffect(Obj *o) {
         *(s16 *)(o->padCD + 3) = 0;
         break;
     case 1:
-        switch (D_1F8001C8 & 1) {
+        switch (sp_FadeTarget & 1) {
         case 0:
             o->dirFlags = (o->dirFlags + 3) & 255;
             o->rotY = ((o->dirFlags - 64) & 255) << 4;
             offset = ((g_SinTable[(u8)o->dirFlags] * 3) >> 11) - 16;
-            o->y.h.i = D_1F80016E - offset;
+            o->y.h.i = sp_CameraY - offset;
             break;
         case 1:
             o->dirFlags = (o->dirFlags - 3) & 255;
             o->rotY = ((o->dirFlags - 128) & 255) << 4;
             offset = ((g_SinTable[(u8)o->dirFlags] * 3) >> 11) + 16;
-            o->y.h.i = D_1F80016E + offset;
+            o->y.h.i = sp_CameraY + offset;
             break;
         }
         o->xRef->h.i = sp_CameraX + ((D_8007DB88[(u8)o->dirFlags] * (s8)o->unkA5) >> 12);
-        o->xRef2->h.i = D_1F800172 + ((g_SinTable[(u8)o->dirFlags] * (s8)o->unkA5) >> 12);
+        o->xRef2->h.i = sp_CameraZ + ((g_SinTable[(u8)o->dirFlags] * (s8)o->unkA5) >> 12);
         o->depth = D_800A53A7 - 1;
         if (o->timer >= 50) {
             if (!(s16)(o->timer % 7))
@@ -1438,7 +1438,7 @@ typedef struct {
 
 /* Transform the four local vertices stored in the object, emit a semi-transparent POLY_G4 and DR_MODE. */
 void common_DrawTransQuadG4(Obj *o) {
-    GteMatrix *m20 = &D_1F800020;
+    GteMatrix *m20 = &sp_WorkMatrix2;
     GteSVec *pos;
     GteMatrix *m00;
     EffectPolyG4 *p;
@@ -1448,16 +1448,16 @@ void common_DrawTransQuadG4(Obj *o) {
     RotMatrixZ(o->rot, m20);
     RotMatrixX(o->rotX, m20);
     RotMatrixY(o->rotY, m20);
-    pos = &D_1F800068;
+    pos = &sp_GteVecOut;
     pos->x = o->x.h.i;
-    m00 = &D_1F800000;
-    D_1F800068.y = o->y.h.i;
-    D_1F800068.z = o->z.h.i;
+    m00 = &sp_WorkMatrix;
+    sp_GteVecOut.y = o->y.h.i;
+    sp_GteVecOut.z = o->z.h.i;
     MulMatrix0(&sp_ViewCam.mat, m20, m00);
     ApplyRotMatrix(pos, m00->t);
     m00->t[0] += sp_ViewCam.mat.t[0];
-    D_1F800000.t[1] += sp_ViewCam.mat.t[1];
-    D_1F800000.t[2] += sp_ViewCam.mat.t[2];
+    sp_WorkMatrix.t[1] += sp_ViewCam.mat.t[1];
+    sp_WorkMatrix.t[2] += sp_ViewCam.mat.t[2];
     SetRotMatrix(m00);
     SetTransMatrix(m00);
 
@@ -1485,11 +1485,11 @@ void common_DrawTransQuadG4(Obj *o) {
         gte_ldv0(v3);
         gte_rtps();
         gte_avsz4();
-        gte_stotz(&D_1F800070);
+        gte_stotz(&sp_ProjXY);
         gte_stsxy(&p->xy3);
     }
 
-    Gfx_AddPrimAtOffsetZ((u32 *)p, sp_CurFrameBuffer + 0x10, D_1F800070, o->depth, 0x08000000);
+    Gfx_AddPrimAtOffsetZ((u32 *)p, sp_CurFrameBuffer + 0x10, sp_ProjXY, o->depth, 0x08000000);
     sp_NextPrim += sizeof(EffectPolyG4);
     mode = sp_NextPrim;
 #ifdef VERSION_EU
@@ -1497,7 +1497,7 @@ void common_DrawTransQuadG4(Obj *o) {
 #else
     SetDrawMode(mode, 0, 0, (GetGraphType() == 1 || GetGraphType() == 2) ? 0x80 : 0x20, 0);
 #endif
-    AddPrim(sp_CurFrameBuffer + 0x10 + D_1F800070 * 4 + o->depth * 4, mode);
+    AddPrim(sp_CurFrameBuffer + 0x10 + sp_ProjXY * 4 + o->depth * 4, mode);
     sp_NextPrim += 0xC;
 }
 #endif
@@ -1522,7 +1522,7 @@ void common_InitBoundsAndContact(Obj *o) {
         o->boxHalfH = 54;
         o->boxH = 54;
         o->tpage = o->brightness;
-        switch ((s16)D_1F8001C8) {
+        switch ((s16)sp_FadeTarget) {
         case 0:
             o->unkA7 = 16;
             o->rotX = 0;

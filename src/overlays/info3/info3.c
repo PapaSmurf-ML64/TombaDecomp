@@ -188,7 +188,7 @@ void info3_CollectModelParts(SPartList *list, SPartFile *file) {
         list->count = 1;
         break;
     default:
-        start = (D_1F800176 - 120) / 80;
+        start = (sp_ViewLeft - 120) / 80;
         end = start + 8;
         if (start < 0) {
             start = 0;
@@ -217,7 +217,7 @@ void info3_SpinDecorWaitC18C(Obj *obj) {
     case 1:
         if (obj->variant == 0) {
             if ((u16)(obj->xRef->h.i - sp_CameraX + 0x20) <= 0x40 &&
-                (u16)(((u16 *)&obj->y)[1] - *(u16 *)&D_1F80016E + 0x30) <= 0x60) {
+                (u16)(((u16 *)&obj->y)[1] - *(u16 *)&sp_CameraY + 0x30) <= 0x60) {
                 obj->timer = 0x10;
                 obj->substate++;
             }
@@ -247,7 +247,7 @@ void info3_SpinDecorUpdate(Obj *obj) {
     case 0:
         if (obj->variant == 0) {
             if ((u16)(obj->xRef->h.i - sp_CameraX + 0x20) <= 0x40 &&
-                (u16)(((u16 *)&obj->y)[1] - *(u16 *)&D_1F80016E + 0x30) <= 0x60) {
+                (u16)(((u16 *)&obj->y)[1] - *(u16 *)&sp_CameraY + 0x30) <= 0x60) {
                 obj->timer = 0x10;
                 obj->substate++;
             }
@@ -283,7 +283,7 @@ void info3_SpinDecorWaitC189(Obj *obj) {
     case 1:
         if (obj->variant == 0) {
             if ((u16)(obj->xRef->h.i - sp_CameraX + 0x20) <= 0x40 &&
-                (u16)(((u16 *)&obj->y)[1] - *(u16 *)&D_1F80016E + 0x30) <= 0x60) {
+                (u16)(((u16 *)&obj->y)[1] - *(u16 *)&sp_CameraY + 0x30) <= 0x60) {
                 obj->timer = 0x10;
                 obj->substate++;
             }
@@ -681,10 +681,10 @@ void info3_SetModeDirAnim(Obj *obj, s16 mode, u16 dir) {
 }
 
 /* Set the state-block animation id from unk2E (plus 0x10 while the
-   button in D_1F8003C4 is held) and, when it changed, start the matching
+   button in sp_BtnConfirm is held) and, when it changed, start the matching
    animation for direction unk2E. */
 void info3_UpdateDirAnim(Obj *obj) {
-    if (g_PadHeld[0] & D_1F8003C4) {
+    if (g_PadHeld[0] & sp_BtnConfirm) {
         u16 id;
 
         id = obj->dirFlags + 0x10;
@@ -831,7 +831,7 @@ void info3_PadMove(Obj *obj) {
                 obj->unkB6 = 0;
             } else {
                 obj->unkB6 = (direction & 7) << 5;
-                speed = g_PadHeld[0] & D_1F8003C4;
+                speed = g_PadHeld[0] & sp_BtnConfirm;
                 if (speed == 0) {
                     speed = 0x180;
                 } else {
@@ -864,9 +864,9 @@ void info3_PadMove(Obj *obj) {
             obj->substate = 2;
             obj->substate2 = 0;
 #ifdef VERSION_JP
-        } else if (sp_PadPressed & D_1F8003C8) {
+        } else if (sp_PadPressed & sp_BtnCancel) {
 #else
-        } else if (sp_PadPressed & D_1F8003C4) {
+        } else if (sp_PadPressed & sp_BtnConfirm) {
 #endif
             obj->actionId = 1;
             obj->dirFlags |= 8;
@@ -1022,7 +1022,7 @@ void info3_PlayerAscendTransition(Obj *obj) {
         goto advance;
     }
     case 1:
-        if (obj->substate3 && (D_1F8001F8 & 3) == 0) {
+        if (obj->substate3 && (sp_FrameCount & 3) == 0) {
             Sound_PlayGetChannel(0x16);
         }
         Anim_Tick(obj);
@@ -1401,9 +1401,9 @@ void info3_PlayerRectTriggerCheck(Obj *obj) {
                 obj->substate = 2;
                 obj->substate2 = 0;
 #ifdef VERSION_JP
-            } else if (sp_PadPressed & D_1F8003C8) {
+            } else if (sp_PadPressed & sp_BtnCancel) {
 #else
-            } else if (sp_PadPressed & D_1F8003C4) {
+            } else if (sp_PadPressed & sp_BtnConfirm) {
 #endif
                 obj->actionId = 1;
                 obj->dirFlags |= 8;
@@ -1559,7 +1559,7 @@ void info3_PlayerRectTriggerCheck(Obj *obj) {
 }
 
 void Pad_AnalogToButtons(void);
-extern u16 D_1F8001FE;
+extern u16 sp_PadPrev;
 extern u8 D_8009EB58[];
 
 /* Player task: save the pad state, apply the fallback preset for variants
@@ -1577,7 +1577,7 @@ void info3_PlayerTask(Obj *obj) {
         copy(pad, (u16 *)g_PadHeld, 8);
     }
     pressed = sp_PadPressed;
-    released = D_1F8001FE;
+    released = sp_PadPrev;
 #endif
     if (obj->subtype == 1) {
         g_Player.clut = D_8007D5BC[4][0];
@@ -1619,15 +1619,15 @@ void info3_PlayerTask(Obj *obj) {
     }
     /* Pointer reads keep each load after the previous camera store. */
     sp_CameraX = (*(s16 **)((u8 *)obj + 0x40))[1];
-    D_1F80016E = *(s16 *)((u8 *)obj + 0x16);
-    D_1F800172 = (*(s16 **)((u8 *)obj + 0x44))[1];
+    sp_CameraY = *(s16 *)((u8 *)obj + 0x16);
+    sp_CameraZ = (*(s16 **)((u8 *)obj + 0x44))[1];
 #ifndef VERSION_JP
     {
         void *(*copy)(void *, const void *, u32) = memcpy;
         copy((u16 *)g_PadHeld, pad, 8);
     }
     sp_PadPressed = pressed;
-    D_1F8001FE = released;
+    sp_PadPrev = released;
 #endif
 }
 
@@ -1702,7 +1702,7 @@ void info3_DrawRotatedPortraitParts(Obj *obj) {
     /* Volatile read reloads obj->unk3C for the part pointer calculation. */
     part = (Info3SprPart *)(*(volatile s32 *)&obj->model + frame[1]);
     *count = frame[0];
-    if (((u16 *)(D_8009B698 + 0x28))[D_1F8001F4] != *frameIdx) {
+    if (((u16 *)(D_8009B698 + 0x28))[sp_CurBufIdx] != *frameIdx) {
         Portrait_Load((u8 *)obj);
     }
 
@@ -1715,7 +1715,7 @@ void info3_DrawRotatedPortraitParts(Obj *obj) {
         *px = (s8)part->x;
         *py = (s8)part->y;
         poly->code = 0x2D;
-        poly->u0 = part->u0 + (D_1F8001F4 << 6) + 4;
+        poly->u0 = part->u0 + (sp_CurBufIdx << 6) + 4;
         poly->v0 = part->v0 + 4;
         poly->u1 = poly->u0 + part->w;
         poly->v1 = poly->v0;
@@ -1874,7 +1874,7 @@ void info3_DrawSpriteParts(Obj *obj) {
     } while (--*count != 0);
 }
 
-extern Obj **D_1F80021C;
+extern Obj **sp_ObjList2;
 
 /* The shift keeps the stack base first in the address calculation.
    The swap uses normal indexing to get the opposite order. */
@@ -1894,9 +1894,9 @@ void info3_SortActorsByY(void) {
         ORDER_ENTRY(i) = NULL;
     }
     i = 0;
-    count = D_1F800246;
+    count = sp_ObjList2Count;
     left = count;
-    slot = D_1F80021C;
+    slot = sp_ObjList2;
     while (left) {
         Obj *item = *slot++;
 
@@ -2062,18 +2062,18 @@ void info3_SeparateOverlappingObjs(Obj *player, Obj *obj) {
         player->actionId = 2;
         obj->onFlaggedCell = 1;
         player->parent = obj;
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
-extern u8 D_1F8001A5, D_800A5401;
+extern u8 sp_ContactFlag, D_800A5401;
 extern s16 *D_800A53BC;
 extern s16 D_800EE00C[][4];
 
 /* Load the player bounds and process active contacts from the collision queue. */
 void info3_CheckPlayerContacts(void) {
 #ifndef VERSION_JP
-    if (!D_1F8001A5)
+    if (!sp_ContactFlag)
 #endif
     {
         s16 *bounds = D_800EE00C[D_800A53BC[1]];
@@ -2087,15 +2087,15 @@ void info3_CheckPlayerContacts(void) {
         if (!D_8009BCAA) {
             s32 active = player->active;
             if (active < 4 && active && D_8009BCA2) {
-                Obj **entry = D_1F80021C;
+                Obj **entry = sp_ObjList2;
 
                 D_800A5401 = 0;
-                D_1F80019E = D_1F800246;
-                while (D_1F80019E != 0) {
+                sp_ScanCount = sp_ObjList2Count;
+                while (sp_ScanCount != 0) {
                     Obj *other = *entry++;
                     u8 type;
 
-                    --D_1F80019E;
+                    --sp_ScanCount;
                     if (other->active & 1) {
                         type = other->type;
                         switch (type) {
@@ -2162,6 +2162,6 @@ void info3_PushOutOfCell(Obj *obj, s16 x, s16 y, s16 flags) {
         }
         break;
     }
-    D_1F800070 = nextX;
-    D_1F800074 = nextY;
+    sp_ProjXY = nextX;
+    sp_ProjZ = nextY;
 }

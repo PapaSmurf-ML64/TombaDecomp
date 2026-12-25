@@ -968,7 +968,7 @@ void common_InitBoundsModelVariant(Obj *o) {
     o->boxHalfH = 30;
     o->boxH = 60;
     o->tpage = D_80114C74[o->subtype][0];
-    o->model = D_1F8002C8[D_80114C78[o->subtype][0]];
+    o->model = sp_TexSlots[D_80114C78[o->subtype][0]];
     o->anim = D_80114C7C[o->subtype][0][o->variant];
     Anim_ReloadCountdown(o);
     o->drawMode = 13;
@@ -1535,14 +1535,14 @@ void common_DispatchIfVisible(Obj *o) {
 }
 
 
-/* Probably: rise 4 px per frame until Coll_ProbeSideA reports ground; then take angle from D_1F80027E. */
+/* Probably: rise 4 px per frame until Coll_ProbeSideA reports ground; then take angle from sp_GroundSlope. */
 void common_RiseUntilGroundProbe(Obj *o) {
     switch (o->substate) {
     case 0: {
         u16 y = o->y.h.i;
         o->y.h.i = y + 4;
         if (Coll_ProbeSideA((u8 *)o, o->xRef->h.i, (s16)(y + 0x14))) {
-            o->rot = (u8)(-*(s16 *)((u8 *)&D_1F800000 + 0x27E) * 4);
+            o->rot = (u8)(-*(s16 *)((u8 *)&sp_WorkMatrix + 0x27E) * 4);
             o->substate++;
         }
         o->originX = o->xRef->h.i;
@@ -1687,7 +1687,7 @@ void common_DropShakeSpawnEffect(Obj *o) {
     case 5:
         if (--o->timer == -1)
             o->substate++;
-        o->y.h.i = o->originY + (D_1F8001F8 & 1);
+        o->y.h.i = o->originY + (sp_FrameCount & 1);
         {
             s32 jitter = Rand() & 3;
             s32 x;
@@ -1823,7 +1823,7 @@ void common_CheckSubtypeFlagOrShake(Obj *o) {
     case 5:
         if (--o->timer == -1)
             o->substate++;
-        o->y.h.i = o->originY + (D_1F8001F8 & 1);
+        o->y.h.i = o->originY + (sp_FrameCount & 1);
         {
             s32 jitter = Rand() & 3;
             s32 x;
@@ -1923,7 +1923,7 @@ void common_SelectStageGfxDispatch(Obj *o) {
         stage = &g_Stage;
         if (*(s32 *)stage == 0x30009) {
             o->tpage = 10;
-            o->model = D_1F8002D4[3];
+            o->model = sp_StageSpriteModels[3];
         } else {
             if (*stage == 1 && g_Area < 2)
                 o->tpage = D_80114DA4[o->variant & 0x7F];
@@ -1933,7 +1933,7 @@ void common_SelectStageGfxDispatch(Obj *o) {
                 index = (o->variant & 0x7F);
                 o->tpage = D_80114D68[index + g_Stage * 4];
             }
-            o->model = D_1F8002D4[0];
+            o->model = sp_StageSpriteModels[0];
         }
         o->state++;
         o->renderFlags = 0;
@@ -2080,7 +2080,7 @@ void common_WaitChildState2Restart(Obj *o) {
         if (c->state == 2) {
             c->state = 3;
             g_Player.state = 1;
-            D_1F8001C6 = 0;
+            sp_FadeLevel = 0;
             g_GameState.eventLock = 0;
             g_Player.moveSpeed = 0;
             g_Player.substate = 0;
@@ -2265,7 +2265,7 @@ void common_KeepPlayerOutDispatch(Obj *o) {
             if (c->state == 2) {
                 c->state = 3;
                 g_Player.state = 1;
-                D_1F8001C6 = 0;
+                sp_FadeLevel = 0;
                 g_GameState.eventLock = 0;
                 g_Player.moveSpeed = 0;
                 g_Player.substate = 0;
@@ -2409,7 +2409,7 @@ void common_InitSubtypeBoundsDispatch(Obj *o) {
         o->boxHalfH = D_80115138[o->subtype][0];
         o->boxH = D_8011513A[o->subtype][0];
         o->tpage = D_8011513C[o->subtype][0];
-        o->model = D_1F8002C8[D_8011513E[o->subtype][0]];
+        o->model = sp_TexSlots[D_8011513E[o->subtype][0]];
         o->anim = D_80115140[o->subtype * 4][o->animIndex];
         Anim_Step(o, o->animStartFrame);
         o->drawMode = 2;

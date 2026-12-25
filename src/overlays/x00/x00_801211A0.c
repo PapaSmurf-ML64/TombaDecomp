@@ -184,17 +184,17 @@ void x00_SaveInitPosDrawCam(Obj *obj) {
         obj->tpage = 11;
         obj->renderFlags = 0;
         obj->anim = D_8013A544[obj->subtype];
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->depth = 3;
         obj->originX = obj->xRef->h.i;
         obj->originY = obj->y.h.i;
         obj->state++;
         break;
     case 1:
-        if (D_1F800176 < 1818) {
-            s16 x = (s16)(obj->originX - D_1F800176) >> 3;
+        if (sp_ViewLeft < 1818) {
+            s16 x = (s16)(obj->originX - sp_ViewLeft) >> 3;
 #ifdef VERSION_EU
-            s16 y = (s16)(obj->originY - D_1F800186) >> 1;
+            s16 y = (s16)(obj->originY - sp_ViewBottom) >> 1;
 #else
             s16 y = (s16)(obj->originY - D_1F80017A[0]) >> 1;
 #endif
@@ -230,7 +230,7 @@ void x00_DrawNearLayerCyclePal(Obj *obj) {
         *(s16 *)((u8 *)obj + 8) = GetClut(192, 487);
         obj->renderFlags = 1;
         obj->anim = D_8013A550;
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->depth = 2;
         obj->timer = 15;
         obj->timer2 = 0;
@@ -241,12 +241,12 @@ void x00_DrawNearLayerCyclePal(Obj *obj) {
         break;
     case 1:
 #ifndef VERSION_JP
-        if (D_1F800176 >= 861) break;
+        if (sp_ViewLeft >= 861) break;
 #endif
         /* Scalar coordinate stores keep the subsequent camera offsets in order. */
-        x = (s16)(obj->originX - D_1F800176) >> 1;
+        x = (s16)(obj->originX - sp_ViewLeft) >> 1;
 #ifdef VERSION_EU
-        y = (s16)(obj->originY - D_1F800186) >> 1;
+        y = (s16)(obj->originY - sp_ViewBottom) >> 1;
 #else
         y = (s16)(obj->originY - D_1F80017A[0]) >> 1;
 #endif
@@ -313,24 +313,24 @@ void x00_DrawFarLayerWrappingVariant(Obj *obj) {
         obj->y.h.i += 0x180;
 #endif
         obj->anim = D_8013A554[obj->variant];
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->depth = 0;
         obj->originX = obj->xRef->h.i;
         obj->originY = obj->y.h.i;
         obj->state++;
         break;
     case 1:
-        if (D_1F800176 < 1817) break;
+        if (sp_ViewLeft < 1817) break;
         if (obj->variant) {
-            x = (s16)(obj->originX - D_1F800176) >> 3;
+            x = (s16)(obj->originX - sp_ViewLeft) >> 3;
         } else {
-            x = obj->originX - D_1F800176;
+            x = obj->originX - sp_ViewLeft;
             if (x < -512) x = (x & 0xFFF) >> 3;
             else x >>= 3;
             if (x >= 384) break;
         }
         obj->x.h.i = x;
-        obj->y.h.i = ((obj->originY - D_1F800186) & 0xFFFu) >> 4;
+        obj->y.h.i = ((obj->originY - sp_ViewBottom) & 0xFFFu) >> 4;
         obj->z.h.i = 0;
         obj->inView = 1;
         ObjList6_Push(obj);
@@ -603,7 +603,7 @@ void x00_RotFacingUpdateContactStates(Obj *obj) {
         break;
     }
 #ifndef VERSION_JP
-    if (!(D_1F8001F8 & 3)) {
+    if (!(sp_FrameCount & 3)) {
         Pad_StartVibration(0, 0, 255, 2);
     }
 #endif
@@ -669,13 +669,13 @@ void x00_FollowLinkedObjFixedOffset(Obj *obj) {
             obj->renderFlags = 1;
             obj->anim = D_8013A428;
             obj->clut = 0x79CF;
-            obj->model = D_1F8002D4[0];
+            obj->model = sp_StageSpriteModels[0];
             break;
         case 1:
             obj->renderFlags = 0;
             obj->tpage = 8;
             obj->anim = D_801340D0;
-            obj->model = D_1F8002D4[0];
+            obj->model = sp_StageSpriteModels[0];
             break;
         }
         Anim_ReloadCountdown(obj);
@@ -795,8 +795,8 @@ void x00_LaunchObjOnContactFollow(Obj *obj) {
                     D_800A38BB = 3;
                     D_800A38D0 = 0;
                     /* Read the position pointer after setting the camera mode. */
-                    D_1F80018C = (*(Fix32 *volatile *)&obj->xRef)->w;
-                    D_1F800190 = obj->y.w;
+                    sp_CamTargetX = (*(Fix32 *volatile *)&obj->xRef)->w;
+                    sp_CamTargetY = obj->y.w;
                 }
             }
             break;
@@ -820,8 +820,8 @@ void x00_LaunchObjOnContactFollow(Obj *obj) {
             /* fall through */
         case 2:
             if (obj->animSelect) {
-                D_1F80018C = obj->xRef->w;
-                D_1F800190 = obj->y.w;
+                sp_CamTargetX = obj->xRef->w;
+                sp_CamTargetY = obj->y.w;
             }
             Obj_DispatchIfVisible(obj);
             break;
@@ -925,7 +925,7 @@ void x00_StartOscSpriteItem7E(Obj *obj) {
                 obj->tpage = 6;
                 obj->clut = 0x7C0F;
                 obj->anim = D_8013A420;
-                obj->model = D_1F8002D4[0];
+                obj->model = sp_StageSpriteModels[0];
                 obj->originX = obj->x.h.i;
                 obj->timer2 = 0;
                 Anim_ReloadCountdown(obj);
@@ -987,8 +987,8 @@ void x00_DrawFrameTransQuadExpand(Obj *obj) {
     base += *(u16 *)obj->anim * 4;
     frame = (u8 *)obj->model + *(s16 *)(base + 2);
 #ifdef VERSION_JP
-    Gte_ProjectObject(obj, &D_1F800070, &D_1F800074);
-    screen = D_1F800070;
+    Gte_ProjectObject(obj, &sp_ProjXY, &sp_ProjZ);
+    screen = sp_ProjXY;
     x = screen;
     y = screen >> 16;
     quad = (X00Quad *)sp_NextPrim;
@@ -1002,8 +1002,8 @@ void x00_DrawFrameTransQuadExpand(Obj *obj) {
         quad->code |= 2;
     }
 #else
-    if (Gte_ProjectObject(obj, &D_1F800070, &D_1F800074)) return;
-    screen = D_1F800070;
+    if (Gte_ProjectObject(obj, &sp_ProjXY, &sp_ProjZ)) return;
+    screen = sp_ProjXY;
     quad = (X00Quad *)sp_NextPrim;
     quad->code = 0x2C;
     quad->r = obj->unkB6;
@@ -1031,7 +1031,7 @@ void x00_DrawFrameTransQuadExpand(Obj *obj) {
     quad->y2 = quad->y0 + frame[11] + obj->unkBA * 2 - 1;
     quad->x3 = quad->x1;
     quad->y3 = quad->y2;
-    Gfx_AddPrimAtOffsetZ(&quad->tag, sp_CurFrameBuffer + 16, D_1F800074, obj->depth, 0x9000000);
+    Gfx_AddPrimAtOffsetZ(&quad->tag, sp_CurFrameBuffer + 16, sp_ProjZ, obj->depth, 0x9000000);
     sp_NextPrim += sizeof(X00Quad);
 }
 
@@ -1059,28 +1059,28 @@ void x00_DrawSpriteParts(Obj *obj) {
     Part *part;
 
 #ifdef VERSION_JP
-    Gte_ProjectObject(obj, &D_1F800070, &D_1F800074);
+    Gte_ProjectObject(obj, &sp_ProjXY, &sp_ProjZ);
 #else
-    if (Gte_ProjectObject(obj, &D_1F800070, &D_1F800074)) return;
+    if (Gte_ProjectObject(obj, &sp_ProjXY, &sp_ProjZ)) return;
 #endif
     /* Load both frame pointers before the projected screen coordinates. */
     do {
         frame = (Pair16 *)obj->model;
         index = obj->anim;
     } while (0);
-    screen = D_1F800070;
+    screen = sp_ProjXY;
     x = screen;
     y = screen >> 16;
     frame += *index;
     count = frame->unk0;
     part = (Part *)(obj->model + frame->unk2);
     /* The scale is defined only for the two camera axes. */
-    switch ((s16)D_1F8001C8) {
+    switch ((s16)sp_FadeTarget) {
     case 0:
-        scale = (D_1F8000F6 - obj->z.h.i) * 7 + 4096;
+        scale = (sp_CamPosZ - obj->z.h.i) * 7 + 4096;
         break;
     case 1:
-        scale = (obj->x.h.i - D_1F8000EE) * 7 + 4096;
+        scale = (obj->x.h.i - sp_CamPosX) * 7 + 4096;
         break;
     }
     back = (obj->rot + 128) & 255;
@@ -1126,9 +1126,9 @@ void x00_DrawSpriteParts(Obj *obj) {
             quad->tpage = obj->tpage;
             quad->clut = obj->clut;
             if (obj->fixedDepth) {
-                Gfx_AddPrimAtZ(&quad->tag, sp_CurFrameBuffer + 16, D_1F800074, obj->depth, 0x9000000);
+                Gfx_AddPrimAtZ(&quad->tag, sp_CurFrameBuffer + 16, sp_ProjZ, obj->depth, 0x9000000);
             } else {
-                Gfx_AddPrimAtOffsetZ(&quad->tag, sp_CurFrameBuffer + 16, D_1F800074, obj->depth, 0x9000000);
+                Gfx_AddPrimAtOffsetZ(&quad->tag, sp_CurFrameBuffer + 16, sp_ProjZ, obj->depth, 0x9000000);
             }
             sp_NextPrim += sizeof(X00Quad);
         }
@@ -1153,13 +1153,13 @@ void x00_SubmitTexQuadExtendRight(Obj *obj) {
     u8 *frame;
 
 #ifdef VERSION_JP
-    Gte_ProjectObject(obj, &D_1F800070, &D_1F800074);
+    Gte_ProjectObject(obj, &sp_ProjXY, &sp_ProjZ);
 #else
-    if (Gte_ProjectObject(obj, &D_1F800070, &D_1F800074)) {
+    if (Gte_ProjectObject(obj, &sp_ProjXY, &sp_ProjZ)) {
         return;
     }
 #endif
-    screen = D_1F800070;
+    screen = sp_ProjXY;
     x = screen;
     y = screen >> 16;
     quad->x0 = x + obj->animSelect;
@@ -1178,9 +1178,9 @@ void x00_SubmitTexQuadExtendRight(Obj *obj) {
     frame = (u8 *)obj->model + *(s16 *)(base + 2);
     Gfx_SetPolyFT4((u8 *)obj, (u8 *)quad, frame);
     if (obj->fixedDepth) {
-        Gfx_AddPrimAtZ(&quad->tag, sp_CurFrameBuffer + 16, D_1F800074, obj->depth, 0x9000000);
+        Gfx_AddPrimAtZ(&quad->tag, sp_CurFrameBuffer + 16, sp_ProjZ, obj->depth, 0x9000000);
     } else {
-        Gfx_AddPrimAtOffsetZ(&quad->tag, sp_CurFrameBuffer + 16, D_1F800074, obj->depth, 0x9000000);
+        Gfx_AddPrimAtOffsetZ(&quad->tag, sp_CurFrameBuffer + 16, sp_ProjZ, obj->depth, 0x9000000);
     }
     sp_NextPrim += sizeof(X00Quad);
     if (obj->unkE == 1) {
@@ -1197,9 +1197,9 @@ void x00_SubmitTexQuadExtendRight(Obj *obj) {
         flat->x3 = flat->x2 + 360;
         flat->y3 = flat->y2;
         if (obj->fixedDepth) {
-            Gfx_AddPrimAtZ(&flat->tag, sp_CurFrameBuffer + 16, D_1F800070, obj->depth, 0x5000000);
+            Gfx_AddPrimAtZ(&flat->tag, sp_CurFrameBuffer + 16, sp_ProjXY, obj->depth, 0x5000000);
         } else {
-            Gfx_AddPrimAtOffsetZ(&flat->tag, sp_CurFrameBuffer + 16, D_1F800070, obj->depth, 0x5000000);
+            Gfx_AddPrimAtOffsetZ(&flat->tag, sp_CurFrameBuffer + 16, sp_ProjXY, obj->depth, 0x5000000);
         }
         sp_NextPrim += sizeof(X00FlatQuad);
     }
@@ -1541,7 +1541,7 @@ void x00_ResolveContactLinkedGroupIncluding(Obj *obj, Obj *other) {
             obj->hitFlag = 1;
         } else if (!(obj->active & 2) && other->scriptControl) {
 #ifndef VERSION_JP
-            if (!D_1F8001A4) {
+            if (!sp_ContactBlocked) {
 #endif
                 Obj *parent = other->parent;
                 Obj *child = other->child;
@@ -1669,7 +1669,7 @@ void x00_RunContactReactUpdateFacing(Obj *obj, Obj *other) {
             facing = obj->dirFlags & 1;
         }
         other->dirFlags = facing;
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
@@ -1702,7 +1702,7 @@ void x00_ApplyTypeSpecificContactChanges(Obj *obj, Obj *other) {
                 *(s16 *)obj->padA8 = 1279;
                 obj->unkA5 = 0;
                 obj->active = 2;
-                D_1F80019E = 0;
+                sp_ScanCount = 0;
             }
             break;
         case 1:
@@ -1729,14 +1729,14 @@ void x00_ApplyTypeSpecificContactChanges(Obj *obj, Obj *other) {
                 *(s16 *)obj->padA8 = 1279;
                 obj->unkA5 = 0;
                 obj->active = 2;
-                D_1F80019E = 0;
+                sp_ScanCount = 0;
             }
             break;
         case 10:
             if (obj->subtype != 2) {
                 obj->scriptControl = 1;
                 obj->active = 2;
-                D_1F80019E = 0;
+                sp_ScanCount = 0;
             }
             break;
         }
@@ -1812,7 +1812,7 @@ void x00_ApplyContactRespTurnTarget(Obj *obj, Obj *other) {
             }
 #endif
         }
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
@@ -1827,7 +1827,7 @@ void x00_EmitTypeSpecificEffectOn(Obj *obj, Obj *other) {
                 *(s16 *)obj->padA8 = 1279;
                 obj->unkA5 = 0;
                 obj->active = 2;
-                D_1F80019E = 0;
+                sp_ScanCount = 0;
             }
             break;
         case 1:
@@ -1851,7 +1851,7 @@ void x00_EmitTypeSpecificEffectOn(Obj *obj, Obj *other) {
                 *(s16 *)obj->padA8 = 1279;
                 obj->unkA5 = 0;
                 obj->active = 2;
-                D_1F80019E = 0;
+                sp_ScanCount = 0;
             }
             break;
         case 8:
@@ -2046,7 +2046,7 @@ void x00_LinkTargetUpdatePlayerObj(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
         if (!(other->active & 2) && !(obj->active & 2)) {
 #else
-        if (!D_1F8001A4 && !(other->active & 2) && !(obj->active & 2)) {
+        if (!sp_ContactBlocked && !(other->active & 2) && !(obj->active & 2)) {
 #endif
             if (obj->actionId != 3 && (s16)hit == 3 && other->scriptControl == 1) {
                 if (obj->actionId == 1) {
@@ -2104,7 +2104,7 @@ void x00_RecordSideContactTwoColl(Obj *obj, Obj *other) {
     }
     other->hitFlag = (s16)x > 0 ? 3 : 2;
     obj->hitFlag = 2;
-    D_1F80019E = 0;
+    sp_ScanCount = 0;
 }
 
 
@@ -2137,7 +2137,7 @@ void x00_ResolveContactSlopeFloorLower(Obj *obj) {
                         return;
                     }
 #ifndef VERSION_JP
-                    if (D_1F8001A4) {
+                    if (sp_ContactBlocked) {
                         return;
                     }
 #endif
@@ -2159,7 +2159,7 @@ void x00_ResolveContactSlopeFloorLower(Obj *obj) {
 #ifdef VERSION_JP
             if (!(obj->active & 2)) {
 #else
-            if (!(obj->active & 2) && !D_1F8001A4) {
+            if (!(obj->active & 2) && !sp_ContactBlocked) {
 #endif
                 obj->active = 2;
                 obj->dirFlags = 1;
@@ -2180,15 +2180,15 @@ void x00_RecordContactSetUpLinked(Obj *obj, Obj *other) {
         u16 facing;
 
         obj->contactState = 4;
-        offset = D_1F8003BC;
+        offset = sp_ContactOffset;
         /* This contact state uses the field as a signed sentinel. */
         *(s16 *)&obj->unkBA = -3;
         obj->velY2 = 0;
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
         obj->unkB8 = offset;
         other->onFlaggedCell = 2;
         facing = obj->dirFlags;
-        D_1F8003C0 = other;
+        sp_ContactObj = other;
         other->dirFlags = facing & 1;
     }
 }
@@ -2202,15 +2202,15 @@ void x00_RecordContactSetLinkedObjs(Obj *obj, Obj *other) {
         u16 facing;
 
         obj->contactState = 1;
-        offset = D_1F8003BC;
+        offset = sp_ContactOffset;
         obj->unkBA = 12;
         obj->velY2 = 0;
         obj->unkB8 = offset;
         linked = *(Obj **)((u8 *)other + 0x28);
         linked->hitFlag = 1;
         facing = obj->dirFlags;
-        D_1F80019E = 0;
-        D_1F8003C0 = other;
+        sp_ScanCount = 0;
+        sp_ContactObj = other;
         linked->dirFlags = facing & 1;
     }
 }
@@ -2228,8 +2228,8 @@ void x00_RecordContactTargetLiesFacing(Obj *obj, Obj *other) {
         extent = other->boxHalfW;
         obj->unkBA = 20;
         obj->velY2 = 0;
-        D_1F80019E = 0;
-        D_1F8003C0 = other;
+        sp_ScanCount = 0;
+        sp_ContactObj = other;
         obj->unkB8 = -extent;
     }
 }
@@ -2262,13 +2262,13 @@ void x00_TransferFacingPendingHitLinked(Obj *obj, Obj *other) {
     target->brightness = other->animTimer;
     target->onFlaggedCell = obj->onFlaggedCell;
     obj->onFlaggedCell = 0;
-    D_1F80019E = 0;
+    sp_ScanCount = 0;
 }
 
 /* Clear the scratch counter on a successful check when the second object has no child. */
 void x00_ClearScratchCounterOnSuccessful(Obj *obj, Obj *other) {
     if (other->child == 0 && (s16)Contact_SeparateMinAxisStateful(obj, other)) {
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
@@ -2289,14 +2289,14 @@ void x00_SelectObjPairHandlerType(Obj *obj, Obj *other) {
 /* Clear the scratch counter on a successful check when the second object has no child. */
 void x00_ClearScratchCounterOnSuccessful2(Obj *obj, Obj *other) {
     if (other->child == 0 && (s16)Contact_SeparateMinAxisStateful(obj, other)) {
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
 /* Clear the scratch counter on a successful object-pair check. */
 void x00_ContactStatefulClearScratch(Obj *obj, Obj *other) {
     if ((s16)Contact_SeparateMinAxisStateful(obj, other)) {
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
@@ -2364,7 +2364,7 @@ void x00_OnOverlapUpdateLinkedObjs(void *a, void *b) {
         other->state = 2;
         other->substate = 1;
         other->substate2 = 0;
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
@@ -2388,7 +2388,7 @@ void x00_ToggleContactAnimsSoundsSpawn(Obj *obj) {
         obj->renderFlags = 0;
         obj->tpage = 9;
         obj->anim = D_8013A514;
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -2577,14 +2577,14 @@ s32 x00_CheckGroundContactUpdateTilt(Obj *obj) {
             typedef struct { u8 pad[0xAE]; u16 contact; } State;
             s16 angle;
 
-            angle = D_1F80027E;
+            angle = sp_GroundSlope;
             if (angle < 0) angle = -angle;
             if (angle > 8) angle = 8;
-            if (D_1F80027E < 0) angle = -angle;
+            if (sp_GroundSlope < 0) angle = -angle;
             obj->rot = -angle & 255;
             obj->moveSpeed = angle;
             obj->unkB6 = (u8)((u16)-angle << 2);
-            ((State *)obj)->contact = D_1F800284;
+            ((State *)obj)->contact = sp_GroundSurface;
             obj->groundState = 0;
             if ((sp_GroundAttr >> 5) & 8) obj->health = 0;
         }
@@ -3702,8 +3702,8 @@ void x00_AltShortRunsInOpp(Obj *obj) {
     case 1:
         x00_AdvanceAnimApplyFramesBounds(obj);
         if (--obj->timer == -1) {
-            if ((u16)(obj->xRef2->h.i - D_1F800172 + 45) > 90) inRange = 0;
-            else if ((u16)(obj->y.h.i - D_1F80016E + 70) > 110) inRange = 0;
+            if ((u16)(obj->xRef2->h.i - sp_CameraZ + 45) > 90) inRange = 0;
+            else if ((u16)(obj->y.h.i - sp_CameraY + 70) > 110) inRange = 0;
             else inRange = (u16)(obj->xRef->h.i - sp_CameraX + 128) <= 256;
             if (inRange) {
                 obj->timer = 8;
@@ -3756,8 +3756,8 @@ void x00_AltShortRunsInOpp(Obj *obj) {
     case 3:
         x00_AdvanceAnimApplyFramesBounds(obj);
         if (--obj->timer == -1) {
-            if ((u16)(obj->xRef2->h.i - D_1F800172 + 45) > 90) inRange = 0;
-            else if ((u16)(obj->y.h.i - D_1F80016E + 70) > 110) inRange = 0;
+            if ((u16)(obj->xRef2->h.i - sp_CameraZ + 45) > 90) inRange = 0;
+            else if ((u16)(obj->y.h.i - sp_CameraY + 70) > 110) inRange = 0;
             else inRange = (u16)(obj->xRef->h.i - sp_CameraX + 128) <= 256;
             if (inRange) {
                 obj->substate3++;
@@ -3823,8 +3823,8 @@ void x00_AltShortRunsInOpp(Obj *obj) {
         break;
     case 5:
         x00_AdvanceAnimApplyFramesBounds(obj);
-        if ((u16)(obj->xRef2->h.i - D_1F800172 + 45) > 90) inRange = 0;
-        else if ((u16)(obj->y.h.i - D_1F80016E + 70) > 110) inRange = 0;
+        if ((u16)(obj->xRef2->h.i - sp_CameraZ + 45) > 90) inRange = 0;
+        else if ((u16)(obj->y.h.i - sp_CameraY + 70) > 110) inRange = 0;
         else inRange = (u16)(obj->xRef->h.i - sp_CameraX + 128) <= 256;
         if (inRange) {
             if (--obj->timer == -1) obj->substate3++;
@@ -4062,9 +4062,9 @@ void x00_WalkPauseRandAnimsChoose(Obj *obj) {
                 break;
             }
             obj->substate3 = 8;
-            if ((u16)(obj->xRef2->h.i - D_1F800172 + 45) <= 90 &&
+            if ((u16)(obj->xRef2->h.i - sp_CameraZ + 45) <= 90 &&
                 (u16)(obj->xRef->h.i - sp_CameraX + 96) <= 192 &&
-                obj->y.h.i + 16 <= D_1F80016E) {
+                obj->y.h.i + 16 <= sp_CameraY) {
                 obj->substate3 = 13;
                 obj->timer = 80;
                 *(u16 *)&obj->actionId = 40;
@@ -4253,9 +4253,9 @@ void x00_WalkPauseRandAnimsChoose(Obj *obj) {
             /* Scalar store keeps the facing reset before the scratchpad read. */
             *(u16 *)((u8 *)obj + 0x2E) = 0;
             obj->substate3 = 0;
-            if ((u16)(obj->xRef2->h.i - D_1F800172 + 45) <= 90 &&
+            if ((u16)(obj->xRef2->h.i - sp_CameraZ + 45) <= 90 &&
                 (u16)(obj->xRef->h.i - sp_CameraX + 64) <= 128 &&
-                obj->y.h.i + 16 <= D_1F80016E) {
+                obj->y.h.i + 16 <= sp_CameraY) {
                 obj->dirFlags = 1;
                 saved->action = 1;
                 saved->step = 2;
@@ -4414,14 +4414,14 @@ void x00_FallSpawnEffectFollowGround(Obj *obj) {
                 typedef struct { u8 pad[0xAE]; u16 contact; } State;
                 s16 angle;
 
-                angle = D_1F80027E;
+                angle = sp_GroundSlope;
                 if (angle < 0) angle = -angle;
                 if (angle > 8) angle = 8;
-                if (D_1F80027E < 0) angle = -angle;
+                if (sp_GroundSlope < 0) angle = -angle;
                 obj->rot = -angle & 255;
                 obj->moveSpeed = angle;
                 obj->unkB6 = (u8)((u16)-angle << 2);
-                ((State *)obj)->contact = D_1F800284;
+                ((State *)obj)->contact = sp_GroundSurface;
                 obj->groundState = 0;
                 if ((sp_GroundAttr >> 5) & 8) obj->health = 0;
             }
@@ -4788,7 +4788,7 @@ void x00_LandWaitNearCamWalk(Obj *obj) {
         x00_AdvanceAnimApplyFramesBounds(obj);
         if (obj->variant == 1) break;
         x = obj->xRef->h.i - sp_CameraX + 160;
-        z = obj->xRef2->h.i - D_1F800172 + 45;
+        z = obj->xRef2->h.i - sp_CameraZ + 45;
         if (z > 90 || x > 320) {
             obj->timer = 0;
         } else if (obj->timer++ > 60) {
@@ -4878,8 +4878,8 @@ void x00_LandWaitNearCamWalk(Obj *obj) {
     case 6:
         x00_AdvanceAnimApplyFramesBounds(obj);
         if (--obj->timer == -1) {
-            if ((u16)(obj->xRef2->h.i - D_1F800172 + 45) > 90) inRange = 0;
-            else if ((u16)(obj->y.h.i - D_1F80016E + 70) > 110) inRange = 0;
+            if ((u16)(obj->xRef2->h.i - sp_CameraZ + 45) > 90) inRange = 0;
+            else if ((u16)(obj->y.h.i - sp_CameraY + 70) > 110) inRange = 0;
             else inRange = (u16)(obj->xRef->h.i - sp_CameraX + 128) <= 256;
             if (inRange) {
                 obj->substate2 = 2;
@@ -5219,7 +5219,7 @@ void x00_WaitInCamRangeLanding(Obj *obj) {
     case 2:
         x00_AdvanceAnimApplyFramesBounds(obj);
         x = obj->xRef->h.i - sp_CameraX + 160;
-        z = obj->xRef2->h.i - D_1F800172 + 45;
+        z = obj->xRef2->h.i - sp_CameraZ + 45;
         if (x > 320) {
             obj->timer = 0;
         } else if (obj->timer++ >= 60) {
@@ -5339,9 +5339,9 @@ void x00_WaitNearCamLinkPlay(Obj *obj) {
         obj->xRef->h.i = link->xRef->h.i;
         obj->y.h.i = link->y.h.i - 30;
         obj->rot = -(link->rot >> 4) & 255;
-        if ((u16)(obj->xRef2->h.i - D_1F800172 + 45) > 90 ||
+        if ((u16)(obj->xRef2->h.i - sp_CameraZ + 45) > 90 ||
             (u16)(obj->xRef->h.i - sp_CameraX + 64) > 128 ||
-            (u16)(obj->y.h.i - D_1F80016E + 32) > 64) {
+            (u16)(obj->y.h.i - sp_CameraY + 32) > 64) {
             obj->timer = 0;
         } else if (obj->timer++ > 120) {
             obj->substate2++;
@@ -5509,7 +5509,7 @@ void x00_LandWaitCamLimitsResuming(Obj *obj) {
             x = x - sp_CameraX;
             depth = obj->xRef2;
         } while (0);
-        z = depth->h.i - D_1F800172 + 45;
+        z = depth->h.i - sp_CameraZ + 45;
         check = x + 96;
         if (z > 90 || check > 192) {
             obj->timer = 0;
@@ -5553,7 +5553,7 @@ void x00_DispatchSubtypeMoveHandlersShake(Obj *obj) {
             obj->dirFlags &= 1;
             if (obj->dirFlags) obj->unkB8 = -16;
             else obj->unkB8 = 16;
-            obj->model = D_1F8002D0;
+            obj->model = sp_CommonSpriteModel;
             obj->tpage = 1;
             obj->drawMode = 2;
             obj->renderFlags = 0;
@@ -5673,8 +5673,8 @@ void x00_DispatchSubtypeMoveHandlersShake(Obj *obj) {
                 py = obj->y.h.i;
                 pz = obj->z.h.i;
                 x = obj->xRef->w;
-                D_1F800190 = obj->y.w;
-                D_1F80018C = x;
+                sp_CamTargetY = obj->y.w;
+                sp_CamTargetX = x;
                 Effect_SpawnBurstEmitter(1, px, py, pz);
                 Effect_SpawnBurstEmitter(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
                 next = Actor_AllocEnemy();
@@ -5718,7 +5718,7 @@ void x00_FallGroundCycleRandMovements(Obj *obj) {
         *(s16 *)((u8 *)obj + 0x6E) = 16;
         *(s16 *)((u8 *)obj + 0x70) = 8;
         *(s16 *)((u8 *)obj + 0x72) = 16;
-        obj->model = D_1F8002D0;
+        obj->model = sp_CommonSpriteModel;
         obj->tpage = 1;
         obj->renderFlags = 0;
         obj->drawMode = 0;
@@ -5740,8 +5740,8 @@ void x00_FallGroundCycleRandMovements(Obj *obj) {
             obj->velY = -1024;
             break;
         case 1:
-            D_1F80018C = obj->xRef->w;
-            D_1F800190 = obj->y.w;
+            sp_CamTargetX = obj->xRef->w;
+            sp_CamTargetY = obj->y.w;
             if (!obj->timer) {
                 obj->y.w += obj->velY * 256;
                 obj->velY += 32;
@@ -5814,7 +5814,7 @@ void x00_FallGroundCycleRandMovements(Obj *obj) {
                     if (dx < 0) obj->dirFlags = 0;
                     else obj->dirFlags = 1;
                 } else {
-                    dx = obj->x.h.i - D_1F800176;
+                    dx = obj->x.h.i - sp_ViewLeft;
                     if ((u16)dx > 320) {
                         if (dx < 0) obj->dirFlags = 0;
                         else obj->dirFlags = 1;
@@ -5826,7 +5826,7 @@ void x00_FallGroundCycleRandMovements(Obj *obj) {
                 Obj_MoveYByFacingTable(obj);
             ground:
                 if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 8)) {
-                    obj->rot = (-D_1F80027E * 4) & 255;
+                    obj->rot = (-sp_GroundSlope * 4) & 255;
                 }
                 if (--obj->timer == -1) obj->substate2 = 0;
                 break;
@@ -5973,7 +5973,7 @@ void x00_ChooseDelayShortWalkX(Obj *obj) {
             obj->xRef->h.i = obj->velX - 8;
         }
         Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, (s16)((u16)obj->y.h.i + 16 - (u16)(obj->variant * 16)));
-        if (!(D_1F8001F8 & 15) && !(Rand() & 3)) {
+        if (!(sp_FrameCount & 15) && !(Rand() & 3)) {
             Sound_Play(0x3A, 0);
         }
         if (--obj->timer == 0) {
@@ -6076,7 +6076,7 @@ void x00_InitSpriteDispatchMoveAnim(Obj *obj) {
         obj->boxHalfH = 6;
         obj->boxH = 12;
         obj->tpage = 11;
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->drawMode = 0;
         obj->renderFlags = 0;
         obj->hitFlag = 0;
@@ -6143,7 +6143,7 @@ void x00_SpawnRandomlyFacingObjOne(s16 x, s16 y, s16 z) {
         obj->hitFlag = 0;
         obj->unk7A = 1;
         obj->depth = g_Player.depth - 1;
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->anim = D_8013A5B4;
         obj->drawMode = 2;
         Anim_ReloadCountdown(obj);
@@ -6173,7 +6173,7 @@ void x00_SpawnCounterOrFallingSprite(Obj *obj) {
                 obj->boxW = 40;
                 obj->boxHalfH = 24;
                 obj->boxH = 48;
-                obj->model = D_1F8002D4[0];
+                obj->model = sp_StageSpriteModels[0];
                 obj->tpage = 10;
                 obj->renderFlags = 0;
                 obj->drawMode = 0;
@@ -6274,7 +6274,7 @@ void x00_AltCheckingPlayerFourObj(Obj *obj) {
             if (!Obj_IsVisible(obj)) {
                 break;
             }
-            if ((D_1F8001F8 + D_1F800198) & 1) {
+            if ((sp_FrameCount + sp_LoopIdx) & 1) {
                 if (obj->subtype && (u16)(player->z.h.i - obj->z.h.i + 45) > 90) {
                     contact = 0;
                 } else if ((u16)(player->x.h.i - obj->x.h.i + (player->boxHalfW + obj->boxHalfW)) >
@@ -6301,7 +6301,7 @@ void x00_AltCheckingPlayerFourObj(Obj *obj) {
                 }
             } else {
                 other = (Obj *)g_PoolEC;
-                for (D_1F80019C = 0; D_1F80019C < 4; D_1F80019C++) {
+                for (sp_ScanIdx = 0; sp_ScanIdx < 4; sp_ScanIdx++) {
                     if (other->active == 1) {
                         if (obj->subtype && (u16)(other->z.h.i - obj->z.h.i + 45) > 90) {
                             contact = 0;
@@ -6367,7 +6367,7 @@ void x00_AdvanceOnContactNotifyLagging(Obj *obj) {
         obj->unkB6 = 0;
         obj->unkB8 = 0;
         obj->anim = D_80138498[obj->subtype][obj->animSelect];
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->dirFlags = 1;
         obj->drawMode = 0;
         obj->depth = -12;

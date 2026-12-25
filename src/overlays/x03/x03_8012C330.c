@@ -137,7 +137,7 @@ void x03_InitActorDispatchEventPhase(Obj *obj) {
         init->boxHalfH = 16;
         init->boxH = 32;
         init->dirFlags = 1;
-        model = D_1F8002D0;
+        model = sp_CommonSpriteModel;
         init->tpage = 1;
         init->depth = -9;
         init->renderFlags = 0;
@@ -305,15 +305,15 @@ extern u16 D_80135170[];
 void x03_StartRandDelayNearCam(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        if (((D_1F8001F8 + D_1F800198) & 3) == 0) {
+        if (((sp_FrameCount + sp_LoopIdx) & 3) == 0) {
             {
                 s32 inRange;
                 {
-                    if ((u16)(obj->x.h.i - D_1F800176 + 100) > 520) {
+                    if ((u16)(obj->x.h.i - sp_ViewLeft + 100) > 520) {
                         inRange = 0;
                         goto cameraChecked;
                     }
-                    inRange = (u16)(D_1F800186 - obj->y.h.i + 128) <= 480;
+                    inRange = (u16)(sp_ViewBottom - obj->y.h.i + 128) <= 480;
                 }
             cameraChecked:
                 if (inRange) {

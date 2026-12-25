@@ -16,13 +16,13 @@ void gover_InitCamera(void)
     sp_ViewCam.mat.t[0] = -*p;
     sp_ViewCam.mat.t[1] = -sp_ViewCam.h[3];
     sp_ViewCam.mat.t[2] = -sp_ViewCam.h[5];
-    D_1F800060.x = -sp_ViewCam.h[7];
-    D_1F800060.y = -sp_ViewCam.h[9];
-    D_1F800060.z = -sp_ViewCam.h[11];
-    ApplyMatrixSV(&sp_ViewCam.mat, &D_1F800060, &D_1F800068);
-    sp_ViewCam.mat.t[0] += D_1F800068.x;
-    sp_ViewCam.mat.t[1] += D_1F800068.y;
-    sp_ViewCam.mat.t[2] += D_1F800068.z;
+    sp_GteVecIn.x = -sp_ViewCam.h[7];
+    sp_GteVecIn.y = -sp_ViewCam.h[9];
+    sp_GteVecIn.z = -sp_ViewCam.h[11];
+    ApplyMatrixSV(&sp_ViewCam.mat, &sp_GteVecIn, &sp_GteVecOut);
+    sp_ViewCam.mat.t[0] += sp_GteVecOut.x;
+    sp_ViewCam.mat.t[1] += sp_GteVecOut.y;
+    sp_ViewCam.mat.t[2] += sp_GteVecOut.z;
 }
 
 
@@ -218,21 +218,21 @@ void gover_DrawLetters(void)
 
     for (i = 0; i < 8; i++) {
         a = (Obj *)g_ActorPool[i];
-        Gte_CopyBaseCameraMatrix(&D_1F800020);
-        D_1F800060.x = a->rotX;
-        D_1F800060.y = a->rotY;
-        D_1F800060.z = a->rot;
-        RotMatrix(&D_1F800060, &D_1F800020);
-        D_1F800068.x = a->x.h.i;
-        D_1F800068.y = a->y.h.i;
-        D_1F800068.z = a->z.h.i;
-        MulMatrix0(&sp_ViewCam.mat, &D_1F800020, &D_1F800000);
-        ApplyRotMatrix(&D_1F800068, D_1F800000.t);
-        D_1F800000.t[0] += sp_ViewCam.mat.t[0];
-        D_1F800000.t[1] += sp_ViewCam.mat.t[1];
-        D_1F800000.t[2] += sp_ViewCam.mat.t[2];
-        SetRotMatrix(&D_1F800000);
-        SetTransMatrix(&D_1F800000);
+        Gte_CopyBaseCameraMatrix(&sp_WorkMatrix2);
+        sp_GteVecIn.x = a->rotX;
+        sp_GteVecIn.y = a->rotY;
+        sp_GteVecIn.z = a->rot;
+        RotMatrix(&sp_GteVecIn, &sp_WorkMatrix2);
+        sp_GteVecOut.x = a->x.h.i;
+        sp_GteVecOut.y = a->y.h.i;
+        sp_GteVecOut.z = a->z.h.i;
+        MulMatrix0(&sp_ViewCam.mat, &sp_WorkMatrix2, &sp_WorkMatrix);
+        ApplyRotMatrix(&sp_GteVecOut, sp_WorkMatrix.t);
+        sp_WorkMatrix.t[0] += sp_ViewCam.mat.t[0];
+        sp_WorkMatrix.t[1] += sp_ViewCam.mat.t[1];
+        sp_WorkMatrix.t[2] += sp_ViewCam.mat.t[2];
+        SetRotMatrix(&sp_WorkMatrix);
+        SetTransMatrix(&sp_WorkMatrix);
         ot = sp_CurFrameBuffer + 0x10;
         p = Gte_SubmitLitPolyF3(*(u8 **)((u8 *)a + 0xA0) + 0x10, *(u8 **)((u8 *)a + 0xA0) + 0x14, ot); /* 0xA0: model data (word over Obj's unkA2/unkA3 bytes) */
         p = Gte_SubmitLitPolyF4(p, p + 4, ot);
@@ -271,7 +271,7 @@ void gover_Mode0(void) {
         for (i = 0; i < 8; i++) {
             gover_LetterUpdate((Obj *)g_ActorPool[i], 0);
         }
-        sp_NextPrim = (u8 *)((u32)D_800B3188[D_1F8001F4] & 0xFFFFFF);
+        sp_NextPrim = (u8 *)((u32)D_800B3188[sp_CurBufIdx] & 0xFFFFFF);
         gover_DrawLetters();
         break;
     }
@@ -304,7 +304,7 @@ void gover_Mode1(void) {
         for (i = 0; i < 8; i++) {
             gover_LetterUpdate((Obj *)g_ActorPool[i], 1);
         }
-        sp_NextPrim = (u8 *)((u32)D_800B3188[D_1F8001F4] & 0xFFFFFF);
+        sp_NextPrim = (u8 *)((u32)D_800B3188[sp_CurBufIdx] & 0xFFFFFF);
         gover_DrawLetters();
         break;
     }

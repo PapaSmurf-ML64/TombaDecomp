@@ -55,13 +55,13 @@ void x06_SetSubtypePalDrawAnim(Obj *obj) {
             obj->anim = D_80121FA0[obj->variant];
             break;
         }
-        obj->model = D_1F8002C8[3];
+        obj->model = sp_TexSlots[3];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
         /* The halfword store keeps the camera reads on opposite sides of X. */
-        *(s16 *)((u8 *)obj + 0x12) = obj->originX - D_1F800176;
-        obj->y.h.i = obj->originY - D_1F800186;
+        *(s16 *)((u8 *)obj + 0x12) = obj->originX - sp_ViewLeft;
+        obj->y.h.i = obj->originY - sp_ViewBottom;
         obj->inView = 1;
         ObjList3_Push(obj);
         Anim_Tick(obj);

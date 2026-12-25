@@ -239,7 +239,7 @@ void x00_CreateCompSpriteRunEvent(Obj *obj) {
             obj->boxW = 40;
             obj->boxHalfH = 12;
             obj->boxH = 24;
-            obj->model = D_1F8002D4[0];
+            obj->model = sp_StageSpriteModels[0];
             obj->tpage = 8;
             obj->renderFlags = 0;
             obj->drawMode = 0;
@@ -258,7 +258,7 @@ void x00_CreateCompSpriteRunEvent(Obj *obj) {
                 child->renderFlags = 0;
                 child->drawMode = 0;
                 child->dirFlags = 1;
-                child->model = D_1F8002D4[0];
+                child->model = sp_StageSpriteModels[0];
                 child->unk1D = obj->unk1D;
                 child->anim = D_8013A498;
                 Anim_ReloadCountdown(child);

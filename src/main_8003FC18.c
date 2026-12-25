@@ -71,7 +71,7 @@ void Item_InitFromDesc(Obj *o) {
     o->boxW = d->box[1];
     o->boxHalfH = d->box[2];
     o->boxH = d->box[3];
-    o->model = D_1F8002C8[d->texSlot];
+    o->model = sp_TexSlots[d->texSlot];
     o->dirFlags = 1;
     if (o->subtype == PICKUP_AP_GEM) {
 #ifdef VERSION_JP

@@ -67,7 +67,7 @@ inside the containing functions.
 - Many "x = tbl[i]; o->unk6 = N" pairs need the 0x8C store BEFORE the state
   store; a permutation search over statement order finds these quickly.
 - Scratchpad words with no linker symbol (0x1F8001A4, 0x1F80027E) break the
-  overlay link even though cctest matches; index `D_1F800000[]` instead.
+  overlay link even though cctest matches; index `sp_WorkMatrix[]` instead.
 - Byte-distance stepping functions (ED87C/ED7B4) and speed-from-input
   functions (1068C/1070C) keep extra register copies that GCC won't reproduce.
 
@@ -343,7 +343,7 @@ From the source comments; not yet described in the sections above.
 | `common_SetState2ClearVelY` | Set state 2, clear y velocity and 0x84-0x8C. |
 | `common_InitChildFromParentPos` | Probably: init a child object from its parent (0x90): state 2, copy parent x/y into 0xB4/0xB6. |
 | `common_DispatchIfVisible` | Thin wrapper around Obj_DispatchIfVisible. Proposed name: `common_DispatchIfVisible`. |
-| `common_RiseUntilGroundProbe` | Probably: rise 4 px per frame until Coll_ProbeSideA reports ground; then take angle from D_1F80027E. |
+| `common_RiseUntilGroundProbe` | Probably: rise 4 px per frame until Coll_ProbeSideA reports ground; then take angle from sp_GroundSlope. |
 | `common_SetStageAnimCheckGround` | Use the stage flags to select an animation, then test for ground and wait for a state change. |
 | `common_CallAreaHook16814` | Probably: call func_80116814 unless in area 0x21 with BCA2 == 1. |
 | `common_DropShakeSpawnEffect` | Drop on activation, shake on failure and spawn an effect on contact. |

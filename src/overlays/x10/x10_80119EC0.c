@@ -110,7 +110,7 @@ void x10_InitSubtypeBoundsStartAction(Obj *obj) {
             x10_RotFirstSubtypeDropOthers(obj);
         }
 #ifndef VERSION_JP
-        if (obj->subtype == 1 && !obj->health && sp_CameraX > 3200 && D_1F80016E >= -39) {
+        if (obj->subtype == 1 && !obj->health && sp_CameraX > 3200 && sp_CameraY >= -39) {
             obj->health = 1;
             obj->brightness = 1;
             x10_RotFirstSubtypeDropOthers(obj);

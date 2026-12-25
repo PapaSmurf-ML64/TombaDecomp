@@ -49,7 +49,7 @@ void x01_BendStripContactPtDamp(Obj *obj, s16 offset) {
     if (offset < 3 || offset >= count) {
         return;
     }
-    if (D_1F8000EE > 1200 && obj->scriptControl) {
+    if (sp_CamPosX > 1200 && obj->scriptControl) {
 #ifdef VERSION_JP
         StripQuad *p = base;
 
@@ -744,7 +744,7 @@ void x01_InitSubtypeSpriteRunRelease(Obj *obj) {
         obj->boxHalfH = D_8013BA6C[obj->subtype * 8];
         obj->boxH = D_8013BA6E[obj->subtype * 8];
         obj->tpage = D_8013BA70[obj->subtype * 8];
-        obj->model = D_1F8002C8[D_8013BA72[obj->subtype * 8]];
+        obj->model = sp_TexSlots[D_8013BA72[obj->subtype * 8]];
         obj->anim = *D_8013BA74[obj->subtype * 4];
         obj->rot = 0;
         obj->renderFlags = 0;
@@ -808,7 +808,7 @@ void x01_SpawnBurstObjPosBlink(Obj *obj) {
         obj->state = state + 1;
         obj->tpage = 11;
         obj->renderFlags = 0;
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->anim = D_8013D944[obj->subtype];
         obj->boxHalfW = 16;
         obj->boxW = 28;
@@ -836,7 +836,7 @@ void x01_SpawnBurstObjPosBlink(Obj *obj) {
         case 1:
             if (--obj->timer == -1) {
                 obj->substate++;
-            } else if ((D_1F8001F8 + D_1F800198) & 1) {
+            } else if ((sp_FrameCount + sp_LoopIdx) & 1) {
                 Obj_DispatchIfVisible(obj);
             }
             break;
@@ -930,7 +930,7 @@ void x01_UpdateModelOnContactMove(Obj *obj) {
             obj->onFlaggedCell = 0;
             if (D_8009C3EC || D_8009C159 == 255) {
                 /* Two views keep the model base loads separate. */
-                *(u8 **)((u8 *)obj + 0xA0) = ((s32 *)sp_ModelFile)[13] + (u8 *)D_1F8002F8[15];
+                *(u8 **)((u8 *)obj + 0xA0) = ((s32 *)sp_ModelFile)[13] + (u8 *)sp_StageModels[15];
             }
             break;
         case 1:
@@ -966,7 +966,7 @@ void x01_UpdateModelOnContactMove(Obj *obj) {
                     Audio_StartUncachedEntry(24, 0, 1);
                     /* Publish the event flag before fetching the model offset. */
                     D_8009C3EC = 1;
-                    *(u8 **)((u8 *)obj + 0xA0) = ((volatile s32 *)sp_ModelFile)[13] + (u8 *)D_1F8002F8[15];
+                    *(u8 **)((u8 *)obj + 0xA0) = ((volatile s32 *)sp_ModelFile)[13] + (u8 *)sp_StageModels[15];
                     effect = Actor_AllocEffect();
                     if (effect) {
                         effect->type = OBJ_EFFECT_X01_ALT_ROT_SPRITE;
@@ -1061,8 +1061,8 @@ void x01_CenterCamScaleUpObj(Obj *obj) {
         D_800A38BB = 3;
         D_800A38D0 = 0;
         /* Read the position pointer after setting the camera mode. */
-        D_1F80018C = (*(Fix32 *volatile *)&obj->xRef)->w;
-        D_1F800190 = obj->y.w;
+        sp_CamTargetX = (*(Fix32 *volatile *)&obj->xRef)->w;
+        sp_CamTargetY = obj->y.w;
         obj->timer = 60;
         obj->substate2++;
         break;
@@ -1110,8 +1110,8 @@ void x01_StartTimedAreaTransOn(Obj *obj) {
             D_800A38BB = 3;
             D_800A38D0 = 0;
             /* Read the position pointer after setting the camera mode. */
-            D_1F80018C = (*(Fix32 *volatile *)&obj->xRef)->w;
-            D_1F800190 = obj->y.w;
+            sp_CamTargetX = (*(Fix32 *volatile *)&obj->xRef)->w;
+            sp_CamTargetY = obj->y.w;
             obj->timer = 10;
         }
         break;
@@ -1282,10 +1282,10 @@ void x01_InitTransObjDrawTwo(Obj *obj) {
 
                 if (!D_8009BCA2) {
                     visible = 0;
-                } else if ((u16)(obj->xRef->h.i - D_1F800176) > 300) {
+                } else if ((u16)(obj->xRef->h.i - sp_ViewLeft) > 300) {
                     visible = 0;
                 } else {
-                    visible = (u16)(D_1F800186 - (obj->y.h.i + 16)) <= 200;
+                    visible = (u16)(sp_ViewBottom - (obj->y.h.i + 16)) <= 200;
                 }
                 if (visible) {
                     obj->substate++;
@@ -1354,7 +1354,7 @@ move:
         height = obj->originY;
     } while (0);
     do {
-        scroll = D_1F800186;
+        scroll = sp_ViewBottom;
         obj->inView = 1;
     } while (0);
     do {
@@ -1379,7 +1379,7 @@ void x01_SetUpScrollingObjPause(Obj *obj) {
         obj->y.h.i += 0x180;
 #endif
         obj->anim = D_8013D90C[obj->variant];
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->depth = 0;
         if (obj->subtype == 0) {
             obj->unk5C = obj->originX = obj->x.w;
@@ -1394,13 +1394,13 @@ void x01_SetUpScrollingObjPause(Obj *obj) {
     case 1:
         switch (obj->substate) {
         case 0:
-            if (D_1F800176 > 0x42C) {
+            if (sp_ViewLeft > 0x42C) {
                 obj->substate++;
             }
             x01_ScrollWrap(obj);
             break;
         case 1:
-            if (D_1F800176 < 0x42C) {
+            if (sp_ViewLeft < 0x42C) {
                 if (!obj->subtype) {
                     obj->originX = obj->unk5C + (320 << 16);
                 }
@@ -1432,7 +1432,7 @@ void x01_DrawPosScrollRelCam(Obj *obj) {
         obj->y.h.i += 0x180;
 #endif
         obj->anim = D_8013DA28[obj->variant];
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->depth = 0;
         obj->originX = obj->x.h.i;
         obj->originY = obj->y.h.i;
@@ -1447,7 +1447,7 @@ void x01_DrawPosScrollRelCam(Obj *obj) {
             ObjList6_Push(obj);
             break;
         case 1:
-            offset = obj->originX - D_1F800176;
+            offset = obj->originX - sp_ViewLeft;
             if (offset < -256) {
                 offset = (offset & 0xFFF) >> 3;
             } else {

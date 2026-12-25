@@ -231,7 +231,7 @@ void x09_InitSubtypeSpriteRunRelease(Obj *obj) {
         obj->boxHalfH = D_8012A588[obj->subtype * 8];
         obj->boxH = D_8012A58A[obj->subtype * 8];
         obj->tpage = D_8012A58C[obj->subtype * 8];
-        obj->model = D_1F8002C8[D_8012A58E[obj->subtype * 8]];
+        obj->model = sp_TexSlots[D_8012A58E[obj->subtype * 8]];
         obj->anim = *D_8012A590[obj->subtype * 4];
         obj->rot = 0;
         obj->renderFlags = 0;
@@ -303,7 +303,7 @@ void x09_AnimRotSpritePlaceOn(Obj *obj) {
             obj->active = 1;
             break;
         }
-        obj->model = D_1F8002C8[3];
+        obj->model = sp_TexSlots[3];
         Anim_ReloadCountdown(obj);
         break;
     case 1:

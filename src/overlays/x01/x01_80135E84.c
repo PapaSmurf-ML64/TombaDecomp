@@ -248,7 +248,7 @@ void x01_SetUpTwoSubtypesChoose(Obj *obj) {
             obj->renderFlags = 0;
             obj->dispatchList |= 0x80;
             /* Store the model before fetching the animation. */
-            *(volatile u32 *)&obj->model = D_1F8002D4[0];
+            *(volatile u32 *)&obj->model = sp_StageSpriteModels[0];
             obj->anim = D_8013D8E8;
             obj->drawMode = 2;
             Anim_ReloadCountdown(obj);
@@ -264,7 +264,7 @@ void x01_SetUpTwoSubtypesChoose(Obj *obj) {
             obj->tpage = 10;
             obj->renderFlags = 0;
             obj->dispatchList |= 0x80;
-            obj->model = D_1F8002D4[0];
+            obj->model = sp_StageSpriteModels[0];
             obj->anim = D_8013DA78;
             obj->drawMode = 2;
             Anim_ReloadCountdown(obj);
@@ -326,7 +326,7 @@ void x01_SpawnTwoSubtypeActor(u8 subtype, s32 x, s32 y, s32 z) {
         obj->subtype = subtype;
         obj->tpage = 10;
         obj->renderFlags = 0;
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         /* A scalar view keeps the first frame load before the scratchpad read. */
         obj->anim = *(void **)&D_8013D8E0;
         obj->drawMode = 2;
@@ -354,7 +354,7 @@ void x01_StartSpriteRecordParentOffset(Obj *obj) {
     obj->dirFlags = Rand() & 1;
     obj->tpage = 8;
     obj->rotX = 0;
-    obj->model = D_1F8002D4[0];
+    obj->model = sp_StageSpriteModels[0];
     obj->anim = D_8013DA50;
     Anim_ReloadCountdown(obj);
     switch (obj->subtype) {
@@ -429,7 +429,7 @@ void x01_DriftInWavePauseRev(Obj *obj) {
         break;
     }
     if (!obj->inView) {
-        if ((u16)(obj->y.h.i - D_1F80016E + 176) > 352) {
+        if ((u16)(obj->y.h.i - sp_CameraY + 176) > 352) {
             visible = 0;
         } else {
             visible = (u16)(obj->xRef->h.i - sp_CameraX + 300) <= 600;

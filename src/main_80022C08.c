@@ -8,10 +8,10 @@ extern Frame8 *D_8007B680[];
 extern u8 D_800A38B8[];
 extern void Camera_UpdateController(u8 *);
 extern u8 *D_8007C110[];
-extern s16 D_1F8000E6;
+extern s16 sp_CamRotY;
 typedef struct { u16 a, b, c, d; } Quad16;
 extern Quad16 D_8007B2C4[];
-extern u16 D_1F8003C6, D_1F8003C8, D_1F8003CA;
+extern u16 sp_BtnJump, sp_BtnCancel, D_1F8003CA;
 extern u8 D_8009C97C, D_8009C97D, D_8009C97E, D_8009C97F, D_8009C982, D_8009C983;
 extern u8 D_8009EB58[];
 extern void func_8006A9EC(void *, void *);
@@ -26,8 +26,8 @@ s32 Obj_DispatchIfVisibleMargin(Obj *obj, s32 margin)
 {
     if (!obj->active) return 0;
     obj->inView = 0;
-    if ((u16)(obj->xRef->h.i - D_1F800176 + margin) > 320 + (s16)margin * 2) return 0;
-    if ((u16)(D_1F800186 - obj->y.h.i + margin) > 240 + (s16)margin * 2) return 0;
+    if ((u16)(obj->xRef->h.i - sp_ViewLeft + margin) > 320 + (s16)margin * 2) return 0;
+    if ((u16)(sp_ViewBottom - obj->y.h.i + margin) > 240 + (s16)margin * 2) return 0;
     obj->inView = 1;
     switch (obj->dispatchList & 0x7F) {
     case 1: ObjList1_Push(obj); break;
@@ -46,7 +46,7 @@ s32 Obj_DispatchIfVisibleX(Obj *obj, s32 margin)
 {
     if (!obj->active) return 0;
     obj->inView = 0;
-    if ((u16)(obj->xRef->h.i - D_1F800176 + margin) > 320 + (s16)margin * 2) return 0;
+    if ((u16)(obj->xRef->h.i - sp_ViewLeft + margin) > 320 + (s16)margin * 2) return 0;
     obj->inView = 1;
     switch (obj->dispatchList & 0x7F) {
     case 1: ObjList1_Push(obj); break;
@@ -67,8 +67,8 @@ s32 Obj_DispatchIfVisible(void *p)
 
     if (!obj->active) return 0;
     obj->inView = 0;
-    if ((u16)(obj->xRef->h.i - D_1F800176 + 64) >= 449) return 0;
-    if ((u16)(D_1F800186 - obj->y.h.i + 64) >= 369) return 0;
+    if ((u16)(obj->xRef->h.i - sp_ViewLeft + 64) >= 449) return 0;
+    if ((u16)(sp_ViewBottom - obj->y.h.i + 64) >= 369) return 0;
     obj->inView = 1;
     switch (obj->dispatchList & 0x7F) {
     case 1: ObjList1_Push(obj); break;
@@ -89,7 +89,7 @@ s32 Obj_IsVisible(Obj *obj) {
     s32 result;
 
     if (obj->active) {
-        if ((u16)(obj->xRef->h.i - D_1F800176 + 64) < 449) {
+        if ((u16)(obj->xRef->h.i - sp_ViewLeft + 64) < 449) {
             goto checkY;
         }
     }
@@ -97,7 +97,7 @@ s32 Obj_IsVisible(Obj *obj) {
     goto done;
 
 checkY:
-    result = (u16)(D_1F800186 - position->y.h.i + 64) < 369;
+    result = (u16)(sp_ViewBottom - position->y.h.i + 64) < 369;
 done:
     return result;
 }
@@ -105,8 +105,8 @@ done:
 /* Returns whether (x,y) is within the camera window (0x1C1 x 0x171). */
 s32 Camera_IsPointVisible(s16 x, s16 y)
 {
-    if ((u16)(x - D_1F800176 + 0x40) < 0x1C1)
-        return (u16)(D_1F800186 - y + 0x40) < 0x171;
+    if ((u16)(x - sp_ViewLeft + 0x40) < 0x1C1)
+        return (u16)(sp_ViewBottom - y + 0x40) < 0x171;
     return 0;
 }
 
@@ -126,10 +126,10 @@ void Obj_CullOffscreen(Obj *obj) {
         if (y >= limit) {
             goto remove;
         }
-        if ((u16)(obj->xRef->h.i - D_1F800176 + 0xA0) >= 0x280) {
+        if ((u16)(obj->xRef->h.i - sp_ViewLeft + 0xA0) >= 0x280) {
             goto remove;
         }
-        if ((u16)(D_1F800186 - y + 0xA0) >= 0x230) {
+        if ((u16)(sp_ViewBottom - y + 0xA0) >= 0x230) {
         remove:
             obj->state = 3;
             obj->active = 2;
@@ -154,11 +154,11 @@ void Obj_CullOffscreenWide(Obj *obj, s16 margin) {
         if (y >= limit) {
             goto remove;
         }
-        distance = obj->xRef->h.i - D_1F800176;
+        distance = obj->xRef->h.i - sp_ViewLeft;
         if ((u16)(distance + margin) >= margin * 2 + 0x140) {
             goto remove;
         }
-        distance = D_1F800186 - y;
+        distance = sp_ViewBottom - y;
         if ((u16)(distance + margin) >= margin * 2 + 0xF0) {
         remove:
             obj->state = 3;
@@ -220,7 +220,7 @@ s32 Math_AngleBetween(SVec2 a, SVec2 b)
 /* Set up the double-buffer pointer pair of an object for the current frame parity. */
 void Obj_SetDoubleBufPointers(u8 *a)
 {
-    if (!(D_1F8001C8 & 1)) {
+    if (!(sp_FadeTarget & 1)) {
         *(u8 **)(a + 0x40) = a + 0x10;
         *(u8 **)(a + 0x44) = a + 0x18;
     } else {
@@ -235,14 +235,14 @@ extern s32 *D_800A38EC, *D_800A38F0;
 void Obj_AssignAxisPointers(void) {
     Obj *player = &g_Player;
 
-    if (!(D_1F8001C8 & 1)) {
+    if (!(sp_FadeTarget & 1)) {
         D_800A53D8 = (s16 *)&player->x;
         D_800A53DC = (s16 *)&player->z;
     } else {
         D_800A53DC = (s16 *)&player->x;
         D_800A53D8 = (s16 *)&player->z;
     }
-    if (!(D_1F8001C8 & 1)) {
+    if (!(sp_FadeTarget & 1)) {
         s32 *x = (s32 *)&sp_ViewCam.h[6];
 
         D_800A38EC = x;
@@ -256,11 +256,11 @@ void Obj_AssignAxisPointers(void) {
     {
         u8 *entry = g_PoolEC[0];
 
-        for (D_1F80019C = 0; D_1F80019C < 4; D_1F80019C++, entry += 0xEC) {
+        for (sp_ScanIdx = 0; sp_ScanIdx < 4; sp_ScanIdx++, entry += 0xEC) {
             Obj *obj = (Obj *)entry;
 
             if (obj->active) {
-                if (!(D_1F8001C8 & 1)) {
+                if (!(sp_FadeTarget & 1)) {
                     obj->xRef = &obj->x;
                     obj->xRef2 = &obj->z;
                 } else {
@@ -273,11 +273,11 @@ void Obj_AssignAxisPointers(void) {
     {
         u8 *entry = g_ActorPool[0];
 
-        for (D_1F80019C = 0; D_1F80019C < 200; D_1F80019C++, entry += 0xD4) {
+        for (sp_ScanIdx = 0; sp_ScanIdx < 200; sp_ScanIdx++, entry += 0xD4) {
             Obj *obj = (Obj *)entry;
 
             if (obj->active) {
-                if (!(D_1F8001C8 & 1)) {
+                if (!(sp_FadeTarget & 1)) {
                     obj->xRef = &obj->x;
                     obj->xRef2 = &obj->z;
                 } else {
@@ -290,11 +290,11 @@ void Obj_AssignAxisPointers(void) {
     {
         u8 *entry = g_Pool6C;
 
-        for (D_1F80019C = 0; D_1F80019C < 10; D_1F80019C++, entry += 0x6C) {
+        for (sp_ScanIdx = 0; sp_ScanIdx < 10; sp_ScanIdx++, entry += 0x6C) {
             Obj *obj = (Obj *)entry;
 
             if (obj->active) {
-                if (!(D_1F8001C8 & 1)) {
+                if (!(sp_FadeTarget & 1)) {
                     obj->xRef = &obj->x;
                     obj->xRef2 = &obj->z;
                 } else {
@@ -508,9 +508,9 @@ Obj *Stage_SpawnFlaggedEntry(u8 *entry) {
 void Camera_CopyStageParamsToScratch(void)
 {
     s16 i = D_8009E744;
-    D_1F8003C4 = D_8007B2C4[i].a;
-    D_1F8003C6 = D_8007B2C4[i].b;
-    D_1F8003C8 = D_8007B2C4[i].c;
+    sp_BtnConfirm = D_8007B2C4[i].a;
+    sp_BtnJump = D_8007B2C4[i].b;
+    sp_BtnCancel = D_8007B2C4[i].c;
     D_1F8003CA = D_8007B2C4[i].d;
 }
 
@@ -540,7 +540,7 @@ void Text_DrawGlyphs8(s32 left, s32 top, s16 palette, u8 *string) {
     while (*text) {
         MenuTag *ot;
 
-        if (D_8009C8A8 >= D_800A1FF8 + D_1F8001F4 * 1920) {
+        if (D_8009C8A8 >= D_800A1FF8 + sp_CurBufIdx * 1920) {
             break;
         }
         glyph->header.len = 3;
@@ -564,7 +564,7 @@ void Text_DrawGlyphs8(s32 left, s32 top, s16 palette, u8 *string) {
         x += 8;
     }
     mode = (MenuTag *)D_8009C8A8;
-    if ((u8 *)mode < D_800A2008 + D_1F8001F4 * 1920) {
+    if ((u8 *)mode < D_800A2008 + sp_CurBufIdx * 1920) {
         MenuTag *ot;
 
         SetDrawMode(mode, 0, 0, 21, 0);
@@ -827,9 +827,9 @@ void Player_SetEntryPosition(void) {
     player->y.w = *p++ << 16;
     player->z.w = *p << 16;
     flags = p[1];
-    D_1F8001C8 = flags & 1;
+    sp_FadeTarget = flags & 1;
     g_GameState.pad2D[0] = flags >> 8;
-    if (!D_1F8001C8) {
+    if (!sp_FadeTarget) {
         player->xRef = &player->x;
         player->xRef2 = &player->z;
     } else {
@@ -893,7 +893,7 @@ void Camera_InitArea(void)
     D_800A38E6 = *bounds++;
     D_800A38E8 = *bounds++;
     D_800A38EA = *bounds;
-    if (!(D_1F8001C8 & 1)) {
+    if (!(sp_FadeTarget & 1)) {
         s32 *x = (s32 *)&sp_ViewCam.h[6];
 
         D_800A38EC = x;
@@ -932,7 +932,7 @@ void Camera_InitArea(void)
         bias = 0;
         break;
     }
-    if (!(D_1F8001C8 & 1)) {
+    if (!(sp_FadeTarget & 1)) {
         {
             s32 x = *p++;
             s32 limit = *(s16 *)(cam + 0x2C);
@@ -957,7 +957,7 @@ void Camera_InitArea(void)
             }
             height = pos << 16;
         }
-        D_1F8000F0 = height;
+        sp_CamPosY32 = height;
         D_1F8000F4 = *p << 16;
     } else {
         D_1F8000EC = *p++ << 16;
@@ -974,7 +974,7 @@ void Camera_InitArea(void)
             }
             height = pos << 16;
         }
-        D_1F8000F0 = height;
+        sp_CamPosY32 = height;
         {
             s32 x = *p;
             s32 limit = *(s16 *)(cam + 0x2C);
@@ -987,10 +987,10 @@ void Camera_InitArea(void)
             D_1F8000F4 = pos << 16;
         }
     }
-    if (D_1F8000F2 < *(s16 *)(cam + 0x30)) {
-        D_1F8000F0 = *(s16 *)(cam + 0x30) << 16;
-    } else if (D_1F8000F2 > *(s16 *)(cam + 0x32)) {
-        D_1F8000F0 = *(s16 *)(cam + 0x32) << 16;
+    if (sp_CamPosY < *(s16 *)(cam + 0x30)) {
+        sp_CamPosY32 = *(s16 *)(cam + 0x30) << 16;
+    } else if (sp_CamPosY > *(s16 *)(cam + 0x32)) {
+        sp_CamPosY32 = *(s16 *)(cam + 0x32) << 16;
     }
     axis = *(s32 **)(cam + 0x34);
     if (((s16 *)axis)[1] > *(s16 *)(cam + 0x2E)) {
@@ -1000,18 +1000,18 @@ void Camera_InitArea(void)
     }
     if (D_8009C10A) {
         *(s32 *)(cam + 0x20) = 4096;
-        if (D_1F8001C8 & 1) {
+        if (sp_FadeTarget & 1) {
             *(s32 *)(cam + 0x24) = -4096;
         } else {
             *(s32 *)(cam + 0x24) = 4096;
         }
         *(s32 *)(cam + 0x78) = 0;
-        *(s32 *)(cam + 0x7C) = (s16)D_1F8001C8 * 90 << 8;
+        *(s32 *)(cam + 0x7C) = (s16)sp_FadeTarget * 90 << 8;
     } else {
         *(s32 *)(cam + 0x20) = 0;
         *(s32 *)(cam + 0x24) = 0;
         *(s32 *)(cam + 0x78) = 0;
-        *(s32 *)(cam + 0x7C) = (s16)D_1F8001C8 * 90 << 8;
+        *(s32 *)(cam + 0x7C) = (s16)sp_FadeTarget * 90 << 8;
     }
     Camera_SetMatrix(cam);
     D_1F800174 = *(s32 *)(cam + 8);
@@ -1025,8 +1025,8 @@ void Camera_InitArea(void)
 /* Copy a 32-byte block. */
 void Mem_CopyBlk32(Blk32 *s, Blk32 *d) { *d = *s; }
 
-/* Copy the 32-byte scratchpad block D_1F8000F8 (probably a matrix) to d. */
-void Gte_CopyBaseCameraMatrix(void *d) { *(Blk32 *)d = D_1F8000F8; }
+/* Copy the 32-byte scratchpad block sp_BaseCamMatrix (probably a matrix) to d. */
+void Gte_CopyBaseCameraMatrix(void *d) { *(Blk32 *)d = sp_BaseCamMatrix; }
 
 extern void Gte_SetLighting(u8 *);
 /* Init the object matrix/light parameters. */
@@ -1035,7 +1035,7 @@ void Gte_InitObjLighting(u8 *o)
     *(s16 *)(o + 0x44) = 0x638;
     *(s16 *)(o + 0x46) = 0x800;
     *(s16 *)(o + 0x48) = 0;
-    *(Blk32 *)(o + 0x20) = D_1F8000F8;
+    *(Blk32 *)(o + 0x20) = sp_BaseCamMatrix;
     *(s16 *)(o + 0x20) = 0xD00;
     *(s16 *)(o + 0x26) = 0xD00;
     *(s16 *)(o + 0x2C) = 0xD00;
@@ -1060,7 +1060,7 @@ void Gte_SetLighting(u8 *obj) {
     SetFarColor(0xFF, 0xFF, 0xFF);
     SetBackColor(obj[0x40], obj[0x41], obj[0x42]);
     SetColorMatrix(obj + 0x20);
-    *(Blk32 *)obj = D_1F8000F8;
+    *(Blk32 *)obj = sp_BaseCamMatrix;
     RotMatrixX(*(s16 *)(obj + 0x44), obj);
     RotMatrixY(*(s16 *)(obj + 0x46), obj);
     vertical[0] = 0;
@@ -1223,11 +1223,11 @@ void *Gte_SubmitPolyFT3Jp(u8 *src, u32 *ot) {
         do {
             gte_ldv3c(src + 0x10);
             gte_rtpt();
-            gte_stflg(&D_1F800070);
-            if (D_1F800070 >= 0) {
+            gte_stflg(&sp_ProjXY);
+            if (sp_ProjXY >= 0) {
                 gte_nclip();
-                gte_stopz(&D_1F800070);
-                if (D_1F800070 > 0) {
+                gte_stopz(&sp_ProjXY);
+                if (sp_ProjXY > 0) {
                     u8 *p;
                     gte_avsz3();
                     gte_stotz(&ot_slot);
@@ -1271,17 +1271,17 @@ void *Gte_SubmitPolyFT4Jp(u8 *src, u32 *ot) {
         do {
             gte_ldv3c(src + 0x14);
             gte_rtpt();
-            gte_stflg(&D_1F800070);
-            if (D_1F800070 >= 0) {
+            gte_stflg(&sp_ProjXY);
+            if (sp_ProjXY >= 0) {
                 gte_nclip();
-                gte_stopz(&D_1F800070);
-                if (D_1F800070 > 0) {
+                gte_stopz(&sp_ProjXY);
+                if (sp_ProjXY > 0) {
                     u8 *p = sp_NextPrim;
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
                     gte_ldv0(src + 0x2C);
                     gte_rtps();
-                    gte_stflg(&D_1F800070);
-                    if (D_1F800070 >= 0) {
+                    gte_stflg(&sp_ProjXY);
+                    if (sp_ProjXY >= 0) {
                         gte_avsz4();
                         gte_stotz(&ot_slot);
                         gte_stsxy(p + 0x20);
@@ -1325,11 +1325,11 @@ void *Gte_SubmitPolyGT3Jp(u8 *src, u32 *ot) {
         do {
             gte_ldv3c(src + 0x18);
             gte_rtpt();
-            gte_stflg(&D_1F800070);
-            if (D_1F800070 >= 0) {
+            gte_stflg(&sp_ProjXY);
+            if (sp_ProjXY >= 0) {
                 gte_nclip();
-                gte_stopz(&D_1F800070);
-                if (D_1F800070 > 0) {
+                gte_stopz(&sp_ProjXY);
+                if (sp_ProjXY > 0) {
                     u8 *p;
                     gte_avsz3();
                     gte_stotz(&ot_slot);
@@ -1375,17 +1375,17 @@ void *Gte_SubmitPolyGT4Jp(u8 *src, u32 *ot) {
         do {
             gte_ldv3c(src + 0x20);
             gte_rtpt();
-            gte_stflg(&D_1F800070);
-            if (D_1F800070 >= 0) {
+            gte_stflg(&sp_ProjXY);
+            if (sp_ProjXY >= 0) {
                 gte_nclip();
-                gte_stopz(&D_1F800070);
-                if (D_1F800070 > 0) {
+                gte_stopz(&sp_ProjXY);
+                if (sp_ProjXY > 0) {
                     u8 *p = sp_NextPrim;
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x14), *(u32 *)(p + 0x20));
                     gte_ldv0(src + 0x38);
                     gte_rtps();
-                    gte_stflg(&D_1F800070);
-                    if (D_1F800070 >= 0) {
+                    gte_stflg(&sp_ProjXY);
+                    if (sp_ProjXY >= 0) {
                         gte_avsz4();
                         gte_stotz(&ot_slot);
                         gte_stsxy(p + 0x2C);
@@ -1432,11 +1432,11 @@ void *Gte_SubmitLitPolyF3Jp(u8 *src, u32 *ot) {
             u8 *p = sp_NextPrim;
             gte_ldv3c(src + 4);
             gte_rtpt();
-            gte_stflg(&D_1F800070);
-            if (D_1F800070 >= 0) {
+            gte_stflg(&sp_ProjXY);
+            if (sp_ProjXY >= 0) {
                 gte_nclip();
-                gte_stopz(&D_1F800070);
-                if (D_1F800070 > 0) {
+                gte_stopz(&sp_ProjXY);
+                if (sp_ProjXY > 0) {
                     gte_avsz3();
                     gte_stotz(&ot_slot);
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0xC), *(u32 *)(p + 0x10));
@@ -1477,16 +1477,16 @@ void *Gte_SubmitLitPolyF4Jp(u8 *src, u32 *ot) {
             u8 *p = sp_NextPrim;
             gte_ldv3c(src + 4);
             gte_rtpt();
-            gte_stflg(&D_1F800070);
-            if (D_1F800070 >= 0) {
+            gte_stflg(&sp_ProjXY);
+            if (sp_ProjXY >= 0) {
                 gte_nclip();
-                gte_stopz(&D_1F800070);
-                if (D_1F800070 > 0) {
+                gte_stopz(&sp_ProjXY);
+                if (sp_ProjXY > 0) {
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0xC), *(u32 *)(p + 0x10));
                     gte_ldv0(src + 0x1C);
                     gte_rtps();
-                    gte_stflg(&D_1F800070);
-                    if (D_1F800070 >= 0) {
+                    gte_stflg(&sp_ProjXY);
+                    if (sp_ProjXY >= 0) {
                         gte_avsz4();
                         gte_stotz(&ot_slot);
                         gte_stsxy(p + 0x14);
@@ -1527,11 +1527,11 @@ void *Gte_SubmitLitPolyG3Jp(u8 *src, u32 *ot) {
         do {
             gte_ldv3c(src + 0xC);
             gte_rtpt();
-            gte_stflg(&D_1F800070);
-            if (D_1F800070 >= 0) {
+            gte_stflg(&sp_ProjXY);
+            if (sp_ProjXY >= 0) {
                 gte_nclip();
-                gte_stopz(&D_1F800070);
-                if (D_1F800070 > 0) {
+                gte_stopz(&sp_ProjXY);
+                if (sp_ProjXY > 0) {
                     u8 *p;
                     gte_avsz3();
                     gte_stotz(&ot_slot);
@@ -1573,17 +1573,17 @@ void *Gte_SubmitLitPolyG4Jp(u8 *src, u32 *ot) {
         do {
             gte_ldv3c(src + 0x10);
             gte_rtpt();
-            gte_stflg(&D_1F800070);
-            if (D_1F800070 >= 0) {
+            gte_stflg(&sp_ProjXY);
+            if (sp_ProjXY >= 0) {
                 gte_nclip();
-                gte_stopz(&D_1F800070);
-                if (D_1F800070 > 0) {
+                gte_stopz(&sp_ProjXY);
+                if (sp_ProjXY > 0) {
                     u8 *p = sp_NextPrim;
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
                     gte_ldv0(src + 0x28);
                     gte_rtps();
-                    gte_stflg(&D_1F800070);
-                    if (D_1F800070 >= 0) {
+                    gte_stflg(&sp_ProjXY);
+                    if (sp_ProjXY >= 0) {
                         gte_avsz4();
                         gte_stotz(&ot_slot);
                         gte_stsxy(p + 0x20);
@@ -1629,11 +1629,11 @@ void *Gte_SubmitUnlitPolyF3Jp(u8 *src, u32 *ot) {
             u8 *p = sp_NextPrim;
             gte_ldv3c(src + 4);
             gte_rtpt();
-            gte_stflg(&D_1F800070);
-            if (D_1F800070 >= 0) {
+            gte_stflg(&sp_ProjXY);
+            if (sp_ProjXY >= 0) {
                 gte_nclip();
-                gte_stopz(&D_1F800070);
-                if (D_1F800070 > 0) {
+                gte_stopz(&sp_ProjXY);
+                if (sp_ProjXY > 0) {
                     gte_avsz3();
                     gte_stotz(&ot_slot);
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0xC), *(u32 *)(p + 0x10));
@@ -1673,16 +1673,16 @@ void *Gte_SubmitUnlitPolyF4Jp(u8 *src, u32 *ot) {
             u8 *p = sp_NextPrim;
             gte_ldv3c(src + 4);
             gte_rtpt();
-            gte_stflg(&D_1F800070);
-            if (D_1F800070 >= 0) {
+            gte_stflg(&sp_ProjXY);
+            if (sp_ProjXY >= 0) {
                 gte_nclip();
-                gte_stopz(&D_1F800070);
-                if (D_1F800070 > 0) {
+                gte_stopz(&sp_ProjXY);
+                if (sp_ProjXY > 0) {
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0xC), *(u32 *)(p + 0x10));
                     gte_ldv0(src + 0x1C);
                     gte_rtps();
-                    gte_stflg(&D_1F800070);
-                    if (D_1F800070 >= 0) {
+                    gte_stflg(&sp_ProjXY);
+                    if (sp_ProjXY >= 0) {
                         gte_avsz4();
                         gte_stotz(&ot_slot);
                         gte_stsxy(p + 0x14);
@@ -1723,11 +1723,11 @@ void *Gte_SubmitUnlitPolyG3Jp(u8 *src, u32 *ot) {
             u8 *p = sp_NextPrim;
             gte_ldv3c(src + 0xC);
             gte_rtpt();
-            gte_stflg(&D_1F800070);
-            if (D_1F800070 >= 0) {
+            gte_stflg(&sp_ProjXY);
+            if (sp_ProjXY >= 0) {
                 gte_nclip();
-                gte_stopz(&D_1F800070);
-                if (D_1F800070 > 0) {
+                gte_stopz(&sp_ProjXY);
+                if (sp_ProjXY > 0) {
                     gte_avsz3();
                     gte_stotz(&ot_slot);
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
@@ -1769,16 +1769,16 @@ void *Gte_SubmitUnlitPolyG4Jp(u8 *src, u32 *ot) {
             u8 *p = sp_NextPrim;
             gte_ldv3c(src + 0x10);
             gte_rtpt();
-            gte_stflg(&D_1F800070);
-            if (D_1F800070 >= 0) {
+            gte_stflg(&sp_ProjXY);
+            if (sp_ProjXY >= 0) {
                 gte_nclip();
-                gte_stopz(&D_1F800070);
-                if (D_1F800070 > 0) {
+                gte_stopz(&sp_ProjXY);
+                if (sp_ProjXY > 0) {
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
                     gte_ldv0(src + 0x28);
                     gte_rtps();
-                    gte_stflg(&D_1F800070);
-                    if (D_1F800070 >= 0) {
+                    gte_stflg(&sp_ProjXY);
+                    if (sp_ProjXY >= 0) {
                         gte_avsz4();
                         gte_stotz(&ot_slot);
                         gte_stsxy(p + 0x20);
@@ -1822,11 +1822,11 @@ void *Gte_SubmitFadePolyF3Jp(u8 *obj, u8 *src, u32 *ot) {
         do {
             gte_ldv3c(src + 4);
             gte_rtpt();
-            gte_stflg(&D_1F800070);
-            if (D_1F800070 >= 0) {
+            gte_stflg(&sp_ProjXY);
+            if (sp_ProjXY >= 0) {
                 gte_nclip();
-                gte_stopz(&D_1F800070);
-                if (D_1F800070 > 0) {
+                gte_stopz(&sp_ProjXY);
+                if (sp_ProjXY > 0) {
                     u8 *p;
                     gte_avsz3();
                     gte_stotz(&ot_slot);
@@ -1880,17 +1880,17 @@ void *Gte_SubmitFadePolyF4Jp(u8 *obj, u8 *src, u32 *ot) {
         do {
             gte_ldv3c(src + 4);
             gte_rtpt();
-            gte_stflg(&D_1F800070);
-            if (D_1F800070 >= 0) {
+            gte_stflg(&sp_ProjXY);
+            if (sp_ProjXY >= 0) {
                 gte_nclip();
-                gte_stopz(&D_1F800070);
-                if (D_1F800070 > 0) {
+                gte_stopz(&sp_ProjXY);
+                if (sp_ProjXY > 0) {
                     u8 *p = sp_NextPrim;
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0xC), *(u32 *)(p + 0x10));
                     gte_ldv0(src + 0x1C);
                     gte_rtps();
-                    gte_stflg(&D_1F800070);
-                    if (D_1F800070 >= 0) {
+                    gte_stflg(&sp_ProjXY);
+                    if (sp_ProjXY >= 0) {
                         gte_avsz4();
                         gte_stotz(&ot_slot);
                         gte_stsxy(p + 0x14);
@@ -1976,17 +1976,17 @@ void Model_RenderObjFT4G4(u8 *src, s32 b, s32 c) {
         do {
             gte_ldv3c(src + 0x14);
             gte_rtpt();
-            gte_stflg(&D_1F800070);
-            if (D_1F800070 >= 0) {
+            gte_stflg(&sp_ProjXY);
+            if (sp_ProjXY >= 0) {
                 gte_nclip();
-                gte_stopz(&D_1F800070);
-                if (D_1F800070 > 0) {
+                gte_stopz(&sp_ProjXY);
+                if (sp_ProjXY > 0) {
                     u8 *p = sp_NextPrim;
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
                     gte_ldv0(src + 0x2C);
                     gte_rtps();
-                    gte_stflg(&D_1F800070);
-                    if (D_1F800070 >= 0) {
+                    gte_stflg(&sp_ProjXY);
+                    if (sp_ProjXY >= 0) {
                         u32 tag;
                         gte_avsz4();
                         gte_stotz(&ot_slot);
@@ -2048,11 +2048,11 @@ void Model_RenderAnimated(u8 *model, u32 *ot, u8 *obj, u8 *verts, u8 lit) {
             u8 *p = sp_NextPrim;
             gte_ldv3c(verts);
             gte_rtpt();
-            gte_stflg(&D_1F800070);
-            if (D_1F800070 >= 0) {
+            gte_stflg(&sp_ProjXY);
+            if (sp_ProjXY >= 0) {
                 gte_nclip();
-                gte_stopz(&D_1F800070);
-                if (D_1F800070 > 0) {
+                gte_stopz(&sp_ProjXY);
+                if (sp_ProjXY > 0) {
                     gte_avsz3();
                     gte_stotz(&ot_slot);
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
@@ -2080,16 +2080,16 @@ void Model_RenderAnimated(u8 *model, u32 *ot, u8 *obj, u8 *verts, u8 lit) {
             u8 *p = sp_NextPrim;
             gte_ldv3c(verts);
             gte_rtpt();
-            gte_stflg(&D_1F800070);
-            if (D_1F800070 >= 0) {
+            gte_stflg(&sp_ProjXY);
+            if (sp_ProjXY >= 0) {
                 gte_nclip();
-                gte_stopz(&D_1F800070);
-                if (D_1F800070 > 0) {
+                gte_stopz(&sp_ProjXY);
+                if (sp_ProjXY > 0) {
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
                     gte_ldv0(verts + 0x18);
                     gte_rtps();
-                    gte_stflg(&D_1F800070);
-                    if (D_1F800070 >= 0) {
+                    gte_stflg(&sp_ProjXY);
+                    if (sp_ProjXY >= 0) {
                         gte_avsz4();
                         gte_stotz(&ot_slot);
                         gte_stsxy(p + 0x20);
@@ -2119,11 +2119,11 @@ void Model_RenderAnimated(u8 *model, u32 *ot, u8 *obj, u8 *verts, u8 lit) {
             u8 *p = sp_NextPrim;
             gte_ldv3c(verts);
             gte_rtpt();
-            gte_stflg(&D_1F800070);
-            if (D_1F800070 >= 0) {
+            gte_stflg(&sp_ProjXY);
+            if (sp_ProjXY >= 0) {
                 gte_nclip();
-                gte_stopz(&D_1F800070);
-                if (D_1F800070 > 0) {
+                gte_stopz(&sp_ProjXY);
+                if (sp_ProjXY > 0) {
                     gte_avsz3();
                     gte_stotz(&ot_slot);
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x14), *(u32 *)(p + 0x20));
@@ -2153,16 +2153,16 @@ void Model_RenderAnimated(u8 *model, u32 *ot, u8 *obj, u8 *verts, u8 lit) {
             u8 *p = sp_NextPrim;
             gte_ldv3c(verts);
             gte_rtpt();
-            gte_stflg(&D_1F800070);
-            if (D_1F800070 >= 0) {
+            gte_stflg(&sp_ProjXY);
+            if (sp_ProjXY >= 0) {
                 gte_nclip();
-                gte_stopz(&D_1F800070);
-                if (D_1F800070 > 0) {
+                gte_stopz(&sp_ProjXY);
+                if (sp_ProjXY > 0) {
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x14), *(u32 *)(p + 0x20));
                     gte_ldv0(verts + 0x18);
                     gte_rtps();
-                    gte_stflg(&D_1F800070);
-                    if (D_1F800070 >= 0) {
+                    gte_stflg(&sp_ProjXY);
+                    if (sp_ProjXY >= 0) {
                         gte_avsz4();
                         gte_stotz(&ot_slot);
                         gte_stsxy(p + 0x2C);
@@ -2195,11 +2195,11 @@ void Model_RenderAnimated(u8 *model, u32 *ot, u8 *obj, u8 *verts, u8 lit) {
                 register u8 *p asm("t2") = sp_NextPrim;
                 gte_ldv3c(verts);
                 gte_rtpt();
-                gte_stflg(&D_1F800070);
-                if (D_1F800070 >= 0) {
+                gte_stflg(&sp_ProjXY);
+                if (sp_ProjXY >= 0) {
                     gte_nclip();
-                    gte_stopz(&D_1F800070);
-                    if (D_1F800070 > 0) {
+                    gte_stopz(&sp_ProjXY);
+                    if (sp_ProjXY > 0) {
                         gte_avsz3();
                         gte_stotz(&ot_slot);
                         gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0xC), *(u32 *)(p + 0x10));
@@ -2232,16 +2232,16 @@ void Model_RenderAnimated(u8 *model, u32 *ot, u8 *obj, u8 *verts, u8 lit) {
                 u8 *p = sp_NextPrim;
                 gte_ldv3c(verts);
                 gte_rtpt();
-                gte_stflg(&D_1F800070);
-                if (D_1F800070 >= 0) {
+                gte_stflg(&sp_ProjXY);
+                if (sp_ProjXY >= 0) {
                     gte_nclip();
-                    gte_stopz(&D_1F800070);
-                    if (D_1F800070 > 0) {
+                    gte_stopz(&sp_ProjXY);
+                    if (sp_ProjXY > 0) {
                         gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0xC), *(u32 *)(p + 0x10));
                         gte_ldv0(verts + 0x18);
                         gte_rtps();
-                        gte_stflg(&D_1F800070);
-                        if (D_1F800070 >= 0) {
+                        gte_stflg(&sp_ProjXY);
+                        if (sp_ProjXY >= 0) {
                             gte_avsz4();
                             gte_stotz(&ot_slot);
                             gte_stsxy(p + 0x14);
@@ -2275,11 +2275,11 @@ void Model_RenderAnimated(u8 *model, u32 *ot, u8 *obj, u8 *verts, u8 lit) {
                 u8 *p = sp_NextPrim;
                 gte_ldv3c(verts);
                 gte_rtpt();
-                gte_stflg(&D_1F800070);
-                if (D_1F800070 >= 0) {
+                gte_stflg(&sp_ProjXY);
+                if (sp_ProjXY >= 0) {
                     gte_nclip();
-                    gte_stopz(&D_1F800070);
-                    if (D_1F800070 > 0) {
+                    gte_stopz(&sp_ProjXY);
+                    if (sp_ProjXY > 0) {
                         gte_avsz3();
                         gte_stotz(&ot_slot);
                         gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
@@ -2305,16 +2305,16 @@ void Model_RenderAnimated(u8 *model, u32 *ot, u8 *obj, u8 *verts, u8 lit) {
                 u8 *p = sp_NextPrim;
                 gte_ldv3c(verts);
                 gte_rtpt();
-                gte_stflg(&D_1F800070);
-                if (D_1F800070 >= 0) {
+                gte_stflg(&sp_ProjXY);
+                if (sp_ProjXY >= 0) {
                     gte_nclip();
-                    gte_stopz(&D_1F800070);
-                    if (D_1F800070 > 0) {
+                    gte_stopz(&sp_ProjXY);
+                    if (sp_ProjXY > 0) {
                         gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
                         gte_ldv0(verts + 0x18);
                         gte_rtps();
-                        gte_stflg(&D_1F800070);
-                        if (D_1F800070 >= 0) {
+                        gte_stflg(&sp_ProjXY);
+                        if (sp_ProjXY >= 0) {
                             gte_avsz4();
                             gte_stotz(&ot_slot);
                             gte_stsxy(p + 0x20);
@@ -2346,11 +2346,11 @@ void Model_RenderAnimated(u8 *model, u32 *ot, u8 *obj, u8 *verts, u8 lit) {
                 u8 *p = sp_NextPrim;
                 gte_ldv3c(verts);
                 gte_rtpt();
-                gte_stflg(&D_1F800070);
-                if (D_1F800070 >= 0) {
+                gte_stflg(&sp_ProjXY);
+                if (sp_ProjXY >= 0) {
                     gte_nclip();
-                    gte_stopz(&D_1F800070);
-                    if (D_1F800070 > 0) {
+                    gte_stopz(&sp_ProjXY);
+                    if (sp_ProjXY > 0) {
                         gte_avsz3();
                         gte_stotz(&ot_slot);
                         gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0xC), *(u32 *)(p + 0x10));
@@ -2379,16 +2379,16 @@ void Model_RenderAnimated(u8 *model, u32 *ot, u8 *obj, u8 *verts, u8 lit) {
                 u8 *p = sp_NextPrim;
                 gte_ldv3c(verts);
                 gte_rtpt();
-                gte_stflg(&D_1F800070);
-                if (D_1F800070 >= 0) {
+                gte_stflg(&sp_ProjXY);
+                if (sp_ProjXY >= 0) {
                     gte_nclip();
-                    gte_stopz(&D_1F800070);
-                    if (D_1F800070 > 0) {
+                    gte_stopz(&sp_ProjXY);
+                    if (sp_ProjXY > 0) {
                         gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0xC), *(u32 *)(p + 0x10));
                         gte_ldv0(verts + 0x18);
                         gte_rtps();
-                        gte_stflg(&D_1F800070);
-                        if (D_1F800070 >= 0) {
+                        gte_stflg(&sp_ProjXY);
+                        if (sp_ProjXY >= 0) {
                             gte_avsz4();
                             gte_stotz(&ot_slot);
                             gte_stsxy(p + 0x14);
@@ -2418,11 +2418,11 @@ void Model_RenderAnimated(u8 *model, u32 *ot, u8 *obj, u8 *verts, u8 lit) {
                 u8 *p = sp_NextPrim;
                 gte_ldv3c(verts);
                 gte_rtpt();
-                gte_stflg(&D_1F800070);
-                if (D_1F800070 >= 0) {
+                gte_stflg(&sp_ProjXY);
+                if (sp_ProjXY >= 0) {
                     gte_nclip();
-                    gte_stopz(&D_1F800070);
-                    if (D_1F800070 > 0) {
+                    gte_stopz(&sp_ProjXY);
+                    if (sp_ProjXY > 0) {
                         gte_avsz3();
                         gte_stotz(&ot_slot);
                         gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
@@ -2451,16 +2451,16 @@ void Model_RenderAnimated(u8 *model, u32 *ot, u8 *obj, u8 *verts, u8 lit) {
                 u8 *p = sp_NextPrim;
                 gte_ldv3c(verts);
                 gte_rtpt();
-                gte_stflg(&D_1F800070);
-                if (D_1F800070 >= 0) {
+                gte_stflg(&sp_ProjXY);
+                if (sp_ProjXY >= 0) {
                     gte_nclip();
-                    gte_stopz(&D_1F800070);
-                    if (D_1F800070 > 0) {
+                    gte_stopz(&sp_ProjXY);
+                    if (sp_ProjXY > 0) {
                         gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
                         gte_ldv0(verts + 0x28);
                         gte_rtps();
-                        gte_stflg(&D_1F800070);
-                        if (D_1F800070 >= 0) {
+                        gte_stflg(&sp_ProjXY);
+                        if (sp_ProjXY >= 0) {
                             gte_avsz4();
                             gte_stotz(&ot_slot);
                             gte_stsxy(p + 0x20);
@@ -2506,11 +2506,11 @@ void *Gte_SubmitPolyFT3(u8 *src, u8 *verts, u32 *ot) {
         do {
             gte_ldv3c(verts + 8);
             gte_rtpt();
-            gte_stflg(&D_1F800070);
-            if (D_1F800070 >= 0) {
+            gte_stflg(&sp_ProjXY);
+            if (sp_ProjXY >= 0) {
                 gte_nclip();
-                gte_stopz(&D_1F800070);
-                if (D_1F800070 > 0) {
+                gte_stopz(&sp_ProjXY);
+                if (sp_ProjXY > 0) {
                     u8 *p = sp_NextPrim;
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
                     if (*(u16 *)(p + 0xA) < MDL_CLIP_H || *(u16 *)(p + 0x12) < MDL_CLIP_H || *(u16 *)(p + 0x1A) < MDL_CLIP_H) {
@@ -2555,17 +2555,17 @@ void *Gte_SubmitPolyFT4(u8 *obj, u8 *src, u8 *verts, u32 *ot) {
         do {
             gte_ldv3c(verts + 8);
             gte_rtpt();
-            gte_stflg(&D_1F800070);
-            if (D_1F800070 >= 0) {
+            gte_stflg(&sp_ProjXY);
+            if (sp_ProjXY >= 0) {
                 gte_nclip();
-                gte_stopz(&D_1F800070);
-                if (D_1F800070 > 0) {
+                gte_stopz(&sp_ProjXY);
+                if (sp_ProjXY > 0) {
                     u8 *p = sp_NextPrim;
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
                     gte_ldv0(verts + 0x20);
                     gte_rtps();
-                    gte_stflg(&D_1F800070);
-                    if (D_1F800070 >= 0) {
+                    gte_stflg(&sp_ProjXY);
+                    if (sp_ProjXY >= 0) {
                         gte_stsxy(p + 0x20);
                         if (*(u16 *)(p + 0xA) < MDL_CLIP_H || *(u16 *)(p + 0x12) < MDL_CLIP_H || *(u16 *)(p + 0x1A) < MDL_CLIP_H || *(u16 *)(p + 0x22) < MDL_CLIP_H) {
                             if (*(u16 *)(p + 8) < 320 || *(u16 *)(p + 0x10) < 320 || *(u16 *)(p + 0x18) < 320 || *(u16 *)(p + 0x20) < 320) {
@@ -2653,11 +2653,11 @@ void *Gte_SubmitPolyGT3(u8 *src, u8 *verts, u32 *ot) {
         do {
             gte_ldv3c(verts + 0x10);
             gte_rtpt();
-            gte_stflg(&D_1F800070);
-            if (D_1F800070 >= 0) {
+            gte_stflg(&sp_ProjXY);
+            if (sp_ProjXY >= 0) {
                 gte_nclip();
-                gte_stopz(&D_1F800070);
-                if (D_1F800070 > 0) {
+                gte_stopz(&sp_ProjXY);
+                if (sp_ProjXY > 0) {
                     u8 *p = sp_NextPrim;
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x14), *(u32 *)(p + 0x20));
                     if (*(u16 *)(p + 0xA) < MDL_CLIP_H || *(u16 *)(p + 0x16) < MDL_CLIP_H || *(u16 *)(p + 0x22) < MDL_CLIP_H) {
@@ -2704,17 +2704,17 @@ void *Gte_SubmitPolyGT4(u8 *src, u8 *verts, u32 *ot) {
         do {
             gte_ldv3c(verts + 0x14);
             gte_rtpt();
-            gte_stflg(&D_1F800070);
-            if (D_1F800070 >= 0) {
+            gte_stflg(&sp_ProjXY);
+            if (sp_ProjXY >= 0) {
                 gte_nclip();
-                gte_stopz(&D_1F800070);
-                if (D_1F800070 > 0) {
+                gte_stopz(&sp_ProjXY);
+                if (sp_ProjXY > 0) {
                     u8 *p = sp_NextPrim;
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x14), *(u32 *)(p + 0x20));
                     gte_ldv0(verts + 0x2C);
                     gte_rtps();
-                    gte_stflg(&D_1F800070);
-                    if (D_1F800070 >= 0) {
+                    gte_stflg(&sp_ProjXY);
+                    if (sp_ProjXY >= 0) {
                         gte_stsxy(p + 0x2C);
                         if (*(u16 *)(p + 0xA) < MDL_CLIP_H || *(u16 *)(p + 0x16) < MDL_CLIP_H || *(u16 *)(p + 0x22) < MDL_CLIP_H || *(u16 *)(p + 0x2E) < MDL_CLIP_H) {
                             if (*(u16 *)(p + 8) < 320 || *(u16 *)(p + 0x14) < 320 || *(u16 *)(p + 0x20) < 320 || *(u16 *)(p + 0x2C) < 320) {
@@ -2764,11 +2764,11 @@ inline void *Gte_SubmitLitPolyF3(u8 *src, u8 *verts, u32 *ot) {
             u8 *p = sp_NextPrim;
             gte_ldv3c(verts + 4);
             gte_rtpt();
-            gte_stflg(&D_1F800070);
-            if (D_1F800070 >= 0) {
+            gte_stflg(&sp_ProjXY);
+            if (sp_ProjXY >= 0) {
                 gte_nclip();
-                gte_stopz(&D_1F800070);
-                if (D_1F800070 > 0) {
+                gte_stopz(&sp_ProjXY);
+                if (sp_ProjXY > 0) {
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0xC), *(u32 *)(p + 0x10));
                     if (*(u16 *)(p + 0xA) < MDL_CLIP_H || *(u16 *)(p + 0xE) < MDL_CLIP_H || *(u16 *)(p + 0x12) < MDL_CLIP_H) {
                         if (*(u16 *)(p + 8) < 320 || *(u16 *)(p + 0xC) < 320 || *(u16 *)(p + 0x10) < 320) {
@@ -2811,16 +2811,16 @@ void *Gte_SubmitLitPolyF4(u8 *src, u8 *verts, u32 *ot) {
             u8 *p = sp_NextPrim;
             gte_ldv3c(verts + 4);
             gte_rtpt();
-            gte_stflg(&D_1F800070);
-            if (D_1F800070 >= 0) {
+            gte_stflg(&sp_ProjXY);
+            if (sp_ProjXY >= 0) {
                 gte_nclip();
-                gte_stopz(&D_1F800070);
-                if (D_1F800070 > 0) {
+                gte_stopz(&sp_ProjXY);
+                if (sp_ProjXY > 0) {
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0xC), *(u32 *)(p + 0x10));
                     gte_ldv0(verts + 0x1C);
                     gte_rtps();
-                    gte_stflg(&D_1F800070);
-                    if (D_1F800070 >= 0) {
+                    gte_stflg(&sp_ProjXY);
+                    if (sp_ProjXY >= 0) {
                         gte_stsxy(p + 0x14);
                         if (*(u16 *)(p + 0xA) < MDL_CLIP_H || *(u16 *)(p + 0xE) < MDL_CLIP_H || *(u16 *)(p + 0x12) < MDL_CLIP_H || *(u16 *)(p + 0x16) < MDL_CLIP_H) {
                             if (*(u16 *)(p + 8) < 320 || *(u16 *)(p + 0xC) < 320 || *(u16 *)(p + 0x10) < 320 || *(u16 *)(p + 0x14) < 320) {
@@ -2863,11 +2863,11 @@ inline void *Gte_SubmitLitPolyG3(u8 *src, u8 *verts, u32 *ot) {
         do {
             gte_ldv3c(verts + 0xC);
             gte_rtpt();
-            gte_stflg(&D_1F800070);
-            if (D_1F800070 >= 0) {
+            gte_stflg(&sp_ProjXY);
+            if (sp_ProjXY >= 0) {
                 gte_nclip();
-                gte_stopz(&D_1F800070);
-                if (D_1F800070 > 0) {
+                gte_stopz(&sp_ProjXY);
+                if (sp_ProjXY > 0) {
                     u8 *p = sp_NextPrim;
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
                     if (*(u16 *)(p + 0xA) < MDL_CLIP_H || *(u16 *)(p + 0x12) < MDL_CLIP_H || *(u16 *)(p + 0x1A) < MDL_CLIP_H) {
@@ -2913,17 +2913,17 @@ void *Gte_SubmitLitPolyG4(void *a0, void *a1, void *a2) {
         do {
             gte_ldv3c(verts + 0x10);
             gte_rtpt();
-            gte_stflg(&D_1F800070);
-            if (D_1F800070 >= 0) {
+            gte_stflg(&sp_ProjXY);
+            if (sp_ProjXY >= 0) {
                 gte_nclip();
-                gte_stopz(&D_1F800070);
-                if (D_1F800070 > 0) {
+                gte_stopz(&sp_ProjXY);
+                if (sp_ProjXY > 0) {
                     u8 *p = sp_NextPrim;
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
                     gte_ldv0(verts + 0x28);
                     gte_rtps();
-                    gte_stflg(&D_1F800070);
-                    if (D_1F800070 >= 0) {
+                    gte_stflg(&sp_ProjXY);
+                    if (sp_ProjXY >= 0) {
                         gte_stsxy(p + 0x20);
                         if (*(u16 *)(p + 0xA) < MDL_CLIP_H || *(u16 *)(p + 0x12) < MDL_CLIP_H || *(u16 *)(p + 0x1A) < MDL_CLIP_H || *(u16 *)(p + 0x22) < MDL_CLIP_H) {
                             if (*(u16 *)(p + 8) < 320 || *(u16 *)(p + 0x10) < 320 || *(u16 *)(p + 0x18) < 320 || *(u16 *)(p + 0x20) < 320) {
@@ -2994,11 +2994,11 @@ inline void *Gte_ProjectClipTriangles(u8 *src, u8 *verts, u32 *ot) {
             u8 *p = sp_NextPrim;
             gte_ldv3c(verts + 4);
             gte_rtpt();
-            gte_stflg(&D_1F800070);
-            if (D_1F800070 >= 0) {
+            gte_stflg(&sp_ProjXY);
+            if (sp_ProjXY >= 0) {
                 gte_nclip();
-                gte_stopz(&D_1F800070);
-                if (D_1F800070 > 0) {
+                gte_stopz(&sp_ProjXY);
+                if (sp_ProjXY > 0) {
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0xC), *(u32 *)(p + 0x10));
                     if (*(u16 *)(p + 0xA) < MDL_CLIP_H || *(u16 *)(p + 0xE) < MDL_CLIP_H || *(u16 *)(p + 0x12) < MDL_CLIP_H) {
                         if (*(u16 *)(p + 8) < 320 || *(u16 *)(p + 0xC) < 320 || *(u16 *)(p + 0x10) < 320) {
@@ -3038,16 +3038,16 @@ void *Gte_SubmitUnlitPolyF4(u8 *src, u8 *verts, u32 *ot) {
             u8 *p = sp_NextPrim;
             gte_ldv3c(verts + 4);
             gte_rtpt();
-            gte_stflg(&D_1F800070);
-            if (D_1F800070 >= 0) {
+            gte_stflg(&sp_ProjXY);
+            if (sp_ProjXY >= 0) {
                 gte_nclip();
-                gte_stopz(&D_1F800070);
-                if (D_1F800070 > 0) {
+                gte_stopz(&sp_ProjXY);
+                if (sp_ProjXY > 0) {
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0xC), *(u32 *)(p + 0x10));
                     gte_ldv0(verts + 0x1C);
                     gte_rtps();
-                    gte_stflg(&D_1F800070);
-                    if (D_1F800070 >= 0) {
+                    gte_stflg(&sp_ProjXY);
+                    if (sp_ProjXY >= 0) {
                         gte_stsxy(p + 0x14);
                         if (*(u16 *)(p + 0xA) < MDL_CLIP_H || *(u16 *)(p + 0xE) < MDL_CLIP_H || *(u16 *)(p + 0x12) < MDL_CLIP_H || *(u16 *)(p + 0x16) < MDL_CLIP_H) {
                             if (*(u16 *)(p + 8) < 320 || *(u16 *)(p + 0xC) < 320 || *(u16 *)(p + 0x10) < 320 || *(u16 *)(p + 0x14) < 320) {
@@ -3088,11 +3088,11 @@ inline void *Gte_SubmitUnlitPolyG3(u8 *src, u8 *verts, u32 *ot) {
             u8 *p = sp_NextPrim;
             gte_ldv3c(verts + 0xC);
             gte_rtpt();
-            gte_stflg(&D_1F800070);
-            if (D_1F800070 >= 0) {
+            gte_stflg(&sp_ProjXY);
+            if (sp_ProjXY >= 0) {
                 gte_nclip();
-                gte_stopz(&D_1F800070);
-                if (D_1F800070 > 0) {
+                gte_stopz(&sp_ProjXY);
+                if (sp_ProjXY > 0) {
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
                     if (*(u16 *)(p + 0xA) < MDL_CLIP_H || *(u16 *)(p + 0x12) < MDL_CLIP_H || *(u16 *)(p + 0x1A) < MDL_CLIP_H) {
                         if (*(u16 *)(p + 8) < 320 || *(u16 *)(p + 0x10) < 320 || *(u16 *)(p + 0x18) < 320) {
@@ -3134,16 +3134,16 @@ void *Gte_SubmitUnlitPolyG4(u8 *obj, u8 *src, u8 *verts, u32 *ot) {
             u8 *p = sp_NextPrim;
             gte_ldv3c(verts + 0x10);
             gte_rtpt();
-            gte_stflg(&D_1F800070);
-            if (D_1F800070 >= 0) {
+            gte_stflg(&sp_ProjXY);
+            if (sp_ProjXY >= 0) {
                 gte_nclip();
-                gte_stopz(&D_1F800070);
-                if (D_1F800070 > 0) {
+                gte_stopz(&sp_ProjXY);
+                if (sp_ProjXY > 0) {
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
                     gte_ldv0(verts + 0x28);
                     gte_rtps();
-                    gte_stflg(&D_1F800070);
-                    if (D_1F800070 >= 0) {
+                    gte_stflg(&sp_ProjXY);
+                    if (sp_ProjXY >= 0) {
                         gte_stsxy(p + 0x20);
                         if (*(u16 *)(p + 0xA) < MDL_CLIP_H || *(u16 *)(p + 0x12) < MDL_CLIP_H || *(u16 *)(p + 0x1A) < MDL_CLIP_H || *(u16 *)(p + 0x22) < MDL_CLIP_H) {
                             if (*(u16 *)(p + 8) < 320 || *(u16 *)(p + 0x10) < 320 || *(u16 *)(p + 0x18) < 320 || *(u16 *)(p + 0x20) < 320) {
@@ -3586,7 +3586,7 @@ void Pad_AnalogToButtons(void) {
 
     g_PadHeld[0] = buttons;
     sp_PadPressed = ~D_8009C9DC & g_PadHeld[0];
-    D_1F8001FE = ~g_PadHeld[0] & D_8009C9DC;
+    sp_PadPrev = ~g_PadHeld[0] & D_8009C9DC;
     D_800A5474 = g_PadHeld[0];
 }
 
@@ -4232,14 +4232,14 @@ s32 Camera_TurnQuarter(Obj *obj) {
 
     switch (turn->step) {
     case 0:
-        x = &D_1F8000EE;
+        x = &sp_CamPosX;
         turn->dx -= *x;
         turn->dz -= sp_ViewCam.h[11];
         do {
             turn->startX = *x;
         } while (0);
         step = turn->step;
-        startZ = D_1F8000F6;
+        startZ = sp_CamPosZ;
         do {
             turn->tilt = 0;
             turn->angle = 0;
@@ -4271,10 +4271,10 @@ s32 Camera_TurnQuarter(Obj *obj) {
                 register s32 product __asm__("v1") = turn->dx;
 
                 product *= turn->tick;
-                D_1F8000EE = turn->startX + product / 90;
+                sp_CamPosX = turn->startX + product / 90;
             } while (0);
             do {
-                D_1F8000F6 = turn->startZ + turn->dz * turn->tick / 90;
+                sp_CamPosZ = turn->startZ + turn->dz * turn->tick / 90;
             } while (0);
         }
         phase = turn->tick;
@@ -4363,13 +4363,13 @@ void Camera_SetMatrix(u8 *cam) {
     sp_ViewCam.mat.t[0] = -sp_ViewCam.h[1];
     sp_ViewCam.mat.t[1] = -sp_ViewCam.h[3];
     sp_ViewCam.mat.t[2] = -sp_ViewCam.h[5];
-    D_1F800060.x = -sp_ViewCam.h[7];
-    D_1F800060.y = -sp_ViewCam.h[9];
-    D_1F800060.z = -sp_ViewCam.h[11];
-    ApplyMatrixSV(&sp_ViewCam, &D_1F800060, &D_1F800068);
-    sp_ViewCam.mat.t[0] += D_1F800068.x;
-    sp_ViewCam.mat.t[1] += D_1F800068.y;
-    sp_ViewCam.mat.t[2] += D_1F800068.z;
+    sp_GteVecIn.x = -sp_ViewCam.h[7];
+    sp_GteVecIn.y = -sp_ViewCam.h[9];
+    sp_GteVecIn.z = -sp_ViewCam.h[11];
+    ApplyMatrixSV(&sp_ViewCam, &sp_GteVecIn, &sp_GteVecOut);
+    sp_ViewCam.mat.t[0] += sp_GteVecOut.x;
+    sp_ViewCam.mat.t[1] += sp_GteVecOut.y;
+    sp_ViewCam.mat.t[2] += sp_GteVecOut.z;
 }
 
 /* Clamp the player’s x and y relative to the supplied reference object. */
@@ -4450,11 +4450,11 @@ void Camera_ClampTrackedPos(Obj *obj)
     }
 
     if (D_8009C618 < 3) {
-        s32 *y = &D_1F8000F0;
+        s32 *y = &sp_CamPosY32;
         *y = player->y.w;
-        if (D_1F8000F2 > ((s16 *)&obj->originX)[1]) {
+        if (sp_CamPosY > ((s16 *)&obj->originX)[1]) {
             *y = ((s16 *)&obj->originX)[1] << 16;
-        } else if (D_1F8000F2 < ((s16 *)&obj->originX)[0]) {
+        } else if (sp_CamPosY < ((s16 *)&obj->originX)[0]) {
             *y = ((s16 *)&obj->originX)[0] << 16;
         }
     }
@@ -4479,7 +4479,7 @@ void Camera_TrackPlayerY(u8 *data) {
 #else
     delta = D_800A53AC - (120 << 16);
 #endif
-    delta -= D_1F8000F0;
+    delta -= sp_CamPosY32;
     delta += bias;
     height = 52 << 16;
     if (delta < 0) {
@@ -4508,13 +4508,13 @@ void Camera_TrackPlayerY(u8 *data) {
             case 9:
                 do {
 #ifdef VERSION_EU
-                    D_1F8000F0 = player->y.w + bias - (128 << 16);
+                    sp_CamPosY32 = player->y.w + bias - (128 << 16);
 #else
-                    D_1F8000F0 = player->y.w + bias - (120 << 16);
+                    sp_CamPosY32 = player->y.w + bias - (120 << 16);
 #endif
                 } while (0);
-                if (D_1F8000F2 > ((s16 *)&obj->originX)[1]) {
-                    D_1F8000F0 = ((s16 *)&obj->originX)[1] << 16;
+                if (sp_CamPosY > ((s16 *)&obj->originX)[1]) {
+                    sp_CamPosY32 = ((s16 *)&obj->originX)[1] << 16;
                     obj->z.w = 0;
                     *(u16 *)&obj->xRef2 |= 8;
                 }
@@ -4539,25 +4539,25 @@ void Camera_TrackPlayerY(u8 *data) {
                 obj->z.w += 0x8000;
             }
             {
-                s32 *current = &D_1F8000F0;
+                s32 *current = &sp_CamPosY32;
 
                 *current += obj->z.w;
             }
-            if (D_1F8000F2 > ((s16 *)&obj->originX)[1]) {
-                D_1F8000F0 = ((s16 *)&obj->originX)[1] << 16;
+            if (sp_CamPosY > ((s16 *)&obj->originX)[1]) {
+                sp_CamPosY32 = ((s16 *)&obj->originX)[1] << 16;
                 obj->z.w = 0;
                 *(u16 *)&obj->xRef2 |= 8;
             }
         } else {
             do {
 #ifdef VERSION_EU
-                D_1F8000F0 = player->y.w + bias - (128 << 16);
+                sp_CamPosY32 = player->y.w + bias - (128 << 16);
 #else
-                D_1F8000F0 = player->y.w + bias - (120 << 16);
+                sp_CamPosY32 = player->y.w + bias - (120 << 16);
 #endif
             } while (0);
-            if (D_1F8000F2 > ((s16 *)&obj->originX)[1]) {
-                D_1F8000F0 = ((s16 *)&obj->originX)[1] << 16;
+            if (sp_CamPosY > ((s16 *)&obj->originX)[1]) {
+                sp_CamPosY32 = ((s16 *)&obj->originX)[1] << 16;
                 obj->z.w = 0;
                 *(u16 *)&obj->xRef2 |= 8;
             }
@@ -4593,12 +4593,12 @@ void Camera_TrackPlayerY(u8 *data) {
             }
         }
         {
-            s32 *current = &D_1F8000F0;
+            s32 *current = &sp_CamPosY32;
 
             *current += obj->z.w;
         }
-        if (D_1F8000F2 < ((s16 *)&obj->originX)[0]) {
-            D_1F8000F0 = ((s16 *)&obj->originX)[0] << 16;
+        if (sp_CamPosY < ((s16 *)&obj->originX)[0]) {
+            sp_CamPosY32 = ((s16 *)&obj->originX)[0] << 16;
             obj->z.w = 0;
             *(u16 *)&obj->xRef2 |= 4;
         }
@@ -4693,7 +4693,7 @@ void Camera_TrackPlayerX(u8 *data) {
 /* Accelerate toward the target X, clamping the position and marking the side reached. */
 void Camera_ApproachX(u8 *data) {
     Obj *obj = (Obj *)data;
-    s32 delta = D_1F80018C - *(s32 *)obj->originY;
+    s32 delta = sp_CamTargetX - *(s32 *)obj->originY;
     u8 left = delta < 0;
 
     if (delta > 0x20000) {
@@ -4753,8 +4753,8 @@ void Camera_ApproachX(u8 *data) {
 /* Approach the target Y and mark contact with either vertical limit. */
 void Camera_ApproachY(u8 *data) {
     Obj *obj = (Obj *)data;
-    s32 *y = &D_1F8000F0;
-    s32 delta = D_1F800190 - *y;
+    s32 *y = &sp_CamPosY32;
+    s32 delta = sp_CamTargetY - *y;
 
     if (delta >= 0) {
         if (delta > 0x10000) {
@@ -4771,19 +4771,19 @@ void Camera_ApproachY(u8 *data) {
                 obj->z.w += 0x8000;
             }
             {
-                s32 *current = &D_1F8000F0;
+                s32 *current = &sp_CamPosY32;
 
                 *current += obj->z.w;
             }
-            if (D_1F8000F2 > ((s16 *)&obj->originX)[1]) {
-                D_1F8000F0 = ((s16 *)&obj->originX)[1] << 16;
+            if (sp_CamPosY > ((s16 *)&obj->originX)[1]) {
+                sp_CamPosY32 = ((s16 *)&obj->originX)[1] << 16;
                 obj->z.w = 0;
                 *(u16 *)&obj->xRef2 |= 8;
             }
         } else {
-            *y = D_1F800190;
-            if (D_1F8000F2 > ((s16 *)&obj->originX)[1]) {
-                D_1F8000F0 = ((s16 *)&obj->originX)[1] << 16;
+            *y = sp_CamTargetY;
+            if (sp_CamPosY > ((s16 *)&obj->originX)[1]) {
+                sp_CamPosY32 = ((s16 *)&obj->originX)[1] << 16;
                 obj->z.w = 0;
                 *(u16 *)&obj->xRef2 |= 8;
             }
@@ -4807,12 +4807,12 @@ void Camera_ApproachY(u8 *data) {
             obj->z.w = delta;
         }
         {
-            s32 *current = &D_1F8000F0;
+            s32 *current = &sp_CamPosY32;
 
             *current += obj->z.w;
         }
-        if (D_1F8000F2 < ((s16 *)&obj->originX)[0]) {
-            D_1F8000F0 = ((s16 *)&obj->originX)[0] << 16;
+        if (sp_CamPosY < ((s16 *)&obj->originX)[0]) {
+            sp_CamPosY32 = ((s16 *)&obj->originX)[0] << 16;
             obj->z.w = 0;
             *(u16 *)&obj->xRef2 |= 4;
         }
@@ -4836,14 +4836,14 @@ void Camera_AdvanceY(u8 *data) {
         if (*(s32 *)(data + 0x18) > 0x12000) {
             Player_ApproachOffset20(data);
         }
-        y = &D_1F8000F0;
+        y = &sp_CamPosY32;
         *y += *(s32 *)(data + 0x18);
-        if (D_1F8000F2 > *(s16 *)(data + 0x32)) {
-            D_1F8000F0 = *(s16 *)(data + 0x32) << 16;
+        if (sp_CamPosY > *(s16 *)(data + 0x32)) {
+            sp_CamPosY32 = *(s16 *)(data + 0x32) << 16;
             *(s32 *)(data + 0x18) = 0;
             *(u16 *)(data + 0x44) |= 8;
         }
-        delta = *y - D_1F800190;
+        delta = *y - sp_CamTargetY;
         if (delta > (88 << 16)) {
             (*(s16 *)(data + 0x5C))++;
         }
@@ -4852,14 +4852,14 @@ void Camera_AdvanceY(u8 *data) {
         if ((*(s32 *)(data + 0x18) += 0x2000) >= 0x30000) {
             *(s32 *)(data + 0x18) = 0x30000;
         }
-        y = &D_1F8000F0;
+        y = &sp_CamPosY32;
         *y += *(s32 *)(data + 0x18);
-        if (D_1F8000F2 > *(s16 *)(data + 0x32)) {
-            D_1F8000F0 = *(s16 *)(data + 0x32) << 16;
+        if (sp_CamPosY > *(s16 *)(data + 0x32)) {
+            sp_CamPosY32 = *(s16 *)(data + 0x32) << 16;
             *(s32 *)(data + 0x18) = 0;
             *(u16 *)(data + 0x44) |= 8;
         }
-        delta = *y - D_1F800190;
+        delta = *y - sp_CamTargetY;
         if (delta <= 0) {
             data[3] = 3;
         }
@@ -4914,10 +4914,10 @@ s32 Player_ApproachOffset20(u8 *o)
     return 0;
 }
 
-/* Decay D_1F8000E6 toward 0 by 2; returns 1 if it was non-zero. */
+/* Decay sp_CamRotY toward 0 by 2; returns 1 if it was non-zero. */
 s32 Camera_DecayPitchOffset(u8 *obj)
 {
-    s16 *p = &D_1F8000E6;
+    s16 *p = &sp_CamRotY;
     s16 v = *p;
     if (v != 0) {
         if (v > 0) {
@@ -4953,21 +4953,21 @@ void Camera_LookUp(u8 *obj) {
     s16 *offset;
 
     if (D_800A5436 == 3) {
-        s16 y = D_1F8000F2 - 20;
+        s16 y = sp_CamPosY - 20;
 
         initial = y - g_Player.originY;
     } else {
-        initial = D_1F8000F2 - D_1F80016E;
+        initial = sp_CamPosY - sp_CameraY;
     }
     delta = initial;
-    offset = &D_1F8000E6;
+    offset = &sp_CamRotY;
     position = delta + *offset;
     if (position != -80) {
         if (position > -80) {
             if (position >= -51) {
-                D_1F8000F2 -= 2;
-                if (D_1F8000F2 < *(s16 *)(obj + 0x30)) {
-                    D_1F8000F2 = *(s16 *)(obj + 0x30);
+                sp_CamPosY -= 2;
+                if (sp_CamPosY < *(s16 *)(obj + 0x30)) {
+                    sp_CamPosY = *(s16 *)(obj + 0x30);
                 } else {
                     delta -= 2;
                 }
@@ -4976,7 +4976,7 @@ void Camera_LookUp(u8 *obj) {
             }
             {
                 s32 adjusted = delta;
-                s16 *current = &D_1F8000E6;
+                s16 *current = &sp_CamRotY;
 
                 if (adjusted + *current < -80) {
                     *current = -80 - delta;
@@ -4989,8 +4989,8 @@ void Camera_LookUp(u8 *obj) {
             }
         }
     }
-    if (D_1F8000F2 + D_1F8000E6 < *(s16 *)(obj + 0x30)) {
-        D_1F8000E6 = *(s16 *)(obj + 0x30) - D_1F8000F2;
+    if (sp_CamPosY + sp_CamRotY < *(s16 *)(obj + 0x30)) {
+        sp_CamRotY = *(s16 *)(obj + 0x30) - sp_CamPosY;
     }
 }
 
@@ -5003,21 +5003,21 @@ void Camera_LookDown(u8 *obj) {
     s16 *offset;
 
     if (D_800A5436 == 3) {
-        s16 y = D_1F8000F2 - 20;
+        s16 y = sp_CamPosY - 20;
 
         initial = y - g_Player.originY;
     } else {
-        initial = D_1F8000F2 - D_1F80016E;
+        initial = sp_CamPosY - sp_CameraY;
     }
     delta = initial;
-    offset = &D_1F8000E6;
+    offset = &sp_CamRotY;
     position = delta + *offset;
     if (position != 58) {
         if (position < 58) {
             if (position < -6) {
-                D_1F8000F2 += 2;
-                if (D_1F8000F2 > *(s16 *)(obj + 0x32)) {
-                    D_1F8000F2 = *(s16 *)(obj + 0x32);
+                sp_CamPosY += 2;
+                if (sp_CamPosY > *(s16 *)(obj + 0x32)) {
+                    sp_CamPosY = *(s16 *)(obj + 0x32);
                 } else {
                     delta += 2;
                 }
@@ -5026,7 +5026,7 @@ void Camera_LookDown(u8 *obj) {
             }
             {
                 s32 adjusted = delta;
-                s16 *current = &D_1F8000E6;
+                s16 *current = &sp_CamRotY;
 
                 if (adjusted + *current > 58) {
                     *current = 58 - delta;
@@ -5039,28 +5039,28 @@ void Camera_LookDown(u8 *obj) {
             }
         }
     }
-    if (D_1F8000F2 + D_1F8000E6 > *(s16 *)(obj + 0x32)) {
-        D_1F8000E6 = *(s16 *)(obj + 0x32) - D_1F8000F2;
+    if (sp_CamPosY + sp_CamRotY > *(s16 *)(obj + 0x32)) {
+        sp_CamRotY = *(s16 *)(obj + 0x32) - sp_CamPosY;
     }
 }
 
 /* Follow vertical input when allowed or relax the offset toward zero. */
 void Camera_UpdateVerticalLook(u8 *obj, s32 force) {
     if (D_800A5434) {
-        s16 v = D_1F8000E6;
+        s16 v = sp_CamRotY;
 
         if (!v) {
             return;
         }
         if (v > 0) {
-            D_1F8000E6 = v - 2;
-            if (D_1F8000E6 < 0) {
-                D_1F8000E6 = 0;
+            sp_CamRotY = v - 2;
+            if (sp_CamRotY < 0) {
+                sp_CamRotY = 0;
             }
         } else {
-            D_1F8000E6 = v + 2;
-            if (D_1F8000E6 > 0) {
-                D_1F8000E6 = 0;
+            sp_CamRotY = v + 2;
+            if (sp_CamRotY > 0) {
+                sp_CamRotY = 0;
             }
         }
 #ifdef VERSION_JP
@@ -5071,20 +5071,20 @@ void Camera_UpdateVerticalLook(u8 *obj, s32 force) {
         if (force || *(s32 *)(obj + 0x20) <= -0xA00) {
             Camera_LookUp(obj);
         } else {
-            s16 v = D_1F8000E6;
+            s16 v = sp_CamRotY;
 
             if (!v) {
                 return;
             }
             if (v > 0) {
-                D_1F8000E6 = v - 2;
-                if (D_1F8000E6 < 0) {
-                    D_1F8000E6 = 0;
+                sp_CamRotY = v - 2;
+                if (sp_CamRotY < 0) {
+                    sp_CamRotY = 0;
                 }
             } else {
-                D_1F8000E6 = v + 2;
-                if (D_1F8000E6 > 0) {
-                    D_1F8000E6 = 0;
+                sp_CamRotY = v + 2;
+                if (sp_CamRotY > 0) {
+                    sp_CamRotY = 0;
                 }
             }
         }
@@ -5096,44 +5096,44 @@ void Camera_UpdateVerticalLook(u8 *obj, s32 force) {
         if (force || *(s32 *)(obj + 0x20) >= 0xA00) {
             Camera_LookDown(obj);
         } else {
-            s16 v = D_1F8000E6;
+            s16 v = sp_CamRotY;
 
             if (!v) {
                 return;
             }
             if (v > 0) {
-                D_1F8000E6 = v - 2;
-                if (D_1F8000E6 < 0) {
-                    D_1F8000E6 = 0;
+                sp_CamRotY = v - 2;
+                if (sp_CamRotY < 0) {
+                    sp_CamRotY = 0;
                 }
             } else {
-                D_1F8000E6 = v + 2;
-                if (D_1F8000E6 > 0) {
-                    D_1F8000E6 = 0;
+                sp_CamRotY = v + 2;
+                if (sp_CamRotY > 0) {
+                    sp_CamRotY = 0;
                 }
             }
         }
     } else {
-        s16 v = D_1F8000E6;
+        s16 v = sp_CamRotY;
 
         if (!v) {
             return;
         }
         if (v > 0) {
-            D_1F8000E6 = v - 2;
-            if (D_1F8000E6 < 0) {
-                D_1F8000E6 = 0;
+            sp_CamRotY = v - 2;
+            if (sp_CamRotY < 0) {
+                sp_CamRotY = 0;
             }
         } else {
-            D_1F8000E6 = v + 2;
-            if (D_1F8000E6 > 0) {
-                D_1F8000E6 = 0;
+            sp_CamRotY = v + 2;
+            if (sp_CamRotY > 0) {
+                sp_CamRotY = 0;
             }
         }
     }
 }
 
-/* Decay +0x20 and D_1F8000E6 toward zero (inlined Player_DecayOffset20 + Camera_DecayPitchOffset); returns 1 and clears flags when both were already zero. */
+/* Decay +0x20 and sp_CamRotY toward zero (inlined Player_DecayOffset20 + Camera_DecayPitchOffset); returns 1 and clears flags when both were already zero. */
 s32 Camera_DecayLookAndOffset(u8 *a)
 {
     s32 r1, r2;
@@ -5146,14 +5146,14 @@ s32 Camera_DecayLookAndOffset(u8 *a)
         r1 = 0;
     }
     {
-        s16 w = D_1F8000E6;
+        s16 w = sp_CamRotY;
         if (w != 0) {
             if (w > 0) {
-                D_1F8000E6 = w - 2;
-                if (D_1F8000E6 < 0) D_1F8000E6 = 0;
+                sp_CamRotY = w - 2;
+                if (sp_CamRotY < 0) sp_CamRotY = 0;
             } else {
-                D_1F8000E6 = w + 2;
-                if (D_1F8000E6 > 0) D_1F8000E6 = 0;
+                sp_CamRotY = w + 2;
+                if (sp_CamRotY > 0) sp_CamRotY = 0;
             }
             r2 = 1;
         } else {
@@ -5186,7 +5186,7 @@ void Camera_ClampY(u8 *obj) {
     /* Keep the bounds pointer separate while a0 becomes the adjusted Y.
        The scoped copies preserve each limit in v1 as v0 takes the test. */
     register u8 *bounds __asm__("a2") = obj;
-    s16 *base = &D_1F8000F2;
+    s16 *base = &sp_CamPosY;
     s16 *offset;
     register s32 y __asm__("a0");
     register s32 start __asm__("a1");
@@ -5194,7 +5194,7 @@ void Camera_ClampY(u8 *obj) {
     register s32 limit __asm__("v1");
 
     y = *base;
-    /* Access D_1F8000E6 from the same scratchpad base. */
+    /* Access sp_CamRotY from the same scratchpad base. */
     offset = base - 6;
     limit = *offset;
     start = y;

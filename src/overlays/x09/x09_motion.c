@@ -122,7 +122,7 @@ void x09_SwimBesideCarrierObjA8(Obj *obj) {
         }
     case 2:
         Anim_Tick(obj);
-        if (((u16)(obj->xRef->h.i - D_1F800176 - 0x30)) < 0x110) {
+        if (((u16)(obj->xRef->h.i - sp_ViewLeft - 0x30)) < 0x110) {
             Obj_MoveXByTable(obj, obj->dirFlags);
             flags = obj->wallFlags;
             dir = obj->dirFlags;
@@ -304,7 +304,7 @@ void x09_ApproachCamPtGrabLift(Obj *obj) {
         start.x = obj->xRef->h.i;
         start.y = obj->y.h.i;
         target.x = sp_CameraX;
-        target.y = D_1F80016E - 64;
+        target.y = sp_CameraY - 64;
         obj->rotY = Math_AngleBetween(start, target);
         if ((u32)(obj->rotY - 65) < 128) {
             obj->dirFlags = 1;
@@ -669,7 +669,7 @@ void x09_DiveWaveTurnTowardParent(Obj *obj) {
         x = obj->xRef->h.i;
         if (((x - (u16)parent->xRef->h.i + 0x80) & 0xFFFF) < 0x101) {
             edge = (s16)x - 0xA0;
-            behind = D_1F800176 - edge < 0;
+            behind = sp_ViewLeft - edge < 0;
             if (obj->dirFlags == parent->dirFlags) {
                 if (obj->dirFlags != behind) {
                     obj->dirFlags = 1 - obj->dirFlags;
@@ -1553,7 +1553,7 @@ void x09_SpawnAvailablePickupsInitLinked(Obj *obj) {
     obj->tpage = 4;
     obj->state++;
     obj->unk7A = obj->brightness;
-    obj->model = D_1F8002C8[10];
+    obj->model = sp_TexSlots[10];
     obj->anim = D_8012E22C;
     *(s16 *)&obj->actionId = 0;
     Anim_ReloadCountdown(obj);
@@ -1748,7 +1748,7 @@ void x09_MoveSpriteUpwardSidewaysSpeed(Obj *obj) {
         obj->tpage = 11;
         obj->renderFlags = 0x81;
         obj->clut = GetClut(288, 495);
-        obj->model = D_1F8002C8[8];
+        obj->model = sp_TexSlots[8];
         obj->anim = D_8012DD9C[0];
         obj->drawMode = 2;
         obj->boxHalfW = 2;
@@ -1898,7 +1898,7 @@ void x09_RunDialogInteractRestoreObjs(Obj *obj) {
         D_8009BCAA = 0;
         D_800A544A = 0;
         facing = *(volatile s16 *)obj->padBC;
-        D_1F8001C6 = 0;
+        sp_FadeLevel = 0;
         *(volatile s16 *)&obj->dirFlags = facing;
         D_800A539C = 1;
         D_800A539D = 0;
@@ -2051,7 +2051,7 @@ void x09_InitCollBoundsModelAnim(Obj *obj) {
     obj->boxHalfH = D_8012A624[obj->subtype].box[2];
     obj->boxH = D_8012A624[obj->subtype].box[3];
     obj->tpage = D_8012A624[obj->subtype].unk1E;
-    obj->model = D_1F8002C8[D_8012A624[obj->subtype].idx];
+    obj->model = sp_TexSlots[D_8012A624[obj->subtype].idx];
     obj->anim = D_8012A624[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->active = 10;

@@ -21,7 +21,7 @@ void x01_FollowWallTurnCornersResume(Obj *obj) {
     register Obj *target asm("a0");
     register void *animation asm("v0");
 
-    if (obj->inView && !((D_1F8001F8 + D_1F800198) & 15)) {
+    if (obj->inView && !((sp_FrameCount + sp_LoopIdx) & 15)) {
         Sound_PlayGetChannel(94);
     }
     switch (obj->substate2) {
@@ -200,9 +200,9 @@ void x01_FollowWallTurnCornersResume(Obj *obj) {
                     obj->unkBA = 1;
                 } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
                     obj->hitFlag = 0;
-                    slope = D_1F80027E;
+                    slope = sp_GroundSlope;
                     obj->moveSpeed = slope;
-                    *(s16 *)((u8 *)obj + 0xAE) = D_1F800284;
+                    *(s16 *)((u8 *)obj + 0xAE) = sp_GroundSurface;
                     obj->unkBA = 0;
                     obj->rot = (-slope * 4) & 255;
                 }
@@ -230,7 +230,7 @@ void x01_FollowWallTurnCornersResume(Obj *obj) {
             if (Anim_Tick(obj)) {
                 obj->substate2 = 0;
                 if (Coll_ProbeSurfaceBelow((u8 *)obj, obj->xRef->h.i, (s16)(obj->y.h.i - 16))) {
-                    obj->rot = (-D_1F80027E * 4 + 128) & 255;
+                    obj->rot = (-sp_GroundSlope * 4 + 128) & 255;
                     data[3] = 0;
                     obj->substate = 8;
                     *(s16 *)&obj->actionId = 1;
@@ -250,9 +250,9 @@ void x01_FollowWallTurnCornersResume(Obj *obj) {
             if (Anim_Tick(obj)) {
                 obj->substate2 = 0;
                 if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
-                    slope = D_1F80027E;
+                    slope = sp_GroundSlope;
                     obj->moveSpeed = slope;
-                    *(s16 *)((u8 *)obj + 0xAE) = D_1F800284;
+                    *(s16 *)((u8 *)obj + 0xAE) = sp_GroundSurface;
                     obj->rot = (-slope * 4) & 255;
                     data[3] = 0;
                     obj->substate = 1;
@@ -365,7 +365,7 @@ applyAnimation:
             obj->substate2 = 0;
             obj->y.h.i -= 4;
             if (Coll_ProbeSurfaceBelow((u8 *)obj, obj->xRef->h.i, (s16)(obj->y.h.i - 16))) {
-                obj->rot = (-D_1F80027E * 4 + 128) & 255;
+                obj->rot = (-sp_GroundSlope * 4 + 128) & 255;
                 data[3] = 0;
                 obj->substate = 8;
             } else {
@@ -389,7 +389,7 @@ applyAnimation:
             obj->substate = 8;
         } else if (Coll_ProbeSurfaceBelow((u8 *)obj, obj->xRef->h.i, (s16)(obj->y.h.i - 16))) {
             obj->hitFlag = 0;
-            obj->rot = (-D_1F80027E * 4 + 128) & 255;
+            obj->rot = (-sp_GroundSlope * 4 + 128) & 255;
             data[3] = 0;
             obj->substate = 8;
         } else {
@@ -500,7 +500,7 @@ void x01_JumpTowardCeilSlowSideways(Obj *obj) {
                 data[3] = 1;
                 obj->moveSpeed = 128;
             } else {
-                obj->moveSpeed = (-(u16)D_1F80027E * 4 + 128) & 255;
+                obj->moveSpeed = (-(u16)sp_GroundSlope * 4 + 128) & 255;
                 data[3] = 0;
             }
             delta = obj->rot - (u16)obj->moveSpeed;
@@ -661,9 +661,9 @@ void x01_RotUprightFallingChangeState(Obj *obj) {
                 landed = 1;
             } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
                 obj->hitFlag = 0;
-                slope = D_1F80027E;
+                slope = sp_GroundSlope;
                 obj->moveSpeed = slope;
-                *(s16 *)((u8 *)obj + 0xAE) = D_1F800284;
+                *(s16 *)((u8 *)obj + 0xAE) = sp_GroundSurface;
                 obj->unkBA = 0;
                 obj->rot = (-slope * 4) & 255;
                 landed = 1;
@@ -748,7 +748,7 @@ void x01_TravelTowardTargetTurnCeil(Obj *obj) {
                 data[3] = 1;
                 obj->moveSpeed = 128;
             } else {
-                obj->moveSpeed = (-(u16)D_1F80027E * 4 + 128) & 255;
+                obj->moveSpeed = (-(u16)sp_GroundSlope * 4 + 128) & 255;
                 data[3] = 0;
             }
             delta = obj->rot - (u16)obj->moveSpeed;
@@ -811,7 +811,7 @@ void x01_TravelTowardTargetTurnCeil(Obj *obj) {
                 } else {
                     obj->slopeAngle = 1;
                 }
-            } else if (obj->y.h.i > D_1F80016E) {
+            } else if (obj->y.h.i > sp_CameraY) {
                 obj->slopeAngle = 0;
             } else {
                 obj->slopeAngle = 1;
@@ -836,7 +836,7 @@ void x01_TravelTowardTargetTurnCeil(Obj *obj) {
                 } else {
                     obj->slopeAngle = 1;
                 }
-            } else if (obj->y.h.i > D_1F80016E) {
+            } else if (obj->y.h.i > sp_CameraY) {
                 obj->slopeAngle = 0;
             } else {
                 obj->slopeAngle = 1;
@@ -976,9 +976,9 @@ void x01_FallContactAlignGroundChoose(Obj *obj) {
                 landed = 1;
             } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
                 obj->hitFlag = 0;
-                slope = D_1F80027E;
+                slope = sp_GroundSlope;
                 obj->moveSpeed = slope;
-                *(s16 *)((u8 *)obj + 0xAE) = D_1F800284;
+                *(s16 *)((u8 *)obj + 0xAE) = sp_GroundSurface;
                 obj->unkBA = 0;
                 obj->rot = (-slope * 4) & 255;
                 landed = 1;
@@ -1018,7 +1018,7 @@ void x01_FollowCeilWallGapTimeout(Obj *obj) {
         Anim_ReloadCountdown(obj);
         break;
     case 1:
-        if (obj->inView && !((D_1F8001F8 + D_1F800198) & 15)) {
+        if (obj->inView && !((sp_FrameCount + sp_LoopIdx) & 15)) {
             Sound_PlayGetChannel(94);
         }
         Anim_Tick(obj);
@@ -1080,7 +1080,7 @@ void x01_FollowCeilWallGapTimeout(Obj *obj) {
             break;
         } else {
             obj->hitFlag = 0;
-            obj->rot = (-D_1F80027E * 4 + 128) & 255;
+            obj->rot = (-sp_GroundSlope * 4 + 128) & 255;
             data[3] = 0;
         }
         if (--obj->timer == -1) {
@@ -1209,9 +1209,9 @@ void x01_LaunchObjSlideStopOn(Obj *obj) {
                 landed = 1;
             } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
                 obj->hitFlag = 0;
-                slope = D_1F80027E;
+                slope = sp_GroundSlope;
                 obj->moveSpeed = slope;
-                *(s16 *)((u8 *)obj + 0xAE) = D_1F800284;
+                *(s16 *)((u8 *)obj + 0xAE) = sp_GroundSurface;
                 obj->unkBA = 0;
                 obj->rot = (-slope * 4) & 255;
                 landed = 1;
@@ -1236,9 +1236,9 @@ void x01_LaunchObjSlideStopOn(Obj *obj) {
                 obj->unkBA = 1;
             } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
                 obj->hitFlag = 0;
-                slope = D_1F80027E;
+                slope = sp_GroundSlope;
                 obj->moveSpeed = slope;
-                *(s16 *)((u8 *)obj + 0xAE) = D_1F800284;
+                *(s16 *)((u8 *)obj + 0xAE) = sp_GroundSurface;
                 obj->unkBA = 0;
                 obj->rot = (-slope * 4) & 255;
             }
@@ -1311,9 +1311,9 @@ void x01_LaunchObjSlideStopOn(Obj *obj) {
                 obj->unkBA = 1;
             } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
                 obj->hitFlag = 0;
-                slope = D_1F80027E;
+                slope = sp_GroundSlope;
                 obj->moveSpeed = slope;
-                *(s16 *)((u8 *)obj + 0xAE) = D_1F800284;
+                *(s16 *)((u8 *)obj + 0xAE) = sp_GroundSurface;
                 obj->unkBA = 0;
                 obj->rot = (-slope * 4) & 255;
             }
@@ -1341,9 +1341,9 @@ void x01_LaunchObjSlideStopOn(Obj *obj) {
                 obj->unkBA = 1;
             } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
                 obj->hitFlag = 0;
-                slope = D_1F80027E;
+                slope = sp_GroundSlope;
                 obj->moveSpeed = slope;
-                *(s16 *)((u8 *)obj + 0xAE) = D_1F800284;
+                *(s16 *)((u8 *)obj + 0xAE) = sp_GroundSurface;
                 obj->unkBA = 0;
                 obj->rot = (-slope * 4) & 255;
             }
@@ -1416,7 +1416,7 @@ void x01_DispatchMoveHitReactsReset(Obj *obj) {
                 data[2] = obj->xRef2->h.i;
                 width = 12;
             } while (0);
-            model = D_1F8002D0;
+            model = sp_CommonSpriteModel;
             obj->tpage = 1;
             obj->timer2 = 0;
             obj->renderFlags = 0;
@@ -1496,7 +1496,7 @@ void x01_DispatchMoveHitReactsReset(Obj *obj) {
                 x01_FollowCeilWallGapTimeout(obj);
                 break;
             }
-            if (!((D_1F8001F8 + D_1F800198) & 7)) {
+            if (!((sp_FrameCount + sp_LoopIdx) & 7)) {
 #ifdef VERSION_EU
                 if (obj->y.h.i > D_800A38EA + 160 ||
 #else
@@ -1576,7 +1576,7 @@ void x01_DispatchMoveHitReactsReset(Obj *obj) {
             obj->substate3 = 0;
             break;
         }
-        if (!((D_1F8001F8 + D_1F800198) & 15) && !Obj_IsVisible(obj)) {
+        if (!((sp_FrameCount + sp_LoopIdx) & 15) && !Obj_IsVisible(obj)) {
             *(s16 *)((u8 *)obj + 0x70) = 16;
             *(s16 *)((u8 *)obj + 0x72) = 32;
             obj->state = 0;
@@ -1618,8 +1618,8 @@ void x01_DispatchMoveHitReactsReset(Obj *obj) {
             if (D_8009C216 == 3) {
                 obj->substate++;
             }
-            D_1F80018C = obj->xRef->w;
-            D_1F800190 = obj->y.w;
+            sp_CamTargetX = obj->xRef->w;
+            sp_CamTargetY = obj->y.w;
             break;
         case 3:
             Anim_Tick(obj);
@@ -1629,8 +1629,8 @@ void x01_DispatchMoveHitReactsReset(Obj *obj) {
                 obj->substate++;
             }
             obj->rot = (obj->rot - 6) & 255;
-            D_1F80018C = obj->xRef->w;
-            D_1F800190 = obj->y.w;
+            sp_CamTargetX = obj->xRef->w;
+            sp_CamTargetY = obj->y.w;
             break;
         case 4:
             Anim_Tick(obj);
@@ -1641,8 +1641,8 @@ void x01_DispatchMoveHitReactsReset(Obj *obj) {
                 obj->substate++;
             }
             obj->rot = (obj->rot - 6) & 255;
-            D_1F80018C = obj->xRef->w;
-            D_1F800190 = obj->y.w;
+            sp_CamTargetX = obj->xRef->w;
+            sp_CamTargetY = obj->y.w;
             break;
         case 5:
             Anim_Tick(obj);
@@ -1652,8 +1652,8 @@ void x01_DispatchMoveHitReactsReset(Obj *obj) {
             }
             obj->y.w += obj->velY * 256;
             obj->rot = (obj->rot - 6) & 255;
-            D_1F80018C = obj->xRef->w;
-            D_1F800190 = obj->y.w;
+            sp_CamTargetX = obj->xRef->w;
+            sp_CamTargetY = obj->y.w;
             {
                 s16 slope;
 
@@ -1665,9 +1665,9 @@ void x01_DispatchMoveHitReactsReset(Obj *obj) {
                     landed = 1;
                 } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
                     obj->hitFlag = 0;
-                    slope = D_1F80027E;
+                    slope = sp_GroundSlope;
                     obj->moveSpeed = slope;
-                    *(s16 *)((u8 *)obj + 0xAE) = D_1F800284;
+                    *(s16 *)((u8 *)obj + 0xAE) = sp_GroundSurface;
                     obj->unkBA = 0;
                     obj->rot = (-slope * 4) & 255;
                     landed = 1;
@@ -1834,20 +1834,20 @@ void x01_PauseFollowGroundEmitPair(Obj *obj) {
             *(s16 *)((u8 *)obj + 0xAE) = -1;
             obj->groundState = 0;
         } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
-            slope = D_1F80027E;
+            slope = sp_GroundSlope;
             if (slope < 0) {
                 slope = -slope;
             }
             if (slope > 8) {
                 slope = 8;
             }
-            if (D_1F80027E < 0) {
+            if (sp_GroundSlope < 0) {
                 slope = -slope;
             }
             obj->rot = -slope & 255;
             obj->moveSpeed = slope;
             obj->unkB6 = (u8)((u16)(-slope) << 2);
-            *(s16 *)((u8 *)obj + 0xAE) = D_1F800284;
+            *(s16 *)((u8 *)obj + 0xAE) = sp_GroundSurface;
             obj->groundState = 0;
         }
         if (obj->xRef->h.i > 2370) {

@@ -159,9 +159,9 @@ the full Z value stored in the child. `x14_SpawnBossSparkEffect`, `x14_SpawnBoss
 ## Contact reactions
 
 `x14_ChooseScriptedNormalReactContact`, `x14_ChooseContactReactClearScript`, and `x14_StartHitReactResetObjs` require a
-hit from `Contact_TestBoxOverlapA`, a zero `D_1F8001A4`, and a first object
+hit from `Contact_TestBoxOverlapA`, a zero `sp_ContactBlocked`, and a first object
 with `unkAC != 2` and bit 1 of `unk0` clear. All three clear
-`D_1F80019E` after handling a hit.
+`sp_ScanCount` after handling a hit.
 
 - `x14_ChooseScriptedNormalReactContact` and `x14_ChooseContactReactClearScript` use the same state values.
   Values of `unkAC` above 2 enter state 2, set direction to 1, and
@@ -176,7 +176,7 @@ with `unkAC != 2` and bit 1 of `unk0` clear. All three clear
 ## Sprite task variants
 
 `x14_SetUpScaleSpriteActivate` and `x14_SetUpSubtypeAnimUpdate` both use the model at
-`D_1F8002D4[0]`. The first sets scale `0x6000` and uses the
+`sp_StageSpriteModels[0]`. The first sets scale `0x6000` and uses the
 fixed animation pointer `D_801293C0`. The second selects
 `D_801293D0[unk3]` and calls `Anim_ReloadCountdown` during setup. It
 writes `(0, 0x40)` to bytes `0xA5` and `0xA6` for subtype

@@ -266,9 +266,9 @@ void x17_SeqPlayerMoveMovieTwo(Obj *obj) {
         break;
     case 11:
         if (g_GameState.unk3D == 1) {
-            D_1F8001CC = 1;
+            sp_MainState = 1;
             D_1F8001CD = 12;
-            D_1F8001C6 = 2;
+            sp_FadeLevel = 2;
             Seq_PrepareStage(0);
             Thread_Open(1, Movie_Thread);
             obj->substate2++;
@@ -392,7 +392,7 @@ void x17_SeqPlayerMoveMovieTwo(Obj *obj) {
         break;
     case 99:
         if (--obj->clut <= 0) {
-            D_1F8001C6 = 0;
+            sp_FadeLevel = 0;
             g_GameState.unk6 = 0;
             g_GameState.unk7 = 0;
             g_GameState.eventLock = 0;

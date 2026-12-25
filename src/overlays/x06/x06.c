@@ -19,9 +19,9 @@ void x06_CameraMoveY(Obj *obj) {
 #else
     shift = -(120 << 16);
 #endif
-    delta = D_1F800190;
+    delta = sp_CamTargetY;
     delta += shift;
-    delta -= D_1F8000F0;
+    delta -= sp_CamPosY32;
     offset = 80 << 16;
     delta += offset;
     shift = 52 << 16;
@@ -54,9 +54,9 @@ void x06_CameraMoveY(Obj *obj) {
             }
         } else {
 #ifdef VERSION_EU
-            D_1F8000F0 = D_1F800190 + offset - (128 << 16);
+            sp_CamPosY32 = sp_CamTargetY + offset - (128 << 16);
 #else
-            D_1F8000F0 = D_1F800190 + offset - (120 << 16);
+            sp_CamPosY32 = sp_CamTargetY + offset - (120 << 16);
 #endif
             return;
         }
@@ -81,7 +81,7 @@ accelerate:
         obj->z.w = delta;
     }
     {
-        s32 *camera = &D_1F8000F0;
+        s32 *camera = &sp_CamPosY32;
         *camera += obj->z.w;
     }
 }
@@ -103,13 +103,13 @@ void x06_CameraRotate(u8 *obj) {
     sp_ViewCam.mat.t[0] = -sp_ViewCam.h[1];
     sp_ViewCam.mat.t[1] = -sp_ViewCam.h[3];
     sp_ViewCam.mat.t[2] = -sp_ViewCam.h[5];
-    D_1F800060.x = -sp_ViewCam.h[7];
-    D_1F800060.y = -sp_ViewCam.h[9];
-    D_1F800060.z = -sp_ViewCam.h[11];
-    ApplyMatrixSV(&sp_ViewCam.mat, &D_1F800060, &D_1F800068);
-    sp_ViewCam.mat.t[0] += D_1F800068.x;
-    sp_ViewCam.mat.t[1] += D_1F800068.y;
-    sp_ViewCam.mat.t[2] += D_1F800068.z;
+    sp_GteVecIn.x = -sp_ViewCam.h[7];
+    sp_GteVecIn.y = -sp_ViewCam.h[9];
+    sp_GteVecIn.z = -sp_ViewCam.h[11];
+    ApplyMatrixSV(&sp_ViewCam.mat, &sp_GteVecIn, &sp_GteVecOut);
+    sp_ViewCam.mat.t[0] += sp_GteVecOut.x;
+    sp_ViewCam.mat.t[1] += sp_GteVecOut.y;
+    sp_ViewCam.mat.t[2] += sp_GteVecOut.z;
 }
 
 void x06_SpawnClockDigitList(s16 index, s16 x, s16 y);
@@ -210,12 +210,12 @@ void x06_NpcUpdate(Obj *obj) {
         if ((u32)((u16)g_PlayerX - 0x2E7) < 0x80 && g_PlayerZ >= 91) {
             goto first_dialogue;
         }
-        if (sp_CameraX >= 941 && D_1F80016E >= -59) {
+        if (sp_CameraX >= 941 && sp_CameraY >= -59) {
             Event_TryStart((u8 *)obj, 1, 1);
         }
         break;
     area2:
-        if (sp_CameraX < 30 && D_1F80016E >= -59) {
+        if (sp_CameraX < 30 && sp_CameraY >= -59) {
         first_dialogue:
             Event_TryStart((u8 *)obj, 1, 0);
         }
@@ -508,7 +508,7 @@ void x06_PlacePlayerCamAnimOffset(Obj *obj) {
         obj->tpage = 1;
         obj->renderFlags = 0;
         *(s16 *)&obj->actionId = 0;
-        obj->model = D_1F8002C8[6];
+        obj->model = sp_TexSlots[6];
         obj->drawMode = 3;
         obj->scale = 0xE80;
         obj->depth = -4;
@@ -532,18 +532,18 @@ void x06_PlacePlayerCamAnimOffset(Obj *obj) {
         Obj_DispatchIfVisible(obj);
         Anim_Tick(obj);
         parent = obj->parent;
-        Gte_CopyBaseCameraMatrix(&D_1F800000);
-        D_1F800060.x = obj->originX;
-        D_1F800060.y = obj->originY;
-        D_1F800060.z = obj->originZ;
-        MulMatrix0(parent->pad48, &D_1F800000, &D_1F800020);
-        ApplyRotMatrix(&D_1F800060, D_1F800020.t);
-        D_1F800020.t[0] += parent->x.h.i;
-        D_1F800020.t[1] += parent->y.h.i;
-        D_1F800020.t[2] += parent->z.h.i;
-        obj->x.h.i = D_1F800020.t[0];
-        obj->y.h.i = D_1F800020.t[1];
-        obj->z.h.i = D_1F800020.t[2];
+        Gte_CopyBaseCameraMatrix(&sp_WorkMatrix);
+        sp_GteVecIn.x = obj->originX;
+        sp_GteVecIn.y = obj->originY;
+        sp_GteVecIn.z = obj->originZ;
+        MulMatrix0(parent->pad48, &sp_WorkMatrix, &sp_WorkMatrix2);
+        ApplyRotMatrix(&sp_GteVecIn, sp_WorkMatrix2.t);
+        sp_WorkMatrix2.t[0] += parent->x.h.i;
+        sp_WorkMatrix2.t[1] += parent->y.h.i;
+        sp_WorkMatrix2.t[2] += parent->z.h.i;
+        obj->x.h.i = sp_WorkMatrix2.t[0];
+        obj->y.h.i = sp_WorkMatrix2.t[1];
+        obj->z.h.i = sp_WorkMatrix2.t[2];
         obj->rot = ((4096 - obj->parent->rot) & 4095) >> 4;
         g_Player.active = 3;
         g_Player.boxHalfW = 24;

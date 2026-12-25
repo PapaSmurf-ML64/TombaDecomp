@@ -9,7 +9,7 @@ extern Pair16 D_800771FC[];
 extern X04Command *D_80130618[];
 extern void *D_801340C0, *D_801340C4, *D_801340C8, *D_801340CC;
 extern u8 D_8009BCA3;
-extern volatile u32 D_1F8002D0;
+extern volatile u32 sp_CommonSpriteModel;
 
 /* Select an event script from progress and execute one command per update. */
 void x04_SelectEventScriptProgExecute(Obj *obj) {
@@ -45,7 +45,7 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
         obj->unkB6 = 0;
         obj->tpage = 2;
         obj->renderFlags = 0;
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->anim = D_801340C0;
         Anim_ReloadCountdown(obj);
         obj->drawMode = 0;
@@ -97,9 +97,9 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
                     D_800A53D8[1] = 108;
                 }
 #ifdef VERSION_JP
-                if (D_800A53D8[1] > 104 && (sp_PadPressed & D_1F8003C8)) {
+                if (D_800A53D8[1] > 104 && (sp_PadPressed & sp_BtnCancel)) {
 #else
-                if (D_8009C618 != 3 && D_800A53D8[1] > 104 && (sp_PadPressed & D_1F8003C4)) {
+                if (D_8009C618 != 3 && D_800A53D8[1] > 104 && (sp_PadPressed & sp_BtnConfirm)) {
 #endif
                     D_800A53D8[1] = 104;
                     obj->substate = 0;
@@ -128,9 +128,9 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
                     D_800A53D8[1] = 148;
                 }
 #ifdef VERSION_JP
-                if (D_800A53D8[1] > 144 && (sp_PadPressed & D_1F8003C8)) {
+                if (D_800A53D8[1] > 144 && (sp_PadPressed & sp_BtnCancel)) {
 #else
-                if (D_8009C618 != 3 && D_800A53D8[1] > 144 && (sp_PadPressed & D_1F8003C4)) {
+                if (D_8009C618 != 3 && D_800A53D8[1] > 144 && (sp_PadPressed & sp_BtnConfirm)) {
 #endif
                     D_800A53D8[1] = 144;
                     obj->substate = 0;
@@ -157,10 +157,10 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
                 Obj_MoveXByTable(obj, obj->dirFlags);
 #ifdef VERSION_JP
                 if ((u16)(D_800A53D8[1] - obj->x.h.i + 32) < 64 &&
-                    (sp_PadPressed & D_1F8003C8)) {
+                    (sp_PadPressed & sp_BtnCancel)) {
 #else
                 if (D_8009C618 != 3 && (u16)(D_800A53D8[1] - obj->x.h.i + 32) < 64 &&
-                    (sp_PadPressed & D_1F8003C4)) {
+                    (sp_PadPressed & sp_BtnConfirm)) {
 #endif
                     obj->substate = 0;
                     obj->unkB6++;
@@ -244,9 +244,9 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
             }
             break;
         case 15:
-            D_1F8001CC = 1;
+            sp_MainState = 1;
             D_1F8001CD = 3;
-            D_1F8001C6 = 2;
+            sp_FadeLevel = 2;
             Seq_PrepareStage(0);
             Thread_Open(1, Movie_Thread);
             obj->unkB6++;
@@ -388,7 +388,7 @@ void x04_InitSpriteUpdateAnimRelease(Obj *obj) {
         /* Keep the two setup stores before the scratchpad texture load. */
         ((volatile Obj *)obj)->tpage = 1;
         ((volatile Obj *)obj)->renderFlags = 0;
-        *(u32 *)((u8 *)obj + 0x3C) = D_1F8002D0;
+        *(u32 *)((u8 *)obj + 0x3C) = sp_CommonSpriteModel;
         Anim_ReloadCountdown(obj);
         break;
     case 1:

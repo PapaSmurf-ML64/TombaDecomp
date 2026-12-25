@@ -26,15 +26,15 @@ void x11_AreaExits(Obj *obj) {
         break;
     area1:
         /* Read scratchpad X again for the second exit check. */
-        if (*(s16 *)0x1F80016A < 20 && D_1F80016E >= -59) {
+        if (*(s16 *)0x1F80016A < 20 && sp_CameraY >= -59) {
             goto first_exit;
         }
-        if (sp_CameraX >= 291 && D_1F80016E >= -59 && D_1F800172 >= 91) {
+        if (sp_CameraX >= 291 && sp_CameraY >= -59 && sp_CameraZ >= 91) {
             Event_TryStart((u8 *)obj, 1, 1);
         }
         break;
     area2:
-        if (sp_CameraX < 103 && D_1F80016E >= -59) {
+        if (sp_CameraX < 103 && sp_CameraY >= -59) {
         first_exit:
             Event_TryStart((u8 *)obj, 1, 0);
         }
@@ -97,8 +97,8 @@ void x11_ConfigureSpriteSubtypeApplyCam(Obj *obj) {
         if (obj->subtype != state) {
             obj->inView = 1;
             /* Store X before reading the Y offset. */
-            *(s16 *)((u8 *)obj + 0x12) = obj->originX - D_1F800176;
-            obj->y.h.i = obj->originY - D_1F800186;
+            *(s16 *)((u8 *)obj + 0x12) = obj->originX - sp_ViewLeft;
+            obj->y.h.i = obj->originY - sp_ViewBottom;
             ObjList3_Push(obj);
             Anim_Tick(obj);
         }
@@ -261,13 +261,13 @@ typedef struct {
 #define SETUP_MODEL_PAIR(obj, idx, rate, file, bank) { \
     ((X11Model *)obj)->index = (idx); \
     obj->substate3++; \
-    *(u8 **)((u8 *)obj + 0xA0) = ((s32 *)sp_ModelFile)[(idx) + 1] + (u8 *)D_1F8002F8[15]; \
+    *(u8 **)((u8 *)obj + 0xA0) = ((s32 *)sp_ModelFile)[(idx) + 1] + (u8 *)sp_StageModels[15]; \
     obj->velX = (rate); \
     obj->velY = 0; \
     obj->drawMode = 18; \
     header = (file); \
     source = ((X11Model *)obj)->source; \
-    target = (u8 *)D_1F8002F8[bank]; \
+    target = (u8 *)sp_StageModels[bank]; \
     ((X11Model *)obj)->target = ((s32 *)header)[1] + target; \
     ((X11Model *)obj)->work = D_800E3188; \
     ((X11Model *)obj)->current = D_800E3188; \
@@ -321,7 +321,7 @@ s32 x11_BlendThreeModelPairsOvershoot(Obj *obj) {
         obj->substate3 = 0;
         obj->drawMode = 17;
         *(s16 *)((u8 *)obj + 0xAC) = 0;
-        *(u8 **)((u8 *)obj + 0xA0) = ((s32 *)sp_ModelFile)[1] + (u8 *)D_1F8002F8[15];
+        *(u8 **)((u8 *)obj + 0xA0) = ((s32 *)sp_ModelFile)[1] + (u8 *)sp_StageModels[15];
         return 1;
     }
     return 0;
@@ -359,7 +359,7 @@ s32 x11_RevThreeModelTransSelect(Obj *obj) {
         obj->substate3 = 0;
         obj->drawMode = 17;
         *(s16 *)((u8 *)obj + 0xAC) = 3;
-        *(u8 **)((u8 *)obj + 0xA0) = ((s32 *)sp_ModelFile)[4] + (u8 *)D_1F8002F8[15];
+        *(u8 **)((u8 *)obj + 0xA0) = ((s32 *)sp_ModelFile)[4] + (u8 *)sp_StageModels[15];
         return 1;
     }
     return 0;

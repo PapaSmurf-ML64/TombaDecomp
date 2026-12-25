@@ -73,7 +73,7 @@ void x04_SpawnRisingEffect64Ticks(Obj *obj) {
     case 0:
         switch (obj->subtype) {
         case 0:
-            if (!(D_1F8001F8 & 63)) {
+            if (!(sp_FrameCount & 63)) {
                 effect = Actor_AllocEffect();
                 if (effect != NULL) {
                     effect->active = 1;
@@ -83,7 +83,7 @@ void x04_SpawnRisingEffect64Ticks(Obj *obj) {
                     effect->dirFlags = 1;
                     effect->tpage = 8;
                     effect->renderFlags = 0x80;
-                    model = D_1F8002D4[0];
+                    model = sp_StageSpriteModels[0];
                     animation = D_80134024[0];
                     effect->drawMode = 1;
                     effect->model = model;
@@ -123,7 +123,7 @@ void x04_SetUpEffectPlayArea(Obj *obj) {
             obj->substate++;
             obj->tpage = 9;
             obj->renderFlags = 0x80;
-            obj->model = D_1F8002D4[0];
+            obj->model = sp_StageSpriteModels[0];
             obj->anim = D_80134030[obj->subtype];
             Anim_ReloadCountdown(obj);
             obj->timer = Rand() & 3;
@@ -174,7 +174,7 @@ void x04_WaitProgShrinkSpriteTimer(Obj *obj) {
         }
         obj->timer = 2;
         obj->renderFlags = 0x80;
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->anim = D_801340D4;
         Anim_ReloadCountdown(obj);
         break;
@@ -216,7 +216,7 @@ void x04_SetAnimRefreshTimerNonzero(Obj *obj) {
         obj->state = state + 1;
         obj->tpage = 9;
         obj->renderFlags = 0;
-        model = D_1F8002C8[3];
+        model = sp_TexSlots[3];
         subtype = obj->subtype;
         obj->model = model;
         if (subtype == 0) {
@@ -253,7 +253,7 @@ s32 x04_TestCamRangeChooseRot(Obj *obj) {
 #else
         if ((u16)(obj->xRef->h.i - sp_CameraX + 48) < 73 &&
 #endif
-            (u16)(obj->y.h.i - D_1F80016E + 32) < 65) {
+            (u16)(obj->y.h.i - sp_CameraY + 32) < 65) {
             if (D_800A543A == 1) {
                 return 1;
             }
@@ -337,7 +337,7 @@ s32 x04_UseSubtypeSpecificTriggerRange(Obj *obj) {
 #else
             if ((u16)(obj->xRef->h.i - sp_CameraX + 64) >= 97 ||
 #endif
-                (u16)(obj->y.h.i - D_1F80016E + 48) >= 97) {
+                (u16)(obj->y.h.i - sp_CameraY + 48) >= 97) {
                 return 0;
             }
 #ifdef VERSION_JP
@@ -345,7 +345,7 @@ s32 x04_UseSubtypeSpecificTriggerRange(Obj *obj) {
 #else
         } else if ((u16)(obj->xRef->h.i - sp_CameraX + 48) >= 73 ||
 #endif
-                   (u16)(obj->y.h.i - D_1F80016E + 32) >= 65) {
+                   (u16)(obj->y.h.i - sp_CameraY + 32) >= 65) {
             return 0;
         }
         if (D_800A543A == 1) {
@@ -589,9 +589,9 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
         }
         switch (obj->subtype) {
         case 4:
-            if (!(D_1F8001C8 & 1)) {
+            if (!(sp_FadeTarget & 1)) {
                 contact = x04_TestCamRangeChooseRot(obj);
-                if (contact == 1 && D_1F800172 == 900) {
+                if (contact == 1 && sp_CameraZ == 900) {
                     if (D_8009C442) {
                         Audio_InvalidateAndRestart(51, 0);
                     } else {
@@ -623,7 +623,7 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
             x04_FollowParentStateRotForward(obj);
             break;
         case 0:
-            if (!(D_1F8001C8 & 1) && *(z = &D_1F800172) < 900) {
+            if (!(sp_FadeTarget & 1) && *(z = &sp_CameraZ) < 900) {
                 contact = x04_UseSubtypeSpecificTriggerRange(obj);
                 if (contact == 1 && *z == 810) {
                     if (D_800A5443 == 1) {
@@ -638,9 +638,9 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
             }
             break;
         case 10:
-            if (D_1F8001C8 & 1) {
+            if (sp_FadeTarget & 1) {
                 contact = x04_UseSubtypeSpecificTriggerRange(obj);
-                if (contact == 1 && D_1F800172 == 1350) {
+                if (contact == 1 && sp_CameraZ == 1350) {
                     if (D_800A5443 == 2) {
                         Audio_InvalidateAndRestart(42, 0);
                     } else {
@@ -653,9 +653,9 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
             }
             break;
         case 8:
-            if (!(D_1F8001C8 & 1)) {
+            if (!(sp_FadeTarget & 1)) {
                 contact = x04_UseSubtypeSpecificTriggerRange(obj);
-                if (contact == 1 && D_1F800172 == 450) {
+                if (contact == 1 && sp_CameraZ == 450) {
                     if (D_8009C441) {
                         Audio_InvalidateAndRestart(55, 0);
                     } else {
@@ -668,7 +668,7 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
             }
             break;
         case 12:
-            if (!(D_1F8001C8 & 1) && x04_UseSubtypeSpecificTriggerRange(obj) == 2) {
+            if (!(sp_FadeTarget & 1) && x04_UseSubtypeSpecificTriggerRange(obj) == 2) {
                 Sound_PlayGetChannel(127);
             }
             break;
@@ -725,13 +725,13 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
         ObjList4_Push(obj);
         switch (obj->subtype) {
         case 4:
-            if (!(D_1F8001C8 & 1)) {
+            if (!(sp_FadeTarget & 1)) {
                 contact = x04_TestCamRangeChooseRot(obj);
                 if (D_8009C442) {
                     if (contact != 2) {
                         break;
                     }
-                    if (D_1F800172 == 900) {
+                    if (sp_CameraZ == 900) {
                         if (D_8009C13F == 255) {
                             obj->brightness = 1;
                         } else {
@@ -739,7 +739,7 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
                             *(s16 *)((u8 *)obj + 0xAC) = 51;
                         }
                     }
-                } else if (contact == 1 && D_1F800172 == 900) {
+                } else if (contact == 1 && sp_CameraZ == 900) {
                     obj->substate2 = 0;
                     if (!D_8009C13F) {
                         obj->substate3 = 1;
@@ -775,7 +775,7 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
             x04_FollowParentStateRotForward(obj);
             break;
         case 0:
-            if (!(D_1F8001C8 & 1) && *(z = &D_1F800172) < 900) {
+            if (!(sp_FadeTarget & 1) && *(z = &sp_CameraZ) < 900) {
                 contact = x04_UseSubtypeSpecificTriggerRange(obj);
                 if (contact == 1 && *z == 810) {
                     if (D_800A5443 == 1) {
@@ -796,9 +796,9 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
             }
             break;
         case 10:
-            if (D_1F8001C8 & 1) {
+            if (sp_FadeTarget & 1) {
                 contact = x04_UseSubtypeSpecificTriggerRange(obj);
-                if (contact == 1 && D_1F800172 == 1350) {
+                if (contact == 1 && sp_CameraZ == 1350) {
                     if (D_800A5443 == 2) {
                         if (D_8009C136 != 255) {
                             obj->substate3 = 4;
@@ -817,13 +817,13 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
             }
             break;
         case 8:
-            if (!(D_1F8001C8 & 1)) {
+            if (!(sp_FadeTarget & 1)) {
                 contact = x04_UseSubtypeSpecificTriggerRange(obj);
                 if (D_8009C441) {
                     if (contact != 2) {
                         break;
                     }
-                    if (D_1F800172 == 450) {
+                    if (sp_CameraZ == 450) {
                         if (D_8009C143 == 255) {
                             obj->brightness = 1;
                         } else {
@@ -831,7 +831,7 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
                             *(s16 *)((u8 *)obj + 0xAC) = 55;
                         }
                     }
-                } else if (contact == 1 && D_1F800172 == 450) {
+                } else if (contact == 1 && sp_CameraZ == 450) {
                     obj->substate2 = 0;
                     if (!D_8009C143) {
                         obj->substate3 = 1;
@@ -844,7 +844,7 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
             }
             break;
         case 12:
-            if (!(D_1F8001C8 & 1) && x04_UseSubtypeSpecificTriggerRange(obj) == 2) {
+            if (!(sp_FadeTarget & 1) && x04_UseSubtypeSpecificTriggerRange(obj) == 2) {
                 Sound_PlayGetChannel(127);
             }
             break;
@@ -1226,12 +1226,12 @@ void x04_SetInitRotGateDrawing(Obj *obj) {
                 break;
             }
 #endif
-            if (D_1F800172 == 810 && sp_CameraX < 146) {
+            if (sp_CameraZ == 810 && sp_CameraX < 146) {
                 D_800A53D8[1] = 146;
             }
             goto draw;
         case 1:
-            if (g_Area == 2 && D_1F800176 < 1110) {
+            if (g_Area == 2 && sp_ViewLeft < 1110) {
                 break;
             }
             /* fall through */
@@ -1269,7 +1269,7 @@ void x04_InitObjRunUpdateAdvance(Obj *obj) {
         init->tpage = inset;
         init->dirFlags = 1;
         init->anim = animation;
-        model = D_1F8002C8[3];
+        model = sp_TexSlots[3];
         init->boxHalfW = 4;
         init->boxHalfH = 0xA0;
         init->boxW = inset;
@@ -1329,8 +1329,8 @@ void x04_RunTimedTransActivateTwo(Obj *obj) {
         /* Keep both position reads after the transition flag writes. */
         x = (*(Fix32 *volatile *)&obj->xRef)->w;
         y = *(volatile s32 *)&obj->y.w;
-        D_1F800190 = y;
-        D_1F80018C = x;
+        sp_CamTargetY = y;
+        sp_CamTargetX = x;
         obj->timer = 60;
         obj->substate2++;
         break;
@@ -1384,8 +1384,8 @@ void x04_OnPlayerContactStartTrans(Obj *obj) {
             /* Read positions after the flags, as in x04_RunTimedTransActivateTwo. */
             x = (*(Fix32 *volatile *)&obj->xRef)->w;
             y = *(volatile s32 *)&obj->y.w;
-            D_1F800190 = y;
-            D_1F80018C = x;
+            sp_CamTargetY = y;
+            sp_CamTargetX = x;
             obj->timer = 10;
         }
         break;
@@ -1552,10 +1552,10 @@ void x04_RunTransOnParentRot(Obj *obj) {
 
                 if (!D_8009BCA2) {
                     near = 0;
-                } else if ((u16)(obj->xRef->h.i - D_1F800176) > 300) {
+                } else if ((u16)(obj->xRef->h.i - sp_ViewLeft) > 300) {
                     near = 0;
                 } else {
-                    near = (u16)(D_1F800186 - (obj->y.h.i + 16)) <= 200;
+                    near = (u16)(sp_ViewBottom - (obj->y.h.i + 16)) <= 200;
                 }
                 if (near) {
                     obj->substate++;
@@ -1682,7 +1682,7 @@ void x04_CycleSpritesImageDrawWrapped(Obj *obj) {
         obj->y.h.i += 64;
 #endif
         obj->anim = D_8013405C[obj->variant];
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->originX = obj->x.h.i;
         obj->originY = obj->y.h.i;
         obj->brightness = 0;
@@ -1726,7 +1726,7 @@ void x04_CycleSpritesImageDrawWrapped(Obj *obj) {
                 break;
             }
         }
-        x = (u16)(obj->originX - D_1F800176 + (D_800A38DC >> 8) * 16) >> 2 & 511;
+        x = (u16)(obj->originX - sp_ViewLeft + (D_800A38DC >> 8) * 16) >> 2 & 511;
         if (x >= 384 && x <= 448) {
             break;
         }
@@ -1734,9 +1734,9 @@ void x04_CycleSpritesImageDrawWrapped(Obj *obj) {
             x = -((~x + 1) & 255);
         }
 #ifdef VERSION_EU
-        y = (s16)(obj->originY - D_1F800186 - (D_800A38D8 >> 8) * 8) >> 2;
+        y = (s16)(obj->originY - sp_ViewBottom - (D_800A38D8 >> 8) * 8) >> 2;
 #else
-        y = (s16)(obj->originY - D_1F800186 - (D_800A38D8 >> 8) * 16) >> 2;
+        y = (s16)(obj->originY - sp_ViewBottom - (D_800A38D8 >> 8) * 16) >> 2;
 #endif
         obj->x.h.i = x;
         /* Keep both camera reads ahead of the Z store. */
@@ -1907,7 +1907,7 @@ void x04_ShakeObjFallsRetryHigh(Obj *obj) {
         obj->substate2++;
         /* fall through */
     case 1:
-        if (D_1F8001C8 & 1) {
+        if (sp_FadeTarget & 1) {
             obj->xRef2->h.i += 3;
         } else {
             obj->xRef2->h.i -= 3;
@@ -2006,7 +2006,7 @@ void x04_InitContainerUpdateFallMark(Obj *obj) {
         obj->boxW = 20;
         obj->boxHalfH = 16;
         obj->boxH = 32;
-        value = D_1F8002D4[0];
+        value = sp_StageSpriteModels[0];
         obj->drawMode = 2;
         obj->active = 2;
         *(s16 *)((u8 *)obj + 0x1E) = 10;
@@ -2063,13 +2063,13 @@ void x04_FollowLinkedObjFixedOffset(Obj *obj) {
             obj->renderFlags = 1;
             obj->anim = D_8013A428;
             obj->clut = 0x79CF;
-            obj->model = D_1F8002D4[0];
+            obj->model = sp_StageSpriteModels[0];
             break;
         case 1:
             obj->renderFlags = 0;
             obj->tpage = 8;
             obj->anim = D_801340D0;
-            obj->model = D_1F8002D4[0];
+            obj->model = sp_StageSpriteModels[0];
 #ifdef VERSION_EU
             obj->unkB8 = 0;
 #endif
@@ -2238,7 +2238,7 @@ void x04_StartOscSpriteItem7E(Obj *obj) {
                 obj->tpage = 9;
                 obj->clut = 0x7A0E;
                 obj->anim = D_80134090;
-                obj->model = D_1F8002D4[0];
+                obj->model = sp_StageSpriteModels[0];
                 obj->originX = obj->x.h.i;
                 obj->timer2 = 0;
                 Anim_ReloadCountdown(obj);

@@ -15,7 +15,7 @@ void x03_MoveLeftDownFixedPt(Obj *obj) {
         obj->tpage = 1;
         obj->rotX = 0;
         obj->subtype = 1;
-        obj->model = D_1F8002C8[D_801350CC[obj->subtype].idx];
+        obj->model = sp_TexSlots[D_801350CC[obj->subtype].idx];
         obj->substate2++;
         break;
     case 1:
@@ -252,7 +252,7 @@ void x03_SetSubtypeBoundsModelAnim(Obj *obj) {
     obj->boxHalfH = D_801350CC[obj->subtype].box[2];
     obj->boxH = D_801350CC[obj->subtype].box[3];
     obj->tpage = D_801350CC[obj->subtype].unk1E;
-    obj->model = D_1F8002C8[D_801350CC[obj->subtype].idx];
+    obj->model = sp_TexSlots[D_801350CC[obj->subtype].idx];
     obj->anim = D_801350CC[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     /* Reset rotation before the area check. */

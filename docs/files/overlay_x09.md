@@ -223,7 +223,7 @@ signed 16-bit X and Y.
 The active state of `x09_UpdatePairedRotObjsSync` updates the object, then
 dispatches by subtype. Subtype zero runs `x09_RotationSequence`, which
 starts from phase 0 only within the inclusive X margin of 32 and
-Y margin of 48 around `sp_CameraX` and `D_1F80016E`. In range,
+Y margin of 48 around `sp_CameraX` and `sp_CameraY`. In range,
 mode 2 selects phase 1. Modes other than 1 and 2 can select
 phase 3 when `D_8009BCA2` is zero, starting at angle `0xA00`.
 

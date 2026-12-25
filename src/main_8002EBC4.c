@@ -10,7 +10,7 @@ extern u8 D_80014C94[], D_80014C8C[];
 typedef struct {
     u16 unk0;   /* -> obj +0x1E */
     u8 pad2[2];
-    s16 unk4;   /* index into scratchpad D_1F8002C8[] (texture/model data) */
+    s16 unk4;   /* index into scratchpad sp_TexSlots[] (texture/model data) */
     u8 pad6[2];
     s32 *tbl;   /* per-variant anim data */
 } AnimSetA;
@@ -546,9 +546,9 @@ void Text_ProcessCommands(Obj *obj) {
         switch (t->obj.substate) {
         case 0:
 #ifdef VERSION_JP
-            if (g_PadHeld[0] & D_1F8003C8) {
+            if (g_PadHeld[0] & sp_BtnCancel) {
 #else
-            if (sp_PadPressed & D_1F8003C6) {
+            if (sp_PadPressed & sp_BtnJump) {
 #endif
                 t->obj.timer = 1;
             }
@@ -694,7 +694,7 @@ void Text_ProcessCommands(Obj *obj) {
                         break;
                     }
 #ifndef VERSION_JP
-                    if (sp_PadPressed & D_1F8003C6) {
+                    if (sp_PadPressed & sp_BtnJump) {
                         t->obj.timer = 1;
                     }
 #endif
@@ -719,12 +719,12 @@ void Text_ProcessCommands(Obj *obj) {
 #ifdef VERSION_JP
                 case 6:
                 case 12:
-                    if (sp_PadPressed & D_1F8003C8) {
+                    if (sp_PadPressed & sp_BtnCancel) {
                         t->obj.substate = 0;
                     }
                     break;
                 case 1:
-                    if (--t->obj.timer == 0 || (sp_PadPressed & D_1F8003C8)) {
+                    if (--t->obj.timer == 0 || (sp_PadPressed & sp_BtnCancel)) {
                         t->obj.timer = 1;
                         t->obj.substate = 0;
                     }
@@ -732,12 +732,12 @@ void Text_ProcessCommands(Obj *obj) {
 #else
                 case 3:
                 case 6:
-                    if (sp_PadPressed & D_1F8003C6) {
+                    if (sp_PadPressed & sp_BtnJump) {
                         t->obj.substate = 0;
                     }
                     break;
                 case 2:
-                    if (--t->obj.timer == 0 || (sp_PadPressed & D_1F8003C6)) {
+                    if (--t->obj.timer == 0 || (sp_PadPressed & sp_BtnJump)) {
                         t->obj.timer = 1;
                         t->obj.substate = 0;
                     }

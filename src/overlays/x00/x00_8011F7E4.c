@@ -19,13 +19,13 @@ typedef struct {
 #define SETUP_MODEL_PAIR(obj, idx, rate, file, bank) { \
     ((X00Model *)obj)->index = (idx); \
     obj->substate3++; \
-    *(u8 **)((u8 *)obj + 0xA0) = ((s32 *)sp_ModelFile)[(idx) + 1] + (u8 *)D_1F8002F8[15]; \
+    *(u8 **)((u8 *)obj + 0xA0) = ((s32 *)sp_ModelFile)[(idx) + 1] + (u8 *)sp_StageModels[15]; \
     obj->velX = (rate); \
     obj->velY = 0; \
     obj->drawMode = 18; \
     header = (file); \
     source = ((X00Model *)obj)->source; \
-    target = (u8 *)D_1F8002F8[bank]; \
+    target = (u8 *)sp_StageModels[bank]; \
     offset = ((s32 *)header)[1]; \
     target += offset; \
     ((X00Model *)obj)->target = target; \
@@ -83,7 +83,7 @@ s32 x00_BlendThreeModelPairsOvershoot(Obj *obj) {
         obj->substate3 = 0;
         obj->drawMode = 17;
         *(s16 *)((u8 *)obj + 0xAC) = 0;
-        *(u8 **)((u8 *)obj + 0xA0) = ((s32 *)sp_ModelFile)[1] + (u8 *)D_1F8002F8[15];
+        *(u8 **)((u8 *)obj + 0xA0) = ((s32 *)sp_ModelFile)[1] + (u8 *)sp_StageModels[15];
         return 1;
     }
     return 0;
@@ -252,7 +252,7 @@ void x00_MoveGroundTransferPosAngle(Obj *obj) {
         obj->xRef->w += (s16)obj->unkB6 << 8;
         obj->y.h.i += 2;
         Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16);
-        obj->rotX = (-D_1F80027E << 6) & 0xFFF;
+        obj->rotX = (-sp_GroundSlope << 6) & 0xFFF;
         D_800A53D8[1] = obj->xRef->h.i;
         g_PlayerY = obj->y.h.i - 8;
         /* A scalar pointer load keeps this read after the player Y store. */
@@ -319,13 +319,13 @@ void x00_InitUpdateLinkedModelChild(Obj *obj) {
 
             obj->drawMode = 21;
             obj->unkA4 = 0;
-            rotation = &D_1F800000;
+            rotation = &sp_WorkMatrix;
             Gte_CopyBaseCameraMatrix(rotation);
             angles.x = obj->originX >> 16;
             angles.y = obj->originY >> 16;
             angles.z = obj->originZ >> 16;
             matrix = (GteMatrix *)obj->pad48;
-            rotation = &D_1F800000;
+            rotation = &sp_WorkMatrix;
             MulMatrix0(parent->pad48, rotation, matrix);
             ApplyRotMatrix(&angles, matrix->t);
             matrix->t[0] += parent->x.h.i;
@@ -341,17 +341,17 @@ void x00_InitUpdateLinkedModelChild(Obj *obj) {
             Obj *parent = obj->parent;
 
             obj->drawMode = 21;
-            rotation = &D_1F800000;
+            rotation = &sp_WorkMatrix;
             Gte_CopyBaseCameraMatrix(rotation);
-            rotation = &D_1F800000;
+            rotation = &sp_WorkMatrix;
             RotMatrixX(parent->velX, rotation);
-            rotation = &D_1F800000;
+            rotation = &sp_WorkMatrix;
             RotMatrixY(parent->animSelect, rotation);
             angles.x = obj->originX >> 16;
             angles.y = obj->originY >> 16;
             angles.z = obj->originZ >> 16;
             matrix = (GteMatrix *)obj->pad48;
-            rotation = &D_1F800000;
+            rotation = &sp_WorkMatrix;
             MulMatrix0(parent->pad48, rotation, matrix);
             ApplyRotMatrix(&angles, matrix->t);
             matrix->t[0] += parent->x.h.i;
@@ -367,15 +367,15 @@ void x00_InitUpdateLinkedModelChild(Obj *obj) {
             Obj *parent = obj->parent;
 
             obj->drawMode = 21;
-            rotation = &D_1F800000;
+            rotation = &sp_WorkMatrix;
             Gte_CopyBaseCameraMatrix(rotation);
-            rotation = &D_1F800000;
+            rotation = &sp_WorkMatrix;
             RotMatrixX(parent->velX, rotation);
             angles.x = obj->originX >> 16;
             angles.y = obj->originY >> 16;
             angles.z = obj->originZ >> 16;
             matrix = (GteMatrix *)obj->pad48;
-            rotation = &D_1F800000;
+            rotation = &sp_WorkMatrix;
             MulMatrix0(parent->pad48, rotation, matrix);
             ApplyRotMatrix(&angles, matrix->t);
             matrix->t[0] += parent->x.h.i;
@@ -413,13 +413,13 @@ void x00_InitUpdateLinkedModelChild(Obj *obj) {
             case 1: {
                 Obj *parent = obj->parent;
 
-                rotation = &D_1F800000;
+                rotation = &sp_WorkMatrix;
                 Gte_CopyBaseCameraMatrix(rotation);
                 angles.x = obj->originX >> 16;
                 angles.y = obj->originY >> 16;
                 angles.z = obj->originZ >> 16;
                 matrix = (GteMatrix *)obj->pad48;
-                rotation = &D_1F800000;
+                rotation = &sp_WorkMatrix;
                 MulMatrix0(parent->pad48, rotation, matrix);
                 ApplyRotMatrix(&angles, matrix->t);
                 matrix->t[0] += parent->x.h.i;
@@ -434,17 +434,17 @@ void x00_InitUpdateLinkedModelChild(Obj *obj) {
             case 3: {
                 Obj *parent = obj->parent;
 
-                rotation = &D_1F800000;
+                rotation = &sp_WorkMatrix;
                 Gte_CopyBaseCameraMatrix(rotation);
-                rotation = &D_1F800000;
+                rotation = &sp_WorkMatrix;
                 RotMatrixX(parent->velX, rotation);
-                rotation = &D_1F800000;
+                rotation = &sp_WorkMatrix;
                 RotMatrixY(parent->animSelect, rotation);
                 angles.x = obj->originX >> 16;
                 angles.y = obj->originY >> 16;
                 angles.z = obj->originZ >> 16;
                 matrix = (GteMatrix *)obj->pad48;
-                rotation = &D_1F800000;
+                rotation = &sp_WorkMatrix;
                 MulMatrix0(parent->pad48, rotation, matrix);
                 ApplyRotMatrix(&angles, matrix->t);
                 matrix->t[0] += parent->x.h.i;
@@ -459,15 +459,15 @@ void x00_InitUpdateLinkedModelChild(Obj *obj) {
             case 5: {
                 Obj *parent = obj->parent;
 
-                rotation = &D_1F800000;
+                rotation = &sp_WorkMatrix;
                 Gte_CopyBaseCameraMatrix(rotation);
-                rotation = &D_1F800000;
+                rotation = &sp_WorkMatrix;
                 RotMatrixX(parent->velX, rotation);
                 angles.x = obj->originX >> 16;
                 angles.y = obj->originY >> 16;
                 angles.z = obj->originZ >> 16;
                 matrix = (GteMatrix *)obj->pad48;
-                rotation = &D_1F800000;
+                rotation = &sp_WorkMatrix;
                 MulMatrix0(parent->pad48, rotation, matrix);
                 ApplyRotMatrix(&angles, matrix->t);
                 matrix->t[0] += parent->x.h.i;
@@ -667,7 +667,7 @@ void x00_AdvanceRotSpawnOffsetSprite(Obj *obj) {
             child->active = 1;
             child->type = OBJ_EFFECT_RANDOM_BURST;
             child->subtype = 1;
-            child->variant = (D_1F800198 + *(u8 *)&D_1F8001F8) & 3;
+            child->variant = (sp_LoopIdx + *(u8 *)&sp_FrameCount) & 3;
             index = ((u32)obj->rotY >> 8) & 0x1FE;
             child->xRef->w = obj->xRef->w + (D_80138238[index] << 16);
             child->y.w = obj->y.w + (D_80138239[index] << 16);

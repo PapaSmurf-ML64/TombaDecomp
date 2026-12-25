@@ -20,9 +20,9 @@ void x17_AreaExits(Obj *obj) {
         switch (g_Area) {
         case 1:
 #ifdef VERSION_JP
-            if (D_1F800172 > 400) {
+            if (sp_CameraZ > 400) {
 #else
-            if (D_1F800172 > 180) {
+            if (sp_CameraZ > 180) {
 #endif
                 u8 *seen = &D_8009C369;
                 if (*seen) {
@@ -36,9 +36,9 @@ void x17_AreaExits(Obj *obj) {
                     obj->substate = 3;
                 }
 #ifdef VERSION_JP
-            } else if (D_1F800172 < -260) {
+            } else if (sp_CameraZ < -260) {
 #else
-            } else if (D_1F800172 < -89) {
+            } else if (sp_CameraZ < -89) {
 #endif
                 Event_TryStart((u8 *)obj, 1, 0);
             }
@@ -81,17 +81,17 @@ void x17_AreaExits(Obj *obj) {
             }
             break;
         case 3:
-            if (sp_CameraX < 20 && D_1F80016E >= -59) {
+            if (sp_CameraX < 20 && sp_CameraY >= -59) {
                 Event_TryStart((u8 *)obj, 1, 0);
             }
             break;
         case 4:
-            if (sp_CameraX > 300 && D_1F80016E >= -59) {
+            if (sp_CameraX > 300 && sp_CameraY >= -59) {
                 Event_TryStart((u8 *)obj, 1, 0);
             }
             break;
         case 5:
-            if (sp_CameraX > 300 && D_1F80016E >= -64) {
+            if (sp_CameraX > 300 && sp_CameraY >= -64) {
                 Event_TryStart((u8 *)obj, 1, 0);
             }
             break;
@@ -101,9 +101,9 @@ void x17_AreaExits(Obj *obj) {
         Area_ApplyTransition(obj);
         break;
     case 3:
-        y = &D_1F8000F2;
+        y = &sp_CamPosY;
         if (--*y < ((s16 *)&obj->originX)[0]) {
-            D_1F8000F0 = (u32)((s16 *)&obj->originX)[0] << 16;
+            sp_CamPosY32 = (u32)((s16 *)&obj->originX)[0] << 16;
             *(s16 *)obj->pad48 = 30;
             obj->substate++;
         }
@@ -129,9 +129,9 @@ void x17_AreaExits(Obj *obj) {
             sp_CurThread->exitRequest = 7;
             sp_CurThread->step = 0;
         }
-        y = &D_1F8000F2;
+        y = &sp_CamPosY;
         if (++*y > ((s16 *)&obj->originX)[1]) {
-            D_1F8000F0 = (u32)((s16 *)&obj->originX)[1] << 16;
+            sp_CamPosY32 = (u32)((s16 *)&obj->originX)[1] << 16;
         }
         break;
     }

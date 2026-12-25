@@ -27,7 +27,7 @@ void x10_ProjectSpriteAreaSpecificParallax(Obj *obj) {
             obj->anim = D_80130FE8[obj->subtype];
             obj->depth = 3;
         }
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->originX = obj->x.h.i;
         obj->originY = obj->y.h.i;
         obj->state++;
@@ -36,7 +36,7 @@ void x10_ProjectSpriteAreaSpecificParallax(Obj *obj) {
         if (obj->subtype == 99) {
             Anim_Tick(obj);
         }
-        x = obj->originX - D_1F800176 + (D_800A38DC >> 8) * 4;
+        x = obj->originX - sp_ViewLeft + (D_800A38DC >> 8) * 4;
 #ifdef VERSION_EU
         y = obj->originY - D_1F80017A[6] - (D_800A38D8 >> 8) * 8;
 #else
@@ -95,14 +95,14 @@ void x10_DrawSpriteHalfOffsetCam(Obj *p) {
         obj->y.h.i += 32;
 #endif
         obj->anim = D_8013100C;
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->depth = 3;
         obj->originX = obj->xRef->h.i;
         obj->originY = obj->y.h.i;
         obj->state++;
         break;
     case 1: {
-        u16 cameraX = D_1F800176;
+        u16 cameraX = sp_ViewLeft;
 #ifdef VERSION_EU
         u16 cameraY = D_1F80017A[6];
         s32 shakeY = D_800A38D8;
@@ -239,7 +239,7 @@ void x10_StartFlightUpdateContactMotion(Obj *obj) {
         if (obj->contactState) {
             break;
         }
-        if (sp_PadPressed & D_1F8003C8) {
+        if (sp_PadPressed & sp_BtnCancel) {
             obj->padC3 = 0;
             if (((s8 *)obj)[0xD3] < D_8007D5D0[D_8009C61A] &&
                 D_8009C619 != 1 && D_8009C619 != 2 &&
@@ -257,7 +257,7 @@ void x10_StartFlightUpdateContactMotion(Obj *obj) {
             }
         }
 #else
-        if (sp_PadPressed & D_1F8003C8) {
+        if (sp_PadPressed & sp_BtnCancel) {
             switch (D_8009BCF8) {
             case 1:
                 if (obj->unkCC == 1) {
@@ -479,7 +479,7 @@ void x10_OnBtnPressResetMotion(Obj *obj) {
     s32 x;
     Fix32 *pos;
 
-    if (!(sp_PadPressed & D_1F8003C6)) return;
+    if (!(sp_PadPressed & sp_BtnJump)) return;
 #ifndef VERSION_JP
     D_8009C618 = 0;
 #endif
@@ -509,7 +509,7 @@ next:
     x = pos->h.i;
     /* Finish the position update before testing the button configuration. */
     *(volatile s16 *)&pos->h.i = (obj->dirFlags & 1) ? x + 16 : x - 16;
-    if ((D_8009BCEC & 0x40) && (g_PadHeld[0] & D_1F8003C4)) {
+    if ((D_8009BCEC & 0x40) && (g_PadHeld[0] & sp_BtnConfirm)) {
         obj->unkA7 = 1;
     }
     D_8009B698[4] = 0;

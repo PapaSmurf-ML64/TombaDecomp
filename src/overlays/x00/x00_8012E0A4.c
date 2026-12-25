@@ -44,7 +44,7 @@ void x00_SetUpLinkedPartsSelect(Obj *obj) {
         obj->renderFlags = 0;
         obj->drawMode = 2;
         obj->anim = D_8013A56C[obj->subtype];
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         box = D_8013854C[obj->subtype];
         obj->boxHalfW = *box++;
         obj->boxW = *box++;
@@ -93,10 +93,10 @@ void x00_SetUpLinkedPartsSelect(Obj *obj) {
                 s32 nearPlayer;
                 s16 dy;
 
-                if ((u16)(obj->xRef2->h.i - D_1F800172 + 45) > 90) {
+                if ((u16)(obj->xRef2->h.i - sp_CameraZ + 45) > 90) {
                     nearPlayer = 0;
                 } else {
-                    dy = D_1F80016E - obj->y.h.i;
+                    dy = sp_CameraY - obj->y.h.i;
                     if (dy >= -31 || (u16)(dy + 172) > 172) nearPlayer = 0;
                     else nearPlayer = (u16)(obj->xRef->h.i - sp_CameraX + 16) <= 32;
                 }
@@ -311,10 +311,10 @@ void x00_StretchJumpingSpriteBounceAgain(Obj *obj) {
         }
         obj->y.w += obj->velY << 8;
         obj->velY += obj->velY2;
-        if ((u16)(obj->xRef2->h.i - D_1F800172 + 45) > 90) {
+        if ((u16)(obj->xRef2->h.i - sp_CameraZ + 45) > 90) {
             nearPlayer = 0;
         } else {
-            dy = D_1F80016E - obj->y.h.i;
+            dy = sp_CameraY - obj->y.h.i;
             if (dy >= -31 || (u16)(dy + 172) > 172) nearPlayer = 0;
             else nearPlayer = (u16)(obj->xRef->h.i - sp_CameraX + 16) <= 32;
         }
@@ -1519,7 +1519,7 @@ void x00_DispatchFlightHitReactsAlt(Obj *obj) {
         *(u16 *)&obj->actionId = 2;
         obj->anim = D_8013A080;
         Anim_ReloadCountdown(obj);
-        obj->model = D_1F8002DC[0];
+        obj->model = sp_ExtraSpriteModels[0];
         obj->moveTable = D_800771FC;
         obj->timer = 1;
         obj->depth = -9;
@@ -1714,7 +1714,7 @@ void x00_InitFourVtxSpriteRestore(Obj *obj) {
         obj->renderFlags = 1;
         obj->clut = GetClut(144, 486);
         obj->anim = D_8013A594[obj->variant];
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->hitFlag = 0;
         obj->brightness = 0;
         obj->substate = 0;

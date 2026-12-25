@@ -206,7 +206,7 @@ void x03_InitBoundsSelectStartingAnim(Obj *obj) {
     obj->boxHalfH = D_80135114[obj->subtype].box[2];
     obj->boxH = D_80135114[obj->subtype].box[3];
     obj->tpage = D_80135114[obj->subtype].unk1E;
-    obj->model = D_1F8002C8[D_80135114[obj->subtype].idx];
+    obj->model = sp_TexSlots[D_80135114[obj->subtype].idx];
     Anim_ReloadCountdown(obj);
     obj->anim = D_80135114[obj->subtype].anims[4];
     Anim_Step(obj, 0);
@@ -497,7 +497,7 @@ void x03_SetTriggerBoundsAnimRetire(Obj *obj) {
     obj->boxHalfH = D_80135120[obj->subtype].box[2];
     obj->boxH = D_80135120[obj->subtype].box[3];
     obj->tpage = D_80135120[obj->subtype].unk1E;
-    obj->model = D_1F8002C8[D_80135120[obj->subtype].idx];
+    obj->model = sp_TexSlots[D_80135120[obj->subtype].idx];
     obj->anim = D_80135120[obj->subtype].anims[0];
     Anim_ReloadCountdown(obj);
     flags = obj->dispatchList;
@@ -576,9 +576,9 @@ void x03_UnusedDuplicateJpAreaWarp2(Obj *obj, s32 a1) {
             break;
         case 1:
             if (g_GameState.unk3D == 1) {
-                D_1F8001CC = 1;
+                sp_MainState = 1;
                 D_1F8001CD = a1;
-                D_1F8001C6 = 2;
+                sp_FadeLevel = 2;
                 Seq_PrepareStage(0);
                 Thread_Open(1, Movie_Thread);
                 obj->substate = 10;

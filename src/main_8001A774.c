@@ -20,7 +20,7 @@ extern u32 SpuSetReverbVoice(s32, u32);
 extern s32 Sound_AllocVoice(s32);
 extern s16 D_800A3030[];
 extern s16 D_800A2790, D_8009B074, D_8009B078;
-extern u8 D_1F8001CF;
+extern u8 sp_LoadBusy;
 extern void Pool_ResetAll(void);
 extern u8 D_800778E4[], D_800778E5[];
 extern Frame8 *D_80077AEC[];
@@ -60,17 +60,17 @@ void PostTitle_Route(void) {
         SetDispMask(0);
 #ifndef VERSION_JP
         Pad_ConfigPort0();
-        D_1F8001CE = 0;
+        sp_LoadReady = 0;
         Loader_QueueSound(3);
         Loader_QueueEntry(5, 1);
 #else
-        D_1F8001CE = 0;
+        sp_LoadReady = 0;
         Loader_QueueEntry(5);
 #endif
         sp_CurThread->mode++;
         break;
     case 1:
-        if (D_1F8001CE) {
+        if (sp_LoadReady) {
             CardMenu_Clear();
             /* Publish the menu mode before preparing playback. */
             do {
@@ -82,7 +82,7 @@ void PostTitle_Route(void) {
         }
         break;
     case 2:
-        sp_NextPrim = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
+        sp_NextPrim = (u8 *)((u32)(D_800B3188 + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
         result = func_800E9438();
         if (result == 1) {
             sp_CurThread->mode++;
@@ -103,7 +103,7 @@ void PostTitle_Route(void) {
         break;
     case 4:
         Seq_PrepareStage(0);
-        D_1F8001D0 = 0;
+        sp_PauseFlag = 0;
         *(u16 *)((u8 *)sp_CurThread + 0x48) = 1;
         sp_CurThread->mode = 0;
         sp_CurThread->exitRequest = 0;
@@ -141,25 +141,25 @@ void Game_InitialLoad(void) {
             sp_CurThread->exitRequest = 5;
         } else {
             D_8009EB4C = 0;
-            D_1F8001CE = 0;
+            sp_LoadReady = 0;
             Stage_PrepareLoad(1);
             sp_CurThread->exitRequest++;
         }
         break;
     case 1:
         Display_TickAlternatingSeq();
-        if (D_1F8001CE) {
+        if (sp_LoadReady) {
             sp_CurThread->exitRequest++;
         }
         break;
     case 2:
-        D_1F8001CC = 1;
+        sp_MainState = 1;
         D_1F8001CD = 1;
         Thread_Open(1, Movie_Thread);
         sp_CurThread->exitRequest++;
         break;
     case 3:
-        if (!D_1F8001CC) {
+        if (!sp_MainState) {
             sp_CurThread->exitRequest = 5;
         } else if (sp_PadPressed & 0x800) {
             D_1F8001D3 = 1;
@@ -167,7 +167,7 @@ void Game_InitialLoad(void) {
         }
         break;
     case 4:
-        if (!D_1F8001CC) {
+        if (!sp_MainState) {
             sp_CurThread->exitRequest = 5;
         }
         break;
@@ -178,7 +178,7 @@ void Game_InitialLoad(void) {
         sp_CurThread->exitRequest++;
         break;
     case 1:
-        if (D_1F8001CE) {
+        if (sp_LoadReady) {
             sp_CurThread->exitRequest++;
         }
         break;
@@ -187,25 +187,25 @@ void Game_InitialLoad(void) {
             sp_CurThread->exitRequest = 7;
         } else {
             D_8009EB4C = 0;
-            D_1F8001CE = 0;
+            sp_LoadReady = 0;
             Stage_PrepareLoad(1);
             sp_CurThread->exitRequest++;
         }
         break;
     case 3:
         Display_TickAlternatingSeq();
-        if (D_1F8001CE) {
+        if (sp_LoadReady) {
             sp_CurThread->exitRequest++;
         }
         break;
     case 4:
-        D_1F8001CC = 1;
+        sp_MainState = 1;
         D_1F8001CD = 1;
         Thread_Open(1, Movie_Thread);
         sp_CurThread->exitRequest++;
         break;
     case 5:
-        if (!D_1F8001CC) {
+        if (!sp_MainState) {
             sp_CurThread->exitRequest = 7;
         } else if (sp_PadPressed & 0x4008) {
             D_1F8001D3 = 1;
@@ -214,7 +214,7 @@ void Game_InitialLoad(void) {
         }
         break;
     case 6:
-        if (!D_1F8001CC) {
+        if (!sp_MainState) {
             sp_CurThread->exitRequest = 7;
         }
         break;
@@ -272,15 +272,15 @@ void Game_DispatchMode(void) {
     case 8: Task_ResetFlagsAndEnterMode3(); break;
     }
     pending = D_1F8001DC;
-    if (pending >= 0 && D_1F8001CE) {
+    if (pending >= 0 && sp_LoadReady) {
         sp_CurThread->exitRequest = pending;
         sp_CurThread->step = D_1F8001DE;
         D_1F8001DC = -1;
     }
 }
 
-/* Advance context sub-state, reset all pools, clear D_1F8001CF. */
-void Task_AdvanceStepAndResetPools(void) { sp_CurThread->step++; Pool_ResetAll(); D_1F8001CF = 0; }
+/* Advance context sub-state, reset all pools, clear sp_LoadBusy. */
+void Task_AdvanceStepAndResetPools(void) { sp_CurThread->step++; Pool_ResetAll(); sp_LoadBusy = 0; }
 
 extern s8 D_8009B6A8;
 extern u16 D_8007B290;
@@ -374,7 +374,7 @@ void Stage_AreaSelector(void) {
         sprintf((char *)D_800A1588, "SECTION SELECT = %02d", g_Area);
         Text_DrawGlyphs8(32, 104, 0, D_800A1588);
         sprintf((char *)D_800A1588, "*");
-        Text_DrawGlyphs8(24, (D_8009B6A8 + 12) * 8, (D_1F8001F6 & 12) >> 2, D_800A1588);
+        Text_DrawGlyphs8(24, (D_8009B6A8 + 12) * 8, (sp_VSyncTick & 12) >> 2, D_800A1588);
         D_8009C0FC = *stage;
         D_8009C0FE = g_Area;
         D_8009C108 = D_8009BCEA;
@@ -421,7 +421,7 @@ void Game_Mode0(void) {
     case 0:
         sp_CurThread->step++;
         Pool_ResetAll();
-        D_1F8001CF = 0;
+        sp_LoadBusy = 0;
         break;
     case 1:
         Stage_AreaSelector();
@@ -430,7 +430,7 @@ void Game_Mode0(void) {
         Sound_StopAll();
         sp_CurThread->step++;
         Pool_ResetAll();
-        D_1F8001CF = 0;
+        sp_LoadBusy = 0;
         *(s16 *)&sp_CurThread->pad50[0xE] = 120;
         break;
     case 4:
@@ -463,14 +463,14 @@ void Game_Mode0(void) {
         sp_CurThread->step++;
         break;
     case 1:
-        if (D_1F8001CE) {
+        if (sp_LoadReady) {
             sp_CurThread->step++;
         }
         break;
     case 2:
         sp_CurThread->step++;
         Pool_ResetAll();
-        D_1F8001CF = 0;
+        sp_LoadBusy = 0;
         break;
     case 3:
         Stage_AreaSelector();
@@ -479,7 +479,7 @@ void Game_Mode0(void) {
         Sound_StopAll();
         sp_CurThread->step++;
         Pool_ResetAll();
-        D_1F8001CF = 0;
+        sp_LoadBusy = 0;
         *(s16 *)&sp_CurThread->pad50[0xE] = 120;
         *(s16 *)&sp_CurThread->pad50[0x14] = 0;
         break;
@@ -525,7 +525,7 @@ void Game_Mode1Init(void) {
     case 0:
         Pool_ResetAll();
         Game_ResetWorkState();
-        D_1F8001CF = 1;
+        sp_LoadBusy = 1;
         sp_CurThread->step++;
         Player_SetEntryPosition();
         Camera_InitArea();
@@ -619,10 +619,10 @@ save_stage:
 
 /* Process the mode 1 input shortcut before updating the frame. */
 void Game_Mode1Frame(void) {
-    sp_NextPrim = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
-    if (D_1F8001C6 == 2) {
-        if (!D_1F8001CC) {
-            D_1F8001C6 = 0;
+    sp_NextPrim = (u8 *)((u32)(D_800B3188 + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
+    if (sp_FadeLevel == 2) {
+        if (!sp_MainState) {
+            sp_FadeLevel = 0;
 #ifndef VERSION_JP
         } else if (D_1F8003D0 == 1) {
             if ((D_1F8001CD == 5 || D_1F8001CD == 7 || D_1F8001CD == 8) &&
@@ -634,11 +634,11 @@ void Game_Mode1Frame(void) {
         }
     }
     Pause_MenuUpdate();
-    if (!D_1F8001C6) {
-        D_1F8001F8++;
+    if (!sp_FadeLevel) {
+        sp_FrameCount++;
         Player_Update();
         Hud_UpdatePerFrame();
-        if (!D_1F8001C6) {
+        if (!sp_FadeLevel) {
             Script_TickStageEntry();
             ActorPool_Dispatch();
 #ifdef VERSION_JP
@@ -649,16 +649,16 @@ void Game_Mode1Frame(void) {
             Contact_RunPlayerPasses();
         }
     }
-    if (D_1F8001C6 != 1) {
+    if (sp_FadeLevel != 1) {
         Camera_UpdateWorkIfActive();
     }
-    if (!D_1F8001C6) {
+    if (!sp_FadeLevel) {
 #ifndef VERSION_JP
         Stage_RunAreaCallback();
 #endif
         PoolD4b_Update();
     }
-    if (D_1F8001C6 != 2) {
+    if (sp_FadeLevel != 2) {
         Render_Frame();
     } else {
         Pool_InitHeads();
@@ -676,7 +676,7 @@ void Game_Mode2Init(void) {
     case 0:
         Pool_ResetAll();
         Game_ResetWorkState();
-        D_1F8001CF = 1;
+        sp_LoadBusy = 1;
         Player_SetEntryPosition();
         Camera_InitArea();
         Stage_SpawnAreaObjects();
@@ -731,9 +731,9 @@ void Game_Mode2Init(void) {
 
 /* Save mode 2 and enter menu 6 on a pending request, then run the frame. */
 void Game_Mode2Frame(void) {
-    sp_NextPrim = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
-    if (D_1F8001C6 == 2 && !D_1F8001CC) {
-        D_1F8001C6 = 0;
+    sp_NextPrim = (u8 *)((u32)(D_800B3188 + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
+    if (sp_FadeLevel == 2 && !sp_MainState) {
+        sp_FadeLevel = 0;
     }
     Pause_MenuUpdate();
     if (D_8009C10B[0] == 255) {
@@ -755,11 +755,11 @@ void Game_Mode2Frame(void) {
         D_1F8003B8 = mode;
         D_1F8003BA = step;
     }
-    if (!D_1F8001C6) {
-        D_1F8001F8++;
+    if (!sp_FadeLevel) {
+        sp_FrameCount++;
         Player_Update();
         Hud_UpdatePerFrame();
-        if (!D_1F8001C6) {
+        if (!sp_FadeLevel) {
             Script_TickStageEntry();
             ObjPool10_Update();
             ActorPool_Dispatch();
@@ -771,16 +771,16 @@ void Game_Mode2Frame(void) {
             Contact_RunPlayerPasses();
         }
     }
-    if (D_1F8001C6 != 1) {
+    if (sp_FadeLevel != 1) {
         Camera_UpdateWorkIfActive();
     }
 #ifndef VERSION_JP
-    if (!D_1F8001C6) {
+    if (!sp_FadeLevel) {
         Stage_RunAreaCallback();
         PoolD4b_Update();
     }
 #endif
-    if (D_1F8001C6 != 2) {
+    if (sp_FadeLevel != 2) {
         Render_Frame();
     } else {
         Pool_InitHeads();
@@ -804,7 +804,7 @@ void Menu_SaveBackground(void) {
     switch (sp_CurThread->step) {
     case 0: {
 #ifdef VERSION_JP
-        D_1F8001CF = 1;
+        sp_LoadBusy = 1;
         ((u8 *)sp_CurThread)[0x6A] = 0;
         SetDispMask(0);
         rect.x = 288;
@@ -832,7 +832,7 @@ void Menu_SaveBackground(void) {
         register u16 step __asm__("v0");
         u8 red, green;
 
-        D_1F8001CF = 1;
+        sp_LoadBusy = 1;
         ((u8 *)sp_CurThread)[0x6A] = 0;
         /* The two fixed VRAM backups are contiguous and have no retail symbols. */
         SetDispMask(0);
@@ -872,7 +872,7 @@ void Menu_SaveBackground(void) {
         break;
     }
     case 1:
-        D_1F8001CE = 0;
+        sp_LoadReady = 0;
         switch (*(s16 *)&D_800A3952) {
         case 0:
         case 1:
@@ -904,7 +904,7 @@ void Menu_SaveBackground(void) {
         sp_CurThread->step++;
         break;
     case 2:
-        if (D_1F8001CE) {
+        if (sp_LoadReady) {
 #ifndef VERSION_JP
             EnterCriticalSection();
             FlushCache();
@@ -977,7 +977,7 @@ void Menu_SaveBackground(void) {
         do {
             file = (*(s16 **)((u8 *)D_80076FAC + stage))[area];
         } while (0);
-        D_1F8001CE = 0;
+        sp_LoadReady = 0;
 #else
         /* The single-pass blocks interleave the file lookup with the display writes. */
         do {
@@ -988,7 +988,7 @@ void Menu_SaveBackground(void) {
         do {
             stage = g_Stage;
             offset = D_8009EBA0;
-            D_1F8001CE = 0;
+            sp_LoadReady = 0;
         } while (0);
         do {
             stage += offset;
@@ -1015,14 +1015,14 @@ load:
         sp_CurThread->step++;
         break;
     case 5:
-        if (D_1F8001CE) {
+        if (sp_LoadReady) {
 #ifndef VERSION_JP
             EnterCriticalSection();
             FlushCache();
             ExitCriticalSection();
 #endif
             SetDispMask(1);
-            D_1F8001C6 = 0;
+            sp_FadeLevel = 0;
             sp_CurThread->exitRequest = D_1F8003B8;
             sp_CurThread->step = D_1F8003BA;
         }
@@ -1064,8 +1064,8 @@ void Menu_OverlayUpdate(void) {
     /* Keep the primitive address mask in the first argument register for mode 7. */
     register u32 mask __asm__("$4") = 0xFFFFFF;
 
-    D_1F8001F8++;
-    sp_NextPrim = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & mask);
+    sp_FrameCount++;
+    sp_NextPrim = (u8 *)((u32)(D_800B3188 + sp_CurBufIdx * 0xC000) & mask);
     /* The active overlay must select a mode in 0..7 to supply a result. */
     switch (*(s16 *)&D_800A3952) {
     case 0:
@@ -1148,7 +1148,7 @@ void Info_RunTask(void) {
         Stage_SpawnAreaObjects();
         Hud_Init();
         D_800B0770[0] = 0;
-        D_1F8001CF = 1;
+        sp_LoadBusy = 1;
         if (D_8009BCCF != 1) {
             Seq_StartStageDefault();
         }
@@ -1199,12 +1199,12 @@ void Info_RunTask(void) {
 
 /* Update one frame with the info overlay. */
 void Info_Frame(void) {
-    sp_NextPrim = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
+    sp_NextPrim = (u8 *)((u32)(D_800B3188 + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
     Pause_MenuUpdate();
-    if (!D_1F8001C6) {
-        D_1F8001F8++;
+    if (!sp_FadeLevel) {
+        sp_FrameCount++;
         Player_Update();
-        if (!D_1F8001C6) {
+        if (!sp_FadeLevel) {
             Script_TickStageEntry();
             ActorPool_Dispatch();
 #ifdef VERSION_JP
@@ -1214,22 +1214,22 @@ void Info_Frame(void) {
             func_800EB804();
         }
     }
-    if (D_1F8001C6 != 1) {
+    if (sp_FadeLevel != 1) {
         Camera_UpdateWorkIfActive();
     }
-    if (!D_1F8001C6) {
+    if (!sp_FadeLevel) {
 #ifdef VERSION_JP
         func_800EAED4();
         ObjPool10_Update();
 #else
         PoolD4b_Update();
-        if (!D_1F8001C6) {
+        if (!sp_FadeLevel) {
             func_800EAED4();
             ObjPool10_Update();
         }
 #endif
     }
-    if (D_1F8001C6 != 2) {
+    if (sp_FadeLevel != 2) {
         Render_Frame();
     } else {
         Pool_InitHeads();
@@ -1254,7 +1254,7 @@ void Info2_RunTask(void) {
         Stage_SpawnAreaObjects();
         Hud_Init();
         D_800B0770[0] = 0;
-        D_1F8001CF = 1;
+        sp_LoadBusy = 1;
         if (D_8009BCCF != 1) {
             Seq_StartStageDefault();
         }
@@ -1305,12 +1305,12 @@ void Info2_RunTask(void) {
 
 /* Update one frame with the info2 overlay. */
 void Info2_Frame(void) {
-    sp_NextPrim = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
+    sp_NextPrim = (u8 *)((u32)(D_800B3188 + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
     Pause_MenuUpdate();
-    if (!D_1F8001C6) {
-        D_1F8001F8++;
+    if (!sp_FadeLevel) {
+        sp_FrameCount++;
         Player_Update();
-        if (!D_1F8001C6) {
+        if (!sp_FadeLevel) {
             ActorPool_Dispatch();
 #ifdef VERSION_JP
             PoolD4b_Update();
@@ -1319,22 +1319,22 @@ void Info2_Frame(void) {
             func_800ECEEC();
         }
     }
-    if (D_1F8001C6 != 1) {
+    if (sp_FadeLevel != 1) {
         Camera_UpdateWorkIfActive();
     }
-    if (!D_1F8001C6) {
+    if (!sp_FadeLevel) {
 #ifdef VERSION_JP
         func_800EC588();
         ObjPool10_Update();
 #else
         PoolD4b_Update();
-        if (!D_1F8001C6) {
+        if (!sp_FadeLevel) {
             func_800EC588();
             ObjPool10_Update();
         }
 #endif
     }
-    if (D_1F8001C6 != 2) {
+    if (sp_FadeLevel != 2) {
         Render_Frame();
     } else {
         Pool_InitHeads();
@@ -1359,7 +1359,7 @@ void Info3_RunTask(void) {
         Stage_SpawnAreaObjects();
         Hud_Init();
         D_800B0770[0] = 0;
-        D_1F8001CF = 1;
+        sp_LoadBusy = 1;
         if (D_8009BCCF != 1) {
             Seq_StartStageDefault();
         }
@@ -1410,12 +1410,12 @@ void Info3_RunTask(void) {
 
 /* Update one frame with the info3 overlay. */
 void Info3_Frame(void) {
-    sp_NextPrim = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
+    sp_NextPrim = (u8 *)((u32)(D_800B3188 + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
     Pause_MenuUpdate();
-    if (!D_1F8001C6) {
-        D_1F8001F8++;
+    if (!sp_FadeLevel) {
+        sp_FrameCount++;
         Player_Update();
-        if (!D_1F8001C6) {
+        if (!sp_FadeLevel) {
             ActorPool_Dispatch();
 #ifdef VERSION_JP
             Stage_RunAreaCallback();
@@ -1425,21 +1425,21 @@ void Info3_Frame(void) {
             func_800EB5B8();
         }
     }
-    if (D_1F8001C6 != 1) {
+    if (sp_FadeLevel != 1) {
         Camera_UpdateWorkIfActive();
     }
-    if (!D_1F8001C6) {
+    if (!sp_FadeLevel) {
 #ifdef VERSION_JP
         ObjPool10_Update();
 #else
         Stage_RunAreaCallback();
         PoolD4b_Update();
-        if (!D_1F8001C6) {
+        if (!sp_FadeLevel) {
             ObjPool10_Update();
         }
 #endif
     }
-    if (D_1F8001C6 != 2) {
+    if (sp_FadeLevel != 2) {
         Render_Frame();
     } else {
         Pool_InitHeads();
@@ -1774,7 +1774,7 @@ void Stage_LoadDestination(void) {
         sp_CurThread->step++;
         break;
     case 1:
-        if (D_1F8001CE) {
+        if (sp_LoadReady) {
             sp_CurThread->step++;
         }
         break;
@@ -1845,7 +1845,7 @@ void Task_ResetFlagsAndEnterMode3(void)
 #ifdef VERSION_JP
     switch (sp_CurThread->step) {
     case 0:
-        D_1F8001CF = 1;
+        sp_LoadBusy = 1;
         *(s16 *)((u8 *)sp_CurThread + 0x5E) = 1;
         sp_CurThread->step++;
         break;
@@ -1860,7 +1860,7 @@ void Task_ResetFlagsAndEnterMode3(void)
         break;
     }
 #else
-    D_1F8001CF = 1;
+    sp_LoadBusy = 1;
     D_8009D6DD = 0; D_8009D6DE = 0; D_8009D6DF = 0;
     D_8009E3ED = 0; D_8009E3EE = 0; D_8009E3EF = 0;
     sp_CurThread->mode = 3;
@@ -1892,7 +1892,7 @@ void Game_RunMode1Countdown(void) {
         break;
     case 2:
         Sound_StopAll();
-        D_1F8001D0 = 0;
+        sp_PauseFlag = 0;
         *(s16 *)((u8 *)sp_CurThread + 0x48) = 0;
         sp_CurThread->mode = 0;
         sp_CurThread->exitRequest = 0;
@@ -1904,11 +1904,11 @@ void Game_RunMode1Countdown(void) {
         *(s16 *)((u8 *)sp_CurThread + 0x5C) = 240;
         sp_CurThread->step = 0;
         sp_CurThread->exitRequest++;
-        D_1F8001CE = 0;
+        sp_LoadReady = 0;
         Loader_QueueEntry(0x5D, 1);
         break;
     case 1:
-        if (D_1F8001CE) {
+        if (sp_LoadReady) {
             sp_CurThread->exitRequest++;
         }
         break;
@@ -1930,7 +1930,7 @@ void Game_RunMode1Countdown(void) {
         break;
     case 3:
         Sound_StopAll();
-        D_1F8001D0 = 0;
+        sp_PauseFlag = 0;
         *(s16 *)((u8 *)sp_CurThread + 0x48) = 1;
         sp_CurThread->mode = 0;
         sp_CurThread->exitRequest = 0;
@@ -1967,7 +1967,7 @@ void Game_RunMode0Countdown(void) {
         sp_CurThread->mode = 0;
         sp_CurThread->exitRequest = 0;
         sp_CurThread->step = 0;
-        D_1F8001D0 = 0;
+        sp_PauseFlag = 0;
         Thread_ExitWithResult((int)Startup_RouteTask);
         break;
 #else
@@ -1978,11 +1978,11 @@ void Game_RunMode0Countdown(void) {
         sp_CurThread->step = 0;
         sp_CurThread->exitRequest++;
         Sound_StopAll();
-        D_1F8001CE = 0;
+        sp_LoadReady = 0;
         Loader_QueueEntry(0x5D, 1);
         break;
     case 1:
-        if (D_1F8001CE) {
+        if (sp_LoadReady) {
             SetDispMask(1);
             sp_CurThread->exitRequest++;
         }
@@ -2002,7 +2002,7 @@ void Game_RunMode0Countdown(void) {
         sp_CurThread->mode = 0;
         sp_CurThread->exitRequest = 0;
         sp_CurThread->step = 0;
-        D_1F8001D0 = 0;
+        sp_PauseFlag = 0;
         Thread_ExitWithResult((int)Startup_RouteTask);
         break;
 #endif
@@ -2042,26 +2042,26 @@ void Sound_KeyOffSfxVoices(s32 unused);
 /* Handle pause menu input, submenu transitions and confirmation dialogs. */
 void Pause_MenuUpdate(void) {
 #ifdef VERSION_JP
-    switch (D_1F8001C6) {
+    switch (sp_FadeLevel) {
     case 0:
         if (!D_8009C10A && D_8009BCA2 && D_8009C618 == 1 && !D_8009BCA7 &&
             (D_800A5462 == 1 || (D_800A539C == 1 && D_800A539D < 32))) {
             if (sp_PadPressed & 0x800) {
-                D_1F8001C6 = 1;
+                sp_FadeLevel = 1;
                 D_8009C10B[0] = 0;
                 Sound_PlayGetChannel(41);
             } else if (!D_1F8001B8 && (sp_PadPressed & D_1F8003CA)) {
-                D_1F8001C6 = 1;
+                sp_FadeLevel = 1;
                 D_8009C10B[0] = 4;
                 Sound_PlayGetChannel(41);
             }
         }
         break;
     case 1:
-        if ((sp_PadPressed & 0x800) || (sp_PadPressed & D_1F8003C6)) {
-            D_1F8001C6 = 0;
+        if ((sp_PadPressed & 0x800) || (sp_PadPressed & sp_BtnJump)) {
+            sp_FadeLevel = 0;
             D_8009C10B[0] = 0;
-        } else if (sp_PadPressed & D_1F8003C8) {
+        } else if (sp_PadPressed & sp_BtnCancel) {
             Sound_KeyOffSfxVoices(0);
             D_1F8003B8 = sp_CurThread->exitRequest;
             D_1F8003BA = sp_CurThread->step;
@@ -2137,16 +2137,16 @@ void Pause_MenuUpdate(void) {
     register s32 choice asm("a2");
     s32 one;
 
-    if (D_1F8003CE | D_1F8001CC) {
+    if (D_1F8003CE | sp_MainState) {
         return;
     }
-    switch (D_1F8001C6) {
+    switch (sp_FadeLevel) {
     case 0:
         if (D_8009BCDD != 0 && D_8009BCDD != 16) {
             return;
         }
         if ((sp_PadPressed & 8) || D_8009EB58[0]) {
-            D_1F8001C6 = 1;
+            sp_FadeLevel = 1;
             D_8009C10B[0] = 0;
             D_1F8003CD = 1;
             Sound_KeyOffSfxVoices(0);
@@ -2154,13 +2154,13 @@ void Pause_MenuUpdate(void) {
         } else if (!D_8009C10A && D_8009BCA2 && D_8009C618 == 1 && !D_8009BCA7 &&
                    (D_800A5462 == 1 || (D_800A539C == 1 && D_800A539D < 32))) {
             if (sp_PadPressed & 1) {
-                D_1F8001C6 = 1;
+                sp_FadeLevel = 1;
                 D_8009C10B[0] = 0;
                 D_1F8003CD = 0;
                 Sound_KeyOffSfxVoices(0);
                 Sound_PlayGetChannel(41);
             } else if (!D_1F8001B8 && (sp_PadPressed & D_1F8003CA)) {
-                D_1F8001C6 = 1;
+                sp_FadeLevel = 1;
                 D_8009C10B[0] = 4;
                 D_1F8003CD = 0;
                 Sound_KeyOffSfxVoices(0);
@@ -2193,7 +2193,7 @@ void Pause_MenuUpdate(void) {
         }
         if (D_1F8003CD < 2 && (sp_PadPressed & mask)) {
             sp_PadPressed = 0;
-            D_1F8001C6 = 0;
+            sp_FadeLevel = 0;
             D_8009C10B[0] = 0;
             return;
         }
@@ -2202,7 +2202,7 @@ void Pause_MenuUpdate(void) {
         switch (D_1F8003CD) {
         case 0:
             if (sp_PadPressed & 8) {
-                D_1F8001C6 = 1;
+                sp_FadeLevel = 1;
                 D_8009C10B[0] = 0;
                 D_1F8003CD = 1;
                 Sound_PlayGetChannel(41);
@@ -2263,7 +2263,7 @@ void Pause_MenuUpdate(void) {
                 switch (D_8009C10B[0]) {
                 case 0:
                     sp_PadPressed = 0;
-                    D_1F8001C6 = 0;
+                    sp_FadeLevel = 0;
                     D_8009C10B[0] = 0;
                     break;
                 case 1:
@@ -2394,7 +2394,7 @@ void ActorPool_Dispatch(void) {
     u8 *obj = g_ActorPool[0];
     u8 *type = obj + 2;
 
-    for (D_1F800198 = 0; D_1F800198 < 200; D_1F800198++) {
+    for (sp_LoopIdx = 0; sp_LoopIdx < 200; sp_LoopIdx++) {
         if (obj[0]) {
             switch (type[0x1A] & 0x7F) {
             case ACTOR_CLASS_ENEMY:

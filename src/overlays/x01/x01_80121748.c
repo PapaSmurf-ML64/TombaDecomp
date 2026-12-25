@@ -123,7 +123,7 @@ void x01_FollowRotLinkMoveUp(Obj *obj) {
                 obj->substate2++;
             }
         } else {
-            if (!(D_1F8001F8 & 15)) {
+            if (!(sp_FrameCount & 15)) {
                 Sound_Play(29, 0);
             }
             common_SetHudAnimIfChanged(obj, 37);
@@ -171,7 +171,7 @@ void x01_FollowRotLinkMoveUp(Obj *obj) {
                 obj->substate2++;
             }
         } else {
-            if (!(D_1F8001F8 & 15)) {
+            if (!(sp_FrameCount & 15)) {
                 Sound_Play(29, 0);
             }
             if (g_PadHeld[0] & 0x10) {
@@ -457,12 +457,12 @@ void x01_ClimbRotSegReleaseOn(Obj *obj) {
             obj->y.w -= 0x18000;
             Coll_ProbeSurfaceBelow((u8 *)obj, (s16)(obj->xRef->h.i + ((obj->dirFlags & 1) ? -4 : 4)),
                           (s16)(obj->y.h.i - 21));
-            if (!(D_1F8001F8 & 15)) {
+            if (!(sp_FrameCount & 15)) {
                 Sound_Play(29, 0);
             }
         } else if (g_PadHeld[0] & X01_BTN_DOWN) {
             common_SetHudAnimIfChanged(obj, 12);
-            if (!(D_1F8001F8 & 15)) {
+            if (!(sp_FrameCount & 15)) {
                 Sound_Play(29, 0);
             }
             obj->y.w += 0x18000;
@@ -656,7 +656,7 @@ projectPerpendicular:
         break;
     }
     pressed = sp_PadPressed;
-    if (pressed & D_1F8003C6) {
+    if (pressed & sp_BtnJump) {
 #ifndef VERSION_JP
         D_8009C618 = 0;
 #endif
@@ -673,7 +673,7 @@ projectPerpendicular:
                 pos->h.i = dest;
             } while (0);
         }
-        if ((D_8009BCEC & 64) && (g_PadHeld[0] & D_1F8003C4)) {
+        if ((D_8009BCEC & 64) && (g_PadHeld[0] & sp_BtnConfirm)) {
             obj->unkA7 = 1;
         }
         obj->substate = 2;
@@ -728,7 +728,7 @@ void x01_CheckLaunchInputReturnMove(Obj *obj) {
         }
         common_ContactResponseOrFall(obj);
         pressed = sp_PadPressed;
-        if (pressed & D_1F8003C6) {
+        if (pressed & sp_BtnJump) {
 #ifndef VERSION_JP
             /* Finish the input reset before checking the speed limits. */
             do {
@@ -743,7 +743,7 @@ void x01_CheckLaunchInputReturnMove(Obj *obj) {
             }
             obj->unkA4 = 0;
             obj->groundState = 1;
-            if ((D_8009BCEC & 64) && (g_PadHeld[0] & D_1F8003C4)) {
+            if ((D_8009BCEC & 64) && (g_PadHeld[0] & sp_BtnConfirm)) {
                 obj->unkA7 = 1;
             }
             obj->substate = 2;
@@ -754,11 +754,11 @@ void x01_CheckLaunchInputReturnMove(Obj *obj) {
         }
         if (obj->unkA4) {
 #ifndef VERSION_JP
-            if (!(D_1F8001F8 & 3)) {
+            if (!(sp_FrameCount & 3)) {
                 Pad_StartVibration(0, 0, 255, 2);
             }
 #endif
-            if (!(D_1F8001F8 & 7)) {
+            if (!(sp_FrameCount & 7)) {
                 common_SpawnShortAreaEffect(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 0);
             }
         }
@@ -819,8 +819,8 @@ void x01_FollowFallingItemCamScatter(Obj *obj) {
                 obj->velY = 1024;
             }
             obj->y.w += obj->velY * 256;
-            D_1F80018C = obj->xRef->w;
-            D_1F800190 = obj->y.w;
+            sp_CamTargetX = obj->xRef->w;
+            sp_CamTargetY = obj->y.w;
             if (obj->hitFlag || Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 8)) {
                 obj->timer = 30;
                 obj->substate++;
@@ -830,11 +830,11 @@ void x01_FollowFallingItemCamScatter(Obj *obj) {
                     effect->active = 1;
                     effect->type = OBJ_EFFECT_RANDOM_BURST;
                     effect->subtype = 1;
-                    effect->variant = ((u8)D_1F8001F8 + D_1F800198) & 3;
+                    effect->variant = ((u8)sp_FrameCount + sp_LoopIdx) & 3;
                     effect->xRef->w = obj->xRef->w;
                     effect->y.w = obj->y.w;
                     effect->xRef2->w = obj->xRef2->w;
-                    if (D_1F8001F8 & 1) {
+                    if (sp_FrameCount & 1) {
                         effect->xRef->w += (Rand() & 15) << 16;
                     } else {
                         effect->xRef->w -= (Rand() & 15) << 16;
@@ -988,7 +988,7 @@ void x01_LinkContactedObjApplyHit(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
             if (!(obj->active & 2)) {
 #else
-            if (!D_1F8001A4 && !(obj->active & 2)) {
+            if (!sp_ContactBlocked && !(obj->active & 2)) {
 #endif
                 obj->active = 2;
                 obj->dirFlags = other->xRef->h.i > obj->xRef->h.i;
@@ -1527,7 +1527,7 @@ void x01_OnContactFaceObjStart(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
         if (contact == 1 && !(obj->active & 2) && !(other->active & 2)) {
 #else
-        if (contact == 1 && !D_1F8001A4 && !(obj->active & 2) && !(other->active & 2)) {
+        if (contact == 1 && !sp_ContactBlocked && !(obj->active & 2) && !(other->active & 2)) {
 #endif
             obj->active = 2;
             if (other->xRef->h.i > obj->xRef->h.i) {
@@ -1539,7 +1539,7 @@ void x01_OnContactFaceObjStart(Obj *obj, Obj *other) {
             obj->substate = 0;
             obj->substate2 = 0;
             Contact_DecTimer98((u8 *)obj, 1);
-            D_1F80019E = 0;
+            sp_ScanCount = 0;
         }
     }
 }
@@ -1776,7 +1776,7 @@ s32 x01_SegmentContact(Obj *a, Obj *b, s32 subtype, s32 angle) {
         Sound_PlayGetChannel(5);
         Effect_Spawn(1, a->x.h.i, a->y.h.i, a->z.h.i);
     }
-    D_1F80019E = 0;
+    sp_ScanCount = 0;
     return 1;
 }
 
@@ -1836,7 +1836,7 @@ void x01_CheckHeightDependentContactProfile(Obj *a, Obj *b) {
     if (Contact_ApplyResponseA((u8 *)a, (u8 *)b)) {
         b->dirFlags = a->dirFlags & 1;
     }
-    D_1F80019E = 0;
+    sp_ScanCount = 0;
 }
 
 /* Record the reaction strength and choose the affected object's facing. */
@@ -1855,7 +1855,7 @@ void x01_RecordReactStrengthChooseAffected(Obj *obj, Obj *other) {
                 facing = (obj->dirFlags & 1) << 1;
             }
             other->dirFlags = facing;
-            D_1F80019E = 0;
+            sp_ScanCount = 0;
         }
     }
 }
@@ -1971,7 +1971,7 @@ void x01_PropagateHitRespLinkedPieces(Obj *obj, Obj *other) {
             break;
         }
     }
-    D_1F80019E = 0;
+    sp_ScanCount = 0;
 }
 
 /* Reset script control on contact and advance the affected object on a hit. */
@@ -1991,7 +1991,7 @@ void x01_ResetScriptCtrlOnContact(Obj *obj, Obj *other) {
             other->substate = 0;
             other->substate2 = 0;
         }
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
@@ -2130,7 +2130,7 @@ void x01_LinkContactedObjTriggerReact(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
         if (!(other->active & 2) && !(obj->active & 2)) {
 #else
-        if (!(other->active & 2) && !D_1F8001A4 && !(obj->active & 2)) {
+        if (!(other->active & 2) && !sp_ContactBlocked && !(obj->active & 2)) {
 #endif
             if ((s16)side == 3 && other->scriptControl == 1) {
                 if (obj->actionId == 1) {
@@ -2187,7 +2187,7 @@ void x01_PropagateContactReleaseInDirections(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
                 if (!(obj->active & 2)) {
 #else
-                if (!D_1F8001A4 && !(obj->active & 2)) {
+                if (!sp_ContactBlocked && !(obj->active & 2)) {
 #endif
                     obj->actionId = 0;
                     obj->active = 2;
@@ -2229,7 +2229,7 @@ void x01_PropagateContactReleaseInDirections(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
         if (!(other->active & 2) && !(obj->active & 2)) {
 #else
-        if (!(other->active & 2) && !D_1F8001A4 && !(obj->active & 2)) {
+        if (!(other->active & 2) && !sp_ContactBlocked && !(obj->active & 2)) {
 #endif
             obj->active = 2;
             obj->dirFlags = other->xRef->h.i > obj->xRef->h.i;
@@ -2307,7 +2307,7 @@ void x01_HandleContactSelectSideLinking(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
             if (!(obj->active & 2)) {
 #else
-            if (!D_1F8001A4 && !(obj->active & 2)) {
+            if (!sp_ContactBlocked && !(obj->active & 2)) {
 #endif
                 obj->active = 2;
                 if (other->xRef->h.i > obj->xRef->h.i) {
@@ -2319,16 +2319,16 @@ void x01_HandleContactSelectSideLinking(Obj *obj, Obj *other) {
                 obj->substate = 0;
                 obj->substate2 = 0;
                 Contact_DecTimer98((u8 *)obj, 1);
-                D_1F80019E = 0;
+                sp_ScanCount = 0;
             }
             return;
         }
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     } else if ((s16)Contact_PushOutSolidX((u8 *)obj, (u8 *)other) && !other->subtype) {
 #ifdef VERSION_JP
         if (!(obj->active & 2)) {
 #else
-        if (!D_1F8001A4 && !(obj->active & 2)) {
+        if (!sp_ContactBlocked && !(obj->active & 2)) {
 #endif
             obj->active = 2;
             if (other->xRef->h.i > obj->xRef->h.i) {
@@ -2340,7 +2340,7 @@ void x01_HandleContactSelectSideLinking(Obj *obj, Obj *other) {
             obj->substate = 0;
             obj->substate2 = 0;
             Contact_DecTimer98((u8 *)obj, 1);
-            D_1F80019E = 0;
+            sp_ScanCount = 0;
         }
     }
 }
@@ -2353,7 +2353,7 @@ void x01_HandleContactTriggerEventB1(Obj *obj, Obj *other) {
     if ((s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other) && !(obj->active & 2)) {
 #else
     if (obj->actionId != 2 && (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other) &&
-        !D_1F8001A4 && !(obj->active & 2)) {
+        !sp_ContactBlocked && !(obj->active & 2)) {
 #endif
         obj->active = 2;
         if (obj->actionId == 1) {
@@ -2375,7 +2375,7 @@ void x01_HandleContactTriggerEventB1(Obj *obj, Obj *other) {
         obj->unkD1 = 1;
 #endif
         Contact_DecTimer98((u8 *)obj, 1);
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
@@ -2393,7 +2393,7 @@ void x01_SetContactReactCopyScript(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
             if (!(obj->active & 2)) {
 #else
-            if (D_1F8001A4 == 0 && !(obj->active & 2)) {
+            if (sp_ContactBlocked == 0 && !(obj->active & 2)) {
 #endif
                 s32 otherX, x;
 
@@ -2409,7 +2409,7 @@ void x01_SetContactReactCopyScript(Obj *obj, Obj *other) {
                 obj->substate = 0;
                 obj->substate2 = 0;
                 Contact_DecTimer98((u8 *)obj, 1);
-                D_1F80019E = 0;
+                sp_ScanCount = 0;
             }
         } else if (((u8 *)obj)[0xC3] != 0) {
             other->scriptControl = obj->unkA6;
@@ -2474,8 +2474,8 @@ void x01_SnapContactingObjFacingEdge(Obj *obj, Obj *other) {
     obj->contactState = 7;
     obj->unkB8 = edge;
     obj->unkBA = obj->y.h.i - other->y.h.i;
-    D_1F80019E = 0;
-    D_1F8003C0 = other;
+    sp_ScanCount = 0;
+    sp_ContactObj = other;
     obj->velY2 = 0;
     if (!((u8 *)obj)[0xA9]) {
         other->onFlaggedCell = 2;
@@ -2507,8 +2507,8 @@ void x01_RecordContactRelOffsetsSubtype(Obj *obj, Obj *other) {
     obj->velY2 = 0;
     obj->unkBA = (u16)((u32)otherY - positionY);
     other->hitFlag = 1;
-    D_1F80019E = 0;
-    D_1F8003C0 = other;
+    sp_ScanCount = 0;
+    sp_ContactObj = other;
 }
 
 
@@ -2517,13 +2517,13 @@ void x01_RecordCollOffsetMarkNonzero(Obj *obj, Obj *other) {
     if (other->subtype != 0 && (s16)Contact_TestPointPushOutA((u8 *)obj, (u8 *)other)) {
         u16 offset;
         obj->contactState = 4;
-        offset = D_1F8003BC;
+        offset = sp_ContactOffset;
         obj->unkBA = 0;
         obj->velY2 = 0;
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
         obj->unkB8 = offset;
         other->onFlaggedCell = 1;
-        D_1F8003C0 = other;
+        sp_ContactObj = other;
     }
 }
 
@@ -2534,14 +2534,14 @@ void x01_RecordContactSubtypeZeroObj(Obj *obj, Obj *other) {
         u16 facing;
 
         obj->contactState = 4;
-        offset = D_1F8003BC;
+        offset = sp_ContactOffset;
         obj->unkBA = 0;
         obj->velY2 = 0;
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
         obj->unkB8 = offset;
         other->scriptControl = 1;
         facing = obj->dirFlags;
-        D_1F8003C0 = other;
+        sp_ContactObj = other;
         other->dirFlags = (facing & 1) * 2;
     }
 }
@@ -2704,8 +2704,8 @@ s32 x01_SegmentAttach(Obj *obj, Obj *other, u8 mode, s32 angle) {
         other->velX2 = dx;
         other->hitFlag = 1;
         other->unk7A = mode;
-        D_1F80019E = 0;
-        D_1F8003C0 = other;
+        sp_ScanCount = 0;
+        sp_ContactObj = other;
         return 1;
     }
     ax = (obj->dirFlags & 1) ? 8 : -8;
@@ -2763,8 +2763,8 @@ s32 x01_SegmentAttach(Obj *obj, Obj *other, u8 mode, s32 angle) {
     other->unk7A = mode;
     obj->velY2 = 0;
     obj->contactState = 8;
-    D_1F80019E = 0;
-    D_1F8003C0 = other;
+    sp_ScanCount = 0;
+    sp_ContactObj = other;
     return 1;
 }
 
@@ -2828,7 +2828,7 @@ extern s32 Contact_ResolveShallowSideOrTop(Obj *obj, Obj *other);
 /* Clear the scratch counter on a successful object-pair check. */
 void x01_ClearScratchCounterOnSuccessful(Obj *obj, Obj *other) {
     if ((s16)Contact_ResolveShallowSideOrTop(obj, other)) {
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
@@ -3063,7 +3063,7 @@ void x01_AdvanceObjsPlaySfxOn(Obj *obj, Obj *other) {
 /* Clear the scratch counter on a successful object-pair check. */
 void x01_ClearScratchCounterOnSuccessful2(Obj *obj, Obj *other) {
     if ((s16)x01_SnapObjSlopeSurfaceCarry(obj, other)) {
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
@@ -3100,7 +3100,7 @@ void x01_TurnTowardPosBoundsChoose(Obj *obj) {
             obj->substate = 0;
         } while (0);
         if ((u16)(sp_CameraX - axis->h.i + 240) <= 480 &&
-            (u16)(D_1F80016E - obj->y.h.i + 160) <= 320) {
+            (u16)(sp_CameraY - obj->y.h.i + 160) <= 320) {
             if (obj->unkA7) {
                 obj->substate = D_8013BB18[Rand() & 15];
             } else {
@@ -3151,9 +3151,9 @@ void x01_TrackGroundTimerExpiresTurn(Obj *obj) {
                 obj->unkBA = 1;
             } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, (s16)(obj->y.h.i + 16))) {
                 obj->hitFlag = 0;
-                obj->moveSpeed = D_1F80027E;
-                *(s16 *)obj->padAE = D_1F800284;
-                obj->rot = (-(D_1F80027E << 2)) & 255;
+                obj->moveSpeed = sp_GroundSlope;
+                *(s16 *)obj->padAE = sp_GroundSurface;
+                obj->rot = (-(sp_GroundSlope << 2)) & 255;
                 obj->unkBA = 0;
             }
         }
@@ -3249,7 +3249,7 @@ void x01_FollowGroundWallGapTimeout(Obj *obj) {
             break;
         }
         Anim_Tick(obj);
-        if (obj->inView && !((D_1F8001F8 + D_1F800198) & 15)) {
+        if (obj->inView && !((sp_FrameCount + sp_LoopIdx) & 15)) {
             Sound_PlayGetChannel(94);
         }
         if (data[3]) {
@@ -3334,10 +3334,10 @@ void x01_FollowGroundWallGapTimeout(Obj *obj) {
             landed = 1;
         } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             obj->hitFlag = 0;
-            obj->moveSpeed = D_1F80027E;
-            *(s16 *)obj->padAE = D_1F800284;
+            obj->moveSpeed = sp_GroundSlope;
+            *(s16 *)obj->padAE = sp_GroundSurface;
             obj->unkBA = 0;
-            obj->rot = (-D_1F80027E * 4) & 255;
+            obj->rot = (-sp_GroundSlope * 4) & 255;
             landed = 1;
         } else {
             landed = 0;

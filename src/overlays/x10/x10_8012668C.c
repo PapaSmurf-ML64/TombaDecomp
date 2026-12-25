@@ -33,7 +33,7 @@ void x10_RunTwoJumpsUpdatePlayer(Obj *obj) {
         obj->substate2++;
         /* fall through */
     case 1:
-        if (sp_CameraX > 3200 && D_1F80016E >= -39) {
+        if (sp_CameraX > 3200 && sp_CameraY >= -39) {
             obj->depth = -7;
             D_8009BCA7 = 1;
             D_8009BCAA = 1;
@@ -109,7 +109,7 @@ void x10_RunTwoJumpsUpdatePlayer(Obj *obj) {
             obj->substate2++;
             /* Write X before reading camera Y. */
             *(s16 *)((u8 *)obj + 0x12) = sp_CameraX + 8;
-            obj->y.h.i = D_1F80016E;
+            obj->y.h.i = sp_CameraY;
             obj->timer = 8;
         } else {
             obj->timer--;
@@ -458,10 +458,10 @@ void x10_MovePlayerDialogSeqRequest(Obj *obj) {
         obj->anim = ((X10Event *)obj)->animations[0];
         Anim_ReloadCountdown(obj);
         obj->substate2++;
-        D_1F8000F2 = -300;
+        sp_CamPosY = -300;
         /* fall through */
     case 1:
-        if (D_1F80016E >= -233) {
+        if (sp_CameraY >= -233) {
 #ifdef VERSION_JP
             D_8009BCA7 = 1;
 #endif
@@ -718,7 +718,7 @@ void x10_JumpTowardTargetBounceIn(Obj *obj) {
         *(s16 *)((u8 *)obj + 0x7C) = (*(s32 *)0x1F800170 - obj->xRef2->w) >> 15;
         *(s16 *)((u8 *)obj + 0x7E) = -1536;
         if (obj->xRef2->h.i == *(s16 *)0x1F800172) {
-            if (D_1F800198 & 1) {
+            if (sp_LoopIdx & 1) {
                 s16 left = D_8012E6F4[11][0];
                 s16 width = D_8012E6F4[11][1];
                 s16 top = D_8012E6F4[11][2];
@@ -777,7 +777,7 @@ void x10_JumpTowardTargetBounceIn(Obj *obj) {
         if (Anim_Tick(obj)) {
             obj->timer = 112;
             obj->substate2++;
-            if (obj->inView && (D_1F800198 & 3)) {
+            if (obj->inView && (sp_LoopIdx & 3)) {
                 Sound_PlayGetChannel(164);
             }
         }
@@ -827,7 +827,7 @@ void x10_JumpTowardTargetBounceIn(Obj *obj) {
         obj->substate2++;
         obj->velY = -1024;
         obj->originY = obj->y.h.i;
-        switch (D_1F800198 & 3) {
+        switch (sp_LoopIdx & 3) {
         case 0:
             ((X10Anim *)obj)->index = 19;
             break;
@@ -881,7 +881,7 @@ void x10_JumpTowardTargetBounceIn(Obj *obj) {
                 Anim_ReloadCountdown(obj);
             }
         }
-        if (!((D_1F8001F8 + D_1F800198) & 31)) {
+        if (!((sp_FrameCount + sp_LoopIdx) & 31)) {
             switch (obj->variant & 3) {
             case 0:
                 Sound_PlayGetChannel(168);
@@ -950,13 +950,13 @@ void x10_RaiseSpriteCheckTargetFourth(Obj *obj) {
         break;
     case 2:
         Anim_Tick(obj);
-        if (!((D_1F8001F8 + D_1F800198) & 3)) {
+        if (!((sp_FrameCount + sp_LoopIdx) & 3)) {
             Obj_SetFacingByX(obj);
             {
                 u16 offset;
                 s32 width = 192;
 
-                offset = D_1F800172 - obj->xRef2->h.i + 45;
+                offset = sp_CameraZ - obj->xRef2->h.i + 45;
                 if (offset > 90) {
                     inRange = 0;
                 } else {
@@ -964,7 +964,7 @@ void x10_RaiseSpriteCheckTargetFourth(Obj *obj) {
                     if (offset > width) {
                         inRange = 0;
                     } else {
-                        offset = D_1F80016E - obj->y.h.i + 96;
+                        offset = sp_CameraY - obj->y.h.i + 96;
                         inRange = offset <= width;
                     }
                 }
@@ -1232,7 +1232,7 @@ void x10_AltPausesSidewaysStepsTarget(Obj *obj) {
         obj->hitFlag = 0;
     }
     if (!obj->unkA7) {
-        if (!((D_1F8001F8 + D_1F800198) & 3)) {
+        if (!((sp_FrameCount + sp_LoopIdx) & 3)) {
             u16 offset;
             s32 width;
             s32 height;
@@ -1241,7 +1241,7 @@ void x10_AltPausesSidewaysStepsTarget(Obj *obj) {
             register s32 horizontal asm("v1");
             register u16 x asm("v0");
 
-            offset = D_1F800172 - obj->xRef2->h.i + 45;
+            offset = sp_CameraZ - obj->xRef2->h.i + 45;
             if (offset > 90) {
                 inRange = 0;
             } else {
@@ -1251,7 +1251,7 @@ void x10_AltPausesSidewaysStepsTarget(Obj *obj) {
                 if (horizontal > width) {
                     inRange = 0;
                 } else {
-                    offset = D_1F80016E - obj->y.h.i + 128;
+                    offset = sp_CameraY - obj->y.h.i + 128;
                     height = 256;
                     inRange = offset <= height;
                 }
@@ -1411,7 +1411,7 @@ void x10_JumpInPlaceChooseDelay(Obj *obj) {
             register s32 horizontal asm("v1");
             register u16 x asm("v0");
 
-            offset = D_1F800172 - obj->xRef2->h.i + 45;
+            offset = sp_CameraZ - obj->xRef2->h.i + 45;
             if (offset > 90) {
                 inRange = 0;
             } else {
@@ -1421,7 +1421,7 @@ void x10_JumpInPlaceChooseDelay(Obj *obj) {
                 if (horizontal > width) {
                     inRange = 0;
                 } else {
-                    offset = D_1F80016E - obj->y.h.i + 128;
+                    offset = sp_CameraY - obj->y.h.i + 128;
                     height = 256;
                     inRange = offset <= height;
                 }
@@ -1571,7 +1571,7 @@ void x10_JumpInPlaceChooseDelay(Obj *obj) {
             register s32 horizontal asm("v1");
             register u16 x asm("v0");
 
-            offset = D_1F800172 - obj->xRef2->h.i + 45;
+            offset = sp_CameraZ - obj->xRef2->h.i + 45;
             if (offset > 90) {
                 inRange = 0;
             } else {
@@ -1581,7 +1581,7 @@ void x10_JumpInPlaceChooseDelay(Obj *obj) {
                 if (horizontal > width) {
                     inRange = 0;
                 } else {
-                    offset = D_1F80016E - obj->y.h.i + 128;
+                    offset = sp_CameraY - obj->y.h.i + 128;
                     height = 256;
                     inRange = offset <= height;
                 }
@@ -1887,7 +1887,7 @@ void x10_ChooseHighLowJumpLanding(Obj *obj) {
             u16 offset;
             s32 width = 192;
 
-            offset = D_1F800172 - obj->xRef2->h.i + 45;
+            offset = sp_CameraZ - obj->xRef2->h.i + 45;
             if (offset > 90) {
                 inRange = 0;
             } else {
@@ -1895,7 +1895,7 @@ void x10_ChooseHighLowJumpLanding(Obj *obj) {
                 if (offset > width) {
                     inRange = 0;
                 } else {
-                    offset = D_1F80016E - obj->y.h.i + 96;
+                    offset = sp_CameraY - obj->y.h.i + 96;
                     inRange = offset <= width;
                 }
             }
@@ -2176,7 +2176,7 @@ void x10_DispatchFourObjVariantsHandle(Obj *obj) {
                 obj->renderFlags = 0;
             } while (0);
             {
-                s32 model = D_1F8002D0;
+                s32 model = sp_CommonSpriteModel;
                 void *anim = D_80131694[0];
 
                 obj->model = model;
@@ -2190,21 +2190,21 @@ void x10_DispatchFourObjVariantsHandle(Obj *obj) {
             case 2:
                 switch (obj->substate2) {
                 case 0:
-                    if (!((D_1F8001F8 + D_1F800198) & 3)) {
+                    if (!((sp_FrameCount + sp_LoopIdx) & 3)) {
 #ifdef VERSION_JP
                         {
-                            if ((u16)(obj->x.h.i - D_1F800176 + 160) > 640) {
+                            if ((u16)(obj->x.h.i - sp_ViewLeft + 160) > 640) {
                                 visible = 0;
                             } else {
-                                visible = (u16)(D_1F800186 - obj->y.h.i + 112) <= 448;
+                                visible = (u16)(sp_ViewBottom - obj->y.h.i + 112) <= 448;
                             }
                         }
 #else
                         {
-                            if ((u16)(obj->x.h.i - D_1F800176 + 224) > 768) {
+                            if ((u16)(obj->x.h.i - sp_ViewLeft + 224) > 768) {
                                 visible = 0;
                             } else {
-                                visible = (u16)(D_1F800186 - obj->y.h.i + 120) <= 480;
+                                visible = (u16)(sp_ViewBottom - obj->y.h.i + 120) <= 480;
                             }
                         }
 #endif
@@ -2288,7 +2288,7 @@ void x10_DispatchFourObjVariantsHandle(Obj *obj) {
                 case 1:
                     if (obj->inView) {
                         Anim_Tick(obj);
-                        if (!((D_1F8001F8 + D_1F800198) & 31)) {
+                        if (!((sp_FrameCount + sp_LoopIdx) & 31)) {
                             Sound_PlayGetChannel(173);
                         }
                     }
@@ -2301,18 +2301,18 @@ void x10_DispatchFourObjVariantsHandle(Obj *obj) {
             }
 #ifdef VERSION_JP
             {
-                if ((u16)(obj->x.h.i - D_1F800176 + 160) > 640) {
+                if ((u16)(obj->x.h.i - sp_ViewLeft + 160) > 640) {
                     visible = 0;
                 } else {
-                    visible = (u16)(D_1F800186 - obj->y.h.i + 112) <= 448;
+                    visible = (u16)(sp_ViewBottom - obj->y.h.i + 112) <= 448;
                 }
             }
 #else
             {
-                if ((u16)(obj->x.h.i - D_1F800176 + 224) > 768) {
+                if ((u16)(obj->x.h.i - sp_ViewLeft + 224) > 768) {
                     visible = 0;
                 } else {
-                    visible = (u16)(D_1F800186 - obj->y.h.i + 120) <= 480;
+                    visible = (u16)(sp_ViewBottom - obj->y.h.i + 120) <= 480;
                 }
             }
 #endif
@@ -2458,18 +2458,18 @@ void x10_DispatchFourObjVariantsHandle(Obj *obj) {
             x10_LaunchObjSlowSlideLanding(obj);
 #ifdef VERSION_JP
             {
-                if ((u16)(obj->x.h.i - D_1F800176 + 160) > 640) {
+                if ((u16)(obj->x.h.i - sp_ViewLeft + 160) > 640) {
                     visible = 0;
                 } else {
-                    visible = (u16)(D_1F800186 - obj->y.h.i + 112) <= 448;
+                    visible = (u16)(sp_ViewBottom - obj->y.h.i + 112) <= 448;
                 }
             }
 #else
             {
-                if ((u16)(obj->x.h.i - D_1F800176 + 224) > 768) {
+                if ((u16)(obj->x.h.i - sp_ViewLeft + 224) > 768) {
                     visible = 0;
                 } else {
-                    visible = (u16)(D_1F800186 - obj->y.h.i + 120) <= 480;
+                    visible = (u16)(sp_ViewBottom - obj->y.h.i + 120) <= 480;
                 }
             }
 #endif
@@ -2526,7 +2526,7 @@ void x10_DispatchFourObjVariantsHandle(Obj *obj) {
         break;
     case 4:
         if (!obj->timer) {
-            if (!((D_1F8001F8 + D_1F800198) & 15) && !Obj_IsVisible(obj)) {
+            if (!((sp_FrameCount + sp_LoopIdx) & 15) && !Obj_IsVisible(obj)) {
                 spawn->variant = 0;
                 obj->health = 3;
                 obj->subtype = spawn->type;
@@ -2559,7 +2559,7 @@ void x10_InitFallingSpriteSpinLeaves(Obj *obj) {
         /* A scalar store keeps GCC from hoisting the model and bounds loads. */
         *(s32 *)((u8 *)obj + 0x8C) = 0;
         ((X10Anim *)obj)->index = 35;
-        obj->model = D_1F8002D0;
+        obj->model = sp_CommonSpriteModel;
         obj->boxHalfW = D_8012E780;
         obj->boxW = D_8012E781;
         obj->boxHalfH = D_8012E782;

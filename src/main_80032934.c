@@ -12,7 +12,7 @@ typedef struct {
     s32 *tbl;
 } EffectEntry;
 extern EffectEntry D_8007D2E8[];
-extern s32 D_1F8002C8[];
+extern s32 sp_TexSlots[];
 #endif
 
 /* Each 12-byte record starts with the animation table pointer. */
@@ -66,7 +66,7 @@ void Effect_OrbitSixAroundPlayer(Obj *o) {
         /* fall through */
     case 1:
 #ifndef VERSION_JP
-        if (o->variant == 0 && !(D_1F8001F8 & 3)) {
+        if (o->variant == 0 && !(sp_FrameCount & 3)) {
             Pad_StartVibration(0, 0, 0xFF, 2);
         }
 #endif
@@ -166,7 +166,7 @@ void Effect_ExpandThreeAroundPlayer(Obj *o) {
         break;
     case 1:
 #ifndef VERSION_JP
-        if (o->variant == 0 && !(D_1F8001F8 & 3)) {
+        if (o->variant == 0 && !(sp_FrameCount & 3)) {
             Pad_StartVibration(0, 0, 0xFF, 2);
         }
 #endif
@@ -213,7 +213,7 @@ void Effect_ExpandThreeAroundPlayer(Obj *o) {
     }
 }
 
-/* Object state dispatch on +3 (0,1,2,9); outside state 9 plays sound 3 every 4th frame (D_1F8001F8 frame counter). */
+/* Object state dispatch on +3 (0,1,2,9); outside state 9 plays sound 3 every 4th frame (sp_FrameCount frame counter). */
 void Effect_DispatchSubtypeWithSfx(u8 *o) {
     switch (o[3]) {
     case 0:
@@ -232,11 +232,11 @@ void Effect_DispatchSubtypeWithSfx(u8 *o) {
 #endif
     }
 #ifdef VERSION_JP
-    if (!(D_1F8001F8 & 3)) {
+    if (!(sp_FrameCount & 3)) {
         Sound_Play(3, 0xC);
     }
 #else
-    if (o[3] != 9 && !(D_1F8001F8 & 3)) {
+    if (o[3] != 9 && !(sp_FrameCount & 3)) {
         Sound_Play(3, 0xC);
     }
 #endif
@@ -264,11 +264,11 @@ void Effect_UpdateMode0Or1(Obj *o) {
 #endif
         }
 #ifdef VERSION_JP
-        if (!(D_1F8001F8 & 3)) {
+        if (!(sp_FrameCount & 3)) {
             Sound_Play(3, 0xC);
         }
 #else
-        if (o->subtype != 9 && !(D_1F8001F8 & 3)) {
+        if (o->subtype != 9 && !(sp_FrameCount & 3)) {
             Sound_Play(3, 0xC);
         }
 #endif
@@ -311,7 +311,7 @@ void Effect_UpdatePlayerAura(u8 *o) {
         {
             Obj *obj = (Obj *)o;
             obj->tpage = D_8007D2E8[obj->subtype].unk0;
-            obj->model = D_1F8002C8[D_8007D2E8[obj->subtype].unk4];
+            obj->model = sp_TexSlots[D_8007D2E8[obj->subtype].unk4];
             obj->anim = (void *)D_8007D2E8[obj->subtype].tbl[obj->variant];
             Anim_ReloadCountdown(obj);
             obj->drawMode = 0xD;

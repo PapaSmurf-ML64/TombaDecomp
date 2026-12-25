@@ -262,7 +262,7 @@ void x16_StartContactAnimWaitHelper(Obj *obj) {
         g_GameState.unk7 = 0;
         g_Player.moveSpeed = 0;
         flags = *(u16 *)obj->padBC;
-        D_1F8001C6 = 0;
+        sp_FadeLevel = 0;
         obj->dirFlags = flags;
         g_Player.state = 1;
         g_Player.substate = 0;
@@ -323,7 +323,7 @@ void x16_LoadSubtypeCollBoxModel(Obj *obj) {
     obj->boxHalfH = D_80118064[obj->subtype].box[2];
     obj->boxH = D_80118064[obj->subtype].box[3];
     obj->tpage = D_80118064[obj->subtype].unk1E;
-    obj->model = D_1F8002C8[D_80118064[obj->subtype].idx];
+    obj->model = sp_TexSlots[D_80118064[obj->subtype].idx];
     obj->anim = D_80118064[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     state = obj->state + 1;
@@ -439,7 +439,7 @@ void x16_SelectContactDialogRestoreIdle(Obj *obj) {
             g_GameState.eventLock = 0;
             g_Player.moveSpeed = 0;
             *(s16 *)((u8 *)obj + 0x20) = 4;
-            D_1F8001C6 = 0;
+            sp_FadeLevel = 0;
             obj->substate2 = 2;
         }
         break;
@@ -456,7 +456,7 @@ void x16_SelectContactDialogRestoreIdle(Obj *obj) {
             g_GameState.eventLock = 0;
             g_Player.moveSpeed = 0;
             *(s16 *)((u8 *)obj + 0x20) = 4;
-            D_1F8001C6 = 0;
+            sp_FadeLevel = 0;
             if (!D_8009C155) {
                 Audio_StartUncachedEntry(0x49, 1, 1);
                 obj->timer = 200;
@@ -465,7 +465,7 @@ void x16_SelectContactDialogRestoreIdle(Obj *obj) {
         }
         break;
     case 9:
-        D_1F8001C6 = 0;
+        sp_FadeLevel = 0;
         g_GameState.eventLock = 0;
         g_Player.moveSpeed = 0;
         obj->anim = D_8011807C[obj->subtype].anims[0];
@@ -548,7 +548,7 @@ void x16_RunThreeDialogHelpersIn(Obj *obj) {
         }
         break;
     case 9:
-        D_1F8001C6 = 0;
+        sp_FadeLevel = 0;
         g_GameState.eventLock = 0;
         g_GameState.unk8 = 0;
         g_Player.moveSpeed = 0;
@@ -618,7 +618,7 @@ void x16_InitSubtypeCloseObjProg(Obj *obj) {
     obj->boxHalfH = D_8011807C[obj->subtype].box[2];
     obj->boxH = D_8011807C[obj->subtype].box[3];
     obj->tpage = D_8011807C[obj->subtype].unk1E;
-    obj->model = D_1F8002C8[D_8011807C[obj->subtype].idx];
+    obj->model = sp_TexSlots[D_8011807C[obj->subtype].idx];
     obj->anim = D_8011807C[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     state = obj->state + 1;

@@ -31,7 +31,7 @@ void x10_PaletteFlash(Obj *obj) {
         }
         break;
     case 2:
-        if (!(D_1F8001F8 & 7)) {
+        if (!(sp_FrameCount & 7)) {
             obj->brightness++;
         }
         break;
@@ -45,7 +45,7 @@ void x10_PaletteFlash(Obj *obj) {
         obj->brightness++;
         break;
     case 4:
-        if (!(D_1F8001F8 & 7)) {
+        if (!(sp_FrameCount & 7)) {
             obj->brightness = 1;
         }
         break;
@@ -535,7 +535,7 @@ void x10_AnimFloatingObjUpdatePal(Obj *obj) {
         do {
             obj->anim = D_8013166C;
         } while (0);
-        obj->model = D_1F8002D0;
+        obj->model = sp_CommonSpriteModel;
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -724,7 +724,7 @@ void x10_InitContactObjRunOne(Obj *obj) {
         obj->tpage = 1;
         *(s16 *)&obj->actionId = 30;
         obj->renderFlags = 0;
-        obj->model = D_1F8002C8[2];
+        obj->model = sp_TexSlots[2];
         obj->anim = D_80131694[*(s16 *)&obj->actionId];
         Anim_ReloadCountdown(obj);
         break;
@@ -785,8 +785,8 @@ void x10_SpawnUpEightObjsRel(Obj *obj) {
                     child->rot = 0;
                     camera = (struct CameraX *)&sp_CameraX;
                     child->x.h.i = camera->x + offset[0];
-                    child->y.h.i = D_1F80016E + offset[1];
-                    child->z.h.i = D_1F800172 + offset[2];
+                    child->y.h.i = sp_CameraY + offset[1];
+                    child->z.h.i = sp_CameraZ + offset[2];
                     child->animIndex = sp_CameraX + offset[0] / 2;
                     offset += 4;
                 }
@@ -829,7 +829,7 @@ void x10_PeriodicallySpawnObjNearCam(Obj *obj) {
             break;
         }
         cameraX = &sp_CameraX;
-        if (*cameraX > 3210 || D_1F80016E < -89) {
+        if (*cameraX > 3210 || sp_CameraY < -89) {
             break;
         }
         if (--obj->clut == -1) {
@@ -841,7 +841,7 @@ void x10_PeriodicallySpawnObjNearCam(Obj *obj) {
             if (D_8009C41C + count < 30) {
                 limit = 5 - D_8009C330;
                 if (limit > 0 && g_GameState.spawnCount < limit && !(Rand() & 3)) {
-                    common_SpawnType1FCounted((s32)obj, 0, *cameraX, (s16)(D_1F80016E + 20), D_1F800172);
+                    common_SpawnType1FCounted((s32)obj, 0, *cameraX, (s16)(sp_CameraY + 20), sp_CameraZ);
                 }
             } else {
                 obj->state++;

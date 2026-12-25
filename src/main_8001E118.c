@@ -20,7 +20,7 @@ extern u32 SpuSetReverbVoice(s32, u32);
 extern s32 Sound_AllocVoice(s32);
 extern s16 D_800A3030[];
 extern s16 D_800A2790, D_8009B074, D_8009B078;
-extern u8 D_1F8001CF;
+extern u8 sp_LoadBusy;
 extern void Pool_ResetAll(void);
 extern u8 D_800778E4[], D_800778E5[];
 extern Frame8 *D_80077AEC[];
@@ -168,7 +168,7 @@ void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg) {
 
     if (i == 1) {
         x = g_PlayerX - D_800A38C2;
-        y = g_PlayerY - D_1F8000F2;
+        y = g_PlayerY - sp_CamPosY;
         duration = 1;
     }
     data = (u16 *)D_1F80039C;
@@ -300,7 +300,7 @@ void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg) {
 
     if (i == 1) {
         x = g_PlayerX - D_800A38C2;
-        y = g_PlayerY - D_1F8000F2;
+        y = g_PlayerY - sp_CamPosY;
         duration = 1;
     }
     data = (u16 *)D_1F80039C;

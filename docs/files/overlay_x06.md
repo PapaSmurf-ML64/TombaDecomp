@@ -69,7 +69,7 @@ keeps GCC 2.7.2 from using the positive speed cap store for both paths.
 ## Rotated sprites
 
 `x06_DrawSpritePartsRotated` and `x06_DrawSpritePartsScaled` keep the remaining part count in
-`D_1F800078`. Each coordinate adds two separately shifted products
+`sp_RenderTemp`. Each coordinate adds two separately shifted products
 to the projected origin. The scaled version first adjusts both
 offsets and dimensions by the scale derived from `obj->unk64`.
 
@@ -201,7 +201,7 @@ this order.
 If no threshold is exceeded, it returns 0.
 
 `x06_TriggerContactReactDecLinked` requires nonzero `D_8009BCA2`, overlap, and zero
-`D_1F8001A4`. It puts the second object in state 2 and sets its
+`sp_ContactBlocked`. It puts the second object in state 2 and sets its
 direction from the integer X comparison. After requesting a
 positional effect, it sets the linked task's substates to 4 and 0,
 subtracts 16 from its signed halfword at `0xD0`, and clamps a
@@ -221,5 +221,5 @@ the loop limit has been copied.
 `x06_PosSpriteRelCamDraw` saves the integer X and Y coordinates in state 0.
 State 1 projects the saved values and clears integer Z. The sprite
 is submitted for projected X in the inclusive range −64 to 384.
-Subtype 5 also requires the unsigned halfword at `D_1F8000EE` to
+Subtype 5 also requires the unsigned halfword at `sp_CamPosX` to
 be between 2000 and 2900 inclusive.

@@ -15,7 +15,7 @@ void x08_AreaUpdate(Obj *obj) {
         break;
     case 1:
         D_8007C5B8[obj->subtype](obj);
-        if (D_1F800172 < -89) {
+        if (sp_CameraZ < -89) {
             Event_TryStart((u8 *)obj, 1, 0);
         }
         break;

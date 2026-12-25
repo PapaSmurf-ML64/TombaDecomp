@@ -48,7 +48,7 @@ void x02_InitBoundsAnimSubtypeSpecific(Obj *obj) {
     obj->boxHalfH = D_8011BA98[obj->subtype].box[2];
     obj->boxH = D_8011BA98[obj->subtype].box[3];
     obj->tpage = D_8011BA98[obj->subtype].unk1E;
-    obj->model = D_1F8002C8[D_8011BA98[obj->subtype].idx];
+    obj->model = sp_TexSlots[D_8011BA98[obj->subtype].idx];
     obj->anim = D_8011BA98[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->rot = 0;
@@ -60,7 +60,7 @@ void x02_InitBoundsAnimSubtypeSpecific(Obj *obj) {
     if (obj->subtype == 1) {
         obj->renderFlags = 0x81;
         obj->clut = GetClut(128, 505);
-        obj->model = D_1F8002C8[15];
+        obj->model = sp_TexSlots[15];
     }
     if (obj->subtype != 0) {
         obj->active = 2;

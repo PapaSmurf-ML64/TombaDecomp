@@ -108,7 +108,7 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
             obj->tpage = 11;
             obj->renderFlags = 0;
             /* Scalar stores preserve the order of the model and animation loads. */
-            *(s32 *)((u8 *)obj + 0x3C) = D_1F8002D4[0];
+            *(s32 *)((u8 *)obj + 0x3C) = sp_StageSpriteModels[0];
             anim = D_8013A4CC;
             obj->drawMode = 2;
             obj->anim = anim;
@@ -508,7 +508,7 @@ void x00_SpawnFollowingLaunchEnemy(s32 x, s32 y, s32 z) {
         obj->renderFlags = 0;
         obj->dirFlags = facing & 1;
         /* The scalar store keeps the animation load after the model store. */
-        *(s32 *)((u8 *)obj + 0x3C) = D_1F8002D4[0];
+        *(s32 *)((u8 *)obj + 0x3C) = sp_StageSpriteModels[0];
         obj->anim = D_8013A4CC;
         obj->drawMode = 2;
         Anim_ReloadCountdown(obj);
@@ -622,7 +622,7 @@ void x00_SetUpSpriteCycleAnim(Obj *obj) {
         obj->boxH = 32;
         obj->tpage = 8;
         obj->dirFlags = 1;
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->anim = D_8013A5B8;
         Anim_ReloadCountdown(obj);
         obj->renderFlags = 1;
@@ -833,7 +833,7 @@ void x00_RunApproachEnemyEvent(Obj *obj) {
         *(u8 *)((u8 *)obj + 0xA) = 2;
         *(s8 *)((u8 *)obj + 0xF) = -8;
         *(u8 *)((u8 *)obj + 0xD) = 0;
-        *(u32 *)((u8 *)obj + 0x3C) = D_1F8002D0;
+        *(u32 *)((u8 *)obj + 0x3C) = sp_CommonSpriteModel;
         obj->anim = D_80139F60;
         Anim_ReloadCountdown(obj);
 #ifdef VERSION_JP

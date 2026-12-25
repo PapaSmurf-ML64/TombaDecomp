@@ -259,7 +259,7 @@ From the source comments; not yet described in the sections above.
 
 ## Area bounds and contact pass
 
-`info2_CheckPlayerContacts` runs when `D_1F8001A5` is zero. It uses
+`info2_CheckPlayerContacts` runs when `sp_ContactFlag` is zero. It uses
 `D_800A53BC[1]` to select four halfwords from `D_800FDBDC`,
 then copies them to `D_800A5404`, `D_800A5406`, `D_800A5408`,
 and `D_800A540A` before checking whether to scan for contacts.
@@ -267,8 +267,8 @@ and `D_800A540A` before checking whether to scan for contacts.
 The contact pass requires `D_8009BCAA == 0`, a player state
 (`unk0`) from 1 through 3, and nonzero `D_8009BCA2`. It clears
 `D_800A5401` and visits the object pointers starting at
-`D_1F80021C`, with the count from `D_1F800246` copied into
-`D_1F80019E` and decremented as it scans. Only objects with bit 0
+`sp_ObjList2`, with the count from `sp_ObjList2Count` copied into
+`sp_ScanCount` and decremented as it scans. Only objects with bit 0
 of `unk0` set and kind `0x2D`, `0x2E`, or `0x30` are passed
 to `info2_SeparateOverlappingObjs` with the player object.
 

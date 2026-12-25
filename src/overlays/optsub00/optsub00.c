@@ -29,7 +29,7 @@ extern s16 D_800EA370;
 extern s16 D_800EA374;
 extern s16 D_800EA378;
 extern u16 D_800EA37C;
-extern u8 D_1F8001CF;
+extern u8 sp_LoadBusy;
 extern s16 D_800EA2EC[];
 extern void *D_800E9C90[];
 extern void *D_800E9CF4[];
@@ -463,7 +463,7 @@ void optsub00_DrawTitle(s32 *paused) {
 
 /* Probably redraws option page 0. */
 void optsub00_RedrawPage0(s32 index) {
-    D_1F8001CF = 1;
+    sp_LoadBusy = 1;
     optsub00_DrawRowHighlight(index);
     optsub00_DrawOptionRows(D_8009C9E4, D_8009E450);
     optsub00_DrawSharedSprites();
@@ -471,7 +471,7 @@ void optsub00_RedrawPage0(s32 index) {
 
 /* Probably redraws option page 1. */
 void optsub00_RedrawPage1(void) {
-    D_1F8001CF = 1;
+    sp_LoadBusy = 1;
     optsub00_DrawPage1Highlight();
     optsub00_DrawPage1(D_8009E744);
     optsub00_DrawSharedSprites();
@@ -480,7 +480,7 @@ void optsub00_RedrawPage1(void) {
 #ifndef VERSION_JP
 /* Probably redraws option page 2. */
 void optsub00_RedrawPage2(s32 direction) {
-    D_1F8001CF = 1;
+    sp_LoadBusy = 1;
     optsub00_DrawScreenPosControls(direction);
     optsub00_DrawSharedSprites();
 }

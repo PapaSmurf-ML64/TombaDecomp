@@ -200,7 +200,7 @@ void x01_StartDelaySpriteSetUp(Obj *obj) {
         obj->state++;
         obj->tpage = 11;
         obj->renderFlags = 0;
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->anim = D_8013D944[obj->subtype];
         if (obj->subtype == 2) {
             GteSVec *vertices = (GteSVec *)&obj->animSelect;
@@ -247,7 +247,7 @@ void x01_AdvanceHeadingBlinkLast30(Obj *obj) {
     obj->xRef->w += D_8007DB88[obj->rotX] * speed >> 4;
     obj->y.w += g_SinTable[obj->rotX] * speed >> 4;
     if (obj->timer < 30) {
-        if ((D_1F8001F8 + D_1F800198) & 1) {
+        if ((sp_FrameCount + sp_LoopIdx) & 1) {
             Obj_DispatchIfVisible(obj);
         }
     } else if (!Obj_DispatchIfVisible(obj)) {
@@ -301,7 +301,7 @@ void x01_SetSpriteScaleRotPacked(Obj *obj) {
             obj->tpage = 10;
         }
         obj->renderFlags = 0;
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->anim = D_8013DA0C[obj->subtype];
         obj->state++;
         scale = *(u8 *)&obj->boxHalfW >> 4;
@@ -346,7 +346,7 @@ void x01_SelectSpritePalDecodeScale(Obj *obj) {
             obj->renderFlags = 1;
             obj->clut = GetClut(D_8013B73C[obj->subtype], D_8013B760[obj->subtype] + obj->variant);
         }
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->anim = *D_8013B6FC[obj->subtype];
         obj->state++;
         scale = *(u8 *)&obj->boxHalfW >> 4;
@@ -383,7 +383,7 @@ void x01_EmitSeriesFallingSpritesBlink(Obj *obj) {
     case 0:
         switch (obj->subtype) {
         case 0:
-            if (!((D_1F8001F8 + D_1F800198) & 1)) {
+            if (!((sp_FrameCount + sp_LoopIdx) & 1)) {
                 if (--obj->timer != -1) {
                     child = Actor_AllocEffect();
                     if (child) {
@@ -414,7 +414,7 @@ void x01_EmitSeriesFallingSpritesBlink(Obj *obj) {
             obj->renderFlags = 0;
             obj->depth = -10;
             obj->anim = D_8013D928[*(s16 *)&obj->actionId];
-            obj->model = D_1F8002D4[0];
+            obj->model = sp_StageSpriteModels[0];
             obj->state++;
             obj->substate = 0;
             switch (obj->variant) {
@@ -473,7 +473,7 @@ void x01_EmitSeriesFallingSpritesBlink(Obj *obj) {
             break;
         case 1:
             if (obj->timer < 30) {
-                if ((D_1F8001F8 + D_1F800198) & 1) {
+                if ((sp_FrameCount + sp_LoopIdx) & 1) {
                     Obj_DispatchIfVisible(obj);
                 }
             } else if (!Obj_DispatchIfVisible(obj)) {
@@ -530,7 +530,7 @@ void x01_InitScaleSpriteAdvanceAnim(Obj *obj) {
         obj->depth = -20;
         obj->renderFlags = 0x80;
         subtype = obj->subtype;
-        model = D_1F8002D4[0];
+        model = sp_StageSpriteModels[0];
         obj->model = model;
         obj->anim = D_8013D9FC[subtype];
         Anim_ReloadCountdown(obj);
@@ -578,7 +578,7 @@ void x01_SpawnAltSpritesMoveRot(Obj *obj) {
     case 0:
         switch (obj->subtype) {
         case 0:
-            if ((D_1F8001F8 + D_1F800198) & 7) {
+            if ((sp_FrameCount + sp_LoopIdx) & 7) {
                 if (--obj->timer == -1) {
                     obj->state = 3;
                     break;
@@ -590,7 +590,7 @@ void x01_SpawnAltSpritesMoveRot(Obj *obj) {
 
                     timer = obj->timer;
                     child->subtype = 1;
-                    frame = *(u8 *)&D_1F8001F8 + D_1F800198;
+                    frame = *(u8 *)&sp_FrameCount + sp_LoopIdx;
                     child->timer = 60;
                     *(s16 *)&child->actionId = timer & 1;
                     child->variant = frame & 3;
@@ -604,7 +604,7 @@ void x01_SpawnAltSpritesMoveRot(Obj *obj) {
         case 1:
             obj->state = 1;
             x01_InitAltRotEffect(obj);
-            obj->dirFlags = (D_1F8001F8 + D_1F800198) & 1;
+            obj->dirFlags = (sp_FrameCount + sp_LoopIdx) & 1;
             obj->x.h.i += (Rand() & 3) * 8;
             obj->y.h.i += (Rand() & 3) * 12;
             switch (obj->variant) {
@@ -667,7 +667,7 @@ void x01_InitAltRotEffect(Obj *obj) {
     index = *(s16 *)&obj->actionId;
     obj->fixedDepth = 0;
     obj->renderFlags = 0;
-    obj->model = D_1F8002D4[0];
+    obj->model = sp_StageSpriteModels[0];
     obj->anim = D_8013DACC[index];
     Anim_ReloadCountdown(obj);
 }

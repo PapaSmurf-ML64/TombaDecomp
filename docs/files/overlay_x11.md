@@ -49,7 +49,7 @@ source boundary is inferred.
 
 `x11_BlendThreeModelPairsOvershoot` and `x11_RevThreeModelTransSelect` read each model file pointer twice,
 once to read the offset and again to form the address. Scratchpad table
-entries 6 through 8 of `D_1F8002F8` alias `D_1F800310`, `D_1F800314` and
+entries 6 through 8 of `sp_StageModels` alias `D_1F800310`, `D_1F800314` and
 `D_1F800318`. Entry 15 aliases `sp_ModelFile`. The setup cases share a
 target local bound to `v1` to keep the source read between the two
 target reads. In `x11_LoadModelEnabledUpdateObj`, binding the address of the model
@@ -67,7 +67,7 @@ registers using ordinary local variables.
 State 1 is idle. State 2 sets the state to 3, which is also the state
 assigned directly by `x11_ObjClose`. On a state-3 update,
 `ObjPool10_Free` clears the object's first two words and returns the
-slot to the free stack at `D_1F800210`.
+slot to the free stack at `sp_ObjPool10Free`.
 
 ## Function boundaries
 

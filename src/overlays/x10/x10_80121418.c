@@ -98,10 +98,10 @@ void x10_RaiseLowerParentStretchingLower(Obj *obj) {
         obj->velY += obj->velY2;
         {
             s16 dy;
-            if ((u16)(obj->xRef2->h.i - D_1F800172 + 45) > 90) {
+            if ((u16)(obj->xRef2->h.i - sp_CameraZ + 45) > 90) {
                 bounce = 0;
             } else {
-                dy = D_1F80016E - obj->y.h.i;
+                dy = sp_CameraY - obj->y.h.i;
                 if (dy >= -31 || (u16)(dy + 172) > 172) {
                     bounce = 0;
                 } else {
@@ -476,7 +476,7 @@ void x10_InitThreeSubtypesSaveChilds(Obj *obj) {
     obj->tpage = 14;
     obj->rotX = 0;
     {
-        s32 model = D_1F8002D4[0];
+        s32 model = sp_StageSpriteModels[0];
         void *anim = D_80131140[0];
         obj->model = model;
         obj->anim = anim;
@@ -556,7 +556,7 @@ void x10_MoveWavePauseEndRun(Obj *obj) {
     if (!obj->inView) {
         s32 visible;
 
-        if ((u16)(obj->y.h.i - D_1F80016E + 176) > 352) {
+        if ((u16)(obj->y.h.i - sp_CameraY + 176) > 352) {
             visible = 0;
         } else {
             visible = (u16)(obj->xRef->h.i - sp_CameraX + 300) <= 600;

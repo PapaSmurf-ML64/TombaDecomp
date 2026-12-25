@@ -316,7 +316,7 @@ void x10_InitSpriteRunSubtypeHandler(Obj *obj) {
         obj->tpage = 12;
         obj->renderFlags = 0;
         obj->anim = D_80131010[obj->variant];
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -380,8 +380,8 @@ void x10_FocusCamScaleUpObj(Obj *obj) {
         D_8009BCAA = 1;
         D_800A38BB = 3;
         D_800A38D0 = 0;
-        D_1F80018C = (*(Fix32 *volatile *)&obj->xRef)->w;
-        D_1F800190 = obj->y.w;
+        sp_CamTargetX = (*(Fix32 *volatile *)&obj->xRef)->w;
+        sp_CamTargetY = obj->y.w;
         obj->timer = 60;
         obj->substate2++;
         break;
@@ -429,8 +429,8 @@ void x10_StartTimedAreaTransOn(Obj *obj) {
             D_8009BCAA = 1;
             D_800A38BB = 3;
             D_800A38D0 = 0;
-            D_1F80018C = (*(Fix32 *volatile *)&obj->xRef)->w;
-            D_1F800190 = obj->y.w;
+            sp_CamTargetX = (*(Fix32 *volatile *)&obj->xRef)->w;
+            sp_CamTargetY = obj->y.w;
             obj->timer = 10;
         }
         break;
@@ -597,10 +597,10 @@ void x10_InitTransObjDrawTwo(Obj *obj) {
             switch (obj->substate) {
             case 0: {
                 s32 visible;
-                if (!D_8009BCA2 || (u16)(obj->xRef->h.i - D_1F800176) > 300) {
+                if (!D_8009BCA2 || (u16)(obj->xRef->h.i - sp_ViewLeft) > 300) {
                     visible = 0;
                 } else {
-                    visible = (u16)(D_1F800186 - (obj->y.h.i + 16)) <= 200;
+                    visible = (u16)(sp_ViewBottom - (obj->y.h.i + 16)) <= 200;
                 }
                 if (visible) {
                     obj->substate++;

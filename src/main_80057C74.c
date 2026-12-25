@@ -72,12 +72,12 @@ void Transition_WalkAndRaisePlayer(Obj *obj) {
     case 2:
         obj->xRef->h.i++;
 #ifdef VERSION_JP
-        if (obj->xRef->h.i > D_1F800176 + 310) {
-            obj->xRef->h.i = D_1F800176 + 310;
+        if (obj->xRef->h.i > sp_ViewLeft + 310) {
+            obj->xRef->h.i = sp_ViewLeft + 310;
         }
 #else
-        if (obj->xRef->h.i > D_1F800176 + 308) {
-            obj->xRef->h.i = D_1F800176 + 308;
+        if (obj->xRef->h.i > sp_ViewLeft + 308) {
+            obj->xRef->h.i = sp_ViewLeft + 308;
         }
 #endif
         Anim_Tick(obj);
@@ -296,8 +296,8 @@ void Transition_RaiseWithAnimHandler(Obj *obj) {
         break;
     case 2:
         obj->xRef->h.i++;
-        if (obj->xRef->h.i > D_1F800176 + 310) {
-            obj->xRef->h.i = D_1F800176 + 310;
+        if (obj->xRef->h.i > sp_ViewLeft + 310) {
+            obj->xRef->h.i = sp_ViewLeft + 310;
         }
         Anim_Tick(obj);
         if (--obj->timer == -1) {
@@ -836,8 +836,8 @@ void Contact_RegisterShiftedBoxHit(Obj *a, Obj *b) {
     a->unkB8 = offsetX;
     a->unkBA = 0;
     b->hitFlag = 2;
-    D_1F80019E = 0;
-    D_1F8003C0 = b;
+    sp_ScanCount = 0;
+    sp_ContactObj = b;
 }
 
 /* Check the contact point against the box and save the horizontal push-out on a hit. */
@@ -871,9 +871,9 @@ s32 Contact_TestPointPushOutA(u8 *point, u8 *box) {
         return 0;
     }
     if (!(a->dirFlags & 1)) {
-        D_1F8003BC = -b->boxHalfW;
+        sp_ContactOffset = -b->boxHalfW;
     } else {
-        D_1F8003BC = b->boxW - b->boxHalfW;
+        sp_ContactOffset = b->boxW - b->boxHalfW;
     }
     return 1;
 }
@@ -909,9 +909,9 @@ s32 Contact_TestPointPushOutB(u8 *point, u8 *box) {
         return 0;
     }
     if (!(a->dirFlags & 1)) {
-        D_1F8003BC = -b->boxHalfW;
+        sp_ContactOffset = -b->boxHalfW;
     } else {
-        D_1F8003BC = b->boxW - b->boxHalfW;
+        sp_ContactOffset = b->boxW - b->boxHalfW;
     }
     return 1;
 }
@@ -1003,8 +1003,8 @@ s32 Contact_SetOverlapOffset(Obj *a, Obj *b) {
     }
     a->unkBA = y;
     a->velY2 = 0;
-    D_1F80019E = 0;
-    D_1F8003C0 = b;
+    sp_ScanCount = 0;
+    sp_ContactObj = b;
     return 1;
 }
 
@@ -1013,11 +1013,11 @@ Obj *Contact_ScanCandidatesUntilHit(Obj *obj, Obj *unused) {
     Obj **list = (Obj **)D_1F800268;
     Obj *candidate;
 
-    D_1F8003C0 = NULL;
-    D_1F80019E = D_1F800254;
-    while (D_1F80019E) {
+    sp_ContactObj = NULL;
+    sp_ScanCount = D_1F800254;
+    while (sp_ScanCount) {
         candidate = *list++;
-        D_1F80019E--;
+        sp_ScanCount--;
         if (candidate->active & 1) {
 #ifdef VERSION_JP
             Contact_SetOverlapOffset(obj, candidate);
@@ -1036,7 +1036,7 @@ Obj *Contact_ScanCandidatesUntilHit(Obj *obj, Obj *unused) {
 #endif
         }
     }
-    return D_1F8003C0;
+    return sp_ContactObj;
 }
 
 /* Forward both objects to the stage contact handler. */
@@ -1048,8 +1048,8 @@ void Contact_ForwardPairToStage(Obj *obj, Obj *other) {
     }
 }
 
-extern s16 D_1F800250;
-extern void **D_1F800260;
+extern s16 sp_VisListCount;
+extern void **sp_VisList;
 s16 Coll_ProbeFloor(u8 *, s16, s16);
 void func_80125D14(Obj *, Obj *);
 void func_8012631C(Obj *, Obj *);
@@ -1081,7 +1081,7 @@ s32 Contact_ProbeAheadAndDispatch(Obj *obj, u8 low) {
     if (obj->contactState) {
         return 0;
     }
-    D_1F8003C0 = NULL;
+    sp_ContactObj = NULL;
     if (low) {
         PROBE_Y(obj) = obj->y.h.i - 2;
     } else {
@@ -1097,8 +1097,8 @@ s32 Contact_ProbeAheadAndDispatch(Obj *obj, u8 low) {
             obj->xRef->h.i += 12;
         }
         /* This probe records a count in the same word as the candidate pointer. */
-        D_1F8003C0 = (Obj *)((s32)D_1F8003C0 + 1);
-        return (s32)D_1F8003C0;
+        sp_ContactObj = (Obj *)((s32)sp_ContactObj + 1);
+        return (s32)sp_ContactObj;
     }
 
     switch (((u16 *)obj->anim)[2]) {
@@ -1124,11 +1124,11 @@ s32 Contact_ProbeAheadAndDispatch(Obj *obj, u8 low) {
     }
     x = delta + obj->xRef->h.i;
     list = (Obj **)D_1F800268;
-    D_1F80019E = D_1F800254;
+    sp_ScanCount = D_1F800254;
     PROBE_X(obj) = x;
-    while (D_1F80019E) {
+    while (sp_ScanCount) {
         other = *list++;
-        D_1F80019E--;
+        sp_ScanCount--;
         if (other->active & 1) {
             switch (other->type) {
             case 0x1:
@@ -1198,12 +1198,12 @@ s32 Contact_ProbeAheadAndDispatch(Obj *obj, u8 low) {
             }
         }
     }
-    if (!D_1F8003C0) {
-        D_1F80019E = D_1F800250;
-        list = (Obj **)D_1F800260;
-        while (D_1F80019E) {
+    if (!sp_ContactObj) {
+        sp_ScanCount = sp_VisListCount;
+        list = (Obj **)sp_VisList;
+        while (sp_ScanCount) {
             other = *list++;
-            D_1F80019E--;
+            sp_ScanCount--;
             if (other->active & 1) {
                 switch (other->type) {
                 case 0xB:
@@ -1216,7 +1216,7 @@ s32 Contact_ProbeAheadAndDispatch(Obj *obj, u8 low) {
             }
         }
     }
-    return (s32)D_1F8003C0;
+    return (s32)sp_ContactObj;
 }
 
 /* Spawns the objects listed for the current stage/area: D_8007F6A4[stage][area] is a list of 4-byte {type, id, ?, init-now} entries ended by 0xFF; if init-now is set the type's handler is run once immediately. */
@@ -1237,11 +1237,11 @@ void Stage_SpawnAreaObjects(void) {
     }
 }
 
-/* Runs the update handler D_8007F6F4[type] for each active entry of D_800A55C8 (10 entries of 0x3C bytes), index kept in scratchpad D_1F800198. */
+/* Runs the update handler D_8007F6F4[type] for each active entry of D_800A55C8 (10 entries of 0x3C bytes), index kept in scratchpad sp_LoopIdx. */
 void ObjPool10_RunHandlers(void) {
     u8 *p = D_800A55C8;
     void (**tbl)(u8 *) = D_8007F6F4;
-    for (D_1F800198 = 0; D_1F800198 < 0xA; D_1F800198++, p += 0x3C) {
+    for (sp_LoopIdx = 0; sp_LoopIdx < 0xA; sp_LoopIdx++, p += 0x3C) {
         if (p[0]) {
             tbl[p[2]](p);
         }

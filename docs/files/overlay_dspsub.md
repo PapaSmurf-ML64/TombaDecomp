@@ -199,7 +199,7 @@ Matching notes (2026-12-15, W1):
   store through `ctx`. A struct member may alias the context store, so the
   scheduler keeps the load after it; the scalar `g_Stage` does not.
 * In the two-object loop, 10 is hoisted into a register but the
-  `D_1F8002EC` address is not. Loop invariant motion lowers its threshold
+  `sp_UiSpriteModels` address is not. Loop invariant motion lowers its threshold
   after each hoist, so the order of the constants in the body decides which
   ones move. The match sets `depth = 10` before the model pointer load and
   stores `unkF` after it. It also counts with a second index `j` that only

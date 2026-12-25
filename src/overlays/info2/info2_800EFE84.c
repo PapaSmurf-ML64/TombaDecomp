@@ -35,7 +35,7 @@ extern u8 D_8009BCDD;
 void Obj_SetVelocityFromAngle2(Obj *obj, s32 angle, s32 speed);
 void Pad_AnalogToButtons(void);
 void info2_PlayerRectTriggerCheck(Obj *obj);
-extern u16 D_1F8001FE;
+extern u16 sp_PadPrev;
 extern u8 D_8009EB58[];
 extern u16 D_800FDCB8[][6];
 extern u8 *D_800FDCB0; 
@@ -44,10 +44,10 @@ extern u8 *D_1F800394;
 extern u16 LoadClut(void *clut, s32 x, s32 y);
 extern void info2_MapCopyLayer(s32 layer, u8 *buf);
 extern u8 *D_800FDCB4;
-extern u8 D_1F8001A5, D_800A5401;
+extern u8 sp_ContactFlag, D_800A5401;
 extern s16 *D_800A53BC;
 extern s16 D_800FDBDC[][4];
-extern Obj **D_1F80021C;
+extern Obj **sp_ObjList2;
 extern s16 D_800FDCF4[][4], D_800FDD44[];
 extern void *D_80106448[];
 extern SAnimSet32 D_80106458[];
@@ -176,7 +176,7 @@ void info2_CharTaskC(Obj *obj) {
     switch (state) {
     case 0:
         obj->tpage = D_800FDE04[obj->subtype].unk1E;
-        *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDE04[obj->subtype].idx];
+        *(u32 *)((u8 *)obj + 0x3C) = sp_TexSlots[D_800FDE04[obj->subtype].idx];
         obj->renderFlags = 1;
         obj->anim = D_800FDE04[obj->subtype].anims[obj->animSelect];
         Anim_ReloadCountdown(obj);
@@ -210,7 +210,7 @@ extern STypeAttr D_800FDE34[];
    unkC sets unkD to 0x80. */
 void info2_CharInitTableFDE34(Obj *obj) {
     obj->tpage = D_800FDE34[obj->subtype].unk1E;
-    *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDE34[obj->subtype].idx];
+    *(u32 *)((u8 *)obj + 0x3C) = sp_TexSlots[D_800FDE34[obj->subtype].idx];
     obj->renderFlags = 1;
     obj->anim = D_800FDE34[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
@@ -307,7 +307,7 @@ void info2_CharInitByMode(Obj *obj) {
     obj->boxHalfH = D_800FDE58[obj->subtype].box[2];
     obj->boxH = D_800FDE58[obj->subtype].box[3];
     obj->tpage = D_800FDE58[obj->subtype].unk1E;
-    obj->model = D_1F8002C8[D_800FDE58[obj->subtype].idx];
+    obj->model = sp_TexSlots[D_800FDE58[obj->subtype].idx];
     obj->anim = D_800FDE58[obj->subtype].anims[0];
     Anim_ReloadCountdown(obj);
     state = obj->state;
@@ -371,7 +371,7 @@ extern void **D_800FDE78;
    low 7 bits of unkC; bit 7 of unkC skips straight to state 3. */
 void info2_CharInitTableFDE70(Obj *obj) {
     *(u16 *)((u8 *)obj + 0x1E) = D_800FDE70;
-    *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDE74];
+    *(u32 *)((u8 *)obj + 0x3C) = sp_TexSlots[D_800FDE74];
     obj->renderFlags = 1;
     obj->dirFlags = 0;
     obj->clut = 0x7FC8;
@@ -402,7 +402,7 @@ void info2_CharTaskDraw(Obj *obj) {
     switch (state) {
     case 0:
         *(u16 *)((u8 *)obj + 0x1E) = D_800FDE70;
-        *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDE74];
+        *(u32 *)((u8 *)obj + 0x3C) = sp_TexSlots[D_800FDE74];
         obj->renderFlags = 1;
         obj->dirFlags = 0;
         obj->clut = 0x7FC8;
@@ -875,7 +875,7 @@ void info2_CharInitTableFDEB8(Obj *obj) {
     obj->boxHalfH = D_800FDEB8[obj->subtype].box[2];
     obj->boxH = D_800FDEB8[obj->subtype].box[3];
     obj->tpage = D_800FDEB8[obj->subtype].unk1E;
-    obj->model = D_1F8002C8[D_800FDEB8[obj->subtype].idx];
+    obj->model = sp_TexSlots[D_800FDEB8[obj->subtype].idx];
     obj->anim = D_800FDEB8[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->brightness = 0x7F;

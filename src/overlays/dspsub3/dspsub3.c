@@ -1549,8 +1549,8 @@ void dspsub3_DrawFrameSprites(s32 layer) {
     D3Sprite *prim;
     s32 *remaining = (s32 *)(q + 1);
     u16 index = *(u16 *)D_800FFE68.frame;
-    s16 *header = (s16 *)D_1F8002EC[0] + index * 2;
-    u8 *part = (u8 *)*(volatile s32 *)D_1F8002EC + header[1];
+    s16 *header = (s16 *)sp_UiSpriteModels[0] + index * 2;
+    u8 *part = (u8 *)*(volatile s32 *)sp_UiSpriteModels + header[1];
 
     *(u16 *)(remaining + 1) = index;
     *remaining = header[0];
@@ -1619,9 +1619,9 @@ void dspsub3_DrawFrameQuads(s32 layer) {
     D3Quad *prim;
     s32 *remaining = (s32 *)(q + 1);
     u16 index = *(u16 *)D_800FFE68.frame;
-    s16 *header = (s16 *)D_1F8002EC[0] + index * 2;
+    s16 *header = (s16 *)sp_UiSpriteModels[0] + index * 2;
     /* Reload the frame bank before applying the part offset. */
-    u8 *part = (u8 *)*(volatile s32 *)D_1F8002EC + header[1];
+    u8 *part = (u8 *)*(volatile s32 *)sp_UiSpriteModels + header[1];
 
     *(u16 *)(remaining + 1) = index;
     *remaining = header[0];

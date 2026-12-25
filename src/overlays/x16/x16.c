@@ -26,7 +26,7 @@ void x16_AreaExits(Obj *obj) {
         switch (g_Area) {
         case 1:
         case 4:
-            if (D_1F800172 > 200) {
+            if (sp_CameraZ > 200) {
                 u8 *flag = &D_8009C368;
                 if (!*flag) {
                     *flag = 1;
@@ -39,24 +39,24 @@ void x16_AreaExits(Obj *obj) {
                     Event_TryStart((u8 *)obj, 1, 0);
                 }
 #ifdef VERSION_JP
-            } else if (D_1F800172 < -260) {
+            } else if (sp_CameraZ < -260) {
 #else
-            } else if (D_1F800172 < -89) {
+            } else if (sp_CameraZ < -89) {
 #endif
                 Event_TryStart((u8 *)obj, 1, 1);
             }
             break;
         case 2:
         case 5:
-            if (sp_CameraX < 70 && D_1F80016E >= -29) {
+            if (sp_CameraX < 70 && sp_CameraY >= -29) {
                 Event_TryStart((u8 *)obj, 1, 0);
-            } else if (sp_CameraX > 250 && D_1F80016E < -216) {
+            } else if (sp_CameraX > 250 && sp_CameraY < -216) {
                 Event_TryStart((u8 *)obj, 1, 1);
             }
             break;
         case 3:
         case 6:
-            if (sp_CameraX > 260 && D_1F80016E >= -29) {
+            if (sp_CameraX > 260 && sp_CameraY >= -29) {
                 Event_TryStart((u8 *)obj, 1, 0);
             }
             break;
@@ -66,10 +66,10 @@ void x16_AreaExits(Obj *obj) {
         Area_ApplyTransition(obj);
         break;
     case 3:
-        cameraY = &D_1F8000F2;
+        cameraY = &sp_CamPosY;
         *cameraY -= 2;
         if (*cameraY < (s16)obj->originX) {
-            D_1F8000F0 = (s16)obj->originX << 16;
+            sp_CamPosY32 = (s16)obj->originX << 16;
             *(s16 *)obj->pad48 = 30;
             obj->substate++;
         }
@@ -95,10 +95,10 @@ void x16_AreaExits(Obj *obj) {
             sp_CurThread->exitRequest = 7;
             sp_CurThread->step = 0;
         }
-        cameraY = &D_1F8000F2;
+        cameraY = &sp_CamPosY;
         *cameraY += 2;
         if (*cameraY > *(s16 *)((u8 *)obj + 0x32)) {
-            D_1F8000F0 = *(s16 *)((u8 *)obj + 0x32) << 16;
+            sp_CamPosY32 = *(s16 *)((u8 *)obj + 0x32) << 16;
         }
         break;
     }
@@ -146,15 +146,15 @@ void x16_SetUpSubtypeAnimDraw(Obj *obj) {
             obj->anim = D_8011A7C4[obj->variant];
             break;
         }
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
         if (obj->subtype != 2 || D_8009C16D == 0xFF) {
             obj->inView = 1;
             /* A scalar X store keeps GCC from moving the camera Y read before it. */
-            *(s16 *)((u8 *)obj + 0x12) = obj->originX - D_1F800176;
-            obj->y.h.i = obj->originY - D_1F800186;
+            *(s16 *)((u8 *)obj + 0x12) = obj->originX - sp_ViewLeft;
+            obj->y.h.i = obj->originY - sp_ViewBottom;
             ObjList3_Push(obj);
             Anim_Tick(obj);
         }
@@ -202,8 +202,8 @@ void x16_RunTimedTransActivateTwo(Obj *obj) {
         /* Keep both position reads after the transition flag writes. */
         x = (*(Fix32 *volatile *)&obj->xRef)->w;
         y = *(volatile s32 *)&obj->y.w;
-        D_1F800190 = y;
-        D_1F80018C = x;
+        sp_CamTargetY = y;
+        sp_CamTargetX = x;
         obj->timer = 60;
         obj->substate2++;
         break;
@@ -256,9 +256,9 @@ void x16_StartStage14Area2(Obj *obj) {
             /* Keep the position reads after the event setup. */
             x = (*(Fix32 *volatile *)&obj->xRef)->w;
             y = *(volatile s32 *)&obj->y.w;
-            D_1F800190 = y;
+            sp_CamTargetY = y;
             obj->timer = 10;
-            D_1F80018C = x;
+            sp_CamTargetX = x;
         }
         break;
     case 1:
@@ -435,10 +435,10 @@ void x16_AnimLinkedPartsDispatchMain(Obj *obj) {
             switch (obj->substate) {
             case 0: {
                 s32 inView;
-                if (!D_8009BCA2 || (u16)(obj->xRef->h.i - D_1F800176) > 300) {
+                if (!D_8009BCA2 || (u16)(obj->xRef->h.i - sp_ViewLeft) > 300) {
                     inView = 0;
                 } else {
-                    inView = (u16)(D_1F800186 - (obj->y.h.i + 16)) <= 200;
+                    inView = (u16)(sp_ViewBottom - (obj->y.h.i + 16)) <= 200;
                 }
                 if (inView) {
                     obj->substate++;

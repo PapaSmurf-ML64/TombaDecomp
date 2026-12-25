@@ -121,7 +121,7 @@ void x01_TurnWallSwitchFloorCeil(Obj *obj) {
         obj->rot &= 255;
         if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, (s16)(obj->y.h.i + 16))) {
             hit = 1;
-            obj->rotX = (-D_1F80027E * 4) & 255;
+            obj->rotX = (-sp_GroundSlope * 4) & 255;
         } else {
             hit = 0;
         }
@@ -146,7 +146,7 @@ void x01_TurnWallSwitchFloorCeil(Obj *obj) {
                 obj->timer--;
             }
             if (Coll_ProbeSurfaceBelow((u8 *)obj, obj->xRef->h.i, (s16)(obj->y.h.i - 16))) {
-                obj->rotX = (-D_1F80027E * 4 + 128) & 255;
+                obj->rotX = (-sp_GroundSlope * 4 + 128) & 255;
                 if (!obj->timer || obj->rot == obj->rotX) {
                     obj->substate = 3;
                     obj->substate2 = 0;
@@ -159,7 +159,7 @@ void x01_TurnWallSwitchFloorCeil(Obj *obj) {
             Obj_MoveXByCustomTable(obj, D_80077214);
             obj->y.w += 0xC000;
             if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, (s16)(obj->y.h.i + 16))) {
-                obj->rotX = (-D_1F80027E * 4) & 255;
+                obj->rotX = (-sp_GroundSlope * 4) & 255;
             }
             if (obj->dirFlags & 1) {
                 obj->rot = (obj->rot - 2) & 255;
@@ -251,7 +251,7 @@ void x01_TurnWallSwitchFloorCeil(Obj *obj) {
             obj->timer--;
         }
         if (Coll_ProbeSurfaceBelow((u8 *)obj, obj->xRef->h.i, (s16)(obj->y.h.i - 16))) {
-            obj->rotX = (-D_1F80027E * 4 + 128) & 255;
+            obj->rotX = (-sp_GroundSlope * 4 + 128) & 255;
             if (!obj->timer || obj->rot == obj->rotX) {
                 obj->substate = 3;
                 obj->substate2 = 0;
@@ -294,7 +294,7 @@ void x01_FollowCeilChangeStateWall(Obj *obj) {
             obj->substate2 = 0;
             obj->slopeAngle = 1;
         } else if (Coll_ProbeSurfaceBelow((u8 *)obj, obj->xRef->h.i, (s16)(obj->y.h.i - 16))) {
-            obj->rot = (-D_1F80027E * 4 + 128) & 255;
+            obj->rot = (-sp_GroundSlope * 4 + 128) & 255;
         } else {
             obj->substate = 2;
             obj->substate2 = 0;
@@ -383,7 +383,7 @@ void x01_WaitClimbPosFollowSlope(Obj *obj) {
         Anim_Tick(obj);
         Obj_MoveByFacingTable(obj);
         if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
-            obj->rotX = (-D_1F80027E * 4) & 255;
+            obj->rotX = (-sp_GroundSlope * 4) & 255;
         }
         if (obj->xRef->h.i < 1278) {
             obj->substate2++;
@@ -393,7 +393,7 @@ void x01_WaitClimbPosFollowSlope(Obj *obj) {
         obj->dirFlags = 0;
         obj->y.h.i += 4;
         if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
-            obj->rotX = (-D_1F80027E * 4) & 255;
+            obj->rotX = (-sp_GroundSlope * 4) & 255;
         }
         *(s32 *)((u8 *)obj + 0x8C) = obj->rotX;
         *(s16 *)&obj->actionId = 0;
@@ -431,7 +431,7 @@ void x01_SetUpObjDispatchMove(Obj *obj) {
            keep the field stores between that read and the increment. */
         do {
             value = 18;
-            model = D_1F8002D4[0];
+            model = sp_StageSpriteModels[0];
             state = *(volatile u8 *)&obj->state;
             active = 1;
         } while (0);
@@ -502,7 +502,7 @@ void x01_SetUpObjDispatchMove(Obj *obj) {
                     Anim_ReloadCountdown(obj);
                     obj->y.h.i += 4;
                     if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
-                        obj->rotX = (-D_1F80027E * 4) & 255;
+                        obj->rotX = (-sp_GroundSlope * 4) & 255;
                     }
                     obj->substate2++;
                 }
@@ -541,7 +541,7 @@ void x01_SpawnSecondPartOnProg(Obj *obj) {
         obj->tpage = 8;
         obj->renderFlags = 128;
         obj->anim = *D_8013BCB4[obj->subtype];
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->boxHalfW = 11;
         obj->boxW = 22;
         obj->boxHalfH = 16;
@@ -579,7 +579,7 @@ void x01_SpawnSecondPartOnProg(Obj *obj) {
                     part->tpage = 7;
                     part->renderFlags = 0;
                     part->anim = *D_8013BCB4[part->subtype];
-                    part->model = D_1F8002D4[0];
+                    part->model = sp_StageSpriteModels[0];
                     part->boxHalfW = 11;
                     part->boxW = 22;
                     part->boxHalfH = 16;
@@ -645,7 +645,7 @@ void x01_SetBoundsModelAnimUpdate(Obj *obj) {
         obj->boxH = 12;
         obj->tpage = 8;
         obj->anim = D_8013DA08;
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->state++;
         Anim_ReloadCountdown(obj);
         break;
@@ -769,7 +769,7 @@ void x01_FollowParentReleaseSpreadModel(Obj *obj) {
                 obj->velY = 1024;
             }
             obj->y.w += obj->velY << 8;
-            if (obj->timer >= 30 || ((D_1F8001F8 + D_1F800198) & 1)) {
+            if (obj->timer >= 30 || ((sp_FrameCount + sp_LoopIdx) & 1)) {
                 Obj_DispatchIfVisible(obj);
             }
             if (--obj->timer == -1) {
@@ -867,7 +867,7 @@ void x01_FollowSlopeBounceEdgeAdvance(Obj *obj) {
             } else {
                 obj->y.h.i += 5;
                 if (obj->y.h.i > D_1F80017A[0]) {
-                    if ((u16)(D_1F800176 - 320) > 760) {
+                    if ((u16)(sp_ViewLeft - 320) > 760) {
                         obj->state = 1;
                         obj->substate = 0;
                         obj->x.h.i = obj->animSelect;
@@ -879,7 +879,7 @@ void x01_FollowSlopeBounceEdgeAdvance(Obj *obj) {
             break;
         case 2:
             if (!obj->inView) {
-                if ((u16)(D_1F800176 - 320) > 760) {
+                if ((u16)(sp_ViewLeft - 320) > 760) {
                     obj->state = 1;
                     obj->substate = 0;
                     obj->x.h.i = obj->animSelect;
@@ -897,7 +897,7 @@ void x01_FollowSlopeBounceEdgeAdvance(Obj *obj) {
         case 3:
             if (!obj->inView) {
                 if (obj->xRef->h.i < 1428) {
-                    if ((u16)(D_1F800176 - 320) > 760) {
+                    if ((u16)(sp_ViewLeft - 320) > 760) {
                         obj->state = 1;
                         obj->substate = 0;
                         obj->x.h.i = obj->animSelect;
@@ -996,7 +996,7 @@ void x01_FollowSlopeBounceEdgeAdvance(Obj *obj) {
             break;
         case 4:
             if (!obj->inView) {
-                if ((u16)(D_1F800176 - 320) > 760) {
+                if ((u16)(sp_ViewLeft - 320) > 760) {
                     obj->state = 1;
                     obj->substate = 0;
                     obj->x.h.i = obj->animSelect;
@@ -1017,7 +1017,7 @@ void x01_FollowSlopeBounceEdgeAdvance(Obj *obj) {
             break;
         case 5:
             if (!obj->inView) {
-                if ((u16)(D_1F800176 - 320) > 760) {
+                if ((u16)(sp_ViewLeft - 320) > 760) {
                     obj->state = 1;
                     obj->substate = 0;
                     obj->x.h.i = obj->animSelect;
@@ -1097,7 +1097,7 @@ void x01_FollowSlopeBounceEdgeAdvance(Obj *obj) {
                 if ((u16)(dx + 100) >= 201) {
                     nearby = 0;
                 } else {
-                    nearby = (u16)(D_1F80016E - obj->y.h.i + 80) < 121;
+                    nearby = (u16)(sp_CameraY - obj->y.h.i + 80) < 121;
                 }
             }
             if (nearby) {
@@ -1167,7 +1167,7 @@ void x01_SpinFallVelBlinkingLast(Obj *obj) {
         obj->timer2 = *params++;
         obj->velY = *params;
         obj->tpage = 10;
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->anim = D_8013DA5C[obj->subtype];
         Anim_ReloadCountdown(obj);
         break;
@@ -1185,7 +1185,7 @@ void x01_SpinFallVelBlinkingLast(Obj *obj) {
         if (obj->timer2 != 2) {
             Obj_MoveXByTable(obj, obj->timer2);
         }
-        if (obj->timer >= 30 || ((D_1F8001F8 + D_1F800198) & 1)) {
+        if (obj->timer >= 30 || ((sp_FrameCount + sp_LoopIdx) & 1)) {
             Obj_DispatchIfVisible(obj);
         }
         if (--obj->timer == -1) {
@@ -2712,7 +2712,7 @@ void x01_SelectAreaAnimRetireObjs(Obj *obj) {
         obj->tpage = 1;
     }
     if (g_Stage == 1 && g_Area < 2) {
-        obj->model = D_1F8002D0;
+        obj->model = sp_CommonSpriteModel;
         switch (obj->subtype) {
         case 2:
             obj->anim = D_8013D1B0;
@@ -3089,7 +3089,7 @@ void x01_ChooseStageSpecificModelDispatch(Obj *obj) {
             *(s16 *)((u8 *)obj + 0x1E) = 1;
             *((u8 *)obj + 0xD) = 0;
             if (g_Stage == 1 && g_Area < 2) {
-                *(s32 *)((u8 *)obj + 0x3C) = D_1F8002D0;
+                *(s32 *)((u8 *)obj + 0x3C) = sp_CommonSpriteModel;
                 obj->anim = D_8013D1B4;
             } else {
                 *(s32 *)((u8 *)obj + 0x3C) = D_1F8002E4;
@@ -3256,7 +3256,7 @@ void x01_InitSpriteInProgModes(Obj *obj) {
         obj->renderFlags = 0;
         obj->dispatchList |= 0x80;
         /* Store the model before loading the animation. */
-        *(s32 *)((u8 *)obj + 0x3C) = D_1F8002D4[0];
+        *(s32 *)((u8 *)obj + 0x3C) = sp_StageSpriteModels[0];
         obj->anim = D_8013D8E8;
         obj->drawMode = 2;
         Anim_ReloadCountdown(obj);

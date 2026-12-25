@@ -41,7 +41,7 @@ void x00_RunTwoVertMotionCycles(Obj *obj) {
     case 5:
         Anim_Tick(obj);
         Obj_MoveXByTable(obj, obj->dirFlags);
-        if (D_1F8001F8 & 1) {
+        if (sp_FrameCount & 1) {
             obj->rotY--;
         } else {
             obj->rotY++;
@@ -92,7 +92,7 @@ void x00_CheckProgInitSpriteUpdate(Obj *obj) {
         obj->boxW = 48;
         obj->boxHalfH = 24;
         obj->boxH = 48;
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->renderFlags = 0;
         if (!obj->subtype) {
             obj->tpage = 8;

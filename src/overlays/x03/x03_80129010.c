@@ -26,9 +26,9 @@ static void x03_jp_warp_80128ADC(Obj *obj, s32 a1) {
             break;
         case 1:
             if (g_GameState.unk3D == 1) {
-                D_1F8001CC = 1;
+                sp_MainState = 1;
                 D_1F8001CD = a1;
-                D_1F8001C6 = 2;
+                sp_FadeLevel = 2;
                 Seq_PrepareStage(0);
                 Thread_Open(1, Movie_Thread);
                 obj->substate = 10;
@@ -430,7 +430,7 @@ void x03_InitObjBoundsChooseAnim(Obj *obj) {
     obj->boxH = D_80135108[obj->subtype].box[3];
     obj->tpage = D_80135108[obj->subtype].unk1E;
     /* Store the model before reading the animation progress flag. */
-    *(volatile s32 *)&obj->model = D_1F8002C8[D_80135108[obj->subtype].idx];
+    *(volatile s32 *)&obj->model = sp_TexSlots[D_80135108[obj->subtype].idx];
     if (D_8009C12F != 0xFF) {
         obj->anim = D_80135108[obj->subtype].anims[1];
     } else {
@@ -508,9 +508,9 @@ void x03_StartProgEventPrepareTrans(Obj *obj) {
                     } else {
                         D_1F8003D0 = 1;
                     }
-                    D_1F8001CC = 1;
+                    sp_MainState = 1;
                     D_1F8001CD = 7;
-                    D_1F8001C6 = 2;
+                    sp_FadeLevel = 2;
                     Seq_PrepareStage(0);
                     Thread_Open(1, Movie_Thread);
                     obj->substate++;
@@ -555,9 +555,9 @@ void x03_UnusedDuplicateJpAreaWarp(Obj *obj, s32 a1) {
             break;
         case 1:
             if (g_GameState.unk3D == 1) {
-                D_1F8001CC = 1;
+                sp_MainState = 1;
                 D_1F8001CD = a1;
-                D_1F8001C6 = 2;
+                sp_FadeLevel = 2;
                 Seq_PrepareStage(0);
                 Thread_Open(1, Movie_Thread);
                 obj->substate = 10;

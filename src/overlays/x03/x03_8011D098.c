@@ -561,8 +561,8 @@ void x03_DrawSpriteParts(Obj *obj) {
     u16 back, angle;
     u32 scale;
 
-    Gte_ProjectObject(obj, &D_1F800070, &D_1F800074);
-    screen = D_1F800070;
+    Gte_ProjectObject(obj, &sp_ProjXY, &sp_ProjZ);
+    screen = sp_ProjXY;
     x = screen;
     y = screen >> 16;
     frame = (s16 *)obj->model;
@@ -570,7 +570,7 @@ void x03_DrawSpriteParts(Obj *obj) {
     back = (obj->rot + 128) & 255;
     angle = obj->rot & 255;
     part = (X03Part *)(*(volatile s32 *)&obj->model + frame[1]);
-    D_1F800078 = frame[0];
+    sp_RenderTemp = frame[0];
     do {
         quad = (X03Quad *)sp_NextPrim;
         /* Signed scale tests followed by unsigned reads preserve the part
@@ -627,14 +627,14 @@ void x03_DrawSpriteParts(Obj *obj) {
                 ((u16 *)&quad->uv0)[1] = obj->clut;
             }
             if (obj->fixedDepth) {
-                Gfx_AddPrimAtZ(&quad->tag, sp_CurFrameBuffer + 16, D_1F800074, obj->depth, 0x9000000);
+                Gfx_AddPrimAtZ(&quad->tag, sp_CurFrameBuffer + 16, sp_ProjZ, obj->depth, 0x9000000);
             } else {
-                Gfx_AddPrimAtOffsetZ(&quad->tag, sp_CurFrameBuffer + 16, D_1F800074, obj->depth, 0x9000000);
+                Gfx_AddPrimAtOffsetZ(&quad->tag, sp_CurFrameBuffer + 16, sp_ProjZ, obj->depth, 0x9000000);
             }
             sp_NextPrim += sizeof(X03Quad);
         }
         part++;
-    } while (--D_1F800078);
+    } while (--sp_RenderTemp);
 }
 
 #undef X03_PROJECT
@@ -651,7 +651,7 @@ void x03_RunHitReactClearScratch(Obj *obj, Obj *other) {
         u16 facing;
         Contact_ApplyResponseA((u8 *)obj, (u8 *)other);
         facing = obj->dirFlags;
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
         other->dirFlags = facing & 1;
     }
 }
@@ -663,11 +663,11 @@ void x03_RecordCollOffsetSecondObj(Obj *obj, Obj *other) {
     if ((s16)Contact_TestPointPushOutA((u8 *)obj, (u8 *)other)) {
         u16 offset;
         obj->contactState = 4;
-        offset = D_1F8003BC;
+        offset = sp_ContactOffset;
         obj->unkBA = 0;
         obj->velY2 = 0;
-        D_1F80019E = 0;
-        D_1F8003C0 = other;
+        sp_ScanCount = 0;
+        sp_ContactObj = other;
         obj->unkB8 = offset;
     }
 }
@@ -683,7 +683,7 @@ void x03_RunHitReactClearScratch2(Obj *obj, Obj *other) {
         u16 facing;
         Contact_ApplyResponseA((u8 *)obj, (u8 *)other);
         facing = obj->dirFlags;
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
         other->dirFlags = facing & 1;
     }
 }
@@ -697,15 +697,15 @@ void x03_RecordContactOffsetMarkLinked(Obj *obj, Obj *other) {
         u16 facing;
 
         obj->contactState = 1;
-        obj->unkB8 = D_1F8003BC;
+        obj->unkB8 = sp_ContactOffset;
         height = other->boxHalfH;
         obj->velY2 = 0;
         obj->unkBA = -(height >> 1);
         linked = *(Obj **)((u8 *)other + 0x28);
         linked->hitFlag = 1;
         facing = obj->dirFlags;
-        D_1F80019E = 0;
-        D_1F8003C0 = other;
+        sp_ScanCount = 0;
+        sp_ContactObj = other;
         linked->dirFlags = facing & 1;
     }
 }
@@ -788,7 +788,7 @@ void x03_LinkObjOnContactFacing(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
             if (!(obj->active & 2)) {
 #else
-            if (!D_1F8001A4 && !(obj->active & 2)) {
+            if (!sp_ContactBlocked && !(obj->active & 2)) {
 #endif
                 s32 otherX, x;
                 obj->active = 2;
@@ -846,7 +846,7 @@ void x03_SelectHitStateFacingSecond(Obj *obj, Obj *other) {
                 other->dirFlags = 1 - (facing & 1);
             }
         }
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
@@ -883,7 +883,7 @@ void x03_SkipSubtype4MarkObj(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
             if (!(obj->active & 2)) {
 #else
-            if (!D_1F8001A4 && !(obj->active & 2)) {
+            if (!sp_ContactBlocked && !(obj->active & 2)) {
 #endif
                 s32 otherX, x;
                 obj->active = 2;
@@ -978,7 +978,7 @@ void x03_StartHitReactNeitherObj(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
     if (!(obj->active & 2) && (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other)) {
 #else
-    if (!(obj->active & 2) && !D_1F8001A4 && (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other)) {
+    if (!(obj->active & 2) && !sp_ContactBlocked && (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other)) {
 #endif
         s32 other_x;
         s32 x;
@@ -1003,7 +1003,7 @@ void x03_SetTimedReactMotionContact(Obj *obj, Obj *other) {
         s16 velocity;
 #else
     if (obj->active != 2 && obj->contactState == 0 &&
-        (s16)Coll_ClassifyBox(obj, other) == 3 && D_1F8001A4 == 0) {
+        (s16)Coll_ClassifyBox(obj, other) == 3 && sp_ContactBlocked == 0) {
         s16 velocity;
 
         Pad_StartVibration(0, 0, 255, 4);
@@ -1021,7 +1021,7 @@ void x03_SetTimedReactMotionContact(Obj *obj, Obj *other) {
             velocity = -0x980;
         }
         obj->velY2 = velocity;
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
@@ -1040,15 +1040,15 @@ void x03_RecordContactSetUpLinked(Obj *obj, Obj *other) {
         u16 facing;
 
         obj->contactState = 4;
-        offset = D_1F8003BC;
+        offset = sp_ContactOffset;
         /* This contact state uses the field as a signed sentinel. */
         *(s16 *)&obj->unkBA = -3;
         obj->velY2 = 0;
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
         obj->unkB8 = offset;
         other->onFlaggedCell = 2;
         facing = obj->dirFlags;
-        D_1F8003C0 = other;
+        sp_ContactObj = other;
         other->dirFlags = facing & 1;
     }
 }
@@ -1071,7 +1071,7 @@ void x03_RunHitReactSetSecond(Obj *obj, Obj *other) {
             facing = obj->dirFlags & 1;
         }
         other->dirFlags = facing;
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
@@ -1146,7 +1146,7 @@ void x03_ChooseHitReactVariantRev(Obj *obj, Obj *other) {
             other->substate2 = 0;
         }
     }
-    D_1F80019E = 0;
+    sp_ScanCount = 0;
 }
 
 /* Link the second object only for contact result 2 and a nonzero variant. */
@@ -1180,7 +1180,7 @@ contact:
 #ifdef VERSION_JP
             if (!(obj->active & 2)) {
 #else
-            if (!D_1F8001A4 && !(obj->active & 2)) {
+            if (!sp_ContactBlocked && !(obj->active & 2)) {
 #endif
                 s32 otherX, x;
                 obj->active = 2;
@@ -1234,21 +1234,21 @@ void x03_SelectObjPairHandlerType(Obj *obj, Obj *other) {
 /* Clear the scratch counter on a successful check when the second object has no child. */
 void x03_ClearScratchCounterOnSuccessful(Obj *obj, Obj *other) {
     if (other->child == 0 && (s16)Contact_SeparateMinAxisStateful(obj, other)) {
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
 /* Clear the scratch counter on a successful object-pair check. */
 void x03_ContactStatefulClearScratch(Obj *obj, Obj *other) {
     if ((s16)Contact_SeparateMinAxisStateful(obj, other)) {
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
 /* Clear the scratch counter on a successful object-pair check. */
 void x03_ContactStatefulClearScratch2(Obj *obj, Obj *other) {
     if ((s16)Contact_SeparateMinAxisStateful(obj, other)) {
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
@@ -1400,20 +1400,20 @@ s32 x03_LimitGroundTiltEightUnits(Obj *obj) {
     }
     if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
         obj->hitFlag = 0;
-        angle = D_1F80027E;
+        angle = sp_GroundSlope;
         if (angle < 0) {
             angle = -angle;
         }
         if (angle > 8) {
             angle = 8;
         }
-        if (D_1F80027E < 0) {
+        if (sp_GroundSlope < 0) {
             angle = -angle;
         }
         obj->rot = -angle & 255;
         obj->moveSpeed = angle;
         obj->unkB6 = (u8)((u16)-angle << 2);
-        state->contact = D_1F800284;
+        state->contact = sp_GroundSurface;
         obj->groundState = 0;
         surface = (sp_GroundAttr >> 5) & 15;
         if (surface >= 14) {
@@ -2340,8 +2340,8 @@ void x03_AltTimedStepsForwardBack(Obj *obj) {
         if (--obj->timer == -1) {
             s32 inRange;
 
-            if ((u16)(obj->xRef2->h.i - D_1F800172 + 45) > 90 ||
-                (u16)(obj->y.h.i - D_1F80016E + 70) > 140 ||
+            if ((u16)(obj->xRef2->h.i - sp_CameraZ + 45) > 90 ||
+                (u16)(obj->y.h.i - sp_CameraY + 70) > 140 ||
                 (u16)(obj->xRef->h.i - sp_CameraX + 128) > 256) {
                 inRange = 0;
             } else {
@@ -2402,8 +2402,8 @@ void x03_AltTimedStepsForwardBack(Obj *obj) {
         if (--obj->timer == -1) {
             s32 inRange;
 
-            if ((u16)(obj->xRef2->h.i - D_1F800172 + 45) > 90 ||
-                (u16)(obj->y.h.i - D_1F80016E + 70) > 140 ||
+            if ((u16)(obj->xRef2->h.i - sp_CameraZ + 45) > 90 ||
+                (u16)(obj->y.h.i - sp_CameraY + 70) > 140 ||
                 (u16)(obj->xRef->h.i - sp_CameraX + 128) > 256) {
                 inRange = 0;
             } else {
@@ -2478,8 +2478,8 @@ void x03_AltTimedStepsForwardBack(Obj *obj) {
         {
             s32 inRange;
 
-            if ((u16)(obj->xRef2->h.i - D_1F800172 + 45) > 90 ||
-                (u16)(obj->y.h.i - D_1F80016E + 70) > 140 ||
+            if ((u16)(obj->xRef2->h.i - sp_CameraZ + 45) > 90 ||
+                (u16)(obj->y.h.i - sp_CameraY + 70) > 140 ||
                 (u16)(obj->xRef->h.i - sp_CameraX + 128) > 256) {
                 inRange = 0;
             } else {
@@ -2941,20 +2941,20 @@ void x03_DropGroundRunTimedImpact(Obj *obj) {
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 8, obj->y.h.i + 8, 0);
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i - 8, obj->y.h.i + 8, 1);
         if (x03_LimitGroundTiltEightUnits(obj)) {
-            angle = D_1F80027E;
+            angle = sp_GroundSlope;
             if (angle < 0) {
                 angle = -angle;
             }
             if (angle > 8) {
                 angle = 8;
             }
-            if (D_1F80027E < 0) {
+            if (sp_GroundSlope < 0) {
                 angle = -angle;
             }
             obj->rot = -angle & 255;
             obj->moveSpeed = angle;
             obj->unkB6 = (u8)((u16)-angle << 2);
-            ((State *)obj)->contact = D_1F800284;
+            ((State *)obj)->contact = sp_GroundSurface;
             obj->groundState = 0;
             surface = (sp_GroundAttr >> 5) & 15;
             if (surface >= 14) {
@@ -3361,7 +3361,7 @@ void x03_TrackGroundContactCamProximity(Obj *obj) {
     case 2:
         x03_AdvanceAnimReportRepeatFlagged(obj);
         dx = obj->xRef->h.i - sp_CameraX + 160;
-        dz = obj->xRef2->h.i - D_1F800172 + 45;
+        dz = obj->xRef2->h.i - sp_CameraZ + 45;
         if (dx > 320) {
             obj->timer = 0;
         } else if (obj->timer++ >= 60 && dz < 90) {
@@ -3564,7 +3564,7 @@ void x03_WaitGroundContactSustainedCam(Obj *obj) {
     case 2:
         x03_AdvanceAnimReportRepeatFlagged(obj);
         dx = obj->xRef->h.i - sp_CameraX + 96;
-        dz = obj->xRef2->h.i - D_1F800172;
+        dz = obj->xRef2->h.i - sp_CameraZ;
         if (dz < -45 || dz > 45 || dx > 192) {
             obj->timer = 0;
         } else if (obj->timer++ >= 70) {
@@ -3641,8 +3641,8 @@ void x03_TrackBouncingObjTriggerEvent(Obj *obj) {
             x = obj->xRef;
             y = obj->y.w;
         } while (0);
-        D_1F80018C = x->w;
-        D_1F800190 = y;
+        sp_CamTargetX = x->w;
+        sp_CamTargetY = y;
         break;
     case 3:
         if ((obj->velY += 32) > 1280) {
@@ -3682,8 +3682,8 @@ void x03_TrackBouncingObjTriggerEvent(Obj *obj) {
                 obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
             }
         }
-        D_1F80018C = obj->xRef->w;
-        D_1F800190 = obj->y.w;
+        sp_CamTargetX = obj->xRef->w;
+        sp_CamTargetY = obj->y.w;
         break;
     case 4:
         if (--obj->timer == -1) {
@@ -3705,8 +3705,8 @@ void x03_TrackBouncingObjTriggerEvent(Obj *obj) {
                 obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
             }
         }
-        D_1F80018C = obj->xRef->w;
-        D_1F800190 = obj->y.w;
+        sp_CamTargetX = obj->xRef->w;
+        sp_CamTargetY = obj->y.w;
         break;
     case 5:
         if ((obj->velY += 64) > 1280) {
@@ -3746,8 +3746,8 @@ void x03_TrackBouncingObjTriggerEvent(Obj *obj) {
                 }
             }
         }
-        D_1F80018C = obj->xRef->w;
-        D_1F800190 = obj->y.w;
+        sp_CamTargetX = obj->xRef->w;
+        sp_CamTargetY = obj->y.w;
         break;
     case 6:
         if (--obj->timer == -1) {
@@ -3769,8 +3769,8 @@ void x03_TrackBouncingObjTriggerEvent(Obj *obj) {
                 obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
             }
         }
-        D_1F80018C = obj->xRef->w;
-        D_1F800190 = obj->y.w;
+        sp_CamTargetX = obj->xRef->w;
+        sp_CamTargetY = obj->y.w;
         break;
     case 7:
         if ((obj->velY += 64) > 1280) {
@@ -3834,8 +3834,8 @@ void x03_TrackBouncingObjTriggerEvent(Obj *obj) {
                 }
             }
         }
-        D_1F80018C = obj->xRef->w;
-        D_1F800190 = obj->y.w;
+        sp_CamTargetX = obj->xRef->w;
+        sp_CamTargetY = obj->y.w;
         break;
     case 8:
         x03_AdvanceAnimReportRepeatFlagged(obj);
@@ -3898,7 +3898,7 @@ void x03_InitObjDispatchMoveHit(Obj *obj) {
             } else {
                 obj->unkB8 = 16;
             }
-            obj->model = D_1F8002D0;
+            obj->model = sp_CommonSpriteModel;
             obj->tpage = 1;
             obj->drawMode = 2;
             obj->renderFlags = 0;
@@ -3974,9 +3974,9 @@ void x03_InitObjDispatchMoveHit(Obj *obj) {
                 break;
             }
 #ifdef VERSION_EU
-            if (!((D_1F8001F8 + D_1F800198) & 15) && D_800A38EA + 160 < obj->y.h.i) {
+            if (!((sp_FrameCount + sp_LoopIdx) & 15) && D_800A38EA + 160 < obj->y.h.i) {
 #else
-            if (!((D_1F8001F8 + D_1F800198) & 15) && D_800A38EA + 152 < obj->y.h.i) {
+            if (!((sp_FrameCount + sp_LoopIdx) & 15) && D_800A38EA + 152 < obj->y.h.i) {
 #endif
                 obj->state = 3;
             }
@@ -4014,9 +4014,9 @@ void x03_InitObjDispatchMoveHit(Obj *obj) {
                 obj->substate2 = 0;
             }
 #ifdef VERSION_EU
-            if (!((D_1F8001F8 + D_1F800198) & 15) && D_800A38EA + 160 < obj->y.h.i) {
+            if (!((sp_FrameCount + sp_LoopIdx) & 15) && D_800A38EA + 160 < obj->y.h.i) {
 #else
-            if (!((D_1F8001F8 + D_1F800198) & 15) && D_800A38EA + 152 < obj->y.h.i) {
+            if (!((sp_FrameCount + sp_LoopIdx) & 15) && D_800A38EA + 152 < obj->y.h.i) {
 #endif
                 obj->state = 3;
             }
@@ -4065,7 +4065,7 @@ void x03_PlayTriggerAnimUseSubtypes(Obj *obj) {
         obj->tpage = 8;
         obj->renderFlags = 0;
         obj->hitFlag = 0;
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->anim = 0;
         break;
     case 1:
@@ -4127,7 +4127,7 @@ void x03_SetSpritesBoundsTexUpdate(Obj *obj) {
         sprite->boxW = 16;
         sprite->boxHalfH = 8;
         sprite->boxH = 16;
-        *(u32 *)((u8 *)obj + 0x3C) = D_1F8002D4[0];
+        *(u32 *)((u8 *)obj + 0x3C) = sp_StageSpriteModels[0];
         Anim_ReloadCountdown(obj);
         break;
     }
@@ -4248,7 +4248,7 @@ void x03_RockInPlacePlayerEnters(Obj *obj) {
         obj->boxH = 16;
         obj->dirFlags = 1;
         init->anim = D_80138248;
-        texture = D_1F8002D4[0];
+        texture = sp_StageSpriteModels[0];
         obj->brightness = 0;
         obj->scriptControl = 0;
         obj->hitFlag = 0;
@@ -4266,8 +4266,8 @@ void x03_RockInPlacePlayerEnters(Obj *obj) {
             case 0: {
                 s32 inRange;
 
-                if ((u16)(obj->xRef2->h.i - D_1F800172 + 45) > 90 ||
-                    (s16)(D_1F80016E - obj->y.h.i) < -176) {
+                if ((u16)(obj->xRef2->h.i - sp_CameraZ + 45) > 90 ||
+                    (s16)(sp_CameraY - obj->y.h.i) < -176) {
                     inRange = 0;
                 } else {
                     inRange = (u16)(obj->xRef->h.i - sp_CameraX + 16) <= 32;
@@ -4351,7 +4351,7 @@ void x03_InitSpriteAdjustTiltDrops(Obj *obj) {
                 if (*(s16 *)((u8 *)obj + 0xAC) >= 12) {
                     obj->rot = 0;
                 } else {
-                    angle = (u16)D_1F80027E * 4 + obj->rot;
+                    angle = (u16)sp_GroundSlope * 4 + obj->rot;
                     if (angle) {
                         obj->rot += angle < 128 ? -1 : 1;
                         obj->rot = (u8)obj->rot;
@@ -4406,7 +4406,7 @@ void x03_StartDelayEntryShortAnim(Obj *obj) {
                 if (*(s16 *)((u8 *)obj + 0xAC) >= 12) {
                     obj->rot = 0;
                 } else {
-                    angle = (u16)D_1F80027E * 4 + obj->rot;
+                    angle = (u16)sp_GroundSlope * 4 + obj->rot;
                     if (angle) {
                         obj->rot += angle < 128 ? -1 : 1;
                         obj->rot = (u8)obj->rot;
@@ -4419,8 +4419,8 @@ void x03_StartDelayEntryShortAnim(Obj *obj) {
                 obj->substate2 = 2;
                 obj->substate3 = 0;
             }
-        } else if (!*variant || (u16)(obj->xRef->h.i - D_1F800176 + 112) >= 544 ||
-                   (u16)(D_1F800186 - obj->y.h.i + 112) >= 448) {
+        } else if (!*variant || (u16)(obj->xRef->h.i - sp_ViewLeft + 112) >= 544 ||
+                   (u16)(sp_ViewBottom - obj->y.h.i + 112) >= 448) {
             obj->substate2 = 0;
             obj->substate3 = 0;
         }
@@ -4454,7 +4454,7 @@ void x03_StartDelayEntryShortAnim(Obj *obj) {
                 if (*(s16 *)((u8 *)obj + 0xAC) >= 12) {
                     obj->rot = 0;
                 } else {
-                    angle = (u16)D_1F80027E * 4 + obj->rot;
+                    angle = (u16)sp_GroundSlope * 4 + obj->rot;
                     if (angle) {
                         obj->rot += angle < 128 ? -1 : 1;
                         obj->rot = (u8)obj->rot;

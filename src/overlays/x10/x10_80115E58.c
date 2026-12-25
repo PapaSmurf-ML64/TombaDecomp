@@ -32,7 +32,7 @@ void x10_AppendVisModelPartsCycle(X10PartList *list, X10PartFile *file) {
     case 4:
 #ifdef VERSION_JP
         if (!D_800A38DC) {
-            start = (D_1F800176 + 80) / 80;
+            start = (sp_ViewLeft + 80) / 80;
             end = start + 10;
             lo = start + 44;
             hi = start + 54;
@@ -49,7 +49,7 @@ void x10_AppendVisModelPartsCycle(X10PartList *list, X10PartFile *file) {
                 hi = count - 1;
             }
         } else {
-            start = (D_1F800176 + Math_CameraAngleBias() + 80) / 80;
+            start = (sp_ViewLeft + Math_CameraAngleBias() + 80) / 80;
             end = start + 12;
             lo = start + 44;
             hi = start + 54;
@@ -68,7 +68,7 @@ void x10_AppendVisModelPartsCycle(X10PartList *list, X10PartFile *file) {
         }
 #else
         if (!D_800A38DC) {
-            start = (D_1F800176 + 160) / 80;
+            start = (sp_ViewLeft + 160) / 80;
             end = start + 5;
             lo = start + 48;
             hi = lo + 7;
@@ -85,7 +85,7 @@ void x10_AppendVisModelPartsCycle(X10PartList *list, X10PartFile *file) {
                 hi = count - 1;
             }
         } else {
-            start = (D_1F800176 + Math_CameraAngleBias() + 160) / 80;
+            start = (sp_ViewLeft + Math_CameraAngleBias() + 160) / 80;
             end = start + 7;
             lo = start + 48;
             hi = lo + 9;
@@ -129,7 +129,7 @@ void x10_AppendVisModelPartsCycle(X10PartList *list, X10PartFile *file) {
             list->part[list->count] = (u8 *)file + offsets[i];
             list->count++;
         }
-        if (!(D_1F8001F8 & 7)) {
+        if (!(sp_FrameCount & 7)) {
             list->frame = (list->frame + 1) & 3;
             rect[0] = 304;
             rect[1] = 511;
@@ -142,14 +142,14 @@ void x10_AppendVisModelPartsCycle(X10PartList *list, X10PartFile *file) {
     case 2:
     case 6:
         if (!D_800A38DC) {
-            start = (D_1F800176 - 260) / 80;
+            start = (sp_ViewLeft - 260) / 80;
 #ifdef VERSION_JP
             end = start + 10;
 #else
             end = start + 9;
 #endif
         } else {
-            start = (D_1F800176 + Math_CameraAngleBias() - 260) / 80;
+            start = (sp_ViewLeft + Math_CameraAngleBias() - 260) / 80;
 #ifdef VERSION_JP
             end = start + 12;
 #else
@@ -171,10 +171,10 @@ void x10_AppendVisModelPartsCycle(X10PartList *list, X10PartFile *file) {
     case 3:
     case 7:
         if (!D_800A38DC) {
-            start = (D_1F800176 + 80) / 80;
+            start = (sp_ViewLeft + 80) / 80;
             end = start + 10;
         } else {
-            start = (D_1F800176 + Math_CameraAngleBias() + 80) / 80;
+            start = (sp_ViewLeft + Math_CameraAngleBias() + 80) / 80;
             end = start + 12;
         }
         if (start < 0) {
@@ -190,8 +190,8 @@ void x10_AppendVisModelPartsCycle(X10PartList *list, X10PartFile *file) {
         break;
 #else
     case 3:
-        if (D_1F800176 < 500) {
-            start = (D_1F800176 - 37) / 160;
+        if (sp_ViewLeft < 500) {
+            start = (sp_ViewLeft - 37) / 160;
             end = start + 6;
             if (start < 0) {
                 start = 0;
@@ -199,7 +199,7 @@ void x10_AppendVisModelPartsCycle(X10PartList *list, X10PartFile *file) {
             if (end > 14) {
                 end = 14;
             }
-            lo = ((s16)D_1F800186 + 975) / 160;
+            lo = ((s16)sp_ViewBottom + 975) / 160;
             hi = lo + 5;
             if (lo < 0) {
                 lo = 0;
@@ -208,7 +208,7 @@ void x10_AppendVisModelPartsCycle(X10PartList *list, X10PartFile *file) {
                 hi = 9;
             }
         } else {
-            start = (D_1F800176 + 23) / 160;
+            start = (sp_ViewLeft + 23) / 160;
             end = start + 5;
             if (start < 0) {
                 start = 0;
@@ -216,7 +216,7 @@ void x10_AppendVisModelPartsCycle(X10PartList *list, X10PartFile *file) {
             if (end > 14) {
                 end = 14;
             }
-            lo = ((s16)D_1F800186 + 1055) / 160;
+            lo = ((s16)sp_ViewBottom + 1055) / 160;
             hi = lo + 4;
             if (lo < 0) {
                 lo = 0;
@@ -238,8 +238,8 @@ void x10_AppendVisModelPartsCycle(X10PartList *list, X10PartFile *file) {
         }
         break;
     case 7:
-        if (D_1F800176 < 820) {
-            start = (D_1F800176 - 37) / 160;
+        if (sp_ViewLeft < 820) {
+            start = (sp_ViewLeft - 37) / 160;
             end = start + 6;
             if (start < 0) {
                 start = 0;
@@ -248,7 +248,7 @@ void x10_AppendVisModelPartsCycle(X10PartList *list, X10PartFile *file) {
                 end = 14;
             }
             if (!D_800A38D8) {
-                lo = ((s16)D_1F800186 + 975) / 160;
+                lo = ((s16)sp_ViewBottom + 975) / 160;
                 hi = lo + 5;
                 if (lo < 0) {
                     lo = 0;
@@ -257,7 +257,7 @@ void x10_AppendVisModelPartsCycle(X10PartList *list, X10PartFile *file) {
                     hi = 9;
                 }
             } else {
-                lo = ((s16)D_1F800186 + 895) / 160;
+                lo = ((s16)sp_ViewBottom + 895) / 160;
                 hi = lo + 6;
                 if (lo < 0) {
                     lo = 0;
@@ -267,7 +267,7 @@ void x10_AppendVisModelPartsCycle(X10PartList *list, X10PartFile *file) {
                 }
             }
         } else {
-            start = (D_1F800176 + 103) / 160;
+            start = (sp_ViewLeft + 103) / 160;
             end = start + 5;
             if (start < 0) {
                 start = 0;
@@ -275,7 +275,7 @@ void x10_AppendVisModelPartsCycle(X10PartList *list, X10PartFile *file) {
             if (end > 14) {
                 end = 14;
             }
-            lo = ((s16)D_1F800186 + 1055) / 160;
+            lo = ((s16)sp_ViewBottom + 1055) / 160;
             hi = lo + 4;
             if (lo < 0) {
                 lo = 0;
@@ -341,7 +341,7 @@ void x10_SelectSubtypesFinishTexAnim(Obj *obj) {
         }
         switch (obj->subtype) {
         case 0:
-            if (D_1F800176 <= 2760) {
+            if (sp_ViewLeft <= 2760) {
                 break;
             }
             /* fall through */
@@ -354,7 +354,7 @@ void x10_SelectSubtypesFinishTexAnim(Obj *obj) {
         case 4:
             break;
         case 1:
-            if (!(D_1F8001F8 & 0x1F)) {
+            if (!(sp_FrameCount & 0x1F)) {
                 Sound_PlayGetChannel(0xAF);
             }
             x10_AltVCoordsFourPolygon(obj);
@@ -794,7 +794,7 @@ void x10_InitSpriteLayerUpdateRelease(Obj *obj) {
         obj->state = state + 1;
         obj->tpage = 12;
         obj->renderFlags = 0x80;
-        model = D_1F8002D4[0];
+        model = sp_StageSpriteModels[0];
         animation = D_80130FE4[0];
         obj->model = model;
         obj->anim = animation;
@@ -852,15 +852,15 @@ void x10_ChooseSpritePalOscSubtype(Obj *obj) {
             obj->timer2 = 0;
             break;
         }
-        obj->model = D_1F8002DC[0];
+        obj->model = sp_ExtraSpriteModels[0];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
         if (obj->subtype == 2) {
             offset = Math_SinTableScale(obj->timer2, 2);
-            obj->x.h.i = offset + (obj->originX - D_1F800176);
+            obj->x.h.i = offset + (obj->originX - sp_ViewLeft);
             obj->timer2 = (obj->timer2 + obj->timer) & 0xFF;
-            obj->y.h.i = obj->originY - D_1F800186;
+            obj->y.h.i = obj->originY - sp_ViewBottom;
             if (offset < 0) {
                 obj->dirFlags = 0;
             } else {
@@ -869,9 +869,9 @@ void x10_ChooseSpritePalOscSubtype(Obj *obj) {
         } else {
             /* Finish X before loading the vertical camera offset. */
             do {
-                obj->x.h.i = obj->originX - D_1F800176;
+                obj->x.h.i = obj->originX - sp_ViewLeft;
             } while (0);
-            obj->y.h.i = obj->originY - D_1F800186;
+            obj->y.h.i = obj->originY - sp_ViewBottom;
         }
         obj->inView = 1;
         ObjList3_Push(obj);
@@ -893,7 +893,7 @@ void x10_RotObjNearCamPos(Obj *obj) {
     switch (state) {
     case 0:
         if ((u16)(obj->xRef->h.i - sp_CameraX + 32) <= 64 &&
-            (u16)(obj->y.h.i - D_1F80016E + 48) <= 96 && D_800A543A != 1) {
+            (u16)(obj->y.h.i - sp_CameraY + 48) <= 96 && D_800A543A != 1) {
             if (D_800A543A == 2) {
                 obj->substate2 = state + 1;
                 obj->velY2 = 0;

@@ -116,16 +116,16 @@ void x00_PosSpriteRelCamCycle(Obj *obj) {
             obj->tpage = 7;
             break;
         }
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
         obj->inView = 1;
         /* Finish the X update before loading the Y offset. */
         do {
-            obj->x.h.i = obj->originX - D_1F800176;
+            obj->x.h.i = obj->originX - sp_ViewLeft;
         } while (0);
-        obj->y.h.i = obj->originY - D_1F800186;
+        obj->y.h.i = obj->originY - sp_ViewBottom;
         ObjList3_Push(obj);
         switch (obj->subtype) {
         case 1:
@@ -169,7 +169,7 @@ void x00_AnimLargeSpriteTimerExpires(Obj *obj) {
         obj->dirFlags = 1;
         obj->renderFlags = 0;
         obj->tpage = 12;
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->depth = 0;
         obj->anim = D_8013A464;
         Anim_ReloadCountdown(obj);
@@ -256,7 +256,7 @@ void x00_DecodeSubtypePalScaleAngle(Obj *obj) {
             obj->renderFlags = 1;
             obj->clut = GetClut(D_801379D4[obj->subtype], D_801379DC[obj->subtype] + obj->variant);
         }
-        obj->model = D_1F8002D4[4];
+        obj->model = sp_StageSpriteModels[4];
         obj->anim = *D_801379C4[obj->subtype];
         /* Volatile stores keep the scale adjustment in each branch. */
         scale = *(u8 *)&obj->boxHalfW >> 4;
@@ -329,9 +329,9 @@ void x00_DispIdxMsgOnSide(Obj *obj) {
     switch (obj->substate) {
     case 0:
         obj->substate++;
-        if (sp_CameraX > D_1F800176 + 160) obj->x.h.i = 80;
+        if (sp_CameraX > sp_ViewLeft + 160) obj->x.h.i = 80;
         else obj->x.h.i = 240;
-        if (D_1F80016E > D_1F80017A[0] - 120) obj->y.h.i = 120;
+        if (sp_CameraY > D_1F80017A[0] - 120) obj->y.h.i = 120;
         else obj->y.h.i = 216;
         obj->parent = Text_CreateAtPos(9, D_801379EC[D_8009E744], obj->x.h.i, obj->y.h.i);
         break;
@@ -352,9 +352,9 @@ void x00_UseMsgZeroFirstEvent(Obj *obj) {
         switch (obj->substate) {
         case 0:
             obj->substate++;
-            if (sp_CameraX > D_1F800176 + 160) obj->x.h.i = 80;
+            if (sp_CameraX > sp_ViewLeft + 160) obj->x.h.i = 80;
             else obj->x.h.i = 240;
-            if (D_1F80016E > D_1F80017A[0] - 120) obj->y.h.i = 120;
+            if (sp_CameraY > D_1F80017A[0] - 120) obj->y.h.i = 120;
             else obj->y.h.i = 216;
             obj->parent = Text_CreateAtPos(9, 0, obj->x.h.i, obj->y.h.i);
             break;
@@ -388,7 +388,7 @@ void x00_InitSpriteEventFlagPermits(Obj *obj) {
 
             obj->state = state + 1;
             obj->tpage = 8;
-            model = D_1F8002D4[0];
+            model = sp_StageSpriteModels[0];
             variant = obj->variant;
             obj->renderFlags = 0;
             obj->model = model;
@@ -1672,17 +1672,17 @@ void x00_TurnTriggerRegionResetEvent(Obj *obj) {
     case 0:
 #ifdef VERSION_JP
         if ((u16)(obj->xRef->h.i - sp_CameraX + 32) < 65 &&
-            (u16)(obj->y.h.i - D_1F80016E + 48) <= 96 &&
+            (u16)(obj->y.h.i - sp_CameraY + 48) <= 96 &&
             D_800A543A != 1) {
 #else
         if ((u32)((u16)sp_CameraX - 1024) < 24 &&
-            (u16)(obj->y.h.i - D_1F80016E + 48) <= 96 &&
+            (u16)(obj->y.h.i - sp_CameraY + 48) <= 96 &&
             D_800A543A != 1) {
 #endif
             if (D_800A543A == 2) {
                 obj->rotY = 0;
                 obj->substate2++;
-            } else if (!D_8009BCA2 && D_8009C618 < 3 && D_1F800172 > 0) {
+            } else if (!D_8009BCA2 && D_8009C618 < 3 && sp_CameraZ > 0) {
                 obj->substate2 = 3;
                 obj->rotY = 0xA00;
             }
@@ -1724,7 +1724,7 @@ void x00_RotSubtypeTriggerSeqVis(Obj *obj) {
         case 0:
             switch (obj->substate2) {
             case 0:
-                if (D_1F80016E >= -120 && (u16)(obj->xRef->h.i - sp_CameraX + 64) < 128) {
+                if (sp_CameraY >= -120 && (u16)(obj->xRef->h.i - sp_CameraX + 64) < 128) {
                     obj->substate2++;
                 }
                 break;
@@ -1764,7 +1764,7 @@ void x00_RotSubtypeTriggerSeqVis(Obj *obj) {
                 switch (obj->substate2) {
                 case 0:
                     if ((u16)(obj->xRef->h.i - sp_CameraX + 32) <= 64 &&
-                        (u16)(obj->y.h.i - D_1F80016E + 48) <= 96) {
+                        (u16)(obj->y.h.i - sp_CameraY + 48) <= 96) {
                         obj->substate2++;
                     }
                     break;
@@ -2283,7 +2283,7 @@ void x00_LowerSprite240UpdatesRestore(Obj *obj) {
         obj->drawMode = 0;
         obj->depth = D_800A53A7 + 1;
         obj->anim = D_8013A5EC[6];
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->tpage = 9;
         obj->renderFlags = 0;
         obj->timer = 10;

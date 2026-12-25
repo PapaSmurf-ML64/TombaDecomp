@@ -13,7 +13,7 @@ void x04_HideCollectedObjsCycleLast(Obj *obj) {
     case 0:
         obj->state++;
         obj->tpage = 8;
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         if (obj->subtype == 22) {
             obj->renderFlags = 1;
             obj->clut = 0x7812;
@@ -197,7 +197,7 @@ void x04_HideCollectedObjsCycleLast(Obj *obj) {
             case 2:
                 break;
             }
-            obj->y.h.i = obj->originY + (D_1F8001F8 & 1);
+            obj->y.h.i = obj->originY + (sp_FrameCount & 1);
             x = Rand() & 3;
             obj->xRef->h.i = (s16)(obj->originX - 2) + x;
             break;
@@ -229,7 +229,7 @@ void x04_ApproachCamCoordsTrackOn(Obj *obj) {
         from.x = obj->xRef->h.i;
         from.y = obj->y.h.i;
         to.x = sp_CameraX;
-        to.y = D_1F80016E;
+        to.y = sp_CameraY;
         obj->rotY = Math_AngleBetween(from, to);
         if ((u32)(obj->rotY - 4) < 188) {
             obj->dirFlags = 1;
@@ -243,7 +243,7 @@ void x04_ApproachCamCoordsTrackOn(Obj *obj) {
         Anim_Tick(obj);
         obj->xRef->w += D_8007DB88[(u8)obj->rotY] * obj->velX >> 4;
         obj->y.w += g_SinTable[(u8)obj->rotY] * obj->velX >> 4;
-        if ((u16)(obj->y.h.i - D_1F80016E + 32) > 64) {
+        if ((u16)(obj->y.h.i - sp_CameraY + 32) > 64) {
             close = 0;
         } else {
             close = (u16)(obj->xRef->h.i - sp_CameraX + 16) <= 32;
@@ -261,7 +261,7 @@ void x04_ApproachCamCoordsTrackOn(Obj *obj) {
            of the fixed-point value before testing camera y again. */
         *(s16 *)((u8 *)obj->xRef + 2) = sp_CameraX;
         *(s16 *)((u8 *)obj + 0x16) = ((Fix32 *)&D_1F80016C)->h.i;
-        if (D_1F80016E < -130) {
+        if (sp_CameraY < -130) {
             obj->substate = 2;
             obj->substate2 = 0;
         }
@@ -321,7 +321,7 @@ void x04_SaveStartingPosBobDispatch(Obj *obj) {
         obj->dirFlags = 1;
         obj->tpage = 9;
         obj->anim = D_80134090;
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->originX = obj->xRef->h.i;
         obj->originY = obj->y.h.i;
         obj->originZ = obj->xRef2->h.i;
@@ -874,7 +874,7 @@ void x04_InitObjProgFlagSet(Obj *obj) {
         obj->boxHalfH = D_8013041C[obj->subtype].box[2];
         obj->boxH = D_8013041C[obj->subtype].box[3];
         obj->tpage = D_8013041C[obj->subtype].unk1E;
-        obj->model = D_1F8002C8[D_8013041C[obj->subtype].idx];
+        obj->model = sp_TexSlots[D_8013041C[obj->subtype].idx];
         obj->anim = D_8013041C[obj->subtype].anims[0];
         Anim_ReloadCountdown(obj);
         obj->renderFlags = 1;
@@ -1012,7 +1012,7 @@ void x04_CountFirstContactRunEvent(Obj *obj) {
         g_GameState.unk6 = 0;
         g_Player.moveSpeed = 0;
         obj->dirFlags = *(u16 *)obj->padBC;
-        D_1F8001C6 = 0;
+        sp_FadeLevel = 0;
         g_Player.state = 1;
         g_Player.substate = 0;
         g_Player.substate2 = 0;
@@ -1045,7 +1045,7 @@ void x04_SetUpObjsModelAnim(Obj *obj) {
     obj->boxHalfH = D_80130428[obj->subtype].box[2];
     obj->boxH = D_80130428[obj->subtype].box[3];
     obj->tpage = D_80130428[obj->subtype].unk1E;
-    obj->model = D_1F8002C8[D_80130428[obj->subtype].idx];
+    obj->model = sp_TexSlots[D_80130428[obj->subtype].idx];
     obj->anim = D_80130428[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->rot = 0;

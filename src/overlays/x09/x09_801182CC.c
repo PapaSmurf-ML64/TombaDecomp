@@ -316,7 +316,7 @@ void x09_DecodeScaleRotTwoNibbles(Obj *obj) {
         obj->renderFlags = 1;
         obj->clut = ((D_80129EFC[obj->subtype] + obj->variant) << 6) |
                     ((D_80129EF4[obj->subtype] >> 4) & 0x3F);
-        obj->model = D_1F8002C8[3];
+        obj->model = sp_TexSlots[3];
         obj->anim = D_80129EE8[obj->subtype][0];
         scale = *(u8 *)&obj->boxHalfW >> 4;
         if (scale < 12) {

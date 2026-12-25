@@ -58,7 +58,7 @@ void x14_DispatchEffectVariantEmitPaired(Obj *obj) {
                 obj->timer = 0;
                 break;
             case 1:
-                if (!(D_1F8001F8 & 3)) {
+                if (!(sp_FrameCount & 3)) {
                     child = Actor_AllocEffect();
                     if (child != NULL) {
                         child->active = 1;
@@ -119,21 +119,21 @@ void x14_XformSubmitSemiTransparentGouraud(Obj *obj) {
     X14PolyG3 *poly;
     void *mode;
 
-    rotMat = &D_1F800020;
+    rotMat = &sp_WorkMatrix2;
     Gte_CopyBaseCameraMatrix(rotMat);
     RotMatrixZ(obj->rot, rotMat);
     RotMatrixX(obj->rotX, rotMat);
     RotMatrixY(obj->rotY, rotMat);
-    pos = &D_1F800068;
+    pos = &sp_GteVecOut;
     pos->x = obj->x.h.i;
-    D_1F800068.y = obj->y.h.i;
-    D_1F800068.z = obj->z.h.i;
-    mat = &D_1F800000;
+    sp_GteVecOut.y = obj->y.h.i;
+    sp_GteVecOut.z = obj->z.h.i;
+    mat = &sp_WorkMatrix;
     MulMatrix0(&sp_ViewCam.mat, rotMat, mat);
     ApplyRotMatrix(pos, mat->t);
     mat->t[0] += sp_ViewCam.mat.t[0];
-    D_1F800000.t[1] += sp_ViewCam.mat.t[1];
-    D_1F800000.t[2] += sp_ViewCam.mat.t[2];
+    sp_WorkMatrix.t[1] += sp_ViewCam.mat.t[1];
+    sp_WorkMatrix.t[2] += sp_ViewCam.mat.t[2];
     SetRotMatrix(mat);
     SetTransMatrix(mat);
 
@@ -219,12 +219,12 @@ void x14_XformSubmitSemiTransparentGouraud(Obj *obj) {
     gte_rtpt();
     gte_stsxy3_m(*(u32 *)&poly->x0, *(u32 *)&poly->x1, *(u32 *)&poly->x2);
     gte_avsz3();
-    gte_stotz(&D_1F800070);
+    gte_stotz(&sp_ProjXY);
 
     if (obj->fixedDepth != 0) {
-        Gfx_AddPrimAtZ(&poly->tag, sp_CurFrameBuffer + 0x10, D_1F800070, obj->depth, 0x06000000);
+        Gfx_AddPrimAtZ(&poly->tag, sp_CurFrameBuffer + 0x10, sp_ProjXY, obj->depth, 0x06000000);
     } else {
-        Gfx_AddPrimAtOffsetZ(&poly->tag, sp_CurFrameBuffer + 0x10, D_1F800070, obj->depth, 0x06000000);
+        Gfx_AddPrimAtOffsetZ(&poly->tag, sp_CurFrameBuffer + 0x10, sp_ProjXY, obj->depth, 0x06000000);
     }
     sp_NextPrim += sizeof(*poly);
     mode = sp_NextPrim;
@@ -236,7 +236,7 @@ void x14_XformSubmitSemiTransparentGouraud(Obj *obj) {
     if (obj->fixedDepth != 0) {
         AddPrim(sp_CurFrameBuffer + (obj->depth * 4 + 0x10), mode);
     } else {
-        AddPrim(sp_CurFrameBuffer + (D_1F800070 * 4 + 0x10) + obj->depth * 4, mode);
+        AddPrim(sp_CurFrameBuffer + (sp_ProjXY * 4 + 0x10) + obj->depth * 4, mode);
     }
     sp_NextPrim += 0xC;
 }
@@ -252,21 +252,21 @@ void x14_XformSubmitSemiTransparentGouraud2(Obj *obj) {
     u8 q;
     void *v3;
 
-    rotMat = &D_1F800020;
+    rotMat = &sp_WorkMatrix2;
     Gte_CopyBaseCameraMatrix(rotMat);
     RotMatrixZ(obj->rot, rotMat);
     RotMatrixX(obj->rotX, rotMat);
     RotMatrixY(obj->rotY, rotMat);
-    pos = &D_1F800068;
+    pos = &sp_GteVecOut;
     pos->x = obj->x.h.i;
-    D_1F800068.y = obj->y.h.i;
-    D_1F800068.z = obj->z.h.i;
-    mat = &D_1F800000;
+    sp_GteVecOut.y = obj->y.h.i;
+    sp_GteVecOut.z = obj->z.h.i;
+    mat = &sp_WorkMatrix;
     MulMatrix0(&sp_ViewCam.mat, rotMat, mat);
     ApplyRotMatrix(pos, mat->t);
     mat->t[0] += sp_ViewCam.mat.t[0];
-    D_1F800000.t[1] += sp_ViewCam.mat.t[1];
-    D_1F800000.t[2] += sp_ViewCam.mat.t[2];
+    sp_WorkMatrix.t[1] += sp_ViewCam.mat.t[1];
+    sp_WorkMatrix.t[2] += sp_ViewCam.mat.t[2];
     SetRotMatrix(mat);
     SetTransMatrix(mat);
 
@@ -300,10 +300,10 @@ void x14_XformSubmitSemiTransparentGouraud2(Obj *obj) {
     gte_ldv0(v3);
     gte_rtps();
     gte_avsz4();
-    gte_stotz(&D_1F800070);
+    gte_stotz(&sp_ProjXY);
     gte_stsxy(&poly->x3);
 
-    Gfx_AddPrimAtOffsetZ(&poly->tag, sp_CurFrameBuffer + 0x10, D_1F800070, obj->depth, 0x08000000);
+    Gfx_AddPrimAtOffsetZ(&poly->tag, sp_CurFrameBuffer + 0x10, sp_ProjXY, obj->depth, 0x08000000);
     sp_NextPrim += sizeof(*poly);
     mode = sp_NextPrim;
 #ifdef VERSION_EU
@@ -311,7 +311,7 @@ void x14_XformSubmitSemiTransparentGouraud2(Obj *obj) {
 #else
     SetDrawMode(mode, 0, 0, (GetGraphType() == 1 || GetGraphType() == 2) ? 0x80 : 0x20, NULL);
 #endif
-    AddPrim(sp_CurFrameBuffer + (D_1F800070 * 4 + 0x10) + obj->depth * 4, mode);
+    AddPrim(sp_CurFrameBuffer + (sp_ProjXY * 4 + 0x10) + obj->depth * 4, mode);
     sp_NextPrim += 0xC;
 }
 #endif
@@ -452,16 +452,16 @@ void x14_SpawnFourLinkedPartsRot(Obj *obj) {
         } else {
             x14_RotHalfTurnParentChanges(obj);
             parent = obj->parent;
-            init = &D_1F800000;
+            init = &sp_WorkMatrix;
             Gte_CopyBaseCameraMatrix(init);
-            matrix = &D_1F800000;
+            matrix = &sp_WorkMatrix;
             RotMatrixX(obj->rotX, matrix);
-            matrix = &D_1F800000;
+            matrix = &sp_WorkMatrix;
             RotMatrixZ(obj->rot, matrix);
             vector.x = obj->originX >> 16;
             vector.y = obj->originY >> 16;
             vector.z = obj->originZ >> 16;
-            matrix = &D_1F800000;
+            matrix = &sp_WorkMatrix;
             MulMatrix0(parent->pad48, matrix, obj->pad48);
             pos = ((GteMatrix *)obj->pad48)->t;
             ApplyRotMatrix(&vector, pos);

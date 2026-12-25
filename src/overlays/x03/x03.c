@@ -97,20 +97,20 @@ void x03_AreaUpdate(Obj *obj) {
 
             switch (*transition) {
             case 0:
-                if (sp_CameraX < 20 && D_1F80016E >= -89) {
+                if (sp_CameraX < 20 && sp_CameraY >= -89) {
                     if (D_8009C258) {
                         Event_TryStart((u8 *)obj, 1, 0);
                     }
-                } else if (sp_CameraX < 167 && D_1F800172 < -90) {
+                } else if (sp_CameraX < 167 && sp_CameraZ < -90) {
                     Event_TryStart((u8 *)obj, 1, 1);
-                } else if (sp_CameraX >= 3009 && D_1F80016E >= -1161) {
+                } else if (sp_CameraX >= 3009 && sp_CameraY >= -1161) {
                     Event_TryStart((u8 *)obj, 1, 2);
                 }
                 if (D_8009C130 == 0xFF && (u32)((u16)sp_CameraX - 1912) < 24 &&
-                    (u16)(D_1F80016E + 1386) < 16) {
+                    (u16)(sp_CameraY + 1386) < 16) {
                     D_800A5438 = 1;
                     D_800A5440 = 10;
-                    if (D_1F800172 > 0) {
+                    if (sp_CameraZ > 0) {
                         Player_ApproachAxisBy3(1924);
                     }
                 }
@@ -143,22 +143,22 @@ void x03_AreaUpdate(Obj *obj) {
                     }
                 }
                 if (D_800A543A == 2 && (u32)((u16)sp_CameraX - 4218) < 64 &&
-                    (u16)(D_1F80016E + 1934) < 32) {
+                    (u16)(sp_CameraY + 1934) < 32) {
                     Player_ApproachAxisBy3(4250);
                 }
                 if (D_8009C12D == 0xFF && (u32)((u16)sp_CameraX - 3186) < 20 &&
-                    (u16)(D_1F80016E + 1598) < 16) {
+                    (u16)(sp_CameraY + 1598) < 16) {
                     D_800A5438 = 1;
                     D_800A5440 = 12;
-                    if (D_1F800172 > 0) {
+                    if (sp_CameraZ > 0) {
                         Player_ApproachAxisBy3(3196);
                     }
                 }
-                if ((u32)((u16)sp_CameraX - 4257) < 16 && (u16)(D_1F80016E + 1460) < 16) {
+                if ((u32)((u16)sp_CameraX - 4257) < 16 && (u16)(sp_CameraY + 1460) < 16) {
                     D_800A5438 = 1;
-                    if (D_1F800172 > 0) {
+                    if (sp_CameraZ > 0) {
                         Player_ApproachAxisBy3(4265);
-                        if (D_1F800172 > 80) {
+                        if (sp_CameraZ > 80) {
                             obj->substate = 6;
                             g_Player.active = 5;
                             g_Player.state = 5;
@@ -179,19 +179,19 @@ void x03_AreaUpdate(Obj *obj) {
                     D_8009BCA7 = 1;
                     break;
                 }
-                if (!D_1F800172 && sp_CameraX < 2965 && D_1F80016E >= -1157) {
+                if (!sp_CameraZ && sp_CameraX < 2965 && sp_CameraY >= -1157) {
                     Event_TryStart((u8 *)obj, 1, 0);
-                } else if (D_1F80016E < -2438) {
-                    if ((u32)((u16)sp_CameraX - 5430) < 53 && D_1F800172 > 0) {
+                } else if (sp_CameraY < -2438) {
+                    if ((u32)((u16)sp_CameraX - 5430) < 53 && sp_CameraZ > 0) {
                         Player_ApproachAxisBy3(5456);
-                        if (D_1F800172 > 45) {
+                        if (sp_CameraZ > 45) {
                             Event_TryStart((u8 *)obj, 1, 1);
                         }
                     }
-                } else if (D_1F80016E >= -2359 && (u32)((u16)sp_CameraX - 5438) < 29 &&
-                           D_1F800172 >= -89) {
+                } else if (sp_CameraY >= -2359 && (u32)((u16)sp_CameraX - 5438) < 29 &&
+                           sp_CameraZ >= -89) {
                     Player_ApproachAxisBy3(5453);
-                    if (D_1F800172 >= -44) {
+                    if (sp_CameraZ >= -44) {
                         Event_TryStart((u8 *)obj, 1, 2);
                     }
                 }
@@ -205,12 +205,12 @@ void x03_AreaUpdate(Obj *obj) {
 
             if (!*transition) {
                 if (sp_CameraX < 34) {
-                    if ((u16)(D_1F80016E + 365) < 32) {
+                    if ((u16)(sp_CameraY + 365) < 32) {
                         Event_TryStart((u8 *)obj, 1, 0);
                     }
-                } else if (sp_CameraX >= 2816 && D_1F80016E >= -1221) {
+                } else if (sp_CameraX >= 2816 && sp_CameraY >= -1221) {
                     Event_TryStart((u8 *)obj, 1, 1);
-                } else if (D_1F80016E < -1840 && (u32)((u16)sp_CameraX - 1459) < 192) {
+                } else if (sp_CameraY < -1840 && (u32)((u16)sp_CameraX - 1459) < 192) {
                     Event_TryStart((u8 *)obj, 1, 2);
                 }
             } else {
@@ -223,7 +223,7 @@ void x03_AreaUpdate(Obj *obj) {
 
             switch (*transition) {
             case 0:
-                if (sp_CameraX < 32 && (u16)(D_1F80016E + 616) < 32) {
+                if (sp_CameraX < 32 && (u16)(sp_CameraY + 616) < 32) {
                     Event_TryStart((u8 *)obj, 1, 0);
                 }
                 break;
@@ -241,15 +241,15 @@ void x03_AreaUpdate(Obj *obj) {
     case 4:
         if (g_GameState.unk3D == 1) {
             obj->substate++;
-            D_1F8001CC = 1;
+            sp_MainState = 1;
             D_1F8001CD = 6;
-            D_1F8001C6 = 2;
+            sp_FadeLevel = 2;
             Sound_StopAll();
             Thread_Open(1, Movie_Thread);
         }
         break;
     case 5:
-        if (!D_1F8001CC) {
+        if (!sp_MainState) {
             obj->subtype = 1;
             obj->substate = 3;
             D_8009BCEA = 3;
@@ -321,11 +321,11 @@ void x03_SelectVisModelColsUpdate(X03PartList *list, X03PartFile *file) {
     case 0:
     case 4:
         if (!D_800A38DC) {
-            start = (D_1F800176 + 320) / 80;
+            start = (sp_ViewLeft + 320) / 80;
             end = start + 8;
         } else {
             s32 delta = Math_CameraAngleBias() + 320;
-            start = (D_1F800176 + delta) / 80;
+            start = (sp_ViewLeft + delta) / 80;
             end = start + 9;
         }
         if (start < 0) {
@@ -342,15 +342,15 @@ void x03_SelectVisModelColsUpdate(X03PartList *list, X03PartFile *file) {
     case 1:
     case 5:
         if (!D_800A38DC) {
-            start = (D_1F800176 - 2600) / 80;
+            start = (sp_ViewLeft - 2600) / 80;
             end = start + 8;
         } else {
             s32 delta = Math_CameraAngleBias() - 2600;
-            start = (D_1F800176 + delta) / 80;
+            start = (sp_ViewLeft + delta) / 80;
             end = start + 9;
         }
 #ifndef VERSION_JP
-        if (D_1F800176 > 4800) {
+        if (sp_ViewLeft > 4800) {
             start--;
         }
 #endif
@@ -366,7 +366,7 @@ void x03_SelectVisModelColsUpdate(X03PartList *list, X03PartFile *file) {
         }
         break;
     case 2:
-        start = (D_1F800176 + Math_CameraAngleBias()) / 80;
+        start = (sp_ViewLeft + Math_CameraAngleBias()) / 80;
         for (i = 0; i < 11; i++) {
             if (start + i >= count) {
                 break;
@@ -394,7 +394,7 @@ void x03_SelectVisModelColsUpdate(X03PartList *list, X03PartFile *file) {
             list->copied++;
         }
 #endif
-        start = (D_1F800176 + Math_CameraAngleBias()) / 80;
+        start = (sp_ViewLeft + Math_CameraAngleBias()) / 80;
         for (i = 0; i < 11; i++) {
             if (start + i >= count) {
                 break;
@@ -422,7 +422,7 @@ void x03_CyclePalettes(u8 *ctx) {
 #define X03_PAL_BASE 0x165
 #endif
 
-    if (D_1F8001F8 & 7) return;
+    if (sp_FrameCount & 7) return;
 
     rect[0] = 240;
     rect[1] = 490;
@@ -682,7 +682,7 @@ void x03_SelectSpriteAnimSubtypeProg(Obj *obj) {
         subtype = obj->subtype;
         obj->renderFlags = 0;
         ((volatile Obj *)obj)->state = state + 1;
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->anim = D_80138254[subtype];
         Anim_ReloadCountdown(obj);
         break;

@@ -83,13 +83,13 @@ void x18_SaveSpritesStartingPosSubtract(Obj *obj) {
         obj->clut = GetClut(128, 511);
         obj->tpage = 4;
         obj->anim = D_8011BE40[obj->variant];
-        obj->model = D_1F8002C8[3];
+        obj->model = sp_TexSlots[3];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
         /* A scalar store keeps the camera Y load after the X update. */
-        *(s16 *)((u8 *)obj + 0x12) = obj->originX - D_1F800176;
-        obj->y.h.i = obj->originY - D_1F800186;
+        *(s16 *)((u8 *)obj + 0x12) = obj->originX - sp_ViewLeft;
+        obj->y.h.i = obj->originY - sp_ViewBottom;
         obj->inView = 1;
         ObjList3_Push(obj);
         Anim_Tick(obj);
@@ -105,7 +105,7 @@ void x18_SaveSpritesStartingPosSubtract(Obj *obj) {
 
 #ifndef VERSION_JP
 extern void *D_8011BDFC[];
-extern volatile u32 D_1F8002D0;
+extern volatile u32 sp_CommonSpriteModel;
 extern volatile u16 D_801197F0, D_801197F2, D_801197F4, D_801197F6;
 extern volatile u16 D_801197F8, D_801197FA, D_801197FC, D_801197FE;
 
@@ -128,7 +128,7 @@ void x18_ScrollSprite(Obj *obj) {
         {
             u8 index = obj->variant;
 
-            obj->model = D_1F8002D0;
+            obj->model = sp_CommonSpriteModel;
             obj->anim = D_8011BDFC[index];
         }
         break;
@@ -179,9 +179,9 @@ void x18_ScrollSprite(Obj *obj) {
 void x18_RotObjInRangeReset(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        if (D_1F800172 > 0 &&
+        if (sp_CameraZ > 0 &&
             (u16)(obj->xRef->h.i - sp_CameraX + 32) < 65 &&
-            (u16)(obj->y.h.i - D_1F80016E + 48) < 97) {
+            (u16)(obj->y.h.i - sp_CameraY + 48) < 97) {
             s32 mode = D_800A543A;
 
             if (mode == 1) {

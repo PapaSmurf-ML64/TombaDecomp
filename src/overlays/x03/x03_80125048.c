@@ -60,7 +60,7 @@ setTimer:
                     s32 horizontal, height;
                     s32 limit;
 
-                    distance = D_1F800172 - obj->xRef2->h.i + 45;
+                    distance = sp_CameraZ - obj->xRef2->h.i + 45;
                     if (distance > 90) {
                         inRange = 0;
                         goto rangeChecked;
@@ -75,7 +75,7 @@ setTimer:
                         inRange = 0;
                         goto rangeChecked;
                     }
-                    height = (u16)(D_1F80016E - obj->y.h.i + 64);
+                    height = (u16)(sp_CameraY - obj->y.h.i + 64);
                     inRange = height <= 64 + 64;
                 }
             rangeChecked:
@@ -108,7 +108,7 @@ setTimer:
                 if (ANIM(obj) >= 12) {
                     obj->rot = 0;
                 } else {
-                    turn = (u16)D_1F80027E * 4 + obj->rot;
+                    turn = (u16)sp_GroundSlope * 4 + obj->rot;
                     if (turn) {
                         if (turn < 128) {
                             obj->rot--;
@@ -169,7 +169,7 @@ setTimer:
                 if (ANIM(obj) >= 12) {
                     obj->rot = 0;
                 } else {
-                    turn = (u16)D_1F80027E * 4 + obj->rot;
+                    turn = (u16)sp_GroundSlope * 4 + obj->rot;
                     if (turn) {
                         if (turn < 128) {
                             obj->rot--;
@@ -206,8 +206,8 @@ startAnimation:
             }
         } else {
 checkView:
-            if (!state[0] || (u16)(obj->xRef->h.i - D_1F800176 + 112) >= 544 ||
-                (u16)(D_1F800186 - obj->y.h.i + 112) >= 448) {
+            if (!state[0] || (u16)(obj->xRef->h.i - sp_ViewLeft + 112) >= 544 ||
+                (u16)(sp_ViewBottom - obj->y.h.i + 112) >= 448) {
                 obj->substate2 = 0;
                 obj->substate3 = 0;
             }
@@ -250,7 +250,7 @@ void x03_AltTimedMoveTurnsAdvance(Obj *obj) {
                 if (ANIM(obj) >= 12) {
                     obj->rot = 0;
                 } else {
-                    turn = (u16)D_1F80027E * 4 + obj->rot;
+                    turn = (u16)sp_GroundSlope * 4 + obj->rot;
                     if (turn) {
                         if (turn < 128) {
                             obj->rot--;
@@ -322,7 +322,7 @@ void x03_AltTimedMoveTurnsAdvance(Obj *obj) {
                     if (ANIM(obj) >= 12) {
                         obj->rot = 0;
                     } else {
-                        turn = (u16)D_1F80027E * 4 + obj->rot;
+                        turn = (u16)sp_GroundSlope * 4 + obj->rot;
                         if (turn) {
                             if (turn < 128) {
                                 obj->rot--;
@@ -347,7 +347,7 @@ void x03_AltTimedMoveTurnsAdvance(Obj *obj) {
                     obj->boxH = *bounds;
                     Anim_ReloadCountdown(obj);
                 }
-            } else if (!((D_1F8001F8 + D_1F800198) & 63) &&
+            } else if (!((sp_FrameCount + sp_LoopIdx) & 63) &&
                        (s16)Obj_IsRightOfCamera(obj) != obj->dirFlags) {
                 obj->timer2 = 30;
                 STORE_ANIM(obj, 29);
@@ -420,7 +420,7 @@ void x03_AltTimedMoveTurnsAdvance(Obj *obj) {
                 s32 horizontal, height;
                 s32 limit;
 
-                distance = D_1F800172 - obj->xRef2->h.i + 45;
+                distance = sp_CameraZ - obj->xRef2->h.i + 45;
                 if (distance > 90) {
                     inRange = 0;
                     goto rangeChecked;
@@ -435,7 +435,7 @@ void x03_AltTimedMoveTurnsAdvance(Obj *obj) {
                     inRange = 0;
                     goto rangeChecked;
                 }
-                height = (u16)(D_1F80016E - obj->y.h.i + 160);
+                height = (u16)(sp_CameraY - obj->y.h.i + 160);
                 inRange = height <= 160 + 64;
             }
         rangeChecked:
@@ -470,7 +470,7 @@ void x03_AltTimedMoveTurnsAdvance(Obj *obj) {
                     if (ANIM(obj) >= 12) {
                         obj->rot = 0;
                     } else {
-                        turn = (u16)D_1F80027E * 4 + obj->rot;
+                        turn = (u16)sp_GroundSlope * 4 + obj->rot;
                         if (turn) {
                             if (turn < 128) {
                                 obj->rot--;
@@ -485,7 +485,7 @@ void x03_AltTimedMoveTurnsAdvance(Obj *obj) {
             if (x03_Probe24UnitsAheadWall(obj, (s16)obj->dirFlags)) {
                 obj->timer2 = 60;
                 obj->substate3++;
-            } else if (!((D_1F8001F8 + D_1F800198) & 63) &&
+            } else if (!((sp_FrameCount + sp_LoopIdx) & 63) &&
                        (s16)Obj_IsRightOfCamera(obj) != obj->dirFlags) {
                 obj->timer2 = 30;
                 obj->substate3++;
@@ -573,7 +573,7 @@ void x03_RiseUpperProbeHitsAlign(Obj *obj) {
     case 1:
         obj->y.h.i -= 4;
         if (Coll_ProbeSurfaceBelow((u8 *)obj, obj->xRef->h.i, (s16)(obj->y.h.i - 16))) {
-            obj->rot = (-D_1F80027E * 4 + 128) & 255;
+            obj->rot = (-sp_GroundSlope * 4 + 128) & 255;
             obj->substate2++;
         }
         break;
@@ -602,7 +602,7 @@ void x03_MoveDownLowerProbeTouches(Obj *obj) {
     case 1:
         Obj_MoveYByFacingTable(obj);
         if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14)) {
-            obj->rot = (-D_1F80027E * 4) & 255;
+            obj->rot = (-sp_GroundSlope * 4) & 255;
             obj->substate2 = 0;
             obj->substate++;
         }
@@ -634,7 +634,7 @@ void x03_AdvanceWallPlayerDescendTurn(Obj *obj) {
         }
         /* fall through */
     case 1:
-        if (obj->inView && !((D_1F8001F8 + D_1F800198) & 31)) {
+        if (obj->inView && !((sp_FrameCount + sp_LoopIdx) & 31)) {
             Sound_PlayGetChannel(118);
         }
         Anim_Tick(obj);
@@ -648,7 +648,7 @@ void x03_AdvanceWallPlayerDescendTurn(Obj *obj) {
         }
         break;
     case 2:
-        if (obj->inView && !((D_1F8001F8 + D_1F800198) & 31)) {
+        if (obj->inView && !((sp_FrameCount + sp_LoopIdx) & 31)) {
             Sound_PlayGetChannel(118);
         }
         Anim_Tick(obj);
@@ -656,7 +656,7 @@ void x03_AdvanceWallPlayerDescendTurn(Obj *obj) {
         offset = (obj->dirFlags & 1) ? -24 : 24;
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i, (s16)obj->dirFlags);
         if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14)) {
-            obj->rot = (-D_1F80027E * 4) & 255;
+            obj->rot = (-sp_GroundSlope * 4) & 255;
             obj->substate2 = 1;
             obj->groundState = 0;
             obj->substate++;
@@ -664,9 +664,9 @@ void x03_AdvanceWallPlayerDescendTurn(Obj *obj) {
         break;
     }
 #ifdef VERSION_EU
-    if (!((D_1F8001F8 + D_1F800198) & 15) && obj->y.h.i > D_800A38EA + 160) {
+    if (!((sp_FrameCount + sp_LoopIdx) & 15) && obj->y.h.i > D_800A38EA + 160) {
 #else
-    if (!((D_1F8001F8 + D_1F800198) & 15) && obj->y.h.i > D_800A38EA + 152) {
+    if (!((sp_FrameCount + sp_LoopIdx) & 15) && obj->y.h.i > D_800A38EA + 152) {
 #endif
         obj->state = 3;
     }
@@ -696,7 +696,7 @@ void x03_MoveRightWallDescendObj(Obj *obj) {
         /* fall through */
     case 1:
         Anim_Tick(obj);
-        if (obj->inView && !((D_1F8001F8 + D_1F800198) & 31)) {
+        if (obj->inView && !((sp_FrameCount + sp_LoopIdx) & 31)) {
             Sound_PlayGetChannel(118);
         }
         Obj_MoveXByFacingTable(obj);
@@ -706,7 +706,7 @@ void x03_MoveRightWallDescendObj(Obj *obj) {
         }
         break;
     case 2:
-        if (obj->inView && !((D_1F8001F8 + D_1F800198) & 31)) {
+        if (obj->inView && !((sp_FrameCount + sp_LoopIdx) & 31)) {
             Sound_PlayGetChannel(118);
         }
         Anim_Tick(obj);
@@ -801,7 +801,7 @@ void x03_JumpSlideStopOnLanding(Obj *obj) {
                     if (ANIM(obj) >= 12) {
                         obj->rot = 0;
                     } else {
-                        turn = (u16)D_1F80027E * 4 + obj->rot;
+                        turn = (u16)sp_GroundSlope * 4 + obj->rot;
                         if (turn) {
                             if (turn < 128) {
                                 obj->rot--;
@@ -843,7 +843,7 @@ void x03_JumpSlideStopOnLanding(Obj *obj) {
                 if (ANIM(obj) >= 12) {
                     obj->rot = 0;
                 } else {
-                    turn = (u16)D_1F80027E * 4 + obj->rot;
+                    turn = (u16)sp_GroundSlope * 4 + obj->rot;
                     if (turn) {
                         if (turn < 128) {
                             obj->rot--;
@@ -977,7 +977,7 @@ void x03_JumpSlideStopOnLanding(Obj *obj) {
                     if (ANIM(obj) >= 12) {
                         obj->rot = 0;
                     } else {
-                        turn = (u16)D_1F80027E * 4 + obj->rot;
+                        turn = (u16)sp_GroundSlope * 4 + obj->rot;
                         if (turn) {
                             if (turn < 128) {
                                 obj->rot--;
@@ -994,7 +994,7 @@ void x03_JumpSlideStopOnLanding(Obj *obj) {
             }
         slopeCheckedAgain:
             if (aligned) {
-                obj->rot = (-D_1F80027E * 4) & 255;
+                obj->rot = (-sp_GroundSlope * 4) & 255;
                 obj->active = 1;
                 obj->state = 1;
                 obj->substate = 1;
@@ -1088,7 +1088,7 @@ void x03_AdvanceTimedAnimSeqUpdate(Obj *obj) {
                 if (ANIM(obj) >= 12) {
                     obj->rot = 0;
                 } else {
-                    turn = (u16)D_1F80027E * 4 + obj->rot;
+                    turn = (u16)sp_GroundSlope * 4 + obj->rot;
                     if (turn) {
                         if (turn < 128) {
                             obj->rot--;
@@ -1115,7 +1115,7 @@ void x03_AdvanceTimedAnimSeqUpdate(Obj *obj) {
                 if (ANIM(obj) >= 12) {
                     obj->rot = 0;
                 } else {
-                    turn = (u16)D_1F80027E * 4 + obj->rot;
+                    turn = (u16)sp_GroundSlope * 4 + obj->rot;
                     if (turn) {
                         if (turn < 128) {
                             obj->rot--;
@@ -1256,7 +1256,7 @@ void x03_DispatchPatrolImpactStatesRemove(Obj *obj) {
             state[4] = obj->xRef2->h.i;
             obj->tpage = 11;
             obj->substate++;
-            obj->model = D_1F8002DC[0];
+            obj->model = sp_ExtraSpriteModels[0];
         } else {
             state[0] = 0;
             state[1] = 0;
@@ -1349,7 +1349,7 @@ void x03_DispatchPatrolImpactStatesRemove(Obj *obj) {
                         if (ANIM(obj) >= 12) {
                             obj->rot = 0;
                         } else {
-                            turn = (u16)D_1F80027E * 4 + obj->rot;
+                            turn = (u16)sp_GroundSlope * 4 + obj->rot;
                             if (turn) {
                                 if (turn < 128) {
                                     obj->rot--;
@@ -1408,7 +1408,7 @@ void x03_DispatchPatrolImpactStatesRemove(Obj *obj) {
     case 4:
         if (obj->timer) {
             obj->timer--;
-        } else if (!((D_1F8001F8 + D_1F800198) & 63) && !Obj_IsVisible(obj)) {
+        } else if (!((sp_FrameCount + sp_LoopIdx) & 63) && !Obj_IsVisible(obj)) {
             obj->active = 1;
             obj->state = 0;
             obj->substate = 1;
@@ -1428,7 +1428,7 @@ void x03_StartSpinningObjAccelDownward(Obj *obj) {
         obj->drawMode = 2;
         obj->rotX = 0;
         obj->rotY = 0;
-        obj->model = D_1F8002DC[0];
+        obj->model = sp_ExtraSpriteModels[0];
         ANIM(obj) = 5;
         obj->anim = D_801388B4[5];
         Anim_ReloadCountdown(obj);

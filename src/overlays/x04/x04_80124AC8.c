@@ -205,7 +205,7 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
 
         /* Loading the radius on each axis path keeps one shared subtraction. */
         offset = obj->dirFlags ? -32 : 32;
-        if (*(s16 *)&D_1F8001C8) {
+        if (*(s16 *)&sp_FadeTarget) {
             start = obj->originZ;
             current = obj->z.h.i;
             radius = obj->unkBA;
@@ -216,7 +216,7 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
         }
         range = radius + (current - start);
         if (!--obj->timer2 || (u16)range < obj->unkBA * 2 ||
-            *(u16 *)&obj->padBF[1] != *(s16 *)&D_1F8001C8 ||
+            *(u16 *)&obj->padBF[1] != *(s16 *)&sp_FadeTarget ||
             Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i + 24)) {
             obj->timer2 = 40;
             *(u16 *)((u8 *)obj + 0xAC) = 1;
@@ -297,7 +297,7 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
 #ifdef VERSION_JP
         dx = (obj->x.w - obj->originX) >> 16;
 #else
-        if (*(s16 *)&D_1F8001C8) {
+        if (*(s16 *)&sp_FadeTarget) {
             dx = obj->z.h.i - obj->originZ;
         } else {
             dx = obj->x.h.i - obj->originX;
@@ -350,7 +350,7 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
 #else
         s16 dx;
 
-        if (!*(s16 *)&D_1F8001C8) {
+        if (!*(s16 *)&sp_FadeTarget) {
             dx = obj->unkC4 - obj->xRef->h.i;
         } else {
             dx = *(u16 *)obj->padC8 - obj->xRef->h.i;
@@ -361,7 +361,7 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
             obj->substate3++;
         } else {
             from.x = obj->xRef->h.i;
-            if (!*(s16 *)&D_1F8001C8) {
+            if (!*(s16 *)&sp_FadeTarget) {
                 to.x = obj->unkC4;
             } else {
                 to.x = *(u16 *)obj->padC8;
@@ -552,14 +552,14 @@ void x04_RiseAccelTowardPlayerRebound(Obj *obj) {
             }
             if (!blocked
 #ifndef VERSION_JP
-                && *(u16 *)&obj->padBF[1] == *(s16 *)&D_1F8001C8
+                && *(u16 *)&obj->padBF[1] == *(s16 *)&sp_FadeTarget
 #endif
             ) {
                 break;
             }
         }
 #ifndef VERSION_JP
-        if (*(u16 *)&obj->padBF[1] != *(s16 *)&D_1F8001C8) {
+        if (*(u16 *)&obj->padBF[1] != *(s16 *)&sp_FadeTarget) {
             obj->velX = 0;
         } else
 #endif
@@ -588,7 +588,7 @@ void x04_RiseAccelTowardPlayerRebound(Obj *obj) {
             } else {
                 blocked = 0;
             }
-            if (!blocked && *(u16 *)&obj->padBF[1] == *(s16 *)&D_1F8001C8) {
+            if (!blocked && *(u16 *)&obj->padBF[1] == *(s16 *)&sp_FadeTarget) {
                 break;
             }
 #endif
@@ -608,7 +608,7 @@ void x04_RiseAccelTowardPlayerRebound(Obj *obj) {
             } else {
                 blocked = 0;
             }
-            if (!blocked && *(u16 *)&obj->padBF[1] == *(s16 *)&D_1F8001C8) {
+            if (!blocked && *(u16 *)&obj->padBF[1] == *(s16 *)&sp_FadeTarget) {
                 break;
             }
 #endif
@@ -620,7 +620,7 @@ void x04_RiseAccelTowardPlayerRebound(Obj *obj) {
             obj->dirFlags = 1;
         }
 #else
-        if (!*(s16 *)&D_1F8001C8) {
+        if (!*(s16 *)&sp_FadeTarget) {
             if (obj->unkC4 < obj->xRef->h.i) {
                 obj->dirFlags = 0;
             } else {
@@ -710,7 +710,7 @@ void x04_DispatchActionEaseTowardOne(Obj *obj) {
         break;
     }
 #ifdef VERSION_JP
-    if (*(s16 *)&D_1F8001C8) {
+    if (*(s16 *)&sp_FadeTarget) {
         if (obj->unkC4 != obj->xRef2->h.i) {
             obj->xRef2->h.i += (obj->unkC4 - obj->xRef2->h.i) >> 4;
         }
@@ -720,7 +720,7 @@ void x04_DispatchActionEaseTowardOne(Obj *obj) {
         }
     }
 #else
-    if (!*(s16 *)&D_1F8001C8) {
+    if (!*(s16 *)&sp_FadeTarget) {
         u16 target = *(u16 *)obj->padC8;
         s32 step;
 
@@ -777,7 +777,7 @@ void x04_InitActorDispatchPatrolAttack(Obj *obj) {
         obj->anim = D_801338C0[21];
         Anim_ReloadCountdown(obj);
 #ifdef VERSION_JP
-        model = D_1F8002DC[0];
+        model = sp_ExtraSpriteModels[0];
         obj->moveTable = D_800771FC;
         obj->depth = -9;
         obj->state++;
@@ -793,7 +793,7 @@ void x04_InitActorDispatchPatrolAttack(Obj *obj) {
         *(u16 *)&obj->padC8[2] = 0;
         obj->scale = 4096;
 #else
-        model = D_1F8002DC[0];
+        model = sp_ExtraSpriteModels[0];
         y = obj->y.h.i;
         z = obj->z.h.i;
         /* The byte-pointer casts keep the motion table and scale stores in order. */
@@ -803,7 +803,7 @@ void x04_InitActorDispatchPatrolAttack(Obj *obj) {
         obj->substate2 = 0;
         obj->substate3 = 0;
         obj->state++;
-        axis = D_1F8001C8;
+        axis = sp_FadeTarget;
         x = obj->x.h.i;
         obj->timer = 1;
         obj->animSelect = 0;
@@ -853,7 +853,7 @@ void x04_InitActorDispatchPatrolAttack(Obj *obj) {
             obj->clut = GetClut(224, 498);
         }
 #ifndef VERSION_JP
-        *(u16 *)&obj->padBF[1] = D_1F8001C8;
+        *(u16 *)&obj->padBF[1] = sp_FadeTarget;
 #endif
         break;
     case 2:

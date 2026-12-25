@@ -106,7 +106,7 @@ void x14_CarryRotPlayerReleaseOn(Obj *obj) {
         obj->rotX = 0;
         obj->rotY = 0;
         obj->rot = 0;
-        obj->model = D_1F8002DC[0];
+        obj->model = sp_ExtraSpriteModels[0];
         obj->anim = D_80129344[obj->subtype];
         Anim_ReloadCountdown(obj);
         obj->timer = 20;
@@ -333,7 +333,7 @@ s32 x14_BounceOffWallScatterFragments(Obj *obj) {
 #endif
     {
         collision = Coll_ClassifySideContact(obj, obj->xRef->h.i + dx, obj->y.h.i);
-        if (collision && side == collision && !*(s16 *)&D_1F800284) {
+        if (collision && side == collision && !*(s16 *)&sp_GroundSurface) {
             obj->originZ = (128 - obj->originZ) & 255;
             Effect_Spawn(1, obj->x.h.i + dx, obj->y.h.i, obj->z.h.i);
             {
@@ -376,7 +376,7 @@ s32 x14_BounceOffWallScatterFragments(Obj *obj) {
             obj->velY -= obj->velY >> 2;
         }
     }
-    if (Coll_RecordFirstGroundSpan(obj, obj->xRef->h.i, (s16)(obj->y.h.i + 36)) && !*(s16 *)&D_1F800284) {
+    if (Coll_RecordFirstGroundSpan(obj, obj->xRef->h.i, (s16)(obj->y.h.i + 36)) && !*(s16 *)&sp_GroundSurface) {
         {
             s32 i, facing = 0;
 
@@ -437,7 +437,7 @@ s32 x14_SpawnBossFallingHazard(Obj *obj) {
         child->type = OBJ_ENEMY_BOSS_FALLING_HAZARD;
         child->subtype = 0;
         child->variant = 0;
-        child->x.h.i = D_1F800176 + 160;
+        child->x.h.i = sp_ViewLeft + 160;
         child->y.h.i = D_1F80017A[0] - 240;
         z = (u16)obj->z.h.i;
         child->z.h.i = z;
@@ -455,7 +455,7 @@ void x14_StartCamAccelSpinGround(Obj *obj) {
 
     switch (obj->substate) {
     case 0:
-        obj->xRef->h.i = D_1F800176 + D_801258D4[Rand() & 7];
+        obj->xRef->h.i = sp_ViewLeft + D_801258D4[Rand() & 7];
         obj->y.h.i = D_1F80017A[0] - 240;
         obj->originZ = D_801258E4[Rand() & 7];
         obj->velX = 0;
@@ -521,7 +521,7 @@ void x14_MoveSpinBossFragment(Obj *obj) {
             obj->rot = (obj->rot - 128) & 0xFFF;
         }
         if (obj->timer < 40) {
-            if ((D_1F8001F8 + D_1F800198) & 1) {
+            if ((sp_FrameCount + sp_LoopIdx) & 1) {
                 obj->inView = 1;
             } else {
                 obj->inView = 0;
@@ -621,7 +621,7 @@ s32 x14_SpawnBossRollingShot(Obj *obj, u8 index) {
         /* Keep the Z store ahead of the direction inputs. */
         *(volatile s32 *)&child->z.w = (u32)obj->z.h.i << 16;
         dx = sp_CameraX - x;
-        dy = D_1F80016E - child->y.h.i;
+        dy = sp_CameraY - child->y.h.i;
         angle = Math_Atan2(dx, dy) & 255;
         child->originZ = angle;
     }
@@ -855,7 +855,7 @@ void x14_SplitInSix(Obj *obj) {
         dy = (obj->velX * D_8007D788[obj->originZ]) >> 12;
         obj->xRef->w += dx << 8;
         obj->y.w += dy << 8;
-        if ((D_1F8001F8 + D_1F800198) & 1) {
+        if ((sp_FrameCount + sp_LoopIdx) & 1) {
             Obj_DispatchIfVisible(obj);
         }
         if (--obj->timer == -1) {

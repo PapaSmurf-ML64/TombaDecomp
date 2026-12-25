@@ -95,7 +95,7 @@ void x10_FollowRotLinkMoveUp(Obj *obj) {
                 obj->substate2++;
             }
         } else {
-            if (!(D_1F8001F8 & 15)) {
+            if (!(sp_FrameCount & 15)) {
                 Sound_Play(29, 0);
             }
             common_SetHudAnimIfChanged(obj, 37);
@@ -146,7 +146,7 @@ void x10_FollowRotLinkMoveUp(Obj *obj) {
                 obj->substate2++;
             }
         } else {
-            if (!(D_1F8001F8 & 15)) {
+            if (!(sp_FrameCount & 15)) {
                 Sound_Play(29, 0);
             }
             if (g_PadHeld[0] & 0x10) {
@@ -371,7 +371,7 @@ void x10_MoveTowardLinkedObjBtn(Obj *obj) {
 #endif
         obj->xRef->h.i = D_8009C650->xRef->h.i;
         obj->y.h.i = D_8009C650->y.h.i - D_8009C650->boxHalfH;
-        if (sp_PadPressed & D_1F8003C6) {
+        if (sp_PadPressed & sp_BtnJump) {
 #ifdef VERSION_JP
             obj->groundState = 1;
 #else
@@ -540,12 +540,12 @@ void x10_ClimbRotSegReleaseOn(Obj *player) {
             obj->y.w -= 0x18000;
             Coll_ProbeSurfaceBelow((u8 *)obj, (s16)(obj->xRef->h.i + ((obj->dirFlags & 1) ? -4 : 4)),
                           (s16)(obj->y.h.i - 21));
-            if (!(D_1F8001F8 & 15)) {
+            if (!(sp_FrameCount & 15)) {
                 Sound_Play(29, 0);
             }
         } else if (g_PadHeld[0] & 0x4000) {
             common_SetHudAnimIfChanged(obj, 12);
-            if (!(D_1F8001F8 & 15)) {
+            if (!(sp_FrameCount & 15)) {
                 Sound_Play(29, 0);
             }
             obj->y.w += 0x18000;
@@ -558,12 +558,12 @@ void x10_ClimbRotSegReleaseOn(Obj *player) {
             obj->y.w -= 0x18000;
             Coll_ProbeSurfaceBelow((u8 *)obj, (s16)(obj->xRef->h.i + ((obj->dirFlags & 1) ? -4 : 4)),
                           (s16)(obj->y.h.i - 21));
-            if (!(D_1F8001F8 & 15)) {
+            if (!(sp_FrameCount & 15)) {
                 Sound_Play(29, 0);
             }
         } else if (g_PadHeld[0] & 0x40) {
             common_SetHudAnimIfChanged(obj, 12);
-            if (!(D_1F8001F8 & 15)) {
+            if (!(sp_FrameCount & 15)) {
                 Sound_Play(29, 0);
             }
             obj->y.w += 0x18000;
@@ -768,7 +768,7 @@ projectUpper:
         }
         break;
     }
-    if (sp_PadPressed & D_1F8003C6) {
+    if (sp_PadPressed & sp_BtnJump) {
 #ifndef VERSION_JP
         D_8009C618 = 0;
 #endif
@@ -786,7 +786,7 @@ projectUpper:
             } while (0);
         }
         if (D_8009BCEC & 0x40) {
-            if (g_PadHeld[0] & D_1F8003C4) {
+            if (g_PadHeld[0] & sp_BtnConfirm) {
                 obj->unkA7 = 1;
             }
         }
@@ -856,7 +856,7 @@ void x10_CarryLinkedObjPlayRelease(Obj *obj) {
         D_8009C650->dirFlags = obj->dirFlags & 1;
         D_8009C650->xRef->h.i = obj->xRef->h.i;
         D_8009C650->y.h.i = obj->y.h.i + D_8009C650->boxHalfH;
-        if (sp_PadPressed & D_1F8003C6) {
+        if (sp_PadPressed & sp_BtnJump) {
             obj->hitFlag = 0;
             obj->moveSpeed = 0;
             obj->velX2 = 0;
@@ -967,7 +967,7 @@ void x10_ExternU8D800b07d6D(Obj *obj) {
                 obj->clut = depth;
                 obj->anim = D_80131064;
                 depth = obj->z.h.i;
-                value = D_1F8002D4[0];
+                value = sp_StageSpriteModels[0];
                 obj->originZ = depth;
                 obj->model = value;
                 obj->timer2 = 0;
@@ -1042,7 +1042,7 @@ void x10_LinkSecondObjOnClose(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
         if (!(other->active & 2) && !(obj->active & 2)) {
 #else
-        if (!(other->active & 2) && !D_1F8001A4 && !(obj->active & 2)) {
+        if (!(other->active & 2) && !sp_ContactBlocked && !(obj->active & 2)) {
 #endif
             obj->dirFlags = other->xRef->h.i > obj->xRef->h.i;
             obj->active = 2;
@@ -1079,7 +1079,7 @@ void x10_OnHitStartReactFace(Obj *obj, Obj *other) {
             other->substate2 = 0;
             other->dirFlags = ~facing & 1;
         }
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
@@ -1123,7 +1123,7 @@ void x10_ContactSeparateSideOrTop(Obj *obj, Obj *other) {
 void x10_RunHitReactClearScratch(u8 *a, u8 *b) {
     if ((s16)Contact_TestBoxOverlapC(a, b) >= 0) {
         Contact_ApplyResponseA(a, b);
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
@@ -1134,13 +1134,13 @@ void x10_RecordCollOffsetMarkSecond(Obj *obj, Obj *other) {
     if ((s16)Contact_TestPointPushOutA((u8 *)obj, (u8 *)other)) {
         u16 offset;
         obj->contactState = 4;
-        offset = D_1F8003BC;
+        offset = sp_ContactOffset;
         obj->unkBA = 0;
         obj->velY2 = 0;
         obj->unkB8 = offset;
         other->scriptControl = 1;
-        D_1F80019E = 0;
-        D_1F8003C0 = other;
+        sp_ScanCount = 0;
+        sp_ContactObj = other;
     }
 }
 
@@ -1752,8 +1752,8 @@ s32 x10_SegmentAttach(Obj *obj, Obj *other, u8 mode, s32 angle) {
         other->velX2 = dx;
         other->hitFlag = 1;
         other->unk7A = mode;
-        D_1F80019E = 0;
-        D_1F8003C0 = other;
+        sp_ScanCount = 0;
+        sp_ContactObj = other;
         return 1;
     }
     ax = (obj->dirFlags & 1) ? 8 : -8;
@@ -1811,8 +1811,8 @@ s32 x10_SegmentAttach(Obj *obj, Obj *other, u8 mode, s32 angle) {
     other->unk7A = mode;
     obj->velY2 = 0;
     obj->contactState = 8;
-    D_1F80019E = 0;
-    D_1F8003C0 = other;
+    sp_ScanCount = 0;
+    sp_ContactObj = other;
     return 1;
 }
 
@@ -1992,7 +1992,7 @@ s32 x10_SegmentContact(Obj *a, Obj *b, s32 subtype, s32 angle) {
         Sound_PlayGetChannel(5);
         Effect_Spawn(1, a->x.h.i, a->y.h.i, a->z.h.i);
     }
-    D_1F80019E = 0;
+    sp_ScanCount = 0;
     return 1;
 }
 

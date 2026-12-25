@@ -60,7 +60,7 @@ void x06_ChooseResultScriptAdvanceDialog(Obj *obj) {
         obj->renderFlags = 1;
         obj->clut = GetClut(144, 480);
         /* Load both resources before storing either pointer. */
-        model = D_1F8002C8[3];
+        model = sp_TexSlots[3];
         anim = D_80121FBC[0];
         obj->model = model;
         obj->anim = anim;
@@ -259,10 +259,10 @@ s32 x06_SubmitVisible(Obj *obj) {
     if ((u16)(obj->xRef2->h.i - D_1F80017E + 400) > 800) {
         return 0;
     }
-    if ((u16)(obj->xRef->h.i - D_1F800176 + 200) > 900) {
+    if ((u16)(obj->xRef->h.i - sp_ViewLeft + 200) > 900) {
         return 0;
     }
-    if ((u16)(D_1F800186 - obj->y.h.i + 160) > 560) {
+    if ((u16)(sp_ViewBottom - obj->y.h.i + 160) > 560) {
         return 0;
     }
     obj->inView = 1;
@@ -313,7 +313,7 @@ void x06_AnimObjSpinArcRelease(Obj *obj) {
         obj->boxW = 32;
         obj->boxHalfH = 16;
         obj->boxH = 32;
-        obj->model = D_1F8002C8[2];
+        obj->model = sp_TexSlots[2];
         obj->anim = D_80122360[obj->variant];
         Anim_ReloadCountdown(obj);
         break;

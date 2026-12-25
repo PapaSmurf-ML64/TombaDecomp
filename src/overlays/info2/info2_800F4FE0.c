@@ -35,7 +35,7 @@ extern u8 D_8009BCDD;
 void Obj_SetVelocityFromAngle2(Obj *obj, s32 angle, s32 speed);
 void Pad_AnalogToButtons(void);
 void info2_PlayerRectTriggerCheck(Obj *obj);
-extern u16 D_1F8001FE;
+extern u16 sp_PadPrev;
 extern u8 D_8009EB58[];
 extern u16 D_800FDCB8[][6];
 extern u8 *D_800FDCB0; 
@@ -44,11 +44,11 @@ extern u8 *D_1F800394;
 extern u16 LoadClut(void *clut, s32 x, s32 y);
 extern void info2_MapCopyLayer(s32 layer, u8 *buf);
 extern u8 *D_800FDCB4;
-extern u8 D_1F8001A5, D_800A5401;
+extern u8 sp_ContactFlag, D_800A5401;
 extern s16 *D_800A53BC;
 extern s16 D_800FDBDC[][4];
-extern Obj **D_1F80021C;
-extern s16 D_1F800246;
+extern Obj **sp_ObjList2;
+extern s16 sp_ObjList2Count;
 extern s16 D_800FDCF4[][4], D_800FDD44[];
 extern void *D_80106448[];
 extern SAnimSet32 D_80106458[];
@@ -411,7 +411,7 @@ void info2_CharInitPalette(Obj *obj) {
     obj->boxHalfH = D_800FDFF4[obj->subtype].box[2];
     obj->boxH = D_800FDFF4[obj->subtype].box[3];
     obj->tpage = D_800FDFF4[obj->subtype].unk1E;
-    obj->model = D_1F8002C8[D_800FDFF4[obj->subtype].idx];
+    obj->model = sp_TexSlots[D_800FDFF4[obj->subtype].idx];
     obj->anim = D_800FDFF4[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->rot = 0;
@@ -469,7 +469,7 @@ extern STypeAttr D_800FE054[];
 /* Object init from type table D_800FE054 (see info2_CharInitTableFDDC4). */
 void info2_CharInitTableFE054(Obj *obj) {
     obj->tpage = D_800FE054[obj->subtype].unk1E;
-    *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FE054[obj->subtype].idx];
+    *(u32 *)((u8 *)obj + 0x3C) = sp_TexSlots[D_800FE054[obj->subtype].idx];
     obj->renderFlags = 1;
     obj->anim = D_800FE054[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
@@ -511,7 +511,7 @@ void info2_CharTaskSelectB(Obj *obj) {
     switch (state) {
     case 0:
         obj->tpage = D_800FE054[obj->subtype].unk1E;
-        *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FE054[obj->subtype].idx];
+        *(u32 *)((u8 *)obj + 0x3C) = sp_TexSlots[D_800FE054[obj->subtype].idx];
         obj->renderFlags = 1;
         obj->anim = D_800FE054[obj->subtype].anims[obj->animSelect];
         Anim_ReloadCountdown(obj);

@@ -40,7 +40,7 @@ Area overlay. Its own code is in `src/overlays/x18/x18.c` and `x18_event.c`; the
 
 All local routines now match. In state 99 of `x18_SeqFourMsgsChangesFacing`, the cleanup
 reads the previous animation after clearing the interaction flags and
-before clearing `D_1F8001C6`. The scalar load in `x18RestoreAnimation`
+before clearing `sp_FadeLevel`. The scalar load in `x18RestoreAnimation`
 keeps that order.
 
 ## Object lists

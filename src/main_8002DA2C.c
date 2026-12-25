@@ -2,7 +2,7 @@
 extern u8 D_8009BCCE, D_8009C10E, D_8009BCA6;
 extern void Camera_ApproachY(u8 *);
 typedef struct { u8 pad[0x6C]; s8 unk6C, unk6D, unk6E, unk6F; } TurnA;
-extern s16 D_1F8000E6;
+extern s16 sp_CamRotY;
 extern void Camera_ApproachX(u8 *);
 extern void Camera_AdvanceY(u8 *);
 extern u8 D_800B0B88[];
@@ -69,11 +69,11 @@ void Stage_RunAreaCallback(void)
 void Obj_NopStub1(void) {
 }
 
-/* Runs the update handler D_8007C68C[type] for each active entry of D_800B0B88 (45 entries of 0xD4 bytes), index kept in scratchpad D_1F800198. */
+/* Runs the update handler D_8007C68C[type] for each active entry of D_800B0B88 (45 entries of 0xD4 bytes), index kept in scratchpad sp_LoopIdx. */
 void PoolD4b_Update(void) {
     u8 *p = D_800B0B88;
     void (**tbl)(u8 *) = D_8007C68C;
-    for (D_1F800198 = 0; D_1F800198 < 0x2D; D_1F800198++, p += 0xD4) {
+    for (sp_LoopIdx = 0; sp_LoopIdx < 0x2D; sp_LoopIdx++, p += 0xD4) {
         if (p[0]) {
             tbl[p[2]](p);
         }
@@ -457,8 +457,8 @@ void Effect_UpdateOverlaySprite(Obj *obj, s32 dx, s32 dy)
             *(void **)((u8 *)obj + 0x24) = *D_8007C838[obj->variant];
             *(s32 *)((u8 *)obj + 0x3C) = D_1F8002D8;
             *(s16 *)((u8 *)obj + 0x12) = sp_CameraX;
-            *(s16 *)((u8 *)obj + 0x16) = D_1F80016E - 30;
-            *(s16 *)((u8 *)obj + 0x1A) = D_1F800172;
+            *(s16 *)((u8 *)obj + 0x16) = sp_CameraY - 30;
+            *(s16 *)((u8 *)obj + 0x1A) = sp_CameraZ;
             if (g_Stage == 2 && (g_Area == 0 || g_Area == 3)) {
                 obj->velY = -0x3E0;
 #ifndef VERSION_JP
@@ -561,7 +561,7 @@ void Effect_UpdateOverlaySprite(Obj *obj, s32 dx, s32 dy)
             }
             *(s16 *)((u8 *)obj + 0x12) = sp_CameraX;
             *(s32 *)((u8 *)obj + 0x14) = D_1F80016C + obj->originY;
-            *(s16 *)((u8 *)obj + 0x1A) = D_1F800172;
+            *(s16 *)((u8 *)obj + 0x1A) = sp_CameraZ;
 #ifndef VERSION_JP
         }
 #endif

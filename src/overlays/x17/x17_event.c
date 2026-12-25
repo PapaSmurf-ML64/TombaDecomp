@@ -140,14 +140,14 @@ void x17_SetUpScenerySpriteSubtype(Obj *obj) {
             obj->anim = D_8011B530;
             break;
         }
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
         obj->inView = 1;
         /* Scalar stores keep each coordinate update with its camera load. */
-        *(s16 *)((u8 *)obj + 0x12) = obj->originX - D_1F800176;
-        *(s16 *)((u8 *)obj + 0x16) = obj->originY - D_1F800186;
+        *(s16 *)((u8 *)obj + 0x12) = obj->originX - sp_ViewLeft;
+        *(s16 *)((u8 *)obj + 0x16) = obj->originY - sp_ViewBottom;
         ObjList3_Push(obj);
         if (g_Area == 5) {
             switch (obj->substate) {
@@ -226,7 +226,7 @@ void x17_RunContactInteractSwitchWalking(Obj *obj) {
             g_Player.moveSpeed = 0;
             /* Keep the initial timer store before the flag check. */
             *(volatile s16 *)&obj->timer = 4;
-            D_1F8001C6 = 0;
+            sp_FadeLevel = 0;
             if (D_8009C172 == 0) {
                 Audio_StartUncachedEntry(0x66, 1, 1);
                 obj->timer = 200;
@@ -244,7 +244,7 @@ void x17_RunContactInteractSwitchWalking(Obj *obj) {
         g_GameState.eventLock = 0;
         g_Player.moveSpeed = 0;
         obj->dirFlags = *(u16 *)obj->padBC;
-        D_1F8001C6 = 0;
+        sp_FadeLevel = 0;
         obj->anim = D_80118CE0[obj->subtype].anims[0];
         Anim_Step(obj, 0);
         g_Player.state = 1;
@@ -289,7 +289,7 @@ void x17_RunOneTwoContactInteract(Obj *obj) {
         Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            D_1F8001C6 = 0;
+            sp_FadeLevel = 0;
             g_GameState.unk7 = 0;
             g_GameState.eventLock = 0;
             g_Player.moveSpeed = 0;
@@ -309,7 +309,7 @@ void x17_RunOneTwoContactInteract(Obj *obj) {
         Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            D_1F8001C6 = 0;
+            sp_FadeLevel = 0;
             g_GameState.eventLock = 0;
             g_GameState.unk7 = 0;
             g_Player.moveSpeed = 0;
@@ -328,7 +328,7 @@ void x17_RunOneTwoContactInteract(Obj *obj) {
         g_GameState.unk7 = 0;
         g_Player.moveSpeed = 0;
         obj->dirFlags = *(u16 *)obj->padBC;
-        D_1F8001C6 = 0;
+        sp_FadeLevel = 0;
         obj->anim = D_80118CE0[obj->subtype].anims[0];
         Anim_Step(obj, 0);
         g_Player.state = 1;
@@ -423,7 +423,7 @@ void x17_StartScriptedInteractOnContact(Obj *obj) {
         g_GameState.eventLock = 0;
         g_Player.moveSpeed = 0;
         obj->dirFlags = *(u16 *)obj->padBC;
-        D_1F8001C6 = 0;
+        sp_FadeLevel = 0;
         obj->anim = D_80118CE0[obj->subtype].anims[0];
         Anim_Step(obj, 0);
         g_Player.state = 1;
@@ -518,7 +518,7 @@ void x17_InitBoundsAnimRequestRelease(Obj *obj) {
     obj->boxHalfH = D_80118CD8[obj->subtype].bounds[2];
     obj->boxH = D_80118CD8[obj->subtype].bounds[3];
     obj->tpage = D_80118CD8[obj->subtype].unk4;
-    obj->model = D_1F8002C8[D_80118CD8[obj->subtype].texture];
+    obj->model = sp_TexSlots[D_80118CD8[obj->subtype].texture];
     obj->anim = D_80118CE0[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->rot = 0;
@@ -593,7 +593,7 @@ void x17_StartSubtypesInteractWaitCompletion(Obj *obj) {
         }
         break;
     case 9:
-        D_1F8001C6 = 0;
+        sp_FadeLevel = 0;
         g_GameState.eventLock = 0;
         g_Player.moveSpeed = 0;
         obj->anim = D_80118CEC[obj->subtype].anims[0];
@@ -634,7 +634,7 @@ void x17_InitSecondActorTypeChoose(Obj *obj) {
     obj->boxHalfH = D_80118CE4[obj->subtype].bounds[2];
     obj->boxH = D_80118CE4[obj->subtype].bounds[3];
     obj->tpage = D_80118CE4[obj->subtype].unk4;
-    obj->model = D_1F8002C8[D_80118CE4[obj->subtype].texture];
+    obj->model = sp_TexSlots[D_80118CE4[obj->subtype].texture];
     obj->anim = D_80118CEC[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     /* Keep the rotation reset before the substate flag load. */
@@ -700,8 +700,8 @@ void x17_CameraShake(Obj *obj) {
                 obj->substate2 = 1;
                 if (D_8009C33E && !D_8009C36F) {
                     *(s16 *)((u8 *)obj + 8) = 30;
-                    *(s32 *)((u8 *)obj + 0x10) = D_1F8000EE;
-                    obj->y.w = D_1F8000F2;
+                    *(s32 *)((u8 *)obj + 0x10) = sp_CamPosX;
+                    obj->y.w = sp_CamPosY;
                     g_GameState.unk1 = 1;
                     Sound_Play2(0x28, 0x7F);
                     obj->substate2 = 3;
@@ -729,14 +729,14 @@ void x17_CameraShake(Obj *obj) {
     case 3:
         jitter = Rand();
         base = obj->x.w - 4;
-        cameraX = &D_1F8000EE;
+        cameraX = &sp_CamPosX;
         *cameraX = base + (jitter & 7);
         jitter = Rand();
         base = obj->y.w - 2;
-        D_1F8000F2 = base + (jitter & 3);
+        sp_CamPosY = base + (jitter & 3);
         if (--*(s16 *)((u8 *)obj + 8) <= 0) {
             *cameraX = *(s32 *)((u8 *)obj + 0x10);
-            D_1F8000F2 = obj->y.w;
+            sp_CamPosY = obj->y.w;
             g_GameState.unk1 = 0;
             obj->substate2 = 1;
         }
@@ -755,8 +755,8 @@ void x17_CameraShake(Obj *obj) {
                     D_8009C377 = 2;
                     /* Scalar accesses preserve the order of timer and camera stores. */
                     *(s16 *)((u8 *)obj + 8) = 30;
-                    *(s32 *)((u8 *)obj + 0x10) = D_1F8000EE;
-                    obj->y.w = D_1F8000F2;
+                    *(s32 *)((u8 *)obj + 0x10) = sp_CamPosX;
+                    obj->y.w = sp_CamPosY;
                     g_GameState.unk1 = 1;
                     Sound_Play2(0x28, 0x7F);
                     obj->substate2 = 3;
@@ -775,16 +775,16 @@ void x17_CameraShake(Obj *obj) {
     case 3:
         jitter = Rand();
         base = obj->x.w - 4;
-        cameraX = &D_1F8000EE;
+        cameraX = &sp_CamPosX;
         *cameraX = base + (jitter & 7);
         jitter = Rand();
         base = obj->y.w - 2;
-        D_1F8000F2 = base + (jitter & 3);
+        sp_CamPosY = base + (jitter & 3);
         /* Keep the timer and saved X accesses after the scratchpad writes. */
         if (--*(s16 *)((u8 *)obj + 8) <= 0) {
             D_8009C377 = 0;
             *cameraX = *(s32 *)((u8 *)obj + 0x10);
-            D_1F8000F2 = obj->y.w;
+            sp_CamPosY = obj->y.w;
             D_8009BCA2 = 1;
             g_GameState.unk1 = 0;
             obj->substate2 = 4;

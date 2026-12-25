@@ -22,13 +22,13 @@ void x02_SaveSpritesStartingPosSubtract(Obj *obj) {
             obj->tpage = 6;
         }
         obj->anim = D_8011EBEC[obj->variant];
-        obj->model = D_1F8002C8[3];
+        obj->model = sp_TexSlots[3];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
         /* A scalar store keeps the camera Y load after the X update. */
-        *(s16 *)((u8 *)obj + 0x12) = obj->originX - D_1F800176;
-        obj->y.h.i = obj->originY - D_1F800186;
+        *(s16 *)((u8 *)obj + 0x12) = obj->originX - sp_ViewLeft;
+        obj->y.h.i = obj->originY - sp_ViewBottom;
         obj->inView = 1;
         ObjList3_Push(obj);
         Anim_Tick(obj);
@@ -90,7 +90,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
         obj->renderFlags = 1;
         obj->clut = GetClut(128, 511);
         obj->tpage = D_8011BA00[obj->subtype].layer;
-        obj->model = D_1F8002C8[D_8011BA00[obj->subtype].texture];
+        obj->model = sp_TexSlots[D_8011BA00[obj->subtype].texture];
         if (obj->subtype == 1) {
             if (!D_8009C1A9) {
                 /* Preserve the layer store before the animation lookup. */
@@ -413,8 +413,8 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
         break;
     case 1:
         /* Keep the X update before the camera Y load. */
-        *(s16 *)((u8 *)obj + 0x12) = obj->originX - D_1F800176;
-        obj->y.h.i = obj->originY - D_1F800186;
+        *(s16 *)((u8 *)obj + 0x12) = obj->originX - sp_ViewLeft;
+        obj->y.h.i = obj->originY - sp_ViewBottom;
         obj->inView = 1;
         ObjList3_Push(obj);
         Anim_Tick(obj);
@@ -462,8 +462,8 @@ void x02_RunTimedTransActivateTwo(Obj *obj) {
         /* Keep both position reads after the transition flag writes. */
         x = (*(Fix32 *volatile *)&obj->xRef)->w;
         y = *(volatile s32 *)&obj->y.w;
-        D_1F800190 = y;
-        D_1F80018C = x;
+        sp_CamTargetY = y;
+        sp_CamTargetX = x;
         obj->timer = 60;
         obj->substate2++;
         break;
@@ -520,9 +520,9 @@ void x02_StartAreaTransOnPlayer(Obj *obj) {
             D_800A38D0 = 0;
             x = (*(Fix32 *volatile *)&obj->xRef)->w;
             y = *(volatile s32 *)&obj->y.w;
-            D_1F800190 = y;
+            sp_CamTargetY = y;
             obj->timer = 10;
-            D_1F80018C = x;
+            sp_CamTargetX = x;
         }
         break;
     case 1:
@@ -697,10 +697,10 @@ void x02_InitTransObjsUpdateParent(Obj *obj) {
             switch (obj->substate) {
             case 0: {
                 s32 inRange;
-                if (!D_8009BCA2 || (u16)(obj->xRef->h.i - D_1F800176) > 300) {
+                if (!D_8009BCA2 || (u16)(obj->xRef->h.i - sp_ViewLeft) > 300) {
                     inRange = 0;
                 } else {
-                    inRange = (u16)(D_1F800186 - (obj->y.h.i + 16)) <= 200;
+                    inRange = (u16)(sp_ViewBottom - (obj->y.h.i + 16)) <= 200;
                 }
                 if (inRange) {
                     obj->substate++;
@@ -802,7 +802,7 @@ void x02_ChooseInteractProgTriggerEvent(Obj *obj) {
         D_800A544A = 0;
         {
             s16 facing = *(s16 *)obj->padBC;
-            D_1F8001C6 = 0;
+            sp_FadeLevel = 0;
             *(volatile u16 *)&obj->dirFlags = facing;
         }
         D_800A539C = 1;
@@ -877,7 +877,7 @@ void x02_RandomInteraction(Obj *obj) {
         D_800A544A = 0;
         {
             s16 facing = *(s16 *)obj->padBC;
-            D_1F8001C6 = 0;
+            sp_FadeLevel = 0;
             *(volatile u16 *)&obj->dirFlags = facing;
         }
         D_800A539C = 1;

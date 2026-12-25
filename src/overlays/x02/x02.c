@@ -17,28 +17,28 @@ void x02_AreaExits(Obj *obj) {
         D_8007C5D4[obj->subtype](obj);
         switch (g_Area) {
         case 1:
-            if (D_1F800172 == 0) {
+            if (sp_CameraZ == 0) {
                 if (g_PlayerX < 30 && g_PlayerY >= -59) {
                     Event_TryStart((u8 *)obj, 1, 0);
                 }
-            } else if (sp_CameraX < 30 && D_1F80016E >= -77) {
+            } else if (sp_CameraX < 30 && sp_CameraY >= -77) {
                 Event_TryStart((u8 *)obj, 1, 1);
             }
             break;
         case 2:
-            if (sp_CameraX < 30 && D_1F80016E >= -59) {
+            if (sp_CameraX < 30 && sp_CameraY >= -59) {
                 Event_TryStart((u8 *)obj, 1, 0);
             }
             break;
         case 4:
-            if (sp_CameraX < 28 && D_1F80016E >= -87) {
+            if (sp_CameraX < 28 && sp_CameraY >= -87) {
                 Event_TryStart((u8 *)obj, 1, 0);
             }
             break;
         case 5:
-            if (sp_CameraX >= 296 && D_1F80016E >= -59) {
+            if (sp_CameraX >= 296 && sp_CameraY >= -59) {
                 Event_TryStart((u8 *)obj, 1, 0);
-            } else if (D_1F800172 > 700) {
+            } else if (sp_CameraZ > 700) {
                 Event_TryStart((u8 *)obj, 1, 2);
             }
             break;
@@ -90,7 +90,7 @@ void x02_SetSpritePalAnimSubtypes(Obj *obj) {
             obj->anim = D_8011E510;
             break;
         }
-        obj->model = D_1F8002C8[3];
+        obj->model = sp_TexSlots[3];
         Anim_ReloadCountdown(obj);
         break;
     case 1:

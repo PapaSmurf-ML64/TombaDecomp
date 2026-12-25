@@ -436,7 +436,7 @@ void x10_SelectHitReactSubtypeContact(Obj *obj, Obj *other) {
             other->onFlaggedCell = 0;
         }
     }
-    D_1F80019E = 0;
+    sp_ScanCount = 0;
 }
 
 /* Link on a close hit or put one object into its recoil state. */
@@ -450,7 +450,7 @@ void x10_LinkOnCloseHitPut(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
         if (!(other->active & 2) && !(obj->active & 2)) {
 #else
-        if (!(other->active & 2) && !(obj->active & 2) && !D_1F8001A4) {
+        if (!(other->active & 2) && !(obj->active & 2) && !sp_ContactBlocked) {
 #endif
             obj->active = 2;
             obj->dirFlags = other->xRef->h.i > obj->xRef->h.i;
@@ -465,7 +465,7 @@ void x10_LinkOnCloseHitPut(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
         if (!(other->active & 2) && !(obj->active & 2)) {
 #else
-        if (!(other->active & 2) && !(obj->active & 2) && !D_1F8001A4) {
+        if (!(other->active & 2) && !(obj->active & 2) && !sp_ContactBlocked) {
 #endif
             obj->active = 2;
             obj->dirFlags = other->xRef->h.i > obj->xRef->h.i;
@@ -499,7 +499,7 @@ void x10_LinkOnCloseHitPut(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
         if (!(other->active & 2) && !(obj->active & 2)) {
 #else
-        if (!(other->active & 2) && !D_1F8001A4 && !(obj->active & 2)) {
+        if (!(other->active & 2) && !sp_ContactBlocked && !(obj->active & 2)) {
 #endif
             obj->active = 2;
             obj->dirFlags = other->xRef->h.i > obj->xRef->h.i;
@@ -533,7 +533,7 @@ void x10_ResolveSideTopBottomContacts(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
         if ((s16)Contact_PushOutSolidX((u8 *)obj, (u8 *)other) && !(obj->active & 2)) {
 #else
-        if ((s16)Contact_PushOutSolidX((u8 *)obj, (u8 *)other) && !(obj->active & 2) && !D_1F8001A4) {
+        if ((s16)Contact_PushOutSolidX((u8 *)obj, (u8 *)other) && !(obj->active & 2) && !sp_ContactBlocked) {
 #endif
             obj->active = 2;
             obj->dirFlags = other->xRef->h.i > obj->xRef->h.i;
@@ -572,7 +572,7 @@ void x10_ResolveSideTopBottomContacts(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
         if (!(obj->active & 2)) {
 #else
-        if (!(obj->active & 2) && !D_1F8001A4) {
+        if (!(obj->active & 2) && !sp_ContactBlocked) {
 #endif
             obj->active = 2;
             obj->dirFlags = other->xRef->h.i > obj->xRef->h.i;
@@ -589,7 +589,7 @@ void x10_ResolveSideTopBottomContacts(Obj *obj, Obj *other) {
         } else if (!(obj->active & 2)) {
             if (other->scriptControl) {
 #ifndef VERSION_JP
-                if (!D_1F8001A4) {
+                if (!sp_ContactBlocked) {
 #endif
                     parent = other->parent;
                     child = other->child;
@@ -838,7 +838,7 @@ extern s32 Contact_SeparateMinAxisStateful(Obj *obj, Obj *other);
 /* Clear the scratch counter when the object-pair check succeeds. */
 void x10_ClearScratchCounterObjPair(Obj *obj, Obj *other) {
     if (Contact_SeparateMinAxisStateful(obj, other)) {
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
@@ -965,8 +965,8 @@ void x10_TestPtOutlineAttachOn(Obj *p, Obj *other) {
     obj->unkB8 = side;
     obj->unkBA = obj->y.h.i - other->y.h.i;
     obj->velY2 = 0;
-    D_1F80019E = 0;
-    D_1F8003C0 = other;
+    sp_ScanCount = 0;
+    sp_ContactObj = other;
 }
 
 /* Check the height-dependent contact bounds and copy the facing bit on a hit. */
@@ -1000,7 +1000,7 @@ void x10_CheckHeightDependentContactBounds(Obj *obj, Obj *other) {
         if (Contact_ApplyResponseA((u8 *)obj, (u8 *)other)) {
             other->dirFlags = obj->dirFlags & 1;
         }
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
@@ -1193,7 +1193,7 @@ void x10_SetUpThreeLinkedParts(Obj *obj) {
         obj->renderFlags = 0;
         obj->drawMode = 2;
         obj->anim = D_8013104C[obj->subtype];
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         /* Fetch the bounds index independently of the animation and subtype switch. */
         bounds = D_8012E698[*(volatile u8 *)&obj->subtype];
         obj->boxHalfW = *bounds++;
@@ -1232,10 +1232,10 @@ void x10_SetUpThreeLinkedParts(Obj *obj) {
         if (!obj->substate) {
             s16 dy;
             s32 inRange;
-            if ((u16)(obj->xRef2->h.i - D_1F800172 + 45) > 90) {
+            if ((u16)(obj->xRef2->h.i - sp_CameraZ + 45) > 90) {
                 inRange = 0;
             } else {
-                dy = D_1F80016E - obj->y.h.i;
+                dy = sp_CameraY - obj->y.h.i;
                 if (dy >= -31 || (u16)(dy + 172) > 172) {
                     inRange = 0;
                 } else {

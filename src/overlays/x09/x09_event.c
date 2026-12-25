@@ -49,7 +49,7 @@ void x09_CarryPlayerLeftOnBobbing(Obj *obj) {
         obj->renderFlags = 0;
         obj->hitFlag = 0;
         obj->anim = D_8012CF40[obj->variant];
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -504,8 +504,8 @@ void x09_RunTimedTransActivateTwo(Obj *obj) {
         /* Keep both position reads after the transition flag writes. */
         x = (*(Fix32 *volatile *)&obj->xRef)->w;
         y = *(volatile s32 *)&obj->y.w;
-        D_1F800190 = y;
-        D_1F80018C = x;
+        sp_CamTargetY = y;
+        sp_CamTargetX = x;
         obj->timer = 60;
         obj->substate2++;
         break;
@@ -558,9 +558,9 @@ void x09_StartStage14Area5(Obj *obj) {
             /* Keep the position reads after the event setup. */
             x = (*(Fix32 *volatile *)&obj->xRef)->w;
             y = *(volatile s32 *)&obj->y.w;
-            D_1F800190 = y;
+            sp_CamTargetY = y;
             obj->timer = 10;
-            D_1F80018C = x;
+            sp_CamTargetX = x;
         }
         break;
     case 1:
@@ -740,10 +740,10 @@ void x09_AnimLinkedPartsDispatchMain(Obj *obj) {
 
                 if (!D_8009BCA2) {
                     visible = 0;
-                } else if ((u16)(obj->xRef->h.i - D_1F800176) > 300) {
+                } else if ((u16)(obj->xRef->h.i - sp_ViewLeft) > 300) {
                     visible = 0;
                 } else {
-                    visible = (u16)(D_1F800186 - (obj->y.h.i + 16)) <= 200;
+                    visible = (u16)(sp_ViewBottom - (obj->y.h.i + 16)) <= 200;
                 }
                 if (visible) {
                     obj->substate++;
@@ -781,7 +781,7 @@ void x09_SubmitSpriteDirectlyScrollRel(Obj *obj) {
 #endif
         obj->renderFlags = 0;
         obj->anim = D_8012D3E8[obj->variant];
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->depth = 0;
         obj->originX = obj->x.h.i;
         obj->originY = obj->y.h.i;
@@ -796,7 +796,7 @@ void x09_SubmitSpriteDirectlyScrollRel(Obj *obj) {
             ObjList6_Push(obj);
             break;
         case 1:
-            x = obj->originX - D_1F800176;
+            x = obj->originX - sp_ViewLeft;
             if (x < -256) {
                 x = (x & 0xFFFu) >> 3;
             } else {
@@ -805,7 +805,7 @@ void x09_SubmitSpriteDirectlyScrollRel(Obj *obj) {
             if (x < 352) {
                 /* Keep the X store ahead of the vertical scroll load. */
                 *(s16 *)((u8 *)obj + 0x12) = x;
-                y = obj->originY - D_1F800186;
+                y = obj->originY - sp_ViewBottom;
                 if (y < obj->originZ) {
                     y = obj->originZ;
                 }
@@ -879,7 +879,7 @@ void x09_MoveLinkedObjCarrierRelease(Obj *obj) {
         Obj_ApplyVelY2(obj);
         Anim_Tick(obj);
         if (obj->hitFlag || Coll_RecordFirstGroundSpan(obj, obj->xRef->h.i, (s16)(obj->y.h.i + 64)) ||
-            (sp_PadPressed & D_1F8003C8) || (sp_PadPressed & D_1F8003C6) ||
+            (sp_PadPressed & sp_BtnCancel) || (sp_PadPressed & sp_BtnJump) ||
             Coll_ProbeGroundThreePoints(obj, 4, 0)) {
             obj->groundState = 0;
             obj->actionId = 0;
@@ -1066,7 +1066,7 @@ void x09_RotCarrierRespondInputTurn(Obj *obj) {
         if (D_8009B698[9]) {
             x09_MoveRotCenterPosSprite(obj, frame, angle);
             pad = g_PadHeld;
-            if (*pad & D_1F8003C6) {
+            if (*pad & sp_BtnJump) {
                 D_8009B698[9] = 0;
                 obj->substate = 0x27;
                 obj->substate2 = 0;
@@ -1130,7 +1130,7 @@ void x09_RotCarrierRespondInputTurn(Obj *obj) {
         obj->y.h.i += D_8009E454->velY2;
         Anim_Tick(obj);
         pad = g_PadHeld;
-        if (*pad & D_1F8003C6) {
+        if (*pad & sp_BtnJump) {
             D_8009B698[9] = 0;
             obj->substate = 0x27;
             obj->substate2 = 0;
@@ -1208,7 +1208,7 @@ void x09_RideCarrierObjOnEntry(Obj *obj) {
         obj->substate2++;
     case 1:
         Anim_Tick(obj);
-        if (sp_PadPressed & D_1F8003C6) {
+        if (sp_PadPressed & sp_BtnJump) {
             D_8009B698[9] = 0;
             obj->state = 1;
             obj->substate = 0x27;
@@ -1483,10 +1483,10 @@ void x09_MoveCarrierProbingAheadContact(Obj *obj) {
                 hits += x09_SelectCollStreamRunProbe(obj, x, (s16)((s16)(obj->y.h.i - 21) - y), other->subtype);
             }
             if (!hits) obj->y.w -= 0x18000;
-            if (!(D_1F8001F8 & 15)) Sound_Play(0x1D, 0);
+            if (!(sp_FrameCount & 15)) Sound_Play(0x1D, 0);
         } else if (g_PadHeld[0] & X09_PAD_DOWN) {
             common_SetHudAnimIfChanged(obj, 12);
-            if (!(D_1F8001F8 & 15)) Sound_Play(0x1D, 0);
+            if (!(sp_FrameCount & 15)) Sound_Play(0x1D, 0);
             obj->y.w += 0x28000;
             if (obj->hitFlag) {
                 obj->rot = D_80114638[obj->slopeAngle];
@@ -1547,7 +1547,7 @@ void x09_MoveCarrierProbingAheadContact(Obj *obj) {
         }
         break;
     }
-    if (sp_PadPressed & D_1F8003C6) {
+    if (sp_PadPressed & sp_BtnJump) {
 #ifndef VERSION_JP
         D_8009C618 = 0;
 #endif
@@ -1557,7 +1557,7 @@ void x09_MoveCarrierProbingAheadContact(Obj *obj) {
         /* Keep the X store before the options check. */
         *(volatile s16 *)&obj->xRef->h.i = obj->xRef->h.i + (obj->dirFlags & 1 ? 16 : -16);
         if (D_8009BCEC & 0x40) {
-            if (g_PadHeld[0] & D_1F8003C4) obj->unkA7 = 1;
+            if (g_PadHeld[0] & sp_BtnConfirm) obj->unkA7 = 1;
         }
         obj->substate = 2;
         obj->substate2 = 0;
@@ -1595,11 +1595,11 @@ s32 x09_FindParentLinkedActor(Obj *obj) {
     Obj *other;
     s16 x, y;
 
-    D_1F80019E = D_1F800254;
-    if (!D_1F80019E) goto done;
+    sp_ScanCount = D_1F800254;
+    if (!sp_ScanCount) goto done;
 next:
     other = *list++;
-    D_1F80019E--;
+    sp_ScanCount--;
     /* Test the type byte separately from the active flag. */
     if (!(other->active & 1) || *((u8 *)other + 2) != 0x1C) goto skip;
     if ((u16)(obj->xRef2->h.i - other->xRef2->h.i + 45) > 90) goto skip;
@@ -1613,7 +1613,7 @@ next:
     y = obj->y.h.i - (other->y.h.i + (other->boxH - other->boxHalfH));
     if (x09_SelectCollStreamRunProbe3(obj, x, y, other->subtype)) return 1;
 skip:
-    if (D_1F80019E) goto next;
+    if (sp_ScanCount) goto next;
 done:
     return 0;
 }
@@ -1631,7 +1631,7 @@ void x09_SpinFallingPlayImpactAnim(Obj *obj) {
         obj->boxHalfH = 8;
         obj->boxH = 16;
         obj->tpage = 9;
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->anim = D_8012D3F8;
         Anim_ReloadCountdown(obj);
         obj->rot = 0;
@@ -1800,8 +1800,8 @@ void x09_DrawSpriteParts(Obj *obj) {
     if (!obj->anim) {
         return;
     }
-    Gte_ProjectObject(obj, &D_1F800070, &D_1F800074);
-    screen = D_1F800070;
+    Gte_ProjectObject(obj, &sp_ProjXY, &sp_ProjZ);
+    screen = sp_ProjXY;
     x = screen;
     y = screen >> 16;
     frame = (s16 *)obj->model;
@@ -1809,7 +1809,7 @@ void x09_DrawSpriteParts(Obj *obj) {
     back = (obj->rot + 128) & 255;
     angle = obj->rot & 255;
     part = (X09Part *)(*(volatile s32 *)&obj->model + frame[1]);
-    D_1F800078 = frame[0];
+    sp_RenderTemp = frame[0];
     do {
         /* Load both offsets as bytes before extending their signs. */
         dx = (s8)*(u8 *)&part->x;
@@ -1858,16 +1858,16 @@ void x09_DrawSpriteParts(Obj *obj) {
             ((u8 *)quad)[5] = *(s32 *)obj->pad60;
             ((u8 *)quad)[6] = obj->scale;
             if (obj->fixedDepth) {
-                failed = Gfx_AddPrimAtZ(&quad->tag, sp_CurFrameBuffer + 16, D_1F800074, obj->depth, 0x9000000);
+                failed = Gfx_AddPrimAtZ(&quad->tag, sp_CurFrameBuffer + 16, sp_ProjZ, obj->depth, 0x9000000);
             } else {
-                failed = Gfx_AddPrimAtOffsetZ(&quad->tag, sp_CurFrameBuffer + 16, D_1F800074, obj->depth, 0x9000000);
+                failed = Gfx_AddPrimAtOffsetZ(&quad->tag, sp_CurFrameBuffer + 16, sp_ProjZ, obj->depth, 0x9000000);
             }
             if (!failed) {
                 sp_NextPrim += sizeof(*quad);
             }
         }
         part++;
-    } while (--D_1F800078);
+    } while (--sp_RenderTemp);
 }
 
 #undef X09_TOP_X
@@ -1927,13 +1927,13 @@ u8 *x09_ProjectSubmitGroupFlatTex(void *model, void *ot) {
 
             gte_ldv3c(&((X09SrcFT3 *)model)->v0);
             gte_rtpt();
-            gte_stflg(&D_1F800070);
-            if (D_1F800070 < 0) {
+            gte_stflg(&sp_ProjXY);
+            if (sp_ProjXY < 0) {
                 goto next;
             }
             gte_nclip();
-            gte_stopz(&D_1F800070);
-            if (D_1F800070 <= 0) {
+            gte_stopz(&sp_ProjXY);
+            if (sp_ProjXY <= 0) {
                 goto next;
             }
             gte_avsz3();
@@ -2119,21 +2119,21 @@ u8 *x09_ProjectSubmitGroupFlatTex2(void *model, void *ot) {
 
             gte_ldv3c(&((X09SrcFT4 *)model)->v0);
             gte_rtpt();
-            gte_stflg(&D_1F800070);
-            if (D_1F800070 < 0) {
+            gte_stflg(&sp_ProjXY);
+            if (sp_ProjXY < 0) {
                 goto next;
             }
             gte_nclip();
-            gte_stopz(&D_1F800070);
-            if (D_1F800070 <= 0) {
+            gte_stopz(&sp_ProjXY);
+            if (sp_ProjXY <= 0) {
                 goto next;
             }
             poly = (X09PolyFT4 *)sp_NextPrim;
             gte_stsxy3_m(*(u32 *)&poly->x0, *(u32 *)&poly->x1, *(u32 *)&poly->x2);
             gte_ldv0(&((X09SrcFT4 *)model)->v3);
             gte_rtps();
-            gte_stflg(&D_1F800070);
-            if (D_1F800070 & 0x7F810000) {
+            gte_stflg(&sp_ProjXY);
+            if (sp_ProjXY & 0x7F810000) {
                 goto next;
             }
             gte_avsz4();
@@ -2211,13 +2211,13 @@ u8 *x09_ProjectSubmitGroupGouraudTex(void *model, void *ot) {
 
             gte_ldv3c(&((X09SrcGT3 *)model)->v0);
             gte_rtpt();
-            gte_stflg(&D_1F800070);
-            if (D_1F800070 < 0) {
+            gte_stflg(&sp_ProjXY);
+            if (sp_ProjXY < 0) {
                 goto next;
             }
             gte_nclip();
-            gte_stopz(&D_1F800070);
-            if (D_1F800070 <= 0) {
+            gte_stopz(&sp_ProjXY);
+            if (sp_ProjXY <= 0) {
                 goto next;
             }
             gte_avsz3();
@@ -2296,21 +2296,21 @@ u8 *x09_ProjectSubmitGroupGouraudTex2(void *model, void *ot) {
 
             gte_ldv3c(&((X09SrcGT4 *)model)->v0);
             gte_rtpt();
-            gte_stflg(&D_1F800070);
-            if (D_1F800070 < 0) {
+            gte_stflg(&sp_ProjXY);
+            if (sp_ProjXY < 0) {
                 goto next;
             }
             gte_nclip();
-            gte_stopz(&D_1F800070);
-            if (D_1F800070 <= 0) {
+            gte_stopz(&sp_ProjXY);
+            if (sp_ProjXY <= 0) {
                 goto next;
             }
             poly = (X09PolyGT4 *)sp_NextPrim;
             gte_stsxy3_m(*(u32 *)&poly->x0, *(u32 *)&poly->x1, *(u32 *)&poly->x2);
             gte_ldv0(&((X09SrcGT4 *)model)->v3);
             gte_rtps();
-            gte_stflg(&D_1F800070);
-            if (D_1F800070 & 0x7F810000) {
+            gte_stflg(&sp_ProjXY);
+            if (sp_ProjXY & 0x7F810000) {
                 goto next;
             }
             gte_avsz4();
@@ -2499,11 +2499,11 @@ void x09_ProbeSidesOverlapPlatFollow(Obj *obj, Obj *other) {
         if (x09_SelectCollStreamRunProbe2(obj, first, (s16)(y + obj->boxHalfH), other->subtype)) {
             Coll_ApplyGroundSlope(obj);
             obj->xRef->h.i += other->velX2;
-            D_1F80019E = 0;
+            sp_ScanCount = 0;
             obj->velY2 = 0;
         } else if (x09_SelectCollStreamRunProbe(obj, first, (s16)(y - 12), other->subtype)) {
             if (obj->velY2 < 0) obj->velY2 = 0;
-            D_1F80019E = 0;
+            sp_ScanCount = 0;
         }
         if (check && x09_SelectCollStreamProbeMode(obj, first, y + 8, 0, other->subtype)) {
             obj->unkA6 = 2;
@@ -2514,11 +2514,11 @@ void x09_ProbeSidesOverlapPlatFollow(Obj *obj, Obj *other) {
         }
         if (x09_SelectCollStreamRunProbe(obj, first, (s16)(y - 12), other->subtype)) {
             if (obj->velY2 < 0) obj->velY2 = 0;
-            D_1F80019E = 0;
+            sp_ScanCount = 0;
         } else if (x09_SelectCollStreamRunProbe2(obj, first, (s16)(y + obj->boxHalfH), other->subtype)) {
             Coll_ApplyGroundSlope(obj);
             obj->xRef->h.i += other->velX2;
-            D_1F80019E = 0;
+            sp_ScanCount = 0;
             obj->velY2 = 0;
         }
 #endif
@@ -2528,11 +2528,11 @@ void x09_ProbeSidesOverlapPlatFollow(Obj *obj, Obj *other) {
         if (x09_SelectCollStreamRunProbe2(obj, second, (s16)(y + obj->boxHalfH), other->subtype)) {
             Coll_ApplyGroundSlope(obj);
             obj->xRef->h.i += other->velX2;
-            D_1F80019E = 0;
+            sp_ScanCount = 0;
             obj->velY2 = 0;
         } else if (x09_SelectCollStreamRunProbe(obj, second, (s16)(y - 12), other->subtype)) {
             if (obj->velY2 < 0) obj->velY2 = 0;
-            D_1F80019E = 0;
+            sp_ScanCount = 0;
         }
         if (check && x09_SelectCollStreamProbeMode(obj, second, y + 8, 1, other->subtype)) {
             obj->unkA6 = 3;
@@ -2543,11 +2543,11 @@ void x09_ProbeSidesOverlapPlatFollow(Obj *obj, Obj *other) {
         }
         if (x09_SelectCollStreamRunProbe(obj, second, (s16)(y - 12), other->subtype)) {
             if (obj->velY2 < 0) obj->velY2 = 0;
-            D_1F80019E = 0;
+            sp_ScanCount = 0;
         } else if (x09_SelectCollStreamRunProbe2(obj, second, (s16)(y + obj->boxHalfH), other->subtype)) {
             Coll_ApplyGroundSlope(obj);
             obj->xRef->h.i += other->velX2;
-            D_1F80019E = 0;
+            sp_ScanCount = 0;
             obj->velY2 = 0;
         }
 #endif
@@ -2558,12 +2558,12 @@ void x09_ProbeSidesOverlapPlatFollow(Obj *obj, Obj *other) {
             x09_SelectCollStreamRunProbe2(obj, second, (s16)(y + obj->boxHalfH), other->subtype)) {
             Coll_ApplyGroundSlope(obj);
             obj->xRef->h.i += other->velX2;
-            D_1F80019E = 0;
+            sp_ScanCount = 0;
             obj->velY2 = 0;
         } else if (x09_SelectCollStreamRunProbe(obj, first, (s16)(y - 12), other->subtype) ||
                    x09_SelectCollStreamRunProbe(obj, first, (s16)(y - 12), other->subtype)) {
             if (obj->velY2 < 0) obj->velY2 = 0;
-            D_1F80019E = 0;
+            sp_ScanCount = 0;
         }
         if (check) {
             if (x09_SelectCollStreamProbeMode(obj, first, y + 8, 0, other->subtype)) {
@@ -2584,12 +2584,12 @@ void x09_ProbeSidesOverlapPlatFollow(Obj *obj, Obj *other) {
         if (x09_SelectCollStreamRunProbe(obj, first, (s16)(y - 12), other->subtype) ||
             x09_SelectCollStreamRunProbe(obj, first, (s16)(y - 12), other->subtype)) {
             if (obj->velY2 < 0) obj->velY2 = 0;
-            D_1F80019E = 0;
+            sp_ScanCount = 0;
         } else if (x09_SelectCollStreamRunProbe2(obj, first, (s16)(y + obj->boxHalfH), other->subtype) ||
                    x09_SelectCollStreamRunProbe2(obj, second, (s16)(y + obj->boxHalfH), other->subtype)) {
             Coll_ApplyGroundSlope(obj);
             obj->xRef->h.i += other->velX2;
-            D_1F80019E = 0;
+            sp_ScanCount = 0;
             obj->velY2 = 0;
         }
 #endif
@@ -2615,7 +2615,7 @@ void x09_ProbeOverlapObjMarkContact(Obj *obj, Obj *other) {
             obj->hitFlag = 1;
             D_8009BC9C = 0;
         }
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
@@ -2662,7 +2662,7 @@ void x09_SelectContactRespSpawnType(Obj *obj, Obj *other) {
                 other->dirFlags = ~facing & 1;
             }
         }
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
@@ -2690,7 +2690,7 @@ void x09_ApplyContactReactRestorePlayer(Obj *obj, Obj *other) {
             }
             other->scriptControl = 0;
         }
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
@@ -2705,7 +2705,7 @@ void x09_SetContactSideAttachObj(Obj *obj, Obj *other) {
         }
         other->hitFlag = 0;
 #ifndef VERSION_JP
-        if (D_1F8001A4) {
+        if (sp_ContactBlocked) {
             return;
         }
 #endif
@@ -2771,7 +2771,7 @@ void x09_SetContactSideAttachObj(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
             } else if (!(obj->active & 2)) {
 #else
-            } else if (!D_1F8001A4 && !(obj->active & 2)) {
+            } else if (!sp_ContactBlocked && !(obj->active & 2)) {
 #endif
                 obj->active = 2;
                 obj->dirFlags = other->xRef->h.i > obj->xRef->h.i;
@@ -2833,7 +2833,7 @@ void x09_SelectContactRespModeSide(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
         if (!(other->active & 2) && !(obj->active & 2)) {
 #else
-        if (!(other->active & 2) && !D_1F8001A4 && !(obj->active & 2)) {
+        if (!(other->active & 2) && !sp_ContactBlocked && !(obj->active & 2)) {
 #endif
             if (hit == 2 && other->scriptControl == 1) {
                 if (obj->actionId == 1) {
@@ -2868,7 +2868,7 @@ void x09_SelectContactRespModeSide(Obj *obj, Obj *other) {
         }
         break;
     }
-    D_1F80019E = 0;
+    sp_ScanCount = 0;
 }
 
 /* Select the contact reaction and clear the scratchpad contact flag. */
@@ -2904,7 +2904,7 @@ void x09_SelectContactReactClearScratchpad(Obj *obj, Obj *other) {
                 obj->actionId = 2;
             }
         }
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
@@ -2912,12 +2912,12 @@ void x09_SelectContactReactClearScratchpad(Obj *obj, Obj *other) {
 void x09_OnContactResetObjRecord(Obj *obj, Obj *other) {
     if ((s16)Contact_TestPointPushOutA((u8 *)obj, (u8 *)other)) {
         obj->contactState = 4;
-        obj->unkB8 = D_1F8003BC;
+        obj->unkB8 = sp_ContactOffset;
         obj->unkBA = 0;
         obj->velY2 = 0;
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
         other->unkA7 = 1;
-        D_1F8003C0 = other;
+        sp_ContactObj = other;
     }
 }
 
@@ -2945,8 +2945,8 @@ void x09_ProbeAheadObjMoveToward(Obj *obj, Obj *other) {
         } else {
             obj->xRef->h.i += 12;
         }
-        D_1F80019E = 0;
-        D_1F8003C0 = other;
+        sp_ScanCount = 0;
+        sp_ContactObj = other;
     }
 }
 
@@ -3013,7 +3013,7 @@ void x09_CarryObjPlatDisplacementSuccessful(Obj *obj, Obj *other) {
         obj->xRef->h.i += other->velX2;
         obj->y.h.i += other->velY2;
         obj->y.h.frac = 0;
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
@@ -3042,7 +3042,7 @@ void x09_MoveObjsReactStep5(Obj *obj, Obj *other) {
     obj->state = 2;
     obj->substate = 5;
     obj->substate2 = 0;
-    D_1F80019E = 0;
+    sp_ScanCount = 0;
 }
 
 extern s32 Contact_SeparateMinAxisStateful(Obj *obj, Obj *other);
@@ -3120,7 +3120,7 @@ void x09_PlaceObjOffsetRiseChange(Obj *obj) {
         }
         break;
     case 1:
-        if ((D_1F8001F8 + D_1F800198) & 3) {
+        if ((sp_FrameCount + sp_LoopIdx) & 3) {
             Obj_DispatchIfVisible(obj);
         }
         Anim_Tick(obj);
@@ -3139,7 +3139,7 @@ void x09_PlaceObjOffsetRiseChange(Obj *obj) {
             obj->anim = D_8012DDE8[0];
             Anim_ReloadCountdown(obj);
         }
-        if (((D_1F8001F8 + D_1F800198) & 15) == 0 &&
+        if (((sp_FrameCount + sp_LoopIdx) & 15) == 0 &&
 #ifdef VERSION_EU
             D_800A38EA + 160 < obj->y.h.i) {
 #else
@@ -3159,7 +3159,7 @@ void x09_PlaceObjOffsetRiseChange(Obj *obj) {
             obj->anim = D_8012DDA4[0];
             Anim_ReloadCountdown(obj);
         }
-        if ((D_1F8001F8 + D_1F800198) & 3) {
+        if ((sp_FrameCount + sp_LoopIdx) & 3) {
             Obj_DispatchIfVisible(obj);
         }
         break;
@@ -3246,7 +3246,7 @@ void x09_WaitCamSubtypeTimerChecking(Obj *obj) {
             if ((u16)(sp_CameraX - x->h.i + 100) > 240) {
                 near = 0;
             } else {
-                near = (u16)(D_1F80016E - obj->y.h.i + 80) <= 200;
+                near = (u16)(sp_CameraY - obj->y.h.i + 80) <= 200;
             }
             if (near) {
                 if (!D_8012A614[Rand() & 7]) {
@@ -3346,17 +3346,17 @@ void x09_SelectTypePlayAnimPeriodic(Obj *obj) {
         if (--obj->timer == -1) obj->substate2++;
         if (*kind == 1) {
             if (obj->inView) {
-                if (((D_1F8001F8 + D_1F800198) & (32 * 2 - 1)) == 0) {
+                if (((sp_FrameCount + sp_LoopIdx) & (32 * 2 - 1)) == 0) {
                     if (Rand() & 1) Sound_PlayGetChannel(149);
-                } else if (((D_1F8001F8 + D_1F800198) & (32 - 1)) == 0) {
+                } else if (((sp_FrameCount + sp_LoopIdx) & (32 - 1)) == 0) {
                     Sound_PlayGetChannel(149);
                 }
             }
         } else if (*kind == 2) {
             if (obj->inView) {
-                if (((D_1F8001F8 + D_1F800198) & (64 * 2 - 1)) == 0) {
+                if (((sp_FrameCount + sp_LoopIdx) & (64 * 2 - 1)) == 0) {
                     if (Rand() & 1) Sound_PlayGetChannel(150);
-                } else if (((D_1F8001F8 + D_1F800198) & (64 - 1)) == 0) {
+                } else if (((sp_FrameCount + sp_LoopIdx) & (64 - 1)) == 0) {
                     Sound_PlayGetChannel(150);
                 }
             }
@@ -3709,9 +3709,9 @@ void x09_JumpTowardTargetDropCrossing(Obj *obj) {
         break;
     }
     if (obj->inView) {
-        if (((D_1F8001F8 + D_1F800198) & (32 * 2 - 1)) == 0) {
+        if (((sp_FrameCount + sp_LoopIdx) & (32 * 2 - 1)) == 0) {
             if (Rand() & 1) Sound_PlayGetChannel(149);
-        } else if (((D_1F8001F8 + D_1F800198) & (32 - 1)) == 0) {
+        } else if (((sp_FrameCount + sp_LoopIdx) & (32 - 1)) == 0) {
             Sound_PlayGetChannel(149);
         }
     }
@@ -3830,9 +3830,9 @@ void x09_WalkPauseTurningPickAction(Obj *obj) {
         break;
     }
     if (obj->inView) {
-        if (((D_1F8001F8 + D_1F800198) & (64 * 2 - 1)) == 0) {
+        if (((sp_FrameCount + sp_LoopIdx) & (64 * 2 - 1)) == 0) {
             if (Rand() & 1) Sound_PlayGetChannel(150);
-        } else if (((D_1F8001F8 + D_1F800198) & (64 - 1)) == 0) {
+        } else if (((sp_FrameCount + sp_LoopIdx) & (64 - 1)) == 0) {
             Sound_PlayGetChannel(150);
         }
     }
@@ -4168,9 +4168,9 @@ updateGround:
             obj->y.w += obj->velY * 256;
         }
         if (obj->inView) {
-            if (((D_1F8001F8 + D_1F800198) & (64 * 2 - 1)) == 0) {
+            if (((sp_FrameCount + sp_LoopIdx) & (64 * 2 - 1)) == 0) {
                 if (Rand() & 1) Sound_PlayGetChannel(150);
-            } else if (((D_1F8001F8 + D_1F800198) & (64 - 1)) == 0) {
+            } else if (((sp_FrameCount + sp_LoopIdx) & (64 - 1)) == 0) {
                 Sound_PlayGetChannel(150);
             }
         }
@@ -4326,7 +4326,7 @@ void x09_DispatchMoveHitReactsRespawn(Obj *obj) {
                     }
                     break;
                 case 2:
-                    if (D_1F8001F8 & 3) obj->renderFlags = 1;
+                    if (sp_FrameCount & 3) obj->renderFlags = 1;
                     else obj->renderFlags = 0;
                     if (--obj->timer == 0) {
 #ifndef VERSION_JP
@@ -4360,7 +4360,7 @@ void x09_DispatchMoveHitReactsRespawn(Obj *obj) {
             x09_JumpBackwardSlideLandingResume(obj);
             if (!Obj_DispatchIfVisible(obj)) {
 periodic:
-                if (!((D_1F8001F8 + D_1F800198) & 7)) Obj_CullOffscreen(obj);
+                if (!((sp_FrameCount + sp_LoopIdx) & 7)) Obj_CullOffscreen(obj);
             }
             break;
         case 1:
@@ -4513,7 +4513,7 @@ void x09_InitUncollectedItemAnimSpin(Obj *obj) {
             obj->brightness = 79;
             obj->drawMode = 13;
         }
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->anim = D_8012D3F8;
         obj->depth = -9;
         obj->rotX = 0;
@@ -4603,7 +4603,7 @@ void x09_TrackParentPassTypeLinked(Obj *obj) {
         obj->drawMode = 0;
         obj->tpage = 9;
         obj->state++;
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->anim = D_8012D3B0[obj->variant];
         if (obj->unkA7 != 1) {
             obj->originX = obj->x.w;
@@ -4738,14 +4738,14 @@ void x09_AimNearerScreenEdgeFly(Obj *obj) {
             obj->substate2 = state + 1;
             start.x = obj->xRef->h.i;
             start.y = obj->y.h.i;
-            if (obj->xRef->h.i < D_1F800176 + 160) {
-                target.x = D_1F800176 + 32;
+            if (obj->xRef->h.i < sp_ViewLeft + 160) {
+                target.x = sp_ViewLeft + 32;
                 obj->dirFlags = 0;
             } else {
-                target.x = D_1F800176 + 288;
+                target.x = sp_ViewLeft + 288;
                 obj->dirFlags = 1;
             }
-            target.y = D_1F800186 - 200;
+            target.y = sp_ViewBottom - 200;
             obj->rotY = Math_AngleBetween(start, target);
             *(volatile s16 *)&obj->animIndex = target.x;
             *(s16 *)&obj->actionId = 0;

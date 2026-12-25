@@ -27,32 +27,32 @@ extern s16 D_8007E8F4[][2], D_8007E8F6[][2];
 /* Project an object position with the GTE and output its screen coordinates and depth. */
 #ifdef VERSION_JP
 s32 Gte_ProjectObject(Obj *obj, s32 *screen, s32 *depth) {
-    D_1F800060.x = obj->x.h.i;
-    D_1F800060.y = obj->y.h.i;
+    sp_GteVecIn.x = obj->x.h.i;
+    sp_GteVecIn.y = obj->y.h.i;
     if (*(s32 *)&g_Stage == 0x10005) {
-        D_1F800060.z = obj->z.h.i >> 2;
+        sp_GteVecIn.z = obj->z.h.i >> 2;
     } else {
-        D_1F800060.z = obj->z.h.i;
+        sp_GteVecIn.z = obj->z.h.i;
     }
     SetRotMatrix(&sp_ViewCam);
     SetTransMatrix(&sp_ViewCam);
-    gte_ldv0(&D_1F800060);
+    gte_ldv0(&sp_GteVecIn);
     gte_rtps();
     gte_stsxy(screen);
     gte_stszotz(depth);
 }
 #else
 s32 Gte_ProjectObject(Obj *obj, s32 *screen, s32 *depth) {
-    D_1F800060.x = obj->x.h.i;
-    D_1F800060.y = obj->y.h.i;
+    sp_GteVecIn.x = obj->x.h.i;
+    sp_GteVecIn.y = obj->y.h.i;
     if (*(s32 *)&g_Stage == 0x10005 && sp_CurThread->exitRequest != 3) {
-        D_1F800060.z = obj->z.h.i >> 2;
+        sp_GteVecIn.z = obj->z.h.i >> 2;
     } else {
-        D_1F800060.z = obj->z.h.i;
+        sp_GteVecIn.z = obj->z.h.i;
     }
     SetRotMatrix(&sp_ViewCam);
     SetTransMatrix(&sp_ViewCam);
-    gte_ldv0(&D_1F800060);
+    gte_ldv0(&sp_GteVecIn);
     gte_rtps();
     gte_stflg(&D_1F80008C);
     if (D_1F80008C < 0) {

@@ -1,9 +1,9 @@
 #include "common.h"
 
 #ifdef VERSION_JP
-#define X01_TALK_BTN D_1F8003C8
+#define X01_TALK_BTN sp_BtnCancel
 #else
-#define X01_TALK_BTN D_1F8003C4
+#define X01_TALK_BTN sp_BtnConfirm
 #endif
 
 extern void *D_8013EE44, *D_8013EE30;
@@ -1515,7 +1515,7 @@ void x01_StartSpawnTimerOn32(Obj *obj) {
         }
         break;
     case 1:
-        position = D_1F800176;
+        position = sp_ViewLeft;
         if ((u32)(position - 1000) >= 1181 || work[0] >= 2) {
             break;
         }
@@ -1540,7 +1540,7 @@ void x01_StartSpawnTimerOn32(Obj *obj) {
             child->subtype = 8;
             child->variant = 0;
             *(volatile s16 *)&child->x.h.i = 0;
-            child->y.h.i = D_1F80016E;
+            child->y.h.i = sp_CameraY;
             child->z.h.i = 0;
             (*(s16 *)&obj->dispatchList)++;
             child->child = (Obj *)work;
@@ -1576,7 +1576,7 @@ void x01_SpawnUpTwoObjsRandomized(Obj *obj) {
             if (child) {
                 child->active = 2;
                 child->type = OBJ_ENEMY_X01_SHAKING_CHAIN;
-                child->subtype = (*(u8 *)&D_1F8001F8 + D_1F800198) & 1;
+                child->subtype = (*(u8 *)&sp_FrameCount + sp_LoopIdx) & 1;
                 child->variant = 0;
                 index = Rand() & 3;
                 child->x.w = D_1F8000EC.x;

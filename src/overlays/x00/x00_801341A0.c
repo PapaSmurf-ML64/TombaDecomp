@@ -10,7 +10,7 @@ extern void *D_8013A614, *D_8013A618, *D_8013A61C, *D_8013A620;
 extern void *D_8013A624, *D_8013A628, *D_8013A634;
 extern u8 D_800771FC[], D_8009C115, D_800A5401;
 #ifdef VERSION_JP
-extern u16 D_1F8003C8;
+extern u16 sp_BtnCancel;
 #endif
 
 void Obj_MoveYByTable(Obj *, u16);
@@ -68,7 +68,7 @@ void x00_InteractionScript(Obj *obj) {
         obj->tpage = 1;
         obj->renderFlags = 1;
         obj->clut = GetClut(192, 480);
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->anim = D_8013A614;
         Anim_ReloadCountdown(obj);
         obj->drawMode = 0;
@@ -104,7 +104,7 @@ void x00_InteractionScript(Obj *obj) {
             case 1:
 #ifdef VERSION_JP
                 if ((u16)(D_800A53D8[1] - obj->xRef->h.i + 32) < 64 &&
-                    (sp_PadPressed & D_1F8003C8) && D_800A5401 && D_800A539C == 1) {
+                    (sp_PadPressed & sp_BtnCancel) && D_800A5401 && D_800A539C == 1) {
                     if (D_800A53D8[1] - obj->xRef->h.i > 0) {
                         obj->dirFlags = 0;
                     } else {
@@ -119,7 +119,7 @@ void x00_InteractionScript(Obj *obj) {
                 }
 #else
                 if (D_8009C618 != 3 && (u16)(D_800A53D8[1] - obj->xRef->h.i + 32) < 64 &&
-                    (sp_PadPressed & D_1F8003C4) && D_800A5401 && D_800A539C == 1) {
+                    (sp_PadPressed & sp_BtnConfirm) && D_800A5401 && D_800A539C == 1) {
                     if (D_800A53D8[1] - obj->xRef->h.i > 0) {
                         obj->dirFlags = 0;
                     } else {
@@ -147,7 +147,7 @@ void x00_InteractionScript(Obj *obj) {
         case 3:
 #ifdef VERSION_JP
             if ((u16)(D_800A53D8[1] - obj->xRef->h.i + 32) < 64 &&
-                (sp_PadPressed & D_1F8003C8) && D_800A5401 && D_800A539C == 1) {
+                (sp_PadPressed & sp_BtnCancel) && D_800A5401 && D_800A539C == 1) {
                 if (D_800A53D8[1] - obj->xRef->h.i > 0) {
                     obj->dirFlags = 0;
                 } else {
@@ -159,7 +159,7 @@ void x00_InteractionScript(Obj *obj) {
             }
 #else
             if (D_8009C618 != 3 && (u16)(D_800A53D8[1] - obj->xRef->h.i + 32) < 64 &&
-                (sp_PadPressed & D_1F8003C4) && D_800A5401 && D_800A539C == 1) {
+                (sp_PadPressed & sp_BtnConfirm) && D_800A5401 && D_800A539C == 1) {
                 if (D_800A53D8[1] - obj->xRef->h.i > 0) {
                     obj->dirFlags = 0;
                 } else {
@@ -277,9 +277,9 @@ void x00_InteractionScript(Obj *obj) {
             }
             break;
         case 15:
-            D_1F8001CC = 1;
+            sp_MainState = 1;
             D_1F8001CD = 3;
-            D_1F8001C6 = 2;
+            sp_FadeLevel = 2;
             Seq_PrepareStage(0);
             Thread_Open(1, Movie_Thread);
             obj->unkB6++;
@@ -457,7 +457,7 @@ void x00_TurnTowardCamSteeringBack(Obj *obj) {
         from.x = obj->xRef->h.i;
         from.y = obj->y.h.i;
         to.x = sp_CameraX;
-        to.y = D_1F80016E;
+        to.y = sp_CameraY;
         obj->rotY = Math_AngleBetween(from, to);
         obj->timer = 120;
         obj->substate++;

@@ -42,7 +42,7 @@ void x02_CommandList(Obj *obj) {
         obj->unkB6 = 0;
         obj->tpage = 7;
         obj->renderFlags = 0;
-        obj->model = D_1F8002C8[3];
+        obj->model = sp_TexSlots[3];
         obj->anim = D_8011EBF4;
         Anim_ReloadCountdown(obj);
         obj->drawMode = 0;
@@ -120,10 +120,10 @@ void x02_CommandList(Obj *obj) {
                 Obj_MoveXByTable(obj, obj->dirFlags);
 #ifdef VERSION_JP
                 if (obj->xRef->h.i - player->xRef->h.i < 40 &&
-                    (sp_PadPressed & D_1F8003C8)) {
+                    (sp_PadPressed & sp_BtnCancel)) {
 #else
                 if (D_8009C618 != 3 && obj->xRef->h.i - player->xRef->h.i < 40 &&
-                    (sp_PadPressed & D_1F8003C4)) {
+                    (sp_PadPressed & sp_BtnConfirm)) {
 #endif
                     obj->substate = 0;
                     obj->unkB6++;
@@ -187,9 +187,9 @@ void x02_CommandList(Obj *obj) {
             }
             break;
         case 13:
-            D_1F8001CC = 1;
+            sp_MainState = 1;
             D_1F8001CD = 3;
-            D_1F8001C6 = 2;
+            sp_FadeLevel = 2;
             Seq_PrepareStage(0);
             Thread_Open(1, Movie_Thread);
             obj->unkB6++;
@@ -449,7 +449,7 @@ void x02_SetSubtypeSpecificDelayUpdate(Obj *obj) {
         }
         obj->tpage = 7;
         obj->renderFlags = 0;
-        obj->model = D_1F8002C8[2];
+        obj->model = sp_TexSlots[2];
         obj->anim = D_8011EF08[obj->subtype];
         Anim_ReloadCountdown(obj);
         if (obj->subtype >= 4) {

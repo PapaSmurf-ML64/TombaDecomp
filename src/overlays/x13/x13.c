@@ -44,9 +44,9 @@ void x13_UpdateAreaZeroRunTimed(Obj *obj) {
         if (D_800A543A == 2) {
             Player_ApproachAxisBy3(160);
 #ifdef VERSION_JP
-            if (D_1F800172 >= 90) {
+            if (sp_CameraZ >= 90) {
 #else
-            if (D_1F800172 >= 80) {
+            if (sp_CameraZ >= 80) {
 #endif
                 g_Player.state = 5;
                 g_Player.inView = 0;
@@ -79,7 +79,7 @@ void x13_UpdateAreaZeroRunTimed(Obj *obj) {
         if ((*speed += 32) > 1280) {
             *speed = 1280;
         }
-        y = &D_1F8000F0;
+        y = &sp_CamPosY32;
         *y += *speed * 256;
         if (g_GameState.unk3D == 1) {
             sp_CurThread->exitRequest = 7;
@@ -105,11 +105,11 @@ void x13_ClampPlayerCoords(Obj *obj) {
     }
 
     /* Volatile stores keep the scratchpad address in one register here. */
-    *(volatile s32 *)&D_1F8000F0 = player->y.w;
-    if (((Fix32 *)&D_1F8000F0)->h.i > *(s16 *)((u8 *)obj + 0x32)) {
-        *(volatile s32 *)&D_1F8000F0 = *(s16 *)((u8 *)obj + 0x32) << 16;
-    } else if (((Fix32 *)&D_1F8000F0)->h.i < (s16)obj->originX) {
-        *(volatile s32 *)&D_1F8000F0 = (s16)obj->originX << 16;
+    *(volatile s32 *)&sp_CamPosY32 = player->y.w;
+    if (((Fix32 *)&sp_CamPosY32)->h.i > *(s16 *)((u8 *)obj + 0x32)) {
+        *(volatile s32 *)&sp_CamPosY32 = *(s16 *)((u8 *)obj + 0x32) << 16;
+    } else if (((Fix32 *)&sp_CamPosY32)->h.i < (s16)obj->originX) {
+        *(volatile s32 *)&sp_CamPosY32 = (s16)obj->originX << 16;
     }
 }
 
@@ -131,11 +131,11 @@ void x13_RunAreaZeroUpdateClamp(Obj *obj) {
         }
 
         /* A scalar bound load keeps it after the scratchpad copy. */
-        D_1F8000F0 = player->y.w;
-        if (((Fix32 *)&D_1F8000F0)->h.i > *(s16 *)((u8 *)obj + 0x32)) {
-            D_1F8000F0 = *(s16 *)((u8 *)obj + 0x32) << 16;
-        } else if (((Fix32 *)&D_1F8000F0)->h.i < (s16)obj->originX) {
-            D_1F8000F0 = (s16)obj->originX << 16;
+        sp_CamPosY32 = player->y.w;
+        if (((Fix32 *)&sp_CamPosY32)->h.i > *(s16 *)((u8 *)obj + 0x32)) {
+            sp_CamPosY32 = *(s16 *)((u8 *)obj + 0x32) << 16;
+        } else if (((Fix32 *)&sp_CamPosY32)->h.i < (s16)obj->originX) {
+            sp_CamPosY32 = (s16)obj->originX << 16;
         }
     }
 }
@@ -254,7 +254,7 @@ void x13_InitSpritePosRelCam(Obj *obj) {
         obj->depth = 0;
         obj->originX = obj->x.h.i;
         obj->originY = obj->y.h.i;
-        obj->model = D_1F8002C8[3];
+        obj->model = sp_TexSlots[3];
         switch (obj->subtype) {
         case 0:
             obj->anim = D_80119C8C;
@@ -309,28 +309,28 @@ void x13_InitSpritePosRelCam(Obj *obj) {
             obj->dirFlags = 0;
             obj->clut = GetClut(192, 480);
             obj->anim = D_80119CB0;
-            obj->model = D_1F8002C8[3];
+            obj->model = sp_TexSlots[3];
             break;
         case 9:
             obj->renderFlags = 0;
             obj->tpage = 9;
             obj->dirFlags = 1;
             obj->anim = D_80119CD8;
-            obj->model = D_1F8002C8[5];
+            obj->model = sp_TexSlots[5];
             break;
         case 10:
             obj->renderFlags = 0;
             obj->tpage = 10;
             obj->dirFlags = 1;
             obj->anim = D_80119CE8;
-            obj->model = D_1F8002C8[6];
+            obj->model = sp_TexSlots[6];
             break;
         case 11:
             obj->renderFlags = 0;
             obj->tpage = 12;
             obj->dirFlags = 1;
             obj->anim = D_80119CF8;
-            obj->model = D_1F8002C8[7];
+            obj->model = sp_TexSlots[7];
             break;
         }
         Anim_ReloadCountdown(obj);
@@ -344,8 +344,8 @@ void x13_InitSpritePosRelCam(Obj *obj) {
         }
         obj->inView = 1;
         /* Keep the scalar X store before the camera Y load. */
-        *(s16 *)((u8 *)obj + 0x12) = obj->originX - D_1F800176;
-        obj->y.h.i = obj->originY - D_1F800186;
+        *(s16 *)((u8 *)obj + 0x12) = obj->originX - sp_ViewLeft;
+        obj->y.h.i = obj->originY - sp_ViewBottom;
         ObjList3_Push(obj);
         index = *flags & 15;
         switch (obj->subtype) {
@@ -466,21 +466,21 @@ void x13_SetUpItemSubtypeUpdate(Obj *obj) {
                         obj->tpage = 6;
                         obj->clut = 0x7C0F;
                         obj->anim = D_8013A420;
-                        obj->model = D_1F8002C8[3];
+                        obj->model = sp_TexSlots[3];
                         break;
                     case 4:
                         obj->renderFlags = 1;
                         obj->tpage = 9;
                         obj->clut = 0x7A0E;
                         obj->anim = D_80134090;
-                        obj->model = D_1F8002C8[3];
+                        obj->model = sp_TexSlots[3];
                         break;
                     case 10:
                         obj->renderFlags = 1;
                         obj->tpage = 12;
                         obj->clut = 0x7ACC;
                         obj->anim = D_80131064;
-                        obj->model = D_1F8002C8[3];
+                        obj->model = sp_TexSlots[3];
                         break;
                     }
                     Anim_ReloadCountdown(obj);
@@ -506,7 +506,7 @@ void x13_SetUpItemSubtypeUpdate(Obj *obj) {
             obj->tpage = 6;
             obj->clut = 0x7C0F;
             obj->anim = D_8013A420;
-            obj->model = D_1F8002C8[3];
+            obj->model = sp_TexSlots[3];
             Anim_ReloadCountdown(obj);
             break;
         }

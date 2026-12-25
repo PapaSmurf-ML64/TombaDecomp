@@ -170,7 +170,7 @@ void x10_AltRandHorizMotionRev(Obj *obj) {
             obj->xRef->w += dx * 256;
             obj->y.w += dy * 256;
         }
-        if (obj->subtype == 0 && !((D_1F8001F8 + D_1F800198) & 15)) {
+        if (obj->subtype == 0 && !((sp_FrameCount + sp_LoopIdx) & 15)) {
             s32 target = obj->originX;
             s32 heading = obj->originZ;
             u8 delta = target - heading;
@@ -216,7 +216,7 @@ void x10_AltRandHorizMotionRev(Obj *obj) {
                 obj->substate2 = 0;
             }
         }
-        if (!((D_1F8001F8 + D_1F800198) & 31)) {
+        if (!((sp_FrameCount + sp_LoopIdx) & 31)) {
             obj->velX2 = Rand() & 3;
         }
         x10_AdjustHorizSpeedSubtypeMotion(obj);
@@ -230,7 +230,7 @@ void x10_AltRandHorizMotionRev(Obj *obj) {
             obj->xRef->w += dx * 256;
             obj->y.w += dy * 256;
         }
-        if (obj->subtype == 0 && !((D_1F8001F8 + D_1F800198) & 15)) {
+        if (obj->subtype == 0 && !((sp_FrameCount + sp_LoopIdx) & 15)) {
             s32 target = obj->originX;
             s32 heading = obj->originZ;
             u8 delta = target - heading;
@@ -319,7 +319,7 @@ void x10_SteerTowardTargetRevOn(Obj *obj) {
         /* The byte-offset store keeps the scratchpad loads after this update. */
         *(s16 *)((u8 *)obj + 0x7C) = Rand() & 3;
         {
-            s32 target = Math_Atan2(sp_CameraX - obj->xRef->h.i, D_1F80016E - obj->y.h.i);
+            s32 target = Math_Atan2(sp_CameraX - obj->xRef->h.i, sp_CameraY - obj->y.h.i);
             s32 heading = obj->originZ;
             u8 delta = target - heading;
 
@@ -346,7 +346,7 @@ void x10_SteerTowardTargetRevOn(Obj *obj) {
             obj->y.w += dy * 256;
         }
         {
-            s32 target = Math_Atan2(sp_CameraX - obj->xRef->h.i, D_1F80016E - obj->y.h.i);
+            s32 target = Math_Atan2(sp_CameraX - obj->xRef->h.i, sp_CameraY - obj->y.h.i);
             s32 heading = obj->originZ;
             u8 delta = target - heading;
 
@@ -511,7 +511,7 @@ void x10_InitMoveSpriteDispatchTracking(Obj *obj) {
         obj->tpage = 5;
         obj->renderFlags = 0;
         *(void ***)((u8 *)obj + 0xA8) = anims;
-        obj->model = D_1F8002DC[0];
+        obj->model = sp_ExtraSpriteModels[0];
         *(s16 *)&obj->actionId = 0;
         obj->anim = (*(void ***)((u8 *)obj + 0xA8))[0];
         Anim_ReloadCountdown(obj);
@@ -580,7 +580,7 @@ void x10_InitMoveSpriteDispatchTracking(Obj *obj) {
         obj->state++;
         break;
     case 4:
-        if (!((D_1F8001F8 + D_1F800198) & 15) && !Obj_IsVisible(obj)) {
+        if (!((sp_FrameCount + sp_LoopIdx) & 15) && !Obj_IsVisible(obj)) {
             obj->active = 1;
             obj->wallFlags = 0;
             obj->hitFlag = 0;

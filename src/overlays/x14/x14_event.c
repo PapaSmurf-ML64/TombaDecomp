@@ -9,7 +9,7 @@ u8 x14_Reflect16WayDirScreen(Obj *obj, u8 direction) {
 
     switch (direction) {
     case 0:
-        if (obj->xRef->h.i > D_1F800176 + 300) {
+        if (obj->xRef->h.i > sp_ViewLeft + 300) {
             reflected = 8 - direction;
             direction = (reflected + (Rand() & 3)) & 15;
             Sound_PlayGetChannel(7);
@@ -18,18 +18,18 @@ u8 x14_Reflect16WayDirScreen(Obj *obj, u8 direction) {
     case 1:
     case 2:
     case 3:
-        if (obj->xRef->h.i > D_1F800176 + 300) {
+        if (obj->xRef->h.i > sp_ViewLeft + 300) {
             reflected = 8 - direction;
             offset = (Rand() & 3) - 2;
             direction = (reflected + offset) & 15;
             Sound_PlayGetChannel(7);
-        } else if (obj->y.h.i < (s16)D_1F800186 - 200) {
+        } else if (obj->y.h.i < (s16)sp_ViewBottom - 200) {
             direction = (-direction) & 15;
             Sound_PlayGetChannel(7);
         }
         break;
     case 4:
-        if (obj->y.h.i < (s16)D_1F800186 - 200) {
+        if (obj->y.h.i < (s16)sp_ViewBottom - 200) {
             reflected = -direction;
             direction = (reflected + (Rand() & 1)) & 15;
             Sound_PlayGetChannel(7);
@@ -38,16 +38,16 @@ u8 x14_Reflect16WayDirScreen(Obj *obj, u8 direction) {
     case 5:
     case 6:
     case 7:
-        if (obj->xRef->h.i < D_1F800176 + 20) {
+        if (obj->xRef->h.i < sp_ViewLeft + 20) {
             direction = (8 - direction) & 15;
             Sound_PlayGetChannel(7);
-        } else if (obj->y.h.i < (s16)D_1F800186 - 200) {
+        } else if (obj->y.h.i < (s16)sp_ViewBottom - 200) {
             direction = (-direction) & 15;
             Sound_PlayGetChannel(7);
         }
         break;
     case 8:
-        if (obj->xRef->h.i < D_1F800176 + 20) {
+        if (obj->xRef->h.i < sp_ViewLeft + 20) {
             reflected = 8 - direction;
             direction = (reflected + (Rand() & 1)) & 15;
             Sound_PlayGetChannel(7);
@@ -56,18 +56,18 @@ u8 x14_Reflect16WayDirScreen(Obj *obj, u8 direction) {
     case 9:
     case 10:
     case 11:
-        if (obj->xRef->h.i < D_1F800176 + 20) {
+        if (obj->xRef->h.i < sp_ViewLeft + 20) {
             reflected = 8 - direction;
             offset = (Rand() & 3) - 2;
             direction = (reflected + offset) & 15;
             Sound_PlayGetChannel(7);
-        } else if (obj->y.h.i > (s16)D_1F800186 - 40) {
+        } else if (obj->y.h.i > (s16)sp_ViewBottom - 40) {
             direction = (-direction) & 15;
             Sound_PlayGetChannel(7);
         }
         break;
     case 12:
-        if (obj->y.h.i > (s16)D_1F800186 - 40) {
+        if (obj->y.h.i > (s16)sp_ViewBottom - 40) {
             reflected = -direction;
             direction = (reflected + (Rand() & 16)) & 15;
             Sound_PlayGetChannel(7);
@@ -76,10 +76,10 @@ u8 x14_Reflect16WayDirScreen(Obj *obj, u8 direction) {
     case 13:
     case 14:
     case 15:
-        if (obj->xRef->h.i > D_1F800176 + 300) {
+        if (obj->xRef->h.i > sp_ViewLeft + 300) {
             direction = (8 - direction) & 15;
             Sound_PlayGetChannel(7);
-        } else if (obj->y.h.i > (s16)D_1F800186 - 40) {
+        } else if (obj->y.h.i > (s16)sp_ViewBottom - 40) {
             direction = (-direction) & 15;
             Sound_PlayGetChannel(7);
         }
@@ -342,7 +342,7 @@ void x14_PullInLinkedObjBounce(Obj *obj) {
         if ((obj->velX -= 64) < 1024) {
             obj->substate2++;
             /* Keep the two velocity calculations and the area lookup in order. */
-            offset = sp_CameraX > D_1F8000EE ? -16 : 16;
+            offset = sp_CameraX > sp_CamPosX ? -16 : 16;
             do {
                 obj->velX = (D_1F800168 + offset - obj->xRef->w) >> 15;
             } while (0);
@@ -398,8 +398,8 @@ void x14_PullInLinkedObjBounce(Obj *obj) {
             x14_SpawnTwelveTrisOffsetParent(obj, 0, 0, 0);
 #endif
         }
-        D_1F80018C = obj->xRef->w;
-        D_1F800190 = obj->y.w;
+        sp_CamTargetX = obj->xRef->w;
+        sp_CamTargetY = obj->y.w;
         break;
     case 7:
         enlarged = obj->unkA5 + 2;
@@ -531,7 +531,7 @@ void x14_SetUpAreaObjUpdate(Obj *obj) {
         obj->originZ = angle;
         obj->originX = obj->rot;
         obj->clut = D_80124FB4[*area] << 6 | 15;
-        obj->model = D_1F8002DC[0];
+        obj->model = sp_ExtraSpriteModels[0];
         obj->anim = D_80129320;
         Anim_ReloadCountdown(obj);
         break;
@@ -637,7 +637,7 @@ void x14_SpinModelSetOffsetPlayers(Obj *obj) {
         obj->timer = 20;
         obj->state++;
         D_8009BCBC = (s32)obj;
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->anim = D_8012933C;
         Anim_ReloadCountdown(obj);
         break;
@@ -713,7 +713,7 @@ void x14_SetSpriteBoundsAnimUpdate(Obj *obj) {
         obj->renderFlags = 0;
         animation = D_80129338;
         obj->boxH = extent;
-        model = D_1F8002D4[0];
+        model = sp_StageSpriteModels[0];
         obj->anim = animation;
         obj->model = model;
         Anim_ReloadCountdown(obj);
@@ -755,12 +755,12 @@ void x14_SetSmallerBoundsFollowParent(Obj *obj) {
             register GteMatrix *scratch asm("a1");
             GteMatrix *matrix = (GteMatrix *)obj->pad48;
 
-            init = &D_1F800000;
+            init = &sp_WorkMatrix;
             Gte_CopyBaseCameraMatrix(init);
             offset.x = obj->originX >> 16;
             offset.y = obj->originY >> 16;
             offset.z = obj->originZ >> 16;
-            scratch = &D_1F800000;
+            scratch = &sp_WorkMatrix;
             MulMatrix0(parent->pad48, scratch, matrix);
             ApplyRotMatrix(&offset, matrix->t);
             matrix->t[0] += parent->x.h.i;
@@ -805,12 +805,12 @@ void x14_SetLargerBoundsFollowParent(Obj *obj) {
             register GteMatrix *scratch asm("a1");
             GteMatrix *matrix = (GteMatrix *)obj->pad48;
 
-            init = &D_1F800000;
+            init = &sp_WorkMatrix;
             Gte_CopyBaseCameraMatrix(init);
             offset.x = obj->originX >> 16;
             offset.y = obj->originY >> 16;
             offset.z = obj->originZ >> 16;
-            scratch = &D_1F800000;
+            scratch = &sp_WorkMatrix;
             MulMatrix0(parent->pad48, scratch, matrix);
             ApplyRotMatrix(&offset, matrix->t);
             matrix->t[0] += parent->x.h.i;
@@ -861,7 +861,7 @@ void x14_SetUpSpriteDrawQuarter(Obj *actor) {
         obj->tpage = 13;
         obj->y.h.i += 96;
         obj->anim = D_801293C4[obj->subtype];
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->depth = 3;
         obj->originX = obj->xRef->h.i;
         obj->originY = obj->y.h.i;
@@ -872,7 +872,7 @@ void x14_SetUpSpriteDrawQuarter(Obj *actor) {
         obj->renderFlags = 0;
         x = obj->xRef;
         obj->anim = D_801293C4[type];
-        model = D_1F8002D4[0];
+        model = sp_StageSpriteModels[0];
         /* Keep the priority store before the state reload. */
         *(volatile s8 *)&obj->depth = 3;
         next = *(volatile u8 *)&obj->state;
@@ -886,7 +886,7 @@ void x14_SetUpSpriteDrawQuarter(Obj *actor) {
         break;
     case 1:
         draw = obj;
-        cameraX = D_1F800176;
+        cameraX = sp_ViewLeft;
 #ifdef VERSION_EU
         cameraY = D_1F80017A[6];
 #else
@@ -1052,7 +1052,7 @@ void x14_AlignPlayerLinkedObjRelease(Obj *obj) {
         linked->dirFlags = obj->dirFlags & 1;
         linked->xRef->h.i = obj->xRef->h.i;
         linked->y.h.i = obj->y.h.i + linked->boxHalfH;
-        if (sp_PadPressed & D_1F8003C6) {
+        if (sp_PadPressed & sp_BtnJump) {
             obj->hitFlag = 0;
             obj->moveSpeed = 0;
             obj->velX2 = 0;
@@ -1148,8 +1148,8 @@ void x14_DrawSpriteParts(Obj *obj) {
     u32 scale;
 
     if (!obj->anim) return;
-    Gte_ProjectObject(obj, &D_1F800070, &D_1F800074);
-    screen = D_1F800070;
+    Gte_ProjectObject(obj, &sp_ProjXY, &sp_ProjZ);
+    screen = sp_ProjXY;
     screenX = screen;
     screenY = screen >> 16;
     frame = (s16 *)obj->model;
@@ -1157,7 +1157,7 @@ void x14_DrawSpriteParts(Obj *obj) {
     back = (obj->rot + 128) & 255;
     angle = obj->rot & 255;
     part = (X14Part *)(*(volatile s32 *)&obj->model + frame[1]);
-    D_1F800078 = frame[0];
+    sp_RenderTemp = frame[0];
     do {
         quad = (X14Quad *)sp_NextPrim;
         /* The signed tests and separate unsigned bytes keep the part pointer
@@ -1226,13 +1226,13 @@ void x14_DrawSpriteParts(Obj *obj) {
             ((u16 *)&quad->uv1)[1] += obj->tpage;
             if (obj->renderFlags & 1) ((u16 *)&quad->uv0)[1] = obj->clut;
             if (obj->fixedDepth) {
-                Gfx_AddPrimAtZ(&quad->tag, sp_CurFrameBuffer + 16, D_1F800074, obj->depth, 0x09000000);
+                Gfx_AddPrimAtZ(&quad->tag, sp_CurFrameBuffer + 16, sp_ProjZ, obj->depth, 0x09000000);
             } else {
-                Gfx_AddPrimAtOffsetZ(&quad->tag, sp_CurFrameBuffer + 16, D_1F800074, obj->depth, 0x09000000);
+                Gfx_AddPrimAtOffsetZ(&quad->tag, sp_CurFrameBuffer + 16, sp_ProjZ, obj->depth, 0x09000000);
             }
             sp_NextPrim += sizeof(*quad);
         }
-    } while (part++, --D_1F800078);
+    } while (part++, --sp_RenderTemp);
 }
 
 /* Double the scale adjustments and tint the texture with the object intensity. */
@@ -1249,8 +1249,8 @@ void x14_DoubleScaleAdjustmentsTintTex(Obj *obj) {
     s32 failed;
 
     if (!obj->anim) return;
-    Gte_ProjectObject(obj, &D_1F800070, &D_1F800074);
-    screen = D_1F800070;
+    Gte_ProjectObject(obj, &sp_ProjXY, &sp_ProjZ);
+    screen = sp_ProjXY;
     screenX = screen;
     screenY = screen >> 16;
     frame = (s16 *)obj->model;
@@ -1258,7 +1258,7 @@ void x14_DoubleScaleAdjustmentsTintTex(Obj *obj) {
     back = (obj->rot + 128) & 255;
     angle = obj->rot & 255;
     part = (X14Part *)(*(volatile s32 *)&obj->model + frame[1]);
-    D_1F800078 = frame[0];
+    sp_RenderTemp = frame[0];
     do {
         quad = (X14Quad *)sp_NextPrim;
         /* The signed tests and separate unsigned bytes keep the part pointer
@@ -1328,13 +1328,13 @@ void x14_DoubleScaleAdjustmentsTintTex(Obj *obj) {
             if (obj->renderFlags & 1) ((u16 *)&quad->uv0)[1] = obj->clut;
             quad->r = quad->g = quad->b = *(u8 *)&obj->velX2;
             if (obj->fixedDepth) {
-                failed = Gfx_AddPrimAtZ(&quad->tag, sp_CurFrameBuffer + 16, D_1F800074, obj->depth, 0x09000000);
+                failed = Gfx_AddPrimAtZ(&quad->tag, sp_CurFrameBuffer + 16, sp_ProjZ, obj->depth, 0x09000000);
             } else {
-                failed = Gfx_AddPrimAtOffsetZ(&quad->tag, sp_CurFrameBuffer + 16, D_1F800074, obj->depth, 0x09000000);
+                failed = Gfx_AddPrimAtOffsetZ(&quad->tag, sp_CurFrameBuffer + 16, sp_ProjZ, obj->depth, 0x09000000);
             }
             if (!failed) sp_NextPrim += sizeof(*quad);
         }
-    } while (part++, --D_1F800078);
+    } while (part++, --sp_RenderTemp);
 }
 
 #undef X14_PROJECT
@@ -1345,7 +1345,7 @@ void x14_StartHitReactOrientFirst(Obj *obj, Obj *other) {
     if (!(obj->active & 2) && (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other)) {
 #else
     if (obj->actionId != 2 && !(obj->active & 2) &&
-        (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other) && D_1F8001A4 == 0) {
+        (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other) && sp_ContactBlocked == 0) {
 #endif
         s32 otherX, x;
 
@@ -1357,7 +1357,7 @@ void x14_StartHitReactOrientFirst(Obj *obj, Obj *other) {
         obj->substate2 = 0;
         obj->dirFlags = x < otherX;
         Contact_DecTimer98((u8 *)obj, 2);
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
@@ -1367,7 +1367,7 @@ void x14_ApplyHitReactObjSecond(Obj *obj, Obj *other) {
     if (!(obj->active & 2) && (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other)) {
 #else
     if (obj->actionId != 2 && !(obj->active & 2) &&
-        (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other) && D_1F8001A4 == 0) {
+        (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other) && sp_ContactBlocked == 0) {
 #endif
         if (other->subtype == 1) {
             other->active = 2;
@@ -1386,7 +1386,7 @@ void x14_ApplyHitReactObjSecond(Obj *obj, Obj *other) {
             obj->dirFlags = x < otherX;
             Contact_DecTimer98((u8 *)obj, 1);
         }
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
@@ -1404,12 +1404,12 @@ void x14_GateDirHitRespOn(Obj *obj, Obj *other) {
         obj->substate2 = 0;
         obj->dirFlags = x < otherX;
         Contact_DecTimer98((u8 *)obj, 2);
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 #else
     if (!D_8009BCA7) {
         if (obj->actionId != 2 && !(obj->active & 2) &&
-            (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other) && D_1F8001A4 == 0) {
+            (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other) && sp_ContactBlocked == 0) {
             s32 otherX, x;
 
             obj->active = 2;
@@ -1420,7 +1420,7 @@ void x14_GateDirHitRespOn(Obj *obj, Obj *other) {
             obj->substate2 = 0;
             obj->dirFlags = x < otherX;
             Contact_DecTimer98((u8 *)obj, 2);
-            D_1F80019E = 0;
+            sp_ScanCount = 0;
         }
     }
 #endif
@@ -1432,7 +1432,7 @@ void x14_ApplyAreaSpecificContactReact(Obj *obj, Obj *other) {
     if (!(obj->active & 2) && (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other)) {
 #else
     if (obj->actionId != 2 && !(obj->active & 2) &&
-        (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other) && D_1F8001A4 == 0) {
+        (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other) && sp_ContactBlocked == 0) {
 #endif
         if (g_Area == 7) {
             s32 otherX, x;
@@ -1462,7 +1462,7 @@ void x14_ApplyAreaSpecificContactReact(Obj *obj, Obj *other) {
         other->state = 2;
         other->substate = 0;
         other->substate2 = 0;
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
@@ -1477,7 +1477,7 @@ void x14_OnOverlapRunContactReact(u8 *a, u8 *b) {
             obj->substate2 = 0;
             Effect_SpawnBurstEmitter(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
         }
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
@@ -1492,19 +1492,19 @@ void x14_SelectContactTestAreaSubtype(Obj *obj, Obj *other) {
 #endif
         if (other->subtype == 1 && g_Area != 7) {
             if (Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i, obj->y.h.i + obj->boxHalfH) &&
-                (s16)D_1F800284 == ((*(s16 *)&other->actionId + 1) & 3)) {
+                (s16)sp_GroundSurface == ((*(s16 *)&other->actionId + 1) & 3)) {
                 obj->active = 2;
                 obj->state = 2;
                 obj->substate = 0;
                 obj->substate2 = 0;
                 obj->dirFlags &= 1;
                 Contact_DecTimer98((u8 *)obj, 1);
-                D_1F80019E = 0;
+                sp_ScanCount = 0;
             }
 #ifdef VERSION_JP
         } else if ((s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other)) {
 #else
-        } else if ((s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other) && !D_1F8001A4) {
+        } else if ((s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other) && !sp_ContactBlocked) {
 #endif
             s32 otherX, x;
 
@@ -1516,7 +1516,7 @@ void x14_SelectContactTestAreaSubtype(Obj *obj, Obj *other) {
             obj->substate2 = 0;
             obj->dirFlags = x < otherX;
             Contact_DecTimer98((u8 *)obj, 3);
-            D_1F80019E = 0;
+            sp_ScanCount = 0;
         }
     }
 }
@@ -1527,7 +1527,7 @@ void x14_ChooseScriptedNormalReactContact(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
     if (!(obj->active & 2) && (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other)) {
 #else
-    if (D_1F8001A4 == 0 && obj->actionId != 2 && !(obj->active & 2) &&
+    if (sp_ContactBlocked == 0 && obj->actionId != 2 && !(obj->active & 2) &&
         (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other)) {
 #endif
         if (obj->actionId >= 2) {
@@ -1549,7 +1549,7 @@ void x14_ChooseScriptedNormalReactContact(Obj *obj, Obj *other) {
             obj->substate = 101;
             obj->substate2 = 0;
         }
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
@@ -1576,7 +1576,7 @@ void x14_TriggerNonzeroSubtypeObjOn(u8 *a, u8 *b) {
         } else {
             Contact_DecTimer98(a, 1);
         }
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 #else
     if (obj->actionId != 2 && !(obj->active & 2) && other->subtype && (s16)Contact_TestBoxOverlapA(a, b)) {
@@ -1585,14 +1585,14 @@ void x14_TriggerNonzeroSubtypeObjOn(u8 *a, u8 *b) {
         other->state = 2;
         other->substate = 0;
         other->substate2 = 0;
-        if (D_1F8001A4 == 0) {
+        if (sp_ContactBlocked == 0) {
             obj->active = 2;
             obj->dirFlags = 1;
             obj->state = 2;
             obj->substate = 0;
             obj->substate2 = 0;
             Contact_DecTimer98(a, 1);
-            D_1F80019E = 0;
+            sp_ScanCount = 0;
         }
     }
 #endif
@@ -1604,7 +1604,7 @@ void x14_StartHitReactResetObjs(Obj *obj, Obj *other) {
     if (!(obj->active & 2) && (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other)) {
 #else
     if (obj->actionId != 2 && !(obj->active & 2) &&
-        (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other) && D_1F8001A4 == 0) {
+        (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other) && sp_ContactBlocked == 0) {
 #endif
         s32 otherX, x;
 
@@ -1620,7 +1620,7 @@ void x14_StartHitReactResetObjs(Obj *obj, Obj *other) {
         other->state = 2;
         other->substate = 0;
         other->substate2 = 0;
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
@@ -1628,7 +1628,7 @@ void x14_StartHitReactResetObjs(Obj *obj, Obj *other) {
 void x14_RunHitReactClearScratch(u8 *a, u8 *b) {
     if ((s16)Contact_TestBoxOverlapC(a, b) >= 0) {
         Contact_ApplyResponseA(a, b);
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
@@ -1637,7 +1637,7 @@ void x14_ChooseContactReactClearScript(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
     if (!(obj->active & 2) && (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other)) {
 #else
-    if (D_1F8001A4 == 0 && obj->actionId != 2 && !(obj->active & 2) &&
+    if (sp_ContactBlocked == 0 && obj->actionId != 2 && !(obj->active & 2) &&
         (s16)Contact_TestBoxOverlapA((u8 *)obj, (u8 *)other)) {
 #endif
         if (obj->actionId >= 2) {
@@ -1659,7 +1659,7 @@ void x14_ChooseContactReactClearScript(Obj *obj, Obj *other) {
             obj->substate = 101;
             obj->substate2 = 0;
         }
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
@@ -1689,7 +1689,7 @@ void x14_LinkSecondObjSelectContact(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
         if (!(other->active & 2) && !(obj->active & 2)) {
 #else
-        if (!(other->active & 2) && !D_1F8001A4 && !(obj->active & 2)) {
+        if (!(other->active & 2) && !sp_ContactBlocked && !(obj->active & 2)) {
 #endif
             u8 active = 2;
             s32 x, otherX;
@@ -1731,7 +1731,7 @@ void x14_ResetSecondObjOnContact(Obj *obj, Obj *other) {
         other->state = 1;
         other->substate = 0;
         other->substate2 = 0;
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
@@ -1783,8 +1783,8 @@ void x14_CheckSweptHorizRangeRecord(Obj *obj, Obj *other) {
     obj->unkB8 = 0;
     obj->unkBA = 0;
     other->hitFlag = 2;
-    D_1F80019E = 0;
-    D_1F8003C0 = other;
+    sp_ScanCount = 0;
+    sp_ContactObj = other;
 }
 
 /* On overlap, switch the first object to state 2 and trigger its effect. */
@@ -1894,10 +1894,10 @@ void x14_LoadAnimFourBoundingValues(Obj *obj, s16 index) {
 
 /* Check whether the point is inside the camera bounds. */
 s32 x14_IsInCameraBounds(s16 *point) {
-    s32 visible = (u16)(point[0] - D_1F8000EE + 0xA0) < 0x141;
+    s32 visible = (u16)(point[0] - sp_CamPosX + 0xA0) < 0x141;
 
     if (visible) {
-        return (u16)(point[1] - D_1F8000F2 + 0x6E) < 0xDD;
+        return (u16)(point[1] - sp_CamPosY + 0x6E) < 0xDD;
     }
     return 0;
 }
@@ -1934,7 +1934,7 @@ void x14_InitEventTblsChooseArea(Obj *obj) {
     *(s16 *)((u8 *)obj + 0xC4) = 0;
     *(s16 *)((u8 *)obj + 0xC6) = 0;
     *(s16 *)((u8 *)obj + 0x1E) = 4;
-    model = D_1F8002D0;
+    model = sp_CommonSpriteModel;
     obj->animSelect = 0;
     *(s16 *)((u8 *)obj + 0xAE) = 0;
     obj->rotX = 0;
@@ -2009,7 +2009,7 @@ void x14_CountDownAnimSwitchAction(Obj *obj) {
             selected = 0;
             goto checkAction;
         }
-        if ((u16)(obj->y.h.i - D_1F80016E + 64) > 128) {
+        if ((u16)(obj->y.h.i - sp_CameraY + 64) > 128) {
             selected = 0;
             goto checkAction;
         }
@@ -2047,8 +2047,8 @@ void x14_ChooseVisDestPlayDeparture(Obj *obj) {
         obj->rot = 0;
         obj->slopeAngle = 0;
         for (index = 0; index < 16; index++) {
-            if ((u16)(point[0] - D_1F8000EE + 0xA0) < 0x141) {
-                found = (u16)(point[1] - D_1F8000F2 + 0x6E) < 0xDD;
+            if ((u16)(point[0] - sp_CamPosX + 0xA0) < 0x141) {
+                found = (u16)(point[1] - sp_CamPosY + 0x6E) < 0xDD;
             } else {
                 found = 0;
             }
@@ -2129,12 +2129,12 @@ void x14_ChooseVisDestPlayDeparture(Obj *obj) {
             obj->timer = 30;
             obj->substate2++;
         }
-        if (D_1F8001F8 & 3) {
+        if (sp_FrameCount & 3) {
             obj->inView = 0;
         }
         break;
     case 3:
-        if (D_1F8001F8 & 1) {
+        if (sp_FrameCount & 1) {
             obj->inView = 0;
         }
         Anim_Tick(obj);
@@ -2178,7 +2178,7 @@ void x14_ChooseVisDestPlayDeparture(Obj *obj) {
         break;
     case 5:
         Anim_Tick(obj);
-        if (D_1F8001F8 & 3) {
+        if (sp_FrameCount & 3) {
             obj->inView = 0;
         }
         if (--obj->timer == -1) {
@@ -2208,10 +2208,10 @@ void x14_ChooseVisDestPlayDeparture(Obj *obj) {
                     Anim_ReloadCountdown(obj);
                 }
             }
-            if ((u16)(obj->xRef->h.i - D_1F800176 + 16) > 352) {
+            if ((u16)(obj->xRef->h.i - sp_ViewLeft + 16) > 352) {
                 visible = 0;
             } else {
-                visible = (u16)(D_1F800186 - obj->y.h.i + 16) <= 256;
+                visible = (u16)(sp_ViewBottom - obj->y.h.i + 16) <= 256;
             }
             if (!visible) {
                 obj->substate2 = 0;
@@ -2261,7 +2261,7 @@ void x14_FaceCamCycleAreaSeven(Obj *obj) {
         }
         /* Preserve the area and angle load order as in x14_ChooseActionFaceCamRun. */
         *(s32 *)((u8 *)obj + 0x38) =
-            Math_Atan2((s16)(sp_CameraX - obj->xRef->h.i), (s16)(D_1F80016E - obj->y.h.i)) & 255;
+            Math_Atan2((s16)(sp_CameraX - obj->xRef->h.i), (s16)(sp_CameraY - obj->y.h.i)) & 255;
         obj->unkB6 = g_Area;
         direction = ((((volatile Obj *)obj)->originZ + 8) & 255) >> 4;
         obj->unkB8 = direction;
@@ -2301,7 +2301,7 @@ void x14_FaceCamCycleAreaSeven(Obj *obj) {
             selected = 0;
             goto checkAction;
         }
-        if ((u16)(obj->y.h.i - D_1F80016E + 64) > 128) {
+        if ((u16)(obj->y.h.i - sp_CameraY + 64) > 128) {
             selected = 0;
             goto checkAction;
         }
@@ -2363,7 +2363,7 @@ void x14_ChooseActionFaceCamRun(Obj *obj) {
         }
         /* The scalar store and volatile reload preserve the area and angle load order. */
         *(s32 *)((u8 *)obj + 0x38) =
-            Math_Atan2((s16)(sp_CameraX - obj->xRef->h.i), (s16)(D_1F80016E - obj->y.h.i)) & 255;
+            Math_Atan2((s16)(sp_CameraX - obj->xRef->h.i), (s16)(sp_CameraY - obj->y.h.i)) & 255;
         obj->unkB6 = g_Area;
         direction = ((((volatile Obj *)obj)->originZ + 8) & 255) >> 4;
         obj->unkB8 = direction;
@@ -2681,9 +2681,9 @@ void x14_TrackFallingObjPlayImpact(Obj *obj) {
         bounds = (u8 *)obj->parent;
         startX = obj->xRef->w;
         startY = obj->y.w;
-        D_1F800190 = startY;
+        sp_CamTargetY = startY;
         animations = *(void ***)obj->padA8;
-        D_1F80018C = startX;
+        sp_CamTargetX = startX;
         obj->groundState = 0;
         obj->scriptControl = 1;
         obj->substate2++;
@@ -2751,8 +2751,8 @@ void x14_TrackFallingObjPlayImpact(Obj *obj) {
             }
         }
 track:
-        D_1F80018C = obj->xRef->w;
-        D_1F800190 = obj->y.w;
+        sp_CamTargetX = obj->xRef->w;
+        sp_CamTargetY = obj->y.w;
         break;
     case 4:
         {
@@ -2769,8 +2769,8 @@ track:
         }
         obj->timer = 60;
         obj->substate2++;
-        D_1F80018C = obj->xRef->w;
-        D_1F800190 = obj->y.w;
+        sp_CamTargetX = obj->xRef->w;
+        sp_CamTargetY = obj->y.w;
         D_800A38BB = 6;
 #ifndef VERSION_JP
         x14_SpawnBossFollowSprite(obj);

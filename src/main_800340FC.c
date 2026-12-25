@@ -138,10 +138,10 @@ void Obj_DispatchSubtypeBounds(Obj *obj) {
 extern void (*D_8007D57C[])(u8 *);
 
 /* Runs the update handler D_8007D57C[type] for each active entry of
-   g_Pool6C (10 entries of 0x6C bytes), index kept in scratchpad D_1F800198. */
+   g_Pool6C (10 entries of 0x6C bytes), index kept in scratchpad sp_LoopIdx. */
 void ObjPool10_Update(void) {
     u8 *p = g_Pool6C;
-    for (D_1F800198 = 0; D_1F800198 < 10; D_1F800198++, p += 0x6C) {
+    for (sp_LoopIdx = 0; sp_LoopIdx < 10; sp_LoopIdx++, p += 0x6C) {
         if (p[0] != 0) {
             D_8007D57C[p[2]](p);
         }
@@ -150,7 +150,7 @@ void ObjPool10_Update(void) {
 
 
 /* Probably a screen-fixed object: state 0 saves its position (0x30/0x34),
-   state 1 places it relative to the camera scroll (D_1F800176/186) and
+   state 1 places it relative to the camera scroll (sp_ViewLeft/186) and
    draws it (ObjList6_Push); id 0x1B is hidden while D_8009C3F0 == 0xFF. */
 void Obj_SubmitIfNotHidden1B(u8 *o) {
     switch (o[4]) {
@@ -166,8 +166,8 @@ void Obj_SubmitIfNotHidden1B(u8 *o) {
             break;
         }
         o[1] = 1;
-        *(s16 *)(o + 0x12) = *(s32 *)(o + 0x30) - D_1F800176;
-        *(s16 *)(o + 0x16) = *(s32 *)(o + 0x34) - D_1F800186;
+        *(s16 *)(o + 0x12) = *(s32 *)(o + 0x30) - sp_ViewLeft;
+        *(s16 *)(o + 0x16) = *(s32 *)(o + 0x34) - sp_ViewBottom;
         ObjList6_Push(o);
         break;
     case 2:

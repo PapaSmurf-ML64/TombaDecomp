@@ -47,12 +47,12 @@ void Title_MenuUpdate(s32 *paused);
 void Startup_RouteTask(void) {
     s32 paused;
 
-    D_1F8001D1 = 1;
-    D_1F8001D0 = 0;
+    sp_ResetFlag = 1;
+    sp_PauseFlag = 0;
     paused = 0;
     TITLE_SELECTION = 0;
     for (;;) {
-        D_1F8001F8++;
+        sp_FrameCount++;
         Pad_Read();
         if (STARTUP_STATE(sp_CurThread) >= 3 &&
 #ifdef VERSION_JP
@@ -66,7 +66,7 @@ void Startup_RouteTask(void) {
             sp_CurThread->exitRequest = 0;
             paused = 1;
             Seq_PrepareStage(0);
-            if (D_1F8001CC) {
+            if (sp_MainState) {
                 D_1F8001D3 = 1;
             }
         }
@@ -104,7 +104,7 @@ void Startup_IntroMovie(s32 *unused) {
         switch (sp_CurThread->exitRequest) {
         case 0:
             SetDispMask(0);
-            D_1F8001CE = 0;
+            sp_LoadReady = 0;
 #ifdef VERSION_JP
             func_8002073C(1);
 #else
@@ -114,7 +114,7 @@ void Startup_IntroMovie(s32 *unused) {
             sp_CurThread->exitRequest++;
             break;
         case 1:
-            if (D_1F8001CE) {
+            if (sp_LoadReady) {
                 sp_CurThread->mode = 2;
                 sp_CurThread->exitRequest = 0;
                 func_800E7D5C();
@@ -131,18 +131,18 @@ void Startup_IntroMovie(s32 *unused) {
 #ifdef VERSION_EU
         sp_CurThread->mode++;
         Gfx_InitEnvs(255, 255, 255);
-        D_1F8001CC = 1;
+        sp_MainState = 1;
         D_1F8001CD = 21;
         Thread_Open(1, Movie_Thread);
 #else
-        D_1F8001CC = 1;
+        sp_MainState = 1;
         D_1F8001CD = 21;
         sp_CurThread->mode++;
         Thread_Open(1, Movie_Thread);
 #endif
         break;
     case 3:
-        if (!D_1F8001CC) {
+        if (!sp_MainState) {
             sp_CurThread->mode++;
         }
         break;
@@ -154,19 +154,19 @@ void Startup_IntroMovie(s32 *unused) {
         Gfx_InitHiResRegion(240, 240, 240);
 #endif
         SetDispMask(1);
-        sp_NextPrim = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
+        sp_NextPrim = (u8 *)((u32)(D_800B3188 + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
         func_800E7D74();
         STARTUP_TIMER(sp_CurThread) = 120;
         sp_CurThread->mode++;
         break;
     case 5:
-        sp_NextPrim = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
+        sp_NextPrim = (u8 *)((u32)(D_800B3188 + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
         func_800E7D74();
         if (--STARTUP_TIMER(sp_CurThread) <= 0) {
             Seq_PrepareStage(0);
             SetDispMask(0);
             Gfx_InitEnvs(0, 0, 0);
-            D_1F8001CE = 0;
+            sp_LoadReady = 0;
 #ifdef VERSION_JP
             func_8002073C(2);
 #else
@@ -177,7 +177,7 @@ void Startup_IntroMovie(s32 *unused) {
         }
         break;
     case 6:
-        if (D_1F8001CE) {
+        if (sp_LoadReady) {
             sp_CurThread->mode++;
             Movie_SeekAndStartCd(0);
         }
@@ -197,7 +197,7 @@ void Startup_AdvanceSequence(void) {
     switch (state) {
     case 0:
         SetDispMask(0);
-        D_1F8001CE = 0;
+        sp_LoadReady = 0;
 #ifdef VERSION_JP
         func_8002073C(2);
 #else
@@ -207,7 +207,7 @@ void Startup_AdvanceSequence(void) {
         sp_CurThread->mode++;
         break;
     case 1:
-        if (D_1F8001CE != 0) {
+        if (sp_LoadReady != 0) {
             task->mode = state + 1;
             Movie_SeekAndStartCd(0);
         }
@@ -237,13 +237,13 @@ void Movie_PlayAndWait(void) {
         ClearImage(&r, 0, 0, 0);
         break;
     case 1:
-        D_1F8001CC = 1;
+        sp_MainState = 1;
         D_1F8001CD = 0;
         Thread_Open(1, Movie_Thread);
         sp_CurThread->mode++;
         break;
     case 2:
-        if (D_1F8001CC == 0) {
+        if (sp_MainState == 0) {
             sp_CurThread->mode++;
         }
         break;
@@ -255,13 +255,13 @@ void Movie_PlayAndWait(void) {
 #else
         SetDispMask(0);
         Gfx_InitEnvs(0, 0, 0);
-        D_1F8001CC = 1;
+        sp_MainState = 1;
         D_1F8001CD = 0;
         sp_CurThread->mode++;
         Thread_Open(1, Movie_Thread);
         break;
     case 1:
-        if (D_1F8001CC == 0) {
+        if (sp_MainState == 0) {
             sp_CurThread->mode++;
         }
         break;
@@ -301,7 +301,7 @@ void Title_MenuUpdate(s32 *paused) {
         sp_CurThread->mode++;
         /* fall through */
     case 1:
-        if (!D_1F8001CC) {
+        if (!sp_MainState) {
             Gfx_InitEnvs(0, 0, 0);
             sp_CurThread->mode++;
         }
@@ -317,7 +317,7 @@ void Title_MenuUpdate(s32 *paused) {
         break;
     case 3:
         task = sp_CurThread;
-        sp_NextPrim = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
+        sp_NextPrim = (u8 *)((u32)(D_800B3188 + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
         if (--STARTUP_TIMER(task) <= 0) {
             task->mode++;
         }
@@ -358,7 +358,7 @@ void Title_MenuUpdate(s32 *paused) {
             Text_DrawGlyphs8(D_80071440[i][0] * 8, D_80071440[i][1] * 8,
                           (i == TITLE_SELECTION) ? 3 : 0, D_80071434[i]);
         }
-        if (D_1F8001F8 & 8) {
+        if (sp_FrameCount & 8) {
             Text_DrawGlyphs8(80, 144, 0, (u8 *)"PUSH [START] BUTTON");
         }
         Sound_Update();
@@ -380,7 +380,7 @@ void Title_MenuUpdate(s32 *paused) {
         sp_CurThread->mode++;
         /* fall through */
     case 1:
-        if (!D_1F8001CC) {
+        if (!sp_MainState) {
             Gfx_InitEnvs(0, 0, 0);
             sp_CurThread->mode++;
         }
@@ -390,7 +390,7 @@ void Title_MenuUpdate(s32 *paused) {
         SetDispMask(1);
         Seq_ReplacePrimary(0);
 #ifdef VERSION_EU
-        sp_NextPrim = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
+        sp_NextPrim = (u8 *)((u32)(D_800B3188 + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
         func_800E889C(48, 208, 1);
 #else
         func_800E889C(48, 192, 1);
@@ -403,7 +403,7 @@ void Title_MenuUpdate(s32 *paused) {
         break;
     case 3:
         task = sp_CurThread;
-        sp_NextPrim = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
+        sp_NextPrim = (u8 *)((u32)(D_800B3188 + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
         if (--STARTUP_TIMER(task) <= 0) {
             task->mode++;
         }
@@ -458,7 +458,7 @@ void Title_MenuUpdate(s32 *paused) {
         }
 #ifdef VERSION_EU
         func_800E889C(48, 208, 1);
-        if (D_1F8001F8 & 32) {
+        if (sp_FrameCount & 32) {
 #if defined(VERSION_EU_SLOT_1)
             func_800E889C(8, 160, 0);
 #elif defined(VERSION_EU_SLOT_2) || defined(VERSION_EU_SLOT_7) || defined(VERSION_EU_SLOT_8)
@@ -473,7 +473,7 @@ void Title_MenuUpdate(s32 *paused) {
         }
 #else
         func_800E889C(48, 192, 1);
-        if (D_1F8001F8 & 32) {
+        if (sp_FrameCount & 32) {
             func_800E889C(56, 144, 0);
         }
 #endif
@@ -497,12 +497,12 @@ s32 func_800E7A48(void);
 
 /* Load the options overlay, run the menu and reload the startup resources. */
 void Title_OptionsMenu(void) {
-    sp_NextPrim = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
+    sp_NextPrim = (u8 *)((u32)(D_800B3188 + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
     switch (sp_CurThread->mode) {
     case 0:
         Seq_PrepareStage(0);
         SetDispMask(0);
-        D_1F8001CE = 0;
+        sp_LoadReady = 0;
 #ifdef VERSION_JP
         func_8002073C(8);
 #else
@@ -512,7 +512,7 @@ void Title_OptionsMenu(void) {
         sp_CurThread->mode++;
         break;
     case 1:
-        if (D_1F8001CE) {
+        if (sp_LoadReady) {
             SetDispMask(1);
             func_800E75C4();
             Seq_ReplacePrimary(0);
@@ -544,7 +544,7 @@ void Title_OptionsMenu(void) {
     case 3:
         Seq_PrepareStage(0);
         SetDispMask(0);
-        D_1F8001CE = 0;
+        sp_LoadReady = 0;
 #ifdef VERSION_JP
         func_8002073C(2);
 #else
@@ -554,7 +554,7 @@ void Title_OptionsMenu(void) {
         sp_CurThread->mode++;
         break;
     case 4:
-        if (D_1F8001CE) {
+        if (sp_LoadReady) {
             STARTUP_STATE(sp_CurThread) = 4;
             sp_CurThread->mode = 0;
         }

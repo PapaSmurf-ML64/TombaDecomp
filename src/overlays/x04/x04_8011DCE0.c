@@ -13,7 +13,7 @@ s32 x04_SubmitVisible(Obj *obj) {
     }
     obj->inView = 0;
     /* Read the axis as signed and reuse the depth temporary for the scale. */
-    if (*(s16 *)&D_1F8001C8) {
+    if (*(s16 *)&sp_FadeTarget) {
         scale = D_1F80017E - obj->xRef2->h.i;
     } else {
         scale = obj->xRef2->h.i - D_1F80017E;
@@ -22,17 +22,17 @@ s32 x04_SubmitVisible(Obj *obj) {
     if ((u32)scale > 630) {
         return 0;
     }
-    if (*(s16 *)&D_1F8001C8) {
+    if (*(s16 *)&sp_FadeTarget) {
         scale = D_1F80017E * 256 / obj->xRef2->h.i;
     } else {
         scale = obj->xRef2->h.i * 256 / D_1F80017E;
     }
     pad = ((scale * 320 >> 8) - 320) / 2;
-    if ((u16)(obj->xRef->h.i - D_1F800176 + 64 + pad) > pad * 2 + 448) {
+    if ((u16)(obj->xRef->h.i - sp_ViewLeft + 64 + pad) > pad * 2 + 448) {
         return 0;
     }
     pad = ((scale * 240 >> 8) - 240) / 2;
-    if ((u16)(D_1F800186 - obj->y.h.i + 64 + pad) > pad * 2 + 368) {
+    if ((u16)(sp_ViewBottom - obj->y.h.i + 64 + pad) > pad * 2 + 368) {
         return 0;
     }
     obj->inView++;
@@ -72,7 +72,7 @@ s32 x04_UseDepthRange90540(Obj *obj) {
     }
     obj->inView = 0;
     /* Read the axis as signed and reuse the depth temporary for the scale. */
-    if (*(s16 *)&D_1F8001C8) {
+    if (*(s16 *)&sp_FadeTarget) {
         scale = D_1F80017E - obj->xRef2->h.i;
     } else {
         scale = obj->xRef2->h.i - D_1F80017E;
@@ -81,17 +81,17 @@ s32 x04_UseDepthRange90540(Obj *obj) {
     if ((u32)scale > 630) {
         return 0;
     }
-    if (*(s16 *)&D_1F8001C8) {
+    if (*(s16 *)&sp_FadeTarget) {
         scale = D_1F80017E * 256 / obj->xRef2->h.i;
     } else {
         scale = obj->xRef2->h.i * 256 / D_1F80017E;
     }
     pad = ((scale * 320 >> 8) - 320) / 2;
-    if ((u16)(obj->xRef->h.i - D_1F800176 + 64 + pad) > pad * 2 + 448) {
+    if ((u16)(obj->xRef->h.i - sp_ViewLeft + 64 + pad) > pad * 2 + 448) {
         return 0;
     }
     pad = ((scale * 240 >> 8) - 240) / 2;
-    if ((u16)(D_1F800186 - obj->y.h.i + 64 + pad) > pad * 2 + 368) {
+    if ((u16)(sp_ViewBottom - obj->y.h.i + 64 + pad) > pad * 2 + 368) {
         return 0;
     }
     obj->inView++;
@@ -259,7 +259,7 @@ void x04_PairOnContactActivateLinked(Obj *obj, Obj *other) {
         }
         if (!(obj->active & 2) && other->scriptControl) {
 #ifndef VERSION_JP
-            if (!D_1F8001A4)
+            if (!sp_ContactBlocked)
 #endif
             {
                 parent = other->parent;
@@ -336,7 +336,7 @@ void x04_SelectSfxEffectSuccessfulContact(Obj *obj, Obj *other) {
                 Effect_Spawn(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
             }
         }
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
@@ -349,7 +349,7 @@ void x04_ApplySecondObjsVelContact(Obj *obj, Obj *other) {
             Fix32 *x = obj->xRef;
             s32 dx = other->velX * 0x100;
 
-            D_1F80019E = 0;
+            sp_ScanCount = 0;
             x->w += dx;
             obj->y.w += other->velY * 0x100;
         }
@@ -363,7 +363,7 @@ s32 Contact_ApplyResponseA(u8 *, u8 *);
 void x04_ContactOverlapBApplyResponse(u8 *a, u8 *b) {
     if ((s16)Contact_TestBoxOverlapB(a, b) >= 0) {
         Contact_ApplyResponseA(a, b);
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
@@ -408,8 +408,8 @@ void x04_RecordContactTargetsFacingSide(Obj *obj, Obj *other) {
         }
         obj->unkBA = 10;
         obj->velY2 = 0;
-        D_1F80019E = 0;
-        D_1F8003C0 = other;
+        sp_ScanCount = 0;
+        sp_ContactObj = other;
     }
 }
 
@@ -439,7 +439,7 @@ void x04_LinkHitObjSpawnEffect(Obj *obj, Obj *other) {
 #ifdef VERSION_JP
         if (!(other->active & 2) && !(obj->active & 2)) {
 #else
-        if (!(other->active & 2) && !D_1F8001A4 && !(obj->active & 2)) {
+        if (!(other->active & 2) && !sp_ContactBlocked && !(obj->active & 2)) {
 #endif
             s32 x, otherX;
 
@@ -548,7 +548,7 @@ void x04_ApplyReactSubtractingTwoHp(Obj *obj, Obj *other) {
             }
         }
     done:
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
@@ -556,7 +556,7 @@ void x04_ApplyReactSubtractingTwoHp(Obj *obj, Obj *other) {
 void x04_RunHitReactOnOverlap(u8 *a, u8 *b) {
     if (b[0xC] == 0 && (s16)Contact_TestBoxOverlapB(a, b) != -1) {
         Contact_ApplyResponseA(a, b);
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
@@ -577,7 +577,7 @@ void x04_StartMarkedReactOnSuccessful(Obj *obj, Obj *other) {
                 *(Obj **)OBJ_PAD_E4(obj) = other;
                 obj->actionId = 2;
             }
-            D_1F80019E = 0;
+            sp_ScanCount = 0;
         }
     }
 }
@@ -589,7 +589,7 @@ void x04_MoveFirstObjSecondObjs(Obj *obj, Obj *other) {
     if ((s16)Contact_SeparateMinAxisStateful(obj, other)) {
         Fix32 *x = obj->xRef;
         s32 delta = other->velX * 256;
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
         x->w += delta;
         obj->y.w += other->velY * 256;
     }
@@ -606,7 +606,7 @@ void x04_ClearScratchCounterOnSuccessful(u8 *obj, u8 *other) {
 #else
     if ((s16)Contact_PushOutMirroredX(obj, other)) {
 #endif
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 
@@ -750,20 +750,20 @@ s32 x04_ProbeGround(Obj *obj) {
         return 0;
     }
     obj->hitFlag = 0;
-    slope = D_1F80027E;
+    slope = sp_GroundSlope;
     if (slope < 0) {
         slope = -slope;
     }
     if (slope > 8) {
         slope = 8;
     }
-    if (D_1F80027E < 0) {
+    if (sp_GroundSlope < 0) {
         slope = -slope;
     }
     obj->moveSpeed = slope;
     obj->rot = -obj->moveSpeed & 255;
     obj->unkB6 = ((u16)-slope << 2) & 255;
-    surface = D_1F800284;
+    surface = sp_GroundSurface;
     obj->groundState = 0;
     type = (sp_GroundAttr >> 5) & 15;
     *(u16 *)obj->padAE = surface;
@@ -1671,9 +1671,9 @@ void x04_AltShortForwardRevSteps(Obj *obj) {
     case 1:
         x04_AdvanceAnimReportRepeatFlagged(obj);
         if (--obj->timer == -1) {
-            if ((u16)(obj->xRef2->h.i - D_1F800172 + 45) > 90) {
+            if ((u16)(obj->xRef2->h.i - sp_CameraZ + 45) > 90) {
                 inRange = 0;
-            } else if ((u16)(obj->y.h.i - D_1F80016E + 70) > 110) {
+            } else if ((u16)(obj->y.h.i - sp_CameraY + 70) > 110) {
                 inRange = 0;
             } else {
                 inRange = (u16)(obj->xRef->h.i - sp_CameraX + 128) <= 256;
@@ -1729,9 +1729,9 @@ void x04_AltShortForwardRevSteps(Obj *obj) {
     case 3:
         x04_AdvanceAnimReportRepeatFlagged(obj);
         if (--obj->timer == -1) {
-            if ((u16)(obj->xRef2->h.i - D_1F800172 + 45) > 90) {
+            if ((u16)(obj->xRef2->h.i - sp_CameraZ + 45) > 90) {
                 inRange = 0;
-            } else if ((u16)(obj->y.h.i - D_1F80016E + 70) > 110) {
+            } else if ((u16)(obj->y.h.i - sp_CameraY + 70) > 110) {
                 inRange = 0;
             } else {
                 inRange = (u16)(obj->xRef->h.i - sp_CameraX + 128) <= 256;
@@ -1799,9 +1799,9 @@ void x04_AltShortForwardRevSteps(Obj *obj) {
         break;
     case 5:
         x04_AdvanceAnimReportRepeatFlagged(obj);
-        if ((u16)(obj->xRef2->h.i - D_1F800172 + 45) > 90) {
+        if ((u16)(obj->xRef2->h.i - sp_CameraZ + 45) > 90) {
             inRange = 0;
-        } else if ((u16)(obj->y.h.i - D_1F80016E + 70) > 110) {
+        } else if ((u16)(obj->y.h.i - sp_CameraY + 70) > 110) {
             inRange = 0;
         } else {
             inRange = (u16)(obj->xRef->h.i - sp_CameraX + 128) <= 256;
@@ -2243,20 +2243,20 @@ void x04_ApplyGravityCycleReactFrames(Obj *obj) {
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 8, obj->y.h.i + 8, 0);
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i - 8, obj->y.h.i + 8, 1);
         if (x04_ProbeGround(obj)) {
-            slope = D_1F80027E;
+            slope = sp_GroundSlope;
             if (slope < 0) {
                 slope = -slope;
             }
             if (slope > 8) {
                 slope = 8;
             }
-            if (D_1F80027E < 0) {
+            if (sp_GroundSlope < 0) {
                 slope = -slope;
             }
             obj->moveSpeed = slope;
             obj->rot = -obj->moveSpeed & 255;
             obj->unkB6 = ((u16)-slope << 2) & 255;
-            surface = D_1F800284;
+            surface = sp_GroundSurface;
             obj->groundState = 0;
             type = (sp_GroundAttr >> 5) & 15;
             *(u16 *)obj->padAE = surface;
@@ -2780,7 +2780,7 @@ void x04_InitActorDispatchVisActions(Obj *obj) {
             } else {
                 obj->unkB8 = 16;
             }
-            model = D_1F8002D0;
+            model = sp_CommonSpriteModel;
             obj->tpage = 1;
             obj->drawMode = 2;
             obj->renderFlags = 0;
@@ -2856,9 +2856,9 @@ void x04_InitActorDispatchVisActions(Obj *obj) {
                 break;
             }
 #ifdef VERSION_EU
-            if (!((D_1F8001F8 + D_1F800198) & 15) && D_800A38EA + 160 < obj->y.h.i) {
+            if (!((sp_FrameCount + sp_LoopIdx) & 15) && D_800A38EA + 160 < obj->y.h.i) {
 #else
-            if (!((D_1F8001F8 + D_1F800198) & 15) && D_800A38EA + 152 < obj->y.h.i) {
+            if (!((sp_FrameCount + sp_LoopIdx) & 15) && D_800A38EA + 152 < obj->y.h.i) {
 #endif
                 obj->state = 3;
             }
@@ -2894,9 +2894,9 @@ void x04_InitActorDispatchVisActions(Obj *obj) {
                 obj->substate2 = 0;
             }
 #ifdef VERSION_EU
-            if (!((D_1F8001F8 + D_1F800198) & 15) && D_800A38EA + 160 < obj->y.h.i) {
+            if (!((sp_FrameCount + sp_LoopIdx) & 15) && D_800A38EA + 160 < obj->y.h.i) {
 #else
-            if (!((D_1F8001F8 + D_1F800198) & 15) && D_800A38EA + 152 < obj->y.h.i) {
+            if (!((sp_FrameCount + sp_LoopIdx) & 15) && D_800A38EA + 152 < obj->y.h.i) {
 #endif
                 obj->state = 3;
             }
@@ -2957,7 +2957,7 @@ void x04_SetUpLinkedPartChoose(Obj *obj) {
         obj->drawMode = 2;
         obj->anim = D_80134044[obj->subtype];
         bounds = D_801303B0[obj->subtype];
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->boxHalfW = *bounds++;
         obj->boxW = *bounds++;
         obj->boxHalfH = *bounds++;
@@ -2991,10 +2991,10 @@ void x04_SetUpLinkedPartChoose(Obj *obj) {
             Obj_DispatchIfVisible(obj);
         }
         if (!obj->substate) {
-            if ((u16)(obj->xRef2->h.i - D_1F800172 + 45) > 90) {
+            if ((u16)(obj->xRef2->h.i - sp_CameraZ + 45) > 90) {
                 canBounce = 0;
             } else {
-                bounceY = D_1F80016E - obj->y.h.i;
+                bounceY = sp_CameraY - obj->y.h.i;
                 if (bounceY >= -31 || (u16)(bounceY + 172) >= 173) {
                     canBounce = 0;
                 } else {
@@ -3180,7 +3180,7 @@ void x04_BounceLinkedParentAdjustingFour(Obj *obj) {
         obj->velY2 = 128;
         obj->timer = 0;
         obj->timer2 = 0;
-        if (D_1F8001C8 & 1) {
+        if (sp_FadeTarget & 1) {
             a->z = -4;
             a->y = 0;
             a->x = 0;
@@ -3283,10 +3283,10 @@ void x04_BounceLinkedParentAdjustingFour(Obj *obj) {
         }
         obj->y.w += obj->velY * 256;
         obj->velY += obj->velY2;
-        if ((u16)(obj->xRef2->h.i - D_1F800172 + 45) > 90) {
+        if ((u16)(obj->xRef2->h.i - sp_CameraZ + 45) > 90) {
             canBounce = 0;
         } else {
-            bounceY = D_1F80016E - obj->y.h.i;
+            bounceY = sp_CameraY - obj->y.h.i;
             if (bounceY >= -31 || (u16)(bounceY + 172) >= 173) {
                 canBounce = 0;
             } else {
@@ -3297,7 +3297,7 @@ void x04_BounceLinkedParentAdjustingFour(Obj *obj) {
             obj->velY = -1792;
             obj->substate2 = 1;
             obj->velY2 = 128;
-            if (D_1F8001C8 & 1) {
+            if (sp_FadeTarget & 1) {
                 a->z = -4;
                 a->y = 0;
                 a->x = 0;

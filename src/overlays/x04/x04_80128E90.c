@@ -130,7 +130,7 @@ void x04_InitObjSubtypeBrightnessAnim(Obj *obj) {
     obj->boxHalfH = D_80130458[obj->subtype].box[2];
     obj->boxH = D_80130458[obj->subtype].box[3];
     obj->tpage = D_80130458[obj->subtype].unk1E;
-    obj->model = D_1F8002C8[D_80130458[obj->subtype].idx];
+    obj->model = sp_TexSlots[D_80130458[obj->subtype].idx];
     obj->anim = D_80130458[obj->subtype].anims[obj->brightness];
     Anim_ReloadCountdown(obj);
     obj->drawMode = 2;
@@ -188,12 +188,12 @@ void x04_SelectAnimStartingFrameTbl(Obj *obj, s16 anim, s16 frame) {
 }
 
 extern u8 D_8009C295;
-extern s16 D_1F800246;
+extern s16 sp_ObjList2Count;
 
 /* Advance the substate or clear the trigger when the scratch count is too high. */
 void x04_AdvanceSubstateClearTriggerScratch(Obj *obj) {
     if (D_8009C295 == 0 && obj->onFlaggedCell != 0) {
-        if (D_1F800246 < 2) {
+        if (sp_ObjList2Count < 2) {
             obj->substate++;
             obj->substate2 = 0;
         } else {
@@ -292,7 +292,7 @@ void x04_AdvanceAnimHandleTriggerSubstate(Obj *obj) {
     switch (obj->substate) {
     case 0:
         if (D_8009C295 == 0 && obj->onFlaggedCell != 0) {
-            if (D_1F800246 < 2) {
+            if (sp_ObjList2Count < 2) {
                 obj->substate++;
                 obj->substate2 = 0;
             } else {
@@ -323,7 +323,7 @@ void x04_InitObjProgFlagClear(Obj *obj) {
     obj->boxHalfH = D_80130470[obj->subtype].box[2];
     obj->boxH = D_80130470[obj->subtype].box[3];
     obj->tpage = D_80130470[obj->subtype].unk1E;
-    obj->model = D_1F8002C8[D_80130470[obj->subtype].idx];
+    obj->model = sp_TexSlots[D_80130470[obj->subtype].idx];
     obj->anim = D_80130470[obj->subtype].anims[obj->brightness];
     Anim_ReloadCountdown(obj);
     flags = obj->dispatchList;
@@ -350,7 +350,7 @@ void x04_RunTriggerObjsInitializationUpdate(Obj *obj) {
         switch (obj->substate) {
         case 0:
             if (D_8009C295 == 0 && obj->onFlaggedCell != 0) {
-                if (D_1F800246 < 2) {
+                if (sp_ObjList2Count < 2) {
                     obj->substate++;
                     obj->substate2 = 0;
                 } else {
@@ -644,7 +644,7 @@ void x04_InitFollowerUpdateAnimBound(Obj *obj) {
         obj->boxH = 16;
         obj->tpage = 6;
         obj->renderFlags = 0;
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->anim = D_80133FEC;
         obj->dispatchList |= 0x80;
         Anim_ReloadCountdown(obj);
@@ -707,7 +707,7 @@ void x04_SpawnAtPlayer(Obj *parent) {
         animation = D_80133FEC;
         obj->rot = 0;
         obj->dirFlags = direction & 1;
-        model = D_1F8002C8[3];
+        model = sp_TexSlots[3];
         obj->anim = animation;
         obj->model = model;
         Anim_ReloadCountdown(obj);

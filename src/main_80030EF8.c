@@ -10,7 +10,7 @@ extern u8 D_80014C94[], D_80014C8C[];
 typedef struct {
     u16 unk0;   /* -> obj +0x1E */
     u8 pad2[2];
-    s16 unk4;   /* index into scratchpad D_1F8002C8[] (texture/model data) */
+    s16 unk4;   /* index into scratchpad sp_TexSlots[] (texture/model data) */
     u8 pad6[2];
     s32 *tbl;   /* per-variant anim data */
 } AnimSetA;

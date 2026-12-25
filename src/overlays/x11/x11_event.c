@@ -2,7 +2,7 @@
 
 extern SBoxAttr D_80118F0C[];
 #ifdef VERSION_JP
-extern u16 D_1F8003C8;
+extern u16 sp_BtnCancel;
 #endif
 
 /* Start the nearby interaction and run messages 6 through 10. */
@@ -16,14 +16,14 @@ void x11_StartInteractRunMsgs6(Obj *obj) {
 #ifdef VERSION_JP
         D_8009BCA8 = 0;
         if ((u32)((u16)g_PlayerX - 64) < 32 &&
-            !D_800A53DC[1] && (sp_PadPressed & D_1F8003C8)) {
+            !D_800A53DC[1] && (sp_PadPressed & sp_BtnCancel)) {
             u8 facing;
             D_8009BCAA = 1;
             D_8009C618 = 2;
 #else
         mode = &D_8009C618;
         if (*mode != 3 && (u32)((u16)g_PlayerX - 64) < 32 &&
-            !D_800A53DC[1] && (sp_PadPressed & D_1F8003C4)) {
+            !D_800A53DC[1] && (sp_PadPressed & sp_BtnConfirm)) {
             u8 facing;
             D_8009BCAA = 1;
             *mode = 0;
@@ -44,7 +44,7 @@ void x11_StartInteractRunMsgs6(Obj *obj) {
     case 1:
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            D_1F8001C6 = 0;
+            sp_FadeLevel = 0;
             D_8009BCAA = 0;
             g_Player.moveSpeed = 0;
             obj->dirFlags = 1;
@@ -128,7 +128,7 @@ void x11_StartInteractRunMsgs6(Obj *obj) {
             g_Player.moveSpeed = 0;
             /* Keep the facing load and store on opposite sides of the scratchpad clear. */
             facing = *(volatile s16 *)obj->padBC;
-            D_1F8001C6 = 0;
+            sp_FadeLevel = 0;
             *(volatile s16 *)&obj->dirFlags = facing;
             g_Player.state = 1;
             g_Player.substate = 0;
@@ -159,7 +159,7 @@ void x11_ConsumeEvent65RunMsg(Obj *obj) {
             *event = 0;
         }
         if ((u32)((u16)g_PlayerX - 64) < 32 &&
-            !D_800A53DC[1] && (sp_PadPressed & D_1F8003C8)) {
+            !D_800A53DC[1] && (sp_PadPressed & sp_BtnCancel)) {
             pos = *(SPos *)&obj->x;
             D_8009BCAA = 1;
             D_8009C618 = 2;
@@ -174,7 +174,7 @@ void x11_ConsumeEvent65RunMsg(Obj *obj) {
         }
         mode = &D_8009C618;
         if (*mode != 3 && (u32)((u16)g_PlayerX - 64) < 32 &&
-            !D_800A53DC[1] && (sp_PadPressed & D_1F8003C4)) {
+            !D_800A53DC[1] && (sp_PadPressed & sp_BtnConfirm)) {
             pos = *(SPos *)&obj->x;
             D_8009BCAA = 1;
             *mode = 0;
@@ -209,7 +209,7 @@ void x11_ConsumeEvent65RunMsg(Obj *obj) {
             g_Player.moveSpeed = 0;
             /* Keep the facing load and store on opposite sides of the scratchpad clear. */
             facing = *(volatile s16 *)obj->padBC;
-            D_1F8001C6 = 0;
+            sp_FadeLevel = 0;
             *(volatile s16 *)&obj->dirFlags = facing;
             g_Player.state = 1;
             g_Player.substate = 0;
@@ -271,7 +271,7 @@ void x11_RunMsgs7820(Obj *obj) {
     case 4:
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            D_1F8001C6 = 0;
+            sp_FadeLevel = 0;
             D_8009BCAA = 0;
             g_Player.moveSpeed = 0;
             child = (Obj *)Actor_AllocItem();
@@ -439,7 +439,7 @@ void x11_RunInteractMsgs02(Obj *obj) {
             g_Player.moveSpeed = 0;
             /* Keep the facing load and store on opposite sides of the scratchpad clear. */
             facing = *(volatile s16 *)obj->padBC;
-            D_1F8001C6 = 0;
+            sp_FadeLevel = 0;
             *(volatile s16 *)&obj->dirFlags = facing;
             g_Player.state = 1;
             g_Player.substate = 0;
@@ -505,7 +505,7 @@ void x11_RunInteractMsgs12(Obj *obj) {
             g_Player.moveSpeed = 0;
             /* Keep the facing load and store on opposite sides of the scratchpad clear. */
             facing = *(volatile s16 *)obj->padBC;
-            D_1F8001C6 = 0;
+            sp_FadeLevel = 0;
             *(volatile s16 *)&obj->dirFlags = facing;
             g_Player.state = 1;
             g_Player.substate = 0;
@@ -562,7 +562,7 @@ void x11_RunInteractMsg12(Obj *obj) {
             g_Player.moveSpeed = 0;
             /* Keep the facing load and store on opposite sides of the scratchpad clear. */
             facing = *(volatile s16 *)obj->padBC;
-            D_1F8001C6 = 0;
+            sp_FadeLevel = 0;
             *(volatile s16 *)&obj->dirFlags = facing;
             g_Player.state = 1;
             g_Player.substate = 0;
@@ -642,7 +642,7 @@ void x11_RunMsgs1315Delay(Obj *obj) {
             g_Player.moveSpeed = 0;
             /* Keep the facing load and store on opposite sides of the scratchpad clear. */
             facing = *(volatile s16 *)obj->padBC;
-            D_1F8001C6 = 0;
+            sp_FadeLevel = 0;
             *(volatile s16 *)&obj->dirFlags = facing;
             g_Player.state = 1;
             g_Player.substate = 0;
@@ -699,7 +699,7 @@ void x11_RunInteractionMsg15(Obj *obj) {
             g_Player.moveSpeed = 0;
             /* Keep the facing load and store on opposite sides of the scratchpad clear. */
             facing = *(volatile s16 *)obj->padBC;
-            D_1F8001C6 = 0;
+            sp_FadeLevel = 0;
             *(volatile s16 *)&obj->dirFlags = facing;
             g_Player.state = 1;
             g_Player.substate = 0;
@@ -776,7 +776,7 @@ void x11_RunInteractMsg16(Obj *obj) {
             g_Player.moveSpeed = 0;
             /* Keep the facing load and store on opposite sides of the scratchpad clear. */
             facing = *(volatile s16 *)obj->padBC;
-            D_1F8001C6 = 0;
+            sp_FadeLevel = 0;
             *(volatile s16 *)&obj->dirFlags = facing;
             g_Player.state = 1;
             g_Player.substate = 0;
@@ -833,7 +833,7 @@ void x11_RunInteractMsg17(Obj *obj) {
             g_Player.moveSpeed = 0;
             /* Keep the facing load and store on opposite sides of the scratchpad clear. */
             facing = *(volatile s16 *)obj->padBC;
-            D_1F8001C6 = 0;
+            sp_FadeLevel = 0;
             *(volatile s16 *)&obj->dirFlags = facing;
             g_Player.state = 1;
             g_Player.substate = 0;
@@ -890,7 +890,7 @@ void x11_RunInteractMsg18(Obj *obj) {
             g_Player.moveSpeed = 0;
             /* Keep the facing load and store on opposite sides of the scratchpad clear. */
             facing = *(volatile s16 *)obj->padBC;
-            D_1F8001C6 = 0;
+            sp_FadeLevel = 0;
             *(volatile s16 *)&obj->dirFlags = facing;
             g_Player.state = 1;
             g_Player.substate = 0;
@@ -961,7 +961,7 @@ void x11_PlayMsgs45Wait(Obj *obj) {
             g_Player.moveSpeed = 0;
             /* Keep the facing load and store on opposite sides of the scratchpad clear. */
             facing = *(volatile s16 *)obj->padBC;
-            D_1F8001C6 = 0;
+            sp_FadeLevel = 0;
             *(volatile s16 *)&obj->dirFlags = facing;
             g_Player.state = 1;
             g_Player.substate = 0;
@@ -1018,7 +1018,7 @@ void x11_RunInteractMsg5(Obj *obj) {
             g_Player.moveSpeed = 0;
             /* Keep the facing load and store on opposite sides of the scratchpad clear. */
             facing = *(volatile s16 *)obj->padBC;
-            D_1F8001C6 = 0;
+            sp_FadeLevel = 0;
             *(volatile s16 *)&obj->dirFlags = facing;
             g_Player.state = 1;
             g_Player.substate = 0;
@@ -1081,7 +1081,7 @@ void x11_StartInteractCountFirstContact(Obj *obj) {
         g_GameState.eventLock = 0;
         g_Player.moveSpeed = 0;
         obj->dirFlags = *(u16 *)obj->padBC;
-        D_1F8001C6 = 0;
+        sp_FadeLevel = 0;
         g_Player.state = 1;
         g_Player.substate = 0;
         g_Player.substate2 = 0;
@@ -1216,7 +1216,7 @@ void x11_InitBoundsAnimSubtypeSpecific(Obj *obj) {
     obj->boxHalfH = D_80118F0C[obj->subtype].box[2];
     obj->boxH = D_80118F0C[obj->subtype].box[3];
     obj->tpage = D_80118F0C[obj->subtype].unk1E;
-    obj->model = D_1F8002C8[D_80118F0C[obj->subtype].idx];
+    obj->model = sp_TexSlots[D_80118F0C[obj->subtype].idx];
     obj->anim = D_80118F0C[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->renderFlags = 1;

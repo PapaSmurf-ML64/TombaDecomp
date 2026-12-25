@@ -194,14 +194,14 @@ void x01_AltAnimFramesTimeEvent(Obj *obj) {
         }
         break;
     case 1:
-        if (!((D_1F8001F8 + D_1F800198) & 3)) {
+        if (!((sp_FrameCount + sp_LoopIdx) & 3)) {
             *(s16 *)&obj->actionId += 4;
             obj->anim = D_8013EE08[*(s16 *)&obj->actionId];
             obj->substate++;
         }
         break;
     case 2:
-        if (!((D_1F8001F8 + D_1F800198) & 3)) {
+        if (!((sp_FrameCount + sp_LoopIdx) & 3)) {
             if (++obj->timer >= 16) {
                 obj->substate++;
                 switch (*(s16 *)&obj->actionId) {

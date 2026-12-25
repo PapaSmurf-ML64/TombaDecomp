@@ -76,7 +76,7 @@ void x10_HandleContactBranchDialogSeq(Obj *obj) {
         facing = *(u16 *)obj->padBC;
         /* Keep the counter address between the facing load and its restore. */
         do { count = &D_8009C332; } while (0);
-        D_1F8001C6 = 0;
+        sp_FadeLevel = 0;
         obj->dirFlags = facing;
         D_800A539C = 1;
         D_800A539D = 0;
@@ -157,7 +157,7 @@ void x10_InitCollBoundsModelAnim(Obj *obj) {
     obj->boxHalfH = D_8012E850[obj->subtype].box[2];
     obj->boxH = D_8012E850[obj->subtype].box[3];
     obj->tpage = D_8012E850[obj->subtype].unk1E;
-    obj->model = D_1F8002C8[D_8012E850[obj->subtype].idx];
+    obj->model = sp_TexSlots[D_8012E850[obj->subtype].idx];
     obj->anim = D_8012E850[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->renderFlags = 1;

@@ -21,7 +21,7 @@ void x06_RaceCountdown(Obj *obj) {
         obj->variant = 3;
         obj->state++;
         {
-            u32 base = D_1F8002D0;
+            u32 base = sp_CommonSpriteModel;
             void *anim = D_80122358[0];
 
             obj->model = base;
@@ -253,7 +253,7 @@ void x06_ClockDigit(Obj *obj) {
         obj->renderFlags = 0;
         obj->tpage = 7;
         obj->depth = 0;
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         switch (obj->subtype) {
         case 0:
         case 1:
@@ -1064,11 +1064,11 @@ void x06_CourseFollow(Obj *obj) {
         obj->substate++;
         obj->groundState = 0;
         obj->substate2 = 0;
-        D_1F8000E6 = -30;
-        D_1F8000E2 = 80;
+        sp_CamRotY = -30;
+        sp_CamRotX = 80;
         camera[8] = 128;
         camera[31] = -3840;
-        D_1F8000EA = -680;
+        sp_CamDistZ = -680;
         obj->hitFlag = 1;
         path->speed = 0;
         path->state = 0;
@@ -1086,8 +1086,8 @@ void x06_CourseFollow(Obj *obj) {
             register u16 z asm("v0") = D_8011E73C[obj->animTimer].z;
             *(volatile s16 *)&obj->z.h.i = z;
             sp_CameraX = obj->x.h.i;
-            do { D_1F80016E = obj->y.h.i; } while (0);
-            do { D_1F800172 = obj->z.h.i; } while (0);
+            do { sp_CameraY = obj->y.h.i; } while (0);
+            do { sp_CameraZ = obj->z.h.i; } while (0);
         }
         g_GameState.unk2C = 0;
         x06_PathAdvanceSegment(obj);
@@ -1160,7 +1160,7 @@ void x06_CourseFollow(Obj *obj) {
         }
         x06_SelectMotionOffsetApplyFalling(obj);
         if (obj->hitFlag) {
-            if (!D_8009BCA6 && !path->unk18 && (sp_PadPressed & D_1F8003C6)) {
+            if (!D_8009BCA6 && !path->unk18 && (sp_PadPressed & sp_BtnJump)) {
                 linked->anim = D_80121D74;
                 Anim_ReloadCountdown(linked);
                 {
@@ -1415,11 +1415,11 @@ void x06_CourseFollow(Obj *obj) {
     }
     /* Schedule the accumulation before the camera check. */
     do { obj->velX += obj->velX2; } while (0);
-    if (D_1F8000EE < D_800A38E6) {
+    if (sp_CamPosX < D_800A38E6) {
         /* Reuse v0 for x and z so the z read follows the x store. */
         register s32 value asm("v0") = obj->x.w;
         *(s32 *)&sp_ViewCam.h[6] = value;
-        D_1F800190 = obj->y.w;
+        sp_CamTargetY = obj->y.w;
         value = obj->z.w;
         *(s32 *)&sp_ViewCam.h[10] = value;
     }
@@ -1620,12 +1620,12 @@ void x06_InitUpdateLinkedModelChild(Obj *obj) {
                 register GteMatrix *work asm("a0");
                 register GteMatrix *rotation asm("a1");
 
-                work = &D_1F800000;
+                work = &sp_WorkMatrix;
                 Gte_CopyBaseCameraMatrix(work);
                 angles.x = obj->originX >> 16;
                 angles.y = obj->originY >> 16;
                 angles.z = obj->originZ >> 16;
-                rotation = &D_1F800000;
+                rotation = &sp_WorkMatrix;
                 MulMatrix0(parent->pad48, rotation, matrix);
                 ApplyRotMatrix(&angles, matrix->t);
                 matrix->t[0] += parent->x.h.i;
@@ -1646,16 +1646,16 @@ void x06_InitUpdateLinkedModelChild(Obj *obj) {
                 register GteMatrix *work asm("a0");
                 register GteMatrix *rotation asm("a1");
 
-                work = &D_1F800000;
+                work = &sp_WorkMatrix;
                 Gte_CopyBaseCameraMatrix(work);
-                rotation = &D_1F800000;
+                rotation = &sp_WorkMatrix;
                 RotMatrixZ(parent->velX, rotation);
-                rotation = &D_1F800000;
+                rotation = &sp_WorkMatrix;
                 RotMatrixY(parent->animSelect, rotation);
                 angles.x = obj->originX >> 16;
                 angles.y = obj->originY >> 16;
                 angles.z = obj->originZ >> 16;
-                rotation = &D_1F800000;
+                rotation = &sp_WorkMatrix;
                 MulMatrix0(parent->pad48, rotation, matrix);
                 ApplyRotMatrix(&angles, matrix->t);
                 matrix->t[0] += parent->x.h.i;
@@ -1676,14 +1676,14 @@ void x06_InitUpdateLinkedModelChild(Obj *obj) {
                 register GteMatrix *work asm("a0");
                 register GteMatrix *rotation asm("a1");
 
-                work = &D_1F800000;
+                work = &sp_WorkMatrix;
                 Gte_CopyBaseCameraMatrix(work);
-                rotation = &D_1F800000;
+                rotation = &sp_WorkMatrix;
                 RotMatrixZ(parent->velX, rotation);
                 angles.x = obj->originX >> 16;
                 angles.y = obj->originY >> 16;
                 angles.z = obj->originZ >> 16;
-                rotation = &D_1F800000;
+                rotation = &sp_WorkMatrix;
                 MulMatrix0(parent->pad48, rotation, matrix);
                 ApplyRotMatrix(&angles, matrix->t);
                 matrix->t[0] += parent->x.h.i;
@@ -1776,12 +1776,12 @@ void x06_InitUpdateLinkedModelChild(Obj *obj) {
                 register GteMatrix *work asm("a0");
                 register GteMatrix *rotation asm("a1");
 
-                work = &D_1F800000;
+                work = &sp_WorkMatrix;
                 Gte_CopyBaseCameraMatrix(work);
                 angles.x = obj->originX >> 16;
                 angles.y = obj->originY >> 16;
                 angles.z = obj->originZ >> 16;
-                rotation = &D_1F800000;
+                rotation = &sp_WorkMatrix;
                 MulMatrix0(parent->pad48, rotation, matrix);
                 ApplyRotMatrix(&angles, matrix->t);
                 matrix->t[0] += parent->x.h.i;
@@ -1801,16 +1801,16 @@ void x06_InitUpdateLinkedModelChild(Obj *obj) {
                 register GteMatrix *work asm("a0");
                 register GteMatrix *rotation asm("a1");
 
-                work = &D_1F800000;
+                work = &sp_WorkMatrix;
                 Gte_CopyBaseCameraMatrix(work);
-                rotation = &D_1F800000;
+                rotation = &sp_WorkMatrix;
                 RotMatrixZ(parent->velX, rotation);
-                rotation = &D_1F800000;
+                rotation = &sp_WorkMatrix;
                 RotMatrixY(parent->animSelect, rotation);
                 angles.x = obj->originX >> 16;
                 angles.y = obj->originY >> 16;
                 angles.z = obj->originZ >> 16;
-                rotation = &D_1F800000;
+                rotation = &sp_WorkMatrix;
                 MulMatrix0(parent->pad48, rotation, matrix);
                 ApplyRotMatrix(&angles, matrix->t);
                 matrix->t[0] += parent->x.h.i;
@@ -1830,14 +1830,14 @@ void x06_InitUpdateLinkedModelChild(Obj *obj) {
                 register GteMatrix *work asm("a0");
                 register GteMatrix *rotation asm("a1");
 
-                work = &D_1F800000;
+                work = &sp_WorkMatrix;
                 Gte_CopyBaseCameraMatrix(work);
-                rotation = &D_1F800000;
+                rotation = &sp_WorkMatrix;
                 RotMatrixZ(parent->velX, rotation);
                 angles.x = obj->originX >> 16;
                 angles.y = obj->originY >> 16;
                 angles.z = obj->originZ >> 16;
-                rotation = &D_1F800000;
+                rotation = &sp_WorkMatrix;
                 MulMatrix0(parent->pad48, rotation, matrix);
                 ApplyRotMatrix(&angles, matrix->t);
                 matrix->t[0] += parent->x.h.i;
@@ -1946,7 +1946,7 @@ s32 x06_BlendModelMoveFourLinked(Obj *obj) {
         obj->drawMode = 22;
         obj->substate3++;
         header = D_1F80031C;
-        target = (u8 *)D_1F8002F8[9];
+        target = (u8 *)sp_StageModels[9];
         ((X06Model *)obj)->target = target + ((s32 *)header)[1];
         ((X06Model *)obj)->work = D_800E3188;
         ((X06Model *)obj)->current = D_800E3188;
@@ -2016,7 +2016,7 @@ s32 x06_BlendModelMoveFourLinked(Obj *obj) {
     obj->drawMode = 22; \
     obj->substate3++; \
     header = (file); \
-    target = (u8 *)D_1F8002F8[bank]; \
+    target = (u8 *)sp_StageModels[bank]; \
     ((X06Model *)obj)->target = target + ((s32 *)header)[1]; \
     ((X06Model *)obj)->work = D_800E3188; \
     ((X06Model *)obj)->current = D_800E3188; \
@@ -2052,7 +2052,7 @@ s32 x06_BlendNextModelInSeq(Obj *obj) {
 
                 obj->animStartFrame = -4096;
                 m->index = 1;
-                m->source = ((s32 *)sp_ModelFile)[2] + (u8 *)D_1F8002F8[15];
+                m->source = ((s32 *)sp_ModelFile)[2] + (u8 *)sp_StageModels[15];
                 obj->drawMode = 21;
                 obj->substate3 = 0;
             }
@@ -2087,7 +2087,7 @@ s32 x06_BlendNextModelInSeq(Obj *obj) {
 
                 obj->animStartFrame = -4096;
                 m->index = 2;
-                m->source = ((s32 *)sp_ModelFile)[3] + (u8 *)D_1F8002F8[15];
+                m->source = ((s32 *)sp_ModelFile)[3] + (u8 *)sp_StageModels[15];
                 obj->drawMode = 21;
                 obj->substate3 = 0;
             }
@@ -2122,7 +2122,7 @@ s32 x06_BlendNextModelInSeq(Obj *obj) {
 
                 obj->animStartFrame = -4096;
                 m->index = 3;
-                m->source = ((s32 *)sp_ModelFile)[4] + (u8 *)D_1F8002F8[15];
+                m->source = ((s32 *)sp_ModelFile)[4] + (u8 *)sp_StageModels[15];
                 obj->drawMode = 21;
                 obj->substate3 = 0;
             }
@@ -2167,7 +2167,7 @@ s32 x06_BlendInRevOrderBounce(Obj *obj) {
 
                 obj->animStartFrame = 4096;
                 m->index = 2;
-                m->source = ((s32 *)sp_ModelFile)[3] + (u8 *)D_1F8002F8[15];
+                m->source = ((s32 *)sp_ModelFile)[3] + (u8 *)sp_StageModels[15];
                 obj->drawMode = 21;
                 obj->substate3 = 0;
             }
@@ -2192,7 +2192,7 @@ s32 x06_BlendInRevOrderBounce(Obj *obj) {
 
                 obj->animStartFrame = 4096;
                 m->index = 1;
-                m->source = ((s32 *)sp_ModelFile)[2] + (u8 *)D_1F8002F8[15];
+                m->source = ((s32 *)sp_ModelFile)[2] + (u8 *)sp_StageModels[15];
                 obj->drawMode = 21;
                 obj->substate3 = 0;
             }
@@ -2246,7 +2246,7 @@ s32 x06_BlendInRevOrderBounce(Obj *obj) {
                 obj->animStartFrame = 4096;
                 /* Keep the reset before the model table reads. */
                 *(volatile s16 *)&m->index = 0;
-                m->source = ((s32 *)sp_ModelFile)[1] + (u8 *)D_1F8002F8[15];
+                m->source = ((s32 *)sp_ModelFile)[1] + (u8 *)sp_StageModels[15];
                 obj->drawMode = 21;
                 obj->substate3 = 0;
             }
@@ -2283,13 +2283,13 @@ void x06_PosSpriteRelCamDraw(Obj *obj) {
 #endif
         obj->anim = D_801221D4[obj->subtype];
         obj->depth = 3;
-        obj->model = D_1F8002C8[3];
+        obj->model = sp_TexSlots[3];
         obj->originX = obj->x.h.i;
         obj->originY = obj->y.h.i;
         obj->state++;
         break;
     case 1:
-        x = (s16)(obj->originX - D_1F800176 + ((D_800A38DC >> 8) * 4)) >> 3;
+        x = (s16)(obj->originX - sp_ViewLeft + ((D_800A38DC >> 8) * 4)) >> 3;
 #ifdef VERSION_EU
         y = (s16)(obj->originY - D_1F80017A[6] - ((D_800A38D8 >> 8) * 8)) >> 2;
 #else
@@ -2300,7 +2300,7 @@ void x06_PosSpriteRelCamDraw(Obj *obj) {
         obj->x.h.i = x;
         obj->y.h.i = y;
         if (obj->x.h.i - 64 <= 320 && obj->x.h.i + 64 >= 0) {
-            if (obj->subtype != 5 || (u32)((u16)D_1F8000EE - 2000) <= 900) {
+            if (obj->subtype != 5 || (u32)((u16)sp_CamPosX - 2000) <= 900) {
                 obj->inView = 1;
                 ObjList6_Push(obj);
             }
@@ -2415,7 +2415,7 @@ void x06_DrawEventHud(u8 *context) {
 
     GetDrawEnv(&env);
     Gfx_AddDrawMode((u16)env.tpage, 1);
-    *(u32 *)(context + 0x18) = D_1F8002D4[0];
+    *(u32 *)(context + 0x18) = sp_StageSpriteModels[0];
     x06_DrawLiveTime(context, 16, 16);
     x06_DrawTargetTime(context, 16, 26);
 #ifdef VERSION_EU
@@ -2936,15 +2936,15 @@ void x06_DrawSpriteParts(Obj *obj) {
     if (!obj->anim) {
         return;
     }
-    Gte_ProjectObject(obj, &D_1F800070, &D_1F800074);
+    Gte_ProjectObject(obj, &sp_ProjXY, &sp_ProjZ);
     frame = (s16 *)obj->model + *(s16 *)obj->anim * 2;
     count = frame[0];
     part = (X06Part *)(*(volatile s32 *)&obj->model + frame[1]);
     do {
         quad = (X06Quad *)sp_NextPrim;
         if (obj->dirFlags & 1) {
-            quad->x0 = D_1F800070 + part->x;
-            *(volatile s16 *)&quad->y0 = (D_1F800070 >> 16) + part->y;
+            quad->x0 = sp_ProjXY + part->x;
+            *(volatile s16 *)&quad->y0 = (sp_ProjXY >> 16) + part->y;
             left = *(volatile u16 *)&quad->x0;
             width = part->width;
             top = *(volatile u16 *)&quad->y0;
@@ -2952,8 +2952,8 @@ void x06_DrawSpriteParts(Obj *obj) {
             quad->y1 = top;
             quad->x1 = *(volatile u16 *)&quad->x0 + width;
         } else {
-            quad->x0 = D_1F800070 - part->x;
-            *(volatile s16 *)&quad->y0 = (D_1F800070 >> 16) + part->y;
+            quad->x0 = sp_ProjXY - part->x;
+            *(volatile s16 *)&quad->y0 = (sp_ProjXY >> 16) + part->y;
             left = *(volatile u16 *)&quad->x0;
             width = part->width;
             top = *(volatile u16 *)&quad->y0;
@@ -3001,7 +3001,7 @@ void x06_DrawSpriteParts(Obj *obj) {
                         failed = 0;
                     }
                 } else {
-                    z = D_1F800074;
+                    z = sp_ProjZ;
                     {
                         u32 flag = 0x09000000;
                         s32 offset = (obj->depth + z) * 4;
@@ -3046,7 +3046,7 @@ void x06_ScaleAnimFrameDrawVis(Obj *obj) {
     if (!obj->anim) {
         return;
     }
-    Gte_ProjectObject(obj, &D_1F800070, &D_1F800074);
+    Gte_ProjectObject(obj, &sp_ProjXY, &sp_ProjZ);
     base = (s16 *)obj->model;
     scale = obj->scale >> 4;
     frame = base + *(s16 *)obj->anim * 2;
@@ -3056,15 +3056,15 @@ void x06_ScaleAnimFrameDrawVis(Obj *obj) {
     do {
         quad = (X06Quad *)sp_NextPrim;
         if (obj->dirFlags & 1) {
-            quad->x0 = D_1F800070 + (part->x * scale >> 8);
-            quad->y0 = (D_1F800070 >> 16) + (part->y * scale >> 8);
+            quad->x0 = sp_ProjXY + (part->x * scale >> 8);
+            quad->y0 = (sp_ProjXY >> 16) + (part->y * scale >> 8);
             width = part->width * scale >> 8;
             quad->x2 = quad->x0;
             quad->y1 = quad->y0;
             quad->x1 = quad->x0 + width;
         } else {
-            quad->x0 = D_1F800070 - (part->x * scale >> 8);
-            quad->y0 = (D_1F800070 >> 16) + (part->y * scale >> 8);
+            quad->x0 = sp_ProjXY - (part->x * scale >> 8);
+            quad->y0 = (sp_ProjXY >> 16) + (part->y * scale >> 8);
             width = part->width * scale >> 8;
             quad->x2 = quad->x0;
             quad->y1 = quad->y0;
@@ -3111,7 +3111,7 @@ void x06_ScaleAnimFrameDrawVis(Obj *obj) {
                         failed = 0;
                     }
                 } else {
-                    z = D_1F800074;
+                    z = sp_ProjZ;
                     {
                         u32 flag = 0x09000000;
                         s32 offset = (obj->depth + z) * 4;
@@ -3143,7 +3143,7 @@ void x06_ScaleAnimFrameDrawVis(Obj *obj) {
     } while (--count);
 }
 
-extern s32 D_1F800078;
+extern s32 sp_RenderTemp;
 
 /* Shift each product before adding it to the projected origin. */
 #define X06_PROJECT(origin, table, dx, dy, angle, turn) \
@@ -3193,8 +3193,8 @@ void x06_DrawSpritePartsRotated(Obj *obj) {
     if (!obj->anim) {
         return;
     }
-    Gte_ProjectObject(obj, &D_1F800070, &D_1F800074);
-    screen = D_1F800070;
+    Gte_ProjectObject(obj, &sp_ProjXY, &sp_ProjZ);
+    screen = sp_ProjXY;
     x = screen;
     y = screen >> 16;
     frame = (s16 *)obj->model;
@@ -3202,7 +3202,7 @@ void x06_DrawSpritePartsRotated(Obj *obj) {
     back = (obj->rot + 128) & 255;
     angle = obj->rot & 255;
     part = (X06Part *)(*(volatile s32 *)&obj->model + frame[1]);
-    D_1F800078 = frame[0];
+    sp_RenderTemp = frame[0];
     do {
         dx = part->x;
         dy = part->y;
@@ -3266,7 +3266,7 @@ void x06_DrawSpritePartsRotated(Obj *obj) {
                         failed = 0;
                     }
                 } else {
-                    z = D_1F800074;
+                    z = sp_ProjZ;
                     {
                         u32 flag = 0x09000000;
                         s32 offset = (obj->depth + z) * 4;
@@ -3295,7 +3295,7 @@ void x06_DrawSpritePartsRotated(Obj *obj) {
             }
         }
         part++;
-    } while (--D_1F800078);
+    } while (--sp_RenderTemp);
 }
 
 #undef X06_TOP_X
@@ -3327,8 +3327,8 @@ void x06_DrawSpritePartsScaled(Obj *obj) {
     if (!obj->anim) {
         return;
     }
-    Gte_ProjectObject(obj, &D_1F800070, &D_1F800074);
-    screen = D_1F800070;
+    Gte_ProjectObject(obj, &sp_ProjXY, &sp_ProjZ);
+    screen = sp_ProjXY;
     x = screen;
     y = screen >> 16;
     frame = (s16 *)obj->model;
@@ -3337,7 +3337,7 @@ void x06_DrawSpritePartsScaled(Obj *obj) {
     back = (obj->rot + 128) & 255;
     angle = obj->rot & 255;
     part = (X06Part *)(*(volatile s32 *)&obj->model + frame[1]);
-    D_1F800078 = frame[0];
+    sp_RenderTemp = frame[0];
     do {
         dx = (part->x * scale) >> 8;
         dy = (part->y * scale) >> 8;
@@ -3401,7 +3401,7 @@ void x06_DrawSpritePartsScaled(Obj *obj) {
                         failed = 0;
                     }
                 } else {
-                    z = D_1F800074;
+                    z = sp_ProjZ;
                     {
                         u32 flag = 0x09000000;
                         s32 offset = (obj->depth + z) * 4;
@@ -3430,7 +3430,7 @@ void x06_DrawSpritePartsScaled(Obj *obj) {
             }
         }
         part++;
-    } while (--D_1F800078);
+    } while (--sp_RenderTemp);
 }
 
 #undef X06_SCALED_LOWER_X
@@ -3472,7 +3472,7 @@ checked:
 #ifdef VERSION_JP
     if (overlap) {
 #else
-    if (overlap && D_1F8001A4 == 0) {
+    if (overlap && sp_ContactBlocked == 0) {
 #endif
         Obj *task;
         Fix32 *otherX = other->xRef;
@@ -3497,7 +3497,7 @@ checked:
         if ((*(s16 *)((u8 *)task + 0xD0) -= 0x10) < 0) {
             *(s16 *)((u8 *)task + 0xD0) = 0;
         }
-        D_1F80019E = 0;
+        sp_ScanCount = 0;
     }
 }
 

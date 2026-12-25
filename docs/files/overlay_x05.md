@@ -105,7 +105,7 @@ in step 1, then restores the facing and clears its contact and step.
 
 ## Matching notes
 
-- In `x05_ChooseContactHelperHandleAnim`, the shared exit labels preserve the common facing store. Step 6 reads the saved flags before clearing `D_1F8001C6`. In mode 2, missing either progress flag leaves step 0 active even though contact still locks the player.
+- In `x05_ChooseContactHelperHandleAnim`, the shared exit labels preserve the common facing store. Step 6 reads the saved flags before clearing `sp_FadeLevel`. In mode 2, missing either progress flag leaves step 0 active even though contact still locks the player.
 
 - In `x05_SetUpSubtypeAnimUpdate`, writing the integer X half through a scalar pointer keeps the camera Y read after the X update.
 - In `x05_SelectHelperEventFlagSet`, a local pointer preserves the event flag address across the call. An explicit idle case in `x05_SpawnObjsDependentsAdvanceState` preserves the retail switch dispatch.

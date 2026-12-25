@@ -29,7 +29,7 @@ void x00_InitDrawOrbitGroup(Obj *obj) {
         obj->tpage = 9;
         obj->drawMode = 1;
         obj->dirFlags = 1;
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->unk5C = 4096;
         *(s32 *)&obj->pad60[0] = 4096;
         obj->scale = 4096;
@@ -164,7 +164,7 @@ void x00_MoveOrbitGroupEvent(Obj *obj) {
             if (MOTION(obj)->radius[2]) MOTION(obj)->radius[2] -= 2;
             if (--MOTION(obj)->timer == 0) obj->substate++;
 #ifndef VERSION_JP
-            if (!(D_1F8001F8 & 7)) Pad_StartVibration(0, 0, 224, 4);
+            if (!(sp_FrameCount & 7)) Pad_StartVibration(0, 0, 224, 4);
 #endif
             break;
         case 2:
@@ -181,7 +181,7 @@ void x00_MoveOrbitGroupEvent(Obj *obj) {
             }
             *(X00Position *)&g_Player.x = *(X00Position *)&obj->x;
 #ifndef VERSION_JP
-            if (!(D_1F8001F8 & 7)) Pad_StartVibration(0, 0, 208, 4);
+            if (!(sp_FrameCount & 7)) Pad_StartVibration(0, 0, 208, 4);
 #endif
             break;
         case 3:
@@ -203,7 +203,7 @@ void x00_MoveOrbitGroupEvent(Obj *obj) {
             }
             *(X00Position *)&g_Player.x = *(X00Position *)&obj->x;
 #ifndef VERSION_JP
-            if (!(D_1F8001F8 & 7)) Pad_StartVibration(0, 0, 208, 4);
+            if (!(sp_FrameCount & 7)) Pad_StartVibration(0, 0, 208, 4);
 #endif
             break;
         case 4:
@@ -214,7 +214,7 @@ void x00_MoveOrbitGroupEvent(Obj *obj) {
                 D_800A53DC[1] -= 4;
             } else {
                 if (!obj->subtype) Inventory_Add(4, 1, 1);
-                D_1F8001C6 = 0;
+                sp_FadeLevel = 0;
                 *(s32 *)D_800A53DC = 0;
                 g_Player.active = 1;
                 D_800A539C = 1;
@@ -420,10 +420,10 @@ void x00_AnimInRangeAttemptType(Obj *obj) {
 
     switch (obj->substate) {
     case 0:
-        if (obj->unk9A == 0 && !(D_1F8001F8 & 3)) {
+        if (obj->unk9A == 0 && !(sp_FrameCount & 3)) {
             s32 inRange;
 
-            if ((u16)(obj->xRef2->h.i - D_1F800172 + 45) > 90) {
+            if ((u16)(obj->xRef2->h.i - sp_CameraZ + 45) > 90) {
                 inRange = 0;
             } else {
                 inRange = (u16)(obj->xRef->h.i - sp_CameraX + 96) <= 192;
@@ -483,7 +483,7 @@ void x00_SetSubtypeAnimRunSubtype(Obj *obj) {
         obj->dirFlags = 0;
         obj->state++;
         obj->anim = D_8013A55C[obj->subtype];
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -515,7 +515,7 @@ void x00_DelayMoveSpriteUpwardAlt(Obj *obj) {
             obj->renderFlags = 0;
             obj->depth = -10;
             obj->anim = D_8013A58C[obj->variant];
-            obj->model = D_1F8002D4[0];
+            obj->model = sp_StageSpriteModels[0];
             obj->dirFlags = Rand() & 1;
             switch (obj->subtype) {
             case 0:
@@ -621,7 +621,7 @@ void x00_RestartSpriteAnimPlayerState(Obj *obj) {
         obj->state = state + 1;
         obj->dirFlags = 0;
         obj->tpage = 12;
-        model = D_1F8002D4[0];
+        model = sp_StageSpriteModels[0];
         obj->renderFlags = 0;
         obj->drawMode = 0;
         obj->depth = -7;

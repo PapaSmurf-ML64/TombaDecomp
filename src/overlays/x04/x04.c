@@ -126,12 +126,12 @@ void x04_WaitUpdatesTurnSwitchAxis(X04Turn *ctx) {
         D_8009C10A = 0;
 #endif
         if (!ctx->reverse) {
-            D_1F8001C8 = (D_1F8001C8 + 1) & 1;
+            sp_FadeTarget = (sp_FadeTarget + 1) & 1;
         } else {
-            D_1F8001C8 = (D_1F8001C8 - 1) & 1;
+            sp_FadeTarget = (sp_FadeTarget - 1) & 1;
         }
         Obj_AssignAxisPointers();
-        ctx->unk7C = (s16)D_1F8001C8 * (90 * 256);
+        ctx->unk7C = (s16)sp_FadeTarget * (90 * 256);
         ctx->angle = 0;
         ctx->unk3 = 0;
         ctx->state = 0;
@@ -147,7 +147,7 @@ extern u8 D_800A5442;
 
 /* Select entry 7 at the right boundary or entry 8 on input in the second range. */
 void x04_SelectEntry7RightBound(u8 *ctx) {
-    if (sp_CameraX >= 1744 && D_1F800172 == 360) {
+    if (sp_CameraX >= 1744 && sp_CameraZ == 360) {
         if (Event_TryStart(ctx, 1, 7)) {
             D_8009C618 = 0;
             D_8009BCA7 = 1;
@@ -167,7 +167,7 @@ void x04_SelectEntry7RightBound(u8 *ctx) {
         } else {
             blocked = 0;
         }
-        if (!blocked && sp_CameraX < 650 && D_1F800172 == 540) {
+        if (!blocked && sp_CameraX < 650 && sp_CameraZ == 540) {
             if (Event_TryStart(ctx, 1, 8)) {
                 D_8009C618 = 0;
                 D_8009BCA7 = 1;
@@ -179,7 +179,7 @@ void x04_SelectEntry7RightBound(u8 *ctx) {
 
 /* Select entry 0 at the left boundary or entry 2 on input in the exit range. */
 void x04_SelectEntry0LeftBound(u8 *ctx) {
-    if (sp_CameraX < 120 && D_1F800172 == 1350) {
+    if (sp_CameraX < 120 && sp_CameraZ == 1350) {
         if (Event_TryStart(ctx, 1, 0)) {
             D_8009C618 = 0;
             D_8009BCA7 = 1;
@@ -199,7 +199,7 @@ void x04_SelectEntry0LeftBound(u8 *ctx) {
         } else {
             blocked = 0;
         }
-        if (!blocked && D_1F800172 == 1260 && (u16)(sp_CameraX - 1032) < 96) {
+        if (!blocked && sp_CameraZ == 1260 && (u16)(sp_CameraX - 1032) < 96) {
             if (Event_TryStart(ctx, 1, 2)) {
                 D_8009C618 = 0;
                 D_8009BCA7 = 1;
@@ -251,12 +251,12 @@ void x04_AreaExits(Obj *obj) {
         D_8007C59C[obj->subtype](obj);
         switch (g_Area) {
         case 0:
-            if (D_1F80016E < -1010) {
+            if (sp_CameraY < -1010) {
                 g_Player.depth = 0;
-            } else if (D_1F80016E < -949) {
+            } else if (sp_CameraY < -949) {
                 g_Player.depth = -8;
             }
-            if (D_1F800172 == 990 && (u16)(D_1F80016E + 1064) < 16 &&
+            if (sp_CameraZ == 990 && (u16)(sp_CameraY + 1064) < 16 &&
                 (u32)((u16)sp_CameraX - 891) < 18) {
                 if (Event_TryStart((u8 *)obj, 1, 11)) {
                     D_8009C618 = 0;
@@ -266,10 +266,10 @@ void x04_AreaExits(Obj *obj) {
                 break;
             }
             if (player->unkA2 == 2) {
-                if (D_1F80016E >= -389) {
+                if (sp_CameraY >= -389) {
                     if ((u32)((u16)sp_CameraX - 586) < 96) {
                         Player_ApproachAxisBy3(634);
-                        if (D_1F800172 >= 856) {
+                        if (sp_CameraZ >= 856) {
                             if (Event_TryStart((u8 *)obj, 1, 1)) {
                                 D_8009C618 = 0;
                                 D_8009BCA7 = 1;
@@ -280,7 +280,7 @@ void x04_AreaExits(Obj *obj) {
                     }
                     if ((u32)((u16)sp_CameraX - 854) < 96) {
                         Player_ApproachAxisBy3(902);
-                        if (D_1F800172 >= 406) {
+                        if (sp_CameraZ >= 406) {
                             if (Event_TryStart((u8 *)obj, 1, 2)) {
                                 D_8009C618 = 0;
                                 D_8009BCA7 = 1;
@@ -289,7 +289,7 @@ void x04_AreaExits(Obj *obj) {
                         }
                     } else if ((u32)((u16)sp_CameraX - 944) < 96) {
                         Player_ApproachAxisBy3(992);
-                        if (D_1F800172 >= 406) {
+                        if (sp_CameraZ >= 406) {
                             if (Event_TryStart((u8 *)obj, 1, 3)) {
                                 D_8009C618 = 0;
                                 D_8009BCA7 = 1;
@@ -297,10 +297,10 @@ void x04_AreaExits(Obj *obj) {
                             }
                         }
                     }
-                } else if (D_1F80016E >= -479) {
+                } else if (sp_CameraY >= -479) {
                     if ((u32)((u16)sp_CameraX - 494) < 96) {
                         Player_ApproachAxisBy3(542);
-                        if (D_1F800172 >= 856) {
+                        if (sp_CameraZ >= 856) {
                             if (Event_TryStart((u8 *)obj, 1, 4)) {
                                 D_8009C618 = 0;
                                 D_8009BCA7 = 1;
@@ -309,7 +309,7 @@ void x04_AreaExits(Obj *obj) {
                         }
                     } else if ((u32)((u16)sp_CameraX - 854) < 96) {
                         Player_ApproachAxisBy3(902);
-                        if (D_1F800172 >= 496) {
+                        if (sp_CameraZ >= 496) {
                             if (Event_TryStart((u8 *)obj, 1, 5)) {
                                 D_8009C618 = 0;
                                 D_8009BCA7 = 1;
@@ -317,10 +317,10 @@ void x04_AreaExits(Obj *obj) {
                             }
                         }
                     }
-                } else if (D_1F80016E >= -749) {
+                } else if (sp_CameraY >= -749) {
                     if ((u32)((u16)sp_CameraX - 854) < 96) {
                         Player_ApproachAxisBy3(902);
-                        if (D_1F800172 >= 856) {
+                        if (sp_CameraZ >= 856) {
                             if (Event_TryStart((u8 *)obj, 1, 6)) {
                                 D_8009C618 = 0;
                                 D_8009BCA7 = 1;
@@ -329,7 +329,7 @@ void x04_AreaExits(Obj *obj) {
                         }
                     } else if ((u32)((u16)sp_CameraX - 944) < 96) {
                         Player_ApproachAxisBy3(992);
-                        if (D_1F800172 >= 946) {
+                        if (sp_CameraZ >= 946) {
                             if (Event_TryStart((u8 *)obj, 1, 7)) {
                                 D_8009C618 = 0;
                                 D_8009BCA7 = 1;
@@ -354,7 +354,7 @@ void x04_AreaExits(Obj *obj) {
                 }
                 if (!blocked) {
                     if (X04_TURN_IN(418)) {
-                        if (D_1F800172 == 900) {
+                        if (sp_CameraZ == 900) {
                             if (Event_TryStart((u8 *)obj, 1, 9)) {
                                 D_8009C618 = 0;
                                 D_8009BCA7 = 1;
@@ -362,7 +362,7 @@ void x04_AreaExits(Obj *obj) {
                             }
                             break;
                         }
-                        if (D_1F800172 == 810) {
+                        if (sp_CameraZ == 810) {
                             if (Event_TryStart((u8 *)obj, 1, 10)) {
                                 D_8009C618 = 0;
                                 D_8009BCA7 = 1;
@@ -371,7 +371,7 @@ void x04_AreaExits(Obj *obj) {
                             break;
                         }
                     }
-                    if (X04_TURN_IN(778) && D_1F800172 == 360) {
+                    if (X04_TURN_IN(778) && sp_CameraZ == 360) {
                         if (Event_TryStart((u8 *)obj, 2, 8)) {
                             ((X04Turn *)obj)->done = 810;
                             obj->substate = 4;
@@ -381,7 +381,7 @@ void x04_AreaExits(Obj *obj) {
                         }
                         break;
                     }
-                    if (X04_TURN_IN(868) && D_1F800172 == 540) {
+                    if (X04_TURN_IN(868) && sp_CameraZ == 540) {
                         if (Event_TryStart((u8 *)obj, 2, 8)) {
                             ((X04Turn *)obj)->done = 900;
                             obj->substate = 4;
@@ -392,7 +392,7 @@ void x04_AreaExits(Obj *obj) {
                         break;
                     }
                     if (X04_TURN_IN(1228)) {
-                        if (D_1F800172 == 810) {
+                        if (sp_CameraZ == 810) {
                             if (Event_TryStart((u8 *)obj, 2, 8)) {
                                 ((X04Turn *)obj)->done = 1260;
                                 obj->substate = 4;
@@ -402,7 +402,7 @@ void x04_AreaExits(Obj *obj) {
                             }
                             break;
                         }
-                        if (D_1F800172 == 900) {
+                        if (sp_CameraZ == 900) {
                             if (Event_TryStart((u8 *)obj, 2, 8)) {
                                 D_8009BCA7 = 1;
                                 D_8009BCAA = 1;
@@ -413,7 +413,7 @@ void x04_AreaExits(Obj *obj) {
                             break;
                         }
                     }
-                    if (X04_TURN_IN(1318) && D_1F800172 == 810) {
+                    if (X04_TURN_IN(1318) && sp_CameraZ == 810) {
                         if (Event_TryStart((u8 *)obj, 2, 8)) {
                             D_8009BCA7 = 1;
                             D_8009BCAA = 1;
@@ -426,16 +426,16 @@ void x04_AreaExits(Obj *obj) {
             }
             break;
         case 1:
-            if (D_1F80016E < -1010) {
+            if (sp_CameraY < -1010) {
                 g_Player.depth = 0;
-            } else if (D_1F80016E < -949) {
+            } else if (sp_CameraY < -949) {
                 g_Player.depth = -8;
             }
             if (!(D_8009C62B & 8) && D_8009C13D != 255) {
                 x04_SelectEntry0LeftBound((u8 *)obj);
                 break;
             }
-            if (sp_CameraX >= 1619 && D_1F800172 == 1260 && D_1F80016E >= -549) {
+            if (sp_CameraX >= 1619 && sp_CameraZ == 1260 && sp_CameraY >= -549) {
                 if (Event_TryStart((u8 *)obj, 1, 5)) {
                     D_8009C618 = 0;
                     D_8009BCA7 = 1;
@@ -444,9 +444,9 @@ void x04_AreaExits(Obj *obj) {
                 }
             }
             if (player->unkA2 == 2) {
-                if (D_1F80016E >= -299 && (u32)((u16)sp_CameraX - 673) < 96) {
+                if (sp_CameraY >= -299 && (u32)((u16)sp_CameraX - 673) < 96) {
                     Player_ApproachAxisBy3(721);
-                    if (D_1F800172 < 1305) {
+                    if (sp_CameraZ < 1305) {
                         if (Event_TryStart((u8 *)obj, 1, 1)) {
                             D_8009C618 = 0;
                             D_8009BCA7 = 1;
@@ -454,7 +454,7 @@ void x04_AreaExits(Obj *obj) {
                         }
                     }
                 }
-            } else if (sp_CameraX < 120 && D_1F800172 == 1350) {
+            } else if (sp_CameraX < 120 && sp_CameraZ == 1350) {
                 if (Event_TryStart((u8 *)obj, 1, 0)) {
                     D_8009C618 = 0;
                     D_8009BCA7 = 1;
@@ -475,7 +475,7 @@ void x04_AreaExits(Obj *obj) {
                     blocked = 0;
                 }
                 if (!blocked) {
-                    switch (D_1F800172) {
+                    switch (sp_CameraZ) {
                     case 810:
                         if (X04_TURN_IN(508)) {
                             if (Event_TryStart((u8 *)obj, 2, 3)) {
@@ -535,9 +535,9 @@ void x04_AreaExits(Obj *obj) {
                         break;
                     case 1260:
 #ifdef VERSION_JP
-                        if (X04_TURN_IN(778) && D_1F80016E < -430) {
+                        if (X04_TURN_IN(778) && sp_CameraY < -430) {
 #else
-                        if (X04_TURN_IN(778) && D_1F80016E < -450 && player->y.h.i >= -477) {
+                        if (X04_TURN_IN(778) && sp_CameraY < -450 && player->y.h.i >= -477) {
 #endif
                             if (Event_TryStart((u8 *)obj, 2, 3)) {
                                 D_8009BCA7 = 1;
@@ -548,7 +548,7 @@ void x04_AreaExits(Obj *obj) {
                             }
                             break;
                         }
-                        if (X04_TURN_IN(1048) && D_1F80016E < -500) {
+                        if (X04_TURN_IN(1048) && sp_CameraY < -500) {
                             if (Event_TryStart((u8 *)obj, 1, 2)) {
                                 D_8009C618 = 0;
                                 D_8009BCA7 = 1;
@@ -569,9 +569,9 @@ void x04_AreaExits(Obj *obj) {
             }
             break;
         case 2:
-            if (D_1F80016E < -1010) {
+            if (sp_CameraY < -1010) {
                 g_Player.depth = 0;
-            } else if (D_1F80016E < -949) {
+            } else if (sp_CameraY < -949) {
                 g_Player.depth = -8;
             }
             if (!(D_8009C62B & 8) && D_8009C13D != 255) {
@@ -579,9 +579,9 @@ void x04_AreaExits(Obj *obj) {
                 break;
             }
 #ifdef VERSION_JP
-            if (D_1F800172 == 630 && (u16)(D_1F80016E + 1043) < 12 && (u32)((u16)sp_CameraX - 979) < 18) {
+            if (sp_CameraZ == 630 && (u16)(sp_CameraY + 1043) < 12 && (u32)((u16)sp_CameraX - 979) < 18) {
 #else
-            if (D_1F800172 == 630 && (u16)(D_1F80016E + 1045) < 12 && (u32)((u16)sp_CameraX - 979) < 18) {
+            if (sp_CameraZ == 630 && (u16)(sp_CameraY + 1045) < 12 && (u32)((u16)sp_CameraX - 979) < 18) {
 #endif
                 if (Event_TryStart((u8 *)obj, 1, 10)) {
                     D_8009C618 = 0;
@@ -591,10 +591,10 @@ void x04_AreaExits(Obj *obj) {
                 break;
             }
             if (player->unkA2 == 2) {
-                if (D_1F80016E >= -389) {
+                if (sp_CameraY >= -389) {
                     if ((u32)((u16)sp_CameraX - 1125) < 96) {
                         Player_ApproachAxisBy3(1173);
-                        if (D_1F800172 >= 406) {
+                        if (sp_CameraZ >= 406) {
                             if (Event_TryStart((u8 *)obj, 1, 1)) {
                                 D_8009C618 = 0;
                                 D_8009BCA7 = 1;
@@ -603,7 +603,7 @@ void x04_AreaExits(Obj *obj) {
                         }
                     } else if ((u32)((u16)sp_CameraX - 850) < 96) {
                         Player_ApproachAxisBy3(898);
-                        if (D_1F800172 >= 406) {
+                        if (sp_CameraZ >= 406) {
                             if (Event_TryStart((u8 *)obj, 1, 2)) {
                                 D_8009C618 = 0;
                                 D_8009BCA7 = 1;
@@ -611,10 +611,10 @@ void x04_AreaExits(Obj *obj) {
                             }
                         }
                     }
-                } else if (D_1F80016E >= -479) {
+                } else if (sp_CameraY >= -479) {
                     if ((u32)((u16)sp_CameraX - 944) < 96) {
                         Player_ApproachAxisBy3(992);
-                        if (D_1F800172 >= 496) {
+                        if (sp_CameraZ >= 496) {
                             if (Event_TryStart((u8 *)obj, 1, 3)) {
                                 D_8009C618 = 0;
                                 D_8009BCA7 = 1;
@@ -622,11 +622,11 @@ void x04_AreaExits(Obj *obj) {
                             }
                         }
                     }
-                } else if (D_1F80016E >= -569) {
+                } else if (sp_CameraY >= -569) {
                     if (player->substate == 32) {
                         if ((u32)((u16)sp_CameraX - 1080) < 96) {
                             Player_ApproachAxisBy3(1128);
-                            if (D_1F800172 >= 496) {
+                            if (sp_CameraZ >= 496) {
                                 if (Event_TryStart((u8 *)obj, 1, 4)) {
                                     D_8009C618 = 0;
                                     D_8009BCA7 = 1;
@@ -635,7 +635,7 @@ void x04_AreaExits(Obj *obj) {
                             }
                         } else if ((u32)((u16)sp_CameraX - 855) < 96) {
                             Player_ApproachAxisBy3(903);
-                            if (D_1F800172 >= 586) {
+                            if (sp_CameraZ >= 586) {
                                 if (Event_TryStart((u8 *)obj, 1, 5)) {
                                     D_8009C618 = 0;
                                     D_8009BCA7 = 1;
@@ -644,10 +644,10 @@ void x04_AreaExits(Obj *obj) {
                             }
                         }
                     }
-                } else if (D_1F80016E >= -659) {
+                } else if (sp_CameraY >= -659) {
                     if ((u32)((u16)sp_CameraX - 763) < 96) {
                         Player_ApproachAxisBy3(811);
-                        if (D_1F800172 >= 586) {
+                        if (sp_CameraZ >= 586) {
                             if (Event_TryStart((u8 *)obj, 1, 6)) {
                                 D_8009C618 = 0;
                                 D_8009BCA7 = 1;
@@ -656,7 +656,7 @@ void x04_AreaExits(Obj *obj) {
                         }
                     }
                 }
-            } else if (sp_CameraX >= 1744 && D_1F800172 == 360) {
+            } else if (sp_CameraX >= 1744 && sp_CameraZ == 360) {
                 if (Event_TryStart((u8 *)obj, 1, 7)) {
                     D_8009C618 = 0;
                     D_8009BCA7 = 1;
@@ -677,7 +677,7 @@ void x04_AreaExits(Obj *obj) {
                     blocked = 0;
                 }
                 if (!blocked) {
-                    if (sp_CameraX < 650 && D_1F800172 == 540) {
+                    if (sp_CameraX < 650 && sp_CameraZ == 540) {
                         if (Event_TryStart((u8 *)obj, 1, 8)) {
                             D_8009C618 = 0;
                             D_8009BCA7 = 1;
@@ -686,7 +686,7 @@ void x04_AreaExits(Obj *obj) {
                         break;
                     }
                     if (X04_TURN_IN(1408)) {
-                        if (D_1F800172 == 360) {
+                        if (sp_CameraZ == 360) {
                             if (Event_TryStart((u8 *)obj, 2, 9)) {
                                 D_8009BCA7 = 1;
                                 D_8009BCAA = 1;
@@ -694,7 +694,7 @@ void x04_AreaExits(Obj *obj) {
                                 *(s16 *)((u8 *)obj + 0x5A) = 1440;
                                 obj->substate = 4;
                             }
-                        } else if (D_1F800172 == 450) {
+                        } else if (sp_CameraZ == 450) {
                             if (Event_TryStart((u8 *)obj, 2, 9)) {
                                 D_8009BCA7 = 1;
                                 D_8009BCAA = 1;
@@ -702,7 +702,7 @@ void x04_AreaExits(Obj *obj) {
                                 *(s16 *)((u8 *)obj + 0x5A) = 1440;
                                 obj->substate = 4;
                             }
-                        } else if (D_1F800172 == 540) {
+                        } else if (sp_CameraZ == 540) {
                             if (Event_TryStart((u8 *)obj, 2, 9)) {
                                 D_8009BCA7 = 1;
                                 D_8009BCAA = 1;
@@ -713,7 +713,7 @@ void x04_AreaExits(Obj *obj) {
                         }
                         break;
                     }
-                    if (X04_TURN_IN(1318) && D_1F800172 == 540) {
+                    if (X04_TURN_IN(1318) && sp_CameraZ == 540) {
                         if (Event_TryStart((u8 *)obj, 2, 9)) {
                             D_8009BCA7 = 1;
                             D_8009BCAA = 1;
@@ -723,7 +723,7 @@ void x04_AreaExits(Obj *obj) {
                         }
                         break;
                     }
-                    if (X04_TURN_IN(598) && D_1F80016E >= -384 && D_1F800172 == 360) {
+                    if (X04_TURN_IN(598) && sp_CameraY >= -384 && sp_CameraZ == 360) {
                         if (Event_TryStart((u8 *)obj, 1, 11)) {
                             D_8009C618 = 0;
                             D_8009BCA7 = 1;
@@ -734,16 +734,16 @@ void x04_AreaExits(Obj *obj) {
             }
             break;
         case 3:
-            if (D_1F80016E < -1010) {
+            if (sp_CameraY < -1010) {
                 g_Player.depth = 0;
-            } else if (D_1F80016E < -949) {
+            } else if (sp_CameraY < -949) {
                 g_Player.depth = -8;
             }
             if (player->unkA2 == 2) {
-                if (D_1F80016E >= -389) {
+                if (sp_CameraY >= -389) {
                     if ((u32)((u16)sp_CameraX - 494) < 96) {
                         Player_ApproachAxisBy3(542);
-                        if (D_1F800172 < 1395) {
+                        if (sp_CameraZ < 1395) {
                             if (Event_TryStart((u8 *)obj, 1, 1)) {
                                 D_8009C618 = 0;
                                 D_8009BCA7 = 1;
@@ -751,10 +751,10 @@ void x04_AreaExits(Obj *obj) {
                             }
                         }
                     }
-                } else if (player->y.h.i < -640 && D_1F80016E >= -659) {
+                } else if (player->y.h.i < -640 && sp_CameraY >= -659) {
                     if ((u32)((u16)sp_CameraX - 584) < 96) {
                         Player_ApproachAxisBy3(632);
-                        if (D_1F800172 < 1215) {
+                        if (sp_CameraZ < 1215) {
                             if (Event_TryStart((u8 *)obj, 1, 2)) {
                                 D_8009C618 = 0;
                                 D_8009BCA7 = 1;
@@ -778,7 +778,7 @@ void x04_AreaExits(Obj *obj) {
                     blocked = 0;
                 }
                 if (!blocked) {
-                    switch (D_1F800172) {
+                    switch (sp_CameraZ) {
                     case 1350:
                         if (X04_TURN_IN(508)) {
                             if (Event_TryStart((u8 *)obj, 2, 5)) {
@@ -818,7 +818,7 @@ void x04_AreaExits(Obj *obj) {
             }
             break;
         case 6:
-            if (sp_CameraX < 20 && D_1F80016E >= -123) {
+            if (sp_CameraX < 20 && sp_CameraY >= -123) {
                 if (Event_TryStart((u8 *)obj, 1, 0)) {
                     D_8009C618 = 0;
                     D_8009BCA7 = 1;
@@ -827,7 +827,7 @@ void x04_AreaExits(Obj *obj) {
             }
             break;
         case 7:
-            if (sp_CameraX < 20 && D_1F80016E >= -89) {
+            if (sp_CameraX < 20 && sp_CameraY >= -89) {
                 if (Event_TryStart((u8 *)obj, 1, 0)) {
                     D_8009C618 = 0;
                     D_8009BCA7 = 1;
@@ -836,7 +836,7 @@ void x04_AreaExits(Obj *obj) {
             }
             break;
         case 8:
-            if (sp_CameraX < 20 && D_1F80016E >= -355) {
+            if (sp_CameraX < 20 && sp_CameraY >= -355) {
                 if (Event_TryStart((u8 *)obj, 1, 0)) {
                     D_8009C618 = 0;
                     D_8009BCA7 = 1;
@@ -845,7 +845,7 @@ void x04_AreaExits(Obj *obj) {
             }
             break;
         case 9:
-            if (sp_CameraX < 20 && D_1F80016E >= -107) {
+            if (sp_CameraX < 20 && sp_CameraY >= -107) {
                 if (Event_TryStart((u8 *)obj, 1, 0)) {
                     D_8009C618 = 0;
                     D_8009BCA7 = 1;
@@ -856,7 +856,7 @@ void x04_AreaExits(Obj *obj) {
         case 11: {
             s8 *mode;
             /* A field read preserves the camera reload after setting the height. */
-            struct Height { s16 value; } *y = (struct Height *)&D_1F80016E;
+            struct Height { s16 value; } *y = (struct Height *)&sp_CameraY;
 
             if (y->value < -500) {
                 *(s16 *)((u8 *)obj + 0x30) = *(s16 *)((u8 *)obj + 0x32) = -940;
@@ -868,7 +868,7 @@ void x04_AreaExits(Obj *obj) {
                     }
                     break;
                 }
-                if (sp_CameraX >= 287 && D_1F80016E >= -879 &&
+                if (sp_CameraX >= 287 && sp_CameraY >= -879 &&
                     *(mode = &D_8009C618) != 3 && D_8009C159 == 255) {
                     obj->substate = 6;
                     *mode = 0;
@@ -887,7 +887,7 @@ void x04_AreaExits(Obj *obj) {
                     }
                     break;
                 }
-                if (sp_CameraX >= 287 && D_1F80016E >= -39 && *(mode = &D_8009C618) != 3) {
+                if (sp_CameraX >= 287 && sp_CameraY >= -39 && *(mode = &D_8009C618) != 3) {
                     obj->substate = 10;
                     *mode = 0;
                     g_Player.active = 3;
@@ -899,7 +899,7 @@ void x04_AreaExits(Obj *obj) {
             break;
         }
         case 13:
-            if (sp_CameraX < 20 && D_1F80016E >= -365) {
+            if (sp_CameraX < 20 && sp_CameraY >= -365) {
                 if (Event_TryStart((u8 *)obj, 1, 0)) {
                     D_8009C618 = 0;
                     D_8009BCA7 = 1;
@@ -907,7 +907,7 @@ void x04_AreaExits(Obj *obj) {
                 }
                 break;
             }
-            if (sp_CameraX >= 621 && D_1F80016E >= -61) {
+            if (sp_CameraX >= 621 && sp_CameraY >= -61) {
                 if (Event_TryStart((u8 *)obj, 1, 1)) {
                     D_8009C618 = 0;
                     D_8009BCA7 = 1;
@@ -917,7 +917,7 @@ void x04_AreaExits(Obj *obj) {
             break;
         case 10:
         case 19:
-            if (D_1F800172 < -60) {
+            if (sp_CameraZ < -60) {
                 if (Event_TryStart((u8 *)obj, 1, 0)) {
                     D_8009C618 = 0;
                     D_8009BCA7 = 1;
@@ -926,7 +926,7 @@ void x04_AreaExits(Obj *obj) {
             }
             break;
         case 14:
-            if (D_1F80016E < -250) {
+            if (sp_CameraY < -250) {
 #ifdef VERSION_JP
                 if (Event_TryStart((u8 *)obj, 1, 1)) {
 #else
@@ -945,7 +945,7 @@ void x04_AreaExits(Obj *obj) {
         case 16:
         case 17:
         case 18:
-            if (sp_CameraX < 20 && D_1F80016E >= -69) {
+            if (sp_CameraX < 20 && sp_CameraY >= -69) {
                 if (Event_TryStart((u8 *)obj, 1, 0)) {
                     D_8009C618 = 0;
                     D_8009BCA7 = 1;
@@ -1009,7 +1009,7 @@ void x04_AreaExits(Obj *obj) {
         }
         break;
     case 8: {
-        s16 *height = &D_1F8000F2;
+        s16 *height = &sp_CamPosY;
 
         *height += 2;
         if (*height > -100) {
@@ -1059,7 +1059,7 @@ void x04_AreaExits(Obj *obj) {
         }
         break;
     case 12: {
-        s16 *height = &D_1F8000F2;
+        s16 *height = &sp_CamPosY;
 
         *height -= 2;
         if (*height < -940) {
@@ -1242,7 +1242,7 @@ void x04_AppendVisible(X04Visible *out, u8 *base) {
             if (z >= 20) {
                 z = 19;
             }
-            x = (D_1F800176 - 450) / 90 - 2;
+            x = (sp_ViewLeft - 450) / 90 - 2;
             if (x < 0) {
                 x = 0;
             }
@@ -1269,7 +1269,7 @@ void x04_AppendVisible(X04Visible *out, u8 *base) {
             if (z >= 20) {
                 z = 19;
             }
-            x = (D_1F800176 - 450) / 90;
+            x = (sp_ViewLeft - 450) / 90;
             if (x < 0) {
                 x = 0;
             }
@@ -1292,7 +1292,7 @@ void x04_AppendVisible(X04Visible *out, u8 *base) {
         break;
     case 1:
         if (D_8009C10A) {
-            x = (D_1F800176 - 90) / 90;
+            x = (sp_ViewLeft - 90) / 90;
             if (x < 0) {
                 x = 0;
             }
@@ -1319,7 +1319,7 @@ void x04_AppendVisible(X04Visible *out, u8 *base) {
                 }
             }
         } else {
-            x = (D_1F800176 - 90) / 90 - 1;
+            x = (sp_ViewLeft - 90) / 90 - 1;
             if (x < 0) {
                 x = 0;
             }
@@ -1355,7 +1355,7 @@ void x04_AppendVisible(X04Visible *out, u8 *base) {
         if (z >= 20) {
             z = 19;
         }
-        x = (D_1F800176 - 582) / 90;
+        x = (sp_ViewLeft - 582) / 90;
         if (x < 0) {
             x = 0;
         }
@@ -1376,7 +1376,7 @@ void x04_AppendVisible(X04Visible *out, u8 *base) {
         }
         break;
     case 3:
-        x = (D_1F800176 - 90) / 90;
+        x = (sp_ViewLeft - 90) / 90;
         if (x < 0) {
             x = 0;
         }
@@ -1436,14 +1436,14 @@ void x04_AppendVisible(X04Visible *out, u8 *base) {
             break;
         case 2:
             far = 450;
-            if ((u16)(D_1F800176 - 691) < 409) {
+            if ((u16)(sp_ViewLeft - 691) < 409) {
                 far = 360;
             }
             near = -180;
             break;
         case 3:
             far = 450;
-            if (D_1F800176 >= 261) {
+            if (sp_ViewLeft >= 261) {
                 far = 360;
             }
             near = -180;
@@ -1468,7 +1468,7 @@ void x04_AppendVisible(X04Visible *out, u8 *base) {
                     continue;
                 }
                 x = D_8012F8DC[index][0] * 90 + 450;
-                y = D_1F8000F2;
+                y = sp_CamPosY;
                 z = D_8012F8DC[index][2] * 90 + 90;
                 break;
             case 1:
@@ -1480,7 +1480,7 @@ void x04_AppendVisible(X04Visible *out, u8 *base) {
                     continue;
                 }
                 x = D_8012F8DC[index][0] * 90 + 450;
-                y = D_1F8000F2;
+                y = sp_CamPosY;
                 z = D_8012F8DC[index][2] * 90 + 20;
                 break;
             case 2:
@@ -1492,7 +1492,7 @@ void x04_AppendVisible(X04Visible *out, u8 *base) {
                     continue;
                 }
                 x = D_8012FBAC[index][0] * 90 + 540;
-                y = D_1F8000F2;
+                y = sp_CamPosY;
                 z = D_8012FBAC[index][2] * 90 + 264;
                 break;
             case 3:
@@ -1504,7 +1504,7 @@ void x04_AppendVisible(X04Visible *out, u8 *base) {
                     continue;
                 }
                 x = D_8012FBAC[index][0] * 90 + 540;
-                y = D_1F8000F2;
+                y = sp_CamPosY;
                 z = D_8012FBAC[index][2] * 90 + 219;
                 break;
             }
@@ -1551,10 +1551,10 @@ void x04_DrawModels(Obj *obj) {
                 obj->substate = 0;
                 break;
             }
-            if (!g_Area && (u16)(D_1F800176 - 469) <= 400) {
+            if (!g_Area && (u16)(sp_ViewLeft - 469) <= 400) {
                 break;
             }
-            if (g_Area == 1 && (u16)(D_1F800176 - 401) <= 518 && (s16)D_1F800186 < -160) {
+            if (g_Area == 1 && (u16)(sp_ViewLeft - 401) <= 518 && (s16)sp_ViewBottom < -160) {
                 break;
             }
             obj->inView = 1;
@@ -1567,10 +1567,10 @@ void x04_DrawModels(Obj *obj) {
                 obj->substate = 0;
                 break;
             }
-            if (!g_Area && D_1F800176 < 780) {
+            if (!g_Area && sp_ViewLeft < 780) {
                 break;
             }
-            if (g_Area == 1 && D_1F800176 > 512) {
+            if (g_Area == 1 && sp_ViewLeft > 512) {
                 break;
             }
             obj->inView = 1;

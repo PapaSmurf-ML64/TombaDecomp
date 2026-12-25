@@ -6,7 +6,7 @@ s32 x00_PlayerReachedThreshold(void) {
 }
 
 #ifdef VERSION_JP
-extern u16 D_1F8003C8;
+extern u16 sp_BtnCancel;
 #endif
 extern u8 D_8009C371, D_800A5402;
 extern s16 D_800A5418, D_800A541A;
@@ -256,9 +256,9 @@ s16 x00_CheckPlayerTargetLatchInteract(Obj *obj) {
             if (*(u16 *)&obj->dispatchList) {
                 ready = 1;
 #ifdef VERSION_JP
-            } else if (sp_PadPressed & D_1F8003C8) {
+            } else if (sp_PadPressed & sp_BtnCancel) {
 #else
-            } else if (D_8009C618 == 1 && (sp_PadPressed & D_1F8003C4)) {
+            } else if (D_8009C618 == 1 && (sp_PadPressed & sp_BtnConfirm)) {
 #endif
                 D_800A5458 = 0;
                 *(u16 *)&obj->dispatchList = 1;
@@ -270,9 +270,9 @@ s16 x00_CheckPlayerTargetLatchInteract(Obj *obj) {
         if (*(u16 *)&obj->dispatchList) {
             ready = 1;
 #ifdef VERSION_JP
-        } else if (sp_PadPressed & D_1F8003C8) {
+        } else if (sp_PadPressed & sp_BtnCancel) {
 #else
-        } else if (D_8009C618 == 1 && (sp_PadPressed & D_1F8003C4)) {
+        } else if (D_8009C618 == 1 && (sp_PadPressed & sp_BtnConfirm)) {
 #endif
             D_800A5458 = 0;
             *(u16 *)&obj->dispatchList = 1;
@@ -565,7 +565,7 @@ s16 x00_CountAvailableEventTriggersRemember(Obj *obj) {
         if (!(D_8009BCEC & 0x40)) {
             if (g_PlayerY < -290 && g_Player.hitFlag &&
                 (u16)(D_800A53D8[1] - 328) < 16 &&
-                (sp_PadPressed & D_1F8003C8) && !D_8009BCA8) {
+                (sp_PadPressed & sp_BtnCancel) && !D_8009BCA8) {
                 D_800A5458 = 1;
                 D_8009BCAA = 0;
                 *(s16 *)&obj->anim = 1;
@@ -576,7 +576,7 @@ s16 x00_CountAvailableEventTriggersRemember(Obj *obj) {
         if (D_8009C1B2 != 255) {
             if (g_PlayerY < -290 && g_Player.hitFlag &&
                 (u16)(D_800A53D8[1] - 328) < 16 && D_8009C618 == 1 &&
-                (sp_PadPressed & D_1F8003C4) && !D_8009BCA8) {
+                (sp_PadPressed & sp_BtnConfirm) && !D_8009BCA8) {
                 D_800A5458 = 1;
                 D_8009BCAA = 0;
                 *(s16 *)&obj->anim = 1;

@@ -29,7 +29,7 @@ extern s32 Sound_AllocVoice(s32);
 #endif
 extern s16 D_800A3030[];
 extern s16 D_800A2790, D_8009B074, D_8009B078;
-extern u8 D_1F8001CF;
+extern u8 sp_LoadBusy;
 extern void Pool_ResetAll(void);
 extern u8 D_800778E4[], D_800778E5[];
 extern Frame8 *D_80077AEC[];
@@ -170,7 +170,7 @@ void Movie_Thread(void) {
     s32 display, state;
     STask *task = sp_CurThread;
 
-    D_1F8001CC = 1;
+    sp_MainState = 1;
     *(u16 *)((u8 *)task + 0x48) = 0;
     *((u8 *)task + 0x68) = 0;
     for (;;) {
@@ -196,12 +196,12 @@ init:
         while (Movie_AcquireFrameJp(&D_8009B010) == fail) {}
 
 begin:
-        D_1F8001CC = run;
+        sp_MainState = run;
         *(u16 *)((u8 *)sp_CurThread + 0x48) = run;
 
 decode:
         DecDCTin(b->input[D_8009B018], 2);
-        display = D_1F8001F4;
+        display = sp_CurBufIdx;
         b->displayIndex = display;
         b->strip.x = D_8009B028[display].x;
         b->strip.y = D_8009B028[display].y;
@@ -211,7 +211,7 @@ decode:
         while (Movie_AcquireFrameJp(&D_8009B010) == fail) {}
         if (!*complete) {
             s32 timeout = 0x800000;
-            s32 d = D_1F8001F4;
+            s32 d = sp_CurBufIdx;
             do {
                 if (--timeout == 0) {
                     *complete = play;
@@ -223,8 +223,8 @@ decode:
         }
         SetDispMask(1);
         D_8009B044 = 0;
-        D_1F8001CC = 3;
-        D_1F8001E8 = 0;
+        sp_MainState = 3;
+        sp_VSyncCount = 0;
         goto yield;
 
 finish:
@@ -233,7 +233,7 @@ finish:
         StUnSetRing();
         StClearRing();
         while (!CdControlB(9, 0, 0)) {}
-        D_1F8001CC = 0;
+        sp_MainState = 0;
         D_1F8001D3 = 0;
         Thread_ExitSelf();
 
@@ -249,7 +249,7 @@ yield:
     s32 display, state;
     STask *task = sp_CurThread;
 
-    D_1F8001CC = 1;
+    sp_MainState = 1;
     *(u16 *)((u8 *)task + 0x48) = 0;
     task->step = 0;
     *((u8 *)task + 0x68) = 0;
@@ -281,7 +281,7 @@ init:
         goto yield;
 
 begin:
-        D_1F8001CC = run;
+        sp_MainState = run;
         *(u16 *)((u8 *)sp_CurThread + 0x48) = run;
 
 decode:
@@ -289,7 +289,7 @@ decode:
             Movie_AcquireFrame(&D_8009B010);
         }
         DecDCTin(b->input[D_8009B018], 2);
-        display = D_1F8001F4;
+        display = sp_CurBufIdx;
         b->displayIndex = display;
         b->strip.x = D_8009B028[display].x;
         b->strip.y = D_8009B028[display].y;
@@ -303,8 +303,8 @@ decode:
         }
         SetDispMask(1);
         D_8009B044 = 0;
-        D_1F8001CC = 3;
-        D_1F8001E8 = 0;
+        sp_MainState = 3;
+        sp_VSyncCount = 0;
         goto yield;
 
 finish:
@@ -312,7 +312,7 @@ finish:
         StUnSetRing();
         StClearRing();
         CdControlB(9, 0, 0);
-        D_1F8001CC = 0;
+        sp_MainState = 0;
         D_1F8001D3 = 0;
         Thread_ExitSelf();
 
@@ -523,7 +523,7 @@ void Sound_Update(void) {
 #endif
 }
 
-extern s16 D_800A306A[], D_1F8003A8[];
+extern s16 D_800A306A[], sp_SoundPitch[];
 extern s32 D_8009B070;
 Frame8 *Sound_GetEntry(u16 i);
 
@@ -546,16 +546,16 @@ s32 Sound_StartQueued(s32 command) {
     *priority = requested;
     switch (command & 0xC00) {
     case 0:
-        D_8009B070 = SsUtKeyOnV(voice, D_1F8003A8[sound[0]], sound[1], sound[2], sound[3], 0, sound[4], sound[4]);
+        D_8009B070 = SsUtKeyOnV(voice, sp_SoundPitch[sound[0]], sound[1], sound[2], sound[3], 0, sound[4], sound[4]);
         break;
     case 0x400:
-        D_8009B070 = SsUtKeyOnV(voice, D_1F8003A8[sound[0]], sound[1], sound[2], (s16)D_800A2818, 0, sound[4], sound[4]);
+        D_8009B070 = SsUtKeyOnV(voice, sp_SoundPitch[sound[0]], sound[1], sound[2], (s16)D_800A2818, 0, sound[4], sound[4]);
         break;
     case 0x800:
-        D_8009B070 = SsUtKeyOnV(voice, D_1F8003A8[sound[0]], sound[1], sound[2], sound[3], 0, (s16)D_8009C9F8, (s16)D_8009C9F8);
+        D_8009B070 = SsUtKeyOnV(voice, sp_SoundPitch[sound[0]], sound[1], sound[2], sound[3], 0, (s16)D_8009C9F8, (s16)D_8009C9F8);
         break;
     case 0xC00:
-        D_8009B070 = SsUtKeyOnV(voice, D_1F8003A8[sound[0]], sound[1], sound[2], (s16)D_800A2818, 0, (s16)D_8009C9F8, (s16)D_8009C9F8);
+        D_8009B070 = SsUtKeyOnV(voice, sp_SoundPitch[sound[0]], sound[1], sound[2], (s16)D_800A2818, 0, (s16)D_8009C9F8, (s16)D_8009C9F8);
         break;
     }
     return D_8009B070;
@@ -814,7 +814,7 @@ s32 Sound_QueuePitchEffect(s32 id, s32 interval, s32 step, s32 duration) {
         D_8009B094 = 0;
     }
     entry = (u8 *)(D_80077AEC[D_800778E4[(u16)id * 2]] + D_800778E5[(u16)id * 2]);
-    D_8009B0AC = D_1F8003A8[entry[0]];
+    D_8009B0AC = sp_SoundPitch[entry[0]];
     D_8009B0B0 = entry[1];
     D_8009B0B4 = D_8009B0BC = entry[3];
     D_8009B0B8 = D_8009B0C0 = 0;
@@ -861,7 +861,7 @@ found:
     }
     sound = id;
     entry = (u8 *)(D_80077AEC[D_800778E4[sound * 2]] + D_800778E5[sound * 2]);
-    D_8009B0AC = D_1F8003A8[entry[0]];
+    D_8009B0AC = sp_SoundPitch[entry[0]];
     D_8009B0B0 = entry[1];
     D_8009B0B4 = D_8009B0BC = entry[3];
     D_8009B0B8 = D_8009B0C0 = 0;
@@ -880,8 +880,8 @@ found:
 #endif
 }
 
-extern s16 D_1F8003A8[];
-/* Key on the voice allocated for sound id using its table entry (pitch from D_1F8003A8). */
+extern s16 sp_SoundPitch[];
+/* Key on the voice allocated for sound id using its table entry (pitch from sp_SoundPitch). */
 s32 Sound_KeyOn(s32 id)
 {
 #ifdef VERSION_JP
@@ -899,13 +899,13 @@ s32 Sound_KeyOn(s32 id)
 found:
     sid = (sid & 0x3FF) * 2;
     e = (u8 *)(D_80077AEC[D_800778E4[sid]] + D_800778E5[sid]);
-    return SsUtKeyOnV((s16)ch, D_1F8003A8[e[0]], e[1], e[2], e[3], 0, e[4], e[4]);
+    return SsUtKeyOnV((s16)ch, sp_SoundPitch[e[0]], e[1], e[2], e[3], 0, e[4], e[4]);
 #else
     s32 ch = Sound_AllocVoice(id);
     u8 *e;
     id = (id & 0x3FF) * 2;
     e = (u8 *)(D_80077AEC[D_800778E4[id]] + D_800778E5[id]);
-    return SsUtKeyOnV((s16)ch, D_1F8003A8[e[0]], e[1], e[2], e[3], 0, e[4], e[4]);
+    return SsUtKeyOnV((s16)ch, sp_SoundPitch[e[0]], e[1], e[2], e[3], 0, e[4], e[4]);
 #endif
 }
 
@@ -927,13 +927,13 @@ s32 Sound_KeyOnNote(s32 id, s16 note)
 found:
     sid = (sid & 0x3FF) * 2;
     e = (u8 *)(D_80077AEC[D_800778E4[sid]] + D_800778E5[sid]);
-    return SsUtKeyOnV((s16)ch, D_1F8003A8[e[0]], e[1], e[2], note, 0, e[4], e[4]);
+    return SsUtKeyOnV((s16)ch, sp_SoundPitch[e[0]], e[1], e[2], note, 0, e[4], e[4]);
 #else
     s32 ch = Sound_AllocVoice(id);
     u8 *e;
     id = (id & 0x3FF) * 2;
     e = (u8 *)(D_80077AEC[D_800778E4[id]] + D_800778E5[id]);
-    return SsUtKeyOnV((s16)ch, D_1F8003A8[e[0]], e[1], e[2], note, 0, e[4], e[4]);
+    return SsUtKeyOnV((s16)ch, sp_SoundPitch[e[0]], e[1], e[2], note, 0, e[4], e[4]);
 #endif
 }
 
@@ -1028,7 +1028,7 @@ s32 Seq_StartStage(s16 depth) {
 #ifndef VERSION_JP
     D_8009B074 = 0;
 #endif
-    D_8009BC58 = D_1F8003A8[D_80077CE8[0][1]];
+    D_8009BC58 = sp_SoundPitch[D_80077CE8[0][1]];
     D_800A2790 = SsSeqOpen(D_8009C998[D_80077CE8[0][0]], D_8009BC58);
     SsSetMVol(100, 100);
     stage = &g_Stage;
@@ -1141,7 +1141,7 @@ s32 Seq_ReplacePrimary(s32 i) {
         SsSeqClose(D_800A2790);
         D_800A2790 = -1;
     }
-    D_8009BC58 = D_1F8003A8[D_80077D40[i][1]];
+    D_8009BC58 = sp_SoundPitch[D_80077D40[i][1]];
     D_800A2790 = SsSeqOpen(D_8009C998[D_80077D40[i][0]], D_8009BC58);
     SsSetMVol(100, 100);
 #ifdef VERSION_JP
@@ -1256,7 +1256,7 @@ s32 Seq_PlaySecondary(s32 i) {
         SsSeqClose(D_800A2790);
         D_800A2790 = -1;
     }
-    D_800A3020 = D_1F8003A8[2];
+    D_800A3020 = sp_SoundPitch[2];
     D_8009E430 = SsSeqOpen(D_8009C998[i], D_800A3020);
     SsSetMVol(100, 100);
     SsSeqSetVol(D_8009E430, 80, 80);
@@ -1419,7 +1419,7 @@ void Sound_Init(void) {
     /* The bank reset loads its sentinel before the loop index. */
     empty = -1;
     for (i = 7; i >= 0; i--) {
-        D_1F8003A8[i] = empty;
+        sp_SoundPitch[i] = empty;
     }
     D_800A2790 = -1;
     D_8009E430 = -1;

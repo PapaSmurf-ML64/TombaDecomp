@@ -64,7 +64,7 @@ void x09_SelectSpriteSubtypeAnimRel(Obj *obj) {
             obj->anim = D_8012CEA0[obj->variant];
             break;
         }
-        obj->model = D_1F8002C8[3];
+        obj->model = sp_TexSlots[3];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -73,8 +73,8 @@ void x09_SelectSpriteSubtypeAnimRel(Obj *obj) {
         } else {
             obj->inView = 1;
             /* Keep the Y camera load after the X store. */
-            *(s16 *)((u8 *)obj + 0x12) = obj->originX - D_1F800176;
-            obj->y.h.i = obj->originY - D_1F800186;
+            *(s16 *)((u8 *)obj + 0x12) = obj->originX - sp_ViewLeft;
+            obj->y.h.i = obj->originY - sp_ViewBottom;
             ObjList3_Push(obj);
         }
         Anim_Tick(obj);
@@ -116,14 +116,14 @@ void x09_SetUpSpriteDrawAnim(Obj *obj) {
         obj->clut = GetClut(type->clutX, type->clutY);
         obj->depth = type->layer;
         obj->anim = type->animations[obj->variant];
-        obj->model = D_1F8002C8[3];
+        obj->model = sp_TexSlots[3];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
         obj->inView = 1;
         /* Keep the Y camera load after the X store. */
-        *(s16 *)((u8 *)obj + 0x12) = obj->originX - D_1F800176;
-        obj->y.h.i = obj->originY - D_1F800186;
+        *(s16 *)((u8 *)obj + 0x12) = obj->originX - sp_ViewLeft;
+        obj->y.h.i = obj->originY - sp_ViewBottom;
         ObjList3_Push(obj);
         Anim_Tick(obj);
         break;
@@ -435,7 +435,7 @@ void x09_SaveInitCoordsLoadTwo(Obj *obj) {
         obj->tpage = 1;
         obj->renderFlags = 0x80;
         obj->state++;
-        obj->model = D_1F8002C8[6];
+        obj->model = sp_TexSlots[6];
         obj->anim = D_80130408;
         Anim_ReloadCountdown(obj);
         break;
@@ -454,16 +454,16 @@ void x09_SaveInitCoordsLoadTwo(Obj *obj) {
 
 /* Attach below an active type-10 object within range of the player. */
 s32 x09_AttachStageEffectInRange(Obj *obj) {
-    Obj **list = (Obj **)D_1F800260;
+    Obj **list = (Obj **)sp_VisList;
     Obj *player = &g_Player;
     Obj *other;
 
-    D_1F80019E = D_1F800250;
-    if (D_1F80019E == 0) goto done;
+    sp_ScanCount = sp_VisListCount;
+    if (sp_ScanCount == 0) goto done;
     /* Keep the type test in the loop and separate from the subtype mask. */
 next:
     other = *list++;
-    D_1F80019E--;
+    sp_ScanCount--;
     if ((other->active & 1) && *((u8 *)other + 2) == 10 && !(other->subtype & 0x80) &&
         (u16)(player->xRef2->h.i - other->xRef2->h.i + 45) <= 90 &&
         (u16)(player->xRef->h.i - other->xRef->h.i + 96) <= 192 &&
@@ -474,7 +474,7 @@ next:
         obj->parent = other;
         return 1;
     }
-    if (D_1F80019E) goto next;
+    if (sp_ScanCount) goto next;
 done:
     return 0;
 }
@@ -492,7 +492,7 @@ void x09_FollowTargetFlagDelayClear(Obj *obj) {
         obj->depth = -11;
         obj->tpage = 11;
         obj->renderFlags = 0;
-        obj->model = D_1F8002C8[3];
+        obj->model = sp_TexSlots[3];
         obj->anim = D_8012D40C[0];
         Anim_ReloadCountdown(obj);
         break;
@@ -551,7 +551,7 @@ void x09_RotationSequence(Obj *obj) {
     switch (phase) {
     case 0:
         if ((u16)(obj->xRef->h.i - sp_CameraX + 32) < 65 &&
-            (u16)(obj->y.h.i - D_1F80016E + 48) < 97) {
+            (u16)(obj->y.h.i - sp_CameraY + 48) < 97) {
             s32 mode = D_800A543A;
 
             if (mode == 1) {

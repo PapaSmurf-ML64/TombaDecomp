@@ -2,7 +2,7 @@
 #include "script.h"
 
 extern u8 D_8009D6DD, D_8009D6DE, D_8009D6DF;
-extern u8 D_1F8001CF;
+extern u8 sp_LoadBusy;
 void ImageSlots_Init(void);
 void func_80019244(void);
 #ifdef VERSION_JP
@@ -15,8 +15,8 @@ void Startup_ClearVramAndRoute(void);
 void Startup_FrameDispatch(void) {
     STask *task = sp_CurThread;
 
-    D_1F8001D1 = 0;
-    D_1F8001D0 = 1;
+    sp_ResetFlag = 0;
+    sp_PauseFlag = 1;
     *(u16 *)((u8 *)task + 0x48) = 0;
     task->mode = 0;
     task->exitRequest = 0;
@@ -31,7 +31,7 @@ void Startup_FrameDispatch(void) {
     D_1F8001DC = -1;
     D_1F8001DE = 0;
     D_8009EB4C = 0;
-    D_1F8001CE = 0;
+    sp_LoadReady = 0;
     D_8009EBA0 = 0;
 #ifndef VERSION_JP
     Gte_InitObjLighting((u8 *)&sp_GoverLight);
@@ -78,7 +78,7 @@ void Startup_ClearVramAndRoute(void) {
         ClearImage(&rect, 0, 0, 0);
         Game_InitStateDefaults();
 #endif
-        D_1F8001CF = 0;
+        sp_LoadBusy = 0;
         break;
     case 1:
         if (--*delay <= 0) {

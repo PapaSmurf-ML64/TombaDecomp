@@ -49,11 +49,11 @@ void func_800EAA5C(void *);
 void func_800EA094(void *);
 extern s16 D_800B0778;
 void Hud_Draw(u8 *);
-extern s16 D_1F800256, D_1F800248;
-extern void **D_1F800228, **D_1F80026C, **D_1F800224, **D_1F800230, **D_1F800274;
-extern s16 D_1F80024C, D_1F800258, D_1F800242;
-extern s16 D_1F800246;
-extern void **D_1F80021C;
+extern s16 D_1F800256, sp_ObjList5Count;
+extern void **sp_ObjList5, **D_1F80026C, **sp_ObjList4, **sp_ObjList7, **D_1F800274;
+extern s16 sp_ObjList4Count, D_1F800258, sp_ObjList7Count;
+extern s16 sp_ObjList2Count;
+extern void **sp_ObjList2;
 void func_801262AC(void *, void *);
 typedef struct {
     u8 unk0[3];
@@ -162,12 +162,12 @@ s32 Render_SelectMode(Obj *obj) {
         break;
     }
     if (obj->drawMode < 4) {
-        switch (D_1F8001C8 & 1) {
+        switch (sp_FadeTarget & 1) {
         case 0:
-            delta = D_1F8000F6 - obj->z.h.i;
+            delta = sp_CamPosZ - obj->z.h.i;
             break;
         case 1:
-            delta = obj->x.h.i - D_1F8000EE;
+            delta = obj->x.h.i - sp_CamPosX;
             break;
         }
         if (delta && !(obj->drawMode & 1)) {
@@ -366,9 +366,9 @@ void Render_Frame(void) {
     DrawQueue_DispatchList230();
     DrawQueue_SaveOrReplay();
 #ifdef VERSION_JP
-    if (D_1F8001C6 == 1 && D_8009C618 == 1) {
+    if (sp_FadeLevel == 1 && D_8009C618 == 1) {
 #else
-    if (D_1F8001C6 == 1) {
+    if (sp_FadeLevel == 1) {
 #endif
         Pause_DrawMenuPanels();
     }
@@ -438,16 +438,16 @@ void Player_DrawSprite(void *obj_arg) {
     WinPolyFT4 *q;
     s32 failed;
 
-    D_1F800060.x = obj->x.h.i;
-    D_1F800060.y = obj->y.h.i;
+    sp_GteVecIn.x = obj->x.h.i;
+    sp_GteVecIn.y = obj->y.h.i;
 #ifdef VERSION_JP
     if (*(s32 *)&g_Stage == 0x10005) {
 #else
     if (*(s32 *)&g_Stage == 0x10005 && sp_CurThread->exitRequest != 3) {
 #endif
-        D_1F800060.z = obj->z.h.i >> 2;
+        sp_GteVecIn.z = obj->z.h.i >> 2;
     } else {
-        D_1F800060.z = obj->z.h.i;
+        sp_GteVecIn.z = obj->z.h.i;
     }
     {
         /* Keep matrix pointer in a0 so GCC does not CSE &sp_ViewCam into a saved register. */
@@ -458,7 +458,7 @@ void Player_DrawSprite(void *obj_arg) {
         register GteMatrix *m2 asm("a0") = &sp_ViewCam.mat;
         SetTransMatrix(m2);
     }
-    gte_ldv0(&D_1F800060);
+    gte_ldv0(&sp_GteVecIn);
     gte_rtps();
 #ifndef VERSION_JP
     gte_stflg(&D_1F80008C);
@@ -466,8 +466,8 @@ void Player_DrawSprite(void *obj_arg) {
         clipped = 1;
     } else {
 #endif
-        gte_stsxy(&D_1F800070);
-        gte_stszotz(&D_1F800074);
+        gte_stsxy(&sp_ProjXY);
+        gte_stszotz(&sp_ProjZ);
 #ifndef VERSION_JP
         clipped = 0;
     }
@@ -478,12 +478,12 @@ void Player_DrawSprite(void *obj_arg) {
     frame = (s16 *)obj->model;
     frame_idx = *(s16 *)obj->anim;
     frame += frame_idx * 2;
-    screen = D_1F800070;
+    screen = sp_ProjXY;
     part = (ScreenPart *)(*(volatile s32 *)&obj->model + frame[1]);
     count = frame[0];
     x = screen;
     y = (u32)screen >> 16;
-    if (*(u16 *)(D_8009B698 + D_1F8001F4 * 2 + 0x28) != frame_idx) {
+    if (*(u16 *)(D_8009B698 + sp_CurBufIdx * 2 + 0x28) != frame_idx) {
         if (g_Stage == 6) {
             switch (g_Area) {
             case 0:
@@ -514,7 +514,7 @@ void Player_DrawSprite(void *obj_arg) {
         } else {
             q->clut = obj->unkC4;
         }
-        q->u0 = ((u8 *)part)[0] + ((u8)D_1F8001F4 << 6) + 4;
+        q->u0 = ((u8 *)part)[0] + ((u8)sp_CurBufIdx << 6) + 4;
         q->v0 = ((u8 *)part)[1] + 4;
         q->u1 = q->u0 + part->width;
         q->v1 = q->v0;
@@ -556,9 +556,9 @@ void Player_DrawSprite(void *obj_arg) {
             u32 previous;
 
             if (obj) {
-                z = D_1F800074;
+                z = sp_ProjZ;
             } else {
-                z = D_1F800074;
+                z = sp_ProjZ;
             }
             offset = (obj->depth + z) * 4;
             start = (u32)(sp_CurFrameBuffer + 16);
@@ -591,7 +591,7 @@ void DrawQueue_FlushPlayerList(void) {
     void **queue;
     Obj *obj;
 
-    if (D_1F8001C6) {
+    if (sp_FadeLevel) {
         count = D_1F80024E;
         queue = D_1F80025C;
         while (count) {
@@ -613,11 +613,11 @@ void DrawQueue_FlushPlayerList(void) {
             }
         }
     } else {
-        D_1F80024E = D_1F800244;
-        D_1F80025C = D_1F800218;
-        while (D_1F800244) {
-            obj = *D_1F800218++;
-            D_1F800244--;
+        D_1F80024E = sp_ObjList1Count;
+        D_1F80025C = sp_ObjList1;
+        while (sp_ObjList1Count) {
+            obj = *sp_ObjList1++;
+            sp_ObjList1Count--;
             if (obj->inView) {
                 switch (obj->drawMode) {
                 case 0:
@@ -680,16 +680,16 @@ void Weapon_DrawWithTrail(Obj *obj) {
     /* Keep q in s3 to match retail callee-saved allocation across trail/chain calls. */
     register WinPolyFT4 *q asm("s3");
 
-    D_1F800060.x = obj->x.h.i;
-    D_1F800060.y = obj->y.h.i;
+    sp_GteVecIn.x = obj->x.h.i;
+    sp_GteVecIn.y = obj->y.h.i;
 #ifdef VERSION_JP
     if (*(s32 *)&g_Stage == 0x10005) {
 #else
     if (*(s32 *)&g_Stage == 0x10005 && sp_CurThread->exitRequest != 3) {
 #endif
-        D_1F800060.z = obj->z.h.i >> 2;
+        sp_GteVecIn.z = obj->z.h.i >> 2;
     } else {
-        D_1F800060.z = obj->z.h.i;
+        sp_GteVecIn.z = obj->z.h.i;
     }
     {
         /* Keep matrix pointer in a0 so GCC does not CSE &sp_ViewCam into a saved register. */
@@ -700,7 +700,7 @@ void Weapon_DrawWithTrail(Obj *obj) {
         register GteMatrix *m2 asm("a0") = &sp_ViewCam.mat;
         SetTransMatrix(m2);
     }
-    gte_ldv0(&D_1F800060);
+    gte_ldv0(&sp_GteVecIn);
     gte_rtps();
 #ifndef VERSION_JP
     gte_stflg(&D_1F80008C);
@@ -708,8 +708,8 @@ void Weapon_DrawWithTrail(Obj *obj) {
         clipped = 1;
     } else {
 #endif
-        gte_stsxy(&D_1F800070);
-        gte_stszotz(&D_1F800074);
+        gte_stsxy(&sp_ProjXY);
+        gte_stszotz(&sp_ProjZ);
 #ifndef VERSION_JP
         clipped = 0;
     }
@@ -719,7 +719,7 @@ void Weapon_DrawWithTrail(Obj *obj) {
 #endif
     idx = 0;
     {
-        register s32 screen asm("v0") = D_1F800070;
+        register s32 screen asm("v0") = sp_ProjXY;
         TrailQuads *trail = (TrailQuads *)D_8009B6A0;
         sx = screen;
         sy = (u32)screen >> 16;
@@ -957,10 +957,10 @@ void Weapon_DrawWithTrail(Obj *obj) {
                 u32 previous;
 
                 if (q) {
-                    offset = D_1F800074 << 2;
+                    offset = sp_ProjZ << 2;
                     offset += (s16)((s8)((u8 *)obj)[0xF] - 5) << 2;
                 } else {
-                    offset = D_1F800074 << 2;
+                    offset = sp_ProjZ << 2;
                     offset += (s16)((s8)((u8 *)obj)[0xF] - 5) << 2;
                 }
                 start = (u32)(ot + 16);
@@ -1022,10 +1022,10 @@ void Weapon_DrawWithTrail(Obj *obj) {
                 u32 previous;
 
                 if (q) {
-                    offset = D_1F800074 << 2;
+                    offset = sp_ProjZ << 2;
                     offset += (s16)((s8)((u8 *)obj)[0xF] - 5) << 2;
                 } else {
-                    offset = D_1F800074 << 2;
+                    offset = sp_ProjZ << 2;
                     offset += (s16)((s8)((u8 *)obj)[0xF] - 5) << 2;
                 }
                 start = (u32)(ot + 16);
@@ -1118,10 +1118,10 @@ void Weapon_DrawWithTrail(Obj *obj) {
                 u32 previous;
 
                 if (q) {
-                    offset = D_1F800074 << 2;
+                    offset = sp_ProjZ << 2;
                     offset += (s16)((s8)((u8 *)obj)[0xF] - 3) << 2;
                 } else {
-                    offset = D_1F800074 << 2;
+                    offset = sp_ProjZ << 2;
                     offset += (s16)((s8)((u8 *)obj)[0xF] - 3) << 2;
                 }
                 start = (u32)(ot + 16);
@@ -1148,7 +1148,7 @@ void Weapon_DrawWithTrail(Obj *obj) {
     SetSemiTrans(q, obj->renderFlags >> 7);
     {
         /* Pin u0/u1/u/u_val to v0/v1/a0/v0 to match retail mult/mflo register allocation. */
-        register s32 u0 asm("v0") = D_1F8001F8 & 3;
+        register s32 u0 asm("v0") = sp_FrameCount & 3;
         register s32 u1 asm("v1") = D_8007EB7C;
         register s32 u asm("a0") = u0 * u1;
         TrailQuads *trail;
@@ -1237,7 +1237,7 @@ void Weapon_DrawWithTrail(Obj *obj) {
     {
         u32 flag = 0x09000000;
         u8 z_off = ((u8 *)obj)[0xF];
-        s32 z_base = D_1F800074;
+        s32 z_base = sp_ProjZ;
         u8 *ot = sp_CurFrameBuffer;
         s32 offset;
         register u32 start asm("v0");
@@ -1287,16 +1287,16 @@ void Render_DrawRotatedTintedParts(Obj *obj_arg) {
     ScreenQuad *q;
     s32 failed;
 
-    D_1F800060.x = obj->x.h.i;
-    D_1F800060.y = obj->y.h.i;
+    sp_GteVecIn.x = obj->x.h.i;
+    sp_GteVecIn.y = obj->y.h.i;
 #ifdef VERSION_JP
     if (*(s32 *)&g_Stage == 0x10005) {
 #else
     if (*(s32 *)&g_Stage == 0x10005 && sp_CurThread->exitRequest != 3) {
 #endif
-        D_1F800060.z = obj->z.h.i >> 2;
+        sp_GteVecIn.z = obj->z.h.i >> 2;
     } else {
-        D_1F800060.z = obj->z.h.i;
+        sp_GteVecIn.z = obj->z.h.i;
     }
     {
         /* Keep matrix pointer in a0 so GCC does not CSE &sp_ViewCam into a saved register. */
@@ -1307,7 +1307,7 @@ void Render_DrawRotatedTintedParts(Obj *obj_arg) {
         register GteMatrix *m2 asm("a0") = &sp_ViewCam.mat;
         SetTransMatrix(m2);
     }
-    gte_ldv0(&D_1F800060);
+    gte_ldv0(&sp_GteVecIn);
     gte_rtps();
 #ifndef VERSION_JP
     gte_stflg(&D_1F80008C);
@@ -1315,8 +1315,8 @@ void Render_DrawRotatedTintedParts(Obj *obj_arg) {
         clipped = 1;
     } else {
 #endif
-        gte_stsxy(&D_1F800070);
-        gte_stszotz(&D_1F800074);
+        gte_stsxy(&sp_ProjXY);
+        gte_stszotz(&sp_ProjZ);
 #ifndef VERSION_JP
         clipped = 0;
     }
@@ -1324,7 +1324,7 @@ void Render_DrawRotatedTintedParts(Obj *obj_arg) {
         return;
     }
 #endif
-    screen = D_1F800070;
+    screen = sp_ProjXY;
     frame = (s16 *)obj->model;
     x = screen;
     y = (u32)screen >> 16;
@@ -1387,7 +1387,7 @@ void Render_DrawRotatedTintedParts(Obj *obj_arg) {
         ((u16 *)&q->uv0)[0] = ((u16 *)&part->uv0)[0] + 0x80;
         ((u16 *)&q->uv1)[0] = ((u16 *)&part->uv1)[0] + 0x80;
         *(volatile u16 *)&q->uv2 = part->uv2 + 0x80;
-        /* Raw pointer store prevents D_1F800074 load from hoisting above uv3 store. */
+        /* Raw pointer store prevents sp_ProjZ load from hoisting above uv3 store. */
         *(u16 *)((u8 *)q + 0x24) = part->uv3 + 0x80;
         {
             s32 z;
@@ -1398,7 +1398,7 @@ void Render_DrawRotatedTintedParts(Obj *obj_arg) {
             u32 previous;
 
             flag = 0x09000000;
-            z = D_1F800074;
+            z = sp_ProjZ;
             offset = (obj->depth + z) * 4;
             start = (u32)(sp_CurFrameBuffer + 16);
             if (offset < 0) {
@@ -1433,16 +1433,16 @@ void Render_DrawBillboardParts(Obj *obj) {
     if (!obj->anim) {
         return;
     }
-    D_1F800060.x = obj->x.h.i;
-    D_1F800060.y = obj->y.h.i;
+    sp_GteVecIn.x = obj->x.h.i;
+    sp_GteVecIn.y = obj->y.h.i;
 #ifdef VERSION_JP
     if (*(s32 *)&g_Stage == 0x10005) {
 #else
     if (*(s32 *)&g_Stage == 0x10005 && sp_CurThread->exitRequest != 3) {
 #endif
-        D_1F800060.z = obj->z.h.i >> 2;
+        sp_GteVecIn.z = obj->z.h.i >> 2;
     } else {
-        D_1F800060.z = obj->z.h.i;
+        sp_GteVecIn.z = obj->z.h.i;
     }
     {
         /* Keep matrix pointer in a0 so GCC does not CSE &sp_ViewCam into a saved register. */
@@ -1453,7 +1453,7 @@ void Render_DrawBillboardParts(Obj *obj) {
         register GteMatrix *m2 asm("a0") = &sp_ViewCam.mat;
         SetTransMatrix(m2);
     }
-    gte_ldv0(&D_1F800060);
+    gte_ldv0(&sp_GteVecIn);
     gte_rtps();
 #ifndef VERSION_JP
     gte_stflg(&D_1F80008C);
@@ -1461,8 +1461,8 @@ void Render_DrawBillboardParts(Obj *obj) {
         clipped = 1;
     } else {
 #endif
-        gte_stsxy(&D_1F800070);
-        gte_stszotz(&D_1F800074);
+        gte_stsxy(&sp_ProjXY);
+        gte_stszotz(&sp_ProjZ);
 #ifndef VERSION_JP
         clipped = 0;
     }
@@ -1476,7 +1476,7 @@ void Render_DrawBillboardParts(Obj *obj) {
     do {
         q = (ScreenQuad *)sp_NextPrim;
         if (obj->dirFlags & 1) {
-            s32 xy = D_1F800070;
+            s32 xy = sp_ProjXY;
             q->x0 = (s8)part->x + xy;
             q->y0 = (s8)part->y + (xy >> 16);
             {
@@ -1490,7 +1490,7 @@ void Render_DrawBillboardParts(Obj *obj) {
                 q->x1 = x + width;
             }
         } else {
-            s32 xy = D_1F800070;
+            s32 xy = sp_ProjXY;
             q->x0 = xy - (s8)part->x;
             q->y0 = (s8)part->y + (xy >> 16);
             {
@@ -1570,7 +1570,7 @@ void Render_DrawBillboardParts(Obj *obj) {
                         failed = 0;
                     }
                 } else {
-                    s32 z = D_1F800074;
+                    s32 z = sp_ProjZ;
                     offset = (obj->depth + z) * 4;
                     start = (u32)(sp_CurFrameBuffer + 16);
                     if (offset < 0) {
@@ -1608,16 +1608,16 @@ void Render_DrawScaledBillboardParts(Obj *obj) {
     if (!obj->anim) {
         return;
     }
-    D_1F800060.x = obj->x.h.i;
-    D_1F800060.y = obj->y.h.i;
+    sp_GteVecIn.x = obj->x.h.i;
+    sp_GteVecIn.y = obj->y.h.i;
 #ifdef VERSION_JP
     if (*(s32 *)&g_Stage == 0x10005) {
 #else
     if (*(s32 *)&g_Stage == 0x10005 && sp_CurThread->exitRequest != 3) {
 #endif
-        D_1F800060.z = obj->z.h.i >> 2;
+        sp_GteVecIn.z = obj->z.h.i >> 2;
     } else {
-        D_1F800060.z = obj->z.h.i;
+        sp_GteVecIn.z = obj->z.h.i;
     }
     {
         /* Keep matrix pointer in a0 so GCC does not CSE &sp_ViewCam into a saved register. */
@@ -1628,7 +1628,7 @@ void Render_DrawScaledBillboardParts(Obj *obj) {
         register GteMatrix *m2 asm("a0") = &sp_ViewCam.mat;
         SetTransMatrix(m2);
     }
-    gte_ldv0(&D_1F800060);
+    gte_ldv0(&sp_GteVecIn);
     gte_rtps();
 #ifndef VERSION_JP
     gte_stflg(&D_1F80008C);
@@ -1636,8 +1636,8 @@ void Render_DrawScaledBillboardParts(Obj *obj) {
         clipped = 1;
     } else {
 #endif
-        gte_stsxy(&D_1F800070);
-        gte_stszotz(&D_1F800074);
+        gte_stsxy(&sp_ProjXY);
+        gte_stszotz(&sp_ProjZ);
 #ifndef VERSION_JP
         clipped = 0;
     }
@@ -1649,12 +1649,12 @@ void Render_DrawScaledBillboardParts(Obj *obj) {
     part = (ScreenPart *)(*(volatile s32 *)&obj->model + frame[1]);
     count = frame[0];
     if (obj->drawMode == 1) {
-        switch (D_1F8001C8 & 1) {
+        switch (sp_FadeTarget & 1) {
         case 0:
-            scale = (obj->scale * ((D_1F8000F6 - obj->z.h.i) * 7 + 0x1000)) >> 12;
+            scale = (obj->scale * ((sp_CamPosZ - obj->z.h.i) * 7 + 0x1000)) >> 12;
             break;
         case 1:
-            scale = (obj->scale * ((obj->x.h.i - D_1F8000EE) * 7 + 0x1000)) >> 12;
+            scale = (obj->scale * ((obj->x.h.i - sp_CamPosX) * 7 + 0x1000)) >> 12;
             break;
         }
     } else {
@@ -1665,7 +1665,7 @@ void Render_DrawScaledBillboardParts(Obj *obj) {
         if (obj->dirFlags & 1) {
             s32 xy;
             s32 px = *(s8 *)&part->x * scale;
-            xy = D_1F800070;
+            xy = sp_ProjXY;
             q->x0 = xy + ((u32)(px - 0x1000) >> 12);
             q->y0 = (xy >> 16) + ((u32)(*(s8 *)&part->y * scale - 0x1000) >> 12);
             {
@@ -1681,7 +1681,7 @@ void Render_DrawScaledBillboardParts(Obj *obj) {
         } else {
             s32 xy;
             s32 px = *(s8 *)&part->x * scale;
-            xy = D_1F800070;
+            xy = sp_ProjXY;
             q->x0 = xy - ((u32)(px - 0x1000) >> 12);
             q->y0 = (xy >> 16) + ((u32)(*(s8 *)&part->y * scale - 0x1000) >> 12);
             {
@@ -1769,7 +1769,7 @@ void Render_DrawScaledBillboardParts(Obj *obj) {
                         failed = 0;
                     }
                 } else {
-                    s32 z = D_1F800074;
+                    s32 z = sp_ProjZ;
                     offset = (obj->depth + z) * 4;
                     start = (u32)(sp_CurFrameBuffer + 16);
                     if (offset < 0) {
@@ -1808,16 +1808,16 @@ void Render_DrawRotatedBillboardParts(Obj *obj) {
     if (!obj->anim) {
         return;
     }
-    D_1F800060.x = obj->x.h.i;
-    D_1F800060.y = obj->y.h.i;
+    sp_GteVecIn.x = obj->x.h.i;
+    sp_GteVecIn.y = obj->y.h.i;
 #ifdef VERSION_JP
     if (*(s32 *)&g_Stage == 0x10005) {
 #else
     if (*(s32 *)&g_Stage == 0x10005 && sp_CurThread->exitRequest != 3) {
 #endif
-        D_1F800060.z = obj->z.h.i >> 2;
+        sp_GteVecIn.z = obj->z.h.i >> 2;
     } else {
-        D_1F800060.z = obj->z.h.i;
+        sp_GteVecIn.z = obj->z.h.i;
     }
     {
         /* Keep matrix pointer in a0 so GCC does not CSE &sp_ViewCam into a saved register. */
@@ -1828,7 +1828,7 @@ void Render_DrawRotatedBillboardParts(Obj *obj) {
         register GteMatrix *m2 asm("a0") = &sp_ViewCam.mat;
         SetTransMatrix(m2);
     }
-    gte_ldv0(&D_1F800060);
+    gte_ldv0(&sp_GteVecIn);
     gte_rtps();
 #ifndef VERSION_JP
     gte_stflg(&D_1F80008C);
@@ -1836,8 +1836,8 @@ void Render_DrawRotatedBillboardParts(Obj *obj) {
         clipped = 1;
     } else {
 #endif
-        gte_stsxy(&D_1F800070);
-        gte_stszotz(&D_1F800074);
+        gte_stsxy(&sp_ProjXY);
+        gte_stszotz(&sp_ProjZ);
 #ifndef VERSION_JP
         clipped = 0;
     }
@@ -1845,7 +1845,7 @@ void Render_DrawRotatedBillboardParts(Obj *obj) {
         return;
     }
 #endif
-    screen = D_1F800070;
+    screen = sp_ProjXY;
     frame = (s16 *)obj->model;
     x = screen;
     y = (u32)screen >> 16;
@@ -1853,7 +1853,7 @@ void Render_DrawRotatedBillboardParts(Obj *obj) {
     angle = obj->rot & 255;
     frame += *(u16 *)obj->anim * 2;
     part = (ScreenPart *)(*(volatile s32 *)&obj->model + frame[1]);
-    D_1F800078 = frame[0];
+    sp_RenderTemp = frame[0];
     do {
         s16 dx = (s8)part->x;
         s16 dy = (s8)part->y;
@@ -1940,7 +1940,7 @@ void Render_DrawRotatedBillboardParts(Obj *obj) {
                         failed = 0;
                     }
                 } else {
-                    s32 z = D_1F800074;
+                    s32 z = sp_ProjZ;
                     offset = (obj->depth + z) * 4;
                     start = (u32)(sp_CurFrameBuffer + 16);
                     if (offset < 0) {
@@ -1962,7 +1962,7 @@ void Render_DrawRotatedBillboardParts(Obj *obj) {
             }
         }
         part++;
-    } while (--D_1F800078);
+    } while (--sp_RenderTemp);
 }
 
 /* Project object origin with GTE and draw rotated scaled billboard quads mirrored by facing. */
@@ -1980,16 +1980,16 @@ void Render_DrawRotScaledBillboardParts(Obj *obj) {
     if (!obj->anim) {
         return;
     }
-    D_1F800060.x = obj->x.h.i;
-    D_1F800060.y = obj->y.h.i;
+    sp_GteVecIn.x = obj->x.h.i;
+    sp_GteVecIn.y = obj->y.h.i;
 #ifdef VERSION_JP
     if (*(s32 *)&g_Stage == 0x10005) {
 #else
     if (*(s32 *)&g_Stage == 0x10005 && sp_CurThread->exitRequest != 3) {
 #endif
-        D_1F800060.z = obj->z.h.i >> 2;
+        sp_GteVecIn.z = obj->z.h.i >> 2;
     } else {
-        D_1F800060.z = obj->z.h.i;
+        sp_GteVecIn.z = obj->z.h.i;
     }
     {
         /* Keep matrix pointer in a0 so GCC does not CSE &sp_ViewCam into a saved register. */
@@ -2000,7 +2000,7 @@ void Render_DrawRotScaledBillboardParts(Obj *obj) {
         register GteMatrix *m2 asm("a0") = &sp_ViewCam.mat;
         SetTransMatrix(m2);
     }
-    gte_ldv0(&D_1F800060);
+    gte_ldv0(&sp_GteVecIn);
     gte_rtps();
 #ifndef VERSION_JP
     gte_stflg(&D_1F80008C);
@@ -2008,8 +2008,8 @@ void Render_DrawRotScaledBillboardParts(Obj *obj) {
         clipped = 1;
     } else {
 #endif
-        gte_stsxy(&D_1F800070);
-        gte_stszotz(&D_1F800074);
+        gte_stsxy(&sp_ProjXY);
+        gte_stszotz(&sp_ProjZ);
 #ifndef VERSION_JP
         clipped = 0;
     }
@@ -2020,20 +2020,20 @@ void Render_DrawRotScaledBillboardParts(Obj *obj) {
     {
         s16 *base = *(s16 * volatile *)&obj->model;
         u16 *anim = *(u16 * volatile *)&obj->anim;
-        screen = D_1F800070;
+        screen = sp_ProjXY;
         frame = base + *anim * 2;
     }
     y = (u32)screen >> 16;
     part = (ScreenPart *)(*(volatile s32 *)&obj->model + frame[1]);
-    D_1F800078 = frame[0];
+    sp_RenderTemp = frame[0];
     x = screen;
     if (obj->drawMode & 1) {
-        switch (D_1F8001C8 & 1) {
+        switch (sp_FadeTarget & 1) {
         case 0:
-            scale = (obj->scale * ((D_1F8000F6 - obj->z.h.i) * 7 + 0x1000)) >> 12;
+            scale = (obj->scale * ((sp_CamPosZ - obj->z.h.i) * 7 + 0x1000)) >> 12;
             break;
         case 1:
-            scale = (obj->scale * ((obj->x.h.i - D_1F8000EE) * 7 + 0x1000)) >> 12;
+            scale = (obj->scale * ((obj->x.h.i - sp_CamPosX) * 7 + 0x1000)) >> 12;
             break;
         }
     } else {
@@ -2129,7 +2129,7 @@ void Render_DrawRotScaledBillboardParts(Obj *obj) {
                         failed = 0;
                     }
                 } else {
-                    s32 z = D_1F800074;
+                    s32 z = sp_ProjZ;
                     offset = (obj->depth + z) * 4;
                     start = (u32)(sp_CurFrameBuffer + 16);
                     if (offset < 0) {
@@ -2151,7 +2151,7 @@ void Render_DrawRotScaledBillboardParts(Obj *obj) {
             }
         }
         part++;
-    } while (--D_1F800078);
+    } while (--sp_RenderTemp);
 }
 
 /* Project object origin with GTE and draw visible multipart sprites with draw modes. */
@@ -2165,16 +2165,16 @@ void Render_DrawMultipartSprites(Obj *obj) {
     SprtPrim *p;
     s32 xy;
 
-    D_1F800060.x = obj->x.h.i;
-    D_1F800060.y = obj->y.h.i;
+    sp_GteVecIn.x = obj->x.h.i;
+    sp_GteVecIn.y = obj->y.h.i;
 #ifdef VERSION_JP
     if (*(s32 *)&g_Stage == 0x10005) {
 #else
     if (*(s32 *)&g_Stage == 0x10005 && sp_CurThread->exitRequest != 3) {
 #endif
-        D_1F800060.z = obj->z.h.i >> 2;
+        sp_GteVecIn.z = obj->z.h.i >> 2;
     } else {
-        D_1F800060.z = obj->z.h.i;
+        sp_GteVecIn.z = obj->z.h.i;
     }
     {
         /* Keep matrix pointer in a0 so GCC does not CSE &sp_ViewCam into a saved register. */
@@ -2185,7 +2185,7 @@ void Render_DrawMultipartSprites(Obj *obj) {
         register GteMatrix *m2 asm("a0") = &sp_ViewCam.mat;
         SetTransMatrix(m2);
     }
-    gte_ldv0(&D_1F800060);
+    gte_ldv0(&sp_GteVecIn);
     gte_rtps();
 #ifndef VERSION_JP
     gte_stflg(&D_1F80008C);
@@ -2193,8 +2193,8 @@ void Render_DrawMultipartSprites(Obj *obj) {
         clipped = 1;
     } else {
 #endif
-        gte_stsxy(&D_1F800070);
-        gte_stszotz(&D_1F800074);
+        gte_stsxy(&sp_ProjXY);
+        gte_stszotz(&sp_ProjZ);
 #ifndef VERSION_JP
         clipped = 0;
     }
@@ -2209,13 +2209,13 @@ void Render_DrawMultipartSprites(Obj *obj) {
     n = t->unk0;
     tpage = A16(f, 6);
     SetDrawMode(mode, 0, 0, 0, 0);
-    AddPrim(sp_CurFrameBuffer + D_1F800074 * 4 + (obj->depth * 4 + 0x10), mode);
+    AddPrim(sp_CurFrameBuffer + sp_ProjZ * 4 + (obj->depth * 4 + 0x10), mode);
     sp_NextPrim += 12;
     do {
         p = (SprtPrim *)sp_NextPrim;
         p->w = f[0xA];
         p->h = f[0xB];
-        xy = D_1F800070;
+        xy = sp_ProjXY;
         p->x = (s8)f[0xE] + xy;
         p->y = (s8)f[0xF] + (xy >> 16);
 #ifdef VERSION_EU
@@ -2231,7 +2231,7 @@ void Render_DrawMultipartSprites(Obj *obj) {
             if (obj->renderFlags & 1) {
                 p->clut = obj->clut;
             }
-            AddPrim(sp_CurFrameBuffer + D_1F800074 * 4 + (obj->depth * 4 + 0x10), p);
+            AddPrim(sp_CurFrameBuffer + sp_ProjZ * 4 + (obj->depth * 4 + 0x10), p);
             sp_NextPrim += sizeof(SprtPrim);
         }
         f += 16;
@@ -2239,7 +2239,7 @@ void Render_DrawMultipartSprites(Obj *obj) {
     } while (n);
     mode = sp_NextPrim;
     SetDrawMode(mode, 0, 0, obj->tpage + tpage, 0);
-    AddPrim(sp_CurFrameBuffer + D_1F800074 * 4 + (obj->depth * 4 + 0x10), mode);
+    AddPrim(sp_CurFrameBuffer + sp_ProjZ * 4 + (obj->depth * 4 + 0x10), mode);
     sp_NextPrim += 12;
 }
 
@@ -2254,16 +2254,16 @@ void Render_DrawShadedMultipartSprites(Obj *obj) {
     SprtPrim *p;
     s32 xy;
 
-    D_1F800060.x = obj->x.h.i;
-    D_1F800060.y = obj->y.h.i;
+    sp_GteVecIn.x = obj->x.h.i;
+    sp_GteVecIn.y = obj->y.h.i;
 #ifdef VERSION_JP
     if (*(s32 *)&g_Stage == 0x10005) {
 #else
     if (*(s32 *)&g_Stage == 0x10005 && sp_CurThread->exitRequest != 3) {
 #endif
-        D_1F800060.z = obj->z.h.i >> 2;
+        sp_GteVecIn.z = obj->z.h.i >> 2;
     } else {
-        D_1F800060.z = obj->z.h.i;
+        sp_GteVecIn.z = obj->z.h.i;
     }
     {
         /* Keep matrix pointer in a0 so GCC does not CSE &sp_ViewCam into a saved register. */
@@ -2274,7 +2274,7 @@ void Render_DrawShadedMultipartSprites(Obj *obj) {
         register GteMatrix *m2 asm("a0") = &sp_ViewCam.mat;
         SetTransMatrix(m2);
     }
-    gte_ldv0(&D_1F800060);
+    gte_ldv0(&sp_GteVecIn);
     gte_rtps();
 #ifndef VERSION_JP
     gte_stflg(&D_1F80008C);
@@ -2282,8 +2282,8 @@ void Render_DrawShadedMultipartSprites(Obj *obj) {
         clipped = 1;
     } else {
 #endif
-        gte_stsxy(&D_1F800070);
-        gte_stszotz(&D_1F800074);
+        gte_stsxy(&sp_ProjXY);
+        gte_stszotz(&sp_ProjZ);
 #ifndef VERSION_JP
         clipped = 0;
     }
@@ -2298,13 +2298,13 @@ void Render_DrawShadedMultipartSprites(Obj *obj) {
     n = t->unk0;
     tpage = A16(f, 6);
     SetDrawMode(mode, 0, 0, 0, 0);
-    AddPrim(sp_CurFrameBuffer + D_1F800074 * 4 + (obj->depth * 4 + 0x10), mode);
+    AddPrim(sp_CurFrameBuffer + sp_ProjZ * 4 + (obj->depth * 4 + 0x10), mode);
     sp_NextPrim += 12;
     do {
         p = (SprtPrim *)sp_NextPrim;
         p->w = f[0xA];
         p->h = f[0xB];
-        xy = D_1F800070;
+        xy = sp_ProjXY;
         p->x = (s8)f[0xE] + xy;
         p->y = (s8)f[0xF] + (xy >> 16);
 #ifdef VERSION_EU
@@ -2324,7 +2324,7 @@ void Render_DrawShadedMultipartSprites(Obj *obj) {
             p->r = obj->brightness;
             p->g = obj->brightness;
             p->b = obj->brightness;
-            AddPrim(sp_CurFrameBuffer + D_1F800074 * 4 + (obj->depth * 4 + 0x10), p);
+            AddPrim(sp_CurFrameBuffer + sp_ProjZ * 4 + (obj->depth * 4 + 0x10), p);
             sp_NextPrim += sizeof(SprtPrim);
         }
         f += 16;
@@ -2332,27 +2332,27 @@ void Render_DrawShadedMultipartSprites(Obj *obj) {
     } while (n);
     mode = sp_NextPrim;
     SetDrawMode(mode, 0, 0, obj->tpage + tpage, 0);
-    AddPrim(sp_CurFrameBuffer + D_1F800074 * 4 + (obj->depth * 4 + 0x10), mode);
+    AddPrim(sp_CurFrameBuffer + sp_ProjZ * 4 + (obj->depth * 4 + 0x10), mode);
     sp_NextPrim += 12;
 }
 
 /* Project an object's 4 local vertices via GTE and submit a textured quad if visible. */
 void Render_DrawProjectedQuad(Obj *obj) {
-    GteMatrix *m = &D_1F800000;
+    GteMatrix *m = &sp_WorkMatrix;
     GteSVec *v;
     ScreenQuad *q;
     s32 visible, failed;
 
     Gte_CopyBaseCameraMatrix(m);
-    v = &D_1F800060;
+    v = &sp_GteVecIn;
     v->x = obj->x.h.i;
-    D_1F800060.y = obj->y.h.i;
-    D_1F800060.z = obj->z.h.i;
+    sp_GteVecIn.y = obj->y.h.i;
+    sp_GteVecIn.z = obj->z.h.i;
     SetRotMatrix(&sp_ViewCam.mat);
     ApplyRotMatrix(v, m->t);
     m->t[0] += sp_ViewCam.mat.t[0];
-    D_1F800000.t[1] += sp_ViewCam.mat.t[1];
-    D_1F800000.t[2] += sp_ViewCam.mat.t[2];
+    sp_WorkMatrix.t[1] += sp_ViewCam.mat.t[1];
+    sp_WorkMatrix.t[2] += sp_ViewCam.mat.t[2];
     SetTransMatrix(m);
     {
         u8 *p0 = (u8 *)obj + 0xB4;
@@ -2368,7 +2368,7 @@ void Render_DrawProjectedQuad(Obj *obj) {
     }
     gte_rtps();
     gte_avsz4();
-    gte_stotz(&D_1F800070);
+    gte_stotz(&sp_ProjXY);
     gte_stsxy(&q->x3);
 #ifdef VERSION_EU
     if (*(volatile u16 *)&q->y0 < 256 || *(volatile u16 *)&q->y1 < 256 ||
@@ -2417,7 +2417,7 @@ void Render_DrawProjectedQuad(Obj *obj) {
             u32 previous;
 
             do {
-                z = D_1F800070;
+                z = sp_ProjXY;
             } while (0);
             flag = 0x09000000;
             offset = (obj->depth + z) * 4;
@@ -2441,15 +2441,15 @@ void Render_DrawProjectedQuad(Obj *obj) {
     }
 }
 
-/* Save and drain the queue at D_1F80021C or replay its saved entries. */
+/* Save and drain the queue at sp_ObjList2 or replay its saved entries. */
 void DrawQueue_FlushList21C(void) {
     s32 count;
     void **queue;
     Obj *obj;
 
-    if (D_1F8001C6) {
-        count = D_1F800250;
-        queue = D_1F800260;
+    if (sp_FadeLevel) {
+        count = sp_VisListCount;
+        queue = sp_VisList;
         while (count) {
             obj = *queue++;
             count--;
@@ -2473,11 +2473,11 @@ void DrawQueue_FlushList21C(void) {
             }
         }
     } else {
-        D_1F800250 = D_1F800246;
-        D_1F800260 = D_1F80021C;
-        while (D_1F800246) {
-            obj = *D_1F80021C++;
-            D_1F800246--;
+        sp_VisListCount = sp_ObjList2Count;
+        sp_VisList = sp_ObjList2;
+        while (sp_ObjList2Count) {
+            obj = *sp_ObjList2++;
+            sp_ObjList2Count--;
             if (obj->inView) {
                 if (obj->drawMode == 13) {
                     switch (D_800A539A) {
@@ -2520,7 +2520,7 @@ void DrawQueue_FlushSpriteList(void) {
     void **queue;
     Obj *obj;
 
-    if (D_1F8001C6) {
+    if (sp_FadeLevel) {
         count = D_1F800252;
         queue = D_1F800264;
         while (count) {
@@ -2607,11 +2607,11 @@ void DrawQueue_FlushSpriteList(void) {
             }
         }
     } else {
-        D_1F800252 = D_1F80024A;
-        D_1F800264 = D_1F800220;
-        while (D_1F80024A) {
-            obj = *D_1F800220++;
-            D_1F80024A--;
+        D_1F800252 = sp_ObjList3Count;
+        D_1F800264 = sp_ObjList3;
+        while (sp_ObjList3Count) {
+            obj = *sp_ObjList3++;
+            sp_ObjList3Count--;
             if (obj->inView) {
                 switch (Render_SelectMode(obj)) {
                 case 0:
@@ -2733,16 +2733,16 @@ void Render_DrawScoreDigits(Obj *obj) {
     u8 *part;
     s32 failed;
 
-    D_1F800060.x = obj->x.h.i;
-    D_1F800060.y = obj->y.h.i;
+    sp_GteVecIn.x = obj->x.h.i;
+    sp_GteVecIn.y = obj->y.h.i;
 #ifdef VERSION_JP
     if (*(s32 *)&g_Stage == 0x10005) {
 #else
     if (*(s32 *)&g_Stage == 0x10005 && sp_CurThread->exitRequest != 3) {
 #endif
-        D_1F800060.z = obj->z.h.i >> 2;
+        sp_GteVecIn.z = obj->z.h.i >> 2;
     } else {
-        D_1F800060.z = obj->z.h.i;
+        sp_GteVecIn.z = obj->z.h.i;
     }
     {
         /* Keep matrix pointer in a0 so GCC does not CSE &sp_ViewCam into a saved register. */
@@ -2753,7 +2753,7 @@ void Render_DrawScoreDigits(Obj *obj) {
         register GteMatrix *m2 asm("a0") = &sp_ViewCam.mat;
         SetTransMatrix(m2);
     }
-    gte_ldv0(&D_1F800060);
+    gte_ldv0(&sp_GteVecIn);
     gte_rtps();
 #ifndef VERSION_JP
     gte_stflg(&D_1F80008C);
@@ -2761,8 +2761,8 @@ void Render_DrawScoreDigits(Obj *obj) {
         clipped = 1;
     } else {
 #endif
-        gte_stsxy(&D_1F800070);
-        gte_stszotz(&D_1F800074);
+        gte_stsxy(&sp_ProjXY);
+        gte_stszotz(&sp_ProjZ);
 #ifndef VERSION_JP
         clipped = 0;
     }
@@ -2771,15 +2771,15 @@ void Render_DrawScoreDigits(Obj *obj) {
     }
 #endif
 #ifdef VERSION_JP
-    sx = D_1F800070;
-    sy = (u32)D_1F800070 >> 16;
+    sx = sp_ProjXY;
+    sy = (u32)sp_ProjXY >> 16;
     i = 0;
     slots = (ScoreSlotBlock *)D_800A3348;
     for (; i < 6; i++) {
 #else
     slots = (ScoreSlotBlock *)D_800A3348;
-    sx = D_1F800070;
-    sy = (u32)D_1F800070 >> 16;
+    sx = sp_ProjXY;
+    sy = (u32)sp_ProjXY >> 16;
     for (i = 0; i < 6; i++) {
 #endif
         if (((ScoreSlotEntry *)(i * sizeof(ScoreSlotEntry) + (u32)&slots[*(u16 *)&obj->unkC6]))->active > 0) {
@@ -3528,16 +3528,16 @@ void Render_DrawShadedTransQuad(Obj *obj_arg) {
     u8 w, h;
     s32 failed;
 
-    D_1F800060.x = obj->x.h.i;
-    D_1F800060.y = obj->y.h.i;
+    sp_GteVecIn.x = obj->x.h.i;
+    sp_GteVecIn.y = obj->y.h.i;
 #ifdef VERSION_JP
     if (*(s32 *)&g_Stage == 0x10005) {
 #else
     if (*(s32 *)&g_Stage == 0x10005 && sp_CurThread->exitRequest != 3) {
 #endif
-        D_1F800060.z = obj->z.h.i >> 2;
+        sp_GteVecIn.z = obj->z.h.i >> 2;
     } else {
-        D_1F800060.z = obj->z.h.i;
+        sp_GteVecIn.z = obj->z.h.i;
     }
     {
         /* Keep matrix pointer in a0 so GCC does not CSE &sp_ViewCam into a saved register. */
@@ -3548,7 +3548,7 @@ void Render_DrawShadedTransQuad(Obj *obj_arg) {
         register GteMatrix *m2 asm("a0") = &sp_ViewCam.mat;
         SetTransMatrix(m2);
     }
-    gte_ldv0(&D_1F800060);
+    gte_ldv0(&sp_GteVecIn);
     gte_rtps();
 #ifndef VERSION_JP
     gte_stflg(&D_1F80008C);
@@ -3556,8 +3556,8 @@ void Render_DrawShadedTransQuad(Obj *obj_arg) {
         clipped = 1;
     } else {
 #endif
-        gte_stsxy(&D_1F800070);
-        gte_stszotz(&D_1F800074);
+        gte_stsxy(&sp_ProjXY);
+        gte_stszotz(&sp_ProjZ);
 #ifndef VERSION_JP
         clipped = 0;
     }
@@ -3570,7 +3570,7 @@ void Render_DrawShadedTransQuad(Obj *obj_arg) {
         register u16 *anim asm("v0") = *(u16 * volatile *)&obj->anim;
         register s16 *base asm("v1") = *(s16 * volatile *)&obj->model;
         u32 idx;
-        xy = D_1F800070;
+        xy = sp_ProjXY;
         if (base) {
             part = (u8 *)(*(volatile s32 *)&obj->model);
         } else {
@@ -3596,7 +3596,7 @@ void Render_DrawShadedTransQuad(Obj *obj_arg) {
 
         anim = *(u16 * volatile *)&obj->anim;
         base = *(s16 * volatile *)&obj->model;
-        xy = D_1F800070;
+        xy = sp_ProjXY;
         /* Identical-arm branch collapses in jump2 after keeping base and xy loads before part and q. */
         if (base) {
             part = (u8 *)(*(volatile s32 *)&obj->model);
@@ -3684,7 +3684,7 @@ void Render_DrawShadedTransQuad(Obj *obj_arg) {
         u16 clut;
 
         clut = obj->clut;
-        z = D_1F800074;
+        z = sp_ProjZ;
         /* Identical-arm branch collapses in jump2 after keeping flag load right before clut store. */
         if (obj) {
             flag = 0x09000000;
@@ -3713,11 +3713,11 @@ void Render_DrawShadedTransQuad(Obj *obj_arg) {
     }
 }
 
-/* Runs Render_DispatchObjects over a queue of pointers. First pass (D_1F8001C6 == 0) drains the queue at
- * D_1F800228/D_1F800248 while recording its start/count in D_1F80026C/D_1F800256; later passes replay
+/* Runs Render_DispatchObjects over a queue of pointers. First pass (sp_FadeLevel == 0) drains the queue at
+ * sp_ObjList5/sp_ObjList5Count while recording its start/count in D_1F80026C/D_1F800256; later passes replay
  * the recorded list. */
 void DrawQueue_DispatchList228(void) {
-    if (D_1F8001C6 != 0) {
+    if (sp_FadeLevel != 0) {
         s32 n = D_1F800256;
         void **q = D_1F80026C;
         while (n != 0) {
@@ -3725,19 +3725,19 @@ void DrawQueue_DispatchList228(void) {
             n--;
         }
     } else {
-        D_1F800256 = D_1F800248;
-        D_1F80026C = D_1F800228;
-        while (D_1F800248 != 0) {
-            void *e = *D_1F800228++;
-            D_1F800248--;
+        D_1F800256 = sp_ObjList5Count;
+        D_1F80026C = sp_ObjList5;
+        while (sp_ObjList5Count != 0) {
+            void *e = *sp_ObjList5++;
+            sp_ObjList5Count--;
             Render_DispatchObjects(e);
         }
     }
 }
 
-/* Same as DrawQueue_DispatchList228 for another queue (D_1F800224/D_1F80024C, recorded in D_1F800268/D_1F800254). */
+/* Same as DrawQueue_DispatchList228 for another queue (sp_ObjList4/sp_ObjList4Count, recorded in D_1F800268/D_1F800254). */
 void DrawQueue_DispatchList224(void) {
-    if (D_1F8001C6 != 0) {
+    if (sp_FadeLevel != 0) {
         s32 n = D_1F800254;
         void **q = D_1F800268;
         while (n != 0) {
@@ -3745,32 +3745,32 @@ void DrawQueue_DispatchList224(void) {
             n--;
         }
     } else {
-        D_1F800254 = D_1F80024C;
-        D_1F800268 = D_1F800224;
-        while (D_1F80024C != 0) {
-            void *e = *D_1F800224++;
-            D_1F80024C--;
+        D_1F800254 = sp_ObjList4Count;
+        D_1F800268 = sp_ObjList4;
+        while (sp_ObjList4Count != 0) {
+            void *e = *sp_ObjList4++;
+            sp_ObjList4Count--;
             Render_DispatchObjects(e);
         }
     }
 }
 
-/* Draws object o's model: copies the base camera matrix (Gte_CopyBaseCameraMatrix) into scratch D_1F800000,
+/* Draws object o's model: copies the base camera matrix (Gte_CopyBaseCameraMatrix) into scratch sp_WorkMatrix,
  * rotates o's position (+0x12/+0x16/+0x1A) by the view matrix sp_ViewCam and adds the view
  * translation, sets it as the GTE translation, then renders model o+0xA0 into OT slot o+0xF. */
 void Render_DrawStaticModel(u8 *o) {
-    GteMatrix *m = &D_1F800000;
+    GteMatrix *m = &sp_WorkMatrix;
     GteSVec *v;
     Gte_CopyBaseCameraMatrix(m);
-    v = &D_1F800060;
+    v = &sp_GteVecIn;
     v->x = A16(o, 0x12);
-    D_1F800060.y = A16(o, 0x16);
-    D_1F800060.z = A16(o, 0x1A);
+    sp_GteVecIn.y = A16(o, 0x16);
+    sp_GteVecIn.z = A16(o, 0x1A);
     SetRotMatrix(&sp_ViewCam.mat);
     ApplyRotMatrix(v, m->t);
     m->t[0] += sp_ViewCam.mat.t[0];
-    D_1F800000.t[1] += sp_ViewCam.mat.t[1];
-    D_1F800000.t[2] += sp_ViewCam.mat.t[2];
+    sp_WorkMatrix.t[1] += sp_ViewCam.mat.t[1];
+    sp_WorkMatrix.t[2] += sp_ViewCam.mat.t[2];
     SetTransMatrix(m);
     Model_RenderStatic(PTR(o, 0xA0), sp_CurFrameBuffer + 0x10 + (s8)o[0xF] * 4, o, o[0xA4]);
 }
@@ -3780,30 +3780,30 @@ void Render_DrawModelParityRot(u8 *obj) {
     GteSVec *position;
     GteMatrix *matrix;
 
-    Gte_CopyBaseCameraMatrix(&D_1F800020);
-    switch (D_1F8001C8 & 1) {
+    Gte_CopyBaseCameraMatrix(&sp_WorkMatrix2);
+    switch (sp_FadeTarget & 1) {
     case 0:
-        D_1F800060.x = *(s32 *)(obj + 0x84);
-        D_1F800060.y = *(s32 *)(obj + 0x88);
-        D_1F800060.z = *(s32 *)(obj + 0x8C);
+        sp_GteVecIn.x = *(s32 *)(obj + 0x84);
+        sp_GteVecIn.y = *(s32 *)(obj + 0x88);
+        sp_GteVecIn.z = *(s32 *)(obj + 0x8C);
         break;
     case 1:
-        D_1F800060.x = *(s32 *)(obj + 0x8C);
-        D_1F800060.y = *(s32 *)(obj + 0x88);
-        D_1F800060.z = *(s32 *)(obj + 0x84);
+        sp_GteVecIn.x = *(s32 *)(obj + 0x8C);
+        sp_GteVecIn.y = *(s32 *)(obj + 0x88);
+        sp_GteVecIn.z = *(s32 *)(obj + 0x84);
         break;
     }
-    RotMatrix(&D_1F800060, &D_1F800020);
-    position = &D_1F800068;
+    RotMatrix(&sp_GteVecIn, &sp_WorkMatrix2);
+    position = &sp_GteVecOut;
     position->x = A16(obj, 0x12);
-    matrix = &D_1F800000;
-    D_1F800068.y = A16(obj, 0x16);
-    D_1F800068.z = A16(obj, 0x1A);
-    MulMatrix0(&sp_ViewCam.mat, &D_1F800020, matrix);
+    matrix = &sp_WorkMatrix;
+    sp_GteVecOut.y = A16(obj, 0x16);
+    sp_GteVecOut.z = A16(obj, 0x1A);
+    MulMatrix0(&sp_ViewCam.mat, &sp_WorkMatrix2, matrix);
     ApplyRotMatrix(position, matrix->t);
     matrix->t[0] += sp_ViewCam.mat.t[0];
-    D_1F800000.t[1] += sp_ViewCam.mat.t[1];
-    D_1F800000.t[2] += sp_ViewCam.mat.t[2];
+    sp_WorkMatrix.t[1] += sp_ViewCam.mat.t[1];
+    sp_WorkMatrix.t[2] += sp_ViewCam.mat.t[2];
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
     Model_RenderStatic(PTR(obj, 0xA0), sp_CurFrameBuffer + 0x10 + (s8)obj[0xF] * 4, obj, obj[0xA4]);
@@ -3814,30 +3814,30 @@ void Render_DrawAnimModelParityRot(u8 *obj) {
     GteSVec *position;
     GteMatrix *matrix;
 
-    Gte_CopyBaseCameraMatrix(&D_1F800020);
-    switch (D_1F8001C8 & 1) {
+    Gte_CopyBaseCameraMatrix(&sp_WorkMatrix2);
+    switch (sp_FadeTarget & 1) {
     case 0:
-        D_1F800060.x = *(s32 *)(obj + 0x84);
-        D_1F800060.y = *(s32 *)(obj + 0x88);
-        D_1F800060.z = *(s32 *)(obj + 0x8C);
+        sp_GteVecIn.x = *(s32 *)(obj + 0x84);
+        sp_GteVecIn.y = *(s32 *)(obj + 0x88);
+        sp_GteVecIn.z = *(s32 *)(obj + 0x8C);
         break;
     case 1:
-        D_1F800060.x = *(s32 *)(obj + 0x8C);
-        D_1F800060.y = *(s32 *)(obj + 0x88);
-        D_1F800060.z = *(s32 *)(obj + 0x84);
+        sp_GteVecIn.x = *(s32 *)(obj + 0x8C);
+        sp_GteVecIn.y = *(s32 *)(obj + 0x88);
+        sp_GteVecIn.z = *(s32 *)(obj + 0x84);
         break;
     }
-    RotMatrix(&D_1F800060, &D_1F800020);
-    position = &D_1F800068;
+    RotMatrix(&sp_GteVecIn, &sp_WorkMatrix2);
+    position = &sp_GteVecOut;
     position->x = A16(obj, 0x12);
-    matrix = &D_1F800000;
-    D_1F800068.y = A16(obj, 0x16);
-    D_1F800068.z = A16(obj, 0x1A);
-    MulMatrix0(&sp_ViewCam.mat, &D_1F800020, matrix);
+    matrix = &sp_WorkMatrix;
+    sp_GteVecOut.y = A16(obj, 0x16);
+    sp_GteVecOut.z = A16(obj, 0x1A);
+    MulMatrix0(&sp_ViewCam.mat, &sp_WorkMatrix2, matrix);
     ApplyRotMatrix(position, matrix->t);
     matrix->t[0] += sp_ViewCam.mat.t[0];
-    D_1F800000.t[1] += sp_ViewCam.mat.t[1];
-    D_1F800000.t[2] += sp_ViewCam.mat.t[2];
+    sp_WorkMatrix.t[1] += sp_ViewCam.mat.t[1];
+    sp_WorkMatrix.t[2] += sp_ViewCam.mat.t[2];
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
     Model_RenderAnimated(PTR(obj, 0xA0), sp_CurFrameBuffer + 0x10 + (s8)obj[0xF] * 4, obj, PTR(obj, 0xA8), obj[0xA4]);
@@ -3853,36 +3853,36 @@ void Render_DrawModelScaledRot(u8 *obj) {
     GteMatrix *matrix;
     Vec3W *scale;
 
-    Gte_CopyBaseCameraMatrix(&D_1F800020);
-    switch (D_1F8001C8 & 1) {
+    Gte_CopyBaseCameraMatrix(&sp_WorkMatrix2);
+    switch (sp_FadeTarget & 1) {
     case 0:
-        D_1F800060.x = *(s32 *)(obj + 0x84);
-        D_1F800060.y = *(s32 *)(obj + 0x88);
-        D_1F800060.z = *(s32 *)(obj + 0x8C);
+        sp_GteVecIn.x = *(s32 *)(obj + 0x84);
+        sp_GteVecIn.y = *(s32 *)(obj + 0x88);
+        sp_GteVecIn.z = *(s32 *)(obj + 0x8C);
         break;
     case 1:
-        D_1F800060.x = *(s32 *)(obj + 0x8C);
-        D_1F800060.y = *(s32 *)(obj + 0x88);
-        D_1F800060.z = *(s32 *)(obj + 0x84);
+        sp_GteVecIn.x = *(s32 *)(obj + 0x8C);
+        sp_GteVecIn.y = *(s32 *)(obj + 0x88);
+        sp_GteVecIn.z = *(s32 *)(obj + 0x84);
         break;
     }
     scale = &D_1F800040;
     scale->x = S16(obj, 0x74);
     D_1F800040.y = S16(obj, 0x76);
     D_1F800040.z = S16(obj, 0x78);
-    RotMatrixZ(*(s32 *)(obj + 0x8C), &D_1F800020);
-    RotMatrixX(*(s32 *)(obj + 0x84), &D_1F800020);
-    RotMatrixY(*(s32 *)(obj + 0x88), &D_1F800020);
-    position = &D_1F800068;
+    RotMatrixZ(*(s32 *)(obj + 0x8C), &sp_WorkMatrix2);
+    RotMatrixX(*(s32 *)(obj + 0x84), &sp_WorkMatrix2);
+    RotMatrixY(*(s32 *)(obj + 0x88), &sp_WorkMatrix2);
+    position = &sp_GteVecOut;
     position->x = A16(obj, 0x12);
-    matrix = &D_1F800000;
-    D_1F800068.y = A16(obj, 0x16);
-    D_1F800068.z = A16(obj, 0x1A);
-    MulMatrix0(&sp_ViewCam.mat, &D_1F800020, matrix);
+    matrix = &sp_WorkMatrix;
+    sp_GteVecOut.y = A16(obj, 0x16);
+    sp_GteVecOut.z = A16(obj, 0x1A);
+    MulMatrix0(&sp_ViewCam.mat, &sp_WorkMatrix2, matrix);
     ApplyRotMatrix(position, matrix->t);
     matrix->t[0] += sp_ViewCam.mat.t[0];
-    D_1F800000.t[1] += sp_ViewCam.mat.t[1];
-    D_1F800000.t[2] += sp_ViewCam.mat.t[2];
+    sp_WorkMatrix.t[1] += sp_ViewCam.mat.t[1];
+    sp_WorkMatrix.t[2] += sp_ViewCam.mat.t[2];
     ScaleMatrix(matrix, scale);
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
@@ -3891,7 +3891,7 @@ void Render_DrawModelScaledRot(u8 *obj) {
 
 /* Rotate the model and translate it by the fixed display offsets. */
 void Render_DrawModelFixedOffset(u8 *obj) {
-    GteMatrix *rotation = &D_1F800020;
+    GteMatrix *rotation = &sp_WorkMatrix2;
     GteMatrix *base;
     GteMatrix *matrix;
     GteSVec *angles;
@@ -3900,25 +3900,25 @@ void Render_DrawModelFixedOffset(u8 *obj) {
     Gte_CopyBaseCameraMatrix(rotation);
     base = &D_1F800090;
     Gte_CopyBaseCameraMatrix(base);
-    angles = &D_1F800060;
+    angles = &sp_GteVecIn;
     angles->x = *(s32 *)(obj + 0x84);
-    D_1F800060.y = *(s32 *)(obj + 0x88);
-    D_1F800060.z = *(s32 *)(obj + 0x8C);
+    sp_GteVecIn.y = *(s32 *)(obj + 0x88);
+    sp_GteVecIn.z = *(s32 *)(obj + 0x8C);
     RotMatrix(angles, rotation);
-    position = &D_1F800068;
+    position = &sp_GteVecOut;
     position->x = A16(obj, 0x12);
-    matrix = &D_1F800000;
-    D_1F800068.y = A16(obj, 0x16);
-    D_1F800068.z = A16(obj, 0x1A);
+    matrix = &sp_WorkMatrix;
+    sp_GteVecOut.y = A16(obj, 0x16);
+    sp_GteVecOut.z = A16(obj, 0x1A);
     MulMatrix0(base, rotation, matrix);
     ApplyRotMatrix(position, matrix->t);
     matrix->t[0] -= 160;
 #ifdef VERSION_EU
-    D_1F800000.t[1] += 128;
+    sp_WorkMatrix.t[1] += 128;
 #else
-    D_1F800000.t[1] += 120;
+    sp_WorkMatrix.t[1] += 120;
 #endif
-    D_1F800000.t[2] += 544;
+    sp_WorkMatrix.t[2] += 544;
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
     Model_RenderObjFT4G4(PTR(obj, 0xA0), (s32)(sp_CurFrameBuffer + 0x10 + (s8)obj[0xF] * 4), (s32)obj);
@@ -3927,17 +3927,17 @@ void Render_DrawModelFixedOffset(u8 *obj) {
 /* Like Render_DrawStaticModel but the model has its own rotation: local matrix = view (sp_ViewCam) x
  * o+0x48, then translates by the rotated position and renders o+0xA0 via Model_RenderStatic. */
 void Render_DrawModelOwnRot(u8 *o) {
-    GteSVec *v = &D_1F800060;
+    GteSVec *v = &sp_GteVecIn;
     GteMatrix *m;
     v->x = A16(o, 0x12);
-    D_1F800060.y = A16(o, 0x16);
-    D_1F800060.z = A16(o, 0x1A);
-    m = &D_1F800000;
+    sp_GteVecIn.y = A16(o, 0x16);
+    sp_GteVecIn.z = A16(o, 0x1A);
+    m = &sp_WorkMatrix;
     MulMatrix0(&sp_ViewCam.mat, o + 0x48, m);
     ApplyRotMatrix(v, m->t);
     m->t[0] += sp_ViewCam.mat.t[0];
-    D_1F800000.t[1] += sp_ViewCam.mat.t[1];
-    D_1F800000.t[2] += sp_ViewCam.mat.t[2];
+    sp_WorkMatrix.t[1] += sp_ViewCam.mat.t[1];
+    sp_WorkMatrix.t[2] += sp_ViewCam.mat.t[2];
     SetRotMatrix(m);
     SetTransMatrix(m);
     Model_RenderStatic(PTR(o, 0xA0), sp_CurFrameBuffer + 0x10 + (s8)o[0xF] * 4, o, o[0xA4]);
@@ -3945,17 +3945,17 @@ void Render_DrawModelOwnRot(u8 *o) {
 
 /* Same as Render_DrawModelOwnRot but renders with the animated-model routine Model_RenderAnimated (anim data o+0xA8). */
 void Render_DrawAnimModelOwnRot(u8 *o) {
-    GteSVec *v = &D_1F800060;
+    GteSVec *v = &sp_GteVecIn;
     GteMatrix *m;
     v->x = A16(o, 0x12);
-    D_1F800060.y = A16(o, 0x16);
-    D_1F800060.z = A16(o, 0x1A);
-    m = &D_1F800000;
+    sp_GteVecIn.y = A16(o, 0x16);
+    sp_GteVecIn.z = A16(o, 0x1A);
+    m = &sp_WorkMatrix;
     MulMatrix0(&sp_ViewCam.mat, o + 0x48, m);
     ApplyRotMatrix(v, m->t);
     m->t[0] += sp_ViewCam.mat.t[0];
-    D_1F800000.t[1] += sp_ViewCam.mat.t[1];
-    D_1F800000.t[2] += sp_ViewCam.mat.t[2];
+    sp_WorkMatrix.t[1] += sp_ViewCam.mat.t[1];
+    sp_WorkMatrix.t[2] += sp_ViewCam.mat.t[2];
     SetRotMatrix(m);
     SetTransMatrix(m);
     Model_RenderAnimated(PTR(o, 0xA0), sp_CurFrameBuffer + 0x10 + (s8)o[0xF] * 4, o, PTR(o, 0xA8), o[0xA4]);
@@ -3980,9 +3980,9 @@ void Render_DrawModelList(void) {
     }
 }
 
-/* Same as DrawQueue_DispatchList228 for a third queue (D_1F800230/D_1F800242, recorded in D_1F800274/D_1F800258). */
+/* Same as DrawQueue_DispatchList228 for a third queue (sp_ObjList7/sp_ObjList7Count, recorded in D_1F800274/D_1F800258). */
 void DrawQueue_DispatchList230(void) {
-    if (D_1F8001C6 != 0) {
+    if (sp_FadeLevel != 0) {
         s32 n = D_1F800258;
         void **q = D_1F800274;
         while (n != 0) {
@@ -3990,11 +3990,11 @@ void DrawQueue_DispatchList230(void) {
             n--;
         }
     } else {
-        D_1F800258 = D_1F800242;
-        D_1F800274 = D_1F800230;
-        while (D_1F800242 != 0) {
-            void *e = *D_1F800230++;
-            D_1F800242--;
+        D_1F800258 = sp_ObjList7Count;
+        D_1F800274 = sp_ObjList7;
+        while (sp_ObjList7Count != 0) {
+            void *e = *sp_ObjList7++;
+            sp_ObjList7Count--;
             Render_DispatchObjects(e);
         }
     }
@@ -4013,7 +4013,7 @@ void DrawQueue_SaveOrReplay(void) {
     void **queue;
     Obj *obj;
 
-    if (D_1F8001C6) {
+    if (sp_FadeLevel) {
         count = D_1F80025A;
         queue = D_1F800270;
         while (count) {
@@ -4047,11 +4047,11 @@ void DrawQueue_SaveOrReplay(void) {
             }
         }
     } else {
-        D_1F80025A = D_1F800240;
-        D_1F800270 = D_1F80022C;
-        while (D_1F800240) {
-            obj = *D_1F80022C++;
-            D_1F800240--;
+        D_1F80025A = sp_ObjList6Count;
+        D_1F800270 = sp_ObjList6;
+        while (sp_ObjList6Count) {
+            obj = *sp_ObjList6++;
+            sp_ObjList6Count--;
             switch (obj->drawMode) {
             case 0:
                 Render_DrawMultipartSprites(obj);

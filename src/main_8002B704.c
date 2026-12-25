@@ -2,7 +2,7 @@
 extern u8 D_8009BCCE, D_8009C10E, D_8009BCA6;
 extern void Camera_ApproachY(u8 *);
 typedef struct { u8 pad[0x6C]; s8 unk6C, unk6D, unk6E, unk6F; } TurnA;
-extern s16 D_1F8000E6;
+extern s16 sp_CamRotY;
 extern void Camera_ApproachX(u8 *);
 extern void Camera_AdvanceY(u8 *);
 extern u8 D_800B0B88[];
@@ -327,16 +327,16 @@ void Player_MovementDispatch(u8 *o) {
                     Camera_UpdateVerticalLook(o, 0);
                 } else if (player[0xA0] == 0x12) {
                     if (Player_StartTurnFromPad((TurnA *)o)) {
-                        if (D_1F8000E6 != 0) {
-                            if (D_1F8000E6 > 0) {
-                                D_1F8000E6 -= 2;
-                                if (D_1F8000E6 < 0) {
-                                    D_1F8000E6 = 0;
+                        if (sp_CamRotY != 0) {
+                            if (sp_CamRotY > 0) {
+                                sp_CamRotY -= 2;
+                                if (sp_CamRotY < 0) {
+                                    sp_CamRotY = 0;
                                 }
                             } else {
-                                D_1F8000E6 += 2;
-                                if (D_1F8000E6 > 0) {
-                                    D_1F8000E6 = 0;
+                                sp_CamRotY += 2;
+                                if (sp_CamRotY > 0) {
+                                    sp_CamRotY = 0;
                                 }
                             }
                         }
@@ -379,16 +379,16 @@ void Player_MovementDispatch(u8 *o) {
                             unchanged = 1;
                         } while (0);
                         if (unchanged) {
-                            if (D_1F8000E6 != 0) {
-                                if (D_1F8000E6 > 0) {
-                                    D_1F8000E6 -= 2;
-                                    if (D_1F8000E6 < 0) {
-                                        D_1F8000E6 = 0;
+                            if (sp_CamRotY != 0) {
+                                if (sp_CamRotY > 0) {
+                                    sp_CamRotY -= 2;
+                                    if (sp_CamRotY < 0) {
+                                        sp_CamRotY = 0;
                                     }
                                 } else {
-                                    D_1F8000E6 += 2;
-                                    if (D_1F8000E6 > 0) {
-                                        D_1F8000E6 = 0;
+                                    sp_CamRotY += 2;
+                                    if (sp_CamRotY > 0) {
+                                        sp_CamRotY = 0;
                                     }
                                 }
                             }
@@ -435,16 +435,16 @@ void Player_MovementDispatch(u8 *o) {
                             unchanged = 1;
                         } while (0);
                         if (unchanged) {
-                            if (D_1F8000E6 != 0) {
-                                if (D_1F8000E6 > 0) {
-                                    D_1F8000E6 -= 2;
-                                    if (D_1F8000E6 < 0) {
-                                        D_1F8000E6 = 0;
+                            if (sp_CamRotY != 0) {
+                                if (sp_CamRotY > 0) {
+                                    sp_CamRotY -= 2;
+                                    if (sp_CamRotY < 0) {
+                                        sp_CamRotY = 0;
                                     }
                                 } else {
-                                    D_1F8000E6 += 2;
-                                    if (D_1F8000E6 > 0) {
-                                        D_1F8000E6 = 0;
+                                    sp_CamRotY += 2;
+                                    if (sp_CamRotY > 0) {
+                                        sp_CamRotY = 0;
                                     }
                                 }
                             }
@@ -455,16 +455,16 @@ void Player_MovementDispatch(u8 *o) {
                 Player_StartTurnFromPad((TurnA *)o);
                 Camera_UpdateVerticalLook(o, 0);
             } else {
-                if (D_1F8000E6 != 0) {
-                    if (D_1F8000E6 > 0) {
-                        D_1F8000E6 -= 2;
-                        if (D_1F8000E6 < 0) {
-                            D_1F8000E6 = 0;
+                if (sp_CamRotY != 0) {
+                    if (sp_CamRotY > 0) {
+                        sp_CamRotY -= 2;
+                        if (sp_CamRotY < 0) {
+                            sp_CamRotY = 0;
                         }
                     } else {
-                        D_1F8000E6 += 2;
-                        if (D_1F8000E6 > 0) {
-                            D_1F8000E6 = 0;
+                        sp_CamRotY += 2;
+                        if (sp_CamRotY > 0) {
+                            sp_CamRotY = 0;
                         }
                     }
                 }
@@ -492,16 +492,16 @@ void Player_MovementDispatch(u8 *o) {
             if ((player[0xA0] & 0x12) || (g_PadHeld[0] & CAM_PAD_LR)) {
                 Camera_UpdateVerticalLook(o, 1);
             } else {
-                if (D_1F8000E6 != 0) {
-                    if (D_1F8000E6 > 0) {
-                        D_1F8000E6 -= 2;
-                        if (D_1F8000E6 < 0) {
-                            D_1F8000E6 = 0;
+                if (sp_CamRotY != 0) {
+                    if (sp_CamRotY > 0) {
+                        sp_CamRotY -= 2;
+                        if (sp_CamRotY < 0) {
+                            sp_CamRotY = 0;
                         }
                     } else {
-                        D_1F8000E6 += 2;
-                        if (D_1F8000E6 > 0) {
-                            D_1F8000E6 = 0;
+                        sp_CamRotY += 2;
+                        if (sp_CamRotY > 0) {
+                            sp_CamRotY = 0;
                         }
                     }
                 }
@@ -548,31 +548,31 @@ void Player_MovementDispatch(u8 *o) {
                 o[0x6D] = 0;
             }
         }
-        if (D_1F8000E6 != 0) {
-            if (D_1F8000E6 > 0) {
-                D_1F8000E6 -= 2;
-                if (D_1F8000E6 < 0) {
-                    D_1F8000E6 = 0;
+        if (sp_CamRotY != 0) {
+            if (sp_CamRotY > 0) {
+                sp_CamRotY -= 2;
+                if (sp_CamRotY < 0) {
+                    sp_CamRotY = 0;
                 }
             } else {
-                D_1F8000E6 += 2;
-                if (D_1F8000E6 > 0) {
-                    D_1F8000E6 = 0;
+                sp_CamRotY += 2;
+                if (sp_CamRotY > 0) {
+                    sp_CamRotY = 0;
                 }
             }
         }
         break;
     case 3:
-        if (D_1F8000E6 != 0) {
-            if (D_1F8000E6 > 0) {
-                D_1F8000E6 -= 2;
-                if (D_1F8000E6 < 0) {
-                    D_1F8000E6 = 0;
+        if (sp_CamRotY != 0) {
+            if (sp_CamRotY > 0) {
+                sp_CamRotY -= 2;
+                if (sp_CamRotY < 0) {
+                    sp_CamRotY = 0;
                 }
             } else {
-                D_1F8000E6 += 2;
-                if (D_1F8000E6 > 0) {
-                    D_1F8000E6 = 0;
+                sp_CamRotY += 2;
+                if (sp_CamRotY > 0) {
+                    sp_CamRotY = 0;
                 }
             }
             moving = 1;
@@ -639,36 +639,36 @@ void Player_MovementDispatch(u8 *o) {
             }
         }
         {
-            s16 base = D_1F8000F2;
-            s32 sum = base + D_1F8000E6;
+            s16 base = sp_CamPosY;
+            s32 sum = base + sp_CamRotY;
             /* Separate signed bounds avoid reloading each one for subtraction. */
             s16 low = *(s16 *)(o + 0x30);
 
             if (sum < low) {
-                D_1F8000E6 = low - base;
+                sp_CamRotY = low - base;
             } else {
                 s16 high = *(s16 *)(o + 0x32);
 
                 if (sum > high) {
-                    D_1F8000E6 = high - base;
+                    sp_CamRotY = high - base;
                 }
             }
         }
         break;
     case 5:
         {
-            s16 base = D_1F8000F2;
-            s32 sum = base + D_1F8000E6;
+            s16 base = sp_CamPosY;
+            s32 sum = base + sp_CamRotY;
             /* Separate signed bounds avoid reloading each one for subtraction. */
             s16 low = *(s16 *)(o + 0x30);
 
             if (sum < low) {
-                D_1F8000E6 = low - base;
+                sp_CamRotY = low - base;
             } else {
                 s16 high = *(s16 *)(o + 0x32);
 
                 if (sum > high) {
-                    D_1F8000E6 = high - base;
+                    sp_CamRotY = high - base;
                 }
             }
         }
@@ -701,16 +701,16 @@ void Player_MovementDispatch(u8 *o) {
                 moving = 0;
             }
             /* Always update both components, even while turning. */
-            if (D_1F8000E6 != 0) {
-                if (D_1F8000E6 > 0) {
-                    D_1F8000E6 -= 2;
-                    if (D_1F8000E6 < 0) {
-                        D_1F8000E6 = 0;
+            if (sp_CamRotY != 0) {
+                if (sp_CamRotY > 0) {
+                    sp_CamRotY -= 2;
+                    if (sp_CamRotY < 0) {
+                        sp_CamRotY = 0;
                     }
                 } else {
-                    D_1F8000E6 += 2;
-                    if (D_1F8000E6 > 0) {
-                        D_1F8000E6 = 0;
+                    sp_CamRotY += 2;
+                    if (sp_CamRotY > 0) {
+                        sp_CamRotY = 0;
                     }
                 }
                 offsetMoving = 1;
@@ -790,18 +790,18 @@ void Player_MovementDispatch(u8 *o) {
             }
         }
         {
-            s16 base = D_1F8000F2;
-            s32 sum = base + D_1F8000E6;
+            s16 base = sp_CamPosY;
+            s32 sum = base + sp_CamRotY;
             /* Separate signed bounds avoid reloading each one for subtraction. */
             s16 low = *(s16 *)(o + 0x30);
 
             if (sum < low) {
-                D_1F8000E6 = low - base;
+                sp_CamRotY = low - base;
             } else {
                 s16 high = *(s16 *)(o + 0x32);
 
                 if (sum > high) {
-                    D_1F8000E6 = high - base;
+                    sp_CamRotY = high - base;
                 }
             }
         }
@@ -823,7 +823,7 @@ void Player_MovementDispatch(u8 *o) {
     case 10:
         if (!D_8009BCA7) {
             /* The turn direction check reads this flag as a signed halfword. */
-            if (!*(s16 *)&D_1F8001C8 ? D_8009BCCC > D_8009BCCD : D_8009BCCC < D_8009BCCD) {
+            if (!*(s16 *)&sp_FadeTarget ? D_8009BCCC > D_8009BCCD : D_8009BCCC < D_8009BCCD) {
                 o[0x6D] = 1;
                 o[0x6E] = 2;
                 o[0x6F] = 10;
@@ -877,8 +877,8 @@ void Player_MovementDispatch(u8 *o) {
         func_801162C4(o);
         break;
     }
-    if (D_1F8000F2 > *(s16 *)(o + 0x32)) {
-        D_1F8000F0 = *(s16 *)(o + 0x32) << 16;
+    if (sp_CamPosY > *(s16 *)(o + 0x32)) {
+        sp_CamPosY32 = *(s16 *)(o + 0x32) << 16;
     }
 }
 
@@ -985,7 +985,7 @@ void Camera_UpdateAndClamp(u8 *o) {
     }
 }
 
-/* Probably the player's slide/stop step: decays speed +0x24 (clearing +0x71..0x73 at rest), +0x20 and D_1F8000E6 toward zero (inlined Player_DecayOffset20/Camera_DecayPitchOffset); when both were already zero clears +0x6E/0x6F; then Camera_ApproachX and Camera_ApproachY. */
+/* Probably the player's slide/stop step: decays speed +0x24 (clearing +0x71..0x73 at rest), +0x20 and sp_CamRotY toward zero (inlined Player_DecayOffset20/Camera_DecayPitchOffset); when both were already zero clears +0x6E/0x6F; then Camera_ApproachX and Camera_ApproachY. */
 void Player_SlideStopStep(u8 *o) {
     s32 v;
     s32 a;
@@ -1014,13 +1014,13 @@ void Player_SlideStopStep(u8 *o) {
     } else {
         a = 0;
     }
-    if (D_1F8000E6 != 0) {
-        if (D_1F8000E6 > 0) {
-            D_1F8000E6 -= 2;
-            if (D_1F8000E6 < 0) D_1F8000E6 = 0;
+    if (sp_CamRotY != 0) {
+        if (sp_CamRotY > 0) {
+            sp_CamRotY -= 2;
+            if (sp_CamRotY < 0) sp_CamRotY = 0;
         } else {
-            D_1F8000E6 += 2;
-            if (D_1F8000E6 > 0) D_1F8000E6 = 0;
+            sp_CamRotY += 2;
+            if (sp_CamRotY > 0) sp_CamRotY = 0;
         }
         b = 1;
     } else {
@@ -1034,16 +1034,16 @@ void Player_SlideStopStep(u8 *o) {
     Camera_ApproachY(o);
 }
 
-/* Probably the player's idle/recover step: decays D_1F8000E6 by 2 and speed +0x24 by 0x80 toward zero (clearing +0x71..0x73 once stopped), then Camera_ApproachX and Camera_AdvanceY. */
+/* Probably the player's idle/recover step: decays sp_CamRotY by 2 and speed +0x24 by 0x80 toward zero (clearing +0x71..0x73 once stopped), then Camera_ApproachX and Camera_AdvanceY. */
 void Player_IdleRecoverStep(u8 *o) {
     s32 v;
-    if (D_1F8000E6 != 0) {
-        if (D_1F8000E6 > 0) {
-            D_1F8000E6 -= 2;
-            if (D_1F8000E6 < 0) D_1F8000E6 = 0;
+    if (sp_CamRotY != 0) {
+        if (sp_CamRotY > 0) {
+            sp_CamRotY -= 2;
+            if (sp_CamRotY < 0) sp_CamRotY = 0;
         } else {
-            D_1F8000E6 += 2;
-            if (D_1F8000E6 > 0) D_1F8000E6 = 0;
+            sp_CamRotY += 2;
+            if (sp_CamRotY > 0) sp_CamRotY = 0;
         }
     }
     v = *(s32 *)(o + 0x24);
@@ -1062,22 +1062,22 @@ void Player_IdleRecoverStep(u8 *o) {
     Camera_AdvanceY(o);
 }
 
-/* Probably the "near the camera target" check: clears +0x44, decays D_1F8000E6, runs Camera_TrackPlayerX/Camera_TrackPlayerY, then if the object is within range of the camera (sp_CameraX/D_1F80016E) or flagged in +0x44 sets +3 (unless D_8009BCCE == 3 or D_8009C10E == 0xFF) and clears D_8009BCA6/A7/AA. */
+/* Probably the "near the camera target" check: clears +0x44, decays sp_CamRotY, runs Camera_TrackPlayerX/Camera_TrackPlayerY, then if the object is within range of the camera (sp_CameraX/sp_CameraY) or flagged in +0x44 sets +3 (unless D_8009BCCE == 3 or D_8009C10E == 0xFF) and clears D_8009BCA6/A7/AA. */
 void Camera_CheckNearTarget(u8 *o) {
     *(u16 *)(o + 0x44) = 0;
-    if (D_1F8000E6 != 0) {
-        if (D_1F8000E6 > 0) {
-            D_1F8000E6 -= 2;
-            if (D_1F8000E6 < 0) D_1F8000E6 = 0;
+    if (sp_CamRotY != 0) {
+        if (sp_CamRotY > 0) {
+            sp_CamRotY -= 2;
+            if (sp_CamRotY < 0) sp_CamRotY = 0;
         } else {
-            D_1F8000E6 += 2;
-            if (D_1F8000E6 > 0) D_1F8000E6 = 0;
+            sp_CamRotY += 2;
+            if (sp_CamRotY > 0) sp_CamRotY = 0;
         }
     }
     Camera_TrackPlayerX(o);
     Camera_TrackPlayerY(o);
     if ((u16)(*(u16 *)(*(u8 **)(o + 0x34) + 2) - sp_CameraX + 0x8C) < 0x118 || (*(u16 *)(o + 0x44) & 3)) {
-        if ((u16)(D_1F8000F2 - *(u16 *)&D_1F80016E + 0xB4) < 0x168 || (*(u16 *)(o + 0x44) & 0xC)) {
+        if ((u16)(sp_CamPosY - *(u16 *)&sp_CameraY + 0xB4) < 0x168 || (*(u16 *)(o + 0x44) & 0xC)) {
             o[3] = 1;
             if (D_8009BCCE == 3 || D_8009C10E == 0xFF) {
                 o[3] = 0;
@@ -1089,24 +1089,24 @@ void Camera_CheckNearTarget(u8 *o) {
     }
 }
 
-/* Variant of Camera_CheckNearTarget with a tighter range: also saves the camera position D_1F800168/16C into D_1F80018C/190 and uses Camera_ApproachX/Camera_ApproachY. */
+/* Variant of Camera_CheckNearTarget with a tighter range: also saves the camera position D_1F800168/16C into sp_CamTargetX/190 and uses Camera_ApproachX/Camera_ApproachY. */
 void Camera_CheckNearTargetTight(u8 *o) {
     *(u16 *)(o + 0x44) = 0;
-    if (D_1F8000E6 != 0) {
-        if (D_1F8000E6 > 0) {
-            D_1F8000E6 -= 2;
-            if (D_1F8000E6 < 0) D_1F8000E6 = 0;
+    if (sp_CamRotY != 0) {
+        if (sp_CamRotY > 0) {
+            sp_CamRotY -= 2;
+            if (sp_CamRotY < 0) sp_CamRotY = 0;
         } else {
-            D_1F8000E6 += 2;
-            if (D_1F8000E6 > 0) D_1F8000E6 = 0;
+            sp_CamRotY += 2;
+            if (sp_CamRotY > 0) sp_CamRotY = 0;
         }
     }
-    D_1F80018C = D_1F800168;
-    D_1F800190 = D_1F80016C;
+    sp_CamTargetX = D_1F800168;
+    sp_CamTargetY = D_1F80016C;
     Camera_ApproachX(o);
     Camera_ApproachY(o);
     if ((u16)(*(u16 *)(*(u8 **)(o + 0x34) + 2) - sp_CameraX + 0x40) < 0x80 || (*(u16 *)(o + 0x44) & 3)) {
-        if ((u16)(D_1F8000F2 - *(u16 *)&D_1F80016E + 0x5A) < 0xB4 || (*(u16 *)(o + 0x44) & 0xC)) {
+        if ((u16)(sp_CamPosY - *(u16 *)&sp_CameraY + 0x5A) < 0xB4 || (*(u16 *)(o + 0x44) & 0xC)) {
             o[3] = 1;
             if (D_8009BCCE == 3 || D_8009C10E == 0xFF) {
                 o[3] = 0;
@@ -1222,13 +1222,13 @@ void Area_ApplyTransition(Obj *obj)
             } else {
                 turnMoving = 0;
             }
-            if (D_1F8000E6 != 0) {
-                if (D_1F8000E6 > 0) {
-                    D_1F8000E6 -= 2;
-                    if (D_1F8000E6 < 0) D_1F8000E6 = 0;
+            if (sp_CamRotY != 0) {
+                if (sp_CamRotY > 0) {
+                    sp_CamRotY -= 2;
+                    if (sp_CamRotY < 0) sp_CamRotY = 0;
                 } else {
-                    D_1F8000E6 += 2;
-                    if (D_1F8000E6 > 0) D_1F8000E6 = 0;
+                    sp_CamRotY += 2;
+                    if (sp_CamRotY > 0) sp_CamRotY = 0;
                 }
                 offsetMoving = 1;
             } else {
@@ -1561,15 +1561,15 @@ void Camera_UpdateController(u8 *obj) {
             }
             break;
         case 3:
-            if (D_1F8001F4 == 0) {
+            if (sp_CurBufIdx == 0) {
                 D_1F8003CC = 1;
-                D_1F8001F8 = 0;
+                sp_FrameCount = 0;
                 sp_RandSeed = 0x45;
                 obj[5]++;
             }
             break;
         case 4:
-            if (D_1F8001F4 == 0) {
+            if (sp_CurBufIdx == 0) {
                 D_1F8003CC = 0;
                 obj[5]++;
             }

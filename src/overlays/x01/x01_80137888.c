@@ -33,7 +33,7 @@ void x01_UpdateFallingTurningPlatCarry(Obj *obj) {
         obj->rotY = 0;
         obj->rot = 0;
         obj->z.w = z * 65536;
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->anim = animation;
         Anim_ReloadCountdown(obj);
         obj->timer = (Rand() & 0xFF) + 1;
@@ -194,7 +194,7 @@ void x01_InitSpriteAdvanceStateAnim(u8 *obj) {
         *(s32 *)(obj + 0x88) = 0;
         *(s32 *)(obj + 0x8C) = 0;
         obj[0xD] = 128;
-        *(s32 *)(obj + 0x3C) = D_1F8002D4[0];
+        *(s32 *)(obj + 0x3C) = sp_StageSpriteModels[0];
         *(void **)(obj + 0x24) = D_8013DA88[7];
         Anim_ReloadCountdown((Obj *)obj);
         goto advance;
@@ -232,7 +232,7 @@ void x01_UpdatePlatAnimVariant(Obj *obj) {
             obj->rotY = 0;
             obj->rot = 0;
             obj->renderFlags = 128;
-            obj->model = D_1F8002D4[0];
+            obj->model = sp_StageSpriteModels[0];
             obj->anim = D_8013DA88[7];
             Anim_ReloadCountdown(obj);
             goto advance;

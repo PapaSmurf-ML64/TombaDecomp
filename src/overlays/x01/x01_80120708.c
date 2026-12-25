@@ -33,7 +33,7 @@ void x01_SpawnLinkedEffectSub5(Obj *obj) {
         common_MoveVelX2AndFinish(obj);
         Anim_Tick(obj);
         if (obj->hitFlag || Coll_RecordFirstGroundSpan(obj, obj->xRef->h.i, (s16)(obj->y.h.i + 48)) ||
-            (sp_PadPressed & D_1F8003C8) || (sp_PadPressed & D_1F8003C6) || Coll_ProbeGroundThreePoints(obj, 4, 0)) {
+            (sp_PadPressed & sp_BtnCancel) || (sp_PadPressed & sp_BtnJump) || Coll_ProbeGroundThreePoints(obj, 4, 0)) {
 #ifdef VERSION_JP
             if (g_PadHeld[0] & 0x4000) {
 #else
@@ -209,7 +209,7 @@ void x01_ResetActionInactiveLaunchOn(Obj *obj) {
             obj->substate2 = 0;
         }
     }
-    if (sp_PadPressed & D_1F8003C6) {
+    if (sp_PadPressed & sp_BtnJump) {
 #ifndef VERSION_JP
         D_8009C618 = 0;
 #endif
@@ -220,7 +220,7 @@ void x01_ResetActionInactiveLaunchOn(Obj *obj) {
         obj->state = 1;
         /* Keep the position store before the held-button test. */
         *(volatile s16 *)&obj->y.h.i = obj->y.h.i - 8;
-        if ((D_8009BCEC & 0x40) && (g_PadHeld[0] & D_1F8003C4)) {
+        if ((D_8009BCEC & 0x40) && (g_PadHeld[0] & sp_BtnConfirm)) {
             obj->unkA7 = 1;
         }
         obj->substate = 2;
@@ -282,7 +282,7 @@ void x01_StartEffectUpdateMoveAccept(Obj *obj) {
 #endif
             Sound_PlayGetChannel(62);
         }
-        if (sp_PadPressed & D_1F8003C6) {
+        if (sp_PadPressed & sp_BtnJump) {
 #ifndef VERSION_JP
             D_8009C618 = 0;
 #endif
@@ -292,7 +292,7 @@ void x01_StartEffectUpdateMoveAccept(Obj *obj) {
             obj->state = 1;
             /* Keep the position store before the held-button test. */
             *(volatile s16 *)&obj->y.h.i = obj->y.h.i - 8;
-            if ((D_8009BCEC & 0x40) && (g_PadHeld[0] & D_1F8003C4)) {
+            if ((D_8009BCEC & 0x40) && (g_PadHeld[0] & sp_BtnConfirm)) {
                 obj->unkA7 = 1;
             }
             obj->substate = 2;
@@ -339,7 +339,7 @@ void x01_MoveEnterAction22On(Obj *obj) {
             obj->y.h.i--;
         }
         Anim_Tick(obj);
-        if (!(D_1F8001F8 & 15)) {
+        if (!(sp_FrameCount & 15)) {
             Sound_Play(29, 0);
         }
         left = obj->xRef->h.i - 8;
@@ -417,7 +417,7 @@ void x01_Descend32TicksCheckGround(Obj *obj) {
             obj->substate = 0;
             obj->substate2 = 0;
         }
-        if (!(D_1F8001F8 & 15)) {
+        if (!(sp_FrameCount & 15)) {
             Sound_Play(29, 0);
         }
         break;
@@ -440,7 +440,7 @@ void x01_PlaceAtRotatedOffset(Obj *obj) {
 void x01_OnBtnPressResetMove(Obj *obj) {
     Obj *child, *first;
 
-    if (sp_PadPressed & D_1F8003C6) {
+    if (sp_PadPressed & sp_BtnJump) {
 #ifndef VERSION_JP
         D_8009C618 = 0;
 #endif
@@ -478,7 +478,7 @@ void x01_OnBtnPressResetMove(Obj *obj) {
             /* Store the offset before testing held input. */
             *(volatile s16 *)&position->h.i = dest;
         }
-        if ((D_8009BCEC & 0x40) && (g_PadHeld[0] & D_1F8003C4)) {
+        if ((D_8009BCEC & 0x40) && (g_PadHeld[0] & sp_BtnConfirm)) {
             obj->unkA7 = 1;
         }
         obj->substate = 2;

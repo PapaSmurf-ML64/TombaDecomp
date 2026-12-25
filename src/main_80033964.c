@@ -56,7 +56,7 @@ void DialogueObj_Update(Obj *obj) {
                 obj->anim = D_8013829C;
                 obj->tpage = 8;
             }
-            model = D_1F8002D4[0];
+            model = sp_StageSpriteModels[0];
             obj->active = 2;
             obj->unkE = 0;
             obj->model = model;
@@ -147,7 +147,7 @@ void DialogueObj_Update(Obj *obj) {
                 D_800A539C = 1;
                 D_800A539D = 0;
                 D_800A539E = 0;
-                D_1F8001C6 = 0;
+                sp_FadeLevel = 0;
                 D_800A5458 = 0;
                 obj->substate = 0;
                 if (obj->subtype == 17) {

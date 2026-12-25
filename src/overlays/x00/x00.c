@@ -153,18 +153,18 @@ void x00_TriggerAreaZeroEventPan(X00Pan *pan) {
         } else {
             D_8009BCCE = 3;
             D_8009BC98[0] = 0;
-            D_1F8001C6 = 2;
+            sp_FadeLevel = 2;
             Sound_StopAll();
             pan->phase++;
-            D_1F8001CC = 1;
+            sp_MainState = 1;
             D_1F8001CD = 2;
             Thread_Open(1, Movie_Thread);
         }
         break;
     case 5:
-        if (!D_1F8001CC) {
+        if (!sp_MainState) {
             pan->high = 1326;
-            D_1F8001C6 = 0;
+            sp_FadeLevel = 0;
             /* Scalar stores keep both resets ahead of the phase flags. */
             *(s32 *)pan->position = 1326 << 16;
             *(s32 *)((u8 *)pan + 0x14) = 0;
@@ -239,23 +239,23 @@ void x00_AreaUpdate(X00Pan *obj) {
 #ifdef VERSION_JP
             if (D_8009C173 && D_800A543A == 2 && (u32)((u16)sp_CameraX - 1012) < 48) {
                 Player_ApproachAxisBy3(1036);
-                if (D_1F800172 >= 46) {
+                if (sp_CameraZ >= 46) {
                     if (Event_TryStart((u8 *)obj, 2, 2)) {
                         obj->unk5 = 8;
                     }
                     break;
                 }
             }
-            if (sp_CameraX >= 1186 && D_1F80016E >= -60) {
+            if (sp_CameraX >= 1186 && sp_CameraY >= -60) {
                 if (Event_TryStart((u8 *)obj, 2, 0)) {
                     obj->unk5 = 8;
                     obj->phase = 0;
                 }
-            } else if (obj->callback != 1 && sp_CameraX >= 1261 && D_1F80016E < -149) {
+            } else if (obj->callback != 1 && sp_CameraX >= 1261 && sp_CameraY < -149) {
 #else
             if (D_8009C173 && D_800A543A == 2 && (u32)((u16)sp_CameraX - 1024) < 24) {
                 Player_ApproachAxisBy3(1036);
-                if (D_1F800172 >= 46) {
+                if (sp_CameraZ >= 46) {
                     if (Event_TryStart((u8 *)obj, 2, 2)) {
                         g_Player.scale = 1;
                         obj->unk5 = 8;
@@ -263,13 +263,13 @@ void x00_AreaUpdate(X00Pan *obj) {
                     break;
                 }
             }
-            if (sp_CameraX >= 1186 && D_1F80016E >= -60) {
+            if (sp_CameraX >= 1186 && sp_CameraY >= -60) {
                 if (Event_TryStart((u8 *)obj, 2, 0)) {
                     g_Player.scale = 1;
                     obj->unk5 = 8;
                     obj->phase = 0;
                 }
-            } else if (obj->callback != 1 && sp_CameraX >= 1261 && D_1F80016E < -149) {
+            } else if (obj->callback != 1 && sp_CameraX >= 1261 && sp_CameraY < -149) {
 #endif
                 g_Area = 1;
                 Stage_MarkCurrentAreaFlag();
@@ -295,12 +295,12 @@ void x00_AreaUpdate(X00Pan *obj) {
             obj->phase = 0;
             g_Area = 0;
             Stage_MarkCurrentAreaFlag();
-        } else if (sp_CameraX >= 2630 && D_1F80016E >= -290) {
+        } else if (sp_CameraX >= 2630 && sp_CameraY >= -290) {
             if (Event_TryStart((u8 *)obj, 2, 0)) obj->unk5 = 8;
-        } else if (sp_CameraX >= 2525 && D_1F80016E < -399) {
+        } else if (sp_CameraX >= 2525 && sp_CameraY < -399) {
             g_Area = 2;
             obj->unk5++;
-        } else if (D_8009C355 == 1 && sp_CameraX >= 2360 && D_1F80016E >= -100) {
+        } else if (D_8009C355 == 1 && sp_CameraX >= 2360 && sp_CameraY >= -100) {
             if (Event_TryStart((u8 *)obj, 2, 1)) {
 #ifndef VERSION_JP
                 g_Player.scale = 1;
@@ -311,7 +311,7 @@ void x00_AreaUpdate(X00Pan *obj) {
         break;
     case 6:
         Camera_UpdateAndClamp((u8 *)obj);
-        if (D_1F80016E < -749) {
+        if (sp_CameraY < -749) {
             D_8009BCEA = 2;
             obj->unk5++;
         } else if (sp_CameraX < 2524) {
@@ -322,12 +322,12 @@ void x00_AreaUpdate(X00Pan *obj) {
         break;
     case 7:
         Camera_UpdateAndClamp((u8 *)obj);
-        if (D_1F80016E < -1369 && D_1F800172 == 450 && sp_CameraX < 2188) {
+        if (sp_CameraY < -1369 && sp_CameraZ == 450 && sp_CameraX < 2188) {
             if (Event_TryStart((u8 *)obj, 2, 1)) {
                 obj->unk5 = 8;
                 obj->phase = 0;
             }
-        } else if (D_1F80016E >= -749) {
+        } else if (sp_CameraY >= -749) {
             D_8009BCEA = 0;
             obj->unk5--;
         }
@@ -341,7 +341,7 @@ void x00_AreaUpdate(X00Pan *obj) {
         if (sp_CameraX < 120) {
             if (Event_TryStart((u8 *)obj, 2, 0)) obj->unk5 = 8;
         } else if ((u16)(sp_CameraX - 240) < 60) {
-            if (D_1F80016E >= -64 && !g_EventFlags[4]) {
+            if (sp_CameraY >= -64 && !g_EventFlags[4]) {
                 D_8009BCA7 = 1;
                 Seq_PrepareStage(1);
                 D_8009BCDD = 3;
@@ -354,13 +354,13 @@ void x00_AreaUpdate(X00Pan *obj) {
         break;
     case 10:
         D_80137760[obj->callback](obj);
-        if (sp_CameraX < 41 && D_1F80016E >= -294) {
+        if (sp_CameraX < 41 && sp_CameraY >= -294) {
             if (Event_TryStart((u8 *)obj, 2, 0)) {
                 obj->unk5 = 8;
                 obj->phase = 0;
             }
         } else if (D_8009C4A7) {
-            if (sp_CameraX >= 884 && D_1F80016E >= -359) {
+            if (sp_CameraX >= 884 && sp_CameraY >= -359) {
                 if (Event_TryStart((u8 *)obj, 2, 1)) obj->unk5 = 8;
             }
 #ifdef VERSION_JP
@@ -374,17 +374,17 @@ void x00_AreaUpdate(X00Pan *obj) {
     case 11:
         if (D_8009BCDD == 1) {
             g_EventFlags[4] = 255;
-            D_1F8001C6 = 2;
+            sp_FadeLevel = 2;
             Sound_StopAll();
             obj->unk5++;
-            D_1F8001CC = 1;
+            sp_MainState = 1;
             D_1F8001CD = 4;
             Thread_Open(1, Movie_Thread);
         }
         break;
     case 12:
-        if (!D_1F8001CC) {
-            D_1F8001C6 = 0;
+        if (!sp_MainState) {
+            sp_FadeLevel = 0;
             D_8009BCDD = 4;
             Seq_StartStageDefault();
             obj->unk5++;
@@ -410,9 +410,9 @@ void x00_ChooseAreaThreePathPos(Obj *obj) {
             Camera_TrackAndClampPlayer((u8 *)obj);
             break;
         case 1:
-            if (D_1F80016E < -219 && sp_CameraX >= 299) {
+            if (sp_CameraY < -219 && sp_CameraX >= 299) {
                 Event_TryStart((u8 *)obj, 2, 1);
-            } else if (sp_CameraX >= 343 && D_1F80016E >= -56) {
+            } else if (sp_CameraX >= 343 && sp_CameraY >= -56) {
                 Event_TryStart((u8 *)obj, 2, 0);
             }
             Camera_TrackAndClampPlayer((u8 *)obj);
@@ -448,20 +448,20 @@ void x00_AppendModelColumns(X00PartList *list, X00PartFile *file) {
     switch (g_Area) {
     case 0:
         if (D_8009C10A) {
-            start = (D_1F800176 + 140) / 80;
+            start = (sp_ViewLeft + 140) / 80;
             end = start + 8;
         } else if (!D_800A38DC) {
 #ifdef VERSION_JP
-            start = (D_1F800176 + 140) / 80;
+            start = (sp_ViewLeft + 140) / 80;
 #else
-            start = (D_1F800176 + 100) / 80;
+            start = (sp_ViewLeft + 100) / 80;
 #endif
             end = start + 8;
         } else {
 #ifdef VERSION_JP
-            start = (D_1F800176 + Math_CameraAngleBias() + 140) / 80;
+            start = (sp_ViewLeft + Math_CameraAngleBias() + 140) / 80;
 #else
-            start = (D_1F800176 + Math_CameraAngleBias() + 100) / 80;
+            start = (sp_ViewLeft + Math_CameraAngleBias() + 100) / 80;
 #endif
             end = start + 8;
         }
@@ -474,22 +474,22 @@ void x00_AppendModelColumns(X00PartList *list, X00PartFile *file) {
         break;
     case 1:
         if (D_8009C10A) {
-            start = (D_1F800176 + 60) / 80;
+            start = (sp_ViewLeft + 60) / 80;
             end = start + 9;
         } else if (!D_800A38DC) {
 #ifdef VERSION_JP
-            start = (D_1F800176 + 140) / 80;
+            start = (sp_ViewLeft + 140) / 80;
             end = start + 8;
 #else
-            start = (D_1F800176 + 60) / 80;
+            start = (sp_ViewLeft + 60) / 80;
             end = start + 9;
 #endif
         } else {
 #ifdef VERSION_JP
-            start = (D_1F800176 + Math_CameraAngleBias() + 140) / 80;
+            start = (sp_ViewLeft + Math_CameraAngleBias() + 140) / 80;
             end = start + 8;
 #else
-            start = (D_1F800176 + Math_CameraAngleBias() + 60) / 80;
+            start = (sp_ViewLeft + Math_CameraAngleBias() + 60) / 80;
             end = start + 9;
 #endif
         }
@@ -502,10 +502,10 @@ void x00_AppendModelColumns(X00PartList *list, X00PartFile *file) {
         break;
     case 2:
         if (!D_800A38DC) {
-            start = (D_1F800176 + 140) / 80;
+            start = (sp_ViewLeft + 140) / 80;
             end = start + 8;
         } else {
-            start = (D_1F800176 + Math_CameraAngleBias() + 140) / 80;
+            start = (sp_ViewLeft + Math_CameraAngleBias() + 140) / 80;
             end = start + 8;
         }
         if (start <= 0) start = 1;
@@ -515,9 +515,9 @@ void x00_AppendModelColumns(X00PartList *list, X00PartFile *file) {
             list->count++;
         }
 #ifdef VERSION_JP
-        start = ((s16)D_1F800186 + 1400) / 80;
+        start = ((s16)sp_ViewBottom + 1400) / 80;
 #else
-        start = ((s16)D_1F800186 + 1360) / 80;
+        start = ((s16)sp_ViewBottom + 1360) / 80;
 #endif
         if (start < 0) start = 0;
         start += 42;
@@ -551,10 +551,10 @@ void x00_AppendModelColumns(X00PartList *list, X00PartFile *file) {
                 list->count++;
             }
         } else if (!D_800A38DC) {
-            start = D_1F800176 / 80;
+            start = sp_ViewLeft / 80;
             end = start + 8;
         } else {
-            start = (D_1F800176 + Math_CameraAngleBias()) / 80;
+            start = (sp_ViewLeft + Math_CameraAngleBias()) / 80;
             end = start + 8;
         }
         if (start < 0) start = 0;
@@ -777,7 +777,7 @@ void x00_LoadFourSpriteVtxDispatch(Obj *obj) {
         obj->clut = GetClut(192, 496 + obj->subtype);
         obj->drawMode = 17;
         obj->anim = D_8013A584[obj->subtype];
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         VERTICES(obj)[0].x = D_80137988[obj->subtype][0].unk0;
         VERTICES(obj)[0].y = D_80137988[obj->subtype][0].unk2;
         VERTICES(obj)[0].z = 0;
@@ -1044,14 +1044,14 @@ void x00_InStageZeroSwitchFirst(Obj *obj) {
     u32 type;
 
     if (g_Stage) return;
-    cursor = D_1F800260;
-    D_1F80019C = D_1F800250;
-    if (!D_1F80019C) return;
+    cursor = sp_VisList;
+    sp_ScanIdx = sp_VisListCount;
+    if (!sp_ScanIdx) return;
     state = 2;
 scan:
     other = *cursor++;
     type = *(u32 *)other;
-    count = --D_1F80019C;
+    count = --sp_ScanIdx;
     if ((type & 0xFFFF0000) == 0x1020000) {
         if (!(other->active & 1) || other->state != 1) return;
         test = other->x.h.i;
@@ -1094,7 +1094,7 @@ void x00_InitCounterSpriteAdjust(Obj *obj) {
 #endif
         obj->clut = GetClut(224, 480);
         obj->renderFlags = 128;
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->anim = D_8013A450[obj->subtype];
         Anim_ReloadCountdown(obj);
         obj->timer = 56;
@@ -1186,7 +1186,7 @@ void x00_InitSpritePlaySfxUpdate(Obj *obj) {
         obj->subtype = 0;
         obj->depth = -8;
         obj->dirFlags = 0;
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->anim = D_8013A538;
         Anim_ReloadCountdown(obj);
         Sound_PlayGetChannel(0x30);
@@ -1223,7 +1223,7 @@ void x00_SetSpritePalAnimUpdate(Obj *obj) {
         subtype = obj->subtype;
         obj->drawMode = 0;
         obj->dirFlags = 0;
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->anim = D_8013A53C[subtype];
         Anim_ReloadCountdown(obj);
         break;
@@ -1255,7 +1255,7 @@ void x00_InitSpriteAdvanceAnimRelease(Obj *obj) {
         obj->subtype = 0;
         obj->depth = -13;
         obj->dirFlags = 0;
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->anim = D_8013AB58;
         Anim_ReloadCountdown(obj);
         break;

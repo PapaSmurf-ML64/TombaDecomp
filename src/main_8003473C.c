@@ -682,7 +682,7 @@ void Thrown_Swing(u8 *raw) {
                 if (D_800A5436 == 4 || D_800A5436 == 7) {
                     obj->child->active = D_8009B698[6];
                 }
-                if (!(g_PadHeld[0] & D_1F8003C8) || D_800A539C != 1 || D_800A543C ||
+                if (!(g_PadHeld[0] & sp_BtnCancel) || D_800A539C != 1 || D_800A543C ||
                     D_800A5444 >= 2 || D_8009BCA7) {
                     u8 *end;
 #ifdef VERSION_JP
@@ -712,7 +712,7 @@ void Thrown_Swing(u8 *raw) {
                 if (D_800A5436 == 4 || D_800A5436 == 7) {
                     obj->child->active = D_8009B698[6];
                 }
-                if (!(g_PadHeld[0] & D_1F8003C8) || D_800A539C != 1 || D_800A543C ||
+                if (!(g_PadHeld[0] & sp_BtnCancel) || D_800A539C != 1 || D_800A543C ||
                     D_800A5444 >= 2 || D_8009BCA7) {
 #ifndef VERSION_JP
                     u8 *end = D_8009B6A0;
@@ -748,7 +748,7 @@ void Thrown_Swing(u8 *raw) {
         Player_SelectAnimSeqB(obj);
         player = (Obj *)((u8 *)direction - 0x2E);
         Anim_Step(player, 0);
-        if (!(D_1F8001F8 & 15)) {
+        if (!(sp_FrameCount & 15)) {
 #ifndef VERSION_JP
             Pad_StartVibration(0, 0, 192, 2);
 #endif
@@ -782,7 +782,7 @@ void Thrown_Swing(u8 *raw) {
         Math_ProjectPolarOffset(&D_8009C968, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
         obj->xRef->h.i = obj->velX2 + work.offset.x;
         obj->y.h.i = obj->velY2 + work.offset.y;
-        if (!(g_PadHeld[0] & D_1F8003C8) || D_800A539C != 1 || D_800A543C || D_8009BCA7) {
+        if (!(g_PadHeld[0] & sp_BtnCancel) || D_800A539C != 1 || D_800A543C || D_8009BCA7) {
             D_800A5435 = 1;
             D_8009B698[0] = 2;
             THROW_TIME = 0;
@@ -804,7 +804,7 @@ void Thrown_Swing(u8 *raw) {
         Player_SelectAnimSeqB(obj);
         player = (Obj *)((u8 *)direction - 0x2E);
         Anim_Step(player, 0);
-        if (!(D_1F8001F8 & 15)) {
+        if (!(sp_FrameCount & 15)) {
 #ifndef VERSION_JP
             Pad_StartVibration(0, 0, 255, 2);
 #endif
@@ -841,7 +841,7 @@ void Thrown_Swing(u8 *raw) {
         Math_ProjectPolarOffset(&D_8009C968, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
         obj->xRef->h.i = obj->velX2 + work.offset.x;
         obj->y.h.i = obj->velY2 + work.offset.y;
-        if (!(g_PadHeld[0] & D_1F8003C8) || D_800A539C != 1 || D_800A543C || D_8009BCA7) {
+        if (!(g_PadHeld[0] & sp_BtnCancel) || D_800A539C != 1 || D_800A543C || D_8009BCA7) {
             D_8009B698[0] = 1;
             THROW_TIME = 0;
             D_800A5435 = 1;
@@ -990,19 +990,19 @@ s16 Obj_PickNearestInAngle(u8 *arg) {
     s16 y;
     s16 hits;
 
-    queue = (Obj **)D_1F800260;
-    D_1F80019E = D_1F800250;
+    queue = (Obj **)sp_VisList;
+    sp_ScanCount = sp_VisListCount;
     for (i = 0; i < 64; i++) {
         work.list[i] = NULL;
     }
 
     count = 0;
-    while (D_1F80019E != 0) {
+    while (sp_ScanCount != 0) {
         /* Assigned at the head of the loop so GCC hoists both bounds together. */
         s32 limitX = 0x80;
         s32 limitY = 0x90;
         cand = *queue++;
-        D_1F80019E--;
+        sp_ScanCount--;
         if (cand->active & 1) {
             if (D_8007D638[cand->type] != 0) {
                 hits = 0;
@@ -1708,10 +1708,10 @@ void Thrown_Update(u8 *raw) {
             obj->brightness = 0;
         }
 #ifdef VERSION_JP
-        if (!(g_PadHeld[0] & D_1F8003C8) || D_800A539C != 1 || D_800A543C ||
+        if (!(g_PadHeld[0] & sp_BtnCancel) || D_800A539C != 1 || D_800A543C ||
             D_800A5444 >= 2 || D_800A545E || D_8009BCA7 || (u32)type >= 4) {
 #else
-        if (!(g_PadHeld[0] & D_1F8003C8) || D_800A539C != 1 || D_800A543C ||
+        if (!(g_PadHeld[0] & sp_BtnCancel) || D_800A539C != 1 || D_800A543C ||
             D_800A5444 >= 2 || D_800A545E || D_8009BCA7 || (u32)type >= 4 ||
             (u32)(D_8009BCF8 - 1) < 2 || D_800A545F) {
 #endif
@@ -1741,7 +1741,7 @@ void Thrown_Update(u8 *raw) {
         Player_SelectAnimSeqB(obj);
         player = (Obj *)((u8 *)direction - 0x2E);
         Anim_Step(player, 0);
-        if (!(D_1F8001F8 & 15)) {
+        if (!(sp_FrameCount & 15)) {
 #ifndef VERSION_JP
             Pad_StartVibration(0, 0, 192, 2);
 #endif
@@ -1775,7 +1775,7 @@ void Thrown_Update(u8 *raw) {
         Math_ProjectPolarOffset(&D_8009C968, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
         obj->xRef->h.i = obj->velX2 + work.offset.x;
         obj->y.h.i = obj->velY2 + work.offset.y;
-        if (!(g_PadHeld[0] & D_1F8003C8) || D_800A539C != 1 || D_800A543C || D_8009BCA7) {
+        if (!(g_PadHeld[0] & sp_BtnCancel) || D_800A539C != 1 || D_800A543C || D_8009BCA7) {
             D_800A545E = 0;
             D_8009B698[0] = 2;
             THROW_TIME = 0;
@@ -1805,7 +1805,7 @@ void Thrown_Update(u8 *raw) {
         Player_SelectAnimSeqB(obj);
         player = (Obj *)((u8 *)direction - 0x2E);
         Anim_Step(player, 0);
-        if (!(D_1F8001F8 & 15)) {
+        if (!(sp_FrameCount & 15)) {
 #ifndef VERSION_JP
             Pad_StartVibration(0, 0, 255, 2);
 #endif
@@ -1842,7 +1842,7 @@ void Thrown_Update(u8 *raw) {
         Math_ProjectPolarOffset(&D_8009C968, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
         obj->xRef->h.i = obj->velX2 + work.offset.x;
         obj->y.h.i = obj->velY2 + work.offset.y;
-        if (!(g_PadHeld[0] & D_1F8003C8) || D_800A539C != 1 || D_800A543C || D_8009BCA7) {
+        if (!(g_PadHeld[0] & sp_BtnCancel) || D_800A539C != 1 || D_800A543C || D_8009BCA7) {
             D_800A545E = 0;
             D_8009B698[0] = 1;
             THROW_TIME = 0;
@@ -2414,7 +2414,7 @@ void Thrown_SwingCharge(u8 *raw) {
         trail[12] = 0;
         D_800A5435 = 0;
         obj->unkA5 = 0;
-        if (!(g_PadHeld[0] & D_1F8003C8) || D_800A539C != 1 || D_800A543C ||
+        if (!(g_PadHeld[0] & sp_BtnCancel) || D_800A539C != 1 || D_800A543C ||
             D_800A5444 >= 2 || D_8009BCA7) {
 #ifdef VERSION_JP
             common_SelectMoveAnim((u8 *)&g_Player);
@@ -2440,7 +2440,7 @@ void Thrown_SwingCharge(u8 *raw) {
         Player_SelectAnimSeqB(obj);
         player = (Obj *)((u8 *)direction - 0x2E);
         Anim_Step(player, 0);
-        if (!(D_1F8001F8 & 15)) {
+        if (!(sp_FrameCount & 15)) {
 #ifndef VERSION_JP
             Pad_StartVibration(0, 0, 192, 2);
 #endif
@@ -2481,7 +2481,7 @@ void Thrown_SwingCharge(u8 *raw) {
         Math_ProjectPolarOffset(&D_8009C968, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
         obj->xRef->h.i = obj->velX2 + work.offset.x;
         obj->y.h.i = obj->velY2 + work.offset.y;
-        if (!(g_PadHeld[0] & D_1F8003C8) || D_800A539C != 1 || D_800A543C || D_8009BCA7) {
+        if (!(g_PadHeld[0] & sp_BtnCancel) || D_800A539C != 1 || D_800A543C || D_8009BCA7) {
             D_800A5435 = 1;
             D_8009B698[0] = 2;
             THROW_TIME = 0;
@@ -2503,7 +2503,7 @@ void Thrown_SwingCharge(u8 *raw) {
         Player_SelectAnimSeqB(obj);
         player = (Obj *)((u8 *)direction - 0x2E);
         Anim_Step(player, 0);
-        if (!(D_1F8001F8 & 15)) {
+        if (!(sp_FrameCount & 15)) {
 #ifndef VERSION_JP
             Pad_StartVibration(0, 0, 255, 2);
 #endif
@@ -2547,7 +2547,7 @@ void Thrown_SwingCharge(u8 *raw) {
         Math_ProjectPolarOffset(&D_8009C968, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
         obj->xRef->h.i = obj->velX2 + work.offset.x;
         obj->y.h.i = obj->velY2 + work.offset.y;
-        if (!(g_PadHeld[0] & D_1F8003C8) || D_800A539C != 1 || D_800A543C || D_8009BCA7) {
+        if (!(g_PadHeld[0] & sp_BtnCancel) || D_800A539C != 1 || D_800A543C || D_8009BCA7) {
             D_8009B698[0] = 1;
             THROW_TIME = 0;
             D_800A5435 = 1;
@@ -3013,7 +3013,7 @@ extern u8 *D_1F800348;
 /* Probably loads a character portrait: for obj->unk2 == 0 (big, archive
    D_1F800348) or 1..3 (small, D_1F800350) unpack entry *obj->unk24 to
    0x801FB000 and clear its VRAM area, then upload the CLUT and remember
-   the entry in D_8009B698 slot D_1F8001F4. */
+   the entry in D_8009B698 slot sp_CurBufIdx. */
 void Portrait_Load(u8 *o) {
     TileRect r;
     switch (o[2]) {
@@ -3022,7 +3022,7 @@ void Portrait_Load(u8 *o) {
         r.y = 2;
         r.w = 0x10;
         r.h = 0x50;
-        r.x = D_1F8001F4 << 4;
+        r.x = sp_CurBufIdx << 4;
         ClearImage(&r, 0, 0, 0);
         break;
     case 1:
@@ -3032,12 +3032,12 @@ void Portrait_Load(u8 *o) {
         r.y = 2;
         r.w = 0xE;
         r.h = 0x3A;
-        r.x = D_1F8001F4 << 4;
+        r.x = sp_CurBufIdx << 4;
         ClearImage(&r, 0, 0, 0);
         break;
     }
-    Gfx_LoadTim(TEXLOAD_BUF, (s16)((D_1F8001F4 << 4) + 1), 4, 0x80, 0x1E0);
-    ((u16 *)D_8009B698)[D_1F8001F4 + 0x14] = **(u16 **)(o + 0x24);
+    Gfx_LoadTim(TEXLOAD_BUF, (s16)((sp_CurBufIdx << 4) + 1), 4, 0x80, 0x1E0);
+    ((u16 *)D_8009B698)[sp_CurBufIdx + 0x14] = **(u16 **)(o + 0x24);
 }
 
 /* Project the origin, unpack its screen coordinates, and return the projection result. */

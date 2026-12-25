@@ -45,21 +45,21 @@ void x10_AreaExits(Obj *obj) {
         case 0:
         case 4:
             if (player->unkA2 == 2) {
-                s16 *z = &D_1F800172;
+                s16 *z = &sp_CameraZ;
                 if (*z >= 90 && (u32)((u16)sp_CameraX - 1390) < 96) {
                     Player_ApproachAxisBy3(1438);
                     if (*z >= 136) {
                         Event_TryStart((u8 *)obj, 1, 0);
                     }
                 }
-            } else if (D_8009C3E0 >= 2 && sp_CameraX >= 3211 && D_1F80016E >= -96) {
+            } else if (D_8009C3E0 >= 2 && sp_CameraX >= 3211 && sp_CameraY >= -96) {
                 Event_TryStart((u8 *)obj, 1, 1);
             }
             break;
         case 1:
         case 5:
             if (D_800A543A == 2) {
-                if (D_1F800172 < -70) {
+                if (sp_CameraZ < -70) {
 #ifdef VERSION_JP
                     if (sp_CameraX < 500) {
                         Event_TryStart((u8 *)obj, 1, 0);
@@ -75,7 +75,7 @@ void x10_AreaExits(Obj *obj) {
 #endif
                 }
             } else if (D_8009C62B & 0x40) {
-                if (sp_CameraX >= 1159 && D_1F80016E >= -369) {
+                if (sp_CameraX >= 1159 && sp_CameraY >= -369) {
                     Event_TryStart((u8 *)obj, 1, 2);
                 }
             } else if (sp_CameraX > 1100) {
@@ -84,7 +84,7 @@ void x10_AreaExits(Obj *obj) {
             break;
         case 2:
         case 6:
-            if (sp_CameraX <= 128 && D_1F80016E >= -64 && Event_TryStart((u8 *)obj, 1, 0)) {
+            if (sp_CameraX <= 128 && sp_CameraY >= -64 && Event_TryStart((u8 *)obj, 1, 0)) {
                 D_8009BCA6 = 1;
             }
             break;
@@ -92,27 +92,27 @@ void x10_AreaExits(Obj *obj) {
         case 7:
             if ((u32)((u16)sp_CameraX - 1343) < 64) {
                 if (D_8009C62B & 0x40) {
-                    if ((u16)(D_1F80016E + 914) < 30) {
+                    if ((u16)(sp_CameraY + 914) < 30) {
                         Event_TryStart((u8 *)obj, 1, 1);
                         break;
                     }
-                } else if ((u16)(D_1F80016E + 1076) < 30) {
+                } else if ((u16)(sp_CameraY + 1076) < 30) {
                     Event_TryStart((u8 *)obj, 1, 1);
                     break;
                 }
             }
-            if (sp_CameraX < 20 && D_1F80016E >= -1039) {
+            if (sp_CameraX < 20 && sp_CameraY >= -1039) {
                 Event_TryStart((u8 *)obj, 1, 0);
             } else if (sp_CameraX >= 1986) {
-                if ((u16)(D_1F80016E + 1018) < 100) {
+                if ((u16)(sp_CameraY + 1018) < 100) {
                     Event_TryStart((u8 *)obj, 1, 2);
-                } else if (sp_CameraX >= 1991 && (u16)(D_1F80016E + 232) < 80) {
+                } else if (sp_CameraX >= 1991 && (u16)(sp_CameraY + 232) < 80) {
                     Event_TryStart((u8 *)obj, 1, 3);
                 }
             }
             break;
         case 8:
-            if (sp_CameraX < 58 && D_1F80016E >= -59) {
+            if (sp_CameraX < 58 && sp_CameraY >= -59) {
                 if (D_8009C62B & 0x40) {
                     Event_TryStart((u8 *)obj, 1, 1);
                 } else {

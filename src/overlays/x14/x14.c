@@ -71,8 +71,8 @@ void x14_UpdateMovePlayerStateCheck(u8 *obj) {
         Camera_UpdateVerticalLook(obj, 1);
     }
     Stage_DispatchCameraHook(obj);
-    if (D_1F8000F2 > *(s16 *)(obj + 0x32)) {
-        D_1F8000F0 = *(s16 *)(obj + 0x32) << 16;
+    if (sp_CamPosY > *(s16 *)(obj + 0x32)) {
+        sp_CamPosY32 = *(s16 *)(obj + 0x32) << 16;
     }
     Player_ClampToRefObj(obj);
 }
@@ -138,19 +138,19 @@ void x14_AreaUpdate(Obj *obj) {
         /* Fall through. */
     case 7:
         if (D_8009BCDD == 1) {
-            D_1F8001C6 = 2;
+            sp_FadeLevel = 2;
             Sound_StopAll();
-            D_1F8001CC = 1;
+            sp_MainState = 1;
             D_1F8001CD = D_801249C8[g_Area];
             Thread_Open(1, Movie_Thread);
             obj->substate++;
         }
         break;
     case 8:
-        if (!D_1F8001CC) obj->substate++;
+        if (!sp_MainState) obj->substate++;
         break;
     case 9:
-        D_1F8001C6 = 0;
+        sp_FadeLevel = 0;
         if (g_Area == 7) {
 #ifndef VERSION_JP
             D_1F8003CE = 1;
@@ -196,7 +196,7 @@ update:
         /* Preserve the X save and the step and timer stores in that order. */
         ((volatile s16 *)obj->pad48)[5] = ((Fix32 *)obj->originY)->h.i;
         step = *(volatile u8 *)&obj->substate;
-        y = ((Fix32 *)&D_1F8000F0)->h.i;
+        y = ((Fix32 *)&sp_CamPosY32)->h.i;
         *(volatile u8 *)&obj->substate = step + 1;
         *(volatile s16 *)obj->pad48 = 120;
         ((s16 *)obj->pad48)[6] = y;
@@ -229,7 +229,7 @@ shake:
         ((Fix32 *)obj->originY)->h.i = base + noise;
         noise = Rand() & 3;
         base = ((s16 *)obj->pad48)[6] - 2;
-        D_1F8000F2 = base + noise;
+        sp_CamPosY = base + noise;
         break;
     }
 }
@@ -350,7 +350,7 @@ void x14_CycleAreaPalsSelectFirst(X14ModelList *out, u8 *file) {
             }
         }
     } else if (g_Area == 3) {
-        if (!(D_1F8001F8 & 7)) {
+        if (!(sp_FrameCount & 7)) {
             index = D_80124EA8[out->timer];
             if (++out->timer >= 6) {
                 out->timer = 0;
@@ -565,7 +565,7 @@ void x14_PlayFirstAnimMoveVariants(Obj *obj) {
         obj->rot = 0;
         obj->depth = 0;
         obj->renderFlags = 128;
-        obj->model = D_1F8002DC[0];
+        obj->model = sp_ExtraSpriteModels[0];
         *(s16 *)&obj->actionId = 0;
         obj->anim = D_8012939C[obj->subtype];
         Anim_ReloadCountdown(obj);
@@ -619,7 +619,7 @@ void x14_MoveSpriteTimerExpiresPausing(Obj *obj) {
         obj->depth = 0;
         obj->drawMode = 0;
         obj->renderFlags = 128;
-        obj->model = D_1F8002C8[5];
+        obj->model = sp_TexSlots[5];
         obj->timer = 40;
 #ifdef VERSION_JP
         if (obj->dirFlags) {
@@ -692,7 +692,7 @@ void x14_AnimSprite120UpdatesRelease(Obj *obj) {
         obj->rot = 0;
         obj->drawMode = 0;
         obj->renderFlags = 128;
-        obj->model = D_1F8002DC[0];
+        obj->model = sp_ExtraSpriteModels[0];
         animation = D_801293BC;
         *(s16 *)&obj->actionId = 0;
         obj->anim = animation;
@@ -730,7 +730,7 @@ void x14_InitSpriteUpdateAnimTrigger(Obj *obj) {
         obj->state = state + 1;
         obj->tpage = 16;
         obj->renderFlags = 0;
-        model = D_1F8002D4[0];
+        model = sp_StageSpriteModels[0];
         animation = D_80129340;
         obj->model = model;
         obj->anim = animation;
@@ -800,7 +800,7 @@ void x14_SetUpScaleSpriteActivate(Obj *obj) {
         obj->scale = 0x6000;
         obj->tpage = 13;
         obj->renderFlags = 0x80;
-        model = D_1F8002D4[0];
+        model = sp_StageSpriteModels[0];
         animation = D_801293C0;
         obj->model = model;
         obj->anim = animation;
@@ -841,7 +841,7 @@ void x14_SetUpSubtypeAnimUpdate(Obj *obj) {
         subtype = ((volatile Obj *)obj)->subtype;
         obj->rot = 0;
         obj->renderFlags = 0;
-        obj->model = D_1F8002D4[0];
+        obj->model = sp_StageSpriteModels[0];
         obj->anim = D_801293D0[subtype];
         Anim_ReloadCountdown(obj);
         break;

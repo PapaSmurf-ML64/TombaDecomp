@@ -11,7 +11,7 @@ extern u8 D_8009C189, D_8009C19C;
 void info3_PushOutOfCell(Obj *obj, s16 x, s16 y, s16 flags);
 void Obj_SetVelocityFromAngle2(Obj *obj, s32 angle, s32 speed);
 void info3_PlayerRectTriggerCheck(Obj *obj);
-extern Obj **D_1F80021C;
+extern Obj **sp_ObjList2;
 
 /* Resolve a map cell, retrying type 9 at the neighboring sample. */
 s32 info3_MapResolveSlope(Obj *obj, s32 x, s32 y, s32 angle) {
@@ -47,8 +47,8 @@ s32 info3_MapResolveSlope(Obj *obj, s32 x, s32 y, s32 angle) {
         register s32 sample __asm__("v0");
 
         info3_PushOutOfCell(obj, x, y, angle);
-        py = D_1F800074;
-        sample = D_1F800070;
+        py = sp_ProjZ;
+        sample = sp_ProjXY;
         px = sample;
         sample = (s32)((u32)sample << 16) >> 16;
         sample >>= 3;
@@ -206,7 +206,7 @@ void info3_EventSpriteUpdate(Obj *obj) {
 
         obj->state = state + 1;
         ((volatile Obj *)obj)->tpage = 15;
-        model = D_1F8002F8[0];
+        model = sp_StageModels[0];
         variant = ((volatile Obj *)obj)->variant;
         obj->boxHalfW = 16;
         obj->boxW = 32;
@@ -788,7 +788,7 @@ void info3_CharInitFromSubtype(Obj *obj) {
     obj->boxHalfH = D_800EE0A8[obj->subtype].box[2];
     obj->boxH = D_800EE0A8[obj->subtype].box[3];
     obj->tpage = D_800EE0A8[obj->subtype].unk1E;
-    obj->model = D_1F8002C8[D_800EE0A8[obj->subtype].idx];
+    obj->model = sp_TexSlots[D_800EE0A8[obj->subtype].idx];
     obj->anim = D_800EE0A8[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     state = obj->state + 1;
@@ -867,7 +867,7 @@ void info3_NpcDialogueUpdate(Obj *obj) {
                 D_8009BCAA = 1;
                 D_8009BCA7 = 1;
                 g_Player.state = 4;
-                D_1F8001C6 = 0;
+                sp_FadeLevel = 0;
                 g_Player.padBF[1] = 0;
                 D_800A539D = 6;
                 D_800A539E = 0;
@@ -900,7 +900,7 @@ void info3_NpcDialogueUpdate(Obj *obj) {
         g_Player.state = 1;
         D_800A539D = 0;
         D_800A539E = 0;
-        D_1F8001C6 = 0;
+        sp_FadeLevel = 0;
         g_Player.padBF[1] = 0;
         obj->substate2 = 0;
         break;

@@ -594,7 +594,7 @@ State 0 selects graphics halfword `0x1E` as `0xA5` for
 graph types 1 and 2 or `0x35` otherwise. The palette comes
 from `GetClut(0x160, byte_0x0C + 0x1F1)`. It takes the
 initial coordinates from scratchpad halfwords `sp_CameraX`,
-`D_1F80016E`, and `D_1F800172`. X becomes a 16.16 anchor
+`sp_CameraY`, and `sp_CameraZ`. X becomes a 16.16 anchor
 at `0x30`, Y is written to its integer halfword, and Z goes
 to the integer halfword through the pointer at `0x44`.
 It starts the tick timer at 1 and the lifetime at 128.
@@ -720,7 +720,7 @@ keeps the existing byte for other variants.
 
 `Effect_InitFromTable7D2E8` selects a record from `D_8007D2E8` using
 object byte 3. The record supplies halfword `0x1E`, an index
-into `D_1F8002C8` for the word at `0x3C`, and a table of
+into `sp_TexSlots` for the word at `0x3C`, and a table of
 animation pointers. Object byte `0x0C` indexes this animation
 table. When byte 3 is 9, the routine uses record 0 and
 animation entry 0. It calls `Anim_ReloadCountdown`, sets bytes

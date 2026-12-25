@@ -149,7 +149,7 @@ void x02_LockPlayerCtrlProgEvent(Obj *obj) {
             g_GameState.eventLock = 0;
             D_800A544A = 0;
             layer = *(u16 *)((u8 *)obj + 0x24);
-            D_1F8001C6 = 0;
+            sp_FadeLevel = 0;
             obj->depth = layer;
             g_Player.state = 1;
             g_Player.substate = 0;
