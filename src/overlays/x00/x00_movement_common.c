@@ -1188,7 +1188,7 @@ void common_SpawnActorOrList(Obj *o) {
 #ifdef VERSION_JP
             if (g_AbilityFlags & 0x40)
 #else
-            if (D_8009C1B2 == 255)
+            if (g_EvAHungryMonkey == 255)
 #endif
                 Obj_SpawnClass4Kind9(D_8011508C[8], pos, 0, -1024, (u8 *)o);
             else
@@ -2314,7 +2314,7 @@ void common_TimerSpawnStageEffect(Obj *o) {
         o->scriptControl = 1;
         /* The separate stage paths preserve the two effect dispatches. */
         if (*stage == 2) {
-            switch (D_8009C119) {
+            switch (g_EvBeginnersDwarfLang) {
             case 1:
                 o->parent = Text_CreateWithArg(2, 0, &pos, 120);
                 break;
@@ -2329,7 +2329,7 @@ void common_TimerSpawnStageEffect(Obj *o) {
                 break;
             }
         } else {
-            switch (D_8009C119) {
+            switch (g_EvBeginnersDwarfLang) {
             case 1:
                 o->parent = Text_CreateWithArg(2, 0, &pos, 120);
                 break;
@@ -2368,10 +2368,10 @@ void common_TimerSpawnStageEffect(Obj *o) {
         Anim_Tick(o);
         if (g_PlayerHitFlag) {
             if (g_Stage == 2) {
-                if (D_8009C119 == 4)
+                if (g_EvBeginnersDwarfLang == 4)
                     Text_AllocObject(8, 3);
-            } else if (D_8009C119 != 255) {
-                Text_AllocObject(D_8009C119 + 7, 2);
+            } else if (g_EvBeginnersDwarfLang != 255) {
+                Text_AllocObject(g_EvBeginnersDwarfLang + 7, 2);
             }
             /* Finish clearing the slot before restoring the player state. */
             do {

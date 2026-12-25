@@ -412,7 +412,7 @@ void x16_SelectContactDialogRestoreIdle(Obj *obj) {
             flags = obj->dirFlags;
             *(u16 *)obj->padBC = flags;
             *(u16 *)((u8 *)obj + 0x2E) = facing;
-            if (D_8009C114 != 0xFF) {
+            if (g_EvICantSwim != 0xFF) {
                 if (D_8009C497) {
                     obj->parent = Text_CreateDefault(2, 0x14, &pos);
                 } else if (!D_8009C3DE) {
@@ -457,7 +457,7 @@ void x16_SelectContactDialogRestoreIdle(Obj *obj) {
             g_Player.moveSpeed = 0;
             *(s16 *)((u8 *)obj + 0x20) = 4;
             sp_FadeLevel = 0;
-            if (!D_8009C155) {
+            if (!g_EvWeNeedPower) {
                 Audio_StartUncachedEntry(0x49, 1, 1);
                 obj->timer = 200;
             }
@@ -630,7 +630,7 @@ void x16_InitSubtypeCloseObjProg(Obj *obj) {
     obj->substate = 0;
     obj->dispatchList = flags;
     obj->state = state;
-    if (D_8009C155 == 0xFF) {
+    if (g_EvWeNeedPower == 0xFF) {
         obj->state = 3;
     }
 }

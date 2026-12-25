@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern u8 D_8009C116;
+extern u8 g_EvTaleOfEvilPigs;
 
 /* Count down the event and restore the player's movement state. */
 void x00_CountDownEventRestorePlayers(Obj *obj) {
@@ -36,7 +36,7 @@ void x00_CountDownEventRestorePlayers(Obj *obj) {
         }
         break;
     case 5:
-        if (D_8009C116 == 255 && g_PlayerY >= -199 && g_Player.hitFlag && g_PlayerState != 1) {
+        if (g_EvTaleOfEvilPigs == 255 && g_PlayerY >= -199 && g_Player.hitFlag && g_PlayerState != 1) {
             obj->substate = 1;
             obj->substate2 = 0;
         }
@@ -380,7 +380,7 @@ void x00_InitSpriteEventFlagPermits(Obj *obj) {
 
     switch (state) {
     case 0:
-        if (D_8009C114 != 0xFF) {
+        if (g_EvICantSwim != 0xFF) {
             obj->state = 3;
         } else {
             u32 model;
@@ -1737,7 +1737,7 @@ void x00_RotSubtypeTriggerSeqVis(Obj *obj) {
             }
             break;
         case 1:
-            if (D_8009C173) {
+            if (g_EvTheCuteWitch) {
                 x00_TurnTriggerRegionResetEvent(obj);
             }
             break;
@@ -2251,7 +2251,7 @@ void x00_SelectTwelfthModelEventFlag(Obj *obj) {
     case 0:
         obj->state++;
         obj->active = 2;
-        if (D_8009C114 == 0xFF) {
+        if (g_EvICantSwim == 0xFF) {
             /* Preserve both scratchpad reads. Without v1, GCC swaps the
                table pointer and offset registers. */
             register u8 *volatile *source asm("v1") = &sp_ModelFile;
@@ -2334,7 +2334,7 @@ void x00_LowerSprite240UpdatesRestore(Obj *obj) {
             }
             break;
         case 5:
-            if (D_8009C116 == 255 && g_PlayerY >= -199 && g_PlayerHitFlag && g_PlayerState != 1) {
+            if (g_EvTaleOfEvilPigs == 255 && g_PlayerY >= -199 && g_PlayerHitFlag && g_PlayerState != 1) {
                 obj->substate = 1;
                 obj->substate2 = 0;
             }

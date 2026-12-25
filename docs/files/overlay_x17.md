@@ -60,7 +60,7 @@ In area 2 the exit depends on the player's horizontal range and depth.
 ## Sprite updates
 
 `x17_SetUpScenerySpriteSubtype` saves the initial X and Y before selecting the animation.
-In area 5 it waits for `D_8009C159` to reach 0xFF. Subtypes 6 and 10
+In area 5 it waits for `g_EvCivilizationMachine` to reach 0xFF. Subtypes 6 and 10
 then switch animation before normal playback begins on the next update.
 Other areas advance the animation immediately.
 
@@ -73,7 +73,7 @@ coordinate is in `[0x100, 0x190)` and `D_8009C33E` is zero.
 the state byte.
 
 The list task at `x17_ManageObjListInitializationUpdate` calls `x17_SpawnActorList` first, then
-sets state 3 if `D_8009C124 == 0xFF`. The check occurs after
+sets state 3 if `g_EvWhatIsThis == 0xFF`. The check occurs after
 initialization. State 1 calls the list update at `x17_SeqPlayerMoveMovieTwo`.
 Both tasks use state 2 to request release and call `ObjPool10_Free`
 on a state-3 update.
@@ -84,13 +84,13 @@ on a state-3 update.
 halfword equals 0xFF. Bit 7 selects type 0x1A. Otherwise it spawns
 type 0x32, writes its pointer into `g_ScriptObjSlots` at the record index,
 and links it to the list task. A failed allocation skips only that entry.
-When `D_8009C1A2` is set, type 0x32 subtypes 0 and 1 start at X 100
+When `g_EvLetsRideTheRaft` is set, type 0x32 subtypes 0 and 1 start at X 100
 and 160 respectively with the flags at 0x2E cleared.
 
 `x17_SeqPlayerMoveMovieTwo` controls the actors in the first two script slots.
-The sequence begins when `D_8009C1A2` is clear and `g_GameplayActive` is set.
+The sequence begins when `g_EvLetsRideTheRaft` is clear and `g_GameplayActive` is set.
 After the player moves left and back, the task requests movie 12.
-State 12 sets `D_8009C159` to 0xFF, enabling the area 5 sprite changes,
+State 12 sets `g_EvCivilizationMachine` to 0xFF, enabling the area 5 sprite changes,
 and falls through to state 13. Both actors move left together, then the
 first moves another 16 units. The first actor starts interactions 0x20
 and 0x23, followed by 0x26 and 0x27 for the second actor. State 99
@@ -124,12 +124,12 @@ values of `unk5` leave the animation alone.
 `x17_InitBoundsAnimRequestRelease` and `x17_InitSecondActorTypeChoose` use 12-byte records starting at
 `x17_objBoxesA` and `x17_objBoxesB`. The last word of each record points to
 the animation table. The first routine requests release when `unkBA`
-is zero and `D_8009C155` is 0xFF. The second starts in substate 1
-when `D_8009C182` is nonzero.
+is zero and `g_EvWeNeedPower` is 0xFF. The second starts in substate 1
+when `g_EvWiseMan10000` is nonzero.
 
 `x17_RunContactInteractSwitchWalking` starts interaction 0x2C on contact. Otherwise it
 consumes a pending event and selects mode 3 for event 60 when
-`D_8009C172` is 1. `x17_WalkLeft` moves the actor left by two units
+`g_EvBreakTheRustyDoor` is 1. `x17_WalkLeft` moves the actor left by two units
 per update, continuing after the player changes state.
 
 `x17_StartSubtypesInteractWaitCompletion` starts interaction 0x23 for subtype 0 and 0x27 for
@@ -139,7 +139,7 @@ marks it for release and restores the actor on the following update.
 `x17_SpawnActorListApplyRelease` uses the same record format as `x17_SpawnActorList`.
 It reads the list at `D_80118D50` and links type 0x32 actors to
 their parent. For actors with `unkBA` equal to one, it sets state 2
-if `D_8009C1A9` differs from one or `D_8009C349` is nonzero.
+if `g_EvSevenFriends` differs from one or `D_8009C349` is nonzero.
 
 ## Digit display
 

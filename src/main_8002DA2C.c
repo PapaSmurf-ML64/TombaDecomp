@@ -1,5 +1,5 @@
 #include "common.h"
-extern u8 D_8009BCCE, D_8009C10E, g_HudHidden;
+extern u8 D_8009BCCE, g_EvClearTheFog, g_HudHidden;
 extern void Camera_ApproachY(u8 *);
 typedef struct { u8 pad[0x6C]; s8 unk6C, unk6D, unk6E, unk6F; } TurnA;
 extern s16 sp_CamRotY;

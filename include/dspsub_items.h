@@ -501,7 +501,7 @@
             obj->depth = 0;
             *(u8 **)&obj->pad9F[1] = base + offset;
             Inventory_Remove(11, count);
-            D_8009C122 = 2;
+            g_EvLookAndSee = 2;
         }
         return 1;
     }

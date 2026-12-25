@@ -218,7 +218,7 @@ Area overlay. Its 12 local source files under `src/overlays/x03/` own their swit
 | `x03_SpawnOverlayActorsB` | Spawn a second type 0x32 list unless the progress byte equals 255. |
 | `x03_CheckFacingFlagProbeRot` | Check the facing flag and probe at a rotated 16-unit offset. |
 | `x03_UpdateActorWaitVariant3` | Update the actor and wait for variant 3 to finish animating before release. |
-| `x03_CheckProgFlags` | Test that `D_8009C430` is set and `D_8009C1C5` is below 255. |
+| `x03_CheckProgFlags` | Test that `D_8009C430` is set and `g_EvPreciousTreasureChest` is below 255. |
 | `x03_AdvanceTriggerRunSubstateIdx` | Update the two trigger substates for index 40. |
 | `x03_UpdateTriggerIdx41Advance` | Handle the trigger for index 41 and advance active animations. |
 | `x03_UpdateEvent` | Select the event handler by area and substate. |
@@ -235,7 +235,7 @@ record fields and a pointer to the parent.
 
 In `x03_SpawnOverlayActorsB` the per-entry selector is the result of comparing
 the slot with 40. The next check compares that result with 40, so it
-cannot skip a record. The initial check of `D_8009C130` still gates the
+cannot skip a record. The initial check of `g_EvWhatsAFunga` still gates the
 whole list.
 
 `x03_SpawnOverlayActorsC` also compares the boolean slot test with 40 and 41, so

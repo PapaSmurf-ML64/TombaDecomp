@@ -578,7 +578,7 @@ u8 Script_RunContext(ScriptCtx *arg) {
     return ctx->waitState;
 }
 
-extern u8 D_8009C121;
+extern u8 g_EvTheGreatEscape;
 extern u8 D_8009C245;
 extern void SoundBank_Load(s32, s32);
 
@@ -602,12 +602,12 @@ void Stage_SelectEntryEvent(void) {
         switch (g_Area) {
         case 0:
         case 1:
-            if (D_8009C119 != 0xFF) {
+            if (g_EvBeginnersDwarfLang != 0xFF) {
                 SoundBank_Load(0xF, 0);
                 g_EntrySoundEvent = 1;
             }
-            if (D_8009C120 == 0xFF) {
-                if (D_8009C121 == 0) {
+            if (g_EvStopTheFight == 0xFF) {
+                if (g_EvTheGreatEscape == 0) {
                     SoundBank_Load(0xF, 0);
                     g_EntrySoundEvent = 1;
                 } else if (D_8009C245 == 2) {
@@ -633,7 +633,7 @@ void Stage_SelectEntryEvent(void) {
     case 2:
         switch (g_Area) {
         case 0:
-            if (D_8009C120 == 1) {
+            if (g_EvStopTheFight == 1) {
                 SoundBank_Load(0xF, 8);
             } else {
                 SoundBank_Load(0xF, 1);
@@ -653,7 +653,7 @@ void Stage_SelectEntryEvent(void) {
     case 19:
         switch (g_Area) {
         case 0:
-            if (D_8009C120 == 1) {
+            if (g_EvStopTheFight == 1) {
                 SoundBank_Load(0xF, 8);
             } else {
                 SoundBank_Load(0xF, 1);

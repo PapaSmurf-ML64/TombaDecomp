@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern u8 D_8009C1BD;
+extern u8 g_EvSomethingsCookin;
 extern u8 D_8009C216;
 extern s32 D_8007E868[];
 extern u8 D_8009C375;
@@ -45,18 +45,18 @@ void Obj_SpawnFromDesc(SpawnDesc *d, s32 a1, s32 a2, s32 a3, s32 mark) {
     }
 }
 
-extern u8 D_8009C1C3;
+extern u8 g_EvJunglePigBag;
 extern s16 D_8007E86C[];
 extern s16 D_8007E86E[];
 
 /* Item object init: set up graphics from the item descriptor (CLUT, texture,
    size; item 2 with variant >= 4 is drawn double size). Item 0x64 skips
-   straight to state 2 while D_8009C1C3 is clear. */
+   straight to state 2 while g_EvJunglePigBag is clear. */
 void Item_InitFromDesc(Obj *o) {
     ItemDesc *d;
     s32 row;
 
-    if (o->subtype == ITEM_JEWEL_OF_WIND && D_8009C1C3 == 0) {
+    if (o->subtype == ITEM_JEWEL_OF_WIND && g_EvJunglePigBag == 0) {
         o->state = 2;
         return;
     }
@@ -219,11 +219,11 @@ void ItemHandler_CollectApGem(Obj *o) {
     o->state++;
 }
 
-/* Item handler: event 0xF, increments D_8009C1BD only when it equals 3 (odd; probably a stage-progress flag). */
+/* Item handler: event 0xF, increments g_EvSomethingsCookin only when it equals 3 (odd; probably a stage-progress flag). */
 void ItemHandler_CollectBakedYam(Obj *o) {
     u8 *p;
     Inventory_Add(ITEM_BAKED_YAM, 1, 1);
-    p = &D_8009C1BD;
+    p = &g_EvSomethingsCookin;
     if (*p == 3) {
         *p = *p + 1;
     }
@@ -373,13 +373,13 @@ void ItemHandler_CollectGrappleJack(Obj *o) {
     ITEM_FINISH(o);
 }
 
-extern u8 D_8009C11F;
+extern u8 g_EvLostAndFound;
 
-/* Item handler with a three-step progress counter D_8009C11F: 0 -> sound
+/* Item handler with a three-step progress counter g_EvLostAndFound: 0 -> sound
    0x13 and reward 0x16; 1 -> reward 0x17 and advance; 2 -> event 0x8E and
    effect 0x13. */
 void ItemHandler_CollectCrystalBalls(Obj *o) {
-    u8 *p = &D_8009C11F;
+    u8 *p = &g_EvLostAndFound;
     switch (*p) {
     case 0:
         Audio_StartUncachedEntry(0x13, 0, 0);

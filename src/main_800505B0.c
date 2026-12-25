@@ -1903,7 +1903,7 @@ void Contact_HandleSubtype50OrBox(u8 *a, u8 *b) {
         return;
     }
     if (b[0xC] == 50) {
-        if (D_8009C12F == 0xFF &&
+        if (g_EvMasterOfTheSkies == 0xFF &&
             (u16)(A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2) + (A16(a, 0x6C) + A16(b, 0x6C))) <= S16(a, 0x6E) + S16(b, 0x6E) &&
             (u16)(A16(a, 0x16) - A16(b, 0x16) + (A16(a, 0x70) + A16(b, 0x70))) <= S16(a, 0x72) + S16(b, 0x72)) {
             a[0xA0] = 1;

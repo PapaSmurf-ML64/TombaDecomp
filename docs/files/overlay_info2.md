@@ -227,7 +227,7 @@ From the source comments; not yet described in the sections above.
 | `info2_CharInitTableFE054` | Object init from type table info2_objTypesJ (see info2_CharInitTableFDDC4). |
 | `info2_Nop9` | Return immediately. |
 | `info2_Nop10` | Return immediately. |
-| `info2_PopulateAreaActorsC` | Populate actors and props, shifting slot 1 offscreen when D_8009C159 is zero. |
+| `info2_PopulateAreaActorsC` | Populate actors and props, shifting slot 1 offscreen when g_EvCivilizationMachine is zero. |
 | `info2_PopulateAreaActorsD` | Filter actor variants by progress, apply relative bounds and select a prop list. |
 | `info2_DialogueMoveUpRight` | Alternate five lines, advance the progress counter and move both speakers diagonally for 200 updates. |
 | `info2_WalkOntoMovingObj` | Use the trigger index to select a route and stop, move the player on and off, and request the next stop. |

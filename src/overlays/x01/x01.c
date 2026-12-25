@@ -21,7 +21,7 @@ void x01_LerpHeightSlopeSectionArea(u8 *obj) {
             ((Fix32 *)(obj + 0x30))->h.i = -237;
         }
     } else if (g_Area == 2) {
-        if (D_8009C1A5 == 255) {
+        if (g_EvWhatsUnderwater == 255) {
             if (x < 280) {
                 ((Fix32 *)(obj + 0x30))->h.i = -258;
             } else if (x < 320) {
@@ -66,7 +66,7 @@ void x01_LerpHeightSlopeSectionArea(u8 *obj) {
     }
 }
 
-extern u8 D_8009C1C0;
+extern u8 g_EvWhereBarrelRolls;
 
 /* Run the area callback, check exits and manage the timed player transitions. */
 void x01_AreaUpdate(Obj *obj) {
@@ -106,7 +106,7 @@ void x01_AreaUpdate(Obj *obj) {
                     g_Area = 1;
                     *transition = 0;
                 } else if (sp_CameraX >= 2928 && sp_CameraY >= -280) {
-                    if (D_8009C11D) {
+                    if (g_EvSaveTheDwarves) {
                         Event_TryStart((u8 *)obj, 1, 1);
                     }
                 } else if (sp_CameraX < 117 && sp_CameraY >= -199) {
@@ -127,7 +127,7 @@ void x01_AreaUpdate(Obj *obj) {
                     *transition = 0;
                 } else if (sp_CameraX >= 4251 && sp_CameraY >= -377) {
                     Event_TryStart((u8 *)obj, 1, 2);
-                } else if (D_8009C11D && D_800A543A == 2 &&
+                } else if (g_EvSaveTheDwarves && D_800A543A == 2 &&
                            (u32)((u16)sp_CameraX - 4143) < 96) {
                     Player_ApproachAxisBy3(4191);
                     if (sp_CameraZ >= 81) {
@@ -147,7 +147,7 @@ void x01_AreaUpdate(Obj *obj) {
                     Event_TryStart((u8 *)obj, 1, 0);
                 } else if (sp_CameraX >= 1913 && sp_CameraY >= -454) {
                     Event_TryStart((u8 *)obj, 1, 1);
-                } else if (D_8009C1C0 && sp_CameraX >= 1763 && (u16)(sp_CameraY + 70) < 30) {
+                } else if (g_EvWhereBarrelRolls && sp_CameraX >= 1763 && (u16)(sp_CameraY + 70) < 30) {
                     Event_TryStart((u8 *)obj, 1, 2);
                 }
             } else {
@@ -166,7 +166,7 @@ void x01_AreaUpdate(Obj *obj) {
             case 0:
                 if (sp_CameraY < -1500 && (u32)((u16)sp_CameraX - 1295) < 96 && D_800A543A) {
                     Player_ApproachAxisBy3(1343);
-                } else if (D_8009C159 == 255 && (u32)((u16)sp_CameraX - 1692) < 19 &&
+                } else if (g_EvCivilizationMachine == 255 && (u32)((u16)sp_CameraX - 1692) < 19 &&
                            sp_CameraY >= -669) {
                     obj->substate = 4;
                     g_InputLocked = 1;
@@ -207,7 +207,7 @@ void x01_AreaUpdate(Obj *obj) {
             u16 *transition = &g_AreaEntry;
 
             if (*transition == 0) {
-                if ((u32)g_AdventurePoints >= 1000000 && D_8009C1B0 &&
+                if ((u32)g_AdventurePoints >= 1000000 && g_EvTheFlowerTower &&
                     (u32)((u16)sp_CameraX - 2908) < 32) {
                     D_800A5440 = 8;
                     D_800A5438 = 33;

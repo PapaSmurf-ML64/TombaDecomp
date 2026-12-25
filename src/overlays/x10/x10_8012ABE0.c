@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern u8 D_8009C14B, D_8009C3E2;
+extern u8 g_EvThePumpRocks, D_8009C3E2;
 
 /* Save the palette and alternate it with the next four rows twelve times. */
 void x10_PaletteFlash(Obj *obj) {
@@ -8,7 +8,7 @@ void x10_PaletteFlash(Obj *obj) {
 
     switch (obj->brightness) {
     case 0:
-        if (D_8009C14B == 0xFF) {
+        if (g_EvThePumpRocks == 0xFF) {
             rect.x = 288;
             rect.y = 480;
             rect.w = 16;
@@ -483,18 +483,18 @@ void x10_ApplyPlayersHorizVelSelect(Obj *obj) {
         g_PlayerSubstate2 = 0;
         obj->state = 1;
         obj->substate2 = 0;
-        if (D_8009C14B != 0xFF) {
+        if (g_EvThePumpRocks != 0xFF) {
             if (!D_8009C3E2) {
                 obj->substate = 1;
             } else {
                 obj->substate = 2;
             }
-        } else if (!D_8009C14A) {
+        } else if (!g_EvTreeOfKnowledgeKnows) {
             obj->substate = 3;
-        } else if (D_8009C14A == 0xFF) {
+        } else if (g_EvTreeOfKnowledgeKnows == 0xFF) {
             obj->substate = 6;
         } else {
-            if (!D_8009C18B) {
+            if (!g_EvFiveGoldenItems) {
                 obj->substate = 4;
             } else {
                 obj->substate = 5;
@@ -509,7 +509,7 @@ void x10_AnimFloatingObjUpdatePal(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->brightness = 0;
-        if (D_8009C14B == 0xFF) {
+        if (g_EvThePumpRocks == 0xFF) {
             {
                 TileRect rect;
 
@@ -862,7 +862,7 @@ void x10_SpawnKindsEventObjsList(Obj *obj) {
     Obj *child;
     SpawnRecord *entry, *list;
 
-    if (!D_8009C113) {
+    if (!g_EvHideAndGoSeek) {
         obj->state = 3;
         return;
     }

@@ -69,7 +69,7 @@ extern void **info2_propAnims;
 extern u8 D_8009C311;
 extern SBoxAttr info2_objBoxesF[];
 extern u8 D_8009C149;
-extern u8 D_8009C14A;
+extern u8 g_EvTreeOfKnowledgeKnows;
 extern u8 D_8009C312;
 
 /* Source file of the info2 overlay whose rodata starts at 0x800E7988 (jtbl_800E7988).
@@ -90,7 +90,7 @@ s16 info2_SelectEvent9Or10Helper(Obj *obj) {
     switch (obj->unkBA) {
     case 8: {
         /* Keep the flag in v0 across the copy and share a0/a1 across both cases. */
-        register s32 progress asm("v0") = D_8009C14A;
+        register s32 progress asm("v0") = g_EvTreeOfKnowledgeKnows;
         SPos message = *(SPos *)&obj->x;
         register s32 type asm("a0") = 2;
         register s32 id asm("a1");
@@ -124,7 +124,7 @@ bump:
     case 12:
         /* This scalar store precedes the progress flag read. */
         *(Obj **)((u8 *)obj + 0x90) = Text_CreateDefault(2, 21, &pos);
-        if (!D_8009C173) {
+        if (!g_EvTheCuteWitch) {
             obj->substate2 = 2;
             *(s16 *)((u8 *)obj + 0xAC) = 103;
         }
@@ -504,7 +504,7 @@ s32 info2_SpawnHelperC16D(Obj *obj) {
     return 1;
 }
 
-extern u8 D_8009C158, D_8009C482;
+extern u8 g_EvWondersOfBlackWater, D_8009C482;
 
 /* Spawn the type 3 helper or advance the progress flags without starting a message. */
 s16 info2_SpawnEffectOrAdvance(Obj *obj) {
@@ -523,18 +523,18 @@ s16 info2_SpawnEffectOrAdvance(Obj *obj) {
         line = 0;
         goto spawn;
     }
-    progress = D_8009C175;
+    progress = g_EvINeedABomb;
     if (progress == 255) {
         group = 3;
         line = 11;
         goto spawn;
     }
     if (progress == 0) {
-        if (D_8009C172) {
+        if (g_EvBreakTheRustyDoor) {
             /* Store the helper before reading progress again. */
             *(Obj *volatile *)&obj->parent = Text_CreateDefault(3, 3, position);
-            if (D_8009C175) {
-                return D_8009C175;
+            if (g_EvINeedABomb) {
+                return g_EvINeedABomb;
             }
             obj->substate2 = 2;
             *(s16 *)&obj->actionId = 0x69;
@@ -549,10 +549,10 @@ s16 info2_SpawnEffectOrAdvance(Obj *obj) {
         goto spawn;
     }
     if (progress == 1) {
-        D_8009C175 = progress + 1;
+        g_EvINeedABomb = progress + 1;
         return 0;
     }
-    if (D_8009C158 == 255) {
+    if (g_EvWondersOfBlackWater == 255) {
         group = 3;
         if (D_8009C482) {
             D_8009C313 = 1;

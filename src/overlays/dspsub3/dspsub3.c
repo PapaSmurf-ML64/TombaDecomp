@@ -40,7 +40,7 @@ void dspsub3_RestoreSettings(void) {
         g_GemLevels[2] = g_SacredFishSaved[5];
         g_AbilityFlags = g_SacredFishSaved[6];
         g_EquippedPants = g_SacredFishSaved[7];
-        if (D_8009C3FE || D_8009C1B2 == 255) {
+        if (D_8009C3FE || g_EvAHungryMonkey == 255) {
             g_AbilityFlags |= 0x40;
         }
         g_Player.clut = g_PlayerClutTable[g_PlayerOutfit][0];
@@ -526,7 +526,7 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
             obj->depth = 0;
             *(u8 **)&obj->pad9F[1] = base + offset;
             Inventory_Remove(11, count);
-            D_8009C122 = 2;
+            g_EvLookAndSee = 2;
         }
         return 1;
     }
@@ -754,7 +754,7 @@ void dspsub3_DrawMenuEntries(D3Ctx *ctx) {
         dspsub3_DrawGlyphStream(5, 1);
 #endif
     }
-    index = D_8009C119;
+    index = g_EvBeginnersDwarfLang;
     if (index >= 2) {
 #ifdef VERSION_JP
         dspsub3_textDrawCtx.x = 176;
@@ -794,7 +794,7 @@ void dspsub3_DrawMenuEntries(D3Ctx *ctx) {
         dspsub3_DrawGlyphStream(5, 1);
 #endif
     }
-    if (D_8009C114 == 255) {
+    if (g_EvICantSwim == 255) {
 #ifdef VERSION_JP
         dspsub3_textDrawCtx.x = 176;
         dspsub3_textDrawCtx.y = 126;
@@ -823,7 +823,7 @@ void dspsub3_DrawMenuEntries(D3Ctx *ctx) {
         dspsub3_DrawGlyphStream(5, 1);
 #endif
     }
-    if (D_8009C1A5 == 255) {
+    if (g_EvWhatsUnderwater == 255) {
 #ifdef VERSION_JP
         dspsub3_textDrawCtx.x = 176;
         dspsub3_textDrawCtx.y = 141;

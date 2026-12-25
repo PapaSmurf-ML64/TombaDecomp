@@ -67,7 +67,7 @@ void x18_InInteractHandlersVolatileTimer(Obj *obj) {
             }
             g_PlayerMoveSpeed = 0;
             *(volatile s16 *)&obj->timer = 4;
-            if (!D_8009C173) {
+            if (!g_EvTheCuteWitch) {
                 Audio_StartUncachedEntry(0x67, 0, 0);
                 obj->timer = 200;
             }
@@ -147,7 +147,7 @@ void x18_LoadSubtypeCfgCloseObj(Obj *obj) {
     obj->substate = 0;
     obj->dispatchList = flags;
     obj->state = state;
-    if (D_8009C155 != 0xFF) {
+    if (g_EvWeNeedPower != 0xFF) {
         obj->state = 3;
     }
 }
@@ -192,7 +192,7 @@ void x18_SpawnList1(Obj *parent) {
         return;
     }
     one = 1;
-    flags = &D_8009C1A9;
+    flags = &g_EvSevenFriends;
 
     for (; entry->flags != 0xFF; entry = &list[++i]) {
         /* Test the type bit with a fresh load after the sentinel check. */
@@ -319,7 +319,7 @@ void x18_SpawnList2(Obj *parent) {
     }
 }
 
-extern u8 D_8009C17E, D_8009C180;
+extern u8 g_EvWhatTheWitchLost, g_EvPowerUpForTools;
 extern u8 D_8009C341, D_8009C342;
 
 /* Initialize the task and set two progress flags, or advance its closing state. */
@@ -327,12 +327,12 @@ void x18_InitTaskSetTwoProg(Obj *obj) {
     switch (obj->state) {
     case 0:
         x18_SpawnList2(obj);
-        if (D_8009C17E == 0xFF) {
+        if (g_EvWhatTheWitchLost == 0xFF) {
             D_8009C341 = 1;
         } else {
             D_8009C341 = 0;
         }
-        if (D_8009C180 == 0xFF) {
+        if (g_EvPowerUpForTools == 0xFF) {
             D_8009C342 = 1;
         } else {
             D_8009C342 = 0;
@@ -359,7 +359,7 @@ void x18_UpdateStartingFrameRequestedAnim2(Obj *obj, s16 animation, s16 frame) {
     }
 }
 
-extern u8 D_8009C184;
+extern u8 g_EvLetsMakeCandy;
 
 /* Run messages 0 and 14 with a delay after each completed message. */
 void x18_RunMsgs014Delay(Obj *obj) {
@@ -408,7 +408,7 @@ void x18_RunMsgs014Delay(Obj *obj) {
             }
             g_PlayerMoveSpeed = 0;
             *(volatile s16 *)&obj->timer = 4;
-            if (D_8009C173 != 0xFF) {
+            if (g_EvTheCuteWitch != 0xFF) {
                 Audio_InvalidateAndRestart(0x67, 0);
                 obj->timer = 200;
             }
@@ -445,7 +445,7 @@ void x18_RunMsgs014Delay(Obj *obj) {
             }
             g_PlayerMoveSpeed = 0;
             *(volatile s16 *)&obj->timer = 4;
-            if (!D_8009C184) {
+            if (!g_EvLetsMakeCandy) {
                 Audio_StartUncachedEntry(0x78, 0, 0);
                 obj->timer = 200;
             }
@@ -541,7 +541,7 @@ void x18_RunMsgs23Wait(Obj *obj) {
             }
             g_PlayerMoveSpeed = 0;
             *(volatile s16 *)&obj->timer = 4;
-            if (!D_8009C17E) {
+            if (!g_EvWhatTheWitchLost) {
                 Audio_StartUncachedEntry(0x72, 0, 0);
                 obj->timer = 200;
             }
@@ -1021,7 +1021,7 @@ void x18_RunInteractFinishHelperTimer(Obj *obj) {
     }
 }
 
-extern u8 D_8009C190;
+extern u8 g_EvTakeTwoOfThese;
 
 /* Run the interaction and finish it when the helper or timer completes. */
 void x18_RunInteractFinishHelperTimer2(Obj *obj) {
@@ -1061,7 +1061,7 @@ void x18_RunInteractFinishHelperTimer2(Obj *obj) {
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             *(volatile s16 *)&obj->timer = 4;
-            if (!D_8009C190) {
+            if (!g_EvTakeTwoOfThese) {
                 Audio_StartUncachedEntry(0x84, 0, 0);
                 obj->timer = 200;
             }
@@ -1147,7 +1147,7 @@ void x18_RunDialog12TriggerTimed(Obj *obj) {
         break;
     case 2:
         if (--obj->timer <= 0) {
-            if (D_8009C190 != 0xFF) {
+            if (g_EvTakeTwoOfThese != 0xFF) {
                 Audio_InvalidateAndRestart(0x84, 0);
             }
             Health_Refill();
@@ -1485,19 +1485,19 @@ void x18_PickMissingFlagMsg(Obj *obj) {
 /* Choose an interaction from progress flags on contact or consume a pending event. */
 void x18_ChooseInteractProgFlagsOn(Obj *obj) {
     if (obj->onFlaggedCell) {
-        if (D_8009C190 == 0xFF) {
+        if (g_EvTakeTwoOfThese == 0xFF) {
             obj->substate = 9;
-        } else if (D_8009C180 == 0xFF) {
+        } else if (g_EvPowerUpForTools == 0xFF) {
             if (D_8009C342) {
                 obj->substate = 7;
             } else {
                 obj->substate = 6;
             }
-        } else if (!D_8009C184) {
+        } else if (!g_EvLetsMakeCandy) {
             obj->substate = 1;
-        } else if (!D_8009C17E) {
+        } else if (!g_EvWhatTheWitchLost) {
             obj->substate = 2;
-        } else if (D_8009C17E != 0xFF) {
+        } else if (g_EvWhatTheWitchLost != 0xFF) {
             obj->substate = 3;
         } else if (D_8009C341) {
             obj->substate = 5;
@@ -1509,7 +1509,7 @@ void x18_ChooseInteractProgFlagsOn(Obj *obj) {
     } else if (g_ItemUseActive) {
         switch (g_ActiveItemId) {
         case 0x99:
-            if (D_8009C180 == 0xFF && D_8009C342 && D_8009C190 != 0xFF) {
+            if (g_EvPowerUpForTools == 0xFF && D_8009C342 && g_EvTakeTwoOfThese != 0xFF) {
                 obj->substate = 8;
                 obj->substate2 = 0;
             }
@@ -1520,7 +1520,7 @@ void x18_ChooseInteractProgFlagsOn(Obj *obj) {
         case 0x68:
         case 0x69:
         case 0x6A:
-            if (D_8009C173 && D_8009C184 != 0xFF) {
+            if (g_EvTheCuteWitch && g_EvLetsMakeCandy != 0xFF) {
                 obj->substate = 10;
                 obj->substate2 = 0;
             }
@@ -1533,7 +1533,7 @@ void x18_ChooseInteractProgFlagsOn(Obj *obj) {
         g_GameState.unk8 = 0;
         switch (g_GameState.unk9) {
         case 0x99:
-            if (D_8009C180 == 0xFF && D_8009C342 && D_8009C190 != 0xFF) {
+            if (g_EvPowerUpForTools == 0xFF && D_8009C342 && g_EvTakeTwoOfThese != 0xFF) {
                 obj->substate = 8;
                 obj->substate2 = 0;
             }
@@ -1544,7 +1544,7 @@ void x18_ChooseInteractProgFlagsOn(Obj *obj) {
         case 0x68:
         case 0x69:
         case 0x6A:
-            if (D_8009C173 && D_8009C184 != 0xFF) {
+            if (g_EvTheCuteWitch && g_EvLetsMakeCandy != 0xFF) {
                 obj->substate = 10;
                 obj->substate2 = 0;
             }

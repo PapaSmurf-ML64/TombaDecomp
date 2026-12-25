@@ -265,7 +265,7 @@ word at `0x1F8001FC` and the mask at `0x1F8003C4`. Arming sets
 `g_EventLocked` and `g_PlayerStatusFlags` to 1.
 
 - `x01_ArmAreaEventPlayerNear` uses `X01Trigger.armed`. It requires
-  `D_8009C11A < 2`, bit `0x100` clear in `g_AbilityFlags`, and player
+  `g_EvALostChild < 2`, bit `0x100` clear in `g_AbilityFlags`, and player
   phase 1. It checks a height window and a horizontal window relative
   to the target object's integer X.
 - `x01_EnableAreaEventPlayerIn` uses `Obj.unk2C`. It requires `D_8009C213` in

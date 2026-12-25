@@ -65,7 +65,7 @@ void x09_Area0Update(Obj *obj) {
 }
 
 extern void (*D_8007C5B8[])(Obj *);
-extern u8 D_8009C128;
+extern u8 g_EvFamiliarMansion;
 
 /* Update the area NPC: run its callback, then drive camera locks, scrolls and dialogue by area and step. */
 void x09_AreaUpdate(Obj *obj) {
@@ -123,7 +123,7 @@ void x09_AreaUpdate(Obj *obj) {
                     goto clamp;
                 case 3:
                     if (sp_CameraX < 200) {
-                        if (D_8009C128 == 0) {
+                        if (g_EvFamiliarMansion == 0) {
                             player->state = 5;
                             player->substate = 0;
                             player->substate2 = 0;

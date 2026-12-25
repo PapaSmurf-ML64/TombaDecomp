@@ -1564,7 +1564,7 @@ void common_PlayerAreaInit(Obj *o) {
                 break;
             }
             if (m == 0x62) {
-                if (!D_8009C1A9) {
+                if (!g_EvSevenFriends) {
                     o->state = 5;
                     o->substate = 4;
                     o->substate2 = 0;
@@ -1654,7 +1654,7 @@ void common_PlayerAreaInit(Obj *o) {
     }
 }
 
-extern u8 D_8009C11D;
+extern u8 g_EvSaveTheDwarves;
 extern u8 D_8009C436;
 
 /* Probably: returns 1 unless the current stage/area forbids something (stage 1/9 area 1 checks story flags and player x). */
@@ -1663,7 +1663,7 @@ s16 common_IsActionAllowedInArea(void) {
     switch (g_GameState.stage) {
     case 1:
         if (g_GameState.area == 1) {
-            if (D_8009C11D) {
+            if (g_EvSaveTheDwarves) {
                 r = 1;
             }
         } else {
@@ -1691,7 +1691,7 @@ s16 common_IsActionAllowedInArea(void) {
 }
 
 extern Frame8 D_80010F40[], D_80010F8C[];
-extern u8 D_8009C130;
+extern u8 g_EvWhatsAFunga;
 
 /* Select an action by request and event flags, returning 255 for unavailable requests. */
 s32 common_SelectActionByFlags(Obj *o) {
@@ -1714,7 +1714,7 @@ s32 common_SelectActionByFlags(Obj *o) {
         action = g_MushroomEffect == 2 ? 9 : 255;
         break;
     case 4:
-        if (D_8009C173)
+        if (g_EvTheCuteWitch)
             goto count;
         *(u16 *)(g_PlayerWork + 46) = 0xFFFF;
         o->anim = D_80010F40;
@@ -1750,7 +1750,7 @@ s32 common_SelectActionByFlags(Obj *o) {
         action = 13;
         break;
     case 10:
-        if (D_8009C130 == 255) {
+        if (g_EvWhatsAFunga == 255) {
             g_PlayerWork[30]++;
             action = 11;
             o->unk7A = 9;
@@ -1766,7 +1766,7 @@ s32 common_SelectActionByFlags(Obj *o) {
         o->unk7A = 37;
         break;
     case 12:
-        if (D_8009C12D == 255) {
+        if (g_EvTheFamousDigger == 255) {
             g_PlayerWork[30]++;
             action = 11;
             o->unk7A = 55;
@@ -1782,7 +1782,7 @@ s32 common_SelectActionByFlags(Obj *o) {
     return action;
 }
 
-extern u8 D_8009C11A;
+extern u8 g_EvALostChild;
 
 /* Select an action and animation from the direction flags and packed action codes. */
 s16 common_SelectActionAndAnim(Obj *o) {
@@ -1810,7 +1810,7 @@ s16 common_SelectActionAndAnim(Obj *o) {
                 break;
             case 2:
                 if (g_Area == 1 && (g_Stage == 2 || g_Stage == 19)) {
-                    if (D_8009C11A != 255 || D_8009C11D != 255)
+                    if (g_EvALostChild != 255 || g_EvSaveTheDwarves != 255)
                         break;
                 }
                 *(u16 *)(g_PlayerWork + 0x2C) = 20;
@@ -2729,7 +2729,7 @@ void common_EnterHeadingSubstate3(Obj *o) {
     o->substate2 = 3;
 }
 
-extern u8 D_8009C1C9;
+extern u8 g_EvRedPlusBlue;
 
 /* Slow the horizontal movement, save the remaining speed and clear the held state. */
 void common_DecelSaveSpeedRelease(Obj *o) {
@@ -2770,7 +2770,7 @@ void common_DecelSaveSpeedRelease(Obj *o) {
     *(u16 *)(g_PlayerWork + 0x20) = 0;
     if (g_MouseFormActive && o->subtype != 1) {
         o->subtype = 1;
-        if (D_8009C1C9 != 255) {
+        if (g_EvRedPlusBlue != 255) {
             Audio_InvalidateAndRestart(189, 1);
         }
     }
@@ -2975,7 +2975,7 @@ void common_PlayerAirborneUpdateA(Obj *o) {
             *(u16 *)(g_PlayerWork + 0x20) = 0;
             if (g_MouseFormActive && o->subtype != 1) {
                 o->subtype = 1;
-                if (D_8009C1C9 != 255) {
+                if (g_EvRedPlusBlue != 255) {
                     Audio_InvalidateAndRestart(189, 1);
                 }
             }
@@ -3041,7 +3041,7 @@ void common_PlayerAirborneUpdateA(Obj *o) {
             *(u16 *)(g_PlayerWork + 0x20) = 0;
             if (g_MouseFormActive && o->subtype != 1) {
                 o->subtype = 1;
-                if (D_8009C1C9 != 255) {
+                if (g_EvRedPlusBlue != 255) {
                     Audio_InvalidateAndRestart(189, 1);
                 }
             }
@@ -7485,7 +7485,7 @@ s32 common_ClampOrCheckHeightLimit(Obj *o) {
             result = 1;
             o->unk56 = -140;
             if (o->y.h.i > -124) {
-                if (D_8009C1A5 == 255) {
+                if (g_EvWhatsUnderwater == 255) {
                     result = 2;
                 } else {
                     o->y.h.i = -140;
@@ -7497,7 +7497,7 @@ s32 common_ClampOrCheckHeightLimit(Obj *o) {
             result = 1;
             o->unk56 = -960;
             if (o->y.h.i > -944) {
-                if (D_8009C1A5 == 255) {
+                if (g_EvWhatsUnderwater == 255) {
                     result = 2;
                 } else {
                     o->y.h.i = -960;
@@ -7537,7 +7537,7 @@ s32 common_StartFastFallResponse(Obj *o) {
                 result = 1;
                 o->unk56 = -140;
                 if (o->y.h.i > -124) {
-                    if (D_8009C1A5 == 255) {
+                    if (g_EvWhatsUnderwater == 255) {
                         result = 2;
                     } else {
                         o->y.h.i = -140;
@@ -7549,7 +7549,7 @@ s32 common_StartFastFallResponse(Obj *o) {
                 result = 1;
                 o->unk56 = -960;
                 if (o->y.h.i > -944) {
-                    if (D_8009C1A5 == 255) {
+                    if (g_EvWhatsUnderwater == 255) {
                         result = 2;
                     } else {
                         o->y.h.i = -960;
@@ -7973,7 +7973,7 @@ void common_PlayerKnockbackAirSpin(Obj *o) {
                             result = 1;
                             o->unk56 = -140;
                             if (o->y.h.i > -124) {
-                                if (D_8009C1A5 == 255) {
+                                if (g_EvWhatsUnderwater == 255) {
                                     result = 2;
                                 } else {
                                     o->y.h.i = -140;
@@ -7985,7 +7985,7 @@ void common_PlayerKnockbackAirSpin(Obj *o) {
                             result = 1;
                             o->unk56 = -960;
                             if (o->y.h.i > -944) {
-                                if (D_8009C1A5 == 255) {
+                                if (g_EvWhatsUnderwater == 255) {
                                     result = 2;
                                 } else {
                                     o->y.h.i = -960;
@@ -9167,7 +9167,7 @@ s32 common_CountUnsuppressedFlags(void) {
     s32 first = g_SacredFishActive != 0;
 
     count = first;
-    if (D_8009C114 == 0xFF)
+    if (g_EvICantSwim == 0xFF)
         count = first + 1;
     if (g_Stage == 0 && g_Area < 2)
         count = 0;
@@ -9497,7 +9497,7 @@ void common_SelectStageRecoveryPoint(Obj *o, s32 damage) {
         s32 first = g_SacredFishActive != 0;
 
         count = first;
-        if (D_8009C114 == 255)
+        if (g_EvICantSwim == 255)
             count = first + 1;
         if (!g_Stage && g_Area < 2)
             count = 0;
@@ -9648,7 +9648,7 @@ void common_SelectStageRecoveryPoint(Obj *o, s32 damage) {
     }
 }
 
-extern u8 D_8009C134, D_8009C24A, D_8009C26B;
+extern u8 g_EvTearsFromAFlower, D_8009C24A, D_8009C26B;
 void common_SpawnEightColorParticles(s32 color);
 void Player_SpawnShadowEffect(void);
 
@@ -9799,12 +9799,12 @@ void common_PlayerApplyPendingEvent(Obj *o) {
             break;
         case 10:
             g_ItemUseActive = 0;
-            if (*(u32 *)&g_Stage == 0x30001 && D_8009C1BD < 3)
+            if (*(u32 *)&g_Stage == 0x30001 && g_EvSomethingsCookin < 3)
                 Prop_SpawnSubtypeOverlayWithProg(1, o->x.h.i, o->y.h.i, o->z.h.i);
             break;
         case 18:
             g_ItemUseActive = 0;
-            if (*(u32 *)&g_Stage == 1 && D_8009C1BD < 2 &&
+            if (*(u32 *)&g_Stage == 1 && g_EvSomethingsCookin < 2 &&
                 (u32)((u16)o->xRef->h.i - 1867) < 240) {
                 Prop_SpawnSubtypeOverlayWithProg(2, o->x.h.i, o->y.h.i, o->z.h.i);
                 goto freeze;
@@ -9849,7 +9849,7 @@ void common_PlayerApplyPendingEvent(Obj *o) {
             break;
         case 16:
             g_ItemUseActive = 0;
-            if (D_8009C1BE != 255) {
+            if (g_EvLeafButterflies != 255) {
                 g_EventLocked = 1;
                 g_InputLocked = 1;
                 D_8009C24A = 1;
@@ -9880,7 +9880,7 @@ void common_PlayerApplyPendingEvent(Obj *o) {
             }
             break;
         case 17:
-            D_8009C1BF = 4;
+            g_EvWheredTheLightsGo = 4;
             Inventory_Remove(g_ActiveItemId, 1);
             g_ItemUseActive = 0;
             break;
@@ -9917,7 +9917,7 @@ void common_PlayerApplyPendingEvent(Obj *o) {
             break;
         case 12:
             g_ItemUseActive = 0;
-            if (*(u32 *)&g_Stage == 9 && D_8009C134 != 255)
+            if (*(u32 *)&g_Stage == 9 && g_EvTearsFromAFlower != 255)
                 Prop_SpawnSubtypeOverlayWithProg(0, o->x.h.i, o->y.h.i, o->z.h.i);
             break;
         case 14:
@@ -11439,7 +11439,7 @@ void common_PlayerState57Jp(Obj *o) {
             *(u16 *)(g_PlayerWork + 0x20) = 0;
             if (g_MouseFormActive && o->subtype != 1) {
                 o->subtype = 1;
-                if (D_8009C1C9 != 255)
+                if (g_EvRedPlusBlue != 255)
                     Audio_InvalidateAndRestart(189, 1);
             }
             if (o->unkAB & 128) {
@@ -11491,7 +11491,7 @@ void common_PlayerState57Jp(Obj *o) {
             do { o->moveSpeed = o->velX2; } while (0);
             if (g_MouseFormActive && o->subtype != 1) {
                 o->subtype = 1;
-                if (D_8009C1C9 != 255)
+                if (g_EvRedPlusBlue != 255)
                     Audio_InvalidateAndRestart(189, 1);
             }
             if (o->unkAB & 128) {
@@ -15025,7 +15025,7 @@ void common_LaunchToTargetDepth(Obj *o) {
             o->substate2 = 0;
             o->active = 1;
 #endif
-            if (!D_8009C1C9 && D_8009C481)
+            if (!g_EvRedPlusBlue && D_8009C481)
                 Audio_StartUncachedEntry(189, 0, 1);
         }
         break;
@@ -16584,7 +16584,7 @@ void common_AttachClimbChangeSides(Obj *o) {
 void common_SelectDirAngle10Ticks(Obj *o) {
     volatile u16 *pad;
 
-    if (D_8009C1A5 != 255) {
+    if (g_EvWhatsUnderwater != 255) {
         pad = g_PadHeld;
         if (*pad & JP_PAD(0x20)) {
             o->animStartFrame = 0;
@@ -16863,7 +16863,7 @@ void common_PlayerFlySteerAndBoost(Obj *o) {
         if (o->y.h.i < o->unk56)
             o->y.h.i = o->unk56;
         if (o->y.h.i > o->unk56 + 16) {
-            if (D_8009C1A5 == 255 || g_SacredFishActive) {
+            if (g_EvWhatsUnderwater == 255 || g_SacredFishActive) {
                 special = 0;
                 if (g_Stage == 10 && (g_Area == 1 || g_Area == 5)) {
                     o->y.h.i = o->unk56 + 16;

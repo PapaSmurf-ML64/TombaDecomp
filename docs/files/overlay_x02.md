@@ -52,13 +52,13 @@ come from [x00_common.c](overlay_common.md).
 
 In `x02_RunProgSeqOrbitSprites`, steps 4 through 7 create three type-0x31 sprites
 per update. Their paths share a center at (160, −96) and use different
-horizontal and vertical radii. In step 21, when `D_8009C17D` is
+horizontal and vertical radii. In step 21, when `g_EvBaronsStrength` is
 `0xFF`, the call for message 6 passes the local position without
 initializing it on that update. Step 24 uses the same message with a
 position copied from the speaker and shifted up by 80.
 
 In `x02_ChooseSpriteAnimProgFlags`, subtype 1 uses animation 4, 2 or 0 according to
-`D_8009C1A9`. Subtypes 2–8 use bits in `g_EvilPigsDefeated` when `D_8009C1A9`
+`g_EvSevenFriends`. Subtypes 2–8 use bits in `g_EvilPigsDefeated` when `g_EvSevenFriends`
 is clear and individual flags from `D_8009C343` through `D_8009C349`
 otherwise.
 
@@ -71,7 +71,7 @@ maximum health to the player and the game state.
 The first group in `x02_SpawnThreeObjGroupsAdjust` uses the subtype present at allocation
 to select the active byte before copying the subtype from the spawn record.
 The height adjustments assume slots 2 through 7 are populated. The second
-group is skipped when `D_8009C1A9` is nonzero. The third group starts
+group is skipped when `g_EvSevenFriends` is nonzero. The third group starts
 at slot 20 and uses shorter records with three coordinates and a subtype.
 
 For subtype 1, `x02_SelectSubtypeAnimSetLayer` selects layer 5 and the first animation
@@ -103,7 +103,7 @@ to `unk76` and `unk78`.
 ## Timed progress event
 
 The active state of `x02_ManageProgObjSpawnUpdate` calls `x02_LockPlayerCtrlProgEvent`.
-The event starts when `g_GameplayActive` is nonzero, `D_8009C133`
+The event starts when `g_GameplayActive` is nonzero, `g_EvPlantFlowerGarden`
 is between 1 and 254, and the unsigned value of
 `g_GameState.unk34` is at least `g_NextVitalityAP`. It sets the
 interaction flags and puts the player in state 5.

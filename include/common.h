@@ -63,6 +63,7 @@ typedef struct { s16 unk0; s16 unk2; } Pair16;
 
 #include "stages.h"
 #include "items.h"
+#include "events.h"
 #include "obj_types.h"
 #include "obj.h"
 #include "functions.h"

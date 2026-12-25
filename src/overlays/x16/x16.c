@@ -549,7 +549,7 @@ void x16_SpawnList1(Obj *obj) {
     s16 i;
     SpawnRecord *entry;
 
-    if (D_8009C155 != 0xFF) {
+    if (g_EvWeNeedPower != 0xFF) {
         obj->state = 2;
         return;
     }

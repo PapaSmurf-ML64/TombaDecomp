@@ -99,14 +99,14 @@ void x10_OverlayStores16BitContinuation(Obj *obj) {
         obj->substate2 = 10;
         break;
     case 10:
-        progress = D_8009C15A;
+        progress = g_EvFindCharles;
         if (progress == 0xFF) {
             break;
         }
         trigger = (g_ItemUseActive == 1 && g_ActiveItemId == 0x9F);
         available = 0;
         if (trigger) {
-            /* Read D_8009C15A through the progress table so GCC reloads it. */
+            /* Read g_EvFindCharles through the progress table so GCC reloads it. */
             available = g_EventFlags[0x4E] != 0xFF;
         }
         if (available) {
@@ -140,7 +140,7 @@ void x10_OverlayStores16BitContinuation(Obj *obj) {
         X10_NEXT_STATE(obj) = 51;
         break;
     case 51:
-        if (!D_8009C15A) {
+        if (!g_EvFindCharles) {
             Audio_StartUncachedEntry(0x4E, 0, 0);
         }
         obj->substate2 = 120;
@@ -340,7 +340,7 @@ void x10_SelectAnimStartingFrameObj(Obj *obj, s16 anim, s16 frame) {
 }
 
 extern u8 D_8009C44F[];
-extern u8 D_8009C1A8, D_8009C18B;
+extern u8 g_EvSourceOfEvilMagic, g_EvFiveGoldenItems;
 extern u8 D_8009C465, D_8009C469, D_8009C46A, D_8009C46B, D_8009C47F;
 
 /* Select the interaction substates from the contact bit and progress flags. */
@@ -358,13 +358,13 @@ void x10_SelectInteractSubstatesContactBit(Obj *obj) {
                 complete = 0;
             }
         }
-        if (D_8009C18A && complete) {
+        if (g_EvTenMathBeads && complete) {
             state = 2;
             goto reset;
-        } else if (D_8009C18A != 0xFF) {
+        } else if (g_EvTenMathBeads != 0xFF) {
             state = 1;
             goto reset;
-        } else if (D_8009C1A8 && D_8009C180 == 0xFF) {
+        } else if (g_EvSourceOfEvilMagic && g_EvPowerUpForTools == 0xFF) {
             count = 0;
             if (D_8009C465) {
                 count++;
@@ -385,7 +385,7 @@ void x10_SelectInteractSubstatesContactBit(Obj *obj) {
                 obj->substate = 3;
                 obj->substate2 = 5;
             } else {
-                switch (D_8009C18B) {
+                switch (g_EvFiveGoldenItems) {
                 case 0:
                     state = 3;
                     goto reset;

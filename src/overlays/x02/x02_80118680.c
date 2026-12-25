@@ -9,7 +9,7 @@ void x02_SetSubtypeSpecificDelayUpdate(Obj *obj) {
 
     switch (state) {
     case 0:
-        if (D_8009C1A9) {
+        if (g_EvSevenFriends) {
             obj->state = 2;
             break;
         }

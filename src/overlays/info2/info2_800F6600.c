@@ -83,7 +83,7 @@ extern void **info2_propAnims;
 extern u8 D_8009C311;
 extern SBoxAttr info2_objBoxesF[];
 extern u8 D_8009C149;
-extern u8 D_8009C14A;
+extern u8 g_EvTreeOfKnowledgeKnows;
 extern u8 D_8009C312;
 extern SBoxAttr info2_objBoxesG[];
 extern u8 D_8009C16F;
@@ -91,7 +91,7 @@ extern SBoxAttr info2_objBoxesH[];
 extern SBoxAttr info2_objBoxesI[];
 void info2_CharInitTableFDFA0(Obj *obj);
 extern SBoxAttr info2_objBoxesK[];
-extern u8 D_8009C1BE;
+extern u8 g_EvLeafButterflies;
 extern STypeAttr info2_objTypesJ[];
 
 /* Source file of the info2 overlay whose rodata starts at 0x800E7AB4 (jtbl_800E7AB4).
@@ -108,7 +108,7 @@ void info2_DialogueTwoSpeakersA(Obj *obj) {
 
     switch (obj->substate2) {
     case 0: {
-        u8 *progress = &D_8009C132;
+        u8 *progress = &g_EvDeathFruitJuice;
 
         first->substate = 2;
         first->substate2 = 0;
@@ -353,7 +353,7 @@ void info2_DialogueTwoSpeakersA(Obj *obj) {
     }
 }
 
-extern u8 D_8009C13B, D_8009C374, D_8009C443;
+extern u8 g_EvSomeCheesePlease, D_8009C374, D_8009C443;
 extern u8 D_8009C253;
 
 /* Select the conversation by progress, exchange items and release the player after a delay. */
@@ -376,7 +376,7 @@ void info2_DialogueItemExchange(Obj *obj) {
         *(volatile s16 *)&obj->clut = 60;
         obj->substate2++;
 #ifdef VERSION_JP
-        if (D_8009C13B == 0xFF) {
+        if (g_EvSomeCheesePlease == 0xFF) {
 #else
         if (D_8009C374 >= 2) {
 #endif
@@ -387,9 +387,9 @@ void info2_DialogueItemExchange(Obj *obj) {
             info2_SetOwnAnim(speaker, 11, 0);
             obj->substate2 = 15;
 #ifdef VERSION_JP
-        } else if (D_8009C13B == 1) {
+        } else if (g_EvSomeCheesePlease == 1) {
 #else
-        } else if (D_8009C13B) {
+        } else if (g_EvSomeCheesePlease) {
 #endif
             speaker->dirFlags = speaker->hitFlag - 1;
             obj->substate2 = 5;
@@ -448,7 +448,7 @@ void info2_DialogueItemExchange(Obj *obj) {
             speaker->parent->state = 3;
 #ifdef VERSION_JP
             Audio_CheckCacheStatus(0x2F, 0, 0);
-            D_8009C13B = 1;
+            g_EvSomeCheesePlease = 1;
             obj->substate2 = 9;
 #else
             Audio_StartUncachedEntry(0x2F, 0, 0);
@@ -538,7 +538,7 @@ void info2_DialogueItemExchange(Obj *obj) {
             Inventory_Add(0x1F, 1, 1);
             Inventory_Add(0x1F, 1, 1);
             *progress |= 1;
-            if (D_8009C13B != 255) {
+            if (g_EvSomeCheesePlease != 255) {
                 Audio_InvalidateAndRestart(0x2F, 0);
                 obj->clut = 330;
                 obj->substate2 = 10;
@@ -563,7 +563,7 @@ void info2_DialogueItemExchange(Obj *obj) {
             speaker->parent->state = 3;
             Inventory_Add(0x5E, 1, 1);
             *progress |= 2;
-            if (D_8009C13B != 255) {
+            if (g_EvSomeCheesePlease != 255) {
                 Audio_InvalidateAndRestart(0x2F, 0);
                 obj->clut = 330;
                 obj->substate2 = 10;
@@ -624,7 +624,7 @@ void info2_DialogueWalkLeft(Obj *obj) {
         g_EventLocked = 1;
         speaker->dirFlags = speaker->hitFlag - 1;
         obj->substate2++;
-        if (D_8009C13E == 1 && D_8009C13D == 1) {
+        if (g_EvRoadToBaccusLake == 1 && g_EvDrinkForGrownups == 1) {
             obj->substate2 = 10;
         }
         break;
@@ -636,7 +636,7 @@ void info2_DialogueWalkLeft(Obj *obj) {
         break;
     case 2:
         if (speaker->parent->state == 2) {
-            u8 *progress = &D_8009C13E;
+            u8 *progress = &g_EvRoadToBaccusLake;
 
             speaker->parent->state = 3;
             speaker->onFlaggedCell = 0;
@@ -796,7 +796,7 @@ void info2_SceneStepC13D(Obj *obj) {
         if (helper->state == 2) {
             helper->state = 3;
             info2_SetOwnAnim(speaker, 0, 0);
-            D_8009C13D = 2;
+            g_EvDrinkForGrownups = 2;
             obj->substate2 = 9;
         }
         break;
@@ -838,7 +838,7 @@ void info2_SceneStepA(Obj *obj) {
         break;
     case 1:
         pos = *(SPos *)&speaker->x;
-        if (D_8009C13D == 0xFF) {
+        if (g_EvDrinkForGrownups == 0xFF) {
             speaker->parent = Text_CreateDefault(2, 0x48, &pos);
         } else {
             speaker->parent = Text_CreateDefault(2, 0x36, &pos);
@@ -857,7 +857,7 @@ void info2_SceneStepA(Obj *obj) {
 #endif
             if (D_8009C258 == 1) {
                 info2_SetOwnAnim(speaker, 6, 0);
-                if (D_8009C13D == 0 || D_8009C13D == 0xFF) {
+                if (g_EvDrinkForGrownups == 0 || g_EvDrinkForGrownups == 0xFF) {
                     obj->substate2++;
                 } else {
                     info2_SetOwnAnim(speaker, 1, 0);
@@ -933,7 +933,7 @@ void info2_SceneStepB(Obj *obj) {
         break;
     case 1:
         pos = *(SPos *)&speaker->x;
-        if (D_8009C13D == 0xFF) {
+        if (g_EvDrinkForGrownups == 0xFF) {
             speaker->parent = Text_CreateDefault(2, 0x49, &pos);
         } else {
             speaker->parent = Text_CreateDefault(2, 0x37, &pos);
@@ -952,7 +952,7 @@ void info2_SceneStepB(Obj *obj) {
 #endif
             if (D_8009C258 == 1) {
                 info2_SetOwnAnim(speaker, 4, 0);
-                if (D_8009C13D == 0 || D_8009C13D == 0xFF) {
+                if (g_EvDrinkForGrownups == 0 || g_EvDrinkForGrownups == 0xFF) {
                     obj->substate2++;
                 } else {
                     info2_SetOwnAnim(speaker, 1, 0);
@@ -1210,7 +1210,7 @@ void info2_SceneStepWalkDown(Obj *obj) {
     }
 }
 
-extern u8 D_8009C141;
+extern u8 g_EvMousePigBag;
 extern u8 D_8009C293, D_8009C305, D_8009C25B, D_8009C32F;
 
 /* Probably: idle step of the task. Picks the next step (unk5) from the
@@ -1218,7 +1218,7 @@ extern u8 D_8009C293, D_8009C305, D_8009C25B, D_8009C32F;
    earlier ones. Some flags are read through the game state (offsets
    0x5B1, 0x5B4, 0x5BA, 0x66C, 0x68E) so their address is loaded once. */
 void info2_SceneStepMultiFlag(Obj *obj) {
-    if (D_8009C141 == 0) {
+    if (g_EvMousePigBag == 0) {
         obj->substate = 9;
         obj->substate2 = 0;
     }
@@ -1250,7 +1250,7 @@ void info2_SceneStepMultiFlag(Obj *obj) {
         ((u8 *)&g_GameState)[0x66C] = 0;
         if (D_8009C305 == 1) {
             D_8009C305++;
-            D_8009C141 = 2;
+            g_EvMousePigBag = 2;
         }
         obj->substate = 10;
         obj->substate2 = 0;
@@ -1258,7 +1258,7 @@ void info2_SceneStepMultiFlag(Obj *obj) {
     if (g_PlayerBrightness == 0) {
         if (((u8 *)&g_GameState)[0x5B4] != 0) {
             ((u8 *)&g_GameState)[0x5B4] = 0;
-            if (D_8009C13D == 2) {
+            if (g_EvDrinkForGrownups == 2) {
                 obj->substate = 6;
                 obj->substate2 = 1;
             } else {
@@ -1276,7 +1276,7 @@ void info2_SceneStepMultiFlag(Obj *obj) {
             obj->substate = 4;
             obj->substate2 = 0;
         }
-        if (D_8009C13D == 1 && D_8009C268 != 0 && D_8009C26C != 0) {
+        if (g_EvDrinkForGrownups == 1 && D_8009C268 != 0 && D_8009C26C != 0) {
             obj->substate = 6;
             obj->substate2 = 0;
         }
@@ -1401,7 +1401,7 @@ void info2_DialogueTwoSpeakersB(Obj *obj) {
             first->parent->state = 3;
             info2_SetOwnAnim(first, 3, 0);
             obj->substate2++;
-            if (D_8009C1B7 != 255) {
+            if (g_EvPhoenixsFavorite != 255) {
                 obj->clut = 200;
                 Audio_StartUncachedEntry(0xAB, 0, 0);
             } else {
@@ -1461,12 +1461,12 @@ void info2_DialogueTwoSpeakersB(Obj *obj) {
     }
 }
 
-/* Waits until D_8009C141 is clear and game-state byte 2 is set, then calls
+/* Waits until g_EvMousePigBag is clear and game-state byte 2 is set, then calls
    Audio_StartUncachedEntry(0x35, 0, 0) (probably plays a sound); then resets. */
 void info2_WaitFlagStartAudio(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        if (D_8009C141 == 0 && g_GameState.unk2 != 0) {
+        if (g_EvMousePigBag == 0 && g_GameState.unk2 != 0) {
             Audio_StartUncachedEntry(0x35, 0, 0);
             obj->substate2++;
         }
@@ -1577,7 +1577,7 @@ void info2_SceneDispatchC292(Obj *obj) {
     case 9:
         switch (obj->substate2) {
         case 0:
-            if (D_8009C141 == 0 && g_GameState.unk2 != 0) {
+            if (g_EvMousePigBag == 0 && g_GameState.unk2 != 0) {
                 Audio_StartUncachedEntry(0x35, 0, 0);
                 obj->substate2++;
             }

@@ -82,7 +82,7 @@ void x00_TurnTowardCamSteeringBack(Obj *obj);
 void x00_CheckProgInitSpriteUpdate(Obj *obj) {
     switch (obj->state) {
     case 0:
-        if (D_8009C114 != 0xFF) {
+        if (g_EvICantSwim != 0xFF) {
             obj->state = 3;
             break;
         }
@@ -132,7 +132,7 @@ void x00_SetUpThreeLinkedArea(Obj *obj) {
     /* Access g_AbilityFlags via the game state so GCC reuses its address. */
     *(u32 *)((u8 *)&g_GameState + 0x4C) |= 8;
 #endif
-    if (D_8009C114 == 0xFF) {
+    if (g_EvICantSwim == 0xFF) {
         obj->state = 3;
         return;
     }

@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern u8 *D_8007F938[];
-extern u8 D_8009C1BF, g_ScreenFadeAlpha;
+extern u8 g_EvWheredTheLightsGo, g_ScreenFadeAlpha;
 extern volatile u8 g_AreaTransitionState;
 
 /* Load the area color and advance the fade in steps of eight. */
@@ -23,7 +23,7 @@ void x02_AreaFade(Obj *obj) {
         g_BgColorG1 = g;
         g_BgColorB1 = b;
         obj->state++;
-        switch (D_8009C1BF) {
+        switch (g_EvWheredTheLightsGo) {
         case 1:
         case 2:
         case 3:
@@ -71,7 +71,7 @@ void x02_AreaFade(Obj *obj) {
             g_GameState.unk3D = 2;
             g_ScreenFadeAlpha = -g_ScreenFadeAlpha;
             obj->state = 3;
-        } else if (D_8009C1BF == 0xFF) {
+        } else if (g_EvWheredTheLightsGo == 0xFF) {
             obj->state = 1;
         }
         break;
@@ -87,7 +87,7 @@ void x02_SpawnGoldFlowerIfReady(Obj *obj) {
     SPos pos;
     s8 spawned = 0;
 
-    if ((u32)g_GameState.unk34 >= g_NextVitalityAP && D_8009C133 && !D_8009C34C) {
+    if ((u32)g_GameState.unk34 >= g_NextVitalityAP && g_EvPlantFlowerGarden && !D_8009C34C) {
         pos.x = 0xB0;
         pos.y = -0x38;
         pos.z = 0;
@@ -102,7 +102,7 @@ void x02_SpawnGoldFlowerIfReady(Obj *obj) {
 void x02_SpawnGoldFlowerIfReady(void) {
     SPos pos;
 
-    if ((u32)g_GameState.unk34 >= g_NextVitalityAP && D_8009C133 && !D_8009C34C) {
+    if ((u32)g_GameState.unk34 >= g_NextVitalityAP && g_EvPlantFlowerGarden && !D_8009C34C) {
         pos.x = 0xB0;
         pos.y = -0x38;
         pos.z = 0;
@@ -123,7 +123,7 @@ void x02_LockPlayerCtrlProgEvent(Obj *obj) {
         if (!g_GameplayActive) {
             break;
         }
-        progress = D_8009C133;
+        progress = g_EvPlantFlowerGarden;
         if (!progress || progress == 0xFF || (u32)g_GameState.unk34 < g_NextVitalityAP) {
             break;
         }
@@ -175,7 +175,7 @@ void x02_ManageProgObjSpawnUpdate(Obj *obj) {
 #ifdef VERSION_JP
             s8 spawned = 0;
 
-            if ((u32)g_GameState.unk34 >= g_NextVitalityAP && D_8009C133 && !D_8009C34C) {
+            if ((u32)g_GameState.unk34 >= g_NextVitalityAP && g_EvPlantFlowerGarden && !D_8009C34C) {
                 pos.x = 0xB0;
                 pos.y = -0x38;
                 pos.z = 0;
@@ -186,7 +186,7 @@ void x02_ManageProgObjSpawnUpdate(Obj *obj) {
                 obj->state = 2;
             }
 #else
-            if ((u32)g_GameState.unk34 >= g_NextVitalityAP && D_8009C133 && !D_8009C34C) {
+            if ((u32)g_GameState.unk34 >= g_NextVitalityAP && g_EvPlantFlowerGarden && !D_8009C34C) {
                 pos.x = 0xB0;
                 pos.y = -0x38;
                 pos.z = 0;
@@ -259,13 +259,13 @@ void x02_SpawnThreeObjGroupsAdjust(Obj *parent) {
             obj->y.h.i -= 320;
         }
     }
-    if (D_8009C1A9 == 0xFF) {
+    if (g_EvSevenFriends == 0xFF) {
         for (i = 0; i < 6; i++) {
             obj = g_ScriptObjSlots[i + 2];
             obj->y.h.i -= 320;
         }
     }
-    if (!D_8009C1A9) {
+    if (!g_EvSevenFriends) {
         for (i = 0; (entry = &D_8011BDC4[i])->flags != 0xFF; i++) {
             obj = Actor_AllocEnemy();
 

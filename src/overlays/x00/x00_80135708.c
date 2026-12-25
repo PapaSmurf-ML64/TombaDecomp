@@ -200,7 +200,7 @@ void x00_SpawnCycleAnimNpc(Obj *obj) {
     u8 *state = (u8 *)obj + 0x1C;
     Obj *child;
 
-    switch (D_8009C111) {
+    switch (g_EvWhoAreYou) {
     case 0:
         child = Actor_AllocEnemy();
         if (child != NULL) {
@@ -525,7 +525,7 @@ void x00_SpawnApproachEnemyTarget(Obj *obj) {
     Obj **target = (Obj **)&obj->dispatchList;
     Obj *child;
 
-    if (D_8009C1B2 == 255) {
+    if (g_EvAHungryMonkey == 255) {
         obj->state = 3;
     }
     if (D_8009C225 < 6) {
@@ -573,7 +573,7 @@ s16 x00_CountAvailableEventTriggersRemember(Obj *obj) {
             }
             if (g_AbilityFlags & 0x20) {
 #else
-        if (D_8009C1B2 != 255) {
+        if (g_EvAHungryMonkey != 255) {
             if (g_PlayerY < -290 && g_Player.hitFlag &&
                 (u16)(g_PlayerXRef[1] - 328) < 16 && g_PlayerControlMode == 1 &&
                 (sp_PadPressed & sp_BtnConfirm) && !g_ItemUseActive) {
@@ -716,7 +716,7 @@ void x00_RunApproachEnemyDialog(Obj *obj) {
             actor->state = 1;
             actor->substate = 0;
             actor->substate2 = 0;
-            if (!D_8009C1B2) {
+            if (!g_EvAHungryMonkey) {
                 Audio_StartUncachedEntry(166, 0, 0);
                 obj->clut = 300;
                 obj->substate = 6;
@@ -970,7 +970,7 @@ void x00_SpawnTargetRunEventReady(Obj *obj) {
             Obj **target = (Obj **)&obj->dispatchList;
             Obj *child;
 
-            if (D_8009C1B2 == 255) {
+            if (g_EvAHungryMonkey == 255) {
                 obj->state = 3;
             }
             if (D_8009C225 < 6) {

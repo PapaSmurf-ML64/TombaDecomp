@@ -71,7 +71,7 @@ void x01_SelectMsgFacingReleasePlayer(Obj *obj) {
 }
 
 extern void *x01_actorAnimsC[];
-extern u8 D_8009C127;
+extern u8 g_EvTheBrokenFountain;
 void x01_AltAnimFramesTimeEvent(Obj *obj);
 
 /* Initialize the variant and select its interaction handler from the progress flag. */
@@ -97,7 +97,7 @@ void x01_InitVariantSelectInteractHandler(Obj *obj) {
         *(s16 *)&obj->actionId = variant;
         *(void *volatile *)&obj->anim = x01_actorAnimsC[variant];
         obj->brightness = 0;
-        if (D_8009C127 == 255) {
+        if (g_EvTheBrokenFountain == 255) {
             if (obj->variant) {
                 obj->state = 3;
             } else {
@@ -133,8 +133,8 @@ typedef struct {
     u16 armed;
 } X01Trigger;
 
-extern u8 D_8009C1C1, D_8009C246, D_8009C247;
-extern u8 D_8009C11A, D_8009C426;
+extern u8 g_EvReadySetGo, D_8009C246, D_8009C247;
+extern u8 g_EvALostChild, D_8009C426;
 void x01_MovePlayerEventPosWait(Obj *obj);
 void x01_ActivateTriggerTargetCouldSpawned(Obj *obj);
 
@@ -142,7 +142,7 @@ void x01_ActivateTriggerTargetCouldSpawned(Obj *obj);
 void x01_SpawnTargetAreaTriggerProg(X01Trigger *trigger) {
     Obj *obj;
 
-    if (D_8009C11A < 2 && !(g_AbilityFlags & 0x100)) {
+    if (g_EvALostChild < 2 && !(g_AbilityFlags & 0x100)) {
         obj = Actor_AllocEnemy();
         if (obj) {
             obj->active = 1;
@@ -164,7 +164,7 @@ void x01_SpawnTargetAreaTriggerProg(X01Trigger *trigger) {
 
 /* Arm the area event when the player is near its target and presses the required input. */
 s32 x01_ArmAreaEventPlayerNear(X01Trigger *trigger) {
-    u32 mode = D_8009C11A;
+    u32 mode = g_EvALostChild;
     Obj *target = trigger->target;
     s32 success = 0;
     u8 phase;
@@ -329,7 +329,7 @@ void x01_ShowMsgStageLaunchTarget(X01Trigger *trigger) {
                 obj->state = 3;
                 obj->substate = 0;
                 obj->substate2 = 0;
-                D_8009C11A = 2;
+                g_EvALostChild = 2;
                 *(u32 *)((u8 *)&g_GameState + 0x4C) |= 0x100;
 #else
                 {
@@ -360,7 +360,7 @@ void x01_ShowMsgStageLaunchTarget(X01Trigger *trigger) {
                 }
                 flags = &g_AbilityFlags;
                 old = *flags;
-                D_8009C11A = 2;
+                g_EvALostChild = 2;
                 *flags = old | 0x100;
 #endif
                 Text_AllocObject(messageId, 2);
@@ -391,7 +391,7 @@ void x01_ShowMsgStageLaunchTarget(X01Trigger *trigger) {
                 obj->state = 3;
                 obj->substate = 0;
                 obj->substate2 = 0;
-                D_8009C11A = 2;
+                g_EvALostChild = 2;
                 g_EventLocked = 0;
                 g_PlayerStatusFlags = 0;
                 g_InputLocked = 0;
@@ -426,7 +426,7 @@ void x01_ShowMsgStageLaunchTarget(X01Trigger *trigger) {
                 }
                 flags = &g_AbilityFlags;
                 old = *flags;
-                D_8009C11A = 2;
+                g_EvALostChild = 2;
                 g_EventLocked = 0;
                 g_PlayerStatusFlags = 0;
                 g_InputLocked = 0;
@@ -600,7 +600,7 @@ void x01_ActivateTriggerTargetCouldSpawned(Obj *obj) {
     u8 *progress;
 
     obj->state = 3;
-    switch (D_8009C1C1) {
+    switch (g_EvReadySetGo) {
     case 1:
     case 3:
         progress = &D_8009C246;
@@ -617,7 +617,7 @@ void x01_ActivateTriggerTargetCouldSpawned(Obj *obj) {
                 child->variant = 0;
                 child->z.h.i = 618;
                 *target = child;
-                D_8009C1C1 = 3;
+                g_EvReadySetGo = 3;
                 *progress = 0;
                 D_8009C247 = 0;
                 obj->state = 1;
@@ -665,7 +665,7 @@ s16 x01_CheckProgSpecificTriggerLatch(Obj *obj) {
     s32 success = 0;
     u16 pressed;
 
-    switch (D_8009C1C1) {
+    switch (g_EvReadySetGo) {
     case 1:
         switch (D_8009C246) {
         case 0:
@@ -941,7 +941,7 @@ void x01_RunOneTwoConversationsRestore(Obj *obj) {
             case 254:
                 D_8009C246 = 0;
                 *result = 0;
-                D_8009C1C1 = 2;
+                g_EvReadySetGo = 2;
                 obj->substate = 0;
                 obj->substate2 = 0;
                 break;
@@ -989,7 +989,7 @@ void x01_TurnPlayerTargetTowardShow(Obj *obj) {
         break;
     case 2:
         if (g_GameState.unk3D == 1) {
-            D_8009C1C1 = 1;
+            g_EvReadySetGo = 1;
             D_8009C246 = 0;
             D_8009C247 = 0;
             g_NextStage = g_Stage;
@@ -1027,7 +1027,7 @@ void x01_ShowEventMsgReturnCtrl(Obj *obj) {
             g_InputLocked = 0;
             g_HudHidden = 0;
             g_EventLocked = 0;
-            D_8009C1C1 = 1;
+            g_EvReadySetGo = 1;
             D_8009C246 = 1;
             g_PlayerStatusFlags = 0;
             g_PlayerState = 1;
@@ -1049,7 +1049,7 @@ void x01_ShowEventMsgReturnCtrl(Obj *obj);
 
 /* Select the event handler from the two progress bytes. */
 void x01_SelectEventHandlerTwoProg(Obj *obj) {
-    switch (D_8009C1C1) {
+    switch (g_EvReadySetGo) {
     case 1:
         switch (D_8009C246) {
         case 0:
@@ -1087,7 +1087,7 @@ void x01_LinkTwoTargetsSpawnThirty(Obj *obj) {
     s16 count, i;
 
     obj->state = 3;
-    if (D_8009C1BE == 255) {
+    if (g_EvLeafButterflies == 255) {
         return;
     }
     first = (Obj *)PoolD4b_Alloc();
@@ -1152,7 +1152,7 @@ void x01_LinkTwoTargetsSpawnThirty(Obj *obj) {
 
 /* Test whether the progress flag is below 0xFF. */
 s32 x01_TestProgFlagFF(void) {
-    return D_8009C1BE != 0xFF;
+    return g_EvLeafButterflies != 0xFF;
 }
 
 extern u8 D_8009C249, D_8009C24A;
@@ -1207,7 +1207,7 @@ void x01_ShakeTargetRaisePlayerPartner(Obj *obj) {
             D_8009C249 = 1;
             D_8009C24A = 0;
         }
-        if (D_8009C1BE == 2) {
+        if (g_EvLeafButterflies == 2) {
             g_InputLocked = 1;
             g_HudHidden = 1;
             g_EventLocked = 1;
@@ -1225,9 +1225,9 @@ void x01_ShakeTargetRaisePlayerPartner(Obj *obj) {
         target->xRef->w = lift->x + ((Rand() & 3) * 256 - 384) * 256;
         target->y.w = lift->y + ((Rand() & 7) * 256 - 896) * 256;
         if (lift->timer && --lift->timer <= 0) {
-            D_8009C1BE = 3;
+            g_EvLeafButterflies = 3;
         }
-        if (D_8009C1BE == 4) {
+        if (g_EvLeafButterflies == 4) {
             target->xRef->w = lift->x;
             target->y.w = lift->y;
             /* Clear the vertical speed before loading the player position. */
@@ -1292,7 +1292,7 @@ void x01_InitFirstInputTriggerRun(X01Trigger *trigger) {
         {
             Obj *obj;
 
-            if (D_8009C11A < 2 && !(g_AbilityFlags & 0x100)) {
+            if (g_EvALostChild < 2 && !(g_AbilityFlags & 0x100)) {
                 obj = Actor_AllocEnemy();
                 if (obj) {
                     obj->active = 1;
@@ -1320,7 +1320,7 @@ void x01_InitFirstInputTriggerRun(X01Trigger *trigger) {
             s16 result;
             u16 pressed;
 
-            if (D_8009C11A >= 2) {
+            if (g_EvALostChild >= 2) {
                 result = 0;
                 goto check;
             }
@@ -1433,7 +1433,7 @@ void x01_InitDispatchEventReadyRelease(Obj *obj) {
         break;
     case 1:
         if (x01_CheckProgSpecificTriggerLatch(obj)) {
-            switch (D_8009C1C1) {
+            switch (g_EvReadySetGo) {
             case 1:
                 switch (D_8009C246) {
                 case 0:
@@ -1479,7 +1479,7 @@ void x01_InitTaskUpdateProgIncomplete(Obj *obj) {
         x01_LinkTwoTargetsSpawnThirty(obj);
         break;
     case 1:
-        active = D_8009C1BE != 0xFF;
+        active = g_EvLeafButterflies != 0xFF;
         if (active) {
             x01_ShakeTargetRaisePlayerPartner(obj);
         }
@@ -1508,7 +1508,7 @@ void x01_StartSpawnTimerOn32(Obj *obj) {
         work[2] = 0;
         /* Set the delay before checking the progress flag. */
         *(volatile s16 *)&obj->clut = D_8013BD38[Rand() & 7];
-        if (D_8009C11D) {
+        if (g_EvSaveTheDwarves) {
             obj->state++;
         } else {
             obj->state = 3;

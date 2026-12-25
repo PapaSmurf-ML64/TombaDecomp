@@ -42,7 +42,7 @@ They restore the player to state 1 only when `g_GameState.unk7` is clear.
 `x05_StartHelper62PlayCue` follows
 the same contact lifecycle with helper `0x62`. When the helper
 reaches state 2, the routine marks it for release by setting its
-state to 3. If `D_8009C17F` is clear, it calls
+state to 3. If `g_EvSafeMushroom` is clear, it calls
 `Audio_StartUncachedEntry(0x73, 0, 0)` before clearing the interaction state.
 
 ## Subtype setup and task release
@@ -76,8 +76,8 @@ allocation skips that record and continues with the next one.
 
 After the list, the initializer attempts two more type `0x32`
 allocations with fixed placements. The first uses update selector 5
-and starts in state 2 if `D_8009C146` is clear. The second uses
-selector 6 and starts in state 2 if `D_8009C174` is clear or
+and starts in state 2 if `g_EvRedHiddenPowers` is clear. The second uses
+selector 6 and starts in state 2 if `g_EvFoodForFuel` is clear or
 `D_8009C370` is set. For both fixed objects and type `0x32` objects
 from the list, bit `0x10` of `g_EvilPigsDefeated` adds 2 to object byte
 `0x03` and subtracts 12 from integer Y.

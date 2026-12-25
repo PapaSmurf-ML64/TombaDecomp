@@ -8,7 +8,7 @@ typedef struct {
 extern X00Command *D_801389E4[];
 extern void *D_8013A614, *D_8013A618, *D_8013A61C, *D_8013A620;
 extern void *D_8013A624, *D_8013A628, *D_8013A634;
-extern u8 g_MoveTableBounceA[], D_8009C115, g_PlayerHitFlag;
+extern u8 g_MoveTableBounceA[], g_EvInsideKokkaEggs, g_PlayerHitFlag;
 #ifdef VERSION_JP
 extern u16 sp_BtnCancel;
 #endif
@@ -26,7 +26,7 @@ void x00_InteractionScript(Obj *obj) {
     /* Volatile index reads keep the command advance after the state changes. */
     switch (state) {
     case 0:
-        if (D_8009C10D != 255) {
+        if (g_EvWiseMan100 != 255) {
             g_InputLocked = 1;
             switch (g_InventoryCounts[0]) {
             case 0:
@@ -41,7 +41,7 @@ void x00_InteractionScript(Obj *obj) {
                 obj->animSelect = 2;
                 break;
             }
-        } else if (D_8009C115 != 255) {
+        } else if (g_EvInsideKokkaEggs != 255) {
             g_InputLocked = 1;
             switch (g_InventoryCounts[0]) {
             case 0:

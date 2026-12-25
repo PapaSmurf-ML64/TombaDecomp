@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern u8 D_8009C124;
+extern u8 g_EvWhatIsThis;
 
 typedef struct {
     s16 flags;
@@ -30,7 +30,7 @@ void x17_SpawnActorListApplyRelease(Obj *parent) {
         return;
     }
     active = 1;
-    flags = &D_8009C1A9;
+    flags = &g_EvSevenFriends;
     for (; entry->flags != 0xFF; entry = &list[++i]) {
         /* Reload the flags separately from the terminator check. */
         if (*(volatile u16 *)&entry->flags & 0x80) {
@@ -158,7 +158,7 @@ void x17_SpawnActorList(Obj *parent) {
                 g_ScriptObjSlots[i] = obj;
                 /* Keep the parent store ahead of the position override check. */
                 *(Obj *volatile *)&obj->parent = parent;
-                if (D_8009C1A2) {
+                if (g_EvLetsRideTheRaft) {
                     switch (obj->subtype) {
                     case 0:
                         obj->x.h.i = 100;
@@ -186,7 +186,7 @@ void x17_SeqPlayerMoveMovieTwo(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        if (!D_8009C1A2 && g_GameplayActive) {
+        if (!g_EvLetsRideTheRaft && g_GameplayActive) {
             g_GameState.unk7 = 1;
             g_GameState.eventLock = 1;
             g_Player.state = 5;
@@ -277,7 +277,7 @@ void x17_SeqPlayerMoveMovieTwo(Obj *obj) {
     case 12:
         g_GameState.unk3D = 4;
         Seq_StartStageDefault();
-        D_8009C159 = 0xFF;
+        g_EvCivilizationMachine = 0xFF;
         obj->substate2++;
         /* fall through */
     case 13:
@@ -420,7 +420,7 @@ void x17_ManageObjListInitializationUpdate(Obj *obj) {
     case 0:
         x17_SpawnActorList(obj);
         obj->state++;
-        if (D_8009C124 != 0xFF) {
+        if (g_EvWhatIsThis != 0xFF) {
             goto done;
         }
         goto release_next_update;

@@ -10,7 +10,7 @@ typedef struct {
 
 extern X02Command *D_8011BC10[];
 extern void *D_8011EBF4, *D_8011EBF8[], *D_8011EBFC, *D_8011EC00;
-extern u8 g_MoveTableBounceA[], D_8009C19C;
+extern u8 g_MoveTableBounceA[], g_EvMillionYearOldWish;
 
 /* Run the area command list for movement, dialogue, fades and health recovery. */
 void x02_CommandList(Obj *obj) {
@@ -21,11 +21,11 @@ void x02_CommandList(Obj *obj) {
 
     switch (state) {
     case 0:
-        if (D_8009C1A9) {
+        if (g_EvSevenFriends) {
             obj->state = 3;
             break;
         }
-        if (!D_8009C19C) {
+        if (!g_EvMillionYearOldWish) {
             obj->animSelect = 0;
 #ifdef VERSION_JP
         } else {
@@ -443,7 +443,7 @@ void x02_SetSubtypeSpecificDelayUpdate(Obj *obj) {
 
     switch (state) {
     case 0:
-        if (D_8009C1A9) {
+        if (g_EvSevenFriends) {
             obj->state = 2;
             break;
         }

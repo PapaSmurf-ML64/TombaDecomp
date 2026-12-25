@@ -83,7 +83,7 @@ extern void **info2_propAnims;
 extern u8 D_8009C311;
 extern SBoxAttr info2_objBoxesF[];
 extern u8 D_8009C149;
-extern u8 D_8009C14A;
+extern u8 g_EvTreeOfKnowledgeKnows;
 extern u8 D_8009C312;
 extern SBoxAttr info2_objBoxesG[];
 extern u8 D_8009C16F;
@@ -95,7 +95,7 @@ void info2_CharInitTableFDFA0(Obj *obj);
  * The text boundary is provisional: the file starts after info2_CharUpdateD, at or
  * before info2_SpawnHelperGroupC. */
 
-extern u8 D_8009C332, D_8009C1A3, D_8009C367, D_8009C15E, D_8009C113;
+extern u8 D_8009C332, g_EvTakeOut, D_8009C367, g_EvImSoHungry, g_EvHideAndGoSeek;
 
 /* Probably: spawn the helper object (kind 3/n) for variant unkBA, with n
    and the follow-up step chosen by progress flags; as info2_SpawnHelperGroupA.
@@ -121,16 +121,16 @@ s16 info2_SpawnHelperGroupC(Obj *obj) {
         break;
     case 3:
         if (D_8009C332 == 4) {
-            if (D_8009C1A3 != 0xFF && D_8009C367 == 0) {
+            if (g_EvTakeOut != 0xFF && D_8009C367 == 0) {
                 obj->parent = Text_CreateDefault(3, 5, &pos);
                 obj->substate2 = 7;
                 D_8009C367 = 1;
             } else {
                 obj->parent = Text_CreateDefault(3, 6, &pos);
             }
-        } else if (D_8009C1A3 == 0xFF) {
+        } else if (g_EvTakeOut == 0xFF) {
             obj->parent = Text_CreateDefault(3, 6, &pos);
-        } else if (D_8009C1A3 != 0) {
+        } else if (g_EvTakeOut != 0) {
             obj->parent = Text_CreateDefault(3, 4, &pos);
         } else {
             obj->parent = Text_CreateDefault(3, 3, &pos);
@@ -139,7 +139,7 @@ s16 info2_SpawnHelperGroupC(Obj *obj) {
         count++;
         break;
     case 4:
-        if (D_8009C15E == 0xFF) {
+        if (g_EvImSoHungry == 0xFF) {
             obj->parent = Text_CreateDefault(3, 2, &pos);
         } else {
             obj->parent = Text_CreateDefault(3, 0, &pos);
@@ -149,7 +149,7 @@ s16 info2_SpawnHelperGroupC(Obj *obj) {
         count++;
         break;
     case 5:
-        if (D_8009C113 != 0xFF) {
+        if (g_EvHideAndGoSeek != 0xFF) {
             obj->parent = Text_CreateDefault(3, 0xC, &pos);
             obj->substate2 = 9;
         } else {
@@ -318,7 +318,7 @@ void info2_TalkFaceAndRestoreD(Obj *obj) {
             /* Set the timer before testing the progress flag. */
             *(volatile s16 *)&obj->timer = 4;
             obj->substate2 = 3;
-            if (D_8009C113 != 0xFF) {
+            if (g_EvHideAndGoSeek != 0xFF) {
                 obj->substate2 = 15;
             }
         }
@@ -400,7 +400,7 @@ void info2_CharUpdateE(Obj *obj) {
 }
 
 extern SBoxAttr info2_objBoxesK[];
-extern u8 D_8009C1BE;
+extern u8 g_EvLeafButterflies;
 
 /* Initialize the character object and choose its palette from its mode and progress. */
 void info2_CharInitPalette(Obj *obj) {
@@ -426,7 +426,7 @@ void info2_CharInitPalette(Obj *obj) {
         obj->renderFlags = 1;
         /* Keep the palette store ahead of the progress flag load. */
         *(volatile s16 *)&obj->clut = 0x7F48;
-        if (D_8009C1BE == 0xFF) {
+        if (g_EvLeafButterflies == 0xFF) {
             obj->state = 2;
         }
         break;
@@ -586,7 +586,7 @@ void info2_PopulateAreaActorsA(Obj *parent) {
     end = 255;
     group = 13;
     slots = g_ScriptObjSlots;
-    /* Use g_EvilPigsDefeated as a common base for D_8009C1A9 and D_8009C346. */
+    /* Use g_EvilPigsDefeated as a common base for g_EvSevenFriends and D_8009C346. */
     flags = stage + 0x3D6;
     for (; p->id != end; p = &list[++i]) {
         obj = Actor_AllocEnemy();
@@ -685,11 +685,11 @@ void info2_PopulateAreaActorsA(Obj *parent) {
                     obj->state = 2;
                 }
             }
-            if (obj->unkBA == 22 && D_8009C13E != end) {
+            if (obj->unkBA == 22 && g_EvRoadToBaccusLake != end) {
                 obj->state = 2;
             }
-            if ((!D_8009C13A || D_8009C13A == end) &&
-                (!D_8009C13D || D_8009C13D == end) && D_8009C258 == 2) {
+            if ((!g_EvWheresBabyMouse || g_EvWheresBabyMouse == end) &&
+                (!g_EvDrinkForGrownups || g_EvDrinkForGrownups == end) && D_8009C258 == 2) {
                 switch (i) {
                 case 3:
                     obj->xRef->h.i = 0x116;
@@ -700,7 +700,7 @@ void info2_PopulateAreaActorsA(Obj *parent) {
                 }
             }
             if (i == 11) {
-                if (D_8009C141 && D_8009C141 != end && D_8009C13D == end) {
+                if (g_EvMousePigBag && g_EvMousePigBag != end && g_EvDrinkForGrownups == end) {
                     obj->xRef->h.i = 27;
                     obj->y.h.i = 0x1B6;
                     obj->dirFlags = 3;
@@ -709,12 +709,12 @@ void info2_PopulateAreaActorsA(Obj *parent) {
                         g_PlayerXRef[1] = obj->xRef->h.i + 16;
                         g_PlayerY = obj->y.h.i;
                     }
-                    if (D_8009C13D >= 3) {
+                    if (g_EvDrinkForGrownups >= 3) {
                         obj->state = 2;
                     }
                 }
             }
-            if (i == 12 && D_8009C1B3 == end) {
+            if (i == 12 && g_EvPeachFlowerGas == end) {
                 obj->state = 2;
             }
         }
@@ -741,7 +741,7 @@ props:
         obj->animSelect = prop->animation;
         obj->unkB6 = prop->character;
     }
-    if (D_8009C13D == 255) {
+    if (g_EvDrinkForGrownups == 255) {
         obj = Actor_AllocEnemy();
         if (obj) {
             obj->active = 1;

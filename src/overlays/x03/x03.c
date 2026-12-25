@@ -61,7 +61,7 @@ void x03_HeightProfile(u8 *obj) {
     }
 }
 
-extern u8 D_8009C12B, D_8009C12D, D_8009C12F, D_8009C130, D_8009C258;
+extern u8 g_EvWhereDidIComeFrom, g_EvTheFamousDigger, g_EvMasterOfTheSkies, g_EvWhatsAFunga, D_8009C258;
 
 /* Run the area callback, check exits and handle player transitions. */
 void x03_AreaUpdate(Obj *obj) {
@@ -106,7 +106,7 @@ void x03_AreaUpdate(Obj *obj) {
                 } else if (sp_CameraX >= 3009 && sp_CameraY >= -1161) {
                     Event_TryStart((u8 *)obj, 1, 2);
                 }
-                if (D_8009C130 == 0xFF && (u32)((u16)sp_CameraX - 1912) < 24 &&
+                if (g_EvWhatsAFunga == 0xFF && (u32)((u16)sp_CameraX - 1912) < 24 &&
                     (u16)(sp_CameraY + 1386) < 16) {
                     D_800A5438 = 1;
                     D_800A5440 = 10;
@@ -116,7 +116,7 @@ void x03_AreaUpdate(Obj *obj) {
                 }
                 break;
             case 4:
-                if (D_8009C12B != 0xFF) {
+                if (g_EvWhereDidIComeFrom != 0xFF) {
                     Audio_InvalidateAndRestart(31, 0);
                 }
                 *transition = 0;
@@ -146,7 +146,7 @@ void x03_AreaUpdate(Obj *obj) {
                     (u16)(sp_CameraY + 1934) < 32) {
                     Player_ApproachAxisBy3(4250);
                 }
-                if (D_8009C12D == 0xFF && (u32)((u16)sp_CameraX - 3186) < 20 &&
+                if (g_EvTheFamousDigger == 0xFF && (u32)((u16)sp_CameraX - 3186) < 20 &&
                     (u16)(sp_CameraY + 1598) < 16) {
                     D_800A5438 = 1;
                     D_800A5440 = 12;
@@ -169,7 +169,7 @@ void x03_AreaUpdate(Obj *obj) {
                         }
                     }
                 }
-                event = &D_8009C12F;
+                event = &g_EvMasterOfTheSkies;
                 if (*event == 2) {
                     *event = 3;
                     Sound_KeyOffAll();

@@ -59,7 +59,7 @@ void x03_MoveLeftDownFixedPt(Obj *obj) {
     }
 }
 
-extern u8 D_8009C12F;
+extern u8 g_EvMasterOfTheSkies;
 
 /* Move upward with the player held 16 units above the actor. */
 void x03_MoveUpwardPlayerHeld16(Obj *obj) {
@@ -87,7 +87,7 @@ void x03_MoveUpwardPlayerHeld16(Obj *obj) {
         g_PlayerXRef[1] = obj->xRef->h.i;
         g_PlayerY = obj->y.h.i - 16;
         if (obj->inView == 0) {
-            D_8009C12F = 2;
+            g_EvMasterOfTheSkies = 2;
             obj->state = 3;
         }
         break;

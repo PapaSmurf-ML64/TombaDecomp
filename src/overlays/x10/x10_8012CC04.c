@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern SBoxAttr x10_objBoxesB[];
-extern u8 D_8009C334, D_8009C332, D_8009C1A3, D_8009C4A6;
+extern u8 D_8009C334, D_8009C332, g_EvTakeOut, D_8009C4A6;
 
 /* Handle contact, branch through the dialogue sequence, and bounce until inactive. */
 void x10_HandleContactBranchDialogSeq(Obj *obj) {
@@ -24,7 +24,7 @@ void x10_HandleContactBranchDialogSeq(Obj *obj) {
             obj->dirFlags = obj->onFlaggedCell & 1;
             obj->anim = x10_objBoxesB[obj->subtype].anims[1];
             Anim_ReloadCountdown(obj);
-            if (D_8009C1A3 == 1) {
+            if (g_EvTakeOut == 1) {
                 obj->parent = Text_CreateDefault(3, 0, &pos);
                 obj->substate2 = 10;
             } else {
@@ -139,7 +139,7 @@ void x10_HandleContactBranchDialogSeq(Obj *obj) {
 void x10_WaitProgCondsActivateSubstate(Obj *obj) {
     switch (obj->substate) {
     case 0:
-        if (D_8009C113 == 1 && D_8009C334 == 0) {
+        if (g_EvHideAndGoSeek == 1 && D_8009C334 == 0) {
             obj->substate = 1;
             obj->substate2 = 0;
         }
@@ -181,7 +181,7 @@ void x10_InitWaitTwoProgFlags(Obj *obj) {
         Obj_DispatchIfVisible(obj);
         switch (obj->substate) {
         case 0:
-            if (D_8009C113 == 1 && D_8009C334 == 0) {
+            if (g_EvHideAndGoSeek == 1 && D_8009C334 == 0) {
                 obj->substate = 1;
                 obj->substate2 = 0;
             }
@@ -211,7 +211,7 @@ void x10_SpawnOverlayActorsA(Obj *parent) {
     volatile SPos pos;
 
     for (i = 0, entry = list; entry->flags != 0xFF; entry = &list[++i]) {
-        if ((s16)entry->objVariant == 0x28 && D_8009C15A == 0xFF) {
+        if ((s16)entry->objVariant == 0x28 && g_EvFindCharles == 0xFF) {
             continue;
         }
         /* Test the type bit with a fresh load after the sentinel check. */
@@ -257,13 +257,13 @@ void x10_SpawnOverlayActorsA(Obj *parent) {
     pos.z = 0;
 }
 
-extern u8 D_8009C1C3;
+extern u8 g_EvJunglePigBag;
 
 /* Start event 0xB7 and reset the player state after a 200-tick delay. */
 void x10_StartEventB7ResetPlayer(Obj *obj) {
     switch (obj->substate) {
     case 0:
-        if (!D_8009C1C3) {
+        if (!g_EvJunglePigBag) {
             obj->substate = 1;
             obj->substate2 = 0;
         }
@@ -563,11 +563,11 @@ void x10_AdvanceStateClearSubstates(Obj *obj) {
     obj->state = state + 1;
 }
 
-extern u8 D_8009C187;
+extern u8 g_EvUnderwaterPigBag;
 
 /* Enter substate 1 when the progress flag is clear. */
 void x10_EnterSubstate1ProgFlag(Obj *obj) {
-    if (D_8009C187 == 0) {
+    if (g_EvUnderwaterPigBag == 0) {
         obj->substate = 1;
         obj->substate2 = 0;
     }
@@ -617,7 +617,7 @@ void x10_WaitAreaActivationHoldPlayer(Obj *obj) {
 void x10_WaitProgFlagRunSubstate(Obj *obj) {
     switch (obj->substate) {
     case 0:
-        if (D_8009C187 == 0) {
+        if (g_EvUnderwaterPigBag == 0) {
             obj->substate = 1;
             obj->substate2 = 0;
         }
@@ -644,7 +644,7 @@ void x10_InitEventTaskWaitProg(Obj *obj) {
     case 1:
         switch (obj->substate) {
         case 0:
-            if (D_8009C187 == 0) {
+            if (g_EvUnderwaterPigBag == 0) {
                 obj->substate = 1;
                 obj->substate2 = 0;
             }

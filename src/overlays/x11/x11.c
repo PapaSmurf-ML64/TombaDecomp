@@ -122,7 +122,7 @@ void x11_RunModelTransMoveLeft(Obj *obj) {
 
     switch (state) {
     case 0:
-        if (D_8009C174 == 0xFF) {
+        if (g_EvFoodForFuel == 0xFF) {
             obj->state = 2;
             break;
         }
@@ -426,7 +426,7 @@ void x11_LoadModelEnabledUpdateObj(Obj *obj) {
 
     switch (obj->state) {
     case 0:
-        if (D_8009C468 || !D_8009C1A2) {
+        if (D_8009C468 || !g_EvLetsRideTheRaft) {
             obj->state = 3;
             break;
         }

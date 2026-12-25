@@ -34,7 +34,7 @@ void x04_StartContactEventWaitHelper(Obj *obj) {
             obj->anim = x04_animsC[obj->subtype].anims[0];
             Anim_Step(obj, 0);
             obj->substate2 = 15;
-            if (!D_8009C144) {
+            if (!g_EvPaintingOfBigKey) {
                 obj->substate2 = 3;
                 obj->timer = 200;
                 Audio_StartUncachedEntry(0x38, 0, 0);

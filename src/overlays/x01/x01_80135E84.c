@@ -459,7 +459,7 @@ void x01_AlignPlayerObjHoldCtrl(Obj *obj) {
         obj->dispatchList |= 0x80;
         /* fall through */
     case 1:
-        if (D_8009C217 == 1 && !D_8009C41C && !D_8009C1BE) {
+        if (D_8009C217 == 1 && !D_8009C41C && !g_EvLeafButterflies) {
             g_InputLocked = 1;
             g_EventLocked = 1;
             g_GameState.unk6 = 1;

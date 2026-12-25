@@ -439,7 +439,7 @@ s32 info2_SpawnHelperC311(Obj *obj) {
     SPos pos;
 
     pos = *(SPos *)&obj->x;
-    if (D_8009C15B == 0) {
+    if (g_EvWhatsUnderForest == 0) {
         if (D_8009C311 == 0) {
             *(Obj **)((u8 *)obj + 0x90) = Text_CreateDefault(2, 4, &pos);
             D_8009C311++;
@@ -474,7 +474,7 @@ s16 info2_SpawnHelperGroupA(Obj *obj) {
     case 1:
         /* D_8009C311, read through the game state. */
         if (((u8 *)&g_GameState)[0x671] == 0) {
-            if (D_8009C15B == 0) {
+            if (g_EvWhatsUnderForest == 0) {
                 ((u8 *)&g_GameState)[0x671] = 1;
             } else {
                 ((u8 *)&g_GameState)[0x671] = 2;
@@ -916,7 +916,7 @@ void info2_SetDirAnimRememberA(Obj *obj, s16 anim, s16 frame) {
 }
 
 extern u8 D_8009C149;
-extern u8 D_8009C14A;
+extern u8 g_EvTreeOfKnowledgeKnows;
 extern u8 D_8009C312;
 
 /* Probably spawns a helper object at this object's position (kind 2/2 if
@@ -926,7 +926,7 @@ s32 info2_SpawnParentHelperC312(Obj *obj) {
     SPos pos;
 
     pos = *(SPos *)&obj->x;
-    if (D_8009C14A != 0) {
+    if (g_EvTreeOfKnowledgeKnows != 0) {
         obj->parent = Text_CreateDefault(2, 2, &pos);
     } else if (D_8009C149 != 0) {
         D_8009C312++;

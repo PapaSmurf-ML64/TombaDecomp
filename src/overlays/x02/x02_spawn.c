@@ -30,11 +30,11 @@ void x02_SpawnRandomBurstEffect(s32 group, s32 x, s32 y, s32 z) {
 
 /* Select the substate from progress flags and reset its step. */
 void x02_SelectSubstateProgFlagsReset(Obj *obj) {
-    if (D_8009C1A9 == 0xFF) {
+    if (g_EvSevenFriends == 0xFF) {
         obj->substate = 3;
     } else if (D_8009C35F == 6) {
         obj->substate = 2;
-    } else if (!D_8009C1A9 && g_EvilPigsDefeated == 0x7F) {
+    } else if (!g_EvSevenFriends && g_EvilPigsDefeated == 0x7F) {
         obj->substate = 1;
     } else {
         obj->substate = 0;
@@ -44,7 +44,7 @@ void x02_SelectSubstateProgFlagsReset(Obj *obj) {
 
 void x02_ChangeStartingFrameRequestedAnim(Obj *obj, s16 animation, s16 frame);
 void Gfx_DrawScreenFade(s32);
-extern u8 g_PlayerHitFlag, g_CameraTransitionFlag, D_8009C352, D_8009C17D, D_8009C123, D_8009C41A;
+extern u8 g_PlayerHitFlag, g_CameraTransitionFlag, D_8009C352, g_EvBaronsStrength, g_EvAMansBestFriend, D_8009C41A;
 
 /* Run the progress sequence with orbiting sprites and timed dialogue. */
 void x02_RunProgSeqOrbitSprites(Obj *obj) {
@@ -629,12 +629,12 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
         if (speaker->parent->state == 2) {
             speaker->parent->state = 3;
             x02_ChangeStartingFrameRequestedAnim(speaker, 0, 0);
-            if (D_8009C17D == 0xFF) {
+            if (g_EvBaronsStrength == 0xFF) {
                 /* This path passes the position without initializing it. */
                 speaker->parent = Text_CreateDefault(7, 6, &pos);
                 x02_ChangeStartingFrameRequestedAnim(speaker, 2, 0);
                 obj->substate2 = 25;
-            } else if (D_8009C123) {
+            } else if (g_EvAMansBestFriend) {
                 pos = *(SPos *)&speaker->x;
                 pos.y -= 80;
                 speaker->parent = Text_CreateDefault(7, 7, &pos);
@@ -898,13 +898,13 @@ void x02_DispatchProgEventUpdatePlayer(Obj *obj) {
     case 0: {
         s32 next;
 
-        if (D_8009C1A9 == 0xFF) {
+        if (g_EvSevenFriends == 0xFF) {
             next = 3;
             goto start;
         } else if (D_8009C35F == 6) {
             next = 2;
             goto start;
-        } else if (!D_8009C1A9 && g_EvilPigsDefeated == 0x7F) {
+        } else if (!g_EvSevenFriends && g_EvilPigsDefeated == 0x7F) {
             next = 1;
         start:
             obj->substate = next;

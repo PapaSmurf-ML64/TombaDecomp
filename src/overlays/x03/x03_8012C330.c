@@ -111,7 +111,7 @@ void x03_SeqThreeEffectsAwardItem(Obj *obj) {
     }
 }
 
-extern u8 D_8009C1B9;
+extern u8 g_EvCharlesPants;
 extern u8 D_8009C26B;
 extern void *volatile D_80138D7C;
 
@@ -127,7 +127,7 @@ void x03_InitActorDispatchEventPhase(Obj *obj) {
 
     switch (obj->state) {
     case 0:
-        if (D_8009C1B9 == 0xFF) {
+        if (g_EvCharlesPants == 0xFF) {
             obj->state = 3;
             break;
         }

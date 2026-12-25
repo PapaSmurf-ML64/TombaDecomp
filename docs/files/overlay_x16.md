@@ -16,7 +16,7 @@ Area overlay. Its own code is in `src/overlays/x16/x16.c` and `src/overlays/x16/
 | `x16_SetPlayerModeAdjustPlayer` | Set the player mode or adjust the player coordinate by one. |
 | `x16_ObjClose` | Set the object's state to 3. |
 | `x16_AdvanceUpdateReleaseObjState` | Advance, update or release the object. |
-| `x16_SpawnList1` | Spawn objects from the first list when `D_8009C155` equals 255. Proposed name: `x16_SpawnList1`. |
+| `x16_SpawnList1` | Spawn objects from the first list when `g_EvWeNeedPower` equals 255. Proposed name: `x16_SpawnList1`. |
 | `x16_Nop2` | Return immediately. |
 | `x16_ObjClose2` | Set the object's state to 3. |
 | `x16_InitObjAdvanceStateRelease` | Initialize, advance or release the object. |
@@ -84,7 +84,7 @@ In `x16_SelectContactDialogRestoreIdle`, step 2 advances when the decremented ti
 
 `x16_InitRunEventSubstatesAdvance` initializes through `x16_InitSubtypeCloseObjProg`, which
 loads the subtype's bounds, model, and animation before checking
-`D_8009C155`. If that byte is `0xFF`, the initializer selects
+`g_EvWeNeedPower`. If that byte is `0xFF`, the initializer selects
 state 3 and the next update releases the object.
 
 In state 1, the task calls `Obj_DispatchIfVisible` before dispatching

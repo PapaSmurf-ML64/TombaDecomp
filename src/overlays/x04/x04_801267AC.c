@@ -396,9 +396,9 @@ void x04_SelectContactEvent03(Obj *obj) {
         g_GameState.unk6 = 1;
 #endif
         pos = *(SPos *)&obj->x;
-        if (D_8009C1A5 == 0xFF) {
+        if (g_EvWhatsUnderwater == 0xFF) {
             obj->parent = Text_CreateDefault(4, 9, &pos);
-        } else if (D_8009C1A5) {
+        } else if (g_EvWhatsUnderwater) {
             obj->parent = Text_CreateDefault(4, 3, &pos);
         } else {
             obj->parent = Text_CreateDefault(4, 0, &pos);
@@ -531,7 +531,7 @@ void x04_ConsumeItem94RunThree(Obj *obj) {
     }
 }
 
-extern u8 D_8009C183;
+extern u8 g_EvMightyFishFood;
 
 /* Run events 4 through 9, moving and rotating the player between each exchange. */
 void x04_EventSequence(Obj *obj) {
@@ -540,7 +540,7 @@ void x04_EventSequence(Obj *obj) {
     Anim_Tick(&g_Player);
     switch (obj->substate2) {
     case 0:
-        if (D_8009C183) {
+        if (g_EvMightyFishFood) {
             obj->substate2 = 50;
             break;
         }
@@ -791,7 +791,7 @@ void x04_SelectEventSubstateProgContact(Obj *obj) {
     u8 progress;
     u8 contact;
 
-    if (D_8009C18A == 0) {
+    if (g_EvTenMathBeads == 0) {
         return;
     }
     if (g_ItemUseActive != 0 && g_ActiveItemId == 0x94) {
@@ -803,7 +803,7 @@ void x04_SelectEventSubstateProgContact(Obj *obj) {
 #else
     if (g_PlayerY >= -168 && g_PlayerOutfit != 1) {
 #endif
-        progress = D_8009C1A5;
+        progress = g_EvWhatsUnderwater;
         if (progress != 0 && progress != 0xFF) {
             obj->substate = 3;
             obj->substate2 = 0;
@@ -825,7 +825,7 @@ void x04_DispatchEventSubstateAdvanceAnim(Obj *obj) {
             u8 progress;
             u8 contact;
 
-            if (D_8009C18A == 0) {
+            if (g_EvTenMathBeads == 0) {
                 break;
             }
             if (g_ItemUseActive != 0 && g_ActiveItemId == 0x94) {
@@ -837,7 +837,7 @@ void x04_DispatchEventSubstateAdvanceAnim(Obj *obj) {
 #else
             if (g_PlayerY >= -168 && g_PlayerOutfit != 1) {
 #endif
-                progress = D_8009C1A5;
+                progress = g_EvWhatsUnderwater;
                 if (progress != 0 && progress != 0xFF) {
                     obj->substate = 3;
                     obj->substate2 = 0;
@@ -868,7 +868,7 @@ extern SBoxAttr x04_objBoxesA[];
 
 /* Initialize the object when the progress flag is set, then advance its state. */
 void x04_InitObjProgFlagSet(Obj *obj) {
-    if (D_8009C18A) {
+    if (g_EvTenMathBeads) {
         obj->boxHalfW = x04_objBoxesA[obj->subtype].box[0];
         obj->boxW = x04_objBoxesA[obj->subtype].box[1];
         obj->boxHalfH = x04_objBoxesA[obj->subtype].box[2];
@@ -903,7 +903,7 @@ void x04_InitUpdateReleaseActorLifecycle(Obj *obj) {
                 u8 progress;
                 u8 contact;
 
-                if (D_8009C18A == 0) {
+                if (g_EvTenMathBeads == 0) {
                     break;
                 }
                 if (g_ItemUseActive != 0 && g_ActiveItemId == 0x94) {
@@ -911,7 +911,7 @@ void x04_InitUpdateReleaseActorLifecycle(Obj *obj) {
                     obj->substate2 = 0;
                 }
                 if (g_PlayerY >= -168) {
-                    progress = D_8009C1A5;
+                    progress = g_EvWhatsUnderwater;
                     if (progress != 0 && progress != 0xFF) {
                         obj->substate = 3;
                         obj->substate2 = 0;
@@ -1056,7 +1056,7 @@ void x04_SetUpObjsModelAnim(Obj *obj) {
     obj->substate = 0;
     obj->dispatchList |= 0x80;
     obj->state++;
-    if (D_8009C1A9 != 1) {
+    if (g_EvSevenFriends != 1) {
         obj->state = 3;
     }
 }

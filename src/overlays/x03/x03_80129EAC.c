@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern SBoxAttr x03_objBoxesE[];
-extern u8 D_8009C130, D_8009C36B;
+extern u8 g_EvWhatsAFunga, D_8009C36B;
 
 /* The trigger stores a halfword continuation across unkC2 and padC3. */
 #define NEXT_PHASE(obj) (*(u16 *)((u8 *)(obj) + 0xC2))
@@ -27,11 +27,11 @@ void x03_FacePlayerRunDialogJump(Obj *obj) {
         obj->substate2 = 10;
         break;
     case 10:
-        progress = D_8009C130;
+        progress = g_EvWhatsAFunga;
         if (progress != 0xFF) {
             ready = 0;
             if (D_8009C36B) {
-                /* Read D_8009C130 again through game state to preserve the separate flag check. */
+                /* Read g_EvWhatsAFunga again through game state to preserve the separate flag check. */
                 ready = ((u8 *)&g_GameState)[0x490] != 0xFF;
             }
             if (ready) {
@@ -263,14 +263,14 @@ void x03_StartInteractOnContactEvent(Obj *obj) {
     }
 }
 
-extern u8 D_8009C1C5;
+extern u8 g_EvPreciousTreasureChest;
 
 /* Advance on contact or initialize the active substate when progress is complete. */
 void x03_AdvanceOnContactInitSubstate(Obj *obj) {
     if (obj->onFlaggedCell) {
         obj->substate++;
     }
-    if (D_8009C1C5 == 0xFF && obj->substate == 0) {
+    if (g_EvPreciousTreasureChest == 0xFF && obj->substate == 0) {
 #ifndef VERSION_JP
         obj->rotY = 1;
 #endif
@@ -281,7 +281,7 @@ void x03_AdvanceOnContactInitSubstate(Obj *obj) {
 
 /* Check both progress flags. */
 s16 x03_CheckProgFlags(void) {
-    if (D_8009C430 && D_8009C1C5 != 0xFF) {
+    if (D_8009C430 && g_EvPreciousTreasureChest != 0xFF) {
         return 1;
     }
     return 0;
@@ -298,7 +298,7 @@ void x03_HandleInteractDialogJumpingPlayer(Obj *obj) {
     Anim_Tick(obj);
     switch (obj->substate2) {
     case 0:
-        if (D_8009C1C5 == 0xFF) {
+        if (g_EvPreciousTreasureChest == 0xFF) {
             obj->onFlaggedCell = 0;
             obj->substate = 0;
             obj->substate2 = 0;
@@ -317,11 +317,11 @@ void x03_HandleInteractDialogJumpingPlayer(Obj *obj) {
         obj->substate2 = 10;
         break;
     case 10:
-        progress = D_8009C1C5;
+        progress = g_EvPreciousTreasureChest;
         if (progress != 0xFF) {
             ready = 0;
             if (D_8009C430) {
-                /* Read D_8009C1C5 again through game state to preserve the separate flag check. */
+                /* Read g_EvPreciousTreasureChest again through game state to preserve the separate flag check. */
                 ready = ((u8 *)&g_GameState)[0x525] != 0xFF;
             }
             if (ready) {
@@ -473,7 +473,7 @@ void x03_AdvanceTriggerRunSubstateIdx(Obj *obj) {
             if (obj->onFlaggedCell) {
                 obj->substate++;
             }
-            if (D_8009C1C5 == 0xFF && obj->substate == 0) {
+            if (g_EvPreciousTreasureChest == 0xFF && obj->substate == 0) {
 #ifndef VERSION_JP
                 obj->rotY = 1;
 #endif
@@ -514,7 +514,7 @@ void x03_SetTriggerBoundsAnimRetire(Obj *obj) {
     *(s32 *)((u8 *)obj + 0x88) = 0;
 #endif
     obj->depth = layer + 1;
-    if (D_8009C1C5 == 0xFF) {
+    if (g_EvPreciousTreasureChest == 0xFF) {
         obj->state = 3;
     }
 }
@@ -533,7 +533,7 @@ void x03_InitTriggerDispatchUpdateRelease(Obj *obj) {
                 if (obj->onFlaggedCell) {
                     obj->substate++;
                 }
-                if (D_8009C1C5 == 0xFF && obj->substate == 0) {
+                if (g_EvPreciousTreasureChest == 0xFF && obj->substate == 0) {
 #ifndef VERSION_JP
                     obj->rotY = 1;
 #endif

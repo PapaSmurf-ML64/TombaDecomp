@@ -991,7 +991,7 @@ void x03_Nop(void) {
 }
 
 extern Obj *g_LinkedObj;
-extern u8 D_8009C12B;
+extern u8 g_EvWhereDidIComeFrom;
 
 /* Select the object's starting state from the current area and progress. */
 void x03_SelectObjsStartingStateArea(Obj *obj) {
@@ -1004,7 +1004,7 @@ void x03_SelectObjsStartingStateArea(Obj *obj) {
         obj->substate = 9;
     }
     area = g_GameState.area;
-    if ((area == 0 || area == 4) && D_8009C12B != 0xFF && g_AreaEntry == 4) {
+    if ((area == 0 || area == 4) && g_EvWhereDidIComeFrom != 0xFF && g_AreaEntry == 4) {
         g_GameplayActive = 1;
 #ifdef VERSION_JP
         *(s32 *)((u8 *)obj + 0x60) = 1;

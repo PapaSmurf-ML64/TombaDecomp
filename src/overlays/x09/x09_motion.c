@@ -1140,14 +1140,14 @@ void x09_DriftInReleasedReturnIdle(Obj *obj) {
 }
 
 #ifndef VERSION_JP
-extern u8 D_8009C131;
+extern u8 g_EvMonsterHunt;
 
 /* Wait for the timed event or mirror the linked object's progress. */
 s32 x09_WaitTimedEventMirrorLinked(Obj *obj) {
     if (obj->subtype == 0) {
         switch (obj->substate3) {
         case 0:
-            if (D_8009C131 == 0xFF) {
+            if (g_EvMonsterHunt == 0xFF) {
                 obj->substate3 = 3;
             } else {
                 g_InputLocked = 1;
@@ -1177,7 +1177,7 @@ s32 x09_WaitTimedEventMirrorLinked(Obj *obj) {
     }
 }
 #else
-extern u8 D_8009C131;
+extern u8 g_EvMonsterHunt;
 #endif
 
 extern u8 D_8009C496, D_8009C3E6, D_8009C3EB;
@@ -1518,7 +1518,7 @@ void x09_SpawnAvailablePickupsInitLinked(Obj *obj) {
     Obj *linked;
 
     if (!(g_EvilPigsDefeated & 1)) {
-        if (D_8009C131 == 0xFF) {
+        if (g_EvMonsterHunt == 0xFF) {
             if (!D_8009C496 && !D_8009C3E6 && !obj->subtype) {
                 pos[0].h.i = 0xD90;
                 pos[1].h.i = -0x244;
@@ -1840,7 +1840,7 @@ void x09_StartAnimMoveLeftObj(Obj *obj) {
     }
 }
 
-extern u8 D_8009C134;
+extern u8 g_EvTearsFromAFlower;
 
 /* Run the dialogue interaction and restore the object's saved facing. */
 void x09_RunDialogInteractRestoreObjs(Obj *obj) {
@@ -1862,7 +1862,7 @@ void x09_RunDialogInteractRestoreObjs(Obj *obj) {
             facing = obj->onFlaggedCell;
             *(s16 *)obj->padBC = obj->dirFlags;
             obj->dirFlags = facing & 1;
-            if (!D_8009C134) {
+            if (!g_EvTearsFromAFlower) {
                 obj->parent = Text_CreateDefault(2, 6, &pos);
             } else {
                 obj->parent = Text_CreateDefault(2, 7, &pos);
@@ -1878,7 +1878,7 @@ void x09_RunDialogInteractRestoreObjs(Obj *obj) {
             Anim_ReloadCountdown(obj);
             /* Set the default delay before the progress flag is read. */
             *(volatile s16 *)&obj->timer = 4;
-            if (!D_8009C134) {
+            if (!g_EvTearsFromAFlower) {
                 Audio_StartUncachedEntry(0x28, 0, 0);
                 obj->timer = 200;
             }
@@ -1911,7 +1911,7 @@ void x09_RunDialogInteractRestoreObjs(Obj *obj) {
     }
 }
 
-extern u8 D_8009C134;
+extern u8 g_EvTearsFromAFlower;
 
 /* Move the sprite between its patrol bounds and advance on contact. */
 void x09_Patrol(Obj *obj) {
@@ -1970,7 +1970,7 @@ void x09_Patrol(Obj *obj) {
         obj->substate = 1;
         obj->substate2 = 0;
     }
-    if (D_8009C134 == 0xFF && obj->inView == 0) {
+    if (g_EvTearsFromAFlower == 0xFF && obj->inView == 0) {
         obj->state = 3;
     }
 }
@@ -2097,7 +2097,7 @@ void x09_WaitPlayerInRangeRun(Obj *obj) {
 
     switch (obj->state) {
     case 0:
-        if (D_8009C114 == 0 || g_PlayerX < 0x280) {
+        if (g_EvICantSwim == 0 || g_PlayerX < 0x280) {
             obj->state = 3;
             break;
         }
@@ -2355,7 +2355,7 @@ typedef struct {
 } X09Spawn;
 
 extern X09Spawn D_8012A630[];
-extern u8 D_8009C1BC;
+extern u8 g_EvWorldsGreatestPout;
 
 /* Spawn the area list and set each registered actor's state from progress flags. */
 void x09_SpawnAreaListSetRegistered(Obj *parent) {
@@ -2371,7 +2371,7 @@ void x09_SpawnAreaListSetRegistered(Obj *parent) {
     if (entry->flags == 0xFF) return;
     active = 3;
     end = 0xFF;
-    flags = &D_8009C134;
+    flags = &g_EvTearsFromAFlower;
     for (; entry->flags != end; entry = &D_8012A630[++i]) {
         /* Reload the flags separately from the terminator check. */
         if (*(volatile u16 *)&entry->flags & 0x80) {
@@ -2411,7 +2411,7 @@ void x09_SpawnAreaListSetRegistered(Obj *parent) {
                 obj->unk7A = entry->unkC;
                 obj->parent = parent;
                 g_ScriptObjSlots[i] = obj;
-                if (!obj->unkBA && D_8009C1BC == end) obj->state = 2;
+                if (!obj->unkBA && g_EvWorldsGreatestPout == end) obj->state = 2;
                 one = 1;
                 if (obj->unkBA == one) {
                     if (flags[0] == end) obj->state = active;
@@ -2422,7 +2422,7 @@ void x09_SpawnAreaListSetRegistered(Obj *parent) {
     }
 }
 
-extern u8 D_8009C1BB;
+extern u8 g_EvWorldsGreatestSmile;
 
 /* Cutscene: freeze the player, spawn effects (Text_CreateDefault) and play the first slot's animations by story flags, then release the player. */
 void x09_CutsceneFreezePlayerSpawnEffects(Obj *obj) {
@@ -2432,7 +2432,7 @@ void x09_CutsceneFreezePlayerSpawnEffects(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        if (D_8009C1BC == 0xFF) {
+        if (g_EvWorldsGreatestPout == 0xFF) {
             obj->state = 3;
         }
         obj->substate2++;
@@ -2450,15 +2450,15 @@ void x09_CutsceneFreezePlayerSpawnEffects(Obj *obj) {
         common_SetHudAnimAndLatch(&g_Player, 0, 0);
 #endif
         obj->substate2++;
-        if (D_8009C1BB == 1 && g_MushroomEffect == 1) {
+        if (g_EvWorldsGreatestSmile == 1 && g_MushroomEffect == 1) {
             Sound_PlayGetChannel(0x20);
             common_SetHudAnimAndLatch(&g_Player, 0x28, 0);
             obj->clut = 120;
             obj->substate2 = 4;
         }
-        if (D_8009C1BB == 0xFF) {
+        if (g_EvWorldsGreatestSmile == 0xFF) {
             obj->substate2 = 6;
-            if (D_8009C1BC == 1 && g_MushroomEffect == 2) {
+            if (g_EvWorldsGreatestPout == 1 && g_MushroomEffect == 2) {
                 Sound_Play(0x25, 0x28);
                 common_SetHudAnimAndLatch(&g_Player, 0x29, 0);
                 obj->clut = 120;
@@ -2480,7 +2480,7 @@ void x09_CutsceneFreezePlayerSpawnEffects(Obj *obj) {
         first->parent->state = 3;
         /* Volatile keeps this store ahead of the flag test. */
         *(volatile s16 *)&obj->clut = 1;
-        if (D_8009C1BB == 0) {
+        if (g_EvWorldsGreatestSmile == 0) {
 #ifdef VERSION_JP
             obj->clut = 200;
 #else
@@ -2534,7 +2534,7 @@ void x09_CutsceneFreezePlayerSpawnEffects(Obj *obj) {
         }
         first->parent->state = 3;
         *(volatile s16 *)&obj->clut = 1;
-        if (D_8009C1BC == 0) {
+        if (g_EvWorldsGreatestPout == 0) {
 #ifdef VERSION_JP
             obj->clut = 200;
 #else

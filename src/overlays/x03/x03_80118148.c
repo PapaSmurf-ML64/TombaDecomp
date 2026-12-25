@@ -878,7 +878,7 @@ s32 x03_SignalPlayerStateSlideLeft(Obj *obj) {
     return 0;
 }
 
-extern u8 D_8009C135, D_800A5443;
+extern u8 g_EvSmile, D_800A5443;
 
 /* Coordinate paired objects and pause the player during timed events. */
 void x03_CoordPairedObjsPausePlayer(Obj *obj) {
@@ -904,11 +904,11 @@ void x03_CoordPairedObjsPausePlayer(Obj *obj) {
                     Audio_StartUncachedEntry(41, 0, 0);
                 }
 #else
-                    if (D_8009C135 != 255) {
+                    if (g_EvSmile != 255) {
                         obj->substate3 = 4;
                         *(s16 *)((u8 *)obj + 0xAC) = 41;
                     }
-                } else if (!D_8009C135) {
+                } else if (!g_EvSmile) {
                     obj->substate3 = 1;
                     *(s16 *)((u8 *)obj + 0xAC) = 41;
                 }
@@ -990,11 +990,11 @@ void x03_CoordPairedObjsPausePlayer(Obj *obj) {
             }
 #else
             if (g_EvilPigsDefeated & 2) {
-                if (state == 2 && D_8009C1B6 != 255) {
+                if (state == 2 && g_EvWhenWindDiesDown != 255) {
                     obj->substate3 = 4;
                     *(s16 *)((u8 *)obj + 0xAC) = 170;
                 }
-            } else if (state == 1 && !D_8009C1B6) {
+            } else if (state == 1 && !g_EvWhenWindDiesDown) {
                 obj->substate3 = 1;
                 *(s16 *)((u8 *)obj + 0xAC) = 170;
             }
@@ -1044,7 +1044,7 @@ void x03_CoordPairedObjsPausePlayer(Obj *obj) {
             case 0:
                 break;
             case 1:
-                if (D_8009C143 == 255) {
+                if (g_EvLargeKeyHole == 255) {
                     obj->substate3 = 0;
                     break;
                 }
@@ -1069,11 +1069,11 @@ void x03_CoordPairedObjsPausePlayer(Obj *obj) {
             }
 #else
             if (D_8009C441) {
-                if (state == 2 && D_8009C143 != 255) {
+                if (state == 2 && g_EvLargeKeyHole != 255) {
                     obj->substate3 = 4;
                     *(s16 *)((u8 *)obj + 0xAC) = 55;
                 }
-            } else if (state == 1 && !D_8009C143) {
+            } else if (state == 1 && !g_EvLargeKeyHole) {
                 obj->substate3 = 1;
                 *(s16 *)((u8 *)obj + 0xAC) = 55;
             }

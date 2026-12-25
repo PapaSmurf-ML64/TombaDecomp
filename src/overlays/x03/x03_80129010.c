@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern SBoxAttr x03_objBoxesA[];
-extern u8 D_8009C12F;
+extern u8 g_EvMasterOfTheSkies;
 
 /* The continuation phase occupies two bytes in this actor. */
 #define NEXT_PHASE(obj) (*(u16 *)((u8 *)(obj) + 0xC2))
@@ -98,7 +98,7 @@ void x03_MovePlayerActorRunDeparture(Obj *obj) {
         common_SetHudAnimAndLatch(&g_Player, 20, 0);
         obj->timer = 120;
 #else
-        if (D_8009C12F != 0xFF) {
+        if (g_EvMasterOfTheSkies != 0xFF) {
             common_SetHudAnimAndLatch(&g_Player, 20, 0);
             obj->timer = 120;
         } else {
@@ -194,7 +194,7 @@ void x03_MovePlayerActorRunDeparture(Obj *obj) {
         break;
     case 70:
         obj->hitFlag = 0;
-        if (D_8009C12F != 0xFF) {
+        if (g_EvMasterOfTheSkies != 0xFF) {
             obj->substate2 = 71;
             obj->anim = x03_objBoxesA[obj->subtype].anims[1];
             Anim_Step(obj, 0);
@@ -291,7 +291,7 @@ void x03_MovePlayerActorRunDeparture(Obj *obj) {
         g_Player.xRef->h.i = obj->xRef->h.i;
         g_Player.y.h.i = obj->y.h.i - 16;
         if (!obj->inView) {
-            if (D_8009C12F != 0xFF) {
+            if (g_EvMasterOfTheSkies != 0xFF) {
                 g_Player.inView = 0;
                 Audio_InvalidateAndRestart(35, 0);
 #ifdef VERSION_JP
@@ -431,7 +431,7 @@ void x03_InitObjBoundsChooseAnim(Obj *obj) {
     obj->tpage = x03_objBoxesA[obj->subtype].tpage;
     /* Store the model before reading the animation progress flag. */
     *(volatile s32 *)&obj->model = sp_TexSlots[x03_objBoxesA[obj->subtype].idx];
-    if (D_8009C12F != 0xFF) {
+    if (g_EvMasterOfTheSkies != 0xFF) {
         obj->anim = x03_objBoxesA[obj->subtype].anims[1];
     } else {
         obj->anim = x03_objBoxesA[obj->subtype].anims[2];
@@ -464,13 +464,13 @@ void x03_StartProgEventPrepareTrans(Obj *obj) {
         if (obj->subtype != 0) break;
         switch (obj->substate) {
         case 0:
-            if (!(D_8009C36C && D_8009C12F == 0xFF)) {
+            if (!(D_8009C36C && g_EvMasterOfTheSkies == 0xFF)) {
                 s32 active = g_ItemUseActive == 1 && g_ActiveItemId == 0x42;
                 if (!active) break;
             }
             {
                 D_8009C36C = 0;
-                if (D_8009C12F != 0xFF) Inventory_Remove(0x42, 5);
+                if (g_EvMasterOfTheSkies != 0xFF) Inventory_Remove(0x42, 5);
                 obj->substate++;
                 obj->substate2 = 0;
             }

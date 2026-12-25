@@ -86,7 +86,7 @@ typedef struct InfoSpriteType {
 } InfoSpriteType;
 
 extern InfoSpriteType D_800EDAB8[];
-extern u8 D_8009C15C;
+extern u8 g_EvFlowerForest100;
 
 /* Set up the sprite and update its animation according to its substate. */
 void info_SpriteSubstateUpdate(Obj *obj) {
@@ -108,11 +108,11 @@ void info_SpriteSubstateUpdate(Obj *obj) {
         obj->drawMode = 13;
         obj->renderFlags = 0;
 #ifndef VERSION_JP
-        if (D_8009C15C == 0xFF) {
+        if (g_EvFlowerForest100 == 0xFF) {
             s32 variant;
             s32 expected;
 
-            if (D_8009C120 == selection) {
+            if (g_EvStopTheFight == selection) {
                 variant = obj->variant;
                 if (variant == 0x1C) {
                     goto palette;
@@ -715,12 +715,12 @@ void info_PlayerApplyEvent(Obj *obj) {
         id++;
         switch (*id) {
         case 15:
-            D_8009C1BD = 5;
+            g_EvSomethingsCookin = 5;
             Inventory_Remove(*id, 1);
             event[0] = 0;
             break;
         case 17:
-            D_8009C1BF = 4;
+            g_EvWheredTheLightsGo = 4;
             Inventory_Remove(*id, 1);
             event[0] = 0;
             break;

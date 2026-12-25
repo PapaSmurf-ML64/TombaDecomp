@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern SBoxAttr x03_objBoxesB[];
-extern u8 D_8009C12D;
+extern u8 g_EvTheFamousDigger;
 
 /* The continuation field spans unkC2 and padC3. */
 #define NEXT_PHASE(obj) (*(u16 *)((u8 *)(obj) + 0xC2))
@@ -27,11 +27,11 @@ void x03_RunTrigger41sDialogMove(Obj *obj) {
         obj->substate2 = 10;
         break;
     case 10:
-        progress = D_8009C12D;
+        progress = g_EvTheFamousDigger;
         if (progress != 0xFF) {
             ready = 0;
             if (g_Area == 5) {
-                /* Read D_8009C12D again through game state for this separate test. */
+                /* Read g_EvTheFamousDigger again through game state for this separate test. */
                 ready = ((u8 *)&g_GameState)[0x48D] == 1;
             }
             if (ready) {
@@ -105,7 +105,7 @@ void x03_RunTrigger41sDialogMove(Obj *obj) {
     case 91:
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            if (D_8009C12D != 0xFF) {
+            if (g_EvTheFamousDigger != 0xFF) {
                 obj->anim = x03_objBoxesB[obj->subtype].anims[5];
                 Anim_Step(obj, 0);
             } else {
@@ -215,7 +215,7 @@ void x03_InitObjBoundsChooseAnim2(Obj *obj) {
     obj->tpage = x03_objBoxesB[obj->subtype].tpage;
     /* Store the model before reading the animation progress flag. */
     *(volatile s32 *)&obj->model = sp_TexSlots[x03_objBoxesB[obj->subtype].idx];
-    if (D_8009C12D != 0xFF) {
+    if (g_EvTheFamousDigger != 0xFF) {
         obj->anim = x03_objBoxesB[obj->subtype].anims[5];
         Anim_Step(obj, 0);
     } else {

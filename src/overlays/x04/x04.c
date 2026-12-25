@@ -431,7 +431,7 @@ void x04_AreaExits(Obj *obj) {
             } else if (sp_CameraY < -949) {
                 g_Player.depth = -8;
             }
-            if (!(g_EvilPigsDefeated & 8) && D_8009C13D != 255) {
+            if (!(g_EvilPigsDefeated & 8) && g_EvDrinkForGrownups != 255) {
                 x04_SelectEntry0LeftBound((u8 *)obj);
                 break;
             }
@@ -574,7 +574,7 @@ void x04_AreaExits(Obj *obj) {
             } else if (sp_CameraY < -949) {
                 g_Player.depth = -8;
             }
-            if (!(g_EvilPigsDefeated & 8) && D_8009C13D != 255) {
+            if (!(g_EvilPigsDefeated & 8) && g_EvDrinkForGrownups != 255) {
                 x04_SelectEntry7RightBound((u8 *)obj);
                 break;
             }
@@ -869,7 +869,7 @@ void x04_AreaExits(Obj *obj) {
                     break;
                 }
                 if (sp_CameraX >= 287 && sp_CameraY >= -879 &&
-                    *(mode = &g_PlayerControlMode) != 3 && D_8009C159 == 255) {
+                    *(mode = &g_PlayerControlMode) != 3 && g_EvCivilizationMachine == 255) {
                     obj->substate = 6;
                     *mode = 0;
                     g_Player.active = 3;

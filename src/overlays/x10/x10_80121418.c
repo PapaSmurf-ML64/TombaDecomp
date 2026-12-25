@@ -582,7 +582,7 @@ void x10_StartPlayerEvent13Release(Obj *obj) {
         obj->dispatchList |= 0x80;
         break;
     case 1:
-        if (D_8009C217 == 1 && !D_8009C41C && !D_8009C1BE) {
+        if (D_8009C217 == 1 && !D_8009C41C && !g_EvLeafButterflies) {
             u16 *facing = &g_Player.dirFlags;
             g_InputLocked = 1;
             g_EventLocked = 1;

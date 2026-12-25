@@ -1040,8 +1040,8 @@ void info2_PadMove(Obj *obj) {
     }
 }
 
-extern u8 D_8009C1BD, D_8009C1BF;
-extern u8 D_8009C255, D_8009C137, D_8009C1B3;
+extern u8 g_EvSomethingsCookin, g_EvWheredTheLightsGo;
+extern u8 D_8009C255, g_EvCantStopCrying, g_EvPeachFlowerGas;
 extern u8 D_8009C32E, D_8009C32F, D_8009C33F;
 
 /* Event start, as info3 func_800E8EF8: 0 = reset movement and face the
@@ -1076,7 +1076,7 @@ void info2_PlayerCheckStageFlags(Obj *obj) {
         }
         switch (g_ActiveItemId) {
         case 15:
-            D_8009C1BD = 5;
+            g_EvSomethingsCookin = 5;
             Inventory_Remove(g_ActiveItemId, 1);
             g_ItemUseActive = 0;
             break;
@@ -1085,7 +1085,7 @@ void info2_PlayerCheckStageFlags(Obj *obj) {
             g_ItemUseActive = 0;
             break;
         case 17:
-            D_8009C1BF = 4;
+            g_EvWheredTheLightsGo = 4;
             Inventory_Remove(g_ActiveItemId, 1);
             g_ItemUseActive = 0;
             break;
@@ -1093,10 +1093,10 @@ void info2_PlayerCheckStageFlags(Obj *obj) {
             s16 hit = 0;
 
 #ifdef VERSION_JP
-            if (D_8009C137 != 0xFF && g_Stage == 5 &&
+            if (g_EvCantStopCrying != 0xFF && g_Stage == 5 &&
                 (u16)(obj->xRef->h.i - 0x90) < 0x30) {
 #else
-            if (D_8009C255 >= 2 && D_8009C137 != 0xFF && g_Stage == 5 &&
+            if (D_8009C255 >= 2 && g_EvCantStopCrying != 0xFF && g_Stage == 5 &&
                 (u16)(obj->xRef->h.i - 0x90) < 0x30) {
 #endif
                 if ((u16)(obj->y.h.i - 0xB6) < 0x14) {
@@ -1121,7 +1121,7 @@ void info2_PlayerCheckStageFlags(Obj *obj) {
             }
             break;
         case 35:
-            if (D_8009C1B3 != 0xFF && g_Stage == 5 &&
+            if (g_EvPeachFlowerGas != 0xFF && g_Stage == 5 &&
                 (u16)(obj->xRef->h.i - 0x90) < 0x30 &&
                 (u16)(obj->y.h.i - 0xB6) < 0x14) {
                 D_8009C32F = 1;

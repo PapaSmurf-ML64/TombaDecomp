@@ -253,7 +253,7 @@ void x01_SetUpSixAnimVariants(Obj *obj) {
             obj->anim = D_8013D8A8;
             break;
         case 5:
-            if (D_8009C1C0) {
+            if (g_EvWhereBarrelRolls) {
                 obj->state = 3;
                 break;
             }
@@ -297,7 +297,7 @@ void x01_SetUpSixAnimVariants(Obj *obj) {
             Anim_Tick(obj);
             break;
         case 5:
-            if (D_8009C1C0 == 255) {
+            if (g_EvWhereBarrelRolls == 255) {
                 obj->state = 3;
             } else {
                 Anim_Tick(obj);
@@ -1345,7 +1345,7 @@ void x01_RotSubtypeAreaProgParent(Obj *obj) {
         case 0:
             switch (obj->substate2) {
             case 0:
-                if (!D_8009C11D) {
+                if (!g_EvSaveTheDwarves) {
                     obj->substate2 = 3;
                 } else if (sp_CameraY >= -320 && (u16)(obj->xRef->h.i - sp_CameraX + 64) < 128) {
                     obj->substate2++;
@@ -1500,7 +1500,7 @@ void x01_InitCollBoundsUpdateSprite(u8 *obj) {
         *(s32 *)(obj + 0x88) = 0;
         *(s32 *)(obj + 0x8C) = 0;
         *(s16 *)(obj + 0x72) = top + height;
-        if (D_8009C1B0 != 0) {
+        if (g_EvTheFlowerTower != 0) {
             goto close;
         }
         obj[4] = 1;
@@ -2004,7 +2004,7 @@ void x01_BuildVertChainNineteenObjs(Obj *obj) {
     }
 }
 
-extern u8 g_AreaTransitionState, D_8009C1A8;
+extern u8 g_AreaTransitionState, g_EvSourceOfEvilMagic;
 /* This alias of g_GameState.unk75A keeps the two first-visit stores distinct. */
 extern u8 D_8009C3FA[];
 
@@ -2015,7 +2015,7 @@ void x01_StartInteractRememberEventRun(Obj *obj) {
 
     switch (state) {
     case 0:
-        if (D_8009C122 < 2) {
+        if (g_EvLookAndSee < 2) {
             obj->state = 2;
             break;
         }
@@ -2082,13 +2082,13 @@ void x01_StartInteractRememberEventRun(Obj *obj) {
                     Sound_StopAll();
                     sp_MainState = 1;
 #ifdef VERSION_JP
-                    if (D_8009C1A8) {
+                    if (g_EvSourceOfEvilMagic) {
                         sp_MovieId = 8;
                     } else {
                         sp_MovieId = 5;
                     }
 #else
-                    if (D_8009C1A8) {
+                    if (g_EvSourceOfEvilMagic) {
                         sp_MovieId = 8;
                         if (!g_GameState.unk75A[1]) {
                             sp_AreaExitRequest = 0;

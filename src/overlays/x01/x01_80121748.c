@@ -896,7 +896,7 @@ void x01_SetUpModelBoundsPlay(Obj *obj) {
 
     switch (obj->state) {
     case 0:
-        if (!D_8009C122) {
+        if (!g_EvLookAndSee) {
             model = (u8 *volatile *)&sp_ModelFile;
             table = *model;
             base = *model;
@@ -918,7 +918,7 @@ void x01_SetUpModelBoundsPlay(Obj *obj) {
         Obj_DispatchIfVisible(obj);
         break;
     case 2:
-        if (!D_8009C122) {
+        if (!g_EvLookAndSee) {
 #ifdef VERSION_JP
             Audio_StartUncachedEntry(22, 0, 1);
 #else

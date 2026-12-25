@@ -82,7 +82,7 @@ extern void **info2_propAnims;
 extern u8 D_8009C311;
 extern SBoxAttr info2_objBoxesF[];
 extern u8 D_8009C149;
-extern u8 D_8009C14A;
+extern u8 g_EvTreeOfKnowledgeKnows;
 extern u8 D_8009C312;
 extern SBoxAttr info2_objBoxesG[];
 extern u8 D_8009C16F;
@@ -90,9 +90,9 @@ extern SBoxAttr info2_objBoxesH[];
 extern SBoxAttr info2_objBoxesI[];
 void info2_CharInitTableFDFA0(Obj *obj);
 extern SBoxAttr info2_objBoxesK[];
-extern u8 D_8009C1BE;
+extern u8 g_EvLeafButterflies;
 extern STypeAttr info2_objTypesJ[];
-extern u8 D_8009C141;
+extern u8 g_EvMousePigBag;
 extern Obj *D_8009E66C;
 extern u8 g_HudHidden;
 
@@ -163,7 +163,7 @@ void info2_DialogueMoveUpRight(Obj *obj) {
         break;
     case 6:
         if (first->parent->state == 2) {
-            u8 *progress = &D_8009C113;
+            u8 *progress = &g_EvHideAndGoSeek;
 
             first->parent->state = 3;
             (*progress)++;
@@ -439,8 +439,8 @@ void info2_PopulateAreaActorsE(Obj *parent) {
     register Obj *owner __asm__("s1") = parent;
     u8 stage;
 
-    if (D_8009C172) {
-        stage = D_8009C159 == 255 ? 2 : 1;
+    if (g_EvBreakTheRustyDoor) {
+        stage = g_EvCivilizationMachine == 255 ? 2 : 1;
     } else {
         stage = 0;
     }
@@ -587,7 +587,7 @@ void info2_TwoSpeakerDialogue(Obj *obj) {
         break;
     case 6:
         if (first->parent->state == 2) {
-            u8 *progress = &D_8009C113;
+            u8 *progress = &g_EvHideAndGoSeek;
 
             first->parent->state = 3;
             (*progress)++;
@@ -636,7 +636,7 @@ void info2_RunDialogue(Obj *obj) {
         Obj *text = speaker->parent;
 
         if (text->state == 2) {
-            u8 *progress = &D_8009C113;
+            u8 *progress = &g_EvHideAndGoSeek;
 
             text->state = 3;
             (*progress)++;
@@ -1167,7 +1167,7 @@ void info2_CheckSevenTriggerPoints(Obj *obj);
    current stage/area. */
 void info2_PickNextSubstate(Obj *obj) {
     obj->substate2 = 0;
-    if (g_PlayerBrightness == 4 && D_8009C113 == 0) {
+    if (g_PlayerBrightness == 4 && g_EvHideAndGoSeek == 0) {
         obj->substate++;
     } else if (D_8009C306 == 1) {
         obj->substate = 2;
@@ -1179,7 +1179,7 @@ void info2_PickNextSubstate(Obj *obj) {
             obj->substate = 4;
         }
     } else {
-        u8 *p = &D_8009C175;
+        u8 *p = &g_EvINeedABomb;
         u8 c = *p;
         if (c == 2) {
             *p = c + 1;
@@ -1428,7 +1428,7 @@ void info2_PopulateAreaActorsF(Obj *parent) {
         goto props;
     }
     /* Reach D_8009C337 at offset 0x179 from the shared progress base. */
-    flags = &D_8009C1BE;
+    flags = &g_EvLeafButterflies;
     end = 255;
     group = 13;
     slots = g_ScriptObjSlots;
@@ -1441,7 +1441,7 @@ void info2_PopulateAreaActorsF(Obj *parent) {
         if (i == 7 && (*flags == end || !flags[0x179])) {
             continue;
         }
-        if (i == 8 && D_8009C1BE == end) {
+        if (i == 8 && g_EvLeafButterflies == end) {
             continue;
         }
         if (i == 9 && (*flags == end || !flags[0x179])) {
@@ -1696,7 +1696,7 @@ void info2_TwoMsgFadeScene(Obj *obj) {
 
 extern Obj *D_8009E650;
 extern Obj *g_PlayerParent;
-extern u8 D_8009C33F, D_8009C15E, D_8009C337;
+extern u8 D_8009C33F, g_EvImSoHungry, D_8009C337;
 
 /* Probably: event task with the speaker D_8009E650, by step unk5:
    0 = wait for flag C33F (from events 30 and 31 while C15E is set, go to
@@ -1712,12 +1712,12 @@ void info2_AreaSceneDispatchF(Obj *obj) {
     switch (obj->substate) {
     case 0:
         if (D_8009C33F != 0) {
-            if ((u32)(g_ActiveItemId - 30) < 2 && D_8009C15E != 0xFF) {
+            if ((u32)(g_ActiveItemId - 30) < 2 && g_EvImSoHungry != 0xFF) {
                 obj->substate = 1;
             }
             D_8009C33F = 0;
             g_ItemUseActive = 0;
-        } else if (D_8009C1BE != 0xFF && D_8009C337 != 0) {
+        } else if (g_EvLeafButterflies != 0xFF && D_8009C337 != 0) {
             obj->substate = 4;
         }
         break;

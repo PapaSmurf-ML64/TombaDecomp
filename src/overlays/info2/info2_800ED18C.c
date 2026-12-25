@@ -665,7 +665,7 @@ extern u8 D_8009C30C, D_8009C32D;
 
 /* Separate expansions keep the two switch targets and defer taking the address of pos. */
 #define CYCLE_LINE(obj, pos) { \
-    if (D_8009C13D == 255) { \
+    if (g_EvDrinkForGrownups == 255) { \
         obj->parent = Text_CreateDefault(1, 4, &pos); \
     } else { \
         switch (D_8009C32D) { \
@@ -699,14 +699,14 @@ s16 info2_SelectVariantInteraction(Obj *obj) {
     case 0:
         /* Store the direction before reading the progress flag. */
         *(volatile u16 *)&obj->dirFlags = obj->hitFlag - 1;
-        if (D_8009C131 != 255) {
+        if (g_EvMonsterHunt != 255) {
             if (!D_8009C24D) {
                 obj->parent = Text_CreateDefault(2, 1, &pos);
                 D_8009C24D = 1;
             } else {
                 obj->parent = Text_CreateDefault(2, 3, &pos);
             }
-        } else if (D_8009C132 != 255) {
+        } else if (g_EvDeathFruitJuice != 255) {
             D_8009C24F = 1;
         } else if (D_8009C292 == 2) {
             D_8009C293 = 1;
@@ -714,14 +714,14 @@ s16 info2_SelectVariantInteraction(Obj *obj) {
         count++;
         break;
     case 1:
-        if (D_8009C131 != 255) {
+        if (g_EvMonsterHunt != 255) {
             if (!D_8009C24E) {
                 obj->parent = Text_CreateDefault(2, 2, &pos);
                 D_8009C24E = 1;
             } else {
                 obj->parent = Text_CreateDefault(2, 3, &pos);
             }
-        } else if (D_8009C132 != 255) {
+        } else if (g_EvDeathFruitJuice != 255) {
             D_8009C24F = 1;
         } else {
             D_8009C293 = 1;
@@ -741,7 +741,7 @@ s16 info2_SelectVariantInteraction(Obj *obj) {
     case 5:
         if (g_EvilPigsDefeated & 0x10) {
             obj->parent = Text_CreateDefault(2, 84, &pos);
-        } else if (D_8009C13D == 255) {
+        } else if (g_EvDrinkForGrownups == 255) {
             obj->parent = Text_CreateDefault(2, 74, &pos);
         } else if (D_8009C255 >= 2) {
             obj->parent = Text_CreateDefault(2, 63, &pos);
@@ -753,9 +753,9 @@ s16 info2_SelectVariantInteraction(Obj *obj) {
     case 6:
         if (g_EvilPigsDefeated & 0x10) {
             obj->parent = Text_CreateDefault(2, 85, &pos);
-        } else if (D_8009C145 == 255) {
+        } else if (g_EvBreakTheMagicEgg == 255) {
             obj->parent = Text_CreateDefault(2, 80, &pos);
-        } else if (D_8009C13D == 255) {
+        } else if (g_EvDrinkForGrownups == 255) {
             obj->parent = Text_CreateDefault(2, 75, &pos);
         } else if (D_8009C255 >= 2) {
             obj->parent = Text_CreateDefault(2, 64, &pos);
@@ -767,7 +767,7 @@ s16 info2_SelectVariantInteraction(Obj *obj) {
     case 7:
         if (g_EvilPigsDefeated & 0x10) {
             obj->parent = Text_CreateDefault(2, 86, &pos);
-        } else if (D_8009C13D == 255) {
+        } else if (g_EvDrinkForGrownups == 255) {
             obj->parent = Text_CreateDefault(2, 76, &pos);
         } else if (D_8009C255 >= 2) {
             obj->parent = Text_CreateDefault(2, 65, &pos);
@@ -779,9 +779,9 @@ s16 info2_SelectVariantInteraction(Obj *obj) {
     case 8:
         if (g_EvilPigsDefeated & 0x10) {
             obj->parent = Text_CreateDefault(2, 87, &pos);
-        } else if (D_8009C145 == 255) {
+        } else if (g_EvBreakTheMagicEgg == 255) {
             obj->parent = Text_CreateDefault(2, 81, &pos);
-        } else if (D_8009C13D == 255) {
+        } else if (g_EvDrinkForGrownups == 255) {
             obj->parent = Text_CreateDefault(2, 77, &pos);
         } else if (D_8009C255 >= 2) {
             obj->parent = Text_CreateDefault(2, 66, &pos);
@@ -802,7 +802,7 @@ s16 info2_SelectVariantInteraction(Obj *obj) {
         if (g_EvilPigsDefeated & 0x10) {
             obj->parent = Text_CreateDefault(2, 0x5C, &pos);
             count++;
-        } else if (D_8009C13A == 255 && D_8009C13D == 255) {
+        } else if (g_EvWheresBabyMouse == 255 && g_EvDrinkForGrownups == 255) {
             D_8009C30C = 1;
             if (!D_8009C305) {
                 D_8009C305++;
@@ -822,7 +822,7 @@ s16 info2_SelectVariantInteraction(Obj *obj) {
     case 14:
         obj->parent = Text_CreateDefault(2, 0x25, &pos);
         count++;
-        D_8009C13A = 2;
+        g_EvWheresBabyMouse = 2;
         obj->substate2 = 2;
         break;
     case 15:
@@ -831,7 +831,7 @@ s16 info2_SelectVariantInteraction(Obj *obj) {
         break;
     case 16:
         /* Volatile link stores keep the helper assignment before the counter load. */
-        if (D_8009C137 == 255) {
+        if (g_EvCantStopCrying == 255) {
             obj->parent = Text_CreateDefault(2, 0x20, &pos);
             count++;
         } else {
@@ -856,7 +856,7 @@ s16 info2_SelectVariantInteraction(Obj *obj) {
         }
         break;
     case 17:
-        if (D_8009C145 == 255) {
+        if (g_EvBreakTheMagicEgg == 255) {
             obj->parent = Text_CreateDefault(2, 0x53, &pos);
         } else {
             obj->parent = Text_CreateDefault(2, 0x44, &pos);
@@ -885,7 +885,7 @@ s16 info2_SelectVariantInteraction(Obj *obj) {
     case 22:
         if (g_EvilPigsDefeated & 0x10) {
             obj->parent = Text_CreateDefault(2, 0x5B, &pos);
-        } else if (D_8009C13D == 255) {
+        } else if (g_EvDrinkForGrownups == 255) {
             obj->parent = Text_CreateDefault(2, 0x4F, &pos);
         } else {
             obj->parent = Text_CreateDefault(2, 0x46, &pos);
@@ -898,7 +898,7 @@ s16 info2_SelectVariantInteraction(Obj *obj) {
 
 #undef CYCLE_LINE
 
-extern u8 D_8009C138, D_8009C346;
+extern u8 g_EvRedFortuneTeller, D_8009C346;
 
 /* Face the player, handle follow-up messages and restore the saved direction. */
 void info2_TalkFaceAndRestoreA(Obj *obj) {
@@ -996,7 +996,7 @@ void info2_TalkFaceAndRestoreA(Obj *obj) {
         break;
     case 6:
         pos = *(SPos *)&obj->x;
-        if (D_8009C138 < 2) {
+        if (g_EvRedFortuneTeller < 2) {
             obj->parent = Text_CreateDefault(2, 0x22, &pos);
         } else {
             obj->parent = Text_CreateDefault(2, 0x23, &pos);
@@ -1006,7 +1006,7 @@ void info2_TalkFaceAndRestoreA(Obj *obj) {
     case 7:
         Anim_Tick(obj);
         if (obj->parent->state == 2) {
-            u8 *progress = &D_8009C138;
+            u8 *progress = &g_EvRedFortuneTeller;
 
             obj->parent->state = 3;
             obj->timer = 2;

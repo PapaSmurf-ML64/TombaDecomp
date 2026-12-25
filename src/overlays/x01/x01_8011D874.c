@@ -689,7 +689,7 @@ void x01_MovePlayerTargetSpinSpawn(Obj *obj) {
                 other->x.h.i = obj->x.h.i;
                 other->y.h.i = obj->y.h.i + 32;
                 *(s16 *)((u8 *)other + 0x1A) = obj->z.h.i;
-                D_8009C1BD = 2;
+                g_EvSomethingsCookin = 2;
             }
             obj->substate2++;
         }
@@ -868,7 +868,7 @@ void x01_InitInteractUpdateProgPermits(u8 *obj) {
         }
         obj[4] = state + 1;
         obj[0] = 2;
-        if (D_8009C1B0 != 0) {
+        if (g_EvTheFlowerTower != 0) {
             obj[5] = 1;
         } else {
             obj[5] = 0;
@@ -928,7 +928,7 @@ void x01_UpdateModelOnContactMove(Obj *obj) {
             *(volatile s16 *)&obj->boxH = 87;
             obj->active = 1;
             obj->onFlaggedCell = 0;
-            if (D_8009C3EC || D_8009C159 == 255) {
+            if (D_8009C3EC || g_EvCivilizationMachine == 255) {
                 /* Two views keep the model base loads separate. */
                 *(u8 **)((u8 *)obj + 0xA0) = ((s32 *)sp_ModelFile)[13] + (u8 *)sp_StageModels[15];
             }
@@ -938,7 +938,7 @@ void x01_UpdateModelOnContactMove(Obj *obj) {
             obj->state = state + 1;
             obj->active = 2;
             obj->depth = 8;
-            if (D_8009C159 == 255) {
+            if (g_EvCivilizationMachine == 255) {
                 obj->y.h.i += 16;
             } else {
                 obj->y.h.i += 118;
@@ -960,7 +960,7 @@ void x01_UpdateModelOnContactMove(Obj *obj) {
         case 0:
             substate = obj->substate;
             if (!substate) {
-                if (D_8009C3EC || D_8009C159 == 255) {
+                if (D_8009C3EC || g_EvCivilizationMachine == 255) {
                     obj->substate = substate + 1;
                 } else if (obj->onFlaggedCell) {
                     Audio_StartUncachedEntry(24, 0, 1);
@@ -1477,7 +1477,7 @@ void x01_DrawPosScrollRelCam(Obj *obj) {
 }
 
 extern Obj *g_LinkedObj;
-extern u8 D_8009C11A, D_8009C426;
+extern u8 g_EvALostChild, D_8009C426;
 void x01_SpawnTwoSubtypeActor(u8 subtype, s32 x, s32 y, s32 z);
 void x01_SpawnStageModelActor(s32 x, s32 y, s32 z);
 
@@ -1487,7 +1487,7 @@ void x01_SpawnAreaObjsUpdateProg(Obj *obj) {
     if (D_8009C213 == 3) {
         x01_SpawnTwoSubtypeActor(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
     }
-    if (D_8009C11A != 0xFF) {
+    if (g_EvALostChild != 0xFF) {
         if (g_AbilityFlags & 0x100) {
             if (g_Area == 3 || g_Area == 1) {
                 x01_SpawnStageModelActor(obj->x.h.i, obj->y.h.i, obj->z.h.i);
@@ -1499,7 +1499,7 @@ void x01_SpawnAreaObjsUpdateProg(Obj *obj) {
     if (!(g_AbilityFlags & 0x100)) {
         g_BucketEquipped = 0;
     }
-    if (D_8009C120 == 0xFF && D_8009C426) {
+    if (g_EvStopTheFight == 0xFF && D_8009C426) {
         Inventory_Remove(0x1A, 1);
     }
 }

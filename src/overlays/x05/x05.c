@@ -119,7 +119,7 @@ void x05_InitAnimObjProgCounter(Obj *obj) {
     }
 }
 
-extern u8 D_8009C13A, D_8009C255;
+extern u8 g_EvWheresBabyMouse, D_8009C255;
 
 /* Choose a contact helper, then handle its animation and release the player. */
 void x05_ChooseContactHelperHandleAnim(Obj *obj) {
@@ -131,16 +131,16 @@ void x05_ChooseContactHelperHandleAnim(Obj *obj) {
     case 0:
         if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
-            if (D_8009C13D == 2) {
+            if (g_EvDrinkForGrownups == 2) {
                 if (D_8009C268 && D_8009C26C) {
                     obj->parent = Text_CreateDefault(2, 0x32, &pos);
                     obj->substate2 = 5;
                 }
-            } else if (D_8009C13D == 1) {
+            } else if (g_EvDrinkForGrownups == 1) {
                 obj->parent = Text_CreateDefault(2, 0x29, &pos);
                 obj->substate2++;
             } else {
-                switch (D_8009C13A) {
+                switch (g_EvWheresBabyMouse) {
                 case 0:
                 case 1:
                     obj->parent = Text_CreateDefault(2, 0x27, &pos);
@@ -306,7 +306,7 @@ void x05_SelectContactHelperModeBit(Obj *obj) {
             pos = *(SPos *)&obj->x;
             if (g_EvilPigsDefeated & 0x10) {
                 obj->parent = Text_CreateDefault(2, 0x58, &pos);
-            } else if (D_8009C13D == 0xFF) {
+            } else if (g_EvDrinkForGrownups == 0xFF) {
                 obj->parent = Text_CreateDefault(2, 0x4E, &pos);
             } else {
                 obj->parent = Text_CreateDefault(2, 0x3C, &pos);
@@ -355,7 +355,7 @@ void x05_SelectContactHelperModeBit(Obj *obj) {
     }
 }
 
-extern u8 D_8009C145;
+extern u8 g_EvBreakTheMagicEgg;
 
 /* Select the contact helper from the mode bit and two progress values. */
 void x05_SelectContactHelperModeBit2(Obj *obj) {
@@ -367,7 +367,7 @@ void x05_SelectContactHelperModeBit2(Obj *obj) {
             pos = *(SPos *)&obj->x;
             if (g_EvilPigsDefeated & 0x10) {
                 obj->parent = Text_CreateDefault(2, 0x59, &pos);
-            } else if (D_8009C145 == 0xFF) {
+            } else if (g_EvBreakTheMagicEgg == 0xFF) {
                 obj->parent = Text_CreateDefault(2, 0x52, &pos);
             } else if (D_8009C255 >= 2) {
                 obj->parent = Text_CreateDefault(2, 0x43, &pos);
@@ -481,7 +481,7 @@ void x05_SelectHelperEventFlagSet(Obj *obj) {
     }
 }
 
-extern u8 D_8009C17F;
+extern u8 g_EvSafeMushroom;
 
 /* Start helper 0x62 and play the cue on completion if its flag is clear. */
 void x05_StartHelper62PlayCue(Obj *obj) {
@@ -514,7 +514,7 @@ void x05_StartHelper62PlayCue(Obj *obj) {
     case 1:
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            if (!D_8009C17F) {
+            if (!g_EvSafeMushroom) {
                 Audio_StartUncachedEntry(0x73, 0, 0);
             }
             {
@@ -656,7 +656,7 @@ void x05_ObjLifecycle(Obj *obj) {
 }
 
 extern SpawnRecord *x05_spawnList[];
-extern u8 D_8009C146;
+extern u8 g_EvRedHiddenPowers;
 
 /* Spawn the selected list and two additional contact objects. */
 void x05_SpawnListTwoContactObjs(Obj *obj) {
@@ -739,7 +739,7 @@ void x05_SpawnListTwoContactObjs(Obj *obj) {
             child->subtype += 2;
             child->y.h.i -= 12;
         }
-        if (!D_8009C146) {
+        if (!g_EvRedHiddenPowers) {
             child->state = 2;
         }
     }
@@ -768,7 +768,7 @@ void x05_SpawnListTwoContactObjs(Obj *obj) {
             child->subtype += 2;
             child->y.h.i -= 12;
         }
-        if (!D_8009C174) {
+        if (!g_EvFoodForFuel) {
             child->state = 2;
         }
         if (D_8009C370) {

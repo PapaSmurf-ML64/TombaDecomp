@@ -1092,7 +1092,7 @@ void x11_StartInteractCountFirstContact(Obj *obj) {
     }
 }
 
-extern u8 D_8009C14D;
+extern u8 g_EvNeedATearBottle;
 
 /* Select the interaction by subtype and progress, then update the animation. */
 void x11_SelectInteractSubtypeProgUpdate(Obj *obj) {
@@ -1100,10 +1100,10 @@ void x11_SelectInteractSubtypeProgUpdate(Obj *obj) {
     case 0:
         switch (obj->substate) {
         case 0:
-            if (D_8009C159 != 0xFF || D_8009C174 == 0xFF) {
+            if (g_EvCivilizationMachine != 0xFF || g_EvFoodForFuel == 0xFF) {
                 obj->state = 2;
             } else {
-                if (!D_8009C174) {
+                if (!g_EvFoodForFuel) {
                     obj->substate = 1;
                 } else {
                     obj->substate = 2;
@@ -1125,7 +1125,7 @@ void x11_SelectInteractSubtypeProgUpdate(Obj *obj) {
     case 1:
         switch (obj->substate) {
         case 0:
-            if (!D_8009C14D) {
+            if (!g_EvNeedATearBottle) {
                 obj->substate = 1;
             } else {
                 obj->substate = 2;
@@ -1143,15 +1143,15 @@ void x11_SelectInteractSubtypeProgUpdate(Obj *obj) {
     case 2:
         switch (obj->substate) {
         case 0:
-            switch (D_8009C172) {
+            switch (g_EvBreakTheRustyDoor) {
             case 0:
                 obj->substate = 1;
                 break;
             case 0xFF:
-                if (D_8009C159 != 0xFF) {
+                if (g_EvCivilizationMachine != 0xFF) {
                     obj->substate = 6;
                 } else {
-                    if (!D_8009C15B) {
+                    if (!g_EvWhatsUnderForest) {
                         obj->substate = 7;
                     } else {
                         obj->substate = 8;
@@ -1159,7 +1159,7 @@ void x11_SelectInteractSubtypeProgUpdate(Obj *obj) {
                 }
                 break;
             default:
-                switch (D_8009C175) {
+                switch (g_EvINeedABomb) {
                 case 0:
                     obj->substate = 2;
                     break;
@@ -1280,7 +1280,7 @@ void x11_SpawnList(Obj *parent) {
         return;
     }
     type = 3;
-    flags = &D_8009C1A9;
+    flags = &g_EvSevenFriends;
     for (; entry->flags != 0xFF; entry = &list[++i]) {
         obj = Actor_AllocEnemy();
         if (obj) {

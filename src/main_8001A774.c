@@ -391,7 +391,7 @@ void Stage_AreaSelector(void) {
             ((u8 *)&g_GameState)[0x49] = 1;
         }
         if (*(s32 *)&g_Stage) {
-            D_8009C10E = 255;
+            g_EvClearTheFog = 255;
             D_8009C617 = 1;
         }
     }

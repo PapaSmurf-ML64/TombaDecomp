@@ -82,7 +82,7 @@ extern void **info2_propAnims;
 extern u8 D_8009C311;
 extern SBoxAttr info2_objBoxesF[];
 extern u8 D_8009C149;
-extern u8 D_8009C14A;
+extern u8 g_EvTreeOfKnowledgeKnows;
 extern u8 D_8009C312;
 extern SBoxAttr info2_objBoxesG[];
 extern u8 D_8009C16F;
@@ -90,9 +90,9 @@ extern SBoxAttr info2_objBoxesH[];
 extern SBoxAttr info2_objBoxesI[];
 void info2_CharInitTableFDFA0(Obj *obj);
 extern SBoxAttr info2_objBoxesK[];
-extern u8 D_8009C1BE;
+extern u8 g_EvLeafButterflies;
 extern STypeAttr info2_objTypesJ[];
-extern u8 D_8009C141;
+extern u8 g_EvMousePigBag;
 extern Obj *D_8009E66C;
 extern u8 g_HudHidden;
 
@@ -112,7 +112,7 @@ void info2_DialogueThreeSpeakers(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         if (g_GameplayActive != 0) {
-            if (D_8009C13E == 255) {
+            if (g_EvRoadToBaccusLake == 255) {
                 obj->substate2 = 3;
             } else {
                 g_PlayerSubstate = 4;
@@ -384,8 +384,8 @@ void info2_PopulateAreaActorsC(Obj *parent) {
     register Obj *owner __asm__("s1") = parent;
     u8 stage;
 
-    if (D_8009C172) {
-        stage = D_8009C159 == 255 ? 2 : 1;
+    if (g_EvBreakTheRustyDoor) {
+        stage = g_EvCivilizationMachine == 255 ? 2 : 1;
     } else {
         stage = 0;
     }
@@ -437,7 +437,7 @@ void info2_PopulateAreaActorsC(Obj *parent) {
             } while (id != end);
         }
     }
-    if (!D_8009C159) {
+    if (!g_EvCivilizationMachine) {
         ((Obj *)g_ScriptObjSlots[1])->x.h.i = -200;
     }
     {
@@ -513,11 +513,11 @@ void info2_PopulateAreaActorsD(Obj *parent) {
     void **slots;
     s16 i;
 
-    if (D_8009C159 == 255) {
+    if (g_EvCivilizationMachine == 255) {
         D_8009C2C8 = 3;
-    } else if (D_8009C172) {
+    } else if (g_EvBreakTheRustyDoor) {
         D_8009C2C8 = 2;
-    } else if (D_8009C159) {
+    } else if (g_EvCivilizationMachine) {
         D_8009C2C8 = 1;
     } else {
         D_8009C2C8 = 0;

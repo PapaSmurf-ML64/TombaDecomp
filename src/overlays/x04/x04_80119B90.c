@@ -549,7 +549,7 @@ void x04_MoveSecondAxisWaitReturn(Obj *obj) {
     }
 }
 
-extern u8 D_8009C136;
+extern u8 g_EvCryBaby;
 
 /* Update paired objects, play contact sounds and hold control during timed events. */
 void x04_UpdatePairedObjsPlayContact(Obj *obj) {
@@ -732,7 +732,7 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
                         break;
                     }
                     if (sp_CameraZ == 900) {
-                        if (D_8009C13F == 255) {
+                        if (g_EvSmallKeyHole == 255) {
                             obj->brightness = 1;
                         } else {
                             obj->substate3 = 4;
@@ -741,7 +741,7 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
                     }
                 } else if (contact == 1 && sp_CameraZ == 900) {
                     obj->substate2 = 0;
-                    if (!D_8009C13F) {
+                    if (!g_EvSmallKeyHole) {
                         obj->substate3 = 1;
                         *(s16 *)((u8 *)obj + 0xAC) = 51;
                     }
@@ -779,13 +779,13 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
                 contact = x04_UseSubtypeSpecificTriggerRange(obj);
                 if (contact == 1 && *z == 810) {
                     if (D_800A5443 == 1) {
-                        if (D_8009C135 != 255) {
+                        if (g_EvSmile != 255) {
                             obj->substate3 = 4;
                             *(s16 *)((u8 *)obj + 0xAC) = 41;
                         }
                     } else {
                         obj->substate2 = 0;
-                        if (!D_8009C135) {
+                        if (!g_EvSmile) {
                             obj->substate3 = 1;
                             *(s16 *)((u8 *)obj + 0xAC) = 41;
                         }
@@ -800,13 +800,13 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
                 contact = x04_UseSubtypeSpecificTriggerRange(obj);
                 if (contact == 1 && sp_CameraZ == 1350) {
                     if (D_800A5443 == 2) {
-                        if (D_8009C136 != 255) {
+                        if (g_EvCryBaby != 255) {
                             obj->substate3 = 4;
                             *(s16 *)((u8 *)obj + 0xAC) = 42;
                         }
                     } else {
                         obj->substate2 = 0;
-                        if (!D_8009C136) {
+                        if (!g_EvCryBaby) {
                             obj->substate3 = 1;
                             *(s16 *)((u8 *)obj + 0xAC) = 42;
                         }
@@ -824,7 +824,7 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
                         break;
                     }
                     if (sp_CameraZ == 450) {
-                        if (D_8009C143 == 255) {
+                        if (g_EvLargeKeyHole == 255) {
                             obj->brightness = 1;
                         } else {
                             obj->substate3 = 4;
@@ -833,7 +833,7 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
                     }
                 } else if (contact == 1 && sp_CameraZ == 450) {
                     obj->substate2 = 0;
-                    if (!D_8009C143) {
+                    if (!g_EvLargeKeyHole) {
                         obj->substate3 = 1;
                         *(s16 *)((u8 *)obj + 0xAC) = 55;
                     }
@@ -1777,7 +1777,7 @@ void x04_ImageSequence(Obj *obj) {
 }
 
 extern Obj *g_LinkedObj;
-extern u8 D_8009C13E;
+extern u8 g_EvRoadToBaccusLake;
 void x04_SpawnAtPlayer(Obj *parent);
 
 /* Set the starting state and spawn an effect when progress permits. */
@@ -1792,13 +1792,13 @@ void x04_SetStartingStateSpawnEffect(Obj *obj) {
         obj->state = 5;
         obj->substate = 9;
     }
-    progress = &D_8009C13E;
+    progress = &g_EvRoadToBaccusLake;
     current = *progress;
     ready = 1;
     if (current == ready) {
         x04_SpawnAtPlayer(obj);
     }
-    if (*progress == 0xFF && D_8009C13D == ready && D_8009C268 != 0 && D_8009C26C != 0) {
+    if (*progress == 0xFF && g_EvDrinkForGrownups == ready && D_8009C268 != 0 && D_8009C26C != 0) {
         x04_SpawnAtPlayer(obj);
     }
 }

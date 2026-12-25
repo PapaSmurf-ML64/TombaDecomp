@@ -334,7 +334,7 @@ void x10_SelectDialogSeqProgRecord(Obj *obj) {
 #ifdef VERSION_JP
         g_HudHidden = 1;
 #endif
-        if (D_8009C1A5 == 0xFF) {
+        if (g_EvWhatsUnderwater == 0xFF) {
             obj->substate2 = !D_8009C296[1] ? 15 : 18;
         } else {
             obj->substate2 = !D_8009C296[0] ? 2 : 8;
@@ -425,7 +425,7 @@ void x10_SelectDialogSeqProgRecord(Obj *obj) {
             Audio_StartUncachedEntry(0x74, 0, 0);
             obj->timer = 300;
 #else
-            if (!D_8009C180) {
+            if (!g_EvPowerUpForTools) {
                 Audio_StartUncachedEntry(0x74, 0, 0);
                 obj->timer = 300;
             } else {

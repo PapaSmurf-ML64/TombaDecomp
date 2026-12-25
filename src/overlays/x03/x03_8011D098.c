@@ -50,7 +50,7 @@ void x03_MoveObjInDepthTrigger(Obj *obj) {
             obj->substate2++;
             switch (obj->unk7A) {
             case 37:
-                if (D_8009C129 != 0xFF) {
+                if (g_EvStormyPigBag != 0xFF) {
                     Inventory_Add(37, 1, 1);
                     obj->timer = 60;
                     obj->substate2 = 4;
@@ -913,12 +913,12 @@ void x03_SkipSubtype4MarkObj(Obj *obj, Obj *other) {
     }
 }
 
-extern u8 D_8009C12B;
+extern u8 g_EvWhereDidIComeFrom;
 
 /* Activate the second object on overlap and choose its next state from the progress flag. */
 void x03_ActivateSecondObjOnOverlap(u8 *a, u8 *b) {
     if ((s16)Contact_TestBoxOverlapC(a, b) != -1) {
-        if (D_8009C12B != 0) {
+        if (g_EvWhereDidIComeFrom != 0) {
             b[4] = 3;
         } else {
             b[6] = 2;
@@ -3597,7 +3597,7 @@ void x03_TrackBouncingObjTriggerEvent(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        if (D_8009C12B) {
+        if (g_EvWhereDidIComeFrom) {
             obj->state = 3;
             break;
         }

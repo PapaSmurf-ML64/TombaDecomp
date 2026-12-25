@@ -67,7 +67,7 @@ void x00_LaunchSpriteChangeAnimOn(Obj *obj) {
     }
 }
 
-extern u8 D_8009C10F;
+extern u8 g_EvTakeMeHome;
 extern s32 D_800A53FC;
 extern s8 D_80011F0C[][4];
 extern void *x00_effectAnimB;
@@ -162,7 +162,7 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
                 do {
                     obj->timer = 2;
                 } while (0);
-                if (!D_8009C10F) {
+                if (!g_EvTakeMeHome) {
                     obj->unk78 = 1;
                     obj->xRef->h.i = g_PlayerXRef[1];
                     g_PlayerY = obj->y.h.i - obj->boxHalfH;
@@ -633,11 +633,11 @@ void x00_SetUpSpriteCycleAnim(Obj *obj) {
         obj->dispatchList |= 0x80;
         obj->state++;
         obj->substate = obj->subtype;
-        if (D_8009C111 == 255) obj->state = 3;
+        if (g_EvWhoAreYou == 255) obj->state = 3;
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
-        if (D_8009C111 == 255) {
+        if (g_EvWhoAreYou == 255) {
             if (!obj->inView) obj->state = 3;
         } else if (!obj->inView) {
             break;
@@ -845,7 +845,7 @@ void x00_RunApproachEnemyEvent(Obj *obj) {
         obj->rot = 0;
         obj->dispatchList |= 128;
         obj->state++;
-        if (D_8009C1B2 == 255) obj->state = 3;
+        if (g_EvAHungryMonkey == 255) obj->state = 3;
 #endif
         break;
     case 1:
@@ -861,7 +861,7 @@ void x00_RunApproachEnemyEvent(Obj *obj) {
         if (obj->subtype == 99) {
             Obj_DispatchIfVisible(obj);
             x00_JumpPlayerApproachesMoveFixed(obj);
-        } else if (D_8009C1B2 == 255) {
+        } else if (g_EvAHungryMonkey == 255) {
             obj->active = 2;
             Obj_DispatchIfVisible(obj);
             if (!obj->inView) obj->state = 3;

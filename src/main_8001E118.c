@@ -80,7 +80,7 @@ u8 Audio_StartUncachedEntry(s32 i, s32 unused, s32 arg) {
     if (g_EventFlags[i] == 0) {
         if (i == 1) {
             if (*(s32 *)&g_Stage == 0) {
-                D_8009C10D++;
+                g_EvWiseMan100++;
             }
         } else {
             g_EventFlags[i]++;

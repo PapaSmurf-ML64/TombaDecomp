@@ -352,7 +352,7 @@ void x00_SetAreaSpecificPrioritySpawn(Obj *obj) {
     if (g_GameState.area == 4) obj->depth = 8;
     if (g_GameState.area == 5) obj->depth = -5;
     if (g_AbilityFlags & 2) x00_SpawnFollowingLaunchEnemy(obj->x.h.i, obj->y.h.i, obj->z.h.i);
-    if (D_8009C10E != 255) x00_SpawnOrbitGroup(0, 0, 0, 6);
+    if (g_EvClearTheFog != 255) x00_SpawnOrbitGroup(0, 0, 0, 6);
     if (!D_8009C617) {
         obj->state = 5;
         obj->substate = 0;
@@ -364,7 +364,7 @@ void x00_SetAreaSpecificPrioritySpawn(Obj *obj) {
 
 /* Set the timer when the area and progress conditions hold. */
 void x00_SetTimerAreaProgConds(Obj *obj) {
-    if (g_Area == 3 && D_8009C10D == 0xFF && g_AreaEntry == 0) {
+    if (g_Area == 3 && g_EvWiseMan100 == 0xFF && g_AreaEntry == 0) {
         obj->timer = 0x8C;
     }
 }
@@ -759,7 +759,7 @@ void x00_SpawnEffect7(Obj *parent, s16 *position, s32 variant) {
     }
 }
 
-extern u8 D_8009C1B5;
+extern u8 g_EvBitingPlantFlower;
 extern Pair16 D_801382D0[];
 
 /* Launch the object on contact, follow it with the camera and damp its bounce. */
@@ -787,7 +787,7 @@ void x00_LaunchObjOnContactFollow(Obj *obj) {
                     obj->velY = D_801382D0[obj->dirFlags].unk2;
                     obj->substate++;
                 } while (0);
-                if (!D_8009C1B5 && !obj->dirFlags) {
+                if (!g_EvBitingPlantFlower && !obj->dirFlags) {
                     obj->animSelect = 1;
                     g_InputLocked = 1;
                     g_HudHidden = 1;

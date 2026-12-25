@@ -56,7 +56,7 @@ entries use type `0x32` from `Actor_AllocEnemy` and copy the animation fields
 and parent pointer. The type `0x32` path checks `unkBA` outside the
 allocation success test, so it can read through a null pointer if the
 pool is exhausted. When `unkBA` is 1, the object goes to state 2 if
-`D_8009C1A9` differs from 1 or the byte at offset `0x19F` from it is set.
+`g_EvSevenFriends` differs from 1 or the byte at offset `0x19F` from it is set.
 
 `x18_SpawnList2` reads the list at `x18_spawnList2`. Both branches spawn
 type 0x32. Bit 7 chooses the allocator. Entries with that bit clear
@@ -90,7 +90,7 @@ helper in `unk90` and animate while waiting for its state to reach 2.
 - `x18_RunInteractFinishHelperTimer2` opens message 11. On helper completion it sets the
   helper's state to 3 and selects animation 1. It enters substate 8
   with a timer of 4 updates, or 200 updates and a cue when
-  `D_8009C190` is zero. Substate 8 enters cleanup when the
+  `g_EvTakeTwoOfThese` is zero. Substate 8 enters cleanup when the
   decremented timer reaches zero or below.
 
 Cleanup clears the interaction flags, restores the saved facing and

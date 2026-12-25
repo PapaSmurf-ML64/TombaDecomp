@@ -11,7 +11,7 @@ void x00_AdjustOffsetPosInArea(u8 *obj) {
         } else if (delta) {
             *(s16 *)(obj + 0x32) += delta * -190 / 104;
         }
-    } else if (g_Area == 5 && D_8009C1A5 == 255) {
+    } else if (g_Area == 5 && g_EvWhatsUnderwater == 255) {
         *(s16 *)(obj + 0x32) = -84;
     }
 }
@@ -208,7 +208,7 @@ void x00_AreaUpdate(X00Pan *obj) {
         } else {
             obj->callback = 1;
             obj->unk5++;
-            if (D_8009BCCE == 3 || D_8009C10E == 255) {
+            if (D_8009BCCE == 3 || g_EvClearTheFog == 255) {
                 obj->callback = 0;
                 obj->high = obj->savedHigh;
             } else if (D_8009BCCE == 1) {
@@ -237,7 +237,7 @@ void x00_AreaUpdate(X00Pan *obj) {
         case 0:
         case 1:
 #ifdef VERSION_JP
-            if (D_8009C173 && D_800A543A == 2 && (u32)((u16)sp_CameraX - 1012) < 48) {
+            if (g_EvTheCuteWitch && D_800A543A == 2 && (u32)((u16)sp_CameraX - 1012) < 48) {
                 Player_ApproachAxisBy3(1036);
                 if (sp_CameraZ >= 46) {
                     if (Event_TryStart((u8 *)obj, 2, 2)) {
@@ -253,7 +253,7 @@ void x00_AreaUpdate(X00Pan *obj) {
                 }
             } else if (obj->callback != 1 && sp_CameraX >= 1261 && sp_CameraY < -149) {
 #else
-            if (D_8009C173 && D_800A543A == 2 && (u32)((u16)sp_CameraX - 1024) < 24) {
+            if (g_EvTheCuteWitch && D_800A543A == 2 && (u32)((u16)sp_CameraX - 1024) < 24) {
                 Player_ApproachAxisBy3(1036);
                 if (sp_CameraZ >= 46) {
                     if (Event_TryStart((u8 *)obj, 2, 2)) {
@@ -278,7 +278,7 @@ void x00_AreaUpdate(X00Pan *obj) {
             }
             break;
         case 2:
-            if (D_8009C128 == 1) Audio_InvalidateAndRestart(28, 0);
+            if (g_EvFamiliarMansion == 1) Audio_InvalidateAndRestart(28, 0);
             *transition = 0;
             break;
         default:
@@ -895,7 +895,7 @@ void x00_OffsetFourVtxMoveX(Obj *obj) {
 void x00_SlideSpriteLeftEventReturn(Obj *obj) {
     switch (obj->substate) {
     case 0:
-        if (D_8009BCCE == 3 || D_8009C10E == 255) {
+        if (D_8009BCCE == 3 || g_EvClearTheFog == 255) {
             obj->state = 3;
             break;
         }

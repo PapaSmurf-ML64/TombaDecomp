@@ -193,7 +193,7 @@ upper bound in v1 preserves the order of the clamp and index copy.
 `x09_RunDialogInteractRestoreObjs` waits in substate 0 for nonzero contact in `unk68`.
 It saves the current facing in the halfword at object offset `0xBC`,
 uses the low bit of the contact byte as the temporary facing, and
-starts animation 32. It opens message 6 when `D_8009C134` is zero
+starts animation 32. It opens message 6 when `g_EvTearsFromAFlower` is zero
 and message 7 otherwise.
 
 When the text object reaches state 2, the handler moves it to state 3,

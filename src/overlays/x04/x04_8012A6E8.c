@@ -19,7 +19,7 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
     switch (obj->state) {
     case 0:
         if (D_8009C263 >= 23) {
-            if (D_8009C145 == 0xFF) {
+            if (g_EvBreakTheMagicEgg == 0xFF) {
                 if (D_8009C430) {
 #ifdef VERSION_JP
                     obj->animSelect = 3;
@@ -36,7 +36,7 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
             } else {
                 obj->animSelect = 4;
             }
-        } else if (!D_8009C145) {
+        } else if (!g_EvBreakTheMagicEgg) {
             obj->animSelect = 0;
         } else {
             obj->animSelect = 1;

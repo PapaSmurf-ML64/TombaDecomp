@@ -193,8 +193,8 @@ The local code starts at `x04_Turn90DegreesAdjustTilt`. The next routine starts 
 | `x04_FaceContactRunEvent0` | Start contact event 0, optionally set progress and restore facing. |
 | `x04_RunContactEventFollowUp` | Run event 14 and an optional follow-up, then bounce until the actor leaves. |
 | `x04_SpawnListCloseChildrenOn` | Spawn objects and check progress flags for linked children with `unkBA == 1`. |
-| `x04_SpawnListProgByteEquals` | Spawn the second list when `D_8009C18C` equals 1. |
-| `x04_SpawnTextAndOverlayActors` | Spawn the third list when `D_8009C113` is set and `D_8009C333` is clear. |
+| `x04_SpawnListProgByteEquals` | Spawn the second list when `g_EvUnbreakableWire` equals 1. |
+| `x04_SpawnTextAndOverlayActors` | Spawn the third list when `g_EvHideAndGoSeek` is set and `D_8009C333` is clear. |
 | `x04_SetProgressBit` | Set the selected progress flag bit. Proposed name: `x04_SetProgressBit`. |
 | `x04_InitActorUpdateSubstatesAdvance` | Initialize the actor, run its active substates, advance or release it. |
 | `x04_StartContactEventWaitHelper` | Start contact event 1 and wait for the helper, with a 200-tick delay if flag 0x38 is clear. |
@@ -234,7 +234,7 @@ the progress check reads the child even if that allocation failed.
   `(parent->unk2E & 1) | 2`. The parent enters state 3 even if the
   allocation fails. State 3 releases it through `Actor_FreeEnemy`.
 - `x04_SpawnChildInStartingState` tries `Actor_AllocEnemy` in state 0 only when
-  `D_8009C18A` is set. A child receives kind `0x32` and the defaults
+  `g_EvTenMathBeads` is set. A child receives kind `0x32` and the defaults
   from `D_801306E4` through `D_801306EE`. The parent always clears both
   substates and advances to state 1. State 1 is idle, state 2 advances
   to 3, and state 3 releases the parent through `ObjPool10_Free`.
@@ -252,9 +252,9 @@ rectangle at (208, 480).
 
 `x04_SetStartingStateSpawnEffect` clears `g_LinkedObj` on entry. When the area and
 `g_AreaEntry` both equal 2, it sets object state 5 and substate 9.
-It calls `x04_SpawnAtPlayer` when `D_8009C13E` equals 1. A separate
+It calls `x04_SpawnAtPlayer` when `g_EvRoadToBaccusLake` equals 1. A separate
 check rereads that flag after the call and can trigger the effect
-when it is `0xFF`, `D_8009C13D` equals 1, and both `D_8009C268`
+when it is `0xFF`, `g_EvDrinkForGrownups` equals 1, and both `D_8009C268`
 and `D_8009C26C` are nonzero.
 
 ## Linked-part update order

@@ -2,7 +2,7 @@
 
 extern SAnimSet x17_animsA[];
 extern SAnimSet x17_animsB[];
-extern u8 D_8009C182, D_8009C349, D_8009C4A7;
+extern u8 g_EvWiseMan10000, D_8009C349, D_8009C4A7;
 
 extern void *D_8011B4E0;
 extern void *D_8011B4E8;
@@ -152,7 +152,7 @@ void x17_SetUpScenerySpriteSubtype(Obj *obj) {
         if (g_Area == 5) {
             switch (obj->substate) {
             case 0:
-                if (D_8009C159 == 0xFF) {
+                if (g_EvCivilizationMachine == 0xFF) {
                     switch (obj->subtype) {
                     case 6:
                         obj->anim = D_8011B508;
@@ -209,7 +209,7 @@ void x17_RunContactInteractSwitchWalking(Obj *obj) {
             obj->parent = Text_CreateDefault(2, 0x2C, &pos);
             obj->substate2++;
         } else if (g_GameState.unk8) {
-            if (g_GameState.unk9 == 60 && D_8009C172 == 1) {
+            if (g_GameState.unk9 == 60 && g_EvBreakTheRustyDoor == 1) {
                 obj->substate = 3;
                 obj->substate2 = 0;
             }
@@ -227,7 +227,7 @@ void x17_RunContactInteractSwitchWalking(Obj *obj) {
             /* Keep the initial timer store before the flag check. */
             *(volatile s16 *)&obj->timer = 4;
             sp_FadeLevel = 0;
-            if (D_8009C172 == 0) {
+            if (g_EvBreakTheRustyDoor == 0) {
                 Audio_StartUncachedEntry(0x66, 1, 1);
                 obj->timer = 200;
             }
@@ -276,7 +276,7 @@ void x17_RunOneTwoContactInteract(Obj *obj) {
             *(u16 *)obj->padBC = obj->dirFlags;
             /* Keep the facing store before the interaction flag check. */
             *(volatile u16 *)&obj->dirFlags = obj->onFlaggedCell & 1;
-            if (D_8009C182 == 1) {
+            if (g_EvWiseMan10000 == 1) {
                 obj->parent = Text_CreateDefault(2, 0x26, &pos);
                 obj->substate2 = 3;
             } else {
@@ -441,7 +441,7 @@ void x17_DispatchActorInteractHandleTimed(Obj *obj) {
     switch (obj->substate) {
     case 0:
         if (g_GameState.unk8) {
-            if (g_GameState.unk9 == 60 && D_8009C172 == 1) {
+            if (g_GameState.unk9 == 60 && g_EvBreakTheRustyDoor == 1) {
                 obj->substate = 3;
                 obj->substate2 = 0;
             }
@@ -452,7 +452,7 @@ void x17_DispatchActorInteractHandleTimed(Obj *obj) {
             obj->substate = 5;
             obj->substate2 = 0;
         }
-        if (D_8009C172 != 0xFF) {
+        if (g_EvBreakTheRustyDoor != 0xFF) {
             if (D_8009C33E == 1) {
                 obj->substate = 4;
             } else {
@@ -527,7 +527,7 @@ void x17_InitBoundsAnimRequestRelease(Obj *obj) {
     obj->drawMode = 0;
     obj->dispatchList |= 0x80;
     obj->state++;
-    if (obj->unkBA == 0 && D_8009C155 == 0xFF) {
+    if (obj->unkBA == 0 && g_EvWeNeedPower == 0xFF) {
         obj->state = 3;
     }
 }
@@ -645,7 +645,7 @@ void x17_InitSecondActorTypeChoose(Obj *obj) {
     obj->substate = 0;
     obj->dispatchList |= 0x80;
     obj->state++;
-    if (D_8009C182) {
+    if (g_EvWiseMan10000) {
         obj->substate = 1;
     }
 }

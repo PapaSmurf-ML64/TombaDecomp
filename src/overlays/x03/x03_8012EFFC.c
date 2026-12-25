@@ -456,12 +456,12 @@ void x03_InitOneTwoSpritesDispatch(Obj *obj) {
         Anim_Tick(obj);
         Obj_DispatchIfVisible(obj);
         if (!(g_EvilPigsDefeated & 16)) {
-            if (!D_8009C141) {
+            if (!g_EvMousePigBag) {
                 x03_MarkFirstCompletionRestorePlayer(obj);
             } else {
                 x03_RunContactAnimRestorePlayer(obj);
             }
-        } else if (!D_8009C141) {
+        } else if (!g_EvMousePigBag) {
             x03_MarkFirstCompletionRestorePlayer2(obj);
         } else {
             x03_RunContactAnimRestorePlayer2(obj);
@@ -973,7 +973,7 @@ void x03_SpawnTwoChildrenInPlayer(Obj *obj) {
 
 #undef LIVE_COUNT
 
-extern u8 D_8009C129;
+extern u8 g_EvStormyPigBag;
 extern SpawnRecord D_801352A4[], D_80135314[], D_8013534C[];
 
 /* Select the event list by area and progress, then register its actors.
@@ -1014,7 +1014,7 @@ void x03_SelectEventListAreaProg(Obj *parent) {
         }
         return;
     }
-    switch (D_8009C12F) {
+    switch (g_EvMasterOfTheSkies) {
     case 0:
         if (g_Area) {
             parent->state = 3;
@@ -1058,7 +1058,7 @@ void x03_SelectEventListAreaProg(Obj *parent) {
                     g_ScriptObjSlots[i] = obj;
                 }
                 /* The original assumes allocation succeeded for this entry. */
-                if ((s16)entry->unk0E == 3 && D_8009C129) {
+                if ((s16)entry->unk0E == 3 && g_EvStormyPigBag) {
                     /* Keep the state load separate from the loop's type constant. */
                     register s32 state __asm__("v0") = 3;
 
@@ -1187,7 +1187,7 @@ void x03_PausePlayerRunActorsTimed(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        if (D_8009C129) {
+        if (g_EvStormyPigBag) {
             obj->substate = 2;
             obj->substate2 = 0;
         } else {
@@ -1526,7 +1526,7 @@ void x03_WaitActorsCueJumpPlayer(Obj *obj) {
     }
 }
 
-extern u8 D_8009C1B8, D_8009C364;
+extern u8 g_EvFirePigBag, D_8009C364;
 
 /* Run the first actor's conversation, skipping the reward on repeat visits. */
 void x03_RunFirstActorsConversationSkipping(Obj *obj) {
@@ -1537,7 +1537,7 @@ void x03_RunFirstActorsConversationSkipping(Obj *obj) {
     case 0:
         if (g_GameplayActive) {
             obj->substate2 = 10;
-            if (!D_8009C1B8) {
+            if (!g_EvFirePigBag) {
                 g_InputLocked = 1;
                 g_EventLocked = 1;
                 g_PlayerDirFlags = 0;
@@ -1687,7 +1687,7 @@ void x03_InitEventSelectUpdateArea(Obj *obj) {
     case 0:
         x03_SelectEventListAreaProg(obj);
         obj->state++;
-        if (!g_Area && !D_8009C129) {
+        if (!g_Area && !g_EvStormyPigBag) {
             obj->substate = 2;
         }
         break;
@@ -1732,7 +1732,7 @@ void x03_SpawnTextAndOverlayActors(Obj *parent) {
     s16 i;
 
     /* Separate exits keep the parent and list in their original registers. */
-    if (!D_8009C113) {
+    if (!g_EvHideAndGoSeek) {
         parent->state = 3;
         return;
     }
@@ -1813,14 +1813,14 @@ void x03_InitAdvanceReleaseObjState(Obj *obj) {
 void x03_Nop3(void) {
 }
 
-extern u8 D_8009C1B6;
+extern u8 g_EvWhenWindDiesDown;
 
 /* Advance the event when the player reaches the trigger position. */
 void x03_PlayerTrigger(Obj *obj) {
     s32 enabled = D_800A543A;
 
     if (enabled == 1 && (u32)((u16)g_PlayerXRef[1] - 0xC8E) < 40 && g_PlayerY == -1979) {
-        u8 state = D_8009C1B6;
+        u8 state = g_EvWhenWindDiesDown;
 
         switch (state) {
         case 0:
@@ -1887,7 +1887,7 @@ void x03_CheckTriggerPosRunEvent(Obj *obj) {
         s32 enabled = D_800A543A;
 
         if (enabled == 1 && (u32)((u16)g_PlayerXRef[1] - 0xC8E) < 40 && g_PlayerY == -1979) {
-            u8 state = D_8009C1B6;
+            u8 state = g_EvWhenWindDiesDown;
 
             switch (state) {
             case 0:
@@ -1928,7 +1928,7 @@ void x03_UpdateEventAAEnabledRelease(Obj *obj) {
                 s32 enabled = D_800A543A;
 
                 if (enabled == 1 && (u32)((u16)g_PlayerXRef[1] - 0xC8E) < 40 && g_PlayerY == -1979) {
-                    u8 state = D_8009C1B6;
+                    u8 state = g_EvWhenWindDiesDown;
 
                     switch (state) {
                     case 0:
@@ -1964,11 +1964,11 @@ void x03_UpdateEventAAEnabledRelease(Obj *obj) {
 void x03_Nop4(void) {
 }
 
-extern u8 D_8009C1B7;
+extern u8 g_EvPhoenixsFavorite;
 
 /* Advance the substates when both progress conditions hold. */
 void x03_AdvanceSubstatesProgCondsHold(Obj *obj) {
-    if (D_8009C1B7 != 0xFF && D_8009C44E >= 5) {
+    if (g_EvPhoenixsFavorite != 0xFF && D_8009C44E >= 5) {
         obj->substate = 1;
         obj->substate2 = 2;
     }
@@ -2009,7 +2009,7 @@ void x03_RunEventCountdownClearFlags(Obj *obj) {
 void x03_CheckProgCondsRunCountdown(Obj *obj) {
     switch (obj->substate) {
     case 0:
-        if (D_8009C1B7 != 0xFF && D_8009C44E >= 5) {
+        if (g_EvPhoenixsFavorite != 0xFF && D_8009C44E >= 5) {
             obj->substate = 1;
             obj->substate2 = 2;
         }
@@ -2148,7 +2148,7 @@ void x03_InitAdvanceReleaseObjState2(Obj *obj) {
     }
 }
 
-extern u8 D_8009C130;
+extern u8 g_EvWhatsAFunga;
 extern SpawnRecord *D_80135434;
 
 /* Spawn type-0x32 actors and attach the unflagged entries to the parent task. */
@@ -2158,7 +2158,7 @@ void x03_SpawnOverlayActorsB(Obj *parent) {
     Obj *obj;
     s16 i;
 
-    if (D_8009C130 == 0xFF) {
+    if (g_EvWhatsAFunga == 0xFF) {
         parent->state = 3;
         return;
     }
@@ -2166,7 +2166,7 @@ void x03_SpawnOverlayActorsB(Obj *parent) {
         /* The original compares the boolean slot test against 40. */
         s32 selector = (s16)entry->objVariant == 40;
 
-        if (selector == 40 && D_8009C130 == 0xFF) {
+        if (selector == 40 && g_EvWhatsAFunga == 0xFF) {
             continue;
         }
         /* Test the type bit with a fresh load after the sentinel check. */
@@ -2241,12 +2241,12 @@ void x03_SpawnOverlayActorsC(Obj *parent) {
 
         switch (selector) {
         case 40:
-            if (D_8009C1C5 == 0xFF) {
+            if (g_EvPreciousTreasureChest == 0xFF) {
                 continue;
             }
             break;
         case 41:
-            if (D_8009C12D == 0xFF) {
+            if (g_EvTheFamousDigger == 0xFF) {
                 continue;
             }
             break;
@@ -2341,7 +2341,7 @@ void x03_TriggerDialogInPlayerRange(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        if (D_8009C113 == 1 && g_PlayerZRef[1] == 90 &&
+        if (g_EvHideAndGoSeek == 1 && g_PlayerZRef[1] == 90 &&
             (u32)((u16)g_PlayerXRef[1] - 3160) < 20 && (u16)(g_PlayerY + 1780) < 10 &&
             g_PlayerState == 5 && g_PlayerSubstate == 11) {
             pos = *(SPos *)&obj->x;
@@ -2354,7 +2354,7 @@ void x03_TriggerDialogInPlayerRange(Obj *obj) {
             obj->dirFlags = 1;
             obj->anim = x03_objBoxesD[obj->subtype].anims[1];
             Anim_ReloadCountdown(obj);
-            if (D_8009C1A3 == 1) {
+            if (g_EvTakeOut == 1) {
                 obj->parent = Text_CreateDefault(5, 0, &pos);
                 obj->substate2 = 10;
             } else {
@@ -2466,7 +2466,7 @@ void x03_TriggerDialogInPlayerRange(Obj *obj) {
 void x03_StartSubstateProgPermitsUpdate(Obj *obj) {
     switch (obj->substate) {
     case 0:
-        if (D_8009C113 == 1 && !D_8009C335) {
+        if (g_EvHideAndGoSeek == 1 && !D_8009C335) {
             obj->substate = 1;
             obj->substate2 = 0;
         }
@@ -2507,7 +2507,7 @@ void x03_InitActorStartSubstateProg(Obj *obj) {
         Obj_DispatchIfVisible(obj);
         switch (obj->substate) {
         case 0:
-            if (D_8009C113 == 1 && !D_8009C335) {
+            if (g_EvHideAndGoSeek == 1 && !D_8009C335) {
                 obj->substate = 1;
                 obj->substate2 = 0;
             }

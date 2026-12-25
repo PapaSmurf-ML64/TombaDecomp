@@ -32,7 +32,7 @@ void Item_Update(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->timer2 = 0;
-        if (obj->subtype == ITEM_FLOWER_SEEDS && D_8009C132 != 255) {
+        if (obj->subtype == ITEM_FLOWER_SEEDS && g_EvDeathFruitJuice != 255) {
             obj->state = 3;
             break;
         }
@@ -43,11 +43,11 @@ void Item_Update(Obj *obj) {
         if (obj->subtype == ITEM_WHAT_THE_THIEF_FORGOT && D_8009C3EF < 4) {
             break;
         }
-        if (obj->subtype == ITEM_BOMB && (!D_8009C175 || D_8009C175 == 255)) {
+        if (obj->subtype == ITEM_BOMB && (!g_EvINeedABomb || g_EvINeedABomb == 255)) {
             obj->state = 3;
             break;
         }
-        if (obj->subtype == ITEM_BANANAS && obj->variant == 1 && (D_8009C114 != 255 || D_8009C371)) {
+        if (obj->subtype == ITEM_BANANAS && obj->variant == 1 && (g_EvICantSwim != 255 || D_8009C371)) {
             obj->state = 3;
             break;
         }

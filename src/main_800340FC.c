@@ -114,7 +114,7 @@ void Obj_DispatchSubtypeBounds(Obj *obj) {
             ObjList4_Push(obj);
             break;
         case 2:
-            if (D_8009C1C0) {
+            if (g_EvWhereBarrelRolls) {
                 obj->state = 3;
                 break;
             }

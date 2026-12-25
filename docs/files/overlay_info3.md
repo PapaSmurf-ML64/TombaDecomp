@@ -70,7 +70,7 @@ From the source comments; not yet described in the sections above.
 |---|---|
 | `info3_ClampToBarriers` | Clamp the player's position at barriers enabled by progress flags. |
 | `info3_AreaUpdate` | Apply the barriers, update the object and test five event regions. |
-| `info3_PopulateIndexedSlots` | Spawn kind `0x45` actors in list order. Skip entries with field `0x10` equal to 4 or 5 when `D_8009C19C` is set. |
+| `info3_PopulateIndexedSlots` | Spawn kind `0x45` actors in list order. Skip entries with field `0x10` equal to 4 or 5 when `g_EvMillionYearOldWish` is set. |
 | `info3_SeparateOverlappingObjs` | Resolve player contact and adjust the draw priority of kind `0x45`. |
 | `info3_CollectModelParts` | Build the area 3 part list from a fixed selector or visible columns. |
 | `info3_PlayerAscendTransition` | Start the timed animation, play the cue and request the task transition. |
@@ -83,8 +83,8 @@ From the source comments; not yet described in the sections above.
 | `info3_MapResolveSlope` | Resolve a slope or edge at an unsigned map index, sampling again after a type 9 push. Proposed name: `info3_MapResolveSlope`. |
 | `info3_EventFlagTrigger` | Set the animation and activate the event when its required flag is set. |
 | `info3_EventSpriteUpdate` | Set up the event sprite and update its animation and visibility. |
-| `info3_SpinDecorWaitC18C` | Like info3_SpinDecorUpdate, but first waits for progress flag D_8009C18C to become 0xFF. |
-| `info3_SpinDecorWaitC189` | Like info3_SpinDecorUpdate, but first waits for progress flag D_8009C189 to become 0xFF. |
+| `info3_SpinDecorWaitC18C` | Like info3_SpinDecorUpdate, but first waits for progress flag g_EvUnbreakableWire to become 0xFF. |
+| `info3_SpinDecorWaitC189` | Like info3_SpinDecorUpdate, but first waits for progress flag g_EvTheThiefsDoor to become 0xFF. |
 | `info3_SortActorsByY` | Sort eligible actors by descending Y and place their children one layer above them. |
 | `info3_MapTask` | Map task: 0 = read the map header and 40 KB of cell flags into 0x80124000, 1 = idle, 2 = advance, 3 = free. |
 | `info3_NpcDialogueUpdate` | Run the subtype dialogue on contact and update visibility from the player selector. |
@@ -106,7 +106,7 @@ From the source comments; not yet described in the sections above.
 | `info3_SelectCueOrSubstate` | Spawn the dialogue object for event `unkBA`, choosing the text from progress flags; some texts also set substate 2 with a cue in `unkAC`, or substate 4 or 5. Returns 1 for a known event. |
 | `info3_TalkSequence` | Talk sequence: take player control, start the facing animation, spawn the dialogue, wait for it to close, play the follow-up cue or event, then restore control and facing. Proposed name: `info3_TalkSequence`. |
 | `info3_PlatformTask` | Moving platform task: animate or follow the path selected by `unkB8` until map contact starts the talk sequence; bright only for the selected character. Proposed name: `info3_PlatformTask`. |
-| `info3_PadMove` | Controller-driven movement like info `func_800E8384`, plus two position triggers for cue `0x91` once `D_8009C19C` is set. |
+| `info3_PadMove` | Controller-driven movement like info `func_800E8384`, plus two position triggers for cue `0x91` once `g_EvMillionYearOldWish` is set. |
 | `info3_DrawRotatedPortraitParts` | Project rotated sprite parts via GTE, refresh VRAM portrait if needed, and emit POLY_FT4 primitives. |
 | `info3_DrawSpriteParts` | Project sprite parts via GTE and emit clipped POLY_FT4 primitives into the ordering table. |
 
@@ -122,8 +122,8 @@ selection order.
 | Condition | Next `unk5` |
 |---|---|
 | The signed 16-bit result of `info3_SelectTriggerTarget` is nonzero | 3 |
-| `D_8009C15B != 0xFF` | 2 |
-| `D_8009C189 == 1` | 1 |
+| `g_EvWhatsUnderForest != 0xFF` | 2 |
+| `g_EvTheThiefsDoor == 1` | 1 |
 
 Step 2 uses the same helper as `info3_RestorePlayerControl`. It waits for
 `g_GameState.unk2` to become nonzero, sets the interaction flags,

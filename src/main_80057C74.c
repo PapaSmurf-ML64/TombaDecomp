@@ -1267,7 +1267,7 @@ void ObjPool10_AllocType(u8 a0) {
     }
 }
 
-extern u8 D_8009C11D;
+extern u8 g_EvSaveTheDwarves;
 extern u32 sp_AreaResTable[], sp_AreaResSlot1, sp_AreaResSlot6, sp_AreaResSlot7, sp_AreaResSlot8;
 void Stage_RespawnPlacedObjects(u8 *unused);
 void Stage_SpawnPrevAndSharedObjects(Obj *obj);
@@ -1291,7 +1291,7 @@ void Area_InitObjects(u8 *obj) {
         obj[5] = 0;
         obj[4] = next;
         obj[0xE] = area;
-        if (*stage == 1 && !(g_EvilPigsDefeated & 1) && D_8009C11D == 0 && g_Area < 2) {
+        if (*stage == 1 && !(g_EvilPigsDefeated & 1) && g_EvSaveTheDwarves == 0 && g_Area < 2) {
             u32 *table = sp_AreaResTable;
             u32 first = sp_AreaResSlot6;
             u32 second = sp_AreaResSlot7;

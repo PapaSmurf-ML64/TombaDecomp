@@ -23,7 +23,7 @@ void DialogueObj_Update(Obj *obj) {
             *(s32 *)((u8 *)obj + 0xA0) = 0;
             break;
         case 34:
-            if (D_8009C114 || g_PlayerX < 640) {
+            if (g_EvICantSwim || g_PlayerX < 640) {
                 obj->state = 3;
                 return;
             }
@@ -97,7 +97,7 @@ void DialogueObj_Update(Obj *obj) {
                         }
                         break;
                     case 20:
-                        if (D_8009C13E == 0xFF) {
+                        if (g_EvRoadToBaccusLake == 0xFF) {
                             obj->subtype = 35;
                         }
                         break;
@@ -153,11 +153,11 @@ void DialogueObj_Update(Obj *obj) {
                 if (obj->subtype == 17) {
                     Audio_StartUncachedEntry(37, 0, 0);
                 }
-                if (obj->subtype == 19 && !D_8009C13A) {
+                if (obj->subtype == 19 && !g_EvWheresBabyMouse) {
                     Audio_StartUncachedEntry(46, 0, 0);
                     D_8009C255 = 1;
                 }
-                if (obj->subtype == 20 && !D_8009C13D) {
+                if (obj->subtype == 20 && !g_EvDrinkForGrownups) {
                     Audio_StartUncachedEntry(49, 0, 0);
                 }
             } else if (obj->subtype == 1 && (g_AbilityFlags & 1) && g_PlayerTempFlags[0] == 1) {

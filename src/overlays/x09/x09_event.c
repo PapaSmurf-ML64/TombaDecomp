@@ -12,7 +12,7 @@ void x09_CarryPlayerLeftOnBobbing(Obj *obj) {
 
     switch (obj->state) {
     case 0:
-        if (!D_8009C114) {
+        if (!g_EvICantSwim) {
             obj->state = 3;
             break;
         }
@@ -294,7 +294,7 @@ void x09_SpawnSixEventPartsIn(Obj *obj) {
     }
 }
 
-extern u8 D_8009C11C;
+extern u8 g_EvTheApBox;
 
 #ifndef VERSION_JP
 /* Wait for the trigger, play or stop the event music by play time, then lock player control for a while. */
@@ -307,13 +307,13 @@ void x09_EventMusic(Obj *obj) {
         break;
     case 1:
         if ((u32)g_AdventurePoints <= 0x249EF) {
-            if (D_8009C11C == 0) {
+            if (g_EvTheApBox == 0) {
                 Audio_StartUncachedEntry(0x10, 0, 0);
                 obj->substate++;
             } else {
                 obj->substate--;
             }
-        } else if (D_8009C11C != 0xFF) {
+        } else if (g_EvTheApBox != 0xFF) {
             Audio_InvalidateAndRestart(0x10, 0);
             obj->substate++;
         } else {
@@ -2424,7 +2424,7 @@ void x09_SetFirstObjsReactFields(Obj *obj, Obj *other) {
     }
 }
 
-extern u8 D_8009C132;
+extern u8 g_EvDeathFruitJuice;
 
 /* Link the objects and trigger the contact effect when the progress flag permits. */
 void x09_LinkObjsTriggerContactEffect(Obj *obj, Obj *other) {
@@ -2434,7 +2434,7 @@ void x09_LinkObjsTriggerContactEffect(Obj *obj, Obj *other) {
     if (hit == 0) {
         return;
     }
-    progress = D_8009C132;
+    progress = g_EvDeathFruitJuice;
     if (progress != 1 || hit >= 3 || obj->actionId != progress) {
         return;
     }
@@ -4524,7 +4524,7 @@ void x09_InitUncollectedItemAnimSpin(Obj *obj) {
         if (D_8009C34D[obj->variant]) {
             obj->state = 3;
         }
-        if (D_8009C132 == 255) {
+        if (g_EvDeathFruitJuice == 255) {
             obj->state = 3;
         }
         break;

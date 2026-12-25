@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern u8 D_8009C11A, D_8009C213, D_8009C426;
+extern u8 g_EvALostChild, D_8009C213, D_8009C426;
 
 /* Turn onto a wall and switch to floor or ceiling movement at its end. */
 void x01_TurnWallSwitchFloorCeil(Obj *obj) {
@@ -460,7 +460,7 @@ void x01_SetUpObjDispatchMove(Obj *obj) {
         obj->depth = priority + 1;
         obj->anim = x01_effectAnimA;
         Anim_ReloadCountdown(obj);
-        switch (D_8009C1C1) {
+        switch (g_EvReadySetGo) {
         case 1:
         case 3:
             obj->substate = 0;
@@ -547,7 +547,7 @@ void x01_SpawnSecondPartOnProg(Obj *obj) {
         obj->boxHalfH = 16;
         obj->boxH = 32;
         Anim_ReloadCountdown(obj);
-        progress = &D_8009C1BD;
+        progress = &g_EvSomethingsCookin;
         if (*progress >= 3) {
             obj->subtype = 1;
             obj->tpage = 7;
@@ -566,7 +566,7 @@ void x01_SpawnSecondPartOnProg(Obj *obj) {
     case 1:
         if (Obj_DispatchIfVisible(obj)) {
             Anim_Tick(obj);
-            savedProgress = &D_8009C1BD;
+            savedProgress = &g_EvSomethingsCookin;
             if (*savedProgress == 2) {
                 part = Actor_AllocEnemy();
                 if (part) {
@@ -2831,7 +2831,7 @@ void x01_RecordVariantCapProgCounter(Obj *obj) {
         u16 *flags = &D_8009C628;
         *flags |= 1 << (variant - 1);
     }
-    progress = &D_8009C11D;
+    progress = &g_EvSaveTheDwarves;
     if (++(*progress) > 8) {
         *progress = 8;
     } else {

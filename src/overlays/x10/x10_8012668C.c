@@ -642,7 +642,7 @@ extern void *D_80131C18[];
 void x10_InitEventObjDispatchFour(Obj *obj) {
     switch (obj->state) {
     case 0:
-        if (D_8009C114 == 255 || D_8009C3E0 == 4) {
+        if (g_EvICantSwim == 255 || D_8009C3E0 == 4) {
             obj->state = 3;
             break;
         }

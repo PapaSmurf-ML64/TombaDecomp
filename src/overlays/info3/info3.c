@@ -5,7 +5,7 @@
 extern SAnimSet info3_animSets[];
 extern u8 *info3_mapCellFlags;
 
-extern u8 D_8009C189, D_8009C19C;
+extern u8 g_EvTheThiefsDoor, g_EvMillionYearOldWish;
 
 /* Clamp an object's coordinates against barriers enabled by progress flags. */
 void info3_ClampToBarriers(Obj *obj) {
@@ -19,7 +19,7 @@ void info3_ClampToBarriers(Obj *obj) {
         return;
     }
 #endif
-    if (D_8009C189 != 255 && obj->x.h.i >= 950 && obj->x.h.i <= 1000) {
+    if (g_EvTheThiefsDoor != 255 && obj->x.h.i >= 950 && obj->x.h.i <= 1000) {
         dy = (u16)obj->y.h.i + 422;
         offset = (u16)dy;
         if (offset < 20) {
@@ -30,7 +30,7 @@ void info3_ClampToBarriers(Obj *obj) {
             }
         }
     }
-    if (D_8009C18C != 255 && obj->x.h.i >= 780 && obj->x.h.i <= 810) {
+    if (g_EvUnbreakableWire != 255 && obj->x.h.i >= 780 && obj->x.h.i <= 810) {
         dy = (u16)obj->y.h.i + 932;
         offset = (u16)dy;
         if (offset <= 90) {
@@ -48,7 +48,7 @@ void info3_ClampToBarriers(Obj *obj) {
             }
         }
     }
-    if (!D_8009C19C) {
+    if (!g_EvMillionYearOldWish) {
         if (obj->x.h.i >= 764 && obj->x.h.i <= 878) {
             offset = (u16)obj->y.h.i;
             dy = offset + 484;
@@ -205,11 +205,11 @@ void info3_CollectModelParts(SPartList *list, SPartFile *file) {
 }
 
 
-/* Like info3_SpinDecorUpdate, but first waits for progress flag D_8009C18C to become 0xFF. */
+/* Like info3_SpinDecorUpdate, but first waits for progress flag g_EvUnbreakableWire to become 0xFF. */
 void info3_SpinDecorWaitC18C(Obj *obj) {
     switch (obj->substate) {
     case 0:
-        if (D_8009C18C == 0xFF) {
+        if (g_EvUnbreakableWire == 0xFF) {
             obj->timer = 0x10;
             obj->substate++;
         }
@@ -271,11 +271,11 @@ void info3_SpinDecorUpdate(Obj *obj) {
     }
 }
 
-/* Like info3_SpinDecorUpdate, but first waits for progress flag D_8009C189 to become 0xFF. */
+/* Like info3_SpinDecorUpdate, but first waits for progress flag g_EvTheThiefsDoor to become 0xFF. */
 void info3_SpinDecorWaitC189(Obj *obj) {
     switch (obj->substate) {
     case 0:
-        if (D_8009C189 == 0xFF) {
+        if (g_EvTheThiefsDoor == 0xFF) {
             obj->timer = 0x10;
             obj->substate++;
         }
@@ -341,14 +341,14 @@ void info3_DecorTask(Obj *obj) {
     }
 }
 
-/* Object task: 0 = skip straight to 3 if D_8009C19C is set, 1 = animate
+/* Object task: 0 = skip straight to 3 if g_EvMillionYearOldWish is set, 1 = animate
    unless a character is selected, 3 = free (Actor_FreeProp). */
 void info3_PropTaskFlagC19C(Obj *obj) {
     u8 state = obj->state;
 
     switch (state) {
     case 0:
-        if (D_8009C19C != 0) {
+        if (g_EvMillionYearOldWish != 0) {
             obj->state = 3;
         } else {
             obj->state = state + 1;
@@ -806,10 +806,10 @@ void info3_UpdateDirAnim(Obj *obj) {
 }
 
 s32 info3_MapResolveSlope();
-extern u8 D_8009C19D;
+extern u8 g_EvDigLikeAMole;
 
 /* Controller-driven movement (like info func_800E8384) plus two
-   position triggers for cue 0x91 once D_8009C19C is set. */
+   position triggers for cue 0x91 once g_EvMillionYearOldWish is set. */
 void info3_PadMove(Obj *obj) {
     if (g_GameplayActive != 0) {
         u8 phase = obj->substate2;
@@ -841,7 +841,7 @@ void info3_PadMove(Obj *obj) {
             }
             Obj_SetVelocityFromAngle(obj, (s16)obj->unkB6, obj->moveSpeed);
             Obj_ApplyVelocity(obj);
-            if (D_8009C19C != 0 && D_8009C19D != 0xFF) {
+            if (g_EvMillionYearOldWish != 0 && g_EvDigLikeAMole != 0xFF) {
                 if ((u16)(obj->xRef->h.i - 0x546) < 0x64 &&
                     (u16)(obj->y.h.i + 0x2FF) < 0x20) {
                     Audio_InvalidateAndRestart(0x91, 1);
@@ -874,7 +874,7 @@ void info3_PadMove(Obj *obj) {
     }
 }
 
-extern u8 D_8009C1BD, D_8009C1BF;
+extern u8 g_EvSomethingsCookin, g_EvWheredTheLightsGo;
 
 /* Event start: 0 = reset movement and face the current direction, 1 = idle;
    while g_ItemUseActive is set, run the action for event g_ActiveItemId (flag
@@ -907,12 +907,12 @@ void info3_PlayerApplyEvent(Obj *obj) {
         }
         switch (g_ActiveItemId) {
         case 15:
-            D_8009C1BD = 5;
+            g_EvSomethingsCookin = 5;
             Inventory_Remove(g_ActiveItemId, 1);
             g_ItemUseActive = 0;
             break;
         case 17:
-            D_8009C1BF = 4;
+            g_EvWheredTheLightsGo = 4;
             Inventory_Remove(g_ActiveItemId, 1);
             g_ItemUseActive = 0;
             break;

@@ -7,7 +7,7 @@
 
 extern SAnimSet info3_animSets[];
 extern u8 *info3_mapCellFlags;
-extern u8 D_8009C189, D_8009C19C;
+extern u8 g_EvTheThiefsDoor, g_EvMillionYearOldWish;
 void info3_PushOutOfCell(Obj *obj, s16 x, s16 y, s16 flags);
 void Obj_SetVelocityFromAngle2(Obj *obj, s32 angle, s32 speed);
 void info3_PlayerRectTriggerCheck(Obj *obj);
@@ -479,7 +479,7 @@ void info3_PatrolDiagX(Obj *obj) {
     }
 }
 
-extern u8 D_8009C1AD, D_8009C19D, D_8009C19E, D_8009C3DC;
+extern u8 g_EvUndergroundTreasure, g_EvDigLikeAMole, g_EvBlueFortuneTeller, D_8009C3DC;
 
 extern u8 D_8009C354;
 
@@ -507,11 +507,11 @@ s16 info3_SelectCueOrSubstate(Obj *obj) {
         count++;
         break;
     case 3:
-        if (D_8009C189 == 0) {
+        if (g_EvTheThiefsDoor == 0) {
             obj->parent = Text_CreateDefault(6, 3, &pos);
             obj->substate2 = 2;
             *(s16 *)((u8 *)obj + 0xAC) = 0x7D;
-        } else if (D_8009C189 == 0xFF) {
+        } else if (g_EvTheThiefsDoor == 0xFF) {
             obj->parent = Text_CreateDefault(6, 5, &pos);
         } else {
             obj->parent = Text_CreateDefault(6, 4, &pos);
@@ -519,7 +519,7 @@ s16 info3_SelectCueOrSubstate(Obj *obj) {
         count++;
         break;
     case 4:
-        if (D_8009C19D == 0) {
+        if (g_EvDigLikeAMole == 0) {
             obj->parent = Text_CreateDefault(6, 6, &pos);
             obj->substate2 = 2;
             *(s16 *)((u8 *)obj + 0xAC) = 0x91;
@@ -551,7 +551,7 @@ s16 info3_SelectCueOrSubstate(Obj *obj) {
         break;
     }
     case 8:
-        if (D_8009C1AD == 0) {
+        if (g_EvUndergroundTreasure == 0) {
             obj->parent = Text_CreateDefault(6, 15, &pos);
             obj->substate2 = 2;
             *(s16 *)((u8 *)obj + 0xAC) = 0xA1;
@@ -561,7 +561,7 @@ s16 info3_SelectCueOrSubstate(Obj *obj) {
         count++;
         break;
     case 9:
-        if (D_8009C19E == 0) {
+        if (g_EvBlueFortuneTeller == 0) {
             obj->parent = Text_CreateDefault(6, 12, &pos);
             obj->substate2 = 2;
             *(s16 *)((u8 *)obj + 0xAC) = 0x92;
@@ -571,7 +571,7 @@ s16 info3_SelectCueOrSubstate(Obj *obj) {
         count++;
         break;
     case 10:
-        if (D_8009C19E != 0xFF) {
+        if (g_EvBlueFortuneTeller != 0xFF) {
             obj->parent = Text_CreateDefault(5, 0, &pos);
             obj->substate2 = 4;
         } else if ((u32)g_AdventurePoints > 500000) {
@@ -668,7 +668,7 @@ void info3_TalkSequence(Obj *obj) {
         Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            if (D_8009C19E != 0xFF) {
+            if (g_EvBlueFortuneTeller != 0xFF) {
                 Audio_InvalidateAndRestart(0x92, 0);
                 obj->timer = 200;
             } else {
@@ -805,9 +805,9 @@ void info3_CharInitFromSubtype(Obj *obj) {
     if (obj->subtype == 0) {
         obj->depth = -4;
     }
-    if (D_8009C19D) {
+    if (g_EvDigLikeAMole) {
 #else
-    if (D_8009C19C) {
+    if (g_EvMillionYearOldWish) {
 #endif
         s32 id = obj->unkBA;
 
@@ -987,7 +987,7 @@ void info3_PopulateIndexedSlots(Obj *parent) {
     do {
         /* Separate tests keep GCC from combining the signed bounds. */
         if (p->field10 < 6) {
-            if (p->field10 >= 4 && D_8009C19C) {
+            if (p->field10 >= 4 && g_EvMillionYearOldWish) {
                 next = i + 1;
                 goto advance;
             }
@@ -1253,9 +1253,9 @@ void info3_PickNextSubstate(Obj *obj) {
 
     if ((s16)info3_SelectTriggerTarget() != 0) {
         next = 3;
-    } else if (D_8009C15B != 0xFF) {
+    } else if (g_EvWhatsUnderForest != 0xFF) {
         next = 2;
-    } else if (D_8009C189 == 1) {
+    } else if (g_EvTheThiefsDoor == 1) {
         next = 1;
     } else {
         return;
@@ -1274,9 +1274,9 @@ void info3_AreaStepDispatch(Obj *obj) {
 
         if ((s16)info3_SelectTriggerTarget() != 0) {
             next = 3;
-        } else if (D_8009C15B != 0xFF) {
+        } else if (g_EvWhatsUnderForest != 0xFF) {
             next = 2;
-        } else if (D_8009C189 == enabled) {
+        } else if (g_EvTheThiefsDoor == enabled) {
             next = enabled;
         } else {
             break;

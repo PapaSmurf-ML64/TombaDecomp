@@ -92,12 +92,12 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
         obj->tpage = D_8011BA00[obj->subtype].layer;
         obj->model = sp_TexSlots[D_8011BA00[obj->subtype].texture];
         if (obj->subtype == 1) {
-            if (!D_8009C1A9) {
+            if (!g_EvSevenFriends) {
                 /* Preserve the layer store before the animation lookup. */
                 *(s16 *)((u8 *)obj + 0x1E) = 5;
                 obj->anim = D_8011BA4C[0];
                 Anim_Step(obj, 0);
-            } else if (D_8009C1A9 == 0xFF) {
+            } else if (g_EvSevenFriends == 0xFF) {
                 obj->tpage = 2;
                 obj->anim = x02_anims[1].anims[2];
                 Anim_Step(obj, 0);
@@ -106,7 +106,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                 obj->anim = x02_anims[1].anims[0];
                 Anim_Step(obj, 0);
             }
-        } else if (!D_8009C1A9) {
+        } else if (!g_EvSevenFriends) {
             /* Both subtype switches repeat the layer test for each animation.
              * Sharing a test would merge distinct branches in the original. */
             switch (obj->subtype) {
@@ -734,7 +734,7 @@ void x02_ChangeStartingFrameRequestedAnim(Obj *obj, s16 animation, s16 frame) {
     }
 }
 
-extern u8 D_8009C1AC;
+extern u8 g_EvARealEvilPig;
 
 /* Choose the interaction by progress and trigger event 0xA0 when enabled. */
 void x02_ChooseInteractProgTriggerEvent(Obj *obj) {
@@ -762,7 +762,7 @@ void x02_ChooseInteractProgTriggerEvent(Obj *obj) {
                 /* Keep the facing write before the progress check. */
                 *(volatile u16 *)&obj->dirFlags = facing & 1;
             }
-            if (D_8009C1A9 == 0xFF) {
+            if (g_EvSevenFriends == 0xFF) {
                 obj->parent = Text_CreateDefault(7, 11, &pos);
             } else {
                 obj->parent = Text_CreateDefault(7, 6, &pos);
@@ -783,7 +783,7 @@ void x02_ChooseInteractProgTriggerEvent(Obj *obj) {
             g_PlayerMoveSpeed = 0;
             /* Keep the timer write after clearing g_PlayerMoveSpeed. */
             *(volatile s16 *)&obj->timer = 4;
-            if (!D_8009C1AC) {
+            if (!g_EvARealEvilPig) {
                 Audio_StartUncachedEntry(0xA0, 0, 0);
                 obj->timer = 200;
             }

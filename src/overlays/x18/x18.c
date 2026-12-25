@@ -18,7 +18,7 @@ void x18_AreaExits(Obj *obj) {
         switch (g_Area) {
         case 1:
             if (g_PlayerX < 20 && g_PlayerY >= -59) {
-                if (D_8009C155) {
+                if (g_EvWeNeedPower) {
                     Event_TryStart((u8 *)obj, 1, 0);
                 } else {
                     goto blocked;
@@ -27,7 +27,7 @@ void x18_AreaExits(Obj *obj) {
                 Event_TryStart((u8 *)obj, 1, 2);
                 break;
             }
-            if (D_8009C155) {
+            if (g_EvWeNeedPower) {
                 if ((u32)((u16)player->x.h.i - 112) < 96 && player->z.h.i > 0) {
                     Player_ApproachAxisBy3(160);
                     if (player->z.h.i > 90) {
