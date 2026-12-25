@@ -164,7 +164,7 @@ void x09_SpawnSixEventPartsIn(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        if (obj->hitFlag == 1 && D_800A543A == 1) {
+        if (obj->hitFlag == 1 && g_PlayerAreaFlag == 1) {
             /* Keep the active value in s1 across all six allocations. */
             register s32 active asm("s1") = 1;
             s32 secondSlot;
@@ -253,7 +253,7 @@ void x09_SpawnSixEventPartsIn(Obj *obj) {
         break;
     case 1:
         if (obj->hitFlag == 1) {
-            if (D_800A543A == 1) break;
+            if (g_PlayerAreaFlag == 1) break;
             /* This path releases the parts twice and advances two substates. */
             {
                 Obj **parts = (Obj **)&obj->animSelect;
@@ -287,7 +287,7 @@ void x09_SpawnSixEventPartsIn(Obj *obj) {
         }
         /* fall through */
     case 3:
-        if (obj->hitFlag != 1 || D_800A543A != 1) {
+        if (obj->hitFlag != 1 || g_PlayerAreaFlag != 1) {
             obj->substate2 = 0;
         }
         break;
@@ -301,7 +301,7 @@ extern u8 g_EvTheApBox;
 void x09_EventMusic(Obj *obj) {
     switch (obj->substate) {
     case 0:
-        if (obj->hitFlag == 1 && D_800A543A == 1) {
+        if (obj->hitFlag == 1 && g_PlayerAreaFlag == 1) {
             obj->substate++;
         }
         break;
@@ -412,7 +412,7 @@ void x09_EventController(Obj *obj) {
 #ifdef VERSION_JP
             switch (obj->substate) {
             case 0:
-                if (obj->hitFlag == 1 && D_800A543A == 1) {
+                if (obj->hitFlag == 1 && g_PlayerAreaFlag == 1) {
                     obj->substate++;
                 }
                 break;

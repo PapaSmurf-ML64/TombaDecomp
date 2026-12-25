@@ -5,7 +5,7 @@
 void x00_CheckScoreThreshHoldEvent(Obj *obj) {
     switch (obj->substate) {
     case 0:
-        if (obj->hitFlag == 1 && D_800A543A == 1) obj->substate++;
+        if (obj->hitFlag == 1 && g_PlayerAreaFlag == 1) obj->substate++;
         break;
     case 1:
         if ((u32)g_AdventurePoints < 100000) {
@@ -118,7 +118,7 @@ void x00_SyncLinkedPartsStartSix(Obj *obj) {
 #ifdef VERSION_JP
             switch (obj->substate) {
             case 0:
-                if (obj->hitFlag == 1 && D_800A543A == 1) obj->substate++;
+                if (obj->hitFlag == 1 && g_PlayerAreaFlag == 1) obj->substate++;
                 break;
             case 1:
                 if ((u32)g_AdventurePoints < 100000) {

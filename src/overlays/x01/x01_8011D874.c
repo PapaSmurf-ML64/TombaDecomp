@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern s16 D_8007DB08[];
+extern s16 g_WaveHeightTable[];
 
 #ifdef VERSION_JP
 typedef struct {
@@ -343,7 +343,7 @@ void x01_SpreadHeightStripJoinAdj(Obj *input) {
     center += index;
     for (i = 1; i < index; i++) {
         denominator = index;
-        height = (center->topLeft + center->topLeft * D_8007DB08[(i * 64) / denominator]) >> 12;
+        height = (center->topLeft + center->topLeft * g_WaveHeightTable[(i * 64) / denominator]) >> 12;
         quad = base + index - i;
         quad->topLeft = height;
         quad->bottomLeft = height + 5;
@@ -357,7 +357,7 @@ void x01_SpreadHeightStripJoinAdj(Obj *input) {
     center = base + index;
     for (i = 1; i < count - index; i++) {
         left = index;
-        height = (center->topLeft + center->topLeft * D_8007DB08[(i * 64) / (count - left)]) >> 12;
+        height = (center->topLeft + center->topLeft * g_WaveHeightTable[(i * 64) / (count - left)]) >> 12;
         quad = base + index + i;
         quad->topLeft = height;
         quad->bottomLeft = height + 5;
@@ -401,7 +401,7 @@ void x01_SpreadHeightStripJoinAdj(Obj *input) {
     center += index;
     for (i = 1; i < index; i++) {
         denominator = index;
-        height = (center->topLeft + center->topLeft * D_8007DB08[(i * 64) / denominator]) >> 12;
+        height = (center->topLeft + center->topLeft * g_WaveHeightTable[(i * 64) / denominator]) >> 12;
         quad = base + index - i;
         quad->topLeft = height;
         quad->bottomLeft = height + 5;
@@ -417,7 +417,7 @@ void x01_SpreadHeightStripJoinAdj(Obj *input) {
     center = base + index;
     for (i = 1; i < count - index; i++) {
         left = index;
-        height = (center->topLeft + center->topLeft * D_8007DB08[(i * 64) / (count - left)]) >> 12;
+        height = (center->topLeft + center->topLeft * g_WaveHeightTable[(i * 64) / (count - left)]) >> 12;
         quad = base + index + i;
         quad->topLeft = height;
         quad->bottomLeft = height + 5;
@@ -831,7 +831,7 @@ void x01_SpawnBurstObjPosBlink(Obj *obj) {
             position[2].h.i = obj->xRef2->h.i;
             Obj_SpawnFromDesc(&D_8013BA98, (s32)position, 0, 0, 0);
             obj->timer = 32;
-            D_8009C216 = 4;
+            g_FlagDirtyMirrorState = 4;
             break;
         case 1:
             if (--obj->timer == -1) {

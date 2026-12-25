@@ -35,7 +35,7 @@ void x09_Area0Update(Obj *obj) {
         break;
     case 2:
         g_AreaObjHandlers[obj->subtype](obj);
-        if (D_8009C356 == 1 && D_800A543A == 2 && (u16)(sp_CameraX - 0xB44) < 0x60) {
+        if (D_8009C356 == 1 && g_PlayerAreaFlag == 2 && (u16)(sp_CameraX - 0xB44) < 0x60) {
             Player_ApproachAxisBy3(0xB74);
             if (sp_CameraZ > 0xBB8) {
                 Event_TryStart((u8 *)obj, 1, 3);
@@ -64,7 +64,7 @@ void x09_Area0Update(Obj *obj) {
     }
 }
 
-extern void (*D_8007C5B8[])(Obj *);
+extern void (*g_SubtypeObjHandlers[])(Obj *);
 extern u8 g_EvFamiliarMansion;
 
 /* Update the area NPC: run its callback, then drive camera locks, scrolls and dialogue by area and step. */
@@ -84,7 +84,7 @@ void x09_AreaUpdate(Obj *obj) {
         Camera_TrackAndClampPlayer((u8 *)obj);
         break;
     case 1:
-        D_8007C5B8[obj->subtype](obj);
+        g_SubtypeObjHandlers[obj->subtype](obj);
         switch (g_Area) {
         case 1:
             switch (g_AreaEntry) {
@@ -167,7 +167,7 @@ void x09_AreaUpdate(Obj *obj) {
                 break;
             case 1:
             case 2:
-                if (D_800A543A == 2) {
+                if (g_PlayerAreaFlag == 2) {
                     if (sp_CameraX >= 0x71) {
                         Player_ApproachAxisBy3(0x90);
                         g_AreaEntry = 1;

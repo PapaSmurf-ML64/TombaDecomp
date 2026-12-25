@@ -5,7 +5,7 @@
  * provisional: the file starts after x09_CountDown60SpawnTwo, at or before x09_WaitStartFlagSetUp. */
 
 extern void (*g_AreaObjHandlers[])(Obj *);
-extern void (*D_8007C5B8[])(Obj *);
+extern void (*g_SubtypeObjHandlers[])(Obj *);
 void x09_Area0Update(Obj *obj);
 void x09_AreaUpdate(Obj *obj);
 void x09_CameraArea6(u8 *obj);

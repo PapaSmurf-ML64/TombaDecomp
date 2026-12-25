@@ -242,7 +242,7 @@ void Player_MovementSetup(u8 *o)
 
 /* Probably starts a left/right turn from the pad state (sp_PadPressed bits 0x10/0x40) via +0x6C..0x6F; returns 1 when nothing new was started. */
 s32 Player_StartTurnFromPad(TurnA *o) {
-    if ((sp_PadPressed & CAM_PAD_UP) && D_800A5438 != 4) {
+    if ((sp_PadPressed & CAM_PAD_UP) && g_PlayerCamLock != 4) {
         if (o->unk6E == 1) return 1;
         if (o->unk6E == 0) {
             o->unk6C = 7;
@@ -309,7 +309,7 @@ void Player_MovementDispatch(u8 *o) {
         case 0:
             if (player[0xA0] & 0x12) {
                 if (g_PadHeld[0] & CAM_PAD_LR) {
-                    if ((sp_PadPressed & CAM_PAD_UP) && D_800A5438 != 4) {
+                    if ((sp_PadPressed & CAM_PAD_UP) && g_PlayerCamLock != 4) {
                         if ((s8)o[0x6E] != 1) {
                             o[0x6C] = 7;
                             o[0x6E] = 1;
@@ -346,7 +346,7 @@ void Player_MovementDispatch(u8 *o) {
                         s32 unchanged;
 
                         do {
-                            if ((sp_PadPressed & CAM_PAD_UP) && D_800A5438 != 4) {
+                            if ((sp_PadPressed & CAM_PAD_UP) && g_PlayerCamLock != 4) {
                                 if (!((TurnA *)o)->unk6E) {
                                     unchanged = 1;
                                     break;
@@ -402,7 +402,7 @@ void Player_MovementDispatch(u8 *o) {
                         s32 unchanged;
 
                         do {
-                            if ((sp_PadPressed & CAM_PAD_UP) && D_800A5438 != 4) {
+                            if ((sp_PadPressed & CAM_PAD_UP) && g_PlayerCamLock != 4) {
                                 if (((TurnA *)o)->unk6E == 1) {
                                     unchanged = 1;
                                     break;
@@ -1476,7 +1476,7 @@ void Area_DispatchSlot6(void) {
     }
 }
 
-extern void (*D_8007C5F0[])(u8 *);
+extern void (*g_StageObjHandlers[])(u8 *);
 extern s32 sp_ViewX32, sp_ViewY32, sp_ViewZ32, sp_ViewBiasX32, sp_ViewBiasY32, sp_CamOffsetY;
 #ifdef VERSION_JP
 extern u8 sp_DebugFreeCam, sp_CamFollowMode;
@@ -1527,11 +1527,11 @@ void Camera_UpdateController(u8 *obj) {
         SetGeomScreen(0x220);
         break;
     case 1:
-        D_8007C5F0[g_Stage](obj);
+        g_StageObjHandlers[g_Stage](obj);
         Camera_SetMatrix(obj);
         goto publish;
     case 2:
-        D_8007C5F0[g_Stage](obj);
+        g_StageObjHandlers[g_Stage](obj);
     publish:
         sp_ViewX32 = *(s32 *)(obj + 8);
         sp_ViewY32 = *(s32 *)(obj + 12);

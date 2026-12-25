@@ -295,7 +295,7 @@ void info2_AnimTickWrap(void) {
 }
 
 extern SBoxAttr info2_objBoxesE[];
-extern volatile u8 D_8009C269;
+extern volatile u8 g_FlagGotPipe;
 
 /* Set the character's bounds and choose its animation and brightness by mode. */
 void info2_CharInitByMode(Obj *obj) {
@@ -326,7 +326,7 @@ void info2_CharInitByMode(Obj *obj) {
         /* Keep the mode-specific stores in order before checking the progress flag. */
         *(volatile s16 *)&obj->clut = 0x7FC8;
         *(volatile u8 *)&obj->brightness = 127;
-        if (D_8009C269) {
+        if (g_FlagGotPipe) {
             obj->state = 3;
         }
         break;

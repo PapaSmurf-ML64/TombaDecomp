@@ -17,7 +17,7 @@ routine uses one stack frame for all states and shares a single return.
 ## Main-executable dispatch
 
 The [stage-driven coordinate update](main_8002B704.md#stage-driven-coordinate-update)
-calls the stage entry in `D_8007C5F0` with the object pointer in
+calls the stage entry in `g_StageObjHandlers` with the object pointer in
 object states 1 and 2 (byte 4). Stage 8 selects `Area_DispatchSlot1`
 and stage 19 selects `Area_DispatchSlot6`. Both can forward the object
 to `x08_AreaUpdate` in the loaded overlay.
@@ -38,7 +38,7 @@ lookup uses that index directly, with no bounds check.
 | Object byte 5 | Behavior |
 |---|---|
 | 0 | Advance to state 1 if `g_GameplayActive` is nonzero. Call `Camera_TrackAndClampPlayer(obj)` in either case. |
-| 1 | Use object byte 3 to index the function pointer table at `D_8007C5B8` and call the selected handler with the object. After the call, read the signed halfword at `0x1F800172`. If it is below −89, call `Event_TryStart(obj, 1, 0)`. |
+| 1 | Use object byte 3 to index the function pointer table at `g_SubtypeObjHandlers` and call the selected handler with the object. After the call, read the signed halfword at `0x1F800172`. If it is below −89, call `Event_TryStart(obj, 1, 0)`. |
 | 2 | Call `Area_ApplyTransition(obj)`. |
 | Other | Return. |
 
@@ -61,7 +61,7 @@ test still passes.
 
 ### State-1 callback table
 
-The seven entries from `D_8007C5B8` up to the separate table
+The seven entries from `g_SubtypeObjHandlers` up to the separate table
 at `g_InfoObjHandlers` are indexed directly by object byte 3.
 
 | Byte 3 | Table entry |

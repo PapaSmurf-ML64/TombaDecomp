@@ -1454,7 +1454,7 @@ void x01_DispatchMoveHitReactsReset(Obj *obj) {
         }
         break;
     case 1:
-        if (obj->variant == 1 && D_8009C216 == 1) {
+        if (obj->variant == 1 && g_FlagDirtyMirrorState == 1) {
             obj->state = 5;
             obj->substate = 0;
             obj->substate2 = 0;
@@ -1569,7 +1569,7 @@ void x01_DispatchMoveHitReactsReset(Obj *obj) {
         obj->state++;
         break;
     case 4:
-        if (obj->variant == 1 && D_8009C216 == 1) {
+        if (obj->variant == 1 && g_FlagDirtyMirrorState == 1) {
             obj->state = 5;
             obj->substate = 0;
             obj->substate2 = 0;
@@ -1609,13 +1609,13 @@ void x01_DispatchMoveHitReactsReset(Obj *obj) {
             break;
         case 1:
             Anim_Tick(obj);
-            if (D_8009C216 == 2) {
+            if (g_FlagDirtyMirrorState == 2) {
                 obj->substate++;
             }
             break;
         case 2:
             Anim_Tick(obj);
-            if (D_8009C216 == 3) {
+            if (g_FlagDirtyMirrorState == 3) {
                 obj->substate++;
             }
             sp_CamTargetX = obj->xRef->w;

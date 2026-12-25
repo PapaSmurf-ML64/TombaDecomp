@@ -57,7 +57,7 @@ void Info2_DispatchStageObj(Obj *obj) {
     }
 }
 
-extern u8 D_80012680[];
+extern u8 g_EffectSparkAnim[];
 s32 GetGraphType(void);
 
 /* Initialize, animate, or release the rising sprite. */
@@ -75,7 +75,7 @@ void Effect_UpdateRisingSprite(Obj *obj) {
         /* Preserve the original store order across the texture and position setup. */
         *(volatile s16 *)&obj->clut = GetClut(0x160, obj->variant + 0x1F1);
         *(volatile u16 *)&obj->dirFlags = 0;
-        *(void **)((u8 *)obj + 0x24) = D_80012680;
+        *(void **)((u8 *)obj + 0x24) = g_EffectSparkAnim;
         *(u32 *)((u8 *)obj + 0x3C) = sp_CommonEffectModel;
         *(s32 *)((u8 *)obj + 0x30) = sp_CameraX * 0x10000;
         z = obj->xRef2;
@@ -137,7 +137,7 @@ void Effect_UpdateRisingSprite(Obj *obj) {
         /* Preserve the original store order across the texture and position setup. */
         *(volatile s16 *)&obj->clut = GetClut(0x160, palette + 0x1F1);
         *(volatile u16 *)&obj->dirFlags = 0;
-        *(void **)((u8 *)obj + 0x24) = D_80012680;
+        *(void **)((u8 *)obj + 0x24) = g_EffectSparkAnim;
         *(u32 *)((u8 *)obj + 0x3C) = sp_CommonEffectModel;
 #ifdef VERSION_JP
         *(s32 *)((u8 *)obj + 0x30) = sp_CameraX * 0x10000;

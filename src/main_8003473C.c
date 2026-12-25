@@ -2019,7 +2019,7 @@ void Thrown_InitWindowAbovePlayer2(u8 *o) {
 extern s32 D_800A53C8; /* player 0x30 */
 extern s32 D_800A53CC; /* player 0x34 */
 extern s32 g_PlayerAttachObj;
-extern s16 g_PlayerGrappleDist, D_800A5412;
+extern s16 g_PlayerGrappleDist, g_PlayerGrappleAngle;
 
 /* Set the target position, distance and direction for the next motion phase. */
 void Thrown_SetNextMotionTarget(Obj *obj) {
@@ -2045,7 +2045,7 @@ void Thrown_SetNextMotionTarget(Obj *obj) {
     if (g_PlayerGrappleDist < 40) {
         g_PlayerGrappleDist = 40;
     }
-    D_800A5412 = Obj_AngleToPlayer(obj);
+    g_PlayerGrappleAngle = Obj_AngleToPlayer(obj);
     obj->parent = (Obj *)g_PlayerAttachObj;
     obj->substate = 3;
     obj->substate2 = 0;
@@ -3066,7 +3066,7 @@ void Archive_LoadEntry(s32 index) {
     Gfx_LoadTim(DECOMP_BUF, 0x20, 0, 0x80, 0x1EF);
 }
 
-extern char D_80013798[]; /* "Not Script File" */
+extern char g_NotScriptFileStr[]; /* "Not Script File" */
 
 /* Attach script file `file` to context ctx: check the magic, copy the 64
    labels, set the file (0x80) and code (0x84) pointers and clear unk88.
@@ -3077,7 +3077,7 @@ s32 Script_Attach(ScriptHeader *file, ScriptCtx *ctx) {
 
     hdr = *file;
     if (*(u32 *)hdr.magic != 0x530057) {
-        printf(D_80013798);
+        printf(g_NotScriptFileStr);
         g_EntrySoundEvent = 0;
         return -2;
     }

@@ -4,20 +4,20 @@
 extern u8 *sp_RenderVerts;
 
 typedef struct { u16 unk0; u16 unk2; } Unk53DC;
-extern Frame8 *D_8007B680[];
+extern Frame8 *g_StageAreaBounds[];
 extern u8 g_CameraWork[];
 extern void Camera_UpdateController(u8 *);
-extern u8 *D_8007C110[];
+extern u8 *g_StageAreaTables[];
 extern s16 sp_CamRotY;
 typedef struct { u16 a, b, c, d; } Quad16;
-extern Quad16 D_8007B2C4[];
+extern Quad16 g_ControlSchemeMaps[];
 extern u16 sp_BtnJump, sp_BtnCancel, sp_BtnMenu;
 extern u8 g_RumbleMotor0, g_RumbleMotor1, g_RumbleActive, g_RumbleDuration, D_8009C982, D_8009C983;
 extern u8 g_RawPadBuf[];
 extern void func_8006A9EC(void *, void *);
 extern void func_80068A1C(void);
 extern u8 g_AreaTransitionState;
-extern s32 D_8009BCFC[][8];
+extern s32 g_CollectedBitmask[][8];
 extern s16 g_HudFlashTimer;
 extern void Hud_UpdateGauges(u8 *);
 
@@ -337,7 +337,7 @@ s32 StageFlags_Get(s32 n) {
     } else if (row == 17) {
         row = 12;
     }
-    return D_8009BCFC[row][word] & (1U << bit);
+    return g_CollectedBitmask[row][word] & (1U << bit);
 #endif
 }
 
@@ -372,7 +372,7 @@ void StageFlags_Set(s32 n) {
     } else if (row == 17) {
         row = 12;
     }
-    D_8009BCFC[row][word] |= 1U << bit;
+    g_CollectedBitmask[row][word] |= 1U << bit;
 #endif
 }
 
@@ -508,10 +508,10 @@ Obj *Stage_SpawnFlaggedEntry(u8 *entry) {
 void Camera_CopyStageParamsToScratch(void)
 {
     s16 i = g_ControlScheme;
-    sp_BtnConfirm = D_8007B2C4[i].a;
-    sp_BtnJump = D_8007B2C4[i].b;
-    sp_BtnCancel = D_8007B2C4[i].c;
-    sp_BtnMenu = D_8007B2C4[i].d;
+    sp_BtnConfirm = g_ControlSchemeMaps[i].a;
+    sp_BtnJump = g_ControlSchemeMaps[i].b;
+    sp_BtnCancel = g_ControlSchemeMaps[i].c;
+    sp_BtnMenu = g_ControlSchemeMaps[i].d;
 }
 
 typedef struct {
@@ -745,19 +745,19 @@ void Menu_DrawScaledRect(s16 x, s16 y, s16 index, s16 page, s16 angle) {
 void Stage_MarkCurrentAreaFlag(void)
 {
     u8 *base = (u8 *)&g_Stage;
-    u8 *p = D_8007C110[*(u16 *)base] + g_Area * 2;
+    u8 *p = g_StageAreaTables[*(u16 *)base] + g_Area * 2;
     u16 *f = (u16 *)(base + 0x964);
     f[p[0]] |= 1 << p[1];
 }
 
-extern s16 **D_8007BF78[];
+extern s16 **g_StageEntrySpawns[];
 
 /* Load three fixed-point coordinates and apply area-specific X overrides. */
 void Stage_LoadEntryCoords(u8 *data)
 {
     u16 *stage = &g_Stage;
     /* Read the adjacent stage and area pair, then reload stage after the stores. */
-    s16 *p = D_8007BF78[*(volatile u16 *)stage][stage[1]] + g_AreaEntry * 4;
+    s16 *p = g_StageEntrySpawns[*(volatile u16 *)stage][stage[1]] + g_AreaEntry * 4;
 
 #ifdef VERSION_JP
     *(s32 *)(data + 0xDC) = *p++ << 16;
@@ -822,7 +822,7 @@ void Player_SetEntryPosition(void) {
             g_AreaEntry = 2;
         }
     }
-    p = D_8007BF78[g_Stage][g_Area] + g_AreaEntry * 4;
+    p = g_StageEntrySpawns[g_Stage][g_Area] + g_AreaEntry * 4;
     player->x.w = *p++ << 16;
     player->y.w = *p++ << 16;
     player->z.w = *p << 16;
@@ -840,7 +840,7 @@ void Player_SetEntryPosition(void) {
     do {
         base = &g_GameState.unk2C;
         *base = player->xRef2->h.i / 90;
-        area = D_8007C110[g_Stage] + g_Area * 2;
+        area = g_StageAreaTables[g_Stage] + g_Area * 2;
         marked = (u16 *)(base + 0x960);
         marked[area[0]] |= 1 << area[1];
     } while (0);
@@ -854,14 +854,14 @@ void Player_SetEntryPosition(void) {
         player->y.h.i -= 260;
     } else if (sp_CurThread->pad50[0x18]) {
         sp_CurThread->pad50[0x18] = 0;
-        *(PlayerPosition *)&g_Player.x = D_8009C61C;
+        *(PlayerPosition *)&g_Player.x = g_SavedPlayerPos;
     }
 }
 
 /* Copy the 4 u16 params for the current stage/area into obj+0x2C..0x32. */
 void Stage_CopyAreaBoundsToObj(u16 *a)
 {
-    u16 *p = (u16 *)(D_8007B680[g_Stage] + g_Area);
+    u16 *p = (u16 *)(g_StageAreaBounds[g_Stage] + g_Area);
     a[0x16] = *p++;
     a[0x17] = *p++;
     a[0x18] = *p;
@@ -869,7 +869,7 @@ void Stage_CopyAreaBoundsToObj(u16 *a)
 }
 
 /* Copy the 4th u16 param for the current stage/area into obj+0x32. */
-void Stage_CopyAreaBound3ToObj(u16 *a) { Frame8 *p = D_8007B680[g_Stage] + g_Area; a[0x19] = p->unk6; }
+void Stage_CopyAreaBound3ToObj(u16 *a) { Frame8 *p = g_StageAreaBounds[g_Stage] + g_Area; a[0x19] = p->unk6; }
 
 extern s32 sp_CamOffsetX, sp_CamDistZ32, sp_CamPosX32, sp_CamPosZ32, sp_ViewBiasZ32;
 
@@ -888,7 +888,7 @@ void Camera_InitArea(void)
     s32 *axis;
 
     *cam = 1;
-    bounds = (u16 *)(D_8007B680[g_Stage] + g_Area);
+    bounds = (u16 *)(g_StageAreaBounds[g_Stage] + g_Area);
     g_CamBoundMinX = *bounds++;
     g_CamBoundMaxX = *bounds++;
     g_CamBoundMinY = *bounds++;
@@ -918,7 +918,7 @@ void Camera_InitArea(void)
         sp_CamDistZ32 = -(544 << 16);
     }
 #endif
-    p = D_8007BF78[g_Stage][g_Area];
+    p = g_StageEntrySpawns[g_Stage][g_Area];
     p += g_AreaEntry * 4;
     /* Other task states leave bias unset in the original. */
     switch (sp_CurThread->exitRequest) {
@@ -2979,7 +2979,7 @@ typedef struct {
     u32 c3;
 } ColorQuad;
 
-extern ColorQuad D_8007C160[];
+extern ColorQuad g_MenuShadeColors[];
 
 /* Project, cull, and submit counted unlit flat triangles (POLY_F3) to the ordering table. */
 inline void *Gte_ProjectClipTriangles(u8 *src, u8 *verts, u32 *ot) {
@@ -3161,10 +3161,10 @@ void *Gte_SubmitUnlitPolyG4(u8 *obj, u8 *src, u8 *verts, u32 *ot) {
                                         *(u32 *)(p + 0x1C) = ((MdlG4 *)src)->rgb3;
                                     } else {
                                         s32 idx = 0x12 - count;
-                                        *(u32 *)(p + 4) = D_8007C160[idx].c0;
-                                        *(u32 *)(p + 0xC) = D_8007C160[idx].c1;
-                                        *(u32 *)(p + 0x14) = D_8007C160[idx].c2;
-                                        *(u32 *)(p + 0x1C) = D_8007C160[idx].c3;
+                                        *(u32 *)(p + 4) = g_MenuShadeColors[idx].c0;
+                                        *(u32 *)(p + 0xC) = g_MenuShadeColors[idx].c1;
+                                        *(u32 *)(p + 0x14) = g_MenuShadeColors[idx].c2;
+                                        *(u32 *)(p + 0x1C) = g_MenuShadeColors[idx].c3;
                                     }
                                     sp_NextPrim += 0x24;
                                 }
@@ -3512,7 +3512,7 @@ s16 Pad_AxisToDirection(u8 *axis, s16 vertical) {
     return result;
 }
 
-extern u16 D_800A5474;
+extern u16 g_PadHeldLast;
 
 /* Convert both analog samples to magnitudes and update button transitions. */
 void Pad_AnalogToButtons(void) {
@@ -3528,7 +3528,7 @@ void Pad_AnalogToButtons(void) {
     register u32 middle __asm__("a1");
     register u32 outer __asm__("a0");
 
-    g_PadHeldPrev = D_800A5474;
+    g_PadHeldPrev = g_PadHeldLast;
     buttons = g_PadHeld[0] & 0xFF0F;
     x = g_PadAnalogFlag;
     g_PadAnalogFlag = 0;
@@ -3587,18 +3587,18 @@ void Pad_AnalogToButtons(void) {
     g_PadHeld[0] = buttons;
     sp_PadPressed = ~g_PadHeldPrev & g_PadHeld[0];
     sp_PadPrev = ~g_PadHeld[0] & g_PadHeldPrev;
-    D_800A5474 = g_PadHeld[0];
+    g_PadHeldLast = g_PadHeld[0];
 }
 
 typedef struct {
     s8 bytes[6];
 } PadSetup;
-extern PadSetup D_80010368;
+extern PadSetup g_DefaultPadSetup;
 
 
 /* Start a timed controller output when enabled and idle. */
 void Pad_StartVibration(u8 port, u8 first, u8 second, u8 duration) {
-    PadSetup setup = D_80010368; /* Preserve the unused setup copy. */
+    PadSetup setup = g_DefaultPadSetup; /* Preserve the unused setup copy. */
     u32 buffer = (u32)&g_DualShockPads;
 
     if (*(u16 *)&g_RumbleEnabled && !g_RumbleActive && !*(u16 *)&g_RumbleMotor0) {
@@ -3612,7 +3612,7 @@ void Pad_StartVibration(u8 port, u8 first, u8 second, u8 duration) {
 
 /* Advance the controller output handshake and count down its duration. */
 void Pad_UpdateVibration(void) {
-    PadSetup setup = D_80010368;
+    PadSetup setup = g_DefaultPadSetup;
     u32 buffer = (u32)&g_DualShockPads;
 
     if (*(u16 *)&g_RumbleEnabled == 0) {
@@ -3657,7 +3657,7 @@ void Pad_UpdateVibration(void) {
 
 /* Probably: register the controller port buffer and configure port 0 in state 6. */
 void Pad_ConfigPort0(void) {
-    PadSetup setup = D_80010368;
+    PadSetup setup = g_DefaultPadSetup;
 
     g_RumbleMotor0 = 0;
     g_RumbleMotor1 = 0;
@@ -3695,7 +3695,7 @@ s16 Pad_ReadButtons(s16 port) {
             return 0;
         }
         func_80068B68(1, 2, 0);
-        buttons = ~D_8009EB7C;
+        buttons = ~g_Pad1PrevRaw;
         type = pad->type = (D_8009EB7B >> 4) & 7;
         break;
 #ifdef VERSION_EU
@@ -3751,9 +3751,9 @@ s16 Pad_ReadButtons(s16 port) {
 }
 #endif
 
-extern u8 D_8009C3E7;
-extern u8 D_800121A8[], g_HudHeartAnim[];
-extern u8 D_8001224C[], D_800127D0[];
+extern u8 g_FlagHeartUpgradeAnim;
+extern u8 g_HudHeartEmptyAnim[], g_HudHeartAnim[];
+extern u8 g_HudIconAnim[], g_HudExtraAnim[];
 extern u8 D_800B0772, D_800B0773;
 extern s32 D_800B07B4;
 extern u32 D_800B0788;
@@ -3774,17 +3774,17 @@ void Hud_Init(void) {
     D_800B07C2 = g_HudHealth;
     D_800B07C0 = g_HudHealth;
     D_800B07C4 = g_HudHealth;
-    if (D_8009C3E7 == 0) {
-        g_HudHeartAnimPtr = D_800121A8;
+    if (g_FlagHeartUpgradeAnim == 0) {
+        g_HudHeartAnimPtr = g_HudHeartEmptyAnim;
     } else {
         g_HudHeartAnimPtr = g_HudHeartAnim;
     }
-    *(u8 **)(p + 0x20) = D_8001224C;
+    *(u8 **)(p + 0x20) = g_HudIconAnim;
     *(u16 ***)(p + 0x24) = g_HudDigitAnims;
     *(s32 **)(p + 0x28) = g_TimedEffectAnims;
     *(u8 **)(p + 0x2C) = g_HudGaugeSprites;
-    *(u16 **)(p + 0x30) = &D_80012650;
-    *(u8 **)(p + 0x34) = D_800127D0;
+    *(u16 **)(p + 0x30) = &g_HudSprtFrame;
+    *(u8 **)(p + 0x34) = g_HudExtraAnim;
     for (i = 0; i < 3; i++) {
         *(p + i + 0x5C) = 0;
         *(p + i + 0x60) = 0;
@@ -3810,10 +3810,10 @@ void Hud_UpdatePerFrame(void)
 }
 
 #ifndef VERSION_JP
-INCLUDE_RODATA("asm/nonmatchings/main_80022C08", D_80010368);
+INCLUDE_RODATA("asm/nonmatchings/main_80022C08", g_DefaultPadSetup);
 #endif
 
-extern s16 D_8007C280[], D_8007C288[];
+extern s16 g_JewelItemIds[], g_JewelOutfitIds[];
 
 /* Animate changes in health and update the three item gauges. */
 void Hud_UpdateGauges(u8 *p)
@@ -3895,9 +3895,9 @@ void Hud_UpdateGauges(u8 *p)
             u8 *mode = &g_PlayerJewelAura;
 
 #ifdef VERSION_JP
-            if (g_InventoryCounts[D_8007C280[i]] && g_PlayerOutfit == D_8007C288[i]) {
+            if (g_InventoryCounts[g_JewelItemIds[i]] && g_PlayerOutfit == g_JewelOutfitIds[i]) {
 #else
-            if (g_InventoryCounts[D_8007C280[i]] && *item == D_8007C288[i]) {
+            if (g_InventoryCounts[g_JewelItemIds[i]] && *item == g_JewelOutfitIds[i]) {
 #endif
                 switch (*mode) {
                 case 0:
@@ -3990,7 +3990,7 @@ void Score_ResetJp(void) {
 }
 #endif
 
-extern u32 D_8007C290[];
+extern u32 g_ScoreThresholds[];
 
 /* Add points, apply each crossed threshold and unpack eight decimal digits. */
 void Score_Update(s32 value) {
@@ -4009,14 +4009,14 @@ void Score_Update(s32 value) {
     Score *state = (Score *)&g_AdventurePoints;
 
     do {
-        if (state->score < D_8007C290[i] &&
-            state->score + value >= D_8007C290[i]) {
+        if (state->score < g_ScoreThresholds[i] &&
+            state->score + value >= g_ScoreThresholds[i]) {
             state->level = i + 2;
             if ((state->count += 3) > 99) {
                 state->count = 99;
             }
         }
-    } while (D_8007C290[++i] != (u32)-1);
+    } while (g_ScoreThresholds[++i] != (u32)-1);
     score = (u32 *)&g_AdventurePoints;
     after = (*score += value);
     digits = g_HudState + 0x3C;
@@ -4043,15 +4043,15 @@ void Event_SetFlagAndSpawnMarker(s32 i, u8 v)
     }
 }
 
-extern u8 D_8007C2B8[][2];
+extern u8 g_ItemMaxCounts[][2];
 extern u16 g_InventoryDirtyFlags;
 
 /* Add to an existing item or prepend a new item, returning its quantity. */
 s32 Inventory_Add(s32 id, s32 amount, s32 mode) {
     s32 i;
 
-    for (i = 0; D_8007C2B8[i][0] != 255; i++) {
-        if (D_8007C2B8[i][0] == id && D_8007C2B8[i][1] <= g_InventoryCounts[id]) {
+    for (i = 0; g_ItemMaxCounts[i][0] != 255; i++) {
+        if (g_ItemMaxCounts[i][0] == id && g_ItemMaxCounts[i][1] <= g_InventoryCounts[id]) {
             return g_InventoryCounts[id];
         }
     }
@@ -4121,7 +4121,7 @@ s32 Inventory_Remove(s32 id, s32 amount)
 /* Increase health up to the current cap, save early overflow, and mirror the result. */
 u8 Health_Refill(void) {
 #ifdef VERSION_JP
-    if (D_8009C3E7 == 0) {
+    if (g_FlagHeartUpgradeAnim == 0) {
         if (g_MaxHealth < 8) {
             g_HudHealth = g_PlayerPrevHealth = g_PlayerHealth = ++g_MaxHealth;
         } else {
@@ -4134,7 +4134,7 @@ u8 Health_Refill(void) {
 #else
     u8 value;
 
-    if (D_8009C3E7 == 0) {
+    if (g_FlagHeartUpgradeAnim == 0) {
         if (g_MaxHealth < 8) {
             g_MaxHealth++;
         } else {
@@ -4165,7 +4165,7 @@ u8 Health_RaiseMax(void)
             g_HudHealth = v;
         }
     }
-    D_8009C3E7 = 1;
+    g_FlagHeartUpgradeAnim = 1;
     g_HudHeartAnimPtr = g_HudHeartAnim;
     return g_HudHealth;
 }

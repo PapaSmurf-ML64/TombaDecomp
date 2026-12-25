@@ -770,7 +770,7 @@ void x17_CameraShake(Obj *obj) {
         /* fall through */
     case 1:
     case 2:
-        D_800A5440 = 8;
+        g_PlayerCarryTimer = 8;
         break;
     case 3:
         jitter = Rand();

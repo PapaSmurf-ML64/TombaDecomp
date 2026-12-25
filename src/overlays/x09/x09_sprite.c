@@ -552,7 +552,7 @@ void x09_RotationSequence(Obj *obj) {
     case 0:
         if ((u16)(obj->xRef->h.i - sp_CameraX + 32) < 65 &&
             (u16)(obj->y.h.i - sp_CameraY + 48) < 97) {
-            s32 mode = D_800A543A;
+            s32 mode = g_PlayerAreaFlag;
 
             if (mode == 1) {
                 break;

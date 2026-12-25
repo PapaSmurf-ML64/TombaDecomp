@@ -1,7 +1,7 @@
 #include "common.h"
 #include "script.h"
 
-extern u8 g_PlayerHitFlag, D_800A547A;
+extern u8 g_PlayerHitFlag, g_PlayerUsedItemId;
 /* game state block at 0x8009BCA0 (stores must go through the struct so
    GCC's alias analysis orders them like the original) */
 extern void info2_CharTaskA(void);
@@ -761,10 +761,10 @@ void ScriptOp_GetGlobalC619(void) {
     ctx->pc++;
 }
 
-/* Script op: var0 = D_800A547A. */
+/* Script op: var0 = g_PlayerUsedItemId. */
 void ScriptOp_GetPlayerField47A(void) {
     ScriptCtx *ctx = g_ScriptCtx;
-    ctx->arg0 = D_800A547A;
+    ctx->arg0 = g_PlayerUsedItemId;
     ctx->pc++;
 }
 
@@ -1233,7 +1233,7 @@ s32 Script_ExecExtOp(u8 op) {
     }
     case 0xA8: {
         ScriptCtx *ctx = g_ScriptCtx;
-        ctx->arg0 = D_800A547A;
+        ctx->arg0 = g_PlayerUsedItemId;
         ctx->pc++;
         result = 1;
         break;

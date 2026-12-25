@@ -426,7 +426,7 @@ void x14_FollowParentSubstateMatchesSprite(Obj *obj) {
         obj->renderFlags = 1;
         obj->clut = 0x7ED7;
         obj->dirFlags = 0;
-        *(void **)((u8 *)obj + 0x24) = D_800123CC;
+        *(void **)((u8 *)obj + 0x24) = g_FollowDefaultAnim;
         obj->model = sp_CommonEffectModel;
         obj->state++;
         *(s16 *)((u8 *)obj + 0x20) = 120;

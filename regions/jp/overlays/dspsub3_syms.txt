@@ -123,7 +123,7 @@ D_800FFE78 = 0x800FF58C;
 D_800FFE7C = 0x800FF590;
 
 // JP main-binary symbols not yet in regions/jp/symbol_addrs.txt
-D_80012370 = 0x80011F0C; // absolute:True
+g_MenuItemIconFrame = 0x80011F0C; // absolute:True
 g_PlayerClutTable = 0x80076B84; // absolute:True
 g_PantsClutTable = 0x80076B86; // absolute:True
 g_ActiveItemId = 0x8009E4E9; // absolute:True
@@ -135,7 +135,7 @@ g_MouseFormActive = 0x8009EAAE; // absolute:True
 D_8009C26F = 0x8009EAAF; // absolute:True
 D_8009C270 = 0x8009EAB0; // absolute:True
 D_8009C271 = 0x8009EAB1; // absolute:True
-D_8009C27B = 0x8009EABB; // absolute:True
+g_FlagYanLunchBoxActive = 0x8009EABB; // absolute:True
 g_TearJarEquipped = 0x8009EBA0; // absolute:True
 g_SacredFishActive = 0x8009EBA3; // absolute:True
 g_PsychicFishActive = 0x8009EBAE; // absolute:True

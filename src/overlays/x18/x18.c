@@ -36,7 +36,7 @@ void x18_AreaExits(Obj *obj) {
                 }
             } else {
             blocked:
-                D_800A5440 = 3;
+                g_PlayerCarryTimer = 3;
             }
             /* The second boundary test reads the player's X position again. */
             if ((u32)(*(volatile u16 *)&player->x.h.i - 112) < 96 && player->z.h.i < 0) {
@@ -182,7 +182,7 @@ void x18_RotObjInRangeReset(Obj *obj) {
         if (sp_CameraZ > 0 &&
             (u16)(obj->xRef->h.i - sp_CameraX + 32) < 65 &&
             (u16)(obj->y.h.i - sp_CameraY + 48) < 97) {
-            s32 mode = D_800A543A;
+            s32 mode = g_PlayerAreaFlag;
 
             if (mode == 1) {
                 break;

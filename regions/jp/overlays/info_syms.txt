@@ -24,13 +24,13 @@ g_EvWheredTheLightsGo = 0x8009E9FF; // absolute:True
 D_8009C213 = 0x8009EA53; // absolute:True
 D_8009C243 = 0x8009EA83; // absolute:True
 g_MouseFormActive = 0x8009EAAE; // absolute:True
-D_8009C27B = 0x8009EABB; // absolute:True
+g_FlagYanLunchBoxActive = 0x8009EABB; // absolute:True
 D_8009C3CC = 0x8009EC0C; // absolute:True
 g_Inv10000YearOldKey = 0x8009EC78; // absolute:True
 g_InvMillionYearOldKey = 0x8009EC79; // absolute:True
 g_EquippedPants = 0x8009EE5B; // absolute:True
 g_MapViewCols = 0x800A61BC; // absolute:True
-D_800A39E4 = 0x800A61C4; // absolute:True
+g_InfoTextDataPtr = 0x800A61C4; // absolute:True
 D_800A545A = 0x800A7C3A; // absolute:True
 g_PlayerClut2 = 0x800A7C3C; // absolute:True
 

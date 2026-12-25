@@ -504,7 +504,7 @@ void x16_SetPlayerModeAdjustPlayer(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        D_800A5440 = 8;
+        g_PlayerCarryTimer = 8;
         break;
     case 1:
         g_PlayerZRef[1]--;

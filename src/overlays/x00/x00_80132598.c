@@ -283,7 +283,7 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
                             obj->substate = 4;
                         }
 #else
-                        if (g_PlayerXRef[1] > 188 && !D_800A543A) {
+                        if (g_PlayerXRef[1] > 188 && !g_PlayerAreaFlag) {
                             obj->substate = 4;
                             g_EventLocked = 1;
                             g_InputLocked = 1;

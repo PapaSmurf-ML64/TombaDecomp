@@ -175,7 +175,7 @@ void x17_SpawnActorList(Obj *parent) {
     }
 }
 
-extern u8 D_80010974[];
+extern u8 g_SharedObjAnimA[];
 void x17_SelectObjsAnimSecondTbl(Obj *obj, u16 animation, s16 frame);
 
 /* Sequence the player movement, movie and two actors' interactions. */
@@ -192,7 +192,7 @@ void x17_SeqPlayerMoveMovieTwo(Obj *obj) {
             g_Player.state = 5;
             g_Player.substate = 100;
             g_Player.substate2 = 0;
-            g_Player.anim = D_80010974;
+            g_Player.anim = g_SharedObjAnimA;
             Anim_ReloadCountdown(&g_Player);
             obj->substate2++;
         }
@@ -235,7 +235,7 @@ void x17_SeqPlayerMoveMovieTwo(Obj *obj) {
     case 4:
         if (--obj->clut <= 0) {
             g_Player.dirFlags = 0;
-            g_Player.anim = D_80010974;
+            g_Player.anim = g_SharedObjAnimA;
             Anim_ReloadCountdown(&g_Player);
             g_Player.state = 5;
             g_Player.substate = 100;

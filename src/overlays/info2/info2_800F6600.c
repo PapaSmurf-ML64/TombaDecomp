@@ -76,7 +76,7 @@ extern STypeAttr info2_objTypesD[];
 void info2_CharMoveThreeStops(Obj *obj);
 extern STypeAttr info2_objTypesE[];
 extern SBoxAttr info2_objBoxesE[];
-extern volatile u8 D_8009C269;
+extern volatile u8 g_FlagGotPipe;
 extern u16 info2_propDefaultTpage;
 extern s16 info2_propDefaultTexSlot;
 extern void **info2_propAnims;
@@ -995,15 +995,15 @@ void info2_SceneStepB(Obj *obj) {
     }
 }
 
-extern Obj *D_8009E670;
+extern Obj *g_SceneSpeakerObjC;
 
-/* Probably: scripted scene with the speaker D_8009E670, by step unk6:
+/* Probably: scripted scene with the speaker g_SceneSpeakerObjC, by step unk6:
    0, 1 = turn the speaker toward the player (3 when the player is low,
    2 when left of it, else 0) and start the talk; 2 = spawn the helper
    (kind 2/0x1F); 3 = when the helper reaches state 2, play cue 0x2B and
    wait 200 updates (step 8); 9 = restore player control and finish. */
 void info2_SceneStepWait200(Obj *obj) {
-    Obj *speaker = D_8009E670;
+    Obj *speaker = g_SceneSpeakerObjC;
     SPos pos;
     Obj *helper;
 
@@ -1102,7 +1102,7 @@ void info2_SceneStepWait200(Obj *obj) {
    4 = face 2 for 0x20 updates while 5 walks the speaker left; then face
    3 for 0xE6 updates while 6 walks it down, and remove it (state 3). */
 void info2_SceneStepWalkDown(Obj *obj) {
-    Obj *speaker = D_8009E670;
+    Obj *speaker = g_SceneSpeakerObjC;
     SPos pos;
     Obj *helper;
 
@@ -1661,7 +1661,7 @@ void info2_PopulateAreaActorsB(Obj *owner) {
         /* Bind only the final slot write so the null check can advance the index. */
         register Obj *saved __asm__("a0");
 
-        if (i == active && D_8009C269) {
+        if (i == active && g_FlagGotPipe) {
             continue;
         }
         obj = Actor_AllocEnemy();

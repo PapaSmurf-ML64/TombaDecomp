@@ -135,15 +135,15 @@ void Obj_DispatchSubtypeBounds(Obj *obj) {
     }
 }
 
-extern void (*D_8007D57C[])(u8 *);
+extern void (*g_PoolObjHandlers[])(u8 *);
 
-/* Runs the update handler D_8007D57C[type] for each active entry of
+/* Runs the update handler g_PoolObjHandlers[type] for each active entry of
    g_Pool6C (10 entries of 0x6C bytes), index kept in scratchpad sp_LoopIdx. */
 void ObjPool10_Update(void) {
     u8 *p = g_Pool6C;
     for (sp_LoopIdx = 0; sp_LoopIdx < 10; sp_LoopIdx++, p += 0x6C) {
         if (p[0] != 0) {
-            D_8007D57C[p[2]](p);
+            g_PoolObjHandlers[p[2]](p);
         }
     }
 }
@@ -151,7 +151,7 @@ void ObjPool10_Update(void) {
 
 /* Probably a screen-fixed object: state 0 saves its position (0x30/0x34),
    state 1 places it relative to the camera scroll (sp_ViewLeft/186) and
-   draws it (ObjList6_Push); id 0x1B is hidden while D_8009C3F0 == 0xFF. */
+   draws it (ObjList6_Push); id 0x1B is hidden while g_FlagEndingHidden == 0xFF. */
 void Obj_SubmitIfNotHidden1B(u8 *o) {
     switch (o[4]) {
     case 0:
@@ -162,7 +162,7 @@ void Obj_SubmitIfNotHidden1B(u8 *o) {
         o[4]++;
         break;
     case 1:
-        if (o[3] == 0x1B && D_8009C3F0 == 0xFF) {
+        if (o[3] == 0x1B && g_FlagEndingHidden == 0xFF) {
             break;
         }
         o[1] = 1;

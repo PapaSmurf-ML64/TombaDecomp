@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern void (*D_8007C5B8[])(Obj *);
+extern void (*g_SubtypeObjHandlers[])(Obj *);
 
 /* Run the current callback and request a transition below the height limit. */
 void x08_AreaUpdate(Obj *obj) {
@@ -14,7 +14,7 @@ void x08_AreaUpdate(Obj *obj) {
         Camera_TrackAndClampPlayer((u8 *)obj);
         break;
     case 1:
-        D_8007C5B8[obj->subtype](obj);
+        g_SubtypeObjHandlers[obj->subtype](obj);
         if (sp_CameraZ < -89) {
             Event_TryStart((u8 *)obj, 1, 0);
         }

@@ -58,7 +58,7 @@ void x10_AreaExits(Obj *obj) {
             break;
         case 1:
         case 5:
-            if (D_800A543A == 2) {
+            if (g_PlayerAreaFlag == 2) {
                 if (sp_CameraZ < -70) {
 #ifdef VERSION_JP
                     if (sp_CameraX < 500) {

@@ -75,7 +75,7 @@ extern STypeAttr info2_objTypesD[];
 void info2_CharMoveThreeStops(Obj *obj);
 extern STypeAttr info2_objTypesE[];
 extern SBoxAttr info2_objBoxesE[];
-extern volatile u8 D_8009C269;
+extern volatile u8 g_FlagGotPipe;
 extern u16 info2_propDefaultTpage;
 extern s16 info2_propDefaultTexSlot;
 extern void **info2_propAnims;
@@ -184,7 +184,7 @@ void info2_DialogueThreeSpeakers(Obj *obj) {
 #else
                 g_PlayerParent = Text_CreateDefault(0, 0xCD, &pos);
 #endif
-            } else if (D_8009C269) {
+            } else if (g_FlagGotPipe) {
 #ifdef VERSION_JP
                 g_PlayerParent = Text_CreateDefault(0, 0xB0, &pos);
 #else

@@ -419,7 +419,7 @@ void Effect_SpawnOverlaySpriteChild(u8 *src) {
 }
 #endif
 
-extern void *D_800123CC;
+extern void *g_FollowDefaultAnim;
 extern void **D_8007C838[];
 
 /* Update a type-0x0D sprite relative to its parent or the camera.
@@ -438,7 +438,7 @@ void Effect_UpdateOverlaySprite(Obj *obj, s32 dx, s32 dy)
             obj->renderFlags = 1;
             obj->clut = 0x7ED7;
             obj->dirFlags = 0;
-            *(void **)((u8 *)obj + 0x24) = D_800123CC;
+            *(void **)((u8 *)obj + 0x24) = g_FollowDefaultAnim;
             *(s32 *)((u8 *)obj + 0x3C) = sp_CommonEffectModel;
             obj->state++;
             *(s16 *)((u8 *)obj + 0x20) = 120;
@@ -577,7 +577,7 @@ void Effect_UpdateOverlaySprite(Obj *obj, s32 dx, s32 dy)
 }
 
 extern void *D_80012194[], *D_800123C8;
-extern u8 D_8007C840[];
+extern u8 g_SubtypeSfxIds[];
 
 /* Animate the subtype, positioning subtype 2 beside the player. */
 void Obj_AnimateSubtypeNearPlayer(Obj *obj) {
@@ -600,12 +600,12 @@ void Obj_AnimateSubtypeNearPlayer(Obj *obj) {
         Anim_ReloadCountdown(obj);
         if (obj->subtype == 2) {
 #ifdef VERSION_JP
-            Sound_PlayGetChannel(D_8007C840[2]);
+            Sound_PlayGetChannel(g_SubtypeSfxIds[2]);
 #else
             obj->renderFlags = 0x80;
             obj->tpage = 19;
             obj->anim = D_800123C8;
-            Sound_PlayGetChannel(D_8007C840[obj->subtype]);
+            Sound_PlayGetChannel(g_SubtypeSfxIds[obj->subtype]);
 #endif
         }
         break;

@@ -75,7 +75,7 @@ state values return.
 |---|---|
 | 0 | With `g_TransitionActive` set, run `Player_DecaySpeed24` and `Player_DecayOffset20AndClear` and clear the flag if their results share a set bit. With the flag clear, clear object byte 3 and advance the state. |
 | 1 | Advance if `g_GameplayActive` is nonzero. Call `Camera_TrackPlayerX`, `Camera_TrackPlayerY`, `Obj_CopyPlayerCoordHi`, then `Player_MovementDispatch` on the object. Clear halfword `g_AreaEntry`. |
-| 2 | Call the handler selected by object byte 3 from `g_AreaObjHandlers`. If `D_800A543A` equals 2, call `Player_ApproachAxisBy3(160)`. If the signed halfword at `0x1F800172` is then at least 80, set player bytes 1, 4, 5, and 6 to 0, 5, `0x41`, and 0, and advance the object state. |
+| 2 | Call the handler selected by object byte 3 from `g_AreaObjHandlers`. If `g_PlayerAreaFlag` equals 2, call `Player_ApproachAxisBy3(160)`. If the signed halfword at `0x1F800172` is then at least 80, set player bytes 1, 4, 5, and 6 to 0, 5, `0x41`, and 0, and advance the object state. |
 | 3 | Load 45 into the object timer at `0x48`, clear `g_PlayerVelY2`, and advance. |
 | 4 | Decrement the timer. When it becomes −1, set destination halfwords `g_NextStage`, `g_NextArea`, and `g_NextEntry` to 1, 4, and 4. Clear `g_CameraTransitionFlag`, set `g_AreaTransitionState` to 3, and advance. Run the state-5 update on every state-4 call. |
 | 5 | Add `0x20` to the signed halfword at `g_PlayerVelY2`, limiting the result to `0x500`. Add the result times 256 to `sp_CamPosY32`. If `g_AreaTransitionState` equals 1, set task halfwords `0x4C` and `0x4E` to 7 and 0. |
@@ -132,7 +132,7 @@ releases it on the same call. State 3 calls
 
 `x13_DispatchScriptRecordsIncludingProg` selects the lifecycle state from object byte
 4. State 0 clears halfwords `0xB4`, `0xB6`, and `0x20`,
-clears byte 5 and `D_8009C3F0`, sets byte 0 to 2, and
+clears byte 5 and `g_FlagEndingHidden`, sets byte 0 to 2, and
 advances to state 1. State 2 advances to state 3. State 3
 calls `Actor_FreeEnemy(obj)`. Higher states return.
 
@@ -146,7 +146,7 @@ also returns without advancing the record.
 Operation 0 writes 2, 0, and 0 to halfwords `0x4A`,
 `0x4C`, and `0x4E` of the task pointed to by scratchpad
 word `0x1F8001D4`. Operation 1 copies the low byte of the
-record's second halfword into `D_8009C3F0` and advances
+record's second halfword into `g_FlagEndingHidden` and advances
 the record. Operation 2 loads the record's second halfword
 into the timer at `0x20` if the timer is zero on entry.
 Otherwise it decrements the timer. When the decrement
@@ -158,7 +158,7 @@ stated condition is met.
 
 | Operation | Update |
 |---|---|
-| 4 | Call `Text_CreateAtPos` with 2, the record's signed second halfword, and the signed X and Y halfwords selected by the low nibble of `D_8009C3F0` from the interleaved table at `D_80117550` and `D_80117552`. Store the returned pointer at object offset `0x90`. |
+| 4 | Call `Text_CreateAtPos` with 2, the record's signed second halfword, and the signed X and Y halfwords selected by the low nibble of `g_FlagEndingHidden` from the interleaved table at `D_80117550` and `D_80117552`. Store the returned pointer at object offset `0x90`. |
 | 5 | Wait for byte 4 of the object at offset `0x90` to reach at least 2, then increment that byte. |
 | 6 | Call `Audio_StartUncachedEntry` with the signed record argument and two zeroes. |
 | 7 | Call `Audio_InvalidateAndRestart` with the signed record argument and zero. |
@@ -241,13 +241,13 @@ integer X and Y from offsets `0x12` and `0x16` in words
 of `jtbl_80115230` for subtype-specific graphics setup.
 All setup paths call `Anim_ReloadCountdown(obj)`.
 
-State 1 returns immediately when `D_8009C3F0` is
+State 1 returns immediately when `g_FlagEndingHidden` is
 `0xFF`. Otherwise it sets byte 1 to 1 and computes the
 display coordinates by subtracting scratchpad halfwords
 `0x1F800176` and `0x1F800186` from the saved X and Y
 words. It writes the low halves of those results to
 `0x12` and `0x16` before calling `ObjList3_Push(obj)`.
-It then reads the low nibble of `D_8009C3F0` and uses
+It then reads the low nibble of `g_FlagEndingHidden` and uses
 subtypes 1–11 to index `jtbl_80115260`. The common update
 calls `Anim_Tick(obj)`.
 

@@ -928,7 +928,7 @@ void info3_PlayerApplyEvent(Obj *obj) {
             g_ItemUseActive = 0;
             break;
         case 154:
-            D_8009C27B = 0;
+            g_FlagYanLunchBoxActive = 0;
             g_ItemUseActive = 0;
             break;
         case 5:

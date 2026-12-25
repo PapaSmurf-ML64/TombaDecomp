@@ -1312,7 +1312,7 @@ void x04_RunEventSecondTrigger(Obj *obj) {
 
 /* Select an event substate from the player position and progress flags. */
 void x04_SelectEventSubstatePlayerPos(Obj *obj) {
-    if (D_800A543A != 1) {
+    if (g_PlayerAreaFlag != 1) {
         return;
     }
     if ((u32)((u16)g_PlayerXRef[1] - 880) < 40 && g_PlayerY == -470) {
@@ -1339,7 +1339,7 @@ void x04_SelectEventSubstatePlayerPos(Obj *obj) {
 void x04_CheckTriggerPosRunEvent(Obj *obj) {
     switch (obj->substate) {
     case 0:
-        if (D_800A543A != 1) {
+        if (g_PlayerAreaFlag != 1) {
             break;
         }
         if ((u32)((u16)g_PlayerXRef[1] - 880) < 40 && g_PlayerY == -470) {

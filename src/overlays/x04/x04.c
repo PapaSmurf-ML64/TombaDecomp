@@ -143,7 +143,7 @@ void x04_WaitUpdatesTurnSwitchAxis(X04Turn *ctx) {
     }
 }
 
-extern u8 D_800A5442;
+extern u8 g_PlayerScriptFlagA;
 
 /* Select entry 7 at the right boundary or entry 8 on input in the second range. */
 void x04_SelectEntry7RightBound(u8 *ctx) {
@@ -158,10 +158,10 @@ void x04_SelectEntry7RightBound(u8 *ctx) {
 
 #ifdef VERSION_JP
         if (g_PlayerActionId > 1 ||
-            (g_PlayerGroundState | g_PlayerContactState | D_800A5442 | g_ItemUseActive) || !(sp_PadPressed & 0x1000)) {
+            (g_PlayerGroundState | g_PlayerContactState | g_PlayerScriptFlagA | g_ItemUseActive) || !(sp_PadPressed & 0x1000)) {
 #else
         if (g_PlayerActionId > 1 || !g_PlayerHitFlag ||
-            (g_PlayerGroundState | g_PlayerContactState | D_800A5442 | g_ItemUseActive) || !(sp_PadPressed & 16)) {
+            (g_PlayerGroundState | g_PlayerContactState | g_PlayerScriptFlagA | g_ItemUseActive) || !(sp_PadPressed & 16)) {
 #endif
             blocked = 1;
         } else {
@@ -190,10 +190,10 @@ void x04_SelectEntry0LeftBound(u8 *ctx) {
 
 #ifdef VERSION_JP
         if (g_PlayerActionId > 1 ||
-            (g_PlayerGroundState | g_PlayerContactState | D_800A5442 | g_ItemUseActive) || !(sp_PadPressed & 0x1000)) {
+            (g_PlayerGroundState | g_PlayerContactState | g_PlayerScriptFlagA | g_ItemUseActive) || !(sp_PadPressed & 0x1000)) {
 #else
         if (g_PlayerActionId > 1 || !g_PlayerHitFlag ||
-            (g_PlayerGroundState | g_PlayerContactState | D_800A5442 | g_ItemUseActive) || !(sp_PadPressed & 16)) {
+            (g_PlayerGroundState | g_PlayerContactState | g_PlayerScriptFlagA | g_ItemUseActive) || !(sp_PadPressed & 16)) {
 #endif
             blocked = 1;
         } else {
@@ -343,10 +343,10 @@ void x04_AreaExits(Obj *obj) {
 
 #ifdef VERSION_JP
                 if (g_PlayerActionId > 1 ||
-                    (g_PlayerGroundState | g_PlayerContactState | D_800A5442 | g_ItemUseActive) || !(sp_PadPressed & 0x1000)) {
+                    (g_PlayerGroundState | g_PlayerContactState | g_PlayerScriptFlagA | g_ItemUseActive) || !(sp_PadPressed & 0x1000)) {
 #else
                 if (g_PlayerActionId > 1 || !g_PlayerHitFlag ||
-                    (g_PlayerGroundState | g_PlayerContactState | D_800A5442 | g_ItemUseActive) || !(sp_PadPressed & 16)) {
+                    (g_PlayerGroundState | g_PlayerContactState | g_PlayerScriptFlagA | g_ItemUseActive) || !(sp_PadPressed & 16)) {
 #endif
                     blocked = 1;
                 } else {
@@ -465,10 +465,10 @@ void x04_AreaExits(Obj *obj) {
 
 #ifdef VERSION_JP
                 if (g_PlayerActionId > 1 ||
-                    (g_PlayerGroundState | g_PlayerContactState | D_800A5442 | g_ItemUseActive) || !(sp_PadPressed & 0x1000)) {
+                    (g_PlayerGroundState | g_PlayerContactState | g_PlayerScriptFlagA | g_ItemUseActive) || !(sp_PadPressed & 0x1000)) {
 #else
                 if (g_PlayerActionId > 1 || !g_PlayerHitFlag ||
-                    (g_PlayerGroundState | g_PlayerContactState | D_800A5442 | g_ItemUseActive) || !(sp_PadPressed & 16)) {
+                    (g_PlayerGroundState | g_PlayerContactState | g_PlayerScriptFlagA | g_ItemUseActive) || !(sp_PadPressed & 16)) {
 #endif
                     blocked = 1;
                 } else {
@@ -667,10 +667,10 @@ void x04_AreaExits(Obj *obj) {
 
 #ifdef VERSION_JP
                 if (g_PlayerActionId > 1 ||
-                    (g_PlayerGroundState | g_PlayerContactState | D_800A5442 | g_ItemUseActive) || !(sp_PadPressed & 0x1000)) {
+                    (g_PlayerGroundState | g_PlayerContactState | g_PlayerScriptFlagA | g_ItemUseActive) || !(sp_PadPressed & 0x1000)) {
 #else
                 if (g_PlayerActionId > 1 || !g_PlayerHitFlag ||
-                    (g_PlayerGroundState | g_PlayerContactState | D_800A5442 | g_ItemUseActive) || !(sp_PadPressed & 16)) {
+                    (g_PlayerGroundState | g_PlayerContactState | g_PlayerScriptFlagA | g_ItemUseActive) || !(sp_PadPressed & 16)) {
 #endif
                     blocked = 1;
                 } else {
@@ -768,10 +768,10 @@ void x04_AreaExits(Obj *obj) {
 
 #ifdef VERSION_JP
                 if (g_PlayerActionId > 1 ||
-                    (g_PlayerGroundState | g_PlayerContactState | D_800A5442 | g_ItemUseActive) || !(sp_PadPressed & 0x1000)) {
+                    (g_PlayerGroundState | g_PlayerContactState | g_PlayerScriptFlagA | g_ItemUseActive) || !(sp_PadPressed & 0x1000)) {
 #else
                 if (g_PlayerActionId > 1 || !g_PlayerHitFlag ||
-                    (g_PlayerGroundState | g_PlayerContactState | D_800A5442 | g_ItemUseActive) || !(sp_PadPressed & 16)) {
+                    (g_PlayerGroundState | g_PlayerContactState | g_PlayerScriptFlagA | g_ItemUseActive) || !(sp_PadPressed & 16)) {
 #endif
                     blocked = 1;
                 } else {

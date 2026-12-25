@@ -191,7 +191,7 @@ From the source comments; not yet described in the sections above.
 | `common_PlayerJumpRotOrFall` | Rotate through a jump and change movement state if the landing timer expires. |
 | `common_StartAnimDB0Sub5Table` | Probably: play sound 0x1C, start animation g_PlayerJumpAnim, set 0x8C from index table, sub-state 5. |
 | `common_PlayerJumpRotLanding` | Rotate through a jump, then play the landing animation and reset movement. |
-| `common_StartAnimE00NextSub` | Probably: play sound 0x1C, start animation D_80010E00, set 0x8C from index table, next sub-state. |
+| `common_StartAnimE00NextSub` | Probably: play sound 0x1C, start animation g_SharedObjAnimB, set 0x8C from index table, next sub-state. |
 | `common_PlayerVerticalLaunch` | Update the vertical launch, handle contact and reset after the landing animation. |
 | `common_OrbitHeldObjAdvanceAngle` | Position the actor around the held object and advance the angle. |
 | `common_PlayerSwingHeldObj` | Swing with the moving object and handle release or a drop. The original leaves the unused phase argument uninitialized on the first call. |

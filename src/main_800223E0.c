@@ -68,7 +68,7 @@ void Pad_Read(void) {
     s32 current;
 
     g_PadHeldPrev = *held;
-    g_Pad2HeldPrev = D_8009C9DA;
+    g_Pad2HeldPrev = g_Pad2RawButtons;
     *held = Pad_ReadButtons(0);
     pressed = ~g_PadHeldPrev & *held;
     /* Refer to the array directly to reload the mask before storing the presses. */

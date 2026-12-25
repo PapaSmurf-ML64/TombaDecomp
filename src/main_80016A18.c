@@ -1,7 +1,7 @@
 #include "common.h"
 #include "script.h"
 
-extern unsigned short D_8009EB7C;
+extern unsigned short g_Pad1PrevRaw;
 extern short D_8009C940, D_8009EB52;
 
 extern unsigned char sp_DebugFlagC4, sp_DebugFlagC5, sp_LoadBusy, sp_CamFollowMode, sp_LoadedOverlayId, sp_LoadedAreaEntry;
@@ -42,7 +42,7 @@ void Game_SetStartupDefaults(void)
 {
 #ifndef VERSION_JP
     g_RawPad1Buttons = 0xFFFF;
-    D_8009EB7C = 0xFFFF;
+    g_Pad1PrevRaw = 0xFFFF;
     sp_LoadedAreaEntry = 0xFF;
     sp_LoadedOverlayId = 0xFF;
 #endif
@@ -65,7 +65,7 @@ void Game_SetStartupDefaults(void)
     sp_DebugFlagC5 = 0;
     sp_CamFollowMode = 0;
 #ifndef VERSION_JP
-    D_8009C9DA = 0;
+    g_Pad2RawButtons = 0;
     g_Pad2HeldPrev = 0;
     D_8009C940 = 0;
     D_8009EB52 = 0;
@@ -125,14 +125,14 @@ void Gfx_Init(void) {
     sp_CurFrameBuffer = (u8 *)g_FrameBuffers;
 }
 
-extern u8 D_8009D6C4[];
-extern u8 D_8009D6DA, D_8009D6DB, D_8009D6DC;
-extern u8 D_8009E3EA, D_8009E3EB, D_8009E3EC;
+extern u8 g_DrawEnv0[];
+extern u8 g_DrawEnv0Dtd, g_DrawEnv0Dfe, g_DrawEnv0Isbg;
+extern u8 g_DrawEnv1Dtd, g_DrawEnv1Dfe, g_DrawEnv1Isbg;
 void *SetDefDrawEnv(void *env, s32 x, s32 y, s32 w, s32 h);
 
 /* Configure alternating 320 by 224 (256 in PAL) draw and display regions. */
 void Gfx_InitEnvs(u8 r, u8 g, u8 b) {
-    u8 *draw = D_8009D6C4;
+    u8 *draw = g_DrawEnv0;
     u8 *disp;
 
 #ifdef VERSION_EU
@@ -174,9 +174,9 @@ void Gfx_InitEnvs(u8 r, u8 g, u8 b) {
     g_DispEnv0ScreenH = 224;
     g_DispEnv1ScreenH = 224;
 #endif
-    D_8009D6DC = D_8009E3EC = 1;
-    D_8009D6DA = D_8009E3EA = 1;
-    D_8009D6DB = D_8009E3EB = 0;
+    g_DrawEnv0Isbg = g_DrawEnv1Isbg = 1;
+    g_DrawEnv0Dtd = g_DrawEnv1Dtd = 1;
+    g_DrawEnv0Dfe = g_DrawEnv1Dfe = 0;
     g_BgColorR0 = r;
     g_BgColorG0 = g;
     g_BgColorB0 = b;
@@ -199,7 +199,7 @@ void Gfx_InitHiResRegion(u8 r, u8 g, u8 b, u8 y) {
 #else
 void Gfx_InitHiResRegion(u8 r, u8 g, u8 b) {
 #endif
-    u8 *draw = D_8009D6C4;
+    u8 *draw = g_DrawEnv0;
     u8 *disp;
 
 #ifdef VERSION_EU
@@ -231,9 +231,9 @@ void Gfx_InitHiResRegion(u8 r, u8 g, u8 b) {
     g_DispEnv1ScreenW = 256;
     g_DispEnv1ScreenH = 240;
 #endif
-    D_8009D6DC = D_8009E3EC = 1;
-    D_8009D6DA = D_8009E3EA = 1;
-    D_8009D6DB = D_8009E3EB = 1;
+    g_DrawEnv0Isbg = g_DrawEnv1Isbg = 1;
+    g_DrawEnv0Dtd = g_DrawEnv1Dtd = 1;
+    g_DrawEnv0Dfe = g_DrawEnv1Dfe = 1;
     g_BgColorR0 = r;
     g_BgColorG0 = g;
     g_BgColorB0 = b;

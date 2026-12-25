@@ -1048,7 +1048,7 @@ s32 dspsub2_SaveLoadInput(void) {
 }
 
 extern u8 g_SaveHeaderMarker, g_SavePlayFlag, D_8009BCFA;
-extern u8 g_SaveTextSpeed, g_SaveSoundMode, D_8009C64E;
+extern u8 g_SaveTextSpeed, g_SaveSoundMode, g_SaveControlScheme;
 extern u8 dspsub2_saveHeaderMagic1, dspsub2_saveHeaderType, dspsub2_saveHeaderBlocks, dspsub2_saveDataBuf[];
 typedef struct { s8 bytes[2]; } CardGlyph;
 typedef struct { u8 bytes[64]; } CardTitle;
@@ -1087,14 +1087,14 @@ void dspsub2_BuildSaveBlock(s32 slot) {
     s32 hours, minutes;
 
     memset(block, 0, 8192);
-    D_8009C61C = *(PlayerPosition *)&g_Player.x;
+    g_SavedPlayerPos = *(PlayerPosition *)&g_Player.x;
     g_AreaEntry = 0;
     g_SaveHeaderMarker = 1;
     *block = 'S';
     dspsub2_saveHeaderMagic1 = 'C';
     dspsub2_saveHeaderType = 0x13;
     dspsub2_saveHeaderBlocks = 1;
-    D_8009C64E = g_ControlScheme;
+    g_SaveControlScheme = g_ControlScheme;
     g_SaveTextSpeed = g_TextSpeed;
     g_SaveSoundMode = g_SoundMode;
     *(CardTitle *)(block + 4) = D_800E74F4;
@@ -1144,7 +1144,7 @@ void dspsub2_BuildSaveBlock(s32 slot) {
     u8 v, t;
 
     memset(block, 0, 8192);
-    D_8009C61C = *(PlayerPosition *)&g_Player.x;
+    g_SavedPlayerPos = *(PlayerPosition *)&g_Player.x;
 #ifdef VERSION_EU
     /* Struct-field writes set MEM_IN_STRUCT_P so sched1 keeps the table
      * pointer load after the save-header stores. */
@@ -1154,7 +1154,7 @@ void dspsub2_BuildSaveBlock(s32 slot) {
     (*(struct { u8 x; } *)&dspsub2_saveHeaderMagic1).x = 'C';
     (*(struct { u8 x; } *)&dspsub2_saveHeaderType).x = 0x11;
     (*(struct { u8 x; } *)&dspsub2_saveHeaderBlocks).x = 1;
-    (*(struct { u8 x; } *)&D_8009C64E).x = g_ControlScheme;
+    (*(struct { u8 x; } *)&g_SaveControlScheme).x = g_ControlScheme;
     (*(struct { u8 x; } *)&g_SaveTextSpeed).x = g_TextSpeed;
     (*(struct { u8 x; } *)&g_SaveSoundMode).x = g_SoundMode;
     (*(struct { u8 x; } *)&D_8009BCFA).x = g_RumbleEnabled;
@@ -1166,7 +1166,7 @@ void dspsub2_BuildSaveBlock(s32 slot) {
     dspsub2_saveHeaderMagic1 = 'C';
     dspsub2_saveHeaderType = 0x13;
     dspsub2_saveHeaderBlocks = 1;
-    D_8009C64E = g_ControlScheme;
+    g_SaveControlScheme = g_ControlScheme;
     g_SaveTextSpeed = g_TextSpeed;
     g_SaveSoundMode = g_SoundMode;
     D_8009BCFA = g_RumbleEnabled;

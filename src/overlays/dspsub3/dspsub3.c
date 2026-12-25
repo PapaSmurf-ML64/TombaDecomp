@@ -542,7 +542,7 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
         return 1;
     }
     case 154: {
-        D_8009C27B = 0;
+        g_FlagYanLunchBoxActive = 0;
         g_PlayerHealth = g_MaxHealth;
         g_PlayerPrevHealth = g_PlayerHealth;
         g_HudHealth = g_PlayerHealth;
@@ -1259,7 +1259,7 @@ void dspsub3_DrawItemIconPage(D3Ctx *ctx) {
     for (; p->x != -1; p++) {
         dspsub3_textDrawCtx.x = p->x;
         dspsub3_textDrawCtx.y = p->y;
-        dspsub3_textDrawCtx.frame = D_80012370;
+        dspsub3_textDrawCtx.frame = g_MenuItemIconFrame;
         dspsub3_textDrawCtx.page = ctx->unk10 + 2;
 #ifdef VERSION_EU
         index = ctx->pad14 * 10 + p->index;

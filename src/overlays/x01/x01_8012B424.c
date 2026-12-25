@@ -1953,7 +1953,7 @@ void x01_FollowGroundTipEdgeWait(Obj *obj) {
                 g_InputLocked = 1;
                 g_HudHidden = 1;
                 g_EventLocked = 1;
-                D_8009C216 = 1;
+                g_FlagDirtyMirrorState = 1;
                 g_FadeMode = 5;
                 g_CamTargetOffset = 0;
                 D_800A3914 = 0;
@@ -2008,13 +2008,13 @@ void x01_FollowGroundTipEdgeWait(Obj *obj) {
             if (obj->hitFlag || Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 24)) {
                 Sound_Play(5, 0);
                 obj->substate++;
-                D_8009C216 = 2;
+                g_FlagDirtyMirrorState = 2;
             }
             sp_CamTargetX = obj->xRef->w;
             sp_CamTargetY = obj->y.w;
             break;
         case 5:
-            if (D_8009C216 == 3) {
+            if (g_FlagDirtyMirrorState == 3) {
                 obj->substate++;
             }
             obj->y.h.i += 4;
@@ -2023,7 +2023,7 @@ void x01_FollowGroundTipEdgeWait(Obj *obj) {
         case 6:
             obj->y.h.i += 4;
             Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 30);
-            if (D_8009C216 == 4) {
+            if (g_FlagDirtyMirrorState == 4) {
                 obj->state++;
             }
             break;

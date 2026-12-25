@@ -121,7 +121,7 @@ handler. State 2 advances to state 3, which calls `Actor_FreeEnemy`.
 - info_PlayerInitFromMode: the first BCD8 read is a plain extern and the second a
   `g_GameState` field. That reloads the byte after the struct store, where
   two field reads share one address register.
-- info_MapCopyLayer reads `g_MapViewCols` and `D_800A39E4` as plain externs. The
+- info_MapCopyLayer reads `g_MapViewCols` and `g_InfoTextDataPtr` as plain externs. The
   cell offset goes through `i`, shifted left by 2 and added as bytes; this
   sets the register allocation. The copy is 32 or 64 explicit word moves
   per row (a macro).

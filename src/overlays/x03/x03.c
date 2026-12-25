@@ -108,8 +108,8 @@ void x03_AreaUpdate(Obj *obj) {
                 }
                 if (g_EvWhatsAFunga == 0xFF && (u32)((u16)sp_CameraX - 1912) < 24 &&
                     (u16)(sp_CameraY + 1386) < 16) {
-                    D_800A5438 = 1;
-                    D_800A5440 = 10;
+                    g_PlayerCamLock = 1;
+                    g_PlayerCarryTimer = 10;
                     if (sp_CameraZ > 0) {
                         Player_ApproachAxisBy3(1924);
                     }
@@ -133,7 +133,7 @@ void x03_AreaUpdate(Obj *obj) {
             u8 *event;
 
             if (!*transition) {
-                if (D_800A543A) {
+                if (g_PlayerAreaFlag) {
                     if ((u32)((u16)sp_CameraX - 3244) < 96) {
                         Player_ApproachAxisBy3(3292);
                     } else if ((u32)((u16)sp_CameraX - 4829) < 96) {
@@ -142,20 +142,20 @@ void x03_AreaUpdate(Obj *obj) {
                         Player_ApproachAxisBy3(5515);
                     }
                 }
-                if (D_800A543A == 2 && (u32)((u16)sp_CameraX - 4218) < 64 &&
+                if (g_PlayerAreaFlag == 2 && (u32)((u16)sp_CameraX - 4218) < 64 &&
                     (u16)(sp_CameraY + 1934) < 32) {
                     Player_ApproachAxisBy3(4250);
                 }
                 if (g_EvTheFamousDigger == 0xFF && (u32)((u16)sp_CameraX - 3186) < 20 &&
                     (u16)(sp_CameraY + 1598) < 16) {
-                    D_800A5438 = 1;
-                    D_800A5440 = 12;
+                    g_PlayerCamLock = 1;
+                    g_PlayerCarryTimer = 12;
                     if (sp_CameraZ > 0) {
                         Player_ApproachAxisBy3(3196);
                     }
                 }
                 if ((u32)((u16)sp_CameraX - 4257) < 16 && (u16)(sp_CameraY + 1460) < 16) {
-                    D_800A5438 = 1;
+                    g_PlayerCamLock = 1;
                     if (sp_CameraZ > 0) {
                         Player_ApproachAxisBy3(4265);
                         if (sp_CameraZ > 80) {

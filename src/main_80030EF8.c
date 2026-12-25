@@ -126,10 +126,10 @@ void Text_UpdateAndExpireList(u8 *o) {
 }
 
 extern u8 g_TextSlotIdx;
-extern u8 *D_8007CF6C[], g_StageCmdPairs[], *D_8007D288[];
-extern u16 g_TextWidthTable[], D_8007D1AC[];
-extern u8 D_8007D274[];
-extern s8 D_8007D2D8[];
+extern u8 *g_CmdPairTable[], g_StageCmdPairs[], *g_StageCmdEntries[];
+extern u16 g_TextWidthTable[], g_TextBoxWidths[];
+extern u8 g_StageCmdOffsets[];
+extern s8 g_SkipCmdIds[];
 void Text_AppendCommandStream(u8 *, s32);
 
 /* Reserve a message list and append the selected stage text and its decorations. */
@@ -161,14 +161,14 @@ u8 *Text_AllocObject(s32 id, s32 mode) {
         Sound_PlayGetChannel(12);
     }
     if ((u32)(mode - 2) < 2) {
-        pair = D_8007CF6C[id];
+        pair = g_CmdPairTable[id];
         pair += g_Stage * 2;
         if (pair[0] == 0xFF) {
             pair = g_StageCmdPairs;
             pair += g_Stage * 2;
         }
     } else {
-        entry = D_8007D288[g_Stage];
+        entry = g_StageCmdEntries[g_Stage];
         entry += id;
     }
     skip = 0;
@@ -186,7 +186,7 @@ u8 *Text_AllocObject(s32 id, s32 mode) {
         t->text.unkB6 = mode;
         t->obj.y.w = (180 - (2 - g_TextSlotIdx) * 20) << 16;
         if ((u32)(mode - 2) < 2) {
-            t->text.width = D_8007D1AC[id] + 16;
+            t->text.width = g_TextBoxWidths[id] + 16;
         } else if (mode == 0) {
             t->text.width = g_TextWidthTable[id] + 64;
         } else {
@@ -215,7 +215,7 @@ u8 *Text_AllocObject(s32 id, s32 mode) {
             } else {
                 u32 stage = g_Stage;
                 u16 value = *entry;
-                start = (u16 *)(base + (D_8007D274[stage] * 2 + 16));
+                start = (u16 *)(base + (g_StageCmdOffsets[stage] * 2 + 16));
                 if ((u8)value == 0xFF) {
                     commands = (s16 *)(g_StageCmdPairs + stage * 2);
                     start = (u16 *)(((u8 *)commands)[0] * 2 + (u32)base);
@@ -351,14 +351,14 @@ u8 *Text_AllocObject(s32 id, s32 mode) {
         Sound_PlayGetChannel(12);
     }
     if ((u32)(mode - 2) < 2) {
-        pair = D_8007CF6C[id];
+        pair = g_CmdPairTable[id];
         pair += g_Stage * 2;
         if (pair[0] == 0xFF) {
             pair = g_StageCmdPairs;
             pair += g_Stage * 2;
         }
     } else {
-        entry = D_8007D288[g_Stage];
+        entry = g_StageCmdEntries[g_Stage];
         entry += id;
     }
     skip = 0;
@@ -400,7 +400,7 @@ u8 *Text_AllocObject(s32 id, s32 mode) {
 #if defined(VERSION_EU_SLOT_4) || defined(VERSION_EU_SLOT_5)
         case 2:
         case 3:
-            t->text.width = D_8007D1AC[id] + 16;
+            t->text.width = g_TextBoxWidths[id] + 16;
             break;
         case 1:
         case 4:
@@ -422,7 +422,7 @@ u8 *Text_AllocObject(s32 id, s32 mode) {
             break;
         case 2:
         case 3:
-            t->text.width = D_8007D1AC[id] + 16;
+            t->text.width = g_TextBoxWidths[id] + 16;
             break;
 #ifdef VERSION_EU
         case 4:
@@ -462,7 +462,7 @@ u8 *Text_AllocObject(s32 id, s32 mode) {
         } else {
             u32 stage = g_Stage;
             u16 value = *entry;
-            start = (u16 *)(base + (D_8007D274[stage] * 2 + 16));
+            start = (u16 *)(base + (g_StageCmdOffsets[stage] * 2 + 16));
             if ((u8)value == 0xFF) {
                 /* Reuse the command pointer for the fallback byte pair. */
                 commands = (s16 *)(g_StageCmdPairs + stage * 2);
@@ -479,11 +479,11 @@ u8 *Text_AllocObject(s32 id, s32 mode) {
 #endif
             s32 j;
             for (j = 0; ; j++) {
-                if (D_8007D2D8[j] == -1) {
+                if (g_SkipCmdIds[j] == -1) {
                     Text_AppendCommandStream((u8 *)t, 0);
                     break;
                 }
-                if (D_8007D2D8[j] == id) {
+                if (g_SkipCmdIds[j] == id) {
                     Text_AppendCommandStream((u8 *)t, 1);
                     break;
                 }

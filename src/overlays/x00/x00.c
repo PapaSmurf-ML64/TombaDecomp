@@ -237,7 +237,7 @@ void x00_AreaUpdate(X00Pan *obj) {
         case 0:
         case 1:
 #ifdef VERSION_JP
-            if (g_EvTheCuteWitch && D_800A543A == 2 && (u32)((u16)sp_CameraX - 1012) < 48) {
+            if (g_EvTheCuteWitch && g_PlayerAreaFlag == 2 && (u32)((u16)sp_CameraX - 1012) < 48) {
                 Player_ApproachAxisBy3(1036);
                 if (sp_CameraZ >= 46) {
                     if (Event_TryStart((u8 *)obj, 2, 2)) {
@@ -253,7 +253,7 @@ void x00_AreaUpdate(X00Pan *obj) {
                 }
             } else if (obj->callback != 1 && sp_CameraX >= 1261 && sp_CameraY < -149) {
 #else
-            if (g_EvTheCuteWitch && D_800A543A == 2 && (u32)((u16)sp_CameraX - 1024) < 24) {
+            if (g_EvTheCuteWitch && g_PlayerAreaFlag == 2 && (u32)((u16)sp_CameraX - 1024) < 24) {
                 Player_ApproachAxisBy3(1036);
                 if (sp_CameraZ >= 46) {
                     if (Event_TryStart((u8 *)obj, 2, 2)) {

@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern u8 *D_8007F938[];
+extern u8 *g_StageMapScripts[];
 extern u8 g_EvWheredTheLightsGo, g_ScreenFadeAlpha;
 extern volatile u8 g_AreaTransitionState;
 
@@ -8,7 +8,7 @@ extern volatile u8 g_AreaTransitionState;
 void x02_AreaFade(Obj *obj) {
     switch (obj->state) {
     case 0: {
-        u8 *color = D_8007F938[g_Stage] + g_Area * 4;
+        u8 *color = g_StageMapScripts[g_Stage] + g_Area * 4;
         u8 r = *color++;
         u8 g = color[0];
         u8 b = color[1];

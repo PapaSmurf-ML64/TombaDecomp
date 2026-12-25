@@ -3,7 +3,7 @@ extern u8 ***g_StageSpawnTables[];
 void Obj_AllocPlaced(u8 *, s32);
 extern u8 **D_8007F6A4[];
 extern u8 g_ObjPool10[];
-extern void (*D_8007F6F4[])(u8 *);
+extern void (*g_ObjPool10Handlers[])(u8 *);
 
 void Stage_RespawnPlacedObjects2(void);
 extern void x00_RecordContactSetUpLinked(Obj *, Obj *);
@@ -511,7 +511,7 @@ void Transition_LowerToSavedHeight(Obj *obj) {
     }
 }
 
-extern void *g_AreaTransitionAnims[], *D_80015590[], *D_800155A4[], *D_800155BC[];
+extern void *g_AreaTransitionAnims[], *g_AreaTransitionAnimsB[], *g_AreaTransitionAnimsC[], *g_AreaTransitionAnimsD[];
 extern s32 sp_StageExtraModel;
 void x13_MovePlayerObjLandingRun(Obj *obj);
 
@@ -529,7 +529,7 @@ void Transition_RoutePairedMovement(Obj *obj) {
         switch (g_Stage) {
         case 0:
             obj->tpage = 14;
-            AREA_ANIMS(obj) = D_80015590;
+            AREA_ANIMS(obj) = g_AreaTransitionAnimsB;
             break;
         case 1:
             switch (g_Area) {
@@ -543,13 +543,13 @@ void Transition_RoutePairedMovement(Obj *obj) {
                 obj->tpage = 6;
                 break;
             }
-            AREA_ANIMS(obj) = D_80015590;
+            AREA_ANIMS(obj) = g_AreaTransitionAnimsB;
             break;
         case 2:
             switch (g_Area) {
             case 0:
                 obj->tpage = 15;
-                AREA_ANIMS(obj) = D_800155BC;
+                AREA_ANIMS(obj) = g_AreaTransitionAnimsD;
                 obj->scriptControl = 1;
                 break;
             case 1:
@@ -559,7 +559,7 @@ void Transition_RoutePairedMovement(Obj *obj) {
                 break;
             case 3:
                 obj->tpage = 16;
-                AREA_ANIMS(obj) = D_800155A4;
+                AREA_ANIMS(obj) = g_AreaTransitionAnimsC;
                 obj->scriptControl = 3;
                 break;
             case 4:
@@ -596,7 +596,7 @@ void Transition_RoutePairedMovement(Obj *obj) {
             case 0:
             case 2:
                 obj->tpage = 15;
-                AREA_ANIMS(obj) = D_800155BC;
+                AREA_ANIMS(obj) = g_AreaTransitionAnimsD;
                 obj->scriptControl = 2;
                 break;
             case 1:
@@ -615,7 +615,7 @@ void Transition_RoutePairedMovement(Obj *obj) {
             case 0:
             case 2:
                 obj->tpage = 15;
-                AREA_ANIMS(obj) = D_800155BC;
+                AREA_ANIMS(obj) = g_AreaTransitionAnimsD;
                 obj->scriptControl = 2;
                 break;
             case 1:
@@ -629,7 +629,7 @@ void Transition_RoutePairedMovement(Obj *obj) {
             switch (g_Area) {
             case 0:
                 obj->tpage = 12;
-                AREA_ANIMS(obj) = D_80015590;
+                AREA_ANIMS(obj) = g_AreaTransitionAnimsB;
                 break;
             case 1:
                 obj->tpage = 18;
@@ -712,7 +712,7 @@ void Transition_RoutePairedMovement(Obj *obj) {
             switch (g_Area) {
             case 0:
                 obj->tpage = 15;
-                AREA_ANIMS(obj) = D_800155BC;
+                AREA_ANIMS(obj) = g_AreaTransitionAnimsD;
                 obj->scriptControl = 1;
                 break;
             case 1:
@@ -721,7 +721,7 @@ void Transition_RoutePairedMovement(Obj *obj) {
                 break;
             case 2:
                 obj->tpage = 18;
-                AREA_ANIMS(obj) = D_800155A4;
+                AREA_ANIMS(obj) = g_AreaTransitionAnimsC;
                 obj->scriptControl = 2;
                 break;
             }
@@ -1230,17 +1230,17 @@ void Stage_SpawnAreaObjects(void) {
             o[2] = p[0];
             o[3] = p[1];
             if (p[3]) {
-                D_8007F6F4[o[2]](o);
+                g_ObjPool10Handlers[o[2]](o);
             }
         }
         p += 4;
     }
 }
 
-/* Runs the update handler D_8007F6F4[type] for each active entry of g_ObjPool10 (10 entries of 0x3C bytes), index kept in scratchpad sp_LoopIdx. */
+/* Runs the update handler g_ObjPool10Handlers[type] for each active entry of g_ObjPool10 (10 entries of 0x3C bytes), index kept in scratchpad sp_LoopIdx. */
 void ObjPool10_RunHandlers(void) {
     u8 *p = g_ObjPool10;
-    void (**tbl)(u8 *) = D_8007F6F4;
+    void (**tbl)(u8 *) = g_ObjPool10Handlers;
     for (sp_LoopIdx = 0; sp_LoopIdx < 0xA; sp_LoopIdx++, p += 0x3C) {
         if (p[0]) {
             tbl[p[2]](p);
@@ -1652,7 +1652,7 @@ void Stage_TransitionParams(Obj *obj) {
             *fade = 1;
         } while (0);
         g_ScreenFadeAlpha = 0;
-        p = D_8007F938[stage];
+        p = g_StageMapScripts[stage];
         if (stage == 4 && (g_GameState.unk98B & 8)) {
             p = D_8007F968;
         }

@@ -10,20 +10,20 @@ void x03_RunConversationInStagesWaiting(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->onFlaggedCell = 0;
-        if (!D_8009C3EF) {
+        if (!g_FlagThiefItemCount) {
             obj->substate2 = 1;
-        } else if (D_8009C3EF == 1) {
+        } else if (g_FlagThiefItemCount == 1) {
             obj->substate2 = 8;
-        } else if (D_8009C3EF == 2) {
+        } else if (g_FlagThiefItemCount == 2) {
             obj->substate2 = 16;
-        } else if (D_8009C3EF == 4) {
+        } else if (g_FlagThiefItemCount == 4) {
             obj->state = 3;
         }
         break;
     case 1:
         if (obj->onFlaggedCell) {
             obj->substate2++;
-            D_8009C3EF = 1;
+            g_FlagThiefItemCount = 1;
             g_InputLocked = 1;
             g_EventLocked = 1;
             g_Player.state = 5;
@@ -89,7 +89,7 @@ void x03_RunConversationInStagesWaiting(Obj *obj) {
         break;
     case 10:
         obj->substate2++;
-        D_8009C3EF = 2;
+        g_FlagThiefItemCount = 2;
         g_ItemUseActive = 0;
         Inventory_Remove(143, 1);
         g_InputLocked = 1;
@@ -135,7 +135,7 @@ void x03_RunConversationInStagesWaiting(Obj *obj) {
         break;
     case 16:
         if (!obj->inView) {
-            D_8009C3EF = 4;
+            g_FlagThiefItemCount = 4;
             obj->state = 3;
         } else if (obj->onFlaggedCell) {
             obj->substate2++;
@@ -475,7 +475,7 @@ void x03_InitOneTwoSpritesDispatch(Obj *obj) {
     }
 }
 
-extern u8 D_800A543B;
+extern u8 g_PlayerScriptFlagC;
 extern s16 D_80135210[], D_80135218[];
 
 /* Apply horizontal drift above the height limit or vertical gusts in three ranges. */
@@ -507,7 +507,7 @@ void x03_ApplyHorizDriftHeightLimit(Obj *obj) {
             }
             break;
         case 1:
-            if (g_PlayerY >= -339 || (D_800A543A | D_800A543B) ||
+            if (g_PlayerY >= -339 || (g_PlayerAreaFlag | g_PlayerScriptFlagC) ||
                 g_InputLocked || g_PlayerSubstate == 52) {
                 g_WindVelX = 0;
                 break;
@@ -1817,7 +1817,7 @@ extern u8 g_EvWhenWindDiesDown;
 
 /* Advance the event when the player reaches the trigger position. */
 void x03_PlayerTrigger(Obj *obj) {
-    s32 enabled = D_800A543A;
+    s32 enabled = g_PlayerAreaFlag;
 
     if (enabled == 1 && (u32)((u16)g_PlayerXRef[1] - 0xC8E) < 40 && g_PlayerY == -1979) {
         u8 state = g_EvWhenWindDiesDown;
@@ -1884,7 +1884,7 @@ void x03_StartFinishEventAARestore(Obj *obj) {
 void x03_CheckTriggerPosRunEvent(Obj *obj) {
     switch (obj->substate) {
     case 0: {
-        s32 enabled = D_800A543A;
+        s32 enabled = g_PlayerAreaFlag;
 
         if (enabled == 1 && (u32)((u16)g_PlayerXRef[1] - 0xC8E) < 40 && g_PlayerY == -1979) {
             u8 state = g_EvWhenWindDiesDown;
@@ -1925,7 +1925,7 @@ void x03_UpdateEventAAEnabledRelease(Obj *obj) {
         if (g_GameplayActive) {
             switch (obj->substate) {
             case 0: {
-                s32 enabled = D_800A543A;
+                s32 enabled = g_PlayerAreaFlag;
 
                 if (enabled == 1 && (u32)((u16)g_PlayerXRef[1] - 0xC8E) < 40 && g_PlayerY == -1979) {
                     u8 state = g_EvWhenWindDiesDown;

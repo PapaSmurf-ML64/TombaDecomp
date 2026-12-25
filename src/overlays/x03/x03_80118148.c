@@ -834,10 +834,10 @@ s32 x03_SignalPlayerStateSlideLeft(Obj *obj) {
     case 0:
         if ((u16)(obj->xRef->h.i - sp_CameraX + 32) <= 64 &&
             (u16)(obj->y.h.i - sp_CameraY + 48) <= 96) {
-            if (D_800A543A == 1) {
+            if (g_PlayerAreaFlag == 1) {
                 return 1;
             }
-            if (D_800A543A == 2) {
+            if (g_PlayerAreaFlag == 2) {
                 obj->substate2++;
                 obj->originX = 0;
                 return 2;
@@ -858,12 +858,12 @@ s32 x03_SignalPlayerStateSlideLeft(Obj *obj) {
         }
         break;
     case 2:
-        if (D_800A543B == 2) {
+        if (g_PlayerScriptFlagC == 2) {
             obj->substate2++;
         }
         break;
     case 3:
-        if (!D_800A543B) {
+        if (!g_PlayerScriptFlagC) {
             obj->substate2++;
         }
         break;
@@ -878,7 +878,7 @@ s32 x03_SignalPlayerStateSlideLeft(Obj *obj) {
     return 0;
 }
 
-extern u8 g_EvSmile, D_800A5443;
+extern u8 g_EvSmile, g_PlayerScriptFlagB;
 
 /* Coordinate paired objects and pause the player during timed events. */
 void x03_CoordPairedObjsPausePlayer(Obj *obj) {
@@ -897,7 +897,7 @@ void x03_CoordPairedObjsPausePlayer(Obj *obj) {
         case 0:
             state = x03_SignalPlayerStateSlideLeft(obj);
             if (state == 1) {
-                if (D_800A5443 == 1) {
+                if (g_PlayerScriptFlagB == 1) {
 #ifdef VERSION_JP
                     Audio_InvalidateAndRestart(41, 0);
                 } else {

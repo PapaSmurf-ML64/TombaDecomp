@@ -75,7 +75,7 @@ extern STypeAttr info2_objTypesD[];
 void info2_CharMoveThreeStops(Obj *obj);
 extern STypeAttr info2_objTypesE[];
 extern SBoxAttr info2_objBoxesE[];
-extern volatile u8 D_8009C269;
+extern volatile u8 g_FlagGotPipe;
 extern u16 info2_propDefaultTpage;
 extern s16 info2_propDefaultTexSlot;
 extern void **info2_propAnims;
@@ -265,9 +265,9 @@ void info2_AdvanceProgressC310(Obj *obj) {
     }
 }
 
-extern Obj *D_8009E660;
+extern Obj *g_SceneSpeakerObjB;
 
-/* Probably: scripted scene with the speaker D_8009E660, by step unk6:
+/* Probably: scripted scene with the speaker g_SceneSpeakerObjB, by step unk6:
    0 = start the talk and spawn the helper (kind 2/1); 1 = when it reaches
    state 2, spawn the next one (kind 2/2); 2 = when that one reaches state
    2, play sound 0x3E; 3 = restore player control. The original copies the
@@ -279,7 +279,7 @@ void info2_SceneStepC310Alt(Obj *obj) {
     Obj *helper;
 
     pos = *(SPos *)&speaker->x;
-    speaker = D_8009E660;
+    speaker = g_SceneSpeakerObjB;
     switch (obj->substate2) {
     case 0:
         speaker->substate = 2;
@@ -1570,7 +1570,7 @@ void info2_SetDirAnimIfChangedB(Obj *obj, s32 mode, s32 arg);
 /* Run the two-message scene, fade down and move the last actor before returning control. */
 void info2_TwoMsgFadeScene(Obj *obj) {
     Obj *first = D_8009E65C;
-    Obj *second = D_8009E660;
+    Obj *second = g_SceneSpeakerObjB;
     Obj *last = D_8009E664;
     SPos pos;
 

@@ -893,8 +893,8 @@ void x10_RotObjNearCamPos(Obj *obj) {
     switch (state) {
     case 0:
         if ((u16)(obj->xRef->h.i - sp_CameraX + 32) <= 64 &&
-            (u16)(obj->y.h.i - sp_CameraY + 48) <= 96 && D_800A543A != 1) {
-            if (D_800A543A == 2) {
+            (u16)(obj->y.h.i - sp_CameraY + 48) <= 96 && g_PlayerAreaFlag != 1) {
+            if (g_PlayerAreaFlag == 2) {
                 obj->substate2 = state + 1;
                 obj->velY2 = 0;
             } else if (!g_GameplayActive) {

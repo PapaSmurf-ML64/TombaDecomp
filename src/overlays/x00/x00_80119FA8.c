@@ -1673,13 +1673,13 @@ void x00_TurnTriggerRegionResetEvent(Obj *obj) {
 #ifdef VERSION_JP
         if ((u16)(obj->xRef->h.i - sp_CameraX + 32) < 65 &&
             (u16)(obj->y.h.i - sp_CameraY + 48) <= 96 &&
-            D_800A543A != 1) {
+            g_PlayerAreaFlag != 1) {
 #else
         if ((u32)((u16)sp_CameraX - 1024) < 24 &&
             (u16)(obj->y.h.i - sp_CameraY + 48) <= 96 &&
-            D_800A543A != 1) {
+            g_PlayerAreaFlag != 1) {
 #endif
-            if (D_800A543A == 2) {
+            if (g_PlayerAreaFlag == 2) {
                 obj->rotY = 0;
                 obj->substate2++;
             } else if (!g_GameplayActive && g_PlayerControlMode < 3 && sp_CameraZ > 0) {

@@ -1,9 +1,9 @@
 #include "common.h"
 
 extern u8 g_EvSomethingsCookin;
-extern u8 D_8009C216;
+extern u8 g_FlagDirtyMirrorState;
 extern s32 D_8007E868[];
-extern u8 D_8009C375;
+extern u8 g_FlagAbility40Got;
 
 /* Common tail of the collect handlers: release the linked object and advance state. */
 #define ITEM_FINISH(o) \
@@ -46,8 +46,8 @@ void Obj_SpawnFromDesc(SpawnDesc *d, s32 a1, s32 a2, s32 a3, s32 mark) {
 }
 
 extern u8 g_EvJunglePigBag;
-extern s16 D_8007E86C[];
-extern s16 D_8007E86E[];
+extern s16 g_ItemClutXTable[];
+extern s16 g_ItemClutYTable[];
 
 /* Item object init: set up graphics from the item descriptor (CLUT, texture,
    size; item 2 with variant >= 4 is drawn double size). Item 0x64 skips
@@ -96,7 +96,7 @@ void Item_InitFromDesc(Obj *o) {
         o->clut = GetClut(d->clutX, d->clutY + (o->variant & 0x7F));
         break;
     case 2:
-        o->clut = GetClut(D_8007E86C[(o->variant & 0x7F) * 4], D_8007E86E[(o->variant & 0x7F) * 4]);
+        o->clut = GetClut(g_ItemClutXTable[(o->variant & 0x7F) * 4], g_ItemClutYTable[(o->variant & 0x7F) * 4]);
         break;
 #ifndef VERSION_JP
     case 3:
@@ -127,7 +127,7 @@ void ItemHandler_Nop(Obj *o) {
     ITEM_FINISH(o);
 }
 
-extern u8 D_8009C269;
+extern u8 g_FlagGotPipe;
 extern u8 D_8009C34C;
 
 /* Item handler for special items: own event id, release, then a per-item
@@ -147,7 +147,7 @@ void ItemHandler_CollectInventoryItem(Obj *o) {
 #endif
         break;
     case ITEM_PIPE:
-        D_8009C269 = 1;
+        g_FlagGotPipe = 1;
         break;
     case ITEM_GOLD_FLOWER:
         D_8009C34C = 1;
@@ -230,9 +230,9 @@ void ItemHandler_CollectBakedYam(Obj *o) {
     ITEM_FINISH(o);
 }
 
-/* Item handler: sets D_8009C216 = 5, event 0x13, sound/effect 0xB6. */
+/* Item handler: sets g_FlagDirtyMirrorState = 5, event 0x13, sound/effect 0xB6. */
 void ItemHandler_CollectDirtyMirror(Obj *o) {
-    D_8009C216 = 5;
+    g_FlagDirtyMirrorState = 5;
     Inventory_Add(ITEM_DIRTY_MIRROR, 1, 1);
     Audio_StartUncachedEntry(0xB6, 0, 0);
     ITEM_FINISH(o);
@@ -280,11 +280,11 @@ void ItemHandler_AddLife(Obj *o) {
     ITEM_FINISH(o);
 }
 
-extern u8 D_8009C3E7;
+extern u8 g_FlagHeartUpgradeAnim;
 extern u8 g_HudHeartAnim[];
 
 /* Item handler (only when g_GameState == 0): raise max hp g_MaxHealth by
-   g_MaxHealthStep (capped at 16) and refill hp, then set D_8009C3E7 = 1 and
+   g_MaxHealthStep (capped at 16) and refill hp, then set g_FlagHeartUpgradeAnim = 1 and
    point g_HudHeartAnimPtr at g_HudHeartAnim (probably a message/HUD script). */
 void Item_RaiseMaxHealth(Obj *o) {
 #ifndef VERSION_JP
@@ -304,7 +304,7 @@ void Item_RaiseMaxHealth(Obj *o) {
             g_PlayerPrevHealth = hp;
             g_HudHealth = hp;
         }
-        D_8009C3E7 = 1;
+        g_FlagHeartUpgradeAnim = 1;
         g_HudHeartAnimPtr = g_HudHeartAnim;
         Sound_PlayGetChannel(0xA);
         ITEM_FINISH(o);
@@ -534,7 +534,7 @@ void ItemHandler_CollectWaterBucket(Obj *o) {
         StageFlags_Set(o->brightness);
     }
 #ifndef VERSION_JP
-    D_8009C375 = 1;
+    g_FlagAbility40Got = 1;
     D_8009C3FE = 1;
 #endif
     o->state++;

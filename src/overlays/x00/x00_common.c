@@ -444,13 +444,13 @@ void common_SetHudAnimIfChanged(Obj *o, s32 id) {
     }
 }
 
-extern u8 D_80011440[];
+extern u8 g_SharedObjAnimE[];
 extern u8 g_PlayerIdleWindAnim[];
 
 /* Probably: pick idle animation; a windy variant in stage 3 when g_WindVelX != 0. */
 void common_SelectIdleAnim(Obj *o) {
     if (g_GameState.stage == 3 && g_GameState.windX != 0) {
-        o->anim = D_80011440;
+        o->anim = g_SharedObjAnimE;
         Anim_ReloadCountdown(o);
     } else {
         o->anim = g_PlayerIdleWindAnim;
@@ -495,7 +495,7 @@ void common_TiltFrameRestoreIdle(Obj *o) {
             o->rot = (o->rot + 4) & 255;
             if (o->rot > 64) {
                 if (g_Stage == 3 && g_WindVelX) {
-                    o->anim = D_80011440;
+                    o->anim = g_SharedObjAnimE;
                     Anim_ReloadCountdown(o);
                 } else {
                     o->anim = g_PlayerIdleWindAnim;
@@ -509,7 +509,7 @@ void common_TiltFrameRestoreIdle(Obj *o) {
             o->rot = (o->rot - 4) & 255;
             if (o->rot < 192) {
                 if (g_Stage == 3 && g_WindVelX) {
-                    o->anim = D_80011440;
+                    o->anim = g_SharedObjAnimE;
                     Anim_ReloadCountdown(o);
                 } else {
                     o->anim = g_PlayerIdleWindAnim;
@@ -843,7 +843,7 @@ void common_DirFlagsFromPad(Obj *o) {
     }
 }
 
-extern u8 D_80010974[];
+extern u8 g_SharedObjAnimA[];
 extern u8 D_800109E8[];
 extern u8 D_80010A6C[];
 extern u8 D_80011340[];
@@ -891,7 +891,7 @@ void common_SwitchAnimMapFrame(Obj *o, u16 animation) {
         case 22: frame = 13; break;
 #endif
         }
-        o->anim = D_80010974;
+        o->anim = g_SharedObjAnimA;
         Anim_Step(o, frame);
         break;
     case 2:
@@ -1690,7 +1690,7 @@ s16 common_IsActionAllowedInArea(void) {
     return r;
 }
 
-extern Frame8 D_80010F40[], D_80010F8C[];
+extern Frame8 g_SharedObjAnimC[], g_SharedObjAnimD[];
 extern u8 g_EvWhatsAFunga;
 
 /* Select an action by request and event flags, returning 255 for unavailable requests. */
@@ -1717,7 +1717,7 @@ s32 common_SelectActionByFlags(Obj *o) {
         if (g_EvTheCuteWitch)
             goto count;
         *(u16 *)(g_PlayerWork + 46) = 0xFFFF;
-        o->anim = D_80010F40;
+        o->anim = g_SharedObjAnimC;
         Anim_ReloadCountdown(o);
         action = 1;
         break;
@@ -1745,7 +1745,7 @@ s32 common_SelectActionByFlags(Obj *o) {
         break;
     case 9:
         *(u16 *)(g_PlayerWork + 46) = 0xFFFF;
-        o->anim = D_80010F40;
+        o->anim = g_SharedObjAnimC;
         Anim_ReloadCountdown(o);
         action = 13;
         break;
@@ -2589,11 +2589,11 @@ void common_PlayerRunAndWallUpdate(Obj *o) {
         if (o->dirFlags & 8) {
             if ((o->dirFlags & 2) && (o->pad9F[1] & 2)) {
                 *(u16 *)(g_PlayerWork + 46) = 65535;
-                o->anim = D_80010F40;
+                o->anim = g_SharedObjAnimC;
                 o->unkA2 = 1;
             } else if ((o->dirFlags & 4) && (o->pad9F[1] & 16)) {
                 *(u16 *)(g_PlayerWork + 46) = 65535;
-                o->anim = D_80010F8C;
+                o->anim = g_SharedObjAnimD;
                 o->unkA3 = 1;
             }
         }
@@ -5689,9 +5689,9 @@ void common_PlayerJumpRotLanding(Obj *o) {
     }
 }
 
-extern u8 D_80010E00[];
+extern u8 g_SharedObjAnimB[];
 
-/* Probably: play sound 0x1C, start animation D_80010E00, set 0x8C from index table, next sub-state. */
+/* Probably: play sound 0x1C, start animation g_SharedObjAnimB, set 0x8C from index table, next sub-state. */
 void common_StartAnimE00NextSub(Obj *o) {
     if (o->substate != 0x49) {
         o->unkA2 = 1;
@@ -5699,7 +5699,7 @@ void common_StartAnimE00NextSub(Obj *o) {
     o->actionId = 0;
     Sound_Play2(0x1C, 0x7F);
     o->depth = -8;
-    o->anim = D_80010E00;
+    o->anim = g_SharedObjAnimB;
     Anim_Step(o, 4);
     o->rot = common_slopeRotTable[o->slopeAngle];
     o->substate2++;
@@ -5802,7 +5802,7 @@ void common_PlayerVerticalLaunch(Obj *o) {
             o->actionId = 0;
             Sound_Play2(28, 127);
             o->depth = -8;
-            o->anim = D_80010E00;
+            o->anim = g_SharedObjAnimB;
             Anim_Step(o, 4);
             o->rot = common_slopeRotTable[o->slopeAngle];
             o->substate2++;
@@ -17254,11 +17254,11 @@ void common_FootstepSfxAndWallAnim(Obj *o) {
     } else {
         if ((*(u32 *)&o->animTimer & 0xA0000) == 0xA0000 && (o->pad9F[1] & 2)) {
             *(u16 *)(g_PlayerWork + 0x2E) = 0xFFFF;
-            o->anim = D_80010F40;
+            o->anim = g_SharedObjAnimC;
             o->unkA2 = 1;
         } else if ((*(u32 *)&o->animTimer & 0xC0000) == 0xC0000 && (o->pad9F[1] & 1)) {
             *(u16 *)(g_PlayerWork + 0x2E) = 0xFFFF;
-            o->anim = D_80010F8C;
+            o->anim = g_SharedObjAnimD;
             o->unkA3 = 1;
         } else {
             common_SelectMoveAnim((u8 *)o);

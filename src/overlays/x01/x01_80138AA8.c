@@ -807,8 +807,8 @@ void x01_RunOneTwoConversationsRestore(Obj *obj) {
                 g_PlayerSubstate = 0;
                 g_PlayerSubstate2 = 0;
                 g_PlayerContactState = 0;
-                D_800A5442 = 0;
-                D_800A543A = 0;
+                g_PlayerScriptFlagA = 0;
+                g_PlayerAreaFlag = 0;
                 g_PlayerStatusFlags = 0;
                 if (target->substate != 5) {
                     target->substate = 5;
@@ -823,8 +823,8 @@ void x01_RunOneTwoConversationsRestore(Obj *obj) {
                 g_PlayerSubstate = 0;
                 g_PlayerSubstate2 = 0;
                 g_PlayerContactState = 0;
-                D_800A5442 = 0;
-                D_800A543A = 0;
+                g_PlayerScriptFlagA = 0;
+                g_PlayerAreaFlag = 0;
 #else
         phase = &g_PlayerState;
         if (*phase == 1 && g_PlayerHitFlag && (u16)(g_PlayerY + 1750) < 6) {
@@ -836,8 +836,8 @@ void x01_RunOneTwoConversationsRestore(Obj *obj) {
                 g_PlayerSubstate = 0;
                 g_PlayerSubstate2 = 0;
                 g_PlayerContactState = 0;
-                D_800A5442 = 0;
-                D_800A543A = 0;
+                g_PlayerScriptFlagA = 0;
+                g_PlayerAreaFlag = 0;
                 g_PlayerStatusFlags = 0;
                 if (target->substate != 5) {
                     target->substate = 5;
@@ -852,8 +852,8 @@ void x01_RunOneTwoConversationsRestore(Obj *obj) {
                 g_PlayerSubstate = 0;
                 g_PlayerSubstate2 = 0;
                 g_PlayerContactState = 0;
-                D_800A5442 = 0;
-                D_800A543A = 0;
+                g_PlayerScriptFlagA = 0;
+                g_PlayerAreaFlag = 0;
 #endif
                 g_PlayerStatusFlags = 0;
                 if (target->substate != 5) {

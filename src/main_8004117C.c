@@ -40,7 +40,7 @@ void Item_Update(Obj *obj) {
             obj->state = 3;
             break;
         }
-        if (obj->subtype == ITEM_WHAT_THE_THIEF_FORGOT && D_8009C3EF < 4) {
+        if (obj->subtype == ITEM_WHAT_THE_THIEF_FORGOT && g_FlagThiefItemCount < 4) {
             break;
         }
         if (obj->subtype == ITEM_BOMB && (!g_EvINeedABomb || g_EvINeedABomb == 255)) {

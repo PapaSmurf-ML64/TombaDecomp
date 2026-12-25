@@ -127,7 +127,7 @@ void x01_AreaUpdate(Obj *obj) {
                     *transition = 0;
                 } else if (sp_CameraX >= 4251 && sp_CameraY >= -377) {
                     Event_TryStart((u8 *)obj, 1, 2);
-                } else if (g_EvSaveTheDwarves && D_800A543A == 2 &&
+                } else if (g_EvSaveTheDwarves && g_PlayerAreaFlag == 2 &&
                            (u32)((u16)sp_CameraX - 4143) < 96) {
                     Player_ApproachAxisBy3(4191);
                     if (sp_CameraZ >= 81) {
@@ -164,7 +164,7 @@ void x01_AreaUpdate(Obj *obj) {
 
             switch (phase) {
             case 0:
-                if (sp_CameraY < -1500 && (u32)((u16)sp_CameraX - 1295) < 96 && D_800A543A) {
+                if (sp_CameraY < -1500 && (u32)((u16)sp_CameraX - 1295) < 96 && g_PlayerAreaFlag) {
                     Player_ApproachAxisBy3(1343);
                 } else if (g_EvCivilizationMachine == 255 && (u32)((u16)sp_CameraX - 1692) < 19 &&
                            sp_CameraY >= -669) {
@@ -209,8 +209,8 @@ void x01_AreaUpdate(Obj *obj) {
             if (*transition == 0) {
                 if ((u32)g_AdventurePoints >= 1000000 && g_EvTheFlowerTower &&
                     (u32)((u16)sp_CameraX - 2908) < 32) {
-                    D_800A5440 = 8;
-                    D_800A5438 = 33;
+                    g_PlayerCarryTimer = 8;
+                    g_PlayerCamLock = 33;
                     if (sp_CameraZ >= 2177) {
                         Player_ApproachAxisBy3(2924);
                         if (sp_CameraZ >= 2257) {

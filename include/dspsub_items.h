@@ -517,7 +517,7 @@
         return 1;
     }
     case ITEM_YANS_LUNCH_BOX: {
-        D_8009C27B = 0;
+        g_FlagYanLunchBoxActive = 0;
         g_PlayerHealth = g_MaxHealth;
         g_PlayerPrevHealth = g_PlayerHealth;
         g_HudHealth = g_PlayerHealth;

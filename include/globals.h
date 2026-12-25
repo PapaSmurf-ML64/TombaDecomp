@@ -7,7 +7,7 @@ typedef struct {
     Fix32 x, y, z;
 } PlayerPosition;
 
-extern PlayerPosition D_8009C61C;
+extern PlayerPosition g_SavedPlayerPos;
 
 /* Shared retail library state. */
 typedef struct {
@@ -57,8 +57,8 @@ extern u8 D_8009C268, D_8009C26C;
 extern u8 D_8009C284;
 extern SprCell g_SpriteUVTable[];
 extern u8 g_GemLevels[], g_BlueGemLevel, g_GreenGemLevel, g_GemExp[];
-extern u8 D_8009C3F0, g_TextSpeed;
-extern void *D_80012370;
+extern u8 g_FlagEndingHidden, g_TextSpeed;
+extern void *g_MenuItemIconFrame;
 extern void *g_ObjList3Buf[];
 extern u8 g_HudGaugeCharge[];
 extern u8 g_HudGaugeTimers[];
@@ -79,7 +79,7 @@ extern u8 sp_MovieId;
 extern u8 sp_GroundHitThisFrame;
 extern u8 sp_MoviePlayFlag;
 extern u16 g_InventoryTotal;
-extern u16 *g_HudDigitAnims[], D_80012650;
+extern u16 *g_HudDigitAnims[], g_HudSprtFrame;
 extern u8 g_HudGaugeSprites[];
 extern s32 g_TimedEffectAnims[];
 extern u8 g_EvFoodForFuel, g_EvWhatsUnderForest, g_EvBreakTheRustyDoor, g_EvINeedABomb;
@@ -113,7 +113,7 @@ extern u8 g_EvTheFamousDigger, g_EvMousePigBag, g_EvTakeOut, g_EvPreciousTreasur
 extern u8 D_8009C257, D_8009C258, D_8009C332, g_InvYansLunchBox;
 extern u8 D_8009C264[], D_8009C272;
 extern u8 D_8009C330, D_8009C334, g_InvLeafButterfly;
-extern u8 D_8009C36D, D_8009C375, D_8009C376, g_InventoryCounts[];
+extern u8 D_8009C36D, g_FlagAbility40Got, D_8009C376, g_InventoryCounts[];
 extern u8 D_8009C3EA;
 extern u16 sp_BtnConfirm;
 extern u16 sp_BtnJump;
@@ -149,7 +149,7 @@ extern void (*g_AreaObjHandlers[])(Obj *);
 extern u8 g_EvWhoAreYou, g_EvSaveTheDwarves;
 extern u8 g_PlayerIdleAnim[], g_PlayerLandAnim[], g_PlayerSlideAnim[];
 extern s8 g_PlayerFrameToPose[];
-extern void *D_800123CC;
+extern void *g_FollowDefaultAnim;
 extern Obj *g_HeldObj;
 extern Obj *g_LinkedObj;
 extern u8 *g_CurrentEffect;
@@ -159,18 +159,18 @@ extern s32 g_PlayerRotZ;
 extern Obj *g_PlayerParent;
 extern s16 g_PlayerTimer;
 extern u8 g_EvStormyPigBag;
-extern u8 g_EvSmile, g_EvSmallKeyHole, D_800A5443;
+extern u8 g_EvSmile, g_EvSmallKeyHole, g_PlayerScriptFlagB;
 extern u8 g_EvWheresBabyMouse, g_EvRoadToBaccusLake, D_8009C255;
 extern u8 g_EvPeachFlowerGas;
 extern u8 g_EvPhoenixsFavorite;
-extern u8 D_8009C3EF, D_8009C371;
-extern u8 g_EvWheredTheLightsGo, D_8009C337, D_800A5442;
+extern u8 g_FlagThiefItemCount, D_8009C371;
+extern u8 g_EvWheredTheLightsGo, D_8009C337, g_PlayerScriptFlagA;
 extern u8 *sp_StageAnimData;
 extern u8 g_EvDeathFruitJuice, D_8009C25E[];
 extern u8 D_8009C30A[2];
 extern u8 D_8009C30E, D_8009C313;
 extern u8 g_EvReadySetGo, D_8009C247;
-extern u8 g_EvLargeKeyHole, g_EvWhenWindDiesDown, g_InvBigKey, D_800A543B;
+extern u8 g_EvLargeKeyHole, g_EvWhenWindDiesDown, g_InvBigKey, g_PlayerScriptFlagC;
 extern u8 D_8009C2C8;
 extern u8 D_8009C309;
 extern u8 D_8009C307[2], D_8009C30D;
@@ -180,9 +180,9 @@ extern u8 D_8009C3E0;
 extern u8 D_8009C3E3, g_PlayerSubstate3;
 extern u8 g_EvPaintingOfBigKey, g_EvBreakTheMagicEgg, g_EvTreeOfKnowledgeKnows, g_EvFiveGoldenItems, D_8009C291;
 extern u8 g_EvPowerUpForTools, g_EvTenMathBeads;
-extern u8 g_EvSomethingsCookin, g_EvLeafButterflies, g_EvWhereBarrelRolls, D_8009C213, D_8009C215, D_8009C216, D_8009C217;
+extern u8 g_EvSomethingsCookin, g_EvLeafButterflies, g_EvWhereBarrelRolls, D_8009C213, D_8009C215, g_FlagDirtyMirrorState, D_8009C217;
 extern u8 D_8009C227;
-extern u8 *D_8007F938[];
+extern u8 *g_StageMapScripts[];
 extern u8 g_ScreenFadeAlpha;
 extern s16 g_PlayerInvincTimer;
 extern Obj *g_PlayerThrownObj;
@@ -192,7 +192,7 @@ extern u8 g_EvWeNeedPower;
 extern u8 D_8009C16D, D_8009C16E;
 extern u8 g_EvLetsRideTheRaft;
 extern u8 g_EvBeginnersDwarfLang, g_EvWhatsUnderwater;
-extern u8 g_EvSevenFriends, D_800A5440;
+extern u8 g_EvSevenFriends, g_PlayerCarryTimer;
 extern u8 D_8009C35F, g_EvilPigsDefeated;
 extern s16 g_ScreenOffsetX, g_ScreenOffsetY, g_RumbleEnabled;
 /* Preserve reset-store ordering in the x02 transition handler. */
@@ -215,14 +215,14 @@ extern volatile u16 g_PadHeldPrev;
 extern volatile u16 g_CardMenuCmd;
 extern u8 D_800B07D5;
 extern u8 g_PoolEC[4][0xEC];
-extern u16 sp_PadPrev, D_8009EB7C;
+extern u16 sp_PadPrev, g_Pad1PrevRaw;
 extern u8 g_PadAnalogFlag;
 extern s16 *g_PlayerZRef;
 extern u16 g_PlayerBoxHalfW, g_PlayerBoxHalfH;
 extern s16 g_PlayerBoxW, g_PlayerBoxH;
 extern u16 g_PlayerDirFlags;
 extern u8 g_PlayerHitFlag, g_PlayerBrightness;
-extern u8 D_800A5438;
+extern u8 g_PlayerCamLock;
 extern u8 g_GameplayActive;
 extern s16 g_PlayerX; /* player x */
 extern s16 sp_CameraY, sp_CameraZ;
@@ -257,7 +257,7 @@ extern u8 g_SoundMode;
 extern s16 g_ControlScheme;
 extern u32 g_NextVitalityAP;
 extern u8 g_EvLookAndSee, D_8009C262, D_8009C26F, D_8009C270, D_8009C271;
-extern u8 D_8009C27B, g_MushroomEffect, g_PlayerParasolFlag, g_PlayerJewelAura, g_PlayerJewelItem;
+extern u8 g_FlagYanLunchBoxActive, g_MushroomEffect, g_PlayerParasolFlag, g_PlayerJewelAura, g_PlayerJewelItem;
 extern u8 common_slopeRotTable[];
 extern u8 D_8009C263;
 extern u8 g_StreamRingBuf[];
@@ -289,7 +289,7 @@ extern u8 *g_ScriptBytecode; /* current script bytecode */
 extern void *g_SeqDataAddrs[];
 extern u16 sp_PadPressed; /* buttons pressed */
 extern volatile u16 g_PadHeld[]; /* held buttons, reloaded for each test */
-extern volatile s16 D_8009C9DA, g_Pad2HeldPrev;
+extern volatile s16 g_Pad2RawButtons, g_Pad2HeldPrev;
 extern u16 sp_FadeTarget;
 extern u16 g_StageOffset; /* stage offset added before dispatch */
 extern u8 *g_HudHeartAnimPtr;
@@ -455,7 +455,7 @@ extern s16 g_PlayerPrevHealth; /* g_Player + 0x9A */
 extern u8 *g_PlayerWork;
 extern Obj g_Player;
 extern u8 g_PlayerDepth; /* player draw priority */
-extern s16 D_800A5412;
+extern s16 g_PlayerGrappleAngle;
 typedef struct { s8 frame, layer, angle, distance; } PlayerFrameOffset;
 extern PlayerFrameOffset g_PlayerFrameOffsets[];
 extern void *x03_actorAnimA; /* x03 */
@@ -464,7 +464,7 @@ extern u8 g_PlayerType; /* player type */
 extern u8 g_PlayerState, g_PlayerSubstate, g_PlayerSubstate2; /* player offsets 4 through 6 */
 extern u8 g_PlayerActionId, g_PlayerStatusFlags;
 extern u8 D_8009C3CC[];
-extern u8 D_800A543A, g_PlayerAltClutFlag;
+extern u8 g_PlayerAreaFlag, g_PlayerAltClutFlag;
 extern s32 g_PlayerY32; /* g_Player.y.w */
 extern s16 g_PlayerVelX2;
 extern s16 D_80114670[][4];

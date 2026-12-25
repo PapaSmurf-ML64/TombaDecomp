@@ -923,11 +923,11 @@ void x02_DispatchProgEventUpdatePlayer(Obj *obj) {
         break;
     case 3:
         if ((u32)((u16)g_PlayerXRef[1] - 146) < 32) {
-            D_800A5438 = 1;
-            D_800A5440 = 8;
+            g_PlayerCamLock = 1;
+            g_PlayerCarryTimer = 8;
         } else {
-            D_800A5438 = 0;
-            D_800A5440 = 0;
+            g_PlayerCamLock = 0;
+            g_PlayerCarryTimer = 0;
         }
         break;
     }

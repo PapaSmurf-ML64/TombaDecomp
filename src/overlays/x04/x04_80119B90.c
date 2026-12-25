@@ -254,10 +254,10 @@ s32 x04_TestCamRangeChooseRot(Obj *obj) {
         if ((u16)(obj->xRef->h.i - sp_CameraX + 48) < 73 &&
 #endif
             (u16)(obj->y.h.i - sp_CameraY + 32) < 65) {
-            if (D_800A543A == 1) {
+            if (g_PlayerAreaFlag == 1) {
                 return 1;
             }
-            if (D_800A543A == 2) {
+            if (g_PlayerAreaFlag == 2) {
                 obj->velY2 = 0;
                 obj->substate2++;
                 return 2;
@@ -348,10 +348,10 @@ s32 x04_UseSubtypeSpecificTriggerRange(Obj *obj) {
                    (u16)(obj->y.h.i - sp_CameraY + 32) >= 65) {
             return 0;
         }
-        if (D_800A543A == 1) {
+        if (g_PlayerAreaFlag == 1) {
             return 1;
         }
-        if (D_800A543A == 2) {
+        if (g_PlayerAreaFlag == 2) {
             obj->originX = 0;
             obj->substate2++;
             return 2;
@@ -626,7 +626,7 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
             if (!(sp_FadeTarget & 1) && *(z = &sp_CameraZ) < 900) {
                 contact = x04_UseSubtypeSpecificTriggerRange(obj);
                 if (contact == 1 && *z == 810) {
-                    if (D_800A5443 == 1) {
+                    if (g_PlayerScriptFlagB == 1) {
                         Audio_InvalidateAndRestart(41, 0);
                     } else {
                         Audio_StartUncachedEntry(41, 0, 0);
@@ -641,7 +641,7 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
             if (sp_FadeTarget & 1) {
                 contact = x04_UseSubtypeSpecificTriggerRange(obj);
                 if (contact == 1 && sp_CameraZ == 1350) {
-                    if (D_800A5443 == 2) {
+                    if (g_PlayerScriptFlagB == 2) {
                         Audio_InvalidateAndRestart(42, 0);
                     } else {
                         Audio_StartUncachedEntry(42, 0, 0);
@@ -778,7 +778,7 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
             if (!(sp_FadeTarget & 1) && *(z = &sp_CameraZ) < 900) {
                 contact = x04_UseSubtypeSpecificTriggerRange(obj);
                 if (contact == 1 && *z == 810) {
-                    if (D_800A5443 == 1) {
+                    if (g_PlayerScriptFlagB == 1) {
                         if (g_EvSmile != 255) {
                             obj->substate3 = 4;
                             *(s16 *)((u8 *)obj + 0xAC) = 41;
@@ -799,7 +799,7 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
             if (sp_FadeTarget & 1) {
                 contact = x04_UseSubtypeSpecificTriggerRange(obj);
                 if (contact == 1 && sp_CameraZ == 1350) {
-                    if (D_800A5443 == 2) {
+                    if (g_PlayerScriptFlagB == 2) {
                         if (g_EvCryBaby != 255) {
                             obj->substate3 = 4;
                             *(s16 *)((u8 *)obj + 0xAC) = 42;

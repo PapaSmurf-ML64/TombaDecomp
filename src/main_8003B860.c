@@ -263,7 +263,7 @@ void ScriptOp_Wait(void) {
     ctx->waitTarget = n;
 }
 
-extern char D_80013798[]; /* "Not Script File" */
+extern char g_NotScriptFileStr[]; /* "Not Script File" */
 
 /* Script op LOAD name: copy the (unused) length-prefixed name operand, reset
    the context (Script_Reset inlined) and re-enter the script file at
@@ -293,7 +293,7 @@ void ScriptOp_Load(void) {
     h = &hdr;
     *h = *file;
     if (*(u32 *)hdr.magic != 0x530057) {
-        printf(D_80013798);
+        printf(g_NotScriptFileStr);
         g_EntrySoundEvent = 0;
         return;
     }

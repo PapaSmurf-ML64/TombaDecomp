@@ -807,7 +807,7 @@ void x00_SpawnSixPartsZTrigger(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        if (obj->hitFlag == 1 && D_800A543A == 1) {
+        if (obj->hitFlag == 1 && g_PlayerAreaFlag == 1) {
             part = Actor_AllocEffect();
             active = 1;
             if (part != NULL) {
@@ -874,7 +874,7 @@ void x00_SpawnSixPartsZTrigger(Obj *obj) {
         break;
     case 1:
         if (obj->hitFlag == 1) {
-            if (D_800A543A == 1) break;
+            if (g_PlayerAreaFlag == 1) break;
             controller->parts[0]->state = 2;
             controller->parts[1]->state = 2;
             controller->parts[2]->state = 2;
@@ -897,7 +897,7 @@ void x00_SpawnSixPartsZTrigger(Obj *obj) {
         if (--obj->timer2 == -1) obj->substate2++;
         /* fall through */
     case 3:
-        if (obj->hitFlag != 1 || D_800A543A != 1) obj->substate2 = 0;
+        if (obj->hitFlag != 1 || g_PlayerAreaFlag != 1) obj->substate2 = 0;
         break;
     }
 }

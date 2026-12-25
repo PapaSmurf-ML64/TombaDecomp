@@ -2897,7 +2897,7 @@ void x06_DrawCounterDigits(u8 *context, s16 x, s16 y) {
         icon = *D_8001225C[*count];
         Gfx_DrawTransSprtFrame(context, x, y, icon);
     }
-    Gfx_DrawTransSprtFrame(context, x, y - 4, D_80012650);
+    Gfx_DrawTransSprtFrame(context, x, y - 4, g_HudSprtFrame);
     Gfx_AddDrawMode(21, 1);
 }
 

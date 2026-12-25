@@ -364,7 +364,7 @@ g_InvBlueEvilPigBag = 0x8009EC75; // absolute:True
 D_8009E694 = 0x800A0EBC; // absolute:True
 g_FadeMode = 0x800A609B; // absolute:True
 g_CamTargetOffset = 0x800A60B0; // absolute:True
-D_800A5440 = 0x800A7C20; // absolute:True
+g_PlayerCarryTimer = 0x800A7C20; // absolute:True
 // Cross-area callback addresses referenced by common_text.s inside x02 VRAM range
 func_80115198 = 0x80115198; // type:func absolute:True
 func_801151F8 = 0x801151F8; // type:func absolute:True

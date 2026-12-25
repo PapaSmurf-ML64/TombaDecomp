@@ -633,7 +633,7 @@ s16 x00_CountAvailableEventTriggersRemember(Obj *obj) {
 #ifdef VERSION_JP
             obj->state = 2;
 #else
-            if (D_8009C375) ready++;
+            if (g_FlagAbility40Got) ready++;
             if (!(g_AbilityFlags & 0x40) || g_SacredFishActive) ready++;
             if (!ready) obj->state = 2;
 #endif
@@ -765,7 +765,7 @@ void x00_RunApproachEnemyDialog(Obj *obj) {
 #else
             *(volatile s16 *)&obj->clut = 80;
             obj->substate = 4;
-            if (D_8009C375) obj->substate = 7;
+            if (g_FlagAbility40Got) obj->substate = 7;
 #endif
             break;
         case 3: {
@@ -798,7 +798,7 @@ void x00_RunApproachEnemyDialog(Obj *obj) {
 #ifdef VERSION_JP
             Text_AllocObject(12, 3);
 #else
-            if (!D_8009C375) Text_AllocObject(12, 3);
+            if (!g_FlagAbility40Got) Text_AllocObject(12, 3);
 #endif
             actor->state = 2;
             actor->substate = 3;
@@ -844,7 +844,7 @@ void x00_RunApproachEnemyDialog(Obj *obj) {
             u8 *message = &D_8009C225;
 
 #ifndef VERSION_JP
-            D_8009C375 = 0;
+            g_FlagAbility40Got = 0;
 #endif
             g_PlayerState = 1;
             g_PlayerSubstate = 0;

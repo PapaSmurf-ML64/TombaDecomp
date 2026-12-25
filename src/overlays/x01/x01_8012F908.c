@@ -2602,7 +2602,7 @@ void x01_FollowPlayerRunEvent12(Obj *obj) {
         }
         dx = Math_CosScale(angle, offset->distance);
         dy = Math_SinScale(angle, offset->distance);
-        D_800A5412 = dy;
+        g_PlayerGrappleAngle = dy;
         *(s16 *)((u8 *)obj->xRef + 2) = g_PlayerXRef[1] + dx;
         *(s16 *)((u8 *)obj + 0x16) = g_PlayerY + dy;
         *(s16 *)((u8 *)obj->xRef2 + 2) = g_PlayerZRef[1];

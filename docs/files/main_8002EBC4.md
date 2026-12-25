@@ -528,11 +528,11 @@ available, it returns null before attempting object allocation.
 
 Mode 1 calls `Sound_PlayGetChannel(12)` before allocation. Modes 2
 and 3 use the first argument to select a table from
-`D_8007CF6C`, then select a two-byte entry by current stage.
+`g_CmdPairTable`, then select a two-byte entry by current stage.
 If that entry's first byte is `0xFF`, they use the same
 stage index in `g_StageCmdPairs`. Other modes use the first
 argument as a byte offset from the current stage's pointer
-in `D_8007D288`.
+in `g_StageCmdEntries`.
 
 The routine then calls `Actor_AllocEffect`. On success, it marks
 the object active with kind `0x1C` and saves the low halves
@@ -542,7 +542,7 @@ The list index also sets the initial integer Y coordinate to
 `180 - (3 - index) * 20`. The initial integer X is 160.
 Height is 20. Width comes from `g_TextWidthTable` indexed by the
 first argument, plus 96 in mode 0 or 120 in mode 1. Modes 2
-and 3 use `D_8007D1AC` plus 16. Other modes retain the width
+and 3 use `g_TextBoxWidths` plus 16. Other modes retain the width
 already in the object. The origin takes the initial integer X
 minus half the unsigned width, rounded down, and the initial
 integer Y unchanged. The cursor starts at (8, 6).
@@ -551,7 +551,7 @@ For modes 2 and 3, the selected two-byte entry supplies a
 group index and an entry offset. The routine adds the entry
 offset to the text block's group base halfword. Other modes
 take the entry offset from the stage-specific byte in
-`D_8007D288` and the group from `D_8007D274`. A stage-specific
+`g_StageCmdEntries` and the group from `g_StageCmdOffsets`. A stage-specific
 byte of `0xFF` instead uses the group and offset pair in
 `g_StageCmdPairs`. The resulting text ID is stored at `0xC8`.
 

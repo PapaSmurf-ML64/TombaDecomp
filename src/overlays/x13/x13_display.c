@@ -34,7 +34,7 @@ void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
         *(s16 *)&obj->unkB6 = 0;
         obj->active = 2;
         *(u16 *)&obj->timer = 0;
-        D_8009C3F0 = 0;
+        g_FlagEndingHidden = 0;
         obj->substate = 0;
         obj->state++;
         break;
@@ -52,11 +52,11 @@ void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
             break;
         case 1:
 #ifdef VERSION_JP
-            ((struct { u8 v; } *)&D_8009C3F0)->v = cmd->arg;
+            ((struct { u8 v; } *)&g_FlagEndingHidden)->v = cmd->arg;
             obj->unkB6++;
             break;
 #else
-            D_8009C3F0 = cmd->arg;
+            g_FlagEndingHidden = cmd->arg;
             /* Share the script increment with the final display state. */
             goto advance;
 #endif
@@ -92,7 +92,7 @@ void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
             }
             break;
         case 4:
-            i = (D_8009C3F0 & 15) * 2;
+            i = (g_FlagEndingHidden & 15) * 2;
             obj->parent = Text_CreateAtPos(2, cmd->arg, D_80117550[i], D_80117552[i]);
             obj->unkB6++;
             break;

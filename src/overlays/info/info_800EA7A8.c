@@ -19,7 +19,7 @@ extern u16 LoadClut(void *clut, s32 x, s32 y);
 /* g_MapView.w4 and .img read as plain globals (the struct view changes
    the register allocation). */
 extern u16 g_MapViewCols;
-extern u32 *D_800A39E4;
+extern u32 *g_InfoTextDataPtr;
 
 /* Copy one map texture layer into buf, starting at the map cell
    g_ObjList3Buf[n] (n = 0, 8, 0x60, 0x64, 0x68 for layers 0 to 4): layer 0 is
@@ -84,7 +84,7 @@ void info_MapCopyLayer(u8 layer, u32 *buf) {
         u32 r = tile % w4;
 
         stride = w4 * 8;
-        src = D_800A39E4;
+        src = g_InfoTextDataPtr;
         i = ((q << 5) - 24) * stride + r * 8;
         i <<= 2;
         src = (u32 *)((u8 *)src + i);
@@ -111,7 +111,7 @@ void info_MapCopyLayer(u8 layer, u32 *buf) {
     }
 #else
     cell = ((u16 *)g_ObjList3Buf)[cell];
-    src = D_800A39E4;
+    src = g_InfoTextDataPtr;
     stride = g_MapViewCols * 8;
     i = ((cell / g_MapViewCols) << 5) * stride + (cell % g_MapViewCols) * 8;
     i <<= 2;

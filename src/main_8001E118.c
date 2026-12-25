@@ -46,7 +46,7 @@ void Sound_StopAll(void);
 s32 dspsub2_SaveLoadInput(void);
 
 extern s32 g_ScorePointTable[];
-extern u8 D_80077540[], D_80077608[];
+extern u8 g_ScoreIndexTableA[], g_ScoreIndexTableB[];
 void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg);
 void Hud_DrawDigits(s32 i, s32 mode);
 void Seq_Mute(void);
@@ -54,7 +54,7 @@ void Seq_Mute(void);
 /* Select one of two audio tables and return the entry's cache status. */
 u8 Audio_CheckCacheStatus(s32 i, s32 alternate, s32 arg) {
     if (!alternate) {
-        Score_Update(g_ScorePointTable[D_80077540[i]]);
+        Score_Update(g_ScorePointTable[g_ScoreIndexTableA[i]]);
         if (i != 10) {
             Stage_CreateAreaObjects(i, 0, 60, arg);
             Hud_DrawDigits(i, 0);
@@ -62,7 +62,7 @@ u8 Audio_CheckCacheStatus(s32 i, s32 alternate, s32 arg) {
             Effect_SpawnOverlaySprite(0);
         }
     } else {
-        Score_Update(g_ScorePointTable[D_80077608[i]]);
+        Score_Update(g_ScorePointTable[g_ScoreIndexTableB[i]]);
         if (i != 10) {
             Stage_CreateAreaObjects(i, 1, 1, arg);
             Hud_DrawDigits(i, 1);
@@ -85,7 +85,7 @@ u8 Audio_StartUncachedEntry(s32 i, s32 unused, s32 arg) {
         } else {
             g_EventFlags[i]++;
         }
-        Score_Update(g_ScorePointTable[D_80077540[i]]);
+        Score_Update(g_ScorePointTable[g_ScoreIndexTableA[i]]);
         if (i != 10) {
             Stage_CreateAreaObjects(i, 0, 60, arg);
             Hud_DrawDigits(i, 0);
@@ -103,7 +103,7 @@ u8 Audio_InvalidateAndRestart(s32 i, s32 arg) {
     if (g_EventFlags[i] != 0xFF) {
         /* Publish the invalidation before loading the selected audio entry. */
         do {
-            index = D_80077608[i];
+            index = g_ScoreIndexTableB[i];
             g_EventFlags[i] = 0xFF;
         } while (0);
         Score_Update(g_ScorePointTable[index]);
@@ -126,7 +126,7 @@ extern s16 D_800A38C2;
 extern u8 *sp_FontGlyphData;
 extern u8 *volatile sp_HudAnimSlots[];
 extern u8 *D_800776D0[];
-extern SVec2 D_800774F2;
+extern SVec2 g_DefaultActorPos;
 extern s16 g_ActorInitParamTable[], g_ActorInitPosX[][2], g_ActorInitPosY[][2];
 extern s8 **D_80139330;
 extern s8 **D_8013CC1C;
@@ -197,7 +197,7 @@ void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg) {
             o = (Obj *)PoolD4b_Alloc();
             do {
                 one = 1;
-                pos = &D_800774F2;
+                pos = &g_DefaultActorPos;
                 flag = bc9b + 0xC;
                 depth = &g_PlayerZ;
                 state = (u8 *)depth + 0x84;
@@ -370,7 +370,7 @@ void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg) {
            Depth and state refer to player offsets 0x1A and 0x9E. */
         do {
             one = 1;
-            pos = &D_800774F2;
+            pos = &g_DefaultActorPos;
             depth = &g_PlayerZ;
             state = (u8 *)depth + 0x84;
             break;
@@ -532,7 +532,7 @@ void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg) {
             o = (Obj *)PoolD4b_Alloc();
             do {
                 one = 1;
-                pos = &D_800774F2;
+                pos = &g_DefaultActorPos;
                 depth = &g_PlayerZ;
                 state = (u8 *)depth + 0x84;
                 break;
@@ -703,9 +703,9 @@ void Hud_DrawDigits(s32 i, s32 mode) {
     Obj *obj;
 
     if (!mode) {
-        value = g_ScorePointTable[D_80077540[i]];
+        value = g_ScorePointTable[g_ScoreIndexTableA[i]];
     } else {
-        value = g_ScorePointTable[D_80077608[i]];
+        value = g_ScorePointTable[g_ScoreIndexTableB[i]];
     }
     if (!value) {
         return;
@@ -790,7 +790,7 @@ typedef struct {
     u16 width, height;
 } MovieFrameHeader;
 
-extern s16 D_80077728[];
+extern s16 g_MovieFrameCounts[];
 extern u8 g_CdMixParams[];
 s32 StGetNext(u32 **data, MovieFrameHeader **header);
 s32 CdMix(void *mix);
@@ -811,7 +811,7 @@ s32 Movie_AcquireFrame(MovieBuffer *buf) {
             frame = 0;
             break;
         }
-        if (header->frame >= D_80077728[sp_MovieId] - 3) {
+        if (header->frame >= g_MovieFrameCounts[sp_MovieId] - 3) {
             *(s16 *)((u8 *)sp_CurThread + 0x48) = 3;
             CdMix(g_CdMixParams);
         }

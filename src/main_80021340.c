@@ -82,7 +82,7 @@ extern volatile u32 sp_LoaderStatus;
 #else
 extern u32 sp_LoaderStatus;
 #endif
-extern u32 D_80077D50[][2];
+extern u32 g_LoaderDestTable[][2];
 s32 CdSync(s32, void *);
 s32 CdRead(s32, void *, s32);
 s32 CdReadSync(s32, void *);
@@ -338,7 +338,7 @@ void Loader_Thread(void) {
                 for (i = 0; i < bodies; i++) {
                     g_VabBodyAddrs[start + i] = (s32)bodyBase + *bodyCursor++;
                 }
-                addr = D_80077D50[((s16 *)sp_LoaderResPtr)[7]][0];
+                addr = g_LoaderDestTable[((s16 *)sp_LoaderResPtr)[7]][0];
                 for (i = 0; i < headers; i++) {
                     s32 length;
 
@@ -382,7 +382,7 @@ void Loader_Thread(void) {
                 for (i = 0; i < bodies; i++) {
                     g_VabBodyAddrs[start + i] = (s32)bodyBase + *bodyCursor++;
                 }
-                addr = D_80077D50[((s16 *)sp_LoaderResPtr)[7]][0];
+                addr = g_LoaderDestTable[((s16 *)sp_LoaderResPtr)[7]][0];
                 for (i = 0; i < headers; i++) {
                     s32 length;
 
@@ -531,7 +531,7 @@ void SoundBank_LoadAndWait(s32 i)
 #endif
 
 /* Sound bank table: per bank, [0] header entry, [1..] sub-bank entries. */
-extern s32 *D_80079150[];
+extern s32 *g_LoaderEntryTables[];
 extern s32 sp_LoaderSlotAddrs[], sp_SoundSubBankEnd;
 /* Load sound bank a header (or key off all voices when c == 0) and its sub-bank b; remember load addresses. */
 void SoundBank_LoadHeader(s32 a, s32 b, s32 c)
@@ -540,7 +540,7 @@ void SoundBank_LoadHeader(s32 a, s32 b, s32 c)
     if (c == 0) {
         Sound_KeyOffSfxVoices(1);
     } else {
-        Loader_PublishEntries((s32)D_80079150[a]);
+        Loader_PublishEntries((s32)g_LoaderEntryTables[a]);
         sp_LoaderSlotAddrs[0] = sp_LoaderAllocPtr;
     }
     Loader_PublishEntries(((s32 **)g_SoundSubBankTable)[a][b]);
@@ -554,11 +554,11 @@ void SoundBank_LoadHeader(s32 a, s32 b, s32 c)
     if (c == 0) {
         Sound_KeyOffSfxVoices(1);
     } else {
-        t = D_80079150[a];
+        t = g_LoaderEntryTables[a];
         Loader_PublishEntries(*t);
         sp_LoaderSlotAddrs[0] = sp_LoaderAllocPtr;
     }
-    t = D_80079150[a];
+    t = g_LoaderEntryTables[a];
     Loader_PublishEntries(t[b + 1]);
     sp_SoundSubBankEnd = sp_LoaderAllocPtr;
 #endif
@@ -666,7 +666,7 @@ s32 Loader_PublishEntries(s32 address) {
             }
 #ifdef VERSION_JP
             if ((desc->tag & 0xF0) == 0x90) {
-                dest += D_80077D50[((s16 *)desc)[7]][1];
+                dest += g_LoaderDestTable[((s16 *)desc)[7]][1];
             } else if ((desc->tag & 0xF0) != 0x10) {
                 dest += desc->size;
             }
@@ -697,7 +697,7 @@ s32 Loader_PublishEntries(s32 address) {
                 }
 #ifdef VERSION_JP
                 if ((desc->tag & 0xF0) == 0x90) {
-                    dest += D_80077D50[((s16 *)desc)[7]][1];
+                    dest += g_LoaderDestTable[((s16 *)desc)[7]][1];
                 } else if ((desc->tag & 0xF0) != 0x10) {
                     dest += desc->size;
                 }

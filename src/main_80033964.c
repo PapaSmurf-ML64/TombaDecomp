@@ -5,7 +5,7 @@ extern void x09_InitSubtypeSpriteRunRelease(u8 *);
 extern void x01_InitSubtypeSpriteRunRelease(u8 *);
 
 extern s16 D_8007D424[], D_8007D430[], D_8007D43C[], D_8007D448[];
-extern s16 D_8007D454[][4], D_8007D456[][4];
+extern s16 g_NpcLabelGroupA[][4], g_NpcLabelIds[][4];
 extern void *D_8013DAB0, *D_8013829C;
 
 /* Set up the object, open its dialogue on contact and advance the player state. */
@@ -102,9 +102,9 @@ void DialogueObj_Update(Obj *obj) {
                         }
                         break;
                     }
-                    id = D_8007D454[obj->subtype][0];
+                    id = g_NpcLabelGroupA[obj->subtype][0];
 #ifdef VERSION_JP
-                    label = D_8007D456[obj->subtype][0];
+                    label = g_NpcLabelIds[obj->subtype][0];
                     switch (obj->subtype) {
                     case 2:
                     case 3:
@@ -128,7 +128,7 @@ void DialogueObj_Update(Obj *obj) {
                         label = D_8007D448[g_ControlScheme];
                         break;
                     default:
-                        label = D_8007D456[obj->subtype][0];
+                        label = g_NpcLabelIds[obj->subtype][0];
                         break;
                     }
 #endif

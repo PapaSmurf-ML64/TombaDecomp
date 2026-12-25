@@ -656,7 +656,7 @@ typedef struct {
 extern u8 g_PlayerWallFlags;
 extern s16 D_800A5448;
 extern s16 g_SpriteTileSize;
-extern s16 D_8007EB80;
+extern s16 g_SpriteTileOffset;
 extern s16 D_8007EB82;
 void Gfx_UpdateTrail();
 
@@ -1181,7 +1181,7 @@ void Weapon_DrawWithTrail(Obj *obj) {
         back = (angle + 0x80) & 0xFF;
     }
     if (obj->dirFlags & 1) {
-        s16 dx = -(D_8007EB80 + g_SpriteTileSize);
+        s16 dx = -(g_SpriteTileOffset + g_SpriteTileSize);
         s16 dy = D_8007EB82;
         s32 x1, y1;
 
@@ -1205,10 +1205,10 @@ void Weapon_DrawWithTrail(Obj *obj) {
         }
         q->y3 = ROT_PROJECT(sy, g_SinTable, -dx, y1, back, 64);
         q->x2 = ROT_PROJECT(sx, g_CosTable256, x1, y1, angle, 192);
-        D_8007EB80 = dx;
+        g_SpriteTileOffset = dx;
         q->y2 = ROT_PROJECT(sy, g_SinTable, x1, y1, angle, 192);
     } else {
-        s16 dx = D_8007EB80;
+        s16 dx = g_SpriteTileOffset;
         s16 dy = D_8007EB82;
         s32 x1, y1;
 
@@ -4391,7 +4391,7 @@ void Hud_DrawHealthSegments(void *obj, s32 px, s32 py, s32 amount) {
 }
 
 extern s16 D_8007EC70[], D_8007EC78[];
-extern s16 D_8007EC80[][3];
+extern s16 g_HudTileColors[][3];
 
 /* Draw an item slot, its optional icon and the two layers of its bar. */
 void Hud_DrawItemSlot(void *obj, s32 slot, s32 px, s32 py, s32 flag) {
@@ -4438,7 +4438,7 @@ void Hud_DrawItemSlot(void *obj, s32 slot, s32 px, s32 py, s32 flag) {
     rect.y = y + 2;
     rect.w = 61;
     rect.h = 4;
-    Gfx_AddTileFront(&rect, D_8007EC80[slot][0], D_8007EC80[slot][1], D_8007EC80[slot][2]);
+    Gfx_AddTileFront(&rect, g_HudTileColors[slot][0], g_HudTileColors[slot][1], g_HudTileColors[slot][2]);
 }
 
 extern u16 *D_80012310, *D_80012314, *D_80012318;
@@ -4634,7 +4634,7 @@ extern u8 sp_SubMenuState;
 extern MenuLine D_8007ED10[], D_8007ED30[], D_8007ED50[], D_8007ED70[];
 extern u8 D_8007EC94[][2];
 extern s16 *D_800123E4[];
-extern Pos16 D_8007ED98[];
+extern Pos16 g_HudLayoutOffsets[];
 
 #ifdef VERSION_JP
 extern s16 **D_jp_800783CC[], **D_jp_800783E8[];
@@ -4956,8 +4956,8 @@ void Pause_DrawMenuPanels(void) {
         *(u16 *)&quad->uv2 = *(u16 *)(part + 8);
         *(u16 *)&quad->uv3 = *(u16 *)(part + 12);
         quad->tpage = 20;
-        quad->x0 = D_8007ED98[layout].x + (s8)part[14];
-        quad->y0 = D_8007ED98[layout].y + (s8)part[15];
+        quad->x0 = g_HudLayoutOffsets[layout].x + (s8)part[14];
+        quad->y0 = g_HudLayoutOffsets[layout].y + (s8)part[15];
         quad->x1 = quad->x0 + part[10];
         quad->y1 = quad->y0;
         quad->x2 = quad->x0;
@@ -4969,8 +4969,8 @@ void Pause_DrawMenuPanels(void) {
         quad->uv2 = *(u32 *)(part + 8);
         quad->uv3 = *(u32 *)(part + 12);
         quad->tpage = 20;
-        quad->x0 = D_8007ED98[layout].x + (s8)part[14];
-        quad->y0 = D_8007ED98[layout].y + (s8)part[15];
+        quad->x0 = g_HudLayoutOffsets[layout].x + (s8)part[14];
+        quad->y0 = g_HudLayoutOffsets[layout].y + (s8)part[15];
         width = part[10];
         quad->x2 = quad->x0;
         quad->x1 = quad->x0 + width;

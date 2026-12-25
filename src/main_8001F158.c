@@ -73,7 +73,7 @@ typedef struct {
 } MovieFrameHeader;
 
 #ifdef VERSION_EU
-extern s16 D_80077728[];
+extern s16 g_MovieFrameCounts[];
 s32 StGetNext(u32 **data, MovieFrameHeader **header);
 s32 CdMix(void *mix);
 s32 DecDCTvlc(void *data, void *dest);
@@ -100,7 +100,7 @@ retry_loop:
                 goto check_frame;
             }
         }
-        if (header->frame >= D_80077728[sp_MovieId] - 3) {
+        if (header->frame >= g_MovieFrameCounts[sp_MovieId] - 3) {
             *(s16 *)((u8 *)sp_CurThread + 0x48) = 3;
             CdMix(g_CdMixParams);
         }
@@ -147,7 +147,7 @@ extern volatile s32 g_MovieOutIdx, D_8009B038;
 extern s16 D_8009B040, D_8009B042;
 void DecDCTout(void *buffer, s32 words);
 extern MovieBuffer g_MovieBuf;
-extern s32 D_8009B018;
+extern s32 g_MdecInputSlot;
 void Movie_InitBuffer(MovieBuffer *, s16, s16, s16, s32);
 void Movie_Start(void *location);
 #ifdef VERSION_EU
@@ -200,7 +200,7 @@ begin:
         *(u16 *)((u8 *)sp_CurThread + 0x48) = run;
 
 decode:
-        DecDCTin(b->input[D_8009B018], 2);
+        DecDCTin(b->input[g_MdecInputSlot], 2);
         display = sp_CurBufIdx;
         b->displayIndex = display;
         b->strip.x = g_MovieDispRects[display].x;
@@ -288,7 +288,7 @@ decode:
         while (!sp_CurThread->step) {
             Movie_AcquireFrame(&g_MovieBuf);
         }
-        DecDCTin(b->input[D_8009B018], 2);
+        DecDCTin(b->input[g_MdecInputSlot], 2);
         display = sp_CurBufIdx;
         b->displayIndex = display;
         b->strip.x = g_MovieDispRects[display].x;
@@ -401,12 +401,12 @@ extern SoundQueueEntry g_SoundQueue[];
 extern s16 g_SoundQueueCount, g_SoundQueueRead, g_SoundQueueWrite;
 
 extern s16 g_BgmFadeInterval, g_BgmFadeTick, g_BgmFadeStep, g_BgmTargetVol;
-extern s16 D_8009B09C, D_8009B098, D_8009B0A0, D_8009B0A4, g_PitchBendActive, g_PitchBendVoice;
-extern s16 D_8009B0AC, D_8009B0B0, D_8009B0B4, D_8009B0B8, g_PitchBendNote, g_PitchBendFine;
+extern s16 g_PitchBendPeriod, g_PitchBendTimer, g_PitchBendStep, g_PitchBendDuration, g_PitchBendActive, g_PitchBendVoice;
+extern s16 g_PitchBendVabId, g_PitchBendProg, g_PitchBendBaseNote, g_PitchBendBaseFine, g_PitchBendNote, g_PitchBendFine;
 extern s16 g_BgmFadeActive, g_BgmCurVol;
 extern void SsSeqStop(s16);
 extern void SsSeqClose(s16);
-extern s16 g_JingleSeqId, D_800A3020;
+extern s16 g_JingleSeqId, g_JingleVabId;
 void SpuGetAllKeysStatus(u8 *);
 s16 SsIsEos(s16, s16);
 s32 Sound_StartQueued(s32 command);
@@ -495,9 +495,9 @@ void Sound_Update(void) {
     }
 #endif
     if (g_PitchBendActive) {
-        if (--D_8009B098 == 0) {
-            D_8009B098 = D_8009B09C;
-            g_PitchBendFine += D_8009B0A0;
+        if (--g_PitchBendTimer == 0) {
+            g_PitchBendTimer = g_PitchBendPeriod;
+            g_PitchBendFine += g_PitchBendStep;
             if (g_PitchBendFine < 0) {
                 g_PitchBendFine += 128;
                 g_PitchBendNote--;
@@ -505,10 +505,10 @@ void Sound_Update(void) {
                 g_PitchBendFine -= 128;
                 g_PitchBendNote++;
             }
-            SsUtChangePitch(g_PitchBendVoice, D_8009B0AC, D_8009B0B0, D_8009B0B4,
-                            D_8009B0B8, g_PitchBendNote, g_PitchBendFine);
+            SsUtChangePitch(g_PitchBendVoice, g_PitchBendVabId, g_PitchBendProg, g_PitchBendBaseNote,
+                            g_PitchBendBaseFine, g_PitchBendNote, g_PitchBendFine);
         }
-        if (--D_8009B0A4 == 0) {
+        if (--g_PitchBendDuration == 0) {
             Sound_KeyOffVoice(g_PitchBendVoice);
             g_PitchBendActive = 0;
         }
@@ -610,16 +610,16 @@ s32 Seq_SetSecondaryParam(s32 x)
 {
     switch (x & 0xF00) {
     case 0:
-        D_8009B09C = x & 0xFF;
-        D_8009B098 = 1;
+        g_PitchBendPeriod = x & 0xFF;
+        g_PitchBendTimer = 1;
         break;
     case 0x100:
         x &= 0xFF;
-        D_8009B0A0 = x;
-        if (x >= 0x80) D_8009B0A0 = x | 0xFF00;
+        g_PitchBendStep = x;
+        if (x >= 0x80) g_PitchBendStep = x | 0xFF00;
         break;
     case 0x200:
-        D_8009B0A4 = x & 0xFF;
+        g_PitchBendDuration = x & 0xFF;
         break;
     case 0x300:
         g_PitchBendActive = 1;
@@ -814,10 +814,10 @@ s32 Sound_QueuePitchEffect(s32 id, s32 interval, s32 step, s32 duration) {
         g_PitchBendActive = 0;
     }
     entry = (u8 *)(g_SfxBankTable[g_SfxBankIndex[(u16)id * 2]] + g_SfxEntryIndex[(u16)id * 2]);
-    D_8009B0AC = sp_SoundPitch[entry[0]];
-    D_8009B0B0 = entry[1];
-    D_8009B0B4 = g_PitchBendNote = entry[3];
-    D_8009B0B8 = g_PitchBendFine = 0;
+    g_PitchBendVabId = sp_SoundPitch[entry[0]];
+    g_PitchBendProg = entry[1];
+    g_PitchBendBaseNote = g_PitchBendNote = entry[3];
+    g_PitchBendBaseFine = g_PitchBendFine = 0;
     for (i = 0x17; i >= 0x10; i--) {
         if (g_SpuKeyStatus[i] == 0 && g_SfxVoiceQueue[i - 0x10] == -1) {
             channel = i;
@@ -861,10 +861,10 @@ found:
     }
     sound = id;
     entry = (u8 *)(g_SfxBankTable[g_SfxBankIndex[sound * 2]] + g_SfxEntryIndex[sound * 2]);
-    D_8009B0AC = sp_SoundPitch[entry[0]];
-    D_8009B0B0 = entry[1];
-    D_8009B0B4 = g_PitchBendNote = entry[3];
-    D_8009B0B8 = g_PitchBendFine = 0;
+    g_PitchBendVabId = sp_SoundPitch[entry[0]];
+    g_PitchBendProg = entry[1];
+    g_PitchBendBaseNote = g_PitchBendNote = entry[3];
+    g_PitchBendBaseFine = g_PitchBendFine = 0;
     channel = Sound_AllocVoice(id);
     if (channel == -1 ||
         Sound_QueueCommand(id & 0x3FF, channel) == -1 ||
@@ -1000,13 +1000,13 @@ s32 Seq_AdjustVolumeForStage(s32 value) {
     return value;
 }
 
-extern u16 D_80077B5C[];
+extern u16 g_StageBgmTracks[];
 s16 SsSeqOpen(void *data, s16 bank);
 void SsSetMVol(s16 left, s16 right);
 void SsSeqPlay(s16 id, u8 mode, s16 count);
-extern s16 D_8009BC58, D_80077B8C[];
-extern u8 D_80077D40[][4];
-extern u8 D_80077CE8[][4], *D_80077C48[];
+extern s16 g_BgmVabId, g_BgmVolTable[];
+extern u8 g_SpecialBgmTable[][4];
+extern u8 g_StageBgmEntries[][4], *D_80077C48[];
 extern s32 D_80077C98[];
 void Sound_SetReverb(s32 mode, s16 depth);
 
@@ -1028,14 +1028,14 @@ s32 Seq_StartStage(s16 depth) {
 #ifndef VERSION_JP
     g_BgmFadePaused = 0;
 #endif
-    D_8009BC58 = sp_SoundPitch[D_80077CE8[0][1]];
-    g_BgmSeqId = SsSeqOpen(g_SeqDataAddrs[D_80077CE8[0][0]], D_8009BC58);
+    g_BgmVabId = sp_SoundPitch[g_StageBgmEntries[0][1]];
+    g_BgmSeqId = SsSeqOpen(g_SeqDataAddrs[g_StageBgmEntries[0][0]], g_BgmVabId);
     SsSetMVol(100, 100);
     stage = &g_Stage;
-    if (D_80077CE8[*stage][2]) {
+    if (g_StageBgmEntries[*stage][2]) {
         SsSeqSetVol(g_BgmSeqId, 0, 0);
         g_BgmCurVol = 0;
-        target = (s16)D_80077B5C[*stage];
+        target = (s16)g_StageBgmTracks[*stage];
         switch (g_Stage) {
         case 0:
         case 2:
@@ -1074,7 +1074,7 @@ s32 Seq_StartStage(s16 depth) {
         g_BgmTargetVol = target;
         g_BgmFadeActive = 1;
     } else {
-        adjusted = (s16)D_80077B5C[*stage];
+        adjusted = (s16)g_StageBgmTracks[*stage];
         switch (g_Stage) {
         case 0:
         case 2:
@@ -1141,16 +1141,16 @@ s32 Seq_ReplacePrimary(s32 i) {
         SsSeqClose(g_BgmSeqId);
         g_BgmSeqId = -1;
     }
-    D_8009BC58 = sp_SoundPitch[D_80077D40[i][1]];
-    g_BgmSeqId = SsSeqOpen(g_SeqDataAddrs[D_80077D40[i][0]], D_8009BC58);
+    g_BgmVabId = sp_SoundPitch[g_SpecialBgmTable[i][1]];
+    g_BgmSeqId = SsSeqOpen(g_SeqDataAddrs[g_SpecialBgmTable[i][0]], g_BgmVabId);
     SsSetMVol(100, 100);
 #ifdef VERSION_JP
-    SsSeqSetVol(g_BgmSeqId, D_80077B8C[i], D_80077B8C[i]);
+    SsSeqSetVol(g_BgmSeqId, g_BgmVolTable[i], g_BgmVolTable[i]);
     g_BgmFadeActive = 0;
 #else
     {
         /* Set up the table base before scaling the saved index. */
-        register s16 *table __asm__("$2") = D_80077B8C;
+        register s16 *table __asm__("$2") = g_BgmVolTable;
         volume = table + i;
     }
     SsSeqSetVol(g_BgmSeqId, *volume, *volume);
@@ -1181,7 +1181,7 @@ void Seq_PrepareStage(s32 start) {
         g_BgmFadeInterval = active;
         g_BgmFadeTick = active;
         g_BgmFadeActive = active;
-        last = D_80077B5C[stage];
+        last = g_StageBgmTracks[stage];
         g_BgmFadeStep = -1;
         g_BgmCurVol = last - 1;
     } else {
@@ -1203,7 +1203,7 @@ void Seq_RestoreVolume(void) {
         return;
     }
     /* The table lookup and adjustment read the stage independently. */
-    value = (s16)D_80077B5C[g_GameState.stage];
+    value = (s16)g_StageBgmTracks[g_GameState.stage];
     switch (g_Stage) {
     case 0:
     case 2:
@@ -1256,8 +1256,8 @@ s32 Seq_PlaySecondary(s32 i) {
         SsSeqClose(g_BgmSeqId);
         g_BgmSeqId = -1;
     }
-    D_800A3020 = sp_SoundPitch[2];
-    g_JingleSeqId = SsSeqOpen(g_SeqDataAddrs[i], D_800A3020);
+    g_JingleVabId = sp_SoundPitch[2];
+    g_JingleSeqId = SsSeqOpen(g_SeqDataAddrs[i], g_JingleVabId);
     SsSetMVol(100, 100);
     SsSeqSetVol(g_JingleSeqId, 80, 80);
     SsSeqPlay(g_JingleSeqId, 1, 1);
@@ -1372,7 +1372,7 @@ void Seq_Unmute(void) { g_BgmFadePaused = 0; SsSeqSetVol(g_BgmSeqId, g_BgmSavedV
 void Sound_KeyOffSfxVoices(s32 unused) { SpuSetKey(0, 0xFF0000); }
 
 extern u8 D_800A15D8[];
-extern s32 D_8009B048[], D_8009B060;
+extern s32 g_SpuCommonAttr[], D_8009B060;
 extern s16 D_8009B04C, D_8009B04E, D_8009B058, D_8009B05A;
 extern void func_8006BA8C(void);
 extern void func_80073AF0(s32);
@@ -1396,13 +1396,13 @@ void Sound_Init(void) {
     func_80073AF0(0);
     SpuSetKey(0, 0xFFFFFF);
     SsSetReservedVoice(16);
-    D_8009B048[0] = 0x2C3;
+    g_SpuCommonAttr[0] = 0x2C3;
     D_8009B04C = 0x3FFF;
     D_8009B04E = 0x3FFF;
     D_8009B058 = 0x7FFF;
     D_8009B05A = 0x7FFF;
     D_8009B060 = 1;
-    SpuSetCommonAttr(D_8009B048);
+    SpuSetCommonAttr(g_SpuCommonAttr);
     SsStart();
     g_SoundQueueWrite = 0;
     g_SoundQueueRead = 0;

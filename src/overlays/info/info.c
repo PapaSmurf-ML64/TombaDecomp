@@ -725,7 +725,7 @@ void info_PlayerApplyEvent(Obj *obj) {
             event[0] = 0;
             break;
         case 154:
-            D_8009C27B = 0;
+            g_FlagYanLunchBoxActive = 0;
             event[0] = 0;
             break;
         case 9:

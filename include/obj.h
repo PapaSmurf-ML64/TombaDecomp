@@ -157,7 +157,7 @@ typedef struct ItemDesc {
     u8 pad3;
     u8 texSlot;     /* 0x04: index into scratchpad sp_TexSlots[] */
     u8 renderFlags; /* 0x05: -> obj->renderFlags */
-    u8 clutMode;    /* 0x06: 0 fixed, 1 + variant row, 2 table D_8007E86C, 3 by progress flags */
+    u8 clutMode;    /* 0x06: 0 fixed, 1 + variant row, 2 table g_ItemClutXTable, 3 by progress flags */
     u8 texMode; /* 0x07: 0 fixed, 1 indexed by variant */
     s16 clutX;  /* 0x08 */
     s16 clutY;  /* 0x0A */

@@ -41,7 +41,7 @@ void x13_UpdateAreaZeroRunTimed(Obj *obj) {
         break;
     case 2:
         g_AreaObjHandlers[obj->subtype](obj);
-        if (D_800A543A == 2) {
+        if (g_PlayerAreaFlag == 2) {
             Player_ApproachAxisBy3(160);
 #ifdef VERSION_JP
             if (sp_CameraZ >= 90) {
@@ -337,7 +337,7 @@ void x13_InitSpritePosRelCam(Obj *obj) {
         break;
     case 1: {
         u8 *updated;
-        u8 *flags = &D_8009C3F0;
+        u8 *flags = &g_FlagEndingHidden;
 
         if (*flags == 0xFF) {
             break;
@@ -367,13 +367,13 @@ void x13_InitSpritePosRelCam(Obj *obj) {
             if (obj->x.h.i + 32 < g_PlayerX) {
                 obj->dirFlags = 0;
             }
-            if (!(D_8009C3F0 & 0x10)) {
+            if (!(g_FlagEndingHidden & 0x10)) {
                 if (index == 0) {
                     obj->anim = D_80119CB8;
                 } else {
                     obj->anim = x13_endingAnimA;
                 }
-                updated = &D_8009C3F0;
+                updated = &g_FlagEndingHidden;
                 *updated |= 0x10;
                 Anim_ReloadCountdown(obj);
             }
@@ -382,13 +382,13 @@ void x13_InitSpritePosRelCam(Obj *obj) {
             if (!g_PlayerDirFlags && obj->x.h.i + 32 < g_PlayerX) {
                 obj->dirFlags = 0;
             }
-            if (!(D_8009C3F0 & 0x20)) {
+            if (!(g_FlagEndingHidden & 0x20)) {
                 if (index == 1) {
                     obj->anim = D_80119CE0;
                 } else {
                     obj->anim = x13_endingAnimB;
                 }
-                updated = &D_8009C3F0;
+                updated = &g_FlagEndingHidden;
                 *updated |= 0x20;
                 Anim_ReloadCountdown(obj);
             }
@@ -397,13 +397,13 @@ void x13_InitSpritePosRelCam(Obj *obj) {
             if (obj->x.h.i + 32 < g_PlayerX) {
                 obj->dirFlags = 0;
             }
-            if (!(D_8009C3F0 & 0x40)) {
+            if (!(g_FlagEndingHidden & 0x40)) {
                 if (index == 2) {
                     obj->anim = D_80119CF0;
                 } else {
                     obj->anim = x13_endingAnimC;
                 }
-                updated = &D_8009C3F0;
+                updated = &g_FlagEndingHidden;
                 *updated |= 0x40;
                 Anim_ReloadCountdown(obj);
             }
@@ -412,13 +412,13 @@ void x13_InitSpritePosRelCam(Obj *obj) {
             if (obj->x.h.i + 32 < g_PlayerX) {
                 obj->dirFlags = 0;
             }
-            if (!(D_8009C3F0 & 0x80)) {
+            if (!(g_FlagEndingHidden & 0x80)) {
                 if (index == 3) {
                     obj->anim = D_80119D00;
                 } else {
                     obj->anim = x13_endingAnimD;
                 }
-                updated = &D_8009C3F0;
+                updated = &g_FlagEndingHidden;
                 *updated |= 0x80;
                 Anim_ReloadCountdown(obj);
             }
