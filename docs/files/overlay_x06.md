@@ -134,7 +134,7 @@ The stored speed is clamped to zero after this calculation if negative.
 
 `func_8011A2D4` reads the signed 16-bit index at object offset `0xAC`.
 It uses the 32-bit offset at word index `index + 1` in the table pointed to
-by `D_1F800334`. It adds that offset to the table base and stores the
+by `sp_ModelFile`. It adds that offset to the table base and stores the
 resulting pointer at object offset `0xA0`. Reusing the index local for the
 base and the final address lets GCC allocate the registers without
 explicit register assignments.
@@ -145,7 +145,7 @@ explicit register assignments.
 `D_800B0770` and clearing its other bits. It clears bytes 2 and 3 and the
 halfword at `0x4A`, then leaves the halfword at `0x4C` set to 1.
 
-`func_8011AF78` checks the countdown only when `D_8009BCA0.unk2` is
+`func_8011AF78` checks the countdown only when `g_GameState.unk2` is
 nonzero. In that case, a nonzero `unk7` reloads `D_800B0778` to 120.
 The function calls `func_8011AFF0` with the event context when the
 countdown is zero and the event is armed.

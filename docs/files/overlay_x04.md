@@ -229,15 +229,15 @@ the progress check reads the child even if that allocation failed.
 
 - `func_801244F8` updates the parent in state 2 and requires `unk1`
   before dispatching its child-spawn substate. In substate 2 it tries
-  `func_80018248`. A child receives the parent's position, subtype,
+  `PoolEC_Alloc`. A child receives the parent's position, subtype,
   and appearance fields, and its direction field is set to
   `(parent->unk2E & 1) | 2`. The parent enters state 3 even if the
-  allocation fails. State 3 releases it through `func_8001872C`.
-- `func_8012DAD8` tries `func_80018354` in state 0 only when
+  allocation fails. State 3 releases it through `Actor_FreeType2`.
+- `func_8012DAD8` tries `Actor_AllocType2` in state 0 only when
   `D_8009C18A` is set. A child receives kind `0x32` and the defaults
   from `D_801306E4` through `D_801306EE`. The parent always clears both
   substates and advances to state 1. State 1 is idle, state 2 advances
-  to 3, and state 3 releases the parent through `func_8001891C`.
+  to 3, and state 3 releases the parent through `ObjPool10_Free`.
 
 ## Timed image sequence
 
@@ -275,7 +275,7 @@ and follow two `unk94` links. Each part receives the parent's
 
 Each selector reads an animation pointer from the table row
 indexed by `unk3`. It assigns that pointer to `unk24` before
-applying the requested frame through `func_80022A24`.
+applying the requested frame through `Anim_Step`.
 
 | Selector | Table | When it selects the requested frame |
 |---|---|---|

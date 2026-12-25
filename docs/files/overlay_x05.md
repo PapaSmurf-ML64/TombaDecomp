@@ -35,9 +35,9 @@ is clear and `0x66` once it is set.
 
 Both wait for the helper to reach state 2 before moving it to state 3
 and restoring the saved facing. On the first completion of the second
-handler, it calls `func_80029788(0x41, 1, 1)` before setting
+handler, it calls `Inventory_Add(0x41, 1, 1)` before setting
 `D_8009C370`. Both handlers clear the contact and interaction state.
-They restore the player to state 1 only when `D_8009BCA0.unk7` is clear.
+They restore the player to state 1 only when `g_GameState.unk7` is clear.
 
 `func_80116048` follows
 the same contact lifecycle with helper `0x62`. When the helper
@@ -50,15 +50,15 @@ state to 3. If `D_8009C17F` is clear, it calls
 `func_801163A0` takes bounds and model selection from the
 `D_80116A14` row indexed by `unk3`. It takes the animation from
 the same row using `unkB4` and initializes its first frame through
-`func_800229FC`. It sets bit 7 of `unk1C`, clears `unk8C`,
+`Anim_ReloadCountdown`. It sets bit 7 of `unk1C`, clears `unk8C`,
 `unkD`, and `unkF`, and advances the object state.
 
 `func_801164F4` uses that setup in state 0. Its active state calls
-`func_80022E44` before `func_801161C8`, and state 3 releases the
-object through `func_8001872C`. The dependent-object task,
+`Obj_DispatchIfVisible` before `func_801161C8`, and state 3 releases the
+object through `Actor_FreeType2`. The dependent-object task,
 `func_8011697C`, calls the initializer `func_8011659C`
 in state 0, leaves state 1 idle, and releases through
-`func_8001891C` in state 3. Both use state 2 to advance to state 3.
+`ObjPool10_Free` in state 3. Both use state 2 to advance to state 3.
 
 ## Dependent object initialization
 
@@ -67,8 +67,8 @@ in state 0, leaves state 1 idle, and releases through
 `0xFF` ends the list. The initializer skips a record whose halfword
 at `0x0E` equals 3 when `D_8009C442` is clear.
 
-A set bit `0x80` in the first halfword selects `func_80018474` and
-object type `0x1A`. The other records use `func_80018354` and type
+A set bit `0x80` in the first halfword selects `Actor_AllocType4` and
+object type `0x1A`. The other records use `Actor_AllocType2` and type
 `0x32`, copy the update selector at record offset `0x0E` to object
 offset `0xBA`, and store the owner pointer at `0x90`. Both object
 types get their position and facing from the record. A failed

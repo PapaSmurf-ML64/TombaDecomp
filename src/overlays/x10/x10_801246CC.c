@@ -7,9 +7,9 @@ extern u8 D_8009C4AB;
 
 #ifdef VERSION_JP
 extern void func_8001F158(s16);
-extern void func_80020C00(s32);
-extern void func_8001F1C0(void);
-extern void func_80017154(s32, void *);
+extern void Seq_PrepareStage(s32);
+extern void Movie_Thread(void);
+extern void Thread_Open(s32, void *);
 extern void func_8002065C(void);
 
 /* JP-only transition sequence handler for stage exit/fade and event 22. */
@@ -26,16 +26,16 @@ void func_jp_x10_80123744(Obj *obj, s32 arg) {
             D_800A539C = 5;
             D_800A539D = 98;
             D_8009BCA7 = 1;
-            D_8009BCA0.unk3D = 3;
+            g_GameState.unk3D = 3;
             obj->substate2++;
             break;
         case 1:
-            if (D_8009BCA0.unk3D == 1) {
+            if (g_GameState.unk3D == 1) {
                 *(u8 *)0x1F8001CC = 1;
                 *(u8 *)0x1F8001CD = arg;
                 *(s16 *)0x1F8001C6 = 2;
-                func_80020C00(0);
-                func_80017154(1, func_8001F1C0);
+                Seq_PrepareStage(0);
+                Thread_Open(1, Movie_Thread);
                 obj->substate = 10;
                 obj->substate2 = 0;
             }
@@ -45,12 +45,12 @@ void func_jp_x10_80123744(Obj *obj, s32 arg) {
     case 2:
         switch (obj->substate2) {
         case 0:
-            D_8009BCA0.unk3D = 4;
+            g_GameState.unk3D = 4;
             func_8002065C();
             obj->substate2++;
             /* fall through */
         case 1:
-            if (!D_8009BCA0.unk3D) {
+            if (!g_GameState.unk3D) {
                 D_800A544A = 0;
                 D_800A539C = 1;
                 D_800A539D = 0;
@@ -66,8 +66,8 @@ void func_jp_x10_80123744(Obj *obj, s32 arg) {
         D_8009C0FC = 10;
         D_8009C0FE = 0;
         D_8009C108 = 0;
-        D_1F8001D4->exitRequest = 7;
-        D_1F8001D4->step = 0;
+        sp_CurThread->exitRequest = 7;
+        sp_CurThread->step = 0;
         break;
     }
 }
@@ -95,7 +95,7 @@ void func_801246CC(Obj *obj) {
         obj->substate2++;
         break;
     case 1:
-        D_8009BCA0.unk6 = 1;
+        g_GameState.unk6 = 1;
         obj->substate2 = 10;
         break;
     case 10:
@@ -107,12 +107,12 @@ void func_801246CC(Obj *obj) {
         available = 0;
         if (trigger) {
             /* Read D_8009C15A through the progress table so GCC reloads it. */
-            available = D_8009C10C[0x4E] != 0xFF;
+            available = g_EventFlags[0x4E] != 0xFF;
         }
         if (available) {
             pos = *(SPos *)&obj->x;
             obj->parent = func_800307AC(4, 3, &pos);
-            func_80029944(0x9F, 1);
+            Inventory_Remove(0x9F, 1);
             D_8009BCA8 = 0;
             obj->substate2 = 90;
             X10_NEXT_STATE(obj) = 70;
@@ -153,7 +153,7 @@ void func_801246CC(Obj *obj) {
         obj->unk69 = 0;
         obj->timer = 200;
         obj->anim = D_8012E6D0[obj->subtype].anims[1];
-        func_80022A24(obj, 0);
+        Anim_Step(obj, 0);
         func_8001E31C(0x4E, 0);
         break;
     case 71:
@@ -170,14 +170,14 @@ void func_801246CC(Obj *obj) {
         break;
     case 90:
         obj->anim = D_8012E6D0[obj->subtype].anims[2];
-        func_80022A24(obj, 0);
+        Anim_Step(obj, 0);
         obj->substate2 = 91;
         break;
     case 91:
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             obj->anim = D_8012E6D0[obj->subtype].anims[0];
-            func_80022A24(obj, 0);
+            Anim_Step(obj, 0);
             obj->substate2 = X10_NEXT_STATE(obj);
         }
         break;
@@ -191,23 +191,23 @@ void func_801246CC(Obj *obj) {
         }
         break;
     case 100:
-        D_8009BCA0.unk3D = 4;
+        g_GameState.unk3D = 4;
         obj->substate2 = X10_NEXT_STATE(obj);
         break;
     case 101:
-        D_8009BCA0.unk3D = 3;
+        g_GameState.unk3D = 3;
         obj->substate2 = X10_NEXT_STATE(obj);
         break;
     case 103:
-        D_8009BCA0.unk3D = 3;
+        g_GameState.unk3D = 3;
         obj->substate2 = 104;
         break;
     case 102:
-        D_8009BCA0.unk3D = 4;
+        g_GameState.unk3D = 4;
         obj->substate2 = 104;
         break;
     case 104:
-        if (D_8009BCA0.unk3D != 3 && D_8009BCA0.unk3D != 4) {
+        if (g_GameState.unk3D != 3 && g_GameState.unk3D != 4) {
             obj->substate2 = X10_NEXT_STATE(obj);
         }
         break;
@@ -223,7 +223,7 @@ void func_801246CC(Obj *obj) {
     case 122:
         D_8009BCA7 = 0;
         D_8009BCAA = 0;
-        D_8009BCA0.unk6 = 0;
+        g_GameState.unk6 = 0;
         D_800A544A = 0;
         D_800A539C = 1;
         D_800A539D = 0;
@@ -278,9 +278,9 @@ void func_80124E00(Obj *obj) {
     obj->unk72 = D_8012E6D0[obj->subtype].box[3];
     obj->unk1E = D_8012E6D0[obj->subtype].unk1E;
     obj->model = D_1F8002C8[D_8012E6D0[obj->subtype].idx];
-    func_800229FC(obj);
+    Anim_ReloadCountdown(obj);
     obj->anim = D_8012E6D0[obj->subtype].anims[0];
-    func_80022A24(obj, 0);
+    Anim_Step(obj, 0);
     flags = obj->dispatchList;
     obj->unkA = 2;
     state = obj->state;
@@ -300,7 +300,7 @@ void func_80124F70(Obj *obj) {
         func_80124E00(obj);
         break;
     case 1:
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         if (obj->variant == 0x28) {
             switch (obj->substate) {
             case 0:
@@ -319,14 +319,14 @@ void func_80124F70(Obj *obj) {
             }
         }
         if (obj->anim && obj->active) {
-            func_80022A50(obj);
+            Anim_Tick(obj);
         }
         break;
     case 2:
         obj->state++;
         break;
     case 3:
-        func_8001872C(obj);
+        Actor_FreeType2(obj);
         break;
     }
 }
@@ -336,7 +336,7 @@ extern SAnimSet D_8012E6E4[];
 /* Select the animation and its starting frame for the object subtype. */
 void func_801250CC(Obj *obj, s16 anim, s16 frame) {
     obj->anim = D_8012E6E4[obj->subtype].anims[anim];
-    func_80022A24(obj, frame);
+    Anim_Step(obj, frame);
 }
 
 extern u8 D_8009C44F[];

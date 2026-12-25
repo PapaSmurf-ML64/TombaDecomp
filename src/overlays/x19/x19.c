@@ -14,10 +14,10 @@ void func_801151F8(Obj *obj) {
         break;
     case 1:
         D_8007C5D4[obj->subtype](obj);
-        if (D_800A53AA < 30 && D_800A53AE >= -59) {
-            func_80029BD8((u8 *)obj, 1, 0);
-        } else if (D_1F800172 == 90 && D_1F80016A < 17 && D_1F80016E >= -77) {
-            func_80029BD8((u8 *)obj, 1, 1);
+        if (g_PlayerX < 30 && g_PlayerY >= -59) {
+            Event_TryStart((u8 *)obj, 1, 0);
+        } else if (D_1F800172 == 90 && sp_CameraX < 17 && D_1F80016E >= -77) {
+            Event_TryStart((u8 *)obj, 1, 1);
         }
         break;
     case 2:

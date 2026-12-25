@@ -10,7 +10,7 @@ typedef struct {
 void func_801162C4(u8 *obj) {
     X03Profile *profile = (X03Profile *)obj;
     s16 x = profile->position->h.i;
-    u16 area = D_8009BCCA;
+    u16 area = g_Area;
 
     if (area == 0 || area == 4) {
         if (x < 250) {
@@ -83,30 +83,30 @@ void func_801167E4(Obj *obj) {
         if (D_8009BCA2) {
             obj->substate++;
         }
-        func_8002A798((u8 *)obj);
+        Camera_TrackPlayerX((u8 *)obj);
         func_8002A31C((u8 *)obj);
-        func_8002BB9C((u8 *)obj);
+        Player_MovementDispatch((u8 *)obj);
         break;
     case 2:
         D_8007C59C[obj->subtype](obj);
         /* Retain a separate transition pointer for each area. */
-        switch (D_8009BCCA) {
+        switch (g_Area) {
         case 0:
         case 4: {
             u16 *transition = &D_8009BCEA;
 
             switch (*transition) {
             case 0:
-                if (D_1F80016A < 20 && D_1F80016E >= -89) {
+                if (sp_CameraX < 20 && D_1F80016E >= -89) {
                     if (D_8009C258) {
-                        func_80029BD8((u8 *)obj, 1, 0);
+                        Event_TryStart((u8 *)obj, 1, 0);
                     }
-                } else if (D_1F80016A < 167 && D_1F800172 < -90) {
-                    func_80029BD8((u8 *)obj, 1, 1);
-                } else if (D_1F80016A >= 3009 && D_1F80016E >= -1161) {
-                    func_80029BD8((u8 *)obj, 1, 2);
+                } else if (sp_CameraX < 167 && D_1F800172 < -90) {
+                    Event_TryStart((u8 *)obj, 1, 1);
+                } else if (sp_CameraX >= 3009 && D_1F80016E >= -1161) {
+                    Event_TryStart((u8 *)obj, 1, 2);
                 }
-                if (D_8009C130 == 0xFF && (u32)((u16)D_1F80016A - 1912) < 24 &&
+                if (D_8009C130 == 0xFF && (u32)((u16)sp_CameraX - 1912) < 24 &&
                     (u16)(D_1F80016E + 1386) < 16) {
                     D_800A5438 = 1;
                     D_800A5440 = 10;
@@ -134,19 +134,19 @@ void func_801167E4(Obj *obj) {
 
             if (!*transition) {
                 if (D_800A543A) {
-                    if ((u32)((u16)D_1F80016A - 3244) < 96) {
+                    if ((u32)((u16)sp_CameraX - 3244) < 96) {
                         func_80029C80(3292);
-                    } else if ((u32)((u16)D_1F80016A - 4829) < 96) {
+                    } else if ((u32)((u16)sp_CameraX - 4829) < 96) {
                         func_80029C80(4877);
-                    } else if ((u32)((u16)D_1F80016A - 5467) < 96) {
+                    } else if ((u32)((u16)sp_CameraX - 5467) < 96) {
                         func_80029C80(5515);
                     }
                 }
-                if (D_800A543A == 2 && (u32)((u16)D_1F80016A - 4218) < 64 &&
+                if (D_800A543A == 2 && (u32)((u16)sp_CameraX - 4218) < 64 &&
                     (u16)(D_1F80016E + 1934) < 32) {
                     func_80029C80(4250);
                 }
-                if (D_8009C12D == 0xFF && (u32)((u16)D_1F80016A - 3186) < 20 &&
+                if (D_8009C12D == 0xFF && (u32)((u16)sp_CameraX - 3186) < 20 &&
                     (u16)(D_1F80016E + 1598) < 16) {
                     D_800A5438 = 1;
                     D_800A5440 = 12;
@@ -154,16 +154,16 @@ void func_801167E4(Obj *obj) {
                         func_80029C80(3196);
                     }
                 }
-                if ((u32)((u16)D_1F80016A - 4257) < 16 && (u16)(D_1F80016E + 1460) < 16) {
+                if ((u32)((u16)sp_CameraX - 4257) < 16 && (u16)(D_1F80016E + 1460) < 16) {
                     D_800A5438 = 1;
                     if (D_1F800172 > 0) {
                         func_80029C80(4265);
                         if (D_1F800172 > 80) {
                             obj->substate = 6;
-                            D_800A5398.active = 5;
-                            D_800A5398.state = 5;
-                            D_800A5398.inView = 0;
-                            D_800A5398.substate = 64;
+                            g_Player.active = 5;
+                            g_Player.state = 5;
+                            g_Player.inView = 0;
+                            g_Player.substate = 64;
                             D_8009BCA7 = 1;
                             break;
                         }
@@ -172,27 +172,27 @@ void func_801167E4(Obj *obj) {
                 event = &D_8009C12F;
                 if (*event == 2) {
                     *event = 3;
-                    func_800205C4();
-                    func_80020C00(1);
+                    Sound_KeyOffAll();
+                    Seq_PrepareStage(1);
                     obj->substate = 4;
-                    D_8009BCA0.unk3D = 3;
+                    g_GameState.unk3D = 3;
                     D_8009BCA7 = 1;
                     break;
                 }
-                if (!D_1F800172 && D_1F80016A < 2965 && D_1F80016E >= -1157) {
-                    func_80029BD8((u8 *)obj, 1, 0);
+                if (!D_1F800172 && sp_CameraX < 2965 && D_1F80016E >= -1157) {
+                    Event_TryStart((u8 *)obj, 1, 0);
                 } else if (D_1F80016E < -2438) {
-                    if ((u32)((u16)D_1F80016A - 5430) < 53 && D_1F800172 > 0) {
+                    if ((u32)((u16)sp_CameraX - 5430) < 53 && D_1F800172 > 0) {
                         func_80029C80(5456);
                         if (D_1F800172 > 45) {
-                            func_80029BD8((u8 *)obj, 1, 1);
+                            Event_TryStart((u8 *)obj, 1, 1);
                         }
                     }
-                } else if (D_1F80016E >= -2359 && (u32)((u16)D_1F80016A - 5438) < 29 &&
+                } else if (D_1F80016E >= -2359 && (u32)((u16)sp_CameraX - 5438) < 29 &&
                            D_1F800172 >= -89) {
                     func_80029C80(5453);
                     if (D_1F800172 >= -44) {
-                        func_80029BD8((u8 *)obj, 1, 2);
+                        Event_TryStart((u8 *)obj, 1, 2);
                     }
                 }
             } else {
@@ -204,14 +204,14 @@ void func_801167E4(Obj *obj) {
             u16 *transition = &D_8009BCEA;
 
             if (!*transition) {
-                if (D_1F80016A < 34) {
+                if (sp_CameraX < 34) {
                     if ((u16)(D_1F80016E + 365) < 32) {
-                        func_80029BD8((u8 *)obj, 1, 0);
+                        Event_TryStart((u8 *)obj, 1, 0);
                     }
-                } else if (D_1F80016A >= 2816 && D_1F80016E >= -1221) {
-                    func_80029BD8((u8 *)obj, 1, 1);
-                } else if (D_1F80016E < -1840 && (u32)((u16)D_1F80016A - 1459) < 192) {
-                    func_80029BD8((u8 *)obj, 1, 2);
+                } else if (sp_CameraX >= 2816 && D_1F80016E >= -1221) {
+                    Event_TryStart((u8 *)obj, 1, 1);
+                } else if (D_1F80016E < -1840 && (u32)((u16)sp_CameraX - 1459) < 192) {
+                    Event_TryStart((u8 *)obj, 1, 2);
                 }
             } else {
                 *transition = 0;
@@ -223,8 +223,8 @@ void func_801167E4(Obj *obj) {
 
             switch (*transition) {
             case 0:
-                if (D_1F80016A < 32 && (u16)(D_1F80016E + 616) < 32) {
-                    func_80029BD8((u8 *)obj, 1, 0);
+                if (sp_CameraX < 32 && (u16)(D_1F80016E + 616) < 32) {
+                    Event_TryStart((u8 *)obj, 1, 0);
                 }
                 break;
             case 1:
@@ -239,13 +239,13 @@ void func_801167E4(Obj *obj) {
         D_8007C59C[obj->subtype](obj);
         break;
     case 4:
-        if (D_8009BCA0.unk3D == 1) {
+        if (g_GameState.unk3D == 1) {
             obj->substate++;
             D_1F8001CC = 1;
             D_1F8001CD = 6;
             D_1F8001C6 = 2;
-            func_80020FAC();
-            func_80017154(1, D_8001F1C0);
+            Sound_StopAll();
+            Thread_Open(1, Movie_Thread);
         }
         break;
     case 5:
@@ -257,35 +257,35 @@ void func_801167E4(Obj *obj) {
         }
         break;
     case 6: {
-        s16 *y = &D_800A53AE;
+        s16 *y = &g_PlayerY;
 
         *y -= 2;
-        D_800A53B2 -= 2;
-        if (D_800A53B2 < 0) {
-            D_800A53B2 = 0;
+        g_PlayerZ -= 2;
+        if (g_PlayerZ < 0) {
+            g_PlayerZ = 0;
         }
         if (*y < -1934) {
             *y = -2030;
-            D_800A5398.inView = 1;
+            g_Player.inView = 1;
 #ifndef VERSION_JP
-            D_800A5398.active = 2;
+            g_Player.active = 2;
 #endif
-            D_800A5398.state = 1;
-            D_800A5398.substate = 0;
-            D_800A5398.substate2 = 0;
+            g_Player.state = 1;
+            g_Player.substate = 0;
+            g_Player.substate2 = 0;
             obj->substate++;
         }
-        func_8002C7D8((u8 *)obj);
+        Camera_UpdateAndClamp((u8 *)obj);
         break;
     }
     case 7:
-        if (D_800A53AE >= -1927) {
-            D_800A5398.active = 1;
-            D_800A53B2 = 0;
+        if (g_PlayerY >= -1927) {
+            g_Player.active = 1;
+            g_PlayerZ = 0;
             D_8009BCA7 = 0;
             obj->substate = 2;
         }
-        func_8002C7D8((u8 *)obj);
+        Camera_UpdateAndClamp((u8 *)obj);
         break;
     }
 }
@@ -317,7 +317,7 @@ void func_80117134(X03PartList *list, X03PartFile *file) {
     s16 start, end, i;
     TileRect rect;
 
-    switch (D_8009BCCA) {
+    switch (g_Area) {
     case 0:
     case 4:
         if (!D_800A38DC) {
@@ -491,7 +491,7 @@ void func_801178B8(ScoreDisplay *o) {
         }
         break;
     case 1:
-        if (!func_80022E44(o)) {
+        if (!Obj_DispatchIfVisible(o)) {
             o->obj.state++;
         }
         for (i = 0; i < 6; i++) {
@@ -565,7 +565,7 @@ void func_801178B8(ScoreDisplay *o) {
         o->obj.state++;
         break;
     case 3:
-        func_80018780(o);
+        Actor_FreeType3(o);
         break;
     }
 }
@@ -577,7 +577,7 @@ void func_80117C4C(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     s32 i, count;
     s16 pos, top;
 
-    func_80029548(value);
+    Score_Update(value);
     for (i = 7; i >= 0; i--) {
         if (D_800A3348[i].unk0 == -1) {
             break;
@@ -586,7 +586,7 @@ void func_80117C4C(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     if (i < 0) {
         return;
     }
-    o = func_800183E4();
+    o = Actor_AllocType3();
     if (!o) {
         return;
     }
@@ -671,7 +671,7 @@ void func_80118044(Obj *obj) {
         s32 subtype;
 
 #ifdef VERSION_JP
-        if (D_8009BCCA >= 4) {
+        if (g_Area >= 4) {
 #else
         if (D_8009C62B & 2) {
 #endif
@@ -684,18 +684,18 @@ void func_80118044(Obj *obj) {
         ((volatile Obj *)obj)->state = state + 1;
         obj->model = D_1F8002D4[0];
         obj->anim = D_80138254[subtype];
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         break;
     }
     case 1:
-        if (func_80022E44(obj) != 0) {
-            func_80022A50(obj);
+        if (Obj_DispatchIfVisible(obj) != 0) {
+            Anim_Tick(obj);
         }
         break;
     case 2:
         break;
     case 3:
-        func_80018780(obj);
+        Actor_FreeType3(obj);
         break;
     }
 }

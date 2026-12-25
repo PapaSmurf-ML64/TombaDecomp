@@ -27,19 +27,19 @@ void func_80116A00(Obj *obj) {
             obj->model = base;
             obj->anim = anim;
         }
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         D_8009BCA6 = 1;
-        D_8009BCA0.unk20 = 1;
-        obj->unk30 = func_8001FFE8(253);
+        g_GameState.unk20 = 1;
+        obj->unk30 = Sound_PlayGetChannel(253);
         break;
     case 1:
-        func_80022C08(obj, 160);
+        Obj_DispatchIfVisibleMargin(obj, 160);
         switch (obj->substate) {
         case 0:
-            if (D_8009BCA2 && D_1F80016A >= 375) {
-                D_8009BCA0.unk20 = 0;
+            if (D_8009BCA2 && sp_CameraX >= 375) {
+                g_GameState.unk20 = 0;
                 func_8002059C(obj->unk30);
-                func_8001FFE8(254);
+                Sound_PlayGetChannel(254);
                 obj->timer = 30;
                 obj->substate++;
                 if (D_8009C336 == 1) {
@@ -58,11 +58,11 @@ void func_80116A00(Obj *obj) {
             obj->parent = func_800307AC(2, 0, &obj->x);
             D_8009C336 = 1;
             obj->anim = D_8012235C[0];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
             break;
         case 3:
         case 8:
-            func_80022A50(obj);
+            Anim_Tick(obj);
             if (obj->parent->state == 2) {
                 obj->parent->state = 3;
                 obj->substate++;
@@ -81,23 +81,23 @@ void func_80116A00(Obj *obj) {
             obj->substate++;
             obj->parent = func_800307AC(2, 1, &obj->x);
             obj->anim = D_8012235C[0];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
             break;
         case 9:
             obj->substate++;
             obj->anim = D_80122358[0];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
             break;
         case 10:
             func_80117654(obj->variant, 160, 80);
-            func_8001FFE8(obj->variant == 0 ? 256 : 255);
+            Sound_PlayGetChannel(obj->variant == 0 ? 256 : 255);
             obj->timer = 60;
             obj->substate++;
             break;
         case 11:
             if (--obj->timer == 0) {
                 if (obj->variant == 0) {
-                    func_8001FFE8(252);
+                    Sound_PlayGetChannel(252);
                     obj->substate++;
                 } else {
                     obj->variant--;
@@ -106,14 +106,14 @@ void func_80116A00(Obj *obj) {
             }
             break;
         case 12:
-            D_8009BCA0.unk20 = 4;
+            g_GameState.unk20 = 4;
             obj->timer = 20;
             obj->substate++;
             break;
         case 13:
             if (--obj->timer == -1) {
                 obj->substate++;
-                obj->unk30 = func_8001FFE8(253);
+                obj->unk30 = Sound_PlayGetChannel(253);
             }
             break;
         case 14:
@@ -123,7 +123,7 @@ void func_80116A00(Obj *obj) {
         }
         break;
     case 2:
-        func_80022C08(obj, 160);
+        Obj_DispatchIfVisibleMargin(obj, 160);
         switch (obj->substate) {
         case 0:
             if (task->unk2C > 192) {
@@ -131,15 +131,15 @@ void func_80116A00(Obj *obj) {
                 obj->state = 3;
             } else if (D_8009BCAA == 1) {
                 func_8002059C(obj->unk30);
-                func_8001FFE8(254);
+                Sound_PlayGetChannel(254);
                 obj->substate++;
             }
             break;
         case 1:
-            func_80020C00(1);
-            func_8001FFE8(257);
-            func_80031124(37, 2);
-            if (--D_8009BCA0.unk38 == 0) {
+            Seq_PrepareStage(1);
+            Sound_PlayGetChannel(257);
+            Text_AllocObject(37, 2);
+            if (--g_GameState.unk38 == 0) {
                 obj->substate = 8;
                 obj->timer = 60;
             } else {
@@ -161,50 +161,50 @@ void func_80116A00(Obj *obj) {
             break;
         case 4:
 #ifdef VERSION_JP
-            if (D_1F8001FC & 0x20) {
+            if (sp_PadPressed & 0x20) {
                 obj->substate = 6;
-                func_80020058(10, 10);
-            } else if (D_1F8001FC & 0x40) {
+                Sound_Play(10, 10);
+            } else if (sp_PadPressed & 0x40) {
 #else
-            if (D_1F8001FC & 0x4000) {
+            if (sp_PadPressed & 0x4000) {
                 obj->substate = 6;
-                func_80020058(10, 10);
-            } else if (D_1F8001FC & 0x2000) {
+                Sound_Play(10, 10);
+            } else if (sp_PadPressed & 0x2000) {
 #endif
-                func_80020058(27, 28);
+                Sound_Play(27, 28);
                 obj->substate++;
                 D_8009C0FE = 4;
                 D_8009C108 = 1;
                 D_8009C0FC = 0;
                 D_8009BCA4 = 0;
-                D_8009BCA0.unk3D = 3;
+                g_GameState.unk3D = 3;
             }
             break;
         case 5:
-            if (D_8009BCA0.unk3D == 1) {
-                D_1F8001D4->exitRequest = 7;
-                D_1F8001D4->step = 0;
+            if (g_GameState.unk3D == 1) {
+                sp_CurThread->exitRequest = 7;
+                sp_CurThread->step = 0;
             }
             break;
         case 6:
-            func_80020C00(1);
+            Seq_PrepareStage(1);
             D_8009BCA4 = 0;
-            D_8009BCA0.unk3D = 3;
+            g_GameState.unk3D = 3;
             obj->substate++;
             break;
         case 7:
-            if (D_8009BCA0.unk3D == 1) {
+            if (g_GameState.unk3D == 1) {
                 /* Keep these writes ahead of the stage and area loads. */
                 do {
-                    D_1F8001D4->exitRequest = 0;
+                    sp_CurThread->exitRequest = 0;
 #ifdef VERSION_JP
-                    D_1F8001D4->step = 3;
+                    sp_CurThread->step = 3;
 #else
-                    D_1F8001D4->step = 5;
+                    sp_CurThread->step = 5;
 #endif
                 } while (0);
-                D_8009C610 = D_8009BCC8;
-                D_8009C612 = D_8009BCCA;
+                D_8009C610 = g_Stage;
+                D_8009C612 = g_Area;
                 D_8009BCEA = 0;
                 D_8009C108 = 0;
                 D_8009C614 = 0;
@@ -219,20 +219,20 @@ void func_80116A00(Obj *obj) {
             break;
         case 8:
             if (--obj->timer == -1) {
-                func_80020DDC(3);
+                Seq_PlaySecondary(3);
                 obj->timer = 90;
                 obj->substate++;
             }
             break;
         case 9:
             if (--obj->timer == -1) {
-                D_8009BCA0.unk0 = 2;
+                g_GameState.unk0 = 2;
             }
             break;
         }
         break;
     case 3:
-        func_80018780(obj);
+        Actor_FreeType3(obj);
         break;
     }
 }
@@ -263,12 +263,12 @@ void func_8011712C(Obj *obj) {
             break;
         case 5:
             obj->anim = D_8012219C[obj->variant];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
             obj->timer = 120;
             break;
         case 6:
             obj->anim = D_801221AC[obj->variant];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
             /* Fall through. */
         case 4:
             obj->timer = 120;
@@ -285,7 +285,7 @@ void func_8011712C(Obj *obj) {
                 obj->state++;
             }
             obj->anim = D_8012216C[obj->variant];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
             break;
         case 4:
             frames = D_8009C34A;
@@ -326,7 +326,7 @@ void func_8011712C(Obj *obj) {
             if (--obj->timer == 0) {
                 obj->state++;
             }
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
             break;
         case 5:
         case 6:
@@ -335,15 +335,15 @@ void func_8011712C(Obj *obj) {
             }
             break;
         }
-        func_80022A50(obj);
+        Anim_Tick(obj);
         obj->inView = 1;
-        func_80018C40(obj);
+        ObjList3_Push(obj);
         break;
     case 2:
         obj->state++;
         break;
     case 3:
-        func_80018780(obj);
+        Actor_FreeType3(obj);
         break;
     }
 }
@@ -359,7 +359,7 @@ void func_80117654(s16 index, s16 x, s16 y) {
     X06Spawn *entry = D_8011E710[index];
 
     for (; entry->variant != -1; entry++) {
-        Obj *obj = func_800183E4();
+        Obj *obj = Actor_AllocType3();
 
         if (obj != NULL) {
             obj->active = 1;
@@ -474,13 +474,13 @@ void func_801179BC(Obj *obj) {
         obj->animIndex = 0;
         break;
     case 1:
-        obj->animIndex = func_80022570() & 3;
+        obj->animIndex = Rand() & 3;
         if (motion[1] == 0) {
             obj->animIndex = 2;
         }
         break;
     case 2:
-        obj->animIndex = (func_80022570() & 3) + 2;
+        obj->animIndex = (Rand() & 3) + 2;
         if (motion[1] != 0) {
             break;
         }
@@ -523,7 +523,7 @@ void func_80117B60(Obj *obj) {
     X06Point *point;
 
     if (D_8009BCA6) {
-        switch (D_8009BCA0.unk20) {
+        switch (g_GameState.unk20) {
         case 0:
             path->speed = 0;
             break;
@@ -538,12 +538,12 @@ void func_80117B60(Obj *obj) {
             path->speed = 0;
             path->unk16 = 1;
             D_8009BCA6 = 0;
-            func_8001FFE8(252);
+            Sound_PlayGetChannel(252);
             break;
         case 5:
             path->speed = 512;
             D_8009BCA6 = 0;
-            func_8001FFE8(252);
+            Sound_PlayGetChannel(252);
             break;
         }
         return;
@@ -569,12 +569,12 @@ void func_80117B60(Obj *obj) {
 
     switch (mode) {
     case 0:
-        if (D_8009C9D8[0] & X06_PAD_RIGHT) {
+        if (g_PadHeld[0] & X06_PAD_RIGHT) {
             path->speed += 8;
             if (path->speed > 1280) {
                 path->speed = 1280;
             }
-        } else if (D_8009C9D8[0] & X06_PAD_LEFT) {
+        } else if (g_PadHeld[0] & X06_PAD_LEFT) {
             path->speed -= 12;
         } else {
             path->speed -= 8;
@@ -583,16 +583,16 @@ void func_80117B60(Obj *obj) {
     case 1:
 #ifndef VERSION_JP
         if (path->speed != 0) {
-            func_80028A74(0, 0, 96, 5);
+            Pad_StartVibration(0, 0, 96, 5);
         }
 #endif
-        if (D_8009C9D8[0] & X06_PAD_RIGHT) {
+        if (g_PadHeld[0] & X06_PAD_RIGHT) {
             if (path->speed < 512) {
                 path->speed += 6;
             } else {
                 path->speed -= 16;
             }
-        } else if (D_8009C9D8[0] & X06_PAD_LEFT) {
+        } else if (g_PadHeld[0] & X06_PAD_LEFT) {
             if (path->speed < 512) {
                 path->speed -= 24;
             } else {
@@ -605,16 +605,16 @@ void func_80117B60(Obj *obj) {
     case 2:
 #ifndef VERSION_JP
         if (path->speed != 0) {
-            func_80028A74(0, 0, 72, 5);
+            Pad_StartVibration(0, 0, 72, 5);
         }
 #endif
-        if (D_8009C9D8[0] & X06_PAD_RIGHT) {
+        if (g_PadHeld[0] & X06_PAD_RIGHT) {
             if (path->speed < 512) {
                 path->speed += 4;
             } else {
                 path->speed -= 20;
             }
-        } else if (D_8009C9D8[0] & X06_PAD_LEFT) {
+        } else if (g_PadHeld[0] & X06_PAD_LEFT) {
             if (path->speed < 512) {
                 path->speed -= 24;
             } else {
@@ -627,16 +627,16 @@ void func_80117B60(Obj *obj) {
     case 3:
 #ifndef VERSION_JP
         if (path->speed != 0) {
-            func_80028A74(0, 0, 112, 5);
+            Pad_StartVibration(0, 0, 112, 5);
         }
 #endif
-        if (D_8009C9D8[0] & X06_PAD_RIGHT) {
+        if (g_PadHeld[0] & X06_PAD_RIGHT) {
             if (path->speed < 256) {
                 path->speed += 4;
             } else {
                 path->speed -= 24;
             }
-        } else if (D_8009C9D8[0] & X06_PAD_LEFT) {
+        } else if (g_PadHeld[0] & X06_PAD_LEFT) {
             if (path->speed < 256) {
                 path->speed -= 28;
             } else {
@@ -651,9 +651,9 @@ void func_80117B60(Obj *obj) {
         path->speed = 0;
     }
     if (obj->unk9C) {
-        if (D_8009C9D8[0] & X06_PAD_RIGHT) {
+        if (g_PadHeld[0] & X06_PAD_RIGHT) {
             obj->rot += path->speed >> 8;
-        } else if (D_8009C9D8[0] & X06_PAD_LEFT) {
+        } else if (g_PadHeld[0] & X06_PAD_LEFT) {
             obj->rot -= path->speed >> 6;
         } else if (obj->unk9C == 1) {
             obj->rot -= path->speed >> 6;
@@ -680,7 +680,7 @@ void func_80117FBC(Obj *obj) {
         switch (path->unk14) {
         case 0:
             if (obj->unk2C < 64) {
-                if (obj->unk2C >= 62 && (D_8009C9D8[0] & X06_PAD_UP)) {
+                if (obj->unk2C >= 62 && (g_PadHeld[0] & X06_PAD_UP)) {
                     *(X06Point **)obj->padA8 = D_8011F1E4;
                     obj->unk2C -= 62;
                     path->unk14 = 2;
@@ -744,7 +744,7 @@ void func_80117FBC(Obj *obj) {
             obj->unk9C = 2;
             obj->substate2++;
             linked->anim = D_80121D78[0];
-            func_800229FC(linked);
+            Anim_ReloadCountdown(linked);
         }
         {
             s16 height;
@@ -779,13 +779,13 @@ void func_80117FBC(Obj *obj) {
                 obj->animIndex = 0;
                 break;
             case 1:
-                obj->animIndex = func_80022570() & 3;
+                obj->animIndex = Rand() & 3;
                 if (path->speed == 0) {
                     obj->animIndex = 2;
                 }
                 break;
             case 2:
-                obj->animIndex = (func_80022570() & 3) + 2;
+                obj->animIndex = (Rand() & 3) + 2;
                 if (path->speed != 0) {
                     break;
                 }
@@ -812,10 +812,10 @@ void func_80117FBC(Obj *obj) {
         }
         if (onPath) {
 #ifndef VERSION_JP
-            func_80028A74(0, 0, 128, 5);
+            Pad_StartVibration(0, 0, 128, 5);
 #endif
             linked->anim = D_80121D50[0];
-            func_800229FC(linked);
+            Anim_ReloadCountdown(linked);
             obj->substate = 1;
             obj->substate2 = 0;
             obj->unk9C = 0;
@@ -838,7 +838,7 @@ void func_80118470(Obj *obj) {
         switch (path->unk14) {
         case 0:
             if (obj->unk2C < 64) {
-                if (obj->unk2C >= 62 && (D_8009C9D8[0] & X06_PAD_UP)) {
+                if (obj->unk2C >= 62 && (g_PadHeld[0] & X06_PAD_UP)) {
                     *(X06Point **)obj->padA8 = D_8011F1E4;
                     obj->unk2C -= 62;
                     path->unk14 = 2;
@@ -888,7 +888,7 @@ void func_80118470(Obj *obj) {
     switch (obj->substate2) {
     case 0:
 #ifndef VERSION_JP
-        func_80028A74(0, 1, 80, 60);
+        Pad_StartVibration(0, 1, 80, 60);
 #endif
         obj->velY = -512;
         path->speed -= path->speed >> 2;
@@ -899,7 +899,7 @@ void func_80118470(Obj *obj) {
         }
         obj->substate2++;
         linked->anim = D_80121D7C[0];
-        func_800229FC(linked);
+        Anim_ReloadCountdown(linked);
         break;
     case 1:
         obj->velX2 -= 16;
@@ -945,13 +945,13 @@ void func_80118470(Obj *obj) {
                 obj->animIndex = 0;
                 break;
             case 1:
-                obj->animIndex = func_80022570() & 3;
+                obj->animIndex = Rand() & 3;
                 if (path->speed == 0) {
                     obj->animIndex = 2;
                 }
                 break;
             case 2:
-                obj->animIndex = (func_80022570() & 3) + 2;
+                obj->animIndex = (Rand() & 3) + 2;
                 if (path->speed != 0) {
                     break;
                 }
@@ -978,11 +978,11 @@ void func_80118470(Obj *obj) {
         }
         if (onPath) {
 #ifndef VERSION_JP
-            func_80028A74(0, 0, 160, 5);
+            Pad_StartVibration(0, 0, 160, 5);
 #endif
             obj->substate2++;
             linked->anim = D_80121D80[0];
-            func_800229FC(linked);
+            Anim_ReloadCountdown(linked);
             obj->timer = 12;
             obj->unk9C = 0;
         }
@@ -993,7 +993,7 @@ void func_80118470(Obj *obj) {
         }
         if (--obj->timer == -1) {
             linked->anim = D_80121D50[0];
-            func_800229FC(linked);
+            Anim_ReloadCountdown(linked);
             obj->substate = 1;
             obj->substate2 = 0;
         }
@@ -1085,11 +1085,11 @@ void func_80118C40(Obj *obj) {
              * Single passes keep the y and z reads with their stores. */
             register u16 z asm("v0") = D_8011E73C[obj->unk2C].z;
             *(volatile s16 *)&obj->z.h.i = z;
-            D_1F80016A = obj->x.h.i;
+            sp_CameraX = obj->x.h.i;
             do { D_1F80016E = obj->y.h.i; } while (0);
             do { D_1F800172 = obj->z.h.i; } while (0);
         }
-        D_8009BCA0.unk2C = 0;
+        g_GameState.unk2C = 0;
         func_80117740(obj);
         path->total += path->length;
         path->active = 128;
@@ -1098,9 +1098,9 @@ void func_80118C40(Obj *obj) {
         path->unk18 = 0;
         path->unk16 = 0;
         D_8009C34A = 0;
-        D_8009BCA0.unk2 = 1;
+        g_GameState.unk2 = 1;
         linked->anim = D_80121D50[0];
-        func_800229FC(linked);
+        Anim_ReloadCountdown(linked);
         obj->unk7A = 0;
         break;
     case 1:
@@ -1111,7 +1111,7 @@ void func_80118C40(Obj *obj) {
             switch (path->unk14) {
             case 0:
                 if (obj->unk2C < 64) {
-                    if (obj->unk2C >= 62 && (D_8009C9D8[0] & X06_PAD_UP)) {
+                    if (obj->unk2C >= 62 && (g_PadHeld[0] & X06_PAD_UP)) {
                         *(X06Point **)obj->padA8 = D_8011F1E4;
                         obj->unk2C -= 62;
                         path->unk14 = 2;
@@ -1160,9 +1160,9 @@ void func_80118C40(Obj *obj) {
         }
         func_801179BC(obj);
         if (obj->unk69) {
-            if (!D_8009BCA6 && !path->unk18 && (D_1F8001FC & D_1F8003C6)) {
+            if (!D_8009BCA6 && !path->unk18 && (sp_PadPressed & D_1F8003C6)) {
                 linked->anim = D_80121D74;
-                func_800229FC(linked);
+                Anim_ReloadCountdown(linked);
                 {
                     u8 state = obj->substate;
                     /* Keep the base jump in a0 across the speed adjustment. */
@@ -1183,7 +1183,7 @@ void func_80118C40(Obj *obj) {
                 obj->substate = 3;
                 obj->unk9C = 2;
                 linked->anim = D_80121D88;
-                func_800229FC(linked);
+                Anim_ReloadCountdown(linked);
             }
         }
         break;
@@ -1195,7 +1195,7 @@ void func_80118C40(Obj *obj) {
             switch (path->unk14) {
             case 0:
                 if (obj->unk2C < 64) {
-                    if (obj->unk2C >= 62 && (D_8009C9D8[0] & X06_PAD_UP)) {
+                    if (obj->unk2C >= 62 && (g_PadHeld[0] & X06_PAD_UP)) {
                         *(X06Point **)obj->padA8 = D_8011F1E4;
                         obj->unk2C -= 62;
                         path->unk14 = 2;
@@ -1270,7 +1270,7 @@ void func_80118C40(Obj *obj) {
             switch (path->unk14) {
             case 0:
                 if (obj->unk2C < 64) {
-                    if (obj->unk2C >= 62 && (D_8009C9D8[0] & X06_PAD_UP)) {
+                    if (obj->unk2C >= 62 && (g_PadHeld[0] & X06_PAD_UP)) {
                         *(X06Point **)obj->padA8 = D_8011F1E4;
                         obj->unk2C -= 62;
                         path->unk14 = 2;
@@ -1339,13 +1339,13 @@ void func_80118C40(Obj *obj) {
                 obj->animIndex = 0;
                 break;
             case 1:
-                obj->animIndex = func_80022570() & 3;
+                obj->animIndex = Rand() & 3;
                 if (path->speed == 0) {
                     obj->animIndex = 2;
                 }
                 break;
             case 2:
-                obj->animIndex = (func_80022570() & 3) + 2;
+                obj->animIndex = (Rand() & 3) + 2;
                 if (path->speed != 0) {
                     break;
                 }
@@ -1372,10 +1372,10 @@ void func_80118C40(Obj *obj) {
         }
         if (onPath) {
 #ifndef VERSION_JP
-            func_80028A74(0, 0, 224, 5);
+            Pad_StartVibration(0, 0, 224, 5);
 #endif
             linked->anim = D_80121D50[0];
-            func_800229FC(linked);
+            Anim_ReloadCountdown(linked);
             obj->unk9C = 0;
             func_80118A4C(obj);
         }
@@ -1418,10 +1418,10 @@ void func_80118C40(Obj *obj) {
     if (D_1F8000EE < D_800A38E6) {
         /* Reuse v0 for x and z so the z read follows the x store. */
         register s32 value asm("v0") = obj->x.w;
-        *(s32 *)&D_1F8000C0.h[6] = value;
+        *(s32 *)&sp_ViewCam.h[6] = value;
         D_1F800190 = obj->y.w;
         value = obj->z.w;
-        *(s32 *)&D_1F8000C0.h[10] = value;
+        *(s32 *)&sp_ViewCam.h[10] = value;
     }
     /* Turn toward the path slope and heading in steps of 40 or 24. */
     if (obj->unk69) {
@@ -1551,7 +1551,7 @@ void func_80119A8C(Obj *obj) {
     }
     if (!D_8009BCAA) {
         obj->velY2 = (obj->velY2 + 32) & 255;
-        obj->velY = D_8007D988[obj->velY2];
+        obj->velY = g_SinTable[obj->velY2];
         obj->unk34 = obj->animSelect + (obj->velY << 4);
     }
 }
@@ -1596,8 +1596,8 @@ void func_80119BCC(Obj *obj) {
                 angles.z = obj->rot;
                 RotMatrix(&angles, matrix);
             }
-            if (!D_8009BCCA) {
-                Obj *camera = func_800183E4();
+            if (!g_Area) {
+                Obj *camera = Actor_AllocType3();
                 if (camera) {
                     camera->active = 1;
                     camera->type = 59;
@@ -1697,10 +1697,10 @@ void func_80119BCC(Obj *obj) {
         }
         break;
     case 1:
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         switch (obj->variant) {
         case 0:
-            if (!D_8009BCCA) {
+            if (!g_Area) {
                 func_80118C40(obj);
             } else {
                 u8 sub = obj->substate;
@@ -1736,7 +1736,7 @@ void func_80119BCC(Obj *obj) {
             }
             break;
         case 1:
-            if (!D_8009BCCA) {
+            if (!g_Area) {
                 func_80119A8C(obj);
             } else {
                 Obj *root = obj->parent;
@@ -1747,7 +1747,7 @@ void func_80119BCC(Obj *obj) {
                     *(s16 *)&obj->unkAC = 1;
                     obj->substate++;
 #else
-                    if (D_8009BCA0.area == 1 && D_8009BCEA) {
+                    if (g_GameState.area == 1 && D_8009BCEA) {
                         *(s16 *)&obj->unkAC = 3;
                         func_8011A2D4(obj);
                         obj->substate = 3;
@@ -1851,7 +1851,7 @@ void func_80119BCC(Obj *obj) {
         }
         break;
     case 2:
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         if (!obj->variant) {
             u8 sub = obj->substate;
             child = D_8009BCB8;
@@ -1859,7 +1859,7 @@ void func_80119BCC(Obj *obj) {
             case 0:
                 obj->substate = sub + 1;
                 child->anim = D_80121D4C[0];
-                func_800229FC(child);
+                Anim_ReloadCountdown(child);
                 func_80117654(6, 100, 100);
                 break;
             case 1:
@@ -1871,7 +1871,7 @@ void func_80119BCC(Obj *obj) {
         }
         break;
     case 3:
-        func_800187D4(obj);
+        Actor_FreeType4(obj);
         break;
     }
 }
@@ -1893,12 +1893,12 @@ void func_8011A238(Obj *obj) {
         break;
     }
     case 1:
-        func_80022C08(obj, 0x80);
+        Obj_DispatchIfVisibleMargin(obj, 0x80);
         break;
     case 2:
         break;
     case 3:
-        func_800187D4(obj);
+        Actor_FreeType4(obj);
         break;
     }
 }
@@ -1906,7 +1906,7 @@ void func_8011A238(Obj *obj) {
 /* Resolve the object's model pointer through its table offset. */
 void func_8011A2D4(Obj *obj) {
     /* Reuse the index register for the base address and read the table twice. */
-    u8 *volatile *table = &D_1F800334;
+    u8 *volatile *table = &sp_ModelFile;
     s32 *entry = (s32 *)*table;
     u32 address = *(s16 *)&obj->unkAC;
 
@@ -1997,7 +1997,7 @@ s32 func_8011A304(Obj *obj) {
 
             m->amount = obj->animStartFrame;
             func_80028638(m->source, m->work);
-            func_80027A30(m->work, m->target, m->amount);
+            Model_ApplyVertexDeltas(m->work, m->target, m->amount);
         }
         break;
     case 4:
@@ -2052,7 +2052,7 @@ s32 func_8011A588(Obj *obj) {
 
                 obj->animStartFrame = -4096;
                 m->index = 1;
-                m->source = ((s32 *)D_1F800334)[2] + (u8 *)D_1F8002F8[15];
+                m->source = ((s32 *)sp_ModelFile)[2] + (u8 *)D_1F8002F8[15];
                 obj->unkA = 21;
                 obj->unk7 = 0;
             }
@@ -2063,7 +2063,7 @@ s32 func_8011A588(Obj *obj) {
 
             m->amount = obj->animStartFrame;
             func_80028638(m->source, m->work);
-            func_80027A30(m->work, m->target, m->amount);
+            Model_ApplyVertexDeltas(m->work, m->target, m->amount);
         }
         break;
     case 3:
@@ -2074,7 +2074,7 @@ s32 func_8011A588(Obj *obj) {
         do {
             obj->animStartFrame -= obj->animIndex;
         } while (0);
-        if (!D_8009BCCA) {
+        if (!g_Area) {
             obj->unk7A += 16;
             camera->unk34 += obj->unk7A >> 8;
             if (camera->unk34 > 0) {
@@ -2087,7 +2087,7 @@ s32 func_8011A588(Obj *obj) {
 
                 obj->animStartFrame = -4096;
                 m->index = 2;
-                m->source = ((s32 *)D_1F800334)[3] + (u8 *)D_1F8002F8[15];
+                m->source = ((s32 *)sp_ModelFile)[3] + (u8 *)D_1F8002F8[15];
                 obj->unkA = 21;
                 obj->unk7 = 0;
             }
@@ -2098,7 +2098,7 @@ s32 func_8011A588(Obj *obj) {
 
             m->amount = obj->animStartFrame;
             func_80028638(m->source, m->work);
-            func_80027A30(m->work, m->target, m->amount);
+            Model_ApplyVertexDeltas(m->work, m->target, m->amount);
         }
         break;
     case 5:
@@ -2109,7 +2109,7 @@ s32 func_8011A588(Obj *obj) {
         do {
             obj->animStartFrame -= obj->animIndex;
         } while (0);
-        if (!D_8009BCCA) {
+        if (!g_Area) {
             obj->unk7A += 16;
             camera->unk34 += obj->unk7A >> 8;
             if (camera->unk34 > 0) {
@@ -2122,7 +2122,7 @@ s32 func_8011A588(Obj *obj) {
 
                 obj->animStartFrame = -4096;
                 m->index = 3;
-                m->source = ((s32 *)D_1F800334)[4] + (u8 *)D_1F8002F8[15];
+                m->source = ((s32 *)sp_ModelFile)[4] + (u8 *)D_1F8002F8[15];
                 obj->unkA = 21;
                 obj->unk7 = 0;
             }
@@ -2133,7 +2133,7 @@ s32 func_8011A588(Obj *obj) {
 
             m->amount = obj->animStartFrame;
             func_80028638(m->source, m->work);
-            func_80027A30(m->work, m->target, m->amount);
+            Model_ApplyVertexDeltas(m->work, m->target, m->amount);
         }
         break;
     }
@@ -2167,7 +2167,7 @@ s32 func_8011A8B0(Obj *obj) {
 
                 obj->animStartFrame = 4096;
                 m->index = 2;
-                m->source = ((s32 *)D_1F800334)[3] + (u8 *)D_1F8002F8[15];
+                m->source = ((s32 *)sp_ModelFile)[3] + (u8 *)D_1F8002F8[15];
                 obj->unkA = 21;
                 obj->unk7 = 0;
             }
@@ -2178,7 +2178,7 @@ s32 func_8011A8B0(Obj *obj) {
 
             m->amount = obj->animStartFrame;
             func_80028638(m->source, m->work);
-            func_80027A30(m->work, m->target, m->amount);
+            Model_ApplyVertexDeltas(m->work, m->target, m->amount);
         }
         break;
     case 3:
@@ -2192,7 +2192,7 @@ s32 func_8011A8B0(Obj *obj) {
 
                 obj->animStartFrame = 4096;
                 m->index = 1;
-                m->source = ((s32 *)D_1F800334)[2] + (u8 *)D_1F8002F8[15];
+                m->source = ((s32 *)sp_ModelFile)[2] + (u8 *)D_1F8002F8[15];
                 obj->unkA = 21;
                 obj->unk7 = 0;
             }
@@ -2203,7 +2203,7 @@ s32 func_8011A8B0(Obj *obj) {
 
             m->amount = obj->animStartFrame;
             func_80028638(m->source, m->work);
-            func_80027A30(m->work, m->target, m->amount);
+            Model_ApplyVertexDeltas(m->work, m->target, m->amount);
         }
         break;
     case 5:
@@ -2220,7 +2220,7 @@ s32 func_8011A8B0(Obj *obj) {
 
             m->amount = obj->animStartFrame;
             func_80028638(m->source, m->work);
-            func_80027A30(m->work, m->target, m->amount);
+            Model_ApplyVertexDeltas(m->work, m->target, m->amount);
         }
         break;
     case 7:
@@ -2234,7 +2234,7 @@ s32 func_8011A8B0(Obj *obj) {
 
             m->amount = obj->animStartFrame;
             func_80028638(m->source, m->work);
-            func_80027A30(m->work, m->target, m->amount);
+            Model_ApplyVertexDeltas(m->work, m->target, m->amount);
         }
         break;
     case 8:
@@ -2246,7 +2246,7 @@ s32 func_8011A8B0(Obj *obj) {
                 obj->animStartFrame = 4096;
                 /* Keep the reset before the model table reads. */
                 *(volatile s16 *)&m->index = 0;
-                m->source = ((s32 *)D_1F800334)[1] + (u8 *)D_1F8002F8[15];
+                m->source = ((s32 *)sp_ModelFile)[1] + (u8 *)D_1F8002F8[15];
                 obj->unkA = 21;
                 obj->unk7 = 0;
             }
@@ -2257,7 +2257,7 @@ s32 func_8011A8B0(Obj *obj) {
 
             m->amount = obj->animStartFrame;
             func_80028638(m->source, m->work);
-            func_80027A30(m->work, m->target, m->amount);
+            Model_ApplyVertexDeltas(m->work, m->target, m->amount);
         }
         break;
     }
@@ -2302,7 +2302,7 @@ void func_8011ABF4(Obj *obj) {
         if (obj->x.h.i - 64 <= 320 && obj->x.h.i + 64 >= 0) {
             if (obj->subtype != 5 || (u32)((u16)D_1F8000EE - 2000) <= 900) {
                 obj->inView = 1;
-                func_80018D40(obj);
+                ObjList6_Push(obj);
             }
         }
         break;
@@ -2324,7 +2324,7 @@ void func_8011AD80(Obj *obj) {
     switch (obj->state) {
     case 0: {
         u8 state;
-        func_8003FDD4(obj);
+        Item_InitFromDesc(obj);
         state = obj->state;
         obj->active = 2;
         obj->state = state + 1;
@@ -2332,18 +2332,18 @@ void func_8011AD80(Obj *obj) {
     }
     case 1:
 #ifdef VERSION_JP
-        if (func_80022E44(obj)) {
+        if (Obj_DispatchIfVisible(obj)) {
 #else
         if (func_8011DF14(obj)) {
 #endif
-            func_80022A50(obj);
+            Anim_Tick(obj);
         }
         break;
     case 2:
         D_8007DE28[D_8007DD88[obj->subtype]](obj);
         break;
     case 3:
-        func_8001887C(obj);
+        Actor_FreeType5(obj);
         break;
     }
 }
@@ -2360,7 +2360,7 @@ void SetSprt8(void *);
 
 /* Allocate and submit an eight-pixel sprite using the selected palette. */
 void func_8011AE68(s16 x, s16 y, u8 u, u8 v, s32 palette) {
-    X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+    X06Sprite8 *sprite = (X06Sprite8 *)sp_NextPrim;
 
     SetSprt8(sprite);
     sprite->code |= 1;
@@ -2370,8 +2370,8 @@ void func_8011AE68(s16 x, s16 y, u8 u, u8 v, s32 palette) {
     sprite->u = u;
     sprite->v = v;
     sprite->clut = GetClut(0x170, 0x1F0 + (s16)palette);
-    AddPrim(D_1F8001E0 + 4, sprite);
-    D_1F800164 += sizeof(*sprite);
+    AddPrim(sp_CurFrameBuffer + 4, sprite);
+    sp_NextPrim += sizeof(*sprite);
 }
 
 /* Reset the event counters and arm the update. */
@@ -2390,8 +2390,8 @@ void func_8011AFF0(u8 *context);
 void func_8011AF78(void) {
     u8 *context = D_800B0770;
 
-    if (D_8009BCA0.unk2 != 0) {
-        if (D_8009BCA0.unk7 != 0) {
+    if (g_GameState.unk2 != 0) {
+        if (g_GameState.unk7 != 0) {
             D_800B0778 = 120;
         }
 #ifdef VERSION_JP
@@ -2437,7 +2437,7 @@ void func_8011B084(u8 *context, s16 x, s16 y) {
     /* Stage each glyph's X and U before allocating the sprite. */
     {
         u8 u = 32;
-        X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+        X06Sprite8 *sprite = (X06Sprite8 *)sp_NextPrim;
 
         SetSprt8(sprite);
         sprite->code |= 1;
@@ -2447,13 +2447,13 @@ void func_8011B084(u8 *context, s16 x, s16 y) {
         sprite->u = u;
         sprite->v = 40;
         sprite->clut = GetClut(0x170, 0x1F0);
-        AddPrim(D_1F8001E0 + 4, sprite);
-        D_1F800164 += sizeof(*sprite);
+        AddPrim(sp_CurFrameBuffer + 4, sprite);
+        sp_NextPrim += sizeof(*sprite);
     }
     {
         s16 px = x + 8;
         u8 u = 72;
-        X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+        X06Sprite8 *sprite = (X06Sprite8 *)sp_NextPrim;
 
         SetSprt8(sprite);
         sprite->code |= 1;
@@ -2463,13 +2463,13 @@ void func_8011B084(u8 *context, s16 x, s16 y) {
         sprite->u = u;
         sprite->v = 32;
         sprite->clut = GetClut(0x170, 0x1F0);
-        AddPrim(D_1F8001E0 + 4, sprite);
-        D_1F800164 += sizeof(*sprite);
+        AddPrim(sp_CurFrameBuffer + 4, sprite);
+        sp_NextPrim += sizeof(*sprite);
     }
     {
         s16 px = x + 16;
         u8 u = 104;
-        X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+        X06Sprite8 *sprite = (X06Sprite8 *)sp_NextPrim;
 
         SetSprt8(sprite);
         sprite->code |= 1;
@@ -2479,13 +2479,13 @@ void func_8011B084(u8 *context, s16 x, s16 y) {
         sprite->u = u;
         sprite->v = 32;
         sprite->clut = GetClut(0x170, 0x1F0);
-        AddPrim(D_1F8001E0 + 4, sprite);
-        D_1F800164 += sizeof(*sprite);
+        AddPrim(sp_CurFrameBuffer + 4, sprite);
+        sp_NextPrim += sizeof(*sprite);
     }
     {
         s16 px = x + 24;
         u8 u = 40;
-        X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+        X06Sprite8 *sprite = (X06Sprite8 *)sp_NextPrim;
 
         SetSprt8(sprite);
         sprite->code |= 1;
@@ -2495,13 +2495,13 @@ void func_8011B084(u8 *context, s16 x, s16 y) {
         sprite->u = u;
         sprite->v = 32;
         sprite->clut = GetClut(0x170, 0x1F0);
-        AddPrim(D_1F8001E0 + 4, sprite);
-        D_1F800164 += sizeof(*sprite);
+        AddPrim(sp_CurFrameBuffer + 4, sprite);
+        sp_NextPrim += sizeof(*sprite);
     }
     {
         s16 px = x + 48;
         u8 u = 56;
-        X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+        X06Sprite8 *sprite = (X06Sprite8 *)sp_NextPrim;
 
         SetSprt8(sprite);
         sprite->code |= 1;
@@ -2511,13 +2511,13 @@ void func_8011B084(u8 *context, s16 x, s16 y) {
         sprite->u = u;
         sprite->v = 16;
         sprite->clut = GetClut(0x170, 0x1F0);
-        AddPrim(D_1F8001E0 + 4, sprite);
-        D_1F800164 += sizeof(*sprite);
+        AddPrim(sp_CurFrameBuffer + 4, sprite);
+        sp_NextPrim += sizeof(*sprite);
     }
     {
         s16 px = x + 72;
         u8 u = 16;
-        X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+        X06Sprite8 *sprite = (X06Sprite8 *)sp_NextPrim;
 
         SetSprt8(sprite);
         sprite->code |= 1;
@@ -2527,8 +2527,8 @@ void func_8011B084(u8 *context, s16 x, s16 y) {
         sprite->u = u;
         sprite->v = 16;
         sprite->clut = GetClut(0x170, 0x1F0);
-        AddPrim(D_1F8001E0 + 4, sprite);
-        D_1F800164 += sizeof(*sprite);
+        AddPrim(sp_CurFrameBuffer + 4, sprite);
+        sp_NextPrim += sizeof(*sprite);
     }
 
     value = frames / 3600;
@@ -2536,7 +2536,7 @@ void func_8011B084(u8 *context, s16 x, s16 y) {
     {
         s16 px = x + 40;
         u8 u = digit * 8;
-        X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+        X06Sprite8 *sprite = (X06Sprite8 *)sp_NextPrim;
 
         SetSprt8(sprite);
         sprite->code |= 1;
@@ -2546,8 +2546,8 @@ void func_8011B084(u8 *context, s16 x, s16 y) {
         sprite->u = u;
         sprite->v = 24;
         sprite->clut = GetClut(0x170, 0x1F0);
-        AddPrim(D_1F8001E0 + 4, sprite);
-        D_1F800164 += sizeof(*sprite);
+        AddPrim(sp_CurFrameBuffer + 4, sprite);
+        sp_NextPrim += sizeof(*sprite);
     }
 
     value = frames / 60;
@@ -2561,7 +2561,7 @@ void func_8011B084(u8 *context, s16 x, s16 y) {
         {
             s16 px = x + 56;
             u8 u = tens * 8;
-            X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+            X06Sprite8 *sprite = (X06Sprite8 *)sp_NextPrim;
 
             SetSprt8(sprite);
             sprite->code |= 1;
@@ -2571,13 +2571,13 @@ void func_8011B084(u8 *context, s16 x, s16 y) {
             sprite->u = u;
             sprite->v = 24;
             sprite->clut = GetClut(0x170, 0x1F0);
-            AddPrim(D_1F8001E0 + 4, sprite);
-            D_1F800164 += sizeof(*sprite);
+            AddPrim(sp_CurFrameBuffer + 4, sprite);
+            sp_NextPrim += sizeof(*sprite);
         }
         {
             s16 px = x + 64;
             u8 u = units * 8;
-            X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+            X06Sprite8 *sprite = (X06Sprite8 *)sp_NextPrim;
 
             SetSprt8(sprite);
             sprite->code |= 1;
@@ -2587,8 +2587,8 @@ void func_8011B084(u8 *context, s16 x, s16 y) {
             sprite->u = u;
             sprite->v = 24;
             sprite->clut = GetClut(0x170, 0x1F0);
-            AddPrim(D_1F8001E0 + 4, sprite);
-            D_1F800164 += sizeof(*sprite);
+            AddPrim(sp_CurFrameBuffer + 4, sprite);
+            sp_NextPrim += sizeof(*sprite);
         }
     }
 
@@ -2603,7 +2603,7 @@ void func_8011B084(u8 *context, s16 x, s16 y) {
         {
             s16 px = x + 80;
             u8 u = tens * 8;
-            X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+            X06Sprite8 *sprite = (X06Sprite8 *)sp_NextPrim;
 
             SetSprt8(sprite);
             sprite->code |= 1;
@@ -2613,13 +2613,13 @@ void func_8011B084(u8 *context, s16 x, s16 y) {
             sprite->u = u;
             sprite->v = 24;
             sprite->clut = GetClut(0x170, 0x1F0);
-            AddPrim(D_1F8001E0 + 4, sprite);
-            D_1F800164 += sizeof(*sprite);
+            AddPrim(sp_CurFrameBuffer + 4, sprite);
+            sp_NextPrim += sizeof(*sprite);
         }
         {
             s16 px = x + 88;
             u8 u = units * 8;
-            X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+            X06Sprite8 *sprite = (X06Sprite8 *)sp_NextPrim;
 
             SetSprt8(sprite);
             sprite->code |= 1;
@@ -2629,8 +2629,8 @@ void func_8011B084(u8 *context, s16 x, s16 y) {
             sprite->u = u;
             sprite->v = 24;
             sprite->clut = GetClut(0x170, 0x1F0);
-            AddPrim(D_1F8001E0 + 4, sprite);
-            D_1F800164 += sizeof(*sprite);
+            AddPrim(sp_CurFrameBuffer + 4, sprite);
+            sp_NextPrim += sizeof(*sprite);
         }
     }
     func_8004F24C(21, 1);
@@ -2643,7 +2643,7 @@ void func_8011B7F0(u8 *context, s16 x, s16 y) {
     /* Stage each glyph's X and U before allocating the sprite. */
     {
         u8 u = 16;
-        X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+        X06Sprite8 *sprite = (X06Sprite8 *)sp_NextPrim;
 
         SetSprt8(sprite);
         sprite->code |= 1;
@@ -2653,13 +2653,13 @@ void func_8011B7F0(u8 *context, s16 x, s16 y) {
         sprite->u = u;
         sprite->v = 32;
         sprite->clut = GetClut(0x170, 0x1F0);
-        AddPrim(D_1F8001E0 + 4, sprite);
-        D_1F800164 += sizeof(*sprite);
+        AddPrim(sp_CurFrameBuffer + 4, sprite);
+        sp_NextPrim += sizeof(*sprite);
     }
     {
         s16 px = x + 8;
         u8 u = 40;
-        X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+        X06Sprite8 *sprite = (X06Sprite8 *)sp_NextPrim;
 
         SetSprt8(sprite);
         sprite->code |= 1;
@@ -2669,13 +2669,13 @@ void func_8011B7F0(u8 *context, s16 x, s16 y) {
         sprite->u = u;
         sprite->v = 32;
         sprite->clut = GetClut(0x170, 0x1F0);
-        AddPrim(D_1F8001E0 + 4, sprite);
-        D_1F800164 += sizeof(*sprite);
+        AddPrim(sp_CurFrameBuffer + 4, sprite);
+        sp_NextPrim += sizeof(*sprite);
     }
     {
         s16 px = x + 16;
         u8 u = 24;
-        X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+        X06Sprite8 *sprite = (X06Sprite8 *)sp_NextPrim;
 
         SetSprt8(sprite);
         sprite->code |= 1;
@@ -2685,13 +2685,13 @@ void func_8011B7F0(u8 *context, s16 x, s16 y) {
         sprite->u = u;
         sprite->v = 40;
         sprite->clut = GetClut(0x170, 0x1F0);
-        AddPrim(D_1F8001E0 + 4, sprite);
-        D_1F800164 += sizeof(*sprite);
+        AddPrim(sp_CurFrameBuffer + 4, sprite);
+        sp_NextPrim += sizeof(*sprite);
     }
     {
         s16 px = x + 24;
         u8 u = 32;
-        X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+        X06Sprite8 *sprite = (X06Sprite8 *)sp_NextPrim;
 
         SetSprt8(sprite);
         sprite->code |= 1;
@@ -2701,13 +2701,13 @@ void func_8011B7F0(u8 *context, s16 x, s16 y) {
         sprite->u = u;
         sprite->v = 40;
         sprite->clut = GetClut(0x170, 0x1F0);
-        AddPrim(D_1F8001E0 + 4, sprite);
-        D_1F800164 += sizeof(*sprite);
+        AddPrim(sp_CurFrameBuffer + 4, sprite);
+        sp_NextPrim += sizeof(*sprite);
     }
     {
         s16 px = x + 48;
         u8 u = 56;
-        X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+        X06Sprite8 *sprite = (X06Sprite8 *)sp_NextPrim;
 
         SetSprt8(sprite);
         sprite->code |= 1;
@@ -2717,13 +2717,13 @@ void func_8011B7F0(u8 *context, s16 x, s16 y) {
         sprite->u = u;
         sprite->v = 16;
         sprite->clut = GetClut(0x170, 0x1F0);
-        AddPrim(D_1F8001E0 + 4, sprite);
-        D_1F800164 += sizeof(*sprite);
+        AddPrim(sp_CurFrameBuffer + 4, sprite);
+        sp_NextPrim += sizeof(*sprite);
     }
     {
         s16 px = x + 72;
         u8 u = 16;
-        X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+        X06Sprite8 *sprite = (X06Sprite8 *)sp_NextPrim;
 
         SetSprt8(sprite);
         sprite->code |= 1;
@@ -2733,8 +2733,8 @@ void func_8011B7F0(u8 *context, s16 x, s16 y) {
         sprite->u = u;
         sprite->v = 16;
         sprite->clut = GetClut(0x170, 0x1F0);
-        AddPrim(D_1F8001E0 + 4, sprite);
-        D_1F800164 += sizeof(*sprite);
+        AddPrim(sp_CurFrameBuffer + 4, sprite);
+        sp_NextPrim += sizeof(*sprite);
     }
 
     value = D_8009C338 / 3600;
@@ -2742,7 +2742,7 @@ void func_8011B7F0(u8 *context, s16 x, s16 y) {
     {
         s16 px = x + 40;
         u8 u = digit * 8;
-        X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+        X06Sprite8 *sprite = (X06Sprite8 *)sp_NextPrim;
 
         SetSprt8(sprite);
         sprite->code |= 1;
@@ -2752,8 +2752,8 @@ void func_8011B7F0(u8 *context, s16 x, s16 y) {
         sprite->u = u;
         sprite->v = 24;
         sprite->clut = GetClut(0x170, 0x1F0);
-        AddPrim(D_1F8001E0 + 4, sprite);
-        D_1F800164 += sizeof(*sprite);
+        AddPrim(sp_CurFrameBuffer + 4, sprite);
+        sp_NextPrim += sizeof(*sprite);
     }
 
     value = D_8009C338 / 60;
@@ -2767,7 +2767,7 @@ void func_8011B7F0(u8 *context, s16 x, s16 y) {
         {
             s16 px = x + 56;
             u8 u = tens * 8;
-            X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+            X06Sprite8 *sprite = (X06Sprite8 *)sp_NextPrim;
 
             SetSprt8(sprite);
             sprite->code |= 1;
@@ -2777,13 +2777,13 @@ void func_8011B7F0(u8 *context, s16 x, s16 y) {
             sprite->u = u;
             sprite->v = 24;
             sprite->clut = GetClut(0x170, 0x1F0);
-            AddPrim(D_1F8001E0 + 4, sprite);
-            D_1F800164 += sizeof(*sprite);
+            AddPrim(sp_CurFrameBuffer + 4, sprite);
+            sp_NextPrim += sizeof(*sprite);
         }
         {
             s16 px = x + 64;
             u8 u = units * 8;
-            X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+            X06Sprite8 *sprite = (X06Sprite8 *)sp_NextPrim;
 
             SetSprt8(sprite);
             sprite->code |= 1;
@@ -2793,8 +2793,8 @@ void func_8011B7F0(u8 *context, s16 x, s16 y) {
             sprite->u = u;
             sprite->v = 24;
             sprite->clut = GetClut(0x170, 0x1F0);
-            AddPrim(D_1F8001E0 + 4, sprite);
-            D_1F800164 += sizeof(*sprite);
+            AddPrim(sp_CurFrameBuffer + 4, sprite);
+            sp_NextPrim += sizeof(*sprite);
         }
     }
 
@@ -2809,7 +2809,7 @@ void func_8011B7F0(u8 *context, s16 x, s16 y) {
         {
             s16 px = x + 80;
             u8 u = tens * 8;
-            X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+            X06Sprite8 *sprite = (X06Sprite8 *)sp_NextPrim;
 
             SetSprt8(sprite);
             sprite->code |= 1;
@@ -2819,13 +2819,13 @@ void func_8011B7F0(u8 *context, s16 x, s16 y) {
             sprite->u = u;
             sprite->v = 24;
             sprite->clut = GetClut(0x170, 0x1F0);
-            AddPrim(D_1F8001E0 + 4, sprite);
-            D_1F800164 += sizeof(*sprite);
+            AddPrim(sp_CurFrameBuffer + 4, sprite);
+            sp_NextPrim += sizeof(*sprite);
         }
         {
             s16 px = x + 88;
             u8 u = units * 8;
-            X06Sprite8 *sprite = (X06Sprite8 *)D_1F800164;
+            X06Sprite8 *sprite = (X06Sprite8 *)sp_NextPrim;
 
             SetSprt8(sprite);
             sprite->code |= 1;
@@ -2835,8 +2835,8 @@ void func_8011B7F0(u8 *context, s16 x, s16 y) {
             sprite->u = u;
             sprite->v = 24;
             sprite->clut = GetClut(0x170, 0x1F0);
-            AddPrim(D_1F8001E0 + 4, sprite);
-            D_1F800164 += sizeof(*sprite);
+            AddPrim(sp_CurFrameBuffer + 4, sprite);
+            sp_NextPrim += sizeof(*sprite);
         }
     }
     func_8004F24C(21, 1);
@@ -2936,12 +2936,12 @@ void func_8011C234(Obj *obj) {
     if (!obj->anim) {
         return;
     }
-    func_800459E0(obj, &D_1F800070, &D_1F800074);
+    Gte_ProjectObject(obj, &D_1F800070, &D_1F800074);
     frame = (s16 *)obj->model + *(s16 *)obj->anim * 2;
     count = frame[0];
     part = (X06Part *)(*(volatile s32 *)&obj->model + frame[1]);
     do {
-        quad = (X06Quad *)D_1F800164;
+        quad = (X06Quad *)sp_NextPrim;
         if (obj->dirFlags & 1) {
             quad->x0 = D_1F800070 + part->x;
             *(volatile s16 *)&quad->y0 = (D_1F800070 >> 16) + part->y;
@@ -2969,7 +2969,7 @@ void func_8011C234(Obj *obj) {
             /* Load depth before the signed layer. */
             register s32 z asm("v1");
 
-            if (func_80045AF8((u8 *)quad)) {
+            if (Gfx_IsQuadOnScreen((u8 *)quad)) {
                 ((u8 *)quad)[7] = 0x2D;
                 SetSemiTrans(quad, obj->unkD >> 7);
                 quad->uv0 = part->uv0;
@@ -2984,7 +2984,7 @@ void func_8011C234(Obj *obj) {
                     u32 flag = 0x09000000;
                     s32 offset = obj->depth * 4;
                     /* Keep the table base in v0 for the offset-first addition. */
-                    register u32 start asm("v0") = (u32)(D_1F8001E0 + 16);
+                    register u32 start asm("v0") = (u32)(sp_CurFrameBuffer + 16);
                     u32 *entry;
                     u32 previous;
 
@@ -2992,7 +2992,7 @@ void func_8011C234(Obj *obj) {
                         offset = 0;
                     }
                     entry = (u32 *)(offset + start);
-                    if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+                    if ((u32)((u8 *)entry - sp_CurFrameBuffer) >= 0xCA0) {
                         failed = 1;
                     } else {
                         previous = *entry;
@@ -3006,7 +3006,7 @@ void func_8011C234(Obj *obj) {
                         u32 flag = 0x09000000;
                         s32 offset = (obj->depth + z) * 4;
                         /* Keep the table base in v0 for the offset-first addition. */
-                        register u32 start asm("v0") = (u32)(D_1F8001E0 + 16);
+                        register u32 start asm("v0") = (u32)(sp_CurFrameBuffer + 16);
                         u32 *entry;
                         u32 previous;
 
@@ -3014,7 +3014,7 @@ void func_8011C234(Obj *obj) {
                             offset = 0;
                         }
                         entry = (u32 *)(offset + start);
-                        if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+                        if ((u32)((u8 *)entry - sp_CurFrameBuffer) >= 0xCA0) {
                             failed = 1;
                         } else {
                             previous = *entry;
@@ -3025,7 +3025,7 @@ void func_8011C234(Obj *obj) {
                     }
                 }
                 if (!failed) {
-                    D_1F800164 += sizeof(*quad);
+                    sp_NextPrim += sizeof(*quad);
                 }
             }
         }
@@ -3046,7 +3046,7 @@ void func_8011C500(Obj *obj) {
     if (!obj->anim) {
         return;
     }
-    func_800459E0(obj, &D_1F800070, &D_1F800074);
+    Gte_ProjectObject(obj, &D_1F800070, &D_1F800074);
     base = (s16 *)obj->model;
     scale = obj->scale >> 4;
     frame = base + *(s16 *)obj->anim * 2;
@@ -3054,7 +3054,7 @@ void func_8011C500(Obj *obj) {
     /* Reload the part base after reading the frame header. */
     part = (X06Part *)(*(volatile s32 *)&obj->model + frame[1]);
     do {
-        quad = (X06Quad *)D_1F800164;
+        quad = (X06Quad *)sp_NextPrim;
         if (obj->dirFlags & 1) {
             quad->x0 = D_1F800070 + (part->x * scale >> 8);
             quad->y0 = (D_1F800070 >> 16) + (part->y * scale >> 8);
@@ -3079,7 +3079,7 @@ void func_8011C500(Obj *obj) {
             /* Load depth before the signed layer. */
             register s32 z asm("v1");
 
-            if (func_80045AF8((u8 *)quad)) {
+            if (Gfx_IsQuadOnScreen((u8 *)quad)) {
                 ((u8 *)quad)[7] = 0x2D;
                 SetSemiTrans(quad, obj->unkD >> 7);
                 quad->uv0 = part->uv0;
@@ -3094,7 +3094,7 @@ void func_8011C500(Obj *obj) {
                     u32 flag = 0x09000000;
                     s32 offset = obj->depth * 4;
                     /* Keep the table base in v0 for the offset-first addition. */
-                    register u32 start asm("v0") = (u32)(D_1F8001E0 + 16);
+                    register u32 start asm("v0") = (u32)(sp_CurFrameBuffer + 16);
                     u32 *entry;
                     u32 previous;
 
@@ -3102,7 +3102,7 @@ void func_8011C500(Obj *obj) {
                         offset = 0;
                     }
                     entry = (u32 *)(offset + start);
-                    if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+                    if ((u32)((u8 *)entry - sp_CurFrameBuffer) >= 0xCA0) {
                         failed = 1;
                     } else {
                         previous = *entry;
@@ -3116,7 +3116,7 @@ void func_8011C500(Obj *obj) {
                         u32 flag = 0x09000000;
                         s32 offset = (obj->depth + z) * 4;
                         /* Keep the table base in v0 for the offset-first addition. */
-                        register u32 start asm("v0") = (u32)(D_1F8001E0 + 16);
+                        register u32 start asm("v0") = (u32)(sp_CurFrameBuffer + 16);
                         u32 *entry;
                         u32 previous;
 
@@ -3124,7 +3124,7 @@ void func_8011C500(Obj *obj) {
                             offset = 0;
                         }
                         entry = (u32 *)(offset + start);
-                        if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+                        if ((u32)((u8 *)entry - sp_CurFrameBuffer) >= 0xCA0) {
                             failed = 1;
                         } else {
                             previous = *entry;
@@ -3135,7 +3135,7 @@ void func_8011C500(Obj *obj) {
                     }
                 }
                 if (!failed) {
-                    D_1F800164 += sizeof(*quad);
+                    sp_NextPrim += sizeof(*quad);
                 }
             }
         }
@@ -3193,7 +3193,7 @@ void func_8011C824(Obj *obj) {
     if (!obj->anim) {
         return;
     }
-    func_800459E0(obj, &D_1F800070, &D_1F800074);
+    Gte_ProjectObject(obj, &D_1F800070, &D_1F800074);
     screen = D_1F800070;
     x = screen;
     y = screen >> 16;
@@ -3206,35 +3206,35 @@ void func_8011C824(Obj *obj) {
     do {
         dx = part->x;
         dy = part->y;
-        quad = (X06Quad *)D_1F800164;
+        quad = (X06Quad *)sp_NextPrim;
         width = part->width;
         height = part->height;
         if (obj->dirFlags & 1) {
             X06_TOP_X(quad->x0, x, dx, dy, back);
-            X06_TOP(quad->y0, y, D_8007D988, -dx, dy, back, 192);
+            X06_TOP(quad->y0, y, g_SinTable, -dx, dy, back, 192);
             X06_TOP(quad->x1, x, D_8007DB88, dx + width, dy, angle, 64);
-            quad->y1 = X06_PROJECT(y, D_8007D988, dx + width, -dy, angle, 64);
+            quad->y1 = X06_PROJECT(y, g_SinTable, dx + width, -dy, angle, 64);
             quad->x2 = X06_PROJECT(x, D_8007DB88, -dx, dy + height, back, 64);
-            quad->y2 = X06_PROJECT(y, D_8007D988, -dx, dy + height, back, 64);
+            quad->y2 = X06_PROJECT(y, g_SinTable, -dx, dy + height, back, 64);
             quad->x3 = X06_PROJECT(x, D_8007DB88, dx + width, dy + height, angle, 192);
-            quad->y3 = X06_PROJECT(y, D_8007D988, dx + width, dy + height, angle, 192);
+            quad->y3 = X06_PROJECT(y, g_SinTable, dx + width, dy + height, angle, 192);
         } else {
             dx = -(dx + width);
             X06_TOP_X(quad->x1, x, dx, dy, back);
-            X06_TOP(quad->y1, y, D_8007D988, -dx, dy, back, 192);
+            X06_TOP(quad->y1, y, g_SinTable, -dx, dy, back, 192);
             X06_TOP(quad->x0, x, D_8007DB88, dx + width, dy, angle, 64);
-            quad->y0 = X06_PROJECT(y, D_8007D988, dx + width, -dy, angle, 64);
+            quad->y0 = X06_PROJECT(y, g_SinTable, dx + width, -dy, angle, 64);
             quad->x3 = X06_PROJECT(x, D_8007DB88, -dx, dy + height, back, 64);
-            quad->y3 = X06_PROJECT(y, D_8007D988, -dx, dy + height, back, 64);
+            quad->y3 = X06_PROJECT(y, g_SinTable, -dx, dy + height, back, 64);
             quad->x2 = X06_PROJECT(x, D_8007DB88, dx + width, dy + height, angle, 192);
-            quad->y2 = X06_PROJECT(y, D_8007D988, dx + width, dy + height, angle, 192);
+            quad->y2 = X06_PROJECT(y, g_SinTable, dx + width, dy + height, angle, 192);
         }
         {
             s32 failed;
             /* Load depth before the signed layer. */
             register s32 z asm("v1");
 
-            if (func_80045AF8((u8 *)quad)) {
+            if (Gfx_IsQuadOnScreen((u8 *)quad)) {
                 ((u8 *)quad)[7] = 0x2D;
                 SetSemiTrans(quad, obj->unkD >> 7);
                 quad->uv0 = part->uv0;
@@ -3249,7 +3249,7 @@ void func_8011C824(Obj *obj) {
                     u32 flag = 0x09000000;
                     s32 offset = obj->depth * 4;
                     /* Keep the table base in v0 for the offset-first addition. */
-                    register u32 start asm("v0") = (u32)(D_1F8001E0 + 16);
+                    register u32 start asm("v0") = (u32)(sp_CurFrameBuffer + 16);
                     u32 *entry;
                     u32 previous;
 
@@ -3257,7 +3257,7 @@ void func_8011C824(Obj *obj) {
                         offset = 0;
                     }
                     entry = (u32 *)(offset + start);
-                    if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+                    if ((u32)((u8 *)entry - sp_CurFrameBuffer) >= 0xCA0) {
                         failed = 1;
                     } else {
                         previous = *entry;
@@ -3271,7 +3271,7 @@ void func_8011C824(Obj *obj) {
                         u32 flag = 0x09000000;
                         s32 offset = (obj->depth + z) * 4;
                         /* Keep the table base in v0 for the offset-first addition. */
-                        register u32 start asm("v0") = (u32)(D_1F8001E0 + 16);
+                        register u32 start asm("v0") = (u32)(sp_CurFrameBuffer + 16);
                         u32 *entry;
                         u32 previous;
 
@@ -3279,7 +3279,7 @@ void func_8011C824(Obj *obj) {
                             offset = 0;
                         }
                         entry = (u32 *)(offset + start);
-                        if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+                        if ((u32)((u8 *)entry - sp_CurFrameBuffer) >= 0xCA0) {
                             failed = 1;
                         } else {
                             previous = *entry;
@@ -3290,7 +3290,7 @@ void func_8011C824(Obj *obj) {
                     }
                 }
                 if (!failed) {
-                    D_1F800164 += sizeof(*quad);
+                    sp_NextPrim += sizeof(*quad);
                 }
             }
         }
@@ -3327,7 +3327,7 @@ void func_8011CF38(Obj *obj) {
     if (!obj->anim) {
         return;
     }
-    func_800459E0(obj, &D_1F800070, &D_1F800074);
+    Gte_ProjectObject(obj, &D_1F800070, &D_1F800074);
     screen = D_1F800070;
     x = screen;
     y = screen >> 16;
@@ -3343,33 +3343,33 @@ void func_8011CF38(Obj *obj) {
         dy = (part->y * scale) >> 8;
         width = (part->width * scale) >> 8;
         height = (part->height * scale) >> 8;
-        quad = (X06Quad *)D_1F800164;
+        quad = (X06Quad *)sp_NextPrim;
         if (obj->dirFlags & 1) {
             quad->x0 = X06_PROJECT(x, D_8007DB88, -dx, -dy, back, 192);
-            quad->y0 = X06_PROJECT(y, D_8007D988, -dx, -dy, back, 192);
+            quad->y0 = X06_PROJECT(y, g_SinTable, -dx, -dy, back, 192);
             quad->x1 = X06_PROJECT(x, D_8007DB88, dx + width, -dy, angle, 64);
-            quad->y1 = X06_PROJECT(y, D_8007D988, dx + width, -dy, angle, 64);
+            quad->y1 = X06_PROJECT(y, g_SinTable, dx + width, -dy, angle, 64);
             X06_SCALED_LOWER_X(quad->x2, x, dx, dy + height, back);
-            quad->y2 = X06_PROJECT(y, D_8007D988, -dx, dy + height, back, 64);
+            quad->y2 = X06_PROJECT(y, g_SinTable, -dx, dy + height, back, 64);
             quad->x3 = X06_PROJECT(x, D_8007DB88, dx + width, dy + height, angle, 192);
-            quad->y3 = X06_PROJECT(y, D_8007D988, dx + width, dy + height, angle, 192);
+            quad->y3 = X06_PROJECT(y, g_SinTable, dx + width, dy + height, angle, 192);
         } else {
             dx = -(dx + width);
             quad->x1 = X06_PROJECT(x, D_8007DB88, -dx, -dy, back, 192);
-            quad->y1 = X06_PROJECT(y, D_8007D988, -dx, -dy, back, 192);
+            quad->y1 = X06_PROJECT(y, g_SinTable, -dx, -dy, back, 192);
             quad->x0 = X06_PROJECT(x, D_8007DB88, dx + width, -dy, angle, 64);
-            quad->y0 = X06_PROJECT(y, D_8007D988, dx + width, -dy, angle, 64);
+            quad->y0 = X06_PROJECT(y, g_SinTable, dx + width, -dy, angle, 64);
             X06_SCALED_LOWER_X(quad->x3, x, dx, dy + height, back);
-            quad->y3 = X06_PROJECT(y, D_8007D988, -dx, dy + height, back, 64);
+            quad->y3 = X06_PROJECT(y, g_SinTable, -dx, dy + height, back, 64);
             quad->x2 = X06_PROJECT(x, D_8007DB88, dx + width, dy + height, angle, 192);
-            quad->y2 = X06_PROJECT(y, D_8007D988, dx + width, dy + height, angle, 192);
+            quad->y2 = X06_PROJECT(y, g_SinTable, dx + width, dy + height, angle, 192);
         }
         {
             s32 failed;
             /* Load depth before the signed layer. */
             register s32 z asm("v1");
 
-            if (func_80045AF8((u8 *)quad)) {
+            if (Gfx_IsQuadOnScreen((u8 *)quad)) {
                 ((u8 *)quad)[7] = 0x2D;
                 SetSemiTrans(quad, obj->unkD >> 7);
                 quad->uv0 = part->uv0;
@@ -3384,7 +3384,7 @@ void func_8011CF38(Obj *obj) {
                     u32 flag = 0x09000000;
                     s32 offset = obj->depth * 4;
                     /* Keep the table base in v0 for the offset-first addition. */
-                    register u32 start asm("v0") = (u32)(D_1F8001E0 + 16);
+                    register u32 start asm("v0") = (u32)(sp_CurFrameBuffer + 16);
                     u32 *entry;
                     u32 previous;
 
@@ -3392,7 +3392,7 @@ void func_8011CF38(Obj *obj) {
                         offset = 0;
                     }
                     entry = (u32 *)(offset + start);
-                    if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+                    if ((u32)((u8 *)entry - sp_CurFrameBuffer) >= 0xCA0) {
                         failed = 1;
                     } else {
                         previous = *entry;
@@ -3406,7 +3406,7 @@ void func_8011CF38(Obj *obj) {
                         u32 flag = 0x09000000;
                         s32 offset = (obj->depth + z) * 4;
                         /* Keep the table base in v0 for the offset-first addition. */
-                        register u32 start asm("v0") = (u32)(D_1F8001E0 + 16);
+                        register u32 start asm("v0") = (u32)(sp_CurFrameBuffer + 16);
                         u32 *entry;
                         u32 previous;
 
@@ -3414,7 +3414,7 @@ void func_8011CF38(Obj *obj) {
                             offset = 0;
                         }
                         entry = (u32 *)(offset + start);
-                        if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+                        if ((u32)((u8 *)entry - sp_CurFrameBuffer) >= 0xCA0) {
                             failed = 1;
                         } else {
                             previous = *entry;
@@ -3425,7 +3425,7 @@ void func_8011CF38(Obj *obj) {
                     }
                 }
                 if (!failed) {
-                    D_1F800164 += sizeof(*quad);
+                    sp_NextPrim += sizeof(*quad);
                 }
             }
         }
@@ -3494,7 +3494,7 @@ checked:
         other->substate = 0;
         other->substate2 = 0;
         other->dirFlags = secondX < firstX;
-        func_800224FC(0, px, py, other->z.h.i);
+        Effect_Spawn(0, px, py, other->z.h.i);
         task = D_8009BCB4;
         task->substate = 4;
         task->substate2 = 0;
@@ -3510,7 +3510,7 @@ extern void func_8005548C(Obj *obj);
 
 /* Run both player update routines. */
 void func_8011D858(void) {
-    Obj *player = &D_800A5398;
+    Obj *player = &g_Player;
 
     func_80055A44(player);
     func_8005548C(player);

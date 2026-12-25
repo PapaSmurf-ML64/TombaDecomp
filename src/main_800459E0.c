@@ -6,7 +6,7 @@ extern s32 D_1F80008C;
 void func_8012298C(Obj *, s16 *, s32);
 void func_8011D79C(Obj *, s16 *, s32);
 extern u8 *D_8007EB44[];
-void func_80041940(s32, s32, s32, s32, s32, s32);
+void Obj_SpawnWithVelocity(s32, s32, s32, s32, s32, s32);
 s16 func_80044B0C(void *, s32, s32, s32);
 s32 func_80043740(void *, s32, s32, s32);
 extern s16 D_800A38E8;
@@ -16,8 +16,8 @@ typedef struct {
 #define A16(p, o) (*(u16 *)((u8 *)(p) + (o)))
 #define S16(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define PTR(p, o) (*(u8 **)((u8 *)(p) + (o)))
-s32 func_80042654(s32, s32);
-s16 func_8004339C(void *, s32, s32);
+s32 Coll_SelectStrip(s32, s32);
+s16 Coll_SnapToGround(void *, s32, s32);
 s16 func_80043B3C(void *, s32, s32);
 s16 func_800443CC(void *, s32, s32);
 
@@ -26,32 +26,32 @@ extern s16 D_8007E8F4[][2], D_8007E8F6[][2];
 /* Check item availability, move and bounce active items, then dispatch or release them. */
 /* Project an object position with the GTE and output its screen coordinates and depth. */
 #ifdef VERSION_JP
-s32 func_800459E0(Obj *obj, s32 *screen, s32 *depth) {
+s32 Gte_ProjectObject(Obj *obj, s32 *screen, s32 *depth) {
     D_1F800060.x = obj->x.h.i;
     D_1F800060.y = obj->y.h.i;
-    if (*(s32 *)&D_8009BCC8 == 0x10005) {
+    if (*(s32 *)&g_Stage == 0x10005) {
         D_1F800060.z = obj->z.h.i >> 2;
     } else {
         D_1F800060.z = obj->z.h.i;
     }
-    SetRotMatrix(&D_1F8000C0);
-    SetTransMatrix(&D_1F8000C0);
+    SetRotMatrix(&sp_ViewCam);
+    SetTransMatrix(&sp_ViewCam);
     gte_ldv0(&D_1F800060);
     gte_rtps();
     gte_stsxy(screen);
     gte_stszotz(depth);
 }
 #else
-s32 func_800459E0(Obj *obj, s32 *screen, s32 *depth) {
+s32 Gte_ProjectObject(Obj *obj, s32 *screen, s32 *depth) {
     D_1F800060.x = obj->x.h.i;
     D_1F800060.y = obj->y.h.i;
-    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->exitRequest != 3) {
+    if (*(s32 *)&g_Stage == 0x10005 && sp_CurThread->exitRequest != 3) {
         D_1F800060.z = obj->z.h.i >> 2;
     } else {
         D_1F800060.z = obj->z.h.i;
     }
-    SetRotMatrix(&D_1F8000C0);
-    SetTransMatrix(&D_1F8000C0);
+    SetRotMatrix(&sp_ViewCam);
+    SetTransMatrix(&sp_ViewCam);
     gte_ldv0(&D_1F800060);
     gte_rtps();
     gte_stflg(&D_1F80008C);
@@ -65,7 +65,7 @@ s32 func_800459E0(Obj *obj, s32 *screen, s32 *depth) {
 #endif
 
 /* Returns 1 if a 4-vertex primitive is (probably) on screen: some y < 224 (256 EU, <= 240 JP) and some x < 320 (<= 320 JP). */
-s32 func_80045AF8(u8 *p) {
+s32 Gfx_IsQuadOnScreen(u8 *p) {
 #ifdef VERSION_JP
     if (*(u16 *)(p + 0xA) <= 240 || *(u16 *)(p + 0x12) <= 240 ||
         *(u16 *)(p + 0x1A) <= 240 || *(u16 *)(p + 0x22) <= 240) {
@@ -94,7 +94,7 @@ s32 func_80045AF8(u8 *p) {
 #endif
 }
 
-/* Insert prim into ordering table at depth a2+z (clamped >=0) if within OT bounds (0xCA0 bytes from D_1F8001E0). Returns 0 on success, 1 if out of range. */
+/* Insert prim into ordering table at depth a2+z (clamped >=0) if within OT bounds (0xCA0 bytes from sp_CurFrameBuffer). Returns 0 on success, 1 if out of range. */
 s32 func_80045BA4(u32 *prim, u8 *ot, s32 a2, s32 z, u32 flag) {
     a2 *= 4;
     a2 += (s16)z * 4;
@@ -102,7 +102,7 @@ s32 func_80045BA4(u32 *prim, u8 *ot, s32 a2, s32 z, u32 flag) {
         a2 = 0;
     }
     a2 += (s32)ot;
-    if ((u32)((u8 *)a2 - D_1F8001E0) >= 0xCA0) {
+    if ((u32)((u8 *)a2 - sp_CurFrameBuffer) >= 0xCA0) {
         return 1;
     }
     {
@@ -120,7 +120,7 @@ s32 func_80045C00(u32 *prim, u8 *ot, s32 unused, s32 z, u32 flag) {
         z = 0;
     }
     z += (s32)ot;
-    if ((u32)((u8 *)z - D_1F8001E0) >= 0xCA0) {
+    if ((u32)((u8 *)z - sp_CurFrameBuffer) >= 0xCA0) {
         return 1;
     }
     {
@@ -132,7 +132,7 @@ s32 func_80045C00(u32 *prim, u8 *ot, s32 unused, s32 z, u32 flag) {
 }
 
 /* Set up a POLY_FT4 (code 0x2D) from obj: semi-trans from obj[0xD] bit7, copy UVs/clut/tpage from src, offset tpage by obj+0x1E, optional clut override. */
-void func_80045C54(u8 *obj, u8 *prim, u8 *src) {
+void Gfx_SetPolyFT4(u8 *obj, u8 *prim, u8 *src) {
     prim[7] = 0x2D;
     SetSemiTrans(prim, obj[0xD] >> 7);
     *(u32 *)(prim + 0xC) = *(u32 *)(src + 0);

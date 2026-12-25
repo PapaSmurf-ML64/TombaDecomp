@@ -13,7 +13,7 @@ extern void func_80115DB0(Obj *);
 
 /* Run the object handler for the current stage. */
 void func_800340FC(Obj *obj) {
-    switch (D_8009BCC8) {
+    switch (g_Stage) {
     case 1:
         func_8011FD7C(obj);
         break;
@@ -103,15 +103,15 @@ void func_800341AC(Obj *obj) {
 #ifdef VERSION_JP
         if (obj->variant == 0) {
             obj->inView = 1;
-            func_80018C8C(obj);
+            ObjList4_Push(obj);
         } else {
-            func_80022E44(obj);
+            Obj_DispatchIfVisible(obj);
         }
 #else
         switch (obj->variant) {
         case 0:
             obj->inView = 1;
-            func_80018C8C(obj);
+            ObjList4_Push(obj);
             break;
         case 2:
             if (D_8009C1C0) {
@@ -122,7 +122,7 @@ void func_800341AC(Obj *obj) {
         case 1:
         case 3:
         case 4:
-            func_80022E44(obj);
+            Obj_DispatchIfVisible(obj);
             break;
         }
 #endif
@@ -130,7 +130,7 @@ void func_800341AC(Obj *obj) {
     case 2:
         break;
     case 3:
-        func_800187D4(obj);
+        Actor_FreeType4(obj);
         break;
     }
 }
@@ -139,7 +139,7 @@ extern void (*D_8007D57C[])(u8 *);
 
 /* Runs the update handler D_8007D57C[type] for each active entry of
    D_800A3D08 (10 entries of 0x6C bytes), index kept in scratchpad D_1F800198. */
-void func_8003438C(void) {
+void ObjPool10_Update(void) {
     u8 *p = D_800A3D08;
     for (D_1F800198 = 0; D_1F800198 < 10; D_1F800198++, p += 0x6C) {
         if (p[0] != 0) {
@@ -151,7 +151,7 @@ void func_8003438C(void) {
 
 /* Probably a screen-fixed object: state 0 saves its position (0x30/0x34),
    state 1 places it relative to the camera scroll (D_1F800176/186) and
-   draws it (func_80018D40); id 0x1B is hidden while D_8009C3F0 == 0xFF. */
+   draws it (ObjList6_Push); id 0x1B is hidden while D_8009C3F0 == 0xFF. */
 void func_80034420(u8 *o) {
     switch (o[4]) {
     case 0:
@@ -168,7 +168,7 @@ void func_80034420(u8 *o) {
         o[1] = 1;
         *(s16 *)(o + 0x12) = *(s32 *)(o + 0x30) - D_1F800176;
         *(s16 *)(o + 0x16) = *(s32 *)(o + 0x34) - D_1F800186;
-        func_80018D40(o);
+        ObjList6_Push(o);
         break;
     case 2:
         o[4]++;
@@ -180,18 +180,18 @@ void func_80034420(u8 *o) {
 }
 
 extern u8 D_8009BCA6;
-extern void func_8003F1D4(void);
+extern void PoolEC_Update(void);
 
 /* Per-frame player/object update: pick the player variant (unk2) for the
    current stage/area, then (except in stage 6 area 0 and stage 9 areas
    >= 6) run the player handler and, unless area 7 with D_8009BCA6 set, the
-   D_800B07D8 entries (func_8003F1D4). */
-void func_80034524(void) {
-    Obj *pl = &D_800A5398;
+   g_PoolEC entries (PoolEC_Update). */
+void Player_Update(void) {
+    Obj *pl = &g_Player;
     D_800A539A = 0;
-    switch (D_8009BCC8) {
+    switch (g_Stage) {
     case 2:
-        switch (D_8009BCCA) {
+        switch (g_Area) {
         case 0:
             D_800A539A = 1;
             break;
@@ -202,7 +202,7 @@ void func_80034524(void) {
         break;
     case 5:
     case 8:
-        switch (D_8009BCCA) {
+        switch (g_Area) {
         case 0:
         case 2:
             pl->type = 2;
@@ -210,7 +210,7 @@ void func_80034524(void) {
         }
         break;
     case 0x13:
-        switch (D_8009BCCA) {
+        switch (g_Area) {
         case 0:
             D_800A539A = 1;
             break;
@@ -220,19 +220,19 @@ void func_80034524(void) {
         }
         break;
     }
-    if (D_8009BCC8 == 6 && D_8009BCCA == 0) {
+    if (g_Stage == 6 && g_Area == 0) {
         return;
     }
-    if (D_8009BCC8 == 9 && D_8009BCCA >= 6) {
+    if (g_Stage == 9 && g_Area >= 6) {
         return;
     }
     if (pl->active != 0) {
         func_800346A8((u8 *)pl);
     }
-    if (D_8009BCCA == 7 && D_8009BCA6 != 0) {
+    if (g_Area == 7 && D_8009BCA6 != 0) {
         return;
     }
-    func_8003F1D4();
+    PoolEC_Update();
 }
 
 extern void func_80101574(u8 *);

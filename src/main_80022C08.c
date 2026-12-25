@@ -19,10 +19,10 @@ extern void func_80068A1C(void);
 extern u8 D_8009BCDD;
 extern s32 D_8009BCFC[][8];
 extern s16 D_800B0778;
-extern void func_8002907C(u8 *);
+extern void Hud_UpdateGauges(u8 *);
 
 /* Dispatch an active object inside the camera window with the given margin. */
-s32 func_80022C08(Obj *obj, s32 margin)
+s32 Obj_DispatchIfVisibleMargin(Obj *obj, s32 margin)
 {
     if (!obj->active) return 0;
     obj->inView = 0;
@@ -30,38 +30,38 @@ s32 func_80022C08(Obj *obj, s32 margin)
     if ((u16)(D_1F800186 - obj->y.h.i + margin) > 240 + (s16)margin * 2) return 0;
     obj->inView = 1;
     switch (obj->dispatchList & 0x7F) {
-    case 1: func_80018BC8(obj); break;
-    case 2: func_80018C04(obj); break;
-    case 3: func_80018C40(obj); break;
-    case 4: func_80018C8C(obj); break;
-    case 5: func_80018D04(obj); break;
-    case 7: func_80018D40(obj); break;
-    case 8: func_80018CC8(obj); break;
+    case 1: ObjList1_Push(obj); break;
+    case 2: ObjList2_Push(obj); break;
+    case 3: ObjList3_Push(obj); break;
+    case 4: ObjList4_Push(obj); break;
+    case 5: ObjList5_Push(obj); break;
+    case 7: ObjList6_Push(obj); break;
+    case 8: ObjList7_Push(obj); break;
     }
     return 1;
 }
 
 /* Dispatch an active object inside the horizontal camera bounds with the given margin. */
-s32 func_80022D3C(Obj *obj, s32 margin)
+s32 Obj_DispatchIfVisibleX(Obj *obj, s32 margin)
 {
     if (!obj->active) return 0;
     obj->inView = 0;
     if ((u16)(obj->xRef->h.i - D_1F800176 + margin) > 320 + (s16)margin * 2) return 0;
     obj->inView = 1;
     switch (obj->dispatchList & 0x7F) {
-    case 1: func_80018BC8(obj); break;
-    case 2: func_80018C04(obj); break;
-    case 3: func_80018C40(obj); break;
-    case 4: func_80018C8C(obj); break;
-    case 5: func_80018D04(obj); break;
-    case 7: func_80018D40(obj); break;
-    case 8: func_80018CC8(obj); break;
+    case 1: ObjList1_Push(obj); break;
+    case 2: ObjList2_Push(obj); break;
+    case 3: ObjList3_Push(obj); break;
+    case 4: ObjList4_Push(obj); break;
+    case 5: ObjList5_Push(obj); break;
+    case 7: ObjList6_Push(obj); break;
+    case 8: ObjList7_Push(obj); break;
     }
     return 1;
 }
 
 /* Dispatch an active object within 64 pixels of the camera window. */
-s32 func_80022E44(void *p)
+s32 Obj_DispatchIfVisible(void *p)
 {
     Obj *obj = p;
 
@@ -71,19 +71,19 @@ s32 func_80022E44(void *p)
     if ((u16)(D_1F800186 - obj->y.h.i + 64) >= 369) return 0;
     obj->inView = 1;
     switch (obj->dispatchList & 0x7F) {
-    case 1: func_80018BC8(obj); break;
-    case 2: func_80018C04(obj); break;
-    case 3: func_80018C40(obj); break;
-    case 4: func_80018C8C(obj); break;
-    case 5: func_80018D04(obj); break;
-    case 7: func_80018D40(obj); break;
-    case 8: func_80018CC8(obj); break;
+    case 1: ObjList1_Push(obj); break;
+    case 2: ObjList2_Push(obj); break;
+    case 3: ObjList3_Push(obj); break;
+    case 4: ObjList4_Push(obj); break;
+    case 5: ObjList5_Push(obj); break;
+    case 7: ObjList6_Push(obj); break;
+    case 8: ObjList7_Push(obj); break;
     }
     return 1;
 }
 
 /* Test whether the active object lies within the camera window. */
-s32 func_80022F6C(Obj *obj) {
+s32 Obj_IsVisible(Obj *obj) {
     /* GCC 2.7.2 keeps the object pointer in a1 for the y check. */
     register Obj *position __asm__("$5") = obj;
     s32 result;
@@ -103,7 +103,7 @@ done:
 }
 
 /* Returns whether (x,y) is within the camera window (0x1C1 x 0x171). */
-s32 func_80022FD8(s16 x, s16 y)
+s32 Camera_IsPointVisible(s16 x, s16 y)
 {
     if ((u16)(x - D_1F800176 + 0x40) < 0x1C1)
         return (u16)(D_1F800186 - y + 0x40) < 0x171;
@@ -112,7 +112,7 @@ s32 func_80022FD8(s16 x, s16 y)
 
 /* Mark active objects outside the camera bounds for removal. */
 
-void func_80023020(Obj *obj) {
+void Obj_CullOffscreen(Obj *obj) {
     u8 frame[1]; /* Preserve the retail leaf function's stack frame. */
 
     if (obj->active) {
@@ -139,7 +139,7 @@ void func_80023020(Obj *obj) {
 }
 
 /* Mark active objects outside the expanded camera bounds for removal. */
-void func_800230BC(Obj *obj, s16 margin) {
+void Obj_CullOffscreenWide(Obj *obj, s16 margin) {
     u8 frame[1]; /* Preserve the retail leaf function's stack frame. */
 
     if (obj->active) {
@@ -169,7 +169,7 @@ void func_800230BC(Obj *obj, s16 margin) {
 }
 
 /* Approximate an angle in 256 units per turn using the smaller component ratio. */
-s32 func_80023168(s32 dx, s32 dy) {
+s32 Math_Atan2(s32 dx, s32 dy) {
     s32 angle;
 
     if (dx == 0) {
@@ -210,11 +210,11 @@ s32 func_80023168(s32 dx, s32 dy) {
     return 128 - angle;
 }
 
-/* Returns func_80023168(dx,dy) for two packed points, or 0 if they are equal (probably an angle). */
-s32 func_8002331C(SVec2 a, SVec2 b)
+/* Returns Math_Atan2(dx,dy) for two packed points, or 0 if they are equal (probably an angle). */
+s32 Math_AngleBetween(SVec2 a, SVec2 b)
 {
     if (a.x == b.x && a.y == b.y) return 0;
-    return func_80023168(b.x - a.x, b.y - a.y);
+    return Math_Atan2(b.x - a.x, b.y - a.y);
 }
 
 /* Set up the double-buffer pointer pair of an object for the current frame parity. */
@@ -232,8 +232,8 @@ void func_8002337C(u8 *a)
 extern s32 *D_800A38EC, *D_800A38F0;
 
 /* Set movement and depth pointers for the player, camera and three object pools. */
-void func_800233B8(void) {
-    Obj *player = &D_800A5398;
+void Obj_AssignAxisPointers(void) {
+    Obj *player = &g_Player;
 
     if (!(D_1F8001C8 & 1)) {
         D_800A53D8 = (s16 *)&player->x;
@@ -243,18 +243,18 @@ void func_800233B8(void) {
         D_800A53D8 = (s16 *)&player->z;
     }
     if (!(D_1F8001C8 & 1)) {
-        s32 *x = (s32 *)&D_1F8000C0.h[6];
+        s32 *x = (s32 *)&sp_ViewCam.h[6];
 
         D_800A38EC = x;
         D_800A38F0 = x + 2;
     } else {
-        s32 *x = (s32 *)&D_1F8000C0.h[6];
+        s32 *x = (s32 *)&sp_ViewCam.h[6];
 
         D_800A38F0 = x;
         D_800A38EC = x + 2;
     }
     {
-        u8 *entry = D_800B07D8[0];
+        u8 *entry = g_PoolEC[0];
 
         for (D_1F80019C = 0; D_1F80019C < 4; D_1F80019C++, entry += 0xEC) {
             Obj *obj = (Obj *)entry;
@@ -271,7 +271,7 @@ void func_800233B8(void) {
         }
     }
     {
-        u8 *entry = D_800A5970[0];
+        u8 *entry = g_ActorPool[0];
 
         for (D_1F80019C = 0; D_1F80019C < 200; D_1F80019C++, entry += 0xD4) {
             Obj *obj = (Obj *)entry;
@@ -307,7 +307,7 @@ void func_800233B8(void) {
 }
 
 /* Return the selected bit mask for the current stage. */
-s32 func_80023608(s32 n) {
+s32 StageFlags_Get(s32 n) {
 #ifdef VERSION_JP
     s32 word = n / 32;
     s32 bit = n % 32;
@@ -316,7 +316,7 @@ s32 func_80023608(s32 n) {
     u32 stage;
 
     do {
-        base = (u8 *)&D_8009BCC8;
+        base = (u8 *)&g_Stage;
     } while (0);
     stage = *(u16 *)base;
     base += 0x34;
@@ -329,7 +329,7 @@ s32 func_80023608(s32 n) {
     s32 row;
 
     do {
-        stage = D_8009BCC8;
+        stage = g_Stage;
     } while (0);
     row = stage;
     if (stage == 16) {
@@ -342,7 +342,7 @@ s32 func_80023608(s32 n) {
 }
 
 /* Set the selected flag for the current stage. */
-void func_8002367C(s32 n) {
+void StageFlags_Set(s32 n) {
 #ifdef VERSION_JP
     s32 word = n / 32;
     s32 bit = n % 32;
@@ -351,7 +351,7 @@ void func_8002367C(s32 n) {
     u32 stage;
 
     do {
-        base = (u8 *)&D_8009BCC8;
+        base = (u8 *)&g_Stage;
     } while (0);
     stage = *(u16 *)base;
     base += 0x34;
@@ -364,7 +364,7 @@ void func_8002367C(s32 n) {
     s32 row;
 
     do {
-        stage = D_8009BCC8;
+        stage = g_Stage;
     } while (0);
     row = stage;
     if (stage == 16) {
@@ -377,21 +377,21 @@ void func_8002367C(s32 n) {
 }
 
 /* Test the current area flag after summing the area counts of earlier stages. */
-s32 func_800236F4(s32 n) {
+s32 StageFlags_Test(s32 n) {
     s32 i;
     s32 index = 0;
     u8 *base;
     s32 bit;
     u32 *flags;
 
-    for (i = 0; i < D_8009BCC8; i++) {
+    for (i = 0; i < g_Stage; i++) {
 #ifdef VERSION_JP
         index += (u16)D_8007B294[i] * 2;
 #else
         index += (u16)D_8007B294[i];
 #endif
     }
-    base = (u8 *)&D_8009BCCA;
+    base = (u8 *)&g_Area;
 #ifdef VERSION_JP
     index += *(u16 *)base * 2;
 #else
@@ -406,21 +406,21 @@ s32 func_800236F4(s32 n) {
 }
 
 /* Set a flag after summing the area counts of earlier stages. */
-void func_80023794(s32 n) {
+void AreaFlags_Set(s32 n) {
     s32 i;
     s32 index = 0;
     u8 *base;
     s32 bit;
     u32 *flags;
 
-    for (i = 0; i < D_8009BCC8; i++) {
+    for (i = 0; i < g_Stage; i++) {
 #ifdef VERSION_JP
         index += (u16)D_8007B294[i] * 2;
 #else
         index += (u16)D_8007B294[i];
 #endif
     }
-    base = (u8 *)&D_8009BCCA;
+    base = (u8 *)&g_Area;
 #ifdef VERSION_JP
     index += *(u16 *)base * 2;
 #else
@@ -435,7 +435,7 @@ void func_80023794(s32 n) {
 }
 
 /* Insertion sort of n u32 values (ascending). */
-void func_80023840(s32 n, u32 *a)
+void Sort_U32Insertion(s32 n, u32 *a)
 {
     s32 i, j;
     u32 v;
@@ -450,7 +450,7 @@ void func_80023840(s32 n, u32 *a)
 /* Spawn a type-3 actor at (x,y,z) (16.16 fixed). */
 void func_800238B0(u8 a, s16 x, s16 y, s16 z)
 {
-    u8 *p = func_800183E4();
+    u8 *p = Actor_AllocType3();
     if (p) {
         p[0] = 1;
         p[2] = a;
@@ -470,7 +470,7 @@ Obj *func_80023928(u8 *entry) {
     Obj *obj;
     s32 bit;
 
-    for (i = 0; i < D_8009BCC8; i++) {
+    for (i = 0; i < g_Stage; i++) {
 #ifdef VERSION_JP
         index += (u16)D_8007B294[i] * 2;
 #else
@@ -478,9 +478,9 @@ Obj *func_80023928(u8 *entry) {
 #endif
     }
 #ifdef VERSION_JP
-    index += D_8009BCCA * 2;
+    index += g_Area * 2;
 #else
-    index += D_8009BCCA;
+    index += g_Area;
 #endif
     if (n >= 32) {
         index++;
@@ -492,7 +492,7 @@ Obj *func_80023928(u8 *entry) {
     if (entry[4] != 2) {
         return NULL;
     }
-    obj = func_80018354();
+    obj = Actor_AllocType2();
     if (obj == NULL) {
         return NULL;
     }
@@ -522,7 +522,7 @@ typedef struct {
 extern u8 D_800A1FF8[], D_800A2008[];
 
 /* Draw a string of eight-pixel glyphs and add the texture page command. */
-void func_80023AA4(s32 left, s32 top, s16 palette, u8 *string) {
+void Text_DrawGlyphs8(s32 left, s32 top, s16 palette, u8 *string) {
     typedef struct {
         MenuTag header;
         u8 r, g, b, code;
@@ -556,7 +556,7 @@ void func_80023AA4(s32 left, s32 top, s16 palette, u8 *string) {
         glyph->clut = GetClut(368, palette + 496);
         packet = (Glyph *)D_8009C8A8;
         *packet = *glyph;
-        ot = (MenuTag *)D_1F8001E0;
+        ot = (MenuTag *)sp_CurFrameBuffer;
         packet->header.tag = ot->tag;
         ot->tag = (u32)packet;
         D_8009C8A8 += sizeof(Glyph);
@@ -568,7 +568,7 @@ void func_80023AA4(s32 left, s32 top, s16 palette, u8 *string) {
         MenuTag *ot;
 
         SetDrawMode(mode, 0, 0, 21, 0);
-        ot = (MenuTag *)D_1F8001E0;
+        ot = (MenuTag *)sp_CurFrameBuffer;
         mode->tag = ot->tag;
         ot->tag = (u32)mode;
         D_8009C8A8 += 12;
@@ -585,22 +585,22 @@ typedef struct {
 } MenuSprite;
 
 #ifndef VERSION_JP
-extern void func_80024008(s16, s16, s16, s16, s16);
+extern void Menu_DrawScaledRect(s16, s16, s16, s16, s16);
 void func_80023ED0(s16 x, s16 y, s16 index);
 
 /* Draw a seven-by-six checkerboard of alternating sprites. */
-void func_80023CE0(s32 first, s16 angle)
+void Gfx_DrawCheckerboard(s32 first, s16 angle)
 {
     s32 row, col;
     MenuTag *mode, *ot;
 
 #ifdef VERSION_EU
-    func_80024008(192, 160, 0, 0, angle);
+    Menu_DrawScaledRect(192, 160, 0, 0, angle);
 #else
     if (GetGraphType() != 1) {
         GetGraphType();
     }
-    func_80024008(192, 128, 0, 0, angle);
+    Menu_DrawScaledRect(192, 128, 0, 0, angle);
 #endif
     for (row = 0; row < 6; row++) {
         for (col = 0; col < 7; col++) {
@@ -613,7 +613,7 @@ void func_80023CE0(s32 first, s16 angle)
     }
     mode = (MenuTag *)D_8009C8A8;
     SetDrawMode(mode, 0, 0, 0, 0);
-    ot = (MenuTag *)D_1F8001E0;
+    ot = (MenuTag *)sp_CurFrameBuffer;
     mode->tag = ot->tag;
     ot->tag = (u32)mode;
     D_8009C8A8 += 12;
@@ -623,14 +623,14 @@ void func_80023CE0(s32 first, s16 angle)
 void func_80023E44(s16 v)
 {
 #ifdef VERSION_EU
-    func_80024008(0x68, 0x60, 1, 0x14, v);
-    func_80024008(0xA0, 0x60, 2, 0x14, v);
+    Menu_DrawScaledRect(0x68, 0x60, 1, 0x14, v);
+    Menu_DrawScaledRect(0xA0, 0x60, 2, 0x14, v);
 #else
     s32 h;
     if (GetGraphType() == 1 || GetGraphType() == 2) h = 0x24;
     else h = 0x14;
-    func_80024008(0x68, 0x60, 1, h, v);
-    func_80024008(0xA0, 0x60, 2, h, v);
+    Menu_DrawScaledRect(0x68, 0x60, 1, h, v);
+    Menu_DrawScaledRect(0xA0, 0x60, 2, h, v);
 #endif
 }
 
@@ -656,7 +656,7 @@ void func_80023ED0(s16 x, s16 y, s16 index)
     sprite->w = D_8007B2F8[index * 6];
     sprite->h = D_8007B2FA[index * 6];
     sprite->clut = GetClut(D_8007B2FC[index * 6], D_8007B2FE[index * 6]);
-    ot = (MenuTag *)D_1F8001E0;
+    ot = (MenuTag *)sp_CurFrameBuffer;
     sprite->header.tag = ot->tag;
     ot->tag = (u32)sprite;
     D_8009C8A8 += sizeof(MenuSprite);
@@ -673,7 +673,7 @@ extern MenuSize D_8007B310[][6];
 extern s16 D_8007B314[], D_8007B316[];
 
 /* Expand a menu texture about its center and prepend it to the ordering table. */
-void func_80024008(s16 x, s16 y, s16 index, s16 page, s16 angle) {
+void Menu_DrawScaledRect(s16 x, s16 y, s16 index, s16 page, s16 angle) {
     typedef struct {
         MenuTag header;
         u8 r, g, b, code;
@@ -697,10 +697,10 @@ void func_80024008(s16 x, s16 y, s16 index, s16 page, s16 angle) {
     s32 i;
 
     if (!index) {
-        sample = D_8007D988[angle];
+        sample = g_SinTable[angle];
         size = (u32)sample >> 11;
     } else {
-        sample = D_8007D988[angle];
+        sample = g_SinTable[angle];
         sample = (sample * 4) >> 12;
         size = sample + 4;
     }
@@ -734,7 +734,7 @@ void func_80024008(s16 x, s16 y, s16 index, s16 page, s16 angle) {
     quad->clut = GetClut(D_8007B314[i * 6], D_8007B316[i * 6]);
     quad->page = page;
 
-    ot = (MenuTag *)D_1F8001E0;
+    ot = (MenuTag *)sp_CurFrameBuffer;
     quad->header.tag = ot->tag;
     ot->tag = (u32)quad;
     D_8009C8A8 += sizeof(MenuQuad);
@@ -744,8 +744,8 @@ void func_80024008(s16 x, s16 y, s16 index, s16 page, s16 angle) {
 /* Set the stage/area flag bit given by the current stage/area table. */
 void func_80024254(void)
 {
-    u8 *base = (u8 *)&D_8009BCC8;
-    u8 *p = D_8007C110[*(u16 *)base] + D_8009BCCA * 2;
+    u8 *base = (u8 *)&g_Stage;
+    u8 *p = D_8007C110[*(u16 *)base] + g_Area * 2;
     u16 *f = (u16 *)(base + 0x964);
     f[p[0]] |= 1 << p[1];
 }
@@ -755,7 +755,7 @@ extern s16 **D_8007BF78[];
 /* Load three fixed-point coordinates and apply area-specific X overrides. */
 void func_800242AC(u8 *data)
 {
-    u16 *stage = &D_8009BCC8;
+    u16 *stage = &g_Stage;
     /* Read the adjacent stage and area pair, then reload stage after the stores. */
     s16 *p = D_8007BF78[*(volatile u16 *)stage][stage[1]] + D_8009BCEA * 4;
 
@@ -765,20 +765,20 @@ void func_800242AC(u8 *data)
     *(s32 *)(data + 0xE4) = p[1] << 16;
     switch (*stage) {
     case 0:
-        if (!D_8009C617 && D_8009BCCA == 0) {
+        if (!D_8009C617 && g_Area == 0) {
             *(s16 *)(data + 0xDE) = 64;
-        } else if (D_8009BCCA == 3) {
+        } else if (g_Area == 3) {
             *(s16 *)(data + 0xDE) = 210;
         }
         break;
     case 2:
-        if (D_8009BCCA == 4) *(s16 *)(data + 0xDE) = 144;
+        if (g_Area == 4) *(s16 *)(data + 0xDE) = 144;
         break;
     case 4:
-        if (D_8009BCCA == 15) *(s16 *)(data + 0xDE) = 144;
+        if (g_Area == 15) *(s16 *)(data + 0xDE) = 144;
         break;
     case 10:
-        if (D_8009BCCA == 8) *(s16 *)(data + 0xDE) = 144;
+        if (g_Area == 8) *(s16 *)(data + 0xDE) = 144;
         break;
     }
 #else
@@ -787,28 +787,28 @@ void func_800242AC(u8 *data)
     *(s32 *)(data + 0xF4) = p[1] << 16;
     switch (*stage) {
     case 0:
-        if (!D_8009C617 && D_8009BCCA == 0) {
+        if (!D_8009C617 && g_Area == 0) {
             *(s16 *)(data + 0xEE) = 64;
-        } else if (D_8009BCCA == 3) {
+        } else if (g_Area == 3) {
             *(s16 *)(data + 0xEE) = 210;
         }
         break;
     case 2:
-        if (D_8009BCCA == 4) *(s16 *)(data + 0xEE) = 144;
+        if (g_Area == 4) *(s16 *)(data + 0xEE) = 144;
         break;
     case 4:
-        if (D_8009BCCA == 15) *(s16 *)(data + 0xEE) = 144;
+        if (g_Area == 15) *(s16 *)(data + 0xEE) = 144;
         break;
     case 10:
-        if (D_8009BCCA == 8) *(s16 *)(data + 0xEE) = 144;
+        if (g_Area == 8) *(s16 *)(data + 0xEE) = 144;
         break;
     }
 #endif
 }
 
 /* Set the player's entry position and facing axes, and flag the current area. */
-void func_800243E8(void) {
-    Obj *player = &D_800A5398;
+void Player_SetEntryPosition(void) {
+    Obj *player = &g_Player;
     s16 *p;
     u16 flags;
     u8 *base;
@@ -816,19 +816,19 @@ void func_800243E8(void) {
     u16 *marked;
 
     player->active = 3;
-    if (D_1F8001D4->pad50[0x18]) {
+    if (sp_CurThread->pad50[0x18]) {
         D_8009C618 = 4;
-        if (*(u32 *)&D_8009BCC8 == 0x20000) {
+        if (*(u32 *)&g_Stage == 0x20000) {
             D_8009BCEA = 2;
         }
     }
-    p = D_8007BF78[D_8009BCC8][D_8009BCCA] + D_8009BCEA * 4;
+    p = D_8007BF78[g_Stage][g_Area] + D_8009BCEA * 4;
     player->x.w = *p++ << 16;
     player->y.w = *p++ << 16;
     player->z.w = *p << 16;
     flags = p[1];
     D_1F8001C8 = flags & 1;
-    D_8009BCA0.pad2D[0] = flags >> 8;
+    g_GameState.pad2D[0] = flags >> 8;
     if (!D_1F8001C8) {
         player->xRef = &player->x;
         player->xRef2 = &player->z;
@@ -838,9 +838,9 @@ void func_800243E8(void) {
     }
     /* Keep the area flag store ahead of the entry mode load. */
     do {
-        base = &D_8009BCA0.unk2C;
+        base = &g_GameState.unk2C;
         *base = player->xRef2->h.i / 90;
-        area = D_8007C110[D_8009BCC8] + D_8009BCCA * 2;
+        area = D_8007C110[g_Stage] + g_Area * 2;
         marked = (u16 *)(base + 0x960);
         marked[area[0]] |= 1 << area[1];
     } while (0);
@@ -852,16 +852,16 @@ void func_800243E8(void) {
         player->x.h.i = *(s16 *)((u8 *)player + 0xEE);
 #endif
         player->y.h.i -= 260;
-    } else if (D_1F8001D4->pad50[0x18]) {
-        D_1F8001D4->pad50[0x18] = 0;
-        *(PlayerPosition *)&D_800A5398.x = D_8009C61C;
+    } else if (sp_CurThread->pad50[0x18]) {
+        sp_CurThread->pad50[0x18] = 0;
+        *(PlayerPosition *)&g_Player.x = D_8009C61C;
     }
 }
 
 /* Copy the 4 u16 params for the current stage/area into obj+0x2C..0x32. */
 void func_80024624(u16 *a)
 {
-    u16 *p = (u16 *)(D_8007B680[D_8009BCC8] + D_8009BCCA);
+    u16 *p = (u16 *)(D_8007B680[g_Stage] + g_Area);
     a[0x16] = *p++;
     a[0x17] = *p++;
     a[0x18] = *p;
@@ -869,12 +869,12 @@ void func_80024624(u16 *a)
 }
 
 /* Copy the 4th u16 param for the current stage/area into obj+0x32. */
-void func_8002467C(u16 *a) { Frame8 *p = D_8007B680[D_8009BCC8] + D_8009BCCA; a[0x19] = p->unk6; }
+void func_8002467C(u16 *a) { Frame8 *p = D_8007B680[g_Stage] + g_Area; a[0x19] = p->unk6; }
 
 extern s32 D_1F8000E0, D_1F8000E8, D_1F8000EC, D_1F8000F4, D_1F800188;
 
 /* Initialize the camera at the stage entry, clamped to the area bounds. */
-void func_800246B0(void)
+void Camera_InitArea(void)
 {
     u8 pad[48]; /* Unused space in the original frame. */
     u8 *cam = D_800A38B8;
@@ -888,18 +888,18 @@ void func_800246B0(void)
     s32 *axis;
 
     *cam = 1;
-    bounds = (u16 *)(D_8007B680[D_8009BCC8] + D_8009BCCA);
+    bounds = (u16 *)(D_8007B680[g_Stage] + g_Area);
     D_800A38E4 = *bounds++;
     D_800A38E6 = *bounds++;
     D_800A38E8 = *bounds++;
     D_800A38EA = *bounds;
     if (!(D_1F8001C8 & 1)) {
-        s32 *x = (s32 *)&D_1F8000C0.h[6];
+        s32 *x = (s32 *)&sp_ViewCam.h[6];
 
         D_800A38EC = x;
         D_800A38F0 = x + 2;
     } else {
-        s32 *x = (s32 *)&D_1F8000C0.h[6];
+        s32 *x = (s32 *)&sp_ViewCam.h[6];
 
         D_800A38F0 = x;
         D_800A38EC = x + 2;
@@ -911,17 +911,17 @@ void func_800246B0(void)
 #else
     D_1F8000E0 = 0;
     D_1F8000E4 = 0;
-    stage = &D_8009BCC8;
-    if ((*stage == 4 && D_8009BCCA < 4) || *(u32 *)stage == 0x50000) {
+    stage = &g_Stage;
+    if ((*stage == 4 && g_Area < 4) || *(u32 *)stage == 0x50000) {
         D_1F8000E8 = -(576 << 16);
     } else {
         D_1F8000E8 = -(544 << 16);
     }
 #endif
-    p = D_8007BF78[D_8009BCC8][D_8009BCCA];
+    p = D_8007BF78[g_Stage][g_Area];
     p += D_8009BCEA * 4;
     /* Other task states leave bias unset in the original. */
-    switch (D_1F8001D4->exitRequest) {
+    switch (sp_CurThread->exitRequest) {
     case 1:
     case 2:
         bias = -56;
@@ -1013,7 +1013,7 @@ void func_800246B0(void)
         *(s32 *)(cam + 0x78) = 0;
         *(s32 *)(cam + 0x7C) = (s16)D_1F8001C8 * 90 << 8;
     }
-    func_8002A0A0(cam);
+    Camera_SetMatrix(cam);
     D_1F800174 = *(s32 *)(cam + 8);
     D_1F800178 = *(s32 *)(cam + 0xC);
     D_1F80017C = *(s32 *)(cam + 0x10);
@@ -1028,7 +1028,7 @@ void func_80024AA8(Blk32 *s, Blk32 *d) { *d = *s; }
 /* Copy the 32-byte scratchpad block D_1F8000F8 (probably a matrix) to d. */
 void func_80024AEC(void *d) { *(Blk32 *)d = D_1F8000F8; }
 
-extern void func_80024BD4(u8 *);
+extern void Gte_SetLighting(u8 *);
 /* Init the object matrix/light parameters. */
 void func_80024B3C(u8 *o)
 {
@@ -1042,7 +1042,7 @@ void func_80024B3C(u8 *o)
     o[0x40] = 0xC0;
     o[0x41] = 0xC0;
     o[0x42] = 0xC0;
-    func_80024BD4(o);
+    Gte_SetLighting(o);
 }
 
 void SetFarColor(s32, s32, s32);
@@ -1052,7 +1052,7 @@ void ApplyMatrix(void *, void *, void *);
 void SetFogNear(s32, s32);
 
 /* Set the lighting colors, rotate the light direction, and configure fog. */
-void func_80024BD4(u8 *obj) {
+void Gte_SetLighting(u8 *obj) {
     s16 vertical[4];
     s32 direction[3];
     s32 z;
@@ -1231,7 +1231,7 @@ void *func_80022B20(u8 *src, u32 *ot) {
                     u8 *p;
                     gte_avsz3();
                     gte_stotz(&ot_slot);
-                    p = D_1F800164;
+                    p = sp_NextPrim;
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
                     if (*(u16 *)(p + 0xA) < 241 || *(u16 *)(p + 0x12) < 241 || *(u16 *)(p + 0x1A) < 241) {
                         if (*(u16 *)(p + 8) < 321 || *(u16 *)(p + 0x10) < 321 || *(u16 *)(p + 0x18) < 321) {
@@ -1240,11 +1240,11 @@ void *func_80022B20(u8 *src, u32 *ot) {
                             *(u32 *)(p + 0x14) = m->uv1_tpage;
                             *(u16 *)(p + 0x1C) = m->uv2;
                             ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
-                            if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                            if ((u32)((u8 *)ot_slot - sp_CurFrameBuffer) < 0xCA0) {
                                 u32 tag = *ot_slot;
                                 *ot_slot = (u32)p;
                                 ((PrimTag *)p)->tag = tag | prim_len;
-                                D_1F800164 += 0x20;
+                                sp_NextPrim += 0x20;
                             }
                         }
                     }
@@ -1276,7 +1276,7 @@ void *func_80022CF0(u8 *src, u32 *ot) {
                 gte_nclip();
                 gte_stopz(&D_1F800070);
                 if (D_1F800070 > 0) {
-                    u8 *p = D_1F800164;
+                    u8 *p = sp_NextPrim;
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
                     gte_ldv0(src + 0x2C);
                     gte_rtps();
@@ -1293,11 +1293,11 @@ void *func_80022CF0(u8 *src, u32 *ot) {
                                 *(u16 *)(p + 0x1C) = *(u16 *)(m + 0xC);
                                 *(u16 *)(p + 0x24) = *(u16 *)(m + 0x10);
                                 ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
-                                if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                                if ((u32)((u8 *)ot_slot - sp_CurFrameBuffer) < 0xCA0) {
                                     u32 tag = *ot_slot;
                                     *ot_slot = (u32)p;
                                     ((PrimTag *)p)->tag = tag | prim_len;
-                                    D_1F800164 += 0x28;
+                                    sp_NextPrim += 0x28;
                                 }
                             }
                         }
@@ -1333,7 +1333,7 @@ void *func_80022F34(u8 *src, u32 *ot) {
                     u8 *p;
                     gte_avsz3();
                     gte_stotz(&ot_slot);
-                    p = D_1F800164;
+                    p = sp_NextPrim;
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x14), *(u32 *)(p + 0x20));
                     if (*(u16 *)(p + 0xA) < 241 || *(u16 *)(p + 0x16) < 241 || *(u16 *)(p + 0x22) < 241) {
                         if (*(u16 *)(p + 8) < 321 || *(u16 *)(p + 0x14) < 321 || *(u16 *)(p + 0x20) < 321) {
@@ -1344,11 +1344,11 @@ void *func_80022F34(u8 *src, u32 *ot) {
                             *(u32 *)(p + 0x18) = m->uv1_tpage;
                             *(u16 *)(p + 0x24) = m->uv2;
                             ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
-                            if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                            if ((u32)((u8 *)ot_slot - sp_CurFrameBuffer) < 0xCA0) {
                                 u32 tag = *ot_slot;
                                 *ot_slot = (u32)p;
                                 ((PrimTag *)p)->tag = tag | prim_len;
-                                D_1F800164 += 0x28;
+                                sp_NextPrim += 0x28;
                             }
                         }
                     }
@@ -1380,7 +1380,7 @@ void *func_8002311C(u8 *src, u32 *ot) {
                 gte_nclip();
                 gte_stopz(&D_1F800070);
                 if (D_1F800070 > 0) {
-                    u8 *p = D_1F800164;
+                    u8 *p = sp_NextPrim;
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x14), *(u32 *)(p + 0x20));
                     gte_ldv0(src + 0x38);
                     gte_rtps();
@@ -1400,11 +1400,11 @@ void *func_8002311C(u8 *src, u32 *ot) {
                                 *(u16 *)(p + 0x24) = m->uv2;
                                 *(u16 *)(p + 0x30) = m->uv3;
                                 ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
-                                if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                                if ((u32)((u8 *)ot_slot - sp_CurFrameBuffer) < 0xCA0) {
                                     u32 tag = *ot_slot;
                                     *ot_slot = (u32)p;
                                     ((PrimTag *)p)->tag = tag | prim_len;
-                                    D_1F800164 += 0x34;
+                                    sp_NextPrim += 0x34;
                                 }
                             }
                         }
@@ -1429,7 +1429,7 @@ void *func_80023384(u8 *src, u32 *ot) {
     if (count != 0) {
         u32 prim_len = 0x04000000;
         do {
-            u8 *p = D_1F800164;
+            u8 *p = sp_NextPrim;
             gte_ldv3c(src + 4);
             gte_rtpt();
             gte_stflg(&D_1F800070);
@@ -1447,11 +1447,11 @@ void *func_80023384(u8 *src, u32 *ot) {
                             gte_nccs();
                             gte_strgb(p + 4);
                             ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
-                            if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                            if ((u32)((u8 *)ot_slot - sp_CurFrameBuffer) < 0xCA0) {
                                 u32 tag = *ot_slot;
                                 *ot_slot = (u32)p;
                                 ((PrimTag *)p)->tag = tag | prim_len;
-                                D_1F800164 += 0x14;
+                                sp_NextPrim += 0x14;
                             }
                         }
                     }
@@ -1474,7 +1474,7 @@ void *func_80023534(u8 *src, u32 *ot) {
     if (count != 0) {
         u32 prim_len = 0x05000000;
         do {
-            u8 *p = D_1F800164;
+            u8 *p = sp_NextPrim;
             gte_ldv3c(src + 4);
             gte_rtpt();
             gte_stflg(&D_1F800070);
@@ -1497,11 +1497,11 @@ void *func_80023534(u8 *src, u32 *ot) {
                                 gte_nccs();
                                 gte_strgb(p + 4);
                                 ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
-                                if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                                if ((u32)((u8 *)ot_slot - sp_CurFrameBuffer) < 0xCA0) {
                                     u32 tag = *ot_slot;
                                     *ot_slot = (u32)p;
                                     ((PrimTag *)p)->tag = tag | prim_len;
-                                    D_1F800164 += 0x18;
+                                    sp_NextPrim += 0x18;
                                 }
                             }
                         }
@@ -1535,7 +1535,7 @@ void *func_8002374C(u8 *src, u32 *ot) {
                     u8 *p;
                     gte_avsz3();
                     gte_stotz(&ot_slot);
-                    p = D_1F800164;
+                    p = sp_NextPrim;
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
                     if (*(u16 *)(p + 0xA) < 241 || *(u16 *)(p + 0x12) < 241 || *(u16 *)(p + 0x1A) < 241) {
                         if (*(u16 *)(p + 8) < 321 || *(u16 *)(p + 0x10) < 321 || *(u16 *)(p + 0x18) < 321) {
@@ -1544,11 +1544,11 @@ void *func_8002374C(u8 *src, u32 *ot) {
                             gte_ncct();
                             gte_strgb3_m(*(u32 *)(p + 4), *(u32 *)(p + 0xC), *(u32 *)(p + 0x14));
                             ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
-                            if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                            if ((u32)((u8 *)ot_slot - sp_CurFrameBuffer) < 0xCA0) {
                                 u32 tag = *ot_slot;
                                 *ot_slot = (u32)p;
                                 ((PrimTag *)p)->tag = tag | prim_len;
-                                D_1F800164 += 0x1C;
+                                sp_NextPrim += 0x1C;
                             }
                         }
                     }
@@ -1578,7 +1578,7 @@ void *func_80023914(u8 *src, u32 *ot) {
                 gte_nclip();
                 gte_stopz(&D_1F800070);
                 if (D_1F800070 > 0) {
-                    u8 *p = D_1F800164;
+                    u8 *p = sp_NextPrim;
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
                     gte_ldv0(src + 0x28);
                     gte_rtps();
@@ -1597,11 +1597,11 @@ void *func_80023914(u8 *src, u32 *ot) {
                                 gte_ncct();
                                 gte_strgb3_m(*(u32 *)(p + 4), *(u32 *)(p + 0xC), *(u32 *)(p + 0x14));
                                 ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
-                                if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                                if ((u32)((u8 *)ot_slot - sp_CurFrameBuffer) < 0xCA0) {
                                     u32 tag = *ot_slot;
                                     *ot_slot = (u32)p;
                                     ((PrimTag *)p)->tag = tag | prim_len;
-                                    D_1F800164 += 0x24;
+                                    sp_NextPrim += 0x24;
                                 }
                             }
                         }
@@ -1626,7 +1626,7 @@ void *func_80023B64(u8 *src, u32 *ot) {
         u32 prim_len = 0x04000000;
         u32 *rgb = (u32 *)src;
         do {
-            u8 *p = D_1F800164;
+            u8 *p = sp_NextPrim;
             gte_ldv3c(src + 4);
             gte_rtpt();
             gte_stflg(&D_1F800070);
@@ -1641,11 +1641,11 @@ void *func_80023B64(u8 *src, u32 *ot) {
                         if (*(u16 *)(p + 8) < 321 || *(u16 *)(p + 0xC) < 321 || *(u16 *)(p + 0x10) < 321) {
                             *(u32 *)(p + 4) = *rgb;
                             ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
-                            if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                            if ((u32)((u8 *)ot_slot - sp_CurFrameBuffer) < 0xCA0) {
                                 u32 tag = *ot_slot;
                                 *ot_slot = (u32)p;
                                 ((PrimTag *)p)->tag = tag | prim_len;
-                                D_1F800164 += 0x14;
+                                sp_NextPrim += 0x14;
                             }
                         }
                     }
@@ -1670,7 +1670,7 @@ void *func_80023D04(u8 *src, u32 *ot) {
         u32 prim_len = 0x05000000;
         u32 *rgb = (u32 *)src;
         do {
-            u8 *p = D_1F800164;
+            u8 *p = sp_NextPrim;
             gte_ldv3c(src + 4);
             gte_rtpt();
             gte_stflg(&D_1F800070);
@@ -1690,11 +1690,11 @@ void *func_80023D04(u8 *src, u32 *ot) {
                             if (*(u16 *)(p + 8) < 321 || *(u16 *)(p + 0xC) < 321 || *(u16 *)(p + 0x10) < 321 || *(u16 *)(p + 0x14) < 321) {
                                 *(u32 *)(p + 4) = *rgb;
                                 ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
-                                if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                                if ((u32)((u8 *)ot_slot - sp_CurFrameBuffer) < 0xCA0) {
                                     u32 tag = *ot_slot;
                                     *ot_slot = (u32)p;
                                     ((PrimTag *)p)->tag = tag | prim_len;
-                                    D_1F800164 += 0x18;
+                                    sp_NextPrim += 0x18;
                                 }
                             }
                         }
@@ -1720,7 +1720,7 @@ void *func_80023F0C(u8 *src, u32 *ot) {
         u32 prim_len = 0x06000000;
         JpMdlG3 *m = (JpMdlG3 *)src;
         do {
-            u8 *p = D_1F800164;
+            u8 *p = sp_NextPrim;
             gte_ldv3c(src + 0xC);
             gte_rtpt();
             gte_stflg(&D_1F800070);
@@ -1737,11 +1737,11 @@ void *func_80023F0C(u8 *src, u32 *ot) {
                             *(u32 *)(p + 0xC) = m->rgb1;
                             *(u32 *)(p + 0x14) = m->rgb2;
                             ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
-                            if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                            if ((u32)((u8 *)ot_slot - sp_CurFrameBuffer) < 0xCA0) {
                                 u32 tag = *ot_slot;
                                 *ot_slot = (u32)p;
                                 ((PrimTag *)p)->tag = tag | prim_len;
-                                D_1F800164 += 0x1C;
+                                sp_NextPrim += 0x1C;
                             }
                         }
                     }
@@ -1766,7 +1766,7 @@ void *func_800240CC(u8 *src, u32 *ot) {
         u32 prim_len = 0x08000000;
         JpMdlG4 *m = (JpMdlG4 *)src;
         do {
-            u8 *p = D_1F800164;
+            u8 *p = sp_NextPrim;
             gte_ldv3c(src + 0x10);
             gte_rtpt();
             gte_stflg(&D_1F800070);
@@ -1789,11 +1789,11 @@ void *func_800240CC(u8 *src, u32 *ot) {
                                 *(u32 *)(p + 0x14) = m->rgb2;
                                 *(u32 *)(p + 0x1C) = m->rgb3;
                                 ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
-                                if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                                if ((u32)((u8 *)ot_slot - sp_CurFrameBuffer) < 0xCA0) {
                                     u32 tag = *ot_slot;
                                     *ot_slot = (u32)p;
                                     ((PrimTag *)p)->tag = tag | prim_len;
-                                    D_1F800164 += 0x24;
+                                    sp_NextPrim += 0x24;
                                 }
                             }
                         }
@@ -1830,7 +1830,7 @@ void *func_80024300(u8 *obj, u8 *src, u32 *ot) {
                     u8 *p;
                     gte_avsz3();
                     gte_stotz(&ot_slot);
-                    p = D_1F800164;
+                    p = sp_NextPrim;
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0xC), *(u32 *)(p + 0x10));
                     if (*(u16 *)(p + 0xA) < 241 || *(u16 *)(p + 0xE) < 241 || *(u16 *)(p + 0x12) < 241) {
                         if (*(u16 *)(p + 8) < 321 || *(u16 *)(p + 0xC) < 321 || *(u16 *)(p + 0x10) < 321) {
@@ -1848,11 +1848,11 @@ void *func_80024300(u8 *obj, u8 *src, u32 *ot) {
                             *(u32 *)dst = *(u32 *)(p + 4);
                             dst[3] = 0x21;
                             ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
-                            if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                            if ((u32)((u8 *)ot_slot - sp_CurFrameBuffer) < 0xCA0) {
                                 u32 tag = *ot_slot;
                                 *ot_slot = (u32)p;
                                 ((PrimTag *)p)->tag = tag | prim_len;
-                                D_1F800164 += 0x14;
+                                sp_NextPrim += 0x14;
                             }
                         }
                     }
@@ -1885,7 +1885,7 @@ void *func_8002457C(u8 *obj, u8 *src, u32 *ot) {
                 gte_nclip();
                 gte_stopz(&D_1F800070);
                 if (D_1F800070 > 0) {
-                    u8 *p = D_1F800164;
+                    u8 *p = sp_NextPrim;
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0xC), *(u32 *)(p + 0x10));
                     gte_ldv0(src + 0x1C);
                     gte_rtps();
@@ -1910,11 +1910,11 @@ void *func_8002457C(u8 *obj, u8 *src, u32 *ot) {
                                 *(u32 *)dst = *(u32 *)(p + 4);
                                 dst[3] = 0x29;
                                 ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
-                                if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                                if ((u32)((u8 *)ot_slot - sp_CurFrameBuffer) < 0xCA0) {
                                     u32 tag = *ot_slot;
                                     *ot_slot = (u32)p;
                                     ((PrimTag *)p)->tag = tag | prim_len;
-                                    D_1F800164 += 0x18;
+                                    sp_NextPrim += 0x18;
                                 }
                             }
                         }
@@ -1981,7 +1981,7 @@ void func_800279E8(u8 *src, s32 b, s32 c) {
                 gte_nclip();
                 gte_stopz(&D_1F800070);
                 if (D_1F800070 > 0) {
-                    u8 *p = D_1F800164;
+                    u8 *p = sp_NextPrim;
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
                     gte_ldv0(src + 0x2C);
                     gte_rtps();
@@ -1998,11 +1998,11 @@ void func_800279E8(u8 *src, s32 b, s32 c) {
                         *(u16 *)(p + 0x14) = *(u16 *)(obj + 0x6E);
                         *(u16 *)(p + 0x1C) = *(u16 *)(obj + 0x70);
                         *(u16 *)(p + 0x24) = *(u16 *)(obj + 0x72);
-                        ot_slot = (u32 *)(D_1F8001E0 + 0xC);
+                        ot_slot = (u32 *)(sp_CurFrameBuffer + 0xC);
                         tag = *ot_slot;
                         *ot_slot = (u32)p;
                         ((PrimTag *)p)->tag = tag | prim_len;
-                        D_1F800164 += 0x28;
+                        sp_NextPrim += 0x28;
                     }
                 }
             }
@@ -2028,13 +2028,13 @@ void func_80026E48(u8 *model, u32 *ot, u8 *obj, u8 *verts, u8 lit) {
         register u8 *_ot_base asm("v1"); \
         register u32 _ot_off asm("v0"); \
         ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot); \
-        _ot_base = D_1F8001E0; \
+        _ot_base = sp_CurFrameBuffer; \
         _ot_off = (u32)((u8 *)ot_slot - _ot_base); \
         if (_ot_off < 0xCA0) { \
             register u32 _ot_tag asm("v1") = *ot_slot; \
             *ot_slot = (u32)(p); \
             ((PrimTag *)(p))->tag = _ot_tag | prim_len; \
-            D_1F800164 += (step); \
+            sp_NextPrim += (step); \
         } \
     } while (0)
 
@@ -2045,7 +2045,7 @@ void func_80026E48(u8 *model, u32 *ot, u8 *obj, u8 *verts, u8 lit) {
         prim_len = 0x07000000;
         m = (JpMdlFT3 *)model;
         do {
-            u8 *p = D_1F800164;
+            u8 *p = sp_NextPrim;
             gte_ldv3c(verts);
             gte_rtpt();
             gte_stflg(&D_1F800070);
@@ -2077,7 +2077,7 @@ void func_80026E48(u8 *model, u32 *ot, u8 *obj, u8 *verts, u8 lit) {
         prim_len = 0x09000000;
         m = model;
         do {
-            u8 *p = D_1F800164;
+            u8 *p = sp_NextPrim;
             gte_ldv3c(verts);
             gte_rtpt();
             gte_stflg(&D_1F800070);
@@ -2116,7 +2116,7 @@ void func_80026E48(u8 *model, u32 *ot, u8 *obj, u8 *verts, u8 lit) {
         prim_len = 0x09000000;
         m = (JpMdlGT3 *)model;
         do {
-            u8 *p = D_1F800164;
+            u8 *p = sp_NextPrim;
             gte_ldv3c(verts);
             gte_rtpt();
             gte_stflg(&D_1F800070);
@@ -2150,7 +2150,7 @@ void func_80026E48(u8 *model, u32 *ot, u8 *obj, u8 *verts, u8 lit) {
         prim_len = 0x0C000000;
         m = (JpMdlGT4 *)model;
         do {
-            u8 *p = D_1F800164;
+            u8 *p = sp_NextPrim;
             gte_ldv3c(verts);
             gte_rtpt();
             gte_stflg(&D_1F800070);
@@ -2192,7 +2192,7 @@ void func_80026E48(u8 *model, u32 *ot, u8 *obj, u8 *verts, u8 lit) {
             prim_len = 0x04000000;
             do {
                 /* Keep packet pointer in t2 so the model color pointer stays in t1. */
-                register u8 *p asm("t2") = D_1F800164;
+                register u8 *p asm("t2") = sp_NextPrim;
                 gte_ldv3c(verts);
                 gte_rtpt();
                 gte_stflg(&D_1F800070);
@@ -2229,7 +2229,7 @@ void func_80026E48(u8 *model, u32 *ot, u8 *obj, u8 *verts, u8 lit) {
         if (count != 0) {
             prim_len = 0x05000000;
             do {
-                u8 *p = D_1F800164;
+                u8 *p = sp_NextPrim;
                 gte_ldv3c(verts);
                 gte_rtpt();
                 gte_stflg(&D_1F800070);
@@ -2272,7 +2272,7 @@ void func_80026E48(u8 *model, u32 *ot, u8 *obj, u8 *verts, u8 lit) {
         if (count != 0) {
             prim_len = 0x06000000;
             do {
-                u8 *p = D_1F800164;
+                u8 *p = sp_NextPrim;
                 gte_ldv3c(verts);
                 gte_rtpt();
                 gte_stflg(&D_1F800070);
@@ -2302,7 +2302,7 @@ void func_80026E48(u8 *model, u32 *ot, u8 *obj, u8 *verts, u8 lit) {
         if (count != 0) {
             prim_len = 0x08000000;
             do {
-                u8 *p = D_1F800164;
+                u8 *p = sp_NextPrim;
                 gte_ldv3c(verts);
                 gte_rtpt();
                 gte_stflg(&D_1F800070);
@@ -2343,7 +2343,7 @@ void func_80026E48(u8 *model, u32 *ot, u8 *obj, u8 *verts, u8 lit) {
             prim_len = 0x04000000;
             rgb = (u32 *)model;
             do {
-                u8 *p = D_1F800164;
+                u8 *p = sp_NextPrim;
                 gte_ldv3c(verts);
                 gte_rtpt();
                 gte_stflg(&D_1F800070);
@@ -2376,7 +2376,7 @@ void func_80026E48(u8 *model, u32 *ot, u8 *obj, u8 *verts, u8 lit) {
             prim_len = 0x05000000;
             rgb = (u32 *)model;
             do {
-                u8 *p = D_1F800164;
+                u8 *p = sp_NextPrim;
                 gte_ldv3c(verts);
                 gte_rtpt();
                 gte_stflg(&D_1F800070);
@@ -2415,7 +2415,7 @@ void func_80026E48(u8 *model, u32 *ot, u8 *obj, u8 *verts, u8 lit) {
             prim_len = 0x06000000;
             m = (JpMdlG3 *)model;
             do {
-                u8 *p = D_1F800164;
+                u8 *p = sp_NextPrim;
                 gte_ldv3c(verts);
                 gte_rtpt();
                 gte_stflg(&D_1F800070);
@@ -2448,7 +2448,7 @@ void func_80026E48(u8 *model, u32 *ot, u8 *obj, u8 *verts, u8 lit) {
         if (count != 0) {
             prim_len = 0x08000000;
             do {
-                u8 *p = D_1F800164;
+                u8 *p = sp_NextPrim;
                 gte_ldv3c(verts);
                 gte_rtpt();
                 gte_stflg(&D_1F800070);
@@ -2511,14 +2511,14 @@ void *func_80024CFC(u8 *src, u8 *verts, u32 *ot) {
                 gte_nclip();
                 gte_stopz(&D_1F800070);
                 if (D_1F800070 > 0) {
-                    u8 *p = D_1F800164;
+                    u8 *p = sp_NextPrim;
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
                     if (*(u16 *)(p + 0xA) < MDL_CLIP_H || *(u16 *)(p + 0x12) < MDL_CLIP_H || *(u16 *)(p + 0x1A) < MDL_CLIP_H) {
                         if (*(u16 *)(p + 8) < 320 || *(u16 *)(p + 0x10) < 320 || *(u16 *)(p + 0x18) < 320) {
                             gte_avsz3();
                             gte_stotz_m(ot_slot);
                             ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
-                            if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                            if ((u32)((u8 *)ot_slot - sp_CurFrameBuffer) < 0xCA0) {
                                 u32 tag = *ot_slot;
                                 *ot_slot = (u32)p;
                                 ((PrimTag *)p)->tag = tag | prim_len;
@@ -2528,7 +2528,7 @@ void *func_80024CFC(u8 *src, u8 *verts, u32 *ot) {
                                 *(u16 *)(p + 0xC) = ((MdlFT3 *)src)->uv0;
                                 *(u16 *)(p + 0x14) = ((MdlFT3 *)src)->uv1;
                                 *(u16 *)(p + 0x1C) = ((MdlFT3 *)src)->uv2;
-                                D_1F800164 += 0x20;
+                                sp_NextPrim += 0x20;
                             }
                         }
                     }
@@ -2560,7 +2560,7 @@ void *func_80024EEC(u8 *obj, u8 *src, u8 *verts, u32 *ot) {
                 gte_nclip();
                 gte_stopz(&D_1F800070);
                 if (D_1F800070 > 0) {
-                    u8 *p = D_1F800164;
+                    u8 *p = sp_NextPrim;
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
                     gte_ldv0(verts + 0x20);
                     gte_rtps();
@@ -2580,10 +2580,10 @@ void *func_80024EEC(u8 *obj, u8 *src, u8 *verts, u32 *ot) {
                                     *(u16 *)(p + 0x14) = *(u16 *)(obj + 0x6E);
                                     *(u16 *)(p + 0x1C) = *(u16 *)(obj + 0x70);
                                     *(u16 *)(p + 0x24) = *(u16 *)(obj + 0x72);
-                                    ot_slot = (u32 *)(D_1F8001E0 + 0xC);
+                                    ot_slot = (u32 *)(sp_CurFrameBuffer + 0xC);
                                 } else {
                                     ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
-                                    if ((u32)((u8 *)ot_slot - D_1F8001E0) >= 0xCA0) {
+                                    if ((u32)((u8 *)ot_slot - sp_CurFrameBuffer) >= 0xCA0) {
                                         goto next;
                                     }
                                     *(u16 *)(p + 0xC) = ((MdlFT4 *)src)->uv0;
@@ -2594,7 +2594,7 @@ void *func_80024EEC(u8 *obj, u8 *src, u8 *verts, u32 *ot) {
                                 tag = *ot_slot;
                                 *ot_slot = (u32)p;
                                 ((PrimTag *)p)->tag = tag | prim_len;
-                                D_1F800164 += 0x28;
+                                sp_NextPrim += 0x28;
                             }
                         }
                     }
@@ -2658,14 +2658,14 @@ void *func_800251C0(u8 *src, u8 *verts, u32 *ot) {
                 gte_nclip();
                 gte_stopz(&D_1F800070);
                 if (D_1F800070 > 0) {
-                    u8 *p = D_1F800164;
+                    u8 *p = sp_NextPrim;
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x14), *(u32 *)(p + 0x20));
                     if (*(u16 *)(p + 0xA) < MDL_CLIP_H || *(u16 *)(p + 0x16) < MDL_CLIP_H || *(u16 *)(p + 0x22) < MDL_CLIP_H) {
                         if (*(u16 *)(p + 8) < 320 || *(u16 *)(p + 0x14) < 320 || *(u16 *)(p + 0x20) < 320) {
                             gte_avsz3();
                             gte_stotz_m(ot_slot);
                             ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
-                            if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                            if ((u32)((u8 *)ot_slot - sp_CurFrameBuffer) < 0xCA0) {
                                 u32 tag = *ot_slot;
                                 *ot_slot = (u32)p;
                                 ((PrimTag *)p)->tag = tag | prim_len;
@@ -2677,7 +2677,7 @@ void *func_800251C0(u8 *src, u8 *verts, u32 *ot) {
                                 *(u16 *)(p + 0xC) = ((MdlGT3 *)src)->uv0;
                                 *(u16 *)(p + 0x18) = ((MdlGT3 *)src)->uv1;
                                 *(u16 *)(p + 0x24) = ((MdlGT3 *)src)->uv2;
-                                D_1F800164 += 0x28;
+                                sp_NextPrim += 0x28;
                             }
                         }
                     }
@@ -2709,7 +2709,7 @@ void *func_800253C8(u8 *src, u8 *verts, u32 *ot) {
                 gte_nclip();
                 gte_stopz(&D_1F800070);
                 if (D_1F800070 > 0) {
-                    u8 *p = D_1F800164;
+                    u8 *p = sp_NextPrim;
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x14), *(u32 *)(p + 0x20));
                     gte_ldv0(verts + 0x2C);
                     gte_rtps();
@@ -2721,7 +2721,7 @@ void *func_800253C8(u8 *src, u8 *verts, u32 *ot) {
                                 gte_avsz4();
                                 gte_stotz_m(ot_slot);
                                 ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
-                                if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                                if ((u32)((u8 *)ot_slot - sp_CurFrameBuffer) < 0xCA0) {
                                     u32 tag = *ot_slot;
                                     *ot_slot = (u32)p;
                                     ((PrimTag *)p)->tag = tag | prim_len;
@@ -2735,7 +2735,7 @@ void *func_800253C8(u8 *src, u8 *verts, u32 *ot) {
                                     *(u16 *)(p + 0x18) = ((MdlGT4 *)src)->uv1;
                                     *(u16 *)(p + 0x24) = ((MdlGT4 *)src)->uv2;
                                     *(u16 *)(p + 0x30) = ((MdlGT4 *)src)->uv3;
-                                    D_1F800164 += 0x34;
+                                    sp_NextPrim += 0x34;
                                 }
                             }
                         }
@@ -2761,7 +2761,7 @@ inline void *func_8002564C(u8 *src, u8 *verts, u32 *ot) {
     if (count != 0) {
         u32 prim_len = 0x04000000;
         do {
-            u8 *p = D_1F800164;
+            u8 *p = sp_NextPrim;
             gte_ldv3c(verts + 4);
             gte_rtpt();
             gte_stflg(&D_1F800070);
@@ -2775,7 +2775,7 @@ inline void *func_8002564C(u8 *src, u8 *verts, u32 *ot) {
                             gte_avsz3();
                             gte_stotz(&ot_slot);
                             ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
-                            if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                            if ((u32)((u8 *)ot_slot - sp_CurFrameBuffer) < 0xCA0) {
                                 u32 tag = *ot_slot;
                                 *ot_slot = (u32)p;
                                 ((PrimTag *)p)->tag = tag | prim_len;
@@ -2783,7 +2783,7 @@ inline void *func_8002564C(u8 *src, u8 *verts, u32 *ot) {
                                 gte_ldv0(src + 0x1C);
                                 gte_nccs();
                                 gte_strgb(p + 4);
-                                D_1F800164 += 0x14;
+                                sp_NextPrim += 0x14;
                             }
                         }
                     }
@@ -2808,7 +2808,7 @@ void *func_80025810(u8 *src, u8 *verts, u32 *ot) {
     if (count != 0) {
         u32 prim_len = 0x05000000;
         do {
-            u8 *p = D_1F800164;
+            u8 *p = sp_NextPrim;
             gte_ldv3c(verts + 4);
             gte_rtpt();
             gte_stflg(&D_1F800070);
@@ -2827,7 +2827,7 @@ void *func_80025810(u8 *src, u8 *verts, u32 *ot) {
                                 gte_avsz4();
                                 gte_stotz_m(ot_slot);
                                 ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
-                                if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                                if ((u32)((u8 *)ot_slot - sp_CurFrameBuffer) < 0xCA0) {
                                     u32 tag = *ot_slot;
                                     *ot_slot = (u32)p;
                                     ((PrimTag *)p)->tag = tag | prim_len;
@@ -2835,7 +2835,7 @@ void *func_80025810(u8 *src, u8 *verts, u32 *ot) {
                                     gte_ldv0(src + 0x24);
                                     gte_nccs();
                                     gte_strgb(p + 4);
-                                    D_1F800164 += 0x18;
+                                    sp_NextPrim += 0x18;
                                 }
                             }
                         }
@@ -2868,14 +2868,14 @@ inline void *func_80025A38(u8 *src, u8 *verts, u32 *ot) {
                 gte_nclip();
                 gte_stopz(&D_1F800070);
                 if (D_1F800070 > 0) {
-                    u8 *p = D_1F800164;
+                    u8 *p = sp_NextPrim;
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
                     if (*(u16 *)(p + 0xA) < MDL_CLIP_H || *(u16 *)(p + 0x12) < MDL_CLIP_H || *(u16 *)(p + 0x1A) < MDL_CLIP_H) {
                         if (*(u16 *)(p + 8) < 320 || *(u16 *)(p + 0x10) < 320 || *(u16 *)(p + 0x18) < 320) {
                             gte_avsz3();
                             gte_stotz(&ot_slot);
                             ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
-                            if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                            if ((u32)((u8 *)ot_slot - sp_CurFrameBuffer) < 0xCA0) {
                                 u32 tag = *ot_slot;
                                 *ot_slot = (u32)p;
                                 ((PrimTag *)p)->tag = tag | prim_len;
@@ -2883,7 +2883,7 @@ inline void *func_80025A38(u8 *src, u8 *verts, u32 *ot) {
                                 gte_ldv3c(src + 0x24);
                                 gte_ncct();
                                 gte_strgb3_m(*(u32 *)(p + 4), *(u32 *)(p + 0xC), *(u32 *)(p + 0x14));
-                                D_1F800164 += 0x1C;
+                                sp_NextPrim += 0x1C;
                             }
                         }
                     }
@@ -2918,7 +2918,7 @@ void *func_80025C14(void *a0, void *a1, void *a2) {
                 gte_nclip();
                 gte_stopz(&D_1F800070);
                 if (D_1F800070 > 0) {
-                    u8 *p = D_1F800164;
+                    u8 *p = sp_NextPrim;
                     gte_stsxy3_m(*(u32 *)(p + 8), *(u32 *)(p + 0x10), *(u32 *)(p + 0x18));
                     gte_ldv0(verts + 0x28);
                     gte_rtps();
@@ -2930,7 +2930,7 @@ void *func_80025C14(void *a0, void *a1, void *a2) {
                                 gte_avsz4();
                                 gte_stotz_m(ot_slot);
                                 ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
-                                if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                                if ((u32)((u8 *)ot_slot - sp_CurFrameBuffer) < 0xCA0) {
                                     u32 tag = *ot_slot;
                                     *ot_slot = (u32)p;
                                     ((PrimTag *)p)->tag = tag | prim_len;
@@ -2941,7 +2941,7 @@ void *func_80025C14(void *a0, void *a1, void *a2) {
                                     gte_ldv3c(src + 0x30);
                                     gte_ncct();
                                     gte_strgb3_m(*(u32 *)(p + 4), *(u32 *)(p + 0xC), *(u32 *)(p + 0x14));
-                                    D_1F800164 += 0x24;
+                                    sp_NextPrim += 0x24;
                                 }
                             }
                         }
@@ -2982,7 +2982,7 @@ typedef struct {
 extern ColorQuad D_8007C160[];
 
 /* Project, cull, and submit counted unlit flat triangles (POLY_F3) to the ordering table. */
-inline void *func_80025E74(u8 *src, u8 *verts, u32 *ot) {
+inline void *Gte_ProjectClipTriangles(u8 *src, u8 *verts, u32 *ot) {
     s32 count;
     u32 *ot_slot;
 
@@ -2991,7 +2991,7 @@ inline void *func_80025E74(u8 *src, u8 *verts, u32 *ot) {
     if (count != 0) {
         u32 prim_len = 0x04000000;
         do {
-            u8 *p = D_1F800164;
+            u8 *p = sp_NextPrim;
             gte_ldv3c(verts + 4);
             gte_rtpt();
             gte_stflg(&D_1F800070);
@@ -3005,12 +3005,12 @@ inline void *func_80025E74(u8 *src, u8 *verts, u32 *ot) {
                             gte_avsz3();
                             gte_stotz(&ot_slot);
                             ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
-                            if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                            if ((u32)((u8 *)ot_slot - sp_CurFrameBuffer) < 0xCA0) {
                                 u32 tag = *ot_slot;
                                 *ot_slot = (u32)p;
                                 ((PrimTag *)p)->tag = tag | prim_len;
                                 *(u32 *)(p + 4) = *(u32 *)src;
-                                D_1F800164 += 0x14;
+                                sp_NextPrim += 0x14;
                             }
                         }
                     }
@@ -3035,7 +3035,7 @@ void *func_8002601C(u8 *src, u8 *verts, u32 *ot) {
     if (count != 0) {
         u32 prim_len = 0x05000000;
         do {
-            u8 *p = D_1F800164;
+            u8 *p = sp_NextPrim;
             gte_ldv3c(verts + 4);
             gte_rtpt();
             gte_stflg(&D_1F800070);
@@ -3054,12 +3054,12 @@ void *func_8002601C(u8 *src, u8 *verts, u32 *ot) {
                                 gte_avsz4();
                                 gte_stotz_m(ot_slot);
                                 ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
-                                if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                                if ((u32)((u8 *)ot_slot - sp_CurFrameBuffer) < 0xCA0) {
                                     u32 tag = *ot_slot;
                                     *ot_slot = (u32)p;
                                     ((PrimTag *)p)->tag = tag | prim_len;
                                     *(u32 *)(p + 4) = *(u32 *)src;
-                                    D_1F800164 += 0x18;
+                                    sp_NextPrim += 0x18;
                                 }
                             }
                         }
@@ -3085,7 +3085,7 @@ inline void *func_80026228(u8 *src, u8 *verts, u32 *ot) {
     if (count != 0) {
         u32 prim_len = 0x06000000;
         do {
-            u8 *p = D_1F800164;
+            u8 *p = sp_NextPrim;
             gte_ldv3c(verts + 0xC);
             gte_rtpt();
             gte_stflg(&D_1F800070);
@@ -3099,14 +3099,14 @@ inline void *func_80026228(u8 *src, u8 *verts, u32 *ot) {
                             gte_avsz3();
                             gte_stotz(&ot_slot);
                             ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
-                            if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                            if ((u32)((u8 *)ot_slot - sp_CurFrameBuffer) < 0xCA0) {
                                 u32 tag = *ot_slot;
                                 *ot_slot = (u32)p;
                                 ((PrimTag *)p)->tag = tag | prim_len;
                                 *(u32 *)(p + 4) = ((MdlG3 *)src)->rgb0;
                                 *(u32 *)(p + 0xC) = ((MdlG3 *)src)->rgb1;
                                 *(u32 *)(p + 0x14) = ((MdlG3 *)src)->rgb2;
-                                D_1F800164 += 0x1C;
+                                sp_NextPrim += 0x1C;
                             }
                         }
                     }
@@ -3131,7 +3131,7 @@ void *func_800263F0(u8 *obj, u8 *src, u8 *verts, u32 *ot) {
     if (count != 0) {
         u32 prim_len = 0x08000000;
         do {
-            u8 *p = D_1F800164;
+            u8 *p = sp_NextPrim;
             gte_ldv3c(verts + 0x10);
             gte_rtpt();
             gte_stflg(&D_1F800070);
@@ -3150,7 +3150,7 @@ void *func_800263F0(u8 *obj, u8 *src, u8 *verts, u32 *ot) {
                                 gte_avsz4();
                                 gte_stotz_m(ot_slot);
                                 ot_slot = (u32 *)(((s32)ot_slot << 2) + (u32)ot);
-                                if ((u32)((u8 *)ot_slot - D_1F8001E0) < 0xCA0) {
+                                if ((u32)((u8 *)ot_slot - sp_CurFrameBuffer) < 0xCA0) {
                                     u32 tag = *ot_slot;
                                     *ot_slot = (u32)p;
                                     ((PrimTag *)p)->tag = tag | prim_len;
@@ -3166,7 +3166,7 @@ void *func_800263F0(u8 *obj, u8 *src, u8 *verts, u32 *ot) {
                                         *(u32 *)(p + 0x14) = D_8007C160[idx].c2;
                                         *(u32 *)(p + 0x1C) = D_8007C160[idx].c3;
                                     }
-                                    D_1F800164 += 0x24;
+                                    sp_NextPrim += 0x24;
                                 }
                             }
                         }
@@ -3196,7 +3196,7 @@ void func_80026694(u8 *model, u32 *ot, u8 *obj, u8 lit) {
         model = func_80025A38(model, model + 4, ot);
         func_80025C14(model, model + 4, ot);
     } else {
-        model = func_80025E74(model, model + 4, ot);
+        model = Gte_ProjectClipTriangles(model, model + 4, ot);
         model = func_8002601C(model, model + 4, ot);
         model = func_80026228(model, model + 4, ot);
         func_800263F0(obj, model, model + 4, ot);
@@ -3216,7 +3216,7 @@ void func_80026E48(u8 *model, u32 *ot, u8 *obj, u8 *verts, u8 lit) {
         model = func_80025A38(model, *(u8 **)((u32)&D_1F80008C), ot);
         func_80025C14(model, *(u8 **)((u32)&D_1F80008C), ot);
     } else {
-        model = func_80025E74(model, *(u8 **)((u32)&D_1F80008C), ot);
+        model = Gte_ProjectClipTriangles(model, *(u8 **)((u32)&D_1F80008C), ot);
         model = func_8002601C(model, *(u8 **)((u32)&D_1F80008C), ot);
         model = func_80026228(model, *(u8 **)((u32)&D_1F80008C), ot);
         func_800263F0(obj, model, *(u8 **)((u32)&D_1F80008C), ot);
@@ -3229,7 +3229,7 @@ void func_80027600(u8 *model, u32 *ot) {
     model = func_80024EEC(NULL, model, model + 4, ot);
     model = func_800251C0(model, model + 4, ot);
     model = func_800253C8(model, model + 4, ot);
-    model = func_80025E74(model, model + 4, ot);
+    model = Gte_ProjectClipTriangles(model, model + 4, ot);
     model = func_8002601C(model, model + 4, ot);
     model = func_80026228(model, model + 4, ot);
     func_800263F0(NULL, model, model + 4, ot);
@@ -3246,7 +3246,7 @@ void func_800279E8(u8 *a, s32 b, s32 c)
 #endif /* VERSION_JP */
 
 /* Subtract a scaled delta from each vertex in eight counted polygon groups. */
-void func_80027A30(u8 *dest, u8 *target, s32 amount)
+void Model_ApplyVertexDeltas(u8 *dest, u8 *target, s32 amount)
 {
     s32 count;
     s16 *d;
@@ -3481,7 +3481,7 @@ s16 func_80028794(u8 *p, s16 mode)
 
 /* Convert a controller axis to a magnitude and return its direction mask.
    The caller supplies axis 0 or 1. The signed casts share the widened sample. */
-s16 func_800287F8(u8 *axis, s16 vertical) {
+s16 Pad_AxisToDirection(u8 *axis, s16 vertical) {
     u8 raw = *axis;
     s16 low, high, result;
 
@@ -3515,7 +3515,7 @@ s16 func_800287F8(u8 *axis, s16 vertical) {
 extern u16 D_800A5474;
 
 /* Convert both analog samples to magnitudes and update button transitions. */
-void func_800288C4(void) {
+void Pad_AnalogToButtons(void) {
     u8 *pad = (u8 *)&D_8009C978;
     u16 buttons;
     u8 x, y;
@@ -3529,7 +3529,7 @@ void func_800288C4(void) {
     register u32 outer __asm__("a0");
 
     D_8009C9DC = D_800A5474;
-    buttons = D_8009C9D8[0] & 0xFF0F;
+    buttons = g_PadHeld[0] & 0xFF0F;
     x = D_8009C980;
     D_8009C980 = 0;
     delta = (s16)x - 80;
@@ -3584,10 +3584,10 @@ void func_800288C4(void) {
     }
     buttons |= mask;
 
-    D_8009C9D8[0] = buttons;
-    D_1F8001FC = ~D_8009C9DC & D_8009C9D8[0];
-    D_1F8001FE = ~D_8009C9D8[0] & D_8009C9DC;
-    D_800A5474 = D_8009C9D8[0];
+    g_PadHeld[0] = buttons;
+    sp_PadPressed = ~D_8009C9DC & g_PadHeld[0];
+    D_1F8001FE = ~g_PadHeld[0] & D_8009C9DC;
+    D_800A5474 = g_PadHeld[0];
 }
 
 typedef struct {
@@ -3597,7 +3597,7 @@ extern PadSetup D_80010368;
 
 
 /* Start a timed controller output when enabled and idle. */
-void func_80028A74(u8 port, u8 first, u8 second, u8 duration) {
+void Pad_StartVibration(u8 port, u8 first, u8 second, u8 duration) {
     PadSetup setup = D_80010368; /* Preserve the unused setup copy. */
     u32 buffer = (u32)&D_8009C978;
 
@@ -3611,7 +3611,7 @@ void func_80028A74(u8 port, u8 first, u8 second, u8 duration) {
 }
 
 /* Advance the controller output handshake and count down its duration. */
-void func_80028B34(void) {
+void Pad_UpdateVibration(void) {
     PadSetup setup = D_80010368;
     u32 buffer = (u32)&D_8009C978;
 
@@ -3671,7 +3671,7 @@ extern u8 D_8009EB59, D_8009EB5E, D_8009EB5F;
 extern u8 D_8009EB7A, D_8009EB7B;
 
 /* Read the controller buttons and use extreme analog positions as directions. */
-s16 func_80028D70(s16 port) {
+s16 Pad_ReadButtons(s16 port) {
     typedef struct {
         u16 type;
         u8 pad[6];
@@ -3760,7 +3760,7 @@ extern u32 D_800B0788;
 extern s16 D_800B07BA, D_800B07BC, D_800B07C0, D_800B07C2, D_800B07C4;
 
 /* Activate the display block and initialize its health values and resource pointers. */
-void func_80028EF4(void) {
+void Hud_Init(void) {
     u8 *p = D_800B0770;
     s32 i;
 
@@ -3792,19 +3792,19 @@ void func_80028EF4(void) {
     }
 }
 
-/* Per-frame update for D_800B0770 (countdown in stage 6, otherwise func_8002907C). */
+/* Per-frame update for D_800B0770 (countdown in stage 6, otherwise Hud_UpdateGauges). */
 void func_80029008(void)
 {
     u8 *p = D_800B0770;
     if (*p) {
 #ifdef VERSION_JP
-        if (D_8009BCC8 == 6 && D_8009BCCA < 2) {
+        if (g_Stage == 6 && g_Area < 2) {
 #else
-        if (*(s32 *)&D_8009BCC8 == 6) {
+        if (*(s32 *)&g_Stage == 6) {
 #endif
             if (D_800B0778) D_800B0778--;
         } else {
-            func_8002907C(p);
+            Hud_UpdateGauges(p);
         }
     }
 }
@@ -3816,7 +3816,7 @@ INCLUDE_RODATA("asm/nonmatchings/main_80022C08", D_80010368);
 extern s16 D_8007C280[], D_8007C288[];
 
 /* Animate changes in health and update the three item gauges. */
-void func_8002907C(u8 *p)
+void Hud_UpdateGauges(u8 *p)
 {
     s32 i;
 
@@ -3993,7 +3993,7 @@ void func_8002780C(void) {
 extern u32 D_8007C290[];
 
 /* Add points, apply each crossed threshold and unpack eight decimal digits. */
-void func_80029548(s32 value) {
+void Score_Update(s32 value) {
     typedef struct {
         u32 score;
         u8 pad4[3];
@@ -4035,7 +4035,7 @@ void func_80029734(s32 i, u8 v)
 {
     u8 *p;
     D_800B07CC[i] = v;
-    p = func_800183E4();
+    p = Actor_AllocType3();
     if (p) {
         p[0] = 1;
         p[2] = 0x20;
@@ -4047,7 +4047,7 @@ extern u8 D_8007C2B8[][2];
 extern u16 D_8009C60E;
 
 /* Add to an existing item or prepend a new item, returning its quantity. */
-s32 func_80029788(s32 id, s32 amount, s32 mode) {
+s32 Inventory_Add(s32 id, s32 amount, s32 mode) {
     s32 i;
 
     for (i = 0; D_8007C2B8[i][0] != 255; i++) {
@@ -4056,12 +4056,12 @@ s32 func_80029788(s32 id, s32 amount, s32 mode) {
         }
     }
     if (mode) {
-        func_80031124(id, 0);
+        Text_AllocObject(id, 0);
     }
     for (i = 0; i < D_8009C60C; i++) {
         if (D_8009C50C[i] == id) {
             D_8009C40C[id] += amount;
-            func_8001FFE8(10);
+            Sound_PlayGetChannel(10);
             return D_8009C40C[id];
         }
     }
@@ -4071,14 +4071,14 @@ s32 func_80029788(s32 id, s32 amount, s32 mode) {
     D_8009C50C[0] = id;
     D_8009C40C[id] = amount;
     D_8009C60C++;
-    func_8001FFE8(10);
+    Sound_PlayGetChannel(10);
     D_8009C60E |= 0x8000;
     return D_8009C40C[id];
 }
 
 
 /* Return the remaining quantity, or -1 if the item was absent. */
-s32 func_80029944(s32 id, s32 amount)
+s32 Inventory_Remove(s32 id, s32 amount)
 {
     s32 i;
     /* Keep the shift loop's count pointer separate from the final decrement.
@@ -4119,16 +4119,16 @@ s32 func_80029944(s32 id, s32 amount)
 }
 
 /* Increase health up to the current cap, save early overflow, and mirror the result. */
-u8 func_80029A84(void) {
+u8 Health_Refill(void) {
 #ifdef VERSION_JP
     if (D_8009C3E7 == 0) {
         if (D_8009BCD9 < 8) {
-            D_8009BCD8 = D_800A5432 = D_800A5430 = ++D_8009BCD9;
+            D_8009BCD8 = D_800A5432 = g_PlayerHealth = ++D_8009BCD9;
         } else {
             D_8009C3E8++;
         }
     } else if (D_8009BCD9 < 16) {
-        D_8009BCD8 = D_800A5432 = D_800A5430 = ++D_8009BCD9;
+        D_8009BCD8 = D_800A5432 = g_PlayerHealth = ++D_8009BCD9;
     }
     return D_8009BCD9;
 #else
@@ -4144,23 +4144,23 @@ u8 func_80029A84(void) {
         D_8009BCD9++;
     }
     value = D_8009BCD9;
-    D_8009BCD8 = D_800A5432 = D_800A5430 = value;
+    D_8009BCD8 = D_800A5432 = g_PlayerHealth = value;
     return value;
 #endif
 }
 
 /* Add D_8009C3E8 to a counter (capped at 16), play sound 10 and mirror the value; returns D_8009BCD8. */
-u8 func_80029B20(void)
+u8 Health_RaiseMax(void)
 {
     u8 *lv = &D_8009BCD9;
     if (*lv < 16) {
         *lv += D_8009C3E8;
         if (*lv > 16) *lv = 16;
-        func_80031124(0x87, 0);
-        func_8001FFE8(10);
+        Text_AllocObject(0x87, 0);
+        Sound_PlayGetChannel(10);
         {
             u32 v = *lv;
-            D_800A5430 = v;
+            g_PlayerHealth = v;
             D_800A5432 = v;
             D_8009BCD8 = v;
         }
@@ -4171,12 +4171,12 @@ u8 func_80029B20(void)
 }
 
 /* Try to start an event with param b/c; returns 1 if started. */
-s32 func_80029BD8(u8 *o, u8 b, s32 c)
+s32 Event_TryStart(u8 *o, u8 b, s32 c)
 {
     u8 *flag = &D_8009C10A;
     *flag = 0;
 #ifdef VERSION_EU
-    if (D_8009BCA0.unk0) {
+    if (g_GameState.unk0) {
         return 0;
     }
 #endif
@@ -4210,7 +4210,7 @@ s32 func_80029C80(s16 target)
 }
 
 /* Interpolate the camera position and turn it through a quarter circle. */
-s32 func_80029CDC(Obj *obj) {
+s32 Camera_TurnQuarter(Obj *obj) {
     typedef struct {
         u8 pad[7];
         u8 step;
@@ -4234,7 +4234,7 @@ s32 func_80029CDC(Obj *obj) {
     case 0:
         x = &D_1F8000EE;
         turn->dx -= *x;
-        turn->dz -= D_1F8000C0.h[11];
+        turn->dz -= sp_ViewCam.h[11];
         do {
             turn->startX = *x;
         } while (0);
@@ -4256,8 +4256,8 @@ s32 func_80029CDC(Obj *obj) {
             if (++turn->tick == 46) {
                 D_8009BCA4 = 0;
                 D_8009BCDD = 3;
-                if (D_8009BCC8 == 0 || D_8009BCC8 == 3 || D_8009BCC8 == 4) {
-                    func_80020C00(1);
+                if (g_Stage == 0 || g_Stage == 3 || g_Stage == 4) {
+                    Seq_PrepareStage(1);
                 }
             }
 #else
@@ -4340,7 +4340,7 @@ s32 func_80029CDC(Obj *obj) {
 void func_8002A008(u8 *o)
 {
     func_8002467C((u16 *)o);
-    switch (D_8009BCC8) {
+    switch (g_Stage) {
     case 0: func_80115AA8(o); break;
     case 1:
     case 7: func_80115910(o); break;
@@ -4349,27 +4349,27 @@ void func_8002A008(u8 *o)
 }
 
 /* Set up the camera matrix and translation. */
-void func_8002A0A0(u8 *cam) {
+void Camera_SetMatrix(u8 *cam) {
     *(s32 *)(cam + 8) = **(s32 **)(cam + 0x34) - (160 << 16);
 #ifdef VERSION_EU
-    *(s32 *)(cam + 0xC) = *(s32 *)&D_1F8000C0.h[8] + (128 << 16);
+    *(s32 *)(cam + 0xC) = *(s32 *)&sp_ViewCam.h[8] + (128 << 16);
 #else
-    *(s32 *)(cam + 0xC) = *(s32 *)&D_1F8000C0.h[8] + (120 << 16);
+    *(s32 *)(cam + 0xC) = *(s32 *)&sp_ViewCam.h[8] + (120 << 16);
 #endif
     *(s32 *)(cam + 0x10) = **(s32 **)(cam + 0x38);
-    func_80024AEC(&D_1F8000C0);
-    RotMatrixY((((*(s32 *)(cam + 0x24) >> 8) + (*(s32 *)(cam + 0x7C) >> 8)) << 12) / 360, &D_1F8000C0);
-    RotMatrixX((((*(s32 *)(cam + 0x20) >> 8) + (*(s32 *)(cam + 0x78) >> 8)) << 12) / 360, &D_1F8000C0);
-    D_1F8000C0.mat.t[0] = -D_1F8000C0.h[1];
-    D_1F8000C0.mat.t[1] = -D_1F8000C0.h[3];
-    D_1F8000C0.mat.t[2] = -D_1F8000C0.h[5];
-    D_1F800060.x = -D_1F8000C0.h[7];
-    D_1F800060.y = -D_1F8000C0.h[9];
-    D_1F800060.z = -D_1F8000C0.h[11];
-    ApplyMatrixSV(&D_1F8000C0, &D_1F800060, &D_1F800068);
-    D_1F8000C0.mat.t[0] += D_1F800068.x;
-    D_1F8000C0.mat.t[1] += D_1F800068.y;
-    D_1F8000C0.mat.t[2] += D_1F800068.z;
+    func_80024AEC(&sp_ViewCam);
+    RotMatrixY((((*(s32 *)(cam + 0x24) >> 8) + (*(s32 *)(cam + 0x7C) >> 8)) << 12) / 360, &sp_ViewCam);
+    RotMatrixX((((*(s32 *)(cam + 0x20) >> 8) + (*(s32 *)(cam + 0x78) >> 8)) << 12) / 360, &sp_ViewCam);
+    sp_ViewCam.mat.t[0] = -sp_ViewCam.h[1];
+    sp_ViewCam.mat.t[1] = -sp_ViewCam.h[3];
+    sp_ViewCam.mat.t[2] = -sp_ViewCam.h[5];
+    D_1F800060.x = -sp_ViewCam.h[7];
+    D_1F800060.y = -sp_ViewCam.h[9];
+    D_1F800060.z = -sp_ViewCam.h[11];
+    ApplyMatrixSV(&sp_ViewCam, &D_1F800060, &D_1F800068);
+    sp_ViewCam.mat.t[0] += D_1F800068.x;
+    sp_ViewCam.mat.t[1] += D_1F800068.y;
+    sp_ViewCam.mat.t[2] += D_1F800068.z;
 }
 
 /* Clamp the player’s x and y relative to the supplied reference object. */
@@ -4377,7 +4377,7 @@ void func_8002A240(u8 *o) {
     u8 c;
     Obj *pl;
 
-    pl = &D_800A5398;
+    pl = &g_Player;
     c = pl->active;
 #ifdef VERSION_JP
     if (c < 4) {
@@ -4398,7 +4398,7 @@ void func_8002A240(u8 *o) {
                 q[1] = v;
             }
         }
-        if (*(s32 *)&D_8009BCC8 == 0x2000E) {
+        if (*(s32 *)&g_Stage == 0x2000E) {
 #ifdef VERSION_EU
             if (pl->y.h.i < *(s16 *)(o + 0x30) - 0x5C) {
                 pl->y.h.i = *(s16 *)(o + 0x30) - 0x5C;
@@ -4435,7 +4435,7 @@ void func_8002A334(Obj *obj)
     if (D_8009BCA1) return;
 
     *(s32 *)obj->unk34 = *(s32 *)D_800A53D8;
-    player = &D_800A5398;
+    player = &g_Player;
     x = (s32 *)obj->unk34;
     if (((Fix32 *)x)->h.i > (s16)obj->dirFlags) {
         *x = (s16)obj->dirFlags << 16;
@@ -4461,10 +4461,10 @@ void func_8002A334(Obj *obj)
 }
 
 /* Track the player vertically outside the camera window and enforce both limits. */
-void func_8002A480(u8 *data) {
+void Camera_TrackPlayerY(u8 *data) {
     Obj *obj = (Obj *)data;
     /* Keep the player pointer in a3 and leave a2 for the direction flag. */
-    register Obj *player __asm__("a3") = &D_800A5398;
+    register Obj *player __asm__("a3") = &g_Player;
     s32 delta;
     s32 bias, height;
     u8 negative;
@@ -4606,9 +4606,9 @@ void func_8002A480(u8 *data) {
 }
 
 /* Track the player's horizontal position with a facing-dependent offset. */
-void func_8002A798(u8 *data) {
+void Camera_TrackPlayerX(u8 *data) {
     Obj *obj = (Obj *)data;
-    Obj *player = &D_800A5398;
+    Obj *player = &g_Player;
     u16 facing = D_800A53C6 & 1;
     s32 origin = *(s32 *)obj->unk34 - (16 << 16);
     s32 delta, x;
@@ -4691,7 +4691,7 @@ void func_8002A798(u8 *data) {
 }
 
 /* Accelerate toward the target X, clamping the position and marking the side reached. */
-void func_8002A9FC(u8 *data) {
+void Camera_ApproachX(u8 *data) {
     Obj *obj = (Obj *)data;
     s32 delta = D_1F80018C - *(s32 *)obj->unk34;
     u8 left = delta < 0;
@@ -4751,7 +4751,7 @@ void func_8002A9FC(u8 *data) {
 }
 
 /* Approach the target Y and mark contact with either vertical limit. */
-void func_8002ABC0(u8 *data) {
+void Camera_ApproachY(u8 *data) {
     Obj *obj = (Obj *)data;
     s32 *y = &D_1F8000F0;
     s32 delta = D_1F800190 - *y;
@@ -4820,7 +4820,7 @@ void func_8002ABC0(u8 *data) {
 }
 
 /* Accelerate the camera vertically in two phases and stop at the upper bound. */
-void func_8002AD74(u8 *data) {
+void Camera_AdvanceY(u8 *data) {
     s32 *y, delta;
 
     switch (*(s16 *)(data + 0x5C)) {
@@ -4955,7 +4955,7 @@ void func_8002B110(u8 *obj) {
     if (D_800A5436 == 3) {
         s16 y = D_1F8000F2 - 20;
 
-        initial = y - D_800A5398.unk34;
+        initial = y - g_Player.unk34;
     } else {
         initial = D_1F8000F2 - D_1F80016E;
     }
@@ -5005,7 +5005,7 @@ void func_8002B278(u8 *obj) {
     if (D_800A5436 == 3) {
         s16 y = D_1F8000F2 - 20;
 
-        initial = y - D_800A5398.unk34;
+        initial = y - g_Player.unk34;
     } else {
         initial = D_1F8000F2 - D_1F80016E;
     }
@@ -5064,9 +5064,9 @@ void func_8002B3E8(u8 *obj, s32 force) {
             }
         }
 #ifdef VERSION_JP
-    } else if (D_8009C9D8[0] & 0x1000) {
+    } else if (g_PadHeld[0] & 0x1000) {
 #else
-    } else if (D_8009C9D8[0] & 0x10) {
+    } else if (g_PadHeld[0] & 0x10) {
 #endif
         if (force || *(s32 *)(obj + 0x20) <= -0xA00) {
             func_8002B110(obj);
@@ -5089,9 +5089,9 @@ void func_8002B3E8(u8 *obj, s32 force) {
             }
         }
 #ifdef VERSION_JP
-    } else if (D_8009C9D8[0] & 0x4000) {
+    } else if (g_PadHeld[0] & 0x4000) {
 #else
-    } else if (D_8009C9D8[0] & 0x40) {
+    } else if (g_PadHeld[0] & 0x40) {
 #endif
         if (force || *(s32 *)(obj + 0x20) >= 0xA00) {
             func_8002B278(obj);
@@ -5181,7 +5181,7 @@ s32 func_8002B664(u8 *a)
 }
 
 /* Clamp the vertical offset so the adjusted height stays within both limits. */
-void func_8002B6A8(u8 *obj) {
+void Camera_ClampY(u8 *obj) {
     u8 pad[24]; /* Preserve the original frame size. */
     /* Keep the bounds pointer separate while a0 becomes the adjusted Y.
        The scoped copies preserve each limit in v1 as v0 takes the test. */

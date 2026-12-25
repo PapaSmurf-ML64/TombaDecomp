@@ -32,8 +32,8 @@ extern void *D_8001086C[];
 extern void *D_80010860[];
 void func_800E91CC(Obj *obj);
 extern u8 D_8009BCDD;
-void func_800227A4(Obj *obj, s32 angle, s32 speed);
-void func_800288C4(void);
+void Obj_SetVelocityFromAngle2(Obj *obj, s32 angle, s32 speed);
+void Pad_AnalogToButtons(void);
 void func_800EA1F0(Obj *obj);
 extern u16 D_1F8001FE;
 extern u8 D_8009EB58[];
@@ -182,7 +182,7 @@ void func_800F51D4(Obj *obj) {
 
             if (anim != obj->lastAnimIndex) {
                 obj->anim = D_800FDFFC[obj->subtype].anims[anim];
-                func_80022A24(obj, 0);
+                Anim_Step(obj, 0);
                 obj->lastAnimIndex = anim;
             }
         }
@@ -192,7 +192,7 @@ void func_800F51D4(Obj *obj) {
 
                 if (anim != obj->lastAnimIndex) {
                     obj->anim = D_800FDFFC[obj->subtype].anims[anim];
-                    func_80022A24(obj, 0);
+                    Anim_Step(obj, 0);
                     obj->lastAnimIndex = anim;
                 }
             }
@@ -214,17 +214,17 @@ void func_800F51D4(Obj *obj) {
         break;
     }
     case 1:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             goto finish;
         }
         break;
     case 2:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            if (!D_8009C10C[*(s16 *)&obj->unkAC]) {
+            if (!g_EventFlags[*(s16 *)&obj->unkAC]) {
                 func_8001E220(*(s16 *)&obj->unkAC, 0, 0);
                 obj->timer = 200;
             } else {
@@ -251,10 +251,10 @@ void func_800F51D4(Obj *obj) {
         }
         break;
     case 4:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            func_80029788(0x9A, 1, 1);
+            Inventory_Add(0x9A, 1, 1);
             D_8009C27B = 1;
             obj->timer = 80;
             obj->substate2++;
@@ -268,7 +268,7 @@ void func_800F51D4(Obj *obj) {
 
                 if (anim != obj->lastAnimIndex) {
                     obj->anim = D_800FDFFC[obj->subtype].anims[anim];
-                    func_80022A24(obj, 0);
+                    Anim_Step(obj, 0);
                     obj->lastAnimIndex = anim;
                 }
             }
@@ -277,7 +277,7 @@ void func_800F51D4(Obj *obj) {
         }
         break;
     case 6:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             func_8001E220(0x97, 0, 0);
@@ -286,7 +286,7 @@ void func_800F51D4(Obj *obj) {
         }
         break;
     case 7:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             pos = *(SPos *)&obj->x;
@@ -295,7 +295,7 @@ void func_800F51D4(Obj *obj) {
 
                 if (anim != obj->lastAnimIndex) {
                     obj->anim = D_800FDFFC[obj->subtype].anims[anim];
-                    func_80022A24(obj, 0);
+                    Anim_Step(obj, 0);
                     obj->lastAnimIndex = anim;
                 }
             }
@@ -304,7 +304,7 @@ void func_800F51D4(Obj *obj) {
         }
         break;
     case 8:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             obj->timer = 4;
@@ -312,7 +312,7 @@ void func_800F51D4(Obj *obj) {
         }
         break;
     case 9:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             /* Set the timer before testing the progress flag. */
@@ -326,7 +326,7 @@ void func_800F51D4(Obj *obj) {
     case 15:
         if (--obj->timer <= 0) {
             obj->timer = 200;
-            func_80029B20();
+            Health_RaiseMax();
             func_8001E31C(7, 0);
             obj->substate2 = 3;
         }
@@ -347,14 +347,14 @@ void func_800F57B4(Obj *obj) {
 
                 if (anim != obj->lastAnimIndex) {
                     obj->anim = D_800FDFFC[obj->subtype].anims[anim];
-                    func_80022A24(obj, 0);
+                    Anim_Step(obj, 0);
                     obj->lastAnimIndex = anim;
                 }
                 obj->substate2++;
             }
                 /* fall through */
             case 1:
-                func_80022A50(obj);
+                Anim_Tick(obj);
                 break;
             }
             break;
@@ -383,7 +383,7 @@ void func_800F57B4(Obj *obj) {
         func_800F51D4(obj);
         break;
     case 2:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         break;
     }
     if (D_800A5403 != 0) {
@@ -413,7 +413,7 @@ void func_800F598C(Obj *obj) {
     obj->unk1E = D_800FDFF4[obj->subtype].unk1E;
     obj->model = D_1F8002C8[D_800FDFF4[obj->subtype].idx];
     obj->anim = D_800FDFF4[obj->subtype].anims[obj->animSelect];
-    func_800229FC(obj);
+    Anim_ReloadCountdown(obj);
     obj->rot = 0;
     obj->unkD = 0;
     if (obj->unkB6 != 0) {
@@ -443,7 +443,7 @@ void func_800F598C(Obj *obj) {
 }
 
 /* Object task: 0 = init (func_800F598C), 1 = animate + update (func_800F57B4),
-   2 = advance, 3 = free (func_8001872C). */
+   2 = advance, 3 = free (Actor_FreeType2). */
 void func_800F5B4C(Obj *obj) {
     u8 state = obj->state;
 
@@ -452,14 +452,14 @@ void func_800F5B4C(Obj *obj) {
         func_800F598C(obj);
         break;
     case 1:
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         func_800F57B4(obj);
         break;
     case 2:
         obj->state = state + 1;
         break;
     case 3:
-        func_8001872C(obj);
+        Actor_FreeType2(obj);
         break;
     }
 }
@@ -472,7 +472,7 @@ void func_800F5BF4(Obj *obj) {
     *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FE054[obj->subtype].idx];
     obj->unkD = 1;
     obj->anim = D_800FE054[obj->subtype].anims[obj->animSelect];
-    func_800229FC(obj);
+    Anim_ReloadCountdown(obj);
     obj->rot = 0;
     if (obj->unkB6 != 0) {
         obj->brightness = 0;
@@ -501,7 +501,7 @@ void func_800F5CF8(Obj *obj) {
         obj->brightness = 0x80;
     }
     obj->inView = 1;
-    func_80018C40(obj);
+    ObjList3_Push(obj);
 }
 
 /* Initialize the character, update its selection highlight, or release it. */
@@ -514,7 +514,7 @@ void func_800F5D5C(Obj *obj) {
         *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FE054[obj->subtype].idx];
         obj->unkD = 1;
         obj->anim = D_800FE054[obj->subtype].anims[obj->animSelect];
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         obj->rot = 0;
         if (obj->unkB6 != 0) {
             obj->brightness = 0;
@@ -540,13 +540,13 @@ void func_800F5D5C(Obj *obj) {
             obj->brightness = 0x80;
         }
         obj->inView = 1;
-        func_80018C40(obj);
+        ObjList3_Push(obj);
         break;
     case 2:
         obj->state = state + 1;
         break;
     case 3:
-        func_80018780(obj);
+        Actor_FreeType3(obj);
         break;
     }
 }
@@ -585,11 +585,11 @@ void func_800F5F20(Obj *parent) {
 
     end = 255;
     group = 13;
-    slots = D_8009E640;
+    slots = g_ScriptObjSlots;
     /* Use D_8009C62B as a common base for D_8009C1A9 and D_8009C346. */
     flags = stage + 0x3D6;
     for (; p->id != end; p = &list[++i]) {
-        obj = func_80018354();
+        obj = Actor_AllocType2();
         if (!obj) {
             continue;
         }
@@ -707,7 +707,7 @@ void func_800F5F20(Obj *parent) {
                 } else {
                     if (D_8009C25C == 1 && D_8009BCEA == 2) {
                         D_800A53D8[1] = obj->xRef->h.i + 16;
-                        D_800A53AE = obj->y.h.i;
+                        g_PlayerY = obj->y.h.i;
                     }
                     if (D_8009C13D >= 3) {
                         obj->state = 2;
@@ -723,7 +723,7 @@ props:
     i = 0;
     /* Assigning prop in the test preserves the increment on allocation failure. */
     for (; (prop = &D_800FE06C[i])->id != 255; i++) {
-        Obj *obj = func_800183E4();
+        Obj *obj = Actor_AllocType3();
 
         if (!obj) {
             continue;
@@ -742,7 +742,7 @@ props:
         obj->unkB6 = prop->character;
     }
     if (D_8009C13D == 255) {
-        obj = func_80018354();
+        obj = Actor_AllocType2();
         if (obj) {
             obj->active = 1;
             obj->type = 0x30;
@@ -762,7 +762,7 @@ props:
             obj->animStartFrame = 0;
             obj->unk78 = 0;
             obj->unk7A = 0;
-            D_8009E640[20] = obj;
+            g_ScriptObjSlots[20] = obj;
             obj->parent = parent;
         }
     }

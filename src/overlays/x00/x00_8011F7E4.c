@@ -19,7 +19,7 @@ typedef struct {
 #define SETUP_MODEL_PAIR(obj, idx, rate, file, bank) { \
     ((X00Model *)obj)->index = (idx); \
     obj->unk7++; \
-    *(u8 **)((u8 *)obj + 0xA0) = ((s32 *)D_1F800334)[(idx) + 1] + (u8 *)D_1F8002F8[15]; \
+    *(u8 **)((u8 *)obj + 0xA0) = ((s32 *)sp_ModelFile)[(idx) + 1] + (u8 *)D_1F8002F8[15]; \
     obj->velX = (rate); \
     obj->velY = 0; \
     obj->unkA = 18; \
@@ -76,14 +76,14 @@ s32 func_8011F7E4(Obj *obj) {
     blend:
         ((X00Model *)obj)->amount = obj->velY;
         func_80028638(((X00Model *)obj)->source, ((X00Model *)obj)->work);
-        func_80027A30(((X00Model *)obj)->work, ((X00Model *)obj)->target, ((X00Model *)obj)->amount);
+        Model_ApplyVertexDeltas(((X00Model *)obj)->work, ((X00Model *)obj)->target, ((X00Model *)obj)->amount);
         break;
     case 8:
         obj->substate = 0;
         obj->unk7 = 0;
         obj->unkA = 17;
         *(s16 *)((u8 *)obj + 0xAC) = 0;
-        *(u8 **)((u8 *)obj + 0xA0) = ((s32 *)D_1F800334)[1] + (u8 *)D_1F8002F8[15];
+        *(u8 **)((u8 *)obj + 0xA0) = ((s32 *)sp_ModelFile)[1] + (u8 *)D_1F8002F8[15];
         return 1;
     }
     return 0;
@@ -130,12 +130,12 @@ void func_8011FBE0(Obj *obj) {
     s16 dx;
 
     if (!obj->variant) {
-        player = &D_800A5398;
+        player = &g_Player;
         switch (obj->substate2) {
         case 0:
 #ifdef VERSION_JP
             {
-                s16 *px = &D_1F80016A;
+                s16 *px = &sp_CameraX;
 
                 if (obj->xRef->h.i < *px) {
                     func_800EDDDC(player, 1, 0);
@@ -156,7 +156,7 @@ void func_8011FBE0(Obj *obj) {
                 }
             }
 #else
-            dx = obj->xRef->h.i - (s16)(D_1F80016A + 32);
+            dx = obj->xRef->h.i - (s16)(sp_CameraX + 32);
             if (!dx) {
                 obj->substate2 = 2;
                 break;
@@ -176,7 +176,7 @@ void func_8011FBE0(Obj *obj) {
         case 1:
             player->xRef->w += obj->velX << 8;
 #ifndef VERSION_JP
-            func_80022A50(player);
+            Anim_Tick(player);
 #endif
             if (--obj->timer == -1) obj->substate2++;
             break;
@@ -192,7 +192,7 @@ void func_8011FBE0(Obj *obj) {
             player->dirFlags = 0;
             obj->timer = 48;
             obj->velY = 640;
-            obj->velX = ((obj->xRef->h.i - D_1F80016A) << 8) / 64;
+            obj->velX = ((obj->xRef->h.i - sp_CameraX) << 8) / 64;
 #else
             player->depth = -16;
             player->dirFlags = 0;
@@ -254,7 +254,7 @@ void func_8011FF1C(Obj *obj) {
         func_800436CC((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16);
         obj->unk84 = (-D_1F80027E << 6) & 0xFFF;
         D_800A53D8[1] = obj->xRef->h.i;
-        D_800A53AE = obj->y.h.i - 8;
+        g_PlayerY = obj->y.h.i - 8;
         /* A scalar pointer load keeps this read after the player Y store. */
         D_800A53DC[1] = (*(Fix32 **)((u8 *)obj + 0x44))->h.i;
 #ifndef VERSION_JP
@@ -292,7 +292,7 @@ void func_80120054(Obj *obj) {
             obj->unkA4 = 0;
         }
 #endif
-        if (!D_8009BCCA) break;
+        if (!g_Area) break;
         obj->active = 2;
         ((GteMatrix *)obj->pad48)->t[0] = obj->x.h.i;
         ((GteMatrix *)obj->pad48)->t[1] = obj->y.h.i;
@@ -389,8 +389,8 @@ void func_80120054(Obj *obj) {
         }
         break;
     case 1:
-        func_80022E44(obj);
-        if (!D_8009BCCA) break;
+        Obj_DispatchIfVisible(obj);
+        if (!g_Area) break;
         switch (obj->substate) {
         case 0:
             func_8011FA84(obj);
@@ -485,7 +485,7 @@ void func_80120054(Obj *obj) {
     case 2:
         break;
     case 3:
-        func_800187D4(obj);
+        Actor_FreeType4(obj);
         break;
     }
 }
@@ -662,7 +662,7 @@ void func_8012095C(Obj *obj) {
     if (!(++obj->timer & 7)) func_801205CC(obj);
     obj->unk88 = (obj->unk88 + 24) & 0xFFF;
     if (!(++obj->unk22 & 7)) {
-        child = func_800183E4();
+        child = Actor_AllocType3();
         if (child) {
             child->active = 1;
             child->type = 0x31;
@@ -737,7 +737,7 @@ void func_80120BC0(Obj *obj) {
         }
         break;
     case 1:
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         if (obj->variant == 0) {
             func_80120474(obj);
             switch (obj->substate) {
@@ -763,19 +763,19 @@ void func_80120BC0(Obj *obj) {
         }
         break;
     case 2:
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         if (obj->variant) func_8012095C(obj);
         func_80120A6C(obj);
         break;
     case 3:
-        func_800187D4(obj);
+        Actor_FreeType4(obj);
         break;
     }
 }
 
 /* Spawn a type 0x44 object at the supplied integer coordinates. */
 Obj *func_80120DAC(u8 variant, s32 x, s32 y, s32 z) {
-    Obj *obj = func_800183E4();
+    Obj *obj = Actor_AllocType3();
 
     if (obj != NULL) {
         obj->active = 1;
@@ -808,7 +808,7 @@ void func_80120E78(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         if (obj->unk69 == 1 && D_800A543A == 1) {
-            part = func_800183E4();
+            part = Actor_AllocType3();
             active = 1;
             if (part != NULL) {
                 part->active = active;
@@ -819,7 +819,7 @@ void func_80120E78(Obj *obj) {
                 part->z.w = 158 << 16;
             }
             controller->parts[0] = part;
-            part = func_800183E4();
+            part = Actor_AllocType3();
             if (part != NULL) {
                 part->active = active;
                 part->variant = 0;
@@ -829,7 +829,7 @@ void func_80120E78(Obj *obj) {
                 part->z.w = 174 << 16;
             }
             controller->parts[1] = part;
-            part = func_800183E4();
+            part = Actor_AllocType3();
             if (part != NULL) {
                 part->active = active;
                 part->variant = 0;
@@ -839,7 +839,7 @@ void func_80120E78(Obj *obj) {
                 part->z.w = 190 << 16;
             }
             controller->parts[2] = part;
-            part = func_800183E4();
+            part = Actor_AllocType3();
             if (part != NULL) {
                 part->active = active;
                 part->variant = 0;
@@ -849,7 +849,7 @@ void func_80120E78(Obj *obj) {
                 part->z.w = 206 << 16;
             }
             controller->parts[3] = part;
-            part = func_800183E4();
+            part = Actor_AllocType3();
             if (part != NULL) {
                 part->active = active;
                 part->variant = 0;
@@ -859,7 +859,7 @@ void func_80120E78(Obj *obj) {
                 part->z.w = 222 << 16;
             }
             controller->parts[4] = part;
-            part = func_800183E4();
+            part = Actor_AllocType3();
             if (part != NULL) {
                 part->active = active;
                 part->variant = 0;

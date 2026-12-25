@@ -18,7 +18,7 @@ void func_80138AA8(Obj *obj) {
         obj->substate2++;
         break;
     case 1:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (obj->onFlaggedCell) {
             /* Keep the signed facing load in v0 after setting the player state. */
             register s32 facing asm("v0");
@@ -43,11 +43,11 @@ void func_80138AA8(Obj *obj) {
                 obj->dirFlags = obj->onFlaggedCell & 1;
             } while (0);
             obj->anim = D_8013EE44;
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
         }
         break;
     case 2:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (obj->parent->state == state) {
             obj->parent->state = 3;
             D_8009BCA7 = 0;
@@ -63,7 +63,7 @@ void func_80138AA8(Obj *obj) {
                 obj->dirFlags = restore;
             } while (0);
             obj->anim = D_8013EE30;
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
             obj->substate2 = 0;
         }
         break;
@@ -103,13 +103,13 @@ void func_80138C4C(Obj *obj) {
             } else {
                 *(s16 *)&obj->unkAC = 10;
                 obj->anim = D_8013EE30;
-                func_800229FC(obj);
+                Anim_ReloadCountdown(obj);
                 obj->brightness = 1;
             }
         }
         break;
     case 1:
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         if (!obj->brightness) {
             func_801387A4(obj);
         } else {
@@ -119,7 +119,7 @@ void func_80138C4C(Obj *obj) {
     case 2:
         break;
     case 3:
-        func_8001872C(obj);
+        Actor_FreeType2(obj);
         break;
     }
 }
@@ -143,7 +143,7 @@ void func_80138DB8(X01Trigger *trigger) {
     Obj *obj;
 
     if (D_8009C11A < 2 && !(D_8009BCEC & 0x100)) {
-        obj = func_80018354();
+        obj = Actor_AllocType2();
         if (obj) {
             obj->active = 1;
             obj->type = 0x16;
@@ -186,7 +186,7 @@ s32 func_80138E64(X01Trigger *trigger) {
         goto done;
     }
 #endif
-    if ((u16)(D_800A53AE + 1290) >= 16) {
+    if ((u16)(g_PlayerY + 1290) >= 16) {
         goto done;
     }
     if ((u16)(D_800A53D8[1] - target->xRef->h.i + 48) >= 96) {
@@ -200,7 +200,7 @@ s32 func_80138E64(X01Trigger *trigger) {
             goto done;
         }
 #endif
-        pressed = D_1F8001FC;
+        pressed = sp_PadPressed;
         if (pressed & X01_TALK_BTN) {
             success = 1;
             trigger->armed = 1;
@@ -238,7 +238,7 @@ void func_80138F88(X01Trigger *trigger) {
         /* Recover the player base from its animation field at offset 0x24. */
         animation = &D_800A53BC;
         *animation = (s16 *)D_800108A8;
-        func_800229FC((Obj *)((u8 *)animation - 0x24));
+        Anim_ReloadCountdown((Obj *)((u8 *)animation - 0x24));
         target->substate = 1;
         target->substate2 = 0;
         switch (D_8009C224) {
@@ -302,11 +302,11 @@ void func_80138F88(X01Trigger *trigger) {
             target->velY2 = -768;
             *(volatile s16 *)&target->velY = 0;
             *(volatile s16 *)&target->velX = (D_800A53D8[1] - target->xRef->h.i) * 8;
-            target->velY = (D_800A53AE - target->y.h.i) * 8;
+            target->velY = (g_PlayerY - target->y.h.i) * 8;
             obj->substate2 = 1;
             break;
         case 1:
-            func_80022874(target);
+            Obj_ApplyVelocity(target);
             target->y.w += target->velY2 * 256;
             target->velY2 += 48;
             if (target->velY2 > 0) {
@@ -330,7 +330,7 @@ void func_80138F88(X01Trigger *trigger) {
                 obj->substate = 0;
                 obj->substate2 = 0;
                 D_8009C11A = 2;
-                *(u32 *)((u8 *)&D_8009BCA0 + 0x4C) |= 0x100;
+                *(u32 *)((u8 *)&g_GameState + 0x4C) |= 0x100;
 #else
                 {
                     /* Reuse v0 for the state constants and reserve v1 for the linked object.
@@ -363,7 +363,7 @@ void func_80138F88(X01Trigger *trigger) {
                 D_8009C11A = 2;
                 *flags = old | 0x100;
 #endif
-                func_80031124(messageId, 2);
+                Text_AllocObject(messageId, 2);
             release:
                 D_8009BCA6 = 0;
                 D_8009BCAA = 0;
@@ -372,7 +372,7 @@ void func_80138F88(X01Trigger *trigger) {
             }
             break;
         case 2:
-            func_80022874(target);
+            Obj_ApplyVelocity(target);
             target->y.w += target->velY2 * 256;
             target->velY2 += 48;
             if (!--obj->unk8) {
@@ -396,7 +396,7 @@ void func_80138F88(X01Trigger *trigger) {
                 D_800A5458 = 0;
                 D_8009BCA7 = 0;
                 D_8009BCA6 = 0;
-                *(u32 *)((u8 *)&D_8009BCA0 + 0x4C) |= 0x100;
+                *(u32 *)((u8 *)&g_GameState + 0x4C) |= 0x100;
 #else
                 {
                     /* Reuse v0 for the state constants and reserve v1 for the linked object.
@@ -453,7 +453,7 @@ void func_80139410(X01Trigger *trigger) {
     Obj *partner;
 
     if (!D_8009C362 && !D_8009C41A && D_8009C213 && D_8009C213 != 0xFF && D_8009C213 < 3) {
-        target = func_80018354();
+        target = Actor_AllocType2();
         if (target) {
             target->active = 1;
             target->type = 0x16;
@@ -466,7 +466,7 @@ void func_80139410(X01Trigger *trigger) {
             target->z.h.i = 0;
             trigger->target = target;
         }
-        partner = func_80018354();
+        partner = Actor_AllocType2();
         if (partner) {
             partner->active = 1;
             partner->type = 0x17;
@@ -498,7 +498,7 @@ s32 func_8013952C(Obj *obj) {
     if (mode >= 4) {
         goto done;
     }
-    if (D_800A5401 == 0 || (u32)((u16)D_800A53D8[1] - 2733) >= 64 || D_800A53AE < -271) {
+    if (D_800A5401 == 0 || (u32)((u16)D_800A53D8[1] - 2733) >= 64 || g_PlayerY < -271) {
         goto done;
     }
     if (obj->unk2C != 0) {
@@ -508,7 +508,7 @@ s32 func_8013952C(Obj *obj) {
 #ifndef VERSION_JP
     if (D_8009C618 == 1) {
 #endif
-        pressed = D_1F8001FC;
+        pressed = sp_PadPressed;
         if (pressed & X01_TALK_BTN) {
             success = 1;
             D_8009BCAA = 1;
@@ -534,7 +534,7 @@ void func_80139610(Obj *obj) {
     case 0:
         animation = &D_800A53BC;
         *animation = (s16 *)D_800108A8;
-        func_800229FC((Obj *)((u8 *)animation - 0x24));
+        Anim_ReloadCountdown((Obj *)((u8 *)animation - 0x24));
         switch (D_8009C213) {
         case 1:
             D_800A5428 = func_80030734(2, 31, 128, 108);
@@ -605,7 +605,7 @@ void func_801397E8(Obj *obj) {
     case 3:
         progress = &D_8009C246;
         if (*progress == 1) {
-            child = func_80018354();
+            child = Actor_AllocType2();
             if (child) {
                 child->active = 1;
                 child->type = 13;
@@ -623,7 +623,7 @@ void func_801397E8(Obj *obj) {
                 obj->state = 1;
             }
         } else {
-            child = func_80018354();
+            child = Actor_AllocType2();
             if (child) {
                 child->active = 1;
                 child->type = 13;
@@ -640,7 +640,7 @@ void func_801397E8(Obj *obj) {
         }
         break;
     case 2:
-        child = func_80018354();
+        child = Actor_AllocType2();
         if (child) {
             child->active = 1;
             child->type = 13;
@@ -683,7 +683,7 @@ s16 func_8013999C(Obj *obj) {
         break;
     case 2:
         if (D_800A5401 && (u16)(D_800A53D8[1] - target->xRef->h.i + 32) < 64 &&
-            (u16)(D_800A53AE + 1748) < 4) {
+            (u16)(g_PlayerY + 1748) < 4) {
             if (trigger->armed) {
                 success = 1;
 #ifdef VERSION_JP
@@ -691,7 +691,7 @@ s16 func_8013999C(Obj *obj) {
 #else
             } else if (D_8009C618 == 1) {
 #endif
-                pressed = D_1F8001FC;
+                pressed = sp_PadPressed;
                 if (pressed & X01_TALK_BTN) {
                     success = 1;
                     D_8009BCAA = 1;
@@ -704,18 +704,18 @@ s16 func_8013999C(Obj *obj) {
     case 3:
 #ifdef VERSION_JP
         if (D_800A5401 &&
-            (u16)(D_800A53D8[1] - target->xRef->h.i + 32) < 64 && D_800A53AE >= -380) {
+            (u16)(D_800A53D8[1] - target->xRef->h.i + 32) < 64 && g_PlayerY >= -380) {
             if (trigger->armed) {
                 success = 1;
             } else {
 #else
         if (D_800A539C == 1 && D_800A5401 &&
-            (u16)(D_800A53D8[1] - target->xRef->h.i + 32) < 64 && D_800A53AE >= -380) {
+            (u16)(D_800A53D8[1] - target->xRef->h.i + 32) < 64 && g_PlayerY >= -380) {
             if (trigger->armed) {
                 success = 1;
             } else if (D_8009C618 == 1) {
 #endif
-                pressed = D_1F8001FC;
+                pressed = sp_PadPressed;
                 if (pressed & X01_TALK_BTN) {
                     success = 1;
                     D_8009BCAA = 1;
@@ -743,28 +743,28 @@ void func_80139C04(Obj *obj) {
         D_8009BCAA = 1;
         D_8009BCA7 = 1;
         /* Set facing before switching the player state. */
-        *(volatile u16 *)&D_800A5398.dirFlags = 0;
+        *(volatile u16 *)&g_Player.dirFlags = 0;
         D_800A539C = 5;
         D_800A539D = 100;
         D_800A539E = 0;
-        func_800EDE44(&D_800A5398, 2, 0);
+        func_800EDE44(&g_Player, 2, 0);
         obj->substate++;
         /* fall through */
     case 1:
-        D_800A5398.xRef->w += 65536;
+        g_Player.xRef->w += 65536;
 #ifndef VERSION_JP
-        D_800A5398.y.w += 5 * 65536;
-        func_800431CC(&D_800A5398, 0, 0);
+        g_Player.y.w += 5 * 65536;
+        func_800431CC(&g_Player, 0, 0);
 #endif
-        if (D_800A5398.xRef->h.i >= 633) {
+        if (g_Player.xRef->h.i >= 633) {
             target->dirFlags = 0;
-            D_800A5398.parent = func_80030734(2, 25, 128, 108);
-            func_800EDE44(&D_800A5398, 0, 0);
+            g_Player.parent = func_80030734(2, 25, 128, 108);
+            func_800EDE44(&g_Player, 0, 0);
             obj->substate++;
         }
         break;
     case 2:
-        message = D_800A5398.parent;
+        message = g_Player.parent;
         if (message->state == 2) {
             message->state = 3;
             D_8009BCA2 = 1;
@@ -798,10 +798,10 @@ void func_80139DF0(Obj *obj) {
         break;
     case 1:
 #ifdef VERSION_JP
-        if (D_800A5401 && (u16)(D_800A53AE + 1750) < 6) {
+        if (D_800A5401 && (u16)(g_PlayerY + 1750) < 6) {
             progress = &D_8009C247;
             if (!*progress) {
-                D_800A5398.active = 1;
+                g_Player.active = 1;
                 D_800A53C6 = 1;
                 D_800A539C = 5;
                 D_800A539D = 0;
@@ -817,7 +817,7 @@ void func_80139DF0(Obj *obj) {
                 *progress = 1;
                 obj->substate++;
             } else if (*progress == 254) {
-                D_800A5398.active = 1;
+                g_Player.active = 1;
                 D_800A53C6 = 1;
                 D_800A539C = 5;
                 D_800A539D = 0;
@@ -827,10 +827,10 @@ void func_80139DF0(Obj *obj) {
                 D_800A543A = 0;
 #else
         phase = &D_800A539C;
-        if (*phase == 1 && D_800A5401 && (u16)(D_800A53AE + 1750) < 6) {
+        if (*phase == 1 && D_800A5401 && (u16)(g_PlayerY + 1750) < 6) {
             progress = &D_8009C247;
             if (!*progress) {
-                D_800A5398.active = 1;
+                g_Player.active = 1;
                 D_800A53C6 = 1;
                 *phase = 5;
                 D_800A539D = 0;
@@ -846,7 +846,7 @@ void func_80139DF0(Obj *obj) {
                 *progress = 1;
                 obj->substate++;
             } else if (*progress == 254) {
-                D_800A5398.active = 1;
+                g_Player.active = 1;
                 D_800A53C6 = 1;
                 *phase = 5;
                 D_800A539D = 0;
@@ -912,7 +912,7 @@ void func_80139DF0(Obj *obj) {
                 target->dirFlags = 0;
                 target->substate = 3;
                 target->substate2 = 0;
-                func_80029788(102, 1, 1);
+                Inventory_Add(102, 1, 1);
                 func_8001E31C(181, 0);
                 obj->unk8 = 180;
                 obj->substate = 5;
@@ -965,8 +965,8 @@ void func_8013A248(Obj *obj) {
         D_8009BCA7 = 1;
         D_8009BCA6 = 1;
         D_8009BCAA = 1;
-        D_800A5398.anim = D_800108A8;
-        func_800229FC(&D_800A5398);
+        g_Player.anim = D_800108A8;
+        Anim_ReloadCountdown(&g_Player);
         D_800A53C6 = 0;
         target->state = 1;
         target->substate = 0;
@@ -974,29 +974,29 @@ void func_8013A248(Obj *obj) {
         D_800A539C = 5;
         D_800A539D = 0;
         D_800A539E = 0;
-        D_800A5398.parent = func_80030734(2, 30, 128, 108);
-        D_800A5398.dirFlags = D_800A53D8[1] > target->xRef->h.i;
+        g_Player.parent = func_80030734(2, 30, 128, 108);
+        g_Player.dirFlags = D_800A53D8[1] > target->xRef->h.i;
         target->dirFlags = D_800A53D8[1] < target->xRef->h.i;
         obj->substate++;
         /* fall through */
     case 1:
-        message = D_800A5398.parent;
+        message = g_Player.parent;
         if (message->state == 2) {
             message->state = 3;
-            D_8009BCA0.unk3D = 3;
+            g_GameState.unk3D = 3;
             obj->substate++;
         }
         break;
     case 2:
-        if (D_8009BCA0.unk3D == 1) {
+        if (g_GameState.unk3D == 1) {
             D_8009C1C1 = 1;
             D_8009C246 = 0;
             D_8009C247 = 0;
-            D_8009C0FC = D_8009BCC8;
-            D_8009C0FE = D_8009BCCA;
+            D_8009C0FC = g_Stage;
+            D_8009C0FE = g_Area;
             D_8009C108 = 0;
-            D_1F8001D4->exitRequest = 7;
-            D_1F8001D4->step = 0;
+            sp_CurThread->exitRequest = 7;
+            sp_CurThread->step = 0;
         }
         break;
     }
@@ -1012,16 +1012,16 @@ void func_8013A42C(Obj *obj) {
         D_8009BCA7 = 1;
         D_8009BCA6 = 1;
         D_8009BCAA = 1;
-        D_800A5398.anim = D_800108A8;
-        func_800229FC(&D_800A5398);
+        g_Player.anim = D_800108A8;
+        Anim_ReloadCountdown(&g_Player);
         target->dirFlags = 0;
         D_800A53C6 = 0;
-        D_800A5398.parent = func_80030734(2, 25, 128, 108);
-        func_800EDE44(&D_800A5398, 0, 0);
+        g_Player.parent = func_80030734(2, 25, 128, 108);
+        func_800EDE44(&g_Player, 0, 0);
         obj->substate++;
         break;
     case 1:
-        message = D_800A5398.parent;
+        message = g_Player.parent;
         if (message->state == 2) {
             message->state = 3;
             D_8009BCA7 = 0;
@@ -1090,7 +1090,7 @@ void func_8013A67C(Obj *obj) {
     if (D_8009C1BE == 255) {
         return;
     }
-    first = (Obj *)func_80018594();
+    first = (Obj *)PoolD4b_Alloc();
     if (first) {
         {
             /* Keep both reads of the scratchpad table pointer. */
@@ -1114,7 +1114,7 @@ void func_8013A67C(Obj *obj) {
         obj->substate = 0;
         obj->substate2 = 0;
     }
-    second = (Obj *)func_80018594();
+    second = (Obj *)PoolD4b_Alloc();
     if (second) {
         {
             /* Keep both reads of the scratchpad table pointer. */
@@ -1196,10 +1196,10 @@ void func_8013A854(Obj *obj) {
             i = 0;
             if (count > 0) {
                 /* Start at the integer half of the player X coordinate. */
-                position = (void *)&D_800A53AA;
+                position = (void *)&g_PlayerX;
                 do {
-                    dx = func_80022570() & 3;
-                    dy = func_80022570() & 3;
+                    dx = Rand() & 3;
+                    dy = Rand() & 3;
                     func_80113C20((s32)target, 1, (s16)(position->x + dx), (s16)(position->y - dy),
                                   (s16)(position->z - 16));
                 } while (++i < count);
@@ -1214,7 +1214,7 @@ void func_8013A854(Obj *obj) {
             /* The animation field at player offset 0x24 supplies the base for both accesses. */
             animation = &D_800A53BC;
             *animation = (s16 *)D_800108A8;
-            func_800229FC((Obj *)((u8 *)animation - 0x24));
+            Anim_ReloadCountdown((Obj *)((u8 *)animation - 0x24));
             lift->x = target->xRef->w;
             lift->y = target->y.w;
             lift->phase++;
@@ -1222,8 +1222,8 @@ void func_8013A854(Obj *obj) {
         }
         break;
     case 2:
-        target->xRef->w = lift->x + ((func_80022570() & 3) * 256 - 384) * 256;
-        target->y.w = lift->y + ((func_80022570() & 7) * 256 - 896) * 256;
+        target->xRef->w = lift->x + ((Rand() & 3) * 256 - 384) * 256;
+        target->y.w = lift->y + ((Rand() & 7) * 256 - 896) * 256;
         if (lift->timer && --lift->timer <= 0) {
             D_8009C1BE = 3;
         }
@@ -1236,7 +1236,7 @@ void func_8013A854(Obj *obj) {
             partner = D_8009E654;
             /* Keep the partner lookup ahead of the player offset stores. */
             *(volatile s16 *)&lift->playerX = dx;
-            lift->playerY = D_800A53AE - target->y.h.i;
+            lift->playerY = g_PlayerY - target->y.h.i;
             lift->partnerX = partner->xRef->h.i - target->xRef->h.i;
             lift->partnerY = partner->y.h.i - target->y.h.i;
             lift->delay = 0;
@@ -1254,7 +1254,7 @@ void func_8013A854(Obj *obj) {
         target->xRef->w = lift->x + func_8002293C(lift->timer, 64) * 256;
         target->y.w += lift->y * 256;
         D_800A53D8[1] = target->xRef->h.i + lift->playerX;
-        D_800A53AE = target->y.h.i + lift->playerY;
+        g_PlayerY = target->y.h.i + lift->playerY;
         partner = D_8009E654;
         /* Reload the target position pointer after moving the player. */
         partner->xRef->h.i = (*(Fix32 *volatile *)&target->xRef)->h.i + lift->partnerX;
@@ -1262,17 +1262,17 @@ void func_8013A854(Obj *obj) {
         lift->y -= 8;
         if (--lift->delay <= 0) {
             D_8009C337 = 1;
-            D_8009BCA0.unk3D = 3;
+            g_GameState.unk3D = 3;
             lift->phase++;
         }
         break;
     case 5:
-        if (D_8009BCA0.unk3D == 1) {
+        if (g_GameState.unk3D == 1) {
             D_8009C0FC = 19;
             D_8009C0FE = 2;
             D_8009C108 = 1;
-            D_1F8001D4->exitRequest = 7;
-            D_1F8001D4->step = 0;
+            sp_CurThread->exitRequest = 7;
+            sp_CurThread->step = 0;
             lift->phase++;
         }
         break;
@@ -1293,7 +1293,7 @@ void func_8013ACBC(X01Trigger *trigger) {
             Obj *obj;
 
             if (D_8009C11A < 2 && !(D_8009BCEC & 0x100)) {
-                obj = func_80018354();
+                obj = Actor_AllocType2();
                 if (obj) {
                     obj->active = 1;
                     obj->type = 0x16;
@@ -1330,7 +1330,7 @@ void func_8013ACBC(X01Trigger *trigger) {
             if (D_800A5401 == 0) {
                 goto done;
             }
-            if ((u16)(D_800A53AE + 1290) >= 16) {
+            if ((u16)(g_PlayerY + 1290) >= 16) {
                 goto done;
             }
             if ((u16)(D_800A53D8[1] - target->xRef->h.i + 48) >= 96) {
@@ -1339,7 +1339,7 @@ void func_8013ACBC(X01Trigger *trigger) {
             if (trigger->armed) {
                 success = 1;
             } else {
-                pressed = D_1F8001FC;
+                pressed = sp_PadPressed;
                 if (pressed & X01_TALK_BTN) {
                     success = 1;
                     trigger->armed = 1;
@@ -1364,7 +1364,7 @@ void func_8013ACBC(X01Trigger *trigger) {
         trigger->state = 3;
         break;
     case 3:
-        func_8001891C((s32 *)trigger);
+        ObjPool10_Free((s32 *)trigger);
         break;
     }
 }
@@ -1388,7 +1388,7 @@ void func_8013ADE8(Obj *obj) {
             if (mode >= 4) {
                 goto done;
             }
-            if (D_800A5401 == 0 || (u32)((u16)D_800A53D8[1] - 2733) >= 64 || D_800A53AE < -271) {
+            if (D_800A5401 == 0 || (u32)((u16)D_800A53D8[1] - 2733) >= 64 || g_PlayerY < -271) {
                 goto done;
             }
             if (obj->unk2C != 0) {
@@ -1398,7 +1398,7 @@ void func_8013ADE8(Obj *obj) {
 #ifndef VERSION_JP
             if (D_8009C618 == 1) {
 #endif
-                pressed = D_1F8001FC;
+                pressed = sp_PadPressed;
                 if (pressed & X01_TALK_BTN) {
                     success = 1;
                     D_8009BCAA = 1;
@@ -1418,7 +1418,7 @@ void func_8013ADE8(Obj *obj) {
         obj->state = 3;
         break;
     case 3:
-        func_8001891C((s32 *)obj);
+        ObjPool10_Free((s32 *)obj);
         break;
     }
 }
@@ -1464,7 +1464,7 @@ void func_8013AF5C(Obj *obj) {
         obj->state = 3;
         break;
     case 3:
-        func_8001891C((s32 *)obj);
+        ObjPool10_Free((s32 *)obj);
         break;
     }
 }
@@ -1488,7 +1488,7 @@ void func_8013B0D8(Obj *obj) {
         obj->state = 3;
         break;
     case 3:
-        func_8001891C((s32 *)obj);
+        ObjPool10_Free((s32 *)obj);
         break;
     }
 }
@@ -1507,7 +1507,7 @@ void func_8013B180(Obj *obj) {
         work[1] = 0;
         work[2] = 0;
         /* Set the delay before checking the progress flag. */
-        *(volatile s16 *)&obj->unk8 = D_8013BD38[func_80022570() & 7];
+        *(volatile s16 *)&obj->unk8 = D_8013BD38[Rand() & 7];
         if (D_8009C11D) {
             obj->state++;
         } else {
@@ -1530,8 +1530,8 @@ void func_8013B180(Obj *obj) {
             }
             work[1] = 0;
         }
-        obj->unk8 = D_8013BD38[func_80022570() & 7];
-        child = func_80018354();
+        obj->unk8 = D_8013BD38[Rand() & 7];
+        child = Actor_AllocType2();
         if (child) {
             child->active = 2;
             child->type = 2;
@@ -1547,7 +1547,7 @@ void func_8013B180(Obj *obj) {
         }
         break;
     case 3:
-        func_8001891C((s32 *)obj);
+        ObjPool10_Free((s32 *)obj);
         break;
     }
 }
@@ -1571,14 +1571,14 @@ void func_8013B360(Obj *obj) {
         break;
     case 1:
         if (*(s16 *)&obj->unkA < 2 && --obj->unk8 == -1) {
-            obj->unk8 = D_8013BD58[func_80022570() & 3];
-            child = func_80018354();
+            obj->unk8 = D_8013BD58[Rand() & 3];
+            child = Actor_AllocType2();
             if (child) {
                 child->active = 2;
                 child->type = 19;
                 child->subtype = (*(u8 *)&D_1F8001F8 + D_1F800198) & 1;
                 child->variant = 0;
-                index = func_80022570() & 3;
+                index = Rand() & 3;
                 child->x.w = D_1F8000EC.x;
                 child->y.w = D_8013BD48[index].unk2 * 65536;
                 /* Store z before reloading the spawner to increment its count. */
@@ -1590,7 +1590,7 @@ void func_8013B360(Obj *obj) {
     case 2:
         break;
     case 3:
-        func_8001891C((s32 *)obj);
+        ObjPool10_Free((s32 *)obj);
         break;
     }
 }

@@ -36,7 +36,7 @@ Refresh generated inputs with `python3 tools/sync_overlay_src.py x13`.
 
 When this overlay is loaded, `func_8002D6D8` in
 `src/main_8002B704.c` can enter its local code through
-`func_80115584`. It selects that address when `D_8009BCCA` is zero.
+`func_80115584`. It selects that address when `g_Area` is zero.
 
 ## Function boundaries
 
@@ -63,7 +63,7 @@ with the corresponding bound and a zero fraction.
 ## Area-dependent coordinate update
 
 `func_80115620` reads the unsigned area halfword
-`D_8009BCCA`. A nonzero area uses the same X and Y clamps
+`g_Area`. A nonzero area uses the same X and Y clamps
 as `func_80115584`. Area 0 calls `func_80115304` with the
 original object pointer.
 
@@ -74,7 +74,7 @@ state values return.
 | State | Update |
 |---|---|
 | 0 | With `D_8009C10A` set, run `func_8002AF44` and `func_8002B664` and clear the flag if their results share a set bit. With the flag clear, clear object byte 3 and advance the state. |
-| 1 | Advance if `D_8009BCA2` is nonzero. Call `func_8002A798`, `func_8002A480`, `func_8002A31C`, then `func_8002BB9C` on the object. Clear halfword `D_8009BCEA`. |
+| 1 | Advance if `D_8009BCA2` is nonzero. Call `Camera_TrackPlayerX`, `Camera_TrackPlayerY`, `func_8002A31C`, then `Player_MovementDispatch` on the object. Clear halfword `D_8009BCEA`. |
 | 2 | Call the handler selected by object byte 3 from `D_8007C59C`. If `D_800A543A` equals 2, call `func_80029C80(160)`. If the signed halfword at `0x1F800172` is then at least 80, set player bytes 1, 4, 5, and 6 to 0, 5, `0x41`, and 0, and advance the object state. |
 | 3 | Load 45 into the object timer at `0x48`, clear `D_800A5416`, and advance. |
 | 4 | Decrement the timer. When it becomes −1, set destination halfwords `D_8009C0FC`, `D_8009C0FE`, and `D_8009C108` to 1, 4, and 4. Clear `D_8009BCA4`, set `D_8009BCDD` to 3, and advance. Run the state-5 update on every state-4 call. |
@@ -82,7 +82,7 @@ state values return.
 
 ## Player and object motion sequence
 
-`func_801156E8` calls `func_80022E44` before dispatching on
+`func_801156E8` calls `Obj_DispatchIfVisible` before dispatching on
 object byte 6. The eight entries of `jtbl_80115210` address
 code in this routine. Higher substate values take the
 shared return path.
@@ -94,7 +94,7 @@ shared return path.
 | 2 | Decrement the timer at `0x20`. Advance on −1. |
 | 3 | Add half an integer unit to the player's 16.16 Y word. Test `func_800436CC(player, x, y + 20)`. A nonzero low halfword result advances the substate and calls `func_80057C3C(obj, 0)`. |
 | 4 | Reload the object timer to 30, set player halfword `0x2E` to 1, and call `func_800EDDDC(player, 1, 0)`. Advance, clear `D_8009C361`, and set object byte 0 to 2. |
-| 5 | Call `func_80022A50(player)`, decrement the player's integer X by one, and decrement the timer. On −1, reload 30, advance, set player halfword `0x2E` to 1, and call `func_800EDDDC(player, 0, 0)`. |
+| 5 | Call `Anim_Tick(player)`, decrement the player's integer X by one, and decrement the timer. On −1, reload 30, advance, set player halfword `0x2E` to 1, and call `func_800EDDDC(player, 0, 0)`. |
 | 6 | Decrement the timer. On −1, advance, clear `D_8009C618`, and set player bytes 4–6 to 5, `0x65`, and 0. |
 | 7 | Set object byte 4 to 3 when `D_8009BCDD` equals 1. |
 
@@ -115,8 +115,8 @@ nonzero and `D_8009BCA9` differs from `0x7E`. When both
 the flag and expected value are present, it clears
 `D_8009BCA8` and selects graphics parameters by stage.
 Subtype 1 uses its own graphics setup. In state 1 the
-routine calls `func_80022E44(obj)` and calls
-`func_80022A50(obj)` only when the first call returns nonzero.
+routine calls `Obj_DispatchIfVisible(obj)` and calls
+`Anim_Tick(obj)` only when the first call returns nonzero.
 
 State 2 releases the object directly for nonzero subtypes.
 For subtype 0 it first calls `func_8001E31C(0x77, 0)`.
@@ -126,7 +126,7 @@ routine writes 9 to `D_8009C100`, 60 to `D_8009C104`
 and `D_800B07CC`, 1 to `D_800B07D4`, and 30 to
 `D_800B07D0`. It advances the object to state 3 and
 releases it on the same call. State 3 calls
-`func_8001887C(obj)`, the common release path.
+`Actor_FreeType5(obj)`, the common release path.
 
 ## Record-driven object update
 
@@ -134,7 +134,7 @@ releases it on the same call. State 3 calls
 4. State 0 clears halfwords `0xB4`, `0xB6`, and `0x20`,
 clears byte 5 and `D_8009C3F0`, sets byte 0 to 2, and
 advances to state 1. State 2 advances to state 3. State 3
-calls `func_8001872C(obj)`. Higher states return.
+calls `Actor_FreeType2(obj)`. Higher states return.
 
 State 1 uses the unsigned halfword at `0xB4` to select a
 record list from `D_8011754C` and the unsigned halfword at
@@ -162,11 +162,11 @@ stated condition is met.
 | 5 | Wait for byte 4 of the object at offset `0x90` to reach at least 2, then increment that byte. |
 | 6 | Call `func_8001E220` with the signed record argument and two zeroes. |
 | 7 | Call `func_8001E31C` with the signed record argument and zero. |
-| 9 | Increment `D_800A53AA` and set `D_8009BCDD` to 3. |
-| 10 | Increment `D_800A53AA` on every call. When `D_8009BCDD` is 1, set player bytes 4–6 to 5, `0x40`, and 0, and clear player byte 1. |
+| 9 | Increment `g_PlayerX` and set `D_8009BCDD` to 3. |
+| 10 | Increment `g_PlayerX` on every call. When `D_8009BCDD` is 1, set player bytes 4–6 to 5, `0x40`, and 0, and clear player byte 1. |
 | 11 | Set `D_8009BCDD` to 4. |
 | 12 | Wait for `D_8009BCDD` to reach zero. |
-| 13 | Set scratchpad bytes at `0x1F8001CC` and `0x1F8001CD` to 1 and 20, and the halfword at `0x1F8001C6` to 2. Call `func_80020C00(0)` followed by `func_80017154(1, D_8001F1C0)`. |
+| 13 | Set scratchpad bytes at `0x1F8001CC` and `0x1F8001CD` to 1 and 20, and the halfword at `0x1F8001C6` to 2. Call `Seq_PrepareStage(0)` followed by `Thread_Open(1, D_8001F1C0)`. |
 | 14 | Call `func_8002065C()`. |
 
 Operations 3, 15, and 16 use object byte 5 as a
@@ -176,14 +176,14 @@ advances the record.
 | Operation | First step | Second step |
 |---|---|---|
 | 3 | Wait for player bytes 4 and 5 to equal 5 and `0x65`. Set `D_8009BCA2` and `D_8009BCA7` to 1, load the timer at `0x20` with 1, and advance to step 2. | Decrement the timer. At zero, set player bytes 4–6 to 5, `0x64`, and 0, set `D_800A53C6` to 1, and call `func_800EDDDC(player, 0, 0)`. |
-| 15 | Clear `D_800A53C6`, call `func_800EDDDC(player, 1, 0)`, and advance to step 2. | Increment `D_800A53AA` until its signed value reaches 261. Set `D_800A53C6` to 1 and call `func_800EDDDC(player, 0, 0)`. |
-| 16 | Clear `D_800A53C6`, call `func_800EDDDC(player, 1, 0)`, and advance to step 2. | Increment `D_800A53AA` until its signed value reaches 331, then advance the record. |
+| 15 | Clear `D_800A53C6`, call `func_800EDDDC(player, 1, 0)`, and advance to step 2. | Increment `g_PlayerX` until its signed value reaches 261. Set `D_800A53C6` to 1 and call `func_800EDDDC(player, 0, 0)`. |
+| 16 | Clear `D_800A53C6`, call `func_800EDDDC(player, 1, 0)`, and advance to step 2. | Increment `g_PlayerX` until its signed value reaches 331, then advance the record. |
 
 Operation 17 dispatches on byte 5 through the 12 entries
 of `jtbl_801152D4`. In substate 0, it derives two display
 values from `D_8009BCD0`. It also counts the nonzero
 entries and the entries equal to `0xFF` in the 256-byte
-table at `D_8009C10C`, skipping index `0x12` in both
+table at `g_EventFlags`, skipping index `0x12` in both
 counts. It stores the resulting values in the four words
 from `D_80119C74` through `D_80119C80`. The same call
 advances the substate and draws the values with
@@ -239,20 +239,20 @@ the state, sets integer Z to 200, and saves the signed
 integer X and Y from offsets `0x12` and `0x16` in words
 `0x30` and `0x34`. It uses byte 3 to index the 12 entries
 of `jtbl_80115230` for subtype-specific graphics setup.
-All setup paths call `func_800229FC(obj)`.
+All setup paths call `Anim_ReloadCountdown(obj)`.
 
 State 1 returns immediately when `D_8009C3F0` is
 `0xFF`. Otherwise it sets byte 1 to 1 and computes the
 display coordinates by subtracting scratchpad halfwords
 `0x1F800176` and `0x1F800186` from the saved X and Y
 words. It writes the low halves of those results to
-`0x12` and `0x16` before calling `func_80018C40(obj)`.
+`0x12` and `0x16` before calling `ObjList3_Push(obj)`.
 It then reads the low nibble of `D_8009C3F0` and uses
 subtypes 1–11 to index `jtbl_80115260`. The common update
-calls `func_80022A50(obj)`.
+calls `Anim_Tick(obj)`.
 
 State 2 advances to state 3, which calls
-`func_80018780(obj)`. Higher state values return.
+`Actor_FreeType3(obj)`. Higher state values return.
 
 ### Decimal drawing
 

@@ -7,10 +7,10 @@ extern u8 D_8009C375;
 
 /* Common tail of the collect handlers: release the linked object and advance state. */
 #define ITEM_FINISH(o) \
-    if (!((o)->variant & 0x80)) { func_8002367C((o)->brightness); } \
+    if (!((o)->variant & 0x80)) { StageFlags_Set((o)->brightness); } \
     (o)->state++;
 
-/* Spawn descriptor read by func_8003FC18. */
+/* Spawn descriptor read by Obj_SpawnFromDesc. */
 typedef struct SpawnDesc {
     u8 kind;    /* 0x0: selects spawner (0..8) */
     u8 unk1;
@@ -24,8 +24,8 @@ extern void func_80123188(s32, u8, s16, s16);
 
 /* Spawn an object described by d unless id d->id already exists; optionally
    register the id (mark) and play spawn sound 0x15. */
-void func_8003FC18(SpawnDesc *d, s32 a1, s32 a2, s32 a3, s32 mark) {
-    if (func_800236F4(d->id) == 0) {
+void Obj_SpawnFromDesc(SpawnDesc *d, s32 a1, s32 a2, s32 a3, s32 mark) {
+    if (StageFlags_Test(d->id) == 0) {
         switch (d->kind) {
         case 0: func_80041754(d->unk1, d->unk2, a1); break;
         case 1: func_80041790(d->unk1, d->unk2, a1); break;
@@ -37,10 +37,10 @@ void func_8003FC18(SpawnDesc *d, s32 a1, s32 a2, s32 a3, s32 mark) {
         case 8: func_80041904(d->unk1, d->unk2, a1); break;
         }
         if (mark) {
-            func_80023794(d->id);
+            AreaFlags_Set(d->id);
         }
         if (d->quiet == 0) {
-            func_8001FFE8(0x15);
+            Sound_PlayGetChannel(0x15);
         }
     }
 }
@@ -52,7 +52,7 @@ extern s16 D_8007E86E[];
 /* Item object init: set up graphics from the item descriptor (CLUT, texture,
    size; item 2 with variant >= 4 is drawn double size). Item 0x64 skips
    straight to state 2 while D_8009C1C3 is clear. */
-void func_8003FDD4(Obj *o) {
+void Item_InitFromDesc(Obj *o) {
     ItemDesc *d;
     s32 row;
 
@@ -62,7 +62,7 @@ void func_8003FDD4(Obj *o) {
     }
     o->onFlaggedCell = 0;
     o->unk69 = 0;
-    d = (ItemDesc *)D_8007E6E4[D_8007E61C[o->subtype]];
+    d = (ItemDesc *)g_ItemDescs[D_8007E61C[o->subtype]];
     o->unkA = d->unk0;
     o->unk1E = d->unk2;
     o->depth = -9;
@@ -119,7 +119,7 @@ void func_8003FDD4(Obj *o) {
         o->anim = d->tex[o->variant & 0x7F];
         break;
     }
-    func_800229FC(o);
+    Anim_ReloadCountdown(o);
 }
 
 /* Item handler: no side effect, just finish. */
@@ -131,12 +131,12 @@ extern u8 D_8009C269;
 extern u8 D_8009C34C;
 
 /* Item handler for special items: own event id, release, then a per-item
-   effect/sound (0x91 also calls func_80029548(100000), probably a score
+   effect/sound (0x91 also calls Score_Update(100000), probably a score
    bonus). */
 void func_800400E0(Obj *o) {
-    func_80029788(o->subtype, 1, 1);
+    Inventory_Add(o->subtype, 1, 1);
     if (!(o->variant & 0x80)) {
-        func_8002367C(o->brightness);
+        StageFlags_Set(o->brightness);
     }
     switch (o->subtype) {
     case 0x3C:
@@ -163,7 +163,7 @@ void func_800400E0(Obj *o) {
         break;
     case 0x91:
         func_8001E31C(0x51, 1);
-        func_80029548(100000);
+        Score_Update(100000);
         break;
     case 0x94:
         func_8001E220(0x70, 0, 0);
@@ -173,9 +173,9 @@ void func_800400E0(Obj *o) {
 }
 
 /* Apply the health pickup and mirror the capped health to the HUD. */
-void func_80040268(Obj *obj) {
+void Item_ApplyHealth(Obj *obj) {
 #ifndef VERSION_JP
-    if (D_8009BCA0.unk0 == 0)
+    if (g_GameState.unk0 == 0)
 #endif
     {
         s16 *hp;
@@ -184,17 +184,17 @@ void func_80040268(Obj *obj) {
         u32 mirrored;
 
         func_800E92D4(100, obj->x.h.i, obj->y.h.i, obj->z.h.i);
-        func_8001FFE8(9);
+        Sound_PlayGetChannel(9);
         if (!(obj->variant & 0x80)) {
-            func_8002367C(obj->brightness);
+            StageFlags_Set(obj->brightness);
         }
         /* Reuse the byte temporary for the pickup subtype and health cap. */
         limit = obj->variant & 0x7F;
         if (limit == 0) {
-            hp = &D_800A5430;
+            hp = &g_PlayerHealth;
             current = *hp + 1;
         } else {
-            hp = &D_800A5430;
+            hp = &g_PlayerHealth;
             current = *hp + 2;
         }
         *hp = current;
@@ -202,7 +202,7 @@ void func_80040268(Obj *obj) {
         if ((s16)current > limit) {
             *hp = limit;
         }
-        mirrored = (u16)D_800A5430;
+        mirrored = (u16)g_PlayerHealth;
         D_800A5432 = mirrored;
         D_8009BCD8 = mirrored;
         obj->state++;
@@ -213,16 +213,16 @@ void func_80040268(Obj *obj) {
 void func_8004035C(Obj *o) {
     func_800E92D4(D_8007E868[(o->variant & 0x7F) * 2], o->x.h.i, o->y.h.i, o->z.h.i);
     if (!(o->variant & 0x80)) {
-        func_8002367C(o->brightness);
+        StageFlags_Set(o->brightness);
     }
-    func_8001FFE8(9);
+    Sound_PlayGetChannel(9);
     o->state++;
 }
 
 /* Item handler: event 0xF, increments D_8009C1BD only when it equals 3 (odd; probably a stage-progress flag). */
 void func_800403E4(Obj *o) {
     u8 *p;
-    func_80029788(0xF, 1, 1);
+    Inventory_Add(0xF, 1, 1);
     p = &D_8009C1BD;
     if (*p == 3) {
         *p = *p + 1;
@@ -233,39 +233,39 @@ void func_800403E4(Obj *o) {
 /* Item handler: sets D_8009C216 = 5, event 0x13, sound/effect 0xB6. */
 void func_80040468(Obj *o) {
     D_8009C216 = 5;
-    func_80029788(0x13, 1, 1);
+    Inventory_Add(0x13, 1, 1);
     func_8001E220(0xB6, 0, 0);
     ITEM_FINISH(o);
 }
 
-/* Item handler: only when D_8009BCA0 == 0, probably awards something (0x15). */
+/* Item handler: only when g_GameState == 0, probably awards something (0x15). */
 void func_800404E8(Obj *o) {
 #ifndef VERSION_JP
-    if (D_8009BCA0.unk0 == 0)
+    if (g_GameState.unk0 == 0)
 #endif
     {
-        func_80029A84();
-        func_80031124(0x15, 3);
-        func_8001FFE8(0xA);
+        Health_Refill();
+        Text_AllocObject(0x15, 3);
+        Sound_PlayGetChannel(0xA);
         ITEM_FINISH(o);
     }
 }
 
 /* Item handler: set event flag 0x15, then finish. */
 void func_80040564(Obj *o) {
-    func_80029788(0x15, 1, 1);
+    Inventory_Add(0x15, 1, 1);
     ITEM_FINISH(o);
 }
 
 /* Item handler: set event flag 0x16, then finish. */
 void func_800405C8(Obj *o) {
-    func_80029788(0x16, 1, 1);
+    Inventory_Add(0x16, 1, 1);
     ITEM_FINISH(o);
 }
 
 /* Item handler: set event flag 0x17, then finish. */
 void func_8004062C(Obj *o) {
-    func_80029788(0x17, 1, 1);
+    Inventory_Add(0x17, 1, 1);
     ITEM_FINISH(o);
 }
 
@@ -274,8 +274,8 @@ void func_80040690(Obj *o) {
     u8 *p = &D_8009BCE8;
     if (*p < 99) {
         *p = *p + 1;
-        func_80031124(0x14, 3);
-        func_8001FFE8(0xA);
+        Text_AllocObject(0x14, 3);
+        Sound_PlayGetChannel(0xA);
     }
     ITEM_FINISH(o);
 }
@@ -283,12 +283,12 @@ void func_80040690(Obj *o) {
 extern u8 D_8009C3E7;
 extern u8 D_800121C8[];
 
-/* Item handler (only when D_8009BCA0 == 0): raise max hp D_8009BCD9 by
+/* Item handler (only when g_GameState == 0): raise max hp D_8009BCD9 by
    D_8009C3E8 (capped at 16) and refill hp, then set D_8009C3E7 = 1 and
    point D_800B078C at D_800121C8 (probably a message/HUD script). */
-void func_80040718(Obj *o) {
+void Item_RaiseMaxHealth(Obj *o) {
 #ifndef VERSION_JP
-    if (D_8009BCA0.unk0 == 0)
+    if (g_GameState.unk0 == 0)
 #endif
     {
         u8 *p = &D_8009BCD9;
@@ -298,15 +298,15 @@ void func_80040718(Obj *o) {
             if (*p > 16) {
                 *p = 16;
             }
-            func_8001FFE8(0xA);
+            Sound_PlayGetChannel(0xA);
             hp = *p;
-            D_800A5430 = hp;
+            g_PlayerHealth = hp;
             D_800A5432 = hp;
             D_8009BCD8 = hp;
         }
         D_8009C3E7 = 1;
         D_800B078C = D_800121C8;
-        func_8001FFE8(0xA);
+        Sound_PlayGetChannel(0xA);
         ITEM_FINISH(o);
     }
 }
@@ -319,22 +319,22 @@ extern u8 D_800A539F;
    frames, then unlock and return the player to state 1. */
 void func_8004080C(Obj *o) {
 #ifdef VERSION_JP
-    func_80029788(8, 1, 1);
+    Inventory_Add(8, 1, 1);
     func_8001E220(0xA9, 0, 0);
-    if (D_8009BCC8 == 0) {
+    if (g_Stage == 0) {
         D_8009C3E3 = 2;
     }
     ITEM_FINISH(o);
 #else
     switch (o->substate) {
     case 0:
-        func_80029788(8, 1, 1);
+        Inventory_Add(8, 1, 1);
         func_8001E220(0xA9, 0, 0);
-        if (D_8009BCC8 == 0) {
+        if (g_Stage == 0) {
             D_8009C3E3 = 2;
         }
         if (!(o->variant & 0x80)) {
-            func_8002367C(o->brightness);
+            StageFlags_Set(o->brightness);
         }
         *(s16 *)((u8 *)o + 0x22) = 300; /* cast keeps it before the global stores */
         D_8009BCA7 = 1;
@@ -362,14 +362,14 @@ void func_8004080C(Obj *o) {
 
 /* Item handler: event 0x21, effect 0xB9. */
 void func_8004095C(Obj *o) {
-    func_80029788(0x21, 1, 1);
+    Inventory_Add(0x21, 1, 1);
     func_8001E31C(0xB9, 0);
     ITEM_FINISH(o);
 }
 
 /* Item handler: set event flag 0x22, then finish. */
 void func_800409CC(Obj *o) {
-    func_80029788(0x22, 1, 1);
+    Inventory_Add(0x22, 1, 1);
     ITEM_FINISH(o);
 }
 
@@ -383,14 +383,14 @@ void func_80040A30(Obj *o) {
     switch (*p) {
     case 0:
         func_8001E220(0x13, 0, 0);
-        func_80031124(0x16, 3);
+        Text_AllocObject(0x16, 3);
         break;
     case 1:
-        func_80031124(0x17, 3);
+        Text_AllocObject(0x17, 3);
         *p = *p + 1;
         break;
     case 2:
-        func_80029788(0x8E, 1, 1);
+        Inventory_Add(0x8E, 1, 1);
         func_8001E31C(0x13, 0);
         break;
     }
@@ -400,7 +400,7 @@ void func_80040A30(Obj *o) {
 /* Item handler: effect 0xBB, then the object's own event id. */
 void func_80040B28(Obj *o) {
     func_8001E31C(0xBB, 0);
-    func_80029788(o->subtype, 1, 1);
+    Inventory_Add(o->subtype, 1, 1);
     ITEM_FINISH(o);
 }
 
@@ -408,9 +408,9 @@ void func_80040B28(Obj *o) {
 void func_80040B98(Obj *o) {
     func_8001E220(0xF, 0, 0);
     if (!(o->variant & 0x80)) {
-        func_8002367C(o->brightness);
+        StageFlags_Set(o->brightness);
     }
-    func_80029788(o->subtype, 1, 1);
+    Inventory_Add(o->subtype, 1, 1);
     o->state++;
 }
 
@@ -420,10 +420,10 @@ void func_80040C0C(Obj *o) {
     s32 snd;
     switch (o->substate) {
     case 0:
-        func_80029788(o->subtype, 1, 1);
+        Inventory_Add(o->subtype, 1, 1);
 #ifndef VERSION_JP
         if (!(o->variant & 0x80)) {
-            func_8002367C(o->brightness);
+            StageFlags_Set(o->brightness);
         }
 #endif
         switch (o->subtype) {
@@ -465,8 +465,8 @@ void func_80040C0C(Obj *o) {
 
 /* Item handler: own event id only on stage 10 or when unkC == 1. */
 void func_80040DA0(Obj *o) {
-    if (D_8009BCC8 == 10 || o->variant == 1) {
-        func_80029788(o->subtype, 1, 1);
+    if (g_Stage == 10 || o->variant == 1) {
+        Inventory_Add(o->subtype, 1, 1);
     }
     ITEM_FINISH(o);
 }
@@ -483,7 +483,7 @@ void func_80040E24(Obj *o) {
     case 0x62:
         if (D_8009C100[0] == 9) {
             func_8001E31C(0x3A, 1);
-            func_80029788(o->subtype, 1, 1);
+            Inventory_Add(o->subtype, 1, 1);
             ITEM_FINISH(o);
             return;
         }
@@ -491,7 +491,7 @@ void func_80040E24(Obj *o) {
     case 0x63:
         if (D_8009C102 == 9) {
             func_8001E31C(0x5A, 0);
-            func_80029788(o->subtype, 1, 1);
+            Inventory_Add(o->subtype, 1, 1);
             ITEM_FINISH(o);
             return;
         }
@@ -500,7 +500,7 @@ void func_80040E24(Obj *o) {
     case 0x64:
         if (D_8009C101 == 9) {
             func_8001E31C(0x81, 1);
-            func_80029788(o->subtype, 1, 1);
+            Inventory_Add(o->subtype, 1, 1);
             ITEM_FINISH(o);
             return;
         }
@@ -510,7 +510,7 @@ void func_80040E24(Obj *o) {
         return;
     }
     if (o->unk22 == 0) {
-        func_80031124(0x26, 2);
+        Text_AllocObject(0x26, 2);
         o->unk22 = 120;
     }
     o->state--;
@@ -519,19 +519,19 @@ void func_80040E24(Obj *o) {
 /* Item handler: effect 0x73, then the object's own event id. */
 void func_80040FD8(Obj *o) {
     func_8001E31C(0x73, 0);
-    func_80029788(o->subtype, 1, 1);
+    Inventory_Add(o->subtype, 1, 1);
     ITEM_FINISH(o);
 }
 
 /* Item handler: reward 0xC, set progress bit 0x40, set two flags. */
 void func_80041048(Obj *o) {
     u32 *flags;
-    func_80031124(0xC, 3);
+    Text_AllocObject(0xC, 3);
     flags = &D_8009BCEC;
     *flags |= 0x40;
-    func_8001FFE8(0xA);
+    Sound_PlayGetChannel(0xA);
     if (!(o->variant & 0x80)) {
-        func_8002367C(o->brightness);
+        StageFlags_Set(o->brightness);
     }
 #ifndef VERSION_JP
     D_8009C375 = 1;
@@ -552,8 +552,8 @@ void func_800410D8(Obj *o) {
     } else {
         goto skip;
     }
-    func_80029788(id, 1, 1);
+    Inventory_Add(id, 1, 1);
 skip:
-    func_8001FFE8(0xA);
+    Sound_PlayGetChannel(0xA);
     ITEM_FINISH(o);
 }

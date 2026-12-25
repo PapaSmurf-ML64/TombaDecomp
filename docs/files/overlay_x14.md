@@ -178,14 +178,14 @@ with `unkAC != 2` and bit 1 of `unk0` clear. All three clear
 `func_80116A60` and `func_80116B14` both use the model at
 `D_1F8002D4[0]`. The first sets scale `0x6000` and uses the
 fixed animation pointer `D_801293C0`. The second selects
-`D_801293D0[unk3]` and calls `func_800229FC` during setup. It
+`D_801293D0[unk3]` and calls `Anim_ReloadCountdown` during setup. It
 writes `(0, 0x40)` to bytes `0xA5` and `0xA6` for subtype
 zero, or `(-80, 0)` for other subtypes.
 
 In state 1 both set `unk1` and submit the sprite through
-`func_80018C40`. The second also advances the animation before
+`ObjList3_Push`. The second also advances the animation before
 submission. State 2 is idle, and state 3 releases the sprite with
-`func_80018780`.
+`Actor_FreeType3`.
 
 ## Five-state animation handlers
 

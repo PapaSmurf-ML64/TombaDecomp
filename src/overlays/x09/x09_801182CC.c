@@ -31,7 +31,7 @@ void func_801182CC(Obj *obj) {
             obj->substate++;
         }
         if (obj->subtype != 1) {
-            func_80022E44(obj);
+            Obj_DispatchIfVisible(obj);
         }
         return;
     case 1:
@@ -39,7 +39,7 @@ void func_801182CC(Obj *obj) {
             obj->substate++;
         }
         if (obj->subtype != 1) {
-            func_80022E44(obj);
+            Obj_DispatchIfVisible(obj);
         }
         return;
     case 2:
@@ -61,13 +61,13 @@ void func_801182CC(Obj *obj) {
         }
         obj->timer = 8;
         obj->substate++;
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         break;
     case 3:
         if (--obj->timer == -1) {
             obj->substate++;
         }
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         break;
     case 4:
         obj->unk1E = 1;
@@ -81,22 +81,22 @@ void func_801182CC(Obj *obj) {
             obj->subtype = 1;
             obj->variant = 3;
             obj->anim = D_8012DD68[3];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
             func_80117CC0(obj);
-            D_8009BCA0.unk8 = 0;
-            D_8009BCA0.unk7 = 0;
-            D_8009BCA0.eventLock = 0;
-            D_8009BCA0.unk6 = 0;
-            func_80029944(0x8A, 1);
+            g_GameState.unk8 = 0;
+            g_GameState.unk7 = 0;
+            g_GameState.eventLock = 0;
+            g_GameState.unk6 = 0;
+            Inventory_Remove(0x8A, 1);
         }
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         break;
     case 5:
         if (obj->subtype == 1) {
-            func_80022A50(obj);
+            Anim_Tick(obj);
             func_80118150(obj);
         }
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         break;
     }
 }
@@ -135,7 +135,7 @@ void func_80118500(Obj *obj) {
         break;
     }
     case 1:
-        if (D_8009BCA0.unk2C != 32 && D_8009BCA2 == 1) {
+        if (g_GameState.unk2C != 32 && D_8009BCA2 == 1) {
             obj->state = state + 1;
             break;
         }
@@ -143,19 +143,19 @@ void func_80118500(Obj *obj) {
         if (obj->dirFlags & 0x80) {
             func_801182CC(obj);
         } else {
-            func_80022E44(obj);
+            Obj_DispatchIfVisible(obj);
             if (obj->subtype != 0) {
                 func_8011869C(obj);
             }
         }
         break;
     case 2:
-        if (D_8009BCA0.unk2C == 32) {
+        if (g_GameState.unk2C == 32) {
             obj->state = state - 1;
         }
         break;
     case 3:
-        func_80018780(obj);
+        Actor_FreeType3(obj);
         break;
     }
 }
@@ -173,33 +173,33 @@ void func_8011869C(Obj *obj) {
                 obj->substate2 = 1;
                 obj->variant = 4;
                 obj->anim = D_8012DD68[4];
-                func_800229FC(obj);
+                Anim_ReloadCountdown(obj);
                 func_80117CC0(obj);
             } else if (mode == 2) {
                 obj->substate2 = 2;
                 obj->variant = 9;
                 obj->anim = D_8012DD68[9];
-                func_800229FC(obj);
+                Anim_ReloadCountdown(obj);
                 func_80117CC0(obj);
             }
             break;
         case 1:
-            if (func_80022A50(obj)) {
+            if (Anim_Tick(obj)) {
                 obj->substate = 1;
                 obj->substate2 = 0;
                 obj->variant = 2;
                 obj->anim = D_8012DD68[2];
-                func_800229FC(obj);
+                Anim_ReloadCountdown(obj);
                 func_80117CC0(obj);
             }
             break;
         case 2:
-            if (func_80022A50(obj)) {
+            if (Anim_Tick(obj)) {
                 obj->substate = 2;
                 obj->substate2 = 0;
                 obj->variant = 3;
                 obj->anim = D_8012DD68[3];
-                func_800229FC(obj);
+                Anim_ReloadCountdown(obj);
                 func_80117CC0(obj);
             }
             break;
@@ -211,42 +211,42 @@ void func_8011869C(Obj *obj) {
             mode = (*(Obj **)((u8 *)obj + 0xA8))->scriptControl;
             if (mode == 1) {
                 if (obj->inView) {
-                    func_80022A50(obj);
+                    Anim_Tick(obj);
                     if (++obj->timer % 240 == 0) {
-                        func_8001FFE8(0x91);
+                        Sound_PlayGetChannel(0x91);
                     }
                 }
             } else if (mode == 3) {
                 obj->substate2 = 1;
                 obj->variant = 5;
                 obj->anim = D_8012DD68[5];
-                func_800229FC(obj);
+                Anim_ReloadCountdown(obj);
                 func_80117CC0(obj);
             } else if (mode == 2) {
                 obj->substate2 = 2;
                 obj->variant = 6;
                 obj->anim = D_8012DD68[6];
-                func_800229FC(obj);
+                Anim_ReloadCountdown(obj);
                 func_80117CC0(obj);
             }
             break;
         case 1:
-            if (func_80022A50(obj)) {
+            if (Anim_Tick(obj)) {
                 obj->substate = 0;
                 obj->substate2 = 0;
                 obj->variant = 1;
                 obj->anim = D_8012DD68[1];
-                func_800229FC(obj);
+                Anim_ReloadCountdown(obj);
                 func_80117CC0(obj);
             }
             break;
         case 2:
-            if (func_80022A50(obj)) {
+            if (Anim_Tick(obj)) {
                 obj->substate = 2;
                 obj->substate2 = 0;
                 obj->variant = 3;
                 obj->anim = D_8012DD68[3];
-                func_800229FC(obj);
+                Anim_ReloadCountdown(obj);
                 func_80117CC0(obj);
             }
             break;
@@ -256,9 +256,9 @@ void func_8011869C(Obj *obj) {
         switch (obj->substate2) {
         case 0:
             if ((*(Obj **)((u8 *)obj + 0xA8))->scriptControl == 2 && obj->inView) {
-                func_80022A50(obj);
+                Anim_Tick(obj);
                 if (++obj->timer % 240 == 0) {
-                    func_8001FFE8(0x92);
+                    Sound_PlayGetChannel(0x92);
                 }
             }
             mode = (*(Obj **)((u8 *)obj + 0xA8))->scriptControl;
@@ -266,33 +266,33 @@ void func_8011869C(Obj *obj) {
                 obj->substate2 = 1;
                 obj->variant = 8;
                 obj->anim = D_8012DD68[8];
-                func_800229FC(obj);
+                Anim_ReloadCountdown(obj);
                 func_80117CC0(obj);
             } else if (mode == 1) {
                 obj->substate2 = 2;
                 obj->variant = 7;
                 obj->anim = D_8012DD68[7];
-                func_800229FC(obj);
+                Anim_ReloadCountdown(obj);
                 func_80117CC0(obj);
             }
             break;
         case 1:
-            if (func_80022A50(obj)) {
+            if (Anim_Tick(obj)) {
                 obj->substate = 0;
                 obj->substate2 = 0;
                 obj->variant = 1;
                 obj->anim = D_8012DD68[1];
-                func_800229FC(obj);
+                Anim_ReloadCountdown(obj);
                 func_80117CC0(obj);
             }
             break;
         case 2:
-            if (func_80022A50(obj)) {
+            if (Anim_Tick(obj)) {
                 obj->substate = 1;
                 obj->substate2 = 0;
                 obj->variant = 2;
                 obj->anim = D_8012DD68[2];
-                func_800229FC(obj);
+                Anim_ReloadCountdown(obj);
                 func_80117CC0(obj);
             }
             break;
@@ -333,15 +333,15 @@ void func_80118ABC(Obj *obj) {
         break;
     case 1:
 #ifdef VERSION_JP
-        func_80022C08(obj, 200);
+        Obj_DispatchIfVisibleMargin(obj, 200);
 #else
-        func_80022D3C(obj, 200);
+        Obj_DispatchIfVisibleX(obj, 200);
 #endif
         break;
     case 2:
         break;
     case 3:
-        func_80018780(obj);
+        Actor_FreeType3(obj);
         break;
     }
 }

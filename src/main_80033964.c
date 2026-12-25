@@ -23,7 +23,7 @@ void func_80033964(Obj *obj) {
             *(s32 *)((u8 *)obj + 0xA0) = 0;
             break;
         case 34:
-            if (D_8009C114 || D_800A53AA < 640) {
+            if (D_8009C114 || g_PlayerX < 640) {
                 obj->state = 3;
                 return;
             }
@@ -46,7 +46,7 @@ void func_80033964(Obj *obj) {
             *(s16 *)(points + 0xCC) = 24;
             *(s16 *)(points + 0xCE) = 24;
             *(s16 *)(points + 0xD0) = 0;
-            if (D_8009BCC8 == 1 || D_8009BCC8 == 7) {
+            if (g_Stage == 1 || g_Stage == 7) {
                 obj->unkD = 1;
                 obj->unk8 = GetClut(208, 485);
                 obj->anim = D_8013DAB0;
@@ -85,7 +85,7 @@ void func_80033964(Obj *obj) {
         }
         break;
     case 1:
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         switch (obj->substate) {
         case 0:
             if (obj->unk69 == 1) {
@@ -186,7 +186,7 @@ void func_80033964(Obj *obj) {
             break;
         }
         if (obj->subtype == 34) {
-            playerX = &D_800A53AA;
+            playerX = &g_PlayerX;
             if (*playerX < 1000) {
                 *playerX = 1000;
             }
@@ -195,7 +195,7 @@ void func_80033964(Obj *obj) {
     case 2:
         break;
     case 3:
-        func_800187D4(obj);
+        Actor_FreeType4(obj);
         break;
     }
 }
@@ -206,7 +206,7 @@ extern void func_80115724(void);
 
 /* Per-stage hook: call the overlay routine for stage 0, 6 or 11. */
 void func_80033F50(void) {
-    u16 stage = D_8009BCC8;
+    u16 stage = g_Stage;
     if (stage == 0) {
         func_80120054();
     } else if (stage == 6) {
@@ -228,7 +228,7 @@ void func_80033FB0(u8 *obj) {
 
 /* Create a type 32 object and apply the progress override to its initial state. */
 void func_80033FF0(s32 kind, s16 x, s16 y, s16 z) {
-    Obj *obj = func_80018474();
+    Obj *obj = Actor_AllocType4();
     /* Keep the copied ID separate from the original parameter after allocation. */
     register s16 id __asm__("$17") = kind;
     u16 facing;
@@ -254,7 +254,7 @@ void func_80033FF0(s32 kind, s16 x, s16 y, s16 z) {
             /* Sign-extend in v0 without overwriting the saved copy in s1. */
             register s32 check __asm__("$2") = id;
             if (check == 1) {
-                func_80031124(15, 2);
+                Text_AllocObject(15, 2);
             }
             obj->state = 3;
             obj->substate = 0;

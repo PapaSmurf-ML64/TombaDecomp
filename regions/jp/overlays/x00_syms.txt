@@ -1,7 +1,6 @@
 // JP x00 overlay symbols (100% C common + area)
 D_800108A8 = 0x800109F0; // absolute:True
 D_80011F0C = 0x80011AD8; // absolute:True
-D_8001F1C0 = 0x8001D5E0; // absolute:True
 D_80077208 = 0x800716D0; // absolute:True
 D_80077214 = 0x800716DC; // absolute:True
 D_80077238 = 0x80071700; // absolute:True

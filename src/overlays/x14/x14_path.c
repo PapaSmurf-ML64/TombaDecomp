@@ -34,7 +34,7 @@ void func_80117AB0(Obj *obj) {
                 obj->state = 3;
             }
             for (i = 0; i < 2; i++) {
-                child = func_800183E4();
+                child = Actor_AllocType3();
                 if (child != NULL) {
                     child->active = 1;
                     child->type = 0x61;
@@ -59,7 +59,7 @@ void func_80117AB0(Obj *obj) {
                 break;
             case 1:
                 if (!(D_1F8001F8 & 3)) {
-                    child = func_800183E4();
+                    child = Actor_AllocType3();
                     if (child != NULL) {
                         child->active = 1;
                         child->type = 0x61;
@@ -84,7 +84,7 @@ void func_80117AB0(Obj *obj) {
     case 2:
         break;
     case 3:
-        func_80018780(obj);
+        Actor_FreeType3(obj);
         break;
     }
 }
@@ -129,15 +129,15 @@ void func_80117D3C(Obj *obj) {
     D_1F800068.y = obj->y.h.i;
     D_1F800068.z = obj->z.h.i;
     mat = &D_1F800000;
-    MulMatrix0(&D_1F8000C0.mat, rotMat, mat);
+    MulMatrix0(&sp_ViewCam.mat, rotMat, mat);
     ApplyRotMatrix(pos, mat->t);
-    mat->t[0] += D_1F8000C0.mat.t[0];
-    D_1F800000.t[1] += D_1F8000C0.mat.t[1];
-    D_1F800000.t[2] += D_1F8000C0.mat.t[2];
+    mat->t[0] += sp_ViewCam.mat.t[0];
+    D_1F800000.t[1] += sp_ViewCam.mat.t[1];
+    D_1F800000.t[2] += sp_ViewCam.mat.t[2];
     SetRotMatrix(mat);
     SetTransMatrix(mat);
 
-    poly = (X14PolyG3 *)D_1F800164;
+    poly = (X14PolyG3 *)sp_NextPrim;
     poly->code = 0x33;
     if (obj->subtype == 0) {
         u8 c;
@@ -222,23 +222,23 @@ void func_80117D3C(Obj *obj) {
     gte_stotz(&D_1F800070);
 
     if (obj->unkB != 0) {
-        func_80045C00(&poly->tag, D_1F8001E0 + 0x10, D_1F800070, obj->depth, 0x06000000);
+        func_80045C00(&poly->tag, sp_CurFrameBuffer + 0x10, D_1F800070, obj->depth, 0x06000000);
     } else {
-        func_80045BA4(&poly->tag, D_1F8001E0 + 0x10, D_1F800070, obj->depth, 0x06000000);
+        func_80045BA4(&poly->tag, sp_CurFrameBuffer + 0x10, D_1F800070, obj->depth, 0x06000000);
     }
-    D_1F800164 += sizeof(*poly);
-    mode = D_1F800164;
+    sp_NextPrim += sizeof(*poly);
+    mode = sp_NextPrim;
 #ifdef VERSION_EU
     SetDrawMode(mode, 0, 0, 0x20, NULL);
 #else
     SetDrawMode(mode, 0, 0, (GetGraphType() == 1 || GetGraphType() == 2) ? 0x80 : 0x20, NULL);
 #endif
     if (obj->unkB != 0) {
-        AddPrim(D_1F8001E0 + (obj->depth * 4 + 0x10), mode);
+        AddPrim(sp_CurFrameBuffer + (obj->depth * 4 + 0x10), mode);
     } else {
-        AddPrim(D_1F8001E0 + (D_1F800070 * 4 + 0x10) + obj->depth * 4, mode);
+        AddPrim(sp_CurFrameBuffer + (D_1F800070 * 4 + 0x10) + obj->depth * 4, mode);
     }
-    D_1F800164 += 0xC;
+    sp_NextPrim += 0xC;
 }
 
 /* Transform and submit a semi-transparent Gouraud quad and its draw mode. */
@@ -262,15 +262,15 @@ void func_8011812C(Obj *obj) {
     D_1F800068.y = obj->y.h.i;
     D_1F800068.z = obj->z.h.i;
     mat = &D_1F800000;
-    MulMatrix0(&D_1F8000C0.mat, rotMat, mat);
+    MulMatrix0(&sp_ViewCam.mat, rotMat, mat);
     ApplyRotMatrix(pos, mat->t);
-    mat->t[0] += D_1F8000C0.mat.t[0];
-    D_1F800000.t[1] += D_1F8000C0.mat.t[1];
-    D_1F800000.t[2] += D_1F8000C0.mat.t[2];
+    mat->t[0] += sp_ViewCam.mat.t[0];
+    D_1F800000.t[1] += sp_ViewCam.mat.t[1];
+    D_1F800000.t[2] += sp_ViewCam.mat.t[2];
     SetRotMatrix(mat);
     SetTransMatrix(mat);
 
-    poly = (X14PolyG4 *)D_1F800164;
+    poly = (X14PolyG4 *)sp_NextPrim;
     poly->code = 0x3B;
     c0 = obj->animIndex;
     poly->b0 = c0;
@@ -303,16 +303,16 @@ void func_8011812C(Obj *obj) {
     gte_stotz(&D_1F800070);
     gte_stsxy(&poly->x3);
 
-    func_80045BA4(&poly->tag, D_1F8001E0 + 0x10, D_1F800070, obj->depth, 0x08000000);
-    D_1F800164 += sizeof(*poly);
-    mode = D_1F800164;
+    func_80045BA4(&poly->tag, sp_CurFrameBuffer + 0x10, D_1F800070, obj->depth, 0x08000000);
+    sp_NextPrim += sizeof(*poly);
+    mode = sp_NextPrim;
 #ifdef VERSION_EU
     SetDrawMode(mode, 0, 0, 0x20, NULL);
 #else
     SetDrawMode(mode, 0, 0, (GetGraphType() == 1 || GetGraphType() == 2) ? 0x80 : 0x20, NULL);
 #endif
-    AddPrim(D_1F8001E0 + (D_1F800070 * 4 + 0x10) + obj->depth * 4, mode);
-    D_1F800164 += 0xC;
+    AddPrim(sp_CurFrameBuffer + (D_1F800070 * 4 + 0x10) + obj->depth * 4, mode);
+    sp_NextPrim += 0xC;
 }
 #endif
 
@@ -418,9 +418,9 @@ void func_80118694(Obj *obj) {
         obj->active = 2;
         if (obj->subtype) break;
         i = 0;
-        models = &D_1F800334;
+        models = &sp_ModelFile;
         for (; i < 4; i++) {
-            child = func_80018474();
+            child = Actor_AllocType4();
             if (child != NULL) {
                 child->active = 2;
                 child->type = 0x2A;
@@ -441,7 +441,7 @@ void func_80118694(Obj *obj) {
         }
         break;
     case 1:
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         if (obj->subtype == 0) {
             func_80118420(obj);
             func_80024AEC(obj->pad48);
@@ -476,7 +476,7 @@ void func_80118694(Obj *obj) {
     case 2:
         break;
     case 3:
-        func_800187D4(obj);
+        Actor_FreeType4(obj);
         break;
     }
 }
@@ -495,12 +495,12 @@ void func_80118960(Obj *obj) {
         obj->active = 2;
         break;
     case 1:
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         break;
     case 2:
         break;
     case 3:
-        func_800187D4(obj);
+        Actor_FreeType4(obj);
         break;
     }
 }

@@ -77,7 +77,7 @@ at slot 20 and uses shorter records with three coordinates and a subtype.
 For subtype 1, `func_80115C78` selects layer 5 and the first animation
 from `D_8011BA4C` for animation 4. Other animation indices select layer
 2. The regular table at `D_8011BA04` supplies all remaining animations.
-GCC merges the separate calls to `func_80022A24` in the three branches.
+GCC merges the separate calls to `Anim_Step` in the three branches.
 
 ## Area transition timing
 
@@ -105,7 +105,7 @@ to `unk76` and `unk78`.
 The active state of `func_80118C64` calls `func_80118AD8`.
 The event starts when `D_8009BCA2` is nonzero, `D_8009C133`
 is between 1 and 254, and the unsigned value of
-`D_8009BCA0.unk34` is at least `D_8009BCF4`. It sets the
+`g_GameState.unk34` is at least `D_8009BCF4`. It sets the
 interaction flags and puts the player in state 5.
 
 The next update loads a 200-update timer and plays cue `0x27`.

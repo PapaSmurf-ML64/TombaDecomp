@@ -11,13 +11,13 @@ void func_8011F674(Obj *obj) {
         func_80121B04(obj);
         break;
     case 1:
-        if (func_80022A50(obj)) {
+        if (Anim_Tick(obj)) {
             func_8011CBD0(obj, 21);
             obj->unk7++;
         }
         break;
     case 2:
-        if (func_80022A50(obj)) {
+        if (Anim_Tick(obj)) {
             func_8011CC8C(obj);
 #ifndef VERSION_JP
             func_80115FEC(obj);
@@ -28,7 +28,7 @@ void func_8011F674(Obj *obj) {
         }
         break;
     case 3:
-        if (func_80022A50(obj)) {
+        if (Anim_Tick(obj)) {
             X14Timing *timing = (X14Timing *)obj->child;
             s32 index = *(s16 *)obj->padAE;
 
@@ -39,7 +39,7 @@ void func_8011F674(Obj *obj) {
         }
         break;
     case 4:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (--obj->timer == -1) {
             obj->substate++;
             obj->substate2 = 0;

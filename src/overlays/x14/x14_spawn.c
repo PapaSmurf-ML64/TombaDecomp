@@ -46,7 +46,7 @@ void func_80116DF8(Obj *obj) {
         obj->state = 3;
         break;
     }
-    func_80022E44(obj);
+    Obj_DispatchIfVisible(obj);
 }
 
 /* Spawn two groups of twelve effects at staggered angles. */
@@ -56,7 +56,7 @@ void func_80116FA0(s16 subtype, s16 x, s16 y, s16 z) {
     s32 delay;
 
     for (i = 0; i < 24; i++) {
-        child = func_800183E4();
+        child = Actor_AllocType3();
         if (child) {
             child->active = 1;
             child->type = 0x61;
@@ -78,7 +78,7 @@ void func_80116FA0(s16 subtype, s16 x, s16 y, s16 z) {
             child->unk88 = 0;
             child->rot = (u8)child->dirFlags << 4;
             /* The signed local preserves the arithmetic shift. */
-            delay = func_80022570() & 31;
+            delay = Rand() & 31;
             child->timer = (delay >> 1) + 1;
         }
     }
@@ -177,7 +177,7 @@ void func_801170E4(Obj *obj) {
             obj->state = 3;
             break;
         }
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         break;
     }
 }
@@ -272,14 +272,14 @@ void func_80117398(Obj *obj) {
             obj->state = 3;
             break;
         }
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         break;
     }
 }
 
 /* Spawn a type 0x61 object with subtype 3 and a 32-tick timer. */
 void func_80117664(s16 x, s16 y, s16 z) {
-    Obj *obj = func_800183E4();
+    Obj *obj = Actor_AllocType3();
 
     if (obj) {
         obj->active = 1;
@@ -300,7 +300,7 @@ void func_801176E0(Obj *obj) {
     case 0:
         obj->substate++;
         obj->timer = 16;
-        obj->dirFlags = (func_80022570() & 127) + 64;
+        obj->dirFlags = (Rand() & 127) + 64;
         obj->unk84 = 0;
         obj->unk88 = 0;
         vertices[0].x = -2;
@@ -316,14 +316,14 @@ void func_801176E0(Obj *obj) {
         obj->animStartFrame = 0;
         obj->unk78 = 240;
         obj->rot = (u8)obj->dirFlags << 4;
-        *(s16 *)&obj->unkAC = func_80022570() & 3;
+        *(s16 *)&obj->unkAC = Rand() & 3;
         if (*(s16 *)&obj->unkAC == 3) {
             *(s16 *)&obj->unkAC = 0;
         }
         break;
     case 1:
         if ((obj->timer & 3) == 0) {
-            func_80022E44(obj);
+            Obj_DispatchIfVisible(obj);
         }
         if (--obj->timer == -1) {
             obj->state = 3;
@@ -339,7 +339,7 @@ extern s16 D_1F80017E[];
 
 /* Spawn a type-0x61 object near the camera position. */
 void func_8011781C(void) {
-    Obj *obj = func_800183E4();
+    Obj *obj = Actor_AllocType3();
 
     if (obj != NULL) {
         Fix32 *x = obj->xRef;
@@ -379,7 +379,7 @@ void func_80117894(Obj *obj) {
 
     switch (state) {
     case 0:
-        base = &D_1F800334;
+        base = &sp_ModelFile;
         obj->substate = state + 1;
         /* The model offset and model pointer use separate loads of the base. */
         file = *base;
@@ -397,11 +397,11 @@ void func_80117894(Obj *obj) {
         *(volatile s32 *)&obj->rot = 0;
         *(u8 **)((u8 *)obj + 0xA0) = model;
         z->h.i += depth;
-        obj->xRef->h.i += offsets.x[func_80022570() & 7];
+        obj->xRef->h.i += offsets.x[Rand() & 7];
         break;
     case 1:
         obj->y.w += obj->velY << 8;
-        if (func_80022E44(obj)) obj->substate++;
+        if (Obj_DispatchIfVisible(obj)) obj->substate++;
         break;
     case 2:
         obj->y.w += obj->velY << 8;
@@ -415,7 +415,7 @@ void func_80117894(Obj *obj) {
             obj->rot += 64;
             break;
         }
-        if (!func_80022E44(obj)) obj->state = 3;
+        if (!Obj_DispatchIfVisible(obj)) obj->state = 3;
         break;
     }
 }

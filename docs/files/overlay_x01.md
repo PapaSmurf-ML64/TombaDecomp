@@ -269,7 +269,7 @@ word at `0x1F8001FC` and the mask at `0x1F8003C4`. Arming sets
   phase 1. It checks a height window and a horizontal window relative
   to the target object's integer X.
 - `func_8013952C` uses `Obj.unk2C`. It requires `D_8009C213` in
-  1–3, horizontal position in 2733–2796, and `D_800A53AE >= -271`.
+  1–3, horizontal position in 2733–2796, and `g_PlayerY >= -271`.
 
 Both require a nonzero `D_800A5401` before consulting the armed state.
 

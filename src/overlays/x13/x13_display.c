@@ -41,13 +41,13 @@ void func_80116330(Obj *obj) {
     case 1:
         cmd = D_8011754C[obj->animSelect];
         cmd += obj->unkB6;
-        player = &D_800A5398;
+        player = &g_Player;
         switch (cmd->op) {
         case 0:
 #ifndef VERSION_JP
-            D_1F8001D4->mode = 2;
-            D_1F8001D4->exitRequest = 0;
-            D_1F8001D4->step = 0;
+            sp_CurThread->mode = 2;
+            sp_CurThread->exitRequest = 0;
+            sp_CurThread->step = 0;
 #endif
             break;
         case 1:
@@ -80,9 +80,9 @@ void func_80116330(Obj *obj) {
                 break;
             case 1:
                 if (!--obj->timer) {
-                    D_800A5398.state = 5;
-                    D_800A5398.substate = 0x64;
-                    D_800A5398.substate2 = 0;
+                    g_Player.state = 5;
+                    g_Player.substate = 0x64;
+                    g_Player.substate2 = 0;
                     D_800A53C6 = 1;
                     func_800EDDDC(player, 0, 0);
                     obj->substate = 0;
@@ -111,9 +111,9 @@ void func_80116330(Obj *obj) {
             obj->unkB6++;
             break;
         case 9:
-            player = &D_800A53AA;
+            player = &g_PlayerX;
             pos = *(s16 *)player;
-            D_8009BCA0.unk3D = 3;
+            g_GameState.unk3D = 3;
             *(s16 *)player = pos + 1;
 #ifdef VERSION_JP
             obj->unkB6++;
@@ -122,22 +122,22 @@ void func_80116330(Obj *obj) {
             goto advance;
 #endif
         case 10:
-            x = &D_800A53AA;
+            x = &g_PlayerX;
             (*x)++;
-            if (D_8009BCA0.unk3D == 1) {
-                D_800A5398.state = 5;
-                D_800A5398.substate = 0x40;
-                D_800A5398.substate2 = 0;
-                D_800A5398.inView = 0;
+            if (g_GameState.unk3D == 1) {
+                g_Player.state = 5;
+                g_Player.substate = 0x40;
+                g_Player.substate2 = 0;
+                g_Player.inView = 0;
                 obj->unkB6++;
             }
             break;
         case 11:
-            D_8009BCA0.unk3D = 4;
+            g_GameState.unk3D = 4;
             obj->unkB6++;
             break;
         case 12:
-            if (!D_8009BCA0.unk3D) {
+            if (!g_GameState.unk3D) {
                 obj->unkB6++;
             }
             break;
@@ -145,8 +145,8 @@ void func_80116330(Obj *obj) {
             D_1F8001CC = 1;
             D_1F8001CD = 20;
             D_1F8001C6 = 2;
-            func_80020C00(0);
-            func_80017154(1, D_8001F1C0);
+            Seq_PrepareStage(0);
+            Thread_Open(1, Movie_Thread);
             obj->unkB6++;
             break;
         case 14:
@@ -161,7 +161,7 @@ void func_80116330(Obj *obj) {
                 obj->substate++;
                 break;
             case 1:
-                x = &D_800A53AA;
+                x = &g_PlayerX;
                 if (++*x >= 261) {
                     D_800A53C6 = 1;
                     func_800EDDDC(player, 0, 0);
@@ -179,7 +179,7 @@ void func_80116330(Obj *obj) {
                 obj->substate++;
                 break;
             case 1:
-                x = &D_800A53AA;
+                x = &g_PlayerX;
                 if (++*x >= 331) {
                     obj->substate = 0;
                     obj->unkB6++;
@@ -195,13 +195,13 @@ void func_80116330(Obj *obj) {
                 D_80119C78 = D_8009BCD0 / 3600 % 60;
                 D_80119C7C = 0;
                 for (i = 0; i < 256; i++) {
-                    if (i != 18 && D_8009C10C[i]) {
+                    if (i != 18 && g_EventFlags[i]) {
                         D_80119C7C++;
                     }
                 }
                 D_80119C80 = 0;
                 for (i = 0; i < 256; i++) {
-                    if (i != 18 && D_8009C10C[i] == 0xFF) {
+                    if (i != 18 && g_EventFlags[i] == 0xFF) {
                         D_80119C80++;
                     }
                 }
@@ -210,12 +210,12 @@ void func_80116330(Obj *obj) {
                 /* Fall through. */
             case 1:
                 sprintf(D_800A1588, "TIME  %3d:%2d", D_80119C74, D_80119C78);
-                func_80023AA4(0x20, 0x40, 0, D_800A1588);
+                Text_DrawGlyphs8(0x20, 0x40, 0, D_800A1588);
                 sprintf(D_800A1588, "AP    %8ld", D_8009BCD4);
-                func_80023AA4(0x20, 0x58, 0, D_800A1588);
+                Text_DrawGlyphs8(0x20, 0x58, 0, D_800A1588);
                 sprintf(D_800A1588, "EVENT %3d / %3d", D_80119C80, D_80119C7C);
-                func_80023AA4(0x20, 0x70, 0, D_800A1588);
-                if (D_1F8001FC & 0x800) {
+                Text_DrawGlyphs8(0x20, 0x70, 0, D_800A1588);
+                if (sp_PadPressed & 0x800) {
                     obj->substate++;
                 }
                 break;
@@ -264,9 +264,9 @@ void func_80116330(Obj *obj) {
             case 9:
                 if (!--obj->timer || obj->parent->state == 2) {
                     obj->parent->state = 3;
-                    D_1F8001D4->mode = 2;
-                    D_1F8001D4->exitRequest = 0;
-                    D_1F8001D4->step = 0;
+                    sp_CurThread->mode = 2;
+                    sp_CurThread->exitRequest = 0;
+                    sp_CurThread->step = 0;
                 }
                 break;
             }
@@ -283,13 +283,13 @@ void func_80116330(Obj *obj) {
 #endif
                 D_80119C7C = 0;
                 for (i = 0; i < 256; i++) {
-                    if (i != 18 && D_8009C10C[i]) {
+                    if (i != 18 && g_EventFlags[i]) {
                         D_80119C7C++;
                     }
                 }
                 D_80119C80 = 0;
                 for (i = 0; i < 256; i++) {
-                    if (i != 18 && D_8009C10C[i] == 0xFF) {
+                    if (i != 18 && g_EventFlags[i] == 0xFF) {
                         D_80119C80++;
                     }
                 }
@@ -297,9 +297,9 @@ void func_80116330(Obj *obj) {
                 /* Fall through. */
             case 1:
                 func_80116D04(D_80119C74, D_80119C78, D_80119C7C, D_80119C80);
-                if (D_1F8001FC & 0x6008) {
+                if (sp_PadPressed & 0x6008) {
                     if (D_8009C1B0 == 0xFF && D_8009C133 == 0xFF && D_8009C642 && D_8009C173 == 0xFF) {
-                        D_8009BCA0.unk3D = 3;
+                        g_GameState.unk3D = 3;
                         obj->substate = 11;
                     } else {
                         obj->timer = 1;
@@ -379,7 +379,7 @@ void func_80116330(Obj *obj) {
             case 9:
                 if (!--obj->timer || obj->parent->unk7 == 1) {
                     obj->parent->unk7 = 1;
-                    D_8009BCA0.unk3D = 3;
+                    g_GameState.unk3D = 3;
                     obj->substate++;
                 }
                 break;
@@ -387,7 +387,7 @@ void func_80116330(Obj *obj) {
                 func_80116D04(D_80119C74, D_80119C78, D_80119C7C, D_80119C80);
                 /* Fall through. */
             case 10:
-                if (D_8009BCA0.unk3D == 1) {
+                if (g_GameState.unk3D == 1) {
                 advance:
                     obj->unkB6++;
                 }
@@ -397,8 +397,8 @@ void func_80116330(Obj *obj) {
 #endif
         }
 #ifdef VERSION_JP
-        if (func_80022E44(obj)) {
-            func_80022A50(obj);
+        if (Obj_DispatchIfVisible(obj)) {
+            Anim_Tick(obj);
         }
 #endif
         break;
@@ -406,7 +406,7 @@ void func_80116330(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        func_8001872C(obj);
+        Actor_FreeType2(obj);
         break;
     }
 }
@@ -466,7 +466,7 @@ void func_80116D04(s32 first, s32 second, s32 third, s32 fourth) {
 
 /* Link an 8 by 16 sprite from the record into ordering-table entry 5. */
 void func_80116E9C(X13SpriteRecord *record) {
-    X13Sprite *sprite = (X13Sprite *)D_1F800164;
+    X13Sprite *sprite = (X13Sprite *)sp_NextPrim;
 
     sprite->tag.len = 4;
     sprite->code = 0x65;
@@ -481,9 +481,9 @@ void func_80116E9C(X13SpriteRecord *record) {
     sprite->w = 8;
     sprite->h = 16;
     sprite->clut = 0x7812;
-    sprite->tag.addr = ((X13Tag *)D_1F8001E0)[5].addr;
-    ((X13Tag *)D_1F8001E0)[5].addr = (u32)sprite;
-    D_1F800164 += sizeof(*sprite);
+    sprite->tag.addr = ((X13Tag *)sp_CurFrameBuffer)[5].addr;
+    ((X13Tag *)sp_CurFrameBuffer)[5].addr = (u32)sprite;
+    sp_NextPrim += sizeof(*sprite);
 }
 
 void func_80117378(s32, s16, s16);
@@ -545,7 +545,7 @@ extern u16 D_80117454[][2];
 
 /* Draw one glyph at the supplied coordinates using its texture entry. */
 void func_80117378(s32 glyph, s16 x, s16 y) {
-    X13Sprite *sprite = (X13Sprite *)D_1F800164;
+    X13Sprite *sprite = (X13Sprite *)sp_NextPrim;
 
     sprite->tag.len = 4;
     sprite->code = 0x65;
@@ -560,8 +560,8 @@ void func_80117378(s32 glyph, s16 x, s16 y) {
     sprite->w = 8;
     sprite->h = 16;
     sprite->clut = 0x7812;
-    sprite->tag.addr = ((X13Tag *)D_1F8001E0)[5].addr;
-    ((X13Tag *)D_1F8001E0)[5].addr = (u32)sprite;
-    D_1F800164 += sizeof(*sprite);
+    sprite->tag.addr = ((X13Tag *)sp_CurFrameBuffer)[5].addr;
+    ((X13Tag *)sp_CurFrameBuffer)[5].addr = (u32)sprite;
+    sp_NextPrim += sizeof(*sprite);
 }
 #endif

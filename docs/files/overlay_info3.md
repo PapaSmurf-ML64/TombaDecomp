@@ -126,7 +126,7 @@ selection order.
 | `D_8009C189 == 1` | 1 |
 
 Step 2 uses the same helper as `func_800ED8F0`. It waits for
-`D_8009BCA0.unk2` to become nonzero, sets the interaction flags,
+`g_GameState.unk2` to become nonzero, sets the interaction flags,
 plays cue `0x4F`, and starts a 200-update countdown. When the
 decremented count reaches zero or below, it clears the flags,
 returns the player to state 1, and resets both task substates.

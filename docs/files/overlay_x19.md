@@ -34,10 +34,10 @@ All halfword comparisons in the state 1 checks are signed.
 
 | Condition | Call |
 |---|---|
-| `D_800A53AA` < 30 and `D_800A53AE` ≥ −59 | `func_80029BD8(obj, 1, 0)` |
-| First condition fails, and scratchpad halfwords at `0x1F800172`, `0x1F80016A`, and `0x1F80016E` are respectively equal to 90, below 17, and at least −77 | `func_80029BD8(obj, 1, 1)` |
+| `g_PlayerX` < 30 and `g_PlayerY` ≥ −59 | `Event_TryStart(obj, 1, 0)` |
+| First condition fails, and scratchpad halfwords at `0x1F800172`, `0x1F80016A`, and `0x1F80016E` are respectively equal to 90, below 17, and at least −77 | `Event_TryStart(obj, 1, 1)` |
 
-Both conditions request an event through `func_80029BD8`. When
+Both conditions request an event through `Event_TryStart`. When
 the request succeeds, it sets object byte 3 to 1, increments
 the dispatch state, and writes the final argument to
 `D_8009BCEA`. The [shared state 2 handler](main_8002B704.md#shared-overlay-state-2-handler)

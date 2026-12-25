@@ -19,13 +19,13 @@ void func_8011F7E0(Obj *obj) {
         func_8011EB94();
         break;
     case 1:
-        if (func_80022A50(obj)) {
+        if (Anim_Tick(obj)) {
             func_8011CBD0(obj, 21);
             obj->unk7++;
         }
         break;
     case 2:
-        if (func_80022A50(obj)) {
+        if (Anim_Tick(obj)) {
             func_80116778(obj);
             D_8009BCC0 = 0;
             func_8011CC8C(obj);
@@ -37,7 +37,7 @@ void func_8011F7E0(Obj *obj) {
         }
         break;
     case 3:
-        if (func_80022A50(obj)) {
+        if (Anim_Tick(obj)) {
             X14Timing *timing = (X14Timing *)obj->child;
             s32 index = *(s16 *)obj->padAE;
 
@@ -48,7 +48,7 @@ void func_8011F7E0(Obj *obj) {
         }
         break;
     case 4:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (--obj->timer == -1) {
             obj->substate = 0;
             obj->substate2 = 0;
@@ -61,7 +61,7 @@ void func_8011F7E0(Obj *obj) {
 
 /* Spawn type 0x43 at the parent's integer coordinates. */
 s32 func_8011F97C(Obj *obj) {
-    Obj *child = func_80018354();
+    Obj *child = Actor_AllocType2();
     /* The caller ignores the result. Keep the null allocation in v0 across the test. */
     register s32 z asm("v0") = (s32)child;
 
@@ -83,7 +83,7 @@ extern void *D_80129344[];
 
 /* Carry and rotate the player, then release on contact or separation. */
 void func_8011FA04(Obj *obj) {
-    Obj *player = &D_800A5398;
+    Obj *player = &g_Player;
     u8 state = obj->state;
 
     switch (state) {
@@ -108,7 +108,7 @@ void func_8011FA04(Obj *obj) {
         obj->rot = 0;
         obj->model = D_1F8002DC[0];
         obj->anim = D_80129344[obj->subtype];
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         obj->timer = 20;
         if (obj->animSelect) {
             obj->velX = -512;
@@ -120,11 +120,11 @@ void func_8011FA04(Obj *obj) {
         break;
     case 1:
         if (D_8009BCAA == 1) {
-            func_80022E44(obj);
+            Obj_DispatchIfVisible(obj);
             break;
         }
-        func_80022E44(obj);
-        func_80022A50(obj);
+        Obj_DispatchIfVisible(obj);
+        Anim_Tick(obj);
         if (obj->substate != 0) {
             break;
         }
@@ -256,21 +256,21 @@ void func_8011FA04(Obj *obj) {
         break;
     case 2:
         if (D_8009BCAA == 1) {
-            func_80022E44(obj);
+            Obj_DispatchIfVisible(obj);
             break;
         }
-        func_80022E44(obj);
-        func_80022A50(obj);
+        Obj_DispatchIfVisible(obj);
+        Anim_Tick(obj);
         obj->velX2 -= 4;
         if (obj->velX2 < 0) {
             obj->velX2 = 0;
             obj->state++;
         } else {
-            func_800230BC(obj, 80);
+            Obj_CullOffscreenWide(obj, 80);
         }
         break;
     case 3:
-        func_8001872C(obj);
+        Actor_FreeType2(obj);
         break;
     }
 }
@@ -289,7 +289,7 @@ void func_8011FF98(Obj *parent, s32 flags) {
         facing = 0;
     }
     for (i = 0; i < 3; i++) {
-        Obj *obj = func_80018354();
+        Obj *obj = Actor_AllocType2();
 
         if (obj) {
             obj->active = 2;
@@ -335,7 +335,7 @@ s32 func_801200E4(Obj *obj) {
         collision = func_80044694(obj, obj->xRef->h.i + dx, obj->y.h.i);
         if (collision && side == collision && !*(s16 *)&D_1F800284) {
             obj->unk38 = (128 - obj->unk38) & 255;
-            func_800224FC(1, obj->x.h.i + dx, obj->y.h.i, obj->z.h.i);
+            Effect_Spawn(1, obj->x.h.i + dx, obj->y.h.i, obj->z.h.i);
             {
                 s32 offset, facing, i;
 
@@ -347,7 +347,7 @@ s32 func_801200E4(Obj *obj) {
                     facing = 0;
                 }
                 for (i = 0; i < 3; i++) {
-                    Obj *child = func_80018354();
+                    Obj *child = Actor_AllocType2();
 
                     if (child) {
                         child->active = 2;
@@ -381,7 +381,7 @@ s32 func_801200E4(Obj *obj) {
             s32 i, facing = 0;
 
             for (i = 0; i < 3; i++) {
-                Obj *child = func_80018354();
+                Obj *child = Actor_AllocType2();
 
                 if (child) {
                     child->active = 2;
@@ -403,7 +403,7 @@ s32 func_801200E4(Obj *obj) {
             s32 i, facing = 1;
 
             for (i = 0; i < 3; i++) {
-                Obj *child = func_80018354();
+                Obj *child = Actor_AllocType2();
 
                 if (child) {
                     child->active = 2;
@@ -428,7 +428,7 @@ s32 func_801200E4(Obj *obj) {
 
 /* Spawn type 0x46 at a camera offset using the parent's integer Z. */
 s32 func_801204B4(Obj *obj) {
-    Obj *child = func_80018354();
+    Obj *child = Actor_AllocType2();
     /* The caller ignores the result. Keep the null allocation in v0 across the test. */
     register s32 z asm("v0") = (s32)child;
 
@@ -455,15 +455,15 @@ void func_80120534(Obj *obj) {
 
     switch (obj->substate) {
     case 0:
-        obj->xRef->h.i = D_1F800176 + D_801258D4[func_80022570() & 7];
+        obj->xRef->h.i = D_1F800176 + D_801258D4[Rand() & 7];
         obj->y.h.i = D_1F80017A[0] - 240;
-        obj->unk38 = D_801258E4[func_80022570() & 7];
+        obj->unk38 = D_801258E4[Rand() & 7];
         obj->velX = 0;
         obj->substate++;
-        if (D_8009BCCA == 7) {
-            func_8001FFE8(240);
+        if (g_Area == 7) {
+            Sound_PlayGetChannel(240);
         } else {
-            func_8001FFE8(207);
+            Sound_PlayGetChannel(207);
         }
         break;
     case 1:
@@ -496,7 +496,7 @@ extern u8 D_80125900[];
 void func_80120738(Obj *obj) {
     switch (obj->substate) {
     case 0:
-        obj->timer = (func_80022570() & 0x30) + 90;
+        obj->timer = (Rand() & 0x30) + 90;
         obj->substate++;
         obj->velY2 = D_80125900[obj->subtype];
         if (obj->variant) {
@@ -533,7 +533,7 @@ void func_80120738(Obj *obj) {
         break;
     }
     if (obj->inView) {
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
     }
 }
 
@@ -546,10 +546,10 @@ void func_801208F4(Obj *obj) {
     switch (obj->state) {
     case 0:
         if (!obj->subtype) {
-            base = &D_1F800334;
+            base = &sp_ModelFile;
             offsets = (s32 *)*base;
             offsets++;
-            if (D_8009BCCA == 7) {
+            if (g_Area == 7) {
                 *(u8 **)((u8 *)obj + 0xA0) = *base + offsets[2];
             } else {
                 *(u8 **)((u8 *)obj + 0xA0) = *base + offsets[1];
@@ -560,10 +560,10 @@ void func_801208F4(Obj *obj) {
             obj->unk70 = 28;
             obj->unk72 = 56;
         } else {
-            base = &D_1F800334;
+            base = &sp_ModelFile;
             offsets = (s32 *)*base;
             offsets++;
-            if (D_8009BCCA == 7) {
+            if (g_Area == 7) {
                 *(u8 **)((u8 *)obj + 0xA0) = *base + offsets[1];
             } else {
                 *(u8 **)((u8 *)obj + 0xA0) = *base + offsets[0];
@@ -584,9 +584,9 @@ void func_801208F4(Obj *obj) {
         break;
     case 1:
         if (D_8009BCAA == 1) {
-            func_80022E44(obj);
+            Obj_DispatchIfVisible(obj);
         } else if (!obj->subtype) {
-            func_80022E44(obj);
+            Obj_DispatchIfVisible(obj);
             func_80120534(obj);
         } else {
             func_80120738(obj);
@@ -594,14 +594,14 @@ void func_801208F4(Obj *obj) {
         break;
     case 2:
     case 3:
-        func_8001872C(obj);
+        Actor_FreeType2(obj);
         break;
     }
 }
 
 /* Spawn type 0x47 beside the parent and set its direction. */
 s32 func_80120AB0(Obj *obj, u8 index) {
-    Obj *child = func_80018354();
+    Obj *child = Actor_AllocType2();
     /* The caller ignores the result. Keep the null allocation in v0 across the test. */
     register s32 angle asm("v0") = (s32)child;
     s16 x, dx, dy;
@@ -620,9 +620,9 @@ s32 func_80120AB0(Obj *obj, u8 index) {
         x = child->x.h.i;
         /* Keep the Z store ahead of the direction inputs. */
         *(volatile s32 *)&child->z.w = (u32)obj->z.h.i << 16;
-        dx = D_1F80016A - x;
+        dx = sp_CameraX - x;
         dy = D_1F80016E - child->y.h.i;
-        angle = func_80023168(dx, dy) & 255;
+        angle = Math_Atan2(dx, dy) & 255;
         child->unk38 = angle;
     }
     return angle;
@@ -633,7 +633,7 @@ void func_80120BA0(Obj *parent, u8 subtype) {
     s32 i;
 
     for (i = 0; i < 6; i++) {
-        Obj *child = func_80018354();
+        Obj *child = Actor_AllocType2();
 
         if (child) {
             child->active = 2;
@@ -658,7 +658,7 @@ void func_80120C90(Obj *parent, s32 variant) {
     switch ((s16)variant) {
     case 0:
         {
-            Obj *child = func_80018474();
+            Obj *child = Actor_AllocType4();
 
             if (child) {
                 child->active = 1;
@@ -674,7 +674,7 @@ void func_80120C90(Obj *parent, s32 variant) {
             }
         }
         {
-            Obj *child = func_80018474();
+            Obj *child = Actor_AllocType4();
 
             if (child) {
                 child->active = 1;
@@ -692,7 +692,7 @@ void func_80120C90(Obj *parent, s32 variant) {
         break;
     case 1:
         {
-            Obj *child = func_80018474();
+            Obj *child = Actor_AllocType4();
 
             if (child) {
                 child->active = 1;
@@ -708,7 +708,7 @@ void func_80120C90(Obj *parent, s32 variant) {
             }
         }
         {
-            Obj *child = func_80018474();
+            Obj *child = Actor_AllocType4();
 
             if (child) {
                 child->active = 1;
@@ -747,7 +747,7 @@ void func_80120E90(Obj *obj) {
         break;
     case 1:
         dx = (obj->velX * D_8007DB88[obj->unk38]) >> 12;
-        dy = (obj->velX * D_8007D988[obj->unk38]) >> 12;
+        dy = (obj->velX * g_SinTable[obj->unk38]) >> 12;
         obj->xRef->w += dx << 8;
         obj->y.w += dy << 8;
         side = 2;
@@ -818,7 +818,7 @@ void func_8012104C(Obj *obj) {
             s32 i;
 
             for (i = 0; i < 6; i++) {
-                Obj *child = func_80018354();
+                Obj *child = Actor_AllocType2();
 
                 if (child) {
                     child->active = 2;
@@ -842,25 +842,25 @@ void func_8012104C(Obj *obj) {
             obj->substate = state + 1;
             *(s16 *)&obj->unkAC = obj->subtype * 3 + 1;
             obj->anim = ((void **)D_80129374)[*(s16 *)&obj->unkAC];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
             obj->unk38 = D_80125908[obj->variant];
             obj->timer = 18;
             obj->velX = 512;
         }
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         break;
     case 1:
         if (D_8009BCAA == 1) {
-            func_80022E44(obj);
+            Obj_DispatchIfVisible(obj);
             break;
         }
-        func_80022A50(obj);
+        Anim_Tick(obj);
         dx = (obj->velX * D_8007DB88[obj->unk38]) >> 12;
         dy = (obj->velX * D_8007D788[obj->unk38]) >> 12;
         obj->xRef->w += dx << 8;
         obj->y.w += dy << 8;
         if ((D_1F8001F8 + D_1F800198) & 1) {
-            func_80022E44(obj);
+            Obj_DispatchIfVisible(obj);
         }
         if (--obj->timer == -1) {
             obj->state++;

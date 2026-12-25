@@ -6,7 +6,7 @@ LD       := $(CROSS)ld
 OBJCOPY  := $(CROSS)objcopy
 ASFLAGS  := -EL -mabi=32 -march=r3000 -mtune=r3000 -no-pad-sections -G0 -Iinclude
 LDFLAGS  := -EL -m elf32ltsmip --no-check-sections -nostdlib -T $(TARGET).ld \
-            -T undefined_funcs_auto.txt -T undefined_syms_auto.txt -T $(BUILD)/scratchpad_syms.txt -Map $(BUILD)/$(TARGET).map
+            -T undefined_funcs_auto.txt -T undefined_syms_auto.txt -T $(BUILD)/bss_syms.txt -T $(BUILD)/scratchpad_syms.txt -Map $(BUILD)/$(TARGET).map
 
 CC1      := tools/gcc/2.7.2/cc1
 CFLAGS   := -O2 -G0 -quiet
@@ -43,7 +43,11 @@ $(BUILD)/scratchpad_syms.txt: $(ALL_C) config/scratchpad_syms.ld
 	@mkdir -p $(BUILD)
 	@{ cat config/scratchpad_syms.ld; grep -oh 'D_1F80[0-9A-F]\{4\}' $(ALL_C) | sort -u | sed 's/D_\(.*\)/D_\1 = 0x\1;/'; } > $@
 
-$(BUILD)/$(TARGET).elf: $(O_FILES) $(TARGET).ld $(BUILD)/scratchpad_syms.txt
+$(BUILD)/bss_syms.txt: symbol_addrs.txt
+	@mkdir -p $(BUILD)
+	@grep 'absolute:True' symbol_addrs.txt | sed 's/[[:space:]]*\/\/.*//' > $@
+
+$(BUILD)/$(TARGET).elf: $(O_FILES) $(TARGET).ld $(BUILD)/bss_syms.txt $(BUILD)/scratchpad_syms.txt
 	$(LD) $(LDFLAGS) -o $@
 
 $(BUILD)/SCUS_942.36: $(BUILD)/$(TARGET).elf

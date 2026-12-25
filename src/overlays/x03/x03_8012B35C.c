@@ -14,25 +14,25 @@ void func_8012B35C(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        D_800A5398.state = 5;
-        D_800A5398.substate = 0;
-        D_800A5398.substate2 = 0;
+        g_Player.state = 5;
+        g_Player.substate = 0;
+        g_Player.substate2 = 0;
         obj->dirFlags = obj->onFlaggedCell & 1;
-        D_8009BCA0.unk7 = 1;
-        D_8009BCA0.eventLock = 1;
+        g_GameState.unk7 = 1;
+        g_GameState.eventLock = 1;
         obj->substate2++;
         break;
     case 1:
-        D_8009BCA0.unk6 = 1;
+        g_GameState.unk6 = 1;
         obj->substate2 = 10;
         break;
     case 10:
         progress = D_8009C12D;
         if (progress != 0xFF) {
             ready = 0;
-            if (D_8009BCCA == 5) {
+            if (g_Area == 5) {
                 /* Read D_8009C12D again through game state for this separate test. */
-                ready = ((u8 *)&D_8009BCA0)[0x48D] == 1;
+                ready = ((u8 *)&g_GameState)[0x48D] == 1;
             }
             if (ready) {
                 pos = *(SPos *)&obj->x;
@@ -80,7 +80,7 @@ void func_8012B35C(Obj *obj) {
         obj->unk69 = 0;
         obj->substate2 = 71;
         obj->anim = D_80135138[obj->subtype].anims[6];
-        func_80022A24(obj, 0);
+        Anim_Step(obj, 0);
         break;
     case 71:
         obj->xRef->w += obj->velX2 * 256;
@@ -91,7 +91,7 @@ void func_8012B35C(Obj *obj) {
     case 72:
         func_8001E31C(33, 0);
         obj->anim = D_80135138[obj->subtype].anims[4];
-        func_80022A24(obj, 0);
+        Anim_Step(obj, 0);
         /* fall through */
     case 52:
         obj->substate2 = 122;
@@ -99,7 +99,7 @@ void func_8012B35C(Obj *obj) {
         break;
     case 90:
         obj->anim = D_80135138[obj->subtype].anims[1];
-        func_80022A24(obj, 0);
+        Anim_Step(obj, 0);
         obj->substate2 = 91;
         break;
     case 91:
@@ -107,10 +107,10 @@ void func_8012B35C(Obj *obj) {
             obj->parent->state = 3;
             if (D_8009C12D != 0xFF) {
                 obj->anim = D_80135138[obj->subtype].anims[5];
-                func_80022A24(obj, 0);
+                Anim_Step(obj, 0);
             } else {
                 obj->anim = D_80135138[obj->subtype].anims[4];
-                func_80022A24(obj, 0);
+                Anim_Step(obj, 0);
             }
             obj->substate2 = NEXT_PHASE(obj);
         }
@@ -125,23 +125,23 @@ void func_8012B35C(Obj *obj) {
         }
         break;
     case 100:
-        D_8009BCA0.unk3D = 4;
+        g_GameState.unk3D = 4;
         obj->substate2 = NEXT_PHASE(obj);
         break;
     case 101:
-        D_8009BCA0.unk3D = 3;
+        g_GameState.unk3D = 3;
         obj->substate2 = NEXT_PHASE(obj);
         break;
     case 102:
-        D_8009BCA0.unk3D = 4;
+        g_GameState.unk3D = 4;
         obj->substate2 = 104;
         break;
     case 103:
-        D_8009BCA0.unk3D = 3;
+        g_GameState.unk3D = 3;
         obj->substate2 = 104;
         break;
     case 104:
-        if (D_8009BCA0.unk3D != 3 && D_8009BCA0.unk3D != 4) {
+        if (g_GameState.unk3D != 3 && g_GameState.unk3D != 4) {
             obj->substate2 = NEXT_PHASE(obj);
         }
         break;
@@ -157,13 +157,13 @@ void func_8012B35C(Obj *obj) {
         break;
     case 122:
         obj->dirFlags = 1;
-        D_8009BCA0.unk7 = 0;
-        D_8009BCA0.eventLock = 0;
-        D_8009BCA0.unk6 = 0;
-        D_800A5398.unkB2 = 0;
-        D_800A5398.state = 1;
-        D_800A5398.substate = 0;
-        D_800A5398.substate2 = 0;
+        g_GameState.unk7 = 0;
+        g_GameState.eventLock = 0;
+        g_GameState.unk6 = 0;
+        g_Player.unkB2 = 0;
+        g_Player.state = 1;
+        g_Player.substate = 0;
+        g_Player.substate2 = 0;
         obj->onFlaggedCell = 0;
         switch (NEXT_PHASE(obj)) {
         case 240:
@@ -217,10 +217,10 @@ void func_8012B9DC(Obj *obj) {
     *(volatile s32 *)&obj->model = D_1F8002C8[D_80135138[obj->subtype].idx];
     if (D_8009C12D != 0xFF) {
         obj->anim = D_80135138[obj->subtype].anims[5];
-        func_80022A24(obj, 0);
+        Anim_Step(obj, 0);
     } else {
         obj->anim = D_80135138[obj->subtype].anims[4];
-        func_80022A24(obj, 0);
+        Anim_Step(obj, 0);
 #ifdef VERSION_JP
         obj->xRef->h.i -= 32;
 #else
@@ -248,7 +248,7 @@ void func_8012BBA8(Obj *obj) {
         func_8012B9DC(obj);
         break;
     case 1:
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         if (obj->variant == 41) {
             switch (obj->substate) {
             case 0:
@@ -262,14 +262,14 @@ void func_8012BBA8(Obj *obj) {
             }
         }
         if (obj->anim && obj->active) {
-            func_80022A50(obj);
+            Anim_Tick(obj);
         }
         break;
     case 2:
         obj->state++;
         break;
     case 3:
-        func_8001872C(obj);
+        Actor_FreeType2(obj);
         break;
     }
 }
@@ -296,7 +296,7 @@ void func_8012BCCC(Obj *obj) {
         obj->substate2++;
         /* fall through */
     case 1:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (obj->scriptControl) {
             D_8009C26B = 1;
             *(s16 *)((u8 *)obj + 0x20) = 1;
@@ -305,18 +305,18 @@ void func_8012BCCC(Obj *obj) {
             *(s16 *)((u8 *)obj + 0xAC) = 12;
             obj->substate2++;
             obj->anim = D_80138D8C;
-            func_800229FC(obj);
-            D_800A5398.state = 5;
-            D_800A5398.substate = 0;
-            D_800A5398.substate2 = 0;
-            D_8009BCA0.unk7 = 1;
-            D_8009BCA0.eventLock = 1;
+            Anim_ReloadCountdown(obj);
+            g_Player.state = 5;
+            g_Player.substate = 0;
+            g_Player.substate2 = 0;
+            g_GameState.unk7 = 1;
+            g_GameState.eventLock = 1;
         }
         break;
     case 2:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         obj->x.w += 0x14000;
-        D_800A5398.x.w += 0x14000;
+        g_Player.x.w += 0x14000;
         obj->velY += 32;
         if (obj->velY > 1280) {
             obj->velY = 1280;
@@ -338,12 +338,12 @@ void func_8012BCCC(Obj *obj) {
                 *(s16 *)((u8 *)obj + 0xAC) = 11;
                 obj->substate2++;
                 obj->anim = D_80138D88;
-                func_800229FC(obj);
+                Anim_ReloadCountdown(obj);
             }
         }
         break;
     case 3:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (--obj->timer == 0) {
             obj->substate++;
             obj->substate2 = 0;
@@ -367,35 +367,35 @@ void func_8012BF60(Obj *obj) {
         *(s16 *)((u8 *)obj + 0xAC) = 9;
         obj->substate2++;
         obj->anim = D_80138D80;
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         break;
     case 1:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (obj->onFlaggedCell) {
-            D_800A5398.state = 5;
-            D_8009BCA0.unk7 = 1;
-            D_8009BCA0.eventLock = 1;
-            D_800A5398.substate = 0;
-            D_800A5398.substate2 = 0;
+            g_Player.state = 5;
+            g_GameState.unk7 = 1;
+            g_GameState.eventLock = 1;
+            g_Player.substate = 0;
+            g_Player.substate2 = 0;
             *(s16 *)((u8 *)obj + 0xAC) = 5;
             obj->substate2++;
             *(u16 *)((u8 *)obj + 0x2E) = obj->onFlaggedCell & 1;
             obj->anim = D_80138D70;
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
             D_8009C26B = 2;
             obj->parent = func_800307AC(6, 5, &pos);
         }
         break;
     case 2:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
 #ifdef VERSION_JP
-            D_800A5398.state = 1;
-            D_8009BCA0.unk7 = 0;
-            D_8009BCA0.eventLock = 0;
-            D_800A5398.substate = 0;
-            D_800A5398.substate2 = 0;
+            g_Player.state = 1;
+            g_GameState.unk7 = 0;
+            g_GameState.eventLock = 0;
+            g_Player.substate = 0;
+            g_Player.substate2 = 0;
             obj->substate = 2;
             obj->substate2 = 0;
 #else
@@ -418,44 +418,44 @@ void func_8012C110(Obj *obj) {
         *(s16 *)((u8 *)obj + 0xAC) = 9;
         obj->substate2++;
         obj->anim = D_80138D80;
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         break;
     case 1:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (D_8009C26B == 3) {
             obj->substate++;
             obj->substate2 = 0;
-            D_800A5398.state = 5;
-            D_800A5398.substate = 0;
-            D_800A5398.substate2 = 0;
-            D_8009BCA0.unk7 = 1;
-            D_8009BCA0.eventLock = 1;
+            g_Player.state = 5;
+            g_Player.substate = 0;
+            g_Player.substate2 = 0;
+            g_GameState.unk7 = 1;
+            g_GameState.eventLock = 1;
         } else if (obj->onFlaggedCell) {
-            D_800A5398.state = 5;
-            D_800A5398.substate = 0;
-            D_800A5398.substate2 = 0;
-            D_8009BCA0.unk7 = 1;
-            D_8009BCA0.eventLock = 1;
+            g_Player.state = 5;
+            g_Player.substate = 0;
+            g_Player.substate2 = 0;
+            g_GameState.unk7 = 1;
+            g_GameState.eventLock = 1;
             /* Keep the message pointer store ahead of the animation change. */
             *(Obj **)((u8 *)obj + 0x90) = func_800307AC(6, 6, &pos);
             *(s16 *)((u8 *)obj + 0xAC) = 5;
             obj->substate2++;
             *(u16 *)((u8 *)obj + 0x2E) = obj->onFlaggedCell & 1;
             obj->anim = D_80138D70;
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
         }
         break;
     case 2:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             obj->onFlaggedCell = 0;
             obj->substate2 = 0;
-            D_800A5398.state = 1;
-            D_800A5398.substate = 0;
-            D_800A5398.substate2 = 0;
-            D_8009BCA0.unk7 = 0;
-            D_8009BCA0.eventLock = 0;
+            g_Player.state = 1;
+            g_Player.substate = 0;
+            g_Player.substate2 = 0;
+            g_GameState.unk7 = 0;
+            g_GameState.eventLock = 0;
             func_8001E220(173, 0, 1);
         }
         break;

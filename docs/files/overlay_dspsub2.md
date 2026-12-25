@@ -62,8 +62,8 @@ remains separate. Run `python3 tools/sync_overlay_src.py dspsub2` to refresh.
 - The checksum helpers have an 8-byte frame: an unused `s32` local.
 - Scratchpad primitive staging: use the literal pointer `SCR`
   ((STile *)0x1F800000) for the staging tile but extern symbols for
-  D_1F800164 / D_1F8001E0; addPrim written as
-  `*prim = ...ot[n]...; D_1F800164 += 0x10 bytes; ot[n] = ...prim...`.
+  sp_NextPrim / sp_CurFrameBuffer; addPrim written as
+  `*prim = ...ot[n]...; sp_NextPrim += 0x10 bytes; ot[n] = ...prim...`.
 
 ## Other matched functions
 
@@ -123,7 +123,7 @@ template with two digits for the slot, three hours digits, two minutes
 digits and two more two-digit fields. Each digit uses a two-byte glyph.
 The palette at offset 96 and three icon frames at offset 128 precede
 the save data. At offset 512 it copies 0x988 bytes starting at
-`D_8009BCC8`. The checksum covers a 0xA00-byte region including the
+`g_Stage`. The checksum covers a 0xA00-byte region including the
 zero padding, with the result stored in the last byte.
 
 The glyphs are two signed bytes each. Advancing the temporary digit

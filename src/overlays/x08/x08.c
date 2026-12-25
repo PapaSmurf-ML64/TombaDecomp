@@ -16,7 +16,7 @@ void func_801151F8(Obj *obj) {
     case 1:
         D_8007C5B8[obj->subtype](obj);
         if (D_1F800172 < -89) {
-            func_80029BD8((u8 *)obj, 1, 0);
+            Event_TryStart((u8 *)obj, 1, 0);
         }
         break;
     case 2:

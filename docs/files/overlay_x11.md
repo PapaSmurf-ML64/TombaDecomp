@@ -50,7 +50,7 @@ source boundary is inferred.
 `func_801159D8` and `func_80115C74` read each model file pointer twice,
 once to read the offset and again to form the address. Scratchpad table
 entries 6 through 8 of `D_1F8002F8` alias `D_1F800310`, `D_1F800314` and
-`D_1F800318`. Entry 15 aliases `D_1F800334`. The setup cases share a
+`D_1F800318`. Entry 15 aliases `sp_ModelFile`. The setup cases share a
 target local bound to `v1` to keep the source read between the two
 target reads. In `func_80116064`, binding the address of the model
 file pointer to `v1` keeps both reads ahead of the object state load.
@@ -66,7 +66,7 @@ registers using ordinary local variables.
 
 State 1 is idle. State 2 sets the state to 3, which is also the state
 assigned directly by `func_80118E68`. On a state-3 update,
-`func_8001891C` clears the object's first two words and returns the
+`ObjPool10_Free` clears the object's first two words and returns the
 slot to the free stack at `D_1F800210`.
 
 ## Function boundaries

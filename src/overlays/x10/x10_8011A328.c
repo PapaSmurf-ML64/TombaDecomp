@@ -21,7 +21,7 @@ void func_8011A328(Obj *obj) {
             obj->depth = 0;
             obj->unk1E = 12;
             obj->anim = D_80131030;
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
         } else {
             obj->unk1E = 13;
             obj->anim = D_80130FE8[obj->subtype];
@@ -34,7 +34,7 @@ void func_8011A328(Obj *obj) {
         break;
     case 1:
         if (obj->subtype == 99) {
-            func_80022A50(obj);
+            Anim_Tick(obj);
         }
         x = obj->unk30 - D_1F800176 + (D_800A38DC >> 8) * 4;
 #ifdef VERSION_EU
@@ -42,7 +42,7 @@ void func_8011A328(Obj *obj) {
 #else
         y = obj->unk34 - D_1F80017A[0] - (D_800A38D8 >> 8) * 8;
 #endif
-        switch (D_8009BCCA) {
+        switch (g_Area) {
         case 0:
         case 2:
         case 4:
@@ -61,7 +61,7 @@ void func_8011A328(Obj *obj) {
         obj->z.h.i = 0;
         if (obj->x.h.i - 64 <= 320 && obj->x.h.i + 64 >= 0) {
             obj->inView = 1;
-            func_80018D40(obj);
+            ObjList6_Push(obj);
         }
         break;
     case 2:
@@ -120,7 +120,7 @@ void func_8011A538(Obj *p) {
         obj->x.h.i = x >> 1;
         obj->y.h.i = y >> 1;
         obj->z.h.i = 0;
-        func_80018D40(obj);
+        ObjList6_Push(obj);
         break;
     }
     case 2: {
@@ -153,7 +153,7 @@ void func_8011A650(Obj *obj) {
 #endif
         if (obj->unkAC >= 2) {
             if (D_8009C650->type == 0x3A) {
-                child = func_80018248();
+                child = PoolEC_Alloc();
                 if (child) {
                     child->active = 1;
                     child->type = 1;
@@ -163,9 +163,9 @@ void func_8011A650(Obj *obj) {
                 /* The original assumes a free slot for the remaining writes. */
                 child->dirFlags = obj->dirFlags & 1;
 #ifdef VERSION_JP
-                if (D_8009C9D8[0] & 0x4000) {
+                if (g_PadHeld[0] & 0x4000) {
 #else
-                if (D_8009C9D8[0] & 0x40) {
+                if (g_PadHeld[0] & 0x40) {
 #endif
                     child->dirFlags |= 2;
                 }
@@ -196,16 +196,16 @@ void func_8011A650(Obj *obj) {
         D_8009B698[5] = 0;
         obj->unkAC = 0;
         func_800EEF64(obj);
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         *(s16 *)(D_8009B698 + 0x2E) = *(s16 *)(D_8009B698 + 0x2C);
-        func_80020058(2, 4);
+        Sound_Play(2, 4);
         obj->substate2++;
         /* fall through */
     case 1:
         /* The raw store keeps the vertical offset load after updating X. */
         *(s32 *)obj->xRef += D_8009BCAC * 256;
         obj->y.w += D_8009BCAE * 256;
-        func_80022A50(obj);
+        Anim_Tick(obj);
         obj->xRef->w += obj->velX2 * 256;
         obj->y.w += obj->velY2 * 256;
         obj->velY2 += 64;
@@ -239,7 +239,7 @@ void func_8011A650(Obj *obj) {
         if (obj->unk9E) {
             break;
         }
-        if (D_1F8001FC & D_1F8003C8) {
+        if (sp_PadPressed & D_1F8003C8) {
             obj->padC3 = 0;
             if (((s8 *)obj)[0xD3] < D_8007D5D0[D_8009C61A] &&
                 D_8009C619 != 1 && D_8009C619 != 2 &&
@@ -257,16 +257,16 @@ void func_8011A650(Obj *obj) {
             }
         }
 #else
-        if (D_1F8001FC & D_1F8003C8) {
+        if (sp_PadPressed & D_1F8003C8) {
             switch (D_8009BCF8) {
             case 1:
                 if (obj->unkCC == 1) {
-                    func_80033488(0);
+                    Actor_SpawnGroups(0);
                 }
                 break;
             case 2:
                 if (obj->unkCC == 1) {
-                    func_80033488(1);
+                    Actor_SpawnGroups(1);
                 }
                 break;
             default:
@@ -308,7 +308,7 @@ void func_8011AAF4(Obj *obj) {
         obj->unkB0 = 0;
         obj->unkB6 = 0;
         *(s16 *)(D_8009B698 + 0x20) = 0;
-        func_80020058(2, 4);
+        Sound_Play(2, 4);
         obj->substate2++;
         /* fall through */
     case 1:
@@ -318,7 +318,7 @@ void func_8011AAF4(Obj *obj) {
         /* The raw store keeps the vertical offset load after updating X. */
         *(s32 *)obj->xRef += D_8009BCAC * 256;
         obj->y.w += D_8009BCAE * 256;
-        func_80022A50(obj);
+        Anim_Tick(obj);
         obj->xRef->w += obj->velX2 * 256;
         obj->y.w += obj->velY2 * 256;
         obj->velY2 += 64;
@@ -479,7 +479,7 @@ void func_8011B07C(Obj *obj) {
     s32 x;
     Fix32 *pos;
 
-    if (!(D_1F8001FC & D_1F8003C6)) return;
+    if (!(sp_PadPressed & D_1F8003C6)) return;
 #ifndef VERSION_JP
     D_8009C618 = 0;
 #endif
@@ -509,7 +509,7 @@ next:
     x = pos->h.i;
     /* Finish the position update before testing the button configuration. */
     *(volatile s16 *)&pos->h.i = (obj->dirFlags & 1) ? x + 16 : x - 16;
-    if ((D_8009BCEC & 0x40) && (D_8009C9D8[0] & D_1F8003C4)) {
+    if ((D_8009BCEC & 0x40) && (g_PadHeld[0] & D_1F8003C4)) {
         obj->unkA7 = 1;
     }
     D_8009B698[4] = 0;

@@ -50,7 +50,7 @@ void func_801176BC(Obj *obj) {
     obj->unk1E = D_8011BA98[obj->subtype].unk1E;
     obj->model = D_1F8002C8[D_8011BA98[obj->subtype].idx];
     obj->anim = D_8011BA98[obj->subtype].anims[obj->animSelect];
-    func_800229FC(obj);
+    Anim_ReloadCountdown(obj);
     obj->rot = 0;
     obj->unkD = 0;
     if (obj->subtype == 9) {
@@ -83,7 +83,7 @@ void func_80117884(Obj *obj) {
         func_801176BC(obj);
         break;
     case 1:
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         switch (obj->substate) {
         case 0:
             if (obj->onFlaggedCell) {
@@ -119,7 +119,7 @@ void func_80117884(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        func_8001872C(obj);
+        Actor_FreeType2(obj);
         break;
     }
 }

@@ -2,7 +2,7 @@
 
 extern FrameBuffer *D_1F8001E4;   /* buffer being drawn this frame */
 
-void func_80016F5C(void *);
+void Gfx_CompactOTLinks(void *);
 void DrawOTag(void *);
 
 extern s32 D_1F8002A0, D_1F8001D8;
@@ -12,23 +12,23 @@ extern u8 D_800A1890[];
 
 void __main(void);
 s32 SetVideoMode(s32);
-void func_80016A18(void);
+void Game_SetStartupDefaults(void);
 void ResetGraph(s32);
 s32 SetGraphDebug(s32);
 void func_8006329C(void);
 s32 CdInit(void);
-void func_80016AF4(void);
+void Gfx_Init(void);
 void GsSetOrign(s32, s32);
-void func_800211A4(void);
-void func_80019020(void);
+void Sound_Init(void);
+void Card_Init(void);
 void func_80028728(void);
-void func_80016FD8(void);
-void func_800170F8(s32, void (*)(void));
-void func_800191E0(void);
-void func_80017374(void);
-void func_80017024(void);
-void func_80016940(void);
-void func_800173B0(void);
+void Thread_InitSlots(void);
+void Thread_SetEntryAndOpen(s32, void (*)(void));
+void Startup_TaskLoop(void);
+void Timer_Tick(void);
+void Thread_Schedule(void);
+void Gfx_FlipBuffers(void);
+void Thread_TickSleepers(void);
 
 #ifdef VERSION_JP
 void PadInit(s32);
@@ -38,7 +38,7 @@ s32 StartRCnt(u32);
 #endif
 
 /* Initialize the console, start the main thread and pace frame updates. */
-void func_800163B0(void) {
+void Game_Main(void) {
     u8 mode;
 #ifndef VERSION_JP
     volatile u16 *buttons; /* Re-read active-low input for each direction test. */
@@ -52,7 +52,7 @@ void func_800163B0(void) {
     SetVideoMode(0);
 #endif
     ResetCallback();
-    func_80016A18();
+    Game_SetStartupDefaults();
 #ifdef VERSION_JP
     PadInit(0);
     ResetGraph(0);
@@ -64,14 +64,14 @@ void func_800163B0(void) {
     }
     func_8001FE14();
     DecDCTReset(0);
-    func_80016AF4();
+    Gfx_Init();
     GsSetOrign(1, 1);
-    func_800211A4();
-    func_80019020();
-    func_80016FD8();
-    func_800170F8(0, func_800191E0);
+    Sound_Init();
+    Card_Init();
+    Thread_InitSlots();
+    Thread_SetEntryAndOpen(0, Startup_TaskLoop);
     EnterCriticalSection();
-    D_1F8001D8 = OpenEvent(0xF2000003, 2, 0x1000, func_80017374);
+    D_1F8001D8 = OpenEvent(0xF2000003, 2, 0x1000, Timer_Tick);
     ExitCriticalSection();
     EnableEvent(D_1F8001D8);
     SetRCnt(0xF2000003, 1, 0x1000);
@@ -80,10 +80,10 @@ void func_800163B0(void) {
 
     for (;;) {
         D_1F8001E8 = 0;
-        ClearOTagR(((FrameBuffer *)D_1F8001E0)->ot, 0x328);
+        ClearOTagR(((FrameBuffer *)sp_CurFrameBuffer)->ot, 0x328);
         if (D_1F8001F0 <= 0x4000) {
             D_8009C8A8 = D_800A1890 + D_1F8001F4 * 0x780;
-            func_80017024();
+            Thread_Schedule();
         }
         if (D_1F8001EC) {
             DrawSync(0);
@@ -99,8 +99,8 @@ void func_800163B0(void) {
         case 0:
         case 1:
             if (D_1F8001F0 <= 0x4000) {
-                func_80016940();
-                func_800173B0();
+                Gfx_FlipBuffers();
+                Thread_TickSleepers();
             }
             break;
         case 2:
@@ -108,8 +108,8 @@ void func_800163B0(void) {
         case 3:
             D_1F8001CC = 2;
             if (D_1F8001F0 <= 0x4000) {
-                func_80016940();
-                func_800173B0();
+                Gfx_FlipBuffers();
+                Thread_TickSleepers();
             }
             break;
         }
@@ -126,20 +126,20 @@ void func_800163B0(void) {
     DecDCTReset(0);
     D_1F8002A0 = 0;
     D_1F80029C = 0;
-    func_80016AF4();
+    Gfx_Init();
     GsSetOrign(1, 1);
-    func_800211A4();
+    Sound_Init();
 #ifdef VERSION_EU
     SetDefDispEnv(D_8009AFE8, 0, 0, 512, 256);
 #else
     SetDefDispEnv(D_8009AFE8, 0, 0, 512, 240);
 #endif
-    func_80019020();
+    Card_Init();
     func_80028728();
-    func_80016FD8();
-    func_800170F8(0, func_800191E0);
+    Thread_InitSlots();
+    Thread_SetEntryAndOpen(0, Startup_TaskLoop);
     EnterCriticalSection();
-    D_1F8001D8 = OpenEvent(0xF2000003, 2, 0x1000, func_80017374);
+    D_1F8001D8 = OpenEvent(0xF2000003, 2, 0x1000, Timer_Tick);
     ExitCriticalSection();
     buttons = &D_8009EB5A;
     EnableEvent(D_1F8001D8);
@@ -149,7 +149,7 @@ void func_800163B0(void) {
         D_1F8001E8 = 0;
         if (D_1F8001F0 <= 0x4000) {
             D_8009C8A8 = D_800A1890 + D_1F8001F4 * 0x780;
-            func_80017024();
+            Thread_Schedule();
         }
         if (D_1F8001EC) {
             DrawSync(0);
@@ -184,8 +184,8 @@ void func_800163B0(void) {
         case 0:
         case 1:
             if (D_1F8001F0 <= 0x4000) {
-                func_80016940();
-                func_800173B0();
+                Gfx_FlipBuffers();
+                Thread_TickSleepers();
             }
             break;
         case 2:
@@ -193,30 +193,30 @@ void func_800163B0(void) {
         case 3:
             D_1F8001CC = 2;
             if (D_1F8001F0 <= 0x4000) {
-                func_80016940();
-                func_800173B0();
+                Gfx_FlipBuffers();
+                Thread_TickSleepers();
             }
             break;
         }
 
         if (D_1F8001BF) {
             if (!D_1F8001CC && (D_1F8001D1 | D_1F8001D0) && D_1F8001CE == 1) {
-                if (D_1F8001FC & 0x400) {
+                if (sp_PadPressed & 0x400) {
                     D_1F8001F0 = 0x8000 - D_1F8001F0;
                 }
             }
         } else if (D_1F8001BE) {
             if (!D_1F8001CC && (D_1F8001D1 | D_1F8001D0) && D_1F8001CE == 1) {
-                if (D_1F8001FC & 0x400) {
+                if (sp_PadPressed & 0x400) {
                     D_1F8001EE = 1 - D_1F8001EE;
                     D_1F8001F0 = D_1F8001EE << 15;
                 }
                 if (D_1F8001EE) {
                     D_1F8001F0 = 0x8000;
-                    if (D_1F8001FC & 0x100) {
+                    if (sp_PadPressed & 0x100) {
                         D_1F8001F0 = 0;
                     }
-                } else if (D_1F8001FC & 0x100) {
+                } else if (sp_PadPressed & 0x100) {
                     D_1F8001F0 = (~D_1F8001F0 & 0x4000) | (D_1F8001F0 & 0xBFFF);
                     if (!(D_1F8001F0 & 0x4000)) {
                         D_1F8001F0 &= 0xFFF0;
@@ -231,9 +231,9 @@ void func_800163B0(void) {
 }
 
 /* Flip the double buffer: swap build/draw frames, apply the new display and draw
- * environments, draw the previous frame's OT (func_80016F5C probably pre-processes it)
+ * environments, draw the previous frame's OT (Gfx_CompactOTLinks probably pre-processes it)
  * and clear the new frame's OT. */
-void func_80016940(void) {
+void Gfx_FlipBuffers(void) {
     FrameBuffer *prev;
     s16 idx;
 
@@ -242,14 +242,14 @@ void func_80016940(void) {
 #else
     D_1F8001F4 = idx = 1 - D_1F8001F4;
 #endif
-    prev = (FrameBuffer *)D_1F8001E0;
-    D_1F8001E0 = (u8 *)&D_8009CA10[idx];
+    prev = (FrameBuffer *)sp_CurFrameBuffer;
+    sp_CurFrameBuffer = (u8 *)&g_FrameBuffers[idx];
     D_1F8001E4 = prev;
-    PutDispEnv(((FrameBuffer *)D_1F8001E0)->disp);
-    PutDrawEnv(((FrameBuffer *)D_1F8001E0)->draw);
-    func_80016F5C(&D_1F8001E4->ot[0x327]);
+    PutDispEnv(((FrameBuffer *)sp_CurFrameBuffer)->disp);
+    PutDrawEnv(((FrameBuffer *)sp_CurFrameBuffer)->draw);
+    Gfx_CompactOTLinks(&D_1F8001E4->ot[0x327]);
     DrawOTag(&D_1F8001E4->ot[0x327]);
 #ifndef VERSION_JP
-    ClearOTagR(((FrameBuffer *)D_1F8001E0)->ot, 0x328);
+    ClearOTagR(((FrameBuffer *)sp_CurFrameBuffer)->ot, 0x328);
 #endif
 }

@@ -18,7 +18,7 @@
         } else {
             *flag = 1;
         }
-        func_8001FFE8(25);
+        Sound_PlayGetChannel(25);
         if (item != 148) {
             D_800A539C = 1;
             D_800A539D = 48;
@@ -35,7 +35,7 @@
         } else {
             *flag = 1;
         }
-        func_8001FFE8(25);
+        Sound_PlayGetChannel(25);
         if (item != 148) {
             D_800A539C = 1;
             D_800A539D = 48;
@@ -47,7 +47,7 @@
     }
     case 20: {
         u8 *flag;
-        func_8001FFE8(25);
+        Sound_PlayGetChannel(25);
         if (item != 148) {
             D_800A539C = 1;
             D_800A539D = 48;
@@ -78,7 +78,7 @@
             *flag = 1;
             break;
         }
-        func_8001FFE8(25);
+        Sound_PlayGetChannel(25);
         return 1;
     }
     case 146: {
@@ -94,7 +94,7 @@
             *flag = 0;
             break;
         }
-        func_8001FFE8(25);
+        Sound_PlayGetChannel(25);
         return 1;
     }
     case 24: {
@@ -103,15 +103,15 @@
         D_8009C3F1[7] = 255;
         D_8009C61B = 2;
         if (D_8009C26E) {
-            D_800A5398.unk8 = D_8007D5BC[4][0];
+            g_Player.unk8 = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
             D_800A539B = 1;
         } else {
             D_800A545C = D_8007D5BE[2][0];
-            D_800A5398.unk8 = D_8007D5BC[D_8009BCF8][0];
-            D_800A5398.subtype = 0;
+            g_Player.unk8 = D_8007D5BC[D_8009BCF8][0];
+            g_Player.subtype = 0;
         }
-        func_8001FFE8(25);
+        Sound_PlayGetChannel(25);
         return 1;
     }
     case 28: {
@@ -120,15 +120,15 @@
         D_8009C3F1[7] = 255;
         D_8009C61B = 3;
         if (D_8009C26E) {
-            D_800A5398.unk8 = D_8007D5BC[4][0];
+            g_Player.unk8 = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
             D_800A539B = 1;
         } else {
             D_800A545C = D_8007D5BE[3][0];
-            D_800A5398.unk8 = D_8007D5BC[D_8009BCF8][0];
-            D_800A5398.subtype = 0;
+            g_Player.unk8 = D_8007D5BC[D_8009BCF8][0];
+            g_Player.subtype = 0;
         }
-        func_8001FFE8(25);
+        Sound_PlayGetChannel(25);
         return 1;
     }
     case 29: {
@@ -144,15 +144,15 @@
         selected = 1;
         D_8009C61B = selected;
         if (active) {
-            D_800A5398.unk8 = D_8007D5BC[4][0];
+            g_Player.unk8 = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
             D_800A539B = selected;
         } else {
             D_800A545C = D_8007D5BE[1][0];
-            D_800A5398.unk8 = D_8007D5BC[D_8009BCF8][0];
-            D_800A5398.subtype = 0;
+            g_Player.unk8 = D_8007D5BC[D_8009BCF8][0];
+            g_Player.subtype = 0;
         }
-        func_8001FFE8(25);
+        Sound_PlayGetChannel(25);
         return 1;
     }
     case 32: {
@@ -161,47 +161,47 @@
         D_8009C3F1[7] = 255;
         D_8009C61B = 0;
         if (D_8009C26E) {
-            D_800A5398.unk8 = D_8007D5BC[4][0];
+            g_Player.unk8 = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
             D_800A539B = 1;
         } else {
             D_800A545C = D_8007D5BE[0][0];
-            D_800A5398.unk8 = D_8007D5BC[D_8009BCF8][0];
-            D_800A5398.subtype = 0;
+            g_Player.unk8 = D_8007D5BC[D_8009BCF8][0];
+            g_Player.subtype = 0;
         }
-        func_8001FFE8(25);
+        Sound_PlayGetChannel(25);
         return 1;
     }
     case 96: {
         u8 *flag = &D_8009C36E;
         if (!*flag) {
             if (D_8009C3F1[7] == 255) {
-                D_8009BCA0.unk758 = D_8009C61B;
+                g_GameState.unk758 = D_8009C61B;
             }
             MENU_RESTORE_SETTINGS();
-            D_800A5398.unk8 = D_8007D5BC[4][0];
+            g_Player.unk8 = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
             D_800A539B = 2;
             *flag = 1;
-            func_8001FFE8(25);
+            Sound_PlayGetChannel(25);
             return 1;
         }
         MENU_APPLY_PRESET();
         D_8009C3F1[7] = 255;
-        func_8001FFE8(25);
+        Sound_PlayGetChannel(25);
         return 4;
     }
     case 132: {
         u8 *flag = &D_8009C363;
         if (!*flag) {
             if (D_8009C3F1[7] == 255) {
-                D_8009BCA0.unk758 = D_8009C61B;
+                g_GameState.unk758 = D_8009C61B;
             }
-            D_8009C3F1[0] = D_8009BCA0.unk464[0];
-            D_8009C3F1[1] = D_8009BCA0.unk460[0];
-            D_8009C3F1[2] = D_8009BCA0.unk464[1];
+            D_8009C3F1[0] = g_GameState.unk464[0];
+            D_8009C3F1[1] = g_GameState.unk460[0];
+            D_8009C3F1[2] = g_GameState.unk464[1];
             D_8009C3F1[3] = D_8009C101;
-            D_8009C3F1[4] = D_8009BCA0.unk464[2];
+            D_8009C3F1[4] = g_GameState.unk464[2];
             D_8009C3F1[5] = D_8009C102;
             D_8009C3F1[6] = D_8009BCEC;
             MENU_APPLY_PRESET();
@@ -231,15 +231,15 @@
                     D_800A545C = flags;
                 } while (0);
                 *flag = 1;
-                D_800A5398.unk8 = max;
+                g_Player.unk8 = max;
             }
-            func_8001FFE8(25);
+            Sound_PlayGetChannel(25);
             return 1;
         }
         MENU_RESTORE_SETTINGS();
         D_8009C3F1[7] = 255;
         *flag = 0;
-        func_8001FFE8(25);
+        Sound_PlayGetChannel(25);
         return 5;
     }
     case 98: {
@@ -247,7 +247,7 @@
         if (*active == 1) {
             *active = 0;
             if (D_8009C26E || D_8009C36E) {
-                D_800A5398.unk8 = D_8007D5BC[4][0];
+                g_Player.unk8 = D_8007D5BC[4][0];
                 D_800A545C = D_8007D5BC[4][1];
             } else {
                 /* Keep the base in v1 and the first value in a0. Indexing from
@@ -255,7 +255,7 @@
                 register u16 (*table)[2] __asm__("$3") = D_8007D5BC;
                 register u16 value __asm__("$4") = table[0][0];
                 u16 *col = (u16 *)table + 1;
-                D_800A5398.unk8 = value;
+                g_Player.unk8 = value;
                 D_800A545C = col[D_8009C61B * 2];
             }
             D_800A5464 = 0;
@@ -264,10 +264,10 @@
         }
         *active = 1;
         if (D_8009C26E || D_8009C36E) {
-            D_800A5398.unk8 = D_8007D5BC[4][0];
+            g_Player.unk8 = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
         } else {
-            D_800A5398.unk8 = D_8007D5BC[1][0];
+            g_Player.unk8 = D_8007D5BC[1][0];
             D_800A545C = D_8007D5BE[D_8009C61B][0];
         }
         D_8009C104[3] = 60;
@@ -283,7 +283,7 @@
         D_800A539D = 48;
         D_800A539E = 0;
         D_800A546B = item;
-        func_8001FFE8(25);
+        Sound_PlayGetChannel(25);
         return 1;
     }
     case 99: {
@@ -294,7 +294,7 @@
         if (*active == 2) {
             *active = 0;
             if (D_8009C26E || D_8009C36E) {
-                D_800A5398.unk8 = D_8007D5BC[4][0];
+                g_Player.unk8 = D_8007D5BC[4][0];
                 D_800A545C = D_8007D5BC[4][1];
             } else {
                 /* Keep the base in v1 and the first value in a0. Indexing from
@@ -302,7 +302,7 @@
                 register u16 (*table)[2] __asm__("$3") = D_8007D5BC;
                 register u16 value __asm__("$4") = table[0][0];
                 u16 *col = (u16 *)table + 1;
-                D_800A5398.unk8 = value;
+                g_Player.unk8 = value;
                 D_800A545C = col[D_8009C61B * 2];
             }
             D_800A5464 = 0;
@@ -311,10 +311,10 @@
         }
         *active = 2;
         if (D_8009C26E || D_8009C36E) {
-            D_800A5398.unk8 = D_8007D5BC[4][0];
+            g_Player.unk8 = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
         } else {
-            D_800A5398.unk8 = D_8007D5BC[2][0];
+            g_Player.unk8 = D_8007D5BC[2][0];
             D_800A545C = D_8007D5BE[D_8009C61B][0];
         }
         duration = 60;
@@ -329,7 +329,7 @@
         D_800A539D = 48;
         D_800A539E = 0;
         D_800A546B = item;
-        func_8001FFE8(25);
+        Sound_PlayGetChannel(25);
         return 1;
     }
     case 100: {
@@ -340,7 +340,7 @@
         if (*active == 3) {
             *active = 0;
             if (D_8009C26E || D_8009C36E) {
-                D_800A5398.unk8 = D_8007D5BC[4][0];
+                g_Player.unk8 = D_8007D5BC[4][0];
                 D_800A545C = D_8007D5BC[4][1];
             } else {
                 /* Keep the base in v1 and the first value in a0. Indexing from
@@ -348,7 +348,7 @@
                 register u16 (*table)[2] __asm__("$3") = D_8007D5BC;
                 register u16 value __asm__("$4") = table[0][0];
                 u16 *col = (u16 *)table + 1;
-                D_800A5398.unk8 = value;
+                g_Player.unk8 = value;
                 D_800A545C = col[D_8009C61B * 2];
             }
             D_800A5464 = 0;
@@ -357,10 +357,10 @@
         }
         *active = 3;
         if (D_8009C26E || D_8009C36E) {
-            D_800A5398.unk8 = D_8007D5BC[4][0];
+            g_Player.unk8 = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
         } else {
-            D_800A5398.unk8 = D_8007D5BC[3][0];
+            g_Player.unk8 = D_8007D5BC[3][0];
             D_800A545C = D_8007D5BE[D_8009C61B][0];
         }
         duration = 60;
@@ -375,34 +375,34 @@
         D_800A539D = 48;
         D_800A539E = 0;
         D_800A546B = item;
-        func_8001FFE8(25);
+        Sound_PlayGetChannel(25);
         return 1;
     }
     case 27: {
         D_8009C61A = 0;
-        func_8003B26C(0);
+        Archive_LoadEntry(0);
         D_800A539C = 1;
         D_800A539D = 48;
         D_800A539E = 0;
-        func_8001FFE8(25);
+        Sound_PlayGetChannel(25);
         return 1;
     }
     case 33: {
         D_8009C61A = 8;
-        func_8003B26C(1);
+        Archive_LoadEntry(1);
         D_800A539C = 1;
         D_800A539D = 48;
         D_800A539E = 0;
-        func_8001FFE8(25);
+        Sound_PlayGetChannel(25);
         return 1;
     }
     case 34: {
         D_8009C61A = 9;
-        func_8003B26C(2);
+        Archive_LoadEntry(2);
         D_800A539C = 1;
         D_800A539D = 48;
         D_800A539E = 0;
-        func_8001FFE8(25);
+        Sound_PlayGetChannel(25);
         return 1;
     }
     case 21: {
@@ -410,7 +410,7 @@
         D_800A539C = 1;
         D_800A539D = 48;
         D_800A539E = 0;
-        func_8001FFE8(25);
+        Sound_PlayGetChannel(25);
         return 1;
     }
     case 22: {
@@ -418,7 +418,7 @@
         D_800A539C = 1;
         D_800A539D = 48;
         D_800A539E = 0;
-        func_8001FFE8(25);
+        Sound_PlayGetChannel(25);
         return 1;
     }
     case 23: {
@@ -426,7 +426,7 @@
         D_800A539C = 1;
         D_800A539D = 48;
         D_800A539E = 0;
-        func_8001FFE8(25);
+        Sound_PlayGetChannel(25);
         return 1;
     }
     case 5: {
@@ -437,7 +437,7 @@
         D_800A539C = 1;
         D_800A539D = 48;
         D_800A539E = 0;
-        D_800A5398.active = 3;
+        g_Player.active = 3;
         D_8009BCA8 = 1;
         D_8009BCA9 = item;
         return 1;
@@ -450,7 +450,7 @@
         D_800A539C = 1;
         D_800A539D = 48;
         D_800A539E = 0;
-        D_800A5398.active = 3;
+        g_Player.active = 3;
         D_8009BCA8 = 1;
         D_8009BCA9 = item;
         return 1;
@@ -463,7 +463,7 @@
         D_800A539C = 1;
         D_800A539D = 48;
         D_800A539E = 0;
-        D_800A5398.active = 3;
+        g_Player.active = 3;
         D_8009BCA8 = 1;
         D_8009BCA9 = item;
         return 1;
@@ -476,15 +476,15 @@
         D_800A539C = 1;
         D_800A539D = 48;
         D_800A539E = 0;
-        D_800A5398.active = 3;
+        g_Player.active = 3;
         D_8009BCA8 = 1;
         D_8009BCA9 = item;
         return 1;
     }
     case 11: {
-        obj = func_80018474();
+        obj = Actor_AllocType4();
         if (obj) {
-            modelPtr = &D_1F800334;
+            modelPtr = &sp_ModelFile;
             count = 1;
             model = *modelPtr;
             base = *modelPtr;
@@ -500,91 +500,91 @@
             obj->unkA = 17;
             obj->depth = 0;
             *(u8 **)&obj->pad9F[1] = base + offset;
-            func_80029944(11, count);
+            Inventory_Remove(11, count);
             D_8009C122 = 2;
         }
         return 1;
     }
     case 111: {
-        health = &D_800A5430;
+        health = &g_PlayerHealth;
         *health += 4;
         if (*health > D_8009BCD9) {
             *health = D_8009BCD9;
         }
         D_800A5432 = *health;
         D_8009BCD8 = *health;
-        func_80029944(item, 1);
+        Inventory_Remove(item, 1);
         return 1;
     }
     case 154: {
         D_8009C27B = 0;
-        D_800A5430 = D_8009BCD9;
-        D_800A5432 = D_800A5430;
-        D_8009BCD8 = D_800A5430;
-        func_80029944(item, 1);
+        g_PlayerHealth = D_8009BCD9;
+        D_800A5432 = g_PlayerHealth;
+        D_8009BCD8 = g_PlayerHealth;
+        Inventory_Remove(item, 1);
         return 1;
     }
     case 30: {
-        if (D_8009BCC8 == 19) {
+        if (g_Stage == 19) {
             break;
         }
         /* fall through */
     }
     case 112: {
-        health = &D_800A5430;
+        health = &g_PlayerHealth;
         *health += 8;
         if (*health > D_8009BCD9) {
             *health = D_8009BCD9;
         }
         D_800A5432 = *health;
         D_8009BCD8 = *health;
-        func_80029944(item, 1);
+        Inventory_Remove(item, 1);
         return 1;
     }
     case 31: {
-        if (D_8009BCC8 == 19) {
+        if (g_Stage == 19) {
             break;
         }
         /* fall through */
     }
     case 113: {
-        D_800A5430 = D_8009BCD9;
-        D_800A5432 = D_800A5430;
-        D_8009BCD8 = D_800A5430;
-        func_80029944(item, 1);
+        g_PlayerHealth = D_8009BCD9;
+        D_800A5432 = g_PlayerHealth;
+        D_8009BCD8 = g_PlayerHealth;
+        Inventory_Remove(item, 1);
         return 1;
     }
     case 63: {
         D_8009BCF4 = D_8009BCD4 + 100000;
         func_8001E31C(15, 1);
-        func_80029944(63, 1);
+        Inventory_Remove(63, 1);
         D_8009C262 = 1;
         return 1;
     }
     default: {
-        if (item == 3 && !D_8009BCC8) {
+        if (item == 3 && !g_Stage) {
             D_8009BCA7 = 1;
         }
         switch (item) {
         case 156:
             D_8009C26F = 1;
-            func_80029944(156, 1);
+            Inventory_Remove(156, 1);
             break;
         case 157:
             D_8009C270 = 1;
-            func_80029944(157, 1);
+            Inventory_Remove(157, 1);
             break;
         case 158:
             D_8009C271 = 1;
-            func_80029944(158, 1);
+            Inventory_Remove(158, 1);
             break;
         case 60:
-            if (D_8009BCC8 == 17) {
-                func_80029944(60, 1);
+            if (g_Stage == 17) {
+                Inventory_Remove(60, 1);
             }
             break;
         case 117:
-            func_80029944(117, 1);
+            Inventory_Remove(117, 1);
             break;
         }
         break;

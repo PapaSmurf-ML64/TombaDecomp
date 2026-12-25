@@ -55,12 +55,12 @@ void func_80117E90(Obj *obj) {
         }
         break;
     case 1:
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         break;
     case 2:
         break;
     case 3:
-        func_800187D4(obj);
+        Actor_FreeType4(obj);
         break;
     }
 }
@@ -94,8 +94,8 @@ void func_80118024(Obj *obj) {
 #else
             *busy = 1;
 #endif
-            D_8009BCA0.unk0 = 1;
-            D_8009BCA0.unk6 = 1;
+            g_GameState.unk0 = 1;
+            g_GameState.unk6 = 1;
         }
         break;
     case 1:
@@ -106,7 +106,7 @@ void func_80118024(Obj *obj) {
         break;
     case 2:
         obj->substate2 = state + 1;
-        func_8001FFE8(0xA3);
+        Sound_PlayGetChannel(0xA3);
         break;
     }
 }
@@ -124,7 +124,7 @@ void func_8011817C(Obj *obj) {
         obj->active = 2;
         break;
     case 1:
-        func_80022C08(obj, 0x80);
+        Obj_DispatchIfVisibleMargin(obj, 0x80);
         if (!(D_8009C62B & 0x20) && obj->variant) {
             switch (obj->subtype) {
             case 1:
@@ -143,7 +143,7 @@ void func_8011817C(Obj *obj) {
                     break;
                 case 2:
                     obj->substate++;
-                    func_8001FFE8(0xA3);
+                    Sound_PlayGetChannel(0xA3);
                     break;
                 }
                 if (obj->substate) {
@@ -159,7 +159,7 @@ void func_8011817C(Obj *obj) {
     case 2:
         break;
     case 3:
-        func_800187D4(obj);
+        Actor_FreeType4(obj);
         break;
     }
 }
@@ -195,12 +195,12 @@ void func_80118334(Obj *obj) {
         break;
     }
     case 1:
-        func_80022D3C(obj, 64);
+        Obj_DispatchIfVisibleX(obj, 64);
         break;
     case 2:
         break;
     case 3:
-        func_800187D4(obj);
+        Actor_FreeType4(obj);
         break;
     }
 }

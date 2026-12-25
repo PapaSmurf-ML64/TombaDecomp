@@ -8,7 +8,7 @@ extern volatile u8 D_8009BCDD;
 void func_801187FC(Obj *obj) {
     switch (obj->state) {
     case 0: {
-        u8 *color = D_8007F938[D_8009BCC8] + D_8009BCCA * 4;
+        u8 *color = D_8007F938[g_Stage] + g_Area * 4;
         u8 r = *color++;
         u8 g = color[0];
         u8 b = color[1];
@@ -35,23 +35,23 @@ void func_801187FC(Obj *obj) {
         break;
     }
     case 1:
-        D_8009BCA0.unk3D = 2;
+        g_GameState.unk3D = 2;
         if ((D_8009BCDE += 8) == 0) {
-            D_8009BCA0.unk3D = 0;
+            g_GameState.unk3D = 0;
             obj->state++;
         }
         break;
     case 2:
-        if (D_8009BCA0.unk3D == 3) {
-            D_8009BCA0.unk3D = 2;
+        if (g_GameState.unk3D == 3) {
+            g_GameState.unk3D = 2;
             D_8009BCDE = -D_8009BCDE;
             obj->state++;
         }
         break;
     case 3:
-        D_8009BCA0.unk3D = 2;
+        g_GameState.unk3D = 2;
         if ((D_8009BCDE -= 8) == 0) {
-            D_8009BCA0.unk3D = 1;
+            g_GameState.unk3D = 1;
             obj->state++;
             D_8009D6DD = 0;
             D_8009D6DE = 0;
@@ -62,13 +62,13 @@ void func_801187FC(Obj *obj) {
         }
         break;
     case 4:
-        if (D_8009BCA0.unk3D == 4) {
+        if (g_GameState.unk3D == 4) {
             obj->state = 0;
         }
         break;
     case 5:
-        if (D_8009BCA0.unk3D == 3) {
-            D_8009BCA0.unk3D = 2;
+        if (g_GameState.unk3D == 3) {
+            g_GameState.unk3D = 2;
             D_8009BCDE = -D_8009BCDE;
             obj->state = 3;
         } else if (D_8009C1BF == 0xFF) {
@@ -87,7 +87,7 @@ void func_80118A60(Obj *obj) {
     SPos pos;
     s8 spawned = 0;
 
-    if ((u32)D_8009BCA0.unk34 >= D_8009BCF4 && D_8009C133 && !D_8009C34C) {
+    if ((u32)g_GameState.unk34 >= D_8009BCF4 && D_8009C133 && !D_8009C34C) {
         pos.x = 0xB0;
         pos.y = -0x38;
         pos.z = 0;
@@ -102,7 +102,7 @@ void func_80118A60(Obj *obj) {
 void func_80118A60(void) {
     SPos pos;
 
-    if ((u32)D_8009BCA0.unk34 >= D_8009BCF4 && D_8009C133 && !D_8009C34C) {
+    if ((u32)g_GameState.unk34 >= D_8009BCF4 && D_8009C133 && !D_8009C34C) {
         pos.x = 0xB0;
         pos.y = -0x38;
         pos.z = 0;
@@ -124,15 +124,15 @@ void func_80118AD8(Obj *obj) {
             break;
         }
         progress = D_8009C133;
-        if (!progress || progress == 0xFF || (u32)D_8009BCA0.unk34 < D_8009BCF4) {
+        if (!progress || progress == 0xFF || (u32)g_GameState.unk34 < D_8009BCF4) {
             break;
         }
         D_8009BCA7 = 1;
-        D_8009BCA0.eventLock = 1;
+        g_GameState.eventLock = 1;
         D_8009C618 = 2;
-        D_800A5398.state = 5;
-        D_800A5398.substate = 0;
-        D_800A5398.substate2 = 0;
+        g_Player.state = 5;
+        g_Player.substate = 0;
+        g_Player.substate2 = 0;
         obj->substate2++;
         break;
     }
@@ -146,14 +146,14 @@ void func_80118AD8(Obj *obj) {
             u16 layer;
 
             D_8009BCA7 = 0;
-            D_8009BCA0.eventLock = 0;
+            g_GameState.eventLock = 0;
             D_800A544A = 0;
             layer = *(u16 *)((u8 *)obj + 0x24);
             D_1F8001C6 = 0;
             obj->depth = layer;
-            D_800A5398.state = 1;
-            D_800A5398.substate = 0;
-            D_800A5398.substate2 = 0;
+            g_Player.state = 1;
+            g_Player.substate = 0;
+            g_Player.substate2 = 0;
             obj->substate = 0;
             obj->substate2 = 0;
         }
@@ -175,7 +175,7 @@ void func_80118C64(Obj *obj) {
 #ifdef VERSION_JP
             s8 spawned = 0;
 
-            if ((u32)D_8009BCA0.unk34 >= D_8009BCF4 && D_8009C133 && !D_8009C34C) {
+            if ((u32)g_GameState.unk34 >= D_8009BCF4 && D_8009C133 && !D_8009C34C) {
                 pos.x = 0xB0;
                 pos.y = -0x38;
                 pos.z = 0;
@@ -186,7 +186,7 @@ void func_80118C64(Obj *obj) {
                 obj->state = 2;
             }
 #else
-            if ((u32)D_8009BCA0.unk34 >= D_8009BCF4 && D_8009C133 && !D_8009C34C) {
+            if ((u32)g_GameState.unk34 >= D_8009BCF4 && D_8009C133 && !D_8009C34C) {
                 pos.x = 0xB0;
                 pos.y = -0x38;
                 pos.z = 0;
@@ -203,7 +203,7 @@ void func_80118C64(Obj *obj) {
         obj->state = 3;
         break;
     case 3:
-        func_8001891C((s32 *)obj);
+        ObjPool10_Free((s32 *)obj);
         break;
     }
 }
@@ -223,7 +223,7 @@ void func_80118D6C(Obj *parent) {
     s16 i;
 
     for (i = 0; (entry = &D_8011BCAC[i])->flags != 0xFF; i++) {
-        obj = func_80018354();
+        obj = Actor_AllocType2();
 
         if (obj) {
             obj->active = 3;
@@ -246,7 +246,7 @@ void func_80118D6C(Obj *parent) {
             obj->unk78 = entry->unk0A;
             obj->unk7A = entry->unk0C;
             obj->onFlaggedCell = 0;
-            D_8009E640[i] = obj;
+            g_ScriptObjSlots[i] = obj;
             obj->parent = parent;
             if (i == 0 && D_8009C62B != 0x7F) {
                 obj->state = 2;
@@ -255,19 +255,19 @@ void func_80118D6C(Obj *parent) {
     }
     for (i = 0; i < 6; i++) {
         if (!D_8009C344[i]) {
-            obj = D_8009E640[i + 2];
+            obj = g_ScriptObjSlots[i + 2];
             obj->y.h.i -= 320;
         }
     }
     if (D_8009C1A9 == 0xFF) {
         for (i = 0; i < 6; i++) {
-            obj = D_8009E640[i + 2];
+            obj = g_ScriptObjSlots[i + 2];
             obj->y.h.i -= 320;
         }
     }
     if (!D_8009C1A9) {
         for (i = 0; (entry = &D_8011BDC4[i])->flags != 0xFF; i++) {
-            obj = func_80018354();
+            obj = Actor_AllocType2();
 
             if (obj) {
                 obj->active = 2;
@@ -286,7 +286,7 @@ void func_80118D6C(Obj *parent) {
                 obj->animStartFrame = entry->unk08;
                 obj->unk78 = entry->unk0A;
                 obj->unk7A = entry->unk0C;
-                D_8009E640[i + 40] = obj;
+                g_ScriptObjSlots[i + 40] = obj;
                 obj->parent = parent;
                 switch (i) {
                 case 0:
@@ -337,7 +337,7 @@ void func_80118D6C(Obj *parent) {
         }
     }
     for (i = 0; (sprite = &D_8011BC64[i])->x != 0xFF; i++) {
-        Obj *obj = func_800183E4();
+        Obj *obj = Actor_AllocType3();
 
         if (obj) {
             obj->active = 1;
@@ -345,7 +345,7 @@ void func_80118D6C(Obj *parent) {
             obj->subtype = sprite->subtype;
             obj->variant = 0;
             obj->unkE = 0;
-            D_8009E640[i + 20] = obj;
+            g_ScriptObjSlots[i + 20] = obj;
             obj->x.h.i = sprite->x;
             obj->y.h.i = sprite->y;
             obj->z.h.i = sprite->z;

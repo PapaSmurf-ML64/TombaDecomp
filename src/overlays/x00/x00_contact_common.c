@@ -93,7 +93,7 @@ void func_800ED15C(Obj *obj) {
     switch (o->substate) {
     case 0:
         child = o->child;
-        func_80022E44(child);
+        Obj_DispatchIfVisible(child);
         o->inView = child->inView;
         if (!o->substate2)
             o->substate2++;
@@ -107,7 +107,7 @@ void func_800ED15C(Obj *obj) {
         break;
     case 1:
         child = o->child;
-        func_80022E44(child);
+        Obj_DispatchIfVisible(child);
         o->inView = child->inView;
         switch (o->substate2) {
         case 0:
@@ -163,7 +163,7 @@ void func_800ED2F4(Obj *o) {
             o->active = 2;
             break;
         case 2:
-            if (!D_8009BCC8)
+            if (!g_Stage)
                 *(s32 *)((u8 *)o + 0xA0) = 0;
             /* fall through */
         case 0:
@@ -190,7 +190,7 @@ void func_800ED2F4(Obj *o) {
         o->state++;
         break;
     case 1:
-        func_80022E44(o);
+        Obj_DispatchIfVisible(o);
         switch (o->variant) {
         case 1:
             func_800ED15C(o);
@@ -219,7 +219,7 @@ void func_800ED2F4(Obj *o) {
         o->state++;
         break;
     case 3:
-        func_800187D4(o);
+        Actor_FreeType4(o);
         break;
     }
 }

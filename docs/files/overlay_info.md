@@ -90,8 +90,8 @@ the player's X coordinate exceeds 40.
 ## Contact dialogue task
 
 `func_800ED9B8` initializes the object and its animation in state 0.
-In active state 1 it calls `func_80022E44` before running the dialogue
-handler. State 2 advances to state 3, which calls `func_8001872C`.
+In active state 1 it calls `Obj_DispatchIfVisible` before running the dialogue
+handler. State 2 advances to state 3, which calls `Actor_FreeType2`.
 
 `func_800ED800` uses `unk6` for the dialogue sub-state and updates
 `unk1` from `D_800A5403` on each call.
@@ -119,7 +119,7 @@ handler. State 2 advances to state 3, which calls `func_8001872C`.
 - `if (p->unk1C == 0) a = 1; else a = p->unk1;` matched where the ternary
   and reversed if did not.
 - func_800E79A4: the first BCD8 read is a plain extern and the second a
-  `D_8009BCA0` field. That reloads the byte after the struct store, where
+  `g_GameState` field. That reloads the byte after the struct store, where
   two field reads share one address register.
 - func_800EA7A8 reads `D_800A39DC` and `D_800A39E4` as plain externs. The
   cell offset goes through `i`, shifted left by 2 and added as bytes; this
@@ -127,8 +127,8 @@ handler. State 2 advances to state 3, which calls `func_8001872C`.
   per row (a macro).
 - func_800ECCF0: a pointer-cast store of z keeps the `D_8009C618` load
   after it.
-- func_800EC4EC: the shared update prefix (func_80018C04 in scene 3, else
-  func_80022E44) is a macro; the mode 1/3/4 resets share one `goto` label.
+- func_800EC4EC: the shared update prefix (ObjList2_Push in scene 3, else
+  Obj_DispatchIfVisible) is a macro; the mode 1/3/4 resets share one `goto` label.
 
 ## Other matched functions
 
@@ -165,7 +165,7 @@ selected cell has bit `0x80` and to 0 if it does not.
 
 Each helper adds its coordinate biases before shifting X and Y
 right by three. It multiplies the resulting row by
-`D_800A39D0.w`, adds the column, and uses the signed low halfword
+`g_MapView.w`, adds the column, and uses the signed low halfword
 as the index.
 
 | Helper | X bias | Y bias | Cell bytes |

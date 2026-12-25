@@ -26,7 +26,7 @@ extern X09SpawnOffset D_8012A560[];
 
 /* Spawn a child at the signed offset selected by the table index. */
 Obj *func_8011A268(Obj *parent, s32 index) {
-    Obj *child = func_80018354();
+    Obj *child = Actor_AllocType2();
     u8 subtype;
 
     if (child == NULL) {
@@ -67,7 +67,7 @@ void func_8011A36C(Obj *obj) {
     s16 angle; /* Also counts the matching events in substate 0. */
     s16 dx;
 
-    obj->inView = D_800A5398.inView;
+    obj->inView = g_Player.inView;
     switch (obj->substate2) {
     case 0:
         angle = 0;
@@ -90,53 +90,53 @@ void func_8011A36C(Obj *obj) {
             obj->substate = 0;
             obj->substate2 = 0;
         }
-        entry = D_80011FBC[D_80012014[*(u16 *)D_800A5398.anim]];
+        entry = D_80011FBC[D_80012014[*(u16 *)g_Player.anim]];
         if (D_8009C360 == 0) {
             obj->state = 3;
             break;
         }
         obj->anim = D_8012D3D0;
         if (obj->dirFlags & 1) {
-            s16 back = (u32)D_800A5398.rot + 128 - (s8)entry[2];
+            s16 back = (u32)g_Player.rot + 128 - (s8)entry[2];
 
             angle = (u8)back;
         } else {
-            s16 forward = (s8)entry[2] + (u32)D_800A5398.rot;
+            s16 forward = (s8)entry[2] + (u32)g_Player.rot;
 
             angle = (u8)forward;
         }
         dx = func_8002296C(angle, (s8)entry[3]);
         angle = func_8002293C(angle, (s8)entry[3]);
-        obj->inView = D_800A5398.inView;
-        obj->dirFlags = D_800A5398.dirFlags & 1;
-        obj->xRef->h.i = D_800A5398.xRef->h.i + dx;
-        obj->y.h.i = D_800A5398.y.h.i + angle;
-        obj->xRef2->h.i = D_800A5398.xRef2->h.i;
-        obj->rot = D_800A5398.rot;
-        obj->depth = D_800A5398.depth + entry[1];
+        obj->inView = g_Player.inView;
+        obj->dirFlags = g_Player.dirFlags & 1;
+        obj->xRef->h.i = g_Player.xRef->h.i + dx;
+        obj->y.h.i = g_Player.y.h.i + angle;
+        obj->xRef2->h.i = g_Player.xRef2->h.i;
+        obj->rot = g_Player.rot;
+        obj->depth = g_Player.depth + entry[1];
         obj->dispatchList |= 0x80;
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         break;
     case 1:
-        entry = D_80011FBC[D_80012014[*(u16 *)D_800A5398.anim]];
+        entry = D_80011FBC[D_80012014[*(u16 *)g_Player.anim]];
         if (obj->dirFlags & 1) {
-            s16 back = (u32)D_800A5398.rot + 128 - (s8)entry[2];
+            s16 back = (u32)g_Player.rot + 128 - (s8)entry[2];
 
             angle = (u8)back;
         } else {
-            s16 forward = (s8)entry[2] + (u32)D_800A5398.rot;
+            s16 forward = (s8)entry[2] + (u32)g_Player.rot;
 
             angle = (u8)forward;
         }
-        obj->xRef->h.i = D_800A5398.xRef->h.i + func_8002296C(angle, (s8)entry[3]);
-        obj->y.h.i = D_800A5398.y.h.i + func_8002293C(angle, (s8)entry[3]);
-        obj->xRef2->h.i = D_800A5398.xRef2->h.i;
-        obj->rot = D_800A5398.rot;
-        obj->depth = D_800A5398.depth + entry[1];
-        func_8001FFE8(9);
+        obj->xRef->h.i = g_Player.xRef->h.i + func_8002296C(angle, (s8)entry[3]);
+        obj->y.h.i = g_Player.y.h.i + func_8002293C(angle, (s8)entry[3]);
+        obj->xRef2->h.i = g_Player.xRef2->h.i;
+        obj->rot = g_Player.rot;
+        obj->depth = g_Player.depth + entry[1];
+        Sound_PlayGetChannel(9);
         obj->state = 3;
-        func_80029944(12, 1);
-        func_80029788(13, 1, 1);
+        Inventory_Remove(12, 1);
+        Inventory_Add(13, 1, 1);
         func_8001E31C(0x28, 1);
         obj->substate2 = 3;
         break;
@@ -150,12 +150,12 @@ void func_8011A6F8(Obj *obj) {
     s32 ticks; /* Keep the second division in a register. */
 
     if (obj->substate2 == 0) {
-        obj->inView = D_800A5398.inView;
-        obj->dirFlags = D_800A5398.dirFlags & 1;
+        obj->inView = g_Player.inView;
+        obj->dirFlags = g_Player.dirFlags & 1;
         obj->anim = D_8012D3D0;
-        obj->xRef->h.i = D_800A5398.xRef->h.i;
-        obj->y.h.i = D_800A5398.y.h.i;
-        obj->xRef2->h.i = D_800A5398.xRef2->h.i;
+        obj->xRef->h.i = g_Player.xRef->h.i;
+        obj->y.h.i = g_Player.y.h.i;
+        obj->xRef2->h.i = g_Player.xRef2->h.i;
         /* The original reloads the timer for the first division. */
         *(volatile s16 *)&obj->timer = 20;
         dy = (-0x6C00 - (obj->y.h.i * 256)) / obj->timer;
@@ -168,7 +168,7 @@ void func_8011A6F8(Obj *obj) {
         obj->dispatchList |= 0x80;
         obj->velY2 = dy;
         obj->velX2 = dx;
-        obj->depth = D_800A5398.depth - 1;
+        obj->depth = g_Player.depth - 1;
         obj->substate2++;
     }
 }
@@ -189,12 +189,12 @@ void func_8011A858(Obj *obj) {
                 s32 ticks; /* Keep the second division in a register. */
 
                 if (obj->substate2 == 0) {
-                    obj->inView = D_800A5398.inView;
-                    obj->dirFlags = D_800A5398.dirFlags & 1;
+                    obj->inView = g_Player.inView;
+                    obj->dirFlags = g_Player.dirFlags & 1;
                     obj->anim = D_8012D3D0;
-                    obj->xRef->h.i = D_800A5398.xRef->h.i;
-                    obj->y.h.i = D_800A5398.y.h.i;
-                    obj->xRef2->h.i = D_800A5398.xRef2->h.i;
+                    obj->xRef->h.i = g_Player.xRef->h.i;
+                    obj->y.h.i = g_Player.y.h.i;
+                    obj->xRef2->h.i = g_Player.xRef2->h.i;
                     /* The original reloads the timer for the first division. */
                     *(volatile s16 *)&obj->timer = 20;
                     dy = (-0x6C00 - (obj->y.h.i * 256)) / obj->timer;
@@ -207,7 +207,7 @@ void func_8011A858(Obj *obj) {
                     obj->dispatchList |= 0x80;
                     obj->velY2 = dy;
                     obj->velX2 = dx;
-                    obj->depth = D_800A5398.depth - 1;
+                    obj->depth = g_Player.depth - 1;
                     obj->substate2++;
                 }
             }
@@ -237,21 +237,21 @@ void func_8011AA0C(Obj *obj) {
         obj->unkD = 0;
         obj->dispatchList |= 0x80;
         obj->unkA = 2;
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         obj->state = 1;
         break;
     case 1:
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         func_8011A858(obj);
         break;
     case 2:
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         switch (obj->substate) {
         case 0:
             obj->substate = 1;
             break;
         case 1:
-            func_80022A50(obj);
+            Anim_Tick(obj);
             break;
         case 2:
             obj->substate = 5;
@@ -264,7 +264,7 @@ void func_8011AA0C(Obj *obj) {
         break;
     case 3:
         D_8009C360 = 0;
-        func_800187D4(obj);
+        Actor_FreeType4(obj);
         break;
     }
 }
@@ -304,7 +304,7 @@ void func_8011AC30(Obj *obj) {
             break;
         }
         obj->model = D_1F8002C8[3];
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         break;
     case 1:
         switch (obj->subtype & 1) {
@@ -320,14 +320,14 @@ void func_8011AC30(Obj *obj) {
             obj->rot = parent->rot;
             break;
         }
-        func_80022A50(obj);
-        func_80022E44(obj);
+        Anim_Tick(obj);
+        Obj_DispatchIfVisible(obj);
         break;
     case 2:
         obj->state++;
         break;
     case 3:
-        func_800187D4(obj);
+        Actor_FreeType4(obj);
         break;
     }
 }

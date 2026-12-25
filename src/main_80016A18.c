@@ -16,7 +16,7 @@ extern void ChangeTh(int);
 extern int CloseTh(int);
 extern int OpenTh(void *, int, int);
 extern int GetGp(void);
-extern void func_80017418(int *, int);
+extern void Thread_SaveEntryAfterDrawSync(int *, int);
 
 extern void **D_1F80021C;
 extern short D_1F800246;
@@ -28,7 +28,7 @@ extern short D_1F800236, D_1F800238, D_1F80023A, D_1F80023C, D_1F80023E, D_1F800
 extern void **D_1F800264;
 extern short D_1F800252;
 extern void func_80018D7C(void);
-extern void func_80017CA0(void), func_80017D70(void), func_80017E44(void), func_80017EEC(void), func_80017F1C(void), func_80017F88(void), func_80017FB8(void), func_80018094(void), func_800180F0(void), func_8001811C(void), func_800180C4(void), func_80017CCC(void), func_800181F0(void);
+extern void Player_Clear(void), PoolEC_Init(void), ActorPool_Init(void), func_80017EEC(void), Pool8C_Init(void), func_80017F88(void), PoolD4b_Init(void), func_80018094(void), func_800180F0(void), ObjPool10_ResetWithLists(void), Block38B8_Clear(void), ObjPool10_Init(void), func_800181F0(void);
 extern u8 D_800A55C8[][0x3C];
 extern void *D_800B0518[];
 extern short D_1F80024C, D_1F800256, D_1F800248;
@@ -38,7 +38,7 @@ extern u16 D_1F8003D8;
 #endif
 
 /* Set startup defaults in scratchpad and game-state globals. */
-void func_80016A18(void)
+void Game_SetStartupDefaults(void)
 {
 #ifndef VERSION_JP
     D_8009EB5A = 0xFFFF;
@@ -81,10 +81,10 @@ void func_80016A18(void)
 
 extern short D_1F8000EA, D_1F8000E2, D_1F8000E6, D_1F8000F6;
 void SetGeomOffset(s32, s32);
-void func_80016C4C(u8, u8, u8);
+void Gfx_InitEnvs(u8, u8, u8);
 
 /* Initialize projection, camera and lighting, then clear VRAM and both ordering tables. */
-void func_80016AF4(void) {
+void Gfx_Init(void) {
     GteMatrix *m = (GteMatrix *)&D_1F8000F8;
     TileRect rect;
 
@@ -104,25 +104,25 @@ void func_80016AF4(void) {
     m->m[2][1] = 0;
     m->m[2][2] = 0x1000;
     m->t[0] = m->t[1] = m->t[2] = 0;
-    func_80024AEC(&D_1F8000C0.mat);
+    func_80024AEC(&sp_ViewCam.mat);
     D_1F8000E2 = 0;
     D_1F8000E6 = 0;
     D_1F8000EA = -544;
     D_1F8000EE = 0;
     D_1F8000F2 = 0;
     D_1F8000F6 = 0;
-    func_80024B3C((u8 *)&D_1F800118);
-    func_80016C4C(96, 151, 255);
+    func_80024B3C((u8 *)&sp_GoverLight);
+    Gfx_InitEnvs(96, 151, 255);
 
     rect.x = 0;
     rect.y = 0;
     rect.w = 1024;
     rect.h = 512;
     ClearImage(&rect, 0, 0, 0);
-    ClearOTagR(D_8009CA10[0].ot, 0x328);
-    ClearOTagR(D_8009CA10[1].ot, 0x328);
+    ClearOTagR(g_FrameBuffers[0].ot, 0x328);
+    ClearOTagR(g_FrameBuffers[1].ot, 0x328);
     D_1F8001F4 = 0;
-    D_1F8001E0 = (u8 *)D_8009CA10;
+    sp_CurFrameBuffer = (u8 *)g_FrameBuffers;
 }
 
 extern u8 D_8009D6C4[];
@@ -131,7 +131,7 @@ extern u8 D_8009E3EA, D_8009E3EB, D_8009E3EC;
 void *SetDefDrawEnv(void *env, s32 x, s32 y, s32 w, s32 h);
 
 /* Configure alternating 320 by 224 (256 in PAL) draw and display regions. */
-void func_80016C4C(u8 r, u8 g, u8 b) {
+void Gfx_InitEnvs(u8 r, u8 g, u8 b) {
     u8 *draw = D_8009D6C4;
     u8 *disp;
 
@@ -195,9 +195,9 @@ void func_80016C4C(u8 r, u8 g, u8 b) {
 
 /* Configure both buffers to use the same 640 by 480 (512 in PAL) region. */
 #ifdef VERSION_EU
-void func_80016DDC(u8 r, u8 g, u8 b, u8 y) {
+void Gfx_InitHiResRegion(u8 r, u8 g, u8 b, u8 y) {
 #else
-void func_80016DDC(u8 r, u8 g, u8 b) {
+void Gfx_InitHiResRegion(u8 r, u8 g, u8 b) {
 #endif
     u8 *draw = D_8009D6C4;
     u8 *disp;
@@ -245,7 +245,7 @@ void func_80016DDC(u8 r, u8 g, u8 b) {
 }
 
 /* Skip consecutive ordering-table links to the preceding word. */
-void func_80016F5C(void *ot) {
+void Gfx_CompactOTLinks(void *ot) {
     s32 count = 0x327;
     u32 *cursor = (u32 *)((u32)ot & 0xFFFFFF);
     u32 *start;
@@ -295,7 +295,7 @@ next:
 }
 
 /* Initialise the 3 thread slots: clear state, assign 2KB stacks from 0x801FE400, and set the BIOS TCB SR (0x40000404) for each. */
-void func_80016FD8(void)
+void Thread_InitSlots(void)
 {
     char *tcb = *(char **)0x110;
     STask *slot = THREAD_SLOTS;
@@ -310,31 +310,31 @@ void func_80016FD8(void)
 }
 
 /* Run the thread slots: start (OpenTh) slots in state 3, then switch to every slot in state 2/3 (state becomes 4 = running). */
-void func_80017024(void)
+void Thread_Schedule(void)
 {
-    for (D_1F8001D4 = (STask *)THREAD_SLOTS; (u32)D_1F8001D4 < (u32)&THREAD_SLOTS[3]; D_1F8001D4++) {
-        switch ((u16)D_1F8001D4->state) {
+    for (sp_CurThread = (STask *)THREAD_SLOTS; (u32)sp_CurThread < (u32)&THREAD_SLOTS[3]; sp_CurThread++) {
+        switch ((u16)sp_CurThread->state) {
         case 3:
             EnterCriticalSection();
-            D_1F8001D4->thread = OpenTh((void *)D_1F8001D4->result, D_1F8001D4->stack, D_1F8001D4->gp);
+            sp_CurThread->thread = OpenTh((void *)sp_CurThread->result, sp_CurThread->stack, sp_CurThread->gp);
             ExitCriticalSection();
         case 2:
-            D_1F8001D4->state = 4;
-            ChangeTh(D_1F8001D4->thread);
+            sp_CurThread->state = 4;
+            ChangeTh(sp_CurThread->thread);
             break;
         }
     }
 }
 
 /* Save the entry point and GP for the thread slot, then open the thread. */
-void func_800170F8(int idx, void (*entry)(void))
+void Thread_SetEntryAndOpen(int idx, void (*entry)(void))
 {
-    func_80017418(&THREAD_SLOTS[idx].result, (s32)entry);
-    func_80017154(idx, (void *)THREAD_SLOTS[idx].result);
+    Thread_SaveEntryAfterDrawSync(&THREAD_SLOTS[idx].result, (s32)entry);
+    Thread_Open(idx, (void *)THREAD_SLOTS[idx].result);
 }
 
 /* Open a BIOS thread for slot idx running func, with the slot stack (unk8) and gp (unk10); marks slot as state 2. */
-void func_80017154(int idx, void *func)
+void Thread_Open(int idx, void *func)
 {
     THREAD_SLOTS[idx].state = 2;
     EnterCriticalSection();
@@ -343,26 +343,26 @@ void func_80017154(int idx, void *func)
 }
 
 /* Store the current thread slot’s argument, set state 1 and switch to the main thread. */
-void func_800171D4(short arg0)
+void Thread_Yield(short arg0)
 {
-    STask *p = D_1F8001D4;
+    STask *p = sp_CurThread;
     p->sleep = arg0;
     p->state = 1;
     ChangeTh(0xFF000000);
 }
 
 /* Kill the current thread: mark slot free, CloseTh it and switch back to the main thread (0xFF000000). */
-void func_80017208(void)
+void Thread_ExitSelf(void)
 {
-    D_1F8001D4->state = 0;
+    sp_CurThread->state = 0;
     EnterCriticalSection();
-    CloseTh(D_1F8001D4->thread);
+    CloseTh(sp_CurThread->thread);
     ExitCriticalSection();
     ChangeTh(0xFF000000);
 }
 
 /* Close the selected thread and clear its slot if active. */
-void func_80017258(int idx)
+void Thread_Close(int idx)
 {
     STask *slot = &THREAD_SLOTS[idx];
 
@@ -374,22 +374,22 @@ void func_80017258(int idx)
     }
 }
 
-/* Like func_80017208 but stores a result value in slot+0xC and marks state 3 before closing. */
-void func_800172C4(int arg)
+/* Like Thread_ExitSelf but stores a result value in slot+0xC and marks state 3 before closing. */
+void Thread_ExitWithResult(int arg)
 {
-    D_1F8001D4->state = 3;
-    D_1F8001D4->result = arg;
+    sp_CurThread->state = 3;
+    sp_CurThread->result = arg;
     EnterCriticalSection();
-    CloseTh(D_1F8001D4->thread);
+    CloseTh(sp_CurThread->thread);
     ExitCriticalSection();
     ChangeTh(0xFF000000);
 }
 
 /* Set flag 0x10 (probably "paused") on thread slot idx. */
-void func_8001731C(int idx) { THREAD_SLOTS[idx].state |= 0x10; }
+void Thread_Pause(int idx) { THREAD_SLOTS[idx].state |= 0x10; }
 
 /* Clear flag 0x10 on thread slot idx. */
-void func_80017348(int idx) { THREAD_SLOTS[idx].state &= ~0x10; }
+void Thread_Resume(int idx) { THREAD_SLOTS[idx].state &= ~0x10; }
 
 #ifdef VERSION_JP
 extern u16 D_1F8001FA;
@@ -402,7 +402,7 @@ u32 PadRead(s32);
 #endif
 
 /* Advance both scratchpad tick counters (and poll PadRead in JP). */
-void func_80017374(void) {
+void Timer_Tick(void) {
 #ifdef VERSION_JP
     volatile u16 *pad = (volatile u16 *)&D_800A1380;
     u16 old1, cur1, old2, cur2, tick;
@@ -432,7 +432,7 @@ void func_80017374(void) {
 }
 
 /* Tick sleeping threads: state 1 slots count down unk2 and become state 2 (runnable) at 0. */
-void func_800173B0(void)
+void Thread_TickSleepers(void)
 {
     STask *s;
     for (s = THREAD_SLOTS; s < THREAD_SLOTS + 3; s++) {
@@ -442,7 +442,7 @@ void func_800173B0(void)
 }
 
 /* Save the thread entry point and current GP after DrawSync. */
-void func_80017418(int *slot, int entry)
+void Thread_SaveEntryAfterDrawSync(int *slot, int entry)
 {
     DrawSync(0);
     slot[0] = entry;
@@ -484,7 +484,7 @@ void func_80016B38(void *data)
 #endif
 
 /* LoadImage wrapper taking the RECT as four shorts. */
-void func_8001745C(void *p, short x, short y, short w, short h)
+void Gfx_LoadImageXYWH(void *p, short x, short y, short w, short h)
 {
     TileRect r;
     r.x = x;
@@ -498,7 +498,7 @@ s32 OpenTIM(void *data);
 s32 ReadTIM(TimImage *image);
 
 /* Load a TIM's palette and pixels at the requested VRAM coordinates. */
-void func_80017498(data, pixelX, pixelY, clutX, clutY)
+void Gfx_LoadTim(data, pixelX, pixelY, clutX, clutY)
     void *data;
     s16 pixelX, pixelY;
     s32 clutX, clutY;
@@ -523,20 +523,20 @@ void func_80017498(data, pixelX, pixelY, clutX, clutY)
 }
 
 /* Reset all object pools / work areas. */
-void func_8001758C(void)
+void Pool_ResetAll(void)
 {
-    func_80017CA0();
-    func_80017D70();
-    func_80017E44();
+    Player_Clear();
+    PoolEC_Init();
+    ActorPool_Init();
     func_80017EEC();
-    func_80017F1C();
+    Pool8C_Init();
     func_80017F88();
-    func_80017FB8();
+    PoolD4b_Init();
     func_80018094();
     func_800180F0();
-    func_8001811C();
-    func_800180C4();
-    func_80017CCC();
+    ObjPool10_ResetWithLists();
+    Block38B8_Clear();
+    ObjPool10_Init();
     func_800181F0();
     func_8001821C();
 }
@@ -547,14 +547,14 @@ extern void **D_1F80025C, **D_1F800274, **D_1F800270;
 extern s16 D_1F80024E, D_1F800258, D_1F80025A;
 
 /* Initialize the pools and clear the counters for both display buffers. */
-void func_80017614(void)
+void Pool_InitHeads(void)
 {
     void **pool = D_800A5858;
 
     D_1F800218 = (void **)D_800B0528;
     D_1F80025C = (void **)D_800B0528;
-    D_1F80021C = (void **)D_800A5970;
-    D_1F800260 = (void **)D_800A5970;
+    D_1F80021C = (void **)g_ActorPool;
+    D_1F800260 = (void **)g_ActorPool;
     D_1F800220 = D_800B0680;
     D_1F800264 = D_800B0680;
     D_1F800224 = D_800B0470;
@@ -582,12 +582,12 @@ void func_80017614(void)
 }
 
 #ifndef VERSION_JP
-extern int D_1F800200;
+extern int sp_RandSeed;
 extern unsigned char D_1F8003CE;
 /* Reset camera/scratchpad state (camera offsets, RNG seed 0x45, misc flags). */
-void func_80017734(void)
+void Camera_Reset(void)
 {
-    func_80024AEC(&D_1F8000C0.mat);
+    func_80024AEC(&sp_ViewCam.mat);
     D_1F8000EA = -0x220;
     D_1F8000EE = 0xA0;
 #ifdef VERSION_EU
@@ -595,7 +595,7 @@ void func_80017734(void)
 #else
     D_1F8000F2 = -0x78;
 #endif
-    D_1F800200 = 0x45;
+    sp_RandSeed = 0x45;
     D_1F8000E2 = 0;
     D_1F8000E6 = 0;
     D_1F8000F6 = 0;
@@ -607,7 +607,7 @@ void func_80017734(void)
     D_8009EBA0 = 0;
 }
 #else
-extern int D_1F800200;
+extern int sp_RandSeed;
 #endif
 
 extern u8 D_1F8001AB, D_1F8001B3;
@@ -615,8 +615,8 @@ extern u8 D_8009C3F8, D_8009C411, D_8009C420, D_8009C421, D_8009C422, D_8009C423
 extern u8 D_8009C427, D_8009C42C, D_8009C42D, D_8009C42E;
 
 /* Initialize the camera, stage defaults and starting item list. */
-void func_800177D8(void) {
-    u16 *stage = &D_8009BCC8;
+void Game_InitStateDefaults(void) {
+    u16 *stage = &g_Stage;
 #ifdef VERSION_JP
     /* Keep value in v0 and state in v1 so the camera stores and defaults schedule identically to JP. */
     register s32 value __asm__("v0");
@@ -626,18 +626,18 @@ void func_800177D8(void) {
 
     memset(stage, 0, 0x988);
     memset(D_8009BC98, 0, 0x2C);
-    func_80024AEC(&D_1F8000C0.mat);
+    func_80024AEC(&sp_ViewCam.mat);
     state = (u16)D_8009E744;
     value = -544;
-    D_1F8000C0.h[5] = value;
+    sp_ViewCam.h[5] = value;
     value = 160;
-    D_1F8000C0.h[7] = value;
+    sp_ViewCam.h[7] = value;
     value = -120;
-    D_1F8000C0.h[9] = value;
+    sp_ViewCam.h[9] = value;
     value = 3;
-    D_1F8000C0.h[1] = 0;
-    D_1F8000C0.h[3] = 0;
-    D_1F8000C0.h[11] = 0;
+    sp_ViewCam.h[1] = 0;
+    sp_ViewCam.h[3] = 0;
+    sp_ViewCam.h[11] = 0;
     *stage = 0;
     do {
         skipList = D_1F8001B3;
@@ -650,11 +650,11 @@ void func_800177D8(void) {
     D_8009BCD8 = 4;
     D_8009C338 = 0x5DA;
     D_8009C33A = 0x639;
-    D_8009BCCA = 0;
+    g_Area = 0;
     D_8009C10B[0] = 0;
     D_8009BCDB = enabled;
     D_8009C217 = enabled;
-    D_8009C10C[0] = enabled;
+    g_EventFlags[0] = enabled;
     D_8009C33C = 0x691;
     D_8009C284 = state;
 
@@ -700,7 +700,7 @@ void func_800177D8(void) {
         }
     }
     D_1F8001C8 = 0;
-    D_1F800200 = 0x45;
+    sp_RandSeed = 0x45;
 #else
     /* Reuse the seed and sentinel registers for the two defaults loaded next.
        The separate blocks keep the scratchpad reads after the camera stores. */
@@ -711,23 +711,23 @@ void func_800177D8(void) {
 
     memset(stage, 0, 0x988);
     memset(D_8009BC98, 0, 0x2C);
-    func_80024AEC(&D_1F8000C0.mat);
-    D_1F8000C0.h[5] = -544;
-    D_1F8000C0.h[7] = 160;
+    func_80024AEC(&sp_ViewCam.mat);
+    sp_ViewCam.h[5] = -544;
+    sp_ViewCam.h[7] = 160;
 #ifdef VERSION_EU
-    D_1F8000C0.h[9] = -128;
+    sp_ViewCam.h[9] = -128;
 #else
-    D_1F8000C0.h[9] = -120;
+    sp_ViewCam.h[9] = -120;
 #endif
 
     do {
         value = 0x45;
         state = 0xFF;
-        D_1F800200 = value;
+        sp_RandSeed = value;
         value = 3;
-        D_1F8000C0.h[1] = 0;
-        D_1F8000C0.h[3] = 0;
-        D_1F8000C0.h[11] = 0;
+        sp_ViewCam.h[1] = 0;
+        sp_ViewCam.h[3] = 0;
+        sp_ViewCam.h[11] = 0;
         D_1F8003D2 = state;
         D_1F8003D3 = state;
         D_8009BCD4 = 0;
@@ -749,11 +749,11 @@ void func_800177D8(void) {
     D_1F8001C8 = 0;
     D_1F8003D1 = 0;
     D_8009EBA0 = 0;
-    D_8009BCCA = 0;
+    g_Area = 0;
     D_8009C10B[0] = 0;
     D_8009BCDB = enabled;
     D_8009C217 = enabled;
-    D_8009C10C[0] = enabled;
+    g_EventFlags[0] = enabled;
     D_8009C338 = 0x5DA;
     D_8009C33A = 0x639;
     D_8009C33C = 0x691;
@@ -804,26 +804,26 @@ void func_800177D8(void) {
 }
 
 extern u8 D_8009BC98[], D_1F8003D0, D_800B07AC[];
-void func_80018F04(void);
+void Script_ReloadStageEntry(void);
 
 /* Reset work state and unpack the low eight decimal digits, most significant first. */
-void func_80017AE0(void) {
+void Game_ResetWorkState(void) {
     u8 *digits;
     u32 value;
 
     memset(D_8009BC98, 0, 0x2C);
     D_1F8001C6 = 0;
 #ifndef VERSION_JP
-    D_8009BCA0.unk3D = 1;
+    g_GameState.unk3D = 1;
     D_1F8003D0 = 0;
     D_8009C377 = 0;
 #endif
-    func_80018F04();
+    Script_ReloadStageEntry();
 #ifndef VERSION_JP
-    func_80020CB0();
+    Seq_RestoreVolume();
 #endif
 
-    value = D_8009BCA0.unk34;
+    value = g_GameState.unk34;
     digits = D_800B07AC;
     *digits++ = value / 10000000 % 10;
     *digits++ = value / 1000000 % 10;
@@ -836,15 +836,15 @@ void func_80017AE0(void) {
     *digits++ = value % 10;
 }
 
-/* Clear work area D_800A5398 (0x168 bytes in JP, 0x178 in US/EU). */
+/* Clear work area g_Player (0x168 bytes in JP, 0x178 in US/EU). */
 #ifdef VERSION_JP
-void func_80017CA0(void) { memset(&D_800A5398, 0, 0x168); }
+void Player_Clear(void) { memset(&g_Player, 0, 0x168); }
 #else
-void func_80017CA0(void) { memset(&D_800A5398, 0, 0x178); }
+void Player_Clear(void) { memset(&g_Player, 0, 0x178); }
 #endif
 
 /* Init pool 0x1F800210: 10 objects of 0x3C bytes at D_800A55C8. */
-void func_80017CCC(void)
+void ObjPool10_Init(void)
 {
     int i;
     u8 *p;
@@ -859,14 +859,14 @@ void func_80017CCC(void)
     D_1F80023E = 10;
 }
 
-/* Init pool 0x1F800204: 4 objects of 0xEC bytes at D_800B07D8 (type byte 1); reset the 0x1F800218 list. */
-void func_80017D70(void)
+/* Init pool 0x1F800204: 4 objects of 0xEC bytes at g_PoolEC (type byte 1); reset the 0x1F800218 list. */
+void PoolEC_Init(void)
 {
     int i;
     u8 *p;
     for (i = 0; i < 4; i++)
-        memset(D_800B07D8[i], 0, 0xEC);
-    p = D_800B07D8[3];
+        memset(g_PoolEC[i], 0, 0xEC);
+    p = g_PoolEC[3];
     D_1F800204 = (void **)D_800A38B8;
     for (i = 0; i < 4; i++) {
         p[0x1C] = 1;
@@ -880,14 +880,14 @@ void func_80017D70(void)
     D_1F800244 = 0;
 }
 
-/* Init pool 0x1F800208: 200 objects of 0xD4 bytes at D_800A5970 (main actor pool). */
-void func_80017E44(void)
+/* Init pool 0x1F800208: 200 objects of 0xD4 bytes at g_ActorPool (main actor pool). */
+void ActorPool_Init(void)
 {
     int i;
     u8 *p;
     for (i = 0; i < 200; i++)
-        memset(D_800A5970[i], 0, 0xD4);
-    p = D_800A5970[199];
+        memset(g_ActorPool[i], 0, 0xD4);
+    p = g_ActorPool[199];
     D_1F800208 = (void **)D_800A3D08;
     for (i = 0; i < 200; i++) {
         p[0x1C] = 0;
@@ -897,17 +897,17 @@ void func_80017E44(void)
     D_1F800238 = 200;
 }
 
-/* Reset the object list heads D_1F80021C and D_1F800260 to D_800A5970 and clear the counters D_1F800250 and D_1F800246. */
+/* Reset the object list heads D_1F80021C and D_1F800260 to g_ActorPool and clear the counters D_1F800250 and D_1F800246. */
 void func_80017EEC(void)
 {
-    D_1F80021C = (void **)D_800A5970;
-    D_1F800260 = (void **)D_800A5970;
+    D_1F80021C = (void **)g_ActorPool;
+    D_1F800260 = (void **)g_ActorPool;
     D_1F800250 = 0;
     D_1F800246 = 0;
 }
 
 /* Init pool 0x1F800220 and mark the 8 D_800A3348 entries (0x8C bytes each) unused. */
-void func_80017F1C(void)
+void Pool8C_Init(void)
 {
     int i;
     D_1F800220 = D_800B0680;
@@ -930,9 +930,9 @@ void func_80017F88(void)
 
 extern u8 D_800B0B88[45][0xD4];
 extern u8 D_800A55C4[];
-extern void func_80018E58(void);
+extern void Gfx_BuildSpriteUVTable(void);
 /* Init pool 0x1F80020C: 45 objects of 0xD4 bytes at D_800B0B88 (type byte 8); reset the 0x1F800230 list. */
-void func_80017FB8(void)
+void PoolD4b_Init(void)
 {
     int i;
     u8 *p;
@@ -950,7 +950,7 @@ void func_80017FB8(void)
     D_1F800274 = (void **)D_800B3184;
     D_1F800258 = 0;
     D_1F800242 = 0;
-    func_80018E58();
+    Gfx_BuildSpriteUVTable();
 }
 
 /* Init free-list stack 0x1F800228 (D_800B04F0). */
@@ -963,19 +963,19 @@ void func_80018094(void)
 }
 
 /* Clear D_800A38B8 (0x84 bytes). */
-void func_800180C4(void) { memset(D_800A38B8, 0, 0x84); }
+void Block38B8_Clear(void) { memset(D_800A38B8, 0, 0x84); }
 
-/* Clear D_800B00F8 (0x10C bytes in JP, 0x16C in US/EU). */
+/* Clear g_ModelList (0x10C bytes in JP, 0x16C in US/EU). */
 #ifdef VERSION_JP
-void func_800180F0(void) { memset(D_800B00F8, 0, 0x10C); }
+void func_800180F0(void) { memset(g_ModelList, 0, 0x10C); }
 #else
-void func_800180F0(void) { memset(D_800B00F8, 0, 0x16C); }
+void func_800180F0(void) { memset(g_ModelList, 0, 0x16C); }
 #endif
 
 extern u8 D_800A40D4[];
 
 /* Clear the 10-entry object pool and initialize both free lists. */
-void func_8001811C(void) {
+void ObjPool10_ResetWithLists(void) {
     s32 i = 0;
     u8 *obj = D_800A3D08;
     for (; i < 10; i++, obj += 0x6C) {
@@ -1006,7 +1006,7 @@ void func_800181F0(void) { memset(D_800B0770, 0, 0x68); }
 void func_8001821C(void) { memset(D_800A3940, 0, 0x70); }
 
 /* Allocate from pool 0x1F800204; sets up the double-buffered pointer pair at +0x40/+0x44. */
-void *func_80018248(void)
+void *PoolEC_Alloc(void)
 {
     short n = D_1F800236;
     void **sp;
@@ -1053,38 +1053,38 @@ void *func_80018248(void)
         return 0;                                           \
     }
 /* Allocate an actor from pool 0x1F800208 with type byte (+0x1C) = type. */
-u8 *func_800182C8(u8 type) POOL208_ALLOC(type)
+u8 *Actor_Alloc(u8 type) POOL208_ALLOC(type)
 
 /* Allocate actor of type 2. */
-void *func_80018354(void)
+void *Actor_AllocType2(void)
 {
     u8 type = 2;
     POOL208_ALLOC(type)
 }
 
 /* Allocate actor of type 3. */
-void *func_800183E4(void)
+void *Actor_AllocType3(void)
 {
     u8 type = 3;
     POOL208_ALLOC(type)
 }
 
 /* Allocate actor of type 4. */
-void *func_80018474(void)
+void *Actor_AllocType4(void)
 {
     u8 type = 4;
     POOL208_ALLOC(type)
 }
 
 /* Allocate actor of type 5. */
-u8 *func_80018504(void)
+u8 *Actor_AllocType5(void)
 {
     u8 type = 5;
     POOL208_ALLOC(type)
 }
 
-/* Allocate from pool 0x1F80020C (double-buffered pointers like func_80018248). */
-u8 *func_80018594(void)
+/* Allocate from pool 0x1F80020C (double-buffered pointers like PoolEC_Alloc). */
+u8 *PoolD4b_Alloc(void)
 {
     short n = D_1F80023A;
     void **sp;
@@ -1107,7 +1107,7 @@ u8 *func_80018594(void)
     return 0;
 }
 
-/* Allocate from pool 0x1F800214 (double-buffered pointers like func_80018248). */
+/* Allocate from pool 0x1F800214 (double-buffered pointers like PoolEC_Alloc). */
 u8 *func_80018614(void)
 {
     short n = D_1F80023C;
@@ -1132,7 +1132,7 @@ u8 *func_80018614(void)
 }
 
 /* Allocate from pool 0x1F800210 (returns NULL when empty). */
-void *func_80018694(void)
+void *ObjPool10_Alloc(void)
 {
     short n = D_1F80023E;
     void **sp;
@@ -1146,7 +1146,7 @@ void *func_80018694(void)
 }
 
 /* Free object back to pool 0x1F800204. */
-void func_800186E0(PoolObj *p)
+void PoolEC_Free(PoolObj *p)
 {
     p->unk0 = 0;
     p->unk4 = 0;
@@ -1158,7 +1158,7 @@ void func_800186E0(PoolObj *p)
 }
 
 /* Clear the actor and return it to the free stack. */
-void func_8001872C(Obj *obj) {
+void Actor_FreeType2(Obj *obj) {
     /* Volatile stores preserve the order of the clears and pool reads. */
     volatile PoolObj *p = (PoolObj *)obj;
     s16 count;
@@ -1181,7 +1181,7 @@ void func_8001872C(Obj *obj) {
 }
 
 /* Clear the actor and return it to the free stack. */
-void func_80018780(void *obj) {
+void Actor_FreeType3(void *obj) {
     /* Volatile stores preserve the order of the clears and pool reads. */
     volatile PoolObj *p = (PoolObj *)obj;
     s16 count;
@@ -1204,7 +1204,7 @@ void func_80018780(void *obj) {
 }
 
 /* Clear the actor and return it to the free stack. */
-void func_800187D4(Obj *obj) {
+void Actor_FreeType4(Obj *obj) {
     /* Volatile stores preserve the order of the clears and pool reads. */
     volatile PoolObj *p = (PoolObj *)obj;
     s16 count;
@@ -1227,7 +1227,7 @@ void func_800187D4(Obj *obj) {
 }
 
 /* Free object back to pool 0x1F80020C. */
-void func_80018828(PoolObj *p)
+void PoolD4b_Free(PoolObj *p)
 {
     p->unk0 = 0;
     p->unk4 = 0;
@@ -1241,7 +1241,7 @@ void func_80018828(PoolObj *p)
 }
 
 /* Clear the actor and return it to the free stack. */
-void func_8001887C(void *obj) {
+void Actor_FreeType5(void *obj) {
     /* Volatile stores preserve the order of the clears and pool reads. */
     volatile PoolObj *p = (PoolObj *)obj;
     s16 count;
@@ -1277,7 +1277,7 @@ void func_800188D0(void *obj)
 }
 
 /* Free object back to pool 0x1F800210. */
-void func_8001891C(s32 *p)
+void ObjPool10_Free(s32 *p)
 {
     p[0] = 0;
     p[1] = 0;
@@ -1286,7 +1286,7 @@ void func_8001891C(s32 *p)
 }
 
 /* Return an object to the free stack selected by its pool type. */
-void func_80018954(PoolObj *obj) {
+void Obj_FreeByPoolType(PoolObj *obj) {
     switch (obj->unk1C & 0x7F) {
     case 1:
         obj->unk0 = 0;
@@ -1413,21 +1413,21 @@ void func_80018954(PoolObj *obj) {
 }
 
 /* Push p onto free stack 0x1F800218. */
-void func_80018BC8(void *p)
+void ObjList1_Push(void *p)
 {
     *--D_1F800218 = p;
     D_1F800244++;
 }
 
 /* Push p onto free stack 0x1F80021C. */
-void func_80018C04(void *p)
+void ObjList2_Push(void *p)
 {
     *--D_1F80021C = p;
     D_1F800246++;
 }
 
 /* Push p onto free stack 0x1F800220 (capacity 0x56). */
-void func_80018C40(void *p)
+void ObjList3_Push(void *p)
 {
     if (D_1F80024A < 0x56) {
         *--D_1F800220 = p;
@@ -1436,28 +1436,28 @@ void func_80018C40(void *p)
 }
 
 /* Push p onto free stack 0x1F800224. */
-void func_80018C8C(void *p)
+void ObjList4_Push(void *p)
 {
     *--D_1F800224 = p;
     D_1F80024C++;
 }
 
 /* Push p onto free stack 0x1F800230. */
-void func_80018CC8(void *p)
+void ObjList7_Push(void *p)
 {
     *--D_1F800230 = p;
     D_1F800242++;
 }
 
 /* Push p onto free stack 0x1F800228. */
-void func_80018D04(void *p)
+void ObjList5_Push(void *p)
 {
     *--D_1F800228 = p;
     D_1F800248++;
 }
 
 /* Push p onto free stack 0x1F80022C. */
-void func_80018D40(void *p)
+void ObjList6_Push(void *p)
 {
     *--D_1F80022C = p;
     D_1F800240++;
@@ -1470,28 +1470,28 @@ void func_80018D7C(void) {
     s32 i;
 
     for (i = 0; i < 60; i++) {
-        D_800A5140[i].x = x;
+        g_ImageSlots[i].x = x;
         x += 4;
-        D_800A5140[i].id = -1;
-        D_800A5140[i].mask = 0;
-        D_800A5140[i].y = y;
-        D_800A5140[i].advance = 4;
-        D_800A5140[i].height = 16;
-        D_800A5140[i].unk8 = 0;
-        D_800A5140[i].unk9 = 0;
+        g_ImageSlots[i].id = -1;
+        g_ImageSlots[i].mask = 0;
+        g_ImageSlots[i].y = y;
+        g_ImageSlots[i].advance = 4;
+        g_ImageSlots[i].height = 16;
+        g_ImageSlots[i].unk8 = 0;
+        g_ImageSlots[i].unk9 = 0;
         if (x > 60) {
             x = 0;
             y += 16;
         }
     }
     for (i = 0; i < 4; i++) {
-        D_800A39B0[i].count = -1;
-        D_800A39B0[i].state = -1;
+        g_TextListHeaders[i].count = -1;
+        g_TextListHeaders[i].state = -1;
     }
 }
 
 /* Build a 48-cell sprite UV table. */
-void func_80018E58(void)
+void Gfx_BuildSpriteUVTable(void)
 {
     int u = 0;
 #ifdef VERSION_JP
@@ -1530,45 +1530,45 @@ void func_80018E58(void)
     }
 }
 
-extern ScriptHeader *D_1F8002B8, *D_1F8002BC;
+extern ScriptHeader *sp_ScriptHeader, *D_1F8002BC;
 
 /* Reset the active stage-entry context and reload supported area scripts. */
-void func_80018F04(void) {
+void Script_ReloadStageEntry(void) {
     if (D_8009CA04) {
-        func_8003B478(&D_8009EBA8);
-        switch (D_8009BCC8) {
+        Script_Reset(&g_MainScriptCtx);
+        switch (g_Stage) {
         case 0:
-            switch (D_8009BCCA) {
+            switch (g_Area) {
             case 0:
             case 1:
             case 2:
-                func_8003B2C8(D_1F8002B8, &D_8009EBA8);
-                func_8003B410(&D_8009EBA8, 0);
+                Script_Attach(sp_ScriptHeader, &g_MainScriptCtx);
+                Script_Start(&g_MainScriptCtx, 0);
                 break;
             }
             break;
         case 1:
-            switch (D_8009BCCA) {
+            switch (g_Area) {
             case 0:
             case 1:
             case 2:
             case 3:
             case 4:
-                func_8003B2C8(D_1F8002B8, &D_8009EBA8);
-                func_8003B410(&D_8009EBA8, 0);
+                Script_Attach(sp_ScriptHeader, &g_MainScriptCtx);
+                Script_Start(&g_MainScriptCtx, 0);
                 break;
             }
             break;
         case 2:
-            switch (D_8009BCCA) {
+            switch (g_Area) {
             case 0:
-                func_8003B2C8(D_1F8002BC, &D_8009EBA8);
-                func_8003B410(&D_8009EBA8, 0);
+                Script_Attach(D_1F8002BC, &g_MainScriptCtx);
+                Script_Start(&g_MainScriptCtx, 0);
                 break;
             case 1:
             case 2:
-                func_8003B2C8(D_1F8002B8, &D_8009EBA8);
-                func_8003B410(&D_8009EBA8, 0);
+                Script_Attach(sp_ScriptHeader, &g_MainScriptCtx);
+                Script_Start(&g_MainScriptCtx, 0);
                 break;
             }
             break;
@@ -1590,7 +1590,7 @@ extern s32 D_8009E464;
 extern s32 D_8009E468;
 
 /* Initialize the memory card driver and enable its BIOS events. */
-void func_80019020(void) {
+void Card_Init(void) {
     EnterCriticalSection();
     D_8009E474 = OpenEvent(0xF4000001, 0x4, 0x2000, NULL);
     D_8009E478 = OpenEvent(0xF4000001, 0x8000, 0x2000, NULL);
@@ -1621,17 +1621,17 @@ void func_80019020(void) {
 
 extern u8 D_800B3188[];
 extern u8 D_80010000[], D_80010008[], D_1F8001A0[];
-void func_800223A0(s32);
-void func_800222B8(s32, s32);
-void func_8001964C(u8 color, s32 flag);
+void Loader_QueueSound(s32);
+void Loader_QueueEntry(s32, s32);
+void Startup_SubmitSprites(u8 color, s32 flag);
 
 /* Startup uses task halfword 0x48 and three title-menu bytes at 0x69-0x6B. */
 #define STARTUP_STATE(task) (*(u16 *)((u8 *)(task) + 0x48))
 #define STARTUP_TIMER(task) (((s16 *)(task)->pad50)[4])
 #define STARTUP_BRIGHTNESS(task) (((s16 *)(task)->pad50)[5])
-#define TITLE_SELECTION (D_1F8001D4->pad50[0x19])
-#define TITLE_POSITION (D_1F8001D4->pad50[0x1A])
-#define TITLE_TARGET (D_1F8001D4->pad50[0x1B])
+#define TITLE_SELECTION (sp_CurThread->pad50[0x19])
+#define TITLE_POSITION (sp_CurThread->pad50[0x1A])
+#define TITLE_TARGET (sp_CurThread->pad50[0x1B])
 
 #ifdef VERSION_EU
 extern void func_80025B4C(void);
@@ -1642,7 +1642,7 @@ void func_8002073C(s32);
 #endif
 
 /* Fade the startup sprites in and out, then hand off to the movie and menu task. */
-void func_800191E0(void) {
+void Startup_TaskLoop(void) {
     STask *task;
 
     D_8009D6DD = 0;
@@ -1658,79 +1658,79 @@ void func_800191E0(void) {
     D_8009E450 = 0;
     func_80023A3C();
 #ifdef VERSION_JP
-    STARTUP_STATE(D_1F8001D4) = 0;
+    STARTUP_STATE(sp_CurThread) = 0;
 #else
-    STARTUP_STATE(D_1F8001D4) = 9;
+    STARTUP_STATE(sp_CurThread) = 9;
 #endif
-    D_1F8001D4->mode = 0;
-    D_1F8001D4->exitRequest = 0;
+    sp_CurThread->mode = 0;
+    sp_CurThread->exitRequest = 0;
     SetDispMask(0);
     for (;;) {
-        switch (STARTUP_STATE(D_1F8001D4)) {
+        switch (STARTUP_STATE(sp_CurThread)) {
         case 0:
             D_1F8001CE = 0;
 #ifdef VERSION_JP
             func_8002073C(0);
 #else
-            func_800223A0(0);
-            func_800223A0(1);
-            func_800222B8(0, 1);
+            Loader_QueueSound(0);
+            Loader_QueueSound(1);
+            Loader_QueueEntry(0, 1);
 #endif
             D_1F8001C4 = 0;
             D_1F8001C5 = 0;
             memset(D_1F8001A0, 0, 36);
-            STARTUP_STATE(D_1F8001D4)++;
+            STARTUP_STATE(sp_CurThread)++;
             break;
         case 1:
             if (D_1F8001CE) {
                 func_8001F158(21);
-                STARTUP_STATE(D_1F8001D4) = 4;
+                STARTUP_STATE(sp_CurThread) = 4;
             }
             break;
         case 2:
             SetDispMask(1);
-            STARTUP_TIMER(D_1F8001D4) = 120;
-            STARTUP_STATE(D_1F8001D4)++;
+            STARTUP_TIMER(sp_CurThread) = 120;
+            STARTUP_STATE(sp_CurThread)++;
             break;
         case 3:
-            task = D_1F8001D4;
-            D_1F800164 = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
+            task = sp_CurThread;
+            sp_NextPrim = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
             if (--STARTUP_TIMER(task) == -1) {
                 STARTUP_STATE(task)++;
             }
-            func_80023AA4(80, 96, 0, D_80010000);
-            func_80023AA4(80, 112, 0, D_80010008);
+            Text_DrawGlyphs8(80, 96, 0, D_80010000);
+            Text_DrawGlyphs8(80, 112, 0, D_80010008);
             break;
         case 4:
-            STARTUP_STATE(D_1F8001D4) = 0;
-            D_1F8001D4->mode = 1;
-            D_1F8001D4->exitRequest = 0;
-            func_800172C4((int)func_80019844);
+            STARTUP_STATE(sp_CurThread) = 0;
+            sp_CurThread->mode = 1;
+            sp_CurThread->exitRequest = 0;
+            Thread_ExitWithResult((int)Startup_RouteTask);
             break;
 #ifndef VERSION_JP
         case 9:
             SetDispMask(0);
             D_1F8001CE = 0;
-            func_800222B8(94, 1);
-            STARTUP_STATE(D_1F8001D4) = 10;
+            Loader_QueueEntry(94, 1);
+            STARTUP_STATE(sp_CurThread) = 10;
             break;
         case 10:
             if (D_1F8001CE) {
                 SetDispMask(0);
 #ifdef VERSION_EU
-                func_80016DDC(0, 0, 0, 0);
+                Gfx_InitHiResRegion(0, 0, 0, 0);
 #else
-                func_80016DDC(0, 0, 0);
+                Gfx_InitHiResRegion(0, 0, 0);
 #endif
                 SetDispMask(1);
-                STARTUP_TIMER(D_1F8001D4) = 240;
-                STARTUP_STATE(D_1F8001D4) = 11;
-                D_1F8001D4->mode = 0;
+                STARTUP_TIMER(sp_CurThread) = 240;
+                STARTUP_STATE(sp_CurThread) = 11;
+                sp_CurThread->mode = 0;
             }
             break;
         case 11:
-            task = D_1F8001D4;
-            D_1F800164 = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
+            task = sp_CurThread;
+            sp_NextPrim = (u8 *)((u32)(D_800B3188 + D_1F8001F4 * 0xC000) & 0xFFFFFF);
             switch (task->mode) {
             case 0:
                 STARTUP_BRIGHTNESS(task) = 1;
@@ -1753,21 +1753,21 @@ void func_800191E0(void) {
             case 3:
                 if (--STARTUP_BRIGHTNESS(task) == 0) {
                     SetDispMask(0);
-                    func_80016C4C(0, 0, 0);
+                    Gfx_InitEnvs(0, 0, 0);
                     D_1F8001D1 = 0;
                     D_1F8001F6 = 0;
-                    STARTUP_STATE(D_1F8001D4) = 0;
-                    D_1F8001D4->mode = 0;
+                    STARTUP_STATE(sp_CurThread) = 0;
+                    sp_CurThread->mode = 0;
                 }
                 break;
             }
-            if (STARTUP_STATE(D_1F8001D4) == 11) {
-                func_8001964C(D_1F8001D4->pad50[10], 1);
+            if (STARTUP_STATE(sp_CurThread) == 11) {
+                Startup_SubmitSprites(sp_CurThread->pad50[10], 1);
             }
             break;
 #endif
         }
-        func_800171D4(1);
+        Thread_Yield(1);
     }
 }
 
@@ -1775,7 +1775,7 @@ void func_800191E0(void) {
 extern OptPosition D_80076E40[];
 
 /* Submit startup sprites and draw-mode packets to ordering-table entry 1. */
-void func_8001964C(u8 color, s32 flag) {
+void Startup_SubmitSprites(u8 color, s32 flag) {
     OptSprite *prim;
     OptTag *mode;
     OptPosition *p = D_80076E40;
@@ -1794,17 +1794,17 @@ void func_8001964C(u8 color, s32 flag) {
         sprite->w = p->w;
         sprite->h = p->h;
         sprite->clut = GetClut(p->clutX, p->clutY);
-        prim = (OptSprite *)D_1F800164;
+        prim = (OptSprite *)sp_NextPrim;
         *prim = *sprite;
-        D_1F800164 += sizeof(*prim);
-        prim->tag.addr = ((OptTag *)D_1F8001E0)[1].addr;
-        ((OptTag *)D_1F8001E0)[1].addr = (u32)prim;
+        sp_NextPrim += sizeof(*prim);
+        prim->tag.addr = ((OptTag *)sp_CurFrameBuffer)[1].addr;
+        ((OptTag *)sp_CurFrameBuffer)[1].addr = (u32)prim;
 
-        mode = (OptTag *)D_1F800164;
+        mode = (OptTag *)sp_NextPrim;
         SetDrawMode(mode, flag, 0, p->page, NULL);
-        mode->addr = ((OptTag *)D_1F8001E0)[1].addr;
-        ((OptTag *)D_1F8001E0)[1].addr = (u32)mode;
-        D_1F800164 += 12;
+        mode->addr = ((OptTag *)sp_CurFrameBuffer)[1].addr;
+        ((OptTag *)sp_CurFrameBuffer)[1].addr = (u32)mode;
+        sp_NextPrim += 12;
         p++;
     }
 }

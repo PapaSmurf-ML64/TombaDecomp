@@ -32,7 +32,7 @@ void func_8002EBC4(u8 *o) {
     Obj *parent;
 
     if (!obj->inView) {
-        func_80023020(obj);
+        Obj_CullOffscreen(obj);
     }
     switch (obj->substate) {
     case 0:
@@ -72,7 +72,7 @@ void func_8002EBC4(u8 *o) {
         obj->x.h.i = parent->x.h.i + func_8002296C(obj->unk88, 8);
         obj->y.h.i = parent->y.h.i + func_8002293C(obj->unk88, 8);
         obj->z.h.i = parent->z.h.i;
-        if (func_80022A50(obj)) {
+        if (Anim_Tick(obj)) {
             obj->state = 2;
             obj->substate = 0;
         }
@@ -87,56 +87,56 @@ extern u8 D_80011F0D[][4];
 void func_8002ED1C(u8 *o) {
     Obj *obj = (Obj *)o;
 
-    obj->inView = D_800A5398.inView;
+    obj->inView = g_Player.inView;
     obj->rot = 0;
-    if (D_800A5398.substate == 2 && D_800A5398.velY2 >= -199 && D_800A5398.unk9C) {
+    if (g_Player.substate == 2 && g_Player.velY2 >= -199 && g_Player.unk9C) {
         obj->anim = ((void **)D_80014C8C)[0];
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
 #ifdef VERSION_JP
-        if (D_800A5398.velY2 > 0 && *(u16 *)D_800A5398.anim == 0x55) {
+        if (g_Player.velY2 > 0 && *(u16 *)g_Player.anim == 0x55) {
 #else
-        if (D_800A5398.velY2 > 0 && *(u16 *)D_800A5398.anim == 0x47) {
+        if (g_Player.velY2 > 0 && *(u16 *)g_Player.anim == 0x47) {
 #endif
-            obj->rot = D_800A5398.rot;
+            obj->rot = g_Player.rot;
         }
-    } else if (D_800A5398.substate == 4 && D_800A5398.velY2 >= -199) {
+    } else if (g_Player.substate == 4 && g_Player.velY2 >= -199) {
         obj->anim = ((void **)D_80014C8C)[0];
-        func_800229FC(obj);
-        if (D_800A5398.velY2 > 0) {
-            obj->rot = D_800A5398.rot;
+        Anim_ReloadCountdown(obj);
+        if (g_Player.velY2 > 0) {
+            obj->rot = g_Player.rot;
         }
     } else {
         s32 angle;
         obj->anim = ((void **)D_80014C8C)[1];
-        func_800229FC(obj);
-        angle = D_800A5398.rot;
-        obj->rot = (D_800A5398.dirFlags & 1 ? angle - 32 : angle + 32) & 0xFF;
+        Anim_ReloadCountdown(obj);
+        angle = g_Player.rot;
+        obj->rot = (g_Player.dirFlags & 1 ? angle - 32 : angle + 32) & 0xFF;
     }
-    obj->xRef->h.i = D_800A5398.xRef->h.i;
-    obj->y.h.i = D_800A5398.y.h.i + 4;
-    obj->xRef2->h.i = D_800A5398.xRef2->h.i;
-    obj->depth = D_800A5398.depth + 1;
-    obj->depth = D_800A5398.depth + D_80011F0D[D_80012014[*(u16 *)D_800A5398.anim]][0];
-    if (!D_800A5398.padC8[1]) {
+    obj->xRef->h.i = g_Player.xRef->h.i;
+    obj->y.h.i = g_Player.y.h.i + 4;
+    obj->xRef2->h.i = g_Player.xRef2->h.i;
+    obj->depth = g_Player.depth + 1;
+    obj->depth = g_Player.depth + D_80011F0D[D_80012014[*(u16 *)g_Player.anim]][0];
+    if (!g_Player.padC8[1]) {
         obj->state = 3;
     }
 }
 
-/* Object state machine on +4 for a two-variant object (+3 = 0/1): 0 init anim (D_80014C94 / D_80014C8C), 1 run func_80022E44 then func_8002EBC4 / func_8002ED1C, 2 advance, 3 free. */
+/* Object state machine on +4 for a two-variant object (+3 = 0/1): 0 init anim (D_80014C94 / D_80014C8C), 1 run Obj_DispatchIfVisible then func_8002EBC4 / func_8002ED1C, 2 advance, 3 free. */
 void func_8002EF20(u8 *o) {
     switch (o[4]) {
     case 0:
         switch (o[3]) {
         case 0:
             *(u8 **)(o + 0x24) = D_80014C94;
-            func_800229FC((Obj *)o);
+            Anim_ReloadCountdown((Obj *)o);
             o[4] = 1;
             o[5] = 0;
             o[6] = 0;
             break;
         case 1:
             *(u8 **)(o + 0x24) = D_80014C8C;
-            func_800229FC((Obj *)o);
+            Anim_ReloadCountdown((Obj *)o);
             o[4] = 1;
             o[5] = 1;
             o[6] = 0;
@@ -144,7 +144,7 @@ void func_8002EF20(u8 *o) {
         }
         break;
     case 1:
-        func_80022E44(o);
+        Obj_DispatchIfVisible(o);
         switch (o[3]) {
         case 0:
             func_8002EBC4(o);
@@ -158,14 +158,14 @@ void func_8002EF20(u8 *o) {
         o[4]++;
         break;
     case 3:
-        func_80018780(o);
+        Actor_FreeType3(o);
         break;
     }
 }
 
 /* Spawns a type-0x12 sprite child of `src` at integer (x, y, z), taking its frame/clut from D_8009B6A0. */
 void func_8002F05C(Obj *src, s32 x, s32 y, s32 z) {
-    Obj *o = (Obj *)func_800183E4();
+    Obj *o = (Obj *)Actor_AllocType3();
     if (o != NULL) {
         s16 t;
         u16 u;
@@ -199,20 +199,20 @@ void func_8002F05C(Obj *src, s32 x, s32 y, s32 z) {
 void func_8002F138(void) {
     Obj *o;
     if (D_8009C260 != 0) {
-        o = (Obj *)func_800183E4();
+        o = (Obj *)Actor_AllocType3();
         if (o != NULL) {
             o->active = 1;
             o->type = 0x12;
-            o->dirFlags = D_800A5398.dirFlags & 1;
-            o->x = D_800A5398.x;
-            o->y = D_800A5398.y;
-            o->z = D_800A5398.z;
+            o->dirFlags = g_Player.dirFlags & 1;
+            o->x = g_Player.x;
+            o->y = g_Player.y;
+            o->z = g_Player.z;
             o->unk1E = 0;
             o->unk8 = GetClut(0x80, 0x1F3);
             o->unkD = 1;
             o->unkA = 8;
             o->subtype = 1;
-            o->depth = ((u8 *)&D_800A5398)[0xF] + 1;
+            o->depth = ((u8 *)&g_Player)[0xF] + 1;
             {
                 s32 t = D_1F8002CC;
                 o->dispatchList |= 0x80;
@@ -231,13 +231,13 @@ void func_8002F220(Obj *obj) {
     case 0:
         if (obj->substate == 0) {
             obj->anim = D_80014CB4;
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
             /* Store X before reading the player state. */
-            *(volatile s16 *)&obj->x.h.i = D_800A5398.x.h.i;
-            if (*(u16 *)&D_800A5398.state == 0x405) {
+            *(volatile s16 *)&obj->x.h.i = g_Player.x.h.i;
+            if (*(u16 *)&g_Player.state == 0x405) {
                 obj->y.h.i = -36;
             } else {
-                if (D_800A5398.y.h.i < -241 && D_800A5398.xRef->h.i >= 243) {
+                if (g_Player.y.h.i < -241 && g_Player.xRef->h.i >= 243) {
                     obj->y.h.i = -240;
                 } else {
 #ifdef VERSION_JP
@@ -247,20 +247,20 @@ void func_8002F220(Obj *obj) {
 #endif
                 }
             }
-            obj->z.h.i = D_800A5398.z.h.i;
+            obj->z.h.i = g_Player.z.h.i;
             obj->state = 1;
             obj->substate = 0;
         }
         break;
     case 1:
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         switch (obj->substate) {
         case 0:
             obj->substate++;
             /* fall through */
         case 1:
-            obj->xRef->h.i = D_800A5398.xRef->h.i;
-            if (D_800A5398.y.h.i < -241 && D_800A5398.xRef->h.i >= 243) {
+            obj->xRef->h.i = g_Player.xRef->h.i;
+            if (g_Player.y.h.i < -241 && g_Player.xRef->h.i >= 243) {
                 obj->y.h.i = -240;
             } else {
 #ifdef VERSION_JP
@@ -269,8 +269,8 @@ void func_8002F220(Obj *obj) {
                 obj->y.h.i = -40;
 #endif
             }
-            obj->xRef2->h.i = D_800A5398.xRef2->h.i;
-            obj->dirFlags = D_800A5398.dirFlags & 1;
+            obj->xRef2->h.i = g_Player.xRef2->h.i;
+            obj->dirFlags = g_Player.dirFlags & 1;
             break;
         }
         break;
@@ -278,13 +278,13 @@ void func_8002F220(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        func_80018780(obj);
+        Actor_FreeType3(obj);
         break;
     }
 }
 
 #define HI16(p) (((s16 *)&(p))[1])
-/* Object state machine on +4: 0 = place in front of the player (8 px toward its facing, 16 below) with anim D_80012354[type], 1 = animate (func_80022E44/func_80022A50) while +1 is set, 2 advance, 3 free. */
+/* Object state machine on +4: 0 = place in front of the player (8 px toward its facing, 16 below) with anim D_80012354[type], 1 = animate (Obj_DispatchIfVisible/Anim_Tick) while +1 is set, 2 advance, 3 free. */
 void func_8002F404(Obj *o) {
     switch (o->state) {
     case 0:
@@ -292,28 +292,28 @@ void func_8002F404(Obj *o) {
             s32 b;
             s16 z;
             o->anim = (void *)D_80012354[o->subtype];
-            func_800229FC(o);
-            b = HI16(D_800A5398.x);
-            if (D_800A5398.dirFlags & 1) {
+            Anim_ReloadCountdown(o);
+            b = HI16(g_Player.x);
+            if (g_Player.dirFlags & 1) {
                 HI16(o->x) = b + 8;
             } else {
                 HI16(o->x) = b - 8;
             }
-            HI16(o->y) = HI16(D_800A5398.y) + 0x10;
-            z = HI16(D_800A5398.z);
+            HI16(o->y) = HI16(g_Player.y) + 0x10;
+            z = HI16(g_Player.z);
             o->state = 1;
             o->substate = 0;
             HI16(o->z) = z;
         }
         break;
     case 1:
-        func_80022E44((u8 *)o);
+        Obj_DispatchIfVisible((u8 *)o);
         if (o->inView != 0) {
             switch (o->substate) {
             case 0:
                 o->substate++;
             case 1:
-                if (func_80022A50((u8 *)o)) {
+                if (Anim_Tick((u8 *)o)) {
                     o->state = 2;
                 }
                 break;
@@ -324,7 +324,7 @@ void func_8002F404(Obj *o) {
         o->state++;
         break;
     case 3:
-        func_80018780((u8 *)o);
+        Actor_FreeType3((u8 *)o);
         break;
     }
 }
@@ -336,17 +336,17 @@ void func_8002F56C(Obj *obj) {
         if (!obj->substate) {
             s32 type = obj->subtype;
             obj->anim = (void *)D_80012354[obj->variant + type];
-            func_800229FC(obj);
-            obj->x.h.i = D_800A5398.x.h.i;
-            obj->y.h.i = D_800A5398.y.h.i - 8;
-            obj->z.h.i = D_800A5398.z.h.i;
-            obj->depth = D_800A5398.depth - 1;
+            Anim_ReloadCountdown(obj);
+            obj->x.h.i = g_Player.x.h.i;
+            obj->y.h.i = g_Player.y.h.i - 8;
+            obj->z.h.i = g_Player.z.h.i;
+            obj->depth = g_Player.depth - 1;
             obj->state = 1;
             obj->substate = 0;
         }
         break;
     case 1:
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         if (obj->inView) {
             switch (obj->substate) {
             case 0:
@@ -401,7 +401,7 @@ void func_8002F56C(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        func_80018780(obj);
+        Actor_FreeType3(obj);
         break;
     }
 }
@@ -413,7 +413,7 @@ void func_8002F7C8(u8 *obj) {
 
 /* Spawns a type-0x13 child sprite of `src` at its position; mode a1 == 0 uses clut (0x80,0x1F0) and texture D_1F8002CC, otherwise frame 0x14 with texture D_1F8002D8 one layer in front of the player. */
 void func_8002F804(Obj *src, s16 mode, s32 param) {
-    Obj *o = (Obj *)func_800183E4();
+    Obj *o = (Obj *)Actor_AllocType3();
     if (o != NULL) {
         o->active = 1;
         o->type = 0x13;
@@ -444,7 +444,7 @@ void func_8002F804(Obj *src, s16 mode, s32 param) {
             o->subtype = mode;
             o->variant = param;
             o->model = m;
-            t = D_800A5398.depth;
+            t = g_Player.depth;
             o->dispatchList |= 0x80;
             o->unk1D = 0x4D;
             o->parent = src;
@@ -455,23 +455,23 @@ void func_8002F804(Obj *src, s16 mode, s32 param) {
 
 #ifndef VERSION_JP
 /* Clears D_8009C377 and runs the player's per-type routine (overlay code) selected by player type +2. */
-void func_8002F948(void) {
-    u8 *t = &D_800A5398.type;
+void Player_RunTypeRoutine(void) {
+    u8 *t = &g_Player.type;
     D_8009C377 = 0;
     switch (*t) {
     case 0:
-        if (D_8009BCC8 == 9) {
-            func_800EDDDC(&D_800A5398, 0, 0);
+        if (g_Stage == 9) {
+            func_800EDDDC(&g_Player, 0, 0);
         }
         break;
     case 1:
-        func_800E7DF8(&D_800A5398, 0, *(s16 *)&D_800A5398.dirFlags);
+        func_800E7DF8(&g_Player, 0, *(s16 *)&g_Player.dirFlags);
         break;
     case 2:
-        func_800E8A30(&D_800A5398, 0, *(s16 *)&D_800A5398.dirFlags);
+        func_800E8A30(&g_Player, 0, *(s16 *)&g_Player.dirFlags);
         break;
     case 3:
-        func_800E8758(&D_800A5398, 0, *(s16 *)&D_800A5398.dirFlags);
+        func_800E8758(&g_Player, 0, *(s16 *)&g_Player.dirFlags);
         break;
     }
 }
@@ -499,25 +499,25 @@ extern s16 D_jp_80075ACC[];
         D_8009C377 = 0; \
         switch (ptype) { \
         case 0: \
-            if (D_8009BCC8 == 9) { \
-                func_800EDDDC(&D_800A5398, 0, 0); \
+            if (g_Stage == 9) { \
+                func_800EDDDC(&g_Player, 0, 0); \
             } \
             break; \
         case 1: \
-            func_800E7DF8(&D_800A5398, 0, (s16)D_800A53C6); \
+            func_800E7DF8(&g_Player, 0, (s16)D_800A53C6); \
             break; \
         case 2: \
-            func_800E8A30(&D_800A5398, 0, (s16)D_800A53C6); \
+            func_800E8A30(&g_Player, 0, (s16)D_800A53C6); \
             break; \
         case 3: \
-            func_800E8758(&D_800A5398, 0, (s16)D_800A53C6); \
+            func_800E8758(&g_Player, 0, (s16)D_800A53C6); \
             break; \
         } \
     }
 #endif
 
 /* Process the timed text command stream, pause inputs, world-anchor GTE projection, and expiry. */
-void func_8002FA24(Obj *obj) {
+void Text_ProcessCommands(Obj *obj) {
     TextCmdObj *t = (TextCmdObj *)obj;
     /* Scratchpad buffers accessed as literal pointers in the original. */
     GteMatrix *m00 = (GteMatrix *)0x1F800000;
@@ -537,7 +537,7 @@ void func_8002FA24(Obj *obj) {
             t->obj.unk22 = 0;
         }
         if ((s16)t->text.unkC6 != -1) {
-            if (D_8009BCC8 == 6) {
+            if (g_Stage == 6) {
                 D_800B0778 = 4;
             } else {
                 D_800B0778 = 120;
@@ -546,9 +546,9 @@ void func_8002FA24(Obj *obj) {
         switch (t->obj.substate) {
         case 0:
 #ifdef VERSION_JP
-            if (D_8009C9D8[0] & D_1F8003C8) {
+            if (g_PadHeld[0] & D_1F8003C8) {
 #else
-            if (D_1F8001FC & D_1F8003C6) {
+            if (sp_PadPressed & D_1F8003C6) {
 #endif
                 t->obj.timer = 1;
             }
@@ -564,14 +564,14 @@ void func_8002FA24(Obj *obj) {
                 case -1:
                     t->text.delay = 0;
                     t->obj.timer = 2;
-                    func_80030E30(t->text.list);
+                    ImageSlot_ReleaseList(t->text.list);
                     TEXT_RESET_PLAYER();
                     t->obj.state = 2;
                     break;
                 case -2:
                     t->text.delay = 1;
                     t->obj.timer = 2;
-                    func_80030E30(t->text.list);
+                    ImageSlot_ReleaseList(t->text.list);
                     TEXT_RESET_PLAYER();
                     t->obj.state = 3;
                     break;
@@ -611,8 +611,8 @@ void func_8002FA24(Obj *obj) {
                     t->obj.substate = 1;
                     break;
                 case -5:
-                    func_80030E30(t->text.list);
-                    D_800A39B0[t->text.list].count = 0;
+                    ImageSlot_ReleaseList(t->text.list);
+                    g_TextListHeaders[t->text.list].count = 0;
                     t->text.cursorX = 8;
 #ifdef VERSION_JP
                     t->text.cursorY = 8;
@@ -668,42 +668,42 @@ void func_8002FA24(Obj *obj) {
                     t->obj.timer = 1;
                     break;
                 default: {
-                    s16 n = D_800A39B0[t->text.list].count++;
-                    s32 slot = func_80030A54(t->text.list, cmd & 0xFFF, 0);
+                    s16 n = g_TextListHeaders[t->text.list].count++;
+                    s32 slot = ImageSlot_Acquire(t->text.list, cmd & 0xFFF, 0);
 
                     if ((cmd & 0x7000) == 0x4000) {
-                        D_800A4140[t->text.list][n].id = slot | 0xC000;
-                        D_800A4140[t->text.list][n].x = t->text.width - 16;
-                        D_800A4140[t->text.list][n].y = t->text.height - 16;
-                        D_800A4140[t->text.list][n].clut = GetClut(0x150, t->text.index + 0x1F0);
+                        g_TextDisplayLists[t->text.list][n].id = slot | 0xC000;
+                        g_TextDisplayLists[t->text.list][n].x = t->text.width - 16;
+                        g_TextDisplayLists[t->text.list][n].y = t->text.height - 16;
+                        g_TextDisplayLists[t->text.list][n].clut = GetClut(0x150, t->text.index + 0x1F0);
                     } else {
-                        D_800A4140[t->text.list][n].id = slot | 0x8000;
-                        D_800A4140[t->text.list][n].x = t->text.cursorX;
-                        D_800A4140[t->text.list][n].y = t->text.cursorY;
-                        D_800A4140[t->text.list][n].clut = GetClut(0x150, t->text.index + 0x1F0);
+                        g_TextDisplayLists[t->text.list][n].id = slot | 0x8000;
+                        g_TextDisplayLists[t->text.list][n].x = t->text.cursorX;
+                        g_TextDisplayLists[t->text.list][n].y = t->text.cursorY;
+                        g_TextDisplayLists[t->text.list][n].clut = GetClut(0x150, t->text.index + 0x1F0);
                     }
                     switch (cmd & 0x7000) {
                     case 0x5000:
-                        t->text.cursorX += D_800A5140[(s16)slot].advance;
+                        t->text.cursorX += g_ImageSlots[(s16)slot].advance;
                         t->obj.timer = 1;
                         break;
                     case 0x6000:
                         break;
                     default:
-                        t->text.cursorX += D_800A5140[(s16)slot].advance;
+                        t->text.cursorX += g_ImageSlots[(s16)slot].advance;
                         break;
                     }
 #ifndef VERSION_JP
-                    if (D_1F8001FC & D_1F8003C6) {
+                    if (sp_PadPressed & D_1F8003C6) {
                         t->obj.timer = 1;
                     }
 #endif
                     if ((s16)t->text.unkC6 != -1) {
                         if (--t->text.unkCC == 0) {
 #ifdef VERSION_JP
-                            func_8001FFE8(D_jp_80075ACC[t->text.unkC6]);
+                            Sound_PlayGetChannel(D_jp_80075ACC[t->text.unkC6]);
 #else
-                            func_80020058(11, t->text.unkC6);
+                            Sound_Play(11, t->text.unkC6);
 #endif
                             t->text.unkCC = 3;
                         }
@@ -719,12 +719,12 @@ void func_8002FA24(Obj *obj) {
 #ifdef VERSION_JP
                 case 6:
                 case 12:
-                    if (D_1F8001FC & D_1F8003C8) {
+                    if (sp_PadPressed & D_1F8003C8) {
                         t->obj.substate = 0;
                     }
                     break;
                 case 1:
-                    if (--t->obj.timer == 0 || (D_1F8001FC & D_1F8003C8)) {
+                    if (--t->obj.timer == 0 || (sp_PadPressed & D_1F8003C8)) {
                         t->obj.timer = 1;
                         t->obj.substate = 0;
                     }
@@ -732,12 +732,12 @@ void func_8002FA24(Obj *obj) {
 #else
                 case 3:
                 case 6:
-                    if (D_1F8001FC & D_1F8003C6) {
+                    if (sp_PadPressed & D_1F8003C6) {
                         t->obj.substate = 0;
                     }
                     break;
                 case 2:
-                    if (--t->obj.timer == 0 || (D_1F8001FC & D_1F8003C6)) {
+                    if (--t->obj.timer == 0 || (sp_PadPressed & D_1F8003C6)) {
                         t->obj.timer = 1;
                         t->obj.substate = 0;
                     }
@@ -746,26 +746,26 @@ void func_8002FA24(Obj *obj) {
                 }
             } else {
 #ifdef VERSION_JP
-                if (D_1F8001BA == 0 && (D_1F8001FC & 0x10)) {
+                if (D_1F8001BA == 0 && (sp_PadPressed & 0x10)) {
 #else
-                if (D_1F8001BA == 0 && (D_1F8001FC & 0x4000)) {
+                if (D_1F8001BA == 0 && (sp_PadPressed & 0x4000)) {
 #endif
-                    func_80020058(10, 10);
+                    Sound_Play(10, 10);
                     func_8001D610(4);
                     t->text.delay = 0;
                     t->obj.timer = 2;
-                    func_80030E30(t->text.list);
+                    ImageSlot_ReleaseList(t->text.list);
                     t->obj.state = 2;
                     t->obj.substate = 0;
                 }
 #ifdef VERSION_JP
-                if (D_1F8001FC & 0x40) {
-                    func_80020058(27, 28);
+                if (sp_PadPressed & 0x40) {
+                    Sound_Play(27, 28);
                     t->obj.substate = 0;
                 }
 #else
-                if (D_1F8001FC & 0x2000) {
-                    func_80020058(27, 28);
+                if (sp_PadPressed & 0x2000) {
+                    Sound_Play(27, 28);
                     t->obj.timer = 1;
                     t->obj.substate = 0;
                 }
@@ -778,11 +778,11 @@ void func_8002FA24(Obj *obj) {
             v40->x = t->obj.unk30;
             v40->y = t->obj.unk34;
             v40->z = t->obj.unk38;
-            MulMatrix0(&D_1F8000C0.mat, m20, m00);
+            MulMatrix0(&sp_ViewCam.mat, m20, m00);
             ApplyRotMatrix(v40, m00->t);
-            m00->t[0] += D_1F8000C0.mat.t[0];
-            m00->t[1] += D_1F8000C0.mat.t[1];
-            m00->t[2] += D_1F8000C0.mat.t[2];
+            m00->t[0] += sp_ViewCam.mat.t[0];
+            m00->t[1] += sp_ViewCam.mat.t[1];
+            m00->t[2] += sp_ViewCam.mat.t[2];
             SetRotMatrix(m00);
             SetTransMatrix(m00);
             v48->x = 0;
@@ -850,15 +850,15 @@ void func_8002FA24(Obj *obj) {
                 t->text.y += margin;
             }
         }
-        D_800A39B0[t->text.list].x = t->text.x;
-        D_800A39B0[t->text.list].y = t->text.y;
-        if (D_800A39B0[t->text.list].count != -1) {
+        g_TextListHeaders[t->text.list].x = t->text.x;
+        g_TextListHeaders[t->text.list].y = t->text.y;
+        if (g_TextListHeaders[t->text.list].count != -1) {
             t->obj.inView = 1;
-            func_80018C40(&t->obj);
+            ObjList3_Push(&t->obj);
         }
         if ((s16)t->text.unkD2 != -1) {
             if (--t->text.unkD2 == 0) {
-                func_80030E30(t->text.list);
+                ImageSlot_ReleaseList(t->text.list);
                 TEXT_RESET_PLAYER();
                 t->obj.state = 3;
             }
@@ -867,19 +867,19 @@ void func_8002FA24(Obj *obj) {
     case 2:
         break;
     case 3:
-        func_80018780(&t->obj);
+        Actor_FreeType3(&t->obj);
         break;
     }
 }
 #undef TEXT_RESET_PLAYER
 
-/* Build the position list and return the text object allocated by func_80030800. */
+/* Build the position list and return the text object allocated by Text_Create. */
 void *func_80030734(s32 a0, s32 a1, s16 a2, s16 a3) {
     s16 buf[6];
     buf[1] = a2;
     buf[3] = a3;
     buf[5] = 0;
-    return func_80030800(a0, a1, buf, 0, -1);
+    return Text_Create(a0, a1, buf, 0, -1);
 }
 
 /* Like func_80030734 but with a caller-supplied last argument. */
@@ -888,17 +888,17 @@ void func_8003076C(s32 a0, s32 a1, s16 a2, s16 a3, s16 a4) {
     buf[1] = a2;
     buf[3] = a3;
     buf[5] = 0;
-    func_80030800(a0, a1, buf, 0, a4);
+    Text_Create(a0, a1, buf, 0, a4);
 }
 
-/* Wrapper: return func_80030800(a0, a1, a2, 1, -1). */
+/* Wrapper: return Text_Create(a0, a1, a2, 1, -1). */
 void *func_800307AC(s32 a0, s32 a1, void *a2) {
-    return func_80030800(a0, a1, a2, 1, -1);
+    return Text_Create(a0, a1, a2, 1, -1);
 }
 
-/* Wrapper: return func_80030800(a0, a1, a2, 1, a3). */
+/* Wrapper: return Text_Create(a0, a1, a2, 1, a3). */
 void *func_800307D4(s32 a0, s32 a1, void *a2, s16 a3) {
-    return func_80030800(a0, a1, a2, 1, a3);
+    return Text_Create(a0, a1, a2, 1, a3);
 }
 
 typedef union {
@@ -914,7 +914,7 @@ typedef union {
 } TextObject;
 
 /* Reserve a list, initialize its text object and locate the first command. */
-void *func_80030800(s32 group, s32 message, void *pos, s32 mode, s32 arg) {
+void *Text_Create(s32 group, s32 message, void *pos, s32 mode, s32 arg) {
     s16 *coords = pos;
     s32 flag = mode;
     u16 param = arg;
@@ -924,8 +924,8 @@ void *func_80030800(s32 group, s32 message, void *pos, s32 mode, s32 arg) {
     u8 *base;
 
     for (i = 0; (available = i < 4); i++) {
-        if (D_800A39B0[i].count == -1) {
-            t = func_800183E4();
+        if (g_TextListHeaders[i].count == -1) {
+            t = Actor_AllocType3();
             if (t) {
                 t->obj.active = 1;
                 t->obj.type = 0x1A;
@@ -987,7 +987,7 @@ void *func_80030800(s32 group, s32 message, void *pos, s32 mode, s32 arg) {
                 t->text.unkD2 = param;
                 t->obj.timer = 1;
                 t->obj.unk22 = 0;
-                D_800A39B0[i].count = 0;
+                g_TextListHeaders[i].count = 0;
                 base = (u8 *)*(volatile s32 *)D_1F800398;
                 t->text.index = *(u16 *)(base + group * 2 + 16) + message;
                 offset = t->text.index * 2;
@@ -1008,9 +1008,9 @@ void SetDrawLoad(void *packet, TileRect *rect);
 
 /* The three uploads share the source cursor and rectangle. */
 #define UPLOAD_TEXT_ROWS(rows, offsetY) { \
-    packet = (TextTag *)D_1F800164; \
-    rect.x = D_800A5140[slot].x; \
-    rect.y = D_800A5140[slot].y + (offsetY); \
+    packet = (TextTag *)sp_NextPrim; \
+    rect.x = g_ImageSlots[slot].x; \
+    rect.y = g_ImageSlots[slot].y + (offsetY); \
     rect.w = width; \
     rect.h = (rows); \
     SetDrawLoad(packet, &rect); \
@@ -1018,13 +1018,13 @@ void SetDrawLoad(void *packet, TileRect *rect);
     for (i = 0; i < width * (rows); i++) { \
         *dest++ = *src++; \
     } \
-    packet->addr = ((TextTag *)D_1F8001E0)[1].addr; \
-    ((TextTag *)D_1F8001E0)[1].addr = (u32)packet; \
-    D_1F800164 += 0x44; \
+    packet->addr = ((TextTag *)sp_CurFrameBuffer)[1].addr; \
+    ((TextTag *)sp_CurFrameBuffer)[1].addr = (u32)packet; \
+    sp_NextPrim += 0x44; \
 }
 
 /* Share a cached image or upload it to the last available slot. */
-s32 func_80030A54(u16 list, s32 item, s32 bank) {
+s32 ImageSlot_Acquire(u16 list, s32 item, s32 bank) {
     s16 slot = -1;
     s16 key = (bank << 12) | (item & 0xFFF);
     s32 i;
@@ -1034,18 +1034,18 @@ s32 func_80030A54(u16 list, s32 item, s32 bank) {
     TileRect rect;
 
     for (i = 0; i < 60; i++) {
-        if (D_800A5140[i].id == key) {
-            D_800A5140[i].mask |= 1 << list;
+        if (g_ImageSlots[i].id == key) {
+            g_ImageSlots[i].mask |= 1 << list;
             return (s16)i;
         }
-        if (D_800A5140[i].id == -1) {
+        if (g_ImageSlots[i].id == -1) {
             slot = i;
         }
     }
     if (slot == -1) {
         return -1;
     }
-    D_800A5140[slot].mask |= 1 << list;
+    g_ImageSlots[slot].mask |= 1 << list;
     src = (u16 *)D_1F800398[bank];
     dest = (u16 *)((item * 2) + (u32)src);
     src = (u16 *)((u8 *)src + dest[0x48]);
@@ -1053,11 +1053,11 @@ s32 func_80030A54(u16 list, s32 item, s32 bank) {
     height = *src++;
     advance = *src++;
     attr = *src++;
-    D_800A5140[slot].id = key;
-    D_800A5140[slot].unk8 = 0;
-    D_800A5140[slot].advance = advance;
-    D_800A5140[slot].height = height;
-    D_800A5140[slot].unk9 = attr;
+    g_ImageSlots[slot].id = key;
+    g_ImageSlots[slot].unk8 = 0;
+    g_ImageSlots[slot].advance = advance;
+    g_ImageSlots[slot].height = height;
+    g_ImageSlots[slot].unk9 = attr;
 
     if (width * height < 27) {
         UPLOAD_TEXT_ROWS(height, 0);
@@ -1071,18 +1071,18 @@ s32 func_80030A54(u16 list, s32 item, s32 bank) {
 #undef UPLOAD_TEXT_ROWS
 
 /* Releases list a0: clears bit a0 in the owner mask of every slot it references (freeing slots whose mask drops to 0) and marks the list empty (-1). */
-void func_80030E30(s32 n) {
+void ImageSlot_ReleaseList(s32 n) {
     s32 i;
     s32 unused[2];
-    if (D_800A39B0[n].count != -1) {
-        for (i = 0; i < D_800A39B0[n].count; i++) {
-            s32 k = D_800A4140[n][i].id;
-            D_800A5140[k].mask &= ~(1 << n);
-            if (D_800A5140[k].mask == 0) {
-                D_800A5140[k].id = -1;
+    if (g_TextListHeaders[n].count != -1) {
+        for (i = 0; i < g_TextListHeaders[n].count; i++) {
+            s32 k = g_TextDisplayLists[n][i].id;
+            g_ImageSlots[k].mask &= ~(1 << n);
+            if (g_ImageSlots[k].mask == 0) {
+                g_ImageSlots[k].id = -1;
             }
         }
-        D_800A39B0[n].count = -1;
+        g_TextListHeaders[n].count = -1;
     }
 }
 

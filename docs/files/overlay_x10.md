@@ -194,14 +194,14 @@ flag. Area 1 takes precedence over the flag.
 
 | Condition | Value written |
 |---|---|
-| `D_8009BCCA == 1` | −234 |
+| `g_Area == 1` | −234 |
 | Other area, bit `0x40` of `D_8009C62B` clear | −952 |
 | Other area, bit `0x40` of `D_8009C62B` set | −80 |
 
 All paths reset `D_8009BCAC` to 0 and `D_8009BCAE` to −64.
 
 `func_8012DC38` checks the player substate. In `0x3E` it clamps
-`D_800A53AE` up to `obj->y.w` if it is lower. In substates 2 and 13
+`g_PlayerY` up to `obj->y.w` if it is lower. In substates 2 and 13
 it clamps the player's integer Y down to `obj->y.w` if it is higher.
 When either clamp applies, it sets the player substate to `0x3D`,
 clears the secondary substate, and records the clamped height.

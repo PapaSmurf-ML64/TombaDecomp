@@ -48,7 +48,7 @@ void func_800E9484(void *);
 void func_800EAA5C(void *);
 void func_800EA094(void *);
 extern s16 D_800B0778;
-void func_8004E468(u8 *);
+void Hud_Draw(u8 *);
 extern s16 D_1F800256, D_1F800248;
 extern void **D_1F800228, **D_1F80026C, **D_1F800224, **D_1F800230, **D_1F800274;
 extern s16 D_1F80024C, D_1F800258, D_1F800242;
@@ -110,38 +110,38 @@ void func_8004EFA8(s32);
 extern s32 D_1F8002B4;
 
 /* Adjust the render mode and scale for eligible stages and camera axes. */
-s32 func_80045D0C(Obj *obj) {
+s32 Render_SelectMode(Obj *obj) {
     s16 delta;
 
-    switch (D_8009BCC8) {
+    switch (g_Stage) {
     case 0:
-        if (D_8009BCCA == 3) {
+        if (g_Area == 3) {
             return obj->unkA;
         }
         break;
     case 2:
-        if (D_8009BCCA != 0 && D_8009BCCA != 3) {
+        if (g_Area != 0 && g_Area != 3) {
             return obj->unkA;
         }
         break;
     case 6:
-        if (D_8009BCCA == 1 || D_8009BCCA == 2) {
+        if (g_Area == 1 || g_Area == 2) {
             return obj->unkA;
         }
         break;
     case 5:
     case 8:
-        if (D_8009BCCA == 1 || D_8009BCCA == 3) {
+        if (g_Area == 1 || g_Area == 3) {
             return obj->unkA;
         }
         break;
     case 9:
-        if (D_8009BCCA != 0 && D_8009BCCA != 6) {
+        if (g_Area != 0 && g_Area != 6) {
             return obj->unkA;
         }
         break;
     case 10:
-        if (D_8009BCCA == 8) {
+        if (g_Area == 8) {
             return obj->unkA;
         }
         break;
@@ -151,12 +151,12 @@ s32 func_80045D0C(Obj *obj) {
         return obj->unkA;
     case 13:
     case 19:
-        if (D_8009BCCA == 1) {
+        if (g_Area == 1) {
             return obj->unkA;
         }
         break;
     case 18:
-        if (D_8009BCCA == 2) {
+        if (g_Area == 2) {
             return obj->unkA;
         }
         break;
@@ -174,7 +174,7 @@ s32 func_80045D0C(Obj *obj) {
 #ifdef VERSION_JP
             D_1F8002B4 = 0x1000 + delta * 7;
 #else
-            if (D_8009BCC8 == 4) {
+            if (g_Stage == 4) {
                 D_1F8002B4 = 0x1000 + delta * 5;
             } else {
                 D_1F8002B4 = 0x1000 + delta * 7;
@@ -213,7 +213,7 @@ void func_8011B350(Obj *);
 void func_8004A6A0(Obj *);
 
 /* Filter hidden objects and select the renderer for their draw mode. */
-void func_80045EFC(void *p) {
+void Render_DispatchObjects(void *p) {
     Obj *obj = p;
 
     if (!obj->inView) {
@@ -222,15 +222,15 @@ void func_80045EFC(void *p) {
     if ((obj->unkA & 0x10) && !PTR(obj, 0xA0)) {
         return;
     }
-    if (*(s32 *)&D_8009BCC8 == 9 && D_8009BCA0.unk2C != 32 &&
+    if (*(s32 *)&g_Stage == 9 && g_GameState.unk2C != 32 &&
         D_8009BCA2 == 1 && obj->z.h.i < 2925 && (obj->dispatchList & 0x7F) != 8) {
         return;
     }
-    if (D_8009BCC8 == 10 && (!D_8009BCCA || D_8009BCCA == 4) &&
-        D_8009BCA0.unk2C && (u16)(obj->z.h.i + 9) < 19 && (obj->dispatchList & 0x7F) != 8) {
+    if (g_Stage == 10 && (!g_Area || g_Area == 4) &&
+        g_GameState.unk2C && (u16)(obj->z.h.i + 9) < 19 && (obj->dispatchList & 0x7F) != 8) {
         return;
     }
-    if (*(s32 *)&D_8009BCC8 == 6) {
+    if (*(s32 *)&g_Stage == 6) {
         switch (obj->unkA) {
         case 0:
             func_8011C234(obj);
@@ -267,7 +267,7 @@ void func_80045EFC(void *p) {
             break;
         }
     } else {
-        switch (func_80045D0C(obj)) {
+        switch (Render_SelectMode(obj)) {
         case 0:
             func_800487A4(obj);
             break;
@@ -348,14 +348,14 @@ void func_8004D0C0(void);
 void func_8004CFE0(void);
 void func_8004DB3C(void);
 void func_8004DC34(void);
-void func_8004DD14(void);
+void DrawQueue_SaveOrReplay(void);
 void func_8004F5A4(void);
 void func_8011AF78(void);
 void func_8004E3EC(void);
 
 /* Run the frame's drawing passes and select the fade and stage effects. */
-void func_80046264(void) {
-    SetLightMatrix(&D_1F800118);
+void Render_Frame(void) {
+    SetLightMatrix(&sp_GoverLight);
     func_8004637C();
     func_80046CDC();
     func_8004AD8C();
@@ -364,7 +364,7 @@ void func_80046264(void) {
     func_8004CFE0();
     func_8004DB3C();
     func_8004DC34();
-    func_8004DD14();
+    DrawQueue_SaveOrReplay();
 #ifdef VERSION_JP
     if (D_1F8001C6 == 1 && D_8009C618 == 1) {
 #else
@@ -372,7 +372,7 @@ void func_80046264(void) {
 #endif
         func_8004F5A4();
     }
-    switch (D_8009BCA0.unk3D) {
+    switch (g_GameState.unk3D) {
     case 1:
     case 4:
         func_8004FB54(255);
@@ -386,9 +386,9 @@ void func_80046264(void) {
         break;
     }
 #ifdef VERSION_JP
-    if (D_8009BCC8 == 6 && D_8009BCCA < 2) {
+    if (g_Stage == 6 && g_Area < 2) {
 #else
-    if (*(s32 *)&D_8009BCC8 == 6) {
+    if (*(s32 *)&g_Stage == 6) {
 #endif
         func_8011AF78();
     } else {
@@ -396,9 +396,9 @@ void func_80046264(void) {
     }
 }
 
-/* Per-frame update of the D_800A5398 controller object, dispatching on its state byte (+2) when active (+1). */
+/* Per-frame update of the g_Player controller object, dispatching on its state byte (+2) when active (+1). */
 void func_8004637C(void) {
-    u8 *p = (u8 *)&D_800A5398;
+    u8 *p = (u8 *)&g_Player;
     if (D_800A5399 != 0) {
         switch (D_800A539A) {
         case 0:
@@ -417,7 +417,7 @@ void func_8004637C(void) {
     }
 }
 
-void func_8003B0D4(void *);
+void Portrait_Load(void *);
 
 #define ROT_PROJECT(origin, table, dx, dy, angle, turn) \
     ((origin) + (((dx) * (table)[angle]) >> 12) + \
@@ -441,21 +441,21 @@ void func_80046428(void *obj_arg) {
     D_1F800060.x = obj->x.h.i;
     D_1F800060.y = obj->y.h.i;
 #ifdef VERSION_JP
-    if (*(s32 *)&D_8009BCC8 == 0x10005) {
+    if (*(s32 *)&g_Stage == 0x10005) {
 #else
-    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->exitRequest != 3) {
+    if (*(s32 *)&g_Stage == 0x10005 && sp_CurThread->exitRequest != 3) {
 #endif
         D_1F800060.z = obj->z.h.i >> 2;
     } else {
         D_1F800060.z = obj->z.h.i;
     }
     {
-        /* Keep matrix pointer in a0 so GCC does not CSE &D_1F8000C0 into a saved register. */
-        register GteMatrix *m1 asm("a0") = &D_1F8000C0.mat;
+        /* Keep matrix pointer in a0 so GCC does not CSE &sp_ViewCam into a saved register. */
+        register GteMatrix *m1 asm("a0") = &sp_ViewCam.mat;
         SetRotMatrix(m1);
     }
     {
-        register GteMatrix *m2 asm("a0") = &D_1F8000C0.mat;
+        register GteMatrix *m2 asm("a0") = &sp_ViewCam.mat;
         SetTransMatrix(m2);
     }
     gte_ldv0(&D_1F800060);
@@ -484,17 +484,17 @@ void func_80046428(void *obj_arg) {
     x = screen;
     y = (u32)screen >> 16;
     if (*(u16 *)(D_8009B698 + D_1F8001F4 * 2 + 0x28) != frame_idx) {
-        if (D_8009BCC8 == 6) {
-            switch (D_8009BCCA) {
+        if (g_Stage == 6) {
+            switch (g_Area) {
             case 0:
             case 1:
                 break;
             default:
-                func_8003B0D4(obj);
+                Portrait_Load(obj);
                 break;
             }
         }
-        func_8003B0D4(obj);
+        Portrait_Load(obj);
     }
     back = (obj->rot + 128) & 255;
     angle = obj->rot & 255;
@@ -505,7 +505,7 @@ void func_80046428(void *obj_arg) {
         s16 dy = (s8)part->y;
         s16 facing;
 
-        q = (WinPolyFT4 *)D_1F800164;
+        q = (WinPolyFT4 *)sp_NextPrim;
         q->code = 0x2D;
         SetSemiTrans(q, 0);
         q->tpage = obj->unk1E;
@@ -530,22 +530,22 @@ void func_80046428(void *obj_arg) {
         if (facing & 1) {
             dx = -(dx + part->width);
             q->x1 = ROT_PROJECT(x, D_8007DB88, -dx, -dy, back, 192);
-            q->y1 = ROT_PROJECT(y, D_8007D988, -dx, -dy, back, 192);
+            q->y1 = ROT_PROJECT(y, g_SinTable, -dx, -dy, back, 192);
             q->x0 = ROT_PROJECT(x, D_8007DB88, (dx + part->width), -dy, angle, 64);
-            q->y0 = ROT_PROJECT(y, D_8007D988, (dx + part->width), -dy, angle, 64);
+            q->y0 = ROT_PROJECT(y, g_SinTable, (dx + part->width), -dy, angle, 64);
             q->x3 = ROT_PROJECT(x, D_8007DB88, -dx, (dy + part->height), back, 64);
-            q->y3 = ROT_PROJECT(y, D_8007D988, -dx, (dy + part->height), back, 64);
+            q->y3 = ROT_PROJECT(y, g_SinTable, -dx, (dy + part->height), back, 64);
             q->x2 = ROT_PROJECT(x, D_8007DB88, (dx + part->width), (dy + part->height), angle, 192);
-            q->y2 = ROT_PROJECT(y, D_8007D988, (dx + part->width), (dy + part->height), angle, 192);
+            q->y2 = ROT_PROJECT(y, g_SinTable, (dx + part->width), (dy + part->height), angle, 192);
         } else {
             q->x0 = ROT_PROJECT(x, D_8007DB88, -dx, -dy, back, 192);
-            q->y0 = ROT_PROJECT(y, D_8007D988, -dx, -dy, back, 192);
+            q->y0 = ROT_PROJECT(y, g_SinTable, -dx, -dy, back, 192);
             q->x1 = ROT_PROJECT(x, D_8007DB88, (dx + part->width), -dy, angle, 64);
-            q->y1 = ROT_PROJECT(y, D_8007D988, (dx + part->width), -dy, angle, 64);
+            q->y1 = ROT_PROJECT(y, g_SinTable, (dx + part->width), -dy, angle, 64);
             q->x2 = ROT_PROJECT(x, D_8007DB88, -dx, (dy + part->height), back, 64);
-            q->y2 = ROT_PROJECT(y, D_8007D988, -dx, (dy + part->height), back, 64);
+            q->y2 = ROT_PROJECT(y, g_SinTable, -dx, (dy + part->height), back, 64);
             q->x3 = ROT_PROJECT(x, D_8007DB88, (dx + part->width), (dy + part->height), angle, 192);
-            q->y3 = ROT_PROJECT(y, D_8007D988, (dx + part->width), (dy + part->height), angle, 192);
+            q->y3 = ROT_PROJECT(y, g_SinTable, (dx + part->width), (dy + part->height), angle, 192);
         }
         {
             s32 z;
@@ -561,13 +561,13 @@ void func_80046428(void *obj_arg) {
                 z = D_1F800074;
             }
             offset = (obj->depth + z) * 4;
-            start = (u32)(D_1F8001E0 + 16);
+            start = (u32)(sp_CurFrameBuffer + 16);
             flag = 0x09000000;
             if (offset < 0) {
                 offset = 0;
             }
             entry = (u32 *)(offset + start);
-            if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+            if ((u32)((u8 *)entry - sp_CurFrameBuffer) >= 0xCA0) {
                 failed = 1;
             } else {
                 previous = *entry;
@@ -577,7 +577,7 @@ void func_80046428(void *obj_arg) {
             }
         }
         if (!failed) {
-            D_1F800164 += sizeof(*q);
+            sp_NextPrim += sizeof(*q);
         }
         part++;
     } while (--count);
@@ -658,7 +658,7 @@ extern s16 D_800A5448;
 extern s16 D_8007EB7C;
 extern s16 D_8007EB80;
 extern s16 D_8007EB82;
-void func_8004FE24();
+void Gfx_UpdateTrail();
 
 /* Project equipped weapon/chain origin with GTE, draw trail/chain quads if active, and draw weapon quad. */
 void func_80046EC0(Obj *obj) {
@@ -683,21 +683,21 @@ void func_80046EC0(Obj *obj) {
     D_1F800060.x = obj->x.h.i;
     D_1F800060.y = obj->y.h.i;
 #ifdef VERSION_JP
-    if (*(s32 *)&D_8009BCC8 == 0x10005) {
+    if (*(s32 *)&g_Stage == 0x10005) {
 #else
-    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->exitRequest != 3) {
+    if (*(s32 *)&g_Stage == 0x10005 && sp_CurThread->exitRequest != 3) {
 #endif
         D_1F800060.z = obj->z.h.i >> 2;
     } else {
         D_1F800060.z = obj->z.h.i;
     }
     {
-        /* Keep matrix pointer in a0 so GCC does not CSE &D_1F8000C0 into a saved register. */
-        register GteMatrix *m1 asm("a0") = &D_1F8000C0.mat;
+        /* Keep matrix pointer in a0 so GCC does not CSE &sp_ViewCam into a saved register. */
+        register GteMatrix *m1 asm("a0") = &sp_ViewCam.mat;
         SetRotMatrix(m1);
     }
     {
-        register GteMatrix *m2 asm("a0") = &D_1F8000C0.mat;
+        register GteMatrix *m2 asm("a0") = &sp_ViewCam.mat;
         SetTransMatrix(m2);
     }
     gte_ldv0(&D_1F800060);
@@ -920,9 +920,9 @@ void func_80046EC0(Obj *obj) {
             TrailQuads *trail;
             s32 failed;
 
-            q = (WinPolyFT4 *)D_1F800164;
+            q = (WinPolyFT4 *)sp_NextPrim;
             trail = (TrailQuads *)D_8009B6A0;
-            func_8004FE24(obj, trail->x, trail->y);
+            Gfx_UpdateTrail(obj, trail->x, trail->y);
             q->code = 0x2C;
             SetSemiTrans(q, 1);
             trail = (TrailQuads *)D_8009B6A0;
@@ -949,7 +949,7 @@ void func_80046EC0(Obj *obj) {
             q->g = 0x40;
             q->b = 0x40;
             {
-                u8 *ot = D_1F8001E0;
+                u8 *ot = sp_CurFrameBuffer;
                 u32 flag = 0x09000000;
                 s32 offset;
                 register u32 start asm("v0");
@@ -978,16 +978,16 @@ void func_80046EC0(Obj *obj) {
                 }
             }
             if (!failed) {
-                D_1F800164 += sizeof(*q);
+                sp_NextPrim += sizeof(*q);
             }
         }
         if (((TrailQuads *)D_8009B6A0)->length[1] > 0) {
             TrailQuads *trail;
             s32 failed;
 
-            q = (WinPolyFT4 *)D_1F800164;
+            q = (WinPolyFT4 *)sp_NextPrim;
             trail = (TrailQuads *)D_8009B6A0;
-            func_8004FE24(obj, trail->x, trail->y);
+            Gfx_UpdateTrail(obj, trail->x, trail->y);
             q->code = 0x2C;
             SetSemiTrans(q, 1);
             trail = (TrailQuads *)D_8009B6A0;
@@ -1014,7 +1014,7 @@ void func_80046EC0(Obj *obj) {
             q->g = 0x40;
             q->b = 0x40;
             {
-                u8 *ot = D_1F8001E0;
+                u8 *ot = sp_CurFrameBuffer;
                 u32 flag = 0x09000000;
                 s32 offset;
                 register u32 start asm("v0");
@@ -1043,7 +1043,7 @@ void func_80046EC0(Obj *obj) {
                 }
             }
             if (!failed) {
-                D_1F800164 += sizeof(*q);
+                sp_NextPrim += sizeof(*q);
             }
         }
         {
@@ -1052,7 +1052,7 @@ void func_80046EC0(Obj *obj) {
             s32 a1, a2;
             s32 failed;
 
-            q = (WinPolyFT4 *)D_1F800164;
+            q = (WinPolyFT4 *)sp_NextPrim;
             q->code = 0x2D;
             SetSemiTrans(q, 0);
             q->tpage = ((TrailQuads *)D_8009B6A0)->tpage0;
@@ -1098,7 +1098,7 @@ void func_80046EC0(Obj *obj) {
             }
             p1.x = *(s16 *)(D_8009B698 + 0x18) + dx;
             p1.y = *(s16 *)(D_8009B698 + 0x1A) + dy;
-            dir = func_8002331C(p1, p0);
+            dir = Math_AngleBetween(p1, p0);
             a1 = (dir + 0x140) & 0xFF;
             q->x0 = p1.x + func_8002296C(a1, 8);
             q->y0 = p1.y + func_8002293C(a1, 8);
@@ -1110,7 +1110,7 @@ void func_80046EC0(Obj *obj) {
             q->x3 = p0.x + func_8002296C(a2, 8);
             q->y3 = p0.y + func_8002293C(a2, 8);
             {
-                u8 *ot = D_1F8001E0;
+                u8 *ot = sp_CurFrameBuffer;
                 u32 flag = 0x09000000;
                 s32 offset;
                 register u32 start asm("v0");
@@ -1139,11 +1139,11 @@ void func_80046EC0(Obj *obj) {
                 }
             }
             if (!failed) {
-                D_1F800164 += sizeof(*q);
+                sp_NextPrim += sizeof(*q);
             }
         }
     }
-    q = (WinPolyFT4 *)D_1F800164;
+    q = (WinPolyFT4 *)sp_NextPrim;
     q->code = 0x2D;
     SetSemiTrans(q, obj->unkD >> 7);
     {
@@ -1186,10 +1186,10 @@ void func_80046EC0(Obj *obj) {
         s32 x1, y1;
 
         q->x1 = ROT_PROJECT(sx, D_8007DB88, -dx, -dy, back, 192);
-        q->y1 = ROT_PROJECT(sy, D_8007D988, -dx, -dy, back, 192);
+        q->y1 = ROT_PROJECT(sy, g_SinTable, -dx, -dy, back, 192);
         x1 = dx + D_8007EB7C;
         q->x0 = ROT_PROJECT(sx, D_8007DB88, x1, -dy, angle, 64);
-        q->y0 = ROT_PROJECT(sy, D_8007D988, x1, -dy, angle, 64);
+        q->y0 = ROT_PROJECT(sy, g_SinTable, x1, -dy, angle, 64);
         {
             /* Match retail mflo/table-load register allocation after u1 v1 binding. */
             register s32 b0 asm("v0") = D_8007DB88[back];
@@ -1203,20 +1203,20 @@ void func_80046EC0(Obj *obj) {
                 q->x3 = sx + s0 + (p1 >> 12);
             }
         }
-        q->y3 = ROT_PROJECT(sy, D_8007D988, -dx, y1, back, 64);
+        q->y3 = ROT_PROJECT(sy, g_SinTable, -dx, y1, back, 64);
         q->x2 = ROT_PROJECT(sx, D_8007DB88, x1, y1, angle, 192);
         D_8007EB80 = dx;
-        q->y2 = ROT_PROJECT(sy, D_8007D988, x1, y1, angle, 192);
+        q->y2 = ROT_PROJECT(sy, g_SinTable, x1, y1, angle, 192);
     } else {
         s16 dx = D_8007EB80;
         s16 dy = D_8007EB82;
         s32 x1, y1;
 
         q->x0 = ROT_PROJECT(sx, D_8007DB88, -dx, -dy, back, 192);
-        q->y0 = ROT_PROJECT(sy, D_8007D988, -dx, -dy, back, 192);
+        q->y0 = ROT_PROJECT(sy, g_SinTable, -dx, -dy, back, 192);
         x1 = dx + D_8007EB7C;
         q->x1 = ROT_PROJECT(sx, D_8007DB88, x1, -dy, angle, 64);
-        q->y1 = ROT_PROJECT(sy, D_8007D988, x1, -dy, angle, 64);
+        q->y1 = ROT_PROJECT(sy, g_SinTable, x1, -dy, angle, 64);
         {
             /* Match retail mflo/table-load register allocation after u1 v1 binding. */
             register s32 b0 asm("v0") = D_8007DB88[back];
@@ -1230,15 +1230,15 @@ void func_80046EC0(Obj *obj) {
                 q->x2 = sx + s0 + (p1 >> 12);
             }
         }
-        q->y2 = ROT_PROJECT(sy, D_8007D988, -dx, y1, back, 64);
+        q->y2 = ROT_PROJECT(sy, g_SinTable, -dx, y1, back, 64);
         q->x3 = ROT_PROJECT(sx, D_8007DB88, x1, y1, angle, 192);
-        q->y3 = ROT_PROJECT(sy, D_8007D988, x1, y1, angle, 192);
+        q->y3 = ROT_PROJECT(sy, g_SinTable, x1, y1, angle, 192);
     }
     {
         u32 flag = 0x09000000;
         u8 z_off = ((u8 *)obj)[0xF];
         s32 z_base = D_1F800074;
-        u8 *ot = D_1F8001E0;
+        u8 *ot = sp_CurFrameBuffer;
         s32 offset;
         register u32 start asm("v0");
         u32 *entry;
@@ -1264,7 +1264,7 @@ void func_80046EC0(Obj *obj) {
             failed = 0;
         }
         if (!failed) {
-            D_1F800164 += sizeof(*q);
+            sp_NextPrim += sizeof(*q);
         }
     }
 }
@@ -1290,21 +1290,21 @@ void func_80047FC8(Obj *obj_arg) {
     D_1F800060.x = obj->x.h.i;
     D_1F800060.y = obj->y.h.i;
 #ifdef VERSION_JP
-    if (*(s32 *)&D_8009BCC8 == 0x10005) {
+    if (*(s32 *)&g_Stage == 0x10005) {
 #else
-    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->exitRequest != 3) {
+    if (*(s32 *)&g_Stage == 0x10005 && sp_CurThread->exitRequest != 3) {
 #endif
         D_1F800060.z = obj->z.h.i >> 2;
     } else {
         D_1F800060.z = obj->z.h.i;
     }
     {
-        /* Keep matrix pointer in a0 so GCC does not CSE &D_1F8000C0 into a saved register. */
-        register GteMatrix *m1 asm("a0") = &D_1F8000C0.mat;
+        /* Keep matrix pointer in a0 so GCC does not CSE &sp_ViewCam into a saved register. */
+        register GteMatrix *m1 asm("a0") = &sp_ViewCam.mat;
         SetRotMatrix(m1);
     }
     {
-        register GteMatrix *m2 asm("a0") = &D_1F8000C0.mat;
+        register GteMatrix *m2 asm("a0") = &sp_ViewCam.mat;
         SetTransMatrix(m2);
     }
     gte_ldv0(&D_1F800060);
@@ -1338,28 +1338,28 @@ void func_80047FC8(Obj *obj_arg) {
         s16 dy = (s8)part->y;
         s16 width, height;
 
-        q = (ScreenQuad *)D_1F800164;
+        q = (ScreenQuad *)sp_NextPrim;
         width = part->width;
         height = part->height;
         if (!(obj->dirFlags & 1)) {
             q->x0 = ROT_PROJECT(x, D_8007DB88, -dx, -dy, back, 192);
-            q->y0 = ROT_PROJECT(y, D_8007D988, -dx, -dy, back, 192);
+            q->y0 = ROT_PROJECT(y, g_SinTable, -dx, -dy, back, 192);
             q->x1 = ROT_PROJECT(x, D_8007DB88, (width + dx), -dy, angle, 64);
-            q->y1 = ROT_PROJECT(y, D_8007D988, (width + dx), -dy, angle, 64);
+            q->y1 = ROT_PROJECT(y, g_SinTable, (width + dx), -dy, angle, 64);
             q->x2 = ROT_PROJECT(x, D_8007DB88, -dx, (height + dy), back, 64);
-            q->y2 = ROT_PROJECT(y, D_8007D988, -dx, (height + dy), back, 64);
+            q->y2 = ROT_PROJECT(y, g_SinTable, -dx, (height + dy), back, 64);
             q->x3 = ROT_PROJECT(x, D_8007DB88, (width + dx), (height + dy), angle, 192);
-            q->y3 = ROT_PROJECT(y, D_8007D988, (width + dx), (height + dy), angle, 192);
+            q->y3 = ROT_PROJECT(y, g_SinTable, (width + dx), (height + dy), angle, 192);
         } else {
             dx = -(dx + width);
             q->x1 = ROT_PROJECT(x, D_8007DB88, -dx, -dy, back, 192);
-            q->y1 = ROT_PROJECT(y, D_8007D988, -dx, -dy, back, 192);
+            q->y1 = ROT_PROJECT(y, g_SinTable, -dx, -dy, back, 192);
             q->x0 = ROT_PROJECT(x, D_8007DB88, (width + dx), -dy, angle, 64);
-            q->y0 = ROT_PROJECT(y, D_8007D988, (width + dx), -dy, angle, 64);
+            q->y0 = ROT_PROJECT(y, g_SinTable, (width + dx), -dy, angle, 64);
             q->x3 = ROT_PROJECT(x, D_8007DB88, -dx, (height + dy), back, 64);
-            q->y3 = ROT_PROJECT(y, D_8007D988, -dx, (height + dy), back, 64);
+            q->y3 = ROT_PROJECT(y, g_SinTable, -dx, (height + dy), back, 64);
             q->x2 = ROT_PROJECT(x, D_8007DB88, (width + dx), (height + dy), angle, 192);
-            q->y2 = ROT_PROJECT(y, D_8007D988, (width + dx), (height + dy), angle, 192);
+            q->y2 = ROT_PROJECT(y, g_SinTable, (width + dx), (height + dy), angle, 192);
         }
         q->code = 0x2C;
         if (obj->subtype == 0) {
@@ -1400,12 +1400,12 @@ void func_80047FC8(Obj *obj_arg) {
             flag = 0x09000000;
             z = D_1F800074;
             offset = (obj->depth + z) * 4;
-            start = (u32)(D_1F8001E0 + 16);
+            start = (u32)(sp_CurFrameBuffer + 16);
             if (offset < 0) {
                 offset = 0;
             }
             entry = (u32 *)(offset + start);
-            if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+            if ((u32)((u8 *)entry - sp_CurFrameBuffer) >= 0xCA0) {
                 failed = 1;
             } else {
                 previous = *entry;
@@ -1415,7 +1415,7 @@ void func_80047FC8(Obj *obj_arg) {
             }
         }
         if (!failed) {
-            D_1F800164 += sizeof(*q);
+            sp_NextPrim += sizeof(*q);
         }
         part++;
     } while (--count);
@@ -1436,21 +1436,21 @@ void func_800487A4(Obj *obj) {
     D_1F800060.x = obj->x.h.i;
     D_1F800060.y = obj->y.h.i;
 #ifdef VERSION_JP
-    if (*(s32 *)&D_8009BCC8 == 0x10005) {
+    if (*(s32 *)&g_Stage == 0x10005) {
 #else
-    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->exitRequest != 3) {
+    if (*(s32 *)&g_Stage == 0x10005 && sp_CurThread->exitRequest != 3) {
 #endif
         D_1F800060.z = obj->z.h.i >> 2;
     } else {
         D_1F800060.z = obj->z.h.i;
     }
     {
-        /* Keep matrix pointer in a0 so GCC does not CSE &D_1F8000C0 into a saved register. */
-        register GteMatrix *m1 asm("a0") = &D_1F8000C0.mat;
+        /* Keep matrix pointer in a0 so GCC does not CSE &sp_ViewCam into a saved register. */
+        register GteMatrix *m1 asm("a0") = &sp_ViewCam.mat;
         SetRotMatrix(m1);
     }
     {
-        register GteMatrix *m2 asm("a0") = &D_1F8000C0.mat;
+        register GteMatrix *m2 asm("a0") = &sp_ViewCam.mat;
         SetTransMatrix(m2);
     }
     gte_ldv0(&D_1F800060);
@@ -1474,7 +1474,7 @@ void func_800487A4(Obj *obj) {
     part = (ScreenPart *)(*(volatile s32 *)&obj->model + frame[1]);
     count = frame[0];
     do {
-        q = (ScreenQuad *)D_1F800164;
+        q = (ScreenQuad *)sp_NextPrim;
         if (obj->dirFlags & 1) {
             s32 xy = D_1F800070;
             q->x0 = (s8)part->x + xy;
@@ -1556,12 +1556,12 @@ void func_800487A4(Obj *obj) {
 
                 if (obj->unkB) {
                     offset = obj->depth * 4;
-                    start = (u32)(D_1F8001E0 + 16);
+                    start = (u32)(sp_CurFrameBuffer + 16);
                     if (offset < 0) {
                         offset = 0;
                     }
                     entry = (u32 *)(offset + start);
-                    if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+                    if ((u32)((u8 *)entry - sp_CurFrameBuffer) >= 0xCA0) {
                         failed = 1;
                     } else {
                         previous = *entry;
@@ -1572,12 +1572,12 @@ void func_800487A4(Obj *obj) {
                 } else {
                     s32 z = D_1F800074;
                     offset = (obj->depth + z) * 4;
-                    start = (u32)(D_1F8001E0 + 16);
+                    start = (u32)(sp_CurFrameBuffer + 16);
                     if (offset < 0) {
                         offset = 0;
                     }
                     entry = (u32 *)(offset + start);
-                    if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+                    if ((u32)((u8 *)entry - sp_CurFrameBuffer) >= 0xCA0) {
                         failed = 1;
                     } else {
                         previous = *entry;
@@ -1588,7 +1588,7 @@ void func_800487A4(Obj *obj) {
                 }
             }
             if (!failed) {
-                D_1F800164 += sizeof(*q);
+                sp_NextPrim += sizeof(*q);
             }
         }
         part++;
@@ -1611,21 +1611,21 @@ void func_80048BF0(Obj *obj) {
     D_1F800060.x = obj->x.h.i;
     D_1F800060.y = obj->y.h.i;
 #ifdef VERSION_JP
-    if (*(s32 *)&D_8009BCC8 == 0x10005) {
+    if (*(s32 *)&g_Stage == 0x10005) {
 #else
-    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->exitRequest != 3) {
+    if (*(s32 *)&g_Stage == 0x10005 && sp_CurThread->exitRequest != 3) {
 #endif
         D_1F800060.z = obj->z.h.i >> 2;
     } else {
         D_1F800060.z = obj->z.h.i;
     }
     {
-        /* Keep matrix pointer in a0 so GCC does not CSE &D_1F8000C0 into a saved register. */
-        register GteMatrix *m1 asm("a0") = &D_1F8000C0.mat;
+        /* Keep matrix pointer in a0 so GCC does not CSE &sp_ViewCam into a saved register. */
+        register GteMatrix *m1 asm("a0") = &sp_ViewCam.mat;
         SetRotMatrix(m1);
     }
     {
-        register GteMatrix *m2 asm("a0") = &D_1F8000C0.mat;
+        register GteMatrix *m2 asm("a0") = &sp_ViewCam.mat;
         SetTransMatrix(m2);
     }
     gte_ldv0(&D_1F800060);
@@ -1661,7 +1661,7 @@ void func_80048BF0(Obj *obj) {
         scale = D_1F8002B4;
     }
     do {
-        q = (ScreenQuad *)D_1F800164;
+        q = (ScreenQuad *)sp_NextPrim;
         if (obj->dirFlags & 1) {
             s32 xy;
             s32 px = *(s8 *)&part->x * scale;
@@ -1755,12 +1755,12 @@ void func_80048BF0(Obj *obj) {
 
                 if (obj->unkB) {
                     offset = obj->depth * 4;
-                    start = (u32)(D_1F8001E0 + 16);
+                    start = (u32)(sp_CurFrameBuffer + 16);
                     if (offset < 0) {
                         offset = 0;
                     }
                     entry = (u32 *)(offset + start);
-                    if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+                    if ((u32)((u8 *)entry - sp_CurFrameBuffer) >= 0xCA0) {
                         failed = 1;
                     } else {
                         previous = *entry;
@@ -1771,12 +1771,12 @@ void func_80048BF0(Obj *obj) {
                 } else {
                     s32 z = D_1F800074;
                     offset = (obj->depth + z) * 4;
-                    start = (u32)(D_1F8001E0 + 16);
+                    start = (u32)(sp_CurFrameBuffer + 16);
                     if (offset < 0) {
                         offset = 0;
                     }
                     entry = (u32 *)(offset + start);
-                    if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+                    if ((u32)((u8 *)entry - sp_CurFrameBuffer) >= 0xCA0) {
                         failed = 1;
                     } else {
                         previous = *entry;
@@ -1787,7 +1787,7 @@ void func_80048BF0(Obj *obj) {
                 }
             }
             if (!failed) {
-                D_1F800164 += sizeof(*q);
+                sp_NextPrim += sizeof(*q);
             }
         }
         part++;
@@ -1811,21 +1811,21 @@ void func_80049134(Obj *obj) {
     D_1F800060.x = obj->x.h.i;
     D_1F800060.y = obj->y.h.i;
 #ifdef VERSION_JP
-    if (*(s32 *)&D_8009BCC8 == 0x10005) {
+    if (*(s32 *)&g_Stage == 0x10005) {
 #else
-    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->exitRequest != 3) {
+    if (*(s32 *)&g_Stage == 0x10005 && sp_CurThread->exitRequest != 3) {
 #endif
         D_1F800060.z = obj->z.h.i >> 2;
     } else {
         D_1F800060.z = obj->z.h.i;
     }
     {
-        /* Keep matrix pointer in a0 so GCC does not CSE &D_1F8000C0 into a saved register. */
-        register GteMatrix *m1 asm("a0") = &D_1F8000C0.mat;
+        /* Keep matrix pointer in a0 so GCC does not CSE &sp_ViewCam into a saved register. */
+        register GteMatrix *m1 asm("a0") = &sp_ViewCam.mat;
         SetRotMatrix(m1);
     }
     {
-        register GteMatrix *m2 asm("a0") = &D_1F8000C0.mat;
+        register GteMatrix *m2 asm("a0") = &sp_ViewCam.mat;
         SetTransMatrix(m2);
     }
     gte_ldv0(&D_1F800060);
@@ -1859,28 +1859,28 @@ void func_80049134(Obj *obj) {
         s16 dy = (s8)part->y;
         s16 width, height;
 
-        q = (ScreenQuad *)D_1F800164;
+        q = (ScreenQuad *)sp_NextPrim;
         width = part->width;
         height = part->height;
         if (obj->dirFlags & 1) {
             q->x0 = ROT_PROJECT(x, D_8007DB88, -dx, -dy, back, 192);
-            q->y0 = ROT_PROJECT(y, D_8007D988, -dx, -dy, back, 192);
+            q->y0 = ROT_PROJECT(y, g_SinTable, -dx, -dy, back, 192);
             q->x1 = ROT_PROJECT(x, D_8007DB88, (width + dx), -dy, angle, 64);
-            q->y1 = ROT_PROJECT(y, D_8007D988, (width + dx), -dy, angle, 64);
+            q->y1 = ROT_PROJECT(y, g_SinTable, (width + dx), -dy, angle, 64);
             q->x2 = ROT_PROJECT(x, D_8007DB88, -dx, (height + dy), back, 64);
-            q->y2 = ROT_PROJECT(y, D_8007D988, -dx, (height + dy), back, 64);
+            q->y2 = ROT_PROJECT(y, g_SinTable, -dx, (height + dy), back, 64);
             q->x3 = ROT_PROJECT(x, D_8007DB88, (width + dx), (height + dy), angle, 192);
-            q->y3 = ROT_PROJECT(y, D_8007D988, (width + dx), (height + dy), angle, 192);
+            q->y3 = ROT_PROJECT(y, g_SinTable, (width + dx), (height + dy), angle, 192);
         } else {
             dx = -(dx + width);
             q->x1 = ROT_PROJECT(x, D_8007DB88, -dx, -dy, back, 192);
-            q->y1 = ROT_PROJECT(y, D_8007D988, -dx, -dy, back, 192);
+            q->y1 = ROT_PROJECT(y, g_SinTable, -dx, -dy, back, 192);
             q->x0 = ROT_PROJECT(x, D_8007DB88, (width + dx), -dy, angle, 64);
-            q->y0 = ROT_PROJECT(y, D_8007D988, (width + dx), -dy, angle, 64);
+            q->y0 = ROT_PROJECT(y, g_SinTable, (width + dx), -dy, angle, 64);
             q->x3 = ROT_PROJECT(x, D_8007DB88, -dx, (height + dy), back, 64);
-            q->y3 = ROT_PROJECT(y, D_8007D988, -dx, (height + dy), back, 64);
+            q->y3 = ROT_PROJECT(y, g_SinTable, -dx, (height + dy), back, 64);
             q->x2 = ROT_PROJECT(x, D_8007DB88, (width + dx), (height + dy), angle, 192);
-            q->y2 = ROT_PROJECT(y, D_8007D988, (width + dx), (height + dy), angle, 192);
+            q->y2 = ROT_PROJECT(y, g_SinTable, (width + dx), (height + dy), angle, 192);
         }
 #ifdef VERSION_EU
         if (*(volatile u16 *)&q->y0 < 256 || *(volatile u16 *)&q->y1 < 256 ||
@@ -1926,12 +1926,12 @@ void func_80049134(Obj *obj) {
 
                 if (obj->unkB) {
                     offset = obj->depth * 4;
-                    start = (u32)(D_1F8001E0 + 16);
+                    start = (u32)(sp_CurFrameBuffer + 16);
                     if (offset < 0) {
                         offset = 0;
                     }
                     entry = (u32 *)(offset + start);
-                    if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+                    if ((u32)((u8 *)entry - sp_CurFrameBuffer) >= 0xCA0) {
                         failed = 1;
                     } else {
                         previous = *entry;
@@ -1942,12 +1942,12 @@ void func_80049134(Obj *obj) {
                 } else {
                     s32 z = D_1F800074;
                     offset = (obj->depth + z) * 4;
-                    start = (u32)(D_1F8001E0 + 16);
+                    start = (u32)(sp_CurFrameBuffer + 16);
                     if (offset < 0) {
                         offset = 0;
                     }
                     entry = (u32 *)(offset + start);
-                    if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+                    if ((u32)((u8 *)entry - sp_CurFrameBuffer) >= 0xCA0) {
                         failed = 1;
                     } else {
                         previous = *entry;
@@ -1958,7 +1958,7 @@ void func_80049134(Obj *obj) {
                 }
             }
             if (!failed) {
-                D_1F800164 += sizeof(*q);
+                sp_NextPrim += sizeof(*q);
             }
         }
         part++;
@@ -1983,21 +1983,21 @@ void func_80049994(Obj *obj) {
     D_1F800060.x = obj->x.h.i;
     D_1F800060.y = obj->y.h.i;
 #ifdef VERSION_JP
-    if (*(s32 *)&D_8009BCC8 == 0x10005) {
+    if (*(s32 *)&g_Stage == 0x10005) {
 #else
-    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->exitRequest != 3) {
+    if (*(s32 *)&g_Stage == 0x10005 && sp_CurThread->exitRequest != 3) {
 #endif
         D_1F800060.z = obj->z.h.i >> 2;
     } else {
         D_1F800060.z = obj->z.h.i;
     }
     {
-        /* Keep matrix pointer in a0 so GCC does not CSE &D_1F8000C0 into a saved register. */
-        register GteMatrix *m1 asm("a0") = &D_1F8000C0.mat;
+        /* Keep matrix pointer in a0 so GCC does not CSE &sp_ViewCam into a saved register. */
+        register GteMatrix *m1 asm("a0") = &sp_ViewCam.mat;
         SetRotMatrix(m1);
     }
     {
-        register GteMatrix *m2 asm("a0") = &D_1F8000C0.mat;
+        register GteMatrix *m2 asm("a0") = &sp_ViewCam.mat;
         SetTransMatrix(m2);
     }
     gte_ldv0(&D_1F800060);
@@ -2047,29 +2047,29 @@ void func_80049994(Obj *obj) {
         s32 width = (u32)(part->width * scale + 0x1800) >> 12;
         s32 height = (u32)(part->height * scale + 0x1800) >> 12;
 
-        q = (ScreenQuad *)D_1F800164;
+        q = (ScreenQuad *)sp_NextPrim;
         if (obj->dirFlags & 1) {
             s16 x0 = dx;
             s16 y0 = dy;
             q->x0 = ROT_PROJECT(x, D_8007DB88, -x0, -y0, back, 192);
-            q->y0 = ROT_PROJECT(y, D_8007D988, -x0, -y0, back, 192);
+            q->y0 = ROT_PROJECT(y, g_SinTable, -x0, -y0, back, 192);
             q->x1 = ROT_PROJECT(x, D_8007DB88, (x0 + (s16)width), -y0, angle, 64);
-            q->y1 = ROT_PROJECT(y, D_8007D988, (x0 + (s16)width), -y0, angle, 64);
+            q->y1 = ROT_PROJECT(y, g_SinTable, (x0 + (s16)width), -y0, angle, 64);
             q->x2 = ROT_PROJECT(x, D_8007DB88, -x0, (y0 + (s16)height), back, 64);
-            q->y2 = ROT_PROJECT(y, D_8007D988, -x0, (y0 + (s16)height), back, 64);
+            q->y2 = ROT_PROJECT(y, g_SinTable, -x0, (y0 + (s16)height), back, 64);
             q->x3 = ROT_PROJECT(x, D_8007DB88, (x0 + (s16)width), (y0 + (s16)height), angle, 192);
-            q->y3 = ROT_PROJECT(y, D_8007D988, (x0 + (s16)width), (y0 + (s16)height), angle, 192);
+            q->y3 = ROT_PROJECT(y, g_SinTable, (x0 + (s16)width), (y0 + (s16)height), angle, 192);
         } else {
             s16 x0 = -(dx + width);
             s16 y0 = dy;
             q->x1 = ROT_PROJECT(x, D_8007DB88, -x0, -y0, back, 192);
-            q->y1 = ROT_PROJECT(y, D_8007D988, -x0, -y0, back, 192);
+            q->y1 = ROT_PROJECT(y, g_SinTable, -x0, -y0, back, 192);
             q->x0 = ROT_PROJECT(x, D_8007DB88, (x0 + (s16)width), -y0, angle, 64);
-            q->y0 = ROT_PROJECT(y, D_8007D988, (x0 + (s16)width), -y0, angle, 64);
+            q->y0 = ROT_PROJECT(y, g_SinTable, (x0 + (s16)width), -y0, angle, 64);
             q->x3 = ROT_PROJECT(x, D_8007DB88, -x0, (y0 + (s16)height), back, 64);
-            q->y3 = ROT_PROJECT(y, D_8007D988, -x0, (y0 + (s16)height), back, 64);
+            q->y3 = ROT_PROJECT(y, g_SinTable, -x0, (y0 + (s16)height), back, 64);
             q->x2 = ROT_PROJECT(x, D_8007DB88, (x0 + (s16)width), (y0 + (s16)height), angle, 192);
-            q->y2 = ROT_PROJECT(y, D_8007D988, (x0 + (s16)width), (y0 + (s16)height), angle, 192);
+            q->y2 = ROT_PROJECT(y, g_SinTable, (x0 + (s16)width), (y0 + (s16)height), angle, 192);
         }
 #ifdef VERSION_EU
         if (*(volatile u16 *)&q->y0 < 256 || *(volatile u16 *)&q->y1 < 256 ||
@@ -2115,12 +2115,12 @@ void func_80049994(Obj *obj) {
 
                 if (obj->unkB) {
                     offset = obj->depth * 4;
-                    start = (u32)(D_1F8001E0 + 16);
+                    start = (u32)(sp_CurFrameBuffer + 16);
                     if (offset < 0) {
                         offset = 0;
                     }
                     entry = (u32 *)(offset + start);
-                    if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+                    if ((u32)((u8 *)entry - sp_CurFrameBuffer) >= 0xCA0) {
                         failed = 1;
                     } else {
                         previous = *entry;
@@ -2131,12 +2131,12 @@ void func_80049994(Obj *obj) {
                 } else {
                     s32 z = D_1F800074;
                     offset = (obj->depth + z) * 4;
-                    start = (u32)(D_1F8001E0 + 16);
+                    start = (u32)(sp_CurFrameBuffer + 16);
                     if (offset < 0) {
                         offset = 0;
                     }
                     entry = (u32 *)(offset + start);
-                    if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+                    if ((u32)((u8 *)entry - sp_CurFrameBuffer) >= 0xCA0) {
                         failed = 1;
                     } else {
                         previous = *entry;
@@ -2147,7 +2147,7 @@ void func_80049994(Obj *obj) {
                 }
             }
             if (!failed) {
-                D_1F800164 += sizeof(*q);
+                sp_NextPrim += sizeof(*q);
             }
         }
         part++;
@@ -2168,21 +2168,21 @@ void func_8004A300(Obj *obj) {
     D_1F800060.x = obj->x.h.i;
     D_1F800060.y = obj->y.h.i;
 #ifdef VERSION_JP
-    if (*(s32 *)&D_8009BCC8 == 0x10005) {
+    if (*(s32 *)&g_Stage == 0x10005) {
 #else
-    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->exitRequest != 3) {
+    if (*(s32 *)&g_Stage == 0x10005 && sp_CurThread->exitRequest != 3) {
 #endif
         D_1F800060.z = obj->z.h.i >> 2;
     } else {
         D_1F800060.z = obj->z.h.i;
     }
     {
-        /* Keep matrix pointer in a0 so GCC does not CSE &D_1F8000C0 into a saved register. */
-        register GteMatrix *m1 asm("a0") = &D_1F8000C0.mat;
+        /* Keep matrix pointer in a0 so GCC does not CSE &sp_ViewCam into a saved register. */
+        register GteMatrix *m1 asm("a0") = &sp_ViewCam.mat;
         SetRotMatrix(m1);
     }
     {
-        register GteMatrix *m2 asm("a0") = &D_1F8000C0.mat;
+        register GteMatrix *m2 asm("a0") = &sp_ViewCam.mat;
         SetTransMatrix(m2);
     }
     gte_ldv0(&D_1F800060);
@@ -2204,15 +2204,15 @@ void func_8004A300(Obj *obj) {
 #endif
     t = (SprFrameRef *)obj->model;
     t += *(u16 *)obj->anim;
-    mode = D_1F800164;
+    mode = sp_NextPrim;
     f = PTR(obj, 0x3C) + t->off;
     n = t->unk0;
     tpage = A16(f, 6);
     SetDrawMode(mode, 0, 0, 0, 0);
-    AddPrim(D_1F8001E0 + D_1F800074 * 4 + (obj->depth * 4 + 0x10), mode);
-    D_1F800164 += 12;
+    AddPrim(sp_CurFrameBuffer + D_1F800074 * 4 + (obj->depth * 4 + 0x10), mode);
+    sp_NextPrim += 12;
     do {
-        p = (SprtPrim *)D_1F800164;
+        p = (SprtPrim *)sp_NextPrim;
         p->w = f[0xA];
         p->h = f[0xB];
         xy = D_1F800070;
@@ -2231,16 +2231,16 @@ void func_8004A300(Obj *obj) {
             if (obj->unkD & 1) {
                 p->clut = obj->unk8;
             }
-            AddPrim(D_1F8001E0 + D_1F800074 * 4 + (obj->depth * 4 + 0x10), p);
-            D_1F800164 += sizeof(SprtPrim);
+            AddPrim(sp_CurFrameBuffer + D_1F800074 * 4 + (obj->depth * 4 + 0x10), p);
+            sp_NextPrim += sizeof(SprtPrim);
         }
         f += 16;
         n--;
     } while (n);
-    mode = D_1F800164;
+    mode = sp_NextPrim;
     SetDrawMode(mode, 0, 0, obj->unk1E + tpage, 0);
-    AddPrim(D_1F8001E0 + D_1F800074 * 4 + (obj->depth * 4 + 0x10), mode);
-    D_1F800164 += 12;
+    AddPrim(sp_CurFrameBuffer + D_1F800074 * 4 + (obj->depth * 4 + 0x10), mode);
+    sp_NextPrim += 12;
 }
 
 /* Project object origin with GTE and draw shaded multipart sprites using unk6B brightness. */
@@ -2257,21 +2257,21 @@ void func_8004A6A0(Obj *obj) {
     D_1F800060.x = obj->x.h.i;
     D_1F800060.y = obj->y.h.i;
 #ifdef VERSION_JP
-    if (*(s32 *)&D_8009BCC8 == 0x10005) {
+    if (*(s32 *)&g_Stage == 0x10005) {
 #else
-    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->exitRequest != 3) {
+    if (*(s32 *)&g_Stage == 0x10005 && sp_CurThread->exitRequest != 3) {
 #endif
         D_1F800060.z = obj->z.h.i >> 2;
     } else {
         D_1F800060.z = obj->z.h.i;
     }
     {
-        /* Keep matrix pointer in a0 so GCC does not CSE &D_1F8000C0 into a saved register. */
-        register GteMatrix *m1 asm("a0") = &D_1F8000C0.mat;
+        /* Keep matrix pointer in a0 so GCC does not CSE &sp_ViewCam into a saved register. */
+        register GteMatrix *m1 asm("a0") = &sp_ViewCam.mat;
         SetRotMatrix(m1);
     }
     {
-        register GteMatrix *m2 asm("a0") = &D_1F8000C0.mat;
+        register GteMatrix *m2 asm("a0") = &sp_ViewCam.mat;
         SetTransMatrix(m2);
     }
     gte_ldv0(&D_1F800060);
@@ -2293,15 +2293,15 @@ void func_8004A6A0(Obj *obj) {
 #endif
     t = (SprFrameRef *)obj->model;
     t += *(u16 *)obj->anim;
-    mode = D_1F800164;
+    mode = sp_NextPrim;
     f = PTR(obj, 0x3C) + t->off;
     n = t->unk0;
     tpage = A16(f, 6);
     SetDrawMode(mode, 0, 0, 0, 0);
-    AddPrim(D_1F8001E0 + D_1F800074 * 4 + (obj->depth * 4 + 0x10), mode);
-    D_1F800164 += 12;
+    AddPrim(sp_CurFrameBuffer + D_1F800074 * 4 + (obj->depth * 4 + 0x10), mode);
+    sp_NextPrim += 12;
     do {
-        p = (SprtPrim *)D_1F800164;
+        p = (SprtPrim *)sp_NextPrim;
         p->w = f[0xA];
         p->h = f[0xB];
         xy = D_1F800070;
@@ -2324,16 +2324,16 @@ void func_8004A6A0(Obj *obj) {
             p->r = obj->brightness;
             p->g = obj->brightness;
             p->b = obj->brightness;
-            AddPrim(D_1F8001E0 + D_1F800074 * 4 + (obj->depth * 4 + 0x10), p);
-            D_1F800164 += sizeof(SprtPrim);
+            AddPrim(sp_CurFrameBuffer + D_1F800074 * 4 + (obj->depth * 4 + 0x10), p);
+            sp_NextPrim += sizeof(SprtPrim);
         }
         f += 16;
         n--;
     } while (n);
-    mode = D_1F800164;
+    mode = sp_NextPrim;
     SetDrawMode(mode, 0, 0, obj->unk1E + tpage, 0);
-    AddPrim(D_1F8001E0 + D_1F800074 * 4 + (obj->depth * 4 + 0x10), mode);
-    D_1F800164 += 12;
+    AddPrim(sp_CurFrameBuffer + D_1F800074 * 4 + (obj->depth * 4 + 0x10), mode);
+    sp_NextPrim += 12;
 }
 
 /* Project an object's 4 local vertices via GTE and submit a textured quad if visible. */
@@ -2348,11 +2348,11 @@ void func_8004AA70(Obj *obj) {
     v->x = obj->x.h.i;
     D_1F800060.y = obj->y.h.i;
     D_1F800060.z = obj->z.h.i;
-    SetRotMatrix(&D_1F8000C0.mat);
+    SetRotMatrix(&sp_ViewCam.mat);
     ApplyRotMatrix(v, m->t);
-    m->t[0] += D_1F8000C0.mat.t[0];
-    D_1F800000.t[1] += D_1F8000C0.mat.t[1];
-    D_1F800000.t[2] += D_1F8000C0.mat.t[2];
+    m->t[0] += sp_ViewCam.mat.t[0];
+    D_1F800000.t[1] += sp_ViewCam.mat.t[1];
+    D_1F800000.t[2] += sp_ViewCam.mat.t[2];
     SetTransMatrix(m);
     {
         u8 *p0 = (u8 *)obj + 0xB4;
@@ -2360,7 +2360,7 @@ void func_8004AA70(Obj *obj) {
         u8 *p2 = (u8 *)obj + 0xC4;
         u8 *p3 = (u8 *)obj + 0xCC;
 
-        q = (ScreenQuad *)D_1F800164;
+        q = (ScreenQuad *)sp_NextPrim;
         gte_ldv3(p0, p1, p2);
         gte_rtpt();
         gte_stsxy3_m(q->x0, q->x1, q->x2);
@@ -2421,12 +2421,12 @@ void func_8004AA70(Obj *obj) {
             } while (0);
             flag = 0x09000000;
             offset = (obj->depth + z) * 4;
-            start = (u32)(D_1F8001E0 + 16);
+            start = (u32)(sp_CurFrameBuffer + 16);
             if (offset < 0) {
                 offset = 0;
             }
             entry = (u32 *)(offset + start);
-            if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+            if ((u32)((u8 *)entry - sp_CurFrameBuffer) >= 0xCA0) {
                 failed = 1;
             } else {
                 previous = *entry;
@@ -2436,7 +2436,7 @@ void func_8004AA70(Obj *obj) {
             }
         }
         if (!failed) {
-            D_1F800164 += sizeof(*q);
+            sp_NextPrim += sizeof(*q);
         }
     }
 }
@@ -2469,7 +2469,7 @@ void func_8004AD8C(void) {
                     break;
                 }
             } else {
-                func_80045EFC(obj);
+                Render_DispatchObjects(obj);
             }
         }
     } else {
@@ -2495,7 +2495,7 @@ void func_8004AD8C(void) {
                         break;
                     }
                 } else {
-                    func_80045EFC(obj);
+                    Render_DispatchObjects(obj);
                 }
             }
         }
@@ -2526,7 +2526,7 @@ void func_8004AFAC(void) {
         while (count) {
             obj = *queue++;
             count--;
-            switch (func_80045D0C(obj)) {
+            switch (Render_SelectMode(obj)) {
             case 0:
                 func_800487A4(obj);
                 break;
@@ -2553,7 +2553,7 @@ void func_8004AFAC(void) {
                 func_80048BF0(obj);
                 break;
             case 10:
-                func_8004BDE4(obj);
+                Text_DrawList(obj);
                 break;
             case 3:
             case 11:
@@ -2613,7 +2613,7 @@ void func_8004AFAC(void) {
             obj = *D_1F800220++;
             D_1F80024A--;
             if (obj->inView) {
-                switch (func_80045D0C(obj)) {
+                switch (Render_SelectMode(obj)) {
                 case 0:
                     func_800487A4(obj);
                     break;
@@ -2640,7 +2640,7 @@ void func_8004AFAC(void) {
                     func_80048BF0(obj);
                     break;
                 case 10:
-                    func_8004BDE4(obj);
+                    Text_DrawList(obj);
                     break;
                 case 3:
                 case 11:
@@ -2736,21 +2736,21 @@ void func_8004B450(Obj *obj) {
     D_1F800060.x = obj->x.h.i;
     D_1F800060.y = obj->y.h.i;
 #ifdef VERSION_JP
-    if (*(s32 *)&D_8009BCC8 == 0x10005) {
+    if (*(s32 *)&g_Stage == 0x10005) {
 #else
-    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->exitRequest != 3) {
+    if (*(s32 *)&g_Stage == 0x10005 && sp_CurThread->exitRequest != 3) {
 #endif
         D_1F800060.z = obj->z.h.i >> 2;
     } else {
         D_1F800060.z = obj->z.h.i;
     }
     {
-        /* Keep matrix pointer in a0 so GCC does not CSE &D_1F8000C0 into a saved register. */
-        register GteMatrix *m1 asm("a0") = &D_1F8000C0.mat;
+        /* Keep matrix pointer in a0 so GCC does not CSE &sp_ViewCam into a saved register. */
+        register GteMatrix *m1 asm("a0") = &sp_ViewCam.mat;
         SetRotMatrix(m1);
     }
     {
-        register GteMatrix *m2 asm("a0") = &D_1F8000C0.mat;
+        register GteMatrix *m2 asm("a0") = &sp_ViewCam.mat;
         SetTransMatrix(m2);
     }
     gte_ldv0(&D_1F800060);
@@ -2786,7 +2786,7 @@ void func_8004B450(Obj *obj) {
             s16 *frame = (s16 *)obj->model;
             s16 *anim = (*(s16 ***)D_800A37D0)[((u16 *)&obj->animSelect)[i]];
 
-            q = (WinPolyFT4 *)D_1F800164;
+            q = (WinPolyFT4 *)sp_NextPrim;
             frame += anim[0] * 2;
             part = (u8 *)(*(volatile s32 *)&obj->model + frame[1]);
             q->code = 0x2D;
@@ -2839,14 +2839,14 @@ void func_8004B450(Obj *obj) {
             q->clut = *(u16 *)(part + 2);
             {
                 s32 z = obj->depth * 4;
-                u8 *ot = D_1F8001E0;
+                u8 *ot = sp_CurFrameBuffer;
                 u32 flag = 0x09000000;
 
                 if (z < 0) {
                     z = 0;
                 }
                 z += (s32)ot;
-                if ((u32)((u8 *)z - D_1F8001E0) >= 0xCA0) {
+                if ((u32)((u8 *)z - sp_CurFrameBuffer) >= 0xCA0) {
                     failed = 1;
                 } else {
                     u32 previous = *(u32 *)z;
@@ -2856,7 +2856,7 @@ void func_8004B450(Obj *obj) {
                 }
             }
             if (!failed) {
-                D_1F800164 += sizeof(*q);
+                sp_NextPrim += sizeof(*q);
             }
         }
     }
@@ -2866,7 +2866,7 @@ void func_8004B450(Obj *obj) {
         register s16 *anim asm("v0") = (s16 *)D_800AFF10;
         register u8 *part_base asm("v1");
 
-        q = (WinPolyFT4 *)D_1F800164;
+        q = (WinPolyFT4 *)sp_NextPrim;
         part_base = (u8 *)(*(volatile s32 *)&obj->model);
         frame += anim[0] * 2;
         part = part_base + frame[1];
@@ -2919,14 +2919,14 @@ void func_8004B450(Obj *obj) {
         q->clut = *(u16 *)(part + 2);
         {
             s32 z = obj->depth * 4;
-            u8 *ot = D_1F8001E0;
+            u8 *ot = sp_CurFrameBuffer;
             u32 flag = 0x09000000;
 
             if (z < 0) {
                 z = 0;
             }
             z += (s32)ot;
-            if ((u32)((u8 *)z - D_1F8001E0) >= 0xCA0) {
+            if ((u32)((u8 *)z - sp_CurFrameBuffer) >= 0xCA0) {
                 failed = 1;
             } else {
                 u32 previous = *(u32 *)z;
@@ -2936,7 +2936,7 @@ void func_8004B450(Obj *obj) {
             }
         }
         if (!failed) {
-            D_1F800164 += sizeof(*q);
+            sp_NextPrim += sizeof(*q);
         }
     }
 }
@@ -2951,7 +2951,7 @@ void func_8004BAF0(Obj *obj) {
     s32 visible, failed;
 
     do {
-        q = (ScreenQuad *)D_1F800164;
+        q = (ScreenQuad *)sp_NextPrim;
         /* Both orientations reload the first vertex around the width read.
            Reusing v0 for X keeps the second read after the X2 store. */
         if (obj->dirFlags & 1) {
@@ -3041,12 +3041,12 @@ void func_8004BAF0(Obj *obj) {
                 } while (0);
                 flag = 0x09000000;
                 offset = (obj->depth + z) * 4;
-                start = (u32)(D_1F8001E0 + 16);
+                start = (u32)(sp_CurFrameBuffer + 16);
                 if (offset < 0) {
                     offset = 0;
                 }
                 entry = (u32 *)(offset + start);
-                if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+                if ((u32)((u8 *)entry - sp_CurFrameBuffer) >= 0xCA0) {
                     failed = 1;
                 } else {
                     previous = *entry;
@@ -3056,7 +3056,7 @@ void func_8004BAF0(Obj *obj) {
                 }
             }
             if (!failed) {
-                D_1F800164 += sizeof(*q);
+                sp_NextPrim += sizeof(*q);
             }
         }
         part++;
@@ -3064,7 +3064,7 @@ void func_8004BAF0(Obj *obj) {
 }
 
 /* Draw the object's text list with per-entry palettes, then pass on its rectangle. */
-void func_8004BDE4(void *p) {
+void Text_DrawList(void *p) {
     Obj *obj = p;
     DrawEnvBuf env;
     LocalC258 s;
@@ -3080,16 +3080,16 @@ void func_8004BDE4(void *p) {
 #define TEXT_LIST (((TextSelector *)&obj->padC8)->list)
     GetDrawEnv(&env);
     i = 0;
-    mode = D_1F800164;
+    mode = sp_NextPrim;
     SetDrawMode(mode, 0, 0, (u16)env.tpage, 0);
-    AddPrim(D_1F8001E0 + 8, mode);
-    D_1F800164 += 12;
+    AddPrim(sp_CurFrameBuffer + 8, mode);
+    sp_NextPrim += 12;
     /* Fixed sprite buffer without a sprite symbol. The matrix alias adds an address instruction. */
     spr = (SprtPrim *)0x1F800000;
-    for (; i < D_800A39B0[TEXT_LIST].count; i++) {
-        id = D_800A4140[TEXT_LIST][i].id;
+    for (; i < g_TextListHeaders[TEXT_LIST].count; i++) {
+        id = g_TextDisplayLists[TEXT_LIST][i].id;
         if (id & 0x8000) {
-            D_800A4140[TEXT_LIST][i].id = id & 0x7FFF;
+            g_TextDisplayLists[TEXT_LIST][i].id = id & 0x7FFF;
             continue;
         }
         if ((id & 0x4000) && obj->unk22 >= 31) {
@@ -3098,30 +3098,30 @@ void func_8004BDE4(void *p) {
         SetSprt(spr);
         spr->b = spr->g = spr->r = 128;
         id &= 0xFFF;
-        if (!D_800A5140[id].unk9) {
-            spr->x = D_800A39B0[TEXT_LIST].x + D_800A4140[TEXT_LIST][i].x;
+        if (!g_ImageSlots[id].unk9) {
+            spr->x = g_TextListHeaders[TEXT_LIST].x + g_TextDisplayLists[TEXT_LIST][i].x;
 #ifdef VERSION_JP
-            if (D_800A5140[id].advance > 10) {
-                spr->y = D_800A39B0[TEXT_LIST].y + D_800A4140[TEXT_LIST][i].y - 2;
+            if (g_ImageSlots[id].advance > 10) {
+                spr->y = g_TextListHeaders[TEXT_LIST].y + g_TextDisplayLists[TEXT_LIST][i].y - 2;
             } else {
-                spr->y = D_800A39B0[TEXT_LIST].y + D_800A4140[TEXT_LIST][i].y;
+                spr->y = g_TextListHeaders[TEXT_LIST].y + g_TextDisplayLists[TEXT_LIST][i].y;
             }
 #else
-            spr->y = D_800A39B0[TEXT_LIST].y + D_800A4140[TEXT_LIST][i].y;
+            spr->y = g_TextListHeaders[TEXT_LIST].y + g_TextDisplayLists[TEXT_LIST][i].y;
 #endif
         } else {
-            spr->x = D_800A39B0[TEXT_LIST].x + D_800A4140[TEXT_LIST][i].x - 7;
-            spr->y = D_800A39B0[TEXT_LIST].y + D_800A4140[TEXT_LIST][i].y - 9;
+            spr->x = g_TextListHeaders[TEXT_LIST].x + g_TextDisplayLists[TEXT_LIST][i].x - 7;
+            spr->y = g_TextListHeaders[TEXT_LIST].y + g_TextDisplayLists[TEXT_LIST][i].y - 9;
         }
-        spr->u = D_800A5140[id].x * 4;
-        spr->v = D_800A5140[id].y;
-        spr->w = D_800A5140[id].advance;
-        spr->h = D_800A5140[id].height;
-        spr->clut = D_800A4140[TEXT_LIST][i].clut;
-        packet = (TextPacket *)D_1F800164;
+        spr->u = g_ImageSlots[id].x * 4;
+        spr->v = g_ImageSlots[id].y;
+        spr->w = g_ImageSlots[id].advance;
+        spr->h = g_ImageSlots[id].height;
+        spr->clut = g_TextDisplayLists[TEXT_LIST][i].clut;
+        packet = (TextPacket *)sp_NextPrim;
         *packet = *(TextPacket *)spr;
-        AddPrim(D_1F8001E0 + 8, packet);
-        D_1F800164 += sizeof(SprtPrim);
+        AddPrim(sp_CurFrameBuffer + 8, packet);
+        sp_NextPrim += sizeof(SprtPrim);
     }
 #undef TEXT_LIST
 #ifndef VERSION_EU
@@ -3129,19 +3129,19 @@ void func_8004BDE4(void *p) {
         GetGraphType();
     }
 #endif
-    mode = D_1F800164;
+    mode = sp_NextPrim;
     SetDrawMode(mode, 0, 0, 0, 0);
-    AddPrim(D_1F8001E0 + 8, mode);
+    AddPrim(sp_CurFrameBuffer + 8, mode);
     s.m = obj->unkB6;
     s.r[0] = *(s16 *)&obj->unkBE;
     s.r[1] = *(s16 *)&obj->padBF[1];
     s.r[2] = *(s16 *)&obj->unkC2;
     s.r[3] = obj->unkC4;
-    D_1F800164 += 12;
-    func_8004C258(&s, 0, obj->unk1E);
+    sp_NextPrim += 12;
+    Gfx_DrawWindow(&s, 0, obj->unk1E);
 }
 
-/* Build a small parameter block from obj fields 0xBE..0xC4 and call func_8004C258 (probably draws a rectangle/window). */
+/* Build a small parameter block from obj fields 0xBE..0xC4 and call Gfx_DrawWindow (probably draws a rectangle/window). */
 void func_8004C1E4(u8 *a0) {
     u8 unused[0x60];
     LocalC258 s;
@@ -3153,7 +3153,7 @@ void func_8004C1E4(u8 *a0) {
     func_8004EFA8(*(u16 *)(a0 + 0xCA));
 #ifdef VERSION_JP
     if (*(u16 *)(a0 + 0xB6) == 0 || *(u16 *)(a0 + 0xB6) == 3) {
-        p = (SprtPrim *)D_1F800164;
+        p = (SprtPrim *)sp_NextPrim;
         SetSprt(p);
         p->r = 0x80;
         p->g = 0x80;
@@ -3165,13 +3165,13 @@ void func_8004C1E4(u8 *a0) {
         p->w = 0x28;
         p->h = 0x0A;
         p->clut = GetClut(0x160, 0x1E4);
-        AddPrim(D_1F8001E0 + 8, p);
-        D_1F800164 += sizeof(SprtPrim);
-        mode = D_1F800164;
+        AddPrim(sp_CurFrameBuffer + 8, p);
+        sp_NextPrim += sizeof(SprtPrim);
+        mode = sp_NextPrim;
         page = GetGraphType() == 1 || GetGraphType() == 2 ? 36 : 20;
         SetDrawMode(mode, 0, 0, page, 0);
-        AddPrim(D_1F8001E0 + 8, mode);
-        D_1F800164 += 12;
+        AddPrim(sp_CurFrameBuffer + 8, mode);
+        sp_NextPrim += 12;
     }
 #endif
     s.m = -1;
@@ -3179,7 +3179,7 @@ void func_8004C1E4(u8 *a0) {
     s.r[1] = *(u16 *)(a0 + 0xC0);
     s.r[2] = *(u16 *)(a0 + 0xC2);
     s.r[3] = *(u16 *)(a0 + 0xC4);
-    func_8004C258(&s, 0, *(s16 *)(a0 + 0x1E));
+    Gfx_DrawWindow(&s, 0, *(s16 *)(a0 + 0x1E));
 }
 
 typedef struct {
@@ -3214,7 +3214,7 @@ extern WinEdgeUV D_8007EB8C[4];
 extern WinPtrUV D_8007EBAC[8];
 
 /* Draw a window with an optional pointer, textured borders and a solid interior. */
-void func_8004C258(arg0, palette, tpage)
+void Gfx_DrawWindow(arg0, palette, tpage)
 void *arg0;
 s16 palette;
 s16 tpage;
@@ -3379,10 +3379,10 @@ s16 tpage;
             }
             ft4->tpage = tpage;
             {
-                WinPolyFT4 *dst = (WinPolyFT4 *)D_1F800164;
+                WinPolyFT4 *dst = (WinPolyFT4 *)sp_NextPrim;
                 *dst = *ft4;
-                AddPrim(D_1F8001E0 + 8, dst);
-                D_1F800164 += sizeof(WinPolyFT4);
+                AddPrim(sp_CurFrameBuffer + 8, dst);
+                sp_NextPrim += sizeof(WinPolyFT4);
             }
         }
     }
@@ -3409,10 +3409,10 @@ s16 tpage;
         spr->w = 8;
         spr->h = 8;
         spr->clut = GetClut(0x160, palette + 0x1E3);
-        dst = (WinSprt *)D_1F800164;
+        dst = (WinSprt *)sp_NextPrim;
         *dst = *spr;
-        AddPrim(D_1F8001E0 + 8, dst);
-        D_1F800164 += sizeof(WinSprt);
+        AddPrim(sp_CurFrameBuffer + 8, dst);
+        sp_NextPrim += sizeof(WinSprt);
     }
 
     pts[0][0] = p->r[0] + 8;
@@ -3476,10 +3476,10 @@ s16 tpage;
         ft4->v3 = D_8007EB8C[i].v3;
         ft4->clut = GetClut(0x160, palette + 0x1E3);
         ft4->tpage = tpage;
-        dst = (WinPolyFT4 *)D_1F800164;
+        dst = (WinPolyFT4 *)sp_NextPrim;
         *dst = *ft4;
-        AddPrim(D_1F8001E0 + 8, dst);
-        D_1F800164 += sizeof(WinPolyFT4);
+        AddPrim(sp_CurFrameBuffer + 8, dst);
+        sp_NextPrim += sizeof(WinPolyFT4);
     }
 
     ((u8 *)tile)[3] = 3;
@@ -3504,16 +3504,16 @@ s16 tpage;
     tile->w = p->r[2] - 16;
     tile->h = p->r[3] - 16;
     {
-        WinTile *dst = (WinTile *)D_1F800164;
+        WinTile *dst = (WinTile *)sp_NextPrim;
         *dst = *tile;
-        AddPrim(D_1F8001E0 + 8, dst);
-        D_1F800164 += sizeof(WinTile);
+        AddPrim(sp_CurFrameBuffer + 8, dst);
+        sp_NextPrim += sizeof(WinTile);
     }
     {
-        u8 *mode = D_1F800164;
+        u8 *mode = sp_NextPrim;
         SetDrawMode(mode, 0, 0, tpage, NULL);
-        AddPrim(D_1F8001E0 + 8, mode);
-        D_1F800164 += 12;
+        AddPrim(sp_CurFrameBuffer + 8, mode);
+        sp_NextPrim += 12;
     }
 }
 
@@ -3531,21 +3531,21 @@ void func_8004CC84(Obj *obj_arg) {
     D_1F800060.x = obj->x.h.i;
     D_1F800060.y = obj->y.h.i;
 #ifdef VERSION_JP
-    if (*(s32 *)&D_8009BCC8 == 0x10005) {
+    if (*(s32 *)&g_Stage == 0x10005) {
 #else
-    if (*(s32 *)&D_8009BCC8 == 0x10005 && D_1F8001D4->exitRequest != 3) {
+    if (*(s32 *)&g_Stage == 0x10005 && sp_CurThread->exitRequest != 3) {
 #endif
         D_1F800060.z = obj->z.h.i >> 2;
     } else {
         D_1F800060.z = obj->z.h.i;
     }
     {
-        /* Keep matrix pointer in a0 so GCC does not CSE &D_1F8000C0 into a saved register. */
-        register GteMatrix *m1 asm("a0") = &D_1F8000C0.mat;
+        /* Keep matrix pointer in a0 so GCC does not CSE &sp_ViewCam into a saved register. */
+        register GteMatrix *m1 asm("a0") = &sp_ViewCam.mat;
         SetRotMatrix(m1);
     }
     {
-        register GteMatrix *m2 asm("a0") = &D_1F8000C0.mat;
+        register GteMatrix *m2 asm("a0") = &sp_ViewCam.mat;
         SetTransMatrix(m2);
     }
     gte_ldv0(&D_1F800060);
@@ -3577,7 +3577,7 @@ void func_8004CC84(Obj *obj_arg) {
             part = (u8 *)(*(volatile s32 *)&obj->model);
         }
         idx = *anim;
-        q = (WinPolyFT4 *)D_1F800164;
+        q = (WinPolyFT4 *)sp_NextPrim;
         base += idx * 2;
         part += base[1];
         q->code = 0x2C;
@@ -3600,10 +3600,10 @@ void func_8004CC84(Obj *obj_arg) {
         /* Identical-arm branch collapses in jump2 after keeping base and xy loads before part and q. */
         if (base) {
             part = (u8 *)(*(volatile s32 *)&obj->model);
-            q = (WinPolyFT4 *)D_1F800164;
+            q = (WinPolyFT4 *)sp_NextPrim;
         } else {
             part = (u8 *)(*(volatile s32 *)&obj->model);
-            q = (WinPolyFT4 *)D_1F800164;
+            q = (WinPolyFT4 *)sp_NextPrim;
         }
         {
             u32 idx = *anim;
@@ -3694,12 +3694,12 @@ void func_8004CC84(Obj *obj_arg) {
             *(u16 *)((u8 *)q + 0xE) = clut;
         }
         offset = (obj->depth + z) * 4;
-        start = (u32)(D_1F8001E0 + 16);
+        start = (u32)(sp_CurFrameBuffer + 16);
         if (offset < 0) {
             offset = 0;
         }
         entry = (u32 *)(offset + start);
-        if ((u32)((u8 *)entry - D_1F8001E0) >= 0xCA0) {
+        if ((u32)((u8 *)entry - sp_CurFrameBuffer) >= 0xCA0) {
             failed = 1;
         } else {
             previous = *entry;
@@ -3709,11 +3709,11 @@ void func_8004CC84(Obj *obj_arg) {
         }
     }
     if (!failed) {
-        D_1F800164 += sizeof(*q);
+        sp_NextPrim += sizeof(*q);
     }
 }
 
-/* Runs func_80045EFC over a queue of pointers. First pass (D_1F8001C6 == 0) drains the queue at
+/* Runs Render_DispatchObjects over a queue of pointers. First pass (D_1F8001C6 == 0) drains the queue at
  * D_1F800228/D_1F800248 while recording its start/count in D_1F80026C/D_1F800256; later passes replay
  * the recorded list. */
 void func_8004CFE0(void) {
@@ -3721,7 +3721,7 @@ void func_8004CFE0(void) {
         s32 n = D_1F800256;
         void **q = D_1F80026C;
         while (n != 0) {
-            func_80045EFC(*q++);
+            Render_DispatchObjects(*q++);
             n--;
         }
     } else {
@@ -3730,7 +3730,7 @@ void func_8004CFE0(void) {
         while (D_1F800248 != 0) {
             void *e = *D_1F800228++;
             D_1F800248--;
-            func_80045EFC(e);
+            Render_DispatchObjects(e);
         }
     }
 }
@@ -3741,7 +3741,7 @@ void func_8004D0C0(void) {
         s32 n = D_1F800254;
         void **q = D_1F800268;
         while (n != 0) {
-            func_80045EFC(*q++);
+            Render_DispatchObjects(*q++);
             n--;
         }
     } else {
@@ -3750,13 +3750,13 @@ void func_8004D0C0(void) {
         while (D_1F80024C != 0) {
             void *e = *D_1F800224++;
             D_1F80024C--;
-            func_80045EFC(e);
+            Render_DispatchObjects(e);
         }
     }
 }
 
 /* Draws object o's model: copies the base camera matrix (func_80024AEC) into scratch D_1F800000,
- * rotates o's position (+0x12/+0x16/+0x1A) by the view matrix D_1F8000C0 and adds the view
+ * rotates o's position (+0x12/+0x16/+0x1A) by the view matrix sp_ViewCam and adds the view
  * translation, sets it as the GTE translation, then renders model o+0xA0 into OT slot o+0xF. */
 void func_8004D1A0(u8 *o) {
     GteMatrix *m = &D_1F800000;
@@ -3766,13 +3766,13 @@ void func_8004D1A0(u8 *o) {
     v->x = A16(o, 0x12);
     D_1F800060.y = A16(o, 0x16);
     D_1F800060.z = A16(o, 0x1A);
-    SetRotMatrix(&D_1F8000C0.mat);
+    SetRotMatrix(&sp_ViewCam.mat);
     ApplyRotMatrix(v, m->t);
-    m->t[0] += D_1F8000C0.mat.t[0];
-    D_1F800000.t[1] += D_1F8000C0.mat.t[1];
-    D_1F800000.t[2] += D_1F8000C0.mat.t[2];
+    m->t[0] += sp_ViewCam.mat.t[0];
+    D_1F800000.t[1] += sp_ViewCam.mat.t[1];
+    D_1F800000.t[2] += sp_ViewCam.mat.t[2];
     SetTransMatrix(m);
-    func_80026694(PTR(o, 0xA0), D_1F8001E0 + 0x10 + (s8)o[0xF] * 4, o, o[0xA4]);
+    func_80026694(PTR(o, 0xA0), sp_CurFrameBuffer + 0x10 + (s8)o[0xF] * 4, o, o[0xA4]);
 }
 
 /* Render the model with its rotation axes selected by the frame parity. */
@@ -3799,14 +3799,14 @@ void func_8004D2A8(u8 *obj) {
     matrix = &D_1F800000;
     D_1F800068.y = A16(obj, 0x16);
     D_1F800068.z = A16(obj, 0x1A);
-    MulMatrix0(&D_1F8000C0.mat, &D_1F800020, matrix);
+    MulMatrix0(&sp_ViewCam.mat, &D_1F800020, matrix);
     ApplyRotMatrix(position, matrix->t);
-    matrix->t[0] += D_1F8000C0.mat.t[0];
-    D_1F800000.t[1] += D_1F8000C0.mat.t[1];
-    D_1F800000.t[2] += D_1F8000C0.mat.t[2];
+    matrix->t[0] += sp_ViewCam.mat.t[0];
+    D_1F800000.t[1] += sp_ViewCam.mat.t[1];
+    D_1F800000.t[2] += sp_ViewCam.mat.t[2];
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
-    func_80026694(PTR(obj, 0xA0), D_1F8001E0 + 0x10 + (s8)obj[0xF] * 4, obj, obj[0xA4]);
+    func_80026694(PTR(obj, 0xA0), sp_CurFrameBuffer + 0x10 + (s8)obj[0xF] * 4, obj, obj[0xA4]);
 }
 
 /* Render the animated model with its rotation axes selected by the frame parity. */
@@ -3833,14 +3833,14 @@ void func_8004D448(u8 *obj) {
     matrix = &D_1F800000;
     D_1F800068.y = A16(obj, 0x16);
     D_1F800068.z = A16(obj, 0x1A);
-    MulMatrix0(&D_1F8000C0.mat, &D_1F800020, matrix);
+    MulMatrix0(&sp_ViewCam.mat, &D_1F800020, matrix);
     ApplyRotMatrix(position, matrix->t);
-    matrix->t[0] += D_1F8000C0.mat.t[0];
-    D_1F800000.t[1] += D_1F8000C0.mat.t[1];
-    D_1F800000.t[2] += D_1F8000C0.mat.t[2];
+    matrix->t[0] += sp_ViewCam.mat.t[0];
+    D_1F800000.t[1] += sp_ViewCam.mat.t[1];
+    D_1F800000.t[2] += sp_ViewCam.mat.t[2];
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
-    func_80026E48(PTR(obj, 0xA0), D_1F8001E0 + 0x10 + (s8)obj[0xF] * 4, obj, PTR(obj, 0xA8), obj[0xA4]);
+    func_80026E48(PTR(obj, 0xA0), sp_CurFrameBuffer + 0x10 + (s8)obj[0xF] * 4, obj, PTR(obj, 0xA8), obj[0xA4]);
 }
 
 extern Vec3W D_1F800040;
@@ -3878,15 +3878,15 @@ void func_8004D5F0(u8 *obj) {
     matrix = &D_1F800000;
     D_1F800068.y = A16(obj, 0x16);
     D_1F800068.z = A16(obj, 0x1A);
-    MulMatrix0(&D_1F8000C0.mat, &D_1F800020, matrix);
+    MulMatrix0(&sp_ViewCam.mat, &D_1F800020, matrix);
     ApplyRotMatrix(position, matrix->t);
-    matrix->t[0] += D_1F8000C0.mat.t[0];
-    D_1F800000.t[1] += D_1F8000C0.mat.t[1];
-    D_1F800000.t[2] += D_1F8000C0.mat.t[2];
+    matrix->t[0] += sp_ViewCam.mat.t[0];
+    D_1F800000.t[1] += sp_ViewCam.mat.t[1];
+    D_1F800000.t[2] += sp_ViewCam.mat.t[2];
     ScaleMatrix(matrix, scale);
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
-    func_80026694(PTR(obj, 0xA0), D_1F8001E0 + 0x10 + (s8)obj[0xF] * 4, obj, obj[0xA4]);
+    func_80026694(PTR(obj, 0xA0), sp_CurFrameBuffer + 0x10 + (s8)obj[0xF] * 4, obj, obj[0xA4]);
 }
 
 /* Rotate the model and translate it by the fixed display offsets. */
@@ -3921,10 +3921,10 @@ void func_8004D7E0(u8 *obj) {
     D_1F800000.t[2] += 544;
     SetRotMatrix(matrix);
     SetTransMatrix(matrix);
-    func_800279E8(PTR(obj, 0xA0), (s32)(D_1F8001E0 + 0x10 + (s8)obj[0xF] * 4), (s32)obj);
+    func_800279E8(PTR(obj, 0xA0), (s32)(sp_CurFrameBuffer + 0x10 + (s8)obj[0xF] * 4), (s32)obj);
 }
 
-/* Like func_8004D1A0 but the model has its own rotation: local matrix = view (D_1F8000C0) x
+/* Like func_8004D1A0 but the model has its own rotation: local matrix = view (sp_ViewCam) x
  * o+0x48, then translates by the rotated position and renders o+0xA0 via func_80026694. */
 void func_8004D91C(u8 *o) {
     GteSVec *v = &D_1F800060;
@@ -3933,14 +3933,14 @@ void func_8004D91C(u8 *o) {
     D_1F800060.y = A16(o, 0x16);
     D_1F800060.z = A16(o, 0x1A);
     m = &D_1F800000;
-    MulMatrix0(&D_1F8000C0.mat, o + 0x48, m);
+    MulMatrix0(&sp_ViewCam.mat, o + 0x48, m);
     ApplyRotMatrix(v, m->t);
-    m->t[0] += D_1F8000C0.mat.t[0];
-    D_1F800000.t[1] += D_1F8000C0.mat.t[1];
-    D_1F800000.t[2] += D_1F8000C0.mat.t[2];
+    m->t[0] += sp_ViewCam.mat.t[0];
+    D_1F800000.t[1] += sp_ViewCam.mat.t[1];
+    D_1F800000.t[2] += sp_ViewCam.mat.t[2];
     SetRotMatrix(m);
     SetTransMatrix(m);
-    func_80026694(PTR(o, 0xA0), D_1F8001E0 + 0x10 + (s8)o[0xF] * 4, o, o[0xA4]);
+    func_80026694(PTR(o, 0xA0), sp_CurFrameBuffer + 0x10 + (s8)o[0xF] * 4, o, o[0xA4]);
 }
 
 /* Same as func_8004D91C but renders with the animated-model routine func_80026E48 (anim data o+0xA8). */
@@ -3951,31 +3951,31 @@ void func_8004DA28(u8 *o) {
     D_1F800060.y = A16(o, 0x16);
     D_1F800060.z = A16(o, 0x1A);
     m = &D_1F800000;
-    MulMatrix0(&D_1F8000C0.mat, o + 0x48, m);
+    MulMatrix0(&sp_ViewCam.mat, o + 0x48, m);
     ApplyRotMatrix(v, m->t);
-    m->t[0] += D_1F8000C0.mat.t[0];
-    D_1F800000.t[1] += D_1F8000C0.mat.t[1];
-    D_1F800000.t[2] += D_1F8000C0.mat.t[2];
+    m->t[0] += sp_ViewCam.mat.t[0];
+    D_1F800000.t[1] += sp_ViewCam.mat.t[1];
+    D_1F800000.t[2] += sp_ViewCam.mat.t[2];
     SetRotMatrix(m);
     SetTransMatrix(m);
-    func_80026E48(PTR(o, 0xA0), D_1F8001E0 + 0x10 + (s8)o[0xF] * 4, o, PTR(o, 0xA8), o[0xA4]);
+    func_80026E48(PTR(o, 0xA0), sp_CurFrameBuffer + 0x10 + (s8)o[0xF] * 4, o, PTR(o, 0xA8), o[0xA4]);
 }
 
-/* Renders the D_800B00F8 model list (count at +3, pointers from +4) with the view matrix; stage
+/* Renders the g_ModelList model list (count at +3, pointers from +4) with the view matrix; stage
  * 0x60009 uses its overlay renderer func_8011F5C4, otherwise func_80027600. */
 void func_8004DB3C(void) {
     s32 i;
     ModelList *l;
-    SetRotMatrix(&D_1F8000C0.mat);
-    SetTransMatrix(&D_1F8000C0.mat);
-    l = (ModelList *)D_800B00F8;
-    if (*(s32 *)&D_8009BCC8 == 0x60009) {
+    SetRotMatrix(&sp_ViewCam.mat);
+    SetTransMatrix(&sp_ViewCam.mat);
+    l = (ModelList *)g_ModelList;
+    if (*(s32 *)&g_Stage == 0x60009) {
         for (i = 0; i < l->count; i++) {
-            func_8011F5C4(l->models[i], D_1F8001E0 + 0x10);
+            func_8011F5C4(l->models[i], sp_CurFrameBuffer + 0x10);
         }
     } else {
         for (i = 0; i < l->count; i++) {
-            func_80027600(l->models[i], D_1F8001E0 + 0x10);
+            func_80027600(l->models[i], sp_CurFrameBuffer + 0x10);
         }
     }
 }
@@ -3986,7 +3986,7 @@ void func_8004DC34(void) {
         s32 n = D_1F800258;
         void **q = D_1F800274;
         while (n != 0) {
-            func_80045EFC(*q++);
+            Render_DispatchObjects(*q++);
             n--;
         }
     } else {
@@ -3995,7 +3995,7 @@ void func_8004DC34(void) {
         while (D_1F800242 != 0) {
             void *e = *D_1F800230++;
             D_1F800242--;
-            func_80045EFC(e);
+            Render_DispatchObjects(e);
         }
     }
 }
@@ -4008,7 +4008,7 @@ void func_8011DA28(Obj *);
 void func_80116308(Obj *);
 
 /* Replay the saved queue or save and drain the current one. */
-void func_8004DD14(void) {
+void DrawQueue_SaveOrReplay(void) {
     s32 count;
     void **queue;
     Obj *obj;
@@ -4037,10 +4037,10 @@ void func_8004DD14(void) {
                 }
                 break;
             case 4:
-                if (D_8009BCA0.stage == 4) {
+                if (g_GameState.stage == 4) {
                     func_8011DA28(obj);
                 }
-                if (D_8009BCA0.stage == 12) {
+                if (g_GameState.stage == 12) {
                     func_80116308(obj);
                 }
                 break;
@@ -4070,10 +4070,10 @@ void func_8004DD14(void) {
                 }
                 break;
             case 4:
-                if (D_8009BCA0.stage == 4) {
+                if (g_GameState.stage == 4) {
                     func_8011DA28(obj);
                 }
-                if (D_8009BCA0.stage == 12) {
+                if (g_GameState.stage == 12) {
                     func_80116308(obj);
                 }
                 break;
@@ -4095,17 +4095,17 @@ void func_8004DFA0(Obj *obj) {
     } else {
         depth = (s8)((u8 *)obj)[0xF];
     }
-    mode = D_1F800164;
+    mode = sp_NextPrim;
     SetDrawMode(mode, 0, 0, 0, 0);
-    AddPrim(D_1F8001E0 + (depth * 4 + 0xC90), mode);
-    D_1F800164 += 12;
+    AddPrim(sp_CurFrameBuffer + (depth * 4 + 0xC90), mode);
+    sp_NextPrim += 12;
     t = (SprFrameRef *)obj->model;
     t += *(u16 *)obj->anim;
     f = PTR(obj, 0x3C) + t->off;
     n = t->unk0;
     tpage = A16(f, 6);
     do {
-        p = (SprtPrim *)D_1F800164;
+        p = (SprtPrim *)sp_NextPrim;
         p->w = f[0xA];
         p->h = f[0xB];
         p->x = obj->x.h.i + (s8)f[0xE];
@@ -4123,16 +4123,16 @@ void func_8004DFA0(Obj *obj) {
             if (obj->unkD & 1) {
                 p->clut = obj->unk8;
             }
-            AddPrim(D_1F8001E0 + (depth * 4 + 0xC90), p);
-            D_1F800164 += sizeof(SprtPrim);
+            AddPrim(sp_CurFrameBuffer + (depth * 4 + 0xC90), p);
+            sp_NextPrim += sizeof(SprtPrim);
         }
         f += 16;
         n--;
     } while (n);
-    mode = D_1F800164;
+    mode = sp_NextPrim;
     SetDrawMode(mode, 0, 0, obj->unk1E + tpage, 0);
-    AddPrim(D_1F8001E0 + (depth * 4 + 0xC90), mode);
-    D_1F800164 += 12;
+    AddPrim(sp_CurFrameBuffer + (depth * 4 + 0xC90), mode);
+    sp_NextPrim += 12;
 }
 
 typedef struct {
@@ -4160,7 +4160,7 @@ void func_8004E244(Obj *obj) {
 #endif
 
     while (part->tpage != 0x7FFF) {
-        p = (SprtPrim *)D_1F800164;
+        p = (SprtPrim *)sp_NextPrim;
         SetSprt(p);
         SetSemiTrans(p, part->semiTrans);
         p->r = 128;
@@ -4178,12 +4178,12 @@ void func_8004E244(Obj *obj) {
         p->u = part->u;
         p->v = part->v;
         p->clut = GetClut(part->clutX, part->clutY);
-        AddPrim(D_1F8001E0 + (obj->depth * 4 + 0xC90), p);
-        D_1F800164 += sizeof(SprtPrim);
-        mode = D_1F800164;
+        AddPrim(sp_CurFrameBuffer + (obj->depth * 4 + 0xC90), p);
+        sp_NextPrim += sizeof(SprtPrim);
+        mode = sp_NextPrim;
         SetDrawMode(mode, 0, 0, part->tpage, 0);
-        AddPrim(D_1F8001E0 + (obj->depth * 4 + 0xC90), mode);
-        D_1F800164 += 12;
+        AddPrim(sp_CurFrameBuffer + (obj->depth * 4 + 0xC90), mode);
+        sp_NextPrim += 12;
         part++;
     }
 #ifdef VERSION_EU
@@ -4197,7 +4197,7 @@ void func_8004E244(Obj *obj) {
 #endif
 }
 
-/* Probably a timer/trigger check: unless D_8009C618==3, arm D_800B0778 to 120 and call func_8004E468 when it reaches 0 and bit0 of D_800B0770 is set. */
+/* Probably a timer/trigger check: unless D_8009C618==3, arm D_800B0778 to 120 and call Hud_Draw when it reaches 0 and bit0 of D_800B0770 is set. */
 void func_8004E3EC(void) {
     u8 *p = D_800B0770;
     if (D_8009C618 != 3) {
@@ -4209,14 +4209,14 @@ void func_8004E3EC(void) {
 #else
         if (D_800B0778 == 0 && (*p & 1)) {
 #endif
-            func_8004E468(p);
+            Hud_Draw(p);
         }
     }
 }
 
 extern Pos16 D_8007EC5C[];
 /* Draws the HUD: sets the tpage from the current draw env, draws the HUD parts, then the 3 item slots (highlighting the selected one, or ones flagged in D_800B07C8). */
-void func_8004E468(u8 *p) {
+void Hud_Draw(u8 *p) {
     DrawEnvBuf env;
     s32 i;
     GetDrawEnv(&env);
@@ -4302,7 +4302,7 @@ void func_8004E714(void *obj, s32 px, s32 py) {
     f = PTR(obj, 0x18) + t->off;
     n = t->unk0;
     do {
-        p = (SprtPrim *)D_1F800164;
+        p = (SprtPrim *)sp_NextPrim;
         SetSprt(p);
         p->code |= 1;
         SetSemiTrans(p, 1);
@@ -4315,8 +4315,8 @@ void func_8004E714(void *obj, s32 px, s32 py) {
         p->clut = A16(f, 2);
         n--;
         f += 0x10;
-        AddPrim(D_1F8001E0 + 4, p);
-        D_1F800164 += sizeof(SprtPrim);
+        AddPrim(sp_CurFrameBuffer + 4, p);
+        sp_NextPrim += sizeof(SprtPrim);
     } while (n);
     func_8004F24C(21, 1);
 }
@@ -4339,7 +4339,7 @@ void func_8004E900(void *obj, s32 px, s32 py, s32 amount) {
     for (i = 0; i < D_8009BCD9; i++) {
         t = ((HudDigits *)obj)->sprites;
         t += *((HudDigits *)obj)->segments[i];
-        p = (SprtPrim *)D_1F800164;
+        p = (SprtPrim *)sp_NextPrim;
         f = PTR(obj, 0x18) + t->off;
         SetSprt(p);
         p->code |= 1;
@@ -4379,8 +4379,8 @@ void func_8004E900(void *obj, s32 px, s32 py, s32 amount) {
             p->clut = GetClut(0x170, 0x1F8);
         }
 #endif
-        AddPrim(D_1F8001E0 + 4, p);
-        D_1F800164 += sizeof(SprtPrim);
+        AddPrim(sp_CurFrameBuffer + 4, p);
+        sp_NextPrim += sizeof(SprtPrim);
     }
 #ifdef VERSION_JP
     func_8004F3DC(obj, x, y, *D_80012208[S16(obj, 0x52)]);
@@ -4406,7 +4406,7 @@ void func_8004EB10(void *obj, s32 slot, s32 px, s32 py, s32 flag) {
     }
     t = ((HudDigits *)obj)->sprites;
     t += *((HudDigits *)obj)->slotFrame;
-    p = (SprtPrim *)D_1F800164;
+    p = (SprtPrim *)sp_NextPrim;
     f = PTR(obj, 0x18) + t->off;
     SetSprt(p);
     p->code |= 1;
@@ -4417,8 +4417,8 @@ void func_8004EB10(void *obj, s32 slot, s32 px, s32 py, s32 flag) {
     p->w = f[0xA];
     p->h = f[0xB];
     p->clut = GetClut(0x150, slot * 4 + (s16)(((HudDigits *)obj)->palette[slot] + 0x1E4));
-    AddPrim(D_1F8001E0 + 4, p);
-    D_1F800164 += sizeof(SprtPrim);
+    AddPrim(sp_CurFrameBuffer + 4, p);
+    sp_NextPrim += sizeof(SprtPrim);
     func_8004F24C(20, 1);
 
     rect.x = x + 19;
@@ -4475,7 +4475,7 @@ void func_8004ED80(void *obj, s32 px, s32 py) {
     case 9:
         t = *(SprFrameRef **)((u8 *)obj + 0x18);
         t += *D_80012314;
-        p = (SprtPrim *)D_1F800164;
+        p = (SprtPrim *)sp_NextPrim;
         f = PTR(obj, 0x18) + t->off;
         SetSprt(p);
         p->code |= 1;
@@ -4487,8 +4487,8 @@ void func_8004ED80(void *obj, s32 px, s32 py) {
         p->w = f[0xA];
         p->h = f[0xB];
         p->clut = 0x7E14;
-        AddPrim(D_1F8001E0 + 4, p);
-        D_1F800164 += sizeof(SprtPrim);
+        AddPrim(sp_CurFrameBuffer + 4, p);
+        sp_NextPrim += sizeof(SprtPrim);
         func_8004F24C(20, 1);
         break;
     }
@@ -4503,44 +4503,44 @@ void func_8004EFA8(s32 list) {
 
     GetDrawEnv(&env);
     func_8004F24C(env.tpage, 1);
-    for (i = 0; i < D_800A39B0[list].count; i++) {
-        id = D_800A4140[list][i].id;
+    for (i = 0; i < g_TextListHeaders[list].count; i++) {
+        id = g_TextDisplayLists[list][i].id;
         if (id & 0x8000) {
-            D_800A4140[list][i].id = id & 0x7FFF;
+            g_TextDisplayLists[list][i].id = id & 0x7FFF;
             continue;
         }
-        p = (SprtPrim *)D_1F800164;
+        p = (SprtPrim *)sp_NextPrim;
         SetSprt(p);
         p->code |= 1;
         id &= 0xFFF;
-        if (D_800A5140[id].unk9 == 0) {
-            p->x = D_800A39B0[list].x + D_800A4140[list][i].x;
-            if (D_800A5140[id].advance > 10) {
-                p->y = D_800A39B0[list].y + D_800A4140[list][i].y - 2;
+        if (g_ImageSlots[id].unk9 == 0) {
+            p->x = g_TextListHeaders[list].x + g_TextDisplayLists[list][i].x;
+            if (g_ImageSlots[id].advance > 10) {
+                p->y = g_TextListHeaders[list].y + g_TextDisplayLists[list][i].y - 2;
             } else {
-                p->y = D_800A39B0[list].y + D_800A4140[list][i].y;
+                p->y = g_TextListHeaders[list].y + g_TextDisplayLists[list][i].y;
             }
         } else {
-            p->x = D_800A39B0[list].x + D_800A4140[list][i].x - 11;
-            p->y = D_800A39B0[list].y + D_800A4140[list][i].y - 10;
+            p->x = g_TextListHeaders[list].x + g_TextDisplayLists[list][i].x - 11;
+            p->y = g_TextListHeaders[list].y + g_TextDisplayLists[list][i].y - 10;
         }
-        p->u = D_800A5140[id].x * 4;
-        p->v = D_800A5140[id].y;
-        p->w = D_800A5140[id].advance;
-        p->h = D_800A5140[id].height;
+        p->u = g_ImageSlots[id].x * 4;
+        p->v = g_ImageSlots[id].y;
+        p->w = g_ImageSlots[id].advance;
+        p->h = g_ImageSlots[id].height;
         p->clut = GetClut(0x160, 0x1E3);
-        AddPrim(D_1F8001E0 + 4, p);
-        D_1F800164 += sizeof(SprtPrim);
+        AddPrim(sp_CurFrameBuffer + 4, p);
+        sp_NextPrim += sizeof(SprtPrim);
     }
     func_8004F24C(0, 1);
 }
 
-/* Allocate a DR_MODE primitive from the prim pool (D_1F800164), set tpage, link into OT slot z. */
+/* Allocate a DR_MODE primitive from the prim pool (sp_NextPrim), set tpage, link into OT slot z. */
 void func_8004F24C(s32 tpage, s32 z) {
-    u8 *prim = D_1F800164;
+    u8 *prim = sp_NextPrim;
     SetDrawMode(prim, 0, 0, (s16)tpage, 0);
-    AddPrim(D_1F8001E0 + z * 4, prim);
-    D_1F800164 += 0xC;
+    AddPrim(sp_CurFrameBuffer + z * 4, prim);
+    sp_NextPrim += 0xC;
 }
 
 /* Emits a semi-transparent SPRT for frame idx of sprite bank o+0x18 (table of 4-byte entries whose
@@ -4552,7 +4552,7 @@ void func_8004F2CC(u8 *o, s32 px, s32 py, u16 idx) {
     u8 *f;
     SprFrameRef *t = *(SprFrameRef **)(o + 0x18);
     t += idx;
-    p = (SprtPrim *)D_1F800164;
+    p = (SprtPrim *)sp_NextPrim;
     f = PTR(o, 0x18) + t->off;
     SetSprt(p);
     p->code |= 1;
@@ -4564,8 +4564,8 @@ void func_8004F2CC(u8 *o, s32 px, s32 py, u16 idx) {
     p->w = f[0xA];
     p->h = f[0xB];
     p->clut = A16(f, 2);
-    AddPrim(D_1F8001E0 + 4, p);
-    D_1F800164 += 0x14;
+    AddPrim(sp_CurFrameBuffer + 4, p);
+    sp_NextPrim += 0x14;
 }
 
 /* Multi-part version of func_8004F2CC: frame idx of bank o+0x18 is {count, offset} and points at
@@ -4579,7 +4579,7 @@ void func_8004F3DC(u8 *o, s16 x, s16 y, u16 idx) {
     f = PTR(o, 0x18) + t->off;
     n = t->unk0;
     do {
-        p = (SprtPrim *)D_1F800164;
+        p = (SprtPrim *)sp_NextPrim;
         SetSprt(p);
         p->code |= 1;
         SetSemiTrans(p, 0);
@@ -4592,14 +4592,14 @@ void func_8004F3DC(u8 *o, s16 x, s16 y, u16 idx) {
         p->clut = A16(f, 2);
         n--;
         f += 0x10;
-        AddPrim(D_1F8001E0 + 4, p);
-        D_1F800164 += 0x14;
+        AddPrim(sp_CurFrameBuffer + 4, p);
+        sp_NextPrim += 0x14;
     } while (n != 0);
 }
 
 /* Allocate a TILE primitive (code 0x60) with colour r,g,b and the given rect, add to OT slot 1. */
 void func_8004F510(TileRect *rect, u8 r, u8 g, u8 b) {
-    TilePrim *prim = (TilePrim *)D_1F800164;
+    TilePrim *prim = (TilePrim *)sp_NextPrim;
     prim->len = 3;
     prim->code = 0x60;
     prim->r = r;
@@ -4609,8 +4609,8 @@ void func_8004F510(TileRect *rect, u8 r, u8 g, u8 b) {
     prim->y = rect->y;
     prim->w = rect->w;
     prim->h = rect->h;
-    AddPrim(D_1F8001E0 + 4, prim);
-    D_1F800164 += 0x10;
+    AddPrim(sp_CurFrameBuffer + 4, prim);
+    sp_NextPrim += 0x10;
 }
 
 typedef struct {
@@ -4650,7 +4650,7 @@ void func_8004F5A4(void) {
     register u8 width __asm__("$4");
     SprFrameRef *frame;
 
-    tile = (TilePrim *)D_1F800164;
+    tile = (TilePrim *)sp_NextPrim;
     tile->w = 320;
     tile->h = 240;
     tile->x = 0;
@@ -4661,14 +4661,14 @@ void func_8004F5A4(void) {
     tile->r = 32;
     tile->g = 32;
     tile->b = 32;
-    AddPrim(D_1F8001E0 + 16, tile);
-    D_1F800164 += sizeof(TilePrim);
-    mode = D_1F800164;
+    AddPrim(sp_CurFrameBuffer + 16, tile);
+    sp_NextPrim += sizeof(TilePrim);
+    mode = sp_NextPrim;
     SetDrawMode(mode, 0, 0, 0, 0);
-    AddPrim(D_1F8001E0 + 16, mode);
-    D_1F800164 += 12;
+    AddPrim(sp_CurFrameBuffer + 16, mode);
+    sp_NextPrim += 12;
     if (D_8009C10B[0] < 4) {
-        tile = (TilePrim *)D_1F800164;
+        tile = (TilePrim *)sp_NextPrim;
         tile->w = 48;
         tile->h = 12;
         tile->x = 136;
@@ -4679,12 +4679,12 @@ void func_8004F5A4(void) {
         tile->r = 255;
         tile->g = 255;
         tile->b = 0;
-        AddPrim(D_1F8001E0 + 4, tile);
-        D_1F800164 += sizeof(TilePrim);
-        mode = D_1F800164;
+        AddPrim(sp_CurFrameBuffer + 4, tile);
+        sp_NextPrim += sizeof(TilePrim);
+        mode = sp_NextPrim;
         SetDrawMode(mode, 0, 0, 0, 0);
-        AddPrim(D_1F8001E0 + 4, mode);
-        D_1F800164 += 12;
+        AddPrim(sp_CurFrameBuffer + 4, mode);
+        sp_NextPrim += 12;
     }
     i = (D_8009C10B[0] < 4) ? 5 : 1;
     for (; i >= 0; i--) {
@@ -4693,7 +4693,7 @@ void func_8004F5A4(void) {
         count = frame->unk0;
         part = (u8 *)D_1F8002D8 + frame->off;
         do {
-            quad = (MenuQuad *)D_1F800164;
+            quad = (MenuQuad *)sp_NextPrim;
             quad->len = 9;
             quad->code = 0x2D;
             if (i == 0) {
@@ -4734,12 +4734,12 @@ void func_8004F5A4(void) {
             quad->y3 = quad->y2;
             if (i == 0) {
                 quad->clut = GetClut(352, 485);
-                AddPrim(D_1F8001E0 + 8, quad);
+                AddPrim(sp_CurFrameBuffer + 8, quad);
             } else {
                 quad->clut = GetClut(352, 483);
-                AddPrim(D_1F8001E0, quad);
+                AddPrim(sp_CurFrameBuffer, quad);
             }
-            D_1F800164 += sizeof(MenuQuad);
+            sp_NextPrim += sizeof(MenuQuad);
             part += 16;
         } while (--count);
     }
@@ -4796,7 +4796,7 @@ void func_8004F5A4(void) {
         line = D_8007ED50;
         break;
     }
-    tile = (TilePrim *)D_1F800164;
+    tile = (TilePrim *)sp_NextPrim;
     tile->x = 0;
     tile->y = 0;
     tile->w = 320;
@@ -4807,14 +4807,14 @@ void func_8004F5A4(void) {
     tile->r = 32;
     tile->g = 32;
     tile->b = 32;
-    AddPrim(D_1F8001E0 + 16, tile);
-    D_1F800164 += sizeof(TilePrim);
-    mode = D_1F800164;
+    AddPrim(sp_CurFrameBuffer + 16, tile);
+    sp_NextPrim += sizeof(TilePrim);
+    mode = sp_NextPrim;
     SetDrawMode(mode, 0, 0, 0, 0);
-    AddPrim(D_1F8001E0 + 16, mode);
-    D_1F800164 += 12;
+    AddPrim(sp_CurFrameBuffer + 16, mode);
+    sp_NextPrim += 12;
 #else
-    tile = (TilePrim *)D_1F800164;
+    tile = (TilePrim *)sp_NextPrim;
     tile->w = 320;
     tile->h = 240;
     tile->x = 0;
@@ -4825,12 +4825,12 @@ void func_8004F5A4(void) {
     tile->r = 32;
     tile->g = 32;
     tile->b = 32;
-    AddPrim(D_1F8001E0 + 16, tile);
-    D_1F800164 += sizeof(TilePrim);
-    mode = D_1F800164;
+    AddPrim(sp_CurFrameBuffer + 16, tile);
+    sp_NextPrim += sizeof(TilePrim);
+    mode = sp_NextPrim;
     SetDrawMode(mode, 0, 0, 0, 0);
-    AddPrim(D_1F8001E0 + 16, mode);
-    D_1F800164 += 12;
+    AddPrim(sp_CurFrameBuffer + 16, mode);
+    sp_NextPrim += 12;
     /* Other values leave line and layout unset in the original. */
     switch (D_1F8003CD) {
     case 0:
@@ -4858,7 +4858,7 @@ void func_8004F5A4(void) {
         while (*text != 255) {
             glyph = *text++;
             if (glyph) {
-                sprite = (SprtPrim *)D_1F800164;
+                sprite = (SprtPrim *)sp_NextPrim;
                 sprite->len = 4;
                 sprite->code = 0x65;
                 SetSemiTrans(sprite, 0);
@@ -4869,23 +4869,23 @@ void func_8004F5A4(void) {
                 sprite->w = 8;
                 sprite->h = 16;
                 sprite->clut = GetClut(352, 483);
-                AddPrim(D_1F8001E0 + 4, sprite);
-                D_1F800164 += sizeof(SprtPrim);
+                AddPrim(sp_CurFrameBuffer + 4, sprite);
+                sp_NextPrim += sizeof(SprtPrim);
             }
             x += 8;
         }
         line++;
     }
-    mode = D_1F800164;
+    mode = sp_NextPrim;
 #ifdef VERSION_EU
     SetDrawMode(mode, 0, 0, 20, 0);
 #else
     page = GetGraphType() == 1 || GetGraphType() == 2 ? 36 : 20;
     SetDrawMode(mode, 0, 0, page, 0);
 #endif
-    AddPrim(D_1F8001E0 + 4, mode);
-    D_1F800164 += 12;
-    tile = (TilePrim *)D_1F800164;
+    AddPrim(sp_CurFrameBuffer + 4, mode);
+    sp_NextPrim += 12;
+    tile = (TilePrim *)sp_NextPrim;
     switch (layout) {
 #ifdef VERSION_EU
     case 0:
@@ -4940,13 +4940,13 @@ void func_8004F5A4(void) {
     tile->r = 255;
     tile->g = 255;
     tile->b = 0;
-    AddPrim(D_1F8001E0 + 4, tile);
-    D_1F800164 += sizeof(TilePrim);
+    AddPrim(sp_CurFrameBuffer + 4, tile);
+    sp_NextPrim += sizeof(TilePrim);
     frame = &((SprFrameRef *)D_1F8002D8)[*D_800123E4[layout]];
     count = frame->unk0;
     part = (u8 *)D_1F8002D8 + frame->off;
     do {
-        quad = (MenuQuad *)D_1F800164;
+        quad = (MenuQuad *)sp_NextPrim;
         quad->len = 9;
         quad->code = 0x2D;
         SetSemiTrans(quad, 1);
@@ -4981,8 +4981,8 @@ void func_8004F5A4(void) {
         quad->clut = GetClut(352, 485);
         quad->tpage = GetGraphType() == 1 || GetGraphType() == 2 ? 36 : 20;
 #endif
-        AddPrim(D_1F8001E0 + 4, quad);
-        D_1F800164 += sizeof(MenuQuad);
+        AddPrim(sp_CurFrameBuffer + 4, quad);
+        sp_NextPrim += sizeof(MenuQuad);
         part += 16;
     } while (--count);
 }
@@ -4990,14 +4990,14 @@ void func_8004F5A4(void) {
 
 /* Draw a full-screen fade tile in gray or blue between two draw-mode packets. */
 void func_8004FB54(s32 shade) {
-    u8 *mode = D_1F800164;
+    u8 *mode = sp_NextPrim;
     TilePrim *tile;
     s32 tpage;
 
     SetDrawMode(mode, 0, 0, 0, 0);
-    AddPrim(D_1F8001E0 + 16, mode);
-    D_1F800164 += 12;
-    tile = (TilePrim *)D_1F800164;
+    AddPrim(sp_CurFrameBuffer + 16, mode);
+    sp_NextPrim += 12;
+    tile = (TilePrim *)sp_NextPrim;
     tile->x = 0;
     tile->y = 0;
     tile->w = 320;
@@ -5018,9 +5018,9 @@ void func_8004FB54(s32 shade) {
         tile->g = shade;
         tile->b = shade;
     }
-    AddPrim(D_1F8001E0 + 16, tile);
-    D_1F800164 += sizeof(TilePrim);
-    mode = D_1F800164;
+    AddPrim(sp_CurFrameBuffer + 16, tile);
+    sp_NextPrim += sizeof(TilePrim);
+    mode = sp_NextPrim;
 #ifdef VERSION_JP
     if (D_8009BCA4 == 1 || D_8009BCA4 == 2) {
 #else
@@ -5039,14 +5039,14 @@ void func_8004FB54(s32 shade) {
 #endif
     }
     SetDrawMode(mode, 0, 0, tpage, 0);
-    AddPrim(D_1F8001E0 + 16, mode);
-    D_1F800164 += 12;
+    AddPrim(sp_CurFrameBuffer + 16, mode);
+    sp_NextPrim += 12;
 }
 
 /* Builds four 2D points from polar coordinates (func_8002296C/func_8002293C are probably
  * cos/sin-scaled lookups): p[0..1] at angle+0x140, p[2..3] at angle+0xC0 (radius r/2), and
  * p[4..7] = those points offset by the vector (angle, len). Probably a rotated quad. */
-void func_8004FD28(s16 *p, s32 angle, s16 r, s16 len) {
+void Gfx_PolarQuad(s16 *p, s32 angle, s16 r, s16 len) {
     u32 ang = angle & 0xFF;
     s32 a;
     s32 h;
@@ -5067,7 +5067,7 @@ void func_8004FD28(s16 *p, s32 angle, s16 r, s16 len) {
 }
 
 /* Update one or both trail quads, or clear their corners for other modes. */
-void func_8004FE24(obj, x, y)
+void Gfx_UpdateTrail(obj, x, y)
     Obj *obj;
     s16 x, y;
 {

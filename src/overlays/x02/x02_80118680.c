@@ -17,7 +17,7 @@ void func_80118680(Obj *obj) {
         obj->unkD = 0;
         obj->model = D_1F8002C8[2];
         obj->anim = D_8011EF08[obj->subtype];
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         if (obj->subtype >= 4) {
             obj->dirFlags = 1;
         }
@@ -47,14 +47,14 @@ void func_80118680(Obj *obj) {
         obj->state++;
         break;
     case 1:
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         func_801184C8(obj);
         break;
     case 2:
         obj->state = state + 1;
         break;
     case 3:
-        func_8001872C(obj);
+        Actor_FreeType2(obj);
         break;
     }
 }

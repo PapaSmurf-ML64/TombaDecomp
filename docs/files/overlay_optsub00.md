@@ -11,7 +11,7 @@ with func_800E7F74, text via func_800E8B6C, title bounce animation.
 - Title bounce state: D_800EA36C..D_800EA37C (s16 every 4 bytes; 0x370 =
   current offset, 0x378 = amplitude, 0x37C = phase).
 - Task context `STask` (*0x1F8001D4) step at +0x4E, exit flag +0x4C; pad
-  buttons D_1F8001FC (0x2000 back, 0x4000 select).
+  buttons sp_PadPressed (0x2000 back, 0x4000 select).
 
 ## Functions
 | func | status | notes |
@@ -88,7 +88,7 @@ From the source comments; not yet described in the sections above.
 ## Page 1 drawing primitives
 
 `func_800E82F4` copies a semi-transparent green tile to the current
-primitive allocation pointer at `D_1F800164`. The tile is 56 by 24
+primitive allocation pointer at `sp_NextPrim`. The tile is 56 by 24
 at (96, 60). It links the tile to ordering-table entry 6 using
 the low 24 bits of each link word, preserves the high byte, and
 advances the primitive pointer by 16 bytes.
@@ -112,17 +112,17 @@ those bits to the pressed-button halfword and reloads six ticks.
 Pressed directions take precedence in the order up, down, left,
 right, even if the selected direction has reached its limit.
 Successful moves change the corresponding offset by one and
-call `func_8001FFE8(8)`. The permitted travel is −8 through 8
+call `Sound_PlayGetChannel(8)`. The permitted travel is −8 through 8
 for X and 0 through 16 for Y. With no pressed direction,
 select keeps the offsets and exits. Back restores both saved
 offsets and exits. Select takes precedence if both are pressed.
 Either exit clears task step `0x4E` and sets halfword `0x4C` to 1.
 
 Step 1 writes the resulting position and size (256 × 224) to
-both display rectangles before calling `func_8001F6D4`. Every
+both display rectangles before calling `Sound_Update`. Every
 step redraws page 2 with `func_800E7F40` and returns zero.
 Only step 1 sets the direction passed to the redraw. It uses
-the held buttons in `D_8009C9D8[0]` before processing repeats.
+the held buttons in `g_PadHeld[0]` before processing repeats.
 On other steps the original passes through an incoming saved
 register, so the highlight is unspecified.
 
@@ -220,11 +220,11 @@ steps 0–5 through `jtbl_800E738C`. Step 0 polls
 `D_8009C978 + 0xA`, and sets `D_800EA380` according to
 whether that byte is nonzero. It then advances the task step.
 
-The common tail calls `func_8001F6D4`, rereads the task step,
+The common tail calls `Sound_Update`, rereads the task step,
 and redraws through `func_800E7EB0(step)` when the step is
 nonzero. That tail returns zero and also handles steps 6 and
 above. The input branch shared by several menu steps calls
-`func_800204E0(10, 10)` and returns 1 before the redraw tail.
+`Sound_KeyOnNote(10, 10)` and returns 1 before the redraw tail.
 
 ### Main options input priority
 

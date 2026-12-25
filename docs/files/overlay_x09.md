@@ -207,7 +207,7 @@ state, clears contact, and resets the interaction.
 
 Each wrapper selects a collision strip with `func_80042610` using
 signed 16-bit X and the unsigned low byte of the mode. It writes
-the strip pointer to `D_1F800278` before calling the probe with
+the strip pointer to `sp_CollRecords` before calling the probe with
 signed 16-bit X and Y.
 
 | Wrapper | Probe | Additional probe argument |
@@ -215,7 +215,7 @@ signed 16-bit X and Y.
 | `func_80120778` | `func_80043740` | Mode in the high byte and the low bit of the flag in bit 0 |
 | `func_80120814` | `func_80043B3C` | |
 | `func_80120884` | `func_80044B0C` | Unsigned low byte of the mode |
-| `func_80120904` | `func_8004339C` | |
+| `func_80120904` | `Coll_SnapToGround` | |
 | `func_80120974` | `func_800443CC` | |
 
 ## Paired rotation
@@ -223,7 +223,7 @@ signed 16-bit X and Y.
 The active state of `func_80119E94` updates the object, then
 dispatches by subtype. Subtype zero runs `func_80119D54`, which
 starts from phase 0 only within the inclusive X margin of 32 and
-Y margin of 48 around `D_1F80016A` and `D_1F80016E`. In range,
+Y margin of 48 around `sp_CameraX` and `D_1F80016E`. In range,
 mode 2 selects phase 1. Modes other than 1 and 2 can select
 phase 3 when `D_8009BCA2` is zero, starting at angle `0xA00`.
 
@@ -264,7 +264,7 @@ The second label in each pair falls inside the enclosing routine. Refresh existi
 (`func_80117F48`) or corners indexed by animation frame
 (`func_80117DD0`). Both initializers copy the parent's coordinates
 and reset the child's transform if allocation succeeds. During the
-active state, the task enters state 2 when `D_8009BCA0.unk2C` is
+active state, the task enters state 2 when `g_GameState.unk2C` is
 not 32 and `D_8009BCA2` is 1. State 2 waits for mode 32 to resume.
 
 `func_801192AC` drives the path in four modes. Mode 0 starts at

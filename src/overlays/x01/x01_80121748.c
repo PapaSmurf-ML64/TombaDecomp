@@ -45,7 +45,7 @@ void func_80121748(Obj *obj) {
     D_8009B698[7] = obj->dirFlags;
     switch (obj->substate2) {
     case 0:
-        func_800200EC(4, 127);
+        Sound_Play2(4, 127);
         obj->substate2++;
         /* fall through */
     case 1:
@@ -77,7 +77,7 @@ void func_80121748(Obj *obj) {
         *(s16 *)(D_8009B698 + 0x10) = other->xRef->h.i + obj->unkB8;
         *(s16 *)(D_8009B698 + 0x12) = other->y.h.i + obj->unkBA;
         obj->anim = D_80010EC8;
-        func_80022A24(obj, 0);
+        Anim_Step(obj, 0);
         obj->timer = 10;
         obj->substate2++;
         /* fall through */
@@ -98,36 +98,36 @@ void func_80121748(Obj *obj) {
         func_801215FC(obj);
         break;
     case 3:
-        func_80022A50(obj);
-        if (!(D_8009C9D8[0] & X01_BTN_UD)) {
+        Anim_Tick(obj);
+        if (!(g_PadHeld[0] & X01_BTN_UD)) {
 #ifdef VERSION_JP
             obj->anim = D_80010EC8;
-            func_80022A24(obj, 0);
+            Anim_Step(obj, 0);
             *(u16 *)(D_8009B698 + 0x2E) = 0xFFFF;
             *(u16 *)(D_8009B698 + 0x28) = 0xFFFF;
             *(u16 *)(D_8009B698 + 0x2A) = 0xFFFF;
             obj->velY2 = 0;
             if (obj->dirFlags & 1) {
-                if (D_1F8001FC & X01_BTN_LEFT) {
+                if (sp_PadPressed & X01_BTN_LEFT) {
                     D_8009B698[4] = 1;
                     D_8009E454->unk69 = 4;
-                    func_80020058(30, 8);
+                    Sound_Play(30, 8);
                     *(s16 *)(D_8009B698 + 0x10) = -((D_8009E454->unk6E << 8) / 24);
                     obj->substate2++;
                 }
-            } else if (D_1F8001FC & X01_BTN_RIGHT) {
+            } else if (sp_PadPressed & X01_BTN_RIGHT) {
                 D_8009B698[4] = 1;
                 D_8009E454->unk69 = 4;
-                func_80020058(30, 8);
+                Sound_Play(30, 8);
                 *(s16 *)(D_8009B698 + 0x10) = (D_8009E454->unk6E << 8) / 24;
                 obj->substate2++;
             }
         } else {
             if (!(D_1F8001F8 & 15)) {
-                func_80020058(29, 0);
+                Sound_Play(29, 0);
             }
             func_800EDEBC(obj, 37);
-            if (D_8009C9D8[0] & X01_BTN_UP) {
+            if (g_PadHeld[0] & X01_BTN_UP) {
                 if (D_8009E454->y.h.i - D_8009E454->unk38 - 16 < obj->y.h.i) {
                     obj->y.w -= 0x18000;
                 }
@@ -144,7 +144,7 @@ void func_80121748(Obj *obj) {
                 break;
             default:
                 obj->anim = D_80010EC8;
-                func_80022A24(obj, 0);
+                Anim_Step(obj, 0);
                 *(u16 *)(D_8009B698 + 0x2E) = 0xFFFF;
                 *(u16 *)(D_8009B698 + 0x28) = 0xFFFF;
                 *(u16 *)(D_8009B698 + 0x2A) = 0xFFFF;
@@ -152,29 +152,29 @@ void func_80121748(Obj *obj) {
             }
             obj->velY2 = 0;
             if (obj->dirFlags & 1) {
-                if (D_1F8001FC & 0x80) {
+                if (sp_PadPressed & 0x80) {
                     obj->anim = D_80010F0C;
-                    func_80022A24(obj, 0);
+                    Anim_Step(obj, 0);
                     D_8009B698[4] = 1;
                     D_8009E454->unk69 = 4;
-                    func_80020058(30, 8);
+                    Sound_Play(30, 8);
                     *(s16 *)(D_8009B698 + 0x10) = -((D_8009E454->unk6E << 8) / 24);
                     obj->substate2++;
                 }
-            } else if (D_1F8001FC & 0x20) {
+            } else if (sp_PadPressed & 0x20) {
                 obj->anim = D_80010F0C;
-                func_80022A24(obj, 0);
+                Anim_Step(obj, 0);
                 D_8009B698[4] = 1;
                 D_8009E454->unk69 = 4;
-                func_80020058(30, 8);
+                Sound_Play(30, 8);
                 *(s16 *)(D_8009B698 + 0x10) = (D_8009E454->unk6E << 8) / 24;
                 obj->substate2++;
             }
         } else {
             if (!(D_1F8001F8 & 15)) {
-                func_80020058(29, 0);
+                Sound_Play(29, 0);
             }
-            if (D_8009C9D8[0] & 0x10) {
+            if (g_PadHeld[0] & 0x10) {
                 func_800EDEBC(obj, 37);
                 if (D_8009E454->y.h.i - D_8009E454->unk38 - 16 < obj->y.h.i) {
                     obj->y.w -= 0x18000;
@@ -282,7 +282,7 @@ checkChild:
         func_801215FC(obj);
         break;
     case 4:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         {
             s32 angle = ((u32)D_8009E454->rot + 1024) & 4095;
             s32 x = (rcos(angle) * (s16)obj->unkBA) >> 12;
@@ -320,7 +320,7 @@ checkChild:
                 register Obj *target __asm__("$4") = obj;
                 register s32 index __asm__("$5") = 0;
                 obj->anim = D_80010EC8;
-                func_80022A24(target, index);
+                Anim_Step(target, index);
             }
             obj->substate2 = 1;
             obj->velY2 = 0;
@@ -422,11 +422,11 @@ void func_8012228C(Obj *obj) {
         center = D_8009E454->xRef->h.i + obj->unkB8;
         obj->xRef->h.i = center + ((obj->dirFlags & 1) ? 8 : -8);
         obj->y.h.i = D_8009E454->y.h.i + obj->unkBA + 8;
-        func_800200EC(4, 127);
+        Sound_Play2(4, 127);
         obj->substate2++;
         /* fall through */
     case 1:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         switch (D_8009E454->unk7A) {
         case 0:
         case 1:
@@ -450,20 +450,20 @@ void func_8012228C(Obj *obj) {
             obj->y.w += 0x10000;
         }
         *(s16 *)(D_8009B698 + 2) = 1;
-        if (!(D_8009C9D8[0] & X01_BTN_UD)) {
+        if (!(g_PadHeld[0] & X01_BTN_UD)) {
             func_800EDEBC(obj, 12);
-        } else if (D_8009C9D8[0] & X01_BTN_UP) {
+        } else if (g_PadHeld[0] & X01_BTN_UP) {
             func_800EDEBC(obj, 45);
             obj->y.w -= 0x18000;
             func_80043D2C((u8 *)obj, (s16)(obj->xRef->h.i + ((obj->dirFlags & 1) ? -4 : 4)),
                           (s16)(obj->y.h.i - 21));
             if (!(D_1F8001F8 & 15)) {
-                func_80020058(29, 0);
+                Sound_Play(29, 0);
             }
-        } else if (D_8009C9D8[0] & X01_BTN_DOWN) {
+        } else if (g_PadHeld[0] & X01_BTN_DOWN) {
             func_800EDEBC(obj, 12);
             if (!(D_1F8001F8 & 15)) {
-                func_80020058(29, 0);
+                Sound_Play(29, 0);
             }
             obj->y.w += 0x18000;
         }
@@ -655,7 +655,7 @@ projectPerpendicular:
         obj->y.h.i = other->y.h.i + obj->unkBA - y;
         break;
     }
-    pressed = D_1F8001FC;
+    pressed = sp_PadPressed;
     if (pressed & D_1F8003C6) {
 #ifndef VERSION_JP
         D_8009C618 = 0;
@@ -673,7 +673,7 @@ projectPerpendicular:
                 pos->h.i = dest;
             } while (0);
         }
-        if ((D_8009BCEC & 64) && (D_8009C9D8[0] & D_1F8003C4)) {
+        if ((D_8009BCEC & 64) && (g_PadHeld[0] & D_1F8003C4)) {
             obj->unkA7 = 1;
         }
         obj->substate = 2;
@@ -727,7 +727,7 @@ void func_80122B1C(Obj *obj) {
             obj->substate2 = 2;
         }
         func_800EF40C(obj);
-        pressed = D_1F8001FC;
+        pressed = sp_PadPressed;
         if (pressed & D_1F8003C6) {
 #ifndef VERSION_JP
             /* Finish the input reset before checking the speed limits. */
@@ -743,7 +743,7 @@ void func_80122B1C(Obj *obj) {
             }
             obj->unkA4 = 0;
             obj->unk9C = 1;
-            if ((D_8009BCEC & 64) && (D_8009C9D8[0] & D_1F8003C4)) {
+            if ((D_8009BCEC & 64) && (g_PadHeld[0] & D_1F8003C4)) {
                 obj->unkA7 = 1;
             }
             obj->substate = 2;
@@ -755,7 +755,7 @@ void func_80122B1C(Obj *obj) {
         if (obj->unkA4) {
 #ifndef VERSION_JP
             if (!(D_1F8001F8 & 3)) {
-                func_80028A74(0, 0, 255, 2);
+                Pad_StartVibration(0, 0, 255, 2);
             }
 #endif
             if (!(D_1F8001F8 & 7)) {
@@ -765,8 +765,8 @@ void func_80122B1C(Obj *obj) {
         break;
     case 2:
         func_8010DCCC(obj);
-        func_800227A4(obj, (s16)obj->unkB6, obj->unkB2);
-        func_80022874(obj);
+        Obj_SetVelocityFromAngle2(obj, (s16)obj->unkB6, obj->unkB2);
+        Obj_ApplyVelocity(obj);
         if (!obj->unkB2) {
             D_8009B698[8] = 0;
             obj->unk9C = 0;
@@ -801,7 +801,7 @@ void func_80122E68(Obj *obj) {
 
     switch (obj->state) {
     case 0:
-        func_8003FDD4(obj);
+        Item_InitFromDesc(obj);
         obj->velY = 0;
         if (obj->velX) {
             obj->substate = 2;
@@ -811,7 +811,7 @@ void func_80122E68(Obj *obj) {
         obj->state++;
         break;
     case 1:
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         switch (obj->substate) {
         case 0:
             obj->velY += 16;
@@ -825,7 +825,7 @@ void func_80122E68(Obj *obj) {
                 obj->timer = 30;
                 obj->substate++;
             } else {
-                effect = func_800183E4();
+                effect = Actor_AllocType3();
                 if (effect) {
                     effect->active = 1;
                     effect->type = 49;
@@ -835,9 +835,9 @@ void func_80122E68(Obj *obj) {
                     effect->y.w = obj->y.w;
                     effect->xRef2->w = obj->xRef2->w;
                     if (D_1F8001F8 & 1) {
-                        effect->xRef->w += (func_80022570() & 15) << 16;
+                        effect->xRef->w += (Rand() & 15) << 16;
                     } else {
-                        effect->xRef->w -= (func_80022570() & 15) << 16;
+                        effect->xRef->w -= (Rand() & 15) << 16;
                     }
                 }
             }
@@ -857,25 +857,25 @@ void func_80122E68(Obj *obj) {
         }
         break;
     case 2:
-        func_80023794(obj->brightness);
+        AreaFlags_Set(obj->brightness);
         D_8007DE28[D_8007DD88[obj->subtype]](obj);
         break;
     case 3:
-        func_8001887C(obj);
+        Actor_FreeType5(obj);
         break;
     }
 }
 
 /* Spawn item 19 at the supplied integer coordinates with the requested X velocity. */
 void func_80123188(Fix32 *position, u8 variant, s16 velocity) {
-    Obj *child = (Obj *)func_80018504();
+    Obj *child = (Obj *)Actor_AllocType5();
 
     if (child != NULL) {
         child->active = 1;
         child->type = 6;
         child->subtype = 19;
         child->variant = 0x80;
-        child->depth = D_8007E6E4[D_8007E61C[child->subtype]][3];
+        child->depth = g_ItemDescs[D_8007E61C[child->subtype]][3];
         child->dirFlags = 0;
         child->brightness = variant;
         child->xRef->w = position[0].h.i * 65536;
@@ -897,7 +897,7 @@ void func_8012325C(Obj *obj) {
     switch (obj->state) {
     case 0:
         if (!D_8009C122) {
-            model = (u8 *volatile *)&D_1F800334;
+            model = (u8 *volatile *)&sp_ModelFile;
             table = *model;
             base = *model;
             offset = ((s32 *)table)[9];
@@ -915,7 +915,7 @@ void func_8012325C(Obj *obj) {
         }
         break;
     case 1:
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         break;
     case 2:
         if (!D_8009C122) {
@@ -924,12 +924,12 @@ void func_8012325C(Obj *obj) {
 #else
             func_8001E220(22, 0, 0);
 #endif
-            func_80029788(11, 1, 1);
+            Inventory_Add(11, 1, 1);
         }
         obj->state++;
         break;
     case 3:
-        func_8001887C(obj);
+        Actor_FreeType5(obj);
         break;
     }
 }
@@ -1000,7 +1000,7 @@ void func_801233E0(Obj *obj, Obj *other) {
         }
         break;
     case 2:
-        func_8001FFE8(7);
+        Sound_PlayGetChannel(7);
         func_800E92D4(500, other->x.h.i, other->y.h.i, other->z.h.i);
         other->unk7A = obj->xRef->h.i > other->xRef->h.i;
         other->active = 2;
@@ -1041,7 +1041,7 @@ void func_80123680(Obj *obj, Obj *other) {
         other->substate = 3;
         other->substate2 = 0;
         if (subtype == 0) {
-            func_80031124(0x12, 2);
+            Text_AllocObject(0x12, 2);
         }
         other->dirFlags = obj->dirFlags & 1;
     }
@@ -1067,7 +1067,7 @@ void func_80123748(Obj *obj, Obj *other) {
         other->unk69 = 0;
         X01_HOLD_PTR(obj) = other;
         obj->unkAC = 2;
-        func_800224FC(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+        Effect_Spawn(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
     }
 }
 
@@ -1758,7 +1758,7 @@ s32 func_801246E4(Obj *a, Obj *b, s32 subtype, s32 angle) {
     } else {
         b->velX = -1536;
     }
-    result = func_800509F4((u8 *)a, (u8 *)b);
+    result = Contact_MapReaction((u8 *)a, (u8 *)b);
     if (result) {
         if (result >= 4) {
             if (b->velX > 0) {
@@ -1773,8 +1773,8 @@ s32 func_801246E4(Obj *a, Obj *b, s32 subtype, s32 angle) {
                 b->velX -= 512;
             }
         }
-        func_8001FFE8(5);
-        func_800224FC(1, a->x.h.i, a->y.h.i, a->z.h.i);
+        Sound_PlayGetChannel(5);
+        Effect_Spawn(1, a->x.h.i, a->y.h.i, a->z.h.i);
     }
     D_1F80019E = 0;
     return 1;
@@ -1978,7 +1978,7 @@ void func_80124EC0(Obj *obj, Obj *other) {
 void func_8012523C(Obj *obj, Obj *other) {
     if ((s16)func_80052624((u8 *)obj, (u8 *)other) != -1) {
         if (other->scriptControl == 2) {
-            D_800A5398.active = 1;
+            g_Player.active = 1;
             D_800A539C = 1;
             D_800A539D = 0;
             D_800A539E = 0;
@@ -2016,15 +2016,15 @@ void func_8012533C(Obj *obj, Obj *other) {
         func_800508E4((u8 *)obj, (u8 *)other);
         return;
     }
-    hit = func_800509F4((u8 *)obj, (u8 *)other);
+    hit = Contact_MapReaction((u8 *)obj, (u8 *)other);
     if (hit == 0) {
         return;
     }
     if (hit >= 3) {
         if (hit != 6) {
-            func_8001FFE8(5);
+            Sound_PlayGetChannel(5);
         }
-        func_800224FC(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+        Effect_Spawn(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
         other->active = 2;
         other->state = 2;
         other->substate = 0;
@@ -2034,14 +2034,14 @@ void func_8012533C(Obj *obj, Obj *other) {
         if (hit == 2) {
             /* Keep each effect call in its own branch for the shared tail. */
             other->health = 0;
-            func_8001FFE8(5);
-            func_800224FC(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+            Sound_PlayGetChannel(5);
+            Effect_Spawn(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
         } else {
             if (--other->health <= 0) {
                 other->health = 0;
             }
-            func_8001FFE8(5);
-            func_800224FC(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+            Sound_PlayGetChannel(5);
+            Effect_Spawn(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
         }
     }
 }
@@ -2121,7 +2121,7 @@ void func_80125630(Obj *obj, Obj *other) {
             other->dirFlags = obj->dirFlags & 1;
             X01_HOLD_PTR(obj) = other;
             obj->unkAC = 2;
-            func_800224FC(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+            Effect_Spawn(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
             break;
         }
         /* fall through */
@@ -2157,7 +2157,7 @@ void func_80125630(Obj *obj, Obj *other) {
         if (other->active != 3) {
             other->active = 3;
             if (other->scriptControl == 2) {
-                D_800A5398.active = 1;
+                g_Player.active = 1;
                 D_800A539C = 1;
                 D_800A539D = 0;
                 D_800A539E = 0;
@@ -2219,7 +2219,7 @@ void func_8012589C(Obj *obj, Obj *other) {
                 }
                 X01_HOLD_PTR(obj) = other;
                 obj->unkAC = 2;
-                func_800224FC(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+                Effect_Spawn(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
             }
             break;
         }
@@ -3056,7 +3056,7 @@ void func_8012738C(Obj *obj, Obj *other) {
         other->state = 2;
         other->substate = 0;
         other->substate2 = 0;
-        func_8001FFE8(7);
+        Sound_PlayGetChannel(7);
     }
 }
 
@@ -3099,17 +3099,17 @@ void func_80127448(Obj *obj) {
             obj->unk22 = 0;
             obj->substate = 0;
         } while (0);
-        if ((u16)(D_1F80016A - axis->h.i + 240) <= 480 &&
+        if ((u16)(sp_CameraX - axis->h.i + 240) <= 480 &&
             (u16)(D_1F80016E - obj->y.h.i + 160) <= 320) {
             if (obj->unkA7) {
-                obj->substate = D_8013BB18[func_80022570() & 15];
+                obj->substate = D_8013BB18[Rand() & 15];
             } else {
-                obj->substate = D_8013BB28[func_80022570() & 15];
+                obj->substate = D_8013BB28[Rand() & 15];
             }
             if (!obj->substate) {
                 obj->substate++;
             }
-            obj->dirFlags = D_1F80016A < obj->xRef->h.i;
+            obj->dirFlags = sp_CameraX < obj->xRef->h.i;
         }
     }
 }
@@ -3123,7 +3123,7 @@ void func_80127608(Obj *obj) {
     case 0:
         obj->unk9C = 0;
         obj->unkB0 = 0;
-        if (!D_8013BAF0[func_80022570() & 15]) {
+        if (!D_8013BAF0[Rand() & 15]) {
             obj->timer = 192;
         } else {
             obj->timer = 384;
@@ -3133,7 +3133,7 @@ void func_80127608(Obj *obj) {
         *(s16 *)&obj->unkAC = 16;
         obj->substate2++;
         obj->anim = D_8013F028;
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         /* fall through */
     case 1:
         if (obj->inView) {
@@ -3141,7 +3141,7 @@ void func_80127608(Obj *obj) {
         }
         break;
     case 2:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (obj->rot != 64 && obj->rot != 192) {
             func_800226B0(obj);
             if (obj->unk69 == 1) {
@@ -3164,16 +3164,16 @@ void func_80127608(Obj *obj) {
                 s32 x = obj->xRef->h.i;
                 obj->dirFlags = (s16)obj->animSelect < x;
             } else {
-                s32 camera = D_1F80016A;
+                s32 camera = sp_CameraX;
                 obj->dirFlags = camera < obj->xRef->h.i;
             }
             *(s16 *)&obj->unkAC = 18;
             obj->anim = D_8013F030;
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
         }
         break;
     case 3:
-        if (func_80022A50(obj)) {
+        if (Anim_Tick(obj)) {
             s32 action;
 
             obj->substate2 = 0;
@@ -3181,7 +3181,7 @@ void func_80127608(Obj *obj) {
             case 0:
             case 1:
                 /* Keep the table result and the selected action in the same register. */
-                action = D_8013BAF0[func_80022570() & 15];
+                action = D_8013BAF0[Rand() & 15];
                 if (action) {
                     action = 3;
                 } else {
@@ -3189,13 +3189,13 @@ void func_80127608(Obj *obj) {
                 }
                 goto setAction;
             case 2:
-                if (D_8013BB00[func_80022570() & 15]) {
+                if (D_8013BB00[Rand() & 15]) {
                     obj->substate = 1;
                     break;
                 }
                 goto action3;
             case 3:
-                if (D_8013BAF0[func_80022570() & 15]) {
+                if (D_8013BAF0[Rand() & 15]) {
                     action = 1;
                 } else {
                 action3:
@@ -3224,12 +3224,12 @@ void func_8012791C(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->unk9C = 0;
-        if (D_8013BB00[func_80022570() & 15]) {
+        if (D_8013BB00[Rand() & 15]) {
             obj->unk28 = D_80077208;
         } else {
             obj->unk28 = D_80077214;
         }
-        if (D_8013BB10[func_80022570() & 7]) {
+        if (D_8013BB10[Rand() & 7]) {
             obj->timer = 300;
             obj->unkA7 = 0;
         } else {
@@ -3238,7 +3238,7 @@ void func_8012791C(Obj *obj) {
         }
         *(s16 *)&obj->unkAC = 1;
         obj->anim = D_8013EFEC;
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         obj->substate2++;
         data[4] = 0;
         break;
@@ -3248,9 +3248,9 @@ void func_8012791C(Obj *obj) {
             obj->substate2++;
             break;
         }
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (obj->inView && !((D_1F8001F8 + D_1F800198) & 15)) {
-            func_8001FFE8(94);
+            Sound_PlayGetChannel(94);
         }
         if (data[3]) {
             angle = obj->rot;

@@ -1,6 +1,6 @@
 #include "common.h"
 extern u8 ***D_8007F0C8[];
-void func_8005AA98(u8 *, s32);
+void Obj_AllocPlaced(u8 *, s32);
 extern u8 **D_8007F6A4[];
 extern u8 D_800A55C8[];
 extern void (*D_8007F6F4[])(u8 *);
@@ -8,7 +8,7 @@ extern void (*D_8007F6F4[])(u8 *);
 void func_8005B1F8(void);
 extern void func_80125C84(Obj *, Obj *);
 extern void func_8011F188(Obj *, Obj *);
-extern void func_8005A184(u8 *);
+extern void Area_InitObjects(u8 *);
 extern void (*D_8007F988[])(u8 *);
 
 /* These sprites keep the animation table pointer at offset 0xA8. */
@@ -28,7 +28,7 @@ extern u8 D_8009BCA4, D_8009BCDD;
 
 /* Walk the player to the sprite and raise both until the stage transition. */
 void func_80057C74(Obj *obj) {
-    Obj *player = &D_800A5398;
+    Obj *player = &g_Player;
 
     switch (obj->substate2) {
     case 0:
@@ -47,7 +47,7 @@ void func_80057C74(Obj *obj) {
         }
         break;
     case 1:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (!obj->timer) {
 #ifdef VERSION_JP
             if (player->substate2 != 2) {
@@ -80,13 +80,13 @@ void func_80057C74(Obj *obj) {
             obj->xRef->h.i = D_1F800176 + 308;
         }
 #endif
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (--obj->timer == -1) {
             obj->timer = 40;
             obj->substate2++;
             *(s16 *)&obj->unkAC = 0;
             obj->anim = AREA_ANIMS(obj)[0];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
             obj->depth = player->depth - 2;
         }
         break;
@@ -101,7 +101,7 @@ void func_80057C74(Obj *obj) {
         obj->substate2++;
         break;
     case 5:
-        func_80022A50(player);
+        Anim_Tick(player);
         player->xRef->h.i++;
         if (player->xRef->h.i >= obj->xRef->h.i) {
             player->xRef->h.i = obj->xRef->h.i;
@@ -119,7 +119,7 @@ void func_80057C74(Obj *obj) {
     case 7:
         *(s16 *)&obj->unkAC = 1;
         obj->anim = AREA_ANIMS(obj)[1];
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         obj->timer = 70;
         obj->velY = 0;
         obj->substate2++;
@@ -146,11 +146,11 @@ void func_80057C74(Obj *obj) {
         player->y.w -= obj->velY << 8;
         if (D_8009BCDD == 1) {
             D_8009C361 = 1;
-            if (*(u32 *)&D_8009BCC8 == 0x7000E && D_8009C62B == 0xFF) {
+            if (*(u32 *)&g_Stage == 0x7000E && D_8009C62B == 0xFF) {
                 obj->substate2++;
             } else {
-                D_1F8001D4->exitRequest = 7;
-                D_1F8001D4->step = 0;
+                sp_CurThread->exitRequest = 7;
+                sp_CurThread->step = 0;
             }
         }
         break;
@@ -161,7 +161,7 @@ void func_80057C74(Obj *obj) {
 
 /* Lower the sprite and player together, then release the player and follow. */
 void func_800580BC(Obj *obj) {
-    Obj *player = &D_800A5398;
+    Obj *player = &g_Player;
 
     switch (obj->substate2) {
     case 0:
@@ -178,7 +178,7 @@ void func_800580BC(Obj *obj) {
             func_800EDDDC(player, 44, 0);
             *(s16 *)&obj->unkAC = 1;
             obj->anim = AREA_ANIMS(obj)[1];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
             obj->velY = 0x500;
             obj->substate2++;
         }
@@ -196,7 +196,7 @@ void func_800580BC(Obj *obj) {
             obj->substate2++;
             *(s16 *)&obj->unkAC = 0;
             obj->anim = AREA_ANIMS(obj)[0];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
         }
         break;
     case 2:
@@ -210,7 +210,7 @@ void func_800580BC(Obj *obj) {
             obj->substate2++;
             *(s16 *)&obj->unkAC = 0;
             obj->anim = AREA_ANIMS(obj)[0];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
         }
         break;
     case 4:
@@ -220,7 +220,7 @@ void func_800580BC(Obj *obj) {
         obj->substate2++;
         break;
     case 5:
-        func_80022A50(player);
+        Anim_Tick(player);
         player->xRef->h.i++;
         if (--obj->timer == -1) {
             obj->substate2++;
@@ -236,11 +236,11 @@ void func_800580BC(Obj *obj) {
             obj->dirFlags = 0;
             *(s16 *)&obj->unkAC = 3;
             obj->anim = AREA_ANIMS(obj)[3];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
         }
         break;
     case 7:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         obj->xRef->h.i++;
         if (obj->xRef->h.i >= player->xRef->h.i) {
             player->state = 5;
@@ -261,7 +261,7 @@ void func_800E8758(Obj *, s32, s32);
 
 /* Raise the sprite and player using the subtype's animation handler. */
 void func_80058464(Obj *obj) {
-    Obj *player = &D_800A5398;
+    Obj *player = &g_Player;
 
     switch (obj->substate2) {
     case 0:
@@ -276,20 +276,20 @@ void func_80058464(Obj *obj) {
         }
         break;
     case 1:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (--obj->timer == -1) {
             obj->substate2++;
             obj->timer = 16;
             player->substate = 6;
             switch (obj->scriptControl - 1) {
             case 0:
-                func_800E7DF8(&D_800A5398, 0, 6);
+                func_800E7DF8(&g_Player, 0, 6);
                 break;
             case 1:
-                func_800E8A30(&D_800A5398, 0, 6);
+                func_800E8A30(&g_Player, 0, 6);
                 break;
             case 2:
-                func_800E8758(&D_800A5398, 0, 6);
+                func_800E8758(&g_Player, 0, 6);
                 break;
             }
         }
@@ -299,13 +299,13 @@ void func_80058464(Obj *obj) {
         if (obj->xRef->h.i > D_1F800176 + 310) {
             obj->xRef->h.i = D_1F800176 + 310;
         }
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (--obj->timer == -1) {
             obj->timer = 40;
             obj->substate2++;
             *(s16 *)&obj->unkAC = 0;
             obj->anim = AREA_ANIMS(obj)[0];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
             obj->depth = player->depth - 2;
         }
         break;
@@ -318,19 +318,19 @@ void func_80058464(Obj *obj) {
         player->dirFlags = 0;
         switch (obj->scriptControl - 1) {
         case 0:
-            func_800E7DF8(&D_800A5398, 1, 0);
+            func_800E7DF8(&g_Player, 1, 0);
             break;
         case 1:
-            func_800E8A30(&D_800A5398, 1, 0);
+            func_800E8A30(&g_Player, 1, 0);
             break;
         case 2:
-            func_800E8758(&D_800A5398, 1, 0);
+            func_800E8758(&g_Player, 1, 0);
             break;
         }
         obj->substate2++;
         break;
     case 5:
-        func_80022A50(player);
+        Anim_Tick(player);
         player->xRef->h.i++;
         if (player->xRef->h.i >= obj->xRef->h.i) {
             player->xRef->h.i = obj->xRef->h.i;
@@ -338,13 +338,13 @@ void func_80058464(Obj *obj) {
             obj->substate2++;
             switch (obj->scriptControl - 1) {
             case 0:
-                func_800E7DF8(&D_800A5398, 0, 6);
+                func_800E7DF8(&g_Player, 0, 6);
                 break;
             case 1:
-                func_800E8A30(&D_800A5398, 0, 6);
+                func_800E8A30(&g_Player, 0, 6);
                 break;
             case 2:
-                func_800E8758(&D_800A5398, 0, 6);
+                func_800E8758(&g_Player, 0, 6);
                 break;
             }
         }
@@ -358,7 +358,7 @@ void func_80058464(Obj *obj) {
     case 7:
         *(s16 *)&obj->unkAC = 1;
         obj->anim = AREA_ANIMS(obj)[1];
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         obj->timer = 70;
         obj->velY = 0;
         obj->substate2++;
@@ -385,8 +385,8 @@ void func_80058464(Obj *obj) {
         player->y.w -= obj->velY << 8;
         if (D_8009BCDD == 1) {
             D_8009C361 = 1;
-            D_1F8001D4->exitRequest = 7;
-            D_1F8001D4->step = 0;
+            sp_CurThread->exitRequest = 7;
+            sp_CurThread->step = 0;
         }
         break;
     }
@@ -394,7 +394,7 @@ void func_80058464(Obj *obj) {
 
 /* Lower the player to the saved height and release the sprite after the walk. */
 void func_80058960(Obj *obj) {
-    Obj *player = &D_800A5398;
+    Obj *player = &g_Player;
 
     switch (obj->substate2) {
     case 0:
@@ -407,18 +407,18 @@ void func_80058960(Obj *obj) {
             player->substate2 = 0;
             switch (obj->scriptControl - 1) {
             case 0:
-                func_800E7DF8(&D_800A5398, 0, 6);
+                func_800E7DF8(&g_Player, 0, 6);
                 break;
             case 1:
-                func_800E8A30(&D_800A5398, 0, 6);
+                func_800E8A30(&g_Player, 0, 6);
                 break;
             case 2:
-                func_800E8758(&D_800A5398, 0, 6);
+                func_800E8758(&g_Player, 0, 6);
                 break;
             }
             *(s16 *)&obj->unkAC = 1;
             obj->anim = AREA_ANIMS(obj)[1];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
             obj->velY = 0x100;
             obj->substate2++;
             obj->depth = player->depth - 1;
@@ -434,7 +434,7 @@ void func_80058960(Obj *obj) {
             obj->substate2++;
             *(s16 *)&obj->unkAC = 0;
             obj->anim = AREA_ANIMS(obj)[0];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
         }
         break;
     case 2:
@@ -448,7 +448,7 @@ void func_80058960(Obj *obj) {
             obj->substate2++;
             *(s16 *)&obj->unkAC = 0;
             obj->anim = AREA_ANIMS(obj)[0];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
         }
         break;
     case 4:
@@ -456,19 +456,19 @@ void func_80058960(Obj *obj) {
         player->dirFlags = 0;
         switch (obj->scriptControl - 1) {
         case 0:
-            func_800E7DF8(&D_800A5398, 1, 4);
+            func_800E7DF8(&g_Player, 1, 4);
             break;
         case 1:
-            func_800E8A30(&D_800A5398, 1, 4);
+            func_800E8A30(&g_Player, 1, 4);
             break;
         case 2:
-            func_800E8758(&D_800A5398, 1, 4);
+            func_800E8758(&g_Player, 1, 4);
             break;
         }
         obj->substate2++;
         break;
     case 5:
-        func_80022A50(player);
+        Anim_Tick(player);
         player->xRef->h.i++;
         if (--obj->timer == -1) {
             obj->substate2++;
@@ -476,13 +476,13 @@ void func_80058960(Obj *obj) {
             player->dirFlags = 0;
             switch (obj->scriptControl - 1) {
             case 0:
-                func_800E7DF8(&D_800A5398, 0, 6);
+                func_800E7DF8(&g_Player, 0, 6);
                 break;
             case 1:
-                func_800E8A30(&D_800A5398, 0, 6);
+                func_800E8A30(&g_Player, 0, 6);
                 break;
             case 2:
-                func_800E8758(&D_800A5398, 0, 6);
+                func_800E8758(&g_Player, 0, 6);
                 break;
             }
         }
@@ -493,11 +493,11 @@ void func_80058960(Obj *obj) {
             obj->substate2++;
             *(s16 *)&obj->unkAC = 3;
             obj->anim = AREA_ANIMS(obj)[3];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
         }
         break;
     case 7:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         obj->xRef->h.i++;
         if (obj->xRef->h.i >= player->xRef->h.i) {
             player->state = 4;
@@ -517,7 +517,7 @@ void func_801156E8(Obj *obj);
 
 /* Select the area's sprite and route the paired movement sequence. */
 void func_80058E14(Obj *obj) {
-    Obj *player = &D_800A5398;
+    Obj *player = &g_Player;
 
     switch (obj->state) {
     case 0:
@@ -526,13 +526,13 @@ void func_80058E14(Obj *obj) {
             break;
         }
         obj->scriptControl = 0;
-        switch (D_8009BCC8) {
+        switch (g_Stage) {
         case 0:
             obj->unk1E = 14;
             AREA_ANIMS(obj) = D_80015590;
             break;
         case 1:
-            switch (D_8009BCCA) {
+            switch (g_Area) {
             case 0:
             case 1:
                 obj->unk1E = 11;
@@ -546,7 +546,7 @@ void func_80058E14(Obj *obj) {
             AREA_ANIMS(obj) = D_80015590;
             break;
         case 2:
-            switch (D_8009BCCA) {
+            switch (g_Area) {
             case 0:
                 obj->unk1E = 15;
                 AREA_ANIMS(obj) = D_800155BC;
@@ -570,7 +570,7 @@ void func_80058E14(Obj *obj) {
             }
             break;
         case 3:
-            switch (D_8009BCCA) {
+            switch (g_Area) {
             case 0:
             case 4:
                 obj->unk1E = 13;
@@ -592,7 +592,7 @@ void func_80058E14(Obj *obj) {
             AREA_ANIMS(obj) = D_80015578;
             break;
         case 5:
-            switch (D_8009BCCA) {
+            switch (g_Area) {
             case 0:
             case 2:
                 obj->unk1E = 15;
@@ -611,7 +611,7 @@ void func_80058E14(Obj *obj) {
             AREA_ANIMS(obj) = D_80015578;
             break;
         case 8:
-            switch (D_8009BCCA) {
+            switch (g_Area) {
             case 0:
             case 2:
                 obj->unk1E = 15;
@@ -626,7 +626,7 @@ void func_80058E14(Obj *obj) {
             }
             break;
         case 9:
-            switch (D_8009BCCA) {
+            switch (g_Area) {
             case 0:
                 obj->unk1E = 12;
                 AREA_ANIMS(obj) = D_80015590;
@@ -654,7 +654,7 @@ void func_80058E14(Obj *obj) {
             }
             break;
         case 10:
-            switch (D_8009BCCA) {
+            switch (g_Area) {
             case 0:
             case 1:
             case 2:
@@ -684,7 +684,7 @@ void func_80058E14(Obj *obj) {
             AREA_ANIMS(obj) = D_80015578;
             break;
         case 16:
-            switch (D_8009BCCA) {
+            switch (g_Area) {
             case 4:
             case 5:
             case 6:
@@ -698,7 +698,7 @@ void func_80058E14(Obj *obj) {
             AREA_ANIMS(obj) = D_80015578;
             break;
         case 18:
-            switch (D_8009BCCA) {
+            switch (g_Area) {
             case 1:
                 obj->unk1E = 10;
                 break;
@@ -709,7 +709,7 @@ void func_80058E14(Obj *obj) {
             AREA_ANIMS(obj) = D_80015578;
             break;
         case 19:
-            switch (D_8009BCCA) {
+            switch (g_Area) {
             case 0:
                 obj->unk1E = 15;
                 AREA_ANIMS(obj) = D_800155BC;
@@ -745,20 +745,20 @@ void func_80058E14(Obj *obj) {
         obj->model = D_1F800304;
         *(s16 *)&obj->unkAC = 3;
         obj->anim = AREA_ANIMS(obj)[3];
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         if (obj->subtype == 1) {
             obj->x.h.i = player->x.h.i;
             obj->y.h.i = player->y.h.i;
             obj->z.h.i = player->z.h.i;
         }
-        if (*(u32 *)&D_8009BCC8 == 0x1000D) {
+        if (*(u32 *)&g_Stage == 0x1000D) {
             obj->state = 4;
         }
         break;
     case 1:
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         if (!obj->subtype) {
-            func_80022A50(obj);
+            Anim_Tick(obj);
             break;
         }
         switch (obj->scriptControl) {
@@ -788,7 +788,7 @@ void func_80058E14(Obj *obj) {
         break;
     case 2:
     case 3:
-        func_8001872C(obj);
+        Actor_FreeType2(obj);
         break;
     case 4:
         func_801156E8(obj);
@@ -1041,7 +1041,7 @@ Obj *func_80059A40(Obj *obj, Obj *unused) {
 
 /* Forward both objects to the stage contact handler. */
 void func_80059B1C(Obj *obj, Obj *other) {
-    if (D_8009BCC8 == 0) {
+    if (g_Stage == 0) {
         func_80125C84(obj, other);
     } else {
         func_8011F188(obj, other);
@@ -1141,7 +1141,7 @@ s32 func_80059B58(Obj *obj, u8 low) {
                 func_800593EC(obj, other);
                 break;
             case 0x4:
-                if (D_8009BCC8 == 0) {
+                if (g_Stage == 0) {
                     func_80125C84(obj, other);
                 } else {
                     func_8011F188(obj, other);
@@ -1220,11 +1220,11 @@ s32 func_80059B58(Obj *obj, u8 low) {
 }
 
 /* Spawns the objects listed for the current stage/area: D_8007F6A4[stage][area] is a list of 4-byte {type, id, ?, init-now} entries ended by 0xFF; if init-now is set the type's handler is run once immediately. */
-void func_80059F7C(void) {
-    u8 *p = D_8007F6A4[D_8009BCC8][D_8009BCCA];
+void Stage_SpawnAreaObjects(void) {
+    u8 *p = D_8007F6A4[g_Stage][g_Area];
     u8 *o;
     while (p[0] != 0xFF) {
-        o = func_80018694();
+        o = ObjPool10_Alloc();
         if (o != NULL) {
             o[0] = 1;
             o[2] = p[0];
@@ -1238,7 +1238,7 @@ void func_80059F7C(void) {
 }
 
 /* Runs the update handler D_8007F6F4[type] for each active entry of D_800A55C8 (10 entries of 0x3C bytes), index kept in scratchpad D_1F800198. */
-void func_8005A074(void) {
+void ObjPool10_RunHandlers(void) {
     u8 *p = D_800A55C8;
     void (**tbl)(u8 *) = D_8007F6F4;
     for (D_1F800198 = 0; D_1F800198 < 0xA; D_1F800198++, p += 0x3C) {
@@ -1248,19 +1248,19 @@ void func_8005A074(void) {
     }
 }
 
-/* Allocate an entry via func_80018694, init it (active = 1, type = a0) and run func_8005A184 on it. */
+/* Allocate an entry via ObjPool10_Alloc, init it (active = 1, type = a0) and run Area_InitObjects on it. */
 void func_8005A108(u8 a0) {
-    u8 *e = func_80018694();
+    u8 *e = ObjPool10_Alloc();
     if (e != NULL) {
         e[0] = 1;
         e[2] = a0;
-        func_8005A184(e);
+        Area_InitObjects(e);
     }
 }
 
-/* Allocate an entry via func_80018694 and init it (active = 1, type byte [2] = a0). */
+/* Allocate an entry via ObjPool10_Alloc and init it (active = 1, type byte [2] = a0). */
 void func_8005A148(u8 a0) {
-    u8 *e = func_80018694();
+    u8 *e = ObjPool10_Alloc();
     if (e != NULL) {
         e[0] = 1;
         e[2] = a0;
@@ -1269,29 +1269,29 @@ void func_8005A148(u8 a0) {
 
 extern u8 D_8009C11D;
 extern u32 D_1F800358[], D_1F80035C, D_1F800370, D_1F800374, D_1F800378;
-void func_8005A508(u8 *unused);
+void Stage_RespawnPlacedObjects(u8 *unused);
 void func_8005A660(Obj *obj);
 void func_8005A3B0(u8 *obj);
 void func_8005A7E0(u8 *obj);
 
 /* Initialize area objects and refresh the object pools when the area changes. */
-void func_8005A184(u8 *obj) {
+void Area_InitObjects(u8 *obj) {
     u8 state = obj[4];
     u8 active = 1;
 
     switch (state) {
     case 0: {
-        volatile u16 *stage = &D_8009BCC8; /* Preserve both stage reads. */
+        volatile u16 *stage = &g_Stage; /* Preserve both stage reads. */
         u8 next;
         u16 area;
 
         *(u16 *)(obj + 0xC) = *stage;
         next = obj[4] + 1;
-        area = D_8009BCCA;
+        area = g_Area;
         obj[5] = 0;
         obj[4] = next;
         obj[0xE] = area;
-        if (*stage == 1 && !(D_8009C62B & 1) && D_8009C11D == 0 && D_8009BCCA < 2) {
+        if (*stage == 1 && !(D_8009C62B & 1) && D_8009C11D == 0 && g_Area < 2) {
             u32 *table = D_1F800358;
             u32 first = D_1F800370;
             u32 second = D_1F800374;
@@ -1303,14 +1303,14 @@ void func_8005A184(u8 *obj) {
             D_1F80035C = second;
             table[key] = last;
         }
-        func_8005A508(obj);
+        Stage_RespawnPlacedObjects(obj);
         func_8005A660((Obj *)obj);
         break;
     }
     case 1:
         switch (obj[5]) {
         case 0: {
-            u16 *area = &D_8009BCCA;
+            u16 *area = &g_Area;
             s8 change = obj[0xE] - *(u8 *)area;
 
             obj[0xF] = change;
@@ -1335,7 +1335,7 @@ void func_8005A184(u8 *obj) {
 
                 obj[5]--;
                 if (direction == 0) {
-                    func_8005A508(obj);
+                    Stage_RespawnPlacedObjects(obj);
                 } else {
                     func_8005A7E0(obj);
                 }
@@ -1347,7 +1347,7 @@ void func_8005A184(u8 *obj) {
         obj[4] = state - active;
         break;
     case 3:
-        func_8001891C((s32 *)obj);
+        ObjPool10_Free((s32 *)obj);
         break;
     }
 }
@@ -1360,7 +1360,7 @@ void func_8005A3B0(u8 *source) {
     u8 *p;
 
     /* Indexed traversal below preserves GCC's addressing for the last two pools. */
-    p = (u8 *)D_800A5970;
+    p = (u8 *)g_ActorPool;
     for (i = 0; i < 200; i++, p += 0xD4) {
         if (p[0] && !(p[0x1C] & 0x80) && ((s8)source[0xE] + (s8)source[0xF] + (s8)p[0x1D]) != 0) {
             p[0] = 2;
@@ -1386,23 +1386,23 @@ void func_8005A3B0(u8 *source) {
 }
 
 /* Probably (re)spawns the stage's placed objects: first the area list D_8007F0C8[stage][area & 7] unconditionally, then the shared list (index D_8007B294[stage], max 15) for entries whose area byte matches (or is ~area) and whose flag (+0xF >> 2) is not yet set. */
-void func_8005A508(u8 *unused) {
-    u8 ***t = D_8007F0C8[D_8009BCC8];
+void Stage_RespawnPlacedObjects(u8 *unused) {
+    u8 ***t = D_8007F0C8[g_Stage];
     u8 *p;
     s16 k;
     s32 f;
-    for (p = *t[D_8009BCCA & 7]; p[2] < 0xFF; p += 0x10) {
-        func_8005AA98(p, -1);
+    for (p = *t[g_Area & 7]; p[2] < 0xFF; p += 0x10) {
+        Obj_AllocPlaced(p, -1);
     }
-    k = D_8007B294[D_8009BCC8];
-    if (D_8007B294[D_8009BCC8] >= 0x10) {
+    k = D_8007B294[g_Stage];
+    if (D_8007B294[g_Stage] >= 0x10) {
         k = 0xF;
     }
     for (p = *t[k]; p[2] < 0xFF; p += 0x10) {
         f = p[0xF] >> 2;
-        if (!func_80023608(f)) {
-            if ((s8)p[0] == D_8009BCCA || (s8)p[0] == ~D_8009BCCA) {
-                func_8005AA98(p, f);
+        if (!StageFlags_Get(f)) {
+            if ((s8)p[0] == g_Area || (s8)p[0] == ~g_Area) {
+                Obj_AllocPlaced(p, f);
             }
         }
     }
@@ -1413,24 +1413,24 @@ extern u8 D_8009BCE9;
 /* Spawn flagged objects from the previous area and the stage's shared list. */
 void func_8005A660(Obj *obj) {
     if (D_8009BCE9 == 1 && (s8)obj->unkE > 0) {
-        u8 ***entries = D_8007F0C8[D_8009BCC8];
+        u8 ***entries = D_8007F0C8[g_Stage];
         u8 *entry;
         s16 shared;
         s32 flag;
 
-        for (entry = *entries[(D_8009BCCA - 1) & 7]; entry[2] < 0xFF; entry += 0x10) {
+        for (entry = *entries[(g_Area - 1) & 7]; entry[2] < 0xFF; entry += 0x10) {
             if ((s8)entry[0] < 0) {
-                func_8005AA98(entry, -1);
+                Obj_AllocPlaced(entry, -1);
             }
         }
-        shared = D_8007B294[D_8009BCC8];
-        if (D_8007B294[D_8009BCC8] >= 0x10) {
+        shared = D_8007B294[g_Stage];
+        if (D_8007B294[g_Stage] >= 0x10) {
             shared = 0xF;
         }
         for (entry = *entries[shared]; entry[2] < 0xFF; entry += 0x10) {
             flag = entry[0xF] >> 2;
-            if (!func_80023608(flag) && (s8)entry[0] == -D_8009BCCA) {
-                func_8005AA98(entry, flag);
+            if (!StageFlags_Get(flag) && (s8)entry[0] == -g_Area) {
+                Obj_AllocPlaced(entry, flag);
             }
         }
     }
@@ -1438,8 +1438,8 @@ void func_8005A660(Obj *obj) {
 
 /* Spawn current-area objects and, when requested, flagged objects from the previous area. */
 void func_8005A7E0(u8 *obj) {
-    u16 stage = D_8009BCC8;
-    u16 area = D_8009BCCA;
+    u16 stage = g_Stage;
+    u16 area = g_Area;
     u8 ***entries = D_8007F0C8[stage];
     u8 *entry;
     s16 shared;
@@ -1447,36 +1447,36 @@ void func_8005A7E0(u8 *obj) {
 
     for (entry = *entries[area % 8]; entry[2] < 0xFF; entry += 0x10) {
         if ((s8)entry[0] >= 0) {
-            func_8005AA98(entry, -1);
+            Obj_AllocPlaced(entry, -1);
         }
     }
-    shared = D_8007B294[D_8009BCC8];
-    if (D_8007B294[D_8009BCC8] >= 0x10) {
+    shared = D_8007B294[g_Stage];
+    if (D_8007B294[g_Stage] >= 0x10) {
         shared = 0xF;
     }
     for (entry = *entries[shared]; entry[2] < 0xFF; entry += 0x10) {
         flag = entry[0xF] >> 2;
-        if (!func_80023608(flag) && (s8)entry[0] == D_8009BCCA) {
-            func_8005AA98(entry, flag);
+        if (!StageFlags_Get(flag) && (s8)entry[0] == g_Area) {
+            Obj_AllocPlaced(entry, flag);
         }
     }
     if ((s8)obj[0xE] > 0) {
-        stage = D_8009BCC8;
-        area = D_8009BCCA;
+        stage = g_Stage;
+        area = g_Area;
         entries = D_8007F0C8[stage];
         for (entry = *entries[(area - 1) & 7]; entry[2] < 0xFF; entry += 0x10) {
             if ((s8)entry[0] < 0) {
-                func_8005AA98(entry, -1);
+                Obj_AllocPlaced(entry, -1);
             }
         }
-        shared = D_8007B294[D_8009BCC8];
-        if (D_8007B294[D_8009BCC8] >= 0x10) {
+        shared = D_8007B294[g_Stage];
+        if (D_8007B294[g_Stage] >= 0x10) {
             shared = 0xF;
         }
         for (entry = *entries[shared]; entry[2] < 0xFF; entry += 0x10) {
             flag = entry[0xF] >> 2;
-            if (!func_80023608(flag) && (s8)entry[0] == -D_8009BCCA) {
-                func_8005AA98(entry, flag);
+            if (!StageFlags_Get(flag) && (s8)entry[0] == -g_Area) {
+                Obj_AllocPlaced(entry, flag);
             }
         }
     }
@@ -1484,22 +1484,22 @@ void func_8005A7E0(u8 *obj) {
 
 extern Obj *D_8009B100, *D_8009B104;
 extern u8 *D_1F800338;
-u8 *func_80018594(void);
+u8 *PoolD4b_Alloc(void);
 
 /* Allocate a placed object, set its model and position, and link it to the saved parent. */
-void func_8005AA98(u8 *p, s32 flag) {
+void Obj_AllocPlaced(u8 *p, s32 flag) {
     u8 type = p[1] & 0x7F;
 
     switch (type) {
     case 2:
-        D_8009B100 = func_80018354();
+        D_8009B100 = Actor_AllocType2();
         if (!D_8009B100) {
             return;
         }
         if (p[12] & 0x10) {
             {
                 /* Preserve both scratchpad loads and the model index register. */
-                u8 *volatile *block = &D_1F800334;
+                u8 *volatile *block = &sp_ModelFile;
                 register s32 offset asm("v0") = p[14] * 4;
                 register u8 *table asm("a0") = *block;
                 u8 *base = *block;
@@ -1510,13 +1510,13 @@ void func_8005AA98(u8 *p, s32 flag) {
         }
         break;
     case 3:
-        D_8009B100 = func_800183E4();
+        D_8009B100 = Actor_AllocType3();
         if (!D_8009B100) {
             return;
         }
         break;
     case 4:
-        D_8009B100 = func_80018474();
+        D_8009B100 = Actor_AllocType4();
         if (!D_8009B100) {
             return;
         }
@@ -1525,7 +1525,7 @@ void func_8005AA98(u8 *p, s32 flag) {
         } else if (p[12] & 0x10) {
             {
                 /* Preserve both scratchpad loads and the model index register. */
-                u8 *volatile *block = &D_1F800334;
+                u8 *volatile *block = &sp_ModelFile;
                 register s32 offset asm("v0") = p[14] * 4;
                 register u8 *table asm("a0") = *block;
                 u8 *base = *block;
@@ -1536,13 +1536,13 @@ void func_8005AA98(u8 *p, s32 flag) {
         }
         break;
     case 5:
-        D_8009B100 = (Obj *)func_80018504();
+        D_8009B100 = (Obj *)Actor_AllocType5();
         if (!D_8009B100) {
             return;
         }
         break;
     case 8:
-        D_8009B100 = (Obj *)func_80018594();
+        D_8009B100 = (Obj *)PoolD4b_Alloc();
         if (!D_8009B100) {
             return;
         }
@@ -1634,7 +1634,7 @@ void func_8005AA98(u8 *p, s32 flag) {
 extern u8 *D_8007F968;
 
 /* Load the area colors into both buffers and advance the fade sequence. */
-void func_8005AF70(Obj *obj) {
+void Stage_TransitionParams(Obj *obj) {
     u8 *p;
     u8 r, g, b;
     s32 stage;
@@ -1645,22 +1645,22 @@ void func_8005AF70(Obj *obj) {
         /* Separate the two steps so GCC keeps the fade address as the
          * base for the stage and flag reads, then clears the counter. */
         do {
-            fade = &D_8009BCA0.unk3D;
+            fade = &g_GameState.unk3D;
         } while (0);
         do {
-            stage = D_8009BCA0.stage;
+            stage = g_GameState.stage;
             *fade = 1;
         } while (0);
         D_8009BCDE = 0;
         p = D_8007F938[stage];
-        if (stage == 4 && (D_8009BCA0.unk98B & 8)) {
+        if (stage == 4 && (g_GameState.unk98B & 8)) {
             p = D_8007F968;
         }
-        p += D_8009BCCA * 4;
+        p += g_Area * 4;
         r = *p++;
         g = *p++;
         b = *p++;
-        if (D_8009BCC8 == 3 && (D_8009C62B & 2) && D_8009BCCA == 3) {
+        if (g_Stage == 3 && (D_8009C62B & 2) && g_Area == 3) {
             r = 96;
             g = 151;
             b = 255;
@@ -1674,7 +1674,7 @@ void func_8005AF70(Obj *obj) {
         obj->state++;
         break;
     case 1:
-        D_8009BCA0.unk3D = 2;
+        g_GameState.unk3D = 2;
         D_8009BCDE += 8;
         if (!D_8009BCDE) {
 #ifndef VERSION_JP
@@ -1682,20 +1682,20 @@ void func_8005AF70(Obj *obj) {
                 D_1F8003D1 = 0;
             }
 #endif
-            D_8009BCA0.unk3D = 0;
+            g_GameState.unk3D = 0;
             obj->state++;
         }
         break;
     case 2:
-        if (D_8009BCA0.unk3D == 3) {
+        if (g_GameState.unk3D == 3) {
             obj->state++;
         }
         break;
     case 3:
-        D_8009BCA0.unk3D = 2;
+        g_GameState.unk3D = 2;
         D_8009BCDE -= 8;
         if (!D_8009BCDE) {
-            D_8009BCA0.unk3D = 1;
+            g_GameState.unk3D = 1;
             obj->state++;
             D_8009D6DD = 0;
             D_8009D6DE = 0;
@@ -1706,7 +1706,7 @@ void func_8005AF70(Obj *obj) {
         }
         break;
     case 4:
-        if (D_8009BCA0.unk3D == 4) {
+        if (g_GameState.unk3D == 4) {
             obj->state = 0;
         }
         break;
@@ -1714,38 +1714,38 @@ void func_8005AF70(Obj *obj) {
 }
 
 /* Cache the current stage and area, then initialize the objects once. */
-void func_8005B1A4(u8 *obj) {
+void Area_InitOnce(u8 *obj) {
     if (obj[4] == 0) {
         u8 state;
         u16 area;
 
-        *(u16 *)(obj + 0xC) = D_8009BCC8;
+        *(u16 *)(obj + 0xC) = g_Stage;
         state = *(u8 *)(obj + 4);
-        area = D_8009BCCA;
+        area = g_Area;
         obj[4] = state + 1;
         obj[0xE] = area;
         func_8005B1F8();
     }
 }
 
-/* Identical copy of func_8005A508. */
+/* Identical copy of Stage_RespawnPlacedObjects. */
 void func_8005B1F8(void) {
-    u8 ***t = D_8007F0C8[D_8009BCC8];
+    u8 ***t = D_8007F0C8[g_Stage];
     u8 *p;
     s16 k;
     s32 f;
-    for (p = *t[D_8009BCCA & 7]; p[2] < 0xFF; p += 0x10) {
-        func_8005AA98(p, -1);
+    for (p = *t[g_Area & 7]; p[2] < 0xFF; p += 0x10) {
+        Obj_AllocPlaced(p, -1);
     }
-    k = D_8007B294[D_8009BCC8];
-    if (D_8007B294[D_8009BCC8] >= 0x10) {
+    k = D_8007B294[g_Stage];
+    if (D_8007B294[g_Stage] >= 0x10) {
         k = 0xF;
     }
     for (p = *t[k]; p[2] < 0xFF; p += 0x10) {
         f = p[0xF] >> 2;
-        if (!func_80023608(f)) {
-            if ((s8)p[0] == D_8009BCCA || (s8)p[0] == ~D_8009BCCA) {
-                func_8005AA98(p, f);
+        if (!StageFlags_Get(f)) {
+            if ((s8)p[0] == g_Area || (s8)p[0] == ~g_Area) {
+                Obj_AllocPlaced(p, f);
             }
         }
     }

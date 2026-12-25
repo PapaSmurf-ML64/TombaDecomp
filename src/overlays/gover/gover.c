@@ -5,24 +5,24 @@
    translation = -(position) + R * -(offset). */
 void func_800E73A4(void)
 {
-    s16 *p = &D_1F8000C0.h[1];
+    s16 *p = &sp_ViewCam.h[1];
     *p = 0;
-    D_1F8000C0.h[5] = -0x220;
-    D_1F8000C0.h[7] = 0xA0;
-    D_1F8000C0.h[3] = 0;
-    D_1F8000C0.h[9] = -0x78;
-    D_1F8000C0.h[11] = 0;
-    func_80024AEC(&D_1F8000C0.mat);
-    D_1F8000C0.mat.t[0] = -*p;
-    D_1F8000C0.mat.t[1] = -D_1F8000C0.h[3];
-    D_1F8000C0.mat.t[2] = -D_1F8000C0.h[5];
-    D_1F800060.x = -D_1F8000C0.h[7];
-    D_1F800060.y = -D_1F8000C0.h[9];
-    D_1F800060.z = -D_1F8000C0.h[11];
-    ApplyMatrixSV(&D_1F8000C0.mat, &D_1F800060, &D_1F800068);
-    D_1F8000C0.mat.t[0] += D_1F800068.x;
-    D_1F8000C0.mat.t[1] += D_1F800068.y;
-    D_1F8000C0.mat.t[2] += D_1F800068.z;
+    sp_ViewCam.h[5] = -0x220;
+    sp_ViewCam.h[7] = 0xA0;
+    sp_ViewCam.h[3] = 0;
+    sp_ViewCam.h[9] = -0x78;
+    sp_ViewCam.h[11] = 0;
+    func_80024AEC(&sp_ViewCam.mat);
+    sp_ViewCam.mat.t[0] = -*p;
+    sp_ViewCam.mat.t[1] = -sp_ViewCam.h[3];
+    sp_ViewCam.mat.t[2] = -sp_ViewCam.h[5];
+    D_1F800060.x = -sp_ViewCam.h[7];
+    D_1F800060.y = -sp_ViewCam.h[9];
+    D_1F800060.z = -sp_ViewCam.h[11];
+    ApplyMatrixSV(&sp_ViewCam.mat, &D_1F800060, &D_1F800068);
+    sp_ViewCam.mat.t[0] += D_1F800068.x;
+    sp_ViewCam.mat.t[1] += D_1F800068.y;
+    sp_ViewCam.mat.t[2] += D_1F800068.z;
 }
 
 
@@ -38,24 +38,24 @@ void func_800E74F4(void)
 {
     GteSVec v;
     GoverVec out;
-    GteMatrix *m = &D_1F800118.light;
+    GteMatrix *m = &sp_GoverLight.light;
 
-    func_80024AEC(&D_1F800118.color);
-    D_1F800118.color.m[0][0] = 0x1000;
-    D_1F800118.color.m[1][0] = 0x1000;
-    D_1F800118.color.m[2][0] = 0x1000;
-    D_1F800118.back[0] = 0x80;
-    D_1F800118.back[1] = 0x80;
-    D_1F800118.back[2] = 0x80;
+    func_80024AEC(&sp_GoverLight.color);
+    sp_GoverLight.color.m[0][0] = 0x1000;
+    sp_GoverLight.color.m[1][0] = 0x1000;
+    sp_GoverLight.color.m[2][0] = 0x1000;
+    sp_GoverLight.back[0] = 0x80;
+    sp_GoverLight.back[1] = 0x80;
+    sp_GoverLight.back[2] = 0x80;
     SetFarColor(0, 0, 0);
-    SetBackColor(D_1F800118.back[0], D_1F800118.back[1], D_1F800118.back[2]);
-    SetColorMatrix(&D_1F800118.color);
-    D_1F800118.ang[0] = 0x638;
-    D_1F800118.ang[1] = 0x800;
-    D_1F800118.ang[2] = 0;
+    SetBackColor(sp_GoverLight.back[0], sp_GoverLight.back[1], sp_GoverLight.back[2]);
+    SetColorMatrix(&sp_GoverLight.color);
+    sp_GoverLight.ang[0] = 0x638;
+    sp_GoverLight.ang[1] = 0x800;
+    sp_GoverLight.ang[2] = 0;
     func_80024AEC(m);
-    RotMatrixX(D_1F800118.ang[0], m);
-    RotMatrixY(D_1F800118.ang[1], m);
+    RotMatrixX(sp_GoverLight.ang[0], m);
+    RotMatrixY(sp_GoverLight.ang[1], m);
     v.x = 0;
     v.y = 0x1000;
     v.z = 0;
@@ -149,7 +149,7 @@ void func_800E7764(Obj *o, s32 mode) {
                 if (--o->timer == -1) {
                     o->substate++;
                 }
-            } else if (*(s16 *)((u8 *)D_1F8001D4 + 0x5C) < 61) {
+            } else if (*(s16 *)((u8 *)sp_CurThread + 0x5C) < 61) {
                 o->substate += 2;
             }
             break;
@@ -174,23 +174,23 @@ void func_800E7764(Obj *o, s32 mode) {
             break;
         case 5:
             if (o->type == 0) {
-                red = &D_1F800118.back[0];
+                red = &sp_GoverLight.back[0];
                 if (*red) {
                     *red -= 2;
-                    D_1F800118.back[1] -= 2;
-                    D_1F800118.back[2] -= 2;
-                    SetBackColor(*red, D_1F800118.back[1], D_1F800118.back[2]);
+                    sp_GoverLight.back[1] -= 2;
+                    sp_GoverLight.back[2] -= 2;
+                    SetBackColor(*red, sp_GoverLight.back[1], sp_GoverLight.back[2]);
                 }
-                if (D_1F800118.color.m[0][0] > 0) {
-                    D_1F800118.color.m[0][0] -= 72;
-                    D_1F800118.color.m[1][0] -= 72;
-                    D_1F800118.color.m[2][0] -= 72;
+                if (sp_GoverLight.color.m[0][0] > 0) {
+                    sp_GoverLight.color.m[0][0] -= 72;
+                    sp_GoverLight.color.m[1][0] -= 72;
+                    sp_GoverLight.color.m[2][0] -= 72;
                 } else {
-                    D_1F800118.color.m[0][0] = 0;
-                    D_1F800118.color.m[1][0] = 0;
-                    D_1F800118.color.m[2][0] = 0;
+                    sp_GoverLight.color.m[0][0] = 0;
+                    sp_GoverLight.color.m[1][0] = 0;
+                    sp_GoverLight.color.m[2][0] = 0;
                 }
-                SetColorMatrix(&D_1F800118.color);
+                SetColorMatrix(&sp_GoverLight.color);
             }
             break;
         }
@@ -217,7 +217,7 @@ void func_800E7B00(void)
     u8 *p;
 
     for (i = 0; i < 8; i++) {
-        a = (Obj *)D_800A5970[i];
+        a = (Obj *)g_ActorPool[i];
         func_80024AEC(&D_1F800020);
         D_1F800060.x = a->unk84;
         D_1F800060.y = a->unk88;
@@ -226,14 +226,14 @@ void func_800E7B00(void)
         D_1F800068.x = a->x.h.i;
         D_1F800068.y = a->y.h.i;
         D_1F800068.z = a->z.h.i;
-        MulMatrix0(&D_1F8000C0.mat, &D_1F800020, &D_1F800000);
+        MulMatrix0(&sp_ViewCam.mat, &D_1F800020, &D_1F800000);
         ApplyRotMatrix(&D_1F800068, D_1F800000.t);
-        D_1F800000.t[0] += D_1F8000C0.mat.t[0];
-        D_1F800000.t[1] += D_1F8000C0.mat.t[1];
-        D_1F800000.t[2] += D_1F8000C0.mat.t[2];
+        D_1F800000.t[0] += sp_ViewCam.mat.t[0];
+        D_1F800000.t[1] += sp_ViewCam.mat.t[1];
+        D_1F800000.t[2] += sp_ViewCam.mat.t[2];
         SetRotMatrix(&D_1F800000);
         SetTransMatrix(&D_1F800000);
-        ot = D_1F8001E0 + 0x10;
+        ot = sp_CurFrameBuffer + 0x10;
         p = func_8002564C(*(u8 **)((u8 *)a + 0xA0) + 0x10, *(u8 **)((u8 *)a + 0xA0) + 0x14, ot); /* 0xA0: model data (word over Obj's unkA2/unkA3 bytes) */
         p = func_80025810(p, p + 4, ot);
         p = func_80025A38(p, p + 4, ot);
@@ -250,28 +250,28 @@ void func_800E7CDC(void) {
     s32 *offsets;
     Obj *obj;
 
-    switch (D_1F8001D4->step) {
+    switch (sp_CurThread->step) {
     case 0: {
         s16 letter;
 
         func_800E73A4();
         func_800E74F4();
-        offsets = (s32 *)D_1F800334;
+        offsets = (s32 *)sp_ModelFile;
         offsets++; /* Skip the count separately to keep the table in one register. */
         for (letter = 0; letter < 8; letter++) {
-            obj = (Obj *)D_800A5970[letter];
+            obj = (Obj *)g_ActorPool[letter];
             obj->type = letter;
             *(s32 *)((u8 *)obj + 4) = 0;
-            *(u8 **)((u8 *)obj + 0xA0) = D_1F800334 + offsets[letter];
+            *(u8 **)((u8 *)obj + 0xA0) = sp_ModelFile + offsets[letter];
         }
-        D_1F8001D4->step++;
+        sp_CurThread->step++;
         break;
     }
     case 1:
         for (i = 0; i < 8; i++) {
-            func_800E7764((Obj *)D_800A5970[i], 0);
+            func_800E7764((Obj *)g_ActorPool[i], 0);
         }
-        D_1F800164 = (u8 *)((u32)D_800B3188[D_1F8001F4] & 0xFFFFFF);
+        sp_NextPrim = (u8 *)((u32)D_800B3188[D_1F8001F4] & 0xFFFFFF);
         func_800E7B00();
         break;
     }
@@ -283,28 +283,28 @@ void func_800E7E68(void) {
     s32 *offsets;
     Obj *obj;
 
-    switch (D_1F8001D4->step) {
+    switch (sp_CurThread->step) {
     case 0: {
         s16 letter;
 
         func_800E73A4();
         func_800E74F4();
-        offsets = (s32 *)D_1F800334;
+        offsets = (s32 *)sp_ModelFile;
         offsets++; /* Skip the count separately to keep the table in one register. */
         for (letter = 0; letter < 8; letter++) {
-            obj = (Obj *)D_800A5970[letter];
+            obj = (Obj *)g_ActorPool[letter];
             obj->type = letter;
             *(s32 *)((u8 *)obj + 4) = 0;
-            *(u8 **)((u8 *)obj + 0xA0) = D_1F800334 + offsets[letter];
+            *(u8 **)((u8 *)obj + 0xA0) = sp_ModelFile + offsets[letter];
         }
-        D_1F8001D4->step++;
+        sp_CurThread->step++;
         break;
     }
     case 1:
         for (i = 0; i < 8; i++) {
-            func_800E7764((Obj *)D_800A5970[i], 1);
+            func_800E7764((Obj *)g_ActorPool[i], 1);
         }
-        D_1F800164 = (u8 *)((u32)D_800B3188[D_1F8001F4] & 0xFFFFFF);
+        sp_NextPrim = (u8 *)((u32)D_800B3188[D_1F8001F4] & 0xFFFFFF);
         func_800E7B00();
         break;
     }

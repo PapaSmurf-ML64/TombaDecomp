@@ -30,7 +30,7 @@ void func_801212D4(Obj *obj) {
         if (obj->xRef->h.i < D_800A38E4 - 150) {
             if (obj->subtype == 3) {
                 /* Keep the player base live across the state check. */
-                register Obj *player asm("v1") = &D_800A5398;
+                register Obj *player asm("v1") = &g_Player;
 
                 if (D_800A5436 == 3) {
                     player->active = 2;
@@ -79,7 +79,7 @@ void func_801212D4(Obj *obj) {
         if (obj->xRef->h.i > D_800A38E6 + 150) {
             if (obj->subtype == 3) {
                 /* Keep the player base live across the state check. */
-                register Obj *player asm("v1") = &D_800A5398;
+                register Obj *player asm("v1") = &g_Player;
 
                 if (D_800A5436 == 3) {
                     player->active = 2;
@@ -165,13 +165,13 @@ void func_8012175C(Obj *obj) {
             obj->model = D_1F8002DC[0];
             *(s16 *)&obj->unkAC = 0;
             obj->anim = D_80129374[obj->subtype][0];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
             break;
         case 3:
-            base = &D_1F800334;
+            base = &sp_ModelFile;
             offsets = (s32 *)*base;
             offsets++;
-            if (D_8009BCCA == 7) {
+            if (g_Area == 7) {
                 *(u8 **)((u8 *)obj + 0xA0) = *base + offsets[4];
             } else {
                 *(u8 **)((u8 *)obj + 0xA0) = *base + offsets[1];
@@ -185,7 +185,7 @@ void func_8012175C(Obj *obj) {
             obj->unkA = 17;
             obj->variant = 0;
             func_80120C90(obj, 0);
-            child = func_80018474();
+            child = Actor_AllocType4();
             if (child != NULL) {
                 child->active = 1;
                 child->type = 0x42;
@@ -201,10 +201,10 @@ void func_8012175C(Obj *obj) {
             obj->depth = 0;
             break;
         case 4:
-            base = &D_1F800334;
+            base = &sp_ModelFile;
             offsets = (s32 *)*base;
             offsets++;
-            if (D_8009BCCA == 7) {
+            if (g_Area == 7) {
                 *(u8 **)((u8 *)obj + 0xA0) = *base + offsets[3];
             } else {
                 *(u8 **)((u8 *)obj + 0xA0) = *base + offsets[0];
@@ -228,7 +228,7 @@ void func_8012175C(Obj *obj) {
         break;
     case 1:
         if (D_8009BCAA == 1) {
-            func_80022E44(obj);
+            Obj_DispatchIfVisible(obj);
             break;
         }
         switch (obj->subtype) {
@@ -236,7 +236,7 @@ void func_8012175C(Obj *obj) {
         case 1:
         case 2:
             func_80120E90(obj);
-            func_80022E44(obj);
+            Obj_DispatchIfVisible(obj);
             break;
         case 3:
         case 4:
@@ -245,7 +245,7 @@ void func_8012175C(Obj *obj) {
             angles.y = obj->unk88;
             angles.z = obj->rot;
             RotMatrix(&angles, obj->pad48);
-            func_80022C08(obj, obj->unk6C);
+            Obj_DispatchIfVisibleMargin(obj, obj->unk6C);
             if (D_8009BCA7 != 1) {
                 func_801212D4(obj);
             }
@@ -262,14 +262,14 @@ void func_8012175C(Obj *obj) {
         }
         break;
     case 3:
-        func_8001872C(obj);
+        Actor_FreeType2(obj);
         break;
     }
 }
 
 /* Spawn type 0x48 at the camera offset with the parent's Z position. */
 s32 func_80121B04(Obj *obj) {
-    Obj *child = func_80018354();
+    Obj *child = Actor_AllocType2();
     /* The caller ignores the result. Keep the null allocation in v0 across the test. */
     register s32 z asm("v0") = (s32)child;
 
@@ -311,7 +311,7 @@ void func_80121B90(Obj *obj) {
         return;
     }
     point = D_80125918;
-    if (D_8009BCCA == 7) {
+    if (g_Area == 7) {
         point = D_80125998;
     }
     o->unkB0 = 0;
@@ -332,7 +332,7 @@ scan:
     found = 0;
     if (count) {
         for (i = 0; i < 8; i++) {
-            idx = func_80022570() & 15;
+            idx = Rand() & 15;
             if ((o->unkB0 >> idx) & 1) {
                 *(s16 *)o->padAE = idx;
                 found = 1;
@@ -362,7 +362,7 @@ scan:
         *(s16 *)o->padAE = 0;
     }
     point = D_80125918;
-    if (D_8009BCCA == 7) {
+    if (g_Area == 7) {
         point = D_80125998;
     }
     point += *(s16 *)o->padAE;
@@ -374,7 +374,7 @@ scan:
     y = point->y << 16;
 #ifdef VERSION_JP
     for (i = 0; i < 2; i++) {
-        child = func_800183E4();
+        child = Actor_AllocType3();
         if (child != NULL) {
             child->active = 2;
             child->type = 0x25;
@@ -386,7 +386,7 @@ scan:
     }
 #else
     for (found = 0; found < 2; found++) {
-        child = func_800183E4();
+        child = Actor_AllocType3();
         if (child != NULL) {
             child->active = 2;
             child->type = 0x25;
@@ -398,5 +398,5 @@ scan:
     }
     func_80117664(point->x, point->y, 0);
 #endif
-    func_8001FFE8(D_8009BCCA == 7 ? 245 : 233);
+    Sound_PlayGetChannel(g_Area == 7 ? 245 : 233);
 }

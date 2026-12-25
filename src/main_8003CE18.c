@@ -23,8 +23,8 @@ extern void func_800EBD5C(void *, s32, s32);
 
 
 /* Initialize the selected object kind and publish it in the script slot. */
-void func_8003CE18(void) {
-    ScriptCtx *ctx = D_8009E458;
+void ScriptOp_Spawn(void) {
+    ScriptCtx *ctx = g_ScriptCtx;
     s32 slot = ctx->arg0;
     s32 kind = ctx->arg1;
     s32 subtype = ctx->arg2;
@@ -37,7 +37,7 @@ void func_8003CE18(void) {
     case 2:
     case 9:
     case 10: {
-        Obj *obj = func_80018354();
+        Obj *obj = Actor_AllocType2();
         if (obj) {
             obj->active = kind == 9 ? 1 : 2;
             obj->type = kind == 9 ? 0x19 : 0x18;
@@ -72,12 +72,12 @@ void func_8003CE18(void) {
             obj->state = 0;
             obj->substate = 0;
             obj->substate2 = 0;
-            D_8009E640[slot] = obj;
+            g_ScriptObjSlots[slot] = obj;
         }
         break;
     }
     case 3: {
-        Obj *obj = func_800183E4();
+        Obj *obj = Actor_AllocType3();
         if (obj) {
             obj->active = 1;
             obj->type = 0x2E;
@@ -99,12 +99,12 @@ void func_8003CE18(void) {
             obj->state = 0;
             obj->substate = 0;
             obj->substate2 = 0;
-            D_8009E640[slot] = obj;
+            g_ScriptObjSlots[slot] = obj;
         }
         break;
     }
     case 4: {
-        Obj *obj = func_80018474();
+        Obj *obj = Actor_AllocType4();
         if (obj) {
             obj->active = 1;
             obj->type = 0x1E;
@@ -123,7 +123,7 @@ void func_8003CE18(void) {
             obj->state = 0;
             obj->substate = 0;
             obj->substate2 = 0;
-            D_8009E640[slot] = obj;
+            g_ScriptObjSlots[slot] = obj;
         }
         break;
     }
@@ -133,8 +133,8 @@ void func_8003CE18(void) {
 
 /* Script op: set object[var0] unk74/unk76 from var1/var2 and call its type-specific update. */
 void func_8003D0E4(void) {
-    ScriptCtx *ctx = D_8009E458;
-    Obj *obj = D_8009E640[ctx->arg0];
+    ScriptCtx *ctx = g_ScriptCtx;
+    Obj *obj = g_ScriptObjSlots[ctx->arg0];
     s32 y;
     s32 x;
     x = ctx->arg1;
@@ -158,9 +158,9 @@ void func_8003D0E4(void) {
 }
 
 /* Script op: kill object var0 (and its child unk94), clear its slot. */
-void func_8003D1B0(void) {
-    ScriptCtx *ctx = D_8009E458;
-    Obj **slot = (Obj **)&D_8009E640[ctx->arg0];
+void ScriptOp_Kill(void) {
+    ScriptCtx *ctx = g_ScriptCtx;
+    Obj **slot = (Obj **)&g_ScriptObjSlots[ctx->arg0];
     Obj *obj = *slot;
     if (obj != NULL) {
         obj->state = 3;
@@ -174,27 +174,27 @@ void func_8003D1B0(void) {
 
 /* Script op: set player position-ish fields (unk40->unk2, unk16, unk44->unk2) from var0..2. */
 void func_8003D20C(void) {
-    ScriptCtx *ctx = D_8009E458;
-    D_800A5398.xRef->h.i = ctx->arg0;
-    D_800A5398.y.h.i = ctx->arg1;
-    D_800A5398.xRef2->h.i = ctx->arg2;
+    ScriptCtx *ctx = g_ScriptCtx;
+    g_Player.xRef->h.i = ctx->arg0;
+    g_Player.y.h.i = ctx->arg1;
+    g_Player.xRef2->h.i = ctx->arg2;
     ctx->pc++;
 }
 
 /* Script op: read player fields (unk40->unk2, unk16, unk44->unk2) into var0..2. */
 void func_8003D25C(void) {
-    ScriptCtx *ctx = D_8009E458;
-    ctx->arg0 = D_800A5398.xRef->h.i;
-    ctx->arg1 = D_800A5398.y.h.i;
-    ctx->arg2 = D_800A5398.xRef2->h.i;
+    ScriptCtx *ctx = g_ScriptCtx;
+    ctx->arg0 = g_Player.xRef->h.i;
+    ctx->arg1 = g_Player.y.h.i;
+    ctx->arg2 = g_Player.xRef2->h.i;
     ctx->pc++;
 }
 
 
 /* Set the mode and parameters of the selected script object. */
-void func_8003D2A8(void) {
-    ScriptCtx *ctx = D_8009E458;
-    Obj *obj = D_8009E640[ctx->arg0];
+void ScriptOp_SetMode(void) {
+    ScriptCtx *ctx = g_ScriptCtx;
+    Obj *obj = g_ScriptObjSlots[ctx->arg0];
     s32 mode = ctx->arg1;
     FixPos pos;
 
@@ -242,17 +242,17 @@ void func_8003D2A8(void) {
                 obj->animIndex = ctx->arg4;
                 obj->animStartFrame = 0;
                 func_80112AA4(obj);
-                D_8009BCA0.lockMode = 2;
-                D_8009BCA0.unk7 = 1;
-                D_800A5398.state = 5;
+                g_GameState.lockMode = 2;
+                g_GameState.unk7 = 1;
+                g_Player.state = 5;
                 D_800A539D = 0;
                 D_800A539E = 0;
                 break;
             case 0x19:
                 obj->onFlaggedCell = 2;
-                D_800A5398.unkAC = 3;
-                D_8009BCA0.lockMode = 2;
-                D_8009BCA0.unk7 = 1;
+                g_Player.unkAC = 3;
+                g_GameState.lockMode = 2;
+                g_GameState.unk7 = 1;
                 if (ctx->arg4 & 0x80) {
                     obj->animIndex = obj->dirFlags + (ctx->arg4 & 0x7F);
                 } else {
@@ -261,7 +261,7 @@ void func_8003D2A8(void) {
                 }
                 obj->animStartFrame = 0;
                 func_800EBDD8(obj);
-                D_800A5398.state = 1;
+                g_Player.state = 1;
                 D_800A539D = 2;
                 D_800A539E = 0;
                 /* Keep the flag read after the player state write. */
@@ -315,8 +315,8 @@ void func_8003D2A8(void) {
 
 /* Script op: var0 = object[var0]->unk6A. */
 void func_8003D5F8(void) {
-    ScriptCtx *ctx = D_8009E458;
-    Obj *obj = D_8009E640[ctx->arg0];
+    ScriptCtx *ctx = g_ScriptCtx;
+    Obj *obj = g_ScriptObjSlots[ctx->arg0];
     if (obj != NULL) {
         ctx->arg0 = obj->scriptControl;
     }
@@ -325,8 +325,8 @@ void func_8003D5F8(void) {
 
 /* Script op: read object[var0] position-ish fields into var0..2. */
 void func_8003D648(void) {
-    ScriptCtx *ctx = D_8009E458;
-    Obj *obj = D_8009E640[ctx->arg0];
+    ScriptCtx *ctx = g_ScriptCtx;
+    Obj *obj = g_ScriptObjSlots[ctx->arg0];
     if (obj != NULL) {
         ctx->arg0 = obj->xRef->h.i;
         ctx->arg1 = obj->y.h.i;
@@ -337,8 +337,8 @@ void func_8003D648(void) {
 
 /* Script op: write object[var0] position-ish fields from var1..3. */
 void func_8003D6C0(void) {
-    ScriptCtx *ctx = D_8009E458;
-    Obj *obj = D_8009E640[ctx->arg0];
+    ScriptCtx *ctx = g_ScriptCtx;
+    Obj *obj = g_ScriptObjSlots[ctx->arg0];
     if (obj != NULL) {
         obj->xRef->h.i = ctx->arg1;
         obj->y.h.i = ctx->arg2;
@@ -349,8 +349,8 @@ void func_8003D6C0(void) {
 
 /* Script op: object[var0]->unk2E = var1. */
 void func_8003D72C(void) {
-    ScriptCtx *ctx = D_8009E458;
-    Obj *obj = D_8009E640[ctx->arg0];
+    ScriptCtx *ctx = g_ScriptCtx;
+    Obj *obj = g_ScriptObjSlots[ctx->arg0];
     if (obj != NULL) {
         obj->dirFlags = ctx->arg1;
     }
@@ -359,8 +359,8 @@ void func_8003D72C(void) {
 
 /* Script op: var0 = object[var0]->unk2E. */
 void func_8003D77C(void) {
-    ScriptCtx *ctx = D_8009E458;
-    Obj *obj = D_8009E640[ctx->arg0];
+    ScriptCtx *ctx = g_ScriptCtx;
+    Obj *obj = g_ScriptObjSlots[ctx->arg0];
     if (obj != NULL) {
         ctx->arg0 = obj->dirFlags;
     }
@@ -369,8 +369,8 @@ void func_8003D77C(void) {
 
 /* Script op: var0 = (object[var0]->state == 2). */
 void func_8003D7CC(void) {
-    ScriptCtx *ctx = D_8009E458;
-    Obj *obj = D_8009E640[ctx->arg0];
+    ScriptCtx *ctx = g_ScriptCtx;
+    Obj *obj = g_ScriptObjSlots[ctx->arg0];
     if (obj != NULL) {
         ctx->arg0 = obj->state == 2;
     }
@@ -379,43 +379,43 @@ void func_8003D7CC(void) {
 
 /* Script op: object[var0]->unk0 = var1. */
 void func_8003D824(void) {
-    ScriptCtx *ctx = D_8009E458;
-    Obj *obj = D_8009E640[ctx->arg0];
+    ScriptCtx *ctx = g_ScriptCtx;
+    Obj *obj = g_ScriptObjSlots[ctx->arg0];
     if (obj != NULL) {
         obj->active = ctx->arg1;
     }
     ctx->pc++;
 }
 
-/* Script op: call func_80022E44(object[var0]); var0 = object->unk1. */
+/* Script op: call Obj_DispatchIfVisible(object[var0]); var0 = object->unk1. */
 void func_8003D874(void) {
-    ScriptCtx *ctx = D_8009E458;
-    Obj *obj = D_8009E640[ctx->arg0];
+    ScriptCtx *ctx = g_ScriptCtx;
+    Obj *obj = g_ScriptObjSlots[ctx->arg0];
     if (obj != NULL) {
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         ctx->arg0 = obj->inView;
     }
     ctx->pc++;
 }
 
-/* Script op: flag table D_8009C10C[var0] = var1. */
+/* Script op: flag table g_EventFlags[var0] = var1. */
 void func_8003D8EC(void) {
-    ScriptCtx *ctx = D_8009E458;
-    D_8009C10C[ctx->arg0] = ctx->arg1;
+    ScriptCtx *ctx = g_ScriptCtx;
+    g_EventFlags[ctx->arg0] = ctx->arg1;
     ctx->pc++;
 }
 
-/* Script op: var0 = flag table D_8009C10C[var0]. */
+/* Script op: var0 = flag table g_EventFlags[var0]. */
 void func_8003D920(void) {
-    ScriptCtx *ctx = D_8009E458;
-    ctx->arg0 = D_8009C10C[ctx->arg0];
+    ScriptCtx *ctx = g_ScriptCtx;
+    ctx->arg0 = g_EventFlags[ctx->arg0];
     ctx->pc++;
 }
 
 /* Script op: var0 = object[var0]->unk68 for object types 0x18/0x19; 0 if no object. */
 void func_8003D950(void) {
-    ScriptCtx *ctx = D_8009E458;
-    Obj *obj = D_8009E640[ctx->arg0];
+    ScriptCtx *ctx = g_ScriptCtx;
+    Obj *obj = g_ScriptObjSlots[ctx->arg0];
     if (obj != NULL) {
         s32 t = obj->type & 0x7F;
         if (t == 0x18) {
@@ -429,43 +429,43 @@ void func_8003D950(void) {
     ctx->pc++;
 }
 
-/* Script op: var0 = flag table D_8009C20C[var0]. */
+/* Script op: var0 = flag table g_EventFlags2[var0]. */
 void func_8003D9C4(void) {
-    ScriptCtx *ctx = D_8009E458;
-    ctx->arg0 = D_8009C20C[ctx->arg0];
+    ScriptCtx *ctx = g_ScriptCtx;
+    ctx->arg0 = g_EventFlags2[ctx->arg0];
     ctx->pc++;
 }
 
-/* Script op: flag table D_8009C20C[var0] = var1. */
+/* Script op: flag table g_EventFlags2[var0] = var1. */
 void func_8003D9F4(void) {
-    ScriptCtx *ctx = D_8009E458;
-    D_8009C20C[ctx->arg0] = ctx->arg1;
+    ScriptCtx *ctx = g_ScriptCtx;
+    g_EventFlags2[ctx->arg0] = ctx->arg1;
     ctx->pc++;
 }
 
 /* Script op: unless D_8009C618 == 3, call func_800EBD5C on the player; var0 = player unk68. */
 void func_8003DA28(void) {
-    ScriptCtx *ctx = D_8009E458;
+    ScriptCtx *ctx = g_ScriptCtx;
     if (D_8009C618 != 3) {
-        func_800EBD5C(&D_800A5398, D_800A5398.xRef->h.i, D_800A5398.y.h.i);
+        func_800EBD5C(&g_Player, g_Player.xRef->h.i, g_Player.y.h.i);
     }
-    ctx->arg0 = D_800A5398.onFlaggedCell;
+    ctx->arg0 = g_Player.onFlaggedCell;
     ctx->pc++;
 }
 
 /* Script op: unless D_8009C618 == 3, set player unk6B to 0/1/2 from var0. */
 void func_8003DA9C(void) {
-    ScriptCtx *ctx = D_8009E458;
+    ScriptCtx *ctx = g_ScriptCtx;
     if (D_8009C618 != 3) {
         switch (ctx->arg0) {
         case 0:
-            D_800A5398.brightness = 0;
+            g_Player.brightness = 0;
             break;
         case 1:
-            D_800A5398.brightness = 1;
+            g_Player.brightness = 1;
             break;
         default:
-            D_800A5398.brightness = 2;
+            g_Player.brightness = 2;
             break;
         }
     }
@@ -474,12 +474,12 @@ void func_8003DA9C(void) {
 
 /* Script op: write var1 to the selected object's byte 0x6B when player mode allows it. */
 void func_8003DB04(void) {
-    ScriptCtx *ctx = D_8009E458;
-    Obj *obj = D_8009E640[ctx->arg0];
+    ScriptCtx *ctx = g_ScriptCtx;
+    Obj *obj = g_ScriptObjSlots[ctx->arg0];
 
     /* Separate writes let GCC share the store with the expected register order. */
     if (D_8009C618 == 3) {
-        if (D_800A5398.brightness == 1 && obj != NULL) {
+        if (g_Player.brightness == 1 && obj != NULL) {
             obj->brightness = ctx->arg1;
         }
     } else if (obj != NULL) {
@@ -490,8 +490,8 @@ void func_8003DB04(void) {
 
 /* Script op: set object[var0] unkE/unkF (type-dependent) from var1. */
 void func_8003DB70(void) {
-    ScriptCtx *ctx = D_8009E458;
-    Obj *obj = D_8009E640[ctx->arg0];
+    ScriptCtx *ctx = g_ScriptCtx;
+    Obj *obj = g_ScriptObjSlots[ctx->arg0];
     if (obj != NULL) {
         switch (obj->type & 0x7F) {
         case 0x18:
@@ -516,28 +516,28 @@ void func_8003DB70(void) {
 
 /* Script op: set player mode bytes (unk4/unk5) from var0/var1 with mode-specific extras. */
 void func_8003DC38(void) {
-    ScriptCtx *ctx = D_8009E458;
+    ScriptCtx *ctx = g_ScriptCtx;
     s32 a = ctx->arg0;
     s32 b;
-    D_800A5398.state = a;
+    g_Player.state = a;
     b = ctx->arg1;
-    D_800A5398.substate2 = 0;
-    D_800A5398.substate = b;
+    g_Player.substate2 = 0;
+    g_Player.substate = b;
     switch ((u8)a) {
     case 1:
-        D_8009BCA0.unk7 = 0;
-        D_800A5398.active = 1;
-        D_800A5398.unk9E = 0;
+        g_GameState.unk7 = 0;
+        g_Player.active = 1;
+        g_Player.unk9E = 0;
         break;
     case 4:
         switch ((u8)b) {
         case 2:
-            D_800A5398.unkB2 = ctx->arg4;
+            g_Player.unkB2 = ctx->arg4;
         case 1:
-            D_800A5398.dirFlags = ctx->arg2;
-            D_800A5398.timer = ctx->arg3;
+            g_Player.dirFlags = ctx->arg2;
+            g_Player.timer = ctx->arg3;
         }
-        D_8009BCA0.unk7 = 1;
+        g_GameState.unk7 = 1;
         break;
     }
 }
@@ -545,35 +545,35 @@ void func_8003DC38(void) {
 /* Script op: set player mode (like func_8003DC38) when D_8009CA04 bit 1 is set, otherwise handle
    mode 9 (toggles game state unk6) / modes 1,5. Does nothing (not even pc++) if game state unk2 == 0. */
 void func_8003DCF0(void) {
-    ScriptCtx *ctx = D_8009E458;
+    ScriptCtx *ctx = g_ScriptCtx;
     s32 a;
     s32 b;
-    if (D_8009BCA0.unk2 == 0) {
+    if (g_GameState.unk2 == 0) {
         return;
     }
     {
         if (D_8009CA04 & 2) {
             s32 m = ctx->arg0;
             s32 n;
-            D_800A5398.state = m;
+            g_Player.state = m;
             n = ctx->arg1;
-            D_800A5398.substate2 = 0;
-            D_800A5398.substate = n;
+            g_Player.substate2 = 0;
+            g_Player.substate = n;
             switch ((u8)m) {
             case 1:
-                D_8009BCA0.unk7 = 0;
-                D_800A5398.active = 1;
-                D_800A5398.unk9E = 0;
+                g_GameState.unk7 = 0;
+                g_Player.active = 1;
+                g_Player.unk9E = 0;
                 break;
             case 4:
                 switch ((u8)n) {
                 case 2:
-                    D_800A5398.unkB2 = ctx->arg4;
+                    g_Player.unkB2 = ctx->arg4;
                 case 1:
-                    D_800A5398.dirFlags = ctx->arg2;
-                    D_800A5398.timer = ctx->arg3;
+                    g_Player.dirFlags = ctx->arg2;
+                    g_Player.timer = ctx->arg3;
                 }
-                D_8009BCA0.unk7 = 1;
+                g_GameState.unk7 = 1;
                 break;
             }
         } else {
@@ -581,28 +581,28 @@ void func_8003DCF0(void) {
             b = ctx->arg1;
             if (a == 9) {
                 if (b == 8) {
-                    D_8009BCA0.unk6 = 0;
+                    g_GameState.unk6 = 0;
                 }
                 if (b == a) {
-                    D_8009BCA0.unk6 = 1;
+                    g_GameState.unk6 = 1;
                 }
             } else {
-                D_800A5398.state = a;
+                g_Player.state = a;
                 if ((u8)a == 5) {
-                    D_8009BCA0.unk7 = 1;
+                    g_GameState.unk7 = 1;
                 }
                 if ((u8)a == 1) {
-                    D_8009BCA0.unk7 = 0;
+                    g_GameState.unk7 = 0;
 #ifndef VERSION_JP
-                    if (D_8009BCA0.stage != 0 || D_800A5398.unkE0 == 0) {
-                        D_800A5398.active = 1;
+                    if (g_GameState.stage != 0 || g_Player.unkE0 == 0) {
+                        g_Player.active = 1;
                     }
 #else
-                    D_800A5398.active = 1;
+                    g_Player.active = 1;
 #endif
                 }
-                D_800A5398.substate = b;
-                D_800A5398.substate2 = 0;
+                g_Player.substate = b;
+                g_Player.substate2 = 0;
             }
         }
     }
@@ -611,14 +611,14 @@ void func_8003DCF0(void) {
 
 /* Script op: player unk2E = var0. */
 void func_8003DE90(void) {
-    ScriptCtx *ctx = D_8009E458;
-    D_800A5398.dirFlags = ctx->arg0;
+    ScriptCtx *ctx = g_ScriptCtx;
+    g_Player.dirFlags = ctx->arg0;
     ctx->pc++;
 }
 
 /* Run the scripted transition with a Boolean flag from var1. */
 void func_8003DEBC(void) {
-    ScriptCtx *ctx = D_8009E458;
+    ScriptCtx *ctx = g_ScriptCtx;
     s32 value = ctx->arg1;
     s32 index = ctx->arg0;
 
@@ -632,43 +632,43 @@ void func_8003DEBC(void) {
 
 /* Script op: game state unkA = var0. */
 void func_8003DF10(void) {
-    ScriptCtx *ctx = D_8009E458;
-    D_8009BCA0.eventLock = ctx->arg0;
+    ScriptCtx *ctx = g_ScriptCtx;
+    g_GameState.eventLock = ctx->arg0;
     ctx->pc++;
 }
 
 /* Script op: call func_80020180(var0, var1, var2). */
 void func_8003DF3C(void) {
-    ScriptCtx *ctx = D_8009E458;
+    ScriptCtx *ctx = g_ScriptCtx;
     func_80020180(ctx->arg0, ctx->arg1, ctx->arg2);
     ctx->pc++;
 }
 
-/* Script op: call func_80031124(var0, 2) (probably plays a sound). */
+/* Script op: call Text_AllocObject(var0, 2) (probably plays a sound). */
 void func_8003DF88(void) {
-    ScriptCtx *ctx = D_8009E458;
-    func_80031124(ctx->arg0, 2);
+    ScriptCtx *ctx = g_ScriptCtx;
+    Text_AllocObject(ctx->arg0, 2);
     ctx->pc++;
 }
 
 /* Script op: var0 = D_800A5401. */
 void func_8003DFCC(void) {
-    ScriptCtx *ctx = D_8009E458;
+    ScriptCtx *ctx = g_ScriptCtx;
     ctx->arg0 = D_800A5401;
     ctx->pc++;
 }
 
 /* Script op: var0 = player unk9E. */
 void func_8003DFF0(void) {
-    ScriptCtx *ctx = D_8009E458;
-    ctx->arg0 = D_800A5398.unk9E;
+    ScriptCtx *ctx = g_ScriptCtx;
+    ctx->arg0 = g_Player.unk9E;
     ctx->pc++;
 }
 
 /* Script op: detach (var1 == 0) or call func_800ED1D4 on object[var0] of type 0x19. */
 void func_8003E014(void) {
-    ScriptCtx *ctx = D_8009E458;
-    Obj *obj = D_8009E640[ctx->arg0];
+    ScriptCtx *ctx = g_ScriptCtx;
+    Obj *obj = g_ScriptObjSlots[ctx->arg0];
     s32 arg = ctx->arg1;
     if (obj != NULL && obj->type == 0x19) {
         if (arg == 0) {
@@ -681,46 +681,46 @@ void func_8003E014(void) {
     ctx->pc++;
 }
 
-/* Script op: call func_80031124(var0, 2) (duplicate of func_8003DF88). */
+/* Script op: call Text_AllocObject(var0, 2) (duplicate of func_8003DF88). */
 void func_8003E0A4(void) {
-    ScriptCtx *ctx = D_8009E458;
-    func_80031124(ctx->arg0, 2);
+    ScriptCtx *ctx = g_ScriptCtx;
+    Text_AllocObject(ctx->arg0, 2);
     ctx->pc++;
 }
 
 /* Script op: game state unk3D = 0x10, unk4 = var0, unk3E = var1. */
 void func_8003E0E8(void) {
-    ScriptCtx *ctx = D_8009E458;
+    ScriptCtx *ctx = g_ScriptCtx;
     s32 a = ctx->arg0;
     s32 b = ctx->arg1;
-    D_8009BCA0.unk3D = 0x10;
-    D_8009BCA0.unk4 = a;
-    D_8009BCA0.unk3E = b;
+    g_GameState.unk3D = 0x10;
+    g_GameState.unk4 = a;
+    g_GameState.unk3E = b;
     ctx->pc++;
 }
 
-/* Script op: var0 < 0 -> optional sound + func_80029A84(); else func_80029788(var0, var1, var2). */
+/* Script op: var0 < 0 -> optional sound + Health_Refill(); else Inventory_Add(var0, var1, var2). */
 void func_8003E12C(void) {
-    ScriptCtx *ctx = D_8009E458;
+    ScriptCtx *ctx = g_ScriptCtx;
     s32 a0 = ctx->arg0;
     s32 a1 = ctx->arg1;
     s32 a2 = ctx->arg2;
     if (a0 < 0) {
         if (a2 != 0) {
-            func_80031124(0x15, 3);
-            func_8001FFE8(10);
+            Text_AllocObject(0x15, 3);
+            Sound_PlayGetChannel(10);
         }
-        func_80029A84();
+        Health_Refill();
     } else {
-        func_80029788(a0, a1, a2);
+        Inventory_Add(a0, a1, a2);
     }
     ctx->pc++;
 }
 
 /* Script op: var0 = object[var0]->unk69. */
 void func_8003E1A8(void) {
-    ScriptCtx *ctx = D_8009E458;
-    Obj *obj = D_8009E640[ctx->arg0];
+    ScriptCtx *ctx = g_ScriptCtx;
+    Obj *obj = g_ScriptObjSlots[ctx->arg0];
     if (obj != NULL) {
         ctx->arg0 = obj->unk69;
     }
@@ -729,8 +729,8 @@ void func_8003E1A8(void) {
 
 /* Script op: object[var0]->unk69 = var1. */
 void func_8003E1F8(void) {
-    ScriptCtx *ctx = D_8009E458;
-    Obj *obj = D_8009E640[ctx->arg0];
+    ScriptCtx *ctx = g_ScriptCtx;
+    Obj *obj = g_ScriptObjSlots[ctx->arg0];
     if (obj != NULL) {
         obj->unk69 = ctx->arg1;
     }
@@ -739,8 +739,8 @@ void func_8003E1F8(void) {
 
 /* Script op: object[var0]->unk9C = var1. */
 void func_8003E248(void) {
-    ScriptCtx *ctx = D_8009E458;
-    Obj *obj = D_8009E640[ctx->arg0];
+    ScriptCtx *ctx = g_ScriptCtx;
+    Obj *obj = g_ScriptObjSlots[ctx->arg0];
     if (obj != NULL) {
         obj->unk9C = ctx->arg1;
     }
@@ -749,30 +749,30 @@ void func_8003E248(void) {
 
 /* Script op: call func_800EDE44(&player, (s16)var0, (s16)var1). */
 void func_8003E298(void) {
-    ScriptCtx *ctx = D_8009E458;
-    func_800EDE44(&D_800A5398, (s16)ctx->arg0, (s16)ctx->arg1);
+    ScriptCtx *ctx = g_ScriptCtx;
+    func_800EDE44(&g_Player, (s16)ctx->arg0, (s16)ctx->arg1);
     ctx->pc++;
 }
 
 /* Script op: var0 = D_8009C619. */
 void func_8003E2E8(void) {
-    ScriptCtx *ctx = D_8009E458;
+    ScriptCtx *ctx = g_ScriptCtx;
     ctx->arg0 = D_8009C619;
     ctx->pc++;
 }
 
 /* Script op: var0 = D_800A547A. */
 void func_8003E30C(void) {
-    ScriptCtx *ctx = D_8009E458;
+    ScriptCtx *ctx = g_ScriptCtx;
     ctx->arg0 = D_800A547A;
     ctx->pc++;
 }
 
 /* Script op: add var0 to player unk98 clamped to game state unk39 (probably health/max); var0 = 1 if already full. */
-void func_8003E330(void) {
-    s16 *p = &D_800A5398.health;
-    u8 max = D_8009BCA0.healthMax;
-    ScriptCtx *ctx = D_8009E458;
+void ScriptOp_AddHealth(void) {
+    s16 *p = &g_Player.health;
+    u8 max = g_GameState.healthMax;
+    ScriptCtx *ctx = g_ScriptCtx;
     s16 v = *p;
     s32 add = ctx->arg0;
     if (v < max) {
@@ -780,8 +780,8 @@ void func_8003E330(void) {
         if (*p > max) {
             *p = max;
         }
-        D_800A5398.unk9A = *p;
-        D_8009BCA0.unk38 = *p;
+        g_Player.unk9A = *p;
+        g_GameState.unk38 = *p;
         ctx->arg0 = 0;
     } else {
         ctx->arg0 = 1;
@@ -791,14 +791,14 @@ void func_8003E330(void) {
 
 /* Script op: var0 = game state unk34. */
 void func_8003E3C4(void) {
-    ScriptCtx *ctx = D_8009E458;
-    ctx->arg0 = D_8009BCA0.unk34;
+    ScriptCtx *ctx = g_ScriptCtx;
+    ctx->arg0 = g_GameState.unk34;
     ctx->pc++;
 }
 
 /* Script op: no-op (just advance pc). */
-void func_8003E3E8(void) {
-    D_8009E458->pc++;
+void ScriptOp_Nop(void) {
+    g_ScriptCtx->pc++;
 }
 
 /* Run an extended opcode and return whether execution should continue. */
@@ -807,17 +807,17 @@ s32 func_8003E408(u8 op) {
 
     switch (op) {
     case 0xAB: {
-        D_8009E458->pc++;
+        g_ScriptCtx->pc++;
         result = 0;
         break;
     }
     case 0x80:
-        func_8003CE18();
+        ScriptOp_Spawn();
         result = 1;
         break;
     case 0x81: {
-        ScriptCtx *ctx = D_8009E458;
-        Obj *obj = D_8009E640[ctx->arg0];
+        ScriptCtx *ctx = g_ScriptCtx;
+        Obj *obj = g_ScriptObjSlots[ctx->arg0];
         s32 y;
         s32 x;
         x = ctx->arg1;
@@ -842,8 +842,8 @@ s32 func_8003E408(u8 op) {
         break;
     }
     case 0x82: {
-        ScriptCtx *ctx = D_8009E458;
-        Obj **slot = (Obj **)&D_8009E640[ctx->arg0];
+        ScriptCtx *ctx = g_ScriptCtx;
+        Obj **slot = (Obj **)&g_ScriptObjSlots[ctx->arg0];
         Obj *obj = *slot;
         if (obj != NULL) {
             obj->state = 3;
@@ -857,30 +857,30 @@ s32 func_8003E408(u8 op) {
         break;
     }
     case 0x83: {
-        ScriptCtx *ctx = D_8009E458;
-        D_800A5398.xRef->h.i = ctx->arg0;
-        D_800A5398.y.h.i = ctx->arg1;
-        D_800A5398.xRef2->h.i = ctx->arg2;
+        ScriptCtx *ctx = g_ScriptCtx;
+        g_Player.xRef->h.i = ctx->arg0;
+        g_Player.y.h.i = ctx->arg1;
+        g_Player.xRef2->h.i = ctx->arg2;
         ctx->pc++;
         result = 1;
         break;
     }
     case 0x84: {
-        ScriptCtx *ctx = D_8009E458;
-        ctx->arg0 = D_800A5398.xRef->h.i;
-        ctx->arg1 = D_800A5398.y.h.i;
-        ctx->arg2 = D_800A5398.xRef2->h.i;
+        ScriptCtx *ctx = g_ScriptCtx;
+        ctx->arg0 = g_Player.xRef->h.i;
+        ctx->arg1 = g_Player.y.h.i;
+        ctx->arg2 = g_Player.xRef2->h.i;
         ctx->pc++;
         result = 1;
         break;
     }
     case 0x85:
-        func_8003D2A8();
+        ScriptOp_SetMode();
         result = 1;
         break;
     case 0x86: {
-        ScriptCtx *ctx = D_8009E458;
-        Obj *obj = D_8009E640[ctx->arg0];
+        ScriptCtx *ctx = g_ScriptCtx;
+        Obj *obj = g_ScriptObjSlots[ctx->arg0];
         if (obj != NULL) {
             ctx->arg0 = obj->scriptControl;
         }
@@ -889,8 +889,8 @@ s32 func_8003E408(u8 op) {
         break;
     }
     case 0x87: {
-        ScriptCtx *ctx = D_8009E458;
-        Obj *obj = D_8009E640[ctx->arg0];
+        ScriptCtx *ctx = g_ScriptCtx;
+        Obj *obj = g_ScriptObjSlots[ctx->arg0];
         if (obj != NULL) {
             obj->xRef->h.i = ctx->arg1;
             obj->y.h.i = ctx->arg2;
@@ -901,8 +901,8 @@ s32 func_8003E408(u8 op) {
         break;
     }
     case 0x88: {
-        ScriptCtx *ctx = D_8009E458;
-        Obj *obj = D_8009E640[ctx->arg0];
+        ScriptCtx *ctx = g_ScriptCtx;
+        Obj *obj = g_ScriptObjSlots[ctx->arg0];
         if (obj != NULL) {
             ctx->arg0 = obj->xRef->h.i;
             ctx->arg1 = obj->y.h.i;
@@ -913,8 +913,8 @@ s32 func_8003E408(u8 op) {
         break;
     }
     case 0x89: {
-        ScriptCtx *ctx = D_8009E458;
-        Obj *obj = D_8009E640[ctx->arg0];
+        ScriptCtx *ctx = g_ScriptCtx;
+        Obj *obj = g_ScriptObjSlots[ctx->arg0];
         if (obj != NULL) {
             obj->dirFlags = ctx->arg1;
         }
@@ -923,8 +923,8 @@ s32 func_8003E408(u8 op) {
         break;
     }
     case 0x8A: {
-        ScriptCtx *ctx = D_8009E458;
-        Obj *obj = D_8009E640[ctx->arg0];
+        ScriptCtx *ctx = g_ScriptCtx;
+        Obj *obj = g_ScriptObjSlots[ctx->arg0];
         if (obj != NULL) {
             ctx->arg0 = obj->dirFlags;
         }
@@ -933,8 +933,8 @@ s32 func_8003E408(u8 op) {
         break;
     }
     case 0x8B: {
-        ScriptCtx *ctx = D_8009E458;
-        Obj *obj = D_8009E640[ctx->arg0];
+        ScriptCtx *ctx = g_ScriptCtx;
+        Obj *obj = g_ScriptObjSlots[ctx->arg0];
         if (obj != NULL) {
             ctx->arg0 = obj->state == 2;
         }
@@ -943,8 +943,8 @@ s32 func_8003E408(u8 op) {
         break;
     }
     case 0x8C: {
-        ScriptCtx *ctx = D_8009E458;
-        Obj *obj = D_8009E640[ctx->arg0];
+        ScriptCtx *ctx = g_ScriptCtx;
+        Obj *obj = g_ScriptObjSlots[ctx->arg0];
         if (obj != NULL) {
             obj->active = ctx->arg1;
         }
@@ -953,10 +953,10 @@ s32 func_8003E408(u8 op) {
         break;
     }
     case 0x8D: {
-        ScriptCtx *ctx = D_8009E458;
-        Obj *obj = D_8009E640[ctx->arg0];
+        ScriptCtx *ctx = g_ScriptCtx;
+        Obj *obj = g_ScriptObjSlots[ctx->arg0];
         if (obj != NULL) {
-            func_80022E44(obj);
+            Obj_DispatchIfVisible(obj);
             ctx->arg0 = obj->inView;
         }
         ctx->pc++;
@@ -964,22 +964,22 @@ s32 func_8003E408(u8 op) {
         break;
     }
     case 0x8F: {
-        ScriptCtx *ctx = D_8009E458;
-        D_8009C10C[ctx->arg0] = ctx->arg1;
+        ScriptCtx *ctx = g_ScriptCtx;
+        g_EventFlags[ctx->arg0] = ctx->arg1;
         ctx->pc++;
         result = 1;
         break;
     }
     case 0x8E: {
-        ScriptCtx *ctx = D_8009E458;
-        ctx->arg0 = D_8009C10C[ctx->arg0];
+        ScriptCtx *ctx = g_ScriptCtx;
+        ctx->arg0 = g_EventFlags[ctx->arg0];
         ctx->pc++;
         result = 1;
         break;
     }
     case 0x90: {
-        ScriptCtx *ctx = D_8009E458;
-        Obj *obj = D_8009E640[ctx->arg0];
+        ScriptCtx *ctx = g_ScriptCtx;
+        Obj *obj = g_ScriptObjSlots[ctx->arg0];
         if (obj != NULL) {
             s32 t = obj->type & 0x7F;
             if (t == 0x18) {
@@ -995,36 +995,36 @@ s32 func_8003E408(u8 op) {
         break;
     }
     case 0x91: {
-        ScriptCtx *ctx = D_8009E458;
-        ctx->arg0 = D_8009C20C[ctx->arg0];
+        ScriptCtx *ctx = g_ScriptCtx;
+        ctx->arg0 = g_EventFlags2[ctx->arg0];
         ctx->pc++;
         result = 1;
         break;
     }
     case 0x92: {
-        ScriptCtx *ctx = D_8009E458;
-        D_8009C20C[ctx->arg0] = ctx->arg1;
+        ScriptCtx *ctx = g_ScriptCtx;
+        g_EventFlags2[ctx->arg0] = ctx->arg1;
         ctx->pc++;
         result = 1;
         break;
     }
     case 0x93: {
-        ScriptCtx *ctx = D_8009E458;
+        ScriptCtx *ctx = g_ScriptCtx;
         if (D_8009C618 != 3) {
-            func_800EBD5C(&D_800A5398, D_800A5398.xRef->h.i, D_800A5398.y.h.i);
+            func_800EBD5C(&g_Player, g_Player.xRef->h.i, g_Player.y.h.i);
         }
-        ctx->arg0 = D_800A5398.onFlaggedCell;
+        ctx->arg0 = g_Player.onFlaggedCell;
         ctx->pc++;
         result = 1;
         break;
     }
     case 0x94: {
-        ScriptCtx *ctx = D_8009E458;
-        Obj *obj = D_8009E640[ctx->arg0];
+        ScriptCtx *ctx = g_ScriptCtx;
+        Obj *obj = g_ScriptObjSlots[ctx->arg0];
 
         /* Separate writes let GCC share the store with the expected register order. */
         if (D_8009C618 == 3) {
-            if (D_800A5398.brightness == 1 && obj != NULL) {
+            if (g_Player.brightness == 1 && obj != NULL) {
                 obj->brightness = ctx->arg1;
             }
         } else if (obj != NULL) {
@@ -1035,8 +1035,8 @@ s32 func_8003E408(u8 op) {
         break;
     }
     case 0x95: {
-        ScriptCtx *ctx = D_8009E458;
-        Obj *obj = D_8009E640[ctx->arg0];
+        ScriptCtx *ctx = g_ScriptCtx;
+        Obj *obj = g_ScriptObjSlots[ctx->arg0];
         if (obj != NULL) {
             switch (obj->type & 0x7F) {
             case 0x18:
@@ -1061,17 +1061,17 @@ s32 func_8003E408(u8 op) {
         break;
     }
     case 0x96: {
-        ScriptCtx *ctx = D_8009E458;
+        ScriptCtx *ctx = g_ScriptCtx;
         if (D_8009C618 != 3) {
             switch (ctx->arg0) {
             case 0:
-                D_800A5398.brightness = 0;
+                g_Player.brightness = 0;
                 break;
             case 1:
-                D_800A5398.brightness = 1;
+                g_Player.brightness = 1;
                 break;
             default:
-                D_800A5398.brightness = 2;
+                g_Player.brightness = 2;
                 break;
             }
         }
@@ -1080,21 +1080,21 @@ s32 func_8003E408(u8 op) {
         break;
     }
     case 0x98: {
-        ScriptCtx *ctx = D_8009E458;
-        ctx->arg0 = D_800A5398.unk9E;
+        ScriptCtx *ctx = g_ScriptCtx;
+        ctx->arg0 = g_Player.unk9E;
         ctx->pc++;
         result = 1;
         break;
     }
     case 0x99: {
-        ScriptCtx *ctx = D_8009E458;
-        D_800A5398.dirFlags = ctx->arg0;
+        ScriptCtx *ctx = g_ScriptCtx;
+        g_Player.dirFlags = ctx->arg0;
         ctx->pc++;
         result = 1;
         break;
     }
     case 0x9A: {
-        ScriptCtx *ctx = D_8009E458;
+        ScriptCtx *ctx = g_ScriptCtx;
         s32 value = ctx->arg1;
         s32 index = ctx->arg0;
 
@@ -1108,36 +1108,36 @@ s32 func_8003E408(u8 op) {
         break;
     }
     case 0x9B: {
-        ScriptCtx *ctx = D_8009E458;
+        ScriptCtx *ctx = g_ScriptCtx;
         ctx->arg0 = D_800A5401;
         ctx->pc++;
         result = 1;
         break;
     }
     case 0x9C: {
-        ScriptCtx *ctx = D_8009E458;
-        D_8009BCA0.eventLock = ctx->arg0;
+        ScriptCtx *ctx = g_ScriptCtx;
+        g_GameState.eventLock = ctx->arg0;
         ctx->pc++;
         result = 1;
         break;
     }
     case 0x9D: {
-        ScriptCtx *ctx = D_8009E458;
-        func_80031124(ctx->arg0, 2);
+        ScriptCtx *ctx = g_ScriptCtx;
+        Text_AllocObject(ctx->arg0, 2);
         ctx->pc++;
         result = 1;
         break;
     }
     case 0x9E: {
-        ScriptCtx *ctx = D_8009E458;
+        ScriptCtx *ctx = g_ScriptCtx;
         func_80020180(ctx->arg0, ctx->arg1, ctx->arg2);
         ctx->pc++;
         result = 1;
         break;
     }
     case 0x9F: {
-        ScriptCtx *ctx = D_8009E458;
-        Obj *obj = D_8009E640[ctx->arg0];
+        ScriptCtx *ctx = g_ScriptCtx;
+        Obj *obj = g_ScriptObjSlots[ctx->arg0];
         s32 arg = ctx->arg1;
         if (obj != NULL && obj->type == 0x19) {
             if (arg == 0) {
@@ -1152,44 +1152,44 @@ s32 func_8003E408(u8 op) {
         break;
     }
     case 0xA0: {
-        ScriptCtx *ctx = D_8009E458;
+        ScriptCtx *ctx = g_ScriptCtx;
         s32 a = ctx->arg0;
         s32 b = ctx->arg1;
-        D_8009BCA0.unk3D = 0x10;
-        D_8009BCA0.unk4 = a;
-        D_8009BCA0.unk3E = b;
+        g_GameState.unk3D = 0x10;
+        g_GameState.unk4 = a;
+        g_GameState.unk3E = b;
         ctx->pc++;
         result = 1;
         break;
     }
     case 0xA1: {
-        ScriptCtx *ctx = D_8009E458;
-        func_80031124(ctx->arg0, 2);
+        ScriptCtx *ctx = g_ScriptCtx;
+        Text_AllocObject(ctx->arg0, 2);
         ctx->pc++;
         result = 1;
         break;
     }
     case 0xA2: {
-        ScriptCtx *ctx = D_8009E458;
+        ScriptCtx *ctx = g_ScriptCtx;
         s32 a0 = ctx->arg0;
         s32 a1 = ctx->arg1;
         s32 a2 = ctx->arg2;
         if (a0 < 0) {
             if (a2 != 0) {
-                func_80031124(0x15, 3);
-                func_8001FFE8(10);
+                Text_AllocObject(0x15, 3);
+                Sound_PlayGetChannel(10);
             }
-            func_80029A84();
+            Health_Refill();
         } else {
-            func_80029788(a0, a1, a2);
+            Inventory_Add(a0, a1, a2);
         }
         ctx->pc++;
         result = 1;
         break;
     }
     case 0xA3: {
-        ScriptCtx *ctx = D_8009E458;
-        Obj *obj = D_8009E640[ctx->arg0];
+        ScriptCtx *ctx = g_ScriptCtx;
+        Obj *obj = g_ScriptObjSlots[ctx->arg0];
         if (obj != NULL) {
             ctx->arg0 = obj->unk69;
         }
@@ -1198,8 +1198,8 @@ s32 func_8003E408(u8 op) {
         break;
     }
     case 0xA4: {
-        ScriptCtx *ctx = D_8009E458;
-        Obj *obj = D_8009E640[ctx->arg0];
+        ScriptCtx *ctx = g_ScriptCtx;
+        Obj *obj = g_ScriptObjSlots[ctx->arg0];
         if (obj != NULL) {
             obj->unk69 = ctx->arg1;
         }
@@ -1208,8 +1208,8 @@ s32 func_8003E408(u8 op) {
         break;
     }
     case 0xA5: {
-        ScriptCtx *ctx = D_8009E458;
-        Obj *obj = D_8009E640[ctx->arg0];
+        ScriptCtx *ctx = g_ScriptCtx;
+        Obj *obj = g_ScriptObjSlots[ctx->arg0];
         if (obj != NULL) {
             obj->unk9C = ctx->arg1;
         }
@@ -1218,21 +1218,21 @@ s32 func_8003E408(u8 op) {
         break;
     }
     case 0xA6: {
-        ScriptCtx *ctx = D_8009E458;
-        func_800EDE44(&D_800A5398, (s16)ctx->arg0, (s16)ctx->arg1);
+        ScriptCtx *ctx = g_ScriptCtx;
+        func_800EDE44(&g_Player, (s16)ctx->arg0, (s16)ctx->arg1);
         ctx->pc++;
         result = 1;
         break;
     }
     case 0xA7: {
-        ScriptCtx *ctx = D_8009E458;
+        ScriptCtx *ctx = g_ScriptCtx;
         ctx->arg0 = D_8009C619;
         ctx->pc++;
         result = 1;
         break;
     }
     case 0xA8: {
-        ScriptCtx *ctx = D_8009E458;
+        ScriptCtx *ctx = g_ScriptCtx;
         ctx->arg0 = D_800A547A;
         ctx->pc++;
         result = 1;
@@ -1240,17 +1240,17 @@ s32 func_8003E408(u8 op) {
     }
     case 0xA9: {
         /* Use direct health symbols to avoid caching the player field address. */
-        u8 max = D_8009BCA0.healthMax;
-        ScriptCtx *ctx = D_8009E458;
-        s16 v = D_800A5430;
+        u8 max = g_GameState.healthMax;
+        ScriptCtx *ctx = g_ScriptCtx;
+        s16 v = g_PlayerHealth;
         s32 add = ctx->arg0;
         if (v < max) {
-            D_800A5430 = v + add;
-            if (D_800A5430 > max) {
-                D_800A5430 = max;
+            g_PlayerHealth = v + add;
+            if (g_PlayerHealth > max) {
+                g_PlayerHealth = max;
             }
-            D_800A5432 = D_800A5430;
-            D_8009BCA0.unk38 = D_800A5430;
+            D_800A5432 = g_PlayerHealth;
+            g_GameState.unk38 = g_PlayerHealth;
             ctx->arg0 = 0;
         } else {
             ctx->arg0 = 1;
@@ -1260,8 +1260,8 @@ s32 func_8003E408(u8 op) {
         break;
     }
     case 0xAA: {
-        ScriptCtx *ctx = D_8009E458;
-        ctx->arg0 = D_8009BCA0.unk34;
+        ScriptCtx *ctx = g_ScriptCtx;
+        ctx->arg0 = g_GameState.unk34;
         ctx->pc++;
         result = 1;
         break;
@@ -1283,7 +1283,7 @@ extern u16 D_8009B0CC;
 void *bcopy(void *src, void *dst, s32 count);
 
 /* Decode literal bytes and distance/count pairs, low flag bit first. */
-void func_8003EF50(void *src, void *dst) {
+void Lz_Decompress(void *src, void *dst) {
     u8 *out = dst;
     u8 *p = src;
     u8 distance, count;
@@ -1323,15 +1323,15 @@ void func_8003EF50(void *src, void *dst) {
     } while (D_1F800070 > D_1F800074);
 }
 
-/* Clear buffer a1 (size a2), then func_8003EF50(a0, a1). */
-void func_8003F0DC(void *a0, void *a1, s32 a2) {
+/* Clear buffer a1 (size a2), then Lz_Decompress(a0, a1). */
+void Lz_DecompressClear(void *a0, void *a1, s32 a2) {
     bzero(a1, a2);
-    func_8003EF50(a0, a1);
+    Lz_Decompress(a0, a1);
 }
 
-/* Per-stage update: dispatch to the overlay routine for the current stage (D_8009BCC8). */
-void func_8003F124(void) {
-    switch (D_8009BCA0.stage) {
+/* Per-stage update: dispatch to the overlay routine for the current stage (g_Stage). */
+void Stage_Update(void) {
+    switch (g_GameState.stage) {
     case 5: func_800EF5B0(); break;
     case 8: func_800F08C0(); break;
     case 11: func_800F1CA8(); break;
@@ -1342,9 +1342,9 @@ void func_8003F124(void) {
     }
 }
 
-/* Run the 4 entries of D_800B07D8 (0xEC bytes each) through handler table D_8007D6A4 by type byte [2]. */
-void func_8003F1D4(void) {
-    u8 *p = (u8 *)&D_800B07D8;
+/* Run the 4 entries of g_PoolEC (0xEC bytes each) through handler table D_8007D6A4 by type byte [2]. */
+void PoolEC_Update(void) {
+    u8 *p = (u8 *)&g_PoolEC;
     void (**tbl)(void *) = D_8007D6A4;
     D_1F800198 = 0;
     do {
@@ -1372,7 +1372,7 @@ extern u8 D_800771FC[];
 void func_8003F268(u8 *o) {
     switch (F_U8(o, 6)) {
     case 0:
-        func_8001FFE8(D_8007D6D0[F_U8(o, 3)]);
+        Sound_PlayGetChannel(D_8007D6D0[F_U8(o, 3)]);
         func_800E92D4(0x1F4, F_S16(o, 0x12), F_S16(o, 0x16), F_S16(o, 0x1A));
         F_U8(o, 0xA5) = 0;
         if (F_U8(o, 3) != 0xD) {
@@ -1422,10 +1422,10 @@ extern DropDescriptor D_8007D6E0[];
 extern u8 *D_80131D84[];
 extern u8 D_8007728C[];
 void func_8012FA34(s32, s32);
-void func_800186E0(u8 *);
+void PoolEC_Free(u8 *);
 
 /* Set up a dropped item, update its motion and release it after animation. */
-void func_8003F3D4(u8 *o) {
+void Item_DropUpdate(u8 *o) {
     u8 state = F_U8(o, 4);
 
     switch (state) {
@@ -1459,7 +1459,7 @@ void func_8003F3D4(u8 *o) {
             break;
         case 13:
             F_PTR(o, 0x24) = D_80131D84[F_U8(o, 0xC)];
-            func_800229FC((Obj *)o);
+            Anim_ReloadCountdown((Obj *)o);
             break;
         }
         F_S16(o, 0x98) = 3;
@@ -1467,7 +1467,7 @@ void func_8003F3D4(u8 *o) {
         F_U8(o, 0xA5) = 1;
         F_U8(o, 0xA) = 2;
         F_S32(o, 0x8C) = 0;
-        func_800229FC((Obj *)o);
+        Anim_ReloadCountdown((Obj *)o);
         break;
     }
     case 1:
@@ -1495,24 +1495,24 @@ void func_8003F3D4(u8 *o) {
             F_U8(o, 5) = 0;
             F_U8(o, 6) = 0;
         }
-        if (!func_80022E44(o)) {
+        if (!Obj_DispatchIfVisible(o)) {
             F_U8(o, 4) = 3;
         }
         break;
     case 2:
         func_8003F268(o);
-        if (!func_80022E44(o)) {
+        if (!Obj_DispatchIfVisible(o)) {
             F_U8(o, 4) = 3;
         }
         break;
     case 3:
-        func_800186E0(o);
+        PoolEC_Free(o);
         break;
     }
 }
 
 /* Spin and accelerate a dropped object until it hits the ground. */
-void func_8003F78C(u8 *o) {
+void Item_Bounce(u8 *o) {
     s32 velocity;
 
     switch (F_U8(o, 5)) {
@@ -1524,12 +1524,12 @@ void func_8003F78C(u8 *o) {
         }
         F_PTR(o, 0x28) = D_80077274;
         F_U8(o, 5)++;
-        if (D_8009BCA0.stage == 0) {
+        if (g_GameState.stage == 0) {
             F_PTR(o, 0x24) = (u8 *)D_8013A44C;
         } else {
             F_PTR(o, 0x24) = (u8 *)D_80134018;
         }
-        func_800229FC((Obj *)o);
+        Anim_ReloadCountdown((Obj *)o);
         /* fall through */
     case 1:
         if (F_U16(o, 0x2E) & 1) {
@@ -1592,42 +1592,42 @@ void func_8003F9A4(u8 *obj) {
         F_S16(obj, 0x72) = 0x20;
         F_U8(obj, 4)++;
         F_S32(obj, 0x3C) = D_1F8002D4[0];
-        if (D_8009BCC8 == 0) {
+        if (g_Stage == 0) {
             F_S16(obj, 0x1E) = width;
             F_PTR(obj, 0x24) = (u8 *)D_8013A44C;
         } else {
             F_S16(obj, 0x1E) = 8;
             F_PTR(obj, 0x24) = (u8 *)D_80134018;
         }
-        func_800229FC((Obj *)obj);
+        Anim_ReloadCountdown((Obj *)obj);
 #ifndef VERSION_JP
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
 #endif
         break;
     }
     case 1:
-        if (func_80022E44(obj)) {
-            func_8003F78C(obj);
+        if (Obj_DispatchIfVisible(obj)) {
+            Item_Bounce(obj);
         }
         break;
     case 2:
-        if (func_80022E44(obj)) {
+        if (Obj_DispatchIfVisible(obj)) {
             s32 sound;
 
-            if (D_8009BCC8 == 4) {
+            if (g_Stage == 4) {
                 D_8009C263++;
                 func_80126760(F_U8(obj, 3));
-                sound = D_8009BCCA < 4 ? 0xF7 : 0xF9;
+                sound = g_Area < 4 ? 0xF7 : 0xF9;
             } else {
                 sound = 0x34;
             }
-            func_8001FFE8(sound);
+            Sound_PlayGetChannel(sound);
             func_800E98A4(obj, F_S16(obj, 0x12), F_S16(obj, 0x16), F_S16(obj, 0x1A));
-            if (D_8009BCC8 == 0) {
+            if (g_Stage == 0) {
                 u8 *child;
 
                 D_8009C616 |= 1U << F_U8(obj, 3);
-                child = func_80018354();
+                child = Actor_AllocType2();
                 if (child != NULL) {
                     F_U8(child, 0) = 1;
                     F_U8(child, 2) = 3;
@@ -1646,7 +1646,7 @@ void func_8003F9A4(u8 *obj) {
         }
         break;
     case 3:
-        func_800186E0(obj);
+        PoolEC_Free(obj);
         break;
     }
 }

@@ -3,7 +3,7 @@
 
 #include "common.h"
 
-/* Script interpreter context (D_8009E458). Opcode handlers read their
+/* Script interpreter context (g_ScriptCtx). Opcode handlers read their
    operands from vars at 0x1190.. and advance pc at 0x8A. */
 typedef struct {
     u16 labels[0x44]; /* 0x00: jump/call targets indexed by operand byte */
@@ -49,13 +49,13 @@ typedef struct {
     u16 labels[64];
 } ScriptHeader;
 
-extern ScriptHeader *D_1F8002B8;
-extern ScriptCtx *D_8009E458;
-extern ScriptCtx D_8009EBA8;
+extern ScriptHeader *sp_ScriptHeader;
+extern ScriptCtx *g_ScriptCtx;
+extern ScriptCtx g_MainScriptCtx;
 extern s32 D_8009CA04; /* Set to 1 or 2 when a stage-entry event starts. */
 
-s32 func_8003B2C8(ScriptHeader *file, ScriptCtx *ctx);
-s32 func_8003B410(ScriptCtx *ctx, s32 label);
-void func_8003B478(ScriptCtx *ctx);
+s32 Script_Attach(ScriptHeader *file, ScriptCtx *ctx);
+s32 Script_Start(ScriptCtx *ctx, s32 label);
+void Script_Reset(ScriptCtx *ctx);
 
 #endif

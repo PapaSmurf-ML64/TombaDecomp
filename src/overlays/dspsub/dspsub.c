@@ -11,16 +11,16 @@ void func_800E7B1C(void) {
     if (D_8009C36E == 1) {
         D_8009C61B = D_8009C3F1[7];
         if (!D_8009C26E) {
-            D_800A5398.unk8 = D_8007D5BC[D_8009BCF8][0];
+            g_Player.unk8 = D_8007D5BC[D_8009BCF8][0];
             /* A separate view of the second column keeps both lookup paths. */
             D_800A545C = D_8007D5BE[D_8009C61B][0];
             D_800A539B = 0;
         } else if (D_8009BCF8 == 1 || D_8009BCF8 == 2 || D_8009BCF8 == 3) {
-            D_800A5398.unk8 = D_8007D5BC[D_8009BCF8][0];
+            g_Player.unk8 = D_8007D5BC[D_8009BCF8][0];
             D_800A545C = D_8007D5BC[D_8009C61B][1];
             D_800A539B = 0;
         } else {
-            D_800A5398.unk8 = D_8007D5BC[4][0];
+            g_Player.unk8 = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
             D_800A539B = 1;
         }
@@ -44,7 +44,7 @@ void func_800E7C34(void) {
         if (D_8009C3FE || D_8009C1B2 == 255) {
             D_8009BCEC |= 0x40;
         }
-        D_800A5398.unk8 = D_8007D5BC[D_8009BCF8][0];
+        g_Player.unk8 = D_8007D5BC[D_8009BCF8][0];
         D_800A545C = D_8007D5BC[D_8009C61B][1];
         D_800A539B = 0;
         D_8009C363 = 0;
@@ -86,7 +86,7 @@ s32 func_800E7D58(s32 item) {
         } else {
             *flag = 1;
         }
-        func_8001FFE8(25);
+        Sound_PlayGetChannel(25);
         if (item != 148) {
             D_800A539C = 1;
             D_800A539D = 48;
@@ -103,7 +103,7 @@ s32 func_800E7D58(s32 item) {
         } else {
             *flag = 1;
         }
-        func_8001FFE8(25);
+        Sound_PlayGetChannel(25);
         if (item != 148) {
             D_800A539C = 1;
             D_800A539D = 48;
@@ -115,7 +115,7 @@ s32 func_800E7D58(s32 item) {
     }
     case 20: {
         u8 *flag;
-        func_8001FFE8(25);
+        Sound_PlayGetChannel(25);
         if (item != 148) {
             D_800A539C = 1;
             D_800A539D = 48;
@@ -146,7 +146,7 @@ s32 func_800E7D58(s32 item) {
             *flag = 1;
             break;
         }
-        func_8001FFE8(25);
+        Sound_PlayGetChannel(25);
         return 1;
     }
     case 146: {
@@ -162,78 +162,78 @@ s32 func_800E7D58(s32 item) {
             *flag = 0;
             break;
         }
-        func_8001FFE8(25);
+        Sound_PlayGetChannel(25);
         return 1;
     }
     case 24: {
         D_8009C61B = 2;
         if (D_8009C26E) {
-            D_800A5398.unk8 = D_8007D5BC[4][0];
+            g_Player.unk8 = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
         } else {
             D_800A545C = D_8007D5BE[2][0];
-            D_800A5398.unk8 = D_8007D5BC[D_8009BCF8][0];
+            g_Player.unk8 = D_8007D5BC[D_8009BCF8][0];
         }
-        func_8001FFE8(25);
+        Sound_PlayGetChannel(25);
         return 1;
     }
     case 28: {
         D_8009C61B = 3;
         if (D_8009C26E) {
-            D_800A5398.unk8 = D_8007D5BC[4][0];
+            g_Player.unk8 = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
         } else {
             D_800A545C = D_8007D5BE[3][0];
-            D_800A5398.unk8 = D_8007D5BC[D_8009BCF8][0];
+            g_Player.unk8 = D_8007D5BC[D_8009BCF8][0];
         }
-        func_8001FFE8(25);
+        Sound_PlayGetChannel(25);
         return 1;
     }
     case 29: {
         D_8009C61B = 1;
         if (D_8009C26E) {
-            D_800A5398.unk8 = D_8007D5BC[4][0];
+            g_Player.unk8 = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
         } else {
             D_800A545C = D_8007D5BE[1][0];
-            D_800A5398.unk8 = D_8007D5BC[D_8009BCF8][0];
+            g_Player.unk8 = D_8007D5BC[D_8009BCF8][0];
         }
-        func_8001FFE8(25);
+        Sound_PlayGetChannel(25);
         return 1;
     }
     case 32: {
         D_8009C61B = 0;
         if (D_8009C26E) {
-            D_800A5398.unk8 = D_8007D5BC[4][0];
+            g_Player.unk8 = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
         } else {
             D_800A545C = D_8007D5BE[0][0];
-            D_800A5398.unk8 = D_8007D5BC[D_8009BCF8][0];
+            g_Player.unk8 = D_8007D5BC[D_8009BCF8][0];
         }
-        func_8001FFE8(25);
+        Sound_PlayGetChannel(25);
         return 1;
     }
     case 96: {
         u8 *flag = &D_8009C36E;
         if (!*flag) {
             *flag = 1;
-            D_800A5398.unk8 = D_8007D5BC[4][0];
+            g_Player.unk8 = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
-            func_8001FFE8(25);
+            Sound_PlayGetChannel(25);
             return 1;
         }
         if (!D_8009C26E) {
-            D_800A5398.unk8 = D_8007D5BC[D_8009BCF8][0];
+            g_Player.unk8 = D_8007D5BC[D_8009BCF8][0];
             D_800A545C = D_8007D5BC[D_8009C61B][1];
         } else {
             u8 v = D_8009BCF8;
             if (v == 1 || v == 2 || v == 3) {
-                D_800A5398.unk8 = D_8007D5BC[v][0];
+                g_Player.unk8 = D_8007D5BC[v][0];
                 D_800A545C = D_8007D5BE[D_8009C61B][0];
             }
         }
         D_8009C36E = 0;
-        func_8001FFE8(25);
+        Sound_PlayGetChannel(25);
         return 4;
     }
     case 132: {
@@ -241,17 +241,17 @@ s32 func_800E7D58(s32 item) {
         if (!*flag) {
             /* Keep saved stats in their original temporaries and prevent CSE on unk464[0]. */
             register u8 b0 asm("t2") = ((struct { u8 x; } *)D_8009C104)->x;
-            register u8 b1 asm("a1") = D_8009BCA0.unk460[0];
-            register u8 b2 asm("a2") = D_8009BCA0.unk464[1];
-            register u8 b3 asm("a3") = D_8009BCA0.unk460[1];
-            register u8 b4 asm("t0") = D_8009BCA0.unk464[2];
-            register u8 b5 asm("t1") = D_8009BCA0.unk460[2];
+            register u8 b1 asm("a1") = g_GameState.unk460[0];
+            register u8 b2 asm("a2") = g_GameState.unk464[1];
+            register u8 b3 asm("a3") = g_GameState.unk460[1];
+            register u8 b4 asm("t0") = g_GameState.unk464[2];
+            register u8 b5 asm("t1") = g_GameState.unk460[2];
             register u32 b6 asm("v1") = 60;
             register u8 b7 asm("a0");
 
-            D_8009BCA0.unk460[4] = b6;
-            D_8009BCA0.unk460[5] = b6;
-            D_8009BCA0.unk460[6] = b6;
+            g_GameState.unk460[4] = b6;
+            g_GameState.unk460[5] = b6;
+            g_GameState.unk460[6] = b6;
             b6 = D_8009BCEC;
             b7 = D_8009C61B;
             D_8009C100[0] = 9;
@@ -273,9 +273,9 @@ s32 func_800E7D58(s32 item) {
 
                 D_800A545C = D_8007D5BC[3][1];
                 *flag = 1;
-                D_800A5398.unk8 = v1;
+                g_Player.unk8 = v1;
             }
-            func_8001FFE8(25);
+            Sound_PlayGetChannel(25);
             return 1;
         }
         {
@@ -303,7 +303,7 @@ s32 func_800E7D58(s32 item) {
                 u16 u8v = *(u16 *)((u8 *)D_8007D5BC + bcf8);
 
                 r7 <<= 2;
-                D_800A5398.unk8 = u8v;
+                g_Player.unk8 = u8v;
                 {
                     u16 c = *(u16 *)((u8 *)D_8007D5BE + r7);
 
@@ -312,7 +312,7 @@ s32 func_800E7D58(s32 item) {
                 }
             }
         }
-        func_8001FFE8(25);
+        Sound_PlayGetChannel(25);
         return 5;
     }
     case 98: {
@@ -320,13 +320,13 @@ s32 func_800E7D58(s32 item) {
         if (*active == 1) {
             *active = 0;
             if (D_8009C26E || D_8009C36E) {
-                D_800A5398.unk8 = D_8007D5BC[4][0];
+                g_Player.unk8 = D_8007D5BC[4][0];
                 D_800A545C = D_8007D5BC[4][1];
             } else {
                 register u16 (*table)[2] __asm__("$3") = D_8007D5BC;
                 register u16 value __asm__("$4") = table[0][0];
                 u16 *col = (u16 *)table + 1;
-                D_800A5398.unk8 = value;
+                g_Player.unk8 = value;
                 D_800A545C = col[D_8009C61B * 2];
             }
             D_8009C104[0] = 60;
@@ -336,10 +336,10 @@ s32 func_800E7D58(s32 item) {
         }
         *active = 1;
         if (D_8009C26E || D_8009C36E) {
-            D_800A5398.unk8 = D_8007D5BC[4][0];
+            g_Player.unk8 = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
         } else {
-            D_800A5398.unk8 = D_8007D5BC[1][0];
+            g_Player.unk8 = D_8007D5BC[1][0];
             D_800A545C = D_8007D5BE[D_8009C61B][0];
         }
         D_8009C104[0] = 60;
@@ -351,7 +351,7 @@ s32 func_800E7D58(s32 item) {
         D_800B07CC[0] = 0;
         D_800B07CC[1] = 0;
         D_800B07CC[2] = 0;
-        func_8001FFE8(25);
+        Sound_PlayGetChannel(25);
         return 1;
     }
     case 99: {
@@ -359,13 +359,13 @@ s32 func_800E7D58(s32 item) {
         if (*active == 2) {
             *active = 0;
             if (D_8009C26E || D_8009C36E) {
-                D_800A5398.unk8 = D_8007D5BC[4][0];
+                g_Player.unk8 = D_8007D5BC[4][0];
                 D_800A545C = D_8007D5BC[4][1];
             } else {
                 register u16 (*table)[2] __asm__("$3") = D_8007D5BC;
                 register u16 value __asm__("$4") = table[0][0];
                 u16 *col = (u16 *)table + 1;
-                D_800A5398.unk8 = value;
+                g_Player.unk8 = value;
                 D_800A545C = col[D_8009C61B * 2];
             }
             D_8009C104[2] = 60;
@@ -375,10 +375,10 @@ s32 func_800E7D58(s32 item) {
         }
         *active = 2;
         if (D_8009C26E || D_8009C36E) {
-            D_800A5398.unk8 = D_8007D5BC[4][0];
+            g_Player.unk8 = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
         } else {
-            D_800A5398.unk8 = D_8007D5BC[2][0];
+            g_Player.unk8 = D_8007D5BC[2][0];
             D_800A545C = D_8007D5BE[D_8009C61B][0];
         }
         D_8009C104[2] = 60;
@@ -387,7 +387,7 @@ s32 func_800E7D58(s32 item) {
         D_800B07CC[0] = 0;
         D_800B07CC[1] = 0;
         D_800B07CC[2] = 0;
-        func_8001FFE8(25);
+        Sound_PlayGetChannel(25);
         return 1;
     }
     case 100: {
@@ -395,13 +395,13 @@ s32 func_800E7D58(s32 item) {
         if (*active == 3) {
             *active = 0;
             if (D_8009C26E || D_8009C36E) {
-                D_800A5398.unk8 = D_8007D5BC[4][0];
+                g_Player.unk8 = D_8007D5BC[4][0];
                 D_800A545C = D_8007D5BC[4][1];
             } else {
                 register u16 (*table)[2] __asm__("$3") = D_8007D5BC;
                 register u16 value __asm__("$4") = table[0][0];
                 u16 *col = (u16 *)table + 1;
-                D_800A5398.unk8 = value;
+                g_Player.unk8 = value;
                 D_800A545C = col[D_8009C61B * 2];
             }
             D_8009C104[1] = 60;
@@ -411,10 +411,10 @@ s32 func_800E7D58(s32 item) {
         }
         *active = 3;
         if (D_8009C26E || D_8009C36E) {
-            D_800A5398.unk8 = D_8007D5BC[4][0];
+            g_Player.unk8 = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
         } else {
-            D_800A5398.unk8 = D_8007D5BC[3][0];
+            g_Player.unk8 = D_8007D5BC[3][0];
             D_800A545C = D_8007D5BE[D_8009C61B][0];
         }
         D_8009C104[1] = 60;
@@ -423,40 +423,40 @@ s32 func_800E7D58(s32 item) {
         D_800B07CC[0] = 0;
         D_800B07CC[1] = 0;
         D_800B07CC[2] = 0;
-        func_8001FFE8(25);
+        Sound_PlayGetChannel(25);
         return 1;
     }
     case 27: {
         D_8009C61A = 0;
-        func_8003B26C(0);
-        func_8001FFE8(25);
+        Archive_LoadEntry(0);
+        Sound_PlayGetChannel(25);
         return 1;
     }
     case 33: {
         D_8009C61A = 8;
-        func_8003B26C(1);
-        func_8001FFE8(25);
+        Archive_LoadEntry(1);
+        Sound_PlayGetChannel(25);
         return 1;
     }
     case 34: {
         D_8009C61A = 9;
-        func_8003B26C(2);
-        func_8001FFE8(25);
+        Archive_LoadEntry(2);
+        Sound_PlayGetChannel(25);
         return 1;
     }
     case 21: {
         D_8009C61A = 5;
-        func_8001FFE8(25);
+        Sound_PlayGetChannel(25);
         return 1;
     }
     case 22: {
         D_8009C61A = 6;
-        func_8001FFE8(25);
+        Sound_PlayGetChannel(25);
         return 1;
     }
     case 23: {
         D_8009C61A = 7;
-        func_8001FFE8(25);
+        Sound_PlayGetChannel(25);
         return 1;
     }
     case 5: {
@@ -466,7 +466,7 @@ s32 func_800E7D58(s32 item) {
         D_800A539C = 1;
         D_800A539D = 48;
         D_800A539E = 0;
-        D_800A5398.active = 3;
+        g_Player.active = 3;
         D_8009BCA8 = 1;
         D_8009BCA9 = item;
         return 1;
@@ -478,7 +478,7 @@ s32 func_800E7D58(s32 item) {
         D_800A539C = 1;
         D_800A539D = 48;
         D_800A539E = 0;
-        D_800A5398.active = 3;
+        g_Player.active = 3;
         D_8009BCA8 = 1;
         D_8009BCA9 = item;
         return 1;
@@ -490,7 +490,7 @@ s32 func_800E7D58(s32 item) {
         D_800A539C = 1;
         D_800A539D = 48;
         D_800A539E = 0;
-        D_800A5398.active = 3;
+        g_Player.active = 3;
         D_8009BCA8 = 1;
         D_8009BCA9 = item;
         return 1;
@@ -502,15 +502,15 @@ s32 func_800E7D58(s32 item) {
         D_800A539C = 1;
         D_800A539D = 48;
         D_800A539E = 0;
-        D_800A5398.active = 3;
+        g_Player.active = 3;
         D_8009BCA8 = 1;
         D_8009BCA9 = item;
         return 1;
     }
     case 11: {
-        obj = func_80018474();
+        obj = Actor_AllocType4();
         if (obj) {
-            modelPtr = &D_1F800334;
+            modelPtr = &sp_ModelFile;
             count = 1;
             model = *modelPtr;
             base = *modelPtr;
@@ -526,69 +526,69 @@ s32 func_800E7D58(s32 item) {
             obj->unkA = 17;
             obj->depth = 0;
             *(u8 **)&obj->pad9F[1] = base + offset;
-            func_80029944(11, count);
+            Inventory_Remove(11, count);
             D_8009C122 = 2;
         }
         return 1;
     }
     case 111: {
-        health = &D_800A5430;
+        health = &g_PlayerHealth;
         *health += 4;
         if (*health > D_8009BCD9) {
             *health = D_8009BCD9;
         }
         D_800A5432 = *health;
         D_8009BCD8 = *health;
-        func_80029944(item, 1);
+        Inventory_Remove(item, 1);
         return 1;
     }
     case 154: {
         D_8009C27B = 0;
-        D_800A5430 = D_8009BCD9;
-        D_800A5432 = D_800A5430;
-        D_8009BCD8 = D_800A5430;
-        func_80029944(item, 1);
+        g_PlayerHealth = D_8009BCD9;
+        D_800A5432 = g_PlayerHealth;
+        D_8009BCD8 = g_PlayerHealth;
+        Inventory_Remove(item, 1);
         return 1;
     }
     case 30: {
-        if (D_8009BCC8 == 19) {
+        if (g_Stage == 19) {
             break;
         }
         /* fall through */
     }
     case 112: {
-        health = &D_800A5430;
+        health = &g_PlayerHealth;
         *health += 8;
         if (*health > D_8009BCD9) {
             *health = D_8009BCD9;
         }
         D_800A5432 = *health;
         D_8009BCD8 = *health;
-        func_80029944(item, 1);
+        Inventory_Remove(item, 1);
         return 1;
     }
     case 31: {
-        if (D_8009BCC8 == 19) {
+        if (g_Stage == 19) {
             break;
         }
         /* fall through */
     }
     case 113: {
-        D_800A5430 = D_8009BCD9;
-        D_800A5432 = D_800A5430;
-        D_8009BCD8 = D_800A5430;
-        func_80029944(item, 1);
+        g_PlayerHealth = D_8009BCD9;
+        D_800A5432 = g_PlayerHealth;
+        D_8009BCD8 = g_PlayerHealth;
+        Inventory_Remove(item, 1);
         return 1;
     }
     case 63: {
         D_8009BCF4 = D_8009BCD4 + 100000;
         func_8001E31C(15, 1);
-        func_80029944(63, 1);
+        Inventory_Remove(63, 1);
         D_8009C262 = 1;
         return 1;
     }
     default: {
-        if (item == 3 && !D_8009BCC8) {
+        if (item == 3 && !g_Stage) {
             D_8009BCA7 = 1;
         }
         switch (item) {
@@ -596,23 +596,23 @@ s32 func_800E7D58(s32 item) {
             func_8001E31C(169, 1);
             break;
         case 117:
-            func_80029944(117, 1);
+            Inventory_Remove(117, 1);
             break;
         case 156:
             D_8009C26F = 1;
-            func_80029944(156, 1);
+            Inventory_Remove(156, 1);
             break;
         case 157:
             D_8009C270 = 1;
-            func_80029944(157, 1);
+            Inventory_Remove(157, 1);
             break;
         case 158:
             D_8009C271 = 1;
-            func_80029944(158, 1);
+            Inventory_Remove(158, 1);
             break;
         case 60:
-            if (D_8009BCC8 == 17) {
-                func_80029944(60, 1);
+            if (g_Stage == 17) {
+                Inventory_Remove(60, 1);
             }
             break;
         }
@@ -893,7 +893,7 @@ void func_800E9004(u8 *ctx, s16 x, s16 y) {
     part = *(u8 *volatile *)(ctx + 0x18) + header[1];
     remaining = header[0];
     do {
-        DSprite *sprite = (DSprite *)D_1F800164;
+        DSprite *sprite = (DSprite *)sp_NextPrim;
 
         SetSprt(sprite);
         sprite->code |= 1;
@@ -906,8 +906,8 @@ void func_800E9004(u8 *ctx, s16 x, s16 y) {
         sprite->h = part[11];
         sprite->clut = *(u16 *)(part + 2);
         part += 16;
-        AddPrim(D_1F8001E0 + 4, sprite);
-        D_1F800164 += sizeof(*sprite);
+        AddPrim(sp_CurFrameBuffer + 4, sprite);
+        sp_NextPrim += sizeof(*sprite);
     } while (--remaining);
     func_8004F24C(21, 1);
 }
@@ -1052,7 +1052,7 @@ void func_800E94B8(D3Ctx *ctx) {
             if (index < 0) {
                 index = 0;
             }
-            if (D_8009C10C[index] == 255) {
+            if (g_EventFlags[index] == 255) {
                 D_80110314 = ((void **)ctx->handlers[7])[index];
                 func_800EA5F4(1);
             }
@@ -1083,12 +1083,12 @@ void func_800E96A8(D3Ctx *ctx) {
         D_8011030C.page = ctx->unk10;
         index = D_801074A8[ctx->pad14 * 8 + p->index] - 1;
 #endif
-        if (!D_8009C10C[index] || D_8009C10C[index] == 255) {
+        if (!g_EventFlags[index] || g_EventFlags[index] == 255) {
             D_8011030C.clut = 0x7C15;
         } else {
             D_8011030C.clut = 0x7C55;
         }
-        entry = D_8009C10C[index] ? D_80108594[index] : D_801088A0;
+        entry = g_EventFlags[index] ? D_80108594[index] : D_801088A0;
         D_8011031C = entry;
         D_8011030C.font = D_800FEE44;
 #ifdef VERSION_JP
@@ -1104,11 +1104,11 @@ void func_800E96A8(D3Ctx *ctx) {
             tile->code |= 2;
             tile->x0 = D_8011030C.x - 32;
             tile->y0 = D_8011030C.y - 6;
-            prim = (STile *)D_1F800164;
+            prim = (STile *)sp_NextPrim;
             *prim = *tile;
-            prim->addr = ((STile *)(D_1F8001E0 + 24))->addr;
-            ((STile *)(D_1F8001E0 + 24))->addr = (u32)prim;
-            D_1F800164 += sizeof(*prim);
+            prim->addr = ((STile *)(sp_CurFrameBuffer + 24))->addr;
+            ((STile *)(sp_CurFrameBuffer + 24))->addr = (u32)prim;
+            sp_NextPrim += sizeof(*prim);
         }
 #else
         func_800EAF70(5, 1);
@@ -1127,11 +1127,11 @@ void func_800E96A8(D3Ctx *ctx) {
             tile->code |= 2;
             tile->x0 = D_8011030C.x - 32;
             tile->y0 = D_8011030C.y - 1;
-            prim = (STile *)D_1F800164;
+            prim = (STile *)sp_NextPrim;
             *prim = *tile;
-            prim->addr = ((STile *)(D_1F8001E0 + 24))->addr;
-            ((STile *)(D_1F8001E0 + 24))->addr = (u32)prim;
-            D_1F800164 += sizeof(*prim);
+            prim->addr = ((STile *)(sp_CurFrameBuffer + 24))->addr;
+            ((STile *)(sp_CurFrameBuffer + 24))->addr = (u32)prim;
+            sp_NextPrim += sizeof(*prim);
         }
 #endif
     }
@@ -1146,7 +1146,7 @@ void func_800E9900(D3Ctx *ctx) {
 
     count = 0;
     for (i = 0; i < 256; i++) {
-        if (i != 18 && D_8009C10C[i] == 255) {
+        if (i != 18 && g_EventFlags[i] == 255) {
             count++;
         }
     }
@@ -1192,7 +1192,7 @@ void func_800E9900(D3Ctx *ctx) {
 
     count = 0;
     for (i = 0; i < 256; i++) {
-        if (i != 18 && D_8009C10C[i]) {
+        if (i != 18 && g_EventFlags[i]) {
             count++;
         }
     }
@@ -1276,7 +1276,7 @@ void func_800E9C0C(D3Ctx *ctx) {
 #ifdef VERSION_JP
                 if (D_8009C61B == 2) {
 #else
-                if (D_8009BCA0.unk758 == 255 && D_8009BCA0.unk97B == 2) {
+                if (g_GameState.unk758 == 255 && g_GameState.unk97B == 2) {
 #endif
                     marked = 1;
                 }
@@ -1285,7 +1285,7 @@ void func_800E9C0C(D3Ctx *ctx) {
 #ifdef VERSION_JP
                 if (D_8009C61B == 3) {
 #else
-                if (D_8009BCA0.unk758 == 255 && D_8009BCA0.unk97B == 3) {
+                if (g_GameState.unk758 == 255 && g_GameState.unk97B == 3) {
 #endif
                     marked = 1;
                 }
@@ -1294,7 +1294,7 @@ void func_800E9C0C(D3Ctx *ctx) {
 #ifdef VERSION_JP
                 if (D_8009C61B == 1) {
 #else
-                if (D_8009BCA0.unk758 == 255 && D_8009BCA0.unk97B == 1) {
+                if (g_GameState.unk758 == 255 && g_GameState.unk97B == 1) {
 #endif
                     marked = 1;
                 }
@@ -1303,7 +1303,7 @@ void func_800E9C0C(D3Ctx *ctx) {
 #ifdef VERSION_JP
                 if (D_8009C61B == 0) {
 #else
-                if (D_8009BCA0.unk758 == 255 && D_8009BCA0.unk97B == 0) {
+                if (g_GameState.unk758 == 255 && g_GameState.unk97B == 0) {
 #endif
                     marked = 1;
                 }
@@ -1334,38 +1334,38 @@ void func_800E9C0C(D3Ctx *ctx) {
                 }
                 break;
             case 27:
-                if (D_8009BCA0.unk58 != 1 && D_8009BCA0.unk58 != 2 &&
-                    D_8009BCA0.unk97A == 0) {
+                if (g_GameState.unk58 != 1 && g_GameState.unk58 != 2 &&
+                    g_GameState.unk97A == 0) {
                     marked = 1;
                 }
                 break;
             case 33:
-                if (D_8009BCA0.unk58 != 1 && D_8009BCA0.unk58 != 2 &&
-                    D_8009BCA0.unk97A == 8) {
+                if (g_GameState.unk58 != 1 && g_GameState.unk58 != 2 &&
+                    g_GameState.unk97A == 8) {
                     marked = 1;
                 }
                 break;
             case 34:
-                if (D_8009BCA0.unk58 != 1 && D_8009BCA0.unk58 != 2 &&
-                    D_8009BCA0.unk97A == 9) {
+                if (g_GameState.unk58 != 1 && g_GameState.unk58 != 2 &&
+                    g_GameState.unk97A == 9) {
                     marked = 1;
                 }
                 break;
             case 21:
-                if (D_8009BCA0.unk58 != 1 && D_8009BCA0.unk58 != 2 &&
-                    D_8009BCA0.unk97A == 5) {
+                if (g_GameState.unk58 != 1 && g_GameState.unk58 != 2 &&
+                    g_GameState.unk97A == 5) {
                     marked = 1;
                 }
                 break;
             case 22:
-                if (D_8009BCA0.unk58 != 1 && D_8009BCA0.unk58 != 2 &&
-                    D_8009BCA0.unk97A == 6) {
+                if (g_GameState.unk58 != 1 && g_GameState.unk58 != 2 &&
+                    g_GameState.unk97A == 6) {
                     marked = 1;
                 }
                 break;
             case 23:
-                if (D_8009BCA0.unk58 != 1 && D_8009BCA0.unk58 != 2 &&
-                    D_8009BCA0.unk97A == 7) {
+                if (g_GameState.unk58 != 1 && g_GameState.unk58 != 2 &&
+                    g_GameState.unk97A == 7) {
                     marked = 1;
                 }
                 break;
@@ -1574,11 +1574,11 @@ void func_800EA5F4(s32 layer) {
         } else {
             q->clut = *(u16 *)(part + 2);
         }
-        prim = (DSprite *)D_1F800164;
+        prim = (DSprite *)sp_NextPrim;
         *prim = *q;
-        prim->addr = ((STile *)(D_1F8001E0 + layer * 4 + 16))->addr;
-        ((STile *)(D_1F8001E0 + layer * 4 + 16))->addr = (u32)prim;
-        D_1F800164 += sizeof(*prim);
+        prim->addr = ((STile *)(sp_CurFrameBuffer + layer * 4 + 16))->addr;
+        ((STile *)(sp_CurFrameBuffer + layer * 4 + 16))->addr = (u32)prim;
+        sp_NextPrim += sizeof(*prim);
         part += 16;
     } while (--*remaining);
     func_8004F24C(D_8011030C.page, layer + 4);
@@ -1648,21 +1648,21 @@ void func_800EA7E8(s32 layer) {
         } else {
             q->clut = *(u16 *)(part + 2);
         }
-        prim = (DQuad *)D_1F800164;
+        prim = (DQuad *)sp_NextPrim;
         *prim = *q;
 #ifdef VERSION_EU
         if (*remaining == 1) {
-            prim->addr = ((STile *)(D_1F8001E0 + layer * 4 + 12))->addr;
-            ((STile *)(D_1F8001E0 + layer * 4 + 12))->addr = (u32)prim;
+            prim->addr = ((STile *)(sp_CurFrameBuffer + layer * 4 + 12))->addr;
+            ((STile *)(sp_CurFrameBuffer + layer * 4 + 12))->addr = (u32)prim;
         } else {
-            prim->addr = ((STile *)(D_1F8001E0 + layer * 4 + 16))->addr;
-            ((STile *)(D_1F8001E0 + layer * 4 + 16))->addr = (u32)prim;
+            prim->addr = ((STile *)(sp_CurFrameBuffer + layer * 4 + 16))->addr;
+            ((STile *)(sp_CurFrameBuffer + layer * 4 + 16))->addr = (u32)prim;
         }
 #else
-        prim->addr = ((STile *)(D_1F8001E0 + layer * 4 + 16))->addr;
-        ((STile *)(D_1F8001E0 + layer * 4 + 16))->addr = (u32)prim;
+        prim->addr = ((STile *)(sp_CurFrameBuffer + layer * 4 + 16))->addr;
+        ((STile *)(sp_CurFrameBuffer + layer * 4 + 16))->addr = (u32)prim;
 #endif
-        D_1F800164 += sizeof(*prim);
+        sp_NextPrim += sizeof(*prim);
         part += 16;
     } while (--*remaining);
 }
@@ -1703,11 +1703,11 @@ void func_800EAA60(s32 item, s32 selected, s32 marked, s32 row) {
     sprite->u = item % 15 * 16 + 8;
     sprite->v = item / 15 * 16 + 8;
     sprite->clut = ((D_80108E58[item] + 480) << 6) | 0x13;
-    prim = (DSprite *)D_1F800164;
+    prim = (DSprite *)sp_NextPrim;
     *prim = *sprite;
-    prim->addr = ((STile *)(D_1F8001E0 + 20))->addr;
-    ((STile *)(D_1F8001E0 + 20))->addr = (u32)prim;
-    D_1F800164 += sizeof(*prim);
+    prim->addr = ((STile *)(sp_CurFrameBuffer + 20))->addr;
+    ((STile *)(sp_CurFrameBuffer + 20))->addr = (u32)prim;
+    sp_NextPrim += sizeof(*prim);
     func_8004F24C(D_8011030C.page, 5);
     if (marked) {
         /* Keep the frame store between bank reads and reuse the bank register for part. */
@@ -1732,11 +1732,11 @@ void func_800EAA60(s32 item, s32 selected, s32 marked, s32 row) {
         sprite->w = part[10];
         sprite->h = part[11];
         sprite->clut = 0x78D7;
-        prim = (DSprite *)D_1F800164;
+        prim = (DSprite *)sp_NextPrim;
         *prim = *sprite;
-        prim->addr = ((STile *)(D_1F8001E0 + 20))->addr;
-        ((STile *)(D_1F8001E0 + 20))->addr = (u32)prim;
-        D_1F800164 += sizeof(*prim);
+        prim->addr = ((STile *)(sp_CurFrameBuffer + 20))->addr;
+        ((STile *)(sp_CurFrameBuffer + 20))->addr = (u32)prim;
+        sp_NextPrim += sizeof(*prim);
         D_8011030C.page = 21;
         func_8004F24C(21, 5);
     }
@@ -1774,11 +1774,11 @@ void func_800EAA60(s32 item, s32 selected, s32 marked, s32 row) {
         tile->code |= 2;
         tile->x0 = D_8011030C.x - 1;
         tile->y0 = D_8011030C.y - 1;
-        highlight = (STile *)D_1F800164;
+        highlight = (STile *)sp_NextPrim;
         *highlight = *tile;
-        highlight->addr = ((STile *)(D_1F8001E0 + 24))->addr;
-        ((STile *)(D_1F8001E0 + 24))->addr = (u32)highlight;
-        D_1F800164 += sizeof(*highlight);
+        highlight->addr = ((STile *)(sp_CurFrameBuffer + 24))->addr;
+        ((STile *)(sp_CurFrameBuffer + 24))->addr = (u32)highlight;
+        sp_NextPrim += sizeof(*highlight);
     }
 }
 
@@ -1860,11 +1860,11 @@ void func_800EAF70(s32 layer, s32 lines) {
             sprite->w = glyph.w;
             sprite->h = glyph.h;
             sprite->clut = D_80110312;
-            prim = (DSprite *)D_1F800164;
+            prim = (DSprite *)sp_NextPrim;
             *prim = *sprite;
-            prim->addr = ((STile *)(D_1F8001E0 + layer * 4))->addr;
-            ((STile *)(D_1F8001E0 + layer * 4))->addr = (u32)prim;
-            D_1F800164 += sizeof(*prim);
+            prim->addr = ((STile *)(sp_CurFrameBuffer + layer * 4))->addr;
+            ((STile *)(sp_CurFrameBuffer + layer * 4))->addr = (u32)prim;
+            sp_NextPrim += sizeof(*prim);
             break;
         }
     }
@@ -1932,11 +1932,11 @@ void func_800EB1EC(D3Ctx *ctx) {
     tile->h = 16;
     y = D_80109228 * 16 + 120;
     tile->y0 = y - D_8010922C * 8 + 6;
-    prim = (STile *)D_1F800164;
+    prim = (STile *)sp_NextPrim;
     *prim = *tile;
-    prim->addr = ((STile *)(D_1F8001E0 + 8))->addr;
-    ((STile *)(D_1F8001E0 + 8))->addr = (u32)prim;
-    D_1F800164 += sizeof(*prim);
+    prim->addr = ((STile *)(sp_CurFrameBuffer + 8))->addr;
+    ((STile *)(sp_CurFrameBuffer + 8))->addr = (u32)prim;
+    sp_NextPrim += sizeof(*prim);
     win = &w;
     w.unk10 = -1;
 #ifdef VERSION_EU
@@ -1953,7 +1953,7 @@ void func_800EB1EC(D3Ctx *ctx) {
     w.w = 136;
 #endif
     w.h = D_8010922C * 16 + 12;
-    func_8004C258(win, 0, 20);
+    Gfx_DrawWindow(win, 0, 20);
 
     if (D_80109230 >= 0) {
         for (i = 0; i < D_80109234; i++) {
@@ -1991,11 +1991,11 @@ void func_800EB1EC(D3Ctx *ctx) {
         tile->w = 128;
 #endif
         tile->h = 16;
-        prim = (STile *)D_1F800164;
+        prim = (STile *)sp_NextPrim;
         *prim = *tile;
-        prim->addr = ((STile *)(D_1F8001E0 + 8))->addr;
-        ((STile *)(D_1F8001E0 + 8))->addr = (u32)prim;
-        D_1F800164 += sizeof(*prim);
+        prim->addr = ((STile *)(sp_CurFrameBuffer + 8))->addr;
+        ((STile *)(sp_CurFrameBuffer + 8))->addr = (u32)prim;
+        sp_NextPrim += sizeof(*prim);
         win->unk10 = -1;
         win->x = 160;
         win->y = 120 - D_80109234 * 8;
@@ -2007,7 +2007,7 @@ void func_800EB1EC(D3Ctx *ctx) {
         win->w = 136;
 #endif
         win->h = D_80109234 * 16 + 12;
-        func_8004C258(win, 0, 20);
+        Gfx_DrawWindow(win, 0, 20);
     }
 }
 
@@ -2100,7 +2100,7 @@ s32 func_800EB7BC(D3Ctx *ctx, s32 mode) {
 #ifdef VERSION_JP
     /* Preserve the 0x30 stack frame of the JP version. */
     u8 pad[1];
-    u16 buttons = D_1F8001FC;
+    u16 buttons = sp_PadPressed;
 
     if (buttons & 0x8000) {
         s32 limit = (ctx->cursorCol == 0) ? 7 : 3;
@@ -2129,7 +2129,7 @@ s32 func_800EB7BC(D3Ctx *ctx, s32 mode) {
                 }
             }
             if (mode) {
-                func_8001FFE8(8);
+                Sound_PlayGetChannel(8);
             }
         }
         return 1;
@@ -2162,7 +2162,7 @@ s32 func_800EB7BC(D3Ctx *ctx, s32 mode) {
                 }
             }
             if (mode) {
-                func_8001FFE8(8);
+                Sound_PlayGetChannel(8);
             }
         }
         return 1;
@@ -2202,7 +2202,7 @@ s32 func_800EB7BC(D3Ctx *ctx, s32 mode) {
             adjusted = 0;
         rowAdjusted1:
             if (!adjusted && mode) {
-                func_8001FFE8(8);
+                Sound_PlayGetChannel(8);
             }
         }
         return 1;
@@ -2242,7 +2242,7 @@ s32 func_800EB7BC(D3Ctx *ctx, s32 mode) {
             adjusted = 0;
         rowAdjusted2:
             if (!adjusted && mode) {
-                func_8001FFE8(8);
+                Sound_PlayGetChannel(8);
             }
         }
         return 1;
@@ -2250,9 +2250,9 @@ s32 func_800EB7BC(D3Ctx *ctx, s32 mode) {
     return 0;
 #else
     if (ctx->cursorRow < 4) {
-        if (D_1F8001FC & 0x10) {
+        if (sp_PadPressed & 0x10) {
             if (mode) {
-                func_8001FFE8(8);
+                Sound_PlayGetChannel(8);
             }
             ctx->cursorRow--;
             if (ctx->cursorRow < 0) {
@@ -2289,7 +2289,7 @@ s32 func_800EB7BC(D3Ctx *ctx, s32 mode) {
             }
             return 1;
         }
-        if (D_1F8001FC & 0x40) {
+        if (sp_PadPressed & 0x40) {
             if ((u32)ctx->cursorRow < 3 || (u16)(ctx->cursorRow - 4) < 3) {
                 s32 changed;
                 ctx->cursorRow++;
@@ -2326,12 +2326,12 @@ s32 func_800EB7BC(D3Ctx *ctx, s32 mode) {
                 changed = 0;
             rowAdjusted:
                 if (!changed && mode) {
-                    func_8001FFE8(8);
+                    Sound_PlayGetChannel(8);
                 }
             }
             return 1;
         }
-        if (D_1F8001FC & 0x80) {
+        if (sp_PadPressed & 0x80) {
             switch (ctx->cursorCol) {
             case 0: ctx->cursorRow = 5; break;
             case 1: break;
@@ -2364,10 +2364,10 @@ s32 func_800EB7BC(D3Ctx *ctx, s32 mode) {
             if (ctx->cursorCol == 1) {
                 return 0;
             }
-            func_8001FFE8(8);
+            Sound_PlayGetChannel(8);
             return 1;
         }
-        if (D_1F8001FC & 0x20) {
+        if (sp_PadPressed & 0x20) {
             switch (ctx->cursorCol) {
             case 0: ctx->cursorRow = 7; break;
             case 1: ctx->cursorRow = 5; break;
@@ -2399,52 +2399,52 @@ s32 func_800EB7BC(D3Ctx *ctx, s32 mode) {
             if (ctx->cursorCol == 3) {
                 return 0;
             }
-            func_8001FFE8(8);
+            Sound_PlayGetChannel(8);
             return 1;
         }
     } else if (ctx->cursorRow < 8) {
-        if (D_1F8001FC & 0x80) {
+        if (sp_PadPressed & 0x80) {
             if ((u16)(ctx->cursorRow - 5) < 3) {
                 ctx->cursorRow--;
                 if (mode) {
-                    func_8001FFE8(8);
+                    Sound_PlayGetChannel(8);
                 }
             }
             return 1;
         }
-        if (D_1F8001FC & 0x20) {
+        if (sp_PadPressed & 0x20) {
             if ((u16)(ctx->cursorRow - 4) < 3) {
                 ctx->cursorRow++;
                 if (mode) {
-                    func_8001FFE8(8);
+                    Sound_PlayGetChannel(8);
                 }
             }
             return 1;
         }
-        if (D_1F8001FC & 0x10) {
+        if (sp_PadPressed & 0x10) {
             ctx->cursorRow = 8;
             if (mode) {
-                func_8001FFE8(8);
+                Sound_PlayGetChannel(8);
             }
             return 1;
         }
-        if (D_1F8001FC & 0x40) {
+        if (sp_PadPressed & 0x40) {
             if (ctx->cursorCol == 1 || ctx->cursorCol == 2) {
                 ctx->cursorRow = 0;
                 if (mode) {
-                    func_8001FFE8(8);
+                    Sound_PlayGetChannel(8);
                 }
                 return 1;
             }
         }
-    } else if (D_1F8001FC & 0x40) {
+    } else if (sp_PadPressed & 0x40) {
         switch (ctx->cursorCol) {
         case 0: ctx->cursorRow = 6; break;
         case 1: ctx->cursorRow = 4; break;
         case 2: ctx->cursorRow = 5; break;
         case 3: ctx->cursorRow = 7; break;
         }
-        func_8001FFE8(8);
+        Sound_PlayGetChannel(8);
         return 1;
     }
     return 0;
@@ -2454,23 +2454,23 @@ s32 func_800EB7BC(D3Ctx *ctx, s32 mode) {
 /* Navigate the list whose length is stored in D_8009C60C. */
 s32 func_800EBCE0(D3Ctx *c) {
 #ifdef VERSION_EU
-    u16 buttons = D_1F8001FC;
+    u16 buttons = sp_PadPressed;
 
     if (buttons & 0x10) {
         if ((s16)(c->unk1E % 10) > 0) {
             c->unk1E--;
-            func_8001FFE8(8);
+            Sound_PlayGetChannel(8);
         }
         return 1;
     } else if (buttons & 0x40) {
         if ((s16)(c->unk1E % 10) < 9 && c->unk1E < D_8009C60C - 1) {
             c->unk1E++;
-            func_8001FFE8(8);
+            Sound_PlayGetChannel(8);
         }
         return 1;
     } else if (buttons & 0x80) {
         if (c->unk1E >= 10) {
-            func_8001FFE8(8);
+            Sound_PlayGetChannel(8);
             c->unk1E -= 10;
         }
         if ((s16)(c->unk1E / 10) != c->pad14) {
@@ -2483,7 +2483,7 @@ s32 func_800EBCE0(D3Ctx *c) {
         if (c->unk1E >= D_8009C60C) {
             c->unk1E -= 10;
         } else {
-            func_8001FFE8(8);
+            Sound_PlayGetChannel(8);
         }
         if ((s16)(c->unk1E / 10) != c->pad14) {
             c->pad14 = c->unk1E / 10;
@@ -2494,7 +2494,7 @@ s32 func_800EBCE0(D3Ctx *c) {
 #else
     /* Keep the signed index and the rounded quotient in separate registers. */
     register s32 index __asm__("$3");
-    u16 buttons = D_1F8001FC;
+    u16 buttons = sp_PadPressed;
     register s32 page __asm__("$4");
 
 #ifdef VERSION_JP
@@ -2504,7 +2504,7 @@ s32 func_800EBCE0(D3Ctx *c) {
 #endif
         if ((s16)(c->unk1E % 8) > 0) {
             c->unk1E--;
-            func_8001FFE8(8);
+            Sound_PlayGetChannel(8);
         }
 #ifdef VERSION_JP
     } else if (buttons & 0x4000) {
@@ -2513,7 +2513,7 @@ s32 func_800EBCE0(D3Ctx *c) {
 #endif
         if ((s16)(c->unk1E % 8) < 7 && c->unk1E < D_8009C60C - 1) {
             c->unk1E++;
-            func_8001FFE8(8);
+            Sound_PlayGetChannel(8);
         }
     } else {
 #ifdef VERSION_JP
@@ -2522,7 +2522,7 @@ s32 func_800EBCE0(D3Ctx *c) {
         if (buttons & 0x80) {
 #endif
             if (c->unk1E >= 8) {
-                func_8001FFE8(8);
+                Sound_PlayGetChannel(8);
                 c->unk1E -= 8;
             }
 #ifdef VERSION_JP
@@ -2535,7 +2535,7 @@ s32 func_800EBCE0(D3Ctx *c) {
             if (c->unk1E >= D_8009C60C) {
                 c->unk1E -= 8;
             } else {
-                func_8001FFE8(8);
+                Sound_PlayGetChannel(8);
             }
         } else {
             return 0;
@@ -2564,24 +2564,24 @@ s32 func_800EBCE0(D3Ctx *c) {
 /* Navigate a list of the supplied length. */
 s32 func_800EBE68(D3Ctx *c, s32 count) {
 #ifdef VERSION_EU
-    u16 buttons = D_1F8001FC;
+    u16 buttons = sp_PadPressed;
 
     if (buttons & 0x10) {
         if ((s16)(c->unk1E % 10) > 0) {
             c->unk1E--;
-            func_8001FFE8(8);
+            Sound_PlayGetChannel(8);
         }
         return 1;
     } else if (buttons & 0x40) {
         if ((s16)(c->unk1E % 10) < 9 && c->unk1E < count - 1) {
             c->unk1E++;
-            func_8001FFE8(8);
+            Sound_PlayGetChannel(8);
         }
         return 1;
     } else if (buttons & 0x80) {
         if (c->unk1E >= 10) {
             c->unk1E -= 10;
-            func_8001FFE8(8);
+            Sound_PlayGetChannel(8);
         }
         if ((s16)(c->unk1E / 10) != c->pad14) {
             c->pad14 = c->unk1E / 10;
@@ -2593,7 +2593,7 @@ s32 func_800EBE68(D3Ctx *c, s32 count) {
         if (c->unk1E >= count) {
             c->unk1E -= 10;
         } else {
-            func_8001FFE8(8);
+            Sound_PlayGetChannel(8);
         }
         if ((s16)(c->unk1E / 10) != c->pad14) {
             c->pad14 = c->unk1E / 10;
@@ -2604,7 +2604,7 @@ s32 func_800EBE68(D3Ctx *c, s32 count) {
 #else
     /* Keep the signed index and the rounded quotient in separate registers. */
     register s32 index __asm__("$3");
-    u16 buttons = D_1F8001FC;
+    u16 buttons = sp_PadPressed;
     register s32 page __asm__("$4");
 
 #ifdef VERSION_JP
@@ -2614,7 +2614,7 @@ s32 func_800EBE68(D3Ctx *c, s32 count) {
 #endif
         if ((s16)(c->unk1E % 8) > 0) {
             c->unk1E--;
-            func_8001FFE8(8);
+            Sound_PlayGetChannel(8);
         }
 #ifdef VERSION_JP
     } else if (buttons & 0x4000) {
@@ -2623,7 +2623,7 @@ s32 func_800EBE68(D3Ctx *c, s32 count) {
 #endif
         if ((s16)(c->unk1E % 8) < 7 && c->unk1E < count - 1) {
             c->unk1E++;
-            func_8001FFE8(8);
+            Sound_PlayGetChannel(8);
         }
     } else {
 #ifdef VERSION_JP
@@ -2633,7 +2633,7 @@ s32 func_800EBE68(D3Ctx *c, s32 count) {
 #endif
             if (c->unk1E >= 8) {
                 c->unk1E -= 8;
-                func_8001FFE8(8);
+                Sound_PlayGetChannel(8);
             }
 #ifdef VERSION_JP
         } else if (buttons & 0x2000) {
@@ -2645,7 +2645,7 @@ s32 func_800EBE68(D3Ctx *c, s32 count) {
             if (c->unk1E >= count) {
                 c->unk1E -= 8;
             } else {
-                func_8001FFE8(8);
+                Sound_PlayGetChannel(8);
             }
         } else {
             return 0;
@@ -2677,24 +2677,24 @@ s32 func_800EEE28(void);
 s32 func_800EBFC8(D3Ctx *c) {
 #ifdef VERSION_EU
     s32 count = (func_800EEE28() + 9) / 10 * 10;
-    u16 buttons = D_1F8001FC;
+    u16 buttons = sp_PadPressed;
 
     if (buttons & 0x10) {
         if ((s16)(c->unk1E % 10) > 0) {
             c->unk1E--;
-            func_8001FFE8(8);
+            Sound_PlayGetChannel(8);
         }
         return 1;
     } else if (buttons & 0x40) {
         if ((s16)(c->unk1E % 10) < 9 && c->unk1E < count - 1) {
             c->unk1E++;
-            func_8001FFE8(8);
+            Sound_PlayGetChannel(8);
         }
         return 1;
     } else if (buttons & 0x80) {
         if (c->unk1E >= 10) {
             c->unk1E -= 10;
-            func_8001FFE8(8);
+            Sound_PlayGetChannel(8);
         }
         if ((s16)(c->unk1E / 10) != c->pad14) {
             c->pad14 = c->unk1E / 10;
@@ -2706,7 +2706,7 @@ s32 func_800EBFC8(D3Ctx *c) {
         if (c->unk1E >= count) {
             c->unk1E -= 10;
         } else {
-            func_8001FFE8(8);
+            Sound_PlayGetChannel(8);
         }
         if ((s16)(c->unk1E / 10) != c->pad14) {
             c->pad14 = c->unk1E / 10;
@@ -2722,7 +2722,7 @@ s32 func_800EBFC8(D3Ctx *c) {
 #endif
     /* Keep the signed index and the rounded quotient in separate registers. */
     register s32 index __asm__("$3");
-    u16 buttons = D_1F8001FC;
+    u16 buttons = sp_PadPressed;
     register s32 page __asm__("$4");
 
 #ifdef VERSION_JP
@@ -2732,7 +2732,7 @@ s32 func_800EBFC8(D3Ctx *c) {
 #endif
         if ((s16)(c->unk1E % 8) > 0) {
             c->unk1E--;
-            func_8001FFE8(8);
+            Sound_PlayGetChannel(8);
         }
 #ifdef VERSION_JP
     } else if (buttons & 0x4000) {
@@ -2741,7 +2741,7 @@ s32 func_800EBFC8(D3Ctx *c) {
 #endif
         if ((s16)(c->unk1E % 8) < 7 && c->unk1E < count - 1) {
             c->unk1E++;
-            func_8001FFE8(8);
+            Sound_PlayGetChannel(8);
         }
     } else {
 #ifdef VERSION_JP
@@ -2751,7 +2751,7 @@ s32 func_800EBFC8(D3Ctx *c) {
 #endif
             if (c->unk1E >= 8) {
                 c->unk1E -= 8;
-                func_8001FFE8(8);
+                Sound_PlayGetChannel(8);
             }
 #ifdef VERSION_JP
         } else if (buttons & 0x2000) {
@@ -2763,7 +2763,7 @@ s32 func_800EBFC8(D3Ctx *c) {
             if (c->unk1E >= count) {
                 c->unk1E -= 8;
             } else {
-                func_8001FFE8(8);
+                Sound_PlayGetChannel(8);
             }
         } else {
             return 0;
@@ -2801,17 +2801,17 @@ s32 func_800EC148(D3Ctx *ctx) {
             return 0;
         }
 #ifdef VERSION_JP
-        if (D_1F8001FC & 0x40) {
+        if (sp_PadPressed & 0x40) {
 #else
-        if (D_1F8001FC & 0x2000) {
+        if (sp_PadPressed & 0x2000) {
 #endif
-            func_80020058(27, 28);
+            Sound_Play(27, 28);
             return 1;
         }
 #ifdef VERSION_JP
-        if (D_1F8001FC & 0x820) {
+        if (sp_PadPressed & 0x820) {
 #else
-        if (D_1F8001FC & 0x4008) {
+        if (sp_PadPressed & 0x4008) {
 #endif
             switch (ctx->cursorRow) {
             case 0:
@@ -2839,17 +2839,17 @@ s32 func_800EC148(D3Ctx *ctx) {
                 ctx->cursorCol = 3;
                 ctx->pad0[1] = 0;
 #ifndef VERSION_JP
-                func_800204E0(10, 10);
+                Sound_KeyOnNote(10, 10);
 #endif
                 return 2;
             case 8:
             case 9:
             case 10:
             case 11:
-                func_80020058(10, 10);
+                Sound_Play(10, 10);
                 return 1;
             }
-            func_800204E0(10, 10);
+            Sound_KeyOnNote(10, 10);
         }
         break;
     }
@@ -2913,41 +2913,41 @@ s32 func_800EC284(D3Ctx *ctx) {
             return 0;
         }
 #ifdef VERSION_EU
-        pages = (D_8009BCA0.unk96C + 9) / 10;
+        pages = (g_GameState.unk96C + 9) / 10;
 #elif defined(VERSION_JP)
-        pages = (D_8009BCA0.unk96C + 15) / 16;
+        pages = (g_GameState.unk96C + 15) / 16;
 #else
-        pages = (D_8009BCA0.unk96C + 7) / 8;
+        pages = (g_GameState.unk96C + 7) / 8;
 #endif
 #ifdef VERSION_JP
-        if (D_1F8001FC & 0x4) {
+        if (sp_PadPressed & 0x4) {
 #else
-        if (D_1F8001FC & 0x400) {
+        if (sp_PadPressed & 0x400) {
 #endif
             if (ctx->pad14 > 0) {
-                func_8001FFE8(8);
+                Sound_PlayGetChannel(8);
                 ctx->pad14--;
             }
 #ifdef VERSION_JP
-        } else if (D_1F8001FC & 0x8) {
+        } else if (sp_PadPressed & 0x8) {
 #else
-        } else if (D_1F8001FC & 0x800) {
+        } else if (sp_PadPressed & 0x800) {
 #endif
             if (ctx->pad14 < pages - 1) {
-                func_8001FFE8(8);
+                Sound_PlayGetChannel(8);
                 ctx->pad14++;
             }
 #ifdef VERSION_JP
-        } else if (D_1F8001FC & 0x40) {
+        } else if (sp_PadPressed & 0x40) {
 #else
-        } else if (D_1F8001FC & 0x2000) {
+        } else if (sp_PadPressed & 0x2000) {
 #endif
-            func_80020058(27, 28);
+            Sound_Play(27, 28);
             return 1;
 #ifdef VERSION_JP
-        } else if (D_1F8001FC & 0x820) {
+        } else if (sp_PadPressed & 0x820) {
 #else
-        } else if (D_1F8001FC & 0x4008) {
+        } else if (sp_PadPressed & 0x4008) {
 #endif
             switch (ctx->cursorRow) {
             case 0:
@@ -3003,17 +3003,17 @@ s32 func_800EC284(D3Ctx *ctx) {
                 ctx->cursorCol = 3;
                 ctx->pad0[1] = 0;
 #ifndef VERSION_JP
-                func_800204E0(10, 10);
+                Sound_KeyOnNote(10, 10);
 #endif
                 return 2;
             case 8:
             case 9:
             case 10:
             case 11:
-                func_80020058(10, 10);
+                Sound_Play(10, 10);
                 return 1;
             }
-            func_800204E0(10, 10);
+            Sound_KeyOnNote(10, 10);
         }
         break;
     case 2: {
@@ -3021,16 +3021,16 @@ s32 func_800EC284(D3Ctx *ctx) {
             return 0;
         }
 #ifdef VERSION_EU
-        pages = (D_8009BCA0.unk96C + 9) / 10;
+        pages = (g_GameState.unk96C + 9) / 10;
 #elif defined(VERSION_JP)
-        pages = (D_8009BCA0.unk96C + 15) / 16;
+        pages = (g_GameState.unk96C + 15) / 16;
 #else
-        pages = (D_8009BCA0.unk96C + 7) / 8;
+        pages = (g_GameState.unk96C + 7) / 8;
 #endif
 #ifdef VERSION_JP
-        if (D_1F8001FC & 0x4) {
+        if (sp_PadPressed & 0x4) {
 #else
-        if (D_1F8001FC & 0x400) {
+        if (sp_PadPressed & 0x400) {
 #endif
             if (ctx->pad14 > 0) {
                 ctx->pad14--;
@@ -3041,12 +3041,12 @@ s32 func_800EC284(D3Ctx *ctx) {
 #else
                 ctx->unk1E -= 8;
 #endif
-                func_8001FFE8(8);
+                Sound_PlayGetChannel(8);
             }
 #ifdef VERSION_JP
-        } else if (D_1F8001FC & 0x8) {
+        } else if (sp_PadPressed & 0x8) {
 #else
-        } else if (D_1F8001FC & 0x800) {
+        } else if (sp_PadPressed & 0x800) {
 #endif
             if (ctx->pad14 < pages - 1) {
                 ctx->pad14++;
@@ -3059,24 +3059,24 @@ s32 func_800EC284(D3Ctx *ctx) {
 #endif
                 /* The scalar store keeps the count reload after the move. */
                 *(s16 *)((u8 *)ctx + 0x1E) = selection;
-                pageCount = D_8009BCA0.unk96C;
+                pageCount = g_GameState.unk96C;
                 if (selection >= pageCount) {
                     ctx->unk1E = pageCount - 1;
                 }
-                func_8001FFE8(8);
+                Sound_PlayGetChannel(8);
             }
 #ifdef VERSION_JP
-        } else if (D_1F8001FC & 0x40) {
+        } else if (sp_PadPressed & 0x40) {
 #else
-        } else if (D_1F8001FC & 0x2000) {
+        } else if (sp_PadPressed & 0x2000) {
 #endif
             ctx->unk1E = -1;
-            func_80020058(27, 28);
+            Sound_Play(27, 28);
             ctx->pad0[1] = 1;
 #ifdef VERSION_JP
-        } else if (D_1F8001FC & 0x820) {
+        } else if (sp_PadPressed & 0x820) {
 #else
-        } else if (D_1F8001FC & 0x4008) {
+        } else if (sp_PadPressed & 0x4008) {
 #endif
             if (ctx->cursorRow == 0) {
                 D_801102F8 = D_80109298[ctx->unk1E];
@@ -3103,7 +3103,7 @@ s32 func_800EC284(D3Ctx *ctx) {
                         }
                         D_8010922C = count;
                         D_80109230 = -1;
-                        func_80020058(10, 10);
+                        Sound_Play(10, 10);
                         ctx->pad0[2] = 0;
                         ctx->pad0[1]++;
                     } else {
@@ -3116,22 +3116,22 @@ s32 func_800EC284(D3Ctx *ctx) {
                                 D_801102F8 == 34 || D_801102F8 == 32 ||
                                 D_801102F8 == 28 || D_801102F8 == 29 ||
                                 D_801102F8 == 24) {
-                                func_80031124(D_801102F8, 4);
+                                Text_AllocObject(D_801102F8, 4);
                             } else {
-                                func_80031124(D_801102F8, 1);
+                                Text_AllocObject(D_801102F8, 1);
                             }
 #else
-                            func_80031124(D_801102F8, 1);
+                            Text_AllocObject(D_801102F8, 1);
 #endif
                             return 1;
                         case 3:
-                            func_80031124(30, 2);
+                            Text_AllocObject(30, 2);
                             return 1;
                         case 4:
-                            func_80031124(31, 2);
+                            Text_AllocObject(31, 2);
                             return 1;
                         case 5:
-                            func_80031124(32, 2);
+                            Text_AllocObject(32, 2);
                             return 1;
                         case 2:
                             return 1;
@@ -3168,7 +3168,7 @@ s32 func_800EC284(D3Ctx *ctx) {
 showMessage:
                     func_800ECF9C(0, message, 2);
                     D_801093D4 = 0;
-                    func_80020058(10, 10);
+                    Sound_Play(10, 10);
                     ctx->pad0[1] = 6;
                 }
             }
@@ -3183,35 +3183,35 @@ showMessage:
             /* fall through */
         case 1:
 #ifdef VERSION_JP
-            if (D_1F8001FC & 0x1000) {
+            if (sp_PadPressed & 0x1000) {
 #else
-            if (D_1F8001FC & 0x10) {
+            if (sp_PadPressed & 0x10) {
 #endif
                 if (D_80109228 > 0) {
                     D_80109228--;
-                    func_8001FFE8(8);
+                    Sound_PlayGetChannel(8);
                 }
 #ifdef VERSION_JP
-            } else if (D_1F8001FC & 0x4000) {
+            } else if (sp_PadPressed & 0x4000) {
 #else
-            } else if (D_1F8001FC & 0x40) {
+            } else if (sp_PadPressed & 0x40) {
 #endif
                 if (D_80109228 < D_8010922C - 1) {
                     D_80109228++;
-                    func_8001FFE8(8);
+                    Sound_PlayGetChannel(8);
                 }
 #ifdef VERSION_JP
-            } else if (D_1F8001FC & 0x40) {
+            } else if (sp_PadPressed & 0x40) {
 #else
-            } else if (D_1F8001FC & 0x2000) {
+            } else if (sp_PadPressed & 0x2000) {
 #endif
                 D_80109228 = -1;
-                func_80020058(27, 28);
+                Sound_Play(27, 28);
                 ctx->pad0[1]--;
 #ifdef VERSION_JP
-            } else if (D_1F8001FC & 0x820) {
+            } else if (sp_PadPressed & 0x820) {
 #else
-            } else if (D_1F8001FC & 0x4008) {
+            } else if (sp_PadPressed & 0x4008) {
 #endif
                 count = 0;
                 mask = D_8009C62C[D_80109238[D_80109228]];
@@ -3222,39 +3222,39 @@ showMessage:
                 }
                 D_80109234 = count;
                 D_80109230 = 0;
-                func_80020058(10, 10);
+                Sound_Play(10, 10);
                 ctx->pad0[2]++;
             }
             break;
         case 2:
 #ifdef VERSION_JP
-            if (D_1F8001FC & 0x1000) {
+            if (sp_PadPressed & 0x1000) {
 #else
-            if (D_1F8001FC & 0x10) {
+            if (sp_PadPressed & 0x10) {
 #endif
                 if (D_80109230 > 0) {
                     D_80109230--;
-                    func_8001FFE8(8);
+                    Sound_PlayGetChannel(8);
                 }
 #ifdef VERSION_JP
-            } else if (D_1F8001FC & 0x4000) {
+            } else if (sp_PadPressed & 0x4000) {
 #else
-            } else if (D_1F8001FC & 0x40) {
+            } else if (sp_PadPressed & 0x40) {
 #endif
                 if (D_80109230 < D_80109234 - 1) {
                     D_80109230++;
-                    func_8001FFE8(8);
+                    Sound_PlayGetChannel(8);
                 }
 #ifdef VERSION_JP
-            } else if (D_1F8001FC & 0x40) {
+            } else if (sp_PadPressed & 0x40) {
 #else
-            } else if (D_1F8001FC & 0x2000) {
+            } else if (sp_PadPressed & 0x2000) {
 #endif
                 D_80109230 = -1;
-                func_80020058(27, 28);
+                Sound_Play(27, 28);
                 ctx->pad0[2]--;
 #ifdef VERSION_JP
-            } else if (D_1F8001FC & 0x820) {
+            } else if (sp_PadPressed & 0x820) {
                 func_800EB350(D_80109238[D_80109228], D_80109258[D_80109230]);
                 D_8009C0FC = D_80111400;
                 D_8009C0FE = D_80111404;
@@ -3262,11 +3262,11 @@ showMessage:
                 D_800A539C = 1;
                 D_800A539D = 48;
                 D_800A539E = 0;
-                D_800A5398.active = 3;
+                g_Player.active = 3;
                 D_8009BCA8 = 1;
                 D_8009BCA9 = D_801102F8;
 #else
-            } else if (D_1F8001FC & 0x4008) {
+            } else if (sp_PadPressed & 0x4008) {
                 /* Preserve the column in a0 and the row in v0 during lookup. */
                 register s32 column __asm__("$4") = D_80109238[D_80109228];
                 register s32 row __asm__("$2") = D_80109258[D_80109230];
@@ -3280,44 +3280,44 @@ showMessage:
                 D_800A539C = 1;
                 D_800A539D = 48;
                 D_800A539E = 0;
-                D_800A5398.active = 3;
+                g_Player.active = 3;
                 D_8009BCA8 = 1;
                 D_8009BCA9 = D_801102F8;
 #endif
                 if (D_801102F8 == 14) {
-                    obj = func_80018354();
+                    obj = Actor_AllocType2();
                     if (obj) {
                         obj->active = 1;
                         obj->type = 84;
                         obj->subtype = 1;
                     }
-                    func_80031124(14, 1);
+                    Text_AllocObject(14, 1);
                 } else {
-                    func_80031124(7, 1);
+                    Text_AllocObject(7, 1);
                 }
                 D_80109228 = -1;
-                func_80020058(10, 10);
+                Sound_Play(10, 10);
                 return 1;
             }
             break;
         }
         break;
     case 4:
-        length = &D_8009BCA0.unk96C;
+        length = &g_GameState.unk96C;
         if (func_800EBE68(ctx, *length)) {
             return 0;
         }
 #ifdef VERSION_EU
-        pages = (D_8009BCA0.unk96C + 9) / 10;
+        pages = (g_GameState.unk96C + 9) / 10;
 #elif defined(VERSION_JP)
-        pages = (D_8009BCA0.unk96C + 15) / 16;
+        pages = (g_GameState.unk96C + 15) / 16;
 #else
-        pages = (D_8009BCA0.unk96C + 7) / 8;
+        pages = (g_GameState.unk96C + 7) / 8;
 #endif
 #ifdef VERSION_JP
-        if (D_1F8001FC & 0x4) {
+        if (sp_PadPressed & 0x4) {
 #else
-        if (D_1F8001FC & 0x400) {
+        if (sp_PadPressed & 0x400) {
 #endif
             if (ctx->pad14 > 0) {
                 ctx->pad14--;
@@ -3328,12 +3328,12 @@ showMessage:
 #else
                 ctx->unk1E -= 8;
 #endif
-                func_8001FFE8(8);
+                Sound_PlayGetChannel(8);
             }
 #ifdef VERSION_JP
-        } else if (D_1F8001FC & 0x8) {
+        } else if (sp_PadPressed & 0x8) {
 #else
-        } else if (D_1F8001FC & 0x800) {
+        } else if (sp_PadPressed & 0x800) {
 #endif
             if (ctx->pad14 < pages - 1) {
                 ctx->pad14++;
@@ -3346,28 +3346,28 @@ showMessage:
 #endif
                 /* The scalar store keeps the count reload after the move. */
                 *(s16 *)((u8 *)ctx + 0x1E) = selection;
-                pageCount = D_8009BCA0.unk96C;
+                pageCount = g_GameState.unk96C;
                 if (selection >= pageCount) {
                     ctx->unk1E = pageCount - 1;
                 }
-                func_8001FFE8(8);
+                Sound_PlayGetChannel(8);
             }
 #ifdef VERSION_JP
-        } else if (D_1F8001FC & 0x40) {
+        } else if (sp_PadPressed & 0x40) {
 #else
-        } else if (D_1F8001FC & 0x2000) {
+        } else if (sp_PadPressed & 0x2000) {
 #endif
             ctx->unk1E = -1;
-            func_80020058(27, 28);
+            Sound_Play(27, 28);
             ctx->pad0[1] = 1;
 #ifdef VERSION_JP
-        } else if (D_1F8001FC & 0x820) {
+        } else if (sp_PadPressed & 0x820) {
 #else
-        } else if (D_1F8001FC & 0x4008) {
+        } else if (sp_PadPressed & 0x4008) {
 #endif
             func_800ECF9C(1, D_80109298[ctx->unk1E], 2);
             D_801093D4 = 0;
-            func_80020058(10, 10);
+            Sound_Play(10, 10);
             ctx->pad0[1]++;
         }
         break;
@@ -3428,7 +3428,7 @@ void *func_800ECF9C(s32 group, s32 message, s32 bank) {
     i = 0;
     object = &D_801093D0;
     for (; i < 4; i++) {
-        if (D_800A39B0[i].count == -1) {
+        if (g_TextListHeaders[i].count == -1) {
             *object = 1;
             D_801093D2 = 0x1A;
             D_801093DA = 10;
@@ -3460,7 +3460,7 @@ void *func_800ECF9C(s32 group, s32 message, s32 bank) {
             D_801094A2 = 0xFFFF;
             D_801093F0 = 1;
             D_801093F2 = 0;
-            D_800A39B0[i].count = 0;
+            g_TextListHeaders[i].count = 0;
             /* The command lookup reloads the bank after writing the index. */
             base = (u8 *)*(volatile s32 *)&D_1F800398[bank];
             groupOffset = group * 2 + 16;
@@ -3499,12 +3499,12 @@ s32 func_800ED160(D3Ctx *ctx) {
         pages = (func_800EEE28() + 7) / 8;
 #endif
 #ifdef VERSION_JP
-        if (D_1F8001FC & 0x4) {
+        if (sp_PadPressed & 0x4) {
 #else
-        if (D_1F8001FC & 0x400) {
+        if (sp_PadPressed & 0x400) {
 #endif
             if (ctx->pad14 > 0) {
-                func_8001FFE8(8);
+                Sound_PlayGetChannel(8);
                 ctx->pad14--;
 #ifdef VERSION_EU
                 ctx->unk1E -= 10;
@@ -3515,12 +3515,12 @@ s32 func_800ED160(D3Ctx *ctx) {
 #endif
             }
 #ifdef VERSION_JP
-        } else if (D_1F8001FC & 0x8) {
+        } else if (sp_PadPressed & 0x8) {
 #else
-        } else if (D_1F8001FC & 0x800) {
+        } else if (sp_PadPressed & 0x800) {
 #endif
             if (ctx->pad14 < pages - 1) {
-                func_8001FFE8(8);
+                Sound_PlayGetChannel(8);
                 ctx->pad14++;
 #ifdef VERSION_EU
                 ctx->unk1E += 10;
@@ -3540,16 +3540,16 @@ s32 func_800ED160(D3Ctx *ctx) {
 #endif
             }
 #ifdef VERSION_JP
-        } else if (D_1F8001FC & 0x40) {
+        } else if (sp_PadPressed & 0x40) {
 #else
-        } else if (D_1F8001FC & 0x2000) {
+        } else if (sp_PadPressed & 0x2000) {
 #endif
-            func_80020058(27, 28);
+            Sound_Play(27, 28);
             return 1;
 #ifdef VERSION_JP
-        } else if (D_1F8001FC & 0x820) {
+        } else if (sp_PadPressed & 0x820) {
 #else
-        } else if (D_1F8001FC & 0x4008) {
+        } else if (sp_PadPressed & 0x4008) {
 #endif
             switch (ctx->cursorRow) {
             case 0:
@@ -3586,17 +3586,17 @@ s32 func_800ED160(D3Ctx *ctx) {
                 ctx->cursorCol = 3;
                 ctx->pad0[1] = 0;
 #ifndef VERSION_JP
-                func_800204E0(10, 10);
+                Sound_KeyOnNote(10, 10);
 #endif
                 return 2;
             case 8:
             case 9:
             case 10:
             case 11:
-                func_80020058(10, 10);
+                Sound_Play(10, 10);
                 return 1;
             }
-            func_800204E0(10, 10);
+            Sound_KeyOnNote(10, 10);
         }
         break;
     case 2:
@@ -3611,12 +3611,12 @@ s32 func_800ED160(D3Ctx *ctx) {
         pages = (func_800EEE28() + 7) / 8;
 #endif
 #ifdef VERSION_JP
-        if (D_1F8001FC & 0x4) {
+        if (sp_PadPressed & 0x4) {
 #else
-        if (D_1F8001FC & 0x400) {
+        if (sp_PadPressed & 0x400) {
 #endif
             if (ctx->pad14 > 0) {
-                func_8001FFE8(8);
+                Sound_PlayGetChannel(8);
                 ctx->pad14--;
 #ifdef VERSION_EU
                 ctx->unk1E -= 10;
@@ -3627,12 +3627,12 @@ s32 func_800ED160(D3Ctx *ctx) {
 #endif
             }
 #ifdef VERSION_JP
-        } else if (D_1F8001FC & 0x8) {
+        } else if (sp_PadPressed & 0x8) {
 #else
-        } else if (D_1F8001FC & 0x800) {
+        } else if (sp_PadPressed & 0x800) {
 #endif
             if (ctx->pad14 < pages - 1) {
-                func_8001FFE8(8);
+                Sound_PlayGetChannel(8);
                 ctx->pad14++;
 #ifdef VERSION_EU
                 ctx->unk1E += 10;
@@ -3652,23 +3652,23 @@ s32 func_800ED160(D3Ctx *ctx) {
 #endif
             }
 #ifdef VERSION_JP
-        } else if (D_1F8001FC & 0x40) {
+        } else if (sp_PadPressed & 0x40) {
 #else
-        } else if (D_1F8001FC & 0x2000) {
+        } else if (sp_PadPressed & 0x2000) {
 #endif
             ctx->unk1E = -1;
-            func_80020058(27, 28);
+            Sound_Play(27, 28);
             ctx->pad0[1] = 1;
 #ifdef VERSION_JP
-        } else if (D_1F8001FC & 0x820) {
+        } else if (sp_PadPressed & 0x820) {
 #else
-        } else if (D_1F8001FC & 0x4008) {
+        } else if (sp_PadPressed & 0x4008) {
 #endif
             index = D_801074A8[ctx->unk1E];
             if (D_8009C10B[index]) {
                 func_800ECF9C(0, index - 1, 3);
                 D_801093D4 = 0;
-                func_80020058(10, 10);
+                Sound_Play(10, 10);
                 ctx->pad0[1]++;
             }
         }
@@ -3745,12 +3745,12 @@ Obj *func_800ED494(void) {
     do {
         anim = D_800FDD90;
         model = D_1F8002EC[0];
-        stage = D_8009BCC8;
+        stage = g_Stage;
     } while (0);
     do {
         marker->unk8 = 0x78D2;
         marker->depth = -30;
-        area = D_8009BCCA;
+        area = g_Area;
         state = 1;
         marker->unk1E = enabled;
         marker->unkD = state;
@@ -3846,7 +3846,7 @@ s32 func_800ED7CC(void) {
             D_801102D0 -= 2;
         }
     } else {
-        u16 pressed = D_1F8001FC;
+        u16 pressed = sp_PadPressed;
 
         if (pressed & 0x8000) {
             return 4;
@@ -3876,7 +3876,7 @@ s32 func_800ED7CC(void) {
             D_801102D0 -= 2;
         }
     } else {
-        u16 pressed = D_1F8001FC;
+        u16 pressed = sp_PadPressed;
 
         if (pressed & 0x80) {
             return 4;
@@ -3974,7 +3974,7 @@ s32 func_800EDAC4(D3Ctx *ctx) {
 
     switch (ctx->pad0[1]) {
     case 0:
-        D_80109398 = D_1F8000C0;
+        D_80109398 = sp_ViewCam;
         D_8010964C.unk1E = 1;
         D_8010964C.unkD = 1;
         D_8010964C.unkA = 1;
@@ -3983,7 +3983,7 @@ s32 func_800EDAC4(D3Ctx *ctx) {
         D_8010964C.anim = D_800FDD64[0];
         D_8010964C.model = D_1F8002EC[0];
         D_8010964C.depth = -10;
-        point = &D_800FC494[D_8009BCC8][D_8009BCCA];
+        point = &D_800FC494[g_Stage][g_Area];
         D_8010964C.x.w = point->x << 16;
 #ifdef VERSION_JP
         D_8010964C.y.w = point->y << 16;
@@ -4039,18 +4039,18 @@ s32 func_800EDAC4(D3Ctx *ctx) {
         D_80110304 = 0;
         D_801102D4 = 0x30E;
         D_801102D8 = 100;
-        D_801102C8 = D_800FBFA4[D_8009BCC8].x;
-        D_801102D0 = D_800FBFA4[D_8009BCC8].y;
+        D_801102C8 = D_800FBFA4[g_Stage].x;
+        D_801102D0 = D_800FBFA4[g_Stage].y;
         ctx->pad0[1]++;
         break;
     case 1:
-        if (D_1F8001FC & 0x60) {
-            D_1F8000C0 = D_80109398;
+        if (sp_PadPressed & 0x60) {
+            sp_ViewCam = D_80109398;
             return 1;
         }
         ctx->cursorRow = 11;
         /* Read the stage through the struct so the load stays after the ctx store. */
-        if (D_8009BCA0.stage == 14) {
+        if (g_GameState.stage == 14) {
             break;
         }
         link = &D_800FCB80[D_801102F4.mode];
@@ -4062,7 +4062,7 @@ s32 func_800EDAC4(D3Ctx *ctx) {
             marker->animSelect = link->from;
             marker->unkBA = 1;
             ((s16 *)ctx)[2] = 4;
-            func_8001FFE8(8);
+            Sound_PlayGetChannel(8);
             ctx->pad0[1]++;
         } else if (dir == (link->dir + 4) % 8) {
             marker->unk30 = ((D_800FC4E4[link->to].x << 16) - marker->x.w) / 4;
@@ -4071,7 +4071,7 @@ s32 func_800EDAC4(D3Ctx *ctx) {
             marker->animSelect = link->to;
             marker->unkBA = 1;
             ((s16 *)ctx)[2] = 4;
-            func_8001FFE8(8);
+            Sound_PlayGetChannel(8);
             ctx->pad0[1]++;
         }
         break;
@@ -4085,12 +4085,12 @@ s32 func_800EDAC4(D3Ctx *ctx) {
         }
         break;
     case 3:
-        if (D_1F8001FC & 0x40) {
-            D_1F8000C0 = D_80109398;
-            func_80020058(27, 28);
+        if (sp_PadPressed & 0x40) {
+            sp_ViewCam = D_80109398;
+            Sound_Play(27, 28);
             return 1;
         }
-        if (D_8009BCC8 == 14) {
+        if (g_Stage == 14) {
             break;
         }
         route = D_800FCF1C[marker->animSelect];
@@ -4106,7 +4106,7 @@ s32 func_800EDAC4(D3Ctx *ctx) {
                 marker->unkB8 = link->unk3;
                 marker->unkBA = 1;
                 ((s16 *)ctx)[2] = 4;
-                func_8001FFE8(8);
+                Sound_PlayGetChannel(8);
                 ctx->pad0[1]++;
                 break;
             }
@@ -4130,8 +4130,8 @@ s32 func_800EDAC4(D3Ctx *ctx) {
         D_801102D4 = 0x30E;
         D_801102D8 = 100;
         /* Read the stage through the struct so the load stays after the ctx store. */
-        D_801102C8 = D_800FBFA4[D_8009BCA0.stage].x;
-        D_801102D0 = D_800FBFA4[D_8009BCA0.stage].y;
+        D_801102C8 = D_800FBFA4[g_GameState.stage].x;
+        D_801102D0 = D_800FBFA4[g_GameState.stage].y;
         ctx->unk1E = 0;
         ctx->pad0[1]++;
         break;
@@ -4139,12 +4139,12 @@ s32 func_800EDAC4(D3Ctx *ctx) {
         if (func_800EB7BC(ctx, 1)) {
             return 0;
         }
-        if (D_1F8001FC & 0x2000) {
-            D_1F8000C0 = D_80109398;
-            func_80020058(27, 28);
+        if (sp_PadPressed & 0x2000) {
+            sp_ViewCam = D_80109398;
+            Sound_Play(27, 28);
             return 1;
         }
-        if (D_1F8001FC & 0x4008) {
+        if (sp_PadPressed & 0x4008) {
             switch (ctx->cursorRow) {
             case 0:
             case 1:
@@ -4156,22 +4156,22 @@ s32 func_800EDAC4(D3Ctx *ctx) {
                 ctx->cursorRow = 0;
                 ctx->unk1E = -1;
                 ctx->pad0[1] = 0;
-                D_1F8000C0 = D_80109398;
-                func_800204E0(10, 10);
+                sp_ViewCam = D_80109398;
+                Sound_KeyOnNote(10, 10);
                 return 2;
             case 5:
                 ctx->cursorCol = 2;
                 ctx->cursorRow = 0;
                 ctx->unk1E = -1;
                 ctx->pad0[1] = 0;
-                D_1F8000C0 = D_80109398;
-                func_800204E0(10, 10);
+                sp_ViewCam = D_80109398;
+                Sound_KeyOnNote(10, 10);
                 return 2;
             case 6:
                 ctx->cursorCol = 0;
                 ctx->pad0[1] = 0;
-                D_1F8000C0 = D_80109398;
-                func_800204E0(10, 10);
+                sp_ViewCam = D_80109398;
+                Sound_KeyOnNote(10, 10);
                 return 2;
             case 7:
                 ctx->cursorCol = 3;
@@ -4188,19 +4188,19 @@ s32 func_800EDAC4(D3Ctx *ctx) {
             case 9:
             case 10:
             case 11:
-                D_1F8000C0 = D_80109398;
-                func_80020058(10, 10);
+                sp_ViewCam = D_80109398;
+                Sound_Play(10, 10);
                 return 1;
             }
-            func_800204E0(10, 10);
+            Sound_KeyOnNote(10, 10);
         }
         break;
     case 2:
         ctx->unk1E = 0;
-        if (D_1F8001FC & 0x2000) {
+        if (sp_PadPressed & 0x2000) {
             goto cancel;
         }
-        if (D_8009BCC8 == 14) {
+        if (g_Stage == 14) {
             break;
         }
         link = &D_800FCB80[D_801102F4.mode];
@@ -4212,7 +4212,7 @@ s32 func_800EDAC4(D3Ctx *ctx) {
             marker->animSelect = link->from;
             marker->unkBA = 1;
             ((s16 *)ctx)[2] = 4;
-            func_8001FFE8(8);
+            Sound_PlayGetChannel(8);
             ctx->pad0[1]++;
         } else if (dir == (link->dir + 4) % 8) {
             marker->unk30 = (((D_800FC4E4[link->to].x + 8) << 16) - marker->x.w) / 4;
@@ -4221,7 +4221,7 @@ s32 func_800EDAC4(D3Ctx *ctx) {
             marker->animSelect = link->to;
             marker->unkBA = 1;
             ((s16 *)ctx)[2] = 4;
-            func_8001FFE8(8);
+            Sound_PlayGetChannel(8);
             ctx->pad0[1]++;
         }
         break;
@@ -4236,14 +4236,14 @@ s32 func_800EDAC4(D3Ctx *ctx) {
         break;
     case 4:
         ctx->unk1E = 1;
-        if (D_1F8001FC & 0x2000) {
+        if (sp_PadPressed & 0x2000) {
         cancel:
-            func_80020058(27, 28);
+            Sound_Play(27, 28);
             ctx->cursorRow = 7;
             ctx->pad0[1] = 1;
             return 0;
         }
-        if (D_8009BCC8 == 14) {
+        if (g_Stage == 14) {
             break;
         }
         route = D_800FCF1C[marker->animSelect];
@@ -4259,7 +4259,7 @@ s32 func_800EDAC4(D3Ctx *ctx) {
                 marker->unkB8 = link->unk3;
                 marker->unkBA = 1;
                 ((s16 *)ctx)[2] = 4;
-                func_8001FFE8(8);
+                Sound_PlayGetChannel(8);
                 ctx->pad0[1]++;
                 break;
             }
@@ -4305,36 +4305,36 @@ s32 func_800F0324(D3Ctx *ctx) {
         ctx->pad0[1]++;
         /* fall through */
     case 1:
-        length = &D_8009BCA0.unk96C;
+        length = &g_GameState.unk96C;
         if (func_800EBE68(ctx, *length)) {
             return 0;
         }
-        pages = (D_8009BCA0.unk96C + 15) / 16;
-        if (D_1F8001FC & 0x4) {
+        pages = (g_GameState.unk96C + 15) / 16;
+        if (sp_PadPressed & 0x4) {
             if (ctx->pad14 > 0) {
                 ctx->pad14--;
                 ctx->unk1E -= 16;
-                func_8001FFE8(8);
+                Sound_PlayGetChannel(8);
             }
-        } else if (D_1F8001FC & 0x8) {
+        } else if (sp_PadPressed & 0x8) {
             if (ctx->pad14 < pages - 1) {
                 ctx->pad14++;
                 selection = ctx->unk1E + 16;
                 /* The scalar store keeps the count reload after the move. */
                 *(s16 *)((u8 *)ctx + 0x1E) = selection;
-                pageCount = D_8009BCA0.unk96C;
+                pageCount = g_GameState.unk96C;
                 if (selection >= pageCount) {
                     ctx->unk1E = pageCount - 1;
                 }
-                func_8001FFE8(8);
+                Sound_PlayGetChannel(8);
             }
-        } else if (D_1F8001FC & 0x40) {
-            func_80020058(27, 28);
+        } else if (sp_PadPressed & 0x40) {
+            Sound_Play(27, 28);
             return 1;
-        } else if (D_1F8001FC & 0x820) {
+        } else if (sp_PadPressed & 0x820) {
             func_800ECF9C(1, D_80109298[ctx->unk1E], 2);
             D_801093D4 = 0;
-            func_80020058(10, 10);
+            Sound_Play(10, 10);
             ctx->pad0[1]++;
         }
         break;
@@ -4368,9 +4368,9 @@ void func_800EE650(DMenuText *o, s32 bank) {
         switch (o->obj.substate) {
         case 0:
 #ifdef VERSION_JP
-            if (D_8009C9D8[0] & 0x820) {
+            if (g_PadHeld[0] & 0x820) {
 #else
-            if (D_8009C9D8[0] & 0x4008) {
+            if (g_PadHeld[0] & 0x4008) {
 #endif
                 o->obj.timer = 1;
             }
@@ -4384,7 +4384,7 @@ void func_800EE650(DMenuText *o, s32 bank) {
                 case -1:
                     o->text.delay = 0;
                     o->obj.timer = 2;
-                    func_80030E30(o->text.list);
+                    ImageSlot_ReleaseList(o->text.list);
                     o->obj.state = 2;
                     break;
 #ifdef VERSION_JP
@@ -4392,7 +4392,7 @@ void func_800EE650(DMenuText *o, s32 bank) {
                 case -11:
                     o->text.delay = 1;
                     o->obj.timer = 2;
-                    func_80030E30(o->text.list);
+                    ImageSlot_ReleaseList(o->text.list);
                     o->obj.state = 3;
                     break;
                 case -3:
@@ -4403,7 +4403,7 @@ void func_800EE650(DMenuText *o, s32 bank) {
                 case -2:
                     o->text.delay = 1;
                     o->obj.timer = 2;
-                    func_80030E30(o->text.list);
+                    ImageSlot_ReleaseList(o->text.list);
                     o->obj.state = 3;
                     break;
 #else
@@ -4416,13 +4416,13 @@ void func_800EE650(DMenuText *o, s32 bank) {
                 case -2:
                     o->text.delay = 1;
                     o->obj.timer = 2;
-                    func_80030E30(o->text.list);
+                    ImageSlot_ReleaseList(o->text.list);
                     o->obj.state = 3;
                     break;
                 case -11:
                     o->text.delay = 1;
                     o->obj.timer = 2;
-                    func_80030E30(o->text.list);
+                    ImageSlot_ReleaseList(o->text.list);
                     o->obj.state = 3;
                     break;
 #endif
@@ -4430,8 +4430,8 @@ void func_800EE650(DMenuText *o, s32 bank) {
                     o->obj.substate = 1;
                     break;
                 case -5:
-                    func_80030E30(o->text.list);
-                    D_800A39B0[o->text.list].count = 0;
+                    ImageSlot_ReleaseList(o->text.list);
+                    g_TextListHeaders[o->text.list].count = 0;
                     o->text.cursorX = 8;
 #ifdef VERSION_JP
                     o->text.cursorY = 8;
@@ -4484,30 +4484,30 @@ void func_800EE650(DMenuText *o, s32 bank) {
                     o->obj.timer = 1;
                     break;
                 default:
-                    n = D_800A39B0[o->text.list].count;
-                    D_800A39B0[o->text.list].count = n + 1;
-                    slot = func_80030A54(o->text.list, cmd & 0xFFF, bank);
+                    n = g_TextListHeaders[o->text.list].count;
+                    g_TextListHeaders[o->text.list].count = n + 1;
+                    slot = ImageSlot_Acquire(o->text.list, cmd & 0xFFF, bank);
                     /* Keep each palette store with its coordinates so GCC shares only the palette write. */
                     if ((cmd & 0x7000) == 0x4000) {
-                        D_800A4140[o->text.list][n].id = slot | 0xC000;
-                        D_800A4140[o->text.list][n].x = o->text.width - 16;
-                        D_800A4140[o->text.list][n].y = o->text.height - 16;
-                        D_800A4140[o->text.list][n].clut = ((o->text.color + 496) << 6) | 0x15;
+                        g_TextDisplayLists[o->text.list][n].id = slot | 0xC000;
+                        g_TextDisplayLists[o->text.list][n].x = o->text.width - 16;
+                        g_TextDisplayLists[o->text.list][n].y = o->text.height - 16;
+                        g_TextDisplayLists[o->text.list][n].clut = ((o->text.color + 496) << 6) | 0x15;
                     } else {
-                        D_800A4140[o->text.list][n].id = slot | 0x8000;
-                        D_800A4140[o->text.list][n].x = o->text.cursorX;
-                        D_800A4140[o->text.list][n].y = o->text.cursorY;
-                        D_800A4140[o->text.list][n].clut = ((o->text.color + 496) << 6) | 0x15;
+                        g_TextDisplayLists[o->text.list][n].id = slot | 0x8000;
+                        g_TextDisplayLists[o->text.list][n].x = o->text.cursorX;
+                        g_TextDisplayLists[o->text.list][n].y = o->text.cursorY;
+                        g_TextDisplayLists[o->text.list][n].clut = ((o->text.color + 496) << 6) | 0x15;
                     }
                     switch (cmd & 0x7000) {
                     case 0x5000:
-                        o->text.cursorX += D_800A5140[slot].advance;
+                        o->text.cursorX += g_ImageSlots[slot].advance;
                         o->obj.timer = 1;
                         break;
                     case 0x6000:
                         break;
                     default:
-                        o->text.cursorX += D_800A5140[slot].advance;
+                        o->text.cursorX += g_ImageSlots[slot].advance;
                         break;
                     }
                     break;
@@ -4515,19 +4515,19 @@ void func_800EE650(DMenuText *o, s32 bank) {
             }
         case 1:
 #ifdef VERSION_JP
-            if (D_1F8001FC & 0x860) {
+            if (sp_PadPressed & 0x860) {
 #else
-            if (D_1F8001FC & 0x6008) {
+            if (sp_PadPressed & 0x6008) {
 #endif
                 o->obj.substate = 0;
             }
             break;
         }
 draw:
-        D_800A39B0[o->text.list].x = o->text.x;
-        D_800A39B0[o->text.list].y = o->text.y;
-        if (D_800A39B0[o->text.list].count != -1) {
-            func_8004BDE4(&D_801093D0);
+        g_TextListHeaders[o->text.list].x = o->text.x;
+        g_TextListHeaders[o->text.list].y = o->text.y;
+        if (g_TextListHeaders[o->text.list].count != -1) {
+            Text_DrawList(&D_801093D0);
         }
         break;
     case 2:
@@ -4593,14 +4593,14 @@ s32 func_800EEBBC(void) {
 #ifdef VERSION_JP
         direction = *(volatile u16 *)D_8009EB58 & 0xF000;
 #else
-        direction = D_8009C9D8[0] & 0xF0;
+        direction = g_PadHeld[0] & 0xF0;
 #endif
         if (direction != D_801102FC) {
             D_801102FC = direction;
             D_80110300 = 32;
         } else if (--D_80110300 == 0) {
             D_80110300 = 4;
-            D_1F8001FC |= direction;
+            sp_PadPressed |= direction;
         }
         switch (((D3Ctx *)state)->cursorCol) {
         case 0:
@@ -4737,7 +4737,7 @@ void func_800EEE84(void) {
         }
         D_8011030C.x = 80;
         {
-            s32 idx = D_8009BCA0.unk979;
+            s32 idx = g_GameState.unk979;
             D_8011030C.y = 184;
             icon = &D_801083D8[idx];
             D_80110310 = *(u16 *)&ctx->unk10 + *(u16 *)&icon->page;
@@ -4777,10 +4777,10 @@ void func_800EEE84(void) {
         D_8011030E = 28;
         D_80110310 = ctx->unk10 + 1;
         D_80110312 = 0x7C15;
-        if (D_8009BCC8 == 9) {
-            D_8011031C = D_80107EB8[D_8009BCCA];
+        if (g_Stage == 9) {
+            D_8011031C = D_80107EB8[g_Area];
         } else {
-            D_8011031C = D_80107F08[D_8009BCC8];
+            D_8011031C = D_80107F08[g_Stage];
         }
         D_801102F4.font = D_800FEE44;
         func_800EAF70(5);
@@ -4788,7 +4788,7 @@ void func_800EEE84(void) {
         D_801102F4.y = 44;
         D_801102F4.unk6 = 0x7C15;
         D_801102F4.unk4 = ctx->unk10 + 1;
-        D_8011031C = D_801081A8[D_8009BCC8][D_8009BCCA];
+        D_8011031C = D_801081A8[g_Stage][g_Area];
         D_801102F4.font = D_800FEE44;
         func_800EAF70(5);
         for (p = D_80108394; p->x != -1; p++) {
@@ -5032,20 +5032,20 @@ void func_800EEE84(void) {
             func_800EFFF8(ctx, D_8010955A, D_8010955C);
         }
         if (ctx->pad0[1]) {
-            func_80024AEC(&D_1F8000C0);
-            RotMatrixZ(D_801102D0, &D_1F8000C0);
+            func_80024AEC(&sp_ViewCam);
+            RotMatrixZ(D_801102D0, &sp_ViewCam);
             i = 0;
-            RotMatrixX(D_801102C8, &D_1F8000C0);
-            D_1F8000C0.mat.t[0] = 0;
-            D_1F8000C0.mat.t[1] = D_801102D4;
-            D_1F8000C0.mat.t[2] = D_801102D8 + 1000;
+            RotMatrixX(D_801102C8, &sp_ViewCam);
+            sp_ViewCam.mat.t[0] = 0;
+            sp_ViewCam.mat.t[1] = D_801102D4;
+            sp_ViewCam.mat.t[2] = D_801102D8 + 1000;
             D_1F800060.x = 0;
             D_1F800060.y = 0;
             D_1F800060.z = 0;
-            ApplyMatrixSV(&D_1F8000C0, &D_1F800060, &D_1F800068);
-            D_1F8000C0.mat.t[0] += D_1F800068.x;
-            D_1F8000C0.mat.t[1] += D_1F800068.y;
-            D_1F8000C0.mat.t[2] += D_1F800068.z;
+            ApplyMatrixSV(&sp_ViewCam, &D_1F800060, &D_1F800068);
+            sp_ViewCam.mat.t[0] += D_1F800068.x;
+            sp_ViewCam.mat.t[1] += D_1F800068.y;
+            sp_ViewCam.mat.t[2] += D_1F800068.z;
             D_80109578.x.h.i = 0;
             D_80109578.y.h.i = -1000;
             D_80109578.z.h.i = 0;
@@ -5202,10 +5202,10 @@ void func_800EEE84(void) {
         D_8011030E = 200;
         D_801102F4.unk4 = ctx->unk10 + 1;
         D_801102F4.unk6 = palette;
-        if (D_8009BCC8 == 9) {
-            D_8011031C = D_80107F08[D_8009BCCA];
+        if (g_Stage == 9) {
+            D_8011031C = D_80107F08[g_Area];
         } else {
-            D_8011031C = ((void **)D_80107EB8)[D_8009BCC8];
+            D_8011031C = ((void **)D_80107EB8)[g_Stage];
         }
         D_801102F4.font = D_800FEE44;
         func_800EAF70(5, 0);
@@ -5213,7 +5213,7 @@ void func_800EEE84(void) {
         D_801102F4.y = 216;
         D_801102F4.unk4 = ctx->unk10 + 1;
         D_801102F4.unk6 = 0x7C15;
-        D_8011031C = D_801081A8[D_8009BCC8][D_8009BCCA];
+        D_8011031C = D_801081A8[g_Stage][g_Area];
         D_801102F4.font = D_800FEE44;
         func_800EAF70(5, 0);
 #else
@@ -5226,7 +5226,7 @@ void func_800EEE84(void) {
         D_8011030E = 184;
         D_801102F4.unk4 = ctx->unk10;
         D_801102F4.unk6 = palette;
-        D_8011031C = D_80107EB8[D_8009BCC8][D_8009BCCA];
+        D_8011031C = D_80107EB8[g_Stage][g_Area];
         D_801102F4.font = D_800FEE44;
 #ifdef VERSION_JP
         func_800EAF70(5);
@@ -5237,7 +5237,7 @@ void func_800EEE84(void) {
         D_801102F4.y = 200;
         D_801102F4.unk4 = ctx->unk10;
         D_801102F4.unk6 = palette;
-        D_8011031C = D_801081A8[D_8009BCC8][D_8009BCCA];
+        D_8011031C = D_801081A8[g_Stage][g_Area];
         D_801102F4.font = D_800FEE44;
 #ifdef VERSION_JP
         func_800EAF70(5);
@@ -5378,22 +5378,22 @@ void func_800EEE84(void) {
             func_800EFFF8(ctx, D_8010955A, D_8010955C);
         }
         if (ctx->pad0[1]) {
-            func_80024AEC(&D_1F8000C0);
-            RotMatrixZ(D_801102D0, &D_1F8000C0);
+            func_80024AEC(&sp_ViewCam);
+            RotMatrixZ(D_801102D0, &sp_ViewCam);
             /* Start the count and byte offset separately to keep their
              * initializations alongside the two setup calls. */
             i = 0;
-            RotMatrixX(D_801102C8, &D_1F8000C0);
-            D_1F8000C0.mat.t[0] = 0;
-            D_1F8000C0.mat.t[1] = D_801102D4;
-            D_1F8000C0.mat.t[2] = D_801102D8 + 1000;
+            RotMatrixX(D_801102C8, &sp_ViewCam);
+            sp_ViewCam.mat.t[0] = 0;
+            sp_ViewCam.mat.t[1] = D_801102D4;
+            sp_ViewCam.mat.t[2] = D_801102D8 + 1000;
             D_1F800060.x = 0;
             D_1F800060.y = 0;
             D_1F800060.z = 0;
-            ApplyMatrixSV(&D_1F8000C0, &D_1F800060, &D_1F800068);
-            D_1F8000C0.mat.t[0] += D_1F800068.x;
-            D_1F8000C0.mat.t[1] += D_1F800068.y;
-            D_1F8000C0.mat.t[2] += D_1F800068.z;
+            ApplyMatrixSV(&sp_ViewCam, &D_1F800060, &D_1F800068);
+            sp_ViewCam.mat.t[0] += D_1F800068.x;
+            sp_ViewCam.mat.t[1] += D_1F800068.y;
+            sp_ViewCam.mat.t[2] += D_1F800068.z;
             D_80109578.x.h.i = 0;
             D_80109578.y.h.i = -1000;
             D_80109578.z.h.i = 0;
@@ -5435,7 +5435,7 @@ typedef struct {
 
 /* Draw an 8-by-8 textured square centered on the given menu position. */
 void func_800EFA10(s32 pos, s32 depth) {
-    DspQuad *p = (DspQuad *)D_1F800164;
+    DspQuad *p = (DspQuad *)sp_NextPrim;
     u32 *ot;
 
     ((u8 *)p)[3] = 9;
@@ -5461,9 +5461,9 @@ void func_800EFA10(s32 pos, s32 depth) {
     p->v3 = p->v2;
     p->tpage = 0x85;
     p->clut = 0x7FC8;
-    ot = (u32 *)((depth * 4) + (u32)D_1F8001E0);
+    ot = (u32 *)((depth * 4) + (u32)sp_CurFrameBuffer);
     *(u32 *)p = (*(u32 *)p & 0xFF000000) | (ot[-5] & 0xFFFFFF);
-    D_1F800164 += sizeof(*p);
+    sp_NextPrim += sizeof(*p);
     ot[-5] = (ot[-5] & 0xFF000000) | ((u32)p & 0xFFFFFF);
 }
 
@@ -5546,7 +5546,7 @@ void func_800EFB3C(void) {
                     gte_rtps();
                     gte_stsxy(&sxy0);
 
-                    prim = (DspPolyF4 *)D_1F800164;
+                    prim = (DspPolyF4 *)sp_NextPrim;
                     prim->tag.len = 5;
                     prim->code = 0x28;
                     prim->r = 255;
@@ -5561,10 +5561,10 @@ void func_800EFB3C(void) {
                     prim->x3 = off[3] + sxy0;
                     prim->y3 = off[7] + (sxy0 >> 16);
 
-                    ot = (OptTag *)((otz * 4) + (u32)D_1F8001E0);
+                    ot = (OptTag *)((otz * 4) + (u32)sp_CurFrameBuffer);
                     prim->tag.addr = ot->addr;
                     ot->addr = (u32)prim;
-                    D_1F800164 += sizeof(*prim);
+                    sp_NextPrim += sizeof(*prim);
                     break;
                 }
                 }
@@ -5582,7 +5582,7 @@ extern void *D_80107D8C, *D_80107DA0;
 
 /* Select the message for the stage and mode, then open the text window. */
 void func_800EFEEC(D3Ctx *ctx, s32 index, s32 unused) {
-    s32 stage = D_8009BCC8;
+    s32 stage = g_Stage;
     void *message;
     s16 y;
 
@@ -5590,7 +5590,7 @@ void func_800EFEEC(D3Ctx *ctx, s32 index, s32 unused) {
     D_801102F4.x = 0x38;
     D_801102F4.y = 0x18;
     if (stage == 0xE) {
-        s32 area = D_8009BCCA + 14;
+        s32 area = g_Area + 14;
         D_801102F4.msg = D_80107F08[area];
     } else {
         D_801102F4.msg = D_801078A8[index];
@@ -5600,7 +5600,7 @@ void func_800EFEEC(D3Ctx *ctx, s32 index, s32 unused) {
 #ifdef VERSION_EU
     D_801102F4.y = 0xD8;
     if (stage == 0xE) {
-        s32 area = D_8009BCCA + 14;
+        s32 area = g_Area + 14;
         D_801102F4.msg = ((void **)D_80107EB8)[area];
     } else {
         D_801102F4.msg = D_80107F28[index];
@@ -5608,7 +5608,7 @@ void func_800EFEEC(D3Ctx *ctx, s32 index, s32 unused) {
 #else
     D_801102F4.y = 0xB8;
     if (stage == 0xE) {
-        D_801102F4.msg = D_80107F08[D_8009BCCA];
+        D_801102F4.msg = D_80107F08[g_Area];
     } else {
         D_801102F4.msg = D_80107F28[index];
     }
@@ -5658,10 +5658,10 @@ void func_800EFFF8(D3Ctx *ctx, s32 category, s32 index) {
     } else {
         D_801102F4.x = 0x86;
     }
-    stage = D_8009BCC8;
+    stage = g_Stage;
     D_801102F4.y = 0x18;
     if (stage == 0xE) {
-        D_801102F4.msg = ((void ***)D_80108124)[0][D_8009BCCA];
+        D_801102F4.msg = ((void ***)D_80108124)[0][g_Area];
     } else {
         D_801102F4.msg = D_801082D8[category][index];
     }
@@ -5677,7 +5677,7 @@ void func_800EFFF8(D3Ctx *ctx, s32 category, s32 index) {
     D_801102F4.unk4 = y + 1;
     func_800EAF70(5);
 #else
-    s32 stage = D_8009BCC8;
+    s32 stage = g_Stage;
     s16 y;
     u32 mode;
 
@@ -5688,7 +5688,7 @@ void func_800EFFF8(D3Ctx *ctx, s32 category, s32 index) {
     D_801102F4.y = 0xC8;
 #endif
     if (stage == 0xE) {
-        D_801102F4.msg = D_80108124[D_8009BCCA];
+        D_801102F4.msg = D_80108124[g_Area];
     } else {
         D_801102F4.msg = D_801082D8[category][index];
     }

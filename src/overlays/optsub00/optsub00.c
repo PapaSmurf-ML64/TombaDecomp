@@ -66,17 +66,17 @@ void func_800E73C0(OptPosition *p, s32 x, s32 y, s32 flag) {
         sprite->w = p->w;
         sprite->h = p->h;
         sprite->clut = GetClut(p->clutX, p->clutY);
-        prim = (OptSprite *)D_1F800164;
+        prim = (OptSprite *)sp_NextPrim;
         *prim = *sprite;
-        D_1F800164 += sizeof(*prim);
-        prim->tag.addr = ((OptTag *)D_1F8001E0)[1].addr;
-        ((OptTag *)D_1F8001E0)[1].addr = (u32)prim;
+        sp_NextPrim += sizeof(*prim);
+        prim->tag.addr = ((OptTag *)sp_CurFrameBuffer)[1].addr;
+        ((OptTag *)sp_CurFrameBuffer)[1].addr = (u32)prim;
 
-        mode = (OptTag *)D_1F800164;
+        mode = (OptTag *)sp_NextPrim;
         SetDrawMode(mode, flag, 0, p->page, NULL);
-        mode->addr = ((OptTag *)D_1F8001E0)[1].addr;
-        ((OptTag *)D_1F8001E0)[1].addr = (u32)mode;
-        D_1F800164 += 12;
+        mode->addr = ((OptTag *)sp_CurFrameBuffer)[1].addr;
+        ((OptTag *)sp_CurFrameBuffer)[1].addr = (u32)mode;
+        sp_NextPrim += 12;
         p++;
     }
 }
@@ -91,39 +91,39 @@ void func_800E7EB0(s32 index);
 /* Update the main options selection, skipping the optional row when unavailable. */
 s32 func_800E75CC(void) {
 #ifdef VERSION_JP
-    u16 step = D_1F8001D4->step;
+    u16 step = sp_CurThread->step;
 
     switch (step) {
     case 0:
-        D_1F8001D4->step = step + 1;
+        sp_CurThread->step = step + 1;
         break;
     case 1:
-        if (D_1F8001FC & 0x4000) {
-            func_8001FFE8(8);
-            D_1F8001D4->step++;
-        } else if (D_1F8001FC & 0x40) {
-            func_800204E0(10, 10);
+        if (sp_PadPressed & 0x4000) {
+            Sound_PlayGetChannel(8);
+            sp_CurThread->step++;
+        } else if (sp_PadPressed & 0x40) {
+            Sound_KeyOnNote(10, 10);
             return 1;
-        } else if (D_1F8001FC & 0x20) {
-            func_80020434(8);
+        } else if (sp_PadPressed & 0x20) {
+            Sound_KeyOn(8);
             if (++D_8009C9E4 >= 3) {
                 D_8009C9E4 = 0;
             }
         }
-        func_8001F6D4();
+        Sound_Update();
         break;
     case 2:
-        if (D_1F8001FC & 0x1000) {
-            func_8001FFE8(8);
-            D_1F8001D4->step--;
-        } else if (D_1F8001FC & 0x4000) {
-            func_8001FFE8(8);
-            D_1F8001D4->step++;
-        } else if (D_1F8001FC & 0x40) {
-            func_800204E0(10, 10);
+        if (sp_PadPressed & 0x1000) {
+            Sound_PlayGetChannel(8);
+            sp_CurThread->step--;
+        } else if (sp_PadPressed & 0x4000) {
+            Sound_PlayGetChannel(8);
+            sp_CurThread->step++;
+        } else if (sp_PadPressed & 0x40) {
+            Sound_KeyOnNote(10, 10);
             return 1;
-        } else if (D_1F8001FC & 0x20) {
-            func_8001FFE8(8);
+        } else if (sp_PadPressed & 0x20) {
+            Sound_PlayGetChannel(8);
             if (++D_8009E450 >= 2) {
                 D_8009E450 = 0;
             }
@@ -133,68 +133,68 @@ s32 func_800E75CC(void) {
                 SsSetMono();
             }
         }
-        func_8001F6D4();
+        Sound_Update();
         break;
     case 3:
-        if (D_1F8001FC & 0x1000) {
-            func_8001FFE8(8);
-            D_1F8001D4->step--;
-        } else if (D_1F8001FC & 0x40) {
-            func_800204E0(10, 10);
+        if (sp_PadPressed & 0x1000) {
+            Sound_PlayGetChannel(8);
+            sp_CurThread->step--;
+        } else if (sp_PadPressed & 0x40) {
+            Sound_KeyOnNote(10, 10);
             return 1;
-        } else if (D_1F8001FC & 0x20) {
-            func_8001FFE8(8);
-            D_1F8001D4->step = 0;
-            D_1F8001D4->exitRequest++;
+        } else if (sp_PadPressed & 0x20) {
+            Sound_PlayGetChannel(8);
+            sp_CurThread->step = 0;
+            sp_CurThread->exitRequest++;
         }
-        func_8001F6D4();
+        Sound_Update();
         break;
     }
-    func_800E7EB0(D_1F8001D4->step);
+    func_800E7EB0(sp_CurThread->step);
     return 0;
 #else
     u8 *pad = (u8 *)&D_8009C978;
     s32 status;
 
-    switch (D_1F8001D4->step) {
+    switch (sp_CurThread->step) {
     case 0:
         status = func_80068AA8(0);
         if (status == 6 || status == 2) {
             pad[10] = func_80068C60(0, -1, 0);
             D_800EA380 = pad[10] != 0;
-            D_1F8001D4->step++;
+            sp_CurThread->step++;
         }
         break;
     case 1:
-        if (D_1F8001FC & 0x40) {
-            func_8001FFE8(8);
-            D_1F8001D4->step++;
-        } else if (D_1F8001FC & 0x2000) {
-            func_800204E0(10, 10);
+        if (sp_PadPressed & 0x40) {
+            Sound_PlayGetChannel(8);
+            sp_CurThread->step++;
+        } else if (sp_PadPressed & 0x2000) {
+            Sound_KeyOnNote(10, 10);
             return 1;
-        } else if (D_1F8001FC & 0x4000) {
-            func_80020434(8);
+        } else if (sp_PadPressed & 0x4000) {
+            Sound_KeyOn(8);
             if (++D_8009C9E4 >= 3) {
                 D_8009C9E4 = 0;
             }
         }
         break;
     case 2:
-        if (D_1F8001FC & 0x10) {
-            func_8001FFE8(8);
-            D_1F8001D4->step--;
-        } else if (D_1F8001FC & 0x40) {
-            func_8001FFE8(8);
+        if (sp_PadPressed & 0x10) {
+            Sound_PlayGetChannel(8);
+            sp_CurThread->step--;
+        } else if (sp_PadPressed & 0x40) {
+            Sound_PlayGetChannel(8);
             if (D_800EA380) {
-                D_1F8001D4->step++;
+                sp_CurThread->step++;
             } else {
-                D_1F8001D4->step = 4;
+                sp_CurThread->step = 4;
             }
-        } else if (D_1F8001FC & 0x2000) {
-            func_800204E0(10, 10);
+        } else if (sp_PadPressed & 0x2000) {
+            Sound_KeyOnNote(10, 10);
             return 1;
-        } else if (D_1F8001FC & 0x4000) {
-            func_8001FFE8(8);
+        } else if (sp_PadPressed & 0x4000) {
+            Sound_PlayGetChannel(8);
             if (++D_8009E450 >= 2) {
                 D_8009E450 = 0;
             }
@@ -206,59 +206,59 @@ s32 func_800E75CC(void) {
         }
         break;
     case 3:
-        if (D_1F8001FC & 0x10) {
-            func_8001FFE8(8);
-            D_1F8001D4->step--;
-        } else if (D_1F8001FC & 0x40) {
-            func_8001FFE8(8);
-            D_1F8001D4->step++;
-        } else if (D_1F8001FC & 0x2000) {
-            func_800204E0(10, 10);
+        if (sp_PadPressed & 0x10) {
+            Sound_PlayGetChannel(8);
+            sp_CurThread->step--;
+        } else if (sp_PadPressed & 0x40) {
+            Sound_PlayGetChannel(8);
+            sp_CurThread->step++;
+        } else if (sp_PadPressed & 0x2000) {
+            Sound_KeyOnNote(10, 10);
             return 1;
-        } else if (D_1F8001FC & 0x4000) {
+        } else if (sp_PadPressed & 0x4000) {
             s16 *setting;
-            func_8001FFE8(8);
+            Sound_PlayGetChannel(8);
             setting = &D_8009C97A;
             *setting ^= 1;
         }
         break;
     case 4:
-        if (D_1F8001FC & 0x10) {
-            func_8001FFE8(8);
+        if (sp_PadPressed & 0x10) {
+            Sound_PlayGetChannel(8);
             if (D_800EA380) {
-                D_1F8001D4->step--;
+                sp_CurThread->step--;
             } else {
-                D_1F8001D4->step = 2;
+                sp_CurThread->step = 2;
             }
-        } else if (D_1F8001FC & 0x40) {
-            func_8001FFE8(8);
-            D_1F8001D4->step++;
-        } else if (D_1F8001FC & 0x2000) {
-            func_800204E0(10, 10);
+        } else if (sp_PadPressed & 0x40) {
+            Sound_PlayGetChannel(8);
+            sp_CurThread->step++;
+        } else if (sp_PadPressed & 0x2000) {
+            Sound_KeyOnNote(10, 10);
             return 1;
-        } else if (D_1F8001FC & 0x4000) {
-            func_8001FFE8(8);
-            D_1F8001D4->step = 0;
-            D_1F8001D4->exitRequest = 3;
+        } else if (sp_PadPressed & 0x4000) {
+            Sound_PlayGetChannel(8);
+            sp_CurThread->step = 0;
+            sp_CurThread->exitRequest = 3;
         }
         break;
     case 5:
-        if (D_1F8001FC & 0x10) {
-            func_8001FFE8(8);
-            D_1F8001D4->step--;
-        } else if (D_1F8001FC & 0x2000) {
-            func_800204E0(10, 10);
+        if (sp_PadPressed & 0x10) {
+            Sound_PlayGetChannel(8);
+            sp_CurThread->step--;
+        } else if (sp_PadPressed & 0x2000) {
+            Sound_KeyOnNote(10, 10);
             return 1;
-        } else if (D_1F8001FC & 0x4000) {
-            func_8001FFE8(8);
-            D_1F8001D4->step = 0;
-            D_1F8001D4->exitRequest = 2;
+        } else if (sp_PadPressed & 0x4000) {
+            Sound_PlayGetChannel(8);
+            sp_CurThread->step = 0;
+            sp_CurThread->exitRequest = 2;
         }
         break;
     }
-    func_8001F6D4();
-    if (D_1F8001D4->step) {
-        func_800E7EB0(D_1F8001D4->step);
+    Sound_Update();
+    if (sp_CurThread->step) {
+        func_800E7EB0(sp_CurThread->step);
     }
     return 0;
 #endif
@@ -267,39 +267,39 @@ s32 func_800E75CC(void) {
 /* Option page 1 task: 0x2000 exits, 0x4000 cycles D_8009E744 through
    0..5; redraws the page every frame. */
 s32 func_800E7960(void) {
-    u16 step = D_1F8001D4->step;
+    u16 step = sp_CurThread->step;
 
     switch (step) {
     case 0:
-        D_1F8001D4->step = step + 1;
+        sp_CurThread->step = step + 1;
         break;
     case 1:
 #ifdef VERSION_JP
-        if (D_1F8001FC & 0x40) {
-            func_800204E0(10, 10);
-            D_1F8001D4->step = 0;
-            D_1F8001D4->exitRequest--;
-        } else if (D_1F8001FC & 0x20) {
-            func_8001FFE8(8);
+        if (sp_PadPressed & 0x40) {
+            Sound_KeyOnNote(10, 10);
+            sp_CurThread->step = 0;
+            sp_CurThread->exitRequest--;
+        } else if (sp_PadPressed & 0x20) {
+            Sound_PlayGetChannel(8);
             if (++D_8009E744 >= 6) {
                 D_8009E744 = 0;
             }
             func_80023A3C();
         }
 #else
-        if (D_1F8001FC & 0x2000) {
-            func_800204E0(10, 10);
-            D_1F8001D4->step = 0;
-            D_1F8001D4->exitRequest = 1;
-        } else if (D_1F8001FC & 0x4000) {
-            func_8001FFE8(8);
+        if (sp_PadPressed & 0x2000) {
+            Sound_KeyOnNote(10, 10);
+            sp_CurThread->step = 0;
+            sp_CurThread->exitRequest = 1;
+        } else if (sp_PadPressed & 0x4000) {
+            Sound_PlayGetChannel(8);
             if (++D_8009E744 >= 6) {
                 D_8009E744 = 0;
             }
             func_80023A3C();
         }
 #endif
-        func_8001F6D4();
+        Sound_Update();
         break;
     }
     func_800E7EFC();
@@ -316,23 +316,23 @@ s32 func_800E7A48(void) {
     s32 direction; /* The original sets the highlight only during step 1. */
     s32 held;
 
-    switch (D_1F8001D4->step) {
+    switch (sp_CurThread->step) {
     case 0:
         D_800EA384 = 0;
         D_800EA388 = 0;
         D_800EA38C = D_8009C864;
         D_800EA390 = D_8009C866;
-        D_1F8001D4->step++;
+        sp_CurThread->step++;
         break;
     case 1:
         direction = 0;
-        if (D_8009C9D8[0] & 0x10) {
+        if (g_PadHeld[0] & 0x10) {
             direction = 1;
-        } else if (D_8009C9D8[0] & 0x40) {
+        } else if (g_PadHeld[0] & 0x40) {
             direction = 2;
-        } else if (D_8009C9D8[0] & 0x80) {
+        } else if (g_PadHeld[0] & 0x80) {
             direction = 3;
-        } else if (D_8009C9D8[0] & 0x20) {
+        } else if (g_PadHeld[0] & 0x20) {
             direction = 4;
         }
 
@@ -342,51 +342,51 @@ s32 func_800E7A48(void) {
             D_800EA388 = 16;
         } else if (--D_800EA388 == 0) {
             D_800EA388 = 6;
-            D_1F8001FC |= held;
+            sp_PadPressed |= held;
         }
 
-        if (D_1F8001FC & 0x10) {
+        if (sp_PadPressed & 0x10) {
 #ifdef VERSION_EU
             if (D_8009C866 > 4) {
 #else
             if (D_8009C866 > 0) {
 #endif
                 D_8009C866--;
-                func_8001FFE8(8);
+                Sound_PlayGetChannel(8);
             }
-        } else if (D_1F8001FC & 0x40) {
+        } else if (sp_PadPressed & 0x40) {
 #ifdef VERSION_EU
             if (D_8009C866 < 20) {
 #else
             if (D_8009C866 < 16) {
 #endif
                 D_8009C866++;
-                func_8001FFE8(8);
+                Sound_PlayGetChannel(8);
             }
-        } else if (D_1F8001FC & 0x80) {
+        } else if (sp_PadPressed & 0x80) {
             if (D_8009C864 > -8) {
                 D_8009C864--;
-                func_8001FFE8(8);
+                Sound_PlayGetChannel(8);
             }
-        } else if (D_1F8001FC & 0x20) {
+        } else if (sp_PadPressed & 0x20) {
 #ifdef VERSION_EU
             if (D_8009C864 < 24) {
 #else
             if (D_8009C864 < 8) {
 #endif
                 D_8009C864++;
-                func_8001FFE8(8);
+                Sound_PlayGetChannel(8);
             }
-        } else if (D_1F8001FC & 0x4000) {
-            func_800204E0(10, 10);
-            D_1F8001D4->step = 0;
-            D_1F8001D4->exitRequest = 1;
-        } else if (D_1F8001FC & 0x2000) {
+        } else if (sp_PadPressed & 0x4000) {
+            Sound_KeyOnNote(10, 10);
+            sp_CurThread->step = 0;
+            sp_CurThread->exitRequest = 1;
+        } else if (sp_PadPressed & 0x2000) {
             D_8009C864 = D_800EA38C;
             D_8009C866 = D_800EA390;
-            func_800204E0(27, 28);
-            D_1F8001D4->step = 0;
-            D_1F8001D4->exitRequest = 1;
+            Sound_KeyOnNote(27, 28);
+            sp_CurThread->step = 0;
+            sp_CurThread->exitRequest = 1;
         }
 
         D_8009D6BC = 256;
@@ -403,7 +403,7 @@ s32 func_800E7A48(void) {
         D_8009D6BA = D_8009C866;
         D_8009E3C8 = D_8009C864;
         D_8009E3CA = D_8009C866;
-        func_8001F6D4();
+        Sound_Update();
         break;
     }
     func_800E7F40(direction);
@@ -506,17 +506,17 @@ void func_800E7F74(s16 *entry, s16 tpage, u8 layer) {
     sprite->h = entry[5];
     sprite->clut = GetClut(entry[6], entry[7]);
 
-    prim = (OptSprite *)D_1F800164;
+    prim = (OptSprite *)sp_NextPrim;
     *prim = *sprite;
-    D_1F800164 += sizeof(*prim);
-    prim->tag.addr = ((OptTag *)D_1F8001E0)[4 + layer].addr;
-    ((OptTag *)D_1F8001E0)[4 + layer].addr = (u32)prim;
+    sp_NextPrim += sizeof(*prim);
+    prim->tag.addr = ((OptTag *)sp_CurFrameBuffer)[4 + layer].addr;
+    ((OptTag *)sp_CurFrameBuffer)[4 + layer].addr = (u32)prim;
 
-    mode = (OptTag *)D_1F800164;
+    mode = (OptTag *)sp_NextPrim;
     SetDrawMode(mode, 0, 0, tpage, NULL);
-    mode->addr = ((OptTag *)D_1F8001E0)[4 + layer].addr;
-    ((OptTag *)D_1F8001E0)[4 + layer].addr = (u32)mode;
-    D_1F800164 += 12;
+    mode->addr = ((OptTag *)sp_CurFrameBuffer)[4 + layer].addr;
+    ((OptTag *)sp_CurFrameBuffer)[4 + layer].addr = (u32)mode;
+    sp_NextPrim += 12;
 }
 
 extern s16 D_800E9EA4[][4];
@@ -551,13 +551,13 @@ void func_800E8160(s32 index) {
         tile->h = D_800E9E74[index][3];
     }
 #endif
-    prim = (STile *)D_1F800164;
+    prim = (STile *)sp_NextPrim;
     *prim = *tile;
     {
-        u32 *ot = (u32 *)D_1F8001E0;
+        u32 *ot = (u32 *)sp_CurFrameBuffer;
         prim->addr = ((STile *)&ot[6])->addr;
         ((STile *)&ot[6])->addr = (u32)prim;
-        D_1F800164 += 0x10;
+        sp_NextPrim += 0x10;
     }
 }
 
@@ -566,7 +566,7 @@ void func_800E8160(s32 index) {
 void func_800E82F4(void) {
     u32 *prim;
 
-    prim = (u32 *)D_1F800164;
+    prim = (u32 *)sp_NextPrim;
     SCR->len = 3;
     SCR->code = 0x60;
     SCR->r0 = 0;
@@ -603,9 +603,9 @@ void func_800E82F4(void) {
 #endif
     *(STile *)prim = *SCR;
     {
-        u32 *ot = (u32 *)D_1F8001E0;
+        u32 *ot = (u32 *)sp_CurFrameBuffer;
         *prim = (*prim & 0xFF000000) | (ot[6] & 0xFFFFFF);
-        D_1F800164 += 0x10;
+        sp_NextPrim += 0x10;
         ot[6] = (ot[6] & 0xFF000000) | ((u32)prim & 0xFFFFFF);
     }
 }
@@ -959,19 +959,19 @@ void func_800E8B6C(OptText *t, s32 layer, s32 lines, s32 palette) {
             case 2: sprite->clut = 0x7C15; break;
             case 3: sprite->clut = 0x7855; break;
             }
-            prim = (OptSprite *)D_1F800164;
+            prim = (OptSprite *)sp_NextPrim;
             *prim = *sprite;
-            prim->tag.addr = ((OptTag *)D_1F8001E0)[layer].addr;
-            ((OptTag *)D_1F8001E0)[layer].addr = (u32)prim;
-            D_1F800164 += sizeof(*prim);
+            prim->tag.addr = ((OptTag *)sp_CurFrameBuffer)[layer].addr;
+            ((OptTag *)sp_CurFrameBuffer)[layer].addr = (u32)prim;
+            sp_NextPrim += sizeof(*prim);
             break;
         }
     }
-    mode = (OptTag *)D_1F800164;
+    mode = (OptTag *)sp_NextPrim;
     SetDrawMode(mode, 0, 0, t->kind, NULL);
-    mode->addr = ((OptTag *)D_1F8001E0)[layer].addr;
-    ((OptTag *)D_1F8001E0)[layer].addr = (u32)mode;
-    D_1F800164 += 12;
+    mode->addr = ((OptTag *)sp_CurFrameBuffer)[layer].addr;
+    ((OptTag *)sp_CurFrameBuffer)[layer].addr = (u32)mode;
+    sp_NextPrim += 12;
 }
 
 extern s16 D_800E95E4[];
@@ -1057,7 +1057,7 @@ void func_800E8E78(s32 start, s32 mode) {
 #define OPT_LABEL1B_X 208
 #define OPT_LABEL2_X 112
 #endif
-    if (D_1F8001D4->exitRequest == 0) {
+    if (sp_CurThread->exitRequest == 0) {
         switch (mode) {
         case 0:
             t.x = OPT_LABEL0_X;
@@ -1143,7 +1143,7 @@ void func_800E90CC(s16 index, s16 coord, s16 step, u8 palette) {
     }
     func_800229CC(coord & 255, 255);
 
-    q = (OptQuad *)D_1F800164;
+    q = (OptQuad *)sp_NextPrim;
     q->tag.len = 9;
     q->code = 0x2C;
     q->r = 128;
@@ -1181,8 +1181,8 @@ void func_800E90CC(s16 index, s16 coord, s16 step, u8 palette) {
 #else
     q->tpage = (GetGraphType() == 1 || GetGraphType() == 2) ? 0x86 : 0x26;
 #endif
-    q->tag.addr = ((OptTag *)D_1F8001E0)->addr;
-    ((OptTag *)D_1F8001E0)->addr = (u32)q;
-    D_1F800164 += sizeof(*q);
+    q->tag.addr = ((OptTag *)sp_CurFrameBuffer)->addr;
+    ((OptTag *)sp_CurFrameBuffer)->addr = (u32)q;
+    sp_NextPrim += sizeof(*q);
 }
 #endif

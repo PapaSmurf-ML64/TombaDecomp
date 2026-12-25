@@ -16,7 +16,7 @@ void func_80115310(Obj *obj) {
         s32 area;
 
         D_8007C5D4[obj->subtype](obj);
-        area = D_8009BCA0.area;
+        area = g_GameState.area;
         if (area == state) {
             goto area1;
         }
@@ -29,14 +29,14 @@ void func_80115310(Obj *obj) {
         if (*(s16 *)0x1F80016A < 20 && D_1F80016E >= -59) {
             goto first_exit;
         }
-        if (D_1F80016A >= 291 && D_1F80016E >= -59 && D_1F800172 >= 91) {
-            func_80029BD8((u8 *)obj, 1, 1);
+        if (sp_CameraX >= 291 && D_1F80016E >= -59 && D_1F800172 >= 91) {
+            Event_TryStart((u8 *)obj, 1, 1);
         }
         break;
     area2:
-        if (D_1F80016A < 103 && D_1F80016E >= -59) {
+        if (sp_CameraX < 103 && D_1F80016E >= -59) {
         first_exit:
-            func_80029BD8((u8 *)obj, 1, 0);
+            Event_TryStart((u8 *)obj, 1, 0);
         }
         break;
     }
@@ -91,7 +91,7 @@ void func_801154CC(Obj *obj) {
             break;
         }
         obj->model = *(s32 *)0x1F8002D4;
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         break;
     case 1:
         if (obj->subtype != state) {
@@ -99,15 +99,15 @@ void func_801154CC(Obj *obj) {
             /* Store X before reading the Y offset. */
             *(s16 *)((u8 *)obj + 0x12) = obj->unk30 - D_1F800176;
             obj->y.h.i = obj->unk34 - D_1F800186;
-            func_80018C40(obj);
-            func_80022A50(obj);
+            ObjList3_Push(obj);
+            Anim_Tick(obj);
         }
         break;
     case 2:
         obj->state = state + 1;
         break;
     case 3:
-        func_80018780(obj);
+        Actor_FreeType3(obj);
         break;
     }
 }
@@ -168,7 +168,7 @@ void func_80115724(Obj *obj) {
 #endif
         break;
     case 1:
-        if (!func_80022E44(obj)) {
+        if (!Obj_DispatchIfVisible(obj)) {
             break;
         }
         if (obj->variant != 1) {
@@ -234,7 +234,7 @@ void func_80115724(Obj *obj) {
     case 2:
         break;
     case 3:
-        func_800187D4(obj);
+        Actor_FreeType4(obj);
         break;
     }
 }
@@ -261,7 +261,7 @@ typedef struct {
 #define SETUP_MODEL_PAIR(obj, idx, rate, file, bank) { \
     ((X11Model *)obj)->index = (idx); \
     obj->unk7++; \
-    *(u8 **)((u8 *)obj + 0xA0) = ((s32 *)D_1F800334)[(idx) + 1] + (u8 *)D_1F8002F8[15]; \
+    *(u8 **)((u8 *)obj + 0xA0) = ((s32 *)sp_ModelFile)[(idx) + 1] + (u8 *)D_1F8002F8[15]; \
     obj->velX = (rate); \
     obj->velY = 0; \
     obj->unkA = 18; \
@@ -315,13 +315,13 @@ s32 func_801159D8(Obj *obj) {
     blend:
         ((X11Model *)obj)->amount = obj->velY;
         func_80028638(((X11Model *)obj)->source, ((X11Model *)obj)->work);
-        func_80027A30(((X11Model *)obj)->work, ((X11Model *)obj)->target, ((X11Model *)obj)->amount);
+        Model_ApplyVertexDeltas(((X11Model *)obj)->work, ((X11Model *)obj)->target, ((X11Model *)obj)->amount);
         break;
     case 8:
         obj->unk7 = 0;
         obj->unkA = 17;
         *(s16 *)((u8 *)obj + 0xAC) = 0;
-        *(u8 **)((u8 *)obj + 0xA0) = ((s32 *)D_1F800334)[1] + (u8 *)D_1F8002F8[15];
+        *(u8 **)((u8 *)obj + 0xA0) = ((s32 *)sp_ModelFile)[1] + (u8 *)D_1F8002F8[15];
         return 1;
     }
     return 0;
@@ -353,13 +353,13 @@ s32 func_80115C74(Obj *obj) {
         }
         ((X11Model *)obj)->amount = obj->velY;
         func_80028638(((X11Model *)obj)->source, ((X11Model *)obj)->work);
-        func_80027A30(((X11Model *)obj)->work, ((X11Model *)obj)->target, ((X11Model *)obj)->amount);
+        Model_ApplyVertexDeltas(((X11Model *)obj)->work, ((X11Model *)obj)->target, ((X11Model *)obj)->amount);
         break;
     case 6:
         obj->unk7 = 0;
         obj->unkA = 17;
         *(s16 *)((u8 *)obj + 0xAC) = 3;
-        *(u8 **)((u8 *)obj + 0xA0) = ((s32 *)D_1F800334)[4] + (u8 *)D_1F8002F8[15];
+        *(u8 **)((u8 *)obj + 0xA0) = ((s32 *)sp_ModelFile)[4] + (u8 *)D_1F8002F8[15];
         return 1;
     }
     return 0;
@@ -373,7 +373,7 @@ void func_80115EA8(Obj *obj) {
 
     switch (state) {
     case 0:
-        func_8003FDD4(obj);
+        Item_InitFromDesc(obj);
         obj->velX = -128;
         obj->velY = 213;
         obj->unk30 = 60 * 65536;
@@ -390,7 +390,7 @@ void func_80115EA8(Obj *obj) {
         obj->state++;
         break;
     case 1:
-        if (func_80022E44(obj)) {
+        if (Obj_DispatchIfVisible(obj)) {
             obj->unk30 += obj->velX * 256;
             obj->unk34 += obj->velY * 256;
             obj->unk34 += obj->velY2 * 256;
@@ -412,7 +412,7 @@ void func_80115EA8(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        func_8001887C(obj);
+        Actor_FreeType5(obj);
         break;
     }
 }
@@ -430,7 +430,7 @@ void func_80116064(Obj *obj) {
             obj->state = 3;
             break;
         }
-        base = &D_1F800334;
+        base = &sp_ModelFile;
         *(u8 **)((u8 *)obj + 0xA0) = ((s32 *)*base)[8] + *base;
         obj->unkA4 = 0;
         obj->unk6C = 8;
@@ -444,21 +444,21 @@ void func_80116064(Obj *obj) {
         break;
     case 1:
 #ifdef VERSION_JP
-        if (func_80022E44(obj)) {
-            func_80022A50(obj);
+        if (Obj_DispatchIfVisible(obj)) {
+            Anim_Tick(obj);
         }
 #else
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
 #endif
         break;
     case 2:
         if (!D_8009C468) {
-            func_80029788(92, 1, 1);
+            Inventory_Add(92, 1, 1);
         }
         obj->state++;
         break;
     case 3:
-        func_8001887C(obj);
+        Actor_FreeType5(obj);
         break;
     }
 }
@@ -476,14 +476,14 @@ void func_801161A4(Obj *obj) {
         obj->velY = 96;
         *(s16 *)&obj->unkAC = 0;
         obj->anim = D_8011B750[0];
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         break;
     case 1:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         func_80022618(obj, obj->dirFlags);
         goto move;
     case 2:
-        func_80022A50(obj);
+        Anim_Tick(obj);
     move:
         obj->y.w -= (D_8007DB88[(u8)obj->unk88] * obj->velY) >> 4;
         obj->unk88 = (obj->unk88 + 1) & 0xFF;
@@ -492,7 +492,7 @@ void func_801161A4(Obj *obj) {
         }
         break;
     case 3:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         obj->dirFlags = 1 - obj->dirFlags;
         obj->substate2 = 1;
         break;
@@ -521,15 +521,15 @@ void func_801162F8(Obj *obj) {
         obj->model = model;
         obj->anim = anim;
         *(s16 *)&obj->unkAC = 0;
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         break;
     case 1:
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         func_801161A4(obj);
         break;
     case 2:
     case 3:
-        func_8001872C(obj);
+        Actor_FreeType2(obj);
         break;
     }
 }

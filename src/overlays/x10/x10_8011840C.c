@@ -24,7 +24,7 @@ void func_8011840C(Obj *obj) {
             if (D_8009BCA8 && D_8009BCA9 == 0x5C) {
                 obj->substate++;
                 obj->timer = 60;
-                func_80022E44(obj);
+                Obj_DispatchIfVisible(obj);
                 D_8009BCA7 = 1;
             }
             break;
@@ -35,14 +35,14 @@ void func_8011840C(Obj *obj) {
                 D_800A539D = 18;
                 D_800A539E = 0;
             }
-            func_80022E44(obj);
+            Obj_DispatchIfVisible(obj);
             break;
         case 2:
             if (obj->unk69) {
                 obj->substate++;
                 func_8001E31C(150, 0);
             }
-            func_80022E44(obj);
+            Obj_DispatchIfVisible(obj);
             break;
         case 3:
             obj->velX += 8;
@@ -55,25 +55,25 @@ void func_8011840C(Obj *obj) {
                 D_8009C0FC = 4;
                 D_8009C108 = 11;
                 D_8009C0FE = 0;
-                D_8009BCA0.unk4 = 0;
-                D_8009BCA0.unk3D = 3;
+                g_GameState.unk4 = 0;
+                g_GameState.unk3D = 3;
             }
-            func_80022E44(obj);
+            Obj_DispatchIfVisible(obj);
             break;
         case 4:
-            if (D_8009BCA0.unk3D == 1) {
-                D_1F8001D4->exitRequest = 7;
-                D_1F8001D4->step = 0;
+            if (g_GameState.unk3D == 1) {
+                sp_CurThread->exitRequest = 7;
+                sp_CurThread->step = 0;
             }
             obj->xRef->h.i += 2;
-            func_80022E44(obj);
+            Obj_DispatchIfVisible(obj);
             break;
         }
         break;
     case 2:
         break;
     case 3:
-        func_800187D4(obj);
+        Actor_FreeType4(obj);
         break;
     }
 }
@@ -162,12 +162,12 @@ void func_80118830(Obj *obj) {
         obj->unk70 = *bounds++;
         obj->unk6E = *bounds;
         obj->unk72 = *bounds;
-        if (D_8009BCA0.area == 7) {
+        if (g_GameState.area == 7) {
             D_8009C62B |= 0x40;
         }
         break;
     case 1:
-        func_80022C08(obj, 0x88);
+        Obj_DispatchIfVisibleMargin(obj, 0x88);
         if (D_8009C62B & 0x40) {
             func_801186C4(obj);
         } else if (obj->subtype < 2) {
@@ -177,7 +177,7 @@ void func_80118830(Obj *obj) {
     case 2:
         break;
     case 3:
-        func_800187D4(obj);
+        Actor_FreeType4(obj);
         break;
     }
 }

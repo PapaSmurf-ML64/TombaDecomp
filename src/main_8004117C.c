@@ -6,7 +6,7 @@ extern s32 D_1F80008C;
 void func_8012298C(Obj *, s16 *, s32);
 void func_8011D79C(Obj *, s16 *, s32);
 extern u8 *D_8007EB44[];
-void func_80041940(s32, s32, s32, s32, s32, s32);
+void Obj_SpawnWithVelocity(s32, s32, s32, s32, s32, s32);
 s16 func_80044B0C(void *, s32, s32, s32);
 s32 func_80043740(void *, s32, s32, s32);
 extern s16 D_800A38E8;
@@ -16,15 +16,15 @@ typedef struct {
 #define A16(p, o) (*(u16 *)((u8 *)(p) + (o)))
 #define S16(p, o) (*(s16 *)((u8 *)(p) + (o)))
 #define PTR(p, o) (*(u8 **)((u8 *)(p) + (o)))
-s32 func_80042654(s32, s32);
-s16 func_8004339C(void *, s32, s32);
+s32 Coll_SelectStrip(s32, s32);
+s16 Coll_SnapToGround(void *, s32, s32);
 s16 func_80043B3C(void *, s32, s32);
 s16 func_800443CC(void *, s32, s32);
 
 extern s16 D_8007E8F4[][2], D_8007E8F6[][2];
 
 /* Check item availability, move and bounce active items, then dispatch or release them. */
-void func_8004117C(Obj *obj) {
+void Item_Update(Obj *obj) {
 #ifndef VERSION_JP
     s32 offset;
 #endif
@@ -36,7 +36,7 @@ void func_8004117C(Obj *obj) {
             obj->state = 3;
             break;
         }
-        if (obj->subtype == 0x9E && D_8009C10C[0x57] != 255) {
+        if (obj->subtype == 0x9E && g_EventFlags[0x57] != 255) {
             obj->state = 3;
             break;
         }
@@ -51,7 +51,7 @@ void func_8004117C(Obj *obj) {
             obj->state = 3;
             break;
         }
-        func_8003FDD4(obj);
+        Item_InitFromDesc(obj);
         switch (obj->type) {
         case 1:
             obj->timer = 60;
@@ -143,7 +143,7 @@ void func_8004117C(Obj *obj) {
             }
             if (obj->animSelect) {
                 if (obj->type == 10) {
-                    func_80022874(obj);
+                    Obj_ApplyVelocity(obj);
                     if (obj->velY < 0x800) {
                         obj->velY += 32;
                     }
@@ -152,7 +152,7 @@ void func_8004117C(Obj *obj) {
                         obj->velY = 0;
                     }
                 } else {
-                    func_80022874(obj);
+                    Obj_ApplyVelocity(obj);
                     obj->velY += 32;
                 }
             }
@@ -179,58 +179,58 @@ void func_8004117C(Obj *obj) {
         if (obj->unk22) {
             obj->unk22--;
         }
-        if (func_80022E44(obj)) {
-            func_80022A50(obj);
+        if (Obj_DispatchIfVisible(obj)) {
+            Anim_Tick(obj);
         }
         break;
     case 2:
         D_8007DE28[D_8007DD88[obj->subtype]](obj);
         break;
     case 3:
-        func_8001887C(obj);
+        Actor_FreeType5(obj);
         break;
     }
 }
 
-/* Thin wrapper: func_80041940 with mode 0 and zeroed extra args. */
+/* Thin wrapper: Obj_SpawnWithVelocity with mode 0 and zeroed extra args. */
 void func_80041754(s16 a0, s16 a1, s32 a2) {
-    func_80041940(0, a0, a1, a2, 0, 0);
+    Obj_SpawnWithVelocity(0, a0, a1, a2, 0, 0);
 }
 
-/* Thin wrapper: func_80041940 with mode 1 and zeroed extra args. */
+/* Thin wrapper: Obj_SpawnWithVelocity with mode 1 and zeroed extra args. */
 void func_80041790(s16 a0, s16 a1, s32 a2) {
-    func_80041940(1, a0, a1, a2, 0, 0);
+    Obj_SpawnWithVelocity(1, a0, a1, a2, 0, 0);
 }
 
-/* Thin wrapper: func_80041940 with mode 2. */
+/* Thin wrapper: Obj_SpawnWithVelocity with mode 2. */
 void func_800417CC(s16 a0, s16 a1, s32 a2, s16 a3, s16 a4) {
-    func_80041940(2, a0, a1, a2, a3, a4);
+    Obj_SpawnWithVelocity(2, a0, a1, a2, a3, a4);
 }
 
-/* Thin wrapper: func_80041940 with mode 3. */
+/* Thin wrapper: Obj_SpawnWithVelocity with mode 3. */
 void func_80041820(s16 a0, s16 a1, s32 a2, s16 a3, s16 a4) {
-    func_80041940(3, a0, a1, a2, a3, a4);
+    Obj_SpawnWithVelocity(3, a0, a1, a2, a3, a4);
 }
 
-/* Thin wrapper: func_80041940 with mode 4. */
+/* Thin wrapper: Obj_SpawnWithVelocity with mode 4. */
 void func_80041874(s16 a0, s16 a1, s32 a2, s16 a3, s16 a4) {
-    func_80041940(4, a0, a1, a2, a3, a4);
+    Obj_SpawnWithVelocity(4, a0, a1, a2, a3, a4);
 }
 
-/* Thin wrapper: func_80041940 with mode 5 and zeroed extra args. */
+/* Thin wrapper: Obj_SpawnWithVelocity with mode 5 and zeroed extra args. */
 void func_800418C8(s16 a0, s16 a1, s32 a2) {
-    func_80041940(5, a0, a1, a2, 0, 0);
+    Obj_SpawnWithVelocity(5, a0, a1, a2, 0, 0);
 }
 
-/* Thin wrapper: func_80041940 with mode 8 and zeroed extra args. */
+/* Thin wrapper: Obj_SpawnWithVelocity with mode 8 and zeroed extra args. */
 void func_80041904(s16 a0, s16 a1, s32 a2) {
-    func_80041940(8, a0, a1, a2, 0, 0);
+    Obj_SpawnWithVelocity(8, a0, a1, a2, 0, 0);
 }
 
 extern u8 D_8007E900[];
 
 /* Spawn at the supplied position and set the launch velocity for the selected mode. */
-void func_80041940(mode, type, param, p, vx, vy)
+void Obj_SpawnWithVelocity(mode, type, param, p, vx, vy)
     s32 mode, p;
     s16 type;
     s32 param;
@@ -249,7 +249,7 @@ void func_80041940(mode, type, param, p, vx, vy)
     flag = param;
     /* Keep the ID copy before allocation and the flag computation after it. */
     do {
-        o = (Obj *)func_80018504();
+        o = (Obj *)Actor_AllocType5();
     } while (0);
     if (!o) {
         return;
@@ -259,7 +259,7 @@ void func_80041940(mode, type, param, p, vx, vy)
     o->variant = a;
     o->type = mode;
     o->subtype = id;
-    o->depth = D_8007E6E4[D_8007E61C[type]][3];
+    o->depth = g_ItemDescs[D_8007E61C[type]][3];
     o->dirFlags = 0;
     o->xRef->w = (u32)src[1] << 16;
     o->y.w = (u32)src[3] << 16;
@@ -279,7 +279,7 @@ void func_80041940(mode, type, param, p, vx, vy)
                 b /= 60;
                 o->velX = b;
             } while (0);
-            a = D_800A53AE;
+            a = g_PlayerY;
             b = src[3];
             a -= b;
             b = a * 256;
@@ -299,7 +299,7 @@ void func_80041940(mode, type, param, p, vx, vy)
                 b /= 60;
                 o->velX = b;
             } while (0);
-            a = D_800A53AE;
+            a = g_PlayerY;
             b = src[3];
             a -= b;
             b = a * 256;
@@ -326,7 +326,7 @@ void func_80041940(mode, type, param, p, vx, vy)
                 o->velX = b;
             } while (0);
             a = src[3];
-            b = D_800A53AE;
+            b = g_PlayerY;
             a -= b;
             b = a * 256;
             b /= 60;
@@ -353,7 +353,7 @@ void func_80041940(mode, type, param, p, vx, vy)
                 o->velX = b;
             } while (0);
             a = src[3];
-            b = D_800A53AE;
+            b = g_PlayerY;
             a -= b;
             b = a * 256;
             b /= 60;
@@ -373,20 +373,20 @@ void func_80041940(mode, type, param, p, vx, vy)
     }
 }
 
-/* Dispatch to a stage-overlay routine depending on D_8009BCC8 (probably current stage/area id). */
+/* Dispatch to a stage-overlay routine depending on g_Stage (probably current stage/area id). */
 void func_80041D24(void) {
-    if (D_8009BCC8 == 0) {
+    if (g_Stage == 0) {
         func_80122688();
-    } else if (D_8009BCC8 == 4) {
+    } else if (g_Stage == 4) {
         func_8011D498();
     }
 }
 
-/* Dispatch to a stage-overlay routine depending on D_8009BCC8 (probably current stage/area id). */
+/* Dispatch to a stage-overlay routine depending on g_Stage (probably current stage/area id). */
 void func_80041D6C(Obj *parent, s16 *position, s32 variant) {
-    if (D_8009BCC8 == 0) {
+    if (g_Stage == 0) {
         func_8012298C(parent, position, variant);
-    } else if (D_8009BCC8 == 4) {
+    } else if (g_Stage == 4) {
         func_8011D79C(parent, position, variant);
     }
 }
@@ -401,7 +401,7 @@ void func_80041DB4(Obj *obj) {
 
     switch (obj->state) {
     case 0:
-        func_8003FDD4(obj);
+        Item_InitFromDesc(obj);
         obj->timer = 30;
         obj->substate = 0;
         obj->state++;
@@ -413,12 +413,12 @@ void func_80041DB4(Obj *obj) {
             offset = 28;
         }
 #endif
-        if (!func_80022E44(obj)) {
+        if (!Obj_DispatchIfVisible(obj)) {
             break;
         }
         switch (obj->substate) {
         case 0:
-            func_80022874(obj);
+            Obj_ApplyVelocity(obj);
             if (obj->velY <= 0x800) {
                 obj->velY += 32;
             }
@@ -446,7 +446,7 @@ void func_80041DB4(Obj *obj) {
                     obj->velY = -obj->velY / 4;
                 }
             }
-            if (obj->subtype == 0x94 && D_8009BCCA == 3 && obj->y.h.i > -960) {
+            if (obj->subtype == 0x94 && g_Area == 3 && obj->y.h.i > -960) {
                 obj->y.h.i = -960;
                 obj->active = 2;
                 obj->substate++;
@@ -461,7 +461,7 @@ void func_80041DB4(Obj *obj) {
             }
             break;
         }
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (obj->timer && !--obj->timer) {
             obj->active = 1;
         }
@@ -469,28 +469,28 @@ void func_80041DB4(Obj *obj) {
     case 2:
 #ifndef VERSION_JP
         if (obj->variant & 0x80) {
-            func_80023794(obj->brightness);
+            AreaFlags_Set(obj->brightness);
             obj->variant &= 0x7F;
         }
 #endif
         D_8007DE28[D_8007DD88[obj->subtype]](obj);
         break;
     case 3:
-        func_8001887C(obj);
+        Actor_FreeType5(obj);
         break;
     }
 }
 
-/* Spawns an object (func_80018504) of class 4, kind 9 from spawn record src (+1 type, +2 param),
+/* Spawns an object (Actor_AllocType5) of class 4, kind 9 from spawn record src (+1 type, +2 param),
  * placing it at pos (x/z/y halves at +2/+6/+0xA as 16.16) and copying +0x6B from parent. */
 void func_80042104(u8 *src, s16 *pos, s16 a2, s16 a3, u8 *parent) {
-    u8 *o = func_80018504();
+    u8 *o = Actor_AllocType5();
     if (o != NULL) {
         o[0] = 4;
         o[2] = 9;
         o[3] = src[1];
         o[0xC] = src[2];
-        o[0xF] = D_8007E6E4[D_8007E61C[src[1]]][3];
+        o[0xF] = g_ItemDescs[D_8007E61C[src[1]]][3];
         S16(o, 0x2E) = 0;
         *(s32 *)PTR(o, 0x40) = pos[1] << 16;
         *(s32 *)(o + 0x14) = pos[3] << 16;
@@ -507,7 +507,7 @@ extern s16 D_8007E918[][2], D_8007E91A[][2];
 void func_80042204(Obj *obj) {
     switch (obj->state) {
     case 0:
-        func_8003FDD4(obj);
+        Item_InitFromDesc(obj);
         obj->active = 4;
         if (obj->velY) {
             obj->animSelect = 1;
@@ -518,7 +518,7 @@ void func_80042204(Obj *obj) {
         obj->state++;
         break;
     case 1:
-        if (!func_80022E44(obj)) {
+        if (!Obj_DispatchIfVisible(obj)) {
             break;
         }
         if (obj->timer && !--obj->timer) {
@@ -547,7 +547,7 @@ void func_80042204(Obj *obj) {
             }
         }
         if (obj->animSelect) {
-            func_80022874(obj);
+            Obj_ApplyVelocity(obj);
             if (obj->velY < 0x800) {
                 obj->velY += 32;
             }
@@ -556,13 +556,13 @@ void func_80042204(Obj *obj) {
                 obj->velY = 0;
             }
         }
-        func_80022A50(obj);
+        Anim_Tick(obj);
         break;
     case 2:
         D_8007DE28[D_8007DD88[obj->subtype]](obj);
         break;
     case 3:
-        func_8001887C(obj);
+        Actor_FreeType5(obj);
         break;
     }
 }
@@ -572,13 +572,13 @@ void func_80042204(Obj *obj) {
  * from parent+0x94. */
 void func_80042478(parent, type, param, pos, a4, a5) u8 *parent; s16 type; s16 param; s16 *pos; u16 a4; u16 a5; {
 
-    u8 *o = func_80018504();
+    u8 *o = Actor_AllocType5();
     if (o != NULL) {
         o[0] = 4;
         o[2] = 3;
         o[3] = type;
         o[0xC] = param | 0x80;
-        o[0xF] = D_8007E6E4[D_8007E61C[type]][3];
+        o[0xF] = g_ItemDescs[D_8007E61C[type]][3];
         S16(o, 0x2E) = 0;
         *(s32 *)PTR(o, 0x40) = pos[1] << 16;
         *(s32 *)(o + 0x14) = pos[3] << 16;
@@ -590,15 +590,15 @@ void func_80042478(parent, type, param, pos, a4, a5) u8 *parent; s16 type; s16 p
     }
 }
 
-/* Dispatch to a stage-overlay routine depending on D_8009BCC8 (probably current stage/area id). */
+/* Dispatch to a stage-overlay routine depending on g_Stage (probably current stage/area id). */
 void func_80042598(void) {
-    if (D_8009BCC8 == 0) {
+    if (g_Stage == 0) {
         func_80122F64();
-    } else if (D_8009BCC8 == 4) {
+    } else if (g_Stage == 4) {
         func_8011D844();
-    } else if (D_8009BCC8 == 10) {
+    } else if (g_Stage == 10) {
         func_8011CD70();
-    } else if (D_8009BCC8 == 13) {
+    } else if (g_Stage == 13) {
         func_8011602C();
     }
 }
@@ -637,7 +637,7 @@ extern u8 *D_8007EAF4[];
 extern u16 D_8007EB74[];
 
 /* Select a collision strip by stage, area and depth, then locate the X column. */
-s32 func_80042654(x, z)
+s32 Coll_SelectStrip(x, z)
     s16 x, z;
 {
     StripOrigin *origin;
@@ -651,22 +651,22 @@ s32 func_80042654(x, z)
     register u8 *limits __asm__("$3");
 
     if ((s16)x < D_800A38E4 - 170 || (s16)x > D_800A38E6 + 170 ||
-        (*(s32 *)&D_8009BCC8 != 14 && (s16)x < 0)) {
+        (*(s32 *)&g_Stage != 14 && (s16)x < 0)) {
         return (s32)D_8007EB74;
     }
-    if (!D_8009BCC8 && D_8009BCCA != 3) {
+    if (!g_Stage && g_Area != 3) {
         if ((s16)z > 270) {
             base = D_1F800308[0];
             z -= 270;
         } else {
             base = D_1F800308[1];
         }
-        table = D_8007E9F8[D_8009BCC8];
-        origin = table + D_8009BCCA;
-    } else if ((D_8009BCC8 == 4 || D_8009BCC8 == 12) && D_8009BCCA < 4) {
+        table = D_8007E9F8[g_Stage];
+        origin = table + g_Area;
+    } else if ((g_Stage == 4 || g_Stage == 12) && g_Area < 4) {
         base = D_1F800308[D_1F8001C8 & 1];
-        origin = &D_8007E9E8[D_8009BCCA];
-    } else if (D_8009BCC8 == 3 && (D_8009BCCA == 1 || D_8009BCCA == 5)) {
+        origin = &D_8007E9E8[g_Area];
+    } else if (g_Stage == 3 && (g_Area == 1 || g_Area == 5)) {
         if (D_800A53DC[1] < 0) {
             base = D_1F800308[1];
             origin = &D_8007E9E4;
@@ -674,20 +674,20 @@ s32 func_80042654(x, z)
         } else {
             base = D_1F800308[0];
             table = D_8007EA04;
-            origin = table + D_8009BCCA;
+            origin = table + g_Area;
         }
     } else {
         base = D_1F800308[0];
-        table = D_8007E9F8[D_8009BCC8];
-        origin = table + D_8009BCCA;
+        table = D_8007E9F8[g_Stage];
+        origin = table + g_Area;
     }
     if (D_1F8001C8 & 1) {
         row = (origin->z - (s16)z) / 90;
     } else {
         row = ((s16)z - origin->z) / 90;
     }
-    limits = D_8007EAF4[D_8009BCC8];
-    limit = limits[D_8009BCCA];
+    limits = D_8007EAF4[g_Stage];
+    limit = limits[g_Area];
     if (row > limit) {
         row = limit;
     }
@@ -702,9 +702,9 @@ s32 func_80042654(x, z)
     return (s32)(base + *(u16 *)((u32)base + (column << 1)));
 }
 
-/* Probably reads floor/terrain attribute bits from D_1F800282 and caches a type code (1..3) in obj+0xA1; returns 0 if flags 0x3000 set. */
+/* Probably reads floor/terrain attribute bits from sp_GroundAttr and caches a type code (1..3) in obj+0xA1; returns 0 if flags 0x3000 set. */
 u8 func_80042978(u8 *a0) {
-    u16 v = D_1F800282;
+    u16 v = sp_GroundAttr;
     s32 idx = (v >> 5) & 0xF;
     if (!(v & 0x3000)) {
         switch (idx) {
@@ -732,7 +732,7 @@ s32 func_800429EC(arg, offset)
     obj->pad9F[2] = 0;
     if (func_80044620((u8 *)obj, obj->xRef->h.i + 8, offset + (obj->y.h.i + obj->unk70))) {
         s32 type;
-        u16 v = D_1F800282;
+        u16 v = sp_GroundAttr;
         s32 idx = (v >> 5) & 0xF;
         if (!(v & 0x3000)) {
             switch (idx) {
@@ -756,7 +756,7 @@ s32 func_800429EC(arg, offset)
     }
     if (func_80044620((u8 *)obj, obj->xRef->h.i - 8, offset + (obj->y.h.i + obj->unk70))) {
         s32 type;
-        u16 v = D_1F800282;
+        u16 v = sp_GroundAttr;
         s32 idx = (v >> 5) & 0xF;
         if (!(v & 0x3000)) {
             switch (idx) {
@@ -780,7 +780,7 @@ s32 func_800429EC(arg, offset)
     }
     if (func_80044620((u8 *)obj, obj->xRef->h.i, obj->y.h.i)) {
         s32 type;
-        u16 v = D_1F800282;
+        u16 v = sp_GroundAttr;
         s32 idx = (v >> 5) & 0xF;
         if (!(v & 0x3000)) {
             switch (idx) {
@@ -821,7 +821,7 @@ s16 func_80042C20(Obj *obj) {
     if (obj->unkAA || obj->active == 5) {
         return 0;
     }
-    distance = obj->xRef->h.i - D_1F80016A;
+    distance = obj->xRef->h.i - sp_CameraX;
     if (!distance) {
         if (!(obj->dirFlags & 1)) {
             first = 8;
@@ -968,7 +968,7 @@ void func_80042FE4(Obj *obj) {
     }
     obj->unk69 = 1;
 #ifdef VERSION_JP
-    flags = D_1F800282;
+    flags = sp_GroundAttr;
     surface = D_1F800284;
     obj->unkB0 = slope;
     D_1F8001D2 = 1;
@@ -977,7 +977,7 @@ void func_80042FE4(Obj *obj) {
     D_1F8001D2 = 1;
     obj->pad9F[1] = 0;
     obj->unkBE = 0;
-    flags = D_1F800282;
+    flags = sp_GroundAttr;
     obj->unkB0 = slope;
 #endif
     *(u16 *)obj->padAE = surface;
@@ -1019,7 +1019,7 @@ void func_80042FE4(Obj *obj) {
                 break;
             }
         }
-        if (D_1F800282 & 0x1000) {
+        if (sp_GroundAttr & 0x1000) {
             register s32 low __asm__("$3") = kind & 3;
             switch (low) {
             case 0:
@@ -1104,7 +1104,7 @@ extern s16 D_8009B0F4, D_8009B0F8;
 extern u16 D_8009B0E4;
 
 /* Adjust object Y by the first accepted ground span's distance from the probe. */
-s16 func_8004339C(p, x, probe)
+s16 Coll_SnapToGround(p, x, probe)
     void *p;
     s16 x;
     s32 probe;
@@ -1120,24 +1120,24 @@ s16 func_8004339C(p, x, probe)
     register u16 surface __asm__("$2");
     register s16 delta __asm__("$7");
 
-    D_8009B0D8 = *D_1F800278++;
+    D_8009B0D8 = *sp_CollRecords++;
     if (D_8009B0D8) {
         seen = 0;
         do {
             D_8009B0D8--;
-            D_8009B0E4 = *D_1F800278++;
+            D_8009B0E4 = *sp_CollRecords++;
             if (D_8009B0E4 & 0x10) {
-                D_1F800278 += 3;
+                sp_CollRecords += 3;
                 continue;
             }
             if (!(D_8009B0E4 & 1)) {
-                D_1F800278 += 3;
+                sp_CollRecords += 3;
                 seen++;
                 continue;
             }
-            D_8009B0DC = *D_1F800278++;
-            D_8009B0E0 = *D_1F800278++;
-            D_8009B0EC = *D_1F800278++;
+            D_8009B0DC = *sp_CollRecords++;
+            D_8009B0E0 = *sp_CollRecords++;
+            D_8009B0EC = *sp_CollRecords++;
             if (seen) {
                 if (D_8009B0E0 > 0) {
                     if (y > D_8009B0DC + D_8009B0E0 + 32) {
@@ -1194,7 +1194,7 @@ accept:
             obj->y.h.frac = 0;
             D_1F80027E = D_8009B0E0;
             D_1F800280 = D_8009B0DC;
-            D_1F800282 = D_8009B0E4;
+            sp_GroundAttr = D_8009B0E4;
             D_1F800284 = (D_8009B0E4 & 0xE00) >> 9;
             return 1;
 checkHeight:
@@ -1206,10 +1206,10 @@ checkHeight:
     return 0;
 }
 
-/* Look up collision height at (x, a2) for obj (stores lookup in D_1F800278) and run a probe routine; returns its s16 result. */
+/* Look up collision height at (x, a2) for obj (stores lookup in sp_CollRecords) and run a probe routine; returns its s16 result. */
 s16 func_800436CC(u8 *a0, s16 a1, s16 a2) {
-    D_1F800278 = (u16 *)func_80042654(a1, *(s16 *)(*(u8 **)(a0 + 0x44) + 2));
-    return func_8004339C(a0, a1, a2);
+    sp_CollRecords = (u16 *)Coll_SelectStrip(a1, *(s16 *)(*(u8 **)(a0 + 0x44) + 2));
+    return Coll_SnapToGround(a0, a1, a2);
 }
 
 /* Resolve side contact with sloped spans and retry in neighbouring strips. */
@@ -1234,7 +1234,7 @@ s32 func_80043740(p, x, y, mode)
     s16 delta;
     s8 col;
 
-    if (!(count = (s16)*D_1F800278++)) {
+    if (!(count = (s16)*sp_CollRecords++)) {
         return 0;
     }
     retries = 0;
@@ -1243,15 +1243,15 @@ s32 func_80043740(p, x, y, mode)
     dir = mode & 1;
     while (count) {
 loop_top:
-        flags = *D_1F800278++;
+        flags = *sp_CollRecords++;
         count--;
         if (!(flags & 12)) {
-            D_1F800278 += 3;
+            sp_CollRecords += 3;
             continue;
         }
-        top = *D_1F800278++;
-        height = *D_1F800278++;
-        packed = *D_1F800278++;
+        top = *sp_CollRecords++;
+        height = *sp_CollRecords++;
+        packed = *sp_CollRecords++;
         h = height;
         if (!h) {
             continue;
@@ -1304,12 +1304,12 @@ loop_top:
                     offp = (u16 *)base + (x / 8);
                     off = *offp;
                     res = (u16 *)(base + off);
-                    D_1F800278 = res;
+                    sp_CollRecords = res;
                 } else {
-                    D_1F800278 = (u16 *)func_80042654(x, ((Obj *)p)->xRef2->h.i);
+                    sp_CollRecords = (u16 *)Coll_SelectStrip(x, ((Obj *)p)->xRef2->h.i);
                 }
             }
-            if ((count = (s16)*D_1F800278++)) {
+            if ((count = (s16)*sp_CollRecords++)) {
                 goto loop_top;
             }
             break;
@@ -1318,7 +1318,7 @@ loop_top:
                 if (flags & 4) {
                     if (delta >= 0) {
                         D_1F800284 = (flags & 0xE00) >> 9;
-                        D_1F800282 = flags;
+                        sp_GroundAttr = flags;
                         ((Obj *)p)->xRef->h.i -= delta;
                         return 1;
                     }
@@ -1328,7 +1328,7 @@ loop_top:
                 if (flags & 8) {
                     if (delta <= 0) {
                         D_1F800284 = (flags & 0xE00) >> 9;
-                        D_1F800282 = flags;
+                        sp_GroundAttr = flags;
                         ((Obj *)p)->xRef->h.i -= delta;
                         return 2;
                     }
@@ -1340,9 +1340,9 @@ loop_top:
     return result;
 }
 
-/* Look up collision height at (x, a2) for obj (stores lookup in D_1F800278) and run a probe routine; returns its s16 result. */
+/* Look up collision height at (x, a2) for obj (stores lookup in sp_CollRecords) and run a probe routine; returns its s16 result. */
 s16 func_80043AB0(u8 *a0, s16 a1, s16 a2, s32 a3) {
-    D_1F800278 = (u16 *)func_80042654(a1, *(s16 *)(*(u8 **)(a0 + 0x44) + 2));
+    sp_CollRecords = (u16 *)Coll_SelectStrip(a1, *(s16 *)(*(u8 **)(a0 + 0x44) + 2));
     return func_80043740(a0, a1, a2, (s16)((a3 & 1) | 0xFF00));
 }
 
@@ -1365,9 +1365,9 @@ s16 func_80043B3C(p, x, y)
     u8 unused[8]; /* Preserve the eight-byte stack frame. */
 
     {
-        register u16 *pos asm("v0") = D_1F800278;
+        register u16 *pos asm("v0") = sp_CollRecords;
 
-        D_1F800278 = pos + 1;
+        sp_CollRecords = pos + 1;
         test = (s16)*pos;
     }
     count = test;
@@ -1376,18 +1376,18 @@ s16 func_80043B3C(p, x, y)
     }
     do {
         count--;
-        flags = *D_1F800278++;
+        flags = *sp_CollRecords++;
         if (!(flags & 2)) {
-            D_1F800278 += 3;
+            sp_CollRecords += 3;
             goto skip;
         }
         if (flags & 16) {
-            D_1F800278 += 3;
+            sp_CollRecords += 3;
             goto skip;
         }
-        top = *D_1F800278++;
-        height = *D_1F800278++;
-        packed = *D_1F800278++;
+        top = *sp_CollRecords++;
+        height = *sp_CollRecords++;
+        packed = *sp_CollRecords++;
         lo = packed & 15;
         packed >>= 4;
         width = packed & 15;
@@ -1413,7 +1413,7 @@ s16 func_80043B3C(p, x, y)
             obj->y.h.frac = 0;
             D_1F80027E = height;
             D_1F800280 = top;
-            D_1F800282 = flags;
+            sp_GroundAttr = flags;
             return 1;
         }
 skip:
@@ -1427,13 +1427,13 @@ skip:
     }
 }
 
-/* Look up collision height at (x, a2) for obj (stores lookup in D_1F800278) and run a probe routine; returns its s16 result. */
+/* Look up collision height at (x, a2) for obj (stores lookup in sp_CollRecords) and run a probe routine; returns its s16 result. */
 s16 func_80043D2C(a0, a1, a2)
     u8 *a0;
     s16 a1;
     s16 a2;
 {
-    D_1F800278 = (u16 *)func_80042654(a1, *(s16 *)(*(u8 **)(a0 + 0x44) + 2));
+    sp_CollRecords = (u16 *)Coll_SelectStrip(a1, *(s16 *)(*(u8 **)(a0 + 0x44) + 2));
     return func_80043B3C(a0, a1, a2);
 }
 
@@ -1444,14 +1444,14 @@ s32 func_80043DA0(s32 x, s32 y) {
     /* Reuse a0 for the surface after the last use of x. */
     register s32 surface asm("a0") = x;
 
-    top = *D_1F800278++;
+    top = *sp_CollRecords++;
     if ((u16)(y - top + 16) > 32) {
-        D_1F800278 += 2;
+        sp_CollRecords += 2;
         return 0;
     }
-    height = *D_1F800278++;
+    height = *sp_CollRecords++;
     if (!height) {
-        D_1F800278++;
+        sp_CollRecords++;
         surface = top;
     } else {
         /* Keep the shifted x coordinate and the slope offset in v0
@@ -1459,7 +1459,7 @@ s32 func_80043DA0(s32 x, s32 y) {
         register s32 offset asm("v0");
         s32 localX;
 
-        packed = *D_1F800278++;
+        packed = *sp_CollRecords++;
         lo = packed & 15;
         width = (packed >> 4) & 15;
         if (!width) {
@@ -1487,9 +1487,9 @@ s32 func_80043F14(x, y) s16 x; s16 y; {
     s16 top, height, lo, width, column, gap, delta;
     u16 packed;
 
-    top = *D_1F800278++;
-    height = *D_1F800278++;
-    packed = *D_1F800278++;
+    top = *sp_CollRecords++;
+    height = *sp_CollRecords++;
+    packed = *sp_CollRecords++;
     lo = packed & 15;
     width = (packed >> 4) & 15;
     if (!height) {
@@ -1519,9 +1519,9 @@ s32 func_80044050(x, y) s16 x; s16 y; {
     s16 top, height, lo, width, column, gap, delta;
     u16 packed;
 
-    top = *D_1F800278++;
-    height = *D_1F800278++;
-    packed = *D_1F800278++;
+    top = *sp_CollRecords++;
+    height = *sp_CollRecords++;
+    packed = *sp_CollRecords++;
     lo = packed & 15;
     width = (packed >> 4) & 15;
     if (!height) {
@@ -1553,14 +1553,14 @@ s32 func_80044184(s32 x, s32 y) {
     /* Reuse a0 for the surface after the last use of x. */
     register s32 surface asm("a0") = x;
 
-    top = *D_1F800278++;
+    top = *sp_CollRecords++;
     if ((u16)(y - top + 16) > 32) {
-        D_1F800278 += 2;
+        sp_CollRecords += 2;
         return 0;
     }
-    height = *D_1F800278++;
+    height = *sp_CollRecords++;
     if (!height) {
-        D_1F800278++;
+        sp_CollRecords++;
         surface = top;
     } else {
         /* Keep the shifted x coordinate and the slope offset in v0
@@ -1568,7 +1568,7 @@ s32 func_80044184(s32 x, s32 y) {
         register s32 offset asm("v0");
         s32 localX;
 
-        packed = *D_1F800278++;
+        packed = *sp_CollRecords++;
         lo = packed & 15;
         width = (packed >> 4) & 15;
         if (!width) {
@@ -1595,9 +1595,9 @@ s32 func_80044184(s32 x, s32 y) {
 s32 func_800442FC(x, y) s16 x; s16 y; {
     u16 h, w, top;
     s16 lo, hi, bot;
-    top = *D_1F800278++;
-    h = *D_1F800278++;
-    w = *D_1F800278++;
+    top = *sp_CollRecords++;
+    h = *sp_CollRecords++;
+    w = *sp_CollRecords++;
     lo = w & 0xF;
     hi = (w >> 4) & 0xF;
     bot = top + h;
@@ -1620,15 +1620,15 @@ s16 func_800443CC(void *obj, s32 x, s32 y) {
     /* Share a0 between the point test and the four directional results. */
     register s32 hit __asm__("$4");
 
-    count = *D_1F800278++;
+    count = *sp_CollRecords++;
     if (!count) {
         return 0;
     }
     do {
-        flags = *D_1F800278++;
+        flags = *sp_CollRecords++;
         count--;
         if (!(flags & 0x1F)) {
-            D_1F800278 += 3;
+            sp_CollRecords += 3;
             continue;
         }
         hit = 0;
@@ -1638,9 +1638,9 @@ s16 func_800443CC(void *obj, s32 x, s32 y) {
                 s32 inside;
                 u16 h, w, top;
                 s16 lo, hi, bot;
-                top = *D_1F800278++;
-                h = *D_1F800278++;
-                w = *D_1F800278++;
+                top = *sp_CollRecords++;
+                h = *sp_CollRecords++;
+                w = *sp_CollRecords++;
                 lo = w & 0xF;
                 hi = (w >> 4) & 0xF;
                 bot = top + h;
@@ -1674,16 +1674,16 @@ s16 func_800443CC(void *obj, s32 x, s32 y) {
             }
         }
         if (hit) {
-            D_1F800282 = flags;
+            sp_GroundAttr = flags;
             return 1;
         }
     } while (count);
     return 0;
 }
 
-/* Look up collision height at (x, a2) for obj (stores lookup in D_1F800278) and run a probe routine; returns its s16 result. */
+/* Look up collision height at (x, a2) for obj (stores lookup in sp_CollRecords) and run a probe routine; returns its s16 result. */
 s16 func_80044620(u8 *a0, s16 a1, s16 a2) {
-    D_1F800278 = (u16 *)func_80042654(a1, *(s16 *)(*(u8 **)(a0 + 0x44) + 2));
+    sp_CollRecords = (u16 *)Coll_SelectStrip(a1, *(s16 *)(*(u8 **)(a0 + 0x44) + 2));
     return func_800443CC(a0, a1, a2);
 }
 
@@ -1705,9 +1705,9 @@ s16 func_80044694(Obj *obj, s16 x, s16 y) {
     /* Keep the low half of Y in s2 for the wrapping subtraction. */
     register s16 probe asm("s2");
 
-    D_1F800278 = (u16 *)func_80042654(x, depth->h.i);
+    sp_CollRecords = (u16 *)Coll_SelectStrip(x, depth->h.i);
     probe = y;
-    test = (s16)*D_1F800278++;
+    test = (s16)*sp_CollRecords++;
     count = test;
     if (!test) {
         return 0;
@@ -1716,15 +1716,15 @@ s16 func_80044694(Obj *obj, s16 x, s16 y) {
     py = y;
     do {
         count--;
-        flags = *D_1F800278++;
+        flags = *sp_CollRecords++;
         if (!(flags & 12)) {
-            D_1F800278 += 3;
+            sp_CollRecords += 3;
             seen++;
             goto skip;
         }
-        top = *D_1F800278++;
-        height = *D_1F800278++;
-        packed = *D_1F800278++;
+        top = *sp_CollRecords++;
+        height = *sp_CollRecords++;
+        packed = *sp_CollRecords++;
         if (!height) {
             goto skip;
         }
@@ -1796,9 +1796,9 @@ s16 func_800448D4(Obj *obj, s16 x, s16 y) {
     /* Keep the low half of Y in s2 for the wrapping subtraction. */
     register s16 probe asm("s2");
 
-    D_1F800278 = (u16 *)func_80042654(x, depth->h.i);
+    sp_CollRecords = (u16 *)Coll_SelectStrip(x, depth->h.i);
     probe = y;
-    test = (s16)*D_1F800278++;
+    test = (s16)*sp_CollRecords++;
     count = test;
     if (!test) {
         return 0;
@@ -1807,15 +1807,15 @@ s16 func_800448D4(Obj *obj, s16 x, s16 y) {
     py = y;
     do {
         count--;
-        flags = *D_1F800278++;
+        flags = *sp_CollRecords++;
         if (!(flags & 12) || (flags & 16)) {
-            D_1F800278 += 3;
+            sp_CollRecords += 3;
             seen++;
             goto skip;
         }
-        top = *D_1F800278++;
-        height = *D_1F800278++;
-        packed = *D_1F800278++;
+        top = *sp_CollRecords++;
+        height = *sp_CollRecords++;
+        packed = *sp_CollRecords++;
         if (!height) {
             goto skip;
         }
@@ -1899,7 +1899,7 @@ s16 func_80044B0C(p, xArg, yArg, modeArg)
         /* Copy modeArg into v1 before the count branch so D_8007EB44 indexing stays in v0/v1. */
         register s32 m asm("v1") = modeArg;
         savedY = yArg;
-        if ((count = (s16)*D_1F800278++)) {
+        if ((count = (s16)*sp_CollRecords++)) {
             s32 savedMode;
             u8 **savedTable;
             retries = 0;
@@ -1916,10 +1916,10 @@ s16 func_80044B0C(p, xArg, yArg, modeArg)
             }
             while (count) {
 loop_top:
-                flags = *D_1F800278++;
-                top = *D_1F800278++;
-                height = *D_1F800278++;
-                packed = *D_1F800278++;
+                flags = *sp_CollRecords++;
+                top = *sp_CollRecords++;
+                height = *sp_CollRecords++;
+                packed = *sp_CollRecords++;
                 h = (s16)height;
                 count--;
                 if (!h) {
@@ -1968,17 +1968,17 @@ loop_top:
                                 entry = (u16 *)base + ((nx16 >> 16) / 8);
                                 off = *entry;
                                 entry = (u16 *)(base + off);
-                                D_1F800278 = entry;
+                                sp_CollRecords = entry;
                             } else {
-                                D_1F800278 = (u16 *)func_80042654((s16)nx, ((Obj *)p)->xRef2->h.i);
+                                sp_CollRecords = (u16 *)Coll_SelectStrip((s16)nx, ((Obj *)p)->xRef2->h.i);
                             }
                         }
-                        if ((count = (s16)*D_1F800278++)) {
+                        if ((count = (s16)*sp_CollRecords++)) {
                             goto loop_top;
                         }
                         break;
                     } else if ((flags & 0x4008) == 0x4008) {
-                        /* Load width into a0 before the range check so it stays ready for func_80023168. */
+                        /* Load width into a0 before the range check so it stays ready for Math_Atan2. */
                         register s32 w asm("a0") = width;
                         if (lo + w < col) {
                             continue;
@@ -2001,7 +2001,7 @@ loop_top:
                             x -= d;
                         }
                         {
-                            s16 ang = func_80023168(w, (s16)height);
+                            s16 ang = Math_Atan2(w, (s16)height);
                             D_1F80027C = ang;
                             if (ang < 64) {
                                 D_1F80027C = ang + 192;
@@ -2064,13 +2064,13 @@ loop_top:
                                 entry = (u16 *)base + ((nx16 >> 16) / 8);
                                 off = *entry;
                                 entry = (u16 *)(base + off);
-                                D_1F800278 = entry;
+                                sp_CollRecords = entry;
                             } else {
                                 register s32 argX asm("a0") = (u32)nx << 16;
-                                D_1F800278 = (u16 *)func_80042654(argX >> 16, ((Obj *)p)->xRef2->h.i);
+                                sp_CollRecords = (u16 *)Coll_SelectStrip(argX >> 16, ((Obj *)p)->xRef2->h.i);
                             }
                         }
-                        if ((count = (s16)*D_1F800278++)) {
+                        if ((count = (s16)*sp_CollRecords++)) {
                             goto loop_top;
                         }
                         break;
@@ -2098,7 +2098,7 @@ loop_top:
                             x -= d;
                         }
                         {
-                            s16 ang = func_80023168(w, (s16)height);
+                            s16 ang = Math_Atan2(w, (s16)height);
                             D_1F80027C = ang;
                             if (ang < 64) {
                                 D_1F80027C = ang + 192;
@@ -2144,9 +2144,9 @@ loop_top:
     return 0;
 }
 
-/* Look up collision height at (x, a2) for obj (stores lookup in D_1F800278) and run a probe routine; returns its s16 result. */
+/* Look up collision height at (x, a2) for obj (stores lookup in sp_CollRecords) and run a probe routine; returns its s16 result. */
 s16 func_800450FC(u8 *a0, s16 a1, s16 a2) {
-    D_1F800278 = (u16 *)func_80042654(a1, *(s16 *)(*(u8 **)(a0 + 0x44) + 2));
+    sp_CollRecords = (u16 *)Coll_SelectStrip(a1, *(s16 *)(*(u8 **)(a0 + 0x44) + 2));
     return func_80044B0C(a0, a1, a2, -1);
 }
 
@@ -2157,24 +2157,24 @@ s32 func_80045174(Obj *obj, s32 x, s32 y) {
     u16 flags, packed;
     s16 top, height, width, delta;
 
-    D_1F800278 = (u16 *)func_80042654((s16)x, obj->xRef2->h.i);
-    test = (s16)*D_1F800278++;
+    sp_CollRecords = (u16 *)Coll_SelectStrip((s16)x, obj->xRef2->h.i);
+    test = (s16)*sp_CollRecords++;
     count = test;
     goto check;
     do {
-        flags = *D_1F800278++;
+        flags = *sp_CollRecords++;
         count--;
         if (!(flags & 0x4000)) {
-            D_1F800278 += 3;
+            sp_CollRecords += 3;
             goto next;
         }
         if (flags & 0x10) {
-            D_1F800278 += 3;
+            sp_CollRecords += 3;
             goto next;
         }
-        top = *D_1F800278++;
-        height = *D_1F800278++;
-        packed = *D_1F800278++;
+        top = *sp_CollRecords++;
+        height = *sp_CollRecords++;
+        packed = *sp_CollRecords++;
         if (!height) {
             goto next;
         }
@@ -2185,7 +2185,7 @@ s32 func_80045174(Obj *obj, s32 x, s32 y) {
                 return 0;
             }
         } else {
-            D_1F80027C = func_80023168(width, height);
+            D_1F80027C = Math_Atan2(width, height);
             if (D_1F80027C < 64) {
                 D_1F80027C += 192;
             } else if (D_1F80027C > 192) {
@@ -2220,35 +2220,35 @@ s16 func_80045310(obj, x, y)
     u16 flags, packed;
     u8 unused[8]; /* Preserve the original frame size. */
 
-    D_1F800278 = (u16 *)func_80042654((s16)x, obj->xRef2->h.i);
-    count = *D_1F800278++;
+    sp_CollRecords = (u16 *)Coll_SelectStrip((s16)x, obj->xRef2->h.i);
+    count = *sp_CollRecords++;
     if (!count) {
         return 0;
     }
     seen = 0;
     do {
-        flags = *D_1F800278++;
+        flags = *sp_CollRecords++;
         count--;
         if (flags & 0x10) {
-            D_1F800278 += 3;
+            sp_CollRecords += 3;
             continue;
         }
         if (!(flags & 1)) {
-            D_1F800278 += 3;
+            sp_CollRecords += 3;
             seen++;
             continue;
         }
-        top = *D_1F800278++;
+        top = *sp_CollRecords++;
         if (seen && y > top + 16) {
             return 0;
         }
-        height = *D_1F800278++;
+        height = *sp_CollRecords++;
         seen++;
         if (!height) {
-            D_1F800278++;
+            sp_CollRecords++;
             surface = top;
         } else {
-            packed = *D_1F800278++;
+            packed = *sp_CollRecords++;
             lo = packed & 15;
             width = (packed >> 4) & 15;
             if (!width) {
@@ -2267,7 +2267,7 @@ s16 func_80045310(obj, x, y)
         if (delta <= 0) {
             D_1F80027E = height;
             D_1F800280 = top;
-            D_1F800282 = flags;
+            sp_GroundAttr = flags;
             D_1F800284 = (flags & 0xE00) >> 9;
             return 1;
         }
@@ -2276,7 +2276,7 @@ s16 func_80045310(obj, x, y)
 }
 
 /* Test for a flat or sloped blocking surface at or above the probe. */
-s16 func_80045570(obj, x, y)
+s16 Coll_TestBlocking(obj, x, y)
     Obj *obj;
     s32 x;
     s16 y;
@@ -2291,35 +2291,35 @@ s16 func_80045570(obj, x, y)
     u16 flags, packed;
     u8 unused[16]; /* Preserve the original frame size. */
 
-    D_1F800278 = (u16 *)func_80042654((s16)x, obj->xRef2->h.i);
-    count = *D_1F800278++;
+    sp_CollRecords = (u16 *)Coll_SelectStrip((s16)x, obj->xRef2->h.i);
+    count = *sp_CollRecords++;
     if (!count) {
         return 0;
     }
     do {
-        flags = *D_1F800278++;
+        flags = *sp_CollRecords++;
         count--;
         if (!(flags & 2)) {
-            D_1F800278 += 3;
+            sp_CollRecords += 3;
             continue;
         }
         if (flags & 0x10) {
-            D_1F800278 += 3;
+            sp_CollRecords += 3;
             continue;
         }
         {
-            register s32 level __asm__("$2") = (s16)*D_1F800278++;
+            register s32 level __asm__("$2") = (s16)*sp_CollRecords++;
             top = level;
             if (y < level - 16) {
                 break;
             }
         }
-        height = *D_1F800278++;
+        height = *sp_CollRecords++;
         if (!height) {
-            D_1F800278++;
+            sp_CollRecords++;
             surface = top;
         } else {
-            packed = *D_1F800278++;
+            packed = *sp_CollRecords++;
             lo = packed & 15;
             width = (packed >> 4) & 15;
             if (!width) {
@@ -2353,25 +2353,25 @@ s32 func_80045780(s32 x, s32 y, s32 z) {
     s16 height;
     s16 delta;
 
-    D_1F800278 = (u16 *)func_80042654((s16)x, (s16)z);
+    sp_CollRecords = (u16 *)Coll_SelectStrip((s16)x, (s16)z);
     /* Test the signed record count directly on entry. */
-    test = (s16)*D_1F800278++;
+    test = (s16)*sp_CollRecords++;
     count = test;
     goto check;
     do {
-        flags = *D_1F800278++;
+        flags = *sp_CollRecords++;
         count--;
         if (!(flags & 0x4000)) {
-            D_1F800278 += 3;
+            sp_CollRecords += 3;
             goto next;
         }
         if (!(flags & 0x10)) {
-            D_1F800278 += 3;
+            sp_CollRecords += 3;
             goto next;
         }
-        top = *D_1F800278++;
-        height = *D_1F800278++;
-        D_1F800278++;
+        top = *sp_CollRecords++;
+        height = *sp_CollRecords++;
+        sp_CollRecords++;
         delta = y - top - height;
         if ((u16)(delta - 1) > -height) {
             if (delta > 0) {
@@ -2409,25 +2409,25 @@ s32 func_800458B0(s32 x, s32 y, s32 z) {
     s16 height;
     s16 delta;
 
-    D_1F800278 = (u16 *)func_80042654((s16)x, (s16)z);
+    sp_CollRecords = (u16 *)Coll_SelectStrip((s16)x, (s16)z);
     /* Test the signed record count directly on entry. */
-    test = (s16)*D_1F800278++;
+    test = (s16)*sp_CollRecords++;
     count = test;
     goto check;
     do {
-        flags = *D_1F800278++;
+        flags = *sp_CollRecords++;
         count--;
         if (!(flags & 0x4000)) {
-            D_1F800278 += 3;
+            sp_CollRecords += 3;
             goto next;
         }
         if (!(flags & 0x10)) {
-            D_1F800278 += 3;
+            sp_CollRecords += 3;
             goto next;
         }
-        top = *D_1F800278++;
-        height = *D_1F800278++;
-        D_1F800278++;
+        top = *sp_CollRecords++;
+        height = *sp_CollRecords++;
+        sp_CollRecords++;
         delta = y - top - height;
         if ((u16)(delta - 1) > -height) {
             if (delta > 0) {
@@ -2460,8 +2460,8 @@ s32 func_jp_80043154(Obj *obj) {
     s32 unused;
     s16 count;
 
-    D_1F800278 = (u16 *)func_80042654(obj->xRef->h.i, obj->xRef2->h.i);
-    count = *D_1F800278++;
+    sp_CollRecords = (u16 *)Coll_SelectStrip(obj->xRef->h.i, obj->xRef2->h.i);
+    count = *sp_CollRecords++;
     if (!count) {
         return 0;
     }
@@ -2472,15 +2472,15 @@ s32 func_jp_80043154(Obj *obj) {
         register s16 height asm("a0");
 
         count--;
-        flags = *D_1F800278++;
-        top = *D_1F800278++;
-        height = *D_1F800278++;
-        D_1F800278++;
+        flags = *sp_CollRecords++;
+        top = *sp_CollRecords++;
+        height = *sp_CollRecords++;
+        sp_CollRecords++;
         if ((s16)(top + height - obj->y.h.i) <= 0) {
             D_1F800284 = (flags & 0xE00) >> 9;
             D_1F80027E = height;
             D_1F800280 = top;
-            D_1F800282 = flags;
+            sp_GroundAttr = flags;
             if (((flags >> 5) & 0xF) == 13) {
                 obj->pad9F[2] = 2;
                 return 1;

@@ -56,21 +56,21 @@ void func_801167B8(Obj *obj) {
             break;
         }
         obj->model = D_1F8002C8[3];
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         break;
     case 1:
         /* The halfword store keeps the camera reads on opposite sides of X. */
         *(s16 *)((u8 *)obj + 0x12) = obj->unk30 - D_1F800176;
         obj->y.h.i = obj->unk34 - D_1F800186;
         obj->inView = 1;
-        func_80018C40(obj);
-        func_80022A50(obj);
+        ObjList3_Push(obj);
+        Anim_Tick(obj);
         break;
     case 2:
         obj->state++;
         break;
     case 3:
-        func_80018780(obj);
+        Actor_FreeType3(obj);
         break;
     }
 }

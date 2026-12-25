@@ -573,7 +573,6 @@ D_jp_x03_80135108 = 0x80135108;
 D_jp_x03_80138D80 = 0x80138D80; // absolute:True
 
 // JP x03 area-code missing main/common/overlay symbols (absolute:True)
-D_8001F1C0 = 0x8001D5E0; // absolute:True
 D_800771F0 = 0x800716B8; // absolute:True
 D_80077208 = 0x800716D0; // absolute:True
 D_80077214 = 0x800716DC; // absolute:True
@@ -652,8 +651,8 @@ D_80138D74 = 0x801367D8; // absolute:True
 D_80138D78 = 0x801367DC; // absolute:True
 D_80138D7C = 0x801367E0; // absolute:True
 D_8013972C = 0x80137184; // absolute:True
-func_80020FAC = 0x8001F2D0; // absolute:True
-func_8002C7D8 = 0x8002AAC4; // absolute:True
+Sound_StopAll = 0x8001F2D0; // absolute:True
+Camera_UpdateAndClamp = 0x8002AAC4; // absolute:True
 func_800E92D4 = 0x800EB894; // absolute:True
 func_800EEFEC = 0x800EFDF8; // absolute:True
 func_800FB38C = 0x800FBC9C; // absolute:True

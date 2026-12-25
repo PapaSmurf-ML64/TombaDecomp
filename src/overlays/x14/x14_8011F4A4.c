@@ -8,19 +8,19 @@ void func_8011F4A4(Obj *obj) {
     switch (obj->unk7) {
     case 0:
         work->repeats = 1;
-        work->variant = func_80022570() & 3;
+        work->variant = Rand() & 3;
         func_8011CBD0(obj, 20);
         obj->unk7++;
         func_8011EB94();
         break;
     case 1:
-        if (func_80022A50(obj)) {
+        if (Anim_Tick(obj)) {
             func_8011CBD0(obj, 21);
             obj->unk7++;
         }
         break;
     case 2:
-        if (func_80022A50(obj)) {
+        if (Anim_Tick(obj)) {
             func_80123B8C(obj, 1, (u8)work->variant);
             func_8011CC8C(obj);
 #ifndef VERSION_JP
@@ -31,7 +31,7 @@ void func_8011F4A4(Obj *obj) {
         }
         break;
     case 3:
-        if (func_80022A50(obj)) {
+        if (Anim_Tick(obj)) {
             if (work->repeats) {
                 work->repeats--;
                 work->variant = (work->variant + 1) & 3;
@@ -49,7 +49,7 @@ void func_8011F4A4(Obj *obj) {
         }
         break;
     case 4:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (--obj->timer == -1) {
             obj->substate++;
             obj->substate2 = 0;

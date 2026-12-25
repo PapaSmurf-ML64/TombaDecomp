@@ -32,8 +32,8 @@ extern void *D_8001086C[];
 extern void *D_80010860[];
 void func_800E91CC(Obj *obj);
 extern u8 D_8009BCDD;
-void func_800227A4(Obj *obj, s32 angle, s32 speed);
-void func_800288C4(void);
+void Obj_SetVelocityFromAngle2(Obj *obj, s32 angle, s32 speed);
+void Pad_AnalogToButtons(void);
 void func_800EA1F0(Obj *obj);
 extern u16 D_1F8001FE;
 extern u8 D_8009EB58[];
@@ -102,8 +102,8 @@ extern u8 D_8009C292, D_8009C24F, D_8009BCA6;
 
 /* Run the two-speaker conversation from the progress-dependent starting line. */
 void func_800F6600(Obj *obj) {
-    Obj *first = D_8009E640[0];
-    Obj *second = D_8009E640[1];
+    Obj *first = g_ScriptObjSlots[0];
+    Obj *second = g_ScriptObjSlots[1];
     SPos pos;
 
     switch (obj->substate2) {
@@ -228,7 +228,7 @@ void func_800F6600(Obj *obj) {
             first->parent->state = 3;
             func_800EDBE8(first, 3, 0);
             func_800EDBE8(second, 3, 0);
-            func_80029788(0x79, 1, 1);
+            Inventory_Add(0x79, 1, 1);
             obj->unk8 = 60;
             obj->substate2++;
         }
@@ -297,7 +297,7 @@ void func_800F6600(Obj *obj) {
             second->parent = func_800307AC(2, 16, &pos);
             func_800EDBE8(first, 3, 0);
             func_800EDBE8(second, 11, 0);
-            func_80029788(7, 1, 1);
+            Inventory_Add(7, 1, 1);
             obj->substate2++;
         }
         break;
@@ -308,8 +308,8 @@ void func_800F6600(Obj *obj) {
             first->parent = func_800307AC(2, 17, &pos);
             func_800EDBE8(first, 11, 0);
             func_800EDBE8(second, 3, 0);
-            func_80029A84();
-            func_80031124(0x15, 3);
+            Health_Refill();
+            Text_AllocObject(0x15, 3);
             obj->substate2++;
         }
         break;
@@ -358,7 +358,7 @@ extern u8 D_8009C253;
 
 /* Select the conversation by progress, exchange items and release the player after a delay. */
 void func_800F70D8(Obj *obj) {
-    Obj *speaker = D_8009E640[2];
+    Obj *speaker = g_ScriptObjSlots[2];
     SPos pos;
 
     switch (obj->substate2) {
@@ -406,7 +406,7 @@ void func_800F70D8(Obj *obj) {
         }
         break;
     case 1:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (--obj->unk8 <= 0) {
             pos = *(SPos *)&speaker->x;
             pos.x -= 80;
@@ -417,7 +417,7 @@ void func_800F70D8(Obj *obj) {
         }
         break;
     case 2:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (speaker->parent->state == 2) {
             speaker->parent->state = 3;
             pos = *(SPos *)&speaker->x;
@@ -430,7 +430,7 @@ void func_800F70D8(Obj *obj) {
         }
         break;
     case 3:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (speaker->parent->state == 2) {
             speaker->parent->state = 3;
             pos = *(SPos *)&speaker->x;
@@ -443,7 +443,7 @@ void func_800F70D8(Obj *obj) {
         }
         break;
     case 4:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (speaker->parent->state == 2) {
             speaker->parent->state = 3;
 #ifdef VERSION_JP
@@ -473,7 +473,7 @@ void func_800F70D8(Obj *obj) {
         obj->substate2++;
         break;
     case 6:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (speaker->parent->state == 2) {
             speaker->parent->state = 3;
             pos = *(SPos *)&speaker->x;
@@ -495,18 +495,18 @@ void func_800F70D8(Obj *obj) {
                 if (D_8009C443 < 10) {
                     obj->substate2 = 9;
                 } else if (D_8009C443 >= 15) {
-                    func_80029944(0x37, 15);
+                    Inventory_Remove(0x37, 15);
                     speaker->parent = func_800307AC(2, 0x2F, &pos);
                     obj->substate2 = 8;
                 } else {
-                    func_80029944(0x37, 10);
+                    Inventory_Remove(0x37, 10);
                     speaker->parent = func_800307AC(2, 0x2E, &pos);
                     obj->substate2 = 7;
                 }
                 break;
             case 1:
                 if (D_8009C443 >= 5) {
-                    func_80029944(0x37, 5);
+                    Inventory_Remove(0x37, 5);
                     speaker->parent = func_800307AC(2, 0x2F, &pos);
                     obj->substate2 = 8;
                 } else {
@@ -522,21 +522,21 @@ void func_800F70D8(Obj *obj) {
         }
         break;
     case 7:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (speaker->parent->state == 2) {
 #ifdef VERSION_JP
             speaker->parent->state = 3;
-            func_80029788(0x1F, 1, 1);
-            func_80029788(0x1F, 1, 1);
-            func_80029944(0x37, D_8009C443);
+            Inventory_Add(0x1F, 1, 1);
+            Inventory_Add(0x1F, 1, 1);
+            Inventory_Remove(0x37, D_8009C443);
             func_8001E31C(0x2F, 0);
             obj->substate2 = 9;
 #else
             u8 *progress = &D_8009C374;
 
             speaker->parent->state = 3;
-            func_80029788(0x1F, 1, 1);
-            func_80029788(0x1F, 1, 1);
+            Inventory_Add(0x1F, 1, 1);
+            Inventory_Add(0x1F, 1, 1);
             *progress |= 1;
             if (D_8009C13B != 255) {
                 func_8001E31C(0x2F, 0);
@@ -549,19 +549,19 @@ void func_800F70D8(Obj *obj) {
         }
         break;
     case 8:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (speaker->parent->state == 2) {
 #ifdef VERSION_JP
             speaker->parent->state = 3;
-            func_80029788(0x5E, 1, 1);
-            func_80029944(0x37, D_8009C443);
+            Inventory_Add(0x5E, 1, 1);
+            Inventory_Remove(0x37, D_8009C443);
             func_8001E31C(0x2F, 0);
             obj->substate2 = 9;
 #else
             u8 *progress = &D_8009C374;
 
             speaker->parent->state = 3;
-            func_80029788(0x5E, 1, 1);
+            Inventory_Add(0x5E, 1, 1);
             *progress |= 2;
             if (D_8009C13B != 255) {
                 func_8001E31C(0x2F, 0);
@@ -720,7 +720,7 @@ void func_800F78A0(Obj *obj) {
             do {
                 speaker->xRef->h.i = x + 8;
             } while (0);
-            speaker->y.h.i = D_800A53AE - 8;
+            speaker->y.h.i = g_PlayerY - 8;
             obj->unk8 = 16;
             obj->substate2++;
         }
@@ -731,14 +731,14 @@ void func_800F78A0(Obj *obj) {
             s16 **anim = &D_800A53BC;
 
             *anim = D_80010844;
-            func_800229FC((Obj *)((u8 *)anim - 0x24));
+            Anim_ReloadCountdown((Obj *)((u8 *)anim - 0x24));
             obj->substate2++;
         }
         break;
     case 17:
         *(s32 *)D_800A53D8 -= 0x28000;
         speaker->xRef->h.i = D_800A53D8[1] + 8;
-        func_80022A50(&D_800A5398);
+        Anim_Tick(&g_Player);
         break;
     }
 }
@@ -757,7 +757,7 @@ void func_800F7D5C(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         D_800A53D8[1] = speaker->xRef->h.i + 0x20;
-        D_800A53AE = speaker->y.h.i;
+        g_PlayerY = speaker->y.h.i;
         obj->substate2++;
         /* fall through */
     case 1:
@@ -850,7 +850,7 @@ void func_800F7F30(Obj *obj) {
         if (helper->state == 2) {
             helper->state = 3;
 #ifndef VERSION_JP
-            if (D_800A53AE > speaker->y.h.i) {
+            if (g_PlayerY > speaker->y.h.i) {
                 func_800EDBE8(speaker, 6, 0);
                 obj->substate2++;
             } else
@@ -873,7 +873,7 @@ void func_800F7F30(Obj *obj) {
         speaker->xRef->w -= 0x10000;
         if (speaker->xRef->h.i < 0x10E) {
             /* D_8009C258, stored through the game state so unk40 is reloaded. */
-            ((u8 *)&D_8009BCA0)[0x5B8] = 2;
+            ((u8 *)&g_GameState)[0x5B8] = 2;
             speaker->xRef->h.i = 0x10E;
             func_800EDBE8(speaker, 1, 0);
             speaker->dirFlags = 1;
@@ -945,7 +945,7 @@ void func_800F81D8(Obj *obj) {
         if (helper->state == 2) {
             helper->state = 3;
 #ifndef VERSION_JP
-            if (D_800A53AE > speaker->y.h.i) {
+            if (g_PlayerY > speaker->y.h.i) {
                 func_800EDBE8(speaker, 6, 0);
                 obj->substate2++;
             } else
@@ -968,7 +968,7 @@ void func_800F81D8(Obj *obj) {
         speaker->xRef->w += 0x10000;
         if (speaker->xRef->h.i >= 0x147) {
             /* D_8009C258, stored through the game state so unk40 is reloaded. */
-            ((u8 *)&D_8009BCA0)[0x5B8] = 2;
+            ((u8 *)&g_GameState)[0x5B8] = 2;
             speaker->xRef->h.i = 0x146;
             func_800EDBE8(speaker, 1, 0);
             speaker->dirFlags = 1;
@@ -1041,7 +1041,7 @@ void func_800F8480(Obj *obj) {
         }
         break;
 #else
-        if (D_800A53AE < 0xC6) {
+        if (g_PlayerY < 0xC6) {
             if (D_800A53D8[1] < speaker->xRef->h.i) {
                 speaker->dirFlags = 2;
             } else {
@@ -1122,7 +1122,7 @@ void func_800F869C(Obj *obj) {
         D_800A539E = 0;
         D_800A53C6 = 4;
 #else
-        if (D_800A53AE < 0xC6) {
+        if (g_PlayerY < 0xC6) {
             if (D_800A53D8[1] < speaker->xRef->h.i) {
                 speaker->dirFlags = 2;
             } else {
@@ -1151,7 +1151,7 @@ void func_800F869C(Obj *obj) {
         if (helper->state == 2) {
             helper->state = 3;
             func_8001E31C(0xA7, 1);
-            func_80029788(0x68, 1, 1);
+            Inventory_Add(0x68, 1, 1);
 #ifdef VERSION_JP
             func_800EDBE8(speaker, 0, 0);
 #else
@@ -1235,8 +1235,8 @@ void func_800F8974(Obj *obj) {
         }
     }
     if (D_800A5403 == 3) {
-        if (((u8 *)&D_8009BCA0)[0x5B1] == 0) {
-            ((u8 *)&D_8009BCA0)[0x5B1] = 1;
+        if (((u8 *)&g_GameState)[0x5B1] == 0) {
+            ((u8 *)&g_GameState)[0x5B1] = 1;
             obj->substate = 2;
             obj->substate2 = 0;
         }
@@ -1246,8 +1246,8 @@ void func_800F8974(Obj *obj) {
             obj->substate2 = 0;
         }
     }
-    if (((u8 *)&D_8009BCA0)[0x66C] != 0) {
-        ((u8 *)&D_8009BCA0)[0x66C] = 0;
+    if (((u8 *)&g_GameState)[0x66C] != 0) {
+        ((u8 *)&g_GameState)[0x66C] = 0;
         if (D_8009C305 == 1) {
             D_8009C305++;
             D_8009C141 = 2;
@@ -1256,8 +1256,8 @@ void func_800F8974(Obj *obj) {
         obj->substate2 = 0;
     }
     if (D_800A5403 == 0) {
-        if (((u8 *)&D_8009BCA0)[0x5B4] != 0) {
-            ((u8 *)&D_8009BCA0)[0x5B4] = 0;
+        if (((u8 *)&g_GameState)[0x5B4] != 0) {
+            ((u8 *)&g_GameState)[0x5B4] = 0;
             if (D_8009C13D == 2) {
                 obj->substate = 6;
                 obj->substate2 = 1;
@@ -1266,8 +1266,8 @@ void func_800F8974(Obj *obj) {
                 obj->substate2 = 0;
             }
         }
-        if (((u8 *)&D_8009BCA0)[0x5BA] != 0) {
-            ((u8 *)&D_8009BCA0)[0x5BA] = 0;
+        if (((u8 *)&g_GameState)[0x5BA] != 0) {
+            ((u8 *)&g_GameState)[0x5BA] = 0;
             obj->substate = 5;
             obj->substate2 = 0;
         }
@@ -1280,8 +1280,8 @@ void func_800F8974(Obj *obj) {
             obj->substate = 6;
             obj->substate2 = 0;
         }
-        if (((u8 *)&D_8009BCA0)[0x68E] != 0) {
-            ((u8 *)&D_8009BCA0)[0x68E] = 0;
+        if (((u8 *)&g_GameState)[0x68E] != 0) {
+            ((u8 *)&g_GameState)[0x68E] = 0;
             obj->substate = 0xB;
             obj->substate2 = 0;
         }
@@ -1297,8 +1297,8 @@ extern u8 D_8009C294;
 
 /* Alternate two speakers, skipping the opening exchange on repeat visits. */
 void func_800F8BDC(Obj *obj) {
-    Obj *first = D_8009E640[0];
-    Obj *second = D_8009E640[1];
+    Obj *first = g_ScriptObjSlots[0];
+    Obj *second = g_ScriptObjSlots[1];
     SPos pos;
 
     switch (obj->substate2) {
@@ -1466,7 +1466,7 @@ void func_800F8BDC(Obj *obj) {
 void func_800F91E4(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        if (D_8009C141 == 0 && D_8009BCA0.unk2 != 0) {
+        if (D_8009C141 == 0 && g_GameState.unk2 != 0) {
             func_8001E220(0x35, 0, 0);
             obj->substate2++;
         }
@@ -1544,8 +1544,8 @@ void func_800F9278(Obj *obj) {
    the map selection D_800A5403 is 1. Step 9 is func_800F91E4 inlined. */
 void func_800F9424(Obj *obj) {
     /* D_8009C292, read through the game state so its address is loaded once. */
-    if (D_800A5403 != 1 && ((u8 *)&D_8009BCA0)[0x5F2] == 1) {
-        ((u8 *)&D_8009BCA0)[0x5F2] = 2;
+    if (D_800A5403 != 1 && ((u8 *)&g_GameState)[0x5F2] == 1) {
+        ((u8 *)&g_GameState)[0x5F2] = 2;
     }
     switch (obj->substate) {
     case 0:
@@ -1577,7 +1577,7 @@ void func_800F9424(Obj *obj) {
     case 9:
         switch (obj->substate2) {
         case 0:
-            if (D_8009C141 == 0 && D_8009BCA0.unk2 != 0) {
+            if (D_8009C141 == 0 && g_GameState.unk2 != 0) {
                 func_8001E220(0x35, 0, 0);
                 obj->substate2++;
             }
@@ -1606,7 +1606,7 @@ void func_800F95BC(u8 *task) {
 }
 
 /* Menu task: 0 = init (func_800F5F20), 1 = update, 2 = close, 3 = free
-   (func_8001891C). */
+   (ObjPool10_Free). */
 void func_800F95C8(Obj *obj) {
     switch (obj->state) {
     case 0:
@@ -1620,7 +1620,7 @@ void func_800F95C8(Obj *obj) {
         obj->state = 3;
         break;
     case 3:
-        func_8001891C((s32 *)obj);
+        ObjPool10_Free((s32 *)obj);
         break;
     }
 }
@@ -1655,7 +1655,7 @@ void func_800F9670(Obj *owner) {
         goto done;
     }
     active = 1;
-    slots = D_8009E640;
+    slots = g_ScriptObjSlots;
     for (; (p = &list[i])->id != 255; i++) {
         Obj *obj;
         /* Bind only the final slot write so the null check can advance the index. */
@@ -1664,7 +1664,7 @@ void func_800F9670(Obj *owner) {
         if (i == active && D_8009C269) {
             continue;
         }
-        obj = func_80018354();
+        obj = Actor_AllocType2();
         if (!obj) {
             continue;
         }

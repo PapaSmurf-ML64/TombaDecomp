@@ -148,5 +148,5 @@ D_800A545C = 0x800A7C3C; // absolute:True
 D_800A5461 = 0x800A7C41; // absolute:True
 D_800A5464 = 0x800A7C44; // absolute:True
 D_800B07D0 = 0x800B2F40; // absolute:True
-func_8004BDE4 = 0x800492AC; // type:func absolute:True
-func_8004C258 = 0x800498AC; // type:func absolute:True
+Text_DrawList = 0x800492AC; // type:func absolute:True
+Gfx_DrawWindow = 0x800498AC; // type:func absolute:True

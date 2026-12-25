@@ -29,7 +29,7 @@ jtbl_800E7988, ...) follow in the header rodata.
 ## Structures
 Shared with other support overlays, see `include/obj.h`:
 - `Obj`: actor. 0x00 active flags, 0x01 "done" flag set before
-  func_80018C40, 0x03 sub-type (indexes animation-set tables), 0x04 state,
+  ObjList3_Push, 0x03 sub-type (indexes animation-set tables), 0x04 state,
   0x05 sub-state, 0x06 sub-sub-state, 0x0F layer, 0x10/0x14/0x18 16.16
   position, 0x24 animation pointer, 0x2E animation base, 0x68 "on flagged
   map cell", 0x6B brightness, 0x90 parent, 0x94 child, 0xB6 character id,
@@ -37,15 +37,15 @@ Shared with other support overlays, see `include/obj.h`:
 - `SAnimSet` (12 bytes): first word is the animation table. Per-character
   tables: D_800FDBD8, D_800FDD84, D_800FDEC0, D_800FDEFC, D_800FDF6C,
   D_800FDFFC.
-- `SGameState` (D_8009BCA0): 0x02, 0x07, 0x0A (pause/event lock),
+- `SGameState` (g_GameState): 0x02, 0x07, 0x0A (pause/event lock),
   0x978 (= D_8009C618, mode byte; 3 = keep own y).
-- `Obj` (D_800A5398): 0x01, 0x05, 0x06, 0xAC.
+- `Obj` (g_Player): 0x01, 0x05, 0x06, 0xAC.
 
 ## Common templates
-- Object task (`switch unk4`): 0 init, 1 func_80022E44 + update, 2 advance,
-  3 func_8001872C (free). E.g. func_800EF5B0, func_800F08C0, ...
-- Menu task: 0 init + advance, 1 update, 2 set 3, 3 func_8001891C.
-- Animation setters: `unk24 = SET[unk3].anims[unk2E + n]; func_80022A24`.
+- Object task (`switch unk4`): 0 init, 1 Obj_DispatchIfVisible + update, 2 advance,
+  3 Actor_FreeType2 (free). E.g. func_800EF5B0, func_800F08C0, ...
+- Menu task: 0 init + advance, 1 update, 2 set 3, 3 ObjPool10_Free.
+- Animation setters: `unk24 = SET[unk3].anims[unk2E + n]; Anim_Step`.
 
 ## Functions (matched)
 func_800E8648, func_800E8758, func_800ED440, func_800EDBE8, func_800EDC3C,
@@ -105,7 +105,7 @@ index matches `unkD2`. Both store the new index after restarting.
 
 `func_800EBD48` reads two unsigned 16-bit dimensions from the resource
 at `D_1F800390`, stores both dimensions and their quarter-size values
-in `D_800A39D0`, and copies the next 16 KiB into `D_800FDCB0`.
+in `g_MapView`, and copies the next 16 KiB into `D_800FDCB0`.
 The graphics resource at `D_1F800394` supplies the palette bytes at
 offset `0x14` and the image pointer at offset `0x220`. The routine
 sets up two texture page IDs and loads the palette at VRAM
@@ -115,7 +115,7 @@ sets up two texture page IDs and loads the palette at VRAM
 view coordinates, and calls `func_800EC8A4` before entering state 1.
 The object field `unk1E` is initialized to `0x20C` for graph types 1
 and 2 and to `0x8C` otherwise. State 1 calls the scroll update, sets
-`unk1` to 1, and submits the object through `func_80018D40`.
+`unk1` to 1, and submits the object through `ObjList6_Push`.
 State 2 advances to 3, which releases the object via `func_800188D0`.
 
 ## Progress task
@@ -170,7 +170,7 @@ From the source comments; not yet described in the sections above.
 
 | Function | What it does |
 |---|---|
-| `func_800E7FE0` | Object sub-state machine: 0 = wait for the game-state flag, 1 = track the player's height (func_80029BD8) and run the per-type handler, 2 = done. |
+| `func_800E7FE0` | Object sub-state machine: 0 = wait for the game-state flag, 1 = track the player's height (Event_TryStart) and run the per-type handler, 2 = done. |
 | `func_800E80E0` | Like func_800E8388 with different player x/y trigger windows. |
 | `func_800E821C` | Run the event when the player enters one of the three trigger windows. |
 | `func_800E8388` | Like func_800E7FE0, but the player-height triggers also need the player x inside a window. |
@@ -200,10 +200,10 @@ From the source comments; not yet described in the sections above.
 | `func_800EF984` | Object init from type table D_800FDDD0: animation by unkB4; hidden (unk6B = 0) when unkB6 is set. |
 | `func_800EFD80` | Object init from type table D_800FDE04 (see func_800EF658). |
 | `func_800F03E0` | Object init from type table D_800FDE34 (see func_800EF658); a non-zero unkC sets unkD to 0x80. |
-| `func_800F0590` | Object task: 0 = init (func_800F03E0), 1 = visibility by selector, animate and draw twice, 2 = advance, 3 = free (func_80018780). |
+| `func_800F0590` | Object task: 0 = init (func_800F03E0), 1 = visibility by selector, animate and draw twice, 2 = advance, 3 = free (Actor_FreeType3). |
 | `func_800F06BC` | Initialize the object from D_800FDE58 and select its animation and brightness by mode. In mode 1, a progress flag can move the object to state 3. |
 | `func_800F0968` | Object init: type attributes from the D_800FDE70 entry, animation by the low 7 bits of unkC; bit 7 of unkC skips straight to state 3. |
-| `func_800F0A60` | Object task: 0 = init (inlined func_800F0968), 1 = draw, 2 = advance, 3 = free (func_80018780). |
+| `func_800F0A60` | Object task: 0 = init (inlined func_800F0968), 1 = draw, 2 = advance, 3 = free (Actor_FreeType3). |
 | `func_800F0BAC` | Spawns the helper object (kind 2/4 the first time, counted in C311; kind 2/5 afterwards, or always once C15B is set). |
 | `func_800F1984` | Return immediately. |
 | `func_800F198C` | Return immediately. |
@@ -248,7 +248,7 @@ From the source comments; not yet described in the sections above.
 | `func_800FC294` | Scripted player walk: 0 = lock the game, place the player at (0x74, 0x15A) and start an 84-frame timer; 1 = move the player down one pixel per frame, then unlock and reset. Proposed name: `info2_ScriptedWalkA`. |
 | `func_800FC3C0` | Scripted player walk (cf. func_800FC294): start at (0x12E, 0x197) and walk up (and left every other frame down to x 0x120) for 145 frames. Proposed name: `info2_ScriptedWalkB`. |
 | `func_800FC8B0` | Picks the next sub-state (unk5) from the selector, progress flags and the current stage/area. |
-| `func_800FCE6C` | Object task: 0 = init (func_800FCCA4), 1 = animate while sub-state is 0, 2 = close, 3 = free (func_8001891C). |
+| `func_800FCE6C` | Object task: 0 = init (func_800FCCA4), 1 = animate while sub-state is 0, 2 = close, 3 = free (ObjPool10_Free). |
 | `func_800FD410` | Run two messages, fade down and move the final actor before returning control. |
 | `func_800ECC88` | Resolve player contact and record the object when facing it. |
 | `func_800ECEEC` | Refresh area bounds and check the player against qualifying active objects. Proposed name: `info2_CheckPlayerContacts`. |

@@ -10,7 +10,7 @@ typedef union Fix32 {
     } h;
 } Fix32;
 
-/* Game object. Every object pool (and the player, D_800A5398) uses this
+/* Game object. Every object pool (and the player, g_Player) uses this
    layout; field meanings are partly guessed. */
 typedef struct Obj {
     u8 active;          /* 0x00: active / class */
@@ -149,7 +149,7 @@ typedef struct {
     u16 subtype, unk1A;
 } SpawnRecord;
 
-/* Item graphics descriptor (D_8007E6E4[D_8007E61C[id]]), read by func_8003FDD4. */
+/* Item graphics descriptor (g_ItemDescs[D_8007E61C[id]]), read by Item_InitFromDesc. */
 typedef struct ItemDesc {
     u8 unk0;    /* 0x00: -> obj 0x0A */
     u8 pad1;

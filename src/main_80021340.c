@@ -10,10 +10,10 @@ extern u8 D_8009C62B[];
 
 extern s32 D_8007912C[];
 extern u8 D_80077FA8;
-s32 func_80020778(s16);
-extern s32 func_80020EEC(s32, s32);
-s32 func_80021D70(s32);
-extern void func_80021340(void);
+s32 Seq_StartStage(s16);
+extern s32 Sound_QueueCommand(s32, s32);
+s32 Loader_PublishEntries(s32);
+extern void Loader_Thread(void);
 extern void func_8006E048(void);
 extern void SsEnd(void);
 extern void SpuSetKey(s32, s32);
@@ -33,16 +33,16 @@ extern u8 D_800791A0[][8];
 extern s32 SpuReserveReverbWorkArea(s32);
 extern s32 SpuSetReverbDepth(void *);
 extern u32 SpuSetReverbVoice(s32, u32);
-extern s32 func_8001FF28(s32);
+extern s32 Sound_AllocVoice(s32);
 extern s16 D_800A3030[];
 extern s16 D_800A2790, D_8009B074, D_8009B078;
 extern u8 D_1F8001CF;
-extern void func_8001758C(void);
+extern void Pool_ResetAll(void);
 extern u8 D_800778E4[], D_800778E5[];
 extern Frame8 *D_80077AEC[];
 typedef struct { s32 a, b; } IntPair;
 extern IntPair D_8009E748[];
-extern s32 D_1F800298, D_1F8002AC, D_1F800200;
+extern s32 D_1F800298, D_1F8002AC, sp_RandSeed;
 extern s32 D_80078EB0[];
 extern u16 D_800A2818, D_8009C9F8;
 /* Keep the transition flag and mode stores ordered. */
@@ -56,9 +56,9 @@ extern s16 D_8009BC28[];
 extern u8 D_800B3188[], D_800C3188[], D_800D3188[], D_800D5188[];
 
 extern u8 D_8009BCDC, D_8009BCCF;
-void func_800223A0(s32);
-void func_800222B8(s32, s32);
-void func_80020FAC(void);
+void Loader_QueueSound(s32);
+void Loader_QueueEntry(s32, s32);
+void Sound_StopAll(void);
 s32 func_800E9438(void);
 
 extern s32 D_8009C658[], D_8009C758[];
@@ -98,10 +98,10 @@ s16 SsVabFakeHead(void *, s16, u32);
 s16 SsVabFakeBody(s16);
 
 /* The loader keeps its primary state in the last halfword of STask.pad14. */
-#define LOADER_STATE (*(u16 *)((u8 *)D_1F8001D4 + 0x48))
+#define LOADER_STATE (*(u16 *)((u8 *)sp_CurThread + 0x48))
 
 /* Read queued resources and dispatch decompression, image uploads and sound banks. */
-void func_80021340(void) {
+void Loader_Thread(void) {
     TileRect rect;
     u8 mode;
     s32 status;
@@ -133,7 +133,7 @@ void func_80021340(void) {
     D_8009C8B0 = 0;
     mode = 0x80;
     LOADER_STATE = 0;
-    D_1F8001D4->mode = 0;
+    sp_CurThread->mode = 0;
     while (!CdControl(14, &mode, 0)) {
     }
     for (;;) {
@@ -251,38 +251,38 @@ void func_80021340(void) {
             break;
         case 5:
 #endif
-            switch (D_1F8001D4->mode) {
+            switch (sp_CurThread->mode) {
             case 0:
                 switch (D_1F80028C->flags & 15) {
                 case 0:
                     switch (D_1F80028C->tag & 0xF0) {
-                    case 0x10: D_1F8001D4->mode = 2; break;
-                    case 0x90: D_1F8001D4->mode = 5; break;
+                    case 0x10: sp_CurThread->mode = 2; break;
+                    case 0x90: sp_CurThread->mode = 5; break;
                     }
                     break;
                 case 1:
-                    D_1F8001D4->mode++;
+                    sp_CurThread->mode++;
                     break;
                 case 2:
                 case 4:
                     if ((D_1F80028C->tag & 0xF0) == 0x90) {
-                        D_1F8001D4->mode = 5;
+                        sp_CurThread->mode = 5;
                     } else {
                         goto finish;
                     }
                     break;
                 case 3:
-                    D_1F8001D4->mode = 4;
+                    sp_CurThread->mode = 4;
                     break;
                 }
                 break;
             case 1:
                 if (D_1F80028C->flags & 16) {
-                    func_8003EF50((void *)D_1F800288->b, D_800B3188);
+                    Lz_Decompress((void *)D_1F800288->b, D_800B3188);
                 } else {
-                    func_8003EF50((void *)D_1F800288->b, D_800A3348);
+                    Lz_Decompress((void *)D_1F800288->b, D_800A3348);
                 }
-                D_1F8001D4->mode++;
+                sp_CurThread->mode++;
                 /* Fall through to upload the decompressed image. */
             case 2:
                 /* Image descriptors pack the rectangle into the size and offset words. */
@@ -295,7 +295,7 @@ void func_80021340(void) {
                 } else {
                     LoadImage(&rect, D_800A3348);
                 }
-                D_1F8001D4->mode++;
+                sp_CurThread->mode++;
                 break;
             case 3:
 #ifndef VERSION_JP
@@ -315,7 +315,7 @@ void func_80021340(void) {
                     } while (0);
                     src = D_800A3348;
                 }
-                func_8003EF50(src, dest);
+                Lz_Decompress(src, dest);
                 goto finish;
             case 5:
 #ifdef VERSION_JP
@@ -401,7 +401,7 @@ void func_80021340(void) {
                 }
 #endif
             finish:
-                D_1F8001D4->mode = 0;
+                sp_CurThread->mode = 0;
                 LOADER_STATE++;
                 break;
             }
@@ -411,7 +411,7 @@ void func_80021340(void) {
             D_1F8002A0 = (D_1F8002A0 + 1) & 127;
             if (D_1F80029C == D_1F8002A0) {
                 D_1F8001CE = 1;
-                func_80017208();
+                Thread_ExitSelf();
             } else {
                 LOADER_STATE = 1;
             }
@@ -421,15 +421,15 @@ void func_80021340(void) {
             D_1F8002A0 = (D_1F8002A0 + 1) & 127;
             if (D_1F80029C == D_1F8002A0) {
                 D_1F8001CE = 1;
-                func_80017208();
+                Thread_ExitSelf();
             } else {
                 LOADER_STATE = 1;
-                D_1F8001D4->mode = 0;
+                sp_CurThread->mode = 0;
             }
             break;
 #endif
         }
-        func_800171D4(1);
+        Thread_Yield(1);
     }
 }
 
@@ -463,7 +463,7 @@ s32 func_80021B7C(void) {
 }
 
 /* Append (y,x) to the 128-entry ring buffer D_8009E748. */
-void func_80021B84(s32 x, s32 y) { s32 i = D_1F80029C; D_8009E748[i].a = y; D_8009E748[i].b = x; D_1F80029C = (i + 1) & 0x7F; }
+void Loader_RingAppend(s32 x, s32 y) { s32 i = D_1F80029C; D_8009E748[i].a = y; D_8009E748[i].b = x; D_1F80029C = (i + 1) & 0x7F; }
 
 #ifdef VERSION_JP
 extern u16 D_801FD8E0;
@@ -495,36 +495,36 @@ s32 func_8001FE6C(void *dest, Resource *desc) {
 #endif
 
 /* Load sound bank entry i. */
-void func_80021BC4(s32 a, s32 i) {
+void SoundBank_Load(s32 a, s32 i) {
 #ifdef VERSION_JP
-    func_80021D70(((s32 **)D_8007912C)[a][i]);
+    Loader_PublishEntries(((s32 **)D_8007912C)[a][i]);
     D_1F8001CE = 0;
     if (D_801FD8E0 == 0) {
-        func_80017154(2, func_80021340);
+        Thread_Open(2, Loader_Thread);
     }
 #else
-    func_80021D70(D_8007912C[i]);
+    Loader_PublishEntries(D_8007912C[i]);
 #endif
 }
 
 #ifndef VERSION_JP
-/* Start the sound loader thread (slot 2, func_80021340). */
-void func_80021BF4(void) { D_1F8001CE = 0; func_80017154(2, func_80021340); }
+/* Start the sound loader thread (slot 2, Loader_Thread). */
+void Loader_Start(void) { D_1F8001CE = 0; Thread_Open(2, Loader_Thread); }
 
 extern u8 D_1F8003D2;
 extern s32 D_800782F8[];
 extern u16 D_801FD8E0;
 /* Load sound bank i (if not already loaded) and wait for the loader thread. */
-void func_80021C24(s32 i)
+void SoundBank_LoadAndWait(s32 i)
 {
     if (D_1F8003D2 != i + 1) {
         D_1F8003D2 = i + 1;
-        func_80021D70(D_800782F8[i]);
+        Loader_PublishEntries(D_800782F8[i]);
         D_1F8001CE = 0;
-        func_80017154(2, func_80021340);
+        Thread_Open(2, Loader_Thread);
         while (D_1F8001CE == 0) {
             if (D_801FD8E0 == 0) break;
-            func_800171D4(1);
+            Thread_Yield(1);
         }
     }
 }
@@ -534,20 +534,20 @@ void func_80021C24(s32 i)
 extern s32 *D_80079150[];
 extern s32 D_1F8002A4[], D_1F8002B0;
 /* Load sound bank a header (or key off all voices when c == 0) and its sub-bank b; remember load addresses. */
-void func_80021CC8(s32 a, s32 b, s32 c)
+void SoundBank_LoadHeader(s32 a, s32 b, s32 c)
 {
 #ifdef VERSION_JP
     if (c == 0) {
         func_80021180(1);
     } else {
-        func_80021D70((s32)D_80079150[a]);
+        Loader_PublishEntries((s32)D_80079150[a]);
         D_1F8002A4[0] = D_1F800298;
     }
-    func_80021D70(((s32 **)D_8007912C)[a][b]);
+    Loader_PublishEntries(((s32 **)D_8007912C)[a][b]);
     D_1F8001CE = 0;
     D_1F8002B0 = D_1F800298;
     if (D_801FD8E0 == 0) {
-        func_80017154(2, func_80021340);
+        Thread_Open(2, Loader_Thread);
     }
 #else
     s32 *t;
@@ -555,11 +555,11 @@ void func_80021CC8(s32 a, s32 b, s32 c)
         func_80021180(1);
     } else {
         t = D_80079150[a];
-        func_80021D70(*t);
+        Loader_PublishEntries(*t);
         D_1F8002A4[0] = D_1F800298;
     }
     t = D_80079150[a];
-    func_80021D70(t[b + 1]);
+    Loader_PublishEntries(t[b + 1]);
     D_1F8002B0 = D_1F800298;
 #endif
 }
@@ -572,7 +572,7 @@ typedef s32 ResourceAddresses[];
 typedef ScriptHeader *ScriptPointers[];
 
 /* Queue individual and grouped resources and save the next aligned load address. */
-s32 func_80021D70(s32 address) {
+s32 Loader_PublishEntries(s32 address) {
     Resource *desc = (Resource *)address;
     s32 dest, saved;
     s32 redirected = 0;
@@ -661,7 +661,7 @@ s32 func_80021D70(s32 address) {
             case 0x90: break;
             case 0xA0: break;
             case 0xB0: D_8009C998[index] = (void *)dest; break;
-            case 0xC0: (*(ScriptPointers *)&D_1F8002B8)[index] = (ScriptHeader *)dest; break;
+            case 0xC0: (*(ScriptPointers *)&sp_ScriptHeader)[index] = (ScriptHeader *)dest; break;
             case 0xD0: D_1F800398[index] = dest; break;
             }
 #ifdef VERSION_JP
@@ -692,7 +692,7 @@ s32 func_80021D70(s32 address) {
                 case 0x90: D_8009C658[index] = dest; break;
                 case 0xA0: D_8009C758[index] = dest; break;
                 case 0xB0: D_8009C998[index] = (void *)dest; break;
-                case 0xC0: (*(ScriptPointers *)&D_1F8002B8)[index] = (ScriptHeader *)dest; break;
+                case 0xC0: (*(ScriptPointers *)&sp_ScriptHeader)[index] = (ScriptHeader *)dest; break;
                 case 0xD0: D_1F800398[index] = dest; break;
                 }
 #ifdef VERSION_JP
@@ -728,36 +728,36 @@ extern s32 D_800782F4;
 extern s32 D_80099C44[];
 
 /* Clear any cached group, queue an entry and optionally start the loader. */
-void func_800222B8(s32 i, s32 start) {
+void Loader_QueueEntry(s32 i, s32 start) {
 #ifdef VERSION_JP
-    func_80021D70(D_80078EB0[i]);
+    Loader_PublishEntries(D_80078EB0[i]);
     D_1F8001CE = 0;
     if (D_801FD8E0 == 0) {
-        func_80017154(2, func_80021340);
+        Thread_Open(2, Loader_Thread);
     }
 #else
     if (D_1F8003D2) {
         D_1F8003D2 = 0;
-        func_80021D70(D_800782F4);
+        Loader_PublishEntries(D_800782F4);
         D_1F8001CE = 0;
-        func_80017154(2, func_80021340);
+        Thread_Open(2, Loader_Thread);
         while (!D_1F8001CE) {
             if (!D_801FD8E0) {
                 break;
             }
-            func_800171D4(1);
+            Thread_Yield(1);
         }
     }
-    func_80021D70(D_80099C44[i]);
+    Loader_PublishEntries(D_80099C44[i]);
     if (start) {
         D_1F8001CE = 0;
-        func_80017154(2, func_80021340);
+        Thread_Open(2, Loader_Thread);
     }
 #endif
 }
 
 #ifndef VERSION_JP
 /* Queue sound data entry i and save the resulting destination cursor. */
-void func_800223A0(s32 i) { func_80021D70(D_80078EB0[i]); D_1F8002AC = D_1F800298; }
+void Loader_QueueSound(s32 i) { Loader_PublishEntries(D_80078EB0[i]); D_1F8002AC = D_1F800298; }
 #endif
 

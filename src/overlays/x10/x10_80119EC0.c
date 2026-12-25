@@ -26,7 +26,7 @@ void func_80119EC0(Obj *obj) {
             break;
         case 2:
             obj->substate++;
-            if (func_80022570() & 1) {
+            if (Rand() & 1) {
                 obj->velX2 = 16;
             } else {
                 obj->velX2 = -16;
@@ -100,7 +100,7 @@ void func_8011A0A4(Obj *obj) {
         }
         break;
     case 1:
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         if (obj->unk69 == 1) {
             obj->health = 1;
             obj->brightness = 1;
@@ -110,7 +110,7 @@ void func_8011A0A4(Obj *obj) {
             func_80119EC0(obj);
         }
 #ifndef VERSION_JP
-        if (obj->subtype == 1 && !obj->health && D_1F80016A > 3200 && D_1F80016E >= -39) {
+        if (obj->subtype == 1 && !obj->health && sp_CameraX > 3200 && D_1F80016E >= -39) {
             obj->health = 1;
             obj->brightness = 1;
             func_80119EC0(obj);
@@ -120,7 +120,7 @@ void func_8011A0A4(Obj *obj) {
     case 2:
         break;
     case 3:
-        func_800187D4(obj);
+        Actor_FreeType4(obj);
         break;
     }
 }
@@ -144,15 +144,15 @@ void func_8011A270(Obj *obj) {
     }
     case 1:
 #ifdef VERSION_JP
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
 #else
-        func_80022C08(obj, 0x80);
+        Obj_DispatchIfVisibleMargin(obj, 0x80);
 #endif
         break;
     case 2:
         break;
     case 3:
-        func_800187D4(obj);
+        Actor_FreeType4(obj);
         break;
     }
 }

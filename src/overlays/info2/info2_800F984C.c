@@ -32,8 +32,8 @@ extern void *D_8001086C[];
 extern void *D_80010860[];
 void func_800E91CC(Obj *obj);
 extern u8 D_8009BCDD;
-void func_800227A4(Obj *obj, s32 angle, s32 speed);
-void func_800288C4(void);
+void Obj_SetVelocityFromAngle2(Obj *obj, s32 angle, s32 speed);
+void Pad_AnalogToButtons(void);
 void func_800EA1F0(Obj *obj);
 extern u16 D_1F8001FE;
 extern u8 D_8009EB58[];
@@ -104,9 +104,9 @@ extern u8 D_8009C26A, D_8009C331;
 
 /* Handle three speakers and move the first with the player after both flags are set. */
 void func_800F984C(Obj *obj) {
-    Obj *first = D_8009E640[0];
-    Obj *second = D_8009E640[2];
-    Obj *third = D_8009E640[3];
+    Obj *first = g_ScriptObjSlots[0];
+    Obj *second = g_ScriptObjSlots[2];
+    Obj *third = g_ScriptObjSlots[3];
     SPos pos;
 
     switch (obj->substate2) {
@@ -128,7 +128,7 @@ void func_800F984C(Obj *obj) {
     case 1:
         if (--obj->unk8 <= 0) {
             first->dirFlags = 1;
-            pos = *(SPos *)&D_800A5398.x;
+            pos = *(SPos *)&g_Player.x;
             D_800A5428 = func_800307AC(2, 0, &pos);
             obj->substate2++;
         }
@@ -160,7 +160,7 @@ void func_800F984C(Obj *obj) {
         break;
     case 3:
         if (first->onFlaggedCell) {
-            pos = *(SPos *)&D_800A5398.x;
+            pos = *(SPos *)&g_Player.x;
             D_800A539D = 4;
             D_8009BCA7 = 1;
             D_8009BCAA = 1;
@@ -173,7 +173,7 @@ void func_800F984C(Obj *obj) {
                 obj->substate2 = 6;
             }
         } else if (second->onFlaggedCell) {
-            pos = *(SPos *)&D_800A5398.x;
+            pos = *(SPos *)&g_Player.x;
             D_800A539D = 4;
             D_8009BCA7 = 1;
             D_8009BCAA = 1;
@@ -190,7 +190,7 @@ void func_800F984C(Obj *obj) {
 #else
                 D_800A5428 = func_800307AC(0, 0xCA, &pos);
 #endif
-                func_80029944(0x40, 1);
+                Inventory_Remove(0x40, 1);
                 if (!D_8009C268) {
                     D_8009C268++;
                 }
@@ -205,7 +205,7 @@ void func_800F984C(Obj *obj) {
         } else if (third->onFlaggedCell) {
             u8 *seen;
 
-            pos = *(SPos *)&D_800A5398.x;
+            pos = *(SPos *)&g_Player.x;
             D_800A539D = 4;
             D_8009BCA7 = 1;
             D_8009BCAA = 1;
@@ -293,7 +293,7 @@ void func_800F984C(Obj *obj) {
         if (D_800A5428->state == 2) {
             D_800A5428->state = 3;
             *(volatile u16 *)&first->xRef->h.i = D_800A53D8[1];
-            first->y.h.i = D_800A53AE - 4;
+            first->y.h.i = g_PlayerY - 4;
             obj->unk8 = 60;
             obj->substate2++;
         }
@@ -308,10 +308,10 @@ void func_800F984C(Obj *obj) {
     case 12: {
         s16 *x;
 
-        func_80022A50(&D_800A5398);
+        Anim_Tick(&g_Player);
         /* Finish the Y update before copying X, then reload Y from its fixed-point field. */
         do {
-            D_800A53AE += 2;
+            g_PlayerY += 2;
         } while (0);
         x = D_800A53D8;
         *(volatile u16 *)&first->xRef->h.i = x[1];
@@ -357,7 +357,7 @@ void func_800F9FAC(Obj *obj) {
         obj->state = 3;
         break;
     case 3:
-        func_8001891C((s32 *)obj);
+        ObjPool10_Free((s32 *)obj);
         break;
     }
 }
@@ -390,7 +390,7 @@ void func_800FA054(Obj *parent) {
         stage = 0;
     }
     /* Storing D_8009C30D through the game state keeps it before the first ID read. */
-    ((u8 *)&D_8009BCA0)[0x66D] = stage;
+    ((u8 *)&g_GameState)[0x66D] = stage;
     {
         Info2Spawn *list = D_800FF080;
         Info2Spawn *p;
@@ -407,7 +407,7 @@ void func_800FA054(Obj *parent) {
             end = 255;
             kind = 0x30;
             do {
-                obj = func_80018354();
+                obj = Actor_AllocType2();
                 next = i + 1;
                 if (obj) {
                     obj->active = 1;
@@ -428,7 +428,7 @@ void func_800FA054(Obj *parent) {
                     obj->animStartFrame = p->param[1];
                     obj->unk78 = p->param[2];
                     obj->unk7A = p->param[3];
-                    D_8009E640[(s16)i] = obj;
+                    g_ScriptObjSlots[(s16)i] = obj;
                     obj->parent = owner;
                 }
                 p = &list[(s16)next];
@@ -438,7 +438,7 @@ void func_800FA054(Obj *parent) {
         }
     }
     if (!D_8009C159) {
-        ((Obj *)D_8009E640[1])->x.h.i = -200;
+        ((Obj *)g_ScriptObjSlots[1])->x.h.i = -200;
     }
     {
         Info2Prop *p = D_800FEE24;
@@ -446,7 +446,7 @@ void func_800FA054(Obj *parent) {
 
         i = 0;
         for (; p->id != 255; p++) {
-            Obj *obj = func_800183E4();
+            Obj *obj = Actor_AllocType3();
 
             if (obj) {
                 obj->active = 1;
@@ -484,7 +484,7 @@ void func_800FA320(u8 *task) {
 }
 
 /* Menu task: 0 = init (func_800FA054), 1 = update, 2 = close, 3 = free
-   (func_8001891C). */
+   (ObjPool10_Free). */
 void func_800FA32C(Obj *obj) {
     switch (obj->state) {
     case 0:
@@ -497,7 +497,7 @@ void func_800FA32C(Obj *obj) {
         obj->state = 3;
         break;
     case 3:
-        func_8001891C((s32 *)obj);
+        ObjPool10_Free((s32 *)obj);
         break;
     }
 }
@@ -528,7 +528,7 @@ void func_800FA3C4(Obj *parent) {
     if (p->id == 255) {
         goto propsOnly;
     }
-    slots = D_8009E640;
+    slots = g_ScriptObjSlots;
     for (; p->id != 255; p = &list[++i]) {
         Obj *obj;
 
@@ -555,7 +555,7 @@ void func_800FA3C4(Obj *parent) {
             }
             break;
         }
-        obj = func_80018354();
+        obj = Actor_AllocType2();
 
         if (obj) {
             obj->active = 1;
@@ -590,7 +590,7 @@ propsOnly:
         }
         i = 0;
         for (; p->id != 255; p++) {
-            Obj *obj = func_800183E4();
+            Obj *obj = Actor_AllocType3();
 
             if (obj) {
                 obj->active = 1;

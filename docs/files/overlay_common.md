@@ -31,8 +31,8 @@ After pulling the split, refresh all area overlays with
   0x10/0x14/0x18 x/y/z as `Fix32` (16.16, `.h.i` = integer half), 0x20 timer,
   0x24 anim pointer, 0x2E flags (bit0 = facing), 0x40/0x44 point at an x coordinate,
   0x80/0x82 velocity (8.8), 0xB0/0xB2 table indices.
-- `OvlGameState` = D_8009BCA0 (0xC/0xE probably wind/scroll, 0x21 spawn counter).
-- Player D_800A5398 accessed as an `Obj` (needed for matching scheduling).
+- `OvlGameState` = g_GameState (0xC/0xE probably wind/scroll, 0x21 spawn counter).
+- Player g_Player accessed as an `Obj` (needed for matching scheduling).
 - D_8009B698: pointer to a u8 block (HUD/status?), fields 0x2, 0x8, 0xE, 0x2C.
 
 ## Function status
@@ -49,7 +49,7 @@ there is no independent call, so many former case fragments now appear
 inside the containing functions.
 
 ## Matching notes
-- Player position reads must go through the D_800A5398 struct, not D_800A53A8
+- Player position reads must go through the g_Player struct, not D_800A53A8
   scalars, or GCC hoists the loads.
 - Spawn helpers (func_80113C20/CB8) need K&R definitions with `u8 id` and
   `s16 z` to get the original argument register order.
@@ -58,7 +58,7 @@ inside the containing functions.
 ## Matching notes (session 2)
 - `D_8009B698` block: 0x2C = requested HUD/animation id, 0x2E = current id
   (0xFFFF = invalid), 0x8 = busy/flag byte, 0x20/0x28/0x2A shorts.
-- Pad input `D_8009C9D8` is re-read for every test: use a `volatile u16 *pad`.
+- Pad input `g_PadHeld` is re-read for every test: use a `volatile u16 *pad`.
   Order of declaring `f` and `pad` changes register allocation.
 - `func_800EDEBC`: the duplicated `sh` comes from storing 0x2C twice
   (an inlined func_800EDDDC body).
@@ -76,14 +76,14 @@ Matched: func_800FB04C, func_800FB38C, func_80112708, func_800EAFC4, func_801041
 func_800F5A44, func_80112D04, func_800ED4EC, func_800EFEBC, func_80104E34,
 func_80112DDC, func_800EE3BC, func_80104028, func_800EAC50, func_800F198C,
 func_8010C5D0, func_800FA5E0, func_800EB954, func_800F6188.
-- Pad reads can be written `*(volatile u16 *)&D_8009C9D8` inline (re-materialises the
+- Pad reads can be written `*(volatile u16 *)&g_PadHeld` inline (re-materialises the
   address after stores instead of hoisting it).
 - `lhu` + `bltz` on a u16 field = `switch` (GCC keeps the sign test); 0-12/13 tables.
 - A `switch` whose cases share bodies still needs separate identical bodies to get the
   original compare tree (func_800FA5E0).
 - 12-byte x/y/z copies via lwl/lwr: copy a halfword-pair struct (`OvlPos16`).
 - Empty extra 0x10 frame: unused `s32 unused[4]` local (func_80112DDC).
-- D_8009BCC8 (stage+area) compared as one word: separate `extern s32 D_8009BCC8`.
+- g_Stage (stage+area) compared as one word: separate `extern s32 g_Stage`.
 - Statement-order permutation search (/tmp script) solved EAC50 and EB954.
 - Obj gained unk1C, unk1E, unk2C, unk3C, unk5C, unk68, unkB8; OvlGameState unk7.
 
@@ -104,7 +104,7 @@ From the source comments; not yet described in the sections above.
 | `func_800EA16C` | Spawn a short effect and occasionally a second object under the area limits. |
 | `func_800EA35C` | Probably: in stage 1 areas 0-1 (unless flag D_8009C62B&1), spawn a type-0xC/2 object at (x, y, z) for 8 frames. |
 | `func_800EA428` | Choose a stage effect and release it after animation, timeout or loss of visibility. |
-| `func_800EA5FC` | Probably: simple sub-type driven actor (0x3): type 1/2 fire event 0xE (arg 4/0) once, then wait for the animation (func_80022A50) before setting 0x4 = 2. |
+| `func_800EA5FC` | Probably: simple sub-type driven actor (0x3): type 1/2 fire event 0xE (arg 4/0) once, then wait for the animation (Anim_Tick) before setting 0x4 = 2. |
 | `func_800EA6F4` | Run the subtype animation while visible and release the object after the final state. |
 | `func_800EA86C` | Spawn the stage-specific effect and retain variant zero for later updates. |
 | `func_800EAA0C` | Use a stage-specific animation for a falling, spinning effect that blinks near expiry. |
@@ -147,11 +147,11 @@ From the source comments; not yet described in the sections above.
 | `func_800EE4B0` | Probably: play sound 0x1C, clear HUD byte 8 and the object's state bytes. |
 | `func_800EE50C` | Reset movement on contact and choose the release animation by facing direction. |
 | `func_800EE6E8` | Probably: release a held/grab state (sound 0x1C, clear grab fields) when flag 0x69 is set, or when the held object (D_8009E454, type 0x14) reports contact. |
-| `func_800EE7F0` | Probably: keep facing bit of 0x2E, then set it from pad input D_8009C9D8 (0x20 / 0x80). Proposed name: `common_SetFacingFromPad`. |
+| `func_800EE7F0` | Probably: keep facing bit of 0x2E, then set it from pad input g_PadHeld (0x20 / 0x80). Proposed name: `common_SetFacingFromPad`. |
 | `func_800EE844` | Probably: func_800EE7F0 plus flags 8 (pad 0x10) and 4 (pad 0x40). |
 | `func_800EE8E8` | Probably: like func_800EEA38 but derives 0x2E from up/left/right input and the old facing bit. |
 | `func_800EE98C` | Probably: variant of func_800EE8E8 (directional flags from pad input and facing). |
-| `func_800EEA38` | Probably: compute 0x2E direction flags from pad input D_8009C9D8 and current facing. Proposed name: `common_DirFlagsFromPad`. |
+| `func_800EEA38` | Probably: compute 0x2E direction flags from pad input g_PadHeld and current facing. Proposed name: `common_DirFlagsFromPad`. |
 | `func_800EEAC0` | Select an animation and map the current frame to its new sequence. |
 | `func_800EEDE0` | Choose an animation from movement speed, input and state and start it when it changes. |
 | `func_800EEF64` | Copy the shared animation table to the stack and select the entry indexed by the status block. |
@@ -248,7 +248,7 @@ From the source comments; not yet described in the sections above.
 | `func_80103D10` | Probably: reset actor state fields; 0x8C from the D_80114638 index table. |
 | `func_80103D54` | Turn toward the facing limit and handle landing, grab and action requests. |
 | `func_801041F0` | Probably: on button press, choose HUD animation 0xF (pad 0x40 held) or 0xE and enter sub-state 7 = 2. |
-| `func_8010427C` | Probably: if a button (mask D_1F8001FC) is pressed/held, set HUD 0x2C = 15 and sub-state 7 = 2. |
+| `func_8010427C` | Probably: if a button (mask sp_PadPressed) is pressed/held, set HUD 0x2C = 15 and sub-state 7 = 2. |
 | `func_801042D8` | Carry a held object through a jump and release it according to its type. |
 | `func_801049E4` | Carry a linked actor during a jump and create a new object with its attributes on release. |
 | `func_80104D84` | Probably: reset; if the current object is type 0x1C pick state 0x2A/0x2B by D_8009C619 and set 0xAB bit 7. |
@@ -342,7 +342,7 @@ From the source comments; not yet described in the sections above.
 | `func_80111BB4` | Clear state, y velocity and 0x84-0x8C. Proposed name: `common_ClearStateAndVelY`. |
 | `func_80111BCC` | Set state 2, clear y velocity and 0x84-0x8C. |
 | `func_80111BE8` | Probably: init a child object from its parent (0x90): state 2, copy parent x/y into 0xB4/0xB6. |
-| `func_80111C48` | Thin wrapper around func_80022E44. Proposed name: `common_DispatchIfVisible`. |
+| `func_80111C48` | Thin wrapper around Obj_DispatchIfVisible. Proposed name: `common_DispatchIfVisible`. |
 | `func_80111C68` | Probably: rise 4 px per frame until func_800436CC reports ground; then take angle from D_1F80027E. |
 | `func_80111D20` | Use the stage flags to select an animation, then test for ground and wait for a state change. |
 | `func_80111F30` | Probably: call func_80116814 unless in area 0x21 with BCA2 == 1. |
@@ -350,7 +350,7 @@ From the source comments; not yet described in the sections above.
 | `func_80112384` | Test the subtype flag before activation or release and shake on failure. |
 | `func_801127D4` | Select stage graphics and object dimensions, then dispatch by state and subtype. |
 | `func_80112AA4` | Probably: select animation 0x74 from the per-type table and start it with 0x76. |
-| `func_80112AEC` | Thin wrapper around func_80022A50 (animation step). Proposed name: `common_AnimTick`. |
+| `func_80112AEC` | Thin wrapper around Anim_Tick (animation step). Proposed name: `common_AnimTick`. |
 | `func_80112B0C` | Probably: stop, then sink 4 px/frame snapping to ground for 0x20 frames, then reset state. |
 | `func_80112BD8` | Move for a fixed time and limit horizontal travel in stage two. |
 | `func_80112EBC` | Apply gravity during a jump and reset on contact or landing. |
@@ -358,5 +358,5 @@ From the source comments; not yet described in the sections above.
 | `func_80113288` | Constrain horizontal movement near the object and dispatch its timed movement and effect states. |
 | `func_80113610` | Spawn an effect after a 60-tick delay and restore player control on contact. |
 | `func_801139DC` | Initialize subtype bounds and animation, then dispatch by object state. |
-| `func_80113BE0` | Probably: area-dependent dispatch (D_8009BCA0.unk28 == 1). |
-| `func_80113D58` | Probably: area-dependent dispatch (D_8009BCA0.unk28 == 3). |
+| `func_80113BE0` | Probably: area-dependent dispatch (g_GameState.unk28 == 1). |
+| `func_80113D58` | Probably: area-dependent dispatch (g_GameState.unk28 == 3). |

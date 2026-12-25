@@ -51,8 +51,8 @@ index in a `for` loop, reproduces the register allocation with ordinary
 C locals.
 
 `func_801164FC` reads the list at `D_8011986C` until the flags halfword
-equals `0xFF`. Bit 7 selects type `0x1A` from `func_80018474`. The other
-entries use type `0x32` from `func_80018354` and copy the animation fields
+equals `0xFF`. Bit 7 selects type `0x1A` from `Actor_AllocType4`. The other
+entries use type `0x32` from `Actor_AllocType2` and copy the animation fields
 and parent pointer. The type `0x32` path checks `unkBA` outside the
 allocation success test, so it can read through a null pointer if the
 pool is exhausted. When `unkBA` is 1, the object goes to state 2 if
@@ -99,7 +99,7 @@ player state, and resets the object's contact and substates.
 ## Horizontal sprite wrap
 
 `func_80115A40` selects sprite data from `D_8011BDFC[unkC]` in
-state 0. In state 1 it submits the sprite through `func_80018C40`
+state 0. In state 1 it submits the sprite through `ObjList3_Push`
 before checking `unk5`. Substate 0 copies four pairs of table
 values into object offsets `0xB4` through `0xD0`, clearing the
 third halfword of each group, then leaves movement to substate 1.
@@ -107,7 +107,7 @@ third halfword of each group, then leaves movement to substate 1.
 Each moving update adds `0xC000` to the 16.16 X coordinate. When
 the integer half exceeds 480, it resets that half to −120 and
 keeps the fractional half. State 2 is idle and state 3 releases
-the object through `func_80018780`.
+the object through `Actor_FreeType3`.
 
 ## Switch tables
 

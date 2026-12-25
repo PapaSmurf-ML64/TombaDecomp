@@ -20,7 +20,7 @@ void func_80117A30(Obj *obj) {
             obj->velX = 0;
             obj->velY = 0;
             obj->substate++;
-            func_8001FFE8(0xA2);
+            Sound_PlayGetChannel(0xA2);
             break;
         case 6:
             obj->animIndex = 0x300;
@@ -30,7 +30,7 @@ void func_80117A30(Obj *obj) {
             obj->velX = 0;
             obj->velY = 0;
             obj->substate++;
-            func_8001FFE8(0xA2);
+            Sound_PlayGetChannel(0xA2);
             break;
         case 8:
             obj->animIndex = 0x400;
@@ -40,7 +40,7 @@ void func_80117A30(Obj *obj) {
             obj->velX = 0;
             obj->velY = 0;
             obj->substate++;
-            func_8001FFE8(0xA2);
+            Sound_PlayGetChannel(0xA2);
             break;
         }
         break;
@@ -73,7 +73,7 @@ void func_80117A30(Obj *obj) {
                 if (obj->scriptControl) {
                     D_8009C26E = 0;
                     D_8009BCA7 = 1;
-                    D_8009BCA0.unk0 = 1;
+                    g_GameState.unk0 = 1;
                     D_8009BCA6 = 1;
                     D_8009BCC0[0]++;
                 }
@@ -140,14 +140,14 @@ void func_80117DC8(Obj *obj) {
         obj->unk34 = obj->y.w;
         break;
     case 1:
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         func_80117A30(obj);
         obj->unk69 = 0;
         break;
     case 2:
         break;
     case 3:
-        func_800187D4(obj);
+        Actor_FreeType4(obj);
         break;
     }
 }

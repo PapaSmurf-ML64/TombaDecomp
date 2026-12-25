@@ -97,16 +97,16 @@ void func_800E9CDC(CardMenu *menu, s32 unused) {
         sprite->w = p[4];
         sprite->h = p[5];
         sprite->clut = GetClut(128, 511);
-        prim = (u32 *)D_1F800164;
+        prim = (u32 *)sp_NextPrim;
         *(CardSprite *)prim = *sprite;
-        ((CardSprite *)prim)->tag = ((FrameBuffer *)D_1F8001E0)->ot[p[6] + 4];
-        D_1F800164 += sizeof(CardSprite);
-        ((CardSprite *)&((FrameBuffer *)D_1F8001E0)->ot[p[6] + 4])->tag = (u32)prim;
-        mode = (u32 *)D_1F800164;
+        ((CardSprite *)prim)->tag = ((FrameBuffer *)sp_CurFrameBuffer)->ot[p[6] + 4];
+        sp_NextPrim += sizeof(CardSprite);
+        ((CardSprite *)&((FrameBuffer *)sp_CurFrameBuffer)->ot[p[6] + 4])->tag = (u32)prim;
+        mode = (u32 *)sp_NextPrim;
         SetDrawMode(mode, 0, 0, (u16)GetTPage(1, 0, 128, 0), NULL);
-        ((CardSprite *)mode)->tag = ((FrameBuffer *)D_1F8001E0)->ot[p[6] + 4];
-        D_1F800164 += 12;
-        ((CardSprite *)&((FrameBuffer *)D_1F8001E0)->ot[p[6] + 4])->tag = (u32)mode;
+        ((CardSprite *)mode)->tag = ((FrameBuffer *)sp_CurFrameBuffer)->ot[p[6] + 4];
+        sp_NextPrim += 12;
+        ((CardSprite *)&((FrameBuffer *)sp_CurFrameBuffer)->ot[p[6] + 4])->tag = (u32)mode;
 #ifdef VERSION_JP
     }
 #else
@@ -125,7 +125,7 @@ extern s16 D_1F8003D6;
 extern void func_800EA524(s16 *text, s16 x, s16 y);
 extern void func_800EA6B8(s16 x, s16 y);
 
-/* Window rectangle passed to func_8004C258. */
+/* Window rectangle passed to Gfx_DrawWindow. */
 typedef struct DspWin {
     u8 pad0[8];
     s16 x, y, w, h;
@@ -462,7 +462,7 @@ void func_800EA448(s32 opt1, s32 opt2, s32 sel) {
         w.w = 0x80;
         w.h = 0x20;
 #endif
-        func_8004C258(&w, 0, 0x14);
+        Gfx_DrawWindow(&w, 0, 0x14);
     }
 }
 
@@ -475,7 +475,7 @@ void func_800EA524(s16 *p, s16 x, s16 y) {
     u32 *ot;
 
     do {
-        prim = (CardSprite *)D_1F800164;
+        prim = (CardSprite *)sp_NextPrim;
         prim->len = 4;
         prim->code = 0x64;
         prim->r = 128;
@@ -489,13 +489,13 @@ void func_800EA524(s16 *p, s16 x, s16 y) {
         prim->w = p[4];
         prim->h = p[5];
         prim->clut = GetClut(p[6], p[7]);
-        ot = (u32 *)D_1F8001E0;
+        ot = (u32 *)sp_CurFrameBuffer;
         prim->tag = ot[1];
         ot[1] = (ot[1] & 0xFF000000) | ((u32)prim & 0xFFFFFF);
-        cursor = D_1F800164;
+        cursor = sp_NextPrim;
         p += 8;
         next = *p;
-        D_1F800164 = cursor + sizeof(CardSprite);
+        sp_NextPrim = cursor + sizeof(CardSprite);
     } while (next != -1);
 #else
     register u8 *cursor asm("v0");
@@ -518,15 +518,15 @@ void func_800EA524(s16 *p, s16 x, s16 y) {
         sprite->w = p[4];
         sprite->h = p[5];
         sprite->clut = GetClut(p[6], p[7]);
-        prim = (u32 *)D_1F800164;
+        prim = (u32 *)sp_NextPrim;
         *(CardSprite *)prim = *sprite;
-        ot = (u32 *)D_1F8001E0;
+        ot = (u32 *)sp_CurFrameBuffer;
         ((CardSprite *)prim)->tag = ot[1];
         ot[1] = (ot[1] & 0xFF000000) | ((u32)prim & 0xFFFFFF);
-        cursor = D_1F800164;
+        cursor = sp_NextPrim;
         p += 8;
         next = *p;
-        D_1F800164 = cursor + sizeof(CardSprite);
+        sp_NextPrim = cursor + sizeof(CardSprite);
     } while (next != -1);
 #endif
 }
@@ -536,7 +536,7 @@ void func_800EA6B8(s16 x, s16 y) {
     u32 *prim;
 
     SCR->x0 = x;
-    prim = (u32 *)D_1F800164;
+    prim = (u32 *)sp_NextPrim;
     SCR->len = 3;
     SCR->code = 0x60;
     SCR->r0 = 0;
@@ -548,9 +548,9 @@ void func_800EA6B8(s16 x, s16 y) {
     SCR->h = 0x10;
     *(STile *)prim = *SCR;
     {
-        u32 *ot = (u32 *)D_1F8001E0;
+        u32 *ot = (u32 *)sp_CurFrameBuffer;
         *prim = (*prim & 0xFF000000) | (ot[1] & 0xFFFFFF);
-        D_1F800164 += 0x10;
+        sp_NextPrim += 0x10;
         ot[1] = (ot[1] & 0xFF000000) | ((u32)prim & 0xFFFFFF);
     }
 }
@@ -620,15 +620,15 @@ void func_800EA7A4(s32 kind, s32 depth, s32 palette, s32 bright) {
         } else {
             sprite->clut = GetClut(p[6], p[7]);
         }
-        prim = (u32 *)D_1F800164;
+        prim = (u32 *)sp_NextPrim;
         *(CardSprite *)prim = *sprite;
-        ot = (u32 *)D_1F8001E0;
+        ot = (u32 *)sp_CurFrameBuffer;
         ((CardSprite *)prim)->tag = ot[depth + 4];
         ot[depth + 4] = (ot[depth + 4] & 0xFF000000) | ((u32)prim & 0xFFFFFF);
-        cursor = D_1F800164;
+        cursor = sp_NextPrim;
         p += 8;
         next = *p;
-        D_1F800164 = cursor + sizeof(CardSprite);
+        sp_NextPrim = cursor + sizeof(CardSprite);
     } while (next != -1);
     D_800F5D48.kind = 1;
     func_8004F24C(1, depth + 4);
@@ -660,12 +660,12 @@ void func_800EAA50(s32 depth, s32 posX, s32 posY) {
     sprite->h = 0x30;
     sprite->clut = GetClut(0x130, 0x1F2);
     mask = 0xFFFFFF;
-    prim = (u32 *)D_1F800164;
+    prim = (u32 *)sp_NextPrim;
     *(CardSprite *)prim = *sprite;
-    ot = (u32 *)D_1F8001E0;
+    ot = (u32 *)sp_CurFrameBuffer;
     *prim = (*prim & 0xFF000000) | (ot[depth] & mask);
     ot[depth] = (ot[depth] & 0xFF000000) | ((u32)prim & mask);
-    D_1F800164 += sizeof(CardSprite);
+    sp_NextPrim += sizeof(CardSprite);
     func_8004F24C(D_800F5D48.kind, depth);
 #else
     s16 x = posX;
@@ -691,15 +691,15 @@ void func_800EAA50(s32 depth, s32 posX, s32 posY) {
         sprite->w = p[4];
         sprite->h = p[5];
         sprite->clut = GetClut(304, 498);
-        prim = (u32 *)D_1F800164;
+        prim = (u32 *)sp_NextPrim;
         *(CardSprite *)prim = *sprite;
-        ot = (u32 *)D_1F8001E0;
+        ot = (u32 *)sp_CurFrameBuffer;
         ((CardSprite *)prim)->tag = ot[depth];
         ot[depth] = (ot[depth] & 0xFF000000) | ((u32)prim & 0xFFFFFF);
-        cursor = D_1F800164;
+        cursor = sp_NextPrim;
         p += 8;
         next = *p;
-        D_1F800164 = cursor + sizeof(CardSprite);
+        sp_NextPrim = cursor + sizeof(CardSprite);
     } while (next != -1);
     func_8004F24C(D_800F5D48.kind, depth);
 #endif
@@ -737,12 +737,12 @@ void func_800EAC00(s32 row, s32 depth, s32 x, s32 y) {
     sprite->h = 16;
     sprite->clut = GetClut(304, 499);
     mask = 0xFFFFFF;
-    prim = (u32 *)D_1F800164;
+    prim = (u32 *)sp_NextPrim;
     *(CardSprite *)prim = *sprite;
-    ot = (u32 *)D_1F8001E0;
+    ot = (u32 *)sp_CurFrameBuffer;
     *prim = (*prim & 0xFF000000) | (ot[depth] & mask);
     ot[depth] = (ot[depth] & 0xFF000000) | ((u32)prim & mask);
-    D_1F800164 += sizeof(CardSprite);
+    sp_NextPrim += sizeof(CardSprite);
     func_8004F24C(D_800F5D48.kind, depth);
 }
 
@@ -782,7 +782,7 @@ void func_800EAD70(s32 index) {
     w.y = y;
     w.w = rect[2];
     w.h = rect[3];
-    func_8004C258(&w, 0, 20);
+    Gfx_DrawWindow(&w, 0, 20);
 #else
     func_800EB0DC(1, 1);
     if (index == 7 || index == 12 || index == 16) {
@@ -822,11 +822,11 @@ void func_800EAD70(s32 index) {
         tile->w = 24;
         tile->h = 12;
 #endif
-        prim = (STile *)D_1F800164;
+        prim = (STile *)sp_NextPrim;
         *prim = *tile;
-        prim->addr = ((STile *)(D_1F8001E0 + 4))->addr;
-        ((STile *)(D_1F8001E0 + 4))->addr = (u32)prim;
-        D_1F800164 += sizeof(*prim);
+        prim->addr = ((STile *)(sp_CurFrameBuffer + 4))->addr;
+        ((STile *)(sp_CurFrameBuffer + 4))->addr = (u32)prim;
+        sp_NextPrim += sizeof(*prim);
     }
     w.unk10 = -1;
     w.x = x;
@@ -834,7 +834,7 @@ void func_800EAD70(s32 index) {
 #ifdef VERSION_EU
     w.w = D_1F8003D4 + 16;
     w.h = D_1F8003D6 + 16;
-    func_8004C258(&w, 0, 20);
+    Gfx_DrawWindow(&w, 0, 20);
     D_800F5D48.x = 0x50;
     D_800F5D48.y = 0xD4;
     D_800F5D48.kind = 4;
@@ -845,7 +845,7 @@ void func_800EAD70(s32 index) {
 #else
     w.w = rect[2];
     w.h = rect[3];
-    func_8004C258(&w, 0, 20);
+    Gfx_DrawWindow(&w, 0, 20);
     D_800F5D48.x = 40;
     D_800F5D48.y = 196;
     D_800F5D48.kind = 4;
@@ -972,9 +972,9 @@ void func_800EB0DC(s32 depth, s32 newline) {
             sprite->w = glyph[2];
             sprite->h = glyph[3];
             sprite->clut = D_800F5D48.clut;
-            prim = (u32 *)D_1F800164;
+            prim = (u32 *)sp_NextPrim;
             *(CardSprite *)prim = *sprite;
-            ot = (u32 *)D_1F8001E0;
+            ot = (u32 *)sp_CurFrameBuffer;
 #ifdef VERSION_EU
             ((CardSprite *)prim)->tag = ((CardSprite *)&ot[depth])->tag;
             ((CardSprite *)&ot[depth])->tag = (u32)prim;
@@ -982,7 +982,7 @@ void func_800EB0DC(s32 depth, s32 newline) {
             ((CardSprite *)prim)->tag = ot[depth];
             ot[depth] = (ot[depth] & 0xFF000000) | ((u32)prim & 0xFFFFFF);
 #endif
-            D_1F800164 += sizeof(CardSprite);
+            sp_NextPrim += sizeof(CardSprite);
             break;
         }
     }
@@ -1044,11 +1044,11 @@ void func_800EB358(s32 value, s32 posX, s32 posY, s32 bright) {
         sprite->w = sz;
         sprite->h = sz;
         sprite->clut = GetClut(368, 496);
-        prim = (u32 *)D_1F800164;
+        prim = (u32 *)sp_NextPrim;
         *(CardSprite *)prim = *sprite;
-        ot = (u32 *)D_1F8001E0;
+        ot = (u32 *)sp_CurFrameBuffer;
         ((CardSprite *)prim)->tag = ((CardSprite *)&ot[6])->tag;
-        D_1F800164 += sizeof(CardSprite);
+        sp_NextPrim += sizeof(CardSprite);
         ((CardSprite *)&ot[6])->tag = (u32)prim;
     }
 
@@ -1085,22 +1085,22 @@ void func_800EB358(s32 value, s32 posX, s32 posY, s32 bright) {
             sprite->w = 8;
             sprite->h = 8;
             sprite->clut = GetClut(368, 496);
-            prim = (u32 *)D_1F800164;
+            prim = (u32 *)sp_NextPrim;
             *(CardSprite *)prim = *sprite;
-            ot = (u32 *)D_1F8001E0;
+            ot = (u32 *)sp_CurFrameBuffer;
             ((CardSprite *)prim)->tag = ((CardSprite *)&ot[6])->tag;
-            D_1F800164 += sizeof(CardSprite);
+            sp_NextPrim += sizeof(CardSprite);
             shown++;
             ((CardSprite *)&ot[6])->tag = (u32)prim;
         }
     }
 
-    mode = (u32 *)D_1F800164;
+    mode = (u32 *)sp_NextPrim;
     SetDrawMode(mode, 0, 0, (u16)GetTPage(0, 0, 320, 256), NULL);
     mask = 0xFFFFFF;
-    page = (FrameBuffer *)D_1F8001E0;
+    page = (FrameBuffer *)sp_CurFrameBuffer;
     *mode = (*mode & 0xFF000000) | (page->ot[6] & mask);
-    D_1F800164 += 12;
+    sp_NextPrim += 12;
     page->ot[6] = (page->ot[6] & 0xFF000000) | ((u32)mode & mask);
 #else
     s16 x, y;
@@ -1162,11 +1162,11 @@ void func_800EB358(s32 value, s32 posX, s32 posY, s32 bright) {
         sprite->w = sz;
         sprite->h = sz;
         sprite->clut = GetClut(368, 496);
-        prim = (u32 *)D_1F800164;
+        prim = (u32 *)sp_NextPrim;
         *(CardSprite *)prim = *sprite;
-        ot = (u32 *)D_1F8001E0;
+        ot = (u32 *)sp_CurFrameBuffer;
         ((TagWord *)prim)->w = (((TagWord *)prim)->w & 0xFF000000) | (((TagWord *)&ot[6])->w & m1);
-        D_1F800164 += sizeof(CardSprite);
+        sp_NextPrim += sizeof(CardSprite);
         ((TagWord *)&ot[6])->w = (((TagWord *)&ot[6])->w & 0xFF000000) | ((u32)prim & m1);
     }
 
@@ -1219,21 +1219,21 @@ void func_800EB358(s32 value, s32 posX, s32 posY, s32 bright) {
             sprite->h = 8;
             sprite->clut = GetClut(368, 496);
             shown++;
-            prim = (u32 *)D_1F800164;
+            prim = (u32 *)sp_NextPrim;
             *(CardSprite *)prim = *sprite;
-            ot = (u32 *)D_1F8001E0;
+            ot = (u32 *)sp_CurFrameBuffer;
             ((TagWord *)prim)->w = (((TagWord *)prim)->w & 0xFF000000) | (((TagWord *)&ot[6])->w & m2);
-            D_1F800164 += sizeof(CardSprite);
+            sp_NextPrim += sizeof(CardSprite);
             ((TagWord *)&ot[6])->w = (((TagWord *)&ot[6])->w & 0xFF000000) | ((u32)prim & m2);
         }
     }
 
-    mode = (u32 *)D_1F800164;
+    mode = (u32 *)sp_NextPrim;
     SetDrawMode(mode, 0, 0, (u16)GetTPage(0, 0, 320, 256), NULL);
     mask = 0xFFFFFF;
-    page = (FrameBuffer *)D_1F8001E0;
+    page = (FrameBuffer *)sp_CurFrameBuffer;
     *mode = (*mode & 0xFF000000) | (page->ot[6] & mask);
-    D_1F800164 += 12;
+    sp_NextPrim += 12;
     page->ot[6] = (page->ot[6] & 0xFF000000) | ((u32)mode & mask);
 #endif
 }
@@ -1284,11 +1284,11 @@ void func_800EB87C(s32 frames, s32 posX, s32 posY, s32 bright) {
         sprite->w = sz;
         sprite->h = sz;
         sprite->clut = GetClut(368, 496);
-        prim = (u32 *)D_1F800164;
+        prim = (u32 *)sp_NextPrim;
         *(CardSprite *)prim = *sprite;
-        ot = (u32 *)D_1F8001E0;
+        ot = (u32 *)sp_CurFrameBuffer;
         ((CardSprite *)prim)->tag = ((CardSprite *)&ot[6])->tag;
-        D_1F800164 += sizeof(CardSprite);
+        sp_NextPrim += sizeof(CardSprite);
         ((CardSprite *)&ot[6])->tag = (u32)prim;
     }
 
@@ -1326,18 +1326,18 @@ void func_800EB87C(s32 frames, s32 posX, s32 posY, s32 bright) {
         sprite->w = 8;
         sprite->h = 8;
         sprite->clut = GetClut(368, 496);
-        prim = (u32 *)D_1F800164;
+        prim = (u32 *)sp_NextPrim;
         *(CardSprite *)prim = *sprite;
-        ot = (u32 *)D_1F8001E0;
+        ot = (u32 *)sp_CurFrameBuffer;
         ((CardSprite *)prim)->tag = ((CardSprite *)&ot[6])->tag;
-        D_1F800164 += sizeof(CardSprite);
+        sp_NextPrim += sizeof(CardSprite);
         ((CardSprite *)&ot[6])->tag = (u32)prim;
     }
-    mode = (u32 *)D_1F800164;
+    mode = (u32 *)sp_NextPrim;
     SetDrawMode(mode, 0, 0, (u16)GetTPage(0, 0, 320, 256), NULL);
-    page = (FrameBuffer *)D_1F8001E0;
+    page = (FrameBuffer *)sp_CurFrameBuffer;
     ((CardSprite *)mode)->tag = ((CardSprite *)&page->ot[6])->tag;
-    D_1F800164 += 12;
+    sp_NextPrim += 12;
     ((CardSprite *)&page->ot[6])->tag = (u32)mode;
 #else
     s16 x, y;
@@ -1410,20 +1410,20 @@ void func_800EB87C(s32 frames, s32 posX, s32 posY, s32 bright) {
             sprite->h = 8;
             sprite->clut = GetClut(368, 496);
             shown++;
-            prim = (u32 *)D_1F800164;
+            prim = (u32 *)sp_NextPrim;
             *(CardSprite *)prim = *sprite;
-            ot = (u32 *)D_1F8001E0;
+            ot = (u32 *)sp_CurFrameBuffer;
             ((CardSprite *)prim)->tag = ot[6];
             ((CardSprite *)&ot[6])->tag = (u32)prim;
-            D_1F800164 += sizeof(CardSprite);
+            sp_NextPrim += sizeof(CardSprite);
         }
     }
-    mode = (u32 *)D_1F800164;
+    mode = (u32 *)sp_NextPrim;
     SetDrawMode(mode, 0, 0, (u16)GetTPage(0, 0, 320, 256), NULL);
     mask = 0xFFFFFF;
-    page = (FrameBuffer *)D_1F8001E0;
+    page = (FrameBuffer *)sp_CurFrameBuffer;
     *mode = (*mode & 0xFF000000) | (page->ot[6] & mask);
-    D_1F800164 += 12;
+    sp_NextPrim += 12;
     page->ot[6] = (page->ot[6] & 0xFF000000) | ((u32)mode & mask);
 #endif
 }
@@ -1484,20 +1484,20 @@ void func_800EBC44(s32 n, s32 posX, s32 posY, s32 leadingZero) {
             sprite->w = D_800F5958[*digit * 8];
             sprite->h = D_800F595A[*digit * 8];
             sprite->clut = GetClut(304, 496);
-            prim = (u32 *)D_1F800164;
+            prim = (u32 *)sp_NextPrim;
             *(CardSprite *)prim = *sprite;
-            ot = (u32 *)D_1F8001E0;
+            ot = (u32 *)sp_CurFrameBuffer;
             ((CardSprite *)prim)->tag = ot[6];
             ((CardSprite *)&ot[6])->tag = (u32)prim;
-            D_1F800164 += sizeof(CardSprite);
+            sp_NextPrim += sizeof(CardSprite);
         }
     }
-    mode = (u32 *)D_1F800164;
+    mode = (u32 *)sp_NextPrim;
     SetDrawMode(mode, 0, 0, (u16)GetTPage(0, 0, 64, 0), NULL);
     mask = 0xFFFFFF;
-    page = (FrameBuffer *)D_1F8001E0;
+    page = (FrameBuffer *)sp_CurFrameBuffer;
     *mode = (*mode & 0xFF000000) | (page->ot[6] & mask);
-    D_1F800164 += 12;
+    sp_NextPrim += 12;
     page->ot[6] = (page->ot[6] & 0xFF000000) | ((u32)mode & mask);
 }
 
@@ -1541,16 +1541,16 @@ void func_800EBFBC(s32 index, s32 x, s32 y) {
     sprite->w = 16;
     sprite->h = 16;
     sprite->clut = GetClut(304, 496);
-    prim = (u32 *)D_1F800164;
+    prim = (u32 *)sp_NextPrim;
     *(CardSprite *)prim = *sprite;
-    ot = (u32 *)D_1F8001E0;
+    ot = (u32 *)sp_CurFrameBuffer;
     ((CardSprite *)prim)->tag = ot[2];
     ((CardSprite *)&ot[2])->tag = (u32)prim;
-    D_1F800164 += sizeof(CardSprite);
-    prim = (u32 *)D_1F800164;
+    sp_NextPrim += sizeof(CardSprite);
+    prim = (u32 *)sp_NextPrim;
     SetDrawMode(prim, 0, 0, (u16)GetTPage(0, 0, 64, 0), NULL);
-    page = (u32 *)D_1F8001E0;
+    page = (u32 *)sp_CurFrameBuffer;
     ((CardSprite *)prim)->tag = page[2];
     ((CardSprite *)&page[2])->tag = (u32)prim;
-    D_1F800164 += 12;
+    sp_NextPrim += 12;
 }

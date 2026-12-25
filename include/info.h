@@ -16,7 +16,7 @@ typedef struct SMapView {
     u8 *clutData; /* 0x10 */
     u8 *img;      /* 0x14 */
 } SMapView;
-extern SMapView D_800A39D0;
+extern SMapView g_MapView;
 
 /* Struct views of fields that the shared Obj and SGameState layouts do not
    name yet. Reading or writing through a struct field (rather than a scalar
@@ -32,7 +32,7 @@ typedef struct ObjViewC2 {
     u16 unkC4;
 } ObjViewC2;
 
-/* D_8009BCA0 field 0x4A (D_8009BCEA). */
+/* g_GameState field 0x4A (D_8009BCEA). */
 typedef struct GameStateView4A {
     u8 pad0[0x4A];
     u16 unk4A;

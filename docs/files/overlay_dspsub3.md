@@ -48,7 +48,7 @@ points in the cursor update.
 
 ## Menu display
 
-The main dispatcher `func_8001BF90` selects this overlay for mode 7.
+The main dispatcher `Menu_OverlayUpdate` selects this overlay for mode 7.
 It calls `func_800ECED8` first and `func_800ED0B8` on a zero result.
 The update initializes the context in state 0 and falls through to
 state 1. Holding the same direction for 32 updates starts repeats
@@ -66,7 +66,7 @@ the associated count. It omits the tens digit for values below ten.
 `func_800E9600` draws a different eight-entry list with a translucent
 green tile behind the selection.
 
-`func_800EC7AC` uses the first available list in `D_800A39B0` and
+`func_800EC7AC` uses the first available list in `g_TextListHeaders` and
 sets up the fixed text object at `D_800FFD88`. It returns a null
 pointer when all four lists are in use.
 
@@ -88,7 +88,7 @@ digit eight pixels to the right. The function ends after the tens digit.
 ## Cursor input
 
 `func_800EB674` moves row 3 to row 2 and reports whether it moved.
-`func_800EB6A8` reads the directional bits in `D_1F8001FC` and uses
+`func_800EB6A8` reads the directional bits in `sp_PadPressed` and uses
 `D3Ctx.unk16` as the signed row index. For rows 0–3, up takes precedence
 over down when both are pressed.
 
@@ -101,7 +101,7 @@ over down when both are pressed.
 | 4 or greater | Ignored | Wrap to 0 |
 
 Both down paths that hold the current row return 1 without playing sound.
-The movement paths call `func_8001FFE8(8)` and also return 1. An update
+The movement paths call `Sound_PlayGetChannel(8)` and also return 1. An update
 with no applicable directional input returns 0.
 
 ## Matching notes

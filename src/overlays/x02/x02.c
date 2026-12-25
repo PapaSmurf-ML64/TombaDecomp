@@ -15,31 +15,31 @@ void func_801156A8(Obj *obj) {
         break;
     case 1:
         D_8007C5D4[obj->subtype](obj);
-        switch (D_8009BCCA) {
+        switch (g_Area) {
         case 1:
             if (D_1F800172 == 0) {
-                if (D_800A53AA < 30 && D_800A53AE >= -59) {
-                    func_80029BD8((u8 *)obj, 1, 0);
+                if (g_PlayerX < 30 && g_PlayerY >= -59) {
+                    Event_TryStart((u8 *)obj, 1, 0);
                 }
-            } else if (D_1F80016A < 30 && D_1F80016E >= -77) {
-                func_80029BD8((u8 *)obj, 1, 1);
+            } else if (sp_CameraX < 30 && D_1F80016E >= -77) {
+                Event_TryStart((u8 *)obj, 1, 1);
             }
             break;
         case 2:
-            if (D_1F80016A < 30 && D_1F80016E >= -59) {
-                func_80029BD8((u8 *)obj, 1, 0);
+            if (sp_CameraX < 30 && D_1F80016E >= -59) {
+                Event_TryStart((u8 *)obj, 1, 0);
             }
             break;
         case 4:
-            if (D_1F80016A < 28 && D_1F80016E >= -87) {
-                func_80029BD8((u8 *)obj, 1, 0);
+            if (sp_CameraX < 28 && D_1F80016E >= -87) {
+                Event_TryStart((u8 *)obj, 1, 0);
             }
             break;
         case 5:
-            if (D_1F80016A >= 296 && D_1F80016E >= -59) {
-                func_80029BD8((u8 *)obj, 1, 0);
+            if (sp_CameraX >= 296 && D_1F80016E >= -59) {
+                Event_TryStart((u8 *)obj, 1, 0);
             } else if (D_1F800172 > 700) {
-                func_80029BD8((u8 *)obj, 1, 2);
+                Event_TryStart((u8 *)obj, 1, 2);
             }
             break;
         }
@@ -91,18 +91,18 @@ void func_8011592C(Obj *obj) {
             break;
         }
         obj->model = D_1F8002C8[3];
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         break;
     case 1:
-        if (obj->subtype != 4 && func_80022E44(obj)) {
-            func_80022A50(obj);
+        if (obj->subtype != 4 && Obj_DispatchIfVisible(obj)) {
+            Anim_Tick(obj);
         }
         break;
     case 2:
         obj->state = state + 1;
         break;
     case 3:
-        func_80018780(obj);
+        Actor_FreeType3(obj);
         break;
     }
 }

@@ -60,9 +60,9 @@ void SetDrawLoad(void *packet, TileRect *rect);
 
 /* The three uploads share the source cursor and rectangle. */
 #define UPLOAD_TEXT_ROWS(rows, offsetY) { \
-    packet = (TextTag *)D_1F800164; \
-    rect.x = D_800A5140[slot].x; \
-    rect.y = D_800A5140[slot].y + (offsetY); \
+    packet = (TextTag *)sp_NextPrim; \
+    rect.x = g_ImageSlots[slot].x; \
+    rect.y = g_ImageSlots[slot].y + (offsetY); \
     rect.w = width; \
     rect.h = (rows); \
     SetDrawLoad(packet, &rect); \
@@ -70,12 +70,12 @@ void SetDrawLoad(void *packet, TileRect *rect);
     for (i = 0; i < width * (rows); i++) { \
         *dest++ = *src++; \
     } \
-    packet->addr = ((TextTag *)D_1F8001E0)[1].addr; \
-    ((TextTag *)D_1F8001E0)[1].addr = (u32)packet; \
-    D_1F800164 += 0x44; \
+    packet->addr = ((TextTag *)sp_CurFrameBuffer)[1].addr; \
+    ((TextTag *)sp_CurFrameBuffer)[1].addr = (u32)packet; \
+    sp_NextPrim += 0x44; \
 }
 
-void func_80030E30(s32);
+void ImageSlot_ReleaseList(s32);
 
 /* Position the text list, expire it, and release its slot ownership. */
 void func_80030EF8(u8 *o) {
@@ -91,12 +91,12 @@ void func_80030EF8(u8 *o) {
         }
         break;
     case 1:
-        D_800A39B0[*(u16 *)(o + 0xCA)].x = *(u16 *)(o + 0xBE);
-        D_800A39B0[*(u16 *)(o + 0xCA)].y = *(u16 *)(o + 0xC0);
+        g_TextListHeaders[*(u16 *)(o + 0xCA)].x = *(u16 *)(o + 0xBE);
+        g_TextListHeaders[*(u16 *)(o + 0xCA)].y = *(u16 *)(o + 0xC0);
         o[1] = 1;
-        func_80018C40(o);
-        if (--*(s16 *)(o + 0x20) == 0 || D_800A39B0[*(u16 *)(o + 0xCA)].state == -1) {
-            D_800A39B0[*(u16 *)(o + 0xCA)].state = -1;
+        ObjList3_Push(o);
+        if (--*(s16 *)(o + 0x20) == 0 || g_TextListHeaders[*(u16 *)(o + 0xCA)].state == -1) {
+            g_TextListHeaders[*(u16 *)(o + 0xCA)].state = -1;
             goto advance;
         }
         break;
@@ -104,23 +104,23 @@ void func_80030EF8(u8 *o) {
         s32 i;
         s32 list = *(u16 *)(o + 0xCA);
 
-        for (i = 0; i < D_800A39B0[list].count; i++) {
-            s32 k = D_800A4140[(u16)list][i].id;
-            u16 mask = D_800A5140[k].mask & ~(1u << (u16)list);
+        for (i = 0; i < g_TextListHeaders[list].count; i++) {
+            s32 k = g_TextDisplayLists[(u16)list][i].id;
+            u16 mask = g_ImageSlots[k].mask & ~(1u << (u16)list);
 
-            D_800A5140[k].mask = mask;
+            g_ImageSlots[k].mask = mask;
             if (mask == 0) {
-                D_800A5140[k].id = -1;
+                g_ImageSlots[k].id = -1;
             }
             list = *(u16 *)(o + 0xCA);
         }
-        D_800A39B0[*(u16 *)(o + 0xCA)].count = -1;
+        g_TextListHeaders[*(u16 *)(o + 0xCA)].count = -1;
     advance:
         o[4]++;
         break;
     }
     case 3:
-        func_80018780(o);
+        Actor_FreeType3(o);
         break;
     }
 }
@@ -134,7 +134,7 @@ void func_80031628(u8 *, s32);
 
 /* Reserve a message list and append the selected stage text and its decorations. */
 #ifdef VERSION_JP
-u8 *func_80031124(s32 id, s32 mode) {
+u8 *Text_AllocObject(s32 id, s32 mode) {
     s32 i;
     /* Match JP saved-register allocation for the stage table pointers and command stream. */
     u8 *pair;
@@ -148,9 +148,9 @@ u8 *func_80031124(s32 id, s32 mode) {
 
     D_8009BCAB = 0xFF;
     for (i = 2; i >= 0; i--) {
-        if (D_800A39B0[i].count == -1) {
+        if (g_TextListHeaders[i].count == -1) {
             D_8009BCAB = i;
-            D_800A39B0[i].state = i;
+            g_TextListHeaders[i].state = i;
             break;
         }
     }
@@ -158,21 +158,21 @@ u8 *func_80031124(s32 id, s32 mode) {
         return NULL;
     }
     if (mode == 1) {
-        func_8001FFE8(12);
+        Sound_PlayGetChannel(12);
     }
     if ((u32)(mode - 2) < 2) {
         pair = D_8007CF6C[id];
-        pair += D_8009BCC8 * 2;
+        pair += g_Stage * 2;
         if (pair[0] == 0xFF) {
             pair = D_8007CF44;
-            pair += D_8009BCC8 * 2;
+            pair += g_Stage * 2;
         }
     } else {
-        entry = D_8007D288[D_8009BCC8];
+        entry = D_8007D288[g_Stage];
         entry += id;
     }
     skip = 0;
-    t = func_800183E4();
+    t = Actor_AllocType3();
     if (t) {
         t->obj.active = 1;
         t->obj.type = 0x1C;
@@ -205,7 +205,7 @@ u8 *func_80031124(s32 id, s32 mode) {
         *(u16 *)((u8 *)t + 0xD0) = 7;
         *(u16 *)((u8 *)t + 0x20) = 1;
         *(u16 *)((u8 *)t + 0x22) = 0;
-        D_800A39B0[((volatile TextObject *)t)->text.list].count = 0;
+        g_TextListHeaders[((volatile TextObject *)t)->text.list].count = 0;
 
         {
             register u8 *base asm("a0") = (u8 *)D_1F800398[0];
@@ -213,7 +213,7 @@ u8 *func_80031124(s32 id, s32 mode) {
                 start = (u16 *)(pair[0] * 2 + (u32)base);
                 t->text.index = start[8] + pair[1];
             } else {
-                u32 stage = D_8009BCC8;
+                u32 stage = g_Stage;
                 u16 value = *entry;
                 start = (u16 *)(base + (D_8007D274[stage] * 2 + 16));
                 if ((u8)value == 0xFF) {
@@ -288,24 +288,24 @@ u8 *func_80031124(s32 id, s32 mode) {
                 s16 glyph;
                 register s32 k asm("v1");
 
-                old = (u16)D_800A39B0[t->text.list].count++;
+                old = (u16)g_TextListHeaders[t->text.list].count++;
                 shf = old << 16;
                 n = shf >> 16;
-                glyph = func_80030A54(t->text.list, v & 0xFFF, 0);
+                glyph = ImageSlot_Acquire(t->text.list, v & 0xFFF, 0);
                 if ((v & 0x7000) == 0x4000) {
-                    D_800A4140[t->text.list][n].id = glyph | 0x4000;
-                    D_800A4140[t->text.list][n].x = t->text.width - 16;
-                    D_800A4140[t->text.list][n].y = t->text.height - 16;
+                    g_TextDisplayLists[t->text.list][n].id = glyph | 0x4000;
+                    g_TextDisplayLists[t->text.list][n].x = t->text.width - 16;
+                    g_TextDisplayLists[t->text.list][n].y = t->text.height - 16;
                 } else {
-                    D_800A4140[t->text.list][n].id = glyph;
-                    D_800A4140[t->text.list][n].x = t->text.cursorX;
-                    D_800A4140[t->text.list][n].y = t->text.cursorY;
+                    g_TextDisplayLists[t->text.list][n].id = glyph;
+                    g_TextDisplayLists[t->text.list][n].x = t->text.cursorX;
+                    g_TextDisplayLists[t->text.list][n].y = t->text.cursorY;
                 }
                 k = v & 0x7000;
                 switch (k) {
                 case 0x5000:
                 default:
-                    t->text.cursorX += D_800A5140[glyph].advance;
+                    t->text.cursorX += g_ImageSlots[glyph].advance;
                     break;
                 case 0x6000:
                     break;
@@ -318,7 +318,7 @@ u8 *func_80031124(s32 id, s32 mode) {
     return (u8 *)t;
 }
 #else
-u8 *func_80031124(s32 id, s32 mode) {
+u8 *Text_AllocObject(s32 id, s32 mode) {
     s32 i;
     /* Keep both stage lookups in saved registers across allocation and the
        text block base separate from the temporary table address. */
@@ -334,9 +334,9 @@ u8 *func_80031124(s32 id, s32 mode) {
 
     D_8009BCAB = 0xFF;
     for (i = 2; i >= 0; i--) {
-        if (D_800A39B0[i].count == -1) {
+        if (g_TextListHeaders[i].count == -1) {
             D_8009BCAB = i;
-            D_800A39B0[i].state = i;
+            g_TextListHeaders[i].state = i;
             break;
         }
     }
@@ -348,21 +348,21 @@ u8 *func_80031124(s32 id, s32 mode) {
 #else
     if (mode == 1) {
 #endif
-        func_8001FFE8(12);
+        Sound_PlayGetChannel(12);
     }
     if ((u32)(mode - 2) < 2) {
         pair = D_8007CF6C[id];
-        pair += D_8009BCC8 * 2;
+        pair += g_Stage * 2;
         if (pair[0] == 0xFF) {
             pair = D_8007CF44;
-            pair += D_8009BCC8 * 2;
+            pair += g_Stage * 2;
         }
     } else {
-        entry = D_8007D288[D_8009BCC8];
+        entry = D_8007D288[g_Stage];
         entry += id;
     }
     skip = 0;
-    t = func_800183E4();
+    t = Actor_AllocType3();
     if (t) {
         t->obj.active = 1;
         t->obj.type = 0x1C;
@@ -453,14 +453,14 @@ u8 *func_80031124(s32 id, s32 mode) {
         *(u16 *)((u8 *)t + 0xD0) = 6;
         *(u16 *)((u8 *)t + 0x20) = 1;
         *(u16 *)((u8 *)t + 0x22) = 0;
-        D_800A39B0[((volatile TextObject *)t)->text.list].count = 0;
+        g_TextListHeaders[((volatile TextObject *)t)->text.list].count = 0;
 
         base = (u8 *)D_1F800398[0];
         if ((u32)(mode - 2) < 2) {
             start = (u16 *)(pair[0] * 2 + (u32)base);
             t->text.index = start[8] + pair[1];
         } else {
-            u32 stage = D_8009BCC8;
+            u32 stage = g_Stage;
             u16 value = *entry;
             start = (u16 *)(base + (D_8007D274[stage] * 2 + 16));
             if ((u8)value == 0xFF) {
@@ -570,27 +570,27 @@ void func_80031628(u8 *o, s32 idx) {
     }
 }
 
-/* Appends command v to list o+0xCA: allocates a slot via func_80030A54(list, v & 0xFFF) and records it with a position (type 0x4000: o+0xC2/0xC4 - 16, else the cursor o+0xCE/0xD0); except for type 0x6000 the cursor x advances by the slot's width. */
+/* Appends command v to list o+0xCA: allocates a slot via ImageSlot_Acquire(list, v & 0xFFF) and records it with a position (type 0x4000: o+0xC2/0xC4 - 16, else the cursor o+0xCE/0xD0); except for type 0x6000 the cursor x advances by the slot's width. */
 void func_800316EC(u8 *o, s16 v) {
     s32 n;
     s32 id;
     s32 k;
-    n = D_800A39B0[*(u16 *)(o + 0xCA)].count++;
-    id = func_80030A54(*(u16 *)(o + 0xCA), v & 0xFFF, 0);
+    n = g_TextListHeaders[*(u16 *)(o + 0xCA)].count++;
+    id = ImageSlot_Acquire(*(u16 *)(o + 0xCA), v & 0xFFF, 0);
     if ((v & 0x7000) == 0x4000) {
-        D_800A4140[*(u16 *)(o + 0xCA)][n].id = id | 0x4000;
-        D_800A4140[*(u16 *)(o + 0xCA)][n].x = *(u16 *)(o + 0xC2) - 0x10;
-        D_800A4140[*(u16 *)(o + 0xCA)][n].y = *(u16 *)(o + 0xC4) - 0x10;
+        g_TextDisplayLists[*(u16 *)(o + 0xCA)][n].id = id | 0x4000;
+        g_TextDisplayLists[*(u16 *)(o + 0xCA)][n].x = *(u16 *)(o + 0xC2) - 0x10;
+        g_TextDisplayLists[*(u16 *)(o + 0xCA)][n].y = *(u16 *)(o + 0xC4) - 0x10;
     } else {
-        D_800A4140[*(u16 *)(o + 0xCA)][n].id = id;
-        D_800A4140[*(u16 *)(o + 0xCA)][n].x = *(u16 *)(o + 0xCE);
-        D_800A4140[*(u16 *)(o + 0xCA)][n].y = *(u16 *)(o + 0xD0);
+        g_TextDisplayLists[*(u16 *)(o + 0xCA)][n].id = id;
+        g_TextDisplayLists[*(u16 *)(o + 0xCA)][n].x = *(u16 *)(o + 0xCE);
+        g_TextDisplayLists[*(u16 *)(o + 0xCA)][n].y = *(u16 *)(o + 0xD0);
     }
     k = v & 0x7000;
     switch (k) {
     case 0x5000:
     default:
-        *(u16 *)(o + 0xCE) += D_800A5140[id].advance;
+        *(u16 *)(o + 0xCE) += g_ImageSlots[id].advance;
         break;
     case 0x6000:
         break;

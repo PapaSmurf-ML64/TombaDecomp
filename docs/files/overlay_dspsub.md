@@ -141,7 +141,7 @@ Both openers populate the text window state at `D_801102F4`. They set X to
 | `func_800EFEEC` | `0xB8` | `D_80107F08[area]` | `D_80107F28[index]` | `0x26`, `0x27`, and `0x2E` use `D_80107D8C`. Mode `0xC` uses `D_80107DA0`. |
 | `func_800EFFF8` | `0xC8` | `D_80108124[area]` | `D_801082D8[category][index]` | Mode `0xC` uses `D_801082E0[2]`. |
 
-The stage comes from `D_8009BCC8` and the area from `D_8009BCCA`.
+The stage comes from `g_Stage` and the area from `g_Area`.
 The mode override runs after the stage-based selection.
 
 ## Direction input
@@ -158,7 +158,7 @@ even when it moves the menu.
 | `0x80` | Add 2 to `D_801102D0` |
 | `0x20` | Subtract 2 from `D_801102D0` |
 
-Without a modifier, it reads pressed buttons from `D_1F8001FC`.
+Without a modifier, it reads pressed buttons from `sp_PadPressed`.
 Bits `0x80`, `0x20`, `0x10`, and `0x40` take precedence in
 that order and return 4, 0, 2, and 6 respectively. If none are
 pressed, it returns −1.
@@ -179,11 +179,11 @@ It returns null when all four lists are occupied. On success the routine
 sets up the object at `D_801093D0` with a 256 by 48 text window. It
 uses the group offset and message number to select an index, then
 reloads the bank pointer to resolve the command stream. This follows
-the same table layout as `func_80030800` in the main executable.
+the same table layout as `Text_Create` in the main executable.
 
 ## Map mode (`func_800EDAC4`)
 
-State 0 copies the view block at `D_1F8000C0` to `D_80109398` (restored
+State 0 copies the view block at `sp_ViewCam` to `D_80109398` (restored
 on every exit), sets up the marker `D_801094A4`, the area label object
 `D_8010964C`, the object at `D_80109578` and the two objects at
 `D_80110120`, and positions the menu view. States 2 and 4 read the
@@ -195,9 +195,9 @@ ending in 0xFF.
 
 Matching notes (2026-12-15, W1):
 
-* Read the stage as `D_8009BCA0.unk28` where its load must stay after a
+* Read the stage as `g_GameState.unk28` where its load must stay after a
   store through `ctx`. A struct member may alias the context store, so the
-  scheduler keeps the load after it; the scalar `D_8009BCC8` does not.
+  scheduler keeps the load after it; the scalar `g_Stage` does not.
 * In the two-object loop, 10 is hoisted into a register but the
   `D_1F8002EC` address is not. Loop invariant motion lowers its threshold
   after each hoist, so the order of the constants in the body decides which

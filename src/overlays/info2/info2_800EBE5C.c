@@ -33,8 +33,8 @@ extern void *D_8001086C[];
 extern void *D_80010860[];
 void func_800E91CC(Obj *obj);
 extern u8 D_8009BCDD;
-void func_800227A4(Obj *obj, s32 angle, s32 speed);
-void func_800288C4(void);
+void Obj_SetVelocityFromAngle2(Obj *obj, s32 angle, s32 speed);
+void Pad_AnalogToButtons(void);
 void func_800EA1F0(Obj *obj);
 extern u16 D_1F8001FE;
 extern u8 D_8009EB58[];
@@ -52,7 +52,7 @@ extern u16 LoadClut(void *clut, s32 x, s32 y);
 #define COPY16(d, s) COPY4(d, s); COPY4(d, s); COPY4(d, s); COPY4(d, s)
 #define COPY32(d, s) COPY16(d, s); COPY16(d, s)
 
-/* D_800A39D0.w4 and .img read as plain globals (the struct view changes
+/* g_MapView.w4 and .img read as plain globals (the struct view changes
    the register allocation). */
 extern u16 D_800A39DC;
 extern u32 *D_800A39E4;
@@ -209,15 +209,15 @@ void func_800ECE54(u8 layer, u8 *buf) {
     }
     func_800EBE5C(layer, (u32 *)buf);
     if (layer < 2) {
-        ((void (*)(void *, s32, s32, s32, s32))func_8001745C)(buf, x + 0x300, y, w, h);
+        ((void (*)(void *, s32, s32, s32, s32))Gfx_LoadImageXYWH)(buf, x + 0x300, y, w, h);
     } else {
-        stage = &D_8009BCC8;
+        stage = &g_Stage;
         if (*stage == 5) {
-            ((void (*)(void *, s32, s32, s32, s32))func_8001745C)(buf, 0x40, y + 0x180, w, h);
+            ((void (*)(void *, s32, s32, s32, s32))Gfx_LoadImageXYWH)(buf, 0x40, y + 0x180, w, h);
         } else if (*(u32 *)stage == 0x20013) {
-            ((void (*)(void *, s32, s32, s32, s32))func_8001745C)(buf, 0x40, y, w, h);
+            ((void (*)(void *, s32, s32, s32, s32))Gfx_LoadImageXYWH)(buf, 0x40, y, w, h);
         } else {
-            ((void (*)(void *, s32, s32, s32, s32))func_8001745C)(buf, 0, y + 0x100, w, h);
+            ((void (*)(void *, s32, s32, s32, s32))Gfx_LoadImageXYWH)(buf, 0, y + 0x100, w, h);
         }
     }
 }
@@ -295,7 +295,7 @@ void func_800EC588(void) {
     }
     if (D_8009C618 != 3) {
         count++;
-        ORDER_ENTRY(i) = &D_800A5398;
+        ORDER_ENTRY(i) = &g_Player;
     }
     for (j = 0; j < count; j++) {
         best = j;
@@ -323,7 +323,7 @@ void func_800EC588(void) {
         }
     }
     if (D_8009C618 == 3) {
-        D_800A5398.depth = -12;
+        g_Player.depth = -12;
     }
 }
 
@@ -352,9 +352,9 @@ void func_800EC8A4(Obj *obj) {
     for (row = 0; row < 10; row++) {
         s16 *tiles;
 #ifdef VERSION_EU
-        cell = start + (y + row) * *(u16 *)((u8 *)&D_800A39D0 + 0x10);
+        cell = start + (y + row) * *(u16 *)((u8 *)&g_MapView + 0x10);
 #else
-        cell = start + (y + row) * D_800A39D0.w4;
+        cell = start + (y + row) * g_MapView.w4;
 #endif
         tiles = (s16 *)D_800B0680;
         tiles[out++] = cell;
@@ -400,11 +400,11 @@ void func_800ECA4C(Obj *obj) {
 #else
     buf = D_800FDCB4;
     func_800EBE5C(0, (u32 *)buf);
-    func_8001745C(buf, 768, 0, 128, 256);
+    Gfx_LoadImageXYWH(buf, 768, 0, 128, 256);
     DrawSync(0);
     buf = D_800FDCB4;
     func_800EBE5C(1, (u32 *)buf);
-    func_8001745C(buf, 896, 0, 64, 256);
+    Gfx_LoadImageXYWH(buf, 896, 0, 64, 256);
 #endif
     if (D_800A5403 == 0) {
         obj->brightness = 128;
@@ -465,7 +465,7 @@ void func_800ECB64(Obj *obj) {
         func_800ECA4C(obj);
 #endif
         obj->inView = 1;
-        func_80018D40(obj);
+        ObjList6_Push(obj);
         break;
     case 2:
         obj->state = state + 1;
@@ -555,7 +555,7 @@ void func_800ECEEC(void) {
 #endif
     {
         s16 *bounds = D_800FDBDC[D_800A53BC[1]];
-        Obj *player = &D_800A5398;
+        Obj *player = &g_Player;
 
         D_800A5404 = *bounds++;
         D_800A5406 = *bounds++;

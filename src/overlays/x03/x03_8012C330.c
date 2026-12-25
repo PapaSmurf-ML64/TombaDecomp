@@ -11,14 +11,14 @@ void func_8012C330(Obj *obj) {
         func_80022474(obj);
         *(s16 *)&obj->unkAC = 5;
         obj->anim = D_80138D70;
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         obj->parent = func_800307AC(6, 7, &pos);
         obj->substate2++;
         break;
     case 1:
     case 5:
     case 9:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             obj->substate2++;
@@ -41,13 +41,13 @@ void func_8012C330(Obj *obj) {
         break;
     case 6:
 #ifdef VERSION_JP
-        func_80029788(20, 1, 1);
+        Inventory_Add(20, 1, 1);
         obj->timer = 80;
         obj->substate2++;
 #else
         obj->substate2++;
         if (!D_8009C40C[20]) {
-            func_80029788(20, 1, 1);
+            Inventory_Add(20, 1, 1);
             obj->timer = 80;
             obj->unk22 = 1;
         } else {
@@ -59,7 +59,7 @@ void func_8012C330(Obj *obj) {
     case 8:
         *(s16 *)&obj->unkAC = 6;
         obj->anim = D_80138D74;
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
 #ifdef VERSION_JP
         obj->parent = func_800307AC(6, 9, &pos);
         obj->substate2++;
@@ -93,11 +93,11 @@ void func_8012C330(Obj *obj) {
             obj->substate2 = value + 1;
         } while (0);
         obj->anim = D_80138D78;
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
     }
         /* fall through */
     case 11:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         obj->x.h.i -= 4;
         obj->velY += 16;
         if (obj->velY > 768) {
@@ -152,7 +152,7 @@ void func_8012C5D0(Obj *obj) {
         *(volatile s16 *)&init->unkAC = 8;
         init->model = model;
         obj->anim = D_80138D7C;
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         obj->state++;
         obj->substate = D_8009C26B;
         if (obj->substate == 2) {
@@ -161,7 +161,7 @@ void func_8012C5D0(Obj *obj) {
         }
         break;
     case 1:
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         switch (obj->substate) {
         case 0:
             func_8012BCCC(obj);
@@ -180,12 +180,12 @@ void func_8012C5D0(Obj *obj) {
                     *(s16 *)&obj->unkAC = 5;
                     obj->substate2++;
                     obj->anim = D_80138D70;
-                    func_800229FC(obj);
+                    Anim_ReloadCountdown(obj);
                     D_8009C26B = 2;
                     obj->parent = func_800307AC(6, 4, &pos);
                     break;
                 case 1:
-                    func_80022A50(obj);
+                    Anim_Tick(obj);
                     if (obj->parent->state == 2) {
                         obj->parent->state = 3;
 #ifdef VERSION_JP
@@ -218,7 +218,7 @@ void func_8012C5D0(Obj *obj) {
         break;
     case 2:
     case 3:
-        func_8001872C(obj);
+        Actor_FreeType2(obj);
         break;
     }
 }
@@ -317,7 +317,7 @@ void func_8012CA90(Obj *obj) {
                 }
             cameraChecked:
                 if (inRange) {
-                    obj->timer = D_80135170[func_80022570() & 15];
+                    obj->timer = D_80135170[Rand() & 15];
                     obj->substate2++;
                 }
             }
@@ -325,7 +325,7 @@ void func_8012CA90(Obj *obj) {
         break;
     case 1:
         if (--obj->timer == -1) {
-            u8 subtype = func_80022570() & 1;
+            u8 subtype = Rand() & 1;
 
             obj->subtype = subtype;
             if (subtype == 0) {
@@ -345,8 +345,8 @@ void func_8012CA90(Obj *obj) {
             obj->unk7 = 0;
             obj->anim = 0;
             obj->state++;
-            if (func_80022FD8(obj->x.h.i, obj->y.h.i)) {
-                Obj *effect = func_800183E4();
+            if (Camera_IsPointVisible(obj->x.h.i, obj->y.h.i)) {
+                Obj *effect = Actor_AllocType3();
 
                 if (effect) {
                     effect->active = 2;
@@ -381,8 +381,8 @@ void func_8012CC64(Obj *obj) {
         goto animate;
     case 1:
         obj->unkA7 += 2;
-        obj->y.w += (s16)((u16)D_8007D988[obj->unkA7] * 4);
-        func_80022A50(obj);
+        obj->y.w += (s16)((u16)g_SinTable[obj->unkA7] * 4);
+        Anim_Tick(obj);
         if (--obj->timer != -1) {
             break;
         }
@@ -391,7 +391,7 @@ void func_8012CC64(Obj *obj) {
         obj->substate2 = 0;
         obj->substate = phase + 1;
         func_80022474(obj);
-        timer = D_80135190[func_80022570() & 15];
+        timer = D_80135190[Rand() & 15];
         obj->timer = timer;
         if (timer == 0) {
             obj->animSelect = 0;
@@ -401,7 +401,7 @@ void func_8012CC64(Obj *obj) {
         *(s16 *)&obj->unkAC = 28;
     animate:
         obj->anim = D_80139ABC;
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         break;
     }
 }
@@ -429,8 +429,8 @@ void func_8012CDB8(Obj *obj) {
             obj->x.h.i += 2;
         }
         obj->unkA7 += 2;
-        obj->y.w += (s16)((u16)D_8007D988[obj->unkA7] * 4);
-        func_80022A50(obj);
+        obj->y.w += (s16)((u16)g_SinTable[obj->unkA7] * 4);
+        Anim_Tick(obj);
         {
             s32 outside;
 #ifdef VERSION_JP
@@ -479,7 +479,7 @@ void func_8012CDB8(Obj *obj) {
         break;
     case 3:
         if (obj->inView) {
-            Obj *effect = func_800183E4();
+            Obj *effect = Actor_AllocType3();
 
             if (effect) {
                 effect->active = 2;
@@ -516,13 +516,13 @@ void func_8012CFFC(Obj *obj) {
             *(s16 *)&obj->unkAC = 26;
             obj->substate2++;
             obj->anim = D_80139A50[25];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
         }
         break;
     case 1:
         obj->unkA7 += 2;
-        obj->y.w += (s16)((u16)D_8007D988[obj->unkA7] * 4);
-        func_80022A50(obj);
+        obj->y.w += (s16)((u16)g_SinTable[obj->unkA7] * 4);
+        Anim_Tick(obj);
         if (--obj->timer == -1) {
             u8 phase = obj->substate;
 
@@ -532,7 +532,7 @@ void func_8012CFFC(Obj *obj) {
             func_80022474(obj);
             *(s16 *)&obj->unkAC = 1;
             obj->anim = D_80139A50[0];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
         }
         break;
     }

@@ -32,8 +32,8 @@ extern void *D_8001086C[];
 extern void *D_80010860[];
 void func_800E91CC(Obj *obj);
 extern u8 D_8009BCDD;
-void func_800227A4(Obj *obj, s32 angle, s32 speed);
-void func_800288C4(void);
+void Obj_SetVelocityFromAngle2(Obj *obj, s32 angle, s32 speed);
+void Pad_AnalogToButtons(void);
 void func_800EA1F0(Obj *obj);
 extern u16 D_1F8001FE;
 extern u8 D_8009EB58[];
@@ -132,7 +132,7 @@ void func_800EFB10(Obj *obj) {
         obj->brightness = 0x80;
     }
     obj->inView = 1;
-    func_80018C40(obj);
+    ObjList3_Push(obj);
 }
 
 void func_800EFB10(Obj *obj);
@@ -147,7 +147,7 @@ void func_800EFC0C(Obj *obj) {
         *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDDD0[obj->subtype].idx];
         obj->unkD = 1;
         obj->anim = D_800FDDD0[obj->subtype].anims[obj->animSelect];
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         obj->rot = 0;
         if (obj->unkB6 != 0) {
             obj->brightness = 0;
@@ -167,7 +167,7 @@ void func_800EFC0C(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        func_80018780(obj);
+        Actor_FreeType3(obj);
         break;
     }
 }
@@ -180,7 +180,7 @@ void func_800EFD80(Obj *obj) {
     *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDE04[obj->subtype].idx];
     obj->unkD = 1;
     obj->anim = D_800FDE04[obj->subtype].anims[obj->animSelect];
-    func_800229FC(obj);
+    Anim_ReloadCountdown(obj);
     obj->rot = 0;
     if (obj->unkB6 != 0) {
         obj->brightness = 0;

@@ -3,10 +3,10 @@
 
 extern s32 D_8007912C[];
 extern u8 D_80077FA8;
-s32 func_80020778(s16);
-extern s32 func_80020EEC(s32, s32);
-s32 func_80021D70(s32);
-extern void func_80021340(void);
+s32 Seq_StartStage(s16);
+extern s32 Sound_QueueCommand(s32, s32);
+s32 Loader_PublishEntries(s32);
+extern void Loader_Thread(void);
 extern void func_8006E048(void);
 extern void SsEnd(void);
 extern void SpuSetKey(s32, s32);
@@ -17,16 +17,16 @@ extern u8 D_800791A0[][8];
 extern s32 SpuReserveReverbWorkArea(s32);
 extern s32 SpuSetReverbDepth(void *);
 extern u32 SpuSetReverbVoice(s32, u32);
-extern s32 func_8001FF28(s32);
+extern s32 Sound_AllocVoice(s32);
 extern s16 D_800A3030[];
 extern s16 D_800A2790, D_8009B074, D_8009B078;
 extern u8 D_1F8001CF;
-extern void func_8001758C(void);
+extern void Pool_ResetAll(void);
 extern u8 D_800778E4[], D_800778E5[];
 extern Frame8 *D_80077AEC[];
 typedef struct { s32 a, b; } IntPair;
 extern IntPair D_8009E748[];
-extern s32 D_1F800298, D_1F8002AC, D_1F800200;
+extern s32 D_1F800298, D_1F8002AC, sp_RandSeed;
 extern s32 D_80078EB0[];
 extern u16 D_800A2818, D_8009C9F8;
 /* Keep the transition flag and mode stores ordered. */
@@ -40,87 +40,87 @@ extern s16 D_8009BC28[];
 extern u8 D_800B3188[], D_800C3188[], D_800D3188[], D_800D5188[];
 
 extern u8 D_8009BCDC, D_8009BCCF;
-void func_800223A0(s32);
-void func_800222B8(s32, s32);
-void func_80020FAC(void);
+void Loader_QueueSound(s32);
+void Loader_QueueEntry(s32, s32);
+void Sound_StopAll(void);
 s32 func_800E9438(void);
 
 extern s32 D_80077520[];
 extern u8 D_80077540[], D_80077608[];
-void func_8001E3EC(s32 i, s32 mode, s32 duration, s32 arg);
-void func_8001ECD8(s32 i, s32 mode);
-void func_80021110(void);
+void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg);
+void Hud_DrawDigits(s32 i, s32 mode);
+void Seq_Mute(void);
 
 /* Select one of two audio tables and return the entry's cache status. */
 u8 func_8001E118(s32 i, s32 alternate, s32 arg) {
     if (!alternate) {
-        func_80029548(D_80077520[D_80077540[i]]);
+        Score_Update(D_80077520[D_80077540[i]]);
         if (i != 10) {
-            func_8001E3EC(i, 0, 60, arg);
-            func_8001ECD8(i, 0);
-            func_8001FFE8(42);
+            Stage_CreateAreaObjects(i, 0, 60, arg);
+            Hud_DrawDigits(i, 0);
+            Sound_PlayGetChannel(42);
             func_8002E3B0(0);
         }
     } else {
-        func_80029548(D_80077520[D_80077608[i]]);
+        Score_Update(D_80077520[D_80077608[i]]);
         if (i != 10) {
-            func_8001E3EC(i, 1, 1, arg);
-            func_8001ECD8(i, 1);
-            func_80020DDC(2);
+            Stage_CreateAreaObjects(i, 1, 1, arg);
+            Hud_DrawDigits(i, 1);
+            Seq_PlaySecondary(2);
 #ifndef VERSION_JP
-            func_80021110();
+            Seq_Mute();
 #endif
         }
     }
-    return D_8009C10C[i];
+    return g_EventFlags[i];
 }
 
 /* Start an uncached audio entry and record its activation. */
 u8 func_8001E220(s32 i, s32 unused, s32 arg) {
-    if (D_8009C10C[i] == 0) {
+    if (g_EventFlags[i] == 0) {
         if (i == 1) {
-            if (*(s32 *)&D_8009BCC8 == 0) {
+            if (*(s32 *)&g_Stage == 0) {
                 D_8009C10D++;
             }
         } else {
-            D_8009C10C[i]++;
+            g_EventFlags[i]++;
         }
-        func_80029548(D_80077520[D_80077540[i]]);
+        Score_Update(D_80077520[D_80077540[i]]);
         if (i != 10) {
-            func_8001E3EC(i, 0, 60, arg);
-            func_8001ECD8(i, 0);
-            func_8001FFE8(42);
+            Stage_CreateAreaObjects(i, 0, 60, arg);
+            Hud_DrawDigits(i, 0);
+            Sound_PlayGetChannel(42);
             func_8002E3B0(0);
         }
     }
-    return D_8009C10C[i];
+    return g_EventFlags[i];
 }
 
 /* Invalidate an audio entry and restart eligible streams in alternate mode. */
 u8 func_8001E31C(s32 i, s32 arg) {
     u8 index;
 
-    if (D_8009C10C[i] != 0xFF) {
+    if (g_EventFlags[i] != 0xFF) {
         /* Publish the invalidation before loading the selected audio entry. */
         do {
             index = D_80077608[i];
-            D_8009C10C[i] = 0xFF;
+            g_EventFlags[i] = 0xFF;
         } while (0);
-        func_80029548(D_80077520[index]);
+        Score_Update(D_80077520[index]);
         if (i != 10) {
-            func_8001E3EC(i, 1, 1, arg);
-            func_8001ECD8(i, 1);
-            func_80020DDC(2);
+            Stage_CreateAreaObjects(i, 1, 1, arg);
+            Hud_DrawDigits(i, 1);
+            Seq_PlaySecondary(2);
 #ifndef VERSION_JP
-            func_80021110();
+            Seq_Mute();
 #endif
         }
     }
-    return D_8009C10C[i];
+    return g_EventFlags[i];
 }
 
-/* Lookup byte table D_8009C10C[i]. */
-u8 func_8001E3D8(s32 i) { return D_8009C10C[i]; }
+/* Lookup byte table g_EventFlags[i]. */
+u8 func_8001E3D8(s32 i) { return g_EventFlags[i]; }
 
 extern s16 D_800A38C2;
 extern u8 *D_1F80039C;
@@ -156,7 +156,7 @@ extern u8 D_80071A54[];
 #endif
 
 /* Create the objects listed for this index in the current stage and area. */
-void func_8001E3EC(s32 i, s32 mode, s32 duration, s32 arg) {
+void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg) {
     s16 x, y;
     u16 *data;
 #ifdef VERSION_JP
@@ -167,13 +167,13 @@ void func_8001E3EC(s32 i, s32 mode, s32 duration, s32 arg) {
     s32 type;
 
     if (i == 1) {
-        x = D_800A53AA - D_800A38C2;
-        y = D_800A53AE - D_1F8000F2;
+        x = g_PlayerX - D_800A38C2;
+        y = g_PlayerY - D_1F8000F2;
         duration = 1;
     }
     data = (u16 *)D_1F80039C;
     data = (u16 *)((u8 *)data + data[4]);
-    slotEntry = D_800776D0[D_8009BCC8];
+    slotEntry = D_800776D0[g_Stage];
     slotEntry += i;
     data = (u16 *)((u8 *)data + *(*slotEntry == 255 ? data + 1 : data + *slotEntry));
     count = 0;
@@ -194,12 +194,12 @@ void func_8001E3EC(s32 i, s32 mode, s32 duration, s32 arg) {
             s32 one;
             u8 *flag;
 
-            o = (Obj *)func_80018594();
+            o = (Obj *)PoolD4b_Alloc();
             do {
                 one = 1;
                 pos = &D_800774F2;
                 flag = bc9b + 0xC;
-                depth = &D_800A53B2;
+                depth = &g_PlayerZ;
                 state = (u8 *)depth + 0x84;
                 break;
             } while (1);
@@ -299,21 +299,21 @@ void func_8001E3EC(s32 i, s32 mode, s32 duration, s32 arg) {
     s32 type;
 
     if (i == 1) {
-        x = D_800A53AA - D_800A38C2;
-        y = D_800A53AE - D_1F8000F2;
+        x = g_PlayerX - D_800A38C2;
+        y = g_PlayerY - D_1F8000F2;
         duration = 1;
     }
     data = (u16 *)D_1F80039C;
     data = (u16 *)((u8 *)data + data[4]);
-    entry = D_800776D0[D_8009BCC8][i];
+    entry = D_800776D0[g_Stage][i];
     data = (u16 *)((u8 *)data + *(entry == 255 ? data + 1 : data + entry));
     count = 0;
     /* Only stage and area pairs with a table are valid here. */
-    switch (D_8009BCC8) {
+    switch (g_Stage) {
     case 0: table = D_80139330; break;
     case 1: table = D_8013CC1C; break;
     case 2:
-        switch (D_8009BCCA) {
+        switch (g_Area) {
         case 0: table = D_800F00BC; break;
         case 1: case 2: case 4: case 5: table = D_8011E3A0; break;
         case 3: table = D_800F077C; break;
@@ -322,7 +322,7 @@ void func_8001E3EC(s32 i, s32 mode, s32 duration, s32 arg) {
     case 3: table = D_80137998; break;
     case 4: table = D_80132CAC; break;
     case 5:
-        switch (D_8009BCCA) {
+        switch (g_Area) {
         case 0: case 2: table = D_80102000; break;
         case 1: case 3: table = D_80119334; break;
         }
@@ -330,7 +330,7 @@ void func_8001E3EC(s32 i, s32 mode, s32 duration, s32 arg) {
     case 6: table = D_80121BE0; break;
     case 7: table = D_80118018; break;
     case 8:
-        switch (D_8009BCCA) {
+        switch (g_Area) {
         case 0: case 2: table = D_80102000; break;
         case 1: case 3: table = D_801177F8; break;
         }
@@ -345,7 +345,7 @@ void func_8001E3EC(s32 i, s32 mode, s32 duration, s32 arg) {
     case 17: table = D_8011B2A8; break;
     case 18: table = D_8011BDC0; break;
     case 19:
-        switch (D_8009BCCA) {
+        switch (g_Area) {
         case 0: table = D_800F00BC; break;
         case 1: table = D_8011E3A0; break;
         case 2: table = D_80102000; break;
@@ -365,13 +365,13 @@ void func_8001E3EC(s32 i, s32 mode, s32 duration, s32 arg) {
         SVec2 *pos;
         s32 one;
 
-        o = (Obj *)func_80018594();
+        o = (Obj *)PoolD4b_Alloc();
         /* Group these loop invariants so GCC hoists them in this order.
            Depth and state refer to player offsets 0x1A and 0x9E. */
         do {
             one = 1;
             pos = &D_800774F2;
-            depth = &D_800A53B2;
+            depth = &g_PlayerZ;
             state = (u8 *)depth + 0x84;
             break;
         } while (1);
@@ -529,11 +529,11 @@ void func_8001E3EC(s32 i, s32 mode, s32 duration, s32 arg) {
             SVec2 *pos;
             s32 one;
 
-            o = (Obj *)func_80018594();
+            o = (Obj *)PoolD4b_Alloc();
             do {
                 one = 1;
                 pos = &D_800774F2;
-                depth = &D_800A53B2;
+                depth = &g_PlayerZ;
                 state = (u8 *)depth + 0x84;
                 break;
             } while (1);
@@ -624,7 +624,7 @@ void func_8001E3EC(s32 i, s32 mode, s32 duration, s32 arg) {
 typedef struct { u32 addr : 24; u32 len : 8; } SpriteLoadTag;
 
 /* Reuse a cached sprite or upload four strips to the last free cell. */
-s16 func_8001EA40(s32 item) {
+s16 SpriteCache_Acquire(s32 item) {
     s16 slot = -1;
     s32 i, strip;
     u16 *src, *dest;
@@ -660,7 +660,7 @@ s16 func_8001EA40(s32 item) {
 
 #ifdef VERSION_JP
     for (strip = 0; strip < 5; strip++) {
-        packet = (SpriteLoadTag *)D_1F800164;
+        packet = (SpriteLoadTag *)sp_NextPrim;
         rect.x = D_800AFF18[slot].u;
         rect.y = D_800AFF18[slot].v + (height / 5) * strip;
         rect.w = width;
@@ -670,13 +670,13 @@ s16 func_8001EA40(s32 item) {
         for (i = 0; i < width * (height / 5); i++) {
             *dest++ = *src++;
         }
-        packet->addr = ((SpriteLoadTag *)D_1F8001E0)[1].addr;
-        ((SpriteLoadTag *)D_1F8001E0)[1].addr = (u32)packet;
-        D_1F800164 += 0x44;
+        packet->addr = ((SpriteLoadTag *)sp_CurFrameBuffer)[1].addr;
+        ((SpriteLoadTag *)sp_CurFrameBuffer)[1].addr = (u32)packet;
+        sp_NextPrim += 0x44;
     }
 #else
     for (strip = 0; strip < 4; strip++) {
-        packet = (SpriteLoadTag *)D_1F800164;
+        packet = (SpriteLoadTag *)sp_NextPrim;
         rect.x = D_800AFF18[slot].u;
         rect.y = D_800AFF18[slot].v + strip * (height >> 2);
         rect.w = width;
@@ -686,9 +686,9 @@ s16 func_8001EA40(s32 item) {
         for (i = 0; i < width * (height >> 2); i++) {
             *dest++ = *src++;
         }
-        packet->addr = ((SpriteLoadTag *)D_1F8001E0)[1].addr;
-        ((SpriteLoadTag *)D_1F8001E0)[1].addr = (u32)packet;
-        D_1F800164 += 0x44;
+        packet->addr = ((SpriteLoadTag *)sp_CurFrameBuffer)[1].addr;
+        ((SpriteLoadTag *)sp_CurFrameBuffer)[1].addr = (u32)packet;
+        sp_NextPrim += 0x44;
     }
 #endif
     return slot;
@@ -697,7 +697,7 @@ s16 func_8001EA40(s32 item) {
 extern SVec2 D_80077720[];
 
 /* Create one object per decimal digit, starting with the units digit. */
-void func_8001ECD8(s32 i, s32 mode) {
+void Hud_DrawDigits(s32 i, s32 mode) {
     s32 digits[8];
     s32 value, count, j, n;
     Obj *obj;
@@ -745,7 +745,7 @@ void func_8001ECD8(s32 i, s32 mode) {
         count = 8;
     }
     for (j = 0; j < count; j++) {
-        obj = func_800183E4();
+        obj = Actor_AllocType3();
         if (obj) {
             obj->active = 1;
             obj->type = 0x22;
@@ -798,7 +798,7 @@ s32 DecDCTvlc(void *data, void *dest);
 s32 StFreeRing(void *data);
 
 /* Submit a streamed movie frame to the alternating decoder buffers. */
-s32 func_8001EFE8(MovieBuffer *buf) {
+s32 Movie_AcquireFrame(MovieBuffer *buf) {
     /* Keep the descriptor in s1 while s0 holds the ring pointer. */
     register MovieBuffer *b __asm__("$17") = buf;
     u32 *data;
@@ -812,12 +812,12 @@ s32 func_8001EFE8(MovieBuffer *buf) {
             break;
         }
         if (header->frame >= D_80077728[D_1F8001CD] - 3) {
-            *(s16 *)((u8 *)D_1F8001D4 + 0x48) = 3;
+            *(s16 *)((u8 *)sp_CurThread + 0x48) = 3;
             CdMix(D_80077758);
         }
-        if (D_1F8001CD == 21 && !*((u8 *)D_1F8001D4 + 0x68) && header->frame >= 15) {
-            func_80020AF0(0);
-            *((u8 *)D_1F8001D4 + 0x68) = 1;
+        if (D_1F8001CD == 21 && !*((u8 *)sp_CurThread + 0x68) && header->frame >= 15) {
+            Seq_ReplacePrimary(0);
+            *((u8 *)sp_CurThread + 0x68) = 1;
         }
         frame = data;
         b->display[0].w = b->display[1].w = header->width;
@@ -831,7 +831,7 @@ s32 func_8001EFE8(MovieBuffer *buf) {
     b->inputIndex = 1 - b->inputIndex;
     DecDCTvlc(frame, b->input[b->inputIndex]);
     StFreeRing(frame);
-    D_1F8001D4->step = 1;
+    sp_CurThread->step = 1;
     return 1;
 }
 #endif

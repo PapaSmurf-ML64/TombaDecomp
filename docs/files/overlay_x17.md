@@ -75,14 +75,14 @@ the state byte.
 The list task at `func_80118A9C` calls `func_80117FBC` first, then
 sets state 3 if `D_8009C124 == 0xFF`. The check occurs after
 initialization. State 1 calls the list update at `func_801181F0`.
-Both tasks use state 2 to request release and call `func_8001891C`
+Both tasks use state 2 to request release and call `ObjPool10_Free`
 on a state-3 update.
 
 ## Object list
 
 `func_80117FBC` walks 28-byte records at `D_80118DA8` until the first
 halfword equals 0xFF. Bit 7 selects type 0x1A. Otherwise it spawns
-type 0x32, writes its pointer into `D_8009E640` at the record index,
+type 0x32, writes its pointer into `g_ScriptObjSlots` at the record index,
 and links it to the list task. A failed allocation skips only that entry.
 When `D_8009C1A2` is set, type 0x32 subtypes 0 and 1 start at X 100
 and 160 respectively with the flags at 0x2E cleared.
@@ -111,11 +111,11 @@ Substate 9 restores the flags and returns the player to state 1.
 `func_8011740C` reads them from `D_80118CEC`. Both index the row
 by object subtype and then index its animation array by the request.
 They replace `unk24` with the selected base pointer on every call
-before applying the signed frame offset via `func_80022A24`.
+before applying the signed frame offset via `Anim_Step`.
 A repeated request therefore selects the requested frame from
 the animation base again.
 
-`func_80117688` advances animation through `func_80022A50` in
+`func_80117688` advances animation through `Anim_Tick` in
 substate 0 and calls `func_80117460` in substate 1. Other
 values of `unk5` leave the animation alone.
 
@@ -147,7 +147,7 @@ if `D_8009C1A9` differs from one or `D_8009C349` is nonzero.
 a separate velocity and acceleration for each. The seventh record follows
 18 pairs of offsets, then waits 30 updates before the task releases the slot.
 
-`func_80115C70` passes the value to `func_80029548` before checking
+`func_80115C70` passes the value to `Score_Update` before checking
 the eight slots at `D_800A3348` in descending index order. Each slot
 has seven 20-byte records. The first six represent decimal digits.
 The function suppresses leading zeros and staggers the visible

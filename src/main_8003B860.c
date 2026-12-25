@@ -5,9 +5,9 @@ extern s32 func_8003E408(u8);
 
 /* Script conditional jump (ops 8..0x10): test the last compare result (unk89)
    and jump to the 16-bit target operand, else skip the 3-byte instruction. */
-void func_8003B860(u8 op) {
-    u8 *code = D_8009C974;
-    ScriptCtx *ctx = D_8009E458;
+void ScriptOp_Jump(u8 op) {
+    u8 *code = g_ScriptBytecode;
+    ScriptCtx *ctx = g_ScriptCtx;
     u8 take;
     u8 buf[2];
     u8 *src;
@@ -36,9 +36,9 @@ void func_8003B860(u8 op) {
 
 /* Script op DJNZ var, target: decrement vars[operand]; while it stays
    positive jump to the 16-bit target, else skip the 4-byte instruction. */
-void func_8003B968(void) {
-    ScriptCtx *ctx = D_8009E458;
-    u8 *code = D_8009C974;
+void ScriptOp_Djnz(void) {
+    ScriptCtx *ctx = g_ScriptCtx;
+    u8 *code = g_ScriptBytecode;
     u8 buf[2];
     u8 *src;
     u8 *dst;
@@ -59,25 +59,25 @@ void func_8003B968(void) {
 }
 
 /* Script op CALL label: push return pc (pc + 2) and jump to labels[operand] (- 1, the dispatcher adds it back). */
-void func_8003BA00(void) {
-    ScriptCtx *ctx = D_8009E458;
+void ScriptOp_Call(void) {
+    ScriptCtx *ctx = g_ScriptCtx;
     u32 ret = ctx->pc + 2;
     (&ctx->stack[0] + ctx->sp)->w = ret;
     ctx->sp++;
-    ctx->pc = ctx->labels[D_8009C974[ctx->pc + 1]] - 1;
+    ctx->pc = ctx->labels[g_ScriptBytecode[ctx->pc + 1]] - 1;
 }
 
 /* Script op: return from subroutine (pop pc from the context call stack). */
-void func_8003BA60(void) {
+void ScriptOp_Return(void) {
     ScriptCtx *ctx;
-    ctx = D_8009E458;
+    ctx = g_ScriptCtx;
     ctx->sp = ctx->sp - 1;
     ctx->pc = (&ctx->stack[0] + ctx->sp)->pc;
 }
 
 /* Script op: push all 64 local vars onto the stack. */
-void func_8003BA94(void) {
-    ScriptCtx *ctx = D_8009E458;
+void ScriptOp_PushVars(void) {
+    ScriptCtx *ctx = g_ScriptCtx;
     ScriptCtx *s = ctx;
     ScriptCtx *v = ctx;
     s32 i;
@@ -91,8 +91,8 @@ void func_8003BA94(void) {
 }
 
 /* Script op: pop all 64 local vars from the stack. */
-void func_8003BAF0(void) {
-    ScriptCtx *ctx = D_8009E458;
+void ScriptOp_PopVars(void) {
+    ScriptCtx *ctx = g_ScriptCtx;
     ScriptCtx *s = ctx;
     s32 i;
     for (i = 0x3F; i >= 0; i--) {
@@ -103,9 +103,9 @@ void func_8003BAF0(void) {
 }
 
 /* Compare a script variable to another variable or a signed immediate. */
-void func_8003BB48(u8 immediate) {
-    ScriptCtx *ctx = D_8009E458;
-    u8 *code = D_8009C974;
+void ScriptOp_Cmp(u8 immediate) {
+    ScriptCtx *ctx = g_ScriptCtx;
+    u8 *code = g_ScriptBytecode;
     u8 index;
     s32 lhs;
     u8 *src;
@@ -121,7 +121,7 @@ void func_8003BB48(u8 immediate) {
     src = ((volatile ScriptCtx *)ctx)->pc + code;
     src += 2;
     /* Reuse the bytecode register for a fresh context read. */
-    code = *(u8 **)&D_8009E458;
+    code = *(u8 **)&g_ScriptCtx;
     if (!immediate) {
         rhs = ((ScriptCtx *)code)->vars[*src];
     } else {
@@ -146,10 +146,10 @@ void func_8003BB48(u8 immediate) {
 }
 
 /* Script unary ops on vars[operand]: 0x18 INC, 0x19 DEC, 0x1A NOT, 0x1B NEG;
-   then set unk89 from the sign of the result (func_8003B574 inlined). */
-void func_8003BC34(u8 op) {
-    ScriptCtx *ctx = D_8009E458;
-    u8 *code = D_8009C974;
+   then set unk89 from the sign of the result (Script_SetCompareFlag inlined). */
+void ScriptOp_Unary(u8 op) {
+    ScriptCtx *ctx = g_ScriptCtx;
+    u8 *code = g_ScriptBytecode;
     u8 i = *(u8 *)((u32)ctx->pc + (u32)code + 1);
     s32 v;
     switch (op) {
@@ -168,7 +168,7 @@ void func_8003BC34(u8 op) {
     }
     v = ctx->vars[i];
     {
-        ScriptCtx *c = D_8009E458;
+        ScriptCtx *c = g_ScriptCtx;
         if (v == 0) {
             c->cmpResult = 0;
         } else if (v < 0) {
@@ -181,9 +181,9 @@ void func_8003BC34(u8 op) {
 }
 
 /* Apply a binary arithmetic or bitwise opcode to a local variable and update its sign flag. */
-void func_8003BD28(u8 op) {
-    ScriptCtx *ctx = D_8009E458;
-    u8 *code = D_8009C974;
+void ScriptOp_Arith(u8 op) {
+    ScriptCtx *ctx = g_ScriptCtx;
+    u8 *code = g_ScriptBytecode;
     u8 index = code[ctx->pc + 1];
     /* Reuse the address local for both switch indices and the PC increment. */
     u32 offset = index * sizeof(s32);
@@ -202,7 +202,7 @@ void func_8003BD28(u8 op) {
     switch (offset) {
     case 0x1C: case 0x1E: case 0x20: case 0x22:
     case 0x24: case 0x26: case 0x28: case 0x2A:
-        rhs = D_8009E458->vars[code[ctx->pc + 2]];
+        rhs = g_ScriptCtx->vars[code[ctx->pc + 2]];
         immediate = 0;
         break;
     case 0x1D: case 0x1F: case 0x21: case 0x23:
@@ -238,7 +238,7 @@ void func_8003BD28(u8 op) {
     case 0x2A: case 0x2B: result = lhs ^ rhs; break;
     }
     ctx->vars[index] = result;
-    current = D_8009E458;
+    current = g_ScriptCtx;
     if (result == 0) {
         current->cmpResult = 0;
     } else if (result < 0) {
@@ -254,9 +254,9 @@ void func_8003BD28(u8 op) {
 }
 
 /* Script op WAIT n: start a wait of n (operand byte) ticks; unk88 = 2 (waiting). */
-void func_8003BF18(void) {
-    ScriptCtx *ctx = D_8009E458;
-    u8 n = D_8009C974[ctx->pc + 1];
+void ScriptOp_Wait(void) {
+    ScriptCtx *ctx = g_ScriptCtx;
+    u8 n = g_ScriptBytecode[ctx->pc + 1];
     ctx->waitCount = 0;
     ctx->waitState = 2;
     ctx->pc += 2;
@@ -266,12 +266,12 @@ void func_8003BF18(void) {
 extern char D_80013798[]; /* "Not Script File" */
 
 /* Script op LOAD name: copy the (unused) length-prefixed name operand, reset
-   the context (func_8003B478 inlined) and re-enter the script file at
+   the context (Script_Reset inlined) and re-enter the script file at
    ctx+0x80: check its magic, copy its 64 labels and set the code pointer
    (ctx+0x84) past the header. On a bad magic prints "Not Script File". */
-void func_8003BF58(void) {
-    ScriptCtx *ctx = D_8009E458;
-    u8 *code = D_8009C974;
+void ScriptOp_Load(void) {
+    ScriptCtx *ctx = g_ScriptCtx;
+    u8 *code = g_ScriptBytecode;
     u8 name[0x50];
     ScriptHeader hdr;
     ScriptHeader *h;
@@ -285,7 +285,7 @@ void func_8003BF58(void) {
     }
     name[i] = 0;
     for (i = 0x3F; i >= 0; i--) {
-        D_8009E640[i] = NULL;
+        g_ScriptObjSlots[i] = NULL;
     }
     file = *(ScriptHeader **)((u8 *)ctx + 0x80);
     ctx->waitState = 0;
@@ -305,11 +305,11 @@ void func_8003BF58(void) {
     ctx->waitState = 0;
 }
 
-void func_8003B750(void);
+void ScriptOp_Args(void);
 
 /* Execute a base script opcode and report whether the interpreter can continue. */
-s32 func_8003C124(u8 op) {
-    ScriptCtx *ctx = D_8009E458;
+s32 Script_ExecBaseOp(u8 op) {
+    ScriptCtx *ctx = g_ScriptCtx;
     s32 result;
     u8 buf[4]; /* Shared by the immediate and jump operands. */
 
@@ -318,7 +318,7 @@ s32 func_8003C124(u8 op) {
         s32 i;
 
         for (i = 63; i >= 0; i--) {
-            D_8009E640[i] = NULL;
+            g_ScriptObjSlots[i] = NULL;
         }
         ctx->waitState = 0;
         ctx->pc = 0;
@@ -328,8 +328,8 @@ s32 func_8003C124(u8 op) {
     case 2: {
         /* Keep the context and copied value live while reusing the same
            register for both variable addresses. */
-        register ScriptCtx *c __asm__("$4") = D_8009E458;
-        u8 *code = D_8009C974;
+        register ScriptCtx *c __asm__("$4") = g_ScriptCtx;
+        u8 *code = g_ScriptBytecode;
         u8 *p = (u8 *)(c->pc + (u32)code);
         s32 lhs = p[1];
         s32 rhs = p[2];
@@ -347,8 +347,8 @@ s32 func_8003C124(u8 op) {
         break;
     }
     case 3: {
-        ScriptCtx *c = D_8009E458;
-        u8 *code = D_8009C974;
+        ScriptCtx *c = g_ScriptCtx;
+        u8 *code = g_ScriptBytecode;
         u8 *p = (u8 *)(c->pc + (u32)code);
         u8 index = p[1];
         u8 *dst = buf;
@@ -363,8 +363,8 @@ s32 func_8003C124(u8 op) {
         break;
     }
     case 4: {
-        ScriptCtx *c = D_8009E458;
-        u8 *code = D_8009C974;
+        ScriptCtx *c = g_ScriptCtx;
+        u8 *code = g_ScriptBytecode;
         u8 *p = (u8 *)(c->pc + (u32)code);
         s32 first = p[1];
         s32 second = p[2];
@@ -378,26 +378,26 @@ s32 func_8003C124(u8 op) {
         break;
     }
     case 6: {
-        ScriptCtx *c = D_8009E458;
-        s32 index = D_8009C974[c->pc + 1];
+        ScriptCtx *c = g_ScriptCtx;
+        s32 index = g_ScriptBytecode[c->pc + 1];
 
-        c->vars[index] = func_80022570();
+        c->vars[index] = Rand();
         c->pc += 2;
         result = 1;
         break;
     }
     case 5:
-        func_8003B750();
+        ScriptOp_Args();
         result = 1;
         break;
     case 8: case 9: case 10: case 11: case 12:
     case 13: case 14: case 15: case 16:
-        func_8003B860(op);
+        ScriptOp_Jump(op);
         result = 1;
         break;
     case 0x11: {
-        ScriptCtx *c = D_8009E458;
-        u8 *code = D_8009C974;
+        ScriptCtx *c = g_ScriptCtx;
+        u8 *code = g_ScriptBytecode;
         u8 *src;
         u8 *dst;
         s32 v;
@@ -419,18 +419,18 @@ s32 func_8003C124(u8 op) {
     }
     case 0x12:
         {
-            ScriptCtx *ctx = D_8009E458;
+            ScriptCtx *ctx = g_ScriptCtx;
             u32 ret = ctx->pc + 2;
             (&ctx->stack[0] + ctx->sp)->w = ret;
             ctx->sp++;
-            ctx->pc = ctx->labels[D_8009C974[ctx->pc + 1]] - 1;
+            ctx->pc = ctx->labels[g_ScriptBytecode[ctx->pc + 1]] - 1;
         }
         result = 1;
         break;
     case 0x13:
         {
             ScriptCtx *ctx;
-            ctx = D_8009E458;
+            ctx = g_ScriptCtx;
             ctx->sp = ctx->sp - 1;
             ctx->pc = (&ctx->stack[0] + ctx->sp)->pc;
         }
@@ -438,7 +438,7 @@ s32 func_8003C124(u8 op) {
         break;
     case 0x14:
         {
-            ScriptCtx *ctx = D_8009E458;
+            ScriptCtx *ctx = g_ScriptCtx;
             ScriptCtx *s = ctx;
             ScriptCtx *v = ctx;
             s32 i;
@@ -454,7 +454,7 @@ s32 func_8003C124(u8 op) {
         break;
     case 0x15:
         {
-            ScriptCtx *ctx = D_8009E458;
+            ScriptCtx *ctx = g_ScriptCtx;
             ScriptCtx *s = ctx;
             s32 i;
             for (i = 0x3F; i >= 0; i--) {
@@ -466,28 +466,28 @@ s32 func_8003C124(u8 op) {
         result = 1;
         break;
     case 0x16:
-        func_8003BB48(0);
+        ScriptOp_Cmp(0);
         result = 1;
         break;
     case 0x17:
-        func_8003BB48(1);
+        ScriptOp_Cmp(1);
         result = 1;
         break;
     case 0x18: case 0x19: case 0x1A: case 0x1B:
-        func_8003BC34(op);
+        ScriptOp_Unary(op);
         result = 1;
         break;
     case 0x1C: case 0x1D: case 0x1E: case 0x1F:
     case 0x20: case 0x21: case 0x22: case 0x23:
     case 0x24: case 0x25: case 0x26: case 0x27:
     case 0x28: case 0x29: case 0x2A: case 0x2B:
-        func_8003BD28(op);
+        ScriptOp_Arith(op);
         result = 1;
         break;
     case 0x2C:
         {
-            ScriptCtx *ctx = D_8009E458;
-            u8 n = D_8009C974[ctx->pc + 1];
+            ScriptCtx *ctx = g_ScriptCtx;
+            u8 n = g_ScriptBytecode[ctx->pc + 1];
             ctx->waitCount = 0;
             ctx->waitState = 2;
             ctx->pc += 2;
@@ -499,7 +499,7 @@ s32 func_8003C124(u8 op) {
         s32 i;
 
         for (i = 63; i >= 0; i--) {
-            D_8009E640[i] = NULL;
+            g_ScriptObjSlots[i] = NULL;
         }
         ctx->waitState = 0;
         ctx->pc = 0;
@@ -510,13 +510,13 @@ s32 func_8003C124(u8 op) {
     return result;
 }
 
-/* Execute one script opcode: < 0x80 -> func_8003C124, else func_8003E408 (extended ops). */
-void func_8003C5A4(void) {
-    ScriptCtx *ctx = D_8009E458;
-    u8 *code = D_8009C974;
+/* Execute one script opcode: < 0x80 -> Script_ExecBaseOp, else func_8003E408 (extended ops). */
+void Script_ExecOp(void) {
+    ScriptCtx *ctx = g_ScriptCtx;
+    u8 *code = g_ScriptBytecode;
     u8 op = code[ctx->pc];
     if (op < 0x80) {
-        func_8003C124(op);
+        Script_ExecBaseOp(op);
     } else {
         func_8003E408(op);
     }
@@ -525,8 +525,8 @@ void func_8003C5A4(void) {
 /* Run the current script context for one frame: tick an active wait
    (unk88 == 2 -> 1 when done), then execute ops while running (unk88 == 1)
    until an op returns 0. Returns unk88. */
-u8 func_8003C604(void) {
-    ScriptCtx *ctx = D_8009E458;
+u8 Script_RunFrame(void) {
+    ScriptCtx *ctx = g_ScriptCtx;
     if (ctx->waitState == 2) {
         if (++ctx->waitCount >= ctx->waitTarget) {
             ctx->waitState = 1;
@@ -535,11 +535,11 @@ u8 func_8003C604(void) {
     if (ctx->waitState == 1) {
         s32 r;
         do {
-            ScriptCtx *c = D_8009E458;
-            u8 *code = D_8009C974;
+            ScriptCtx *c = g_ScriptCtx;
+            u8 *code = g_ScriptBytecode;
             u8 op = code[c->pc];
             if (op < 0x80) {
-                r = func_8003C124(op);
+                r = Script_ExecBaseOp(op);
             } else {
                 r = func_8003E408(op);
             }
@@ -549,12 +549,12 @@ u8 func_8003C604(void) {
     return ctx->waitState;
 }
 
-/* Like func_8003C604, but first makes ctx current (code pointer at 0x84). */
-u8 func_8003C6C0(ScriptCtx *arg) {
+/* Like Script_RunFrame, but first makes ctx current (code pointer at 0x84). */
+u8 Script_RunContext(ScriptCtx *arg) {
     ScriptCtx *ctx;
     u8 *code = *(u8 **)((u8 *)arg + 0x84); /* probably the code pointer (overlaps labels[0x42]) */
-    D_8009E458 = arg;
-    D_8009C974 = code;
+    g_ScriptCtx = arg;
+    g_ScriptBytecode = code;
     ctx = arg;
     if (ctx->waitState == 2) {
         if (++ctx->waitCount >= ctx->waitTarget) {
@@ -564,11 +564,11 @@ u8 func_8003C6C0(ScriptCtx *arg) {
     if (ctx->waitState == 1) {
         s32 r;
         do {
-            ScriptCtx *c = D_8009E458;
-            u8 *code = D_8009C974;
+            ScriptCtx *c = g_ScriptCtx;
+            u8 *code = g_ScriptBytecode;
             u8 op = code[c->pc];
             if (op < 0x80) {
-                r = func_8003C124(op);
+                r = Script_ExecBaseOp(op);
             } else {
                 r = func_8003E408(op);
             }
@@ -580,88 +580,88 @@ u8 func_8003C6C0(ScriptCtx *arg) {
 
 extern u8 D_8009C121;
 extern u8 D_8009C245;
-extern void func_80021BC4(s32, s32);
+extern void SoundBank_Load(s32, s32);
 
-/* Pick the stage/area entry event (func_80021BC4(0xF, n)) and record in
+/* Pick the stage/area entry event (SoundBank_Load(0xF, n)) and record in
    D_8009CA04 whether one was started (1) or a variant (2). */
-void func_8003C78C(void) {
+void Stage_SelectEntryEvent(void) {
     D_8009CA04 = 0;
-    switch (D_8009BCC8 + D_8009EBA0) {
+    switch (g_Stage + D_8009EBA0) {
     case 0:
-        switch (D_8009BCCA) {
+        switch (g_Area) {
         case 0:
         case 1:
         case 2:
-            func_80021BC4(0xF, 6);
+            SoundBank_Load(0xF, 6);
             D_8009CA04 = 1;
             break;
         }
         break;
     case 1:
     case 7:
-        switch (D_8009BCCA) {
+        switch (g_Area) {
         case 0:
         case 1:
             if (D_8009C119 != 0xFF) {
-                func_80021BC4(0xF, 0);
+                SoundBank_Load(0xF, 0);
                 D_8009CA04 = 1;
             }
             if (D_8009C120 == 0xFF) {
                 if (D_8009C121 == 0) {
-                    func_80021BC4(0xF, 0);
+                    SoundBank_Load(0xF, 0);
                     D_8009CA04 = 1;
                 } else if (D_8009C245 == 2) {
-                    func_80021BC4(0xF, 0);
+                    SoundBank_Load(0xF, 0);
                     D_8009CA04 = 1;
                 }
             }
             break;
         case 2:
-            func_80021BC4(0xF, 5);
+            SoundBank_Load(0xF, 5);
             D_8009CA04 = 1;
             break;
         case 3:
-            func_80021BC4(0xF, 4);
+            SoundBank_Load(0xF, 4);
             D_8009CA04 = 1;
             break;
         case 4:
-            func_80021BC4(0xF, 3);
+            SoundBank_Load(0xF, 3);
             D_8009CA04 = 1;
             break;
         }
         break;
     case 2:
-        switch (D_8009BCCA) {
+        switch (g_Area) {
         case 0:
             if (D_8009C120 == 1) {
-                func_80021BC4(0xF, 8);
+                SoundBank_Load(0xF, 8);
             } else {
-                func_80021BC4(0xF, 1);
+                SoundBank_Load(0xF, 1);
             }
             D_8009CA04 = 2;
             break;
         case 1:
-            func_80021BC4(0xF, 2);
+            SoundBank_Load(0xF, 2);
             D_8009CA04 = 1;
             break;
         case 2:
-            func_80021BC4(0xF, 7);
+            SoundBank_Load(0xF, 7);
             D_8009CA04 = 1;
             break;
         }
         break;
     case 19:
-        switch (D_8009BCCA) {
+        switch (g_Area) {
         case 0:
             if (D_8009C120 == 1) {
-                func_80021BC4(0xF, 8);
+                SoundBank_Load(0xF, 8);
             } else {
-                func_80021BC4(0xF, 1);
+                SoundBank_Load(0xF, 1);
             }
             D_8009CA04 = 2;
             break;
         case 1:
-            func_80021BC4(0xF, 2);
+            SoundBank_Load(0xF, 2);
             D_8009CA04 = 1;
             break;
         }
@@ -672,15 +672,15 @@ void func_8003C78C(void) {
 extern u32 D_8009C858;
 
 /* Tick the stage-entry script in the areas that support it. */
-void func_8003C9D4(void) {
+void Script_TickStageEntry(void) {
     /* The first two cases share a status store in v0, the last two in v1. */
     if (D_8009CA04 == 0 || *(u16 *)&D_800A539C == 0x505) {
         return;
     }
 
-    switch (D_8009BCC8) {
+    switch (g_Stage) {
     case 0:
-        switch (D_8009BCCA) {
+        switch (g_Area) {
         case 0:
         case 1:
         case 2:
@@ -688,9 +688,9 @@ void func_8003C9D4(void) {
                 ScriptCtx *ctx;
                 register s32 status __asm__("v0");
 
-                D_8009E458 = &D_8009EBA8;
-                D_8009C974 = *(u8 **)((u8 *)&D_8009EBA8 + 0x84);
-                ctx = &D_8009EBA8;
+                g_ScriptCtx = &g_MainScriptCtx;
+                g_ScriptBytecode = *(u8 **)((u8 *)&g_MainScriptCtx + 0x84);
+                ctx = &g_MainScriptCtx;
                 if (ctx->waitState == 2 && ++ctx->waitCount >= ctx->waitTarget) {
                     ctx->waitState = 1;
                 }
@@ -700,12 +700,12 @@ void func_8003C9D4(void) {
                     s32 result;
 
                     do {
-                        ScriptCtx *current = D_8009E458;
-                        u8 *script = D_8009C974;
+                        ScriptCtx *current = g_ScriptCtx;
+                        u8 *script = g_ScriptBytecode;
                         u8 op = script[current->pc];
 
                         if (op < 0x80) {
-                            result = func_8003C124(op);
+                            result = Script_ExecBaseOp(op);
                         } else {
                             result = func_8003E408(op);
                         }
@@ -718,7 +718,7 @@ void func_8003C9D4(void) {
         }
         break;
     case 1:
-        switch (D_8009BCCA) {
+        switch (g_Area) {
         case 0:
         case 1:
         case 2:
@@ -728,9 +728,9 @@ void func_8003C9D4(void) {
                 ScriptCtx *ctx;
                 register s32 status __asm__("v0");
 
-                D_8009E458 = &D_8009EBA8;
-                D_8009C974 = *(u8 **)((u8 *)&D_8009EBA8 + 0x84);
-                ctx = &D_8009EBA8;
+                g_ScriptCtx = &g_MainScriptCtx;
+                g_ScriptBytecode = *(u8 **)((u8 *)&g_MainScriptCtx + 0x84);
+                ctx = &g_MainScriptCtx;
                 if (ctx->waitState == 2 && ++ctx->waitCount >= ctx->waitTarget) {
                     ctx->waitState = 1;
                 }
@@ -740,12 +740,12 @@ void func_8003C9D4(void) {
                     s32 result;
 
                     do {
-                        ScriptCtx *current = D_8009E458;
-                        u8 *script = D_8009C974;
+                        ScriptCtx *current = g_ScriptCtx;
+                        u8 *script = g_ScriptBytecode;
                         u8 op = script[current->pc];
 
                         if (op < 0x80) {
-                            result = func_8003C124(op);
+                            result = Script_ExecBaseOp(op);
                         } else {
                             result = func_8003E408(op);
                         }
@@ -758,7 +758,7 @@ void func_8003C9D4(void) {
         }
         break;
     case 2:
-        switch (D_8009BCCA) {
+        switch (g_Area) {
         case 0:
         case 1:
         case 2:
@@ -766,9 +766,9 @@ void func_8003C9D4(void) {
                 ScriptCtx *ctx;
                 register s32 status __asm__("v1");
 
-                D_8009E458 = &D_8009EBA8;
-                D_8009C974 = *(u8 **)((u8 *)&D_8009EBA8 + 0x84);
-                ctx = &D_8009EBA8;
+                g_ScriptCtx = &g_MainScriptCtx;
+                g_ScriptBytecode = *(u8 **)((u8 *)&g_MainScriptCtx + 0x84);
+                ctx = &g_MainScriptCtx;
                 if (ctx->waitState == 2 && ++ctx->waitCount >= ctx->waitTarget) {
                     ctx->waitState = 1;
                 }
@@ -778,12 +778,12 @@ void func_8003C9D4(void) {
                     s32 result;
 
                     do {
-                        ScriptCtx *current = D_8009E458;
-                        u8 *script = D_8009C974;
+                        ScriptCtx *current = g_ScriptCtx;
+                        u8 *script = g_ScriptBytecode;
                         u8 op = script[current->pc];
 
                         if (op < 0x80) {
-                            result = func_8003C124(op);
+                            result = Script_ExecBaseOp(op);
                         } else {
                             result = func_8003E408(op);
                         }
@@ -796,16 +796,16 @@ void func_8003C9D4(void) {
         }
         break;
     case 0x13:
-        switch (D_8009BCCA) {
+        switch (g_Area) {
         case 0:
         case 1:
             {
                 ScriptCtx *ctx;
                 register s32 status __asm__("v1");
 
-                D_8009E458 = &D_8009EBA8;
-                D_8009C974 = *(u8 **)((u8 *)&D_8009EBA8 + 0x84);
-                ctx = &D_8009EBA8;
+                g_ScriptCtx = &g_MainScriptCtx;
+                g_ScriptBytecode = *(u8 **)((u8 *)&g_MainScriptCtx + 0x84);
+                ctx = &g_MainScriptCtx;
                 if (ctx->waitState == 2 && ++ctx->waitCount >= ctx->waitTarget) {
                     ctx->waitState = 1;
                 }
@@ -815,12 +815,12 @@ void func_8003C9D4(void) {
                     s32 result;
 
                     do {
-                        ScriptCtx *current = D_8009E458;
-                        u8 *script = D_8009C974;
+                        ScriptCtx *current = g_ScriptCtx;
+                        u8 *script = g_ScriptBytecode;
                         u8 op = script[current->pc];
 
                         if (op < 0x80) {
-                            result = func_8003C124(op);
+                            result = Script_ExecBaseOp(op);
                         } else {
                             result = func_8003E408(op);
                         }

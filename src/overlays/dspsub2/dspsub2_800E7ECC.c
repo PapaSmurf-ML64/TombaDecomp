@@ -117,8 +117,8 @@ s32 func_800E7ECC(CardMenu *menu, CardState *card) {
         if (card->blocks == 15) {
             if (card->saves == 0) {
                 menu->message = 5;
-                if (D_1F8001FC & 0x40) {
-                    func_80020058(27, 28);
+                if (sp_PadPressed & 0x40) {
+                    Sound_Play(27, 28);
                     return -1;
                 }
                 break;
@@ -131,50 +131,50 @@ s32 func_800E7ECC(CardMenu *menu, CardState *card) {
         } else {
             menu->message = 3;
             if (!menu->saving && card->saves == 0) {
-                if (D_1F8001FC & 0x40) {
-                    func_80020058(27, 28);
+                if (sp_PadPressed & 0x40) {
+                    Sound_Play(27, 28);
                     return -1;
                 }
                 break;
             }
         }
-        if (D_1F8001FC & 0x1000) {
+        if (sp_PadPressed & 0x1000) {
             if (menu->unk16 >= 2) {
                 menu->unk16 -= 2;
                 D_800F5D60 -= 56;
-                func_8001FFE8(8);
+                Sound_PlayGetChannel(8);
                 menu->phase++;
             }
-        } else if (D_1F8001FC & 0x4000) {
+        } else if (sp_PadPressed & 0x4000) {
             /* Match the register assignment for the lower-bound check. */
             register s32 limit asm("v1") = D_800F5DAC - 2;
             if (menu->unk16 < limit) {
                 menu->unk16 += 2;
                 D_800F5D60 += 56;
-                func_8001FFE8(8);
+                Sound_PlayGetChannel(8);
                 menu->phase++;
             }
-        } else if (D_1F8001FC & 0x8000) {
+        } else if (sp_PadPressed & 0x8000) {
             if (menu->unk16 & 1) {
                 menu->unk16--;
-                func_8001FFE8(8);
+                Sound_PlayGetChannel(8);
             }
-        } else if (D_1F8001FC & 0x2000) {
+        } else if (sp_PadPressed & 0x2000) {
             /* Match the register assignment for the right-column check. */
             register s32 count asm("v0") = D_800F5DAC;
             register s32 limit asm("v1") = count - 1;
             if (!(menu->unk16 & 1) && menu->unk16 < limit) {
                 menu->unk16++;
-                func_8001FFE8(8);
+                Sound_PlayGetChannel(8);
             }
         } else {
             D_8009BCDF = card->slots[D_800F5D6C[0][menu->unk16]];
-            if (D_1F8001FC & 0x40) {
-                func_80020058(27, 28);
+            if (sp_PadPressed & 0x40) {
+                Sound_Play(27, 28);
                 return -1;
             }
-            if (D_1F8001FC & 0x30) {
-                func_80020058(10, 10);
+            if (sp_PadPressed & 0x30) {
+                Sound_Play(10, 10);
                 if (menu->saving) {
                     if (D_800F6088[0][D_800F5D6C[0][menu->unk16]].unk2 >= 0) {
                         menu->prompt = 4;
@@ -192,11 +192,11 @@ s32 func_800E7ECC(CardMenu *menu, CardState *card) {
         menu->prompt++;
         break;
     case 5:
-        if (D_1F8001FC & 0x40) {
-            func_80020058(27, 28);
+        if (sp_PadPressed & 0x40) {
+            Sound_Play(27, 28);
             menu->prompt = 2;
-        } else if (D_1F8001FC & 0x10) {
-            func_80020058(10, 10);
+        } else if (sp_PadPressed & 0x10) {
+            Sound_Play(10, 10);
             menu->message = 6;
             menu->prompt++;
         }
@@ -247,7 +247,7 @@ s32 func_800E7ECC(CardMenu *menu, CardState *card) {
         do {
             if (func_800E7ACC(D_800F5D08, D_800E1188, 0, 0xC00) == 0 &&
                 (u8)func_800E9C94(D_800E1188 + 0x200, 0xA00)) {
-                *(CardData *)&D_8009BCC8 = *(CardData *)(D_800E1188 + 0x200);
+                *(CardData *)&g_Stage = *(CardData *)(D_800E1188 + 0x200);
                 card->status = 0;
                 menu->prompt = 0;
                 menu->timer = 1;
@@ -258,8 +258,8 @@ s32 func_800E7ECC(CardMenu *menu, CardState *card) {
         menu->prompt = 11;
         break;
     case 11:
-        if (D_1F8001FC & 0x50) {
-            func_80020058(27, 28);
+        if (sp_PadPressed & 0x50) {
+            Sound_Play(27, 28);
             card->status = 0;
             menu->prompt = 1;
             menu->timer = 1;
@@ -270,13 +270,13 @@ s32 func_800E7ECC(CardMenu *menu, CardState *card) {
         menu->prompt++;
         break;
     case 13:
-        if (D_1F8001FC & 0x40) {
-            func_80020058(27, 28);
+        if (sp_PadPressed & 0x40) {
+            Sound_Play(27, 28);
             menu->prompt = 2;
-        } else if (D_1F8001FC & 0x10) {
+        } else if (sp_PadPressed & 0x10) {
             menu->message = 10;
             menu->timer = 4;
-            func_80020058(10, 10);
+            Sound_Play(10, 10);
             menu->prompt = 9;
         }
         break;
@@ -285,14 +285,14 @@ s32 func_800E7ECC(CardMenu *menu, CardState *card) {
         menu->prompt++;
         break;
     case 15:
-        if (D_1F8001FC & 0x40) {
-            func_80020058(27, 28);
+        if (sp_PadPressed & 0x40) {
+            Sound_Play(27, 28);
             menu->prompt = 2;
-        } else if (D_1F8001FC & 0x10) {
+        } else if (sp_PadPressed & 0x10) {
             sprintf(D_800F5D28, D_800E7478, card->slots[D_800F5D6C[0][menu->unk16]]);
             menu->message = 6;
             menu->timer = 4;
-            func_80020058(10, 10);
+            Sound_Play(10, 10);
             menu->prompt = 7;
         }
         break;
@@ -398,8 +398,8 @@ s32 func_800E7ECC(CardMenu *menu, CardState *card) {
         if (card->blocks == 15) {
             if (!card->saves) {
                 menu->message = 5;
-                if (D_1F8001FC & 0x2000) {
-                    func_80020058(27, 28);
+                if (sp_PadPressed & 0x2000) {
+                    Sound_Play(27, 28);
                     return -1;
                 }
                 break;
@@ -412,34 +412,34 @@ s32 func_800E7ECC(CardMenu *menu, CardState *card) {
         } else {
             menu->message = 3;
             if (!menu->saving && !card->saves) {
-                if (D_1F8001FC & 0x2000) {
-                    func_80020058(27, 28);
+                if (sp_PadPressed & 0x2000) {
+                    Sound_Play(27, 28);
                     return -1;
                 }
                 break;
             }
         }
-        if (D_1F8001FC & 0x10) {
+        if (sp_PadPressed & 0x10) {
             if (menu->unk16 > 0) {
                 menu->unk16--;
                 D_800F5D60 -= 40;
-                func_8001FFE8(8);
+                Sound_PlayGetChannel(8);
                 menu->phase++;
             }
-        } else if (D_1F8001FC & 0x40) {
+        } else if (sp_PadPressed & 0x40) {
             if (menu->unk16 < D_800F5DAC[menu->slot] - 1) {
                 menu->unk16++;
                 D_800F5D60 += 40;
-                func_8001FFE8(8);
+                Sound_PlayGetChannel(8);
                 menu->phase++;
             }
         } else {
             D_8009BCDF = card->slots[CARD_SELECTION];
-            if (D_1F8001FC & 0x2000) {
-                func_80020058(27, 28);
+            if (sp_PadPressed & 0x2000) {
+                Sound_Play(27, 28);
                 return -1;
-            } else if (D_1F8001FC & 0x4000) {
-                func_80020058(10, 10);
+            } else if (sp_PadPressed & 0x4000) {
+                Sound_Play(10, 10);
                 D_800F5DB8 = 1;
                 if (menu->saving) {
 #ifdef VERSION_EU
@@ -467,23 +467,23 @@ s32 func_800E7ECC(CardMenu *menu, CardState *card) {
         break;
     case 5:
         if (D_800F5DB8 == 0) {
-            if (D_1F8001FC & 0x20) {
+            if (sp_PadPressed & 0x20) {
                 D_800F5DB8 = 1;
-                func_8001FFE8(8);
-            } else if (D_1F8001FC & 0x2000) {
-                func_80020058(27, 28);
+                Sound_PlayGetChannel(8);
+            } else if (sp_PadPressed & 0x2000) {
+                Sound_Play(27, 28);
                 menu->prompt = 2;
-            } else if (D_1F8001FC & 0x4000) {
-                func_80020058(10, 10);
+            } else if (sp_PadPressed & 0x4000) {
+                Sound_Play(10, 10);
                 menu->message = 6;
                 menu->prompt++;
             }
         } else {
-            if (D_1F8001FC & 0x80) {
+            if (sp_PadPressed & 0x80) {
                 D_800F5DB8 = 0;
-                func_8001FFE8(8);
-            } else if (D_1F8001FC & 0x6000) {
-                func_80020058(27, 28);
+                Sound_PlayGetChannel(8);
+            } else if (sp_PadPressed & 0x6000) {
+                Sound_Play(27, 28);
                 menu->prompt = 2;
             }
         }
@@ -535,7 +535,7 @@ s32 func_800E7ECC(CardMenu *menu, CardState *card) {
         break;
     case 9:
         if (--menu->timer == 0) {
-            func_800177D8();
+            Game_InitStateDefaults();
             menu->prompt++;
         }
         break;
@@ -546,7 +546,7 @@ s32 func_800E7ECC(CardMenu *menu, CardState *card) {
         do {
             if (!func_800E7ACC(D_800F5D08, D_800E1188, 0, 0xC00) &&
                 (u8)func_800E9C94(D_800E1188 + 0x200, 0xA00)) {
-                *(CardData *)&D_8009BCC8 = *(CardData *)(D_800E1188 + 0x200);
+                *(CardData *)&g_Stage = *(CardData *)(D_800E1188 + 0x200);
                 {
                     u8 *state;
                     /* A single pass keeps the base of all three fields
@@ -572,8 +572,8 @@ s32 func_800E7ECC(CardMenu *menu, CardState *card) {
         menu->prompt = 11;
         break;
     case 11:
-        if (D_1F8001FC & 0x6000) {
-            func_80020058(27, 28);
+        if (sp_PadPressed & 0x6000) {
+            Sound_Play(27, 28);
             card->status = 0;
             menu->prompt = 1;
             menu->timer = 1;
@@ -585,24 +585,24 @@ s32 func_800E7ECC(CardMenu *menu, CardState *card) {
         break;
     case 13:
         if (D_800F5DB8 == 0) {
-            if (D_1F8001FC & 0x20) {
+            if (sp_PadPressed & 0x20) {
                 D_800F5DB8 = 1;
-                func_8001FFE8(8);
-            } else if (D_1F8001FC & 0x2000) {
-                func_80020058(27, 28);
+                Sound_PlayGetChannel(8);
+            } else if (sp_PadPressed & 0x2000) {
+                Sound_Play(27, 28);
                 menu->prompt = 2;
-            } else if (D_1F8001FC & 0x4000) {
+            } else if (sp_PadPressed & 0x4000) {
                 menu->message = 10;
                 menu->timer = 4;
-                func_80020058(10, 10);
+                Sound_Play(10, 10);
                 menu->prompt = 9;
             }
         } else {
-            if (D_1F8001FC & 0x80) {
+            if (sp_PadPressed & 0x80) {
                 D_800F5DB8 = 0;
-                func_8001FFE8(8);
-            } else if (D_1F8001FC & 0x6000) {
-                func_80020058(27, 28);
+                Sound_PlayGetChannel(8);
+            } else if (sp_PadPressed & 0x6000) {
+                Sound_Play(27, 28);
                 menu->prompt = 2;
             }
         }
@@ -613,25 +613,25 @@ s32 func_800E7ECC(CardMenu *menu, CardState *card) {
         break;
     case 15:
         if (D_800F5DB8 == 0) {
-            if (D_1F8001FC & 0x20) {
+            if (sp_PadPressed & 0x20) {
                 D_800F5DB8 = 1;
-                func_8001FFE8(8);
-            } else if (D_1F8001FC & 0x2000) {
-                func_80020058(27, 28);
+                Sound_PlayGetChannel(8);
+            } else if (sp_PadPressed & 0x2000) {
+                Sound_Play(27, 28);
                 menu->prompt = 2;
-            } else if (D_1F8001FC & 0x4000) {
+            } else if (sp_PadPressed & 0x4000) {
                 sprintf(D_800F5D28, D_800E7478, card->slots[CARD_SELECTION]);
                 menu->message = 6;
                 menu->timer = 4;
-                func_80020058(10, 10);
+                Sound_Play(10, 10);
                 menu->prompt = 7;
             }
         } else {
-            if (D_1F8001FC & 0x80) {
+            if (sp_PadPressed & 0x80) {
                 D_800F5DB8 = 0;
-                func_8001FFE8(8);
-            } else if (D_1F8001FC & 0x6000) {
-                func_80020058(27, 28);
+                Sound_PlayGetChannel(8);
+            } else if (sp_PadPressed & 0x6000) {
+                Sound_Play(27, 28);
                 menu->prompt = 2;
             }
         }
@@ -678,36 +678,36 @@ s32 func_800E8C84(CardMenu *menu, CardState *card) {
         break;
     case 1:
 #ifdef VERSION_JP
-        if (D_1F8001FC & 0x40) {
-            func_80020058(27, 28);
+        if (sp_PadPressed & 0x40) {
+            Sound_Play(27, 28);
             return -1;
         }
-        if (D_1F8001FC & 0x10) {
+        if (sp_PadPressed & 0x10) {
             menu->message = 11;
             menu->timer = 4;
-            func_80020058(10, 10);
+            Sound_Play(10, 10);
             menu->prompt++;
         }
 #else
         if (D_800F5DB8 == 0) {
-            if (D_1F8001FC & 0x20) {
+            if (sp_PadPressed & 0x20) {
                 D_800F5DB8 = 1;
-                func_8001FFE8(8);
-            } else if (D_1F8001FC & 0x2000) {
-                func_80020058(27, 28);
+                Sound_PlayGetChannel(8);
+            } else if (sp_PadPressed & 0x2000) {
+                Sound_Play(27, 28);
                 return -1;
-            } else if (D_1F8001FC & 0x4000) {
+            } else if (sp_PadPressed & 0x4000) {
                 menu->message = 11;
                 menu->timer = 4;
-                func_80020058(10, 10);
+                Sound_Play(10, 10);
                 menu->prompt++;
             }
         } else {
-            if (D_1F8001FC & 0x80) {
+            if (sp_PadPressed & 0x80) {
                 D_800F5DB8 = 0;
-                func_8001FFE8(8);
-            } else if (D_1F8001FC & 0x6000) {
-                func_80020058(27, 28);
+                Sound_PlayGetChannel(8);
+            } else if (sp_PadPressed & 0x6000) {
+                Sound_Play(27, 28);
                 return -1;
             }
         }
@@ -732,9 +732,9 @@ s32 func_800E8C84(CardMenu *menu, CardState *card) {
         break;
     case 4:
 #ifdef VERSION_JP
-        if (D_1F8001FC & 0x50) {
+        if (sp_PadPressed & 0x50) {
 #else
-        if (D_1F8001FC & 0x6000) {
+        if (sp_PadPressed & 0x6000) {
 #endif
             card->status = 0;
             menu->prompt = 0;
@@ -744,9 +744,9 @@ s32 func_800E8C84(CardMenu *menu, CardState *card) {
         break;
     case 5:
 #ifdef VERSION_JP
-        if (D_1F8001FC & 0x50) {
+        if (sp_PadPressed & 0x50) {
 #else
-        if (D_1F8001FC & 0x6000) {
+        if (sp_PadPressed & 0x6000) {
 #endif
             return -1;
         }
@@ -799,20 +799,20 @@ s32 func_800E8EB8(void) {
                 }
             } else {
                 menu->message = 4;
-                if (D_1F8001FC & 0x40) {
+                if (sp_PadPressed & 0x40) {
                     return -1;
                 }
             }
             break;
         case -1:
             menu->message = 2;
-            if (D_1F8001FC & 0x40) {
+            if (sp_PadPressed & 0x40) {
                 return -1;
             }
             break;
         case -2:
             menu->message = 0;
-            if (D_1F8001FC & 0x40) {
+            if (sp_PadPressed & 0x40) {
                 return -1;
             }
             break;
@@ -890,12 +890,12 @@ s32 func_800E8EB8(void) {
         }
         if (D_800F5DBC[0]) {
             if (D_800F5DBC[1]) {
-                if ((D_1F8001FC & 0x80) && D_800F5DC4 == 2) {
+                if ((sp_PadPressed & 0x80) && D_800F5DC4 == 2) {
                     D_800F5DC4 = 1;
-                    func_8001FFE8(8);
-                } else if ((D_1F8001FC & 0x20) && D_800F5DC4 == 1) {
+                    Sound_PlayGetChannel(8);
+                } else if ((sp_PadPressed & 0x20) && D_800F5DC4 == 1) {
                     D_800F5DC4 = 2;
-                    func_8001FFE8(8);
+                    Sound_PlayGetChannel(8);
                 }
             } else {
                 D_800F5DC4 = 1;
@@ -905,15 +905,15 @@ s32 func_800E8EB8(void) {
         } else {
             D_800F5DC4 = 0;
         }
-        if ((D_1F8001FC & 0x4000) && D_800F5DC4) {
+        if ((sp_PadPressed & 0x4000) && D_800F5DC4) {
             menu->slot = D_800F5DC4 - 1;
-            func_80020058(10, 10);
+            Sound_Play(10, 10);
             menu->message = 1;
             menu->pollTimer = 1;
             menu->prompt = 0;
             menu->phase++;
-        } else if (D_1F8001FC & 0x2000) {
-            func_80020058(27, 28);
+        } else if (sp_PadPressed & 0x2000) {
+            Sound_Play(27, 28);
             return -1;
         }
         break;
@@ -948,7 +948,7 @@ s32 func_800E8EB8(void) {
 #else
                 menu->message = 4;
 #endif
-                if (D_1F8001FC & 0x2000) {
+                if (sp_PadPressed & 0x2000) {
                     menu->phase--;
                 }
             }
@@ -960,7 +960,7 @@ s32 func_800E8EB8(void) {
             break;
         case -2:
             menu->message = 0;
-            if (D_1F8001FC & 0x2000) {
+            if (sp_PadPressed & 0x2000) {
                 card->lastPoll = 0;
                 menu->pollTimer = 1;
                 menu->phase--;
@@ -1022,14 +1022,14 @@ s32 func_800E9438(void) {
 #ifdef VERSION_JP
         held = D_800A1380[0] & 0xF000;
 #else
-        held = D_8009C9D8[0] & 0xF0;
+        held = g_PadHeld[0] & 0xF0;
 #endif
         if (held != D_800F5DB0) {
             D_800F5DB0 = held;
             D_800F5DB4 = 32;
         } else if (--D_800F5DB4 == 0) {
             D_800F5DB4 = 4;
-            D_1F8001FC |= held;
+            sp_PadPressed |= held;
         }
         switch (menu->mode) {
         case 4:
@@ -1087,7 +1087,7 @@ void func_800E954C(s32 slot) {
     s32 hours, minutes;
 
     memset(block, 0, 8192);
-    D_8009C61C = *(PlayerPosition *)&D_800A5398.x;
+    D_8009C61C = *(PlayerPosition *)&g_Player.x;
     D_8009BCEA = 0;
     D_8009BCDA = 1;
     *block = 'S';
@@ -1102,7 +1102,7 @@ void func_800E954C(s32 slot) {
     totalHours = D_8009BCD0 / 216000;
     hours = totalHours % 1000;
     minutes = D_8009BCD0 / 3600 - totalHours * 60;
-    digit = (u8 *)D_800F5424[D_8009BCC8][D_8009BCCA];
+    digit = (u8 *)D_800F5424[g_Stage][g_Area];
     *(CardStageName *)(block + 0x2E) = *(CardStageName *)digit;
     digit = digits;
     *digit++ = hours / 100 % 10;
@@ -1129,7 +1129,7 @@ void func_800E954C(s32 slot) {
     memset(block + 0x44, 0, 28);
     *(CardPalette *)(block + 0x60) = D_800F55CC;
     *(CardIcons *)(block + 0x80) = D_800F544C;
-    *(CardData *)D_800E1388 = *(CardData *)&D_8009BCC8;
+    *(CardData *)D_800E1388 = *(CardData *)&g_Stage;
     func_800E9C54(D_800E1388, 0xA00);
 #else
     /* Preserve the destination in s0 across both memset calls. */
@@ -1144,7 +1144,7 @@ void func_800E954C(s32 slot) {
     u8 v, t;
 
     memset(block, 0, 8192);
-    D_8009C61C = *(PlayerPosition *)&D_800A5398.x;
+    D_8009C61C = *(PlayerPosition *)&g_Player.x;
 #ifdef VERSION_EU
     /* Struct-field writes set MEM_IN_STRUCT_P so sched1 keeps the table
      * pointer load after the save-header stores. */
@@ -1269,7 +1269,7 @@ void func_800E954C(s32 slot) {
     *(CardPalette *)(block + 0x60) = D_800F55CC;
     *(CardIcons *)(block + 0x80) = D_800F544C;
 #endif
-    *(CardData *)D_800E1388 = *(CardData *)&D_8009BCC8;
+    *(CardData *)D_800E1388 = *(CardData *)&g_Stage;
     func_800E9C54(D_800E1388, 0xA00);
 #endif
 }

@@ -11,37 +11,37 @@ Functions are listed in address order.
 |---|---|---|
 | 8002EBC4 | Update the variant-0 sprite relative to its parent. | matched |
 | 8002ED1C | Select the variant-1 sprite animation and place it relative to the player. | matched |
-| 8002EF20 | Object state machine on +4 for a two-variant object (+3 = 0/1): 0 init anim (D_80014C94 / D_80014C8C), 1 run func_80022E44 then func_8002EBC4 / func_8002ED1C, 2 advance, 3 free. | matched |
+| 8002EF20 | Object state machine on +4 for a two-variant object (+3 = 0/1): 0 init anim (D_80014C94 / D_80014C8C), 1 run Obj_DispatchIfVisible then func_8002EBC4 / func_8002ED1C, 2 advance, 3 free. | matched |
 | 8002F05C | Spawns a type-0x12 sprite child of `src` at integer (x, y, z), taking its frame/clut from D_8009B6A0. | matched |
 | 8002F138 | If D_8009C260 is set, spawns a type-0x12 sprite at the player's position facing the same way (probably a shadow/effect). | matched |
 | 8002F220 | Maintain the player-aligned sprite and select its height. | matched |
-| 8002F404 | Object state machine on +4: 0 = place in front of the player (8 px toward its facing, 16 below) with anim D_80012354[type], 1 = animate (func_80022E44/func_80022A50) while +1 is set, 2 advance, 3 free. | matched |
+| 8002F404 | Object state machine on +4: 0 = place in front of the player (8 px toward its facing, 16 below) with anim D_80012354[type], 1 = animate (Obj_DispatchIfVisible/Anim_Tick) while +1 is set, 2 advance, 3 free. | matched |
 | 8002F56C | Initialize and update the timed rising sprite. | matched |
 | 8002F7C8 | Call the handler in D_8007C848 selected by state byte [3]. | matched |
 | 8002F804 | Spawns a type-0x13 child sprite of `src` at its position; mode a1 == 0 uses clut (0x80,0x1F0) and texture D_1F8002CC, otherwise frame 0x14 with texture D_1F8002D8 one layer in front of the player. | matched |
 | 8002F948 | Clears D_8009C377 and runs the player's per-type routine (overlay code) selected by player type +2. Proposed name: `Player_RunTypeRoutine`. | matched |
 | 8002FA24 | Process the timed text command stream and pause inputs. Proposed name: `Text_ProcessCommands`. | matched |
-| 80030734 | Build the position list and return the text object allocated by func_80030800. | matched |
+| 80030734 | Build the position list and return the text object allocated by Text_Create. | matched |
 | 8003076C | Like func_80030734 but with a caller-supplied last argument. | matched |
-| 800307AC | Wrapper: func_80030800(a0, a1, a2, 1, -1). | matched |
-| 800307D4 | Wrapper: func_80030800(a0, a1, a2, 1, a3). | matched |
+| 800307AC | Wrapper: Text_Create(a0, a1, a2, 1, -1). | matched |
+| 800307D4 | Wrapper: Text_Create(a0, a1, a2, 1, a3). | matched |
 | 80030800 | Shared worker behind the 80030734/8003076C/800307AC/800307D4 wrappers. Proposed name: `Text_Create`. | matched |
 | 80030A54 | Find or allocate a shared image slot and queue uploads on a miss. Proposed name: `ImageSlot_Acquire`. | matched |
 | 80030E30 | Releases list a0: clears bit a0 in the owner mask of every slot it references (freeing slots whose mask drops to 0) and marks the list empty (-1). Proposed name: `ImageSlot_ReleaseList`. | matched |
 | 80030EF8 | Position the text list, expire it, and release its slot ownership. | matched |
 | 80031124 | Allocate and initialize the type-0x1C text object and list. Proposed name: `Text_AllocObject`. | matched |
 | 80031628 | Walks the halfword command list a1 of the table at scratchpad D_1F800398 and calls func_800316EC for each entry; -1/-2 end, -3/-7 are skipped, -6 skips two more words. | matched |
-| 800316EC | Appends command v to list o+0xCA: allocates a slot via func_80030A54(list, v & 0xFFF) and records it with a position (type 0x4000: o+0xC2/0xC4 - 16, else the cursor o+0xCE/0xD0); except for type 0x6000 the cursor x advances by the slot's width. | matched |
+| 800316EC | Appends command v to list o+0xCA: allocates a slot via ImageSlot_Acquire(list, v & 0xFFF) and records it with a position (type 0x4000: o+0xC2/0xC4 - 16, else the cursor o+0xCE/0xD0); except for type 0x6000 the cursor x advances by the slot's width. | matched |
 | 80031868 | Pass the object to the stage-specific handler in info2. | matched |
 | 80031908 | Initialize, animate, or release the rising sprite. | matched |
-| 80031B18 | Timed object: 0 init (anim D_800122B0[variant], timer = +0xB4), 1 wait the timer, then reload it from +0xB6 and run func_80018C40 each frame until it expires again; 2 advance, 3 free. | matched |
+| 80031B18 | Timed object: 0 init (anim D_800122B0[variant], timer = +0xB4), 1 wait the timer, then reload it from +0xB6 and run ObjList3_Push each frame until it expires again; 2 advance, 3 free. | matched |
 | 80031C90 | Initialize and update the type-0x31 sprite. | matched |
 | 80031F00 | Spawns an object of type 0x31 at (a0, a1, a2) (integer coords, stored as 16.16). | matched |
 | 80031F88 | Update the type-0x32 sprite and place its child. | matched |
-| 80032230 | Probably an object init: sets class/type 0x32, timers and flags, takes the model pointer from D_1F8002D8 and the per-variant data from D_80012368[+0xAC], then calls func_800229FC. | matched |
+| 80032230 | Probably an object init: sets class/type 0x32, timers and flags, takes the model pointer from D_1F8002D8 and the per-variant data from D_80012368[+0xAC], then calls Anim_ReloadCountdown. | matched |
 | 800322A4 | Spawns a type-0x32 object with variant a0 at (a1, a2, a3); +0x20 is set per variant (0x10/0x18/0x20). | matched |
 | 80032374 | Object init from D_8007D2E8[type] (type 9 uses entry 0): sets +0x1E, the texture data and anim pointer, then common sprite flags; advances state +4. | matched |
-| 800324B4 | Object step on sub-state +6: 0 = init (anim data from D_8007D2F0[type][variant], copy player layer, priority 0x7F or 0x40 when D_8009BCF8 == 3), 1 = run func_80022A50 and switch to state 2 when it finishes or +1 clears. | matched |
+| 800324B4 | Object step on sub-state +6: 0 = init (anim data from D_8007D2F0[type][variant], copy player layer, priority 0x7F or 0x40 when D_8009BCF8 == 3), 1 = run Anim_Tick and switch to state 2 when it finishes or +1 clears. | matched |
 | 800325C0 | Follow the player and fade until the object timer expires. | matched |
 | 800327D8 | Object that follows the player (state +6: 0 init with a 60-frame timer, 1 run): fades priority +0x6B in/out with the timer, then sticks to the player's position offset by facing. | matched |
 
@@ -51,12 +51,12 @@ Functions are listed in address order.
 `0xCA`. It sets a timer of 40 when the halfwords at `0xB6` and
 `0xB4` equal 2 and 0 respectively, or 120 otherwise. State 1
 copies the object's coordinates at `0xBE` and `0xC0` into the list
-and submits the object through `func_80018C40`. It marks the list
+and submits the object through `ObjList3_Push`. It marks the list
 state as −1 and advances when the decremented timer reaches zero
 or the list is already marked −1.
 
 State 2 releases ownership of the list's referenced slots. The
-standalone release routine, `func_80030E30`, uses the same ownership
+standalone release routine, `ImageSlot_ReleaseList`, uses the same ownership
 rule. Each clears the list's bit in a slot's mask and marks the slot
 ID as −1 only when the mask reaches zero. Both mark the list count
 as −1 after releasing its slots. On the next state-3 update,
@@ -81,7 +81,7 @@ record 16 units above and to the left of the coordinates at
 
 ## Type-0x12 sprite creation
 
-Both constructors allocate through `func_800183E4`. On
+Both constructors allocate through `Actor_AllocType3`. On
 success they mark the slot active, set kind `0x12`, use
 the texture pointer at `D_1F8002CC`, set bit `0x80` in
 byte `0x1C`, and set byte `0x1D` to `0x4D`.
@@ -94,13 +94,13 @@ byte `0x1C`, and set byte `0x1D` to `0x4D`.
 `func_8002EF20` uses byte 3 as the variant selector in
 lifecycle states 0 and 1. State 0 calls the corresponding
 initializer, `func_8002EB3C` or `func_8002EB80`. State 1
-calls `func_80022E44` first, then dispatches to the
+calls `Obj_DispatchIfVisible` first, then dispatches to the
 parent-relative or player-relative update below for
 variants 0 and 1 respectively.
 
 ## Type-`0x13` sprite creation and dispatch
 
-`func_8002F804` calls `func_800183E4` and returns when the
+`func_8002F804` calls `Actor_AllocType3` and returns when the
 pool has no free entry. On success it marks the object active,
 copies the source's full 16.16 position and halfword `0x2E`,
 and stores the source pointer at `0x90`. It stores the low
@@ -116,13 +116,13 @@ Mode 0 also stores `GetClut(0x80, 0x1F0)` at offset 8.
 `func_8002F7C8` uses object byte 3 to index the handler array
 at `D_8007C848` and passes the object to that handler.
 
-`func_8002F948` clears `D_8009C377` before using the same
+`Player_RunTypeRoutine` clears `D_8009C377` before using the same
 player callback selection described for text exit commands.
 It reads the player type from byte 2.
 
 ## Variant-0 parent-relative update
 
-`func_8002EBC4` calls `func_80023020(obj)` when byte 1 is
+`func_8002EBC4` calls `Obj_CullOffscreen(obj)` when byte 1 is
 zero, then reads substate byte 5. Substate 0 advances to 1 and
 runs the update immediately. Substate 1 runs the same update.
 Higher values skip placement and animation.
@@ -145,7 +145,7 @@ Both coordinate offsets use the signed halfword at `0x88`
 and a scale of 8. The X offset comes from `func_8002296C`
 and the Y offset comes from `func_8002293C`. The child
 adds each to the corresponding parent integer coordinate and
-copies the parent's integer Z. If `func_80022A50(obj)`
+copies the parent's integer Z. If `Anim_Tick(obj)`
 returns nonzero, the child sets lifecycle byte 4 to 2 and
 clears substate byte 5.
 
@@ -154,7 +154,7 @@ clears substate byte 5.
 `func_8002ED1C` copies `D_800A5399` to object byte 1 and
 clears the angle word at `0x8C` before selecting animation.
 Each path loads the selected animation word into offset
-`0x24` and calls `func_800229FC(obj)`.
+`0x24` and calls `Anim_ReloadCountdown(obj)`.
 
 | Player condition | Animation source | Angle at `0x8C` |
 |---|---|---|
@@ -174,10 +174,10 @@ zero, the update sets lifecycle byte 4 to 3.
 
 State 0 runs only when substate byte 5 is zero. It puts the
 address of `D_80014CB4` at object offset `0x24`, calls
-`func_800229FC`, copies the player's inline integer X and Z,
+`Anim_ReloadCountdown`, copies the player's inline integer X and Z,
 and sets state 1 with substate 0.
 
-State 1 calls `func_80022E44(obj)` before reading substate 5.
+State 1 calls `Obj_DispatchIfVisible(obj)` before reading substate 5.
 Substate 0 advances to 1 and updates the position immediately.
 Substate 1 continues updating the position. Higher substates
 skip placement. The update copies X and Z through the player
@@ -190,7 +190,7 @@ through `D_800A53D8` is at least 243. Otherwise Y is −40.
 State 0 has one earlier override: Y is −36 when the halfword
 at `D_800A539C` equals `0x0405`.
 
-State 2 advances to 3, which calls `func_80018780(obj)`.
+State 2 advances to 3, which calls `Actor_FreeType3(obj)`.
 Higher lifecycle states return.
 
 ## Player-relative animation in `func_8002F404`
@@ -200,23 +200,23 @@ It copies the integer halves of the player's position with an
 X offset of +8 when the facing bit is set or −8 when it is clear,
 and a Y offset of +16. The fractional halves are preserved.
 
-State 1 calls `func_80022E44` before checking byte 1. If byte 1
+State 1 calls `Obj_DispatchIfVisible` before checking byte 1. If byte 1
 is nonzero, substate 0 increments byte 5 and falls through to
 substate 1. Both process animation on that update. A nonzero
-return from `func_80022A50` advances to state 2. State 2 advances
-to state 3, which calls `func_80018780`.
+return from `Anim_Tick` advances to state 2. State 2 advances
+to state 3, which calls `Actor_FreeType3`.
 
 ## Timed rising sprite in `func_8002F56C`
 
 State 0 requires substate byte 5 to be zero. It selects an
 animation word from `D_80012354` using the sum of object
 bytes 3 and `0xC`, stores it at `0x24`, and calls
-`func_800229FC`. It takes the player's integer X and Z,
+`Anim_ReloadCountdown`. It takes the player's integer X and Z,
 sets integer Y to the player's Y minus 8, and sets byte
 `0xF` to `D_800A53A7` minus one. It enters state 1 with
 substate 0.
 
-State 1 calls `func_80022E44` and then updates the sprite
+State 1 calls `Obj_DispatchIfVisible` and then updates the sprite
 only if object byte 1 is nonzero. Substate 0 loads a
 200-update timer at `0x20`, clears phase word `0x84`,
 and uses parameter byte `0xC` to select initial motion
@@ -243,13 +243,13 @@ through the pointer at `0x40`. It subtracts one integer
 unit from the 16.16 Y word on every update. The timer
 decrements after each update and reaching zero selects
 state 2. State 2 advances to 3, which calls
-`func_80018780(obj)`.
+`Actor_FreeType3(obj)`.
 
-## Text command timing in `func_8002FA24`
+## Text command timing in `Text_ProcessCommands`
 
 Lifecycle state 0 clears halfword `0xC8` and substate byte 5
 and advances to state 1. State 2 returns. State 3 releases
-the object through `func_80018780`. Higher states return.
+the object through `Actor_FreeType3`. Higher states return.
 
 State 1 increments the halfword at `0x22` and resets it to
 zero when the signed result reaches 60. When the signed
@@ -268,9 +268,9 @@ command path.
 
 ### Inline text entry append
 
-The default command path and command −12 in `func_8002FA24`
+The default command path and command −12 in `Text_ProcessCommands`
 append an entry directly. The routine increments the list count
-before calling `func_80030A54` with the list index, the command's
+before calling `ImageSlot_Acquire` with the list index, the command's
 low twelve bits, and bank 0. The old count indexes the entry.
 The routine uses the slot allocator's return value even when it
 is −1.
@@ -286,13 +286,13 @@ is −1.
   intersection of the two input halfwords.
 
 Unless halfword `0xC6` is −1, each append decrements the sound
-countdown at `0xCC`. At zero it calls `func_80020058(11, value)`
+countdown at `0xCC`. At zero it calls `Sound_Play(11, value)`
 with the unsigned halfword from `0xC6` and reloads the
 countdown to 3. It then returns to the common delay decrement.
 
 ### Text control operands
 
-`func_8002FA24` advances the command pointer at `0x94`
+`Text_ProcessCommands` advances the command pointer at `0x94`
 past each consumed operand halfword. These commands return to
 the delay decrement and can process the next command in the
 same update when they set the delay to 1.
@@ -306,7 +306,7 @@ same update when they set the delay to 1.
 | −8 | Two halfwords | Store them at `0xC6` and `0xB6`, replacing 8 with `0xFFFF` for the latter. Set `D_8009C377` to 1. |
 | −7 | One halfword | Use it as the next delay instead of forcing a one-tick delay. |
 | −6 | Two unsigned halfwords | Replace the dimensions at `0xC2` and `0xC4`, reset cursor halfwords to 8 and 6, and adjust the origin as described below. |
-| −5 | None | Release the text list indexed by `0xCA` through `func_80030E30`, reset its count to 0, and reset cursor halfwords `0xCE` and `0xD0` to 8 and 6. |
+| −5 | None | Release the text list indexed by `0xCA` through `ImageSlot_ReleaseList`, reset its count to 0, and reset cursor halfwords `0xCE` and `0xD0` to 8 and 6. |
 | −4 | None | Select substate 1. If the delay reload at `0xB4` is 2, assign 180 to the active delay. |
 | −3 | None | Set cursor X to 8 and add 13 to cursor Y. |
 
@@ -345,7 +345,7 @@ changes for −1 and −2 take effect on the next call.
 
 ### Text pause substate
 
-Substate 1 in `func_8002FA24` waits for an input or delay
+Substate 1 in `Text_ProcessCommands` waits for an input or delay
 condition before clearing byte 5 to resume command fetching.
 When halfword `0xB8` is zero, the delay reload at `0xB4`
 selects the condition:
@@ -358,17 +358,17 @@ selects the condition:
 
 When `0xB8` is nonzero, the routine checks two input bits
 in order. If scratchpad byte `0x1F8001BA` is zero and input
-bit `0x4000` is set, it calls `func_80020058(10, 10)` and
+bit `0x4000` is set, it calls `Sound_Play(10, 10)` and
 `func_8001D610(4)`, releases the list at index `0xCA`,
 selects lifecycle state 2, and clears byte 5. This path
 sets the delay reload to zero and the active delay to 2.
 It then checks input bit `0x2000` regardless of that path.
-If this bit is set, it calls `func_80020058(27, 28)`,
+If this bit is set, it calls `Sound_Play(27, 28)`,
 sets the active delay to 1, and clears byte 5.
 
 ### Text projection and expiry
 
-At the end of the active update, `func_8002FA24` projects a
+At the end of the active update, `Text_ProcessCommands` projects a
 world-space anchor when object halfword `0x2E` is nonzero.
 It takes the low halfwords of position words `0x30`, `0x34`,
 and `0x38`, rotates them with the camera matrix, and adds
@@ -390,7 +390,7 @@ can override the earlier minimum.
 
 The final origin goes to the list record's X and Y halfwords
 even when its count is −1. When the count differs from −1,
-the routine sets object byte 1 and calls `func_80018C40`.
+the routine sets object byte 1 and calls `ObjList3_Push`.
 Only after that step does it check the optional lifetime at
 `0xD2`. The sentinel −1 disables it. Otherwise it decrements
 the lifetime and releases the list at exactly zero, clears
@@ -399,9 +399,9 @@ command −2, and assigns lifecycle state 3.
 
 ## Text object allocation
 
-`func_80030800` scans the four eight-byte records beginning
-at `D_800A39B0` in index order. A record is available when
-its first halfword is −1. The routine calls `func_800183E4`
+`Text_Create` scans the four eight-byte records beginning
+at `g_TextListHeaders` in index order. A record is available when
+its first halfword is −1. The routine calls `Actor_AllocType3`
 only for an available record and continues the scan if that
 call returns null. Exhausting the scan returns null.
 
@@ -440,7 +440,7 @@ halfword of each coordinate.
 
 ### Text entry lookup and layout defaults
 
-`func_80030800` takes the text block base from the word at
+`Text_Create` takes the text block base from the word at
 `D_1F800398`. It reads the unsigned halfword at block offset
 `0x10 + 2 * first_argument`, adds the second argument, and
 stores the low halfword of the sum as the text ID at object
@@ -464,9 +464,9 @@ the preexisting halfword at `0xB4`.
 
 ### Text slot selection and ownership
 
-`func_80030A54(list, item, bank)` looks up the low 16 bits of
+`ImageSlot_Acquire(list, item, bank)` looks up the low 16 bits of
 `(bank << 12) | (item & 0xFFF)` in the first halfword of
-each of the 60 ten-byte records at `D_800A5140`. It returns
+each of the 60 ten-byte records at `g_ImageSlots`. It returns
 the first matching slot and sets the list's ownership bit in
 the slot's halfword at offset 2. An existing match takes
 priority over free slots encountered earlier in the scan.
@@ -480,7 +480,7 @@ pointer from the bank-indexed scratchpad table at
 the block base. The lookup uses the full item argument,
 while the cache key uses only its low twelve bits.
 
-The list release routine `func_80030E30` clears that owner
+The list release routine `ImageSlot_ReleaseList` clears that owner
 bit and resets the slot key to −1 once the owner mask reaches
 zero. Both that routine and state 2 of `func_80030EF8` use the
 stored signed entry ID directly as the slot index. Their release
@@ -490,7 +490,7 @@ indexes the slot by the returned ID when advancing cursor X.
 
 #### Small-image upload
 
-On a cache miss, `func_80030A54` reads four unsigned halfwords
+On a cache miss, `ImageSlot_Acquire` reads four unsigned halfwords
 from the source record. The first two supply width and height.
 The third and fourth contribute their low bytes to slot offsets
 6 and 9. The routine also stores the low byte of the height at
@@ -520,13 +520,13 @@ The primitive cursor advances by `0x44` for each packet.
 
 ## Type-`0x1C` text allocation
 
-`func_80031124` sets `D_8009BCAB` to `0xFF` and scans
+`Text_AllocObject` sets `D_8009BCAB` to `0xFF` and scans
 text-list records 2, 1, and 0 in that order. It selects the
 first record whose count is −1 and stores its index in
 `D_8009BCAB` and the record's second halfword. If none is
 available, it returns null before attempting object allocation.
 
-Mode 1 calls `func_8001FFE8(12)` before allocation. Modes 2
+Mode 1 calls `Sound_PlayGetChannel(12)` before allocation. Modes 2
 and 3 use the first argument to select a table from
 `D_8007CF6C`, then select a two-byte entry by current stage.
 If that entry's first byte is `0xFF`, they use the same
@@ -534,7 +534,7 @@ stage index in `D_8007CF44`. Other modes use the first
 argument as a byte offset from the current stage's pointer
 in `D_8007D288`.
 
-The routine then calls `func_800183E4`. On success, it marks
+The routine then calls `Actor_AllocType3`. On success, it marks
 the object active with kind `0x1C` and saves the low halves
 of the first two arguments at `0xB4` and `0xB6`.
 
@@ -557,7 +557,7 @@ byte of `0xFF` instead uses the group and offset pair in
 
 ### Initial command stream
 
-`func_80031124` resolves the text ID using the signed table
+`Text_AllocObject` resolves the text ID using the signed table
 offset at text block offset 8 and the signed entry offset in
 that table. It reads halfwords until −1 or −2. At the terminator,
 modes 0 and 3 append the auxiliary list selected by
@@ -574,7 +574,7 @@ values go to `func_800316EC` for placement.
 ## Stage-specific overlay call
 
 `func_80031868` reads the unsigned stage halfword at
-`D_8009BCC8`. Stages 5–19 use `jtbl_800106C8`, indexed by
+`g_Stage`. Stages 5–19 use `jtbl_800106C8`, indexed by
 stage minus 5. The selected info2 routine receives the object pointer.
 
 | Stage | Overlay routine |
@@ -593,27 +593,27 @@ All other stage values return without calling an overlay routine.
 State 0 selects graphics halfword `0x1E` as `0xA5` for
 graph types 1 and 2 or `0x35` otherwise. The palette comes
 from `GetClut(0x160, byte_0x0C + 0x1F1)`. It takes the
-initial coordinates from scratchpad halfwords `D_1F80016A`,
+initial coordinates from scratchpad halfwords `sp_CameraX`,
 `D_1F80016E`, and `D_1F800172`. X becomes a 16.16 anchor
 at `0x30`, Y is written to its integer halfword, and Z goes
 to the integer halfword through the pointer at `0x44`.
 It starts the tick timer at 1 and the lifetime at 128.
 
 On every state-1 update the object sets byte 1 to 1 and
-runs `func_80018C40` before applying motion. The tick timer
+runs `ObjList3_Push` before applying motion. The tick timer
 reloads to 1 at zero and decrements the lifetime. The last
 update still applies motion after advancing to state 2.
 The angular phase at `0xB6` advances by 8 modulo 256.
 The X word through the pointer at `0x40` becomes the anchor
 plus the result of `func_8002299C(phase, 16)` scaled to 16.16.
 The Y word adds signed velocity halfword `0x82` times 16.
-State 2 advances to state 3, which calls `func_80018780`.
+State 2 advances to state 3, which calls `Actor_FreeType3`.
 
 ## Timed object submission in `func_80031B18`
 
 State 0 uses object byte `0x0C` to select animation data from
 `D_800122B0` and copies the word at `D_1F8002D8` to object
-offset `0x3C`. After calling `func_800229FC`, it clears substate
+offset `0x3C`. After calling `Anim_ReloadCountdown`, it clears substate
 byte 5 and loads the first countdown at `0x20` from the signed
 halfword at `0xB4`.
 
@@ -621,9 +621,9 @@ State 1, substate 0 waits for the decremented timer to equal zero.
 It then reloads the timer from halfword `0xB6` and advances
 the substate. Submission begins on the next update. Substate 1
 decrements the second countdown, sets byte 1 to 1, and calls
-`func_80018C40` on every update, including the expiry update
+`ObjList3_Push` on every update, including the expiry update
 when it advances to lifecycle state 2. State 2 advances to 3,
-which calls `func_80018780`. Both countdowns compare against
+which calls `Actor_FreeType3`. Both countdowns compare against
 exactly zero after decrementing.
 
 ## Type-`0x31` update in `func_80031C90`
@@ -632,23 +632,23 @@ State 0 uses object byte 3 to select initialization. Subtype 0
 runs only when the frame counter at `0x1F8001F8` plus the object
 loop index at `0x1F800198` is odd. It decrements halfword
 `0x20` and selects state 3 if the signed result is −1. Otherwise
-it attempts to allocate a child through `func_800183E4`. A
+it attempts to allocate a child through `Actor_AllocType3`. A
 failed allocation leaves the decremented timer in place.
 Subtype 1 initializes the object itself as an active state-1
 sprite. Higher subtypes skip initialization.
 
 Both initialized sprites use the animation word from
 `D_80012364` and the model word from `0x1F8002D8`, followed by
-`func_800229FC`. State 1 calls `func_80022E44` and
-`func_80022A50`, entering state 3 when the second call returns
-nonzero. State 3 calls `func_80018780`. State 2 returns.
+`Anim_ReloadCountdown`. State 1 calls `Obj_DispatchIfVisible` and
+`Anim_Tick`, entering state 3 when the second call returns
+nonzero. State 3 calls `Actor_FreeType3`. State 2 returns.
 
-On successful child allocation, a single call to `func_80022570`
+On successful child allocation, a single call to `Rand`
 supplies both the direction and distance. Bits 4–7 select the
 same index in two signed halfword tables, with indices spaced
 16 entries apart. Bit 0 selects a multiplier of 2048 when clear
 or 4096 when set. The routine multiplies the entries from
-`D_8007DB88` and `D_8007D988` by that multiplier and shifts
+`D_8007DB88` and `g_SinTable` by that multiplier and shifts
 each signed product right by four to get the X and Y offsets.
 
 The child starts with the parent's full 16.16 coordinates. X
@@ -666,10 +666,10 @@ to allocate a child. A successful child enters state 1 and runs
 runs `func_80032230` on the original object. Higher subtypes
 skip initialization.
 
-State 1 calls `func_80022E44(obj)`, then adds `0x200` to the
+State 1 calls `Obj_DispatchIfVisible(obj)`, then adds `0x200` to the
 word at `0x64` if the halfword at `0xAC` is 1. It calls
-`func_80022A50(obj)` and selects state 3 on a nonzero result.
-State 2 returns. State 3 calls `func_80018780(obj)`.
+`Anim_Tick(obj)` and selects state 3 on a nonzero result.
+State 2 returns. State 3 calls `Actor_FreeType3(obj)`.
 
 ### Type-`0x32` child placement
 
@@ -693,7 +693,7 @@ being added to X and Y. Z is copied without an offset.
 ## Player-following sprite fades
 
 `func_800325C0` and `func_800327D8` select animation data, call
-`func_800229FC`, and initialize the countdown in substate 0. Both
+`Anim_ReloadCountdown`, and initialize the countdown in substate 0. Both
 run substate 1 on that same call. Substate 1 advances animation,
 decrements the countdown, and copies the player's byte 1.
 
@@ -723,18 +723,18 @@ object byte 3. The record supplies halfword `0x1E`, an index
 into `D_1F8002C8` for the word at `0x3C`, and a table of
 animation pointers. Object byte `0x0C` indexes this animation
 table. When byte 3 is 9, the routine uses record 0 and
-animation entry 0. It calls `func_800229FC`, sets bytes
+animation entry 0. It calls `Anim_ReloadCountdown`, sets bytes
 `0x0A`, `0x0D`, and `0x0F` to 13, `0x80`, and −7, clears
 the rotation at `0x8C` and byte `0x6B`, sets bit 7 of byte
 `0x1C`, and advances the lifecycle state in byte 4.
 
 In substate 0, `func_800324B4` uses the record and animation
 indices from bytes 3 and `0x0C` directly. It calls
-`func_800229FC`, copies player byte 1 and player byte
+`Anim_ReloadCountdown`, copies player byte 1 and player byte
 `0x0F` minus one to the corresponding object fields, and
 sets byte `0x6B` to `0x40` when `D_8009BCF8` equals 3 or
 `0x7F` otherwise. It advances byte 6 and returns. In substate 1
-it calls `func_80022A50`. A nonzero result or zero object
+it calls `Anim_Tick`. A nonzero result or zero object
 byte 1 after the call sets lifecycle state 2 and clears bytes
 5 and 6.
 

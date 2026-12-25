@@ -8,7 +8,7 @@ void func_801164FC(Obj *obj);
 void func_80115EA8(Obj *obj, s16 animation, s16 frame) {
     if (animation != obj->lastAnimIndex) {
         obj->anim = D_80119808[obj->subtype].anims[animation];
-        func_80022A24(obj, frame);
+        Anim_Step(obj, frame);
         obj->lastAnimIndex = animation;
     }
 }
@@ -27,15 +27,15 @@ void func_80115F2C(Obj *obj) {
         if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
             D_8009C618 = 2;
-            D_8009BCA0.eventLock = 1;
-            D_800A5398.state = 5;
-            D_800A5398.substate = 0;
-            D_800A5398.substate2 = 0;
+            g_GameState.eventLock = 1;
+            g_Player.state = 5;
+            g_Player.substate = 0;
+            g_Player.substate2 = 0;
             {
                 s16 requested = 2;
                 if (requested != obj->lastAnimIndex) {
                     obj->anim = D_80119808[obj->subtype].anims[requested];
-                    func_80022A24(obj, 0);
+                    Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
             }
@@ -51,18 +51,18 @@ void func_80115F2C(Obj *obj) {
                     D_8009C348 = 1;
                     D_8009C35F++;
                 }
-                func_80031124(D_8009C35F + 50, 2);
+                Text_AllocObject(D_8009C35F + 50, 2);
                 obj->substate2 = 8;
             }
         }
         break;
     case 1:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             if (obj->lastAnimIndex != 0) {
                 obj->anim = D_80119808[obj->subtype].anims[0];
-                func_80022A24(obj, 0);
+                Anim_Step(obj, 0);
                 obj->lastAnimIndex = 0;
             }
             D_800A544A = 0;
@@ -75,18 +75,18 @@ void func_80115F2C(Obj *obj) {
         }
         break;
     case 2:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (--obj->timer) {
             obj->substate2 = 9;
         }
         break;
     case 8:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             if (obj->lastAnimIndex != 0) {
                 obj->anim = D_80119808[obj->subtype].anims[0];
-                func_80022A24(obj, 0);
+                Anim_Step(obj, 0);
                 obj->lastAnimIndex = 0;
             }
             D_800A544A = 0;
@@ -132,7 +132,7 @@ void func_801162CC(Obj *obj) {
     obj->unk1E = D_80119800[obj->subtype].unk1E;
     obj->model = D_1F8002C8[D_80119800[obj->subtype].idx];
     obj->anim = D_80119800[obj->subtype].anims[obj->animSelect];
-    func_800229FC(obj);
+    Anim_ReloadCountdown(obj);
     state = obj->state + 1;
 #ifndef VERSION_JP
     obj->depth = -4;
@@ -161,7 +161,7 @@ void func_80116444(Obj *obj) {
         func_801162CC(obj);
         break;
     case 1:
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         if (obj->substate == 0) {
             func_80115F2C(obj);
         }
@@ -170,7 +170,7 @@ void func_80116444(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        func_8001872C(obj);
+        Actor_FreeType2(obj);
         break;
     }
 }
@@ -197,7 +197,7 @@ void func_801164FC(Obj *parent) {
     for (; entry->flags != 0xFF; entry = &list[++i]) {
         /* Test the type bit with a fresh load after the sentinel check. */
         if (*(volatile u16 *)&entry->flags & 0x80) {
-            obj = func_80018474();
+            obj = Actor_AllocType4();
             if (obj) {
                 obj->type = 0x1A;
                 obj->active = one;
@@ -210,7 +210,7 @@ void func_801164FC(Obj *parent) {
                 obj->z.h.i = entry->z;
             }
         } else {
-            obj = func_80018354();
+            obj = Actor_AllocType2();
             if (obj) {
                 obj->active = 3;
                 obj->type = 0x32;
@@ -265,7 +265,7 @@ void func_8011673C(Obj *obj) {
         obj->state = 3;
         break;
     case 3:
-        func_8001891C((s32 *)obj);
+        ObjPool10_Free((s32 *)obj);
         break;
     }
 }
@@ -282,7 +282,7 @@ void func_801167D4(Obj *parent) {
     for (i = 0, entry = list; entry->flags != 0xFF; entry = &list[++i]) {
         /* Test the type bit with a fresh load after the sentinel check. */
         if (*(volatile u16 *)&entry->flags & 0x80) {
-            obj = func_80018474();
+            obj = Actor_AllocType4();
             if (obj) {
                 obj->active = 1;
                 obj->type = 0x32;
@@ -295,7 +295,7 @@ void func_801167D4(Obj *parent) {
                 obj->z.h.i = entry->z;
             }
         } else {
-            obj = func_80018354();
+            obj = Actor_AllocType2();
             if (obj) {
                 obj->active = 3;
                 obj->type = 0x32;
@@ -345,7 +345,7 @@ void func_801169AC(Obj *obj) {
         obj->state = 3;
         break;
     case 3:
-        func_8001891C((s32 *)obj);
+        ObjPool10_Free((s32 *)obj);
         break;
     }
 }
@@ -354,7 +354,7 @@ void func_801169AC(Obj *obj) {
 void func_80116A9C(Obj *obj, s16 animation, s16 frame) {
     if (animation != obj->lastAnimIndex) {
         obj->anim = D_801198B4[obj->subtype].anims[animation];
-        func_80022A24(obj, frame);
+        Anim_Step(obj, frame);
         obj->lastAnimIndex = animation;
     }
 }
@@ -385,7 +385,7 @@ void func_80116B20(Obj *obj) {
                 s16 requested = 4;
                 if (requested != obj->lastAnimIndex) {
                     obj->anim = D_801198B4[obj->subtype].anims[requested];
-                    func_80022A24(obj, 0);
+                    Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
             }
@@ -395,14 +395,14 @@ void func_80116B20(Obj *obj) {
         }
         break;
     case 1:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             {
                 s16 requested = 1;
                 if (requested != obj->lastAnimIndex) {
                     obj->anim = D_801198B4[obj->subtype].anims[requested];
-                    func_80022A24(obj, 0);
+                    Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
             }
@@ -416,13 +416,13 @@ void func_80116B20(Obj *obj) {
         }
         break;
     case 2:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (--obj->timer <= 0) {
             {
                 s16 requested = 4;
                 if (requested != obj->lastAnimIndex) {
                     obj->anim = D_801198B4[obj->subtype].anims[requested];
-                    func_80022A24(obj, 0);
+                    Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
             }
@@ -432,14 +432,14 @@ void func_80116B20(Obj *obj) {
         }
         break;
     case 3:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             {
                 s16 requested = 1;
                 if (requested != obj->lastAnimIndex) {
                     obj->anim = D_801198B4[obj->subtype].anims[requested];
-                    func_80022A24(obj, 0);
+                    Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
             }
@@ -471,7 +471,7 @@ void func_80116B20(Obj *obj) {
             s16 requested = 1;
             if (requested != obj->lastAnimIndex) {
                 obj->anim = D_801198B4[obj->subtype].anims[requested];
-                func_80022A24(obj, 0);
+                Anim_Step(obj, 0);
                 obj->lastAnimIndex = requested;
             }
         }
@@ -509,7 +509,7 @@ void func_80116F88(Obj *obj) {
                 s16 requested = 4;
                 if (requested != obj->lastAnimIndex) {
                     obj->anim = D_801198B4[obj->subtype].anims[requested];
-                    func_80022A24(obj, 0);
+                    Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
             }
@@ -519,7 +519,7 @@ void func_80116F88(Obj *obj) {
         }
         break;
     case 1:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             pos = *(SPos *)&obj->x;
@@ -528,14 +528,14 @@ void func_80116F88(Obj *obj) {
         }
         break;
     case 2:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             {
                 s16 requested = 1;
                 if (requested != obj->lastAnimIndex) {
                     obj->anim = D_801198B4[obj->subtype].anims[requested];
-                    func_80022A24(obj, 0);
+                    Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
             }
@@ -567,7 +567,7 @@ void func_80116F88(Obj *obj) {
             s16 requested = 1;
             if (requested != obj->lastAnimIndex) {
                 obj->anim = D_801198B4[obj->subtype].anims[requested];
-                func_80022A24(obj, 0);
+                Anim_Step(obj, 0);
                 obj->lastAnimIndex = requested;
             }
         }
@@ -607,7 +607,7 @@ void func_801172FC(Obj *obj) {
                 s16 requested = 4;
                 if (requested != obj->lastAnimIndex) {
                     obj->anim = D_801198B4[obj->subtype].anims[requested];
-                    func_80022A24(obj, 0);
+                    Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
             }
@@ -623,19 +623,19 @@ void func_801172FC(Obj *obj) {
         }
         break;
     case 1:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             goto finish;
         }
         break;
     case 2:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             obj->timer = 200;
-            func_80029944(0x8E, 1);
-            func_80029944(0x13, 1);
+            Inventory_Remove(0x8E, 1);
+            Inventory_Remove(0x13, 1);
             func_8001E31C(0x72, 0);
             obj->substate2 = 8;
         }
@@ -660,7 +660,7 @@ void func_801172FC(Obj *obj) {
             s16 requested = 1;
             if (requested != obj->lastAnimIndex) {
                 obj->anim = D_801198B4[obj->subtype].anims[requested];
-                func_80022A24(obj, 0);
+                Anim_Step(obj, 0);
                 obj->lastAnimIndex = requested;
             }
         }
@@ -698,7 +698,7 @@ void func_8011764C(Obj *obj) {
                 s16 requested = 4;
                 if (requested != obj->lastAnimIndex) {
                     obj->anim = D_801198B4[obj->subtype].anims[requested];
-                    func_80022A24(obj, 0);
+                    Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
             }
@@ -708,7 +708,7 @@ void func_8011764C(Obj *obj) {
         }
         break;
     case 1:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             goto finish;
@@ -722,16 +722,16 @@ void func_8011764C(Obj *obj) {
         obj->substate2 = 9;
         break;
     case 9:
-        D_8009BCA0.unk7 = 0;
-        D_8009BCA0.eventLock = 0;
+        g_GameState.unk7 = 0;
+        g_GameState.eventLock = 0;
         /* Keep the player reset before the animation check and the facing restore before the state reset. */
-        D_800A5398.unkB2 = 0;
+        g_Player.unkB2 = 0;
         D_1F8001C6 = 0;
         {
             s16 requested = 1;
             if (requested != obj->lastAnimIndex) {
                 obj->anim = D_801198B4[obj->subtype].anims[requested];
-                func_80022A24(obj, 0);
+                Anim_Step(obj, 0);
                 obj->lastAnimIndex = requested;
             }
         }
@@ -770,7 +770,7 @@ void func_801178DC(Obj *obj) {
                 s16 requested = 4;
                 if (requested != obj->lastAnimIndex) {
                     obj->anim = D_801198B4[obj->subtype].anims[requested];
-                    func_80022A24(obj, 0);
+                    Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
             }
@@ -780,18 +780,18 @@ void func_801178DC(Obj *obj) {
         }
         break;
     case 1:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             {
                 s16 requested = 1;
                 if (requested != obj->lastAnimIndex) {
                     obj->anim = D_801198B4[obj->subtype].anims[requested];
-                    func_80022A24(obj, 0);
+                    Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
             }
-            func_80029788(0x38, 1, 1);
+            Inventory_Add(0x38, 1, 1);
             func_8001E31C(0xB6, 0);
             obj->timer = 200;
             obj->substate2 = 2;
@@ -805,7 +805,7 @@ void func_801178DC(Obj *obj) {
                 s16 requested = 4;
                 if (requested != obj->lastAnimIndex) {
                     obj->anim = D_801198B4[obj->subtype].anims[requested];
-                    func_80022A24(obj, 0);
+                    Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
             }
@@ -813,14 +813,14 @@ void func_801178DC(Obj *obj) {
         }
         break;
     case 3:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             {
                 s16 requested = 2;
                 if (requested != obj->lastAnimIndex) {
                     obj->anim = D_801198B4[obj->subtype].anims[requested];
-                    func_80022A24(obj, 0);
+                    Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
             }
@@ -829,7 +829,7 @@ void func_801178DC(Obj *obj) {
         }
         break;
     case 4:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (--obj->timer <= 0) {
             obj->timer = 30;
             obj->dirFlags ^= 1;
@@ -837,7 +837,7 @@ void func_801178DC(Obj *obj) {
                 s16 requested = 1;
                 if (requested != obj->lastAnimIndex) {
                     obj->anim = D_801198B4[obj->subtype].anims[requested];
-                    func_80022A24(obj, 0);
+                    Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
             }
@@ -853,7 +853,7 @@ void func_801178DC(Obj *obj) {
                 s16 requested = 4;
                 if (requested != obj->lastAnimIndex) {
                     obj->anim = D_801198B4[obj->subtype].anims[requested];
-                    func_80022A24(obj, 0);
+                    Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
             }
@@ -861,7 +861,7 @@ void func_801178DC(Obj *obj) {
         }
         break;
     case 6:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             pos = *(SPos *)&obj->x;
@@ -870,14 +870,14 @@ void func_801178DC(Obj *obj) {
         }
         break;
     case 7:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             {
                 s16 requested = 8;
                 if (requested != obj->lastAnimIndex) {
                     obj->anim = D_801198B4[obj->subtype].anims[requested];
-                    func_80022A24(obj, 0);
+                    Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
             }
@@ -886,12 +886,12 @@ void func_801178DC(Obj *obj) {
         }
         break;
     case 8:
-        if (func_80022A50(obj)) {
+        if (Anim_Tick(obj)) {
             {
                 s16 requested = 7;
                 if (requested != obj->lastAnimIndex) {
                     obj->anim = D_801198B4[obj->subtype].anims[requested];
-                    func_80022A24(obj, 0);
+                    Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
             }
@@ -899,16 +899,16 @@ void func_801178DC(Obj *obj) {
         }
         break;
     case 9:
-        if (func_80022A50(obj)) {
+        if (Anim_Tick(obj)) {
             {
                 s16 requested = 1;
                 if (requested != obj->lastAnimIndex) {
                     obj->anim = D_801198B4[obj->subtype].anims[requested];
-                    func_80022A24(obj, 0);
+                    Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
             }
-            func_80029788(0x22, 1, 1);
+            Inventory_Add(0x22, 1, 1);
             obj->timer = 200;
             obj->substate2 = 98;
         }
@@ -931,7 +931,7 @@ void func_801178DC(Obj *obj) {
                 s16 requested = 1;
                 if (requested != previous) {
                     obj->anim = D_801198B4[obj->subtype].anims[requested];
-                    func_80022A24(obj, 0);
+                    Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
             }
@@ -971,7 +971,7 @@ void func_80117FD4(Obj *obj) {
                 s16 requested = 4;
                 if (requested != obj->lastAnimIndex) {
                     obj->anim = D_801198B4[obj->subtype].anims[requested];
-                    func_80022A24(obj, 0);
+                    Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
             }
@@ -981,14 +981,14 @@ void func_80117FD4(Obj *obj) {
         }
         break;
     case 1:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             {
                 s16 requested = 1;
                 if (requested != obj->lastAnimIndex) {
                     obj->anim = D_801198B4[obj->subtype].anims[requested];
-                    func_80022A24(obj, 0);
+                    Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
             }
@@ -1047,7 +1047,7 @@ void func_80118264(Obj *obj) {
                 s16 requested = 4;
                 if (requested != obj->lastAnimIndex) {
                     obj->anim = D_801198B4[obj->subtype].anims[requested];
-                    func_80022A24(obj, 0);
+                    Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
             }
@@ -1057,7 +1057,7 @@ void func_80118264(Obj *obj) {
         }
         break;
     case 1:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             *(volatile s16 *)&obj->timer = 4;
@@ -1070,7 +1070,7 @@ void func_80118264(Obj *obj) {
                 s16 requested = 1;
                 if (requested != obj->lastAnimIndex) {
                     obj->anim = D_801198B4[obj->subtype].anims[requested];
-                    func_80022A24(obj, 0);
+                    Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
             }
@@ -1121,7 +1121,7 @@ void func_8011852C(Obj *obj) {
             s16 requested = 4;
             if (requested != obj->lastAnimIndex) {
                 obj->anim = D_801198B4[obj->subtype].anims[requested];
-                func_80022A24(obj, 0);
+                Anim_Step(obj, 0);
                 obj->lastAnimIndex = requested;
             }
         }
@@ -1130,7 +1130,7 @@ void func_8011852C(Obj *obj) {
         obj->substate2++;
         break;
     case 1:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             obj->timer = 200;
@@ -1138,7 +1138,7 @@ void func_8011852C(Obj *obj) {
                 s16 requested = 1;
                 if (requested != obj->lastAnimIndex) {
                     obj->anim = D_801198B4[obj->subtype].anims[requested];
-                    func_80022A24(obj, 0);
+                    Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
             }
@@ -1150,9 +1150,9 @@ void func_8011852C(Obj *obj) {
             if (D_8009C190 != 0xFF) {
                 func_8001E31C(0x84, 0);
             }
-            func_80029A84();
-            func_80031124(0x15, 3);
-            func_80029944(0x99, 1);
+            Health_Refill();
+            Text_AllocObject(0x15, 3);
+            Inventory_Remove(0x99, 1);
             obj->timer = 80;
             obj->substate2 = 8;
         }
@@ -1206,7 +1206,7 @@ void func_80118824(Obj *obj) {
                 s16 requested = 4;
                 if (requested != obj->lastAnimIndex) {
                     obj->anim = D_801198B4[obj->subtype].anims[requested];
-                    func_80022A24(obj, 0);
+                    Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
             }
@@ -1216,14 +1216,14 @@ void func_80118824(Obj *obj) {
         }
         break;
     case 1:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             {
                 s16 requested = 1;
                 if (requested != obj->lastAnimIndex) {
                     obj->anim = D_801198B4[obj->subtype].anims[requested];
-                    func_80022A24(obj, 0);
+                    Anim_Step(obj, 0);
                     obj->lastAnimIndex = requested;
                 }
             }
@@ -1263,7 +1263,7 @@ void func_80118A8C(Obj *obj) {
         D_8009BCAA = 1;
         D_8009C618 = 2;
         D_8009BCA7 = 1;
-        D_8009BCA0.unk6 = 1;
+        g_GameState.unk6 = 1;
         D_800A539C = 5;
         D_800A539D = 0;
         D_800A539E = 0;
@@ -1274,7 +1274,7 @@ void func_80118A8C(Obj *obj) {
             s16 requested = 4;
             if (requested != obj->lastAnimIndex) {
                 obj->anim = D_801198B4[obj->subtype].anims[requested];
-                func_80022A24(obj, 0);
+                Anim_Step(obj, 0);
                 obj->lastAnimIndex = requested;
             }
         }
@@ -1299,7 +1299,7 @@ void func_80118A8C(Obj *obj) {
             D_8009C358[5] = 1;
             break;
         }
-        func_80029944(D_8009BCA9, 1);
+        Inventory_Remove(D_8009BCA9, 1);
         /* The first pass only advances the counter. */
         for (i = 0; i < 6; i++) {
         }
@@ -1335,7 +1335,7 @@ void func_80118A8C(Obj *obj) {
 #endif
         break;
     case 1:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             obj->substate2 = 99;
@@ -1385,14 +1385,14 @@ void func_80118A8C(Obj *obj) {
             s16 requested = 4;
             if (requested != obj->lastAnimIndex) {
                 obj->anim = D_801198B4[obj->subtype].anims[requested];
-                func_80022A24(obj, 0);
+                Anim_Step(obj, 0);
                 obj->lastAnimIndex = requested;
             }
         }
         obj->substate2 = 1;
         break;
     case 9:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             pos = *(SPos *)&obj->x;
@@ -1402,7 +1402,7 @@ void func_80118A8C(Obj *obj) {
         break;
     case 96:
         func_8001E31C(0x78, 0);
-        func_80029788(0x73, 1, 1);
+        Inventory_Add(0x73, 1, 1);
 #ifdef VERSION_JP
         obj->timer = 200;
 #else
@@ -1411,7 +1411,7 @@ void func_80118A8C(Obj *obj) {
         obj->substate2 = 98;
         break;
     case 97:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             for (i = 0; i < 6; i++) {
@@ -1425,7 +1425,7 @@ void func_80118A8C(Obj *obj) {
                     s16 requested = 4;
                     if (requested != obj->lastAnimIndex) {
                         obj->anim = D_801198B4[obj->subtype].anims[requested];
-                        func_80022A24(obj, 0);
+                        Anim_Step(obj, 0);
                         obj->lastAnimIndex = requested;
                     }
                 }
@@ -1442,11 +1442,11 @@ void func_80118A8C(Obj *obj) {
     case 99:
         if (obj->lastAnimIndex != 0) {
             obj->anim = D_801198B4[obj->subtype].anims[0];
-            func_80022A24(obj, 0);
+            Anim_Step(obj, 0);
             obj->lastAnimIndex = 0;
         }
         D_8009BCA8 = 0;
-        D_8009BCA0.unk6 = 0;
+        g_GameState.unk6 = 0;
         D_8009BCA7 = 0;
         D_8009BCAA = 0;
         D_800A544A = 0;
@@ -1464,7 +1464,7 @@ void func_80118A8C(Obj *obj) {
         break;
 #ifndef VERSION_JP
     case 100:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (--obj->timer == -1) {
             pos = *(SPos *)&obj->x;
             obj->parent = func_800307AC(3, 15, &pos);
@@ -1472,7 +1472,7 @@ void func_80118A8C(Obj *obj) {
         }
         break;
     case 101:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (--obj->timer == -1) {
             obj->substate2 = 96;
         }
@@ -1529,9 +1529,9 @@ void func_80119388(Obj *obj) {
         D_8009BCA8 = 0;
     }
 #else
-    } else if (D_8009BCA0.unk8) {
-        D_8009BCA0.unk8 = 0;
-        switch (D_8009BCA0.unk9) {
+    } else if (g_GameState.unk8) {
+        g_GameState.unk8 = 0;
+        switch (g_GameState.unk9) {
         case 0x99:
             if (D_8009C180 == 0xFF && D_8009C342 && D_8009C190 != 0xFF) {
                 obj->substate = 8;
@@ -1567,7 +1567,7 @@ void func_80119504(Obj *obj) {
     obj->unk1E = D_801198AC[obj->subtype].unk1E;
     obj->model = D_1F8002C8[D_801198AC[obj->subtype].idx];
     obj->anim = D_801198AC[obj->subtype].anims[obj->animSelect];
-    func_800229FC(obj);
+    Anim_ReloadCountdown(obj);
     flags = obj->dispatchList | 0x80;
     obj->unkD = 1;
     obj->unk8 = 0x780C;
@@ -1587,7 +1587,7 @@ void func_8011967C(Obj *obj) {
         func_80119504(obj);
         break;
     case 1:
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         switch (obj->substate) {
         case 0:
             func_80119388(obj);
@@ -1628,7 +1628,7 @@ void func_8011967C(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        func_8001872C(obj);
+        Actor_FreeType2(obj);
         break;
     }
 }

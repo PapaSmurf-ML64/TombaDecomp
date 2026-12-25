@@ -12,8 +12,8 @@ void func_8002780C(void);
 void func_8001A670(void);
 
 /* Reset the display and task state, then update input and run one state per frame. */
-void func_8001A51C(void) {
-    STask *task = D_1F8001D4;
+void Startup_FrameDispatch(void) {
+    STask *task = sp_CurThread;
 
     D_1F8001D1 = 0;
     D_1F8001D0 = 1;
@@ -34,23 +34,23 @@ void func_8001A51C(void) {
     D_1F8001CE = 0;
     D_8009EBA0 = 0;
 #ifndef VERSION_JP
-    func_80024B3C((u8 *)&D_1F800118);
-    D_1F8001FC = 0;
+    func_80024B3C((u8 *)&sp_GoverLight);
+    sp_PadPressed = 0;
 #endif
     for (;;) {
-        func_800223E0();
-        switch (*(u16 *)((u8 *)D_1F8001D4 + 0x48)) {
+        Pad_Read();
+        switch (*(u16 *)((u8 *)sp_CurThread + 0x48)) {
         case 0:
             func_8001A670();
             break;
         case 1:
-            func_8001A954();
+            Task_DispatchMode();
             break;
         case 2:
-            func_8001A774();
+            PostTitle_Route();
             break;
         }
-        func_800171D4(1);
+        Thread_Yield(1);
     }
 }
 
@@ -60,7 +60,7 @@ void func_8001A670(void) {
 #ifndef VERSION_JP
     TileRect rect;
 #endif
-    STask *task = D_1F8001D4;
+    STask *task = sp_CurThread;
     s16 *delay = (s16 *)((u8 *)task + 0x5A);
 
     switch (task->mode) {
@@ -68,7 +68,7 @@ void func_8001A670(void) {
         *delay = 1;
         task->mode++;
 #ifdef VERSION_JP
-        func_800177D8();
+        Game_InitStateDefaults();
         func_8002780C();
 #else
         rect.x = 0;
@@ -76,7 +76,7 @@ void func_8001A670(void) {
         rect.w = 64;
         rect.h = 256;
         ClearImage(&rect, 0, 0, 0);
-        func_800177D8();
+        Game_InitStateDefaults();
 #endif
         D_1F8001CF = 0;
         break;

@@ -65,7 +65,7 @@ extern u8 D_800B07C8[];
 extern u8 D_800A38B8[];
 extern void *D_8013104C[]; /* x10 */
 extern u8 D_800B07D0[], D_800B07D4[];
-extern u8 D_8009C20C[];
+extern u8 g_EventFlags2[];
 extern s32 D_1F800070, D_1F800074;
 extern s16 D_1F8000E2, D_1F8000EA;
 extern s32 D_1F800174, D_1F800178, D_1F80017C, D_1F800180, D_1F800184, D_1F8000E4;
@@ -73,8 +73,8 @@ extern s32 D_1F800078;
 extern s32 D_1F800198;
 extern s16 D_1F80019C;
 extern volatile s16 D_1F8001F6;
-extern s16 D_8007D988[]; /* Probably: sine table. */
-extern u8 D_8009C10C[], D_8009C1B0, D_8009C133, D_8009C173;
+extern s16 g_SinTable[]; /* Probably: sine table. */
+extern u8 g_EventFlags[], D_8009C1B0, D_8009C133, D_8009C173;
 extern u8 D_1F8001CD;
 extern u8 D_1F8001D2;
 extern u8 D_1F8001D3;
@@ -106,7 +106,6 @@ extern void *D_1F8003A0;
 extern u32 D_8009BCD0;
 extern u8 D_8009C159;
 extern u8 D_8009C15A;
-extern u8 D_8001F1C0[];
 extern u8 D_8009C617;
 extern u8 D_8009C33E;
 extern u8 D_8009C128, D_8009C355, D_8009C4A7;
@@ -140,8 +139,8 @@ extern s16 D_800A38EA;
 
 typedef struct { s16 count, state, x, y; } ListHdrA;
 typedef struct { s16 id; u16 mask; u8 x, y, advance, height, unk8, unk9; } SlotA;
-extern ListHdrA D_800A39B0[];
-extern SlotA D_800A5140[];
+extern ListHdrA g_TextListHeaders[];
+extern SlotA g_ImageSlots[];
 extern s32 D_1F800398[];
 
 extern u8 D_8009C10A;
@@ -215,7 +214,7 @@ extern u8 D_801249C8[]; /* x14 */
 extern volatile u16 D_8009C9DC;
 extern volatile u16 D_800A3952;
 extern u8 D_800B07D5;
-extern u8 D_800B07D8[4][0xEC];
+extern u8 g_PoolEC[4][0xEC];
 extern u16 D_1F8001FE, D_8009EB7C;
 extern u8 D_8009C980;
 extern s16 *D_800A53DC;
@@ -225,12 +224,12 @@ extern u16 D_800A53C6;
 extern u8 D_800A5401, D_800A5403;
 extern u8 D_800A5438;
 extern u8 D_8009BCA2;
-extern s16 D_800A53AA; /* player x */
+extern s16 g_PlayerX; /* player x */
 extern s16 D_1F80016E, D_1F800172;
 extern void (*D_8007C5D4[])(Obj *);
 extern u8 D_8009BCA7, D_8009BCAA, D_800A38BB, D_800A38BD;
 extern s32 D_800A38D0, D_1F800190, D_1F80018C;
-extern u8 *D_1F800334; /* loaded model file: count, then offsets */
+extern u8 *sp_ModelFile; /* loaded model file: count, then offsets */
 extern s16 D_8007DB88[];
 extern u8 D_8007DD88[];
 extern void (*D_8007DE28[])(Obj *);
@@ -266,7 +265,7 @@ extern u8 *D_1F800350;
 extern s16 D_1F800250;
 extern void **D_1F800260;
 extern s16 D_1F80027E;
-extern volatile u16 D_1F800282; /* Ground attribute under the last tested point. */
+extern volatile u16 sp_GroundAttr; /* Ground attribute under the last tested point. */
 extern u16 D_1F800284;
 extern volatile u32 D_1F8002D0;
 extern u32 D_1F8002D4[];
@@ -284,37 +283,37 @@ extern u8 D_8009C344[];
 extern s32 D_8009EB4C;
 extern u16 D_8009EB5A;
 extern u8 D_8009BC9B;
-extern u8 D_8009BCC1; /* D_8009BCA0.unk21 */
+extern u8 D_8009BCC1; /* g_GameState.unk21 */
 extern u8 D_8009C3E8; /* maximum health increment */
-extern u8 *D_8009C974; /* current script bytecode */
+extern u8 *g_ScriptBytecode; /* current script bytecode */
 extern void *D_8009C998[];
-extern u16 D_1F8001FC; /* buttons pressed */
-extern volatile u16 D_8009C9D8[]; /* held buttons, reloaded for each test */
+extern u16 sp_PadPressed; /* buttons pressed */
+extern volatile u16 g_PadHeld[]; /* held buttons, reloaded for each test */
 extern volatile s16 D_8009C9DA, D_8009C9DE;
 extern u16 D_1F8001C8;
 extern u16 D_8009EBA0; /* stage offset added before dispatch */
 extern u8 *D_800B078C;
-extern s16 D_1F80016A; /* camera x */
+extern s16 sp_CameraX; /* camera x */
 extern s16 D_1F800176;
 extern s16 D_1F8001F4;
-extern s16 D_800A53AE; /* player y */
-extern s16 D_800A53B2; /* player z */
+extern s16 g_PlayerY; /* player y */
+extern s16 g_PlayerZ; /* player z */
 extern u8 D_8007722C[], D_80077238[];
 extern s8 D_8009C618;
 extern u32 D_8009BCEC;
 extern s32 D_1F8002C8[];
-extern u16 *D_1F800278; /* collision record stream */
+extern u16 *sp_CollRecords; /* collision record stream */
 extern u32 D_1F8002D8;
 extern u16 D_1F8001F8;
 extern u8 D_800B0770[]; /* 0x68-byte block, cleared by func_800181F0 */
-extern u8 *D_8007E6E4[]; /* item descriptors */
-extern void *D_8009E640[]; /* object slot table, 64 entries */
+extern u8 *g_ItemDescs[]; /* item descriptors */
+extern void *g_ScriptObjSlots[]; /* object slot table, 64 entries */
 extern s16 *D_800A53D8; /* player +0x40 */
-extern u8 D_800A5970[][0xD4]; /* object pool, 0xD4-byte objects */
-extern u8 *D_1F800164; /* next free primitive */
-extern u8 *D_1F8001E0; /* frame buffer being built (FrameBuffer *); its ordering table starts at +0x10 */
+extern u8 g_ActorPool[][0xD4]; /* object pool, 0xD4-byte objects */
+extern u8 *sp_NextPrim; /* next free primitive */
+extern u8 *sp_CurFrameBuffer; /* frame buffer being built (FrameBuffer *); its ordering table starts at +0x10 */
 
-/* Thread/task slot (0x70 bytes); D_1F8001D4 points to the current one. */
+/* Thread/task slot (0x70 bytes); sp_CurThread points to the current one. */
 typedef struct STask {
     u16 state;      /* 0x00: state; 0x10 = paused flag */
     s16 sleep;      /* 0x02: sleep countdown */
@@ -328,7 +327,7 @@ typedef struct STask {
     u16 step;       /* 0x4E: step */
     u8 pad50[0x20];
 } STask;
-extern STask *D_1F8001D4;
+extern STask *sp_CurThread;
 extern s32 D_1F800168, D_1F80016C, D_1F800170;
 extern s16 D_1F8001DC, D_1F8001DE;
 
@@ -346,13 +345,13 @@ typedef struct {
     s16 ang[3];         /* 0x1F80015C */
 } GoverLight;
 
-extern GoverLight D_1F800118;
-extern FrameBuffer D_8009CA10[2];
+extern GoverLight sp_GoverLight;
+extern FrameBuffer g_FrameBuffers[2];
 extern Blk32 D_1F8000F8;
 extern u8 D_8009C377;
 
 /* Scratchpad matrices: D_1F800000 scratch/local, D_1F800020 and
-   D_1F800090 helpers, D_1F8000C0 the view (camera) matrix followed by
+   D_1F800090 helpers, sp_ViewCam the view (camera) matrix followed by
    the camera's 16.16 position/angle halves. */
 typedef struct {
     GteMatrix mat;
@@ -361,7 +360,7 @@ typedef struct {
 extern GteMatrix D_1F800000;
 extern GteMatrix D_1F800020;
 extern GteMatrix D_1F800090;
-extern SViewCam D_1F8000C0;
+extern SViewCam sp_ViewCam;
 
 /* Game state block at 0x8009BCA0 (union of every field the code uses). */
 typedef struct SGameState {
@@ -430,12 +429,12 @@ typedef struct SGameState {
     u8 pad97C[0x98B - 0x97C];
     u8 unk98B;      /* 8009C62B */
 } SGameState;
-extern SGameState D_8009BCA0;
+extern SGameState g_GameState;
 extern u32 D_8009BCB0;
 extern s32 D_8009BCBC;
-extern u16 D_8009BCC8; /* stage number (D_8009BCA0.unk28); *(s32 *)&D_8009BCC8 compares stage and area (D_8009BCCA) together */
+extern u16 g_Stage; /* stage number (g_GameState.unk28); *(s32 *)&g_Stage compares stage and area (g_Area) together */
 extern u8 D_8009BCCC;
-extern u16 D_8009BCCA; /* area within stage */
+extern u16 g_Area; /* area within stage */
 extern u16 D_8009C62C[];
 
 /* GTE short vector (PsyQ SVECTOR); D_1F800060/68 are scratch vectors. */
@@ -448,13 +447,13 @@ extern s32 D_1F8000F0;
 extern s16 D_1F8000F2;
 extern u8 D_800A3940[]; /* 0x70-byte block, cleared by func_8001821C */
 extern u8 D_800A3D08[]; /* pool of 10 entries of 0x6C bytes */
-extern u8 D_800B00F8[]; /* model list (ModelList in main_8004117C), 0x16C bytes */
-extern s16 D_800A5430; /* player health (D_800A5398 + 0x98) */
-extern s16 D_800A5432; /* D_800A5398 + 0x9A */
+extern u8 g_ModelList[]; /* model list (ModelList in main_8004117C), 0x16C bytes */
+extern s16 g_PlayerHealth; /* player health (g_Player + 0x98) */
+extern s16 D_800A5432; /* g_Player + 0x9A */
 
 /* Player object (0x178 bytes; the shared Obj layout covers its first 0xF8). */
 extern u8 *D_8009B698;
-extern Obj D_800A5398;
+extern Obj g_Player;
 extern u8 D_800A53A7; /* player draw priority */
 extern s16 D_800A5412;
 typedef struct { s8 frame, layer, angle, distance; } PlayerFrameOffset;
@@ -466,7 +465,7 @@ extern u8 D_800A539C, D_800A539D, D_800A539E; /* player offsets 4 through 6 */
 extern u8 D_800A5444, D_800A5458;
 extern u8 D_8009C3CC[];
 extern u8 D_800A543A, D_800A5460;
-extern s32 D_800A53AC; /* D_800A5398.y.w */
+extern s32 D_800A53AC; /* g_Player.y.w */
 extern s16 D_800A5414;
 extern s16 D_80114670[][4];
 extern s16 D_800A5416;
@@ -588,6 +587,6 @@ typedef struct {
     u16 clut;
     s16 x, y;
 } ListEntA;
-extern ListEntA D_800A4140[][0x80];
+extern ListEntA g_TextDisplayLists[][0x80];
 
 #endif

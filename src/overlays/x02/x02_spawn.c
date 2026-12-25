@@ -11,7 +11,7 @@ extern X02SpawnOffsets D_80115344;
 /* Spawn a subtype-one object and offset its position using the frame counter. */
 void func_80119268(s32 group, s32 x, s32 y, s32 z) {
     X02SpawnOffsets table = D_80115344;
-    Obj *obj = func_800183E4();
+    Obj *obj = Actor_AllocType3();
     if (obj != NULL) {
         s16 *offset;
         Fix32 *xPos;
@@ -49,10 +49,10 @@ extern u8 D_800A5401, D_8009BCA4, D_8009C352, D_8009C17D, D_8009C123, D_8009C41A
 /* Run the progress sequence with orbiting sprites and timed dialogue. */
 void func_8011943C(Obj *obj) {
     SPos pos;
-    Obj *speaker = D_8009E640[0];
-    Obj *actor = D_8009E640[1];
-    Obj *falling = D_8009E640[8];
-    Obj *sprite = D_8009E640[20];
+    Obj *speaker = g_ScriptObjSlots[0];
+    Obj *actor = g_ScriptObjSlots[1];
+    Obj *falling = g_ScriptObjSlots[8];
+    Obj *sprite = g_ScriptObjSlots[20];
 
     /* In steps 0–2, load both position pointers in v1 and a0 before saving Y
      * in s2. Each orbit spawn in steps 4–7 saves depth in s3 across allocation. */
@@ -61,11 +61,11 @@ void func_8011943C(Obj *obj) {
         {
             register s16 *px asm("v1") = D_800A53D8;
             register s16 *pz asm("a0") = D_800A53DC;
-            register s16 y asm("s2") = D_800A53AE;
+            register s16 y asm("s2") = g_PlayerY;
             s16 x = px[1];
             s16 z = pz[1];
             X02SpawnOffsets table = D_80115344;
-            Obj *child = func_800183E4();
+            Obj *child = Actor_AllocType3();
             if (child != NULL) {
                 s16 *offset;
                 Fix32 *xPos;
@@ -92,11 +92,11 @@ void func_8011943C(Obj *obj) {
         {
             register s16 *px asm("v1") = D_800A53D8;
             register s16 *pz asm("a0") = D_800A53DC;
-            register s16 y asm("s2") = D_800A53AE;
+            register s16 y asm("s2") = g_PlayerY;
             s16 x = px[1];
             s16 z = pz[1];
             X02SpawnOffsets table = D_80115344;
-            Obj *child = func_800183E4();
+            Obj *child = Actor_AllocType3();
             if (child != NULL) {
                 s16 *offset;
                 Fix32 *xPos;
@@ -124,7 +124,7 @@ void func_8011943C(Obj *obj) {
             s16 x = px->h.i;
             s16 z = pz->h.i;
             X02SpawnOffsets table = D_80115344;
-            Obj *child = func_800183E4();
+            Obj *child = Actor_AllocType3();
             if (child != NULL) {
                 s16 *offset;
                 Fix32 *xPos;
@@ -140,7 +140,7 @@ void func_8011943C(Obj *obj) {
                 child->y.h.i += offset[1];
             }
         }
-        if (++falling->y.h.i > D_800A5398.y.h.i - 32) {
+        if (++falling->y.h.i > g_Player.y.h.i - 32) {
             falling->state = 3;
             func_8001E31C(0x9F, 0);
             obj->unk8 = 350;
@@ -171,7 +171,7 @@ void func_8011943C(Obj *obj) {
             {
                 register s16 z asm("s3") = 300;
                 X02SpawnOffsets table = D_80115344;
-                Obj *child = func_800183E4();
+                Obj *child = Actor_AllocType3();
                 if (child != NULL) {
                     s16 *offset;
                     Fix32 *xPos;
@@ -196,7 +196,7 @@ void func_8011943C(Obj *obj) {
             {
                 register s16 z asm("s3") = 300;
                 X02SpawnOffsets table = D_80115344;
-                Obj *child = func_800183E4();
+                Obj *child = Actor_AllocType3();
                 if (child != NULL) {
                     s16 *offset;
                     Fix32 *xPos;
@@ -221,7 +221,7 @@ void func_8011943C(Obj *obj) {
             {
                 register s16 z asm("s3") = 300;
                 X02SpawnOffsets table = D_80115344;
-                Obj *child = func_800183E4();
+                Obj *child = Actor_AllocType3();
                 if (child != NULL) {
                     s16 *offset;
                     Fix32 *xPos;
@@ -259,7 +259,7 @@ void func_8011943C(Obj *obj) {
             {
                 register s16 z asm("s3") = 300;
                 X02SpawnOffsets table = D_80115344;
-                Obj *child = func_800183E4();
+                Obj *child = Actor_AllocType3();
                 if (child != NULL) {
                     s16 *offset;
                     Fix32 *xPos;
@@ -284,7 +284,7 @@ void func_8011943C(Obj *obj) {
             {
                 register s16 z asm("s3") = 300;
                 X02SpawnOffsets table = D_80115344;
-                Obj *child = func_800183E4();
+                Obj *child = Actor_AllocType3();
                 if (child != NULL) {
                     s16 *offset;
                     Fix32 *xPos;
@@ -309,7 +309,7 @@ void func_8011943C(Obj *obj) {
             {
                 register s16 z asm("s3") = 300;
                 X02SpawnOffsets table = D_80115344;
-                Obj *child = func_800183E4();
+                Obj *child = Actor_AllocType3();
                 if (child != NULL) {
                     s16 *offset;
                     Fix32 *xPos;
@@ -326,7 +326,7 @@ void func_8011943C(Obj *obj) {
                 }
             }
         }
-        if (D_8009BCA0.unk3D == 0) {
+        if (g_GameState.unk3D == 0) {
             D_8009BCA4 = 1;
             func_80115C78(sprite, 0, 0);
             *(s16 *)&obj->unkA = 200;
@@ -350,7 +350,7 @@ void func_8011943C(Obj *obj) {
             {
                 register s16 z asm("s3") = 300;
                 X02SpawnOffsets table = D_80115344;
-                Obj *child = func_800183E4();
+                Obj *child = Actor_AllocType3();
                 if (child != NULL) {
                     s16 *offset;
                     Fix32 *xPos;
@@ -375,7 +375,7 @@ void func_8011943C(Obj *obj) {
             {
                 register s16 z asm("s3") = 300;
                 X02SpawnOffsets table = D_80115344;
-                Obj *child = func_800183E4();
+                Obj *child = Actor_AllocType3();
                 if (child != NULL) {
                     s16 *offset;
                     Fix32 *xPos;
@@ -400,7 +400,7 @@ void func_8011943C(Obj *obj) {
             {
                 register s16 z asm("s3") = 300;
                 X02SpawnOffsets table = D_80115344;
-                Obj *child = func_800183E4();
+                Obj *child = Actor_AllocType3();
                 if (child != NULL) {
                     s16 *offset;
                     Fix32 *xPos;
@@ -441,7 +441,7 @@ void func_8011943C(Obj *obj) {
             {
                 register s16 z asm("s3") = 300;
                 X02SpawnOffsets table = D_80115344;
-                Obj *child = func_800183E4();
+                Obj *child = Actor_AllocType3();
                 if (child != NULL) {
                     s16 *offset;
                     Fix32 *xPos;
@@ -466,7 +466,7 @@ void func_8011943C(Obj *obj) {
             {
                 register s16 z asm("s3") = 300;
                 X02SpawnOffsets table = D_80115344;
-                Obj *child = func_800183E4();
+                Obj *child = Actor_AllocType3();
                 if (child != NULL) {
                     s16 *offset;
                     Fix32 *xPos;
@@ -491,7 +491,7 @@ void func_8011943C(Obj *obj) {
             {
                 register s16 z asm("s3") = 300;
                 X02SpawnOffsets table = D_80115344;
-                Obj *child = func_800183E4();
+                Obj *child = Actor_AllocType3();
                 if (child != NULL) {
                     s16 *offset;
                     Fix32 *xPos;
@@ -527,7 +527,7 @@ void func_8011943C(Obj *obj) {
         }
         break;
     case 9:
-        func_80022A50(speaker);
+        Anim_Tick(speaker);
         if (speaker->parent->state == 2) {
             speaker->parent->state = 3;
             func_8011703C(speaker, 1, 0);
@@ -536,7 +536,7 @@ void func_8011943C(Obj *obj) {
         }
         break;
     case 10:
-        func_80022A50(speaker);
+        Anim_Tick(speaker);
         speaker->xRef->h.i++;
         if (--obj->unk8 <= 0) {
             func_8001E220(0xA0, 0, 0);
@@ -545,7 +545,7 @@ void func_8011943C(Obj *obj) {
         }
         break;
     case 11:
-        if (--obj->unk8 <= 0 && D_8009BCA0.unk3D == 0) {
+        if (--obj->unk8 <= 0 && g_GameState.unk3D == 0) {
             D_8009BCA4 = 1;
             obj->unk8 = 128;
             obj->substate2++;
@@ -605,11 +605,11 @@ void func_8011943C(Obj *obj) {
         }
         break;
     case 19:
-        func_80022A50(speaker);
+        Anim_Tick(speaker);
         speaker->xRef->h.i++;
         if (--obj->unk8 <= 0) {
             func_8011703C(speaker, 0, 0);
-            D_8009BCA0.unk6 = 1;
+            g_GameState.unk6 = 1;
             func_8001E220(0x9D, 0, 0);
             obj->unk8 = 200;
             obj->substate2++;
@@ -625,7 +625,7 @@ void func_8011943C(Obj *obj) {
         }
         break;
     case 21:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (speaker->parent->state == 2) {
             speaker->parent->state = 3;
             func_8011703C(speaker, 0, 0);
@@ -662,10 +662,10 @@ void func_8011943C(Obj *obj) {
         break;
     case 23:
         actor->xRef->h.i--;
-        func_80022A50(actor);
+        Anim_Tick(actor);
         if (--obj->unk8 <= 0) {
             if (!D_8009C41A) {
-                func_80029788(14, 1, 1);
+                Inventory_Add(14, 1, 1);
             }
             actor->state = 3;
             obj->unk8 = 60;
@@ -691,7 +691,7 @@ void func_8011943C(Obj *obj) {
     case 99:
         D_8009BCAA = 0;
         D_8009BCA7 = 0;
-        D_8009BCA0.unk6 = 0;
+        g_GameState.unk6 = 0;
         D_800A544A = 0;
         {
             /* Read the saved layer before clearing the scratchpad flag. */
@@ -711,10 +711,10 @@ void func_8011943C(Obj *obj) {
 /* Sequence four messages, two actor jumps and the player's exit movement. */
 void func_8011B0D0(Obj *obj) {
     SPos pos;
-    Obj *speaker = D_8009E640[0];
-    Obj *actor = D_8009E640[1];
-    Obj *first = D_8009E640[20];
-    Obj *second = D_8009E640[21];
+    Obj *speaker = g_ScriptObjSlots[0];
+    Obj *actor = g_ScriptObjSlots[1];
+    Obj *first = g_ScriptObjSlots[20];
+    Obj *second = g_ScriptObjSlots[21];
 
     switch (obj->substate2) {
     case 0:
@@ -738,7 +738,7 @@ void func_8011B0D0(Obj *obj) {
         obj->substate2++;
         break;
     case 2:
-        func_80022A50(speaker);
+        Anim_Tick(speaker);
         if (speaker->parent->state == 2) {
             speaker->parent->state = 3;
             func_8011703C(speaker, 1, 0);
@@ -750,7 +750,7 @@ void func_8011B0D0(Obj *obj) {
         if (--obj->unk8 <= 0) {
             actor->dirFlags = 1;
             actor->xRef->h.i = D_800A53D8[1];
-            actor->y.h.i = D_800A5398.y.h.i;
+            actor->y.h.i = g_Player.y.h.i;
             actor->velX2 = (40 - actor->xRef->h.i) * 4;
             actor->velY2 = (-70 - actor->y.h.i) * 4;
             actor->velY = -512;
@@ -798,7 +798,7 @@ void func_8011B0D0(Obj *obj) {
         }
         break;
     case 7:
-        func_80022A50(speaker);
+        Anim_Tick(speaker);
         if (speaker->parent->state == 2) {
             speaker->parent->state = 3;
             pos = *(SPos *)&speaker->x;
@@ -808,7 +808,7 @@ void func_8011B0D0(Obj *obj) {
         }
         break;
     case 8:
-        func_80022A50(speaker);
+        Anim_Tick(speaker);
         if (speaker->parent->state == 2) {
             speaker->parent->state = 3;
             pos = *(SPos *)&speaker->x;
@@ -818,7 +818,7 @@ void func_8011B0D0(Obj *obj) {
         }
         break;
     case 9:
-        func_80022A50(speaker);
+        Anim_Tick(speaker);
         if (speaker->parent->state == 2) {
             speaker->parent->state = 3;
             func_80115C78(first, 1, 0);
@@ -828,10 +828,10 @@ void func_8011B0D0(Obj *obj) {
         break;
     case 11:
         if (--obj->unk8 <= 0) {
-            D_800A5398.state = 5;
+            g_Player.state = 5;
             D_800A539D = 100;
             D_800A539E = 0;
-            func_800EDDDC(&D_800A5398, 1, 0);
+            func_800EDDDC(&g_Player, 1, 0);
             obj->unk8 = D_800A53D8[1] - 160;
             obj->substate2 = 20;
         }
@@ -839,7 +839,7 @@ void func_8011B0D0(Obj *obj) {
     case 20:
         D_800A53D8[1]--;
         if (--obj->unk8 <= 0) {
-            func_800EDDDC(&D_800A5398, 43, 0);
+            func_800EDDDC(&g_Player, 43, 0);
             D_1F8001C6 = 0;
             obj->unk8 = 80;
             obj->substate2++;
@@ -874,7 +874,7 @@ void func_8011B0D0(Obj *obj) {
     case 99:
         D_8009BCAA = 0;
         D_8009BCA7 = 0;
-        D_8009BCA0.unk6 = 0;
+        g_GameState.unk6 = 0;
         D_800A544A = 0;
         {
             /* Read the saved layer before clearing the scratchpad flag. */
@@ -952,7 +952,7 @@ void func_8011B950(Obj *obj) {
         obj->state = 3;
         break;
     case 3:
-        func_8001891C((s32 *)obj);
+        ObjPool10_Free((s32 *)obj);
         break;
     }
 }

@@ -15,28 +15,28 @@ void func_801163DC(Obj *obj) {
     case 0:
 #ifdef VERSION_JP
         D_8009BCA8 = 0;
-        if ((u32)((u16)D_800A53AA - 64) < 32 &&
-            !D_800A53DC[1] && (D_1F8001FC & D_1F8003C8)) {
+        if ((u32)((u16)g_PlayerX - 64) < 32 &&
+            !D_800A53DC[1] && (sp_PadPressed & D_1F8003C8)) {
             u8 facing;
             D_8009BCAA = 1;
             D_8009C618 = 2;
 #else
         mode = &D_8009C618;
-        if (*mode != 3 && (u32)((u16)D_800A53AA - 64) < 32 &&
-            !D_800A53DC[1] && (D_1F8001FC & D_1F8003C4)) {
+        if (*mode != 3 && (u32)((u16)g_PlayerX - 64) < 32 &&
+            !D_800A53DC[1] && (sp_PadPressed & D_1F8003C4)) {
             u8 facing;
             D_8009BCAA = 1;
             *mode = 0;
 #endif
-            D_800A5398.state = 5;
-            D_800A5398.substate = 0;
-            D_800A5398.substate2 = 0;
+            g_Player.state = 5;
+            g_Player.substate = 0;
+            g_Player.substate2 = 0;
             facing = obj->onFlaggedCell;
             *(s16 *)obj->padBC = obj->dirFlags;
             obj->dirFlags = facing & 1;
             pos = *(SPos *)&obj->x;
             obj->anim = D_80118F0C[obj->subtype].anims[1];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
             obj->parent = func_800307AC(2, 6, &pos);
             obj->substate2++;
         }
@@ -46,9 +46,9 @@ void func_801163DC(Obj *obj) {
             obj->parent->state = 3;
             D_1F8001C6 = 0;
             D_8009BCAA = 0;
-            D_800A5398.unkB2 = 0;
+            g_Player.unkB2 = 0;
             obj->dirFlags = 1;
-            child = (Obj *)func_80018504();
+            child = (Obj *)Actor_AllocType5();
             if (child) {
                 child->active = 2;
                 child->type = 15;
@@ -58,7 +58,7 @@ void func_801163DC(Obj *obj) {
                 child->dirFlags = 0;
             }
             obj->anim = D_80118F0C[obj->subtype].anims[0];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
             obj->substate2 = 2;
         }
         break;
@@ -67,7 +67,7 @@ void func_801163DC(Obj *obj) {
             pos = *(SPos *)&obj->x;
 #ifndef VERSION_JP
             obj->anim = D_80118F0C[obj->subtype].anims[2];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
 #endif
             obj->parent = func_800307AC(2, 7, &pos);
             obj->substate2++;
@@ -116,7 +116,7 @@ void func_801163DC(Obj *obj) {
             obj->parent->state = 3;
 #ifndef VERSION_JP
             obj->anim = D_80118F0C[obj->subtype].anims[0];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
 #endif
             obj->substate2++;
         }
@@ -125,14 +125,14 @@ void func_801163DC(Obj *obj) {
         {
             s16 facing;
             D_8009BCAA = 0;
-            D_800A5398.unkB2 = 0;
+            g_Player.unkB2 = 0;
             /* Keep the facing load and store on opposite sides of the scratchpad clear. */
             facing = *(volatile s16 *)obj->padBC;
             D_1F8001C6 = 0;
             *(volatile s16 *)&obj->dirFlags = facing;
-            D_800A5398.state = 1;
-            D_800A5398.substate = 0;
-            D_800A5398.substate2 = 0;
+            g_Player.state = 1;
+            g_Player.substate = 0;
+            g_Player.substate2 = 0;
             obj->onFlaggedCell = 0;
             obj->substate = 0;
             obj->substate2 = 0;
@@ -158,8 +158,8 @@ void func_801168B0(Obj *obj) {
             }
             *event = 0;
         }
-        if ((u32)((u16)D_800A53AA - 64) < 32 &&
-            !D_800A53DC[1] && (D_1F8001FC & D_1F8003C8)) {
+        if ((u32)((u16)g_PlayerX - 64) < 32 &&
+            !D_800A53DC[1] && (sp_PadPressed & D_1F8003C8)) {
             pos = *(SPos *)&obj->x;
             D_8009BCAA = 1;
             D_8009C618 = 2;
@@ -173,20 +173,20 @@ void func_801168B0(Obj *obj) {
             break;
         }
         mode = &D_8009C618;
-        if (*mode != 3 && (u32)((u16)D_800A53AA - 64) < 32 &&
-            !D_800A53DC[1] && (D_1F8001FC & D_1F8003C4)) {
+        if (*mode != 3 && (u32)((u16)g_PlayerX - 64) < 32 &&
+            !D_800A53DC[1] && (sp_PadPressed & D_1F8003C4)) {
             pos = *(SPos *)&obj->x;
             D_8009BCAA = 1;
             *mode = 0;
 #endif
-            D_800A5398.state = 5;
-            D_800A5398.substate = 0;
-            D_800A5398.substate2 = 0;
+            g_Player.state = 5;
+            g_Player.substate = 0;
+            g_Player.substate2 = 0;
             *(s16 *)obj->padBC = obj->dirFlags;
             obj->dirFlags = obj->onFlaggedCell & 1;
 #ifndef VERSION_JP
             obj->anim = D_80118F0C[obj->subtype].anims[2];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
 #endif
             obj->parent = func_800307AC(2, 10, &pos);
             obj->substate2++;
@@ -197,7 +197,7 @@ void func_801168B0(Obj *obj) {
             obj->parent->state = 3;
 #ifndef VERSION_JP
             obj->anim = D_80118F0C[obj->subtype].anims[0];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
 #endif
             obj->substate2++;
         }
@@ -206,14 +206,14 @@ void func_801168B0(Obj *obj) {
         {
             s16 facing;
             D_8009BCAA = 0;
-            D_800A5398.unkB2 = 0;
+            g_Player.unkB2 = 0;
             /* Keep the facing load and store on opposite sides of the scratchpad clear. */
             facing = *(volatile s16 *)obj->padBC;
             D_1F8001C6 = 0;
             *(volatile s16 *)&obj->dirFlags = facing;
-            D_800A5398.state = 1;
-            D_800A5398.substate = 0;
-            D_800A5398.substate2 = 0;
+            g_Player.state = 1;
+            g_Player.substate = 0;
+            g_Player.substate2 = 0;
             obj->onFlaggedCell = 0;
             obj->substate = 0;
             obj->substate2 = 0;
@@ -232,14 +232,14 @@ void func_80116B2C(Obj *obj) {
         pos = *(SPos *)&obj->x;
         D_8009BCAA = 1;
         D_8009C618 = 2;
-        D_800A5398.state = 5;
-        D_800A5398.substate = 0;
-        D_800A5398.substate2 = 0;
+        g_Player.state = 5;
+        g_Player.substate = 0;
+        g_Player.substate2 = 0;
         *(s16 *)obj->padBC = obj->dirFlags;
         obj->dirFlags = obj->onFlaggedCell & 1;
 #ifndef VERSION_JP
         obj->anim = D_80118F0C[obj->subtype].anims[2];
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
 #endif
         obj->parent = func_800307AC(3, 7, &pos);
         obj->substate2++;
@@ -255,7 +255,7 @@ void func_80116B2C(Obj *obj) {
     case 2:
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            func_80029788(51, 1, 1);
+            Inventory_Add(51, 1, 1);
             func_8001E31C(104, 0);
             obj->timer = 360;
             obj->substate2++;
@@ -273,8 +273,8 @@ void func_80116B2C(Obj *obj) {
             obj->parent->state = 3;
             D_1F8001C6 = 0;
             D_8009BCAA = 0;
-            D_800A5398.unkB2 = 0;
-            child = (Obj *)func_80018504();
+            g_Player.unkB2 = 0;
+            child = (Obj *)Actor_AllocType5();
             if (child) {
                 child->active = 2;
                 child->type = 15;
@@ -284,7 +284,7 @@ void func_80116B2C(Obj *obj) {
                 child->dirFlags = 0;
             }
             obj->anim = D_80118F0C[obj->subtype].anims[1];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
             obj->substate2++;
         }
         break;
@@ -297,7 +297,7 @@ void func_80116B2C(Obj *obj) {
             obj->timer = 60;
             *event = 4;
             obj->anim = D_80118F0C[obj->subtype].anims[0];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
             obj->substate2++;
         }
         break;
@@ -309,11 +309,11 @@ void func_80116B2C(Obj *obj) {
         }
         break;
     case 7:
-        D_800A5398.unkB2 = 0;
+        g_Player.unkB2 = 0;
         obj->dirFlags = *(s16 *)obj->padBC;
-        D_800A5398.state = 1;
-        D_800A5398.substate = 0;
-        D_800A5398.substate2 = 0;
+        g_Player.state = 1;
+        g_Player.substate = 0;
+        g_Player.substate2 = 0;
         obj->onFlaggedCell = 0;
         obj->state = 2;
         break;
@@ -328,7 +328,7 @@ void func_80116B2C(Obj *obj) {
         if (--obj->timer == -1) {
             obj->dirFlags = 1;
             obj->anim = D_80118F0C[obj->subtype].anims[0];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
             obj->timer = 32;
             obj->velY = -640;
             obj->velY2 = 32;
@@ -355,11 +355,11 @@ void func_80116B2C(Obj *obj) {
         }
         break;
     case 9:
-        D_800A5398.unkB2 = 0;
+        g_Player.unkB2 = 0;
         obj->dirFlags = *(s16 *)obj->padBC;
-        D_800A5398.state = 1;
-        D_800A5398.substate = 0;
-        D_800A5398.substate2 = 0;
+        g_Player.state = 1;
+        g_Player.substate = 0;
+        g_Player.substate2 = 0;
         obj->onFlaggedCell = 0;
         obj->state = 2;
         break;
@@ -378,14 +378,14 @@ void func_80116F84(Obj *obj) {
             pos = *(SPos *)&obj->x;
             D_8009BCAA = 1;
             D_8009C618 = 2;
-            D_800A5398.state = 5;
-            D_800A5398.substate = 0;
-            D_800A5398.substate2 = 0;
+            g_Player.state = 5;
+            g_Player.substate = 0;
+            g_Player.substate2 = 0;
             *(s16 *)obj->padBC = obj->dirFlags;
             obj->dirFlags = obj->onFlaggedCell & 1;
 #ifndef VERSION_JP
             obj->anim = D_80118F0C[obj->subtype].anims[2];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
 #endif
             obj->parent = func_800307AC(2, 0, &pos);
             obj->substate2++;
@@ -427,7 +427,7 @@ void func_80116F84(Obj *obj) {
             obj->parent->state = 3;
 #ifndef VERSION_JP
             obj->anim = D_80118F0C[obj->subtype].anims[0];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
 #endif
             obj->substate2++;
         }
@@ -436,14 +436,14 @@ void func_80116F84(Obj *obj) {
         {
             s16 facing;
             D_8009BCAA = 0;
-            D_800A5398.unkB2 = 0;
+            g_Player.unkB2 = 0;
             /* Keep the facing load and store on opposite sides of the scratchpad clear. */
             facing = *(volatile s16 *)obj->padBC;
             D_1F8001C6 = 0;
             *(volatile s16 *)&obj->dirFlags = facing;
-            D_800A5398.state = 1;
-            D_800A5398.substate = 0;
-            D_800A5398.substate2 = 0;
+            g_Player.state = 1;
+            g_Player.substate = 0;
+            g_Player.substate2 = 0;
             obj->onFlaggedCell = 0;
             obj->substate = 0;
             obj->substate2 = 0;
@@ -463,14 +463,14 @@ void func_801171EC(Obj *obj) {
             pos = *(SPos *)&obj->x;
             D_8009BCAA = 1;
             D_8009C618 = 2;
-            D_800A5398.state = 5;
-            D_800A5398.substate = 0;
-            D_800A5398.substate2 = 0;
+            g_Player.state = 5;
+            g_Player.substate = 0;
+            g_Player.substate2 = 0;
             *(s16 *)obj->padBC = obj->dirFlags;
             obj->dirFlags = obj->onFlaggedCell & 1;
 #ifndef VERSION_JP
             obj->anim = D_80118F0C[obj->subtype].anims[2];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
 #endif
             obj->parent = func_800307AC(2, 1, &pos);
             obj->substate2++;
@@ -493,7 +493,7 @@ void func_801171EC(Obj *obj) {
             obj->parent->state = 3;
 #ifndef VERSION_JP
             obj->anim = D_80118F0C[obj->subtype].anims[0];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
 #endif
             obj->substate2++;
         }
@@ -502,14 +502,14 @@ void func_801171EC(Obj *obj) {
         {
             s16 facing;
             D_8009BCAA = 0;
-            D_800A5398.unkB2 = 0;
+            g_Player.unkB2 = 0;
             /* Keep the facing load and store on opposite sides of the scratchpad clear. */
             facing = *(volatile s16 *)obj->padBC;
             D_1F8001C6 = 0;
             *(volatile s16 *)&obj->dirFlags = facing;
-            D_800A5398.state = 1;
-            D_800A5398.substate = 0;
-            D_800A5398.substate2 = 0;
+            g_Player.state = 1;
+            g_Player.substate = 0;
+            g_Player.substate2 = 0;
             obj->onFlaggedCell = 0;
             obj->substate = 0;
             obj->substate2 = 0;
@@ -528,9 +528,9 @@ void func_8011740C(Obj *obj) {
         if (obj->onFlaggedCell) {
             D_8009BCAA = 1;
             D_8009C618 = 2;
-            D_800A5398.state = 5;
-            D_800A5398.substate = 0;
-            D_800A5398.substate2 = 0;
+            g_Player.state = 5;
+            g_Player.substate = 0;
+            g_Player.substate2 = 0;
             {
                 u8 facing = obj->onFlaggedCell;
                 *(s16 *)obj->padBC = obj->dirFlags;
@@ -539,7 +539,7 @@ void func_8011740C(Obj *obj) {
             pos = *(SPos *)&obj->x;
 #ifndef VERSION_JP
             obj->anim = D_80118F0C[obj->subtype].anims[2];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
 #endif
             obj->parent = func_800307AC(2, 12, &pos);
             obj->substate2++;
@@ -550,7 +550,7 @@ void func_8011740C(Obj *obj) {
             obj->parent->state = 3;
 #ifndef VERSION_JP
             obj->anim = D_80118F0C[obj->subtype].anims[0];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
 #endif
             obj->substate2++;
         }
@@ -559,14 +559,14 @@ void func_8011740C(Obj *obj) {
         {
             s16 facing;
             D_8009BCAA = 0;
-            D_800A5398.unkB2 = 0;
+            g_Player.unkB2 = 0;
             /* Keep the facing load and store on opposite sides of the scratchpad clear. */
             facing = *(volatile s16 *)obj->padBC;
             D_1F8001C6 = 0;
             *(volatile s16 *)&obj->dirFlags = facing;
-            D_800A5398.state = 1;
-            D_800A5398.substate = 0;
-            D_800A5398.substate2 = 0;
+            g_Player.state = 1;
+            g_Player.substate = 0;
+            g_Player.substate2 = 0;
             obj->onFlaggedCell = 0;
             obj->substate = 0;
             obj->substate2 = 0;
@@ -585,9 +585,9 @@ void func_801175F4(Obj *obj) {
         if (obj->onFlaggedCell) {
             D_8009BCAA = 1;
             D_8009C618 = 2;
-            D_800A5398.state = 5;
-            D_800A5398.substate = 0;
-            D_800A5398.substate2 = 0;
+            g_Player.state = 5;
+            g_Player.substate = 0;
+            g_Player.substate2 = 0;
             {
                 u8 facing = obj->onFlaggedCell;
                 *(s16 *)obj->padBC = obj->dirFlags;
@@ -596,7 +596,7 @@ void func_801175F4(Obj *obj) {
             pos = *(SPos *)&obj->x;
 #ifndef VERSION_JP
             obj->anim = D_80118F0C[obj->subtype].anims[2];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
 #endif
             obj->parent = func_800307AC(2, 13, &pos);
             obj->substate2++;
@@ -630,7 +630,7 @@ void func_801175F4(Obj *obj) {
             obj->parent->state = 3;
 #ifndef VERSION_JP
             obj->anim = D_80118F0C[obj->subtype].anims[0];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
 #endif
             obj->substate2++;
         }
@@ -639,14 +639,14 @@ void func_801175F4(Obj *obj) {
         {
             s16 facing;
             D_8009BCAA = 0;
-            D_800A5398.unkB2 = 0;
+            g_Player.unkB2 = 0;
             /* Keep the facing load and store on opposite sides of the scratchpad clear. */
             facing = *(volatile s16 *)obj->padBC;
             D_1F8001C6 = 0;
             *(volatile s16 *)&obj->dirFlags = facing;
-            D_800A5398.state = 1;
-            D_800A5398.substate = 0;
-            D_800A5398.substate2 = 0;
+            g_Player.state = 1;
+            g_Player.substate = 0;
+            g_Player.substate2 = 0;
             obj->onFlaggedCell = 0;
             obj->substate = 0;
             obj->substate2 = 0;
@@ -669,9 +669,9 @@ void func_801178B8(Obj *obj) {
         if (obj->onFlaggedCell) {
             D_8009BCAA = 1;
             D_8009C618 = 2;
-            D_800A5398.state = 5;
-            D_800A5398.substate = 0;
-            D_800A5398.substate2 = 0;
+            g_Player.state = 5;
+            g_Player.substate = 0;
+            g_Player.substate2 = 0;
             {
                 u8 facing = obj->onFlaggedCell;
                 *(s16 *)obj->padBC = obj->dirFlags;
@@ -680,7 +680,7 @@ void func_801178B8(Obj *obj) {
             pos = *(SPos *)&obj->x;
 #ifndef VERSION_JP
             obj->anim = D_80118F0C[obj->subtype].anims[2];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
 #endif
             obj->parent = func_800307AC(2, 15, &pos);
             obj->substate2++;
@@ -691,7 +691,7 @@ void func_801178B8(Obj *obj) {
             obj->parent->state = 3;
 #ifndef VERSION_JP
             obj->anim = D_80118F0C[obj->subtype].anims[0];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
 #endif
             obj->substate2++;
         }
@@ -700,14 +700,14 @@ void func_801178B8(Obj *obj) {
         {
             s16 facing;
             D_8009BCAA = 0;
-            D_800A5398.unkB2 = 0;
+            g_Player.unkB2 = 0;
             /* Keep the facing load and store on opposite sides of the scratchpad clear. */
             facing = *(volatile s16 *)obj->padBC;
             D_1F8001C6 = 0;
             *(volatile s16 *)&obj->dirFlags = facing;
-            D_800A5398.state = 1;
-            D_800A5398.substate = 0;
-            D_800A5398.substate2 = 0;
+            g_Player.state = 1;
+            g_Player.substate = 0;
+            g_Player.substate2 = 0;
             obj->onFlaggedCell = 0;
             obj->substate = 0;
             obj->substate2 = 0;
@@ -745,9 +745,9 @@ void func_80117AA0(Obj *obj) {
 #endif
             D_8009BCAA = 1;
             D_8009C618 = 2;
-            D_800A5398.state = 5;
-            D_800A5398.substate = 0;
-            D_800A5398.substate2 = 0;
+            g_Player.state = 5;
+            g_Player.substate = 0;
+            g_Player.substate2 = 0;
             {
                 u8 facing = obj->onFlaggedCell;
                 *(s16 *)obj->padBC = obj->dirFlags;
@@ -756,7 +756,7 @@ void func_80117AA0(Obj *obj) {
             pos = *(SPos *)&obj->x;
 #ifndef VERSION_JP
             obj->anim = D_80118F0C[obj->subtype].anims[2];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
 #endif
             obj->parent = func_800307AC(2, 16, &pos);
             obj->substate2++;
@@ -768,7 +768,7 @@ void func_80117AA0(Obj *obj) {
             obj->parent->state = 3;
 #ifndef VERSION_JP
             obj->anim = D_80118F0C[obj->subtype].anims[0];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
 #endif
             obj->substate2++;
         }
@@ -777,14 +777,14 @@ void func_80117AA0(Obj *obj) {
         {
             s16 facing;
             D_8009BCAA = 0;
-            D_800A5398.unkB2 = 0;
+            g_Player.unkB2 = 0;
             /* Keep the facing load and store on opposite sides of the scratchpad clear. */
             facing = *(volatile s16 *)obj->padBC;
             D_1F8001C6 = 0;
             *(volatile s16 *)&obj->dirFlags = facing;
-            D_800A5398.state = 1;
-            D_800A5398.substate = 0;
-            D_800A5398.substate2 = 0;
+            g_Player.state = 1;
+            g_Player.substate = 0;
+            g_Player.substate2 = 0;
             obj->onFlaggedCell = 0;
             obj->substate = 0;
             obj->substate2 = 0;
@@ -803,9 +803,9 @@ void func_80117CC4(Obj *obj) {
         if (obj->onFlaggedCell) {
             D_8009BCAA = 1;
             D_8009C618 = 2;
-            D_800A5398.state = 5;
-            D_800A5398.substate = 0;
-            D_800A5398.substate2 = 0;
+            g_Player.state = 5;
+            g_Player.substate = 0;
+            g_Player.substate2 = 0;
             {
                 u8 facing = obj->onFlaggedCell;
                 *(s16 *)obj->padBC = obj->dirFlags;
@@ -814,7 +814,7 @@ void func_80117CC4(Obj *obj) {
             pos = *(SPos *)&obj->x;
 #ifndef VERSION_JP
             obj->anim = D_80118F0C[obj->subtype].anims[2];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
 #endif
             obj->parent = func_800307AC(2, 17, &pos);
             obj->substate2++;
@@ -825,7 +825,7 @@ void func_80117CC4(Obj *obj) {
             obj->parent->state = 3;
 #ifndef VERSION_JP
             obj->anim = D_80118F0C[obj->subtype].anims[0];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
 #endif
             obj->substate2++;
         }
@@ -834,14 +834,14 @@ void func_80117CC4(Obj *obj) {
         {
             s16 facing;
             D_8009BCAA = 0;
-            D_800A5398.unkB2 = 0;
+            g_Player.unkB2 = 0;
             /* Keep the facing load and store on opposite sides of the scratchpad clear. */
             facing = *(volatile s16 *)obj->padBC;
             D_1F8001C6 = 0;
             *(volatile s16 *)&obj->dirFlags = facing;
-            D_800A5398.state = 1;
-            D_800A5398.substate = 0;
-            D_800A5398.substate2 = 0;
+            g_Player.state = 1;
+            g_Player.substate = 0;
+            g_Player.substate2 = 0;
             obj->onFlaggedCell = 0;
             obj->substate = 0;
             obj->substate2 = 0;
@@ -860,9 +860,9 @@ void func_80117EAC(Obj *obj) {
         if (obj->onFlaggedCell) {
             D_8009BCAA = 1;
             D_8009C618 = 2;
-            D_800A5398.state = 5;
-            D_800A5398.substate = 0;
-            D_800A5398.substate2 = 0;
+            g_Player.state = 5;
+            g_Player.substate = 0;
+            g_Player.substate2 = 0;
             {
                 u8 facing = obj->onFlaggedCell;
                 *(s16 *)obj->padBC = obj->dirFlags;
@@ -871,7 +871,7 @@ void func_80117EAC(Obj *obj) {
             pos = *(SPos *)&obj->x;
 #ifndef VERSION_JP
             obj->anim = D_80118F0C[obj->subtype].anims[2];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
 #endif
             obj->parent = func_800307AC(2, 18, &pos);
             obj->substate2++;
@@ -882,7 +882,7 @@ void func_80117EAC(Obj *obj) {
             obj->parent->state = 3;
 #ifndef VERSION_JP
             obj->anim = D_80118F0C[obj->subtype].anims[0];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
 #endif
             obj->substate2++;
         }
@@ -891,14 +891,14 @@ void func_80117EAC(Obj *obj) {
         {
             s16 facing;
             D_8009BCAA = 0;
-            D_800A5398.unkB2 = 0;
+            g_Player.unkB2 = 0;
             /* Keep the facing load and store on opposite sides of the scratchpad clear. */
             facing = *(volatile s16 *)obj->padBC;
             D_1F8001C6 = 0;
             *(volatile s16 *)&obj->dirFlags = facing;
-            D_800A5398.state = 1;
-            D_800A5398.substate = 0;
-            D_800A5398.substate2 = 0;
+            g_Player.state = 1;
+            g_Player.substate = 0;
+            g_Player.substate2 = 0;
             obj->onFlaggedCell = 0;
             obj->substate = 0;
             obj->substate2 = 0;
@@ -916,9 +916,9 @@ void func_80118094(Obj *obj) {
         if (obj->onFlaggedCell) {
             D_8009BCAA = 1;
             D_8009C618 = 2;
-            D_800A5398.state = 5;
-            D_800A5398.substate = 0;
-            D_800A5398.substate2 = 0;
+            g_Player.state = 5;
+            g_Player.substate = 0;
+            g_Player.substate2 = 0;
             {
                 u8 facing = obj->onFlaggedCell;
                 *(s16 *)obj->padBC = obj->dirFlags;
@@ -927,7 +927,7 @@ void func_80118094(Obj *obj) {
             pos = *(SPos *)&obj->x;
 #ifndef VERSION_JP
             obj->anim = D_80118F0C[obj->subtype].anims[2];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
 #endif
             obj->parent = func_800307AC(2, 4, &pos);
             obj->substate2++;
@@ -946,7 +946,7 @@ void func_80118094(Obj *obj) {
             obj->parent->state = 3;
 #ifndef VERSION_JP
             obj->anim = D_80118F0C[obj->subtype].anims[0];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
 #endif
             func_8001E220(0x4F, 0, 0);
             obj->timer = 360;
@@ -962,14 +962,14 @@ void func_80118094(Obj *obj) {
         {
             s16 facing;
             D_8009BCAA = 0;
-            D_800A5398.unkB2 = 0;
+            g_Player.unkB2 = 0;
             /* Keep the facing load and store on opposite sides of the scratchpad clear. */
             facing = *(volatile s16 *)obj->padBC;
             D_1F8001C6 = 0;
             *(volatile s16 *)&obj->dirFlags = facing;
-            D_800A5398.state = 1;
-            D_800A5398.substate = 0;
-            D_800A5398.substate2 = 0;
+            g_Player.state = 1;
+            g_Player.substate = 0;
+            g_Player.substate2 = 0;
             obj->onFlaggedCell = 0;
             obj->substate = 0;
             obj->substate2 = 0;
@@ -988,9 +988,9 @@ void func_80118300(Obj *obj) {
         if (obj->onFlaggedCell) {
             D_8009BCAA = 1;
             D_8009C618 = 2;
-            D_800A5398.state = 5;
-            D_800A5398.substate = 0;
-            D_800A5398.substate2 = 0;
+            g_Player.state = 5;
+            g_Player.substate = 0;
+            g_Player.substate2 = 0;
             {
                 u8 facing = obj->onFlaggedCell;
                 *(s16 *)obj->padBC = obj->dirFlags;
@@ -999,7 +999,7 @@ void func_80118300(Obj *obj) {
             pos = *(SPos *)&obj->x;
 #ifndef VERSION_JP
             obj->anim = D_80118F0C[obj->subtype].anims[2];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
 #endif
             obj->parent = func_800307AC(2, 5, &pos);
             obj->substate2++;
@@ -1010,7 +1010,7 @@ void func_80118300(Obj *obj) {
             obj->parent->state = 3;
 #ifndef VERSION_JP
             obj->anim = D_80118F0C[obj->subtype].anims[0];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
 #endif
             obj->substate2++;
         }
@@ -1019,14 +1019,14 @@ void func_80118300(Obj *obj) {
         {
             s16 facing;
             D_8009BCAA = 0;
-            D_800A5398.unkB2 = 0;
+            g_Player.unkB2 = 0;
             /* Keep the facing load and store on opposite sides of the scratchpad clear. */
             facing = *(volatile s16 *)obj->padBC;
             D_1F8001C6 = 0;
             *(volatile s16 *)&obj->dirFlags = facing;
-            D_800A5398.state = 1;
-            D_800A5398.substate = 0;
-            D_800A5398.substate2 = 0;
+            g_Player.state = 1;
+            g_Player.substate = 0;
+            g_Player.substate2 = 0;
             obj->onFlaggedCell = 0;
             obj->substate = 0;
             obj->substate2 = 0;
@@ -1046,12 +1046,12 @@ void func_801184E8(Obj *obj) {
         if (obj->onFlaggedCell) {
             pos = *(SPos *)&obj->x;
             D_8009C618 = 2;
-            D_8009BCA0.eventLock = 1;
-            D_800A5398.state = 5;
-            D_800A5398.substate = 0;
-            D_800A5398.substate2 = 0;
+            g_GameState.eventLock = 1;
+            g_Player.state = 5;
+            g_Player.substate = 0;
+            g_Player.substate2 = 0;
             obj->anim = D_80118F0C[obj->subtype].anims[0];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
             *(u16 *)obj->padBC = obj->dirFlags;
             obj->dirFlags = obj->onFlaggedCell & 1;
             /* Keep the pointer store before the flag check. */
@@ -1060,35 +1060,35 @@ void func_801184E8(Obj *obj) {
                 D_8009C347 = 1;
                 D_8009C35F++;
             }
-            func_80031124(D_8009C35F + 0x32, 2);
+            Text_AllocObject(D_8009C35F + 0x32, 2);
             obj->substate2++;
         }
         break;
     case 1:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             obj->anim = D_80118F0C[obj->subtype].anims[0];
-            func_800229FC(obj);
-            D_800A5398.unkB2 = 0;
+            Anim_ReloadCountdown(obj);
+            g_Player.unkB2 = 0;
             obj->timer = 4;
             obj->substate2 = 2;
         }
         break;
     case 2:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (--obj->timer != 0) {
             obj->substate2 = 9;
         }
         break;
     case 9:
-        D_8009BCA0.eventLock = 0;
-        D_800A5398.unkB2 = 0;
+        g_GameState.eventLock = 0;
+        g_Player.unkB2 = 0;
         obj->dirFlags = *(u16 *)obj->padBC;
         D_1F8001C6 = 0;
-        D_800A5398.state = 1;
-        D_800A5398.substate = 0;
-        D_800A5398.substate2 = 0;
+        g_Player.state = 1;
+        g_Player.substate = 0;
+        g_Player.substate2 = 0;
         obj->onFlaggedCell = 0;
         obj->substate = 0;
         obj->substate2 = 0;
@@ -1212,7 +1212,7 @@ void func_80118764(Obj *obj) {
         func_801184E8(obj);
         break;
     }
-    func_80022A50(obj);
+    Anim_Tick(obj);
 }
 
 /* Initialize bounds, animation and subtype-specific palette, then advance the state. */
@@ -1226,7 +1226,7 @@ void func_80118A48(Obj *obj) {
     obj->unk1E = D_80118F0C[obj->subtype].unk1E;
     obj->model = D_1F8002C8[D_80118F0C[obj->subtype].idx];
     obj->anim = D_80118F0C[obj->subtype].anims[obj->animSelect];
-    func_800229FC(obj);
+    Anim_ReloadCountdown(obj);
     obj->unkD = 1;
     obj->rot = 0;
     subtype = obj->subtype;
@@ -1256,14 +1256,14 @@ void func_80118C0C(Obj *obj) {
         func_80118A48(obj);
         break;
     case 1:
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         func_80118764(obj);
         break;
     case 2:
         obj->state++;
         break;
     case 3:
-        func_8001872C(obj);
+        Actor_FreeType2(obj);
         break;
     }
 }
@@ -1290,7 +1290,7 @@ void func_80118CBC(Obj *parent) {
     type = 3;
     flags = &D_8009C1A9;
     for (; entry->flags != 0xFF; entry = &list[++i]) {
-        obj = func_80018354();
+        obj = Actor_AllocType2();
         if (obj) {
             obj->active = type;
             obj->type = 0x32;
@@ -1343,7 +1343,7 @@ void func_80118E74(Obj *obj) {
         obj->state = 3;
         break;
     case 3:
-        func_8001891C((s32 *)obj);
+        ObjPool10_Free((s32 *)obj);
         break;
     }
 }

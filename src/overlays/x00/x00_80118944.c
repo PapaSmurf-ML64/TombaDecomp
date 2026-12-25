@@ -41,13 +41,13 @@ void func_80118944(Obj *obj) {
         switch (obj->subtype) {
         case 0:
 #ifdef VERSION_JP
-            D_800A5398.active = 4;
+            g_Player.active = 4;
             D_800A539C = 5;
             D_800A539D = 0;
             D_800A539E = 0;
             D_8009BCA7 = 1;
             D_8009BC98[0] = 1;
-            MOTION(obj)->sound = func_8001FFE8(0x36);
+            MOTION(obj)->sound = Sound_PlayGetChannel(0x36);
         case 1:
             obj->unkD = 128;
             obj->substate = 0;
@@ -86,30 +86,30 @@ void func_80118944(Obj *obj) {
             obj->substate = 5;
             break;
         }
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         break;
     case 1:
         if (obj->subtype != 4) {
             func_80118CD8(obj);
-            if (obj->subtype == 1) obj->depth = D_800A5398.depth + 10;
-            else obj->depth = D_800A5398.depth - 2;
+            if (obj->subtype == 1) obj->depth = g_Player.depth + 10;
+            else obj->depth = g_Player.depth - 2;
         } else {
             func_80118BB4(obj);
-            obj->depth = D_800A5398.depth;
+            obj->depth = g_Player.depth;
         }
-        func_80022A50(obj);
-        if (obj->parent->substate != 5) func_80022E44(obj);
+        Anim_Tick(obj);
+        if (obj->parent->substate != 5) Obj_DispatchIfVisible(obj);
         if (!D_8009BC98[0]) obj->state++;
         break;
     case 2:
         if (obj->subtype == 0 || obj->subtype == 6) {
-            func_80029944(4, 1);
+            Inventory_Remove(4, 1);
             func_8002059C(MOTION(obj)->sound);
         }
         obj->state++;
         break;
     case 3:
-        func_80018780(obj);
+        Actor_FreeType3(obj);
         break;
     }
 }
@@ -164,7 +164,7 @@ void func_80118CD8(Obj *obj) {
             if (MOTION(obj)->radius[2]) MOTION(obj)->radius[2] -= 2;
             if (--MOTION(obj)->timer == 0) obj->substate++;
 #ifndef VERSION_JP
-            if (!(D_1F8001F8 & 7)) func_80028A74(0, 0, 224, 4);
+            if (!(D_1F8001F8 & 7)) Pad_StartVibration(0, 0, 224, 4);
 #endif
             break;
         case 2:
@@ -179,9 +179,9 @@ void func_80118CD8(Obj *obj) {
                 *(u16 *)((u8 *)obj + 0xCC) = 140;
                 obj->substate++;
             }
-            *(X00Position *)&D_800A5398.x = *(X00Position *)&obj->x;
+            *(X00Position *)&g_Player.x = *(X00Position *)&obj->x;
 #ifndef VERSION_JP
-            if (!(D_1F8001F8 & 7)) func_80028A74(0, 0, 208, 4);
+            if (!(D_1F8001F8 & 7)) Pad_StartVibration(0, 0, 208, 4);
 #endif
             break;
         case 3:
@@ -192,7 +192,7 @@ void func_80118CD8(Obj *obj) {
             if (MOTION(obj)->radius[2] < MOTION(obj)->initial[2]) MOTION(obj)->radius[2] += 4;
             if (--MOTION(obj)->timer == 0) {
 #ifndef VERSION_JP
-                func_80028A74(0, 1, 255, 20);
+                Pad_StartVibration(0, 1, 255, 20);
 #endif
                 *(u16 *)((u8 *)obj + 0xC0) = 0;
                 *(u16 *)((u8 *)obj + 0xC2) = 0;
@@ -201,22 +201,22 @@ void func_80118CD8(Obj *obj) {
                 D_8009BCA1 = 0;
                 obj->substate++;
             }
-            *(X00Position *)&D_800A5398.x = *(X00Position *)&obj->x;
+            *(X00Position *)&g_Player.x = *(X00Position *)&obj->x;
 #ifndef VERSION_JP
-            if (!(D_1F8001F8 & 7)) func_80028A74(0, 0, 208, 4);
+            if (!(D_1F8001F8 & 7)) Pad_StartVibration(0, 0, 208, 4);
 #endif
             break;
         case 4:
             if (D_800A53DC[1] > 0) {
 #ifndef VERSION_JP
-                func_80028A74(0, 1, 255, 20);
+                Pad_StartVibration(0, 1, 255, 20);
 #endif
                 D_800A53DC[1] -= 4;
             } else {
-                if (!obj->subtype) func_80029788(4, 1, 1);
+                if (!obj->subtype) Inventory_Add(4, 1, 1);
                 D_1F8001C6 = 0;
                 *(s32 *)D_800A53DC = 0;
-                D_800A5398.active = 1;
+                g_Player.active = 1;
                 D_800A539C = 1;
                 D_8009BC98[0] = 2;
                 D_800A539D = 0;
@@ -232,7 +232,7 @@ void func_80118CD8(Obj *obj) {
         case 5:
             *(X00Position *)&obj->unk30 = *(X00Position *)&D_1F800168;
             if (D_8009BC98[0] == 4) {
-                MOTION(obj)->sound = func_8001FFE8(0x36);
+                MOTION(obj)->sound = Sound_PlayGetChannel(0x36);
                 obj->substate++;
             }
             break;
@@ -245,7 +245,7 @@ void func_80118CD8(Obj *obj) {
             func_80119498(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 2);
             func_80119498(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 2);
             func_80119498(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 2);
-            MOTION(obj)->sound = func_8001FFE8(0x36);
+            MOTION(obj)->sound = Sound_PlayGetChannel(0x36);
             obj->substate++;
             break;
         case 7:
@@ -253,13 +253,13 @@ void func_80118CD8(Obj *obj) {
             obj->substate++;
             /* fall through */
         case 8:
-            delta = (func_80022570() & 3) - 1;
+            delta = (Rand() & 3) - 1;
             MOTION(obj)->radius[0] += delta;
-            delta = (func_80022570() & 7) - 1;
+            delta = (Rand() & 7) - 1;
             MOTION(obj)->radius[1] += delta;
-            MOTION(obj)->radius[2] += func_80022570() & 7;
-            obj->unk30 += (func_80022570() & 3) << 16;
-            obj->unk34 -= ((func_80022570() & 15) - 8) << 14;
+            MOTION(obj)->radius[2] += Rand() & 7;
+            obj->unk30 += (Rand() & 3) << 16;
+            obj->unk34 -= ((Rand() & 15) - 8) << 14;
             obj->scale = (MOTION(obj)->radius[2] << 6) + 4096;
             break;
         case 9:
@@ -277,13 +277,13 @@ void func_80118CD8(Obj *obj) {
                 MOTION(obj)->step[1] = 2;
                 MOTION(obj)->step[2] = 6;
                 MOTION(obj)->timer = 128;
-                D_800A5398.active = 4;
+                g_Player.active = 4;
                 D_800A539C = 5;
                 D_800A539D = 0;
                 D_800A539E = 0;
                 D_8009BCA7 = 1;
                 D_8009BC98[0] = 1;
-                MOTION(obj)->sound = func_8001FFE8(0x36);
+                MOTION(obj)->sound = Sound_PlayGetChannel(0x36);
                 obj->substate = 0;
             }
             break;
@@ -319,7 +319,7 @@ void func_80119498(s16 x, s16 y, s16 z, u8 subtype) {
     if (!(D_8009BCEC & 1)) return;
 #endif
     if (D_8009BCCE >= 3) return;
-    parent = func_800183E4();
+    parent = Actor_AllocType3();
     if (!parent) return;
     parent->active = 1;
     parent->type = 9;
@@ -363,7 +363,7 @@ void func_80119498(s16 x, s16 y, s16 z, u8 subtype) {
     motion->initial[2] = motion->radius[2];
     motion->timer = 128;
 
-    child = func_800183E4();
+    child = Actor_AllocType3();
     if (child) {
         child->active = 1;
         child->type = 9;
@@ -385,7 +385,7 @@ void func_80119648(Obj *parent, s32 subtype) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
-        Obj *child = func_800183E4();
+        Obj *child = Actor_AllocType3();
 
         if (child) {
             X00Motion *motion = MOTION(child);
@@ -426,7 +426,7 @@ void func_80119768(Obj *obj) {
             if ((u16)(obj->xRef2->h.i - D_1F800172 + 45) > 90) {
                 inRange = 0;
             } else {
-                inRange = (u16)(obj->xRef->h.i - D_1F80016A + 96) <= 192;
+                inRange = (u16)(obj->xRef->h.i - sp_CameraX + 96) <= 192;
             }
             if (inRange) {
                 obj->timer = 41;
@@ -435,9 +435,9 @@ void func_80119768(Obj *obj) {
         }
         break;
     case 1:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (--obj->timer == -1) {
-            child = func_80018354();
+            child = Actor_AllocType2();
             if (child) {
                 child->active = 2;
                 child->type = 2;
@@ -464,7 +464,7 @@ void func_80119768(Obj *obj) {
                 obj->substate = 0;
             }
             obj->anim = D_8013A55C[obj->subtype];
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
         }
         break;
     }
@@ -484,17 +484,17 @@ void func_8011998C(Obj *obj) {
         obj->state++;
         obj->anim = D_8013A55C[obj->subtype];
         obj->model = D_1F8002D4[0];
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         break;
     case 1:
-        if (func_80022E44(obj) && obj->subtype == 0) {
+        if (Obj_DispatchIfVisible(obj) && obj->subtype == 0) {
             func_80119768(obj);
         }
         break;
     case 2:
         break;
     case 3:
-        func_80018780(obj);
+        Actor_FreeType3(obj);
         break;
     }
 }
@@ -516,7 +516,7 @@ void func_80119A94(Obj *obj) {
             obj->depth = -10;
             obj->anim = D_8013A58C[obj->variant];
             obj->model = D_1F8002D4[0];
-            obj->dirFlags = func_80022570() & 1;
+            obj->dirFlags = Rand() & 1;
             switch (obj->subtype) {
             case 0:
                 obj->rot = 64;
@@ -547,13 +547,13 @@ void func_80119A94(Obj *obj) {
                 obj->velY = 128;
                 break;
             }
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
         } else {
             obj->timer--;
         }
         break;
     case 1:
-        if (func_80022E44(obj)) {
+        if (Obj_DispatchIfVisible(obj)) {
             obj->y.w += obj->velY << 8;
             obj->xRef->w += obj->velX << 8;
             obj->velX += obj->velX2;
@@ -582,7 +582,7 @@ void func_80119A94(Obj *obj) {
     case 2:
         break;
     case 3:
-        func_80018780(obj);
+        Actor_FreeType3(obj);
         break;
     }
 }
@@ -592,7 +592,7 @@ void func_80119D80(s16 x, s16 y, s16 z) {
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        Obj *obj = func_800183E4();
+        Obj *obj = Actor_AllocType3();
 
         if (obj != NULL) {
             obj->active = 1;
@@ -600,9 +600,9 @@ void func_80119D80(s16 x, s16 y, s16 z) {
             obj->xRef->w = (x + i * 24 - 24) << 16;
             obj->y.w = (y + (i - 1) * 16) << 16;
             obj->xRef2->w = z << 16;
-            obj->subtype = func_80022570() & 3;
-            obj->variant = func_80022570() & 1;
-            obj->timer = func_80022570() & 31;
+            obj->subtype = Rand() & 3;
+            obj->variant = Rand() & 1;
+            obj->timer = Rand() & 31;
         }
     }
 }
@@ -628,13 +628,13 @@ void func_80119E60(Obj *obj) {
         animation = D_8013A460;
         obj->model = model;
         obj->anim = animation;
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         break;
     }
     case 1: {
         u8 substate;
 
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         substate = obj->substate;
         if (substate == 0) {
             goto restart;
@@ -646,12 +646,12 @@ void func_80119E60(Obj *obj) {
     restart:
         if (D_8009B698[0xA] == obj->variant) {
             obj->anim = D_8013A460;
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
             obj->substate++;
         }
         break;
     animate:
-        if (func_80022A50(obj) != 0) {
+        if (Anim_Tick(obj) != 0) {
             obj->substate = 0;
         }
         break;
@@ -659,7 +659,7 @@ void func_80119E60(Obj *obj) {
     case 2:
         break;
     case 3:
-        func_80018780(obj);
+        Actor_FreeType3(obj);
         break;
     }
 }

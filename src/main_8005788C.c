@@ -27,10 +27,10 @@ void func_80116444(Obj *);
 void func_8011967C(Obj *);
 
 /* Dispatch the object by stage, area and subtype. */
-void func_8005788C(Obj *obj) {
-    switch (D_8009BCC8) {
+void Obj_DispatchOverlay(Obj *obj) {
+    switch (g_Stage) {
     case 2:
-        switch (D_8009BCCA) {
+        switch (g_Area) {
         case 2:
         case 3:
             break;
@@ -40,7 +40,7 @@ void func_8005788C(Obj *obj) {
         }
         break;
     case 3:
-        switch (D_8009BCCA) {
+        switch (g_Area) {
         case 0:
         case 4:
             if (obj->variant == 40) {
@@ -76,7 +76,7 @@ void func_8005788C(Obj *obj) {
         break;
     case 4:
     case 12:
-        switch (D_8009BCCA) {
+        switch (g_Area) {
         case 7:
             func_80128D4C(obj);
             break;
@@ -104,7 +104,7 @@ void func_8005788C(Obj *obj) {
         func_801287FC(obj);
         break;
     case 10:
-        switch (D_8009BCCA) {
+        switch (g_Area) {
         case 0:
         case 4:
             switch (obj->variant) {
@@ -129,7 +129,7 @@ void func_8005788C(Obj *obj) {
         }
         break;
     case 11:
-        switch (D_8009BCCA) {
+        switch (g_Area) {
         case 0:
         case 2:
         case 4:
@@ -141,7 +141,7 @@ void func_8005788C(Obj *obj) {
         }
         break;
     case 16:
-        switch (D_8009BCCA) {
+        switch (g_Area) {
         case 5:
             func_801172B0(obj);
             break;
@@ -151,7 +151,7 @@ void func_8005788C(Obj *obj) {
         }
         break;
     case 17:
-        switch (D_8009BCCA) {
+        switch (g_Area) {
         case 0:
         case 1:
         case 3:
@@ -167,7 +167,7 @@ void func_8005788C(Obj *obj) {
         }
         break;
     case 18:
-        switch (D_8009BCCA) {
+        switch (g_Area) {
         case 0:
             break;
         case 1:
@@ -181,9 +181,9 @@ void func_8005788C(Obj *obj) {
     }
 }
 
-/* Set animation index a1 (+0xAC), fetch frame pointer from table at +0xA8 into +0x24, then refresh via func_800229FC. */
+/* Set animation index a1 (+0xAC), fetch frame pointer from table at +0xA8 into +0x24, then refresh via Anim_ReloadCountdown. */
 void func_80057C3C(u8 *p, s16 a1) {
     *(s16 *)(p + 0xAC) = a1;
     *(s32 *)(p + 0x24) = (*(s32 **)(p + 0xA8))[a1];
-    func_800229FC((Obj *)p);
+    Anim_ReloadCountdown((Obj *)p);
 }

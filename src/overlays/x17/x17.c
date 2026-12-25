@@ -4,7 +4,7 @@ extern u8 D_8009C369;
 
 /* Check area exits and scroll the camera through the scripted transition. */
 void func_8011546C(Obj *obj) {
-    Obj *player = &D_800A5398;
+    Obj *player = &g_Player;
     s16 *y;
 
     switch (obj->substate) {
@@ -17,7 +17,7 @@ void func_8011546C(Obj *obj) {
         break;
     case 1:
         D_8007C5D4[obj->subtype](obj);
-        switch (D_8009BCCA) {
+        switch (g_Area) {
         case 1:
 #ifdef VERSION_JP
             if (D_1F800172 > 400) {
@@ -26,7 +26,7 @@ void func_8011546C(Obj *obj) {
 #endif
                 u8 *seen = &D_8009C369;
                 if (*seen) {
-                    func_80029BD8((u8 *)obj, 1, 1);
+                    Event_TryStart((u8 *)obj, 1, 1);
                 } else {
                     *seen = 1;
                     player->state = 5;
@@ -40,7 +40,7 @@ void func_8011546C(Obj *obj) {
 #else
             } else if (D_1F800172 < -89) {
 #endif
-                func_80029BD8((u8 *)obj, 1, 0);
+                Event_TryStart((u8 *)obj, 1, 0);
             }
             break;
         case 2:
@@ -50,7 +50,7 @@ void func_8011546C(Obj *obj) {
                 if (player->z.h.i > 0) {
                     func_80029C80(86);
                     if (player->z.h.i > 90) {
-                        func_80029BD8((u8 *)obj, 1, 1);
+                        Event_TryStart((u8 *)obj, 1, 1);
                         break;
                     }
                 }
@@ -61,7 +61,7 @@ void func_8011546C(Obj *obj) {
                 if (player->z.h.i > 0) {
                     func_80029C80(560);
                     if (player->z.h.i > 90) {
-                        func_80029BD8((u8 *)obj, 1, 3);
+                        Event_TryStart((u8 *)obj, 1, 3);
                         break;
                     }
                 }
@@ -70,29 +70,29 @@ void func_8011546C(Obj *obj) {
                 if (player->z.h.i > 0) {
                     func_80029C80(320);
                     if (player->z.h.i > 90) {
-                        func_80029BD8((u8 *)obj, 1, 2);
+                        Event_TryStart((u8 *)obj, 1, 2);
                     }
                 } else if (player->z.h.i < 0) {
                     func_80029C80(320);
                     if (player->z.h.i < -90) {
-                        func_80029BD8((u8 *)obj, 1, 0);
+                        Event_TryStart((u8 *)obj, 1, 0);
                     }
                 }
             }
             break;
         case 3:
-            if (D_1F80016A < 20 && D_1F80016E >= -59) {
-                func_80029BD8((u8 *)obj, 1, 0);
+            if (sp_CameraX < 20 && D_1F80016E >= -59) {
+                Event_TryStart((u8 *)obj, 1, 0);
             }
             break;
         case 4:
-            if (D_1F80016A > 300 && D_1F80016E >= -59) {
-                func_80029BD8((u8 *)obj, 1, 0);
+            if (sp_CameraX > 300 && D_1F80016E >= -59) {
+                Event_TryStart((u8 *)obj, 1, 0);
             }
             break;
         case 5:
-            if (D_1F80016A > 300 && D_1F80016E >= -64) {
-                func_80029BD8((u8 *)obj, 1, 0);
+            if (sp_CameraX > 300 && D_1F80016E >= -64) {
+                Event_TryStart((u8 *)obj, 1, 0);
             }
             break;
         }
@@ -119,15 +119,15 @@ void func_8011546C(Obj *obj) {
             D_8009C0FC = 17;
             D_8009C0FE = 2;
             D_8009C108 = 0;
-            D_8009BCA0.unk4 = 0;
-            D_8009BCA0.unk3D = 3;
+            g_GameState.unk4 = 0;
+            g_GameState.unk3D = 3;
             obj->substate++;
         }
         /* fall through */
     case 6:
-        if (D_8009BCA0.unk3D == 1) {
-            D_1F8001D4->exitRequest = 7;
-            D_1F8001D4->step = 0;
+        if (g_GameState.unk3D == 1) {
+            sp_CurThread->exitRequest = 7;
+            sp_CurThread->step = 0;
         }
         y = &D_1F8000F2;
         if (++*y > ((s16 *)&obj->unk30)[1]) {

@@ -16,7 +16,7 @@ void func_801158DC(ScoreDisplay *o) {
         }
         break;
     case 1:
-        if (!func_80022E44(o)) {
+        if (!Obj_DispatchIfVisible(o)) {
             o->obj.state++;
         }
         for (i = 0; i < 6; i++) {
@@ -90,7 +90,7 @@ void func_801158DC(ScoreDisplay *o) {
         o->obj.state++;
         break;
     case 3:
-        func_80018780(o);
+        Actor_FreeType3(o);
         break;
     }
 }
@@ -102,7 +102,7 @@ void func_80115C70(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     s32 i, count;
     s16 pos, top;
 
-    func_80029548(value);
+    Score_Update(value);
     for (i = 7; i >= 0; i--) {
         if (D_800A3348[i].unk0 == -1) {
             break;
@@ -111,7 +111,7 @@ void func_80115C70(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     if (i < 0) {
         return;
     }
-    o = func_800183E4();
+    o = Actor_AllocType3();
     if (!o) {
         return;
     }

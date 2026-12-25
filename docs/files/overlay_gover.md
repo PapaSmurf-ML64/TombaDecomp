@@ -1,7 +1,7 @@
 # Overlay `gover` (game over screen)
 
 Loads at 0x800E7388. Draws the game-over scene: 8 letter actors (from the
-main actor pool D_800A5970, 0xD4 bytes each) hop into place under their own
+main actor pool g_ActorPool, 0xD4 bytes each) hop into place under their own
 camera (scratch 0x1F8000C0) and GTE light setup (scratch 0x1F800118).
 
 ## Header
@@ -17,7 +17,7 @@ func_800E7CDC (mode 0) and func_800E7E68 (mode 1).
 - `Obj` (actor pool entry): idx 0x02, state/step/sub bytes 0x04-0x06,
   16.16 x/y at 0x10/0x14, z 0x1A, timer 0x20, velocity 0x30/0x34, gravity
   0x7E/0x82, rotation 0x84-0x8C, model pointer 0xA0.
-- `D_1F8001D4->state` (u16 at +0x4E): current task step.
+- `sp_CurThread->state` (u16 at +0x4E): current task step.
 
 ## Functions
 | func | status | notes |
@@ -68,7 +68,7 @@ idle.
 combines each letter's rotation with the scene camera and adds the
 camera translation to the rotated position. Each model goes through
 four primitive passes using the same ordering-table address at
-`D_1F8001E0 + 0x10`. The first three passes return the pointer
+`sp_CurFrameBuffer + 0x10`. The first three passes return the pointer
 used by the next one.
 
 ## Letter state dispatch
@@ -94,7 +94,7 @@ the timer at `0x20` to 24 and stores the letter index modulo
 ## Entry routines
 
 Both entries use the task step at offset `0x4E` of the task
-pointed to by `D_1F8001D4`.
+pointed to by `sp_CurThread`.
 
 - Step 0 initializes the camera and lighting, assigns indices 0–7
   to the first eight actors, and clears the word at actor offset

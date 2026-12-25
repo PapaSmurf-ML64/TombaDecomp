@@ -19,7 +19,7 @@ void func_80116800(X01PartList *list, X01PartFile *file) {
     s32 count = file->count;
     s32 *offsets = file->ofs;
 
-    switch (D_8009BCCA) {
+    switch (g_Area) {
     case 0:
         if (D_8009C10A) {
             start = (D_1F800176 + 80) / 80;
@@ -70,7 +70,7 @@ void func_80116800(X01PartList *list, X01PartFile *file) {
         break;
     case 4:
         if (D_8009C10A) {
-            if (D_1F80016A >= 3901) {
+            if (sp_CameraX >= 3901) {
                 start = (D_1F800176 - 1500) / 80;
                 end = start + 8;
             } else {
@@ -102,7 +102,7 @@ void func_80116800(X01PartList *list, X01PartFile *file) {
     s32 *offsets = file->ofs;
 
     /* The original only sets start and end for area IDs 0 through 4. */
-    switch (D_8009BCCA) {
+    switch (g_Area) {
     case 0:
         if (D_8009C10A) {
             start = (D_1F800176 + 80) / 80;
@@ -205,7 +205,7 @@ void func_80116800(X01PartList *list, X01PartFile *file) {
         break;
     case 4:
         if (D_8009C10A) {
-            if (D_1F80016A >= 3901) {
+            if (sp_CameraX >= 3901) {
                 start = (D_1F800176 - 1500) / 80;
                 end = start + 8;
             } else {
@@ -249,7 +249,7 @@ void func_80116F24(Obj *obj) {
         obj->unk72 = 0;
         break;
     case 1:
-        if (func_80022D3C(obj, 0x50)) {
+        if (Obj_DispatchIfVisibleX(obj, 0x50)) {
             angle = (s16)func_8011C5B4(obj->subtype);
             if (angle < 0x800) {
                 obj->rot = angle * 3 / 4;
@@ -261,7 +261,7 @@ void func_80116F24(Obj *obj) {
     case 2:
         break;
     case 3:
-        func_80018828((PoolObj *)obj);
+        PoolD4b_Free((PoolObj *)obj);
         break;
     }
 }
@@ -314,9 +314,9 @@ void func_80117130(Obj *obj) {
         break;
     case 1:
 #ifdef VERSION_JP
-        func_80022C08(obj, 0x28);
+        Obj_DispatchIfVisibleMargin(obj, 0x28);
 #else
-        func_80022C08(obj, 0x60);
+        Obj_DispatchIfVisibleMargin(obj, 0x60);
 #endif
         switch (obj->subtype) {
         case 0:
@@ -351,7 +351,7 @@ void func_80117130(Obj *obj) {
         obj->state++;
         break;
     case 3:
-        func_80018828((PoolObj *)obj);
+        PoolD4b_Free((PoolObj *)obj);
         break;
     }
 }

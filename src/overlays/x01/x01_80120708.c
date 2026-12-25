@@ -15,8 +15,8 @@ void func_80120708(Obj *obj) {
     switch (obj->unk7) {
     case 0:
         D_8009C650->unk84 = obj->unk88 - 192;
-        obj->xRef->w += D_8009BCA0.windX << 8;
-        obj->y.w += D_8009BCA0.windY << 8;
+        obj->xRef->w += g_GameState.windX << 8;
+        obj->y.w += g_GameState.windY << 8;
         func_8010DE48(obj);
         obj->xRef->w += obj->velX2 << 8;
         func_80104118(obj);
@@ -28,16 +28,16 @@ void func_80120708(Obj *obj) {
         linked->xRef->h.i = obj->xRef->h.i;
         linked->y.h.i = obj->y.h.i + linked->unk70;
         linked->unk84 = obj->unk88 - 192;
-        obj->xRef->w += D_8009BCA0.windX << 8;
-        obj->y.w += D_8009BCA0.windY << 8;
+        obj->xRef->w += g_GameState.windX << 8;
+        obj->y.w += g_GameState.windY << 8;
         func_800ED9E0(obj);
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (obj->unk69 || func_80045310(obj, obj->xRef->h.i, (s16)(obj->y.h.i + 48)) ||
-            (D_1F8001FC & D_1F8003C8) || (D_1F8001FC & D_1F8003C6) || func_800431CC(obj, 4, 0)) {
+            (sp_PadPressed & D_1F8003C8) || (sp_PadPressed & D_1F8003C6) || func_800431CC(obj, 4, 0)) {
 #ifdef VERSION_JP
-            if (D_8009C9D8[0] & 0x4000) {
+            if (g_PadHeld[0] & 0x4000) {
 #else
-            if (D_8009C9D8[0] & 0x40) {
+            if (g_PadHeld[0] & 0x40) {
 #endif
                 ((Obj *)D_8009B698)->unk2C = 15;
             } else {
@@ -51,12 +51,12 @@ void func_80120708(Obj *obj) {
     case 2:
         if (((Obj *)D_8009B698)->dirFlags != ((Obj *)D_8009B698)->unk2C) {
             func_800EEF64(obj);
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
             ((Obj *)D_8009B698)->dirFlags = ((Obj *)D_8009B698)->unk2C;
         }
-        if (func_80022A50(obj)) {
-            func_80020058(34, 35);
-            child = func_80018248();
+        if (Anim_Tick(obj)) {
+            Sound_Play(34, 35);
+            child = PoolEC_Alloc();
             if (child != NULL) {
                 Fix32 *position;
                 s32 x, dest;
@@ -66,9 +66,9 @@ void func_80120708(Obj *obj) {
                 child->subtype = 5;
                 child->dirFlags = obj->dirFlags & 1;
 #ifdef VERSION_JP
-                if (D_8009C9D8[0] & 0x4000) {
+                if (g_PadHeld[0] & 0x4000) {
 #else
-                if (D_8009C9D8[0] & 0x40) {
+                if (g_PadHeld[0] & 0x40) {
 #endif
                     child->dirFlags |= 2;
                 }
@@ -138,7 +138,7 @@ void func_80120AC8(Obj *obj) {
         /* fall through */
     case 1:
         obj->brightness = obj->brightness < 255 ? obj->brightness + 1 : obj->brightness;
-        func_80022A50(obj);
+        Anim_Tick(obj);
         func_800EDD9C(obj);
         obj->y.w += obj->velY2 << 8;
         obj->velY2 += 8;
@@ -209,18 +209,18 @@ void func_80120D48(Obj *obj) {
             obj->substate2 = 0;
         }
     }
-    if (D_1F8001FC & D_1F8003C6) {
+    if (sp_PadPressed & D_1F8003C6) {
 #ifndef VERSION_JP
         D_8009C618 = 0;
 #endif
-        func_8001FFE8(62);
+        Sound_PlayGetChannel(62);
         func_800EA16C(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 0);
         func_800EA16C(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 0);
         obj->unk9C = 1;
         obj->state = 1;
         /* Keep the position store before the held-button test. */
         *(volatile s16 *)&obj->y.h.i = obj->y.h.i - 8;
-        if ((D_8009BCEC & 0x40) && (D_8009C9D8[0] & D_1F8003C4)) {
+        if ((D_8009BCEC & 0x40) && (g_PadHeld[0] & D_1F8003C4)) {
             obj->unkA7 = 1;
         }
         obj->substate = 2;
@@ -235,9 +235,9 @@ void func_80120E90(Obj *obj) {
     obj->unkAC = 0;
     switch (obj->substate2) {
     case 0:
-        func_8001FFE8(62);
+        Sound_PlayGetChannel(62);
 #ifndef VERSION_JP
-        func_80028A74(0, 0, 255, 20);
+        Pad_StartVibration(0, 0, 255, 20);
 #endif
         func_800EA16C(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 0);
         obj->substate2++;
@@ -263,7 +263,7 @@ void func_80120E90(Obj *obj) {
         linked->dirFlags = 0xFFFF;
         linked->unk2C = 0;
         obj->anim = D_800108A8;
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         obj->unkB2 = 0;
         obj->unkA4 = 0;
         obj->unk9E = 0;
@@ -276,23 +276,23 @@ void func_80120E90(Obj *obj) {
     case 4:
         func_800EE844(obj);
 #ifdef VERSION_JP
-        if (D_1F8001FC & 0xA000) {
+        if (sp_PadPressed & 0xA000) {
 #else
-        if (D_1F8001FC & 0xA0) {
+        if (sp_PadPressed & 0xA0) {
 #endif
-            func_8001FFE8(62);
+            Sound_PlayGetChannel(62);
         }
-        if (D_1F8001FC & D_1F8003C6) {
+        if (sp_PadPressed & D_1F8003C6) {
 #ifndef VERSION_JP
             D_8009C618 = 0;
 #endif
-            func_8001FFE8(62);
+            Sound_PlayGetChannel(62);
             func_800EA16C(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 0);
             obj->unk9C = 1;
             obj->state = 1;
             /* Keep the position store before the held-button test. */
             *(volatile s16 *)&obj->y.h.i = obj->y.h.i - 8;
-            if ((D_8009BCEC & 0x40) && (D_8009C9D8[0] & D_1F8003C4)) {
+            if ((D_8009BCEC & 0x40) && (g_PadHeld[0] & D_1F8003C4)) {
                 obj->unkA7 = 1;
             }
             obj->substate = 2;
@@ -322,12 +322,12 @@ void func_801210A4(Obj *obj) {
         obj->rot = 0;
         obj->unkAA = 1;
         obj->timer = 15;
-        D_8009BCA0.eventLock = 1;
-        D_8009BCA0.unk7 = 1;
+        g_GameState.eventLock = 1;
+        g_GameState.unk7 = 1;
         obj->substate2++;
         /* fall through */
     case 1:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (--obj->timer == 0) {
             obj->timer = 8;
             func_800EDEBC(obj, 23);
@@ -338,9 +338,9 @@ void func_801210A4(Obj *obj) {
         if (!func_80042F20(obj)) {
             obj->y.h.i--;
         }
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (!(D_1F8001F8 & 15)) {
-            func_80020058(29, 0);
+            Sound_Play(29, 0);
         }
         left = obj->xRef->h.i - 8;
         right = obj->xRef->h.i + 8;
@@ -353,7 +353,7 @@ void func_801210A4(Obj *obj) {
         }
         break;
     case 3:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         obj->y.w += obj->velY2 << 8;
         obj->velY2 += 16;
         left = obj->xRef->h.i - 8;
@@ -389,27 +389,27 @@ void func_8012137C(Obj *obj) {
         obj->unkAA = 1;
         obj->timer = 32;
         obj->y.h.i += 8;
-        D_8009BCA0.eventLock = 1;
-        D_8009BCA0.unk7 = 1;
+        g_GameState.eventLock = 1;
+        g_GameState.unk7 = 1;
         obj->substate2++;
         /* fall through */
     case 1:
         obj->y.h.i++;
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (--obj->timer <= 0) {
             obj->substate2++;
         }
         break;
     case 2:
         obj->y.h.i++;
-        func_80022A50(obj);
+        Anim_Tick(obj);
         x = obj->xRef->h.i;
         if (func_800436CC((u8 *)obj, x + ((obj->dirFlags & 1) ? 9 : -9), obj->y.h.i + 16)) {
 #ifndef VERSION_JP
             func_80042FE4(obj);
 #endif
-            D_8009BCA0.eventLock = 0;
-            D_8009BCA0.unk7 = 0;
+            g_GameState.eventLock = 0;
+            g_GameState.unk7 = 0;
             obj->unkAA = 0;
             obj->unk69 = 0;
             obj->unk9E = 0;
@@ -418,7 +418,7 @@ void func_8012137C(Obj *obj) {
             obj->substate2 = 0;
         }
         if (!(D_1F8001F8 & 15)) {
-            func_80020058(29, 0);
+            Sound_Play(29, 0);
         }
         break;
     }
@@ -440,7 +440,7 @@ void func_8012154C(Obj *obj) {
 void func_801215FC(Obj *obj) {
     Obj *child, *first;
 
-    if (D_1F8001FC & D_1F8003C6) {
+    if (sp_PadPressed & D_1F8003C6) {
 #ifndef VERSION_JP
         D_8009C618 = 0;
 #endif
@@ -478,7 +478,7 @@ void func_801215FC(Obj *obj) {
             /* Store the offset before testing held input. */
             *(volatile s16 *)&position->h.i = dest;
         }
-        if ((D_8009BCEC & 0x40) && (D_8009C9D8[0] & D_1F8003C4)) {
+        if ((D_8009BCEC & 0x40) && (g_PadHeld[0] & D_1F8003C4)) {
             obj->unkA7 = 1;
         }
         obj->substate = 2;

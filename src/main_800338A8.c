@@ -2,7 +2,7 @@
 
 /* Dispatch the object to the handler in the current stage overlay. */
 void func_800338A8(Obj *obj) {
-    switch (D_8009BCC8) {
+    switch (g_Stage) {
     case 0:
         func_8011D65C(obj);
         break;

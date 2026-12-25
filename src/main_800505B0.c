@@ -48,7 +48,7 @@ void func_800E9484(void *);
 void func_800EAA5C(void *);
 void func_800EA094(void *);
 extern s16 D_800B0778;
-void func_8004E468(u8 *);
+void Hud_Draw(u8 *);
 extern s16 D_1F800256, D_1F800248;
 extern void **D_1F800228, **D_1F80026C, **D_1F800224, **D_1F800230, **D_1F800274;
 extern s16 D_1F80024C, D_1F800258, D_1F800242;
@@ -326,14 +326,14 @@ s32 func_800508E4(u8 *a, u8 *b) {
     if (result < 0) {
         result = 0;
     } else {
-        func_800224FC(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
-        func_8001FFE8((b[0x1C] & 0x7F) == 4 ? 6 : 7);
+        Effect_Spawn(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        Sound_PlayGetChannel((b[0x1C] & 0x7F) == 4 ? 6 : 7);
     }
     return result;
 }
 
 /* Map each of the fourteen contact kinds to a reaction code. */
-s32 func_800509F4(u8 *a, u8 *b) {
+s32 Contact_MapReaction(u8 *a, u8 *b) {
     s32 result;
 
     b[0x68] = 1;
@@ -371,8 +371,8 @@ s32 func_800509F4(u8 *a, u8 *b) {
         b[0x68] = 0;
         b[0x9E] = 1;
         b[0x9F] = 0;
-        func_800224FC(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
-        func_8001FFE8(6);
+        Effect_Spawn(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        Sound_PlayGetChannel(6);
         break;
     }
     return result;
@@ -414,8 +414,8 @@ s32 func_80050AD0(u8 *a, u8 *b) {
         b[0x9F] = 0;
         break;
     }
-    func_800224FC(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
-    func_8001FFE8((b[0x1C] & 0x7F) == 4 ? 6 : 7);
+    Effect_Spawn(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+    Sound_PlayGetChannel((b[0x1C] & 0x7F) == 4 ? 6 : 7);
     return result;
 }
 
@@ -428,7 +428,7 @@ s32 func_80050BBC(u8 *a, u8 *b) {
     switch (func_800505E8(a, b)) {
     case 0:
         result = 2;
-        func_800224FC(0, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        Effect_Spawn(0, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
         break;
     case 3:
     case 6:
@@ -443,8 +443,8 @@ s32 func_80050BBC(u8 *a, u8 *b) {
     case 5:
     case 7:
     case 10:
-        func_8001FFE8(7);
-        func_800224FC(0, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        Sound_PlayGetChannel(7);
+        Effect_Spawn(0, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
         break;
     case 2:
     case 8:
@@ -452,8 +452,8 @@ s32 func_80050BBC(u8 *a, u8 *b) {
         b[0x68] = 0;
         b[0x9E] = 1;
         b[0x9F] = 0;
-        func_800224FC(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
-        func_8001FFE8(6);
+        Effect_Spawn(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        Sound_PlayGetChannel(6);
         break;
     }
     return result;
@@ -469,15 +469,15 @@ s32 func_80050C94(u8 *a, u8 *b) {
     case 0:
         result = 2;
         S16(b, 0x98) = 0;
-        func_800224FC(0, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        Effect_Spawn(0, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
         break;
     case 1:
     case 4:
     case 5:
     case 7:
     case 10:
-        func_8001FFE8(7);
-        func_800224FC(0, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        Sound_PlayGetChannel(7);
+        Effect_Spawn(0, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
         break;
     case 3:
     case 6:
@@ -486,9 +486,9 @@ s32 func_80050C94(u8 *a, u8 *b) {
     case 12:
     case 13:
         result = 2;
-        func_8001FFE8(7);
+        Sound_PlayGetChannel(7);
         S16(b, 0x98) = 0;
-        func_800224FC(0, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        Effect_Spawn(0, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
         break;
     case 2:
     case 8:
@@ -496,8 +496,8 @@ s32 func_80050C94(u8 *a, u8 *b) {
         b[0x68] = 0;
         b[0x9E] = 1;
         b[0x9F] = 0;
-        func_800224FC(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
-        func_8001FFE8(6);
+        Effect_Spawn(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        Sound_PlayGetChannel(6);
         break;
     }
     return result;
@@ -512,11 +512,11 @@ s32 func_80050D80(u8 *a, u8 *b) {
     switch (func_800505E8(a, b)) {
     case 1:
     case 4:
-        func_8001FFE8(7);
+        Sound_PlayGetChannel(7);
         if (S16(b, 0x98)) {
             S16(b, 0x98)--;
         }
-        func_800224FC(0, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        Effect_Spawn(0, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
         break;
     case 2:
     case 8:
@@ -524,8 +524,8 @@ s32 func_80050D80(u8 *a, u8 *b) {
         b[0x9E] = 1;
         b[0x9F] = 0;
         b[0x68] = 0;
-        func_800224FC(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
-        func_8001FFE8(6);
+        Effect_Spawn(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        Sound_PlayGetChannel(6);
         break;
     case 3:
     case 6:
@@ -535,21 +535,21 @@ s32 func_80050D80(u8 *a, u8 *b) {
     case 11:
     case 12:
     case 13:
-        func_8001FFE8(7);
+        Sound_PlayGetChannel(7);
         S16(b, 0x98) = 0;
-        func_800224FC(0, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        Effect_Spawn(0, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
         break;
     case 5:
-        func_8001FFE8(7);
+        Sound_PlayGetChannel(7);
         S16(b, 0x98) -= 2;
         if (S16(b, 0x98) < 0) {
             S16(b, 0x98) = 0;
         }
-        func_800224FC(0, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        Effect_Spawn(0, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
         break;
     case 0:
         S16(b, 0x98) = 0;
-        func_800224FC(0, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        Effect_Spawn(0, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
         break;
     }
     return result;
@@ -564,18 +564,18 @@ s32 func_80050EA0(u8 *a, u8 *b) {
     switch (func_800505E8(a, b)) {
     case 9:
     case 12:
-        func_8001FFE8(7);
+        Sound_PlayGetChannel(7);
         /* fall through */
     case 0:
         result = 2;
         S16(b, 0x98) = 0;
-        func_800224FC(0, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        Effect_Spawn(0, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
         break;
     case 1:
     case 4:
     case 5:
-        func_8001FFE8(6);
-        func_800224FC(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        Sound_PlayGetChannel(6);
+        Effect_Spawn(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
         break;
     case 2:
     case 8:
@@ -583,27 +583,27 @@ s32 func_80050EA0(u8 *a, u8 *b) {
         b[0x9E] = 1;
         b[0x9F] = 0;
         b[0x68] = 0;
-        func_800224FC(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
-        func_8001FFE8(6);
+        Effect_Spawn(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        Sound_PlayGetChannel(6);
         break;
     case 3:
     case 6:
     case 7:
     case 10:
     case 13:
-        func_8001FFE8(7);
+        Sound_PlayGetChannel(7);
         if (S16(b, 0x98)) {
             S16(b, 0x98)--;
         }
-        func_800224FC(0, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        Effect_Spawn(0, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
         break;
     case 11:
-        func_8001FFE8(7);
+        Sound_PlayGetChannel(7);
         S16(b, 0x98) -= 2;
         if (S16(b, 0x98) < 0) {
             S16(b, 0x98) = 0;
         }
-        func_800224FC(0, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        Effect_Spawn(0, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
         break;
     }
     return result;
@@ -748,7 +748,7 @@ s16 func_80051284(void *source, void *target) {
 }
 
 /* Return the side of least overlap, or -1 when the boxes do not meet. */
-s32 func_80051488(Obj *a, Obj *b) {
+s32 Coll_ClassifyBox(Obj *a, Obj *b) {
     s16 dx, dy, x, y;
     s16 bx, ax, bw, aw;
     s16 width, height;
@@ -1192,9 +1192,9 @@ void func_800522B4(void *a0, void *a1) {
     func_80051090(a0, a1);
 }
 
-/* Collision handler: if func_80051488 reports 3 and a is in state 1, grab b (b->state=2) and set a state 2 with link a+0xE4=b. */
+/* Collision handler: if Coll_ClassifyBox reports 3 and a is in state 1, grab b (b->state=2) and set a state 2 with link a+0xE4=b. */
 void func_800522D4(u8 *a0, u8 *a1) {
-    s16 r = func_80051488((Obj *)a0, (Obj *)a1);
+    s16 r = Coll_ClassifyBox((Obj *)a0, (Obj *)a1);
     if (r != -1 && r == 3 && a0[0xAC] == 1) {
         a1[0] = 2;
         a1[4] = 2;
@@ -1382,8 +1382,8 @@ void func_800527C8(u8 *a, u8 *b) {
         if (result < 0) {
             result = 0;
         } else {
-            func_800224FC(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
-            func_8001FFE8((b[0x1C] & 0x7F) == 4 ? 6 : 7);
+            Effect_Spawn(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+            Sound_PlayGetChannel((b[0x1C] & 0x7F) == 4 ? 6 : 7);
         }
     }
     D_1F80019E = 0;
@@ -1454,8 +1454,8 @@ void func_800529A8(u8 *a, u8 *b) {
         b[0x9F] = 0;
         break;
     }
-    func_800224FC(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
-    func_8001FFE8((b[0x1C] & 0x7F) == 4 ? 6 : 7);
+    Effect_Spawn(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+    Sound_PlayGetChannel((b[0x1C] & 0x7F) == 4 ? 6 : 7);
     contact = result;
 setFacing:
     if (contact && a[2] != 10) {
@@ -1484,7 +1484,7 @@ void func_80052B88(Obj *a, Obj *b) {
         return;
     }
     if ((u8)(a->type - 5) < 3) {
-        Obj *effect = func_800183E4();
+        Obj *effect = Actor_AllocType3();
 
         if (effect) {
             effect->active = 2;
@@ -1521,7 +1521,7 @@ void func_8011EDBC(u8 *, u8 *);
 void func_80052D5C(u8 *a, u8 *b) {
     s16 hit;
 
-    if (D_8009BCC8 == 3 && b[3] == 4) {
+    if (g_Stage == 3 && b[3] == 4) {
         func_8011EDBC(a, b);
         return;
     }
@@ -1638,8 +1638,8 @@ void func_80052F20(u8 *a, u8 *b) {
         if (result < 0) {
             result = 0;
         } else {
-            func_800224FC(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
-            func_8001FFE8((b[0x1C] & 0x7F) == 4 ? 6 : 7);
+            Effect_Spawn(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+            Sound_PlayGetChannel((b[0x1C] & 0x7F) == 4 ? 6 : 7);
         }
     }
 }
@@ -1701,8 +1701,8 @@ void func_800530F0(u8 *a, u8 *b) {
         if (result < 0) {
             result = 0;
         } else {
-            func_800224FC(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
-            func_8001FFE8((b[0x1C] & 0x7F) == 4 ? 6 : 7);
+            Effect_Spawn(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+            Sound_PlayGetChannel((b[0x1C] & 0x7F) == 4 ? 6 : 7);
         }
         D_1F80019E = 0;
     }
@@ -1715,7 +1715,7 @@ void func_8011E254(Obj *, Obj *);
 
 /* Forward a contact pair to the current stage handler. */
 void func_800532B4(Obj *a, Obj *b) {
-    switch (D_8009BCC8) {
+    switch (g_Stage) {
     case 0:
         func_80124B38(a, b);
         break;
@@ -1806,8 +1806,8 @@ void func_8005334C(u8 *a, u8 *b) {
     if (result < 0) {
         result = 0;
     } else {
-        func_800224FC(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
-        func_8001FFE8((b[0x1C] & 0x7F) == 4 ? 6 : 7);
+        Effect_Spawn(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+        Sound_PlayGetChannel((b[0x1C] & 0x7F) == 4 ? 6 : 7);
     }
     if (result) {
         /* The group selector must be 0 or 1. */
@@ -1833,7 +1833,7 @@ void func_8011FC7C(Obj *, Obj *);
 
 /* Forward a contact pair to the current stage handler. */
 void func_80053588(Obj *a, Obj *b) {
-    switch (D_8009BCC8) {
+    switch (g_Stage) {
     case 0:
         func_801248A0(a, b);
         break;
@@ -1889,7 +1889,7 @@ void func_8005368C(u8 *a, u8 *b) {
             b[5] = 0;
             *(u8 **)OBJ_PAD_E4((Obj *)a) = b;
             a[0xAC] = 2;
-            func_800224FC(2, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+            Effect_Spawn(2, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
             D_1F80019E = 0;
         }
     }
@@ -1926,7 +1926,7 @@ void func_80053808(u8 *a, u8 *b) {
                     b[0x69] = 0;
                     *(u8 **)OBJ_PAD_E4((Obj *)a) = b;
                     a[0xAC] = 2;
-                    func_800224FC(2, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+                    Effect_Spawn(2, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
                 }
                 D_1F80019E = 0;
             } else if (S16(PTR(a, 0x40), 2) > S16(PTR(b, 0x40), 2)) {
@@ -1945,7 +1945,7 @@ void func_8011F158(Obj *, Obj *);
 
 /* Forward a contact pair to the current stage handler. */
 void func_800539E0(Obj *a, Obj *b) {
-    if (D_8009BCC8 == 0) {
+    if (g_Stage == 0) {
         func_801242E8(a, b);
     } else {
         func_8011F158(a, b);
@@ -1957,7 +1957,7 @@ void func_8011F218(Obj *, Obj *);
 
 /* Forward a contact pair to the current stage handler. */
 void func_80053A1C(Obj *a, Obj *b) {
-    if (D_8009BCC8 == 0) {
+    if (g_Stage == 0) {
         func_80124CC8(a, b);
     } else {
         func_8011F218(a, b);
@@ -1971,7 +1971,7 @@ void func_8011F650(Obj *, Obj *);
 
 /* Forward a contact pair to the current stage handler. */
 void func_80053A58(Obj *a, Obj *b) {
-    switch (D_8009BCC8) {
+    switch (g_Stage) {
     case 0:
         func_80123D24(a, b);
         break;
@@ -1992,7 +1992,7 @@ void func_8011D178(Obj *, Obj *);
 
 /* Forward a contact pair to the current stage handler. */
 void func_80053AF0(Obj *a, Obj *b) {
-    if (D_8009BCC8 == 1) {
+    if (g_Stage == 1) {
         func_80123748(a, b);
     } else {
         func_8011D178(a, b);
@@ -2078,7 +2078,7 @@ s32 func_80053BB4(u8 *a, u8 *b) {
 void func_80053D14(u8 *a0, u8 *a1) {
     switch (a1[0xC]) {
     case 3:
-        if (D_8009BCC8 == 1 || (D_8009C62B & 0x40)) {
+        if (g_Stage == 1 || (D_8009C62B & 0x40)) {
             func_80053BB4(a0, a1);
         }
         break;
@@ -2093,7 +2093,7 @@ void func_80053D14(u8 *a0, u8 *a1) {
 #endif
 
 /* Scan active source objects against targets selected by the source kind. */
-void func_80053DA0(void) {
+void Contact_ScanSources(void) {
     s16 count = D_1F800244;
     Obj **outer = (Obj **)D_1F800218;
     Obj **inner;
@@ -2254,11 +2254,11 @@ void func_80053F08(void) {
                             break;
                         }
                         if (result >= 0) {
-                            func_800224FC(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+                            Effect_Spawn(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
                             if ((((u8 *)b)[0x1C] & 0x7F) == 4) {
-                                func_8001FFE8(6);
+                                Sound_PlayGetChannel(6);
                             } else {
-                                func_8001FFE8(7);
+                                Sound_PlayGetChannel(7);
                             }
                         }
                     }
@@ -2331,11 +2331,11 @@ void func_80053F08(void) {
                             break;
                         }
                         if (result >= 0) {
-                            func_800224FC(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+                            Effect_Spawn(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
                             if ((((u8 *)b)[0x1C] & 0x7F) == 4) {
-                                func_8001FFE8(6);
+                                Sound_PlayGetChannel(6);
                             } else {
-                                func_8001FFE8(7);
+                                Sound_PlayGetChannel(7);
                             }
                         }
                     }
@@ -2428,11 +2428,11 @@ void func_80053F08(void) {
                             break;
                         }
                         if (result >= 0) {
-                            func_800224FC(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+                            Effect_Spawn(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
                             if ((((u8 *)b)[0x1C] & 0x7F) == 4) {
-                                func_8001FFE8(6);
+                                Sound_PlayGetChannel(6);
                             } else {
-                                func_8001FFE8(7);
+                                Sound_PlayGetChannel(7);
                             }
                         }
                     }
@@ -2540,7 +2540,7 @@ void func_80054618(void) {
                 func_800527C8((u8 *)a, (u8 *)b);
                 break;
             case 4:
-                if (D_8009BCC8 == 0) {
+                if (g_Stage == 0) {
                     func_80124CC8(a, b);
                 } else {
                     func_8011F218(a, b);
@@ -2622,11 +2622,11 @@ void func_80054618(void) {
                             break;
                         }
                         if (result >= 0) {
-                            func_800224FC(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+                            Effect_Spawn(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
                             if ((((u8 *)b)[0x1C] & 0x7F) == 4) {
-                                func_8001FFE8(6);
+                                Sound_PlayGetChannel(6);
                             } else {
-                                func_8001FFE8(7);
+                                Sound_PlayGetChannel(7);
                             }
                         }
                     }
@@ -2699,11 +2699,11 @@ void func_80054618(void) {
                             break;
                         }
                         if (result >= 0) {
-                            func_800224FC(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+                            Effect_Spawn(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
                             if ((((u8 *)b)[0x1C] & 0x7F) == 4) {
-                                func_8001FFE8(6);
+                                Sound_PlayGetChannel(6);
                             } else {
-                                func_8001FFE8(7);
+                                Sound_PlayGetChannel(7);
                             }
                         }
                     }
@@ -2782,11 +2782,11 @@ void func_80054618(void) {
                             break;
                         }
                         if (result >= 0) {
-                            func_800224FC(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
+                            Effect_Spawn(1, S16(a, 0x12), S16(a, 0x16), S16(a, 0x1A));
                             if ((((u8 *)b)[0x1C] & 0x7F) == 4) {
-                                func_8001FFE8(6);
+                                Sound_PlayGetChannel(6);
                             } else {
-                                func_8001FFE8(7);
+                                Sound_PlayGetChannel(7);
                             }
                         }
                     }
@@ -2895,7 +2895,7 @@ void func_80054D60(Obj *a) {
             func_80051EE0(a, b);
             break;
         case 4:
-            if (D_8009BCC8 == 0) {
+            if (g_Stage == 0) {
                 func_801242E8(a, b);
             } else {
                 func_8011F158(a, b);
@@ -2908,7 +2908,7 @@ void func_80054D60(Obj *a) {
             func_801245FC(a, b);
             break;
         case 7:
-            switch (D_8009BCC8) {
+            switch (g_Stage) {
             case 0:
                 func_80123D24(a, b);
                 break;
@@ -3077,7 +3077,7 @@ void func_80054D60(Obj *a) {
             {
                 switch (b->variant) {
                 case 3:
-                    if (D_8009BCC8 == 1 || (D_8009C62B & 0x40)) {
+                    if (g_Stage == 1 || (D_8009C62B & 0x40)) {
                         func_80053BB4((u8 *)a, (u8 *)b);
                     }
                     break;
@@ -3168,7 +3168,7 @@ void func_8005548C(Obj *a) {
             func_80125274(a, b);
             break;
         case 2:
-            switch (D_8009BCC8) {
+            switch (g_Stage) {
             case 0:
                 func_80124B38(a, b);
                 break;
@@ -3226,7 +3226,7 @@ void func_8005548C(Obj *a) {
             func_80125584(a, b);
             break;
         case 7:
-            switch (D_8009BCC8) {
+            switch (g_Stage) {
             case 0:
                 func_801248A0(a, b);
                 break;
@@ -3242,7 +3242,7 @@ void func_8005548C(Obj *a) {
             func_801257A8(a, b);
             break;
         case 31:
-            if (D_8009BCC8 == 1) {
+            if (g_Stage == 1) {
                 func_80123748(a, b);
             } else {
                 func_8011D178(a, b);
@@ -3386,9 +3386,9 @@ void func_8005548C(Obj *a) {
 /* Update queued objects that overlap the supplied object. */
 void func_80055A44(u8 *obj) {
 #ifdef VERSION_JP
-    if (*(u8 *)&D_8009BCA0 == 0) {
+    if (*(u8 *)&g_GameState == 0) {
 #else
-    if (*(u8 *)&D_8009BCA0 == 0 && D_8009C618 != 3) {
+    if (*(u8 *)&g_GameState == 0 && D_8009C618 != 3) {
 #endif
         void **entry = D_1F800228;
 
@@ -3428,16 +3428,16 @@ void func_80055A44(u8 *obj) {
 extern s16 D_80114670[][4];
 void func_8011D858(void);
 void func_80057044(void);
-void func_80056E00(void);
+void Contact_ScanPairs(void);
 void func_80057188(void);
 void func_80125AB4(Obj *);
-void func_80053DA0(void);
+void Contact_ScanSources(void);
 void func_800574BC(void);
 
 #ifdef VERSION_EU
 #define CHECK_ITEM_QUEUE(obj)                                           \
     do {                                                                \
-        if (*(u8 *)&D_8009BCA0 == 0 && D_8009C618 != 3) {               \
+        if (*(u8 *)&g_GameState == 0 && D_8009C618 != 3) {               \
             void **entry = D_1F800228;                                  \
             D_1F80019E = D_1F800248;                                    \
             while (D_1F80019E != 0) {                                   \
@@ -3453,7 +3453,7 @@ void func_800574BC(void);
 #endif
 
 /* Load the player's frame bounds and run the object contact passes. */
-void func_80055BA0(void) {
+void Contact_RunPlayerPasses(void) {
     Obj *player;
     s16 *bounds;
 
@@ -3462,7 +3462,7 @@ void func_80055BA0(void) {
         return;
     }
 #endif
-    if (*(s32 *)&D_8009BCC8 == 6) {
+    if (*(s32 *)&g_Stage == 6) {
         func_8011D858();
         return;
     }
@@ -3472,9 +3472,9 @@ void func_80055BA0(void) {
     D_800A5408 = *bounds++;
     D_800A540A = *bounds++;
     func_80057044();
-    func_80056E00();
+    Contact_ScanPairs();
     func_80057188();
-    player = &D_800A5398;
+    player = &g_Player;
     switch (player->active) {
     case 0:
         break;
@@ -3497,10 +3497,10 @@ void func_80055BA0(void) {
         if (!(D_8009BCAA | D_8009BCA7)) {
             func_8005548C(player);
 #ifdef VERSION_JP
-            if (D_1F8001D4->exitRequest == 1 &&
+            if (sp_CurThread->exitRequest == 1 &&
                 player->y.h.i > D_800A38EA + 152) {
 #else
-            if (!D_1F8001A4 && D_1F8001D4->exitRequest == 1 && D_8009C618 != 3 &&
+            if (!D_1F8001A4 && sp_CurThread->exitRequest == 1 && D_8009C618 != 3 &&
 #ifdef VERSION_EU
                 player->y.h.i > D_800A38EA + 160) {
 #else
@@ -3523,10 +3523,10 @@ void func_80055BA0(void) {
 #endif
         if (!(D_8009BCAA | D_8009BCA7)) {
 #ifdef VERSION_JP
-            if (D_1F8001D4->exitRequest == 1 &&
+            if (sp_CurThread->exitRequest == 1 &&
                 player->y.h.i > D_800A38EA + 152) {
 #else
-            if (!D_1F8001A4 && D_1F8001D4->exitRequest == 1 && D_8009C618 != 3 &&
+            if (!D_1F8001A4 && sp_CurThread->exitRequest == 1 && D_8009C618 != 3 &&
 #ifdef VERSION_EU
                 player->y.h.i > D_800A38EA + 160) {
 #else
@@ -3541,11 +3541,11 @@ void func_80055BA0(void) {
         }
         break;
     }
-    if (!(D_8009BCAA | D_8009BCA7) && !D_8009BCC8 && D_8009BCCA == 2) {
+    if (!(D_8009BCAA | D_8009BCA7) && !g_Stage && g_Area == 2) {
         func_80125AB4(player);
     }
     func_80053F08();
-    func_80053DA0();
+    Contact_ScanSources();
     func_80054618();
     func_800574BC();
 }
@@ -3974,7 +3974,7 @@ void func_8011F67C(Obj *, Obj *);
 
 /* Forward the pair to the stage-specific contact handler. */
 void func_80056C84(Obj *a, Obj *b) {
-    switch (D_8009BCC8) {
+    switch (g_Stage) {
     case 0:
         func_80125FE8(a, b);
         break;
@@ -3989,7 +3989,7 @@ void func_8011F6DC(Obj *, Obj *);
 
 /* Forward the pair to the stage-specific contact handler. */
 void func_80056CD4(Obj *a, Obj *b) {
-    switch (D_8009BCC8) {
+    switch (g_Stage) {
     case 0:
         func_80126048(a, b);
         break;
@@ -4020,7 +4020,7 @@ void func_80120C78(Obj *, Obj *);
 void func_80120B3C(Obj *, Obj *);
 
 /* Scan queued object pairs and dispatch contact handlers by target kind. */
-void func_80056E00(void) {
+void Contact_ScanPairs(void) {
     s16 count = D_1F800246;
     Obj **outer = (Obj **)D_1F80021C;
     Obj **inner;
@@ -4096,7 +4096,7 @@ void func_80057044(void) {
     u8 **q;
     u8 *o;
     u8 *e;
-    if (*(s32 *)&D_8009BCC8 == 0x10000) {
+    if (*(s32 *)&g_Stage == 0x10000) {
     n = D_1F800246;
     p = (u8 **)D_1F80021C;
     while (n != 0) {
@@ -4172,7 +4172,7 @@ void func_80057188(void) {
                 func_80125FA4(a, b);
                 break;
             case 4:
-                switch (D_8009BCC8) {
+                switch (g_Stage) {
                 case 0:
                     func_80125FE8(a, b);
                     break;
@@ -4276,7 +4276,7 @@ void func_800574BC(void) {
                 func_80125FA4(a, b);
                 break;
             case 4:
-                switch (D_8009BCC8) {
+                switch (g_Stage) {
                 case 0:
                     func_80126048(a, b);
                     break;
@@ -4338,9 +4338,9 @@ void func_800574BC(void) {
     }
 }
 
-/* Dispatch to a stage-overlay routine depending on D_8009BCC8 (probably current stage/area id). */
+/* Dispatch to a stage-overlay routine depending on g_Stage (probably current stage/area id). */
 void func_800577F4(void) {
-    switch (D_8009BCC8) {
+    switch (g_Stage) {
     case 0:
         func_8012C03C();
         break;

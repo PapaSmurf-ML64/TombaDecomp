@@ -1,10 +1,10 @@
 #include "common.h"
 extern u8 D_8009BCCE, D_8009C10E, D_8009BCA6;
-extern void func_8002ABC0(u8 *);
+extern void Camera_ApproachY(u8 *);
 typedef struct { u8 pad[0x6C]; s8 unk6C, unk6D, unk6E, unk6F; } TurnA;
 extern s16 D_1F8000E6;
-extern void func_8002A9FC(u8 *);
-extern void func_8002AD74(u8 *);
+extern void Camera_ApproachX(u8 *);
+extern void Camera_AdvanceY(u8 *);
 extern u8 D_800B0B88[];
 extern void (*D_8007C68C[])(u8 *);
 
@@ -25,7 +25,7 @@ extern void func_80115234(void);
 extern void func_800E7FE0(void);
 
 /* Update the camera speed from the player's state and facing. */
-void func_8002B704(u8 *o)
+void Player_MovementSetup(u8 *o)
 {
     Obj *player;
 
@@ -42,7 +42,7 @@ void func_8002B704(u8 *o)
         }
         return;
     }
-    player = &D_800A5398;
+    player = &g_Player;
     switch ((s8)o[0x70]) {
     case 0:
         if (player->unkA4) {
@@ -240,9 +240,9 @@ void func_8002B704(u8 *o)
 #define CAM_PAD_LR   0x0C00
 #endif
 
-/* Probably starts a left/right turn from the pad state (D_1F8001FC bits 0x10/0x40) via +0x6C..0x6F; returns 1 when nothing new was started. */
+/* Probably starts a left/right turn from the pad state (sp_PadPressed bits 0x10/0x40) via +0x6C..0x6F; returns 1 when nothing new was started. */
 s32 func_8002BAB8(TurnA *o) {
-    if ((D_1F8001FC & CAM_PAD_UP) && D_800A5438 != 4) {
+    if ((sp_PadPressed & CAM_PAD_UP) && D_800A5438 != 4) {
         if (o->unk6E == 1) return 1;
         if (o->unk6E == 0) {
             o->unk6C = 7;
@@ -256,7 +256,7 @@ s32 func_8002BAB8(TurnA *o) {
             o->unk6F = 0;
         }
         return 0;
-    } else if (D_1F8001FC & CAM_PAD_DOWN) {
+    } else if (sp_PadPressed & CAM_PAD_DOWN) {
         if (o->unk6E == 2) return 1;
         if (o->unk6E == 0) {
             o->unk6C = 7;
@@ -278,8 +278,8 @@ extern u8 D_8009BCCC, D_8009BCCD;
 extern void func_8002B3E8(u8 *, s32);
 
 /* Update turn movement and apply the current stage's camera limits. */
-void func_8002BB9C(u8 *o) {
-    u8 *player = (u8 *)&D_800A5398;
+void Player_MovementDispatch(u8 *o) {
+    u8 *player = (u8 *)&g_Player;
     s32 moving;
 
     switch ((s8)o[0x6C]) {
@@ -308,15 +308,15 @@ void func_8002BB9C(u8 *o) {
         switch (player[0x9E]) {
         case 0:
             if (player[0xA0] & 0x12) {
-                if (D_8009C9D8[0] & CAM_PAD_LR) {
-                    if ((D_1F8001FC & CAM_PAD_UP) && D_800A5438 != 4) {
+                if (g_PadHeld[0] & CAM_PAD_LR) {
+                    if ((sp_PadPressed & CAM_PAD_UP) && D_800A5438 != 4) {
                         if ((s8)o[0x6E] != 1) {
                             o[0x6C] = 7;
                             o[0x6E] = 1;
                             o[0x6D] = 0;
                             ((s8 *)o)[0x6F] = -10;
                         }
-                    } else if (D_1F8001FC & CAM_PAD_DOWN) {
+                    } else if (sp_PadPressed & CAM_PAD_DOWN) {
                         if ((s8)o[0x6E] != 2) {
                             o[0x6C] = 7;
                             o[0x6D] = 1;
@@ -346,7 +346,7 @@ void func_8002BB9C(u8 *o) {
                         s32 unchanged;
 
                         do {
-                            if ((D_1F8001FC & CAM_PAD_UP) && D_800A5438 != 4) {
+                            if ((sp_PadPressed & CAM_PAD_UP) && D_800A5438 != 4) {
                                 if (!((TurnA *)o)->unk6E) {
                                     unchanged = 1;
                                     break;
@@ -357,7 +357,7 @@ void func_8002BB9C(u8 *o) {
                                 ((TurnA *)o)->unk6F = 0;
                                 unchanged = 0;
                                 break;
-                            } else if (D_1F8001FC & CAM_PAD_DOWN) {
+                            } else if (sp_PadPressed & CAM_PAD_DOWN) {
                                 if (((TurnA *)o)->unk6E == 2) {
                                     unchanged = 1;
                                     break;
@@ -402,7 +402,7 @@ void func_8002BB9C(u8 *o) {
                         s32 unchanged;
 
                         do {
-                            if ((D_1F8001FC & CAM_PAD_UP) && D_800A5438 != 4) {
+                            if ((sp_PadPressed & CAM_PAD_UP) && D_800A5438 != 4) {
                                 if (((TurnA *)o)->unk6E == 1) {
                                     unchanged = 1;
                                     break;
@@ -420,7 +420,7 @@ void func_8002BB9C(u8 *o) {
                                 }
                                 unchanged = 0;
                                 break;
-                            } else if (D_1F8001FC & CAM_PAD_DOWN) {
+                            } else if (sp_PadPressed & CAM_PAD_DOWN) {
                                 if (!((TurnA *)o)->unk6E) {
                                     unchanged = 1;
                                     break;
@@ -451,7 +451,7 @@ void func_8002BB9C(u8 *o) {
                         }
                     }
                 }
-            } else if (D_8009C9D8[0] & CAM_PAD_LR) {
+            } else if (g_PadHeld[0] & CAM_PAD_LR) {
                 func_8002BAB8((TurnA *)o);
                 func_8002B3E8(o, 0);
             } else {
@@ -489,7 +489,7 @@ void func_8002BB9C(u8 *o) {
         case 12:
             break;
         default:
-            if ((player[0xA0] & 0x12) || (D_8009C9D8[0] & CAM_PAD_LR)) {
+            if ((player[0xA0] & 0x12) || (g_PadHeld[0] & CAM_PAD_LR)) {
                 func_8002B3E8(o, 1);
             } else {
                 if (D_1F8000E6 != 0) {
@@ -673,7 +673,7 @@ void func_8002BB9C(u8 *o) {
             }
         }
         if (!player[0xA3]) {
-            if (((player[0xA0] & 0x10) && (D_8009C9D8[0] & CAM_PAD_DOWN)) ||
+            if (((player[0xA0] & 0x10) && (g_PadHeld[0] & CAM_PAD_DOWN)) ||
                 D_8009BCCC > D_8009BCCD) {
                 o[0x6C] = 0;
             } else {
@@ -808,7 +808,7 @@ void func_8002BB9C(u8 *o) {
         break;
     case 9:
         if (!player[0xA2]) {
-            if ((player[0xA0] & 2) && (D_8009C9D8[0] & CAM_PAD_UP)) {
+            if ((player[0xA0] & 2) && (g_PadHeld[0] & CAM_PAD_UP)) {
                 if (!(player[0xA0] & 1)) {
                     o[0x6C] = 0;
                 }
@@ -865,7 +865,7 @@ void func_8002BB9C(u8 *o) {
         break;
     }
     func_8002467C((u16 *)o);
-    switch (D_8009BCC8) {
+    switch (g_Stage) {
     case 0:
         func_80115AA8(o);
         break;
@@ -885,8 +885,8 @@ void func_8002BB9C(u8 *o) {
 extern s16 D_1F800286;
 
 /* Update the camera according to player state and clamp the player's position. */
-void func_8002C7D8(u8 *o) {
-    Obj *player = &D_800A5398;
+void Camera_UpdateAndClamp(u8 *o) {
+    Obj *player = &g_Player;
     u8 c;
     Obj *pl;
 
@@ -902,18 +902,18 @@ void func_8002C7D8(u8 *o) {
         case 12:
             goto updateBoth;
         case 4:
-            if (D_8009BCC8 == 10 || ((u8 *)player)[0xA9]) {
+            if (g_Stage == 10 || ((u8 *)player)[0xA9]) {
             updateBoth:
-                func_8002A798(o);
-                func_8002A480(o);
+                Camera_TrackPlayerX(o);
+                Camera_TrackPlayerY(o);
                 o[0x3C] = o[0x3D] = 0;
             } else {
                 if ((player->dirFlags & 1) != *(u16 *)(o + 0x58)) {
                     *(u16 *)(o + 0x58) = player->dirFlags & 1;
                     o[0x3C] = o[0x3D] = 0;
                 }
-                if (!o[0x3C]) func_8002A798(o);
-                func_8002A480(o);
+                if (!o[0x3C]) Camera_TrackPlayerX(o);
+                Camera_TrackPlayerY(o);
                 o[0x3D] = 0;
             }
             break;
@@ -922,8 +922,8 @@ void func_8002C7D8(u8 *o) {
                 *(u16 *)(o + 0x58) = player->dirFlags & 1;
                 o[0x3D] = 0;
             }
-            func_8002A798(o);
-            if (!o[0x3D]) func_8002A480(o);
+            Camera_TrackPlayerX(o);
+            if (!o[0x3D]) Camera_TrackPlayerY(o);
             break;
         case 1:
         case 2:
@@ -932,16 +932,16 @@ void func_8002C7D8(u8 *o) {
                 *(u16 *)(o + 0x58) = player->dirFlags & 1;
                 o[0x3C] = o[0x3D] = 0;
             }
-            if (!o[0x3C]) func_8002A798(o);
-            if (!o[0x3D]) func_8002A480(o);
+            if (!o[0x3C]) Camera_TrackPlayerX(o);
+            if (!o[0x3D]) Camera_TrackPlayerY(o);
             break;
         }
         (*(s16 **)(o + 0x38))[1] = D_800A53DC[1];
     }
-    func_8002B704(o);
-    func_8002BB9C(o);
+    Player_MovementSetup(o);
+    Player_MovementDispatch(o);
     D_1F800286 = -*(s32 *)(o + 0x24) >> 6;
-    c = D_800A5398.active;
+    c = g_Player.active;
     /* As in func_8002CEF8, keep the player pointer separate from the class load. */
     pl = (Obj *)((u8 *)&D_800A53D8 - 0x40);
 #ifdef VERSION_JP
@@ -961,7 +961,7 @@ void func_8002C7D8(u8 *o) {
             v = cx + 0x90;
             if (v < q[1]) q[1] = v;
         }
-        if (*(s32 *)&D_8009BCC8 == 0x2000E) {
+        if (*(s32 *)&g_Stage == 0x2000E) {
 #ifdef VERSION_EU
             if (((s16 *)&pl->y)[1] < *(s16 *)(o + 0x30) - 0x5C) {
                 ((s16 *)&pl->y)[1] = *(s16 *)(o + 0x30) - 0x5C;
@@ -985,7 +985,7 @@ void func_8002C7D8(u8 *o) {
     }
 }
 
-/* Probably the player's slide/stop step: decays speed +0x24 (clearing +0x71..0x73 at rest), +0x20 and D_1F8000E6 toward zero (inlined func_8002B0D4/func_8002B06C); when both were already zero clears +0x6E/0x6F; then func_8002A9FC and func_8002ABC0. */
+/* Probably the player's slide/stop step: decays speed +0x24 (clearing +0x71..0x73 at rest), +0x20 and D_1F8000E6 toward zero (inlined func_8002B0D4/func_8002B06C); when both were already zero clears +0x6E/0x6F; then Camera_ApproachX and Camera_ApproachY. */
 void func_8002CA40(u8 *o) {
     s32 v;
     s32 a;
@@ -1030,11 +1030,11 @@ void func_8002CA40(u8 *o) {
         o[0x6E] = 0;
         o[0x6F] = 0;
     }
-    func_8002A9FC(o);
-    func_8002ABC0(o);
+    Camera_ApproachX(o);
+    Camera_ApproachY(o);
 }
 
-/* Probably the player's idle/recover step: decays D_1F8000E6 by 2 and speed +0x24 by 0x80 toward zero (clearing +0x71..0x73 once stopped), then func_8002A9FC and func_8002AD74. */
+/* Probably the player's idle/recover step: decays D_1F8000E6 by 2 and speed +0x24 by 0x80 toward zero (clearing +0x71..0x73 once stopped), then Camera_ApproachX and Camera_AdvanceY. */
 void func_8002CB58(u8 *o) {
     s32 v;
     if (D_1F8000E6 != 0) {
@@ -1058,11 +1058,11 @@ void func_8002CB58(u8 *o) {
         o[0x72] = 0;
         o[0x73] = 0;
     }
-    func_8002A9FC(o);
-    func_8002AD74(o);
+    Camera_ApproachX(o);
+    Camera_AdvanceY(o);
 }
 
-/* Probably the "near the camera target" check: clears +0x44, decays D_1F8000E6, runs func_8002A798/func_8002A480, then if the object is within range of the camera (D_1F80016A/D_1F80016E) or flagged in +0x44 sets +3 (unless D_8009BCCE == 3 or D_8009C10E == 0xFF) and clears D_8009BCA6/A7/AA. */
+/* Probably the "near the camera target" check: clears +0x44, decays D_1F8000E6, runs Camera_TrackPlayerX/Camera_TrackPlayerY, then if the object is within range of the camera (sp_CameraX/D_1F80016E) or flagged in +0x44 sets +3 (unless D_8009BCCE == 3 or D_8009C10E == 0xFF) and clears D_8009BCA6/A7/AA. */
 void func_8002CC20(u8 *o) {
     *(u16 *)(o + 0x44) = 0;
     if (D_1F8000E6 != 0) {
@@ -1074,9 +1074,9 @@ void func_8002CC20(u8 *o) {
             if (D_1F8000E6 > 0) D_1F8000E6 = 0;
         }
     }
-    func_8002A798(o);
-    func_8002A480(o);
-    if ((u16)(*(u16 *)(*(u8 **)(o + 0x34) + 2) - D_1F80016A + 0x8C) < 0x118 || (*(u16 *)(o + 0x44) & 3)) {
+    Camera_TrackPlayerX(o);
+    Camera_TrackPlayerY(o);
+    if ((u16)(*(u16 *)(*(u8 **)(o + 0x34) + 2) - sp_CameraX + 0x8C) < 0x118 || (*(u16 *)(o + 0x44) & 3)) {
         if ((u16)(D_1F8000F2 - *(u16 *)&D_1F80016E + 0xB4) < 0x168 || (*(u16 *)(o + 0x44) & 0xC)) {
             o[3] = 1;
             if (D_8009BCCE == 3 || D_8009C10E == 0xFF) {
@@ -1089,7 +1089,7 @@ void func_8002CC20(u8 *o) {
     }
 }
 
-/* Variant of func_8002CC20 with a tighter range: also saves the camera position D_1F800168/16C into D_1F80018C/190 and uses func_8002A9FC/func_8002ABC0. */
+/* Variant of func_8002CC20 with a tighter range: also saves the camera position D_1F800168/16C into D_1F80018C/190 and uses Camera_ApproachX/Camera_ApproachY. */
 void func_8002CD7C(u8 *o) {
     *(u16 *)(o + 0x44) = 0;
     if (D_1F8000E6 != 0) {
@@ -1103,9 +1103,9 @@ void func_8002CD7C(u8 *o) {
     }
     D_1F80018C = D_1F800168;
     D_1F800190 = D_1F80016C;
-    func_8002A9FC(o);
-    func_8002ABC0(o);
-    if ((u16)(*(u16 *)(*(u8 **)(o + 0x34) + 2) - D_1F80016A + 0x40) < 0x80 || (*(u16 *)(o + 0x44) & 3)) {
+    Camera_ApproachX(o);
+    Camera_ApproachY(o);
+    if ((u16)(*(u16 *)(*(u8 **)(o + 0x34) + 2) - sp_CameraX + 0x40) < 0x80 || (*(u16 *)(o + 0x44) & 3)) {
         if ((u16)(D_1F8000F2 - *(u16 *)&D_1F80016E + 0x5A) < 0xB4 || (*(u16 *)(o + 0x44) & 0xC)) {
             o[3] = 1;
             if (D_8009BCCE == 3 || D_8009C10E == 0xFF) {
@@ -1118,14 +1118,14 @@ void func_8002CD7C(u8 *o) {
     }
 }
 
-/* Probably the camera/player clamp step: runs func_8002A798/func_8002A480, then (player class < 4 or 7) keeps the player's x within +-0x90 of the camera target and its y above a stage-dependent limit. */
+/* Probably the camera/player clamp step: runs Camera_TrackPlayerX/Camera_TrackPlayerY, then (player class < 4 or 7) keeps the player's x within +-0x90 of the camera target and its y above a stage-dependent limit. */
 void func_8002CEF8(u8 *o) {
     u8 c;
     Obj *pl;
-    func_8002A798(o);
-    func_8002A480(o);
-    c = D_800A5398.active;
-    pl = (Obj *)((u8 *)&D_800A53D8 - 0x40); /* same as &D_800A5398; a different symbol stops GCC sharing the lui with the class load */
+    Camera_TrackPlayerX(o);
+    Camera_TrackPlayerY(o);
+    c = g_Player.active;
+    pl = (Obj *)((u8 *)&D_800A53D8 - 0x40); /* same as &g_Player; a different symbol stops GCC sharing the lui with the class load */
 #ifdef VERSION_JP
     if (c < 4) {
 #else
@@ -1143,7 +1143,7 @@ void func_8002CEF8(u8 *o) {
             v = cx + 0x90;
             if (v < q[1]) q[1] = v;
         }
-        if (*(s32 *)&D_8009BCC8 == 0x2000E) {
+        if (*(s32 *)&g_Stage == 0x2000E) {
 #ifdef VERSION_EU
             if (((s16 *)&pl->y)[1] < *(s16 *)(o + 0x30) - 0x5C) {
                 ((s16 *)&pl->y)[1] = *(s16 *)(o + 0x30) - 0x5C;
@@ -1176,7 +1176,7 @@ extern AreaTransition **D_8007C54C[];
 #ifdef VERSION_JP
 extern u8 D_jp_80071694[];
 #endif
-extern s32 func_80029CDC(Obj *);
+extern s32 Camera_TurnQuarter(Obj *);
 
 /* Keep each access based on the object so GCC reloads the pointer after stores. */
 #define AREA_RECORD(obj) (*(AreaTransition **)((u8 *)(obj) + 0x68))
@@ -1184,14 +1184,14 @@ extern s32 func_80029CDC(Obj *);
 /* Apply an area transition and notify the current task when ready. */
 void func_8002CFF4(Obj *obj)
 {
-    Obj *player = &D_800A5398;
+    Obj *player = &g_Player;
     u16 *stage;
 
-    if (D_8009BCA0.unk0) {
+    if (g_GameState.unk0) {
 #ifdef VERSION_EU
         D_8009C10A = 0;
 #endif
-        func_8002C7D8((u8 *)obj);
+        Camera_UpdateAndClamp((u8 *)obj);
         return;
     }
     switch (obj->substate2) {
@@ -1245,7 +1245,7 @@ void func_8002CFF4(Obj *obj)
         }
         break;
     case 1:
-        AREA_RECORD(obj) = &D_8007C54C[D_8009BCC8][D_8009BCCA][D_8009BCEA];
+        AREA_RECORD(obj) = &D_8007C54C[g_Stage][g_Area][D_8009BCEA];
         obj->unk7 = 0;
         obj->substate2++;
         *(u16 *)((u8 *)obj + 0x4C) = AREA_RECORD(obj)->x;
@@ -1255,8 +1255,8 @@ void func_8002CFF4(Obj *obj)
         if (((u8 *)obj)[0x3F] == 2) {
             D_8009C10A = 0;
             obj->substate2 = 3;
-            D_8009BCA0.unk4 = 0;
-            D_8009BCA0.unk3D = 3;
+            g_GameState.unk4 = 0;
+            g_GameState.unk3D = 3;
         } else if (((u8 *)obj)[0x3F] == 3) {
             D_8009C10A = 0;
             obj->substate2 = 4;
@@ -1266,13 +1266,13 @@ void func_8002CFF4(Obj *obj)
         D_8009C0FE = AREA_RECORD(obj)->area;
         D_8009C108 = AREA_RECORD(obj)->entry;
 #ifdef VERSION_JP
-        if (D_jp_80071694[*stage] != 0) func_80020C00(1);
+        if (D_jp_80071694[*stage] != 0) Seq_PrepareStage(1);
 #else
-        if (*stage != D_8009BCC8) func_80020C00(1);
+        if (*stage != g_Stage) Seq_PrepareStage(1);
 #endif
-        switch (D_8009BCC8) {
+        switch (g_Stage) {
         case 1:
-            switch (D_8009BCCA) {
+            switch (g_Area) {
             case 2:
                 if (D_8009C0FE == 4) {
                     player->inView = 1;
@@ -1305,7 +1305,7 @@ void func_8002CFF4(Obj *obj)
             }
             break;
         case 9:
-            if (D_8009BCCA == 0) {
+            if (g_Area == 0) {
                 if (*stage != 1) {
                     player->state = 5;
                     player->inView = 0;
@@ -1320,7 +1320,7 @@ void func_8002CFF4(Obj *obj)
             }
             break;
         case 3:
-            if (D_8009BCCA == 0 || D_8009BCCA == 4) {
+            if (g_Area == 0 || g_Area == 4) {
                 if (*stage != 9) {
                     player->state = 5;
                     player->inView = 0;
@@ -1342,7 +1342,7 @@ void func_8002CFF4(Obj *obj)
             }
             break;
         default:
-            switch (D_1F8001D4->exitRequest) {
+            switch (sp_CurThread->exitRequest) {
             case 1:
             case 2:
                 player->state = 5;
@@ -1362,14 +1362,14 @@ void func_8002CFF4(Obj *obj)
         }
         break;
     case 2:
-        if (func_80029CDC(obj)) obj->substate2++;
+        if (Camera_TurnQuarter(obj)) obj->substate2++;
         break;
     case 3:
-        if (D_8009BCA0.unk3D != 1) break;
+        if (g_GameState.unk3D != 1) break;
         /* fall through */
     case 4:
-        D_1F8001D4->exitRequest = 7;
-        D_1F8001D4->step = 0;
+        sp_CurThread->exitRequest = 7;
+        sp_CurThread->step = 0;
         break;
     }
 }
@@ -1381,9 +1381,9 @@ extern void func_800E79F8(Obj *);
 extern void func_801156A8(Obj *);
 
 /* Route objects in the first six areas to the active overlay. */
-void func_8002D4C8(Obj *obj)
+void Area_Dispatch6(Obj *obj)
 {
-    switch (D_8009BCCA) {
+    switch (g_Area) {
     case 0:
         func_800E7574(obj);
         break;
@@ -1399,9 +1399,9 @@ void func_8002D4C8(Obj *obj)
     }
 }
 
-/* Dispatch on D_8009BCCA (probably current area/mode): 0/2 -> func_800E7E70, 1/3 -> func_80115234 (overlay code). */
+/* Dispatch on g_Area (probably current area/mode): 0/2 -> func_800E7E70, 1/3 -> func_80115234 (overlay code). */
 void func_8002D534(void) {
-    switch (D_8009BCCA) {
+    switch (g_Area) {
     case 0:
     case 2:
         func_800E7E70();
@@ -1413,9 +1413,9 @@ void func_8002D534(void) {
     }
 }
 
-/* Dispatch on D_8009BCCA (probably current area/mode): 0/2 -> func_800E7FE0, 1/3 -> func_801151F8 (overlay code). */
+/* Dispatch on g_Area (probably current area/mode): 0/2 -> func_800E7FE0, 1/3 -> func_801151F8 (overlay code). */
 void func_8002D5AC(void) {
-    switch (D_8009BCCA) {
+    switch (g_Area) {
     case 0:
     case 2:
         func_800E7FE0();
@@ -1427,45 +1427,45 @@ void func_8002D5AC(void) {
     }
 }
 
-/* Dispatch on D_8009BCCA (probably current area/mode): 0 -> func_800E80E0, else func_80115310 (overlay code). */
+/* Dispatch on g_Area (probably current area/mode): 0 -> func_800E80E0, else func_80115310 (overlay code). */
 void func_8002D624(void) {
-    if (D_8009BCCA == 0) {
+    if (g_Area == 0) {
         func_800E80E0();
     } else {
         func_80115310();
     }
 }
 
-/* Dispatch on D_8009BCCA (probably current area/mode): 0 -> func_800E821C, else func_801152D8 (overlay code). */
+/* Dispatch on g_Area (probably current area/mode): 0 -> func_800E821C, else func_801152D8 (overlay code). */
 void func_8002D660(void) {
-    if (D_8009BCCA == 0) {
+    if (g_Area == 0) {
         func_800E821C();
     } else {
         func_801152D8();
     }
 }
 
-/* Dispatch on D_8009BCCA (probably current area/mode): 0 -> func_800E8388, else func_8011546C (overlay code). */
+/* Dispatch on g_Area (probably current area/mode): 0 -> func_800E8388, else func_8011546C (overlay code). */
 void func_8002D69C(void) {
-    if (D_8009BCCA == 0) {
+    if (g_Area == 0) {
         func_800E8388();
     } else {
         func_8011546C();
     }
 }
 
-/* Dispatch on D_8009BCCA (probably current area/mode): 0 -> func_80115584, else func_80115628 (overlay code). */
+/* Dispatch on g_Area (probably current area/mode): 0 -> func_80115584, else func_80115628 (overlay code). */
 void func_8002D6D8(void) {
-    if (D_8009BCCA == 0) {
+    if (g_Area == 0) {
         func_80115584();
     } else {
         func_80115628();
     }
 }
 
-/* Dispatch on D_8009BCCA (probably current area/mode): 1 -> func_801151F8, 0/2 -> func_800E84BC (overlay code). */
+/* Dispatch on g_Area (probably current area/mode): 1 -> func_801151F8, 0/2 -> func_800E84BC (overlay code). */
 void func_8002D714(void) {
-    switch (D_8009BCCA) {
+    switch (g_Area) {
     case 1:
         func_801151F8();
         break;
@@ -1480,7 +1480,7 @@ extern void (*D_8007C5F0[])(u8 *);
 extern s32 D_1F800174, D_1F800178, D_1F80017C, D_1F800180, D_1F800184, D_1F8000E4;
 #ifdef VERSION_JP
 extern u8 D_1F8001AE, D_1F8003CC;
-extern s32 D_1F800200;
+extern s32 sp_RandSeed;
 #endif
 
 /* Initialize the camera or run the stage callback and publish its coordinates. */
@@ -1509,12 +1509,12 @@ void func_8002D784(u8 *obj) {
         D_1F800286 = 0;
         *(u16 *)(obj + 0x58) = flags;
         obj[4]++;
-        if (*(s32 *)&D_8009BCC8 == 6) {
+        if (*(s32 *)&g_Stage == 6) {
             obj[4] = 2;
             SetGeomScreen(0x220);
             break;
         }
-        if (*(s32 *)&D_8009BCC8 == 0x60009) {
+        if (*(s32 *)&g_Stage == 0x60009) {
             obj[4] = 2;
             D_8009D6DD = 0;
             D_8009D6DE = 0;
@@ -1527,11 +1527,11 @@ void func_8002D784(u8 *obj) {
         SetGeomScreen(0x220);
         break;
     case 1:
-        D_8007C5F0[D_8009BCC8](obj);
-        func_8002A0A0(obj);
+        D_8007C5F0[g_Stage](obj);
+        Camera_SetMatrix(obj);
         goto publish;
     case 2:
-        D_8007C5F0[D_8009BCC8](obj);
+        D_8007C5F0[g_Stage](obj);
     publish:
         D_1F800174 = *(s32 *)(obj + 8);
         D_1F800178 = *(s32 *)(obj + 12);
@@ -1543,20 +1543,20 @@ void func_8002D784(u8 *obj) {
     case 3:
         switch (obj[5]) {
         case 0:
-            D_800A5398.active = 5;
-            D_800A5398.state = 5;
-            D_800A5398.inView = 0;
-            D_800A5398.substate = 0x40;
+            g_Player.active = 5;
+            g_Player.state = 5;
+            g_Player.inView = 0;
+            g_Player.substate = 0x40;
             obj[5]++;
             break;
         case 1:
-            if (D_8009C9D8[0] & 0x10) {
+            if (g_PadHeld[0] & 0x10) {
                 obj[5]++;
                 D_1F8003CC = 2;
             }
             break;
         case 2:
-            if (D_8009C9D8[1] & 0x20) {
+            if (g_PadHeld[1] & 0x20) {
                 obj[5]++;
             }
             break;
@@ -1564,7 +1564,7 @@ void func_8002D784(u8 *obj) {
             if (D_1F8001F4 == 0) {
                 D_1F8003CC = 1;
                 D_1F8001F8 = 0;
-                D_1F800200 = 0x45;
+                sp_RandSeed = 0x45;
                 obj[5]++;
             }
             break;
@@ -1575,7 +1575,7 @@ void func_8002D784(u8 *obj) {
             }
             break;
         case 5:
-            if (D_8009C9D8[0] & 0x10) {
+            if (g_PadHeld[0] & 0x10) {
                 obj[5]++;
             }
             break;
@@ -1602,7 +1602,7 @@ void func_8002D784(u8 *obj) {
    *567/4096, biased by -20 when positive, +20 otherwise. */
 s32 func_8002D964(void) {
     s32 t = D_800A38DC;
-    s32 v = D_8007D988[(t >> 8) / 360] * 567 >> 12;
+    s32 v = g_SinTable[(t >> 8) / 360] * 567 >> 12;
     if (t > 0) {
         v -= 20;
     } else {
@@ -1611,8 +1611,8 @@ s32 func_8002D964(void) {
     return (s16)v;
 }
 
-/* Table lookup D_8007D988[(D_800A38DC >> 8) / 360] scaled by 1027/4096 (probably a sine/angle table). */
+/* Table lookup g_SinTable[(D_800A38DC >> 8) / 360] scaled by 1027/4096 (probably a sine/angle table). */
 s32 func_8002D9D4(void) {
-    return (D_8007D988[(D_800A38DC >> 8) / 360] * 1027) >> 12;
+    return (g_SinTable[(D_800A38DC >> 8) / 360] * 1027) >> 12;
 }
 

@@ -11,10 +11,10 @@ void func_801381B4(Obj *obj) {
         obj->substate2++;
         obj->dirFlags = 1 - obj->dirFlags;
         obj->anim = D_8013EE08[16];
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         break;
     case 1:
-        if (func_80022A50(obj)) {
+        if (Anim_Tick(obj)) {
             obj->substate2++;
         }
         break;
@@ -24,10 +24,10 @@ void func_801381B4(Obj *obj) {
         obj->substate2++;
         obj->dirFlags = 1 - obj->dirFlags;
         obj->anim = D_8013EE08[8];
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         break;
     case 3:
-        if (func_80022A50(obj)) {
+        if (Anim_Tick(obj)) {
             obj->substate2++;
         }
         if (!obj->dirFlags) {
@@ -40,10 +40,10 @@ void func_801381B4(Obj *obj) {
         *(s16 *)&obj->unkAC = 14;
         obj->substate2++;
         obj->anim = D_8013EE08[14];
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         break;
     case 5:
-        if (func_80022A50(obj)) {
+        if (Anim_Tick(obj)) {
             obj->substate2++;
         }
         if (!obj->dirFlags) {
@@ -56,10 +56,10 @@ void func_801381B4(Obj *obj) {
         *(s16 *)&obj->unkAC = 9;
         obj->substate2++;
         obj->anim = D_8013EE08[9];
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         break;
     case 7:
-        if (func_80022A50(obj)) {
+        if (Anim_Tick(obj)) {
             obj->substate2++;
         } else if (!obj->dirFlags) {
             obj->xRef->w += 0x10000;
@@ -71,10 +71,10 @@ void func_801381B4(Obj *obj) {
         *(s16 *)&obj->unkAC = 12;
         obj->substate2++;
         obj->anim = D_8013EE08[12];
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         break;
     case 9:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (!obj->inView) {
             obj->substate2++;
         } else {
@@ -102,10 +102,10 @@ void func_801384AC(Obj *obj) {
         obj->substate2++;
         obj->dirFlags = 1 - obj->dirFlags;
         obj->anim = D_8013EE08[13];
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         break;
     case 1:
-        if (func_80022A50(obj)) {
+        if (Anim_Tick(obj)) {
             obj->substate2++;
         }
         break;
@@ -115,10 +115,10 @@ void func_801384AC(Obj *obj) {
         obj->substate2++;
         obj->dirFlags = 1 - obj->dirFlags;
         obj->anim = D_8013EE08[8];
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         break;
     case 3:
-        if (func_80022A50(obj)) {
+        if (Anim_Tick(obj)) {
             obj->substate2++;
         }
         if (!obj->dirFlags) {
@@ -131,10 +131,10 @@ void func_801384AC(Obj *obj) {
         *(s16 *)&obj->unkAC = 14;
         obj->substate2++;
         obj->anim = D_8013EE08[14];
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         break;
     case 5:
-        if (func_80022A50(obj)) {
+        if (Anim_Tick(obj)) {
             obj->substate2++;
         }
         if (!obj->dirFlags) {
@@ -147,10 +147,10 @@ void func_801384AC(Obj *obj) {
         *(s16 *)&obj->unkAC = 9;
         obj->substate2++;
         obj->anim = D_8013EE08[9];
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         break;
     case 7:
-        if (func_80022A50(obj)) {
+        if (Anim_Tick(obj)) {
             obj->substate2++;
         } else if (!obj->dirFlags) {
             obj->xRef->w += 0x10000;
@@ -162,10 +162,10 @@ void func_801384AC(Obj *obj) {
         *(s16 *)&obj->unkAC = 12;
         obj->substate2++;
         obj->anim = D_8013EE08[12];
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         break;
     case 9:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (!obj->inView) {
             obj->substate2++;
         } else {
@@ -208,12 +208,12 @@ void func_801387A4(Obj *obj) {
                 case 4:
                     *(s16 *)&obj->unkAC = 10;
                     obj->anim = D_8013EE08[10];
-                    func_800229FC(obj);
+                    Anim_ReloadCountdown(obj);
                     break;
                 case 5:
                     *(s16 *)&obj->unkAC = 11;
                     obj->anim = D_8013EE08[11];
-                    func_800229FC(obj);
+                    Anim_ReloadCountdown(obj);
                     break;
                 case 6:
                     /* Preserve the three-way dispatch for the animation index. */
@@ -232,14 +232,14 @@ void func_801387A4(Obj *obj) {
         obj->substate++;
         break;
     case 4:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (--obj->timer == -1) {
             obj->substate++;
             D_8009C3E9 = 2;
         }
         break;
     case 5:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (D_8009C3E9 >= 5) {
             obj->substate++;
         }
@@ -264,7 +264,7 @@ void func_801387A4(Obj *obj) {
             D_8009BCA8 = 0;
             D_8009BCA7 = 0;
             D_8009BCAA = 0;
-            D_8009BCA0.unk6 = 0;
+            g_GameState.unk6 = 0;
         }
         obj->substate++;
         break;

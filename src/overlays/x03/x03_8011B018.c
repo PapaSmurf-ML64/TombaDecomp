@@ -27,7 +27,7 @@ void func_8011B018(Obj *obj) {
         }
         SWING_ANIM(obj) = 3;
         obj->anim = D_80138C24;
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         return;
     case 1:
         obj->unk34 = (obj->unk34 + obj->velX) & 0xFFFF;
@@ -122,7 +122,7 @@ extern void *D_80138C28;
 
 /* Wind up, swing and launch the player in the chosen direction. */
 void func_8011B3A0(Obj *obj) {
-    Obj *player = &D_800A5398;
+    Obj *player = &g_Player;
 
     switch (obj->substate2) {
     case 0:
@@ -185,11 +185,11 @@ void func_8011B3A0(Obj *obj) {
         obj->substate2++;
         SWING_ANIM(obj) = 4;
         obj->anim = D_80138C28;
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         break;
     case 6:
         if (!obj->timer) {
-            func_8001FFE8(114);
+            Sound_PlayGetChannel(114);
             player->active = 1;
             player->timer = 18;
             player->unk9C = 1;
@@ -226,7 +226,7 @@ void func_8011B3A0(Obj *obj) {
         }
         /* fall through */
     case 7:
-        if (func_80022A50(obj)) {
+        if (Anim_Tick(obj)) {
             obj->animIndex = 0;
             obj->substate = 0;
             obj->substate2 = 0;
@@ -241,7 +241,7 @@ extern s16 D_8007B8B8, D_8007B8BA;
 /* Move the player toward the paired object or a fixed destination. */
 void func_8011B728(Obj *obj) {
     Obj *target = obj->parent;
-    Obj *player = &D_800A5398;
+    Obj *player = &g_Player;
     s32 dx, dy, dz;
     s16 *x;
 
@@ -262,21 +262,21 @@ void func_8011B728(Obj *obj) {
             *(volatile s16 *)&target->y.h.i = target->y.h.i + 48;
             SWING_ANIM(target) = 6;
             target->anim = D_80138C30;
-            func_800229FC(target);
+            Anim_ReloadCountdown(target);
         }
         break;
     case 1:
-        obj->unkB0 = func_80023168(target->xRef->h.i - D_800A53D8[1], target->y.h.i - D_800A53AE) & 255;
+        obj->unkB0 = Math_Atan2(target->xRef->h.i - D_800A53D8[1], target->y.h.i - g_PlayerY) & 255;
         dy = (obj->velX * D_8007D788[obj->unkB0]) >> 12;
         dx = (obj->velX * D_8007DB88[obj->unkB0]) >> 12;
         dz = target->xRef2->h.i - D_800A53DC[1];
         if (dz) {
             if (dz > 0) {
                 if ((D_800A53DC[1] += 4) > target->xRef2->h.i) {
-                    D_800A5398.xRef2->h.i = target->xRef2->h.i;
+                    g_Player.xRef2->h.i = target->xRef2->h.i;
                 }
             } else if ((D_800A53DC[1] -= 4) < target->xRef2->h.i) {
-                D_800A5398.xRef2->h.i = target->xRef2->h.i;
+                g_Player.xRef2->h.i = target->xRef2->h.i;
             }
         }
         player->xRef->w += dx * 256;
@@ -303,18 +303,18 @@ void func_8011B728(Obj *obj) {
         break;
     case 2:
         x = &D_8007B8B8;
-        obj->unkB0 = func_80023168(*x - D_800A53D8[1], D_8007B8BA - D_800A53AE) & 255;
+        obj->unkB0 = Math_Atan2(*x - D_800A53D8[1], D_8007B8BA - g_PlayerY) & 255;
         dy = (obj->velX * D_8007D788[obj->unkB0]) >> 12;
         dx = (obj->velX * D_8007DB88[obj->unkB0]) >> 12;
-        D_800A5398.xRef->w += dx * 256;
-        D_800A5398.y.w += dy * 256;
+        g_Player.xRef->w += dx * 256;
+        g_Player.y.w += dy * 256;
         dx = D_800A53D8[1] - *x + 16;
         if ((u16)dx > 32) {
             break;
         }
         /* Reduce speed before checking the vertical distance. */
         *(volatile s16 *)&obj->velX = 1024;
-        dx = D_800A53AE - D_8007B8BA + 16;
+        dx = g_PlayerY - D_8007B8BA + 16;
         if ((u16)dx > 32) {
             break;
         }
@@ -323,8 +323,8 @@ void func_8011B728(Obj *obj) {
         obj->substate = 0;
         obj->substate2 = 0;
         D_8009C62A = 1;
-        D_800A5398.xRef->h.i = 2963;
-        D_800A5398.y.h.i = -1156;
+        g_Player.xRef->h.i = 2963;
+        g_Player.y.h.i = -1156;
         obj->unkA = 2;
         obj->y.h.i -= 48;
         break;
@@ -333,7 +333,7 @@ void func_8011B728(Obj *obj) {
 
 /* Bring the player to the swing and resume swinging after the catch. */
 void func_8011BB4C(Obj *obj) {
-    Obj *player = &D_800A5398;
+    Obj *player = &g_Player;
     s32 dx, dy;
     s32 y;
 
@@ -354,7 +354,7 @@ void func_8011BB4C(Obj *obj) {
         /* Finish both movement products before fetching the X pointer in v0
            for the range test. GCC otherwise reorders the Y update. */
         do {
-            obj->unkB0 = func_80023168(obj->xRef->h.i - D_800A53D8[1], obj->y.h.i - D_800A53AE) & 255;
+            obj->unkB0 = Math_Atan2(obj->xRef->h.i - D_800A53D8[1], obj->y.h.i - g_PlayerY) & 255;
             dx = (obj->velX * D_8007DB88[obj->unkB0]) >> 12;
             dy = (obj->velX * D_8007D788[obj->unkB0]) >> 12;
             *(s32 *)D_800A53D8 += dx * 256;
@@ -375,7 +375,7 @@ void func_8011BB4C(Obj *obj) {
         }
         /* Slow down before testing the vertical distance. */
         *(volatile s16 *)&obj->velX = 1024;
-        dx = D_800A53AE - obj->y.h.i + 16;
+        dx = g_PlayerY - obj->y.h.i + 16;
         if ((u16)dx > 32) {
             break;
         }
@@ -389,7 +389,7 @@ void func_8011BB4C(Obj *obj) {
         do {
             register Fix32 *src __asm__("v0") = obj->xRef;
             D_800A53D8[1] = src->h.i;
-            D_800A53AE = obj->y.h.i;
+            g_PlayerY = obj->y.h.i;
         } while (0);
         {
             register Fix32 *src __asm__("v0") = obj->xRef2;
@@ -398,7 +398,7 @@ void func_8011BB4C(Obj *obj) {
         obj->substate2++;
         break;
     case 2:
-        if (func_80022A50(obj)) {
+        if (Anim_Tick(obj)) {
             D_8009C62A = 0;
             obj->substate = 3;
             obj->substate2 = 0;
@@ -406,7 +406,7 @@ void func_8011BB4C(Obj *obj) {
             /* Finish the lift before fetching the animation. */
             *(volatile s16 *)&obj->y.h.i = obj->y.h.i - 48;
             obj->anim = D_80138C24;
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
         }
         break;
     }
@@ -447,14 +447,14 @@ void func_8011BDC0(Obj *obj) {
             *(volatile s16 *)&obj->y.h.i = obj->y.h.i + 48;
             obj->substate2++;
             obj->anim = D_80138C2C;
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
             break;
         case 1:
             if (obj->timer) {
                 obj->timer--;
-            } else if (func_80022A50(obj)) {
+            } else if (Anim_Tick(obj)) {
                 obj->substate2++;
-                D_800A53AE++;
+                g_PlayerY++;
             }
             break;
         case 2:
@@ -505,15 +505,15 @@ void func_8011BFDC(Obj *obj) {
         case 0:
             break;
         case 1:
-            if (func_80022A50(obj)) {
-                D_800A53AE--;
+            if (Anim_Tick(obj)) {
+                g_PlayerY--;
                 obj->substate = 3;
                 obj->substate2 = 0;
                 SWING_ANIM(obj) = 3;
                 /* Finish the lift before loading the new script. */
                 *(volatile s16 *)&obj->y.h.i = obj->y.h.i - 48;
                 obj->anim = D_80138C24;
-                func_800229FC(obj);
+                Anim_ReloadCountdown(obj);
             }
             break;
         }
@@ -576,7 +576,7 @@ void func_8011C174(Obj *obj) {
         init->animIndex = 0;
         obj->unk30 = x->h.i;
         obj->animSelect = y;
-        child = func_800183E4();
+        child = Actor_AllocType3();
         if (child) {
             child->active = 2;
             child->type = 56;
@@ -602,11 +602,11 @@ void func_8011C174(Obj *obj) {
             *(volatile s16 *)&obj->y.h.i = obj->y.h.i + 48;
             SWING_ANIM(obj) = 6;
             obj->anim = D_80138C30;
-            func_800229FC(obj);
+            Anim_ReloadCountdown(obj);
         }
         break;
     case 1:
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         side = obj->subtype & 4;
         switch (side != 0) {
         case 0:
@@ -620,7 +620,7 @@ void func_8011C174(Obj *obj) {
     case 2:
         break;
     case 3:
-        func_800187D4(obj);
+        Actor_FreeType4(obj);
         break;
     }
 }
@@ -660,7 +660,7 @@ void func_8011C3CC(Obj *obj) {
         frame = D_80134DD8[frame >> 3];
         SWING_ANIM(obj) = frame;
         obj->anim = D_80138C34[frame];
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         switch (obj->substate) {
         case 0:
             obj->velX = 64;
@@ -690,12 +690,12 @@ void func_8011C3CC(Obj *obj) {
             parent->xRef->w = start;
             parent->y.w = obj->unk34 + obj->velY2 * 256;
         }
-        func_80018C40(obj);
+        ObjList3_Push(obj);
         break;
     case 2:
         break;
     case 3:
-        func_80018780(obj);
+        Actor_FreeType3(obj);
         break;
     }
 }
@@ -707,14 +707,14 @@ s32 func_8011C648(Obj *obj) {
     if (!D_8009BCA2) {
         return 0;
     }
-    if ((D_8009BCA7 | D_8009BCA8) != 0 || D_800A5398.active == 2) {
+    if ((D_8009BCA7 | D_8009BCA8) != 0 || g_Player.active == 2) {
         return 0;
     }
     if ((u16)(D_800A53DC[1] - obj->xRef2->h.i + 45) >= 91) {
         return 0;
     }
     if ((u16)((D_800A53D8[1] - obj->xRef->h.i) + (obj->unk6C + D_800A5404)) <= obj->unk6E + D_800A5406) {
-        return (u16)((D_800A53AE - obj->y.h.i) + (D_800A5408 + obj->unk70)) <= D_800A540A + obj->unk72;
+        return (u16)((g_PlayerY - obj->y.h.i) + (D_800A5408 + obj->unk70)) <= D_800A540A + obj->unk72;
     }
     return 0;
 }
@@ -780,7 +780,7 @@ void func_8011C8EC(Obj *obj) {
     case 0:
         if (obj->inView && func_8011C648(obj)) {
             obj->substate2++;
-            D_800A5398.active = 2;
+            g_Player.active = 2;
             D_8009BCA7 = 1;
             D_8009BCA6 = 1;
             D_8009BCAA = 1;
@@ -796,11 +796,11 @@ void func_8011C8EC(Obj *obj) {
         break;
     case 1:
         if (--obj->timer == -1) {
-            D_800A5398.active = 5;
-            D_800A5398.state = 5;
+            g_Player.active = 5;
+            g_Player.state = 5;
             D_8009BCA6 = 0;
-            D_800A5398.inView = 0;
-            D_800A5398.substate = 64;
+            g_Player.inView = 0;
+            g_Player.substate = 64;
             obj->timer = 20;
             obj->substate2++;
             D_8009C0FC = 14;
@@ -810,8 +810,8 @@ void func_8011C8EC(Obj *obj) {
         break;
     case 2:
         if (obj->timer == 0) {
-            D_8009BCA0.unk3D = 3;
-            D_8009BCA0.unk4 = 1;
+            g_GameState.unk3D = 3;
+            g_GameState.unk4 = 1;
 #ifndef VERSION_JP
             D_1F8003D1 = 1;
 #endif
@@ -834,9 +834,9 @@ void func_8011C8EC(Obj *obj) {
         }
         obj->animStartFrame = obj->animIndex;
         obj->unk78 = obj->animIndex;
-        if (D_8009BCA0.unk3D == 1) {
+        if (g_GameState.unk3D == 1) {
             /* Set the task state before writing the six transition flags. */
-            volatile STask *task = D_1F8001D4;
+            volatile STask *task = sp_CurThread;
 
             task->exitRequest = 7;
             task->step = 0;
@@ -924,7 +924,7 @@ void func_8011CB9C(Obj *obj) {
             obj->xRef->w = parent->xRef->w + (x * 16);
             obj->y.w = parent->y.w + (y * 16);
             obj->inView = 1;
-            func_80018C8C(obj);
+            ObjList4_Push(obj);
             switch (obj->substate) {
             case 0:
                 if (obj->scriptControl) {
@@ -947,7 +947,7 @@ void func_8011CB9C(Obj *obj) {
                 break;
             }
         } else {
-            func_80022E44(obj);
+            Obj_DispatchIfVisible(obj);
             switch (obj->substate) {
             case 0:
                 {
@@ -981,7 +981,7 @@ void func_8011CB9C(Obj *obj) {
     case 2:
         break;
     case 3:
-        func_800187D4(obj);
+        Actor_FreeType4(obj);
         break;
     }
 }
@@ -995,7 +995,7 @@ extern u8 D_8009C12B;
 
 /* Select the object's starting state from the current area and progress. */
 void func_8011CF9C(Obj *obj) {
-    s32 area = D_8009BCA0.area;
+    s32 area = g_GameState.area;
     u8 *trigger;
 
     D_8009E454 = NULL;
@@ -1003,7 +1003,7 @@ void func_8011CF9C(Obj *obj) {
         obj->state = 5;
         obj->substate = 9;
     }
-    area = D_8009BCA0.area;
+    area = g_GameState.area;
     if ((area == 0 || area == 4) && D_8009C12B != 0xFF && D_8009BCEA == 4) {
         D_8009BCA2 = 1;
 #ifdef VERSION_JP

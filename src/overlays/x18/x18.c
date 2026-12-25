@@ -2,7 +2,7 @@
 
 /* Run the subtype callback and select area exits from player position and progress. */
 void func_80115628(Obj *obj) {
-    Obj *player = &D_800A5398;
+    Obj *player = &g_Player;
     u8 state = obj->substate;
 
     switch (state) {
@@ -15,23 +15,23 @@ void func_80115628(Obj *obj) {
         break;
     case 1:
         D_8007C5D4[obj->subtype](obj);
-        switch (D_8009BCCA) {
+        switch (g_Area) {
         case 1:
-            if (D_800A53AA < 20 && D_800A53AE >= -59) {
+            if (g_PlayerX < 20 && g_PlayerY >= -59) {
                 if (D_8009C155) {
-                    func_80029BD8((u8 *)obj, 1, 0);
+                    Event_TryStart((u8 *)obj, 1, 0);
                 } else {
                     goto blocked;
                 }
             } else if (player->x.h.i > 300 && player->y.h.i >= -59) {
-                func_80029BD8((u8 *)obj, 1, 2);
+                Event_TryStart((u8 *)obj, 1, 2);
                 break;
             }
             if (D_8009C155) {
                 if ((u32)((u16)player->x.h.i - 112) < 96 && player->z.h.i > 0) {
                     func_80029C80(160);
                     if (player->z.h.i > 90) {
-                        func_80029BD8((u8 *)obj, 1, 1);
+                        Event_TryStart((u8 *)obj, 1, 1);
                     }
                 }
             } else {
@@ -42,13 +42,13 @@ void func_80115628(Obj *obj) {
             if ((u32)(*(volatile u16 *)&player->x.h.i - 112) < 96 && player->z.h.i < 0) {
                 func_80029C80(160);
                 if (player->z.h.i < -90) {
-                    func_80029BD8((u8 *)obj, 1, 3);
+                    Event_TryStart((u8 *)obj, 1, 3);
                 }
             }
             break;
         case 2:
-            if (D_800A53AA < 20 && D_800A53AE >= -59) {
-                func_80029BD8((u8 *)obj, 1, 0);
+            if (g_PlayerX < 20 && g_PlayerY >= -59) {
+                Event_TryStart((u8 *)obj, 1, 0);
             }
             break;
         }
@@ -61,7 +61,7 @@ void func_80115628(Obj *obj) {
 
 /* In area 1 select entry 1 and resolve its offset from the table base. */
 void func_801158CC(u8 *out, u8 *table) {
-    if (D_8009BCCA == 1) {
+    if (g_Area == 1) {
         s32 offset = ((s32 *)table)[1];
         out[3] = 1;
         *(u8 **)(out + 4) = table + offset;
@@ -84,21 +84,21 @@ void func_801158F8(Obj *obj) {
         obj->unk1E = 4;
         obj->anim = D_8011BE40[obj->variant];
         obj->model = D_1F8002C8[3];
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         break;
     case 1:
         /* A scalar store keeps the camera Y load after the X update. */
         *(s16 *)((u8 *)obj + 0x12) = obj->unk30 - D_1F800176;
         obj->y.h.i = obj->unk34 - D_1F800186;
         obj->inView = 1;
-        func_80018C40(obj);
-        func_80022A50(obj);
+        ObjList3_Push(obj);
+        Anim_Tick(obj);
         break;
     case 2:
         obj->state++;
         break;
     case 3:
-        func_80018780(obj);
+        Actor_FreeType3(obj);
         break;
     }
 }
@@ -134,7 +134,7 @@ void func_80115A40(Obj *obj) {
         break;
     case 1:
         obj->inView = 1;
-        func_80018C40(obj);
+        ObjList3_Push(obj);
         nextSubstate = obj->substate;
         substate = nextSubstate;
         if (substate == state) {
@@ -169,7 +169,7 @@ void func_80115A40(Obj *obj) {
     case 2:
         break;
     case 3:
-        func_80018780(obj);
+        Actor_FreeType3(obj);
         break;
     }
 }
@@ -180,7 +180,7 @@ void func_80115BF0(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         if (D_1F800172 > 0 &&
-            (u16)(obj->xRef->h.i - D_1F80016A + 32) < 65 &&
+            (u16)(obj->xRef->h.i - sp_CameraX + 32) < 65 &&
             (u16)(obj->y.h.i - D_1F80016E + 48) < 97) {
             s32 mode = D_800A543A;
 
@@ -229,7 +229,7 @@ void func_80115D20(Obj *obj) {
     case 1: {
         s32 subtype;
 
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         subtype = obj->subtype;
         if (subtype == 0) {
             goto primary;
@@ -278,7 +278,7 @@ void func_80115D20(Obj *obj) {
     case 2:
         break;
     case 3:
-        func_800187D4(obj);
+        Actor_FreeType4(obj);
         break;
     }
 }

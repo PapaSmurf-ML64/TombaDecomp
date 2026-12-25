@@ -2,7 +2,7 @@
 
 /* Update movement according to the player state and check for held buttons. */
 void func_80115524(u8 *obj) {
-    Obj *player = &D_800A5398;
+    Obj *player = &g_Player;
 
     if (!D_8009BCA1) {
         switch (D_800A5436) {
@@ -13,14 +13,14 @@ void func_80115524(u8 *obj) {
         case 9:
         case 10:
         case 11:
-            func_8002A798(obj);
-            func_8002A480(obj);
+            Camera_TrackPlayerX(obj);
+            Camera_TrackPlayerY(obj);
             obj[0x3C] = obj[0x3D] = 0;
             break;
         case 4:
             if (player->padA8[1]) {
-                func_8002A798(obj);
-                func_8002A480(obj);
+                Camera_TrackPlayerX(obj);
+                Camera_TrackPlayerY(obj);
                 obj[0x3C] = obj[0x3D] = 0;
                 break;
             }
@@ -29,9 +29,9 @@ void func_80115524(u8 *obj) {
                 obj[0x3C] = obj[0x3D] = 0;
             }
             if (!obj[0x3C]) {
-                func_8002A798(obj);
+                Camera_TrackPlayerX(obj);
             }
-            func_8002A480(obj);
+            Camera_TrackPlayerY(obj);
             obj[0x3D] = 0;
             break;
         case 3:
@@ -39,9 +39,9 @@ void func_80115524(u8 *obj) {
                 *(u16 *)(obj + 0x58) = player->dirFlags & 1;
                 obj[0x3D] = 0;
             }
-            func_8002A798(obj);
+            Camera_TrackPlayerX(obj);
             if (!obj[0x3D]) {
-                func_8002A480(obj);
+                Camera_TrackPlayerY(obj);
             }
             break;
         case 1:
@@ -52,21 +52,21 @@ void func_80115524(u8 *obj) {
                 obj[0x3C] = obj[0x3D] = 0;
             }
             if (!obj[0x3C]) {
-                func_8002A798(obj);
+                Camera_TrackPlayerX(obj);
             }
             if (!obj[0x3D]) {
-                func_8002A480(obj);
+                Camera_TrackPlayerY(obj);
             }
             break;
         }
         func_8002A31C(obj);
     }
-    func_8002B704(obj);
+    Player_MovementSetup(obj);
     func_8002AFFC(obj);
 #ifdef VERSION_JP
-    if (!D_8009BCA7 && !player->unk9E && (D_8009C9D8[0] & 0xC)) {
+    if (!D_8009BCA7 && !player->unk9E && (g_PadHeld[0] & 0xC)) {
 #else
-    if (!D_8009BCA7 && !player->unk9E && (D_8009C9D8[0] & 0xC00)) {
+    if (!D_8009BCA7 && !player->unk9E && (g_PadHeld[0] & 0xC00)) {
 #endif
         func_8002B3E8(obj, 1);
     }
@@ -83,7 +83,7 @@ extern s16 D_801249EC[];
 
 /* Dispatch area updates, run the transition sequence and shake the camera in area seven. */
 void func_8011570C(Obj *obj) {
-    Obj *player = &D_800A5398;
+    Obj *player = &g_Player;
     Obj *child;
     s32 ready;
     s32 step;
@@ -102,7 +102,7 @@ void func_8011570C(Obj *obj) {
         } else {
             obj->subtype = 0;
             obj->substate++;
-            if (D_8009BCCA == 7) {
+            if (g_Area == 7) {
                 ((u8 *)obj)[0x6D] = 1;
                 ((u8 *)obj)[0x6E] = 2;
                 ((u8 *)obj)[0x6F] = 10;
@@ -111,7 +111,7 @@ void func_8011570C(Obj *obj) {
         break;
     case 1:
         if (D_8009BCA2) obj->substate++;
-        func_8002A798((u8 *)obj);
+        Camera_TrackPlayerX((u8 *)obj);
         func_8002A31C((u8 *)obj);
         func_8002AFFC((u8 *)obj);
         break;
@@ -120,14 +120,14 @@ void func_8011570C(Obj *obj) {
         D_8009BCEA = 0;
         break;
     case 4:
-        D_8009BCA0.unk7 = 1;
-        func_8001E31C(D_801249EC[D_8009BCCA], 0);
+        g_GameState.unk7 = 1;
+        func_8001E31C(D_801249EC[g_Area], 0);
         *(s16 *)obj->pad48 = 340;
         obj->substate++;
         break;
     case 5:
         if (--*(s16 *)obj->pad48 == -1) {
-            if (D_8009BCCA == 7) obj->substate = 12;
+            if (g_Area == 7) obj->substate = 12;
             else obj->substate++;
         }
         break;
@@ -139,10 +139,10 @@ void func_8011570C(Obj *obj) {
     case 7:
         if (D_8009BCDD == 1) {
             D_1F8001C6 = 2;
-            func_80020FAC();
+            Sound_StopAll();
             D_1F8001CC = 1;
-            D_1F8001CD = D_801249C8[D_8009BCCA];
-            func_80017154(1, D_8001F1C0);
+            D_1F8001CD = D_801249C8[g_Area];
+            Thread_Open(1, Movie_Thread);
             obj->substate++;
         }
         break;
@@ -151,7 +151,7 @@ void func_8011570C(Obj *obj) {
         break;
     case 9:
         D_1F8001C6 = 0;
-        if (D_8009BCCA == 7) {
+        if (g_Area == 7) {
 #ifndef VERSION_JP
             D_1F8003CE = 1;
 #endif
@@ -213,7 +213,7 @@ update:
             player->state = 1;
             player->substate = 48;
             player->substate2 = 0;
-            child = func_80018354();
+            child = Actor_AllocType2();
             if (child) {
                 child->active = 2;
                 child->type = 0x54;
@@ -224,10 +224,10 @@ update:
     case 14:
         if (D_8009BCDD == 1) obj->substate = 7;
 shake:
-        noise = func_80022570() & 7;
+        noise = Rand() & 7;
         base = ((s16 *)obj->pad48)[5] - 4;
         ((Fix32 *)obj->unk34)->h.i = base + noise;
-        noise = func_80022570() & 3;
+        noise = Rand() & 3;
         base = ((s16 *)obj->pad48)[6] - 2;
         D_1F8000F2 = base + noise;
         break;
@@ -241,15 +241,15 @@ void func_80115BF0(Obj *obj) {
 }
 
 extern s32 func_8002B06C(u8 *);
-extern void func_8002A9FC(u8 *);
-extern void func_8002ABC0(u8 *);
+extern void Camera_ApproachX(u8 *);
+extern void Camera_ApproachY(u8 *);
 
 /* Run the four movement update routines for the object. */
 void func_80115C10(u8 *obj) {
     func_8002AF44(obj);
     func_8002B06C(obj);
-    func_8002A9FC(obj);
-    func_8002ABC0(obj);
+    Camera_ApproachX(obj);
+    Camera_ApproachY(obj);
 }
 
 extern u16 D_801249FC[][16];
@@ -324,7 +324,7 @@ void func_80115D60(X14ModelList *out, u8 *file) {
     s16 index;
     u8 phase;
 
-    if (D_8009BCCA == 6) {
+    if (g_Area == 6) {
         if (!out->initialized) {
             func_80115C50(0, 0);
             func_80115C50(1, 0);
@@ -349,7 +349,7 @@ void func_80115D60(X14ModelList *out, u8 *file) {
                 LoadImage(&rect, D_80124BDC);
             }
         }
-    } else if (D_8009BCCA == 3) {
+    } else if (g_Area == 3) {
         if (!(D_1F8001F8 & 7)) {
             index = D_80124EA8[out->timer];
             if (++out->timer >= 6) {
@@ -375,7 +375,7 @@ void func_80115D60(X14ModelList *out, u8 *file) {
 #ifndef VERSION_JP
 /* Spawn a child carrying the parent state and position. */
 void func_80115F60(Obj *parent) {
-    Obj *child = func_800183E4();
+    Obj *child = Actor_AllocType3();
 
     if (child != 0) {
         s8 layer;
@@ -395,7 +395,7 @@ void func_80115F60(Obj *parent) {
 
 /* Spawn a child at the parent position with its substate and a lower draw priority. */
 void func_80115FEC(Obj *parent) {
-    Obj *child = func_800183E4();
+    Obj *child = Actor_AllocType3();
 
     if (child != 0) {
         s8 layer;
@@ -430,7 +430,7 @@ void func_8011606C(Obj *obj) {
         obj->model = D_1F8002D8;
         obj->state++;
         *(s16 *)((u8 *)obj + 0x20) = 120;
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         break;
     case 1:
         parent = obj->parent;
@@ -446,9 +446,9 @@ void func_8011606C(Obj *obj) {
             obj->y.h.i = parent->y.h.i + dy;
             *(s16 *)((u8 *)obj + 0x1A) = parent->z.h.i;
             if (!D_8009BCAA) {
-                func_80022A50(obj);
+                Anim_Tick(obj);
             }
-            func_80022E44(obj);
+            Obj_DispatchIfVisible(obj);
         } else {
             obj->state = 3;
         }
@@ -457,7 +457,7 @@ void func_8011606C(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        func_80018780(obj);
+        Actor_FreeType3(obj);
         break;
     }
 }
@@ -472,7 +472,7 @@ void func_80116210(Obj *obj) {
 
     switch (state) {
     case 0: {
-        volatile u16 *area = &D_8009BCCA;
+        volatile u16 *area = &g_Area;
         u16 palette;
         u8 currentState;
         u32 model;
@@ -489,7 +489,7 @@ void func_80116210(Obj *obj) {
         model = *(u32 *)0x1F8002DC;
         obj->state = currentState + 1;
         obj->model = model;
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         obj->timer = 9;
         break;
     }
@@ -511,10 +511,10 @@ void func_80116210(Obj *obj) {
 
                 obj->y.h.i = dy + parentY;
             }
-            if (func_80022A50(obj)) {
+            if (Anim_Tick(obj)) {
                 obj->state++;
             }
-            func_80022E44(obj);
+            Obj_DispatchIfVisible(obj);
             break;
         }
         }
@@ -523,7 +523,7 @@ void func_80116210(Obj *obj) {
         obj->state = state + 1;
         break;
     case 3:
-        func_80018780(obj);
+        Actor_FreeType3(obj);
         break;
     }
 }
@@ -531,7 +531,7 @@ void func_80116210(Obj *obj) {
 
 /* Spawn type 0x23 with the requested variant at the parent's position. */
 s32 func_801163EC(Obj *obj, s32 variant) {
-    Obj *child = func_800183E4();
+    Obj *child = Actor_AllocType3();
     /* The caller ignores the result. Keep the null allocation in v0 across the test. */
     register s32 z asm("v0") = (s32)child;
 
@@ -568,13 +568,13 @@ void func_80116464(Obj *obj) {
         obj->model = D_1F8002DC[0];
         *(s16 *)&obj->unkAC = 0;
         obj->anim = D_8012939C[obj->subtype];
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         break;
     case 1:
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         switch (obj->subtype) {
         case 0:
-            if (func_80022A50(obj)) {
+            if (Anim_Tick(obj)) {
                 obj->state = 3;
             }
             break;
@@ -583,7 +583,7 @@ void func_80116464(Obj *obj) {
         case 3:
             switch (obj->substate) {
             case 0:
-                obj->timer = D_80124F64[func_80022570() & 3];
+                obj->timer = D_80124F64[Rand() & 3];
                 obj->substate++;
                 obj->velY = D_80124F6C[obj->subtype];
                 break;
@@ -594,13 +594,13 @@ void func_80116464(Obj *obj) {
                 }
                 break;
             }
-            func_80022A50(obj);
+            Anim_Tick(obj);
             break;
         }
         break;
     case 2:
     case 3:
-        func_80018780(obj);
+        Actor_FreeType3(obj);
         break;
     }
 }
@@ -639,28 +639,28 @@ void func_8011662C(Obj *obj) {
             *(s16 *)&obj->unkAC = 0;
             obj->anim = animation;
         }
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         break;
     case 1:
         if (!D_8009BCAA) {
             obj->x.w += obj->velX << 8;
-            func_80022A50(obj);
+            Anim_Tick(obj);
             if (--obj->timer == -1) {
                 obj->state++;
             }
         }
-        func_80022E44(obj);
+        Obj_DispatchIfVisible(obj);
         break;
     case 2:
     case 3:
-        func_80018780(obj);
+        Actor_FreeType3(obj);
         break;
     }
 }
 
 /* Spawn type 0x4F at the parent's integer coordinates. */
 s32 func_80116778(Obj *obj) {
-    Obj *child = func_800183E4();
+    Obj *child = Actor_AllocType3();
     /* The caller ignores the result. Keep the null allocation in v0 across the test. */
     register s32 z asm("v0") = (s32)child;
 
@@ -696,21 +696,21 @@ void func_801167E0(Obj *obj) {
         animation = D_801293BC;
         *(s16 *)&obj->unkAC = 0;
         obj->anim = animation;
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         obj->timer = 120;
         break;
     case 1:
         if (--obj->timer == -1) {
             obj->state = 3;
         } else {
-            func_80022E44(obj);
-            func_80022A50(obj);
+            Obj_DispatchIfVisible(obj);
+            Anim_Tick(obj);
         }
         break;
     case 2:
         break;
     case 3:
-        func_80018780(obj);
+        Actor_FreeType3(obj);
         break;
     }
 }
@@ -734,12 +734,12 @@ void func_801168F0(Obj *obj) {
         animation = D_80129340;
         obj->model = model;
         obj->anim = animation;
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         break;
     }
     case 1:
-        if (func_80022E44(obj) != 0) {
-            func_80022A50(obj);
+        if (Obj_DispatchIfVisible(obj) != 0) {
+            Anim_Tick(obj);
         }
         {
             s32 subtype = obj->subtype;
@@ -759,7 +759,7 @@ void func_801168F0(Obj *obj) {
 #ifdef VERSION_JP
                 D_8009BCA4 = 2;
 #else
-                D_8009BCA0.unk4 = 2;
+                g_GameState.unk4 = 2;
 #endif
                 obj->dirFlags = 0x60;
                 func_8004FB54(0x60);
@@ -780,7 +780,7 @@ void func_801168F0(Obj *obj) {
     case 2:
         break;
     case 3:
-        func_80018780(obj);
+        Actor_FreeType3(obj);
         break;
     }
 }
@@ -808,12 +808,12 @@ void func_80116A60(Obj *obj) {
     }
     case 1:
         obj->inView = 1;
-        func_80018C40(obj);
+        ObjList3_Push(obj);
         break;
     case 2:
         break;
     case 3:
-        func_80018780(obj);
+        Actor_FreeType3(obj);
         break;
     }
 }
@@ -843,18 +843,18 @@ void func_80116B14(Obj *obj) {
         obj->unkD = 0;
         obj->model = D_1F8002D4[0];
         obj->anim = D_801293D0[subtype];
-        func_800229FC(obj);
+        Anim_ReloadCountdown(obj);
         break;
     }
     case 1:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         obj->inView = 1;
-        func_80018C40(obj);
+        ObjList3_Push(obj);
         break;
     case 2:
         break;
     case 3:
-        func_80018780(obj);
+        Actor_FreeType3(obj);
         break;
     }
 }
@@ -874,7 +874,7 @@ void func_80116C1C(Obj *parent, s16 x, s16 y, s16 z) {
     GteSVec *vertices;
 
     for (i = 0; i < 12; i++) {
-        child = func_800183E4();
+        child = Actor_AllocType3();
         if (child) {
             child->active = 1;
             child->type = 0x61;
@@ -885,12 +885,12 @@ void func_80116C1C(Obj *parent, s16 x, s16 y, s16 z) {
             child->y.h.i = parent->y.h.i + y;
             child->xRef2->h.i = parent->xRef2->h.i + z;
             child->dirFlags = i * 21;
-            child->unk84 = (func_80022570() & 3) << 8;
+            child->unk84 = (Rand() & 3) << 8;
             child->unk88 = 0x100;
             child->rot = 0;
             child->animStartFrame = heights.height[child->variant];
             child->unk30 = 240;
-            child->timer = (func_80022570() & 15) + 1;
+            child->timer = (Rand() & 15) + 1;
             child->parent = parent;
             ((GteMatrix *)child->pad48)->t[0] = x;
             ((GteMatrix *)child->pad48)->t[1] = y;

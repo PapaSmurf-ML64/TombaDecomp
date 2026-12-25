@@ -11,9 +11,9 @@ void func_8011EEE4(Obj *obj) {
 #ifdef VERSION_JP
         if (obj->unk38 < 128) {
 #else
-        if (obj->unk38 < 128 && D_8009BCCA != 7) {
+        if (obj->unk38 < 128 && g_Area != 7) {
 #endif
-            work->variant = D_80125454[func_80022570() & 15];
+            work->variant = D_80125454[Rand() & 15];
             if (work->variant == 0) {
                 work->repeats = 2;
             } else {
@@ -29,13 +29,13 @@ void func_8011EEE4(Obj *obj) {
         func_8011EB94();
         break;
     case 1:
-        if (func_80022A50(obj)) {
+        if (Anim_Tick(obj)) {
             func_8011CBD0(obj, 21);
             obj->unk7++;
         }
         break;
     case 2:
-        if (func_80022A50(obj)) {
+        if (Anim_Tick(obj)) {
             func_80022474(obj);
             if (work->variant == 0) {
                 func_80123760(obj, (u8)work->angle);
@@ -51,7 +51,7 @@ void func_8011EEE4(Obj *obj) {
         }
         break;
     case 3:
-        if (func_80022A50(obj)) {
+        if (Anim_Tick(obj)) {
             if (work->repeats) {
                 work->repeats--;
                 if (work->repeats == 1) {
@@ -73,7 +73,7 @@ void func_8011EEE4(Obj *obj) {
         }
         break;
     case 4:
-        func_80022A50(obj);
+        Anim_Tick(obj);
         if (--obj->timer == -1) {
             obj->substate++;
             obj->substate2 = 0;

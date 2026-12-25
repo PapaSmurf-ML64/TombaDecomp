@@ -8,7 +8,7 @@
 void func_800ED1D4(Obj *obj, u8 type);
 void func_800ED298(Obj *obj);
 void func_800E80C0(Obj *obj);
-void func_800227A4(Obj *obj, s32 angle, s32 speed);
+void Obj_SetVelocityFromAngle2(Obj *obj, s32 angle, s32 speed);
 void func_800E8BD0(Obj *obj);
 extern u16 LoadClut(void *clut, s32 x, s32 y);
 
@@ -16,7 +16,7 @@ extern u16 LoadClut(void *clut, s32 x, s32 y);
 #define COPY16(d, s) COPY4(d, s); COPY4(d, s); COPY4(d, s); COPY4(d, s)
 #define COPY32(d, s) COPY16(d, s); COPY16(d, s)
 
-/* D_800A39D0.w4 and .img read as plain globals (the struct view changes
+/* g_MapView.w4 and .img read as plain globals (the struct view changes
    the register allocation). */
 extern u16 D_800A39DC;
 extern u32 *D_800A39E4;
@@ -185,7 +185,7 @@ void func_800EAED4(void) {
     }
     if (D_8009C618 != 3) {
         count++;
-        ORDER_ENTRY(i) = &D_800A5398;
+        ORDER_ENTRY(i) = &g_Player;
     }
     for (j = 0; j < count; j++) {
         best = j;
@@ -213,7 +213,7 @@ void func_800EAED4(void) {
         }
     }
     if (D_8009C618 == 3) {
-        D_800A5398.depth = -12;
+        g_Player.depth = -12;
     }
 }
 
@@ -242,9 +242,9 @@ void func_800EB180(Obj *obj) {
     for (row = 0; row < 10; row++) {
         s16 *tiles;
 #ifdef VERSION_EU
-        cell = start + (y + row) * *(u16 *)((u8 *)&D_800A39D0 + 0x10);
+        cell = start + (y + row) * *(u16 *)((u8 *)&g_MapView + 0x10);
 #else
-        cell = start + (y + row) * D_800A39D0.w4;
+        cell = start + (y + row) * g_MapView.w4;
 #endif
         tiles = (s16 *)D_800B0680;
         tiles[out++] = cell;
@@ -280,21 +280,21 @@ void func_800EB328(Obj *obj) {
 
     buf = D_800EDAE8;
     func_800EA7A8(0, (u32 *)buf);
-    func_8001745C(buf, 768, 0, 128, 256);
+    Gfx_LoadImageXYWH(buf, 768, 0, 128, 256);
     DrawSync(0);
     buf = D_800EDAE8;
     func_800EA7A8(1, (u32 *)buf);
-    func_8001745C(buf, 896, 0, 64, 256);
+    Gfx_LoadImageXYWH(buf, 896, 0, 64, 256);
 #ifdef VERSION_EU
     buf = D_800EDAE8;
     func_800EA7A8(2, (u32 *)buf);
-    func_8001745C(buf, 64, 0, 64, 32);
+    Gfx_LoadImageXYWH(buf, 64, 0, 64, 32);
     buf = D_800EDAE8;
     func_800EA7A8(3, (u32 *)buf);
-    func_8001745C(buf, 64, 32, 64, 32);
+    Gfx_LoadImageXYWH(buf, 64, 32, 64, 32);
     buf = D_800EDAE8;
     func_800EA7A8(4, (u32 *)buf);
-    func_8001745C(buf, 64, 64, 64, 32);
+    Gfx_LoadImageXYWH(buf, 64, 64, 64, 32);
 #endif
     switch (D_800A5403) {
     case 0:
@@ -341,7 +341,7 @@ void func_800EB450(Obj *obj) {
     case 1:
         func_800EB328(obj);
         obj->inView = 1;
-        func_80018D40(obj);
+        ObjList6_Push(obj);
         break;
     case 2:
         obj->state = state + 1;
@@ -432,7 +432,7 @@ void func_800EB804(void) {
 #endif
     {
         s16 *bounds = D_800EDADC[D_800A53BC[1]];
-        Obj *player = &D_800A5398;
+        Obj *player = &g_Player;
 
         D_800A5404 = *bounds++;
         D_800A5406 = *bounds++;
