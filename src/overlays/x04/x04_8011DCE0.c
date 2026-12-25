@@ -488,7 +488,7 @@ void func_8011EAF4(Obj *obj, Obj *other) {
                     other->health -= 2;
                     if (other->health <= 0) {
                         other->health = 0;
-                        func_800E92D4(500, other->x.h.i, other->y.h.i, other->z.h.i);
+                        common_SpawnStageScoreDisplay(500, other->x.h.i, other->y.h.i, other->z.h.i);
                         other->active = 2;
                         facing = obj->dirFlags & 1;
                         other->state = 2;
@@ -503,7 +503,7 @@ void func_8011EAF4(Obj *obj, Obj *other) {
                     other->health -= 2;
                     if (other->health <= 0) {
                         other->health = 0;
-                        func_800E92D4(500, other->x.h.i, other->y.h.i, other->z.h.i);
+                        common_SpawnStageScoreDisplay(500, other->x.h.i, other->y.h.i, other->z.h.i);
                         other->active = 2;
                         facing = obj->dirFlags & 1;
                         other->state = 2;
@@ -526,7 +526,7 @@ void func_8011EAF4(Obj *obj, Obj *other) {
                 other->substate2 = 0;
 #endif
             } else {
-                func_800E92D4(500, other->x.h.i, other->y.h.i, other->z.h.i);
+                common_SpawnStageScoreDisplay(500, other->x.h.i, other->y.h.i, other->z.h.i);
                 other->active = 2;
 #ifdef VERSION_JP
                 {

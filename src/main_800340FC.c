@@ -235,7 +235,7 @@ void Player_Update(void) {
     PoolEC_Update();
 }
 
-extern void func_80101574(u8 *);
+extern void common_PlayerMainStateMachine(u8 *);
 extern void func_800E92C0(u8 *);
 extern void func_800EA898(u8 *);
 extern void func_800E9ED0(u8 *);
@@ -244,7 +244,7 @@ extern void func_800E9ED0(u8 *);
 void Obj_DispatchType0To3Overlay(u8 *obj) {
     switch (obj[2]) {
     case 0:
-        func_80101574(obj);
+        common_PlayerMainStateMachine(obj);
         break;
     case 1:
         func_800E92C0(obj);

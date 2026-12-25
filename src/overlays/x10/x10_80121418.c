@@ -588,7 +588,7 @@ void func_80122650(Obj *obj) {
             D_8009BCAA = 1;
             D_8009BCA6 = 1;
             obj->dirFlags = *facing & 1;
-            func_800EDDDC(&g_Player, 13, 0);
+            common_SetHudAnimAndLatch(&g_Player, 13, 0);
             g_Player.rot = 0;
             g_Player.xRef->h.i = obj->xRef->h.i;
             obj->y.h.i = g_Player.y.h.i + 8;

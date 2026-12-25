@@ -931,14 +931,14 @@ void func_8011A4B4(Obj *obj) {
         obj->padC3 = 0;
         obj->unkB0 = 0;
         D_8009B698[8] = 0;
-        func_800EE1F0(obj);
+        common_HandControlAndClear(obj);
         obj->depth = -8;
-        func_800FB464(obj);
+        common_SyncHealthOrGameOver(obj);
         obj->unkA4 = 0;
         obj->unk69 = 0;
         obj->velY = 0;
         obj->unk28 = D_80077244;
-        func_800EDEBC(obj, 57);
+        common_SetHudAnimIfChanged(obj, 57);
         obj->y.w += obj->velY2 << 8;
         Sound_Play(35, 36);
         Sound_PlayGetChannel(31);
@@ -954,12 +954,12 @@ void func_8011A4B4(Obj *obj) {
         obj->velY2 += 64;
         obj->y.w += obj->velY2 << 8;
         if (obj->velY2 > 0) {
-            func_800EDEBC(obj, 58);
+            common_SetHudAnimIfChanged(obj, 58);
             obj->unk9C = 2;
             obj->substate2++;
         }
         if (Coll_ClampOrProbeCeiling(obj)) {
-            func_800EDEBC(obj, 58);
+            common_SetHudAnimIfChanged(obj, 58);
             obj->unk9C = 2;
             obj->velY2 = 0;
             obj->substate2 = 3;
@@ -977,8 +977,8 @@ void func_8011A4B4(Obj *obj) {
             obj->velY2 = 1664;
         }
         if (obj->unk69 || Coll_ProbeGroundThreePoints(obj, 0, 0)) {
-            func_800EE1F0(obj);
-            func_800EDEBC(obj, 0);
+            common_HandControlAndClear(obj);
+            common_SetHudAnimIfChanged(obj, 0);
             obj->state = 1;
             obj->substate = 0;
             obj->substate2 = 0;
@@ -988,7 +988,7 @@ void func_8011A4B4(Obj *obj) {
     }
 }
 
-void func_80102978(Obj *);
+void common_AlignLinkedPickRot(Obj *);
 
 /* Align the player with the linked object, then release it on a button press. */
 void func_8011A7C0(Obj *obj) {
@@ -1010,8 +1010,8 @@ void func_8011A7C0(Obj *obj) {
             if (obj->xRef->h.i <= D_8009C650->xRef->h.i) {
                 obj->xRef->h.i = D_8009C650->xRef->h.i;
                 if (reached) {
-                    func_80102978(obj);
-                    func_80102AC4(obj);
+                    common_AlignLinkedPickRot(obj);
+                    common_StopAndCopyTableRot(obj);
                 }
             }
         } else {
@@ -1019,14 +1019,14 @@ void func_8011A7C0(Obj *obj) {
             if (obj->xRef->h.i >= D_8009C650->xRef->h.i) {
                 obj->xRef->h.i = D_8009C650->xRef->h.i;
                 if (reached) {
-                    func_80102978(obj);
-                    func_80102AC4(obj);
+                    common_AlignLinkedPickRot(obj);
+                    common_StopAndCopyTableRot(obj);
                 }
             }
         }
         if (obj->timer > 10) {
-            func_80102978(obj);
-            func_80102AC4(obj);
+            common_AlignLinkedPickRot(obj);
+            common_StopAndCopyTableRot(obj);
         }
         break;
     case 2:
@@ -1068,7 +1068,7 @@ void func_8011A7C0(Obj *obj) {
             }
             if (((Obj *)D_8009B698)->dirFlags != ((Obj *)D_8009B698)->unk2C) {
                 D_8009C650->substate2 = 7;
-                func_800EEF64(obj);
+                common_SetAnimFromStatus(obj);
                 Anim_ReloadCountdown(obj);
                 ((Obj *)D_8009B698)->dirFlags = ((Obj *)D_8009B698)->unk2C;
             }
@@ -1081,11 +1081,11 @@ void func_8011A7C0(Obj *obj) {
         if (Anim_Tick(obj)) {
             Sound_Play(34, 35);
             obj->velY2 = 0;
-            func_800EDEBC(obj, 29);
+            common_SetHudAnimIfChanged(obj, 29);
             obj->rot = 512;
             obj->substate2 = 4;
         } else {
-            func_80104028(obj);
+            common_HoldCurrentObjOnCircle(obj);
         }
         break;
     case 4:
@@ -1543,7 +1543,7 @@ void func_8011C0B0(Obj *obj, Obj *other) {
             obj->unkAC = 0;
             other->active = 2;
             other->scriptControl = 1;
-            func_800EDDDC(obj, 16, 0);
+            common_SetHudAnimAndLatch(obj, 16, 0);
             obj->active = 6;
             obj->state = 5;
             obj->substate = 101;
@@ -1653,7 +1653,7 @@ void func_8011C384(Obj *obj, Obj *other) {
             other->active = 2;
             other->scriptControl = 1;
             obj->unkAC = 0;
-            func_800EDDDC(obj, 16, 0);
+            common_SetHudAnimAndLatch(obj, 16, 0);
             obj->active = 6;
             obj->state = 5;
             obj->substate = 101;

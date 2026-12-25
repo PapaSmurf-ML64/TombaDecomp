@@ -981,11 +981,11 @@ void func_8011608C(Obj *obj) {
 #ifdef VERSION_JP
         player->substate = 100;
         player->substate2 = 0;
-        func_800EDE44(player, 2, 0);
+        common_StartAnimAtFrame(player, 2, 0);
 #else
         player->substate = 65;
         player->substate2 = 0;
-        func_800EDE44(player, 0, 0);
+        common_StartAnimAtFrame(player, 0, 0);
 #endif
         if (Player_ApproachAxisBy3(((X04Turn *)obj)->done)) {
             obj->substate++;
@@ -1017,7 +1017,7 @@ void func_8011608C(Obj *obj) {
             *(s16 *)((u8 *)obj + 0x30) = *(s16 *)((u8 *)obj + 0x32) = -100;
             obj->substate++;
             g_Player.y.h.i = -34;
-            func_800EDDDC(&g_Player, 1, 0);
+            common_SetHudAnimAndLatch(&g_Player, 1, 0);
             D_800A53C6 = 1;
         }
         break;
@@ -1043,7 +1043,7 @@ void func_8011608C(Obj *obj) {
     case 10:
         if (g_Player.substate2 == 2) {
             obj->substate++;
-            func_800EDDDC(&g_Player, 1, 0);
+            common_SetHudAnimAndLatch(&g_Player, 1, 0);
             D_800A539C = 5;
             D_800A539D = 101;
             g_Player.substate2 = 0;
@@ -1067,7 +1067,7 @@ void func_8011608C(Obj *obj) {
             *(s16 *)((u8 *)obj + 0x30) = *(s16 *)((u8 *)obj + 0x32) = -940;
             obj->substate++;
             g_Player.y.h.i = -874;
-            func_800EDDDC(&g_Player, 1, 0);
+            common_SetHudAnimAndLatch(&g_Player, 1, 0);
             D_800A53C6 = 1;
         }
         break;

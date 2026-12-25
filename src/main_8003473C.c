@@ -249,13 +249,13 @@ void Thrown_InitWindowAbovePlayer(u8 *o) {
 #endif
 }
 
-extern void func_800EA35C(s32, s32, s32, s32);
+extern void common_SpawnStage1Effect0C(s32, s32, s32, s32);
 extern u16 D_8007D60C[];
 extern s16 D_8007D5E4[], D_8007D5E6[], D_8007D608[], D_8007D60A[];
 extern u8 D_800A543C;
 extern Obj *D_8009E454;
 /* Signature inferred from the call at launch. The overlay handler is still a stub. */
-extern void func_800EBA70(u8, Obj *);
+extern void common_SpawnChildGroupAtParent(u8, Obj *);
 
 /* Keep the two direction pairs and projected point at their original stack offsets.
    The leading and trailing space reproduce the frame size. */
@@ -525,7 +525,7 @@ void Thrown_Swing(u8 *raw) {
             terrain = sp_GroundAttr;
             type = (terrain >> 5) & 15;
             if (!(terrain & 0x3000) && type < 4 && type != 0) {
-                func_800EA35C(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, (u8)obj->dirFlags);
+                common_SpawnStage1Effect0C(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, (u8)obj->dirFlags);
             }
 #endif
             Sound_PlayGetChannel(5);
@@ -686,7 +686,7 @@ void Thrown_Swing(u8 *raw) {
                     D_800A5444 >= 2 || D_8009BCA7) {
                     u8 *end;
 #ifdef VERSION_JP
-                    func_800EEDE0((u8 *)&g_Player);
+                    common_SelectMoveAnim((u8 *)&g_Player);
 #endif
                     end = D_8009B6A0;
                     D_800A5435 = 0;
@@ -698,7 +698,7 @@ void Thrown_Swing(u8 *raw) {
                 } else {
                     u8 *end;
 #ifndef VERSION_JP
-                    func_800EBA70(D_8009C61A, obj);
+                    common_SpawnChildGroupAtParent(D_8009C61A, obj);
 #endif
                     end = D_8009B6A0;
                     D_800A5435 = 0;
@@ -726,7 +726,7 @@ void Thrown_Swing(u8 *raw) {
                 } else {
                     u8 *end;
 #ifndef VERSION_JP
-                    func_800EBA70(D_8009C61A, obj);
+                    common_SpawnChildGroupAtParent(D_8009C61A, obj);
 #endif
                     end = D_8009B6A0;
                     D_800A5435 = 0;
@@ -862,7 +862,7 @@ void Thrown_Swing(u8 *raw) {
         D_800A539F = 0;
         *(u16 *)(state + 0x2C) = 13;
         if (*(u16 *)(state + 0x2E) != 13) {
-            func_800EEF64(obj);
+            common_SetAnimFromStatus(obj);
             Anim_Step(obj, 0);
             state = D_8009B698;
             *(u16 *)(state + 0x2E) = *(u16 *)(state + 0x2C);
@@ -1107,7 +1107,7 @@ s16 Obj_AngleToPlayer(Obj *obj) {
     return Math_AngleBetween(a, b);
 }
 
-extern void func_800EEDE0(u8 *);
+extern void common_SelectMoveAnim(u8 *);
 extern u8 D_800A545E;
 
 /* Slow the airborne object, trigger landing effects and report the end of flight. */
@@ -1128,7 +1128,7 @@ s32 Thrown_Flight(Obj *obj) {
         terrain = sp_GroundAttr;
         type = (terrain >> 5) & 15;
         if (!(terrain & 0x3000) && type < 4 && type != 0) {
-            func_800EA35C(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, (u8)obj->dirFlags);
+            common_SpawnStage1Effect0C(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, (u8)obj->dirFlags);
         }
 #endif
         Sound_PlayGetChannel(5);
@@ -1146,7 +1146,7 @@ s32 Thrown_Flight(Obj *obj) {
         *(u16 *)&obj->unkAA = angle;
         D_800A5435 = 0;
         state[0] = 0;
-        func_800EEDE0((u8 *)obj);
+        common_SelectMoveAnim((u8 *)obj);
         done = 1;
     }
     return done;
@@ -1463,7 +1463,7 @@ void Thrown_Update(u8 *raw) {
 #ifdef VERSION_JP
         func_jp_800EF1C8(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
 #else
-        func_800EBA70(D_8009C61A, obj);
+        common_SpawnChildGroupAtParent(D_8009C61A, obj);
 #endif
         break;
     case 1:
@@ -2076,7 +2076,7 @@ s32 Thrown_LandOrCatch(Obj *obj) {
         terrain = sp_GroundAttr;
         type = (terrain >> 5) & 15;
         if (!(terrain & 0x3000) && type < 4 && type != 0) {
-            func_800EA35C(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, (u8)obj->dirFlags);
+            common_SpawnStage1Effect0C(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, (u8)obj->dirFlags);
         }
 #endif
         Effect_Spawn(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
@@ -2417,7 +2417,7 @@ void Thrown_SwingCharge(u8 *raw) {
         if (!(g_PadHeld[0] & D_1F8003C8) || D_800A539C != 1 || D_800A543C ||
             D_800A5444 >= 2 || D_8009BCA7) {
 #ifdef VERSION_JP
-            func_800EEDE0((u8 *)&g_Player);
+            common_SelectMoveAnim((u8 *)&g_Player);
 #endif
             D_8009B698[0] = 0;
             obj->state = 2;
@@ -2426,7 +2426,7 @@ void Thrown_SwingCharge(u8 *raw) {
             D_8009BC9C = 0;
         } else {
 #ifndef VERSION_JP
-            func_800EBA70(D_8009C61A, obj);
+            common_SpawnChildGroupAtParent(D_8009C61A, obj);
 #endif
             THROW_ANGLE(obj) += (obj->dirFlags & 1) ? -64 : 64;
             obj->substate2 = 6;
@@ -2569,7 +2569,7 @@ void Thrown_SwingCharge(u8 *raw) {
         D_800A539F = 0;
         *(u16 *)(state + 0x2C) = 13;
         if (*(u16 *)(state + 0x2E) != 13) {
-            func_800EEF64(obj);
+            common_SetAnimFromStatus(obj);
             Anim_Step(obj, 0);
             state = D_8009B698;
             *(u16 *)(state + 0x2E) = *(u16 *)(state + 0x2C);

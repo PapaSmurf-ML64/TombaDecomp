@@ -183,7 +183,7 @@ void Item_ApplyHealth(Obj *obj) {
         u8 limit;
         u32 mirrored;
 
-        func_800E92D4(100, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+        common_SpawnStageScoreDisplay(100, obj->x.h.i, obj->y.h.i, obj->z.h.i);
         Sound_PlayGetChannel(9);
         if (!(obj->variant & 0x80)) {
             StageFlags_Set(obj->brightness);
@@ -211,7 +211,7 @@ void Item_ApplyHealth(Obj *obj) {
 
 /* Item handler: spawn effect at the object position using model table D_8007E868. */
 void ItemHandler_SpawnModelEffect(Obj *o) {
-    func_800E92D4(D_8007E868[(o->variant & 0x7F) * 2], o->x.h.i, o->y.h.i, o->z.h.i);
+    common_SpawnStageScoreDisplay(D_8007E868[(o->variant & 0x7F) * 2], o->x.h.i, o->y.h.i, o->z.h.i);
     if (!(o->variant & 0x80)) {
         StageFlags_Set(o->brightness);
     }

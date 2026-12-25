@@ -136,8 +136,8 @@ void func_8011A538(Obj *p) {
     }
 }
 
-void func_800EDFA0(Obj *obj);
-void func_8010E750(Obj *obj);
+void common_TiltFrameRestoreIdle(Obj *obj);
+void common_UpdateHorizSpeed(Obj *obj);
 
 /* Start flight, update contact and motion, and handle the action button. */
 void func_8011A650(Obj *obj) {
@@ -174,7 +174,7 @@ void func_8011A650(Obj *obj) {
                 child->z.h.i = obj->z.h.i;
                 child->xRef->h.i += obj->dirFlags & 1 ? -16 : 16;
             } else {
-                func_800EE1F0(obj);
+                common_HandControlAndClear(obj);
             }
         }
         obj->unk69 = 0;
@@ -195,7 +195,7 @@ void func_8011A650(Obj *obj) {
         *(s16 *)(D_8009B698 + 0x20) = 0;
         D_8009B698[5] = 0;
         obj->unkAC = 0;
-        func_800EEF64(obj);
+        common_SetAnimFromStatus(obj);
         Anim_ReloadCountdown(obj);
         *(s16 *)(D_8009B698 + 0x2E) = *(s16 *)(D_8009B698 + 0x2C);
         Sound_Play(2, 4);
@@ -209,9 +209,9 @@ void func_8011A650(Obj *obj) {
         obj->xRef->w += obj->velX2 * 256;
         obj->y.w += obj->velY2 * 256;
         obj->velY2 += 64;
-        func_8010E750(obj);
+        common_UpdateHorizSpeed(obj);
         if (obj->velY2 >= -899) {
-            func_800EDFA0(obj);
+            common_TiltFrameRestoreIdle(obj);
         }
         if (obj->velY2 > 0) {
             obj->unk84 = 0;
@@ -322,7 +322,7 @@ void func_8011AAF4(Obj *obj) {
         obj->xRef->w += obj->velX2 * 256;
         obj->y.w += obj->velY2 * 256;
         obj->velY2 += 64;
-        func_8010E750(obj);
+        common_UpdateHorizSpeed(obj);
         if (obj->unkAC == 2) {
 #ifdef VERSION_JP
             D_8009C650 = *(Obj **)((u8 *)obj + 0xD4);
@@ -355,7 +355,7 @@ void func_8011AAF4(Obj *obj) {
         } else if (!D_8009B698[0]) {
             if (!obj->unkC6) {
                 obj->dirFlags = (s8)D_8009B698[7];
-                func_800EDEBC(obj, 4);
+                common_SetHudAnimIfChanged(obj, 4);
                 obj->unk9D = 0;
                 obj->timer = 0;
                 obj->unk84 = 0;
@@ -375,7 +375,7 @@ void func_8011AAF4(Obj *obj) {
     }
 }
 
-void func_8011032C(Obj *obj);
+void common_SlowHorizGroupThresholds(Obj *obj);
 
 /* Reset the linked state, update the object's flight, and handle its exit conditions. */
 void func_8011ADC0(Obj *obj) {
@@ -387,7 +387,7 @@ void func_8011ADC0(Obj *obj) {
         obj->unk88 = obj->dirFlags & 1 ? 240 : 16;
         obj->rot = 0;
 #else
-        func_800ED788(obj);
+        common_ClearHudActionState(obj);
 #endif
         obj->unk9D = 1;
         obj->padC8[0] = 0;
@@ -405,7 +405,7 @@ void func_8011ADC0(Obj *obj) {
         /* The raw store keeps the vertical offset load after updating X. */
         *(s32 *)obj->xRef += D_8009BCAC * 256;
         obj->y.w += D_8009BCAE * 256;
-        func_8011032C(obj);
+        common_SlowHorizGroupThresholds(obj);
         obj->xRef->w += obj->velX2 * 256;
         obj->y.w += obj->velY2 * 256;
         obj->velY2 += 64;
@@ -428,7 +428,7 @@ void func_8011ADC0(Obj *obj) {
             obj->unk88 = obj->dirFlags & 1 ? 240 : 16;
             obj->rot = 0;
 #else
-            func_800ED788(obj);
+            common_ClearHudActionState(obj);
 #endif
             obj->unkAC = 1;
             obj->unk9C = 2;
@@ -438,7 +438,7 @@ void func_8011ADC0(Obj *obj) {
         if (!D_8009B698[0]) {
             if (!obj->unkC6) {
                 obj->unkAC = 0;
-                func_800EDEBC(obj, 4);
+                common_SetHudAnimIfChanged(obj, 4);
                 obj->unk9D = 0;
                 obj->unk9C = 1;
                 obj->unk84 = 0;

@@ -461,7 +461,7 @@ void Player_RunTypeRoutine(void) {
     switch (*t) {
     case 0:
         if (g_Stage == 9) {
-            func_800EDDDC(&g_Player, 0, 0);
+            common_SetHudAnimAndLatch(&g_Player, 0, 0);
         }
         break;
     case 1:
@@ -500,7 +500,7 @@ extern s16 D_jp_80075ACC[];
         switch (ptype) { \
         case 0: \
             if (g_Stage == 9) { \
-                func_800EDDDC(&g_Player, 0, 0); \
+                common_SetHudAnimAndLatch(&g_Player, 0, 0); \
             } \
             break; \
         case 1: \

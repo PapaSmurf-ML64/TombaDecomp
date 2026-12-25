@@ -693,7 +693,7 @@ void func_80117934(Obj *obj) {
     case 0:
         if (D_8009BCEA) {
             if (D_800A53DC[1] < 0x50) {
-                func_800EDEBC(&g_Player, 0x2C);
+                common_SetHudAnimIfChanged(&g_Player, 0x2C);
                 D_800A539C = 5;
                 D_800A539D = 0x65;
                 D_800A539E = 0;
@@ -711,7 +711,7 @@ void func_80117934(Obj *obj) {
             }
         } else {
             if (D_800A53DC[1] < 0x64) {
-                func_800EDEBC(&g_Player, 0x2B);
+                common_SetHudAnimIfChanged(&g_Player, 0x2B);
                 D_800A539C = 5;
                 D_800A539D = 0x65;
                 D_8009BCA2 = 1;
@@ -793,14 +793,14 @@ void func_80117934(Obj *obj) {
         break;
     case 4:
         if (--obj->unk8 <= 0) {
-            func_800EDDDC(&g_Player, 0x24, 0);
+            common_SetHudAnimAndLatch(&g_Player, 0x24, 0);
             obj->unk8 = 60;
             obj->substate2++;
         }
         break;
     case 5:
         if (--obj->unk8 <= 0) {
-            func_800EDEBC(&g_Player, 0x2B);
+            common_SetHudAnimIfChanged(&g_Player, 0x2B);
             obj->substate2++;
         }
         break;

@@ -157,7 +157,7 @@ void func_801327B8(Obj *obj) {
 
                     *flags |= 2;
                 }
-                func_800EDDDC((Obj *)(player - 1), 13, 0);
+                common_SetHudAnimAndLatch((Obj *)(player - 1), 13, 0);
                 /* Keep the timer store ahead of the flag load. */
                 do {
                     obj->timer = 2;
@@ -333,7 +333,7 @@ void func_801327B8(Obj *obj) {
                     Obj_SpawnVelMode5(16, 0, (s32)&pos);
                     ((struct { u8 v; } *)&D_8009BCA6)->v = 0;
                     obj->state = 3;
-                    func_800EA86C(1, obj->x.h.i, obj->y.h.i - 32, obj->z.h.i);
+                    common_SpawnStageEffect(1, obj->x.h.i, obj->y.h.i - 32, obj->z.h.i);
                     {
                         u32 *flags = &D_8009BCEC;
 
@@ -346,7 +346,7 @@ void func_801327B8(Obj *obj) {
                     Obj_SpawnVelMode5(16, 0, (s32)&pos);
                     Obj_SpawnVelMode5(16, 0, (s32)&pos);
                     Audio_InvalidateAndRestart(3, 0);
-                    func_800EA86C(1, obj->x.h.i, obj->y.h.i - 32, obj->z.h.i);
+                    common_SpawnStageEffect(1, obj->x.h.i, obj->y.h.i - 32, obj->z.h.i);
                     {
                         u32 *flags = &D_8009BCEC;
 

@@ -3,7 +3,7 @@
 extern u16 D_800A544E;
 
 /* Project offsets from the player angle, then restore the saved offsets and wait ten ticks. */
-void func_800ECF74(Obj *o) {
+void common_ProjectOffsetWait10(Obj *o) {
     /* Keep the angle across both projections and finish saving X after the other coordinates. */
     s32 length;
     register s32 angle asm("s0");
@@ -85,7 +85,7 @@ void func_800ECF74(Obj *o) {
 }
 
 /* Copy the child's visibility and follow its rotation after contact. */
-void func_800ED15C(Obj *obj) {
+void common_FollowChildRotAfterHit(Obj *obj) {
     /* Preserve the parent and child separately across visibility checks. */
     register Obj *o asm("s0") = obj;
     register Obj *child asm("s1");
@@ -150,7 +150,7 @@ void func_800ED15C(Obj *obj) {
 }
 
 /* Set bounds by subtype and start the contact response when the second flag is set. */
-void func_800ED2F4(Obj *o) {
+void common_InitSubtypeContactResp(Obj *o) {
     switch (o->state) {
     case 0:
         switch (o->variant) {
@@ -193,7 +193,7 @@ void func_800ED2F4(Obj *o) {
         Obj_DispatchIfVisible(o);
         switch (o->variant) {
         case 1:
-            func_800ED15C(o);
+            common_FollowChildRotAfterHit(o);
             break;
         case 0:
         case 2 ... 8:
@@ -208,7 +208,7 @@ void func_800ED2F4(Obj *o) {
                     }
                     break;
                 case 1:
-                    func_800ECF74(o);
+                    common_ProjectOffsetWait10(o);
                     break;
                 }
             }

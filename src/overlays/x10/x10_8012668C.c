@@ -41,7 +41,7 @@ void func_8012668C(Obj *obj) {
             D_800A539C = 5;
             D_800A539D = 100;
             D_800A539E = 0;
-            func_800EDDDC(&g_Player, 30, 0);
+            common_SetHudAnimAndLatch(&g_Player, 30, 0);
             g_PlayerY = -30;
             obj->unk34 = -30 * 65536;
             obj->timer = 60;
@@ -470,7 +470,7 @@ void func_8012741C(Obj *obj) {
             D_800A539C = 5;
             D_800A539D = 100;
             D_800A539E = 0;
-            func_800EDDDC(&g_Player, 30, 0);
+            common_SetHudAnimAndLatch(&g_Player, 30, 0);
             g_PlayerY = -210;
             obj->unk34 = -210 * 65536;
 #ifndef VERSION_JP
@@ -509,7 +509,7 @@ void func_8012741C(Obj *obj) {
         break;
     case 5:
         func_801264F8(obj, 1);
-        func_800EDDDC(&g_Player, 71, 0);
+        common_SetHudAnimAndLatch(&g_Player, 71, 0);
 #ifdef VERSION_JP
         g_Player.y.h.i -= 18;
 #else

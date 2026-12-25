@@ -126,7 +126,7 @@ void func_80121748(Obj *obj) {
             if (!(D_1F8001F8 & 15)) {
                 Sound_Play(29, 0);
             }
-            func_800EDEBC(obj, 37);
+            common_SetHudAnimIfChanged(obj, 37);
             if (g_PadHeld[0] & X01_BTN_UP) {
                 if (D_8009E454->y.h.i - D_8009E454->unk38 - 16 < obj->y.h.i) {
                     obj->y.w -= 0x18000;
@@ -175,12 +175,12 @@ void func_80121748(Obj *obj) {
                 Sound_Play(29, 0);
             }
             if (g_PadHeld[0] & 0x10) {
-                func_800EDEBC(obj, 37);
+                common_SetHudAnimIfChanged(obj, 37);
                 if (D_8009E454->y.h.i - D_8009E454->unk38 - 16 < obj->y.h.i) {
                     obj->y.w -= 0x18000;
                 }
             } else {
-                func_800EDEBC(obj, 74);
+                common_SetHudAnimIfChanged(obj, 74);
                 obj->y.w += 0x28000;
             }
         }
@@ -259,7 +259,7 @@ checkChild:
             obj->velY = 0;
             obj->velX2 = 0;
             obj->velY2 = 0;
-            func_800ED788(obj);
+            common_ClearHudActionState(obj);
             D_8009B698[4] = 0;
             obj->substate = 2;
             obj->substate2 = 3;
@@ -278,7 +278,7 @@ checkChild:
         }
 #endif
         obj->unk88 = 0;
-        func_8010D678(obj, 2);
+        common_HandleButtonByHoldMode(obj, 2);
         func_801215FC(obj);
         break;
     case 4:
@@ -411,7 +411,7 @@ void func_8012228C(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        func_800EDEBC(obj, 10);
+        common_SetHudAnimIfChanged(obj, 10);
         obj->rot = 0;
         obj->unkB6 = 0;
         *(s16 *)(D_8009B698 + 2) = 0;
@@ -451,9 +451,9 @@ void func_8012228C(Obj *obj) {
         }
         *(s16 *)(D_8009B698 + 2) = 1;
         if (!(g_PadHeld[0] & X01_BTN_UD)) {
-            func_800EDEBC(obj, 12);
+            common_SetHudAnimIfChanged(obj, 12);
         } else if (g_PadHeld[0] & X01_BTN_UP) {
-            func_800EDEBC(obj, 45);
+            common_SetHudAnimIfChanged(obj, 45);
             obj->y.w -= 0x18000;
             Coll_ProbeSurfaceBelow((u8 *)obj, (s16)(obj->xRef->h.i + ((obj->dirFlags & 1) ? -4 : 4)),
                           (s16)(obj->y.h.i - 21));
@@ -461,7 +461,7 @@ void func_8012228C(Obj *obj) {
                 Sound_Play(29, 0);
             }
         } else if (g_PadHeld[0] & X01_BTN_DOWN) {
-            func_800EDEBC(obj, 12);
+            common_SetHudAnimIfChanged(obj, 12);
             if (!(D_1F8001F8 & 15)) {
                 Sound_Play(29, 0);
             }
@@ -644,7 +644,7 @@ projectPerpendicular:
             obj->rot = 0;
             obj->substate2 = 3;
 #else
-            func_800ED788(obj);
+            common_ClearHudActionState(obj);
             obj->substate = 2;
             obj->substate2 = 3;
 #endif
@@ -687,12 +687,12 @@ void func_80122B1C(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        func_8010664C(obj);
+        common_InitSlideSpeedClamp(obj);
         /* fall through */
     case 1:
-        func_80106710(obj);
-        func_8010FAB0(obj);
-        func_800EDD2C(obj);
+        common_SlideHighSpeedTurnSfx(obj);
+        common_ApplySpeedAdjustClamp(obj);
+        common_MoveWithWindDrift(obj);
         if (!obj->unkBE) {
             if (D_8009B698[8] == obj->dirFlags) {
                 obj->unk9C = 1;
@@ -726,7 +726,7 @@ void func_80122B1C(Obj *obj) {
 #endif
             obj->substate2 = 2;
         }
-        func_800EF40C(obj);
+        common_ContactResponseOrFall(obj);
         pressed = sp_PadPressed;
         if (pressed & D_1F8003C6) {
 #ifndef VERSION_JP
@@ -759,12 +759,12 @@ void func_80122B1C(Obj *obj) {
             }
 #endif
             if (!(D_1F8001F8 & 7)) {
-                func_800EA16C(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 0);
+                common_SpawnShortAreaEffect(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 0);
             }
         }
         break;
     case 2:
-        func_8010DCCC(obj);
+        common_DecelHorizFourBands(obj);
         Obj_SetVelocityFromAngle2(obj, (s16)obj->unkB6, obj->unkB2);
         Obj_ApplyVelocity(obj);
         if (!obj->unkB2) {
@@ -789,10 +789,10 @@ void func_80122B1C(Obj *obj) {
             obj->brightness = 0;
             obj->substate2 = 1;
         }
-        func_800EF40C(obj);
+        common_ContactResponseOrFall(obj);
         break;
     }
-    func_800ED840(obj, 1);
+    common_SetRotFromIndexTable(obj, 1);
 }
 
 /* Follow the falling item with the camera and scatter effects until landing. */
@@ -1001,7 +1001,7 @@ void func_801233E0(Obj *obj, Obj *other) {
         break;
     case 2:
         Sound_PlayGetChannel(7);
-        func_800E92D4(500, other->x.h.i, other->y.h.i, other->z.h.i);
+        common_SpawnStageScoreDisplay(500, other->x.h.i, other->y.h.i, other->z.h.i);
         other->unk7A = obj->xRef->h.i > other->xRef->h.i;
         other->active = 2;
         other->state = 2;
@@ -1874,7 +1874,7 @@ void func_80124EC0(Obj *obj, Obj *other) {
         result = Contact_ResetTimerOnReact2((u8 *)obj, (u8 *)other);
         if (result) {
             if (result == 2) {
-                func_800E92D4(500, other->x.h.i, other->y.h.i, other->z.h.i);
+                common_SpawnStageScoreDisplay(500, other->x.h.i, other->y.h.i, other->z.h.i);
             }
             if (other->active != 3) {
                 if (result == 2) {
@@ -1914,7 +1914,7 @@ void func_80124EC0(Obj *obj, Obj *other) {
             break;
         case 2:
             if (!(other->active & 2)) {
-                func_800E92D4(500, other->x.h.i, other->y.h.i, other->z.h.i);
+                common_SpawnStageScoreDisplay(500, other->x.h.i, other->y.h.i, other->z.h.i);
                 other->active = 2;
                 piece = *(Obj **)other->padA8;
                 piece->health = 0;

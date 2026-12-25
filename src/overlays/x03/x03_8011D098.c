@@ -23,7 +23,7 @@ void func_8011D098(Obj *obj) {
         obj->unk69 = 0;
         obj->unkA2 = 2;
         obj->dirFlags &= 1;
-        func_800EDEBC(obj, 0x2B);
+        common_SetHudAnimIfChanged(obj, 0x2B);
         OBJ_UNK_F6(obj) = obj->xRef2->h.i;
         g_GameState.unk7 = 1;
         g_GameState.eventLock = 1;
@@ -33,7 +33,7 @@ void func_8011D098(Obj *obj) {
         Anim_Tick(obj);
         obj->xRef2->h.i++;
         if ((obj->velX2 -= 2) == 0) {
-            func_800EDEBC(obj, 0x2C);
+            common_SetHudAnimIfChanged(obj, 0x2C);
             obj->inView = 0;
             obj->depth = 0;
             obj->unk9C = 0;
@@ -117,7 +117,7 @@ void func_8011D098(Obj *obj) {
     case 6:
         obj->unkB2 = 0;
         obj->unkA2 = 1;
-        func_800EDEBC(obj, 0x42);
+        common_SetHudAnimIfChanged(obj, 0x42);
         Sound_PlayGetChannel(0x20);
         obj->unkAB = 1;
         obj->timer = 120;
@@ -158,7 +158,7 @@ void func_8011D4F4(Obj *obj) {
     case 0:
         obj->unkB2 = 0;
         obj->unkA2 = 1;
-        func_800EDEBC(obj, 0x42);
+        common_SetHudAnimIfChanged(obj, 0x42);
         Sound_PlayGetChannel(0x20);
         obj->unkAB = 1;
         obj->timer = 120;
@@ -172,7 +172,7 @@ void func_8011D4F4(Obj *obj) {
         }
         break;
     case 2:
-        func_800EDD9C(obj);
+        common_WrapTurnByteAngle(obj);
         Anim_Tick(obj);
         if (--obj->timer <= 0) {
             obj->unkB2 = 0;
@@ -188,7 +188,7 @@ void func_8011D4F4(Obj *obj) {
 }
 
 s32 Coll_ClampOrProbeCeiling(Obj *obj);
-void func_800ED788(Obj *obj);
+void common_ClearHudActionState(Obj *obj);
 
 #ifdef VERSION_JP
 #define JP_AIR_FALL_RESET(o) \
@@ -212,7 +212,7 @@ void func_8011D620(Obj *obj) {
 #else
         obj->unk9C = 2;
         obj->unkAC = 1;
-        func_800ED788(obj);
+        common_ClearHudActionState(obj);
         obj->substate = 2;
         obj->substate2 = 3;
 #endif
@@ -223,15 +223,15 @@ void func_8011D620(Obj *obj) {
 #else
         obj->unk9C = 2;
         obj->unkAC = 1;
-        func_800ED788(obj);
+        common_ClearHudActionState(obj);
         obj->substate = 2;
         obj->substate2 = 3;
 #endif
     }
 }
 
-extern void func_800FB38C(Obj *);
-void func_800EEFEC(Obj *, s32);
+extern void common_ReleaseAndResetAction(Obj *);
+void common_SelectActionFromContact(Obj *, s32);
 
 /* Launch the object, rotate it in flight and check for contact after a delay. */
 void func_8011D6A8(Obj *obj) {
@@ -252,9 +252,9 @@ void func_8011D6A8(Obj *obj) {
             obj->active = 3;
         }
 #endif
-        func_800EDEBC(obj, 0x39);
+        common_SetHudAnimIfChanged(obj, 0x39);
         Sound_Play(0x23, 0x24);
-        func_800FB38C(obj);
+        common_ReleaseAndResetAction(obj);
         break;
     case 2:
         obj->xRef->w += g_GameState.windX * 256;
@@ -268,7 +268,7 @@ void func_8011D6A8(Obj *obj) {
 #else
             obj->unk9C = 2;
             obj->unkAC = 1;
-            func_800ED788(obj);
+            common_ClearHudActionState(obj);
             obj->substate = 2;
             obj->substate2 = 3;
 #endif
@@ -279,13 +279,13 @@ void func_8011D6A8(Obj *obj) {
 #else
             obj->unk9C = 2;
             obj->unkAC = 1;
-            func_800ED788(obj);
+            common_ClearHudActionState(obj);
             obj->substate = 2;
             obj->substate2 = 3;
 #endif
         }
         if (Anim_Tick(obj)) {
-            func_800EDEBC(obj, 0x10);
+            common_SetHudAnimIfChanged(obj, 0x10);
             obj->substate2 = 3;
         }
         break;
@@ -309,7 +309,7 @@ void func_8011D6A8(Obj *obj) {
 #else
             obj->unk9C = 2;
             obj->unkAC = 1;
-            func_800ED788(obj);
+            common_ClearHudActionState(obj);
             obj->substate = 2;
             obj->substate2 = 3;
 #endif
@@ -320,7 +320,7 @@ void func_8011D6A8(Obj *obj) {
 #else
             obj->unk9C = 2;
             obj->unkAC = 1;
-            func_800ED788(obj);
+            common_ClearHudActionState(obj);
             obj->substate = 2;
             obj->substate2 = 3;
 #endif
@@ -339,12 +339,12 @@ void func_8011D6A8(Obj *obj) {
             obj->velX2 = 0;
             obj->velY2 = 0;
             obj->unkB2 = 0;
-            func_800EEFEC(obj, (s32)D_8009E454 == 1);
+            common_SelectActionFromContact(obj, (s32)D_8009E454 == 1);
         }
     }
 }
 
-void func_800FB774(Obj *);
+void common_PlayerKnockbackAirSpin(Obj *);
 
 /* Launch sideways, rotate for twenty ticks, then fall and reverse on contact. */
 void func_8011DA00(Obj *obj) {
@@ -360,10 +360,10 @@ void func_8011DA00(Obj *obj) {
         /* fall through */
     case 1:
         obj->inView = 1;
-        func_800EDEBC(obj, 0x39);
+        common_SetHudAnimIfChanged(obj, 0x39);
         Sound_Play(0x23, 0x24);
         Sound_PlayGetChannel(0x1F);
-        func_800FB38C(obj);
+        common_ReleaseAndResetAction(obj);
         obj->dirFlags ^= 1;
         D_8009B698[8] = g_GameState.unk0;
         Effect_Spawn(3, obj->x.h.i, obj->y.h.i, obj->z.h.i);
@@ -374,7 +374,7 @@ void func_8011DA00(Obj *obj) {
         obj->xRef->w += obj->velX2 * 256;
         obj->y.w += obj->velY2 * 256;
         if (Anim_Tick(obj)) {
-            func_800EDEBC(obj, 0x10);
+            common_SetHudAnimIfChanged(obj, 0x10);
             obj->substate2 = 3;
         }
         break;
@@ -407,7 +407,7 @@ void func_8011DA00(Obj *obj) {
                 obj->rot = 0;
                 obj->timer = 10;
 #else
-                func_800ED788(obj);
+                common_ClearHudActionState(obj);
 #endif
                 obj->substate = 2;
                 obj->substate2 = 3;
@@ -424,7 +424,7 @@ void func_8011DA00(Obj *obj) {
                 obj->rot = 0;
                 obj->timer = 10;
 #else
-                func_800ED788(obj);
+                common_ClearHudActionState(obj);
 #endif
                 obj->substate = 2;
                 obj->substate2 = 3;
@@ -460,7 +460,7 @@ void func_8011DA00(Obj *obj) {
                 obj->rot = 0;
                 obj->timer = 10;
 #else
-                func_800ED788(obj);
+                common_ClearHudActionState(obj);
 #endif
                 obj->substate = 2;
                 obj->substate2 = 3;
@@ -477,7 +477,7 @@ void func_8011DA00(Obj *obj) {
                 obj->rot = 0;
                 obj->timer = 10;
 #else
-                func_800ED788(obj);
+                common_ClearHudActionState(obj);
 #endif
                 obj->substate = 2;
                 obj->substate2 = 3;
@@ -486,7 +486,7 @@ void func_8011DA00(Obj *obj) {
         }
         break;
     case 5:
-        func_800FB774(obj);
+        common_PlayerKnockbackAirSpin(obj);
         break;
     }
 }
@@ -497,13 +497,13 @@ void func_8011DE38(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        func_800EDEBC(obj, 0x37);
+        common_SetHudAnimIfChanged(obj, 0x37);
         obj->timer = 8;
-        func_800FB38C(obj);
+        common_ReleaseAndResetAction(obj);
         break;
     case 2:
         if (--obj->timer <= 0) {
-            func_800EDEBC(obj, 0x10);
+            common_SetHudAnimIfChanged(obj, 0x10);
             obj->substate2++;
         }
         break;
@@ -837,7 +837,7 @@ void func_8011EB3C(Obj *obj, Obj *other) {
                 other->substate = 0;
                 other->substate2 = 0;
             } else {
-                func_800E92D4(500, other->x.h.i, other->y.h.i, other->z.h.i);
+                common_SpawnStageScoreDisplay(500, other->x.h.i, other->y.h.i, other->z.h.i);
                 other->active = 2;
                 facing = obj->dirFlags;
                 other->state = 2;
@@ -1114,7 +1114,7 @@ void func_8011F2B4(Obj *obj, Obj *other) {
                 } else {
                     u16 facing;
 
-                    func_800E92D4(500, other->x.h.i, other->y.h.i, other->z.h.i);
+                    common_SpawnStageScoreDisplay(500, other->x.h.i, other->y.h.i, other->z.h.i);
                     other->active = 2;
                     facing = obj->dirFlags;
                     other->state = 2;
@@ -1129,7 +1129,7 @@ void func_8011F2B4(Obj *obj, Obj *other) {
         if (other->subtype == 3) {
             u16 facing;
 
-            func_800E92D4(500, other->x.h.i, other->y.h.i, other->z.h.i);
+            common_SpawnStageScoreDisplay(500, other->x.h.i, other->y.h.i, other->z.h.i);
             other->active = 2;
             facing = obj->dirFlags;
             other->state = 2;

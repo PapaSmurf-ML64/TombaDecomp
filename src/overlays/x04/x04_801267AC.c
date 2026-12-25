@@ -155,7 +155,7 @@ void func_801267AC(Obj *obj) {
                 break;
             }
             Sound_PlayGetChannel(0xF7);
-            func_800E98A4((u8 *)obj, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+            common_SpawnSixOffsetEffects((u8 *)obj, obj->x.h.i, obj->y.h.i, obj->z.h.i);
             /* D_8009C263 is the count just before the flag bytes. */
             g_EventFlags2[0x57]++;
             flag = obj->subtype;
@@ -557,7 +557,7 @@ void func_8012791C(Obj *obj) {
         g_Player.dirFlags = 0;
         g_Player.substate2 = 0;
         g_Player.timer = 100;
-        func_800EDDDC(&g_Player, 0x47, 0);
+        common_SetHudAnimAndLatch(&g_Player, 0x47, 0);
         obj->timer = 60;
         obj->substate2++;
         break;
@@ -583,7 +583,7 @@ void func_8012791C(Obj *obj) {
             obj->parent->state = 3;
             obj->anim = D_80130424[obj->subtype].anims[0];
             Anim_Step(obj, 0);
-            func_800EDDDC(&g_Player, 0x44, 0);
+            common_SetHudAnimAndLatch(&g_Player, 0x44, 0);
             obj->timer = 20;
             obj->substate2++;
         }
@@ -639,7 +639,7 @@ void func_8012791C(Obj *obj) {
     case 9:
         g_Player.xRef->h.i += 1;
         if (--obj->timer <= 0) {
-            func_800EDDDC(&g_Player, 0x45, 0);
+            common_SetHudAnimAndLatch(&g_Player, 0x45, 0);
             obj->timer = 20;
             obj->substate2++;
         }
@@ -647,7 +647,7 @@ void func_8012791C(Obj *obj) {
     case 10:
         g_Player.xRef->h.i += 2;
         if (--obj->timer <= 0) {
-            func_800EDDDC(&g_Player, 0x44, 0);
+            common_SetHudAnimAndLatch(&g_Player, 0x44, 0);
             obj->substate2++;
         }
         break;
@@ -669,7 +669,7 @@ void func_8012791C(Obj *obj) {
     case 13:
         g_Player.xRef->h.i -= 1;
         if (--obj->timer <= 0) {
-            func_800EDDDC(&g_Player, 0x45, 0);
+            common_SetHudAnimAndLatch(&g_Player, 0x45, 0);
             obj->timer = 20;
             obj->substate2++;
         }
@@ -677,7 +677,7 @@ void func_8012791C(Obj *obj) {
     case 14:
         g_Player.xRef->h.i -= 2;
         if (--obj->timer <= 0) {
-            func_800EDDDC(&g_Player, 0x44, 0);
+            common_SetHudAnimAndLatch(&g_Player, 0x44, 0);
             obj->substate2++;
         }
         break;
@@ -705,7 +705,7 @@ void func_8012791C(Obj *obj) {
         if (--g_Player.rot < 0) {
             g_Player.rot = 0;
             obj->timer = 60;
-            func_800EDDDC(&g_Player, 0x47, 0);
+            common_SetHudAnimAndLatch(&g_Player, 0x47, 0);
             obj->substate2++;
         }
         break;

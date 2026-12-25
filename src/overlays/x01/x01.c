@@ -264,7 +264,7 @@ void func_80115CE0(Obj *obj) {
         u8 *step = &g_Player.substate2;
 
         if (*step == 2) {
-            func_800EDDDC(&g_Player, 1, 0);
+            common_SetHudAnimAndLatch(&g_Player, 1, 0);
             D_800A539C = 5;
             D_800A539D = 65;
             *step = 0;
@@ -296,7 +296,7 @@ void func_80115CE0(Obj *obj) {
             D_800A53D8[1]--;
             if (g_Player.xRef->h.i < 1660) {
                 obj->substate++;
-                func_800EDDDC(&g_Player, 0, 0);
+                common_SetHudAnimAndLatch(&g_Player, 0, 0);
                 *(s16 *)&obj->pad48[2] = 60;
             }
             Camera_TrackAndClampPlayer((u8 *)obj);

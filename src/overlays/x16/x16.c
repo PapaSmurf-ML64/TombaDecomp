@@ -473,7 +473,7 @@ void func_801161B0(Obj *obj) {
     case 0:
         if (D_8009BCEA) {
             if (D_800A53DC[1] < 0x50) {
-                func_800EDEBC(&g_Player, 0x2C);
+                common_SetHudAnimIfChanged(&g_Player, 0x2C);
                 g_Player.state = 5;
                 g_Player.substate = 0x65;
                 g_Player.substate2 = 0;
@@ -482,7 +482,7 @@ void func_801161B0(Obj *obj) {
             }
         } else {
             if (D_800A53DC[1] < 0x64) {
-                func_800EDEBC(&g_Player, 0x2B);
+                common_SetHudAnimIfChanged(&g_Player, 0x2B);
                 g_Player.state = 5;
                 g_Player.substate = 0x65;
                 D_8009BCA2 = 1;

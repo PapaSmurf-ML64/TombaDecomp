@@ -853,7 +853,7 @@ void func_8011C6BC(Obj *obj) {
     obj->velX = 0;
     obj->velY = 0;
     obj->unkB2 = 0;
-    func_800EDD9C(obj);
+    common_WrapTurnByteAngle(obj);
     D_8009C650->rot = (0x100 - (u32)obj->rot) & 0xFF;
     obj->substate2 = 3;
 }
@@ -866,16 +866,16 @@ void func_8011C730(Obj *obj) {
     switch (obj->unk7) {
     case 0:
         D_8009C650->rot = obj->unk88 - 192;
-        func_80104118(obj);
-        func_8010427C(obj);
+        common_CarryCurrentObjMove(obj);
+        common_CheckButtonHudAnimF(obj);
         break;
     case 1:
-        func_800EE7F0(obj);
+        common_SetFacingFromPad(obj);
         other = D_8009C650;
         other->xRef->h.i = obj->xRef->h.i;
         other->y.h.i = obj->y.h.i + other->unk70;
         other->rot = obj->unk88 - 192;
-        func_8010E444(obj);
+        common_ApplyGroupJumpGravity(obj);
         Obj_ApplyVelY2(obj);
         Anim_Tick(obj);
         if (obj->unk69 || Coll_RecordFirstGroundSpan(obj, obj->xRef->h.i, (s16)(obj->y.h.i + 64)) ||
@@ -888,7 +888,7 @@ void func_8011C730(Obj *obj) {
         }
         break;
     case 2:
-        func_800EDEBC(obj, 15);
+        common_SetHudAnimIfChanged(obj, 15);
         if (Anim_Tick(obj)) {
             Sound_Play(34, 35);
             spawn = PoolEC_Alloc();
@@ -911,12 +911,12 @@ void func_8011C730(Obj *obj) {
             obj->velY2 = 0;
             obj->unk7 = 3;
         } else {
-            func_80104028(obj);
+            common_HoldCurrentObjOnCircle(obj);
         }
         break;
     case 3:
         D_8009C650->state = 3;
-        func_800EDEBC(obj, 29);
+        common_SetHudAnimIfChanged(obj, 29);
         obj->rot = 512;
         obj->unkB2 = 256;
         obj->unk9C = 2;
@@ -925,7 +925,7 @@ void func_8011C730(Obj *obj) {
         obj->unk7 = 4;
         break;
     case 4:
-        func_80103D54(obj);
+        common_TurnToFacingAndCheckGrab(obj);
         break;
     }
 }
@@ -982,7 +982,7 @@ extern u8 D_jp_800111F4[];
 #else
 extern u8 D_80011268[];
 #endif
-void func_800EE50C(Obj *obj);
+void common_ResetMotionPickReleaseAnim(Obj *obj);
 s16 func_80120884(void *, s32, s32, s32);
 
 /* Rotate around the carrier and respond to input during and after the turn. */
@@ -1016,7 +1016,7 @@ void func_8011CB24(Obj *obj) {
         obj->unk84 = 0;
         obj->unk88 = 0;
         obj->rot = 0;
-        func_800EE1F0(obj);
+        common_HandControlAndClear(obj);
         obj->unkAA = 0;
         obj->anim = D_80011268;
         Anim_Step(obj, 0);
@@ -1026,10 +1026,10 @@ void func_8011CB24(Obj *obj) {
         obj->substate2++;
         /* fall through */
     case 1:
-        func_800ED928(obj);
+        common_AdvanceSwingQuadrant(obj);
         if (!*(s16 *)&obj->unkB6 && *(s16 *)(D_8009B698 + 14) > 0) {
             obj->unkB2--;
-            func_800F41FC(obj);
+            common_SetHudFieldsTable4578(obj);
         }
         angle = (s16)obj->unkB6 >> 4;
         *(u16 *)(D_8009B698 + 46) = 0xFFFF;
@@ -1040,16 +1040,16 @@ void func_8011CB24(Obj *obj) {
         }
         break;
     case 2:
-        func_800ED928(obj);
+        common_AdvanceSwingQuadrant(obj);
         if (!*(s16 *)&obj->unkB6) {
             if (*(s16 *)(D_8009B698 + 14) > 0) {
                 obj->unkB2--;
-                func_800F41FC(obj);
+                common_SetHudFieldsTable4578(obj);
             } else {
                 D_8009B698[9] = 1;
             }
         }
-        func_800EDEBC(obj, 7);
+        common_SetHudAnimIfChanged(obj, 7);
         Anim_Tick(obj);
         angle = (s16)obj->unkB6 >> 4;
         /* Extract the low byte before the signed shift. A mask gives a logical shift. */
@@ -1169,7 +1169,7 @@ void func_8011CB24(Obj *obj) {
         }
         break;
     }
-    func_800EE50C(obj);
+    common_ResetMotionPickReleaseAnim(obj);
 }
 
 
@@ -1202,9 +1202,9 @@ void func_8011D1A8(Obj *obj) {
         /* The original rewrites x unchanged here. */
         obj->xRef->h.i = obj->xRef->h.i;
         obj->y.h.i += 4;
-        func_800EE1F0(obj);
+        common_HandControlAndClear(obj);
         Sound_Play2(4, 0x7F);
-        func_800EDEBC(obj, 7);
+        common_SetHudAnimIfChanged(obj, 7);
         obj->substate2++;
     case 1:
         Anim_Tick(obj);
@@ -1231,7 +1231,7 @@ void func_8011D1A8(Obj *obj) {
         }
         break;
     }
-    func_800EE50C(obj);
+    common_ResetMotionPickReleaseAnim(obj);
 }
 
 extern u8 D_80010DB0[];
@@ -1267,7 +1267,7 @@ void func_8011D41C(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->rot = 0;
-        func_800EDEBC(obj, 9);
+        common_SetHudAnimIfChanged(obj, 9);
         obj->unkB6 = 0;
         *(s16 *)(D_8009B698 + 2) = 0;
         obj->unkB2 = 0;
@@ -1366,7 +1366,7 @@ void func_8011D41C(Obj *obj) {
         }
         y = obj->y.h.i - (other->y.h.i + (other->unk72 - other->unk70));
         if ((u16)x < other->unk6E && (obj->unk69 || func_80120904(obj, x, y, other->subtype))) {
-            func_800ED8C0(obj);
+            common_StartAnimDB0Sub5(obj);
         }
         break;
     case 4:
@@ -1416,7 +1416,7 @@ void func_8011D41C(Obj *obj) {
                 obj->rot = 0;
                 obj->timer = 10;
 #else
-                func_800ED788(obj);
+                common_ClearHudActionState(obj);
 #endif
                 obj->substate = 2;
                 obj->substate2 = 3;
@@ -1452,7 +1452,7 @@ void func_8011D9CC(Obj *obj) {
     obj->y.h.i += D_8009E454->velY2;
     switch (obj->substate2) {
     case 0:
-        func_800EDEBC(obj, 10);
+        common_SetHudAnimIfChanged(obj, 10);
         obj->rot = 0;
         obj->unkB6 = 0;
         *(s16 *)(D_8009B698 + 2) = 0;
@@ -1464,9 +1464,9 @@ void func_8011D9CC(Obj *obj) {
     case 1:
         hits = 0;
         if (!(g_PadHeld[0] & X09_PAD_UPDOWN)) {
-            func_800EDEBC(obj, 10);
+            common_SetHudAnimIfChanged(obj, 10);
         } else if (g_PadHeld[0] & X09_PAD_UP) {
-            func_800EDEBC(obj, 11);
+            common_SetHudAnimIfChanged(obj, 11);
             /* The two upward probes sample the same X and reload Y. */
             px = obj->xRef->h.i + (obj->dirFlags & 1 ? -8 : 8);
             py = obj->y.h.i;
@@ -1485,7 +1485,7 @@ void func_8011D9CC(Obj *obj) {
             if (!hits) obj->y.w -= 0x18000;
             if (!(D_1F8001F8 & 15)) Sound_Play(0x1D, 0);
         } else if (g_PadHeld[0] & X09_PAD_DOWN) {
-            func_800EDEBC(obj, 12);
+            common_SetHudAnimIfChanged(obj, 12);
             if (!(D_1F8001F8 & 15)) Sound_Play(0x1D, 0);
             obj->y.w += 0x28000;
             if (obj->unk69) {
@@ -1532,7 +1532,7 @@ void func_8011D9CC(Obj *obj) {
                 obj->rot = 0;
                 obj->timer = 10;
 #else
-                func_800ED788(obj);
+                common_ClearHudActionState(obj);
 #endif
                 obj->substate = 2;
                 obj->substate2 = 3;
@@ -1672,7 +1672,7 @@ void func_8011E194(Obj *obj) {
                 obj->unkA5 = 0;
                 obj->y.h.i -= 10;
                 Sound_PlayGetChannel(7);
-                func_800E92D4(500, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+                common_SpawnStageScoreDisplay(500, obj->x.h.i, obj->y.h.i, obj->z.h.i);
                 obj->anim = D_8012D3FC;
                 Anim_ReloadCountdown(obj);
                 obj->substate2++;
@@ -2653,7 +2653,7 @@ void func_8011FD70(Obj *obj, Obj *other) {
                         }
                     }
                 }
-                func_800E92D4(500, other->x.h.i, other->y.h.i, other->z.h.i);
+                common_SpawnStageScoreDisplay(500, other->x.h.i, other->y.h.i, other->z.h.i);
                 other->active = 2;
                 facing = obj->dirFlags;
                 other->state = 2;

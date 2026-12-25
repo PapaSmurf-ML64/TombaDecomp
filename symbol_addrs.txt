@@ -1318,3 +1318,17 @@ Contact_ProbeAheadAndDispatch = 0x80059B58; // type:func
 ObjPool10_AllocAndInitArea = 0x8005A108; // type:func
 ObjPool10_AllocType = 0x8005A148; // type:func
 Obj_DispatchSubtype7F988 = 0x8005B350; // type:func
+
+// Area overlay common callbacks called from main
+common_SpawnStageScoreDisplay = 0x800E92D4; // absolute:True
+common_SpawnSixOffsetEffects = 0x800E98A4; // absolute:True
+common_SpawnStage1Effect0C = 0x800EA35C; // absolute:True
+common_SpawnChildGroupAtParent = 0x800EBA70; // absolute:True
+common_DrawTransQuadG4 = 0x800EC0E8; // absolute:True
+common_SetHudAnimAndLatch = 0x800EDDDC; // absolute:True
+common_StartAnimAtFrame = 0x800EDE44; // absolute:True
+common_SelectMoveAnim = 0x800EEDE0; // absolute:True
+common_SetAnimFromStatus = 0x800EEF64; // absolute:True
+common_PlayerMainStateMachine = 0x80101574; // absolute:True
+common_SpawnType0AAtPlayer = 0x80110DA0; // absolute:True
+common_StartAnimFromTypeTable = 0x80112AA4; // absolute:True

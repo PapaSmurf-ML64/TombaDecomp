@@ -812,7 +812,7 @@ void func_8012C4DC(Obj *obj) {
 }
 
 extern s16 D_8012E80C[];
-void func_80113CB8(s32, s32, s32, s32, s32);
+void common_SpawnType1FCounted(s32, s32, s32, s32, s32);
 
 /* Periodically spawn an object near the camera until the event count reaches thirty. */
 void func_8012C520(Obj *obj) {
@@ -841,7 +841,7 @@ void func_8012C520(Obj *obj) {
             if (D_8009C41C + count < 30) {
                 limit = 5 - D_8009C330;
                 if (limit > 0 && g_GameState.spawnCount < limit && !(Rand() & 3)) {
-                    func_80113CB8((s32)obj, 0, *cameraX, (s16)(D_1F80016E + 20), D_1F800172);
+                    common_SpawnType1FCounted((s32)obj, 0, *cameraX, (s16)(D_1F80016E + 20), D_1F800172);
                 }
             } else {
                 obj->state++;
@@ -952,7 +952,7 @@ void func_8012C998(Obj *obj) {
             D_800A53A7 = 8;
             D_8009BCA7 = 1;
             g_Player.y.h.i = -232;
-            func_800EDDDC(&g_Player, 30, 0);
+            common_SetHudAnimAndLatch(&g_Player, 30, 0);
             D_800A539C = 5;
             D_800A5424 = 0;
             D_800A539D = 101;

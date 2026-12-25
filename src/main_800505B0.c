@@ -1556,7 +1556,7 @@ void Contact_SelectTargetState(u8 *a, u8 *b) {
             b[6] = 0;
             break;
         default:
-            func_800E92D4(500, S16(b, 0x12), S16(b, 0x16), S16(b, 0x1A));
+            common_SpawnStageScoreDisplay(500, S16(b, 0x12), S16(b, 0x16), S16(b, 0x1A));
             b[0] = 2;
             A16(b, 0x2E) = 1 - (A16(a, 0x2E) & 1);
             b[4] = 2;

@@ -200,7 +200,7 @@ void func_801181F0(Obj *obj) {
     case 1:
         g_Player.xRef->w -= 0x12800;
         if (g_Player.xRef->h.i < 74) {
-            func_800EDDDC(&g_Player, 0, 0);
+            common_SetHudAnimAndLatch(&g_Player, 0, 0);
             obj->unk8 = 20;
             obj->substate2++;
         }
@@ -227,7 +227,7 @@ void func_801181F0(Obj *obj) {
             g_Player.state = 5;
             g_Player.substate = 100;
             g_Player.substate2 = 0;
-            func_800EDDDC(&g_Player, 0, 0);
+            common_SetHudAnimAndLatch(&g_Player, 0, 0);
             obj->unk8 = 30;
             obj->substate2++;
         }
@@ -246,7 +246,7 @@ void func_801181F0(Obj *obj) {
     case 5:
         g_Player.xRef->w += 0x12800;
         if (g_Player.xRef->h.i > 120) {
-            func_800EDDDC(&g_Player, 0, 0);
+            common_SetHudAnimAndLatch(&g_Player, 0, 0);
             obj->unk8 = 30;
             obj->substate2++;
         }

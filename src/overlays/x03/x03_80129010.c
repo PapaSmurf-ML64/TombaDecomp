@@ -95,14 +95,14 @@ void func_80129010(Obj *obj) {
     case 1:
 #ifdef VERSION_JP
         g_Player.xRef->h.i = obj->xRef->h.i;
-        func_800EDDDC(&g_Player, 20, 0);
+        common_SetHudAnimAndLatch(&g_Player, 20, 0);
         obj->timer = 120;
 #else
         if (D_8009C12F != 0xFF) {
-            func_800EDDDC(&g_Player, 20, 0);
+            common_SetHudAnimAndLatch(&g_Player, 20, 0);
             obj->timer = 120;
         } else {
-            func_800EDDDC(&g_Player, 20, 0);
+            common_SetHudAnimAndLatch(&g_Player, 20, 0);
             obj->timer = 60;
         }
 #endif
@@ -111,7 +111,7 @@ void func_80129010(Obj *obj) {
     case 2:
         if (--obj->timer <= 0) {
 #ifdef VERSION_JP
-            func_800EDEBC(&g_Player, 21);
+            common_SetHudAnimIfChanged(&g_Player, 21);
             obj->substate2++;
 #else
             g_Player.velX = (obj->xRef->w - g_Player.xRef->w) >> 6;
@@ -120,7 +120,7 @@ void func_80129010(Obj *obj) {
             g_Player.velY = (obj->y.w - targetY) >> 6;
             g_Player.velY2 = -0x480;
             obj->timer = 64;
-            func_800EDEBC(&g_Player, 21);
+            common_SetHudAnimIfChanged(&g_Player, 21);
             obj->substate2++;
 #endif
         }
@@ -140,7 +140,7 @@ void func_80129010(Obj *obj) {
         g_Player.y.w += g_Player.velY2 * 256;
         g_Player.velY2 += 32;
         if (--obj->timer <= 0) {
-            func_800EDDDC(&g_Player, 13, 0);
+            common_SetHudAnimAndLatch(&g_Player, 13, 0);
             g_Player.xRef->h.i = obj->xRef->h.i;
             g_Player.y.h.i = obj->y.h.i - 16;
             g_Player.velY2 = 0;
@@ -162,7 +162,7 @@ void func_80129010(Obj *obj) {
             g_GameState.eventLock = 1;
             g_Player.xRef->h.i = obj->xRef->h.i;
             g_Player.y.h.i = obj->y.h.i - 16;
-            func_800EDDDC(&g_Player, 13, 0);
+            common_SetHudAnimAndLatch(&g_Player, 13, 0);
             obj->substate2 = 10;
         }
 #else
@@ -177,7 +177,7 @@ void func_80129010(Obj *obj) {
         g_GameState.eventLock = 1;
         g_Player.xRef->h.i = obj->xRef->h.i;
         *playerY = obj->y.h.i - 16;
-        func_800EDDDC(&g_Player, 13, 0);
+        common_SetHudAnimAndLatch(&g_Player, 13, 0);
         obj->substate2 = 10;
 #endif
         break;

@@ -1136,7 +1136,7 @@ void func_80129E9C(Obj *obj) {
             obj->active = 2;
             obj->substate = 2;
             obj->dirFlags = obj->unk7A;
-            func_800E92D4(500, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+            common_SpawnStageScoreDisplay(500, obj->x.h.i, obj->y.h.i, obj->z.h.i);
             break;
         }
         phase = obj->substate2;
@@ -1854,8 +1854,8 @@ void func_8012B0A4(Obj *obj) {
             obj->active = 2;
             obj->state = 3;
             if (obj->inView) {
-                func_800EA16C((s16)(obj->xRef->h.i + 10), 46, obj->xRef2->h.i, 1);
-                func_800EA16C((s16)(obj->xRef->h.i - 10), 46, obj->xRef2->h.i, 1);
+                common_SpawnShortAreaEffect((s16)(obj->xRef->h.i + 10), 46, obj->xRef2->h.i, 1);
+                common_SpawnShortAreaEffect((s16)(obj->xRef->h.i - 10), 46, obj->xRef2->h.i, 1);
             }
         }
         if (obj->dirFlags) {

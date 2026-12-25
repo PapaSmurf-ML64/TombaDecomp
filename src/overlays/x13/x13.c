@@ -158,7 +158,7 @@ void func_801156E8(Obj *obj) {
             player->state = 5;
             player->substate = 0x41;
             player->substate2 = 0;
-            func_800EDDDC(player, 44, 0);
+            common_SetHudAnimAndLatch(player, 44, 0);
             Anim_SetFromTableA8((u8 *)obj, 1);
             obj->velY = 1280;
             obj->substate2++;
@@ -192,7 +192,7 @@ void func_801156E8(Obj *obj) {
     case 4:
         obj->timer = 30;
         player->dirFlags = 1;
-        func_800EDDDC(player, 1, 0);
+        common_SetHudAnimAndLatch(player, 1, 0);
         obj->substate2++;
         D_8009C361 = 0;
         obj->active = 2;
@@ -204,7 +204,7 @@ void func_801156E8(Obj *obj) {
             obj->timer = 30;
             obj->substate2++;
             player->dirFlags = 1;
-            func_800EDDDC(player, 0, 0);
+            common_SetHudAnimAndLatch(player, 0, 0);
         }
         break;
     case 6:

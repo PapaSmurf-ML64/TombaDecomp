@@ -406,7 +406,7 @@ void func_8011F884(Obj *obj, Obj *other) {
         hit = Contact_MapReaction((u8 *)obj, (u8 *)other);
         if (hit) {
             if (hit >= 6) {
-                func_800E92D4(500, other->x.h.i, other->y.h.i, other->z.h.i);
+                common_SpawnStageScoreDisplay(500, other->x.h.i, other->y.h.i, other->z.h.i);
                 other->active = 2;
                 other->dirFlags = ~obj->dirFlags & 1;
                 other->state = 2;

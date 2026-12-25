@@ -84,7 +84,7 @@ void func_80116330(Obj *obj) {
                     g_Player.substate = 0x64;
                     g_Player.substate2 = 0;
                     D_800A53C6 = 1;
-                    func_800EDDDC(player, 0, 0);
+                    common_SetHudAnimAndLatch(player, 0, 0);
                     obj->substate = 0;
                     obj->unkB6++;
                 }
@@ -157,14 +157,14 @@ void func_80116330(Obj *obj) {
             switch (obj->substate) {
             case 0:
                 D_800A53C6 = 0;
-                func_800EDDDC(player, 1, 0);
+                common_SetHudAnimAndLatch(player, 1, 0);
                 obj->substate++;
                 break;
             case 1:
                 x = &g_PlayerX;
                 if (++*x >= 261) {
                     D_800A53C6 = 1;
-                    func_800EDDDC(player, 0, 0);
+                    common_SetHudAnimAndLatch(player, 0, 0);
                     obj->substate = 0;
                     obj->unkB6++;
                 }
@@ -175,7 +175,7 @@ void func_80116330(Obj *obj) {
             switch (obj->substate) {
             case 0:
                 D_800A53C6 = 0;
-                func_800EDDDC(player, 1, 0);
+                common_SetHudAnimAndLatch(player, 1, 0);
                 obj->substate++;
                 break;
             case 1:

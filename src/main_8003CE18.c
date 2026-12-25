@@ -14,7 +14,7 @@ extern void func_800F5B4C(void);
 
 extern void *bzero(void *, s32);
 extern void Sound_PlayWithParams(s32, s32, s32);
-extern void func_80112AA4(Obj *);
+extern void common_StartAnimFromTypeTable(Obj *);
 extern void func_800EBDD8(Obj *);
 extern void func_800E76A8(Obj *);
 extern void func_800ED1D4(Obj *, s32);
@@ -144,7 +144,7 @@ void ScriptOp_SetObjAnim(void) {
         obj->animStartFrame = y;
         switch (obj->type & 0x7F) {
         case 0x18:
-            func_80112AA4(obj);
+            common_StartAnimFromTypeTable(obj);
             break;
         case 0x19:
             func_800EBDD8(obj);
@@ -241,7 +241,7 @@ void ScriptOp_SetMode(void) {
             case 0x18:
                 obj->animIndex = ctx->arg4;
                 obj->animStartFrame = 0;
-                func_80112AA4(obj);
+                common_StartAnimFromTypeTable(obj);
                 g_GameState.lockMode = 2;
                 g_GameState.unk7 = 1;
                 g_Player.state = 5;
@@ -747,10 +747,10 @@ void ScriptOp_SetObjField9C(void) {
     ctx->pc++;
 }
 
-/* Script op: call func_800EDE44(&player, (s16)var0, (s16)var1). */
+/* Script op: call common_StartAnimAtFrame(&player, (s16)var0, (s16)var1). */
 void ScriptOp_CallPlayerHelper(void) {
     ScriptCtx *ctx = g_ScriptCtx;
-    func_800EDE44(&g_Player, (s16)ctx->arg0, (s16)ctx->arg1);
+    common_StartAnimAtFrame(&g_Player, (s16)ctx->arg0, (s16)ctx->arg1);
     ctx->pc++;
 }
 
@@ -827,7 +827,7 @@ s32 Script_ExecExtOp(u8 op) {
             obj->animStartFrame = y;
             switch (obj->type & 0x7F) {
             case 0x18:
-                func_80112AA4(obj);
+                common_StartAnimFromTypeTable(obj);
                 break;
             case 0x19:
                 func_800EBDD8(obj);
@@ -1219,7 +1219,7 @@ s32 Script_ExecExtOp(u8 op) {
     }
     case 0xA6: {
         ScriptCtx *ctx = g_ScriptCtx;
-        func_800EDE44(&g_Player, (s16)ctx->arg0, (s16)ctx->arg1);
+        common_StartAnimAtFrame(&g_Player, (s16)ctx->arg0, (s16)ctx->arg1);
         ctx->pc++;
         result = 1;
         break;
@@ -1373,7 +1373,7 @@ void Item_SpinAndFall(u8 *o) {
     switch (F_U8(o, 6)) {
     case 0:
         Sound_PlayGetChannel(D_8007D6D0[F_U8(o, 3)]);
-        func_800E92D4(0x1F4, F_S16(o, 0x12), F_S16(o, 0x16), F_S16(o, 0x1A));
+        common_SpawnStageScoreDisplay(0x1F4, F_S16(o, 0x12), F_S16(o, 0x16), F_S16(o, 0x1A));
         F_U8(o, 0xA5) = 0;
         if (F_U8(o, 3) != 0xD) {
             F_U8(o, 0xB) = 1;
@@ -1568,7 +1568,7 @@ void Item_Bounce(u8 *o) {
 
 extern u8 D_8009C616;
 extern void func_80126760(u8);
-extern void func_800E98A4(u8 *, s32, s32, s32);
+extern void common_SpawnSixOffsetEffects(u8 *, s32, s32, s32);
 
 
 typedef struct {
@@ -1622,7 +1622,7 @@ void Container_UpdateAndOpen(u8 *obj) {
                 sound = 0x34;
             }
             Sound_PlayGetChannel(sound);
-            func_800E98A4(obj, F_S16(obj, 0x12), F_S16(obj, 0x16), F_S16(obj, 0x1A));
+            common_SpawnSixOffsetEffects(obj, F_S16(obj, 0x12), F_S16(obj, 0x16), F_S16(obj, 0x1A));
             if (g_Stage == 0) {
                 u8 *child;
 

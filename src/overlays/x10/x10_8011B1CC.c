@@ -98,7 +98,7 @@ void func_8011B1CC(Obj *obj) {
             if (!(D_1F8001F8 & 15)) {
                 Sound_Play(29, 0);
             }
-            func_800EDEBC(obj, 37);
+            common_SetHudAnimIfChanged(obj, 37);
             if (g_PadHeld[0] & 0x1000) {
                 if (D_8009E454->y.h.i - D_8009E454->unk38 - 16 < obj->y.h.i) {
                     obj->y.w -= 0x18000;
@@ -150,12 +150,12 @@ void func_8011B1CC(Obj *obj) {
                 Sound_Play(29, 0);
             }
             if (g_PadHeld[0] & 0x10) {
-                func_800EDEBC(obj, 37);
+                common_SetHudAnimIfChanged(obj, 37);
                 if (D_8009E454->y.h.i - D_8009E454->unk38 - 16 < obj->y.h.i) {
                     obj->y.w -= 0x18000;
                 }
             } else {
-                func_800EDEBC(obj, 74);
+                common_SetHudAnimIfChanged(obj, 74);
                 obj->y.w += 0x28000;
             }
         }
@@ -235,7 +235,7 @@ checkChild:
             obj->velY = 0;
             obj->velX2 = 0;
             obj->velY2 = 0;
-            func_800ED788(obj);
+            common_ClearHudActionState(obj);
             obj->substate = 2;
             obj->substate2 = 3;
             break;
@@ -253,7 +253,7 @@ checkChild:
         }
 #endif
         obj->unk88 = 0;
-        func_8010D678(obj, 2);
+        common_HandleButtonByHoldMode(obj, 2);
         func_8011B07C(obj);
         break;
     case 4:
@@ -305,8 +305,8 @@ checkChild:
     }
 }
 
-void func_80102978(Obj *obj);
-void func_8010300C(Obj *obj);
+void common_AlignLinkedPickRot(Obj *obj);
+void common_AttachAboveCurrentObj(Obj *obj);
 
 /* Move toward the linked object and keep following it until a button press. */
 void func_8011BA78(Obj *obj) {
@@ -315,7 +315,7 @@ void func_8011BA78(Obj *obj) {
     switch (obj->substate2) {
     case 1:
         obj->timer++;
-        func_8010DE48(obj);
+        common_AdjustHorizAirSpeed(obj);
         obj->xRef->w += obj->velX2 * 256;
         obj->velY2 += 8;
         if (obj->velY2 > 0x680) {
@@ -336,7 +336,7 @@ void func_8011BA78(Obj *obj) {
             if (obj->xRef->h.i <= D_8009C650->xRef->h.i) {
                 obj->xRef->h.i = D_8009C650->xRef->h.i;
                 if (aligned) {
-                    func_800EDEBC(obj, 13);
+                    common_SetHudAnimIfChanged(obj, 13);
                 }
             }
         } else {
@@ -344,13 +344,13 @@ void func_8011BA78(Obj *obj) {
             if (obj->xRef->h.i >= D_8009C650->xRef->h.i) {
                 obj->xRef->h.i = D_8009C650->xRef->h.i;
                 if (aligned) {
-                    func_800EDEBC(obj, 13);
+                    common_SetHudAnimIfChanged(obj, 13);
                 }
             }
         }
         if (obj->unk69 || Coll_ProbeGroundThreePoints(obj, (s16)(D_8009C650->y.h.i - obj->y.h.i - obj->unk70), 1)
             || obj->timer > 10) {
-            func_8010300C(obj);
+            common_AttachAboveCurrentObj(obj);
         }
         break;
     case 2:
@@ -476,7 +476,7 @@ void func_8011BFF8(Obj *player) {
 
     switch (obj->substate2) {
     case 0:
-        func_800EDEBC(obj, 10);
+        common_SetHudAnimIfChanged(obj, 10);
         obj->rot = 0;
         obj->unkB6 = 0;
         *(s16 *)(D_8009B698 + 2) = 0;
@@ -534,9 +534,9 @@ void func_8011BFF8(Obj *player) {
         *(s16 *)(D_8009B698 + 2) = 1;
 #ifdef VERSION_JP
         if (!(g_PadHeld[0] & 0x5000)) {
-            func_800EDEBC(obj, 12);
+            common_SetHudAnimIfChanged(obj, 12);
         } else if (g_PadHeld[0] & 0x1000) {
-            func_800EDEBC(obj, 45);
+            common_SetHudAnimIfChanged(obj, 45);
             obj->y.w -= 0x18000;
             Coll_ProbeSurfaceBelow((u8 *)obj, (s16)(obj->xRef->h.i + ((obj->dirFlags & 1) ? -4 : 4)),
                           (s16)(obj->y.h.i - 21));
@@ -544,7 +544,7 @@ void func_8011BFF8(Obj *player) {
                 Sound_Play(29, 0);
             }
         } else if (g_PadHeld[0] & 0x4000) {
-            func_800EDEBC(obj, 12);
+            common_SetHudAnimIfChanged(obj, 12);
             if (!(D_1F8001F8 & 15)) {
                 Sound_Play(29, 0);
             }
@@ -552,9 +552,9 @@ void func_8011BFF8(Obj *player) {
         }
 #else
         if (!(g_PadHeld[0] & 0x50)) {
-            func_800EDEBC(obj, 12);
+            common_SetHudAnimIfChanged(obj, 12);
         } else if (g_PadHeld[0] & 0x10) {
-            func_800EDEBC(obj, 45);
+            common_SetHudAnimIfChanged(obj, 45);
             obj->y.w -= 0x18000;
             Coll_ProbeSurfaceBelow((u8 *)obj, (s16)(obj->xRef->h.i + ((obj->dirFlags & 1) ? -4 : 4)),
                           (s16)(obj->y.h.i - 21));
@@ -562,7 +562,7 @@ void func_8011BFF8(Obj *player) {
                 Sound_Play(29, 0);
             }
         } else if (g_PadHeld[0] & 0x40) {
-            func_800EDEBC(obj, 12);
+            common_SetHudAnimIfChanged(obj, 12);
             if (!(D_1F8001F8 & 15)) {
                 Sound_Play(29, 0);
             }
@@ -758,7 +758,7 @@ projectUpper:
             obj->timer = 10;
             obj->rot = 0;
 #else
-            func_800ED788(obj);
+            common_ClearHudActionState(obj);
 #endif
             obj->substate = 2;
             obj->substate2 = 3;
@@ -814,8 +814,8 @@ void func_8011C914(Obj *obj) {
             if (obj->xRef->h.i <= D_8009C650->xRef->h.i) {
                 obj->xRef->h.i = D_8009C650->xRef->h.i;
                 if (aligned) {
-                    func_80102978(obj);
-                    func_80102AC4(obj);
+                    common_AlignLinkedPickRot(obj);
+                    common_StopAndCopyTableRot(obj);
                 }
             }
         } else {
@@ -823,14 +823,14 @@ void func_8011C914(Obj *obj) {
             if (obj->xRef->h.i >= D_8009C650->xRef->h.i) {
                 obj->xRef->h.i = D_8009C650->xRef->h.i;
                 if (aligned) {
-                    func_80102978(obj);
-                    func_80102AC4(obj);
+                    common_AlignLinkedPickRot(obj);
+                    common_StopAndCopyTableRot(obj);
                 }
             }
         }
         if (obj->timer > 10) {
-            func_80102978(obj);
-            func_80102AC4(obj);
+            common_AlignLinkedPickRot(obj);
+            common_StopAndCopyTableRot(obj);
         }
         break;
     case 2:
@@ -871,7 +871,7 @@ void func_8011C914(Obj *obj) {
                 *(u16 *)(D_8009B698 + 0x2C) = 14;
             }
             if (*(u16 *)(D_8009B698 + 0x2E) != *(u16 *)(D_8009B698 + 0x2C)) {
-                func_800EEF64(obj);
+                common_SetAnimFromStatus(obj);
                 Anim_ReloadCountdown(obj);
                 *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
             }
@@ -907,11 +907,11 @@ void func_8011C914(Obj *obj) {
             obj->velY2 = 0;
             Sound_Play(34, 35);
             obj->velY2 = 0;
-            func_800EDEBC(obj, 29);
+            common_SetHudAnimIfChanged(obj, 29);
             obj->rot = 512;
             obj->substate2 = 4;
         } else {
-            func_80104028(obj);
+            common_HoldCurrentObjOnCircle(obj);
         }
         break;
     case 4:
@@ -1071,7 +1071,7 @@ void func_8011D0E0(Obj *obj, Obj *other) {
         if (Contact_ApplyReactionWithSfx((u8 *)obj, (u8 *)other)) {
             u16 facing;
 
-            func_800E92D4(0x1F4, other->x.h.i, other->y.h.i, other->z.h.i);
+            common_SpawnStageScoreDisplay(0x1F4, other->x.h.i, other->y.h.i, other->z.h.i);
             other->active = 2;
             facing = obj->dirFlags;
             other->state = 2;

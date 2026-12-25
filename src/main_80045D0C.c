@@ -2510,7 +2510,7 @@ void Render_DrawObjWindow(u8 *);
 void Render_DrawShadedTransQuad(Obj *);
 void Render_DrawMultipartSprites(Obj *);
 void func_80123AC4(Obj *);
-void func_800EC0E8(Obj *);
+void common_DrawTransQuadG4(Obj *);
 void func_80117D3C(Obj *);
 void func_8011812C(Obj *);
 
@@ -2592,7 +2592,7 @@ void DrawQueue_FlushSpriteList(void) {
                 break;
 #ifndef VERSION_JP
             case 19:
-                func_800EC0E8(obj);
+                common_DrawTransQuadG4(obj);
                 break;
             case 20:
                 func_80117D3C(obj);
@@ -2679,7 +2679,7 @@ void DrawQueue_FlushSpriteList(void) {
                     break;
 #ifndef VERSION_JP
                 case 19:
-                    func_800EC0E8(obj);
+                    common_DrawTransQuadG4(obj);
                     break;
                 case 20:
                     func_80117D3C(obj);

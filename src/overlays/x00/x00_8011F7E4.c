@@ -138,7 +138,7 @@ void func_8011FBE0(Obj *obj) {
                 s16 *px = &sp_CameraX;
 
                 if (obj->xRef->h.i < *px) {
-                    func_800EDDDC(player, 1, 0);
+                    common_SetHudAnimAndLatch(player, 1, 0);
                     player->active = 6;
                     player->state = 5;
                     player->substate = 101;
@@ -163,7 +163,7 @@ void func_8011FBE0(Obj *obj) {
             }
             if (dx < 0) player->dirFlags = 1;
             else player->dirFlags = 0;
-            func_800EDDDC(player, 1, 0);
+            common_SetHudAnimAndLatch(player, 1, 0);
             player->active = 6;
             player->state = 5;
             player->substate = 101;
@@ -182,7 +182,7 @@ void func_8011FBE0(Obj *obj) {
             break;
         case 2:
             obj->substate2++;
-            func_800EDDDC(player, 4, 0);
+            common_SetHudAnimAndLatch(player, 4, 0);
             player->active = 6;
             player->state = 5;
             player->substate = 101;
@@ -213,7 +213,7 @@ void func_8011FBE0(Obj *obj) {
             break;
         case 4:
             obj->substate2++;
-            func_800EDDDC(player, 13, 0);
+            common_SetHudAnimAndLatch(player, 13, 0);
             player->xRef->h.i = obj->xRef->h.i;
             player->y.h.i = obj->y.h.i - 8;
             player->xRef2->h.i = obj->xRef2->h.i;

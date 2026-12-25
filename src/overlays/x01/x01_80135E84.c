@@ -464,7 +464,7 @@ void func_80136CA0(Obj *obj) {
             D_8009BCAA = 1;
             g_GameState.unk6 = 1;
             obj->dirFlags = g_Player.dirFlags & 1;
-            func_800EDDDC(&g_Player, 13, 0);
+            common_SetHudAnimAndLatch(&g_Player, 13, 0);
             g_Player.rot = 0;
             g_Player.xRef->h.i = obj->xRef->h.i;
             obj->y.h.i = g_Player.y.h.i + 8;

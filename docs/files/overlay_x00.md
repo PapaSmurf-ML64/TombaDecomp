@@ -6,7 +6,7 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 
 | Function | What it does |
 |---|---|
-| `func_80121D5C` | Approach the linked object along both axes and stop on contact. |
+| `common_ApproachLinkedStopJp` | Approach the linked object along both axes and stop on contact. |
 | `func_80121F54` | Launch the object, slow its horizontal movement on contact and reset after animation. |
 | `func_80122258` | Rotate according to facing, update contact states and accelerate while unsupported. |
 | `func_80122688` | Follow the linked object with a fixed offset or a timed sequence of offsets. |
@@ -206,7 +206,7 @@ Area overlay. Its 11 local source files under `src/overlays/x00/` own their swit
 | `func_80135DD0` | Set the object state to 3. |
 | `func_801366B0` | Set the object state to 3. |
 | `func_8013728C` | Set the object state to 3. |
-| `func_80121D1C` | Play the object effect and trigger the effect at its position. |
+| `common_AttachAndPlayAnimJp` | Play the object effect and trigger the effect at its position. |
 | `func_80124200` | Select the object-pair handler based on whether the second object has a child. |
 | `func_8012D1D0` | Dispatch the update for substates 0 and 1. |
 | `func_80125FE8` | Select the object-pair handler by type when the second object has no child. |

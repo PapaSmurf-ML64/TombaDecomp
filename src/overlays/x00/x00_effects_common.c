@@ -5,7 +5,7 @@
 extern s16 D_80113D98[];
 
 /* Select the variant's animation index and run its update until released. */
-void func_800E9120(Obj *o) {
+void common_VariantAnimLifecycle(Obj *o) {
     switch (o->state) {
     case 0:
         o->state++;
@@ -46,7 +46,7 @@ void func_80115274(ScoreDisplay *);
 void func_801158DC(ScoreDisplay *);
 
 /* Dispatch the display update to the current stage. */
-void func_800E91F8(ScoreDisplay *o) {
+void common_ScorePopupDispatch(ScoreDisplay *o) {
     switch (g_Stage) {
     case 0:
         func_80116FFC(o);
@@ -95,7 +95,7 @@ void func_80115608(s32, s16, s16, s16, s16);
 void func_80115C70(s32, s16, s16, s16, s16);
 
 /* Spawn the current stage's score display at the given position. */
-void func_800E92D4(s32 value, s32 x, s32 y, s32 z) {
+void common_SpawnStageScoreDisplay(s32 value, s32 x, s32 y, s32 z) {
     switch (g_Stage) {
     case 0:
         func_80117390(value, x, y, z, 1);
@@ -134,13 +134,13 @@ void func_800E92D4(s32 value, s32 x, s32 y, s32 z) {
 #endif
 
 #ifndef X00_EFFECTS_PART1
-void func_800E9580(Obj *);
+void common_InitEffectSubtype(Obj *);
 
 /* Initialize the actor, advance its animation and release it at state three. */
-void func_800E94C8(Obj *o) {
+void common_ActorAnimLifecycle(Obj *o) {
     switch (o->state) {
     case 0:
-        func_800E9580(o);
+        common_InitEffectSubtype(o);
         o->state++;
         o->dirFlags = 0;
         /* fall through */
@@ -161,7 +161,7 @@ void func_800E94C8(Obj *o) {
 extern void *D_8013A458[];
 
 /* Reset the actor and select its draw priority and animation by subtype. */
-void func_800E9580(Obj *o) {
+void common_InitEffectSubtype(Obj *o) {
     s32 priority = -10;
 
     o->unk1E = 10;
@@ -179,7 +179,7 @@ extern void *D_8013A434[], *func_80134000[];
 extern s16 D_80113DB8[][2], D_80113DBA[][2];
 
 /* Spin a falling object and retire it on contact. */
-void func_800E95E4(Obj *o) {
+void common_SpinFallingEffect(Obj *o) {
     s32 unused[2]; /* Keep the eight unused bytes in the original frame. */
     s16 *velocity = (s16 *)&o->animSelect;
 
@@ -235,7 +235,7 @@ void func_800E95E4(Obj *o) {
 extern s8 D_80113DD0[][4];
 
 /* Spawn up to six effects at signed offsets and copy the source model. */
-void func_800E98A4(src, x, y, z) u8 *src; s16 x; s16 y; s16 z; {
+void common_SpawnSixOffsetEffects(src, x, y, z) u8 *src; s16 x; s16 y; s16 z; {
     Obj *o = (Obj *)src;
     s32 i;
     for (i = 0; i < 6; i++) {
@@ -265,7 +265,7 @@ extern void *func_8013A4EC[], *D_8013D8FC[], *func_8012D3D8[];
 extern s16 D_80113DE8[], D_80113DF8[];
 
 /* Spawn type 12 particles and update their drift and rotation until they expire. */
-void func_800E99DC(Obj *o) {
+void common_UpdateType12Particles(Obj *o) {
     Obj *p;
     switch (o->state) {
     case 0:
@@ -460,10 +460,10 @@ void func_800E99DC(Obj *o) {
     }
 }
 
-void func_80113CB8(s32, s32, s32, s32, s32);
+void common_SpawnType1FCounted(s32, s32, s32, s32, s32);
 
 /* Spawn a short effect and occasionally a second object within the area limits. */
-void func_800EA16C(s32 x, s32 y, s32 z, s32 suppress) {
+void common_SpawnShortAreaEffect(s32 x, s32 y, s32 z, s32 suppress) {
     /* Keep the narrowed coordinates alive across allocation and reuse the stage pointer. */
     register s16 px asm("s6") = x;
     register s16 py asm("s7") = y;
@@ -503,7 +503,7 @@ void func_800EA16C(s32 x, s32 y, s32 z, s32 suppress) {
                 /* Keep depth separate from the two coordinates passed in registers. */
                 register s32 depth asm("v0") = pz;
                 /* If allocation was skipped, p is unset. The callee ignores it. */
-                func_80113CB8((s32)p, 0, px, py, depth);
+                common_SpawnType1FCounted((s32)p, 0, px, py, depth);
             }
         }
     }
@@ -512,7 +512,7 @@ void func_800EA16C(s32 x, s32 y, s32 z, s32 suppress) {
 
 #ifndef VERSION_JP
 /* Probably: in stage 1 areas 0-1 (unless flag D_8009C62B&1), spawn a type-0xC/2 object at (x, y, z) for 8 frames. */
-void func_800EA35C(s32 x, s32 y, s32 z) {
+void common_SpawnStage1Effect0C(s32 x, s32 y, s32 z) {
     Obj *p;
     if (g_GameState.stage == 1 && g_GameState.area < 2 && !(D_8009C62B & 1)) {
         p = Actor_AllocType3();
@@ -534,7 +534,7 @@ extern u8 D_80113E08[], D_80113E10[];
 extern void **D_80113E18[];
 
 /* Animate a stage effect and release it when finished or outside the camera. */
-void func_800EA428(Obj *o) {
+void common_AnimateStageEffect(Obj *o) {
     /* Load the model and subtype before the initial property stores. */
     register u32 model asm("a0");
     register s32 subtype asm("v1");
@@ -585,7 +585,7 @@ void func_800EA428(Obj *o) {
 
 /* Probably: simple sub-type driven actor (0x3): type 1/2 fire event 0xE (arg 4/0)
    once, then wait for the animation (Anim_Tick) before setting 0x4 = 2. */
-void func_800EA5FC(Obj *o) {
+void common_UpdateEvent0EActor(Obj *o) {
     switch (o->subtype) {
     case 0:
         switch (o->substate2) {
@@ -627,7 +627,7 @@ void func_800EA5FC(Obj *o) {
 }
 
 /* Run the subtype animation while visible, then advance and release the object. */
-void func_800EA6F4(Obj *o) {
+void common_AnimateVisibleSubtype(Obj *o) {
     switch (o->state) {
     case 0:
         o->state++;
@@ -688,7 +688,7 @@ extern s16 D_80113E34[][6], D_80113E36[][6];
 extern void **D_80113E38[][3];
 
 /* Spawn a stage-specific effect and retain the first variant for later updates. */
-void func_800EA86C(s32 type, s16 x, s16 y, s16 z) {
+void common_SpawnStageEffect(s32 type, s16 x, s16 y, s16 z) {
     s32 depth;
     /* Keep the variant separate from the signed index and reload the stage for each table. */
     register s32 pos asm("s0");
@@ -732,7 +732,7 @@ extern void **D_80114D58[];
 extern void **D_80114C98[];
 
 /* Start a stage-specific animation, then fall and spin with intermittent drawing near expiry. */
-void func_800EAA0C(Obj *o) {
+void common_SpinFallBlinkingEffect(Obj *o) {
     s16 *p;
     s32 angle;
 
@@ -786,7 +786,7 @@ void func_800EAA0C(Obj *o) {
 extern s16 D_80113F58[];
 
 /* Probably: burst into 5 type-0x1E debris objects around (x, y, z) using offsets D_80113F58, inheriting 0xC/0x1E/0x3C/0xF. */
-void func_800EAC50(Obj *o, s16 x, s16 y, s16 z) {
+void common_BurstFiveDebris(Obj *o, s16 x, s16 y, s16 z) {
     s16 *d = D_80113F58;
     s32 i;
     Obj *p;
@@ -810,7 +810,7 @@ void func_800EAC50(Obj *o, s16 x, s16 y, s16 z) {
 }
 
 /* Initialize the sprite, update it, then blink for thirty ticks before release. */
-void func_800EAD50(Obj *o) {
+void common_UpdateBlinkingSprite(Obj *o) {
     /* Separate the state load and its increment across the dispatch. */
     register s32 state asm("a0") = o->state;
     s32 index;
@@ -861,7 +861,7 @@ void func_800EAD50(Obj *o) {
 }
 
 /* Follow the parent with the child, then signal the child and release the link. */
-void func_800EAEA8(Obj *o) {
+void common_ChildFollowAndRelease(Obj *o) {
     Obj *parent = o->parent;
     Obj *child = o->child;
     s32 step;
@@ -905,7 +905,7 @@ extern OvlSpawnDef D_80113F70[];
 
 #ifndef VERSION_JP
 /* Probably: init an object from its spawn definition (id 0x3): resource pointer, animation, face like the player, state 2. */
-void func_800EAFC4(Obj *o) {
+void common_InitEffectFromSpawnDef(Obj *o) {
     u16 f;
     *(s16 *)((u8 *)o + 0x1E) = 0x13;
     *(s32 *)((u8 *)o + 0x3C) = D_1F8002C8[D_80113F70[o->subtype].slot];
@@ -923,7 +923,7 @@ void func_800EAFC4(Obj *o) {
 }
 
 /* Follow the player at a facing-dependent offset until the parent changes state. */
-void func_800EB0A0(Obj *o) {
+void common_FollowPlayerFacingOffset(Obj *o) {
     s16 dx, dy;
     Obj *parent;
     s32 x;
@@ -1010,10 +1010,10 @@ void func_800EB0A0(Obj *o) {
     }
 }
 
-void func_800EB954(Obj *, s16, s16, s16);
+void common_SpawnCopyType5C(Obj *, s16, s16, s16);
 
 /* Orbit the parent and spawn trailing copies during its active states. */
-void func_800EB2C8(Obj *o) {
+void common_OrbitParentWithTrails(Obj *o) {
     Obj *parent;
     /* Keep the angle difference and the later side angle in the same saved register. */
     register s16 orbit asm("s0");
@@ -1095,13 +1095,13 @@ void func_800EB2C8(Obj *o) {
             o->y.h.i = dy + (parent->y.h.i + o->velY);
             o->xRef2->h.i = parent->xRef2->h.i;
             o->unk2C = 6;
-            func_800EB954(o, 0, 0, 0);
+            common_SpawnCopyType5C(o, 0, 0, 0);
             if (*(s16 *)parent->padA8 < 0x600) {
                 o->unk2C = 6;
                 if (Rand() & 1)
-                    func_800EB954(o, 4, 4, 0);
+                    common_SpawnCopyType5C(o, 4, 4, 0);
                 else
-                    func_800EB954(o, -4, -4, 0);
+                    common_SpawnCopyType5C(o, -4, -4, 0);
             }
             break;
         case 7:
@@ -1141,17 +1141,17 @@ void func_800EB2C8(Obj *o) {
 }
 
 /* Update the subtype and follow the player's draw order for subtype nine. */
-void func_800EB6D8(Obj *o) {
+void common_UpdateSubtypeWithDepth9(Obj *o) {
     Obj_DispatchIfVisible(o);
     switch (o->subtype) {
     case 0:
     case 1:
     case 2:
-        func_800EB0A0(o);
+        common_FollowPlayerFacingOffset(o);
         break;
     case 3:
     case 4:
-        func_800EB2C8(o);
+        common_OrbitParentWithTrails(o);
         break;
     case 9:
         o->inView = D_800A5399;
@@ -1163,7 +1163,7 @@ void func_800EB6D8(Obj *o) {
 }
 
 /* Initialize from the spawn table and dispatch animation updates by subtype. */
-void func_800EB780(Obj *o) {
+void common_InitAndDispatchEffectSub(Obj *o) {
     u16 f;
 
     switch (o->state) {
@@ -1192,11 +1192,11 @@ void func_800EB780(Obj *o) {
         case 0:
         case 1:
         case 2:
-            func_800EB0A0(o);
+            common_FollowPlayerFacingOffset(o);
             break;
         case 3:
         case 4:
-            func_800EB2C8(o);
+            common_OrbitParentWithTrails(o);
             break;
         case 9:
             o->inView = D_800A5399;
@@ -1216,7 +1216,7 @@ void func_800EB780(Obj *o) {
 }
 
 /* Probably: spawn a type-0x5C (id 9) copy of this object offset by (dx, dy, dz), sharing its resources and animation. */
-void func_800EB954(Obj *o, s16 dx, s16 dy, s16 dz) {
+void common_SpawnCopyType5C(Obj *o, s16 dx, s16 dy, s16 dz) {
     Obj *p = Actor_AllocType3();
     if (p != NULL) {
         p->active = 1;
@@ -1243,7 +1243,7 @@ void func_800EB954(Obj *o, s16 dx, s16 dy, s16 dz) {
 }
 
 /* Spawn the requested group of children at their parent's position. */
-void func_800EBA70(s16 kind, Obj *parent) {
+void common_SpawnChildGroupAtParent(s16 kind, Obj *parent) {
     s16 subtype, count, i;
     Obj *child;
 
@@ -1290,7 +1290,7 @@ void func_800EBA70(s16 kind, Obj *parent) {
 }
 
 /* Spawn eight evenly spaced particles in one of three colors. */
-void func_800EBBAC(s32 color) {
+void common_SpawnEightColorParticles(s32 color) {
     s32 i;
     u8 r, g, b;
     Obj *p;
@@ -1343,7 +1343,7 @@ void func_800EBBAC(s32 color) {
 }
 
 /* Probably: orbit the camera, expand the radius and fade the three channels by subtype. */
-void func_800EBD20(Obj *o) {
+void common_OrbitCameraFadeEffect(Obj *o) {
     s16 *left = (s16 *)&o->animSelect;
     s16 *right = (s16 *)o->padBC;
 
@@ -1437,7 +1437,7 @@ typedef struct {
 } EffectPolyG4;
 
 /* Transform the four local vertices stored in the object, emit a semi-transparent POLY_G4 and DR_MODE. */
-void func_800EC0E8(Obj *o) {
+void common_DrawTransQuadG4(Obj *o) {
     GteMatrix *m20 = &D_1F800020;
     GteSVec *pos;
     GteMatrix *m00;
@@ -1506,7 +1506,7 @@ extern u32 D_8009BCE0, D_8009BCE4;
 extern void (*D_80113FA8[])(Obj *);
 
 /* Set bounds and orientation, then choose a handler from the contact flags. */
-void func_800EC384(Obj *o) {
+void common_InitBoundsAndContact(Obj *o) {
     switch (o->state) {
     case 0:
 #ifndef VERSION_JP
@@ -1597,7 +1597,7 @@ extern u8 **D_80113FB4[];
 extern u8 D_8009C3E1;
 
 /* Compress the model under the player, count first activations and rebound on release. */
-void func_800EC5B8(Obj *o) {
+void common_SpringModelCompress(Obj *o) {
     EffectModel *model;
     s16 offset;
     /* Read the offset table and the model base separately before reusing v1. */
@@ -1742,7 +1742,7 @@ extern u8 **D_80113FC0[];
 extern u8 D_80113FCC[][6];
 
 /* Pulse the two model weights with a staggered start and spawn the subtype effect. */
-void func_800ECAB0(Obj *o) {
+void common_PulseTwoModelWeights(Obj *o) {
     EffectModel *model = (EffectModel *)&o->animSelect;
     EffectPulse *pulse = (EffectPulse *)o->pad48;
     u8 **base;
@@ -1854,6 +1854,6 @@ void func_800ECAB0(Obj *o) {
 }
 
 /* Return immediately. */
-void func_800ECF6C(void) {
+void common_EffectsNop(void) {
 }
 #endif

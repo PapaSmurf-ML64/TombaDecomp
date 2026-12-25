@@ -166,7 +166,7 @@ with `unkAC != 2` and bit 1 of `unk0` clear. All three clear
 - `func_8011C0B0` and `func_8011C384` use the same state values.
   Values of `unkAC` above 2 enter state 2, set direction to 1, and
   call `Contact_DecTimer98` with argument 1. Values below 2 set
-  `other->unk6A`, clear `unkAC`, and call `func_800EDDDC` with
+  `other->unk6A`, clear `unkAC`, and call `common_SetHudAnimAndLatch` with
   arguments 16 and 0 before entering state 5 with substate 101.
 - `func_8011C270` sets both objects to state 2 and clears their
   substates. It sets the first object's direction from the comparison

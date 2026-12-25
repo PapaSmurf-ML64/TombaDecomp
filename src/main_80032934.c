@@ -397,11 +397,11 @@ void Actor_SpawnGroups(s16 selector) {
     g_Player.unkCC = 2;
     switch (selector) {
     case 0:
-        func_80110DA0(0, 0, 0);
+        common_SpawnType0AAtPlayer(0, 0, 0);
         SPAWN_TYPE_4E(selector, 1, 0);
         break;
     case 1:
-        func_80110DA0(1, 0, 0);
+        common_SpawnType0AAtPlayer(1, 0, 0);
         SPAWN_TYPE_4E(selector, 5, 0);
         SPAWN_TYPE_4E(selector, 6, 0);
         SPAWN_TYPE_4E(selector, 7, 0);

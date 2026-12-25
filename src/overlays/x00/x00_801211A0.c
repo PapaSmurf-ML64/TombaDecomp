@@ -372,17 +372,17 @@ void func_80121CD4(Obj *obj) {
 
 #ifndef VERSION_JP
 /* Play the object effect and trigger the effect at its position. */
-void func_80121D1C(Obj *obj) {
-    func_800EDEBC(obj, 0xD);
+void common_AttachAndPlayAnimJp(Obj *obj) {
+    common_SetHudAnimIfChanged(obj, 0xD);
     Effect_Spawn(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
 }
 
 /* Approach the linked object and stop at its position on contact. */
-void func_80121D5C(Obj *obj) {
+void common_ApproachLinkedStopJp(Obj *obj) {
     s16 aligned;
 
     if (obj->substate2 != 1) return;
-    func_8010DE48(obj);
+    common_AdjustHorizAirSpeed(obj);
     obj->xRef->w += obj->velX2 * 256;
     obj->velY2 += 8;
     if (obj->velY2 > 0x680) obj->velY2 = 0x680;
@@ -399,7 +399,7 @@ void func_80121D5C(Obj *obj) {
         if (obj->xRef->h.i <= D_8009C650->xRef->h.i) {
             obj->xRef->h.i = D_8009C650->xRef->h.i;
             if (aligned) {
-                func_800EDEBC(obj, 0xD);
+                common_SetHudAnimIfChanged(obj, 0xD);
                 Effect_Spawn(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
             }
         }
@@ -408,13 +408,13 @@ void func_80121D5C(Obj *obj) {
         if (obj->xRef->h.i >= D_8009C650->xRef->h.i) {
             obj->xRef->h.i = D_8009C650->xRef->h.i;
             if (aligned) {
-                func_800EDEBC(obj, 0xD);
+                common_SetHudAnimIfChanged(obj, 0xD);
                 Effect_Spawn(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
             }
         }
     }
     if (Coll_ProbeGroundThreePoints(obj, 270, 1)) {
-        func_800EDEBC(obj, 13);
+        common_SetHudAnimIfChanged(obj, 13);
         obj->unkAC = 3;
         obj->unk9C = 0;
         obj->velX2 = 0;
@@ -436,10 +436,10 @@ void func_80121F54(Obj *obj) {
         obj->substate2++;
         /* fall through */
     case 1:
-        func_800EDEBC(obj, 0x37);
+        common_SetHudAnimIfChanged(obj, 0x37);
         Sound_Play(0x23, 0x24);
         Sound_PlayGetChannel(0x1F);
-        func_800FB38C(obj);
+        common_ReleaseAndResetAction(obj);
         break;
     case 2:
         Anim_Tick(obj);
@@ -472,14 +472,14 @@ void func_80121F54(Obj *obj) {
             obj->velX2 += 16;
             if (obj->velX2 > 0) {
                 *(s16 *)(D_8009B698 + 0x2E) = 255;
-                func_800EDE44(obj, 0x37, 2);
+                common_StartAnimAtFrame(obj, 0x37, 2);
                 obj->substate2 = 5;
             }
         } else {
             obj->velX2 -= 16;
             if (obj->velX2 < 0) {
                 *(s16 *)(D_8009B698 + 0x2E) = 255;
-                func_800EDE44(obj, 0x37, 2);
+                common_StartAnimAtFrame(obj, 0x37, 2);
                 obj->substate2 = 5;
             }
         }
@@ -532,20 +532,20 @@ void func_80122258(Obj *obj) {
         obj->velY2 = 0;
         obj->dirFlags = obj->unkBE & 1;
         D_8009B698[0] = 0;
-        func_800EDEBC(obj, 0x11);
+        common_SetHudAnimIfChanged(obj, 0x11);
         obj->substate2++;
         /* fall through */
     case 1:
         obj->brightness = obj->brightness < 255 ? obj->brightness + 1 : obj->brightness;
         Anim_Tick(obj);
-        func_800EDD9C(obj);
+        common_WrapTurnByteAngle(obj);
         obj->y.w += 8 << 16;
-        func_8011023C(obj);
+        common_AccelerateTowardFacing(obj);
         if (obj->dirFlags & 1) {
-            func_800EDD2C(obj);
+            common_MoveWithWindDrift(obj);
             obj->rot = 256 - (obj->brightness >> 2);
         } else {
-            func_800EDD2C(obj);
+            common_MoveWithWindDrift(obj);
             obj->rot = obj->brightness >> 2;
         }
         if (!obj->unkBE) {
@@ -590,7 +590,7 @@ void func_80122258(Obj *obj) {
                     obj->timer = 10;
                     obj->rot = 0;
 #else
-                    func_800ED788(obj);
+                    common_ClearHudActionState(obj);
 #endif
                     obj->substate = 2;
                     obj->substate2 = 3;
@@ -619,7 +619,7 @@ void func_80122538(Obj *obj) {
         obj->velX2 = 0;
         obj->velY2 = 0;
         obj->unkB6 = 0;
-        func_800EDEBC(obj, 0x22);
+        common_SetHudAnimIfChanged(obj, 0x22);
         obj->substate2++;
         /* fall through */
     case 1:
@@ -1786,7 +1786,7 @@ void func_80124FC8(Obj *obj, Obj *other) {
             } else {
                 u16 facing;
 
-                func_800E92D4(500, other->x.h.i, other->y.h.i, other->z.h.i);
+                common_SpawnStageScoreDisplay(500, other->x.h.i, other->y.h.i, other->z.h.i);
                 other->active = 2;
                 facing = obj->dirFlags;
                 other->state = 2;
@@ -1803,7 +1803,7 @@ void func_80124FC8(Obj *obj, Obj *other) {
                 other->substate = 0;
                 other->substate2 = 0;
             } else {
-                func_800E92D4(500, other->x.h.i, other->y.h.i, other->z.h.i);
+                common_SpawnStageScoreDisplay(500, other->x.h.i, other->y.h.i, other->z.h.i);
                 other->active = 2;
                 other->dirFlags = 1 - (obj->dirFlags & 1);
                 other->state = 2;
@@ -3103,7 +3103,7 @@ void func_801274D4(Obj *obj) {
             if (obj->inView) {
                 if (obj->dirFlags) saved->dx = -16;
                 else saved->dx = 16;
-                func_800EA16C((s16)(obj->x.h.i + saved->dx), obj->y.h.i, obj->z.h.i, 1);
+                common_SpawnShortAreaEffect((s16)(obj->x.h.i + saved->dx), obj->y.h.i, obj->z.h.i, 1);
             }
             obj->timer = 15;
             obj->unk7++;

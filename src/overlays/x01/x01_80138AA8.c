@@ -747,7 +747,7 @@ void func_80139C04(Obj *obj) {
         D_800A539C = 5;
         D_800A539D = 100;
         D_800A539E = 0;
-        func_800EDE44(&g_Player, 2, 0);
+        common_StartAnimAtFrame(&g_Player, 2, 0);
         obj->substate++;
         /* fall through */
     case 1:
@@ -759,7 +759,7 @@ void func_80139C04(Obj *obj) {
         if (g_Player.xRef->h.i >= 633) {
             target->dirFlags = 0;
             g_Player.parent = Text_CreateAtPos(2, 25, 128, 108);
-            func_800EDE44(&g_Player, 0, 0);
+            common_StartAnimAtFrame(&g_Player, 0, 0);
             obj->substate++;
         }
         break;
@@ -1017,7 +1017,7 @@ void func_8013A42C(Obj *obj) {
         target->dirFlags = 0;
         D_800A53C6 = 0;
         g_Player.parent = Text_CreateAtPos(2, 25, 128, 108);
-        func_800EDE44(&g_Player, 0, 0);
+        common_StartAnimAtFrame(&g_Player, 0, 0);
         obj->substate++;
         break;
     case 1:
@@ -1146,7 +1146,7 @@ void func_8013A67C(Obj *obj) {
         count = 30;
     }
     for (i = 0; i < count; i++) {
-        func_80113C20((s32)first, 2, first->x.h.i, first->y.h.i, 2172);
+        common_SpawnType1FWithParent((s32)first, 2, first->x.h.i, first->y.h.i, 2172);
     }
 }
 
@@ -1200,7 +1200,7 @@ void func_8013A854(Obj *obj) {
                 do {
                     dx = Rand() & 3;
                     dy = Rand() & 3;
-                    func_80113C20((s32)target, 1, (s16)(position->x + dx), (s16)(position->y - dy),
+                    common_SpawnType1FWithParent((s32)target, 1, (s16)(position->x + dx), (s16)(position->y - dy),
                                   (s16)(position->z - 16));
                 } while (++i < count);
             }

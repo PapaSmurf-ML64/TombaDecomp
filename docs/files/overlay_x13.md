@@ -89,12 +89,12 @@ shared return path.
 
 | Substate | Progression |
 |---|---|
-| 0 | Wait until player bytes 4–6 equal 5, 4, and 3. Align the object and player in X, then place the player's integer Y 20 units above the object's. Call `func_800EDDDC(player, 0x2C, 0)` and `Anim_SetFromTableA8(obj, 1)`, load `0x500` into object halfword `0x82`, and advance. |
+| 0 | Wait until player bytes 4–6 equal 5, 4, and 3. Align the object and player in X, then place the player's integer Y 20 units above the object's. Call `common_SetHudAnimAndLatch(player, 0x2C, 0)` and `Anim_SetFromTableA8(obj, 1)`, load `0x500` into object halfword `0x82`, and advance. |
 | 1 | Reduce signed halfword `0x82` by 8, with a minimum of `0x100`. Add its value times 256 to both 16.16 Y positions. Once object Y is at least the signed player halfword at `0xF2` minus 30, test `Coll_ProbeSideA(obj, x, y + 16)`. A nonzero low halfword result loads a timer of 30, advances the substate, and calls `Anim_SetFromTableA8(obj, 0)`. |
 | 2 | Decrement the timer at `0x20`. Advance on −1. |
 | 3 | Add half an integer unit to the player's 16.16 Y word. Test `Coll_ProbeSideA(player, x, y + 20)`. A nonzero low halfword result advances the substate and calls `Anim_SetFromTableA8(obj, 0)`. |
-| 4 | Reload the object timer to 30, set player halfword `0x2E` to 1, and call `func_800EDDDC(player, 1, 0)`. Advance, clear `D_8009C361`, and set object byte 0 to 2. |
-| 5 | Call `Anim_Tick(player)`, decrement the player's integer X by one, and decrement the timer. On −1, reload 30, advance, set player halfword `0x2E` to 1, and call `func_800EDDDC(player, 0, 0)`. |
+| 4 | Reload the object timer to 30, set player halfword `0x2E` to 1, and call `common_SetHudAnimAndLatch(player, 1, 0)`. Advance, clear `D_8009C361`, and set object byte 0 to 2. |
+| 5 | Call `Anim_Tick(player)`, decrement the player's integer X by one, and decrement the timer. On −1, reload 30, advance, set player halfword `0x2E` to 1, and call `common_SetHudAnimAndLatch(player, 0, 0)`. |
 | 6 | Decrement the timer. On −1, advance, clear `D_8009C618`, and set player bytes 4–6 to 5, `0x65`, and 0. |
 | 7 | Set object byte 4 to 3 when `D_8009BCDD` equals 1. |
 
@@ -175,9 +175,9 @@ advances the record.
 
 | Operation | First step | Second step |
 |---|---|---|
-| 3 | Wait for player bytes 4 and 5 to equal 5 and `0x65`. Set `D_8009BCA2` and `D_8009BCA7` to 1, load the timer at `0x20` with 1, and advance to step 2. | Decrement the timer. At zero, set player bytes 4–6 to 5, `0x64`, and 0, set `D_800A53C6` to 1, and call `func_800EDDDC(player, 0, 0)`. |
-| 15 | Clear `D_800A53C6`, call `func_800EDDDC(player, 1, 0)`, and advance to step 2. | Increment `g_PlayerX` until its signed value reaches 261. Set `D_800A53C6` to 1 and call `func_800EDDDC(player, 0, 0)`. |
-| 16 | Clear `D_800A53C6`, call `func_800EDDDC(player, 1, 0)`, and advance to step 2. | Increment `g_PlayerX` until its signed value reaches 331, then advance the record. |
+| 3 | Wait for player bytes 4 and 5 to equal 5 and `0x65`. Set `D_8009BCA2` and `D_8009BCA7` to 1, load the timer at `0x20` with 1, and advance to step 2. | Decrement the timer. At zero, set player bytes 4–6 to 5, `0x64`, and 0, set `D_800A53C6` to 1, and call `common_SetHudAnimAndLatch(player, 0, 0)`. |
+| 15 | Clear `D_800A53C6`, call `common_SetHudAnimAndLatch(player, 1, 0)`, and advance to step 2. | Increment `g_PlayerX` until its signed value reaches 261. Set `D_800A53C6` to 1 and call `common_SetHudAnimAndLatch(player, 0, 0)`. |
+| 16 | Clear `D_800A53C6`, call `common_SetHudAnimAndLatch(player, 1, 0)`, and advance to step 2. | Increment `g_PlayerX` until its signed value reaches 331, then advance the record. |
 
 Operation 17 dispatches on byte 5 through the 12 entries
 of `jtbl_801152D4`. In substate 0, it derives two display

@@ -2248,7 +2248,7 @@ void func_80128C5C(Obj *obj) {
         D_800A539D = 0;
         D_800A539E = 0;
         D_800A5399 = 1;
-        func_800EDE44((u8 *)flags - 0x2E, 2, 0);
+        common_StartAnimAtFrame((u8 *)flags - 0x2E, 2, 0);
         D_800A5401 = 0;
         g_Player.depth = -8;
         obj->substate++;
@@ -2260,7 +2260,7 @@ void func_80128C5C(Obj *obj) {
             D_800A539D = 100;
             D_800A539E = 0;
             g_PlayerY = -464;
-            func_800EDE44(active - 0x69, 2, 0);
+            common_StartAnimAtFrame(active - 0x69, 2, 0);
             obj->substate++;
         }
         break;
@@ -2268,7 +2268,7 @@ void func_80128C5C(Obj *obj) {
         *(s32 *)D_800A53D8 -= 65536;
         if (D_800A53D8[1] < 4200) {
             D_800A53D8[1] = 4200;
-            func_800EDE44(&g_Player, 44, 0);
+            common_StartAnimAtFrame(&g_Player, 44, 0);
             obj->substate++;
         }
         break;
@@ -2447,12 +2447,12 @@ void func_80129240(Obj *obj) {
         g_Player.substate = 100;
         g_Player.substate2 = 0;
 #ifndef VERSION_JP
-        func_800EDDDC(&g_Player, 0, 0);
+        common_SetHudAnimAndLatch(&g_Player, 0, 0);
 #endif
         obj->substate2++;
         if (D_8009C1BB == 1 && D_8009C619 == 1) {
             Sound_PlayGetChannel(0x20);
-            func_800EDDDC(&g_Player, 0x28, 0);
+            common_SetHudAnimAndLatch(&g_Player, 0x28, 0);
             obj->unk8 = 120;
             obj->substate2 = 4;
         }
@@ -2460,7 +2460,7 @@ void func_80129240(Obj *obj) {
             obj->substate2 = 6;
             if (D_8009C1BC == 1 && D_8009C619 == 2) {
                 Sound_Play(0x25, 0x28);
-                func_800EDDDC(&g_Player, 0x29, 0);
+                common_SetHudAnimAndLatch(&g_Player, 0x29, 0);
                 obj->unk8 = 120;
                 obj->substate2 = 8;
             }
@@ -2470,7 +2470,7 @@ void func_80129240(Obj *obj) {
         pos = *(SPos *)&first->x;
         first->parent = Text_CreateDefault(2, 0, &pos);
         func_80127E40(first, 0x20, 0);
-        func_800EDDDC(&g_Player, 0, 0);
+        common_SetHudAnimAndLatch(&g_Player, 0, 0);
         obj->substate2++;
         break;
     case 3:
@@ -2491,7 +2491,7 @@ void func_80129240(Obj *obj) {
         obj->substate2 = 20;
         if (D_8009C619 == 1) {
             Sound_PlayGetChannel(0x20);
-            func_800EDDDC(&g_Player, 0x28, 0);
+            common_SetHudAnimAndLatch(&g_Player, 0x28, 0);
             obj->unk8 = 200;
             obj->substate2 = 18;
         }
@@ -2501,7 +2501,7 @@ void func_80129240(Obj *obj) {
         if (--obj->unk8 > 0) {
             break;
         }
-        func_800EDDDC(&g_Player, 0, 0);
+        common_SetHudAnimAndLatch(&g_Player, 0, 0);
         pos = *(SPos *)&first->x;
         first->parent = Text_CreateDefault(2, 1, &pos);
         func_80127E40(first, 0x20, 0);
@@ -2545,7 +2545,7 @@ void func_80129240(Obj *obj) {
         obj->substate2 = 20;
         if (D_8009C619 == state) {
             Sound_Play(0x25, 0x28);
-            func_800EDDDC(&g_Player, 0x29, 0);
+            common_SetHudAnimAndLatch(&g_Player, 0x29, 0);
             obj->unk8 = 200;
             obj->substate2 = 19;
         }
@@ -2555,7 +2555,7 @@ void func_80129240(Obj *obj) {
         if (--obj->unk8 > 0) {
             break;
         }
-        func_800EDDDC(&g_Player, 0, 0);
+        common_SetHudAnimAndLatch(&g_Player, 0, 0);
         pos = *(SPos *)&first->x;
         first->parent = Text_CreateDefault(2, 3, &pos);
         obj->substate2++;
@@ -2615,7 +2615,7 @@ void func_80129240(Obj *obj) {
             break;
         }
 #ifndef VERSION_JP
-        func_800EDDDC(&g_Player, 0, 0);
+        common_SetHudAnimAndLatch(&g_Player, 0, 0);
         obj->unk8 = 100;
 #endif
         obj->substate2 = 4;
@@ -2625,7 +2625,7 @@ void func_80129240(Obj *obj) {
             break;
         }
 #ifndef VERSION_JP
-        func_800EDDDC(&g_Player, 0, 0);
+        common_SetHudAnimAndLatch(&g_Player, 0, 0);
         obj->unk8 = 100;
 #endif
         obj->substate2 = 8;

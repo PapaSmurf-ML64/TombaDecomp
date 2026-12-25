@@ -1,6 +1,6 @@
 #include "common.h"
 
-void func_80113610(Obj *);
+void common_TimerSpawnStageEffect(Obj *);
 extern u8 D_800771FC[];
 extern void **D_80114D58[];
 extern void **D_80114C98[];
@@ -16,7 +16,7 @@ extern u16 D_8011488C[][58], D_8011488E[][58], D_80114890[][58], D_80114892[][58
 extern u16 D_80114894[][58], D_80114896[][58];
 
 /* Update horizontal speed from the movement group, controller mode and facing flags. */
-void func_8010E750(Obj *o) {
+void common_UpdateHorizSpeed(Obj *o) {
     /* Preserve the actor across the narrow base calculation and recompute the wide index for the flag branch. */
     register Obj *actor asm("a1") = o;
     register s32 group asm("a2") = actor->unkC1;
@@ -231,7 +231,7 @@ void func_8010E750(Obj *o) {
 }
 
 /* Accelerate toward the facing direction or slow to a stop using the movement group. */
-void func_8010F1C0(Obj *o) {
+void common_AccelTowardFacingOrStop(Obj *o) {
     s32 unused[8]; /* Preserve the original 32-byte stack frame. */
     /* Preserve the actor across the narrow base calculation and recompute the wide index for the flag branch. */
     register Obj *actor asm("a2") = o;
@@ -359,7 +359,7 @@ extern u16 D_801148A0[][58], D_801148A2[][58], D_801148A4[][58], D_801148A6[][58
 extern u16 D_801148A8[][58], D_801148AA[][58], D_801148AC[][58];
 
 /* Adjust speed using the movement group and the two direction flags. */
-void func_8010F604(Obj *o) {
+void common_AdjustSpeedTwoDirFlags(Obj *o) {
     s32 unused[16]; /* Preserve the 64-byte frame. */
     /* Keep the signed speed and the stored result separate across the four direction paths. */
     register Obj *actor asm("a1") = o;
@@ -493,7 +493,7 @@ extern u16 D_801148B6[][58], D_801148B8[][58], D_801148BA[][58], D_801148BC[][58
 extern u16 D_801148BE[][58], D_801148C0[][58], D_801148C2[][58], D_801148C4[][58];
 
 /* Apply one of three speed adjustments and clamp to the movement group limit. */
-void func_8010FAB0(Obj *o) {
+void common_ApplySpeedAdjustClamp(Obj *o) {
     s32 unused[6]; /* Preserve the original 24-byte stack frame. */
     /* Preserve the actor across the narrow base calculation and recompute the wide index for the flag branch. */
     register Obj *actor asm("a2") = o;
@@ -656,7 +656,7 @@ clamp:
 
 
 /* Slow the actor at one of four rates, then clamp speed to the movement group limit. */
-void func_8010FFFC(Obj *o) {
+void common_SlowAtFourRatesClamp(Obj *o) {
     s32 unused[4]; /* Preserve the original 16-byte stack frame. */
     /* Preserve the actor across the narrow base calculation and recompute the wide index for the flag branch. */
     register Obj *actor asm("a3") = o;
@@ -732,7 +732,7 @@ clamp:
 
 /* Probably: accelerate the 0xB2 speed towards the facing direction (0xBE bit0),
    with stronger steps when reversing and clamped to +-0x500. */
-void func_8011023C(Obj *o) {
+void common_AccelerateTowardFacing(Obj *o) {
 
     switch (o->unkBE & 1) {
     case 0:
@@ -775,7 +775,7 @@ void func_8011023C(Obj *o) {
 extern s16 D_801148C6[][58], D_801148C8[][58], D_801148CA[][58];
 
 /* Slow horizontal motion with the selected group's thresholds and stop near zero. */
-void func_8011032C(Obj *o) {
+void common_SlowHorizGroupThresholds(Obj *o) {
     /* Preserve the actor while reusing the group and index registers for speed and table offsets. */
     register s32 group asm("a1") = o->unkC1;
     register s16 base asm("v0") = group << 2;
@@ -828,7 +828,7 @@ void func_8011032C(Obj *o) {
 extern u16 D_801148CC[][58], D_801148CE[][58], D_801148D0[][58], D_801148D2[][58];
 
 /* Apply one of four deceleration rates according to speed and movement group. */
-void func_801104BC(Obj *o) {
+void common_ApplyFourDecelRates(Obj *o) {
     /* Preserve the actor across the narrow base calculation and recompute the wide index for the flag branch. */
     register Obj *actor asm("a2") = o;
     register s32 group asm("a1") = actor->unkC1;
@@ -886,7 +886,7 @@ void func_801104BC(Obj *o) {
 extern u8 D_8009C980;
 
 /* Set horizontal speed from the direction buttons and the current speed level. */
-void func_8011068C(Obj *o) {
+void common_SetHorizSpeedFromPad(Obj *o) {
 #ifdef VERSION_JP
     volatile u16 *pad = g_PadHeld;
     register Obj *idle asm("v1") = o;
@@ -923,7 +923,7 @@ void func_8011068C(Obj *o) {
 extern u8 D_8009C981;
 
 /* Adjust vertical speed with the down button and clamp it to the movement range. */
-void func_8011070C(Obj *o) {
+void common_AdjustVertSpeedDownPad(Obj *o) {
 #ifdef VERSION_JP
     if (g_PadHeld[0] & 0x4000)
         o->velY2 += 0x20;
@@ -958,7 +958,7 @@ extern s16 D_80114C78[][6];
 extern void **D_80114C7C[][3];
 
 /* Initialize collision bounds, model, animation and variant state. */
-void func_801107AC(Obj *o) {
+void common_InitBoundsModelVariant(Obj *o) {
     /* Keep the flags and variant in separate registers across the ordered stores. */
     register u32 flags asm("v0");
     register s32 variant asm("v1");
@@ -996,7 +996,7 @@ void func_801107AC(Obj *o) {
 }
 
 /* Fade an offset effect in and out while following the player's position. */
-void func_801108E0(Obj *o) {
+void common_FadeOffsetPlayerEffect(Obj *o) {
     switch (o->substate2) {
     case 0:
         o->anim = D_80114C7C[o->subtype][0][o->variant];
@@ -1032,7 +1032,7 @@ void func_801108E0(Obj *o) {
 }
 
 /* Fade a player effect in and out while following the player's position. */
-void func_80110A64(Obj *o) {
+void common_FadePlayerEffect(Obj *o) {
     switch (o->substate2) {
     case 0:
         o->anim = D_80114C7C[o->subtype][0][o->variant];
@@ -1064,13 +1064,13 @@ void func_80110A64(Obj *o) {
 }
 
 /* Probably: per-subtype update, then count down lifetime 0x22 (deactivate-ish flag at 0) and refresh it on hit (0x6A). */
-void func_80110BD0(Obj *o) {
+void common_UpdateSubtypeLifetime(Obj *o) {
     switch (o->subtype) {
     case 0:
-        func_801108E0(o);
+        common_FadeOffsetPlayerEffect(o);
         break;
     case 1:
-        func_80110A64(o);
+        common_FadePlayerEffect(o);
         break;
     }
     if (o->unk22 != 0) {
@@ -1087,10 +1087,10 @@ void func_80110BD0(Obj *o) {
 void PoolEC_Free(PoolObj *);
 
 /* Initialize, update or release the actor, pausing during player states four and five. */
-void func_80110C6C(Obj *o) {
+void common_ActorLifecyclePause45(Obj *o) {
     switch (o->state) {
     case 0:
-        func_801107AC(o);
+        common_InitBoundsModelVariant(o);
         break;
     case 1:
         if ((u32)(g_Player.active - 4) < 2) {
@@ -1099,10 +1099,10 @@ void func_80110C6C(Obj *o) {
         Obj_DispatchIfVisible(o);
         switch (o->subtype) {
         case 0:
-            func_801108E0(o);
+            common_FadeOffsetPlayerEffect(o);
             break;
         case 1:
-            func_80110A64(o);
+            common_FadePlayerEffect(o);
             break;
         }
         if (o->unk22 && --o->unk22 <= 0) {
@@ -1123,7 +1123,7 @@ void func_80110C6C(Obj *o) {
 }
 
 /* Spawn a type-0xA object at the player position (D_800A53A8..B0). */
-void func_80110DA0(s32 a0, s32 a1, s32 a2) {
+void common_SpawnType0AAtPlayer(s32 a0, s32 a1, s32 a2) {
     Obj *p;
     if ((p = PoolEC_Alloc()) != NULL) {
         p->active = 1;
@@ -1142,7 +1142,7 @@ void func_80122E44(void);
 void func_80120ECC(void);
 
 /* Probably: stage-dependent hook (stages 0 / 4 / 10). */
-void func_80110E30(void) {
+void common_StageHook0_4_10(void) {
     if (g_GameState.stage == 0) {
         func_8012E0A4();
     } else if (g_GameState.stage == 4) {
@@ -1158,7 +1158,7 @@ extern s16 D_801150C0[][2], D_801150C2[][2];
 extern u8 D_8009C420;
 
 /* Spawn one object or a list at the actor position, choosing special entries by chance or flags. */
-void func_80110E90(Obj *o) {
+void common_SpawnActorOrList(Obj *o) {
     s16 pos[6];
     u8 *entry;
     u8 *list;
@@ -1209,7 +1209,7 @@ void func_80110E90(Obj *o) {
 extern s16 D_8013BCBC[];
 
 /* Apply slope movement on contact, fall otherwise and turn toward the slope. */
-void func_80111118(Obj *o) {
+void common_SlopeMoveOrFall(Obj *o) {
     /* Keep the original frame and separate the velocity sum from its signed negation. */
     s32 unused[2];
     register s32 value asm("v0");
@@ -1256,7 +1256,7 @@ void func_80111118(Obj *o) {
 }
 
 /* Follow the parent until the camera or parent angle triggers release, then fall. */
-void func_801112A8(Obj *o) {
+void common_FollowParentUntilRelease(Obj *o) {
     Obj *parent = o->parent;
     s16 speed;
     u32 turn;
@@ -1311,7 +1311,7 @@ void func_801112A8(Obj *o) {
             o->velX = (speed * D_8007DB88[o->unk78]) >> 12;
             /* fall through */
         case 3:
-            func_80111118(o);
+            common_SlopeMoveOrFall(o);
             if (o->y.h.i >= -174) {
                 o->timer = 10;
                 o->active = 2;
@@ -1327,11 +1327,11 @@ void func_801112A8(Obj *o) {
     }
 }
 
-void func_800EAC50(Obj *, s16, s16, s16);
+void common_BurstFiveDebris(Obj *, s16, s16, s16);
 extern u8 D_80114E4A[];
 
 /* Carry the player with the parent, then spawn two effects and start falling. */
-void func_80111554(Obj *o) {
+void common_CarryPlayerThenFall(Obj *o) {
     Obj *parent = o->parent;
     s16 dy, dx;
     s16 *playerY;
@@ -1391,7 +1391,7 @@ void func_80111554(Obj *o) {
             break;
         }
         Obj_CullOffscreen(o);
-        func_80111118(o);
+        common_SlopeMoveOrFall(o);
         if (o->y.h.i >= -174) {
             o->timer = 10;
             o->active = 2;
@@ -1403,19 +1403,19 @@ void func_80111554(Obj *o) {
         }
         break;
     case 5:
-        func_800EAC50(o, o->x.h.i, o->y.h.i, o->z.h.i);
+        common_BurstFiveDebris(o, o->x.h.i, o->y.h.i, o->z.h.i);
         AreaFlags_Set(o->brightness);
         o->state++;
         break;
     case 7:
-        func_800EAC50(o, o->x.h.i, o->y.h.i, o->z.h.i);
+        common_BurstFiveDebris(o, o->x.h.i, o->y.h.i, o->z.h.i);
         o->state++;
         break;
     }
 }
 
 /* Probably: falling debris: accelerate down (max 0x400) until Coll_ProbeSideA hits ground, then flag and advance. */
-void func_80111870(Obj *o) {
+void common_DebrisFall(Obj *o) {
     Obj_DispatchIfVisible(o);
     switch (o->substate) {
     case 0:
@@ -1438,7 +1438,7 @@ void func_80111870(Obj *o) {
 extern u8 D_80115078[][6];
 
 /* Drop under gravity, launch a pair of objects and switch to the stage animation. */
-void func_80111938(Obj *o) {
+void common_DropLaunchPairStageAnim(Obj *o) {
     Obj_DispatchIfVisible(o);
     switch (o->substate) {
     case 0:
@@ -1483,14 +1483,14 @@ void func_80111938(Obj *o) {
         Obj_CullOffscreen(o);
         break;
     case 7:
-        func_800EAC50(o, o->x.h.i, o->y.h.i, o->z.h.i);
+        common_BurstFiveDebris(o, o->x.h.i, o->y.h.i, o->z.h.i);
         o->state++;
         break;
     }
 }
 
 /* Clear state, y velocity and 0x84-0x8C. */
-void func_80111BB4(Obj *o) {
+void common_ClearStateAndVelY(Obj *o) {
     o->unkA = 0;
     o->velY = 0;
     o->unk84 = 0;
@@ -1499,7 +1499,7 @@ void func_80111BB4(Obj *o) {
 }
 
 /* Set state 2, clear y velocity and 0x84-0x8C. */
-void func_80111BCC(Obj *o) {
+void common_SetState2ClearVelY(Obj *o) {
     o->unkA = 2;
     o->velY = 0;
     o->unk84 = 0;
@@ -1509,7 +1509,7 @@ void func_80111BCC(Obj *o) {
 
 
 /* Probably: init a child object from its parent (0x90): state 2, copy parent x/y into 0xB4/0xB6. */
-void func_80111BE8(Obj *o) {
+void common_InitChildFromParentPos(Obj *o) {
     Obj *p = o->parent;
     o->unkA = 2;
     o->unk28 = D_800771FC;
@@ -1524,19 +1524,19 @@ void func_80111BE8(Obj *o) {
 }
 
 /* Clear the actor state byte. */
-void func_80111C40(Obj *o) {
+void common_ClearActorState(Obj *o) {
     o->unkA = 0;
 }
 
 
 /* Thin wrapper around Obj_DispatchIfVisible. */
-void func_80111C48(Obj *o) {
+void common_DispatchIfVisible(Obj *o) {
     Obj_DispatchIfVisible(o);
 }
 
 
 /* Probably: rise 4 px per frame until Coll_ProbeSideA reports ground; then take angle from D_1F80027E. */
-void func_80111C68(Obj *o) {
+void common_RiseUntilGroundProbe(Obj *o) {
     switch (o->substate) {
     case 0: {
         u16 y = o->y.h.i;
@@ -1557,7 +1557,7 @@ void func_80111C68(Obj *o) {
 extern u8 D_8009BCA3;
 
 /* Set the stage animation, check for ground and wait for a state change. */
-void func_80111D20(Obj *o) {
+void common_SetStageAnimCheckGround(Obj *o) {
     switch (o->substate) {
     case 0:
         /* Finish the position update before testing the stage. */
@@ -1600,14 +1600,14 @@ void func_80111D20(Obj *o) {
 void func_80116814(void);
 
 /* Probably: call func_80116814 unless in area 0x21 with BCA2 == 1. */
-void func_80111F30(void) {
+void common_CallAreaHook16814(void) {
     if (g_GameState.unk2C != 0x21 || g_GameState.unk2 != 1) {
         func_80116814();
     }
 }
 
 /* Drop on activation, shake on failure and spawn an effect on contact. */
-void func_80111F74(Obj *o) {
+void common_DropShakeSpawnEffect(Obj *o) {
     s32 enabled;
 
     Obj_DispatchIfVisible(o);
@@ -1652,7 +1652,7 @@ void func_80111F74(Obj *o) {
             o->timer = 20;
             break;
         }
-        func_80110E90(o);
+        common_SpawnActorOrList(o);
         o->substate = 3;
         /* Keep the timer and state stores in order before the stage check. */
         ((volatile Obj *)o)->timer = 10;
@@ -1678,7 +1678,7 @@ void func_80111F74(Obj *o) {
             o->velY = 1024;
         o->y.w += o->velY * 256;
         if (Coll_ProbeSideA((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + 16))) {
-            func_800EAC50(o, o->x.h.i, o->y.h.i, o->z.h.i);
+            common_BurstFiveDebris(o, o->x.h.i, o->y.h.i, o->z.h.i);
             o->state = 3;
         } else {
             Obj_CullOffscreen(o);
@@ -1740,7 +1740,7 @@ void func_80111F74(Obj *o) {
             o->substate = 5;
             o->timer = 20;
         } else {
-            func_800EAC50(o, o->x.h.i, o->y.h.i, o->z.h.i);
+            common_BurstFiveDebris(o, o->x.h.i, o->y.h.i, o->z.h.i);
             o->state++;
         }
         break;
@@ -1748,7 +1748,7 @@ void func_80111F74(Obj *o) {
 }
 
 /* Check the subtype flag before activation or release and shake on failure. */
-void func_80112384(Obj *o) {
+void common_CheckSubtypeFlagOrShake(Obj *o) {
     s32 enabled;
 
     Obj_DispatchIfVisible(o);
@@ -1793,7 +1793,7 @@ void func_80112384(Obj *o) {
             o->timer = 10;
             break;
         }
-        func_80110E90(o);
+        common_SpawnActorOrList(o);
         o->substate = 3;
         /* Keep the timer and state stores in order before the stage check. */
         ((volatile Obj *)o)->timer = 10;
@@ -1876,7 +1876,7 @@ void func_80112384(Obj *o) {
             o->substate = 5;
             o->timer = 10;
         } else {
-            func_800EAC50(o, o->x.h.i, o->y.h.i, o->z.h.i);
+            common_BurstFiveDebris(o, o->x.h.i, o->y.h.i, o->z.h.i);
             o->state++;
         }
         break;
@@ -1884,7 +1884,7 @@ void func_80112384(Obj *o) {
 }
 
 /* Probably: one-time init: pick the animation set from a per-stage table (special case for stage 9 area 3), then play sound 0x18. */
-void func_80112708(Obj *o) {
+void common_InitStageAnimSet(Obj *o) {
     Obj_DispatchIfVisible(o);
     if (o->substate == 0) {
         o->substate++;
@@ -1903,7 +1903,7 @@ extern u8 D_80114DA4[], D_80114D68[];
 extern void (*D_801150E0[])(Obj *), (*D_801150FC[])(Obj *), (*D_80115118[])(Obj *);
 
 /* Select stage graphics and dimensions, then dispatch by state and subtype. */
-void func_801127D4(Obj *o) {
+void common_SelectStageGfxDispatch(Obj *o) {
     s32 enabled;
     u16 *stage;
     switch (o->state) {
@@ -1973,18 +1973,18 @@ void func_801127D4(Obj *o) {
 extern void **D_80115140[];
 
 /* Probably: select animation 0x74 from the per-type table and start it with 0x76. */
-void func_80112AA4(Obj *o) {
+void common_StartAnimFromTypeTable(Obj *o) {
     o->anim = D_80115140[o->subtype * 4][o->animIndex];
     Anim_Step(o, o->animStartFrame);
 }
 
 /* Thin wrapper around Anim_Tick (animation step). */
-void func_80112AEC(Obj *o) {
+void common_AnimTick(Obj *o) {
     Anim_Tick(o);
 }
 
 /* Probably: stop, then sink 4 px/frame snapping to ground for 0x20 frames, then reset state. */
-void func_80112B0C(Obj *o) {
+void common_SinkSnapGround32(Obj *o) {
     switch (o->substate2) {
     case 0:
         o->velX2 = 0;
@@ -2006,7 +2006,7 @@ void func_80112B0C(Obj *o) {
 }
 
 /* Move for a fixed time, restricting horizontal travel in stage two. */
-void func_80112BD8(Obj *o) {
+void common_TimedMoveRestrictStage2(Obj *o) {
     switch (o->substate2) {
     case 0:
         o->substate2++;
@@ -2045,7 +2045,7 @@ typedef struct OvlPos16 {
 } OvlPos16;
 
 /* Probably: sub-state 0 spawns effect 0xD 64px above the object (child in 0x90); sub-state 1 counts timer 0x20 down then deactivates. */
-void func_80112D04(Obj *o) {
+void common_SpawnEffect0DAboveTimer(Obj *o) {
     OvlPos16 pos;
     switch (o->substate2) {
     case 0:
@@ -2067,7 +2067,7 @@ void func_80112D04(Obj *o) {
 
 
 /* Probably: wait for child object 0x90 to reach state 2, then advance it and restart the player (clearing area/lock flags). */
-void func_80112DDC(Obj *o) {
+void common_WaitChildState2Restart(Obj *o) {
     Obj *c;
     s32 unused[4];
     switch (o->substate2) {
@@ -2099,7 +2099,7 @@ void func_80112DDC(Obj *o) {
 }
 
 /* Follow a jump arc and reset on contact or landing. */
-void func_80112EBC(Obj *o) {
+void common_JumpArcResetOnLand(Obj *o) {
     switch (o->substate2) {
     case 0:
         o->unk69 = 0;
@@ -2130,11 +2130,11 @@ void func_80112EBC(Obj *o) {
 }
 
 /* Return immediately. */
-void func_80113010(void) {
+void common_MovementNop(void) {
 }
 
 /* Move in an arc toward a multiple of ninety on the depth axis and stop on landing. */
-void func_80113018(Obj *o) {
+void common_ArcToDepthMultiple90(Obj *o) {
     switch (o->substate2) {
     case 0:
         if (o->unk78 > 0)
@@ -2184,7 +2184,7 @@ void func_80113018(Obj *o) {
 }
 
 /* Keep the player outside the object and dispatch timed movement and effects. */
-void func_80113288(Obj *o) {
+void common_KeepPlayerOutDispatch(Obj *o) {
     Obj *c;
     s16 *player;
     s16 edge;
@@ -2231,7 +2231,7 @@ void func_80113288(Obj *o) {
         }
         break;
     case 2:
-        func_80112BD8(o);
+        common_TimedMoveRestrictStage2(o);
         break;
     case 3:
         if (!o->inView)
@@ -2283,16 +2283,16 @@ void func_80113288(Obj *o) {
         }
         break;
     case 5:
-        func_80112EBC(o);
+        common_JumpArcResetOnLand(o);
         break;
     case 7:
-        func_80113018(o);
+        common_ArcToDepthMultiple90(o);
         break;
     }
 }
 
 /* Wait for the timer, spawn the stage effect and restore the player on contact. */
-void func_80113610(Obj *o) {
+void common_TimerSpawnStageEffect(Obj *o) {
     OvlPos16 pos;
     u16 *stage;
 
@@ -2387,19 +2387,19 @@ void func_80113610(Obj *o) {
     }
 }
 
-/* Call func_80113610 unless byte 5 is set. */
-void func_801139AC(Obj *o) {
+/* Call common_TimerSpawnStageEffect unless byte 5 is set. */
+void common_RunTimerEffectUnlessSub5(Obj *o) {
     if (o->substate == 0) {
-        func_80113610(o);
+        common_TimerSpawnStageEffect(o);
     }
 }
 
 extern s16 D_80115134[][8], D_80115136[][8], D_80115138[][8];
 extern s16 D_8011513A[][8], D_8011513C[][8], D_8011513E[][8];
-void func_80113288(Obj *);
+void common_KeepPlayerOutDispatch(Obj *);
 
 /* Load the subtype bounds and animation, then dispatch updates by state. */
-void func_801139DC(Obj *o) {
+void common_InitSubtypeBoundsDispatch(Obj *o) {
     s32 unused[4]; /* Preserve the original 40-byte stack frame. */
 
     switch (o->state) {
@@ -2431,12 +2431,12 @@ void func_801139DC(Obj *o) {
         break;
     case 1:
         Obj_DispatchIfVisible(o);
-        func_80113288(o);
+        common_KeepPlayerOutDispatch(o);
         break;
     case 2:
         Obj_DispatchIfVisible(o);
         if (!o->substate)
-            func_80113610(o);
+            common_TimerSpawnStageEffect(o);
         break;
     case 3:
         Actor_FreeType2(o);
@@ -2448,7 +2448,7 @@ void func_801376D4(void);
 void func_80123038(void);
 
 /* Probably: area-dependent dispatch (g_GameState.unk28 == 1). */
-void func_80113BE0(void) {
+void common_Stage1DispatchHook(void) {
     if (g_GameState.stage == 1) {
         func_801376D4();
     } else {
@@ -2457,7 +2457,7 @@ void func_80113BE0(void) {
 }
 
 /* Spawn a type-0x1F object at (x, y, z) with parent a0. */
-void func_80113C20(a0, id, x, y, z) s32 a0; u8 id; s32 x; s32 y; s16 z; {
+void common_SpawnType1FWithParent(a0, id, x, y, z) s32 a0; u8 id; s32 x; s32 y; s16 z; {
     Obj *p = Actor_AllocType2();
     if (p != NULL) {
         p->active = 1;
@@ -2471,7 +2471,7 @@ void func_80113C20(a0, id, x, y, z) s32 a0; u8 id; s32 x; s32 y; s16 z; {
 }
 
 /* Spawn a type-0x1F object at (x, y, z) and count it in D_8009BCC1. */
-void func_80113CB8(a0, id, x, y, z) s32 a0; u8 id; s32 x; s32 y; s16 z; {
+void common_SpawnType1FCounted(a0, id, x, y, z) s32 a0; u8 id; s32 x; s32 y; s16 z; {
     Obj *p = Actor_AllocType2();
     if (p != NULL) {
         p->active = 1;
@@ -2488,7 +2488,7 @@ void func_8012F400(void);
 void func_8012C75C(void);
 
 /* Probably: area-dependent dispatch (g_GameState.unk28 == 3). */
-void func_80113D58(void) {
+void common_Stage3DispatchHook(void) {
     if (g_GameState.stage == 3) {
         func_8012F400();
     } else {

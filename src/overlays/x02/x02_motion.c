@@ -80,7 +80,7 @@ void func_801179D4(Obj *obj) {
                 player->dirFlags = 0;
                 player->velX2 = 256;
                 player->velY2 = 1024;
-                func_800EDDDC(player, 1, 0);
+                common_SetHudAnimAndLatch(player, 1, 0);
                 obj->substate++;
                 /* fall through */
             case 1:

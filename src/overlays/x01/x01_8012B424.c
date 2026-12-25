@@ -40,8 +40,8 @@ void func_8012B424(Obj *obj) {
             obj->active = 2;
             obj->state = 3;
             if (obj->inView) {
-                func_800EA16C((s16)(obj->xRef->h.i + 10), 46, obj->xRef2->h.i, 1);
-                func_800EA16C((s16)(obj->xRef->h.i - 10), 46, obj->xRef2->h.i, 1);
+                common_SpawnShortAreaEffect((s16)(obj->xRef->h.i + 10), 46, obj->xRef2->h.i, 1);
+                common_SpawnShortAreaEffect((s16)(obj->xRef->h.i - 10), 46, obj->xRef2->h.i, 1);
             }
         }
         /* fall through */
@@ -77,8 +77,8 @@ void func_8012B424(Obj *obj) {
             obj->active = 2;
             obj->state = 3;
             if (obj->inView) {
-                func_800EA16C((s16)(obj->xRef->h.i + 10), 46, obj->xRef2->h.i, 1);
-                func_800EA16C((s16)(obj->xRef->h.i - 10), 46, obj->xRef2->h.i, 1);
+                common_SpawnShortAreaEffect((s16)(obj->xRef->h.i + 10), 46, obj->xRef2->h.i, 1);
+                common_SpawnShortAreaEffect((s16)(obj->xRef->h.i - 10), 46, obj->xRef2->h.i, 1);
             }
         }
         break;
@@ -142,7 +142,7 @@ void func_8012B424(Obj *obj) {
                 } else {
                     ((s16 *)data)[2] = -16;
                 }
-                func_800EA16C((s16)(obj->x.h.i + ((s16 *)data)[2]), obj->y.h.i, obj->z.h.i, 1);
+                common_SpawnShortAreaEffect((s16)(obj->x.h.i + ((s16 *)data)[2]), obj->y.h.i, obj->z.h.i, 1);
                 Sound_PlayGetChannel(63);
             }
             /* Initialize the timer before advancing the state. */
@@ -154,8 +154,8 @@ void func_8012B424(Obj *obj) {
                 obj->active = 2;
                 obj->state = 3;
                 if (obj->inView) {
-                    func_800EA16C((s16)(obj->xRef->h.i + 10), 46, obj->xRef2->h.i, 1);
-                    func_800EA16C((s16)(obj->xRef->h.i - 10), 46, obj->xRef2->h.i, 1);
+                    common_SpawnShortAreaEffect((s16)(obj->xRef->h.i + 10), 46, obj->xRef2->h.i, 1);
+                    common_SpawnShortAreaEffect((s16)(obj->xRef->h.i - 10), 46, obj->xRef2->h.i, 1);
                 }
             }
         }
@@ -199,7 +199,7 @@ void func_8012B424(Obj *obj) {
                     } else {
                         ((s16 *)data)[2] = -16;
                     }
-                    func_800EA16C((s16)(obj->x.h.i + ((s16 *)data)[2]), obj->y.h.i, obj->z.h.i, 1);
+                    common_SpawnShortAreaEffect((s16)(obj->x.h.i + ((s16 *)data)[2]), obj->y.h.i, obj->z.h.i, 1);
                     Sound_PlayGetChannel(63);
                 }
                 obj->timer = 15;
@@ -236,8 +236,8 @@ void func_8012B424(Obj *obj) {
             obj->active = 2;
             obj->state = 3;
             if (obj->inView) {
-                func_800EA16C((s16)(obj->xRef->h.i + 10), 46, obj->xRef2->h.i, 1);
-                func_800EA16C((s16)(obj->xRef->h.i - 10), 46, obj->xRef2->h.i, 1);
+                common_SpawnShortAreaEffect((s16)(obj->xRef->h.i + 10), 46, obj->xRef2->h.i, 1);
+                common_SpawnShortAreaEffect((s16)(obj->xRef->h.i - 10), 46, obj->xRef2->h.i, 1);
             }
         }
         break;
@@ -473,7 +473,7 @@ void func_8012BEB0(Obj *obj) {
                 } else {
                     data[2] = -16;
                 }
-                func_800EA16C((s16)(obj->x.h.i + data[2]), obj->y.h.i, obj->z.h.i, 1);
+                common_SpawnShortAreaEffect((s16)(obj->x.h.i + data[2]), obj->y.h.i, obj->z.h.i, 1);
             }
             obj->substate2 = 3;
             obj->velX = 512;
@@ -488,7 +488,7 @@ void func_8012BEB0(Obj *obj) {
                 } else {
                     data[2] = -16;
                 }
-                func_800EA16C((s16)(obj->x.h.i + data[2]), obj->y.h.i, obj->z.h.i, 1);
+                common_SpawnShortAreaEffect((s16)(obj->x.h.i + data[2]), obj->y.h.i, obj->z.h.i, 1);
             }
             obj->timer = 30;
         }

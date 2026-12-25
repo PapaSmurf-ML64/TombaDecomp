@@ -1810,7 +1810,7 @@ void func_8011CCE8(Obj *obj) {
         D_8009BCA7 = 1;
         obj->unkB2 = 0;
         obj->unkA2 = 1;
-        func_800EDEBC(obj, 0x41);
+        common_SetHudAnimIfChanged(obj, 0x41);
         Sound_Play(0x25, 40);
         obj->unkAB = 2;
         obj->timer = 120;
@@ -1824,7 +1824,7 @@ void func_8011CCE8(Obj *obj) {
         }
         break;
     case 2:
-        func_800EDD9C(obj);
+        common_WrapTurnByteAngle(obj);
         Anim_Tick(obj);
         if (--obj->timer <= 0) {
             g_GameState.unk7 = 0;
@@ -1846,7 +1846,7 @@ void func_8011CE24(Obj *obj) {
     case 0:
         obj->unkB2 = 0;
         obj->unkA2 = 1;
-        func_800EDEBC(obj, 0x42);
+        common_SetHudAnimIfChanged(obj, 0x42);
         Sound_PlayGetChannel(0x20);
         obj->unkAB = 1;
         obj->timer = 120;
@@ -1860,7 +1860,7 @@ void func_8011CE24(Obj *obj) {
         }
         break;
     case 2:
-        func_800EDD9C(obj);
+        common_WrapTurnByteAngle(obj);
         Anim_Tick(obj);
         if (--obj->timer <= 0) {
             obj->unkB2 = 0;
@@ -1903,7 +1903,7 @@ void func_8011CF50(Obj *obj) {
         obj->active = state;
         obj->unkA3 = state;
         obj->velY = 486;
-        func_800EDE44(obj, 25, 1);
+        common_StartAnimAtFrame(obj, 25, 1);
         obj->substate2++;
         /* fall through */
     case 1:
@@ -1917,12 +1917,12 @@ void func_8011CF50(Obj *obj) {
         obj->velY2 -= 3;
         if (obj->velX2 <= 0) {
             obj->substate2 = 9;
-            func_800EDDDC(obj, 25, 2);
+            common_SetHudAnimAndLatch(obj, 25, 2);
             if (Coll_ProbeGroundThreePoints(obj, obj->animIndex, obj->animStartFrame) && (obj->pad9F[1] >> 4) == 4) {
                 obj->velX2 = 90;
                 obj->velY2 = 90;
                 obj->substate2 = 1;
-                func_800EDDDC(obj, 25, 1);
+                common_SetHudAnimAndLatch(obj, 25, 1);
             }
         }
         break;
@@ -2025,7 +2025,7 @@ void func_8011D33C(Obj *obj) {
     case 2:
         if (Obj_DispatchIfVisible(obj)) {
             Sound_PlayGetChannel(0x34);
-            func_800E98A4((u8 *)obj, obj->x.h.i, obj->y.h.i, obj->z.h.i);
+            common_SpawnSixOffsetEffects((u8 *)obj, obj->x.h.i, obj->y.h.i, obj->z.h.i);
             do { flags = &D_8009C616; } while (0);
             *flags |= 1 << obj->subtype;
             obj->state = 3;

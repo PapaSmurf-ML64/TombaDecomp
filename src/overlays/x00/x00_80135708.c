@@ -13,7 +13,7 @@ extern s16 D_800A5418, D_800A541A;
 extern void *D_8013A478, *D_8013A47C, *D_8013A480, *D_8013A484, *D_8013A488, *D_8013A490;
 extern struct SpawnDesc D_80138A08;
 
-void func_800EA86C(s32, s16, s16, s16);
+void common_SpawnStageEffect(s32, s16, s16, s16);
 
 /* Coordinate player movement and dialogue with the linked actor. */
 void func_80135728(Obj *obj) {
@@ -109,8 +109,8 @@ void func_80135728(Obj *obj) {
                     D_800A539C = 6;
                     D_800A539D = 3;
                     D_800A539E = 0;
-                    func_800EA86C(0, g_PlayerX, g_PlayerY - 8, g_PlayerZ);
-                    func_800EA86C(2, g_PlayerX, g_PlayerY - 8, g_PlayerZ);
+                    common_SpawnStageEffect(0, g_PlayerX, g_PlayerY - 8, g_PlayerZ);
+                    common_SpawnStageEffect(2, g_PlayerX, g_PlayerY - 8, g_PlayerZ);
                     D_800A5424 = 0;
                     obj->unk8 = 400;
                     obj->substate2++;

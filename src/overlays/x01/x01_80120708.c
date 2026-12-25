@@ -3,9 +3,9 @@
 extern Obj *D_8009E454;
 
 void Coll_ApplyGroundSlope(Obj *);
-void func_800EF40C(Obj *);
-void func_80103D54(Obj *);
-void func_8010FFFC(Obj *);
+void common_ContactResponseOrFall(Obj *);
+void common_TurnToFacingAndCheckGrab(Obj *);
+void common_SlowAtFourRatesClamp(Obj *);
 
 /* Update the linked object and spawn type 1 subtype 5 at the end of the animation. */
 void func_80120708(Obj *obj) {
@@ -17,20 +17,20 @@ void func_80120708(Obj *obj) {
         D_8009C650->unk84 = obj->unk88 - 192;
         obj->xRef->w += g_GameState.windX << 8;
         obj->y.w += g_GameState.windY << 8;
-        func_8010DE48(obj);
+        common_AdjustHorizAirSpeed(obj);
         obj->xRef->w += obj->velX2 << 8;
-        func_80104118(obj);
-        func_801041F0(obj);
+        common_CarryCurrentObjMove(obj);
+        common_CheckButtonHudAnimEF(obj);
         break;
     case 1:
-        func_800EE7F0(obj);
+        common_SetFacingFromPad(obj);
         linked = D_8009C650;
         linked->xRef->h.i = obj->xRef->h.i;
         linked->y.h.i = obj->y.h.i + linked->unk70;
         linked->unk84 = obj->unk88 - 192;
         obj->xRef->w += g_GameState.windX << 8;
         obj->y.w += g_GameState.windY << 8;
-        func_800ED9E0(obj);
+        common_MoveVelX2AndFinish(obj);
         Anim_Tick(obj);
         if (obj->unk69 || Coll_RecordFirstGroundSpan(obj, obj->xRef->h.i, (s16)(obj->y.h.i + 48)) ||
             (sp_PadPressed & D_1F8003C8) || (sp_PadPressed & D_1F8003C6) || Coll_ProbeGroundThreePoints(obj, 4, 0)) {
@@ -50,7 +50,7 @@ void func_80120708(Obj *obj) {
         break;
     case 2:
         if (((Obj *)D_8009B698)->dirFlags != ((Obj *)D_8009B698)->unk2C) {
-            func_800EEF64(obj);
+            common_SetAnimFromStatus(obj);
             Anim_ReloadCountdown(obj);
             ((Obj *)D_8009B698)->dirFlags = ((Obj *)D_8009B698)->unk2C;
         }
@@ -81,11 +81,11 @@ void func_80120708(Obj *obj) {
                 position->h.i = dest;
             }
             obj->velY2 = 0;
-            func_800EDEBC(obj, 29);
+            common_SetHudAnimIfChanged(obj, 29);
             obj->rot = 512;
             obj->unk7 = 3;
         } else {
-            func_80104028(obj);
+            common_HoldCurrentObjOnCircle(obj);
         }
         break;
     case 3:
@@ -100,7 +100,7 @@ void func_80120708(Obj *obj) {
         obj->unk7 = 4;
         break;
     case 4:
-        func_80103D54(obj);
+        common_TurnToFacingAndCheckGrab(obj);
         break;
     }
 }
@@ -130,16 +130,16 @@ void func_80120AC8(Obj *obj) {
         D_8009B698[0] = 0;
         obj->unkA4 = 1;
         if ((obj->unkBE & 1) != obj->dirFlags) {
-            func_800EDEBC(obj, 8);
+            common_SetHudAnimIfChanged(obj, 8);
         } else {
-            func_800EDEBC(obj, 17);
+            common_SetHudAnimIfChanged(obj, 17);
         }
         obj->substate2++;
         /* fall through */
     case 1:
         obj->brightness = obj->brightness < 255 ? obj->brightness + 1 : obj->brightness;
         Anim_Tick(obj);
-        func_800EDD9C(obj);
+        common_WrapTurnByteAngle(obj);
         obj->y.w += obj->velY2 << 8;
         obj->velY2 += 8;
         switch (((Obj *)D_8009B698)->unk2C) {
@@ -178,10 +178,10 @@ void func_80120AC8(Obj *obj) {
 #else
             if (!D_8009B698[0]) {
                 obj->unkAC = 1;
-                func_800ED788(obj);
+                common_ClearHudActionState(obj);
                 obj->substate = 2;
             } else {
-                func_800ED788(obj);
+                common_ClearHudActionState(obj);
                 obj->substate = 4;
             }
             obj->substate2 = 3;
@@ -191,7 +191,7 @@ void func_80120AC8(Obj *obj) {
             obj->substate = 19;
             obj->substate2 = 0;
         }
-        func_800EF40C(obj);
+        common_ContactResponseOrFall(obj);
         break;
     }
 }
@@ -199,7 +199,7 @@ void func_80120AC8(Obj *obj) {
 /* Reset the current action when inactive and launch on a button press. */
 void func_80120D48(Obj *obj) {
     if (!D_8009B698[0] && !obj->unkC6) {
-        func_800EEDE0((u8 *)obj);
+        common_SelectMoveAnim((u8 *)obj);
         obj->unk9D = 0;
         if (obj->unkBE & 0x20) {
             obj->substate = 31;
@@ -214,8 +214,8 @@ void func_80120D48(Obj *obj) {
         D_8009C618 = 0;
 #endif
         Sound_PlayGetChannel(62);
-        func_800EA16C(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 0);
-        func_800EA16C(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 0);
+        common_SpawnShortAreaEffect(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 0);
+        common_SpawnShortAreaEffect(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 0);
         obj->unk9C = 1;
         obj->state = 1;
         /* Keep the position store before the held-button test. */
@@ -239,7 +239,7 @@ void func_80120E90(Obj *obj) {
 #ifndef VERSION_JP
         Pad_StartVibration(0, 0, 255, 20);
 #endif
-        func_800EA16C(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 0);
+        common_SpawnShortAreaEffect(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 0);
         obj->substate2++;
         /* fall through */
     case 1:
@@ -250,9 +250,9 @@ void func_80120E90(Obj *obj) {
         obj->substate2++;
         /* fall through */
     case 2:
-        func_8010FFFC(obj);
-        func_800EDD2C(obj);
-        func_800EF40C(obj);
+        common_SlowAtFourRatesClamp(obj);
+        common_MoveWithWindDrift(obj);
+        common_ContactResponseOrFall(obj);
         func_80120D48(obj);
         if (!obj->unkB2) {
             obj->substate2 = 3;
@@ -274,7 +274,7 @@ void func_80120E90(Obj *obj) {
         obj->substate2++;
         /* fall through */
     case 4:
-        func_800EE844(obj);
+        common_SetFacingAndVertFromPad(obj);
 #ifdef VERSION_JP
         if (sp_PadPressed & 0xA000) {
 #else
@@ -287,7 +287,7 @@ void func_80120E90(Obj *obj) {
             D_8009C618 = 0;
 #endif
             Sound_PlayGetChannel(62);
-            func_800EA16C(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 0);
+            common_SpawnShortAreaEffect(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 0);
             obj->unk9C = 1;
             obj->state = 1;
             /* Keep the position store before the held-button test. */
@@ -311,7 +311,7 @@ void func_801210A4(Obj *obj) {
 #ifndef VERSION_JP
         obj->pad9F[1] = 0;
 #endif
-        func_800EDEBC(obj, 27);
+        common_SetHudAnimIfChanged(obj, 27);
         obj->unkB6 = 0;
         ((s16 *)D_8009B698)[1] = 0;
         obj->unkA2 = 3;
@@ -330,7 +330,7 @@ void func_801210A4(Obj *obj) {
         Anim_Tick(obj);
         if (--obj->timer == 0) {
             obj->timer = 8;
-            func_800EDEBC(obj, 23);
+            common_SetHudAnimIfChanged(obj, 23);
             obj->substate2++;
         }
         break;
@@ -377,7 +377,7 @@ void func_8012137C(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        func_800EDEBC(obj, 23);
+        common_SetHudAnimIfChanged(obj, 23);
         obj->unkB6 = 0;
         ((s16 *)D_8009B698)[1] = 0;
         obj->unkA2 = 3;

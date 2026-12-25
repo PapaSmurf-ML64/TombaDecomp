@@ -64,7 +64,7 @@ void Transition_WalkAndRaisePlayer(Obj *obj) {
             player->rot = 0;
             player->dirFlags = 0;
 #endif
-            func_800EDDDC(player, 0, 0);
+            common_SetHudAnimAndLatch(player, 0, 0);
         } else {
             obj->timer--;
         }
@@ -97,7 +97,7 @@ void Transition_WalkAndRaisePlayer(Obj *obj) {
         break;
     case 4:
         player->dirFlags = 0;
-        func_800EDDDC(player, 1, 0);
+        common_SetHudAnimAndLatch(player, 1, 0);
         obj->substate2++;
         break;
     case 5:
@@ -107,7 +107,7 @@ void Transition_WalkAndRaisePlayer(Obj *obj) {
             player->xRef->h.i = obj->xRef->h.i;
             obj->timer = 30;
             obj->substate2++;
-            func_800EDDDC(player, 44, 0);
+            common_SetHudAnimAndLatch(player, 44, 0);
         }
         break;
     case 6:
@@ -175,7 +175,7 @@ void Transition_LowerAndReleasePlayer(Obj *obj) {
             player->state = 5;
             player->substate = 65;
             player->substate2 = 0;
-            func_800EDDDC(player, 44, 0);
+            common_SetHudAnimAndLatch(player, 44, 0);
             *(s16 *)&obj->unkAC = 1;
             obj->anim = AREA_ANIMS(obj)[1];
             Anim_ReloadCountdown(obj);
@@ -216,7 +216,7 @@ void Transition_LowerAndReleasePlayer(Obj *obj) {
     case 4:
         obj->timer = 16;
         player->dirFlags = 0;
-        func_800EDDDC(player, 1, 0);
+        common_SetHudAnimAndLatch(player, 1, 0);
         obj->substate2++;
         break;
     case 5:
@@ -226,7 +226,7 @@ void Transition_LowerAndReleasePlayer(Obj *obj) {
             obj->substate2++;
             obj->timer = 30;
             player->dirFlags = 0;
-            func_800EDDDC(player, 0, 0);
+            common_SetHudAnimAndLatch(player, 0, 0);
         }
         break;
     case 6:

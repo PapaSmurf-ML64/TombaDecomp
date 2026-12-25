@@ -43,25 +43,25 @@
         (o)->rot = 0; \
     }
 #else
-#define INIT_HEADING_10(o) func_800ED788(o)
+#define INIT_HEADING_10(o) common_ClearHudActionState(o)
 #endif
 
 /* Scratchpad words without a linker symbol are indexed from the base. */
 extern u16 D_1F8003C8;
 extern u16 D_1F8003C6;
 
-void func_8011068C(Obj *);
-void func_8011070C(Obj *);
-void func_800EEF64(Obj *);
+void common_SetHorizSpeedFromPad(Obj *);
+void common_AdjustVertSpeedDownPad(Obj *);
+void common_SetAnimFromStatus(Obj *);
 extern Obj *D_8009C650;
 extern u8 D_80010DB0[];
 
 extern u8 D_800108A8[];
 extern u8 D_80114570[];
 extern u8 D_80114578[];
-void func_800EA16C(s32, s32, s32, s32);
+void common_SpawnShortAreaEffect(s32, s32, s32, s32);
 #ifdef VERSION_JP
-void func_jp_80101F30(Obj *);
+void common_PlayerState57Jp(Obj *);
 #endif
 
 #ifdef VERSION_JP
@@ -69,7 +69,7 @@ void func_jp_8011D7E0(Obj *o);
 #endif
 
 /* Probably: generic object lifecycle: 0 activate (state 0x10), 1 run (stages 4/12 use ObjList4_Push), 2 advance, 3 free. */
-void func_800ED4EC(Obj *o) {
+void common_ObjLifecycle10(Obj *o) {
     switch (o->state) {
     case 0:
         o->active = 2;
@@ -101,7 +101,7 @@ void func_80121468(void);
 void func_8011B91C(void);
 
 /* Probably: stage-dependent hook (stage 0 / stage 9). */
-void func_800ED5BC(void) {
+void common_StageHook(void) {
     if (g_GameState.stage == 0) {
         func_80121468();
     } else if (g_GameState.stage == 9) {
@@ -110,7 +110,7 @@ void func_800ED5BC(void) {
 }
 
 /* Initialize the variant's bounds, update the animation and release the actor. */
-void func_800ED604(Obj *o) {
+void common_VariantBoundsLifecycle(Obj *o) {
     switch (o->state) {
     case 0:
         o->state++;
@@ -151,7 +151,7 @@ void func_800ED604(Obj *o) {
 
 /* Probably: reset HUD block counters/markers and the object's motion state. */
 #ifndef VERSION_JP
-void func_800ED734(Obj *o) {
+void common_ResetHudAndMotion(Obj *o) {
     D_8009B698[8] = 0;
     D_8009B698[9] = 0;
     *(s16 *)(D_8009B698 + 0xC) = 0;
@@ -167,7 +167,7 @@ void func_800ED734(Obj *o) {
 #endif
 
 /* Probably: init a 10-frame state; heading 0x10 or 0xF0 depending on facing bit. */
-void func_800ED788(Obj *o) {
+void common_ClearHudActionState(Obj *o) {
 #ifdef VERSION_JP
     Actor_FreeType4(o);
 #else
@@ -183,7 +183,7 @@ void func_800ED788(Obj *o) {
 }
 
 /* Approach the target angle with steps of four, two or one. */
-void func_800ED7B4(Obj *o) {
+void common_ApproachTargetAngle(Obj *o) {
     register s32 angle __asm__("a1") = o->rot;
     /* Test the signed distance and its unsigned copy in separate registers. */
     register u32 diff __asm__("v0") = (u8)(D_80114638[o->unkB0] - angle);
@@ -212,7 +212,7 @@ void func_800ED7B4(Obj *o) {
 extern u8 D_8011465C[];
 
 /* Probably: set 0x8C from one of two per-index byte tables, chosen by flag. */
-void func_800ED840(Obj *o, s16 flag) {
+void common_SetRotFromIndexTable(Obj *o, s16 flag) {
     if (flag) {
         o->rot = D_8011465C[o->unkB0];
     } else {
@@ -221,7 +221,7 @@ void func_800ED840(Obj *o, s16 flag) {
 }
 
 /* Step the angle using the wrapped difference from the table entry. */
-void func_800ED87C(Obj *o) {
+void common_StepAngleTowardTable(Obj *o) {
     s32 angle = o->rot;
     /* Keep the low byte in v0 for the zero test, then compare the copy in a1. */
     register u32 diff __asm__("v0") = (u8)(D_8011465C[o->unkB0] - angle);
@@ -233,7 +233,7 @@ void func_800ED87C(Obj *o) {
 }
 
 /* Probably: play sound 0x1C, start animation D_80010DB0, reset and enter sub-state 5. */
-void func_800ED8C0(Obj *o) {
+void common_StartAnimDB0Sub5(Obj *o) {
     Sound_Play2(0x1C, 0x7F);
     o->unk9C = 0;
     o->anim = D_80010DB0;
@@ -247,7 +247,7 @@ void func_800ED8C0(Obj *o) {
 }
 
 /* Probably: advance angle 0xB6 by HUD 0xE and toggle HUD byte 8 when crossing quadrant ranges. */
-void func_800ED928(Obj *o) {
+void common_AdvanceSwingQuadrant(Obj *o) {
     u8 *h = D_8009B698;
     o->unkB6 += *(u16 *)(h + 0xE);
     if ((u16)o->unkB6 < 0x800) {
@@ -264,19 +264,19 @@ void func_800ED928(Obj *o) {
     }
 }
 
-void func_8010DE48(Obj *);
-void func_8010E444(Obj *);
+void common_AdjustHorizAirSpeed(Obj *);
+void common_ApplyGroupJumpGravity(Obj *);
 
 /* Probably: move x by velocity 0x7C between two helper calls, then finish. */
-void func_800ED9E0(Obj *o) {
-    func_8010DE48(o);
+void common_MoveVelX2AndFinish(Obj *o) {
+    common_AdjustHorizAirSpeed(o);
     o->xRef->w += o->velX2 << 8;
-    func_8010E444(o);
+    common_ApplyGroupJumpGravity(o);
     Obj_ApplyVelY2(o);
 }
 
 /* Steer one step toward the held direction and add a periodic rotation. */
-void func_800EDA30(Obj *o) {
+void common_SteerHeldDirWithRot(Obj *o) {
     /* Copy the masked delta before reusing its register for the unsigned comparison. */
     volatile u16 *pad = g_PadHeld;
     s32 amplitude = 10;
@@ -312,21 +312,21 @@ void func_800EDA30(Obj *o) {
 }
 
 /* Probably: animate, drift by D_8009BCAC/AE and x velocity 0x7C; on timer expiry finish. */
-void func_800EDB40(Obj *o) {
+void common_AnimateWindDriftTimer(Obj *o) {
     Anim_Tick(o);
     o->xRef->w += g_GameState.windX << 7;
     o->y.w += g_GameState.windY << 7;
-    func_8011068C(o);
+    common_SetHorizSpeedFromPad(o);
     o->xRef->w += o->velX2 << 8;
     if (--o->timer <= 0) {
         o->timer = 0;
-        func_8011070C(o);
+        common_AdjustVertSpeedDownPad(o);
         Obj_ApplyVelY2(o);
     }
 }
 
 /* Probably: lift y by an amount depending on sub-type (0x3) and whether |index 0xB0| <= 5. */
-void func_800EDBEC(Obj *o) {
+void common_LiftYBySubtypeIndex(Obj *o) {
     if (o->unkAD == 0) {
         if (o->subtype != 0) {
             if ((u16)(o->unkB0 + 5) >= 11) {
@@ -345,7 +345,7 @@ void func_800EDBEC(Obj *o) {
 }
 
 /* Probably: unless flag 0xAD is set, push the actor down by 0x7C000 (gravity step). */
-void func_800EDC80(Obj *o) {
+void common_ApplyGravityStep(Obj *o) {
     if (o->unkAD == 0) {
         o->y.w += 0x7C000;
     }
@@ -354,7 +354,7 @@ void func_800EDC80(Obj *o) {
 extern s16 D_8007D5D0[];
 
 /* Spawn another object while the type-specific count is below its limit. */
-void func_800EDCA8(Obj *o, s32 mode) {
+void common_SpawnBelowTypeLimit(Obj *o, s32 mode) {
     /* Reserve the unused local space below the saved registers. */
     s32 unused[2];
     /* Preserve the type pointer and mode, then reuse the count for the limit test. */
@@ -380,7 +380,7 @@ void func_800EDCA8(Obj *o, s32 mode) {
 void Obj_SetVelocityFromAngle2(Obj *, s32, s32);
 
 /* Probably: move by (0xB6, 0xB2), drift with the wind/scroll vector, then commit position. */
-void func_800EDD2C(Obj *o) {
+void common_MoveWithWindDrift(Obj *o) {
     Obj_SetVelocityFromAngle2(o, *(s16 *)&o->unkB6, o->unkB2);
     o->xRef->w += g_GameState.windX << 8;
     o->y.w += g_GameState.windY << 8;
@@ -388,7 +388,7 @@ void func_800EDD2C(Obj *o) {
 }
 
 /* Convert a signed turn to a wrapped byte angle. */
-void func_800EDD9C(Obj *o) {
+void common_WrapTurnByteAngle(Obj *o) {
     s32 padding[2]; /* Preserve the local frame. */
     /* Keep the signed test separate from the scaled angle. */
     register s32 turn asm("v1");
@@ -409,36 +409,36 @@ void func_800EDD9C(Obj *o) {
     }
 }
 
-/* Probably: set HUD animation id (0x2C), call func_800EEF64, start anim, latch 0x2C into 0x2E. */
-void func_800EDDDC(Obj *o, s16 id, s16 arg) {
+/* Probably: set HUD animation id (0x2C), call common_SetAnimFromStatus, start anim, latch 0x2C into 0x2E. */
+void common_SetHudAnimAndLatch(Obj *o, s16 id, s16 arg) {
     *(s16 *)(D_8009B698 + 0x2C) = id;
-    func_800EEF64(o);
+    common_SetAnimFromStatus(o);
     Anim_Step(o, arg);
     *(s16 *)(D_8009B698 + 0x2E) = *(s16 *)(D_8009B698 + 0x2C);
 }
 
 /* Start the requested animation at the given frame when its id changes. */
-void func_800EDE44(void *o, s32 id, s32 frame) {
+void common_StartAnimAtFrame(void *o, s32 id, s32 frame) {
     /* Keep the status pointer separate from the third argument until the frame is saved. */
     register u8 *h asm("a3") = D_8009B698;
 
     *(u16 *)(h + 0x2C) = id;
     if (*(u16 *)(h + 0x2E) != (u16)id) {
         *(u16 *)(h + 0x2C) = id;
-        func_800EEF64(o);
+        common_SetAnimFromStatus(o);
         Anim_Step(o, frame);
         *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
     }
 }
 
 /* Probably: set HUD animation id (0x2C); if it differs from the current one (0x2E), restart the
-   animation (inlined func_800EDDDC body, hence the second store). */
-void func_800EDEBC(Obj *o, s32 id) {
+   animation (inlined common_SetHudAnimAndLatch body, hence the second store). */
+void common_SetHudAnimIfChanged(Obj *o, s32 id) {
     u8 *h = D_8009B698;
     *(u16 *)(h + 0x2C) = id;
     if (*(u16 *)(h + 0x2E) != (u16)id) {
         *(u16 *)(h + 0x2C) = id;
-        func_800EEF64(o);
+        common_SetAnimFromStatus(o);
         Anim_Step(o, 0);
         *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
     }
@@ -448,7 +448,7 @@ extern u8 D_80011440[];
 extern u8 D_80010C48[];
 
 /* Probably: pick idle animation; a windy variant in stage 3 when D_8009BCAC != 0. */
-void func_800EDF24(Obj *o) {
+void common_SelectIdleAnim(Obj *o) {
     if (g_GameState.stage == 3 && g_GameState.windX != 0) {
         o->anim = D_80011440;
         Anim_ReloadCountdown(o);
@@ -460,7 +460,7 @@ void func_800EDF24(Obj *o) {
 }
 
 /* Tilt according to the current frame and facing, then restore the idle animation. */
-void func_800EDFA0(Obj *o) {
+void common_TiltFrameRestoreIdle(Obj *o) {
     switch (*(u16 *)o->anim) {
 #ifdef VERSION_JP
     case 85:
@@ -526,7 +526,7 @@ extern Obj *D_800A547C;
 
 /* Probably: if 0xAC >= 2, make D_800A547C the current object (D_8009C650) and set its state 2/0. */
 #ifndef VERSION_JP
-void func_800EE1A0(Obj *o) {
+void common_HandControlToObj47C(Obj *o) {
     if (o->unkAC >= 2) {
         D_8009C650 = D_800A547C;
         D_8009C650->state = 2;
@@ -539,8 +539,8 @@ void func_800EE1A0(Obj *o) {
 
 extern s32 D_8009BC9C;
 
-/* Probably: like func_800EE1A0 (hand control to D_800A547C), then clear more state; sets 0xC7. */
-void func_800EE1F0(Obj *o) {
+/* Probably: like common_HandControlToObj47C (hand control to D_800A547C), then clear more state; sets 0xC7. */
+void common_HandControlAndClear(Obj *o) {
     if (o->unkAC >= 2) {
         D_8009C650 = D_800A547C;
         D_8009C650->state = 2;
@@ -559,7 +559,7 @@ extern s16 D_1F800238;
 extern s16 D_80114530[2][8][2];
 
 /* Choose an effect by player preset and spawn it at a frame-dependent offset. */
-s16 func_800EE26C(void) {
+s16 common_SpawnPresetEffect(void) {
     s32 effect = 0;
     Obj *p;
     s16 *d;
@@ -601,10 +601,10 @@ s16 func_800EE26C(void) {
 }
 
 /* Probably: spawn a type-0x31 effect at (x, y, z) with a random offset from D_80114530 (bank chosen by flag bit 0). */
-void func_800EE3BC(s32 flag, s16 x, s16 y, s16 z) {
+void common_SpawnType31RandomOffset(s32 flag, s16 x, s16 y, s16 z) {
     Obj *p;
     s16 *d;
-    if (func_800EE26C() == 0 && D_1F800238 >= 6) {
+    if (common_SpawnPresetEffect() == 0 && D_1F800238 >= 6) {
         p = Actor_AllocType3();
         if (p != NULL) {
             p->active = 1;
@@ -621,7 +621,7 @@ void func_800EE3BC(s32 flag, s16 x, s16 y, s16 z) {
 }
 
 /* Probably: play sound 0x1C, clear HUD byte 8 and the object's state bytes. */
-void func_800EE4B0(Obj *o) {
+void common_ClearStateWithSfx1C(Obj *o) {
     Sound_Play2(0x1C, 0x7F);
     D_8009B698[8] = 0;
     o->unkA7 = 0;
@@ -634,7 +634,7 @@ void func_800EE4B0(Obj *o) {
 }
 
 /* Reset movement on contact and choose a release animation by facing direction. */
-void func_800EE50C(Obj *o) {
+void common_ResetMotionPickReleaseAnim(Obj *o) {
     Obj *e;
     u8 *h;
 
@@ -652,7 +652,7 @@ void func_800EE50C(Obj *o) {
                 *(u16 *)(h + 0x2C) = 8;
                 if (*(u16 *)(h + 0x2E) != 8) {
                     *(u16 *)(h + 0x2C) = 8;
-                    func_800EEF64(o);
+                    common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
                     *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
                 }
@@ -662,7 +662,7 @@ void func_800EE50C(Obj *o) {
                 *(u16 *)(h + 0x2C) = 17;
                 if (*(u16 *)(h + 0x2E) != 17) {
                     *(u16 *)(h + 0x2C) = 17;
-                    func_800EEF64(o);
+                    common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
                     *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
                 }
@@ -692,7 +692,7 @@ void func_800EE50C(Obj *o) {
 
 /* Probably: release a held/grab state (sound 0x1C, clear grab fields) when flag 0x69
    is set, or when the held object (D_8009E454, type 0x14) reports contact. */
-void func_800EE6E8(Obj *o) {
+void common_ReleaseGrabState(Obj *o) {
     Obj *e;
 
     if (o->unk69) {
@@ -721,14 +721,14 @@ void func_800EE6E8(Obj *o) {
 }
 
 /* Apply velocity (0x80, 0x82, 8.8) to the actor position. */
-void func_800EE7C0(Obj *o) {
+void common_ApplyVel8_8(Obj *o) {
     o->xRef2->w += o->velX << 8;
     o->y.w += o->velY << 8;
 }
 
 
 /* Probably: keep facing bit of 0x2E, then set it from pad input g_PadHeld (0x20 / 0x80). */
-void func_800EE7F0(Obj *o) {
+void common_SetFacingFromPad(Obj *o) {
     u16 f = o->dirFlags & 1;
     volatile u16 *pad = g_PadHeld;
     o->dirFlags = f;
@@ -741,8 +741,8 @@ void func_800EE7F0(Obj *o) {
     }
 }
 
-/* Probably: func_800EE7F0 plus flags 8 (pad 0x10) and 4 (pad 0x40). */
-void func_800EE844(Obj *o) {
+/* Probably: common_SetFacingFromPad plus flags 8 (pad 0x10) and 4 (pad 0x40). */
+void common_SetFacingAndVertFromPad(Obj *o) {
     u16 f = o->dirFlags & 1;
     volatile u16 *pad = g_PadHeld;
     volatile u16 *pad2;
@@ -763,8 +763,8 @@ void func_800EE844(Obj *o) {
     }
 }
 
-/* Probably: like func_800EEA38 but derives 0x2E from up/left/right input and the old facing bit. */
-void func_800EE8E8(Obj *o) {
+/* Probably: like common_DirFlagsFromPad but derives 0x2E from up/left/right input and the old facing bit. */
+void common_DirFlagsFromPadUpLR(Obj *o) {
     volatile u16 *pad = g_PadHeld;
     u16 f = o->dirFlags & 1;
     o->dirFlags = f;
@@ -791,8 +791,8 @@ void func_800EE8E8(Obj *o) {
     }
 }
 
-/* Probably: variant of func_800EE8E8 (directional flags from pad input and facing). */
-void func_800EE98C(Obj *o) {
+/* Probably: variant of common_DirFlagsFromPadUpLR (directional flags from pad input and facing). */
+void common_DirFlagsFromPadUpLR2(Obj *o) {
     volatile u16 *pad = g_PadHeld;
     u16 f = o->dirFlags & 1;
     o->dirFlags = f;
@@ -820,7 +820,7 @@ void func_800EE98C(Obj *o) {
 }
 
 /* Probably: compute 0x2E direction flags from pad input g_PadHeld and current facing. */
-void func_800EEA38(Obj *o) {
+void common_DirFlagsFromPad(Obj *o) {
     volatile u16 *pad;
     if (o->dirFlags & 1) {
         pad = g_PadHeld;
@@ -849,7 +849,7 @@ extern u8 D_80010A6C[];
 extern u8 D_80011340[];
 
 /* Select an animation and map the current frame to its new sequence. */
-void func_800EEAC0(Obj *o, u16 animation) {
+void common_SwitchAnimMapFrame(Obj *o, u16 animation) {
     s32 frame = 0;
 
     switch (animation) {
@@ -1004,10 +1004,10 @@ void func_800EEAC0(Obj *o, u16 animation) {
     }
 }
 
-void func_800EEAC0(Obj *, u16);
+void common_SwitchAnimMapFrame(Obj *, u16);
 
 /* Select a movement animation from speed and input and start it when it changes. */
-void func_800EEDE0(u8 *data) {
+void common_SelectMoveAnim(u8 *data) {
     Obj *o = (Obj *)data;
     s32 speed;
 
@@ -1037,7 +1037,7 @@ void func_800EEDE0(u8 *data) {
         }
     }
     if (*(u16 *)(D_8009B698 + 0x2E) != *(u16 *)(D_8009B698 + 0x2C)) {
-        func_800EEAC0(o, *(u16 *)(D_8009B698 + 0x2C));
+        common_SwitchAnimMapFrame(o, *(u16 *)(D_8009B698 + 0x2C));
         *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
     }
 }
@@ -1100,7 +1100,7 @@ const CommonAnimations D_800E7764 = {{
 }};
 
 /* Set the animation indexed by the current status entry. */
-void func_800EEF64(Obj *o) {
+void common_SetAnimFromStatus(Obj *o) {
     CommonAnimations table = D_800E7764;
     o->anim = table.animation[*(u16 *)(D_8009B698 + 0x2C)];
 }
@@ -1108,7 +1108,7 @@ void func_800EEF64(Obj *o) {
 extern u8 D_80010D6C[];
 
 /* Reset contact flags and select the next action from the contact type. */
-void func_800EEFEC(Obj *o, s32 mode) {
+void common_SelectActionFromContact(Obj *o, s32 mode) {
     if (o->unkAC >= 2) {
         D_8009C650 = D_800A547C;
         D_8009C650->state = 2;
@@ -1202,7 +1202,7 @@ void func_800EEFEC(Obj *o, s32 mode) {
 }
 
 /* Resolve contact flags and trigger the alternate action when available. */
-s32 func_800EF27C(Obj *o) {
+s32 common_ResolveContactAltAction(Obj *o) {
     s32 result = 0;
     /* Keep the action intact through the byte tests and the range check. */
     register s32 range asm("v0");
@@ -1256,10 +1256,10 @@ s32 func_800EF27C(Obj *o) {
 }
 
 /* Select a response to contact, or accelerate downward while unsupported. */
-void func_800EF40C(Obj *o) {
+void common_ContactResponseOrFall(Obj *o) {
     o->unkAD = 0;
     if (o->unkAB != 2) {
-        switch (func_800EF27C(o)) {
+        switch (common_ResolveContactAltAction(o)) {
         case 1:
 #ifndef VERSION_JP
             o->padCD[0] = 0;
@@ -1352,7 +1352,7 @@ void func_800EF40C(Obj *o) {
 }
 
 /* Apply vertical acceleration until contact or the transition speed is reached. */
-s32 func_800EF6D4(Obj *o) {
+s32 common_AccelerateFallToContact(Obj *o) {
     /* Keep the completion flag in the return register through the reset. */
     register s32 done asm("v0");
 
@@ -1389,7 +1389,7 @@ s32 func_800EF6D4(Obj *o) {
 
 
 /* Probably: if flag 0x69 set nudge y down 2 px, then call Coll_ProbeGroundThreePoints(o, 0, 0). */
-void func_800EF7B0(Obj *o) {
+void common_NudgeDownProbeGround(Obj *o) {
     if (o->unk69) {
         o->y.h.i += 2;
     }
@@ -1419,7 +1419,7 @@ typedef struct {
 } ObjPosSave;
 
 /* Probably: initialize player object, HUD block, stage callback and area entry state. */
-void func_800EF7F0(Obj *o) {
+void common_PlayerAreaInit(Obj *o) {
     u8 pad[0xE0];
     u8 *hud;
     u8 *hud2;
@@ -1658,7 +1658,7 @@ extern u8 D_8009C11D;
 extern u8 D_8009C436;
 
 /* Probably: returns 1 unless the current stage/area forbids something (stage 1/9 area 1 checks story flags and player x). */
-s16 func_800EFEBC(void) {
+s16 common_IsActionAllowedInArea(void) {
     s16 r = 0;
     switch (g_GameState.stage) {
     case 1:
@@ -1694,7 +1694,7 @@ extern Frame8 D_80010F40[], D_80010F8C[];
 extern u8 D_8009C130;
 
 /* Select an action by request and event flags, returning 255 for unavailable requests. */
-s32 func_800EFF88(Obj *o) {
+s32 common_SelectActionByFlags(Obj *o) {
     s32 action = 0;
 
     switch (o->padA8[0]) {
@@ -1785,7 +1785,7 @@ s32 func_800EFF88(Obj *o) {
 extern u8 D_8009C11A;
 
 /* Select an action and animation from the direction flags and packed action codes. */
-s16 func_800F01DC(Obj *o) {
+s16 common_SelectActionAndAnim(Obj *o) {
     s16 action = 0;
     u8 *h;
 
@@ -1795,13 +1795,13 @@ s16 func_800F01DC(Obj *o) {
             switch (o->pad9F[1] & 15) {
             case 1:
                 o->unkA2 = 1;
-                if (func_800EFEBC()) {
+                if (common_IsActionAllowedInArea()) {
                     *(u16 *)(D_8009B698 + 0x2C) = 73;
-                    func_800EEF64(o);
+                    common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
                     *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
                     if (o->padA8[0])
-                        action = func_800EFF88(o);
+                        action = common_SelectActionByFlags(o);
                     else {
                         action = 3;
                         D_8009B698[0x1E]++;
@@ -1814,7 +1814,7 @@ s16 func_800F01DC(Obj *o) {
                         break;
                 }
                 *(u16 *)(D_8009B698 + 0x2C) = 20;
-                func_800EEF64(o);
+                common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
                 *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
                 action = 1;
@@ -1825,7 +1825,7 @@ s16 func_800F01DC(Obj *o) {
                 *(u16 *)(h + 0x2C) = 36;
                 if (*(u16 *)(h + 0x2E) != 36) {
                     *(u16 *)(h + 0x2C) = 36;
-                    func_800EEF64(o);
+                    common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
                     *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
                 }
@@ -1836,7 +1836,7 @@ s16 func_800F01DC(Obj *o) {
                 *(u16 *)(h + 0x2C) = 36;
                 if (*(u16 *)(h + 0x2E) != 36) {
                     *(u16 *)(h + 0x2C) = 36;
-                    func_800EEF64(o);
+                    common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
                     *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
                 }
@@ -1849,7 +1849,7 @@ s16 func_800F01DC(Obj *o) {
                 *(u16 *)(h + 0x2C) = 36;
                 if (*(u16 *)(h + 0x2E) != 36) {
                     *(u16 *)(h + 0x2C) = 36;
-                    func_800EEF64(o);
+                    common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
                     *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
                 }
@@ -1863,7 +1863,7 @@ s16 func_800F01DC(Obj *o) {
             switch (o->pad9F[1] >> 4) {
             case 1:
                 *(u16 *)(D_8009B698 + 0x2C) = 24;
-                func_800EEF64(o);
+                common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
                 *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
                 action = 2;
@@ -1871,7 +1871,7 @@ s16 func_800F01DC(Obj *o) {
                 break;
             case 2:
                 *(u16 *)(D_8009B698 + 0x2C) = 72;
-                func_800EEF64(o);
+                common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
                 *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
                 action = 7;
@@ -1882,7 +1882,7 @@ s16 func_800F01DC(Obj *o) {
                 *(u16 *)(h + 0x2C) = 36;
                 if (*(u16 *)(h + 0x2E) != 36) {
                     *(u16 *)(h + 0x2C) = 36;
-                    func_800EEF64(o);
+                    common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
                     *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
                 }
@@ -1890,7 +1890,7 @@ s16 func_800F01DC(Obj *o) {
                 break;
             case 4:
                 *(u16 *)(D_8009B698 + 0x2C) = 24;
-                func_800EEF64(o);
+                common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
                 *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
                 o->unkA3 = 1;
@@ -1910,7 +1910,7 @@ int rand(void);
 
 /* Update the selected animation, occasionally restarting animation 76 in mode one. */
 #ifndef VERSION_JP
-void func_800F0668(Obj *o) {
+void common_UpdateSelectedAnim76(Obj *o) {
     u8 *h;
 
     switch (D_8009C377) {
@@ -1920,7 +1920,7 @@ void func_800F0668(Obj *o) {
             *(u16 *)(h + 0x2C) = 76;
             if (*(u16 *)(h + 0x2E) != 76) {
                 *(u16 *)(h + 0x2C) = 76;
-                func_800EEF64(o);
+                common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
                 *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
             }
@@ -1934,7 +1934,7 @@ void func_800F0668(Obj *o) {
         *(u16 *)(h + 0x2C) = 77;
         if (*(u16 *)(h + 0x2E) != 77) {
             *(u16 *)(h + 0x2C) = 77;
-            func_800EEF64(o);
+            common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
             *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
         }
@@ -1945,7 +1945,7 @@ void func_800F0668(Obj *o) {
         *(u16 *)(h + 0x2C) = 78;
         if (*(u16 *)(h + 0x2E) != 78) {
             *(u16 *)(h + 0x2C) = 78;
-            func_800EEF64(o);
+            common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
             *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
         }
@@ -1956,7 +1956,7 @@ void func_800F0668(Obj *o) {
         *(u16 *)(h + 0x2C) = 79;
         if (*(u16 *)(h + 0x2E) != 79) {
             *(u16 *)(h + 0x2C) = 79;
-            func_800EEF64(o);
+            common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
             *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
         }
@@ -1967,7 +1967,7 @@ void func_800F0668(Obj *o) {
         *(u16 *)(h + 0x2C) = 75;
         if (*(u16 *)(h + 0x2E) != 75) {
             *(u16 *)(h + 0x2C) = 75;
-            func_800EEF64(o);
+            common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
             *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
         }
@@ -1978,11 +1978,11 @@ void func_800F0668(Obj *o) {
 #endif
 
 extern u8 D_8001096C[], D_8001152C[], D_8009C36C;
-s32 func_8010D464(void);
-void func_8010E750(Obj *);
+s32 common_PlayerStateStubD464(void);
+void common_UpdateHorizSpeed(Obj *);
 
 /* Handle standing actions, starting movement and button-triggered transitions. */
-void func_800F07D8(Obj *o) {
+void common_PlayerStandingUpdate(Obj *o) {
     s32 padding[2]; /* Preserve the local frame. */
     u8 *h;
     u8 action;
@@ -2022,7 +2022,7 @@ void func_800F07D8(Obj *o) {
             else
                 o->xRef->w += 65536;
         } else {
-            func_800EEDE0((u8 *)o);
+            common_SelectMoveAnim((u8 *)o);
         }
         if (!o->unkAD) {
             if (o->subtype) {
@@ -2062,19 +2062,19 @@ void func_800F07D8(Obj *o) {
             /* fall through */
         case 1:
 #ifdef VERSION_JP
-            action = func_800F01DC(o);
+            action = common_SelectActionAndAnim(o);
             if (!action) {
                 *(u16 *)(D_8009B698 + 46) = 65535;
-                func_800EEDE0((u8 *)o);
+                common_SelectMoveAnim((u8 *)o);
             }
             Anim_Tick(o);
 #else
             if (D_8009C377) {
-                func_800F0668(o);
+                common_UpdateSelectedAnim76(o);
             } else {
-                action = func_800F01DC(o);
+                action = common_SelectActionAndAnim(o);
                 if (!action)
-                    func_800EEDE0((u8 *)o);
+                    common_SelectMoveAnim((u8 *)o);
                 if (*(u16 *)o->anim || (!D_8009BCA7 && !D_1F8003CE))
                     Anim_Tick(o);
             }
@@ -2094,7 +2094,7 @@ void func_800F07D8(Obj *o) {
                     o->unkB6 = 0;
                 }
             }
-            func_8010E750(o);
+            common_UpdateHorizSpeed(o);
             if (o->velY2 > 1024) {
                 s32 heading = 16;
                 o->unkAC = 1;
@@ -2201,8 +2201,8 @@ void func_800F07D8(Obj *o) {
         }
         break;
     default:
-        if (!func_8010D464())
-            func_8010D678(o, 0);
+        if (!common_PlayerStateStubD464())
+            common_HandleButtonByHoldMode(o, 0);
         break;
     }
     if (sp_PadPressed & D_1F8003C6) {
@@ -2297,7 +2297,7 @@ void func_800F07D8(Obj *o) {
 }
 
 /* Handle horizontal input, sustained wall contact and direction changes. */
-void func_800F10A4(Obj *o) {
+void common_PlayerRunAndWallUpdate(Obj *o) {
     s32 padding[2]; /* Preserve the local frame. */
     u8 *h;
     u8 mode;
@@ -2345,8 +2345,8 @@ void func_800F10A4(Obj *o) {
                     o->unkB6 = 0;
                 }
             }
-            func_8010E750(o);
-            func_800EEDE0((u8 *)o);
+            common_UpdateHorizSpeed(o);
+            common_SelectMoveAnim((u8 *)o);
             Obj_SetVelocityFromAngle2(o, *(s16 *)&o->unkB6, o->unkB2);
             actor = o;
             do {
@@ -2434,7 +2434,7 @@ void func_800F10A4(Obj *o) {
                         *(u16 *)(h + 0x2C) = 26;
                         if (*(u16 *)(h + 0x2E) != 26) {
                             *(u16 *)(h + 0x2C) = 26;
-                            func_800EEF64(o);
+                            common_SetAnimFromStatus(o);
                             Anim_Step(o, 0);
                             *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
                         }
@@ -2456,7 +2456,7 @@ void func_800F10A4(Obj *o) {
                         *(u16 *)(h + 0x2C) = 26;
                         if (*(u16 *)(h + 0x2E) != 26) {
                             *(u16 *)(h + 0x2C) = 26;
-                            func_800EEF64(o);
+                            common_SetAnimFromStatus(o);
                             Anim_Step(o, 0);
                             *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
                         }
@@ -2547,7 +2547,7 @@ void func_800F10A4(Obj *o) {
             Obj *p;
             s16 *d;
 
-            if (func_800EE26C() == 0 && D_1F800238 >= 6) {
+            if (common_SpawnPresetEffect() == 0 && D_1F800238 >= 6) {
                 p = Actor_AllocType3();
                 if (p != NULL) {
                     p->active = 1;
@@ -2569,7 +2569,7 @@ void func_800F10A4(Obj *o) {
             Obj *p;
             s16 *d;
 
-            if (func_800EE26C() == 0 && D_1F800238 >= 6) {
+            if (common_SpawnPresetEffect() == 0 && D_1F800238 >= 6) {
                 p = Actor_AllocType3();
                 if (p != NULL) {
                     p->active = 1;
@@ -2585,7 +2585,7 @@ void func_800F10A4(Obj *o) {
             }
         }
     } else {
-        func_800EEDE0((u8 *)o);
+        common_SelectMoveAnim((u8 *)o);
         if (o->dirFlags & 8) {
             if ((o->dirFlags & 2) && (o->pad9F[1] & 2)) {
                 *(u16 *)(D_8009B698 + 46) = 65535;
@@ -2604,13 +2604,13 @@ void func_800F10A4(Obj *o) {
         o->substate = 0;
         o->substate2 = 0;
     }
-    func_800EE26C();
+    common_SpawnPresetEffect();
 }
 
-void func_8010E678(Obj *);
+void common_SelectJumpVelByHold(Obj *);
 
-/* Probably: variable-height jump: while the jump button is held extend HUD timer 0x20 (up to 14, or 5 once released), re-pick velocity via func_8010E678. */
-void func_800F198C(Obj *o) {
+/* Probably: variable-height jump: while the jump button is held extend HUD timer 0x20 (up to 14, or 5 once released), re-pick velocity via common_SelectJumpVelByHold. */
+void common_ExtendVariableJump(Obj *o) {
     u8 *h;
     u16 t;
     if (o->velY2 >= 0) {
@@ -2637,17 +2637,17 @@ void func_800F198C(Obj *o) {
         }
         *(u16 *)(h2 + 0x20) = t + 1;
     }
-    func_8010E678(o);
+    common_SelectJumpVelByHold(o);
 }
 
 /* Start animation four, optionally spawn a trailing effect and advance movement. */
-void func_800F1A84(Obj *o) {
+void common_StartAnim4WithTrail(Obj *o) {
     u8 *h = D_8009B698;
 
     *(u16 *)(h + 0x2C) = 4;
     if (*(u16 *)(h + 0x2E) != 4) {
         *(u16 *)(h + 0x2C) = 4;
-        func_800EEF64(o);
+        common_SetAnimFromStatus(o);
         Anim_Step(o, 0);
         *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
     }
@@ -2658,7 +2658,7 @@ void func_800F1A84(Obj *o) {
         Obj *p;
         s16 *d;
 
-        if (func_800EE26C() == 0 && D_1F800238 >= 6) {
+        if (common_SpawnPresetEffect() == 0 && D_1F800238 >= 6) {
             p = Actor_AllocType3();
             if (p != NULL) {
                 p->active = 1;
@@ -2673,22 +2673,22 @@ void func_800F1A84(Obj *o) {
             }
         }
     }
-    func_800EDFA0(o);
-    func_8010DE48(o);
+    common_TiltFrameRestoreIdle(o);
+    common_AdjustHorizAirSpeed(o);
     o->xRef->w += o->velX2 << 8;
-    func_8010E444(o);
+    common_ApplyGroupJumpGravity(o);
     Obj_ApplyVelY2(o);
 }
 
 /* Select the wind animation, apply drift and steer. */
-void func_800F1C00(Obj *o) {
+void common_PlayerWindDriftUpdate(Obj *o) {
     /* Keep the call argument in a0 while applying the two drift components. */
     register Obj *actor asm("a0");
     if (g_Stage == 3 && D_8009BCAC != 0) {
         *(u16 *)(D_8009B698 + 0x2C) = 0x35;
         if (*(u16 *)(D_8009B698 + 0x2E) != 0x35) {
             *(u16 *)(D_8009B698 + 0x2C) = 0x35;
-            func_800EEF64(o);
+            common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
             *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
         }
@@ -2702,18 +2702,18 @@ void func_800F1C00(Obj *o) {
         o->xRef->w += D_8009BCAC * 128;
     } while (0);
     o->y.w += D_8009BCAE * 128;
-    func_8011068C(actor);
+    common_SetHorizSpeedFromPad(actor);
     o->xRef->w += o->velX2 * 256;
     if (--o->timer <= 0) {
         o->timer = 0;
-        func_8011070C(o);
+        common_AdjustVertSpeedDownPad(o);
         Obj_ApplyVelY2(o);
     }
-    func_800EDA30(o);
+    common_SteerHeldDirWithRot(o);
 }
 
 /* Probably: flag HUD byte 8, stop vertical motion, 10-frame heading state, sub-state 3. */
-void func_800F1D3C(Obj *o) {
+void common_EnterHeadingSubstate3(Obj *o) {
     s32 a = 0x10;
     D_8009B698[8] = 1;
     o->velY2 = 0;
@@ -2732,7 +2732,7 @@ void func_800F1D3C(Obj *o) {
 extern u8 D_8009C1C9;
 
 /* Slow the horizontal movement, save the remaining speed and clear the held state. */
-void func_800F1D90(Obj *o) {
+void common_DecelSaveSpeedRelease(Obj *o) {
 #ifndef VERSION_JP
     if (o->padC8[1]) {
         *(u16 *)(D_8009B698 + 0x2E) = 255;
@@ -2777,7 +2777,7 @@ void func_800F1D90(Obj *o) {
 }
 
 /* Update jump timing, airborne movement, landing actions and nearby interactions. */
-void func_800F1EF8(Obj *o) {
+void common_PlayerAirborneUpdateA(Obj *o) {
     CommonAnimations table;
     s32 padding[2]; /* Preserve the local frame. */
     u16 t;
@@ -2817,7 +2817,7 @@ void func_800F1EF8(Obj *o) {
         }
 #endif
         o->unkAC = 0;
-        func_8010E678(o);
+        common_SelectJumpVelByHold(o);
         table = D_800E7764;
         o->anim = table.animation[*(u16 *)(D_8009B698 + 44)];
         Anim_ReloadCountdown(o);
@@ -2850,7 +2850,7 @@ void func_800F1EF8(Obj *o) {
             }
             *(u16 *)(h + 0x20) = t + 1;
         }
-        func_8010E678(o);
+        common_SelectJumpVelByHold(o);
         /* fall through */
     case 2:
     move:
@@ -2867,7 +2867,7 @@ void func_800F1EF8(Obj *o) {
             Obj *p;
             s16 *d;
 
-            if (func_800EE26C() == 0 && D_1F800238 >= 6) {
+            if (common_SpawnPresetEffect() == 0 && D_1F800238 >= 6) {
                 p = Actor_AllocType3();
                 if (p != NULL) {
                     p->active = 1;
@@ -2882,13 +2882,13 @@ void func_800F1EF8(Obj *o) {
                 }
             }
         }
-        func_8010E750(o);
-        func_8010DE48(o);
+        common_UpdateHorizSpeed(o);
+        common_AdjustHorizAirSpeed(o);
         o->xRef->w += o->velX2 * 256;
-        func_8010E444(o);
+        common_ApplyGroupJumpGravity(o);
         Obj_ApplyVelY2(o);
         if (o->velY2 > -900)
-            func_800EDFA0(o);
+            common_TiltFrameRestoreIdle(o);
         if (o->velY2 > 0) {
             s32 a = 0x10;
             D_8009B698[8] = 1;
@@ -2930,10 +2930,10 @@ void func_800F1EF8(Obj *o) {
         o->y.w += D_8009BCAE * 256;
         Anim_Tick(actor);
         if (o->padC8[1])
-            func_800F1C00(o);
+            common_PlayerWindDriftUpdate(o);
         else
-            func_800F1A84(o);
-        func_8010E750(o);
+            common_StartAnim4WithTrail(o);
+        common_UpdateHorizSpeed(o);
         D_8009B698[8] = 1;
         o->unk9E = 0;
         o->unkB0 = 0;
@@ -2980,7 +2980,7 @@ void func_800F1EF8(Obj *o) {
                 }
             }
 #else
-            func_800F1D90(o);
+            common_DecelSaveSpeedRelease(o);
 #endif
             if (o->unkAB & 128) {
                 o->unkA4 = 0;
@@ -3046,7 +3046,7 @@ void func_800F1EF8(Obj *o) {
                 }
             }
 #else
-            func_800F1D90(o);
+            common_DecelSaveSpeedRelease(o);
 #endif
             if (o->unkAB & 128) {
                 o->unkA4 = 0;
@@ -3152,15 +3152,15 @@ void func_800F1EF8(Obj *o) {
             o->unkA7 = 0;
             o->unk9C = 0;
             actor->unkB2 = 0;
-            func_800EEFEC(actor, (s32)D_8009E454 == 1);
+            common_SelectActionFromContact(actor, (s32)D_8009E454 == 1);
         }
     }
-    func_800EE26C();
+    common_SpawnPresetEffect();
 }
 
 
 /* Probably: play sound 0x1C, reset; if flag 0xBE&0x20, play sound 0x3E and spawn two effects at the object. */
-void func_800F2940(Obj *o) {
+void common_ResetWithSfx1COr3E(Obj *o) {
     Sound_Play2(0x1C, 0x7F);
     D_8009B698[8] = 0;
     o->substate = 3;
@@ -3171,13 +3171,13 @@ void func_800F2940(Obj *o) {
     o->rot = D_80114638[o->unkB0];
     if (o->unkBE & 0x20) {
         Sound_PlayGetChannel(0x3E);
-        func_800EA16C(o->xRef->h.i, o->y.h.i, o->xRef2->h.i, 0);
-        func_800EA16C(o->xRef->h.i, o->y.h.i, o->xRef2->h.i, 0);
+        common_SpawnShortAreaEffect(o->xRef->h.i, o->y.h.i, o->xRef2->h.i, 0);
+        common_SpawnShortAreaEffect(o->xRef->h.i, o->y.h.i, o->xRef2->h.i, 0);
     }
 }
 
 /* Probably: init a 10-frame state (heading by facing) and enter sub-state 3. */
-void func_800F29FC(Obj *o) {
+void common_Init10FrameHeadingSub3(Obj *o) {
     s32 a = 0x10;
     o->timer = 10;
     o->unk84 = 0;
@@ -3194,7 +3194,7 @@ void func_800F29FC(Obj *o) {
 extern s16 D_80010FE0[], D_80011000[], D_80011020[];
 
 /* Handle jump timing, airborne movement and landing transitions. */
-void func_800F2A40(Obj *o) {
+void common_PlayerAirborneUpdateB(Obj *o) {
     s32 a;
     /* Keep the call argument in a0 and schedule horizontal drift before vertical drift. */
     register Obj *actor asm("a0");
@@ -3285,7 +3285,7 @@ void func_800F2A40(Obj *o) {
             }
             *(u16 *)(h + 0x20) = t + 1;
         }
-        func_8010E678(o);
+        common_SelectJumpVelByHold(o);
         /* fall through */
     case 2:
     move:
@@ -3294,10 +3294,10 @@ void func_800F2A40(Obj *o) {
             o->xRef->w += D_8009BCAC * 256;
         } while (0);
         o->y.w += D_8009BCAE * 256;
-        func_8011032C(actor);
-        func_8010DE48(o);
+        common_SlowHorizGroupThresholds(actor);
+        common_AdjustHorizAirSpeed(o);
         o->xRef->w += o->velX2 * 256;
-        func_8010E444(o);
+        common_ApplyGroupJumpGravity(o);
         Obj_ApplyVelY2(o);
 #ifndef VERSION_JP
         if (o->unkAC == 2) {
@@ -3355,7 +3355,7 @@ void func_800F2A40(Obj *o) {
             *(u16 *)(h + 0x2C) = 4;
             if (*(u16 *)(h + 0x2E) != 4) {
                 *(u16 *)(h + 0x2C) = 4;
-                func_800EEF64(o);
+                common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
                 *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
             }
@@ -3377,7 +3377,7 @@ void func_800F2A40(Obj *o) {
             o->xRef->w += D_8009BCAC * 256;
         } while (0);
         o->y.w += D_8009BCAE * 256;
-        func_8011032C(actor);
+        common_SlowHorizGroupThresholds(actor);
         o->rot = 0;
         D_8009B698[8] = 1;
         if (o->padC8[1]) {
@@ -3387,17 +3387,17 @@ void func_800F2A40(Obj *o) {
                 o->xRef->w += D_8009BCAC * 128;
             } while (0);
             o->y.w += D_8009BCAE * 128;
-            func_8011068C(actor);
+            common_SetHorizSpeedFromPad(actor);
             o->xRef->w += o->velX2 * 256;
             if (--o->timer <= 0) {
                 o->timer = 0;
-                func_8011070C(o);
+                common_AdjustVertSpeedDownPad(o);
                 Obj_ApplyVelY2(o);
             }
         } else {
-            func_8010DE48(o);
+            common_AdjustHorizAirSpeed(o);
             o->xRef->w += o->velX2 * 256;
-            func_8010E444(o);
+            common_ApplyGroupJumpGravity(o);
             Obj_ApplyVelY2(o);
         }
         if (o->unkAC == 2) {
@@ -3429,8 +3429,8 @@ void func_800F2A40(Obj *o) {
             o->rot = D_80114638[o->unkB0];
             if (o->unkBE & 0x20) {
                 Sound_PlayGetChannel(0x3E);
-                func_800EA16C(o->xRef->h.i, o->y.h.i, o->xRef2->h.i, 0);
-                func_800EA16C(o->xRef->h.i, o->y.h.i, o->xRef2->h.i, 0);
+                common_SpawnShortAreaEffect(o->xRef->h.i, o->y.h.i, o->xRef2->h.i, 0);
+                common_SpawnShortAreaEffect(o->xRef->h.i, o->y.h.i, o->xRef2->h.i, 0);
             }
         } else {
             u8 *h = D_8009B698;
@@ -3439,7 +3439,7 @@ void func_800F2A40(Obj *o) {
             *(u16 *)(h + 0x2C) = 4;
             if (*(u16 *)(h + 0x2E) != 4) {
                 *(u16 *)(h + 0x2C) = 4;
-                func_800EEF64(o);
+                common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
                 *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
             }
@@ -3461,7 +3461,7 @@ void func_800F2A40(Obj *o) {
 }
 
 /* Probably: flag HUD block (byte 8 = 1, byte 7 = facing flags) and enter sub-state 4/3. */
-void func_800F324C(Obj *o) {
+void common_FlagHudEnterSub4(Obj *o) {
     D_8009B698[8] = 1;
     D_8009B698[7] = o->dirFlags;
     o->unk9C = 2;
@@ -3475,7 +3475,7 @@ void func_800F324C(Obj *o) {
 s32 Coll_ClampOrProbeCeiling(Obj *);
 
 /* Vary jump height with the held button, then check for contact and descent. */
-void func_800F329C(Obj *o) {
+void common_PlayerJumpHoldUpdate(Obj *o) {
     u8 *h;
     s32 angle;
     /* Keep the movement argument in a0 across both drift updates. */
@@ -3496,7 +3496,7 @@ void func_800F329C(Obj *o) {
         o->velX2 = 0;
         *(u16 *)(D_8009B698 + 32) = 0;
         D_8009B698[8] = 0;
-        func_8010E678(o);
+        common_SelectJumpVelByHold(o);
 #ifndef VERSION_JP
         o->y.h.i -= 4;
 #endif
@@ -3524,17 +3524,17 @@ void func_800F329C(Obj *o) {
             }
             (*(u16 *)(D_8009B698 + 32))++;
         }
-        func_8010E678(o);
+        common_SelectJumpVelByHold(o);
         /* fall through */
     case 2:
     move:
         actor = o;
         o->xRef->w += g_GameState.windX * 256;
         o->y.w += g_GameState.windY * 256;
-        func_8010E750(actor);
-        func_8010DE48(o);
+        common_UpdateHorizSpeed(actor);
+        common_AdjustHorizAirSpeed(o);
         o->xRef->w += o->velX2 * 256;
-        func_8010E444(o);
+        common_ApplyGroupJumpGravity(o);
         Obj_ApplyVelY2(o);
         if (o->unkAC == 2) {
             D_8009C650 = *(Obj **)OBJ_PAD_E4(o);
@@ -3573,7 +3573,7 @@ void func_800F329C(Obj *o) {
             *(u16 *)(h + 0x2C) = 4;
             if (*(u16 *)(h + 0x2E) != 4) {
                 *(u16 *)(h + 0x2C) = 4;
-                func_800EEF64(o);
+                common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
                 *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
             }
@@ -3600,7 +3600,7 @@ void func_800F329C(Obj *o) {
 }
 
 /* Probably: play sound 0x1C, reset, then state 0x1F/1 if flag 0xBE&0x20 else 1/0. */
-void func_800F36AC(Obj *o) {
+void common_ResetAndSelectState1F(Obj *o) {
     Sound_Play2(0x1C, 0x7F);
     o->unk9C = 0;
     o->unkA7 = 0;
@@ -3617,7 +3617,7 @@ void func_800F36AC(Obj *o) {
 }
 
 /* Probably: offset the held object according to the release direction. */
-void func_800F3730(Obj *o) {
+void common_OffsetHeldObjByReleaseDir(Obj *o) {
     switch ((s8)D_8009B698[7]) {
     case 0:
     case 2:
@@ -3646,7 +3646,7 @@ void func_800F3730(Obj *o) {
 }
 
 /* Select a directional action and handle movement, release offsets and landing. */
-void func_800F3810(Obj *o) {
+void common_PlayerHeldDirAction(Obj *o) {
     s32 padding[2]; /* Preserve the local frame. */
     /* Keep the actor in a0 across both drift updates. */
     register Obj *actor asm("a0");
@@ -3751,7 +3751,7 @@ void func_800F3810(Obj *o) {
                 o->unkB6 = 0;
             }
         }
-        func_8011032C(o);
+        common_SlowHorizGroupThresholds(o);
         Obj_SetVelocityFromAngle2(o, *(s16 *)&o->unkB6, o->unkB2);
         actor = o;
         do {
@@ -3759,10 +3759,10 @@ void func_800F3810(Obj *o) {
         } while (0);
         o->y.w += D_8009BCAE * 256;
         Obj_ApplyVelocity(actor);
-        func_8010E444(o);
+        common_ApplyGroupJumpGravity(o);
         Obj_ApplyVelY2(o);
         if (!D_8009B698[0] && !o->unkC6) {
-            func_800EEDE0((u8 *)o);
+            common_SelectMoveAnim((u8 *)o);
             o->unk9D = 0;
             if (o->unkBE & 32) {
                 o->substate = 31;
@@ -3852,8 +3852,8 @@ void func_800F3810(Obj *o) {
         }
         break;
     case 2:
-        func_8011032C(o);
-        func_8010E444(o);
+        common_SlowHorizGroupThresholds(o);
+        common_ApplyGroupJumpGravity(o);
         actor = o;
         do {
             o->xRef->w += D_8009BCAC * 256;
@@ -3965,21 +3965,21 @@ void func_800F3810(Obj *o) {
 }
 
 /* Probably: set two fields of the D_8009B698 block from byte-pair table D_80114570[unkB2]. */
-void func_800F41C8(Obj *o) {
+void common_SetHudFieldsTable4570(Obj *o) {
     u8 *t = &D_80114570[o->unkB2 * 2];
     *(u16 *)(D_8009B698 + 0xE) = t[0];
     *(u16 *)(D_8009B698 + 0x2) = t[1];
 }
 
-/* Same as func_800F41C8 with table D_80114578. */
-void func_800F41FC(Obj *o) {
+/* Same as common_SetHudFieldsTable4570 with table D_80114578. */
+void common_SetHudFieldsTable4578(Obj *o) {
     u8 *t = &D_80114578[o->unkB2 * 2];
     *(u16 *)(D_8009B698 + 0xE) = t[0];
     *(u16 *)(D_8009B698 + 0x2) = t[1];
 }
 
 /* Position the object around its origin and advance the signed rotation. */
-void func_800F4230(Obj *o, s32 phase, s32 angle) {
+void common_OrbitOriginSignedRotA(Obj *o, s32 phase, s32 angle) {
     s32 ang;
     u8 *h;
     s32 rotation, next;
@@ -4010,7 +4010,7 @@ void func_800F4230(Obj *o, s32 phase, s32 angle) {
 
 /* Probably: start a fade, play sound 3 with arg, copy a byte of D_8009E454 into the HUD block. */
 #ifndef VERSION_JP
-void func_800F4374(s16 a) {
+void common_StartFadeSfxCopyObjByte(s16 a) {
 #ifndef VERSION_JP
     Pad_StartVibration(0, 0, 0xFF, 2);
 #endif
@@ -4021,11 +4021,11 @@ void func_800F4374(s16 a) {
 
 extern u8 D_80011268[];
 extern u8 D_801146D8[];
-void func_801094B8(Obj *);
-void func_80109868(Obj *);
+void common_MapHeldDirToFacingAngle(Obj *);
+void common_SelectFacingAngleTable(Obj *);
 
 /* Drive the swing-and-spin grab state machine across its six sub-states. */
-void func_800F43D8(Obj *o) {
+void common_PlayerSwingSpinGrab(Obj *o) {
     u8 *h;
     s16 angle;
     u32 phase;
@@ -4140,7 +4140,7 @@ void func_800F43D8(Obj *o) {
         *(u16 *)(h + 0x2C) = 6;
         if (*(u16 *)(h + 0x2E) != 6) {
             *(u16 *)(h + 0x2C) = 6;
-            func_800EEF64(o);
+            common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
             *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
         }
@@ -4167,14 +4167,14 @@ void func_800F43D8(Obj *o) {
             o->unk34 = D_8009E454->y.h.i;
             break;
         }
-        func_800F4230(o, phase, angle);
+        common_OrbitOriginSignedRotA(o, phase, angle);
         if (sp_PadPressed & D_1F8003C6) {
 #ifndef VERSION_JP
             D_8009C618 = 0;
 #endif
             o->unk9C = 1;
             o->unkAC = 0;
-            func_801094B8(o);
+            common_MapHeldDirToFacingAngle(o);
             o->xRef->h.i += (o->dirFlags & 1) ? 16 : -16;
             o->depth = -8;
             o->unkB0 = 0;
@@ -4323,12 +4323,12 @@ void func_800F43D8(Obj *o) {
             o->unk34 = D_8009E454->y.h.i;
             break;
         }
-        func_800F4230(o, phase, angle);
+        common_OrbitOriginSignedRotA(o, phase, angle);
         if (sp_PadPressed & D_1F8003C6) {
 #ifndef VERSION_JP
             D_8009C618 = 0;
 #endif
-            func_80109868(o);
+            common_SelectFacingAngleTable(o);
             if ((s16)o->unkB6 > o->unk88)
                 D_8009B698[9] = 1;
             else
@@ -4444,7 +4444,7 @@ void func_800F43D8(Obj *o) {
             o->unk34 = D_8009E454->y.h.i;
             break;
         }
-        func_800F4230(o, phase, angle);
+        common_OrbitOriginSignedRotA(o, phase, angle);
         if (!D_8009B698[9] && (s16)o->unkB6 > o->unk88) {
             o->unkAC = 0;
             o->depth = -8;
@@ -4558,7 +4558,7 @@ void func_800F43D8(Obj *o) {
             /* Load arg0 before copying s2 -> s1 so switch exits fill delay slots with a0. */
             register Obj *arg0 asm("a0") = o;
             animPhase = phase;
-            func_800F4230(arg0, animPhase, angle);
+            common_OrbitOriginSignedRotA(arg0, animPhase, angle);
         }
         o->anim = D_80011268;
         if (o->dirFlags & 1) {
@@ -4574,7 +4574,7 @@ void func_800F43D8(Obj *o) {
             o->rot = rot;
         }
         if (sp_PadPressed & D_1F8003C6) {
-            func_801094B8(o);
+            common_MapHeldDirToFacingAngle(o);
             if ((s16)o->unkB6 > o->unk88)
                 D_8009B698[9] = 1;
             else
@@ -4671,7 +4671,7 @@ void func_800F43D8(Obj *o) {
             /* Load arg0 before copying s2 -> s1 so switch exits fill delay slots with a0. */
             register Obj *arg0 asm("a0") = o;
             animPhase = phase;
-            func_800F4230(arg0, animPhase, angle);
+            common_OrbitOriginSignedRotA(arg0, animPhase, angle);
         }
         o->anim = D_80011268;
         if (o->dirFlags & 1) {
@@ -4693,7 +4693,7 @@ void func_800F43D8(Obj *o) {
                 u8 *p;
                 u8 *p2;
                 o->unkB6 = target;
-                func_800F4230(o, phase, (s16)target >> 4);
+                common_OrbitOriginSignedRotA(o, phase, (s16)target >> 4);
                 p = D_8009B698;
                 p[8] = 0;
                 p2 = D_8009B698;
@@ -4720,14 +4720,14 @@ void func_800F43D8(Obj *o) {
 
 /* Probably: start a hurt/knockback: HUD anim 4, timer 10, push away from facing (0x88/0x8C), sub-state 2/3. */
 #ifndef VERSION_JP
-void func_800F5A44(Obj *o) {
+void common_StartHurtKnockback(Obj *o) {
     s32 vx;
     s32 vy;
     u8 *h = D_8009B698;
     *(u16 *)(h + 0x2C) = 4;
     if (*(u16 *)(h + 0x2E) != 4) {
         *(u16 *)(h + 0x2C) = 4;
-        func_800EEF64(o);
+        common_SetAnimFromStatus(o);
         Anim_Step(o, 1);
         *(s16 *)(D_8009B698 + 0x2E) = *(s16 *)(D_8009B698 + 0x2C);
     }
@@ -4754,10 +4754,10 @@ void func_800F5A44(Obj *o) {
 #endif
 
 extern s16 D_80114710[], D_80114718[], D_80114724[];
-void func_8010E5A4(Obj *);
+void common_ApplyJumpGravity(Obj *);
 
 /* Select launch speeds, switch animation on descent, and check for a grab. */
-void func_800F5B1C(Obj *o) {
+void common_PlayerLaunchAndGrabCheck(Obj *o) {
     /* Keep the movement argument in a0 across both drift updates. */
     register Obj *actor asm("a0");
     s32 row;
@@ -4799,7 +4799,7 @@ void func_800F5B1C(Obj *o) {
         *(u16 *)(h + 0x2C) = 8;
         if (*(u16 *)(h + 0x2E) != 8) {
             *(u16 *)(h + 0x2C) = 8;
-            func_800EEF64(o);
+            common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
             *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
         }
@@ -4810,7 +4810,7 @@ void func_800F5B1C(Obj *o) {
         actor = o;
         o->xRef->w += g_GameState.windX * 256;
         o->y.w += g_GameState.windY * 256;
-        func_8010E5A4(actor);
+        common_ApplyJumpGravity(actor);
         Obj_ApplyVelocity2(o);
         Anim_Tick(o);
         if (Coll_ClampOrProbeCeiling(o)) {
@@ -4820,7 +4820,7 @@ void func_800F5B1C(Obj *o) {
             *(u16 *)(h + 0x2C) = 4;
             if (*(u16 *)(h + 0x2E) != 4) {
                 *(u16 *)(h + 0x2C) = 4;
-                func_800EEF64(o);
+                common_SetAnimFromStatus(o);
                 Anim_Step(o, 1);
                 *(s16 *)(D_8009B698 + 0x2E) = *(s16 *)(D_8009B698 + 0x2C);
             }
@@ -4853,7 +4853,7 @@ void func_800F5B1C(Obj *o) {
             *(u16 *)(h + 0x2C) = 4;
             if (*(u16 *)(h + 0x2E) != 4) {
                 *(u16 *)(h + 0x2C) = 4;
-                func_800EEF64(o);
+                common_SetAnimFromStatus(o);
                 Anim_Step(o, 1);
                 *(s16 *)(D_8009B698 + 0x2E) = *(s16 *)(D_8009B698 + 0x2C);
             }
@@ -4890,14 +4890,14 @@ void func_800F5B1C(Obj *o) {
         o->velX2 = 0;
         o->velY2 = 0;
         o->unkB2 = 0;
-        func_800EEFEC(o, (s32)D_8009E454 == 1);
+        common_SelectActionFromContact(o, (s32)D_8009E454 == 1);
     }
     if (o->unkAC != 2 && o->substate == 9 && !o->unk9E)
-        func_8010D678(o, 1);
+        common_HandleButtonByHoldMode(o, 1);
 }
 
 /* Release the held object and select the next state from the direction buttons. */
-void func_800F5F94(Obj *o) {
+void common_ReleaseHeldPickDirState(Obj *o) {
     volatile u16 *pad = g_PadHeld;
     if (*pad & D_1F8003C6) {
 #ifndef VERSION_JP
@@ -4947,7 +4947,7 @@ void func_800F5F94(Obj *o) {
 }
 
 /* Probably: enter a 10-frame heading state, stop all motion, and step x 14 px in the facing direction. */
-void func_800F60E0(Obj *o) {
+void common_StopAndStepForward14(Obj *o) {
     s32 a = 0x10;
     D_8009B698[9] = 0;
     o->unkAC = 1;
@@ -4979,7 +4979,7 @@ s32 rsin(s32 angle);
 #endif
 
 /* Probably: record the grabbed/target object (D_8009E454) position and test per-type whether it can be held; returns 1 if so. */
-s16 func_800F6188(Obj *o) {
+s16 common_RecordTargetTestGrab(Obj *o) {
     Obj *e = D_8009E454;
     s16 r;
     o->unk30 = e->xRef->h.i;
@@ -5050,7 +5050,7 @@ s16 func_800F6188(Obj *o) {
 
 /* Probably: place the actor on a circle around its origin (0x30/0x34 + 0xB8/0xBA)
    at angle `a` (mirrored when facing left), radius from the HUD block byte 1. */
-void func_800F6298(Obj *o, s32 a) {
+void common_PlaceOnCircle(Obj *o, s32 a) {
     s32 ang;
 
     if (o->dirFlags & 1) {
@@ -5071,7 +5071,7 @@ void func_800F6298(Obj *o, s32 a) {
 extern u8 D_80011268[];
 
 /* Swing around a moving target and release when contact is detected. */
-void func_800F63BC(Obj *o) {
+void common_PlayerSwingMovingTarget(Obj *o) {
     s32 padding[2]; /* Preserve the local frame. */
     u8 *h, *start, *state, *swing;
     /* Reuse the index register for the pair of swing parameters. */
@@ -5155,8 +5155,8 @@ void func_800F63BC(Obj *o) {
         o->anim = D_80011268;
         Anim_Step(o, 0);
         D_8009B698[1] = 24;
-        hit = func_800F6188(o);
-        func_800F6298(o, rotation);
+        hit = common_RecordTargetTestGrab(o);
+        common_PlaceOnCircle(o, rotation);
         {
             u8 *status = D_8009B698;
             s32 speed = *(s16 *)(status + 14);
@@ -5231,14 +5231,14 @@ void func_800F63BC(Obj *o) {
         *(u16 *)(h + 0x2C) = 6;
         if (*(u16 *)(h + 0x2E) != 6) {
             *(u16 *)(h + 0x2C) = 6;
-            func_800EEF64(o);
+            common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
             *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
         }
         Anim_Tick(o);
         a = (s16)o->unkB6 >> 4;
-        hit = func_800F6188(o);
-        func_800F6298(o, a);
+        hit = common_RecordTargetTestGrab(o);
+        common_PlaceOnCircle(o, a);
         {
             s32 ang;
             s32 phase = (u8)a;
@@ -5308,10 +5308,10 @@ void func_800F63BC(Obj *o) {
                 o->unk7 = 0;
             }
         }
-        func_800F5F94(o);
+        common_ReleaseHeldPickDirState(o);
         break;
     case 3:
-        hit = func_800F6188(o);
+        hit = common_RecordTargetTestGrab(o);
         o->xRef->h.i = Math_CosScale2(192, D_8009B698[1]) + (o->unkB8 + o->unk30);
         o->y.h.i = Math_SinTableScale(192, D_8009B698[1]) + (o->unkBA + o->unk34);
         Anim_Tick(o);
@@ -5350,14 +5350,14 @@ void func_800F63BC(Obj *o) {
                 o->unk7 = 0;
             }
         }
-        func_800F5F94(o);
+        common_ReleaseHeldPickDirState(o);
         break;
     }
-    func_800EE50C(o);
+    common_ResetMotionPickReleaseAnim(o);
 }
 
 /* Probably: play sound 0x1C, start animation D_80010DB0, set 0x8C from index table, next sub-state. */
-void func_800F6D98(Obj *o) {
+void common_StartAnimDB0NextSub(Obj *o) {
     Sound_Play2(0x1C, 0x7F);
     o->unk9C = 0;
     o->unkAA = 0;
@@ -5369,7 +5369,7 @@ void func_800F6D98(Obj *o) {
 }
 
 /* Rotate through a jump and switch to a fall if the landing timer expires. */
-void func_800F6E0C(Obj *o) {
+void common_PlayerJumpRotOrFall(Obj *o) {
     u8 *h;
     s32 mode;
 
@@ -5380,7 +5380,7 @@ void func_800F6E0C(Obj *o) {
         *(u16 *)(h + 0x2C) = 9;
         if (*(u16 *)(h + 0x2E) != 9) {
             *(u16 *)(h + 0x2C) = 9;
-            func_800EEF64(o);
+            common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
             *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
         }
@@ -5523,7 +5523,7 @@ void func_800F6E0C(Obj *o) {
 }
 
 /* Probably: play sound 0x1C, start animation D_80010DB0, set 0x8C from index table, sub-state 5. */
-void func_800F738C(Obj *o) {
+void common_StartAnimDB0Sub5Table(Obj *o) {
     Sound_Play2(0x1C, 0x7F);
     o->unk9C = 0;
     o->unkAA = 0;
@@ -5535,7 +5535,7 @@ void func_800F738C(Obj *o) {
 }
 
 /* Probably: start an attack state (sound 0x1C, anim D_80010DB0, nudge x by 12 in facing direction). */
-void func_800F73FC(Obj *o) {
+void common_StartAttackNudge12(Obj *o) {
     s32 x;
     Fix32 *p;
     Sound_Play2(0x1C, 0x7F);
@@ -5552,7 +5552,7 @@ void func_800F73FC(Obj *o) {
 }
 
 /* Rotate through a jump, then play the landing animation and reset movement. */
-void func_800F7490(Obj *o) {
+void common_PlayerJumpRotLanding(Obj *o) {
     switch (o->substate2) {
     case 0:
         o->rot = 0;
@@ -5692,7 +5692,7 @@ void func_800F7490(Obj *o) {
 extern u8 D_80010E00[];
 
 /* Probably: play sound 0x1C, start animation D_80010E00, set 0x8C from index table, next sub-state. */
-void func_800F79C0(Obj *o) {
+void common_StartAnimE00NextSub(Obj *o) {
     if (o->substate != 0x49) {
         o->unkA2 = 1;
     }
@@ -5706,7 +5706,7 @@ void func_800F79C0(Obj *o) {
 }
 
 /* Update the vertical launch, handle contact and reset after the landing animation. */
-void func_800F7A48(Obj *o) {
+void common_PlayerVerticalLaunch(Obj *o) {
     u8 *h, *flag;
 
     switch (o->substate2) {
@@ -5722,7 +5722,7 @@ void func_800F7A48(Obj *o) {
         *(u16 *)(h + 0x2C) = 31;
         if (*(u16 *)(h + 0x2E) != 31) {
             *(u16 *)(h + 0x2C) = 31;
-            func_800EEF64(o);
+            common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
             *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
         }
@@ -5848,7 +5848,7 @@ void func_800F7A48(Obj *o) {
 }
 
 /* Position the actor around the held object and advance the rotation angle. */
-void func_800F7EDC(Obj *obj, s32 unused, s32 rotation) {
+void common_OrbitHeldObjAdvanceAngle(Obj *obj, s32 unused, s32 rotation) {
     /* Save the angle across the trig calls and keep each base separate from its offset. */
     register Obj *o asm("s1") = obj;
     register s32 angle asm("s2");
@@ -5913,8 +5913,8 @@ void func_800F7EDC(Obj *obj, s32 unused, s32 rotation) {
 
 
 /* Swing with the moving object and handle release or a drop. */
-void func_800F808C(Obj *o) {
-    /* The original leaves phase uninitialized. func_800F7EDC ignores this argument.
+void common_PlayerSwingHeldObj(Obj *o) {
+    /* The original leaves phase uninitialized. common_OrbitHeldObjAdvanceAngle ignores this argument.
        Keep the incoming low half of s2 and prepare the call before updating the HUD. */
     register s16 phase asm("s2");
     u8 *h;
@@ -6003,7 +6003,7 @@ void func_800F808C(Obj *o) {
         arg = phase;
         tilt = rotation;
         D_8009B698[1] = 16;
-        func_800F7EDC(actor, arg, tilt);
+        common_OrbitHeldObjAdvanceAngle(actor, arg, tilt);
         if (o->unkB2 < 2)
             o->substate2++;
         break;
@@ -6033,13 +6033,13 @@ void func_800F808C(Obj *o) {
         *(u16 *)(h + 0x2C) = 7;
         if (*(u16 *)(h + 0x2E) != 7) {
             *(u16 *)(h + 0x2C) = 7;
-            func_800EEF64(o);
+            common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
             *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
         }
         Anim_Tick(o);
         tilt = (s16)o->unkB6 >> 4;
-        func_800F7EDC(o, ((u32)tilt >> 2) & 63, tilt);
+        common_OrbitHeldObjAdvanceAngle(o, ((u32)tilt >> 2) & 63, tilt);
         if (!o->unkB2) {
             o->rot = 0;
             o->substate2++;
@@ -6139,7 +6139,7 @@ void func_800F808C(Obj *o) {
 }
 
 /* Position the object around its origin and advance the signed rotation. */
-void func_800F88A8(Obj *o, s32 phase, s32 angle) {
+void common_OrbitOriginSignedRotB(Obj *o, s32 phase, s32 angle) {
     s32 ang;
     u8 *h;
     s32 rotation, next;
@@ -6170,7 +6170,7 @@ void func_800F88A8(Obj *o, s32 phase, s32 angle) {
 s16 Coll_ProbeFloor(u8 *, s16, s16);
 
 /* Choose the landing animation or continue moving down and forward. */
-void func_800F89E4(Obj *o) {
+void common_PlayerDescentOrLandAnim(Obj *o) {
     u8 *h;
 
     if (o->unk69 || Coll_ProbeGroundThreePoints(o, 0, 0)) {
@@ -6183,7 +6183,7 @@ void func_800F89E4(Obj *o) {
                 *(u16 *)(h + 0x2C) = 8;
                 if (*(u16 *)(h + 0x2E) != 8) {
                     *(u16 *)(h + 0x2C) = 8;
-                    func_800EEF64(o);
+                    common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
                     *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
                 }
@@ -6193,7 +6193,7 @@ void func_800F89E4(Obj *o) {
                 *(u16 *)(h + 0x2C) = 17;
                 if (*(u16 *)(h + 0x2E) != 17) {
                     *(u16 *)(h + 0x2C) = 17;
-                    func_800EEF64(o);
+                    common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
                     *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
                 }
@@ -6218,7 +6218,7 @@ void func_800F89E4(Obj *o) {
         *(u16 *)(h + 0x2C) = 10;
         if (*(u16 *)(h + 0x2E) != 10) {
             *(u16 *)(h + 0x2C) = 10;
-            func_800EEF64(o);
+            common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
             *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
         }
@@ -6228,8 +6228,8 @@ void func_800F89E4(Obj *o) {
 }
 
 /* Swing about the saved position, then check the directional release inputs. */
-void func_800F8C08(Obj *o) {
-    /* The original leaves phase uninitialized. func_800F88A8 ignores this argument.
+void common_PlayerSwingSavedPos(Obj *o) {
+    /* The original leaves phase uninitialized. common_OrbitOriginSignedRotB ignores this argument.
        Keep the incoming low half of s1 and prepare the call before updating the HUD. */
     register s16 phase asm("s1");
     u8 *h;
@@ -6307,7 +6307,7 @@ void func_800F8C08(Obj *o) {
         tilt = (s16)o->unkB6 >> 4;
         *(u16 *)(D_8009B698 + 46) = 65535;
         D_8009B698[1] = 18;
-        func_800F88A8(actor, arg, tilt);
+        common_OrbitOriginSignedRotB(actor, arg, tilt);
         if (o->unkB2 < 2)
             o->substate2++;
         break;
@@ -6337,20 +6337,20 @@ void func_800F8C08(Obj *o) {
         *(u16 *)(h + 0x2C) = 7;
         if (*(u16 *)(h + 0x2E) != 7) {
             *(u16 *)(h + 0x2C) = 7;
-            func_800EEF64(o);
+            common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
             *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
         }
         Anim_Tick(o);
         angle = (s16)o->unkB6 >> 4;
-        func_800F88A8(o, ((u32)angle >> 2) & 63, angle);
+        common_OrbitOriginSignedRotB(o, ((u32)angle >> 2) & 63, angle);
         if (!o->unkB2) {
             o->rot = 0;
             o->xRef->h.i = o->animIndex + ((o->dirFlags & 1) ? -4 : 4);
             o->y.h.i = o->animStartFrame + 12;
             o->substate2++;
         } else if (D_8009B698[9]) {
-            func_800F88A8(o, 0, 0);
+            common_OrbitOriginSignedRotB(o, 0, 0);
             pad = g_PadHeld;
             if (*pad & D_1F8003C6) {
                 D_8009B698[9] = 0;
@@ -6367,7 +6367,7 @@ void func_800F8C08(Obj *o) {
             if (g_PadHeld[0] & JP_PAD(64)) {
                 o->xRef->h.i += (o->dirFlags & 1) ? -4 : 4;
                 Coll_ProbeFloor((u8 *)o, o->xRef->h.i + ((o->dirFlags & 1) ? -8 : 8), o->y.h.i - 16);
-                func_800F89E4(o);
+                common_PlayerDescentOrLandAnim(o);
             }
         }
         break;
@@ -6392,7 +6392,7 @@ void func_800F8C08(Obj *o) {
             *(u16 *)(h + 0x2C) = 10;
             if (*(u16 *)(h + 0x2E) != 10) {
                 *(u16 *)(h + 0x2C) = 10;
-                func_800EEF64(o);
+                common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
                 *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
             }
@@ -6401,11 +6401,11 @@ void func_800F8C08(Obj *o) {
         }
         break;
     }
-    func_800EE50C(o);
+    common_ResetMotionPickReleaseAnim(o);
 }
 
 /* Reset motion and switch animations or drop forward in response to input. */
-void func_800F937C(Obj *o) {
+void common_PlayerResetOrDropForward(Obj *o) {
     u8 *h;
     u8 *state;
     u8 *next;
@@ -6448,7 +6448,7 @@ void func_800F937C(Obj *o) {
         *(u16 *)(h + 0x2C) = 7;
         if (*(u16 *)(h + 0x2E) != 7) {
             *(u16 *)(h + 0x2C) = 7;
-            func_800EEF64(o);
+            common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
             *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
         }
@@ -6465,7 +6465,7 @@ void func_800F937C(Obj *o) {
             *(u16 *)(h + 0x2C) = 9;
             if (*(u16 *)(h + 0x2E) != 9) {
                 *(u16 *)(h + 0x2C) = 9;
-                func_800EEF64(o);
+                common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
                 *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
             }
@@ -6479,7 +6479,7 @@ void func_800F937C(Obj *o) {
             *(u16 *)(h + 0x2C) = 9;
             if (*(u16 *)(h + 0x2E) != 9) {
                 *(u16 *)(h + 0x2C) = 9;
-                func_800EEF64(o);
+                common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
                 *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
             }
@@ -6497,13 +6497,13 @@ void func_800F937C(Obj *o) {
         }
         break;
     }
-    func_800EE50C(o);
+    common_ResetMotionPickReleaseAnim(o);
 }
 
-void func_800FE970(Obj *, s32);
+void common_SelectStageRecoveryPoint(Obj *, s32);
 
 /* Spin during the fall, then turn back to the target angle while recovering. */
-void func_800F96BC(Obj *o) {
+void common_PlayerSpinFallRecover(Obj *o) {
     u8 *h;
     s32 angle;
     /* Keep the signed and unsigned tests separate. Store each turn in its
@@ -6521,12 +6521,12 @@ void func_800F96BC(Obj *o) {
         *(u16 *)(h + 0x2C) = 16;
         if (*(u16 *)(h + 0x2E) != 16) {
             *(u16 *)(h + 0x2C) = 16;
-            func_800EEF64(o);
+            common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
             *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
         }
         o->unk7++;
-        func_800FE970(o, 0);
+        common_SelectStageRecoveryPoint(o, 0);
         /* fall through */
     case 1:
         if (o->timer)
@@ -6544,7 +6544,7 @@ void func_800F96BC(Obj *o) {
             *(u16 *)(h + 0x2C) = 47;
             if (*(u16 *)(h + 0x2E) != 47) {
                 *(u16 *)(h + 0x2C) = 47;
-                func_800EEF64(o);
+                common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
                 *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
             }
@@ -6560,7 +6560,7 @@ void func_800F96BC(Obj *o) {
                 *(u16 *)(h + 0x2C) = 47;
                 if (*(u16 *)(h + 0x2E) != 47) {
                     *(u16 *)(h + 0x2C) = 47;
-                    func_800EEF64(o);
+                    common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
                     *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
                 }
@@ -6578,14 +6578,14 @@ void func_800F96BC(Obj *o) {
                 *(u16 *)(h + 0x2C) = 47;
                 if (*(u16 *)(h + 0x2E) != 47) {
                     *(u16 *)(h + 0x2C) = 47;
-                    func_800EEF64(o);
+                    common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
                     *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
                 }
                 o->timer = 30;
                 o->unk7++;
             }
-            func_800FE970(o, 0);
+            common_SelectStageRecoveryPoint(o, 0);
         }
         break;
     case 2:
@@ -6598,7 +6598,7 @@ void func_800F96BC(Obj *o) {
             o->unk7++;
         if (o->unk69 || Coll_ProbeGroundThreePoints(o, 0, 0)) {
             o->velY2 = 0;
-            func_800FE970(o, 0);
+            common_SelectStageRecoveryPoint(o, 0);
         }
         angle = o->rot;
         diff = (u8)(D_80114638[o->unkB0] - angle);
@@ -6634,7 +6634,7 @@ void func_800F96BC(Obj *o) {
         *(u16 *)(h + 0x2C) = 48;
         if (*(u16 *)(h + 0x2E) != 48) {
             *(u16 *)(h + 0x2C) = 48;
-            func_800EEF64(o);
+            common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
             *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
         }
@@ -6674,7 +6674,7 @@ void func_800F96BC(Obj *o) {
             o->velY2 = 1664;
         if (o->unk69 || Coll_ProbeGroundThreePoints(o, 0, 0)) {
             o->velY2 = 0;
-            func_800FE970(o, 0);
+            common_SelectStageRecoveryPoint(o, 0);
         }
         if (Anim_Tick(o)) {
             D_8009B698[8] = 0;
@@ -6712,7 +6712,7 @@ void func_800F96BC(Obj *o) {
 }
 
 /* Probably: count direction presses within a time limit and interrupt the action on damage. */
-void func_800F9C7C(Obj *o) {
+void common_PlayerCountStruggleInput(Obj *o) {
     u8 *h;
     /* Load health before fetching the animation table. */
     register u16 health asm("v0");
@@ -6748,7 +6748,7 @@ void func_800F9C7C(Obj *o) {
         *(u16 *)(h + 0x2C) = 30;
         if (*(u16 *)(h + 0x2E) != 30) {
             *(u16 *)(h + 0x2C) = 30;
-            func_800EEF64(o);
+            common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
             *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
         }
@@ -6815,7 +6815,7 @@ void func_800F9C7C(Obj *o) {
             *(u16 *)(h + 0x2C) = 16;
             if (*(u16 *)(h + 0x2E) != 16) {
                 *(u16 *)(h + 0x2C) = 16;
-                func_800EEF64(o);
+                common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
                 *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
             }
@@ -6835,7 +6835,7 @@ void func_800F9C7C(Obj *o) {
             *(u16 *)(idle + 0x2C) = 0;
             if (*(u16 *)(idle + 0x2E) != 0) {
                 *(u16 *)(idle + 0x2C) = 0;
-                func_800EEF64(o);
+                common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
                 *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
             }
@@ -6851,7 +6851,7 @@ void func_800F9C7C(Obj *o) {
 }
 
 /* Reset movement on input or contact and test overhead clearance at three heights. */
-void func_800FA14C(Obj *o) {
+void common_PlayerResetCheckOverhead(Obj *o) {
     u8 *h;
     s16 hits;
     s32 up;
@@ -6937,7 +6937,7 @@ void func_800FA14C(Obj *o) {
 }
 
 /* Set 0x84 from 0x7A, mirrored (0x100 - x) when facing bit is set. */
-void func_800FA3F4(Obj *o) {
+void common_SetMirroredAngle84(Obj *o) {
     if (o->dirFlags & 1) {
         o->unk84 = 0x100 - o->unk7A;
     } else {
@@ -6946,7 +6946,7 @@ void func_800FA3F4(Obj *o) {
 }
 
 /* Accelerate the vertical adjustment with held input and limit the setting to 40 through 120. */
-void func_800FA420(Obj *o) {
+void common_AccelVerticalLimit40_120(Obj *o) {
     u8 *h;
     s32 value;
 
@@ -6983,7 +6983,7 @@ void func_800FA420(Obj *o) {
 }
 
 /* Probably: classify the player's current hold/charge level (0xB2 mode, 0xB4 amount) into 0/2/3, or 4 when HUD byte 0xA is set. */
-s32 func_800FA5E0(void) {
+s32 common_ClassifyChargeLevel(void) {
     s32 r = 0;
     switch (g_Player.unkB2) {
     case 1:
@@ -7030,29 +7030,29 @@ s32 func_800FA5E0(void) {
 }
 
 /* Probably: set HUD animation 0x31; animation frame from 0x84 when 0xB4 > 0x28, else 15. */
-void func_800FA6D0(Obj *o) {
+void common_SetChargeAnim31(Obj *o) {
     if (*(s16 *)&o->animSelect > 0x28) {
         s32 fr = (o->unk84 >> 3) & 0xF;
         *(s16 *)(D_8009B698 + 0x2C) = 0x31;
-        func_800EEF64(o);
+        common_SetAnimFromStatus(o);
         Anim_Step(o, fr);
     } else {
         *(s16 *)(D_8009B698 + 0x2C) = 0x31;
-        func_800EEF64(o);
+        common_SetAnimFromStatus(o);
         Anim_Step(o, 0xF);
     }
     *(s16 *)(D_8009B698 + 0x2E) = *(s16 *)(D_8009B698 + 0x2C);
 }
 
 /* Copy byte 0x88 into word 0x8C. */
-void func_800FA774(u8 *o) {
+void common_CopyByte88ToRot(u8 *o) {
     *(s32 *)(o + 0x8C) = o[0x88];
 }
 
 extern s16 D_801145B8[][2];
 
 /* Adjust swing speed, trace the arc and stop or reverse on contact. */
-void func_800FA780(Obj *o) {
+void common_PlayerSwingArcUpdate(Obj *o) {
     u8 *h;
     /* Reuse the angle offset as the contact count to preserve the saved register.
      * Both speed increases need the result in v0, separate from the old speed. */
@@ -7155,7 +7155,7 @@ void func_800FA780(Obj *o) {
         *(u16 *)(h + 0x2C) = 49;
         if (*(u16 *)(h + 0x2E) != 49) {
             *(u16 *)(h + 0x2C) = 49;
-            func_800EEF64(o);
+            common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
             *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
         }
@@ -7172,7 +7172,7 @@ void func_800FA780(Obj *o) {
             *(u16 *)(h + 0x2C) = 52;
             if (*(u16 *)(h + 0x2E) != 52) {
                 *(u16 *)(h + 0x2C) = 52;
-                func_800EEF64(o);
+                common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
                 *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
             }
@@ -7228,7 +7228,7 @@ void func_800FA780(Obj *o) {
                 }
             }
         }
-        o->unk84 += (s16)func_800FA5E0();
+        o->unk84 += (s16)common_ClassifyChargeLevel();
         if ((o->unk84 & 255) < 128)
             o->dirFlags = 1;
         else
@@ -7274,11 +7274,11 @@ void func_800FA780(Obj *o) {
         if (*(s16 *)&o->animSelect > 0x28) {
             s32 fr = (o->unk84 >> 3) & 0xF;
             *(s16 *)(D_8009B698 + 0x2C) = 0x31;
-            func_800EEF64(o);
+            common_SetAnimFromStatus(o);
             Anim_Step(o, fr);
         } else {
             *(s16 *)(D_8009B698 + 0x2C) = 0x31;
-            func_800EEF64(o);
+            common_SetAnimFromStatus(o);
             Anim_Step(o, 0xF);
         }
         {
@@ -7288,36 +7288,36 @@ void func_800FA780(Obj *o) {
                 *(u16 *)(status + 46) = *(u16 *)(status + 44);
             } while (0);
         }
-        func_800FA420(o);
+        common_AccelVerticalLimit40_120(o);
         if (!o->unkB2) {
             h = D_8009B698;
             *(u16 *)(h + 0x2C) = 52;
             if (*(u16 *)(h + 0x2E) != 52) {
                 *(u16 *)(h + 0x2C) = 52;
-                func_800EEF64(o);
+                common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
                 *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
             }
             o->substate2++;
         }
-        func_800FA14C(o);
+        common_PlayerResetCheckOverhead(o);
         o->unk84 = *(u8 *)&o->unk84;
         break;
     case 2:
         o->xRef->h.i = o->unk30 + Math_CosScale2(192, *(s16 *)&o->animSelect);
         o->y.h.i = o->unk34 + Math_SinTableScale(192, *(s16 *)&o->animSelect);
-        func_800FA420(o);
+        common_AccelVerticalLimit40_120(o);
         if (sp_PadPressed & JP_PAD(160)) {
             o->unkB2 = 1;
             o->substate2 = 1;
         }
-        func_800FA14C(o);
+        common_PlayerResetCheckOverhead(o);
         break;
     }
 }
 
 /* Probably: set jump velocity (0x7C x, 0x7E y) from facing and pad input (0x80 = stronger, 0x20 = weaker). */
-void func_800FB04C(Obj *o) {
+void common_SetJumpVelFromPad(Obj *o) {
     if (o->dirFlags & 1) {
         o->velX2 = -0x300;
         o->velY2 = -0x600;
@@ -7346,7 +7346,7 @@ void func_800FB04C(Obj *o) {
 extern s16 D_80114598[];
 
 /* Look up launch speed by angle, then override it according to facing and held directions. */
-void func_800FB114(Obj *o) {
+void common_LookupLaunchSpeedByAngle(Obj *o) {
     s16 angle, index;
     u8 *h;
 
@@ -7415,7 +7415,7 @@ void func_800FB114(Obj *o) {
         *(u16 *)(h + 0x2C) = 8;
         if (*(u16 *)(h + 0x2E) != 8) {
             *(u16 *)(h + 0x2C) = 8;
-            func_800EEF64(o);
+            common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
             *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
         }
@@ -7425,8 +7425,8 @@ void func_800FB114(Obj *o) {
     }
 }
 
-/* Probably: hand control back (as func_800EE1F0) and reset the player's action state. */
-void func_800FB38C(Obj *o) {
+/* Probably: hand control back (as common_HandControlAndClear) and reset the player's action state. */
+void common_ReleaseAndResetAction(Obj *o) {
     o->unk9C = 1;
     if (o->unkAC >= 2) {
         D_8009C650 = D_800A547C;
@@ -7458,7 +7458,7 @@ void func_800FB38C(Obj *o) {
 
 
 /* Probably: when the counter 0x98 changes, mirror it to the HUD/game state; at <= 0 trigger game over. */
-void func_800FB464(Obj *o) {
+void common_SyncHealthOrGameOver(Obj *o) {
 #ifdef VERSION_JP
     if (o->unk9A != o->health) {
 #else
@@ -7478,7 +7478,7 @@ void func_800FB464(Obj *o) {
 
 
 /* Record the height limit and clamp Y or report a crossing beyond the margin. */
-s32 func_800FB4EC(Obj *o) {
+s32 common_ClampOrCheckHeightLimit(Obj *o) {
     s32 result = 0;
     if (D_8009C62B & 0x40) {
         if (o->y.h.i > -140) {
@@ -7509,7 +7509,7 @@ s32 func_800FB4EC(Obj *o) {
 }
 
 /* Start the fast fall response and select a substate from the area and height limit. */
-s32 func_800FB5A0(Obj *o) {
+s32 common_StartFastFallResponse(Obj *o) {
 
     if (g_GameState.unk0)
         return 0;
@@ -7588,7 +7588,7 @@ s32 func_800FB5A0(Obj *o) {
 }
 
 /* Run the air-spin, recovery and timeout state machine for knockback and falls. */
-void func_800FB774(Obj *o) {
+void common_PlayerKnockbackAirSpin(Obj *o) {
     u8 *h;
     s32 angle;
     /* Keep the signed and unsigned tests separate across the four angle-step blocks. */
@@ -7614,7 +7614,7 @@ void func_800FB774(Obj *o) {
             *(u16 *)(h + 0x2C) = 87;
             if (*(u16 *)(h + 0x2E) != 87) {
                 *(u16 *)(h + 0x2C) = 87;
-                func_800EEF64(o);
+                common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
                 *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
             }
@@ -7624,7 +7624,7 @@ void func_800FB774(Obj *o) {
             *(u16 *)(h + 0x2C) = 16;
             if (*(u16 *)(h + 0x2E) != 16) {
                 *(u16 *)(h + 0x2C) = 16;
-                func_800EEF64(o);
+                common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
                 *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
             }
@@ -7647,7 +7647,7 @@ void func_800FB774(Obj *o) {
                 *(u16 *)(h + 0x2C) = 85;
                 if (*(u16 *)(h + 0x2E) != 85) {
                     *(u16 *)(h + 0x2C) = 85;
-                    func_800EEF64(o);
+                    common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
                     *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
                 }
@@ -7657,7 +7657,7 @@ void func_800FB774(Obj *o) {
                 *(u16 *)(h + 0x2C) = 59;
                 if (*(u16 *)(h + 0x2E) != 59) {
                     *(u16 *)(h + 0x2C) = 59;
-                    func_800EEF64(o);
+                    common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
                     *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
                 }
@@ -7669,7 +7669,7 @@ void func_800FB774(Obj *o) {
             break;
         }
         if (!o->unk69) {
-            func_8010E444(o);
+            common_ApplyGroupJumpGravity(o);
             Obj_ApplyVelY2(o);
 #ifndef VERSION_JP
             if (!o->timer) {
@@ -7679,7 +7679,7 @@ void func_800FB774(Obj *o) {
                     *(u16 *)(h + 0x2C) = 85;
                     if (*(u16 *)(h + 0x2E) != 85) {
                         *(u16 *)(h + 0x2C) = 85;
-                        func_800EEF64(o);
+                        common_SetAnimFromStatus(o);
                         Anim_Step(o, 0);
                         *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
                     }
@@ -7688,7 +7688,7 @@ void func_800FB774(Obj *o) {
                     *(u16 *)(h + 0x2C) = 59;
                     if (*(u16 *)(h + 0x2E) != 59) {
                         *(u16 *)(h + 0x2C) = 59;
-                        func_800EEF64(o);
+                        common_SetAnimFromStatus(o);
                         Anim_Step(o, 0);
                         *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
                     }
@@ -7697,7 +7697,7 @@ void func_800FB774(Obj *o) {
                 o->unk7++;
             }
 #endif
-            if ((s16)func_800FB5A0(o))
+            if ((s16)common_StartFastFallResponse(o))
                 break;
             if (Coll_ProbeSideA((u8 *)o, o->xRef->h.i, o->y.h.i)) {
                 o->unk69 = 1;
@@ -7715,7 +7715,7 @@ void func_800FB774(Obj *o) {
                     *(u16 *)(h + 0x2C) = 85;
                     if (*(u16 *)(h + 0x2E) != 85) {
                         *(u16 *)(h + 0x2C) = 85;
-                        func_800EEF64(o);
+                        common_SetAnimFromStatus(o);
                         Anim_Step(o, 0);
                         *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
                     }
@@ -7725,7 +7725,7 @@ void func_800FB774(Obj *o) {
                     *(u16 *)(h + 0x2C) = 59;
                     if (*(u16 *)(h + 0x2E) != 59) {
                         *(u16 *)(h + 0x2C) = 59;
-                        func_800EEF64(o);
+                        common_SetAnimFromStatus(o);
                         Anim_Step(o, 0);
                         *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
                     }
@@ -7735,7 +7735,7 @@ void func_800FB774(Obj *o) {
                 o->timer = 10;
                 o->unk7++;
             } else {
-                func_800FE970(o, 0);
+                common_SelectStageRecoveryPoint(o, 0);
             }
             o->unkAD = 0;
             Coll_ProbeGroundThreePoints(o, 0, 0);
@@ -7766,9 +7766,9 @@ void func_800FB774(Obj *o) {
         if (o->timer && --o->timer <= 0)
             o->unk7++;
         if (!o->unk69) {
-            func_8010E444(o);
+            common_ApplyGroupJumpGravity(o);
             Obj_ApplyVelY2(o);
-            if ((s16)func_800FB5A0(o))
+            if ((s16)common_StartFastFallResponse(o))
                 break;
             if (Coll_ProbeSideA((u8 *)o, o->xRef->h.i, o->y.h.i)) {
                 o->unk69 = 1;
@@ -7827,9 +7827,9 @@ void func_800FB774(Obj *o) {
         break;
     case 3:
         if (!o->unk69) {
-            func_8010E444(o);
+            common_ApplyGroupJumpGravity(o);
             Obj_ApplyVelY2(o);
-            if ((s16)func_800FB5A0(o))
+            if ((s16)common_StartFastFallResponse(o))
                 break;
             if (Coll_ProbeSideA((u8 *)o, o->xRef->h.i, o->y.h.i)) {
                 o->unk69 = 1;
@@ -7871,7 +7871,7 @@ void func_800FB774(Obj *o) {
             *(u16 *)(h + 0x2C) = 61;
             if (*(u16 *)(h + 0x2E) != 61) {
                 *(u16 *)(h + 0x2C) = 61;
-                func_800EEF64(o);
+                common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
                 *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
             }
@@ -7883,7 +7883,7 @@ void func_800FB774(Obj *o) {
                 *(u16 *)(h + 0x2C) = 86;
                 if (*(u16 *)(h + 0x2E) != 86) {
                     *(u16 *)(h + 0x2C) = 86;
-                    func_800EEF64(o);
+                    common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
                     *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
                 }
@@ -7893,7 +7893,7 @@ void func_800FB774(Obj *o) {
                 *(u16 *)(h + 0x2C) = 60;
                 if (*(u16 *)(h + 0x2E) != 60) {
                     *(u16 *)(h + 0x2C) = 60;
-                    func_800EEF64(o);
+                    common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
                     *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
                 }
@@ -7933,9 +7933,9 @@ void func_800FB774(Obj *o) {
         break;
     case 4:
         if (!o->unk69) {
-            func_8010E444(o);
+            common_ApplyGroupJumpGravity(o);
             Obj_ApplyVelY2(o);
-            if ((s16)func_800FB5A0(o))
+            if ((s16)common_StartFastFallResponse(o))
                 break;
             if (Coll_ProbeSideA((u8 *)o, o->xRef->h.i, o->y.h.i)) {
                 o->unk69 = 1;
@@ -7945,12 +7945,12 @@ void func_800FB774(Obj *o) {
         } else {
             if (!o->unkAD)
                 o->y.w += 0x7C000;
-            func_8010E444(o);
+            common_ApplyGroupJumpGravity(o);
             if (Coll_ProbeGroundThreePoints(o, 0, 0)) {
                 o->unk69 = 1;
                 o->velY2 = 0;
             }
-            if ((s16)func_800FB5A0(o))
+            if ((s16)common_StartFastFallResponse(o))
                 break;
             if (Anim_Tick(o)) {
                 D_8009B698[8] = 0;
@@ -8072,9 +8072,9 @@ void func_800FB774(Obj *o) {
         o->inView = 1;
         Anim_Tick(o);
         if (!o->unk69) {
-            func_8010E444(o);
+            common_ApplyGroupJumpGravity(o);
             Obj_ApplyVelY2(o);
-            if ((s16)func_800FB5A0(o))
+            if ((s16)common_StartFastFallResponse(o))
                 break;
             if (Coll_ProbeSideA((u8 *)o, o->xRef->h.i, o->y.h.i)) {
                 o->unk69 = 1;
@@ -8082,12 +8082,12 @@ void func_800FB774(Obj *o) {
                 o->unk9C = 0;
             }
         } else {
-            func_8010E444(o);
+            common_ApplyGroupJumpGravity(o);
             if (Coll_ProbeGroundThreePoints(o, 0, 0)) {
                 o->unk69 = 1;
                 o->velY2 = 0;
             }
-            if ((s16)func_800FB5A0(o))
+            if ((s16)common_StartFastFallResponse(o))
                 break;
             if (!o->unkAD)
                 o->y.w += 0x7C000;
@@ -8150,9 +8150,9 @@ void func_800FB774(Obj *o) {
         break;
     case 6:
         if (!o->unk69) {
-            func_8010E444(o);
+            common_ApplyGroupJumpGravity(o);
             Obj_ApplyVelY2(o);
-            if ((s16)func_800FB5A0(o))
+            if ((s16)common_StartFastFallResponse(o))
                 break;
             if (Coll_ProbeSideA((u8 *)o, o->xRef->h.i, o->y.h.i)) {
                 o->unk69 = 1;
@@ -8190,10 +8190,10 @@ void func_800FB774(Obj *o) {
 }
 
 void Effect_SpawnType4EWithMode(s32, s32, s32);
-void func_800FB774(Obj *);
+void common_PlayerKnockbackAirSpin(Obj *);
 
 /* Apply knockback, choose the damage animation and transition to landing. */
-void func_800FC6B8(Obj *o) {
+void common_PlayerDamageKnockback(Obj *o) {
     u8 *h;
 
     switch (o->substate2) {
@@ -8261,7 +8261,7 @@ void func_800FC6B8(Obj *o) {
         *(u16 *)(h + 0x2C) = 57;
         if (*(u16 *)(h + 0x2E) != 57) {
             *(u16 *)(h + 0x2C) = 57;
-            func_800EEF64(o);
+            common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
             *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
         }
@@ -8287,7 +8287,7 @@ void func_800FC6B8(Obj *o) {
             *(u16 *)(h + 0x2C) = 58;
             if (*(u16 *)(h + 0x2E) != 58) {
                 *(u16 *)(h + 0x2C) = 58;
-                func_800EEF64(o);
+                common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
                 *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
             }
@@ -8299,7 +8299,7 @@ void func_800FC6B8(Obj *o) {
             *(u16 *)(h + 0x2C) = 58;
             if (*(u16 *)(h + 0x2E) != 58) {
                 *(u16 *)(h + 0x2C) = 58;
-                func_800EEF64(o);
+                common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
                 *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
             }
@@ -8318,14 +8318,14 @@ void func_800FC6B8(Obj *o) {
         o->y.w += g_GameState.windY * 256;
         o->y.w += o->velY2 * 256;
         o->velY2 += 64;
-        if ((s16)func_800FB5A0(o))
+        if ((s16)common_StartFastFallResponse(o))
             break;
         if (o->unk69 == 1 || Coll_ProbeGroundThreePoints(o, 0, 0)) {
             h = D_8009B698;
             *(u16 *)(h + 0x2C) = 59;
             if (*(u16 *)(h + 0x2E) != 59) {
                 *(u16 *)(h + 0x2C) = 59;
-                func_800EEF64(o);
+                common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
                 *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
             }
@@ -8338,7 +8338,7 @@ void func_800FC6B8(Obj *o) {
     case 4:
         if (!D_8009B698[8])
             o->inView = D_1F8001F8 & 1;
-        func_800FB774(o);
+        common_PlayerKnockbackAirSpin(o);
         break;
 #else
         o->timer = 0;
@@ -8349,7 +8349,7 @@ void func_800FC6B8(Obj *o) {
             *(u16 *)(h + 0x2C) = 83;
             if (*(u16 *)(h + 0x2E) != 83) {
                 *(u16 *)(h + 0x2C) = 83;
-                func_800EEF64(o);
+                common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
                 *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
             }
@@ -8359,7 +8359,7 @@ void func_800FC6B8(Obj *o) {
             *(u16 *)(h + 0x2C) = 80;
             if (*(u16 *)(h + 0x2E) != 80) {
                 *(u16 *)(h + 0x2C) = 80;
-                func_800EEF64(o);
+                common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
                 *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
             }
@@ -8370,7 +8370,7 @@ void func_800FC6B8(Obj *o) {
             *(u16 *)(h + 0x2C) = 57;
             if (*(u16 *)(h + 0x2E) != 57) {
                 *(u16 *)(h + 0x2C) = 57;
-                func_800EEF64(o);
+                common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
                 *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
             }
@@ -8394,7 +8394,7 @@ void func_800FC6B8(Obj *o) {
             *(u16 *)(h + 0x2C) = 57;
             if (*(u16 *)(h + 0x2E) != 57) {
                 *(u16 *)(h + 0x2C) = 57;
-                func_800EEF64(o);
+                common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
                 *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
             }
@@ -8417,7 +8417,7 @@ void func_800FC6B8(Obj *o) {
                 *(u16 *)(h + 0x2C) = 84;
                 if (*(u16 *)(h + 0x2E) != 84) {
                     *(u16 *)(h + 0x2C) = 84;
-                    func_800EEF64(o);
+                    common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
                     *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
                 }
@@ -8426,7 +8426,7 @@ void func_800FC6B8(Obj *o) {
                 *(u16 *)(h + 0x2C) = 58;
                 if (*(u16 *)(h + 0x2E) != 58) {
                     *(u16 *)(h + 0x2C) = 58;
-                    func_800EEF64(o);
+                    common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
                     *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
                 }
@@ -8440,7 +8440,7 @@ void func_800FC6B8(Obj *o) {
                 *(u16 *)(h + 0x2C) = 84;
                 if (*(u16 *)(h + 0x2E) != 84) {
                     *(u16 *)(h + 0x2C) = 84;
-                    func_800EEF64(o);
+                    common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
                     *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
                 }
@@ -8449,7 +8449,7 @@ void func_800FC6B8(Obj *o) {
                 *(u16 *)(h + 0x2C) = 58;
                 if (*(u16 *)(h + 0x2E) != 58) {
                     *(u16 *)(h + 0x2C) = 58;
-                    func_800EEF64(o);
+                    common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
                     *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
                 }
@@ -8469,7 +8469,7 @@ void func_800FC6B8(Obj *o) {
         o->y.w += g_GameState.windY * 256;
         o->y.w += o->velY2 * 256;
         o->velY2 += 64;
-        if ((s16)func_800FB5A0(o))
+        if ((s16)common_StartFastFallResponse(o))
             break;
         if (o->unk69 == 1 || Coll_ProbeGroundThreePoints(o, 0, 0)) {
             if (o->unkD1 == 1) {
@@ -8477,7 +8477,7 @@ void func_800FC6B8(Obj *o) {
                 *(u16 *)(h + 0x2C) = 85;
                 if (*(u16 *)(h + 0x2E) != 85) {
                     *(u16 *)(h + 0x2C) = 85;
-                    func_800EEF64(o);
+                    common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
                     *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
                 }
@@ -8486,7 +8486,7 @@ void func_800FC6B8(Obj *o) {
                 *(u16 *)(h + 0x2C) = 59;
                 if (*(u16 *)(h + 0x2E) != 59) {
                     *(u16 *)(h + 0x2C) = 59;
-                    func_800EEF64(o);
+                    common_SetAnimFromStatus(o);
                     Anim_Step(o, 0);
                     *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
                 }
@@ -8500,14 +8500,14 @@ void func_800FC6B8(Obj *o) {
     case 5:
         if (!o->unkD1 && !D_8009B698[8])
             o->inView = D_1F8001F8 & 1;
-        func_800FB774(o);
+        common_PlayerKnockbackAirSpin(o);
         break;
 #endif
     }
 }
 
 /* Update health and play the knockback, fall and landing sequence. */
-void func_800FCEDC(Obj *o) {
+void common_PlayerHurtFallSequence(Obj *o) {
     u8 *h;
 
     switch (o->substate2) {
@@ -8569,7 +8569,7 @@ void func_800FCEDC(Obj *o) {
         *(u16 *)(h + 0x2C) = 30;
         if (*(u16 *)(h + 0x2E) != 30) {
             *(u16 *)(h + 0x2C) = 30;
-            func_800EEF64(o);
+            common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
             *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
         }
@@ -8587,7 +8587,7 @@ void func_800FCEDC(Obj *o) {
         *(u16 *)(h + 0x2C) = 30;
         if (*(u16 *)(h + 0x2E) != 30) {
             *(u16 *)(h + 0x2C) = 30;
-            func_800EEF64(o);
+            common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
             *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
         }
@@ -8637,7 +8637,7 @@ void func_800FCEDC(Obj *o) {
         Anim_Tick(o);
         o->y.w += o->velY2 * 256;
         o->velY2 += 32;
-        if ((s16)func_800FB5A0(o))
+        if ((s16)common_StartFastFallResponse(o))
             break;
         if (o->unkA6)
             o->velX2 = 0;
@@ -8652,7 +8652,7 @@ void func_800FCEDC(Obj *o) {
     case 5:
         if (!D_8009B698[8])
             o->inView = D_1F8001F8 & 1;
-        func_800FB774(o);
+        common_PlayerKnockbackAirSpin(o);
         break;
     }
 }
@@ -8671,7 +8671,7 @@ extern u8 D_80010B64[];
 extern u8 D_80011818[];
 
 /* Probably: player fall/recovery/respawn sequence (cases 0..9). */
-void func_800FD49C(Obj *o) {
+void common_PlayerFallRespawn(Obj *o) {
     CommonAnimations table;
     u8 *hud;
     u8 *p;
@@ -8849,7 +8849,7 @@ void func_800FD49C(Obj *o) {
             o->rot = 0;
             o->substate2 = 9;
         }
-        func_800FE970(o, 0);
+        common_SelectStageRecoveryPoint(o, 0);
         break;
     case 5:
         o->anim = D_80011818;
@@ -8861,7 +8861,7 @@ void func_800FD49C(Obj *o) {
             o->substate2 = 9;
         }
         Coll_ProbeGroundThreePoints(o, 0, 0);
-        func_800FE970(o, 0);
+        common_SelectStageRecoveryPoint(o, 0);
         break;
     case 9:
         o->unkD1 = 0;
@@ -8879,7 +8879,7 @@ void func_800FD49C(Obj *o) {
 }
 
 /* Start a transition and wait 180 frames before clearing the player flags. */
-void func_800FDABC(Obj *o) {
+void common_StartTransitionWait180(Obj *o) {
     switch (o->substate2) {
     case 0:
         if (o->unk9E && (o->unk9E == 4 || o->unk9E == 7)) {
@@ -8912,7 +8912,7 @@ void func_800FDABC(Obj *o) {
 }
 
 /* Probably: (re)activate the object in a 10-frame heading state, state 1/2/3/0. */
-void func_800FDBEC(Obj *o) {
+void common_Reactivate10FrameHeading(Obj *o) {
     s32 a = 0x10;
     D_8009B698[8] = 0;
     OBJ_UNK_E0(o) = 0x8C;
@@ -8939,7 +8939,7 @@ void func_800FDBEC(Obj *o) {
 }
 
 /* Probably: apply wind drift, update 0x1 from frame parity unless HUD busy, then apply velocity. */
-void func_800FDC58(Obj *o) {
+void common_ApplyWindDriftAndVel(Obj *o) {
     o->xRef->w += g_GameState.windX << 8;
     o->y.w += g_GameState.windY << 8;
     if (D_8009B698[8] == 0) {
@@ -8950,7 +8950,7 @@ void func_800FDC58(Obj *o) {
 }
 
 /* Apply horizontal knockback, spin for a timed interval and recover on contact. */
-void func_800FDCEC(Obj *o) {
+void common_PlayerHorizKnockbackSpin(Obj *o) {
     u8 *h;
     /* Reuse the vertical position register for rotation while keeping facing separate. */
     register s32 facing asm("a0");
@@ -8971,7 +8971,7 @@ void func_800FDCEC(Obj *o) {
         *(u16 *)(h + 0x2C) = 46;
         if (*(u16 *)(h + 0x2E) != 46) {
             *(u16 *)(h + 0x2C) = 46;
-            func_800EEF64(o);
+            common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
             *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
         }
@@ -9040,7 +9040,7 @@ void func_800FDCEC(Obj *o) {
             *(u16 *)(h + 0x2C) = 16;
             if (*(u16 *)(h + 0x2E) != 16) {
                 *(u16 *)(h + 0x2C) = 16;
-                func_800EEF64(o);
+                common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
                 *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
             }
@@ -9154,14 +9154,14 @@ void func_800FDCEC(Obj *o) {
     case 5:
         if (!D_8009B698[8])
             o->inView = D_1F8001F8 & 1;
-        func_800FB774(o);
+        common_PlayerKnockbackAirSpin(o);
         break;
     }
 }
 
 
 /* Count two flags unless the current area or mode suppresses them. */
-s32 func_800FE3D4(void) {
+s32 common_CountUnsuppressedFlags(void) {
     /* Keep the first flag in a separate register while accumulating the result. */
     register s32 count asm("a0");
     s32 first = D_8009C363 != 0;
@@ -9177,7 +9177,7 @@ s32 func_800FE3D4(void) {
 }
 
 /* Set vertical drift when the player crosses a stage-specific height threshold. */
-void func_800FE448(Obj *o) {
+void common_ApplyStageHeightDrift(Obj *o) {
     s32 above;
     /* Hold the threshold in v1 while v0 reads the player height. */
     register s32 height asm("v1");
@@ -9296,7 +9296,7 @@ void func_800FE448(Obj *o) {
 }
 
 /* Select a value by mode, stage and horizontal position in stage ten. */
-s16 func_800FE764(Obj *o) {
+s16 common_SelectStage10ZoneValue(Obj *o) {
     s16 value;
     switch (D_8009BCF8 & 3) {
     case 0:
@@ -9359,12 +9359,12 @@ s16 func_800FE764(Obj *o) {
 }
 
 /* Select a recovery point by stage and area and apply the damage or drift state. */
-void func_800FE970(Obj *o, s32 damage) {
+void common_SelectStageRecoveryPoint(Obj *o, s32 damage) {
     s16 drift = 0;
 
     if (!(o->active & 1))
         return;
-    func_800FE448(o);
+    common_ApplyStageHeightDrift(o);
     if (!o->pad9F[2])
         return;
     switch (o->pad9F[2]) {
@@ -9400,7 +9400,7 @@ void func_800FE970(Obj *o, s32 damage) {
 #endif
             if (o->active == 1) {
                 o->dirFlags = 0;
-                Contact_DecTimer98((u8 *)o, func_800FE764(o));
+                Contact_DecTimer98((u8 *)o, common_SelectStage10ZoneValue(o));
                 o->active = 2;
                 o->state = 2;
                 o->substate = 0;
@@ -9598,7 +9598,7 @@ void func_800FE970(Obj *o, s32 damage) {
         return;
     }
     if (o->active == 1 && damage) {
-        Contact_DecTimer98((u8 *)o, func_800FE764(o));
+        Contact_DecTimer98((u8 *)o, common_SelectStage10ZoneValue(o));
 #ifdef VERSION_JP
         if (o->unk9A != o->health) {
 #else
@@ -9649,11 +9649,11 @@ void func_800FE970(Obj *o, s32 damage) {
 }
 
 extern u8 D_8009C134, D_8009C24A, D_8009C26B;
-void func_800EBBAC(s32 color);
+void common_SpawnEightColorParticles(s32 color);
 void Player_SpawnShadowEffect(void);
 
 /* Reset player movement and select the next action from the pending event. */
-void func_800FF224(Obj *o) {
+void common_PlayerApplyPendingEvent(Obj *o) {
     u8 *h;
 
     switch (o->substate2) {
@@ -9739,7 +9739,7 @@ void func_800FF224(Obj *o) {
         color = ((u8 *)o)[0xD3];
         if (color <= 100) {
             if (color >= 98) {
-                func_800EBBAC(color - 98);
+                common_SpawnEightColorParticles(color - 98);
                 ((u8 *)o)[0xD3] = 0;
                 if (o->pad9F[2] == 2) {
                     o->pad9F[2] = 0;
@@ -9787,7 +9787,7 @@ void func_800FF224(Obj *o) {
             *(u16 *)(h + 0x2C) = 0;
             if (*(u16 *)(h + 0x2E) != 0) {
                 *(u16 *)(h + 0x2C) = 0;
-                func_800EEF64(o);
+                common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
                 *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
             }
@@ -9874,7 +9874,7 @@ void func_800FF224(Obj *o) {
             *(u16 *)(h + 0x2C) = 0;
             if (*(u16 *)(h + 0x2E) != 0) {
                 *(u16 *)(h + 0x2C) = 0;
-                func_800EEF64(o);
+                common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
                 *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
             }
@@ -9908,7 +9908,7 @@ void func_800FF224(Obj *o) {
             *(u16 *)(h + 0x2C) = 0;
             if (*(u16 *)(h + 0x2E) != 0) {
                 *(u16 *)(h + 0x2C) = 0;
-                func_800EEF64(o);
+                common_SetAnimFromStatus(o);
                 Anim_Step(o, 0);
                 *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
             }
@@ -9975,33 +9975,33 @@ void func_800FF224(Obj *o) {
 }
 
 s32 Coll_ProbeThreePoints(Obj *, s16);
-void func_800F43D8(Obj *);
-void func_80101D58(Obj *);
-void func_801039E8(Obj *);
-void func_80105A14(Obj *);
-void func_80105D68(Obj *);
-void func_80105EA0(Obj *);
-void func_80106100(Obj *);
-void func_801062E8(Obj *);
-void func_8010633C(Obj *);
-void func_80106928(Obj *);
-void func_80106F50(Obj *);
-void func_8010731C(Obj *);
-void func_80107A58(Obj *);
-void func_80107E20(Obj *);
-void func_80108388(Obj *);
-void func_80108B3C(Obj *);
-void func_80108D08(Obj *);
-void func_801091A0(Obj *);
-void func_8010ABD0(Obj *);
-void func_8010B384(Obj *);
-void func_8010BD68(Obj *);
-void func_8010C398(Obj *);
-void func_8010C6E0(Obj *);
-void func_8010CBD8(Obj *);
-void func_8010CE5C(Obj *);
-void func_8010D0DC(Obj *);
-void func_8010D9BC(Obj *);
+void common_PlayerSwingSpinGrab(Obj *);
+void common_StageHook1Or10(Obj *);
+void common_AlignLinkedDispatchType(Obj *);
+void common_PositionHeldDispatchType(Obj *);
+void common_ResetMotionDispatchLinked(Obj *);
+void common_TimedMoveAnim40Or60(Obj *);
+void common_TimedMoveAnimRestore(Obj *);
+void common_StageHook3Or4(Obj *);
+void common_PlayerSlideInitAndInput(Obj *);
+void common_SlideFallAndLandJump(Obj *);
+void common_SlideDescentUpdate(Obj *);
+void common_DepthMove120AfterFlag(Obj *);
+void common_DepthJumpAlignLane(Obj *);
+void common_DepthMoveByStage(Obj *);
+void common_JumpAdjacentDepthPlane(Obj *);
+void common_HeldDirHorizMove(Obj *);
+void common_PlayerClimbUpdate(Obj *);
+void common_TimedAnimSnapDepthLane(Obj *);
+void common_FollowHeldRestoreChain(Obj *);
+void common_SwingHeldObj12Frames(Obj *);
+void common_AttachClimbChangeSides(Obj *);
+void common_SelectEightDir10Ticks(Obj *);
+void common_PlayerFlySteerAndBoost(Obj *);
+void common_PlayerFlyFrameSteer(Obj *);
+void common_LaunchUpSwitchDescentPose(Obj *);
+void common_SlowJumpRotToLinked(Obj *);
+void common_AccelUpToDescentPose(Obj *);
 /* Area-specific action handlers share addresses across overlays. */
 void func_8011A4B4(Obj *);
 void func_8011A650(Obj *);
@@ -10026,7 +10026,7 @@ void func_80122258(Obj *);
 void func_80122B1C(Obj *);
 
 /* Read directional input for the current player action and dispatch its update. */
-void func_800FFAE8(Obj *o) {
+void common_PlayerDispatchAction(Obj *o) {
     s32 angle, distance;
     /* Keep the signed distance and unsigned delta separate so GCC preserves
        each action's turn calculation and shares only the final stores. */
@@ -10058,7 +10058,7 @@ void func_800FFAE8(Obj *o) {
                 o->dirFlags |= 4;
             }
         }
-        func_800F07D8(o);
+        common_PlayerStandingUpdate(o);
         angle = o->rot;
         diff = (u8)(D_80114638[o->unkB0] - angle);
         do { distance = diff; } while (0);
@@ -10082,7 +10082,7 @@ void func_800FFAE8(Obj *o) {
             }
             o->rot = *(u8 *)&o->rot;
         }
-        func_800EF40C(o);
+        common_ContactResponseOrFall(o);
         break;
     case 1:
         do { D_8009C618 = 1; } while (0);
@@ -10105,7 +10105,7 @@ void func_800FFAE8(Obj *o) {
             if (*pad2 & JP_PAD(0x40)) {
                 o->dirFlags |= 4;
             }
-            func_800F10A4(o);
+            common_PlayerRunAndWallUpdate(o);
             if (sp_PadPressed & D_1F8003C6) {
 #ifndef VERSION_JP
                 D_8009C618 = 0;
@@ -10122,7 +10122,7 @@ void func_800FFAE8(Obj *o) {
                 o->substate2 = 0;
             }
         }
-        func_8010D678(o, 0);
+        common_HandleButtonByHoldMode(o, 0);
         angle = o->rot;
         diff = (u8)(D_80114638[o->unkB0] - angle);
         do { distance = diff; } while (0);
@@ -10146,7 +10146,7 @@ void func_800FFAE8(Obj *o) {
             }
             o->rot = *(u8 *)&o->rot;
         }
-        func_800EF40C(o);
+        common_ContactResponseOrFall(o);
         break;
     case 2:
         {
@@ -10161,12 +10161,12 @@ void func_800FFAE8(Obj *o) {
                 o->dirFlags = f | 2;
             }
         }
-        func_800F1EF8(o);
+        common_PlayerAirborneUpdateA(o);
         if (o->unkAC != 2 && o->substate == 2 && !o->unk9E)
-            func_8010D678(o, 1);
+            common_HandleButtonByHoldMode(o, 1);
         break;
     case 3:
-        func_800F3810(o);
+        common_PlayerHeldDirAction(o);
         angle = o->rot;
         diff = (u8)(D_80114638[o->unkB0] - angle);
         do { distance = diff; } while (0);
@@ -10194,7 +10194,7 @@ void func_800FFAE8(Obj *o) {
         if (o->unkAC >= 2)
             break;
 #endif
-        func_800EF40C(o);
+        common_ContactResponseOrFall(o);
         break;
     case 4:
         if (!o->unk9D) {
@@ -10217,7 +10217,7 @@ void func_800FFAE8(Obj *o) {
             }
             D_8009B698[7] = o->dirFlags;
         }
-        func_800F2A40(o);
+        common_PlayerAirborneUpdateB(o);
         angle = o->rot;
         diff = (u8)(D_80114638[o->unkB0] - angle);
         do { distance = diff; } while (0);
@@ -10243,19 +10243,19 @@ void func_800FFAE8(Obj *o) {
         }
         break;
     case 5:
-        func_800F43D8(o);
+        common_PlayerSwingSpinGrab(o);
         break;
     case 6:
-        func_800F63BC(o);
+        common_PlayerSwingMovingTarget(o);
         break;
     case 7:
-        func_800F808C(o);
+        common_PlayerSwingHeldObj(o);
         break;
     case 8:
-        func_8010B384(o);
+        common_SwingHeldObj12Frames(o);
         break;
     case 9:
-        func_800F5B1C(o);
+        common_PlayerLaunchAndGrabCheck(o);
         break;
     case 10:
         {
@@ -10277,35 +10277,35 @@ void func_800FFAE8(Obj *o) {
                 o->dirFlags = facing ? 3 : 2;
             }
         }
-        func_800F329C(o);
+        common_PlayerJumpHoldUpdate(o);
         break;
     case 11:
-        func_800F6E0C(o);
+        common_PlayerJumpRotOrFall(o);
         break;
     case 12:
-        func_800F8C08(o);
+        common_PlayerSwingSavedPos(o);
         break;
     case 13:
-        func_80108D08(o);
+        common_PlayerClimbUpdate(o);
         break;
     case 14:
-        func_801039E8(o);
+        common_AlignLinkedDispatchType(o);
         break;
     case 15:
-        func_80105A14(o);
+        common_PositionHeldDispatchType(o);
         break;
     case 16:
-        func_80106928(o);
+        common_SlideFallAndLandJump(o);
         break;
     case 17:
-        func_80107A58(o);
+        common_DepthJumpAlignLane(o);
         break;
     case 18:
-        func_80108388(o);
+        common_JumpAdjacentDepthPlane(o);
         break;
     case 19:
         D_8009C618 = 1;
-        func_8010633C(o);
+        common_PlayerSlideInitAndInput(o);
         angle = o->rot;
         diff = (u8)(D_80114638[o->unkB0] - angle);
         do { distance = diff; } while (0);
@@ -10331,13 +10331,13 @@ void func_800FFAE8(Obj *o) {
         }
         break;
     case 21:
-        func_801091A0(o);
+        common_TimedAnimSnapDepthLane(o);
         break;
     case 23:
         func_80122258(o);
         break;
     case 24:
-        func_8010ABD0(o);
+        common_FollowHeldRestoreChain(o);
         angle = o->rot;
         diff = (u8)(D_80114638[o->unkB0] - angle);
         do { distance = diff; } while (0);
@@ -10363,7 +10363,7 @@ void func_800FFAE8(Obj *o) {
         }
         break;
     case 27:
-        func_80106F50(o);
+        common_SlideDescentUpdate(o);
         break;
     case 28:
         do { D_8009C618 = 1; } while (0);
@@ -10387,7 +10387,7 @@ void func_800FFAE8(Obj *o) {
                 o->dirFlags |= 4;
             }
         }
-        func_80108B3C(o);
+        common_HeldDirHorizMove(o);
         if (sp_PadPressed & D_1F8003C6) {
 #ifndef VERSION_JP
             D_8009C618 = 0;
@@ -10397,7 +10397,7 @@ void func_800FFAE8(Obj *o) {
             o->substate = 2;
             o->substate2 = 0;
         }
-        func_8010D678(o, 0);
+        common_HandleButtonByHoldMode(o, 0);
         angle = o->rot;
         diff = (u8)(D_80114638[o->unkB0] - angle);
         do { distance = diff; } while (0);
@@ -10421,10 +10421,10 @@ void func_800FFAE8(Obj *o) {
             }
             o->rot = *(u8 *)&o->rot;
         }
-        func_800EF40C(o);
+        common_ContactResponseOrFall(o);
         break;
     case 29:
-        func_800F937C(o);
+        common_PlayerResetOrDropForward(o);
         break;
     case 30:
         func_80122B1C(o);
@@ -10432,10 +10432,10 @@ void func_800FFAE8(Obj *o) {
     case 31:
         D_8009C618 = 1;
         func_80120E90(o);
-        func_8010D678(o, 0);
+        common_HandleButtonByHoldMode(o, 0);
         break;
     case 32:
-        func_8010731C(o);
+        common_DepthMove120AfterFlag(o);
         break;
     case 33:
         func_80120AC8(o);
@@ -10462,7 +10462,7 @@ void func_800FFAE8(Obj *o) {
         func_8012137C(o);
         break;
     case 42:
-        func_80105EA0(o);
+        common_TimedMoveAnim40Or60(o);
         angle = o->rot;
         diff = (u8)(D_80114638[o->unkB0] - angle);
         do { distance = diff; } while (0);
@@ -10486,10 +10486,10 @@ void func_800FFAE8(Obj *o) {
             }
             o->rot = *(u8 *)&o->rot;
         }
-        func_800EF40C(o);
+        common_ContactResponseOrFall(o);
         break;
     case 43:
-        func_80106100(o);
+        common_TimedMoveAnimRestore(o);
         angle = o->rot;
         diff = (u8)(D_80114638[o->unkB0] - angle);
         do { distance = diff; } while (0);
@@ -10513,22 +10513,22 @@ void func_800FFAE8(Obj *o) {
             }
             o->rot = *(u8 *)&o->rot;
         }
-        func_800EF40C(o);
+        common_ContactResponseOrFall(o);
         break;
     case 46:
-        func_80101D58(o);
+        common_StageHook1Or10(o);
         break;
     case 35: case 47:
-        func_8010BD68(o);
+        common_AttachClimbChangeSides(o);
         break;
     case 48:
-        func_800FF224(o);
+        common_PlayerApplyPendingEvent(o);
         break;
     case 49:
-        func_80107E20(o);
+        common_DepthMoveByStage(o);
         break;
     case 50:
-        func_800FA780(o);
+        common_PlayerSwingArcUpdate(o);
         break;
     case 51:
         func_8011D6A8(o);
@@ -10543,9 +10543,9 @@ void func_800FFAE8(Obj *o) {
         func_8011DE38(o);
         break;
     case 55:
-        func_800FB114(o);
+        common_LookupLaunchSpeedByAngle(o);
         if (o->unkAC != 2 && o->substate == 55 && !o->unk9E)
-            func_8010D678(o, 1);
+            common_HandleButtonByHoldMode(o, 1);
         break;
 #ifdef VERSION_JP
     case 57:
@@ -10561,9 +10561,9 @@ void func_800FFAE8(Obj *o) {
                 o->dirFlags = f | 2;
             }
         }
-        func_jp_80101F30(o);
+        common_PlayerState57Jp(o);
         if (o->unkAC != 2 && o->substate == 57 && !o->unk9E)
-            func_8010D678(o, 1);
+            common_HandleButtonByHoldMode(o, 1);
         break;
 #endif
     case 58:
@@ -10573,16 +10573,16 @@ void func_800FFAE8(Obj *o) {
         func_8011CCE8(o);
         break;
     case 60:
-        func_801062E8(o);
+        common_StageHook3Or4(o);
         break;
     case 61:
         D_8009C618 = 1;
-        func_8010C6E0(o);
+        common_PlayerFlySteerAndBoost(o);
         break;
     case 62:
         D_8009C618 = 1;
-        func_8010C398(o);
-        func_8010CBD8(o);
+        common_SelectEightDir10Ticks(o);
+        common_PlayerFlyFrameSteer(o);
         break;
     case 63:
         {
@@ -10600,7 +10600,7 @@ void func_800FFAE8(Obj *o) {
         func_8011A650(o);
         break;
     case 64:
-        func_800F9C7C(o);
+        common_PlayerCountStruggleInput(o);
         break;
     case 65:
         {
@@ -10637,15 +10637,15 @@ void func_800FFAE8(Obj *o) {
                 o->dirFlags = f | 2;
             }
         }
-        func_8010CE5C(o);
+        common_LaunchUpSwitchDescentPose(o);
         if (o->unkAC != 2 && o->substate == 67 && !o->unk9E)
-            func_8010D678(o, 1);
+            common_HandleButtonByHoldMode(o, 1);
         break;
     case 68:
-        func_8010D0DC(o);
+        common_SlowJumpRotToLinked(o);
         break;
     case 69:
-        func_8010D9BC(o);
+        common_AccelUpToDescentPose(o);
         break;
     case 70:
         func_8011B1CC(o);
@@ -10654,10 +10654,10 @@ void func_800FFAE8(Obj *o) {
         func_8011A4B4(o);
         break;
     case 72:
-        func_80105D68(o);
+        common_ResetMotionDispatchLinked(o);
         break;
     case 22: case 73:
-        func_800F7A48(o);
+        common_PlayerVerticalLaunch(o);
         break;
     case 99:
         switch (o->substate2) {
@@ -10692,35 +10692,35 @@ void func_800FFAE8(Obj *o) {
     if (!skip)
         Coll_ProbeAwayFromCam(o);
     if (!D_1F8001A4)
-        func_800FE970(o, 1);
+        common_SelectStageRecoveryPoint(o, 1);
     Coll_ProbeThreePoints(o, 4);
 }
 
-void func_800FCEDC(Obj *);
-void func_800FD49C(Obj *);
-void func_800FDABC(Obj *);
-void func_800FDCEC(Obj *);
+void common_PlayerHurtFallSequence(Obj *);
+void common_PlayerFallRespawn(Obj *);
+void common_StartTransitionWait180(Obj *);
+void common_PlayerHorizKnockbackSpin(Obj *);
 
 /* Dispatch the substate and skip the final update for two state-five modes. */
-void func_80100AE0(Obj *o) {
+void common_PlayerDispatchSubstate(Obj *o) {
     /* Keep the first comparison separate from the final skip count. */
     register s32 skip asm("a0");
 
     switch (o->substate) {
     case 0:
-        func_800FC6B8(o);
+        common_PlayerDamageKnockback(o);
         break;
     case 1:
-        func_800FCEDC(o);
+        common_PlayerHurtFallSequence(o);
         break;
     case 2:
-        func_800FD49C(o);
+        common_PlayerFallRespawn(o);
         break;
     case 3:
-        func_800FDABC(o);
+        common_StartTransitionWait180(o);
         break;
     case 4:
-        func_800FDCEC(o);
+        common_PlayerHorizKnockbackSpin(o);
         break;
     }
     skip = 0;
@@ -10738,7 +10738,7 @@ void func_80100AE0(Obj *o) {
 
 
 /* Probably: reset state, start animation D_800108A8, invalidate HUD ids, set first-time flag D_8009C617, next sub-state. */
-void func_80100BCC(Obj *o) {
+void common_PlayerResetFirstTime(Obj *o) {
     u8 *f;
     D_8009B698[8] = 0;
     o->unkA4 = 0;
@@ -10773,7 +10773,7 @@ void func_80100BCC(Obj *o) {
 }
 
 /* Release the held actor, then switch animations when contact resumes. */
-void func_80100C98(Obj *o) {
+void common_PlayerReleaseAndResume(Obj *o) {
     Obj *held;
     u8 *h;
 
@@ -10849,20 +10849,20 @@ void func_80100C98(Obj *o) {
         o->substate2 = 2;
         break;
     case 1:
-        func_800EDFA0(o);
+        common_TiltFrameRestoreIdle(o);
         Anim_Tick(o);
         D_8009B698[8] = 1;
         o->unk9E = 0;
         o->unkB0 = 0;
         o->unkB6 = 0;
-        func_8010E444(o);
+        common_ApplyGroupJumpGravity(o);
         Obj_ApplyVelY2(o);
         Anim_Tick(o);
         h = D_8009B698;
         *(u16 *)(h + 0x2C) = 4;
         if (*(u16 *)(h + 0x2E) != 4) {
             *(u16 *)(h + 0x2C) = 4;
-            func_800EEF64(o);
+            common_SetAnimFromStatus(o);
             Anim_Step(o, 0);
             *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
         }
@@ -10902,7 +10902,7 @@ void func_80100C98(Obj *o) {
     case 2:
 #ifndef VERSION_JP
         if (D_8009C377) {
-            func_800F0668(o);
+            common_UpdateSelectedAnim76(o);
         } else {
             *(u16 *)(D_8009B698 + 0x2C) = 0;
             o->anim = D_800108A8;
@@ -10916,19 +10916,19 @@ void func_80100C98(Obj *o) {
     }
 }
 
-void func_801074B8(Obj *);
-void func_80107688(Obj *);
-void func_8010810C(Obj *);
-void func_801087E4(Obj *);
-void func_80109D44(Obj *);
-void func_80109FE0(Obj *);
-void func_8010A1E4(Obj *);
-void func_8010D2D4(Obj *);
+void common_DepthMove90AfterFlag(Obj *);
+void common_DepthStageLaunchGravity(Obj *);
+void common_StepSidewaysAnim44(Obj *);
+void common_LaunchToTargetDepth(Obj *);
+void common_DescendToSavedHeight(Obj *);
+void common_TwoPhaseVerticalMove(Obj *);
+void common_AccelUpToHeightLimit(Obj *);
+void common_FootstepSfxAndWallAnim(Obj *);
 void func_8011D098(Obj *);
 void func_80122538(Obj *);
 
 /* Dispatch the scripted player action and skip the contact check for excluded states. */
-void func_801010D4(Obj *o) {
+void common_PlayerDispatchScripted(Obj *o) {
     s16 skip;
 
     switch (o->substate) {
@@ -10953,29 +10953,29 @@ void func_801010D4(Obj *o) {
         } while (0);
         break;
     case 2:
-        func_801087E4(o);
+        common_LaunchToTargetDepth(o);
         break;
     case 3:
         func_80122538(o);
         break;
     case 4:
-        func_80109D44(o);
+        common_DescendToSavedHeight(o);
         break;
     case 5:
-        func_80109FE0(o);
+        common_TwoPhaseVerticalMove(o);
         break;
     case 0:
     case 6:
-        func_80100C98(o);
+        common_PlayerReleaseAndResume(o);
         break;
     case 7:
-        func_801074B8(o);
+        common_DepthMove90AfterFlag(o);
         break;
     case 8:
-        func_80107688(o);
+        common_DepthStageLaunchGravity(o);
         break;
     case 9:
-        func_8010810C(o);
+        common_StepSidewaysAnim44(o);
         break;
     case 10:
         if (--o->timer <= 0) {
@@ -10997,7 +10997,7 @@ void func_801010D4(Obj *o) {
         OBJ_UNK_E3(o) = 0;
         D_8009B698[0] = 0;
         o->unkB2 = (o->dirFlags & 1) ? -296 : 296;
-        func_8010D2D4(o);
+        common_FootstepSfxAndWallAnim(o);
         if (o->unk69)
             o->y.h.i += 2;
         Coll_ProbeGroundThreePoints(o, 0, 0);
@@ -11007,7 +11007,7 @@ void func_801010D4(Obj *o) {
         func_8011D098(o);
         break;
     case 12:
-        func_8010A1E4(o);
+        common_AccelUpToHeightLimit(o);
         break;
     case 64:
         o->inView = 0;
@@ -11036,7 +11036,7 @@ void func_801010D4(Obj *o) {
         Anim_Tick(o);
 #else
         if (D_8009C377)
-            func_800F0668(o);
+            common_UpdateSelectedAnim76(o);
         else if (!D_1F8003CE || *(u16 *)o->anim)
             Anim_Tick(o);
 #endif
@@ -11057,36 +11057,36 @@ void func_801010D4(Obj *o) {
         Coll_ProbeAwayFromCam(o);
 }
 
-void func_800F937C(Obj *);
-void func_80108C70(Obj *);
-void func_8010A3A0(Obj *);
-void func_8010A794(Obj *);
+void common_PlayerResetOrDropForward(Obj *);
+void common_ResetMotionAnim1E(Obj *);
+void common_CheckLinkedJumpLand(Obj *);
+void common_CountdownJumpToDescent(Obj *);
 
 /* Dispatch movement, clear the temporary flags and probe for contact. */
-void func_80101470(Obj *o) {
+void common_PlayerMoveAndProbe(Obj *o) {
     switch (o->substate) {
     case 0:
-        func_800F937C(o);
+        common_PlayerResetOrDropForward(o);
         break;
     case 3:
         o->dirFlags &= 1;
-        func_80108C70(o);
+        common_ResetMotionAnim1E(o);
         break;
     case 4:
         o->dirFlags &= 1;
-        func_8010A794(o);
+        common_CountdownJumpToDescent(o);
         break;
     case 5:
         o->dirFlags &= 1;
-        func_8010A3A0(o);
+        common_CheckLinkedJumpLand(o);
         o->rot = 0;
         break;
     case 6:
-        func_800F7490(o);
+        common_PlayerJumpRotLanding(o);
         break;
     case 7:
         o->rot = 0;
-        func_8010A3A0(o);
+        common_CheckLinkedJumpLand(o);
         if (o->unk69) {
             o->state = 1;
             o->substate = 0;
@@ -11101,7 +11101,7 @@ void func_80101470(Obj *o) {
 }
 
 /* Save pad input, dispatch the main player state machine and restore pad input. */
-void func_80101574(Obj *o) {
+void common_PlayerMainStateMachine(Obj *o) {
     u16 savedPad[4];
     CommonAnimations table;
     u16 saved1FC;
@@ -11178,7 +11178,7 @@ void func_80101574(Obj *o) {
         *mode = 0;
     switch (o->state) {
     case 0:
-        func_800EF7F0(o);
+        common_PlayerAreaInit(o);
         break;
     case 1:
         if (g_GameState.unk0) {
@@ -11223,7 +11223,7 @@ void func_80101574(Obj *o) {
                 o->inView = 1;
             }
         }
-        func_800FFAE8(o);
+        common_PlayerDispatchAction(o);
         break;
     case 2:
         if (OBJ_UNK_E0(o) > 0) {
@@ -11242,19 +11242,19 @@ void func_80101574(Obj *o) {
         }
         switch (o->substate) {
         case 0:
-            func_800FC6B8(o);
+            common_PlayerDamageKnockback(o);
             break;
         case 1:
-            func_800FCEDC(o);
+            common_PlayerHurtFallSequence(o);
             break;
         case 2:
-            func_800FD49C(o);
+            common_PlayerFallRespawn(o);
             break;
         case 3:
-            func_800FDABC(o);
+            common_StartTransitionWait180(o);
             break;
         case 4:
-            func_800FDCEC(o);
+            common_PlayerHorizKnockbackSpin(o);
             break;
         }
         o->padA8[0] = 0;
@@ -11299,7 +11299,7 @@ void func_80101574(Obj *o) {
                 o->inView = 1;
             }
         }
-        func_801010D4(o);
+        common_PlayerDispatchScripted(o);
         break;
     case 6:
         if (g_GameState.unk0) {
@@ -11326,27 +11326,27 @@ void func_80101574(Obj *o) {
         }
         switch (o->substate) {
         case 0:
-            func_800F937C(o);
+            common_PlayerResetOrDropForward(o);
             break;
         case 3:
             o->dirFlags &= 1;
-            func_80108C70(o);
+            common_ResetMotionAnim1E(o);
             break;
         case 4:
             o->dirFlags &= 1;
-            func_8010A794(o);
+            common_CountdownJumpToDescent(o);
             break;
         case 5:
             o->dirFlags &= 1;
-            func_8010A3A0(o);
+            common_CheckLinkedJumpLand(o);
             o->rot = 0;
             break;
         case 6:
-            func_800F7490(o);
+            common_PlayerJumpRotLanding(o);
             break;
         case 7:
             o->rot = 0;
-            func_8010A3A0(o);
+            common_CheckLinkedJumpLand(o);
             if (o->unk69) {
                 o->state = 1;
                 o->substate = 0;
@@ -11374,7 +11374,7 @@ void func_80101574(Obj *o) {
 }
 
 /* Probably: stage-dependent hook (stage 1 / stage 10). */
-void func_80101D58(Obj *obj) {
+void common_StageHook1Or10(Obj *obj) {
     switch (g_GameState.stage) {
     case 1:
         func_8012228C(obj);
@@ -11387,7 +11387,7 @@ void func_80101D58(Obj *obj) {
 
 #ifdef VERSION_JP
 /* Handle airborne/falling action state 57 (JP-only common state). */
-void func_jp_80101F30(Obj *o) {
+void common_PlayerState57Jp(Obj *o) {
     register Obj *actor asm("a0");
 
     switch (o->substate2) {
@@ -11405,9 +11405,9 @@ void func_jp_80101F30(Obj *o) {
         o->unk9E = 0;
         o->unkB0 = 0;
         o->unkB6 = 0;
-        func_8010E750(o);
-        func_800EDB40(o);
-        func_800EDEBC(o, 4);
+        common_UpdateHorizSpeed(o);
+        common_AnimateWindDriftTimer(o);
+        common_SetHudAnimIfChanged(o, 4);
         if (o->unkAC == 2) {
             D_8009C650 = *(Obj **)OBJ_PAD_E4(o);
             D_8009B698[8] = 0;
@@ -11566,16 +11566,16 @@ void func_jp_80101F30(Obj *o) {
             o->unkA7 = 0;
             o->unk9C = 0;
             actor->unkB2 = 0;
-            func_800EEFEC(actor, (s32)D_8009E454 == 1);
+            common_SelectActionFromContact(actor, (s32)D_8009E454 == 1);
         }
     }
 }
 #endif
 
 /* Probably: set animation 0xD, spawn effect 2 at the object; current object (if type 2) to sub-state 2. */
-void func_80101DAC(Obj *o) {
+void common_SetAnim0DSpawnEffect2(Obj *o) {
     o->timer = 0;
-    func_800EDEBC(o, 0xD);
+    common_SetHudAnimIfChanged(o, 0xD);
     Effect_Spawn(2, o->x.h.i, o->y.h.i, o->z.h.i);
     if (D_8009C650->type == 2) {
         D_8009C650->substate2 = 2;
@@ -11583,14 +11583,14 @@ void func_80101DAC(Obj *o) {
 }
 
 /* Approach a linked actor, share its facing and rotation, and release on input. */
-void func_80101E10(Obj *o) {
+void common_ApproachLinkedShareRot(Obj *o) {
     volatile u16 *pad;
     s16 reached;
 
     switch (o->substate2) {
     case 1:
         o->timer++;
-        func_800ED9E0(o);
+        common_MoveVelX2AndFinish(o);
         D_8009C650->dirFlags = o->dirFlags & 1;
         reached = 0;
         o->y.h.i += 8;
@@ -11604,7 +11604,7 @@ void func_80101E10(Obj *o) {
                 o->xRef->h.i = D_8009C650->xRef->h.i;
                 if (reached) {
                     o->timer = 0;
-                    func_800EDEBC(o, 13);
+                    common_SetHudAnimIfChanged(o, 13);
                     Effect_Spawn(2, o->x.h.i, o->y.h.i, o->z.h.i);
                     if (D_8009C650->type == 2)
                         D_8009C650->substate2 = 2;
@@ -11616,7 +11616,7 @@ void func_80101E10(Obj *o) {
                 o->xRef->h.i = D_8009C650->xRef->h.i;
                 if (reached) {
                     o->timer = 0;
-                    func_800EDEBC(o, 13);
+                    common_SetHudAnimIfChanged(o, 13);
                     Effect_Spawn(2, o->x.h.i, o->y.h.i, o->z.h.i);
                     if (D_8009C650->type == 2)
                         D_8009C650->substate2 = 2;
@@ -11626,13 +11626,13 @@ void func_80101E10(Obj *o) {
         if (D_8009C650->type == 33) {
             D_8009C650->xRef->h.i = o->xRef->h.i;
             D_8009C650->y.h.i = o->y.h.i + 8;
-            func_800EDEBC(o, 13);
+            common_SetHudAnimIfChanged(o, 13);
             Effect_Spawn(2, o->x.h.i, o->y.h.i, o->z.h.i);
             o->substate2 = 2;
         } else if (o->unk69 || Coll_ProbeGroundThreePoints(o, 0, 1)) {
             D_8009C650->xRef->h.i = o->xRef->h.i;
             D_8009C650->y.h.i = o->y.h.i + 8;
-            func_800EDEBC(o, 13);
+            common_SetHudAnimIfChanged(o, 13);
             Effect_Spawn(2, o->x.h.i, o->y.h.i, o->z.h.i);
             if (D_8009C650->type == 2)
                 D_8009C650->substate2 = 2;
@@ -11641,7 +11641,7 @@ void func_80101E10(Obj *o) {
             D_8009C650->xRef->h.i = o->xRef->h.i;
             D_8009C650->y.h.i = o->y.h.i + 8;
             o->timer = 0;
-            func_800EDEBC(o, 13);
+            common_SetHudAnimIfChanged(o, 13);
             Effect_Spawn(2, o->x.h.i, o->y.h.i, o->z.h.i);
             if (D_8009C650->type == 2)
                 D_8009C650->substate2 = 2;
@@ -11649,7 +11649,7 @@ void func_80101E10(Obj *o) {
         }
         break;
     case 2:
-        func_800EDEBC(o, 13);
+        common_SetHudAnimIfChanged(o, 13);
         o->unk9C = 0;
         o->velX2 = 0;
         o->velY2 = 0;
@@ -11685,10 +11685,10 @@ void func_80101E10(Obj *o) {
 }
 
 /* Probably: put the current object D_8009C650 on top of this one (copy facing and x, y + 0xBA). */
-void func_80102204(Obj *o) {
+void common_PlaceCurrentObjAbove(Obj *o) {
     Obj *p;
     o->timer = 0;
-    func_800EDEBC(o, 0x23);
+    common_SetHudAnimIfChanged(o, 0x23);
     o->unkAC = 3;
     o->unk9C = 0;
     p = D_8009C650;
@@ -11697,12 +11697,12 @@ void func_80102204(Obj *o) {
     p->dirFlags = o->dirFlags & 1;
     o->xRef->h.i = p->xRef->h.i;
     p->y.h.i = o->y.h.i + o->unkBA;
-    func_800ED840(o, 0);
+    common_SetRotFromIndexTable(o, 0);
     o->substate2 = 2;
 }
 
 /* Approach the linked actor, align the pair on contact and wait for action input. */
-void func_80102290(Obj *o) {
+void common_ApproachLinkedAlignWait(Obj *o) {
     s32 aligned;
     /* Preserve the linked pointer and reuse the comparison register for the state and facing copy. */
     register s32 value asm("v0");
@@ -11715,7 +11715,7 @@ void func_80102290(Obj *o) {
         linked = D_8009C650;
         if (linked->type == 3 || linked->type == 31)
             linked->rot = 0;
-        func_800ED9E0(o);
+        common_MoveVelX2AndFinish(o);
         aligned = 0;
         if (o->y.h.i + D_8009C650->unk70 >= D_8009C650->y.h.i) {
             D_8009C650->y.h.i = o->y.h.i + o->unkBA;
@@ -11728,7 +11728,7 @@ void func_80102290(Obj *o) {
                 o->xRef->h.i = D_8009C650->xRef->h.i;
                 value = aligned;
                 if (value)
-                    func_800EDEBC(o, 35);
+                    common_SetHudAnimIfChanged(o, 35);
             } else {
                 o->xRef->h.i -= 8;
             }
@@ -11737,14 +11737,14 @@ void func_80102290(Obj *o) {
                 o->xRef->h.i = D_8009C650->xRef->h.i;
                 value = aligned;
                 if (value)
-                    func_800EDEBC(o, 35);
+                    common_SetHudAnimIfChanged(o, 35);
             } else {
                 o->xRef->h.i += 8;
             }
         }
         if (D_8009C650->unk69 || o->unk69 || Coll_ProbeGroundThreePoints(o, 0, 1) || o->timer > 20) {
             o->timer = 0;
-            func_800EDEBC(o, 35);
+            common_SetHudAnimIfChanged(o, 35);
             value = 3;
             o->unkAC = value;
             value = o->dirFlags;
@@ -11755,7 +11755,7 @@ void func_80102290(Obj *o) {
             other->dirFlags = value & 1;
             o->xRef->h.i = other->xRef->h.i;
             other->y.h.i = o->y.h.i + o->unkBA;
-            func_800ED840(o, 0);
+            common_SetRotFromIndexTable(o, 0);
             o->substate2 = 2;
         }
         break;
@@ -11782,10 +11782,10 @@ void func_80102290(Obj *o) {
 }
 
 /* Probably: attach this actor to D_8009C650 (spawns effect 2 at its position, copies y offset). */
-void func_8010254C(Obj *o) {
+void common_AttachToCurrentObj(Obj *o) {
     Obj *p;
     o->timer = 0;
-    func_800EDEBC(o, 0xD);
+    common_SetHudAnimIfChanged(o, 0xD);
     Effect_Spawn(2, o->x.h.i, o->y.h.i, o->z.h.i);
     o->unkAC = 3;
     o->unk9C = 0;
@@ -11800,14 +11800,14 @@ void func_8010254C(Obj *o) {
 Obj *func_80135A94(s16, s16, s16, s16, s16, s16);
 
 /* Approach the linked actor, track its position and handle release by type. */
-void func_801025E0(Obj *o) {
+void common_ApproachLinkedTrackPos(Obj *o) {
     volatile u16 *pad;
     s16 reached;
 
     switch (o->substate2) {
     case 1:
         o->timer++;
-        func_800ED9E0(o);
+        common_MoveVelX2AndFinish(o);
         reached = 0;
         o->y.h.i += 8;
         if (o->y.h.i + D_8009C650->unk70 >= D_8009C650->y.h.i) {
@@ -11820,7 +11820,7 @@ void func_801025E0(Obj *o) {
                 o->xRef->h.i = D_8009C650->xRef->h.i;
                 if (reached) {
                     o->timer = 0;
-                    func_800EDEBC(o, 13);
+                    common_SetHudAnimIfChanged(o, 13);
                     Effect_Spawn(2, o->x.h.i, o->y.h.i, o->z.h.i);
                     o->unkAC = 3;
                     o->unk9C = 0;
@@ -11837,7 +11837,7 @@ void func_801025E0(Obj *o) {
                 o->xRef->h.i = D_8009C650->xRef->h.i;
                 if (reached) {
                     o->timer = 0;
-                    func_800EDEBC(o, 13);
+                    common_SetHudAnimIfChanged(o, 13);
                     Effect_Spawn(2, o->x.h.i, o->y.h.i, o->z.h.i);
                     o->unkAC = 3;
                     o->unk9C = 0;
@@ -11851,7 +11851,7 @@ void func_801025E0(Obj *o) {
         }
         if ((o->unk69 | Coll_ProbeGroundThreePoints(o, 0, 1)) || o->timer > 10) {
             o->timer = 0;
-            func_800EDEBC(o, 13);
+            common_SetHudAnimIfChanged(o, 13);
             Effect_Spawn(2, o->x.h.i, o->y.h.i, o->z.h.i);
             o->unkAC = 3;
             o->unk9C = 0;
@@ -11896,11 +11896,11 @@ void func_801025E0(Obj *o) {
 }
 
 /* Align with the linked actor and choose its substate and rotation by type. */
-void func_80102978(Obj *o) {
+void common_AlignLinkedPickRot(Obj *o) {
     o->xRef->h.i = D_8009C650->xRef->h.i;
     o->y.h.i = D_8009C650->y.h.i - D_8009C650->unk70;
     o->timer = 0;
-    func_800EDEBC(o, 13);
+    common_SetHudAnimIfChanged(o, 13);
     o->velX = 0;
     o->velY = 0;
     o->unkB2 = 0;
@@ -11943,7 +11943,7 @@ void func_80102978(Obj *o) {
 }
 
 /* Probably: stop/reset motion, set 0x8C from the index table and copy it to the current object. */
-void func_80102AC4(Obj *o) {
+void common_StopAndCopyTableRot(Obj *o) {
     o->unk69 = 0;
     o->unkAC = 3;
     o->unk9C = 0;
@@ -11952,12 +11952,12 @@ void func_80102AC4(Obj *o) {
     o->velX = 0;
     o->velY = 0;
     o->unkB2 = 0;
-    func_800ED840(o, 0);
+    common_SetRotFromIndexTable(o, 0);
     D_8009C650->rot = (u8)o->rot;
 }
 
 /* Approach the linked actor, align the pair and handle release by actor type. */
-void func_80102B28(Obj *o) {
+void common_ApproachLinkedReleaseType(Obj *o) {
     volatile u16 *pad;
     volatile u16 *pad2;
     s16 reached;
@@ -11971,7 +11971,7 @@ void func_80102B28(Obj *o) {
     case 1:
         o->timer++;
         Obj_ApplyVelY2(o);
-        func_8010DE48(o);
+        common_AdjustHorizAirSpeed(o);
         o->xRef->w += o->velX2 * 256;
         reached = 0;
         o->y.h.i += 8;
@@ -11984,19 +11984,19 @@ void func_80102B28(Obj *o) {
             if (o->xRef->h.i <= D_8009C650->xRef->h.i) {
                 o->xRef->h.i = D_8009C650->xRef->h.i;
                 if (reached)
-                    func_80102978(o);
+                    common_AlignLinkedPickRot(o);
             }
         } else {
             o->xRef->h.i += 8;
             if (o->xRef->h.i >= D_8009C650->xRef->h.i) {
                 o->xRef->h.i = D_8009C650->xRef->h.i;
                 if (reached)
-                    func_80102978(o);
+                    common_AlignLinkedPickRot(o);
             }
         }
         if (o->unk69 || Coll_ProbeGroundThreePoints(o, (s16)(D_8009C650->y.h.i - o->y.h.i - o->unk70 +
                 (D_8009C650->unk72 - D_8009C650->unk70)), 1) || o->timer > 10)
-            func_80102978(o);
+            common_AlignLinkedPickRot(o);
         break;
     case 2:
         switch (D_8009C650->type) {
@@ -12039,7 +12039,7 @@ void func_80102B28(Obj *o) {
                 o->velX = 0;
                 o->velY = 0;
                 o->unkB2 = 0;
-                func_800ED840(o, 0);
+                common_SetRotFromIndexTable(o, 0);
                 D_8009C650->rot = (u8)o->rot;
             }
             break;
@@ -12077,10 +12077,10 @@ void func_80102B28(Obj *o) {
 }
 
 /* Probably: attach to the current object D_8009C650: copy its x, sit 0x70 above it, copy 0x8C. */
-void func_8010300C(Obj *o) {
+void common_AttachAboveCurrentObj(Obj *o) {
     Obj *p;
     o->timer = 0;
-    func_800EDEBC(o, 0xD);
+    common_SetHudAnimIfChanged(o, 0xD);
     o->unkAC = 3;
     o->unk9C = 0;
     p = D_8009C650;
@@ -12093,14 +12093,14 @@ void func_8010300C(Obj *o) {
 }
 
 /* Approach the linked actor, then follow its position until released. */
-void func_80103090(Obj *o) {
+void common_ApproachLinkedFollow(Obj *o) {
     volatile u16 *pad;
     s16 reached;
 
     switch (o->substate2) {
     case 1:
         o->timer++;
-        func_8010DE48(o);
+        common_AdjustHorizAirSpeed(o);
         o->xRef->w += o->velX2 * 256;
         o->velY2 += 8;
         if (o->velY2 > 1664)
@@ -12119,7 +12119,7 @@ void func_80103090(Obj *o) {
             if (o->xRef->h.i <= D_8009C650->xRef->h.i) {
                 o->xRef->h.i = D_8009C650->xRef->h.i;
                 if (reached) {
-                    func_800EDDDC(o, 13, 0);
+                    common_SetHudAnimAndLatch(o, 13, 0);
                     *(u16 *)(D_8009B698 + 46) = 255;
                 }
             }
@@ -12128,14 +12128,14 @@ void func_80103090(Obj *o) {
             if (o->xRef->h.i >= D_8009C650->xRef->h.i) {
                 o->xRef->h.i = D_8009C650->xRef->h.i;
                 if (reached) {
-                    func_800EDDDC(o, 13, 0);
+                    common_SetHudAnimAndLatch(o, 13, 0);
                     *(u16 *)(D_8009B698 + 46) = 255;
                 }
             }
         }
         if (o->unk69 || Coll_ProbeGroundThreePoints(o, (s16)(D_8009C650->y.h.i - o->y.h.i - o->unk70), 1) || o->timer > 10) {
             o->timer = 0;
-            func_800EDEBC(o, 13);
+            common_SetHudAnimIfChanged(o, 13);
             o->unkAC = 3;
             o->unk9C = 0;
             o->velX2 = 0;
@@ -12165,20 +12165,20 @@ void func_80103090(Obj *o) {
     }
 }
 
-/* Probably: like func_80102204 with effect 2 spawned; carried object sits 0x70 above. */
+/* Probably: like common_PlaceCurrentObjAbove with effect 2 spawned; carried object sits 0x70 above. */
 #ifdef VERSION_JP
 /* Play animation 13 and spawn contact effect at actor position. */
-void func_80121D1C(Obj *obj) {
-    func_800EDEBC(obj, 0xD);
+void common_AttachAndPlayAnimJp(Obj *obj) {
+    common_SetHudAnimIfChanged(obj, 0xD);
     Effect_Spawn(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
 }
 
 /* Approach the linked object and stop at its position on contact. */
-void func_80121D5C(Obj *obj) {
+void common_ApproachLinkedStopJp(Obj *obj) {
     s16 aligned;
 
     if (obj->substate2 != 1) return;
-    func_8010DE48(obj);
+    common_AdjustHorizAirSpeed(obj);
     obj->xRef->w += obj->velX2 * 256;
     obj->velY2 += 8;
     if (obj->velY2 > 0x680) obj->velY2 = 0x680;
@@ -12195,7 +12195,7 @@ void func_80121D5C(Obj *obj) {
         if (obj->xRef->h.i <= D_8009C650->xRef->h.i) {
             obj->xRef->h.i = D_8009C650->xRef->h.i;
             if (aligned) {
-                func_800EDEBC(obj, 0xD);
+                common_SetHudAnimIfChanged(obj, 0xD);
                 Effect_Spawn(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
             }
         }
@@ -12204,13 +12204,13 @@ void func_80121D5C(Obj *obj) {
         if (obj->xRef->h.i >= D_8009C650->xRef->h.i) {
             obj->xRef->h.i = D_8009C650->xRef->h.i;
             if (aligned) {
-                func_800EDEBC(obj, 0xD);
+                common_SetHudAnimIfChanged(obj, 0xD);
                 Effect_Spawn(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
             }
         }
     }
     if (Coll_ProbeGroundThreePoints(obj, 270, 1)) {
-        func_800EDEBC(obj, 13);
+        common_SetHudAnimIfChanged(obj, 13);
         obj->unkAC = 3;
         obj->unk9C = 0;
         obj->velX2 = 0;
@@ -12222,10 +12222,10 @@ void func_80121D5C(Obj *obj) {
 }
 #endif
 
-void func_80103390(Obj *o) {
+void common_AttachLinkedOffset(Obj *o) {
     Obj *p;
     o->timer = 0;
-    func_800EDEBC(o, 0xD);
+    common_SetHudAnimIfChanged(o, 0xD);
     Effect_Spawn(2, o->x.h.i, o->y.h.i, o->z.h.i);
     o->unkAC = 3;
     o->unk9C = 0;
@@ -12238,14 +12238,14 @@ void func_80103390(Obj *o) {
 }
 
 /* Approach the linked actor and take over its positioning until release. */
-void func_80103420(Obj *o) {
+void common_ApproachLinkedTakePos(Obj *o) {
     volatile u16 *pad;
     s16 reached;
 
     switch (o->substate2) {
     case 1:
         o->timer++;
-        func_8010DE48(o);
+        common_AdjustHorizAirSpeed(o);
         o->xRef->w += o->velX2 * 256;
         o->velY2 += 8;
         if (o->velY2 > 1664)
@@ -12265,7 +12265,7 @@ void func_80103420(Obj *o) {
                 o->xRef->h.i = D_8009C650->xRef->h.i;
                 if (reached) {
                     o->timer = 0;
-                    func_800EDEBC(o, 13);
+                    common_SetHudAnimIfChanged(o, 13);
                     Effect_Spawn(2, o->x.h.i, o->y.h.i, o->z.h.i);
                     o->unkAC = 3;
                     o->unk9C = 0;
@@ -12282,7 +12282,7 @@ void func_80103420(Obj *o) {
                 o->xRef->h.i = D_8009C650->xRef->h.i;
                 if (reached) {
                     o->timer = 0;
-                    func_800EDEBC(o, 13);
+                    common_SetHudAnimIfChanged(o, 13);
                     Effect_Spawn(2, o->x.h.i, o->y.h.i, o->z.h.i);
                     o->unkAC = 3;
                     o->unk9C = 0;
@@ -12296,7 +12296,7 @@ void func_80103420(Obj *o) {
         }
         if (o->timer > 10) {
             o->timer = 0;
-            func_800EDEBC(o, 13);
+            common_SetHudAnimIfChanged(o, 13);
             Effect_Spawn(2, o->x.h.i, o->y.h.i, o->z.h.i);
             o->unkAC = 3;
             o->unk9C = 0;
@@ -12328,21 +12328,21 @@ void func_80103420(Obj *o) {
 }
 
 /* Probably: play sound 9, set animation 0xD, spawn effect 2 at the object, advance sub-state. */
-void func_80103744(Obj *o) {
+void common_PlaySfx9Anim0DSpawnEff2(Obj *o) {
     o->timer = 0;
     Sound_PlayGetChannel(9);
-    func_800EDEBC(o, 0xD);
+    common_SetHudAnimIfChanged(o, 0xD);
     Effect_Spawn(2, o->x.h.i, o->y.h.i, o->z.h.i);
     o->substate2++;
 }
 
 /* Move toward the other actor and advance on arrival or after eleven ticks. */
-void func_801037A4(Obj *o) {
+void common_MoveTowardActor11Ticks(Obj *o) {
     s16 reached;
 
     if (o->substate2 == 1) {
         o->timer++;
-        func_8010DE48(o);
+        common_AdjustHorizAirSpeed(o);
         o->xRef->w += o->velX2 * 256;
         o->velY2 += 8;
         if (o->velY2 > 1664)
@@ -12363,7 +12363,7 @@ void func_801037A4(Obj *o) {
                 if (reached) {
                     o->timer = 0;
                     Sound_PlayGetChannel(9);
-                    func_800EDEBC(o, 13);
+                    common_SetHudAnimIfChanged(o, 13);
                     Effect_Spawn(2, o->x.h.i, o->y.h.i, o->z.h.i);
                     o->substate2++;
                 }
@@ -12380,7 +12380,7 @@ void func_801037A4(Obj *o) {
                 if (reached) {
                     o->timer = 0;
                     Sound_PlayGetChannel(9);
-                    func_800EDEBC(o, 13);
+                    common_SetHudAnimIfChanged(o, 13);
                     Effect_Spawn(2, o->x.h.i, o->y.h.i, o->z.h.i);
                     o->substate2++;
                 }
@@ -12389,18 +12389,18 @@ void func_801037A4(Obj *o) {
         if (o->timer > 10) {
             o->timer = 0;
             Sound_PlayGetChannel(9);
-            func_800EDEBC(o, 13);
+            common_SetHudAnimIfChanged(o, 13);
             Effect_Spawn(2, o->x.h.i, o->y.h.i, o->z.h.i);
             o->substate2++;
         }
     }
 }
 
-void func_80102B28(Obj *);
-void func_80121D5C(Obj *);
+void common_ApproachLinkedReleaseType(Obj *);
+void common_ApproachLinkedStopJp(Obj *);
 
 /* Align the player with the linked object and dispatch its type-specific action. */
-void func_801039E8(Obj *o) {
+void common_AlignLinkedDispatchType(Obj *o) {
     if (!o->substate2) {
         *(u16 *)(D_8009B698 + 46) = 255;
         *(u16 *)(D_8009B698 + 32) = 0;
@@ -12461,7 +12461,7 @@ void func_801039E8(Obj *o) {
             o->velY2 = 256;
             break;
         case 14:
-            func_800EDEBC(o, 13);
+            common_SetHudAnimIfChanged(o, 13);
             break;
         case 56:
         case 58:
@@ -12477,7 +12477,7 @@ void func_801039E8(Obj *o) {
 #endif
             break;
         }
-        func_800EDEBC(o, 13);
+        common_SetHudAnimIfChanged(o, 13);
         o->unk7 = 0;
 #ifndef VERSION_JP
         Pad_StartVibration(0, 0, 255, 4);
@@ -12487,19 +12487,19 @@ void func_801039E8(Obj *o) {
         switch (D_8009C650->type) {
         case 2:
         case 33:
-            func_80101E10(o);
+            common_ApproachLinkedShareRot(o);
             break;
         case 3:
         case 18:
         case 43:
-            func_80102290(o);
+            common_ApproachLinkedAlignWait(o);
             break;
         case 41:
             if (D_8009C650->scriptControl == 1)
                 goto alternate;
             /* fall through */
         case 4:
-            func_80103420(o);
+            common_ApproachLinkedTakePos(o);
             break;
         case 0:
         case 8:
@@ -12520,28 +12520,28 @@ void func_801039E8(Obj *o) {
         case 64:
         case 65:
         case 66:
-            func_80102B28(o);
+            common_ApproachLinkedReleaseType(o);
             break;
         case 11:
         case 28:
-            func_801025E0(o);
+            common_ApproachLinkedTrackPos(o);
             break;
         case 14:
         alternate:
-            func_80103090(o);
+            common_ApproachLinkedFollow(o);
             break;
         case 21:
-            func_80121D5C(o);
+            common_ApproachLinkedStopJp(o);
             break;
         case 24:
-            func_801037A4(o);
+            common_MoveTowardActor11Ticks(o);
             break;
         }
     }
 }
 
 /* Probably: reset actor state fields; 0x8C from the D_80114638 index table. */
-void func_80103D10(Obj *o) {
+void common_ResetActorTableRot(Obj *o) {
     D_8009B698[8] = 0;
     o->unk9C = 0;
     o->unkA7 = 0;
@@ -12554,11 +12554,11 @@ void func_80103D10(Obj *o) {
 }
 
 /* Turn toward the facing limit, then handle a landing, grab or action request. */
-void func_80103D54(Obj *o) {
+void common_TurnToFacingAndCheckGrab(Obj *o) {
     o->xRef->w += g_GameState.windX * 256;
     o->y.w += g_GameState.windY * 256;
-    func_800EE7F0(o);
-    func_800ED9E0(o);
+    common_SetFacingFromPad(o);
+    common_MoveVelX2AndFinish(o);
     if (o->unkAC == 2) {
         D_8009C650 = *(Obj **)OBJ_PAD_E4(o);
         D_8009B698[8] = 0;
@@ -12571,7 +12571,7 @@ void func_80103D54(Obj *o) {
         return;
     }
     if (o->unk69 == 1) {
-        func_800EEF64(o);
+        common_SetAnimFromStatus(o);
         Anim_Step(o, 0);
         D_8009B698[8] = 0;
         goto reset;
@@ -12645,16 +12645,16 @@ void func_80103D54(Obj *o) {
             o->unkA7 = 0;
             o->unk9C = 0;
             o->unkB2 = 0;
-            func_800EEFEC(o, (s32)D_8009E454 == 1);
+            common_SelectActionFromContact(o, (s32)D_8009E454 == 1);
         }
     }
     if (o->substate == 15 && !o->unk9E)
-        func_8010D678(o, 1);
+        common_HandleButtonByHoldMode(o, 1);
 }
 
 
 /* Probably: hold the current object (D_8009C650) on a circle around this one: angle from the animation (mirrored when facing), radius 0x70+16. */
-void func_80104028(Obj *o) {
+void common_HoldCurrentObjOnCircle(Obj *o) {
     s32 a = *(u16 *)((u8 *)o->anim + 4);
     o->unk88 = a;
     if (o->dirFlags & 1) {
@@ -12673,12 +12673,12 @@ void func_80104028(Obj *o) {
 }
 
 /* Probably: carry the current object (D_8009C650) along with this one, move, and stop vertical motion when it lands or hits ground. */
-void func_80104118(Obj *o) {
+void common_CarryCurrentObjMove(Obj *o) {
     Obj *c = D_8009C650;
     c->xRef->h.i = o->xRef->h.i;
     c->y.h.i = o->y.h.i + c->unk70;
-    func_800EE7F0(o);
-    func_8010E444(o);
+    common_SetFacingFromPad(o);
+    common_ApplyGroupJumpGravity(o);
     Obj_ApplyVelY2(o);
     Anim_Tick(o);
     if (o->velY2 > 0) {
@@ -12697,7 +12697,7 @@ void func_80104118(Obj *o) {
 }
 
 /* Probably: on button press, choose HUD animation 0xF (pad 0x40 held) or 0xE and enter sub-state 7 = 2. */
-void func_801041F0(Obj *o) {
+void common_CheckButtonHudAnimEF(Obj *o) {
     if ((sp_PadPressed & D_1F8003C8) || (sp_PadPressed & D_1F8003C6)) {
         if (g_PadHeld[0] & JP_PAD(0x40)) {
             *(s16 *)(D_8009B698 + 0x2C) = 0xF;
@@ -12711,7 +12711,7 @@ void func_801041F0(Obj *o) {
 }
 
 /* Probably: if a button (mask sp_PadPressed) is pressed/held, set HUD 0x2C = 15 and sub-state 7 = 2. */
-void func_8010427C(Obj *o) {
+void common_CheckButtonHudAnimF(Obj *o) {
     if ((sp_PadPressed & D_1F8003C8) || (sp_PadPressed & D_1F8003C6)) {
         *(s16 *)(D_8009B698 + 0x2C) = 0xF;
         o->velY2 = 0;
@@ -12720,7 +12720,7 @@ void func_8010427C(Obj *o) {
 }
 
 /* Carry a held object through a jump and release it according to its type. */
-void func_801042D8(Obj *o) {
+void common_CarryObjJumpRelease(Obj *o) {
     Obj *child;
     /* Preserve the call argument in a0 across the two drift updates. */
     register Obj *actor asm("a0");
@@ -12729,12 +12729,12 @@ void func_801042D8(Obj *o) {
     case 0:
         D_8009C650->dirFlags = o->dirFlags & 1;
         D_8009C650->rot = o->unk88 - 192;
-        func_8010DE48(o);
+        common_AdjustHorizAirSpeed(o);
         o->xRef->w += o->velX2 * 256;
         D_8009C650->xRef->h.i = o->xRef->h.i;
         D_8009C650->y.h.i = o->y.h.i + D_8009C650->unk70;
-        func_800EE7F0(o);
-        func_8010E444(o);
+        common_SetFacingFromPad(o);
+        common_ApplyGroupJumpGravity(o);
         Obj_ApplyVelY2(o);
         Anim_Tick(o);
         if (o->velY2 > 0) {
@@ -12761,7 +12761,7 @@ void func_801042D8(Obj *o) {
         }
         break;
     case 1:
-        func_800EE7F0(o);
+        common_SetFacingFromPad(o);
         D_8009C650->dirFlags = o->dirFlags & 1;
         D_8009C650->xRef->h.i = o->xRef->h.i;
         D_8009C650->y.h.i = o->y.h.i + D_8009C650->unk70;
@@ -12771,7 +12771,7 @@ void func_801042D8(Obj *o) {
             o->xRef->w += D_8009BCAC * 256;
         } while (0);
         o->y.w += D_8009BCAE * 256;
-        func_800ED9E0(actor);
+        common_MoveVelX2AndFinish(actor);
         Anim_Tick(o);
         if (o->unk69 || Coll_RecordFirstGroundSpan(o, o->xRef->h.i, (s16)(o->y.h.i + 48)) ||
             (sp_PadPressed & D_1F8003C8) || (sp_PadPressed & D_1F8003C6) || Coll_ProbeGroundThreePoints(o, 4, 0)) {
@@ -12787,7 +12787,7 @@ void func_801042D8(Obj *o) {
     case 2:
         if (*(u16 *)(D_8009B698 + 46) != *(u16 *)(D_8009B698 + 44)) {
             D_8009C650->substate2 = 7;
-            func_800EEF64(o);
+            common_SetAnimFromStatus(o);
             Anim_ReloadCountdown(o);
             *(u16 *)(D_8009B698 + 46) = *(u16 *)(D_8009B698 + 44);
         }
@@ -12861,11 +12861,11 @@ void func_801042D8(Obj *o) {
                 break;
             }
             o->velY2 = 0;
-            func_800EDEBC(o, 29);
+            common_SetHudAnimIfChanged(o, 29);
             o->rot = 512;
             o->unk7 = 3;
         } else {
-            func_80104028(o);
+            common_HoldCurrentObjOnCircle(o);
         }
         break;
     case 3:
@@ -12903,13 +12903,13 @@ void func_801042D8(Obj *o) {
         o->unk7 = 4;
         break;
     case 4:
-        func_80103D54(o);
+        common_TurnToFacingAndCheckGrab(o);
         break;
     }
 }
 
 /* Carry the linked actor through a jump and spawn its replacement on release. */
-void func_801049E4(Obj *o) {
+void common_CarryObjJumpSpawnReplace(Obj *o) {
     Obj *child;
 
     switch (o->unk7) {
@@ -12917,8 +12917,8 @@ void func_801049E4(Obj *o) {
         D_8009C650->rot = o->unk88 - 192;
         D_8009C650->xRef->h.i = o->xRef->h.i;
         D_8009C650->y.h.i = o->y.h.i + D_8009C650->unk70;
-        func_800EE7F0(o);
-        func_8010E444(o);
+        common_SetFacingFromPad(o);
+        common_ApplyGroupJumpGravity(o);
         Obj_ApplyVelY2(o);
         Anim_Tick(o);
         if (o->velY2 > 0) {
@@ -12941,11 +12941,11 @@ void func_801049E4(Obj *o) {
         }
         break;
     case 1:
-        func_800EE7F0(o);
+        common_SetFacingFromPad(o);
         D_8009C650->xRef->h.i = o->xRef->h.i;
         D_8009C650->y.h.i = o->y.h.i + D_8009C650->unk70;
         D_8009C650->rot = o->unk88 - 192;
-        func_8010E444(o);
+        common_ApplyGroupJumpGravity(o);
         Obj_ApplyVelY2(o);
         Anim_Tick(o);
         if (o->unk69 || Coll_RecordFirstGroundSpan(o, o->xRef->h.i, (s16)(o->y.h.i + 64)) ||
@@ -12956,7 +12956,7 @@ void func_801049E4(Obj *o) {
         }
         break;
     case 2:
-        func_800EDEBC(o, 15);
+        common_SetHudAnimIfChanged(o, 15);
         if (Anim_Tick(o)) {
             Sound_Play(34, 35);
             child = PoolEC_Alloc();
@@ -12979,13 +12979,13 @@ void func_801049E4(Obj *o) {
             o->velY2 = 0;
             o->unk7 = 3;
         } else {
-            func_80104028(o);
+            common_HoldCurrentObjOnCircle(o);
         }
         break;
     case 3:
 #ifdef VERSION_JP
         D_8009C650->state = 3;
-        func_800EDEBC(o, 29);
+        common_SetHudAnimIfChanged(o, 29);
         o->rot = 512;
         o->unkB2 = 256;
         o->unk9C = 2;
@@ -12993,7 +12993,7 @@ void func_801049E4(Obj *o) {
         o->velY2 = 0;
         o->unk7 = 4;
 #else
-        func_800EDEBC(o, 29);
+        common_SetHudAnimIfChanged(o, 29);
         o->rot = 512;
         o->unkB2 = 256;
         o->unk9C = 2;
@@ -13002,14 +13002,14 @@ void func_801049E4(Obj *o) {
 #endif
         break;
     case 4:
-        func_80103D54(o);
+        common_TurnToFacingAndCheckGrab(o);
         break;
     }
 }
 
 
 /* Probably: reset; if the current object is type 0x1C pick state 0x2A/0x2B by D_8009C619 and set 0xAB bit 7. */
-void func_80104D84(Obj *o) {
+void common_ResetAndPickState2A2B(Obj *o) {
     o->rot = D_80114638[o->unkB0];
     D_8009B698[8] = 0;
     o->unk9C = 0;
@@ -13045,7 +13045,7 @@ void func_80104D84(Obj *o) {
 }
 
 /* Probably: begin an attack/grab: clear flags, HUD timer 14, mark 0xAB bit 7 for object 0x1C (D_8009C619 1-2), latch button 0xA7, sub-state 2/3. */
-void func_80104E34(Obj *o) {
+void common_BeginGrabAttack1C(Obj *o) {
     Obj *c;
     u8 *h;
     D_8009B698[8] = 0;
@@ -13086,7 +13086,7 @@ void func_80104E34(Obj *o) {
 }
 
 /* Carry and release the linked actor, then test for landing or another grab. */
-void func_80104F1C(Obj *o) {
+void common_CarryReleaseCheckLand(Obj *o) {
     /* Keep the call argument in a0 during the drift updates. */
     register Obj *actor asm("a0");
 
@@ -13101,13 +13101,13 @@ void func_80104F1C(Obj *o) {
             o->xRef->w += D_8009BCAC * 256;
         } while (0);
         o->y.w += D_8009BCAE * 256;
-        func_8010DE48(actor);
+        common_AdjustHorizAirSpeed(actor);
         if (D_8009C650->type != 28)
             o->xRef->w += o->velX2 * 256;
         D_8009C650->xRef->h.i = o->xRef->h.i;
         D_8009C650->y.h.i = o->y.h.i + D_8009C650->unk70;
-        func_800EE7F0(o);
-        func_8010E444(o);
+        common_SetFacingFromPad(o);
+        common_ApplyGroupJumpGravity(o);
         Obj_ApplyVelY2(o);
         Anim_Tick(o);
         if (o->velY2 > 0) {
@@ -13130,7 +13130,7 @@ void func_80104F1C(Obj *o) {
         }
         break;
     case 1:
-        func_800EE7F0(o);
+        common_SetFacingFromPad(o);
         D_8009C650->dirFlags = o->dirFlags & 1;
         D_8009C650->xRef->h.i = o->xRef->h.i;
         D_8009C650->y.h.i = o->y.h.i + D_8009C650->unk70;
@@ -13140,10 +13140,10 @@ void func_80104F1C(Obj *o) {
             o->xRef->w += D_8009BCAC * 256;
         } while (0);
         o->y.w += D_8009BCAE * 256;
-        func_8010DE48(actor);
+        common_AdjustHorizAirSpeed(actor);
         if (D_8009C650->type != 28)
             o->xRef->w += o->velX2 * 256;
-        func_8010E444(o);
+        common_ApplyGroupJumpGravity(o);
         Obj_ApplyVelY2(o);
         Anim_Tick(o);
         if (o->unk69 || Coll_RecordFirstGroundSpan(o, o->xRef->h.i, (s16)(o->y.h.i + 48)) ||
@@ -13153,14 +13153,14 @@ void func_80104F1C(Obj *o) {
         }
         break;
     case 2:
-        func_800EDEBC(o, 15);
+        common_SetHudAnimIfChanged(o, 15);
         if (Anim_Tick(o)) {
             Sound_Play(34, 35);
             o->velY2 = 0;
             *(u16 *)(D_8009B698 + 44) = 29;
             o->unk7 = 3;
         } else {
-            func_80104028(o);
+            common_HoldCurrentObjOnCircle(o);
         }
         break;
     case 3:
@@ -13205,7 +13205,7 @@ void func_80104F1C(Obj *o) {
         do {
             D_8009C650->substate2 = 0;
         } while (0);
-        func_800EEF64(o);
+        common_SetAnimFromStatus(o);
         Anim_ReloadCountdown(o);
         *(u16 *)(D_8009B698 + 46) = *(u16 *)(D_8009B698 + 44);
         o->rot = 512;
@@ -13221,8 +13221,8 @@ void func_80104F1C(Obj *o) {
             o->xRef->w += D_8009BCAC * 256;
         } while (0);
         o->y.w += D_8009BCAE * 256;
-        func_800EE7F0(actor);
-        func_800ED9E0(o);
+        common_SetFacingFromPad(actor);
+        common_MoveVelX2AndFinish(o);
         if (o->unkAC == 2) {
             D_8009C650 = *(Obj **)OBJ_PAD_E4(o);
             D_8009B698[8] = 0;
@@ -13368,17 +13368,17 @@ void func_80104F1C(Obj *o) {
                 o->unkA7 = 0;
                 o->unk9C = 0;
                 o->unkB2 = 0;
-                func_800EEFEC(o, (s32)D_8009E454 == 1);
+                common_SelectActionFromContact(o, (s32)D_8009E454 == 1);
             }
         }
         if (o->substate == 15 && !o->unk9E)
-            func_8010D678(o, 1);
+            common_HandleButtonByHoldMode(o, 1);
         break;
     }
 }
 
 /* Update the linked actor, apply drift and change state when falling or touching ground. */
-void func_80105820(Obj *o) {
+void common_CarryDriftCheckFall(Obj *o) {
     /* Prepare the actor argument before the separate X and Y movement updates. */
     register Obj *actor asm("a0");
 
@@ -13400,7 +13400,7 @@ void func_80105820(Obj *o) {
             o->xRef->w += D_8009BCAC << 8;
         } while (0);
         o->y.w += D_8009BCAE << 8;
-        func_800ED9E0(actor);
+        common_MoveVelX2AndFinish(actor);
         Anim_Tick(o);
         /* Both paths finish the motion resets before checking input. */
         if (o->velY2 > 0) {
@@ -13436,14 +13436,14 @@ extern void func_8011C730(Obj *);
 extern void func_80120708(Obj *);
 
 /* Position the held object and dispatch its action by type. */
-void func_80105A14(Obj *o) {
+void common_PositionHeldDispatchType(Obj *o) {
     switch (o->substate2) {
     case 0:
         switch (D_8009C650->type) {
         case 19:
             ((Obj *)D_8009B698)->timer = 0;
             D_8009C650->unk84 = 0;
-            func_8010E678(o);
+            common_SelectJumpVelByHold(o);
             break;
         case 0: case 2: case 8: case 10: case 11:
         case 30: case 33: case 40: case 56:
@@ -13475,17 +13475,17 @@ void func_80105A14(Obj *o) {
         lift:
             D_8009C650->y.h.i = o->y.h.i + 8;
             D_8009C650->rot = o->unk88 - 192;
-            func_8010E678(o);
+            common_SelectJumpVelByHold(o);
             break;
         }
-        func_800EE7F0(o);
+        common_SetFacingFromPad(o);
         o->unk88 = 448;
         o->rot = 0;
         o->unkB0 = o->unkB2 = 0;
         D_8009B698[9] = D_8009C650->type;
         o->unk69 = 0;
         o->velY = 0;
-        func_800EDEBC(o, 13);
+        common_SetHudAnimIfChanged(o, 13);
         if ((D_8009BCEC & 0x40) && (g_PadHeld[0] & D_1F8003C4))
             o->unkA7 = 1;
         else
@@ -13495,7 +13495,7 @@ void func_80105A14(Obj *o) {
         /* fall through */
     case 1:
         if (D_8009B698[9] != 14)
-            func_800F198C(o);
+            common_ExtendVariableJump(o);
         /* fall through */
     case 2:
         switch (D_8009B698[9]) {
@@ -13503,21 +13503,21 @@ void func_80105A14(Obj *o) {
         case 30: case 33: case 40: case 56:
         case 58: case 59: case 60: case 61: case 62:
         case 63: case 64: case 65: case 66:
-            func_801042D8(o);
+            common_CarryObjJumpRelease(o);
             break;
         case 3: case 18: case 28: case 31: case 43:
-            func_80104F1C(o);
+            common_CarryReleaseCheckLand(o);
             break;
         case 41:
             if (D_8009C650->scriptControl == 1)
                 goto scripted;
             /* fall through */
         case 4:
-            func_801049E4(o);
+            common_CarryObjJumpSpawnReplace(o);
             break;
         case 14:
         scripted:
-            func_80105820(o);
+            common_CarryDriftCheckFall(o);
             break;
         case 26:
             func_8011C730(o);
@@ -13535,7 +13535,7 @@ void func_8011C914(Obj *);
 void func_8011A7C0(Obj *);
 
 /* Reset movement, then dispatch by the linked object's type. */
-void func_80105D68(Obj *o) {
+void common_ResetMotionDispatchLinked(Obj *o) {
     if (o->substate2 == 0) {
         *(s16 *)(D_8009B698 + 0x20) = 0;
         o->unkC7 = 1;
@@ -13549,7 +13549,7 @@ void func_80105D68(Obj *o) {
         o->rot = 0;
         o->dirFlags &= 1;
         D_8009B698[0] = 0;
-        func_800EDEBC(o, 13);
+        common_SetHudAnimIfChanged(o, 13);
         o->unk7 = 0;
         o->substate2++;
     } else {
@@ -13569,7 +13569,7 @@ void func_80105D68(Obj *o) {
             func_8011A7C0(o);
             break;
         default:
-            func_800EE1F0(o);
+            common_HandControlAndClear(o);
             o->unk9C = 0;
             o->unk69 = 0;
             o->unkAC = 0;
@@ -13582,14 +13582,14 @@ void func_80105D68(Obj *o) {
     }
 }
 
-void func_801104BC(Obj *);
+void common_ApplyFourDecelRates(Obj *);
 
 /* Run a timed movement animation for forty or sixty ticks, then restore the angle. */
-void func_80105EA0(Obj *o) {
+void common_TimedMoveAnim40Or60(Obj *o) {
     switch (o->substate2) {
     case 0:
         o->unkB2 = 0;
-        func_800EDEBC(o, 40);
+        common_SetHudAnimIfChanged(o, 40);
         Sound_PlayGetChannel(32);
         if (o->unkAB & 128) {
             o->active = 3;
@@ -13601,7 +13601,7 @@ void func_80105EA0(Obj *o) {
         }
         break;
     case 1:
-        func_800EDD9C(o);
+        common_WrapTurnByteAngle(o);
         if (o->velY2 > 1024) {
             o->unkAC = 1;
             D_8009B698[30] = 0;
@@ -13610,9 +13610,9 @@ void func_80105EA0(Obj *o) {
             o->substate = 2;
             o->substate2 = 3;
         }
-        func_800EDBEC(o);
-        func_801104BC(o);
-        func_800EDD2C(o);
+        common_LiftYBySubtypeIndex(o);
+        common_ApplyFourDecelRates(o);
+        common_MoveWithWindDrift(o);
         Anim_Tick(o);
         if (--o->timer <= 0) {
             o->active = 1;
@@ -13631,7 +13631,7 @@ void func_80105EA0(Obj *o) {
         o->substate2++;
         /* fall through */
     case 3:
-        func_800EDD9C(o);
+        common_WrapTurnByteAngle(o);
         if (o->velY2 > 1024) {
             o->unkAC = 1;
             D_8009B698[30] = 0;
@@ -13640,9 +13640,9 @@ void func_80105EA0(Obj *o) {
             o->substate = 2;
             o->substate2 = 3;
         }
-        func_800EDBEC(o);
-        func_801104BC(o);
-        func_800EDD2C(o);
+        common_LiftYBySubtypeIndex(o);
+        common_ApplyFourDecelRates(o);
+        common_MoveWithWindDrift(o);
         Anim_Tick(o);
         if (--o->timer <= 0) {
             o->rot = D_80114638[o->unkB0];
@@ -13656,7 +13656,7 @@ void func_80105EA0(Obj *o) {
 }
 
 /* Run a timed animation with optional horizontal movement and restore the normal state. */
-void func_80106100(Obj *o) {
+void common_TimedMoveAnimRestore(Obj *o) {
     /* Separate the facing mask from the signed launch speed. */
     register u16 flags asm("v0");
     register s32 speed asm("a0");
@@ -13664,7 +13664,7 @@ void func_80106100(Obj *o) {
     switch (o->substate2) {
     case 0:
         o->unkB2 = 0;
-        func_800EDEBC(o, 41);
+        common_SetHudAnimIfChanged(o, 41);
         Sound_Play(37, 40);
         if (o->unkAB & 128) {
             o->active = 3;
@@ -13673,13 +13673,13 @@ void func_80106100(Obj *o) {
         } else {
             o->timer = 30;
             o->substate2 = 2;
-            func_800EDEBC(o, 54);
+            common_SetHudAnimIfChanged(o, 54);
         }
         break;
     case 1:
-        func_800EDD9C(o);
-        func_800EDBEC(o);
-        func_800EDD2C(o);
+        common_WrapTurnByteAngle(o);
+        common_LiftYBySubtypeIndex(o);
+        common_MoveWithWindDrift(o);
         Anim_Tick(o);
         if (--o->timer <= 0) {
             o->active = 1;
@@ -13702,9 +13702,9 @@ void func_80106100(Obj *o) {
         o->substate2++;
         /* fall through */
     case 3:
-        func_800EDD9C(o);
-        func_800EDBEC(o);
-        func_800EDD2C(o);
+        common_WrapTurnByteAngle(o);
+        common_LiftYBySubtypeIndex(o);
+        common_MoveWithWindDrift(o);
         Anim_Tick(o);
         if (--o->timer <= 0) {
             o->rot = D_80114638[o->unkB0];
@@ -13723,7 +13723,7 @@ void func_8011D4F4(void);
 void func_8011CE24(void);
 
 /* Probably: stage-dependent hook (stage 3 / stage 4). */
-void func_801062E8(Obj *o) {
+void common_StageHook3Or4(Obj *o) {
     switch (g_GameState.stage) {
     case 3:
         func_8011D4F4();
@@ -13734,10 +13734,10 @@ void func_801062E8(Obj *o) {
     }
 }
 
-void func_8010F1C0(Obj *);
+void common_AccelTowardFacingOrStop(Obj *);
 
 /* Select the starting animation and respond to facing, input and ground contact. */
-void func_8010633C(Obj *o) {
+void common_PlayerSlideInitAndInput(Obj *o) {
     switch (o->substate2) {
     case 0:
 #ifndef VERSION_JP
@@ -13752,24 +13752,24 @@ void func_8010633C(Obj *o) {
         if ((D_8009BCEC & 64) && (g_PadHeld[0] & D_1F8003C4))
             *(u16 *)(D_8009B698 + 44) = 42;
         if (*(u16 *)(D_8009B698 + 46) != *(u16 *)(D_8009B698 + 44)) {
-            func_800EEF64(o);
+            common_SetAnimFromStatus(o);
             Anim_ReloadCountdown(o);
             *(u16 *)(D_8009B698 + 46) = *(u16 *)(D_8009B698 + 44);
         }
         o->substate2++;
         /* fall through */
     case 1:
-        func_800EE844(o);
-        func_800EDD9C(o);
-        func_8010F1C0(o);
+        common_SetFacingAndVertFromPad(o);
+        common_WrapTurnByteAngle(o);
+        common_AccelTowardFacingOrStop(o);
         if (o->unk69 & 2) {
             Anim_Tick(o);
-            func_8010F1C0(o);
+            common_AccelTowardFacingOrStop(o);
             o->unk69 = 1;
         }
-        func_800EDD2C(o);
-        func_800EDBEC(o);
-        func_800EF40C(o);
+        common_MoveWithWindDrift(o);
+        common_LiftYBySubtypeIndex(o);
+        common_ContactResponseOrFall(o);
         if (Anim_Tick(o)) {
             o->unk9C = 0;
             o->velX2 = 0;
@@ -13801,11 +13801,11 @@ void func_8010633C(Obj *o) {
             o->substate = 2;
             o->substate2 = 0;
         }
-        func_8010D678(o, 0);
+        common_HandleButtonByHoldMode(o, 0);
         break;
     case 2:
         Anim_Tick(o);
-        func_800EDD9C(o);
+        common_WrapTurnByteAngle(o);
         Obj_ApplyVelY2(o);
         o->velY2 += 48;
         if (o->velY2 > 0)
@@ -13823,7 +13823,7 @@ void func_8010633C(Obj *o) {
 
 
 /* Probably: (re)initialise the player-like object: clear flags, clamp 0xB2 to +-0x144 by facing, sub-state 1. */
-void func_8010664C(Obj *o) {
+void common_InitSlideSpeedClamp(Obj *o) {
     o->unkC7 = 1;
     o->unk9D = 0;
     o->unkC6 = 0;
@@ -13851,7 +13851,7 @@ void func_8010664C(Obj *o) {
 }
 
 /* Increase the turn at high speed and play a stage-specific sound every 32 ticks. */
-void func_80106710(Obj *o) {
+void common_SlideHighSpeedTurnSfx(Obj *o) {
     u8 amount;
     s32 angle;
 
@@ -13859,7 +13859,7 @@ void func_80106710(Obj *o) {
         *(u16 *)(D_8009B698 + 0x2C) = 17;
         if (*(u16 *)(D_8009B698 + 0x2E) != 17) {
             o->unk84 = 0;
-            func_800EEF64(o);
+            common_SetAnimFromStatus(o);
             Anim_ReloadCountdown(o);
             *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
         }
@@ -13895,8 +13895,8 @@ void func_80106710(Obj *o) {
             }
         }
     } else {
-        func_800EEDE0((u8 *)o);
-        func_800EE844(o);
+        common_SelectMoveAnim((u8 *)o);
+        common_SetFacingAndVertFromPad(o);
         D_8009B698[8] = 0;
         o->unk9C = 0;
         o->unk88 = 0;
@@ -13905,13 +13905,13 @@ void func_80106710(Obj *o) {
         o->substate2 = 0;
     }
     Anim_Tick(o);
-    func_800EDD9C(o);
+    common_WrapTurnByteAngle(o);
     o->y.w += 18 << 16;
 }
 
 /* Probably: enter state 0x10/2; when flags 0xA6 bits 1-2 set, also stop all motion. */
 #ifndef VERSION_JP
-void func_801068E0(Obj *o) {
+void common_EnterState10Sub2(Obj *o) {
     o->unk9C = 1;
     o->unk88 = -0x100;
     o->unkA4 = 0;
@@ -13927,10 +13927,10 @@ void func_801068E0(Obj *o) {
 }
 #endif
 
-void func_8010F604(Obj *);
+void common_AdjustSpeedTwoDirFlags(Obj *);
 
 /* Limit horizontal speed, turn through the fall and check for a jump on landing. */
-void func_80106928(Obj *o) {
+void common_SlideFallAndLandJump(Obj *o) {
     switch (o->substate2) {
     case 0:
         o->unkC7 = 1;
@@ -13959,9 +13959,9 @@ void func_80106928(Obj *o) {
         o->dirFlags = o->unkBE & 1;
         /* fall through */
     case 1:
-        func_80106710(o);
-        func_8010F604(o);
-        func_800EDD2C(o);
+        common_SlideHighSpeedTurnSfx(o);
+        common_AdjustSpeedTwoDirFlags(o);
+        common_MoveWithWindDrift(o);
         if (!o->unkBE) {
             if (D_8009B698[8] == o->dirFlags)
                 goto fall;
@@ -13989,7 +13989,7 @@ void func_80106928(Obj *o) {
 #endif
             o->substate2 = 2;
         }
-        func_800EF40C(o);
+        common_ContactResponseOrFall(o);
         if (sp_PadPressed & D_1F8003C6) {
 #ifndef VERSION_JP
             /* Clear the flag before loading horizontal speed. */
@@ -14016,7 +14016,7 @@ void func_80106928(Obj *o) {
                 Pad_StartVibration(0, 0, 255, 2);
 #endif
             if (!(*(u16 *)&D_1F8001F8 & 15))
-                func_800EA16C(o->xRef->h.i, o->y.h.i, o->xRef2->h.i, 0);
+                common_SpawnShortAreaEffect(o->xRef->h.i, o->y.h.i, o->xRef2->h.i, 0);
         }
         break;
     case 2:
@@ -14039,7 +14039,7 @@ void func_80106928(Obj *o) {
     case 3:
         if (!--o->timer) {
             o->unk9C = 2;
-            func_800EDEBC(o, 18);
+            common_SetHudAnimIfChanged(o, 18);
             o->substate2++;
         }
         break;
@@ -14089,7 +14089,7 @@ void func_80106928(Obj *o) {
 }
 
 /* Update facing and animation while descending, then handle contact or release. */
-void func_80106F50(Obj *o) {
+void common_SlideDescentUpdate(Obj *o) {
     volatile u16 *pad;
 
     switch (o->substate2) {
@@ -14116,7 +14116,7 @@ void func_80106F50(Obj *o) {
         o->unkB2 = 0;
         D_8009B698[0] = 0;
         o->unkA4 = 1;
-        func_800EDD9C(o);
+        common_WrapTurnByteAngle(o);
         o->substate2++;
         /* fall through */
     case 1:
@@ -14129,22 +14129,22 @@ void func_80106F50(Obj *o) {
         }
         if (o->unkBE & 1) {
             if (!(o->dirFlags & 1)) {
-                func_800EDDDC(o, 8, 2);
+                common_SetHudAnimAndLatch(o, 8, 2);
                 o->rot = 224;
             } else {
-                func_800EDDDC(o, 17, 0);
+                common_SetHudAnimAndLatch(o, 17, 0);
                 o->rot = 0;
             }
         } else if (o->dirFlags & 1) {
-            func_800EDDDC(o, 8, 2);
+            common_SetHudAnimAndLatch(o, 8, 2);
             o->rot = 32;
         } else {
-            func_800EDDDC(o, 17, 0);
+            common_SetHudAnimAndLatch(o, 17, 0);
             o->rot = 0;
         }
         o->y.w += 0x80000;
-        func_8011023C(o);
-        func_800EDD2C(o);
+        common_AccelerateTowardFacing(o);
+        common_MoveWithWindDrift(o);
         if (o->unkBE & 2) {
             o->substate = 19;
             o->substate2 = 0;
@@ -14159,14 +14159,14 @@ void func_80106F50(Obj *o) {
                     o->unkAC = 0;
                     o->unk9C = 0;
                     o->unkB2 = 0;
-                    func_800EEFEC(o, (s32)D_8009E454 == 1);
+                    common_SelectActionFromContact(o, (s32)D_8009E454 == 1);
                 }
             }
             if (o->dirFlags != (o->unkBE & 1))
                 o->unkB2 = 0;
             o->unkA4 = 0;
             o->unkB6 = 0;
-            func_800EDEBC(o, 4);
+            common_SetHudAnimIfChanged(o, 4);
             if (!D_8009B698[0]) {
                 o->velX2 = 0;
                 o->velY2 = 0;
@@ -14229,13 +14229,13 @@ void func_80106F50(Obj *o) {
         }
         o->velX2 = 0;
         o->velY2 = 0;
-        func_800EF40C(o);
+        common_ContactResponseOrFall(o);
         break;
     }
 }
 
 /* Wait for the transition flag to clear, then move 120 units in depth. */
-void func_8010731C(Obj *o) {
+void common_DepthMove120AfterFlag(Obj *o) {
     switch (o->substate2) {
     case 0:
         D_8009B698[8] = o->active;
@@ -14252,7 +14252,7 @@ void func_8010731C(Obj *o) {
         o->depth = -20;
         o->unkA2 = 2;
         o->dirFlags &= 1;
-        func_800EDEBC(o, 43);
+        common_SetHudAnimIfChanged(o, 43);
         o->substate2++;
         /* fall through */
     case 1:
@@ -14281,7 +14281,7 @@ void func_8010731C(Obj *o) {
 }
 
 /* Wait for the transition flag to clear, then move 90 units in depth. */
-void func_801074B8(Obj *o) {
+void common_DepthMove90AfterFlag(Obj *o) {
     s32 *stage = (s32 *)&g_Stage;
 
     switch (o->substate2) {
@@ -14300,7 +14300,7 @@ void func_801074B8(Obj *o) {
         o->depth = -20;
         o->unkA2 = 2;
         o->dirFlags &= 1;
-        func_800EDEBC(o, 43);
+        common_SetHudAnimIfChanged(o, 43);
         o->substate2++;
         /* fall through */
     case 1:
@@ -14341,7 +14341,7 @@ void func_801074B8(Obj *o) {
 }
 
 /* Launch in selected stages, apply gravity and return control on landing. */
-void func_80107688(Obj *o) {
+void common_DepthStageLaunchGravity(Obj *o) {
     switch (o->substate2) {
     case 0:
         o->active = 4;
@@ -14393,12 +14393,12 @@ void func_80107688(Obj *o) {
         D_8009B698[8] = 0;
         *(u16 *)(D_8009B698 + 32) = 0;
         o->unkAC = 0;
-        func_800EDEBC(o, 4);
+        common_SetHudAnimIfChanged(o, 4);
         Sound_Play(2, 4);
         o->substate2 = 1;
         /* fall through */
     case 1:
-        func_800EDFA0(o);
+        common_TiltFrameRestoreIdle(o);
         Anim_Tick(o);
         o->xRef->w += g_GameState.windX * 256;
         o->y.w += g_GameState.windY * 256;
@@ -14421,7 +14421,7 @@ void func_80107688(Obj *o) {
         o->unk69 = 0;
         break;
     case 2:
-        func_800EDFA0(o);
+        common_TiltFrameRestoreIdle(o);
         Anim_Tick(o);
         o->unk9E = 0;
         o->unkB0 = 0;
@@ -14459,7 +14459,7 @@ void func_80107688(Obj *o) {
 s32 Coll_CheckVerticalSpansB(s32, s32, s32);
 
 /* Jump across depth, check the next step for contact and align to a depth lane. */
-void func_80107A58(Obj *o) {
+void common_DepthJumpAlignLane(Obj *o) {
     s16 contact;
 
     switch (o->substate2) {
@@ -14479,7 +14479,7 @@ void func_80107A58(Obj *o) {
         o->depth = -20;
         o->unkA2 = 2;
         o->dirFlags &= 1;
-        func_800EDEBC(o, 21);
+        common_SetHudAnimIfChanged(o, 21);
         o->substate2++;
 #ifndef VERSION_JP
         if (g_Stage == 10 && (g_Area == 1 || g_Area == 5)) {
@@ -14499,7 +14499,7 @@ void func_80107A58(Obj *o) {
         o->velY2 += 16;
         if (!o->velX2) {
             o->depth = -8;
-            func_800EDEBC(o, 22);
+            common_SetHudAnimIfChanged(o, 22);
             o->xRef2->h.i = (s16)(o->xRef2->h.i / 90) * 90;
             if (OBJ_UNK_E0(o))
                 o->active = 3;
@@ -14548,7 +14548,7 @@ void func_80107A58(Obj *o) {
 }
 
 /* Move through depth by stage, alternating depth and height in stage 1 area 4. */
-void func_80107E20(Obj *o) {
+void common_DepthMoveByStage(Obj *o) {
     u16 *stage;
 
     switch (o->substate2) {
@@ -14579,7 +14579,7 @@ void func_80107E20(Obj *o) {
         o->depth = -20;
         o->unkA3 = 2;
         o->dirFlags &= 1;
-        func_800EDEBC(o, 44);
+        common_SetHudAnimIfChanged(o, 44);
         /* fall through */
     case 1:
         Anim_Tick(o);
@@ -14637,7 +14637,7 @@ void func_80107E20(Obj *o) {
 
 
 /* Step sideways during animation 44 and return to normal movement. */
-void func_8010810C(Obj *o) {
+void common_StepSidewaysAnim44(Obj *o) {
     switch (o->substate2) {
     case 0:
         D_8009B698[8] = o->active;
@@ -14655,7 +14655,7 @@ void func_8010810C(Obj *o) {
         o->unk69 = 0;
         o->substate2++;
         o->dirFlags &= 1;
-        func_800EDEBC(o, 44);
+        common_SetHudAnimIfChanged(o, 44);
         /* fall through */
     case 1:
         Anim_Tick(o);
@@ -14690,7 +14690,7 @@ extern u8 D_80010F94[];
 
 /* Probably: play sound 0x1C, start animation D_80010F94, set z from 0xF6, sub-state 3. */
 #ifndef VERSION_JP
-void func_801082B0(Obj *o) {
+void common_StartAnimF94SetZ(Obj *o) {
     Sound_Play2(0x1C, 0x7F);
     o->unkA3 = 1;
     o->anim = D_80010F94;
@@ -14704,7 +14704,7 @@ void func_801082B0(Obj *o) {
 
 /* Probably: reset object for a new state (0xF = -8, 0x8C from index table, state 1/0/0). */
 #ifndef VERSION_JP
-void func_80108330(Obj *o) {
+void common_ResetDepthState(Obj *o) {
     o->depth = -8;
     o->unkA5 = 0;
     o->unkA3 = 0;
@@ -14722,7 +14722,7 @@ void func_80108330(Obj *o) {
 #endif
 
 /* Jump to the adjacent depth plane and restore control on landing. */
-void func_80108388(Obj *o) {
+void common_JumpAdjacentDepthPlane(Obj *o) {
     switch (o->substate2) {
     case 0:
         o->active = 3;
@@ -14739,7 +14739,7 @@ void func_80108388(Obj *o) {
         o->velX2 = Math_CosScale(0, o->unkB2);
         o->velY2 = -0x570;
         *(u16 *)(D_8009B698 + 32) = 5;
-        func_800EDEBC(o, 25);
+        common_SetHudAnimIfChanged(o, 25);
         if (D_1F8001C8 & 1)
             OBJ_UNK_F6(o) = (o->xRef2->h.i + 90) / 90 * 90;
         else
@@ -14747,7 +14747,7 @@ void func_80108388(Obj *o) {
         o->substate2 = 1;
         /* fall through */
     case 1:
-        func_8010E444(o);
+        common_ApplyGroupJumpGravity(o);
         Obj_ApplyVelY2(o);
         Anim_Tick(o);
         if (o->velY2 > 0) {
@@ -14775,7 +14775,7 @@ void func_80108388(Obj *o) {
     case 2:
         o->unkB0 = 0;
         o->unkB6 = 0;
-        func_8010E444(o);
+        common_ApplyGroupJumpGravity(o);
         if (D_1F8001C8 & 1) {
             o->xRef2->w += 0x28000;
             if (o->xRef2->h.i > OBJ_UNK_F6(o)) {
@@ -14862,7 +14862,7 @@ void func_80108388(Obj *o) {
 #endif
         break;
     case 3:
-        func_8010E444(o);
+        common_ApplyGroupJumpGravity(o);
         Obj_ApplyVelY2(o);
         Coll_ProbeGroundThreePoints(o, 0, 0);
         if (Anim_Tick(o)) {
@@ -14891,7 +14891,7 @@ void func_80108388(Obj *o) {
 extern u8 D_8009C481;
 
 /* Launch toward the target depth, then restore normal control after landing. */
-void func_801087E4(Obj *o) {
+void common_LaunchToTargetDepth(Obj *o) {
     switch (o->substate2) {
     case 0:
         o->rot = 0;
@@ -14906,7 +14906,7 @@ void func_801087E4(Obj *o) {
         o->velX2 = Math_CosScale(0, o->unkB2);
         o->velY2 = -0x570;
         *(u16 *)(D_8009B698 + 32) = 5;
-        func_800EDEBC(o, 25);
+        common_SetHudAnimIfChanged(o, 25);
         if (!g_Stage) {
             Sound_QueuePitchEffect(13, 1, -8, 150);
             Seq_StartStageDefault();
@@ -14914,7 +14914,7 @@ void func_801087E4(Obj *o) {
         o->substate2 = 1;
         /* fall through */
     case 1:
-        func_8010E444(o);
+        common_ApplyGroupJumpGravity(o);
         if (!g_Stage)
             o->xRef2->w -= 0x80000;
         else
@@ -14937,7 +14937,7 @@ void func_801087E4(Obj *o) {
     case 2:
         o->unkB0 = 0;
         o->unkB6 = 0;
-        func_8010E444(o);
+        common_ApplyGroupJumpGravity(o);
         o->xRef2->w -= 0x28000;
         if (o->xRef2->h.i < OBJ_UNK_F6(o))
             o->xRef2->h.i = OBJ_UNK_F6(o);
@@ -15033,7 +15033,7 @@ void func_801087E4(Obj *o) {
 }
 
 /* Update horizontal motion while a direction is held and reset on release. */
-void func_80108B3C(Obj *o) {
+void common_HeldDirHorizMove(Obj *o) {
     volatile u16 *pad = g_PadHeld;
     if (*pad & JP_PAD(0xA0)) {
         if ((*(u16 *)&D_1F8001F8 & 15) == 0) {
@@ -15046,16 +15046,16 @@ void func_80108B3C(Obj *o) {
             o->velY = 0;
             o->velX2 = 0;
             o->velY2 = 0;
-            func_800EDEBC(o, 32);
+            common_SetHudAnimIfChanged(o, 32);
             o->padC3 = 1;
             o->substate2++;
             /* fall through */
         case 1:
             Anim_Tick(o);
-            func_800EDD9C(o);
-            func_8010E750(o);
-            func_800EDD2C(o);
-            func_800EDBEC(o);
+            common_WrapTurnByteAngle(o);
+            common_UpdateHorizSpeed(o);
+            common_MoveWithWindDrift(o);
+            common_LiftYBySubtypeIndex(o);
             if (!o->unkA6) {
                 o->padC3 = 0;
                 o->substate = 1;
@@ -15074,7 +15074,7 @@ void func_80108B3C(Obj *o) {
 }
 
 /* Probably: state handler; on entry resets motion fields and sets anim 0x1E, then animates. */
-void func_80108C70(Obj *o) {
+void common_ResetMotionAnim1E(Obj *o) {
     switch (o->substate2) {
     case 0:
         o->rot = 0;
@@ -15085,7 +15085,7 @@ void func_80108C70(Obj *o) {
         o->velY = 0;
         o->unkAC = 0;
         o->dirFlags &= 1;
-        func_800EDEBC(o, 0x1E);
+        common_SetHudAnimIfChanged(o, 0x1E);
         o->substate2++;
     case 1:
         Anim_Tick(o);
@@ -15094,7 +15094,7 @@ void func_80108C70(Obj *o) {
 }
 
 /* Probably: climb up or down, check for a ledge and allow jumping away. */
-void func_80108D08(Obj *o) {
+void common_PlayerClimbUpdate(Obj *o) {
     volatile u16 *pad;
     s16 probe;
     s16 y;
@@ -15102,7 +15102,7 @@ void func_80108D08(Obj *o) {
 
     switch (o->substate2) {
     case 0:
-        func_800EDEBC(o, 10);
+        common_SetHudAnimIfChanged(o, 10);
 #ifndef VERSION_JP
         o->pad9F[1] = 0;
         o->unkBE = 0;
@@ -15121,15 +15121,15 @@ void func_80108D08(Obj *o) {
         Anim_Tick(o);
         pad = g_PadHeld;
         if (!(*pad & JP_PAD(0x50))) {
-            func_800EDEBC(o, 10);
+            common_SetHudAnimIfChanged(o, 10);
         } else if (*pad & JP_PAD(0x10)) {
-            func_800EDEBC(o, 11);
+            common_SetHudAnimIfChanged(o, 11);
             if (!(D_1F8001F8 & 15))
                 Sound_Play(29, 0);
             o->y.w -= 0x18000;
             Coll_ProbeSurfaceBelow((u8 *)o, (s16)(o->xRef->h.i + ((o->dirFlags & 1) ? -4 : 4)), (s16)(o->y.h.i - 21));
         } else if (*pad & JP_PAD(0x40)) {
-            func_800EDEBC(o, 12);
+            common_SetHudAnimIfChanged(o, 12);
             if (!(D_1F8001F8 & 15))
                 Sound_Play(29, 0);
             o->y.w += 0x28000;
@@ -15139,10 +15139,10 @@ void func_80108D08(Obj *o) {
                 if (o->unkBE & 8) {
                     D_8009B698[8] = o->dirFlags & 1;
                     if ((o->unkBE & 1) != o->dirFlags) {
-                        func_800EDEBC(o, 8);
+                        common_SetHudAnimIfChanged(o, 8);
                         Anim_Step(o, 2);
                     } else {
-                        func_800EDEBC(o, 17);
+                        common_SetHudAnimIfChanged(o, 17);
                     }
                     o->substate = 27;
                     o->substate2 = 0;
@@ -15162,10 +15162,10 @@ void func_80108D08(Obj *o) {
                 if (o->unkBE & 8) {
                     D_8009B698[8] = o->dirFlags & 1;
                     if ((o->unkBE & 1) != o->dirFlags) {
-                        func_800EDEBC(o, 8);
+                        common_SetHudAnimIfChanged(o, 8);
                         Anim_Step(o, 2);
                     } else {
-                        func_800EDEBC(o, 17);
+                        common_SetHudAnimIfChanged(o, 17);
                     }
                     o->substate = 27;
                     o->substate2 = 0;
@@ -15242,11 +15242,11 @@ void func_80108D08(Obj *o) {
         o->substate = 2;
         o->substate2 = 0;
     }
-    func_800EE50C(o);
+    common_ResetMotionPickReleaseAnim(o);
 }
 
 /* Run a timed animation, then snap depth to a lane on contact. */
-void func_801091A0(Obj *o) {
+void common_TimedAnimSnapDepthLane(Obj *o) {
     s16 left, right, y, z;
 
     switch (o->substate2) {
@@ -15254,7 +15254,7 @@ void func_801091A0(Obj *o) {
 #ifndef VERSION_JP
         o->pad9F[1] = 0;
 #endif
-        func_800EDEBC(o, 27);
+        common_SetHudAnimIfChanged(o, 27);
         o->unkB6 = 0;
         *(u16 *)(D_8009B698 + 2) = 0;
         o->unkA2 = 3;
@@ -15272,7 +15272,7 @@ void func_801091A0(Obj *o) {
         Anim_Tick(o);
         if (!--o->timer) {
             o->timer = 8;
-            func_800EDEBC(o, 23);
+            common_SetHudAnimIfChanged(o, 23);
             o->substate2++;
         }
         break;
@@ -15314,7 +15314,7 @@ void func_801091A0(Obj *o) {
 }
 
 /* Map held directions to a facing-relative index and angle. */
-void func_801094B8(Obj *o) {
+void common_MapHeldDirToFacingAngle(Obj *o) {
     s16 angles[9] = {2048, 2048, 2048, 0, 0, 512, 1024, 1536, 1024};
     volatile u16 *pad;
 
@@ -15378,7 +15378,7 @@ void func_801094B8(Obj *o) {
 }
 
 /* Select one of three facing-relative angle tables for the held direction. */
-void func_80109868(Obj *o) {
+void common_SelectFacingAngleTable(Obj *o) {
     s16 first[9] = {0, 0, 0, 0, 0, 140, 280, 140, 280};
     s16 second[9] = {0, 0, 0, 0, 0, 512, 1024, 1360, 1024};
     s16 third[9] = {0, 0, 0, 0, 0, 512, 1024, 1840, 1024};
@@ -15456,7 +15456,7 @@ void func_80109868(Obj *o) {
 void Obj_SpawnType13Child(Obj *, s16, s32);
 
 /* Reset movement and animation, descend to the saved height and restore control. */
-void func_80109D44(Obj *o) {
+void common_DescendToSavedHeight(Obj *o) {
     Obj *effect;
     u8 *h;
     /* Keep the first status pointer live across the reload for the animation IDs. */
@@ -15487,7 +15487,7 @@ void func_80109D44(Obj *o) {
         o->rot = 0;
         o->inView = 1;
         o->unk22 = 0;
-        func_800EE1F0(o);
+        common_HandControlAndClear(o);
         o->anim = D_80010C48;
         Anim_Step(o, 3);
         D_8009BCAA = 1;
@@ -15546,7 +15546,7 @@ void func_80109D44(Obj *o) {
 }
 
 /* Move vertically through two timed phases and signal the current task on completion. */
-void func_80109FE0(Obj *o) {
+void common_TwoPhaseVerticalMove(Obj *o) {
     switch (o->substate2) {
     case 0:
         o->unkA4 = 0;
@@ -15562,7 +15562,7 @@ void func_80109FE0(Obj *o) {
         o->rot = 0;
         o->timer = 30;
         o->unk22 = 0;
-        func_800EE1F0(o);
+        common_HandControlAndClear(o);
         D_8009BCA7 = 1;
         D_8009BCAA = 1;
         D_8009C618 = 3;
@@ -15573,10 +15573,10 @@ void func_80109FE0(Obj *o) {
         if (o->unk7 && !(*(u16 *)&D_1F8001F8 & 3))
             Sound_PlayGetChannel(22);
         Anim_Tick(o);
-        func_800EDFA0(o);
+        common_TiltFrameRestoreIdle(o);
         o->y.w += o->velY2 << 8;
         o->velY2 -= 48;
-        func_800EDEBC(o, 4);
+        common_SetHudAnimIfChanged(o, 4);
         if (--o->timer <= 0) {
             o->timer = 60;
             g_GameState.unk3D = 3;
@@ -15586,10 +15586,10 @@ void func_80109FE0(Obj *o) {
         break;
     case 2:
         Anim_Tick(o);
-        func_800EDFA0(o);
+        common_TiltFrameRestoreIdle(o);
         o->y.w += o->velY2 << 8;
         o->velY2 -= 48;
-        func_800EDEBC(o, 4);
+        common_SetHudAnimIfChanged(o, 4);
         if (o->timer && --o->timer <= 0) {
             sp_CurThread->exitRequest = 7;
             sp_CurThread->step = 0;
@@ -15599,7 +15599,7 @@ void func_80109FE0(Obj *o) {
 }
 
 /* Reset movement and accelerate upward until the height threshold is crossed. */
-void func_8010A1E4(Obj *o) {
+void common_AccelUpToHeightLimit(Obj *o) {
     switch (o->substate2) {
     case 0:
         o->unk9C = 1;
@@ -15615,18 +15615,18 @@ void func_8010A1E4(Obj *o) {
         o->rot = 0;
         o->timer = 30;
         o->unk22 = 0;
-        func_800EE1F0(o);
+        common_HandControlAndClear(o);
         o->rot = 0;
         o->substate2++;
         break;
     case 1:
         Anim_Tick(o);
-        func_800EDFA0(o);
+        common_TiltFrameRestoreIdle(o);
         o->y.w += o->velY2 * 256;
         o->velY2 -= 0x30;
         if (o->velY2 < -0x570)
             o->velY2 = -0x570;
-        func_800EDEBC(o, 4);
+        common_SetHudAnimIfChanged(o, 4);
         if (o->y.h.i < -524) {
             Audio_InvalidateAndRestart(0xA4, 0);
             o->state = 5;
@@ -15640,7 +15640,7 @@ void func_8010A1E4(Obj *o) {
 
 
 /* Probably: reset HUD/object state, start animation D_800108A8, next sub-state. */
-void func_8010A314(Obj *o) {
+void common_ResetStartAnim8A8(Obj *o) {
     D_8009B698[8] = 0;
     o->unkA5 = 0;
     o->unk9C = 0;
@@ -15658,7 +15658,7 @@ void func_8010A314(Obj *o) {
 }
 
 /* Check the linked actor type before jumping and reset movement on landing. */
-void func_8010A3A0(Obj *o) {
+void common_CheckLinkedJumpLand(Obj *o) {
     switch (o->substate2) {
     case 0:
         o->unk69 = 0;
@@ -15678,19 +15678,19 @@ void func_8010A3A0(Obj *o) {
         case 78:
             break;
         default:
-            func_800EE1F0(o);
+            common_HandControlAndClear(o);
             break;
         }
         o->unkAC = 0;
-        func_8010E678(o);
-        func_800EDEBC(o, 46);
+        common_SelectJumpVelByHold(o);
+        common_SetHudAnimIfChanged(o, 46);
         o->substate2 = 1;
         /* fall through */
     case 1:
         if (--D_8009B698[9]) {
             if (!D_8009B698[8]) {
                 (*(u16 *)(D_8009B698 + 32))++;
-                func_8010E678(o);
+                common_SelectJumpVelByHold(o);
             }
         } else {
             D_8009B698[8] = 1;
@@ -15699,7 +15699,7 @@ void func_8010A3A0(Obj *o) {
                 o->substate2 = 2;
             } else {
                 (*(u16 *)(D_8009B698 + 32))++;
-                func_8010E678(o);
+                common_SelectJumpVelByHold(o);
             }
         }
         /* fall through */
@@ -15707,7 +15707,7 @@ void func_8010A3A0(Obj *o) {
         o->xRef->w += g_GameState.windX * 256;
         o->y.w += g_GameState.windY * 256;
         o->xRef->w += o->velX2 * 256;
-        func_8010E444(o);
+        common_ApplyGroupJumpGravity(o);
         Obj_ApplyVelY2(o);
         Anim_Tick(o);
         if (o->velY2 > 0) {
@@ -15730,7 +15730,7 @@ void func_8010A3A0(Obj *o) {
         o->xRef->w += g_GameState.windX * 256;
         o->y.w += g_GameState.windY * 256;
         o->xRef->w += o->velX2 * 256;
-        func_8010E444(o);
+        common_ApplyGroupJumpGravity(o);
         Obj_ApplyVelY2(o);
         Anim_Tick(o);
         if (o->unk69 == 1 || Coll_ProbeGroundThreePoints(o, 0, 0)) {
@@ -15755,8 +15755,8 @@ void func_8010A3A0(Obj *o) {
     }
 }
 
-/* Probably: like func_8010A314 but invalidates the HUD animation id (0x2E = 0xFFFF), sub-state 4. */
-void func_8010A708(Obj *o) {
+/* Probably: like common_ResetStartAnim8A8 but invalidates the HUD animation id (0x2E = 0xFFFF), sub-state 4. */
+void common_ResetStartAnim8A8Sub4(Obj *o) {
     D_8009B698[8] = 0;
     o->unkA5 = 0;
     o->unk9C = 0;
@@ -15774,7 +15774,7 @@ void func_8010A708(Obj *o) {
 }
 
 /* Adjust jump velocity on a countdown, then switch to descent and landing. */
-void func_8010A794(Obj *o) {
+void common_CountdownJumpToDescent(Obj *o) {
     /* Keep the state pointer in v1 so v0 can load the landing animation. */
     register u8 *h asm("v1");
     switch (o->substate2) {
@@ -15789,8 +15789,8 @@ void func_8010A794(Obj *o) {
         D_8009B698[8] = 0;
         *(u16 *)(D_8009B698 + 32) = 0;
         o->unkAC = 0;
-        func_8010E678(o);
-        func_800EDEBC(o, 4);
+        common_SelectJumpVelByHold(o);
+        common_SetHudAnimIfChanged(o, 4);
         Sound_Play(2, 4);
         o->substate2 = 1;
         /* fall through */
@@ -15798,7 +15798,7 @@ void func_8010A794(Obj *o) {
         if (--D_8009B698[9]) {
             if (!D_8009B698[8]) {
                 (*(u16 *)(D_8009B698 + 32))++;
-                func_8010E678(o);
+                common_SelectJumpVelByHold(o);
             }
         } else {
             D_8009B698[8] = 1;
@@ -15807,17 +15807,17 @@ void func_8010A794(Obj *o) {
                 o->substate2 = 2;
             } else {
                 (*(u16 *)(D_8009B698 + 32))++;
-                func_8010E678(o);
+                common_SelectJumpVelByHold(o);
             }
         }
         /* fall through */
     case 2:
-        func_800EDFA0(o);
+        common_TiltFrameRestoreIdle(o);
         Anim_Tick(o);
         o->xRef->w += g_GameState.windX * 256;
         o->y.w += g_GameState.windY * 256;
         o->xRef->w += o->velX2 * 256;
-        func_8010E444(o);
+        common_ApplyGroupJumpGravity(o);
         Obj_ApplyVelY2(o);
         if (o->velY2 > 0) {
             o->unk9C = 2;
@@ -15833,7 +15833,7 @@ void func_8010A794(Obj *o) {
         o->unk69 = 0;
         break;
     case 3:
-        func_800EDFA0(o);
+        common_TiltFrameRestoreIdle(o);
         Anim_Tick(o);
         o->unk9E = 0;
         o->unkB0 = 0;
@@ -15841,7 +15841,7 @@ void func_8010A794(Obj *o) {
         o->xRef->w += g_GameState.windX * 256;
         o->y.w += g_GameState.windY * 256;
         o->xRef->w += o->velX2 * 256;
-        func_8010E444(o);
+        common_ApplyGroupJumpGravity(o);
         Obj_ApplyVelY2(o);
         if (o->unk69 == 1 || Coll_ProbeGroundThreePoints(o, 0, 0)) {
             D_8009B698[8] = 0;
@@ -15867,7 +15867,7 @@ void func_8010A794(Obj *o) {
 }
 
 /* Set the held object's activity by type and activate the last child in a chain. */
-void func_8010AAD4(void) {
+void common_SetHeldObjChainActive(void) {
     Obj *child;
 
     switch (D_8009E454->type) {
@@ -15911,7 +15911,7 @@ void func_8010AAD4(void) {
 extern u8 D_80011070[], D_80011090[], D_800110B0[];
 
 /* Follow the held object, then restore its child chain and select a release action. */
-void func_8010ABD0(Obj *o) {
+void common_FollowHeldRestoreChain(Obj *o) {
     Obj *child, *vertical;
     /* Keep the horizontal lookup separate from the later vertical lookup. */
     register Obj *held asm("v1");
@@ -15922,7 +15922,7 @@ void func_8010ABD0(Obj *o) {
     Obj *initial;
 
     if (!o->unk9D)
-        func_800EEA38(o);
+        common_DirFlagsFromPad(o);
     switch (o->substate2) {
     case 0:
         o->unk9D = 1;
@@ -15952,7 +15952,7 @@ void func_8010ABD0(Obj *o) {
             break;
         }
         Anim_ReloadCountdown(o);
-        func_800EDCA8(o, 1);
+        common_SpawnBelowTypeLimit(o, 1);
         held = D_8009E454;
         if (held->type == 21 || held->type == 49)
             o->xRef->h.i = o->unkB8 + (held->xRef->h.i + held->unk30);
@@ -16061,7 +16061,7 @@ void func_8010ABD0(Obj *o) {
 }
 
 /* Stop movement, restore the held object's activity and shift the actor by sixteen pixels. */
-void func_8010B058(Obj *o) {
+void common_StopRestoreHeldShift16(Obj *o) {
     Obj *child;
     Obj *held;
 
@@ -16124,13 +16124,13 @@ void func_8010B058(Obj *o) {
 }
 
 /* Probably: on button press start an action (state 2/0); returns 1 if started. */
-s16 func_8010B208(Obj *o) {
+s16 common_TryStartButtonAction(Obj *o) {
     s32 r = 0;
     if (sp_PadPressed & D_1F8003C6) {
 #ifndef VERSION_JP
         D_8009C618 = 0;
 #endif
-        func_8010B058(o);
+        common_StopRestoreHeldShift16(o);
         if ((D_8009BCEC & 0x40) && (g_PadHeld[0] & D_1F8003C4)) {
             o->unkA7 = 1;
         }
@@ -16145,7 +16145,7 @@ s16 func_8010B208(Obj *o) {
 extern u8 D_80010F0C[];
 
 /* Probably: start animation D_80010F0C, flag HUD, play sound 0x1E, set HUD x speed from D_8009E454 0x6E by facing. */
-void func_8010B2C0(Obj *o) {
+void common_StartAnimF0CSfx1E(Obj *o) {
     s32 v;
     u8 *h;
 #ifndef VERSION_JP
@@ -16163,7 +16163,7 @@ void func_8010B2C0(Obj *o) {
 }
 
 /* Track a held object, then swing to its other side over twelve frames. */
-void func_8010B384(Obj *o) {
+void common_SwingHeldObj12Frames(Obj *o) {
     s16 weights[12] = {1, 1, 2, 2, 3, 3, 3, 3, 2, 2, 1, 1};
     /* Keep the held object in a1 while the two HUD reads use a0 and v0. */
     register Obj *held asm("a1");
@@ -16260,7 +16260,7 @@ void func_8010B384(Obj *o) {
         case 33:
             o->y.h.i = held->y.h.i + o->unkBA;
             if (!held->health || *(u16 *)&held->state == 0x502) {
-                func_8010B058(o);
+                common_StopRestoreHeldShift16(o);
                 o->unk9C = 2;
                 o->substate = 2;
                 o->substate2 = 3;
@@ -16293,7 +16293,7 @@ void func_8010B384(Obj *o) {
 #ifndef VERSION_JP
             D_8009C618 = 0;
 #endif
-            func_8010B058(o);
+            common_StopRestoreHeldShift16(o);
             if ((D_8009BCEC & 64) && (g_PadHeld[0] & D_1F8003C4))
                 o->unkA7 = 1;
             jump++;
@@ -16302,7 +16302,7 @@ void func_8010B384(Obj *o) {
             o->substate2 = 0;
         }
         if (!(s16)jump)
-            func_8010D678(o, 2);
+            common_HandleButtonByHoldMode(o, 2);
         break;
     case 3:
         Anim_Tick(o);
@@ -16345,7 +16345,7 @@ void func_8010B384(Obj *o) {
 }
 
 /* Keep the saved offset from the contact object or move away when contact ends. */
-void func_8010BB00(Obj *o) {
+void common_KeepContactOffset(Obj *o) {
     /* Keep the candidate in a1 so the offset store follows the argument loads. */
     register Obj *other asm("a1");
     register s32 x asm("v1") = o->xRef->h.i;
@@ -16430,7 +16430,7 @@ void func_8010BB00(Obj *o) {
 }
 
 /* Stop movement, step sideways and start the next action. */
-void func_8010BC24(Obj *o) {
+void common_StopStepSideways(Obj *o) {
     o->depth = -8;
     o->padA8[1] = 0;
     D_8009E454->active = 1;
@@ -16477,7 +16477,7 @@ void func_8010BC24(Obj *o) {
 extern u8 D_800112A8[];
 
 /* Attach to the target and handle climbing, changing sides and release. */
-void func_8010BD68(Obj *o) {
+void common_AttachClimbChangeSides(Obj *o) {
     Obj *target;
     u8 *h;
     /* Keep the initial target in v1 until its width has been read. */
@@ -16517,7 +16517,7 @@ void func_8010BD68(Obj *o) {
         o->substate2++;
         /* fall through */
     case 1:
-        func_8010BB00(o);
+        common_KeepContactOffset(o);
         if (!--o->timer)
             o->substate2 = 2;
         break;
@@ -16525,17 +16525,17 @@ void func_8010BD68(Obj *o) {
         if (D_8009E454->type != 53) {
             pad = g_PadHeld;
             if (*pad & JP_PAD(16)) {
-                func_800EDEBC(o, 38);
+                common_SetHudAnimIfChanged(o, 38);
                 Anim_Tick(o);
                 if (o->unk9E != 12)
                     o->y.w -= 0x18000;
             } else if (*pad & JP_PAD(64)) {
-                func_800EDEBC(o, 39);
+                common_SetHudAnimIfChanged(o, 39);
                 Anim_Tick(o);
                 o->y.w += 0x28000;
             }
         } else {
-            func_800EDEBC(o, 39);
+            common_SetHudAnimIfChanged(o, 39);
             Anim_Tick(o);
             o->y.w += 0x28000;
         }
@@ -16547,14 +16547,14 @@ void func_8010BD68(Obj *o) {
             o->depth = 1;
         else
             o->depth = -8;
-        func_8010BB00(o);
+        common_KeepContactOffset(o);
         if (*(s32 *)&g_Stage != 0x30000) {
             s32 pressed;
             pressed = (o->dirFlags & 1) ? (sp_PadPressed & JP_PAD(128)) : (sp_PadPressed & JP_PAD(32));
             if (pressed) {
                 Sound_Play(30, 8);
                 *(u16 *)(D_8009B698 + 46) = 255;
-                func_800EDEBC(o, 56);
+                common_SetHudAnimIfChanged(o, 56);
                 o->substate2 = 3;
             }
         }
@@ -16576,12 +16576,12 @@ void func_8010BD68(Obj *o) {
 #ifndef VERSION_JP
         D_8009C618 = 0;
 #endif
-        func_8010BC24(o);
+        common_StopStepSideways(o);
     }
 }
 
 /* Select a direction and angle from held buttons, then return to idle after ten ticks. */
-void func_8010C0F8(Obj *o) {
+void common_SelectDirAngle10Ticks(Obj *o) {
     volatile u16 *pad;
 
     if (D_8009C1A5 != 255) {
@@ -16636,7 +16636,7 @@ void func_8010C0F8(Obj *o) {
 }
 
 /* Set the two angles from the low four bits of the frame index. */
-void func_8010C300(Obj *o) {
+void common_SetTwoAnglesFromFrameA(Obj *o) {
     switch (o->animStartFrame & 7) {
     case 0:
         o->unk7A = 0;
@@ -16670,7 +16670,7 @@ void func_8010C300(Obj *o) {
 }
 
 /* Choose one of eight directions and switch to the idle frame after ten ticks. */
-void func_8010C398(Obj *o) {
+void common_SelectEightDir10Ticks(Obj *o) {
     volatile u16 *pad = g_PadHeld;
 
     if (!(*pad & JP_PAD(0xF0))) {
@@ -16726,7 +16726,7 @@ void func_8010C398(Obj *o) {
 
 /* Probably: fly along angle 0xB6 at speed 0xB2 (clamped 0..0x400) with wind, then collide with the map. */
 #ifndef VERSION_JP
-void func_8010C5D0(Obj *o) {
+void common_FlyAlongAngleWithWind(Obj *o) {
     if (o->unkB2 > 0x400) {
         o->unkB2 = 0x400;
     }
@@ -16746,11 +16746,11 @@ void func_8010C5D0(Obj *o) {
 #endif
 
 /* Steer toward the selected direction, boost on input and check the vertical limits. */
-void func_8010C6E0(Obj *o) {
+void common_PlayerFlySteerAndBoost(Obj *o) {
     s16 delta, special;
     u8 *h;
 
-    func_8010C0F8(o);
+    common_SelectDirAngle10Ticks(o);
     switch (o->substate2) {
     case 0:
         o->unk9E = 0;
@@ -16762,7 +16762,7 @@ void func_8010C6E0(Obj *o) {
         D_8009B698[8] = 0;
         o->padC8[2] = 1;
         o->timer = 10;
-        func_800EE1F0(o);
+        common_HandControlAndClear(o);
         o->unkA4 = 0;
         o->unk69 = 0;
         if (o->dirFlags & 1) {
@@ -16773,7 +16773,7 @@ void func_8010C6E0(Obj *o) {
             o->unkB6 = 0;
         }
         o->unkB2 = 0;
-        func_800EDEBC(o, 67);
+        common_SetHudAnimIfChanged(o, 67);
         o->substate2++;
         /* fall through */
     case 1:
@@ -16781,7 +16781,7 @@ void func_8010C6E0(Obj *o) {
             h = D_8009B698;
             *(u16 *)(h + 44) = 71;
             if (*(u16 *)(h + 46) != 71)
-                func_800EDEBC(o, 71);
+                common_SetHudAnimIfChanged(o, 71);
         }
         switch (o->animStartFrame & 7) {
         case 0:
@@ -16837,7 +16837,7 @@ void func_8010C6E0(Obj *o) {
             h = D_8009B698;
             *(u16 *)(h + 44) = 67;
             if (*(u16 *)(h + 46) != 67) {
-                func_800EDEBC(o, 67);
+                common_SetHudAnimIfChanged(o, 67);
                 o->unkB2 = 1024;
             }
         }
@@ -16858,7 +16858,7 @@ void func_8010C6E0(Obj *o) {
         Coll_ProbeSideA((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + 0x10));
         Coll_ProbeCeiling((u8 *)o, o->xRef->h.i, o->y.h.i, (s16)o->dirFlags);
 #else
-        func_8010C5D0(o);
+        common_FlyAlongAngleWithWind(o);
 #endif
         if (o->y.h.i < o->unk56)
             o->y.h.i = o->unk56;
@@ -16870,7 +16870,7 @@ void func_8010C6E0(Obj *o) {
                     special = 1;
                 }
                 if (!special) {
-                    func_800EDDDC(o, 68, 0);
+                    common_SetHudAnimAndLatch(o, 68, 0);
                     o->substate = 62;
                     o->substate2 = 0;
                 }
@@ -16895,7 +16895,7 @@ void func_8010C6E0(Obj *o) {
                 o->substate = 17;
                 o->substate2 = 0;
             } else {
-                func_800EDDDC(o, 4, 0);
+                common_SetHudAnimAndLatch(o, 4, 0);
                 *(u16 *)(D_8009B698 + 46) = 255;
                 o->substate = 67;
                 o->substate2 = 0;
@@ -16906,7 +16906,7 @@ void func_8010C6E0(Obj *o) {
 }
 
 /* Set the two angles from the low four bits of the frame index. */
-void func_8010CB40(Obj *o) {
+void common_SetTwoAnglesFromFrameB(Obj *o) {
     switch (o->animStartFrame & 7) {
     case 0:
         o->unk7A = 0;
@@ -16940,7 +16940,7 @@ void func_8010CB40(Obj *o) {
 }
 
 /* Steer toward the frame direction and adjust speed for boost and exit inputs. */
-void func_8010CBD8(Obj *o) {
+void common_PlayerFlyFrameSteer(Obj *o) {
     /* Keep the current angle separate while copying the masked difference for the turn test. */
     register s32 value asm("v0");
     register s32 current asm("a0");
@@ -16948,7 +16948,7 @@ void func_8010CBD8(Obj *o) {
 
     switch (o->substate2) {
     case 0:
-        func_800EDDDC(o, 68, 0);
+        common_SetHudAnimAndLatch(o, 68, 0);
         o->timer = 10;
         o->padC8[2] = 1;
         *(u16 *)(D_8009B698 + 46) = 255;
@@ -16960,7 +16960,7 @@ void func_8010CBD8(Obj *o) {
 #else
         if (Anim_Tick(o) && (u32)(*(u16 *)o->anim - 310) >= 4)
 #endif
-            func_800EDEBC(o, 68);
+            common_SetHudAnimIfChanged(o, 68);
         switch (o->animStartFrame & 7) {
         case 0:
             o->unk7A = 0;
@@ -17018,7 +17018,7 @@ void func_8010CBD8(Obj *o) {
 #else
         if ((sp_PadPressed & D_1F8003C4) && (u32)(*(u16 *)o->anim - 310) < 4) {
 #endif
-            func_800EDEBC(o, 69);
+            common_SetHudAnimIfChanged(o, 69);
             o->unkB2 = 1024;
         }
 #ifdef VERSION_JP
@@ -17038,7 +17038,7 @@ void func_8010CBD8(Obj *o) {
         Coll_ProbeSideA((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + 0x10));
         Coll_ProbeCeiling((u8 *)o, o->xRef->h.i, o->y.h.i, (s16)o->dirFlags);
 #else
-        func_8010C5D0(o);
+        common_FlyAlongAngleWithWind(o);
 #endif
         if (sp_PadPressed & D_1F8003C6) {
             o->padC8[2] = 0;
@@ -17054,7 +17054,7 @@ void func_8010CBD8(Obj *o) {
 }
 
 /* Launch upward, switch to a facing-dependent pose on descent and handle contact. */
-void func_8010CE5C(Obj *o) {
+void common_LaunchUpSwitchDescentPose(Obj *o) {
     switch (o->substate2) {
     case 0:
         o->unk9E = 0;
@@ -17080,19 +17080,19 @@ void func_8010CE5C(Obj *o) {
         o->y.w += g_GameState.windY * 256;
         Anim_Tick(o);
         if (o->unkA7)
-            func_800EE3BC(0, o->x.h.i, o->y.h.i, o->z.h.i);
-        func_800ED9E0(o);
+            common_SpawnType31RandomOffset(0, o->x.h.i, o->y.h.i, o->z.h.i);
+        common_MoveVelX2AndFinish(o);
         if (o->velY2 > -900)
-            func_800EDFA0(o);
+            common_TiltFrameRestoreIdle(o);
 #ifndef VERSION_JP
         Coll_ClampOrProbeCeiling(o);
 #endif
         if (o->velY2 > 0) {
             *(s16 *)(D_8009B698 + 0x2C) = 4;
 #ifdef VERSION_JP
-            func_800EDE44(o, 4, 1);
+            common_StartAnimAtFrame(o, 4, 1);
 #else
-            func_800EDDDC(o, 4, 1);
+            common_SetHudAnimAndLatch(o, 4, 1);
 #endif
             o->unkAC = 1;
 #ifndef VERSION_JP
@@ -17124,15 +17124,15 @@ void func_8010CE5C(Obj *o) {
         o->velX2 = 0;
         o->velY2 = 0;
         o->unkB2 = 0;
-        func_800EEFEC(o, (s32)D_8009E454 == 1);
+        common_SelectActionFromContact(o, (s32)D_8009E454 == 1);
     }
-    func_800EE26C();
+    common_SpawnPresetEffect();
 }
 
-/* Probably: call func_800EDDDC(o, 0x44, 0) and switch to state 0x3E. */
+/* Probably: call common_SetHudAnimAndLatch(o, 0x44, 0) and switch to state 0x3E. */
 #ifndef VERSION_JP
-void func_8010D094(Obj *o) {
-    func_800EDDDC(o, 0x44, 0);
+void common_SetAnim44State3E(Obj *o) {
+    common_SetHudAnimAndLatch(o, 0x44, 0);
     o->unk69 = 0;
     o->unk9C = 0;
     o->unkAC = 0;
@@ -17142,7 +17142,7 @@ void func_8010D094(Obj *o) {
 #endif
 
 /* Rotate through a slowing jump, then switch to a linked object or the next animation. */
-void func_8010D0DC(Obj *o) {
+void common_SlowJumpRotToLinked(Obj *o) {
     switch (o->substate2) {
     case 0:
         o->velY2 = 768;
@@ -17151,7 +17151,7 @@ void func_8010D0DC(Obj *o) {
         o->unk69 = 0;
         o->unkB2 = 512;
         o->padC8[2] = 0;
-        func_800EDEBC(o, 29);
+        common_SetHudAnimIfChanged(o, 29);
         o->timer = 120;
         o->substate2++;
         /* fall through */
@@ -17184,7 +17184,7 @@ void func_8010D0DC(Obj *o) {
             o->unkAB &= 127;
 #ifdef VERSION_JP
         } else if (o->velY2 < 0) {
-            func_800EDDDC(o, 68, 0);
+            common_SetHudAnimAndLatch(o, 68, 0);
             o->unk9C = 0;
             o->unkAC = 0;
             o->substate = 62;
@@ -17196,7 +17196,7 @@ void func_8010D0DC(Obj *o) {
             o->velY2 -= 16;
             o->unk69 = 0;
         } else if (o->timer <= 0) {
-            func_800EDDDC(o, 68, 0);
+            common_SetHudAnimAndLatch(o, 68, 0);
             o->unk69 = 0;
             o->unk9C = 0;
             o->unkAC = 0;
@@ -17214,7 +17214,7 @@ void func_8010D0DC(Obj *o) {
             o->unk69 = 0;
         } else if (o->timer <= 0) {
         finish:
-            func_800EDDDC(o, 68, 0);
+            common_SetHudAnimAndLatch(o, 68, 0);
             o->unk69 = 0;
             o->unk9C = 0;
             o->unkAC = 0;
@@ -17227,7 +17227,7 @@ void func_8010D0DC(Obj *o) {
 }
 
 /* Probably: alternate footstep sounds during movement and switch animations on side contact. */
-void func_8010D2D4(Obj *o) {
+void common_FootstepSfxAndWallAnim(Obj *o) {
     o->unkAC = 0;
     if (o->dirFlags < 2) {
         switch (o->substate2) {
@@ -17238,10 +17238,10 @@ void func_8010D2D4(Obj *o) {
             /* fall through */
         case 1:
             Anim_Tick(o);
-            func_800EDD9C(o);
-            func_800EEDE0((u8 *)o);
-            func_800EDD2C(o);
-            func_800EDBEC(o);
+            common_WrapTurnByteAngle(o);
+            common_SelectMoveAnim((u8 *)o);
+            common_MoveWithWindDrift(o);
+            common_LiftYBySubtypeIndex(o);
             if (!(*(u16 *)&D_1F8001F8 & 7)) {
                 if (!(*(u16 *)&D_1F8001F8 & 15)) {
                     Sound_PlayGetChannel(0);
@@ -17261,7 +17261,7 @@ void func_8010D2D4(Obj *o) {
             o->anim = D_80010F8C;
             o->unkA3 = 1;
         } else {
-            func_800EEDE0((u8 *)o);
+            common_SelectMoveAnim((u8 *)o);
         }
         o->substate = 0;
         o->substate2 = 0;
@@ -17271,7 +17271,7 @@ void func_8010D2D4(Obj *o) {
 extern s32 D_800A53F4;
 
 /* Scan active interactable objects in front of the player when the action button is pressed. */
-s32 func_8010D464(void) {
+s32 common_PlayerStateStubD464(void) {
     Obj **list = (Obj **)D_1F800260;
     u16 pressed = sp_PadPressed;
 #ifdef VERSION_JP
@@ -17348,7 +17348,7 @@ s32 func_8010D464(void) {
 }
 
 /* Handle a button press according to movement mode and held-object state. */
-void func_8010D678(Obj *o, s16 mode) {
+void common_HandleButtonByHoldMode(Obj *o, s16 mode) {
     if (!(sp_PadPressed & D_1F8003C8))
         return;
 #ifndef VERSION_JP
@@ -17360,12 +17360,12 @@ void func_8010D678(Obj *o, s16 mode) {
     case 1:
         if (o->unkCC == 1)
             Actor_SpawnGroups(0);
-        func_8010D464();
+        common_PlayerStateStubD464();
         break;
     case 2:
         if (o->unkCC == 1)
             Actor_SpawnGroups(1);
-        func_8010D464();
+        common_PlayerStateStubD464();
         break;
     default:
         o->padC3 = 0;
@@ -17383,7 +17383,7 @@ void func_8010D678(Obj *o, s16 mode) {
                 o->substate2 = 0;
                 break;
             default:
-                if (!(s16)func_8010D464() && !D_8009B698[0] && !o->padBF[1]) {
+                if (!(s16)common_PlayerStateStubD464() && !D_8009B698[0] && !o->padBF[1]) {
                     o->substate = 3;
                     o->substate2 = 0;
                 }
@@ -17423,7 +17423,7 @@ void func_8010D678(Obj *o, s16 mode) {
 }
 
 /* Probably: accelerate 0x7E downward (clamped at -0x800); sub-state 2 when 0xCC == 3. */
-void func_8010D934(Obj *o) {
+void common_AccelDownClamp800(Obj *o) {
 #ifdef VERSION_JP
     o->velY2 -= 0x50;
 #else
@@ -17439,7 +17439,7 @@ void func_8010D934(Obj *o) {
 
 /* Probably: init 10-frame state (heading by facing), state 2 / sub-state 3. */
 #ifndef VERSION_JP
-void func_8010D978(Obj *o) {
+void common_Init10FrameHeadingState2(Obj *o) {
     s32 a = 0x10;
     o->unk84 = 0;
     if (o->dirFlags & 1) {
@@ -17455,7 +17455,7 @@ void func_8010D978(Obj *o) {
 #endif
 
 /* Accelerate upward until the phase changes, then set the descent pose on contact or downward motion. */
-void func_8010D9BC(Obj *o) {
+void common_AccelUpToDescentPose(Obj *o) {
     u8 *h;
     u8 *status;
     /* Reuse the flag register for the timer while keeping the next state separate. */
@@ -17487,7 +17487,7 @@ void func_8010D9BC(Obj *o) {
         *(u16 *)(h + 32) = 0;
         status[29] = 0;
         o->unkAC = 0;
-        func_800EEF64(o);
+        common_SetAnimFromStatus(o);
         Anim_ReloadCountdown(o);
         *(u16 *)(D_8009B698 + 46) = *(u16 *)(D_8009B698 + 44);
         Sound_Play(2, 4);
@@ -17506,15 +17506,15 @@ void func_8010D9BC(Obj *o) {
         o->xRef->w += g_GameState.windX * 256;
         o->y.w += g_GameState.windY * 256;
         Anim_Tick(o);
-        func_8010E750(o);
-        func_800ED9E0(o);
+        common_UpdateHorizSpeed(o);
+        common_MoveVelX2AndFinish(o);
 #else
     case 1:
         o->xRef->w += g_GameState.windX * 256;
         o->y.w += g_GameState.windY * 256;
         Anim_Tick(o);
-        func_8010E750(o);
-        func_8010DE48(o);
+        common_UpdateHorizSpeed(o);
+        common_AdjustHorizAirSpeed(o);
         o->xRef->w += o->velX2 * 256;
         o->velY2 -= 16;
         if (o->velY2 < -2048)
@@ -17527,15 +17527,15 @@ void func_8010D9BC(Obj *o) {
         o->xRef->w += g_GameState.windX * 256;
         o->y.w += g_GameState.windY * 256;
         Anim_Tick(o);
-        func_8010E750(o);
-        func_800ED9E0(o);
+        common_UpdateHorizSpeed(o);
+        common_MoveVelX2AndFinish(o);
     contact:
 #endif
 #ifndef VERSION_JP
         Coll_ProbeGroundThreePoints(o, 0, 0);
 #endif
         if (o->velY2 > -900)
-            func_800EDFA0(o);
+            common_TiltFrameRestoreIdle(o);
         if (Coll_ClampOrProbeCeiling(o) || o->velY2 > 0) {
             s32 pose;
             o->unk84 = 0;
@@ -17560,7 +17560,7 @@ void func_8010D9BC(Obj *o) {
 
 
 /* Select a four-entry group and override the index when either flag is set. */
-s32 func_8010DC68(Obj *o) {
+s32 common_SelectMoveGroupIndex(Obj *o) {
     /* A narrow base keeps GCC from reusing the scaled index in the flag branch. */
     register s32 group asm("a1") = o->unkC1;
     register s16 base asm("a0") = group << 2;
@@ -17578,7 +17578,7 @@ s32 func_8010DC68(Obj *o) {
 }
 
 /* Reduce horizontal speed in four bands and stop within eight units of zero. */
-void func_8010DCCC(Obj *o) {
+void common_DecelHorizFourBands(Obj *o) {
     /* Keep the last store separate so GCC does not merge the exits for different speed bands. */
     register Obj *actor asm("a3") = o;
 
@@ -17650,7 +17650,7 @@ extern s16 D_801147B2[][10];
 extern s16 D_801147B4[][10];
 
 /* Adjust horizontal air speed using the movement group and vertical direction. */
-void func_8010DE48(Obj *o) {
+void common_AdjustHorizAirSpeed(Obj *o) {
 #ifdef VERSION_JP
     s32 unused[4];
     register s32 group asm("a1") = o->unkC1;
@@ -18046,7 +18046,7 @@ extern OvlJumpParm D_801147B8[];
 extern s16 D_801147B6[];
 
 /* Apply movement-group gravity based on jump hold time and clamp vertical speed. */
-void func_8010E444(Obj *o) {
+void common_ApplyGroupJumpGravity(Obj *o) {
     /* Unused local keeps the 16-byte stack frame; bindings match the original register layout. */
     s32 unused;
     register Obj *actor asm("a1") = o;
@@ -18102,7 +18102,7 @@ void func_8010E444(Obj *o) {
 }
 
 /* Apply gravity based on jump hold time and clamp vertical speed. */
-void func_8010E5A4(Obj *o) {
+void common_ApplyJumpGravity(Obj *o) {
     /* Keep the original frame and separate the speed and limit temporaries. */
     s32 unused[4];
     register Obj *actor asm("a1") = o;
@@ -18157,7 +18157,7 @@ void func_8010E5A4(Obj *o) {
 }
 
 /* Choose the vertical jump velocity for the current hold time. */
-void func_8010E678(Obj *o) {
+void common_SelectJumpVelByHold(Obj *o) {
     /* Preserve the actor across the narrow base calculation and recompute the wide index for the flag branch. */
     register Obj *actor asm("a2") = o;
     register s32 group asm("a1") = actor->unkC1;

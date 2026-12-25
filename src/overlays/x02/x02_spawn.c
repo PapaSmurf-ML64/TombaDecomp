@@ -831,7 +831,7 @@ void func_8011B0D0(Obj *obj) {
             g_Player.state = 5;
             D_800A539D = 100;
             D_800A539E = 0;
-            func_800EDDDC(&g_Player, 1, 0);
+            common_SetHudAnimAndLatch(&g_Player, 1, 0);
             obj->unk8 = D_800A53D8[1] - 160;
             obj->substate2 = 20;
         }
@@ -839,7 +839,7 @@ void func_8011B0D0(Obj *obj) {
     case 20:
         D_800A53D8[1]--;
         if (--obj->unk8 <= 0) {
-            func_800EDDDC(&g_Player, 43, 0);
+            common_SetHudAnimAndLatch(&g_Player, 43, 0);
             D_1F8001C6 = 0;
             obj->unk8 = 80;
             obj->substate2++;

@@ -1450,14 +1450,14 @@ void func_80131CB0(Obj *obj) {
         /* fall through */
     case 2:
         if (D_8009C258 == 1) {
-            func_800EDE44(&g_Player, 20, 0);
+            common_StartAnimAtFrame(&g_Player, 20, 0);
             obj->unk8 = 20;
             obj->substate2++;
         }
         break;
     case 3:
         if (--obj->unk8 <= 0) {
-            func_800EDE44(&g_Player, 21, 0);
+            common_StartAnimAtFrame(&g_Player, 21, 0);
             if (actor->xRef->h.i < D_800A53D8[1]) {
                 D_800A5414 = -512;
             } else {
@@ -1512,7 +1512,7 @@ void func_80131CB0(Obj *obj) {
         }
         playerY = &g_Player.y.h.i;
         if (*playerY > actor->y.h.i - 16) {
-            func_800EDE44(&g_Player, 13, 0);
+            common_StartAnimAtFrame(&g_Player, 13, 0);
             g_Player.dirFlags = 0;
             D_800A53D8[1] = actor->xRef->h.i;
             *playerY = actor->y.h.i;
