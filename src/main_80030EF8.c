@@ -4,7 +4,7 @@
 extern s16 g_HudFlashTimer;
 extern u8 sp_DialogSkipLocked;
 void Task_SaveSubstatesAndTransition(s32);
-extern s32 D_80012354[];
+extern s32 g_FollowEffectAnims[];
 extern u8 g_EffectAltAnim[], g_EffectDefaultAnim[];
 /* Per-type sprite setup table (12-byte entries). */
 typedef struct {
@@ -22,9 +22,9 @@ extern void info_SetModeDirAnim(Obj *, s32, s32);
 extern void info2_SetModeDirAnim(Obj *, s32, s32);
 extern void func_800E8758(Obj *, s32, s32);
 void Text_AppendGlyphCommand(u8 *, s16);
-extern s32 D_80012368[];
+extern s32 g_BurstEmitterAnim[];
 
-extern void (*D_8007C848[])(u8 *);
+extern void (*g_EffectStateHandlers[])(u8 *);
 
 /* Follow the parent at an eight-pixel offset selected by its direction. */
 
@@ -126,7 +126,7 @@ void Text_UpdateAndExpireList(u8 *o) {
 }
 
 extern u8 g_TextSlotIdx;
-extern u8 *D_8007CF6C[], D_8007CF44[], *D_8007D288[];
+extern u8 *D_8007CF6C[], g_StageCmdPairs[], *D_8007D288[];
 extern u16 g_TextWidthTable[], D_8007D1AC[];
 extern u8 D_8007D274[];
 extern s8 D_8007D2D8[];
@@ -164,7 +164,7 @@ u8 *Text_AllocObject(s32 id, s32 mode) {
         pair = D_8007CF6C[id];
         pair += g_Stage * 2;
         if (pair[0] == 0xFF) {
-            pair = D_8007CF44;
+            pair = g_StageCmdPairs;
             pair += g_Stage * 2;
         }
     } else {
@@ -217,7 +217,7 @@ u8 *Text_AllocObject(s32 id, s32 mode) {
                 u16 value = *entry;
                 start = (u16 *)(base + (D_8007D274[stage] * 2 + 16));
                 if ((u8)value == 0xFF) {
-                    commands = (s16 *)(D_8007CF44 + stage * 2);
+                    commands = (s16 *)(g_StageCmdPairs + stage * 2);
                     start = (u16 *)(((u8 *)commands)[0] * 2 + (u32)base);
                     t->text.index = start[8] + ((u8 *)commands)[1];
                 } else {
@@ -354,7 +354,7 @@ u8 *Text_AllocObject(s32 id, s32 mode) {
         pair = D_8007CF6C[id];
         pair += g_Stage * 2;
         if (pair[0] == 0xFF) {
-            pair = D_8007CF44;
+            pair = g_StageCmdPairs;
             pair += g_Stage * 2;
         }
     } else {
@@ -465,7 +465,7 @@ u8 *Text_AllocObject(s32 id, s32 mode) {
             start = (u16 *)(base + (D_8007D274[stage] * 2 + 16));
             if ((u8)value == 0xFF) {
                 /* Reuse the command pointer for the fallback byte pair. */
-                commands = (s16 *)(D_8007CF44 + stage * 2);
+                commands = (s16 *)(g_StageCmdPairs + stage * 2);
                 start = (u16 *)(((u8 *)commands)[0] * 2 + (u32)base);
                 t->text.index = start[8] + ((u8 *)commands)[1];
             } else {

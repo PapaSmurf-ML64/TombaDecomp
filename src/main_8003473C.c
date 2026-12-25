@@ -12,7 +12,7 @@ extern void Thrown_StartAtPlayer(u8 *, s32);
 extern u8 g_PlayerWallFlags;
 extern void PoolEC_Free(u8 *);
 extern s8 g_PlayerActiveWeapons;
-extern u8 D_800A545F;
+extern u8 g_PlayerWeaponCancel;
 extern u8 *g_CurrentEffect;
 
 extern s16 D_80011040[], D_80011048[], D_80011050[];
@@ -119,8 +119,8 @@ void Player_SelectAnimSeqA(Obj *obj) {
     }
 }
 
-extern s16 D_80010FE0[], D_80011000[], D_80011020[];
-extern s16 D_80011070[], D_80011090[], D_800110B0[];
+extern s16 g_PlayerAnimSeqB0[], g_PlayerAnimSeqB1[], g_PlayerAnimSeqB2[];
+extern s16 g_PlayerAnimSeqB3[], g_PlayerAnimSeqB4[], g_PlayerAnimSeqB5[];
 
 /* Choose the player's animation sequence by object mode and direction. */
 void Player_SelectAnimSeqB(Obj *obj) {
@@ -131,15 +131,15 @@ void Player_SelectAnimSeqB(Obj *obj) {
         case 1:
         case 2:
         case 3:
-            g_PlayerAnim = D_80010FE0;
+            g_PlayerAnim = g_PlayerAnimSeqB0;
             break;
         case 4:
         case 5:
-            g_PlayerAnim = D_80011000;
+            g_PlayerAnim = g_PlayerAnimSeqB1;
             break;
         case 6:
         case 7:
-            g_PlayerAnim = D_80011020;
+            g_PlayerAnim = g_PlayerAnimSeqB2;
             break;
         }
         break;
@@ -149,15 +149,15 @@ void Player_SelectAnimSeqB(Obj *obj) {
         case 1:
         case 2:
         case 3:
-            g_PlayerAnim = D_80011070;
+            g_PlayerAnim = g_PlayerAnimSeqB3;
             break;
         case 4:
         case 5:
-            g_PlayerAnim = D_80011090;
+            g_PlayerAnim = g_PlayerAnimSeqB4;
             break;
         case 6:
         case 7:
-            g_PlayerAnim = D_800110B0;
+            g_PlayerAnim = g_PlayerAnimSeqB5;
             break;
         }
         break;
@@ -251,8 +251,8 @@ void Thrown_InitWindowAbovePlayer(u8 *o) {
 
 extern void common_SpawnStage1Effect0C(s32, s32, s32, s32);
 extern u16 g_ThrowStartAngles[];
-extern s16 D_8007D5E4[], D_8007D5E6[], g_ThrowBubbleAngles[], g_ThrowAngleTable[];
-extern u8 D_800A543C;
+extern s16 g_ThrowOffsetX[], g_ThrowOffsetY[], g_ThrowBubbleAngles[], g_ThrowAngleTable[];
+extern u8 g_PlayerThrowLocked;
 extern Obj *g_LinkedObj;
 /* Signature inferred from the call at launch. The overlay handler is still a stub. */
 extern void common_SpawnChildGroupAtParent(u8, Obj *);
@@ -295,11 +295,11 @@ typedef struct {
         break; \
     } \
     if (obj->dirFlags & 1) { \
-        work.offset.x = 128 + (shift) - D_8007D5E4[index]; \
+        work.offset.x = 128 + (shift) - g_ThrowOffsetX[index]; \
     } else { \
-        work.offset.x = D_8007D5E4[index] - (shift); \
+        work.offset.x = g_ThrowOffsetX[index] - (shift); \
     } \
-    work.offset.y = D_8007D5E6[index]; \
+    work.offset.y = g_ThrowOffsetY[index]; \
     result = Math_CosScale((u8)work.offset.x, work.offset.y) + g_PlayerXRef[1]; \
     angle = (u8)work.offset.x; \
     distance = work.offset.y; \
@@ -346,11 +346,11 @@ typedef struct {
         break; \
     } \
     if (obj->dirFlags & 1) { \
-        work.offset.x = 160 - D_8007D5E4[index]; \
+        work.offset.x = 160 - g_ThrowOffsetX[index]; \
     } else { \
-        work.offset.x = D_8007D5E4[index] - 32; \
+        work.offset.x = g_ThrowOffsetX[index] - 32; \
     } \
-    length = D_8007D5E6[index]; \
+    length = g_ThrowOffsetY[index]; \
     facing = obj->dirFlags; \
     work.offset.y = length; \
     if (facing >= 6) { \
@@ -682,7 +682,7 @@ void Thrown_Swing(u8 *raw) {
                 if (g_PlayerContactState == 4 || g_PlayerContactState == 7) {
                     obj->child->active = g_PlayerWork[6];
                 }
-                if (!(g_PadHeld[0] & sp_BtnCancel) || g_PlayerState != 1 || D_800A543C ||
+                if (!(g_PadHeld[0] & sp_BtnCancel) || g_PlayerState != 1 || g_PlayerThrowLocked ||
                     g_PlayerActionId >= 2 || g_InputLocked) {
                     u8 *end;
 #ifdef VERSION_JP
@@ -712,7 +712,7 @@ void Thrown_Swing(u8 *raw) {
                 if (g_PlayerContactState == 4 || g_PlayerContactState == 7) {
                     obj->child->active = g_PlayerWork[6];
                 }
-                if (!(g_PadHeld[0] & sp_BtnCancel) || g_PlayerState != 1 || D_800A543C ||
+                if (!(g_PadHeld[0] & sp_BtnCancel) || g_PlayerState != 1 || g_PlayerThrowLocked ||
                     g_PlayerActionId >= 2 || g_InputLocked) {
 #ifndef VERSION_JP
                     u8 *end = g_CurrentEffect;
@@ -782,7 +782,7 @@ void Thrown_Swing(u8 *raw) {
         Math_ProjectPolarOffset(&g_BubbleWidth, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
         obj->xRef->h.i = obj->velX2 + work.offset.x;
         obj->y.h.i = obj->velY2 + work.offset.y;
-        if (!(g_PadHeld[0] & sp_BtnCancel) || g_PlayerState != 1 || D_800A543C || g_InputLocked) {
+        if (!(g_PadHeld[0] & sp_BtnCancel) || g_PlayerState != 1 || g_PlayerThrowLocked || g_InputLocked) {
             g_PlayerWallFlags = 1;
             g_PlayerWork[0] = 2;
             THROW_TIME = 0;
@@ -841,7 +841,7 @@ void Thrown_Swing(u8 *raw) {
         Math_ProjectPolarOffset(&g_BubbleWidth, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
         obj->xRef->h.i = obj->velX2 + work.offset.x;
         obj->y.h.i = obj->velY2 + work.offset.y;
-        if (!(g_PadHeld[0] & sp_BtnCancel) || g_PlayerState != 1 || D_800A543C || g_InputLocked) {
+        if (!(g_PadHeld[0] & sp_BtnCancel) || g_PlayerState != 1 || g_PlayerThrowLocked || g_InputLocked) {
             g_PlayerWork[0] = 1;
             THROW_TIME = 0;
             g_PlayerWallFlags = 1;
@@ -895,9 +895,9 @@ void Thrown_RunSwingModes(u8 *obj) {
 }
 
 /* Object update (like Thrown_UpdateSwingChargeObj): init window (Thrown_InitWindowAbovePlayer), run
-   (anim + Thrown_RunSwingModes inlined), on D_800A545F tear down. */
+   (anim + Thrown_RunSwingModes inlined), on g_PlayerWeaponCancel tear down. */
 void Thrown_UpdateSwingObj(u8 *o) {
-    if (D_800A545F != 0) {
+    if (g_PlayerWeaponCancel != 0) {
         o[4] = 2;
     }
     switch (o[4]) {
@@ -1108,7 +1108,7 @@ s16 Obj_AngleToPlayer(Obj *obj) {
 }
 
 extern void common_SelectMoveAnim(u8 *);
-extern u8 D_800A545E;
+extern u8 g_PlayerWeaponBusy;
 
 /* Slow the airborne object, trigger landing effects and report the end of flight. */
 s32 Thrown_Flight(Obj *obj) {
@@ -1280,7 +1280,7 @@ void Thrown_SelectNextPlayerMode(Obj *obj) {
     if (g_PlayerContactState == 4 || g_PlayerContactState == 7) {
         s8 *state = (s8 *)g_PlayerWork;
         if (!state[4]) {
-            D_800A545E = 1;
+            g_PlayerWeaponBusy = 1;
             state[0] = 2;
             obj->substate = 1;
             g_PlayerSubstate = 24;
@@ -1337,7 +1337,7 @@ void Thrown_SelectNextPlayerMode(Obj *obj) {
         }
         if (!result) {
             obj->substate = 0;
-            D_800A545E = 1;
+            g_PlayerWeaponBusy = 1;
             g_PlayerWork[0] = 2;
             switch (g_PlayerGroundState) {
             case 0:
@@ -1708,12 +1708,12 @@ void Thrown_Update(u8 *raw) {
             obj->brightness = 0;
         }
 #ifdef VERSION_JP
-        if (!(g_PadHeld[0] & sp_BtnCancel) || g_PlayerState != 1 || D_800A543C ||
-            g_PlayerActionId >= 2 || D_800A545E || g_InputLocked || (u32)type >= 4) {
+        if (!(g_PadHeld[0] & sp_BtnCancel) || g_PlayerState != 1 || g_PlayerThrowLocked ||
+            g_PlayerActionId >= 2 || g_PlayerWeaponBusy || g_InputLocked || (u32)type >= 4) {
 #else
-        if (!(g_PadHeld[0] & sp_BtnCancel) || g_PlayerState != 1 || D_800A543C ||
-            g_PlayerActionId >= 2 || D_800A545E || g_InputLocked || (u32)type >= 4 ||
-            (u32)(g_PlayerOutfit - 1) < 2 || D_800A545F) {
+        if (!(g_PadHeld[0] & sp_BtnCancel) || g_PlayerState != 1 || g_PlayerThrowLocked ||
+            g_PlayerActionId >= 2 || g_PlayerWeaponBusy || g_InputLocked || (u32)type >= 4 ||
+            (u32)(g_PlayerOutfit - 1) < 2 || g_PlayerWeaponCancel) {
 #endif
             obj->state = 2;
             obj->substate = 0;
@@ -1775,8 +1775,8 @@ void Thrown_Update(u8 *raw) {
         Math_ProjectPolarOffset(&g_BubbleWidth, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
         obj->xRef->h.i = obj->velX2 + work.offset.x;
         obj->y.h.i = obj->velY2 + work.offset.y;
-        if (!(g_PadHeld[0] & sp_BtnCancel) || g_PlayerState != 1 || D_800A543C || g_InputLocked) {
-            D_800A545E = 0;
+        if (!(g_PadHeld[0] & sp_BtnCancel) || g_PlayerState != 1 || g_PlayerThrowLocked || g_InputLocked) {
+            g_PlayerWeaponBusy = 0;
             g_PlayerWork[0] = 2;
             THROW_TIME = 0;
             obj->substate2 = 0;
@@ -1842,8 +1842,8 @@ void Thrown_Update(u8 *raw) {
         Math_ProjectPolarOffset(&g_BubbleWidth, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
         obj->xRef->h.i = obj->velX2 + work.offset.x;
         obj->y.h.i = obj->velY2 + work.offset.y;
-        if (!(g_PadHeld[0] & sp_BtnCancel) || g_PlayerState != 1 || D_800A543C || g_InputLocked) {
-            D_800A545E = 0;
+        if (!(g_PadHeld[0] & sp_BtnCancel) || g_PlayerState != 1 || g_PlayerThrowLocked || g_InputLocked) {
+            g_PlayerWeaponBusy = 0;
             g_PlayerWork[0] = 1;
             THROW_TIME = 0;
             obj->substate2 = 0;
@@ -1877,10 +1877,10 @@ void Thrown_RunUpdateModes(u8 *obj) {
 }
 
 /* Object update for another script-driven character: init (Thrown_InitStateFromC61A
-   inlined), run (anim + Thrown_RunUpdateModes inlined), on D_800A545F decrement
+   inlined), run (anim + Thrown_RunUpdateModes inlined), on g_PlayerWeaponCancel decrement
    g_PlayerActiveWeapons and free. */
 void Thrown_UpdateAndTeardown(u8 *o) {
-    if (D_800A545F != 0) {
+    if (g_PlayerWeaponCancel != 0) {
         o[4] = 2;
     }
     switch (o[4]) {
@@ -2019,13 +2019,13 @@ void Thrown_InitWindowAbovePlayer2(u8 *o) {
 extern s32 D_800A53C8; /* player 0x30 */
 extern s32 D_800A53CC; /* player 0x34 */
 extern s32 g_PlayerAttachObj;
-extern s16 D_800A544C, D_800A5412;
+extern s16 g_PlayerGrappleDist, D_800A5412;
 
 /* Set the target position, distance and direction for the next motion phase. */
 void Thrown_SetNextMotionTarget(Obj *obj) {
     g_CurrentEffect[0xD] = 0;
     Sound_PlayGetChannel(0x26);
-    g_Player.padC8[0] = 1; /* D_800A5460 */
+    g_Player.padC8[0] = 1; /* g_PlayerAltClutFlag */
     g_Player.originX = obj->xRef->h.i;
     g_Player.originY = obj->y.h.i + 4;
     {
@@ -2037,13 +2037,13 @@ void Thrown_SetNextMotionTarget(Obj *obj) {
         horizontal = dx * dx;
         dy = obj->y.h.i - g_PlayerY;
         dy = abs(dy);
-        D_800A544C = (s16)(csqrt((horizontal + dy * dy) * 4096) >> 12);
+        g_PlayerGrappleDist = (s16)(csqrt((horizontal + dy * dy) * 4096) >> 12);
     }
     if (!g_PlayerGroundState) {
-        D_800A544C -= 16;
+        g_PlayerGrappleDist -= 16;
     }
-    if (D_800A544C < 40) {
-        D_800A544C = 40;
+    if (g_PlayerGrappleDist < 40) {
+        g_PlayerGrappleDist = 40;
     }
     D_800A5412 = Obj_AngleToPlayer(obj);
     obj->parent = (Obj *)g_PlayerAttachObj;
@@ -2414,7 +2414,7 @@ void Thrown_SwingCharge(u8 *raw) {
         trail[12] = 0;
         g_PlayerWallFlags = 0;
         obj->unkA5 = 0;
-        if (!(g_PadHeld[0] & sp_BtnCancel) || g_PlayerState != 1 || D_800A543C ||
+        if (!(g_PadHeld[0] & sp_BtnCancel) || g_PlayerState != 1 || g_PlayerThrowLocked ||
             g_PlayerActionId >= 2 || g_InputLocked) {
 #ifdef VERSION_JP
             common_SelectMoveAnim((u8 *)&g_Player);
@@ -2481,7 +2481,7 @@ void Thrown_SwingCharge(u8 *raw) {
         Math_ProjectPolarOffset(&g_BubbleWidth, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
         obj->xRef->h.i = obj->velX2 + work.offset.x;
         obj->y.h.i = obj->velY2 + work.offset.y;
-        if (!(g_PadHeld[0] & sp_BtnCancel) || g_PlayerState != 1 || D_800A543C || g_InputLocked) {
+        if (!(g_PadHeld[0] & sp_BtnCancel) || g_PlayerState != 1 || g_PlayerThrowLocked || g_InputLocked) {
             g_PlayerWallFlags = 1;
             g_PlayerWork[0] = 2;
             THROW_TIME = 0;
@@ -2547,7 +2547,7 @@ void Thrown_SwingCharge(u8 *raw) {
         Math_ProjectPolarOffset(&g_BubbleWidth, THROW_ANGLE(obj), &work.offset.x, &work.offset.y);
         obj->xRef->h.i = obj->velX2 + work.offset.x;
         obj->y.h.i = obj->velY2 + work.offset.y;
-        if (!(g_PadHeld[0] & sp_BtnCancel) || g_PlayerState != 1 || D_800A543C || g_InputLocked) {
+        if (!(g_PadHeld[0] & sp_BtnCancel) || g_PlayerState != 1 || g_PlayerThrowLocked || g_InputLocked) {
             g_PlayerWork[0] = 1;
             THROW_TIME = 0;
             g_PlayerWallFlags = 1;
@@ -2655,7 +2655,7 @@ void Obj_RidePlatform(u8 *o) {
         *(s16 *)(w + 0xE) = 0;
         g_PlayerWallFlags = 0;
         *q = 0;
-        D_800A545E = 0;
+        g_PlayerWeaponBusy = 0;
         o[4] = 2;
         o[5] = 0;
         o[6] = 0;
@@ -2789,10 +2789,10 @@ void Thrown_UpdateRotAndPlatform(u8 *obj) {
 extern void Thrown_InitWindowAbovePlayer2(u8 *);
 
 /* Object update: init (Thrown_InitWindowAbovePlayer2), run (anim + Thrown_UpdateRotAndPlatform); when
-   D_800A545F is set go to state 2, which clears two linked entries and
+   g_PlayerWeaponCancel is set go to state 2, which clears two linked entries and
    decrements counter g_PlayerActiveWeapons (floored at 0) before freeing in state 3. */
 void Thrown_UpdateSwingChargeObj(u8 *o) {
-    if (D_800A545F != 0) {
+    if (g_PlayerWeaponCancel != 0) {
         o[4] = 2;
     }
     switch (o[4]) {

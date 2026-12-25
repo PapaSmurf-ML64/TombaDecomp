@@ -1068,9 +1068,9 @@ void Weapon_DrawWithTrail(Obj *obj) {
             p0.x = ((TrailQuads *)g_CurrentEffect)->x;
             p0.y = ((TrailQuads *)g_CurrentEffect)->y;
 #ifdef VERSION_JP
-            if (D_800A5460 && *(u16 *)g_PlayerAnim >= 0xDB) {
+            if (g_PlayerAltClutFlag && *(u16 *)g_PlayerAnim >= 0xDB) {
 #else
-            if (D_800A5460 && *(u16 *)g_PlayerAnim >= 0xA9) {
+            if (g_PlayerAltClutFlag && *(u16 *)g_PlayerAnim >= 0xA9) {
 #endif
                 dx = Math_CosScale2((g_PlayerRotZ + 0x40) & 0xFF, 0x18);
                 dy = Math_SinTableScale((g_PlayerRotZ + 0x40) & 0xFF, 0x18);
@@ -1171,9 +1171,9 @@ void Weapon_DrawWithTrail(Obj *obj) {
         q->v3 = q->v2;
     }
 #ifdef VERSION_JP
-    if (((struct { u8 f; } *)&D_800A5460)->f && *(u16 *)g_PlayerAnim >= 0xDB) {
+    if (((struct { u8 f; } *)&g_PlayerAltClutFlag)->f && *(u16 *)g_PlayerAnim >= 0xDB) {
 #else
-    if (((struct { u8 f; } *)&D_800A5460)->f && *(u16 *)g_PlayerAnim >= 0xA9) {
+    if (((struct { u8 f; } *)&g_PlayerAltClutFlag)->f && *(u16 *)g_PlayerAnim >= 0xA9) {
 #endif
         s32 base = g_PlayerRotZ;
 
@@ -2720,7 +2720,7 @@ typedef struct {
     u8 pad[0x84];
 } ScoreSlotTail;
 
-extern ScoreSlotTail D_800A33C4[];
+extern ScoreSlotTail g_ScoreSlotTails[];
 
 /* Project object origin with GTE and draw the 6 active score digits plus trailing label. */
 void Render_DrawScoreDigits(Obj *obj) {
@@ -2904,15 +2904,15 @@ void Render_DrawScoreDigits(Obj *obj) {
                 *(volatile u8 *)&q->v3 = v2;
             }
         }
-        q->x0 = sx + (s16)D_800A33C4[*(u16 *)&obj->unkC6].x0 / 100;
-        q->y0 = sy + (s16)D_800A33C4[*(u16 *)&obj->unkC6].y0 / 100;
-        q->x1 = sx + (s16)D_800A33C4[*(u16 *)&obj->unkC6].x1 / 100;
+        q->x0 = sx + (s16)g_ScoreSlotTails[*(u16 *)&obj->unkC6].x0 / 100;
+        q->y0 = sy + (s16)g_ScoreSlotTails[*(u16 *)&obj->unkC6].y0 / 100;
+        q->x1 = sx + (s16)g_ScoreSlotTails[*(u16 *)&obj->unkC6].x1 / 100;
         {
             register u16 x0 asm("a0") = *(volatile u16 *)&q->x0;
             *(volatile u16 *)&q->x2 = x0;
             q->y1 = *(volatile u16 *)&q->y0;
         }
-        q->y2 = sy + (s16)D_800A33C4[*(u16 *)&obj->unkC6].y1 / 100;
+        q->y2 = sy + (s16)g_ScoreSlotTails[*(u16 *)&obj->unkC6].y1 / 100;
         q->x3 = q->x1;
         q->y3 = q->y2;
         q->tpage = obj->tpage;
@@ -3211,7 +3211,7 @@ typedef struct {
 
 extern WinCornerUV D_8007EB84[4];
 extern WinEdgeUV g_WinEdgeUVs[4];
-extern WinPtrUV D_8007EBAC[8];
+extern WinPtrUV g_WinPtrUVs[8];
 
 /* Draw a window with an optional pointer, textured borders and a solid interior. */
 void Gfx_DrawWindow(arg0, palette, tpage)
@@ -3349,11 +3349,11 @@ s16 tpage;
                 /* Keep GetClut's X argument in a0 across the scheduling-boundary folds below. */
                 register s32 cx asm("a0");
                 s32 pal;
-                ft4->u0 = D_8007EBAC[dir].u;
-                ft4->v0 = D_8007EBAC[dir].v;
+                ft4->u0 = g_WinPtrUVs[dir].u;
+                ft4->v0 = g_WinPtrUVs[dir].v;
                 cx = 0x160;
-                ph = D_8007EBAC[dir].h;
-                tw = D_8007EBAC[dir].w;
+                ph = g_WinPtrUVs[dir].h;
+                tw = g_WinPtrUVs[dir].w;
                 ft4->u2 = ft4->u0;
                 v1 = ft4->v0;
                 pal = palette;
@@ -4214,7 +4214,7 @@ void Hud_UpdateVisibilityTimer(void) {
     }
 }
 
-extern Pos16 D_8007EC5C[];
+extern Pos16 g_HudItemSlotPos[];
 /* Draws the HUD: sets the tpage from the current draw env, draws the HUD parts, then the 3 item slots (highlighting the selected one, or ones flagged in g_HudGaugeTimers). */
 void Hud_Draw(u8 *p) {
     DrawEnvBuf env;
@@ -4235,9 +4235,9 @@ void Hud_Draw(u8 *p) {
     Hud_DrawSpriteWithTPage(p, 0x48, 0x10);
     for (i = 0; i < 3; i++) {
         if (g_PlayerOutfit == D_8007EC68[i]) {
-            Hud_DrawItemSlot(p, i, D_8007EC5C[i].x, D_8007EC5C[i].y, 0);
+            Hud_DrawItemSlot(p, i, g_HudItemSlotPos[i].x, g_HudItemSlotPos[i].y, 0);
         } else if (g_HudGaugeTimers[i]) {
-            Hud_DrawItemSlot(p, i, D_8007EC5C[i].x, D_8007EC5C[i].y, 1);
+            Hud_DrawItemSlot(p, i, g_HudItemSlotPos[i].x, g_HudItemSlotPos[i].y, 1);
         }
     }
 }
@@ -4667,12 +4667,12 @@ void Pause_DrawMenuPanels(void) {
     SetDrawMode(mode, 0, 0, 0, 0);
     AddPrim(sp_CurFrameBuffer + 16, mode);
     sp_NextPrim += 12;
-    if (D_8009C10B[0] < 4) {
+    if (g_PauseMenuMode[0] < 4) {
         tile = (TilePrim *)sp_NextPrim;
         tile->w = 48;
         tile->h = 12;
         tile->x = 136;
-        tile->y = D_jp_800783F0[D_8009C10B[0]];
+        tile->y = D_jp_800783F0[g_PauseMenuMode[0]];
         tile->len = 3;
         tile->code = 0x60;
         SetSemiTrans(tile, 1);
@@ -4686,9 +4686,9 @@ void Pause_DrawMenuPanels(void) {
         AddPrim(sp_CurFrameBuffer + 4, mode);
         sp_NextPrim += 12;
     }
-    i = (D_8009C10B[0] < 4) ? 5 : 1;
+    i = (g_PauseMenuMode[0] < 4) ? 5 : 1;
     for (; i >= 0; i--) {
-        s16 **ptr = (D_8009C10B[0] < 4) ? D_jp_800783CC[i] : D_jp_800783E8[i];
+        s16 **ptr = (g_PauseMenuMode[0] < 4) ? D_jp_800783CC[i] : D_jp_800783E8[i];
         frame = &((SprFrameRef *)sp_CommonEffectModel)[**ptr];
         count = frame->unk0;
         part = (u8 *)sp_CommonEffectModel + frame->off;
@@ -4890,25 +4890,25 @@ void Pause_DrawMenuPanels(void) {
 #ifdef VERSION_EU
     case 0:
         tile->x = 116;
-        tile->y = 88 + D_8009C10B[0] * 16;
+        tile->y = 88 + g_PauseMenuMode[0] * 16;
         tile->w = 80;
         tile->h = 16;
         break;
     case 1:
         tile->x = 132;
-        tile->y = 88 + D_8009C10B[0] * 16;
+        tile->y = 88 + g_PauseMenuMode[0] * 16;
         tile->w = 56;
         tile->h = 16;
         break;
     case 3:
         tile->x = 116;
-        tile->y = 88 + D_8009C10B[0] * 16;
+        tile->y = 88 + g_PauseMenuMode[0] * 16;
         tile->w = 88;
         tile->h = 16;
         break;
     case 2:
     case 4:
-        tile->x = 116 + D_8009C10B[0] * 48;
+        tile->x = 116 + g_PauseMenuMode[0] * 48;
         tile->y = 120;
         tile->w = 40;
         tile->h = 16;
@@ -4916,18 +4916,18 @@ void Pause_DrawMenuPanels(void) {
 #else
     case 0:
         tile->x = 116;
-        tile->y = 72 + D_8009C10B[0] * 16;
+        tile->y = 72 + g_PauseMenuMode[0] * 16;
         tile->w = 80;
         tile->h = 16;
         break;
     case 1:
         tile->x = 132;
-        tile->y = 72 + D_8009C10B[0] * 16;
+        tile->y = 72 + g_PauseMenuMode[0] * 16;
         tile->w = 56;
         tile->h = 16;
         break;
     case 2:
-        tile->x = 120 + D_8009C10B[0] * 52;
+        tile->x = 120 + g_PauseMenuMode[0] * 52;
         tile->y = 104;
         tile->w = 24;
         tile->h = 16;

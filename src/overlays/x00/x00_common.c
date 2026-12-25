@@ -1655,7 +1655,7 @@ void common_PlayerAreaInit(Obj *o) {
 }
 
 extern u8 g_EvSaveTheDwarves;
-extern u8 D_8009C436;
+extern u8 g_InvNavyEvilPigBag;
 
 /* Probably: returns 1 unless the current stage/area forbids something (stage 1/9 area 1 checks story flags and player x). */
 s16 common_IsActionAllowedInArea(void) {
@@ -1672,7 +1672,7 @@ s16 common_IsActionAllowedInArea(void) {
         break;
     case 9:
         if (g_GameState.area == 1) {
-            if (D_8009C436 == 0) {
+            if (g_InvNavyEvilPigBag == 0) {
                 if (g_Player.xRef->h.i >= 0x73) {
                     r = 1;
                 }
@@ -1722,12 +1722,12 @@ s32 common_SelectActionByFlags(Obj *o) {
         action = 1;
         break;
     case 5:
-        if (D_8009C442)
+        if (g_InvSmallKey)
             goto count;
         action = 255;
         break;
     case 6:
-        if (D_8009C441)
+        if (g_InvBigKey)
             goto count;
         action = 255;
         break;
@@ -1759,7 +1759,7 @@ s32 common_SelectActionByFlags(Obj *o) {
         }
         break;
     case 11:
-        if (!D_8009C441)
+        if (!g_InvBigKey)
             goto unavailable;
         g_PlayerWork[30]++;
         action = 11;
@@ -3191,7 +3191,7 @@ void common_Init10FrameHeadingSub3(Obj *o) {
     o->substate2 = 3;
 }
 
-extern s16 D_80010FE0[], D_80011000[], D_80011020[];
+extern s16 g_PlayerAnimSeqB0[], g_PlayerAnimSeqB1[], g_PlayerAnimSeqB2[];
 
 /* Handle jump timing, airborne movement and landing transitions. */
 void common_PlayerAirborneUpdateB(Obj *o) {
@@ -3226,13 +3226,13 @@ void common_PlayerAirborneUpdateB(Obj *o) {
         *(u16 *)(h + 0x2A) = 0xFFFF;
         switch (o->dirFlags) {
         case 0: case 1: case 2: case 3:
-            g_PlayerAnim = D_80010FE0;
+            g_PlayerAnim = g_PlayerAnimSeqB0;
             break;
         case 4: case 5:
-            g_PlayerAnim = D_80011000;
+            g_PlayerAnim = g_PlayerAnimSeqB1;
             break;
         case 6: case 7:
-            g_PlayerAnim = D_80011020;
+            g_PlayerAnim = g_PlayerAnimSeqB2;
             break;
         }
         Anim_Step(o, 0);
@@ -3712,13 +3712,13 @@ void common_PlayerHeldDirAction(Obj *o) {
         *(u16 *)(h + 0x2A) = 0xFFFF;
         switch (o->dirFlags) {
         case 0: case 1: case 2: case 3:
-            g_PlayerAnim = D_80010FE0;
+            g_PlayerAnim = g_PlayerAnimSeqB0;
             break;
         case 4: case 5:
-            g_PlayerAnim = D_80011000;
+            g_PlayerAnim = g_PlayerAnimSeqB1;
             break;
         case 6: case 7:
-            g_PlayerAnim = D_80011020;
+            g_PlayerAnim = g_PlayerAnimSeqB2;
             break;
         }
         Anim_Step(o, 0);
@@ -10737,7 +10737,7 @@ void common_PlayerDispatchSubstate(Obj *o) {
 }
 
 
-/* Probably: reset state, start animation g_PlayerIdleAnim, invalidate HUD ids, set first-time flag D_8009C617, next sub-state. */
+/* Probably: reset state, start animation g_PlayerIdleAnim, invalidate HUD ids, set first-time flag g_AreaEnteredFlag, next sub-state. */
 void common_PlayerResetFirstTime(Obj *o) {
     u8 *f;
     g_PlayerWork[8] = 0;
@@ -10755,7 +10755,7 @@ void common_PlayerResetFirstTime(Obj *o) {
     *(u16 *)(g_PlayerWork + 0x2E) = 0xFFFF;
     *(u16 *)(g_PlayerWork + 0x28) = 0xFFFF;
     *(u16 *)(g_PlayerWork + 0x2A) = 0xFFFF;
-    f = &D_8009C617;
+    f = &g_AreaEnteredFlag;
     if (*f == 0) {
         *f = 1;
         g_GameState.unk2 = 1;
@@ -10832,8 +10832,8 @@ void common_PlayerReleaseAndResume(Obj *o) {
         *(u16 *)(g_PlayerWork + 0x2E) = 0xFFFF;
         *(u16 *)(g_PlayerWork + 0x28) = 0xFFFF;
         *(u16 *)(g_PlayerWork + 0x2A) = 0xFFFF;
-        if (!D_8009C617) {
-            D_8009C617 = 1;
+        if (!g_AreaEnteredFlag) {
+            g_AreaEnteredFlag = 1;
             g_GameplayActive = 1;
         }
 #ifdef VERSION_JP
@@ -10884,8 +10884,8 @@ void common_PlayerReleaseAndResume(Obj *o) {
         *(u16 *)(g_PlayerWork + 0x2E) = 0xFFFF;
         *(u16 *)(g_PlayerWork + 0x28) = 0xFFFF;
         *(u16 *)(g_PlayerWork + 0x2A) = 0xFFFF;
-        if (!D_8009C617) {
-            D_8009C617 = 1;
+        if (!g_AreaEnteredFlag) {
+            g_AreaEnteredFlag = 1;
             g_GameplayActive = 1;
         }
         o->substate2++;
@@ -11364,7 +11364,7 @@ void common_PlayerMainStateMachine(Obj *o) {
     sp_CameraX = (*(Fix32 *volatile *)&o->xRef)->h.i;
     sp_CameraY = *(volatile s16 *)&o->y.h.i;
     sp_CameraZ = (*(Fix32 *volatile *)&o->xRef2)->h.i;
-    D_8009BCCC = (*(Fix32 *volatile *)&o->xRef2)->h.i / 90;
+    g_DepthLayerCur = (*(Fix32 *volatile *)&o->xRef2)->h.i / 90;
     {
         void *(*copy)(void *, const void *, u32) = memcpy;
         copy((void *)g_PadHeld, savedPad, 8);
@@ -14888,7 +14888,7 @@ void common_JumpAdjacentDepthPlane(Obj *o) {
     }
 }
 
-extern u8 D_8009C481;
+extern u8 g_InvBluePowder;
 
 /* Launch toward the target depth, then restore normal control after landing. */
 void common_LaunchToTargetDepth(Obj *o) {
@@ -15025,7 +15025,7 @@ void common_LaunchToTargetDepth(Obj *o) {
             o->substate2 = 0;
             o->active = 1;
 #endif
-            if (!g_EvRedPlusBlue && D_8009C481)
+            if (!g_EvRedPlusBlue && g_InvBluePowder)
                 Audio_StartUncachedEntry(189, 0, 1);
         }
         break;
@@ -15908,7 +15908,7 @@ void common_SetHeldObjChainActive(void) {
     }
 }
 
-extern u8 D_80011070[], D_80011090[], D_800110B0[];
+extern u8 g_PlayerAnimSeqB3[], g_PlayerAnimSeqB4[], g_PlayerAnimSeqB5[];
 
 /* Follow the held object, then restore its child chain and select a release action. */
 void common_FollowHeldRestoreChain(Obj *o) {
@@ -15940,15 +15940,15 @@ void common_FollowHeldRestoreChain(Obj *o) {
         case 1:
         case 2:
         case 3:
-            o->anim = D_80011070;
+            o->anim = g_PlayerAnimSeqB3;
             break;
         case 4:
         case 5:
-            o->anim = D_80011090;
+            o->anim = g_PlayerAnimSeqB4;
             break;
         case 6:
         case 7:
-            o->anim = D_800110B0;
+            o->anim = g_PlayerAnimSeqB5;
             break;
         }
         Anim_ReloadCountdown(o);

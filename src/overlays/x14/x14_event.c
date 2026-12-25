@@ -2695,7 +2695,7 @@ void x14_TrackFallingObjPlayImpact(Obj *obj) {
         *(s16 *)&obj->actionId = 15;
         obj->anim = animations[15];
         Anim_ReloadCountdown(obj);
-        obj->moveTable = D_8007728C;
+        obj->moveTable = g_MoveTableBounceL;
         break;
     case 1:
         if (obj->dirFlags & 2) {

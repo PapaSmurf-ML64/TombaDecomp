@@ -134,7 +134,7 @@ typedef struct {
 } X01Trigger;
 
 extern u8 g_EvReadySetGo, D_8009C246, D_8009C247;
-extern u8 g_EvALostChild, D_8009C426;
+extern u8 g_EvALostChild, g_InvBrokenVase;
 void x01_MovePlayerEventPosWait(Obj *obj);
 void x01_ActivateTriggerTargetCouldSpawned(Obj *obj);
 
@@ -445,14 +445,14 @@ void x01_ObjClose(Obj *obj) {
     obj->state = 3;
 }
 
-extern u8 D_8009C362, D_8009C41A;
+extern u8 D_8009C362, g_InvBaron;
 
 /* Spawn the trigger target and link a second object to it in modes 1 and 2. */
 void x01_SpawnTriggerTargetLinkSecond(X01Trigger *trigger) {
     Obj *target;
     Obj *partner;
 
-    if (!D_8009C362 && !D_8009C41A && D_8009C213 && D_8009C213 != 0xFF && D_8009C213 < 3) {
+    if (!D_8009C362 && !g_InvBaron && D_8009C213 && D_8009C213 != 0xFF && D_8009C213 < 3) {
         target = Actor_AllocEnemy();
         if (target) {
             target->active = 1;
@@ -1189,7 +1189,7 @@ void x01_ShakeTargetRaisePlayerPartner(Obj *obj) {
         /* fall through */
     case 1:
         if (D_8009C24A) {
-            count = D_8009C41C;
+            count = g_InvLeafButterfly;
             if (count > 30) {
                 count = 30;
             }

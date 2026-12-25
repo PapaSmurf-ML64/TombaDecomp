@@ -392,7 +392,7 @@ void Stage_AreaSelector(void) {
         }
         if (*(s32 *)&g_Stage) {
             g_EvClearTheFog = 255;
-            D_8009C617 = 1;
+            g_AreaEnteredFlag = 1;
         }
     }
     loaded = &g_StageLoadedOnce;
@@ -736,11 +736,11 @@ void Game_Mode2Frame(void) {
         sp_FadeLevel = 0;
     }
     Pause_MenuUpdate();
-    if (D_8009C10B[0] == 255) {
+    if (g_PauseMenuMode[0] == 255) {
         u16 mode, step;
         STask *ctx = sp_CurThread;
 
-        D_8009C10B[0] = 0;
+        g_PauseMenuMode[0] = 0;
         mode = ctx->exitRequest;
         step = ctx->step;
         /* Keep both saved task reads ahead of the menu setup stores. */
@@ -788,7 +788,7 @@ void Game_Mode2Frame(void) {
     Sound_Update();
 }
 
-extern u8 D_8009B000, D_8009B004, D_8009B008;
+extern u8 g_BgClearR, g_BgClearG, g_BgClearB;
 extern s16 *D_80076FAC[];
 void StoreImage(void *, void *);
 void FlushCache(void);
@@ -818,9 +818,9 @@ void Menu_SaveBackground(void) {
         rect.h = 1;
         StoreImage(&rect, (void *)0x801FBBA0);
         GetDrawEnv(&env);
-        D_8009B000 = env.unk16[3];
-        D_8009B004 = env.unk16[4];
-        D_8009B008 = env.unk16[5];
+        g_BgClearR = env.unk16[3];
+        g_BgClearG = env.unk16[4];
+        g_BgClearB = env.unk16[5];
         sp_CurThread->step++;
 #else
         /* Pair the menu colors with the later task and blue values in the same registers. */
@@ -864,9 +864,9 @@ void Menu_SaveBackground(void) {
         g_BgColorB0 = b;
         g_BgColorB1 = b;
         step = task->step;
-        D_8009B000 = red;
-        D_8009B004 = green;
-        D_8009B008 = blue;
+        g_BgClearR = red;
+        g_BgClearG = green;
+        g_BgClearB = blue;
         task->step = step + 1;
 #endif
         break;
@@ -953,13 +953,13 @@ void Menu_SaveBackground(void) {
         LoadImage(&rect, (void *)0x801FBBA0);
 #ifdef VERSION_JP
         do {
-            savedR = D_8009B000;
-            savedG = D_8009B004;
+            savedR = g_BgClearR;
+            savedG = g_BgClearG;
         } while (0);
         do {
             stage = g_Stage;
             offset = g_StageOffset;
-            savedB = D_8009B008;
+            savedB = g_BgClearB;
         } while (0);
         do {
             stage += offset;
@@ -981,9 +981,9 @@ void Menu_SaveBackground(void) {
 #else
         /* The single-pass blocks interleave the file lookup with the display writes. */
         do {
-            savedR = D_8009B000;
-            savedG = D_8009B004;
-            savedB = D_8009B008;
+            savedR = g_BgClearR;
+            savedG = g_BgClearG;
+            savedB = g_BgClearB;
         } while (0);
         do {
             stage = g_Stage;
@@ -2048,11 +2048,11 @@ void Pause_MenuUpdate(void) {
             (D_800A5462 == 1 || (g_PlayerState == 1 && g_PlayerSubstate < 32))) {
             if (sp_PadPressed & 0x800) {
                 sp_FadeLevel = 1;
-                D_8009C10B[0] = 0;
+                g_PauseMenuMode[0] = 0;
                 Sound_PlayGetChannel(41);
             } else if (!sp_DebugDisableMenu && (sp_PadPressed & sp_BtnMenu)) {
                 sp_FadeLevel = 1;
-                D_8009C10B[0] = 4;
+                g_PauseMenuMode[0] = 4;
                 Sound_PlayGetChannel(41);
             }
         }
@@ -2060,12 +2060,12 @@ void Pause_MenuUpdate(void) {
     case 1:
         if ((sp_PadPressed & 0x800) || (sp_PadPressed & sp_BtnJump)) {
             sp_FadeLevel = 0;
-            D_8009C10B[0] = 0;
+            g_PauseMenuMode[0] = 0;
         } else if (sp_PadPressed & sp_BtnCancel) {
             Sound_KeyOffSfxVoices(0);
             sp_SavedThreadMode = sp_CurThread->exitRequest;
             sp_SavedThreadStep = sp_CurThread->step;
-            switch (D_8009C10B[0]) {
+            switch (g_PauseMenuMode[0]) {
             case 0:
                 g_CardMenuCmd = 1;
                 g_CardMenuArg2 = 4;
@@ -2112,13 +2112,13 @@ void Pause_MenuUpdate(void) {
                 Sound_Play(10, 10);
                 break;
             }
-        } else if (D_8009C10B[0] < 4) {
-            if ((sp_PadPressed & 0x1000) && D_8009C10B[0] != 0) {
-                D_8009C10B[0]--;
+        } else if (g_PauseMenuMode[0] < 4) {
+            if ((sp_PadPressed & 0x1000) && g_PauseMenuMode[0] != 0) {
+                g_PauseMenuMode[0]--;
                 Sound_PlayGetChannel(8);
             }
-            if ((sp_PadPressed & 0x4000) && D_8009C10B[0] < 3) {
-                D_8009C10B[0]++;
+            if ((sp_PadPressed & 0x4000) && g_PauseMenuMode[0] < 3) {
+                g_PauseMenuMode[0]++;
                 Sound_PlayGetChannel(8);
             }
         }
@@ -2147,7 +2147,7 @@ void Pause_MenuUpdate(void) {
         }
         if ((sp_PadPressed & 8) || g_RawPadBuf[0]) {
             sp_FadeLevel = 1;
-            D_8009C10B[0] = 0;
+            g_PauseMenuMode[0] = 0;
             sp_SubMenuState = 1;
             Sound_KeyOffSfxVoices(0);
             Sound_PlayGetChannel(41);
@@ -2155,13 +2155,13 @@ void Pause_MenuUpdate(void) {
                    (D_800A5462 == 1 || (g_PlayerState == 1 && g_PlayerSubstate < 32))) {
             if (sp_PadPressed & 1) {
                 sp_FadeLevel = 1;
-                D_8009C10B[0] = 0;
+                g_PauseMenuMode[0] = 0;
                 sp_SubMenuState = 0;
                 Sound_KeyOffSfxVoices(0);
                 Sound_PlayGetChannel(41);
             } else if (!sp_DebugDisableMenu && (sp_PadPressed & sp_BtnMenu)) {
                 sp_FadeLevel = 1;
-                D_8009C10B[0] = 4;
+                g_PauseMenuMode[0] = 4;
                 sp_SubMenuState = 0;
                 Sound_KeyOffSfxVoices(0);
                 task = sp_CurThread;
@@ -2194,7 +2194,7 @@ void Pause_MenuUpdate(void) {
         if (sp_SubMenuState < 2 && (sp_PadPressed & mask)) {
             sp_PadPressed = 0;
             sp_FadeLevel = 0;
-            D_8009C10B[0] = 0;
+            g_PauseMenuMode[0] = 0;
             return;
         }
         /* Reuse the switch constant for the case 0 menu ID. */
@@ -2203,13 +2203,13 @@ void Pause_MenuUpdate(void) {
         case 0:
             if (sp_PadPressed & 8) {
                 sp_FadeLevel = 1;
-                D_8009C10B[0] = 0;
+                g_PauseMenuMode[0] = 0;
                 sp_SubMenuState = 1;
                 Sound_PlayGetChannel(41);
             } else if (sp_PadPressed & 0x4000) {
                 sp_SavedThreadMode = sp_CurThread->exitRequest;
                 sp_SavedThreadStep = sp_CurThread->step;
-                choice = D_8009C10B[0];
+                choice = g_PauseMenuMode[0];
                 /* Plain writes to the menu ID in cases 0 and 2 let GCC
                    share the transition code across all four cases. */
                 switch (choice) {
@@ -2250,45 +2250,45 @@ void Pause_MenuUpdate(void) {
                     Sound_Play(10, 10);
                     break;
                 }
-            } else if ((sp_PadPressed & 0x10) && D_8009C10B[0] > 0) {
-                D_8009C10B[0]--;
+            } else if ((sp_PadPressed & 0x10) && g_PauseMenuMode[0] > 0) {
+                g_PauseMenuMode[0]--;
                 Sound_PlayGetChannel(8);
-            } else if ((sp_PadPressed & 0x40) && D_8009C10B[0] < 3) {
-                D_8009C10B[0]++;
+            } else if ((sp_PadPressed & 0x40) && g_PauseMenuMode[0] < 3) {
+                g_PauseMenuMode[0]++;
                 Sound_PlayGetChannel(8);
             }
             break;
         case 1:
             if (sp_PadPressed & 0x4008) {
-                switch (D_8009C10B[0]) {
+                switch (g_PauseMenuMode[0]) {
                 case 0:
                     sp_PadPressed = 0;
                     sp_FadeLevel = 0;
-                    D_8009C10B[0] = 0;
+                    g_PauseMenuMode[0] = 0;
                     break;
                 case 1:
                     Sound_Play(10, 10);
                     sp_SubMenuState = 2;
-                    D_8009C10B[0] = 1;
+                    g_PauseMenuMode[0] = 1;
                     break;
                 case 2:
                     Sound_Play(10, 10);
                     sp_SubMenuState = 3;
-                    D_8009C10B[0] = 1;
+                    g_PauseMenuMode[0] = 1;
                     break;
                 }
-            } else if ((sp_PadPressed & 0x10) && D_8009C10B[0] > 0) {
-                D_8009C10B[0]--;
+            } else if ((sp_PadPressed & 0x10) && g_PauseMenuMode[0] > 0) {
+                g_PauseMenuMode[0]--;
                 Sound_PlayGetChannel(8);
-            } else if ((sp_PadPressed & 0x40) && D_8009C10B[0] < 2) {
-                D_8009C10B[0]++;
+            } else if ((sp_PadPressed & 0x40) && g_PauseMenuMode[0] < 2) {
+                g_PauseMenuMode[0]++;
                 Sound_PlayGetChannel(8);
             }
             break;
         case 2:
         case 3:
             if (sp_PadPressed & 0x4008) {
-                if (D_8009C10B[0] == 0) {
+                if (g_PauseMenuMode[0] == 0) {
                     if (sp_SubMenuState == 2) {
                         SetDispMask(0);
                         Sound_StopAll();
@@ -2312,23 +2312,23 @@ void Pause_MenuUpdate(void) {
                     }
                     return;
                 }
-                if (D_8009C10B[0] == 1) {
+                if (g_PauseMenuMode[0] == 1) {
                     goto cancel;
                 }
             }
             if (sp_PadPressed & 0x2000) {
             cancel:
                 if (sp_SubMenuState == 2) {
-                    D_8009C10B[0] = 1;
+                    g_PauseMenuMode[0] = 1;
                 } else {
-                    D_8009C10B[0] = 2;
+                    g_PauseMenuMode[0] = 2;
                 }
                 sp_SubMenuState = 1;
-            } else if ((sp_PadPressed & 0x20) && D_8009C10B[0] == 0) {
-                D_8009C10B[0]++;
+            } else if ((sp_PadPressed & 0x20) && g_PauseMenuMode[0] == 0) {
+                g_PauseMenuMode[0]++;
                 Sound_PlayGetChannel(8);
-            } else if ((sp_PadPressed & 0x80) && D_8009C10B[0] == 1) {
-                D_8009C10B[0]--;
+            } else if ((sp_PadPressed & 0x80) && g_PauseMenuMode[0] == 1) {
+                g_PauseMenuMode[0]--;
                 Sound_PlayGetChannel(8);
             }
             break;

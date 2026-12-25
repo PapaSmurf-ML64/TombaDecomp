@@ -44,12 +44,12 @@ void x00_CoordPlayerMoveDialogLinked(Obj *obj) {
             g_PlayerWork[9] = 5;
             g_PlayerGroundState = 1;
             *ready = 0;
-            D_800A5414 = 544;
+            g_PlayerVelX2 = 544;
             g_PlayerState = 6;
             g_PlayerMoveSpeed = 0;
             D_800A5418 = 0;
             D_800A541A = 0;
-            D_800A5416 = 0;
+            g_PlayerVelY2 = 0;
             g_PlayerSubstate = 4;
             g_PlayerSubstate2 = 0;
             obj->substate++;
@@ -99,7 +99,7 @@ void x00_CoordPlayerMoveDialogLinked(Obj *obj) {
                     g_PlayerSubstate = 5;
                     g_PlayerSubstate2 = 0;
                     g_PlayerWork[9] = 10;
-                    D_800A5414 = -296;
+                    g_PlayerVelX2 = -296;
                     g_PlayerHitFlag = 0;
                     obj->substate2++;
                 }
@@ -703,7 +703,7 @@ void x00_RunApproachEnemyDialog(Obj *obj) {
             g_PlayerMoveSpeed = 0;
             D_800A5418 = 0;
             D_800A541A = 0;
-            D_800A5414 = 192;
+            g_PlayerVelX2 = 192;
             g_PlayerHitFlag = 0;
             D_8009C225 = 1;
             obj->substate = 3;
@@ -728,8 +728,8 @@ void x00_RunApproachEnemyDialog(Obj *obj) {
                 g_PlayerState = 1;
                 g_PlayerSubstate = 0;
                 g_PlayerSubstate2 = 0;
-                D_800A5414 = 0;
-                D_800A5416 = 0;
+                g_PlayerVelX2 = 0;
+                g_PlayerVelY2 = 0;
                 g_PlayerHitFlag = 1;
                 g_PlayerWork[9] = 0;
                 obj->substate = 0;
@@ -865,8 +865,8 @@ void x00_RunApproachEnemyDialog(Obj *obj) {
             g_PlayerState = 1;
             g_PlayerSubstate = 0;
             g_PlayerSubstate2 = 0;
-            D_800A5414 = 0;
-            D_800A5416 = 0;
+            g_PlayerVelX2 = 0;
+            g_PlayerVelY2 = 0;
             g_PlayerHitFlag = 1;
             obj->substate = 0;
             obj->substate2 = 0;

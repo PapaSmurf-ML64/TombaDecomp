@@ -127,7 +127,7 @@ extern u8 *sp_FontGlyphData;
 extern u8 *volatile sp_HudAnimSlots[];
 extern u8 *D_800776D0[];
 extern SVec2 D_800774F2;
-extern s16 D_800774F8[], D_80077508[][2], D_8007750A[][2];
+extern s16 g_ActorInitParamTable[], g_ActorInitPosX[][2], g_ActorInitPosY[][2];
 extern s8 **D_80139330;
 extern s8 **D_8013CC1C;
 extern s8 **D_80137998;
@@ -251,11 +251,11 @@ void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg) {
                     register s32 entry asm("v0") = *data++;
                     register s32 t asm("a0") = p[3] & 15;
                     *(u16 *)o->padBC = entry & 0xFFF;
-                    *(u16 *)((u8 *)o + 0xC0) = D_800774F8[t];
+                    *(u16 *)((u8 *)o + 0xC0) = g_ActorInitParamTable[t];
                     o->unkC4 = p[1] * 12;
                     *(u16 *)&o->unkC6 = p[2] * 12;
-                    *(u16 *)o->padC8 = D_80077508[t][0];
-                    *(u16 *)(o->padC8 + 2) = D_8007750A[t][0];
+                    *(u16 *)o->padC8 = g_ActorInitPosX[t][0];
+                    *(u16 *)(o->padC8 + 2) = g_ActorInitPosY[t][0];
                 }
                 *(u16 *)&o->unkCC = (u8)p[3];
                 if (arg && !first) {
@@ -421,11 +421,11 @@ void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg) {
                 /* Keep type in a0 so EU0 avoids extra nop before sll by 2. */
                 register s32 t asm("a0") = p[3] & 15;
                 *(u16 *)o->padBC = entry & 0xFFF;
-                *(u16 *)((u8 *)o + 0xC0) = D_800774F8[t];
+                *(u16 *)((u8 *)o + 0xC0) = g_ActorInitParamTable[t];
                 o->unkC4 = p[1] * 10;
                 *(u16 *)&o->unkC6 = p[2] * 14;
-                *(u16 *)o->padC8 = D_80077508[t][0];
-                *(u16 *)(o->padC8 + 2) = D_8007750A[t][0];
+                *(u16 *)o->padC8 = g_ActorInitPosX[t][0];
+                *(u16 *)(o->padC8 + 2) = g_ActorInitPosY[t][0];
             }
 #else
             /* Reuse v1 for flags and the slot address. The volatile slot is
@@ -469,11 +469,11 @@ void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg) {
             entry = *data++;
             type = p[3] & 15;
             *(u16 *)o->padBC = entry & 0xFFF;
-            *(u16 *)((u8 *)o + 0xC0) = D_800774F8[type];
+            *(u16 *)((u8 *)o + 0xC0) = g_ActorInitParamTable[type];
             o->unkC4 = p[1] * 10;
             *(u16 *)&o->unkC6 = p[2] * 14;
-            *(u16 *)o->padC8 = D_80077508[type][0];
-            *(u16 *)(o->padC8 + 2) = D_8007750A[type][0];
+            *(u16 *)o->padC8 = g_ActorInitPosX[type][0];
+            *(u16 *)(o->padC8 + 2) = g_ActorInitPosY[type][0];
 #endif
             *(u16 *)&o->unkCC = (u8)p[3];
             *(u16 *)(o->padCD + 1) = 0;
@@ -578,11 +578,11 @@ void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg) {
                 }
                 o->variant = count++;
                 type = num & 15;
-                *(u16 *)((u8 *)o + 0xC0) = D_800774F8[type];
+                *(u16 *)((u8 *)o + 0xC0) = g_ActorInitParamTable[type];
                 o->unkC4 = 0;
                 *(u16 *)&o->unkC6 = 0;
-                *(u16 *)o->padC8 = D_80077508[type][0];
-                *(u16 *)(o->padC8 + 2) = D_8007750A[type][0];
+                *(u16 *)o->padC8 = g_ActorInitPosX[type][0];
+                *(u16 *)(o->padC8 + 2) = g_ActorInitPosY[type][0];
                 *(u16 *)&o->unkCC = num | 0x80;
                 *(u16 *)(o->padCD + 1) = 0;
                 if (g_PlayerControlMode != 3 && !first) {

@@ -838,7 +838,7 @@ void x10_PeriodicallySpawnObjNearCam(Obj *obj) {
                 obj->clut = D_8012E80C[Rand() & 3];
             } while (0);
             count = D_8009C217;
-            if (D_8009C41C + count < 30) {
+            if (g_InvLeafButterfly + count < 30) {
                 limit = 5 - D_8009C330;
                 if (limit > 0 && g_GameState.spawnCount < limit && !(Rand() & 3)) {
                     common_SpawnType1FCounted((s32)obj, 0, *cameraX, (s16)(sp_CameraY + 20), sp_CameraZ);
@@ -963,14 +963,14 @@ void x10_MovePlayerLeftDropReturn(Obj *obj) {
     case 1:
         *(s32 *)g_PlayerXRef -= 0x20000;
         if (g_PlayerXRef[1] < 150) {
-            D_800A5416 = 0;
+            g_PlayerVelY2 = 0;
             obj->substate2++;
         }
         break;
     case 2:
         *(s32 *)g_PlayerXRef -= 0x20000;
-        g_Player.y.w += D_800A5416 * 256;
-        D_800A5416 += 64;
+        g_Player.y.w += g_PlayerVelY2 * 256;
+        g_PlayerVelY2 += 64;
         g_PlayerRotZ++;
         if (g_PlayerY >= -99) {
             obj->substate2 = 9;

@@ -417,7 +417,7 @@ void x11_LaunchItem(Obj *obj) {
     }
 }
 
-extern u8 D_8009C468;
+extern u8 g_InvRaft;
 
 /* Load the model if enabled, update the object and trigger event 92 before release. */
 void x11_LoadModelEnabledUpdateObj(Obj *obj) {
@@ -426,7 +426,7 @@ void x11_LoadModelEnabledUpdateObj(Obj *obj) {
 
     switch (obj->state) {
     case 0:
-        if (D_8009C468 || !g_EvLetsRideTheRaft) {
+        if (g_InvRaft || !g_EvLetsRideTheRaft) {
             obj->state = 3;
             break;
         }
@@ -452,7 +452,7 @@ void x11_LoadModelEnabledUpdateObj(Obj *obj) {
 #endif
         break;
     case 2:
-        if (!D_8009C468) {
+        if (!g_InvRaft) {
             Inventory_Add(92, 1, 1);
         }
         obj->state++;
@@ -464,14 +464,14 @@ void x11_LoadModelEnabledUpdateObj(Obj *obj) {
 }
 
 extern void *D_8011B750[];
-extern s16 D_800771F0[];
+extern s16 g_MoveTableBounceI[];
 
 /* Move vertically through two cycles, moving horizontally on the first, then turn. */
 void x11_MoveTwoCyclesMoveOn(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->substate2++;
-        obj->moveTable = D_800771F0;
+        obj->moveTable = g_MoveTableBounceI;
         obj->rotY = 0;
         obj->velY = 96;
         *(s16 *)&obj->actionId = 0;

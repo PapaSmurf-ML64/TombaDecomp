@@ -1278,8 +1278,8 @@ s32 Script_ExecExtOp(u8 op) {
     return result;
 }
 
-extern u8 D_8009B0C8;
-extern u16 D_8009B0CC;
+extern u8 g_LzBitIndex;
+extern u16 g_LzFlags;
 void *bcopy(void *src, void *dst, s32 count);
 
 /* Decode literal bytes and distance/count pairs, low flag bit first. */
@@ -1293,12 +1293,12 @@ void Lz_Decompress(void *src, void *dst) {
     /* Both bytes 1 and 3 contribute to bits 8 through 15. */
     sp_ProjXY = ((p[1] << 8) | p[0]) | ((p[3] << 8) | (p[2] << 16));
     p += 4;
-    D_8009B0CC = (p[1] << 8) | p[0];
+    g_LzFlags = (p[1] << 8) | p[0];
     p += 2;
-    D_8009B0C8 = 0;
+    g_LzBitIndex = 0;
     sp_ProjZ = 0;
     do {
-        if ((D_8009B0CC >> D_8009B0C8) & 1) {
+        if ((g_LzFlags >> g_LzBitIndex) & 1) {
             distance = *p++;
             count = *p++;
             bcopy(out - distance, out, count);
@@ -1308,7 +1308,7 @@ void Lz_Decompress(void *src, void *dst) {
             *out++ = *p++;
             sp_ProjZ++;
         }
-        if (++D_8009B0C8 < 16U) {
+        if (++g_LzBitIndex < 16U) {
             reload = 0;
         } else {
             /* Keep the reload branch by materializing its result in v0. */
@@ -1316,9 +1316,9 @@ void Lz_Decompress(void *src, void *dst) {
             reload = complete;
         }
         if (reload) {
-            D_8009B0CC = (p[1] << 8) | p[0];
+            g_LzFlags = (p[1] << 8) | p[0];
             p += 2;
-            D_8009B0C8 = 0;
+            g_LzBitIndex = 0;
         }
     } while (sp_ProjXY > sp_ProjZ);
 }
@@ -1406,7 +1406,7 @@ void Item_SpinAndFall(u8 *o) {
     }
 }
 
-extern u8 D_80077274[];
+extern u8 g_MoveTableBounceK[];
 extern u32 *D_8013A44C;
 extern u32 *D_80134018;
 
@@ -1420,7 +1420,7 @@ typedef struct {
 
 extern DropDescriptor g_DropDescs[];
 extern u8 *D_80131D84[];
-extern u8 D_8007728C[];
+extern u8 g_MoveTableBounceL[];
 void x00_UploadTexture(s32, s32);
 void PoolEC_Free(u8 *);
 
@@ -1463,7 +1463,7 @@ void Item_DropUpdate(u8 *o) {
             break;
         }
         F_S16(o, 0x98) = 3;
-        F_PTR(o, 0x28) = D_8007728C;
+        F_PTR(o, 0x28) = g_MoveTableBounceL;
         F_U8(o, 0xA5) = 1;
         F_U8(o, 0xA) = 2;
         F_S32(o, 0x8C) = 0;
@@ -1522,7 +1522,7 @@ void Item_Bounce(u8 *o) {
         } else {
             F_S16(o, 0x7E) = -0x200;
         }
-        F_PTR(o, 0x28) = D_80077274;
+        F_PTR(o, 0x28) = g_MoveTableBounceK;
         F_U8(o, 5)++;
         if (g_GameState.stage == 0) {
             F_PTR(o, 0x24) = (u8 *)D_8013A44C;
@@ -1566,7 +1566,7 @@ void Item_Bounce(u8 *o) {
     }
 }
 
-extern u8 D_8009C616;
+extern u8 g_VisitedStageMask;
 extern void x04_SetProgressBit(u8);
 extern void common_SpawnSixOffsetEffects(u8 *, s32, s32, s32);
 
@@ -1626,7 +1626,7 @@ void Container_UpdateAndOpen(u8 *obj) {
             if (g_Stage == 0) {
                 u8 *child;
 
-                D_8009C616 |= 1U << F_U8(obj, 3);
+                g_VisitedStageMask |= 1U << F_U8(obj, 3);
                 child = Actor_AllocEnemy();
                 if (child != NULL) {
                     F_U8(child, 0) = 1;

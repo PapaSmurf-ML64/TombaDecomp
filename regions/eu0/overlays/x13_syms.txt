@@ -473,7 +473,7 @@ D_eu0_x13_801148A0 = 0x801148A0;
 D_eu0_x13_801148AC = 0x801148AC;
 D_eu0_x13_801148C0 = 0x801148C0;
 D_eu0_x13_801148C8 = 0x801148C8;
-D_8009C642 = 0x8009CDCA; // absolute:True
+g_EndingBonusFlag = 0x8009CDCA; // absolute:True
 // Cross-area callback addresses referenced by common_text.s inside x13 VRAM range
 func_80115980 = 0x80115980; // type:func absolute:True
 func_801159E0 = 0x801159E0; // type:func absolute:True

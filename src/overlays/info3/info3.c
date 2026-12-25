@@ -390,7 +390,7 @@ void info3_PropTaskActive(Obj *obj) {
     }
 }
 
-extern u8 D_800118F0[];
+extern u8 g_InfoNpcIdleAnim[];
 extern void *g_MapAnimIdleDown;
 extern s32 sp_AreaSpriteModels[];
 extern u8 D_800EE034[];
@@ -408,7 +408,7 @@ void info3_PlayerInitFromMode(Obj *obj) {
        above them; struct-field accesses keep the remaining order. */
     g_PlayerWork = (u8 *)obj + OBJ_SIZE;
     if (obj->substate == 0) {
-        obj->anim = D_800118F0;
+        obj->anim = g_InfoNpcIdleAnim;
         Anim_ReloadCountdown(obj);
         state = g_PlayerWork;
 #ifndef VERSION_EU

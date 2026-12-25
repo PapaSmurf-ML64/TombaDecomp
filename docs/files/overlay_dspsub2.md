@@ -136,13 +136,13 @@ constant. The template supplies the colon between the hours and minutes.
 
 `dspsub2_SaveLoadConfirm` builds the visible list in `dspsub2_cardBlockIndices` and sorts it by
 save number. Loading skips empty entries. Saving includes them and can
-select the first empty entry when `D_8009BCDF` is 255. The menu moves
+select the first empty entry when `g_LastSaveSlot` is 255. The menu moves
 the cursor in 40-pixel steps. Separate prompts confirm an overwrite, a
 load or a new save. An overwrite preserves the last eight characters of
 the filename before erasing the file. A load tries up to three times and
 copies the save data only after the checksum passes.
 
-The first read of `D_8009BCDF` uses a volatile access so the search loop
+The first read of `g_LastSaveSlot` uses a volatile access so the search loop
 reloads the remembered number. Binding the address to `a1` before
 copying it to a local pointer keeps that reload outside the loop.
 

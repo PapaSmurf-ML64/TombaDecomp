@@ -5,7 +5,7 @@ extern s32 sp_RenderVerts;
 
 void x00_SpawnEffect7(Obj *, s16 *, s32);
 void x04_SpawnStageItemEffect(Obj *, s16 *, s32);
-extern u8 *D_8007EB44[];
+extern u8 *g_CollAttrTables[];
 void Obj_SpawnWithVelocity(s32, s32, s32, s32, s32, s32);
 s16 Coll_ResolveSlopedSideB(void *, s32, s32, s32);
 s32 Coll_ResolveSlopedSideA(void *, s32, s32, s32);
@@ -609,7 +609,7 @@ u8 *Coll_FindStripForX(x, table)
     u8 table;
 {
     /* Keep the table base and sign-extension temporaries in their retail registers. */
-    register u8 *base __asm__("$5") = D_8007EB44[table];
+    register u8 *base __asm__("$5") = g_CollAttrTables[table];
     register u32 shifted __asm__("$4") = (u32)x << 16;
     register s32 column __asm__("$2") = (s32)shifted >> 16;
     register u16 offset __asm__("$3");
@@ -1098,10 +1098,10 @@ s16 Coll_ProbeGroundThreePoints(Obj *obj, s32 yOffset, s32 keepY) {
 }
 
 extern s16 sp_GroundTopY;
-extern s16 D_8009B0D0, D_8009B0D4, D_8009B0D8, D_8009B0DC;
-extern s16 g_CollRecordSpan, D_8009B0E8, g_CollRecordFlags, D_8009B0F0;
-extern s16 D_8009B0F4, D_8009B0F8;
-extern u16 D_8009B0E4;
+extern s16 g_CollSurfaceY, g_CollSurfaceDelta, g_CollRecordCount, g_CollRecordTop;
+extern s16 g_CollRecordSpan, g_CollSlopeCellX, g_CollRecordFlags, g_CollSlopeMode;
+extern s16 g_CollSlopeStart, g_CollSlopeWidth;
+extern u16 g_CollRecordAttr;
 
 /* Adjust object Y by the first accepted ground span's distance from the probe. */
 s16 Coll_SnapToGround(p, x, probe)
@@ -1120,69 +1120,69 @@ s16 Coll_SnapToGround(p, x, probe)
     register u16 surface __asm__("$2");
     register s16 delta __asm__("$7");
 
-    D_8009B0D8 = *sp_CollRecords++;
-    if (D_8009B0D8) {
+    g_CollRecordCount = *sp_CollRecords++;
+    if (g_CollRecordCount) {
         seen = 0;
         do {
-            D_8009B0D8--;
-            D_8009B0E4 = *sp_CollRecords++;
-            if (D_8009B0E4 & 0x10) {
+            g_CollRecordCount--;
+            g_CollRecordAttr = *sp_CollRecords++;
+            if (g_CollRecordAttr & 0x10) {
                 sp_CollRecords += 3;
                 continue;
             }
-            if (!(D_8009B0E4 & 1)) {
+            if (!(g_CollRecordAttr & 1)) {
                 sp_CollRecords += 3;
                 seen++;
                 continue;
             }
-            D_8009B0DC = *sp_CollRecords++;
+            g_CollRecordTop = *sp_CollRecords++;
             g_CollRecordSpan = *sp_CollRecords++;
             g_CollRecordFlags = *sp_CollRecords++;
             if (seen) {
                 if (g_CollRecordSpan > 0) {
-                    if (y > D_8009B0DC + g_CollRecordSpan + 32) {
+                    if (y > g_CollRecordTop + g_CollRecordSpan + 32) {
                         return 0;
                     }
-                } else if (y > D_8009B0DC + 32) {
+                } else if (y > g_CollRecordTop + 32) {
                     break;
                 }
             }
             seen++;
-            top = D_8009B0DC;
+            top = g_CollRecordTop;
             if (!g_CollRecordSpan) {
-                D_8009B0D0 = top;
+                g_CollSurfaceY = top;
             } else {
-                D_8009B0F4 = g_CollRecordFlags & 15;
-                D_8009B0F8 = (g_CollRecordFlags >> 4) & 15;
-                if (!D_8009B0F8) {
+                g_CollSlopeStart = g_CollRecordFlags & 15;
+                g_CollSlopeWidth = (g_CollRecordFlags >> 4) & 15;
+                if (!g_CollSlopeWidth) {
                     if (g_CollRecordSpan > 0) {
-                        D_8009B0D0 = top;
+                        g_CollSurfaceY = top;
                     } else {
-                        D_8009B0D0 = top + g_CollRecordSpan;
+                        g_CollSurfaceY = top + g_CollRecordSpan;
                     }
                 } else {
-                    D_8009B0E8 = x & 7;
-                    D_8009B0D0 = top + g_CollRecordSpan * (D_8009B0E8 - D_8009B0F4) / D_8009B0F8;
+                    g_CollSlopeCellX = x & 7;
+                    g_CollSurfaceY = top + g_CollRecordSpan * (g_CollSlopeCellX - g_CollSlopeStart) / g_CollSlopeWidth;
                 }
             }
-            surface = D_8009B0D0;
+            surface = g_CollSurfaceY;
             delta = surface - y;
-            D_8009B0D4 = delta;
-            D_8009B0F0 = g_CollRecordFlags >> 8;
-            if (D_8009B0F0 == 1) {
+            g_CollSurfaceDelta = delta;
+            g_CollSlopeMode = g_CollRecordFlags >> 8;
+            if (g_CollSlopeMode == 1) {
                 margin = g_CollRecordFlags & 15;
-                D_8009B0F4 = margin;
+                g_CollSlopeStart = margin;
                 margin = (x & 7) - margin + 16;
-                D_8009B0E8 = x & 7;
+                g_CollSlopeCellX = x & 7;
                 if (-delta >= margin || delta > 0) {
                     continue;
                 }
-            } else if (D_8009B0F0 == 2) {
+            } else if (g_CollSlopeMode == 2) {
                 margin = g_CollRecordFlags & 15;
-                D_8009B0F8 = (g_CollRecordFlags >> 4) & 15;
-                D_8009B0F4 = margin;
-                margin = margin + D_8009B0F8 - (x & 7) + 16;
-                D_8009B0E8 = x & 7;
+                g_CollSlopeWidth = (g_CollRecordFlags >> 4) & 15;
+                g_CollSlopeStart = margin;
+                margin = margin + g_CollSlopeWidth - (x & 7) + 16;
+                g_CollSlopeCellX = x & 7;
                 if (-delta >= margin || delta > 0) {
                     continue;
                 }
@@ -1193,15 +1193,15 @@ accept:
             obj->y.h.i += delta;
             obj->y.h.frac = 0;
             sp_GroundSlope = g_CollRecordSpan;
-            sp_GroundTopY = D_8009B0DC;
-            sp_GroundAttr = D_8009B0E4;
-            sp_GroundSurface = (D_8009B0E4 & 0xE00) >> 9;
+            sp_GroundTopY = g_CollRecordTop;
+            sp_GroundAttr = g_CollRecordAttr;
+            sp_GroundSurface = (g_CollRecordAttr & 0xE00) >> 9;
             return 1;
 checkHeight:
             if (delta <= 0) {
                 goto accept;
             }
-        } while (D_8009B0D8);
+        } while (g_CollRecordCount);
     }
     return 0;
 }
@@ -1296,7 +1296,7 @@ loop_top:
                 register u32 tbl asm("v1") = m & 0xFF00;
                 if (tbl != 0xFF00) {
                     register u32 keep asm("a1") = tbl;
-                    u8 *base = D_8007EB44[(u8)keep];
+                    u8 *base = g_CollAttrTables[(u8)keep];
                     u16 *offp;
                     register u32 off asm("v1");
                     register u16 *res asm("v0");
@@ -1896,7 +1896,7 @@ s16 Coll_ResolveSlopedSideB(p, xArg, yArg, modeArg)
 
     x = xArg;
     {
-        /* Copy modeArg into v1 before the count branch so D_8007EB44 indexing stays in v0/v1. */
+        /* Copy modeArg into v1 before the count branch so g_CollAttrTables indexing stays in v0/v1. */
         register s32 m asm("v1") = modeArg;
         savedY = yArg;
         if ((count = (s16)*sp_CollRecords++)) {
@@ -1909,7 +1909,7 @@ s16 Coll_ResolveSlopedSideB(p, xArg, yArg, modeArg)
             }
             {
                 register u32 idx asm("v0") = m & 0xFF;
-                register u8 **base asm("v1") = D_8007EB44;
+                register u8 **base asm("v1") = g_CollAttrTables;
                 register u8 **tbl asm("v0") = (u8 **)((u8 *)base + (idx << 2));
                 startX = x;
                 savedTable = tbl;

@@ -44,7 +44,7 @@ void x02_SelectSubstateProgFlagsReset(Obj *obj) {
 
 void x02_ChangeStartingFrameRequestedAnim(Obj *obj, s16 animation, s16 frame);
 void Gfx_DrawScreenFade(s32);
-extern u8 g_PlayerHitFlag, g_CameraTransitionFlag, D_8009C352, g_EvBaronsStrength, g_EvAMansBestFriend, D_8009C41A;
+extern u8 g_PlayerHitFlag, g_CameraTransitionFlag, D_8009C352, g_EvBaronsStrength, g_EvAMansBestFriend, g_InvBaron;
 
 /* Run the progress sequence with orbiting sprites and timed dialogue. */
 void x02_RunProgSeqOrbitSprites(Obj *obj) {
@@ -664,7 +664,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
         actor->xRef->h.i--;
         Anim_Tick(actor);
         if (--obj->clut <= 0) {
-            if (!D_8009C41A) {
+            if (!g_InvBaron) {
                 Inventory_Add(14, 1, 1);
             }
             actor->state = 3;

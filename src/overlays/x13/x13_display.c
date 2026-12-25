@@ -6,7 +6,7 @@ typedef struct {
 
 extern X13Command *x13_spawnList[];
 extern s16 D_80117550[], D_80117552[];
-extern u16 D_8009C642;
+extern u16 g_EndingBonusFlag;
 extern s32 x13_playTimeHours, x13_playTimeMinutes, x13_eventsTotal, x13_eventsCleared;
 #ifdef VERSION_JP
 extern char g_DebugTextBuf[];
@@ -246,7 +246,7 @@ void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
                 }
                 break;
             case 6:
-                if (!D_8009C642) {
+                if (!g_EndingBonusFlag) {
                     obj->parent = Text_CreateAtPos(3, 2, 160, 160);
                     obj->timer = 360;
                     obj->substate++;
@@ -298,7 +298,7 @@ void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
             case 1:
                 x13_DrawScoreboard(x13_playTimeHours, x13_playTimeMinutes, x13_eventsTotal, x13_eventsCleared);
                 if (sp_PadPressed & 0x6008) {
-                    if (g_EvTheFlowerTower == 0xFF && g_EvPlantFlowerGarden == 0xFF && D_8009C642 && g_EvTheCuteWitch == 0xFF) {
+                    if (g_EvTheFlowerTower == 0xFF && g_EvPlantFlowerGarden == 0xFF && g_EndingBonusFlag && g_EvTheCuteWitch == 0xFF) {
                         g_GameState.unk3D = 3;
                         obj->substate = 11;
                     } else {
@@ -318,7 +318,7 @@ void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
                 break;
             case 3:
                 if (!--obj->timer || obj->parent->substate3 == 1) {
-                    if (g_EvPlantFlowerGarden == 0xFF && D_8009C642 && g_EvTheCuteWitch == 0xFF) {
+                    if (g_EvPlantFlowerGarden == 0xFF && g_EndingBonusFlag && g_EvTheCuteWitch == 0xFF) {
                         obj->timer = 1;
                         obj->substate = 9;
                     } else {
@@ -338,7 +338,7 @@ void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
                 break;
             case 5:
                 if (!--obj->timer || obj->parent->substate3 == 1) {
-                    if (D_8009C642 && g_EvTheCuteWitch == 0xFF) {
+                    if (g_EndingBonusFlag && g_EvTheCuteWitch == 0xFF) {
                         obj->timer = 1;
                         obj->substate = 9;
                     } else {
@@ -348,7 +348,7 @@ void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
                 }
                 break;
             case 6:
-                if (!D_8009C642) {
+                if (!g_EndingBonusFlag) {
                     obj->parent = Text_CreateAtPos(3, 2, 160, 160);
                     obj->timer = 360;
                     obj->substate++;

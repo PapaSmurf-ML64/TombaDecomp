@@ -15,9 +15,9 @@ Functions are listed in address order.
 | 8002F05C | Spawns a type-0x12 sprite child of `src` at integer (x, y, z), taking its frame/clut from g_CurrentEffect. | matched |
 | 8002F138 | If g_ParasolEquipped is set, spawns a type-0x12 sprite at the player's position facing the same way (probably a shadow/effect). | matched |
 | 8002F220 | Maintain the player-aligned sprite and select its height. | matched |
-| 8002F404 | Object state machine on +4: 0 = place in front of the player (8 px toward its facing, 16 below) with anim D_80012354[type], 1 = animate (Obj_DispatchIfVisible/Anim_Tick) while +1 is set, 2 advance, 3 free. | matched |
+| 8002F404 | Object state machine on +4: 0 = place in front of the player (8 px toward its facing, 16 below) with anim g_FollowEffectAnims[type], 1 = animate (Obj_DispatchIfVisible/Anim_Tick) while +1 is set, 2 advance, 3 free. | matched |
 | 8002F56C | Initialize and update the timed rising sprite. | matched |
-| 8002F7C8 | Call the handler in D_8007C848 selected by state byte [3]. | matched |
+| 8002F7C8 | Call the handler in g_EffectStateHandlers selected by state byte [3]. | matched |
 | 8002F804 | Spawns a type-0x13 child sprite of `src` at its position; mode a1 == 0 uses clut (0x80,0x1F0) and texture sp_EffectTexSlot, otherwise frame 0x14 with texture sp_CommonEffectModel one layer in front of the player. | matched |
 | 8002F948 | Clears g_PlayerInteractHit and runs the player's per-type routine (overlay code) selected by player type +2. Proposed name: `Player_RunTypeRoutine`. | matched |
 | 8002FA24 | Process the timed text command stream and pause inputs. Proposed name: `Text_ProcessCommands`. | matched |
@@ -34,11 +34,11 @@ Functions are listed in address order.
 | 800316EC | Appends command v to list o+0xCA: allocates a slot via ImageSlot_Acquire(list, v & 0xFFF) and records it with a position (type 0x4000: o+0xC2/0xC4 - 16, else the cursor o+0xCE/0xD0); except for type 0x6000 the cursor x advances by the slot's width. | matched |
 | 80031868 | Pass the object to the stage-specific handler in info2. | matched |
 | 80031908 | Initialize, animate, or release the rising sprite. | matched |
-| 80031B18 | Timed object: 0 init (anim D_800122B0[variant], timer = +0xB4), 1 wait the timer, then reload it from +0xB6 and run ObjList3_Push each frame until it expires again; 2 advance, 3 free. | matched |
+| 80031B18 | Timed object: 0 init (anim g_TimedEffectAnims[variant], timer = +0xB4), 1 wait the timer, then reload it from +0xB6 and run ObjList3_Push each frame until it expires again; 2 advance, 3 free. | matched |
 | 80031C90 | Initialize and update the type-0x31 sprite. | matched |
 | 80031F00 | Spawns an object of type 0x31 at (a0, a1, a2) (integer coords, stored as 16.16). | matched |
 | 80031F88 | Update the type-0x32 sprite and place its child. | matched |
-| 80032230 | Probably an object init: sets class/type 0x32, timers and flags, takes the model pointer from sp_CommonEffectModel and the per-variant data from D_80012368[+0xAC], then calls Anim_ReloadCountdown. | matched |
+| 80032230 | Probably an object init: sets class/type 0x32, timers and flags, takes the model pointer from sp_CommonEffectModel and the per-variant data from g_BurstEmitterAnim[+0xAC], then calls Anim_ReloadCountdown. | matched |
 | 800322A4 | Spawns a type-0x32 object with variant a0 at (a1, a2, a3); +0x20 is set per variant (0x10/0x18/0x20). | matched |
 | 80032374 | Object init from g_EffectAnimSets[type] (type 9 uses entry 0): sets +0x1E, the texture data and anim pointer, then common sprite flags; advances state +4. | matched |
 | 800324B4 | Object step on sub-state +6: 0 = init (anim data from g_EffectAnimTable[type][variant], copy player layer, priority 0x7F or 0x40 when g_PlayerOutfit == 3), 1 = run Anim_Tick and switch to state 2 when it finishes or +1 clears. | matched |
@@ -114,7 +114,7 @@ bit 7 of byte `0x1C`, and writes `0x4D` to byte `0x1D`.
 
 Mode 0 also stores `GetClut(0x80, 0x1F0)` at offset 8.
 `Obj_DispatchSubtype7C848` uses object byte 3 to index the handler array
-at `D_8007C848` and passes the object to that handler.
+at `g_EffectStateHandlers` and passes the object to that handler.
 
 `Player_RunTypeRoutine` clears `g_PlayerInteractHit` before using the same
 player callback selection described for text exit commands.
@@ -158,8 +158,8 @@ Each path loads the selected animation word into offset
 
 | Player condition | Animation source | Angle at `0x8C` |
 |---|---|---|
-| `g_PlayerSubstate` is 2, signed `D_800A5416` is at least −199, and `g_PlayerGroundState` is nonzero | `g_EffectDefaultAnim` | Copy `g_PlayerRotZ` if `D_800A5416` is positive and the first halfword through `g_PlayerAnim` is `0x47`. |
-| `g_PlayerSubstate` is 4 and signed `D_800A5416` is at least −199 | `g_EffectDefaultAnim` | Copy `g_PlayerRotZ` if `D_800A5416` is positive. |
+| `g_PlayerSubstate` is 2, signed `g_PlayerVelY2` is at least −199, and `g_PlayerGroundState` is nonzero | `g_EffectDefaultAnim` | Copy `g_PlayerRotZ` if `g_PlayerVelY2` is positive and the first halfword through `g_PlayerAnim` is `0x47`. |
+| `g_PlayerSubstate` is 4 and signed `g_PlayerVelY2` is at least −199 | `g_EffectDefaultAnim` | Copy `g_PlayerRotZ` if `g_PlayerVelY2` is positive. |
 | Other | `D_80014C90` | Add 32 to `g_PlayerRotZ` when bit 0 of `g_PlayerDirFlags` is clear or subtract 32 when it is set. Keep the low eight bits. |
 
 The update copies the player's integer X and Z and sets Y to
@@ -209,7 +209,7 @@ to state 3, which calls `Actor_FreeEffect`.
 ## Timed rising sprite in `Obj_UpdateRisingOscSprite`
 
 State 0 requires substate byte 5 to be zero. It selects an
-animation word from `D_80012354` using the sum of object
+animation word from `g_FollowEffectAnims` using the sum of object
 bytes 3 and `0xC`, stores it at `0x24`, and calls
 `Anim_ReloadCountdown`. It takes the player's integer X and Z,
 sets integer Y to the player's Y minus 8, and sets byte
@@ -530,7 +530,7 @@ Mode 1 calls `Sound_PlayGetChannel(12)` before allocation. Modes 2
 and 3 use the first argument to select a table from
 `D_8007CF6C`, then select a two-byte entry by current stage.
 If that entry's first byte is `0xFF`, they use the same
-stage index in `D_8007CF44`. Other modes use the first
+stage index in `g_StageCmdPairs`. Other modes use the first
 argument as a byte offset from the current stage's pointer
 in `D_8007D288`.
 
@@ -553,7 +553,7 @@ offset to the text block's group base halfword. Other modes
 take the entry offset from the stage-specific byte in
 `D_8007D288` and the group from `D_8007D274`. A stage-specific
 byte of `0xFF` instead uses the group and offset pair in
-`D_8007CF44`. The resulting text ID is stored at `0xC8`.
+`g_StageCmdPairs`. The resulting text ID is stored at `0xC8`.
 
 ### Initial command stream
 
@@ -612,7 +612,7 @@ State 2 advances to state 3, which calls `Actor_FreeEffect`.
 ## Timed object submission in `Effect_UpdateTimedSprite`
 
 State 0 uses object byte `0x0C` to select animation data from
-`D_800122B0` and copies the word at `sp_CommonEffectModel` to object
+`g_TimedEffectAnims` and copies the word at `sp_CommonEffectModel` to object
 offset `0x3C`. After calling `Anim_ReloadCountdown`, it clears substate
 byte 5 and loads the first countdown at `0x20` from the signed
 halfword at `0xB4`.
@@ -638,7 +638,7 @@ Subtype 1 initializes the object itself as an active state-1
 sprite. Higher subtypes skip initialization.
 
 Both initialized sprites use the animation word from
-`D_80012364` and the model word from `0x1F8002D8`, followed by
+`g_BurstEffectAnim` and the model word from `0x1F8002D8`, followed by
 `Anim_ReloadCountdown`. State 1 calls `Obj_DispatchIfVisible` and
 `Anim_Tick`, entering state 3 when the second call returns
 nonzero. State 3 calls `Actor_FreeEffect`. State 2 returns.
@@ -705,8 +705,8 @@ decrements the countdown, and copies the player's byte 1.
 The arithmetic writes back to a byte without saturation. The
 object advances to lifecycle state 2 and clears byte `0x6B`
 only when the decremented timer is negative. On that update,
-`Effect_FollowPlayerFade` also sets player byte 0 to 3 if `D_800A5478`
-is positive or 1 otherwise, and sets `D_800A5464` to 3.
+`Effect_FollowPlayerFade` also sets player byte 0 to 3 if `g_PlayerInvincTimer`
+is positive or 1 otherwise, and sets `g_PlayerJewelAura` to 3.
 
 Both update placement even on the expiry tick. They offset
 player X by +4 when bit 0 of the player's `0x2E` is set,

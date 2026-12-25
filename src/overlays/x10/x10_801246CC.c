@@ -3,7 +3,7 @@
 void x10_SelectInteractSubstatesContactBit(Obj *obj);
 
 extern SBoxAttr x10_objBoxesC[];
-extern u8 D_8009C4AB;
+extern u8 g_InvMinersHat;
 
 #ifdef VERSION_JP
 extern void Movie_SeekAndStartCd(s16);
@@ -121,7 +121,7 @@ void x10_OverlayStores16BitContinuation(Obj *obj) {
             obj->parent = Text_CreateDefault(4, 0, &pos);
             obj->substate2 = 90;
             X10_NEXT_STATE(obj) = 50;
-        } else if (obj->onFlaggedCell && D_8009C4AB) {
+        } else if (obj->onFlaggedCell && g_InvMinersHat) {
             pos = *(SPos *)&obj->x;
             obj->parent = Text_CreateDefault(4, 2, &pos);
             obj->substate2 = 90;
@@ -339,9 +339,9 @@ void x10_SelectAnimStartingFrameObj(Obj *obj, s16 anim, s16 frame) {
     Anim_Step(obj, frame);
 }
 
-extern u8 D_8009C44F[];
+extern u8 g_InvMathBead1[];
 extern u8 g_EvSourceOfEvilMagic, g_EvFiveGoldenItems;
-extern u8 D_8009C465, D_8009C469, D_8009C46A, D_8009C46B, D_8009C47F;
+extern u8 g_InvGoldMedal, g_InvGoldenLeafButterfly, g_InvGoldenFruit, g_InvGoldFlower, g_InvGoldCandy;
 
 /* Select the interaction substates from the contact bit and progress flags. */
 void x10_SelectInteractSubstatesContactBit(Obj *obj) {
@@ -354,7 +354,7 @@ void x10_SelectInteractSubstatesContactBit(Obj *obj) {
         obj->dirFlags = obj->onFlaggedCell & 1;
         complete = 1;
         for (i = 0; i < 10; i++) {
-            if (!D_8009C44F[i]) {
+            if (!g_InvMathBead1[i]) {
                 complete = 0;
             }
         }
@@ -366,19 +366,19 @@ void x10_SelectInteractSubstatesContactBit(Obj *obj) {
             goto reset;
         } else if (g_EvSourceOfEvilMagic && g_EvPowerUpForTools == 0xFF) {
             count = 0;
-            if (D_8009C465) {
+            if (g_InvGoldMedal) {
                 count++;
             }
-            if (D_8009C469) {
+            if (g_InvGoldenLeafButterfly) {
                 count++;
             }
-            if (D_8009C46A) {
+            if (g_InvGoldenFruit) {
                 count++;
             }
-            if (D_8009C46B) {
+            if (g_InvGoldFlower) {
                 count++;
             }
-            if (D_8009C47F) {
+            if (g_InvGoldCandy) {
                 count++;
             }
             if (count == 5) {

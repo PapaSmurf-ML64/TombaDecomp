@@ -444,7 +444,7 @@ void x01_DriftInWavePauseRev(Obj *obj) {
 }
 
 extern void *D_8013DA54;
-extern u8 D_8009C41C;
+extern u8 g_InvLeafButterfly;
 
 #ifndef VERSION_JP
 /* Align the player with the object and hold the control flags for 250 ticks. */
@@ -459,7 +459,7 @@ void x01_AlignPlayerObjHoldCtrl(Obj *obj) {
         obj->dispatchList |= 0x80;
         /* fall through */
     case 1:
-        if (D_8009C217 == 1 && !D_8009C41C && !g_EvLeafButterflies) {
+        if (D_8009C217 == 1 && !g_InvLeafButterfly && !g_EvLeafButterflies) {
             g_InputLocked = 1;
             g_EventLocked = 1;
             g_GameState.unk6 = 1;
@@ -763,7 +763,7 @@ void x01_DispatchSpriteMoveCountCompleted(Obj *obj) {
                 obj->anim = D_8013DA54;
                 Anim_ReloadCountdown(obj);
 #ifdef VERSION_JP
-                if (D_8009C217 == 1 && !D_8009C41C) {
+                if (D_8009C217 == 1 && !g_InvLeafButterfly) {
                     Audio_StartUncachedEntry(178, 0, 0);
                 }
 #endif

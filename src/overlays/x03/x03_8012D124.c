@@ -633,7 +633,7 @@ void x03_RevVertMotionHoverTracking(Obj *obj) {
         Event_SetFlagAndSpawnMarker(1, 6);
         obj->depth = -7;
         obj->velY = 768;
-        obj->moveTable = D_800771F0;
+        obj->moveTable = g_MoveTableBounceI;
         obj->onFlaggedCell = 0;
         obj->rot = 0;
         ANIMATION(obj) = 10;

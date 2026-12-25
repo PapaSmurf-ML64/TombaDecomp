@@ -2,7 +2,7 @@
 
 extern SAnimSet x17_animsA[];
 extern SAnimSet x17_animsB[];
-extern u8 g_EvWiseMan10000, D_8009C349, D_8009C4A7;
+extern u8 g_EvWiseMan10000, D_8009C349, g_InvKeyToOlPond;
 
 extern void *D_8011B4E0;
 extern void *D_8011B4E8;
@@ -316,7 +316,7 @@ void x17_RunOneTwoContactInteract(Obj *obj) {
             obj->timer = 4;
             obj->anim = x17_animsA[obj->subtype].anims[0];
             Anim_Step(obj, 0);
-            if (!D_8009C4A7) {
+            if (!g_InvKeyToOlPond) {
                 Inventory_Add(0x9B, 1, 1);
                 obj->timer = 200;
             }

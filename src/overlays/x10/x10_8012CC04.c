@@ -1,7 +1,7 @@
 #include "common.h"
 
 extern SBoxAttr x10_objBoxesB[];
-extern u8 D_8009C334, D_8009C332, g_EvTakeOut, D_8009C4A6;
+extern u8 D_8009C334, D_8009C332, g_EvTakeOut, g_InvYansLunchBox;
 
 /* Handle contact, branch through the dialogue sequence, and bounce until inactive. */
 void x10_HandleContactBranchDialogSeq(Obj *obj) {
@@ -91,7 +91,7 @@ void x10_HandleContactBranchDialogSeq(Obj *obj) {
         Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            if (!D_8009C4A6) {
+            if (!g_InvYansLunchBox) {
                 obj->anim = x10_objBoxesB[obj->subtype].anims[0];
                 Anim_ReloadCountdown(obj);
                 pos = *(SPos *)&obj->x;

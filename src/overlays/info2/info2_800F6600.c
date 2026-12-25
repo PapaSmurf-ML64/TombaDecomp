@@ -353,7 +353,7 @@ void info2_DialogueTwoSpeakersA(Obj *obj) {
     }
 }
 
-extern u8 g_EvSomeCheesePlease, D_8009C374, D_8009C443;
+extern u8 g_EvSomeCheesePlease, D_8009C374, g_InvCheese;
 extern u8 D_8009C253;
 
 /* Select the conversation by progress, exchange items and release the player after a delay. */
@@ -480,9 +480,9 @@ void info2_DialogueItemExchange(Obj *obj) {
             pos.x -= 80;
             pos.y += 160;
 #ifdef VERSION_JP
-            if (D_8009C443 < 10) {
+            if (g_InvCheese < 10) {
                 obj->substate2 = 9;
-            } else if (D_8009C443 >= 15) {
+            } else if (g_InvCheese >= 15) {
                 speaker->parent = Text_CreateDefault(2, 0x2F, &pos);
                 obj->substate2 = 8;
             } else {
@@ -492,9 +492,9 @@ void info2_DialogueItemExchange(Obj *obj) {
 #else
             switch (D_8009C374) {
             case 0:
-                if (D_8009C443 < 10) {
+                if (g_InvCheese < 10) {
                     obj->substate2 = 9;
-                } else if (D_8009C443 >= 15) {
+                } else if (g_InvCheese >= 15) {
                     Inventory_Remove(0x37, 15);
                     speaker->parent = Text_CreateDefault(2, 0x2F, &pos);
                     obj->substate2 = 8;
@@ -505,7 +505,7 @@ void info2_DialogueItemExchange(Obj *obj) {
                 }
                 break;
             case 1:
-                if (D_8009C443 >= 5) {
+                if (g_InvCheese >= 5) {
                     Inventory_Remove(0x37, 5);
                     speaker->parent = Text_CreateDefault(2, 0x2F, &pos);
                     obj->substate2 = 8;
@@ -528,7 +528,7 @@ void info2_DialogueItemExchange(Obj *obj) {
             speaker->parent->state = 3;
             Inventory_Add(0x1F, 1, 1);
             Inventory_Add(0x1F, 1, 1);
-            Inventory_Remove(0x37, D_8009C443);
+            Inventory_Remove(0x37, g_InvCheese);
             Audio_InvalidateAndRestart(0x2F, 0);
             obj->substate2 = 9;
 #else
@@ -554,7 +554,7 @@ void info2_DialogueItemExchange(Obj *obj) {
 #ifdef VERSION_JP
             speaker->parent->state = 3;
             Inventory_Add(0x5E, 1, 1);
-            Inventory_Remove(0x37, D_8009C443);
+            Inventory_Remove(0x37, g_InvCheese);
             Audio_InvalidateAndRestart(0x2F, 0);
             obj->substate2 = 9;
 #else
@@ -900,16 +900,16 @@ void info2_SceneStepA(Obj *obj) {
     }
 }
 
-extern Obj *D_8009E650;
+extern Obj *g_SceneSpeakerObj;
 
-/* Probably: as info2_SceneStepA, with the speaker D_8009E650, by step unk6:
+/* Probably: as info2_SceneStepA, with the speaker g_SceneSpeakerObj, by step unk6:
    0 = start the talk facing unk69 - 1; 1 = spawn the helper (kind 2/0x49
    once C13D is 0xFF, else 2/0x37); 2 = when the helper reaches state 2,
    pick the speaker's next move by the player's height and C258/C13D;
    3 = walk the speaker down to y 0x146, then set C258 to 2; 9 = restore
    player control and finish. */
 void info2_SceneStepB(Obj *obj) {
-    Obj *speaker = D_8009E650;
+    Obj *speaker = g_SceneSpeakerObj;
     SPos pos;
     Obj *helper;
 

@@ -406,7 +406,7 @@ void x00_InteractionScript(Obj *obj) {
             break;
         case 26: {
 #ifdef VERSION_JP
-            D_8009C10B[0] = 255;
+            g_PauseMenuMode[0] = 255;
             obj->unkB6++;
 #else
             s32 health = g_GameState.healthMax;

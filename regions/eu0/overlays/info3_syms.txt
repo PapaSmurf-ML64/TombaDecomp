@@ -65,5 +65,5 @@ D_800EE0D0 = 0x800EE864;
 D_800EE0FC = 0x800EE890;
 D_800EE27C = 0x800EEA10;
 info3_variantAnims = 0x800F0EB0;
-D_800118F0 = 0x80011790; // absolute:True
+g_InfoNpcIdleAnim = 0x80011790; // absolute:True
 g_MapView = 0x800A4168; // absolute:True

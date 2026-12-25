@@ -32,7 +32,7 @@ void x10_RunDialogs69Restore(Obj *obj) {
             obj->anim = x10_objBoxesA[obj->subtype].anims[2];
             Anim_Step(obj, 0);
             for (i = 0; i < 10; i++) {
-                Inventory_Remove(i + 0x43, D_8009C44F[i]);
+                Inventory_Remove(i + 0x43, g_InvMathBead1[i]);
             }
             obj->substate2++;
         }

@@ -1033,7 +1033,7 @@ void x03_CoordPairedObjsPausePlayer(Obj *obj) {
         case 8:
             state = x03_SignalPlayerStateSlideLeft(obj);
 #ifdef VERSION_JP
-            if (D_8009C441) {
+            if (g_InvBigKey) {
                 if (state == 2) {
                     obj->substate3 = 1;
                 }
@@ -1068,7 +1068,7 @@ void x03_CoordPairedObjsPausePlayer(Obj *obj) {
                 break;
             }
 #else
-            if (D_8009C441) {
+            if (g_InvBigKey) {
                 if (state == 2 && g_EvLargeKeyHole != 255) {
                     obj->substate3 = 4;
                     *(s16 *)((u8 *)obj + 0xAC) = 55;

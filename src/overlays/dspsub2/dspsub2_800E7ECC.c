@@ -28,7 +28,7 @@ extern char dspsub2_cardPathBuf[], dspsub2_cardFileNameBuf[], D_800E7468[], dsps
 extern s16 sp_CardSlotIdx;
 extern char *D_800F6520[];
 #endif
-extern u8 D_8009BCDF;
+extern u8 g_LastSaveSlot;
 s32 erase(char *);
 
 #define CARD_INDEX(i) dspsub2_cardBlockIndices[menu->slot][i]
@@ -79,7 +79,7 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
                 }
             }
             {
-                struct { u8 x; } *last = (void *)&D_8009BCDF;
+                struct { u8 x; } *last = (void *)&g_LastSaveSlot;
 
                 if (last->x == 255) {
                     if (menu->saving) {
@@ -109,7 +109,7 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
             if (dspsub2_scrollTopY < 0) {
                 dspsub2_scrollTopY = 0;
             }
-            D_8009BCDF = card->slots[dspsub2_cardBlockIndices[0][menu->unk16]];
+            g_LastSaveSlot = card->slots[dspsub2_cardBlockIndices[0][menu->unk16]];
             menu->prompt++;
         }
         break;
@@ -168,7 +168,7 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
                 Sound_PlayGetChannel(8);
             }
         } else {
-            D_8009BCDF = card->slots[dspsub2_cardBlockIndices[0][menu->unk16]];
+            g_LastSaveSlot = card->slots[dspsub2_cardBlockIndices[0][menu->unk16]];
             if (sp_PadPressed & 0x40) {
                 Sound_Play(27, 28);
                 return -1;
@@ -320,7 +320,7 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
             if (dspsub2_scrollTopY < 0) {
                 dspsub2_scrollTopY = 0;
             }
-            D_8009BCDF = card->slots[CARD_SELECTION];
+            g_LastSaveSlot = card->slots[CARD_SELECTION];
             menu->prompt = 2;
         }
         break;
@@ -359,7 +359,7 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
                 u8 *last;
                 register u32 selected asm("v1");
 
-                address = &D_8009BCDF;
+                address = &g_LastSaveSlot;
                 last = address;
                 selected = *(volatile u8 *)last;
                 if (selected == 255) {
@@ -390,7 +390,7 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
             if (dspsub2_scrollTopY < 0) {
                 dspsub2_scrollTopY = 0;
             }
-            D_8009BCDF = card->slots[CARD_SELECTION];
+            g_LastSaveSlot = card->slots[CARD_SELECTION];
             menu->prompt++;
         }
         break;
@@ -434,7 +434,7 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
                 menu->phase++;
             }
         } else {
-            D_8009BCDF = card->slots[CARD_SELECTION];
+            g_LastSaveSlot = card->slots[CARD_SELECTION];
             if (sp_PadPressed & 0x2000) {
                 Sound_Play(27, 28);
                 return -1;
@@ -1047,7 +1047,7 @@ s32 dspsub2_SaveLoadInput(void) {
     return result;
 }
 
-extern u8 D_8009BCDA, D_8009BCDB, D_8009BCFA;
+extern u8 g_SaveHeaderMarker, g_SavePlayFlag, D_8009BCFA;
 extern u8 g_SaveTextSpeed, g_SaveSoundMode, D_8009C64E;
 extern u8 dspsub2_saveHeaderMagic1, dspsub2_saveHeaderType, dspsub2_saveHeaderBlocks, dspsub2_saveDataBuf[];
 typedef struct { s8 bytes[2]; } CardGlyph;
@@ -1089,7 +1089,7 @@ void dspsub2_BuildSaveBlock(s32 slot) {
     memset(block, 0, 8192);
     D_8009C61C = *(PlayerPosition *)&g_Player.x;
     g_AreaEntry = 0;
-    D_8009BCDA = 1;
+    g_SaveHeaderMarker = 1;
     *block = 'S';
     dspsub2_saveHeaderMagic1 = 'C';
     dspsub2_saveHeaderType = 0x13;
@@ -1149,7 +1149,7 @@ void dspsub2_BuildSaveBlock(s32 slot) {
     /* Struct-field writes set MEM_IN_STRUCT_P so sched1 keeps the table
      * pointer load after the save-header stores. */
     (*(struct { u16 x; } *)&g_AreaEntry).x = 0;
-    (*(struct { u8 x; } *)&D_8009BCDA).x = 1;
+    (*(struct { u8 x; } *)&g_SaveHeaderMarker).x = 1;
     *block = 'S';
     (*(struct { u8 x; } *)&dspsub2_saveHeaderMagic1).x = 'C';
     (*(struct { u8 x; } *)&dspsub2_saveHeaderType).x = 0x11;
@@ -1161,7 +1161,7 @@ void dspsub2_BuildSaveBlock(s32 slot) {
     *(CardTitle *)(block + 4) = *D_800F6538[sp_CardSlotIdx];
 #else
     g_AreaEntry = 0;
-    D_8009BCDA = 1;
+    g_SaveHeaderMarker = 1;
     *block = 'S';
     dspsub2_saveHeaderMagic1 = 'C';
     dspsub2_saveHeaderType = 0x13;
@@ -1229,7 +1229,7 @@ void dspsub2_BuildSaveBlock(s32 slot) {
 #endif
     }
 
-    v = D_8009BCDB;
+    v = g_SavePlayFlag;
     t = v / 10;
     digit = digits;
     *digit++ = t % 10;

@@ -38,7 +38,7 @@ void x09_SelectSpriteSubtypeAnimRel(Obj *obj) {
             obj->renderFlags = 1;
             obj->tpage = 4;
             obj->z.h.i = 200;
-            /* Read D_8009C436 after the depth store via the game-state array. */
+            /* Read g_InvNavyEvilPigBag after the depth store via the game-state array. */
             if (!g_GameState.unk796) {
                 obj->originX = 76;
             } else {

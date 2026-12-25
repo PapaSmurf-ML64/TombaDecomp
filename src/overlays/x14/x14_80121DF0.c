@@ -368,7 +368,7 @@ checked:
             g_PlayerRotZ = 0;
             g_PlayerState = 1;
             g_PlayerSubstate2 = 1;
-            D_800A5416 = 512;
+            g_PlayerVelY2 = 512;
             obj->active = 2;
             obj->state++;
             break;

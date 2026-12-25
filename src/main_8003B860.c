@@ -669,7 +669,7 @@ void Stage_SelectEntryEvent(void) {
     }
 }
 
-extern u32 D_8009C858;
+extern u32 g_CdLastStatus;
 
 /* Tick the stage-entry script in the areas that support it. */
 void Script_TickStageEntry(void) {
@@ -712,7 +712,7 @@ void Script_TickStageEntry(void) {
                     } while (result != 0);
                     status = ctx->waitState;
                 }
-                D_8009C858 = status;
+                g_CdLastStatus = status;
             }
             break;
         }
@@ -752,7 +752,7 @@ void Script_TickStageEntry(void) {
                     } while (result != 0);
                     status = ctx->waitState;
                 }
-                D_8009C858 = status;
+                g_CdLastStatus = status;
             }
             break;
         }
@@ -790,7 +790,7 @@ void Script_TickStageEntry(void) {
                     } while (result != 0);
                     status = ctx->waitState;
                 }
-                D_8009C858 = status;
+                g_CdLastStatus = status;
             }
             break;
         }
@@ -827,7 +827,7 @@ void Script_TickStageEntry(void) {
                     } while (result != 0);
                     status = ctx->waitState;
                 }
-                D_8009C858 = status;
+                g_CdLastStatus = status;
             }
             break;
         }

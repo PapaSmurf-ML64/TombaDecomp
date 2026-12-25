@@ -669,7 +669,7 @@ void x05_SpawnListTwoContactObjs(Obj *obj) {
         if (entry->flags == 0xFF) {
             break;
         }
-        if (*(s16 *)&entry->unk0E == 3 && !D_8009C442) {
+        if (*(s16 *)&entry->unk0E == 3 && !g_InvSmallKey) {
             continue;
         }
         if (entry->flags & 0x80) {

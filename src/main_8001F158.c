@@ -397,7 +397,7 @@ typedef struct {
     u16 argument;
 } SoundQueueEntry;
 
-extern SoundQueueEntry D_800A3068[];
+extern SoundQueueEntry g_SoundQueue[];
 extern s16 g_SoundQueueCount, g_SoundQueueRead, g_SoundQueueWrite;
 
 extern s16 g_BgmFadeInterval, g_BgmFadeTick, g_BgmFadeStep, g_BgmTargetVol;
@@ -430,7 +430,7 @@ void Sound_Update(void) {
         }
     }
     while (g_SoundQueueCount) {
-        command = D_800A3068[g_SoundQueueRead].command;
+        command = g_SoundQueue[g_SoundQueueRead].command;
         switch (command & 0xF000) {
         case 0:
             Sound_StartQueued(command);
@@ -1277,7 +1277,7 @@ s32 Sound_QueueCommand(command, argument)
     u16 next_count;
 
     for (i = 0; i < count; i++) {
-        if (D_800A3068[cursor].command == (u16)command) {
+        if (g_SoundQueue[cursor].command == (u16)command) {
             return -1;
         }
         cursor = (cursor + 1) & 0x7F;
@@ -1285,8 +1285,8 @@ s32 Sound_QueueCommand(command, argument)
 
     next_count = g_SoundQueueCount + 1;
     tail = g_SoundQueueWrite;
-    D_800A3068[tail].command = command;
-    D_800A3068[tail].argument = argument;
+    g_SoundQueue[tail].command = command;
+    g_SoundQueue[tail].argument = argument;
     g_SoundQueueWrite = (tail + 1) & 0x7F;
     g_SoundQueueCount = next_count;
     return 0;

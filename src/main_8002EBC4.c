@@ -4,7 +4,7 @@
 extern s16 g_HudFlashTimer;
 extern u8 sp_DialogSkipLocked;
 void Task_SaveSubstatesAndTransition(s32);
-extern s32 D_80012354[];
+extern s32 g_FollowEffectAnims[];
 extern u8 g_EffectAltAnim[], g_EffectDefaultAnim[];
 /* Per-type sprite setup table (12-byte entries). */
 typedef struct {
@@ -22,9 +22,9 @@ extern void info_SetModeDirAnim(Obj *, s32, s32);
 extern void info2_SetModeDirAnim(Obj *, s32, s32);
 extern void func_800E8758(Obj *, s32, s32);
 void Text_AppendGlyphCommand(u8 *, s16);
-extern s32 D_80012368[];
+extern s32 g_BurstEmitterAnim[];
 
-extern void (*D_8007C848[])(u8 *);
+extern void (*g_EffectStateHandlers[])(u8 *);
 
 /* Follow the parent at an eight-pixel offset selected by its direction. */
 void Obj_FollowParentOffset(u8 *o) {
@@ -284,14 +284,14 @@ void Obj_TrackPlayerHeight(Obj *obj) {
 }
 
 #define HI16(p) (((s16 *)&(p))[1])
-/* Object state machine on +4: 0 = place in front of the player (8 px toward its facing, 16 below) with anim D_80012354[type], 1 = animate (Obj_DispatchIfVisible/Anim_Tick) while +1 is set, 2 advance, 3 free. */
+/* Object state machine on +4: 0 = place in front of the player (8 px toward its facing, 16 below) with anim g_FollowEffectAnims[type], 1 = animate (Obj_DispatchIfVisible/Anim_Tick) while +1 is set, 2 advance, 3 free. */
 void Obj_UpdateFrontSprite(Obj *o) {
     switch (o->state) {
     case 0:
         if (o->substate == 0) {
             s32 b;
             s16 z;
-            o->anim = (void *)D_80012354[o->subtype];
+            o->anim = (void *)g_FollowEffectAnims[o->subtype];
             Anim_ReloadCountdown(o);
             b = HI16(g_Player.x);
             if (g_Player.dirFlags & 1) {
@@ -335,7 +335,7 @@ void Obj_UpdateRisingOscSprite(Obj *obj) {
     case 0:
         if (!obj->substate) {
             s32 type = obj->subtype;
-            obj->anim = (void *)D_80012354[obj->variant + type];
+            obj->anim = (void *)g_FollowEffectAnims[obj->variant + type];
             Anim_ReloadCountdown(obj);
             obj->x.h.i = g_Player.x.h.i;
             obj->y.h.i = g_Player.y.h.i - 8;
@@ -406,9 +406,9 @@ void Obj_UpdateRisingOscSprite(Obj *obj) {
     }
 }
 
-/* Call the handler in D_8007C848 selected by state byte [3]. */
+/* Call the handler in g_EffectStateHandlers selected by state byte [3]. */
 void Obj_DispatchSubtype7C848(u8 *obj) {
-    D_8007C848[obj[3]](obj);
+    g_EffectStateHandlers[obj[3]](obj);
 }
 
 /* Spawns a type-0x13 child sprite of `src` at its position; mode a1 == 0 uses clut (0x80,0x1F0) and texture sp_EffectTexSlot, otherwise frame 0x14 with texture sp_CommonEffectModel one layer in front of the player. */

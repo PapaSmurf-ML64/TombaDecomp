@@ -1180,7 +1180,7 @@ s32 x09_WaitTimedEventMirrorLinked(Obj *obj) {
 extern u8 g_EvMonsterHunt;
 #endif
 
-extern u8 D_8009C496, D_8009C3E6, D_8009C3EB;
+extern u8 g_InvRiseAndShinePowder, D_8009C3E6, D_8009C3EB;
 extern void *D_8012E254, *D_8012E258;
 
 /* Knocked away: bounce off walls and the floor a few times, then rise while spinning; on the last hit, wait and spawn object 0x8A or 12 (Probably: the reward). */
@@ -1510,7 +1510,7 @@ void x09_KnockedBounceOffWallsFloor(Obj *obj) {
     }
 }
 
-extern u16 D_8009C418;
+extern u16 g_InvTearJar;
 
 /* Spawn available pickups or initialize the linked sprite for this event. */
 void x09_SpawnAvailablePickupsInitLinked(Obj *obj) {
@@ -1519,7 +1519,7 @@ void x09_SpawnAvailablePickupsInitLinked(Obj *obj) {
 
     if (!(g_EvilPigsDefeated & 1)) {
         if (g_EvMonsterHunt == 0xFF) {
-            if (!D_8009C496 && !D_8009C3E6 && !obj->subtype) {
+            if (!g_InvRiseAndShinePowder && !D_8009C3E6 && !obj->subtype) {
                 pos[0].h.i = 0xD90;
                 pos[1].h.i = -0x244;
                 pos[2].h.i = 0xB9A;
@@ -1530,14 +1530,14 @@ void x09_SpawnAvailablePickupsInitLinked(Obj *obj) {
         }
         obj->clut = 0x78D2;
     } else {
-        if (!D_8009C496 && !D_8009C3E6 && !obj->subtype) {
+        if (!g_InvRiseAndShinePowder && !D_8009C3E6 && !obj->subtype) {
             pos[0].h.i = 0xD90;
             pos[1].h.i = -0x244;
             pos[2].h.i = 0xB9A;
             Obj_SpawnVelMode3(0x8A, 0, (s32)pos, 0, 0);
         }
         if (D_8009C3EB == 2) {
-            if (!D_8009C418 && !D_8009C3E9 && !obj->subtype) {
+            if (!g_InvTearJar && !D_8009C3E9 && !obj->subtype) {
                 pos[0].h.i = 0xBB8;
                 pos[1].h.i = -0x276;
                 pos[2].h.i = 0xB9A;
@@ -1572,7 +1572,7 @@ void x09_SpawnAvailablePickupsInitLinked(Obj *obj) {
     *(Obj **)((u8 *)obj + 0xA8) = linked;
 }
 
-extern u8 D_8009BCCC;
+extern u8 g_DepthLayerCur;
 extern void *D_8012E248;
 void x09_AimNearerScreenEdgeFly(Obj *obj);
 void x09_SwimBesideCarrierObjA8(Obj *obj);
@@ -1592,7 +1592,7 @@ void x09_MainStateMachineSpawnRun(Obj *obj) {
             Obj_DispatchIfVisible(obj);
             break;
         }
-        if (D_8009BCCC == 0x20) {
+        if (g_DepthLayerCur == 0x20) {
             break;
         }
         if (obj->contactState == 0) {
@@ -1677,7 +1677,7 @@ void x09_MainStateMachineSpawnRun(Obj *obj) {
         break;
     case 2:
         obj->scriptControl = 0;
-        if (D_8009BCCC == 0x20) {
+        if (g_DepthLayerCur == 0x20) {
             break;
         }
         if (obj->unkA7 == 1 && (u8)(obj->substate - 4) >= 2) {
@@ -2283,7 +2283,7 @@ s32 x09_CheckPlayerModePosStarting(void) {
     if (g_GameplayActive == 0 || g_GameState.unk0 != 0) {
         goto fail;
     }
-    if (g_PlayerHitFlag == 0 && D_800A5460 == 0) {
+    if (g_PlayerHitFlag == 0 && g_PlayerAltClutFlag == 0) {
         goto fail;
     }
     if ((u32)((u16)g_PlayerXRef[1] - 0x1034) >= 200) {
@@ -2316,7 +2316,7 @@ void x09_StartAreaEventPlayerMeets(Obj *obj) {
         if (g_GameplayActive == 0 || g_GameState.unk0 != 0) {
             goto fail;
         }
-        if (g_PlayerHitFlag == 0 && D_800A5460 == 0) {
+        if (g_PlayerHitFlag == 0 && g_PlayerAltClutFlag == 0) {
             goto fail;
         }
         if ((u32)((u16)g_PlayerXRef[1] - 0x1034) >= 200) {

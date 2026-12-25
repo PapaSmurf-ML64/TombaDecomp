@@ -373,7 +373,7 @@ void x09_RotRiseWaitMotionReaches(Obj *obj) {
     }
 }
 
-extern u8 D_8009C49E;
+extern u8 g_InvOrdinaryMushroom;
 extern u8 D_8012A5C4[];
 /* Event controller: set up unless done, run the event steps (or follow the parent), spawn and wake six parts, then rotate. */
 void x09_EventController(Obj *obj) {
@@ -382,7 +382,7 @@ void x09_EventController(Obj *obj) {
 
     switch (state) {
     case 0:
-        if (D_8009C49E) {
+        if (g_InvOrdinaryMushroom) {
             obj->state = 3;
             break;
         }
@@ -637,7 +637,7 @@ void x09_StartStage14Area5(Obj *obj) {
     }
 }
 
-extern u8 D_8009C436;
+extern u8 g_InvNavyEvilPigBag;
 extern u16 D_8012A5CC[];
 extern s16 D_8012A60C[];
 
@@ -651,7 +651,7 @@ void x09_AnimLinkedPartsDispatchMain(Obj *obj) {
 
     switch (state) {
     case 0:
-        if (!D_8009C436 || (g_EvilPigsDefeated & 0x20)) {
+        if (!g_InvNavyEvilPigBag || (g_EvilPigsDefeated & 0x20)) {
             obj->state = 3;
             break;
         }
@@ -1638,7 +1638,7 @@ void x09_SpinFallingPlayImpactAnim(Obj *obj) {
         obj->active = 2;
         obj->unkA5 = 0;
         obj->health = 0;
-        obj->moveTable = D_8007728C;
+        obj->moveTable = g_MoveTableBounceL;
         obj->drawMode = 2;
         break;
     case 1:
@@ -1702,7 +1702,7 @@ void x09_SpinFallingPlayImpactAnim(Obj *obj) {
     }
 }
 
-extern u8 D_8009C481, g_ItemHandlerIds[];
+extern u8 g_InvBluePowder, g_ItemHandlerIds[];
 extern void (*g_ItemCollectHandlers[])(Obj *);
 
 /* Initialize or release the item and dispatch its subtype-specific action. */
@@ -1710,9 +1710,9 @@ void x09_InitReleaseItemDispatchSubtype(Obj *obj) {
     switch (obj->state) {
     case 0:
 #ifdef VERSION_JP
-        if (D_8009C481 != 0) {
+        if (g_InvBluePowder != 0) {
 #else
-        if (D_8009C481 != 0 || g_MouseFormActive != 0) {
+        if (g_InvBluePowder != 0 || g_MouseFormActive != 0) {
 #endif
             obj->state = 3;
         } else {
@@ -3551,7 +3551,7 @@ void x09_JumpForwardCheckSideGround(Obj *obj) {
     if (obj->timer) obj->timer--;
 }
 
-extern u8 D_80077238[];
+extern u8 g_MoveTableBounceJ[];
 extern void *D_8012DDC0, *D_8012DDC8, *D_8012DDCC, *D_8012DDDC;
 
 /* Jump toward the target, drop when crossing it, and pick a new action after landing. */
@@ -3564,7 +3564,7 @@ void x09_JumpTowardTargetDropCrossing(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         do {
-            obj->moveTable = D_80077238;
+            obj->moveTable = g_MoveTableBounceJ;
             obj->groundState = 1;
             obj->velY = -1792;
         } while (0);
@@ -4488,7 +4488,7 @@ void x09_AdvanceAnimHideItemEventJp(Obj *obj) {
 }
 #endif
 
-extern u8 D_8009C485;
+extern u8 g_InvWeedKiller;
 
 /* Initialize an uncollected item, animate it, then spin and release it. */
 void x09_InitUncollectedItemAnimSpin(Obj *obj) {
@@ -4507,7 +4507,7 @@ void x09_InitUncollectedItemAnimSpin(Obj *obj) {
             obj->renderFlags = 0;
             obj->drawMode = 0;
         } while (0);
-        if (!D_8009C485) {
+        if (!g_InvWeedKiller) {
             obj->renderFlags = 0x80;
             obj->active = 2;
             obj->brightness = 79;

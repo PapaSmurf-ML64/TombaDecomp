@@ -901,13 +901,13 @@ void x01_LiftPlayerReleaseNearTop(Obj *obj) {
         obj->depth = -9;
         obj->scriptControl = 0;
         g_PlayerDirFlags = 2;
-        D_800A5416 = 0;
+        g_PlayerVelY2 = 0;
         g_Player.active = 2;
         g_PlayerState = 2;
         g_PlayerSubstate = 0;
         g_PlayerSubstate2 = 1;
         Contact_DecTimer98((u8 *)&g_Player, 1);
-        D_800A5416 = 512;
+        g_PlayerVelY2 = 512;
         *(s16 *)&obj->actionId = 7;
         obj->substate2++;
         obj->anim = D_8013F004;

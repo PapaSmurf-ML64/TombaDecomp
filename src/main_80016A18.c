@@ -611,8 +611,8 @@ extern int sp_RandSeed;
 #endif
 
 extern u8 sp_DebugGiveItems, sp_DebugSkipStartItems;
-extern u8 D_8009C3F8, D_8009C411, D_8009C420, D_8009C421, D_8009C422, D_8009C423;
-extern u8 D_8009C427, D_8009C42C, D_8009C42D, D_8009C42E;
+extern u8 D_8009C3F8, g_Inv100YearOldBell, g_InvFunkyParasol, g_InvWoodBoomerang, g_InvStoneBoomerang, g_InvIronBoomerang;
+extern u8 g_InvBlackjack, g_InvNormalPants, g_InvGrapple, g_InvGrapplejack;
 
 /* Initialize the camera, stage defaults and starting item list. */
 void Game_InitStateDefaults(void) {
@@ -644,15 +644,15 @@ void Game_InitStateDefaults(void) {
         enabled = 1;
     } while (0);
     g_PlayerLives = value;
-    D_8009BCDF = 0xFF;
-    D_8009BCDA = 9;
+    g_LastSaveSlot = 0xFF;
+    g_SaveHeaderMarker = 9;
     g_MaxHealth = 4;
     g_HudHealth = 4;
     D_8009C338 = 0x5DA;
     D_8009C33A = 0x639;
     g_Area = 0;
-    D_8009C10B[0] = 0;
-    D_8009BCDB = enabled;
+    g_PauseMenuMode[0] = 0;
+    g_SavePlayFlag = enabled;
     D_8009C217 = enabled;
     g_EventFlags[0] = enabled;
     D_8009C33C = 0x691;
@@ -675,28 +675,28 @@ void Game_InitStateDefaults(void) {
             g_MenuItemList[12] = 36;
             g_MenuItemList[13] = 20;
             g_InventoryTotal = 14;
-            D_8009C427 = enabled;
-            D_8009C42D = enabled;
-            D_8009C42E = enabled;
-            D_8009C421 = enabled;
-            D_8009C422 = enabled;
-            D_8009C423 = enabled;
-            D_8009C424 = enabled;
-            D_8009C42C = enabled;
-            D_8009C429 = enabled;
-            D_8009C428 = enabled;
-            D_8009C411 = enabled;
-            D_8009C412 = enabled;
-            D_8009C430 = enabled;
-            D_8009C420 = enabled;
-            D_8009C60E = 0x8000;
+            g_InvBlackjack = enabled;
+            g_InvGrapple = enabled;
+            g_InvGrapplejack = enabled;
+            g_InvWoodBoomerang = enabled;
+            g_InvStoneBoomerang = enabled;
+            g_InvIronBoomerang = enabled;
+            g_InvDashingPants = enabled;
+            g_InvNormalPants = enabled;
+            g_InvJumpingPants = enabled;
+            g_InvFlashPants = enabled;
+            g_Inv100YearOldBell = enabled;
+            g_Inv100YearOldKey = enabled;
+            g_Inv1000YearOldKey = enabled;
+            g_InvFunkyParasol = enabled;
+            g_InventoryDirtyFlags = 0x8000;
         } else {
             g_MenuItemList[0] = 27;
             g_MenuItemList[1] = 32;
             g_InventoryTotal = 2;
-            D_8009C427 = enabled;
-            D_8009C42C = enabled;
-            D_8009C60E = 0x8000;
+            g_InvBlackjack = enabled;
+            g_InvNormalPants = enabled;
+            g_InventoryDirtyFlags = 0x8000;
         }
     }
     sp_FadeTarget = 0;
@@ -732,7 +732,7 @@ void Game_InitStateDefaults(void) {
         sp_LoadedAreaEntry = state;
         g_AdventurePoints = 0;
         *stage = 0;
-        D_8009BCDF = state;
+        g_LastSaveSlot = state;
         D_8009C3F8 = state;
     } while (0);
     do {
@@ -742,7 +742,7 @@ void Game_InitStateDefaults(void) {
     } while (0);
 
     g_PlayerLives = value;
-    D_8009BCDA = 9;
+    g_SaveHeaderMarker = 9;
     g_MaxHealth = 4;
     g_HudHealth = 4;
     sp_PlayerMenuLock = 0;
@@ -750,8 +750,8 @@ void Game_InitStateDefaults(void) {
     sp_ScreenFlashFlag = 0;
     g_StageOffset = 0;
     g_Area = 0;
-    D_8009C10B[0] = 0;
-    D_8009BCDB = enabled;
+    g_PauseMenuMode[0] = 0;
+    g_SavePlayFlag = enabled;
     D_8009C217 = enabled;
     g_EventFlags[0] = enabled;
     D_8009C338 = 0x5DA;
@@ -776,28 +776,28 @@ void Game_InitStateDefaults(void) {
             g_MenuItemList[12] = 36;
             g_MenuItemList[13] = 20;
             g_InventoryTotal = 14;
-            D_8009C427 = enabled;
-            D_8009C42D = enabled;
-            D_8009C42E = enabled;
-            D_8009C421 = enabled;
-            D_8009C422 = enabled;
-            D_8009C423 = enabled;
-            D_8009C424 = enabled;
-            D_8009C42C = enabled;
-            D_8009C429 = enabled;
-            D_8009C428 = enabled;
-            D_8009C411 = enabled;
-            D_8009C412 = enabled;
-            D_8009C430 = enabled;
-            D_8009C420 = enabled;
-            D_8009C60E = 0x8000;
+            g_InvBlackjack = enabled;
+            g_InvGrapple = enabled;
+            g_InvGrapplejack = enabled;
+            g_InvWoodBoomerang = enabled;
+            g_InvStoneBoomerang = enabled;
+            g_InvIronBoomerang = enabled;
+            g_InvDashingPants = enabled;
+            g_InvNormalPants = enabled;
+            g_InvJumpingPants = enabled;
+            g_InvFlashPants = enabled;
+            g_Inv100YearOldBell = enabled;
+            g_Inv100YearOldKey = enabled;
+            g_Inv1000YearOldKey = enabled;
+            g_InvFunkyParasol = enabled;
+            g_InventoryDirtyFlags = 0x8000;
         } else {
             g_MenuItemList[0] = 27;
             g_MenuItemList[1] = 32;
             g_InventoryTotal = 2;
-            D_8009C427 = enabled;
-            D_8009C42C = enabled;
-            D_8009C60E = 0x8000;
+            g_InvBlackjack = enabled;
+            g_InvNormalPants = enabled;
+            g_InventoryDirtyFlags = 0x8000;
         }
     }
 #endif

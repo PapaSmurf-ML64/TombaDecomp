@@ -456,7 +456,7 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
                 *(s16 *)((u8 *)obj + 0x2E) = 0;
                 obj->anim = x00_effectAnimB;
                 Anim_ReloadCountdown(obj);
-                obj->moveTable = D_80077238;
+                obj->moveTable = g_MoveTableBounceJ;
                 obj->velY2 = -512;
                 Inventory_Remove(1, 1);
                 {

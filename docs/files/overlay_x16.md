@@ -92,7 +92,7 @@ on `unk5`. The substate-zero check also runs through
 `x16_ConsumeEventFlagRespondObj`. A nonzero `g_ItemUseActive` takes precedence over
 local contact and is cleared whether or not it triggers a transition.
 It selects substate 2 only when `g_ActiveItemId == 3` and
-`D_8009C497 == 0`. With `g_ItemUseActive` clear, a nonzero
+`g_InvBananaJuice == 0`. With `g_ItemUseActive` clear, a nonzero
 `unk68` selects substate 1. Either transition clears `unk6`.
 
 ## Spawn lists

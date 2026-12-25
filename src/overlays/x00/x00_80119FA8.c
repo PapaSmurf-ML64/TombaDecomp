@@ -1813,7 +1813,7 @@ void x00_RotSubtypeTriggerSeqVis(Obj *obj) {
             }
             break;
         case 6:
-            if (D_8009C4A7) {
+            if (g_InvKeyToOlPond) {
                 switch (obj->substate2) {
                 case 0:
                     if ((u16)(obj->xRef->h.i - sp_CameraX + 32) <= 64) {

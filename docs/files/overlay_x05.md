@@ -65,7 +65,7 @@ in state 0, leaves state 1 idle, and releases through
 `x05_SpawnListTwoContactObjs` uses `D_8009C255` to select a record list from
 `x05_spawnList`. Each record is `0x1C` bytes. A first halfword of
 `0xFF` ends the list. The initializer skips a record whose halfword
-at `0x0E` equals 3 when `D_8009C442` is clear.
+at `0x0E` equals 3 when `g_InvSmallKey` is clear.
 
 A set bit `0x80` in the first halfword selects `Actor_AllocProp` and
 object type `0x1A`. The other records use `Actor_AllocEnemy` and type

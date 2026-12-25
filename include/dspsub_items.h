@@ -258,7 +258,7 @@
                 g_Player.clut = value;
                 g_PlayerClut2 = col[g_EquippedPants * 2];
             }
-            D_800A5464 = 0;
+            g_PlayerJewelAura = 0;
             g_HudGaugeCharge[0] = 0;
             return 2;
         }
@@ -273,7 +273,7 @@
         g_GemExp[3] = 60;
         g_HudGaugeFlashTime[0] = 6;
         {
-            u8 *flag = &D_800A5464;
+            u8 *flag = &g_PlayerJewelAura;
             *flag |= 1;
         }
         g_HudGaugeCharge[0] = 0;
@@ -282,7 +282,7 @@
         g_PlayerState = 1;
         g_PlayerSubstate = 48;
         g_PlayerSubstate2 = 0;
-        D_800A546B = item;
+        g_PlayerJewelItem = item;
         Sound_PlayGetChannel(25);
         return 1;
     }
@@ -305,7 +305,7 @@
                 g_Player.clut = value;
                 g_PlayerClut2 = col[g_EquippedPants * 2];
             }
-            D_800A5464 = 0;
+            g_PlayerJewelAura = 0;
             g_HudGaugeCharge[2] = 0;
             return 2;
         }
@@ -321,14 +321,14 @@
         enabled = 1;
         g_GemExp[3] = duration;
         g_HudGaugeFlashTime[2] = 6;
-        D_800A5464 = enabled;
+        g_PlayerJewelAura = enabled;
         g_HudGaugeCharge[0] = 0;
         g_HudGaugeCharge[1] = 0;
         g_HudGaugeCharge[2] = 0;
         g_PlayerState = enabled;
         g_PlayerSubstate = 48;
         g_PlayerSubstate2 = 0;
-        D_800A546B = item;
+        g_PlayerJewelItem = item;
         Sound_PlayGetChannel(25);
         return 1;
     }
@@ -351,7 +351,7 @@
                 g_Player.clut = value;
                 g_PlayerClut2 = col[g_EquippedPants * 2];
             }
-            D_800A5464 = 0;
+            g_PlayerJewelAura = 0;
             g_HudGaugeCharge[1] = 0;
             return 2;
         }
@@ -367,14 +367,14 @@
         enabled = 1;
         g_GemExp[3] = duration;
         g_HudGaugeFlashTime[1] = 6;
-        D_800A5464 = enabled;
+        g_PlayerJewelAura = enabled;
         g_HudGaugeCharge[0] = 0;
         g_HudGaugeCharge[1] = 0;
         g_HudGaugeCharge[2] = 0;
         g_PlayerState = enabled;
         g_PlayerSubstate = 48;
         g_PlayerSubstate2 = 0;
-        D_800A546B = item;
+        g_PlayerJewelItem = item;
         Sound_PlayGetChannel(25);
         return 1;
     }

@@ -1098,7 +1098,7 @@ void x00_PatrolEnemy(Obj *obj) {
         if (--obj->timer2 == 0) {
             *(volatile s16 *)&obj->timer2 = 168;
             FLAP_TIMER(obj) = 1;
-            *(void *volatile *)&obj->moveTable = D_800772A4;
+            *(void *volatile *)&obj->moveTable = g_MoveTableBounceM;
             *(u16 *)&obj->actionId = 15;
             obj->anim = D_8013A0B4;
             Anim_ReloadCountdown(obj);
@@ -1422,7 +1422,7 @@ void x00_DiveTowardPlayerCarryContact(Obj *obj) {
             obj->scriptControl = 0;
             player->active = 2;
             g_PlayerDirFlags = 2;
-            D_800A5416 = 0;
+            g_PlayerVelY2 = 0;
             g_PlayerState = 2;
             g_PlayerSubstate = 0;
             g_PlayerSubstate2 = 1;
@@ -1588,7 +1588,7 @@ void x00_DispatchFlightHitReactsAlt(Obj *obj) {
                 *(u16 *)&obj->actionId = 3;
                 obj->anim = D_8013A084;
                 Anim_ReloadCountdown(obj);
-                obj->moveTable = D_800772B0;
+                obj->moveTable = g_MoveTableBounceN;
                 obj->substate2++;
                 break;
             case 1:

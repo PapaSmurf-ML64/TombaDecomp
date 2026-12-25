@@ -1147,7 +1147,7 @@ void x04_ClearProgFlag(void) {
     D_8009C291 = 0;
 }
 
-extern u8 g_EvLargeKeyHole, D_8009C441, g_EvSmallKeyHole;
+extern u8 g_EvLargeKeyHole, g_InvBigKey, g_EvSmallKeyHole;
 extern s16 g_PlayerTimer;
 
 /* Run the event for the first trigger. */
@@ -1319,7 +1319,7 @@ void x04_SelectEventSubstatePlayerPos(Obj *obj) {
         if (g_EvLargeKeyHole == 0) {
             obj->substate = 1;
             obj->substate2 = 0;
-        } else if (D_8009C441 != 0) {
+        } else if (g_InvBigKey != 0) {
             obj->substate = 1;
             obj->substate2 = 2;
         }
@@ -1328,7 +1328,7 @@ void x04_SelectEventSubstatePlayerPos(Obj *obj) {
         if (g_EvSmallKeyHole == 0) {
             obj->substate = 2;
             obj->substate2 = 0;
-        } else if (D_8009C442 != 0) {
+        } else if (g_InvSmallKey != 0) {
             obj->substate = 2;
             obj->substate2 = 2;
         }
@@ -1346,7 +1346,7 @@ void x04_CheckTriggerPosRunEvent(Obj *obj) {
             if (g_EvLargeKeyHole == 0) {
                 obj->substate = 1;
                 obj->substate2 = 0;
-            } else if (D_8009C441 != 0) {
+            } else if (g_InvBigKey != 0) {
                 obj->substate = 1;
                 obj->substate2 = 2;
             }
@@ -1355,7 +1355,7 @@ void x04_CheckTriggerPosRunEvent(Obj *obj) {
             if (g_EvSmallKeyHole == 0) {
                 obj->substate = 2;
                 obj->substate2 = 0;
-            } else if (D_8009C442 != 0) {
+            } else if (g_InvSmallKey != 0) {
                 obj->substate = 2;
                 obj->substate2 = 2;
             }
@@ -2054,7 +2054,7 @@ void x04_InitUpdateReleaseActorLifecycle2(Obj *obj) {
 }
 
 extern SAnimSet x04_animSets[];
-extern u8 g_EvTakeOut, D_8009C332, D_8009C4A6;
+extern u8 g_EvTakeOut, D_8009C332, g_InvYansLunchBox;
 
 /* Run the contact event and optional follow-up, then bounce until the actor leaves. */
 void x04_RunContactEventFollowUp(Obj *obj) {
@@ -2154,7 +2154,7 @@ void x04_RunContactEventFollowUp(Obj *obj) {
         Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            if (!D_8009C4A6) {
+            if (!g_InvYansLunchBox) {
                 obj->anim = x04_animSets[obj->subtype].anims[0];
                 Anim_ReloadCountdown(obj);
                 pos = *(SPos *)&obj->x;

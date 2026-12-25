@@ -359,7 +359,7 @@ void x00_AreaUpdate(X00Pan *obj) {
                 obj->unk5 = 8;
                 obj->phase = 0;
             }
-        } else if (D_8009C4A7) {
+        } else if (g_InvKeyToOlPond) {
             if (sp_CameraX >= 884 && sp_CameraY >= -359) {
                 if (Event_TryStart((u8 *)obj, 2, 1)) obj->unk5 = 8;
             }

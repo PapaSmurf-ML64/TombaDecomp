@@ -573,7 +573,7 @@ void x01_OscSpawnObjOnReturn(Obj *obj) {
         if (!obj->animIndex) {
             *(s32 *)((u8 *)obj + 0x14) = obj->originY;
             *(s32 *)((u8 *)obj + 0x84) = 0;
-            if (!D_800A5414) {
+            if (!g_PlayerVelX2) {
                 obj->dirFlags = 4;
             } else {
                 if ((obj->dirFlags >> 1) & 1) {

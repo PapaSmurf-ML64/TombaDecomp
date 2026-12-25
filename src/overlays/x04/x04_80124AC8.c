@@ -4,7 +4,7 @@ s16 Coll_ProbeSideB(u8 *, s16, s16);
 extern void *x04_actorAnimsB[];
 extern u16 x04_randActionTable[];
 
-extern Pair16 g_MoveTableBounceA[], D_800772A4[];
+extern Pair16 g_MoveTableBounceA[], g_MoveTableBounceM[];
 extern s16 D_801303F0[];
 
 /* Ascend, patrol around the starting position, then approach the saved landing point. */
@@ -238,7 +238,7 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
         if (!--obj->timer2) {
             obj->timer2 = 120;
             *(u16 *)obj->padBC = 1;
-            obj->moveTable = D_800772A4;
+            obj->moveTable = g_MoveTableBounceM;
             *(u16 *)((u8 *)obj + 0xAC) = 1;
             obj->anim = x04_actorAnimsB[1];
             Anim_ReloadCountdown(obj);
@@ -748,7 +748,7 @@ void x04_DispatchActionEaseTowardOne(Obj *obj) {
 #endif
 }
 
-extern Pair16 D_800772B0[];
+extern Pair16 g_MoveTableBounceN[];
 s32 x04_UseDepthRange90540(Obj *);
 
 /* Initialize the actor and dispatch patrol, attack, reaction and falling states. */
@@ -870,7 +870,7 @@ void x04_InitActorDispatchPatrolAttack(Obj *obj) {
                 *(u16 *)((u8 *)obj + 0xAC) = 16;
                 obj->anim = x04_actorAnimsB[16];
                 Anim_ReloadCountdown(obj);
-                obj->moveTable = D_800772B0;
+                obj->moveTable = g_MoveTableBounceN;
                 obj->substate2++;
                 break;
             case 1:

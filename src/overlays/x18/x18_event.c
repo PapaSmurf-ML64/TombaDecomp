@@ -581,7 +581,7 @@ void x18_RunMsgs23Wait(Obj *obj) {
     }
 }
 
-extern u8 D_8009C49A, D_8009C41F;
+extern u8 g_InvThreeCrystalBalls, g_InvDirtyMirror;
 
 /* Choose dialogue 3 or 4 and wait for the timed event after dialogue 4. */
 void x18_ChooseDialog34Wait(Obj *obj) {
@@ -611,7 +611,7 @@ void x18_ChooseDialog34Wait(Obj *obj) {
                     obj->lastAnimIndex = requested;
                 }
             }
-            if (D_8009C49A && D_8009C41F) {
+            if (g_InvThreeCrystalBalls && g_InvDirtyMirror) {
                 pos = *(SPos *)&obj->x;
                 obj->parent = Text_CreateDefault(3, 4, &pos);
                 obj->substate2 = 2;

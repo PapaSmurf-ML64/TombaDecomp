@@ -1410,7 +1410,7 @@ void x03_AltDialogTwoActorsMove(Obj *obj) {
     }
 }
 
-extern s16 D_800A5414;
+extern s16 g_PlayerVelX2;
 
 /* Wait for the actor's cue, then jump the player toward the actor. */
 void x03_WaitActorsCueJumpPlayer(Obj *obj) {
@@ -1459,9 +1459,9 @@ void x03_WaitActorsCueJumpPlayer(Obj *obj) {
         if (--obj->clut <= 0) {
             common_StartAnimAtFrame(&g_Player, 21, 0);
             if (actor->xRef->h.i < g_PlayerXRef[1]) {
-                D_800A5414 = -512;
+                g_PlayerVelX2 = -512;
             } else {
-                D_800A5414 = 512;
+                g_PlayerVelX2 = 512;
             }
 #ifdef VERSION_JP
             g_Player.velY2 = -768;
@@ -1478,7 +1478,7 @@ void x03_WaitActorsCueJumpPlayer(Obj *obj) {
         g_Player.y.w += g_Player.velY2 * 256;
         g_Player.velY2 += 16;
         /* The field alias reloads velocity after updating position. */
-        g_Player.xRef->w += D_800A5414 * 256;
+        g_Player.xRef->w += g_PlayerVelX2 * 256;
         if (g_Player.velX2 < 0) {
             if (g_PlayerXRef[1] < actor->xRef->h.i) {
                 g_PlayerXRef[1] = actor->xRef->h.i;
@@ -1502,7 +1502,7 @@ void x03_WaitActorsCueJumpPlayer(Obj *obj) {
         if (g_PlayerZRef[1] > 135) {
             g_PlayerZRef[1] = 135;
         }
-        g_Player.xRef->w += D_800A5414 * 256;
+        g_Player.xRef->w += g_PlayerVelX2 * 256;
         if (g_Player.velX2 < 0) {
             if (g_PlayerXRef[1] < actor->xRef->h.i) {
                 g_PlayerXRef[1] = actor->xRef->h.i;
@@ -1968,7 +1968,7 @@ extern u8 g_EvPhoenixsFavorite;
 
 /* Advance the substates when both progress conditions hold. */
 void x03_AdvanceSubstatesProgCondsHold(Obj *obj) {
-    if (g_EvPhoenixsFavorite != 0xFF && D_8009C44E >= 5) {
+    if (g_EvPhoenixsFavorite != 0xFF && g_InvBunkFlower >= 5) {
         obj->substate = 1;
         obj->substate2 = 2;
     }
@@ -2009,7 +2009,7 @@ void x03_RunEventCountdownClearFlags(Obj *obj) {
 void x03_CheckProgCondsRunCountdown(Obj *obj) {
     switch (obj->substate) {
     case 0:
-        if (g_EvPhoenixsFavorite != 0xFF && D_8009C44E >= 5) {
+        if (g_EvPhoenixsFavorite != 0xFF && g_InvBunkFlower >= 5) {
             obj->substate = 1;
             obj->substate2 = 2;
         }
@@ -2418,7 +2418,7 @@ void x03_TriggerDialogInPlayerRange(Obj *obj) {
         Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            if (!D_8009C4A6) {
+            if (!g_InvYansLunchBox) {
                 obj->anim = x03_objBoxesD[obj->subtype].anims[0];
                 Anim_ReloadCountdown(obj);
                 pos = *(SPos *)&obj->x;

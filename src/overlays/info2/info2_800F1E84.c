@@ -504,7 +504,7 @@ s32 info2_SpawnHelperC16D(Obj *obj) {
     return 1;
 }
 
-extern u8 g_EvWondersOfBlackWater, D_8009C482;
+extern u8 g_EvWondersOfBlackWater, g_InvCoconuts;
 
 /* Spawn the type 3 helper or advance the progress flags without starting a message. */
 s16 info2_SpawnEffectOrAdvance(Obj *obj) {
@@ -554,7 +554,7 @@ s16 info2_SpawnEffectOrAdvance(Obj *obj) {
     }
     if (g_EvWondersOfBlackWater == 255) {
         group = 3;
-        if (D_8009C482) {
+        if (g_InvCoconuts) {
             D_8009C313 = 1;
             return 0;
         }

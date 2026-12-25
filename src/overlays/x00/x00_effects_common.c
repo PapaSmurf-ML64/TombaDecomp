@@ -494,7 +494,7 @@ void common_SpawnShortAreaEffect(s32 x, s32 y, s32 z, s32 suppress) {
         if (!(u8)option && !D_8009BC9B && g_Stage == 1 && g_Area < 2) {
 #endif
             s32 left = D_8009C217;
-            s32 right = D_8009C41C;
+            s32 right = g_InvLeafButterfly;
 
             if (right + left >= 30)
                 return;
@@ -832,7 +832,7 @@ void common_UpdateBlinkingSprite(Obj *o) {
         o->renderFlags = 0;
         texture = sp_CommonEffectModel;
         o->model = texture;
-        o->anim = (void *)D_800122B0[index];
+        o->anim = (void *)g_TimedEffectAnims[index];
         Anim_ReloadCountdown(o);
         break;
     case 1:

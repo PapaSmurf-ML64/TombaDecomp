@@ -274,7 +274,7 @@ s32 Player_StartTurnFromPad(TurnA *o) {
     return 1;
 }
 
-extern u8 D_8009BCCC, D_8009BCCD;
+extern u8 g_DepthLayerCur, g_DepthLayerPrev;
 extern void Camera_UpdateVerticalLook(u8 *, s32);
 
 /* Update turn movement and apply the current stage's camera limits. */
@@ -674,7 +674,7 @@ void Player_MovementDispatch(u8 *o) {
         }
         if (!player[0xA3]) {
             if (((player[0xA0] & 0x10) && (g_PadHeld[0] & CAM_PAD_DOWN)) ||
-                D_8009BCCC > D_8009BCCD) {
+                g_DepthLayerCur > g_DepthLayerPrev) {
                 o[0x6C] = 0;
             } else {
                 o[0x6C] = 7;
@@ -823,7 +823,7 @@ void Player_MovementDispatch(u8 *o) {
     case 10:
         if (!g_InputLocked) {
             /* The turn direction check reads this flag as a signed halfword. */
-            if (!*(s16 *)&sp_FadeTarget ? D_8009BCCC > D_8009BCCD : D_8009BCCC < D_8009BCCD) {
+            if (!*(s16 *)&sp_FadeTarget ? g_DepthLayerCur > g_DepthLayerPrev : g_DepthLayerCur < g_DepthLayerPrev) {
                 o[0x6D] = 1;
                 o[0x6E] = 2;
                 o[0x6F] = 10;

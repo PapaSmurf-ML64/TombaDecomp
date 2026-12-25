@@ -100,9 +100,9 @@ void Item_InitFromDesc(Obj *o) {
         break;
 #ifndef VERSION_JP
     case 3:
-        if (D_8009C429 == 0) {
+        if (g_InvJumpingPants == 0) {
             row = 0;
-        } else if (D_8009C424 == 0) {
+        } else if (g_InvDashingPants == 0) {
             row = 1;
         } else {
             row = 2;
@@ -281,11 +281,11 @@ void ItemHandler_AddLife(Obj *o) {
 }
 
 extern u8 D_8009C3E7;
-extern u8 D_800121C8[];
+extern u8 g_HudHeartAnim[];
 
 /* Item handler (only when g_GameState == 0): raise max hp g_MaxHealth by
    g_MaxHealthStep (capped at 16) and refill hp, then set D_8009C3E7 = 1 and
-   point g_HudHeartAnimPtr at D_800121C8 (probably a message/HUD script). */
+   point g_HudHeartAnimPtr at g_HudHeartAnim (probably a message/HUD script). */
 void Item_RaiseMaxHealth(Obj *o) {
 #ifndef VERSION_JP
     if (g_GameState.unk0 == 0)
@@ -305,7 +305,7 @@ void Item_RaiseMaxHealth(Obj *o) {
             g_HudHealth = hp;
         }
         D_8009C3E7 = 1;
-        g_HudHeartAnimPtr = D_800121C8;
+        g_HudHeartAnimPtr = g_HudHeartAnim;
         Sound_PlayGetChannel(0xA);
         ITEM_FINISH(o);
     }
@@ -543,11 +543,11 @@ void ItemHandler_CollectWaterBucket(Obj *o) {
 /* Item handler: picks event 0x1D/0x18/0x1C depending on three flags. */
 void ItemHandler_CollectJumpingPants(Obj *o) {
     s32 id;
-    if (D_8009C429 == 0) {
+    if (g_InvJumpingPants == 0) {
         id = 0x1D;
-    } else if (D_8009C424 == 0) {
+    } else if (g_InvDashingPants == 0) {
         id = 0x18;
-    } else if (D_8009C428 == 0) {
+    } else if (g_InvFlashPants == 0) {
         id = 0x1C;
     } else {
         goto skip;

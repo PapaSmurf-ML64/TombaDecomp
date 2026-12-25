@@ -64,7 +64,7 @@ void x16_StartPlayerHelperWaitTimed(Obj *obj) {
     }
 }
 
-extern u8 D_8009C44A;
+extern u8 g_InvIronWheel;
 
 /* Lock the player for the timed event, then restore the player state. */
 void x16_LockPlayerTimedEventRestore(Obj *obj) {
@@ -81,7 +81,7 @@ void x16_LockPlayerTimedEventRestore(Obj *obj) {
         u8 next;
         g_GameState.unk6 = 1;
         Audio_InvalidateAndRestart(0x61, 0);
-        Inventory_Remove(0x3E, D_8009C44A);
+        Inventory_Remove(0x3E, g_InvIronWheel);
         next = obj->substate2 + 1;
         obj->clut = 200;
         obj->substate2 = next;
@@ -103,7 +103,7 @@ void x16_LockPlayerTimedEventRestore(Obj *obj) {
     }
 }
 
-extern u8 D_8009C497;
+extern u8 g_InvBananaJuice;
 
 /* Advance the event when the player is in range and a trigger is active. */
 void x16_AdvanceEventPlayerInRange(Obj *obj) {
@@ -413,7 +413,7 @@ void x16_SelectContactDialogRestoreIdle(Obj *obj) {
             *(u16 *)obj->padBC = flags;
             *(u16 *)((u8 *)obj + 0x2E) = facing;
             if (g_EvICantSwim != 0xFF) {
-                if (D_8009C497) {
+                if (g_InvBananaJuice) {
                     obj->parent = Text_CreateDefault(2, 0x14, &pos);
                 } else if (!D_8009C3DE) {
                     obj->parent = Text_CreateDefault(2, 0xD, &pos);
@@ -574,7 +574,7 @@ void x16_RunThreeDialogHelpersIn(Obj *obj) {
 /* Consume the event flag or respond to the object contact flag. */
 void x16_ConsumeEventFlagRespondObj(Obj *obj) {
     if (g_ItemUseActive) {
-        if (g_ActiveItemId == 3 && D_8009C497 == 0) {
+        if (g_ActiveItemId == 3 && g_InvBananaJuice == 0) {
             obj->substate = 2;
             obj->substate2 = 0;
         }
@@ -590,7 +590,7 @@ void x16_CheckEventContactFlagsRun(Obj *obj) {
     switch (obj->substate) {
     case 0:
         if (g_ItemUseActive) {
-            if (g_ActiveItemId == 3 && D_8009C497 == 0) {
+            if (g_ActiveItemId == 3 && g_InvBananaJuice == 0) {
                 obj->substate = 2;
                 obj->substate2 = 0;
             }
@@ -648,7 +648,7 @@ void x16_InitRunEventSubstatesAdvance(Obj *obj) {
         switch (obj->substate) {
         case 0:
             if (g_ItemUseActive) {
-                if (g_ActiveItemId == 3 && D_8009C497 == 0) {
+                if (g_ActiveItemId == 3 && g_InvBananaJuice == 0) {
                     obj->substate = 2;
                     obj->substate2 = 0;
                 }

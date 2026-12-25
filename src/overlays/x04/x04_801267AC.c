@@ -431,7 +431,7 @@ void x04_SelectContactEvent03(Obj *obj) {
     }
 }
 
-extern u8 D_8009C4A0;
+extern u8 g_InvSeashellNecklace;
 
 /* Consume item 0x94 and run three events with two 300-tick delays. */
 void x04_ConsumeItem94RunThree(Obj *obj) {
@@ -440,7 +440,7 @@ void x04_ConsumeItem94RunThree(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         g_ItemUseActive = 0;
-        Inventory_Remove(0x94, D_8009C4A0);
+        Inventory_Remove(0x94, g_InvSeashellNecklace);
         g_Player.state = 5;
         g_Player.substate = 0;
         g_Player.substate2 = 0;

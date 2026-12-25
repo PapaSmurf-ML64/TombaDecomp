@@ -353,7 +353,7 @@ void x00_SetAreaSpecificPrioritySpawn(Obj *obj) {
     if (g_GameState.area == 5) obj->depth = -5;
     if (g_AbilityFlags & 2) x00_SpawnFollowingLaunchEnemy(obj->x.h.i, obj->y.h.i, obj->z.h.i);
     if (g_EvClearTheFog != 255) x00_SpawnOrbitGroup(0, 0, 0, 6);
-    if (!D_8009C617) {
+    if (!g_AreaEnteredFlag) {
         obj->state = 5;
         obj->substate = 0;
         obj->substate2 = 0;
@@ -694,7 +694,7 @@ void x00_FollowLinkedObjFixedOffset(Obj *obj) {
                 obj->y.h.i = child->y.h.i;
                 obj->xRef2->h.i = child->xRef2->h.i;
             } while (0);
-            if (D_8009C412) {
+            if (g_Inv100YearOldKey) {
                 obj->state++;
             }
             break;
@@ -724,7 +724,7 @@ void x00_FollowLinkedObjFixedOffset(Obj *obj) {
                 obj->xRef2->h.i = child->xRef2->h.i;
                 break;
             }
-            if (D_8009C430) {
+            if (g_Inv1000YearOldKey) {
                 obj->state++;
             }
             break;
@@ -6182,7 +6182,7 @@ void x00_SpawnCounterOrFallingSprite(Obj *obj) {
                 obj->depth = 0;
                 obj->substate++;
             } while (0);
-            if ((D_8009C616 >> obj->subtype) & 1) {
+            if ((g_VisitedStageMask >> obj->subtype) & 1) {
                 child = Actor_AllocEnemy();
                 if (child) {
                     child->active = 1;

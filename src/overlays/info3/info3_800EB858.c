@@ -155,16 +155,16 @@ void info3_EventFlagTrigger(Obj *obj) {
 
             switch (obj->variant) {
             case 0:
-                ready = D_8009C412;
+                ready = g_Inv100YearOldKey;
                 break;
             case 1:
-                ready = D_8009C430;
+                ready = g_Inv1000YearOldKey;
                 break;
             case 2:
-                ready = D_8009C438;
+                ready = g_Inv10000YearOldKey;
                 break;
             case 3:
-                ready = D_8009C439;
+                ready = g_InvMillionYearOldKey;
                 break;
             default:
                 Text_AllocObject(0, 2);
@@ -1111,9 +1111,9 @@ void info3_RestorePlayerControl(Obj *obj) {
     }
 }
 
-extern s16 D_800A5414;
-extern s16 D_800A5486;
-extern s16 D_800A548A;
+extern s16 g_PlayerVelX2;
+extern s16 g_PlayerTargetX;
+extern s16 g_PlayerTargetY;
 
 /* Move the player to the target point and restore control after both axes clamp. */
 void info3_WalkPlayerToTarget(Obj *obj) {
@@ -1132,28 +1132,28 @@ void info3_WalkPlayerToTarget(Obj *obj) {
     case 1:
         reached = 0;
         /* Commit each X step before reloading the player coordinate for clamping. */
-        if (D_800A5414) {
+        if (g_PlayerVelX2) {
             *(volatile s16 *)&g_Player.xRef->h.i = g_Player.xRef->h.i - 1;
-            if (g_PlayerXRef[1] < D_800A5486) {
-                g_PlayerXRef[1] = D_800A5486;
+            if (g_PlayerXRef[1] < g_PlayerTargetX) {
+                g_PlayerXRef[1] = g_PlayerTargetX;
                 reached = 1;
             }
         } else {
             *(volatile s16 *)&g_Player.xRef->h.i = g_Player.xRef->h.i + 1;
-            if (g_PlayerXRef[1] > D_800A5486) {
-                g_PlayerXRef[1] = D_800A5486;
+            if (g_PlayerXRef[1] > g_PlayerTargetX) {
+                g_PlayerXRef[1] = g_PlayerTargetX;
                 reached = 1;
             }
         }
-        if (D_800A5416) {
-            if (--g_PlayerY < D_800A548A) {
-                g_PlayerY = D_800A548A;
+        if (g_PlayerVelY2) {
+            if (--g_PlayerY < g_PlayerTargetY) {
+                g_PlayerY = g_PlayerTargetY;
                 if (reached) {
                     obj->substate2 = 9;
                 }
             }
-        } else if (++g_PlayerY > D_800A548A) {
-            g_PlayerY = D_800A548A;
+        } else if (++g_PlayerY > g_PlayerTargetY) {
+            g_PlayerY = g_PlayerTargetY;
             if (reached) {
                 obj->substate2 = 9;
             }
@@ -1163,10 +1163,10 @@ void info3_WalkPlayerToTarget(Obj *obj) {
         g_EventLocked = 0;
         g_InputLocked = 0;
         g_Player.active = 1;
-        D_800A5414 = 0;
-        D_800A5416 = 0;
-        D_800A5486 = 0;
-        D_800A548A = 0;
+        g_PlayerVelX2 = 0;
+        g_PlayerVelY2 = 0;
+        g_PlayerTargetX = 0;
+        g_PlayerTargetY = 0;
         g_Player.inView = 1;
         g_PlayerActionId = 0;
         g_Player.state = 1;
@@ -1235,13 +1235,13 @@ s32 info3_SelectTriggerTarget(void) {
         inside = 1;
         targetX = (u16)area->a;
         y = g_PlayerY;
-        D_800A5486 = targetX;
+        g_PlayerTargetX = targetX;
         targetX = (s16)targetX;
         targetY = *(u16 *)&area->b;
         x = g_PlayerXRef;
-        D_800A548A = targetY;
-        D_800A5416 = targetY < y;
-        D_800A5414 = targetX < x[1];
+        g_PlayerTargetY = targetY;
+        g_PlayerVelY2 = targetY < y;
+        g_PlayerVelX2 = targetX < x[1];
         return inside;
     }
     return inside;

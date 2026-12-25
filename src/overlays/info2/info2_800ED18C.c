@@ -196,16 +196,16 @@ void info2_NpcProgressTrigger(Obj *obj) {
         if (obj->onFlaggedCell) {
             switch (info2_npcVariantMap[obj->variant]) {
             case 0:
-                ready = D_8009C412 != 0;
+                ready = g_Inv100YearOldKey != 0;
                 break;
             case 1:
-                ready = D_8009C430 != 0;
+                ready = g_Inv1000YearOldKey != 0;
                 break;
             case 2:
-                ready = D_8009C438 != 0;
+                ready = g_Inv10000YearOldKey != 0;
                 break;
             case 3:
-                ready = D_8009C439 != 0;
+                ready = g_InvMillionYearOldKey != 0;
                 break;
             default:
                 Text_AllocObject(0, 2);

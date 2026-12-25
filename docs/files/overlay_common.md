@@ -224,7 +224,7 @@ From the source comments; not yet described in the sections above.
 | `common_PlayerApplyPendingEvent` | Reset movement and select the next player action from the pending event. |
 | `common_PlayerDispatchAction` | Read input, dispatch the player action, update rotation and check for damage. |
 | `common_PlayerDispatchSubstate` | Dispatch the substate and skip the final update for two state-five modes. |
-| `common_PlayerResetFirstTime` | Probably: reset state, start animation g_PlayerIdleAnim, invalidate HUD ids, set first-time flag D_8009C617, next sub-state. |
+| `common_PlayerResetFirstTime` | Probably: reset state, start animation g_PlayerIdleAnim, invalidate HUD ids, set first-time flag g_AreaEnteredFlag, next sub-state. |
 | `common_PlayerReleaseAndResume` | Clear held actor flags and reset the animation on contact. |
 | `common_PlayerDispatchScripted` | Dispatch the scripted player action and skip the contact check for excluded states. |
 | `common_PlayerMoveAndProbe` | Dispatch movement, clear temporary flags and check for contact. |

@@ -592,7 +592,7 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
             if (!(sp_FadeTarget & 1)) {
                 contact = x04_TestCamRangeChooseRot(obj);
                 if (contact == 1 && sp_CameraZ == 900) {
-                    if (D_8009C442) {
+                    if (g_InvSmallKey) {
                         Audio_InvalidateAndRestart(51, 0);
                     } else {
                         Audio_StartUncachedEntry(51, 0, 0);
@@ -656,7 +656,7 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
             if (!(sp_FadeTarget & 1)) {
                 contact = x04_UseSubtypeSpecificTriggerRange(obj);
                 if (contact == 1 && sp_CameraZ == 450) {
-                    if (D_8009C441) {
+                    if (g_InvBigKey) {
                         Audio_InvalidateAndRestart(55, 0);
                     } else {
                         Audio_StartUncachedEntry(55, 0, 0);
@@ -727,7 +727,7 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
         case 4:
             if (!(sp_FadeTarget & 1)) {
                 contact = x04_TestCamRangeChooseRot(obj);
-                if (D_8009C442) {
+                if (g_InvSmallKey) {
                     if (contact != 2) {
                         break;
                     }
@@ -819,7 +819,7 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
         case 8:
             if (!(sp_FadeTarget & 1)) {
                 contact = x04_UseSubtypeSpecificTriggerRange(obj);
-                if (D_8009C441) {
+                if (g_InvBigKey) {
                     if (contact != 2) {
                         break;
                     }
@@ -1448,7 +1448,7 @@ typedef struct {
     s16 x, y, width, height;
 } X04ImageRect;
 
-extern u8 D_8009C434, D_8012FF84[];
+extern u8 g_InvGreenEvilPigBag, D_8012FF84[];
 extern s16 D_8012FFC4[];
 
 /* Run the transition on the parent and rotate its two children in opposite directions. */
@@ -1460,7 +1460,7 @@ void x04_RunTransOnParentRot(Obj *obj) {
 
     switch (state) {
     case 0:
-        if (!D_8009C434 || (g_EvilPigsDefeated & 4)) {
+        if (!g_InvGreenEvilPigBag || (g_EvilPigsDefeated & 4)) {
             obj->state = 3;
             break;
         }
@@ -1959,7 +1959,7 @@ void x04_SpinAccelDroppedObjGround(Obj *obj) {
         } else {
             obj->velY2 = -512;
         }
-        *(u8 **)((u8 *)obj + 0x28) = D_80077274;
+        *(u8 **)((u8 *)obj + 0x28) = g_MoveTableBounceK;
         obj->anim = D_8013A44C;
         Anim_ReloadCountdown(obj);
         obj->substate++;
@@ -2026,7 +2026,7 @@ void x04_InitContainerUpdateFallMark(Obj *obj) {
         if (Obj_DispatchIfVisible(obj)) {
             Sound_PlayGetChannel(0x34);
             common_SpawnSixOffsetEffects((u8 *)obj, obj->x.h.i, obj->y.h.i, obj->z.h.i);
-            do { flags = &D_8009C616; } while (0);
+            do { flags = &g_VisitedStageMask; } while (0);
             *flags |= 1 << obj->subtype;
             obj->state = 3;
         }
@@ -2091,7 +2091,7 @@ void x04_FollowLinkedObjFixedOffset(Obj *obj) {
                 obj->y.h.i = child->y.h.i;
                 obj->xRef2->h.i = child->xRef2->h.i;
             } while (0);
-            if (D_8009C412) {
+            if (g_Inv100YearOldKey) {
                 obj->state++;
             }
             break;
@@ -2173,7 +2173,7 @@ void x04_FollowLinkedObjFixedOffset(Obj *obj) {
                 break;
             }
 #endif
-            if (D_8009C430) {
+            if (g_Inv1000YearOldKey) {
                 obj->state++;
             }
             break;

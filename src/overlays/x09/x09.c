@@ -359,7 +359,7 @@ void x09_UploadPalCopyTilesAppend(X09PartList *list, X09PartFile *file) {
                 }
             }
         }
-        if (D_8009BCCC == 32 || !g_GameplayActive) {
+        if (g_DepthLayerCur == 32 || !g_GameplayActive) {
             /* Keep the quotient in v0 and its upper bound in v1 so the
                index is copied separately while the bounds are clamped. */
             register s16 hi asm("v1");

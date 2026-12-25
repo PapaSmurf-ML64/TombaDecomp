@@ -20,7 +20,7 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
     case 0:
         if (D_8009C263 >= 23) {
             if (g_EvBreakTheMagicEgg == 0xFF) {
-                if (D_8009C430) {
+                if (g_Inv1000YearOldKey) {
 #ifdef VERSION_JP
                     obj->animSelect = 3;
 #else

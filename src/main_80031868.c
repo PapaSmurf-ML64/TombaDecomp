@@ -4,7 +4,7 @@
 extern s16 g_HudFlashTimer;
 extern u8 sp_DialogSkipLocked;
 void Task_SaveSubstatesAndTransition(s32);
-extern s32 D_80012354[];
+extern s32 g_FollowEffectAnims[];
 extern u8 g_EffectAltAnim[], g_EffectDefaultAnim[];
 /* Per-type sprite setup table (12-byte entries). */
 typedef struct {
@@ -22,9 +22,9 @@ extern void info_SetModeDirAnim(Obj *, s32, s32);
 extern void info2_SetModeDirAnim(Obj *, s32, s32);
 extern void func_800E8758(Obj *, s32, s32);
 void Text_AppendGlyphCommand(u8 *, s16);
-extern s32 D_80012368[];
+extern s32 g_BurstEmitterAnim[];
 
-extern void (*D_8007C848[])(u8 *);
+extern void (*g_EffectStateHandlers[])(u8 *);
 
 /* Follow the parent at an eight-pixel offset selected by its direction. */
 
@@ -198,7 +198,7 @@ void Effect_UpdateRisingSprite(Obj *obj) {
 #endif
 }
 
-/* Timed object: 0 init (anim D_800122B0[variant], timer = +0xB4), 1 wait the timer, then reload it from +0xB6 and run ObjList3_Push each frame until it expires again; 2 advance, 3 free. */
+/* Timed object: 0 init (anim g_TimedEffectAnims[variant], timer = +0xB4), 1 wait the timer, then reload it from +0xB6 and run ObjList3_Push each frame until it expires again; 2 advance, 3 free. */
 void Effect_UpdateTimedSprite(Obj *o) {
     switch (o->state) {
     case 0:
@@ -207,7 +207,7 @@ void Effect_UpdateTimedSprite(Obj *o) {
         *(s16 *)((u8 *)o + 0x1E) = 0x14;
         o->renderFlags = 0;
         o->model = sp_CommonEffectModel;
-        o->anim = (void *)D_800122B0[o->variant];
+        o->anim = (void *)g_TimedEffectAnims[o->variant];
         Anim_ReloadCountdown(o);
         o->substate = 0;
         o->timer = *(s16 *)((u8 *)o + 0xB4);
@@ -239,7 +239,7 @@ void Effect_UpdateTimedSprite(Obj *o) {
     }
 }
 
-extern void *D_80012364;
+extern void *g_BurstEffectAnim;
 
 #ifdef VERSION_JP
 void Effect_InitBurstSpriteJp(Obj *);
@@ -317,7 +317,7 @@ void Debug_MoveSpriteJp(Obj *obj) {
         *(s16 *)(o + 8) = ((o[0xC] + 0x1FC) << 6) | 0x17;
         {
             s32 m = sp_CommonEffectModel;
-            void *a = D_80012364;
+            void *a = g_BurstEffectAnim;
             obj->anim = a;
             obj->model = m;
         }
@@ -401,7 +401,7 @@ void Effect_InitBurstSpriteJp(Obj *obj) {
     *(s16 *)(o + 0x1E) = 0x14;
     o[0xD] = 1;
     *(s16 *)(o + 8) = ((o[0xC] + 0x1FC) << 6) | 0x17;
-    anim = D_80012364;
+    anim = g_BurstEffectAnim;
     model = sp_CommonEffectModel;
     obj->anim = anim;
     obj->model = model;
@@ -449,7 +449,7 @@ void Effect_UpdateRandomBurst(Obj *obj) {
                         /* Group the model and animation loads after the position writes. */
                         do {
                             model = sp_CommonEffectModel;
-                            anim = D_80012364;
+                            anim = g_BurstEffectAnim;
                             sprite = child;
                         } while (0);
                         goto init;
@@ -470,7 +470,7 @@ void Effect_UpdateRandomBurst(Obj *obj) {
             obj->clut = ((obj->variant + 0x1FC) << 6) | 0x17;
             do {
                 model = sp_CommonEffectModel;
-                anim = D_80012364;
+                anim = g_BurstEffectAnim;
                 sprite = obj;
             } while (0);
 init:
@@ -592,7 +592,7 @@ void Effect_UpdateBurstEmitter(Obj *obj) {
     }
 }
 
-/* Probably an object init: sets class/type 0x32, timers and flags, takes the model pointer from sp_CommonEffectModel and the per-variant data from D_80012368[+0xAC], then calls Anim_ReloadCountdown. */
+/* Probably an object init: sets class/type 0x32, timers and flags, takes the model pointer from sp_CommonEffectModel and the per-variant data from g_BurstEmitterAnim[+0xAC], then calls Anim_ReloadCountdown. */
 void Effect_InitBurstEmitter(u8 *o) {
     o[0] = 1;
     o[2] = 0x32;
@@ -602,7 +602,7 @@ void Effect_InitBurstEmitter(u8 *o) {
     o[0xD] = 0x80;
     o[0xB] = 0;
     *(s32 *)(o + 0x3C) = sp_CommonEffectModel;
-    *(s32 *)(o + 0x24) = D_80012368[*(s16 *)(o + 0xAC)];
+    *(s32 *)(o + 0x24) = g_BurstEmitterAnim[*(s16 *)(o + 0xAC)];
     Anim_ReloadCountdown((Obj *)o);
 }
 
@@ -687,7 +687,7 @@ void Effect_StepFromTable7D2F0(Obj *o) {
     }
 }
 
-extern s16 D_800A5478;
+extern s16 g_PlayerInvincTimer;
 
 /* Follow the player and fade until the object timer expires. */
 void Effect_FollowPlayerFade(Obj *obj) {
@@ -721,12 +721,12 @@ void Effect_FollowPlayerFade(Obj *obj) {
                 next_brightness = brightness;
             }
         } else if (timer < 0) {
-            if (D_800A5478 > 0) {
+            if (g_PlayerInvincTimer > 0) {
                 g_Player.active = 3;
             } else {
                 g_Player.active = 1;
             }
-            D_800A5464 = 3;
+            g_PlayerJewelAura = 3;
             obj->brightness = 0;
             obj->state = 2;
             goto position;

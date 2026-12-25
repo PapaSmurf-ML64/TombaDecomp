@@ -59,7 +59,7 @@ void x13_UpdateAreaZeroRunTimed(Obj *obj) {
     case 3:
         *(s16 *)obj->pad48 = 45;
         obj->substate++;
-        D_800A5416 = 0;
+        g_PlayerVelY2 = 0;
         break;
     case 4:
         if (--*(s16 *)obj->pad48 == -1) {
@@ -72,7 +72,7 @@ void x13_UpdateAreaZeroRunTimed(Obj *obj) {
         }
         /* Fall through. */
     case 5: {
-        s16 *speed = &D_800A5416;
+        s16 *speed = &g_PlayerVelY2;
         /* Keep the scratchpad base for both the read and the write. */
         volatile s32 *y;
 

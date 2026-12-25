@@ -274,7 +274,7 @@ void Movie_PlayAndWait(void) {
     }
 }
 
-extern u16 D_80076E80[];
+extern u16 g_TitleCursorPositions[];
 void Startup_FrameDispatch(void);
 void optsub00_ResetTitleBounce(void);
 void optsub00_DrawTitle(s32 *paused);
@@ -396,8 +396,8 @@ void Title_MenuUpdate(s32 *paused) {
         optsub00_DrawTextKind6(48, 192, 1);
 #endif
         TITLE_SELECTION = 0;
-        TITLE_POSITION = D_80076E80[TITLE_SELECTION];
-        TITLE_TARGET = D_80076E80[TITLE_SELECTION];
+        TITLE_POSITION = g_TitleCursorPositions[TITLE_SELECTION];
+        TITLE_TARGET = g_TitleCursorPositions[TITLE_SELECTION];
         STARTUP_TIMER(sp_CurThread) = 972;
         sp_CurThread->mode++;
         break;
@@ -415,13 +415,13 @@ void Title_MenuUpdate(s32 *paused) {
         case 0:
             if ((sp_PadPressed & 0x80) && TITLE_SELECTION != 0) {
                 TITLE_SELECTION--;
-                TITLE_TARGET = D_80076E80[TITLE_SELECTION];
+                TITLE_TARGET = g_TitleCursorPositions[TITLE_SELECTION];
                 sp_CurThread->exitRequest++;
                 Sound_PlayGetChannel(8);
             }
             if ((sp_PadPressed & 0x20) && TITLE_SELECTION < 2) {
                 TITLE_SELECTION++;
-                TITLE_TARGET = D_80076E80[TITLE_SELECTION];
+                TITLE_TARGET = g_TitleCursorPositions[TITLE_SELECTION];
                 sp_CurThread->exitRequest++;
                 Sound_PlayGetChannel(8);
             }

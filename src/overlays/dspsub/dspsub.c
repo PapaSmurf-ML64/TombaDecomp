@@ -330,7 +330,7 @@ s32 dspsub_ApplyItemEffect(s32 item) {
                 g_PlayerClut2 = col[g_EquippedPants * 2];
             }
             g_GemExp[0] = 60;
-            D_800A5464 = 0;
+            g_PlayerJewelAura = 0;
             g_HudGaugeCharge[0] = 0;
             return 2;
         }
@@ -345,7 +345,7 @@ s32 dspsub_ApplyItemEffect(s32 item) {
         g_GemExp[0] = 60;
         g_HudGaugeFlashTime[0] = 6;
         {
-            u8 *flag = &D_800A5464;
+            u8 *flag = &g_PlayerJewelAura;
             *flag |= 1;
         }
         g_HudGaugeCharge[0] = 0;
@@ -369,7 +369,7 @@ s32 dspsub_ApplyItemEffect(s32 item) {
                 g_PlayerClut2 = col[g_EquippedPants * 2];
             }
             g_GemExp[2] = 60;
-            D_800A5464 = 0;
+            g_PlayerJewelAura = 0;
             g_HudGaugeCharge[2] = 0;
             return 2;
         }
@@ -382,7 +382,7 @@ s32 dspsub_ApplyItemEffect(s32 item) {
             g_PlayerClut2 = g_PantsClutTable[g_EquippedPants][0];
         }
         g_GemExp[2] = 60;
-        D_800A5464 = 1;
+        g_PlayerJewelAura = 1;
         g_HudGaugeFlashTime[2] = 6;
         g_HudGaugeCharge[0] = 0;
         g_HudGaugeCharge[1] = 0;
@@ -405,7 +405,7 @@ s32 dspsub_ApplyItemEffect(s32 item) {
                 g_PlayerClut2 = col[g_EquippedPants * 2];
             }
             g_GemExp[1] = 60;
-            D_800A5464 = 0;
+            g_PlayerJewelAura = 0;
             g_HudGaugeCharge[1] = 0;
             return 2;
         }
@@ -418,7 +418,7 @@ s32 dspsub_ApplyItemEffect(s32 item) {
             g_PlayerClut2 = g_PantsClutTable[g_EquippedPants][0];
         }
         g_GemExp[1] = 60;
-        D_800A5464 = 1;
+        g_PlayerJewelAura = 1;
         g_HudGaugeFlashTime[1] = 6;
         g_HudGaugeCharge[0] = 0;
         g_HudGaugeCharge[1] = 0;
@@ -3157,7 +3157,7 @@ s32 dspsub_InventoryUpdate(D3Ctx *ctx) {
                             message = 3;
 #else
                             message = 2;
-                            if (D_8009C44E < 5) {
+                            if (g_InvBunkFlower < 5) {
                                 message = 3;
                             }
 #endif
@@ -3665,7 +3665,7 @@ s32 dspsub_ProgressPageUpdate(D3Ctx *ctx) {
         } else if (sp_PadPressed & 0x4008) {
 #endif
             index = dspsub_itemGridSlots[ctx->unk1E];
-            if (D_8009C10B[index]) {
+            if (g_PauseMenuMode[index]) {
                 dspsub_ReserveMenuTextList(0, index - 1, 3);
                 dspsub_mapViewState = 0;
                 Sound_Play(10, 10);
@@ -4627,13 +4627,13 @@ s32 dspsub_MenuUpdate(void) {
 }
 
 /* Returns 1 + the index of the last entry of dspsub_itemGridSlots whose flag in
-   D_8009C10B is set (0xFF entries are empty). */
+   g_PauseMenuMode is set (0xFF entries are empty). */
 s32 dspsub_CountUnlockedMapNodes(void) {
     s32 last = 0;
     s32 i;
 
     for (i = 0; i < 0x100; i++) {
-        if (dspsub_itemGridSlots[i] != 0xFF && D_8009C10B[dspsub_itemGridSlots[i]] != 0) {
+        if (dspsub_itemGridSlots[i] != 0xFF && g_PauseMenuMode[dspsub_itemGridSlots[i]] != 0) {
             last = i;
         }
     }
@@ -4946,7 +4946,7 @@ void dspsub_DrawScreen(void) {
         }
         last = 0;
         for (k = 0, j = 0; k < 256; k++, j++) {
-            if (dspsub_itemGridSlots[j] != 255 && D_8009C10B[dspsub_itemGridSlots[j]]) {
+            if (dspsub_itemGridSlots[j] != 255 && g_PauseMenuMode[dspsub_itemGridSlots[j]]) {
                 last = j;
             }
         }
@@ -5315,7 +5315,7 @@ void dspsub_DrawScreen(void) {
         last = 0;
         /* Keep the loop count separate from the last active index. */
         for (k = 0, j = 0; k < 256; k++, j++) {
-            if (dspsub_itemGridSlots[j] != 255 && D_8009C10B[dspsub_itemGridSlots[j]]) {
+            if (dspsub_itemGridSlots[j] != 255 && g_PauseMenuMode[dspsub_itemGridSlots[j]]) {
                 last = j;
             }
         }

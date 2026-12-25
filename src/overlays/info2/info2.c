@@ -490,7 +490,7 @@ void info2_SetModeDirAnim(Obj *obj, s16 mode, u16 dir) {
     Anim_ReloadCountdown(obj);
 }
 
-extern u8 D_800118F0[];
+extern u8 g_InfoNpcIdleAnim[];
 extern s32 sp_AreaSpriteModels[];
 extern u8 g_HudHealth;
 
@@ -509,7 +509,7 @@ void info2_PlayerInitFromMode(Obj *obj) {
     g_PlayerWork = (u8 *)obj + 0xF8;
 #endif
     if (obj->substate == 0) {
-        obj->anim = D_800118F0;
+        obj->anim = g_InfoNpcIdleAnim;
         Anim_ReloadCountdown(obj);
         state = g_PlayerWork;
 #ifndef VERSION_EU

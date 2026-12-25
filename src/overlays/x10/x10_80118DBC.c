@@ -366,7 +366,7 @@ s32 x10_CheckPlayerOverlapEventPlayer(Obj *obj) {
     return 0;
 }
 
-extern u8 D_8009C274, D_8009C432;
+extern u8 D_8009C274, g_InvOrangeEvilPigBag;
 
 /* Focus the camera and scale up the object before activating its children. */
 void x10_FocusCamScaleUpObj(Obj *obj) {
@@ -500,7 +500,7 @@ void x10_InitTransObjDrawTwo(Obj *obj) {
 
     switch (state) {
     case 0:
-        if (!D_8009C432 || (g_EvilPigsDefeated & 0x10)) {
+        if (!g_InvOrangeEvilPigBag || (g_EvilPigsDefeated & 0x10)) {
             obj->state = 3;
             break;
         }

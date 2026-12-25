@@ -5,7 +5,7 @@ extern s32 sp_RenderVerts;
 
 void x00_SpawnEffect7(Obj *, s16 *, s32);
 void x04_SpawnStageItemEffect(Obj *, s16 *, s32);
-extern u8 *D_8007EB44[];
+extern u8 *g_CollAttrTables[];
 void Obj_SpawnWithVelocity(s32, s32, s32, s32, s32, s32);
 s16 Coll_ResolveSlopedSideB(void *, s32, s32, s32);
 s32 Coll_ResolveSlopedSideA(void *, s32, s32, s32);

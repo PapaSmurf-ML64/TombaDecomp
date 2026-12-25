@@ -335,7 +335,7 @@ void x16_StartStage14Area2(Obj *obj) {
     }
 }
 
-extern u8 D_8009C433;
+extern u8 g_InvYellowEvilPigBag;
 extern u16 D_80117FA4[];
 extern s16 D_80117FE4[];
 
@@ -349,7 +349,7 @@ void x16_AnimLinkedPartsDispatchMain(Obj *obj) {
 
     switch (state) {
     case 0:
-        if (!D_8009C433 || (g_EvilPigsDefeated & 0x40)) {
+        if (!g_InvYellowEvilPigBag || (g_EvilPigsDefeated & 0x40)) {
             obj->state = 3;
             break;
         }

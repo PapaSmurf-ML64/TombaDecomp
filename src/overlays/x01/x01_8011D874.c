@@ -86,7 +86,7 @@ void x01_BendStripContactPtDamp(Obj *obj, s16 offset) {
     if ((u16)(bottom - height) < 25 && g_PlayerGroundState != 1) {
         *playerY = height - g_PlayerBoxHalfH;
         *(s16 *)&g_PlayerY32 = 0;
-        D_800A5416 = 0;
+        g_PlayerVelY2 = 0;
         g_PlayerHitFlag = 1;
         obj->onFlaggedCell = 1;
         obj->brightness = offset;
@@ -1170,7 +1170,7 @@ void x01_StartTimedAreaTransOn(Obj *obj) {
     }
 }
 
-extern u8 D_8009C431;
+extern u8 g_InvRedEvilPigBag;
 extern u16 D_8013BAA0[];
 extern s16 D_8013BAE0[];
 
@@ -1182,7 +1182,7 @@ void x01_InitTransObjDrawTwo(Obj *obj) {
 
     switch (state) {
     case 0:
-        if (!D_8009C431 || (g_EvilPigsDefeated & 2)) {
+        if (!g_InvRedEvilPigBag || (g_EvilPigsDefeated & 2)) {
             obj->state = 3;
             break;
         }
@@ -1477,7 +1477,7 @@ void x01_DrawPosScrollRelCam(Obj *obj) {
 }
 
 extern Obj *g_LinkedObj;
-extern u8 g_EvALostChild, D_8009C426;
+extern u8 g_EvALostChild, g_InvBrokenVase;
 void x01_SpawnTwoSubtypeActor(u8 subtype, s32 x, s32 y, s32 z);
 void x01_SpawnStageModelActor(s32 x, s32 y, s32 z);
 
@@ -1499,7 +1499,7 @@ void x01_SpawnAreaObjsUpdateProg(Obj *obj) {
     if (!(g_AbilityFlags & 0x100)) {
         g_BucketEquipped = 0;
     }
-    if (g_EvStopTheFight == 0xFF && D_8009C426) {
+    if (g_EvStopTheFight == 0xFF && g_InvBrokenVase) {
         Inventory_Remove(0x1A, 1);
     }
 }

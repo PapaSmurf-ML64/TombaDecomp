@@ -1028,7 +1028,7 @@ void x04_AreaExits(Obj *obj) {
 #ifdef VERSION_JP
             g_Player.active = 1;
 #else
-            D_800A5478 = 90;
+            g_PlayerInvincTimer = 90;
             g_Player.active = 3;
 #endif
             g_PlayerState = 1;
@@ -1078,7 +1078,7 @@ void x04_AreaExits(Obj *obj) {
 #ifdef VERSION_JP
             g_Player.active = 1;
 #else
-            D_800A5478 = 90;
+            g_PlayerInvincTimer = 90;
             g_Player.active = 3;
 #endif
             g_PlayerState = 1;

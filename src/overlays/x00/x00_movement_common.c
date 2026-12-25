@@ -1155,7 +1155,7 @@ void common_StageHook0_4_10(void) {
 extern u8 common_scriptItemDescs[][6];
 extern u8 *common_spawnItemLists[];
 extern s16 common_spawnItemVelX[][2], common_spawnItemVelY[][2];
-extern u8 D_8009C420;
+extern u8 g_InvFunkyParasol;
 
 /* Spawn one object or a list at the actor position, choosing special entries by chance or flags. */
 void common_SpawnActorOrList(Obj *o) {
@@ -1195,7 +1195,7 @@ void common_SpawnActorOrList(Obj *o) {
                 Obj_SpawnClass4Kind9(common_spawnItemLists[7], pos, 0, -1024, (u8 *)o);
             break;
         case 2:
-            if (!D_8009C420)
+            if (!g_InvFunkyParasol)
                 Obj_SpawnClass4Kind9(common_spawnItemLists[9], pos, 0, -1024, (u8 *)o);
             else
                 Obj_SpawnClass4Kind9(common_spawnItemLists[10], pos, 0, -1024, (u8 *)o);
@@ -1566,7 +1566,7 @@ void common_SetStageAnimCheckGround(Obj *o) {
             o->active = 4;
         } while (0);
         /* The struct view keeps the stage checks separate from the table index loads. */
-        if (!g_GameState.stage && D_8009C412) {
+        if (!g_GameState.stage && g_Inv100YearOldKey) {
             *(s16 *)((u8 *)o + 0xAC) = 1;
             if (*(s32 *)&g_Stage == 0x30009) {
                 o->anim = common_sharedEffectAnims[o->variant & 0x7F][1];
@@ -1575,7 +1575,7 @@ void common_SetStageAnimCheckGround(Obj *o) {
             }
             Anim_ReloadCountdown(o);
         }
-        if ((g_GameState.stage == 4 || g_GameState.stage == 12) && D_8009C430) {
+        if ((g_GameState.stage == 4 || g_GameState.stage == 12) && g_Inv1000YearOldKey) {
             *(s16 *)((u8 *)o + 0xAC) = 1;
             if (*(s32 *)&g_Stage == 0x30009) {
                 o->anim = common_sharedEffectAnims[o->variant & 0x7F][1];
@@ -1617,25 +1617,25 @@ void common_DropShakeSpawnEffect(Obj *o) {
     case 1:
         switch (o->variant & 127) {
         case 0:
-            if (D_8009C412) {
+            if (g_Inv100YearOldKey) {
                 enabled = 1;
                 break;
             }
             goto locked;
         case 1:
-            if (D_8009C430) {
+            if (g_Inv1000YearOldKey) {
                 enabled = 1;
                 break;
             }
             goto locked;
         case 2:
-            if (D_8009C438) {
+            if (g_Inv10000YearOldKey) {
                 enabled = 1;
                 break;
             }
             goto locked;
         case 3:
-            if (D_8009C439) {
+            if (g_InvMillionYearOldKey) {
                 enabled = 1;
                 break;
             }
@@ -1706,25 +1706,25 @@ void common_DropShakeSpawnEffect(Obj *o) {
     case 7:
         switch (o->variant & 127) {
         case 0:
-            if (D_8009C412) {
+            if (g_Inv100YearOldKey) {
                 enabled = 1;
                 break;
             }
             goto blocked;
         case 1:
-            if (D_8009C430) {
+            if (g_Inv1000YearOldKey) {
                 enabled = 1;
                 break;
             }
             goto blocked;
         case 2:
-            if (D_8009C438) {
+            if (g_Inv10000YearOldKey) {
                 enabled = 1;
                 break;
             }
             goto blocked;
         case 3:
-            if (D_8009C439) {
+            if (g_InvMillionYearOldKey) {
                 enabled = 1;
                 break;
             }
@@ -1758,25 +1758,25 @@ void common_CheckSubtypeFlagOrShake(Obj *o) {
     case 1:
         switch (o->variant & 127) {
         case 0:
-            if (D_8009C412) {
+            if (g_Inv100YearOldKey) {
                 enabled = 1;
                 break;
             }
             goto locked;
         case 1:
-            if (D_8009C430) {
+            if (g_Inv1000YearOldKey) {
                 enabled = 1;
                 break;
             }
             goto locked;
         case 2:
-            if (D_8009C438) {
+            if (g_Inv10000YearOldKey) {
                 enabled = 1;
                 break;
             }
             goto locked;
         case 3:
-            if (D_8009C439) {
+            if (g_InvMillionYearOldKey) {
                 enabled = 1;
                 break;
             }
@@ -1842,25 +1842,25 @@ void common_CheckSubtypeFlagOrShake(Obj *o) {
     case 7:
         switch (o->variant & 127) {
         case 0:
-            if (D_8009C412) {
+            if (g_Inv100YearOldKey) {
                 enabled = 1;
                 break;
             }
             goto blocked;
         case 1:
-            if (D_8009C430) {
+            if (g_Inv1000YearOldKey) {
                 enabled = 1;
                 break;
             }
             goto blocked;
         case 2:
-            if (D_8009C438) {
+            if (g_Inv10000YearOldKey) {
                 enabled = 1;
                 break;
             }
             goto blocked;
         case 3:
-            if (D_8009C439) {
+            if (g_InvMillionYearOldKey) {
                 enabled = 1;
                 break;
             }
@@ -2350,10 +2350,10 @@ void common_TimerSpawnStageEffect(Obj *o) {
         g_PlayerWork[9] = 10;
         if (*(s32 *)&g_Stage == 0x10002) {
             g_PlayerDirFlags = 1;
-            D_800A5414 = 192;
+            g_PlayerVelX2 = 192;
         } else {
             g_PlayerDirFlags = 0;
-            D_800A5414 = -192;
+            g_PlayerVelX2 = -192;
         }
         g_PlayerHitFlag = 0;
         o->substate2++;

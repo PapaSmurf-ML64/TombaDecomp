@@ -218,7 +218,7 @@ Area overlay. Its 12 local source files under `src/overlays/x03/` own their swit
 | `x03_SpawnOverlayActorsB` | Spawn a second type 0x32 list unless the progress byte equals 255. |
 | `x03_CheckFacingFlagProbeRot` | Check the facing flag and probe at a rotated 16-unit offset. |
 | `x03_UpdateActorWaitVariant3` | Update the actor and wait for variant 3 to finish animating before release. |
-| `x03_CheckProgFlags` | Test that `D_8009C430` is set and `g_EvPreciousTreasureChest` is below 255. |
+| `x03_CheckProgFlags` | Test that `g_Inv1000YearOldKey` is set and `g_EvPreciousTreasureChest` is below 255. |
 | `x03_AdvanceTriggerRunSubstateIdx` | Update the two trigger substates for index 40. |
 | `x03_UpdateTriggerIdx41Advance` | Handle the trigger for index 41 and advance active animations. |
 | `x03_UpdateEvent` | Select the event handler by area and substate. |

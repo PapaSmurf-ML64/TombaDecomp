@@ -167,7 +167,7 @@ pressed, it returns −1.
 
 `dspsub_CountUnlockedMapNodes` visits all 256 bytes of `dspsub_itemGridSlots`. A value
 of `0xFF` skips that entry and the scan continues. Other values
-index the flag table at `D_8009C10B`. Each nonzero flag replaces
+index the flag table at `g_PauseMenuMode`. Each nonzero flag replaces
 the saved index with the current position in `dspsub_itemGridSlots`.
 The saved index starts at zero, so the return value is 1 both
 when no entry qualifies and when only the first entry qualifies.

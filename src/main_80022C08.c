@@ -12,7 +12,7 @@ extern s16 sp_CamRotY;
 typedef struct { u16 a, b, c, d; } Quad16;
 extern Quad16 D_8007B2C4[];
 extern u16 sp_BtnJump, sp_BtnCancel, sp_BtnMenu;
-extern u8 g_RumbleMotor0, g_RumbleMotor1, g_RumbleActive, D_8009C97F, D_8009C982, D_8009C983;
+extern u8 g_RumbleMotor0, g_RumbleMotor1, g_RumbleActive, g_RumbleDuration, D_8009C982, D_8009C983;
 extern u8 g_RawPadBuf[];
 extern void func_8006A9EC(void *, void *);
 extern void func_80068A1C(void);
@@ -765,7 +765,7 @@ void Stage_LoadEntryCoords(u8 *data)
     *(s32 *)(data + 0xE4) = p[1] << 16;
     switch (*stage) {
     case 0:
-        if (!D_8009C617 && g_Area == 0) {
+        if (!g_AreaEnteredFlag && g_Area == 0) {
             *(s16 *)(data + 0xDE) = 64;
         } else if (g_Area == 3) {
             *(s16 *)(data + 0xDE) = 210;
@@ -787,7 +787,7 @@ void Stage_LoadEntryCoords(u8 *data)
     *(s32 *)(data + 0xF4) = p[1] << 16;
     switch (*stage) {
     case 0:
-        if (!D_8009C617 && g_Area == 0) {
+        if (!g_AreaEnteredFlag && g_Area == 0) {
             *(s16 *)(data + 0xEE) = 64;
         } else if (g_Area == 3) {
             *(s16 *)(data + 0xEE) = 210;
@@ -844,7 +844,7 @@ void Player_SetEntryPosition(void) {
         marked = (u16 *)(base + 0x960);
         marked[area[0]] |= 1 << area[1];
     } while (0);
-    if (g_PlayerControlMode == 3 || !D_8009C617) {
+    if (g_PlayerControlMode == 3 || !g_AreaEnteredFlag) {
         Stage_LoadEntryCoords((u8 *)player);
 #ifdef VERSION_JP
         player->x.h.i = *(s16 *)((u8 *)player + 0xDE);
@@ -3457,7 +3457,7 @@ void Game_ResetFlagsAndReinit(void)
     g_RumbleMotor0 = 0;
     g_RumbleMotor1 = 0;
     g_RumbleActive = 0;
-    D_8009C97F = 0;
+    g_RumbleDuration = 0;
     D_8009C982 = 0;
     D_8009C983 = 0;
     func_8006A9EC(g_RawPadBuf, g_RawPadBuf + 0x22);
@@ -3605,7 +3605,7 @@ void Pad_StartVibration(u8 port, u8 first, u8 second, u8 duration) {
         g_RumbleMotor1 = second;
         g_RumbleMotor0 = first;
         func_80068E5C(port, (u8 *)(buffer + 4), 2);
-        D_8009C97F = duration;
+        g_RumbleDuration = duration;
         g_RumbleActive = 1;
     }
 }
@@ -3636,13 +3636,13 @@ void Pad_UpdateVibration(void) {
         }
         break;
     case 2:
-        if (D_8009C97F != 0) {
-            D_8009C97F--;
+        if (g_RumbleDuration != 0) {
+            g_RumbleDuration--;
         } else {
             g_RumbleMotor0 = 0;
             g_RumbleMotor1 = 0;
             func_80068E5C(0, (u8 *)(buffer + 4), 2);
-            D_8009C97F = 0;
+            g_RumbleDuration = 0;
             g_RumbleActive = 3;
         }
         break;
@@ -3752,7 +3752,7 @@ s16 Pad_ReadButtons(s16 port) {
 #endif
 
 extern u8 D_8009C3E7;
-extern u8 D_800121A8[], D_800121C8[];
+extern u8 D_800121A8[], g_HudHeartAnim[];
 extern u8 D_8001224C[], D_800127D0[];
 extern u8 D_800B0772, D_800B0773;
 extern s32 D_800B07B4;
@@ -3777,11 +3777,11 @@ void Hud_Init(void) {
     if (D_8009C3E7 == 0) {
         g_HudHeartAnimPtr = D_800121A8;
     } else {
-        g_HudHeartAnimPtr = D_800121C8;
+        g_HudHeartAnimPtr = g_HudHeartAnim;
     }
     *(u8 **)(p + 0x20) = D_8001224C;
     *(u16 ***)(p + 0x24) = g_HudDigitAnims;
-    *(s32 **)(p + 0x28) = D_800122B0;
+    *(s32 **)(p + 0x28) = g_TimedEffectAnims;
     *(u8 **)(p + 0x2C) = g_HudGaugeSprites;
     *(u16 **)(p + 0x30) = &D_80012650;
     *(u8 **)(p + 0x34) = D_800127D0;
@@ -3892,7 +3892,7 @@ void Hud_UpdateGauges(u8 *p)
 #ifndef VERSION_JP
             u8 *item = &g_PlayerOutfit;
 #endif
-            u8 *mode = &D_800A5464;
+            u8 *mode = &g_PlayerJewelAura;
 
 #ifdef VERSION_JP
             if (g_InventoryCounts[D_8007C280[i]] && g_PlayerOutfit == D_8007C288[i]) {
@@ -4044,7 +4044,7 @@ void Event_SetFlagAndSpawnMarker(s32 i, u8 v)
 }
 
 extern u8 D_8007C2B8[][2];
-extern u16 D_8009C60E;
+extern u16 g_InventoryDirtyFlags;
 
 /* Add to an existing item or prepend a new item, returning its quantity. */
 s32 Inventory_Add(s32 id, s32 amount, s32 mode) {
@@ -4072,7 +4072,7 @@ s32 Inventory_Add(s32 id, s32 amount, s32 mode) {
     g_InventoryCounts[id] = amount;
     g_InventoryTotal++;
     Sound_PlayGetChannel(10);
-    D_8009C60E |= 0x8000;
+    g_InventoryDirtyFlags |= 0x8000;
     return g_InventoryCounts[id];
 }
 
@@ -4166,7 +4166,7 @@ u8 Health_RaiseMax(void)
         }
     }
     D_8009C3E7 = 1;
-    g_HudHeartAnimPtr = D_800121C8;
+    g_HudHeartAnimPtr = g_HudHeartAnim;
     return g_HudHealth;
 }
 

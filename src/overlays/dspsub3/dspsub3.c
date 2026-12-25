@@ -329,7 +329,7 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
                 g_PlayerClut2 = col[g_EquippedPants * 2];
             }
             g_GemExp[0] = 60;
-            D_800A5464 = 0;
+            g_PlayerJewelAura = 0;
             g_HudGaugeCharge[0] = 0;
             return 2;
         }
@@ -344,7 +344,7 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
         g_GemExp[0] = 60;
         g_HudGaugeFlashTime[0] = 6;
         {
-            u8 *flag = &D_800A5464;
+            u8 *flag = &g_PlayerJewelAura;
             *flag |= 1;
         }
         g_HudGaugeCharge[0] = 0;
@@ -368,7 +368,7 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
                 g_PlayerClut2 = col[g_EquippedPants * 2];
             }
             g_GemExp[2] = 60;
-            D_800A5464 = 0;
+            g_PlayerJewelAura = 0;
             g_HudGaugeCharge[2] = 0;
             return 2;
         }
@@ -381,7 +381,7 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
             g_PlayerClut2 = g_PantsClutTable[g_EquippedPants][0];
         }
         g_GemExp[2] = 60;
-        D_800A5464 = 1;
+        g_PlayerJewelAura = 1;
         g_HudGaugeFlashTime[2] = 6;
         g_HudGaugeCharge[0] = 0;
         g_HudGaugeCharge[1] = 0;
@@ -404,7 +404,7 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
                 g_PlayerClut2 = col[g_EquippedPants * 2];
             }
             g_GemExp[1] = 60;
-            D_800A5464 = 0;
+            g_PlayerJewelAura = 0;
             g_HudGaugeCharge[1] = 0;
             return 2;
         }
@@ -417,7 +417,7 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
             g_PlayerClut2 = g_PantsClutTable[g_EquippedPants][0];
         }
         g_GemExp[1] = 60;
-        D_800A5464 = 1;
+        g_PlayerJewelAura = 1;
         g_HudGaugeFlashTime[1] = 6;
         g_HudGaugeCharge[0] = 0;
         g_HudGaugeCharge[1] = 0;
@@ -2685,7 +2685,7 @@ s32 dspsub3_InventoryUpdate(D3Ctx *ctx) {
                     for (list = D_800FFC0C; *list != -1; list++) {
                         if (item == *list) {
                             message = 2;
-                            if (D_8009C44E < 5) {
+                            if (g_InvBunkFlower < 5) {
                                 message = 3;
                             }
                             goto showMessage;

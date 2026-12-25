@@ -597,7 +597,7 @@ void x02_StartAreaTransOnPlayer(Obj *obj) {
     }
 }
 
-extern u8 D_8009C435;
+extern u8 g_InvBlueEvilPigBag;
 extern u16 D_8011BA50[];
 extern s16 D_8011BA90[];
 
@@ -609,7 +609,7 @@ void x02_InitTransObjsUpdateParent(Obj *obj) {
 
     switch (obj->state) {
     case 0:
-        if (!D_8009C435 || (g_EvilPigsDefeated & 1)) {
+        if (!g_InvBlueEvilPigBag || (g_EvilPigsDefeated & 1)) {
             obj->state = 3;
             break;
         }

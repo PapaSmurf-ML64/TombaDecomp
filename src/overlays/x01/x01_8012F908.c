@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern u8 g_EvALostChild, D_8009C213, D_8009C426;
+extern u8 g_EvALostChild, D_8009C213, g_InvBrokenVase;
 
 /* Turn onto a wall and switch to floor or ceiling movement at its end. */
 void x01_TurnWallSwitchFloorCeil(Obj *obj) {

@@ -76,9 +76,9 @@ state values return.
 | 0 | With `g_TransitionActive` set, run `Player_DecaySpeed24` and `Player_DecayOffset20AndClear` and clear the flag if their results share a set bit. With the flag clear, clear object byte 3 and advance the state. |
 | 1 | Advance if `g_GameplayActive` is nonzero. Call `Camera_TrackPlayerX`, `Camera_TrackPlayerY`, `Obj_CopyPlayerCoordHi`, then `Player_MovementDispatch` on the object. Clear halfword `g_AreaEntry`. |
 | 2 | Call the handler selected by object byte 3 from `g_AreaObjHandlers`. If `D_800A543A` equals 2, call `Player_ApproachAxisBy3(160)`. If the signed halfword at `0x1F800172` is then at least 80, set player bytes 1, 4, 5, and 6 to 0, 5, `0x41`, and 0, and advance the object state. |
-| 3 | Load 45 into the object timer at `0x48`, clear `D_800A5416`, and advance. |
+| 3 | Load 45 into the object timer at `0x48`, clear `g_PlayerVelY2`, and advance. |
 | 4 | Decrement the timer. When it becomes −1, set destination halfwords `g_NextStage`, `g_NextArea`, and `g_NextEntry` to 1, 4, and 4. Clear `g_CameraTransitionFlag`, set `g_AreaTransitionState` to 3, and advance. Run the state-5 update on every state-4 call. |
-| 5 | Add `0x20` to the signed halfword at `D_800A5416`, limiting the result to `0x500`. Add the result times 256 to `sp_CamPosY32`. If `g_AreaTransitionState` equals 1, set task halfwords `0x4C` and `0x4E` to 7 and 0. |
+| 5 | Add `0x20` to the signed halfword at `g_PlayerVelY2`, limiting the result to `0x500`. Add the result times 256 to `sp_CamPosY32`. If `g_AreaTransitionState` equals 1, set task halfwords `0x4C` and `0x4E` to 7 and 0. |
 
 ## Player and object motion sequence
 
@@ -198,12 +198,12 @@ when byte 7 of the created object equals 1.
 
 | Substate | Update |
 |---|---|
-| 1 | Redraw the values and wait for any bit in mask `0x6008` to be set in the scratchpad halfword at `0x1F8001FC`. If `g_EvTheFlowerTower`, `g_EvPlantFlowerGarden`, and `g_EvTheCuteWitch` are all `0xFF` and `D_8009C642` is nonzero, set `g_AreaTransitionState` to 3 and go to substate 11. Otherwise load the timer with 1 and go to substate 2. |
+| 1 | Redraw the values and wait for any bit in mask `0x6008` to be set in the scratchpad halfword at `0x1F8001FC`. If `g_EvTheFlowerTower`, `g_EvPlantFlowerGarden`, and `g_EvTheCuteWitch` are all `0xFF` and `g_EndingBonusFlag` is nonzero, set `g_AreaTransitionState` to 3 and go to substate 11. Otherwise load the timer with 1 and go to substate 2. |
 | 2 | If `g_EvTheFlowerTower` is `0xFF`, skip to substate 4. Otherwise create index 0 and enter substate 3. |
-| 3 | Wait, then go to substate 9 with a timer of 1 if `g_EvPlantFlowerGarden` and `g_EvTheCuteWitch` equal `0xFF` and `D_8009C642` is nonzero. Otherwise set byte 4 of the created object to 3 and advance to substate 4. |
+| 3 | Wait, then go to substate 9 with a timer of 1 if `g_EvPlantFlowerGarden` and `g_EvTheCuteWitch` equal `0xFF` and `g_EndingBonusFlag` is nonzero. Otherwise set byte 4 of the created object to 3 and advance to substate 4. |
 | 4 | If `g_EvPlantFlowerGarden` is `0xFF`, skip to substate 6. Otherwise create index 1 and enter substate 5. |
-| 5 | Wait, then go to substate 9 with a timer of 1 if `D_8009C642` is nonzero and `g_EvTheCuteWitch` is `0xFF`. Otherwise set byte 4 of the created object to 3 and advance to substate 6. |
-| 6 | If `D_8009C642` is nonzero, skip to substate 8. Otherwise create index 2 and enter substate 7. |
+| 5 | Wait, then go to substate 9 with a timer of 1 if `g_EndingBonusFlag` is nonzero and `g_EvTheCuteWitch` is `0xFF`. Otherwise set byte 4 of the created object to 3 and advance to substate 6. |
+| 6 | If `g_EndingBonusFlag` is nonzero, skip to substate 8. Otherwise create index 2 and enter substate 7. |
 | 7 | Wait. If `g_EvTheCuteWitch` is `0xFF`, enter substate 9 with a timer of 1. Otherwise set byte 4 of the created object to 3 and advance to substate 8. |
 | 8 | Create index 3 if `g_EvTheCuteWitch` differs from `0xFF`, or load the timer with 1 if it equals `0xFF`. Enter substate 9. |
 | 9 | Wait, set byte 7 of the object at offset `0x90` to 1, set `g_AreaTransitionState` to 3, and advance. |

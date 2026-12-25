@@ -851,7 +851,7 @@ void x03_HoldPlayerOnContactGrow(Obj *obj) {
     }
 }
 
-extern u8 D_8009C437;
+extern u8 g_InvPinkEvilPigBag;
 extern u16 D_80134DF8[];
 extern s16 D_80134E38[];
 
@@ -863,7 +863,7 @@ void x03_InitTransObjsUpdateParent(Obj *obj) {
 
     switch (obj->state) {
     case 0:
-        if (!D_8009C437 || (g_EvilPigsDefeated & 8)) {
+        if (!g_InvPinkEvilPigBag || (g_EvilPigsDefeated & 8)) {
             obj->state = 3;
             break;
         }

@@ -1694,18 +1694,18 @@ void info2_TwoMsgFadeScene(Obj *obj) {
     }
 }
 
-extern Obj *D_8009E650;
+extern Obj *g_SceneSpeakerObj;
 extern Obj *g_PlayerParent;
 extern u8 D_8009C33F, g_EvImSoHungry, D_8009C337;
 
-/* Probably: event task with the speaker D_8009E650, by step unk5:
+/* Probably: event task with the speaker g_SceneSpeakerObj, by step unk5:
    0 = wait for flag C33F (from events 30 and 31 while C15E is set, go to
    1) or for C337 (go to 4); 1 = start the talk facing the player and spawn
    the helper (kind 3/1) into g_PlayerParent; 2 = when it reaches state 2, play
    cue 0x52 and event 0x37 twice, then wait 200 updates; 3 = face the
    player and restore control; 4 = info2_TwoMsgFadeScene. */
 void info2_AreaSceneDispatchF(Obj *obj) {
-    Obj *speaker = D_8009E650;
+    Obj *speaker = g_SceneSpeakerObj;
     SPos pos;
     s16 dir;
 

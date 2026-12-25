@@ -281,7 +281,7 @@ void x03_AdvanceOnContactInitSubstate(Obj *obj) {
 
 /* Check both progress flags. */
 s16 x03_CheckProgFlags(void) {
-    if (D_8009C430 && g_EvPreciousTreasureChest != 0xFF) {
+    if (g_Inv1000YearOldKey && g_EvPreciousTreasureChest != 0xFF) {
         return 1;
     }
     return 0;
@@ -320,7 +320,7 @@ void x03_HandleInteractDialogJumpingPlayer(Obj *obj) {
         progress = g_EvPreciousTreasureChest;
         if (progress != 0xFF) {
             ready = 0;
-            if (D_8009C430) {
+            if (g_Inv1000YearOldKey) {
                 /* Read g_EvPreciousTreasureChest again through game state to preserve the separate flag check. */
                 ready = ((u8 *)&g_GameState)[0x525] != 0xFF;
             }
