@@ -50,7 +50,7 @@ void x02_AreaExits(Obj *obj) {
     }
 }
 
-extern void *x02_subtypeAnimsA[], *D_8011E510;
+extern void *x02_subtypeAnimsA[], *x02_stageAnimDefault;
 
 /* Set the sprite palette and animation, then animate subtypes other than 4. */
 void x02_SetSpritePalAnimSubtypes(Obj *obj) {
@@ -87,7 +87,7 @@ void x02_SetSpritePalAnimSubtypes(Obj *obj) {
             obj->tpage = 10;
             obj->clut = GetClut(128, 510);
             obj->depth = 0;
-            obj->anim = D_8011E510;
+            obj->anim = x02_stageAnimDefault;
             break;
         }
         obj->model = sp_TexSlots[3];

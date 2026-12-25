@@ -474,7 +474,7 @@ void x10_AnimFallingSpriteRotFacing(Obj *obj) {
     }
 }
 
-extern void **D_8012E6C8[];
+extern void **x10_subtypeAnimPtrs[];
 
 /* Initialize the moving sprite, dispatch tracking and falling, and restore its saved position. */
 void x10_InitMoveSpriteDispatchTracking(Obj *obj) {
@@ -499,7 +499,7 @@ void x10_InitMoveSpriteDispatchTracking(Obj *obj) {
             obj->originZ = 0;
             obj->rot = 0;
             next = obj->state + 1;
-            anims = D_8012E6C8[obj->subtype];
+            anims = x10_subtypeAnimPtrs[obj->subtype];
             width = 8;
             obj->state = next;
         } while (0);

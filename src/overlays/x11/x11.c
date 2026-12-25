@@ -46,7 +46,7 @@ void x11_AreaExits(Obj *obj) {
     }
 }
 
-extern void *x11_variantAnims[], *D_8011B5E8[];
+extern void *x11_variantAnims[], *x11_variantAnimsB[];
 
 /* Configure the sprite by subtype and apply camera offsets except for subtype 1. */
 void x11_ConfigureSpriteSubtypeApplyCam(Obj *obj) {
@@ -87,7 +87,7 @@ void x11_ConfigureSpriteSubtypeApplyCam(Obj *obj) {
             obj->tpage = 4;
             obj->z.h.i = 100;
             obj->depth = -10;
-            obj->anim = D_8011B5E8[obj->variant];
+            obj->anim = x11_variantAnimsB[obj->variant];
             break;
         }
         obj->model = *(s32 *)0x1F8002D4;

@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern void *D_80130FE8[], *D_80131030;
+extern void *x10_subtypeAnimsB[], *x10_propAnimC;
 
 /* Project the sprite with area-specific parallax and draw it in horizontal range. */
 void x10_ProjectSpriteAreaSpecificParallax(Obj *obj) {
@@ -20,11 +20,11 @@ void x10_ProjectSpriteAreaSpecificParallax(Obj *obj) {
             }
             obj->depth = 0;
             obj->tpage = 12;
-            obj->anim = D_80131030;
+            obj->anim = x10_propAnimC;
             Anim_ReloadCountdown(obj);
         } else {
             obj->tpage = 13;
-            obj->anim = D_80130FE8[obj->subtype];
+            obj->anim = x10_subtypeAnimsB[obj->subtype];
             obj->depth = 3;
         }
         obj->model = sp_StageSpriteModels[0];
@@ -73,7 +73,7 @@ void x10_ProjectSpriteAreaSpecificParallax(Obj *obj) {
     }
 }
 
-extern void *D_8013100C;
+extern void *x10_propAnimB;
 
 /* Draw a sprite at half its offset from the camera. */
 void x10_DrawSpriteHalfOffsetCam(Obj *p) {
@@ -94,7 +94,7 @@ void x10_DrawSpriteHalfOffsetCam(Obj *p) {
 #ifdef VERSION_EU
         obj->y.h.i += 32;
 #endif
-        obj->anim = D_8013100C;
+        obj->anim = x10_propAnimB;
         obj->model = sp_StageSpriteModels[0];
         obj->depth = 3;
         obj->originX = obj->xRef->h.i;

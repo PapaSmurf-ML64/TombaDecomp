@@ -216,7 +216,7 @@ void x04_HideCollectedObjsCycleLast(Obj *obj) {
     }
 }
 
-extern void *D_80134094;
+extern void *x04_propAnimC;
 
 /* Approach the camera coordinates, track them on arrival and exit above y = -130. */
 void x04_ApproachCamCoordsTrackOn(Obj *obj) {
@@ -250,7 +250,7 @@ void x04_ApproachCamCoordsTrackOn(Obj *obj) {
         }
         if (close) {
             obj->substate2++;
-            obj->anim = D_80134094;
+            obj->anim = x04_propAnimC;
             Anim_ReloadCountdown(obj);
         } else if (--obj->timer == -1) {
             obj->substate2 = 0;

@@ -232,10 +232,10 @@ void x13_ResolveHeaderPtr(X13DataState *state, const X13DataHeader *header) {
     state->data = (const u8 *)header + offset;
 }
 
-extern void *D_80119C8C, *D_80119C90, *D_80119C94[], *D_80119CA0;
-extern void *D_80119CA4, *D_80119CA8, *D_80119CAC;
-extern void *x13_endingAnimA, *D_80119CB8, *x13_endingAnimB, *D_80119CE0;
-extern void *x13_endingAnimC, *D_80119CF0, *x13_endingAnimD, *D_80119D00;
+extern void *x13_actorAnimA, *x13_actorAnimB, *x13_actorVariantAnims[], *x13_actorAnimC;
+extern void *x13_actorAnimD, *x13_actorAnimE, *x13_actorAnimF;
+extern void *x13_endingAnimA, *x13_endingAnimE, *x13_endingAnimB, *x13_endingAnimF;
+extern void *x13_endingAnimC, *x13_endingAnimG, *x13_endingAnimD, *x13_endingAnimH;
 
 /* Initialize a sprite, then position it relative to the camera and update its animation. */
 void x13_InitSpritePosRelCam(Obj *obj) {
@@ -257,26 +257,26 @@ void x13_InitSpritePosRelCam(Obj *obj) {
         obj->model = sp_TexSlots[3];
         switch (obj->subtype) {
         case 0:
-            obj->anim = D_80119C8C;
+            obj->anim = x13_actorAnimA;
             break;
         case 1:
             obj->renderFlags = 1;
             obj->timer = 10;
             obj->timer2 = 0;
-            obj->anim = D_80119C90;
+            obj->anim = x13_actorAnimB;
             break;
         case 2:
-            obj->anim = D_80119C94[obj->variant];
+            obj->anim = x13_actorVariantAnims[obj->variant];
             break;
         case 3:
             obj->renderFlags = 0x81;
             obj->timer = 10;
             obj->timer2 = 0;
-            obj->anim = D_80119CA0;
+            obj->anim = x13_actorAnimC;
             break;
         case 5:
             obj->z.h.i = 0;
-            animation = D_80119CA4;
+            animation = x13_actorAnimD;
             obj->renderFlags = 1;
             obj->anim = animation;
             obj->clut = GetClut(128, 511);
@@ -287,7 +287,7 @@ void x13_InitSpritePosRelCam(Obj *obj) {
         case 6:
             /* A scalar Z store keeps this setup separate from subtype 5. */
             *(s16 *)((u8 *)obj + 0x1A) = 0;
-            animation = D_80119CA8;
+            animation = x13_actorAnimE;
             obj->renderFlags = 1;
             obj->anim = animation;
             obj->clut = GetClut(128, 511);
@@ -296,7 +296,7 @@ void x13_InitSpritePosRelCam(Obj *obj) {
             obj->depth = 10;
             break;
         case 7:
-            animation = D_80119CAC;
+            animation = x13_actorAnimF;
             obj->renderFlags = 1;
             obj->anim = animation;
             obj->clut = GetClut(128, 511);
@@ -369,7 +369,7 @@ void x13_InitSpritePosRelCam(Obj *obj) {
             }
             if (!(g_FlagEndingHidden & 0x10)) {
                 if (index == 0) {
-                    obj->anim = D_80119CB8;
+                    obj->anim = x13_endingAnimE;
                 } else {
                     obj->anim = x13_endingAnimA;
                 }
@@ -384,7 +384,7 @@ void x13_InitSpritePosRelCam(Obj *obj) {
             }
             if (!(g_FlagEndingHidden & 0x20)) {
                 if (index == 1) {
-                    obj->anim = D_80119CE0;
+                    obj->anim = x13_endingAnimF;
                 } else {
                     obj->anim = x13_endingAnimB;
                 }
@@ -399,7 +399,7 @@ void x13_InitSpritePosRelCam(Obj *obj) {
             }
             if (!(g_FlagEndingHidden & 0x40)) {
                 if (index == 2) {
-                    obj->anim = D_80119CF0;
+                    obj->anim = x13_endingAnimG;
                 } else {
                     obj->anim = x13_endingAnimC;
                 }
@@ -414,7 +414,7 @@ void x13_InitSpritePosRelCam(Obj *obj) {
             }
             if (!(g_FlagEndingHidden & 0x80)) {
                 if (index == 3) {
-                    obj->anim = D_80119D00;
+                    obj->anim = x13_endingAnimH;
                 } else {
                     obj->anim = x13_endingAnimD;
                 }

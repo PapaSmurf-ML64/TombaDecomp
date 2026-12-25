@@ -6,8 +6,8 @@ typedef struct {
 } X04Command;
 
 extern Pair16 g_MoveTableBounceA[];
-extern X04Command *D_80130618[];
-extern void *x04_actorAnimC, *x04_actorAnimD, *D_801340C8, *D_801340CC;
+extern X04Command *x04_motionCommands[];
+extern void *x04_actorAnimC, *x04_actorAnimD, *x04_actorAnimE, *x04_actorAnimF;
 extern u8 D_8009BCA3;
 extern volatile u32 sp_CommonSpriteModel;
 
@@ -57,7 +57,7 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
         obj->state++;
         break;
     case 1:
-        cmd = D_80130618[obj->animSelect];
+        cmd = x04_motionCommands[obj->animSelect];
         cmd += obj->unkB6;
         switch (cmd->command) {
         case 0:
@@ -169,7 +169,7 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
             }
             break;
         case 5:
-            obj->anim = D_801340C8;
+            obj->anim = x04_actorAnimE;
             if (g_Player.x.h.i < obj->x.h.i) {
                 obj->dirFlags = 1;
             } else {
@@ -324,7 +324,7 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
             case 1:
                 Obj_MoveXByTable(obj, 1);
                 if (obj->x.h.i < 176) {
-                    obj->anim = D_801340CC;
+                    obj->anim = x04_actorAnimF;
                     Anim_ReloadCountdown(obj);
                     obj->timer2 = 60;
                     obj->unkB8 = 2;

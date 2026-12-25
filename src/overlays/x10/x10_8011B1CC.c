@@ -3,12 +3,12 @@
 typedef struct {
     s16 value[12];
 } LinkSteps;
-extern LinkSteps D_80115388;
+extern LinkSteps x10_linkSteps;
 extern u8 g_PlayerLandAnim[];
 
 /* Follow a rotating link, move up or down and switch sides on input. */
 void x10_FollowRotLinkMoveUp(Obj *obj) {
-    LinkSteps steps = D_80115388;
+    LinkSteps steps = x10_linkSteps;
     Obj *other, *source;
     Obj *child, *first;
     /* Keep the link in a2 and the divisor multiplier in a1 in case 4. */
@@ -932,7 +932,7 @@ void x10_CarryLinkedObjPlayRelease(Obj *obj) {
     }
 }
 
-extern void *D_80131064;
+extern void *x10_hudEffectAnim;
 extern u8 g_HudGaugeFlashFrame2, g_HudGaugeFlashTime2; /* Slot 2 of g_HudGaugeFlashFrame and g_HudGaugeFlashTime. */
 
 /* Start the item 0x7E animation, oscillate in depth, then start event 0x77. */
@@ -965,7 +965,7 @@ void x10_ExternU8D800b07d6D(Obj *obj) {
                 obj->tpage = depth;
                 depth = 0x7ACC;
                 obj->clut = depth;
-                obj->anim = D_80131064;
+                obj->anim = x10_hudEffectAnim;
                 depth = obj->z.h.i;
                 value = sp_StageSpriteModels[0];
                 obj->originZ = depth;
@@ -1835,7 +1835,7 @@ s32 x10_GateSubtypeCheckOnProg(Obj *first, Obj *second) {
     }
 }
 
-extern u8 D_8012E610[];
+extern u8 x10_dirAngleTable[];
 
 /* Test contact against a rotated segment and set the direction and strength of its response. */
 s32 x10_SegmentContact(Obj *a, Obj *b, s32 subtype, s32 angle) {
@@ -1969,7 +1969,7 @@ s32 x10_SegmentContact(Obj *a, Obj *b, s32 subtype, s32 angle) {
             }
         }
     }
-    if ((u8)(D_8012E610[a->dirFlags & 7] - direction) < 128) {
+    if ((u8)(x10_dirAngleTable[a->dirFlags & 7] - direction) < 128) {
         b->velX = 1536;
     } else {
         b->velX = -1536;

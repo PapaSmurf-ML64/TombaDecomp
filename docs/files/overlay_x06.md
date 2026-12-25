@@ -81,7 +81,7 @@ a halfword before the final addition.
 
 ## Clock glyphs
 
-The group 4 spawn list in `D_8011E710` supplies exactly the selectors that
+The group 4 spawn list in `x06_spawnLists` supplies exactly the selectors that
 assign a glyph in `x06_ClockDigit`. Selectors 0 through 4 extract minutes,
 seconds and hundredths from a 60 Hz counter. Selectors 10 and 11 select
 their glyphs directly.
@@ -211,7 +211,7 @@ negative result to zero.
 
 `x06_AppendFixedModelPartsRange` always appends parts 0 through 3 in area zero.
 Positions 3862 through 5662 also include parts 4 through 8 before
-them. The following entries come from `D_8011E320`. A value of 255
+them. The following entries come from `x06_digitCounts`. A value of 255
 increments the completion byte and ends the loop. Binding the end
 index to `v0` preserves the signed check against the file count after
 the loop limit has been copied.

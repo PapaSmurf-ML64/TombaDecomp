@@ -54,7 +54,7 @@ void x10_PaletteFlash(Obj *obj) {
     }
 }
 
-extern void *x10_effectAnimB, *x10_effectAnimC, *D_80131670, *D_80131674, *x10_effectAnim;
+extern void *x10_effectAnimB, *x10_effectAnimC, *x10_effectAnimE, *x10_effectAnimF, *x10_effectAnim;
 
 /* Run dialogues 4 through 7 and move out and back between messages. */
 void x10_DialogueSequence(Obj *obj) {
@@ -68,7 +68,7 @@ void x10_DialogueSequence(Obj *obj) {
         g_PlayerSubstate = 0;
         g_PlayerSubstate2 = 0;
         *(s16 *)&obj->actionId = 3;
-        obj->anim = D_80131670;
+        obj->anim = x10_effectAnimE;
         Anim_ReloadCountdown(obj);
         obj->parent = Text_CreateDefault(2, 4, &obj->x);
         /* fall through */
@@ -456,7 +456,7 @@ void x10_ApplyPlayersHorizVelSelect(Obj *obj) {
         /* Set the timer before looking up the animation. */
         *(volatile s16 *)&obj->timer = 30;
         *(s16 *)&obj->actionId = 4;
-        obj->anim = D_80131674;
+        obj->anim = x10_effectAnimF;
         Anim_ReloadCountdown(obj);
         /* fall through */
     case 1:
@@ -650,7 +650,7 @@ void x10_StartContactSeqWaitChild(Obj *obj) {
     }
 }
 
-extern void *D_8013170C;
+extern void *x10_effectAnimG;
 
 /* Start the contact sequence, wait for its child, and reset for the next contact. */
 void x10_StartContactSeqWaitChild2(Obj *obj) {
@@ -696,7 +696,7 @@ void x10_StartContactSeqWaitChild2(Obj *obj) {
             g_PlayerSubstate2 = 0;
             *(u16 *)((u8 *)obj + 0xAC) = 30;
             next = obj->substate2;
-            animation = D_8013170C;
+            animation = x10_effectAnimG;
             obj->anim = animation;
             obj->substate2 = next + 1;
         }
@@ -748,7 +748,7 @@ void x10_InitContactObjRunOne(Obj *obj) {
     }
 }
 
-extern s16 D_8012E7CC[];
+extern s16 x10_effectOffsets[];
 
 /* Spawn up to eight objects relative to the camera and wait before releasing the controller. */
 void x10_SpawnUpEightObjsRel(Obj *obj) {
@@ -773,7 +773,7 @@ void x10_SpawnUpEightObjsRel(Obj *obj) {
         break;
     case 2:
         if (--obj->clut == 0) {
-            offset = D_8012E7CC;
+            offset = x10_effectOffsets;
             for (i = 0; i < 8; i++) {
                 child = Actor_AllocEnemy();
                 if (child) {
@@ -811,7 +811,7 @@ void x10_RunUpdateSubtype0In(Obj *obj) {
     }
 }
 
-extern s16 D_8012E80C[];
+extern s16 x10_randClutTable[];
 void common_SpawnType1FCounted(s32, s32, s32, s32, s32);
 
 /* Periodically spawn an object near the camera until the event count reaches thirty. */
@@ -835,7 +835,7 @@ void x10_PeriodicallySpawnObjNearCam(Obj *obj) {
         if (--obj->clut == -1) {
             /* Reset the timer before reading the two event counts. */
             do {
-                obj->clut = D_8012E80C[Rand() & 3];
+                obj->clut = x10_randClutTable[Rand() & 3];
             } while (0);
             count = D_8009C217;
             if (g_InvLeafButterfly + count < 30) {
@@ -854,7 +854,7 @@ void x10_PeriodicallySpawnObjNearCam(Obj *obj) {
     }
 }
 
-extern SpawnRecord *D_8012E84C;
+extern SpawnRecord *x10_spawnListA;
 
 /* Spawn both kinds of event objects from the list and link type 0x32 to the parent. */
 void x10_SpawnKindsEventObjsList(Obj *obj) {
@@ -870,7 +870,7 @@ void x10_SpawnKindsEventObjsList(Obj *obj) {
         obj->state = 3;
         return;
     }
-    list = D_8012E84C;
+    list = x10_spawnListA;
     for (i = 0, entry = list; entry->flags != 0xFF; entry = &list[++i]) {
         /* Reload the type bit after checking the sentinel. */
         if (*(volatile u16 *)&entry->flags & 0x80) {

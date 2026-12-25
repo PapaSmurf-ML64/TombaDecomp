@@ -5,7 +5,7 @@ typedef struct {
 } X13Command;
 
 extern X13Command *x13_spawnList[];
-extern s16 D_80117550[], D_80117552[];
+extern s16 x13_endingTextPosX[], x13_endingTextPosY[];
 extern u16 g_EndingBonusFlag;
 extern s32 x13_playTimeHours, x13_playTimeMinutes, x13_eventsTotal, x13_eventsCleared;
 #ifdef VERSION_JP
@@ -93,7 +93,7 @@ void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
             break;
         case 4:
             i = (g_FlagEndingHidden & 15) * 2;
-            obj->parent = Text_CreateAtPos(2, cmd->arg, D_80117550[i], D_80117552[i]);
+            obj->parent = Text_CreateAtPos(2, cmd->arg, x13_endingTextPosX[i], x13_endingTextPosY[i]);
             obj->unkB6++;
             break;
         case 5:

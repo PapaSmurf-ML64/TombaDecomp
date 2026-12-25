@@ -158,7 +158,7 @@ stated condition is met.
 
 | Operation | Update |
 |---|---|
-| 4 | Call `Text_CreateAtPos` with 2, the record's signed second halfword, and the signed X and Y halfwords selected by the low nibble of `g_FlagEndingHidden` from the interleaved table at `D_80117550` and `D_80117552`. Store the returned pointer at object offset `0x90`. |
+| 4 | Call `Text_CreateAtPos` with 2, the record's signed second halfword, and the signed X and Y halfwords selected by the low nibble of `g_FlagEndingHidden` from the interleaved table at `x13_endingTextPosX` and `x13_endingTextPosY`. Store the returned pointer at object offset `0x90`. |
 | 5 | Wait for byte 4 of the object at offset `0x90` to reach at least 2, then increment that byte. |
 | 6 | Call `Audio_StartUncachedEntry` with the signed record argument and two zeroes. |
 | 7 | Call `Audio_InvalidateAndRestart` with the signed record argument and zero. |

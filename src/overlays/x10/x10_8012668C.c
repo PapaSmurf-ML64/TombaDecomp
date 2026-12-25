@@ -3,9 +3,9 @@
 extern void *x10_actorAnims[];
 extern u8 x10_triggerRects[][4];
 /* Scalar views preserve the load order for animations 4, 5 and 35. */
-extern u8 D_8012E704, D_8012E705, D_8012E706, D_8012E707;
-extern u8 D_8012E708, D_8012E709, D_8012E70A, D_8012E70B;
-extern u8 D_8012E780, D_8012E781, D_8012E782, D_8012E783;
+extern u8 x10_boxAHalfW, x10_boxAW, x10_boxAHalfH, x10_boxAH;
+extern u8 x10_boxBLeft, x10_boxBWidth, x10_boxBTop, x10_boxBHeight;
+extern u8 x10_boxCHalfW, x10_boxCW, x10_boxCHalfH, x10_boxCH;
 
 /* This overlay stores a halfword animation index across Obj.unkAC and the following byte. */
 typedef struct {
@@ -450,7 +450,7 @@ void x10_StartDialogOnContactSet(Obj *obj) {
 }
 
 extern u8 D_8009C284;
-extern s16 D_8012E6E8[];
+extern s16 x10_eventTextIds[];
 /* Move the player through the dialogue sequence and request a stage transition. */
 void x10_MovePlayerDialogSeqRequest(Obj *obj) {
     switch (obj->substate2) {
@@ -546,7 +546,7 @@ void x10_MovePlayerDialogSeqRequest(Obj *obj) {
         x10_OscPlayersHeightMoveMode(obj, 2);
 #endif
         obj->substate2++;
-        obj->parent = Text_CreateDefault(2, D_8012E6E8[D_8009C284], &obj->x);
+        obj->parent = Text_CreateDefault(2, x10_eventTextIds[D_8009C284], &obj->x);
         break;
     case 8:
 #ifdef VERSION_JP
@@ -636,7 +636,7 @@ void x10_MovePlayerDialogSeqRequest(Obj *obj) {
     }
 }
 
-extern void *D_80131C18[];
+extern void *x10_eventAnims[];
 
 /* Initialize the event object and dispatch its four phases. */
 void x10_InitEventObjDispatchFour(Obj *obj) {
@@ -662,7 +662,7 @@ void x10_InitEventObjDispatchFour(Obj *obj) {
             obj->drawMode = 0;
             obj->hitFlag = 0;
             obj->onFlaggedCell = 0;
-            ((X10Event *)obj)->animations = D_80131C18;
+            ((X10Event *)obj)->animations = x10_eventAnims;
             obj->unkA7 = 0;
             obj->state++;
         } while (0);
@@ -1267,7 +1267,7 @@ void x10_AltPausesSidewaysStepsTarget(Obj *obj) {
     }
 }
 
-extern u8 D_8012E79C[];
+extern u8 x10_randChanceTableA[];
 
 /* Jump in place and choose a new delay or return to walking after landing. */
 void x10_JumpInPlaceChooseDelay(Obj *obj) {
@@ -1586,7 +1586,7 @@ void x10_JumpInPlaceChooseDelay(Obj *obj) {
                     inRange = offset <= height;
                 }
             }
-            if (!inRange || D_8012E79C[Rand() & 7] == 1) {
+            if (!inRange || x10_randChanceTableA[Rand() & 7] == 1) {
                 obj->substate = 1;
                 obj->substate2 = 0;
             } else {
@@ -1625,7 +1625,7 @@ void x10_JumpInPlaceChooseDelay(Obj *obj) {
     }
 }
 
-extern u8 D_8012E7B4[];
+extern u8 x10_randChanceTableB[];
 
 /* Choose a high or low jump after landing and check the target range after a low jump. */
 void x10_ChooseHighLowJumpLanding(Obj *obj) {
@@ -1817,7 +1817,7 @@ void x10_ChooseHighLowJumpLanding(Obj *obj) {
         break;
     case 6:
         if (Anim_Tick(obj)) {
-            if (D_8012E7B4[Rand() & 7]) {
+            if (x10_randChanceTableB[Rand() & 7]) {
                 obj->velY = -2304;
                 obj->substate2 = 2;
             } else {
@@ -2112,10 +2112,10 @@ void x10_LaunchObjAccelDownwardSpin(Obj *obj) {
         ((X10Anim *)obj)->index = 4;
         obj->substate2++;
         obj->dirFlags &= 1;
-        obj->boxHalfW = D_8012E704;
-        obj->boxW = D_8012E705;
-        obj->boxHalfH = D_8012E706;
-        obj->boxH = D_8012E707;
+        obj->boxHalfW = x10_boxAHalfW;
+        obj->boxW = x10_boxAW;
+        obj->boxHalfH = x10_boxAHalfH;
+        obj->boxH = x10_boxAH;
         obj->anim = x10_actorAnims[4];
         Anim_ReloadCountdown(obj);
         break;
@@ -2135,7 +2135,7 @@ void x10_LaunchObjAccelDownwardSpin(Obj *obj) {
     }
 }
 
-extern u16 D_8012E7BC[];
+extern u16 x10_variantTimers[];
 
 typedef struct {
     u16 variant;
@@ -2227,7 +2227,7 @@ void x10_DispatchFourObjVariantsHandle(Obj *obj) {
                 switch (obj->substate2) {
                 case 0:
                     obj->active = 2;
-                    obj->timer = D_8012E7BC[obj->variant & 7];
+                    obj->timer = x10_variantTimers[obj->variant & 7];
                     obj->substate2++;
                     /* fall through */
                 case 1:
@@ -2392,10 +2392,10 @@ void x10_DispatchFourObjVariantsHandle(Obj *obj) {
             s32 x = obj->xRef->h.i;
             s16 direction = obj->unk7A;
             s32 index = ((X10Anim *)obj)->index;
-            s16 left = D_8012E708;
-            s16 width = D_8012E709;
-            s16 top = D_8012E70A;
-            s16 height = D_8012E70B;
+            s16 left = x10_boxBLeft;
+            s16 width = x10_boxBWidth;
+            s16 top = x10_boxBTop;
+            s16 height = x10_boxBHeight;
 
             obj->unk9A = 15;
             obj->dirFlags = 1 - direction;
@@ -2560,10 +2560,10 @@ void x10_InitFallingSpriteSpinLeaves(Obj *obj) {
         *(s32 *)((u8 *)obj + 0x8C) = 0;
         ((X10Anim *)obj)->index = 35;
         obj->model = sp_CommonSpriteModel;
-        obj->boxHalfW = D_8012E780;
-        obj->boxW = D_8012E781;
-        obj->boxHalfH = D_8012E782;
-        obj->boxH = D_8012E783;
+        obj->boxHalfW = x10_boxCHalfW;
+        obj->boxW = x10_boxCW;
+        obj->boxHalfH = x10_boxCHalfH;
+        obj->boxH = x10_boxCH;
         obj->anim = x10_actorAnims[35];
         Anim_ReloadCountdown(obj);
         break;

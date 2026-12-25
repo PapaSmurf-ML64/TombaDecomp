@@ -1176,7 +1176,7 @@ void x10_PushObjOutObjsRad(Obj *obj, Obj *other) {
     }
 }
 
-extern s16 D_8012E698[][4];
+extern s16 x10_subtypeBoundsB[][4];
 void x10_UpdateSubtypeZeroObjPropagate(Obj *);
 void x10_UpdateObjPropagateSubstateTwo(Obj *);
 
@@ -1195,7 +1195,7 @@ void x10_SetUpThreeLinkedParts(Obj *obj) {
         obj->anim = x10_subtypeAnims[obj->subtype];
         obj->model = sp_StageSpriteModels[0];
         /* Fetch the bounds index independently of the animation and subtype switch. */
-        bounds = D_8012E698[*(volatile u8 *)&obj->subtype];
+        bounds = x10_subtypeBoundsB[*(volatile u8 *)&obj->subtype];
         obj->boxHalfW = *bounds++;
         obj->boxW = *bounds++;
         obj->boxHalfH = *bounds++;

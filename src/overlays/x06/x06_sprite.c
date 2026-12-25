@@ -238,7 +238,7 @@ void x06_RaceCountdown(Obj *obj) {
 }
 
 extern s16 D_8009C34A;
-extern void *x06_spriteVariantAnims[], *D_8012219C[], *D_801221AC[];
+extern void *x06_spriteVariantAnims[], *x06_spriteVariantAnimsB[], *x06_spriteVariantAnimsC[];
 
 /* Display a timed glyph, selecting a digit or separator for the race clock. */
 void x06_ClockDigit(Obj *obj) {
@@ -262,12 +262,12 @@ void x06_ClockDigit(Obj *obj) {
             obj->timer = 50;
             break;
         case 5:
-            obj->anim = D_8012219C[obj->variant];
+            obj->anim = x06_spriteVariantAnimsB[obj->variant];
             Anim_ReloadCountdown(obj);
             obj->timer = 120;
             break;
         case 6:
-            obj->anim = D_801221AC[obj->variant];
+            obj->anim = x06_spriteVariantAnimsC[obj->variant];
             Anim_ReloadCountdown(obj);
             /* Fall through. */
         case 4:
@@ -352,11 +352,11 @@ typedef struct {
     s16 variant, x, y, pad;
 } X06Spawn;
 
-extern X06Spawn *D_8011E710[];
+extern X06Spawn *x06_spawnLists[];
 
 /* Spawn type 0x56 objects at the offsets in the selected list. */
 void x06_SpawnClockDigitList(s16 index, s16 x, s16 y) {
-    X06Spawn *entry = D_8011E710[index];
+    X06Spawn *entry = x06_spawnLists[index];
 
     for (; entry->variant != -1; entry++) {
         Obj *obj = Actor_AllocEffect();
@@ -666,7 +666,7 @@ void x06_PathSpeedInput(Obj *obj) {
 
 extern Obj *g_StageLinkedObj;
 extern X06Point x06_pathPoints[], x06_pathPointsB[];
-extern void *x06_actorAnimsA[], *D_80121D78[];
+extern void *x06_actorAnimsA[], *x06_linkedAnimsB[];
 
 /* Follow the path during a jump and restore the linked animation on landing. */
 void x06_FollowPathJumpRestoreLinked(Obj *obj) {
@@ -743,7 +743,7 @@ void x06_FollowPathJumpRestoreLinked(Obj *obj) {
             obj->velY = 0;
             obj->groundState = 2;
             obj->substate2++;
-            linked->anim = D_80121D78[0];
+            linked->anim = x06_linkedAnimsB[0];
             Anim_ReloadCountdown(linked);
         }
         {
@@ -824,7 +824,7 @@ void x06_FollowPathJumpRestoreLinked(Obj *obj) {
     }
 }
 
-extern void *D_80121D7C[], *D_80121D80[];
+extern void *x06_linkedAnimsC[], *x06_linkedAnimsD[];
 
 /* Follow the jump path, then delay restoring the linked animation. */
 void x06_FollowJumpPathDelayRestore(Obj *obj) {
@@ -898,7 +898,7 @@ void x06_FollowJumpPathDelayRestore(Obj *obj) {
             obj->velY -= path->speed >> 2;
         }
         obj->substate2++;
-        linked->anim = D_80121D7C[0];
+        linked->anim = x06_linkedAnimsC[0];
         Anim_ReloadCountdown(linked);
         break;
     case 1:
@@ -981,7 +981,7 @@ void x06_FollowJumpPathDelayRestore(Obj *obj) {
             Pad_StartVibration(0, 0, 160, 5);
 #endif
             obj->substate2++;
-            linked->anim = D_80121D80[0];
+            linked->anim = x06_linkedAnimsD[0];
             Anim_ReloadCountdown(linked);
             obj->timer = 12;
             obj->groundState = 0;
@@ -1048,8 +1048,8 @@ void x06_ReduceSpeedAngleDifferenceSet(Obj *obj) {
     obj->velY = -obj->velY;
 }
 
-extern void *D_80121D74, *D_80121D88;
-extern s16 D_8011E72C[];
+extern void *x06_linkedAnimA, *x06_linkedAnimE;
+extern s16 x06_pathLimits[];
 
 /* Follow the course, handle jumps and update the player and camera angles. */
 void x06_CourseFollow(Obj *obj) {
@@ -1161,7 +1161,7 @@ void x06_CourseFollow(Obj *obj) {
         x06_SelectMotionOffsetApplyFalling(obj);
         if (obj->hitFlag) {
             if (!g_HudHidden && !path->unk18 && (sp_PadPressed & sp_BtnJump)) {
-                linked->anim = D_80121D74;
+                linked->anim = x06_linkedAnimA;
                 Anim_ReloadCountdown(linked);
                 {
                     u8 state = obj->substate;
@@ -1182,7 +1182,7 @@ void x06_CourseFollow(Obj *obj) {
             } else if (obj->velY > 512) {
                 obj->substate = 3;
                 obj->groundState = 2;
-                linked->anim = D_80121D88;
+                linked->anim = x06_linkedAnimE;
                 Anim_ReloadCountdown(linked);
             }
         }
@@ -1407,7 +1407,7 @@ void x06_CourseFollow(Obj *obj) {
             } else {
                 count >>= 8;
             }
-            path->unk1A = D_8011E72C[count];
+            path->unk1A = x06_pathLimits[count];
             if (--path->active <= 0) {
                 path->active = 0;
             }
@@ -1556,7 +1556,7 @@ void x06_StartModelTransParentsState(Obj *obj) {
     }
 }
 
-extern void *D_80121D4C[];
+extern void *x06_childAnims[];
 void x06_ResolveModelPtr(Obj *obj);
 
 /* Initialize or update a linked model and its child transforms. */
@@ -1858,7 +1858,7 @@ void x06_InitUpdateLinkedModelChild(Obj *obj) {
             switch (sub) {
             case 0:
                 obj->substate = sub + 1;
-                child->anim = D_80121D4C[0];
+                child->anim = x06_childAnims[0];
                 Anim_ReloadCountdown(child);
                 x06_SpawnClockDigitList(6, 100, 100);
                 break;
@@ -2266,7 +2266,7 @@ s32 x06_BlendInRevOrderBounce(Obj *obj) {
 
 #undef BEGIN_MODEL_BLEND
 
-extern void *D_801221D4[];
+extern void *x06_subtypeAnims[];
 extern s32 g_CamPitchOffset;
 
 /* Position the sprite relative to the camera and draw it within the visible range. */
@@ -2281,7 +2281,7 @@ void x06_PosSpriteRelCamDraw(Obj *obj) {
 #ifdef VERSION_EU
         obj->y.h.i += 96;
 #endif
-        obj->anim = D_801221D4[obj->subtype];
+        obj->anim = x06_subtypeAnims[obj->subtype];
         obj->depth = 3;
         obj->model = sp_TexSlots[3];
         obj->originX = obj->x.h.i;
@@ -2842,9 +2842,9 @@ void x06_DrawTargetTime(u8 *context, s16 x, s16 y) {
     Gfx_AddDrawMode(21, 1);
 }
 
-extern u16 D_8011F5AC[];
-extern u16 D_8011F5AE[];
-extern u16 *D_801221C0;
+extern u16 x06_iconStateVals[];
+extern u16 x06_iconFrameIds[];
+extern u16 *x06_defaultIconFrame;
 
 /* Animate the icon at zero and draw the gauge over its background. */
 void x06_AnimIconZeroDrawGauge(u8 *context, s32 unused, s16 x, s16 y) {
@@ -2857,11 +2857,11 @@ void x06_AnimIconZeroDrawGauge(u8 *context, s32 unused, s16 x, s16 y) {
             if (++*(s16 *)(context + 0x4A) >= 3) {
                 *(s16 *)(context + 0x4A) = 0;
             }
-            *(s16 *)(context + 0x4C) = D_8011F5AC[*(s16 *)(context + 0x4A) * 2];
+            *(s16 *)(context + 0x4C) = x06_iconStateVals[*(s16 *)(context + 0x4A) * 2];
         }
-        icon = D_8011F5AE[*(s16 *)(context + 0x4A) * 2];
+        icon = x06_iconFrameIds[*(s16 *)(context + 0x4A) * 2];
     } else {
-        icon = *D_801221C0;
+        icon = *x06_defaultIconFrame;
     }
     Gfx_DrawTransSprtMultipart(context, x, y, icon);
     Gfx_AddDrawMode(7, 1);

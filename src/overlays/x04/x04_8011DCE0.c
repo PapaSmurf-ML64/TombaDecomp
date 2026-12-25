@@ -797,7 +797,7 @@ s32 x04_CheckFacingFlagProbeRot(Obj *obj) {
     return Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + dx, obj->y.h.i + dy, (s16)obj->dirFlags) != 0;
 }
 
-extern u8 *D_80130384[];
+extern u8 *x04_choiceTables[];
 
 /* Pick a random entry based on distance from the camera. */
 s32 x04_RandomByCameraDist(Obj *obj) {
@@ -826,7 +826,7 @@ s32 x04_RandomByCameraDist(Obj *obj) {
     if (distance >= 82) {
         row = innerBucket + 1;
     }
-    choices = D_80130384[row];
+    choices = x04_choiceTables[row];
     return choices[Rand() & 15];
 }
 
@@ -1639,7 +1639,7 @@ void x04_MoveFacingDirIncreasingSpeed(Obj *obj) {
     }
 }
 
-extern u8 D_8013024C[];
+extern u8 x04_randChanceTableA[];
 
 /* Alternate short forward and reverse steps while in range, then choose the next action. */
 void x04_AltShortForwardRevSteps(Obj *obj) {
@@ -1820,7 +1820,7 @@ void x04_AltShortForwardRevSteps(Obj *obj) {
     case 6:
         obj->y.h.i += 2;
         x04_ProbeGround(obj);
-        if (work->repeats == 2 || !D_8013024C[Rand() & 15]) {
+        if (work->repeats == 2 || !x04_randChanceTableA[Rand() & 15]) {
             obj->substate2 = 3;
             obj->substate3 = 0;
         } else {
@@ -1843,7 +1843,7 @@ void x04_AltShortForwardRevSteps(Obj *obj) {
     }
 }
 
-extern u8 D_8013025C[], D_8013026C[];
+extern u8 x04_randChanceTableB[], x04_randAnimChoices[];
 
 /* Cycle idle animations and choose an action by proximity or a failed ground probe. */
 void x04_CycleIdleAnimsChooseAction(Obj *obj) {
@@ -1871,7 +1871,7 @@ void x04_CycleIdleAnimsChooseAction(Obj *obj) {
         obj->wallFlags = 0;
         obj->timer = 56;
         obj->substate3++;
-        if (D_8013025C[Rand() & 15]) {
+        if (x04_randChanceTableB[Rand() & 15]) {
             obj->timer = 96;
         }
         *(u16 *)&obj->actionId = 7;
@@ -1917,7 +1917,7 @@ void x04_CycleIdleAnimsChooseAction(Obj *obj) {
         work->repeats++;
         obj->substate3++;
         work->unk0 = 0;
-        anim = D_8013026C[Rand() & 15];
+        anim = x04_randAnimChoices[Rand() & 15];
         *(u16 *)&obj->actionId = anim;
         obj->anim = x04_actorAnimsA[anim];
         {
@@ -2588,7 +2588,7 @@ void x04_ApplySpinningRecoilWaitOn(Obj *obj) {
     }
 }
 
-extern u8 D_80130390[];
+extern u8 x04_variantActionIds[];
 
 /* Select the variant's animation, then update motion until the object lands. */
 void x04_SelectVariantsAnimUpdateMotion(Obj *obj) {
@@ -2597,7 +2597,7 @@ void x04_SelectVariantsAnimUpdateMotion(Obj *obj) {
         obj->moveTable = g_MoveTableBounceB;
         obj->hitFlag = 0;
         obj->substate2++;
-        *(u16 *)&obj->actionId = D_80130390[obj->variant];
+        *(u16 *)&obj->actionId = x04_variantActionIds[obj->variant];
         obj->anim = x04_actorAnimsA[*(u16 *)&obj->actionId];
         {
             u8 *box = x04_frameHitboxes[((Frame8 *)obj->anim)->unk2];
@@ -2759,7 +2759,7 @@ void x04_WaitInRangeLandingSwitch(Obj *obj) {
     }
 }
 
-extern void (*D_80130394[])(Obj *);
+extern void (*x04_subtypeHandlers[])(Obj *);
 
 /* Initialize the actor, dispatch visible actions and handle hit reactions and removal. */
 void x04_InitActorDispatchVisActions(Obj *obj) {
@@ -2810,7 +2810,7 @@ void x04_InitActorDispatchVisActions(Obj *obj) {
             switch (obj->substate) {
             case 0:
                 if (Obj_DispatchIfVisible(obj)) {
-                    D_80130394[obj->subtype](obj);
+                    x04_subtypeHandlers[obj->subtype](obj);
                     if (!obj->health) {
                         obj->active = 2;
                         obj->state = 2;
@@ -2920,7 +2920,7 @@ void x04_InitActorDispatchVisActions(Obj *obj) {
 }
 
 extern Frame8 *x04_subtypeAnims[];
-extern s16 D_801303B0[][4];
+extern s16 x04_subtypeBounds[][4];
 s32 x04_GetProgressBit(s32);
 void x04_UpdateSubtypeZeroObjPropagate(Obj *);
 void x04_UpdateObjPropagateSubstateTwo(Obj *);
@@ -2956,7 +2956,7 @@ void x04_SetUpLinkedPartChoose(Obj *obj) {
         obj->renderFlags = 0;
         obj->drawMode = 2;
         obj->anim = x04_subtypeAnims[obj->subtype];
-        bounds = D_801303B0[obj->subtype];
+        bounds = x04_subtypeBounds[obj->subtype];
         obj->model = sp_StageSpriteModels[0];
         obj->boxHalfW = *bounds++;
         obj->boxW = *bounds++;
@@ -3739,7 +3739,7 @@ void x04_AnimObjSpawnChildPos(Obj *obj) {
     }
 }
 
-extern void *D_801338E8, *x04_actorAnimsB, *D_801338EC;
+extern void *x04_eventAnimA, *x04_actorAnimsB, *x04_eventAnimB;
 extern u16 x04_randActionTable[];
 
 /* Start animation 10 and select the next action after 112 updates. */
@@ -3753,7 +3753,7 @@ void x04_StartAnim10SelectNext(Obj *obj) {
         *(volatile s16 *)&obj->timer = 112;
         *(volatile u16 *)&obj->animSelect = 0;
         *(u16 *)&obj->actionId = 10;
-        obj->anim = D_801338E8;
+        obj->anim = x04_eventAnimA;
         Anim_ReloadCountdown(obj);
         obj->substate3++;
         /* Fall through. */
@@ -3826,7 +3826,7 @@ void x04_RestartAnim1146Updates(Obj *obj) {
     case 1:
         if (--obj->timer2 == 0) {
             *(u16 *)&obj->actionId = 11;
-            obj->anim = D_801338EC;
+            obj->anim = x04_eventAnimB;
             Anim_ReloadCountdown(obj);
             if (*(u16 *)((u8 *)obj + 0xCA)) {
                 Sound_PlayGetChannel(19);

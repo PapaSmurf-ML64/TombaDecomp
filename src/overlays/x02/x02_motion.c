@@ -8,8 +8,8 @@ typedef struct {
     s16 value;
 } X02Command;
 
-extern X02Command *D_8011BC10[];
-extern void *x02_motionAnimA, *x02_motionAnimsB[], *D_8011EBFC, *D_8011EC00;
+extern X02Command *x02_motionCommands[];
+extern void *x02_motionAnimA, *x02_motionAnimsB[], *x02_motionAnimC, *x02_motionAnimD;
 extern u8 g_MoveTableBounceA[], g_EvMillionYearOldWish;
 
 /* Run the area command list for movement, dialogue, fades and health recovery. */
@@ -54,7 +54,7 @@ void x02_CommandList(Obj *obj) {
         obj->state++;
         break;
     case 1:
-        cmd = D_8011BC10[obj->animSelect];
+        cmd = x02_motionCommands[obj->animSelect];
         cmd += obj->unkB6;
         player = &g_Player;
         switch (cmd->command) {
@@ -133,7 +133,7 @@ void x02_CommandList(Obj *obj) {
             break;
         case 4:
             /* Both message cases store the animation before reading player X. */
-            *(void *volatile *)&obj->anim = D_8011EBFC;
+            *(void *volatile *)&obj->anim = x02_motionAnimC;
             if (g_PlayerX < obj->x.h.i) {
                 obj->dirFlags = 1;
             } else {
@@ -265,7 +265,7 @@ void x02_CommandList(Obj *obj) {
             case 1:
                 Obj_MoveXByTable(obj, 1);
                 if (obj->x.h.i < 176) {
-                    obj->anim = D_8011EC00;
+                    obj->anim = x02_motionAnimD;
                     Anim_ReloadCountdown(obj);
                     obj->timer2 = 60;
                     obj->unkB8 = 2;

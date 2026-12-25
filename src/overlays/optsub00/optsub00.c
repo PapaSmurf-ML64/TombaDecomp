@@ -26,11 +26,11 @@ extern void optsub00_DrawGlyphs(OptText *t, s32 a, s32 b, s32 c);
 extern u8 optsub00_seqHandlerTable[];
 extern s16 optsub00_titleBounce;
 extern s16 optsub00_titleBounceY;
-extern s16 D_800EA374;
+extern s16 optsub00_titleBounceState;
 extern s16 optsub00_titleBounceAmp;
 extern u16 optsub00_titleBouncePhase;
 extern u8 sp_LoadBusy;
-extern s16 D_800EA2EC[];
+extern s16 optsub00_cursorCoords[];
 extern void *optsub00_textDataLarge[];
 extern void *optsub00_textExtraLarge[];
 extern void *optsub00_textDataSmall[];
@@ -38,7 +38,7 @@ extern u8 optsub00_fontLarge[];
 extern u8 optsub00_fontSmall[];
 extern u8 optsub00_textExtraSmall[];
 
-extern OptPosition D_800E9DD4[];
+extern OptPosition optsub00_bgSprites[];
 
 /* Place a sprite list at the supplied offset on ordering-table entry 1. */
 void optsub00_DrawSpriteListAtOffset(OptPosition *p, s32 x, s32 y, s32 flag) {
@@ -418,7 +418,7 @@ void optsub00_InstallHandlers(void) {
 
 /* Draw the fixed sprite list at its original coordinates. */
 void optsub00_DrawFixedSprites(void) {
-    optsub00_DrawSpriteListAtOffset(D_800E9DD4, 0, 0, 1);
+    optsub00_DrawSpriteListAtOffset(optsub00_bgSprites, 0, 0, 1);
 }
 
 /* Resets the option-screen view parameters. */
@@ -426,12 +426,12 @@ void optsub00_ResetTitleBounce(void) {
     optsub00_titleBounceAmp = 0x1000;
     optsub00_titleBounce = 0;
     optsub00_titleBounceY = 0;
-    D_800EA374 = 0;
+    optsub00_titleBounceState = 0;
     optsub00_titleBouncePhase = 0x40;
 }
 
-extern OptPosition D_800E9E14[];
-extern OptPosition D_800E9E44[];
+extern OptPosition optsub00_titleTopSprites[];
+extern OptPosition optsub00_titleBottomSprites[];
 
 /* Probably animates the option title: a decaying bounce (|sin| scaled by
    optsub00_titleBounceAmp, which shrinks by 0x20 per frame), then draws the two title
@@ -457,8 +457,8 @@ void optsub00_DrawTitle(s32 *paused) {
     r.h = 8;
     Gfx_AddTileFront(&r, 0, 0, 1);
 #endif
-    optsub00_DrawSpriteListAtOffset(D_800E9E14, 0, (s16)-optsub00_titleBounceY, 0);
-    optsub00_DrawSpriteListAtOffset(D_800E9E44, 0, 0, 0);
+    optsub00_DrawSpriteListAtOffset(optsub00_titleTopSprites, 0, (s16)-optsub00_titleBounceY, 0);
+    optsub00_DrawSpriteListAtOffset(optsub00_titleBottomSprites, 0, 0, 0);
 }
 
 /* Probably redraws option page 0. */
@@ -798,7 +798,7 @@ void optsub00_DrawScreenPosControls(s32 direction) {
 /* Draw the shared sprite list at ordering-table entry 8. */
 void optsub00_DrawSharedSprites(void) {
     s32 tpage = GetTPage(1, 0, 384, 0);
-    s16 *p = D_800EA2EC;
+    s16 *p = optsub00_cursorCoords;
 
     while (*p != -1) {
         s16 *q = p;

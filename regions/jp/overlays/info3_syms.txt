@@ -53,16 +53,16 @@ info3_AreaStepDispatch = 0x800F0044; // type:func
 info3_AreaTask = 0x800F01EC; // type:func
 info3_areaBounds = 0x800F0294;
 info3_contactRects = 0x800F029C;
-D_800EE034 = 0x800F02BC;
+info3_entryDirFlags = 0x800F02BC;
 info3_mapCellFlags = 0x800F02CC;
 info3_rewardItems = 0x800F02D0;
 info3_objBoxes = 0x800F0330;
 info3_animSets = 0x800F0338;
-D_800EE0CC = 0x800F0354;
-D_800EE0CE = 0x800F0356;
-D_800EE0D0 = 0x800F0358;
-D_800EE0FC = 0x800F0384;
-D_800EE27C = 0x800F0520;
+info3_subtypeTextGroups = 0x800F0354;
+info3_subtypeTextIds = 0x800F0356;
+info3_subtypeNpcAnimIds = 0x800F0358;
+info3_areaZones = 0x800F0384;
+info3_spawnList = 0x800F0520;
 info3_variantAnims = 0x800F0524;
 
 // Missing JP main symbols (absolute:True so regions/jp/symbol_addrs.txt is untouched)

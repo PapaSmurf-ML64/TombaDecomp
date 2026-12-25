@@ -62,7 +62,7 @@ In `x02_ChooseSpriteAnimProgFlags`, subtype 1 uses animation 4, 2 or 0 according
 is clear and individual flags from `D_8009C343` through `D_8009C349`
 otherwise.
 
-In `x02_CommandList`, `unkB4` selects a list in `D_8011BC10`, and
+In `x02_CommandList`, `unkB4` selects a list in `x02_motionCommands`, and
 `unkB6` indexes its four-byte command records. Commands 22 and 23
 save the next index to `unkBA` and jump back to it. Command 17 clamps
 the player’s X to 104 without advancing the index. Command 21 copies

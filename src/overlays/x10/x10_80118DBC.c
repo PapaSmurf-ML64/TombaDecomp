@@ -304,8 +304,8 @@ void x10_InitFourVtxStrip(Obj *obj) {
     }
 }
 
-extern void *D_80131010[];
-extern void (*D_8012E5B8[])(Obj *);
+extern void *x10_variantAnimsB[];
+extern void (*x10_subtypeHandlers[])(Obj *);
 
 /* Initialize the sprite and run its subtype handler on each update. */
 void x10_InitSpriteRunSubtypeHandler(Obj *obj) {
@@ -315,7 +315,7 @@ void x10_InitSpriteRunSubtypeHandler(Obj *obj) {
         obj->hitFlag = 0;
         obj->tpage = 12;
         obj->renderFlags = 0;
-        obj->anim = D_80131010[obj->variant];
+        obj->anim = x10_variantAnimsB[obj->variant];
         obj->model = sp_StageSpriteModels[0];
         Anim_ReloadCountdown(obj);
         break;
@@ -326,7 +326,7 @@ void x10_InitSpriteRunSubtypeHandler(Obj *obj) {
         } else {
             Obj_DispatchIfVisible(obj);
         }
-        D_8012E5B8[obj->subtype](obj);
+        x10_subtypeHandlers[obj->subtype](obj);
         obj->hitFlag = 0;
         break;
     case 2:
@@ -489,8 +489,8 @@ void x10_StartTimedAreaTransOn(Obj *obj) {
     }
 }
 
-extern u16 D_8012E5C8[];
-extern s16 D_8012E608[];
+extern u16 x10_clutImage[];
+extern s16 x10_variantAngles[];
 
 /* Initialize the transition object and draw its two scaled child sprites. */
 void x10_InitTransObjDrawTwo(Obj *obj) {
@@ -513,7 +513,7 @@ void x10_InitTransObjDrawTwo(Obj *obj) {
             rect[1] = 510;
             rect[2] = 16;
             rect[3] = 2;
-            LoadImage(rect, D_8012E5C8);
+            LoadImage(rect, x10_clutImage);
             obj->boxHalfW = 24;
             obj->boxW = 48;
             obj->boxHalfH = 24;
@@ -526,7 +526,7 @@ void x10_InitTransObjDrawTwo(Obj *obj) {
         }
         obj->rotX = 0;
         {
-            s32 angle = D_8012E608[obj->variant];
+            s32 angle = x10_variantAngles[obj->variant];
 
             /* Keep the angle stores ahead of the progress check. */
             *(volatile s32 *)&obj->rot = 0;

@@ -331,11 +331,11 @@ void x10_RunVariant28InteractAnim(Obj *obj) {
     }
 }
 
-extern SAnimSet D_8012E6E4[];
+extern SAnimSet x10_animSets[];
 
 /* Select the animation and its starting frame for the object subtype. */
 void x10_SelectAnimStartingFrameObj(Obj *obj, s16 anim, s16 frame) {
-    obj->anim = D_8012E6E4[obj->subtype].anims[anim];
+    obj->anim = x10_animSets[obj->subtype].anims[anim];
     Anim_Step(obj, frame);
 }
 

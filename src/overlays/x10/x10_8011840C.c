@@ -141,7 +141,7 @@ void x10_AdjustAngularSpeedSignedOffset(Obj *obj) {
     obj->rot = (obj->originZ >> 8) & 0xFFF;
 }
 
-extern s16 D_8012E5A4[][2];
+extern s16 x10_subtypeBoundsA[][2];
 
 /* Initialize the bounds and select driven or constant rotation. */
 void x10_InitBoundsSelectDrivenConstant(Obj *obj) {
@@ -151,7 +151,7 @@ void x10_InitBoundsSelectDrivenConstant(Obj *obj) {
     switch (state) {
     case 0:
         obj->state = state + 1;
-        bounds = D_8012E5A4[obj->subtype];
+        bounds = x10_subtypeBoundsA[obj->subtype];
         obj->rotX = 0;
         obj->rotY = 0;
         obj->rot = 0;

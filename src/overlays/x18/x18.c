@@ -68,7 +68,7 @@ void x18_InArea1SelectEntry(u8 *out, u8 *table) {
     }
 }
 
-extern void *D_8011BE40[];
+extern void *x18_variantAnims[];
 
 /* Save the sprite's starting position and subtract the camera offsets each frame. */
 void x18_SaveSpritesStartingPosSubtract(Obj *obj) {
@@ -82,7 +82,7 @@ void x18_SaveSpritesStartingPosSubtract(Obj *obj) {
         obj->renderFlags = 1;
         obj->clut = GetClut(128, 511);
         obj->tpage = 4;
-        obj->anim = D_8011BE40[obj->variant];
+        obj->anim = x18_variantAnims[obj->variant];
         obj->model = sp_TexSlots[3];
         Anim_ReloadCountdown(obj);
         break;

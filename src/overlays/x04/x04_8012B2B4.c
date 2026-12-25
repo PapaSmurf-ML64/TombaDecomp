@@ -664,7 +664,7 @@ void x04_RunItem90ContactSeq(Obj *obj) {
 }
 
 extern u8 g_EvTheBossTreasure;
-extern void *x04_effectAnimH, *D_80134AE8, *x04_effectAnimI;
+extern void *x04_effectAnimH, *x04_effectAnimJ, *x04_effectAnimI;
 
 /* Run contact event 2 or 3 and move the actor left during the second sequence. */
 void x04_RunContactEvent23(Obj *obj) {
@@ -732,7 +732,7 @@ void x04_RunContactEvent23(Obj *obj) {
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             *(u16 *)((u8 *)obj + 0xAC) = 1;
-            obj->anim = D_80134AE8;
+            obj->anim = x04_effectAnimJ;
             Anim_ReloadCountdown(obj);
             obj->substate2++;
         }
@@ -869,11 +869,11 @@ void x04_SetUpOneFourAppearances(Obj *obj) {
     }
 }
 
-extern SpawnRecord *D_80130668;
+extern SpawnRecord *x04_spawnListA;
 
 /* Spawn the list and close selected children based on progress flags. */
 void x04_SpawnListCloseChildrenOn(Obj *parent) {
-    SpawnRecord *list = D_80130668;
+    SpawnRecord *list = x04_spawnListA;
     SpawnRecord *entry;
     Obj *obj;
     s16 i = 0;
@@ -964,7 +964,7 @@ void x04_InitAdvanceReleaseObjState(Obj *obj) {
     }
 }
 
-extern SpawnRecord *D_801306A4;
+extern SpawnRecord *x04_spawnListB;
 
 /* Spawn the list only when the progress byte equals one. */
 void x04_SpawnListProgByteEquals(Obj *obj) {
@@ -976,7 +976,7 @@ void x04_SpawnListProgByteEquals(Obj *obj) {
         obj->state = 2;
         return;
     }
-    list = D_801306A4;
+    list = x04_spawnListB;
     i = 0;
     entry = &list[i];
     for (;; entry = &list[++i]) {
@@ -1055,7 +1055,7 @@ void x04_InitAdvanceReleaseObjState2(Obj *obj) {
 }
 
 extern u8 D_8009C333;
-extern SpawnRecord *D_801306E0;
+extern SpawnRecord *x04_spawnListC;
 
 /* Spawn type 0x1A and 0x32 objects when the progress flags permit. */
 void x04_SpawnTextAndOverlayActors(Obj *parent) {
@@ -1073,7 +1073,7 @@ void x04_SpawnTextAndOverlayActors(Obj *parent) {
         parent->state = 3;
         return;
     }
-    list = D_801306E0;
+    list = x04_spawnListC;
     for (i = 0, entry = list; entry->flags != 0xFF; entry = &list[++i]) {
         /* Test the type bit with a fresh load after the sentinel check. */
         if (*(volatile u16 *)&entry->flags & 0x80) {

@@ -545,3 +545,4 @@ common_itemTexSlot = 0x8011513E;
 common_itemAnims = 0x80115140;
 x11_variantAnims = 0x8011B5DC;
 x11_stageAnims = 0x8011B750;
+x11_variantAnimsB = 0x8011B5E8;

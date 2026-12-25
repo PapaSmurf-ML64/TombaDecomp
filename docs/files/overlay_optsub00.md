@@ -5,7 +5,7 @@ with optsub00_SubmitTransSprite, text via optsub00_DrawGlyphs, title bounce anim
 
 ## Structures
 - Sprite lists: arrays of 16-byte entries (`s16` x first), terminated by
-  x == -1 (D_800EA2EC, optsub00_sharedPageSprites, per-page table D_800EA2A4[]).
+  x == -1 (optsub00_cursorCoords, optsub00_sharedPageSprites, per-page table D_800EA2A4[]).
 - `OptText` (local in optsub00.c): draw request {x, y, kind, pad, data,
   font, extra} passed to optsub00_DrawGlyphs(t, 0, 1, mode).
 - Title bounce state: optsub00_titleBounce..optsub00_titleBouncePhase (s16 every 4 bytes; 0x370 =
@@ -185,14 +185,14 @@ Each record consumes 32 bytes of primitive space. It inserts
 a 20-byte sprite and then a 12-byte draw-mode packet into
 ordering-table entry 1, so the draw mode is traversed first.
 The fourth argument supplies the draw-to-display flag.
-`optsub00_DrawFixedSprites` draws the list at `D_800E9DD4` with zero
+`optsub00_DrawFixedSprites` draws the list at `optsub00_bgSprites` with zero
 coordinate offsets and the flag set.
 
 ### Separate sprite list at ordering-table entry 8
 
 `optsub00_DrawSharedSprites` obtains a texture page with
 `GetTPage(1, 0, 384, 0)` and walks the 16-byte sprite records
-at `D_800EA2EC` until a record begins with signed halfword −1.
+at `optsub00_cursorCoords` until a record begins with signed halfword −1.
 It passes each record and the same texture page to
 `optsub00_SubmitTransSprite` with third argument 4. This places both packets
 for each sprite at ordering-table entry 8.

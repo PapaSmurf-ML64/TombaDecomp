@@ -237,7 +237,7 @@ void x06_DispatchObjUpdateArea(Obj *obj) {
 }
 
 extern u32 g_ActiveTargetObj;
-extern u8 D_8011E320[];
+extern u8 x06_digitCounts[];
 
 typedef struct {
     u8 pad0[3];
@@ -299,7 +299,7 @@ void x06_AppendFixedModelPartsRange(X06ModelList *out, u8 *file) {
         limit = count - 1;
     }
     for (; i < limit; i++) {
-        count = D_8011E320[i];
+        count = x06_digitCounts[i];
         if (count == 255) {
             out->done++;
             return;
@@ -309,8 +309,8 @@ void x06_AppendFixedModelPartsRange(X06ModelList *out, u8 *file) {
     }
 }
 
-extern s16 D_8011E342[][9];
-extern s16 *D_8011E4BC[];
+extern s16 x06_scoreDigitMotions[][9];
+extern s16 *x06_scoreDisplayMotions[];
 
 /* Animate the six digits and the trailing display element, then release the slot. */
 void x06_ScorePopupUpdate(ScoreDisplay *o) {
@@ -353,7 +353,7 @@ void x06_ScorePopupUpdate(ScoreDisplay *o) {
                 digit->speedY += digit->accelY;
                 digit->endSpeedY += digit->endAccelY;
                 if (--digit->delay <= 0) {
-                    motion = D_8011E342[digit->active];
+                    motion = x06_scoreDigitMotions[digit->active];
                     digit->delay = *motion++;
                     digit->speedY = *motion++;
                     digit->accelY = *motion++;
@@ -370,7 +370,7 @@ void x06_ScorePopupUpdate(ScoreDisplay *o) {
             break;
         case 1:
             if (--digit->delay <= 0) {
-                o->display.motion = D_8011E4BC[o->obj.subtype];
+                o->display.motion = x06_scoreDisplayMotions[o->obj.subtype];
                 digit->delay = 18;
                 digit->active++;
             }

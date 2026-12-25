@@ -2,7 +2,7 @@
 
 extern SAnimSet x02_animSets[];
 
-extern void *D_8011EBEC[];
+extern void *x02_variantAnims[];
 
 /* Save the sprite's starting position and subtract the camera offsets each frame. */
 void x02_SaveSpritesStartingPosSubtract(Obj *obj) {
@@ -21,7 +21,7 @@ void x02_SaveSpritesStartingPosSubtract(Obj *obj) {
             obj->clut = GetClut(304, 480);
             obj->tpage = 6;
         }
-        obj->anim = D_8011EBEC[obj->variant];
+        obj->anim = x02_variantAnims[obj->variant];
         obj->model = sp_TexSlots[3];
         Anim_ReloadCountdown(obj);
         break;
@@ -598,8 +598,8 @@ void x02_StartAreaTransOnPlayer(Obj *obj) {
 }
 
 extern u8 g_InvBlueEvilPigBag;
-extern u16 D_8011BA50[];
-extern s16 D_8011BA90[];
+extern u16 x02_clutImage[];
+extern s16 x02_variantInitAngles[];
 
 /* Initialize the transition objects and update either the parent or a scaled child. */
 void x02_InitTransObjsUpdateParent(Obj *obj) {
@@ -622,7 +622,7 @@ void x02_InitTransObjsUpdateParent(Obj *obj) {
             rect[1] = 508;
             rect[2] = 16;
             rect[3] = 2;
-            LoadImage(rect, D_8011BA50);
+            LoadImage(rect, x02_clutImage);
             obj->boxHalfW = 24;
             obj->boxW = 48;
             obj->boxHalfH = 24;
@@ -634,7 +634,7 @@ void x02_InitTransObjsUpdateParent(Obj *obj) {
             obj->boxH = 54;
         }
         obj->rotX = 0;
-        initial = D_8011BA90[obj->variant];
+        initial = x02_variantInitAngles[obj->variant];
         /* Keep both writes before the progress flag read. */
         *(volatile s32 *)&obj->rot = 0;
         *(volatile s32 *)&obj->rotY = initial;

@@ -86,7 +86,7 @@ void x05_SetUpSubtypeAnimUpdate(Obj *obj) {
     }
 }
 
-extern void *D_801197E0[];
+extern void *x05_variantAnims[];
 
 /* Initialize and animate the object when the progress counter reaches six. */
 void x05_InitAnimObjProgCounter(Obj *obj) {
@@ -104,7 +104,7 @@ void x05_InitAnimObjProgCounter(Obj *obj) {
         obj->tpage = 7;
         obj->renderFlags = 0;
         obj->model = sp_TexSlots[10];
-        obj->anim = D_801197E0[obj->variant];
+        obj->anim = x05_variantAnims[obj->variant];
         Anim_ReloadCountdown(obj);
         break;
     case 1:

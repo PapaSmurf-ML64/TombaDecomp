@@ -4,23 +4,23 @@ extern SAnimSet x17_animsA[];
 extern SAnimSet x17_animsB[];
 extern u8 g_EvWiseMan10000, D_8009C349, g_InvKeyToOlPond;
 
-extern void *D_8011B4E0;
-extern void *D_8011B4E8;
-extern void *D_8011B4EC;
-extern void *D_8011B4F0;
-extern void *D_8011B4F4[];
-extern void *D_8011B4FC;
-extern void *D_8011B500;
-extern void *D_8011B504[];
-extern void *D_8011B508;
-extern void *D_8011B50C[];
-extern void *D_8011B514;
-extern void *D_8011B518;
-extern void *D_8011B51C[];
-extern void *D_8011B524;
-extern void *D_8011B528;
-extern void *D_8011B52C;
-extern void *D_8011B530;
+extern void *x17_eventAnimA;
+extern void *x17_eventAnimB;
+extern void *x17_eventAnimC;
+extern void *x17_eventAnimD;
+extern void *x17_eventVariantAnimsA[];
+extern void *x17_eventAnimE;
+extern void *x17_eventAnimF;
+extern void *x17_eventVariantAnimsB[];
+extern void *x17_eventAnimG;
+extern void *x17_eventVariantAnimsC[];
+extern void *x17_eventAnimH;
+extern void *x17_eventAnimI;
+extern void *x17_eventVariantAnimsD[];
+extern void *x17_eventAnimJ;
+extern void *x17_eventAnimK;
+extern void *x17_eventAnimL;
+extern void *x17_eventAnimM;
 
 /* Set up a scenery sprite by subtype and update its camera-relative position. */
 void x17_SetUpScenerySpriteSubtype(Obj *obj) {
@@ -43,9 +43,9 @@ void x17_SetUpScenerySpriteSubtype(Obj *obj) {
             *(s16 *)((u8 *)obj + 0x1A) = 200;
             obj->depth = 2;
             if (D_8009C33E) {
-                obj->anim = D_8011B4E8;
+                obj->anim = x17_eventAnimB;
             } else {
-                obj->anim = D_8011B4E0;
+                obj->anim = x17_eventAnimA;
             }
             break;
         case 1:
@@ -53,91 +53,91 @@ void x17_SetUpScenerySpriteSubtype(Obj *obj) {
             *(s16 *)((u8 *)obj + 0x1E) = 6;
             *(s16 *)((u8 *)obj + 0x1A) = 200;
             obj->depth = 2;
-            obj->anim = D_8011B4EC;
+            obj->anim = x17_eventAnimC;
             break;
         case 2:
             obj->renderFlags = 1;
             *(s16 *)((u8 *)obj + 0x1E) = 8;
             *(s16 *)((u8 *)obj + 0x1A) = 200;
             obj->depth = 2;
-            obj->anim = D_8011B4F0;
+            obj->anim = x17_eventAnimD;
             break;
         case 3:
             obj->renderFlags = 1;
             *(s16 *)((u8 *)obj + 0x1E) = 2;
             *(s16 *)((u8 *)obj + 0x1A) = 200;
             obj->depth = 2;
-            obj->anim = D_8011B4F4[obj->variant];
+            obj->anim = x17_eventVariantAnimsA[obj->variant];
             break;
         case 4:
             obj->renderFlags = 1;
             obj->tpage = 2;
             obj->depth = 2;
             obj->z.h.i = 200;
-            obj->anim = D_8011B4FC;
+            obj->anim = x17_eventAnimE;
             break;
         case 5:
             obj->renderFlags = 1;
             obj->tpage = 4;
             obj->depth = 2;
             obj->z.h.i = 200;
-            obj->anim = D_8011B500;
+            obj->anim = x17_eventAnimF;
             break;
         case 6:
             obj->renderFlags = 1;
             *(s16 *)((u8 *)obj + 0x1E) = 4;
             *(s16 *)((u8 *)obj + 0x1A) = 200;
             obj->depth = 2;
-            obj->anim = D_8011B504[obj->variant];
+            obj->anim = x17_eventVariantAnimsB[obj->variant];
             break;
         case 7:
             obj->renderFlags = 1;
             *(s16 *)((u8 *)obj + 0x1E) = 4;
             *(s16 *)((u8 *)obj + 0x1A) = 200;
             obj->depth = 2;
-            obj->anim = D_8011B50C[obj->variant];
+            obj->anim = x17_eventVariantAnimsC[obj->variant];
             break;
         case 8:
             obj->renderFlags = 1;
             obj->tpage = 6;
             obj->depth = -10;
             obj->z.h.i = 100;
-            obj->anim = D_8011B514;
+            obj->anim = x17_eventAnimH;
             break;
         case 9:
             obj->renderFlags = 1;
             *(s16 *)((u8 *)obj + 0x1E) = 6;
             *(s16 *)((u8 *)obj + 0x1A) = 100;
             obj->depth = -10;
-            obj->anim = D_8011B518;
+            obj->anim = x17_eventAnimI;
             break;
         case 10:
             obj->renderFlags = 1;
             *(s16 *)((u8 *)obj + 0x1E) = 6;
             *(s16 *)((u8 *)obj + 0x1A) = 200;
             obj->depth = 2;
-            obj->anim = D_8011B51C[obj->variant];
+            obj->anim = x17_eventVariantAnimsD[obj->variant];
             break;
         case 11:
             obj->renderFlags = 1;
             obj->tpage = 6;
             obj->depth = 2;
             obj->z.h.i = 200;
-            obj->anim = D_8011B528;
+            obj->anim = x17_eventAnimK;
             break;
         case 12:
             obj->renderFlags = 1;
             obj->tpage = 6;
             obj->depth = 2;
             obj->z.h.i = 300;
-            obj->anim = D_8011B52C;
+            obj->anim = x17_eventAnimL;
             break;
         case 13:
             obj->renderFlags = 1;
             obj->tpage = 6;
             obj->depth = 2;
             obj->z.h.i = 200;
-            obj->anim = D_8011B530;
+            obj->anim = x17_eventAnimM;
             break;
         }
         obj->model = sp_StageSpriteModels[0];
@@ -155,11 +155,11 @@ void x17_SetUpScenerySpriteSubtype(Obj *obj) {
                 if (g_EvCivilizationMachine == 0xFF) {
                     switch (obj->subtype) {
                     case 6:
-                        obj->anim = D_8011B508;
+                        obj->anim = x17_eventAnimG;
                         Anim_ReloadCountdown(obj);
                         break;
                     case 10:
-                        obj->anim = D_8011B524;
+                        obj->anim = x17_eventAnimJ;
                         Anim_ReloadCountdown(obj);
                         break;
                     }

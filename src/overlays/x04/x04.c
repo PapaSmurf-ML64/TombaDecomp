@@ -217,7 +217,7 @@ void x04_SelectEntry0LeftBound(u8 *ctx) {
 #define X04_TURN_IN(x) ((u32)((u16)sp_CameraX - (x)) < 64)
 #endif
 
-extern u8 *D_8012F88C[];
+extern u8 *x04_areaTurnTables[];
 
 /* Handle area exits, turns and the vertical ride between the two levels. */
 void x04_AreaExits(Obj *obj) {
@@ -970,7 +970,7 @@ void x04_AreaExits(Obj *obj) {
         }
         g_InputLocked = 1;
         g_EventLocked = 1;
-        ((X04Turn *)obj)->area = D_8012F88C[g_Area] + g_AreaEntry * 8;
+        ((X04Turn *)obj)->area = x04_areaTurnTables[g_Area] + g_AreaEntry * 8;
         ((X04Turn *)obj)->reverse = ((X04Turn *)obj)->area[4];
         if (!((X04Turn *)obj)->reverse) {
             player->dirFlags = 0;
@@ -2428,8 +2428,8 @@ void x04_ScrollPolys(Obj *obj) {
 #endif
 }
 
-extern s16 D_8012FDDA[][9];
-extern s16 *D_8012FF54[];
+extern s16 x04_scoreDigitMotions[][9];
+extern s16 *x04_scoreDisplayMotions[];
 
 /* Animate the six digits and the trailing display element, then release the slot. */
 void x04_ScorePopupUpdate(ScoreDisplay *o) {
@@ -2472,7 +2472,7 @@ void x04_ScorePopupUpdate(ScoreDisplay *o) {
                 digit->speedY += digit->accelY;
                 digit->endSpeedY += digit->endAccelY;
                 if (--digit->delay <= 0) {
-                    motion = D_8012FDDA[digit->active];
+                    motion = x04_scoreDigitMotions[digit->active];
                     digit->delay = *motion++;
                     digit->speedY = *motion++;
                     digit->accelY = *motion++;
@@ -2489,7 +2489,7 @@ void x04_ScorePopupUpdate(ScoreDisplay *o) {
             break;
         case 1:
             if (--digit->delay <= 0) {
-                o->display.motion = D_8012FF54[o->obj.subtype];
+                o->display.motion = x04_scoreDisplayMotions[o->obj.subtype];
                 digit->delay = 18;
                 digit->active++;
             }

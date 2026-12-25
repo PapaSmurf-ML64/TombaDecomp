@@ -5,7 +5,7 @@ typedef struct {
     s16 argument;
 } X06Command;
 
-extern X06Command *D_8011F6C0[];
+extern X06Command *x06_motionCommands[];
 extern void *x06_actorAnimsB[];
 extern u8 g_MoveTableBounceA[];
 s32 x06_ClassifyThreshold(void);
@@ -74,7 +74,7 @@ void x06_ChooseResultScriptAdvanceDialog(Obj *obj) {
         obj->state++;
         break;
     case 1:
-        step = D_8011F6C0[obj->animSelect];
+        step = x06_motionCommands[obj->animSelect];
         step += obj->unkB6;
         switch (step->command) {
         case 0:

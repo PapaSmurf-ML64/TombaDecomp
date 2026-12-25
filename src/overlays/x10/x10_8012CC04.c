@@ -200,11 +200,11 @@ void x10_InitWaitTwoProgFlags(Obj *obj) {
     }
 }
 
-extern SpawnRecord *D_8012E894;
+extern SpawnRecord *x10_spawnListB;
 
 /* Spawn type-0x32 actors, skipping variant 0x28 when its progress flag is complete. */
 void x10_SpawnOverlayActorsA(Obj *parent) {
-    SpawnRecord *list = D_8012E894;
+    SpawnRecord *list = x10_spawnListB;
     SpawnRecord *entry;
     Obj *obj;
     s16 i;
@@ -329,11 +329,11 @@ void x10_InitTaskUpdateAreaRelease(Obj *obj) {
     }
 }
 
-extern SpawnRecord *D_8012E8B4;
+extern SpawnRecord *x10_spawnListC;
 
 /* Spawn type-0x32 actors and attach the unflagged entries to the parent task. */
 void x10_SpawnOverlayActorsB(Obj *parent) {
-    SpawnRecord *list = D_8012E8B4;
+    SpawnRecord *list = x10_spawnListC;
     SpawnRecord *entry;
     Obj *obj;
     s16 i;

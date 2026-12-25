@@ -112,7 +112,7 @@ void x04_SpawnRisingEffect64Ticks(Obj *obj) {
     }
 }
 
-extern void *D_80134030[];
+extern void *x04_subtypeAnimsB[];
 
 /* Set up the effect, optionally play the area sound and delay its animation. */
 void x04_SetUpEffectPlayArea(Obj *obj) {
@@ -124,7 +124,7 @@ void x04_SetUpEffectPlayArea(Obj *obj) {
             obj->tpage = 9;
             obj->renderFlags = 0x80;
             obj->model = sp_StageSpriteModels[0];
-            obj->anim = D_80134030[obj->subtype];
+            obj->anim = x04_subtypeAnimsB[obj->subtype];
             Anim_ReloadCountdown(obj);
             obj->timer = Rand() & 3;
             if ((obj->dirFlags >> 1) & 1) {
@@ -156,7 +156,7 @@ void x04_SetUpEffectPlayArea(Obj *obj) {
     }
 }
 
-extern void *D_801340D4;
+extern void *x04_propAnimE;
 
 /* Wait for progress or shrink the sprite until its timer expires. */
 void x04_WaitProgShrinkSpriteTimer(Obj *obj) {
@@ -175,7 +175,7 @@ void x04_WaitProgShrinkSpriteTimer(Obj *obj) {
         obj->timer = 2;
         obj->renderFlags = 0x80;
         obj->model = sp_StageSpriteModels[0];
-        obj->anim = D_801340D4;
+        obj->anim = x04_propAnimE;
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -1250,7 +1250,7 @@ void x04_SetInitRotGateDrawing(Obj *obj) {
     }
 }
 
-extern void *D_8013408C;
+extern void *x04_propAnimB;
 
 /* Initialize the object, run its update, advance its state, or release it. */
 void x04_InitObjRunUpdateAdvance(Obj *obj) {
@@ -1265,7 +1265,7 @@ void x04_InitObjRunUpdateAdvance(Obj *obj) {
 
         init->state = state + 1;
         init->renderFlags = 0;
-        animation = D_8013408C;
+        animation = x04_propAnimB;
         init->tpage = inset;
         init->dirFlags = 1;
         init->anim = animation;
@@ -1448,8 +1448,8 @@ typedef struct {
     s16 x, y, width, height;
 } X04ImageRect;
 
-extern u8 g_InvGreenEvilPigBag, D_8012FF84[];
-extern s16 D_8012FFC4[];
+extern u8 g_InvGreenEvilPigBag, x04_clutImage[];
+extern s16 x04_variantRotY[];
 
 /* Run the transition on the parent and rotate its two children in opposite directions. */
 void x04_RunTransOnParentRot(Obj *obj) {
@@ -1473,7 +1473,7 @@ void x04_RunTransOnParentRot(Obj *obj) {
             rect.y = 510;
             rect.width = 16;
             rect.height = 2;
-            LoadImage(&rect, D_8012FF84);
+            LoadImage(&rect, x04_clutImage);
             obj->boxHalfW = 24;
             obj->boxW = 48;
             obj->boxHalfH = 24;
@@ -1487,7 +1487,7 @@ void x04_RunTransOnParentRot(Obj *obj) {
         /* Finish setting the initial rotation before reading progress. */
         do {
             obj->rotX = 0;
-            obj->rotY = D_8012FFC4[obj->variant];
+            obj->rotY = x04_variantRotY[obj->variant];
             obj->rot = 0;
         } while (0);
         if (!D_8009C279) {
@@ -1666,7 +1666,7 @@ void x04_ClampPlayerNearObjContact(Obj *obj) {
     }
 }
 
-extern void *D_8013405C[];
+extern void *x04_variantAnims[];
 void x04_ImageSequence(Obj *obj);
 
 /* Cycle the sprite's image and draw it at a wrapped, camera-relative position. */
@@ -1681,7 +1681,7 @@ void x04_CycleSpritesImageDrawWrapped(Obj *obj) {
 #ifdef VERSION_EU
         obj->y.h.i += 64;
 #endif
-        obj->anim = D_8013405C[obj->variant];
+        obj->anim = x04_variantAnims[obj->variant];
         obj->model = sp_StageSpriteModels[0];
         obj->originX = obj->x.h.i;
         obj->originY = obj->y.h.i;
@@ -2041,7 +2041,7 @@ typedef struct {
     s16 duration, x, y, unk6;
 } X04OffsetFrame;
 
-extern void *D_8013A428, *D_801340D0;
+extern void *D_8013A428, *x04_propAnimD;
 extern u16 D_801301BC[];
 extern X04OffsetFrame x04_offsetFrames[];
 
@@ -2068,7 +2068,7 @@ void x04_FollowLinkedObjFixedOffset(Obj *obj) {
         case 1:
             obj->renderFlags = 0;
             obj->tpage = 8;
-            obj->anim = D_801340D0;
+            obj->anim = x04_propAnimD;
             obj->model = sp_StageSpriteModels[0];
 #ifdef VERSION_EU
             obj->unkB8 = 0;

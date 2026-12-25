@@ -137,7 +137,7 @@ subtype 1. It waits for the linked object's state to reach 2, then
 marks it for release and restores the actor on the following update.
 
 `x17_SpawnActorListApplyRelease` uses the same record format as `x17_SpawnActorList`.
-It reads the list at `D_80118D50` and links type 0x32 actors to
+It reads the list at `x17_spawnEntries` and links type 0x32 actors to
 their parent. For actors with `unkBA` equal to one, it sets state 2
 if `g_EvSevenFriends` differs from one or `D_8009C349` is nonzero.
 

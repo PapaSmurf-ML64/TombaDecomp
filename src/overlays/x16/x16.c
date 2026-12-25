@@ -104,7 +104,7 @@ void x16_AreaExits(Obj *obj) {
     }
 }
 
-extern void *x16_variantAnims[], *D_8011A7B8[], *D_8011A7C4[];
+extern void *x16_variantAnims[], *x16_variantAnimsB[], *x16_variantAnimsC[];
 
 /* Set up the subtype animation and draw it relative to the camera. */
 void x16_SetUpSubtypeAnimDraw(Obj *obj) {
@@ -137,13 +137,13 @@ void x16_SetUpSubtypeAnimDraw(Obj *obj) {
             obj->renderFlags = 1;
             obj->tpage = 4;
             obj->depth = 2;
-            obj->anim = D_8011A7B8[obj->variant];
+            obj->anim = x16_variantAnimsB[obj->variant];
             break;
         case 4:
             obj->renderFlags = 1;
             obj->tpage = 4;
             obj->depth = 2;
-            obj->anim = D_8011A7C4[obj->variant];
+            obj->anim = x16_variantAnimsC[obj->variant];
             break;
         }
         obj->model = sp_StageSpriteModels[0];
@@ -336,8 +336,8 @@ void x16_StartStage14Area2(Obj *obj) {
 }
 
 extern u8 g_InvYellowEvilPigBag;
-extern u16 D_80117FA4[];
-extern s16 D_80117FE4[];
+extern u16 x16_clutImage[];
+extern s16 x16_variantRotY[];
 
 /* Animate the linked parts and dispatch the main object's transition. */
 void x16_AnimLinkedPartsDispatchMain(Obj *obj) {
@@ -362,7 +362,7 @@ void x16_AnimLinkedPartsDispatchMain(Obj *obj) {
             rect[1] = 508;
             rect[2] = 16;
             rect[3] = 2;
-            LoadImage(rect, D_80117FA4);
+            LoadImage(rect, x16_clutImage);
             obj->boxHalfW = 24;
             obj->boxW = 48;
             obj->boxHalfH = 24;
@@ -375,7 +375,7 @@ void x16_AnimLinkedPartsDispatchMain(Obj *obj) {
         }
         /* Scalar stores keep the progress flag load after all three writes. */
         *(s32 *)((u8 *)obj + 0x84) = 0;
-        *(s32 *)((u8 *)obj + 0x88) = D_80117FE4[obj->variant];
+        *(s32 *)((u8 *)obj + 0x88) = x16_variantRotY[obj->variant];
         *(s32 *)((u8 *)obj + 0x8C) = 0;
         if (!D_8009C275) {
             obj->substate = 0;
@@ -541,7 +541,7 @@ void x16_AdvanceUpdateReleaseObjState(Obj *obj) {
     }
 }
 
-extern SpawnRecord *D_80118024, *D_80118060;
+extern SpawnRecord *x16_spawnListA, *x16_spawnListB;
 
 /* Spawn the first list only when the progress flag is set. */
 void x16_SpawnList1(Obj *obj) {
@@ -553,7 +553,7 @@ void x16_SpawnList1(Obj *obj) {
         obj->state = 2;
         return;
     }
-    list = D_80118024;
+    list = x16_spawnListA;
     i = 0;
     entry = &list[i];
     for (;; entry = &list[++i]) {
@@ -634,7 +634,7 @@ void x16_InitObjAdvanceStateRelease(Obj *obj) {
 
 /* Spawn objects from the second list until its sentinel. */
 void x16_SpawnList2(Obj *obj) {
-    SpawnRecord *list = D_80118060;
+    SpawnRecord *list = x16_spawnListB;
     s16 i = 0;
     SpawnRecord *entry = list;
 

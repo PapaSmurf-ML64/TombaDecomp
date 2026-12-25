@@ -393,7 +393,7 @@ void info3_PropTaskActive(Obj *obj) {
 extern u8 g_InfoNpcIdleAnim[];
 extern void *g_MapAnimIdleDown;
 extern s32 sp_AreaSpriteModels[];
-extern u8 D_800EE034[];
+extern u8 info3_entryDirFlags[];
 
 /* Probably: player setup. Point g_PlayerWork at the state block after the
    object, reset it, pick the variant and facing from progress flags, set the
@@ -446,7 +446,7 @@ void info3_PlayerInitFromMode(Obj *obj) {
             obj->subtype = 2;
         }
 #endif
-        obj->dirFlags = D_800EE034[((GameStateView4A *)&g_GameState)->unk4A];
+        obj->dirFlags = info3_entryDirFlags[((GameStateView4A *)&g_GameState)->unk4A];
         if (((GameStateView4A *)&g_GameState)->unk4A) {
             obj->dirFlags = 4;
         }

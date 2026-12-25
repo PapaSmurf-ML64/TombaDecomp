@@ -13,11 +13,11 @@ typedef struct {
     s16 subtype, variant;
 } X17Spawn;
 
-extern X17Spawn *D_80118D50;
+extern X17Spawn *x17_spawnEntries;
 
 /* Spawn the actor list and apply the release flags to linked actors. */
 void x17_SpawnActorListApplyRelease(Obj *parent) {
-    X17Spawn *list = D_80118D50;
+    X17Spawn *list = x17_spawnEntries;
     X17Spawn *entry;
     Obj *obj;
     s16 i;

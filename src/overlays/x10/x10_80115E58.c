@@ -594,8 +594,8 @@ void x10_AltVCoordsFourPolygon(Obj *obj) {
     }
 }
 
-extern s16 D_8012E416[][9];
-extern s16 *D_8012E590[];
+extern s16 x10_scoreDigitMotions[][9];
+extern s16 *x10_scoreDisplayMotions[];
 
 /* Animate the six digits and the trailing display element, then release the slot. */
 void x10_ScorePopupUpdate(ScoreDisplay *o) {
@@ -638,7 +638,7 @@ void x10_ScorePopupUpdate(ScoreDisplay *o) {
                 digit->speedY += digit->accelY;
                 digit->endSpeedY += digit->endAccelY;
                 if (--digit->delay <= 0) {
-                    motion = D_8012E416[digit->active];
+                    motion = x10_scoreDigitMotions[digit->active];
                     digit->delay = *motion++;
                     digit->speedY = *motion++;
                     digit->accelY = *motion++;
@@ -655,7 +655,7 @@ void x10_ScorePopupUpdate(ScoreDisplay *o) {
             break;
         case 1:
             if (--digit->delay <= 0) {
-                o->display.motion = D_8012E590[o->obj.subtype];
+                o->display.motion = x10_scoreDisplayMotions[o->obj.subtype];
                 digit->delay = 18;
                 digit->active++;
             }
@@ -780,7 +780,7 @@ void x10_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     digit->endY = -3200;
 }
 
-extern void *D_80130FE4[];
+extern void *x10_propAnimsA[];
 
 /* Initialize the sprite and its layer, then update or release it. */
 void x10_InitSpriteLayerUpdateRelease(Obj *obj) {
@@ -795,7 +795,7 @@ void x10_InitSpriteLayerUpdateRelease(Obj *obj) {
         obj->tpage = 12;
         obj->renderFlags = 0x80;
         model = sp_StageSpriteModels[0];
-        animation = D_80130FE4[0];
+        animation = x10_propAnimsA[0];
         obj->model = model;
         obj->anim = animation;
         Anim_ReloadCountdown(obj);
@@ -815,7 +815,7 @@ void x10_InitSpriteLayerUpdateRelease(Obj *obj) {
     }
 }
 
-extern void *D_80131FC0[], *x10_variantAnims[];
+extern void *x10_variantAnimsC[], *x10_variantAnims[];
 
 /* Choose the sprite palette and oscillate subtype two horizontally. */
 void x10_ChooseSpritePalOscSubtype(Obj *obj) {
@@ -835,7 +835,7 @@ void x10_ChooseSpritePalOscSubtype(Obj *obj) {
             obj->renderFlags = 1;
             obj->clut = GetClut(128, 511);
             obj->tpage = 4;
-            obj->anim = D_80131FC0[obj->variant];
+            obj->anim = x10_variantAnimsC[obj->variant];
             break;
         case 1:
             obj->renderFlags = 0x81;

@@ -212,8 +212,8 @@ typedef struct {
     s16 x, y, z, subtype;
 } X02SpriteRecord;
 
-extern SpawnRecord D_8011BCAC[], D_8011BDC4[];
-extern X02SpriteRecord D_8011BC64[];
+extern SpawnRecord x02_spawnListA[], x02_spawnListB[];
+extern X02SpriteRecord x02_spriteRecords[];
 
 /* Spawn three object groups and adjust their heights according to progress. */
 void x02_SpawnThreeObjGroupsAdjust(Obj *parent) {
@@ -222,7 +222,7 @@ void x02_SpawnThreeObjGroupsAdjust(Obj *parent) {
     X02SpriteRecord *sprite;
     s16 i;
 
-    for (i = 0; (entry = &D_8011BCAC[i])->flags != 0xFF; i++) {
+    for (i = 0; (entry = &x02_spawnListA[i])->flags != 0xFF; i++) {
         obj = Actor_AllocEnemy();
 
         if (obj) {
@@ -266,7 +266,7 @@ void x02_SpawnThreeObjGroupsAdjust(Obj *parent) {
         }
     }
     if (!g_EvSevenFriends) {
-        for (i = 0; (entry = &D_8011BDC4[i])->flags != 0xFF; i++) {
+        for (i = 0; (entry = &x02_spawnListB[i])->flags != 0xFF; i++) {
             obj = Actor_AllocEnemy();
 
             if (obj) {
@@ -336,7 +336,7 @@ void x02_SpawnThreeObjGroupsAdjust(Obj *parent) {
             }
         }
     }
-    for (i = 0; (sprite = &D_8011BC64[i])->x != 0xFF; i++) {
+    for (i = 0; (sprite = &x02_spriteRecords[i])->x != 0xFF; i++) {
         Obj *obj = Actor_AllocEffect();
 
         if (obj) {

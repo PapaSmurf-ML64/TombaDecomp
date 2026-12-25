@@ -5,7 +5,7 @@ extern void *x04_actorAnimsB[];
 extern u16 x04_randActionTable[];
 
 extern Pair16 g_MoveTableBounceA[], g_MoveTableBounceM[];
-extern s16 D_801303F0[];
+extern s16 x04_randStateTable[];
 
 /* Ascend, patrol around the starting position, then approach the saved landing point. */
 void x04_AscendPatrolStartingPosApproach(Obj *obj) {
@@ -150,7 +150,7 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
                 obj->originY = obj->y.h.i;
                 obj->originZ = obj->z.h.i;
 #endif
-                switch (D_801303F0[Rand() & 15]) {
+                switch (x04_randStateTable[Rand() & 15]) {
                 case 0:
                     obj->dirFlags = 1;
                     obj->unkBA = (Rand() & 1) * 32 + 32;
@@ -419,7 +419,7 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
     }
 }
 
-extern void *D_801338C8, *D_801338DC;
+extern void *x04_motionAnimA, *x04_motionAnimB;
 
 /* Restart the animation on a timer and choose the next action by player distance. */
 void x04_RestartAnimOnTimerChoose(Obj *obj) {
@@ -439,12 +439,12 @@ void x04_RestartAnimOnTimerChoose(Obj *obj) {
             /* Store the animation number before reading the table. */
             if (!obj->animSelect) {
                 *(u16 *)((u8 *)obj + 0xAC) = 2;
-                obj->anim = D_801338C8;
+                obj->anim = x04_motionAnimA;
                 Anim_ReloadCountdown(obj);
                 obj->timer2 = 50;
             } else {
                 *(u16 *)((u8 *)obj + 0xAC) = 7;
-                obj->anim = D_801338DC;
+                obj->anim = x04_motionAnimB;
                 Anim_ReloadCountdown(obj);
                 obj->timer2 = 40;
             }
@@ -642,7 +642,7 @@ void x04_RiseAccelTowardPlayerRebound(Obj *obj) {
     }
 }
 
-extern void *D_80133920;
+extern void *x04_motionAnimC;
 
 /* Initialize the bounds or restart animation 24 in the active substates. */
 void x04_InitBoundsRestartAnim24(Obj *obj) {
@@ -668,7 +668,7 @@ void x04_InitBoundsRestartAnim24(Obj *obj) {
     case 4:
     case 7:
         *(u16 *)((u8 *)obj + 0xAC) = 24;
-        obj->anim = D_80133920;
+        obj->anim = x04_motionAnimC;
         Anim_ReloadCountdown(obj);
         break;
     }

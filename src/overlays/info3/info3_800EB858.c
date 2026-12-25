@@ -844,7 +844,7 @@ void info3_CharTask(Obj *obj) {
     }
 }
 
-extern s16 D_800EE0CC[][4], D_800EE0CE[][4];
+extern s16 info3_subtypeTextGroups[][4], info3_subtypeTextIds[][4];
 
 /* Open the dialogue on contact, wait for it to finish, and restore player control. */
 void info3_NpcDialogueUpdate(Obj *obj) {
@@ -861,8 +861,8 @@ void info3_NpcDialogueUpdate(Obj *obj) {
 
             if (mode == 2 && (g_PlayerDirFlags & 7) == mode) {
                 /* Store the dialogue pointer before locking control. */
-                *(Obj *volatile *)&obj->parent = Text_CreateAtPos(D_800EE0CC[obj->subtype][0],
-                                                             D_800EE0CE[obj->subtype][0], 160, 140);
+                *(Obj *volatile *)&obj->parent = Text_CreateAtPos(info3_subtypeTextGroups[obj->subtype][0],
+                                                             info3_subtypeTextIds[obj->subtype][0], 160, 140);
                 g_PlayerControlMode = 2;
                 g_EventLocked = 1;
                 g_InputLocked = 1;
@@ -918,7 +918,7 @@ void info3_NpcDialogueUpdate(Obj *obj) {
     }
 }
 
-extern s16 D_800EE0D0[][4];
+extern s16 info3_subtypeNpcAnimIds[][4];
 extern void *g_InfoNpcAnimTable[];
 
 /* Object task (same as info2 func_800EDAC8, update info3_NpcDialogueUpdate). */
@@ -937,7 +937,7 @@ void info3_ObjTask(Obj *obj) {
         obj->renderFlags = 0;
         obj->depth = -0xB;
         obj->model = t;
-        obj->anim = g_InfoNpcAnimTable[D_800EE0D0[obj->subtype][0]];
+        obj->anim = g_InfoNpcAnimTable[info3_subtypeNpcAnimIds[obj->subtype][0]];
         Anim_ReloadCountdown(obj);
         obj->onFlaggedCell = 0;
         obj->hitFlag = 0;
@@ -964,12 +964,12 @@ typedef struct {
     s16 field10, field12, x, y, subtype, variant;
 } Info3Spawn;
 
-extern Info3Spawn *D_800EE27C;
+extern Info3Spawn *info3_spawnList;
 
 /* Populate the object slots from the spawn list, retaining each entry's index. */
 void info3_PopulateIndexedSlots(Obj *parent) {
     /* Keep the list across allocation calls and read the next ID before advancing i. */
-    register Info3Spawn *list __asm__("s3") = D_800EE27C;
+    register Info3Spawn *list __asm__("s3") = info3_spawnList;
     Info3Spawn *p;
     Obj *obj;
     s32 i, next;
@@ -1183,7 +1183,7 @@ typedef struct SArea {
     s16 x0, y0, x1, y1;
     s16 a, b;
 } SArea;
-extern SArea D_800EE0FC[];
+extern SArea info3_areaZones[];
 
 /* Select the player's trigger area and set the target coordinates and directions. */
 s32 info3_SelectTriggerTarget(void) {
@@ -1215,7 +1215,7 @@ s32 info3_SelectTriggerTarget(void) {
     } else {
         index = 3;
     }
-    area = &D_800EE0FC[index];
+    area = &info3_areaZones[index];
     coord = px;
     inside = area->x0 < coord;
     if (!inside) {
