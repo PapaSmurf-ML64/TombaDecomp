@@ -427,7 +427,7 @@ void x06_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     o->obj.type = 0;
     o->obj.active = 1;
     o->obj.drawMode = 4;
-    o->obj.model = D_1F8002D8;
+    o->obj.model = sp_CommonEffectModel;
     o->obj.tpage = 21;
     o->obj.depth = 5;
     o->obj.x.w = (u32)x << 16;
@@ -554,9 +554,9 @@ void x06_PlacePlayerCamAnimOffset(Obj *obj) {
         g_Player.y.w = obj->y.w;
         g_Player.z.w = obj->z.w;
         /* Reload each coordinate after copying the position to the player. */
-        D_1F800168 = *(volatile s32 *)&obj->x.w;
-        D_1F80016C = *(volatile s32 *)&obj->y.w;
-        D_1F800170 = *(volatile s32 *)&obj->z.w;
+        sp_CameraX32 = *(volatile s32 *)&obj->x.w;
+        sp_CameraY32 = *(volatile s32 *)&obj->y.w;
+        sp_CameraZ32 = *(volatile s32 *)&obj->z.w;
         g_GameState.unk2C = 0;
         break;
     case 2:

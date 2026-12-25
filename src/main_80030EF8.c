@@ -17,7 +17,7 @@ typedef struct {
 extern AnimSetA D_8007D2E8[];
 typedef struct { s32 x, y, z; } Vec3A;
 extern u8 *g_CurrentEffect;
-extern s32 D_1F8002CC;
+extern s32 sp_EffectTexSlot;
 extern void info_SetModeDirAnim(Obj *, s32, s32);
 extern void info2_SetModeDirAnim(Obj *, s32, s32);
 extern void func_800E8758(Obj *, s32, s32);
@@ -208,7 +208,7 @@ u8 *Text_AllocObject(s32 id, s32 mode) {
         g_TextListHeaders[((volatile TextObject *)t)->text.list].count = 0;
 
         {
-            register u8 *base asm("a0") = (u8 *)D_1F800398[0];
+            register u8 *base asm("a0") = (u8 *)sp_TextResTable[0];
             if ((u32)(mode - 2) < 2) {
                 start = (u16 *)(pair[0] * 2 + (u32)base);
                 t->text.index = start[8] + pair[1];
@@ -227,7 +227,7 @@ u8 *Text_AllocObject(s32 id, s32 mode) {
         }
 
         {
-            register u8 *base asm("a0") = (u8 *)D_1F800398[0];
+            register u8 *base asm("a0") = (u8 *)sp_TextResTable[0];
             base += *(s16 *)(base + 8);
             start = (u16 *)(base + t->text.index * 2);
             commands = (s16 *)(base + (s16)*start);
@@ -455,7 +455,7 @@ u8 *Text_AllocObject(s32 id, s32 mode) {
         *(u16 *)((u8 *)t + 0x22) = 0;
         g_TextListHeaders[((volatile TextObject *)t)->text.list].count = 0;
 
-        base = (u8 *)D_1F800398[0];
+        base = (u8 *)sp_TextResTable[0];
         if ((u32)(mode - 2) < 2) {
             start = (u16 *)(pair[0] * 2 + (u32)base);
             t->text.index = start[8] + pair[1];
@@ -490,7 +490,7 @@ u8 *Text_AllocObject(s32 id, s32 mode) {
             }
         }
 
-        base = (u8 *)D_1F800398[0];
+        base = (u8 *)sp_TextResTable[0];
         base += *(s16 *)(base + 8);
         start = (u16 *)(base + t->text.index * 2);
         commands = (s16 *)(base + (s16)*start);
@@ -552,9 +552,9 @@ u8 *Text_AllocObject(s32 id, s32 mode) {
     return (u8 *)t;
 }
 
-/* Walks the halfword command list a1 of the table at scratchpad D_1F800398 and calls Text_AppendGlyphCommand for each entry; -1/-2 end, -3/-7 are skipped, -6 skips two more words. */
+/* Walks the halfword command list a1 of the table at scratchpad sp_TextResTable and calls Text_AppendGlyphCommand for each entry; -1/-2 end, -3/-7 are skipped, -6 skips two more words. */
 void Text_AppendCommandStream(u8 *o, s32 idx) {
-    u8 *base = (u8 *)D_1F800398[0];
+    u8 *base = (u8 *)sp_TextResTable[0];
     u8 *tbl = base + *(s16 *)(base + 8);
     s16 *p;
     s16 v;

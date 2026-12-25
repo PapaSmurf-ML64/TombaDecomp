@@ -512,7 +512,7 @@ void Transition_LowerToSavedHeight(Obj *obj) {
 }
 
 extern void *D_80015578[], *D_80015590[], *D_800155A4[], *D_800155BC[];
-extern s32 D_1F800304;
+extern s32 sp_StageExtraModel;
 void x13_MovePlayerObjLandingRun(Obj *obj);
 
 /* Select the area's sprite and route the paired movement sequence. */
@@ -742,7 +742,7 @@ void Transition_RoutePairedMovement(Obj *obj) {
         obj->renderFlags = 0x81;
         /* Byte addressing keeps the CLUT store ahead of the texture load. */
         *(u16 *)((u8 *)obj + 8) = GetClut(128, 505);
-        obj->model = D_1F800304;
+        obj->model = sp_StageExtraModel;
         *(s16 *)&obj->actionId = 3;
         obj->anim = AREA_ANIMS(obj)[3];
         Anim_ReloadCountdown(obj);
@@ -1010,11 +1010,11 @@ s32 Contact_SetOverlapOffset(Obj *a, Obj *b) {
 
 /* Scan active candidates until the first accepted hit clears the counter. */
 Obj *Contact_ScanCandidatesUntilHit(Obj *obj, Obj *unused) {
-    Obj **list = (Obj **)D_1F800268;
+    Obj **list = (Obj **)sp_ObjList4Saved;
     Obj *candidate;
 
     sp_ContactObj = NULL;
-    sp_ScanCount = D_1F800254;
+    sp_ScanCount = sp_ObjList4SavedCount;
     while (sp_ScanCount) {
         candidate = *list++;
         sp_ScanCount--;
@@ -1123,8 +1123,8 @@ s32 Contact_ProbeAheadAndDispatch(Obj *obj, u8 low) {
         delta = distance;
     }
     x = delta + obj->xRef->h.i;
-    list = (Obj **)D_1F800268;
-    sp_ScanCount = D_1F800254;
+    list = (Obj **)sp_ObjList4Saved;
+    sp_ScanCount = sp_ObjList4SavedCount;
     PROBE_X(obj) = x;
     while (sp_ScanCount) {
         other = *list++;
@@ -1268,7 +1268,7 @@ void ObjPool10_AllocType(u8 a0) {
 }
 
 extern u8 D_8009C11D;
-extern u32 D_1F800358[], D_1F80035C, D_1F800370, D_1F800374, D_1F800378;
+extern u32 sp_AreaResTable[], D_1F80035C, D_1F800370, D_1F800374, D_1F800378;
 void Stage_RespawnPlacedObjects(u8 *unused);
 void Stage_SpawnPrevAndSharedObjects(Obj *obj);
 void Pool_CullByDepth(u8 *obj);
@@ -1292,7 +1292,7 @@ void Area_InitObjects(u8 *obj) {
         obj[4] = next;
         obj[0xE] = area;
         if (*stage == 1 && !(g_EvilPigsDefeated & 1) && D_8009C11D == 0 && g_Area < 2) {
-            u32 *table = D_1F800358;
+            u32 *table = sp_AreaResTable;
             u32 first = D_1F800370;
             u32 second = D_1F800374;
             u16 key = D_8007B294[1];
@@ -1483,7 +1483,7 @@ void Stage_SpawnCurrentAreaObjects(u8 *obj) {
 }
 
 extern Obj *g_StageCtrlObj, *D_8009B104;
-extern u8 *D_1F800338;
+extern u8 *sp_StageAnimData;
 u8 *PoolD4b_Alloc(void);
 
 /* Allocate a placed object, set its model and position, and link it to the saved parent. */
@@ -1549,7 +1549,7 @@ void Obj_AllocPlaced(u8 *p, s32 flag) {
         {
             {
                 /* Preserve both scratchpad loads and the model index register. */
-                u8 *volatile *block = &D_1F800338;
+                u8 *volatile *block = &sp_StageAnimData;
                 register s32 offset asm("v0") = p[14] * 4;
                 register u8 *table asm("a0") = *block;
                 u8 *base = *block;
@@ -1678,8 +1678,8 @@ void Stage_TransitionParams(Obj *obj) {
         D_8009BCDE += 8;
         if (!D_8009BCDE) {
 #ifndef VERSION_JP
-            if (D_1F8003D1 == 1) {
-                D_1F8003D1 = 0;
+            if (sp_ScreenFlashFlag == 1) {
+                sp_ScreenFlashFlag = 0;
             }
 #endif
             g_GameState.unk3D = 0;

@@ -344,9 +344,9 @@ void x14_PullInLinkedObjBounce(Obj *obj) {
             /* Keep the two velocity calculations and the area lookup in order. */
             offset = sp_CameraX > sp_CamPosX ? -16 : 16;
             do {
-                obj->velX = (D_1F800168 + offset - obj->xRef->w) >> 15;
+                obj->velX = (sp_CameraX32 + offset - obj->xRef->w) >> 15;
             } while (0);
-            offset = D_1F80016C;
+            offset = sp_CameraY32;
             y = obj->y.w + 8;
             offset -= y;
             y = offset >> 15;
@@ -888,9 +888,9 @@ void x14_SetUpSpriteDrawQuarter(Obj *actor) {
         draw = obj;
         cameraX = sp_ViewLeft;
 #ifdef VERSION_EU
-        cameraY = D_1F80017A[6];
+        cameraY = sp_ViewY[6];
 #else
-        cameraY = D_1F80017A[0];
+        cameraY = sp_ViewY[0];
 #endif
         draw->inView = 1;
         dx = draw->originX - cameraX;

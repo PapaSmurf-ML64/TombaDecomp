@@ -157,7 +157,7 @@ void x00_TriggerAreaZeroEventPan(X00Pan *pan) {
             Sound_StopAll();
             pan->phase++;
             sp_MainState = 1;
-            D_1F8001CD = 2;
+            sp_MovieId = 2;
             Thread_Open(1, Movie_Thread);
         }
         break;
@@ -378,7 +378,7 @@ void x00_AreaUpdate(X00Pan *obj) {
             Sound_StopAll();
             obj->unk5++;
             sp_MainState = 1;
-            D_1F8001CD = 4;
+            sp_MovieId = 4;
             Thread_Open(1, Movie_Thread);
         }
         break;
@@ -686,7 +686,7 @@ void x00_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     o->obj.type = 0;
     o->obj.active = 1;
     o->obj.drawMode = 4;
-    o->obj.model = D_1F8002D8;
+    o->obj.model = sp_CommonEffectModel;
     o->obj.tpage = 21;
     o->obj.depth = 5;
     o->obj.x.w = (u32)x << 16;
@@ -760,7 +760,7 @@ typedef struct {
 
 #define VERTICES(obj) ((X00Vertex *)&(obj)->animSelect)
 
-extern s16 D_1F80017E;
+extern s16 sp_ViewZ;
 extern void *D_8013A584[];
 extern Pair16 D_80137988[][4];
 
@@ -797,7 +797,7 @@ void x00_LoadFourSpriteVtxDispatch(Obj *obj) {
             x00_AltVtxOffsetsRevHoriz(obj);
             break;
         case 1:
-            obj->xRef2->h.i = D_1F80017E;
+            obj->xRef2->h.i = sp_ViewZ;
             x00_SlideSpriteLeftEventReturn(obj);
             break;
         }

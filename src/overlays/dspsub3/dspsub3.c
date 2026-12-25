@@ -1722,7 +1722,7 @@ void dspsub3_DrawItemIcon(s32 item, s32 selected, s32 marked, s32 row) {
     if (marked) {
         /* Keep the frame store between bank reads and reuse the bank register for part. */
         register u16 frame asm("a0") = *(volatile u16 *)D_800FFE70;
-        volatile u32 *bank = &D_1F8002D8;
+        volatile u32 *bank = &sp_CommonEffectModel;
         register s16 *header asm("v0") = (s16 *)*bank + frame * 2;
         s32 offset;
 
@@ -2045,7 +2045,7 @@ void dspsub3_MenuInit(D3Ctx *ctx) {
     r.w = 48;
     r.h = 31;
     LoadImage(&r, D_800EDBA8);
-    D_1F8003A0 = D_800EE7A8;
+    sp_SubMenuCallback0 = D_800EE7A8;
 #ifdef VERSION_JP
     *(void **)((u8 *)ctx + 0x20) = D_800F8E88;
     ctx->handlers[0] = D_800F45AC;
@@ -2990,11 +2990,11 @@ void *dspsub3_ReserveMenuTextList(s32 group, s32 message, s32 bank) {
             D_800FFDAA = 0;
             g_TextListHeaders[i].count = 0;
             /* The command lookup reloads the bank after writing the index. */
-            base = (u8 *)*(volatile s32 *)&D_1F800398[bank];
+            base = (u8 *)*(volatile s32 *)&sp_TextResTable[bank];
             groupOffset = group * 2 + 16;
             D_800FFE50 = *(u16 *)(base + groupOffset) + message;
             offset = D_800FFE50 * 2;
-            base = (u8 *)*(volatile s32 *)&D_1F800398[bank];
+            base = (u8 *)*(volatile s32 *)&sp_TextResTable[bank];
             base += *(u16 *)(base + 8);
             offset = *(u16 *)(base + offset);
             base += offset;
@@ -3210,7 +3210,7 @@ s32 dspsub3_MenuUpdate(s32 result) {
         r.w = 48;
         r.h = 31;
         LoadImage(&r, D_800EDBA8);
-        D_1F8003A0 = D_800EE7A8;
+        sp_SubMenuCallback0 = D_800EE7A8;
 #ifdef VERSION_JP
         *(void **)((u8 *)ctx + 0x20) = D_800F8E88;
         ctx->handlers[0] = D_800F45AC;

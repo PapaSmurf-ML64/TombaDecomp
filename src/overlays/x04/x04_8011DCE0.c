@@ -1,7 +1,7 @@
 #include "common.h"
 
 
-extern s16 D_1F80017E;
+extern s16 sp_ViewZ;
 
 /* Use the depth range from -180 through 450. */
 s32 x04_SubmitVisible(Obj *obj) {
@@ -14,18 +14,18 @@ s32 x04_SubmitVisible(Obj *obj) {
     obj->inView = 0;
     /* Read the axis as signed and reuse the depth temporary for the scale. */
     if (*(s16 *)&sp_FadeTarget) {
-        scale = D_1F80017E - obj->xRef2->h.i;
+        scale = sp_ViewZ - obj->xRef2->h.i;
     } else {
-        scale = obj->xRef2->h.i - D_1F80017E;
+        scale = obj->xRef2->h.i - sp_ViewZ;
     }
     scale += 180;
     if ((u32)scale > 630) {
         return 0;
     }
     if (*(s16 *)&sp_FadeTarget) {
-        scale = D_1F80017E * 256 / obj->xRef2->h.i;
+        scale = sp_ViewZ * 256 / obj->xRef2->h.i;
     } else {
-        scale = obj->xRef2->h.i * 256 / D_1F80017E;
+        scale = obj->xRef2->h.i * 256 / sp_ViewZ;
     }
     pad = ((scale * 320 >> 8) - 320) / 2;
     if ((u16)(obj->xRef->h.i - sp_ViewLeft + 64 + pad) > pad * 2 + 448) {
@@ -73,18 +73,18 @@ s32 x04_UseDepthRange90540(Obj *obj) {
     obj->inView = 0;
     /* Read the axis as signed and reuse the depth temporary for the scale. */
     if (*(s16 *)&sp_FadeTarget) {
-        scale = D_1F80017E - obj->xRef2->h.i;
+        scale = sp_ViewZ - obj->xRef2->h.i;
     } else {
-        scale = obj->xRef2->h.i - D_1F80017E;
+        scale = obj->xRef2->h.i - sp_ViewZ;
     }
     scale += 90;
     if ((u32)scale > 630) {
         return 0;
     }
     if (*(s16 *)&sp_FadeTarget) {
-        scale = D_1F80017E * 256 / obj->xRef2->h.i;
+        scale = sp_ViewZ * 256 / obj->xRef2->h.i;
     } else {
-        scale = obj->xRef2->h.i * 256 / D_1F80017E;
+        scale = obj->xRef2->h.i * 256 / sp_ViewZ;
     }
     pad = ((scale * 320 >> 8) - 320) / 2;
     if ((u16)(obj->xRef->h.i - sp_ViewLeft + 64 + pad) > pad * 2 + 448) {

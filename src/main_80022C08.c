@@ -1,7 +1,7 @@
 #include "common.h"
 #include "gte_macros.h"
 
-extern u8 *D_1F80008C;
+extern u8 *sp_RenderVerts;
 
 typedef struct { u16 unk0; u16 unk2; } Unk53DC;
 extern Frame8 *D_8007B680[];
@@ -11,7 +11,7 @@ extern u8 *D_8007C110[];
 extern s16 sp_CamRotY;
 typedef struct { u16 a, b, c, d; } Quad16;
 extern Quad16 D_8007B2C4[];
-extern u16 sp_BtnJump, sp_BtnCancel, D_1F8003CA;
+extern u16 sp_BtnJump, sp_BtnCancel, sp_BtnMenu;
 extern u8 D_8009C97C, D_8009C97D, D_8009C97E, D_8009C97F, D_8009C982, D_8009C983;
 extern u8 D_8009EB58[];
 extern void func_8006A9EC(void *, void *);
@@ -511,7 +511,7 @@ void Camera_CopyStageParamsToScratch(void)
     sp_BtnConfirm = D_8007B2C4[i].a;
     sp_BtnJump = D_8007B2C4[i].b;
     sp_BtnCancel = D_8007B2C4[i].c;
-    D_1F8003CA = D_8007B2C4[i].d;
+    sp_BtnMenu = D_8007B2C4[i].d;
 }
 
 typedef struct {
@@ -871,7 +871,7 @@ void Stage_CopyAreaBoundsToObj(u16 *a)
 /* Copy the 4th u16 param for the current stage/area into obj+0x32. */
 void Stage_CopyAreaBound3ToObj(u16 *a) { Frame8 *p = D_8007B680[g_Stage] + g_Area; a[0x19] = p->unk6; }
 
-extern s32 D_1F8000E0, D_1F8000E8, D_1F8000EC, D_1F8000F4, D_1F800188;
+extern s32 sp_CamOffsetX, sp_CamDistZ32, sp_CamPosX32, sp_CamPosZ32, sp_ViewBiasZ32;
 
 /* Initialize the camera at the stage entry, clamped to the area bounds. */
 void Camera_InitArea(void)
@@ -905,17 +905,17 @@ void Camera_InitArea(void)
         D_800A38EC = x + 2;
     }
 #ifdef VERSION_JP
-    D_1F8000E8 = -(544 << 16);
-    D_1F8000E0 = 0;
-    D_1F8000E4 = 0;
+    sp_CamDistZ32 = -(544 << 16);
+    sp_CamOffsetX = 0;
+    sp_CamOffsetY = 0;
 #else
-    D_1F8000E0 = 0;
-    D_1F8000E4 = 0;
+    sp_CamOffsetX = 0;
+    sp_CamOffsetY = 0;
     stage = &g_Stage;
     if ((*stage == 4 && g_Area < 4) || *(u32 *)stage == 0x50000) {
-        D_1F8000E8 = -(576 << 16);
+        sp_CamDistZ32 = -(576 << 16);
     } else {
-        D_1F8000E8 = -(544 << 16);
+        sp_CamDistZ32 = -(544 << 16);
     }
 #endif
     p = D_8007BF78[g_Stage][g_Area];
@@ -942,7 +942,7 @@ void Camera_InitArea(void)
             if (x < limit) {
                 pos = bound;
             }
-            D_1F8000EC = pos << 16;
+            sp_CamPosX32 = pos << 16;
         }
         {
             s16 input = *p++ + bias;
@@ -958,9 +958,9 @@ void Camera_InitArea(void)
             height = pos << 16;
         }
         sp_CamPosY32 = height;
-        D_1F8000F4 = *p << 16;
+        sp_CamPosZ32 = *p << 16;
     } else {
-        D_1F8000EC = *p++ << 16;
+        sp_CamPosX32 = *p++ << 16;
         {
             s16 input = *p++ + bias;
             s32 limit = *(s16 *)(cam + 0x32);
@@ -984,7 +984,7 @@ void Camera_InitArea(void)
             if (x < limit) {
                 pos = bound;
             }
-            D_1F8000F4 = pos << 16;
+            sp_CamPosZ32 = pos << 16;
         }
     }
     if (sp_CamPosY < *(s16 *)(cam + 0x30)) {
@@ -1014,12 +1014,12 @@ void Camera_InitArea(void)
         *(s32 *)(cam + 0x7C) = (s16)sp_FadeTarget * 90 << 8;
     }
     Camera_SetMatrix(cam);
-    D_1F800174 = *(s32 *)(cam + 8);
-    D_1F800178 = *(s32 *)(cam + 0xC);
-    D_1F80017C = *(s32 *)(cam + 0x10);
-    D_1F800180 = *(s32 *)(cam + 8);
-    D_1F800184 = *(s32 *)(cam + 0xC) + D_1F8000E4;
-    D_1F800188 = *(s32 *)(cam + 0x10);
+    sp_ViewX32 = *(s32 *)(cam + 8);
+    sp_ViewY32 = *(s32 *)(cam + 0xC);
+    sp_ViewZ32 = *(s32 *)(cam + 0x10);
+    sp_ViewBiasX32 = *(s32 *)(cam + 8);
+    sp_ViewBiasY32 = *(s32 *)(cam + 0xC) + sp_CamOffsetY;
+    sp_ViewBiasZ32 = *(s32 *)(cam + 0x10);
 }
 
 /* Copy a 32-byte block. */
@@ -2539,7 +2539,7 @@ void *Gte_SubmitPolyFT3(u8 *src, u8 *verts, u32 *ot) {
             count--;
         } while (count != 0);
     }
-    D_1F80008C = verts;
+    sp_RenderVerts = verts;
     return src;
 }
 
@@ -2606,7 +2606,7 @@ void *Gte_SubmitPolyFT4(u8 *obj, u8 *src, u8 *verts, u32 *ot) {
             count--;
         } while (count != 0);
     }
-    D_1F80008C = verts;
+    sp_RenderVerts = verts;
     return src;
 }
 
@@ -2688,7 +2688,7 @@ void *Gte_SubmitPolyGT3(u8 *src, u8 *verts, u32 *ot) {
             count--;
         } while (count != 0);
     }
-    D_1F80008C = verts;
+    sp_RenderVerts = verts;
     return src;
 }
 
@@ -2747,7 +2747,7 @@ void *Gte_SubmitPolyGT4(u8 *src, u8 *verts, u32 *ot) {
             count--;
         } while (count != 0);
     }
-    D_1F80008C = verts;
+    sp_RenderVerts = verts;
     return src;
 }
 
@@ -2794,7 +2794,7 @@ inline void *Gte_SubmitLitPolyF3(u8 *src, u8 *verts, u32 *ot) {
             count--;
         } while (count != 0);
     }
-    D_1F80008C = verts;
+    sp_RenderVerts = verts;
     return src;
 }
 
@@ -2847,7 +2847,7 @@ void *Gte_SubmitLitPolyF4(u8 *src, u8 *verts, u32 *ot) {
             count--;
         } while (count != 0);
     }
-    D_1F80008C = verts;
+    sp_RenderVerts = verts;
     return src;
 }
 
@@ -2894,7 +2894,7 @@ inline void *Gte_SubmitLitPolyG3(u8 *src, u8 *verts, u32 *ot) {
             count--;
         } while (count != 0);
     }
-    D_1F80008C = verts;
+    sp_RenderVerts = verts;
     return src;
 }
 
@@ -2953,7 +2953,7 @@ void *Gte_SubmitLitPolyG4(void *a0, void *a1, void *a2) {
             count--;
         } while (count != 0);
     }
-    D_1F80008C = verts;
+    sp_RenderVerts = verts;
     return src;
 }
 
@@ -3021,7 +3021,7 @@ inline void *Gte_ProjectClipTriangles(u8 *src, u8 *verts, u32 *ot) {
             count--;
         } while (count != 0);
     }
-    D_1F80008C = verts;
+    sp_RenderVerts = verts;
     return src;
 }
 
@@ -3071,7 +3071,7 @@ void *Gte_SubmitUnlitPolyF4(u8 *src, u8 *verts, u32 *ot) {
             count--;
         } while (count != 0);
     }
-    D_1F80008C = verts;
+    sp_RenderVerts = verts;
     return src;
 }
 
@@ -3117,7 +3117,7 @@ inline void *Gte_SubmitUnlitPolyG3(u8 *src, u8 *verts, u32 *ot) {
             count--;
         } while (count != 0);
     }
-    D_1F80008C = verts;
+    sp_RenderVerts = verts;
     return src;
 }
 
@@ -3178,7 +3178,7 @@ void *Gte_SubmitUnlitPolyG4(u8 *obj, u8 *src, u8 *verts, u32 *ot) {
             count--;
         } while (count != 0);
     }
-    D_1F80008C = verts;
+    sp_RenderVerts = verts;
     return src;
 }
 
@@ -3205,21 +3205,21 @@ void Model_RenderStatic(u8 *model, u32 *ot, u8 *obj, u8 lit) {
 
 /* Render all eight polygon groups of an animated model using a separate vertex buffer. */
 void Model_RenderAnimated(u8 *model, u32 *ot, u8 *obj, u8 *verts, u8 lit) {
-    /* Cast via u32 to keep &D_1F80008C CSE'd in a base register while preserving alias ordering. */
+    /* Cast via u32 to keep &sp_RenderVerts CSE'd in a base register while preserving alias ordering. */
     model = Gte_SubmitPolyFT3(model, verts, ot);
-    model = Gte_SubmitPolyFT4(obj, model, *(u8 **)((u32)&D_1F80008C), ot);
-    model = Gte_SubmitPolyGT3(model, *(u8 **)((u32)&D_1F80008C), ot);
-    model = Gte_SubmitPolyGT4(model, *(u8 **)((u32)&D_1F80008C), ot);
+    model = Gte_SubmitPolyFT4(obj, model, *(u8 **)((u32)&sp_RenderVerts), ot);
+    model = Gte_SubmitPolyGT3(model, *(u8 **)((u32)&sp_RenderVerts), ot);
+    model = Gte_SubmitPolyGT4(model, *(u8 **)((u32)&sp_RenderVerts), ot);
     if (lit != 0) {
-        model = Gte_SubmitLitPolyF3(model, *(u8 **)((u32)&D_1F80008C), ot);
-        model = Gte_SubmitLitPolyF4(model, *(u8 **)((u32)&D_1F80008C), ot);
-        model = Gte_SubmitLitPolyG3(model, *(u8 **)((u32)&D_1F80008C), ot);
-        Gte_SubmitLitPolyG4(model, *(u8 **)((u32)&D_1F80008C), ot);
+        model = Gte_SubmitLitPolyF3(model, *(u8 **)((u32)&sp_RenderVerts), ot);
+        model = Gte_SubmitLitPolyF4(model, *(u8 **)((u32)&sp_RenderVerts), ot);
+        model = Gte_SubmitLitPolyG3(model, *(u8 **)((u32)&sp_RenderVerts), ot);
+        Gte_SubmitLitPolyG4(model, *(u8 **)((u32)&sp_RenderVerts), ot);
     } else {
-        model = Gte_ProjectClipTriangles(model, *(u8 **)((u32)&D_1F80008C), ot);
-        model = Gte_SubmitUnlitPolyF4(model, *(u8 **)((u32)&D_1F80008C), ot);
-        model = Gte_SubmitUnlitPolyG3(model, *(u8 **)((u32)&D_1F80008C), ot);
-        Gte_SubmitUnlitPolyG4(obj, model, *(u8 **)((u32)&D_1F80008C), ot);
+        model = Gte_ProjectClipTriangles(model, *(u8 **)((u32)&sp_RenderVerts), ot);
+        model = Gte_SubmitUnlitPolyF4(model, *(u8 **)((u32)&sp_RenderVerts), ot);
+        model = Gte_SubmitUnlitPolyG3(model, *(u8 **)((u32)&sp_RenderVerts), ot);
+        Gte_SubmitUnlitPolyG4(obj, model, *(u8 **)((u32)&sp_RenderVerts), ot);
     }
 }
 
@@ -3770,7 +3770,7 @@ void Hud_Init(void) {
     D_800B0773 = 0;
     D_800B07BC = 600;
     D_800B07BA = 0;
-    D_800B0788 = D_1F8002D8;
+    D_800B0788 = sp_CommonEffectModel;
     D_800B07C2 = g_HudHealth;
     D_800B07C0 = g_HudHealth;
     D_800B07C4 = g_HudHealth;

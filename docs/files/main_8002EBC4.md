@@ -18,7 +18,7 @@ Functions are listed in address order.
 | 8002F404 | Object state machine on +4: 0 = place in front of the player (8 px toward its facing, 16 below) with anim D_80012354[type], 1 = animate (Obj_DispatchIfVisible/Anim_Tick) while +1 is set, 2 advance, 3 free. | matched |
 | 8002F56C | Initialize and update the timed rising sprite. | matched |
 | 8002F7C8 | Call the handler in D_8007C848 selected by state byte [3]. | matched |
-| 8002F804 | Spawns a type-0x13 child sprite of `src` at its position; mode a1 == 0 uses clut (0x80,0x1F0) and texture D_1F8002CC, otherwise frame 0x14 with texture D_1F8002D8 one layer in front of the player. | matched |
+| 8002F804 | Spawns a type-0x13 child sprite of `src` at its position; mode a1 == 0 uses clut (0x80,0x1F0) and texture sp_EffectTexSlot, otherwise frame 0x14 with texture sp_CommonEffectModel one layer in front of the player. | matched |
 | 8002F948 | Clears D_8009C377 and runs the player's per-type routine (overlay code) selected by player type +2. Proposed name: `Player_RunTypeRoutine`. | matched |
 | 8002FA24 | Process the timed text command stream and pause inputs. Proposed name: `Text_ProcessCommands`. | matched |
 | 80030734 | Build the position list and return the text object allocated by Text_Create. | matched |
@@ -30,7 +30,7 @@ Functions are listed in address order.
 | 80030E30 | Releases list a0: clears bit a0 in the owner mask of every slot it references (freeing slots whose mask drops to 0) and marks the list empty (-1). Proposed name: `ImageSlot_ReleaseList`. | matched |
 | 80030EF8 | Position the text list, expire it, and release its slot ownership. | matched |
 | 80031124 | Allocate and initialize the type-0x1C text object and list. Proposed name: `Text_AllocObject`. | matched |
-| 80031628 | Walks the halfword command list a1 of the table at scratchpad D_1F800398 and calls Text_AppendGlyphCommand for each entry; -1/-2 end, -3/-7 are skipped, -6 skips two more words. | matched |
+| 80031628 | Walks the halfword command list a1 of the table at scratchpad sp_TextResTable and calls Text_AppendGlyphCommand for each entry; -1/-2 end, -3/-7 are skipped, -6 skips two more words. | matched |
 | 800316EC | Appends command v to list o+0xCA: allocates a slot via ImageSlot_Acquire(list, v & 0xFFF) and records it with a position (type 0x4000: o+0xC2/0xC4 - 16, else the cursor o+0xCE/0xD0); except for type 0x6000 the cursor x advances by the slot's width. | matched |
 | 80031868 | Pass the object to the stage-specific handler in info2. | matched |
 | 80031908 | Initialize, animate, or release the rising sprite. | matched |
@@ -38,7 +38,7 @@ Functions are listed in address order.
 | 80031C90 | Initialize and update the type-0x31 sprite. | matched |
 | 80031F00 | Spawns an object of type 0x31 at (a0, a1, a2) (integer coords, stored as 16.16). | matched |
 | 80031F88 | Update the type-0x32 sprite and place its child. | matched |
-| 80032230 | Probably an object init: sets class/type 0x32, timers and flags, takes the model pointer from D_1F8002D8 and the per-variant data from D_80012368[+0xAC], then calls Anim_ReloadCountdown. | matched |
+| 80032230 | Probably an object init: sets class/type 0x32, timers and flags, takes the model pointer from sp_CommonEffectModel and the per-variant data from D_80012368[+0xAC], then calls Anim_ReloadCountdown. | matched |
 | 800322A4 | Spawns a type-0x32 object with variant a0 at (a1, a2, a3); +0x20 is set per variant (0x10/0x18/0x20). | matched |
 | 80032374 | Object init from D_8007D2E8[type] (type 9 uses entry 0): sets +0x1E, the texture data and anim pointer, then common sprite flags; advances state +4. | matched |
 | 800324B4 | Object step on sub-state +6: 0 = init (anim data from D_8007D2F0[type][variant], copy player layer, priority 0x7F or 0x40 when g_PlayerOutfit == 3), 1 = run Anim_Tick and switch to state 2 when it finishes or +1 clears. | matched |
@@ -65,7 +65,7 @@ as −1 after releasing its slots. On the next state-3 update,
 ## Text command stream
 
 `Text_AppendCommandStream` adds the signed halfword at resource offset 8 to
-`D_1F800398` to find the offset table. The signed entry at the
+`sp_TextResTable` to find the offset table. The signed entry at the
 requested index is relative to the table itself. The selected stream
 contains signed halfwords. Commands −1 and −2 end the stream, −3 and
 −7 skip just the command, and −6 skips the next two halfwords as well.
@@ -83,7 +83,7 @@ record 16 units above and to the left of the coordinates at
 
 Both constructors allocate through `Actor_AllocEffect`. On
 success they mark the slot active, set kind `0x12`, use
-the texture pointer at `D_1F8002CC`, set bit `0x80` in
+the texture pointer at `sp_EffectTexSlot`, set bit `0x80` in
 byte `0x1C`, and set byte `0x1D` to `0x4D`.
 
 | Constructor | Variant | Position and appearance |
@@ -109,8 +109,8 @@ bit 7 of byte `0x1C`, and writes `0x4D` to byte `0x1D`.
 
 | Spawn mode | Halfword `0x1E` | Graphics word at `0x3C` | Bytes `0x0A`, `0x0D`, and `0x0F` |
 |---|---|---|---|
-| 0 | 0 | `D_1F8002CC` | 8, `0x81`, and −7 |
-| Nonzero | 20 | `D_1F8002D8` | 2, 0, and the player's byte `0x0F` minus one |
+| 0 | 0 | `sp_EffectTexSlot` | 8, `0x81`, and −7 |
+| Nonzero | 20 | `sp_CommonEffectModel` | 2, 0, and the player's byte `0x0F` minus one |
 
 Mode 0 also stores `GetClut(0x80, 0x1F0)` at offset 8.
 `Obj_DispatchSubtype7C848` uses object byte 3 to index the handler array
@@ -441,7 +441,7 @@ halfword of each coordinate.
 ### Text entry lookup and layout defaults
 
 `Text_Create` takes the text block base from the word at
-`D_1F800398`. It reads the unsigned halfword at block offset
+`sp_TextResTable`. It reads the unsigned halfword at block offset
 `0x10 + 2 * first_argument`, adds the second argument, and
 stores the low halfword of the sum as the text ID at object
 offset `0xC8`. To resolve the command pointer, it adds the
@@ -612,7 +612,7 @@ State 2 advances to state 3, which calls `Actor_FreeEffect`.
 ## Timed object submission in `Effect_UpdateTimedSprite`
 
 State 0 uses object byte `0x0C` to select animation data from
-`D_800122B0` and copies the word at `D_1F8002D8` to object
+`D_800122B0` and copies the word at `sp_CommonEffectModel` to object
 offset `0x3C`. After calling `Anim_ReloadCountdown`, it clears substate
 byte 5 and loads the first countdown at `0x20` from the signed
 halfword at `0xB4`.

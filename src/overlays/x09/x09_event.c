@@ -589,7 +589,7 @@ void x09_StartStage14Area5(Obj *obj) {
             g_GameState.unk3D = 3;
             g_GameState.unk4 = 1;
 #ifndef VERSION_JP
-            D_1F8003D1 = 1;
+            sp_ScreenFlashFlag = 1;
 #endif
             obj->substate2++;
         } else {
@@ -1591,11 +1591,11 @@ s16 x09_SelectCollStreamRunProbe3(void *, s32, s32, s32);
 
 /* Find an active type-0x1C object whose collision probe succeeds. */
 s32 x09_FindParentLinkedActor(Obj *obj) {
-    Obj **list = (Obj **)D_1F800268;
+    Obj **list = (Obj **)sp_ObjList4Saved;
     Obj *other;
     s16 x, y;
 
-    sp_ScanCount = D_1F800254;
+    sp_ScanCount = sp_ObjList4SavedCount;
     if (!sp_ScanCount) goto done;
 next:
     other = *list++;
@@ -4243,7 +4243,7 @@ void x09_DispatchMoveHitReactsRespawn(Obj *obj) {
                 saved[3] = obj->xRef2->h.i;
             }
             obj->wallFlags = 0;
-            model = D_1F8002E8;
+            model = sp_AuxSpriteModel2;
             step = obj->substate;
             obj->tpage = 2;
             obj->boxHalfW = 12;

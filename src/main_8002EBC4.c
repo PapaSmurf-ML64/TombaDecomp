@@ -17,7 +17,7 @@ typedef struct {
 extern AnimSetA D_8007D2E8[];
 typedef struct { s32 x, y, z; } Vec3A;
 extern u8 *g_CurrentEffect;
-extern s32 D_1F8002CC;
+extern s32 sp_EffectTexSlot;
 extern void info_SetModeDirAnim(Obj *, s32, s32);
 extern void info2_SetModeDirAnim(Obj *, s32, s32);
 extern void func_800E8758(Obj *, s32, s32);
@@ -186,7 +186,7 @@ void Effect_SpawnTwoVariantChild(Obj *src, s32 x, s32 y, s32 z) {
         o->subtype = 0;
         *(u16 *)((u8 *)o + 8) = u;
         {
-            s32 m = D_1F8002CC;
+            s32 m = sp_EffectTexSlot;
             o->dispatchList |= 0x80;
             o->unk1D = 0x4D;
             *(Obj **)((u8 *)o + 0x90) = src;
@@ -214,7 +214,7 @@ void Player_SpawnShadowEffect(void) {
             o->subtype = 1;
             o->depth = ((u8 *)&g_Player)[0xF] + 1;
             {
-                s32 t = D_1F8002CC;
+                s32 t = sp_EffectTexSlot;
                 o->dispatchList |= 0x80;
                 o->unk1D = 0x4D;
                 o->model = t;
@@ -411,7 +411,7 @@ void Obj_DispatchSubtype7C848(u8 *obj) {
     D_8007C848[obj[3]](obj);
 }
 
-/* Spawns a type-0x13 child sprite of `src` at its position; mode a1 == 0 uses clut (0x80,0x1F0) and texture D_1F8002CC, otherwise frame 0x14 with texture D_1F8002D8 one layer in front of the player. */
+/* Spawns a type-0x13 child sprite of `src` at its position; mode a1 == 0 uses clut (0x80,0x1F0) and texture sp_EffectTexSlot, otherwise frame 0x14 with texture sp_CommonEffectModel one layer in front of the player. */
 void Effect_SpawnSubtypeDispatchChild(Obj *src, s16 mode, s32 param) {
     Obj *o = (Obj *)Actor_AllocEffect();
     if (o != NULL) {
@@ -424,7 +424,7 @@ void Effect_SpawnSubtypeDispatchChild(Obj *src, s16 mode, s32 param) {
             o->clut = GetClut(0x80, 0x1F0);
             o->renderFlags = 0x81;
             {
-                s32 m = D_1F8002CC;
+                s32 m = sp_EffectTexSlot;
                 o->drawMode = 8;
                 o->depth = -7;
                 o->subtype = mode;
@@ -439,7 +439,7 @@ void Effect_SpawnSubtypeDispatchChild(Obj *src, s16 mode, s32 param) {
             s32 m;
             *(s16 *)((u8 *)o + 0x1E) = 0x14;
             o->renderFlags = 0;
-            m = D_1F8002D8;
+            m = sp_CommonEffectModel;
             o->drawMode = 2;
             o->subtype = mode;
             o->variant = param;
@@ -988,10 +988,10 @@ void *Text_Create(s32 group, s32 message, void *pos, s32 mode, s32 arg) {
                 t->obj.timer = 1;
                 t->obj.timer2 = 0;
                 g_TextListHeaders[i].count = 0;
-                base = (u8 *)*(volatile s32 *)D_1F800398;
+                base = (u8 *)*(volatile s32 *)sp_TextResTable;
                 t->text.index = *(u16 *)(base + group * 2 + 16) + message;
                 offset = t->text.index * 2;
-                base = (u8 *)*(volatile s32 *)D_1F800398;
+                base = (u8 *)*(volatile s32 *)sp_TextResTable;
                 base += *(u16 *)(base + 8);
                 base += *(u16 *)(base + offset);
                 t->text.commands = base;
@@ -1046,7 +1046,7 @@ s32 ImageSlot_Acquire(u16 list, s32 item, s32 bank) {
         return -1;
     }
     g_ImageSlots[slot].mask |= 1 << list;
-    src = (u16 *)D_1F800398[bank];
+    src = (u16 *)sp_TextResTable[bank];
     dest = (u16 *)((item * 2) + (u32)src);
     src = (u16 *)((u8 *)src + dest[0x48]);
     width = *src++;

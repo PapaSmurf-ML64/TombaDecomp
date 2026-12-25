@@ -26,14 +26,14 @@ extern u8 D_800778E4[], D_800778E5[];
 extern Frame8 *D_80077AEC[];
 typedef struct { s32 a, b; } IntPair;
 extern IntPair D_8009E748[];
-extern s32 D_1F800298, D_1F8002AC, sp_RandSeed;
+extern s32 sp_LoaderAllocPtr, sp_SoundLoadEnd, sp_RandSeed;
 extern s32 D_80078EB0[];
 extern u16 D_800A2818, D_8009C9F8;
 /* Keep the transition flag and mode stores ordered. */
 extern volatile u8 D_800A3941;
 extern volatile u16 D_800A3952, D_800A3956;
 extern u16 D_800A3954;
-extern u16 D_1F8003B8, D_1F8003BA;
+extern u16 sp_SavedThreadMode, sp_SavedThreadStep;
 extern u8 D_8009E438[];
 extern s16 D_800A3050[], D_8009BC48[];
 extern s16 D_8009BC28[];
@@ -123,8 +123,8 @@ u8 Audio_InvalidateAndRestart(s32 i, s32 arg) {
 u8 EventFlags_Get(s32 i) { return g_EventFlags[i]; }
 
 extern s16 D_800A38C2;
-extern u8 *D_1F80039C;
-extern u8 *volatile D_1F80033C[];
+extern u8 *sp_FontGlyphData;
+extern u8 *volatile sp_HudAnimSlots[];
 extern u8 *D_800776D0[];
 extern SVec2 D_800774F2;
 extern s16 D_800774F8[], D_80077508[][2], D_8007750A[][2];
@@ -171,7 +171,7 @@ void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg) {
         y = g_PlayerY - sp_CamPosY;
         duration = 1;
     }
-    data = (u16 *)D_1F80039C;
+    data = (u16 *)sp_FontGlyphData;
     data = (u16 *)((u8 *)data + data[4]);
     slotEntry = D_800776D0[g_Stage];
     slotEntry += i;
@@ -220,7 +220,7 @@ void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg) {
                 }
                 o->timer = duration;
                 {
-                    register u8 *volatile *slot asm("v1") = D_1F80033C;
+                    register u8 *volatile *slot asm("v1") = sp_HudAnimSlots;
                     register u8 *header asm("v0") = *slot;
                     register u8 *base asm("v1") = *slot;
                     *(u8 **)((u8 *)o + 0xA0) = base + *(s32 *)(header + 4);
@@ -303,7 +303,7 @@ void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg) {
         y = g_PlayerY - sp_CamPosY;
         duration = 1;
     }
-    data = (u16 *)D_1F80039C;
+    data = (u16 *)sp_FontGlyphData;
     data = (u16 *)((u8 *)data + data[4]);
     entry = D_800776D0[g_Stage][i];
     data = (u16 *)((u8 *)data + *(entry == 255 ? data + 1 : data + entry));
@@ -390,7 +390,7 @@ void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg) {
             o->dispatchList |= 0x80;
             o->timer = duration;
             {
-                u8 *volatile *slot = D_1F80033C;
+                u8 *volatile *slot = sp_HudAnimSlots;
                 *(u8 **)((u8 *)o + 0xA0) = *slot + *(s32 *)(*slot + 4);
             }
             num++;
@@ -437,7 +437,7 @@ void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg) {
             }
             o->timer = duration;
             {
-                register u8 *volatile *slot asm("v1") = D_1F80033C;
+                register u8 *volatile *slot asm("v1") = sp_HudAnimSlots;
                 register u8 *header asm("v0") = *slot;
                 register u8 *base asm("v1") = *slot;
                 *(u8 **)((u8 *)o + 0xA0) = base + *(s32 *)(header + 4);
@@ -552,7 +552,7 @@ void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg) {
                 o->dispatchList |= 0x80;
                 o->timer = duration;
                 {
-                    u8 *volatile *slot = D_1F80033C;
+                    u8 *volatile *slot = sp_HudAnimSlots;
                     *(u8 **)((u8 *)o + 0xA0) = *slot + *(s32 *)(*slot + 4);
                 }
                 if (i == one) {
@@ -645,7 +645,7 @@ s16 SpriteCache_Acquire(s32 item) {
         return -1;
     }
     g_SpriteUVTable[slot].unk2 = 1;
-    src = (u16 *)D_1F800398[1];
+    src = (u16 *)sp_TextResTable[1];
     dest = (u16 *)((item * 2) + (u32)src);
     src = (u16 *)((u8 *)src + dest[0x48]);
     width = *src++;
@@ -811,11 +811,11 @@ s32 Movie_AcquireFrame(MovieBuffer *buf) {
             frame = 0;
             break;
         }
-        if (header->frame >= D_80077728[D_1F8001CD] - 3) {
+        if (header->frame >= D_80077728[sp_MovieId] - 3) {
             *(s16 *)((u8 *)sp_CurThread + 0x48) = 3;
             CdMix(D_80077758);
         }
-        if (D_1F8001CD == 21 && !*((u8 *)sp_CurThread + 0x68) && header->frame >= 15) {
+        if (sp_MovieId == 21 && !*((u8 *)sp_CurThread + 0x68) && header->frame >= 15) {
             Seq_ReplacePrimary(0);
             *((u8 *)sp_CurThread + 0x68) = 1;
         }

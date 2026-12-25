@@ -26,14 +26,14 @@ extern u8 D_800778E4[], D_800778E5[];
 extern Frame8 *D_80077AEC[];
 typedef struct { s32 a, b; } IntPair;
 extern IntPair D_8009E748[];
-extern s32 D_1F800298, D_1F8002AC, sp_RandSeed;
+extern s32 sp_LoaderAllocPtr, sp_SoundLoadEnd, sp_RandSeed;
 extern s32 D_80078EB0[];
 extern u16 D_800A2818, D_8009C9F8;
 /* Keep the transition flag and mode stores ordered. */
 extern volatile u8 D_800A3941;
 extern volatile u16 D_800A3952, D_800A3956;
 extern u16 D_800A3954;
-extern u16 D_1F8003B8, D_1F8003BA;
+extern u16 sp_SavedThreadMode, sp_SavedThreadStep;
 extern u8 D_8009E438[];
 extern s16 D_800A3050[], D_8009BC48[];
 extern s16 D_8009BC28[];
@@ -154,7 +154,7 @@ void Game_InitialLoad(void) {
         break;
     case 2:
         sp_MainState = 1;
-        D_1F8001CD = 1;
+        sp_MovieId = 1;
         Thread_Open(1, Movie_Thread);
         sp_CurThread->exitRequest++;
         break;
@@ -162,7 +162,7 @@ void Game_InitialLoad(void) {
         if (!sp_MainState) {
             sp_CurThread->exitRequest = 5;
         } else if (sp_PadPressed & 0x800) {
-            D_1F8001D3 = 1;
+            sp_MoviePlayFlag = 1;
             sp_CurThread->exitRequest = 4;
         }
         break;
@@ -200,7 +200,7 @@ void Game_InitialLoad(void) {
         break;
     case 4:
         sp_MainState = 1;
-        D_1F8001CD = 1;
+        sp_MovieId = 1;
         Thread_Open(1, Movie_Thread);
         sp_CurThread->exitRequest++;
         break;
@@ -208,7 +208,7 @@ void Game_InitialLoad(void) {
         if (!sp_MainState) {
             sp_CurThread->exitRequest = 7;
         } else if (sp_PadPressed & 0x4008) {
-            D_1F8001D3 = 1;
+            sp_MoviePlayFlag = 1;
             sp_PadPressed = 0;
             sp_CurThread->exitRequest = 6;
         }
@@ -271,11 +271,11 @@ void Game_DispatchMode(void) {
     case 7: Stage_LoadDestination(); break;
     case 8: Task_ResetFlagsAndEnterMode3(); break;
     }
-    pending = D_1F8001DC;
+    pending = sp_PendingThreadMode;
     if (pending >= 0 && sp_LoadReady) {
         sp_CurThread->exitRequest = pending;
-        sp_CurThread->step = D_1F8001DE;
-        D_1F8001DC = -1;
+        sp_CurThread->step = sp_PendingThreadStep;
+        sp_PendingThreadMode = -1;
     }
 }
 
@@ -624,11 +624,11 @@ void Game_Mode1Frame(void) {
         if (!sp_MainState) {
             sp_FadeLevel = 0;
 #ifndef VERSION_JP
-        } else if (D_1F8003D0 == 1) {
-            if ((D_1F8001CD == 5 || D_1F8001CD == 7 || D_1F8001CD == 8) &&
+        } else if (sp_AreaExitRequest == 1) {
+            if ((sp_MovieId == 5 || sp_MovieId == 7 || sp_MovieId == 8) &&
                 (sp_PadPressed & 0x4008)) {
-                D_1F8001D3 = 1;
-                D_1F8003D0 = 0;
+                sp_MoviePlayFlag = 1;
+                sp_AreaExitRequest = 0;
             }
 #endif
         }
@@ -752,8 +752,8 @@ void Game_Mode2Frame(void) {
             ctx->exitRequest = 3;
         } while (0);
         ctx->step = 0;
-        D_1F8003B8 = mode;
-        D_1F8003BA = step;
+        sp_SavedThreadMode = mode;
+        sp_SavedThreadStep = step;
     }
     if (!sp_FadeLevel) {
         sp_FrameCount++;
@@ -1023,8 +1023,8 @@ load:
 #endif
             SetDispMask(1);
             sp_FadeLevel = 0;
-            sp_CurThread->exitRequest = D_1F8003B8;
-            sp_CurThread->step = D_1F8003BA;
+            sp_CurThread->exitRequest = sp_SavedThreadMode;
+            sp_CurThread->step = sp_SavedThreadStep;
         }
         break;
     case 6:
@@ -1648,8 +1648,8 @@ void Loader_Start(void);
 void Stage_PrepareLoad(s16 flags) {
 #ifdef VERSION_JP
     flags |= Stage_RemapArea() & 255;
-    D_1F8001DC = D_80077084[g_Stage + g_StageOffset][g_Area];
-    D_1F8001DE = 0;
+    sp_PendingThreadMode = D_80077084[g_Stage + g_StageOffset][g_Area];
+    sp_PendingThreadStep = 0;
     D_8009C610 = g_Stage;
     D_8009C612 = g_Area;
     D_8009C614 = g_AreaEntry;
@@ -1673,8 +1673,8 @@ void Stage_PrepareLoad(s16 flags) {
     area = *cursor;
     /* Add the area first to keep the original operand order. */
     mode = *(u8 *)((u32)area + (u32)D_80077084[stage + g_StageOffset]);
-    D_1F8001DC = mode;
-    D_1F8001DE = 0;
+    sp_PendingThreadMode = mode;
+    sp_PendingThreadStep = 0;
     D_8009C610 = stage;
     D_8009C612 = area;
     D_8009C614 = g_AreaEntry;
@@ -1753,8 +1753,8 @@ void Stage_LoadDestination(void) {
         location->area = location->nextArea;
         location->entry = location->nextEntry;
         remapped = Stage_RemapArea() & 255;
-        D_1F8001DC = D_80077084[g_Stage + g_StageOffset][g_Area];
-        D_1F8001DE = 0;
+        sp_PendingThreadMode = D_80077084[g_Stage + g_StageOffset][g_Area];
+        sp_PendingThreadStep = 0;
         D_8009C610 = g_Stage;
         D_8009C612 = g_Area;
         D_8009C614 = g_AreaEntry;
@@ -1818,8 +1818,8 @@ void Stage_LoadDestination(void) {
         location->area = location->nextArea;
         location->entry = location->nextEntry;
         remapped = Stage_RemapArea() & 255;
-        D_1F8001DC = D_80077084[g_Stage + g_StageOffset][g_Area];
-        D_1F8001DE = 0;
+        sp_PendingThreadMode = D_80077084[g_Stage + g_StageOffset][g_Area];
+        sp_PendingThreadStep = 0;
         D_8009C610 = g_Stage;
         D_8009C612 = g_Area;
         D_8009C614 = g_AreaEntry;
@@ -2021,8 +2021,8 @@ void Task_SaveSubstatesAndTransition(s32 mode) {
     D_800A3956 = 0;
     ctx->exitRequest = 3;
     ctx->step = 0;
-    D_1F8003B8 = previous_state;
-    D_1F8003BA = previous_step;
+    sp_SavedThreadMode = previous_state;
+    sp_SavedThreadStep = previous_step;
 }
 
 #ifndef VERSION_JP
@@ -2050,7 +2050,7 @@ void Pause_MenuUpdate(void) {
                 sp_FadeLevel = 1;
                 D_8009C10B[0] = 0;
                 Sound_PlayGetChannel(41);
-            } else if (!D_1F8001B8 && (sp_PadPressed & D_1F8003CA)) {
+            } else if (!D_1F8001B8 && (sp_PadPressed & sp_BtnMenu)) {
                 sp_FadeLevel = 1;
                 D_8009C10B[0] = 4;
                 Sound_PlayGetChannel(41);
@@ -2063,8 +2063,8 @@ void Pause_MenuUpdate(void) {
             D_8009C10B[0] = 0;
         } else if (sp_PadPressed & sp_BtnCancel) {
             Sound_KeyOffSfxVoices(0);
-            D_1F8003B8 = sp_CurThread->exitRequest;
-            D_1F8003BA = sp_CurThread->step;
+            sp_SavedThreadMode = sp_CurThread->exitRequest;
+            sp_SavedThreadStep = sp_CurThread->step;
             switch (D_8009C10B[0]) {
             case 0:
                 D_800A3952 = 1;
@@ -2137,7 +2137,7 @@ void Pause_MenuUpdate(void) {
     register s32 choice asm("a2");
     s32 one;
 
-    if (D_1F8003CE | sp_MainState) {
+    if (sp_PlayerMenuLock | sp_MainState) {
         return;
     }
     switch (sp_FadeLevel) {
@@ -2148,7 +2148,7 @@ void Pause_MenuUpdate(void) {
         if ((sp_PadPressed & 8) || D_8009EB58[0]) {
             sp_FadeLevel = 1;
             D_8009C10B[0] = 0;
-            D_1F8003CD = 1;
+            sp_SubMenuState = 1;
             Sound_KeyOffSfxVoices(0);
             Sound_PlayGetChannel(41);
         } else if (!g_TransitionActive && g_GameplayActive && g_PlayerControlMode == 1 && !g_InputLocked &&
@@ -2156,13 +2156,13 @@ void Pause_MenuUpdate(void) {
             if (sp_PadPressed & 1) {
                 sp_FadeLevel = 1;
                 D_8009C10B[0] = 0;
-                D_1F8003CD = 0;
+                sp_SubMenuState = 0;
                 Sound_KeyOffSfxVoices(0);
                 Sound_PlayGetChannel(41);
-            } else if (!D_1F8001B8 && (sp_PadPressed & D_1F8003CA)) {
+            } else if (!D_1F8001B8 && (sp_PadPressed & sp_BtnMenu)) {
                 sp_FadeLevel = 1;
                 D_8009C10B[0] = 4;
-                D_1F8003CD = 0;
+                sp_SubMenuState = 0;
                 Sound_KeyOffSfxVoices(0);
                 task = sp_CurThread;
                 /* A halfword cursor and plain menu writes keep the mode and
@@ -2176,14 +2176,14 @@ void Pause_MenuUpdate(void) {
                 D_800A3940[0] = 0;
                 task->exitRequest = 3;
                 task->step = 0;
-                D_1F8003B8 = mode;
-                D_1F8003BA = step;
+                sp_SavedThreadMode = mode;
+                sp_SavedThreadStep = step;
                 Sound_Play(10, 10);
             }
         }
         break;
     case 1:
-        switch (D_1F8003CD) {
+        switch (sp_SubMenuState) {
         case 0:
             mask = 0x2001;
             break;
@@ -2191,7 +2191,7 @@ void Pause_MenuUpdate(void) {
             mask = 0x2000;
             break;
         }
-        if (D_1F8003CD < 2 && (sp_PadPressed & mask)) {
+        if (sp_SubMenuState < 2 && (sp_PadPressed & mask)) {
             sp_PadPressed = 0;
             sp_FadeLevel = 0;
             D_8009C10B[0] = 0;
@@ -2199,16 +2199,16 @@ void Pause_MenuUpdate(void) {
         }
         /* Reuse the switch constant for the case 0 menu ID. */
         one = 1;
-        switch (D_1F8003CD) {
+        switch (sp_SubMenuState) {
         case 0:
             if (sp_PadPressed & 8) {
                 sp_FadeLevel = 1;
                 D_8009C10B[0] = 0;
-                D_1F8003CD = 1;
+                sp_SubMenuState = 1;
                 Sound_PlayGetChannel(41);
             } else if (sp_PadPressed & 0x4000) {
-                D_1F8003B8 = sp_CurThread->exitRequest;
-                D_1F8003BA = sp_CurThread->step;
+                sp_SavedThreadMode = sp_CurThread->exitRequest;
+                sp_SavedThreadStep = sp_CurThread->step;
                 choice = D_8009C10B[0];
                 /* Plain writes to the menu ID in cases 0 and 2 let GCC
                    share the transition code across all four cases. */
@@ -2268,12 +2268,12 @@ void Pause_MenuUpdate(void) {
                     break;
                 case 1:
                     Sound_Play(10, 10);
-                    D_1F8003CD = 2;
+                    sp_SubMenuState = 2;
                     D_8009C10B[0] = 1;
                     break;
                 case 2:
                     Sound_Play(10, 10);
-                    D_1F8003CD = 3;
+                    sp_SubMenuState = 3;
                     D_8009C10B[0] = 1;
                     break;
                 }
@@ -2289,7 +2289,7 @@ void Pause_MenuUpdate(void) {
         case 3:
             if (sp_PadPressed & 0x4008) {
                 if (D_8009C10B[0] == 0) {
-                    if (D_1F8003CD == 2) {
+                    if (sp_SubMenuState == 2) {
                         SetDispMask(0);
                         Sound_StopAll();
                         *(s16 *)((u8 *)sp_CurThread + 0x48) = 1;
@@ -2307,8 +2307,8 @@ void Pause_MenuUpdate(void) {
                         D_800A3956 = 0;
                         ctx->exitRequest = 3;
                         ctx->step = 0;
-                        D_1F8003B8 = savedMode;
-                        D_1F8003BA = savedStep;
+                        sp_SavedThreadMode = savedMode;
+                        sp_SavedThreadStep = savedStep;
                     }
                     return;
                 }
@@ -2318,12 +2318,12 @@ void Pause_MenuUpdate(void) {
             }
             if (sp_PadPressed & 0x2000) {
             cancel:
-                if (D_1F8003CD == 2) {
+                if (sp_SubMenuState == 2) {
                     D_8009C10B[0] = 1;
                 } else {
                     D_8009C10B[0] = 2;
                 }
-                D_1F8003CD = 1;
+                sp_SubMenuState = 1;
             } else if ((sp_PadPressed & 0x20) && D_8009C10B[0] == 0) {
                 D_8009C10B[0]++;
                 Sound_PlayGetChannel(8);
@@ -2364,11 +2364,11 @@ s32 Audio_SelectStageMusic(s32 force) {
     if (entry == 11 && (g_EvilPigsDefeated & 4)) {
         entry = 12;
     }
-    if (D_1F8003D3 != entry || force) {
+    if (sp_LoadedAreaEntry != entry || force) {
         Loader_QueueSound(entry);
         result = entry;
         Sound_StopAll();
-        D_1F8003D3 = entry;
+        sp_LoadedAreaEntry = entry;
     }
     if (stage == 1 || stage == 7) {
         Sound_KeyOffAll();

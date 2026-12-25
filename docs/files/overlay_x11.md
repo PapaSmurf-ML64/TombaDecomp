@@ -49,8 +49,8 @@ source boundary is inferred.
 
 `x11_BlendThreeModelPairsOvershoot` and `x11_RevThreeModelTransSelect` read each model file pointer twice,
 once to read the offset and again to form the address. Scratchpad table
-entries 6 through 8 of `sp_StageModels` alias `D_1F800310`, `D_1F800314` and
-`D_1F800318`. Entry 15 aliases `sp_ModelFile`. The setup cases share a
+entries 6 through 8 of `sp_StageModels` alias `sp_StageMesh0`, `sp_StageMesh1` and
+`sp_StageMesh2`. Entry 15 aliases `sp_ModelFile`. The setup cases share a
 target local bound to `v1` to keep the source read between the two
 target reads. In `x11_LoadModelEnabledUpdateObj`, binding the address of the model
 file pointer to `v1` keeps both reads ahead of the object state load.

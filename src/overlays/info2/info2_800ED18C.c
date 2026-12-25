@@ -41,8 +41,8 @@ extern u16 sp_PadPrev;
 extern u8 D_8009EB58[];
 extern u16 D_800FDCB8[][6];
 extern u8 *info2_mapCellFlags; 
-extern u16 *D_1F800390;
-extern u8 *D_1F800394;
+extern u16 *sp_MapViewHeader;
+extern u8 *sp_MapViewClut;
 extern u16 LoadClut(void *clut, s32 x, s32 y);
 extern void info2_MapCopyLayer(s32 layer, u8 *buf);
 extern u8 *D_800FDCB4;
@@ -386,7 +386,7 @@ void info2_ObjTask(Obj *obj) {
     switch (state) {
     case 0:
         *(u16 *)((u8 *)obj + 0x1E) = 0x15;
-        t = D_1F8002D8;
+        t = sp_CommonEffectModel;
         obj->boxHalfW = 4;
         obj->boxW = 8;
         obj->boxHalfH = 8;

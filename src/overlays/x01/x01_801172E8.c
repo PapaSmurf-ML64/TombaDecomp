@@ -118,7 +118,7 @@ void x01_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     o->obj.type = 0;
     o->obj.active = 1;
     o->obj.drawMode = 4;
-    o->obj.model = D_1F8002D8;
+    o->obj.model = sp_CommonEffectModel;
     o->obj.tpage = 21;
     o->obj.depth = 5;
     o->obj.x.w = (u32)x << 16;

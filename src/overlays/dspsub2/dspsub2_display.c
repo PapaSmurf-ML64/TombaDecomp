@@ -119,8 +119,8 @@ extern s16 D_800F5700[];
 extern s16 D_800F5760[];
 #ifdef VERSION_EU
 extern s16 D_800F665C[];
-extern s16 D_1F8003D4;
-extern s16 D_1F8003D6;
+extern s16 sp_MsgBoxWidth;
+extern s16 sp_MsgBoxHeight;
 #endif
 extern void dspsub2_DrawOptionSprites(s16 *text, s16 x, s16 y);
 extern void dspsub2_DrawCursorTile(s16 x, s16 y);
@@ -832,8 +832,8 @@ void dspsub2_DrawPromptWindow(s32 index) {
     w.x = x;
     w.y = y;
 #ifdef VERSION_EU
-    w.w = D_1F8003D4 + 16;
-    w.h = D_1F8003D6 + 16;
+    w.w = sp_MsgBoxWidth + 16;
+    w.h = sp_MsgBoxHeight + 16;
     Gfx_DrawWindow(&w, 0, 20);
     D_800F5D48.x = 0x50;
     D_800F5D48.y = 0xD4;
@@ -898,8 +898,8 @@ void dspsub2_DrawString(s32 depth, s32 newline) {
     font = D_800F5D48.font;
 #ifdef VERSION_EU
     lineW = 0;
-    D_1F8003D4 = 0;
-    D_1F8003D6 = 0;
+    sp_MsgBoxWidth = 0;
+    sp_MsgBoxHeight = 0;
 #endif
     while ((c = *s++) != -1) {
 #ifdef VERSION_EU
@@ -925,11 +925,11 @@ void dspsub2_DrawString(s32 depth, s32 newline) {
 #else
             if (newline) {
 #ifdef VERSION_EU
-                D_1F8003D6 += 8;
+                sp_MsgBoxHeight += 8;
                 y += 9;
                 x = D_800F5D48.x;
-                if (D_1F8003D4 < lineW) {
-                    D_1F8003D4 = lineW;
+                if (sp_MsgBoxWidth < lineW) {
+                    sp_MsgBoxWidth = lineW;
                 }
                 lineW = 0;
 #else
@@ -987,8 +987,8 @@ void dspsub2_DrawString(s32 depth, s32 newline) {
         }
     }
 #ifdef VERSION_EU
-    if (lineW > D_1F8003D4) {
-        D_1F8003D4 = lineW;
+    if (lineW > sp_MsgBoxWidth) {
+        sp_MsgBoxWidth = lineW;
     }
 #endif
     Gfx_AddDrawMode(D_800F5D48.kind, depth);

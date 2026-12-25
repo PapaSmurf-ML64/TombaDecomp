@@ -577,7 +577,7 @@ void x03_UnusedDuplicateJpAreaWarp2(Obj *obj, s32 a1) {
         case 1:
             if (g_GameState.unk3D == 1) {
                 sp_MainState = 1;
-                D_1F8001CD = a1;
+                sp_MovieId = a1;
                 sp_FadeLevel = 2;
                 Seq_PrepareStage(0);
                 Thread_Open(1, Movie_Thread);

@@ -141,7 +141,7 @@ void x14_AreaUpdate(Obj *obj) {
             sp_FadeLevel = 2;
             Sound_StopAll();
             sp_MainState = 1;
-            D_1F8001CD = D_801249C8[g_Area];
+            sp_MovieId = D_801249C8[g_Area];
             Thread_Open(1, Movie_Thread);
             obj->substate++;
         }
@@ -153,7 +153,7 @@ void x14_AreaUpdate(Obj *obj) {
         sp_FadeLevel = 0;
         if (g_Area == 7) {
 #ifndef VERSION_JP
-            D_1F8003CE = 1;
+            sp_PlayerMenuLock = 1;
 #endif
             obj->subtype = 1;
             obj->substate = 3;
@@ -427,7 +427,7 @@ void x14_FollowParentSubstateMatchesSprite(Obj *obj) {
         obj->clut = 0x7ED7;
         obj->dirFlags = 0;
         *(void **)((u8 *)obj + 0x24) = D_800123CC;
-        obj->model = D_1F8002D8;
+        obj->model = sp_CommonEffectModel;
         obj->state++;
         *(s16 *)((u8 *)obj + 0x20) = 120;
         Anim_ReloadCountdown(obj);

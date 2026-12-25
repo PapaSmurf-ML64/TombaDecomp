@@ -555,7 +555,7 @@ void common_HandControlAndClear(Obj *o) {
     g_PlayerWork[0] = 0;
 }
 
-extern s16 D_1F800238;
+extern s16 sp_ActorPoolAvail;
 extern s16 D_80114530[2][8][2];
 
 /* Choose an effect by player preset and spawn it at a frame-dependent offset. */
@@ -577,7 +577,7 @@ s16 common_SpawnPresetEffect(void) {
         break;
     }
     if (effect) {
-        if (D_1F800238 < 6) {
+        if (sp_ActorPoolAvail < 6) {
             return 0;
         }
         p = Actor_AllocEffect();
@@ -604,7 +604,7 @@ s16 common_SpawnPresetEffect(void) {
 void common_SpawnRandomBurstOffset(s32 flag, s16 x, s16 y, s16 z) {
     Obj *p;
     s16 *d;
-    if (common_SpawnPresetEffect() == 0 && D_1F800238 >= 6) {
+    if (common_SpawnPresetEffect() == 0 && sp_ActorPoolAvail >= 6) {
         p = Actor_AllocEffect();
         if (p != NULL) {
             p->active = 1;
@@ -2075,7 +2075,7 @@ void common_PlayerStandingUpdate(Obj *o) {
                 action = common_SelectActionAndAnim(o);
                 if (!action)
                     common_SelectMoveAnim((u8 *)o);
-                if (*(u16 *)o->anim || (!g_InputLocked && !D_1F8003CE))
+                if (*(u16 *)o->anim || (!g_InputLocked && !sp_PlayerMenuLock))
                     Anim_Tick(o);
             }
 #endif
@@ -2547,7 +2547,7 @@ void common_PlayerRunAndWallUpdate(Obj *o) {
             Obj *p;
             s16 *d;
 
-            if (common_SpawnPresetEffect() == 0 && D_1F800238 >= 6) {
+            if (common_SpawnPresetEffect() == 0 && sp_ActorPoolAvail >= 6) {
                 p = Actor_AllocEffect();
                 if (p != NULL) {
                     p->active = 1;
@@ -2569,7 +2569,7 @@ void common_PlayerRunAndWallUpdate(Obj *o) {
             Obj *p;
             s16 *d;
 
-            if (common_SpawnPresetEffect() == 0 && D_1F800238 >= 6) {
+            if (common_SpawnPresetEffect() == 0 && sp_ActorPoolAvail >= 6) {
                 p = Actor_AllocEffect();
                 if (p != NULL) {
                     p->active = 1;
@@ -2658,7 +2658,7 @@ void common_StartAnim4WithTrail(Obj *o) {
         Obj *p;
         s16 *d;
 
-        if (common_SpawnPresetEffect() == 0 && D_1F800238 >= 6) {
+        if (common_SpawnPresetEffect() == 0 && sp_ActorPoolAvail >= 6) {
             p = Actor_AllocEffect();
             if (p != NULL) {
                 p->active = 1;
@@ -2867,7 +2867,7 @@ void common_PlayerAirborneUpdateA(Obj *o) {
             Obj *p;
             s16 *d;
 
-            if (common_SpawnPresetEffect() == 0 && D_1F800238 >= 6) {
+            if (common_SpawnPresetEffect() == 0 && sp_ActorPoolAvail >= 6) {
                 p = Actor_AllocEffect();
                 if (p != NULL) {
                     p->active = 1;
@@ -11037,7 +11037,7 @@ void common_PlayerDispatchScripted(Obj *o) {
 #else
         if (D_8009C377)
             common_UpdateSelectedAnim76(o);
-        else if (!D_1F8003CE || *(u16 *)o->anim)
+        else if (!sp_PlayerMenuLock || *(u16 *)o->anim)
             Anim_Tick(o);
 #endif
         break;

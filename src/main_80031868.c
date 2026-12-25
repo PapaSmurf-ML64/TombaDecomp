@@ -17,7 +17,7 @@ typedef struct {
 extern AnimSetA D_8007D2E8[];
 typedef struct { s32 x, y, z; } Vec3A;
 extern u8 *g_CurrentEffect;
-extern s32 D_1F8002CC;
+extern s32 sp_EffectTexSlot;
 extern void info_SetModeDirAnim(Obj *, s32, s32);
 extern void info2_SetModeDirAnim(Obj *, s32, s32);
 extern void func_800E8758(Obj *, s32, s32);
@@ -76,7 +76,7 @@ void Effect_UpdateRisingSprite(Obj *obj) {
         *(volatile s16 *)&obj->clut = GetClut(0x160, obj->variant + 0x1F1);
         *(volatile u16 *)&obj->dirFlags = 0;
         *(void **)((u8 *)obj + 0x24) = D_80012680;
-        *(u32 *)((u8 *)obj + 0x3C) = D_1F8002D8;
+        *(u32 *)((u8 *)obj + 0x3C) = sp_CommonEffectModel;
         *(s32 *)((u8 *)obj + 0x30) = sp_CameraX * 0x10000;
         z = obj->xRef2;
         *(s16 *)((u8 *)obj + 0x16) = sp_CameraY;
@@ -138,7 +138,7 @@ void Effect_UpdateRisingSprite(Obj *obj) {
         *(volatile s16 *)&obj->clut = GetClut(0x160, palette + 0x1F1);
         *(volatile u16 *)&obj->dirFlags = 0;
         *(void **)((u8 *)obj + 0x24) = D_80012680;
-        *(u32 *)((u8 *)obj + 0x3C) = D_1F8002D8;
+        *(u32 *)((u8 *)obj + 0x3C) = sp_CommonEffectModel;
 #ifdef VERSION_JP
         *(s32 *)((u8 *)obj + 0x30) = sp_CameraX * 0x10000;
         {
@@ -206,7 +206,7 @@ void Effect_UpdateTimedSprite(Obj *o) {
         o->depth = -0x14;
         *(s16 *)((u8 *)o + 0x1E) = 0x14;
         o->renderFlags = 0;
-        o->model = D_1F8002D8;
+        o->model = sp_CommonEffectModel;
         o->anim = (void *)D_800122B0[o->variant];
         Anim_ReloadCountdown(o);
         o->substate = 0;
@@ -316,7 +316,7 @@ void Debug_MoveSpriteJp(Obj *obj) {
         o[0xD] = 1;
         *(s16 *)(o + 8) = ((o[0xC] + 0x1FC) << 6) | 0x17;
         {
-            s32 m = D_1F8002D8;
+            s32 m = sp_CommonEffectModel;
             void *a = D_80012364;
             obj->anim = a;
             obj->model = m;
@@ -402,7 +402,7 @@ void Effect_InitBurstSpriteJp(Obj *obj) {
     o[0xD] = 1;
     *(s16 *)(o + 8) = ((o[0xC] + 0x1FC) << 6) | 0x17;
     anim = D_80012364;
-    model = D_1F8002D8;
+    model = sp_CommonEffectModel;
     obj->anim = anim;
     obj->model = model;
     Anim_ReloadCountdown(obj);
@@ -448,7 +448,7 @@ void Effect_UpdateRandomBurst(Obj *obj) {
                         child->clut = ((child->variant + 0x1FC) << 6) | 0x17;
                         /* Group the model and animation loads after the position writes. */
                         do {
-                            model = D_1F8002D8;
+                            model = sp_CommonEffectModel;
                             anim = D_80012364;
                             sprite = child;
                         } while (0);
@@ -469,7 +469,7 @@ void Effect_UpdateRandomBurst(Obj *obj) {
             obj->renderFlags = 1;
             obj->clut = ((obj->variant + 0x1FC) << 6) | 0x17;
             do {
-                model = D_1F8002D8;
+                model = sp_CommonEffectModel;
                 anim = D_80012364;
                 sprite = obj;
             } while (0);
@@ -592,7 +592,7 @@ void Effect_UpdateBurstEmitter(Obj *obj) {
     }
 }
 
-/* Probably an object init: sets class/type 0x32, timers and flags, takes the model pointer from D_1F8002D8 and the per-variant data from D_80012368[+0xAC], then calls Anim_ReloadCountdown. */
+/* Probably an object init: sets class/type 0x32, timers and flags, takes the model pointer from sp_CommonEffectModel and the per-variant data from D_80012368[+0xAC], then calls Anim_ReloadCountdown. */
 void Effect_InitBurstEmitter(u8 *o) {
     o[0] = 1;
     o[2] = 0x32;
@@ -601,7 +601,7 @@ void Effect_InitBurstEmitter(u8 *o) {
     *(s16 *)(o + 0x1E) = 0x14;
     o[0xD] = 0x80;
     o[0xB] = 0;
-    *(s32 *)(o + 0x3C) = D_1F8002D8;
+    *(s32 *)(o + 0x3C) = sp_CommonEffectModel;
     *(s32 *)(o + 0x24) = D_80012368[*(s16 *)(o + 0xAC)];
     Anim_ReloadCountdown((Obj *)o);
 }

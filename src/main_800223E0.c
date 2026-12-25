@@ -26,14 +26,14 @@ extern u8 D_800778E4[], D_800778E5[];
 extern Frame8 *D_80077AEC[];
 typedef struct { s32 a, b; } IntPair;
 extern IntPair D_8009E748[];
-extern s32 D_1F800298, D_1F8002AC, sp_RandSeed;
+extern s32 sp_LoaderAllocPtr, sp_SoundLoadEnd, sp_RandSeed;
 extern s32 D_80078EB0[];
 extern u16 D_800A2818, D_8009C9F8;
 /* Keep the transition flag and mode stores ordered. */
 extern volatile u8 D_800A3941;
 extern volatile u16 D_800A3952, D_800A3956;
 extern u16 D_800A3954;
-extern u16 D_1F8003B8, D_1F8003BA;
+extern u16 sp_SavedThreadMode, sp_SavedThreadStep;
 extern u8 D_8009E438[];
 extern s16 D_800A3050[], D_8009BC48[];
 extern s16 D_8009BC28[];

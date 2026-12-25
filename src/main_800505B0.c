@@ -1,7 +1,7 @@
 #include "common.h"
 #include "gte_macros.h"
 
-extern s32 D_1F80008C;
+extern s32 sp_RenderVerts;
 void SetShadeTex(void *, s32);
 
 typedef struct {
@@ -49,9 +49,9 @@ void info2_DrawRotatedPortraitParts(void *);
 void info3_DrawRotatedPortraitParts(void *);
 extern s16 D_800B0778;
 void Hud_Draw(u8 *);
-extern s16 D_1F800256, sp_ObjList5Count;
-extern void **sp_ObjList5, **D_1F80026C, **sp_ObjList4, **sp_ObjList7, **D_1F800274;
-extern s16 sp_ObjList4Count, D_1F800258, sp_ObjList7Count;
+extern s16 sp_ObjList5SavedCount, sp_ObjList5Count;
+extern void **sp_ObjList5, **sp_ObjList5Saved, **sp_ObjList4, **sp_ObjList7, **sp_ObjList7Saved;
+extern s16 sp_ObjList4Count, sp_ObjList7SavedCount, sp_ObjList7Count;
 extern s16 sp_ObjList2Count;
 extern void **sp_ObjList2;
 void x00_OnOverlapUpdateLinkedObjs(void *, void *);
@@ -107,7 +107,7 @@ typedef struct {
 } LocalC258;
 void Text_DrawListFiltered(s32);
 
-extern s32 D_1F8002B4;
+extern s32 sp_DrawScale;
 
 /* Adjust the render mode and scale for eligible stages and camera axes. */
 /* Decrement the s16 timer at +0x98 by a1, clamping at 0. */

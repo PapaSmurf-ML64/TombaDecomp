@@ -200,9 +200,9 @@ void x09_PathPlace(Obj *obj) {
 
 extern u8 D_800A38B8[];
 /* Scratchpad copy of the object position. A struct keeps each store after its load. */
-extern struct { s32 x, y, z; } D_1F8000EC;
-extern s16 D_1F800256;
-extern Obj **D_1F80026C;
+extern struct { s32 x, y, z; } sp_CamPosX32;
+extern s16 sp_ObjList5SavedCount;
+extern Obj **sp_ObjList5Saved;
 
 /* Move along the path by mode, then turn the object and the D_800A38B8 angles toward the path. */
 void x09_PathMove(Obj *obj) {
@@ -246,8 +246,8 @@ void x09_PathMove(Obj *obj) {
         }
         x09_PathPlace(obj);
         if (path->segment >= 0x66) {
-            n = D_1F800256;
-            list = D_1F80026C;
+            n = sp_ObjList5SavedCount;
+            list = sp_ObjList5Saved;
             if (n == 0) {
                 goto advance;
             }
@@ -302,9 +302,9 @@ void x09_PathMove(Obj *obj) {
         break;
     }
     g_Player.active = 5;
-    D_1F8000EC.x = obj->x.w;
-    D_1F8000EC.y = obj->y.w;
-    D_1F8000EC.z = obj->z.w;
+    sp_CamPosX32.x = obj->x.w;
+    sp_CamPosX32.y = obj->y.w;
+    sp_CamPosX32.z = obj->z.w;
 
     cur = obj->rot;
     diff = (path->pitch - cur) & 0xFFF;

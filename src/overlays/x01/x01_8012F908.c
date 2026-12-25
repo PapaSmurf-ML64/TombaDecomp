@@ -866,7 +866,7 @@ void x01_FollowSlopeBounceEdgeAdvance(Obj *obj) {
                 obj->velX2 = D_8013BCBC[((obj->unk78 - 64u) >> 3) & 15];
             } else {
                 obj->y.h.i += 5;
-                if (obj->y.h.i > D_1F80017A[0]) {
+                if (obj->y.h.i > sp_ViewY[0]) {
                     if ((u16)(sp_ViewLeft - 320) > 760) {
                         obj->state = 1;
                         obj->substate = 0;
@@ -1973,7 +1973,7 @@ void x01_MoveChainContactRockHead(Obj *obj) {
             obj->velX2 = 32;
         }
         obj->rotX = obj->rotY;
-        obj->xRef2->h.i = D_1F80017A[2];
+        obj->xRef2->h.i = sp_ViewY[2];
         break;
     case 1:
         obj->timer = 300;
@@ -2092,7 +2092,7 @@ void x01_CurlTwoHalvesChainPiece(Obj *obj) {
         Event_SetFlagAndSpawnMarker(2, 6);
         Sound_PlayGetChannel(84);
     }
-    obj->xRef2->h.i = D_1F80017A[2];
+    obj->xRef2->h.i = sp_ViewY[2];
     step = 16;
 #ifdef VERSION_JP
     if ((u32)(obj->rotY - 64) < 128) {
@@ -2114,7 +2114,7 @@ void x01_CurlTwoHalvesChainPiece(Obj *obj) {
     for (part = prev->parent; part; part = part->parent) {
         part->xRef->w = prev->xRef->w;
         part->y.w = prev->y.w;
-        part->xRef2->h.i = D_1F80017A[2];
+        part->xRef2->h.i = sp_ViewY[2];
         part->dirFlags = obj->dirFlags;
         if (!part->dirFlags) {
             part->rotX = (prev->rotX + step) & 255;
@@ -2145,7 +2145,7 @@ void x01_CurlTwoHalvesChainPiece(Obj *obj) {
     for (part = prev->child; part; part = part->child) {
         part->xRef->w = prev->xRef->w;
         part->y.w = prev->y.w;
-        part->xRef2->h.i = D_1F80017A[2];
+        part->xRef2->h.i = sp_ViewY[2];
         part->dirFlags = obj->dirFlags;
         if (!part->dirFlags) {
             part->rotX = (prev->rotX - step) & 255;
@@ -2479,7 +2479,7 @@ void x01_BuildMoveChainShakingHead(Obj *obj) {
     }
 }
 
-extern s16 D_1F800238;
+extern s16 sp_ActorPoolAvail;
 extern void *D_8013E4AC;
 
 /* Allocate four or six linked pieces and give each a reference to the head. */
@@ -2498,7 +2498,7 @@ void x01_AllocateFourSixLinkedPieces(Obj *obj) {
     } else {
         count = 4;
     }
-    if (D_1F800238 < count - 1) {
+    if (sp_ActorPoolAvail < count - 1) {
         obj->state = 3;
         (*(s16 *)&((Obj *)D_8009BCB0)->drawMode)--;
         return;
@@ -2515,7 +2515,7 @@ void x01_AllocateFourSixLinkedPieces(Obj *obj) {
     obj->type = 19;
     *(s16 *)((u8 *)obj + 0x1E) = 1;
     obj->renderFlags = 0;
-    obj->model = D_1F8002E8;
+    obj->model = sp_AuxSpriteModel2;
     obj->anim = D_8013E4AC;
     obj->state = 0;
     obj->substate = 1;
@@ -2541,7 +2541,7 @@ void x01_AllocateFourSixLinkedPieces(Obj *obj) {
         part->type = 19;
         *(s16 *)((u8 *)part + 0x1E) = 1;
         part->renderFlags = 0;
-        part->model = D_1F8002E8;
+        part->model = sp_AuxSpriteModel2;
         part->anim = D_8013E534;
         part->dirFlags = 0;
         part->state = 0;
@@ -2696,7 +2696,7 @@ void x01_FollowPlayerRunEvent12(Obj *obj) {
 
 extern void *D_8013D180, *D_8013D0C8;
 extern void *D_8013D1B0, *D_8013D1AC, *D_8013D154, *D_8013D150;
-extern volatile u32 D_1F8002E4;
+extern volatile u32 sp_AuxSpriteModel1;
 extern u16 D_8009C628;
 
 /* Select the area animation and retire both objects if the progress bit is set. */
@@ -2725,7 +2725,7 @@ void x01_SelectAreaAnimRetireObjs(Obj *obj) {
             break;
         }
     } else {
-        obj->model = D_1F8002E4;
+        obj->model = sp_AuxSpriteModel1;
         switch (obj->subtype) {
         case 2:
             obj->anim = D_8013D154;
@@ -3092,7 +3092,7 @@ void x01_ChooseStageSpecificModelDispatch(Obj *obj) {
                 *(s32 *)((u8 *)obj + 0x3C) = sp_CommonSpriteModel;
                 obj->anim = D_8013D1B4;
             } else {
-                *(s32 *)((u8 *)obj + 0x3C) = D_1F8002E4;
+                *(s32 *)((u8 *)obj + 0x3C) = sp_AuxSpriteModel1;
                 obj->anim = D_8013D15C;
             }
             obj->dispatchList |= 0x80;

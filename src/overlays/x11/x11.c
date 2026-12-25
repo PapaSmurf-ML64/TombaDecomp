@@ -239,7 +239,7 @@ void x11_RunModelTransMoveLeft(Obj *obj) {
     }
 }
 
-extern u8 *D_1F800310, *D_1F800314, *D_1F800318;
+extern u8 *sp_StageMesh0, *sp_StageMesh1, *sp_StageMesh2;
 extern u8 D_800E3188[];
 
 typedef struct {
@@ -282,13 +282,13 @@ s32 x11_BlendThreeModelPairsOvershoot(Obj *obj) {
 
     switch (obj->substate3) {
     case 0:
-        SETUP_MODEL_PAIR(obj, 3, 96, D_1F800318, 8);
+        SETUP_MODEL_PAIR(obj, 3, 96, sp_StageMesh2, 8);
         break;
     case 2:
-        SETUP_MODEL_PAIR(obj, 2, 256, D_1F800314, 7);
+        SETUP_MODEL_PAIR(obj, 2, 256, sp_StageMesh1, 7);
         break;
     case 4:
-        SETUP_MODEL_PAIR(obj, 1, 512, D_1F800310, 6);
+        SETUP_MODEL_PAIR(obj, 1, 512, sp_StageMesh0, 6);
         break;
     case 5:
         obj->velY += obj->velX;
@@ -335,13 +335,13 @@ s32 x11_RevThreeModelTransSelect(Obj *obj) {
 
     switch (obj->substate3) {
     case 0:
-        SETUP_MODEL_PAIR(obj, 0, 128, D_1F800310, 6);
+        SETUP_MODEL_PAIR(obj, 0, 128, sp_StageMesh0, 6);
         break;
     case 2:
-        SETUP_MODEL_PAIR(obj, 1, 128, D_1F800314, 7);
+        SETUP_MODEL_PAIR(obj, 1, 128, sp_StageMesh1, 7);
         break;
     case 4:
-        SETUP_MODEL_PAIR(obj, 2, 128, D_1F800318, 8);
+        SETUP_MODEL_PAIR(obj, 2, 128, sp_StageMesh2, 8);
         break;
     case 1:
     case 3:
@@ -499,7 +499,7 @@ void x11_MoveTwoCyclesMoveOn(Obj *obj) {
     }
 }
 
-extern s32 D_1F8002F0[];
+extern s32 sp_AreaSpriteModels[];
 
 /* Set up the object's dimensions and animation, update it, or release it. */
 void x11_SetUpObjsDimensionsAnim(Obj *obj) {
@@ -516,7 +516,7 @@ void x11_SetUpObjsDimensionsAnim(Obj *obj) {
         obj->renderFlags = 1;
         obj->clut = 0x7952;
         obj->tpage = 9;
-        model = D_1F8002F0[0];
+        model = sp_AreaSpriteModels[0];
         anim = D_8011B750[0];
         obj->model = model;
         obj->anim = anim;

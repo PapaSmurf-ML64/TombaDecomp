@@ -156,9 +156,9 @@ void x00_MoveOrbitGroupEvent(Obj *obj) {
             }
             break;
         case 1:
-            *(s32 *)((u8 *)obj + 0x30) += (D_1F800168 - obj->originX) >> 3;
-            *(s32 *)((u8 *)obj + 0x34) += (D_1F80016C - obj->originY) >> 3;
-            obj->originZ += (D_1F800170 - obj->originZ) >> 3;
+            *(s32 *)((u8 *)obj + 0x30) += (sp_CameraX32 - obj->originX) >> 3;
+            *(s32 *)((u8 *)obj + 0x34) += (sp_CameraY32 - obj->originY) >> 3;
+            obj->originZ += (sp_CameraZ32 - obj->originZ) >> 3;
             if (MOTION(obj)->radius[0]) MOTION(obj)->radius[0]--;
             if (MOTION(obj)->radius[1]) MOTION(obj)->radius[1]--;
             if (MOTION(obj)->radius[2]) MOTION(obj)->radius[2] -= 2;
@@ -227,10 +227,10 @@ void x00_MoveOrbitGroupEvent(Obj *obj) {
                 MOTION(obj)->startX = 0;
                 obj->substate = 9;
             }
-            *(X00Position *)&obj->originX = *(X00Position *)&D_1F800168;
+            *(X00Position *)&obj->originX = *(X00Position *)&sp_CameraX32;
             break;
         case 5:
-            *(X00Position *)&obj->originX = *(X00Position *)&D_1F800168;
+            *(X00Position *)&obj->originX = *(X00Position *)&sp_CameraX32;
             if (D_8009BC98[0] == 4) {
                 MOTION(obj)->sound = Sound_PlayGetChannel(0x36);
                 obj->substate++;
@@ -263,7 +263,7 @@ void x00_MoveOrbitGroupEvent(Obj *obj) {
             obj->scale = (MOTION(obj)->radius[2] << 6) + 4096;
             break;
         case 9:
-            *(X00Position *)&obj->originX = *(X00Position *)&D_1F800168;
+            *(X00Position *)&obj->originX = *(X00Position *)&sp_CameraX32;
             obj->scale -= 32;
             if (--MOTION(obj)->timer == 0) {
                 Sound_SendCommand1000(MOTION(obj)->sound);

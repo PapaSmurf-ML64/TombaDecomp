@@ -68,27 +68,27 @@ extern u8 D_800B07D0[], D_800B07D4[];
 extern u8 g_EventFlags2[];
 extern s32 sp_ProjXY, sp_ProjZ;
 extern s16 sp_CamRotX, sp_CamDistZ;
-extern s32 D_1F800174, D_1F800178, D_1F80017C, D_1F800180, D_1F800184, D_1F8000E4;
+extern s32 sp_ViewX32, sp_ViewY32, sp_ViewZ32, sp_ViewBiasX32, sp_ViewBiasY32, sp_CamOffsetY;
 extern s32 sp_RenderTemp;
 extern s32 sp_LoopIdx;
 extern s16 sp_ScanIdx;
 extern volatile s16 sp_VSyncTick;
 extern s16 g_SinTable[]; /* Probably: sine table. */
 extern u8 g_EventFlags[], D_8009C1B0, D_8009C133, D_8009C173;
-extern u8 D_1F8001CD;
+extern u8 sp_MovieId;
 extern u8 D_1F8001D2;
-extern u8 D_1F8001D3;
+extern u8 sp_MoviePlayFlag;
 extern u16 g_InventoryTotal;
 extern u16 *D_80012260[], D_80012650;
 extern u8 D_800123F8[];
 extern s32 D_800122B0[];
 extern u8 D_8009C174, D_8009C15B, D_8009C172, D_8009C175;
-extern s32 D_1F8002B4;
-extern u8 *D_1F800308[];
-extern s32 D_1F800330;
-extern u8 *D_1F800348;
-extern u32 D_1F800358[];
-extern u32 D_1F8002E8;
+extern s32 sp_DrawScale;
+extern u8 *sp_CollisionMaps[];
+extern s32 sp_ModelResTable;
+extern u8 *sp_BigItemArchive;
+extern u32 sp_AreaResTable[];
+extern u32 sp_AuxSpriteModel2;
 extern s32 sp_UiSpriteModels[];
 extern u32 sp_StageModels[];
 extern u8 D_8009C412, D_8009C430, D_8009C438, D_8009C439;
@@ -101,7 +101,7 @@ extern u8 *D_8009C8A8;
 extern u16 D_8009C978;
 extern u16 g_PlayerClut2;
 extern u8 D_800A539B;
-extern void *D_1F8003A0;
+extern void *sp_SubMenuCallback0;
 
 extern u32 D_8009BCD0;
 extern u8 D_8009C159;
@@ -118,21 +118,21 @@ extern u8 D_8009C3EA;
 extern u16 sp_BtnConfirm;
 extern u16 sp_BtnJump;
 extern u16 sp_BtnCancel;
-extern u16 D_1F8003CA;
-extern u8 D_1F8003CD;
+extern u16 sp_BtnMenu;
+extern u8 sp_SubMenuState;
 extern u8 D_8009EB58[];
-extern void **sp_ObjList1, **sp_ObjList3, **sp_ObjList6, **D_1F80025C, **D_1F800264, **D_1F800270;
-extern s16 sp_ObjList6Count, sp_ObjList1Count, sp_ObjList2Count, sp_ObjList3Count, D_1F80024E, D_1F800252, D_1F80025A;
+extern void **sp_ObjList1, **sp_ObjList3, **sp_ObjList6, **sp_ObjList1Saved, **sp_ObjList3Saved, **sp_ObjList6Saved;
+extern s16 sp_ObjList6Count, sp_ObjList1Count, sp_ObjList2Count, sp_ObjList3Count, sp_ObjList1SavedCount, sp_ObjList3SavedCount, sp_ObjList6SavedCount;
 extern u8 sp_ContactFlag;
 extern s16 *g_PlayerAnim;
-extern u8 D_1F8003D0;
+extern u8 sp_AreaExitRequest;
 extern u8 D_8007E61C[];
 extern s16 g_SinTable256[];
 extern s16 sp_CamRotY;
 extern s16 sp_CamPosX;
 extern s16 sp_CamPosZ;
 extern u8 sp_ContactBlocked;
-extern s16 D_1F80017A[];
+extern s16 sp_ViewY[];
 extern s32 g_CamScrollMode;
 extern s16 D_800A38E4, D_800A38E6;
 extern s16 D_800A38EA;
@@ -141,7 +141,7 @@ typedef struct { s16 count, state, x, y; } ListHdrA;
 typedef struct { s16 id; u16 mask; u8 x, y, advance, height, unk8, unk9; } SlotA;
 extern ListHdrA g_TextListHeaders[];
 extern SlotA g_ImageSlots[];
-extern s32 D_1F800398[];
+extern s32 sp_TextResTable[];
 
 extern u8 g_TransitionActive;
 extern u8 D_8009C10D, D_8009C10E, D_8009C18C;
@@ -165,7 +165,7 @@ extern u8 D_8009C1B3;
 extern u8 D_8009C1B7;
 extern u8 D_8009C3EF, D_8009C371;
 extern u8 D_8009C1BF, D_8009C337, D_800A5442;
-extern u8 *D_1F800338;
+extern u8 *sp_StageAnimData;
 extern u8 D_8009C132, D_8009C25E[];
 extern u8 D_8009C30A[2];
 extern u8 D_8009C30E, D_8009C313;
@@ -203,9 +203,9 @@ extern void *D_800A37D0[];
 extern u8 g_ItemUseActive, g_ActiveItemId;
 extern s16 D_8009BCAC, D_8009BCAE;
 extern u16 g_NextStage, g_NextArea, g_NextEntry;
-extern u8 D_1F8003D1;
-extern u8 D_1F8003D3;
-extern u8 D_1F8003CE;
+extern u8 sp_ScreenFlashFlag;
+extern u8 sp_LoadedAreaEntry;
+extern u8 sp_PlayerMenuLock;
 extern u8 D_8009C218;
 extern u8 D_8009C25C;
 extern u8 D_8009C131, D_8009C137, D_8009C24F, D_8009C253;
@@ -235,16 +235,16 @@ extern u8 g_ItemHandlerIds[];
 extern void (*g_ItemCollectHandlers[])(Obj *);
 extern u16 sp_ViewBottom;
 extern s16 sp_ScanCount; /* scratch counter, also cleared as a hit flag */
-extern s16 D_1F800254;
-extern void **D_1F800268;
+extern s16 sp_ObjList4SavedCount;
+extern void **sp_ObjList4Saved;
 extern s16 sp_ContactOffset;
 extern Obj *sp_ContactObj;
 extern s16 sp_FadeLevel;
 extern u8 sp_MainState, sp_LoadReady, sp_PauseFlag, sp_ResetFlag;
 extern volatile u16 sp_VSyncCount;
-extern u16 D_1F8001EE, sp_FrameTime;
-extern s32 D_1F80029C;
-extern s32 D_1F8002A0;
+extern u16 sp_DebugPaused, sp_FrameTime;
+extern s32 sp_LoaderRingWrite;
+extern s32 sp_LoaderRingRead;
 extern u8 D_8009BCA1;
 extern s32 D_8009BCD4;
 extern u8 g_HudHealth, g_MaxHealth;
@@ -261,7 +261,7 @@ extern u8 D_8009C27B, g_MushroomEffect, D_800A5461, D_800A5464, D_800A546B;
 extern u8 D_80114638[];
 extern u8 D_8009C263;
 extern u8 D_800D7188[];
-extern u8 *D_1F800350;
+extern u8 *sp_SmallItemArchive;
 extern s16 sp_VisListCount;
 extern void **sp_VisList;
 extern s16 sp_GroundSlope;
@@ -270,7 +270,7 @@ extern u16 sp_GroundSurface;
 extern volatile u32 sp_CommonSpriteModel;
 extern u32 sp_StageSpriteModels[];
 extern u32 sp_ExtraSpriteModels[];
-extern s32 D_1F8002F0[];
+extern s32 sp_AreaSpriteModels[];
 extern u8 D_8009C260;
 extern u8 D_8009C360;
 extern u8 D_8009C361;
@@ -303,7 +303,7 @@ extern s8 g_PlayerControlMode;
 extern u32 g_AbilityFlags;
 extern s32 sp_TexSlots[];
 extern u16 *sp_CollRecords; /* collision record stream */
-extern u32 D_1F8002D8;
+extern u32 sp_CommonEffectModel;
 extern u16 sp_FrameCount;
 extern u8 D_800B0770[]; /* 0x68-byte block, cleared by HudState_Clear */
 extern u8 *g_ItemDescs[]; /* item descriptors */
@@ -328,8 +328,8 @@ typedef struct STask {
     u8 pad50[0x20];
 } STask;
 extern STask *sp_CurThread;
-extern s32 D_1F800168, D_1F80016C, D_1F800170;
-extern s16 D_1F8001DC, D_1F8001DE;
+extern s32 sp_CameraX32, sp_CameraY32, sp_CameraZ32;
+extern s16 sp_PendingThreadMode, sp_PendingThreadStep;
 
 /* GTE matrix (PsyQ MATRIX). */
 typedef struct {
@@ -351,7 +351,7 @@ extern Blk32 sp_BaseCamMatrix;
 extern u8 D_8009C377;
 
 /* Scratchpad matrices: sp_WorkMatrix scratch/local, sp_WorkMatrix2 and
-   D_1F800090 helpers, sp_ViewCam the view (camera) matrix followed by
+   sp_BaseModelMatrix helpers, sp_ViewCam the view (camera) matrix followed by
    the camera's 16.16 position/angle halves. */
 typedef struct {
     GteMatrix mat;
@@ -359,7 +359,7 @@ typedef struct {
 } SViewCam;
 extern GteMatrix sp_WorkMatrix;
 extern GteMatrix sp_WorkMatrix2;
-extern GteMatrix D_1F800090;
+extern GteMatrix sp_BaseModelMatrix;
 extern SViewCam sp_ViewCam;
 
 /* Game state block at 0x8009BCA0 (union of every field the code uses). */
@@ -488,9 +488,9 @@ extern s32 D_8009BC9C;
 extern s32 D_800A38D8;
 extern s16 D_800A38E8;
 extern u8 D_800E3188[];
-extern u8 *D_1F800310, *D_1F800314, *D_1F800318;
+extern u8 *sp_StageMesh0, *sp_StageMesh1, *sp_StageMesh2;
 
-extern u16 D_1F8001EA, D_1F8001EC;
+extern u16 sp_VSyncTarget, sp_DrawSyncEnable;
 extern u8 D_8007FA71[];
 extern s32 D_800977DC, D_800977E4, D_800977E8, D_800977EC;
 extern u32 D_800977E0, D_800977F0;

@@ -438,7 +438,7 @@ s32 x14_SpawnBossFallingHazard(Obj *obj) {
         child->subtype = 0;
         child->variant = 0;
         child->x.h.i = sp_ViewLeft + 160;
-        child->y.h.i = D_1F80017A[0] - 240;
+        child->y.h.i = sp_ViewY[0] - 240;
         z = (u16)obj->z.h.i;
         child->z.h.i = z;
     }
@@ -456,7 +456,7 @@ void x14_StartCamAccelSpinGround(Obj *obj) {
     switch (obj->substate) {
     case 0:
         obj->xRef->h.i = sp_ViewLeft + D_801258D4[Rand() & 7];
-        obj->y.h.i = D_1F80017A[0] - 240;
+        obj->y.h.i = sp_ViewY[0] - 240;
         obj->originZ = D_801258E4[Rand() & 7];
         obj->velX = 0;
         obj->substate++;

@@ -1,7 +1,7 @@
 #include "common.h"
 #include "gte_macros.h"
 
-extern s32 D_1F80008C;
+extern s32 sp_RenderVerts;
 
 void x00_SpawnEffect7(Obj *, s16 *, s32);
 void x04_SpawnStageItemEffect(Obj *, s16 *, s32);
@@ -54,8 +54,8 @@ s32 Gte_ProjectObject(Obj *obj, s32 *screen, s32 *depth) {
     SetTransMatrix(&sp_ViewCam);
     gte_ldv0(&sp_GteVecIn);
     gte_rtps();
-    gte_stflg(&D_1F80008C);
-    if (D_1F80008C < 0) {
+    gte_stflg(&sp_RenderVerts);
+    if (sp_RenderVerts < 0) {
         return 1;
     }
     gte_stsxy(screen);

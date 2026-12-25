@@ -830,7 +830,7 @@ void common_UpdateBlinkingSprite(Obj *o) {
         } while (0);
         index = o->variant;
         o->renderFlags = 0;
-        texture = D_1F8002D8;
+        texture = sp_CommonEffectModel;
         o->model = texture;
         o->anim = (void *)D_800122B0[index];
         Anim_ReloadCountdown(o);

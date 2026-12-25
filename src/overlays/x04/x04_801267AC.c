@@ -260,7 +260,7 @@ void x04_ApproachCamCoordsTrackOn(Obj *obj) {
         /* Scalar stores preserve both coordinate reads. Read the high half
            of the fixed-point value before testing camera y again. */
         *(s16 *)((u8 *)obj->xRef + 2) = sp_CameraX;
-        *(s16 *)((u8 *)obj + 0x16) = ((Fix32 *)&D_1F80016C)->h.i;
+        *(s16 *)((u8 *)obj + 0x16) = ((Fix32 *)&sp_CameraY32)->h.i;
         if (sp_CameraY < -130) {
             obj->substate = 2;
             obj->substate2 = 0;

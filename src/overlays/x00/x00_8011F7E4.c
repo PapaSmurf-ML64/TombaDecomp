@@ -43,13 +43,13 @@ s32 x00_BlendThreeModelPairsOvershoot(Obj *obj) {
 
     switch (obj->substate3) {
     case 0:
-        SETUP_MODEL_PAIR(obj, 3, 96, D_1F800318, 8);
+        SETUP_MODEL_PAIR(obj, 3, 96, sp_StageMesh2, 8);
         break;
     case 2:
-        SETUP_MODEL_PAIR(obj, 2, 256, D_1F800314, 7);
+        SETUP_MODEL_PAIR(obj, 2, 256, sp_StageMesh1, 7);
         break;
     case 4:
-        SETUP_MODEL_PAIR(obj, 1, 512, D_1F800310, 6);
+        SETUP_MODEL_PAIR(obj, 1, 512, sp_StageMesh0, 6);
         break;
     case 5:
         obj->velY += obj->velX;

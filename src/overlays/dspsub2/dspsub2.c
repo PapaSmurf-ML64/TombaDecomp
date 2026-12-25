@@ -85,7 +85,7 @@ extern char D_800F5C68[], D_800E741C[], D_800E7420[];
 #ifdef VERSION_JP
 extern char D_800E9BA0[];
 #elif defined(VERSION_EU)
-extern s16 D_1F8003D8;
+extern s16 sp_CardSlotIdx;
 extern char *D_800F6B4C[];
 #endif
 extern u16 D_800F5C88[], D_800F5C8A;
@@ -128,7 +128,7 @@ s32 dspsub2_CardScanFiles(CardState *card, s32 channel) {
 #ifdef VERSION_JP
             if (strstr(scan.entry.name, D_800E7420) || strstr(scan.entry.name, D_800E9BA0)) {
 #elif defined(VERSION_EU)
-            if (strstr(scan.entry.name, D_800F6B4C[D_1F8003D8])) {
+            if (strstr(scan.entry.name, D_800F6B4C[sp_CardSlotIdx])) {
 #else
             if (strstr(scan.entry.name, D_800E7420)) {
 #endif

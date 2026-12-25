@@ -4,7 +4,7 @@
 extern s32 D_8007D6A0;
 typedef struct { s16 vx, vy, vz, pad; } AgentC_SVECTOR;
 extern s32 RotTransPers(AgentC_SVECTOR *, s32 *, s32 *, s32 *);
-extern u8 *D_1F800354;
+extern u8 *sp_ItemPaletteArchive;
 #define DECOMP_BUF ((void *)0x801FBE00) /* fixed scratch buffer for unpacked data, no symbol in the original */
 #define TEXLOAD_BUF ((void *)0x801FB000) /* fixed staging buffer for texture/CLUT loads, no symbol in the original */
 extern void Thrown_Update(u8 *);
@@ -1917,12 +1917,12 @@ void Thrown_UpdateAndTeardown(u8 *o) {
     }
 }
 
-extern u8 *D_1F800340;
+extern u8 *sp_PlayerAnimTable;
 
 /* Start the animation at the player’s position and reset the motion fields. */
 void Thrown_StartAtPlayer(u8 *obj, s32 animation) {
     /* Keep both reads of the scratchpad table pointer. */
-    u8 *volatile *table = &D_1F800340;
+    u8 *volatile *table = &sp_PlayerAnimTable;
     u8 *offsets = *table;
     u8 *base = *table;
     /* The unsigned shift preserves the original address calculation. */
@@ -3008,17 +3008,17 @@ u8 *Lz_FillRun(s32 count, u8 *dst, u8 value) {
     return dst;
 }
 
-extern u8 *D_1F800348;
+extern u8 *sp_BigItemArchive;
 
 /* Probably loads a character portrait: for obj->unk2 == 0 (big, archive
-   D_1F800348) or 1..3 (small, D_1F800350) unpack entry *obj->unk24 to
+   sp_BigItemArchive) or 1..3 (small, sp_SmallItemArchive) unpack entry *obj->unk24 to
    0x801FB000 and clear its VRAM area, then upload the CLUT and remember
    the entry in g_PlayerWork slot sp_CurBufIdx. */
 void Portrait_Load(u8 *o) {
     TileRect r;
     switch (o[2]) {
     case 0:
-        Archive_Unpack(D_1F800348, **(u16 **)(o + 0x24), TEXLOAD_BUF, 0);
+        Archive_Unpack(sp_BigItemArchive, **(u16 **)(o + 0x24), TEXLOAD_BUF, 0);
         r.y = 2;
         r.w = 0x10;
         r.h = 0x50;
@@ -3028,7 +3028,7 @@ void Portrait_Load(u8 *o) {
     case 1:
     case 2:
     case 3:
-        Archive_Unpack(D_1F800350, **(u16 **)(o + 0x24), TEXLOAD_BUF, 0);
+        Archive_Unpack(sp_SmallItemArchive, **(u16 **)(o + 0x24), TEXLOAD_BUF, 0);
         r.y = 2;
         r.w = 0xE;
         r.h = 0x3A;
@@ -3059,7 +3059,7 @@ s32 Gte_ProjectOriginToScreen(void *unused, s16 *result) {
 
 /* Unpack an archive entry, then load its contents from the staging buffer. */
 void Archive_LoadEntry(s32 index) {
-    u8 *base = D_1F800354;
+    u8 *base = sp_ItemPaletteArchive;
     s32 offset = *(s32 *)(base + ((u32)index << 2));
 
     Lz_Decompress(base + offset, DECOMP_BUF);

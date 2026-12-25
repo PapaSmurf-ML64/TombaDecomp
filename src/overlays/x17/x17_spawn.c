@@ -267,7 +267,7 @@ void x17_SeqPlayerMoveMovieTwo(Obj *obj) {
     case 11:
         if (g_GameState.unk3D == 1) {
             sp_MainState = 1;
-            D_1F8001CD = 12;
+            sp_MovieId = 12;
             sp_FadeLevel = 2;
             Seq_PrepareStage(0);
             Thread_Open(1, Movie_Thread);

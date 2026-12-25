@@ -1212,7 +1212,7 @@ s32 x04_TestDepthHorizLimitsView(X04Point *point) {
 }
 #endif
 
-extern s16 D_1F80017E;
+extern s16 sp_ViewZ;
 #ifdef VERSION_JP
 extern u8 D_8012EDCC[13][20], D_8012EED0[20];
 extern u8 D_8012EEE8[13][20], D_8012EEDC[20];
@@ -1235,7 +1235,7 @@ void x04_AppendVisible(X04Visible *out, u8 *base) {
     switch (g_Area) {
     case 0:
         if (g_TransitionActive) {
-            z = (D_1F80017E - 90) / 90 - 4;
+            z = (sp_ViewZ - 90) / 90 - 4;
             if (z < 0) {
                 z = 0;
             }
@@ -1262,7 +1262,7 @@ void x04_AppendVisible(X04Visible *out, u8 *base) {
                 }
             }
         } else {
-            z = (D_1F80017E - 90) / 90 - 2;
+            z = (sp_ViewZ - 90) / 90 - 2;
             if (z < 0) {
                 z = 0;
             }
@@ -1299,7 +1299,7 @@ void x04_AppendVisible(X04Visible *out, u8 *base) {
             if (x >= 20) {
                 x = 19;
             }
-            z = 14 - (1350 - D_1F80017E) / 90;
+            z = 14 - (1350 - sp_ViewZ) / 90;
             if (z < 0) {
                 z = 0;
             }
@@ -1326,7 +1326,7 @@ void x04_AppendVisible(X04Visible *out, u8 *base) {
             if (x >= 20) {
                 x = 19;
             }
-            z = 12 - (1350 - D_1F80017E) / 90;
+            z = 12 - (1350 - sp_ViewZ) / 90;
             if (z < 0) {
                 z = 0;
             }
@@ -1348,7 +1348,7 @@ void x04_AppendVisible(X04Visible *out, u8 *base) {
         }
         break;
     case 2:
-        z = (D_1F80017E + 90) / 90 - 2;
+        z = (sp_ViewZ + 90) / 90 - 2;
         if (z < 0) {
             z = 0;
         }
@@ -1383,7 +1383,7 @@ void x04_AppendVisible(X04Visible *out, u8 *base) {
         if (x >= 20) {
             x = 19;
         }
-        z = 14 - (1350 - D_1F80017E) / 90;
+        z = 14 - (1350 - sp_ViewZ) / 90;
         if (z < 0) {
             z = 0;
         }
@@ -1422,7 +1422,7 @@ void x04_AppendVisible(X04Visible *out, u8 *base) {
         SetTransMatrix(&sp_ViewCam.mat);
         switch (g_GameState.area) {
         case 0:
-            delta = 540 - D_1F80017E;
+            delta = 540 - sp_ViewZ;
             if (delta > 0) {
                 far = delta + 450;
             } else {
@@ -2546,7 +2546,7 @@ void x04_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     o->obj.type = 0;
     o->obj.active = 1;
     o->obj.drawMode = 4;
-    o->obj.model = D_1F8002D8;
+    o->obj.model = sp_CommonEffectModel;
     o->obj.tpage = 21;
     o->obj.depth = 5;
     o->obj.x.w = (u32)x << 16;

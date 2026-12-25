@@ -203,7 +203,7 @@ void x00_InitSpriteInTwoSteps(Obj *obj) {
 
         switch (substate) {
         case 0: {
-            u32 model = D_1F8002E8;
+            u32 model = sp_AuxSpriteModel2;
             void *animation = D_8013A478;
             u8 next = ((volatile Obj *)obj)->substate;
 
@@ -331,7 +331,7 @@ void x00_DispIdxMsgOnSide(Obj *obj) {
         obj->substate++;
         if (sp_CameraX > sp_ViewLeft + 160) obj->x.h.i = 80;
         else obj->x.h.i = 240;
-        if (sp_CameraY > D_1F80017A[0] - 120) obj->y.h.i = 120;
+        if (sp_CameraY > sp_ViewY[0] - 120) obj->y.h.i = 120;
         else obj->y.h.i = 216;
         obj->parent = Text_CreateAtPos(9, D_801379EC[D_8009E744], obj->x.h.i, obj->y.h.i);
         break;
@@ -354,7 +354,7 @@ void x00_UseMsgZeroFirstEvent(Obj *obj) {
             obj->substate++;
             if (sp_CameraX > sp_ViewLeft + 160) obj->x.h.i = 80;
             else obj->x.h.i = 240;
-            if (sp_CameraY > D_1F80017A[0] - 120) obj->y.h.i = 120;
+            if (sp_CameraY > sp_ViewY[0] - 120) obj->y.h.i = 120;
             else obj->y.h.i = 216;
             obj->parent = Text_CreateAtPos(9, 0, obj->x.h.i, obj->y.h.i);
             break;

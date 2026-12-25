@@ -392,7 +392,7 @@ void info3_PropTaskActive(Obj *obj) {
 
 extern u8 D_800118F0[];
 extern void *D_80010814;
-extern s32 D_1F8002F0[];
+extern s32 sp_AreaSpriteModels[];
 extern u8 D_800EE034[];
 
 /* Probably: player setup. Point g_PlayerWork at the state block after the
@@ -453,7 +453,7 @@ void info3_PlayerInitFromMode(Obj *obj) {
         obj->unk9A = g_GameState.unk38;
         obj->health = g_GameState.unk38;
         obj->depth = -8;
-        obj->model = D_1F8002F0[0];
+        obj->model = sp_AreaSpriteModels[0];
         obj->anim = D_80010814;
         Anim_ReloadCountdown(obj);
         g_PlayerBrightness = 0;
@@ -1953,7 +1953,7 @@ void info3_SortActorsByY(void) {
 
 #undef ORDER_ENTRY
 
-extern u16 *D_1F800390;
+extern u16 *sp_MapViewHeader;
 
 /* Map task: 0 = read the map header and 40 KB of cell flags into
    0x80124000, 1 = idle, 2 = advance, 3 = free. */
@@ -1965,7 +1965,7 @@ void info3_MapTask(Obj *obj) {
 
     switch (state) {
     case 0:
-        hdr = D_1F800390;
+        hdr = sp_MapViewHeader;
         g_MapView.w = hdr[0];
         g_MapView.h = hdr[1];
         g_MapView.w4 = hdr[0] >> 2;

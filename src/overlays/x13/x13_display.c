@@ -143,7 +143,7 @@ void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
             break;
         case 13:
             sp_MainState = 1;
-            D_1F8001CD = 20;
+            sp_MovieId = 20;
             sp_FadeLevel = 2;
             Seq_PrepareStage(0);
             Thread_Open(1, Movie_Thread);

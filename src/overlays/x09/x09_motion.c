@@ -2103,7 +2103,7 @@ void x09_WaitPlayerInRangeRun(Obj *obj) {
         }
 #ifdef VERSION_JP
         {
-            register u32 model_jp asm("a1") = D_1F8002E8;
+            register u32 model_jp asm("a1") = sp_AuxSpriteModel2;
             register void *anim_jp asm("v1") = D_8012D424;
 
             obj->tpage = 13;
@@ -2122,7 +2122,7 @@ void x09_WaitPlayerInRangeRun(Obj *obj) {
             obj->anim = anim_jp;
         }
 #else
-        model = D_1F8002E8;
+        model = sp_AuxSpriteModel2;
         anim = D_8012D424;
         obj->tpage = 13;
         obj->drawMode = 2;

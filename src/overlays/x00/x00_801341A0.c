@@ -278,7 +278,7 @@ void x00_InteractionScript(Obj *obj) {
             break;
         case 15:
             sp_MainState = 1;
-            D_1F8001CD = 3;
+            sp_MovieId = 3;
             sp_FadeLevel = 2;
             Seq_PrepareStage(0);
             Thread_Open(1, Movie_Thread);

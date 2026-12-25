@@ -28,8 +28,8 @@ void Startup_FrameDispatch(void) {
     g_BgColorR1 = 0;
     g_BgColorG1 = 0;
     g_BgColorB1 = 0;
-    D_1F8001DC = -1;
-    D_1F8001DE = 0;
+    sp_PendingThreadMode = -1;
+    sp_PendingThreadStep = 0;
     D_8009EB4C = 0;
     sp_LoadReady = 0;
     g_StageOffset = 0;

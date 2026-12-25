@@ -35,14 +35,14 @@ extern u8 D_800778E4[], D_800778E5[];
 extern Frame8 *D_80077AEC[];
 typedef struct { s32 a, b; } IntPair;
 extern IntPair D_8009E748[];
-extern s32 D_1F800298, D_1F8002AC, sp_RandSeed;
+extern s32 sp_LoaderAllocPtr, sp_SoundLoadEnd, sp_RandSeed;
 extern s32 D_80078EB0[];
 extern u16 D_800A2818, D_8009C9F8;
 /* Keep the transition flag and mode stores ordered. */
 extern volatile u8 D_800A3941;
 extern volatile u16 D_800A3952, D_800A3956;
 extern u16 D_800A3954;
-extern u16 D_1F8003B8, D_1F8003BA;
+extern u16 sp_SavedThreadMode, sp_SavedThreadStep;
 extern u8 D_8009E438[];
 extern s16 D_800A3050[], D_8009BC48[];
 extern s16 D_8009BC28[];
@@ -100,11 +100,11 @@ retry_loop:
                 goto check_frame;
             }
         }
-        if (header->frame >= D_80077728[D_1F8001CD] - 3) {
+        if (header->frame >= D_80077728[sp_MovieId] - 3) {
             *(s16 *)((u8 *)sp_CurThread + 0x48) = 3;
             CdMix(D_80077758);
         }
-        if (D_1F8001CD == 21 && !*((u8 *)sp_CurThread + 0x68) && header->frame >= 15) {
+        if (sp_MovieId == 21 && !*((u8 *)sp_CurThread + 0x68) && header->frame >= 15) {
             Seq_ReplacePrimary(0);
             *((u8 *)sp_CurThread + 0x68) = 1;
         }
@@ -174,7 +174,7 @@ void Movie_Thread(void) {
     *(u16 *)((u8 *)task + 0x48) = 0;
     *((u8 *)task + 0x68) = 0;
     for (;;) {
-        if (D_1F8001D3 == play) {
+        if (sp_MoviePlayFlag == play) {
             *(u16 *)((u8 *)sp_CurThread + 0x48) = stop;
             CdMix(D_80077758);
         }
@@ -191,7 +191,7 @@ upper:
 
 init:
         Movie_InitBuffer(&D_8009B010, 384, 272, 704, 272);
-        Movie_Start(D_800791A0[D_80078F80[D_8007775C[D_1F8001CD]]]);
+        Movie_Start(D_800791A0[D_80078F80[D_8007775C[sp_MovieId]]]);
         (*(u16 *)((u8 *)sp_CurThread + 0x48))++;
         while (Movie_AcquireFrameJp(&D_8009B010) == fail) {}
 
@@ -234,7 +234,7 @@ finish:
         StClearRing();
         while (!CdControlB(9, 0, 0)) {}
         sp_MainState = 0;
-        D_1F8001D3 = 0;
+        sp_MoviePlayFlag = 0;
         Thread_ExitSelf();
 
 yield:
@@ -254,7 +254,7 @@ yield:
     task->step = 0;
     *((u8 *)task + 0x68) = 0;
     for (;;) {
-        if (D_1F8001D3 == play) {
+        if (sp_MoviePlayFlag == play) {
             *(u16 *)((u8 *)sp_CurThread + 0x48) = stop;
             CdMix(D_80077758);
         }
@@ -272,9 +272,9 @@ upper:
 init:
         Movie_InitBuffer(&D_8009B010, 384, 256, 704, 256);
 #ifdef VERSION_JP
-        Movie_Start(D_800791A0[*D_80071D70[D_1F8001CD]]);
+        Movie_Start(D_800791A0[*D_80071D70[sp_MovieId]]);
 #else
-        Movie_Start(D_800791A0[D_80078F80[D_8007775C[D_1F8001CD]]]);
+        Movie_Start(D_800791A0[D_80078F80[D_8007775C[sp_MovieId]]]);
 #endif
         (*(u16 *)((u8 *)sp_CurThread + 0x48))++;
         while (!Movie_AcquireFrame(&D_8009B010)) {}
@@ -313,7 +313,7 @@ finish:
         StClearRing();
         CdControlB(9, 0, 0);
         sp_MainState = 0;
-        D_1F8001D3 = 0;
+        sp_MoviePlayFlag = 0;
         Thread_ExitSelf();
 
 yield:

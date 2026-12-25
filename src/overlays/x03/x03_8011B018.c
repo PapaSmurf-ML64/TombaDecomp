@@ -813,7 +813,7 @@ void x03_HoldPlayerOnContactGrow(Obj *obj) {
             g_GameState.unk3D = 3;
             g_GameState.unk4 = 1;
 #ifndef VERSION_JP
-            D_1F8003D1 = 1;
+            sp_ScreenFlashFlag = 1;
 #endif
             obj->substate2++;
         } else {

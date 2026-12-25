@@ -174,7 +174,7 @@ void info_SpriteSubstateUpdate(Obj *obj) {
 
 extern u8 D_800118F0[];
 extern void *D_80010814;
-extern s32 D_1F8002F0[];
+extern s32 sp_AreaSpriteModels[];
 extern u8 D_8009C213, g_HudHealth;
 void info_SpawnChild19(Obj *obj, u8 type);
 void info_SpawnChild19Sub3(Obj *obj);
@@ -242,7 +242,7 @@ void info_PlayerInitFromMode(Obj *obj) {
         obj->unk9A = g_HudHealth;
         obj->health = g_GameState.unk38;
         obj->depth = -8;
-        obj->model = D_1F8002F0[0];
+        obj->model = sp_AreaSpriteModels[0];
         obj->anim = D_80010814;
         Anim_ReloadCountdown(obj);
         info_SpawnChild19(obj, 1);
@@ -1635,14 +1635,14 @@ void info_MapMarker(Obj *obj) {
     }
 }
 
-extern u16 *D_1F800390;
-extern u8 *D_1F800394;
+extern u16 *sp_MapViewHeader;
+extern u8 *sp_MapViewClut;
 extern u16 LoadClut(void *clut, s32 x, s32 y);
 
 /* Map screen setup (same as info2 func_800EBD48): map header, 16 KB of cell
    flags, texture pages and CLUT. */
 void info_MapLoad(void) {
-    u16 *hdr = D_1F800390;
+    u16 *hdr = sp_MapViewHeader;
     u8 **clut;
     u8 *src;
     s32 i;
@@ -1657,8 +1657,8 @@ void info_MapLoad(void) {
         info_mapCellFlags[i] = *src++;
     }
     clut = &INFO_MAP_VIEW->clutData;
-    *clut = D_1F800394;
-    INFO_MAP_VIEW->img = D_1F800394 + 0x220;
+    *clut = sp_MapViewClut;
+    INFO_MAP_VIEW->img = sp_MapViewClut + 0x220;
     INFO_MAP_VIEW->tpage0 = GetTPage(1, 0, 0x300, 0);
     INFO_MAP_VIEW->clut0 = LoadClut(*clut + 0x14, 0x80, 0x1FE);
     INFO_MAP_VIEW->tpage1 = GetTPage(1, 0, 0x380, 0);
@@ -1675,8 +1675,8 @@ void info_MapLoad(void) {
         info_mapCellFlags[i] = *src++;
     }
     clut = &g_MapView.clutData;
-    *clut = D_1F800394;
-    g_MapView.img = D_1F800394 + 0x220;
+    *clut = sp_MapViewClut;
+    g_MapView.img = sp_MapViewClut + 0x220;
     g_MapView.tpage0 = GetTPage(1, 0, 0x300, 0);
     g_MapView.clut0 = LoadClut(*clut + 0x14, 0x80, 0x1FE);
     g_MapView.tpage1 = GetTPage(1, 0, 0x380, 0);

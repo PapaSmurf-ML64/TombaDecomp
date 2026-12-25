@@ -67,7 +67,7 @@ void Startup_RouteTask(void) {
             paused = 1;
             Seq_PrepareStage(0);
             if (sp_MainState) {
-                D_1F8001D3 = 1;
+                sp_MoviePlayFlag = 1;
             }
         }
         switch (STARTUP_STATE(sp_CurThread)) {
@@ -132,11 +132,11 @@ void Startup_IntroMovie(s32 *unused) {
         sp_CurThread->mode++;
         Gfx_InitEnvs(255, 255, 255);
         sp_MainState = 1;
-        D_1F8001CD = 21;
+        sp_MovieId = 21;
         Thread_Open(1, Movie_Thread);
 #else
         sp_MainState = 1;
-        D_1F8001CD = 21;
+        sp_MovieId = 21;
         sp_CurThread->mode++;
         Thread_Open(1, Movie_Thread);
 #endif
@@ -238,7 +238,7 @@ void Movie_PlayAndWait(void) {
         break;
     case 1:
         sp_MainState = 1;
-        D_1F8001CD = 0;
+        sp_MovieId = 0;
         Thread_Open(1, Movie_Thread);
         sp_CurThread->mode++;
         break;
@@ -256,7 +256,7 @@ void Movie_PlayAndWait(void) {
         SetDispMask(0);
         Gfx_InitEnvs(0, 0, 0);
         sp_MainState = 1;
-        D_1F8001CD = 0;
+        sp_MovieId = 0;
         sp_CurThread->mode++;
         Thread_Open(1, Movie_Thread);
         break;

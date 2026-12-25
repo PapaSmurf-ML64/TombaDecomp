@@ -667,7 +667,7 @@ void x14_RelaunchCamMoveChildObj(Obj *obj) {
             obj->velX = 0x480;
             /* Scalar stores preserve the camera reloads before the angle calculation. */
             *(s16 *)((u8 *)obj->xRef + 2) = sp_ViewLeft + D_80125A24[Rand() & 7];
-            *(s16 *)((u8 *)obj + 0x16) = D_1F80017A[0] - 240;
+            *(s16 *)((u8 *)obj + 0x16) = sp_ViewY[0] - 240;
             *(s16 *)((u8 *)obj->xRef2 + 2) = sp_CameraZ;
             obj->originZ = Math_Atan2((s16)(sp_CameraX - obj->xRef->h.i),
                                        (s16)(sp_CameraY - obj->y.h.i));

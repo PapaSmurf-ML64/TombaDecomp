@@ -47,7 +47,7 @@ info3_PickNextSubstate, info3_AreaTask.
 - `info3_PlayerInitFromMode` needs the player fields at 0xC2/0xC4 and game-state field
   0x4A as struct fields (views in `include/info.h`), not scalar
   externs: the struct accesses keep their order against the table loads and
-  the object stores. `D_1F8002F0` read as an array element, and storing
+  the object stores. `sp_AreaSpriteModels` read as an array element, and storing
   `unk3C` before `unk24`, give the original load placement.
 - `info3_PlayerIdleAnimStep`: writing the column switch with one assignment per case
   (not shared case labels) gives the column the first callee-saved

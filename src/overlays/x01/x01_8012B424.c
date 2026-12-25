@@ -1460,7 +1460,7 @@ void x01_EnterScreenEdgeLandSwitch(Obj *obj) {
         if (!obj->variant) {
             obj->substate2 = 2;
             *(s16 *)&obj->actionId = 0;
-            obj->y.h.i = D_1F80017A[0] - 240;
+            obj->y.h.i = sp_ViewY[0] - 240;
         } else {
             if (obj->variant == 2) {
                 *(s16 *)&obj->actionId = 14;

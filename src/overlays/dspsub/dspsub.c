@@ -1712,7 +1712,7 @@ void dspsub_DrawItemIcon(s32 item, s32 selected, s32 marked, s32 row) {
     if (marked) {
         /* Keep the frame store between bank reads and reuse the bank register for part. */
         register u16 frame asm("a0") = *(volatile u16 *)D_80110314;
-        volatile u32 *bank = &D_1F8002D8;
+        volatile u32 *bank = &sp_CommonEffectModel;
         register s16 *header asm("v0") = (s16 *)*bank + frame * 2;
         s32 offset;
 
@@ -2027,7 +2027,7 @@ extern void *D_800FD990[];
 extern u8 D_800FD9F4[];
 extern u8 D_800FDD20[];
 extern u8 D_800FDA20[];
-extern void *D_1F8003A4;
+extern void *sp_SubMenuCallback1;
 
 void dspsub_MenuInit(D3Ctx *ctx) {
     {
@@ -2038,8 +2038,8 @@ void dspsub_MenuInit(D3Ctx *ctx) {
         r.w = 48;
         r.h = 31;
         LoadImage(&r, D_800F09B4);
-        D_1F8003A0 = D_800F15B4;
-        D_1F8003A4 = D_800F6C48;
+        sp_SubMenuCallback0 = D_800F15B4;
+        sp_SubMenuCallback1 = D_800F6C48;
 #ifdef VERSION_JP
         *(void **)((u8 *)ctx + 0x20) = D_80103BD8;
         ctx->handlers[0] = D_800FD950;
@@ -3462,11 +3462,11 @@ void *dspsub_ReserveMenuTextList(s32 group, s32 message, s32 bank) {
             D_801093F2 = 0;
             g_TextListHeaders[i].count = 0;
             /* The command lookup reloads the bank after writing the index. */
-            base = (u8 *)*(volatile s32 *)&D_1F800398[bank];
+            base = (u8 *)*(volatile s32 *)&sp_TextResTable[bank];
             groupOffset = group * 2 + 16;
             D_80109498 = *(u16 *)(base + groupOffset) + message;
             offset = D_80109498 * 2;
-            base = (u8 *)*(volatile s32 *)&D_1F800398[bank];
+            base = (u8 *)*(volatile s32 *)&sp_TextResTable[bank];
             base += *(u16 *)(base + 8);
             base += *(u16 *)(base + offset);
             D_80109464 = base;
@@ -3699,7 +3699,7 @@ extern DspAreaView D_800FBFA4[];
 extern DspAreaLink D_800FCB80[];
 extern DspAreaPoint D_800FC4E4[];
 extern u8 *D_800FCF1C[];
-extern s32 D_1F800344[];
+extern s32 sp_MenuAnimData[];
 extern s16 D_801102CC, D_801102D4, D_801102D8, D_801102DC, D_801102E0, D_801102E4;
 /* Text window state at 0x801102F4. */
 typedef struct DText {
@@ -4002,8 +4002,8 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
         D_80109578.renderFlags = 1;
         D_80109578.depth = 0;
         D_80109578.dirFlags = 1;
-        /* 0xA0: data pointer, the block at D_1F800344 plus its own offset at +4. */
-        *(s32 *)((u8 *)&D_80109578 + 0xA0) = D_1F800344[0] + ((s32 *)D_1F800344[0])[1];
+        /* 0xA0: data pointer, the block at sp_MenuAnimData plus its own offset at +4. */
+        *(s32 *)((u8 *)&D_80109578 + 0xA0) = sp_MenuAnimData[0] + ((s32 *)sp_MenuAnimData[0])[1];
         D_80109578.unkA4 = 1;
         D_80109578.x.w = 0;
         D_80109578.y.w = 0;
@@ -4557,8 +4557,8 @@ s32 dspsub_MenuUpdate(void) {
             r.w = 48;
             r.h = 31;
             LoadImage(&r, D_800F09B4);
-            D_1F8003A0 = D_800F15B4;
-            D_1F8003A4 = D_800F6C48;
+            sp_SubMenuCallback0 = D_800F15B4;
+            sp_SubMenuCallback1 = D_800F6C48;
 #ifdef VERSION_JP
             *(void **)((u8 *)ctx + 0x20) = D_80103BD8;
             ctx->handlers[0] = D_800FD950;
@@ -5061,7 +5061,7 @@ void dspsub_DrawScreen(void) {
                 s32 sine = rsin(D_801102C8 - 426);
                 /* Keep the list base in a0 until the final address addition. */
                 register u8 *base __asm__("$4") = (u8 *)D_80109720;
-                D_1F8002B4 = 4096 + (sine - *(s16 *)&D_8010973A[offset]) * 3;
+                sp_DrawScale = 4096 + (sine - *(s16 *)&D_8010973A[offset]) * 3;
                 D_8010972A[offset] = 0;
                 Render_DrawScaledBillboardParts((Obj *)(offset + base));
             }
@@ -5405,7 +5405,7 @@ void dspsub_DrawScreen(void) {
                 s32 sine = rsin(D_801102C8 - 426);
                 /* Keep the list base in a0 until the final address addition. */
                 register u8 *base __asm__("$4") = (u8 *)D_80109720;
-                D_1F8002B4 = 4096 + (sine - *(s16 *)&D_8010973A[offset]) * 3;
+                sp_DrawScale = 4096 + (sine - *(s16 *)&D_8010973A[offset]) * 3;
                 D_8010972A[offset] = 0;
                 Render_DrawScaledBillboardParts((Obj *)(offset + base));
             }

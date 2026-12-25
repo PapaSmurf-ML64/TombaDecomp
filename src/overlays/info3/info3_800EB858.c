@@ -929,7 +929,7 @@ void info3_ObjTask(Obj *obj) {
     switch (state) {
     case 0:
         *(u16 *)((u8 *)obj + 0x1E) = 0x15;
-        t = D_1F8002D8;
+        t = sp_CommonEffectModel;
         obj->boxHalfW = 4;
         obj->boxW = 8;
         obj->boxHalfH = 8;

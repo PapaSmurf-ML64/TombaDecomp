@@ -27,7 +27,7 @@ extern void info2_AreaTrigger1(void);
 /* Update the camera speed from the player's state and facing. */
 
 extern u8 D_800B00FB, D_800B00F9;
-extern s32 D_1F800330;
+extern s32 sp_ModelResTable;
 extern void (*D_8007C640[])(u8 *, s32);
 
 /* Run the stage callback when the area permits it and save the resulting flag. */
@@ -61,7 +61,7 @@ void Stage_RunAreaCallback(void)
     default:
         break;
     }
-    D_8007C640[g_Stage](g_ModelList, D_1F800330);
+    D_8007C640[g_Stage](g_ModelList, sp_ModelResTable);
     D_800B00F9 = g_TransitionActive;
 }
 
@@ -439,7 +439,7 @@ void Effect_UpdateOverlaySprite(Obj *obj, s32 dx, s32 dy)
             obj->clut = 0x7ED7;
             obj->dirFlags = 0;
             *(void **)((u8 *)obj + 0x24) = D_800123CC;
-            *(s32 *)((u8 *)obj + 0x3C) = D_1F8002D8;
+            *(s32 *)((u8 *)obj + 0x3C) = sp_CommonEffectModel;
             obj->state++;
             *(s16 *)((u8 *)obj + 0x20) = 120;
             Anim_ReloadCountdown(obj);
@@ -455,7 +455,7 @@ void Effect_UpdateOverlaySprite(Obj *obj, s32 dx, s32 dy)
             obj->drawMode = 0;
             obj->state++;
             *(void **)((u8 *)obj + 0x24) = *D_8007C838[obj->variant];
-            *(s32 *)((u8 *)obj + 0x3C) = D_1F8002D8;
+            *(s32 *)((u8 *)obj + 0x3C) = sp_CommonEffectModel;
             *(s16 *)((u8 *)obj + 0x12) = sp_CameraX;
             *(s16 *)((u8 *)obj + 0x16) = sp_CameraY - 30;
             *(s16 *)((u8 *)obj + 0x1A) = sp_CameraZ;
@@ -560,7 +560,7 @@ void Effect_UpdateOverlaySprite(Obj *obj, s32 dx, s32 dy)
                 break;
             }
             *(s16 *)((u8 *)obj + 0x12) = sp_CameraX;
-            *(s32 *)((u8 *)obj + 0x14) = D_1F80016C + obj->originY;
+            *(s32 *)((u8 *)obj + 0x14) = sp_CameraY32 + obj->originY;
             *(s16 *)((u8 *)obj + 0x1A) = sp_CameraZ;
 #ifndef VERSION_JP
         }
@@ -595,7 +595,7 @@ void Obj_AnimateSubtypeNearPlayer(Obj *obj) {
         obj->dirFlags = 0;
         /* The scalar store keeps the model read after the animation write. */
         *(void **)((u8 *)obj + 0x24) = D_80012194[obj->subtype];
-        obj->model = D_1F8002D8;
+        obj->model = sp_CommonEffectModel;
         obj->state++;
         Anim_ReloadCountdown(obj);
         if (obj->subtype == 2) {

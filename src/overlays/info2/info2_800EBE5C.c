@@ -40,8 +40,8 @@ extern u16 sp_PadPrev;
 extern u8 D_8009EB58[];
 extern u16 D_800FDCB8[][6];
 extern u8 *info2_mapCellFlags; 
-extern u16 *D_1F800390;
-extern u8 *D_1F800394;
+extern u16 *sp_MapViewHeader;
+extern u8 *sp_MapViewClut;
 extern u16 LoadClut(void *clut, s32 x, s32 y);
 
 /* Second source file of the info2 overlay: its rodata is the single jump
@@ -387,7 +387,7 @@ void info2_MapScroll(Obj *obj) {
     *(volatile s32 *)&obj->originX = *x + 161;
     *(volatile s32 *)&obj->originY = *(s16 *)((u8 *)SCR + 0x17A) - 239;
     obj->xRef->h.i = 31 - ((*(volatile u16 *)x + 160) & 31);
-    obj->y.h.i = 31 - ((D_1F80017A[0] - 240) & 31);
+    obj->y.h.i = 31 - ((sp_ViewY[0] - 240) & 31);
     info2_MapBuildGrid(obj);
 
 #ifdef VERSION_EU
@@ -448,7 +448,7 @@ void info2_MapTask(Obj *obj) {
         *(volatile s32 *)&obj->originX = *(s16 *)((u8 *)SCR + 0x176) + 161;
         *(volatile s32 *)&obj->originY = *(s16 *)((u8 *)SCR + 0x17A) - 239;
         obj->xRef->h.i = 31 - (((u16)sp_ViewLeft + 160) & 31);
-        obj->y.h.i = 31 - ((D_1F80017A[0] - 240) & 31);
+        obj->y.h.i = 31 - ((sp_ViewY[0] - 240) & 31);
         info2_MapBuildGrid(obj);
         info2_MapUploadLayerEu(0, D_800FDCB4);
         DrawSync(0);

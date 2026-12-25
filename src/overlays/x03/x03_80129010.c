@@ -27,7 +27,7 @@ static void x03_jp_warp_80128ADC(Obj *obj, s32 a1) {
         case 1:
             if (g_GameState.unk3D == 1) {
                 sp_MainState = 1;
-                D_1F8001CD = a1;
+                sp_MovieId = a1;
                 sp_FadeLevel = 2;
                 Seq_PrepareStage(0);
                 Thread_Open(1, Movie_Thread);
@@ -503,13 +503,13 @@ void x03_StartProgEventPrepareTrans(Obj *obj) {
             case 1:
                 if (g_GameState.unk3D == 1) {
                     if (!D_8009C3FC) {
-                        D_1F8003D0 = 0;
+                        sp_AreaExitRequest = 0;
                         D_8009C3FC = 1;
                     } else {
-                        D_1F8003D0 = 1;
+                        sp_AreaExitRequest = 1;
                     }
                     sp_MainState = 1;
-                    D_1F8001CD = 7;
+                    sp_MovieId = 7;
                     sp_FadeLevel = 2;
                     Seq_PrepareStage(0);
                     Thread_Open(1, Movie_Thread);
@@ -556,7 +556,7 @@ void x03_UnusedDuplicateJpAreaWarp(Obj *obj, s32 a1) {
         case 1:
             if (g_GameState.unk3D == 1) {
                 sp_MainState = 1;
-                D_1F8001CD = a1;
+                sp_MovieId = a1;
                 sp_FadeLevel = 2;
                 Seq_PrepareStage(0);
                 Thread_Open(1, Movie_Thread);

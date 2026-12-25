@@ -248,7 +248,7 @@ void x06_ChooseResultScriptAdvanceDialog(Obj *obj) {
 }
 
 #ifndef VERSION_JP
-extern s16 D_1F80017E;
+extern s16 sp_ViewZ;
 
 /* Test camera-relative bounds and submit visible objects by draw type. */
 s32 x06_SubmitVisible(Obj *obj) {
@@ -256,7 +256,7 @@ s32 x06_SubmitVisible(Obj *obj) {
         return 0;
     }
     obj->inView = 0;
-    if ((u16)(obj->xRef2->h.i - D_1F80017E + 400) > 800) {
+    if ((u16)(obj->xRef2->h.i - sp_ViewZ + 400) > 800) {
         return 0;
     }
     if ((u16)(obj->xRef->h.i - sp_ViewLeft + 200) > 900) {

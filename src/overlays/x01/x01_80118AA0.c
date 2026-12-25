@@ -74,7 +74,7 @@ void x01_AdvanceEventAnimTaskChange(Obj *obj) {
         case 4:
             if (g_GameState.unk3D == 1) {
                 sp_MainState = 1;
-                D_1F8001CD = 9;
+                sp_MovieId = 9;
                 sp_FadeLevel = 2;
                 Seq_PrepareStage(0);
                 Thread_Open(1, Movie_Thread);
@@ -2083,26 +2083,26 @@ void x01_StartInteractRememberEventRun(Obj *obj) {
                     sp_MainState = 1;
 #ifdef VERSION_JP
                     if (D_8009C1A8) {
-                        D_1F8001CD = 8;
+                        sp_MovieId = 8;
                     } else {
-                        D_1F8001CD = 5;
+                        sp_MovieId = 5;
                     }
 #else
                     if (D_8009C1A8) {
-                        D_1F8001CD = 8;
+                        sp_MovieId = 8;
                         if (!g_GameState.unk75A[1]) {
-                            D_1F8003D0 = 0;
+                            sp_AreaExitRequest = 0;
                             D_8009C3FA[1] = 1;
                         } else {
-                            D_1F8003D0 = 1;
+                            sp_AreaExitRequest = 1;
                         }
                     } else {
-                        D_1F8001CD = 5;
+                        sp_MovieId = 5;
                         if (!g_GameState.unk75A[0]) {
-                            D_1F8003D0 = 0;
+                            sp_AreaExitRequest = 0;
                             D_8009C3FA[0] = 1;
                         } else {
-                            D_1F8003D0 = 1;
+                            sp_AreaExitRequest = 1;
                         }
                     }
 #endif

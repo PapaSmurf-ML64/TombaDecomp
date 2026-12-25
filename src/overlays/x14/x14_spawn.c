@@ -335,7 +335,7 @@ void x14_InitRotTriMoveVtx(Obj *obj) {
     }
 }
 
-extern s16 D_1F80017E[];
+extern s16 sp_ViewZ[];
 
 /* Spawn a type-0x61 object near the camera position. */
 void x14_SpawnBossPairedBurst(void) {
@@ -350,10 +350,10 @@ void x14_SpawnBossPairedBurst(void) {
         obj->type = OBJ_EFFECT_BOSS_PAIRED_BURST;
         obj->subtype = 5;
         x->h.i = sp_ViewLeft;
-        y = D_1F80017A[0];
+        y = sp_ViewY[0];
         z = obj->xRef2;
         obj->y.h.i = y - 0x104;
-        z->h.i = D_1F80017E[0];
+        z->h.i = sp_ViewZ[0];
     }
 }
 

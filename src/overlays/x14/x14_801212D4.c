@@ -274,7 +274,7 @@ s32 x14_SpawnBossPigBag(Obj *obj) {
         child->subtype = 0;
         child->variant = 0;
         child->x.w = (u32)(sp_ViewLeft + 160) << 16;
-        child->y.w = (u32)(D_1F80017A[0] - 240) << 16;
+        child->y.w = (u32)(sp_ViewY[0] - 240) << 16;
         z = (u32)obj->z.h.i << 16;
         child->z.w = z;
     }

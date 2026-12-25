@@ -104,9 +104,9 @@ index matches `unkD2`. Both store the new index after restarting.
 ## Map screen task
 
 `info2_MapLoad` reads two unsigned 16-bit dimensions from the resource
-at `D_1F800390`, stores both dimensions and their quarter-size values
+at `sp_MapViewHeader`, stores both dimensions and their quarter-size values
 in `g_MapView`, and copies the next 16 KiB into `info2_mapCellFlags`.
-The graphics resource at `D_1F800394` supplies the palette bytes at
+The graphics resource at `sp_MapViewClut` supplies the palette bytes at
 offset `0x14` and the image pointer at offset `0x220`. The routine
 sets up two texture page IDs and loads the palette at VRAM
 `(0x80, 0x1FE)`.

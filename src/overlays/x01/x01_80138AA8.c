@@ -93,7 +93,7 @@ void x01_InitVariantSelectInteractHandler(Obj *obj) {
         obj->renderFlags = 0;
         /* Keep the facing read and animation store ahead of the progress check. */
         obj->health = *(volatile u16 *)&obj->dirFlags;
-        obj->model = D_1F8002F0[0];
+        obj->model = sp_AreaSpriteModels[0];
         *(s16 *)&obj->actionId = variant;
         *(void *volatile *)&obj->anim = D_8013EE08[variant];
         obj->brightness = 0;
@@ -1094,7 +1094,7 @@ void x01_LinkTwoTargetsSpawnThirty(Obj *obj) {
     if (first) {
         {
             /* Keep both reads of the scratchpad table pointer. */
-            u8 *table = *(u8 *volatile *)&D_1F800338;
+            u8 *table = *(u8 *volatile *)&sp_StageAnimData;
 
             first->active = 1;
             first->type = 6;
@@ -1103,7 +1103,7 @@ void x01_LinkTwoTargetsSpawnThirty(Obj *obj) {
             first->subtype = 0;
             first->variant = 0;
             first->depth = 0;
-            *(u8 **)((u8 *)first + 0xA0) = *(u8 *volatile *)&D_1F800338 + ((u32 *)table)[1];
+            *(u8 **)((u8 *)first + 0xA0) = *(u8 *volatile *)&sp_StageAnimData + ((u32 *)table)[1];
             first->x.h.i = 3522;
             first->y.h.i = -933;
             first->unkA4 = 1;
@@ -1118,7 +1118,7 @@ void x01_LinkTwoTargetsSpawnThirty(Obj *obj) {
     if (second) {
         {
             /* Keep both reads of the scratchpad table pointer. */
-            u8 *table = *(u8 *volatile *)&D_1F800338;
+            u8 *table = *(u8 *volatile *)&sp_StageAnimData;
 
             second->active = 1;
             second->type = 6;
@@ -1127,7 +1127,7 @@ void x01_LinkTwoTargetsSpawnThirty(Obj *obj) {
             second->subtype = 1;
             second->variant = 0;
             second->depth = 0;
-            *(u8 **)((u8 *)second + 0xA0) = *(u8 *volatile *)&D_1F800338 + ((u32 *)table)[2];
+            *(u8 **)((u8 *)second + 0xA0) = *(u8 *volatile *)&sp_StageAnimData + ((u32 *)table)[2];
             second->x.h.i = 3522;
             second->y.h.i = -933;
             second->unkA4 = 1;
@@ -1552,7 +1552,7 @@ void x01_StartSpawnTimerOn32(Obj *obj) {
     }
 }
 
-extern struct { s32 x, y, z; } D_1F8000EC;
+extern struct { s32 x, y, z; } sp_CamPosX32;
 extern Pair16 D_8013BD48[];
 extern s16 D_8013BD58[];
 
@@ -1579,7 +1579,7 @@ void x01_SpawnUpTwoObjsRandomized(Obj *obj) {
                 child->subtype = (*(u8 *)&sp_FrameCount + sp_LoopIdx) & 1;
                 child->variant = 0;
                 index = Rand() & 3;
-                child->x.w = D_1F8000EC.x;
+                child->x.w = sp_CamPosX32.x;
                 child->y.w = D_8013BD48[index].unk2 * 65536;
                 /* Store z before reloading the spawner to increment its count. */
                 *(volatile s32 *)&child->z.w = D_8013BD48[index].unk0 * 65536;

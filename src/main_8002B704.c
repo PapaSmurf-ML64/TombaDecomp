@@ -882,7 +882,7 @@ void Player_MovementDispatch(u8 *o) {
     }
 }
 
-extern s16 D_1F800286;
+extern s16 sp_CamAngleZ;
 
 /* Update the camera according to player state and clamp the player's position. */
 void Camera_UpdateAndClamp(u8 *o) {
@@ -940,7 +940,7 @@ void Camera_UpdateAndClamp(u8 *o) {
     }
     Player_MovementSetup(o);
     Player_MovementDispatch(o);
-    D_1F800286 = -*(s32 *)(o + 0x24) >> 6;
+    sp_CamAngleZ = -*(s32 *)(o + 0x24) >> 6;
     c = g_Player.active;
     /* As in Camera_TrackAndClampPlayer, keep the player pointer separate from the class load. */
     pl = (Obj *)((u8 *)&g_PlayerXRef - 0x40);
@@ -1089,7 +1089,7 @@ void Camera_CheckNearTarget(u8 *o) {
     }
 }
 
-/* Variant of Camera_CheckNearTarget with a tighter range: also saves the camera position D_1F800168/16C into sp_CamTargetX/190 and uses Camera_ApproachX/Camera_ApproachY. */
+/* Variant of Camera_CheckNearTarget with a tighter range: also saves the camera position sp_CameraX32/16C into sp_CamTargetX/190 and uses Camera_ApproachX/Camera_ApproachY. */
 void Camera_CheckNearTargetTight(u8 *o) {
     *(u16 *)(o + 0x44) = 0;
     if (sp_CamRotY != 0) {
@@ -1101,8 +1101,8 @@ void Camera_CheckNearTargetTight(u8 *o) {
             if (sp_CamRotY > 0) sp_CamRotY = 0;
         }
     }
-    sp_CamTargetX = D_1F800168;
-    sp_CamTargetY = D_1F80016C;
+    sp_CamTargetX = sp_CameraX32;
+    sp_CamTargetY = sp_CameraY32;
     Camera_ApproachX(o);
     Camera_ApproachY(o);
     if ((u16)(*(u16 *)(*(u8 **)(o + 0x34) + 2) - sp_CameraX + 0x40) < 0x80 || (*(u16 *)(o + 0x44) & 3)) {
@@ -1477,9 +1477,9 @@ void Area_DispatchSlot6(void) {
 }
 
 extern void (*D_8007C5F0[])(u8 *);
-extern s32 D_1F800174, D_1F800178, D_1F80017C, D_1F800180, D_1F800184, D_1F8000E4;
+extern s32 sp_ViewX32, sp_ViewY32, sp_ViewZ32, sp_ViewBiasX32, sp_ViewBiasY32, sp_CamOffsetY;
 #ifdef VERSION_JP
-extern u8 D_1F8001AE, D_1F8003CC;
+extern u8 D_1F8001AE, sp_CamFollowMode;
 extern s32 sp_RandSeed;
 #endif
 
@@ -1506,7 +1506,7 @@ void Camera_UpdateController(u8 *obj) {
         obj[0x75] = 0;
         obj[0x76] = 0;
         obj[0x77] = 0;
-        D_1F800286 = 0;
+        sp_CamAngleZ = 0;
         *(u16 *)(obj + 0x58) = flags;
         obj[4]++;
         if (*(s32 *)&g_Stage == 6) {
@@ -1533,11 +1533,11 @@ void Camera_UpdateController(u8 *obj) {
     case 2:
         D_8007C5F0[g_Stage](obj);
     publish:
-        D_1F800174 = *(s32 *)(obj + 8);
-        D_1F800178 = *(s32 *)(obj + 12);
-        D_1F80017C = *(s32 *)(obj + 16);
-        D_1F800184 = D_1F8000E4 + D_1F800178;
-        D_1F800180 = *(s32 *)(obj + 8);
+        sp_ViewX32 = *(s32 *)(obj + 8);
+        sp_ViewY32 = *(s32 *)(obj + 12);
+        sp_ViewZ32 = *(s32 *)(obj + 16);
+        sp_ViewBiasY32 = sp_CamOffsetY + sp_ViewY32;
+        sp_ViewBiasX32 = *(s32 *)(obj + 8);
         break;
 #ifdef VERSION_JP
     case 3:
@@ -1552,7 +1552,7 @@ void Camera_UpdateController(u8 *obj) {
         case 1:
             if (g_PadHeld[0] & 0x10) {
                 obj[5]++;
-                D_1F8003CC = 2;
+                sp_CamFollowMode = 2;
             }
             break;
         case 2:
@@ -1562,7 +1562,7 @@ void Camera_UpdateController(u8 *obj) {
             break;
         case 3:
             if (sp_CurBufIdx == 0) {
-                D_1F8003CC = 1;
+                sp_CamFollowMode = 1;
                 sp_FrameCount = 0;
                 sp_RandSeed = 0x45;
                 obj[5]++;
@@ -1570,7 +1570,7 @@ void Camera_UpdateController(u8 *obj) {
             break;
         case 4:
             if (sp_CurBufIdx == 0) {
-                D_1F8003CC = 0;
+                sp_CamFollowMode = 0;
                 obj[5]++;
             }
             break;
@@ -1580,14 +1580,14 @@ void Camera_UpdateController(u8 *obj) {
             }
             break;
         case 6:
-            D_1F8003CC = 2;
+            sp_CamFollowMode = 2;
             break;
         }
-        D_1F800174 = *(s32 *)(obj + 8);
-        D_1F800178 = *(s32 *)(obj + 12);
-        D_1F80017C = *(s32 *)(obj + 16);
-        D_1F800184 = D_1F8000E4 + D_1F800178;
-        D_1F800180 = *(s32 *)(obj + 8);
+        sp_ViewX32 = *(s32 *)(obj + 8);
+        sp_ViewY32 = *(s32 *)(obj + 12);
+        sp_ViewZ32 = *(s32 *)(obj + 16);
+        sp_ViewBiasY32 = sp_CamOffsetY + sp_ViewY32;
+        sp_ViewBiasX32 = *(s32 *)(obj + 8);
         if (D_1F8001AE == 0) {
             obj[4] = 1;
             obj[5] = 0;

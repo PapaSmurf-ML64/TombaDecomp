@@ -1928,7 +1928,7 @@ typedef struct {
     s16 amount;
 } X06Model;
 
-extern u8 *D_1F80031C;
+extern u8 *sp_StageMesh3;
 
 /* Blend the model and move the four linked objects apart and back. */
 s32 x06_BlendModelMoveFourLinked(Obj *obj) {
@@ -1945,7 +1945,7 @@ s32 x06_BlendModelMoveFourLinked(Obj *obj) {
         obj->animStartFrame = 0;
         obj->drawMode = 22;
         obj->substate3++;
-        header = D_1F80031C;
+        header = sp_StageMesh3;
         target = (u8 *)sp_StageModels[9];
         ((X06Model *)obj)->target = target + ((s32 *)header)[1];
         ((X06Model *)obj)->work = D_800E3188;
@@ -2042,7 +2042,7 @@ s32 x06_BlendNextModelInSeq(Obj *obj) {
         obj->unk7A = 0;
         break;
     case 1:
-        BEGIN_MODEL_BLEND(obj, D_1F800310, 6, 128);
+        BEGIN_MODEL_BLEND(obj, sp_StageMesh0, 6, 128);
         break;
     case 2:
         obj->animStartFrame -= obj->animIndex;
@@ -2067,7 +2067,7 @@ s32 x06_BlendNextModelInSeq(Obj *obj) {
         }
         break;
     case 3:
-        BEGIN_MODEL_BLEND(obj, D_1F800314, 7, 128);
+        BEGIN_MODEL_BLEND(obj, sp_StageMesh1, 7, 128);
         break;
     case 4:
         /* Keep the amount update before the area check. */
@@ -2102,7 +2102,7 @@ s32 x06_BlendNextModelInSeq(Obj *obj) {
         }
         break;
     case 5:
-        BEGIN_MODEL_BLEND(obj, D_1F800318, 8, 128);
+        BEGIN_MODEL_BLEND(obj, sp_StageMesh2, 8, 128);
         break;
     case 6:
         /* Keep the amount update before the area check. */
@@ -2157,7 +2157,7 @@ s32 x06_BlendInRevOrderBounce(Obj *obj) {
         }
         break;
     case 1:
-        BEGIN_MODEL_BLEND(obj, D_1F800318, 8, 96);
+        BEGIN_MODEL_BLEND(obj, sp_StageMesh2, 8, 96);
         break;
     case 2:
         obj->animStartFrame += obj->animIndex;
@@ -2182,7 +2182,7 @@ s32 x06_BlendInRevOrderBounce(Obj *obj) {
         }
         break;
     case 3:
-        BEGIN_MODEL_BLEND(obj, D_1F800314, 7, 256);
+        BEGIN_MODEL_BLEND(obj, sp_StageMesh1, 7, 256);
         break;
     case 4:
         obj->animStartFrame += obj->animIndex;
@@ -2207,7 +2207,7 @@ s32 x06_BlendInRevOrderBounce(Obj *obj) {
         }
         break;
     case 5:
-        BEGIN_MODEL_BLEND(obj, D_1F800310, 6, 512);
+        BEGIN_MODEL_BLEND(obj, sp_StageMesh0, 6, 512);
         break;
     case 6:
         obj->animStartFrame += obj->animIndex;
@@ -2291,9 +2291,9 @@ void x06_PosSpriteRelCamDraw(Obj *obj) {
     case 1:
         x = (s16)(obj->originX - sp_ViewLeft + ((g_CamScrollMode >> 8) * 4)) >> 3;
 #ifdef VERSION_EU
-        y = (s16)(obj->originY - D_1F80017A[6] - ((D_800A38D8 >> 8) * 8)) >> 2;
+        y = (s16)(obj->originY - sp_ViewY[6] - ((D_800A38D8 >> 8) * 8)) >> 2;
 #else
-        y = (s16)(obj->originY - D_1F80017A[0] - ((D_800A38D8 >> 8) * 8)) >> 2;
+        y = (s16)(obj->originY - sp_ViewY[0] - ((D_800A38D8 >> 8) * 8)) >> 2;
 #endif
         /* The scalar Z store keeps both camera reads ahead of the position writes. */
         *(s16 *)((u8 *)obj + 0x1A) = 0;
@@ -2420,11 +2420,11 @@ void x06_DrawEventHud(u8 *context) {
     x06_DrawTargetTime(context, 16, 26);
 #ifdef VERSION_EU
     x06_AnimIconZeroDrawGauge(context, 0, 136, 240);
-    *(u32 *)(context + 0x18) = D_1F8002D8;
+    *(u32 *)(context + 0x18) = sp_CommonEffectModel;
     x06_DrawCounterDigits(context, 24, 240);
 #else
     x06_AnimIconZeroDrawGauge(context, 0, 136, 208);
-    *(u32 *)(context + 0x18) = D_1F8002D8;
+    *(u32 *)(context + 0x18) = sp_CommonEffectModel;
     x06_DrawCounterDigits(context, 24, 208);
 #endif
 }

@@ -1134,7 +1134,7 @@ void x01_StartTimedAreaTransOn(Obj *obj) {
             g_GameState.unk3D = 3;
             g_GameState.unk4 = 1;
 #ifndef VERSION_JP
-            D_1F8003D1 = 1;
+            sp_ScreenFlashFlag = 1;
 #endif
             obj->substate2++;
         } else {
@@ -1455,7 +1455,7 @@ void x01_DrawPosScrollRelCam(Obj *obj) {
             }
             if (offset < 352) {
                 obj->x.h.i = offset;
-                offset = obj->originY - D_1F80017A[6];
+                offset = obj->originY - sp_ViewY[6];
                 if (offset < obj->originZ) {
                     offset = obj->originZ;
                 }

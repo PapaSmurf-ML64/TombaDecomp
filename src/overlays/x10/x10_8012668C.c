@@ -62,12 +62,12 @@ void x10_RunTwoJumpsUpdatePlayer(Obj *obj) {
             register s32 phase asm("v1");
             register s32 delta asm("v1");
 
-            target = D_1F800168;
+            target = sp_CameraX32;
             phase = obj->substate2;
             speed = (target - obj->xRef->w) >> 15;
             obj->velX = speed;
             /* A field read keeps the camera Y load after the X speed store. */
-            target = ((Fix32 *)&D_1F80016C)->w;
+            target = ((Fix32 *)&sp_CameraY32)->w;
             obj->substate2 = phase + 1;
             delta = target - obj->y.w;
             speed = delta >> 15;

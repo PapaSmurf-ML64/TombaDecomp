@@ -25,7 +25,7 @@ s32 dspsub2_VerifyChecksum(u8 *p, s32 n);
 extern char *D_800F55EC[];
 extern char D_800F5D08[], D_800F5D28[], D_800E7468[], D_800E7478[];
 #ifdef VERSION_EU
-extern s16 D_1F8003D8;
+extern s16 sp_CardSlotIdx;
 extern char *D_800F6520[];
 #endif
 extern u8 D_8009BCDF;
@@ -510,7 +510,7 @@ s32 dspsub2_SaveLoadConfirm(CardMenu *menu, CardState *card) {
         dspsub2_BuildSaveBlock(card->slots[CARD_SELECTION]);
         strcpy(D_800F5D08, D_800F55EC[menu->slot]);
 #ifdef VERSION_EU
-        strncat(D_800F5D08, D_800F6520[D_1F8003D8], 12);
+        strncat(D_800F5D08, D_800F6520[sp_CardSlotIdx], 12);
 #else
         strncat(D_800F5D08, D_800E7468, 12);
 #endif
@@ -1158,7 +1158,7 @@ void dspsub2_BuildSaveBlock(s32 slot) {
     (*(struct { u8 x; } *)&D_8009C64C).x = D_8009C9E4;
     (*(struct { u8 x; } *)&D_8009C64D).x = D_8009E450;
     (*(struct { u8 x; } *)&D_8009BCFA).x = D_8009C97A;
-    *(CardTitle *)(block + 4) = *D_800F6538[D_1F8003D8];
+    *(CardTitle *)(block + 4) = *D_800F6538[sp_CardSlotIdx];
 #else
     g_AreaEntry = 0;
     D_8009BCDA = 1;
@@ -1250,17 +1250,17 @@ void dspsub2_BuildSaveBlock(s32 slot) {
         s32 idx1;
         s32 idx2;
 
-        /* Identical-arm merge barrier splits the two D_1F8003D8 reads across
+        /* Identical-arm merge barrier splits the two sp_CardSlotIdx reads across
          * cse1 while jump2 collapses the branch to zero extra instructions. */
         if (block) {
-            idx1 = D_1F8003D8;
+            idx1 = sp_CardSlotIdx;
         } else {
-            idx1 = D_1F8003D8;
+            idx1 = sp_CardSlotIdx;
         }
         {
             CardPalette *pal = D_800F6530[idx1];
 
-            idx2 = D_1F8003D8;
+            idx2 = sp_CardSlotIdx;
             *(CardPalette *)(block + 0x60) = *pal;
             *(CardIcons *)(block + 0x80) = *D_800F6528[idx2];
         }

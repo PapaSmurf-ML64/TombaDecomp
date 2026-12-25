@@ -984,7 +984,7 @@ void info_NpcTask(Obj *obj) {
         register Obj *receiver __asm__("$4") = obj;
 
         *(volatile s16 *)&obj->tpage = attribute;
-        model = D_1F8002D8;
+        model = sp_CommonEffectModel;
         obj->boxHalfW = 4;
         obj->boxW = 8;
         obj->boxHalfH = 8;

@@ -942,7 +942,7 @@ void x09_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     o->obj.type = 0;
     o->obj.active = 1;
     o->obj.drawMode = 4;
-    o->obj.model = D_1F8002D8;
+    o->obj.model = sp_CommonEffectModel;
     o->obj.tpage = 21;
     o->obj.depth = 5;
     o->obj.x.w = (u32)x << 16;
@@ -1084,7 +1084,7 @@ extern void *D_8012DD68[];
 /* Set up the animated object and allocate a child with the other frame. */
 void x09_SetUpAnimObjAllocate(Obj *obj) {
     Obj *child;
-    u32 *model = &D_1F8002E8;
+    u32 *model = &sp_AuxSpriteModel2;
 
     obj->tpage = 1;
     obj->renderFlags = 0;
@@ -1137,7 +1137,7 @@ extern void *D_8012DD90[];
 /* Set up two sprites with separate palettes and fixed corner coordinates. */
 void x09_SetUpTwoSpritesPals(Obj *obj) {
     Obj *child;
-    u32 *model = &D_1F8002E8;
+    u32 *model = &sp_AuxSpriteModel2;
 
     {
         s16 *coords = (s16 *)&obj->animSelect;

@@ -1,7 +1,7 @@
 #include "common.h"
 #include "gte_macros.h"
 
-extern s32 D_1F80008C;
+extern s32 sp_RenderVerts;
 void SetShadeTex(void *, s32);
 
 typedef struct {
@@ -49,9 +49,9 @@ void info2_DrawRotatedPortraitParts(void *);
 void info3_DrawRotatedPortraitParts(void *);
 extern s16 D_800B0778;
 void Hud_Draw(u8 *);
-extern s16 D_1F800256, sp_ObjList5Count;
-extern void **sp_ObjList5, **D_1F80026C, **sp_ObjList4, **sp_ObjList7, **D_1F800274;
-extern s16 sp_ObjList4Count, D_1F800258, sp_ObjList7Count;
+extern s16 sp_ObjList5SavedCount, sp_ObjList5Count;
+extern void **sp_ObjList5, **sp_ObjList5Saved, **sp_ObjList4, **sp_ObjList7, **sp_ObjList7Saved;
+extern s16 sp_ObjList4Count, sp_ObjList7SavedCount, sp_ObjList7Count;
 extern s16 sp_ObjList2Count;
 extern void **sp_ObjList2;
 void x00_OnOverlapUpdateLinkedObjs(void *, void *);
@@ -107,7 +107,7 @@ typedef struct {
 } LocalC258;
 void Text_DrawListFiltered(s32);
 
-extern s32 D_1F8002B4;
+extern s32 sp_DrawScale;
 
 /* Adjust the render mode and scale for eligible stages and camera axes. */
 s32 Render_SelectMode(Obj *obj) {
@@ -172,12 +172,12 @@ s32 Render_SelectMode(Obj *obj) {
         }
         if (delta && !(obj->drawMode & 1)) {
 #ifdef VERSION_JP
-            D_1F8002B4 = 0x1000 + delta * 7;
+            sp_DrawScale = 0x1000 + delta * 7;
 #else
             if (g_Stage == 4) {
-                D_1F8002B4 = 0x1000 + delta * 5;
+                sp_DrawScale = 0x1000 + delta * 5;
             } else {
-                D_1F8002B4 = 0x1000 + delta * 7;
+                sp_DrawScale = 0x1000 + delta * 7;
             }
 #endif
             return obj->drawMode | 1;
@@ -461,8 +461,8 @@ void Player_DrawSprite(void *obj_arg) {
     gte_ldv0(&sp_GteVecIn);
     gte_rtps();
 #ifndef VERSION_JP
-    gte_stflg(&D_1F80008C);
-    if (D_1F80008C < 0) {
+    gte_stflg(&sp_RenderVerts);
+    if (sp_RenderVerts < 0) {
         clipped = 1;
     } else {
 #endif
@@ -592,8 +592,8 @@ void DrawQueue_FlushPlayerList(void) {
     Obj *obj;
 
     if (sp_FadeLevel) {
-        count = D_1F80024E;
-        queue = D_1F80025C;
+        count = sp_ObjList1SavedCount;
+        queue = sp_ObjList1Saved;
         while (count) {
             obj = *queue++;
             count--;
@@ -613,8 +613,8 @@ void DrawQueue_FlushPlayerList(void) {
             }
         }
     } else {
-        D_1F80024E = sp_ObjList1Count;
-        D_1F80025C = sp_ObjList1;
+        sp_ObjList1SavedCount = sp_ObjList1Count;
+        sp_ObjList1Saved = sp_ObjList1;
         while (sp_ObjList1Count) {
             obj = *sp_ObjList1++;
             sp_ObjList1Count--;
@@ -703,8 +703,8 @@ void Weapon_DrawWithTrail(Obj *obj) {
     gte_ldv0(&sp_GteVecIn);
     gte_rtps();
 #ifndef VERSION_JP
-    gte_stflg(&D_1F80008C);
-    if (D_1F80008C < 0) {
+    gte_stflg(&sp_RenderVerts);
+    if (sp_RenderVerts < 0) {
         clipped = 1;
     } else {
 #endif
@@ -1310,8 +1310,8 @@ void Render_DrawRotatedTintedParts(Obj *obj_arg) {
     gte_ldv0(&sp_GteVecIn);
     gte_rtps();
 #ifndef VERSION_JP
-    gte_stflg(&D_1F80008C);
-    if (D_1F80008C < 0) {
+    gte_stflg(&sp_RenderVerts);
+    if (sp_RenderVerts < 0) {
         clipped = 1;
     } else {
 #endif
@@ -1456,8 +1456,8 @@ void Render_DrawBillboardParts(Obj *obj) {
     gte_ldv0(&sp_GteVecIn);
     gte_rtps();
 #ifndef VERSION_JP
-    gte_stflg(&D_1F80008C);
-    if (D_1F80008C < 0) {
+    gte_stflg(&sp_RenderVerts);
+    if (sp_RenderVerts < 0) {
         clipped = 1;
     } else {
 #endif
@@ -1631,8 +1631,8 @@ void Render_DrawScaledBillboardParts(Obj *obj) {
     gte_ldv0(&sp_GteVecIn);
     gte_rtps();
 #ifndef VERSION_JP
-    gte_stflg(&D_1F80008C);
-    if (D_1F80008C < 0) {
+    gte_stflg(&sp_RenderVerts);
+    if (sp_RenderVerts < 0) {
         clipped = 1;
     } else {
 #endif
@@ -1658,7 +1658,7 @@ void Render_DrawScaledBillboardParts(Obj *obj) {
             break;
         }
     } else {
-        scale = D_1F8002B4;
+        scale = sp_DrawScale;
     }
     do {
         q = (ScreenQuad *)sp_NextPrim;
@@ -1831,8 +1831,8 @@ void Render_DrawRotatedBillboardParts(Obj *obj) {
     gte_ldv0(&sp_GteVecIn);
     gte_rtps();
 #ifndef VERSION_JP
-    gte_stflg(&D_1F80008C);
-    if (D_1F80008C < 0) {
+    gte_stflg(&sp_RenderVerts);
+    if (sp_RenderVerts < 0) {
         clipped = 1;
     } else {
 #endif
@@ -2003,8 +2003,8 @@ void Render_DrawRotScaledBillboardParts(Obj *obj) {
     gte_ldv0(&sp_GteVecIn);
     gte_rtps();
 #ifndef VERSION_JP
-    gte_stflg(&D_1F80008C);
-    if (D_1F80008C < 0) {
+    gte_stflg(&sp_RenderVerts);
+    if (sp_RenderVerts < 0) {
         clipped = 1;
     } else {
 #endif
@@ -2037,7 +2037,7 @@ void Render_DrawRotScaledBillboardParts(Obj *obj) {
             break;
         }
     } else {
-        scale = D_1F8002B4;
+        scale = sp_DrawScale;
     }
     back = (obj->rot + 128) & 255;
     angle = obj->rot & 255;
@@ -2188,8 +2188,8 @@ void Render_DrawMultipartSprites(Obj *obj) {
     gte_ldv0(&sp_GteVecIn);
     gte_rtps();
 #ifndef VERSION_JP
-    gte_stflg(&D_1F80008C);
-    if (D_1F80008C < 0) {
+    gte_stflg(&sp_RenderVerts);
+    if (sp_RenderVerts < 0) {
         clipped = 1;
     } else {
 #endif
@@ -2277,8 +2277,8 @@ void Render_DrawShadedMultipartSprites(Obj *obj) {
     gte_ldv0(&sp_GteVecIn);
     gte_rtps();
 #ifndef VERSION_JP
-    gte_stflg(&D_1F80008C);
-    if (D_1F80008C < 0) {
+    gte_stflg(&sp_RenderVerts);
+    if (sp_RenderVerts < 0) {
         clipped = 1;
     } else {
 #endif
@@ -2521,8 +2521,8 @@ void DrawQueue_FlushSpriteList(void) {
     Obj *obj;
 
     if (sp_FadeLevel) {
-        count = D_1F800252;
-        queue = D_1F800264;
+        count = sp_ObjList3SavedCount;
+        queue = sp_ObjList3Saved;
         while (count) {
             obj = *queue++;
             count--;
@@ -2607,8 +2607,8 @@ void DrawQueue_FlushSpriteList(void) {
             }
         }
     } else {
-        D_1F800252 = sp_ObjList3Count;
-        D_1F800264 = sp_ObjList3;
+        sp_ObjList3SavedCount = sp_ObjList3Count;
+        sp_ObjList3Saved = sp_ObjList3;
         while (sp_ObjList3Count) {
             obj = *sp_ObjList3++;
             sp_ObjList3Count--;
@@ -2756,8 +2756,8 @@ void Render_DrawScoreDigits(Obj *obj) {
     gte_ldv0(&sp_GteVecIn);
     gte_rtps();
 #ifndef VERSION_JP
-    gte_stflg(&D_1F80008C);
-    if (D_1F80008C < 0) {
+    gte_stflg(&sp_RenderVerts);
+    if (sp_RenderVerts < 0) {
         clipped = 1;
     } else {
 #endif
@@ -3551,8 +3551,8 @@ void Render_DrawShadedTransQuad(Obj *obj_arg) {
     gte_ldv0(&sp_GteVecIn);
     gte_rtps();
 #ifndef VERSION_JP
-    gte_stflg(&D_1F80008C);
-    if (D_1F80008C < 0) {
+    gte_stflg(&sp_RenderVerts);
+    if (sp_RenderVerts < 0) {
         clipped = 1;
     } else {
 #endif
@@ -3714,19 +3714,19 @@ void Render_DrawShadedTransQuad(Obj *obj_arg) {
 }
 
 /* Runs Render_DispatchObjects over a queue of pointers. First pass (sp_FadeLevel == 0) drains the queue at
- * sp_ObjList5/sp_ObjList5Count while recording its start/count in D_1F80026C/D_1F800256; later passes replay
+ * sp_ObjList5/sp_ObjList5Count while recording its start/count in sp_ObjList5Saved/sp_ObjList5SavedCount; later passes replay
  * the recorded list. */
 void DrawQueue_DispatchList228(void) {
     if (sp_FadeLevel != 0) {
-        s32 n = D_1F800256;
-        void **q = D_1F80026C;
+        s32 n = sp_ObjList5SavedCount;
+        void **q = sp_ObjList5Saved;
         while (n != 0) {
             Render_DispatchObjects(*q++);
             n--;
         }
     } else {
-        D_1F800256 = sp_ObjList5Count;
-        D_1F80026C = sp_ObjList5;
+        sp_ObjList5SavedCount = sp_ObjList5Count;
+        sp_ObjList5Saved = sp_ObjList5;
         while (sp_ObjList5Count != 0) {
             void *e = *sp_ObjList5++;
             sp_ObjList5Count--;
@@ -3735,18 +3735,18 @@ void DrawQueue_DispatchList228(void) {
     }
 }
 
-/* Same as DrawQueue_DispatchList228 for another queue (sp_ObjList4/sp_ObjList4Count, recorded in D_1F800268/D_1F800254). */
+/* Same as DrawQueue_DispatchList228 for another queue (sp_ObjList4/sp_ObjList4Count, recorded in sp_ObjList4Saved/sp_ObjList4SavedCount). */
 void DrawQueue_DispatchList224(void) {
     if (sp_FadeLevel != 0) {
-        s32 n = D_1F800254;
-        void **q = D_1F800268;
+        s32 n = sp_ObjList4SavedCount;
+        void **q = sp_ObjList4Saved;
         while (n != 0) {
             Render_DispatchObjects(*q++);
             n--;
         }
     } else {
-        D_1F800254 = sp_ObjList4Count;
-        D_1F800268 = sp_ObjList4;
+        sp_ObjList4SavedCount = sp_ObjList4Count;
+        sp_ObjList4Saved = sp_ObjList4;
         while (sp_ObjList4Count != 0) {
             void *e = *sp_ObjList4++;
             sp_ObjList4Count--;
@@ -3843,7 +3843,7 @@ void Render_DrawAnimModelParityRot(u8 *obj) {
     Model_RenderAnimated(PTR(obj, 0xA0), sp_CurFrameBuffer + 0x10 + (s8)obj[0xF] * 4, obj, PTR(obj, 0xA8), obj[0xA4]);
 }
 
-extern Vec3W D_1F800040;
+extern Vec3W sp_ModelScale;
 extern void RotMatrixZ(s32, void *);
 extern void ScaleMatrix(void *, void *);
 
@@ -3866,10 +3866,10 @@ void Render_DrawModelScaledRot(u8 *obj) {
         sp_GteVecIn.z = *(s32 *)(obj + 0x84);
         break;
     }
-    scale = &D_1F800040;
+    scale = &sp_ModelScale;
     scale->x = S16(obj, 0x74);
-    D_1F800040.y = S16(obj, 0x76);
-    D_1F800040.z = S16(obj, 0x78);
+    sp_ModelScale.y = S16(obj, 0x76);
+    sp_ModelScale.z = S16(obj, 0x78);
     RotMatrixZ(*(s32 *)(obj + 0x8C), &sp_WorkMatrix2);
     RotMatrixX(*(s32 *)(obj + 0x84), &sp_WorkMatrix2);
     RotMatrixY(*(s32 *)(obj + 0x88), &sp_WorkMatrix2);
@@ -3898,7 +3898,7 @@ void Render_DrawModelFixedOffset(u8 *obj) {
     GteSVec *position;
 
     Gte_CopyBaseCameraMatrix(rotation);
-    base = &D_1F800090;
+    base = &sp_BaseModelMatrix;
     Gte_CopyBaseCameraMatrix(base);
     angles = &sp_GteVecIn;
     angles->x = *(s32 *)(obj + 0x84);
@@ -3980,18 +3980,18 @@ void Render_DrawModelList(void) {
     }
 }
 
-/* Same as DrawQueue_DispatchList228 for a third queue (sp_ObjList7/sp_ObjList7Count, recorded in D_1F800274/D_1F800258). */
+/* Same as DrawQueue_DispatchList228 for a third queue (sp_ObjList7/sp_ObjList7Count, recorded in sp_ObjList7Saved/sp_ObjList7SavedCount). */
 void DrawQueue_DispatchList230(void) {
     if (sp_FadeLevel != 0) {
-        s32 n = D_1F800258;
-        void **q = D_1F800274;
+        s32 n = sp_ObjList7SavedCount;
+        void **q = sp_ObjList7Saved;
         while (n != 0) {
             Render_DispatchObjects(*q++);
             n--;
         }
     } else {
-        D_1F800258 = sp_ObjList7Count;
-        D_1F800274 = sp_ObjList7;
+        sp_ObjList7SavedCount = sp_ObjList7Count;
+        sp_ObjList7Saved = sp_ObjList7;
         while (sp_ObjList7Count != 0) {
             void *e = *sp_ObjList7++;
             sp_ObjList7Count--;
@@ -4014,8 +4014,8 @@ void DrawQueue_SaveOrReplay(void) {
     Obj *obj;
 
     if (sp_FadeLevel) {
-        count = D_1F80025A;
-        queue = D_1F800270;
+        count = sp_ObjList6SavedCount;
+        queue = sp_ObjList6Saved;
         while (count) {
             obj = *queue++;
             count--;
@@ -4047,8 +4047,8 @@ void DrawQueue_SaveOrReplay(void) {
             }
         }
     } else {
-        D_1F80025A = sp_ObjList6Count;
-        D_1F800270 = sp_ObjList6;
+        sp_ObjList6SavedCount = sp_ObjList6Count;
+        sp_ObjList6Saved = sp_ObjList6;
         while (sp_ObjList6Count) {
             obj = *sp_ObjList6++;
             sp_ObjList6Count--;
@@ -4630,7 +4630,7 @@ typedef struct {
     u16 uv3, pad3;
 } MenuQuad;
 
-extern u8 D_1F8003CD;
+extern u8 sp_SubMenuState;
 extern MenuLine D_8007ED10[], D_8007ED30[], D_8007ED50[], D_8007ED70[];
 extern u8 D_8007EC94[][2];
 extern s16 *D_800123E4[];
@@ -4689,9 +4689,9 @@ void Pause_DrawMenuPanels(void) {
     i = (D_8009C10B[0] < 4) ? 5 : 1;
     for (; i >= 0; i--) {
         s16 **ptr = (D_8009C10B[0] < 4) ? D_jp_800783CC[i] : D_jp_800783E8[i];
-        frame = &((SprFrameRef *)D_1F8002D8)[**ptr];
+        frame = &((SprFrameRef *)sp_CommonEffectModel)[**ptr];
         count = frame->unk0;
-        part = (u8 *)D_1F8002D8 + frame->off;
+        part = (u8 *)sp_CommonEffectModel + frame->off;
         do {
             quad = (MenuQuad *)sp_NextPrim;
             quad->len = 9;
@@ -4766,7 +4766,7 @@ void Pause_DrawMenuPanels(void) {
 
 #ifdef VERSION_EU
     /* Other values leave line and layout unset in the original. */
-    switch (D_1F8003CD) {
+    switch (sp_SubMenuState) {
     case 0:
         line = D_8007ED70;
 #if defined(VERSION_EU_SLOT_2) || defined(VERSION_EU_SLOT_3) || defined(VERSION_EU_SLOT_4) || defined(VERSION_EU_SLOT_8)
@@ -4832,7 +4832,7 @@ void Pause_DrawMenuPanels(void) {
     AddPrim(sp_CurFrameBuffer + 16, mode);
     sp_NextPrim += 12;
     /* Other values leave line and layout unset in the original. */
-    switch (D_1F8003CD) {
+    switch (sp_SubMenuState) {
     case 0:
         line = D_8007ED70;
         layout = 1;
@@ -4942,9 +4942,9 @@ void Pause_DrawMenuPanels(void) {
     tile->b = 0;
     AddPrim(sp_CurFrameBuffer + 4, tile);
     sp_NextPrim += sizeof(TilePrim);
-    frame = &((SprFrameRef *)D_1F8002D8)[*D_800123E4[layout]];
+    frame = &((SprFrameRef *)sp_CommonEffectModel)[*D_800123E4[layout]];
     count = frame->unk0;
-    part = (u8 *)D_1F8002D8 + frame->off;
+    part = (u8 *)sp_CommonEffectModel + frame->off;
     do {
         quad = (MenuQuad *)sp_NextPrim;
         quad->len = 9;
@@ -5024,7 +5024,7 @@ void Gfx_DrawScreenFade(s32 shade) {
 #ifdef VERSION_JP
     if (D_8009BCA4 == 1 || D_8009BCA4 == 2) {
 #else
-    if (D_1F8003D1 == 1 || D_8009BCA4 == 1 || D_8009BCA4 == 2) {
+    if (sp_ScreenFlashFlag == 1 || D_8009BCA4 == 1 || D_8009BCA4 == 2) {
 #endif
 #ifdef VERSION_EU
         tpage = 0x20;

@@ -242,7 +242,7 @@ void x03_AreaUpdate(Obj *obj) {
         if (g_GameState.unk3D == 1) {
             obj->substate++;
             sp_MainState = 1;
-            D_1F8001CD = 6;
+            sp_MovieId = 6;
             sp_FadeLevel = 2;
             Sound_StopAll();
             Thread_Open(1, Movie_Thread);
@@ -593,7 +593,7 @@ void x03_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     o->obj.type = 0;
     o->obj.active = 1;
     o->obj.drawMode = 4;
-    o->obj.model = D_1F8002D8;
+    o->obj.model = sp_CommonEffectModel;
     o->obj.tpage = 21;
     o->obj.depth = 5;
     o->obj.x.w = (u32)x << 16;

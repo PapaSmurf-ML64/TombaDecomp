@@ -1,7 +1,7 @@
 #include "common.h"
 #include "gte_macros.h"
 
-extern s32 D_1F80008C;
+extern s32 sp_RenderVerts;
 
 void x00_SpawnEffect7(Obj *, s16 *, s32);
 void x04_SpawnStageItemEffect(Obj *, s16 *, s32);
@@ -630,7 +630,7 @@ typedef struct {
     s16 x, z;
 } StripOrigin;
 
-extern u8 *D_1F800308[];
+extern u8 *sp_CollisionMaps[];
 extern StripOrigin D_8007E9E4, D_8007E9E8[];
 extern StripOrigin *D_8007E9F8[], *D_8007EA04;
 extern u8 *D_8007EAF4[];
@@ -656,28 +656,28 @@ s32 Coll_SelectStrip(x, z)
     }
     if (!g_Stage && g_Area != 3) {
         if ((s16)z > 270) {
-            base = D_1F800308[0];
+            base = sp_CollisionMaps[0];
             z -= 270;
         } else {
-            base = D_1F800308[1];
+            base = sp_CollisionMaps[1];
         }
         table = D_8007E9F8[g_Stage];
         origin = table + g_Area;
     } else if ((g_Stage == 4 || g_Stage == 12) && g_Area < 4) {
-        base = D_1F800308[sp_FadeTarget & 1];
+        base = sp_CollisionMaps[sp_FadeTarget & 1];
         origin = &D_8007E9E8[g_Area];
     } else if (g_Stage == 3 && (g_Area == 1 || g_Area == 5)) {
         if (g_PlayerZRef[1] < 0) {
-            base = D_1F800308[1];
+            base = sp_CollisionMaps[1];
             origin = &D_8007E9E4;
             z += 90;
         } else {
-            base = D_1F800308[0];
+            base = sp_CollisionMaps[0];
             table = D_8007EA04;
             origin = table + g_Area;
         }
     } else {
-        base = D_1F800308[0];
+        base = sp_CollisionMaps[0];
         table = D_8007E9F8[g_Stage];
         origin = table + g_Area;
     }
@@ -1097,7 +1097,7 @@ s16 Coll_ProbeGroundThreePoints(Obj *obj, s32 yOffset, s32 keepY) {
     return hit;
 }
 
-extern s16 D_1F800280;
+extern s16 sp_GroundTopY;
 extern s16 D_8009B0D0, D_8009B0D4, D_8009B0D8, D_8009B0DC;
 extern s16 D_8009B0E0, D_8009B0E8, D_8009B0EC, D_8009B0F0;
 extern s16 D_8009B0F4, D_8009B0F8;
@@ -1193,7 +1193,7 @@ accept:
             obj->y.h.i += delta;
             obj->y.h.frac = 0;
             sp_GroundSlope = D_8009B0E0;
-            D_1F800280 = D_8009B0DC;
+            sp_GroundTopY = D_8009B0DC;
             sp_GroundAttr = D_8009B0E4;
             sp_GroundSurface = (D_8009B0E4 & 0xE00) >> 9;
             return 1;
@@ -1412,7 +1412,7 @@ s16 Coll_SnapToCeiling(p, x, y)
             obj->y.h.i += delta;
             obj->y.h.frac = 0;
             sp_GroundSlope = height;
-            D_1F800280 = top;
+            sp_GroundTopY = top;
             sp_GroundAttr = flags;
             return 1;
         }
@@ -2266,7 +2266,7 @@ s16 Coll_RecordFirstGroundSpan(obj, x, y)
         delta = surface - y;
         if (delta <= 0) {
             sp_GroundSlope = height;
-            D_1F800280 = top;
+            sp_GroundTopY = top;
             sp_GroundAttr = flags;
             sp_GroundSurface = (flags & 0xE00) >> 9;
             return 1;
@@ -2479,7 +2479,7 @@ s32 Coll_ProbeSpecialSurfaceJp(Obj *obj) {
         if ((s16)(top + height - obj->y.h.i) <= 0) {
             sp_GroundSurface = (flags & 0xE00) >> 9;
             sp_GroundSlope = height;
-            D_1F800280 = top;
+            sp_GroundTopY = top;
             sp_GroundAttr = flags;
             if (((flags >> 5) & 0xF) == 13) {
                 obj->pad9F[2] = 2;

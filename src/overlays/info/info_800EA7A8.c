@@ -275,7 +275,7 @@ void info_MapScroll(Obj *obj) {
     *(volatile s32 *)&obj->originX = *x + 161;
     *(volatile s32 *)&obj->originY = *(s16 *)((u8 *)SCR + 0x17A) - 239;
     obj->xRef->h.i = 31 - ((*(volatile u16 *)x + 160) & 31);
-    obj->y.h.i = 31 - ((D_1F80017A[0] - 240) & 31);
+    obj->y.h.i = 31 - ((sp_ViewY[0] - 240) & 31);
     info_MapBuildGrid(obj);
 
     buf = D_800EDAE8;

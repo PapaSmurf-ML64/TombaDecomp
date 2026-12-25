@@ -196,7 +196,7 @@ void x00_SaveInitPosDrawCam(Obj *obj) {
 #ifdef VERSION_EU
             s16 y = (s16)(obj->originY - sp_ViewBottom) >> 1;
 #else
-            s16 y = (s16)(obj->originY - D_1F80017A[0]) >> 1;
+            s16 y = (s16)(obj->originY - sp_ViewY[0]) >> 1;
 #endif
 
             /* Scalar stores keep the camera offset after both coordinates. */
@@ -248,7 +248,7 @@ void x00_DrawNearLayerCyclePal(Obj *obj) {
 #ifdef VERSION_EU
         y = (s16)(obj->originY - sp_ViewBottom) >> 1;
 #else
-        y = (s16)(obj->originY - D_1F80017A[0]) >> 1;
+        y = (s16)(obj->originY - sp_ViewY[0]) >> 1;
 #endif
         *(s16 *)((u8 *)obj + 0x12) = x;
         *(s16 *)((u8 *)obj + 0x16) = y;

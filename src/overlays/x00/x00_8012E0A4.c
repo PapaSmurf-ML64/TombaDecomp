@@ -814,7 +814,7 @@ void x00_UploadTexture(s16 index, s32 slot) {
     rect.w = 32;
     rect.h = 96;
     ClearImage(&rect, 0, 0, 0);
-    Archive_Unpack(D_1F800350, index, D_800D7188, 0xA001C0);
+    Archive_Unpack(sp_SmallItemArchive, index, D_800D7188, 0xA001C0);
     Gfx_LoadTim(D_800D7188, (s16)(449 + slot * 32), 160, 224, 496);
 }
 
@@ -1690,7 +1690,7 @@ void x00_DispatchFlightHitReactsAlt(Obj *obj) {
             rect.h = 96;
             ClearImage(&rect, 0, 0, 0);
             pixels = D_800D7188;
-            Archive_Unpack(D_1F800350, index, pixels, 0xA001C0);
+            Archive_Unpack(sp_SmallItemArchive, index, pixels, 0xA001C0);
             Gfx_LoadTim(D_800D7188, (s16)(449 + slot * 32), 160, 224, 496);
         }
     }

@@ -42,14 +42,14 @@ extern u8 D_800778E4[], D_800778E5[];
 extern Frame8 *D_80077AEC[];
 typedef struct { s32 a, b; } IntPair;
 extern IntPair D_8009E748[];
-extern s32 D_1F800298, D_1F8002AC, sp_RandSeed;
+extern s32 sp_LoaderAllocPtr, sp_SoundLoadEnd, sp_RandSeed;
 extern s32 D_80078EB0[];
 extern u16 D_800A2818, D_8009C9F8;
 /* Keep the transition flag and mode stores ordered. */
 extern volatile u8 D_800A3941;
 extern volatile u16 D_800A3952, D_800A3956;
 extern u16 D_800A3954;
-extern u16 D_1F8003B8, D_1F8003BA;
+extern u16 sp_SavedThreadMode, sp_SavedThreadStep;
 extern u8 D_8009E438[];
 extern s16 D_800A3050[], D_8009BC48[];
 extern s16 D_8009BC28[];
@@ -139,12 +139,12 @@ void Loader_Thread(void) {
     for (;;) {
         switch (LOADER_STATE) {
         case 0:
-            if (D_1F80029C != D_1F8002A0) {
+            if (sp_LoaderRingWrite != sp_LoaderRingRead) {
                 LOADER_STATE++;
             }
             break;
         case 1:
-            sp_LoaderRingPtr = &D_8009E748[D_1F8002A0];
+            sp_LoaderRingPtr = &D_8009E748[sp_LoaderRingRead];
             sp_LoaderResPtr = (Resource *)sp_LoaderRingPtr->a;
 #ifdef VERSION_JP
             if (CdControl(2, D_800791A0[sp_LoaderResPtr->id].pos, 0)) {
@@ -408,8 +408,8 @@ void Loader_Thread(void) {
             break;
 #ifdef VERSION_JP
         case 5:
-            D_1F8002A0 = (D_1F8002A0 + 1) & 127;
-            if (D_1F80029C == D_1F8002A0) {
+            sp_LoaderRingRead = (sp_LoaderRingRead + 1) & 127;
+            if (sp_LoaderRingWrite == sp_LoaderRingRead) {
                 sp_LoadReady = 1;
                 Thread_ExitSelf();
             } else {
@@ -418,8 +418,8 @@ void Loader_Thread(void) {
             break;
 #else
         case 6:
-            D_1F8002A0 = (D_1F8002A0 + 1) & 127;
-            if (D_1F80029C == D_1F8002A0) {
+            sp_LoaderRingRead = (sp_LoaderRingRead + 1) & 127;
+            if (sp_LoaderRingWrite == sp_LoaderRingRead) {
                 sp_LoadReady = 1;
                 Thread_ExitSelf();
             } else {
@@ -456,14 +456,14 @@ void Loader_CdReadyCallbackJp(u8 status, u8 *result) {
 /* Stub returning 0. */
 s32 Loader_NopStub(void) {
 #ifdef VERSION_JP
-    D_1F8002A0 = 0;
-    D_1F80029C = 0;
+    sp_LoaderRingRead = 0;
+    sp_LoaderRingWrite = 0;
 #endif
     return 0;
 }
 
 /* Append (y,x) to the 128-entry ring buffer D_8009E748. */
-void Loader_RingAppend(s32 x, s32 y) { s32 i = D_1F80029C; D_8009E748[i].a = y; D_8009E748[i].b = x; D_1F80029C = (i + 1) & 0x7F; }
+void Loader_RingAppend(s32 x, s32 y) { s32 i = sp_LoaderRingWrite; D_8009E748[i].a = y; D_8009E748[i].b = x; sp_LoaderRingWrite = (i + 1) & 0x7F; }
 
 #ifdef VERSION_JP
 extern u16 D_801FD8E0;
@@ -511,14 +511,14 @@ void SoundBank_Load(s32 a, s32 i) {
 /* Start the sound loader thread (slot 2, Loader_Thread). */
 void Loader_Start(void) { sp_LoadReady = 0; Thread_Open(2, Loader_Thread); }
 
-extern u8 D_1F8003D2;
+extern u8 sp_LoadedOverlayId;
 extern s32 D_800782F8[];
 extern u16 D_801FD8E0;
 /* Load sound bank i (if not already loaded) and wait for the loader thread. */
 void SoundBank_LoadAndWait(s32 i)
 {
-    if (D_1F8003D2 != i + 1) {
-        D_1F8003D2 = i + 1;
+    if (sp_LoadedOverlayId != i + 1) {
+        sp_LoadedOverlayId = i + 1;
         Loader_PublishEntries(D_800782F8[i]);
         sp_LoadReady = 0;
         Thread_Open(2, Loader_Thread);
@@ -532,7 +532,7 @@ void SoundBank_LoadAndWait(s32 i)
 
 /* Sound bank table: per bank, [0] header entry, [1..] sub-bank entries. */
 extern s32 *D_80079150[];
-extern s32 D_1F8002A4[], D_1F8002B0;
+extern s32 sp_LoaderSlotAddrs[], sp_SoundSubBankEnd;
 /* Load sound bank a header (or key off all voices when c == 0) and its sub-bank b; remember load addresses. */
 void SoundBank_LoadHeader(s32 a, s32 b, s32 c)
 {
@@ -541,11 +541,11 @@ void SoundBank_LoadHeader(s32 a, s32 b, s32 c)
         Sound_KeyOffSfxVoices(1);
     } else {
         Loader_PublishEntries((s32)D_80079150[a]);
-        D_1F8002A4[0] = D_1F800298;
+        sp_LoaderSlotAddrs[0] = sp_LoaderAllocPtr;
     }
     Loader_PublishEntries(((s32 **)D_8007912C)[a][b]);
     sp_LoadReady = 0;
-    D_1F8002B0 = D_1F800298;
+    sp_SoundSubBankEnd = sp_LoaderAllocPtr;
     if (D_801FD8E0 == 0) {
         Thread_Open(2, Loader_Thread);
     }
@@ -556,11 +556,11 @@ void SoundBank_LoadHeader(s32 a, s32 b, s32 c)
     } else {
         t = D_80079150[a];
         Loader_PublishEntries(*t);
-        D_1F8002A4[0] = D_1F800298;
+        sp_LoaderSlotAddrs[0] = sp_LoaderAllocPtr;
     }
     t = D_80079150[a];
     Loader_PublishEntries(t[b + 1]);
-    D_1F8002B0 = D_1F800298;
+    sp_SoundSubBankEnd = sp_LoaderAllocPtr;
 #endif
 }
 
@@ -619,9 +619,9 @@ s32 Loader_PublishEntries(s32 address) {
         }
         if (desc->slot != 255) {
             if (desc->slot < 128) {
-                D_1F8002A4[desc->slot] = dest;
+                sp_LoaderSlotAddrs[desc->slot] = dest;
             } else {
-                dest = D_1F8002A4[desc->slot & 127];
+                dest = sp_LoaderSlotAddrs[desc->slot & 127];
             }
         }
         if (desc->tag == 0xF0) {
@@ -642,9 +642,9 @@ s32 Loader_PublishEntries(s32 address) {
             dest = (s32)D_80097FA8;
         }
 #endif
-        D_8009E748[D_1F80029C].a = (s32)desc;
-        D_8009E748[D_1F80029C].b = dest;
-        D_1F80029C = (D_1F80029C + 1) & 127;
+        D_8009E748[sp_LoaderRingWrite].a = (s32)desc;
+        D_8009E748[sp_LoaderRingWrite].b = dest;
+        sp_LoaderRingWrite = (sp_LoaderRingWrite + 1) & 127;
         /* Separate ignored tags preserve the two switch layouts. */
         if ((desc->flags & 15) < 3) {
             index = desc->tag & 15;
@@ -653,16 +653,16 @@ s32 Loader_PublishEntries(s32 address) {
             case 0x10: break;
             case 0x20: break;
             case 0x30: (*(ResourceAddresses *)&sp_TexSlots)[index] = dest; break;
-            case 0x40: (*(ResourcePointers *)&D_1F800310)[index] = (u8 *)dest; break;
-            case 0x50: (*(ResourceAddresses *)&D_1F800330)[index] = dest; break;
-            case 0x60: (*(ResourcePointers *)&D_1F800348)[index] = (u8 *)dest; break;
-            case 0x70: D_1F800308[index] = (u8 *)dest; break;
-            case 0x80: D_1F800358[index] = dest; break;
+            case 0x40: (*(ResourcePointers *)&sp_StageMesh0)[index] = (u8 *)dest; break;
+            case 0x50: (*(ResourceAddresses *)&sp_ModelResTable)[index] = dest; break;
+            case 0x60: (*(ResourcePointers *)&sp_BigItemArchive)[index] = (u8 *)dest; break;
+            case 0x70: sp_CollisionMaps[index] = (u8 *)dest; break;
+            case 0x80: sp_AreaResTable[index] = dest; break;
             case 0x90: break;
             case 0xA0: break;
             case 0xB0: D_8009C998[index] = (void *)dest; break;
             case 0xC0: (*(ScriptPointers *)&sp_ScriptHeader)[index] = (ScriptHeader *)dest; break;
-            case 0xD0: D_1F800398[index] = dest; break;
+            case 0xD0: sp_TextResTable[index] = dest; break;
             }
 #ifdef VERSION_JP
             if ((desc->tag & 0xF0) == 0x90) {
@@ -684,16 +684,16 @@ s32 Loader_PublishEntries(s32 address) {
                 case 0x10: break;
                 case 0x20: break;
                 case 0x30: (*(ResourceAddresses *)&sp_TexSlots)[index] = dest; break;
-                case 0x40: (*(ResourcePointers *)&D_1F800310)[index] = (u8 *)dest; break;
-                case 0x50: (*(ResourceAddresses *)&D_1F800330)[index] = dest; break;
-                case 0x60: (*(ResourcePointers *)&D_1F800348)[index] = (u8 *)dest; break;
-                case 0x70: D_1F800308[index] = (u8 *)dest; break;
-                case 0x80: D_1F800358[index] = dest; break;
+                case 0x40: (*(ResourcePointers *)&sp_StageMesh0)[index] = (u8 *)dest; break;
+                case 0x50: (*(ResourceAddresses *)&sp_ModelResTable)[index] = dest; break;
+                case 0x60: (*(ResourcePointers *)&sp_BigItemArchive)[index] = (u8 *)dest; break;
+                case 0x70: sp_CollisionMaps[index] = (u8 *)dest; break;
+                case 0x80: sp_AreaResTable[index] = dest; break;
                 case 0x90: D_8009C658[index] = dest; break;
                 case 0xA0: D_8009C758[index] = dest; break;
                 case 0xB0: D_8009C998[index] = (void *)dest; break;
                 case 0xC0: (*(ScriptPointers *)&sp_ScriptHeader)[index] = (ScriptHeader *)dest; break;
-                case 0xD0: D_1F800398[index] = dest; break;
+                case 0xD0: sp_TextResTable[index] = dest; break;
                 }
 #ifdef VERSION_JP
                 if ((desc->tag & 0xF0) == 0x90) {
@@ -717,9 +717,9 @@ s32 Loader_PublishEntries(s32 address) {
         }
     }
     if (redirected == 1) {
-        D_1F800298 = saved;
+        sp_LoaderAllocPtr = saved;
     } else {
-        D_1F800298 = dest;
+        sp_LoaderAllocPtr = dest;
     }
     return 0;
 }
@@ -736,8 +736,8 @@ void Loader_QueueEntry(s32 i, s32 start) {
         Thread_Open(2, Loader_Thread);
     }
 #else
-    if (D_1F8003D2) {
-        D_1F8003D2 = 0;
+    if (sp_LoadedOverlayId) {
+        sp_LoadedOverlayId = 0;
         Loader_PublishEntries(D_800782F4);
         sp_LoadReady = 0;
         Thread_Open(2, Loader_Thread);
@@ -758,6 +758,6 @@ void Loader_QueueEntry(s32 i, s32 start) {
 
 #ifndef VERSION_JP
 /* Queue sound data entry i and save the resulting destination cursor. */
-void Loader_QueueSound(s32 i) { Loader_PublishEntries(D_80078EB0[i]); D_1F8002AC = D_1F800298; }
+void Loader_QueueSound(s32 i) { Loader_PublishEntries(D_80078EB0[i]); sp_SoundLoadEnd = sp_LoaderAllocPtr; }
 #endif
 

@@ -271,7 +271,7 @@ not 32 and `g_GameplayActive` is 1. State 2 waits for mode 32 to resume.
 segment 2 with speed `0x400`. Modes 1 and 2 add 32 to the speed per
 update, up to `0xC00`, and advance the distance along the path. Mode 1
 ends at segment `0x66` and sets the first active object in the list at
-`D_1F80026C` to state 2. Mode 2 ends at segment `0x6C` and sets `D_8009BCDD`
+`sp_ObjList5Saved` to state 2. Mode 2 ends at segment `0x6C` and sets `D_8009BCDD`
 to 3 and the counters at `g_NextStage` and `g_NextEntry`. Mode 3 keeps
 moving until segment `0x77` and sets the current task's `unk4C` to 7
 while `D_8009BCDD` is 1. Each update then

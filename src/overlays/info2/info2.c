@@ -491,7 +491,7 @@ void info2_SetModeDirAnim(Obj *obj, s16 mode, u16 dir) {
 }
 
 extern u8 D_800118F0[];
-extern s32 D_1F8002F0[];
+extern s32 sp_AreaSpriteModels[];
 extern u8 g_HudHealth;
 
 /* Probably: player setup, as info func_800E79A4. The facing set for stages
@@ -549,7 +549,7 @@ void info2_PlayerInitFromMode(Obj *obj) {
         obj->unk9A = g_HudHealth;
         obj->health = g_GameState.unk38;
         obj->depth = -8;
-        obj->model = D_1F8002F0[0];
+        obj->model = sp_AreaSpriteModels[0];
         obj->anim = D_80010814;
         Anim_ReloadCountdown(obj);
         info2_SpawnChild3A(obj);
@@ -2106,14 +2106,14 @@ void info2_MapMarker(Obj *obj) {
 }
 
 extern u8 *info2_mapCellFlags; /* map cell flags */
-extern u16 *D_1F800390;
-extern u8 *D_1F800394;
+extern u16 *sp_MapViewHeader;
+extern u8 *sp_MapViewClut;
 extern u16 LoadClut(void *clut, s32 x, s32 y);
 
 /* Map screen setup: reads the map header (width, height) and 16 KB of cell
    flags from the loaded file, then sets up texture pages and the CLUT. */
 void info2_MapLoad(void) {
-    u16 *hdr = D_1F800390;
+    u16 *hdr = sp_MapViewHeader;
     u8 **clut;
     u8 *src;
     s32 i;
@@ -2127,8 +2127,8 @@ void info2_MapLoad(void) {
         info2_mapCellFlags[i] = *src++;
     }
     clut = &g_MapView.clutData;
-    *clut = D_1F800394;
-    g_MapView.img = D_1F800394 + 0x220;
+    *clut = sp_MapViewClut;
+    g_MapView.img = sp_MapViewClut + 0x220;
     g_MapView.tpage0 = GetTPage(1, 0, 0x300, 0);
     g_MapView.clut0 = LoadClut(*clut + 0x14, 0x80, 0x1FE);
     g_MapView.tpage1 = GetTPage(1, 0, 0x380, 0);

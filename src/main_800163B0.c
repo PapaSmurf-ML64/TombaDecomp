@@ -5,8 +5,8 @@ extern FrameBuffer *sp_DrawFrameBuffer;   /* buffer being drawn this frame */
 void Gfx_CompactOTLinks(void *);
 void DrawOTag(void *);
 
-extern s32 D_1F8002A0, sp_TimerEvent;
-extern u8 D_1F8001BD, D_1F8001BE, D_1F8001BF;
+extern s32 sp_LoaderRingRead, sp_TimerEvent;
+extern u8 sp_DebugDispAdjust, sp_DebugPauseToggle, sp_DebugStepMode;
 extern s16 D_8009AFE8[];
 extern u8 D_800A1890[];
 
@@ -85,13 +85,13 @@ void Game_Main(void) {
             D_8009C8A8 = D_800A1890 + sp_CurBufIdx * 0x780;
             Thread_Schedule();
         }
-        if (D_1F8001EC) {
+        if (sp_DrawSyncEnable) {
             DrawSync(0);
         }
-        while (sp_VSyncCount < D_1F8001EA) {
+        while (sp_VSyncCount < sp_VSyncTarget) {
             /* The event callback increments the tick counter. */
         }
-        if (!D_1F8001EC) {
+        if (!sp_DrawSyncEnable) {
             ResetGraph(1);
         }
 
@@ -124,8 +124,8 @@ void Game_Main(void) {
         /* Retry until the drive accepts the mode command. */
     }
     DecDCTReset(0);
-    D_1F8002A0 = 0;
-    D_1F80029C = 0;
+    sp_LoaderRingRead = 0;
+    sp_LoaderRingWrite = 0;
     Gfx_Init();
     GsSetOrign(1, 1);
     Sound_Init();
@@ -151,17 +151,17 @@ void Game_Main(void) {
             D_8009C8A8 = D_800A1890 + sp_CurBufIdx * 0x780;
             Thread_Schedule();
         }
-        if (D_1F8001EC) {
+        if (sp_DrawSyncEnable) {
             DrawSync(0);
         }
-        while (sp_VSyncCount < D_1F8001EA) {
+        while (sp_VSyncCount < sp_VSyncTarget) {
             /* The event callback increments the tick counter. */
         }
-        if (!D_1F8001EC) {
+        if (!sp_DrawSyncEnable) {
             ResetGraph(1);
         }
 
-        if (D_1F8001BD && (sp_ResetFlag | sp_PauseFlag)) {
+        if (sp_DebugDispAdjust && (sp_ResetFlag | sp_PauseFlag)) {
             while (~*buttons & 0x200) {
                 if (~*buttons & 0x80) {
                     D_8009AFE8[0] -= 4;
@@ -199,19 +199,19 @@ void Game_Main(void) {
             break;
         }
 
-        if (D_1F8001BF) {
+        if (sp_DebugStepMode) {
             if (!sp_MainState && (sp_ResetFlag | sp_PauseFlag) && sp_LoadReady == 1) {
                 if (sp_PadPressed & 0x400) {
                     sp_FrameTime = 0x8000 - sp_FrameTime;
                 }
             }
-        } else if (D_1F8001BE) {
+        } else if (sp_DebugPauseToggle) {
             if (!sp_MainState && (sp_ResetFlag | sp_PauseFlag) && sp_LoadReady == 1) {
                 if (sp_PadPressed & 0x400) {
-                    D_1F8001EE = 1 - D_1F8001EE;
-                    sp_FrameTime = D_1F8001EE << 15;
+                    sp_DebugPaused = 1 - sp_DebugPaused;
+                    sp_FrameTime = sp_DebugPaused << 15;
                 }
-                if (D_1F8001EE) {
+                if (sp_DebugPaused) {
                     sp_FrameTime = 0x8000;
                     if (sp_PadPressed & 0x100) {
                         sp_FrameTime = 0;
