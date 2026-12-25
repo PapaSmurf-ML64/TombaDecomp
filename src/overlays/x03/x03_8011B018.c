@@ -3,7 +3,7 @@
 /* The swing animation index spans unkAC and unkAD. */
 #define SWING_ANIM(obj) (*(s16 *)((u8 *)(obj) + 0xAC))
 
-extern u8 D_8009C62A;
+extern u8 g_X03PuzzleState;
 extern void *x03_actorAnimD;
 
 /* Swing around the center angle and count the remaining half swings. */
@@ -236,7 +236,7 @@ void x03_WindUpSwingLaunchPlayer(Obj *obj) {
 }
 
 extern void *x03_targetAnimA;
-extern s16 D_8007B8B8, D_8007B8BA;
+extern s16 g_TargetAimX, g_TargetAimY;
 
 /* Move the player toward the paired object or a fixed destination. */
 void x03_MovePlayerTowardPairedObj(Obj *obj) {
@@ -302,8 +302,8 @@ void x03_MovePlayerTowardPairedObj(Obj *obj) {
         obj->y.h.i -= 48;
         break;
     case 2:
-        x = &D_8007B8B8;
-        obj->slopeAngle = Math_Atan2(*x - g_PlayerXRef[1], D_8007B8BA - g_PlayerY) & 255;
+        x = &g_TargetAimX;
+        obj->slopeAngle = Math_Atan2(*x - g_PlayerXRef[1], g_TargetAimY - g_PlayerY) & 255;
         dy = (obj->velX * g_SinTable256[obj->slopeAngle]) >> 12;
         dx = (obj->velX * g_CosTable256[obj->slopeAngle]) >> 12;
         g_Player.xRef->w += dx * 256;
@@ -314,7 +314,7 @@ void x03_MovePlayerTowardPairedObj(Obj *obj) {
         }
         /* Reduce speed before checking the vertical distance. */
         *(volatile s16 *)&obj->velX = 1024;
-        dx = g_PlayerY - D_8007B8BA + 16;
+        dx = g_PlayerY - g_TargetAimY + 16;
         if ((u16)dx > 32) {
             break;
         }
@@ -322,7 +322,7 @@ void x03_MovePlayerTowardPairedObj(Obj *obj) {
         g_EventLocked = 0;
         obj->substate = 0;
         obj->substate2 = 0;
-        D_8009C62A = 1;
+        g_X03PuzzleState = 1;
         g_Player.xRef->h.i = 2963;
         g_Player.y.h.i = -1156;
         obj->drawMode = 2;
@@ -339,7 +339,7 @@ void x03_BringPlayerSwingResumeSwinging(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        if (D_8009C62A == 2) {
+        if (g_X03PuzzleState == 2) {
             obj->velX = 2048;
             g_InputLocked = 1;
             g_EventLocked = 1;
@@ -399,7 +399,7 @@ void x03_BringPlayerSwingResumeSwinging(Obj *obj) {
         break;
     case 2:
         if (Anim_Tick(obj)) {
-            D_8009C62A = 0;
+            g_X03PuzzleState = 0;
             obj->substate = 3;
             obj->substate2 = 0;
             SWING_ANIM(obj) = 3;
@@ -591,7 +591,7 @@ void x03_SetUpSwingChildDispatch(Obj *obj) {
             child->originY = child->y.h.i * 65536;
             child->parent = obj;
         }
-        if ((obj->variant & 8) && D_8009C62A) {
+        if ((obj->variant & 8) && g_X03PuzzleState) {
             g_InputLocked = 1;
             g_EventLocked = 1;
             /* Set the angle and Y position before starting the catch. */
@@ -1022,7 +1022,7 @@ void x03_SelectObjsStartingStateArea(Obj *obj) {
         obj->substate3 = 0;
 #endif
     }
-    trigger = &D_8009C62A;
+    trigger = &g_X03PuzzleState;
     if (*trigger == 1) {
         obj->active = 5;
         obj->state = 5;

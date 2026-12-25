@@ -8,7 +8,7 @@ s32 x00_PlayerReachedThreshold(void) {
 #ifdef VERSION_JP
 extern u16 sp_BtnCancel;
 #endif
-extern u8 D_8009C371, D_800A5402;
+extern u8 D_8009C371, g_PlayerHitFlagAlt;
 extern s16 g_PlayerVelX, g_PlayerVelY;
 extern void *x00_npcAnimE, *D_8013A47C, *x00_npcAnimC, *D_8013A484, *D_8013A488, *D_8013A490;
 extern struct SpawnDesc D_80138A08;
@@ -140,7 +140,7 @@ void x00_CoordPlayerMoveDialogLinked(Obj *obj) {
             break;
         case 1:
             g_PlayerParent->state = 3;
-            D_800A5402 = 0;
+            g_PlayerHitFlagAlt = 0;
             (*message)++;
             *(volatile s16 *)&obj->clut = 120;
             pos[0].h.i = actor->x.h.i;

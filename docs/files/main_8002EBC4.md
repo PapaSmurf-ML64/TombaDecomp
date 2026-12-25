@@ -167,13 +167,13 @@ the player's integer Y plus 4. The final value of object byte
 `0xF` is `g_PlayerDepth` plus a table offset. The first
 halfword through `g_PlayerAnim` indexes the signed-byte table
 at `g_PlayerFrameToPose`. That result selects the offset byte in
-`D_80011F0D` with a stride of four. If `g_PlayerParasolFlag` is
+`g_PlayerPoseDepthOffsets` with a stride of four. If `g_PlayerParasolFlag` is
 zero, the update sets lifecycle byte 4 to 3.
 
 ## Player-aligned sprite in `Obj_TrackPlayerHeight`
 
 State 0 runs only when substate byte 5 is zero. It puts the
-address of `D_80014CB4` at object offset `0x24`, calls
+address of `g_FollowPlayerAnim` at object offset `0x24`, calls
 `Anim_ReloadCountdown`, copies the player's inline integer X and Z,
 and sets state 1 with substate 0.
 

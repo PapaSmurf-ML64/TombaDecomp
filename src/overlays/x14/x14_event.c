@@ -453,7 +453,7 @@ void x14_PullInLinkedObjBounce(Obj *obj) {
             obj->substate2++;
             Seq_PrepareStage(1);
             bit = D_80124FAC[g_Area];
-            D_800A38BD = 4;
+            g_CutsceneStage = 4;
             g_GameState.unk98B |= 1 << bit;
             Inventory_Remove(D_80124FA4[g_Area], 1);
         }

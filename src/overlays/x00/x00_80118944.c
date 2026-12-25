@@ -318,7 +318,7 @@ void x00_SpawnOrbitGroup(s16 x, s16 y, s16 z, u8 subtype) {
 #ifdef VERSION_JP
     if (!(g_AbilityFlags & 1)) return;
 #endif
-    if (D_8009BCCE >= 3) return;
+    if (g_FogClearPhase >= 3) return;
     parent = Actor_AllocEffect();
     if (!parent) return;
     parent->active = 1;

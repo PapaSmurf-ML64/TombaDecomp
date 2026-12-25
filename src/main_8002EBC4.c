@@ -81,7 +81,7 @@ void Obj_FollowParentOffset(u8 *o) {
 }
 
 extern s8 g_PlayerFrameToPose[];
-extern u8 D_80011F0D[][4];
+extern u8 g_PlayerPoseDepthOffsets[][4];
 
 /* Follow the player and select the variant-1 sprite's frame and rotation. */
 void Obj_FollowPlayerVariant1(u8 *o) {
@@ -116,7 +116,7 @@ void Obj_FollowPlayerVariant1(u8 *o) {
     obj->y.h.i = g_Player.y.h.i + 4;
     obj->xRef2->h.i = g_Player.xRef2->h.i;
     obj->depth = g_Player.depth + 1;
-    obj->depth = g_Player.depth + D_80011F0D[g_PlayerFrameToPose[*(u16 *)g_Player.anim]][0];
+    obj->depth = g_Player.depth + g_PlayerPoseDepthOffsets[g_PlayerFrameToPose[*(u16 *)g_Player.anim]][0];
     if (!g_Player.padC8[1]) {
         obj->state = 3;
     }
@@ -223,14 +223,14 @@ void Player_SpawnShadowEffect(void) {
     }
 }
 
-extern u8 D_80014CB4[];
+extern u8 g_FollowPlayerAnim[];
 
 /* Track the player's position and choose the sprite height. */
 void Obj_TrackPlayerHeight(Obj *obj) {
     switch (obj->state) {
     case 0:
         if (obj->substate == 0) {
-            obj->anim = D_80014CB4;
+            obj->anim = g_FollowPlayerAnim;
             Anim_ReloadCountdown(obj);
             /* Store X before reading the player state. */
             *(volatile s16 *)&obj->x.h.i = g_Player.x.h.i;

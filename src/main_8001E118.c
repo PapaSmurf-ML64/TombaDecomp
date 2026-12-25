@@ -184,7 +184,7 @@ void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg) {
     }
     first = 0;
     {
-        u8 *bc9b = &D_8009BC9B;
+        u8 *bc9b = &g_StageLayoutActive;
         *bc9b = 1;
         special = 0;
         for (; *p != -1; p += 4) {
@@ -355,7 +355,7 @@ void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg) {
     first = 0;
     special = 0;
     p = table[i];
-    D_8009BC9B = 1;
+    g_StageLayoutActive = 1;
 #ifdef VERSION_EU
     num = 0;
 #endif

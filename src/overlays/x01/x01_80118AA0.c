@@ -1635,7 +1635,7 @@ typedef struct SwingPoint {
     s16 speed, unk20;
 } SwingPoint;
 
-extern SwingPoint g_SwingPoints[], D_800A37FA[];
+extern SwingPoint g_SwingPoints[], g_SwingPointsAlt[];
 
 typedef struct SwingSample {
     s16 step, count, index, activeIndex, pivot;
@@ -1645,12 +1645,12 @@ typedef struct SwingSample {
 extern s16 g_SwingAngle[][17];
 extern SwingPoint D_8013B7D0[];
 /* The split names individual fields in the array of 34-byte swing points. */
-extern s16 g_SwingSegCount[][17], g_SwingRadius[][17], D_800A37E2[][17];
-extern s16 g_SwingPointZ[][17], D_800A37E0[][17], g_SwingPointY[][17];
-extern s16 D_800A37DE[][17], D_800A37F6[][17], D_800A384C;
+extern s16 g_SwingSegCount[][17], g_SwingRadius[][17], g_SwingBaseZ[][17];
+extern s16 g_SwingPointZ[][17], g_SwingBaseY[][17], g_SwingPointY[][17];
+extern s16 g_SwingBaseX[][17], g_SwingActiveFlags[][17], g_SwingLastSegCount;
 extern SwingSample g_SwingSampleBuf;
 /* Keep the active index store ahead of the child lookup. */
-extern struct { s16 index; } D_800A5826;
+extern struct { s16 index; } g_SwingSampleIdx;
 extern u8 D_8013B7C8[];
 
 void x01_ComputePosArcTwoSwing(SwingSample *sample);
@@ -1677,9 +1677,9 @@ void x01_BuildLinkedPathSwingPts(Obj *obj) {
         if (!obj->parent) {
             prev = obj;
             for (j = 0; j < 6; j++) {
-                g_SwingPointZ[j][0] = D_800A37E2[j][0];
-                g_SwingPointY[j][0] = D_800A37E0[j][0] - Math_CosScale((u8)g_SwingAngle[j][0], g_SwingRadius[j][0]);
-                g_SwingPoints[j].x = D_800A37DE[j][0] + Math_SinScale((u8)g_SwingAngle[j][0], g_SwingRadius[j][0]);
+                g_SwingPointZ[j][0] = g_SwingBaseZ[j][0];
+                g_SwingPointY[j][0] = g_SwingBaseY[j][0] - Math_CosScale((u8)g_SwingAngle[j][0], g_SwingRadius[j][0]);
+                g_SwingPoints[j].x = g_SwingBaseX[j][0] + Math_SinScale((u8)g_SwingAngle[j][0], g_SwingRadius[j][0]);
                 for (i = 0; i < g_SwingSegCount[j][0]; i++) {
                     if (i == 0 && j == 0) {
                         obj->drawMode = 17;
@@ -1736,7 +1736,7 @@ void x01_BuildLinkedPathSwingPts(Obj *obj) {
                             *(s16 *)((u8 *)part + 0xC0) = part->z.h.i;
                         }
                         /* The original assumes the last allocation succeeded here. */
-                        if (j == 3 && i == D_800A384C - 1) {
+                        if (j == 3 && i == g_SwingLastSegCount - 1) {
                             extra = Stage_SpawnFlaggedEntry(D_8013B7C8);
                             if (extra) {
                                 extra->active = 1;
@@ -1756,7 +1756,7 @@ void x01_BuildLinkedPathSwingPts(Obj *obj) {
     case 1:
         sample = &g_SwingSampleBuf;
         if (!obj->parent) {
-            D_800A5826.index = -1;
+            g_SwingSampleIdx.index = -1;
             for (part = obj->child; part; part = part->child) {
                 if ((part->hitFlag || (part->subtype >= 4 && g_PlayerXRef[1] >= 1456)) &&
                     part->variant >= 3 && g_SwingSegCount[part->subtype][0] - part->variant >= 4) {
@@ -1764,7 +1764,7 @@ void x01_BuildLinkedPathSwingPts(Obj *obj) {
                     if (sample->activeIndex != *(u16 *)&obj->unkC2) {
                         s32 k;
                         for (k = 5 * sizeof(SwingPoint); k >= 0; k -= sizeof(SwingPoint)) {
-                            *(s16 *)((u8 *)D_800A37F6 + k) = 1;
+                            *(s16 *)((u8 *)g_SwingActiveFlags + k) = 1;
                         }
                     }
                     sample->pivot = part->variant;
@@ -1908,7 +1908,7 @@ void x01_AdvancePtAngleRemainsLimit(Obj *obj) {
         point->x = point->centerX + rsin(point->angle) * point->radius / 4096;
         point->tilt = (point->angle - 4096) / 2 + 100;
     }
-    point = &D_800A37FA[obj->subtype];
+    point = &g_SwingPointsAlt[obj->subtype];
     if (point->angle > point->minAngle) {
         if (point->speed == 1) {
             Sound_PlayGetChannel(76);

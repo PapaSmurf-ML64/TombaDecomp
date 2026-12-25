@@ -2697,7 +2697,7 @@ void x01_FollowPlayerRunEvent12(Obj *obj) {
 extern void *x01_npcAnimF, *x01_npcAnimA;
 extern void *D_8013D1B0, *D_8013D1AC, *D_8013D154, *D_8013D150;
 extern volatile u32 sp_AuxSpriteModel1;
-extern u16 D_8009C628;
+extern u16 g_X01SolvedBits;
 
 /* Select the area animation and retire both objects if the progress bit is set. */
 void x01_SelectAreaAnimRetireObjs(Obj *obj) {
@@ -2742,7 +2742,7 @@ void x01_SelectAreaAnimRetireObjs(Obj *obj) {
     obj->dispatchList |= 0x80;
     Anim_ReloadCountdown(obj);
     obj->state++;
-    if ((D_8009C628 >> (obj->variant - 1)) & 1) {
+    if ((g_X01SolvedBits >> (obj->variant - 1)) & 1) {
         obj->state = 3;
         obj->child->state = 3;
     }
@@ -2828,7 +2828,7 @@ void x01_RecordVariantCapProgCounter(Obj *obj) {
     u8 variant = obj->variant;
 
     if (variant) {
-        u16 *flags = &D_8009C628;
+        u16 *flags = &g_X01SolvedBits;
         *flags |= 1 << (variant - 1);
     }
     progress = &g_EvSaveTheDwarves;
@@ -3177,7 +3177,7 @@ void x01_ChooseStageSpecificModelDispatch(Obj *obj) {
 Obj *x01_SpawnNumberedStageActor(s16 flags, s16 value, s16 number, s16 x, s16 y, s16 z) {
     Obj *obj;
 
-    if (number && !((D_8009C628 >> (number - 1)) & 1)) {
+    if (number && !((g_X01SolvedBits >> (number - 1)) & 1)) {
         obj = Actor_AllocEnemy();
         if (obj) {
             obj->active = 1;

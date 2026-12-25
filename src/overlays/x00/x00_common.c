@@ -844,9 +844,9 @@ void common_DirFlagsFromPad(Obj *o) {
 }
 
 extern u8 g_SharedObjAnimA[];
-extern u8 D_800109E8[];
-extern u8 D_80010A6C[];
-extern u8 D_80011340[];
+extern u8 g_SharedObjAnimI[];
+extern u8 g_SharedObjAnimJ[];
+extern u8 g_SharedObjAnimL[];
 
 /* Select an animation and map the current frame to its new sequence. */
 void common_SwitchAnimMapFrame(Obj *o, u16 animation) {
@@ -932,7 +932,7 @@ void common_SwitchAnimMapFrame(Obj *o, u16 animation) {
         case 16: case 33: frame = 15; break;
 #endif
         }
-        o->anim = D_800109E8;
+        o->anim = g_SharedObjAnimI;
         Anim_Step(o, frame);
         break;
     case 3:
@@ -973,7 +973,7 @@ void common_SwitchAnimMapFrame(Obj *o, u16 animation) {
         case 17: case 39: frame = 15; break;
 #endif
         }
-        o->anim = D_80010A6C;
+        o->anim = g_SharedObjAnimJ;
         Anim_Step(o, frame);
         break;
     case 33:
@@ -998,7 +998,7 @@ void common_SwitchAnimMapFrame(Obj *o, u16 animation) {
         case 230: frame = 0; break;
 #endif
         }
-        o->anim = D_80011340;
+        o->anim = g_SharedObjAnimL;
         Anim_Step(o, frame);
         break;
     }
@@ -1105,7 +1105,7 @@ void common_SetAnimFromStatus(Obj *o) {
     o->anim = table.animation[*(u16 *)(g_PlayerWork + 0x2C)];
 }
 
-extern u8 D_80010D6C[];
+extern u8 g_SharedObjAnimK[];
 
 /* Reset contact flags and select the next action from the contact type. */
 void common_SelectActionFromContact(Obj *o, s32 mode) {
@@ -1137,7 +1137,7 @@ void common_SelectActionFromContact(Obj *o, s32 mode) {
     case 3:
         if ((u16)(o->velX2 + 448) > 896)
             g_PlayerWork[5] = 1;
-        o->anim = D_80010D6C;
+        o->anim = g_SharedObjAnimK;
         Anim_ReloadCountdown(o);
         o->depth = 0;
         o->originX = g_LinkedObj->xRef->h.i + o->unkB8 + 4;
@@ -1977,7 +1977,7 @@ void common_UpdateSelectedAnim76(Obj *o) {
 }
 #endif
 
-extern u8 g_SharedObjAnimF[], D_8001152C[], D_8009C36C;
+extern u8 g_SharedObjAnimF[], g_SharedObjAnimM[], D_8009C36C;
 s32 common_PlayerStateStubD464(void);
 void common_UpdateHorizSpeed(Obj *);
 
@@ -2009,7 +2009,7 @@ void common_PlayerStandingUpdate(Obj *o) {
             if ((u32)(*(u16 *)o->anim - 269) >= 7)
                 o->anim = g_SharedObjAnimF;
             else
-                o->anim = D_8001152C;
+                o->anim = g_SharedObjAnimM;
 #endif
             Anim_ReloadCountdown(o);
             h = g_PlayerWork;
@@ -8668,7 +8668,7 @@ typedef struct {
 } ObjPosSave32;
 
 extern u8 g_SharedObjAnimG[];
-extern u8 D_80011818[];
+extern u8 g_SharedObjAnimN[];
 
 /* Probably: player fall/recovery/respawn sequence (cases 0..9). */
 void common_PlayerFallRespawn(Obj *o) {
@@ -8852,7 +8852,7 @@ void common_PlayerFallRespawn(Obj *o) {
         common_SelectStageRecoveryPoint(o, 0);
         break;
     case 5:
-        o->anim = D_80011818;
+        o->anim = g_SharedObjAnimN;
         Anim_Step(o, 0);
         o->substate2++;
     case 6:
@@ -17268,7 +17268,7 @@ void common_FootstepSfxAndWallAnim(Obj *o) {
     }
 }
 
-extern s32 D_800A53F4;
+extern s32 g_PlayerScale;
 
 /* Scan active interactable objects in front of the player when the action button is pressed. */
 s32 common_PlayerStateStubD464(void) {
@@ -17335,7 +17335,7 @@ s32 common_PlayerStateStubD464(void) {
                         }
                     }
                 finish:
-                    D_800A53F4 = 1;
+                    g_PlayerScale = 1;
                     o->onFlaggedCell = found;
                     if (found)
                         sp_ScanCount = 0;

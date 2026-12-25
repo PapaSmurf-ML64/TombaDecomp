@@ -987,13 +987,13 @@ void x01_UpdateModelOnContactMove(Obj *obj) {
             substate = obj->substate;
             switch (substate) {
             case 0:
-                if (D_800A38BD == 4) {
+                if (g_CutsceneStage == 4) {
                     obj->depth = 0;
                     obj->substate++;
                 }
                 break;
             case 1:
-                if (D_800A38BD == 7) {
+                if (g_CutsceneStage == 7) {
                     obj->substate = substate + 1;
                 }
                 break;
@@ -1006,7 +1006,7 @@ void x01_UpdateModelOnContactMove(Obj *obj) {
             substate = obj->substate;
             switch (substate) {
             case 0:
-                if (D_800A38BD == 4) {
+                if (g_CutsceneStage == 4) {
                     obj->substate = substate + 1;
                 }
                 break;

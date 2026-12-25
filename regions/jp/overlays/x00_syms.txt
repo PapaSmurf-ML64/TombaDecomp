@@ -1,6 +1,6 @@
 // JP x00 overlay symbols (100% C common + area)
 g_PlayerIdleAnim = 0x800109F0; // absolute:True
-D_80011F0C = 0x80011AD8; // absolute:True
+g_PlayerPoseFrames = 0x80011AD8; // absolute:True
 g_MoveTableBounceD = 0x800716D0; // absolute:True
 g_MoveTableBounceB = 0x800716DC; // absolute:True
 g_MoveTableBounceJ = 0x80071700; // absolute:True
@@ -25,8 +25,8 @@ D_8009C36D = 0x8009EBAD; // absolute:True
 g_InvKeyToOlPond = 0x8009ECE7; // absolute:True
 g_CamTargetOffset = 0x800A60B0; // absolute:True
 g_CamPitchOffset = 0x800A60B8; // absolute:True
-D_800A53FC = 0x800A7BDC; // absolute:True
-D_800A5402 = 0x800A7BE2; // absolute:True
+g_PlayerModelFlag = 0x800A7BDC; // absolute:True
+g_PlayerHitFlagAlt = 0x800A7BE2; // absolute:True
 g_PlayerVelX2 = 0x800A7BF4; // absolute:True
 g_PlayerVelX = 0x800A7BF8; // absolute:True
 g_PlayerVelY = 0x800A7BFA; // absolute:True

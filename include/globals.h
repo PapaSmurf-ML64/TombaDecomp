@@ -153,7 +153,7 @@ extern void *g_FollowDefaultAnim;
 extern Obj *g_HeldObj;
 extern Obj *g_LinkedObj;
 extern u8 *g_CurrentEffect;
-extern u8 g_PlayerTempFlags[], D_8009BCCE, g_KeepBgmOnEntry;
+extern u8 g_PlayerTempFlags[], g_FogClearPhase, g_KeepBgmOnEntry;
 extern u8 g_CameraTransitionFlag, g_HudHidden;
 extern s32 g_PlayerRotZ;
 extern Obj *g_PlayerParent;
@@ -227,7 +227,7 @@ extern u8 g_GameplayActive;
 extern s16 g_PlayerX; /* player x */
 extern s16 sp_CameraY, sp_CameraZ;
 extern void (*g_InfoObjHandlers[])(Obj *);
-extern u8 g_InputLocked, g_EventLocked, g_FadeMode, D_800A38BD;
+extern u8 g_InputLocked, g_EventLocked, g_FadeMode, g_CutsceneStage;
 extern s32 g_CamTargetOffset, sp_CamTargetY, sp_CamTargetX;
 extern u8 *sp_ModelFile; /* loaded model file: count, then offsets */
 extern s16 g_CosTable256[];
@@ -282,7 +282,7 @@ extern u8 D_8009C343;
 extern u8 D_8009C344[];
 extern s32 g_LoadWaitFrames;
 extern u16 g_RawPad1Buttons;
-extern u8 D_8009BC9B;
+extern u8 g_StageLayoutActive;
 extern u8 g_SpawnedType1FCount; /* g_GameState.unk21 */
 extern u8 g_MaxHealthStep; /* maximum health increment */
 extern u8 *g_ScriptBytecode; /* current script bytecode */

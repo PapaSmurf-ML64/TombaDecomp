@@ -46,7 +46,7 @@ void x00_TriggerAreaZeroEventPan(X00Pan *pan) {
         if (g_Area != 0) break;
         if (player->x.h.i >= pan->high) player->x.h.i = pan->high;
         if (!g_GameState.unk0 && player->x.h.i >= 1182 && player->y.h.i < -231) {
-            D_8009BCCE = 1;
+            g_FogClearPhase = 1;
             pan->phase++;
             Audio_StartUncachedEntry(2, 0, 1);
 #ifndef VERSION_JP
@@ -86,7 +86,7 @@ void x00_TriggerAreaZeroEventPan(X00Pan *pan) {
                 Movie_SeekAndStartCd(2);
                 pan->phase++;
             } else if (player->x.h.i < 1182) {
-                D_8009BCCE = 2;
+                g_FogClearPhase = 2;
                 pan->phase--;
             }
         }
@@ -151,7 +151,7 @@ void x00_TriggerAreaZeroEventPan(X00Pan *pan) {
                 g_CameraTransitionFlag = 1;
             }
         } else {
-            D_8009BCCE = 3;
+            g_FogClearPhase = 3;
             g_PlayerTempFlags[0] = 0;
             sp_FadeLevel = 2;
             Sound_StopAll();
@@ -208,11 +208,11 @@ void x00_AreaUpdate(X00Pan *obj) {
         } else {
             obj->callback = 1;
             obj->unk5++;
-            if (D_8009BCCE == 3 || g_EvClearTheFog == 255) {
+            if (g_FogClearPhase == 3 || g_EvClearTheFog == 255) {
                 obj->callback = 0;
                 obj->high = obj->savedHigh;
-            } else if (D_8009BCCE == 1) {
-                D_8009BCCE = 2;
+            } else if (g_FogClearPhase == 1) {
+                g_FogClearPhase = 2;
             }
         }
         break;
@@ -895,7 +895,7 @@ void x00_OffsetFourVtxMoveX(Obj *obj) {
 void x00_SlideSpriteLeftEventReturn(Obj *obj) {
     switch (obj->substate) {
     case 0:
-        if (D_8009BCCE == 3 || g_EvClearTheFog == 255) {
+        if (g_FogClearPhase == 3 || g_EvClearTheFog == 255) {
             obj->state = 3;
             break;
         }
@@ -907,7 +907,7 @@ void x00_SlideSpriteLeftEventReturn(Obj *obj) {
         obj->substate++;
         /* fall through */
     case 1:
-        switch (D_8009BCCE) {
+        switch (g_FogClearPhase) {
         case 0:
             break;
         case 1:
@@ -926,7 +926,7 @@ void x00_SlideSpriteLeftEventReturn(Obj *obj) {
         x00_OffsetFourVtxMoveX(obj);
         obj->inView = 1;
         ObjList3_Push(obj);
-        switch (D_8009BCCE) {
+        switch (g_FogClearPhase) {
         case 0:
         case 1:
             break;
@@ -945,7 +945,7 @@ void x00_SlideSpriteLeftEventReturn(Obj *obj) {
             obj->substate = 0;
             break;
         }
-        switch (D_8009BCCE) {
+        switch (g_FogClearPhase) {
         case 0:
             break;
         case 1:

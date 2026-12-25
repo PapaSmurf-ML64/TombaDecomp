@@ -610,13 +610,13 @@ void info2_TwoSpeakerDialogue(Obj *obj) {
     }
 }
 
-extern Obj *D_8009E648;
+extern Obj *g_SceneSpeakerObjE;
 extern u8 D_8009C306;
 
 /* Run the dialogue, advance the progress counters, and restore player control. */
 void info2_RunDialogue(Obj *obj) {
     s32 phase = obj->substate2;
-    Obj *speaker = D_8009E648;
+    Obj *speaker = g_SceneSpeakerObjE;
 
     switch (phase) {
     case 0: {
@@ -1564,14 +1564,14 @@ props:
     }
 }
 
-extern Obj *D_8009E65C, *D_8009E664;
+extern Obj *g_SceneGroupFirstObj, *g_SceneGroupLastObj;
 void info2_SetDirAnimIfChangedB(Obj *obj, s32 mode, s32 arg);
 
 /* Run the two-message scene, fade down and move the last actor before returning control. */
 void info2_TwoMsgFadeScene(Obj *obj) {
-    Obj *first = D_8009E65C;
+    Obj *first = g_SceneGroupFirstObj;
     Obj *second = g_SceneSpeakerObjB;
-    Obj *last = D_8009E664;
+    Obj *last = g_SceneGroupLastObj;
     SPos pos;
 
     switch (obj->substate2) {

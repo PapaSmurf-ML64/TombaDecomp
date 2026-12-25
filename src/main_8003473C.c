@@ -15,8 +15,8 @@ extern s8 g_PlayerActiveWeapons;
 extern u8 g_PlayerWeaponCancel;
 extern u8 *g_CurrentEffect;
 
-extern s16 D_80011040[], D_80011048[], D_80011050[];
-extern s16 D_800110D0[], D_800110D8[], D_800110E0[];
+extern s16 g_PlayerAnimSeqA0[], g_PlayerAnimSeqA1[], g_PlayerAnimSeqA2[];
+extern s16 g_PlayerAnimSeqA3[], g_PlayerAnimSeqA4[], g_PlayerAnimSeqA5[];
 #ifdef VERSION_JP
 extern s16 D_jp_800114C8[], D_jp_800114F4[];
 extern void func_jp_800EF1C8(s32, s32, s32, s32);
@@ -31,15 +31,15 @@ void Player_SelectAnimTable(Obj *obj) {
         case 1:
         case 2:
         case 3:
-            g_PlayerAnim = D_80011040;
+            g_PlayerAnim = g_PlayerAnimSeqA0;
             break;
         case 4:
         case 5:
-            g_PlayerAnim = D_80011048;
+            g_PlayerAnim = g_PlayerAnimSeqA1;
             break;
         case 6:
         case 7:
-            g_PlayerAnim = D_80011050;
+            g_PlayerAnim = g_PlayerAnimSeqA2;
             break;
         }
         break;
@@ -49,15 +49,15 @@ void Player_SelectAnimTable(Obj *obj) {
         case 1:
         case 2:
         case 3:
-            g_PlayerAnim = D_800110D0;
+            g_PlayerAnim = g_PlayerAnimSeqA3;
             break;
         case 4:
         case 5:
-            g_PlayerAnim = D_800110D8;
+            g_PlayerAnim = g_PlayerAnimSeqA4;
             break;
         case 6:
         case 7:
-            g_PlayerAnim = D_800110E0;
+            g_PlayerAnim = g_PlayerAnimSeqA5;
             break;
         }
         break;
@@ -69,8 +69,8 @@ void Player_SelectAnimTable(Obj *obj) {
     }
 }
 
-extern s16 D_80011058[], D_80011060[], D_80011068[];
-extern s16 D_800110E8[], D_800110F0[], D_800110F8[];
+extern s16 g_PlayerAnimSeqC0[], g_PlayerAnimSeqC1[], g_PlayerAnimSeqC2[];
+extern s16 g_PlayerAnimSeqC3[], g_PlayerAnimSeqC4[], g_PlayerAnimSeqC5[];
 
 /* Choose the player's animation sequence by object mode and direction. */
 void Player_SelectAnimSeqA(Obj *obj) {
@@ -81,15 +81,15 @@ void Player_SelectAnimSeqA(Obj *obj) {
         case 1:
         case 2:
         case 3:
-            g_PlayerAnim = D_80011058;
+            g_PlayerAnim = g_PlayerAnimSeqC0;
             break;
         case 4:
         case 5:
-            g_PlayerAnim = D_80011060;
+            g_PlayerAnim = g_PlayerAnimSeqC1;
             break;
         case 6:
         case 7:
-            g_PlayerAnim = D_80011068;
+            g_PlayerAnim = g_PlayerAnimSeqC2;
             break;
         }
         break;
@@ -99,15 +99,15 @@ void Player_SelectAnimSeqA(Obj *obj) {
         case 1:
         case 2:
         case 3:
-            g_PlayerAnim = D_800110E8;
+            g_PlayerAnim = g_PlayerAnimSeqC3;
             break;
         case 4:
         case 5:
-            g_PlayerAnim = D_800110F0;
+            g_PlayerAnim = g_PlayerAnimSeqC4;
             break;
         case 6:
         case 7:
-            g_PlayerAnim = D_800110F8;
+            g_PlayerAnim = g_PlayerAnimSeqC5;
             break;
         }
         break;
@@ -964,7 +964,7 @@ void Thrown_InitStateFromC61A(u8 *obj) {
     }
 }
 
-extern u8 D_8007D638[];
+extern u8 g_TargetableTypes[];
 
 /* Local stack layout keeping target, origin and the 64-slot candidate list at their retail offsets. */
 typedef struct {
@@ -1004,7 +1004,7 @@ s16 Obj_PickNearestInAngle(u8 *arg) {
         cand = *queue++;
         sp_ScanCount--;
         if (cand->active & 1) {
-            if (D_8007D638[cand->type] != 0) {
+            if (g_TargetableTypes[cand->type] != 0) {
                 hits = 0;
                 v = obj->xRef2->h.i - cand->xRef2->h.i + 0x2D;
                 if ((u16)v < 0x5A) {
@@ -2016,8 +2016,8 @@ void Thrown_InitWindowAbovePlayer2(u8 *o) {
 #endif
 }
 
-extern s32 D_800A53C8; /* player 0x30 */
-extern s32 D_800A53CC; /* player 0x34 */
+extern s32 g_PlayerOriginX; /* player 0x30 */
+extern s32 g_PlayerOriginY; /* player 0x34 */
 extern s32 g_PlayerAttachObj;
 extern s16 g_PlayerGrappleDist, g_PlayerGrappleAngle;
 
@@ -2596,7 +2596,7 @@ void Thrown_SwingCharge(u8 *raw) {
 #undef THROW_GOAL
 #undef THROW_TIME
 
-extern s32 D_800A5420; /* player 0x88 */
+extern s32 g_PlayerRotY; /* player 0x88 */
 
 /* Probably "ride a moving platform": follow the linked object at 0x90
    (its unk40->unk2 / pos.y, +8 for type 2), moving self and the player by
@@ -2633,9 +2633,9 @@ void Obj_RidePlatform(u8 *o) {
             }
             (*(S16Pair **)(o + 0x40))->unk2 += dx;
             *(u16 *)(o + 0x16) += dy;
-            p = &D_800A53C8;
+            p = &g_PlayerOriginX;
             *p += (s16)dx;
-            D_800A53CC += (s16)dy;
+            g_PlayerOriginY += (s16)dy;
             *(u16 *)(o + 0x7C) = (*(S16Pair **)(l + 0x40))->unk2;
             if ((l[0x1C] & 0x7F) == 2) {
                 *(u16 *)(o + 0x7E) = *(u16 *)(l + 0x16) + 8;
@@ -2643,7 +2643,7 @@ void Obj_RidePlatform(u8 *o) {
                 *(u16 *)(o + 0x7E) = *(u16 *)(l + 0x16);
             }
         }
-        *(s32 *)(o + 0x8C) = D_800A5420;
+        *(s32 *)(o + 0x8C) = g_PlayerRotY;
         break;
     }
     if (g_PlayerSubstate != 0x32) {

@@ -491,7 +491,7 @@ void common_SpawnShortAreaEffect(s32 x, s32 y, s32 z, s32 suppress) {
 #ifdef VERSION_JP
         if (!(u8)option && g_Stage == 1 && g_Area < 2) {
 #else
-        if (!(u8)option && !D_8009BC9B && g_Stage == 1 && g_Area < 2) {
+        if (!(u8)option && !g_StageLayoutActive && g_Stage == 1 && g_Area < 2) {
 #endif
             s32 left = D_8009C217;
             s32 right = g_InvLeafButterfly;

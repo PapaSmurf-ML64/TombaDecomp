@@ -920,7 +920,7 @@ void common_SetHorizSpeedFromPad(Obj *o) {
 #endif
 }
 
-extern u8 D_8009C981;
+extern u8 g_MovementAccelShift;
 
 /* Adjust vertical speed with the down button and clamp it to the movement range. */
 void common_AdjustVertSpeedDownPad(Obj *o) {
@@ -940,7 +940,7 @@ void common_AdjustVertSpeedDownPad(Obj *o) {
 
     if (g_DualShockPads == 7) {
         register s32 base asm("a0") = 0x20;
-        accel = base >> (3 - D_8009C981);
+        accel = base >> (3 - g_MovementAccelShift);
     }
     if (g_PadHeld[0] & 0x40)
         actor->velY2 += accel;

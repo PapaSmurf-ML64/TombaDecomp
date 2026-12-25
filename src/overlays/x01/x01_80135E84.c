@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern PlayerFrameOffset D_80011F64[];
+extern PlayerFrameOffset g_PlayerPoseFrameOffsets[];
 extern void *x01_actorAnimsD[];
 
 /* Follow the player frame, then hop away and reset when off camera. */
@@ -44,7 +44,7 @@ void x01_FollowPlayerFrameHopReset(Obj *obj) {
             obj->depth = -7;
             obj->dirFlags = delta & 1;
         } while (0);
-        offset = D_80011F64 + g_PlayerFrameToPose[*(u16 *)g_PlayerAnim];
+        offset = g_PlayerPoseFrameOffsets + g_PlayerFrameToPose[*(u16 *)g_PlayerAnim];
         obj->anim = x01_actorAnimsD[offset->frame];
         if (offset->frame == 6) {
             obj->dirFlags ^= 1;

@@ -3756,8 +3756,8 @@ extern u8 g_HudHeartEmptyAnim[], g_HudHeartAnim[];
 extern u8 g_HudIconAnim[], g_HudExtraAnim[];
 extern u8 g_HudStateMode, g_HudStateSubmode;
 extern s32 g_HudTimerTarget;
-extern u32 D_800B0788;
-extern s16 D_800B07BA, D_800B07BC, D_800B07C0, D_800B07C2, D_800B07C4;
+extern u32 g_HudEffectModel;
+extern s16 g_HudBlinkTimer, g_HudCountdownTimer, g_HudDisplayHealth, g_HudTargetHealth, g_HudPrevHealth;
 
 /* Activate the display block and initialize its health values and resource pointers. */
 void Hud_Init(void) {
@@ -3768,12 +3768,12 @@ void Hud_Init(void) {
     g_HudTimerTarget = -1;
     g_HudStateMode = 0;
     g_HudStateSubmode = 0;
-    D_800B07BC = 600;
-    D_800B07BA = 0;
-    D_800B0788 = sp_CommonEffectModel;
-    D_800B07C2 = g_HudHealth;
-    D_800B07C0 = g_HudHealth;
-    D_800B07C4 = g_HudHealth;
+    g_HudCountdownTimer = 600;
+    g_HudBlinkTimer = 0;
+    g_HudEffectModel = sp_CommonEffectModel;
+    g_HudTargetHealth = g_HudHealth;
+    g_HudDisplayHealth = g_HudHealth;
+    g_HudPrevHealth = g_HudHealth;
     if (g_FlagHeartUpgradeAnim == 0) {
         g_HudHeartAnimPtr = g_HudHeartEmptyAnim;
     } else {

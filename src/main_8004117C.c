@@ -227,7 +227,7 @@ void Obj_SpawnVelMode8(s16 a0, s16 a1, s32 a2) {
     Obj_SpawnWithVelocity(8, a0, a1, a2, 0, 0);
 }
 
-extern u8 D_8007E900[];
+extern u8 g_ModeActiveStates[];
 
 /* Spawn at the supplied position and set the launch velocity for the selected mode. */
 void Obj_SpawnWithVelocity(mode, type, param, p, vx, vy)
@@ -254,7 +254,7 @@ void Obj_SpawnWithVelocity(mode, type, param, p, vx, vy)
     if (!o) {
         return;
     }
-    o->active = D_8007E900[mode];
+    o->active = g_ModeActiveStates[mode];
     a = flag | 128;
     o->variant = a;
     o->type = mode;
@@ -501,7 +501,7 @@ void Obj_SpawnClass4Kind9(u8 *src, s16 *pos, s16 a2, s16 a3, u8 *parent) {
     }
 }
 
-extern s16 D_8007E918[][2], D_8007E91A[][2];
+extern s16 g_DirLaunchVelXC[][2], g_DirLaunchVelYC[][2];
 
 /* Handle launch and bounce in phase 1, the type callback in phase 2 and release in phase 3. */
 void Item_UpdateLaunchBounce(Obj *obj) {
@@ -527,8 +527,8 @@ void Item_UpdateLaunchBounce(Obj *obj) {
         if (obj->onFlaggedCell & 1) {
             obj->onFlaggedCell = 0;
             obj->animSelect = 1;
-            obj->velX = D_8007E918[obj->dirFlags][0];
-            obj->velY = D_8007E91A[obj->dirFlags][0];
+            obj->velX = g_DirLaunchVelXC[obj->dirFlags][0];
+            obj->velY = g_DirLaunchVelYC[obj->dirFlags][0];
         } else if (obj->hitFlag & 1) {
             obj->hitFlag = 0;
             if (obj->velY <= 0x100) {
@@ -631,10 +631,10 @@ typedef struct {
 } StripOrigin;
 
 extern u8 *sp_CollisionMaps[];
-extern StripOrigin D_8007E9E4, D_8007E9E8[];
-extern StripOrigin *g_StageStripOrigins[], *D_8007EA04;
-extern u8 *D_8007EAF4[];
-extern u16 D_8007EB74[];
+extern StripOrigin g_DefaultStripOrigin, g_AreaStripOrigins[];
+extern StripOrigin *g_StageStripOrigins[], *g_DefaultStripTable;
+extern u8 *g_StageStripLimits[];
+extern u16 g_StripClutTable[];
 
 /* Select a collision strip by stage, area and depth, then locate the X column. */
 s32 Coll_SelectStrip(x, z)
@@ -652,7 +652,7 @@ s32 Coll_SelectStrip(x, z)
 
     if ((s16)x < g_CamBoundMinX - 170 || (s16)x > g_CamBoundMaxX + 170 ||
         (*(s32 *)&g_Stage != 14 && (s16)x < 0)) {
-        return (s32)D_8007EB74;
+        return (s32)g_StripClutTable;
     }
     if (!g_Stage && g_Area != 3) {
         if ((s16)z > 270) {
@@ -665,15 +665,15 @@ s32 Coll_SelectStrip(x, z)
         origin = table + g_Area;
     } else if ((g_Stage == 4 || g_Stage == 12) && g_Area < 4) {
         base = sp_CollisionMaps[sp_FadeTarget & 1];
-        origin = &D_8007E9E8[g_Area];
+        origin = &g_AreaStripOrigins[g_Area];
     } else if (g_Stage == 3 && (g_Area == 1 || g_Area == 5)) {
         if (g_PlayerZRef[1] < 0) {
             base = sp_CollisionMaps[1];
-            origin = &D_8007E9E4;
+            origin = &g_DefaultStripOrigin;
             z += 90;
         } else {
             base = sp_CollisionMaps[0];
-            table = D_8007EA04;
+            table = g_DefaultStripTable;
             origin = table + g_Area;
         }
     } else {
@@ -686,7 +686,7 @@ s32 Coll_SelectStrip(x, z)
     } else {
         row = ((s16)z - origin->z) / 90;
     }
-    limits = D_8007EAF4[g_Stage];
+    limits = g_StageStripLimits[g_Stage];
     limit = limits[g_Area];
     if (row > limit) {
         row = limit;

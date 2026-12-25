@@ -4015,7 +4015,7 @@ void Contact_SetOnFlaggedOneSided(u8 *a, u8 *b) {
     }
 }
 
-extern u8 D_8007EE64[];
+extern u8 g_CollTypeMaskB[];
 void x09_RunObjPairCheckExcept(Obj *, Obj *);
 void x09_MoveObjsReactStep5(Obj *, Obj *);
 
@@ -4029,7 +4029,7 @@ void Contact_ScanPairs(void) {
     while (count != 0) {
         a = *outer++;
         count--;
-        if (a->active == 2 || !D_8007EE64[a->type]) {
+        if (a->active == 2 || !g_CollTypeMaskB[a->type]) {
             continue;
         }
         inner = (Obj **)sp_ObjList2;
@@ -4119,7 +4119,7 @@ void Contact_Stage0Area1Kind7(void) {
     }
 }
 
-extern u8 D_8007EDFC[];
+extern u8 g_CollTypeMaskA[];
 void x00_TransferFacingPendingHitLinked(Obj *, Obj *);
 void x00_ClearScratchCounterOnSuccessful(Obj *, Obj *);
 void x00_ResolveSubtypeTwoCollLeft(Obj *, Obj *);
@@ -4150,7 +4150,7 @@ void Contact_DispatchEligibleSources(void) {
     while (count) {
         a = *outer++;
         count--;
-        if (a->active == 2 || !D_8007EDFC[a->type]) {
+        if (a->active == 2 || !g_CollTypeMaskA[a->type]) {
             continue;
         }
         inner = (Obj **)sp_ObjList4;

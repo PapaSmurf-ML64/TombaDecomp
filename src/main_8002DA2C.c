@@ -1,5 +1,5 @@
 #include "common.h"
-extern u8 D_8009BCCE, g_EvClearTheFog, g_HudHidden;
+extern u8 g_FogClearPhase, g_EvClearTheFog, g_HudHidden;
 extern void Camera_ApproachY(u8 *);
 typedef struct { u8 pad[0x6C]; s8 unk6C, unk6D, unk6E, unk6F; } TurnA;
 extern s16 sp_CamRotY;
@@ -26,14 +26,14 @@ extern void info2_AreaTrigger1(void);
 
 /* Update the camera speed from the player's state and facing. */
 
-extern u8 D_800B00FB, D_800B00F9;
+extern u8 g_ModelListDirty, g_ModelListTransition;
 extern s32 sp_ModelResTable;
-extern void (*D_8007C640[])(u8 *, s32);
+extern void (*g_StageModelHandlers[])(u8 *, s32);
 
 /* Run the stage callback when the area permits it and save the resulting flag. */
 void Stage_RunAreaCallback(void)
 {
-    D_800B00FB = 0;
+    g_ModelListDirty = 0;
     switch (g_Stage) {
     case 5:
     case 8:
@@ -61,8 +61,8 @@ void Stage_RunAreaCallback(void)
     default:
         break;
     }
-    D_8007C640[g_Stage](g_ModelList, sp_ModelResTable);
-    D_800B00F9 = g_TransitionActive;
+    g_StageModelHandlers[g_Stage](g_ModelList, sp_ModelResTable);
+    g_ModelListTransition = g_TransitionActive;
 }
 
 /* Empty stub. */
@@ -148,7 +148,7 @@ void SpriteObj_UpdateLifecycle(SpriteObject *sprite) {
         break;
     case 2:
 #ifdef VERSION_JP
-        D_8009BC9B = 0;
+        g_StageLayoutActive = 0;
         if (--g_SpriteUVTable[*(u16 *)((u8 *)sprite + 0xBE)].unk2 == 0) {
             g_SpriteUVTable[sprite->res.imageSlot].unk0 = -1;
         }
@@ -209,7 +209,7 @@ void SpriteObj_UpdateLifecycle(SpriteObject *sprite) {
                 }
             }
             if ((sprite->res.flags & 0x8000) && (sprite->res.flags & 0x7FFF) != 2) {
-                D_8009BC9B = 0;
+                g_StageLayoutActive = 0;
             }
         }
 #endif
@@ -420,7 +420,7 @@ void Effect_SpawnOverlaySpriteChild(u8 *src) {
 #endif
 
 extern void *g_FollowDefaultAnim;
-extern void **D_8007C838[];
+extern void **g_VariantEffectAnims[];
 
 /* Update a type-0x0D sprite relative to its parent or the camera.
    Unhandled placements retain the incoming offset registers. Scalar writes
@@ -454,7 +454,7 @@ void Effect_UpdateOverlaySprite(Obj *obj, s32 dx, s32 dy)
             obj->renderFlags = 0;
             obj->drawMode = 0;
             obj->state++;
-            *(void **)((u8 *)obj + 0x24) = *D_8007C838[obj->variant];
+            *(void **)((u8 *)obj + 0x24) = *g_VariantEffectAnims[obj->variant];
             *(s32 *)((u8 *)obj + 0x3C) = sp_CommonEffectModel;
             *(s16 *)((u8 *)obj + 0x12) = sp_CameraX;
             *(s16 *)((u8 *)obj + 0x16) = sp_CameraY - 30;
@@ -576,7 +576,7 @@ void Effect_UpdateOverlaySprite(Obj *obj, s32 dx, s32 dy)
     }
 }
 
-extern void *D_80012194[], *D_800123C8;
+extern void *g_SubtypeEffectAnims[], *D_800123C8;
 extern u8 g_SubtypeSfxIds[];
 
 /* Animate the subtype, positioning subtype 2 beside the player. */
@@ -594,7 +594,7 @@ void Obj_AnimateSubtypeNearPlayer(Obj *obj) {
         obj->drawMode = 0;
         obj->dirFlags = 0;
         /* The scalar store keeps the model read after the animation write. */
-        *(void **)((u8 *)obj + 0x24) = D_80012194[obj->subtype];
+        *(void **)((u8 *)obj + 0x24) = g_SubtypeEffectAnims[obj->subtype];
         obj->model = sp_CommonEffectModel;
         obj->state++;
         Anim_ReloadCountdown(obj);

@@ -654,7 +654,7 @@ typedef struct {
 } TrailQuads;
 
 extern u8 g_PlayerWallFlags;
-extern s16 D_800A5448;
+extern s16 g_PlayerSlopeAngle;
 extern s16 g_SpriteTileSize;
 extern s16 g_SpriteTileOffset;
 extern s16 g_SpriteTileOffsetY;
@@ -1081,7 +1081,7 @@ void Weapon_DrawWithTrail(Obj *obj) {
                 register s32 ang asm("s0");
 
                 if (obj->dirFlags & 1) {
-                    if (D_800A5448 <= 0) {
+                    if (g_PlayerSlopeAngle <= 0) {
                         ang = (s16)((g_PlayerRotZ + 0x180) - ta) & 0xFF;
                         dx = Math_CosScale2(ang, tr);
                         dy = Math_SinTableScale(ang, tr);
@@ -4144,7 +4144,7 @@ typedef struct {
     s16 semiTrans;
 } SpritePart;
 
-extern SpritePart *D_8007EBEC[];
+extern SpritePart *g_SubtypeSpriteParts[];
 
 #ifdef VERSION_EU
 void Gfx_AddTileFront(TileRect *rect, u8 r, u8 g, u8 b);
@@ -4152,7 +4152,7 @@ void Gfx_AddTileFront(TileRect *rect, u8 r, u8 g, u8 b);
 
 /* Emit each sprite part and its draw mode at the object's ordering-table depth. */
 void Render_DrawSpritePartsMode(Obj *obj) {
-    SpritePart *part = D_8007EBEC[obj->subtype];
+    SpritePart *part = g_SubtypeSpriteParts[obj->subtype];
     SprtPrim *p;
     u8 *mode;
 #ifdef VERSION_EU
@@ -4390,7 +4390,7 @@ void Hud_DrawHealthSegments(void *obj, s32 px, s32 py, s32 amount) {
     Gfx_AddDrawMode(21, 1);
 }
 
-extern s16 D_8007EC70[], D_8007EC78[];
+extern s16 g_HudSlotItemIds[], g_HudSlotOutfitIds[];
 extern s16 g_HudTileColors[][3];
 
 /* Draw an item slot, its optional icon and the two layers of its bar. */
@@ -4426,7 +4426,7 @@ void Hud_DrawItemSlot(void *obj, s32 slot, s32 px, s32 py, s32 flag) {
 #ifdef VERSION_JP
     rect.w = g_GemExp[slot];
 #else
-    if (!showIcon && g_InventoryCounts[D_8007EC70[slot]] && g_PlayerOutfit == D_8007EC78[slot]) {
+    if (!showIcon && g_InventoryCounts[g_HudSlotItemIds[slot]] && g_PlayerOutfit == g_HudSlotOutfitIds[slot]) {
         rect.w = g_GemExp[3];
     } else {
         rect.w = g_GemExp[slot];
@@ -4441,8 +4441,8 @@ void Hud_DrawItemSlot(void *obj, s32 slot, s32 px, s32 py, s32 flag) {
     Gfx_AddTileFront(&rect, g_HudTileColors[slot][0], g_HudTileColors[slot][1], g_HudTileColors[slot][2]);
 }
 
-extern u16 *D_80012310, *D_80012314, *D_80012318;
-extern u16 *D_8001232C, *D_80012330, *D_80012334;
+extern u16 *g_HudGaugePartAnim0, *g_HudGaugePartAnim1, *g_HudGaugePartAnim2;
+extern u16 *g_HudGaugePartAnim3, *g_HudGaugePartAnim4, *g_HudGaugePartAnim5;
 
 /* Draw the selected HUD sprite and set its texture page. */
 void Hud_DrawSpriteWithTPage(void *obj, s32 px, s32 py) {
@@ -4453,28 +4453,28 @@ void Hud_DrawSpriteWithTPage(void *obj, s32 px, s32 py) {
 
     switch (g_EquippedWeapon) {
     case 0:
-        Gfx_DrawTransSprtMultipart(obj, x, y, *D_80012318);
+        Gfx_DrawTransSprtMultipart(obj, x, y, *g_HudGaugePartAnim2);
         Gfx_AddDrawMode(20, 1);
         break;
     case 5:
-        Gfx_DrawTransSprtMultipart(obj, x, y, *D_8001232C);
+        Gfx_DrawTransSprtMultipart(obj, x, y, *g_HudGaugePartAnim3);
         Gfx_AddDrawMode(21, 1);
         break;
     case 6:
-        Gfx_DrawTransSprtMultipart(obj, x, y, *D_80012330);
+        Gfx_DrawTransSprtMultipart(obj, x, y, *g_HudGaugePartAnim4);
         Gfx_AddDrawMode(21, 1);
         break;
     case 7:
-        Gfx_DrawTransSprtMultipart(obj, x, y, *D_80012334);
+        Gfx_DrawTransSprtMultipart(obj, x, y, *g_HudGaugePartAnim5);
         Gfx_AddDrawMode(21, 1);
         break;
     case 8:
-        Gfx_DrawTransSprtMultipart(obj, x, y, *D_80012310);
+        Gfx_DrawTransSprtMultipart(obj, x, y, *g_HudGaugePartAnim0);
         Gfx_AddDrawMode(20, 1);
         break;
     case 9:
         t = *(SprFrameRef **)((u8 *)obj + 0x18);
-        t += *D_80012314;
+        t += *g_HudGaugePartAnim1;
         p = (SprtPrim *)sp_NextPrim;
         f = PTR(obj, 0x18) + t->off;
         SetSprt(p);
@@ -4633,7 +4633,7 @@ typedef struct {
 extern u8 sp_SubMenuState;
 extern MenuLine g_MenuLinesA[], g_MenuLinesB[], g_MenuLinesC[], g_MenuLinesD[];
 extern u8 g_MenuGlyphUVs[][2];
-extern s16 *D_800123E4[];
+extern s16 *g_MenuLayoutFrames[];
 extern Pos16 g_HudLayoutOffsets[];
 
 #ifdef VERSION_JP
@@ -4942,7 +4942,7 @@ void Pause_DrawMenuPanels(void) {
     tile->b = 0;
     AddPrim(sp_CurFrameBuffer + 4, tile);
     sp_NextPrim += sizeof(TilePrim);
-    frame = &((SprFrameRef *)sp_CommonEffectModel)[*D_800123E4[layout]];
+    frame = &((SprFrameRef *)sp_CommonEffectModel)[*g_MenuLayoutFrames[layout]];
     count = frame->unk0;
     part = (u8 *)sp_CommonEffectModel + frame->off;
     do {

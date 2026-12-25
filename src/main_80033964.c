@@ -4,7 +4,7 @@
 extern void x09_InitSubtypeSpriteRunRelease(u8 *);
 extern void x01_InitSubtypeSpriteRunRelease(u8 *);
 
-extern s16 D_8007D424[], D_8007D430[], D_8007D43C[], D_8007D448[];
+extern s16 g_ControlLabelIdsA[], g_ControlLabelIdsB[], g_ControlLabelIdsC[], g_ControlLabelIdsD[];
 extern s16 g_NpcLabelGroupA[][4], g_NpcLabelIds[][4];
 extern void *D_8013DAB0, *D_8013829C;
 
@@ -116,16 +116,16 @@ void DialogueObj_Update(Obj *obj) {
 #else
                     switch (obj->subtype) {
                     case 2:
-                        label = D_8007D424[g_ControlScheme];
+                        label = g_ControlLabelIdsA[g_ControlScheme];
                         break;
                     case 3:
-                        label = D_8007D430[g_ControlScheme];
+                        label = g_ControlLabelIdsB[g_ControlScheme];
                         break;
                     case 4:
-                        label = D_8007D43C[g_ControlScheme];
+                        label = g_ControlLabelIdsC[g_ControlScheme];
                         break;
                     case 6:
-                        label = D_8007D448[g_ControlScheme];
+                        label = g_ControlLabelIdsD[g_ControlScheme];
                         break;
                     default:
                         label = g_NpcLabelIds[obj->subtype][0];

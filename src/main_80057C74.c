@@ -1408,11 +1408,11 @@ void Stage_RespawnPlacedObjects(u8 *unused) {
     }
 }
 
-extern u8 D_8009BCE9;
+extern u8 g_DepthLayerFilter;
 
 /* Spawn flagged objects from the previous area and the stage's shared list. */
 void Stage_SpawnPrevAndSharedObjects(Obj *obj) {
-    if (D_8009BCE9 == 1 && (s8)obj->depthLayer > 0) {
+    if (g_DepthLayerFilter == 1 && (s8)obj->depthLayer > 0) {
         u8 ***entries = g_StageSpawnTables[g_Stage];
         u8 *entry;
         s16 shared;
@@ -1631,7 +1631,7 @@ void Obj_AllocPlaced(u8 *p, s32 flag) {
     }
 }
 
-extern u8 *D_8007F968;
+extern u8 *g_DefaultMapScript;
 
 /* Load the area colors into both buffers and advance the fade sequence. */
 void Stage_TransitionParams(Obj *obj) {
@@ -1654,7 +1654,7 @@ void Stage_TransitionParams(Obj *obj) {
         g_ScreenFadeAlpha = 0;
         p = g_StageMapScripts[stage];
         if (stage == 4 && (g_GameState.unk98B & 8)) {
-            p = D_8007F968;
+            p = g_DefaultMapScript;
         }
         p += g_Area * 4;
         r = *p++;

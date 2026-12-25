@@ -1,5 +1,5 @@
 #include "common.h"
-extern u8 D_8009BCCE, g_EvClearTheFog, g_HudHidden;
+extern u8 g_FogClearPhase, g_EvClearTheFog, g_HudHidden;
 extern void Camera_ApproachY(u8 *);
 typedef struct { u8 pad[0x6C]; s8 unk6C, unk6D, unk6E, unk6F; } TurnA;
 extern s16 sp_CamRotY;
@@ -1062,7 +1062,7 @@ void Player_IdleRecoverStep(u8 *o) {
     Camera_AdvanceY(o);
 }
 
-/* Probably the "near the camera target" check: clears +0x44, decays sp_CamRotY, runs Camera_TrackPlayerX/Camera_TrackPlayerY, then if the object is within range of the camera (sp_CameraX/sp_CameraY) or flagged in +0x44 sets +3 (unless D_8009BCCE == 3 or g_EvClearTheFog == 0xFF) and clears g_HudHidden/A7/AA. */
+/* Probably the "near the camera target" check: clears +0x44, decays sp_CamRotY, runs Camera_TrackPlayerX/Camera_TrackPlayerY, then if the object is within range of the camera (sp_CameraX/sp_CameraY) or flagged in +0x44 sets +3 (unless g_FogClearPhase == 3 or g_EvClearTheFog == 0xFF) and clears g_HudHidden/A7/AA. */
 void Camera_CheckNearTarget(u8 *o) {
     *(u16 *)(o + 0x44) = 0;
     if (sp_CamRotY != 0) {
@@ -1079,7 +1079,7 @@ void Camera_CheckNearTarget(u8 *o) {
     if ((u16)(*(u16 *)(*(u8 **)(o + 0x34) + 2) - sp_CameraX + 0x8C) < 0x118 || (*(u16 *)(o + 0x44) & 3)) {
         if ((u16)(sp_CamPosY - *(u16 *)&sp_CameraY + 0xB4) < 0x168 || (*(u16 *)(o + 0x44) & 0xC)) {
             o[3] = 1;
-            if (D_8009BCCE == 3 || g_EvClearTheFog == 0xFF) {
+            if (g_FogClearPhase == 3 || g_EvClearTheFog == 0xFF) {
                 o[3] = 0;
             }
             g_InputLocked = 0;
@@ -1108,7 +1108,7 @@ void Camera_CheckNearTargetTight(u8 *o) {
     if ((u16)(*(u16 *)(*(u8 **)(o + 0x34) + 2) - sp_CameraX + 0x40) < 0x80 || (*(u16 *)(o + 0x44) & 3)) {
         if ((u16)(sp_CamPosY - *(u16 *)&sp_CameraY + 0x5A) < 0xB4 || (*(u16 *)(o + 0x44) & 0xC)) {
             o[3] = 1;
-            if (D_8009BCCE == 3 || g_EvClearTheFog == 0xFF) {
+            if (g_FogClearPhase == 3 || g_EvClearTheFog == 0xFF) {
                 o[3] = 0;
             }
             g_InputLocked = 0;
@@ -1172,7 +1172,7 @@ typedef struct {
     u8 mode, stage, area, entry;
 } AreaTransition;
 
-extern AreaTransition **D_8007C54C[];
+extern AreaTransition **g_StageAreaTransitions[];
 #ifdef VERSION_JP
 extern u8 D_jp_80071694[];
 #endif
@@ -1245,7 +1245,7 @@ void Area_ApplyTransition(Obj *obj)
         }
         break;
     case 1:
-        AREA_RECORD(obj) = &D_8007C54C[g_Stage][g_Area][g_AreaEntry];
+        AREA_RECORD(obj) = &g_StageAreaTransitions[g_Stage][g_Area][g_AreaEntry];
         obj->substate3 = 0;
         obj->substate2++;
         *(u16 *)((u8 *)obj + 0x4C) = AREA_RECORD(obj)->x;

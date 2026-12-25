@@ -388,18 +388,18 @@ s32 x04_UseSubtypeSpecificTriggerRange(Obj *obj) {
     return 0;
 }
 
-extern u8 D_800A38BD;
+extern u8 g_CutsceneStage;
 
 /* Move along the second axis, wait and return when the subtype trigger is active. */
 void x04_MoveSecondAxisWaitReturn(Obj *obj) {
     switch (obj->substate) {
     case 0:
         if (obj->subtype == 23) {
-            if (D_800A38BD == 6 || D_800A38BD == 13) {
+            if (g_CutsceneStage == 6 || g_CutsceneStage == 13) {
                 obj->originZ = 0;
                 obj->substate++;
             }
-        } else if (D_800A38BD == 9 || D_800A38BD == 10) {
+        } else if (g_CutsceneStage == 9 || g_CutsceneStage == 10) {
             obj->originZ = 0;
             obj->substate++;
         }
@@ -533,10 +533,10 @@ void x04_MoveSecondAxisWaitReturn(Obj *obj) {
         obj->substate++;
 #else
         if (obj->subtype == 23) {
-            if (D_800A38BD != 6 && D_800A38BD != 13) {
+            if (g_CutsceneStage != 6 && g_CutsceneStage != 13) {
                 obj->substate = 0;
             }
-        } else if (D_800A38BD != 9 && D_800A38BD != 10) {
+        } else if (g_CutsceneStage != 9 && g_CutsceneStage != 10) {
             obj->substate = 0;
         }
 #endif

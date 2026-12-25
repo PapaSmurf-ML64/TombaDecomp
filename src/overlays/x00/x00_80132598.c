@@ -68,8 +68,8 @@ void x00_LaunchSpriteChangeAnimOn(Obj *obj) {
 }
 
 extern u8 g_EvTakeMeHome;
-extern s32 D_800A53FC;
-extern s8 D_80011F0C[][4];
+extern s32 g_PlayerModelFlag;
+extern s8 g_PlayerPoseFrames[][4];
 extern void *x00_effectAnimB;
 
 typedef struct {
@@ -210,7 +210,7 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
             obj->dispatchList |= 0x80;
             /* Scalar stores keep the frame and position reads in order. */
             *(u16 *)((u8 *)obj + 0x2E) = facing & 1;
-            frame = D_80011F0C[g_PlayerFrameToPose[(u16)*g_PlayerAnim]];
+            frame = g_PlayerPoseFrames[g_PlayerFrameToPose[(u16)*g_PlayerAnim]];
             obj->anim = x00_actorAnimsC[frame[0]];
 #ifdef VERSION_JP
             {
@@ -268,7 +268,7 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
 #endif
             if (g_AbilityFlags & 4) break;
             if (g_AbilityFlags & 2) {
-                if (D_800A53FC) {
+                if (g_PlayerModelFlag) {
                     obj->state = 2;
                     obj->substate = 5;
                     obj->substate2 = 0;
