@@ -1502,7 +1502,7 @@ void common_DrawTransQuadG4(Obj *o) {
 }
 #endif
 
-extern u32 D_8009BCE0, D_8009BCE4;
+extern u32 g_ChestOpenedBitsLo, g_ChestOpenedBitsHi;
 extern void (*common_chestSubHandlers[])(Obj *);
 
 /* Set bounds and orientation, then choose a handler from the contact flags. */
@@ -1551,14 +1551,14 @@ void common_InitBoundsAndContact(Obj *o) {
         o->depth = 0;
         o->drawMode = o->unkA7;
         if (o->subtype < 32) {
-            if (D_8009BCE0 & (1u << o->subtype)) {
+            if (g_ChestOpenedBitsLo & (1u << o->subtype)) {
                 o->depthLayer = 1;
                 o->renderFlags = 32;
             } else {
                 o->depthLayer = 0;
             }
         } else {
-            if (D_8009BCE4 & (1u << (o->subtype - 32))) {
+            if (g_ChestOpenedBitsHi & (1u << (o->subtype - 32))) {
                 o->depthLayer = 1;
                 o->renderFlags = 32;
             } else {
@@ -1664,11 +1664,11 @@ void common_SpringModelCompress(Obj *o) {
                 o->renderFlags = 32;
                 id = o->subtype;
                 if (id < 32) {
-                    bits = &D_8009BCE0;
+                    bits = &g_ChestOpenedBitsLo;
                     *bits |= 1u << id;
                 } else {
                     upper = id - 32;
-                    bits = &D_8009BCE4;
+                    bits = &g_ChestOpenedBitsHi;
                     *bits |= 1u << upper;
                 }
                 count = &D_8009C3E1;

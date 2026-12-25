@@ -72,7 +72,7 @@ void Hud_DrawDigitBackdrop(void *, s32, s32);
 void Hud_DrawHealthSegments(void *, s32, s32, s32);
 void Hud_DrawSpriteWithTPage(void *, s32, s32);
 void Hud_DrawItemSlot(void *, s32, s32, s32, s32);
-extern s16 D_8007EC68[];
+extern s16 g_HudOutfitItemIds[];
 extern u8 g_HudGaugeTimers[];
 typedef struct {
     u8 tag[3];
@@ -1080,7 +1080,7 @@ s32 Contact_SnapNearEdgeZ(u8 *a, u8 *b) {
     return 3;
 }
 
-extern s16 D_8007EDD0[][2];
+extern s16 g_VariantOffsetsA[][2];
 
 /* Shift the target by its subtype offsets and resolve contact in a wider, shorter box. */
 void Contact_ResolveShiftedSubtype(Obj *a, Obj *b) {
@@ -1094,7 +1094,7 @@ void Contact_ResolveShiftedSubtype(Obj *a, Obj *b) {
     if ((u16)(a->xRef2->h.i - b->xRef2->h.i + 45) >= 91) {
         return;
     }
-    offset = D_8007EDD0[b->variant];
+    offset = g_VariantOffsetsA[b->variant];
     offX = *offset++;
     offY = *offset;
     dx = a->xRef->h.i - (b->xRef->h.i + offX);
@@ -1327,7 +1327,7 @@ void Contact_ApplyShiftedResponse(u8 *a, u8 *b) {
     if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 45) >= 91) {
         return;
     }
-    offset = D_8007EDD0[b[0xC]];
+    offset = g_VariantOffsetsA[b[0xC]];
     x = *offset++;
     y = *offset;
     if ((u16)(A16(PTR(a, 0x40), 2) - (A16(PTR(b, 0x40), 2) + x) + (A16(b, 0x6C) + A16(a, 0x6C))) > S16(b, 0x6E) + S16(a, 0x6E)) {

@@ -2,7 +2,7 @@
 #include "script.h"
 
 extern unsigned short g_Pad1PrevRaw;
-extern short D_8009C940, D_8009EB52;
+extern short g_Pad1StateFlag, g_Pad1PollFlag;
 
 extern unsigned char sp_DebugFlagC4, sp_DebugFlagC5, sp_LoadBusy, sp_CamFollowMode, sp_LoadedOverlayId, sp_LoadedAreaEntry;
 extern short sp_FrameTimerAux;
@@ -30,7 +30,7 @@ extern short sp_ObjList3SavedCount;
 extern void ImageSlots_Init(void);
 extern void Player_Clear(void), PoolEC_Init(void), ActorPool_Init(void), ObjList2_Reset(void), Pool8C_Init(void), PoolStack470_Init(void), PoolD4b_Init(void), PoolStack4F0_Init(void), ModelList_Clear(void), ObjPool10_ResetWithLists(void), Block38B8_Clear(void), ObjPool10_Init(void), HudState_Clear(void);
 extern u8 g_ObjPool10[][0x3C];
-extern void *D_800B0518[];
+extern void *g_ObjPool10FreeStack[];
 extern short sp_ObjList4Count, sp_ObjList5SavedCount, sp_ObjList5Count;
 
 #ifdef VERSION_EU
@@ -67,8 +67,8 @@ void Game_SetStartupDefaults(void)
 #ifndef VERSION_JP
     g_Pad2RawButtons = 0;
     g_Pad2HeldPrev = 0;
-    D_8009C940 = 0;
-    D_8009EB52 = 0;
+    g_Pad1StateFlag = 0;
+    g_Pad1PollFlag = 0;
 #ifdef VERSION_EU
     g_ScreenOffsetY = 12;
     sp_CardSlotIdx &= 1;
@@ -803,7 +803,7 @@ void Game_InitStateDefaults(void) {
 #endif
 }
 
-extern u8 g_PlayerTempFlags[], sp_AreaExitRequest, D_800B07AC[];
+extern u8 g_PlayerTempFlags[], sp_AreaExitRequest, g_HudDigitSlots[];
 void Script_ReloadStageEntry(void);
 
 /* Reset work state and unpack the low eight decimal digits, most significant first. */
@@ -824,7 +824,7 @@ void Game_ResetWorkState(void) {
 #endif
 
     value = g_GameState.unk34;
-    digits = D_800B07AC;
+    digits = g_HudDigitSlots;
     *digits++ = value / 10000000 % 10;
     *digits++ = value / 1000000 % 10;
     *digits++ = value / 100000 % 10;
@@ -851,7 +851,7 @@ void ObjPool10_Init(void)
     for (i = 0; i < 10; i++)
         memset(g_ObjPool10[i], 0, 0x3C);
     p = g_ObjPool10[9];
-    sp_ObjPool10Free = D_800B0518;
+    sp_ObjPool10Free = g_ObjPool10FreeStack;
     for (i = 0; i < 10; i++) {
         *--sp_ObjPool10Free = p;
         p -= 0x3C;
@@ -929,7 +929,7 @@ void PoolStack470_Init(void)
 }
 
 extern u8 g_PoolD4b[45][0xD4];
-extern u8 D_800A55C4[];
+extern u8 g_PoolD4bFreeStack[];
 extern void Gfx_BuildSpriteUVTable(void);
 /* Init pool 0x1F80020C: 45 objects of 0xD4 bytes at g_PoolD4b (type byte 8); reset the 0x1F800230 list. */
 void PoolD4b_Init(void)
@@ -939,7 +939,7 @@ void PoolD4b_Init(void)
     for (i = 0; i < 45; i++)
         memset(g_PoolD4b[i], 0, 0xD4);
     p = g_PoolD4b[44];
-    sp_PoolD4bFree = (void **)D_800A55C4;
+    sp_PoolD4bFree = (void **)g_PoolD4bFreeStack;
     for (i = 0; i < 45; i++) {
         p[0x1C] = 8;
         *--sp_PoolD4bFree = p;
@@ -972,7 +972,7 @@ void ModelList_Clear(void) { memset(g_ModelList, 0, 0x10C); }
 void ModelList_Clear(void) { memset(g_ModelList, 0, 0x16C); }
 #endif
 
-extern u8 D_800A40D4[];
+extern u8 g_Pool214Tail[];
 
 /* Clear the 10-entry object pool and initialize both free lists. */
 void ObjPool10_ResetWithLists(void) {
@@ -983,7 +983,7 @@ void ObjPool10_ResetWithLists(void) {
     }
 
     {
-        u8 *tail = D_800A40D4;
+        u8 *tail = g_Pool214Tail;
         sp_Pool214Free = g_Pool214Stack;
         for (i = 0; i < 10; i++) {
             tail[0x1C] = 7;
@@ -1772,13 +1772,13 @@ void Startup_TaskLoop(void) {
 }
 
 #ifndef VERSION_JP
-extern OptPosition D_80076E40[];
+extern OptPosition g_StartupOptPos[];
 
 /* Submit startup sprites and draw-mode packets to ordering-table entry 1. */
 void Startup_SubmitSprites(u8 color, s32 flag) {
     OptSprite *prim;
     OptTag *mode;
-    OptPosition *p = D_80076E40;
+    OptPosition *p = g_StartupOptPos;
     OptSprite *sprite = (OptSprite *)SCR;
 
     while (p->x != -1) {

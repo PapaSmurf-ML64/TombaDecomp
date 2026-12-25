@@ -72,7 +72,7 @@ void Hud_DrawDigitBackdrop(void *, s32, s32);
 void Hud_DrawHealthSegments(void *, s32, s32, s32);
 void Hud_DrawSpriteWithTPage(void *, s32, s32);
 void Hud_DrawItemSlot(void *, s32, s32, s32, s32);
-extern s16 D_8007EC68[];
+extern s16 g_HudOutfitItemIds[];
 extern u8 g_HudGaugeTimers[];
 typedef struct {
     u8 tag[3];
@@ -657,7 +657,7 @@ extern u8 g_PlayerWallFlags;
 extern s16 D_800A5448;
 extern s16 g_SpriteTileSize;
 extern s16 g_SpriteTileOffset;
-extern s16 D_8007EB82;
+extern s16 g_SpriteTileOffsetY;
 void Gfx_UpdateTrail();
 
 /* Project equipped weapon/chain origin with GTE, draw trail/chain quads if active, and draw weapon quad. */
@@ -1182,7 +1182,7 @@ void Weapon_DrawWithTrail(Obj *obj) {
     }
     if (obj->dirFlags & 1) {
         s16 dx = -(g_SpriteTileOffset + g_SpriteTileSize);
-        s16 dy = D_8007EB82;
+        s16 dy = g_SpriteTileOffsetY;
         s32 x1, y1;
 
         q->x1 = ROT_PROJECT(sx, g_CosTable256, -dx, -dy, back, 192);
@@ -1209,7 +1209,7 @@ void Weapon_DrawWithTrail(Obj *obj) {
         q->y2 = ROT_PROJECT(sy, g_SinTable, x1, y1, angle, 192);
     } else {
         s16 dx = g_SpriteTileOffset;
-        s16 dy = D_8007EB82;
+        s16 dy = g_SpriteTileOffsetY;
         s32 x1, y1;
 
         q->x0 = ROT_PROJECT(sx, g_CosTable256, -dx, -dy, back, 192);
@@ -3209,7 +3209,7 @@ typedef struct {
     u16 u, v, w, h;
 } WinPtrUV;
 
-extern WinCornerUV D_8007EB84[4];
+extern WinCornerUV g_WinCornerUVs[4];
 extern WinEdgeUV g_WinEdgeUVs[4];
 extern WinPtrUV g_WinPtrUVs[8];
 
@@ -3404,8 +3404,8 @@ s16 tpage;
         spr->b = 0x80;
         spr->x = pts[i][0];
         spr->y = pts[i][1];
-        spr->u = D_8007EB84[i].u;
-        spr->v = D_8007EB84[i].v;
+        spr->u = g_WinCornerUVs[i].u;
+        spr->v = g_WinCornerUVs[i].v;
         spr->w = 8;
         spr->h = 8;
         spr->clut = GetClut(0x160, palette + 0x1E3);
@@ -4234,7 +4234,7 @@ void Hud_Draw(u8 *p) {
 #endif
     Hud_DrawSpriteWithTPage(p, 0x48, 0x10);
     for (i = 0; i < 3; i++) {
-        if (g_PlayerOutfit == D_8007EC68[i]) {
+        if (g_PlayerOutfit == g_HudOutfitItemIds[i]) {
             Hud_DrawItemSlot(p, i, g_HudItemSlotPos[i].x, g_HudItemSlotPos[i].y, 0);
         } else if (g_HudGaugeTimers[i]) {
             Hud_DrawItemSlot(p, i, g_HudItemSlotPos[i].x, g_HudItemSlotPos[i].y, 1);
@@ -4321,7 +4321,7 @@ void Hud_DrawDigitBackdrop(void *obj, s32 px, s32 py) {
     Gfx_AddDrawMode(21, 1);
 }
 
-extern u16 *D_80012208[];
+extern u16 *g_HudHealthSegSprites[];
 
 /* Draw the HUD segments with a palette selected by the current filled count. */
 #ifdef VERSION_JP
@@ -4383,9 +4383,9 @@ void Hud_DrawHealthSegments(void *obj, s32 px, s32 py, s32 amount) {
         sp_NextPrim += sizeof(SprtPrim);
     }
 #ifdef VERSION_JP
-    Gfx_DrawTransSprtMultipart(obj, x, y, *D_80012208[S16(obj, 0x52)]);
+    Gfx_DrawTransSprtMultipart(obj, x, y, *g_HudHealthSegSprites[S16(obj, 0x52)]);
 #else
-    Gfx_DrawTransSprtMultipart(obj, x, y, *D_80012208[filled]);
+    Gfx_DrawTransSprtMultipart(obj, x, y, *g_HudHealthSegSprites[filled]);
 #endif
     Gfx_AddDrawMode(21, 1);
 }
@@ -4631,8 +4631,8 @@ typedef struct {
 } MenuQuad;
 
 extern u8 sp_SubMenuState;
-extern MenuLine D_8007ED10[], D_8007ED30[], D_8007ED50[], D_8007ED70[];
-extern u8 D_8007EC94[][2];
+extern MenuLine g_MenuLinesA[], g_MenuLinesB[], g_MenuLinesC[], g_MenuLinesD[];
+extern u8 g_MenuGlyphUVs[][2];
 extern s16 *D_800123E4[];
 extern Pos16 g_HudLayoutOffsets[];
 
@@ -4768,7 +4768,7 @@ void Pause_DrawMenuPanels(void) {
     /* Other values leave line and layout unset in the original. */
     switch (sp_SubMenuState) {
     case 0:
-        line = D_8007ED70;
+        line = g_MenuLinesD;
 #if defined(VERSION_EU_SLOT_2) || defined(VERSION_EU_SLOT_3) || defined(VERSION_EU_SLOT_4) || defined(VERSION_EU_SLOT_8)
         layout = 3;
 #else
@@ -4776,11 +4776,11 @@ void Pause_DrawMenuPanels(void) {
 #endif
         break;
     case 1:
-        line = D_8007ED10;
+        line = g_MenuLinesA;
         layout = 0;
         break;
     case 2:
-        line = D_8007ED30;
+        line = g_MenuLinesB;
 #if defined(VERSION_EU_SLOT_2) || defined(VERSION_EU_SLOT_3) || defined(VERSION_EU_SLOT_4) || defined(VERSION_EU_SLOT_5) || defined(VERSION_EU_SLOT_8)
         layout = 4;
 #else
@@ -4793,7 +4793,7 @@ void Pause_DrawMenuPanels(void) {
 #else
         layout = 2;
 #endif
-        line = D_8007ED50;
+        line = g_MenuLinesC;
         break;
     }
     tile = (TilePrim *)sp_NextPrim;
@@ -4834,20 +4834,20 @@ void Pause_DrawMenuPanels(void) {
     /* Other values leave line and layout unset in the original. */
     switch (sp_SubMenuState) {
     case 0:
-        line = D_8007ED70;
+        line = g_MenuLinesD;
         layout = 1;
         break;
     case 1:
-        line = D_8007ED10;
+        line = g_MenuLinesA;
         layout = 0;
         break;
     case 2:
-        line = D_8007ED30;
+        line = g_MenuLinesB;
         layout = 2;
         break;
     case 3:
         layout = 2;
-        line = D_8007ED50;
+        line = g_MenuLinesC;
         break;
     }
 #endif
@@ -4864,8 +4864,8 @@ void Pause_DrawMenuPanels(void) {
                 SetSemiTrans(sprite, 0);
                 sprite->x = x;
                 sprite->y = y;
-                sprite->u = D_8007EC94[glyph][0];
-                sprite->v = D_8007EC94[glyph][1];
+                sprite->u = g_MenuGlyphUVs[glyph][0];
+                sprite->v = g_MenuGlyphUVs[glyph][1];
                 sprite->w = 8;
                 sprite->h = 16;
                 sprite->clut = GetClut(352, 483);

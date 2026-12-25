@@ -564,7 +564,7 @@ void SoundBank_LoadHeader(s32 a, s32 b, s32 c)
 #endif
 }
 
-extern u8 D_800E7388[], D_80097FA8[];
+extern u8 D_800E7388[], g_LoaderScratchDest[];
 
 /* Each scalar scratchpad symbol names the first slot in a table. */
 typedef u8 *ResourcePointers[];
@@ -639,7 +639,7 @@ s32 Loader_PublishEntries(s32 address) {
         else if (desc->tag == 0xF8) {
             redirected = 1;
             saved = dest;
-            dest = (s32)D_80097FA8;
+            dest = (s32)g_LoaderScratchDest;
         }
 #endif
         g_LoaderRing[sp_LoaderRingWrite].a = (s32)desc;
@@ -724,8 +724,8 @@ s32 Loader_PublishEntries(s32 address) {
     return 0;
 }
 
-extern s32 D_800782F4;
-extern s32 D_80099C44[];
+extern s32 g_LoaderInitEntry;
+extern s32 g_LoaderPostEntries[];
 
 /* Clear any cached group, queue an entry and optionally start the loader. */
 void Loader_QueueEntry(s32 i, s32 start) {
@@ -738,7 +738,7 @@ void Loader_QueueEntry(s32 i, s32 start) {
 #else
     if (sp_LoadedOverlayId) {
         sp_LoadedOverlayId = 0;
-        Loader_PublishEntries(D_800782F4);
+        Loader_PublishEntries(g_LoaderInitEntry);
         sp_LoadReady = 0;
         Thread_Open(2, Loader_Thread);
         while (!sp_LoadReady) {
@@ -748,7 +748,7 @@ void Loader_QueueEntry(s32 i, s32 start) {
             Thread_Yield(1);
         }
     }
-    Loader_PublishEntries(D_80099C44[i]);
+    Loader_PublishEntries(g_LoaderPostEntries[i]);
     if (start) {
         sp_LoadReady = 0;
         Thread_Open(2, Loader_Thread);

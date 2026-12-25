@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern u16 D_800A544E;
+extern u16 g_PlayerAngleRaw;
 
 /* Project offsets from the player angle, then restore the saved offsets and wait ten ticks. */
 void common_ProjectOffsetWait10(Obj *o) {
@@ -37,12 +37,12 @@ void common_ProjectOffsetWait10(Obj *o) {
             o->substate2 = 1;
         break;
     case 1:
-        angle = D_800A544E >> 4;
+        angle = g_PlayerAngleRaw >> 4;
         length = o->velX;
         goto project;
     case 2:
         angle = 256;
-        angle -= (s16)D_800A544E >> 4;
+        angle -= (s16)g_PlayerAngleRaw >> 4;
         length = o->velX;
     project:
         angle &= 255;

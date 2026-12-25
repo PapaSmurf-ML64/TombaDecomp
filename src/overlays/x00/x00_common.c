@@ -1977,7 +1977,7 @@ void common_UpdateSelectedAnim76(Obj *o) {
 }
 #endif
 
-extern u8 D_8001096C[], D_8001152C[], D_8009C36C;
+extern u8 g_SharedObjAnimF[], D_8001152C[], D_8009C36C;
 s32 common_PlayerStateStubD464(void);
 void common_UpdateHorizSpeed(Obj *);
 
@@ -2004,10 +2004,10 @@ void common_PlayerStandingUpdate(Obj *o) {
     if (g_PadHeld[0] & JP_PAD(160)) {
         if (!o->moveSpeed) {
 #ifdef VERSION_JP
-            o->anim = D_8001096C;
+            o->anim = g_SharedObjAnimF;
 #else
             if ((u32)(*(u16 *)o->anim - 269) >= 7)
-                o->anim = D_8001096C;
+                o->anim = g_SharedObjAnimF;
             else
                 o->anim = D_8001152C;
 #endif
@@ -8667,7 +8667,7 @@ typedef struct {
     s32 unkF0;
 } ObjPosSave32;
 
-extern u8 D_80010B64[];
+extern u8 g_SharedObjAnimG[];
 extern u8 D_80011818[];
 
 /* Probably: player fall/recovery/respawn sequence (cases 0..9). */
@@ -8742,7 +8742,7 @@ void common_PlayerFallRespawn(Obj *o) {
         }
         *(u16 *)(g_PlayerWork + 0x2C) = 0x10;
         *(u16 *)(g_PlayerWork + 0x2E) = 0x10;
-        o->anim = D_80010B64;
+        o->anim = g_SharedObjAnimG;
         Anim_Step(o, 0);
         Effect_Spawn(3, o->x.h.i, o->y.h.i, o->z.h.i);
         Sound_Play(0x23, 0x24);
@@ -8762,7 +8762,7 @@ void common_PlayerFallRespawn(Obj *o) {
         }
         Coll_ClampOrProbeCeiling(o);
         if (--o->timer < 0x10) {
-            o->anim = D_80010B64;
+            o->anim = g_SharedObjAnimG;
             Anim_Step(o, 0);
         }
         if (o->timer == 0) {
@@ -16474,7 +16474,7 @@ void common_StopStepSideways(Obj *o) {
     o->substate2 = 0;
 }
 
-extern u8 D_800112A8[];
+extern u8 g_SharedObjAnimH[];
 
 /* Attach to the target and handle climbing, changing sides and release. */
 void common_AttachClimbChangeSides(Obj *o) {
@@ -16511,7 +16511,7 @@ void common_AttachClimbChangeSides(Obj *o) {
         o->velX2 = o->unkB8;
         o->xRef->h.i = target->xRef->h.i + o->unkB8;
         o->y.h.i = target->y.h.i + o->unkBA + 8;
-        o->anim = D_800112A8;
+        o->anim = g_SharedObjAnimH;
         Anim_Step(o, 0);
         o->timer = 10;
         o->substate2++;
@@ -16563,7 +16563,7 @@ void common_AttachClimbChangeSides(Obj *o) {
         if (Anim_Tick(o)) {
             o->xRef->h.i += (o->dirFlags & 1) ? -12 : 12;
             o->dirFlags ^= 1;
-            o->anim = D_800112A8;
+            o->anim = g_SharedObjAnimH;
             Anim_Step(o, 0);
             o->timer = 10;
             o->substate2 = 1;

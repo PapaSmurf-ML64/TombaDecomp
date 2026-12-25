@@ -140,11 +140,11 @@ void Movie_SeekAndStartCd(s16 i)
 #endif
 }
 
-extern TileRect g_MovieDispRects[], D_8009B03C;
+extern TileRect g_MovieDispRects[], g_MovieStripRect;
 extern s32 g_MovieFrameDone;
 /* Publish the buffer swap before reading the display index. */
-extern volatile s32 g_MovieOutIdx, D_8009B038;
-extern s16 D_8009B040, D_8009B042;
+extern volatile s32 g_MovieOutIdx, g_MovieDispBufIdx;
+extern s16 g_MovieStripW, g_MovieStripH;
 void DecDCTout(void *buffer, s32 words);
 extern MovieBuffer g_MovieBuf;
 extern s32 g_MdecInputSlot;
@@ -324,7 +324,7 @@ yield:
 
 /* Upload one movie strip, then request another or mark the frame complete. */
 void Movie_UploadStrip(void) {
-    TileRect *strip = &D_8009B03C;
+    TileRect *strip = &g_MovieStripRect;
     void **buffers = (void **)((u32)strip - 0x20);
     s32 next, display;
     /* Keep the advanced coordinate in one register across the display lookup. */
@@ -336,9 +336,9 @@ void Movie_UploadStrip(void) {
     x = strip->x + 16;
     /* Publish the strip position before fetching the display rectangle. */
     *(volatile s16 *)&strip->x = x;
-    display = D_8009B038;
+    display = g_MovieDispBufIdx;
     if (x < g_MovieDispRects[display].x + g_MovieDispRects[display].w) {
-        DecDCTout(buffers[next], D_8009B040 * D_8009B042 / 2);
+        DecDCTout(buffers[next], g_MovieStripW * g_MovieStripH / 2);
     } else {
         g_MovieFrameDone = 1;
         strip->x = x - 16;
@@ -366,7 +366,7 @@ void Movie_InitBuffer(MovieBuffer *b, s16 x, s16 y, s16 z, s32 w)
 void StSetRing(void *buffer, s32 size);
 void StSetStream(s32 mode, s32 start, s32 end, void (*before)(void), void (*after)(void));
 s32 CdRead2(s32 mode);
-extern u8 D_80077754[];
+extern u8 g_MovieCdMix[];
 
 /* Configure the movie decoder and start reading from the supplied disc location. */
 void Movie_Start(void *location) {
@@ -374,7 +374,7 @@ void Movie_Start(void *location) {
 
     DecDCTReset(0);
     DecDCToutCallback(Movie_UploadStrip);
-    CdMix(D_80077754);
+    CdMix(g_MovieCdMix);
     StSetRing(g_StreamRingBuf, 0x20);
     StSetStream(0, 1, -1, 0, 0);
 #ifdef VERSION_EU
@@ -523,14 +523,14 @@ void Sound_Update(void) {
 #endif
 }
 
-extern s16 D_800A306A[], sp_SoundPitch[];
+extern s16 g_SoundQueueVoices[], sp_SoundPitch[];
 extern s32 g_LastSfxVoice;
 Frame8 *Sound_GetEntry(u16 i);
 
 /* Start the queued sound if its priority permits, applying the requested overrides. */
 s32 Sound_StartQueued(s32 command) {
     u8 *sound = (u8 *)Sound_GetEntry(command & 0x3FF);
-    s16 voice = D_800A306A[g_SoundQueueRead * 2];
+    s16 voice = g_SoundQueueVoices[g_SoundQueueRead * 2];
     s16 *priority;
     u8 requested;
     s32 current;
@@ -1006,8 +1006,8 @@ void SsSetMVol(s16 left, s16 right);
 void SsSeqPlay(s16 id, u8 mode, s16 count);
 extern s16 g_BgmVabId, g_BgmVolTable[];
 extern u8 g_SpecialBgmTable[][4];
-extern u8 g_StageBgmEntries[][4], *D_80077C48[];
-extern s32 D_80077C98[];
+extern u8 g_StageBgmEntries[][4], *g_StageReverbDepths[];
+extern s32 g_StageReverbModes[];
 void Sound_SetReverb(s32 mode, s16 depth);
 
 /* Start the stage sequence with adjusted volume and area-specific reverb. */
@@ -1123,8 +1123,8 @@ s32 Seq_StartStage(s16 depth) {
     if (depth < 0) {
         /* Keep the row and area separate from the shared stage index in a0. */
         register s32 area __asm__("$3") = g_Area;
-        register u8 *row __asm__("$2") = D_80077C48[g_Stage];
-        Sound_SetReverb(D_80077C98[g_Stage], row[area] << 8);
+        register u8 *row __asm__("$2") = g_StageReverbDepths[g_Stage];
+        Sound_SetReverb(g_StageReverbModes[g_Stage], row[area] << 8);
     } else {
         Sound_SetReverb(1, depth);
     }
@@ -1371,9 +1371,9 @@ void Seq_Unmute(void) { g_BgmFadePaused = 0; SsSeqSetVol(g_BgmSeqId, g_BgmSavedV
 /* Key off SPU voices 16 through 23. */
 void Sound_KeyOffSfxVoices(s32 unused) { SpuSetKey(0, 0xFF0000); }
 
-extern u8 D_800A15D8[];
-extern s32 g_SpuCommonAttr[], D_8009B060;
-extern s16 D_8009B04C, D_8009B04E, D_8009B058, D_8009B05A;
+extern u8 g_SsSeqTableBuf[];
+extern s32 g_SpuCommonAttr[], g_SpuCdEnable;
+extern s16 g_SpuMasterVolL, g_SpuMasterVolR, g_SpuCdVolL, g_SpuCdVolR;
 extern void func_8006BA8C(void);
 extern void func_80073AF0(s32);
 extern void SsSetTableSize(void *, s16, s16);
@@ -1391,17 +1391,17 @@ void Sound_Init(void) {
         Sound_Shutdown();
     }
     func_8006BA8C();
-    SsSetTableSize(D_800A15D8, 4, 1);
+    SsSetTableSize(g_SsSeqTableBuf, 4, 1);
     SsSetTickMode(1);
     func_80073AF0(0);
     SpuSetKey(0, 0xFFFFFF);
     SsSetReservedVoice(16);
     g_SpuCommonAttr[0] = 0x2C3;
-    D_8009B04C = 0x3FFF;
-    D_8009B04E = 0x3FFF;
-    D_8009B058 = 0x7FFF;
-    D_8009B05A = 0x7FFF;
-    D_8009B060 = 1;
+    g_SpuMasterVolL = 0x3FFF;
+    g_SpuMasterVolR = 0x3FFF;
+    g_SpuCdVolL = 0x7FFF;
+    g_SpuCdVolR = 0x7FFF;
+    g_SpuCdEnable = 1;
     SpuSetCommonAttr(g_SpuCommonAttr);
     SsStart();
     g_SoundQueueWrite = 0;

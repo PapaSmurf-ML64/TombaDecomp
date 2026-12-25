@@ -21,7 +21,7 @@ s16 Coll_SnapToGround(void *, s32, s32);
 s16 Coll_SnapToCeiling(void *, s32, s32);
 s16 Coll_CacheMatchingRecord(void *, s32, s32);
 
-extern s16 D_8007E8F4[][2], D_8007E8F6[][2];
+extern s16 g_DirLaunchVelXA[][2], g_DirLaunchVelYA[][2];
 
 /* Check item availability, move and bounce active items, then dispatch or release them. */
 /* Project an object position with the GTE and output its screen coordinates and depth. */

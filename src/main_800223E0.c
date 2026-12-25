@@ -48,7 +48,7 @@ s32 dspsub2_SaveLoadInput(void);
 extern u16 sp_PadPrev;
 #ifdef VERSION_JP
 extern u16 D_8009C958;
-extern u16 D_8009EB52;
+extern u16 g_Pad1PollFlag;
 #endif
 
 /* Save the button masks and record new presses and releases. */
@@ -61,7 +61,7 @@ void Pad_Read(void) {
     sp_PadPressed = ~g_PadHeldPrev & g_PadHeld[0];
     D_8009C958 = ~(u16)g_Pad2HeldPrev & g_PadHeld[1];
     sp_PadPrev = ~g_PadHeld[0] & g_PadHeldPrev;
-    D_8009EB52 = ~g_PadHeld[1] & (u16)g_Pad2HeldPrev;
+    g_Pad1PollFlag = ~g_PadHeld[1] & (u16)g_Pad2HeldPrev;
 #else
     volatile u16 *held = g_PadHeld;
     s32 pressed;

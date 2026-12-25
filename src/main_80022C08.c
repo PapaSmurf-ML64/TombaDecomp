@@ -12,7 +12,7 @@ extern s16 sp_CamRotY;
 typedef struct { u16 a, b, c, d; } Quad16;
 extern Quad16 g_ControlSchemeMaps[];
 extern u16 sp_BtnJump, sp_BtnCancel, sp_BtnMenu;
-extern u8 g_RumbleMotor0, g_RumbleMotor1, g_RumbleActive, g_RumbleDuration, D_8009C982, D_8009C983;
+extern u8 g_RumbleMotor0, g_RumbleMotor1, g_RumbleActive, g_RumbleDuration, g_RumbleTimer0, g_RumbleTimer1;
 extern u8 g_RawPadBuf[];
 extern void func_8006A9EC(void *, void *);
 extern void func_80068A1C(void);
@@ -460,7 +460,7 @@ void Effect_SpawnAtFixedPos(u8 a, s16 x, s16 y, s16 z)
     }
 }
 
-extern u32 D_8009BEFC[];
+extern u32 g_StageVisitBits[];
 
 /* Spawn an object for an entry with byte 4 equal to 2 and its area flag clear. */
 Obj *Stage_SpawnFlaggedEntry(u8 *entry) {
@@ -486,7 +486,7 @@ Obj *Stage_SpawnFlaggedEntry(u8 *entry) {
         index++;
     }
     bit = n % 32;
-    if (D_8009BEFC[index] & (1 << bit)) {
+    if (g_StageVisitBits[index] & (1 << bit)) {
         return NULL;
     }
     if (entry[4] != 2) {
@@ -519,7 +519,7 @@ typedef struct {
     u32 len : 8;
 } MenuTag;
 
-extern u8 g_GlyphPrimEnd[], D_800A2008[];
+extern u8 g_GlyphPrimEnd[], g_GlyphPrimBufLimit[];
 
 /* Draw a string of eight-pixel glyphs and add the texture page command. */
 void Text_DrawGlyphs8(s32 left, s32 top, s16 palette, u8 *string) {
@@ -564,7 +564,7 @@ void Text_DrawGlyphs8(s32 left, s32 top, s16 palette, u8 *string) {
         x += 8;
     }
     mode = (MenuTag *)g_GlyphPrimPtr;
-    if ((u8 *)mode < D_800A2008 + sp_CurBufIdx * 1920) {
+    if ((u8 *)mode < g_GlyphPrimBufLimit + sp_CurBufIdx * 1920) {
         MenuTag *ot;
 
         SetDrawMode(mode, 0, 0, 21, 0);
@@ -634,8 +634,8 @@ void Gfx_DrawVideoModeBars(s16 v)
 #endif
 }
 
-extern u16 D_8007B2F4[], D_8007B2F6[], D_8007B2F8[], D_8007B2FA[];
-extern s16 D_8007B2FC[], D_8007B2FE[];
+extern u16 g_UiSpriteU[], g_UiSpriteV[], g_UiSpriteW[], g_UiSpriteH[];
+extern s16 g_UiSpriteClutX[], g_UiSpriteClutY[];
 
 /* Draw the selected sprite at the start of the ordering table. */
 void Gfx_DrawFrontSprite(s16 x, s16 y, s16 index)
@@ -651,11 +651,11 @@ void Gfx_DrawFrontSprite(s16 x, s16 y, s16 index)
     sprite->code &= ~2;
     sprite->x = x;
     sprite->y = y;
-    sprite->u = D_8007B2F4[index * 6];
-    sprite->v = D_8007B2F6[index * 6];
-    sprite->w = D_8007B2F8[index * 6];
-    sprite->h = D_8007B2FA[index * 6];
-    sprite->clut = GetClut(D_8007B2FC[index * 6], D_8007B2FE[index * 6]);
+    sprite->u = g_UiSpriteU[index * 6];
+    sprite->v = g_UiSpriteV[index * 6];
+    sprite->w = g_UiSpriteW[index * 6];
+    sprite->h = g_UiSpriteH[index * 6];
+    sprite->clut = GetClut(g_UiSpriteClutX[index * 6], g_UiSpriteClutY[index * 6]);
     ot = (MenuTag *)sp_CurFrameBuffer;
     sprite->header.tag = ot->tag;
     ot->tag = (u32)sprite;
@@ -668,7 +668,7 @@ typedef union {
     u8 lo;
 } MenuSize;
 
-extern u16 D_8007B30C[], D_8007B30E[];
+extern u16 g_UiQuadU[], g_UiQuadV[];
 extern MenuSize g_MenuBoxSizes[][6];
 extern s16 D_8007B314[], D_8007B316[];
 
@@ -723,8 +723,8 @@ void Menu_DrawScaledRect(s16 x, s16 y, s16 index, s16 page, s16 angle) {
     quad->x3 = size + (x + g_MenuBoxSizes[i][0].full);
     quad->y3 = size + (y + g_MenuBoxSizes[i][1].full);
 
-    quad->u0 = D_8007B30C[i * 6];
-    quad->v0 = D_8007B30E[i * 6];
+    quad->u0 = g_UiQuadU[i * 6];
+    quad->v0 = g_UiQuadV[i * 6];
     quad->u1 = quad->u0 + g_MenuBoxSizes[i][0].lo - 1;
     quad->v1 = quad->v0;
     quad->u2 = quad->u0;
@@ -3458,8 +3458,8 @@ void Game_ResetFlagsAndReinit(void)
     g_RumbleMotor1 = 0;
     g_RumbleActive = 0;
     g_RumbleDuration = 0;
-    D_8009C982 = 0;
-    D_8009C983 = 0;
+    g_RumbleTimer0 = 0;
+    g_RumbleTimer1 = 0;
     func_8006A9EC(g_RawPadBuf, g_RawPadBuf + 0x22);
     func_80068A1C();
 }
@@ -3667,8 +3667,8 @@ void Pad_ConfigPort0(void) {
     }
 }
 
-extern u8 D_8009EB59, D_8009EB5E, D_8009EB5F;
-extern u8 D_8009EB7A, D_8009EB7B;
+extern u8 g_Pad1RawType, g_Pad1StickX, g_Pad1StickY;
+extern u8 g_Pad2RawStatus, g_Pad2RawType;
 
 /* Read the controller buttons and use extreme analog positions as directions. */
 s16 Pad_ReadButtons(s16 port) {
@@ -3688,15 +3688,15 @@ s16 Pad_ReadButtons(s16 port) {
         }
         func_80068B68(0, 2, 0);
         buttons = ~g_RawPad1Buttons;
-        type = pad->type = (D_8009EB59 >> 4) & 7;
+        type = pad->type = (g_Pad1RawType >> 4) & 7;
         break;
     case 1:
-        if (D_8009EB7A) {
+        if (g_Pad2RawStatus) {
             return 0;
         }
         func_80068B68(1, 2, 0);
         buttons = ~g_Pad1PrevRaw;
-        type = pad->type = (D_8009EB7B >> 4) & 7;
+        type = pad->type = (g_Pad2RawType >> 4) & 7;
         break;
 #ifdef VERSION_EU
     default:
@@ -3710,8 +3710,8 @@ s16 Pad_ReadButtons(s16 port) {
         break;
     case 7:
         if (!port) {
-            pad->x = D_8009EB5E;
-            pad->y = D_8009EB5F;
+            pad->x = g_Pad1StickX;
+            pad->y = g_Pad1StickY;
             if (!(buttons & 0xF0)) {
                 buttons &= 0xFF0F;
                 {
@@ -3754,8 +3754,8 @@ s16 Pad_ReadButtons(s16 port) {
 extern u8 g_FlagHeartUpgradeAnim;
 extern u8 g_HudHeartEmptyAnim[], g_HudHeartAnim[];
 extern u8 g_HudIconAnim[], g_HudExtraAnim[];
-extern u8 D_800B0772, D_800B0773;
-extern s32 D_800B07B4;
+extern u8 g_HudStateMode, g_HudStateSubmode;
+extern s32 g_HudTimerTarget;
 extern u32 D_800B0788;
 extern s16 D_800B07BA, D_800B07BC, D_800B07C0, D_800B07C2, D_800B07C4;
 
@@ -3765,9 +3765,9 @@ void Hud_Init(void) {
     s32 i;
 
     p[0] = 1;
-    D_800B07B4 = -1;
-    D_800B0772 = 0;
-    D_800B0773 = 0;
+    g_HudTimerTarget = -1;
+    g_HudStateMode = 0;
+    g_HudStateSubmode = 0;
     D_800B07BC = 600;
     D_800B07BA = 0;
     D_800B0788 = sp_CommonEffectModel;

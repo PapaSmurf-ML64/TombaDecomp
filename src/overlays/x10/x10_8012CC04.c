@@ -459,7 +459,7 @@ reset:
     g_WindVelY = -64;
 }
 
-extern s16 D_800A5410;
+extern s16 g_PlayerSavedY;
 
 /* Clamp the player height against the object and update the player substate. */
 void x10_ClampPlayerHeightObjUpdate(Obj *obj) {
@@ -471,7 +471,7 @@ void x10_ClampPlayerHeightObjUpdate(Obj *obj) {
             g_PlayerY = obj->y.w;
             g_PlayerSubstate = 0x3D;
             g_PlayerSubstate2 = 0;
-            D_800A5410 = obj->y.w;
+            g_PlayerSavedY = obj->y.w;
         }
         break;
     case 2:
@@ -523,7 +523,7 @@ void x10_EntranceClamp(Obj *obj) {
                     g_PlayerY = obj->y.w;
                     g_PlayerSubstate = 0x3D;
                     g_PlayerSubstate2 = 0;
-                    D_800A5410 = obj->y.w;
+                    g_PlayerSavedY = obj->y.w;
                 }
                 break;
             case 2:

@@ -1355,7 +1355,7 @@ void PoolEC_Update(void) {
     } while (++sp_LoopIdx < 4);
 }
 
-extern u8 D_8007D6D0[];
+extern u8 g_ItemPickupSfxIds[];
 extern u8 g_MoveTableBounceA[];
 
 #define F_U8(o, x) (*(u8 *)((o) + (x)))
@@ -1366,13 +1366,13 @@ extern u8 g_MoveTableBounceA[];
 #define F_PTR(o, x) (*(u8 **)((o) + (x)))
 
 /* Probably a popping/launched object (e.g. a released item): on start play
-   sound D_8007D6D0[id] and effect 0x1F4, pick an animation by flag bit 1,
+   sound g_ItemPickupSfxIds[id] and effect 0x1F4, pick an animation by flag bit 1,
    then each frame turn it (Obj_MoveXByTable) and accelerate it vertically
    (0x82 up to 0x400). Always spins unk8C by +-0x18 by flag bit 0. */
 void Item_SpinAndFall(u8 *o) {
     switch (F_U8(o, 6)) {
     case 0:
-        Sound_PlayGetChannel(D_8007D6D0[F_U8(o, 3)]);
+        Sound_PlayGetChannel(g_ItemPickupSfxIds[F_U8(o, 3)]);
         common_SpawnStageScoreDisplay(0x1F4, F_S16(o, 0x12), F_S16(o, 0x16), F_S16(o, 0x1A));
         F_U8(o, 0xA5) = 0;
         if (F_U8(o, 3) != 0xD) {

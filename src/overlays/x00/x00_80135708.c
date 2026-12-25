@@ -9,7 +9,7 @@ s32 x00_PlayerReachedThreshold(void) {
 extern u16 sp_BtnCancel;
 #endif
 extern u8 D_8009C371, D_800A5402;
-extern s16 D_800A5418, D_800A541A;
+extern s16 g_PlayerVelX, g_PlayerVelY;
 extern void *x00_npcAnimE, *D_8013A47C, *x00_npcAnimC, *D_8013A484, *D_8013A488, *D_8013A490;
 extern struct SpawnDesc D_80138A08;
 
@@ -47,8 +47,8 @@ void x00_CoordPlayerMoveDialogLinked(Obj *obj) {
             g_PlayerVelX2 = 544;
             g_PlayerState = 6;
             g_PlayerMoveSpeed = 0;
-            D_800A5418 = 0;
-            D_800A541A = 0;
+            g_PlayerVelX = 0;
+            g_PlayerVelY = 0;
             g_PlayerVelY2 = 0;
             g_PlayerSubstate = 4;
             g_PlayerSubstate2 = 0;
@@ -701,8 +701,8 @@ void x00_RunApproachEnemyDialog(Obj *obj) {
             g_PlayerSubstate2 = 0;
             g_PlayerWork[9] = 10;
             g_PlayerMoveSpeed = 0;
-            D_800A5418 = 0;
-            D_800A541A = 0;
+            g_PlayerVelX = 0;
+            g_PlayerVelY = 0;
             g_PlayerVelX2 = 192;
             g_PlayerHitFlag = 0;
             D_8009C225 = 1;

@@ -2,7 +2,7 @@
 
 extern u8 g_EvSomethingsCookin;
 extern u8 g_FlagDirtyMirrorState;
-extern s32 D_8007E868[];
+extern s32 g_ItemEffectModels[];
 extern u8 g_FlagAbility40Got;
 
 /* Common tail of the collect handlers: release the linked object and advance state. */
@@ -209,9 +209,9 @@ void Item_ApplyHealth(Obj *obj) {
     }
 }
 
-/* Item handler: spawn effect at the object position using model table D_8007E868. */
+/* Item handler: spawn effect at the object position using model table g_ItemEffectModels. */
 void ItemHandler_CollectApGem(Obj *o) {
-    common_SpawnStageScoreDisplay(D_8007E868[(o->variant & 0x7F) * 2], o->x.h.i, o->y.h.i, o->z.h.i);
+    common_SpawnStageScoreDisplay(g_ItemEffectModels[(o->variant & 0x7F) * 2], o->x.h.i, o->y.h.i, o->z.h.i);
     if (!(o->variant & 0x80)) {
         StageFlags_Set(o->brightness);
     }

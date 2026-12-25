@@ -4718,7 +4718,7 @@ void dspsub_DrawScreen(void) {
         }
         ((void (*)(void *, s32, s32))Hud_DrawHealthSegments)(g_HudState, 32, 186);
         g_HudGaugeFlashFrame[0] = 0;
-        D_800B07D5 = 0;
+        g_HudGaugeFlashFrame1 = 0;
         g_HudGaugeFlashFrame[2] = 0;
         Hud_DrawItemSlot(g_HudState, 0, 14, 94, 1);
         Hud_DrawItemSlot(g_HudState, 1, 14, 110, 1);
@@ -5143,7 +5143,7 @@ void dspsub_DrawScreen(void) {
 #ifdef VERSION_EU
         Hud_DrawHealthSegments(g_HudState, 192, 112, g_HudHealth);
         g_HudGaugeFlashFrame[0] = 0;
-        D_800B07D5 = 0;
+        g_HudGaugeFlashFrame1 = 0;
         g_HudGaugeFlashFrame[2] = 0;
         Hud_DrawItemSlot(g_HudState, 0, 14, 94, 1);
         Hud_DrawItemSlot(g_HudState, 1, 14, 110, 1);
@@ -5151,7 +5151,7 @@ void dspsub_DrawScreen(void) {
 #else
         Hud_DrawHealthSegments(g_HudState, 192, 96, g_HudHealth);
         g_HudGaugeFlashFrame[0] = 0;
-        D_800B07D5 = 0;
+        g_HudGaugeFlashFrame1 = 0;
         g_HudGaugeFlashFrame[2] = 0;
         Hud_DrawItemSlot(g_HudState, 0, 14, 78, 1);
         Hud_DrawItemSlot(g_HudState, 1, 14, 94, 1);

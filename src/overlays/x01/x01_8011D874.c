@@ -484,7 +484,7 @@ void x01_SetSubtypeAnimCollBounds(u8 *obj) {
     }
 }
 
-extern u8 D_80011F90[][4];
+extern u8 g_PlayerPoseOffsets[][4];
 extern void *D_8013DA80, *x01_propAnimC;
 
 /* Attach to the player at the offset of its current animation frame; release on the listed events. */
@@ -517,7 +517,7 @@ void x01_AttachPlayerOffsetAnimFrame(Obj *obj) {
             obj->substate = 0;
             obj->substate2 = 0;
         }
-        entry = D_80011F90[g_PlayerFrameToPose[*(u16 *)g_Player.anim]];
+        entry = g_PlayerPoseOffsets[g_PlayerFrameToPose[*(u16 *)g_Player.anim]];
         if (D_8009C215 == 0) {
             obj->state = 3;
             break;
@@ -555,7 +555,7 @@ void x01_AttachPlayerOffsetAnimFrame(Obj *obj) {
         Anim_ReloadCountdown(obj);
         break;
     case 1:
-        entry = D_80011F90[g_PlayerFrameToPose[*(u16 *)g_Player.anim]];
+        entry = g_PlayerPoseOffsets[g_PlayerFrameToPose[*(u16 *)g_Player.anim]];
         /* Load an unsigned byte, then sign-extend it in the facing-specific
            register before wrapping the result. */
         if (obj->dirFlags & 1) {

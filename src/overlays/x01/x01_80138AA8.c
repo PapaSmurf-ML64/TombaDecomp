@@ -1156,7 +1156,7 @@ s32 x01_TestProgFlagFF(void) {
 }
 
 extern u8 D_8009C249, D_8009C24A;
-extern Obj *D_8009E654;
+extern Obj *g_ScenePartnerObj;
 
 typedef struct X01Lift {
     u8 pad0[5];
@@ -1233,7 +1233,7 @@ void x01_ShakeTargetRaisePlayerPartner(Obj *obj) {
             /* Clear the vertical speed before loading the player position. */
             *(volatile s32 *)&lift->y = 0;
             dx = g_PlayerXRef[1] - target->xRef->h.i;
-            partner = D_8009E654;
+            partner = g_ScenePartnerObj;
             /* Keep the partner lookup ahead of the player offset stores. */
             *(volatile s16 *)&lift->playerX = dx;
             lift->playerY = g_PlayerY - target->y.h.i;
@@ -1255,7 +1255,7 @@ void x01_ShakeTargetRaisePlayerPartner(Obj *obj) {
         target->y.w += lift->y * 256;
         g_PlayerXRef[1] = target->xRef->h.i + lift->playerX;
         g_PlayerY = target->y.h.i + lift->playerY;
-        partner = D_8009E654;
+        partner = g_ScenePartnerObj;
         /* Reload the target position pointer after moving the player. */
         partner->xRef->h.i = (*(Fix32 *volatile *)&target->xRef)->h.i + lift->partnerX;
         partner->y.h.i = target->y.h.i + lift->partnerY;

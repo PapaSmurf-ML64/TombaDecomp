@@ -933,7 +933,7 @@ void x10_CarryLinkedObjPlayRelease(Obj *obj) {
 }
 
 extern void *D_80131064;
-extern u8 D_800B07D6, D_800B07D2; /* Slot 2 of g_HudGaugeFlashFrame and g_HudGaugeFlashTime. */
+extern u8 g_HudGaugeFlashFrame2, g_HudGaugeFlashTime2; /* Slot 2 of g_HudGaugeFlashFrame and g_HudGaugeFlashTime. */
 
 /* Start the item 0x7E animation, oscillate in depth, then start event 0x77. */
 void x10_ExternU8D800b07d6D(Obj *obj) {
@@ -996,13 +996,13 @@ void x10_ExternU8D800b07d6D(Obj *obj) {
         g_GreenGemLevel = 9;
         g_GemExp[2] = 60;
 #ifdef VERSION_JP
-        D_800B07D6 = 1;
+        g_HudGaugeFlashFrame2 = 1;
         g_HudGaugeCharge[2] = 0;
 #else
         g_HudGaugeCharge[2] = 60;
-        D_800B07D6 = 1;
+        g_HudGaugeFlashFrame2 = 1;
 #endif
-        D_800B07D2 = 30;
+        g_HudGaugeFlashTime2 = 30;
         obj->state++;
         break;
     case 3:

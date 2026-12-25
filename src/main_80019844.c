@@ -8,7 +8,7 @@
 #define TITLE_POSITION (sp_CurThread->pad50[0x1A])
 #define TITLE_TARGET (sp_CurThread->pad50[0x1B])
 
-extern OptPosition D_80076E40[];
+extern OptPosition g_StartupOptPos[];
 extern u8 g_PrimBuffers[];
 void func_80018E3C(void);
 void func_80019550(u8, s32);

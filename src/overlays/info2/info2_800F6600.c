@@ -803,17 +803,17 @@ void info2_SceneStepC13D(Obj *obj) {
     }
 }
 
-extern Obj *D_8009E64C;
+extern Obj *g_SceneSpeakerObjD;
 extern u8 D_8009C258;
 
-/* Probably: scripted scene with the speaker D_8009E64C, by step unk6:
+/* Probably: scripted scene with the speaker g_SceneSpeakerObjD, by step unk6:
    0 = start the talk facing unk69 - 1; 1 = spawn the helper (kind 2/0x48
    once C13D is 0xFF, else 2/0x36); 2 = when the helper reaches state 2,
    pick the speaker's next move by the player's height and C258/C13D;
    3 = walk the speaker up to y 0x10E, then set C258 to 2; 9 = restore
    player control and finish. */
 void info2_SceneStepA(Obj *obj) {
-    Obj *speaker = D_8009E64C;
+    Obj *speaker = g_SceneSpeakerObjD;
     SPos pos;
     Obj *helper;
 

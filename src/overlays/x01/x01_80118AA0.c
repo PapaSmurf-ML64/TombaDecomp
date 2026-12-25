@@ -1642,13 +1642,13 @@ typedef struct SwingSample {
     s16 x, y, z;
 } SwingSample;
 
-extern s16 D_800A37F2[][17];
+extern s16 g_SwingAngle[][17];
 extern SwingPoint D_8013B7D0[];
 /* The split names individual fields in the array of 34-byte swing points. */
-extern s16 D_800A37E6[][17], D_800A37E4[][17], D_800A37E2[][17];
-extern s16 D_800A37DC[][17], D_800A37E0[][17], D_800A37DA[][17];
+extern s16 g_SwingSegCount[][17], g_SwingRadius[][17], D_800A37E2[][17];
+extern s16 g_SwingPointZ[][17], D_800A37E0[][17], g_SwingPointY[][17];
 extern s16 D_800A37DE[][17], D_800A37F6[][17], D_800A384C;
-extern SwingSample D_800A5820;
+extern SwingSample g_SwingSampleBuf;
 /* Keep the active index store ahead of the child lookup. */
 extern struct { s16 index; } D_800A5826;
 extern u8 D_8013B7C8[];
@@ -1671,16 +1671,16 @@ void x01_BuildLinkedPathSwingPts(Obj *obj) {
         for (i = 0; i < 6; i++) {
             g_SwingPoints[i] = D_8013B7D0[i];
         }
-        sample = &D_800A5820;
+        sample = &g_SwingSampleBuf;
         obj->unkA5 = 16;
         obj->unkA6 = 8;
         if (!obj->parent) {
             prev = obj;
             for (j = 0; j < 6; j++) {
-                D_800A37DC[j][0] = D_800A37E2[j][0];
-                D_800A37DA[j][0] = D_800A37E0[j][0] - Math_CosScale((u8)D_800A37F2[j][0], D_800A37E4[j][0]);
-                g_SwingPoints[j].x = D_800A37DE[j][0] + Math_SinScale((u8)D_800A37F2[j][0], D_800A37E4[j][0]);
-                for (i = 0; i < D_800A37E6[j][0]; i++) {
+                g_SwingPointZ[j][0] = D_800A37E2[j][0];
+                g_SwingPointY[j][0] = D_800A37E0[j][0] - Math_CosScale((u8)g_SwingAngle[j][0], g_SwingRadius[j][0]);
+                g_SwingPoints[j].x = D_800A37DE[j][0] + Math_SinScale((u8)g_SwingAngle[j][0], g_SwingRadius[j][0]);
+                for (i = 0; i < g_SwingSegCount[j][0]; i++) {
                     if (i == 0 && j == 0) {
                         obj->drawMode = 17;
                         obj->variant = 0;
@@ -1716,19 +1716,19 @@ void x01_BuildLinkedPathSwingPts(Obj *obj) {
                             part->depth = 0;
                             *(s32 *)((u8 *)part + 0xA0) = data;
                             sample->step = i;
-                            sample->count = D_800A37E6[j][0];
+                            sample->count = g_SwingSegCount[j][0];
                             sample->index = j;
                             sample->activeIndex = -1;
                             sample->pivot = 0;
                             x01_ComputePosArcTwoSwing(sample);
-                            part->x.w = (D_800A37DC[j][0] + sample->z) << 16;
-                            part->y.w = (D_800A37DA[j][0] + sample->y) << 16;
+                            part->x.w = (g_SwingPointZ[j][0] + sample->z) << 16;
+                            part->y.w = (g_SwingPointY[j][0] + sample->y) << 16;
                             part->z.w = (g_SwingPoints[j].x + sample->x) << 16;
                             part->parent = prev;
                             prev->child = part;
                             prev = part;
-                            part->animSelect = D_800A37DA[j][0] + sample->y;
-                            part->unkB6 = D_800A37DA[j][0] + sample->y;
+                            part->animSelect = g_SwingPointY[j][0] + sample->y;
+                            part->unkB6 = g_SwingPointY[j][0] + sample->y;
                             part->unkB8 = 0;
                             part->unkBA = 0;
                             *(s16 *)part->padBC = part->x.h.i;
@@ -1754,12 +1754,12 @@ void x01_BuildLinkedPathSwingPts(Obj *obj) {
         obj->state++;
         break;
     case 1:
-        sample = &D_800A5820;
+        sample = &g_SwingSampleBuf;
         if (!obj->parent) {
             D_800A5826.index = -1;
             for (part = obj->child; part; part = part->child) {
                 if ((part->hitFlag || (part->subtype >= 4 && g_PlayerXRef[1] >= 1456)) &&
-                    part->variant >= 3 && D_800A37E6[part->subtype][0] - part->variant >= 4) {
+                    part->variant >= 3 && g_SwingSegCount[part->subtype][0] - part->variant >= 4) {
                     sample->activeIndex = part->subtype;
                     if (sample->activeIndex != *(u16 *)&obj->unkC2) {
                         s32 k;
@@ -1785,10 +1785,10 @@ void x01_BuildLinkedPathSwingPts(Obj *obj) {
             if (obj->inView) {
 #endif
                 sample->step = obj->variant;
-                sample->count = D_800A37E6[obj->subtype][0];
+                sample->count = g_SwingSegCount[obj->subtype][0];
                 sample->index = obj->subtype;
                 x01_ComputePosArcTwoSwing(sample);
-                obj->unkB6 = D_800A37DA[obj->subtype][0] + sample->y;
+                obj->unkB6 = g_SwingPointY[obj->subtype][0] + sample->y;
                 if (obj->animSelect != obj->unkB6) {
                     obj->animSelect += (obj->unkB6 - obj->animSelect) >> 2;
                 }
@@ -1889,7 +1889,7 @@ void x01_ComputePosArcTwoSwing(SwingSample *sample) {
 
 /* Negate the selected table angle and wrap it to 12 bits. */
 s32 x01_NegateTableAngle(s32 index) {
-    return -D_800A37F2[index][0] & 0xFFF;
+    return -g_SwingAngle[index][0] & 0xFFF;
 }
 
 /* Advance each point while its angle remains within the corresponding limit. */

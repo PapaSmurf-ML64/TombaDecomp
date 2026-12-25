@@ -21,7 +21,7 @@ s16 Coll_SnapToGround(void *, s32, s32);
 s16 Coll_SnapToCeiling(void *, s32, s32);
 s16 Coll_CacheMatchingRecord(void *, s32, s32);
 
-extern s16 D_8007E8F4[][2], D_8007E8F6[][2];
+extern s16 g_DirLaunchVelXA[][2], g_DirLaunchVelYA[][2];
 
 /* Check item availability, move and bounce active items, then dispatch or release them. */
 void Item_Update(Obj *obj) {
@@ -108,8 +108,8 @@ void Item_Update(Obj *obj) {
             if (obj->onFlaggedCell & 1) {
                 obj->onFlaggedCell = 0;
                 obj->animSelect = 1;
-                obj->velX = D_8007E8F4[obj->dirFlags][0];
-                obj->velY = D_8007E8F6[obj->dirFlags][0];
+                obj->velX = g_DirLaunchVelXA[obj->dirFlags][0];
+                obj->velY = g_DirLaunchVelYA[obj->dirFlags][0];
             } else if (obj->hitFlag & 1) {
                 obj->hitFlag = 0;
                 if (obj->velY <= 0x100) {
@@ -391,7 +391,7 @@ void Stage_DispatchItemOverlayB(Obj *parent, s16 *position, s32 variant) {
     }
 }
 
-extern s16 D_8007E90C[][2], D_8007E90E[][2];
+extern s16 g_DirLaunchVelXB[][2], g_DirLaunchVelYB[][2];
 
 /* Move and bounce a launched object, then run its type callback or release it. */
 void Item_BounceAndCallback(Obj *obj) {
@@ -424,8 +424,8 @@ void Item_BounceAndCallback(Obj *obj) {
             }
             if (obj->onFlaggedCell & 1) {
                 obj->onFlaggedCell = 0;
-                obj->velX = D_8007E90C[obj->dirFlags][0];
-                obj->velY = D_8007E90E[obj->dirFlags][0];
+                obj->velX = g_DirLaunchVelXB[obj->dirFlags][0];
+                obj->velY = g_DirLaunchVelYB[obj->dirFlags][0];
             } else if (obj->hitFlag & 1) {
                 obj->hitFlag = 0;
                 if (obj->velY <= 0x100) {
@@ -455,8 +455,8 @@ void Item_BounceAndCallback(Obj *obj) {
         case 1:
             if (obj->onFlaggedCell & 1) {
                 obj->onFlaggedCell = 0;
-                obj->velX = D_8007E90C[obj->dirFlags][0];
-                obj->velY = D_8007E90E[obj->dirFlags][0];
+                obj->velX = g_DirLaunchVelXB[obj->dirFlags][0];
+                obj->velY = g_DirLaunchVelYB[obj->dirFlags][0];
                 obj->substate = 0;
             }
             break;
@@ -632,7 +632,7 @@ typedef struct {
 
 extern u8 *sp_CollisionMaps[];
 extern StripOrigin D_8007E9E4, D_8007E9E8[];
-extern StripOrigin *D_8007E9F8[], *D_8007EA04;
+extern StripOrigin *g_StageStripOrigins[], *D_8007EA04;
 extern u8 *D_8007EAF4[];
 extern u16 D_8007EB74[];
 
@@ -661,7 +661,7 @@ s32 Coll_SelectStrip(x, z)
         } else {
             base = sp_CollisionMaps[1];
         }
-        table = D_8007E9F8[g_Stage];
+        table = g_StageStripOrigins[g_Stage];
         origin = table + g_Area;
     } else if ((g_Stage == 4 || g_Stage == 12) && g_Area < 4) {
         base = sp_CollisionMaps[sp_FadeTarget & 1];
@@ -678,7 +678,7 @@ s32 Coll_SelectStrip(x, z)
         }
     } else {
         base = sp_CollisionMaps[0];
-        table = D_8007E9F8[g_Stage];
+        table = g_StageStripOrigins[g_Stage];
         origin = table + g_Area;
     }
     if (sp_FadeTarget & 1) {

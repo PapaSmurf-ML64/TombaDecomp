@@ -1,7 +1,7 @@
 #include "common.h"
 extern u8 ***g_StageSpawnTables[];
 void Obj_AllocPlaced(u8 *, s32);
-extern u8 **D_8007F6A4[];
+extern u8 **g_StageAreaSpawnLists[];
 extern u8 g_ObjPool10[];
 extern void (*g_ObjPool10Handlers[])(u8 *);
 
@@ -9,7 +9,7 @@ void Stage_RespawnPlacedObjects2(void);
 extern void x00_RecordContactSetUpLinked(Obj *, Obj *);
 extern void x03_RecordContactSetUpLinked(Obj *, Obj *);
 extern void Area_InitObjects(u8 *);
-extern void (*D_8007F988[])(u8 *);
+extern void (*g_TransitionStateHandlers[])(u8 *);
 
 /* These sprites keep the animation table pointer at offset 0xA8. */
 #define AREA_ANIMS(obj) (*(void ***)&(obj)->padA8)
@@ -798,7 +798,7 @@ void Transition_RoutePairedMovement(Obj *obj) {
 
 #undef AREA_ANIMS
 
-extern s16 D_8007EDA4[][2];
+extern s16 g_VariantOffsetsB[][2];
 
 /* Register a hit against the box shifted by the variant's X and Y offsets. */
 void Contact_RegisterShiftedBoxHit(Obj *a, Obj *b) {
@@ -810,8 +810,8 @@ void Contact_RegisterShiftedBoxHit(Obj *a, Obj *b) {
         return;
     }
     dx = PROBE_X(a) - a->xRef->h.i;
-    offsetX = D_8007EDA4[b->variant][0];
-    offsetY = D_8007EDA4[b->variant][1];
+    offsetX = g_VariantOffsetsB[b->variant][0];
+    offsetY = g_VariantOffsetsB[b->variant][1];
     distance = dx;
     if (dx < 0) {
         distance = -dx;
@@ -1219,9 +1219,9 @@ s32 Contact_ProbeAheadAndDispatch(Obj *obj, u8 low) {
     return (s32)sp_ContactObj;
 }
 
-/* Spawns the objects listed for the current stage/area: D_8007F6A4[stage][area] is a list of 4-byte {type, id, ?, init-now} entries ended by 0xFF; if init-now is set the type's handler is run once immediately. */
+/* Spawns the objects listed for the current stage/area: g_StageAreaSpawnLists[stage][area] is a list of 4-byte {type, id, ?, init-now} entries ended by 0xFF; if init-now is set the type's handler is run once immediately. */
 void Stage_SpawnAreaObjects(void) {
-    u8 *p = D_8007F6A4[g_Stage][g_Area];
+    u8 *p = g_StageAreaSpawnLists[g_Stage][g_Area];
     u8 *o;
     while (p[0] != 0xFF) {
         o = ObjPool10_Alloc();
@@ -1751,7 +1751,7 @@ void Stage_RespawnPlacedObjects2(void) {
     }
 }
 
-/* Call the handler in D_8007F988 selected by state byte [3]. */
+/* Call the handler in g_TransitionStateHandlers selected by state byte [3]. */
 void Obj_DispatchSubtype7F988(u8 *obj) {
-    D_8007F988[obj[3]](obj);
+    g_TransitionStateHandlers[obj[3]](obj);
 }

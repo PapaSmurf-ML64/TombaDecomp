@@ -346,11 +346,11 @@ void x02_StartSubtypeAnimWaitEvent(Obj *obj) {
     }
 }
 
-extern Obj *D_8009E694[];
+extern Obj *g_LinkedStageObjs[];
 
 /* Wait for the timer, then move vertically and signal the linked object. */
 void x02_WaitTimerMoveSignalLinked(Obj *obj) {
-    Obj *linked = D_8009E694[obj->subtype];
+    Obj *linked = g_LinkedStageObjs[obj->subtype];
 
     switch (obj->substate2) {
     case 0:
@@ -403,7 +403,7 @@ void x02_AdvanceObjEventFlagsAnim(Obj *obj) {
         break;
     case 2:
         {
-            Obj *linked = D_8009E694[obj->subtype];
+            Obj *linked = g_LinkedStageObjs[obj->subtype];
 
             switch (obj->substate2) {
             case 0:

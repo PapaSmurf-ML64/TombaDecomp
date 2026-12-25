@@ -1047,7 +1047,7 @@ s32 dspsub2_SaveLoadInput(void) {
     return result;
 }
 
-extern u8 g_SaveHeaderMarker, g_SavePlayFlag, D_8009BCFA;
+extern u8 g_SaveHeaderMarker, g_SavePlayFlag, g_SaveRumbleEnabled;
 extern u8 g_SaveTextSpeed, g_SaveSoundMode, g_SaveControlScheme;
 extern u8 dspsub2_saveHeaderMagic1, dspsub2_saveHeaderType, dspsub2_saveHeaderBlocks, dspsub2_saveDataBuf[];
 typedef struct { s8 bytes[2]; } CardGlyph;
@@ -1157,7 +1157,7 @@ void dspsub2_BuildSaveBlock(s32 slot) {
     (*(struct { u8 x; } *)&g_SaveControlScheme).x = g_ControlScheme;
     (*(struct { u8 x; } *)&g_SaveTextSpeed).x = g_TextSpeed;
     (*(struct { u8 x; } *)&g_SaveSoundMode).x = g_SoundMode;
-    (*(struct { u8 x; } *)&D_8009BCFA).x = g_RumbleEnabled;
+    (*(struct { u8 x; } *)&g_SaveRumbleEnabled).x = g_RumbleEnabled;
     *(CardTitle *)(block + 4) = *D_800F6538[sp_CardSlotIdx];
 #else
     g_AreaEntry = 0;
@@ -1169,7 +1169,7 @@ void dspsub2_BuildSaveBlock(s32 slot) {
     g_SaveControlScheme = g_ControlScheme;
     g_SaveTextSpeed = g_TextSpeed;
     g_SaveSoundMode = g_SoundMode;
-    D_8009BCFA = g_RumbleEnabled;
+    g_SaveRumbleEnabled = g_RumbleEnabled;
     *(CardTitle *)(block + 4) = D_800E74F4;
 #endif
 

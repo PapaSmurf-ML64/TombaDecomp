@@ -2209,7 +2209,7 @@ void x04_SpawnStageItemEffect(Obj *parent, s16 *position, s32 variant) {
 }
 
 /* The overlay exports the slot bytes but lacks the corresponding array bases. */
-extern u8 D_800B07D5, D_800B07D1;
+extern u8 g_HudGaugeFlashFrame1, g_HudGaugeFlashTime1;
 extern void *x04_actorAnimB;
 s32 rcos(s32 angle);
 
@@ -2266,13 +2266,13 @@ void x04_StartOscSpriteItem7E(Obj *obj) {
         g_BlueGemLevel = 9;
         g_GemExp[1] = 60;
 #ifdef VERSION_JP
-        D_800B07D5 = 1;
+        g_HudGaugeFlashFrame1 = 1;
         g_HudGaugeCharge[1] = 0;
-        D_800B07D1 = 30;
+        g_HudGaugeFlashTime1 = 30;
 #else
         g_HudGaugeCharge[1] = 60;
-        D_800B07D5 = 1;
-        D_800B07D1 = 30;
+        g_HudGaugeFlashFrame1 = 1;
+        g_HudGaugeFlashTime1 = 30;
 #endif
         obj->state++;
         break;

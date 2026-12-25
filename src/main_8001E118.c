@@ -122,10 +122,10 @@ u8 Audio_InvalidateAndRestart(s32 i, s32 arg) {
 /* Lookup byte table g_EventFlags[i]. */
 u8 EventFlags_Get(s32 i) { return g_EventFlags[i]; }
 
-extern s16 D_800A38C2;
+extern s16 g_PlayerRefOriginX;
 extern u8 *sp_FontGlyphData;
 extern u8 *volatile sp_HudAnimSlots[];
-extern u8 *D_800776D0[];
+extern u8 *g_StageSlotEntries[];
 extern SVec2 g_DefaultActorPos;
 extern s16 g_ActorInitParamTable[], g_ActorInitPosX[][2], g_ActorInitPosY[][2];
 extern s8 **D_80139330;
@@ -167,13 +167,13 @@ void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg) {
     s32 type;
 
     if (i == 1) {
-        x = g_PlayerX - D_800A38C2;
+        x = g_PlayerX - g_PlayerRefOriginX;
         y = g_PlayerY - sp_CamPosY;
         duration = 1;
     }
     data = (u16 *)sp_FontGlyphData;
     data = (u16 *)((u8 *)data + data[4]);
-    slotEntry = D_800776D0[g_Stage];
+    slotEntry = g_StageSlotEntries[g_Stage];
     slotEntry += i;
     data = (u16 *)((u8 *)data + *(*slotEntry == 255 ? data + 1 : data + *slotEntry));
     count = 0;
@@ -299,13 +299,13 @@ void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg) {
     s32 type;
 
     if (i == 1) {
-        x = g_PlayerX - D_800A38C2;
+        x = g_PlayerX - g_PlayerRefOriginX;
         y = g_PlayerY - sp_CamPosY;
         duration = 1;
     }
     data = (u16 *)sp_FontGlyphData;
     data = (u16 *)((u8 *)data + data[4]);
-    entry = D_800776D0[g_Stage][i];
+    entry = g_StageSlotEntries[g_Stage][i];
     data = (u16 *)((u8 *)data + *(entry == 255 ? data + 1 : data + entry));
     count = 0;
     /* Only stage and area pairs with a table are valid here. */
@@ -694,7 +694,7 @@ s16 SpriteCache_Acquire(s32 item) {
     return slot;
 }
 
-extern SVec2 D_80077720[];
+extern SVec2 g_ModeAnimSelects[];
 
 /* Create one object per decimal digit, starting with the units digit. */
 void Hud_DrawDigits(s32 i, s32 mode) {
@@ -765,8 +765,8 @@ void Hud_DrawDigits(s32 i, s32 mode) {
 #endif
             obj->z.w = 0;
             obj->dispatchList |= 0x80;
-            obj->animSelect = D_80077720[mode].x;
-            obj->unkB6 = D_80077720[mode].y;
+            obj->animSelect = g_ModeAnimSelects[mode].x;
+            obj->unkB6 = g_ModeAnimSelects[mode].y;
         }
     }
 }

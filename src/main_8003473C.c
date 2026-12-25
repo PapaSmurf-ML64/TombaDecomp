@@ -1,7 +1,7 @@
 #include "common.h"
 #include "script.h"
 
-extern s32 D_8007D6A0;
+extern s32 g_ScriptGlobalParam;
 typedef struct { s16 vx, vy, vz, pad; } AgentC_SVECTOR;
 extern s32 RotTransPers(AgentC_SVECTOR *, s32 *, s32 *, s32 *);
 extern u8 *sp_ItemPaletteArchive;
@@ -307,7 +307,7 @@ typedef struct {
     obj->velY2 = Math_SinScale(angle, distance) + g_PlayerY; \
 }
 
-extern u8 D_800A543D;
+extern u8 g_PlayerLedgeFlag;
 
 typedef struct {
     SVec2 target;
@@ -856,7 +856,7 @@ void Thrown_Swing(u8 *raw) {
         g_HeldObj = g_PlayerThrownObj;
         g_PlayerWork[8] = 0;
         state = g_PlayerWork;
-        D_800A543D = 0;
+        g_PlayerLedgeFlag = 0;
         g_PlayerSubstate = 14;
         g_PlayerSubstate2 = 0;
         g_PlayerSubstate3 = 0;
@@ -2563,7 +2563,7 @@ void Thrown_SwingCharge(u8 *raw) {
         g_PlayerWork[8] = 0;
         state = g_PlayerWork;
         g_PlayerAttachObj = 0;
-        D_800A543D = 0;
+        g_PlayerLedgeFlag = 0;
         g_PlayerSubstate = 14;
         g_PlayerSubstate2 = 0;
         g_PlayerSubstate3 = 0;
@@ -2841,9 +2841,9 @@ void Thrown_UpdateSwingChargeObj(u8 *o) {
     }
 }
 
-/* Setter for D_8007D6A0. */
+/* Setter for g_ScriptGlobalParam. */
 void Archive_SetPointer7D6A0(s32 a0) {
-    D_8007D6A0 = a0;
+    g_ScriptGlobalParam = a0;
 }
 
 extern u8 *Lz_FillRun(s32, u8 *, u8);

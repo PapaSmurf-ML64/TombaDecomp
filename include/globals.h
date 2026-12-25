@@ -213,7 +213,7 @@ extern u8 D_8009C25B, D_8009C292, D_8009C293, D_8009C305;
 extern u8 x14_areaMovieIds[]; /* x14 */
 extern volatile u16 g_PadHeldPrev;
 extern volatile u16 g_CardMenuCmd;
-extern u8 D_800B07D5;
+extern u8 g_HudGaugeFlashFrame1;
 extern u8 g_PoolEC[4][0xEC];
 extern u16 sp_PadPrev, g_Pad1PrevRaw;
 extern u8 g_PadAnalogFlag;

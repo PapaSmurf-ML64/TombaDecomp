@@ -283,7 +283,7 @@ void Game_DispatchMode(void) {
 void Task_AdvanceStepAndResetPools(void) { sp_CurThread->step++; Pool_ResetAll(); sp_LoadBusy = 0; }
 
 extern s8 g_StageSelectRow;
-extern u16 D_8007B290;
+extern u16 g_MaxEntryLimit;
 extern u8 g_DebugTextBuf[];
 s32 sprintf(char *, const char *, ...);
 void Stage_SetSubModeFromTable(void);
@@ -326,7 +326,7 @@ void Stage_AreaSelector(void) {
             } else if (sp_PadPressed & 0x2000) {
                 /* Load the maximum into v1 before storing the increment through a0. */
                 register u16 *value __asm__("$4") = &g_Stage;
-                register u16 maximum __asm__("$3") = D_8007B290;
+                register u16 maximum __asm__("$3") = g_MaxEntryLimit;
                 if (maximum < ++*value) {
                     *value = maximum;
                 }
@@ -361,7 +361,7 @@ void Stage_AreaSelector(void) {
             } else if (sp_PadPressed & 0x20) {
                 /* Load the maximum into v1 before storing the increment through a0. */
                 register u16 *value __asm__("$4") = &g_Stage;
-                register u16 maximum __asm__("$3") = D_8007B290;
+                register u16 maximum __asm__("$3") = g_MaxEntryLimit;
                 if (maximum < ++*value) {
                     *value = maximum;
                 }
@@ -789,7 +789,7 @@ void Game_Mode2Frame(void) {
 }
 
 extern u8 g_BgClearR, g_BgClearG, g_BgClearB;
-extern s16 *D_80076FAC[];
+extern s16 *g_StageAreaFileIds[];
 void StoreImage(void *, void *);
 void FlushCache(void);
 void Menu_OverlayUpdate(void);
@@ -975,7 +975,7 @@ void Menu_SaveBackground(void) {
             g_BgColorB1 = savedB;
         } while (0);
         do {
-            file = (*(s16 **)((u8 *)D_80076FAC + stage))[area];
+            file = (*(s16 **)((u8 *)g_StageAreaFileIds + stage))[area];
         } while (0);
         sp_LoadReady = 0;
 #else
@@ -1003,7 +1003,7 @@ void Menu_SaveBackground(void) {
             g_BgColorG1 = savedG;
             g_BgColorB1 = savedB;
         } while (0);
-        file = (*(s16 **)((u8 *)D_80076FAC + stage))[area];
+        file = (*(s16 **)((u8 *)g_StageAreaFileIds + stage))[area];
 #endif
     }
 load:
@@ -2036,7 +2036,7 @@ void Task_TriggerMode3WithSound(u16 a, u16 b, u16 c)
 }
 #endif
 
-extern u8 g_AreaTransitionState, D_800A5462, sp_DebugDisableMenu;
+extern u8 g_AreaTransitionState, g_PlayerMenuReady, sp_DebugDisableMenu;
 void Sound_KeyOffSfxVoices(s32 unused);
 
 /* Handle pause menu input, submenu transitions and confirmation dialogs. */
@@ -2045,7 +2045,7 @@ void Pause_MenuUpdate(void) {
     switch (sp_FadeLevel) {
     case 0:
         if (!g_TransitionActive && g_GameplayActive && g_PlayerControlMode == 1 && !g_InputLocked &&
-            (D_800A5462 == 1 || (g_PlayerState == 1 && g_PlayerSubstate < 32))) {
+            (g_PlayerMenuReady == 1 || (g_PlayerState == 1 && g_PlayerSubstate < 32))) {
             if (sp_PadPressed & 0x800) {
                 sp_FadeLevel = 1;
                 g_PauseMenuMode[0] = 0;
@@ -2152,7 +2152,7 @@ void Pause_MenuUpdate(void) {
             Sound_KeyOffSfxVoices(0);
             Sound_PlayGetChannel(41);
         } else if (!g_TransitionActive && g_GameplayActive && g_PlayerControlMode == 1 && !g_InputLocked &&
-                   (D_800A5462 == 1 || (g_PlayerState == 1 && g_PlayerSubstate < 32))) {
+                   (g_PlayerMenuReady == 1 || (g_PlayerState == 1 && g_PlayerSubstate < 32))) {
             if (sp_PadPressed & 1) {
                 sp_FadeLevel = 1;
                 g_PauseMenuMode[0] = 0;
@@ -2341,8 +2341,8 @@ void Pause_MenuUpdate(void) {
 }
 
 #ifndef VERSION_JP
-extern u8 *D_8007716C[];
-extern u8 D_800771BC[], D_800771C4[], D_800771D0[];
+extern u8 *g_StageSoundTables[];
+extern u8 g_AreaSoundIdsA[], g_AreaSoundIdsB[], g_AreaSoundIdsC[];
 
 typedef struct {
     u16 stage, area;
@@ -2352,7 +2352,7 @@ typedef struct {
 s32 Audio_SelectStageMusic(s32 force) {
     StageArea *location = (StageArea *)&g_Stage;
     s32 stage = location->stage + g_StageOffset;
-    u8 *table = D_8007716C[stage];
+    u8 *table = g_StageSoundTables[stage];
     u8 entry;
     s32 result = -1;
 
@@ -2372,13 +2372,13 @@ s32 Audio_SelectStageMusic(s32 force) {
     }
     if (stage == 1 || stage == 7) {
         Sound_KeyOffAll();
-        Loader_QueueSound(D_800771BC[location->area]);
+        Loader_QueueSound(g_AreaSoundIdsA[location->area]);
     } else if (stage == 10 && location->area != 3 && location->area != 7) {
         Sound_KeyOffAll();
-        Loader_QueueSound(D_800771C4[location->area]);
+        Loader_QueueSound(g_AreaSoundIdsB[location->area]);
     } else if (stage == 12) {
         Sound_KeyOffAll();
-        Loader_QueueSound(D_800771D0[location->area]);
+        Loader_QueueSound(g_AreaSoundIdsC[location->area]);
     }
     return result;
 }
