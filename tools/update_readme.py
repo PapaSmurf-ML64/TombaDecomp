@@ -128,6 +128,117 @@ def psyq_progress(root, extra=False):
     return done, total, size, covered
 
 
+def _c_source_complete(path, seen=None):
+    """Return True if path (following local .c #includes) has C bodies and no INCLUDE_ASM."""
+    path = Path(path).resolve()
+    if seen is None:
+        seen = set()
+    if path in seen or not path.exists():
+        return False
+    seen.add(path)
+    code = re.sub(r'/\*.*?\*/|//[^\n]*', '', path.read_text(), flags=re.S)
+    if re.search(r'\bINCLUDE_ASM\s*\(', code):
+        return False
+    has_body = '{' in code
+    for inc in re.findall(r'^\s*#\s*include\s*"([^"]+\.c)"', code, re.M):
+        if not _c_source_complete(path.parent / inc, seen):
+            return False
+        has_body = True
+    return has_body
+
+
+def yaml_game_code(root, yaml_path, skip_common=False):
+    """Count game code bytes matched in C for a regional splat YAML."""
+    root = Path(root)
+    text = Path(yaml_path).read_text()
+    m = re.search(r'^\s*src_path:\s*(\S+)', text, re.M)
+    src_dir = root / m.group(1) if m else root / 'src'
+    entries = re.findall(
+        r'^\s*- \[(0x[\da-fA-F]+)(?:,\s*([^,\]]+)(?:,\s*([^\]]+))?)?\]', text, re.M)
+    matched = total = 0
+    complete = True
+    found = False
+    for (off, kind, name), (end, _, _) in zip(entries, entries[1:]):
+        kind = (kind or '').strip()
+        name = (name or '').strip()
+        if kind not in ('c', 'asm') or name == 'psyq_all' or name.startswith('psyq/'):
+            continue
+        is_common = name.endswith('_common') or '_effects_part' in name
+        length = int(end, 16) - int(off, 16)
+        found = True
+        in_c = kind == 'c' and _c_source_complete(src_dir / (name + '.c'))
+        if not in_c:
+            complete = False
+        if skip_common and is_common:
+            continue
+        total += length
+        if in_c:
+            matched += length
+    return matched, total, found and complete
+
+
+def regional_builds(root):
+    """Summarize C build coverage across Japan and both European releases."""
+    root = Path(root)
+    jp_main = root / 'regions/jp/slps_011.44.yaml'
+    eu_main = root / 'regions/eu0/main0.yaml'
+    eu_boot_30 = root / 'regions/eu_boot/sces_013.30.yaml'
+    eu_boot_31 = root / 'regions/eu_boot/sces_013.31.yaml'
+    if not (jp_main.exists() and eu_main.exists()
+            and eu_boot_30.exists() and eu_boot_31.exists()):
+        return ''
+
+    jp_ovls = sorted((root / 'regions/jp/overlays').glob('*.yaml'))
+    eu_ovls = sorted((root / 'regions/eu0/overlays').glob('*.yaml'))
+
+    def collect_set(main_yaml, ovl_yamls, slots=1, boot_yaml=None):
+        matched = total = bins_done = bins_total = 0
+        if boot_yaml is not None:
+            bm, bt, bok = yaml_game_code(root, boot_yaml)
+            matched += bm; total += bt
+            bins_done += int(bok); bins_total += 1
+        mm, mt, mok = yaml_game_code(root, main_yaml)
+        matched += mm; total += mt
+        bins_done += slots * int(mok); bins_total += slots
+        for ovl in ovl_yamls:
+            om, ot, ook = yaml_game_code(root, ovl, skip_common=(ovl.stem != 'x00'))
+            matched += om; total += ot
+            bins_done += slots * int(ook); bins_total += slots
+        return matched, total, bins_done, bins_total
+
+    rows = [
+        ('Japan', 'SLPS_011.44', collect_set(jp_main, jp_ovls, slots=1)),
+        ('Europe (En, Fr, De, It, Nl)', 'SCES_013.30',
+         collect_set(eu_main, eu_ovls, slots=9, boot_yaml=eu_boot_30)),
+        ('Europe (En, Es, Pt, Sv, Da)', 'SCES_013.31',
+         collect_set(eu_main, eu_ovls, slots=9, boot_yaml=eu_boot_31)),
+    ]
+    all_done = all(m == t and bd == bt for _, _, (m, t, bd, bt) in rows)
+    intro = (
+        'All regional executables and overlays rebuild byte-for-byte from shared C sources '
+        '(287 unique retail binaries across USA, Japan, and Europe). '
+        if all_done else
+        'Regional builds compile from shared C sources under `regions/`. '
+    ) + 'Game code totals count shared area code once and exclude PsyQ library code.'
+    lines = [
+        '### Regional builds', '', intro, '',
+        '| Release | Boot serial | C coverage | Game code bytes | Binaries in C |',
+        '|---|---|---:|---:|---:|',
+    ]
+    for name, serial, (m, t, bd, bt) in rows:
+        lines.append(
+            f'| {name} | `{serial}` | {pct(m, t):.2f}% | {m:,} / {t:,} | {bd:,} / {bt:,} |'
+        )
+    lines.extend([
+        '', 'Each European disc has a unique boot launcher plus 9 language slots '
+        '(`MAIN0.EXE`–`MAIN8.EXE` and 25 overlays each, identical between `SCES_013.30` and `SCES_013.31`).',
+        '', '[Disc preparation](docs/REGIONS.md) · '
+        '[Comparison method and results](docs/REGION_FUNCTIONS.md) · '
+        '[Regional PsyQ coverage](docs/files/psyq.md#regional-signatures)',
+    ])
+    return '\n'.join(lines)
+
+
 REGION_START = '<!-- REGIONS-BEGIN -->'
 REGION_STOP = '<!-- REGIONS-END -->'
 
@@ -170,9 +281,9 @@ def regional_progress(maps, count):
     else:
         raise ValueError('regional maps must use one consistent comparison method')
     lines = [
-        REGION_START, '### Japan and Europe', '',
-        f'These scans locate US function bodies in regional files. {method} '
-        'Regional C builds are unverified.',
+        REGION_START, '<details>',
+        '<summary>US function-body scan (Japan and Europe)</summary>', '',
+        f'These scans locate US function bodies in regional files. {method}',
         '',
         '| Release | Boot serial | Unique exact hits | Unique candidates | Overlays scanned |',
         '|---|---|---:|---:|---:|',
@@ -180,9 +291,7 @@ def regional_progress(maps, count):
     lines.extend(releases)
     lines.extend([
         '', 'European function counts apply to each of nine sets per disc. Each set has one main program '
-        'and 25 overlays.', '', '[Disc preparation](docs/REGIONS.md) · '
-        '[Comparison method and results](docs/REGION_FUNCTIONS.md) · '
-        '[Regional PsyQ coverage](docs/files/psyq.md#regional-signatures)',
+        'and 25 overlays.', '', '</details>',
         REGION_STOP,
     ])
     return '\n'.join(lines)
@@ -223,13 +332,16 @@ def block(rows, orows, regions=''):
             f'{done:,} / {count:,} {unit} | {count - done:,} |'
         )
     out.append('')
-    if regions:
-        out += [regions, '']
+    reg_builds = regional_builds(ROOT)
+    if reg_builds:
+        out += [reg_builds, '']
     files = [(f'`src/{name}.c`', *counts) for name, *counts in rows]
     overlay_files = [(name, *counts) for name, *counts in orows]
     out += progress_table(files, 'US executable by source file', 'Source file')
     out += ['']
     out += progress_table(overlay_files, 'US overlays and shared code', 'Overlay')
+    if regions:
+        out += ['', regions]
     out += ['', f'_Last updated: {datetime.date.today().isoformat()}_', END]
     return '\n'.join(out)
 
@@ -244,7 +356,9 @@ def main():
     if args.region_maps:
         regions = regional_progress(args.region_maps, totals(rows)[1] + totals(overlays)[1])
     elif REGION_START in text:
-        regions = text[text.index(REGION_START):text.index(REGION_STOP) + len(REGION_STOP)]
+        existing = text[text.index(REGION_START):text.index(REGION_STOP) + len(REGION_STOP)]
+        if 'Regional C builds are unverified.' not in existing:
+            regions = existing
     new = block(rows, overlays, regions)
     if BEGIN in text and END in text:
         i = text.index(BEGIN); j = text.index(END) + len(END)

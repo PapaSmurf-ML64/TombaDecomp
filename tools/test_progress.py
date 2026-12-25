@@ -5,9 +5,11 @@ from unittest.mock import patch
 from pathlib import Path
 
 if __package__:
-    from .update_readme import count, psyq_progress, regional_progress, collect_overlays, summary_rows
+    from .update_readme import (count, psyq_progress, regional_builds,
+                                regional_progress, collect_overlays, summary_rows)
 else:
-    from update_readme import count, psyq_progress, regional_progress, collect_overlays, summary_rows
+    from update_readme import (count, psyq_progress, regional_builds,
+                               regional_progress, collect_overlays, summary_rows)
 
 
 class ProgressTest(unittest.TestCase):
@@ -109,6 +111,44 @@ INCLUDE_ASM("sample", func_80000014);
                 name = f'func_{0x80000000 + offset:08X}'
                 (root / (name + '.s')).write_text(f'nonmatching {name}, 0x4\n')
             self.assertEqual(count(source, root), (4, 5, 16, 20))
+
+    def test_regional_builds(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            for rel, code in [
+                ('src/main.c', 'void func_80010000(void) {}'),
+                ('src/eu_boot/eu_boot.c', 'void main(void) {}'),
+                ('src/overlays/x00/x00_common.c', 'void c(void) {}'),
+                ('src/overlays/x00/x00.c', 'void x0(void) {}'),
+                ('src/overlays/x01/x01_common.c', '#include "../x00/x00_common.c"\n'),
+                ('src/overlays/x01/x01.c', 'void x1(void) {}'),
+            ]:
+                p = root / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(code)
+            for rel, text in [
+                ('regions/jp/slps_011.44.yaml',
+                 'options:\n  src_path: src\n      - [0x10, c, main]\n      - [0x20, asm, psyq_all]\n      - [0x30, data]\n'),
+                ('regions/jp/overlays/x00.yaml',
+                 'options:\n  src_path: src/overlays/x00\n      - [0x0, c, x00_common]\n      - [0x10, c, x00]\n      - [0x18]\n'),
+                ('regions/jp/overlays/x01.yaml',
+                 'options:\n  src_path: src/overlays/x01\n      - [0x0, c, x01_common]\n      - [0x10, c, x01]\n      - [0x1C]\n'),
+                ('regions/eu_boot/sces_013.30.yaml',
+                 'options:\n  src_path: src/eu_boot\n      - [0x10, c, eu_boot]\n      - [0x18, asm, psyq_all]\n      - [0x20]\n'),
+                ('regions/eu_boot/sces_013.31.yaml',
+                 'options:\n  src_path: src/eu_boot\n      - [0x10, c, eu_boot]\n      - [0x1C, asm, psyq_all]\n      - [0x20]\n'),
+                ('regions/eu0/main0.yaml',
+                 'options:\n  src_path: src\n      - [0x10, c, main]\n      - [0x20, asm, psyq_all]\n      - [0x30]\n'),
+                ('regions/eu0/overlays/x00.yaml',
+                 'options:\n  src_path: src/overlays/x00\n      - [0x0, c, x00_common]\n      - [0x10, c, x00]\n      - [0x18]\n'),
+            ]:
+                p = root / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(text)
+            table = regional_builds(root)
+            self.assertIn('| Japan | `SLPS_011.44` | 100.00% | 52 / 52 | 3 / 3 |', table)
+            self.assertIn('| Europe (En, Fr, De, It, Nl) | `SCES_013.30` | 100.00% | 48 / 48 | 19 / 19 |', table)
+            self.assertIn('| Europe (En, Es, Pt, Sv, Da) | `SCES_013.31` | 100.00% | 52 / 52 | 19 / 19 |', table)
 
 
 if __name__ == '__main__':

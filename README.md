@@ -1,6 +1,6 @@
 # TombaDecomp
 
-Byte-matching C decompilation of *Tomba!* (USA, SCUS-94236) for PlayStation, with comparisons to the Japanese and European releases.
+Byte-matching C decompilation of *Tomba!* for PlayStation across all four retail releases: USA (SCUS-94236), Japan (SLPS-01144), and Europe (SCES-01330 and SCES-01331).
 
 ## Decompilation progress
 
@@ -17,21 +17,19 @@ The executable and all 25 overlays rebuild byte-for-byte. Coverage measures byte
 | [PsyQ 3.7](docs/files/psyq.md) | 92.93% | 93,504 / 100,616 | 164 / 232 objects | 68 |
 | Other library code | 76.75% | 9,772 / 12,732 | 9 / 15 ranges | 6 |
 
-<!-- REGIONS-BEGIN -->
-### Japan and Europe
+### Regional builds
 
-These scans locate US function bodies in regional files. Candidates differ only in address fields marked by US linker relocations. Regional C builds are unverified.
+All regional executables and overlays rebuild byte-for-byte from shared C sources (287 unique retail binaries across USA, Japan, and Europe). Game code totals count shared area code once and exclude PsyQ library code.
 
-| Release | Boot serial | Unique exact hits | Unique candidates | Overlays scanned |
+| Release | Boot serial | C coverage | Game code bytes | Binaries in C |
 |---|---|---:|---:|---:|
-| Japan | `SLPS_011.44` | 83 / 3,060 | 1,758 | 24 |
-| Europe (En, Fr, De, It, Nl) | `SCES_013.30` | 94 / 3,060 | 2,488 | 225 |
-| Europe (En, Es, Pt, Sv, Da) | `SCES_013.31` | 94 / 3,060 | 2,488 | 225 |
+| Japan | `SLPS_011.44` | 100.00% | 1,525,376 / 1,525,376 | 25 / 25 |
+| Europe (En, Fr, De, It, Nl) | `SCES_013.30` | 100.00% | 1,601,108 / 1,601,108 | 235 / 235 |
+| Europe (En, Es, Pt, Sv, Da) | `SCES_013.31` | 100.00% | 1,601,112 / 1,601,112 | 235 / 235 |
 
-European function counts apply to each of nine sets per disc. Each set has one main program and 25 overlays.
+Each European disc has a unique boot launcher plus 9 language slots (`MAIN0.EXE`–`MAIN8.EXE` and 25 overlays each, identical between `SCES_013.30` and `SCES_013.31`).
 
 [Disc preparation](docs/REGIONS.md) · [Comparison method and results](docs/REGION_FUNCTIONS.md) · [Regional PsyQ coverage](docs/files/psyq.md#regional-signatures)
-<!-- REGIONS-END -->
 
 <details>
 <summary>US executable by source file</summary>
@@ -178,4 +176,19 @@ make
 make overlays
 ```
 
-`make` should end with `build/SCUS_942.36: OK` and `make overlays` with `overlay <name>: OK` for every overlay. To check a single function, run `python3 tools/cctest.py src/<file>.c func_XXXXXXXX`. Contributing: start with [AGENTS.md](AGENTS.md) and [docs/](docs/README.md).
+`make` should end with `build/SCUS_942.36: OK` and `make overlays` with `overlay <name>: OK` for every overlay. To check a single function, run `python3 tools/cctest.py src/<file>.c func_XXXXXXXX`.
+
+### 6. Regional builds (Japan and Europe)
+
+Prepare your Japanese (`SLPS_011.44`) and/or European (`SCES_013.30`, `SCES_013.31`) disc images into `disc/regions/` (see [docs/REGIONS.md](docs/REGIONS.md)), then build and verify them byte-for-byte:
+
+```bash
+python3 tools/region_build.py jp --split --all -j 8
+```
+
+```bash
+make -j8 eu-boot
+for r in eu0 eu1 eu2 eu3 eu4 eu5 eu6 eu7 eu8; do python3 tools/region_build.py "$r" --split --all -j 8 || break; done
+```
+
+Contributing: start with [AGENTS.md](AGENTS.md) and [docs/](docs/README.md).
