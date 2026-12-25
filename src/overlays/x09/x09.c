@@ -278,7 +278,7 @@ void x09_SelectObjUpdateArea(Obj *obj) {
     }
 }
 
-extern u8 D_80129BA0[];
+extern u8 x09_clutImageA[];
 
 typedef struct {
     u8 pad[3];
@@ -311,7 +311,7 @@ void x09_UploadPalCopyTilesAppend(X09PartList *list, X09PartFile *file) {
             rect.y = 496;
             rect.w = 16;
             rect.h = 1;
-            LoadImage(&rect, D_80129BA0);
+            LoadImage(&rect, x09_clutImageA);
             rect.x = 10;
             rect.y = 368;
             rect.w = 22;
@@ -759,11 +759,11 @@ void x09_SpawnChildGroupSubtypeRetaining(Obj *obj) {
     }
 }
 
-extern u8 D_80129BC0[];
-extern u8 D_80129BC1[];
-extern u8 D_80129BC2[];
-extern s16 D_80129BC4[];
-extern s16 D_80129BC6[];
+extern u8 x09_entrySubtypes[];
+extern u8 x09_entryVariants[];
+extern u8 x09_entryDirFlags[];
+extern s16 x09_entryPosX[];
+extern s16 x09_entryPosY[];
 
 /* Spawn a type 0x1C object and record its parent-relative position for flag 1. */
 Obj *x09_SpawnParentLinkedActor(Obj *parent, s32 index) {
@@ -775,13 +775,13 @@ Obj *x09_SpawnParentLinkedActor(Obj *parent, s32 index) {
     obj->active = 1;
     obj->unk1D = 0;
     obj->type = OBJ_ENEMY_X09_PARENT_LINKED;
-    obj->subtype = D_80129BC0[index * 8];
-    obj->variant = D_80129BC1[index * 8];
+    obj->subtype = x09_entrySubtypes[index * 8];
+    obj->variant = x09_entryVariants[index * 8];
     obj->drawMode = 0;
-    obj->dirFlags = D_80129BC2[index * 8];
+    obj->dirFlags = x09_entryDirFlags[index * 8];
     obj->depth = 0;
-    obj->x.w = (u32)D_80129BC4[index * 4] << 16;
-    obj->y.w = (u32)D_80129BC6[index * 4] << 16;
+    obj->x.w = (u32)x09_entryPosX[index * 4] << 16;
+    obj->y.w = (u32)x09_entryPosY[index * 4] << 16;
     obj->z.w = 2880 << 16;
     if (obj->dirFlags == 1) {
         obj->originX = obj->x.w - parent->x.w;
@@ -793,16 +793,16 @@ Obj *x09_SpawnParentLinkedActor(Obj *parent, s32 index) {
     return obj;
 }
 
-extern u8 D_80129C80[][6];
-extern s16 D_80129C78[];
+extern u8 x09_flaggedSpawnEntries[][6];
+extern s16 x09_flaggedSpawnPosX[];
 extern s16 x09_spawnPosY[];
 
 /* Spawn an object at its preset position and save the offset from its parent. */
 Obj *x09_SpawnObjPresetPosSave(Obj *parent, s32 index) {
-    Obj *obj = Stage_SpawnFlaggedEntry(D_80129C80[index]);
+    Obj *obj = Stage_SpawnFlaggedEntry(x09_flaggedSpawnEntries[index]);
 
     obj->dirFlags = 0;
-    obj->x.w = (u32)D_80129C78[index * 2] << 16;
+    obj->x.w = (u32)x09_flaggedSpawnPosX[index * 2] << 16;
     obj->y.w = (u32)x09_spawnPosY[index * 2] << 16;
     obj->z.w = 2880 << 16;
     obj->originX = obj->x.w - parent->x.w;
@@ -827,7 +827,7 @@ typedef struct {
     X09Track control;
 } X09TrackSet;
 
-extern s16 *D_80129DF4[];
+extern s16 *x09_subtypeParentData[];
 
 /* Wait, then animate the six tracks and run the control record's sequence until it finishes. */
 void x09_WaitAnimSixTracksRun(Obj *obj) {
@@ -885,7 +885,7 @@ void x09_WaitAnimSixTracksRun(Obj *obj) {
             break;
         case 1:
             if (--track->timer <= 0) {
-                obj->parent = (Obj *)D_80129DF4[obj->subtype];
+                obj->parent = (Obj *)x09_subtypeParentData[obj->subtype];
                 track->timer = 18;
                 track->mode++;
             }
@@ -1010,7 +1010,7 @@ void x09_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     digit->endY = -3200;
 }
 
-extern void *D_8012D3CC;
+extern void *x09_stageAnimA;
 
 /* Initialize the sprite, then release it after its animation finishes. */
 void x09_InitSpriteReleaseAnimFinishes(Obj *obj) {
@@ -1023,7 +1023,7 @@ void x09_InitSpriteReleaseAnimFinishes(Obj *obj) {
         obj->dirFlags = 0;
         obj->tpage = 9;
         obj->model = sp_TexSlots[3];
-        obj->anim = D_8012D3CC;
+        obj->anim = x09_stageAnimA;
         Anim_ReloadCountdown(obj);
         break;
     case 1:

@@ -79,7 +79,7 @@ void x14_UpdateMovePlayerStateCheck(u8 *obj) {
 
 extern u8 g_AreaTransitionState;
 extern void (*x14_subtypeHandlers[])(Obj *);
-extern s16 D_801249EC[];
+extern s16 x14_areaBgmIds[];
 
 /* Dispatch area updates, run the transition sequence and shake the camera in area seven. */
 void x14_AreaUpdate(Obj *obj) {
@@ -121,7 +121,7 @@ void x14_AreaUpdate(Obj *obj) {
         break;
     case 4:
         g_GameState.unk7 = 1;
-        Audio_InvalidateAndRestart(D_801249EC[g_Area], 0);
+        Audio_InvalidateAndRestart(x14_areaBgmIds[g_Area], 0);
         *(s16 *)obj->pad48 = 340;
         obj->substate++;
         break;
@@ -252,10 +252,10 @@ void x14_RunFourMoveUpdateRoutines(u8 *obj) {
     Camera_ApproachY(obj);
 }
 
-extern u16 D_801249FC[][16];
-extern u16 D_80124A3C[][16];
-extern u16 D_80124A7C[][16];
-extern u16 D_80124ABC[][16];
+extern u16 x14_palTable0[][16];
+extern u16 x14_palTable1[][16];
+extern u16 x14_palTable2[][16];
+extern u16 x14_palTable3[][16];
 
 /* Upload one 16-color palette to the selected VRAM row. */
 void x14_UploadPalette(s16 slot, s16 index) {
@@ -267,39 +267,39 @@ void x14_UploadPalette(s16 slot, s16 index) {
         rect.y = 480;
         rect.w = 16;
         rect.h = 1;
-        LoadImage(&rect, D_801249FC[index]);
+        LoadImage(&rect, x14_palTable0[index]);
         break;
     case 1:
         rect.x = 304;
         rect.y = 481;
         rect.w = 16;
         rect.h = 1;
-        LoadImage(&rect, D_80124A3C[index]);
+        LoadImage(&rect, x14_palTable1[index]);
         break;
     case 2:
         rect.x = 304;
         rect.y = 482;
         rect.w = 16;
         rect.h = 1;
-        LoadImage(&rect, D_80124A7C[index]);
+        LoadImage(&rect, x14_palTable2[index]);
         break;
     case 3:
         rect.x = 304;
         rect.y = 486;
         rect.w = 16;
         rect.h = 1;
-        LoadImage(&rect, D_80124ABC[index]);
+        LoadImage(&rect, x14_palTable3[index]);
         break;
     }
 }
 
-extern u16 D_80124AFC[][16];
-extern u16 D_80124BDC[][16];
-extern s16 D_80124CBC[];
-extern u16 D_80124CC8[][16];
-extern u16 D_80124D68[][16];
-extern u16 D_80124E08[][16];
-extern s16 D_80124EA8[];
+extern u16 x14_palCycleA0[][16];
+extern u16 x14_palCycleA1[][16];
+extern s16 x14_phaseTimers[];
+extern u16 x14_palCycleB0[][16];
+extern u16 x14_palCycleB1[][16];
+extern u16 x14_palCycleB2[][16];
+extern s16 x14_timerPalIndex[];
 
 typedef struct {
     u8 pad0[3];
@@ -335,7 +335,7 @@ void x14_CycleAreaPalsSelectFirst(X14ModelList *out, u8 *file) {
         }
         if (out->timer-- == 0) {
             phase = out->phase;
-            out->timer = D_80124CBC[phase];
+            out->timer = x14_phaseTimers[phase];
             if (++out->phase >= 6) {
                 out->phase = 0;
             }
@@ -344,14 +344,14 @@ void x14_CycleAreaPalsSelectFirst(X14ModelList *out, u8 *file) {
             rect.w = 16;
             rect.h = 7;
             if (!(phase & 1)) {
-                LoadImage(&rect, D_80124AFC);
+                LoadImage(&rect, x14_palCycleA0);
             } else {
-                LoadImage(&rect, D_80124BDC);
+                LoadImage(&rect, x14_palCycleA1);
             }
         }
     } else if (g_Area == 3) {
         if (!(sp_FrameCount & 7)) {
-            index = D_80124EA8[out->timer];
+            index = x14_timerPalIndex[out->timer];
             if (++out->timer >= 6) {
                 out->timer = 0;
             }
@@ -360,11 +360,11 @@ void x14_CycleAreaPalsSelectFirst(X14ModelList *out, u8 *file) {
             rect.w = 16;
             rect.h = 5;
             if (index == 0) {
-                LoadImage(&rect, D_80124CC8);
+                LoadImage(&rect, x14_palCycleB0);
             } else if (index == 1) {
-                LoadImage(&rect, D_80124D68);
+                LoadImage(&rect, x14_palCycleB1);
             } else {
-                LoadImage(&rect, D_80124E08);
+                LoadImage(&rect, x14_palCycleB2);
             }
         }
     }
@@ -547,9 +547,9 @@ s32 x14_SpawnBossVariantEffect(Obj *obj, s32 variant) {
     return z;
 }
 
-extern void *D_8012939C[];
-extern s16 D_80124F64[];
-extern s16 D_80124F6C[];
+extern void *x14_subtypeAnimsA[];
+extern s16 x14_randTimerTable[];
+extern s16 x14_subtypeVelY[];
 
 /* Play the first animation once or move the other variants for a random duration. */
 void x14_PlayFirstAnimMoveVariants(Obj *obj) {
@@ -567,7 +567,7 @@ void x14_PlayFirstAnimMoveVariants(Obj *obj) {
         obj->renderFlags = 128;
         obj->model = sp_ExtraSpriteModels[0];
         *(s16 *)&obj->actionId = 0;
-        obj->anim = D_8012939C[obj->subtype];
+        obj->anim = x14_subtypeAnimsA[obj->subtype];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -583,9 +583,9 @@ void x14_PlayFirstAnimMoveVariants(Obj *obj) {
         case 3:
             switch (obj->substate) {
             case 0:
-                obj->timer = D_80124F64[Rand() & 3];
+                obj->timer = x14_randTimerTable[Rand() & 3];
                 obj->substate++;
-                obj->velY = D_80124F6C[obj->subtype];
+                obj->velY = x14_subtypeVelY[obj->subtype];
                 break;
             case 1:
                 obj->y.w -= obj->velY << 8;
@@ -605,7 +605,7 @@ void x14_PlayFirstAnimMoveVariants(Obj *obj) {
     }
 }
 
-extern void *D_801293B8;
+extern void *x14_stageAnimB;
 
 /* Move the sprite horizontally until the timer expires, pausing during events. */
 void x14_MoveSpriteTimerExpiresPausing(Obj *obj) {
@@ -634,7 +634,7 @@ void x14_MoveSpriteTimerExpiresPausing(Obj *obj) {
         }
 #endif
         {
-            void *animation = D_801293B8;
+            void *animation = x14_stageAnimB;
 
             *(s16 *)&obj->actionId = 0;
             obj->anim = animation;
@@ -675,7 +675,7 @@ s32 x14_SpawnBossSparkEffect(Obj *obj) {
     return z;
 }
 
-extern void *D_801293BC;
+extern void *x14_stageAnimC;
 
 /* Animate the sprite for 120 updates before releasing it. */
 void x14_AnimSprite120UpdatesRelease(Obj *obj) {
@@ -693,7 +693,7 @@ void x14_AnimSprite120UpdatesRelease(Obj *obj) {
         obj->drawMode = 0;
         obj->renderFlags = 128;
         obj->model = sp_ExtraSpriteModels[0];
-        animation = D_801293BC;
+        animation = x14_stageAnimC;
         *(s16 *)&obj->actionId = 0;
         obj->anim = animation;
         Anim_ReloadCountdown(obj);
@@ -715,7 +715,7 @@ void x14_AnimSprite120UpdatesRelease(Obj *obj) {
     }
 }
 
-extern void *D_80129340;
+extern void *x14_stageAnimA;
 void Gfx_DrawScreenFade(s32);
 
 /* Initialize the sprite and update its animation and triggered substate. */
@@ -731,7 +731,7 @@ void x14_InitSpriteUpdateAnimTrigger(Obj *obj) {
         obj->tpage = 16;
         obj->renderFlags = 0;
         model = sp_StageSpriteModels[0];
-        animation = D_80129340;
+        animation = x14_stageAnimA;
         obj->model = model;
         obj->anim = animation;
         Anim_ReloadCountdown(obj);

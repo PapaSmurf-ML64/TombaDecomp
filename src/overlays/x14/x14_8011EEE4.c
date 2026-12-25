@@ -1,6 +1,6 @@
 #include "x14.h"
 
-extern u8 D_80125454[];
+extern u8 x14_randVariants[];
 
 /* Select a single spawn or three spawns at different angles. */
 void x14_SelectSingleSpawnThreeSpawn(Obj *obj) {
@@ -13,7 +13,7 @@ void x14_SelectSingleSpawnThreeSpawn(Obj *obj) {
 #else
         if (obj->originZ < 128 && g_Area != 7) {
 #endif
-            work->variant = D_80125454[Rand() & 15];
+            work->variant = x14_randVariants[Rand() & 15];
             if (work->variant == 0) {
                 work->repeats = 2;
             } else {

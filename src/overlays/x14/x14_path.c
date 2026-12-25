@@ -353,7 +353,7 @@ void x14_SpinConstantSpeedRevDir(Obj *obj) {
     }
 }
 
-extern s16 D_80124F74[];
+extern s16 x14_variantRot[];
 
 /* Rotate through half a turn when the parent changes direction. */
 void x14_RotHalfTurnParentChanges(Obj *obj) {
@@ -362,7 +362,7 @@ void x14_RotHalfTurnParentChanges(Obj *obj) {
     switch (state) {
     case 0:
         obj->substate2 = state + 1;
-        obj->rot = D_80124F74[obj->variant];
+        obj->rot = x14_variantRot[obj->variant];
         break;
     case 1:
         if (obj->parent->velX == 0) {
@@ -397,7 +397,7 @@ void x14_RotHalfTurnParentChanges(Obj *obj) {
     }
 }
 
-extern s8 D_80124F7C[], D_80124F7D[];
+extern s8 x14_childOriginX[], x14_childOriginY[];
 
 /* Spawn four linked parts, then rotate the parent and transform each part. */
 void x14_SpawnFourLinkedPartsRot(Obj *obj) {
@@ -427,8 +427,8 @@ void x14_SpawnFourLinkedPartsRot(Obj *obj) {
                 child->subtype = 1;
                 child->variant = i;
                 child->drawMode = 21;
-                child->originX = D_80124F7C[i * 2] * 65536;
-                child->originY = D_80124F7D[i * 2] * 65536;
+                child->originX = x14_childOriginX[i * 2] * 65536;
+                child->originY = x14_childOriginY[i * 2] * 65536;
                 child->originZ = 0;
                 child->xRef->w = obj->xRef->w + child->originX;
                 child->y.w = obj->y.w + child->originY;

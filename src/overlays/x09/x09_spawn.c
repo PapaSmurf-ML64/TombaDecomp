@@ -216,9 +216,9 @@ void x09_FollowPlayerStartMove(Obj *obj) {
     }
 }
 
-extern u16 D_8012A584[], D_8012A586[], D_8012A588[], D_8012A58A[], D_8012A58C[];
-extern s16 D_8012A58E[];
-extern void **D_8012A590[];
+extern u16 x09_spawnBoxHalfW[], x09_spawnBoxW[], x09_spawnBoxHalfH[], x09_spawnBoxH[], x09_spawnTpage[];
+extern s16 x09_spawnTexSlot[];
+extern void **x09_spawnAnimPtrs[];
 
 /* Initialize a subtype sprite and run its active and release states. */
 void x09_InitSubtypeSpriteRunRelease(Obj *obj) {
@@ -226,13 +226,13 @@ void x09_InitSubtypeSpriteRunRelease(Obj *obj) {
 
     switch (state) {
     case 0:
-        obj->boxHalfW = D_8012A584[obj->subtype * 8];
-        obj->boxW = D_8012A586[obj->subtype * 8];
-        obj->boxHalfH = D_8012A588[obj->subtype * 8];
-        obj->boxH = D_8012A58A[obj->subtype * 8];
-        obj->tpage = D_8012A58C[obj->subtype * 8];
-        obj->model = sp_TexSlots[D_8012A58E[obj->subtype * 8]];
-        obj->anim = *D_8012A590[obj->subtype * 4];
+        obj->boxHalfW = x09_spawnBoxHalfW[obj->subtype * 8];
+        obj->boxW = x09_spawnBoxW[obj->subtype * 8];
+        obj->boxHalfH = x09_spawnBoxHalfH[obj->subtype * 8];
+        obj->boxH = x09_spawnBoxH[obj->subtype * 8];
+        obj->tpage = x09_spawnTpage[obj->subtype * 8];
+        obj->model = sp_TexSlots[x09_spawnTexSlot[obj->subtype * 8]];
+        obj->anim = *x09_spawnAnimPtrs[obj->subtype * 4];
         obj->rot = 0;
         obj->renderFlags = 0;
         obj->dispatchList |= 0x80;
@@ -269,7 +269,7 @@ void x09_InitSubtypeSpriteRunRelease(Obj *obj) {
     }
 }
 
-extern void *D_8012CF18[], *D_8012CF20[];
+extern void *x09_spawnVariantAnimsA[], *x09_spawnVariantAnimsB[];
 
 /* Animate a rotating sprite or place it on a circle around its parent. */
 void x09_AnimRotSpritePlaceOn(Obj *obj) {
@@ -291,11 +291,11 @@ void x09_AnimRotSpritePlaceOn(Obj *obj) {
         obj->clut = GetClut(128, 511);
         switch (obj->subtype & 1) {
         case 0:
-            obj->anim = D_8012CF18[obj->variant];
+            obj->anim = x09_spawnVariantAnimsA[obj->variant];
             obj->active = 2;
             break;
         case 1:
-            obj->anim = D_8012CF20[obj->variant];
+            obj->anim = x09_spawnVariantAnimsB[obj->variant];
             obj->boxHalfW = 32;
             obj->boxW = 64;
             obj->boxHalfH = 0;

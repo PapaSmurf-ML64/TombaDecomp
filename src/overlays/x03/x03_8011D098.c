@@ -1448,7 +1448,7 @@ s32 x03_CheckFacingFlagProbeRot(Obj *obj) {
     return Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + dx, obj->y.h.i + dy, (s16)obj->dirFlags) != 0;
 }
 
-extern u8 *D_80134FA0[];
+extern u8 *x03_rowChoiceTables[];
 
 /* Pick a random entry based on distance from the camera. */
 s32 x03_RandomByCameraDist(Obj *obj) {
@@ -1477,7 +1477,7 @@ s32 x03_RandomByCameraDist(Obj *obj) {
     if (distance >= 82) {
         row = innerBucket + 1;
     }
-    choices = D_80134FA0[row];
+    choices = x03_rowChoiceTables[row];
     return choices[Rand() & 15];
 }
 
@@ -2298,7 +2298,7 @@ void x03_AccelPastCamSlowDown(Obj *obj) {
     }
 }
 
-extern u8 D_80134E50[];
+extern u8 x03_randChanceTableA[];
 
 /* Alternate timed steps forward and back while within range, then charge. */
 void x03_AltTimedStepsForwardBack(Obj *obj) {
@@ -2502,7 +2502,7 @@ void x03_AltTimedStepsForwardBack(Obj *obj) {
     case 6:
         obj->y.h.i += 2;
         x03_LimitGroundTiltEightUnits(obj);
-        if (work->count == 2 || !D_80134E50[Rand() & 15]) {
+        if (work->count == 2 || !x03_randChanceTableA[Rand() & 15]) {
             obj->substate2 = 3;
             obj->substate3 = 0;
         } else {
@@ -2525,7 +2525,7 @@ void x03_AltTimedStepsForwardBack(Obj *obj) {
     }
 }
 
-extern u8 D_80134E60[], D_80134E70[];
+extern u8 x03_randChanceTableB[], x03_randAnimChoices[];
 
 /* Walk, choose an animation or action and turn after meeting an obstacle. */
 void x03_WalkChooseAnimActionTurn(Obj *obj) {
@@ -2557,7 +2557,7 @@ void x03_WalkChooseAnimActionTurn(Obj *obj) {
         obj->wallFlags = 0;
         obj->timer = 56;
         obj->substate3++;
-        if (D_80134E60[Rand() & 15]) {
+        if (x03_randChanceTableB[Rand() & 15]) {
             obj->timer = 96;
         }
         *(s16 *)&obj->actionId = 7;
@@ -2603,7 +2603,7 @@ void x03_WalkChooseAnimActionTurn(Obj *obj) {
         work->count++;
         obj->substate3++;
         work->variant = 0;
-        anim = D_80134E70[Rand() & 15];
+        anim = x03_randAnimChoices[Rand() & 15];
         *(s16 *)&obj->actionId = anim;
         obj->anim = x03_actorAnimsA[anim];
         {
@@ -3878,7 +3878,7 @@ void x03_TrackBouncingObjTriggerEvent(Obj *obj) {
     }
 }
 
-extern void (*D_80134FB4[])(Obj *);
+extern void (*x03_subtypeHandlersA[])(Obj *);
 
 /* Initialize the object, dispatch movement or hit reactions and release it. */
 void x03_InitObjDispatchMoveHit(Obj *obj) {
@@ -3928,7 +3928,7 @@ void x03_InitObjDispatchMoveHit(Obj *obj) {
             switch (obj->substate) {
             case 0:
                 if (Obj_DispatchIfVisible(obj)) {
-                    D_80134FB4[obj->subtype](obj);
+                    x03_subtypeHandlersA[obj->subtype](obj);
                     if (!obj->health) {
                         obj->active = 2;
                         obj->state = 2;
@@ -4183,7 +4183,7 @@ void x03_RockSpriteSlowingRevRot(Obj *obj) {
     }
 }
 
-extern void *x03_scriptAnimA, *D_8013824C, *D_80138250;
+extern void *x03_scriptAnimA, *x03_scriptAnimB, *x03_scriptAnimC;
 
 /* Change animation as the sprite rises and falls, then restore its starting height. */
 void x03_ChangeAnimSpriteRisesFalls(Obj *obj) {
@@ -4200,14 +4200,14 @@ void x03_ChangeAnimSpriteRisesFalls(Obj *obj) {
         obj->y.w -= obj->velY * 256;
         if ((obj->velY -= obj->velY2) < 256) {
             obj->substate2++;
-            obj->anim = D_8013824C;
+            obj->anim = x03_scriptAnimB;
         }
         break;
     case 2:
         obj->y.w -= obj->velY * 256;
         if ((obj->velY -= obj->velY2) < -256) {
             obj->substate2++;
-            obj->anim = D_80138250;
+            obj->anim = x03_scriptAnimC;
         }
         break;
     case 3:
@@ -4368,7 +4368,7 @@ void x03_InitSpriteAdjustTiltDrops(Obj *obj) {
 }
 
 extern u8 x03_randTimerShort[];
-extern void *x03_actorAnimsB[], *D_80138924[];
+extern void *x03_actorAnimsB[], *x03_actorAnimsD[];
 
 /* Start a delayed entry or a short animation and keep the sprite aligned to the ground. */
 void x03_StartDelayEntryShortAnim(Obj *obj) {
@@ -4428,7 +4428,7 @@ void x03_StartDelayEntryShortAnim(Obj *obj) {
     case 2:
         obj->substate3++;
         *(s16 *)((u8 *)obj + 0xAC) = 28;
-        obj->anim = D_80138924[0];
+        obj->anim = x03_actorAnimsD[0];
         {
             s16 variant = *(s16 *)((u8 *)obj + 0xAC);
             u8 *box = x03_variantHitboxes[variant];

@@ -445,8 +445,8 @@ s32 x14_SpawnBossFallingHazard(Obj *obj) {
     return z;
 }
 
-extern s16 D_801258D4[];
-extern s16 D_801258E4[];
+extern s16 x14_randViewOffsetXA[];
+extern s16 x14_randOriginZ[];
 
 /* Start above the camera, accelerate and spin until ground contact. */
 void x14_StartCamAccelSpinGround(Obj *obj) {
@@ -455,9 +455,9 @@ void x14_StartCamAccelSpinGround(Obj *obj) {
 
     switch (obj->substate) {
     case 0:
-        obj->xRef->h.i = sp_ViewLeft + D_801258D4[Rand() & 7];
+        obj->xRef->h.i = sp_ViewLeft + x14_randViewOffsetXA[Rand() & 7];
         obj->y.h.i = sp_ViewY[0] - 240;
-        obj->originZ = D_801258E4[Rand() & 7];
+        obj->originZ = x14_randOriginZ[Rand() & 7];
         obj->velX = 0;
         obj->substate++;
         if (g_Area == 7) {
@@ -490,7 +490,7 @@ void x14_StartCamAccelSpinGround(Obj *obj) {
     }
 }
 
-extern u8 D_80125900[];
+extern u8 x14_subtypeVelY2[];
 
 /* Move and spin a type 0x46 fragment, then blink near the end of its timer. */
 void x14_MoveSpinBossFragment(Obj *obj) {
@@ -498,7 +498,7 @@ void x14_MoveSpinBossFragment(Obj *obj) {
     case 0:
         obj->timer = (Rand() & 0x30) + 90;
         obj->substate++;
-        obj->velY2 = D_80125900[obj->subtype];
+        obj->velY2 = x14_subtypeVelY2[obj->subtype];
         if (obj->variant) {
             if (obj->velX < 0) {
                 obj->velX -= 128;
@@ -799,7 +799,7 @@ checked:
 }
 
 extern void *x14_actionAnims[][3];
-extern s16 D_80125908[];
+extern s16 x14_variantOriginZ[];
 
 /* Split into six children, then move and blink each one until its timer expires. */
 void x14_SplitInSix(Obj *obj) {
@@ -839,7 +839,7 @@ void x14_SplitInSix(Obj *obj) {
             *(s16 *)&obj->actionId = obj->subtype * 3 + 1;
             obj->anim = ((void **)x14_actionAnims)[*(s16 *)&obj->actionId];
             Anim_ReloadCountdown(obj);
-            obj->originZ = D_80125908[obj->variant];
+            obj->originZ = x14_variantOriginZ[obj->variant];
             obj->timer = 18;
             obj->velX = 512;
         }

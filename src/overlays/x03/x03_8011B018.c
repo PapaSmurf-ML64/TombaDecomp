@@ -118,7 +118,7 @@ checkSwings:
     obj->originZ = ((u8 *)&obj->originY)[1];
 }
 
-extern void *D_80138C28;
+extern void *x03_puzzleAnimA;
 
 /* Wind up, swing and launch the player in the chosen direction. */
 void x03_WindUpSwingLaunchPlayer(Obj *obj) {
@@ -184,7 +184,7 @@ void x03_WindUpSwingLaunchPlayer(Obj *obj) {
         *(volatile s16 *)&obj->timer = 2;
         obj->substate2++;
         SWING_ANIM(obj) = 4;
-        obj->anim = D_80138C28;
+        obj->anim = x03_puzzleAnimA;
         Anim_ReloadCountdown(obj);
         break;
     case 6:
@@ -412,7 +412,7 @@ void x03_BringPlayerSwingResumeSwinging(Obj *obj) {
     }
 }
 
-extern void *D_80138C2C;
+extern void *x03_puzzleAnimB;
 void x03_IdleFacePlayerEntersRange(Obj *obj);
 void x03_TrackPlayerStartPullingOn(Obj *obj);
 void x03_PullPlayerInMoveForward(Obj *obj);
@@ -446,7 +446,7 @@ void x03_DispatchSwingStatesTurnSprite(Obj *obj) {
             obj->drawMode = 0;
             *(volatile s16 *)&obj->y.h.i = obj->y.h.i + 48;
             obj->substate2++;
-            obj->anim = D_80138C2C;
+            obj->anim = x03_puzzleAnimB;
             Anim_ReloadCountdown(obj);
             break;
         case 1:
@@ -625,8 +625,8 @@ void x03_SetUpSwingChildDispatch(Obj *obj) {
     }
 }
 
-extern u8 D_80134DD8[];
-extern void *D_80138C34[];
+extern u8 x03_frameRemapTable[];
+extern void *x03_frameAnims[];
 
 /* Pick a frame from the parent angle and rock the parent about its starting position. */
 void x03_PickFrameParentAngleRock(Obj *obj) {
@@ -657,9 +657,9 @@ void x03_PickFrameParentAngleRock(Obj *obj) {
         }
         obj->substate2 = 0;
         frame = *(u8 *)&parent->originZ;
-        frame = D_80134DD8[frame >> 3];
+        frame = x03_frameRemapTable[frame >> 3];
         SWING_ANIM(obj) = frame;
-        obj->anim = D_80138C34[frame];
+        obj->anim = x03_frameAnims[frame];
         Anim_ReloadCountdown(obj);
         switch (obj->substate) {
         case 0:
@@ -852,8 +852,8 @@ void x03_HoldPlayerOnContactGrow(Obj *obj) {
 }
 
 extern u8 g_InvPinkEvilPigBag;
-extern u16 D_80134DF8[];
-extern s16 D_80134E38[];
+extern u16 x03_clutImage[];
+extern s16 x03_variantInitValues[];
 
 /* Initialize the transition objects and update either the parent or a scaled child. */
 void x03_InitTransObjsUpdateParent(Obj *obj) {
@@ -876,7 +876,7 @@ void x03_InitTransObjsUpdateParent(Obj *obj) {
             rect[1] = 510;
             rect[2] = 16;
             rect[3] = 2;
-            LoadImage(rect, D_80134DF8);
+            LoadImage(rect, x03_clutImage);
             obj->boxHalfW = 24;
             obj->boxW = 48;
             obj->boxHalfH = 24;
@@ -888,7 +888,7 @@ void x03_InitTransObjsUpdateParent(Obj *obj) {
             obj->boxH = 54;
         }
         obj->rotX = 0;
-        initial = D_80134E38[obj->variant];
+        initial = x03_variantInitValues[obj->variant];
         /* Keep both writes before the progress flag read. */
         *(volatile s32 *)&obj->rot = 0;
         *(volatile s32 *)&obj->rotY = initial;

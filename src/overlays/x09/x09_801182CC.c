@@ -301,8 +301,8 @@ void x09_SwitchThreePosesLinkedObjs(Obj *obj) {
     }
 }
 
-extern void **D_80129EE8[];
-extern u16 D_80129EF4[], D_80129EFC[];
+extern void **x09_subtypeAnimTables[];
+extern u16 x09_subtypeClutX[], x09_subtypeClutY[];
 
 /* Decode scale and rotation from the two nibbles of the sprite parameter. */
 void x09_DecodeScaleRotTwoNibbles(Obj *obj) {
@@ -314,10 +314,10 @@ void x09_DecodeScaleRotTwoNibbles(Obj *obj) {
         obj->state = state + 1;
         obj->tpage = 10;
         obj->renderFlags = 1;
-        obj->clut = ((D_80129EFC[obj->subtype] + obj->variant) << 6) |
-                    ((D_80129EF4[obj->subtype] >> 4) & 0x3F);
+        obj->clut = ((x09_subtypeClutY[obj->subtype] + obj->variant) << 6) |
+                    ((x09_subtypeClutX[obj->subtype] >> 4) & 0x3F);
         obj->model = sp_TexSlots[3];
-        obj->anim = D_80129EE8[obj->subtype][0];
+        obj->anim = x09_subtypeAnimTables[obj->subtype][0];
         scale = *(u8 *)&obj->boxHalfW >> 4;
         if (scale < 12) {
             obj->scale = 0x1000 + scale * 1024;

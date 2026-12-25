@@ -39,7 +39,7 @@ void x03_PathSelect(Obj *obj) {
     }
 }
 
-extern void *D_80138264[];
+extern void *x03_variantAnimsA[];
 
 /* Move a sprite along its chosen path and restart it when it leaves view. */
 void x03_PathMove(Obj *obj) {
@@ -57,7 +57,7 @@ void x03_PathMove(Obj *obj) {
         obj->tpage = 8;
         obj->renderFlags = 128;
         obj->model = sp_StageSpriteModels[0];
-        obj->anim = D_80138264[obj->variant];
+        obj->anim = x03_variantAnimsA[obj->variant];
         obj->scale = 0x1400;
         break;
     case 1:
@@ -104,7 +104,7 @@ void x03_PathMove(Obj *obj) {
     }
 }
 
-extern void *D_8013827C[];
+extern void *x03_indexedAnims[];
 
 /* Initialize the subtype animation, update the sprite, or release it. */
 void x03_InitSubtypeAnimUpdateSprite(u8 *obj) {
@@ -120,7 +120,7 @@ void x03_InitSubtypeAnimUpdateSprite(u8 *obj) {
         obj[0xD] = 0;
         model = *(u32 *)0x1F8002D4;
         *(u32 *)(obj + 0x3C) = model;
-        *(void **)(obj + 0x24) = D_8013827C[index];
+        *(void **)(obj + 0x24) = x03_indexedAnims[index];
         Anim_ReloadCountdown((Obj *)obj);
         break;
     case 1:
@@ -304,7 +304,7 @@ void x03_DriftSlowlyChooseStartingHeight(Obj *obj) {
     }
 }
 
-extern void *D_80138290[];
+extern void *x03_variantAnimsB[];
 
 /* Set the palette and depth, then choose the drift pattern by area. */
 void x03_SetPalDepthChooseDrift(Obj *obj) {
@@ -320,7 +320,7 @@ void x03_SetPalDepthChooseDrift(Obj *obj) {
             obj->clut = 0x780B;
         }
         obj->model = sp_StageSpriteModels[0];
-        obj->anim = D_80138290[obj->variant];
+        obj->anim = x03_variantAnimsB[obj->variant];
         obj->xRef2->h.i -= obj->subtype * 4;
         break;
     case 1:
@@ -340,7 +340,7 @@ void x03_SetPalDepthChooseDrift(Obj *obj) {
     }
 }
 
-extern void *D_8013828C[];
+extern void *x03_linkAnimA[];
 
 /* Set up and update the sprite while its event flag allows it. */
 void x03_SetUpUpdateSpriteEvent(Obj *obj) {
@@ -359,7 +359,7 @@ void x03_SetUpUpdateSpriteEvent(Obj *obj) {
             obj->renderFlags = 0x81;
             obj->clut = 0x7C0E;
             model = sp_StageSpriteModels[0];
-            animation = D_8013828C[0];
+            animation = x03_linkAnimA[0];
             obj->model = model;
             obj->anim = animation;
             Anim_ReloadCountdown(obj);
@@ -513,8 +513,8 @@ typedef struct {
     s16 *roll;
 } ChainAngles;
 
-extern s16 x03_angleTable[], D_80134BFC[];
-extern s16 D_80134C7C[][4], D_80134C84[][4], D_80134C8C[][4];
+extern s16 x03_angleTable[], x03_rollAngleTable[];
+extern s16 x03_scaleTableX[][4], x03_scaleTableY[][4], x03_scaleTableZ[][4];
 
 /* Initialize each link's rotation tables, offsets and end bounds. */
 void x03_InitLinksRotTblsOffsets(Obj *obj) {
@@ -541,10 +541,10 @@ void x03_InitLinksRotTblsOffsets(Obj *obj) {
             angles->x = x03_angleTable;
             angles->y = x03_angleTable;
             angles->z = x03_angleTable;
-            roll = D_80134BFC;
-            angles->scaleX = D_80134C7C[obj->subtype];
-            angles->scaleY = D_80134C84[obj->subtype];
-            angles->scaleZ = D_80134C8C[obj->subtype];
+            roll = x03_rollAngleTable;
+            angles->scaleX = x03_scaleTableX[obj->subtype];
+            angles->scaleY = x03_scaleTableY[obj->subtype];
+            angles->scaleZ = x03_scaleTableZ[obj->subtype];
             child = link->child;
             if (!child) {
                 link->boxHalfW = 20;
@@ -616,9 +616,9 @@ void x03_RotLinkParentAddSmaller(Obj *obj) {
     Obj_DispatchIfVisible(obj);
 }
 
-extern s16 x03_rollAnglesA[], x03_rollAnglesB[], D_80134CC8[], D_80134CE8[];
-extern s16 D_80134D1C[], D_80134D3C[], D_80134D70[], D_80134D90[];
-extern s16 D_80134C94[][3], D_80134C96[][3], D_80134C98[][3];
+extern s16 x03_rollAnglesA[], x03_rollAnglesB[], x03_anglesXA[], x03_anglesXB[];
+extern s16 x03_anglesYA[], x03_anglesYB[], x03_anglesZA[], x03_anglesZB[];
+extern s16 x03_linkBaseRotX[][3], x03_linkBaseRotY[][3], x03_linkBaseRotZ[][3];
 
 /* Pick a motion from the last link's contacts and rotate the chain from the root. */
 void x03_PickMotionLastLinksContacts(Obj *obj) {
@@ -689,21 +689,21 @@ void x03_PickMotionLastLinksContacts(Obj *obj) {
             link->animSelect = obj->animSelect;
             switch (obj->animSelect) {
             case 1:
-                angles->x = D_80134CC8;
+                angles->x = x03_anglesXA;
                 angles->roll = x03_rollAnglesA;
                 break;
             case 2:
-                angles->y = D_80134D1C;
-                angles->z = D_80134D70;
+                angles->y = x03_anglesYA;
+                angles->z = x03_anglesZA;
                 angles->roll = x03_rollAnglesA;
                 break;
             case 3:
-                angles->x = D_80134CE8;
+                angles->x = x03_anglesXB;
                 angles->roll = x03_rollAnglesB;
                 break;
             case 4:
-                angles->y = D_80134D3C;
-                angles->z = D_80134D90;
+                angles->y = x03_anglesYB;
+                angles->z = x03_anglesZB;
                 angles->roll = x03_rollAnglesB;
                 break;
             }
@@ -718,9 +718,9 @@ void x03_PickMotionLastLinksContacts(Obj *obj) {
         }
         RotMatrix(rotation, matrix);
         if (!link->child) {
-            link->rotX = D_80134C94[link->subtype][0] + rotation[0];
-            link->rotY = D_80134C96[link->subtype][0] + rotation[1];
-            link->rot = D_80134C98[link->subtype][0] + rotation[2] + *angles->roll;
+            link->rotX = x03_linkBaseRotX[link->subtype][0] + rotation[0];
+            link->rotY = x03_linkBaseRotY[link->subtype][0] + rotation[1];
+            link->rot = x03_linkBaseRotZ[link->subtype][0] + rotation[2] + *angles->roll;
         } else {
             link->rotX = rotation[0];
             link->rotY = rotation[1];
@@ -1358,7 +1358,7 @@ s32 x03_CheckPlayerEligibilityDepthApproach(Obj *obj) {
     return SquareRoot0(dx * dx + dy * dy) <= 40;
 }
 
-extern u8 D_80134DC8[];
+extern u8 x03_originZThresholds[];
 
 /* Turn toward the chosen angle in steps of at most two, respecting both limits. */
 s32 x03_TurnTowardAngleInSteps(Obj *obj, s32 mode, s32 angle) {
@@ -1378,7 +1378,7 @@ s32 x03_TurnTowardAngleInSteps(Obj *obj, s32 mode, s32 angle) {
         target = angle;
     }
     delta = target - obj->originZ;
-    threshold = D_80134DC8[(obj->originZ & 255) >> 4];
+    threshold = x03_originZThresholds[(obj->originZ & 255) >> 4];
     if (!delta) {
         goto done;
     }
@@ -1553,7 +1553,7 @@ void x03_TrackPlayerStartPullingOn(Obj *obj) {
     }
 }
 
-extern void *D_80138C20[];
+extern void *x03_linkAnimB[];
 
 /* Pull the player in, then move forward and reverse to the stored position. */
 void x03_PullPlayerInMoveForward(Obj *obj) {
@@ -1567,7 +1567,7 @@ void x03_PullPlayerInMoveForward(Obj *obj) {
             g_PlayerSubstate = 64;
             g_PlayerInView = 0;
             *(u16 *)((u8 *)obj + 0xAC) = 2;
-            obj->anim = D_80138C20[0];
+            obj->anim = x03_linkAnimB[0];
             Anim_ReloadCountdown(obj);
             obj->velY = 3584;
             obj->velY2 = obj->velY * g_SinTable256[*(u8 *)&obj->rot] >> 12;

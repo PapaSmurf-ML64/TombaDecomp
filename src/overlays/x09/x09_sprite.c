@@ -96,7 +96,7 @@ typedef struct {
     void **animations;
 } X09SpriteType;
 
-extern X09SpriteType D_80129F04[];
+extern X09SpriteType x09_spriteTypes[];
 
 /* Set up a sprite, then draw and animate it relative to the camera. */
 void x09_SetUpSpriteDrawAnim(Obj *obj) {
@@ -111,7 +111,7 @@ void x09_SetUpSpriteDrawAnim(Obj *obj) {
         obj->drawMode = 7;
         obj->originX = obj->x.h.i;
         obj->originY = obj->y.h.i;
-        type = &D_80129F04[obj->subtype];
+        type = &x09_spriteTypes[obj->subtype];
         obj->tpage = type->attribute;
         obj->clut = GetClut(type->clutX, type->clutY);
         obj->depth = type->layer;
@@ -403,7 +403,7 @@ void x09_PathMove(Obj *obj) {
     cam[8] &= 0xFFF;
 }
 
-extern void *x09_clutImagesA[], *x09_clutImagesB[], *D_80130408;
+extern void *x09_clutImagesA[], *x09_clutImagesB[], *x09_spriteAnimB;
 
 /* Save the initial coordinates, load two palette rows, then update the sprite. */
 void x09_SaveInitCoordsLoadTwo(Obj *obj) {
@@ -436,7 +436,7 @@ void x09_SaveInitCoordsLoadTwo(Obj *obj) {
         obj->renderFlags = 0x80;
         obj->state++;
         obj->model = sp_TexSlots[6];
-        obj->anim = D_80130408;
+        obj->anim = x09_spriteAnimB;
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -479,7 +479,7 @@ done:
     return 0;
 }
 
-extern void *D_8012D40C[];
+extern void *x09_spriteAnimsA[];
 
 /* Follow a nearby target, flag it after a delay, then clear the event. */
 void x09_FollowTargetFlagDelayClear(Obj *obj) {
@@ -493,7 +493,7 @@ void x09_FollowTargetFlagDelayClear(Obj *obj) {
         obj->tpage = 11;
         obj->renderFlags = 0;
         obj->model = sp_TexSlots[3];
-        obj->anim = D_8012D40C[0];
+        obj->anim = x09_spriteAnimsA[0];
         Anim_ReloadCountdown(obj);
         break;
     case 1:

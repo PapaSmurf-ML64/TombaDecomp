@@ -476,7 +476,7 @@ void x03_InitOneTwoSpritesDispatch(Obj *obj) {
 }
 
 extern u8 g_PlayerScriptFlagC;
-extern s16 D_80135210[], D_80135218[];
+extern s16 x03_randDispatchIds[], x03_randTpageIds[];
 
 /* Apply horizontal drift above the height limit or vertical gusts in three ranges. */
 void x03_ApplyHorizDriftHeightLimit(Obj *obj) {
@@ -542,8 +542,8 @@ void x03_ApplyHorizDriftHeightLimit(Obj *obj) {
             break;
         case 1:
             obj->clut = 0;
-            *(s16 *)&obj->dispatchList = D_80135210[Rand() & 3];
-            obj->tpage = D_80135218[Rand() & 3];
+            *(s16 *)&obj->dispatchList = x03_randDispatchIds[Rand() & 3];
+            obj->tpage = x03_randTpageIds[Rand() & 3];
             obj->substate++;
             break;
         case 2:
@@ -596,7 +596,7 @@ typedef struct {
     u8 subtype, variant;
 } AreaSpawn;
 
-extern AreaSpawn D_80135220[], D_80135250[];
+extern AreaSpawn x03_areaSpawnsA[], x03_areaSpawnsB[];
 
 /* Spawn the area's actors, linking children to the first and third entries. */
 void x03_SpawnAreasActorsLinkingChildren(Obj *obj) {
@@ -606,7 +606,7 @@ void x03_SpawnAreasActorsLinkingChildren(Obj *obj) {
     switch (g_Area) {
     case 0:
     case 4:
-        list = D_80135250;
+        list = x03_areaSpawnsB;
         child = Actor_AllocProp();
         if (child) {
             child->active = 1;
@@ -634,7 +634,7 @@ void x03_SpawnAreasActorsLinkingChildren(Obj *obj) {
         break;
     case 1:
     case 5:
-        list = D_80135220;
+        list = x03_areaSpawnsA;
         child = Actor_AllocProp();
         if (child) {
             child->active = 1;
@@ -853,8 +853,8 @@ void x03_SpawnPathAltSidesOn(Obj *obj) {
     }
 }
 
-extern u16 D_80135260, D_80135262;
-extern Pair16 D_80135264[], D_80135274[];
+extern u16 x03_spawnOriginX, x03_spawnOriginY;
+extern Pair16 x03_randSpawnPointsA[], x03_randSpawnPointsB[];
 extern u16 x03_randClutTable[];
 
 /* Spawn at most two children in the player range selected by subtype. */
@@ -879,7 +879,7 @@ void x03_SpawnTwoChildrenInPlayer(Obj *obj) {
         case 1:
             if (LIVE_COUNT(obj) < 2 && !player->z.h.i &&
                 (u32)((u16)player->x.h.i - 997) < 152 && --obj->clut == -1) {
-                u16 x = D_80135260, y = D_80135262;
+                u16 x = x03_spawnOriginX, y = x03_spawnOriginY;
                 Obj *child;
 
                 child = Actor_AllocEnemy();
@@ -907,7 +907,7 @@ void x03_SpawnTwoChildrenInPlayer(Obj *obj) {
         case 3:
             if (LIVE_COUNT(obj) < 2 && !player->z.h.i &&
                 (u32)((u16)player->x.h.i - 2100) < 281 && --obj->clut == -1) {
-                point = &D_80135264[Rand() & 3];
+                point = &x03_randSpawnPointsA[Rand() & 3];
                 {
                     u16 x = point->unk0, y = point->unk2;
                     Obj *child;
@@ -938,7 +938,7 @@ void x03_SpawnTwoChildrenInPlayer(Obj *obj) {
         case 5:
             if (LIVE_COUNT(obj) < 2 && !player->z.h.i &&
                 (u32)((u16)player->x.h.i - 2337) < 189 && --obj->clut == -1) {
-                point = &D_80135274[Rand() & 3];
+                point = &x03_randSpawnPointsB[Rand() & 3];
                 {
                     u16 x = point->unk0, y = point->unk2;
                     Obj *child;
@@ -1722,7 +1722,7 @@ void x03_InitEventSelectUpdateArea(Obj *obj) {
 }
 
 extern u8 D_8009C335;
-extern SpawnRecord *D_801353BC;
+extern SpawnRecord *x03_spawnListD;
 
 /* Spawn type 0x1A and 0x32 objects when the progress flags permit. */
 void x03_SpawnTextAndOverlayActors(Obj *parent) {
@@ -1740,7 +1740,7 @@ void x03_SpawnTextAndOverlayActors(Obj *parent) {
         parent->state = 3;
         return;
     }
-    list = D_801353BC;
+    list = x03_spawnListD;
     for (i = 0, entry = list; entry->flags != 0xFF; entry = &list[++i]) {
         /* Test the type bit with a fresh load after the sentinel check. */
         if (*(volatile u16 *)&entry->flags & 0x80) {
@@ -2072,11 +2072,11 @@ void x03_StartTaskUpdateEventFlag(Obj *obj) {
     }
 }
 
-extern SpawnRecord *D_801353F8;
+extern SpawnRecord *x03_spawnListE;
 
 /* Spawn type-0x32 actors and attach the unflagged entries to the parent task. */
 void x03_SpawnOverlayActorsA(Obj *parent) {
-    SpawnRecord *list = D_801353F8;
+    SpawnRecord *list = x03_spawnListE;
     SpawnRecord *entry;
     Obj *obj;
     s16 i;
@@ -2149,11 +2149,11 @@ void x03_InitAdvanceReleaseObjState2(Obj *obj) {
 }
 
 extern u8 g_EvWhatsAFunga;
-extern SpawnRecord *D_80135434;
+extern SpawnRecord *x03_spawnListF;
 
 /* Spawn type-0x32 actors and attach the unflagged entries to the parent task. */
 void x03_SpawnOverlayActorsB(Obj *parent) {
-    SpawnRecord *list = D_80135434;
+    SpawnRecord *list = x03_spawnListF;
     SpawnRecord *entry;
     Obj *obj;
     s16 i;
@@ -2226,11 +2226,11 @@ void x03_InitAdvanceReleaseObjState3(Obj *obj) {
     }
 }
 
-extern SpawnRecord *D_8013548C;
+extern SpawnRecord *x03_spawnListG;
 
 /* Spawn type-0x32 actors and attach the unflagged entries to the parent task. */
 void x03_SpawnOverlayActorsC(Obj *parent) {
-    SpawnRecord *list = D_8013548C;
+    SpawnRecord *list = x03_spawnListG;
     SpawnRecord *entry;
     Obj *obj;
     s16 i;

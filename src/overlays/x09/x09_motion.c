@@ -275,8 +275,8 @@ checkMode:
     }
 }
 
-extern void *D_8012E25C, *D_8012E260, *D_8012E264, *D_8012E268;
-extern void *D_8012E26C[];
+extern void *x09_motionAnimI, *x09_motionAnimJ, *x09_motionAnimK, *x09_motionAnimL;
+extern void *x09_motionChildAnims[];
 
 /* Approach the camera point and grab, lift and release the player on contact. */
 void x09_ApproachCamPtGrabLift(Obj *obj) {
@@ -347,7 +347,7 @@ void x09_ApproachCamPtGrabLift(Obj *obj) {
         if ((((u16)obj->xRef->h.i - (u16)g_PlayerXRef[1] + 8) & 0xFFFF) <= 16) {
             *(s16 *)&obj->actionId = 0;
             obj->substate2++;
-            obj->anim = D_8012E25C;
+            obj->anim = x09_motionAnimI;
             Anim_ReloadCountdown(obj);
             child = Actor_AllocEnemy();
             if (child) {
@@ -365,7 +365,7 @@ void x09_ApproachCamPtGrabLift(Obj *obj) {
                 child->clut = obj->clut;
                 child->model = obj->model;
                 *(s16 *)&child->actionId = 0;
-                child->anim = D_8012E26C[*(s16 *)&obj->actionId];
+                child->anim = x09_motionChildAnims[*(s16 *)&obj->actionId];
                 Anim_ReloadCountdown(child);
                 child->dirFlags = obj->dirFlags;
                 child->xRef->w = obj->xRef->w;
@@ -400,7 +400,7 @@ void x09_ApproachCamPtGrabLift(Obj *obj) {
     case 3:
         *(s16 *)&obj->actionId = 1;
         obj->substate2++;
-        obj->anim = D_8012E260;
+        obj->anim = x09_motionAnimJ;
         Anim_ReloadCountdown(obj);
         Sound_PlayGetChannel(0x9B);
         break;
@@ -412,7 +412,7 @@ void x09_ApproachCamPtGrabLift(Obj *obj) {
     case 5:
         *(s16 *)&obj->actionId = 2;
         obj->substate2++;
-        obj->anim = D_8012E264;
+        obj->anim = x09_motionAnimK;
         Anim_ReloadCountdown(obj);
         break;
     case 6:
@@ -447,7 +447,7 @@ void x09_ApproachCamPtGrabLift(Obj *obj) {
         *(volatile s16 *)&obj->boxHalfH = radius;
         *(volatile s16 *)&obj->actionId = 3;
         obj->substate2++;
-        obj->anim = D_8012E268;
+        obj->anim = x09_motionAnimL;
         Anim_ReloadCountdown(obj);
         obj->timer = radius;
         break;
@@ -484,7 +484,7 @@ void x09_ApproachCamPtGrabLift(Obj *obj) {
     }
 }
 
-extern void *D_8012E270, *D_8012E274;
+extern void *x09_motionAnimM, *x09_motionAnimN;
 
 /* Follow the parent and select or advance the current animation. */
 void x09_FollowParentSelectAdvanceAnim(Obj *obj) {
@@ -496,12 +496,12 @@ void x09_FollowParentSelectAdvanceAnim(Obj *obj) {
         *(s16 *)&obj->actionId = 1;
         obj->substate2++;
         obj->depth++;
-        obj->anim = D_8012E270;
+        obj->anim = x09_motionAnimM;
         Anim_ReloadCountdown(obj);
         break;
     case 5:
         *(s16 *)&obj->actionId = 2;
-        obj->anim = D_8012E274;
+        obj->anim = x09_motionAnimN;
         Anim_ReloadCountdown(obj);
         break;
     case 2:
@@ -869,7 +869,7 @@ animate:
     }
 }
 
-extern void *D_8012E24C, *x09_motionAnimC;
+extern void *x09_motionAnimG, *x09_motionAnimC;
 
 /* Roll along the ground while spinning, turn at walls, then hop up and land back in the idle state. */
 void x09_RollGroundSpinningTurnWalls(Obj *obj) {
@@ -897,7 +897,7 @@ void x09_RollGroundSpinningTurnWalls(Obj *obj) {
         obj->drawMode = 2;
         *(volatile s32 *)&obj->rot = 0;
         *(s16 *)&obj->actionId = 0;
-        obj->anim = D_8012E24C;
+        obj->anim = x09_motionAnimG;
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -1048,7 +1048,7 @@ void x09_RollGroundSpinningTurnWalls(Obj *obj) {
     }
 }
 
-extern void *D_8012E244;
+extern void *x09_motionAnimE;
 
 /* Drift in the current until released, then return to the idle state. */
 void x09_DriftInReleasedReturnIdle(Obj *obj) {
@@ -1067,7 +1067,7 @@ void x09_DriftInReleasedReturnIdle(Obj *obj) {
         *(volatile s32 *)&obj->rotY = 0;
         *(volatile s32 *)&obj->rot = 0;
         *(s16 *)&obj->actionId = 0;
-        obj->anim = D_8012E244;
+        obj->anim = x09_motionAnimE;
         Anim_ReloadCountdown(obj);
         obj->unk9A = 0;
         break;
@@ -1181,7 +1181,7 @@ extern u8 g_EvMonsterHunt;
 #endif
 
 extern u8 g_InvRiseAndShinePowder, D_8009C3E6, D_8009C3EB;
-extern void *x09_motionAnimD, *D_8012E258;
+extern void *x09_motionAnimD, *x09_motionAnimH;
 
 /* Knocked away: bounce off walls and the floor a few times, then rise while spinning; on the last hit, wait and spawn object 0x8A or 12 (Probably: the reward). */
 void x09_KnockedBounceOffWallsFloor(Obj *obj) {
@@ -1259,7 +1259,7 @@ void x09_KnockedBounceOffWallsFloor(Obj *obj) {
         Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 0x30);
         if (Anim_Tick(obj)) {
             *(s16 *)&obj->actionId = 1;
-            obj->anim = D_8012E258;
+            obj->anim = x09_motionAnimH;
             Anim_ReloadCountdown(obj);
             if (obj->health == 0) {
 #ifdef VERSION_JP
@@ -1573,7 +1573,7 @@ void x09_SpawnAvailablePickupsInitLinked(Obj *obj) {
 }
 
 extern u8 g_DepthLayerCur;
-extern void *D_8012E248;
+extern void *x09_motionAnimF;
 void x09_AimNearerScreenEdgeFly(Obj *obj);
 void x09_SwimBesideCarrierObjA8(Obj *obj);
 void x09_RollGroundSpinningTurnWalls(Obj *obj);
@@ -1697,7 +1697,7 @@ void x09_MainStateMachineSpawnRun(Obj *obj) {
             case 0:
                 obj->substate2++;
                 *(s16 *)&obj->actionId = 0;
-                obj->anim = D_8012E248;
+                obj->anim = x09_motionAnimF;
                 obj->depth = g_Player.depth + 1;
                 obj->drawMode = 0;
                 obj->rot = 0;
@@ -1736,7 +1736,7 @@ void x09_MainStateMachineSpawnRun(Obj *obj) {
     }
 }
 
-extern void *D_8012DD9C[];
+extern void *x09_motionAnimsA[];
 
 /* Move a sprite upward while its sideways speed falls to zero, then expire it. */
 void x09_MoveSpriteUpwardSidewaysSpeed(Obj *obj) {
@@ -1749,7 +1749,7 @@ void x09_MoveSpriteUpwardSidewaysSpeed(Obj *obj) {
         obj->renderFlags = 0x81;
         obj->clut = GetClut(288, 495);
         obj->model = sp_TexSlots[8];
-        obj->anim = D_8012DD9C[0];
+        obj->anim = x09_motionAnimsA[0];
         obj->drawMode = 2;
         obj->boxHalfW = 2;
         obj->boxW = 4;
@@ -2087,7 +2087,7 @@ void x09_InitUpdateAdvanceReleaseObj(Obj *obj) {
     }
 }
 
-extern void *x09_motionAnimA, *D_8012D428;
+extern void *x09_motionAnimA, *x09_motionAnimO;
 
 /* Wait for the player in range, then run the grab cutscene that carries the player away. */
 void x09_WaitPlayerInRangeRun(Obj *obj) {
@@ -2156,7 +2156,7 @@ void x09_WaitPlayerInRangeRun(Obj *obj) {
                 player->substate = 0;
                 player->substate2 = 0;
                 g_InputLocked = 1;
-                obj->anim = D_8012D428;
+                obj->anim = x09_motionAnimO;
                 Anim_ReloadCountdown(obj);
                 obj->parent = Text_CreateAtPos(3, 1, 100, 156);
                 obj->substate++;

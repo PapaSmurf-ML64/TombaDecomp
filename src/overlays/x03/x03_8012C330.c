@@ -1,6 +1,6 @@
 #include "common.h"
 
-extern void *x03_actorAnimA, *D_80138D74, *D_80138D78;
+extern void *x03_actorAnimA, *x03_actorAnimH, *x03_actorAnimI;
 
 /* Sequence three effects, award item 20 if missing, then release the player and move left. */
 void x03_SeqThreeEffectsAwardItem(Obj *obj) {
@@ -58,7 +58,7 @@ void x03_SeqThreeEffectsAwardItem(Obj *obj) {
         break;
     case 8:
         *(s16 *)&obj->actionId = 6;
-        obj->anim = D_80138D74;
+        obj->anim = x03_actorAnimH;
         Anim_ReloadCountdown(obj);
 #ifdef VERSION_JP
         obj->parent = Text_CreateDefault(6, 9, &pos);
@@ -92,7 +92,7 @@ void x03_SeqThreeEffectsAwardItem(Obj *obj) {
             *(s16 *)&obj->actionId = 7;
             obj->substate2 = value + 1;
         } while (0);
-        obj->anim = D_80138D78;
+        obj->anim = x03_actorAnimI;
         Anim_ReloadCountdown(obj);
     }
         /* fall through */
@@ -113,7 +113,7 @@ void x03_SeqThreeEffectsAwardItem(Obj *obj) {
 
 extern u8 g_EvCharlesPants;
 extern u8 D_8009C26B;
-extern void *volatile D_80138D7C;
+extern void *volatile x03_actorAnimJ;
 
 void x03_UseHalfwordOffsetsTimersVel(Obj *);
 void x03_AdvanceOnEventState3(Obj *);
@@ -151,7 +151,7 @@ void x03_InitActorDispatchEventPhase(Obj *obj) {
         init->rot = 0;
         *(volatile s16 *)&init->actionId = 8;
         init->model = model;
-        obj->anim = D_80138D7C;
+        obj->anim = x03_actorAnimJ;
         Anim_ReloadCountdown(obj);
         obj->state++;
         obj->substate = D_8009C26B;
@@ -299,7 +299,7 @@ s32 x03_TestFacingProbeAheadHeight(Obj *obj) {
 }
 #endif
 
-extern u16 D_80135170[];
+extern u16 x03_randTimerTableB[];
 
 /* Start a random delay near the camera, then select bounds and spawn an effect. */
 void x03_StartRandDelayNearCam(Obj *obj) {
@@ -317,7 +317,7 @@ void x03_StartRandDelayNearCam(Obj *obj) {
                 }
             cameraChecked:
                 if (inRange) {
-                    obj->timer = D_80135170[Rand() & 15];
+                    obj->timer = x03_randTimerTableB[Rand() & 15];
                     obj->substate2++;
                 }
             }
@@ -361,8 +361,8 @@ void x03_StartRandDelayNearCam(Obj *obj) {
     }
 }
 
-extern void *D_80139ABC;
-extern u16 D_80135190[];
+extern void *x03_actorAnimM;
+extern u16 x03_randTimerTableC[];
 
 /* Run the timed animation and select the next delay. */
 void x03_RunTimedAnimSelectNext(Obj *obj) {
@@ -391,7 +391,7 @@ void x03_RunTimedAnimSelectNext(Obj *obj) {
         obj->substate2 = 0;
         obj->substate = phase + 1;
         Obj_SetFacingByX(obj);
-        timer = D_80135190[Rand() & 15];
+        timer = x03_randTimerTableC[Rand() & 15];
         obj->timer = timer;
         if (timer == 0) {
             obj->animSelect = 0;
@@ -400,7 +400,7 @@ void x03_RunTimedAnimSelectNext(Obj *obj) {
         }
         *(s16 *)&obj->actionId = 28;
     animate:
-        obj->anim = D_80139ABC;
+        obj->anim = x03_actorAnimM;
         Anim_ReloadCountdown(obj);
         break;
     }

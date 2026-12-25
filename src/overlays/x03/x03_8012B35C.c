@@ -276,8 +276,8 @@ void x03_UpdateTriggerIdx41Advance(Obj *obj) {
 
 extern u8 D_8009C26B;
 
-extern void *D_80138D88;
-extern void *D_80138D8C;
+extern void *x03_actorAnimK;
+extern void *x03_actorAnimL;
 
 /* Use halfword offsets for the timers and velocities so their stores stay
  * ahead of the animation changes. The animation index spans unkAC and unkAD. */
@@ -304,7 +304,7 @@ void x03_UseHalfwordOffsetsTimersVel(Obj *obj) {
             *(s16 *)((u8 *)obj + 0x82) = 0;
             *(s16 *)((u8 *)obj + 0xAC) = 12;
             obj->substate2++;
-            obj->anim = D_80138D8C;
+            obj->anim = x03_actorAnimL;
             Anim_ReloadCountdown(obj);
             g_Player.state = 5;
             g_Player.substate = 0;
@@ -337,7 +337,7 @@ void x03_UseHalfwordOffsetsTimersVel(Obj *obj) {
                 obj->hitFlag = 0;
                 *(s16 *)((u8 *)obj + 0xAC) = 11;
                 obj->substate2++;
-                obj->anim = D_80138D88;
+                obj->anim = x03_actorAnimK;
                 Anim_ReloadCountdown(obj);
             }
         }

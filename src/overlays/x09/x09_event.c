@@ -1,8 +1,8 @@
 #include "common.h"
 #include "gte_macros.h"
 
-extern s16 D_8012A5B4[], D_8012A5B6[], D_8012A5B8[];
-extern void *D_8012CF40[];
+extern s16 x09_eventPosX[], x09_eventPosY[], x09_eventPosZ[];
+extern void *x09_eventVariantAnimsA[];
 
 /* Carry the player left on a bobbing platform and release them into a jump. */
 void x09_CarryPlayerLeftOnBobbing(Obj *obj) {
@@ -31,9 +31,9 @@ void x09_CarryPlayerLeftOnBobbing(Obj *obj) {
             obj->substate = 4;
             obj->state++;
         }
-        obj->x.w = D_8012A5B4[index * 4] * 65536;
-        obj->y.w = D_8012A5B6[index * 4] * 65536;
-        obj->z.w = D_8012A5B8[index * 4] * 65536;
+        obj->x.w = x09_eventPosX[index * 4] * 65536;
+        obj->y.w = x09_eventPosY[index * 4] * 65536;
+        obj->z.w = x09_eventPosZ[index * 4] * 65536;
         obj->unkA7 = 0;
         if (!obj->subtype) {
             obj->boxHalfW = 32;
@@ -48,7 +48,7 @@ void x09_CarryPlayerLeftOnBobbing(Obj *obj) {
         obj->tpage = 1;
         obj->renderFlags = 0;
         obj->hitFlag = 0;
-        obj->anim = D_8012CF40[obj->variant];
+        obj->anim = x09_eventVariantAnimsA[obj->variant];
         obj->model = sp_StageSpriteModels[0];
         Anim_ReloadCountdown(obj);
         break;
@@ -374,7 +374,7 @@ void x09_RotRiseWaitMotionReaches(Obj *obj) {
 }
 
 extern u8 g_InvOrdinaryMushroom;
-extern u8 D_8012A5C4[];
+extern u8 x09_eventSpawnParam[];
 /* Event controller: set up unless done, run the event steps (or follow the parent), spawn and wake six parts, then rotate. */
 void x09_EventController(Obj *obj) {
     SPos pos;
@@ -445,7 +445,7 @@ void x09_EventController(Obj *obj) {
                 pos.x = obj->xRef->h.i;
                 pos.y = obj->y.h.i - 0x20;
                 pos.z = obj->xRef2->h.i;
-                Obj_SpawnClass4Kind9(D_8012A5C4, (s16 *)&pos, 0, -0x400, (u8 *)obj);
+                Obj_SpawnClass4Kind9(x09_eventSpawnParam, (s16 *)&pos, 0, -0x400, (u8 *)obj);
                 (*(Obj **)((u8 *)obj + 0xB4))->state = 2;
                 (*(Obj **)((u8 *)obj + 0xB8))->state = 2;
                 (*(Obj **)((u8 *)obj + 0xBC))->state = 2;
@@ -638,8 +638,8 @@ void x09_StartStage14Area5(Obj *obj) {
 }
 
 extern u8 g_InvNavyEvilPigBag;
-extern u16 D_8012A5CC[];
-extern s16 D_8012A60C[];
+extern u16 x09_clutImageB[];
+extern s16 x09_variantRotY[];
 
 /* Animate the linked parts and dispatch the main object's transition. */
 void x09_AnimLinkedPartsDispatchMain(Obj *obj) {
@@ -664,7 +664,7 @@ void x09_AnimLinkedPartsDispatchMain(Obj *obj) {
             rect[1] = 508;
             rect[2] = 16;
             rect[3] = 2;
-            LoadImage(rect, D_8012A5CC);
+            LoadImage(rect, x09_clutImageB);
             obj->boxHalfW = 24;
             obj->boxW = 48;
             obj->boxHalfH = 24;
@@ -677,7 +677,7 @@ void x09_AnimLinkedPartsDispatchMain(Obj *obj) {
         }
         /* Scalar stores keep the progress flag load after all three writes. */
         *(s32 *)((u8 *)obj + 0x84) = 0;
-        *(s32 *)((u8 *)obj + 0x88) = D_8012A60C[obj->variant];
+        *(s32 *)((u8 *)obj + 0x88) = x09_variantRotY[obj->variant];
         *(s32 *)((u8 *)obj + 0x8C) = 0;
         if (!D_8009C278) {
             obj->substate = 0;
@@ -767,7 +767,7 @@ void x09_AnimLinkedPartsDispatchMain(Obj *obj) {
     }
 }
 
-extern void *D_8012D3E8[];
+extern void *x09_eventVariantAnimsC[];
 
 /* Submit the sprite directly or scroll it relative to the camera. */
 void x09_SubmitSpriteDirectlyScrollRel(Obj *obj) {
@@ -780,7 +780,7 @@ void x09_SubmitSpriteDirectlyScrollRel(Obj *obj) {
         obj->y.h.i += 384;
 #endif
         obj->renderFlags = 0;
-        obj->anim = D_8012D3E8[obj->variant];
+        obj->anim = x09_eventVariantAnimsC[obj->variant];
         obj->model = sp_StageSpriteModels[0];
         obj->depth = 0;
         obj->originX = obj->x.h.i;
@@ -1619,7 +1619,7 @@ done:
 }
 
 extern u8 D_8009C25E[], D_8009C34D[];
-extern void *x09_eventAnimA, *D_8012D3FC;
+extern void *x09_eventAnimA, *x09_eventAnimK;
 
 /* Spin while falling, play the impact animation and mark the slot as used. */
 void x09_SpinFallingPlayImpactAnim(Obj *obj) {
@@ -1673,7 +1673,7 @@ void x09_SpinFallingPlayImpactAnim(Obj *obj) {
                 obj->y.h.i -= 10;
                 Sound_PlayGetChannel(7);
                 common_SpawnStageScoreDisplay(500, obj->x.h.i, obj->y.h.i, obj->z.h.i);
-                obj->anim = D_8012D3FC;
+                obj->anim = x09_eventAnimK;
                 Anim_ReloadCountdown(obj);
                 obj->substate2++;
                 break;
@@ -3083,7 +3083,7 @@ s32 x09_TestFacingSideLimitSnap(Obj *obj) {
     return 0;
 }
 
-extern void *x09_eventAnimsA[], *x09_eventAnimsC[], *D_8012DDE8[];
+extern void *x09_eventAnimsA[], *x09_eventAnimsC[], *x09_eventAnimsE[];
 
 /* Place the object at its saved offset, rise and change animation after 48 pixels. */
 void x09_PlaceObjOffsetRiseChange(Obj *obj) {
@@ -3136,7 +3136,7 @@ void x09_PlaceObjOffsetRiseChange(Obj *obj) {
         if (!obj->timer2) {
             *(s16 *)&obj->actionId = 17;
             obj->substate2++;
-            obj->anim = D_8012DDE8[0];
+            obj->anim = x09_eventAnimsE[0];
             Anim_ReloadCountdown(obj);
         }
         if (((sp_FrameCount + sp_LoopIdx) & 15) == 0 &&
@@ -3205,7 +3205,7 @@ void x09_StartMoveScriptApplyY(Obj *obj) {
 }
 
 extern u8 x09_randChanceTable[];
-extern void *x09_eventAnimsB[], *D_8012DDAC[];
+extern void *x09_eventAnimsB[], *x09_eventAnimsD[];
 
 /* Wait for the camera or a subtype timer, checking for a fall while active. */
 void x09_WaitCamSubtypeTimerChecking(Obj *obj) {
@@ -3302,7 +3302,7 @@ void x09_SelectTypePlayAnimPeriodic(Obj *obj) {
         Obj_SetFacingByX(obj);
         *(s16 *)&obj->actionId = 2;
         obj->substate2++;
-        obj->anim = D_8012DDAC[0];
+        obj->anim = x09_eventAnimsD[0];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -3434,7 +3434,7 @@ reset:
     obj->substate2 = 0;
 }
 
-extern void *D_8012DDBC;
+extern void *x09_eventAnimF;
 
 /* Jump forward, check for side and ground contact, then choose the next action. */
 void x09_JumpForwardCheckSideGround(Obj *obj) {
@@ -3511,7 +3511,7 @@ void x09_JumpForwardCheckSideGround(Obj *obj) {
             obj->groundState = 0;
             *(s16 *)&obj->actionId = 6;
             obj->substate2++;
-            obj->anim = D_8012DDBC;
+            obj->anim = x09_eventAnimF;
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -3552,7 +3552,7 @@ void x09_JumpForwardCheckSideGround(Obj *obj) {
 }
 
 extern u8 g_MoveTableBounceJ[];
-extern void *D_8012DDC0, *x09_eventAnimC, *x09_eventAnimD, *D_8012DDDC;
+extern void *x09_eventAnimG, *x09_eventAnimC, *x09_eventAnimD, *x09_eventAnimI;
 
 /* Jump toward the target, drop when crossing it, and pick a new action after landing. */
 void x09_JumpTowardTargetDropCrossing(Obj *obj) {
@@ -3573,7 +3573,7 @@ void x09_JumpTowardTargetDropCrossing(Obj *obj) {
             *(s16 *)&obj->actionId = 7;
         } while (0);
         obj->substate2 = state + 1;
-        obj->anim = D_8012DDC0;
+        obj->anim = x09_eventAnimG;
         Anim_ReloadCountdown(obj);
         if (obj->inView) Sound_PlayGetChannel(149);
         break;
@@ -3696,7 +3696,7 @@ void x09_JumpTowardTargetDropCrossing(Obj *obj) {
             obj->substate2++;
             if (obj->inView) Sound_PlayGetChannel(149);
             *(s16 *)&obj->actionId = 14;
-            obj->anim = D_8012DDDC;
+            obj->anim = x09_eventAnimI;
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -4019,7 +4019,7 @@ void x09_JumpBackwardSlideLandingResume(Obj *obj) {
     }
 }
 
-extern void *D_8012DDF0, *D_8012DDD0;
+extern void *x09_eventAnimJ, *x09_eventAnimH;
 
 /* Set the player state after a short delay, then walk or fall according to contact. */
 void x09_SetPlayerStateShortDelay(Obj *obj) {
@@ -4041,7 +4041,7 @@ void x09_SetPlayerStateShortDelay(Obj *obj) {
                 obj->hitFlag = 0;
                 *(s16 *)&obj->actionId = 19;
             } while (0);
-            obj->anim = D_8012DDF0;
+            obj->anim = x09_eventAnimJ;
             Anim_ReloadCountdown(obj);
             if (obj->inView) Sound_PlayGetChannel(150);
         } else {
@@ -4051,7 +4051,7 @@ void x09_SetPlayerStateShortDelay(Obj *obj) {
 startFall:
             *(s16 *)&obj->actionId = 11;
             obj->substate2++;
-            obj->anim = D_8012DDD0;
+            obj->anim = x09_eventAnimH;
             Anim_ReloadCountdown(obj);
 updateGround:
             if (obj->hitFlag == 1) {
@@ -4216,7 +4216,7 @@ void x09_AccelUpSpeedLimitSpin(Obj *obj) {
     }
 }
 
-extern void *D_8012DDA8;
+extern void *x09_eventAnimE;
 
 /* Dispatch movement and hit reactions, then respawn at the saved position. */
 void x09_DispatchMoveHitReactsRespawn(Obj *obj) {
@@ -4376,7 +4376,7 @@ periodic:
             case 0:
                 obj->substate2++;
                 *(s16 *)&obj->actionId = 1;
-                obj->anim = D_8012DDA8;
+                obj->anim = x09_eventAnimE;
                 Anim_ReloadCountdown(obj);
                 break;
             case 1:
@@ -4569,7 +4569,7 @@ void x09_InitUncollectedItemAnimSpin(Obj *obj) {
     }
 }
 
-extern void *D_8012D3B0[];
+extern void *x09_eventVariantAnimsB[];
 void x09_ApplyParentMatrix(Obj *);
 void x09_LowerObjWaitRaiseReset(Obj *);
 
@@ -4604,7 +4604,7 @@ void x09_TrackParentPassTypeLinked(Obj *obj) {
         obj->tpage = 9;
         obj->state++;
         obj->model = sp_StageSpriteModels[0];
-        obj->anim = D_8012D3B0[obj->variant];
+        obj->anim = x09_eventVariantAnimsB[obj->variant];
         if (obj->unkA7 != 1) {
             obj->originX = obj->x.w;
             obj->originY = obj->y.w;

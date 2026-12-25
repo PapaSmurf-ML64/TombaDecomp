@@ -5,8 +5,8 @@ extern void *x03_actorAnimsC[];
 /* The animation index spans the two bytes at unkAC and unkAD. */
 #define ANIMATION(obj) (*(s16 *)((u8 *)(obj) + 0xAC))
 
-extern u8 D_801351B0[];
-extern u16 D_801351B8[];
+extern u8 x03_randChanceTableC[];
+extern u16 x03_randTimerTableD[];
 
 #ifdef VERSION_JP
 #define JP_PROBE_AHEAD(obj, hit) \
@@ -30,7 +30,7 @@ void x03_Patrol(Obj *obj) {
     case 0:
         obj->velX2 = obj->dirFlags << 2;
         obj->substate2++;
-        obj->timer = D_801351B8[Rand() & 7];
+        obj->timer = x03_randTimerTableD[Rand() & 7];
         ANIMATION(obj) = 1;
         obj->anim = x03_actorAnimsC[1];
         Anim_ReloadCountdown(obj);
@@ -177,7 +177,7 @@ void x03_Patrol(Obj *obj) {
                     obj->substate2 = 0;
                     break;
                 }
-            } else if (D_801351B0[Rand() & 7] == 1) {
+            } else if (x03_randChanceTableC[Rand() & 7] == 1) {
                 obj->substate = 3;
                 obj->substate2 = 0;
                 obj->velX = 128;
@@ -362,7 +362,7 @@ void x03_TurnTowardPlayerAccelDiagonally(Obj *obj) {
     }
 }
 
-extern u8 x03_speedAnimIds[], D_801351D0[], D_801351E0[];
+extern u8 x03_speedAnimIds[], x03_randVelYTableA[], x03_randVelYTableB[];
 
 /* Rotate toward a random heading and back, spawning children at two rates. */
 void x03_RotTowardRandHeadingBack(Obj *obj) {
@@ -371,9 +371,9 @@ void x03_RotTowardRandHeadingBack(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         if (obj->dirFlags) {
-            obj->velY2 = D_801351E0[Rand() & 15];
+            obj->velY2 = x03_randVelYTableB[Rand() & 15];
         } else {
-            obj->velY2 = D_801351D0[Rand() & 15];
+            obj->velY2 = x03_randVelYTableA[Rand() & 15];
         }
         obj->velX2 = obj->dirFlags << 2;
         delta = ((u16)obj->velY2 - (u16)obj->velX2) & 7;
@@ -1014,7 +1014,7 @@ void x03_DispatchPatrolVariantsRestoreSpawn(Obj *obj) {
     }
 }
 
-extern s8 D_801351F0[], D_80135200[];
+extern s8 x03_rotOffsetsA[], x03_rotOffsetsB[];
 
 /* Move a sprite relative to its parent using angular offsets and a subtype speed. */
 void x03_MoveSpriteRelParentAngular(Obj *obj) {
@@ -1057,9 +1057,9 @@ void x03_MoveSpriteRelParentAngular(Obj *obj) {
     case 1:
         parent = obj->parent;
         if (parent->dirFlags) {
-            offset = &D_80135200[(obj->rot >> 4) & 14];
+            offset = &x03_rotOffsetsB[(obj->rot >> 4) & 14];
         } else {
-            offset = &D_801351F0[(obj->rot >> 4) & 14];
+            offset = &x03_rotOffsetsA[(obj->rot >> 4) & 14];
         }
         dx = (obj->velX * g_CosTable256[obj->rot & 0xF0]) >> 4;
         dy = (obj->velX * g_SinTable[obj->rot & 0xF0]) >> 4;
@@ -1079,7 +1079,7 @@ void x03_MoveSpriteRelParentAngular(Obj *obj) {
     }
 }
 
-extern void *D_80139AB8[];
+extern void *x03_motionAnimsA[];
 
 /* Initialize the sprite, advance its animation, or release it. */
 void x03_InitSpriteAdvanceAnimRelease(Obj *obj) {
@@ -1096,7 +1096,7 @@ void x03_InitSpriteAdvanceAnimRelease(Obj *obj) {
         obj->renderFlags = 0x80;
         *(u16 *)&obj->actionId = 27;
         obj->model = model;
-        obj->anim = D_80139AB8[0];
+        obj->anim = x03_motionAnimsA[0];
         Anim_ReloadCountdown(obj);
         break;
     }

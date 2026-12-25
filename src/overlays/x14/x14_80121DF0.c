@@ -636,8 +636,8 @@ typedef struct {
     s16 left, right, top, bottom; /* 0x00 through 0x06 */
 } X14CameraBounds;
 
-extern void *D_80129350;
-extern s16 D_80125A24[];
+extern void *x14_bossAnimA;
+extern s16 x14_randViewOffsetXB[];
 
 /* Relaunch above the camera and move a child along with the object until contact. */
 void x14_RelaunchCamMoveChildObj(Obj *obj) {
@@ -662,11 +662,11 @@ void x14_RelaunchCamMoveChildObj(Obj *obj) {
             Obj *effect;
 
             obj->substate++;
-            obj->anim = D_80129350;
+            obj->anim = x14_bossAnimA;
             Anim_ReloadCountdown(obj);
             obj->velX = 0x480;
             /* Scalar stores preserve the camera reloads before the angle calculation. */
-            *(s16 *)((u8 *)obj->xRef + 2) = sp_ViewLeft + D_80125A24[Rand() & 7];
+            *(s16 *)((u8 *)obj->xRef + 2) = sp_ViewLeft + x14_randViewOffsetXB[Rand() & 7];
             *(s16 *)((u8 *)obj + 0x16) = sp_ViewY[0] - 240;
             *(s16 *)((u8 *)obj->xRef2 + 2) = sp_CameraZ;
             obj->originZ = Math_Atan2((s16)(sp_CameraX - obj->xRef->h.i),
@@ -752,14 +752,14 @@ remove:
     }
 }
 
-extern u8 D_80125A34[][2];
-extern void *D_8012934C[];
+extern u8 x14_subtypeBounds[][2];
+extern void *x14_bossVariantAnims[];
 
 /* Initialize type 0x4B and dispatch its sprite, falling and fragment variants. */
 void x14_InitBossMinionDispatch(Obj *obj) {
     switch (obj->state) {
     case 0: {
-        u8 *bounds = D_80125A34[obj->subtype];
+        u8 *bounds = x14_subtypeBounds[obj->subtype];
 
         obj->state++;
         obj->boxHalfW = bounds[0];
@@ -779,7 +779,7 @@ void x14_InitBossMinionDispatch(Obj *obj) {
             obj->renderFlags = 128;
         }
         obj->model = sp_ExtraSpriteModels[0];
-        obj->anim = D_8012934C[obj->variant];
+        obj->anim = x14_bossVariantAnims[obj->variant];
         Anim_ReloadCountdown(obj);
         break;
     }
@@ -859,7 +859,7 @@ s32 x14_SpawnBossAimedShot(Obj *obj, u8 angle) {
 }
 
 s16 Coll_ProbeSideB(u8 *, s16, s16);
-extern void *D_80129398;
+extern void *x14_bossAnimB;
 
 /* Accelerate along the starting angle and emit effects at random intervals. */
 void x14_AccelStartingAngleEmitEffects(Obj *obj) {
@@ -885,7 +885,7 @@ void x14_AccelStartingAngleEmitEffects(Obj *obj) {
         obj->dirFlags = 1;
         obj->renderFlags = 0;
         obj->model = sp_ExtraSpriteModels[0];
-        animation = D_80129398;
+        animation = x14_bossAnimB;
         *(s16 *)&obj->actionId = 0;
         obj->anim = animation;
         Anim_ReloadCountdown(obj);
@@ -1022,7 +1022,7 @@ s32 x14_ClampOuterBoundsProbeEight(Obj *obj) {
     return Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i, facing) != 0;
 }
 
-extern u8 D_80125A3C[], D_80125A4C[];
+extern u8 x14_randChoiceTableA[], x14_randChoiceTableB[];
 
 /* Choose a random entry from the near or far table, or zero outside both. */
 s32 x14_RandomByCameraDist(Obj *arg) {
@@ -1039,7 +1039,7 @@ s32 x14_RandomByCameraDist(Obj *arg) {
         inside = (u16)(obj->y.h.i - sp_CameraY + 64) <= width;
     }
     if (inside) {
-        return D_80125A3C[Rand() & 15];
+        return x14_randChoiceTableA[Rand() & 15];
     }
     width = 256;
     inside = (u16)(obj->xRef->h.i - sp_CameraX + 128);
@@ -1055,11 +1055,11 @@ s32 x14_RandomByCameraDist(Obj *arg) {
         if (!inOuterRange) {
             return 0;
         }
-        return D_80125A4C[Rand() & 15];
+        return x14_randChoiceTableB[Rand() & 15];
     }
 }
 
-extern s16 D_80125A5C[][2];
+extern s16 x14_bossPointTable[][2];
 
 /* Launch the object, roll along slopes and slow it when it leaves the floor. */
 void x14_LaunchObjRollSlopesSlow(Obj *obj) {
@@ -1071,7 +1071,7 @@ void x14_LaunchObjRollSlopesSlow(Obj *obj) {
 
     switch (obj->substate) {
     case 0:
-        table = D_80125A5C;
+        table = x14_bossPointTable;
         speed = table[obj->animSelect];
         phase = obj->substate;
         obj->substate = phase + 1;
@@ -1285,7 +1285,7 @@ void x14_AnimTwoVariantsExpandFixed(Obj *obj) {
     }
 }
 
-extern void *D_801293AC[];
+extern void *x14_subtypeAnimsB[];
 
 /* Dispatch the type 0x50 animation, rolling object and paired effects. */
 void x14_DispatchBossRollingAttack(Obj *obj) {
@@ -1333,7 +1333,7 @@ void x14_DispatchBossRollingAttack(Obj *obj) {
         obj->tpage = 1;
         obj->state++;
         obj->model = sp_ExtraSpriteModels[0];
-        obj->anim = D_801293AC[obj->subtype];
+        obj->anim = x14_subtypeAnimsB[obj->subtype];
         Anim_ReloadCountdown(obj);
         break;
     case 1:

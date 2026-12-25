@@ -4,7 +4,7 @@ extern u8 g_MoveTableBounceA[];
 extern u8 x03_variantHitboxes[];
 extern s16 x03_randTimerLong[];
 extern u8 x03_randTimerMed[], x03_randTimerShort[];
-extern u8 x03_stepAnimIds[], D_801350B3[];
+extern u8 x03_stepAnimIds[], x03_stepAnimIdsB[];
 extern void *x03_actorAnimsB[];
 extern void *x03_actorAnimE;
 extern void *x03_actorAnimB;
@@ -532,7 +532,7 @@ void x03_HoldVariantSpecificAnimRand(Obj *obj) {
         Anim_Tick(obj);
         if (--obj->timer == -1 || (s16)obj->unkB6 == 5) {
             obj->substate3++;
-            ANIM(obj) = D_801350B3[(s16)obj->unkB6];
+            ANIM(obj) = x03_stepAnimIdsB[(s16)obj->unkB6];
             obj->unkB6 = 0;
             obj->anim = x03_actorAnimsB[ANIM(obj)];
             {
@@ -1031,7 +1031,7 @@ void x03_JumpSlideStopOnLanding(Obj *obj) {
     }
 }
 
-extern void *D_801388D8, *x03_actorAnimF;
+extern void *x03_actorAnimN, *x03_actorAnimF;
 
 /* Advance the timed animation sequence and update the player's action. */
 void x03_AdvanceTimedAnimSeqUpdate(Obj *obj) {
@@ -1045,7 +1045,7 @@ void x03_AdvanceTimedAnimSeqUpdate(Obj *obj) {
             obj->substate2 = 2;
             obj->timer = 2;
             STORE_ANIM(obj, 9);
-            obj->anim = D_801388D8;
+            obj->anim = x03_actorAnimN;
             {
                 u8 *bounds = x03_variantHitboxes + ANIM(obj) * 4;
                 obj->boxHalfW = *bounds++;
@@ -1239,8 +1239,8 @@ void x03_LaunchSpinningSpriteAccelDownward(Obj *obj) {
     }
 }
 
-extern u16 D_8013508C[];
-extern void (*D_801350BC[])(Obj *);
+extern u16 x03_randTimerTableA[];
+extern void (*x03_subtypeHandlersB[])(Obj *);
 void x03_InitSpriteAdjustTiltDrops(Obj *obj);
 void x03_StartDelayEntryShortAnim(Obj *obj);
 
@@ -1282,7 +1282,7 @@ void x03_DispatchPatrolImpactStatesRemove(Obj *obj) {
         if (!(obj->onFlaggedCell | obj->contactState)) {
             switch (obj->substate) {
             case 0:
-                D_801350BC[obj->subtype](obj);
+                x03_subtypeHandlersB[obj->subtype](obj);
                 break;
             case 1:
                 switch (obj->substate2) {
@@ -1397,7 +1397,7 @@ void x03_DispatchPatrolImpactStatesRemove(Obj *obj) {
             Actor_FreeEnemy(obj);
         } else {
             obj->depth = -9;
-            obj->timer = D_8013508C[Rand() & 7] + 300;
+            obj->timer = x03_randTimerTableA[Rand() & 7] + 300;
             obj->fixedDepth = 0;
             obj->xRef->h.i = state[2];
             obj->y.h.i = state[3];

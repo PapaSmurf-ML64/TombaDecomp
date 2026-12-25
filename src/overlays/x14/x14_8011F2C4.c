@@ -1,6 +1,6 @@
 #include "x14.h"
 
-extern u8 D_80125624[];
+extern u8 x14_randRepeats[];
 
 /* Repeat the animation with successive indices for a random number of cycles. */
 void x14_RepeatAnimIndicesRandNumber(Obj *obj) {
@@ -8,7 +8,7 @@ void x14_RepeatAnimIndicesRandNumber(Obj *obj) {
 
     switch (obj->substate3) {
     case 0:
-        work->repeats = D_80125624[Rand() & 15];
+        work->repeats = x14_randRepeats[Rand() & 15];
         work->variant = 0;
         x14_LoadAnimFourBoundingValues(obj, 20);
         obj->substate3++;

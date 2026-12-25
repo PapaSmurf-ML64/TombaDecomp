@@ -173,9 +173,9 @@ checkDistance:
     }
 }
 
-extern s16 D_80124F84[], D_80124F94[];
-extern u8 x14_areaMovieIds[], D_80124FA4[], D_80124FAC[];
-extern void *D_80129324, *D_80129328, *D_80129334;
+extern s16 x14_areaSfxIdsA[], x14_areaSfxIdsB[];
+extern u8 x14_areaMovieIds[], x14_areaItemIds[], x14_areaEventBits[];
+extern void *x14_eventAnimB, *x14_eventAnimC, *x14_eventAnimD;
 void x14_SpawnTwelveTrisOffsetParent(Obj *parent, s16 x, s16 y, s16 z);
 
 /* Pull in the linked object, bounce around the screen and set the area flag. */
@@ -191,7 +191,7 @@ void x14_PullInLinkedObjBounce(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         if (x14_CheckFacingDistPullingIn(obj, other)) {
-            Sound_PlayGetChannel(D_80124F84[g_Area]);
+            Sound_PlayGetChannel(x14_areaSfxIdsA[g_Area]);
             obj->velX = 1280;
             obj->substate2++;
             other->active = 2;
@@ -240,7 +240,7 @@ void x14_PullInLinkedObjBounce(Obj *obj) {
             obj->unkA5 = 64;
             /* Group animation changes so GCC can share the final playback call. */
             do {
-                obj->anim = D_80129324;
+                obj->anim = x14_eventAnimB;
                 Anim_ReloadCountdown(obj);
             } while (0);
         }
@@ -278,7 +278,7 @@ void x14_PullInLinkedObjBounce(Obj *obj) {
             obj->substate2++;
             obj->slopeAngle = (obj->slopeAngle + 128) & 255;
             do {
-                obj->anim = D_80129334;
+                obj->anim = x14_eventAnimD;
                 Anim_ReloadCountdown(obj);
             } while (0);
         }
@@ -430,11 +430,11 @@ void x14_PullInLinkedObjBounce(Obj *obj) {
         }
         Anim_Tick(obj);
         if (--obj->timer == 0) {
-            Sound_PlayGetChannel(D_80124F94[g_Area]);
+            Sound_PlayGetChannel(x14_areaSfxIdsB[g_Area]);
             obj->timer = 60;
             obj->substate2++;
             do {
-                obj->anim = D_80129328;
+                obj->anim = x14_eventAnimC;
                 Anim_ReloadCountdown(obj);
             } while (0);
         }
@@ -452,10 +452,10 @@ void x14_PullInLinkedObjBounce(Obj *obj) {
             obj->anim = NULL;
             obj->substate2++;
             Seq_PrepareStage(1);
-            bit = D_80124FAC[g_Area];
+            bit = x14_areaEventBits[g_Area];
             g_CutsceneStage = 4;
             g_GameState.unk98B |= 1 << bit;
-            Inventory_Remove(D_80124FA4[g_Area], 1);
+            Inventory_Remove(x14_areaItemIds[g_Area], 1);
         }
         break;
     case 9:
@@ -464,9 +464,9 @@ void x14_PullInLinkedObjBounce(Obj *obj) {
     }
 }
 
-extern volatile s16 D_80124FD4, D_80124FD6;
-extern volatile s16 D_80124FD8, D_80124FDA;
-extern volatile s16 D_80124FDC, D_80124FDE;
+extern volatile s16 x14_eventAnimIdxA, x14_eventAnimStartA;
+extern volatile s16 x14_eventAnimIdxB, x14_eventAnimStartB;
+extern volatile s16 x14_eventAnimIdxC, x14_eventAnimStartC;
 
 /* Move one pixel per update between the area's two height limits. */
 void x14_MoveOnePixelUpdateAreas(Obj *obj) {
@@ -474,16 +474,16 @@ void x14_MoveOnePixelUpdateAreas(Obj *obj) {
     case 0:
         switch (g_Area) {
         case 1:
-            ((volatile Obj *)obj)->animIndex = D_80124FDC;
-            obj->animStartFrame = D_80124FDE;
+            ((volatile Obj *)obj)->animIndex = x14_eventAnimIdxC;
+            obj->animStartFrame = x14_eventAnimStartC;
             break;
         case 5:
-            ((volatile Obj *)obj)->animIndex = D_80124FD4;
-            obj->animStartFrame = D_80124FD6;
+            ((volatile Obj *)obj)->animIndex = x14_eventAnimIdxA;
+            obj->animStartFrame = x14_eventAnimStartA;
             break;
         case 7:
-            ((volatile Obj *)obj)->animIndex = D_80124FD8;
-            obj->animStartFrame = D_80124FDA;
+            ((volatile Obj *)obj)->animIndex = x14_eventAnimIdxB;
+            obj->animStartFrame = x14_eventAnimStartB;
             break;
         }
         obj->substate3++;
@@ -503,9 +503,9 @@ void x14_MoveOnePixelUpdateAreas(Obj *obj) {
     }
 }
 
-extern s16 D_80124FB4[], D_80124FC4[];
-extern volatile s16 D_80124FE0, D_80124FE2;
-extern void *D_80129320;
+extern s16 x14_areaClutY[], x14_areaAngles[];
+extern volatile s16 x14_eventAnimIdxD, x14_eventAnimStartD;
+extern void *x14_eventAnimA;
 
 /* Set up the area object and update its orbit, spin or movement between limits. */
 void x14_SetUpAreaObjUpdate(Obj *obj) {
@@ -519,7 +519,7 @@ void x14_SetUpAreaObjUpdate(Obj *obj) {
         area = &g_Area;
         obj->rotX = 0;
         obj->rotY = 0;
-        angle = D_80124FC4[*area];
+        angle = x14_areaAngles[*area];
         obj->rot = angle;
         obj->drawMode = 9;
         obj->tpage = 8;
@@ -530,9 +530,9 @@ void x14_SetUpAreaObjUpdate(Obj *obj) {
         obj->renderFlags = 1;
         obj->originZ = angle;
         obj->originX = obj->rot;
-        obj->clut = D_80124FB4[*area] << 6 | 15;
+        obj->clut = x14_areaClutY[*area] << 6 | 15;
         obj->model = sp_ExtraSpriteModels[0];
-        obj->anim = D_80129320;
+        obj->anim = x14_eventAnimA;
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -578,8 +578,8 @@ void x14_SetUpAreaObjUpdate(Obj *obj) {
             switch (obj->substate3) {
             case 0:
                 /* Store the first limit before fetching the second. */
-                ((volatile Obj *)obj)->animIndex = D_80124FE0;
-                obj->animStartFrame = D_80124FE2;
+                ((volatile Obj *)obj)->animIndex = x14_eventAnimIdxD;
+                obj->animStartFrame = x14_eventAnimStartD;
                 obj->substate3++;
                 break;
             case 1:
@@ -616,7 +616,7 @@ setDirection:
     }
 }
 
-extern void *D_8012933C;
+extern void *x14_eventAnimF;
 
 /* Spin the model and set an offset from the player's distance and bearing. */
 void x14_SpinModelSetOffsetPlayers(Obj *obj) {
@@ -638,7 +638,7 @@ void x14_SpinModelSetOffsetPlayers(Obj *obj) {
         obj->state++;
         g_PopupEffectActive = (s32)obj;
         obj->model = sp_StageSpriteModels[0];
-        obj->anim = D_8012933C;
+        obj->anim = x14_eventAnimF;
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -689,8 +689,8 @@ void x14_SpinModelSetOffsetPlayers(Obj *obj) {
     }
 }
 
-extern u16 D_80124FE4[];
-extern void *D_80129338;
+extern u16 x14_variantExtents[];
+extern void *x14_eventAnimE;
 
 /* Set the sprite bounds and animation, then update or release it. */
 void x14_SetSpriteBoundsAnimUpdate(Obj *obj) {
@@ -708,10 +708,10 @@ void x14_SetSpriteBoundsAnimUpdate(Obj *obj) {
         obj->boxW = 6;
         variant = obj->variant;
         obj->boxHalfH = 56;
-        extent = D_80124FE4[variant];
+        extent = x14_variantExtents[variant];
         obj->tpage = 16;
         obj->renderFlags = 0;
-        animation = D_80129338;
+        animation = x14_eventAnimE;
         obj->boxH = extent;
         model = sp_StageSpriteModels[0];
         obj->anim = animation;
@@ -1902,11 +1902,11 @@ s32 x14_IsInCameraBounds(s16 *point) {
     return 0;
 }
 
-extern s32 D_8012503C[];
+extern s32 x14_stepIndexTable[];
 
 /* Pick the animation and bounds from bits 1 to 3 of unkB8. */
 void x14_PickAnimBoundsBits1(Obj *obj) {
-    s16 index = D_8012503C[(obj->unkB8 >> 1) & 7];
+    s16 index = x14_stepIndexTable[(obj->unkB8 >> 1) & 7];
     u8 *bounds = (u8 *)obj->parent + index * 4;
 
     obj->boxHalfW = *bounds++;
@@ -1918,9 +1918,9 @@ void x14_PickAnimBoundsBits1(Obj *obj) {
     Anim_ReloadCountdown(obj);
 }
 
-extern void **D_80125008[];
-extern Obj *D_80125028[];
-extern Obj *D_80125048[];
+extern void **x14_typeAnimTables[];
+extern Obj *x14_typeParentData[];
+extern Obj *x14_typeChildData[];
 
 /* Initialize event tables and choose the area-seven level from entries equal to 0xFF. */
 void x14_InitEventTblsChooseArea(Obj *obj) {
@@ -1943,9 +1943,9 @@ void x14_InitEventTblsChooseArea(Obj *obj) {
     obj->renderFlags = 0;
     obj->scriptControl = 0;
     obj->model = model;
-    *(void ***)((u8 *)obj + 0xA8) = D_80125008[obj->type];
-    obj->parent = D_80125028[obj->type];
-    obj->child = D_80125048[obj->type];
+    *(void ***)((u8 *)obj + 0xA8) = x14_typeAnimTables[obj->type];
+    obj->parent = x14_typeParentData[obj->type];
+    obj->child = x14_typeChildData[obj->type];
     *(void **)((u8 *)obj + 0x24) = **(void ***)((u8 *)obj + 0xA8);
     if (g_Area == 7) {
         i = 0;
@@ -2232,7 +2232,7 @@ extern u8 x14_randChanceTableC[];
 extern u8 x14_randChanceTableB[];
 extern u8 x14_randChanceTable[];
 extern void (*x14_areaHandlers[])(Obj *);
-extern u16 D_80125154[];
+extern u16 x14_phaseWorkValues[];
 
 /* Face the camera and cycle the area-seven actions or wait for the next choice. */
 void x14_FaceCamCycleAreaSeven(Obj *obj) {
@@ -2272,7 +2272,7 @@ void x14_FaceCamCycleAreaSeven(Obj *obj) {
         if (work[9] < 2) {
             if (work[8]) {
                 if (work[6] > work[8] - 1) work[6] = 0;
-                work[1] = D_80125154[work[6]];
+                work[1] = x14_phaseWorkValues[work[6]];
                 work[6]++;
             } else if (x14_randChanceTable[Rand() & 15]) {
                 work[1] = 7;
@@ -2788,7 +2788,7 @@ track:
 }
 
 extern u8 D_8009C273[];
-extern s16 D_80125164[];
+extern s16 x14_areaTextIds[];
 
 /* Play the area event once, wait for it to finish, then restore the animation. */
 void x14_PlayAreaEventWaitFinish(Obj *obj) {
@@ -2837,7 +2837,7 @@ void x14_PlayAreaEventWaitFinish(Obj *obj) {
         break;
     case 2:
         pos = *(SPos *)&obj->x;
-        *(Obj **)((u8 *)obj + 0xA0) = Text_CreateDefault(2, D_80125164[g_Area], &pos);
+        *(Obj **)((u8 *)obj + 0xA0) = Text_CreateDefault(2, x14_areaTextIds[g_Area], &pos);
         obj->substate2++;
         break;
     case 3:
@@ -3008,16 +3008,16 @@ void x14_InitAreaEventDispatchHit(Obj *obj) {
     }
 }
 
-extern s32 D_80125174[];
+extern s32 x14_areaSfxIdsC[];
 
 /* Play the sound selected by the current area. */
 void x14_PlayAreaSound(void) {
-    Sound_PlayGetChannel(D_80125174[g_Area]);
+    Sound_PlayGetChannel(x14_areaSfxIdsC[g_Area]);
 }
 
-extern s32 D_80125194[];
+extern s32 x14_areaSfxIdsD[];
 
 /* Play the sound selected by the current area. */
 void x14_PlayAreaSound2(void) {
-    Sound_PlayGetChannel(D_80125194[g_Area]);
+    Sound_PlayGetChannel(x14_areaSfxIdsD[g_Area]);
 }

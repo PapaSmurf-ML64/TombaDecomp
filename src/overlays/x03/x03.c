@@ -408,10 +408,10 @@ void x03_SelectVisModelColsUpdate(X03PartList *list, X03PartFile *file) {
     }
 }
 
-extern u16 D_80134330[][16], D_801343F0[][16], D_801344D0[][16], D_801345D0[][16];
-extern u16 D_801346F0[][16], D_80134830[][16], D_80134910[][16];
-extern u8 D_801349F0[], D_80134A00[], D_80134A10[], D_80134A24[];
-extern u8 D_80134A38[], D_80134A50[], D_80134A60[];
+extern u16 x03_palTable0[][16], x03_palTable1[][16], x03_palTable2[][16], x03_palTable3[][16];
+extern u16 x03_palTable4[][16], x03_palTable5[][16], x03_palTable6[][16];
+extern u8 x03_palIndex0[], x03_palIndex1[], x03_palIndex2[], x03_palIndex3[];
+extern u8 x03_palIndex4[], x03_palIndex5[], x03_palIndex6[];
 
 /* Advance seven independent palette sequences every eight ticks. */
 void x03_CyclePalettes(u8 *ctx) {
@@ -428,55 +428,55 @@ void x03_CyclePalettes(u8 *ctx) {
     rect[1] = 490;
     rect[2] = 16;
     rect[3] = 1;
-    LoadImage(rect, D_801346F0[D_80134A38[ctx[X03_PAL_BASE + 4]]]);
+    LoadImage(rect, x03_palTable4[x03_palIndex4[ctx[X03_PAL_BASE + 4]]]);
     if (++ctx[X03_PAL_BASE + 4] >= 22) ctx[X03_PAL_BASE + 4] = 0;
 
     rect[0] = 240;
     rect[1] = 491;
     rect[2] = 16;
     rect[3] = 1;
-    LoadImage(rect, D_80134830[D_80134A50[ctx[X03_PAL_BASE + 5]]]);
+    LoadImage(rect, x03_palTable5[x03_palIndex5[ctx[X03_PAL_BASE + 5]]]);
     if (++ctx[X03_PAL_BASE + 5] >= 16) ctx[X03_PAL_BASE + 5] = 0;
 
     rect[0] = 240;
     rect[1] = 501;
     rect[2] = 16;
     rect[3] = 1;
-    LoadImage(rect, D_80134910[D_80134A60[ctx[X03_PAL_BASE + 6]]]);
+    LoadImage(rect, x03_palTable6[x03_palIndex6[ctx[X03_PAL_BASE + 6]]]);
     if (++ctx[X03_PAL_BASE + 6] >= 16) ctx[X03_PAL_BASE + 6] = 0;
 
     rect[0] = 144;
     rect[1] = 480;
     rect[2] = 16;
     rect[3] = 1;
-    LoadImage(rect, D_80134330[D_801349F0[ctx[X03_PAL_BASE + 0]]]);
+    LoadImage(rect, x03_palTable0[x03_palIndex0[ctx[X03_PAL_BASE + 0]]]);
     if (++ctx[X03_PAL_BASE + 0] >= 14) ctx[X03_PAL_BASE + 0] = 0;
 
     rect[0] = 144;
     rect[1] = 481;
     rect[2] = 16;
     rect[3] = 1;
-    LoadImage(rect, D_801343F0[D_80134A00[ctx[X03_PAL_BASE + 1]]]);
+    LoadImage(rect, x03_palTable1[x03_palIndex1[ctx[X03_PAL_BASE + 1]]]);
     if (++ctx[X03_PAL_BASE + 1] >= 16) ctx[X03_PAL_BASE + 1] = 0;
 
     rect[0] = 144;
     rect[1] = 482;
     rect[2] = 16;
     rect[3] = 1;
-    LoadImage(rect, D_801344D0[D_80134A10[ctx[X03_PAL_BASE + 2]]]);
+    LoadImage(rect, x03_palTable2[x03_palIndex2[ctx[X03_PAL_BASE + 2]]]);
     if (++ctx[X03_PAL_BASE + 2] >= 18) ctx[X03_PAL_BASE + 2] = 0;
 
     rect[0] = 144;
     rect[1] = 483;
     rect[2] = 16;
     rect[3] = 1;
-    LoadImage(rect, D_801345D0[D_80134A24[ctx[X03_PAL_BASE + 3]]]);
+    LoadImage(rect, x03_palTable3[x03_palIndex3[ctx[X03_PAL_BASE + 3]]]);
     if (++ctx[X03_PAL_BASE + 3] >= 20) ctx[X03_PAL_BASE + 3] = 0;
 #undef X03_PAL_BASE
 }
 
-extern s16 D_80134A5E[][9];
-extern s16 *D_80134BD8[];
+extern s16 x03_scoreDigitMotions[][9];
+extern s16 *x03_scoreDisplayMotions[];
 
 /* Animate the six digits and the trailing display element, then release the slot. */
 void x03_ScorePopupUpdate(ScoreDisplay *o) {
@@ -519,7 +519,7 @@ void x03_ScorePopupUpdate(ScoreDisplay *o) {
                 digit->speedY += digit->accelY;
                 digit->endSpeedY += digit->endAccelY;
                 if (--digit->delay <= 0) {
-                    motion = D_80134A5E[digit->active];
+                    motion = x03_scoreDigitMotions[digit->active];
                     digit->delay = *motion++;
                     digit->speedY = *motion++;
                     digit->accelY = *motion++;
@@ -536,7 +536,7 @@ void x03_ScorePopupUpdate(ScoreDisplay *o) {
             break;
         case 1:
             if (--digit->delay <= 0) {
-                o->display.motion = D_80134BD8[o->obj.subtype];
+                o->display.motion = x03_scoreDisplayMotions[o->obj.subtype];
                 digit->delay = 18;
                 digit->active++;
             }
@@ -661,7 +661,7 @@ void x03_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     digit->endY = -3200;
 }
 
-extern void *D_80138254[];
+extern void *x03_subtypeAnims[];
 
 /* Select the sprite animation by subtype and progress, then update or release it. */
 void x03_SelectSpriteAnimSubtypeProg(Obj *obj) {
@@ -683,7 +683,7 @@ void x03_SelectSpriteAnimSubtypeProg(Obj *obj) {
         obj->renderFlags = 0;
         ((volatile Obj *)obj)->state = state + 1;
         obj->model = sp_StageSpriteModels[0];
-        obj->anim = D_80138254[subtype];
+        obj->anim = x03_subtypeAnims[subtype];
         Anim_ReloadCountdown(obj);
         break;
     }
