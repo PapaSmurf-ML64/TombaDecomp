@@ -236,7 +236,11 @@ void func_8012F510(Obj *obj) {
         {
             u8 contact = *(volatile u8 *)&obj->unk68;
 
+#ifdef VERSION_JP
+            *(u16 *)((u8 *)obj + 0xAC) = 2;
+#else
             *(u16 *)((u8 *)obj + 0xAC) = 4;
+#endif
             *(volatile u16 *)&obj->unk2E = contact & 1;
         }
         obj->unk24 = D_8013972C;
@@ -288,7 +292,11 @@ void func_8012F69C(Obj *obj) {
         {
             u8 contact = *(volatile u8 *)&obj->unk68;
 
+#ifdef VERSION_JP
+            *(u16 *)((u8 *)obj + 0xAC) = 2;
+#else
             *(u16 *)((u8 *)obj + 0xAC) = 4;
+#endif
             *(volatile u16 *)&obj->unk2E = contact & 1;
         }
         obj->unk24 = D_8013972C;
@@ -1119,6 +1127,17 @@ void func_80131194(Obj *obj) {
 
     switch (obj->unk6) {
     case 0:
+#ifdef VERSION_JP
+        if (D_800A53D8[1] > 440) {
+            s32 x;
+            /* Prepare X here but clear the flag before writing the position. */
+            do {
+                D_8009BCA7 = 1;
+                D_8009BCAA = 1;
+                x = 440;
+                D_8009C618 = 0;
+            } while (0);
+#else
         if (D_8009BCA2 && D_800A53D8[1] > 440) {
             s32 x;
             /* Prepare X here but clear the flag before writing the position. */
@@ -1129,6 +1148,7 @@ void func_80131194(Obj *obj) {
                 x = 440;
                 D_8009C618 = 0;
             } while (0);
+#endif
             D_800A53D8[1] = x;
             D_800A53C6 = 0;
             D_800A539C = 5;
@@ -1413,7 +1433,11 @@ void func_80131CB0(Obj *obj) {
             *(volatile u16 *)facing = 0;
             left = actor->unk40->h.i < D_800A53D8[1];
             D_800A5398.unk4 = 5;
+#ifdef VERSION_JP
+            D_800A5398.unk5 = 0;
+#else
             D_800A5398.unk5 = 100;
+#endif
             D_800A5398.unk6 = 0;
             *trigger = 2;
             *facing = left;
@@ -1440,7 +1464,11 @@ void func_80131CB0(Obj *obj) {
             } else {
                 D_800A5414 = 512;
             }
+#ifdef VERSION_JP
+            D_800A5398.unk7E = -768;
+#else
             D_800A5398.unk7E = -512;
+#endif
             D_800A5434 = 1;
             obj->unk8 = 16;
             obj->unk6++;

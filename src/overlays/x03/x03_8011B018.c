@@ -813,7 +813,9 @@ void func_8011C8EC(Obj *obj) {
         if (obj->unk20 == 0) {
             D_8009BCA0.unk3D = 3;
             D_8009BCA0.unk4 = 1;
+#ifndef VERSION_JP
             D_1F8003D1 = 1;
+#endif
             obj->unk6++;
         } else {
             obj->unk20--;
@@ -1005,12 +1007,21 @@ void func_8011CF9C(Obj *obj) {
     area = D_8009BCA0.unk2A;
     if ((area == 0 || area == 4) && D_8009C12B != 0xFF && D_8009BCEA == 4) {
         D_8009BCA2 = 1;
+#ifdef VERSION_JP
+        *(s32 *)((u8 *)obj + 0x60) = 1;
+        obj->unk0 = 1;
+        obj->unk4 = 1;
+        obj->unk5 = 0;
+        obj->unk6 = 0;
+        obj->unk7 = 0;
+#else
         D_8009C618 = 0;
         obj->unk0 = 1;
         obj->unk4 = 1;
         obj->unk5 = 2;
         obj->unk6 = 3;
         obj->unk7 = 0;
+#endif
     }
     trigger = &D_8009C62A;
     if (*trigger == 1) {

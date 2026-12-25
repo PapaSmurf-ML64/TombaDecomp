@@ -18,6 +18,9 @@ void func_80128E90(Obj *obj) {
         obj->unk6++;
         break;
     case 1:
+#ifdef VERSION_JP
+        D_8009BCA0.unk6 = 1;
+#endif
         pos = *(SPos *)&obj->x;
         /* Store the helper before reading the subtype for the animation. */
         ((volatile Obj *)obj)->unk90 = func_800307AC(2, 1, &pos);
@@ -573,7 +576,11 @@ void func_80129CC0(Obj *obj) {
         obj->unkF = D_800A5398.unkF + offset->layer;
         if (D_800A5398.unk69) {
             D_800A5398.unk0 = 3;
+#ifdef VERSION_JP
+            obj->unk90 = func_80030734(2, 9, 128, 108);
+#else
             obj->unk90 = func_80030734(2, 10, 128, 108);
+#endif
             obj->unk6++;
         }
         break;

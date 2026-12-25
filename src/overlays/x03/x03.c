@@ -268,7 +268,9 @@ void func_801167E4(Obj *obj) {
         if (*y < -1934) {
             *y = -2030;
             D_800A5398.unk1 = 1;
+#ifndef VERSION_JP
             D_800A5398.unk0 = 2;
+#endif
             D_800A5398.unk4 = 1;
             D_800A5398.unk5 = 0;
             D_800A5398.unk6 = 0;
@@ -348,9 +350,11 @@ void func_80117134(X03PartList *list, X03PartFile *file) {
             start = (D_1F800176 + delta) / 80;
             end = start + 9;
         }
+#ifndef VERSION_JP
         if (D_1F800176 > 4800) {
             start--;
         }
+#endif
         if (start < 0) {
             start = 0;
         }
@@ -376,6 +380,7 @@ void func_80117134(X03PartList *list, X03PartFile *file) {
         func_801175D4((u8 *)list);
         break;
     case 3:
+#ifndef VERSION_JP
         if ((D_8009C62B & 2) && !list->copied) {
             rect.x = 160;
             rect.y = 480;
@@ -389,6 +394,7 @@ void func_80117134(X03PartList *list, X03PartFile *file) {
             MoveImage(&rect, 128, 256);
             list->copied++;
         }
+#endif
         start = (D_1F800176 + func_8002D964()) / 80;
         for (i = 0; i < 11; i++) {
             if (start + i >= count) {
@@ -411,6 +417,11 @@ extern u8 D_80134A38[], D_80134A50[], D_80134A60[];
 /* Advance seven independent palette sequences every eight ticks. */
 void func_801175D4(u8 *ctx) {
     s16 rect[4];
+#ifdef VERSION_JP
+#define X03_PAL_BASE 0x105
+#else
+#define X03_PAL_BASE 0x165
+#endif
 
     if (D_1F8001F8 & 7) return;
 
@@ -418,50 +429,51 @@ void func_801175D4(u8 *ctx) {
     rect[1] = 490;
     rect[2] = 16;
     rect[3] = 1;
-    LoadImage(rect, D_801346F0[D_80134A38[ctx[0x169]]]);
-    if (++ctx[0x169] >= 22) ctx[0x169] = 0;
+    LoadImage(rect, D_801346F0[D_80134A38[ctx[X03_PAL_BASE + 4]]]);
+    if (++ctx[X03_PAL_BASE + 4] >= 22) ctx[X03_PAL_BASE + 4] = 0;
 
     rect[0] = 240;
     rect[1] = 491;
     rect[2] = 16;
     rect[3] = 1;
-    LoadImage(rect, D_80134830[D_80134A50[ctx[0x16A]]]);
-    if (++ctx[0x16A] >= 16) ctx[0x16A] = 0;
+    LoadImage(rect, D_80134830[D_80134A50[ctx[X03_PAL_BASE + 5]]]);
+    if (++ctx[X03_PAL_BASE + 5] >= 16) ctx[X03_PAL_BASE + 5] = 0;
 
     rect[0] = 240;
     rect[1] = 501;
     rect[2] = 16;
     rect[3] = 1;
-    LoadImage(rect, D_80134910[D_80134A60[ctx[0x16B]]]);
-    if (++ctx[0x16B] >= 16) ctx[0x16B] = 0;
+    LoadImage(rect, D_80134910[D_80134A60[ctx[X03_PAL_BASE + 6]]]);
+    if (++ctx[X03_PAL_BASE + 6] >= 16) ctx[X03_PAL_BASE + 6] = 0;
 
     rect[0] = 144;
     rect[1] = 480;
     rect[2] = 16;
     rect[3] = 1;
-    LoadImage(rect, D_80134330[D_801349F0[ctx[0x165]]]);
-    if (++ctx[0x165] >= 14) ctx[0x165] = 0;
+    LoadImage(rect, D_80134330[D_801349F0[ctx[X03_PAL_BASE + 0]]]);
+    if (++ctx[X03_PAL_BASE + 0] >= 14) ctx[X03_PAL_BASE + 0] = 0;
 
     rect[0] = 144;
     rect[1] = 481;
     rect[2] = 16;
     rect[3] = 1;
-    LoadImage(rect, D_801343F0[D_80134A00[ctx[0x166]]]);
-    if (++ctx[0x166] >= 16) ctx[0x166] = 0;
+    LoadImage(rect, D_801343F0[D_80134A00[ctx[X03_PAL_BASE + 1]]]);
+    if (++ctx[X03_PAL_BASE + 1] >= 16) ctx[X03_PAL_BASE + 1] = 0;
 
     rect[0] = 144;
     rect[1] = 482;
     rect[2] = 16;
     rect[3] = 1;
-    LoadImage(rect, D_801344D0[D_80134A10[ctx[0x167]]]);
-    if (++ctx[0x167] >= 18) ctx[0x167] = 0;
+    LoadImage(rect, D_801344D0[D_80134A10[ctx[X03_PAL_BASE + 2]]]);
+    if (++ctx[X03_PAL_BASE + 2] >= 18) ctx[X03_PAL_BASE + 2] = 0;
 
     rect[0] = 144;
     rect[1] = 483;
     rect[2] = 16;
     rect[3] = 1;
-    LoadImage(rect, D_801345D0[D_80134A24[ctx[0x168]]]);
-    if (++ctx[0x168] >= 20) ctx[0x168] = 0;
+    LoadImage(rect, D_801345D0[D_80134A24[ctx[X03_PAL_BASE + 3]]]);
+    if (++ctx[X03_PAL_BASE + 3] >= 20) ctx[X03_PAL_BASE + 3] = 0;
+#undef X03_PAL_BASE
 }
 
 extern s16 D_80134A5E[][9];
@@ -659,7 +671,11 @@ void func_80118044(Obj *obj) {
         u8 state;
         s32 subtype;
 
+#ifdef VERSION_JP
+        if (D_8009BCCA >= 4) {
+#else
         if (D_8009C62B & 2) {
+#endif
             obj->unk3 += 2;
         }
         state = ((volatile Obj *)obj)->unk4;

@@ -393,6 +393,9 @@ void func_801273C4(Obj *obj) {
         obj->unk6++;
         break;
     case 1:
+#ifdef VERSION_JP
+        D_8009BCA0.unk6 = 1;
+#endif
         pos = *(SPos *)&obj->x;
         if (D_8009C1A5 == 0xFF) {
             obj->unk90 = func_800307AC(4, 9, &pos);
@@ -446,6 +449,12 @@ void func_801275B4(Obj *obj) {
         D_8009BCA0.unkA = 1;
         obj->unk6++;
         break;
+#ifdef VERSION_JP
+    case 1:
+        D_8009BCA0.unk6 = 1;
+        obj->unk6++;
+        break;
+#endif
     case 2:
         pos = *(SPos *)&obj->x;
         obj->unk90 = func_800307AC(4, 1, &pos);
@@ -494,9 +503,11 @@ void func_801275B4(Obj *obj) {
         func_80022A24(obj, 0);
         obj->unk6++;
         break;
+#ifndef VERSION_JP
     case 1:
         obj->unk6++;
         break;
+#endif
     case 8:
         if (obj->unk90->unk4 == 2) {
             obj->unk90->unk4 = 3;
@@ -788,7 +799,11 @@ void func_80128444(Obj *obj) {
         obj->unk5 = 2;
         obj->unk6 = 0;
     }
+#ifdef VERSION_JP
+    if (D_800A53AE >= -168) {
+#else
     if (D_800A53AE >= -168 && D_8009BCF8 != 1) {
+#endif
         progress = D_8009C1A5;
         if (progress != 0 && progress != 0xFF) {
             obj->unk5 = 3;
@@ -818,7 +833,11 @@ void func_80128500(Obj *obj) {
                 obj->unk5 = 2;
                 obj->unk6 = 0;
             }
+#ifdef VERSION_JP
+            if (D_800A53AE >= -168) {
+#else
             if (D_800A53AE >= -168 && D_8009BCF8 != 1) {
+#endif
                 progress = D_8009C1A5;
                 if (progress != 0 && progress != 0xFF) {
                     obj->unk5 = 3;
@@ -878,7 +897,49 @@ void func_801287D4(Obj *obj) {
         break;
     case 1:
         func_80022E44(obj);
+#ifdef VERSION_JP
+        switch (obj->unk5) {
+        case 0:
+            {
+                u8 progress;
+                u8 contact;
+
+                if (D_8009C18A == 0) {
+                    break;
+                }
+                if (D_8009BCA8 != 0 && D_8009BCA9 == 0x94) {
+                    obj->unk5 = 2;
+                    obj->unk6 = 0;
+                }
+                if (D_800A53AE >= -168) {
+                    progress = D_8009C1A5;
+                    if (progress != 0 && progress != 0xFF) {
+                        obj->unk5 = 3;
+                        obj->unk6 = 0;
+                    }
+                }
+                contact = obj->unk68;
+                if (contact != 0) {
+                    obj->unk2E = contact & 1;
+                    obj->unk5 = 1;
+                    obj->unk6 = 0;
+                }
+            }
+            break;
+        case 1:
+            func_801273C4(obj);
+            break;
+        case 2:
+            func_801275B4(obj);
+            break;
+        case 3:
+            func_8012791C(obj);
+            break;
+        }
+        func_80022A50(obj);
+#else
         func_80128500(obj);
+#endif
         break;
     case 2:
         obj->unk4++;

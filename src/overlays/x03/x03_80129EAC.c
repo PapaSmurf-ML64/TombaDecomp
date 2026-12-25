@@ -272,7 +272,9 @@ void func_8012A92C(Obj *obj) {
         obj->unk5++;
     }
     if (D_8009C1C5 == 0xFF && obj->unk5 == 0) {
+#ifndef VERSION_JP
         obj->unk88 = 1;
+#endif
         obj->unk5 = 1;
         obj->unk6 = 0x46;
     }
@@ -429,12 +431,19 @@ void func_8012A9BC(Obj *obj) {
         D_8009BCA0.unk7 = 0;
         D_8009BCA0.unkA = 0;
         D_8009BCA0.unk6 = 0;
+#ifdef VERSION_JP
+        D_800A5398.unkB2 = 0;
+        D_800A5398.unk4 = 1;
+        D_800A5398.unk5 = 0;
+        D_800A5398.unk6 = 0;
+#else
         if (!obj->unk88) {
             D_800A5398.unkB2 = 0;
             D_800A5398.unk4 = 1;
             D_800A5398.unk5 = 0;
             D_800A5398.unk6 = 0;
         }
+#endif
         obj->unk68 = 0;
         if (NEXT_PHASE(obj) == 240) {
             obj->unk6 = 240;
@@ -466,7 +475,9 @@ void func_8012B008(Obj *obj) {
                 obj->unk5++;
             }
             if (D_8009C1C5 == 0xFF && obj->unk5 == 0) {
+#ifndef VERSION_JP
                 obj->unk88 = 1;
+#endif
                 obj->unk5 = 1;
                 obj->unk6 = 0x46;
             }
@@ -499,8 +510,10 @@ void func_8012B0AC(Obj *obj) {
     obj->unk1C = flags | 0x80;
     layer = D_800A53A7;
     obj->unk4 = state + 1;
+#ifndef VERSION_JP
     /* Keep this clear after the layer read and state update. */
     *(s32 *)((u8 *)obj + 0x88) = 0;
+#endif
     obj->unkF = layer + 1;
     if (D_8009C1C5 == 0xFF) {
         obj->unk4 = 3;
@@ -522,7 +535,9 @@ void func_8012B22C(Obj *obj) {
                     obj->unk5++;
                 }
                 if (D_8009C1C5 == 0xFF && obj->unk5 == 0) {
+#ifndef VERSION_JP
                     obj->unk88 = 1;
+#endif
                     obj->unk5 = 1;
                     obj->unk6 = 0x46;
                 }
@@ -541,3 +556,65 @@ void func_8012B22C(Obj *obj) {
         break;
     }
 }
+
+#ifdef VERSION_JP
+/* Unused duplicate of the JP area warp helper emitted at the end of this TU. */
+void func_8012AFF0(Obj *obj, s32 a1) {
+    switch (obj->unk5) {
+    case 0:
+        obj->unk5++;
+        obj->unk6 = 0;
+        break;
+    case 1:
+        switch (obj->unk6) {
+        case 0:
+            func_8001F158((s16)a1);
+            D_800A5398.unk4 = 5;
+            D_800A5398.unk5 = 98;
+            D_8009BCA7 = 1;
+            D_8009BCA0.unk3D = 3;
+            obj->unk6++;
+            break;
+        case 1:
+            if (D_8009BCA0.unk3D == 1) {
+                D_1F8001CC = 1;
+                D_1F8001CD = a1;
+                D_1F8001C6 = 2;
+                func_80020C00(0);
+                func_80017154(1, D_8001F1C0);
+                obj->unk5 = 10;
+                obj->unk6 = 0;
+            }
+            break;
+        }
+        break;
+    case 2:
+        switch (obj->unk6) {
+        case 0:
+            D_8009BCA0.unk3D = 4;
+            func_8002065C();
+            obj->unk6++;
+            /* fall through */
+        case 1:
+            if (!D_8009BCA0.unk3D) {
+                D_800A5398.unkB2 = 0;
+                D_800A5398.unk4 = 1;
+                D_800A5398.unk5 = 0;
+                D_800A5398.unk6 = 0;
+                D_8009BCA7 = 0;
+                func_8001E31C(22, 0);
+                obj->unk5 = 0;
+            }
+            break;
+        }
+        /* fall through */
+    case 10:
+        D_8009C0FC = 10;
+        D_8009C0FE = 0;
+        D_8009C108 = 0;
+        D_1F8001D4->unk4C = 7;
+        D_1F8001D4->unk4E = 0;
+        break;
+    }
+}
+#endif

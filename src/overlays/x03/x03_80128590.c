@@ -125,6 +125,13 @@ void func_8012897C(Obj *obj) {
             obj->unk90 = func_800307AC(2, 15, &pos);
             obj->unk24 = D_801350CC[obj->unk3].anims[9];
             func_80022A24(obj, 0);
+#ifdef VERSION_JP
+            D_800A53C6 = 0;
+            D_800A5398.unk4 = 5;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            obj->unk6++;
+#else
             obj->unk2E = obj->unk68 & 1;
             facing = obj->unk40->h.i < D_800A5398.unk40->h.i;
             D_800A5398.unk4 = 5;
@@ -132,13 +139,16 @@ void func_8012897C(Obj *obj) {
             D_800A5398.unk6 = 0;
             D_800A53C6 = facing;
             obj->unk6++;
+#endif
         }
         break;
     case 1:
         func_80022A50(obj);
         if (obj->unk90->unk4 == 2) {
             obj->unk90->unk4 = 3;
+#ifndef VERSION_JP
             obj->unk2E = 1;
+#endif
             obj->unk24 = D_801350CC[obj->unk3].anims[0];
             func_80022A24(obj, 0);
             D_8009BCA7 = 0;

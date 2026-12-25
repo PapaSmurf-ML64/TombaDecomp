@@ -41,6 +41,11 @@ void func_8012C330(Obj *obj) {
         obj->unk6++;
         break;
     case 6:
+#ifdef VERSION_JP
+        func_80029788(20, 1, 1);
+        obj->unk20 = 80;
+        obj->unk6++;
+#else
         obj->unk6++;
         if (!D_8009C40C[20]) {
             func_80029788(20, 1, 1);
@@ -50,16 +55,22 @@ void func_8012C330(Obj *obj) {
             obj->unk20 = 1;
             obj->unk22 = 0;
         }
+#endif
         break;
     case 8:
         *(s16 *)&obj->unkAC = 6;
         obj->unk24 = D_80138D74;
         func_800229FC(obj);
+#ifdef VERSION_JP
+        obj->unk90 = func_800307AC(6, 9, &pos);
+        obj->unk6++;
+#else
         /* Keep the phase change ahead of the effect arguments. */
         do {
             obj->unk6++;
         } while (0);
         obj->unk90 = func_800307AC(6, 9, &pos);
+#endif
         break;
     case 10: {
         /* Separate player and actor writes. GCC otherwise reorders the stores
@@ -131,7 +142,9 @@ void func_8012C5D0(Obj *obj) {
         init->unk1E = 1;
         init->unkF = -9;
         init->unkD = 0;
+#ifndef VERSION_JP
         init->unk22 = 0;
+#endif
         init->unk6A = 0;
         init->unkA = 0;
         init->unk69 = 0;
@@ -176,8 +189,17 @@ void func_8012C5D0(Obj *obj) {
                     func_80022A50(obj);
                     if (obj->unk90->unk4 == 2) {
                         obj->unk90->unk4 = 3;
+#ifdef VERSION_JP
+                        D_8009BCA7 = 0;
+                        D_8009BCAA = 0;
+                        D_800A539C = 1;
+                        D_800A539D = 0;
+                        D_800A539E = 0;
+                        obj->unk6 = 0;
+#else
                         obj->unk6 = 1;
                         obj->unk68 = 1;
+#endif
                         obj->unk5++;
                     }
                     break;
@@ -235,16 +257,19 @@ bounds:
         if (obj->x.h.i < (s16)obj->unkB6) {
             return 1;
         }
+#ifndef VERSION_JP
     } else if (obj->y.h.i < -1130) {
         if (obj->x.h.i > obj->unkB8 - 20) {
             return 1;
         }
+#endif
     } else if (obj->x.h.i > obj->unkB8) {
         return 1;
     }
     return 0;
 }
 
+#ifndef VERSION_JP
 /* Test facing and probe ahead at the current height and four units above. */
 s32 func_8012C9BC(Obj *obj) {
     u8 flags = obj->unk9D;
@@ -273,6 +298,7 @@ s32 func_8012C9BC(Obj *obj) {
     }
     return 1;
 }
+#endif
 
 extern u16 D_80135170[];
 
@@ -408,19 +434,38 @@ void func_8012CDB8(Obj *obj) {
         func_80022A50(obj);
         {
             s32 outside;
+#ifdef VERSION_JP
+            {
+                u8 flags = obj->unk9D;
+                s32 blocked;
+                if ((flags & 2) && obj->unk2E == (flags & 1)) {
+                    blocked = 1;
+                } else {
+                    s16 facing = obj->unk2E;
+                    s32 step = (facing & 1) ? -16 : 16;
+                    blocked = func_80043AB0((u8 *)obj, obj->unk40->h.i + step, obj->y.h.i, facing) != 0;
+                }
+                if (blocked) {
+                    goto turnAfterDirection;
+                }
+            }
+#else
             if (func_8012C9BC(obj)) {
                 goto turnAfterDirection;
             }
+#endif
             if (obj->unk2E & 1) {
                 if (obj->x.h.i < (s16)obj->unkB6) {
                     outside = 1;
                     goto checkDirectionBounds;
                 }
+#ifndef VERSION_JP
             } else if (obj->y.h.i < -1130) {
                 if (obj->x.h.i > obj->unkB8 - 20) {
                     outside = 1;
                     goto checkDirectionBounds;
                 }
+#endif
             } else if (obj->x.h.i > obj->unkB8) {
                 outside = 1;
                 goto checkDirectionBounds;

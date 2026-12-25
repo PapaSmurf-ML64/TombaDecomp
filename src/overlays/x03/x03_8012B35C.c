@@ -222,7 +222,11 @@ void func_8012B9DC(Obj *obj) {
     } else {
         obj->unk24 = D_80135138[obj->unk3].anims[4];
         func_80022A24(obj, 0);
+#ifdef VERSION_JP
+        obj->unk40->h.i -= 32;
+#else
         obj->unk40->h.i = 3149;
+#endif
     }
     flags = obj->unk1C;
     obj->unk2E = 1;
@@ -387,9 +391,19 @@ void func_8012BF60(Obj *obj) {
         func_80022A50(obj);
         if (obj->unk90->unk4 == 2) {
             obj->unk90->unk4 = 3;
+#ifdef VERSION_JP
+            D_800A5398.unk4 = 1;
+            D_8009BCA0.unk7 = 0;
+            D_8009BCA0.unkA = 0;
+            D_800A5398.unk5 = 0;
+            D_800A5398.unk6 = 0;
+            obj->unk5 = 2;
+            obj->unk6 = 0;
+#else
             obj->unk5 = 2;
             obj->unk6 = 1;
             obj->unk68 = 1;
+#endif
         }
         break;
     }

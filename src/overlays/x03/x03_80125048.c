@@ -1056,7 +1056,11 @@ void func_80127098(Obj *obj) {
                 func_800229FC(obj);
             }
         } else {
+#ifdef VERSION_JP
+            obj->unk20 = 2;
+#else
             obj->unk20 = 7;
+#endif
             obj->unk6++;
             state[1]++;
             ANIM(obj) = D_801350AB[state[1]];
@@ -1153,6 +1157,45 @@ void func_801273B0(Obj *obj) {
 
     switch (obj->unk6) {
     case 0:
+#ifdef VERSION_JP
+        {
+            /* Keep phase, facing and animation index in a0/v0/v1 to match JP store scheduling. */
+            register u8 st __asm__("a0");
+            register u16 facing __asm__("v0");
+            register s32 anim __asm__("v1");
+            st = init->unk6;
+            init->unkB = 1;
+            init->unkF = 4;
+            init->unk82 = -1024;
+            init->unk28 = D_8007722C;
+            STORE_ANIM(obj, 10);
+            facing = *(volatile u16 *)&obj->unk2E;
+            anim = 2;
+            init->unk0 = anim;
+            init->unkA = anim;
+            anim = ANIM(obj);
+            obj->unk8C = 0;
+            obj->unk88 = 0;
+            obj->unk84 = 0;
+            st++;
+            facing &= 1;
+            anim <<= 2;
+            obj->unk2E = facing;
+            obj->unk6 = st;
+            obj->unk24 = D_801388DC;
+            {
+                anim += (s32)D_80135000;
+                obj->unk6C = *(u8 *)anim;
+                anim++;
+                obj->unk6E = *(u8 *)anim;
+                anim++;
+                obj->unk70 = *(u8 *)anim;
+                obj->unk72 = ((u8 *)anim)[1];
+                func_800229FC(obj);
+            }
+        }
+        break;
+#else
         state = 2;
         init->unk0 = state;
         init->unkA = state;
@@ -1172,6 +1215,7 @@ void func_801273B0(Obj *obj) {
             ANIM(obj) = 10;
         }
         obj->unk24 = D_801388B4[ANIM(obj)];
+#endif
         {
             u8 *bounds = D_80135000 + ANIM(obj) * 4;
             obj->unk6C = *bounds++;

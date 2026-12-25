@@ -22,11 +22,15 @@ void func_8012A6E8(Obj *obj) {
         if (D_8009C263 >= 23) {
             if (D_8009C145 == 0xFF) {
                 if (D_8009C430) {
+#ifdef VERSION_JP
+                    obj->unkB4 = 3;
+#else
                     if (D_8009BCD8 >= D_8009BCD9) {
                         obj->unkB4 = 3;
                     } else {
                         obj->unkB4 = 5;
                     }
+#endif
                 } else {
                     obj->unkB4 = 2;
                 }
@@ -59,7 +63,11 @@ void func_8012A6E8(Obj *obj) {
         switch (cmd->command) {
         case 0:
             break;
+#ifdef VERSION_JP
+        case 23:
+#else
         case 24:
+#endif
             obj->unk5 = 0;
             obj->unk4 = 0;
             break;
@@ -89,7 +97,11 @@ void func_8012A6E8(Obj *obj) {
                 if (D_800A53D8[1] > 108) {
                     D_800A53D8[1] = 108;
                 }
+#ifdef VERSION_JP
+                if (D_800A53D8[1] > 104 && (D_1F8001FC & D_1F8003C8)) {
+#else
                 if (D_8009C618 != 3 && D_800A53D8[1] > 104 && (D_1F8001FC & D_1F8003C4)) {
+#endif
                     D_800A53D8[1] = 104;
                     obj->unk5 = 0;
                     obj->unkB6++;
@@ -116,7 +128,11 @@ void func_8012A6E8(Obj *obj) {
                 if (D_800A53D8[1] > 148) {
                     D_800A53D8[1] = 148;
                 }
+#ifdef VERSION_JP
+                if (D_800A53D8[1] > 144 && (D_1F8001FC & D_1F8003C8)) {
+#else
                 if (D_8009C618 != 3 && D_800A53D8[1] > 144 && (D_1F8001FC & D_1F8003C4)) {
+#endif
                     D_800A53D8[1] = 144;
                     obj->unk5 = 0;
                     obj->unkB6++;
@@ -140,8 +156,13 @@ void func_8012A6E8(Obj *obj) {
                     obj->unk2E = 1;
                 }
                 func_80022618(obj, obj->unk2E);
+#ifdef VERSION_JP
+                if ((u16)(D_800A53D8[1] - obj->x.h.i + 32) < 64 &&
+                    (D_1F8001FC & D_1F8003C8)) {
+#else
                 if (D_8009C618 != 3 && (u16)(D_800A53D8[1] - obj->x.h.i + 32) < 64 &&
                     (D_1F8001FC & D_1F8003C4)) {
+#endif
                     obj->unk5 = 0;
                     obj->unkB6++;
                 }
@@ -324,17 +345,27 @@ void func_8012A6E8(Obj *obj) {
             func_80029788(0x24, 1, 1);
             obj->unkB6++;
             break;
+#ifndef VERSION_JP
         case 23:
             D_8009BCD8 = D_800A5432 = D_800A5430 = D_8009BCD9;
             func_8001FFE8(10);
             obj->unkB6++;
             break;
+#endif
+#ifdef VERSION_JP
+        case 24:
+#else
         case 25:
+#endif
             obj->unkB6++;
             obj->unk5 = 0;
             obj->unkBA = obj->unkB6;
             break;
+#ifdef VERSION_JP
+        case 25:
+#else
         case 26:
+#endif
             obj->unkB6 = obj->unkBA;
             break;
         }

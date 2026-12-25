@@ -7,10 +7,76 @@ extern u8 D_8009C12F;
 /* The continuation phase occupies two bytes in this actor. */
 #define NEXT_PHASE(obj) (*(u16 *)((u8 *)(obj) + 0xC2))
 
+#ifdef VERSION_JP
+/* Run the JP area warp transition helper shared by x03 triggers. */
+static void x03_jp_warp_80128ADC(Obj *obj, s32 a1) {
+    switch (obj->unk5) {
+    case 0:
+        obj->unk5++;
+        obj->unk6 = 0;
+        break;
+    case 1:
+        switch (obj->unk6) {
+        case 0:
+            func_8001F158((s16)a1);
+            D_800A5398.unk4 = 5;
+            D_800A5398.unk5 = 98;
+            D_8009BCA7 = 1;
+            D_8009BCA0.unk3D = 3;
+            obj->unk6++;
+            break;
+        case 1:
+            if (D_8009BCA0.unk3D == 1) {
+                D_1F8001CC = 1;
+                D_1F8001CD = a1;
+                D_1F8001C6 = 2;
+                func_80020C00(0);
+                func_80017154(1, D_8001F1C0);
+                obj->unk5 = 10;
+                obj->unk6 = 0;
+            }
+            break;
+        }
+        break;
+    case 2:
+        switch (obj->unk6) {
+        case 0:
+            D_8009BCA0.unk3D = 4;
+            func_8002065C();
+            obj->unk6++;
+            /* fall through */
+        case 1:
+            if (!D_8009BCA0.unk3D) {
+                D_800A5398.unkB2 = 0;
+                D_800A5398.unk4 = 1;
+                D_800A5398.unk5 = 0;
+                D_800A5398.unk6 = 0;
+                D_8009BCA7 = 0;
+                func_8001E31C(22, 0);
+                obj->unk5 = 0;
+            }
+            break;
+        }
+        /* fall through */
+    case 10:
+        D_8009C0FC = 10;
+        D_8009C0FE = 0;
+        D_8009C108 = 0;
+        D_1F8001D4->unk4C = 7;
+        D_1F8001D4->unk4E = 0;
+        break;
+    }
+}
+#endif
+
 /* Move the player onto the actor and run the departure sequence. */
 void func_80129010(Obj *obj) {
     /* Preserve the unused stack space in this event handler. */
+#ifdef VERSION_JP
     u8 unused[16];
+#else
+    u8 unused[16];
+#endif
     s16 *playerY;
     s32 targetY;
 
@@ -28,6 +94,11 @@ void func_80129010(Obj *obj) {
         obj->unk6++;
         break;
     case 1:
+#ifdef VERSION_JP
+        D_800A5398.unk40->h.i = obj->unk40->h.i;
+        func_800EDDDC(&D_800A5398, 20, 0);
+        obj->unk20 = 120;
+#else
         if (D_8009C12F != 0xFF) {
             func_800EDDDC(&D_800A5398, 20, 0);
             obj->unk20 = 120;
@@ -35,10 +106,15 @@ void func_80129010(Obj *obj) {
             func_800EDDDC(&D_800A5398, 20, 0);
             obj->unk20 = 60;
         }
+#endif
         obj->unk6 = 2;
         break;
     case 2:
         if (--obj->unk20 <= 0) {
+#ifdef VERSION_JP
+            func_800EDEBC(&D_800A5398, 21);
+            obj->unk6++;
+#else
             D_800A5398.unk80 = (obj->unk40->w - D_800A5398.unk40->w) >> 6;
             /* Keep the player offset on the subtrahend. */
             targetY = D_800A5398.y.w + 0x1600;
@@ -47,9 +123,19 @@ void func_80129010(Obj *obj) {
             obj->unk20 = 64;
             func_800EDEBC(&D_800A5398, 21);
             obj->unk6++;
+#endif
         }
         break;
     case 3:
+#ifdef VERSION_JP
+        D_800A5398.y.w += D_800A5398.unk7E * 256;
+        D_800A5398.unk7E += 16;
+        if (D_800A5398.unk7E > 0) {
+            D_800A5398.unk9C = 2;
+            D_800A5398.unk7E = 0;
+            obj->unk6++;
+        }
+#else
         D_800A5398.unk40->w += D_800A5398.unk80;
         D_800A5398.y.w += D_800A5398.unk82;
         D_800A5398.y.w += D_800A5398.unk7E * 256;
@@ -61,8 +147,26 @@ void func_80129010(Obj *obj) {
             D_800A5398.unk7E = 0;
             obj->unk6++;
         }
+#endif
         break;
     case 4:
+#ifdef VERSION_JP
+        D_800A5398.y.w += D_800A5398.unk7E * 256;
+        D_800A5398.unk7E += 16;
+        if (D_800A5398.y.h.i > obj->y.h.i - 16) {
+            D_800A5398.y.h.i = obj->y.h.i - 16;
+            D_800A5398.unk4 = 5;
+            D_800A5398.unk5 = 101;
+            D_800A5398.unk6 = 0;
+            D_800A5398.unk2E = 0;
+            D_8009BCA0.unk7 = 1;
+            D_8009BCA0.unkA = 1;
+            D_800A5398.unk40->h.i = obj->unk40->h.i;
+            D_800A5398.y.h.i = obj->y.h.i - 16;
+            func_800EDDDC(&D_800A5398, 13, 0);
+            obj->unk6 = 10;
+        }
+#else
         /* Reuse the same coordinate address across both alignment stores. */
         playerY = &D_800A5398.y.h.i;
         *playerY = obj->y.h.i - 16;
@@ -76,13 +180,16 @@ void func_80129010(Obj *obj) {
         *playerY = obj->y.h.i - 16;
         func_800EDDDC(&D_800A5398, 13, 0);
         obj->unk6 = 10;
+#endif
         break;
     case 10:
         obj->unk6 = 70;
         break;
     case 50:
         func_8001E220(35, 0, 0);
+#ifndef VERSION_JP
         obj->unk20 = 200;
+#endif
         obj->unk6 = 120;
         NEXT_PHASE(obj) = 254;
         break;
@@ -188,12 +295,22 @@ void func_80129010(Obj *obj) {
             if (D_8009C12F != 0xFF) {
                 D_800A5398.unk1 = 0;
                 func_8001E31C(35, 0);
+#ifdef VERSION_JP
+                obj->unk6 = 120;
+#else
                 obj->unk20 = 360;
+#endif
             } else {
                 D_800A5398.unk1 = 0;
+#ifdef VERSION_JP
+                obj->unk6 = 120;
+#else
                 obj->unk20 = 8;
+#endif
             }
+#ifndef VERSION_JP
             obj->unk6 = 120;
+#endif
             NEXT_PHASE(obj) = 254;
         } else {
             obj->unk40->w += obj->unk7C * 256;
@@ -244,6 +361,9 @@ void func_80129010(Obj *obj) {
         }
         break;
     case 120:
+#ifdef VERSION_JP
+        obj->unk20 = 200;
+#endif
         obj->unk6 = 121;
         break;
     case 121:
@@ -362,6 +482,9 @@ void func_80129BE0(Obj *obj) {
         }
         break;
     case 2:
+#ifdef VERSION_JP
+        x03_jp_warp_80128ADC(obj, 7);
+#else
         step = obj->unk5;
         switch (step) {
         case 0:
@@ -405,9 +528,72 @@ void func_80129BE0(Obj *obj) {
             D_1F8001D4->unk4E = 0;
             break;
         }
+#endif
         break;
     case 3:
         func_8001872C(obj);
         break;
     }
 }
+
+#ifdef VERSION_JP
+/* Unused duplicate of the JP area warp helper emitted at the end of this TU. */
+void func_80129974(Obj *obj, s32 a1) {
+    switch (obj->unk5) {
+    case 0:
+        obj->unk5++;
+        obj->unk6 = 0;
+        break;
+    case 1:
+        switch (obj->unk6) {
+        case 0:
+            func_8001F158((s16)a1);
+            D_800A5398.unk4 = 5;
+            D_800A5398.unk5 = 98;
+            D_8009BCA7 = 1;
+            D_8009BCA0.unk3D = 3;
+            obj->unk6++;
+            break;
+        case 1:
+            if (D_8009BCA0.unk3D == 1) {
+                D_1F8001CC = 1;
+                D_1F8001CD = a1;
+                D_1F8001C6 = 2;
+                func_80020C00(0);
+                func_80017154(1, D_8001F1C0);
+                obj->unk5 = 10;
+                obj->unk6 = 0;
+            }
+            break;
+        }
+        break;
+    case 2:
+        switch (obj->unk6) {
+        case 0:
+            D_8009BCA0.unk3D = 4;
+            func_8002065C();
+            obj->unk6++;
+            /* fall through */
+        case 1:
+            if (!D_8009BCA0.unk3D) {
+                D_800A5398.unkB2 = 0;
+                D_800A5398.unk4 = 1;
+                D_800A5398.unk5 = 0;
+                D_800A5398.unk6 = 0;
+                D_8009BCA7 = 0;
+                func_8001E31C(22, 0);
+                obj->unk5 = 0;
+            }
+            break;
+        }
+        /* fall through */
+    case 10:
+        D_8009C0FC = 10;
+        D_8009C0FE = 0;
+        D_8009C108 = 0;
+        D_1F8001D4->unk4C = 7;
+        D_1F8001D4->unk4E = 0;
+        break;
+    }
+}
+#endif

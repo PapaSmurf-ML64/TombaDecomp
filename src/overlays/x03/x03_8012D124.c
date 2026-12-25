@@ -9,7 +9,21 @@ extern void *D_80139A4C[];
 extern u8 D_801351B0[];
 extern u16 D_801351B8[];
 
+#ifdef VERSION_JP
+#define JP_PROBE_AHEAD(obj, hit) \
+    do { \
+        u8 _flags = (obj)->unk9D; \
+        if ((_flags & 2) && (obj)->unk2E == (_flags & 1)) { \
+            (hit) = 1; \
+        } else { \
+            s16 _facing = (obj)->unk2E; \
+            s32 _step = (_facing & 1) ? -16 : 16; \
+            (hit) = func_80043AB0((u8 *)(obj), (obj)->unk40->h.i + _step, (obj)->y.h.i, _facing) != 0; \
+        } \
+    } while (0)
+#else
 s32 func_8012C9BC(Obj *obj);
+#endif
 
 /* Patrol between limits, turn on contact and alternate between attack choices. */
 void func_8012D124(Obj *obj) {
@@ -39,19 +53,31 @@ void func_8012D124(Obj *obj) {
             func_800229FC(obj);
         } else {
             s32 outside;
+#ifdef VERSION_JP
+            {
+                s32 hit;
+                JP_PROBE_AHEAD(obj, hit);
+                if (hit) {
+                    goto turnAfterPause;
+                }
+            }
+#else
             if (func_8012C9BC(obj)) {
                 goto turnAfterPause;
             }
+#endif
             if (obj->unk2E & 1) {
                 if (obj->x.h.i < (s16)obj->unkB6) {
                     outside = 1;
                     goto checkPauseBounds;
                 }
+#ifndef VERSION_JP
             } else if (obj->y.h.i < -1130) {
                 if (obj->x.h.i > obj->unkB8 - 20) {
                     outside = 1;
                     goto checkPauseBounds;
                 }
+#endif
             } else if (obj->x.h.i > obj->unkB8) {
                 outside = 1;
                 goto checkPauseBounds;
@@ -73,36 +99,59 @@ void func_8012D124(Obj *obj) {
         } else {
             obj->x.w += 0x8000;
         }
-        obj->unkA7 += 2;
-        obj->y.w += (s16)((u16)D_8007D988[obj->unkA7] * 4);
         {
-            s32 outside;
-            if (func_8012C9BC(obj)) {
-                goto turnAfterWalk;
-            }
-            if (obj->unk2E & 1) {
-                if (obj->x.h.i < (s16)obj->unkB6) {
+#ifdef VERSION_JP
+            u8 _flags = obj->unk9D;
+#endif
+            obj->unkA7 += 2;
+            obj->y.w += (s16)((u16)D_8007D988[obj->unkA7] * 4);
+            {
+                s32 outside;
+#ifdef VERSION_JP
+                {
+                    s32 hit;
+                    if ((_flags & 2) && obj->unk2E == (_flags & 1)) {
+                        hit = 1;
+                    } else {
+                        s16 _facing = obj->unk2E;
+                        s32 _step = (_facing & 1) ? -16 : 16;
+                        hit = func_80043AB0((u8 *)obj, obj->unk40->h.i + _step, obj->y.h.i, _facing) != 0;
+                    }
+                    if (hit) {
+                        goto turnAfterWalk;
+                    }
+                }
+#else
+                if (func_8012C9BC(obj)) {
+                    goto turnAfterWalk;
+                }
+#endif
+                if (obj->unk2E & 1) {
+                    if (obj->x.h.i < (s16)obj->unkB6) {
+                        outside = 1;
+                        goto checkWalkBounds;
+                    }
+#ifndef VERSION_JP
+                } else if (obj->y.h.i < -1130) {
+                    if (obj->x.h.i > obj->unkB8 - 20) {
+                        outside = 1;
+                        goto checkWalkBounds;
+                    }
+#endif
+                } else if (obj->x.h.i > obj->unkB8) {
                     outside = 1;
                     goto checkWalkBounds;
                 }
-            } else if (obj->y.h.i < -1130) {
-                if (obj->x.h.i > obj->unkB8 - 20) {
-                    outside = 1;
-                    goto checkWalkBounds;
+                outside = 0;
+            checkWalkBounds:
+                if (outside) {
+                turnAfterWalk:
+                    obj->unkA5 = obj->unk6;
+                    obj->unkB0 = 4;
+                    obj->unk6 = 4;
+                    obj->unk7 = 0;
+                    break;
                 }
-            } else if (obj->x.h.i > obj->unkB8) {
-                outside = 1;
-                goto checkWalkBounds;
-            }
-            outside = 0;
-        checkWalkBounds:
-            if (outside) {
-            turnAfterWalk:
-                obj->unkA5 = obj->unk6;
-                obj->unkB0 = 4;
-                obj->unk6 = 4;
-                obj->unk7 = 0;
-                break;
             }
         }
         if (obj->unk20) {
@@ -142,19 +191,31 @@ void func_8012D124(Obj *obj) {
         }
         {
             s32 outside;
+#ifdef VERSION_JP
+            {
+                s32 hit;
+                JP_PROBE_AHEAD(obj, hit);
+                if (hit) {
+                    goto turnAfterArc;
+                }
+            }
+#else
             if (func_8012C9BC(obj)) {
                 goto turnAfterArc;
             }
+#endif
             if (obj->unk2E & 1) {
                 if (obj->x.h.i < (s16)obj->unkB6) {
                     outside = 1;
                     goto checkArcBounds;
                 }
+#ifndef VERSION_JP
             } else if (obj->y.h.i < -1130) {
                 if (obj->x.h.i > obj->unkB8 - 20) {
                     outside = 1;
                     goto checkArcBounds;
                 }
+#endif
             } else if (obj->x.h.i > obj->unkB8) {
                 outside = 1;
                 goto checkArcBounds;
@@ -466,7 +527,11 @@ void func_8012DE7C(Obj *obj) {
 
             func_80022A50(obj);
             func_80022618(obj, obj->unk7A);
+#ifdef VERSION_JP
+            step = (obj->unk7A & 1) ? -16 : 16;
+#else
             step = (obj->unk7A & 1) ? -14 : 14;
+#endif
             func_80043AB0((u8 *)obj, obj->unk40->h.i + step, obj->y.h.i, obj->unk7A);
             obj->unk82 += 64;
             obj->y.w += obj->unk82 * 256;
@@ -484,7 +549,11 @@ void func_8012DE7C(Obj *obj) {
 
             func_80022A50(obj);
             func_80022618(obj, obj->unk7A);
+#ifdef VERSION_JP
+            step = (obj->unk7A & 1) ? -16 : 16;
+#else
             step = (obj->unk7A & 1) ? -14 : 14;
+#endif
             func_80043AB0((u8 *)obj, obj->unk40->h.i + step, obj->y.h.i, obj->unk7A);
             obj->unk82 += 64;
             obj->y.w += obj->unk82 * 256;
@@ -508,7 +577,9 @@ void func_8012DE7C(Obj *obj) {
             if (onGround || obj->unk82 > 1408) {
                 obj->unk9C = 0;
                 obj->unk6++;
+#ifndef VERSION_JP
                 func_8002E404((u8 *)obj);
+#endif
             }
         }
         break;
@@ -599,7 +670,18 @@ void func_8012E28C(Obj *obj) {
         func_80022A50(obj);
         obj->unk2E = D_800A5398.unk2E & 1;
         func_80022684(obj);
+#ifdef VERSION_JP
+        {
+            u8 flags = obj->unk9D;
+            if (!((flags & 2) && obj->unk2E == (flags & 1))) {
+                s16 facing = obj->unk2E;
+                s32 step = (facing & 1) ? -16 : 16;
+                func_80043AB0((u8 *)obj, obj->unk40->h.i + step, obj->y.h.i, facing);
+            }
+        }
+#else
         func_8012C9BC(obj);
+#endif
         break;
     case 4:
         obj->unk82 -= 32;
@@ -612,7 +694,18 @@ void func_8012E28C(Obj *obj) {
         func_80022A50(obj);
         obj->unk2E = D_800A5398.unk2E & 1;
         func_80022684(obj);
+#ifdef VERSION_JP
+        {
+            u8 flags = obj->unk9D;
+            if (!((flags & 2) && obj->unk2E == (flags & 1))) {
+                s16 facing = obj->unk2E;
+                s32 step = (facing & 1) ? -16 : 16;
+                func_80043AB0((u8 *)obj, obj->unk40->h.i + step, obj->y.h.i, facing);
+            }
+        }
+#else
         func_8012C9BC(obj);
+#endif
         break;
     case 5:
         obj->unkA7 += 2;
@@ -620,7 +713,18 @@ void func_8012E28C(Obj *obj) {
         func_80022A50(obj);
         obj->unk2E = D_800A5398.unk2E & 1;
         func_80022684(obj);
+#ifdef VERSION_JP
+        {
+            u8 flags = obj->unk9D;
+            if (!((flags & 2) && obj->unk2E == (flags & 1))) {
+                s16 facing = obj->unk2E;
+                s32 step = (facing & 1) ? -16 : 16;
+                func_80043AB0((u8 *)obj, obj->unk40->h.i + step, obj->y.h.i, facing);
+            }
+        }
+#else
         func_8012C9BC(obj);
+#endif
         break;
     case 6:
         obj->unk2E = D_800A5398.unk2E & 1;
@@ -765,7 +869,11 @@ void func_8012E874(Obj *obj) {
             home->y = obj->y.h.i;
             home->z = obj->z.h.i;
             home->left = 1523;
+#ifdef VERSION_JP
+            home->right = 2575;
+#else
             home->right = 2550;
+#endif
             break;
         case 1:
             if (!D_8009BCAA) {
