@@ -1,6 +1,5 @@
 #include "common.h"
 #include "gte_macros.h"
-#include "agentM4_list.h"
 
 extern s32 D_1F80008C;
 void SetShadeTex(void *, s32);

@@ -2,14 +2,13 @@
 
 | Guide | Read it when |
 |---|---|
-| [../AGENTS.md](../AGENTS.md) | starting any agent session: start procedure, roles, hard rules |
-| [RULES.md](RULES.md) | before your first commit: what may go in the repository, matching integrity, audit checklist |
-| [MATCHING.md](MATCHING.md) | matching functions: the gate, tools, the loop, techniques, when to stop, the report |
+| [../AGENTS.md](../AGENTS.md) | contributor & agent guidelines, hard rules |
+| [RULES.md](RULES.md) | before your first commit: what may go in the repository, matching integrity |
+| [MATCHING.md](MATCHING.md) | matching functions: the gate, tools, compiler techniques |
 | [STYLE.md](STYLE.md) | writing C in `src/` |
-| [INTEGRATION.md](INTEGRATION.md) | coordinating: verifying and committing, merging branches, re-running splat, pushing |
-| [WORKERS.md](WORKERS.md) | running local worker subagents in worktrees, the brief template, landing their commits |
-| `files/<source>.md` | working on a module: what it does, its structs, each function's status |
-| `audit/` | dated audit findings |
+| [REGIONS.md](REGIONS.md) | extracting and verifying Japanese and European discs |
+| [REGION_FUNCTIONS.md](REGION_FUNCTIONS.md) | cross-region function comparison methodology |
+| `files/<source>.md` | module reference: what it does, its structs, and functions |
 
 Code itself is documented inline: every decompiled function gets a short
 comment saying what it does, and struct fields get names/comments as they

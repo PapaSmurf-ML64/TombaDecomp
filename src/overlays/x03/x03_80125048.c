@@ -1,5 +1,4 @@
 #include "common.h"
-#include "agentS_obj.h"
 
 extern u8 D_800771FC[];
 extern u8 D_80135000[];

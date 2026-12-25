@@ -1,5 +1,4 @@
 #include "common.h"
-#include "agentS_obj.h"
 
 extern SAnimSet D_80118CE0[];
 extern SAnimSet D_80118CEC[];

@@ -1,5 +1,5 @@
 #include "common.h"
-#include "agentC_script.h"
+#include "script.h"
 
 extern s32 D_8007912C[];
 extern u8 D_80077FA8;

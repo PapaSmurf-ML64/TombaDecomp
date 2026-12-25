@@ -1,5 +1,5 @@
-#ifndef AGENTC_SCRIPT_H
-#define AGENTC_SCRIPT_H
+#ifndef SCRIPT_H
+#define SCRIPT_H
 
 #include "common.h"
 

@@ -11,7 +11,7 @@ decompilation progress.
 After a verified US build, run the following commands from the repository root.
 
 ```sh
-tools/mk
+make -j8 && make -j8 overlays
 python3 tools/region_functions.py --relocations
 python3 tools/update_readme.py --region-maps disc/regions/relocation-maps
 ```

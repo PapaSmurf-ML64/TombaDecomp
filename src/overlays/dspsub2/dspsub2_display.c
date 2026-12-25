@@ -1,11 +1,10 @@
 #include "common.h"
-#include "agentS_obj.h"
 #ifdef VERSION_JP
 #define D_800F5DAC D_800F5DAC_arr
 #define D_800F5D6C D_800F5D6C_arr
 #define D_800F6088 D_800F6088_arr
 #endif
-#include "agentW1_dspsub2.h"
+#include "dspsub2.h"
 #ifdef VERSION_JP
 #undef D_800F5DAC
 #undef D_800F5D6C

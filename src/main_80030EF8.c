@@ -1,5 +1,4 @@
 #include "common.h"
-#include "agentM4_list.h"
 #include "gte_macros.h"
 
 extern s16 D_800B0778;
@@ -126,7 +125,6 @@ void func_80030EF8(u8 *o) {
     }
 }
 
-/* NONMATCHING: stage text lookup and line advance registers, 24/321 words differ. */
 extern u8 D_8009BCAB;
 extern u8 *D_8007CF6C[], D_8007CF44[], *D_8007D288[];
 extern u16 D_8007D05C[], D_8007D1AC[];

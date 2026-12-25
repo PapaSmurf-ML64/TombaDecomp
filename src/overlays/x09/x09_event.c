@@ -1,5 +1,4 @@
 #include "common.h"
-#include "agentS_obj.h"
 #include "gte_macros.h"
 
 extern s16 D_8012A5B4[], D_8012A5B6[], D_8012A5B8[];

@@ -68,11 +68,11 @@ to the marker's movement fields.
 ## Inventory
 
 `func_800E7D58` shares its item effects with `dspsub3` through
-`agentM2_dspsub_items.h`. Both handlers index preset column two
+`dspsub_items.h`. Both handlers index preset column two
 from a pointer to the first entry in that column. This keeps the
 table base first in the address calculation.
 
-`func_800EC284` shares the sort routine in `agentM2_dspsub_menu.h`.
+`func_800EC284` shares the sort routine in `dspsub_menu.h`.
 The sort counter starts at zero before either ordering path, so
 advancing without wrapping skips the second reset. This overlay
 also uses rows 4 through 7 to select other menu modes.

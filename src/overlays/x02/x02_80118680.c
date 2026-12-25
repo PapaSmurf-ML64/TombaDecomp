@@ -1,5 +1,4 @@
 #include "common.h"
-#include "agentS_obj.h"
 
 extern void *D_8011EF08[];
 void func_801184C8(Obj *obj);

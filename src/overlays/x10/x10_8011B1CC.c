@@ -1,5 +1,4 @@
 #include "common.h"
-#include "agentS_obj.h"
 
 typedef struct {
     s16 value[12];

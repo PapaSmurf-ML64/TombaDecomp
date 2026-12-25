@@ -1,6 +1,5 @@
 #include "common.h"
-#include "agentS_obj.h"
-#include "agentW1_dspsub2.h"
+#include "dspsub2.h"
 
 /* Memory card event handles (software and hardware sets). */
 extern s32 D_8009E45C, D_8009E460, D_8009E464, D_8009E468;

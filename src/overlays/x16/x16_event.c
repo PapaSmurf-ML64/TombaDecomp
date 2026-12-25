@@ -1,5 +1,4 @@
 #include "common.h"
-#include "agentS_obj.h"
 
 /* Advance the object's state and clear both substates. */
 void func_801167F0(Obj *obj) {

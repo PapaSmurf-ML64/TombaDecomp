@@ -1,5 +1,4 @@
 #include "common.h"
-#include "agentS_obj.h"
 
 /* Run the subtype callback and select area exits from player position and progress. */
 void func_80115628(Obj *obj) {

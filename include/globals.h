@@ -550,4 +550,44 @@ extern u32 D_800A3300[];
 
 extern volatile u32 *D_80097570;
 
+/* TILE primitive staged in scratchpad 0x1F800000 and copied to the
+   primitive buffer. The original addresses it by literal pointer. */
+typedef struct STile {
+    u32 addr : 24;
+    u32 len : 8;
+    u8 r0, g0, b0, code;
+    s16 x0, y0;
+    s16 w, h;
+} STile;
+#define SCR ((STile *)0x1F800000)
+
+/* Sprite packets and source positions used by startup and options. */
+typedef struct {
+    u32 addr : 24;
+    u32 len : 8;
+} OptTag;
+
+typedef struct {
+    OptTag tag;
+    u8 r, g, b, code;
+    s16 x, y;
+    u8 u, v;
+    u16 clut;
+    s16 w, h;
+} OptSprite;
+
+typedef struct {
+    s16 x, y;
+    u8 u, v;
+    s16 w, h, page, clutX, clutY;
+} OptPosition;
+
+/* One image and its position in a text object's display list. */
+typedef struct {
+    s16 id;
+    u16 clut;
+    s16 x, y;
+} ListEntA;
+extern ListEntA D_800A4140[][0x80];
+
 #endif

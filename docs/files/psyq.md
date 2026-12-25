@@ -10,13 +10,13 @@ The US split identifies 232 objects covering 100,616 bytes, including a graphics
 
 1. Run `python3 tools/cctest.py src/psyq/<library>/<object>.c <symbol>` for each function, preserving the retail spelling even for names such as `GsSetOrign`.
 2. The coordinator adds each object containing verified C to `PSYQ_C` in `tools/gen_segments.py` and regenerates the main configuration with `python3 tools/gen_segments.py`. This step uses a local PsyQ 3.7 signature set at `tools/ext/sigs/370`. Check that only the intended segment types changed.
-3. Follow [the fresh split procedure](../INTEGRATION.md), repeat the function comparisons, then run `tools/mk` and `python3 tools/update_readme.py`. Building the committed split does not require the signature database.
+3. Re-split with `src/` moved aside, repeat the function comparisons, then run `make && make overlays` and `python3 tools/update_readme.py`. Building the committed split does not require the signature database.
 
 After a fresh split, run `python3 tools/check_psyq.py` to compare every C
 routine in both library rows. It checks that split sizes cover each
 configured C segment, excludes explicit assembly stubs and compares the
 remaining sizes to the README generator. It then runs `tools/cctest.py`
-for each symbol, including functions defined by macros. Run `tools/mk`
+for each symbol, including functions defined by macros. Run `make && make overlays`
 separately to verify linkage and the overlays.
 
 ### Other library code

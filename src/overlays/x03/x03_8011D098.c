@@ -1,5 +1,4 @@
 #include "common.h"
-#include "agentS_obj.h"
 
 s32 func_80052558(u8 *, u8 *);
 

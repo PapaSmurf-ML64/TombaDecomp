@@ -1,5 +1,5 @@
-#ifndef AGENTM5_X14_H
-#define AGENTM5_X14_H
+#ifndef X14_H
+#define X14_H
 
 #include "common.h"
 

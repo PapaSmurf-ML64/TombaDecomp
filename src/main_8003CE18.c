@@ -1,6 +1,5 @@
 #include "common.h"
-#include "agentC_script.h"
-#include "agentC_obj.h"
+#include "script.h"
 
 extern u8 D_800A5401, D_800A547A;
 /* game state block at 0x8009BCA0 (stores must go through the struct so

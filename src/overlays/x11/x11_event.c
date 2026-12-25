@@ -1,5 +1,4 @@
 #include "common.h"
-#include "agentS_obj.h"
 
 extern SBoxAttr D_80118F0C[];
 #ifdef VERSION_JP

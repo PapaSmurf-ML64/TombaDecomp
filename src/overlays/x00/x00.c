@@ -1,5 +1,4 @@
 #include "common.h"
-#include "agentS_obj.h"
 
 /* Adjust the offset by position in area one or by a flag in area five. */
 void func_80115AA8(u8 *obj) {

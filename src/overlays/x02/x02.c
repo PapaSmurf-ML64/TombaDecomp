@@ -1,5 +1,4 @@
 #include "common.h"
-#include "agentS_obj.h"
 
 /* Run the current area callback and select an exit from player or camera coordinates. */
 void func_801156A8(Obj *obj) {

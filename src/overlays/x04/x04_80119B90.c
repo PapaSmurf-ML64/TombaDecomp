@@ -1,5 +1,4 @@
 #include "common.h"
-#include "agentS_obj.h"
 
 
 extern Pair16 D_800771FC[];

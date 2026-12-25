@@ -1,5 +1,4 @@
 #include "common.h"
-#include "agentS_obj.h"
 
 #ifndef OBJ_UNK_E0
 #ifdef VERSION_JP

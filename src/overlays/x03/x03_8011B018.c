@@ -1,5 +1,4 @@
 #include "common.h"
-#include "agentS_obj.h"
 
 /* The swing animation index spans unkAC and unkAD. */
 #define SWING_ANIM(obj) (*(s16 *)((u8 *)(obj) + 0xAC))

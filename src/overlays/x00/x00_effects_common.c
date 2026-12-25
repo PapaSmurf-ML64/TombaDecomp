@@ -1,5 +1,4 @@
 #include "common.h"
-#include "agentS_obj.h"
 #include "gte_macros.h"
 
 #ifndef X00_EFFECTS_PART2

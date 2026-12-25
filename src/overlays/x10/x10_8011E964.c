@@ -1,5 +1,4 @@
 #include "common.h"
-#include "agentS_obj.h"
 
 /* Macros keep the speeds as constants. Plain blocks preserve the branch
    order here, where single-pass loops change GCC 2.7's scheduling. */

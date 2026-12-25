@@ -24,7 +24,7 @@ The stage dispatchers call area-specific functions. In other areas those
 addresses can fall inside unrelated code or data, so the linker uses
 `overlays/area_callbacks.ld` for missing callback symbols.
 After pulling the split, refresh all area overlays with
-`tools/worker_setup.sh --no-build` in a clean worker checkout.
+`python3 tools/sync_overlay_src.py`.
 
 ## Structures / globals
 - `Obj` (include/obj.h): actor view. 0x06 sub-state, 0x0A state,

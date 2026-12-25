@@ -1,5 +1,4 @@
 #include "common.h"
-#include "agentS_obj.h"
 
 extern SBoxAttr D_8012E850[];
 extern u8 D_8009C334, D_8009C332, D_8009C1A3, D_8009C4A6;

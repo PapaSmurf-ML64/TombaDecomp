@@ -1,8 +1,6 @@
 #include "common.h"
 
 #include "dspsub_ctx.h"
-#include "agentS_obj.h"
-#include "agentM4_list.h"
 
 #ifndef VERSION_JP
 /* Apply the requested player preset. */
@@ -629,7 +627,7 @@ s32 func_800E7CB0(s32 item) {
     D_8009BCA9 = item;
     return 1;
 #else
-#include "agentM2_dspsub_items.h"
+#include "dspsub_items.h"
 #endif
 }
 
@@ -2532,7 +2530,7 @@ s32 func_800EBAD4(D3Ctx *ctx) {
                 }
                 break;
             case 2:
-#include "agentM2_dspsub_menu.h"
+#include "dspsub_menu.h"
 #undef MENU_SORT_ORDER
 #undef MENU_CATEGORIES
 #undef MENU_ITEM_IDS

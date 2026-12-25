@@ -1,7 +1,22 @@
-#ifndef AGENTW3_INFO_H
-#define AGENTW3_INFO_H
+#ifndef INFO_H
+#define INFO_H
 
 #include "common.h"
+
+/* Map screen state at 0x800A39D0. */
+typedef struct SMapView {
+    u16 tpage0;  /* 0x00 */
+    u16 clut0;
+    u16 tpage1;
+    u16 clut1;
+    u16 w;       /* 0x08: map width in cells */
+    u16 h;       /* 0x0A: map height in cells */
+    u16 w4;
+    u16 h4;
+    u8 *clutData; /* 0x10 */
+    u8 *img;      /* 0x14 */
+} SMapView;
+extern SMapView D_800A39D0;
 
 /* Struct views of fields that the shared Obj and SGameState layouts do not
    name yet. Reading or writing through a struct field (rather than a scalar

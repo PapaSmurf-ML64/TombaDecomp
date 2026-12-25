@@ -1,6 +1,5 @@
 #include "common.h"
-#include "agentC_script.h"
-#include "agentC_obj.h"
+#include "script.h"
 
 extern s32 D_8007D6A0;
 typedef struct { s16 vx, vy, vz, pad; } AgentC_SVECTOR;

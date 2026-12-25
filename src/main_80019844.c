@@ -1,6 +1,5 @@
 #include "common.h"
-#include "agentC_script.h"
-#include "agentS_obj.h"
+#include "script.h"
 
 #define STARTUP_STATE(task) (*(u16 *)((u8 *)(task) + 0x48))
 #define STARTUP_TIMER(task) (((s16 *)(task)->pad50)[4])

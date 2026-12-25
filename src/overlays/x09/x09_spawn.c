@@ -1,5 +1,4 @@
 #include "common.h"
-#include "agentS_obj.h"
 
 Obj *func_8011A268(Obj *parent, s32 index);
 

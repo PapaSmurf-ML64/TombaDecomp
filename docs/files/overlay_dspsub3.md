@@ -37,9 +37,9 @@ context `D3Ctx`: unk12 column, unk16 row, unk48[] table pointers).
 
 ## Inventory
 
-`func_800E7CB0` shares the item effects in `agentM2_dspsub_items.h`
+`func_800E7CB0` shares the item effects in `dspsub_items.h`
 with `dspsub`. The two overlays call their own preset functions and
-use their own sort tables through `agentM2_dspsub_menu.h`.
+use their own sort tables through `dspsub_menu.h`.
 
 `func_800EBAD4` accepts the additional 0x1000 button bit for
 confirmation. Rows 4 through 7 leave the mode unchanged here.

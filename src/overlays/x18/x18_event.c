@@ -1,5 +1,4 @@
 #include "common.h"
-#include "agentS_obj.h"
 
 extern SAnimSet D_80119808[], D_801198B4[];
 void func_801162CC(Obj *obj);

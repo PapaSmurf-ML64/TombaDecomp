@@ -25,12 +25,10 @@ All run from the repository root.
 | Step | Command | Gives |
 |---|---|---|
 | compare | `python3 tools/cctest.py src/<file>.c <func>` | `MATCH`, or how many words differ. For overlays it prefers the assembly of the same overlay, since overlays reuse addresses. |
-| permute | `python3 tools/permute_order.py src/<file>.c <func> [--write]` | Searches orders of simple adjacent statements for scheduling near-misses. Review any result: reordering is safe only for independent statements. |
 | read | `asm/nonmatchings/<file>/<func>.s`, `asm/overlays/<ovl>/nonmatchings/<file>/<func>.s` | Retail assembly. Local only: never copy it anywhere. |
 | find | `grep -rn func_XXXXXXXX src asm` | Callers, callees, and whether they are C yet. |
 | build | `make`, `make overlays` | Whole-image checksums (the gate). |
 | progress | `python3 tools/progress.py` | US game, executable, overlay and library totals as in the README. Use `--main` for the executable alone. |
-| commit (coordinator) | `tools/commit_verified.sh "message" FILE...` | Builds HEAD plus the files in a private copy, regenerates the README block, commits. See [INTEGRATION.md](INTEGRATION.md). |
 
 ## 3. One function, start to finish
 
@@ -160,14 +158,6 @@ the global load (often a scratchpad D_1F80xxxx) above the store. If the
 original keeps the load after a store, write that store as a cast
 (`*(s16 *)((u8 *)o + 0x1E) = x;`) instead of `o->unk1E = x;`. Conversely,
 loading a global into a temp before a run of struct stores lets it hoist.
-
-### Statement-order search (2026-11-28)
-
-`python3 tools/permute_order.py src/<file>.c <func>` hill-climbs over swaps of
-adjacent simple statements, scoring each with cctest, and reports the best
-order (add `--write` to apply an exact MATCH). It cracks many store-order and
-scheduling mismatches. Swapped statements must be independent; review the
-result, and the full verifier still decides.
 
 ### Techniques found by workers W1-W3 (2026-12-14)
 

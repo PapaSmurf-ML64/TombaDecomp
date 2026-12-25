@@ -1,5 +1,4 @@
 #include "common.h"
-#include "agentS_obj.h"
 
 /* Second source file in the x09 overlay's own code: its rodata starts a new
  * object at 0x80115274 (func_801182CC's jump table). The text boundary is

@@ -1,5 +1,4 @@
 #include "common.h"
-#include "agentS_obj.h"
 
 /* Probe the sides indicated by the angle and return the combined contact flags. */
 s32 func_801231EC(Obj *obj, u8 angle) {

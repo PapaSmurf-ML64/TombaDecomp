@@ -1,5 +1,4 @@
 #include "common.h"
-#include "agentS_obj.h"
 
 /* Wait for event 0x5C, set the player state and accelerate toward the area transition. */
 void func_8011840C(Obj *obj) {

@@ -1,5 +1,4 @@
 #include "common.h"
-#include "agentS_obj.h"
 
 /* Text/sprite draw request passed to func_800E8B6C. */
 typedef struct OptText {

@@ -1,6 +1,5 @@
 #include "common.h"
-#include "agentC_script.h"
-#include "agentS_obj.h"
+#include "script.h"
 
 extern unsigned short D_8009EB7C;
 extern short D_8009C940, D_8009EB52;

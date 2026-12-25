@@ -1,7 +1,6 @@
 #include "common.h"
 #include "gte_macros.h"
-#include "agentS_obj.h"
-#include "agentW3_info.h"
+#include "info.h"
 
 extern SAnimSet D_800EE0B0[];
 extern u8 *D_800EE044;

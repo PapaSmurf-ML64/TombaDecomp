@@ -3,7 +3,7 @@
 #ifdef VERSION_EU
 /* EU0 SMapView adds a third texture page/CLUT pair before w/h/clutData. */
 #define D_800A39D0 D_800A39D0_us_decl
-#include "agentS_obj.h"
+#include "info.h"
 #undef D_800A39D0
 typedef struct {
     u16 tpage0;
@@ -21,9 +21,8 @@ typedef struct {
 } Info2MapViewEU;
 extern Info2MapViewEU D_800A39D0;
 #else
-#include "agentS_obj.h"
+#include "info.h"
 #endif
-#include "agentW3_info.h"
 
 extern SAnimSet D_800FDBD8[];
 extern SAnimSet D_800FDD84[];

@@ -1,5 +1,4 @@
 #include "common.h"
-#include "agentS_obj.h"
 
 typedef struct {
     u8 pad[3];

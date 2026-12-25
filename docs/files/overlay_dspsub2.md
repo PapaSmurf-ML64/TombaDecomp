@@ -13,7 +13,7 @@ remains separate. Run `python3 tools/sync_overlay_src.py dspsub2` to refresh.
 - `DspText` at 0x800F5D48: text draw request {x, y, kind, clut, ..., data
   (+0x10), font (+0x14)} consumed by func_800EB0DC; message tables
   D_800F5C10[table][idx].
-- `STile` (include/agentS_obj.h): TILE staged at scratchpad 0x1F800000.
+- `STile` (include/obj.h): TILE staged at scratchpad 0x1F800000.
 
 ## Functions
 | func | status | notes |

@@ -1,6 +1,5 @@
 #include "common.h"
-#include "agentC_script.h"
-#include "agentS_obj.h"
+#include "script.h"
 
 extern u8 D_8009D6DD, D_8009D6DE, D_8009D6DF;
 extern u8 D_1F8001CF;

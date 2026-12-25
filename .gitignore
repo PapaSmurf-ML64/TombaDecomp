@@ -28,10 +28,3 @@ overlays/*.ld
 !overlays/area_callbacks.ld
 !regions/*/overlays/area_callbacks.ld
 overlays/*_auto.txt
-.claude/worktrees/
-# Links made in worktrees by tools/worker_setup.sh
-/expected
-/disc
-/.venv
-/tools/gcc
-/tools/maspsx

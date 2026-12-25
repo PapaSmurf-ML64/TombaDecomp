@@ -1,5 +1,4 @@
 #include "common.h"
-#include "agentS_obj.h"
 
 /* Move the vertical camera toward the target outside its tracking band. */
 void func_8011545C(Obj *obj) {

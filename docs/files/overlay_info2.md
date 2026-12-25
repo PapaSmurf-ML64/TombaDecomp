@@ -27,7 +27,7 @@ first state machine, func_800E8A30). Further jump tables (jtbl_800E78F0,
 jtbl_800E7988, ...) follow in the header rodata.
 
 ## Structures
-Shared with other support overlays, see `include/agentS_obj.h`:
+Shared with other support overlays, see `include/obj.h`:
 - `Obj`: actor. 0x00 active flags, 0x01 "done" flag set before
   func_80018C40, 0x03 sub-type (indexes animation-set tables), 0x04 state,
   0x05 sub-state, 0x06 sub-sub-state, 0x0F layer, 0x10/0x14/0x18 16.16

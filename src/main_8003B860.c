@@ -1,5 +1,5 @@
 #include "common.h"
-#include "agentC_script.h"
+#include "script.h"
 
 extern s32 func_8003E408(u8);
 

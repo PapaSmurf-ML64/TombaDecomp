@@ -740,4 +740,4 @@ byte 1 after the call sets lifecycle state 2 and clears bytes
 
 ## Switch tables
 
-Five switch tables from `func_8002EBC4` through `func_80031868` now belong to this module. Refresh existing generated files using the [main split procedure](../INTEGRATION.md) before matching them.
+Five switch tables from `func_8002EBC4` through `func_80031868` now belong to this module. Refresh existing generated files using the main split procedure in `README.md` before matching them.

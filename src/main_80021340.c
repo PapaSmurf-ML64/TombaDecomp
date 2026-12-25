@@ -6,7 +6,7 @@ extern u8 D_8009C62B[];
 #else
 #include "common.h"
 #endif
-#include "agentC_script.h"
+#include "script.h"
 
 extern s32 D_8007912C[];
 extern u8 D_80077FA8;

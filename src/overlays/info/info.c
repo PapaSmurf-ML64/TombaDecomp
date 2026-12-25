@@ -1,7 +1,6 @@
 #include "common.h"
 #include "gte_macros.h"
-#include "agentS_obj.h"
-#include "agentW3_info.h"
+#include "info.h"
 
 extern SAnimSet D_800EDAC0[];
 extern SAnimSet D_800EDB30[];
@@ -43,7 +42,6 @@ void func_800E76A8(Obj *obj) {
     func_80022A24(obj, obj->unk76);
 }
 
-/* NONMATCHING notes: switch(unk5) cases 0-5, case 0 checks unkC==0x23; best 2 words off (bltz vs bnez in case tree). */
 /* Start the special animation in substate zero and advance active animations. */
 void func_800E76F8(Obj *obj) {
     s16 state = obj->unk5;

@@ -1,5 +1,4 @@
 #include "common.h"
-#include "agentS_obj.h"
 
 s16 func_80044620(u8 *, s16, s16);
 extern void *D_801338C0[];

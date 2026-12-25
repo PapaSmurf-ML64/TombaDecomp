@@ -1,5 +1,4 @@
 #include "common.h"
-#include "agentS_obj.h"
 
 /* Choose a path and start the sprite just left of the view. */
 void func_80118148(Obj *obj) {

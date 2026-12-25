@@ -1,5 +1,4 @@
 #include "common.h"
-#include "agentS_obj.h"
 
 /* Set rotation and subtype bounds, update the object, or release it. */
 void func_80117E90(Obj *obj) {

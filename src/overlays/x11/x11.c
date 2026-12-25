@@ -1,5 +1,4 @@
 #include "common.h"
-#include "agentS_obj.h"
 
 /* Run the area callback and select exits from the player coordinates. */
 void func_80115310(Obj *obj) {

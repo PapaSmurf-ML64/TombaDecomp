@@ -1,5 +1,4 @@
 #include "common.h"
-#include "agentS_obj.h"
 
 extern void *D_80131694[];
 extern u8 D_8012E6F4[][4];

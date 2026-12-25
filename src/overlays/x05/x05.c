@@ -1,5 +1,4 @@
 #include "common.h"
-#include "agentS_obj.h"
 
 typedef struct {
     u8 unk0, unk1, unk2, unk3;

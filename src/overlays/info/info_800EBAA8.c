@@ -1,6 +1,5 @@
 #include "common.h"
-#include "agentS_obj.h"
-#include "agentW3_info.h"
+#include "info.h"
 
 /* Third source file of the info overlay: its rodata starts a new object at
  * 0x800E750C (jtbl_800E750C). The text boundary is provisional: the file

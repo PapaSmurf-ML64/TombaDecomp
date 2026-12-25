@@ -45,7 +45,7 @@ func_800EDD58, func_800EDF64.
   then test (func_800EBAF8).
 - Signed byte store into the u8 layer field: `*(s8 *)&obj->unkF = -4`.
 - `func_800E8358` needs the player fields at 0xC2/0xC4 and game-state field
-  0x4A as struct fields (views in `include/agentW3_info.h`), not scalar
+  0x4A as struct fields (views in `include/info.h`), not scalar
   externs: the struct accesses keep their order against the table loads and
   the object stores. `D_1F8002F0` read as an array element, and storing
   `unk3C` before `unk24`, give the original load placement.

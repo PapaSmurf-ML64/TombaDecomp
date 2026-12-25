@@ -1,5 +1,4 @@
 #include "common.h"
-#include "agentM4_list.h"
 #include "gte_macros.h"
 
 extern s16 D_800B0778;

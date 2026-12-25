@@ -1,5 +1,4 @@
 #include "common.h"
-#include "agentS_obj.h"
 
 void func_801170C0(Obj *obj);
 void func_80117378(Obj *obj);

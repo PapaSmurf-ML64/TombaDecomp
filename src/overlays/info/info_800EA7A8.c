@@ -1,6 +1,5 @@
 #include "common.h"
-#include "agentS_obj.h"
-#include "agentW3_info.h"
+#include "info.h"
 
 /* Second source file of the info overlay: its rodata is the single jump
  * table at 0x800E74F8, alone in its object. The text boundary is provisional:

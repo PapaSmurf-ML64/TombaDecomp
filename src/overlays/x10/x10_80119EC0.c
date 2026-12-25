@@ -1,5 +1,4 @@
 #include "common.h"
-#include "agentS_obj.h"
 
 /* Rotate the first subtype or drop the others and signal their linked objects. */
 void func_80119EC0(Obj *obj) {

@@ -37,7 +37,7 @@ Code must match because it *is* the code, not because it copies it.
 
 ## Audit checklist
 
-Auditors check committed work against these, and write one bullet per finding (file, function or line, what's wrong, suggested fix) in `docs/audit/<YYYY-MM-DD>-<topic>.md`:
+Auditors check committed work against these:
 
 1. Every C body still prints `MATCH` in `tools/cctest.py`. A body that doesn't is a serious finding.
 2. Each decompiled function has a purpose comment that agrees with the C.

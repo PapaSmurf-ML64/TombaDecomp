@@ -1,5 +1,5 @@
-#ifndef AGENTW1_DSPSUB2_H
-#define AGENTW1_DSPSUB2_H
+#ifndef DSPSUB2_H
+#define DSPSUB2_H
 
 /* Memory card save/load screen types shared by dspsub2.c and
    dspsub2_display.c. */

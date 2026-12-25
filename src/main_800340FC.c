@@ -1,6 +1,5 @@
 #include "common.h"
-#include "agentC_script.h"
-#include "agentC_obj.h"
+#include "script.h"
 
 extern void func_800346A8(u8 *);
 

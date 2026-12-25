@@ -1,12 +1,11 @@
 #include "common.h"
-#include "agentS_obj.h"
 #ifdef VERSION_JP
 #define D_800F5DAC D_800F5DAC_arr
-#include "agentW1_dspsub2.h"
+#include "dspsub2.h"
 #undef D_800F5DAC
 extern s16 D_800F5DAC;
 #else
-#include "agentW1_dspsub2.h"
+#include "dspsub2.h"
 #endif
 
 char *strcpy(char *, const char *);

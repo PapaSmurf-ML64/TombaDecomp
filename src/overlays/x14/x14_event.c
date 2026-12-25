@@ -1,5 +1,4 @@
-#include "agentS_obj.h"
-#include "agentM5_x14.h"
+#include "x14.h"
 
 s32 func_80052624(u8 *, u8 *);
 

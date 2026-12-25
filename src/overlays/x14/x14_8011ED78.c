@@ -1,4 +1,4 @@
-#include "agentM5_x14.h"
+#include "x14.h"
 
 
 /* Spawn type 0x46 after the second animation and advance on timeout. */

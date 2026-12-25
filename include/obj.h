@@ -149,4 +149,57 @@ typedef struct {
     u16 subtype, unk1A;
 } SpawnRecord;
 
+/* Item graphics descriptor (D_8007E6E4[D_8007E61C[id]]), read by func_8003FDD4. */
+typedef struct ItemDesc {
+    u8 unk0;    /* -> obj 0x0A */
+    u8 pad1;
+    u8 unk2;    /* -> obj 0x1E */
+    u8 pad3;
+    u8 unk4;    /* index into scratchpad D_1F8002C8[] */
+    u8 unk5;    /* -> obj 0x0D */
+    u8 clutMode; /* 0 fixed, 1 + variant row, 2 table D_8007E86C, 3 by progress flags */
+    u8 texMode; /* 0 fixed, 1 indexed by variant */
+    s16 clutX;
+    s16 clutY;
+    u8 unkC[4]; /* -> obj 0x6C..0x72 (doubled for big items) */
+    u32 **tex;
+} ItemDesc;
+
+/* 16.16 position as halves (copied as a block). */
+typedef struct SPos {
+    s16 xf, x, yf, y, zf, z;
+} SPos;
+
+/* 12-byte animation set entry; first word is the animation table. */
+typedef struct SAnimSet {
+    void **anims;
+    s32 unk4;
+    s32 unk8;
+} SAnimSet;
+
+/* 12-byte per-type entry with a collision box. */
+typedef struct SBoxAttr {
+    u8 box[4];   /* -> unk6C..unk72 */
+    u16 unk1E;
+    s16 idx;     /* scratchpad table index */
+    void **anims;
+} SBoxAttr;
+
+/* Score objects and individual moving digits in x06 and x17. */
+typedef union {
+    Obj obj;
+    struct {
+        u8 pad[0x90];
+        s16 *motion;
+        u8 pad94[0xB4 - 0x94];
+        u16 digits[6], unkC0, clut, color, slot, mode;
+    } display;
+} ScoreDisplay;
+
+typedef struct {
+    s16 active, delay;
+    s16 x, y, endX, endY;
+    s16 speedY, accelY, endSpeedY, endAccelY; /* 0x0C */
+} ScoreDigit;
+
 #endif
