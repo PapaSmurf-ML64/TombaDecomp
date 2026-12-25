@@ -29,9 +29,9 @@ void common_UpdateHorizSpeed(Obj *o) {
         register s32 last asm("v0") = group << 2;
         tmp = last | 3;
     }
-    if (D_8009C26E)
+    if (g_MouseFormActive)
         tmp = 8;
-    if (D_8009C36E)
+    if (g_PsychicFishActive)
         tmp = 8;
     idx = tmp;
 
@@ -253,9 +253,9 @@ void common_AccelTowardFacingOrStop(Obj *o) {
         register s32 last asm("v0") = group << 2;
         index = last | 3;
     }
-    if (D_8009C26E)
+    if (g_MouseFormActive)
         index = 8;
-    if (D_8009C36E)
+    if (g_PsychicFishActive)
         index = 8;
     saved = index;
     switch (actor->dirFlags & 3) {
@@ -374,9 +374,9 @@ void common_AdjustSpeedTwoDirFlags(Obj *o) {
         register s32 last asm("v0") = group << 2;
         index = last | 3;
     }
-    if (D_8009C26E)
+    if (g_MouseFormActive)
         index = 8;
-    if (D_8009C36E)
+    if (g_PsychicFishActive)
         index = 8;
     switch (actor->unkBE & 1) {
     case 0:
@@ -518,9 +518,9 @@ void common_ApplySpeedAdjustClamp(Obj *o) {
         register s32 last asm("v0") = group << 2;
         index = last | 3;
     }
-    if (D_8009C26E)
+    if (g_MouseFormActive)
         index = 8;
-    if (D_8009C36E)
+    if (g_PsychicFishActive)
         index = 8;
     saved = index;
     mode = 0;
@@ -677,9 +677,9 @@ void common_SlowAtFourRatesClamp(Obj *o) {
         register s32 last asm("v0") = group << 2;
         index = last | 3;
     }
-    if (D_8009C26E)
+    if (g_MouseFormActive)
         index = 8;
-    if (D_8009C36E)
+    if (g_PsychicFishActive)
         index = 8;
     saved = index;
     raw = (u16)actor->moveSpeed;
@@ -791,9 +791,9 @@ void common_SlowHorizGroupThresholds(Obj *o) {
         register s32 last asm("v0") = group << 2;
         index = last | 3;
     }
-    if (D_8009C26E)
+    if (g_MouseFormActive)
         index = 8;
-    if (D_8009C36E)
+    if (g_PsychicFishActive)
         index = 8;
     raw = o->moveSpeed;
     if ((u16)(raw + 80) <= 160) {
@@ -846,9 +846,9 @@ void common_ApplyFourDecelRates(Obj *o) {
         register s32 last asm("v0") = group << 2;
         index = last | 3;
     }
-    if (D_8009C26E)
+    if (g_MouseFormActive)
         index = 8;
-    if (D_8009C36E)
+    if (g_PsychicFishActive)
         index = 8;
     raw = (u16)actor->moveSpeed;
     if ((u16)(raw + 80) <= 160) {

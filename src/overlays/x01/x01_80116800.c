@@ -175,7 +175,7 @@ void x01_AppendVisModelColsFive(X01PartList *list, X01PartFile *file) {
                 list->count++;
             }
         }
-        if (sp_ViewY[0] + sp_CamRotY >= -89 || (D_800A38D8 < 0 && sp_ViewY[0] >= -119)) {
+        if (sp_ViewY[0] + sp_CamRotY >= -89 || (g_CamPitchOffset < 0 && sp_ViewY[0] >= -119)) {
             lo = (sp_ViewLeft - 220) / 80 + 63;
             hi = lo + 7;
             if (lo < 63) {

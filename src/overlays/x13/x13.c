@@ -436,7 +436,7 @@ void x13_InitSpritePosRelCam(Obj *obj) {
     }
 }
 
-extern u8 D_800B07D0[], D_800B07D4[];
+extern u8 g_HudGaugeFlashTime[], g_HudGaugeFlashFrame[];
 extern void *D_8013A420, *D_80134090, *D_80131064;
 
 /* Set up the item by subtype and update the stage counters on collection. */
@@ -536,13 +536,13 @@ void x13_SetUpItemSubtypeUpdate(Obj *obj) {
             g_GemLevels[slot] = 9;
             g_GemExp[slot] = 60;
 #ifdef VERSION_JP
-            D_800B07D4[slot] = 1;
-            D_800B07CC[slot] = 0;
-            D_800B07D0[slot] = 30;
+            g_HudGaugeFlashFrame[slot] = 1;
+            g_HudGaugeCharge[slot] = 0;
+            g_HudGaugeFlashTime[slot] = 30;
 #else
-            D_800B07CC[slot] = 60;
-            D_800B07D4[slot] = 1;
-            D_800B07D0[slot] = 30;
+            g_HudGaugeCharge[slot] = 60;
+            g_HudGaugeFlashFrame[slot] = 1;
+            g_HudGaugeFlashTime[slot] = 30;
 #endif
             obj->state++;
         }

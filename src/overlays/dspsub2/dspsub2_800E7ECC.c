@@ -1048,7 +1048,7 @@ s32 dspsub2_SaveLoadInput(void) {
 }
 
 extern u8 D_8009BCDA, D_8009BCDB, D_8009BCFA;
-extern u8 D_8009C64C, D_8009C64D, D_8009C64E;
+extern u8 g_SaveTextSpeed, g_SaveSoundMode, D_8009C64E;
 extern u8 D_800E1189, D_800E118A, D_800E118B, D_800E1388[];
 typedef struct { s8 bytes[2]; } CardGlyph;
 typedef struct { u8 bytes[64]; } CardTitle;
@@ -1095,8 +1095,8 @@ void dspsub2_BuildSaveBlock(s32 slot) {
     D_800E118A = 0x13;
     D_800E118B = 1;
     D_8009C64E = g_ControlScheme;
-    D_8009C64C = D_8009C9E4;
-    D_8009C64D = D_8009E450;
+    g_SaveTextSpeed = g_TextSpeed;
+    g_SaveSoundMode = g_SoundMode;
     *(CardTitle *)(block + 4) = D_800E74F4;
 
     totalHours = g_PlayTimeFrames / 216000;
@@ -1155,8 +1155,8 @@ void dspsub2_BuildSaveBlock(s32 slot) {
     (*(struct { u8 x; } *)&D_800E118A).x = 0x11;
     (*(struct { u8 x; } *)&D_800E118B).x = 1;
     (*(struct { u8 x; } *)&D_8009C64E).x = g_ControlScheme;
-    (*(struct { u8 x; } *)&D_8009C64C).x = D_8009C9E4;
-    (*(struct { u8 x; } *)&D_8009C64D).x = D_8009E450;
+    (*(struct { u8 x; } *)&g_SaveTextSpeed).x = g_TextSpeed;
+    (*(struct { u8 x; } *)&g_SaveSoundMode).x = g_SoundMode;
     (*(struct { u8 x; } *)&D_8009BCFA).x = D_8009C97A;
     *(CardTitle *)(block + 4) = *D_800F6538[sp_CardSlotIdx];
 #else
@@ -1167,8 +1167,8 @@ void dspsub2_BuildSaveBlock(s32 slot) {
     D_800E118A = 0x13;
     D_800E118B = 1;
     D_8009C64E = g_ControlScheme;
-    D_8009C64C = D_8009C9E4;
-    D_8009C64D = D_8009E450;
+    g_SaveTextSpeed = g_TextSpeed;
+    g_SaveSoundMode = g_SoundMode;
     D_8009BCFA = D_8009C97A;
     *(CardTitle *)(block + 4) = D_800E74F4;
 #endif
@@ -1214,7 +1214,7 @@ void dspsub2_BuildSaveBlock(s32 slot) {
         }
     }
 
-    v = D_8009BCE8;
+    v = g_PlayerLives;
     t = v / 10;
     digit = digits;
     *digit++ = t % 10;

@@ -625,7 +625,7 @@ void Game_InitStateDefaults(void) {
     s32 enabled;
 
     memset(stage, 0, 0x988);
-    memset(D_8009BC98, 0, 0x2C);
+    memset(g_PlayerTempFlags, 0, 0x2C);
     Gte_CopyBaseCameraMatrix(&sp_ViewCam.mat);
     state = (u16)g_ControlScheme;
     value = -544;
@@ -643,7 +643,7 @@ void Game_InitStateDefaults(void) {
         skipList = sp_DebugSkipStartItems;
         enabled = 1;
     } while (0);
-    D_8009BCE8 = value;
+    g_PlayerLives = value;
     D_8009BCDF = 0xFF;
     D_8009BCDA = 9;
     g_MaxHealth = 4;
@@ -710,7 +710,7 @@ void Game_InitStateDefaults(void) {
     s32 enabled;
 
     memset(stage, 0, 0x988);
-    memset(D_8009BC98, 0, 0x2C);
+    memset(g_PlayerTempFlags, 0, 0x2C);
     Gte_CopyBaseCameraMatrix(&sp_ViewCam.mat);
     sp_ViewCam.h[5] = -544;
     sp_ViewCam.h[7] = 160;
@@ -741,7 +741,7 @@ void Game_InitStateDefaults(void) {
         enabled = 1;
     } while (0);
 
-    D_8009BCE8 = value;
+    g_PlayerLives = value;
     D_8009BCDA = 9;
     g_MaxHealth = 4;
     g_HudHealth = 4;
@@ -803,7 +803,7 @@ void Game_InitStateDefaults(void) {
 #endif
 }
 
-extern u8 D_8009BC98[], sp_AreaExitRequest, D_800B07AC[];
+extern u8 g_PlayerTempFlags[], sp_AreaExitRequest, D_800B07AC[];
 void Script_ReloadStageEntry(void);
 
 /* Reset work state and unpack the low eight decimal digits, most significant first. */
@@ -811,12 +811,12 @@ void Game_ResetWorkState(void) {
     u8 *digits;
     u32 value;
 
-    memset(D_8009BC98, 0, 0x2C);
+    memset(g_PlayerTempFlags, 0, 0x2C);
     sp_FadeLevel = 0;
 #ifndef VERSION_JP
     g_GameState.unk3D = 1;
     sp_AreaExitRequest = 0;
-    D_8009C377 = 0;
+    g_PlayerInteractHit = 0;
 #endif
     Script_ReloadStageEntry();
 #ifndef VERSION_JP
@@ -984,7 +984,7 @@ void ObjPool10_ResetWithLists(void) {
 
     {
         u8 *tail = D_800A40D4;
-        sp_Pool214Free = D_800A37D0;
+        sp_Pool214Free = g_Pool214Stack;
         for (i = 0; i < 10; i++) {
             tail[0x1C] = 7;
             *--sp_Pool214Free = tail;
@@ -1654,8 +1654,8 @@ void Startup_TaskLoop(void) {
     sp_ResetFlag = 0;
     sp_PauseFlag = 0;
     g_ControlScheme = 0;
-    D_8009C9E4 = 1;
-    D_8009E450 = 0;
+    g_TextSpeed = 1;
+    g_SoundMode = 0;
     Camera_CopyStageParamsToScratch();
 #ifdef VERSION_JP
     STARTUP_STATE(sp_CurThread) = 0;

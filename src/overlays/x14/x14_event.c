@@ -542,7 +542,7 @@ void x14_SetUpAreaObjUpdate(Obj *obj) {
 #endif
         switch (g_Area) {
         case 0:
-            other = (Obj *)D_8009BCBC;
+            other = (Obj *)g_PopupEffectActive;
             if (!obj->scriptControl && other) {
                 obj->rot = ((4096 - other->rot) >> 4) & 255;
                 obj->xRef->h.i = other->x.h.i;
@@ -550,7 +550,7 @@ void x14_SetUpAreaObjUpdate(Obj *obj) {
             }
             break;
         case 2:
-            other = (Obj *)D_8009BCBC;
+            other = (Obj *)g_PopupEffectActive;
             if (!obj->scriptControl && other) {
                 obj->originX = (obj->originX + 1) & 255;
                 dx = g_CosTable256[obj->originX];
@@ -636,7 +636,7 @@ void x14_SpinModelSetOffsetPlayers(Obj *obj) {
         obj->rot = 0;
         obj->timer = 20;
         obj->state++;
-        D_8009BCBC = (s32)obj;
+        g_PopupEffectActive = (s32)obj;
         obj->model = sp_StageSpriteModels[0];
         obj->anim = D_8012933C;
         Anim_ReloadCountdown(obj);
@@ -2677,7 +2677,7 @@ void x14_TrackFallingObjPlayImpact(Obj *obj) {
         g_GameState.eventLock = 1;
         /* Struct accesses keep the position loads after these stores. */
         ((struct { u8 mode; } *)&g_FadeMode)->mode = 3;
-        ((Fix32 *)&D_800A38D0)->w = 0;
+        ((Fix32 *)&g_CamTargetOffset)->w = 0;
         bounds = (u8 *)obj->parent;
         startX = obj->xRef->w;
         startY = obj->y.w;
@@ -2809,7 +2809,7 @@ void x14_PlayAreaEventWaitFinish(Obj *obj) {
             obj->substate2 = 4;
         } else {
 #ifndef VERSION_JP
-            D_8009C377 = 2;
+            g_PlayerInteractHit = 2;
 #endif
             D_8009C273[g_Area] = 2;
             obj->substate2++;
@@ -2831,7 +2831,7 @@ void x14_PlayAreaEventWaitFinish(Obj *obj) {
                 Anim_ReloadCountdown(obj);
             }
 #ifndef VERSION_JP
-            D_8009C377 = 0;
+            g_PlayerInteractHit = 0;
 #endif
         }
         break;

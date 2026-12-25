@@ -96,7 +96,7 @@ From the source comments; not yet described in the sections above.
 | `info3_AreaStepDispatch` | Select the menu update, including the timed event that locks player control. |
 | `info3_PlayerTimedTransition` | Update the timed object sequence and request the task transition. |
 | `info3_PlayerInitFromMode` | Probably player setup: reset the state block at `g_PlayerWork`, pick variant and facing from progress flags and set the default animation. |
-| `info3_PlayerIdleAnimStep` | Pick a facing column from `unk2E & 7`, then start idle animation `0x5A` (randomly), `0x5B` or `0x5C` by `D_8009C377` and advance it. |
+| `info3_PlayerIdleAnimStep` | Pick a facing column from `unk2E & 7`, then start idle animation `0x5A` (randomly), `0x5B` or `0x5C` by `g_PlayerInteractHit` and advance it. |
 | `info3_SetModeDirAnim` | Set the animation for a mode (0 to 2; others like 0) and direction, then start it. |
 | `info3_UpdateDirAnim` | Set the state-block animation id from `unk2E` (plus 0x10 while the `sp_BtnConfirm` button is held) and start the matching animation when it changed. |
 | `info3_PlayerApplyEvent` | Reset movement and face the current direction, then, while `g_ItemUseActive` is set, run the action for event `g_ActiveItemId` (flag updates, the descent in state 4, or the timed sequence). |

@@ -392,7 +392,7 @@ void x04_FollowPlayerConstrainMoveArea(Obj *obj) {
         obj->active = 2;
         obj->dirFlags = g_Player.dirFlags & 1;
         obj->dispatchList |= 0x80;
-        offset = D_80011F38 + D_80012014[*(u16 *)g_Player.anim];
+        offset = D_80011F38 + g_PlayerFrameToPose[*(u16 *)g_Player.anim];
 
         obj->anim = D_80133FEC;
         if (obj->dirFlags & 1) {
@@ -550,7 +550,7 @@ void x04_FollowPlayerConstrainMoveArea(Obj *obj) {
             do {
                 base = D_80011F38;
             } while (0);
-            index = D_80012014[frame];
+            index = g_PlayerFrameToPose[frame];
             index *= sizeof(PlayerFrameOffset);
             offset = (PlayerFrameOffset *)((u8 *)base + index);
         }
@@ -593,7 +593,7 @@ void x04_FollowPlayerConstrainMoveArea(Obj *obj) {
             do {
                 base = D_80011F38;
             } while (0);
-            index = D_80012014[frame];
+            index = g_PlayerFrameToPose[frame];
             index *= sizeof(PlayerFrameOffset);
             offset = (PlayerFrameOffset *)((u8 *)base + index);
         }

@@ -57,7 +57,7 @@ row width D_800A39D8.
 | info_NpcCheckPlayerContact | matched | Set flags from player coordinates, update the child and record contact. |
 | info_NpcInitFromProgress | matched | Initialize the interaction and resume the saved progress step. |
 | info_PlayerInitFromMode | matched | Player setup, as info3 func_800E8358 (adds info_SpawnChild19 and the g_PlayerControlMode 3 or 4 placement). |
-| info_PlayerIdleAnimStep | matched | Idle animation by D_8009C377 (same C as info3 func_800E8560). |
+| info_PlayerIdleAnimStep | matched | Idle animation by g_PlayerInteractHit (same C as info3 func_800E8560). |
 | info_SetModeDirAnim | matched | Animation for mode and direction (same C as info3 func_800E8758). |
 | info_UpdateDirAnim | matched | State-block animation from unk2E (same C as info3 func_800E8A20). |
 | info_PlayerRectTriggerCheck | matched | Player control by unk5, as info3 func_800E9990 without the map contact and the rectangle test. |
@@ -121,7 +121,7 @@ handler. State 2 advances to state 3, which calls `Actor_FreeEnemy`.
 - info_PlayerInitFromMode: the first BCD8 read is a plain extern and the second a
   `g_GameState` field. That reloads the byte after the struct store, where
   two field reads share one address register.
-- info_MapCopyLayer reads `D_800A39DC` and `D_800A39E4` as plain externs. The
+- info_MapCopyLayer reads `g_MapViewCols` and `D_800A39E4` as plain externs. The
   cell offset goes through `i`, shifted left by 2 and added as bytes; this
   sets the register allocation. The copy is 32 or 64 explicit word moves
   per row (a macro).

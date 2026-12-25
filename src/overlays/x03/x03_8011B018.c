@@ -713,8 +713,8 @@ s32 x03_CheckPlayerOverlapEventPlayer(Obj *obj) {
     if ((u16)(g_PlayerZRef[1] - obj->xRef2->h.i + 45) >= 91) {
         return 0;
     }
-    if ((u16)((g_PlayerXRef[1] - obj->xRef->h.i) + (obj->boxHalfW + D_800A5404)) <= obj->boxW + D_800A5406) {
-        return (u16)((g_PlayerY - obj->y.h.i) + (g_PlayerBoxHalfH + obj->boxHalfH)) <= D_800A540A + obj->boxH;
+    if ((u16)((g_PlayerXRef[1] - obj->xRef->h.i) + (obj->boxHalfW + g_PlayerBoxHalfW)) <= obj->boxW + g_PlayerBoxW) {
+        return (u16)((g_PlayerY - obj->y.h.i) + (g_PlayerBoxHalfH + obj->boxHalfH)) <= g_PlayerBoxH + obj->boxH;
     }
     return 0;
 }
@@ -732,7 +732,7 @@ void x03_RunTimedTransActivateTwo(Obj *obj) {
         g_HudHidden = 1;
         g_EventLocked = 1;
         g_FadeMode = 3;
-        D_800A38D0 = 0;
+        g_CamTargetOffset = 0;
         /* Keep both position reads after the transition flag writes. */
         x = (*(Fix32 *volatile *)&obj->xRef)->w;
         y = *(volatile s32 *)&obj->y.w;
@@ -785,7 +785,7 @@ void x03_HoldPlayerOnContactGrow(Obj *obj) {
             g_HudHidden = 1;
             g_EventLocked = 1;
             g_FadeMode = 3;
-            D_800A38D0 = 0;
+            g_CamTargetOffset = 0;
             /* Keep both position reads after the transition flag writes. */
             x = (*(Fix32 *volatile *)&obj->xRef)->w;
             y = *(volatile s32 *)&obj->y.w;

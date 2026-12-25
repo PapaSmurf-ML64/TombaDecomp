@@ -22,16 +22,16 @@ typedef struct STypeAttr {
     void **anims;
 } STypeAttr;
 extern void (*g_InfoObjHandlers[])(Obj *obj);
-extern void *D_80010814;
-extern void *D_80010818, *D_8001081C, *D_80010820, *D_80010824, *D_80010828,
-    *D_8001082C, *D_80010830, *D_80010834, *D_80010838, *D_8001083C,
-    *D_80010840, *D_80010844, *D_80010848, *D_8001084C;
+extern void *g_MapAnimIdleDown;
+extern void *g_MapAnimIdleDownSide, *g_MapAnimIdleSide, *g_MapAnimIdleUpSide, *g_MapAnimIdleUp, *g_MapAnimWalkDown,
+    *g_MapAnimWalkDownSide, *g_MapAnimWalkSide, *g_MapAnimWalkUpSide, *g_MapAnimWalkUp, *g_MapAnimRunDown,
+    *g_MapAnimRunDownSide, *g_MapAnimRunSide, *g_MapAnimRunUpSide, *g_MapAnimRunUp;
 s32 rand(void);
-extern void *D_80010850[];
-extern void *D_8001086C[];
-extern void *D_80010860[];
+extern void *g_MapAnimFidget[];
+extern void *g_MapAnimTalk[];
+extern void *g_MapAnimCheer[];
 void info2_UpdateDirAnim(Obj *obj);
-extern u8 D_8009BCDD;
+extern u8 g_AreaTransitionState;
 void Obj_SetVelocityFromAngle2(Obj *obj, s32 angle, s32 speed);
 void Pad_AnalogToButtons(void);
 void info2_PlayerRectTriggerCheck(Obj *obj);
@@ -54,7 +54,7 @@ extern void *D_80106448[];
 extern SAnimSet32 D_80106458[];
 extern s16 D_800FDD54[][4], D_800FDD56[][4];
 extern s16 D_800FDD58[][4];
-extern void *D_800122FC[];
+extern void *g_InfoNpcAnimTable[];
 typedef enum {
     WALK_VERTICAL,
     WALK_HORIZONTAL,
@@ -730,7 +730,7 @@ void info2_DialogueWalkLeft(Obj *obj) {
             /* The player animation field is at offset 0x24. */
             s16 **anim = &g_PlayerAnim;
 
-            *anim = D_80010844;
+            *anim = g_MapAnimRunSide;
             Anim_ReloadCountdown((Obj *)((u8 *)anim - 0x24));
             obj->substate2++;
         }

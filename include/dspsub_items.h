@@ -12,7 +12,7 @@
     /* The first three cases retain the common item-use test. */
     switch (item) {
     case ITEM_BUCKET: {
-        u8 *flag = &D_8009C25F;
+        u8 *flag = &g_BucketEquipped;
         if (*flag) {
             *flag = 0;
         } else {
@@ -29,7 +29,7 @@
         return 2;
     }
     case ITEM_TEAR_JAR: {
-        u8 *flag = &D_8009C360;
+        u8 *flag = &g_TearJarEquipped;
         if (*flag) {
             *flag = 0;
         } else {
@@ -53,7 +53,7 @@
             g_PlayerSubstate = 48;
             g_PlayerSubstate2 = 0;
         }
-        flag = &D_8009C260;
+        flag = &g_ParasolEquipped;
         g_ItemUseActive = 1;
         g_ActiveItemId = item;
         if (*flag) {
@@ -100,9 +100,9 @@
     case ITEM_DASHING_PANTS: {
         MENU_APPLY_PRESET();
         MENU_RESTORE_SETTINGS();
-        D_8009C3F1[7] = 255;
+        g_SacredFishSaved[7] = 255;
         g_EquippedPants = 2;
-        if (D_8009C26E) {
+        if (g_MouseFormActive) {
             g_Player.clut = g_PlayerClutTable[4][0];
             g_PlayerClut2 = g_PlayerClutTable[4][1];
             g_PlayerSubtype = 1;
@@ -117,9 +117,9 @@
     case ITEM_FLASH_PANTS: {
         MENU_APPLY_PRESET();
         MENU_RESTORE_SETTINGS();
-        D_8009C3F1[7] = 255;
+        g_SacredFishSaved[7] = 255;
         g_EquippedPants = 3;
-        if (D_8009C26E) {
+        if (g_MouseFormActive) {
             g_Player.clut = g_PlayerClutTable[4][0];
             g_PlayerClut2 = g_PlayerClutTable[4][1];
             g_PlayerSubtype = 1;
@@ -138,9 +138,9 @@
         MENU_APPLY_PRESET();
         MENU_RESTORE_SETTINGS();
         do {
-            D_8009C3F1[7] = 255;
+            g_SacredFishSaved[7] = 255;
         } while (0);
-        active = D_8009C26E;
+        active = g_MouseFormActive;
         selected = 1;
         g_EquippedPants = selected;
         if (active) {
@@ -158,9 +158,9 @@
     case ITEM_NORMAL_PANTS: {
         MENU_APPLY_PRESET();
         MENU_RESTORE_SETTINGS();
-        D_8009C3F1[7] = 255;
+        g_SacredFishSaved[7] = 255;
         g_EquippedPants = 0;
-        if (D_8009C26E) {
+        if (g_MouseFormActive) {
             g_Player.clut = g_PlayerClutTable[4][0];
             g_PlayerClut2 = g_PlayerClutTable[4][1];
             g_PlayerSubtype = 1;
@@ -173,9 +173,9 @@
         return 1;
     }
     case ITEM_PSYCHIC_FISH: {
-        u8 *flag = &D_8009C36E;
+        u8 *flag = &g_PsychicFishActive;
         if (!*flag) {
-            if (D_8009C3F1[7] == 255) {
+            if (g_SacredFishSaved[7] == 255) {
                 g_GameState.unk758 = g_EquippedPants;
             }
             MENU_RESTORE_SETTINGS();
@@ -187,23 +187,23 @@
             return 1;
         }
         MENU_APPLY_PRESET();
-        D_8009C3F1[7] = 255;
+        g_SacredFishSaved[7] = 255;
         Sound_PlayGetChannel(25);
         return 4;
     }
     case ITEM_SACRED_FISH: {
-        u8 *flag = &D_8009C363;
+        u8 *flag = &g_SacredFishActive;
         if (!*flag) {
-            if (D_8009C3F1[7] == 255) {
+            if (g_SacredFishSaved[7] == 255) {
                 g_GameState.unk758 = g_EquippedPants;
             }
-            D_8009C3F1[0] = g_GameState.unk464[0];
-            D_8009C3F1[1] = g_GameState.unk460[0];
-            D_8009C3F1[2] = g_GameState.unk464[1];
-            D_8009C3F1[3] = g_BlueGemLevel;
-            D_8009C3F1[4] = g_GameState.unk464[2];
-            D_8009C3F1[5] = g_GreenGemLevel;
-            D_8009C3F1[6] = g_AbilityFlags;
+            g_SacredFishSaved[0] = g_GameState.unk464[0];
+            g_SacredFishSaved[1] = g_GameState.unk460[0];
+            g_SacredFishSaved[2] = g_GameState.unk464[1];
+            g_SacredFishSaved[3] = g_BlueGemLevel;
+            g_SacredFishSaved[4] = g_GameState.unk464[2];
+            g_SacredFishSaved[5] = g_GreenGemLevel;
+            g_SacredFishSaved[6] = g_AbilityFlags;
             MENU_APPLY_PRESET();
             /* Single-pass blocks separate the stores and preset loads.
              * Reuse v0 and v1 for the new pair after updating the flags. */
@@ -237,7 +237,7 @@
             return 1;
         }
         MENU_RESTORE_SETTINGS();
-        D_8009C3F1[7] = 255;
+        g_SacredFishSaved[7] = 255;
         *flag = 0;
         Sound_PlayGetChannel(25);
         return 5;
@@ -246,7 +246,7 @@
         u8 *active = &g_PlayerOutfit;
         if (*active == 1) {
             *active = 0;
-            if (D_8009C26E || D_8009C36E) {
+            if (g_MouseFormActive || g_PsychicFishActive) {
                 g_Player.clut = g_PlayerClutTable[4][0];
                 g_PlayerClut2 = g_PlayerClutTable[4][1];
             } else {
@@ -259,11 +259,11 @@
                 g_PlayerClut2 = col[g_EquippedPants * 2];
             }
             D_800A5464 = 0;
-            D_800B07CC[0] = 0;
+            g_HudGaugeCharge[0] = 0;
             return 2;
         }
         *active = 1;
-        if (D_8009C26E || D_8009C36E) {
+        if (g_MouseFormActive || g_PsychicFishActive) {
             g_Player.clut = g_PlayerClutTable[4][0];
             g_PlayerClut2 = g_PlayerClutTable[4][1];
         } else {
@@ -271,14 +271,14 @@
             g_PlayerClut2 = g_PantsClutTable[g_EquippedPants][0];
         }
         g_GemExp[3] = 60;
-        D_800B07D0[0] = 6;
+        g_HudGaugeFlashTime[0] = 6;
         {
             u8 *flag = &D_800A5464;
             *flag |= 1;
         }
-        D_800B07CC[0] = 0;
-        D_800B07CC[1] = 0;
-        D_800B07CC[2] = 0;
+        g_HudGaugeCharge[0] = 0;
+        g_HudGaugeCharge[1] = 0;
+        g_HudGaugeCharge[2] = 0;
         g_PlayerState = 1;
         g_PlayerSubstate = 48;
         g_PlayerSubstate2 = 0;
@@ -293,7 +293,7 @@
         u8 *active = &g_PlayerOutfit;
         if (*active == 2) {
             *active = 0;
-            if (D_8009C26E || D_8009C36E) {
+            if (g_MouseFormActive || g_PsychicFishActive) {
                 g_Player.clut = g_PlayerClutTable[4][0];
                 g_PlayerClut2 = g_PlayerClutTable[4][1];
             } else {
@@ -306,11 +306,11 @@
                 g_PlayerClut2 = col[g_EquippedPants * 2];
             }
             D_800A5464 = 0;
-            D_800B07CC[2] = 0;
+            g_HudGaugeCharge[2] = 0;
             return 2;
         }
         *active = 2;
-        if (D_8009C26E || D_8009C36E) {
+        if (g_MouseFormActive || g_PsychicFishActive) {
             g_Player.clut = g_PlayerClutTable[4][0];
             g_PlayerClut2 = g_PlayerClutTable[4][1];
         } else {
@@ -320,11 +320,11 @@
         duration = 60;
         enabled = 1;
         g_GemExp[3] = duration;
-        D_800B07D0[2] = 6;
+        g_HudGaugeFlashTime[2] = 6;
         D_800A5464 = enabled;
-        D_800B07CC[0] = 0;
-        D_800B07CC[1] = 0;
-        D_800B07CC[2] = 0;
+        g_HudGaugeCharge[0] = 0;
+        g_HudGaugeCharge[1] = 0;
+        g_HudGaugeCharge[2] = 0;
         g_PlayerState = enabled;
         g_PlayerSubstate = 48;
         g_PlayerSubstate2 = 0;
@@ -339,7 +339,7 @@
         u8 *active = &g_PlayerOutfit;
         if (*active == 3) {
             *active = 0;
-            if (D_8009C26E || D_8009C36E) {
+            if (g_MouseFormActive || g_PsychicFishActive) {
                 g_Player.clut = g_PlayerClutTable[4][0];
                 g_PlayerClut2 = g_PlayerClutTable[4][1];
             } else {
@@ -352,11 +352,11 @@
                 g_PlayerClut2 = col[g_EquippedPants * 2];
             }
             D_800A5464 = 0;
-            D_800B07CC[1] = 0;
+            g_HudGaugeCharge[1] = 0;
             return 2;
         }
         *active = 3;
-        if (D_8009C26E || D_8009C36E) {
+        if (g_MouseFormActive || g_PsychicFishActive) {
             g_Player.clut = g_PlayerClutTable[4][0];
             g_PlayerClut2 = g_PlayerClutTable[4][1];
         } else {
@@ -366,11 +366,11 @@
         duration = 60;
         enabled = 1;
         g_GemExp[3] = duration;
-        D_800B07D0[1] = 6;
+        g_HudGaugeFlashTime[1] = 6;
         D_800A5464 = enabled;
-        D_800B07CC[0] = 0;
-        D_800B07CC[1] = 0;
-        D_800B07CC[2] = 0;
+        g_HudGaugeCharge[0] = 0;
+        g_HudGaugeCharge[1] = 0;
+        g_HudGaugeCharge[2] = 0;
         g_PlayerState = enabled;
         g_PlayerSubstate = 48;
         g_PlayerSubstate2 = 0;

@@ -52,7 +52,7 @@ Obj *x09_SpawnChildSignedOffsetTbl(Obj *parent, s32 index) {
     return child;
 }
 
-extern s8 D_80012014[];
+extern s8 g_PlayerFrameToPose[];
 #ifdef VERSION_JP
 extern u8 D_jp_80011B68[][4];
 #define D_80011FBC D_jp_80011B68
@@ -90,8 +90,8 @@ void x09_AttachPlayerOffsetAnimFrame(Obj *obj) {
             obj->substate = 0;
             obj->substate2 = 0;
         }
-        entry = D_80011FBC[D_80012014[*(u16 *)g_Player.anim]];
-        if (D_8009C360 == 0) {
+        entry = D_80011FBC[g_PlayerFrameToPose[*(u16 *)g_Player.anim]];
+        if (g_TearJarEquipped == 0) {
             obj->state = 3;
             break;
         }
@@ -118,7 +118,7 @@ void x09_AttachPlayerOffsetAnimFrame(Obj *obj) {
         Anim_ReloadCountdown(obj);
         break;
     case 1:
-        entry = D_80011FBC[D_80012014[*(u16 *)g_Player.anim]];
+        entry = D_80011FBC[g_PlayerFrameToPose[*(u16 *)g_Player.anim]];
         if (obj->dirFlags & 1) {
             s16 back = (u32)g_Player.rot + 128 - (s8)entry[2];
 
@@ -263,7 +263,7 @@ void x09_InitSubtypeSpriteRunRelease(Obj *obj) {
         }
         break;
     case 3:
-        D_8009C360 = 0;
+        g_TearJarEquipped = 0;
         Actor_FreeProp(obj);
         break;
     }

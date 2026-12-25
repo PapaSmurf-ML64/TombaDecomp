@@ -271,7 +271,7 @@ void x01_FollowCeilChangeStateWall(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        obj->moveTable = D_8007725C;
+        obj->moveTable = g_MoveTableBounceE;
         obj->unkB6 = 1;
         obj->substate2++;
         /* fall through */
@@ -2586,7 +2586,7 @@ void x01_FollowPlayerRunEvent12(Obj *obj) {
         obj->active = 2;
         *(u16 *)((u8 *)obj + 0x2E) = g_PlayerDirFlags & 1;
         *((u8 *)obj + 0x1C) |= 128;
-        offset = D_80011F38 + D_80012014[*(u16 *)g_PlayerAnim];
+        offset = D_80011F38 + g_PlayerFrameToPose[*(u16 *)g_PlayerAnim];
         if (g_Stage == 1 && g_Area < 2) {
             obj->anim = D_8013D1C4[offset->frame];
         } else {
@@ -2646,7 +2646,7 @@ void x01_FollowPlayerRunEvent12(Obj *obj) {
             do {
                 base = D_80011F38;
             } while (0);
-            index = D_80012014[frame];
+            index = g_PlayerFrameToPose[frame];
             index *= sizeof(PlayerFrameOffset);
             offset = (PlayerFrameOffset *)((u8 *)base + index);
         }

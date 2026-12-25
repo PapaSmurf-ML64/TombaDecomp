@@ -23,17 +23,17 @@ typedef struct STypeAttr {
     void **anims;
 } STypeAttr;
 extern void (*g_InfoObjHandlers[])(Obj *obj);
-extern void *D_80010814;
-extern void *D_80010818, *D_8001081C, *D_80010820, *D_80010824, *D_80010828,
-    *D_8001082C, *D_80010830, *D_80010834, *D_80010838, *D_8001083C,
-    *D_80010840, *D_80010844, *D_80010848, *D_8001084C;
+extern void *g_MapAnimIdleDown;
+extern void *g_MapAnimIdleDownSide, *g_MapAnimIdleSide, *g_MapAnimIdleUpSide, *g_MapAnimIdleUp, *g_MapAnimWalkDown,
+    *g_MapAnimWalkDownSide, *g_MapAnimWalkSide, *g_MapAnimWalkUpSide, *g_MapAnimWalkUp, *g_MapAnimRunDown,
+    *g_MapAnimRunDownSide, *g_MapAnimRunSide, *g_MapAnimRunUpSide, *g_MapAnimRunUp;
 s32 rand(void);
-extern void *D_80010850[];
-extern void *D_8001086C[];
-extern void *D_80010860[];
+extern void *g_MapAnimFidget[];
+extern void *g_MapAnimTalk[];
+extern void *g_MapAnimCheer[];
 void info2_UpdateDirAnim(Obj *obj);
 void info2_PushOutOfCell(Obj *obj, s16 x, s16 y, s16 flags);
-extern u8 D_8009BCDD;
+extern u8 g_AreaTransitionState;
 void Obj_SetVelocityFromAngle2(Obj *obj, s32 angle, s32 speed);
 void Pad_AnalogToButtons(void);
 void info2_PlayerRectTriggerCheck(Obj *obj);
@@ -374,7 +374,7 @@ void info2_NpcDialogueUpdate(Obj *obj) {
 }
 
 extern s16 D_800FDD58[][4];
-extern void *D_800122FC[];
+extern void *g_InfoNpcAnimTable[];
 
 /* Object task: 0 = init (collision box 4/8/8/32, animation from the global
    table via D_800FDD58), 1 = animate + update (info2_NpcDialogueUpdate), 2 = advance,
@@ -394,7 +394,7 @@ void info2_ObjTask(Obj *obj) {
         obj->renderFlags = 0;
         obj->depth = -0xB;
         obj->model = t;
-        obj->anim = D_800122FC[D_800FDD58[obj->subtype][0]];
+        obj->anim = g_InfoNpcAnimTable[D_800FDD58[obj->subtype][0]];
         Anim_ReloadCountdown(obj);
         obj->onFlaggedCell = 0;
         obj->hitFlag = 0;

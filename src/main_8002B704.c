@@ -8,8 +8,8 @@ extern void Camera_AdvanceY(u8 *);
 extern u8 g_PoolD4b[];
 extern void (*g_SceneObjHandlers[])(u8 *);
 
-extern s32 D_8009BCBC;
-extern u8 D_80014C94[], D_80014C8C[];
+extern s32 g_PopupEffectActive;
+extern u8 D_80014C94[], g_EffectDefaultAnim[];
 extern void info2_AreaTrigger2(void);
 extern void x11_AreaExits(void);
 extern void info2_AreaTrigger3(void);

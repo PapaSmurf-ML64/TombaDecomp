@@ -76,7 +76,7 @@ void x01_FollowRotLinkMoveUp(Obj *obj) {
         obj->rot = 0;
         *(s16 *)(g_PlayerWork + 0x10) = other->xRef->h.i + obj->unkB8;
         *(s16 *)(g_PlayerWork + 0x12) = other->y.h.i + obj->unkBA;
-        obj->anim = D_80010EC8;
+        obj->anim = g_PlayerLandAnim;
         Anim_Step(obj, 0);
         obj->timer = 10;
         obj->substate2++;
@@ -101,7 +101,7 @@ void x01_FollowRotLinkMoveUp(Obj *obj) {
         Anim_Tick(obj);
         if (!(g_PadHeld[0] & X01_BTN_UD)) {
 #ifdef VERSION_JP
-            obj->anim = D_80010EC8;
+            obj->anim = g_PlayerLandAnim;
             Anim_Step(obj, 0);
             *(u16 *)(g_PlayerWork + 0x2E) = 0xFFFF;
             *(u16 *)(g_PlayerWork + 0x28) = 0xFFFF;
@@ -143,7 +143,7 @@ void x01_FollowRotLinkMoveUp(Obj *obj) {
             case 0x14B:
                 break;
             default:
-                obj->anim = D_80010EC8;
+                obj->anim = g_PlayerLandAnim;
                 Anim_Step(obj, 0);
                 *(u16 *)(g_PlayerWork + 0x2E) = 0xFFFF;
                 *(u16 *)(g_PlayerWork + 0x28) = 0xFFFF;
@@ -319,7 +319,7 @@ checkChild:
                 /* Set both arguments before loading the animation address. */
                 register Obj *target __asm__("$4") = obj;
                 register s32 index __asm__("$5") = 0;
-                obj->anim = D_80010EC8;
+                obj->anim = g_PlayerLandAnim;
                 Anim_Step(target, index);
             }
             obj->substate2 = 1;

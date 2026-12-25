@@ -481,8 +481,8 @@ s32 x09_CheckPlayerOverlapEventPlayer(Obj *obj) {
     if ((u16)(g_PlayerZRef[1] - obj->xRef2->h.i + 45) >= 91) {
         return 0;
     }
-    if ((u16)((g_PlayerXRef[1] - obj->xRef->h.i) + (obj->boxHalfW + D_800A5404)) <= obj->boxW + D_800A5406) {
-        return (u16)((g_PlayerY - obj->y.h.i) + (g_PlayerBoxHalfH + obj->boxHalfH)) <= D_800A540A + obj->boxH;
+    if ((u16)((g_PlayerXRef[1] - obj->xRef->h.i) + (obj->boxHalfW + g_PlayerBoxHalfW)) <= obj->boxW + g_PlayerBoxW) {
+        return (u16)((g_PlayerY - obj->y.h.i) + (g_PlayerBoxHalfH + obj->boxHalfH)) <= g_PlayerBoxH + obj->boxH;
     }
     return 0;
 }
@@ -500,7 +500,7 @@ void x09_RunTimedTransActivateTwo(Obj *obj) {
         g_HudHidden = 1;
         g_EventLocked = 1;
         g_FadeMode = 3;
-        D_800A38D0 = 0;
+        g_CamTargetOffset = 0;
         /* Keep both position reads after the transition flag writes. */
         x = (*(Fix32 *volatile *)&obj->xRef)->w;
         y = *(volatile s32 *)&obj->y.w;
@@ -554,7 +554,7 @@ void x09_StartStage14Area5(Obj *obj) {
             g_HudHidden = 1;
             g_EventLocked = 1;
             g_FadeMode = 3;
-            D_800A38D0 = 0;
+            g_CamTargetOffset = 0;
             /* Keep the position reads after the event setup. */
             x = (*(Fix32 *volatile *)&obj->xRef)->w;
             y = *(volatile s32 *)&obj->y.w;
@@ -831,10 +831,10 @@ void Prop_SpawnSubtypeOverlayWithProg(s32 kind, s16 x, s16 y, s16 z);
 
 /* Clear the event flag and trigger the positional effect when enabled. */
 void x09_ClearEventFlagTriggerPositional(Obj *obj) {
-    u8 enabled = D_8009C360;
+    u8 enabled = g_TearJarEquipped;
 
 #ifndef VERSION_JP
-    D_8009C25F = 0;
+    g_BucketEquipped = 0;
 #endif
     if (enabled != 0) {
         Prop_SpawnSubtypeOverlayWithProg(0, obj->x.h.i, obj->y.h.i, obj->z.h.i);
@@ -978,9 +978,9 @@ void x09_MoveRotCenterPosSprite(Obj *obj, s32 unused, s32 angle) {
 
 #ifdef VERSION_JP
 extern u8 D_jp_800111F4[];
-#define D_80011268 D_jp_800111F4
+#define g_PlayerClimbAnim D_jp_800111F4
 #else
-extern u8 D_80011268[];
+extern u8 g_PlayerClimbAnim[];
 #endif
 void common_ResetMotionPickReleaseAnim(Obj *obj);
 s16 x09_SelectCollStreamPassMode(void *, s32, s32, s32);
@@ -1018,7 +1018,7 @@ void x09_RotCarrierRespondInputTurn(Obj *obj) {
         obj->rot = 0;
         common_HandControlAndClear(obj);
         obj->unkAA = 0;
-        obj->anim = D_80011268;
+        obj->anim = g_PlayerClimbAnim;
         Anim_Step(obj, 0);
         obj->originX = obj->xRef->h.i;
         obj->originY = obj->y.h.i - 4;
@@ -1234,7 +1234,7 @@ void x09_RideCarrierObjOnEntry(Obj *obj) {
     common_ResetMotionPickReleaseAnim(obj);
 }
 
-extern u8 D_80010DB0[];
+extern u8 g_PlayerJumpAnim[];
 
 /* Play the cue, select the animation, and advance the substate. */
 void x09_PlayCueSelectAnimAdvance(Obj *obj) {
@@ -1244,7 +1244,7 @@ void x09_PlayCueSelectAnimAdvance(Obj *obj) {
 
     Sound_Play2(0x1C, 0x7F);
     obj->groundState = 0;
-    obj->anim = D_80010DB0;
+    obj->anim = g_PlayerJumpAnim;
     Anim_Step(obj, 4);
     index = obj->slopeAngle;
     state = obj->substate2;
@@ -1326,7 +1326,7 @@ void x09_JumpOffCarrierCheckContact(Obj *obj) {
             obj->rotY -= 32;
             if (obj->rotY < 160) {
             turn:
-                obj->anim = D_80010DB0;
+                obj->anim = g_PlayerJumpAnim;
                 Anim_Step(obj, 3);
                 obj->rotY = 256;
                 obj->timer = 12;
@@ -1399,7 +1399,7 @@ void x09_JumpOffCarrierCheckContact(Obj *obj) {
 
                 Sound_Play2(0x1C, 0x7F);
                 obj->groundState = 0;
-                obj->anim = D_80010DB0;
+                obj->anim = g_PlayerJumpAnim;
                 Anim_Step(obj, 4);
                 index = obj->slopeAngle;
                 state = obj->substate2;
@@ -1433,7 +1433,7 @@ void x09_JumpOffCarrierCheckContact(Obj *obj) {
             obj->velX2 = 0;
             obj->velY2 = 0;
             obj->unkAA = 0;
-            obj->anim = D_800108A8;
+            obj->anim = g_PlayerIdleAnim;
             Anim_ReloadCountdown(obj);
             obj->rot = common_slopeRotTable[obj->slopeAngle];
             obj->substate = 0;
@@ -1712,7 +1712,7 @@ void x09_InitReleaseItemDispatchSubtype(Obj *obj) {
 #ifdef VERSION_JP
         if (D_8009C481 != 0) {
 #else
-        if (D_8009C481 != 0 || D_8009C26E != 0) {
+        if (D_8009C481 != 0 || g_MouseFormActive != 0) {
 #endif
             obj->state = 3;
         } else {
@@ -2613,7 +2613,7 @@ void x09_ProbeOverlapObjMarkContact(Obj *obj, Obj *other) {
         if ((!Contact_ApplyResponseA((u8 *)obj, (u8 *)other) || obj->type == 9) &&
             (sp_GroundAttr & 2)) {
             obj->hitFlag = 1;
-            D_8009BC9C = 0;
+            g_PlayerAttachObj = 0;
         }
         sp_ScanCount = 0;
     }

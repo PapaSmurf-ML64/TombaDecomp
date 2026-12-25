@@ -261,8 +261,8 @@ From the source comments; not yet described in the sections above.
 
 `info2_CheckPlayerContacts` runs when `sp_ContactFlag` is zero. It uses
 `g_PlayerAnim[1]` to select four halfwords from `info2_areaBounds`,
-then copies them to `D_800A5404`, `D_800A5406`, `g_PlayerBoxHalfH`,
-and `D_800A540A` before checking whether to scan for contacts.
+then copies them to `g_PlayerBoxHalfW`, `g_PlayerBoxW`, `g_PlayerBoxHalfH`,
+and `g_PlayerBoxH` before checking whether to scan for contacts.
 
 The contact pass requires `g_EventLocked == 0`, a player state
 (`unk0`) from 1 through 3, and nonzero `g_GameplayActive`. It clears

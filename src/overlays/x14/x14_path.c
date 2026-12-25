@@ -316,7 +316,7 @@ void x14_XformSubmitSemiTransparentGouraud2(Obj *obj) {
 }
 #endif
 
-extern s32 D_8009BCBC;
+extern s32 g_PopupEffectActive;
 
 /* Spin at constant speed, then reverse direction over a timed cycle. */
 void x14_SpinConstantSpeedRevDir(Obj *obj) {
@@ -332,7 +332,7 @@ void x14_SpinConstantSpeedRevDir(Obj *obj) {
         obj->rot = 0;
         obj->velX2 = -64;
         obj->dirFlags = 0;
-        D_8009BCBC = (s32)obj;
+        g_PopupEffectActive = (s32)obj;
         break;
     case 1:
         obj->rot = (obj->rot - (obj->velX >> 8)) & 0xFFF;

@@ -1955,7 +1955,7 @@ void x01_FollowGroundTipEdgeWait(Obj *obj) {
                 g_EventLocked = 1;
                 D_8009C216 = 1;
                 g_FadeMode = 5;
-                D_800A38D0 = 0;
+                g_CamTargetOffset = 0;
                 D_800A3914 = 0;
                 /* Read the position pointer after setting the camera mode. */
                 sp_CamTargetX = (*(Fix32 *volatile *)&obj->xRef)->w;
@@ -2167,7 +2167,7 @@ void x01_FollowGroundVisAdvanceCam(Obj *obj) {
     }
 }
 
-extern u8 D_8007725C[];
+extern u8 g_MoveTableBounceE[];
 
 /* Follow the slope and distinguish a blocked path from a missing floor. */
 void x01_FollowSlopeDistinguishBlockedPath(Obj *obj) {
@@ -2180,7 +2180,7 @@ void x01_FollowSlopeDistinguishBlockedPath(Obj *obj) {
     case 0:
         obj->active = 1;
         /* Install the movement table before the animation. */
-        *(void *volatile *)&obj->moveTable = D_8007725C;
+        *(void *volatile *)&obj->moveTable = g_MoveTableBounceE;
         *(s16 *)&obj->actionId = 3;
         obj->anim = D_8013DAC4;
         Anim_ReloadCountdown(obj);

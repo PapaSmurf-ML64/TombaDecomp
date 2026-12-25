@@ -18,7 +18,7 @@ extern u16 LoadClut(void *clut, s32 x, s32 y);
 
 /* g_MapView.w4 and .img read as plain globals (the struct view changes
    the register allocation). */
-extern u16 D_800A39DC;
+extern u16 g_MapViewCols;
 extern u32 *D_800A39E4;
 
 /* Copy one map texture layer into buf, starting at the map cell
@@ -79,7 +79,7 @@ void info_MapCopyLayer(u8 layer, u32 *buf) {
 #ifdef VERSION_EU
     {
         u32 tile = ((u16 *)g_ObjList3Buf)[cell];
-        u32 w4 = D_800A39DC;
+        u32 w4 = g_MapViewCols;
         u32 q = tile / w4;
         u32 r = tile % w4;
 
@@ -94,7 +94,7 @@ void info_MapCopyLayer(u8 layer, u32 *buf) {
     case 2:
     case 3:
     case 4:
-        stride = D_800A39DC * 8 - 0x20;
+        stride = g_MapViewCols * 8 - 0x20;
         for (i = 0; i < rows; i++) {
             COPY32(buf, src);
             src += stride;
@@ -112,8 +112,8 @@ void info_MapCopyLayer(u8 layer, u32 *buf) {
 #else
     cell = ((u16 *)g_ObjList3Buf)[cell];
     src = D_800A39E4;
-    stride = D_800A39DC * 8;
-    i = ((cell / D_800A39DC) << 5) * stride + (cell % D_800A39DC) * 8;
+    stride = g_MapViewCols * 8;
+    i = ((cell / g_MapViewCols) << 5) * stride + (cell % g_MapViewCols) * 8;
     i <<= 2;
     src = (u32 *)((u8 *)src + i);
     if (full) {
@@ -434,10 +434,10 @@ void info_CheckPlayerContacts(void) {
         s16 *bounds = info_areaBounds[g_PlayerAnim[1]];
         Obj *player = &g_Player;
 
-        D_800A5404 = *bounds++;
-        D_800A5406 = *bounds++;
+        g_PlayerBoxHalfW = *bounds++;
+        g_PlayerBoxW = *bounds++;
         g_PlayerBoxHalfH = *bounds++;
-        D_800A540A = *bounds;
+        g_PlayerBoxH = *bounds;
         if (g_EventLocked == 0) {
             s32 state = player->active;
             Obj **slot;

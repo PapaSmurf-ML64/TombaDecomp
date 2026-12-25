@@ -7,9 +7,9 @@
 void dspsub3_ApplyPlayerPreset(void) {
     s32 padding[4]; /* Preserve the original stack frame. */
 
-    if (D_8009C36E == 1) {
-        g_EquippedPants = D_8009C3F1[7];
-        if (!D_8009C26E) {
+    if (g_PsychicFishActive == 1) {
+        g_EquippedPants = g_SacredFishSaved[7];
+        if (!g_MouseFormActive) {
             g_Player.clut = g_PlayerClutTable[g_PlayerOutfit][0];
             /* A separate view of the second column keeps both lookup paths. */
             g_PlayerClut2 = g_PantsClutTable[g_EquippedPants][0];
@@ -23,7 +23,7 @@ void dspsub3_ApplyPlayerPreset(void) {
             g_PlayerClut2 = g_PlayerClutTable[4][1];
             g_PlayerSubtype = 1;
         }
-        D_8009C36E = 0;
+        g_PsychicFishActive = 0;
     }
 }
 
@@ -31,22 +31,22 @@ void dspsub3_ApplyPlayerPreset(void) {
 void dspsub3_RestoreSettings(void) {
     s32 padding[2]; /* Preserve the original stack frame. */
 
-    if (D_8009C363 == 1) {
-        g_GemExp[0] = D_8009C3F1[0];
-        g_GemLevels[0] = D_8009C3F1[1];
-        g_GemExp[1] = D_8009C3F1[2];
-        g_GemLevels[1] = D_8009C3F1[3];
-        g_GemExp[2] = D_8009C3F1[4];
-        g_GemLevels[2] = D_8009C3F1[5];
-        g_AbilityFlags = D_8009C3F1[6];
-        g_EquippedPants = D_8009C3F1[7];
+    if (g_SacredFishActive == 1) {
+        g_GemExp[0] = g_SacredFishSaved[0];
+        g_GemLevels[0] = g_SacredFishSaved[1];
+        g_GemExp[1] = g_SacredFishSaved[2];
+        g_GemLevels[1] = g_SacredFishSaved[3];
+        g_GemExp[2] = g_SacredFishSaved[4];
+        g_GemLevels[2] = g_SacredFishSaved[5];
+        g_AbilityFlags = g_SacredFishSaved[6];
+        g_EquippedPants = g_SacredFishSaved[7];
         if (D_8009C3FE || D_8009C1B2 == 255) {
             g_AbilityFlags |= 0x40;
         }
         g_Player.clut = g_PlayerClutTable[g_PlayerOutfit][0];
         g_PlayerClut2 = g_PlayerClutTable[g_EquippedPants][1];
         g_PlayerSubtype = 0;
-        D_8009C363 = 0;
+        g_SacredFishActive = 0;
     }
 }
 #endif
@@ -79,7 +79,7 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
 
     switch (item) {
     case 10: {
-        u8 *flag = &D_8009C25F;
+        u8 *flag = &g_BucketEquipped;
         if (*flag) {
             *flag = 0;
         } else {
@@ -96,7 +96,7 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
         return 2;
     }
     case 12: {
-        u8 *flag = &D_8009C360;
+        u8 *flag = &g_TearJarEquipped;
         if (*flag) {
             *flag = 0;
         } else {
@@ -120,7 +120,7 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
             g_PlayerSubstate = 48;
             g_PlayerSubstate2 = 0;
         }
-        flag = &D_8009C260;
+        flag = &g_ParasolEquipped;
         g_ItemUseActive = 1;
         g_ActiveItemId = item;
         if (*flag) {
@@ -166,7 +166,7 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
     }
     case 24: {
         g_EquippedPants = 2;
-        if (D_8009C26E) {
+        if (g_MouseFormActive) {
             g_Player.clut = g_PlayerClutTable[4][0];
             g_PlayerClut2 = g_PlayerClutTable[4][1];
         } else {
@@ -178,7 +178,7 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
     }
     case 28: {
         g_EquippedPants = 3;
-        if (D_8009C26E) {
+        if (g_MouseFormActive) {
             g_Player.clut = g_PlayerClutTable[4][0];
             g_PlayerClut2 = g_PlayerClutTable[4][1];
         } else {
@@ -190,7 +190,7 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
     }
     case 29: {
         g_EquippedPants = 1;
-        if (D_8009C26E) {
+        if (g_MouseFormActive) {
             g_Player.clut = g_PlayerClutTable[4][0];
             g_PlayerClut2 = g_PlayerClutTable[4][1];
         } else {
@@ -202,7 +202,7 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
     }
     case 32: {
         g_EquippedPants = 0;
-        if (D_8009C26E) {
+        if (g_MouseFormActive) {
             g_Player.clut = g_PlayerClutTable[4][0];
             g_PlayerClut2 = g_PlayerClutTable[4][1];
         } else {
@@ -213,7 +213,7 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
         return 1;
     }
     case 96: {
-        u8 *flag = &D_8009C36E;
+        u8 *flag = &g_PsychicFishActive;
         if (!*flag) {
             *flag = 1;
             g_Player.clut = g_PlayerClutTable[4][0];
@@ -221,7 +221,7 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
             Sound_PlayGetChannel(25);
             return 1;
         }
-        if (!D_8009C26E) {
+        if (!g_MouseFormActive) {
             g_Player.clut = g_PlayerClutTable[g_PlayerOutfit][0];
             g_PlayerClut2 = g_PlayerClutTable[g_EquippedPants][1];
         } else {
@@ -231,12 +231,12 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
                 g_PlayerClut2 = g_PantsClutTable[g_EquippedPants][0];
             }
         }
-        D_8009C36E = 0;
+        g_PsychicFishActive = 0;
         Sound_PlayGetChannel(25);
         return 4;
     }
     case 132: {
-        u8 *flag = &D_8009C363;
+        u8 *flag = &g_SacredFishActive;
         if (!*flag) {
             /* Keep saved stats in their original temporaries and prevent CSE on unk464[0]. */
             register u8 b0 asm("t2") = ((struct { u8 x; } *)g_GemExp)->x;
@@ -257,15 +257,15 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
             g_BlueGemLevel = 9;
             g_GreenGemLevel = 9;
             g_EquippedPants = 3;
-            D_8009C3F1[6] = b6;
+            g_SacredFishSaved[6] = b6;
             b6 |= 0x40;
-            D_8009C3F1[0] = b0;
-            D_8009C3F1[1] = b1;
-            D_8009C3F1[2] = b2;
-            D_8009C3F1[3] = b3;
-            D_8009C3F1[4] = b4;
-            D_8009C3F1[5] = b5;
-            D_8009C3F1[7] = b7;
+            g_SacredFishSaved[0] = b0;
+            g_SacredFishSaved[1] = b1;
+            g_SacredFishSaved[2] = b2;
+            g_SacredFishSaved[3] = b3;
+            g_SacredFishSaved[4] = b4;
+            g_SacredFishSaved[5] = b5;
+            g_SacredFishSaved[7] = b7;
             g_AbilityFlags = b6;
             {
                 register u16 v1 asm("v1") = g_PlayerClutTable[g_PlayerOutfit][0];
@@ -279,15 +279,15 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
         }
         {
             /* Keep restored bytes in their original temporaries so loads stay grouped before stores. */
-            register u8 r0 asm("a0") = D_8009C3F1[0];
-            register u8 r1 asm("a1") = D_8009C3F1[1];
-            register u8 r2 asm("a2") = D_8009C3F1[2];
-            register u8 r3 asm("a3") = D_8009C3F1[3];
-            register u8 r4 asm("t0") = D_8009C3F1[4];
-            register u8 r5 asm("t1") = D_8009C3F1[5];
-            register u8 r6 asm("t2") = D_8009C3F1[6];
+            register u8 r0 asm("a0") = g_SacredFishSaved[0];
+            register u8 r1 asm("a1") = g_SacredFishSaved[1];
+            register u8 r2 asm("a2") = g_SacredFishSaved[2];
+            register u8 r3 asm("a3") = g_SacredFishSaved[3];
+            register u8 r4 asm("t0") = g_SacredFishSaved[4];
+            register u8 r5 asm("t1") = g_SacredFishSaved[5];
+            register u8 r6 asm("t2") = g_SacredFishSaved[6];
             register u32 bcf8 asm("v0") = g_PlayerOutfit;
-            register u32 r7 asm("v1") = D_8009C3F1[7];
+            register u32 r7 asm("v1") = g_SacredFishSaved[7];
 
             bcf8 <<= 2;
             g_GemExp[0] = r0;
@@ -318,7 +318,7 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
         u8 *active = &g_PlayerOutfit;
         if (*active == 1) {
             *active = 0;
-            if (D_8009C26E || D_8009C36E) {
+            if (g_MouseFormActive || g_PsychicFishActive) {
                 g_Player.clut = g_PlayerClutTable[4][0];
                 g_PlayerClut2 = g_PlayerClutTable[4][1];
             } else {
@@ -330,11 +330,11 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
             }
             g_GemExp[0] = 60;
             D_800A5464 = 0;
-            D_800B07CC[0] = 0;
+            g_HudGaugeCharge[0] = 0;
             return 2;
         }
         *active = 1;
-        if (D_8009C26E || D_8009C36E) {
+        if (g_MouseFormActive || g_PsychicFishActive) {
             g_Player.clut = g_PlayerClutTable[4][0];
             g_PlayerClut2 = g_PlayerClutTable[4][1];
         } else {
@@ -342,14 +342,14 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
             g_PlayerClut2 = g_PantsClutTable[g_EquippedPants][0];
         }
         g_GemExp[0] = 60;
-        D_800B07D0[0] = 6;
+        g_HudGaugeFlashTime[0] = 6;
         {
             u8 *flag = &D_800A5464;
             *flag |= 1;
         }
-        D_800B07CC[0] = 0;
-        D_800B07CC[1] = 0;
-        D_800B07CC[2] = 0;
+        g_HudGaugeCharge[0] = 0;
+        g_HudGaugeCharge[1] = 0;
+        g_HudGaugeCharge[2] = 0;
         Sound_PlayGetChannel(25);
         return 1;
     }
@@ -357,7 +357,7 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
         u8 *active = &g_PlayerOutfit;
         if (*active == 2) {
             *active = 0;
-            if (D_8009C26E || D_8009C36E) {
+            if (g_MouseFormActive || g_PsychicFishActive) {
                 g_Player.clut = g_PlayerClutTable[4][0];
                 g_PlayerClut2 = g_PlayerClutTable[4][1];
             } else {
@@ -369,11 +369,11 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
             }
             g_GemExp[2] = 60;
             D_800A5464 = 0;
-            D_800B07CC[2] = 0;
+            g_HudGaugeCharge[2] = 0;
             return 2;
         }
         *active = 2;
-        if (D_8009C26E || D_8009C36E) {
+        if (g_MouseFormActive || g_PsychicFishActive) {
             g_Player.clut = g_PlayerClutTable[4][0];
             g_PlayerClut2 = g_PlayerClutTable[4][1];
         } else {
@@ -382,10 +382,10 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
         }
         g_GemExp[2] = 60;
         D_800A5464 = 1;
-        D_800B07D0[2] = 6;
-        D_800B07CC[0] = 0;
-        D_800B07CC[1] = 0;
-        D_800B07CC[2] = 0;
+        g_HudGaugeFlashTime[2] = 6;
+        g_HudGaugeCharge[0] = 0;
+        g_HudGaugeCharge[1] = 0;
+        g_HudGaugeCharge[2] = 0;
         Sound_PlayGetChannel(25);
         return 1;
     }
@@ -393,7 +393,7 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
         u8 *active = &g_PlayerOutfit;
         if (*active == 3) {
             *active = 0;
-            if (D_8009C26E || D_8009C36E) {
+            if (g_MouseFormActive || g_PsychicFishActive) {
                 g_Player.clut = g_PlayerClutTable[4][0];
                 g_PlayerClut2 = g_PlayerClutTable[4][1];
             } else {
@@ -405,11 +405,11 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
             }
             g_GemExp[1] = 60;
             D_800A5464 = 0;
-            D_800B07CC[1] = 0;
+            g_HudGaugeCharge[1] = 0;
             return 2;
         }
         *active = 3;
-        if (D_8009C26E || D_8009C36E) {
+        if (g_MouseFormActive || g_PsychicFishActive) {
             g_Player.clut = g_PlayerClutTable[4][0];
             g_PlayerClut2 = g_PlayerClutTable[4][1];
         } else {
@@ -418,10 +418,10 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
         }
         g_GemExp[1] = 60;
         D_800A5464 = 1;
-        D_800B07D0[1] = 6;
-        D_800B07CC[0] = 0;
-        D_800B07CC[1] = 0;
-        D_800B07CC[2] = 0;
+        g_HudGaugeFlashTime[1] = 6;
+        g_HudGaugeCharge[0] = 0;
+        g_HudGaugeCharge[1] = 0;
+        g_HudGaugeCharge[2] = 0;
         Sound_PlayGetChannel(25);
         return 1;
     }
@@ -1273,17 +1273,17 @@ void dspsub3_DrawItemIconPage(D3Ctx *ctx) {
             marked = 0;
             switch (dspsub3_menuItemList[index]) {
             case 10:
-                if (D_8009C25F == 1) {
+                if (g_BucketEquipped == 1) {
                     marked = 1;
                 }
                 break;
             case 12:
-                if (D_8009C360 == 1) {
+                if (g_TearJarEquipped == 1) {
                     marked = 1;
                 }
                 break;
             case 20:
-                if (D_8009C260 == 1) {
+                if (g_ParasolEquipped == 1) {
                     marked = 1;
                 }
                 break;
@@ -1339,12 +1339,12 @@ void dspsub3_DrawItemIconPage(D3Ctx *ctx) {
                 }
                 break;
             case 96:
-                if (D_8009C36E) {
+                if (g_PsychicFishActive) {
                     marked = 1;
                 }
                 break;
             case 132:
-                if (D_8009C363) {
+                if (g_SacredFishActive) {
                     marked = 1;
                 }
                 break;

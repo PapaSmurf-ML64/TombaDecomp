@@ -88,7 +88,7 @@ void x10_MoveDownInSubtypesCam(Obj *obj) {
             }
             obj->substate2 = state + 1;
             obj->timer = 16;
-            D_8009C26E = 0;
+            g_MouseFormActive = 0;
 #ifdef VERSION_JP
             g_InputLocked = 1;
 #else

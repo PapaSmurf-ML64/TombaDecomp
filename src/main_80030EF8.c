@@ -5,7 +5,7 @@ extern s16 g_HudFlashTimer;
 extern u8 sp_DialogSkipLocked;
 void Task_SaveSubstatesAndTransition(s32);
 extern s32 D_80012354[];
-extern u8 D_80014C94[], D_80014C8C[];
+extern u8 D_80014C94[], g_EffectDefaultAnim[];
 /* Per-type sprite setup table (12-byte entries). */
 typedef struct {
     u16 unk0;   /* -> obj +0x1E */
@@ -125,7 +125,7 @@ void Text_UpdateAndExpireList(u8 *o) {
     }
 }
 
-extern u8 D_8009BCAB;
+extern u8 g_TextSlotIdx;
 extern u8 *D_8007CF6C[], D_8007CF44[], *D_8007D288[];
 extern u16 g_TextWidthTable[], D_8007D1AC[];
 extern u8 D_8007D274[];
@@ -146,15 +146,15 @@ u8 *Text_AllocObject(s32 id, s32 mode) {
     u16 orgX;
     u16 *start;
 
-    D_8009BCAB = 0xFF;
+    g_TextSlotIdx = 0xFF;
     for (i = 2; i >= 0; i--) {
         if (g_TextListHeaders[i].count == -1) {
-            D_8009BCAB = i;
+            g_TextSlotIdx = i;
             g_TextListHeaders[i].state = i;
             break;
         }
     }
-    if (D_8009BCAB == 0xFF) {
+    if (g_TextSlotIdx == 0xFF) {
         return NULL;
     }
     if (mode == 1) {
@@ -184,7 +184,7 @@ u8 *Text_AllocObject(s32 id, s32 mode) {
         t->obj.z.w = 0;
         t->text.delay = id;
         t->text.unkB6 = mode;
-        t->obj.y.w = (180 - (2 - D_8009BCAB) * 20) << 16;
+        t->obj.y.w = (180 - (2 - g_TextSlotIdx) * 20) << 16;
         if ((u32)(mode - 2) < 2) {
             t->text.width = D_8007D1AC[id] + 16;
         } else if (mode == 0) {
@@ -199,7 +199,7 @@ u8 *Text_AllocObject(s32 id, s32 mode) {
         *(u16 *)((u8 *)t + 0xBA) = -(*(u16 *)((u8 *)t + 0xC2) >> 1);
         *(u16 *)((u8 *)t + 0xC0) = *(u16 *)((u8 *)t + 0x16) + *(volatile u16 *)((u8 *)t + 0xBC);
         *(u16 *)((u8 *)t + 0xBE) = orgX + *(volatile u16 *)((u8 *)t + 0xBA);
-        *(u16 *)((u8 *)t + 0xCA) = D_8009BCAB;
+        *(u16 *)((u8 *)t + 0xCA) = g_TextSlotIdx;
         *(u16 *)((u8 *)t + 0xCC) = 1;
         *(u16 *)((u8 *)t + 0xCE) = 8;
         *(u16 *)((u8 *)t + 0xD0) = 7;
@@ -332,15 +332,15 @@ u8 *Text_AllocObject(s32 id, s32 mode) {
     u16 orgX;
     u16 *start;
 
-    D_8009BCAB = 0xFF;
+    g_TextSlotIdx = 0xFF;
     for (i = 2; i >= 0; i--) {
         if (g_TextListHeaders[i].count == -1) {
-            D_8009BCAB = i;
+            g_TextSlotIdx = i;
             g_TextListHeaders[i].state = i;
             break;
         }
     }
-    if (D_8009BCAB == 0xFF) {
+    if (g_TextSlotIdx == 0xFF) {
         return NULL;
     }
 #ifdef VERSION_EU
@@ -374,9 +374,9 @@ u8 *Text_AllocObject(s32 id, s32 mode) {
         t->obj.depth = 0;
         *(s32 *)((u8 *)t + 0x10) = 160 << 16;
 #ifdef VERSION_EU
-        t->obj.y.w = (212 - (3 - D_8009BCAB) * 20) << 16;
+        t->obj.y.w = (212 - (3 - g_TextSlotIdx) * 20) << 16;
 #else
-        t->obj.y.w = (180 - (3 - D_8009BCAB) * 20) << 16;
+        t->obj.y.w = (180 - (3 - g_TextSlotIdx) * 20) << 16;
 #endif
         t->obj.z.w = 0;
         t->text.delay = id;
@@ -447,7 +447,7 @@ u8 *Text_AllocObject(s32 id, s32 mode) {
         *(u16 *)((u8 *)t + 0xBC) = 0;
         *(u16 *)((u8 *)t + 0xC0) = *(u16 *)((u8 *)t + 0x16) + *(volatile u16 *)((u8 *)t + 0xBC);
         *(u16 *)((u8 *)t + 0xBE) = orgX + *(volatile u16 *)((u8 *)t + 0xBA);
-        *(u16 *)((u8 *)t + 0xCA) = D_8009BCAB;
+        *(u16 *)((u8 *)t + 0xCA) = g_TextSlotIdx;
         *(u16 *)((u8 *)t + 0xCC) = 1;
         *(u16 *)((u8 *)t + 0xCE) = 8;
         *(u16 *)((u8 *)t + 0xD0) = 6;

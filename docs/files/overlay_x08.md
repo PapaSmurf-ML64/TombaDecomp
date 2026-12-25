@@ -46,7 +46,7 @@ lookup uses that index directly, with no bounds check.
 
 The state-1 height check requests transition entry 0 through
 `Event_TryStart(obj, 1, 0)`. The helper accepts the request when
-`g_PlayerControlMode` differs from 3 and `D_8009BCDD` differs from 2.
+`g_PlayerControlMode` differs from 3 and `g_AreaTransitionState` differs from 2.
 On acceptance it sets object byte 3 to 1, advances byte 5,
 and writes entry 0 to `g_AreaEntry`. It sets `g_TransitionActive`
 to 1 on acceptance and clears it on rejection.

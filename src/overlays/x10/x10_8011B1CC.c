@@ -4,7 +4,7 @@ typedef struct {
     s16 value[12];
 } LinkSteps;
 extern LinkSteps D_80115388;
-extern u8 D_80010EC8[];
+extern u8 g_PlayerLandAnim[];
 
 /* Follow a rotating link, move up or down and switch sides on input. */
 void x10_FollowRotLinkMoveUp(Obj *obj) {
@@ -48,7 +48,7 @@ void x10_FollowRotLinkMoveUp(Obj *obj) {
         obj->rot = 0;
         *(s16 *)(g_PlayerWork + 0x10) = other->xRef->h.i + obj->unkB8;
         *(s16 *)(g_PlayerWork + 0x12) = other->y.h.i + obj->unkBA;
-        obj->anim = D_80010EC8;
+        obj->anim = g_PlayerLandAnim;
         Anim_Step(obj, 0);
         obj->timer = 10;
         obj->substate2++;
@@ -73,7 +73,7 @@ void x10_FollowRotLinkMoveUp(Obj *obj) {
         Anim_Tick(obj);
 #ifdef VERSION_JP
         if (!(g_PadHeld[0] & 0x5000)) {
-            obj->anim = D_80010EC8;
+            obj->anim = g_PlayerLandAnim;
             Anim_Step(obj, 0);
             *(u16 *)(g_PlayerWork + 0x2E) = 0xFFFF;
             *(u16 *)(g_PlayerWork + 0x28) = 0xFFFF;
@@ -116,7 +116,7 @@ void x10_FollowRotLinkMoveUp(Obj *obj) {
             case 0x14B:
                 break;
             default:
-                obj->anim = D_80010EC8;
+                obj->anim = g_PlayerLandAnim;
                 Anim_Step(obj, 0);
                 *(u16 *)(g_PlayerWork + 0x2E) = 0xFFFF;
                 *(u16 *)(g_PlayerWork + 0x28) = 0xFFFF;
@@ -292,7 +292,7 @@ checkChild:
                 /* Set both arguments before loading the animation address. */
                 register Obj *target __asm__("$4") = obj;
                 register s32 index __asm__("$5") = 0;
-                obj->anim = D_80010EC8;
+                obj->anim = g_PlayerLandAnim;
                 Anim_Step(target, index);
             }
             obj->velY2 = 0;
@@ -933,7 +933,7 @@ void x10_CarryLinkedObjPlayRelease(Obj *obj) {
 }
 
 extern void *D_80131064;
-extern u8 D_800B07D6, D_800B07D2; /* Slot 2 of D_800B07D4 and D_800B07D0. */
+extern u8 D_800B07D6, D_800B07D2; /* Slot 2 of g_HudGaugeFlashFrame and g_HudGaugeFlashTime. */
 
 /* Start the item 0x7E animation, oscillate in depth, then start event 0x77. */
 void x10_ExternU8D800b07d6D(Obj *obj) {
@@ -997,9 +997,9 @@ void x10_ExternU8D800b07d6D(Obj *obj) {
         g_GemExp[2] = 60;
 #ifdef VERSION_JP
         D_800B07D6 = 1;
-        D_800B07CC[2] = 0;
+        g_HudGaugeCharge[2] = 0;
 #else
-        D_800B07CC[2] = 60;
+        g_HudGaugeCharge[2] = 60;
         D_800B07D6 = 1;
 #endif
         D_800B07D2 = 30;

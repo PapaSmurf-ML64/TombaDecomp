@@ -77,8 +77,8 @@ state values return.
 | 1 | Advance if `g_GameplayActive` is nonzero. Call `Camera_TrackPlayerX`, `Camera_TrackPlayerY`, `Obj_CopyPlayerCoordHi`, then `Player_MovementDispatch` on the object. Clear halfword `g_AreaEntry`. |
 | 2 | Call the handler selected by object byte 3 from `g_AreaObjHandlers`. If `D_800A543A` equals 2, call `Player_ApproachAxisBy3(160)`. If the signed halfword at `0x1F800172` is then at least 80, set player bytes 1, 4, 5, and 6 to 0, 5, `0x41`, and 0, and advance the object state. |
 | 3 | Load 45 into the object timer at `0x48`, clear `D_800A5416`, and advance. |
-| 4 | Decrement the timer. When it becomes −1, set destination halfwords `g_NextStage`, `g_NextArea`, and `g_NextEntry` to 1, 4, and 4. Clear `D_8009BCA4`, set `D_8009BCDD` to 3, and advance. Run the state-5 update on every state-4 call. |
-| 5 | Add `0x20` to the signed halfword at `D_800A5416`, limiting the result to `0x500`. Add the result times 256 to `sp_CamPosY32`. If `D_8009BCDD` equals 1, set task halfwords `0x4C` and `0x4E` to 7 and 0. |
+| 4 | Decrement the timer. When it becomes −1, set destination halfwords `g_NextStage`, `g_NextArea`, and `g_NextEntry` to 1, 4, and 4. Clear `g_CameraTransitionFlag`, set `g_AreaTransitionState` to 3, and advance. Run the state-5 update on every state-4 call. |
+| 5 | Add `0x20` to the signed halfword at `D_800A5416`, limiting the result to `0x500`. Add the result times 256 to `sp_CamPosY32`. If `g_AreaTransitionState` equals 1, set task halfwords `0x4C` and `0x4E` to 7 and 0. |
 
 ## Player and object motion sequence
 
@@ -96,7 +96,7 @@ shared return path.
 | 4 | Reload the object timer to 30, set player halfword `0x2E` to 1, and call `common_SetHudAnimAndLatch(player, 1, 0)`. Advance, clear `D_8009C361`, and set object byte 0 to 2. |
 | 5 | Call `Anim_Tick(player)`, decrement the player's integer X by one, and decrement the timer. On −1, reload 30, advance, set player halfword `0x2E` to 1, and call `common_SetHudAnimAndLatch(player, 0, 0)`. |
 | 6 | Decrement the timer. On −1, advance, clear `g_PlayerControlMode`, and set player bytes 4–6 to 5, `0x65`, and 0. |
-| 7 | Set object byte 4 to 3 when `D_8009BCDD` equals 1. |
+| 7 | Set object byte 4 to 3 when `g_AreaTransitionState` equals 1. |
 
 ## Local record and sprite lifecycle
 
@@ -123,8 +123,8 @@ For subtype 0 it first calls `Audio_InvalidateAndRestart(0x77, 0)`.
 The stage selects index 0 for stage 0, index 1 for stages
 4 and 12, or index 2 for stage 10. At that index the
 routine writes 9 to `g_GemLevels`, 60 to `g_GemExp`
-and `D_800B07CC`, 1 to `D_800B07D4`, and 30 to
-`D_800B07D0`. It advances the object to state 3 and
+and `g_HudGaugeCharge`, 1 to `g_HudGaugeFlashFrame`, and 30 to
+`g_HudGaugeFlashTime`. It advances the object to state 3 and
 releases it on the same call. State 3 calls
 `Actor_FreeItem(obj)`, the common release path.
 
@@ -162,10 +162,10 @@ stated condition is met.
 | 5 | Wait for byte 4 of the object at offset `0x90` to reach at least 2, then increment that byte. |
 | 6 | Call `Audio_StartUncachedEntry` with the signed record argument and two zeroes. |
 | 7 | Call `Audio_InvalidateAndRestart` with the signed record argument and zero. |
-| 9 | Increment `g_PlayerX` and set `D_8009BCDD` to 3. |
-| 10 | Increment `g_PlayerX` on every call. When `D_8009BCDD` is 1, set player bytes 4–6 to 5, `0x40`, and 0, and clear player byte 1. |
-| 11 | Set `D_8009BCDD` to 4. |
-| 12 | Wait for `D_8009BCDD` to reach zero. |
+| 9 | Increment `g_PlayerX` and set `g_AreaTransitionState` to 3. |
+| 10 | Increment `g_PlayerX` on every call. When `g_AreaTransitionState` is 1, set player bytes 4–6 to 5, `0x40`, and 0, and clear player byte 1. |
+| 11 | Set `g_AreaTransitionState` to 4. |
+| 12 | Wait for `g_AreaTransitionState` to reach zero. |
 | 13 | Set scratchpad bytes at `0x1F8001CC` and `0x1F8001CD` to 1 and 20, and the halfword at `0x1F8001C6` to 2. Call `Seq_PrepareStage(0)` followed by `Thread_Open(1, D_8001F1C0)`. |
 | 14 | Call `Seq_StartStageDefault()`. |
 
@@ -198,7 +198,7 @@ when byte 7 of the created object equals 1.
 
 | Substate | Update |
 |---|---|
-| 1 | Redraw the values and wait for any bit in mask `0x6008` to be set in the scratchpad halfword at `0x1F8001FC`. If `D_8009C1B0`, `D_8009C133`, and `D_8009C173` are all `0xFF` and `D_8009C642` is nonzero, set `D_8009BCDD` to 3 and go to substate 11. Otherwise load the timer with 1 and go to substate 2. |
+| 1 | Redraw the values and wait for any bit in mask `0x6008` to be set in the scratchpad halfword at `0x1F8001FC`. If `D_8009C1B0`, `D_8009C133`, and `D_8009C173` are all `0xFF` and `D_8009C642` is nonzero, set `g_AreaTransitionState` to 3 and go to substate 11. Otherwise load the timer with 1 and go to substate 2. |
 | 2 | If `D_8009C1B0` is `0xFF`, skip to substate 4. Otherwise create index 0 and enter substate 3. |
 | 3 | Wait, then go to substate 9 with a timer of 1 if `D_8009C133` and `D_8009C173` equal `0xFF` and `D_8009C642` is nonzero. Otherwise set byte 4 of the created object to 3 and advance to substate 4. |
 | 4 | If `D_8009C133` is `0xFF`, skip to substate 6. Otherwise create index 1 and enter substate 5. |
@@ -206,9 +206,9 @@ when byte 7 of the created object equals 1.
 | 6 | If `D_8009C642` is nonzero, skip to substate 8. Otherwise create index 2 and enter substate 7. |
 | 7 | Wait. If `D_8009C173` is `0xFF`, enter substate 9 with a timer of 1. Otherwise set byte 4 of the created object to 3 and advance to substate 8. |
 | 8 | Create index 3 if `D_8009C173` differs from `0xFF`, or load the timer with 1 if it equals `0xFF`. Enter substate 9. |
-| 9 | Wait, set byte 7 of the object at offset `0x90` to 1, set `D_8009BCDD` to 3, and advance. |
-| 10 | Advance the record when `D_8009BCDD` equals 1. |
-| 11 | Redraw the values and advance the record when `D_8009BCDD` equals 1. |
+| 9 | Wait, set byte 7 of the object at offset `0x90` to 1, set `g_AreaTransitionState` to 3, and advance. |
+| 10 | Advance the record when `g_AreaTransitionState` equals 1. |
+| 11 | Redraw the values and advance the record when `g_AreaTransitionState` equals 1. |
 
 ## Sprite list drawing
 

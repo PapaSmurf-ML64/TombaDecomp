@@ -16,7 +16,7 @@ extern u8 D_8009C97C, D_8009C97D, D_8009C97E, D_8009C97F, D_8009C982, D_8009C983
 extern u8 g_RawPadBuf[];
 extern void func_8006A9EC(void *, void *);
 extern void func_80068A1C(void);
-extern u8 D_8009BCDD;
+extern u8 g_AreaTransitionState;
 extern s32 D_8009BCFC[][8];
 extern s16 g_HudFlashTimer;
 extern void Hud_UpdateGauges(u8 *);
@@ -3780,7 +3780,7 @@ void Hud_Init(void) {
         D_800B078C = D_800121C8;
     }
     *(u8 **)(p + 0x20) = D_8001224C;
-    *(u16 ***)(p + 0x24) = D_80012260;
+    *(u16 ***)(p + 0x24) = g_HudDigitAnims;
     *(s32 **)(p + 0x28) = D_800122B0;
     *(u8 **)(p + 0x2C) = D_800123F8;
     *(u16 **)(p + 0x30) = &D_80012650;
@@ -3878,9 +3878,9 @@ void Hud_UpdateGauges(u8 *p)
             break;
         }
         /* Keep each gauge array separate so GCC advances its own pointer. */
-#define CHARGE (D_800B07C8 + 4)
-#define FLASH_TIME (D_800B07C8 + 8)
-#define FLASH_FRAME (D_800B07C8 + 12)
+#define CHARGE (g_HudGaugeTimers + 4)
+#define FLASH_TIME (g_HudGaugeTimers + 8)
+#define FLASH_FRAME (g_HudGaugeTimers + 12)
 #ifdef VERSION_JP
 #define ITEM_COUNT (g_GemExp - 4)
 #define ITEM_GAUGE g_GemExp
@@ -3946,7 +3946,7 @@ void Hud_UpdateGauges(u8 *p)
                 }
             } else {
                 if (CHARGE[i]) {
-                    D_800B07C8[i] = 120;
+                    g_HudGaugeTimers[i] = 120;
                     CHARGE[i]--;
                     if (++ITEM_GAUGE[i] >= 60) {
                         if (ITEM_COUNT[i] == 9) {
@@ -3960,8 +3960,8 @@ void Hud_UpdateGauges(u8 *p)
                         }
                     }
                 }
-                if (D_800B07C8[i]) {
-                    D_800B07C8[i]--;
+                if (g_HudGaugeTimers[i]) {
+                    g_HudGaugeTimers[i]--;
                 }
                 if ((p + i)[0x64] && !--(p + i)[0x60]) {
                     if (++(p + i)[0x64] >= 4) {
@@ -4034,7 +4034,7 @@ void Score_Update(s32 value) {
 void Event_SetFlagAndSpawnMarker(s32 i, u8 v)
 {
     u8 *p;
-    D_800B07CC[i] = v;
+    g_HudGaugeCharge[i] = v;
     p = Actor_AllocEffect();
     if (p) {
         p[0] = 1;
@@ -4180,7 +4180,7 @@ s32 Event_TryStart(u8 *o, u8 b, s32 c)
         return 0;
     }
 #endif
-    if (g_PlayerControlMode != 3 && D_8009BCDD != 2) {
+    if (g_PlayerControlMode != 3 && g_AreaTransitionState != 2) {
         g_PlayerControlMode = 0;
         o[3] = b;
         o[5]++;
@@ -4254,16 +4254,16 @@ s32 Camera_TurnQuarter(Obj *obj) {
         if (turn->tick != 90) {
 #ifdef VERSION_JP
             if (++turn->tick == 46) {
-                D_8009BCA4 = 0;
-                D_8009BCDD = 3;
+                g_CameraTransitionFlag = 0;
+                g_AreaTransitionState = 3;
                 if (g_Stage == 0 || g_Stage == 3 || g_Stage == 4) {
                     Seq_PrepareStage(1);
                 }
             }
 #else
             if (++turn->tick == 26) {
-                D_8009BCA4 = 0;
-                D_8009BCDD = 3;
+                g_CameraTransitionFlag = 0;
+                g_AreaTransitionState = 3;
             }
 #endif
             do {
@@ -4324,7 +4324,7 @@ s32 Camera_TurnQuarter(Obj *obj) {
 #ifdef VERSION_JP
         if (turn->done) {
 #else
-        if (turn->done || D_8009BCDD == 1) {
+        if (turn->done || g_AreaTransitionState == 1) {
 #endif
             turn->step++;
         }

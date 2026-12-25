@@ -11,15 +11,15 @@ Functions are listed in address order.
 |---|---|---|
 | 8002EBC4 | Update the variant-0 sprite relative to its parent. | matched |
 | 8002ED1C | Select the variant-1 sprite animation and place it relative to the player. | matched |
-| 8002EF20 | Object state machine on +4 for a two-variant object (+3 = 0/1): 0 init anim (D_80014C94 / D_80014C8C), 1 run Obj_DispatchIfVisible then Obj_FollowParentOffset / Obj_FollowPlayerVariant1, 2 advance, 3 free. | matched |
+| 8002EF20 | Object state machine on +4 for a two-variant object (+3 = 0/1): 0 init anim (D_80014C94 / g_EffectDefaultAnim), 1 run Obj_DispatchIfVisible then Obj_FollowParentOffset / Obj_FollowPlayerVariant1, 2 advance, 3 free. | matched |
 | 8002F05C | Spawns a type-0x12 sprite child of `src` at integer (x, y, z), taking its frame/clut from g_CurrentEffect. | matched |
-| 8002F138 | If D_8009C260 is set, spawns a type-0x12 sprite at the player's position facing the same way (probably a shadow/effect). | matched |
+| 8002F138 | If g_ParasolEquipped is set, spawns a type-0x12 sprite at the player's position facing the same way (probably a shadow/effect). | matched |
 | 8002F220 | Maintain the player-aligned sprite and select its height. | matched |
 | 8002F404 | Object state machine on +4: 0 = place in front of the player (8 px toward its facing, 16 below) with anim D_80012354[type], 1 = animate (Obj_DispatchIfVisible/Anim_Tick) while +1 is set, 2 advance, 3 free. | matched |
 | 8002F56C | Initialize and update the timed rising sprite. | matched |
 | 8002F7C8 | Call the handler in D_8007C848 selected by state byte [3]. | matched |
 | 8002F804 | Spawns a type-0x13 child sprite of `src` at its position; mode a1 == 0 uses clut (0x80,0x1F0) and texture sp_EffectTexSlot, otherwise frame 0x14 with texture sp_CommonEffectModel one layer in front of the player. | matched |
-| 8002F948 | Clears D_8009C377 and runs the player's per-type routine (overlay code) selected by player type +2. Proposed name: `Player_RunTypeRoutine`. | matched |
+| 8002F948 | Clears g_PlayerInteractHit and runs the player's per-type routine (overlay code) selected by player type +2. Proposed name: `Player_RunTypeRoutine`. | matched |
 | 8002FA24 | Process the timed text command stream and pause inputs. Proposed name: `Text_ProcessCommands`. | matched |
 | 80030734 | Build the position list and return the text object allocated by Text_Create. | matched |
 | 8003076C | Like Text_CreateAtPos but with a caller-supplied last argument. | matched |
@@ -89,7 +89,7 @@ byte `0x1C`, and set byte `0x1D` to `0x4D`.
 | Constructor | Variant | Position and appearance |
 |---|---|---|
 | `Effect_SpawnTwoVariantChild` | 0 | Convert the supplied integer coordinates to 16.16. Copy the source's halfword at `0x2E` and retain its pointer at `0x90`. Read the frame and CLUT halfwords from offsets 8 and 10 of the block at `g_CurrentEffect`. |
-| `Player_SpawnShadowEffect` | 1 | Allocate only when `D_8009C260` is nonzero. Copy the player's 16.16 coordinates and low facing bit. Use frame zero and `GetClut(128, 499)`. |
+| `Player_SpawnShadowEffect` | 1 | Allocate only when `g_ParasolEquipped` is nonzero. Copy the player's 16.16 coordinates and low facing bit. Use frame zero and `GetClut(128, 499)`. |
 
 `Obj_UpdateTwoVariantSprite` uses byte 3 as the variant selector in
 lifecycle states 0 and 1. State 0 calls the corresponding
@@ -116,7 +116,7 @@ Mode 0 also stores `GetClut(0x80, 0x1F0)` at offset 8.
 `Obj_DispatchSubtype7C848` uses object byte 3 to index the handler array
 at `D_8007C848` and passes the object to that handler.
 
-`Player_RunTypeRoutine` clears `D_8009C377` before using the same
+`Player_RunTypeRoutine` clears `g_PlayerInteractHit` before using the same
 player callback selection described for text exit commands.
 It reads the player type from byte 2.
 
@@ -158,15 +158,15 @@ Each path loads the selected animation word into offset
 
 | Player condition | Animation source | Angle at `0x8C` |
 |---|---|---|
-| `g_PlayerSubstate` is 2, signed `D_800A5416` is at least −199, and `g_PlayerGroundState` is nonzero | `D_80014C8C` | Copy `g_PlayerRotZ` if `D_800A5416` is positive and the first halfword through `g_PlayerAnim` is `0x47`. |
-| `g_PlayerSubstate` is 4 and signed `D_800A5416` is at least −199 | `D_80014C8C` | Copy `g_PlayerRotZ` if `D_800A5416` is positive. |
+| `g_PlayerSubstate` is 2, signed `D_800A5416` is at least −199, and `g_PlayerGroundState` is nonzero | `g_EffectDefaultAnim` | Copy `g_PlayerRotZ` if `D_800A5416` is positive and the first halfword through `g_PlayerAnim` is `0x47`. |
+| `g_PlayerSubstate` is 4 and signed `D_800A5416` is at least −199 | `g_EffectDefaultAnim` | Copy `g_PlayerRotZ` if `D_800A5416` is positive. |
 | Other | `D_80014C90` | Add 32 to `g_PlayerRotZ` when bit 0 of `g_PlayerDirFlags` is clear or subtract 32 when it is set. Keep the low eight bits. |
 
 The update copies the player's integer X and Z and sets Y to
 the player's integer Y plus 4. The final value of object byte
 `0xF` is `g_PlayerDepth` plus a table offset. The first
 halfword through `g_PlayerAnim` indexes the signed-byte table
-at `D_80012014`. That result selects the offset byte in
+at `g_PlayerFrameToPose`. That result selects the offset byte in
 `D_80011F0D` with a stride of four. If `D_800A5461` is
 zero, the update sets lifecycle byte 4 to 3.
 
@@ -299,11 +299,11 @@ same update when they set the delay to 1.
 
 | Command | Operands | Effect |
 |---|---|---|
-| −14 | One halfword | Copy its low byte to `D_8009C377`. |
+| −14 | One halfword | Copy its low byte to `g_PlayerInteractHit`. |
 | −11 | None | Set halfword `0xB8` to 1. |
 | −10 | Two signed halfwords | Add them to the coordinates at `0xBE` and `0xC0` respectively. |
 | −9 | One halfword | Store it in `0xC8` (the palette/text index) and set the delay to 1. |
-| −8 | Two halfwords | Store them at `0xC6` and `0xB6`, replacing 8 with `0xFFFF` for the latter. Set `D_8009C377` to 1. |
+| −8 | Two halfwords | Store them at `0xC6` and `0xB6`, replacing 8 with `0xFFFF` for the latter. Set `g_PlayerInteractHit` to 1. |
 | −7 | One halfword | Use it as the next delay instead of forcing a one-tick delay. |
 | −6 | Two unsigned halfwords | Replace the dimensions at `0xC2` and `0xC4`, reset cursor halfwords to 8 and 6, and adjust the origin as described below. |
 | −5 | None | Release the text list indexed by `0xCA` through `ImageSlot_ReleaseList`, reset its count to 0, and reset cursor halfwords `0xCE` and `0xD0` to 8 and 6. |
@@ -325,7 +325,7 @@ Origin and offset writes retain the low 16 bits.
 
 ### Text exit and retry commands
 
-Commands −1, −2, and −13 clear `D_8009C377` and run the same
+Commands −1, −2, and −13 clear `g_PlayerInteractHit` and run the same
 player callback selection. Player byte `g_PlayerType` selects
 `info_SetModeDirAnim`, `info2_SetModeDirAnim`, or `func_800E8758`
 for values 1, 2, or 3. Each receives the player pointer,
@@ -394,7 +394,7 @@ the routine sets object byte 1 and calls `ObjList3_Push`.
 Only after that step does it check the optional lifetime at
 `0xD2`. The sentinel −1 disables it. Otherwise it decrements
 the lifetime and releases the list at exactly zero, clears
-`D_8009C377`, runs the player callback selection used by
+`g_PlayerInteractHit`, runs the player callback selection used by
 command −2, and assigns lifecycle state 3.
 
 ## Text object allocation
@@ -458,7 +458,7 @@ halfwords to obtain the origin at `0xBE` and `0xC0`
 and initializes the cursor at `0xCE` and `0xD0` to
 8 and 6.
 
-Byte `D_8009C9E4` selects delay reload values 6, 3, and 2
+Byte `g_TextSpeed` selects delay reload values 6, 3, and 2
 for modes 0, 1, and 2 respectively. Higher modes preserve
 the preexisting halfword at `0xB4`.
 
@@ -520,10 +520,10 @@ The primitive cursor advances by `0x44` for each packet.
 
 ## Type-`0x1C` text allocation
 
-`Text_AllocObject` sets `D_8009BCAB` to `0xFF` and scans
+`Text_AllocObject` sets `g_TextSlotIdx` to `0xFF` and scans
 text-list records 2, 1, and 0 in that order. It selects the
 first record whose count is −1 and stores its index in
-`D_8009BCAB` and the record's second halfword. If none is
+`g_TextSlotIdx` and the record's second halfword. If none is
 available, it returns null before attempting object allocation.
 
 Mode 1 calls `Sound_PlayGetChannel(12)` before allocation. Modes 2

@@ -5,7 +5,7 @@ extern s16 g_HudFlashTimer;
 extern u8 sp_DialogSkipLocked;
 void Task_SaveSubstatesAndTransition(s32);
 extern s32 D_80012354[];
-extern u8 D_80014C94[], D_80014C8C[];
+extern u8 D_80014C94[], g_EffectDefaultAnim[];
 /* Per-type sprite setup table (12-byte entries). */
 typedef struct {
     u16 unk0;   /* -> obj +0x1E */
@@ -80,7 +80,7 @@ void Obj_FollowParentOffset(u8 *o) {
     }
 }
 
-extern s8 D_80012014[];
+extern s8 g_PlayerFrameToPose[];
 extern u8 D_80011F0D[][4];
 
 /* Follow the player and select the variant-1 sprite's frame and rotation. */
@@ -90,7 +90,7 @@ void Obj_FollowPlayerVariant1(u8 *o) {
     obj->inView = g_Player.inView;
     obj->rot = 0;
     if (g_Player.substate == 2 && g_Player.velY2 >= -199 && g_Player.groundState) {
-        obj->anim = ((void **)D_80014C8C)[0];
+        obj->anim = ((void **)g_EffectDefaultAnim)[0];
         Anim_ReloadCountdown(obj);
 #ifdef VERSION_JP
         if (g_Player.velY2 > 0 && *(u16 *)g_Player.anim == 0x55) {
@@ -100,14 +100,14 @@ void Obj_FollowPlayerVariant1(u8 *o) {
             obj->rot = g_Player.rot;
         }
     } else if (g_Player.substate == 4 && g_Player.velY2 >= -199) {
-        obj->anim = ((void **)D_80014C8C)[0];
+        obj->anim = ((void **)g_EffectDefaultAnim)[0];
         Anim_ReloadCountdown(obj);
         if (g_Player.velY2 > 0) {
             obj->rot = g_Player.rot;
         }
     } else {
         s32 angle;
-        obj->anim = ((void **)D_80014C8C)[1];
+        obj->anim = ((void **)g_EffectDefaultAnim)[1];
         Anim_ReloadCountdown(obj);
         angle = g_Player.rot;
         obj->rot = (g_Player.dirFlags & 1 ? angle - 32 : angle + 32) & 0xFF;
@@ -116,13 +116,13 @@ void Obj_FollowPlayerVariant1(u8 *o) {
     obj->y.h.i = g_Player.y.h.i + 4;
     obj->xRef2->h.i = g_Player.xRef2->h.i;
     obj->depth = g_Player.depth + 1;
-    obj->depth = g_Player.depth + D_80011F0D[D_80012014[*(u16 *)g_Player.anim]][0];
+    obj->depth = g_Player.depth + D_80011F0D[g_PlayerFrameToPose[*(u16 *)g_Player.anim]][0];
     if (!g_Player.padC8[1]) {
         obj->state = 3;
     }
 }
 
-/* Object state machine on +4 for a two-variant object (+3 = 0/1): 0 init anim (D_80014C94 / D_80014C8C), 1 run Obj_DispatchIfVisible then Obj_FollowParentOffset / Obj_FollowPlayerVariant1, 2 advance, 3 free. */
+/* Object state machine on +4 for a two-variant object (+3 = 0/1): 0 init anim (D_80014C94 / g_EffectDefaultAnim), 1 run Obj_DispatchIfVisible then Obj_FollowParentOffset / Obj_FollowPlayerVariant1, 2 advance, 3 free. */
 void Obj_UpdateTwoVariantSprite(u8 *o) {
     switch (o[4]) {
     case 0:
@@ -135,7 +135,7 @@ void Obj_UpdateTwoVariantSprite(u8 *o) {
             o[6] = 0;
             break;
         case 1:
-            *(u8 **)(o + 0x24) = D_80014C8C;
+            *(u8 **)(o + 0x24) = g_EffectDefaultAnim;
             Anim_ReloadCountdown((Obj *)o);
             o[4] = 1;
             o[5] = 1;
@@ -195,10 +195,10 @@ void Effect_SpawnTwoVariantChild(Obj *src, s32 x, s32 y, s32 z) {
     }
 }
 
-/* If D_8009C260 is set, spawns a type-0x12 sprite at the player's position facing the same way (probably a shadow/effect). */
+/* If g_ParasolEquipped is set, spawns a type-0x12 sprite at the player's position facing the same way (probably a shadow/effect). */
 void Player_SpawnShadowEffect(void) {
     Obj *o;
-    if (D_8009C260 != 0) {
+    if (g_ParasolEquipped != 0) {
         o = (Obj *)Actor_AllocEffect();
         if (o != NULL) {
             o->active = 1;
@@ -454,10 +454,10 @@ void Effect_SpawnSubtypeDispatchChild(Obj *src, s16 mode, s32 param) {
 }
 
 #ifndef VERSION_JP
-/* Clears D_8009C377 and runs the player's per-type routine (overlay code) selected by player type +2. */
+/* Clears g_PlayerInteractHit and runs the player's per-type routine (overlay code) selected by player type +2. */
 void Player_RunTypeRoutine(void) {
     u8 *t = &g_Player.type;
-    D_8009C377 = 0;
+    g_PlayerInteractHit = 0;
     switch (*t) {
     case 0:
         if (g_Stage == 9) {
@@ -496,7 +496,7 @@ extern s16 D_jp_80075ACC[];
 #define TEXT_RESET_PLAYER() \
     { \
         s32 ptype = g_PlayerType; \
-        D_8009C377 = 0; \
+        g_PlayerInteractHit = 0; \
         switch (ptype) { \
         case 0: \
             if (g_Stage == 9) { \
@@ -587,7 +587,7 @@ void Text_ProcessCommands(Obj *obj) {
                     break;
 #ifndef VERSION_JP
                 case -14:
-                    D_8009C377 = *t->text.commands++;
+                    g_PlayerInteractHit = *t->text.commands++;
                     *(s16 *)((u8 *)t + 0x20) = 1;
                     break;
 #endif
@@ -659,7 +659,7 @@ void Text_ProcessCommands(Obj *obj) {
                     if (t->text.unkB6 == 8) {
                         t->text.unkB6 = 0xFFFF;
                     }
-                    D_8009C377 = 1;
+                    g_PlayerInteractHit = 1;
 #endif
                     t->obj.timer = 1;
                     break;
@@ -944,7 +944,7 @@ void *Text_Create(s32 group, s32 message, void *pos, s32 mode, s32 arg) {
                     t->obj.y.w = coords[3] << 16;
                     t->obj.z.w = 0;
                 }
-                switch (D_8009C9E4) {
+                switch (g_TextSpeed) {
                 case 0:
 #ifdef VERSION_JP
                     t->text.delay = 12;

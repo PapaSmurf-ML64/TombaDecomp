@@ -38,9 +38,9 @@ void x10_ProjectSpriteAreaSpecificParallax(Obj *obj) {
         }
         x = obj->originX - sp_ViewLeft + (g_CamScrollMode >> 8) * 4;
 #ifdef VERSION_EU
-        y = obj->originY - sp_ViewY[6] - (D_800A38D8 >> 8) * 8;
+        y = obj->originY - sp_ViewY[6] - (g_CamPitchOffset >> 8) * 8;
 #else
-        y = obj->originY - sp_ViewY[0] - (D_800A38D8 >> 8) * 8;
+        y = obj->originY - sp_ViewY[0] - (g_CamPitchOffset >> 8) * 8;
 #endif
         switch (g_Area) {
         case 0:
@@ -105,7 +105,7 @@ void x10_DrawSpriteHalfOffsetCam(Obj *p) {
         u16 cameraX = sp_ViewLeft;
 #ifdef VERSION_EU
         u16 cameraY = sp_ViewY[6];
-        s32 shakeY = D_800A38D8;
+        s32 shakeY = g_CamPitchOffset;
 
         obj->inView = 1;
         x = obj->originX - cameraX;

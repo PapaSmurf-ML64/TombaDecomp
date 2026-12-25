@@ -160,7 +160,7 @@ void DialogueObj_Update(Obj *obj) {
                 if (obj->subtype == 20 && !D_8009C13D) {
                     Audio_StartUncachedEntry(49, 0, 0);
                 }
-            } else if (obj->subtype == 1 && (g_AbilityFlags & 1) && D_8009BC98[0] == 1) {
+            } else if (obj->subtype == 1 && (g_AbilityFlags & 1) && g_PlayerTempFlags[0] == 1) {
                 obj->substate++;
             }
             break;
@@ -180,7 +180,7 @@ void DialogueObj_Update(Obj *obj) {
             }
             break;
         case 4:
-            if (D_8009BC98[0] >= 2) {
+            if (g_PlayerTempFlags[0] >= 2) {
                 obj->substate = 0;
             }
             break;
@@ -247,7 +247,7 @@ void Prop_SpawnSubtypeOverlayWithProg(s32 kind, s16 x, s16 y, s16 z) {
             obj->substate = 1;
         } else {
             obj->substate = id;
-            D_8009C25F = 1;
+            g_BucketEquipped = 1;
         }
         obj->substate2 = 0;
         if (g_AbilityFlags & 0x100) {

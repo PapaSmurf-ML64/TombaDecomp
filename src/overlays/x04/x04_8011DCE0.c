@@ -1496,7 +1496,7 @@ void x04_MoveFacingDirIncreasingSpeed(Obj *obj) {
         if (--obj->timer == -1) {
             obj->onFlaggedCell = 1;
             obj->velX = 640;
-            obj->moveTable = D_8007725C;
+            obj->moveTable = g_MoveTableBounceE;
             obj->hitFlag = 0;
             obj->substate3++;
             *(u16 *)&obj->actionId = 17;

@@ -618,7 +618,7 @@ void x10_MovePlayerDialogSeqRequest(Obj *obj) {
             g_NextEntry = 3;
             g_NextArea = 0;
             g_GameState.unk3D = 3;
-            D_8009BCA4 = 0;
+            g_CameraTransitionFlag = 0;
             obj->substate2++;
         }
         break;

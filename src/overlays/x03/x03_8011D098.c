@@ -2155,7 +2155,7 @@ void x03_AccelPastCamSlowDown(Obj *obj) {
         if (--obj->timer == -1) {
             obj->onFlaggedCell = 1;
             obj->velX = 640;
-            obj->moveTable = D_8007725C;
+            obj->moveTable = g_MoveTableBounceE;
             obj->hitFlag = 0;
             obj->substate3++;
             *(s16 *)&obj->actionId = 12;
@@ -3635,7 +3635,7 @@ void x03_TrackBouncingObjTriggerEvent(Obj *obj) {
             g_PlayerSubstate = 0;
             g_PlayerSubstate2 = 0;
             g_FadeMode = 3;
-            D_800A38D0 = 0;
+            g_CamTargetOffset = 0;
         } while (0);
         do {
             x = obj->xRef;

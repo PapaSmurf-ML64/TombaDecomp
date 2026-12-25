@@ -25,9 +25,9 @@
 #endif
 
 #ifdef VERSION_JP
-#define CLEAR_HOLD_STATE(o) D_8009BC9C = 0; (o)->actionId = 0
+#define CLEAR_HOLD_STATE(o) g_PlayerAttachObj = 0; (o)->actionId = 0
 #else
-#define CLEAR_HOLD_STATE(o) (o)->actionId = 0; D_8009BC9C = 0
+#define CLEAR_HOLD_STATE(o) (o)->actionId = 0; g_PlayerAttachObj = 0
 #endif
 
 #ifdef VERSION_JP
@@ -54,9 +54,9 @@ void common_SetHorizSpeedFromPad(Obj *);
 void common_AdjustVertSpeedDownPad(Obj *);
 void common_SetAnimFromStatus(Obj *);
 extern Obj *g_HeldObj;
-extern u8 D_80010DB0[];
+extern u8 g_PlayerJumpAnim[];
 
-extern u8 D_800108A8[];
+extern u8 g_PlayerIdleAnim[];
 extern u8 D_80114570[];
 extern u8 D_80114578[];
 void common_SpawnShortAreaEffect(s32, s32, s32, s32);
@@ -232,11 +232,11 @@ void common_StepAngleTowardTable(Obj *o) {
     }
 }
 
-/* Probably: play sound 0x1C, start animation D_80010DB0, reset and enter sub-state 5. */
+/* Probably: play sound 0x1C, start animation g_PlayerJumpAnim, reset and enter sub-state 5. */
 void common_StartAnimDB0Sub5(Obj *o) {
     Sound_Play2(0x1C, 0x7F);
     o->groundState = 0;
-    o->anim = D_80010DB0;
+    o->anim = g_PlayerJumpAnim;
     Anim_Step(o, 4);
     o->originX = 0;
     o->originY = 0;
@@ -537,7 +537,7 @@ void common_HandControlToObj47C(Obj *o) {
 }
 #endif
 
-extern s32 D_8009BC9C;
+extern s32 g_PlayerAttachObj;
 
 /* Probably: like common_HandControlToObj47C (hand control to g_PlayerThrownObj), then clear more state; sets 0xC7. */
 void common_HandControlAndClear(Obj *o) {
@@ -854,7 +854,7 @@ void common_SwitchAnimMapFrame(Obj *o, u16 animation) {
 
     switch (animation) {
     case 0:
-        o->anim = D_800108A8;
+        o->anim = g_PlayerIdleAnim;
         Anim_ReloadCountdown(o);
         break;
     case 1:
@@ -1053,49 +1053,49 @@ typedef struct {
 /* The shared animation table precedes the area jump tables. */
 const CommonAnimations D_800E7764 = {{
 #ifdef VERSION_JP
-    D_800108A8, D_800108A8 + 0x48, D_800108A8 + 0xBC, D_800108A8 + 0x140,
-    D_800108A8 - 0x1D4, D_800108A8 + 0x46C, D_800108A8 + 0x398, D_800108A8 + 0x374,
-    D_800108A8 + 0x82C, D_800108A8 - 0xCC, D_800108A8 - 0xA4, D_800108A8 - 0x9C,
-    D_800108A8 - 0x34, D_800108A8 - 0x1B4, D_800108A8 - 0x1A4, D_800108A8 - 0x14C,
-    D_800108A8 + 0x238, D_800108A8 - 0x24, D_800108A8 - 0x18, D_800108A8,
-    D_800108A8 + 0x4A0, D_800108A8 + 0x4A8, D_800108A8 + 0x4B0, D_800108A8 + 0x4B8,
-    D_800108A8 + 0x4EC, D_800108A8 + 0x4F4, D_800108A8 + 0x1C4, D_800108A8 + 0x4B0,
-    D_800108A8 + 0x4B0, D_800108A8 - 0xD4, D_800108A8 + 0x2D0, D_800108A8 + 0x424,
-    D_800108A8 + 0x7B8, D_800108A8 + 0x8DC, D_800108A8 + 0x78C, D_800108A8 + 0x31C,
-    D_800108A8 - 0x214, D_800108A8 + 0x51C, D_800108A8 + 0x844, D_800108A8 + 0x878,
-    D_800108A8 + 0x7A4, D_800108A8 + 0x920, D_800108A8 + 0x1D4, D_800108A8 + 0x954,
-    D_800108A8 + 0x998, D_800108A8 - 0x68, D_800108A8 + 0x304, D_800108A8 + 0x260,
-    D_800108A8 + 0x8BC, D_800108A8 + 0x6C0, D_800108A8 + 0x740, D_800108A8 + 0x758,
-    D_800108A8 + 0x768, D_800108A8 + 0x9DC, D_800108A8 + 0xA00, D_800108A8 + 0x288,
-    D_800108A8 + 0x89C, D_800108A8 + 0xA80, D_800108A8 + 0xA90, D_800108A8 + 0xAA0,
-    D_800108A8 + 0xAA8, D_800108A8 + 0xAB8, D_800108A8 + 0xAD8, D_800108A8 + 0xAFC,
-    D_800108A8 + 0xB04, D_800108A8 + 0xB0C, D_800108A8 + 0xB40, D_800108A8 + 0xB54,
-    D_800108A8 + 0xC18, D_800108A8 + 0xC4C, D_800108A8 + 0xC7C, D_800108A8 + 0xBB4,
-    D_800108A8 + 0x10, D_800108A8 + 0x8
+    g_PlayerIdleAnim, g_PlayerIdleAnim + 0x48, g_PlayerIdleAnim + 0xBC, g_PlayerIdleAnim + 0x140,
+    g_PlayerIdleAnim - 0x1D4, g_PlayerIdleAnim + 0x46C, g_PlayerIdleAnim + 0x398, g_PlayerIdleAnim + 0x374,
+    g_PlayerIdleAnim + 0x82C, g_PlayerIdleAnim - 0xCC, g_PlayerIdleAnim - 0xA4, g_PlayerIdleAnim - 0x9C,
+    g_PlayerIdleAnim - 0x34, g_PlayerIdleAnim - 0x1B4, g_PlayerIdleAnim - 0x1A4, g_PlayerIdleAnim - 0x14C,
+    g_PlayerIdleAnim + 0x238, g_PlayerIdleAnim - 0x24, g_PlayerIdleAnim - 0x18, g_PlayerIdleAnim,
+    g_PlayerIdleAnim + 0x4A0, g_PlayerIdleAnim + 0x4A8, g_PlayerIdleAnim + 0x4B0, g_PlayerIdleAnim + 0x4B8,
+    g_PlayerIdleAnim + 0x4EC, g_PlayerIdleAnim + 0x4F4, g_PlayerIdleAnim + 0x1C4, g_PlayerIdleAnim + 0x4B0,
+    g_PlayerIdleAnim + 0x4B0, g_PlayerIdleAnim - 0xD4, g_PlayerIdleAnim + 0x2D0, g_PlayerIdleAnim + 0x424,
+    g_PlayerIdleAnim + 0x7B8, g_PlayerIdleAnim + 0x8DC, g_PlayerIdleAnim + 0x78C, g_PlayerIdleAnim + 0x31C,
+    g_PlayerIdleAnim - 0x214, g_PlayerIdleAnim + 0x51C, g_PlayerIdleAnim + 0x844, g_PlayerIdleAnim + 0x878,
+    g_PlayerIdleAnim + 0x7A4, g_PlayerIdleAnim + 0x920, g_PlayerIdleAnim + 0x1D4, g_PlayerIdleAnim + 0x954,
+    g_PlayerIdleAnim + 0x998, g_PlayerIdleAnim - 0x68, g_PlayerIdleAnim + 0x304, g_PlayerIdleAnim + 0x260,
+    g_PlayerIdleAnim + 0x8BC, g_PlayerIdleAnim + 0x6C0, g_PlayerIdleAnim + 0x740, g_PlayerIdleAnim + 0x758,
+    g_PlayerIdleAnim + 0x768, g_PlayerIdleAnim + 0x9DC, g_PlayerIdleAnim + 0xA00, g_PlayerIdleAnim + 0x288,
+    g_PlayerIdleAnim + 0x89C, g_PlayerIdleAnim + 0xA80, g_PlayerIdleAnim + 0xA90, g_PlayerIdleAnim + 0xAA0,
+    g_PlayerIdleAnim + 0xAA8, g_PlayerIdleAnim + 0xAB8, g_PlayerIdleAnim + 0xAD8, g_PlayerIdleAnim + 0xAFC,
+    g_PlayerIdleAnim + 0xB04, g_PlayerIdleAnim + 0xB0C, g_PlayerIdleAnim + 0xB40, g_PlayerIdleAnim + 0xB54,
+    g_PlayerIdleAnim + 0xC18, g_PlayerIdleAnim + 0xC4C, g_PlayerIdleAnim + 0xC7C, g_PlayerIdleAnim + 0xBB4,
+    g_PlayerIdleAnim + 0x10, g_PlayerIdleAnim + 0x8
 #else
-    D_800108A8, D_800108A8 + 0xCC, D_800108A8 + 0x140, D_800108A8 + 0x1C4,
-    D_800108A8 + 0x3A0, D_800108A8 + 0x620, D_800108A8 + 0x4C4, D_800108A8 + 0x4A0,
-    D_800108A8 + 0x9E8, D_800108A8 + 0x508, D_800108A8 + 0x598, D_800108A8 + 0x5A0,
-    D_800108A8 + 0x608, D_800108A8 + 0x3C8, D_800108A8 + 0x3D8, D_800108A8 + 0x438,
-    D_800108A8 + 0x2BC, D_800108A8 + 0x99C, D_800108A8 + 0x9A8, D_800108A8,
-    D_800108A8 + 0x698, D_800108A8 + 0x6A0, D_800108A8 + 0x6A8, D_800108A8 + 0x6B0,
-    D_800108A8 + 0x6E4, D_800108A8 + 0x6EC, D_800108A8 + 0x248, D_800108A8 + 0x6A8,
-    D_800108A8 + 0x6A8, D_800108A8 + 0x430, D_800108A8 + 0x354, D_800108A8 + 0x558,
-    D_800108A8 + 0x950, D_800108A8 + 0xA98, D_800108A8 + 0x924, D_800108A8 + 0x498,
-    D_800108A8 + 0x8C, D_800108A8 + 0x714, D_800108A8 + 0xA00, D_800108A8 + 0xA34,
-    D_800108A8 + 0x93C, D_800108A8 + 0xADC, D_800108A8 + 0x258, D_800108A8 + 0xB10,
-    D_800108A8 + 0xB54, D_800108A8 + 0x5D4, D_800108A8 + 0x388, D_800108A8 + 0x2E4,
-    D_800108A8 + 0xA78, D_800108A8 + 0x858, D_800108A8 + 0x8D8, D_800108A8 + 0x8F0,
-    D_800108A8 + 0x900, D_800108A8 + 0xB98, D_800108A8 + 0xBBC, D_800108A8 + 0x30C,
-    D_800108A8 + 0xA58, D_800108A8 + 0xCC0, D_800108A8 + 0xCD0, D_800108A8 + 0xCE0,
-    D_800108A8 + 0xCE8, D_800108A8 + 0xCF8, D_800108A8, D_800108A8,
-    D_800108A8, D_800108A8 + 0xEB8, D_800108A8 + 0xEEC, D_800108A8 + 0xD70,
-    D_800108A8 + 0xE34, D_800108A8 + 0xE68, D_800108A8, D_800108A8 + 0xDD0,
-    D_800108A8 + 0x5C, D_800108A8 + 0x54, D_800108A8 + 0xF18, D_800108A8 + 0xF34,
-    D_800108A8 + 0xF4C, D_800108A8 + 0xD18, D_800108A8 + 0xC94, D_800108A8 + 0xD28,
-    D_800108A8 + 0xF5C, D_800108A8 + 0xF70, D_800108A8 + 0xFC8, D_800108A8 + 0xFE8,
-    D_800108A8 + 0xFF8, D_800108A8 + 0x1008, D_800108A8 + 0x1010, D_800108A8 + 0x1020,
-    D_800108A8 + 0x1028, D_800108A8 + 0x1028,
+    g_PlayerIdleAnim, g_PlayerIdleAnim + 0xCC, g_PlayerIdleAnim + 0x140, g_PlayerIdleAnim + 0x1C4,
+    g_PlayerIdleAnim + 0x3A0, g_PlayerIdleAnim + 0x620, g_PlayerIdleAnim + 0x4C4, g_PlayerIdleAnim + 0x4A0,
+    g_PlayerIdleAnim + 0x9E8, g_PlayerIdleAnim + 0x508, g_PlayerIdleAnim + 0x598, g_PlayerIdleAnim + 0x5A0,
+    g_PlayerIdleAnim + 0x608, g_PlayerIdleAnim + 0x3C8, g_PlayerIdleAnim + 0x3D8, g_PlayerIdleAnim + 0x438,
+    g_PlayerIdleAnim + 0x2BC, g_PlayerIdleAnim + 0x99C, g_PlayerIdleAnim + 0x9A8, g_PlayerIdleAnim,
+    g_PlayerIdleAnim + 0x698, g_PlayerIdleAnim + 0x6A0, g_PlayerIdleAnim + 0x6A8, g_PlayerIdleAnim + 0x6B0,
+    g_PlayerIdleAnim + 0x6E4, g_PlayerIdleAnim + 0x6EC, g_PlayerIdleAnim + 0x248, g_PlayerIdleAnim + 0x6A8,
+    g_PlayerIdleAnim + 0x6A8, g_PlayerIdleAnim + 0x430, g_PlayerIdleAnim + 0x354, g_PlayerIdleAnim + 0x558,
+    g_PlayerIdleAnim + 0x950, g_PlayerIdleAnim + 0xA98, g_PlayerIdleAnim + 0x924, g_PlayerIdleAnim + 0x498,
+    g_PlayerIdleAnim + 0x8C, g_PlayerIdleAnim + 0x714, g_PlayerIdleAnim + 0xA00, g_PlayerIdleAnim + 0xA34,
+    g_PlayerIdleAnim + 0x93C, g_PlayerIdleAnim + 0xADC, g_PlayerIdleAnim + 0x258, g_PlayerIdleAnim + 0xB10,
+    g_PlayerIdleAnim + 0xB54, g_PlayerIdleAnim + 0x5D4, g_PlayerIdleAnim + 0x388, g_PlayerIdleAnim + 0x2E4,
+    g_PlayerIdleAnim + 0xA78, g_PlayerIdleAnim + 0x858, g_PlayerIdleAnim + 0x8D8, g_PlayerIdleAnim + 0x8F0,
+    g_PlayerIdleAnim + 0x900, g_PlayerIdleAnim + 0xB98, g_PlayerIdleAnim + 0xBBC, g_PlayerIdleAnim + 0x30C,
+    g_PlayerIdleAnim + 0xA58, g_PlayerIdleAnim + 0xCC0, g_PlayerIdleAnim + 0xCD0, g_PlayerIdleAnim + 0xCE0,
+    g_PlayerIdleAnim + 0xCE8, g_PlayerIdleAnim + 0xCF8, g_PlayerIdleAnim, g_PlayerIdleAnim,
+    g_PlayerIdleAnim, g_PlayerIdleAnim + 0xEB8, g_PlayerIdleAnim + 0xEEC, g_PlayerIdleAnim + 0xD70,
+    g_PlayerIdleAnim + 0xE34, g_PlayerIdleAnim + 0xE68, g_PlayerIdleAnim, g_PlayerIdleAnim + 0xDD0,
+    g_PlayerIdleAnim + 0x5C, g_PlayerIdleAnim + 0x54, g_PlayerIdleAnim + 0xF18, g_PlayerIdleAnim + 0xF34,
+    g_PlayerIdleAnim + 0xF4C, g_PlayerIdleAnim + 0xD18, g_PlayerIdleAnim + 0xC94, g_PlayerIdleAnim + 0xD28,
+    g_PlayerIdleAnim + 0xF5C, g_PlayerIdleAnim + 0xF70, g_PlayerIdleAnim + 0xFC8, g_PlayerIdleAnim + 0xFE8,
+    g_PlayerIdleAnim + 0xFF8, g_PlayerIdleAnim + 0x1008, g_PlayerIdleAnim + 0x1010, g_PlayerIdleAnim + 0x1020,
+    g_PlayerIdleAnim + 0x1028, g_PlayerIdleAnim + 0x1028,
 #endif
 }};
 
@@ -1475,7 +1475,7 @@ void common_PlayerAreaInit(Obj *o) {
         if (g_GameState.unk6CE) {
             o->subtype = 2;
         }
-        if (D_8009C26E) {
+        if (g_MouseFormActive) {
             o->subtype = 1;
         } else {
             g_GameState.unk97B &= 3;
@@ -1486,7 +1486,7 @@ void common_PlayerAreaInit(Obj *o) {
         o->unk9A = g_GameState.unk38;
         o->health = g_GameState.unk38;
         o->model = sp_TexSlots[0];
-        o->anim = D_800108A8;
+        o->anim = g_PlayerIdleAnim;
         Anim_ReloadCountdown(o);
         o->substate++;
         if (g_GameState.unk5C0) {
@@ -1913,7 +1913,7 @@ int rand(void);
 void common_UpdateSelectedAnim76(Obj *o) {
     u8 *h;
 
-    switch (D_8009C377) {
+    switch (g_PlayerInteractHit) {
     case 1:
         if (!(rand() & 63)) {
             h = g_PlayerWork;
@@ -2069,7 +2069,7 @@ void common_PlayerStandingUpdate(Obj *o) {
             }
             Anim_Tick(o);
 #else
-            if (D_8009C377) {
+            if (g_PlayerInteractHit) {
                 common_UpdateSelectedAnim76(o);
             } else {
                 action = common_SelectActionAndAnim(o);
@@ -2768,7 +2768,7 @@ void common_DecelSaveSpeedRelease(Obj *o) {
     o->rot = common_slopeRotTable[o->slopeAngle];
     o->unkA5 = 0;
     *(u16 *)(g_PlayerWork + 0x20) = 0;
-    if (D_8009C26E && o->subtype != 1) {
+    if (g_MouseFormActive && o->subtype != 1) {
         o->subtype = 1;
         if (D_8009C1C9 != 255) {
             Audio_InvalidateAndRestart(189, 1);
@@ -2973,7 +2973,7 @@ void common_PlayerAirborneUpdateA(Obj *o) {
             o->rot = common_slopeRotTable[o->slopeAngle];
             o->unkA5 = 0;
             *(u16 *)(g_PlayerWork + 0x20) = 0;
-            if (D_8009C26E && o->subtype != 1) {
+            if (g_MouseFormActive && o->subtype != 1) {
                 o->subtype = 1;
                 if (D_8009C1C9 != 255) {
                     Audio_InvalidateAndRestart(189, 1);
@@ -3039,7 +3039,7 @@ void common_PlayerAirborneUpdateA(Obj *o) {
             o->rot = common_slopeRotTable[o->slopeAngle];
             o->unkA5 = 0;
             *(u16 *)(g_PlayerWork + 0x20) = 0;
-            if (D_8009C26E && o->subtype != 1) {
+            if (g_MouseFormActive && o->subtype != 1) {
                 o->subtype = 1;
                 if (D_8009C1C9 != 255) {
                     Audio_InvalidateAndRestart(189, 1);
@@ -4019,7 +4019,7 @@ void common_StartFadeSfxCopyObjByte(s16 a) {
 }
 #endif
 
-extern u8 D_80011268[];
+extern u8 g_PlayerClimbAnim[];
 extern u8 D_801146D8[];
 void common_MapHeldDirToFacingAngle(Obj *);
 void common_SelectFacingAngleTable(Obj *);
@@ -4299,7 +4299,7 @@ void common_PlayerSwingSpinGrab(Obj *o) {
             angle = raw;
             ((Obj *)hud)->dirFlags = ff;
             {
-                register u8 *tbl asm("v1") = D_80011268;
+                register u8 *tbl asm("v1") = g_PlayerClimbAnim;
                 o->anim = tbl;
             }
             raw = (raw >> 2) & 0x3F;
@@ -4421,7 +4421,7 @@ void common_PlayerSwingSpinGrab(Obj *o) {
             angle = raw;
             ((Obj *)hud)->dirFlags = ff;
             {
-                register u8 *tbl asm("v1") = D_80011268;
+                register u8 *tbl asm("v1") = g_PlayerClimbAnim;
                 o->anim = tbl;
             }
             raw = (raw >> 2) & 0x3F;
@@ -4560,7 +4560,7 @@ void common_PlayerSwingSpinGrab(Obj *o) {
             animPhase = phase;
             common_OrbitOriginSignedRotA(arg0, animPhase, angle);
         }
-        o->anim = D_80011268;
+        o->anim = g_PlayerClimbAnim;
         if (o->dirFlags & 1) {
             /* Keep the shifted phase in v1 so s1 is not clobbered and both stores cross-jump. */
             register s32 step asm("v1");
@@ -4673,7 +4673,7 @@ void common_PlayerSwingSpinGrab(Obj *o) {
             animPhase = phase;
             common_OrbitOriginSignedRotA(arg0, animPhase, angle);
         }
-        o->anim = D_80011268;
+        o->anim = g_PlayerClimbAnim;
         if (o->dirFlags & 1) {
             /* Keep the shifted phase in v1 so s1 is not clobbered and both stores cross-jump. */
             register s32 step asm("v1");
@@ -5068,7 +5068,7 @@ void common_PlaceOnCircle(Obj *o, s32 a) {
     }
 }
 
-extern u8 D_80011268[];
+extern u8 g_PlayerClimbAnim[];
 
 /* Swing around a moving target and release when contact is detected. */
 void common_PlayerSwingMovingTarget(Obj *o) {
@@ -5152,7 +5152,7 @@ void common_PlayerSwingMovingTarget(Obj *o) {
         }
         rotation = (s16)o->unkB6 >> 4;
         *(u16 *)(g_PlayerWork + 46) = 65535;
-        o->anim = D_80011268;
+        o->anim = g_PlayerClimbAnim;
         Anim_Step(o, 0);
         g_PlayerWork[1] = 24;
         hit = common_RecordTargetTestGrab(o);
@@ -5356,12 +5356,12 @@ void common_PlayerSwingMovingTarget(Obj *o) {
     common_ResetMotionPickReleaseAnim(o);
 }
 
-/* Probably: play sound 0x1C, start animation D_80010DB0, set 0x8C from index table, next sub-state. */
+/* Probably: play sound 0x1C, start animation g_PlayerJumpAnim, set 0x8C from index table, next sub-state. */
 void common_StartAnimDB0NextSub(Obj *o) {
     Sound_Play2(0x1C, 0x7F);
     o->groundState = 0;
     o->unkAA = 0;
-    o->anim = D_80010DB0;
+    o->anim = g_PlayerJumpAnim;
     Anim_Step(o, 4);
     o->rotY = 0;
     o->rot = common_slopeRotTable[o->slopeAngle];
@@ -5437,7 +5437,7 @@ void common_PlayerJumpRotOrFall(Obj *o) {
         if (o->dirFlags & 1) {
             o->rotY += 32;
             if (o->rotY > 352) {
-                o->anim = D_80010DB0;
+                o->anim = g_PlayerJumpAnim;
                 Anim_Step(o, 3);
                 o->rotY = 256;
                 o->timer = 12;
@@ -5446,7 +5446,7 @@ void common_PlayerJumpRotOrFall(Obj *o) {
         } else {
             o->rotY -= 32;
             if (o->rotY < 160) {
-                o->anim = D_80010DB0;
+                o->anim = g_PlayerJumpAnim;
                 Anim_Step(o, 3);
                 o->rotY = 256;
                 o->timer = 12;
@@ -5460,7 +5460,7 @@ void common_PlayerJumpRotOrFall(Obj *o) {
         if (o->hitFlag || Coll_ProbeGroundThreePoints(o, 0, 0)) {
             Sound_Play2(28, 127);
             o->groundState = 0;
-            o->anim = D_80010DB0;
+            o->anim = g_PlayerJumpAnim;
             Anim_Step(o, 4);
             o->originX = 0;
             o->originY = 0;
@@ -5490,7 +5490,7 @@ void common_PlayerJumpRotOrFall(Obj *o) {
             Sound_Play2(28, 127);
             o->groundState = 0;
             o->unkAA = 0;
-            o->anim = D_80010DB0;
+            o->anim = g_PlayerJumpAnim;
             Anim_Step(o, 4);
             o->rotY = 0;
             o->rot = common_slopeRotTable[o->slopeAngle];
@@ -5513,7 +5513,7 @@ void common_PlayerJumpRotOrFall(Obj *o) {
             o->velX2 = 0;
             o->velY2 = 0;
             o->rot = common_slopeRotTable[o->slopeAngle];
-            o->anim = D_800108A8;
+            o->anim = g_PlayerIdleAnim;
             Anim_ReloadCountdown(o);
             o->substate = 0;
             o->substate2 = 0;
@@ -5522,26 +5522,26 @@ void common_PlayerJumpRotOrFall(Obj *o) {
     }
 }
 
-/* Probably: play sound 0x1C, start animation D_80010DB0, set 0x8C from index table, sub-state 5. */
+/* Probably: play sound 0x1C, start animation g_PlayerJumpAnim, set 0x8C from index table, sub-state 5. */
 void common_StartAnimDB0Sub5Table(Obj *o) {
     Sound_Play2(0x1C, 0x7F);
     o->groundState = 0;
     o->unkAA = 0;
-    o->anim = D_80010DB0;
+    o->anim = g_PlayerJumpAnim;
     Anim_Step(o, 1);
     o->rotY = 0;
     o->rot = common_slopeRotTable[o->slopeAngle];
     o->substate2 = 5;
 }
 
-/* Probably: start an attack state (sound 0x1C, anim D_80010DB0, nudge x by 12 in facing direction). */
+/* Probably: start an attack state (sound 0x1C, anim g_PlayerJumpAnim, nudge x by 12 in facing direction). */
 void common_StartAttackNudge12(Obj *o) {
     s32 x;
     Fix32 *p;
     Sound_Play2(0x1C, 0x7F);
     o->groundState = 0;
     o->unkAA = 0;
-    o->anim = D_80010DB0;
+    o->anim = g_PlayerJumpAnim;
     Anim_Step(o, 1);
     p = o->xRef;
     x = p->h.i;
@@ -5602,7 +5602,7 @@ void common_PlayerJumpRotLanding(Obj *o) {
         if (o->dirFlags & 1) {
             o->rotY += 32;
             if (o->rotY > 352) {
-                o->anim = D_80010DB0;
+                o->anim = g_PlayerJumpAnim;
                 Anim_Step(o, 0);
                 o->rotY = 256;
                 o->substate2++;
@@ -5610,7 +5610,7 @@ void common_PlayerJumpRotLanding(Obj *o) {
         } else {
             o->rotY -= 32;
             if (o->rotY < 160) {
-                o->anim = D_80010DB0;
+                o->anim = g_PlayerJumpAnim;
                 Anim_Step(o, 0);
                 o->rotY = 256;
                 o->substate2++;
@@ -5624,7 +5624,7 @@ void common_PlayerJumpRotLanding(Obj *o) {
             Sound_Play2(28, 127);
             o->groundState = 0;
             o->unkAA = 0;
-            o->anim = D_80010DB0;
+            o->anim = g_PlayerJumpAnim;
             Anim_Step(o, 1);
             o->rotY = 0;
             o->rot = common_slopeRotTable[o->slopeAngle];
@@ -5649,7 +5649,7 @@ void common_PlayerJumpRotLanding(Obj *o) {
             Sound_Play2(28, 127);
             o->groundState = 0;
             o->unkAA = 0;
-            o->anim = D_80010DB0;
+            o->anim = g_PlayerJumpAnim;
             Anim_Step(o, 1);
             o->xRef->h.i += (o->dirFlags & 1) ? -12 : 12;
             o->rotY = 0;
@@ -5659,7 +5659,7 @@ void common_PlayerJumpRotLanding(Obj *o) {
             Sound_Play2(28, 127);
             o->groundState = 0;
             o->unkAA = 0;
-            o->anim = D_80010DB0;
+            o->anim = g_PlayerJumpAnim;
             Anim_Step(o, 1);
             o->xRef->h.i += (o->dirFlags & 1) ? -12 : 12;
             o->rotY = 0;
@@ -5679,7 +5679,7 @@ void common_PlayerJumpRotLanding(Obj *o) {
             o->timer = 70;
             o->rot = common_slopeRotTable[o->slopeAngle];
             o->xRef->h.i += (o->dirFlags & 1) ? 10 : -10;
-            o->anim = D_800108A8;
+            o->anim = g_PlayerIdleAnim;
             Anim_ReloadCountdown(o);
             o->state = 5;
             o->substate = 1;
@@ -5997,7 +5997,7 @@ void common_PlayerSwingHeldObj(Obj *o) {
         arg = 0;
         rotation = (s16)o->unkB6 >> 4;
         *(u16 *)(g_PlayerWork + 46) = 65535;
-        o->anim = D_80011268;
+        o->anim = g_PlayerClimbAnim;
         Anim_Step(actor, arg);
         actor = o;
         arg = phase;
@@ -6275,7 +6275,7 @@ void common_PlayerSwingSavedPos(Obj *o) {
         o->unkC6 = 0;
         OBJ_ACTIVE_WEAPONS(o) = 0;
         g_PlayerWork[0] = 0;
-        o->anim = D_80011268;
+        o->anim = g_PlayerClimbAnim;
         Anim_Step(o, 0);
         o->originX = o->xRef->h.i;
         o->originY = o->y.h.i - 4;
@@ -6857,7 +6857,7 @@ void common_PlayerResetCheckOverhead(Obj *o) {
     s32 up;
 
     if (sp_PadPressed & (sp_BtnJump | sp_BtnCancel)) {
-        D_8009BC9C = 0;
+        g_PlayerAttachObj = 0;
         o->unkC7 = 1;
         o->unkA4 = 0;
         o->actionId = 0;
@@ -6907,7 +6907,7 @@ void common_PlayerResetCheckOverhead(Obj *o) {
         *(u16 *)(h + 32) = 0;
         *(u16 *)(h + 34) = 0;
         h[8] = 0;
-        D_8009BC9C = 0;
+        g_PlayerAttachObj = 0;
         Sound_Play2(28, 127);
         index = o->slopeAngle;
         o->unkC7 = 1;
@@ -6923,7 +6923,7 @@ void common_PlayerResetCheckOverhead(Obj *o) {
         *(u16 *)(h + 32) = 0;
         *(u16 *)(h + 34) = 0;
         h[8] = 0;
-        D_8009BC9C = 0;
+        g_PlayerAttachObj = 0;
         Sound_Play2(28, 127);
         o->unkC7 = 1;
         o->groundState = 0;
@@ -7080,7 +7080,7 @@ void common_PlayerSwingArcUpdate(Obj *o) {
             *(u16 *)(h + 32) = 0;
             *(u16 *)(h + 34) = 0;
             h[8] = 0;
-            D_8009BC9C = 0;
+            g_PlayerAttachObj = 0;
             Sound_Play2(28, 127);
             index = o->slopeAngle;
             o->unkC7 = 1;
@@ -7996,7 +7996,7 @@ void common_PlayerKnockbackAirSpin(Obj *o) {
                     mode = result;
                     switch (mode) {
                     case 0:
-                        o->anim = D_800108A8;
+                        o->anim = g_PlayerIdleAnim;
                         Anim_ReloadCountdown(o);
                         o->substate = 0;
                         o->substate2 = 0;
@@ -8014,7 +8014,7 @@ void common_PlayerKnockbackAirSpin(Obj *o) {
                         break;
                     }
                 } else {
-                    o->anim = D_800108A8;
+                    o->anim = g_PlayerIdleAnim;
                     Anim_ReloadCountdown(o);
                     o->substate = 0;
                     o->substate2 = 0;
@@ -8116,10 +8116,10 @@ void common_PlayerKnockbackAirSpin(Obj *o) {
         }
         if (--o->timer == 0) {
             u8 *p;
-            /* Keep the g_MushroomEffect address in a0 and use scalar pointer loads so D_8009C26E stays ordered first. */
+            /* Keep the g_MushroomEffect address in a0 and use scalar pointer loads so g_MouseFormActive stays ordered first. */
             do { p = &g_ItemUseActive + 0x971; } while (0);
             *p = 0;
-            D_8009C26E = 0;
+            g_MouseFormActive = 0;
             if (*(u16 *)(&g_ItemUseActive + 0x20) != 10 || *(u16 *)(&g_ItemUseActive + 0x22) != 0)
                 g_GameState.unk0 = 2;
             o->substate3++;
@@ -8899,7 +8899,7 @@ void common_StartTransitionWait180(Obj *o) {
     case 1:
         if (--o->timer == 0) {
             g_MushroomEffect = 0;
-            D_8009C26E = 0;
+            g_MouseFormActive = 0;
             if (g_Stage != 10 || g_Area != 0) {
                 g_GameState.unk0 = 2;
             }
@@ -9164,7 +9164,7 @@ void common_PlayerHorizKnockbackSpin(Obj *o) {
 s32 common_CountUnsuppressedFlags(void) {
     /* Keep the first flag in a separate register while accumulating the result. */
     register s32 count asm("a0");
-    s32 first = D_8009C363 != 0;
+    s32 first = g_SacredFishActive != 0;
 
     count = first;
     if (D_8009C114 == 0xFF)
@@ -9494,7 +9494,7 @@ void common_SelectStageRecoveryPoint(Obj *o, s32 damage) {
         /* Keep the flag sum in a0 and copy it to v0 before the halfword test. */
         register s32 count asm("a0");
         register s32 result asm("v0");
-        s32 first = D_8009C363 != 0;
+        s32 first = g_SacredFishActive != 0;
 
         count = first;
         if (D_8009C114 == 255)
@@ -9696,7 +9696,7 @@ void common_PlayerApplyPendingEvent(Obj *o) {
         g_PlayerWork[0] = 0;
 #endif
         if ((*(u32 *)&g_Stage & 0x3FFFF) != 0x3000A) {
-            o->anim = D_800108A8;
+            o->anim = g_PlayerIdleAnim;
             Anim_Step(o, 0);
             *(u16 *)(g_PlayerWork + 46) = 65535;
             *(u16 *)(g_PlayerWork + 40) = 65535;
@@ -9761,7 +9761,7 @@ void common_PlayerApplyPendingEvent(Obj *o) {
         switch (g_ActiveItemId) {
         case 4:
             g_ItemUseActive = 0;
-            D_8009BC98[0] = 3;
+            g_PlayerTempFlags[0] = 3;
             h = g_PlayerWork;
             goto idle;
 #ifdef VERSION_JP
@@ -10737,7 +10737,7 @@ void common_PlayerDispatchSubstate(Obj *o) {
 }
 
 
-/* Probably: reset state, start animation D_800108A8, invalidate HUD ids, set first-time flag D_8009C617, next sub-state. */
+/* Probably: reset state, start animation g_PlayerIdleAnim, invalidate HUD ids, set first-time flag D_8009C617, next sub-state. */
 void common_PlayerResetFirstTime(Obj *o) {
     u8 *f;
     g_PlayerWork[8] = 0;
@@ -10750,7 +10750,7 @@ void common_PlayerResetFirstTime(Obj *o) {
     o->velY2 = 0;
     o->rot = common_slopeRotTable[o->slopeAngle];
     *(s16 *)(g_PlayerWork + 0x20) = 0;
-    o->anim = D_800108A8;
+    o->anim = g_PlayerIdleAnim;
     Anim_Step(o, 0);
     *(u16 *)(g_PlayerWork + 0x2E) = 0xFFFF;
     *(u16 *)(g_PlayerWork + 0x28) = 0xFFFF;
@@ -10827,7 +10827,7 @@ void common_PlayerReleaseAndResume(Obj *o) {
         o->velY2 = 0;
         o->rot = common_slopeRotTable[o->slopeAngle];
         *(u16 *)(g_PlayerWork + 0x20) = 0;
-        o->anim = D_800108A8;
+        o->anim = g_PlayerIdleAnim;
         Anim_Step(o, 0);
         *(u16 *)(g_PlayerWork + 0x2E) = 0xFFFF;
         *(u16 *)(g_PlayerWork + 0x28) = 0xFFFF;
@@ -10879,7 +10879,7 @@ void common_PlayerReleaseAndResume(Obj *o) {
         o->velY2 = 0;
         o->rot = common_slopeRotTable[o->slopeAngle];
         *(u16 *)(g_PlayerWork + 0x20) = 0;
-        o->anim = D_800108A8;
+        o->anim = g_PlayerIdleAnim;
         Anim_Step(o, 0);
         *(u16 *)(g_PlayerWork + 0x2E) = 0xFFFF;
         *(u16 *)(g_PlayerWork + 0x28) = 0xFFFF;
@@ -10901,11 +10901,11 @@ void common_PlayerReleaseAndResume(Obj *o) {
         break;
     case 2:
 #ifndef VERSION_JP
-        if (D_8009C377) {
+        if (g_PlayerInteractHit) {
             common_UpdateSelectedAnim76(o);
         } else {
             *(u16 *)(g_PlayerWork + 0x2C) = 0;
-            o->anim = D_800108A8;
+            o->anim = g_PlayerIdleAnim;
             Anim_Step(o, 0);
         }
 #endif
@@ -11019,12 +11019,12 @@ void common_PlayerDispatchScripted(Obj *o) {
         o->rot = 0;
         break;
     case 98:
-        o->anim = D_800108A8;
+        o->anim = g_PlayerIdleAnim;
         Anim_ReloadCountdown(o);
         o->substate++;
         /* fall through */
     case 99:
-        o->anim = D_800108A8;
+        o->anim = g_PlayerIdleAnim;
         Anim_ReloadCountdown(o);
         o->rot = 0;
         break;
@@ -11035,7 +11035,7 @@ void common_PlayerDispatchScripted(Obj *o) {
 #ifdef VERSION_JP
         Anim_Tick(o);
 #else
-        if (D_8009C377)
+        if (g_PlayerInteractHit)
             common_UpdateSelectedAnim76(o);
         else if (!sp_PlayerMenuLock || *(u16 *)o->anim)
             Anim_Tick(o);
@@ -11437,7 +11437,7 @@ void common_PlayerState57Jp(Obj *o) {
             o->rot = common_slopeRotTable[o->slopeAngle];
             o->unkA5 = 0;
             *(u16 *)(g_PlayerWork + 0x20) = 0;
-            if (D_8009C26E && o->subtype != 1) {
+            if (g_MouseFormActive && o->subtype != 1) {
                 o->subtype = 1;
                 if (D_8009C1C9 != 255)
                     Audio_InvalidateAndRestart(189, 1);
@@ -11489,7 +11489,7 @@ void common_PlayerState57Jp(Obj *o) {
                     o->velX2 = 0;
             }
             do { o->moveSpeed = o->velX2; } while (0);
-            if (D_8009C26E && o->subtype != 1) {
+            if (g_MouseFormActive && o->subtype != 1) {
                 o->subtype = 1;
                 if (D_8009C1C9 != 255)
                     Audio_InvalidateAndRestart(189, 1);
@@ -13184,7 +13184,7 @@ void common_CarryReleaseCheckLand(Obj *o) {
                 g_MushroomEffect = g_HeldObj->subtype;
                 break;
             case 4:
-                D_8009C26E = 1;
+                g_MouseFormActive = 1;
                 break;
             }
             {
@@ -15521,7 +15521,7 @@ void common_DescendToSavedHeight(Obj *o) {
             o->velY2 = 0;
             o->active = 4;
             Coll_ProbeGroundThreePoints(o, 4, 0);
-            o->anim = D_800108A8;
+            o->anim = g_PlayerIdleAnim;
             Anim_Step(o, 0);
             Sound_Play2(28, 127);
             o->substate2++;
@@ -15580,7 +15580,7 @@ void common_TwoPhaseVerticalMove(Obj *o) {
         if (--o->timer <= 0) {
             o->timer = 60;
             g_GameState.unk3D = 3;
-            D_8009BCA4 = 0;
+            g_CameraTransitionFlag = 0;
             o->substate2++;
         }
         break;
@@ -15639,7 +15639,7 @@ void common_AccelUpToHeightLimit(Obj *o) {
 }
 
 
-/* Probably: reset HUD/object state, start animation D_800108A8, next sub-state. */
+/* Probably: reset HUD/object state, start animation g_PlayerIdleAnim, next sub-state. */
 void common_ResetStartAnim8A8(Obj *o) {
     g_PlayerWork[8] = 0;
     o->unkA5 = 0;
@@ -15651,7 +15651,7 @@ void common_ResetStartAnim8A8(Obj *o) {
     *(s16 *)(g_PlayerWork + 0x20) = 0;
     *(s16 *)(g_PlayerWork + 0x2C) = 0;
     *(s16 *)(g_PlayerWork + 0x2E) = 0;
-    o->anim = D_800108A8;
+    o->anim = g_PlayerIdleAnim;
     Anim_ReloadCountdown(o);
     o->rot = common_slopeRotTable[o->slopeAngle];
     o->substate2++;
@@ -15744,7 +15744,7 @@ void common_CheckLinkedJumpLand(Obj *o) {
             *(u16 *)(g_PlayerWork + 32) = 0;
             *(u16 *)(g_PlayerWork + 44) = 0;
             *(u16 *)(g_PlayerWork + 46) = 0;
-            o->anim = D_800108A8;
+            o->anim = g_PlayerIdleAnim;
             Anim_ReloadCountdown(o);
             o->rot = common_slopeRotTable[o->slopeAngle];
             o->substate2++;
@@ -15767,7 +15767,7 @@ void common_ResetStartAnim8A8Sub4(Obj *o) {
     *(s16 *)(g_PlayerWork + 0x20) = 0;
     *(u16 *)(g_PlayerWork + 0x2E) = 0xFFFF;
     *(s16 *)(g_PlayerWork + 0x2C) = 0;
-    o->anim = D_800108A8;
+    o->anim = g_PlayerIdleAnim;
     Anim_ReloadCountdown(o);
     o->rot = common_slopeRotTable[o->slopeAngle];
     o->substate2 = 4;
@@ -15855,7 +15855,7 @@ void common_CountdownJumpToDescent(Obj *o) {
             *(u16 *)(h + 46) = 0xFFFF;
             *(u16 *)(h + 32) = 0;
             *(u16 *)(h + 44) = 0;
-            o->anim = D_800108A8;
+            o->anim = g_PlayerIdleAnim;
             Anim_ReloadCountdown(o);
             o->rot = common_slopeRotTable[o->slopeAngle];
             o->substate2 = 4;
@@ -16039,7 +16039,7 @@ void common_FollowHeldRestoreChain(Obj *o) {
                 break;
             }
 #ifndef VERSION_JP
-            o->anim = D_80010EC8;
+            o->anim = g_PlayerLandAnim;
             Anim_Step(o, 0);
 #endif
             o->wallFlags = 0;
@@ -16210,7 +16210,7 @@ void common_SwingHeldObj12Frames(Obj *o) {
         held = g_LinkedObj;
         *(s16 *)(g_PlayerWork + 16) = held->xRef->h.i + o->unkB8;
         *(s16 *)(g_PlayerWork + 18) = held->y.h.i + o->unkBA;
-        o->anim = D_80010EC8;
+        o->anim = g_PlayerLandAnim;
         Anim_Step(o, 0);
         o->timer = 10;
         o->substate2++;
@@ -16332,7 +16332,7 @@ void common_SwingHeldObj12Frames(Obj *o) {
                 else
                     o->y.h.i = held->y.h.i + o->unkBA;
             }
-            o->anim = D_80010EC8;
+            o->anim = g_PlayerLandAnim;
             Anim_Step(o, 0);
             o->velY2 = 0;
             o->rotX = 0;
@@ -16863,7 +16863,7 @@ void common_PlayerFlySteerAndBoost(Obj *o) {
         if (o->y.h.i < o->unk56)
             o->y.h.i = o->unk56;
         if (o->y.h.i > o->unk56 + 16) {
-            if (D_8009C1A5 == 255 || D_8009C363) {
+            if (D_8009C1A5 == 255 || g_SacredFishActive) {
                 special = 0;
                 if (g_Stage == 10 && (g_Area == 1 || g_Area == 5)) {
                     o->y.h.i = o->unk56 + 16;
@@ -17570,9 +17570,9 @@ s32 common_SelectMoveGroupIndex(Obj *o) {
         register s32 last asm("v0") = group << 2;
         index = last | 3;
     }
-    if (D_8009C26E)
+    if (g_MouseFormActive)
         index = 8;
-    if (D_8009C36E)
+    if (g_PsychicFishActive)
         index = 8;
     return index;
 }
@@ -17686,9 +17686,9 @@ void common_AdjustHorizAirSpeed(Obj *o) {
         register s32 last asm("v0") = group << 2;
         index = last | 3;
     }
-    if (D_8009C26E)
+    if (g_MouseFormActive)
         index = 8;
-    if (D_8009C36E)
+    if (g_PsychicFishActive)
         index = 8;
 #ifdef VERSION_JP
     do { slot = index; } while (0);
@@ -18070,9 +18070,9 @@ void common_ApplyGroupJumpGravity(Obj *o) {
         register s32 last asm("v0") = group << 2;
         index = last | 3;
     }
-    if (D_8009C26E)
+    if (g_MouseFormActive)
         index = 8;
-    if (D_8009C36E)
+    if (g_PsychicFishActive)
         index = 8;
     time = *(u16 *)(g_PlayerWork + 0x20);
     savedIndex = index;
@@ -18169,9 +18169,9 @@ void common_SelectJumpVelByHold(Obj *o) {
         register s32 last asm("v0") = group << 2;
         index = last | 3;
     }
-    if (D_8009C26E)
+    if (g_MouseFormActive)
         index = 8;
-    if (D_8009C36E)
+    if (g_PsychicFishActive)
         index = 8;
     time = *(u16 *)(g_PlayerWork + 0x20);
     switch (time) {

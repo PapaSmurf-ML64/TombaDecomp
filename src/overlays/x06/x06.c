@@ -485,7 +485,7 @@ void x06_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
         }
     }
     digit = (ScoreDigit *)&g_ScorePopupPool[o->display.slot] + 6;
-    D_800A37D0[0] = D_80012260;
+    g_Pool214Stack[0] = g_HudDigitAnims;
     D_800AFF10 = D_800123F8;
     digit->active = 1;
     digit->delay = (count << 2) | 1;
@@ -517,9 +517,9 @@ void x06_PlacePlayerCamAnimOffset(Obj *obj) {
         obj->anim = D_80121D50[0];
         Anim_ReloadCountdown(obj);
 #ifdef VERSION_JP
-        if (D_8009C26E) {
+        if (g_MouseFormActive) {
 #else
-        if (D_8009C26E || D_8009C36E) {
+        if (g_MouseFormActive || g_PsychicFishActive) {
 #endif
             Gfx_LoadImageXYWH(D_8011E610[4], 144, 496, 16, 1);
             Gfx_LoadImageXYWH(D_8011E624[4], 144, 497, 16, 1);

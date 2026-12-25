@@ -24,7 +24,7 @@ extern void (*D_8007F988[])(u8 *);
 #define PLAYER_F2(obj) (*(s16 *)&(obj)->padE4[14])
 #endif
 
-extern u8 D_8009BCA4, D_8009BCDD;
+extern u8 g_CameraTransitionFlag, g_AreaTransitionState;
 
 /* Walk the player to the sprite and raise both until the stage transition. */
 void Transition_WalkAndRaisePlayer(Obj *obj) {
@@ -127,8 +127,8 @@ void Transition_WalkAndRaisePlayer(Obj *obj) {
     case 8:
         if (--obj->timer == -1) {
             obj->substate2++;
-            D_8009BCA4 = 0;
-            D_8009BCDD = 3;
+            g_CameraTransitionFlag = 0;
+            g_AreaTransitionState = 3;
         }
         obj->velY += 0x20;
         if (obj->velY > 0x600) {
@@ -144,7 +144,7 @@ void Transition_WalkAndRaisePlayer(Obj *obj) {
         }
         obj->y.w -= obj->velY << 8;
         player->y.w -= obj->velY << 8;
-        if (D_8009BCDD == 1) {
+        if (g_AreaTransitionState == 1) {
             D_8009C361 = 1;
             if (*(u32 *)&g_Stage == 0x7000E && g_EvilPigsDefeated == 0xFF) {
                 obj->substate2++;
@@ -366,8 +366,8 @@ void Transition_RaiseWithAnimHandler(Obj *obj) {
     case 8:
         if (--obj->timer == -1) {
             obj->substate2++;
-            D_8009BCA4 = 0;
-            D_8009BCDD = 3;
+            g_CameraTransitionFlag = 0;
+            g_AreaTransitionState = 3;
         }
         obj->velY += 0x20;
         if (obj->velY > 0x600) {
@@ -383,7 +383,7 @@ void Transition_RaiseWithAnimHandler(Obj *obj) {
         }
         obj->y.w -= obj->velY << 8;
         player->y.w -= obj->velY << 8;
-        if (D_8009BCDD == 1) {
+        if (g_AreaTransitionState == 1) {
             D_8009C361 = 1;
             sp_CurThread->exitRequest = 7;
             sp_CurThread->step = 0;
@@ -511,7 +511,7 @@ void Transition_LowerToSavedHeight(Obj *obj) {
     }
 }
 
-extern void *D_80015578[], *D_80015590[], *D_800155A4[], *D_800155BC[];
+extern void *g_AreaTransitionAnims[], *D_80015590[], *D_800155A4[], *D_800155BC[];
 extern s32 sp_StageExtraModel;
 void x13_MovePlayerObjLandingRun(Obj *obj);
 
@@ -555,7 +555,7 @@ void Transition_RoutePairedMovement(Obj *obj) {
             case 1:
             case 2:
                 obj->tpage = 14;
-                AREA_ANIMS(obj) = D_80015578;
+                AREA_ANIMS(obj) = g_AreaTransitionAnims;
                 break;
             case 3:
                 obj->tpage = 16;
@@ -565,7 +565,7 @@ void Transition_RoutePairedMovement(Obj *obj) {
             case 4:
             case 5:
                 obj->tpage = 17;
-                AREA_ANIMS(obj) = D_80015578;
+                AREA_ANIMS(obj) = g_AreaTransitionAnims;
                 break;
             }
             break;
@@ -585,11 +585,11 @@ void Transition_RoutePairedMovement(Obj *obj) {
                 obj->tpage = 5;
                 break;
             }
-            AREA_ANIMS(obj) = D_80015578;
+            AREA_ANIMS(obj) = g_AreaTransitionAnims;
             break;
         case 4:
             obj->tpage = 16;
-            AREA_ANIMS(obj) = D_80015578;
+            AREA_ANIMS(obj) = g_AreaTransitionAnims;
             break;
         case 5:
             switch (g_Area) {
@@ -602,13 +602,13 @@ void Transition_RoutePairedMovement(Obj *obj) {
             case 1:
             case 3:
                 obj->tpage = 11;
-                AREA_ANIMS(obj) = D_80015578;
+                AREA_ANIMS(obj) = g_AreaTransitionAnims;
                 break;
             }
             break;
         case 6:
             obj->tpage = 15;
-            AREA_ANIMS(obj) = D_80015578;
+            AREA_ANIMS(obj) = g_AreaTransitionAnims;
             break;
         case 8:
             switch (g_Area) {
@@ -621,7 +621,7 @@ void Transition_RoutePairedMovement(Obj *obj) {
             case 1:
             case 3:
                 obj->tpage = 14;
-                AREA_ANIMS(obj) = D_80015578;
+                AREA_ANIMS(obj) = g_AreaTransitionAnims;
                 break;
             }
             break;
@@ -633,23 +633,23 @@ void Transition_RoutePairedMovement(Obj *obj) {
                 break;
             case 1:
                 obj->tpage = 18;
-                AREA_ANIMS(obj) = D_80015578;
+                AREA_ANIMS(obj) = g_AreaTransitionAnims;
                 break;
             case 2:
                 obj->tpage = 17;
-                AREA_ANIMS(obj) = D_80015578;
+                AREA_ANIMS(obj) = g_AreaTransitionAnims;
                 break;
             case 3:
                 obj->tpage = 11;
-                AREA_ANIMS(obj) = D_80015578;
+                AREA_ANIMS(obj) = g_AreaTransitionAnims;
                 break;
             case 4:
                 obj->tpage = 15;
-                AREA_ANIMS(obj) = D_80015578;
+                AREA_ANIMS(obj) = g_AreaTransitionAnims;
                 break;
             case 5:
                 obj->tpage = 15;
-                AREA_ANIMS(obj) = D_80015578;
+                AREA_ANIMS(obj) = g_AreaTransitionAnims;
                 break;
             }
             break;
@@ -669,19 +669,19 @@ void Transition_RoutePairedMovement(Obj *obj) {
                 obj->tpage = 12;
                 break;
             }
-            AREA_ANIMS(obj) = D_80015578;
+            AREA_ANIMS(obj) = g_AreaTransitionAnims;
             break;
         case 11:
             obj->tpage = 13;
-            AREA_ANIMS(obj) = D_80015578;
+            AREA_ANIMS(obj) = g_AreaTransitionAnims;
             break;
         case 13:
             obj->tpage = 13;
-            AREA_ANIMS(obj) = D_80015578;
+            AREA_ANIMS(obj) = g_AreaTransitionAnims;
             break;
         case 14:
             obj->tpage = 10;
-            AREA_ANIMS(obj) = D_80015578;
+            AREA_ANIMS(obj) = g_AreaTransitionAnims;
             break;
         case 16:
             switch (g_Area) {
@@ -689,13 +689,13 @@ void Transition_RoutePairedMovement(Obj *obj) {
             case 5:
             case 6:
                 obj->tpage = 15;
-                AREA_ANIMS(obj) = D_80015578;
+                AREA_ANIMS(obj) = g_AreaTransitionAnims;
                 break;
             }
             break;
         case 17:
             obj->tpage = 11;
-            AREA_ANIMS(obj) = D_80015578;
+            AREA_ANIMS(obj) = g_AreaTransitionAnims;
             break;
         case 18:
             switch (g_Area) {
@@ -706,7 +706,7 @@ void Transition_RoutePairedMovement(Obj *obj) {
                 obj->tpage = 9;
                 break;
             }
-            AREA_ANIMS(obj) = D_80015578;
+            AREA_ANIMS(obj) = g_AreaTransitionAnims;
             break;
         case 19:
             switch (g_Area) {
@@ -717,7 +717,7 @@ void Transition_RoutePairedMovement(Obj *obj) {
                 break;
             case 1:
                 obj->tpage = 14;
-                AREA_ANIMS(obj) = D_80015578;
+                AREA_ANIMS(obj) = g_AreaTransitionAnims;
                 break;
             case 2:
                 obj->tpage = 18;
@@ -1482,7 +1482,7 @@ void Stage_SpawnCurrentAreaObjects(u8 *obj) {
     }
 }
 
-extern Obj *g_StageCtrlObj, *D_8009B104;
+extern Obj *g_StageCtrlObj, *g_StageCtrlParent;
 extern u8 *sp_StageAnimData;
 u8 *PoolD4b_Alloc(void);
 
@@ -1601,31 +1601,31 @@ void Obj_AllocPlaced(u8 *p, s32 flag) {
         g_StageCtrlObj->x.w = *(s16 *)(p + 6) << 16;
         g_StageCtrlObj->y.w = *(s16 *)(p + 8) << 16;
         g_StageCtrlObj->z.w = *(s16 *)(p + 10) << 16;
-        D_8009B104 = g_StageCtrlObj;
+        g_StageCtrlParent = g_StageCtrlObj;
         g_StageCtrlObj->parent = NULL;
         break;
     case 2: {
-        Obj *parent = D_8009B104;
-        g_StageCtrlObj->x.w = D_8009B104->x.w + (*(s16 *)(p + 6) << 16);
-        g_StageCtrlObj->y.w = D_8009B104->y.w + (*(s16 *)(p + 8) << 16);
-        g_StageCtrlObj->z.w = D_8009B104->z.w + (*(s16 *)(p + 10) << 16);
+        Obj *parent = g_StageCtrlParent;
+        g_StageCtrlObj->x.w = g_StageCtrlParent->x.w + (*(s16 *)(p + 6) << 16);
+        g_StageCtrlObj->y.w = g_StageCtrlParent->y.w + (*(s16 *)(p + 8) << 16);
+        g_StageCtrlObj->z.w = g_StageCtrlParent->z.w + (*(s16 *)(p + 10) << 16);
         g_StageCtrlObj->originX = *(s16 *)(p + 6) << 16;
         g_StageCtrlObj->originY = *(s16 *)(p + 8) << 16;
         g_StageCtrlObj->originZ = *(s16 *)(p + 10) << 16;
-        D_8009B104 = g_StageCtrlObj;
+        g_StageCtrlParent = g_StageCtrlObj;
         g_StageCtrlObj->parent = parent;
         parent->child = g_StageCtrlObj;
         break;
     }
     case 3:
-        g_StageCtrlObj->x.w = D_8009B104->x.w + (*(s16 *)(p + 6) << 16);
-        g_StageCtrlObj->y.w = D_8009B104->y.w + (*(s16 *)(p + 8) << 16);
-        g_StageCtrlObj->z.w = D_8009B104->z.w + (*(s16 *)(p + 10) << 16);
+        g_StageCtrlObj->x.w = g_StageCtrlParent->x.w + (*(s16 *)(p + 6) << 16);
+        g_StageCtrlObj->y.w = g_StageCtrlParent->y.w + (*(s16 *)(p + 8) << 16);
+        g_StageCtrlObj->z.w = g_StageCtrlParent->z.w + (*(s16 *)(p + 10) << 16);
         g_StageCtrlObj->originX = *(s16 *)(p + 6) << 16;
         g_StageCtrlObj->originY = *(s16 *)(p + 8) << 16;
         g_StageCtrlObj->originZ = *(s16 *)(p + 10) << 16;
-        g_StageCtrlObj->parent = D_8009B104;
-        D_8009B104->child = g_StageCtrlObj;
+        g_StageCtrlObj->parent = g_StageCtrlParent;
+        g_StageCtrlParent->child = g_StageCtrlObj;
         g_StageCtrlObj->child = NULL;
         break;
     }

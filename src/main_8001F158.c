@@ -31,8 +31,8 @@ extern s16 g_SfxVoiceIds[];
 extern s16 g_BgmSeqId, g_BgmFadePaused, g_BgmSavedVol;
 extern u8 sp_LoadBusy;
 extern void Pool_ResetAll(void);
-extern u8 D_800778E4[], D_800778E5[];
-extern Frame8 *D_80077AEC[];
+extern u8 g_SfxBankIndex[], g_SfxEntryIndex[];
+extern Frame8 *g_SfxBankTable[];
 typedef struct { s32 a, b; } IntPair;
 extern IntPair g_LoaderRing[];
 extern s32 sp_LoaderAllocPtr, sp_SoundLoadEnd, sp_RandSeed;
@@ -45,10 +45,10 @@ extern u16 g_CardMenuArg1;
 extern u16 sp_SavedThreadMode, sp_SavedThreadStep;
 extern u8 g_SpuKeyStatus[];
 extern s16 g_SfxVoiceQueue[], D_8009BC48[];
-extern s16 D_8009BC28[];
+extern s16 g_SfxVoicePriority[];
 extern u8 g_PrimBuffers[], D_800C3188[], D_800D3188[], D_800D5188[];
 
-extern u8 D_8009BCDC, D_8009BCCF;
+extern u8 g_StageLoadedOnce, g_KeepBgmOnEntry;
 void Loader_QueueSound(s32);
 void Loader_QueueEntry(s32, s32);
 void Sound_StopAll(void);
@@ -426,7 +426,7 @@ void Sound_Update(void) {
     SpuGetAllKeysStatus(g_SpuKeyStatus);
     for (i = 0; i < 24; i++) {
         if (!g_SpuKeyStatus[i]) {
-            D_8009BC28[i] = 15;
+            g_SfxVoicePriority[i] = 15;
         }
     }
     while (g_SoundQueueCount) {
@@ -537,7 +537,7 @@ s32 Sound_StartQueued(s32 command) {
 
     g_SpuKeyStatus[voice] = 1;
     g_SfxVoiceIds[voice] = -1;
-    priority = &D_8009BC28[voice];
+    priority = &g_SfxVoicePriority[voice];
     current = *priority;
     requested = sound[5];
     if (current < requested) {
@@ -562,13 +562,13 @@ s32 Sound_StartQueued(s32 command) {
 }
 
 /* Return the sound entry for sound id (two-level table). */
-Frame8 *Sound_GetEntry(u16 i) { return D_80077AEC[D_800778E4[i * 2]] + D_800778E5[i * 2]; }
+Frame8 *Sound_GetEntry(u16 i) { return g_SfxBankTable[g_SfxBankIndex[i * 2]] + g_SfxEntryIndex[i * 2]; }
 
 /* Key off voice v if it is active; returns -1 if inactive. */
 s32 Sound_KeyOffVoice(u16 v)
 {
     if (g_SpuKeyStatus[v] != 0) {
-        D_8009BC28[v] = 15;
+        g_SfxVoicePriority[v] = 15;
         return (s16)SsUtKeyOffV(v);
     }
     return -1;
@@ -643,8 +643,8 @@ s32 Sound_AllocVoice(s32 id)
     i = 0x17;
     k = (u16)id * 2;
     {
-        Frame8 *f = D_80077AEC[D_800778E4[k]];
-        f += D_800778E5[k];
+        Frame8 *f = g_SfxBankTable[g_SfxBankIndex[k]];
+        f += g_SfxEntryIndex[k];
         prio = ((u8 *)f)[5];
     }
     for (; i >= 0x10; i--) {
@@ -808,12 +808,12 @@ s32 Sound_QueuePitchEffect(s32 id, s32 interval, s32 step, s32 duration) {
         u16 voice = D_8009B0A8;
 
         if (g_SpuKeyStatus[voice]) {
-            D_8009BC28[voice] = 15;
+            g_SfxVoicePriority[voice] = 15;
             SsUtKeyOffV(voice);
         }
         D_8009B094 = 0;
     }
-    entry = (u8 *)(D_80077AEC[D_800778E4[(u16)id * 2]] + D_800778E5[(u16)id * 2]);
+    entry = (u8 *)(g_SfxBankTable[g_SfxBankIndex[(u16)id * 2]] + g_SfxEntryIndex[(u16)id * 2]);
     D_8009B0AC = sp_SoundPitch[entry[0]];
     D_8009B0B0 = entry[1];
     D_8009B0B4 = D_8009B0BC = entry[3];
@@ -854,13 +854,13 @@ found:
         u16 voice = D_8009B0A8;
 
         if (g_SpuKeyStatus[voice]) {
-            D_8009BC28[voice] = 15;
+            g_SfxVoicePriority[voice] = 15;
             SsUtKeyOffV(voice);
         }
         D_8009B094 = 0;
     }
     sound = id;
-    entry = (u8 *)(D_80077AEC[D_800778E4[sound * 2]] + D_800778E5[sound * 2]);
+    entry = (u8 *)(g_SfxBankTable[g_SfxBankIndex[sound * 2]] + g_SfxEntryIndex[sound * 2]);
     D_8009B0AC = sp_SoundPitch[entry[0]];
     D_8009B0B0 = entry[1];
     D_8009B0B4 = D_8009B0BC = entry[3];
@@ -898,13 +898,13 @@ s32 Sound_KeyOn(s32 id)
     ch = -1;
 found:
     sid = (sid & 0x3FF) * 2;
-    e = (u8 *)(D_80077AEC[D_800778E4[sid]] + D_800778E5[sid]);
+    e = (u8 *)(g_SfxBankTable[g_SfxBankIndex[sid]] + g_SfxEntryIndex[sid]);
     return SsUtKeyOnV((s16)ch, sp_SoundPitch[e[0]], e[1], e[2], e[3], 0, e[4], e[4]);
 #else
     s32 ch = Sound_AllocVoice(id);
     u8 *e;
     id = (id & 0x3FF) * 2;
-    e = (u8 *)(D_80077AEC[D_800778E4[id]] + D_800778E5[id]);
+    e = (u8 *)(g_SfxBankTable[g_SfxBankIndex[id]] + g_SfxEntryIndex[id]);
     return SsUtKeyOnV((s16)ch, sp_SoundPitch[e[0]], e[1], e[2], e[3], 0, e[4], e[4]);
 #endif
 }
@@ -926,13 +926,13 @@ s32 Sound_KeyOnNote(s32 id, s16 note)
     ch = -1;
 found:
     sid = (sid & 0x3FF) * 2;
-    e = (u8 *)(D_80077AEC[D_800778E4[sid]] + D_800778E5[sid]);
+    e = (u8 *)(g_SfxBankTable[g_SfxBankIndex[sid]] + g_SfxEntryIndex[sid]);
     return SsUtKeyOnV((s16)ch, sp_SoundPitch[e[0]], e[1], e[2], note, 0, e[4], e[4]);
 #else
     s32 ch = Sound_AllocVoice(id);
     u8 *e;
     id = (id & 0x3FF) * 2;
-    e = (u8 *)(D_80077AEC[D_800778E4[id]] + D_800778E5[id]);
+    e = (u8 *)(g_SfxBankTable[g_SfxBankIndex[id]] + g_SfxEntryIndex[id]);
     return SsUtKeyOnV((s16)ch, sp_SoundPitch[e[0]], e[1], e[2], note, 0, e[4], e[4]);
 #endif
 }
@@ -1326,7 +1326,7 @@ void Sound_StopAll(void) {
     initialLevel = 15;
     unusedId = -1;
     ids = g_SfxVoiceIds;
-    levels = D_8009BC28;
+    levels = g_SfxVoicePriority;
     g_BgmFadeActive = 0;
     D_8009B094 = 0;
     do {
@@ -1413,7 +1413,7 @@ void Sound_Init(void) {
     g_BgmFadeActive = 0;
     D_8009B094 = 0;
     for (i = 0; i < 24; i++) {
-        D_8009BC28[i] = 15;
+        g_SfxVoicePriority[i] = 15;
         g_SfxVoiceIds[i] = -1;
     }
     /* The bank reset loads its sentinel before the loop index. */

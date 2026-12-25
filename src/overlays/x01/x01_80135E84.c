@@ -44,7 +44,7 @@ void x01_FollowPlayerFrameHopReset(Obj *obj) {
             obj->depth = -7;
             obj->dirFlags = delta & 1;
         } while (0);
-        offset = D_80011F64 + D_80012014[*(u16 *)g_PlayerAnim];
+        offset = D_80011F64 + g_PlayerFrameToPose[*(u16 *)g_PlayerAnim];
         obj->anim = D_8013D8E0[offset->frame];
         if (offset->frame == 6) {
             obj->dirFlags ^= 1;
@@ -138,7 +138,7 @@ released:
             D_8009C213 = 2;
             obj->anim = D_8013D8E0[0];
             Anim_ReloadCountdown(obj);
-            obj->moveTable = D_8007725C;
+            obj->moveTable = g_MoveTableBounceE;
             obj->velY2 = -0x400;
             Text_AllocObject(17, 2);
             obj->substate2++;
@@ -180,7 +180,7 @@ released:
         case 5:
             obj->anim = D_8013D8E0[0];
             Anim_ReloadCountdown(obj);
-            obj->moveTable = D_8007725C;
+            obj->moveTable = g_MoveTableBounceE;
             obj->velY2 = -0x300;
             obj->dirFlags = g_PlayerXRef[1] >= obj->xRef->h.i;
             Obj_CullOffscreen(obj);

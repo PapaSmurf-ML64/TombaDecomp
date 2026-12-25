@@ -262,7 +262,7 @@ void x01_StartEffectUpdateMoveAccept(Obj *obj) {
         linked = (Obj *)g_PlayerWork;
         linked->dirFlags = 0xFFFF;
         linked->animTimer = 0;
-        obj->anim = D_800108A8;
+        obj->anim = g_PlayerIdleAnim;
         Anim_ReloadCountdown(obj);
         obj->moveSpeed = 0;
         obj->unkA4 = 0;

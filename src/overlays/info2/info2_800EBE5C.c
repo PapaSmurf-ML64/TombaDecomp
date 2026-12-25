@@ -23,16 +23,16 @@ typedef struct STypeAttr {
     void **anims;
 } STypeAttr;
 extern void (*g_InfoObjHandlers[])(Obj *obj);
-extern void *D_80010814;
-extern void *D_80010818, *D_8001081C, *D_80010820, *D_80010824, *D_80010828,
-    *D_8001082C, *D_80010830, *D_80010834, *D_80010838, *D_8001083C,
-    *D_80010840, *D_80010844, *D_80010848, *D_8001084C;
+extern void *g_MapAnimIdleDown;
+extern void *g_MapAnimIdleDownSide, *g_MapAnimIdleSide, *g_MapAnimIdleUpSide, *g_MapAnimIdleUp, *g_MapAnimWalkDown,
+    *g_MapAnimWalkDownSide, *g_MapAnimWalkSide, *g_MapAnimWalkUpSide, *g_MapAnimWalkUp, *g_MapAnimRunDown,
+    *g_MapAnimRunDownSide, *g_MapAnimRunSide, *g_MapAnimRunUpSide, *g_MapAnimRunUp;
 s32 rand(void);
-extern void *D_80010850[];
-extern void *D_8001086C[];
-extern void *D_80010860[];
+extern void *g_MapAnimFidget[];
+extern void *g_MapAnimTalk[];
+extern void *g_MapAnimCheer[];
 void info2_UpdateDirAnim(Obj *obj);
-extern u8 D_8009BCDD;
+extern u8 g_AreaTransitionState;
 void Obj_SetVelocityFromAngle2(Obj *obj, s32 angle, s32 speed);
 void Pad_AnalogToButtons(void);
 void info2_PlayerRectTriggerCheck(Obj *obj);
@@ -54,7 +54,7 @@ extern u16 LoadClut(void *clut, s32 x, s32 y);
 
 /* g_MapView.w4 and .img read as plain globals (the struct view changes
    the register allocation). */
-extern u16 D_800A39DC;
+extern u16 g_MapViewCols;
 extern u32 *D_800A39E4;
 
 /* Copy one map texture layer into buf, starting at the map cell
@@ -115,7 +115,7 @@ void info2_MapCopyLayer(u8 layer, u32 *buf) {
 #ifdef VERSION_EU
     {
         u32 tile = ((u16 *)g_ObjList3Buf)[cell];
-        u32 w4 = D_800A39DC;
+        u32 w4 = g_MapViewCols;
         u32 q = tile / w4;
         u32 r = tile % w4;
 
@@ -130,7 +130,7 @@ void info2_MapCopyLayer(u8 layer, u32 *buf) {
     case 2:
     case 3:
     case 4:
-        stride = D_800A39DC * 8 - 0x20;
+        stride = g_MapViewCols * 8 - 0x20;
         for (i = 0; i < rows; i++) {
             COPY32(buf, src);
             src += stride;
@@ -148,8 +148,8 @@ void info2_MapCopyLayer(u8 layer, u32 *buf) {
 #else
     cell = ((u16 *)g_ObjList3Buf)[cell];
     src = D_800A39E4;
-    stride = D_800A39DC * 8;
-    i = ((cell / D_800A39DC) << 5) * stride + (cell % D_800A39DC) * 8;
+    stride = g_MapViewCols * 8;
+    i = ((cell / g_MapViewCols) << 5) * stride + (cell % g_MapViewCols) * 8;
     i <<= 2;
     src = (u32 *)((u8 *)src + i);
     if (full) {
@@ -557,10 +557,10 @@ void info2_CheckPlayerContacts(void) {
         s16 *bounds = info2_areaBounds[g_PlayerAnim[1]];
         Obj *player = &g_Player;
 
-        D_800A5404 = *bounds++;
-        D_800A5406 = *bounds++;
+        g_PlayerBoxHalfW = *bounds++;
+        g_PlayerBoxW = *bounds++;
         g_PlayerBoxHalfH = *bounds++;
-        D_800A540A = *bounds;
+        g_PlayerBoxH = *bounds;
         if (g_EventLocked == 0) {
             s32 state = player->active;
             Obj **slot;

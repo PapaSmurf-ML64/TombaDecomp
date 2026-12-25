@@ -73,7 +73,7 @@ void Hud_DrawHealthSegments(void *, s32, s32, s32);
 void Hud_DrawSpriteWithTPage(void *, s32, s32);
 void Hud_DrawItemSlot(void *, s32, s32, s32, s32);
 extern s16 D_8007EC68[];
-extern u8 D_800B07C8[];
+extern u8 g_HudGaugeTimers[];
 typedef struct {
     u8 tag[3];
     u8 len;
@@ -167,7 +167,7 @@ u32 Contact_ClassifyAndRecord(void *source, void *target) {
         break;
     case 8:
         result = 2;
-        contact = &D_8009BC9C;
+        contact = &g_PlayerAttachObj;
         b->onFlaggedCell = 0;
         *contact = 0;
         a->unkA5 = 0;
@@ -178,7 +178,7 @@ u32 Contact_ClassifyAndRecord(void *source, void *target) {
         if ((b->dispatchList & 0x7F) == 4) {
             switch (b->type) {
             case 0x24:
-                D_8009BC9C = (s32)b;
+                g_PlayerAttachObj = (s32)b;
                 b->onFlaggedCell = 1;
                 a->hitFlag = 1;
                 a->x.h.i = b->x.h.i;
@@ -188,7 +188,7 @@ u32 Contact_ClassifyAndRecord(void *source, void *target) {
             case 4:
             case 5:
             case 0x1D:
-                D_8009BC9C = (s32)b;
+                g_PlayerAttachObj = (s32)b;
                 /* fall through */
             case 3:
             case 6:
@@ -229,7 +229,7 @@ u32 Contact_ClassifyAndRecord(void *source, void *target) {
         break;
     case 9:
         result = 3;
-        D_8009BC9C = 0;
+        g_PlayerAttachObj = 0;
         a->unkA5 = 0;
         a->active = 2;
         if (S16(a, 0xA8) > 0x500) {
@@ -242,7 +242,7 @@ u32 Contact_ClassifyAndRecord(void *source, void *target) {
             case 4:
             case 5:
             case 0x1D:
-                D_8009BC9C = (s32)b;
+                g_PlayerAttachObj = (s32)b;
                 /* fall through */
             case 3:
             case 6:
@@ -3467,10 +3467,10 @@ void Contact_RunPlayerPasses(void) {
         return;
     }
     bounds = D_80114670[g_PlayerAnim[1]];
-    D_800A5404 = *bounds++;
-    D_800A5406 = *bounds++;
+    g_PlayerBoxHalfW = *bounds++;
+    g_PlayerBoxW = *bounds++;
     g_PlayerBoxHalfH = *bounds++;
-    D_800A540A = *bounds++;
+    g_PlayerBoxH = *bounds++;
     Contact_Stage0Area1Kind7();
     Contact_ScanPairs();
     Contact_DispatchEligibleSources();

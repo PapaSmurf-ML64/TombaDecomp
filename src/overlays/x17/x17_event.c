@@ -752,7 +752,7 @@ void x17_CameraShake(Obj *obj) {
                     g_PlayerState = 5;
                     g_PlayerSubstate = 100;
                     g_PlayerSubstate2 = 0;
-                    D_8009C377 = 2;
+                    g_PlayerInteractHit = 2;
                     /* Scalar accesses preserve the order of timer and camera stores. */
                     *(s16 *)((u8 *)obj + 8) = 30;
                     *(s32 *)((u8 *)obj + 0x10) = sp_CamPosX;
@@ -782,7 +782,7 @@ void x17_CameraShake(Obj *obj) {
         sp_CamPosY = base + (jitter & 3);
         /* Keep the timer and saved X accesses after the scratchpad writes. */
         if (--*(s16 *)((u8 *)obj + 8) <= 0) {
-            D_8009C377 = 0;
+            g_PlayerInteractHit = 0;
             *cameraX = *(s32 *)((u8 *)obj + 0x10);
             sp_CamPosY = obj->y.w;
             g_GameplayActive = 1;

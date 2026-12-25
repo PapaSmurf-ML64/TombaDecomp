@@ -1635,7 +1635,7 @@ typedef struct SwingPoint {
     s16 speed, unk20;
 } SwingPoint;
 
-extern SwingPoint D_800A37D8[], D_800A37FA[];
+extern SwingPoint g_SwingPoints[], D_800A37FA[];
 
 typedef struct SwingSample {
     s16 step, count, index, activeIndex, pivot;
@@ -1669,7 +1669,7 @@ void x01_BuildLinkedPathSwingPts(Obj *obj) {
     switch (obj->state) {
     case 0:
         for (i = 0; i < 6; i++) {
-            D_800A37D8[i] = D_8013B7D0[i];
+            g_SwingPoints[i] = D_8013B7D0[i];
         }
         sample = &D_800A5820;
         obj->unkA5 = 16;
@@ -1679,7 +1679,7 @@ void x01_BuildLinkedPathSwingPts(Obj *obj) {
             for (j = 0; j < 6; j++) {
                 D_800A37DC[j][0] = D_800A37E2[j][0];
                 D_800A37DA[j][0] = D_800A37E0[j][0] - Math_CosScale((u8)D_800A37F2[j][0], D_800A37E4[j][0]);
-                D_800A37D8[j].x = D_800A37DE[j][0] + Math_SinScale((u8)D_800A37F2[j][0], D_800A37E4[j][0]);
+                g_SwingPoints[j].x = D_800A37DE[j][0] + Math_SinScale((u8)D_800A37F2[j][0], D_800A37E4[j][0]);
                 for (i = 0; i < D_800A37E6[j][0]; i++) {
                     if (i == 0 && j == 0) {
                         obj->drawMode = 17;
@@ -1687,16 +1687,16 @@ void x01_BuildLinkedPathSwingPts(Obj *obj) {
                         obj->depth = 0;
                         obj->active = 2;
                         sample->step = 0;
-                        sample->count = D_800A37D8[0].count;
+                        sample->count = g_SwingPoints[0].count;
                         sample->index = 0;
                         sample->activeIndex = -1;
                         sample->pivot = 0;
                         x01_ComputePosArcTwoSwing(sample);
-                        obj->x.w = (D_800A37D8[0].z + sample->z) << 16;
-                        obj->y.w = (D_800A37D8[0].y + sample->y) << 16;
-                        obj->z.w = (D_800A37D8[0].x + sample->x) << 16;
-                        obj->animSelect = D_800A37D8[0].y + sample->y;
-                        obj->unkB6 = D_800A37D8[0].y + sample->y;
+                        obj->x.w = (g_SwingPoints[0].z + sample->z) << 16;
+                        obj->y.w = (g_SwingPoints[0].y + sample->y) << 16;
+                        obj->z.w = (g_SwingPoints[0].x + sample->x) << 16;
+                        obj->animSelect = g_SwingPoints[0].y + sample->y;
+                        obj->unkB6 = g_SwingPoints[0].y + sample->y;
                         obj->unkB8 = 0;
                         obj->unkBA = 0;
                         *(u16 *)&obj->unkC2 = 0xFFFF;
@@ -1723,7 +1723,7 @@ void x01_BuildLinkedPathSwingPts(Obj *obj) {
                             x01_ComputePosArcTwoSwing(sample);
                             part->x.w = (D_800A37DC[j][0] + sample->z) << 16;
                             part->y.w = (D_800A37DA[j][0] + sample->y) << 16;
-                            part->z.w = (D_800A37D8[j].x + sample->x) << 16;
+                            part->z.w = (g_SwingPoints[j].x + sample->x) << 16;
                             part->parent = prev;
                             prev->child = part;
                             prev = part;
@@ -1792,7 +1792,7 @@ void x01_BuildLinkedPathSwingPts(Obj *obj) {
                 if (obj->animSelect != obj->unkB6) {
                     obj->animSelect += (obj->unkB6 - obj->animSelect) >> 2;
                 }
-                obj->xRef->w = (D_800A37D8[obj->subtype].x + sample->x) << 16;
+                obj->xRef->w = (g_SwingPoints[obj->subtype].x + sample->x) << 16;
                 obj->y.w = obj->animSelect << 16;
                 /* Reuse the loop counter to keep the X delta across the sound call. */
                 i = (u16)obj->xRef->h.i - *(u16 *)obj->padBC;
@@ -1859,13 +1859,13 @@ void x01_BuildLinkedPathSwingPts(Obj *obj) {
 
 /* Compute a position along the arc between two swing points. */
 void x01_ComputePosArcTwoSwing(SwingSample *sample) {
-    SwingPoint *point = &D_800A37D8[sample->index];
+    SwingPoint *point = &g_SwingPoints[sample->index];
     s32 step = sample->step;
     s32 scale = (sample->count - step) * point->unk20 / sample->count;
     s16 xDelta = sample->step * point->span / sample->count;
     s16 yDelta = sample->step * point->span * (100 - scale) / 100 / sample->count;
-    s16 dy = (D_800A37D8 + 1)[sample->index].y - point->y;
-    s16 dx = (D_800A37D8 + 1)[sample->index].x - point->x;
+    s16 dy = (g_SwingPoints + 1)[sample->index].y - point->y;
+    s16 dx = (g_SwingPoints + 1)[sample->index].x - point->x;
     s16 angle = (2048 - point->span) / 2;
     s16 offset;
     s16 phase;
@@ -1894,7 +1894,7 @@ s32 x01_NegateTableAngle(s32 index) {
 
 /* Advance each point while its angle remains within the corresponding limit. */
 void x01_AdvancePtAngleRemainsLimit(Obj *obj) {
-    SwingPoint *point = &D_800A37D8[obj->subtype];
+    SwingPoint *point = &g_SwingPoints[obj->subtype];
 
     if (point->angle < point->maxAngle) {
         if (point->speed == 1) {
@@ -2004,7 +2004,7 @@ void x01_BuildVertChainNineteenObjs(Obj *obj) {
     }
 }
 
-extern u8 D_8009BCDD, D_8009C1A8;
+extern u8 g_AreaTransitionState, D_8009C1A8;
 /* This alias of g_GameState.unk75A keeps the two first-visit stores distinct. */
 extern u8 D_8009C3FA[];
 
@@ -2070,15 +2070,15 @@ void x01_StartInteractRememberEventRun(Obj *obj) {
                 g_PlayerState = 5;
                 g_PlayerSubstate = 98;
                 g_InputLocked = 1;
-                D_8009BCDD = 3;
+                g_AreaTransitionState = 3;
 #else
                 g_InputLocked = 1;
-                D_8009BCDD = 3;
+                g_AreaTransitionState = 3;
 #endif
                 obj->substate2++;
                 /* fall through */
             case 1:
-                if (D_8009BCDD == 1) {
+                if (g_AreaTransitionState == 1) {
                     Sound_StopAll();
                     sp_MainState = 1;
 #ifdef VERSION_JP
@@ -2117,12 +2117,12 @@ void x01_StartInteractRememberEventRun(Obj *obj) {
         case 2:
             switch (obj->substate2) {
             case 0:
-                D_8009BCDD = 4;
+                g_AreaTransitionState = 4;
                 Seq_StartStageDefault();
                 obj->substate2++;
                 /* fall through */
             case 1:
-                if (!D_8009BCDD) {
+                if (!g_AreaTransitionState) {
                     g_PlayerMoveSpeed = 0;
 #ifdef VERSION_JP
                     g_PlayerState = 1;

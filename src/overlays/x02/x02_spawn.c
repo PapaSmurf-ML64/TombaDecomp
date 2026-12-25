@@ -44,7 +44,7 @@ void x02_SelectSubstateProgFlagsReset(Obj *obj) {
 
 void x02_ChangeStartingFrameRequestedAnim(Obj *obj, s16 animation, s16 frame);
 void Gfx_DrawScreenFade(s32);
-extern u8 g_PlayerHitFlag, D_8009BCA4, D_8009C352, D_8009C17D, D_8009C123, D_8009C41A;
+extern u8 g_PlayerHitFlag, g_CameraTransitionFlag, D_8009C352, D_8009C17D, D_8009C123, D_8009C41A;
 
 /* Run the progress sequence with orbiting sprites and timed dialogue. */
 void x02_RunProgSeqOrbitSprites(Obj *obj) {
@@ -327,7 +327,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
             }
         }
         if (g_GameState.unk3D == 0) {
-            D_8009BCA4 = 1;
+            g_CameraTransitionFlag = 1;
             x02_SelectSubtypeAnimSetLayer(sprite, 0, 0);
             *(s16 *)&obj->drawMode = 200;
             obj->substate2++;
@@ -546,7 +546,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
         break;
     case 11:
         if (--obj->clut <= 0 && g_GameState.unk3D == 0) {
-            D_8009BCA4 = 1;
+            g_CameraTransitionFlag = 1;
             obj->clut = 128;
             obj->substate2++;
         }

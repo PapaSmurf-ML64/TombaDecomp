@@ -73,7 +73,7 @@ void Hud_DrawHealthSegments(void *, s32, s32, s32);
 void Hud_DrawSpriteWithTPage(void *, s32, s32);
 void Hud_DrawItemSlot(void *, s32, s32, s32, s32);
 extern s16 D_8007EC68[];
-extern u8 D_800B07C8[];
+extern u8 g_HudGaugeTimers[];
 typedef struct {
     u8 tag[3];
     u8 len;
@@ -2784,7 +2784,7 @@ void Render_DrawScoreDigits(Obj *obj) {
 #endif
         if (((ScoreSlotEntry *)(i * sizeof(ScoreSlotEntry) + (u32)&slots[*(u16 *)&obj->unkC6]))->active > 0) {
             s16 *frame = (s16 *)obj->model;
-            s16 *anim = (*(s16 ***)D_800A37D0)[((u16 *)&obj->animSelect)[i]];
+            s16 *anim = (*(s16 ***)g_Pool214Stack)[((u16 *)&obj->animSelect)[i]];
 
             q = (WinPolyFT4 *)sp_NextPrim;
             frame += anim[0] * 2;
@@ -4215,7 +4215,7 @@ void Hud_UpdateVisibilityTimer(void) {
 }
 
 extern Pos16 D_8007EC5C[];
-/* Draws the HUD: sets the tpage from the current draw env, draws the HUD parts, then the 3 item slots (highlighting the selected one, or ones flagged in D_800B07C8). */
+/* Draws the HUD: sets the tpage from the current draw env, draws the HUD parts, then the 3 item slots (highlighting the selected one, or ones flagged in g_HudGaugeTimers). */
 void Hud_Draw(u8 *p) {
     DrawEnvBuf env;
     s32 i;
@@ -4236,7 +4236,7 @@ void Hud_Draw(u8 *p) {
     for (i = 0; i < 3; i++) {
         if (g_PlayerOutfit == D_8007EC68[i]) {
             Hud_DrawItemSlot(p, i, D_8007EC5C[i].x, D_8007EC5C[i].y, 0);
-        } else if (D_800B07C8[i]) {
+        } else if (g_HudGaugeTimers[i]) {
             Hud_DrawItemSlot(p, i, D_8007EC5C[i].x, D_8007EC5C[i].y, 1);
         }
     }
@@ -4261,7 +4261,7 @@ typedef struct {
 /* Draw one or two digits for the HUD counter, then its accompanying sprite. */
 void Hud_DrawCounterDigits(void *p, s32 px, s32 py) {
     s16 x = px, y = py;
-    u8 *counter = &D_8009BCE8;
+    u8 *counter = &g_PlayerLives;
 
     if (*counter - 1 >= 10) {
         u16 frame = *((HudDigits *)p)->digits[(*counter - 1) / 10];
@@ -5009,7 +5009,7 @@ void Gfx_DrawScreenFade(s32 shade) {
     tile->len = 3;
     tile->code = 0x60;
     SetSemiTrans(tile, 1);
-    if (D_8009BCA4 == 2) {
+    if (g_CameraTransitionFlag == 2) {
         tile->r = 0;
         tile->g = 0;
         tile->b = shade;
@@ -5022,9 +5022,9 @@ void Gfx_DrawScreenFade(s32 shade) {
     sp_NextPrim += sizeof(TilePrim);
     mode = sp_NextPrim;
 #ifdef VERSION_JP
-    if (D_8009BCA4 == 1 || D_8009BCA4 == 2) {
+    if (g_CameraTransitionFlag == 1 || g_CameraTransitionFlag == 2) {
 #else
-    if (sp_ScreenFlashFlag == 1 || D_8009BCA4 == 1 || D_8009BCA4 == 2) {
+    if (sp_ScreenFlashFlag == 1 || g_CameraTransitionFlag == 1 || g_CameraTransitionFlag == 2) {
 #endif
 #ifdef VERSION_EU
         tpage = 0x20;

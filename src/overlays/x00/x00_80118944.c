@@ -46,7 +46,7 @@ void x00_InitDrawOrbitGroup(Obj *obj) {
             g_PlayerSubstate = 0;
             g_PlayerSubstate2 = 0;
             g_InputLocked = 1;
-            D_8009BC98[0] = 1;
+            g_PlayerTempFlags[0] = 1;
             MOTION(obj)->sound = Sound_PlayGetChannel(0x36);
         case 1:
             obj->renderFlags = 128;
@@ -73,7 +73,7 @@ void x00_InitDrawOrbitGroup(Obj *obj) {
             obj->renderFlags = 0;
             break;
         case 6:
-            D_8009BC98[0] = 2;
+            g_PlayerTempFlags[0] = 2;
             /* fall through */
         case 7:
             MOTION(obj)->radius[0] = 0;
@@ -99,7 +99,7 @@ void x00_InitDrawOrbitGroup(Obj *obj) {
         }
         Anim_Tick(obj);
         if (obj->parent->substate != 5) Obj_DispatchIfVisible(obj);
-        if (!D_8009BC98[0]) obj->state++;
+        if (!g_PlayerTempFlags[0]) obj->state++;
         break;
     case 2:
         if (obj->subtype == 0 || obj->subtype == 6) {
@@ -218,7 +218,7 @@ void x00_MoveOrbitGroupEvent(Obj *obj) {
                 *(s32 *)g_PlayerZRef = 0;
                 g_Player.active = 1;
                 g_PlayerState = 1;
-                D_8009BC98[0] = 2;
+                g_PlayerTempFlags[0] = 2;
                 g_PlayerSubstate = 0;
                 g_PlayerSubstate2 = 0;
                 g_EventLocked = 0;
@@ -231,7 +231,7 @@ void x00_MoveOrbitGroupEvent(Obj *obj) {
             break;
         case 5:
             *(X00Position *)&obj->originX = *(X00Position *)&sp_CameraX32;
-            if (D_8009BC98[0] == 4) {
+            if (g_PlayerTempFlags[0] == 4) {
                 MOTION(obj)->sound = Sound_PlayGetChannel(0x36);
                 obj->substate++;
             }
@@ -282,7 +282,7 @@ void x00_MoveOrbitGroupEvent(Obj *obj) {
                 g_PlayerSubstate = 0;
                 g_PlayerSubstate2 = 0;
                 g_InputLocked = 1;
-                D_8009BC98[0] = 1;
+                g_PlayerTempFlags[0] = 1;
                 MOTION(obj)->sound = Sound_PlayGetChannel(0x36);
                 obj->substate = 0;
             }

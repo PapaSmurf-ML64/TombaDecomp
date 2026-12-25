@@ -203,7 +203,7 @@ void x00_SaveInitPosDrawCam(Obj *obj) {
             *(s16 *)((u8 *)obj + 0x12) = x;
             *(s16 *)((u8 *)obj + 0x16) = y;
             *(s16 *)((u8 *)obj + 0x1A) = 0;
-            *(s16 *)((u8 *)obj + 0x16) -= (D_800A38D8 >> 8) * 4;
+            *(s16 *)((u8 *)obj + 0x16) -= (g_CamPitchOffset >> 8) * 4;
             obj->inView = 1;
             ObjList6_Push(obj);
         }
@@ -253,7 +253,7 @@ void x00_DrawNearLayerCyclePal(Obj *obj) {
         *(s16 *)((u8 *)obj + 0x12) = x;
         *(s16 *)((u8 *)obj + 0x16) = y;
         *(s16 *)((u8 *)obj + 0x1A) = 0;
-        *(s16 *)((u8 *)obj + 0x16) -= (D_800A38D8 >> 8) * 4;
+        *(s16 *)((u8 *)obj + 0x16) -= (g_CamPitchOffset >> 8) * 4;
         obj->x.h.i -= g_CamScrollMode >> 10;
         row = obj->clut & 0x7FC0;
         switch (obj->substate) {
@@ -793,7 +793,7 @@ void x00_LaunchObjOnContactFollow(Obj *obj) {
                     g_HudHidden = 1;
                     g_EventLocked = 1;
                     g_FadeMode = 3;
-                    D_800A38D0 = 0;
+                    g_CamTargetOffset = 0;
                     /* Read the position pointer after setting the camera mode. */
                     sp_CamTargetX = (*(Fix32 *volatile *)&obj->xRef)->w;
                     sp_CamTargetY = obj->y.w;
@@ -952,9 +952,9 @@ void x00_StartOscSpriteItem7E(Obj *obj) {
         Text_AllocObject(50, 2);
         g_GemLevels[0] = 9;
         g_GemExp[0] = 60;
-        D_800B07CC[0] = 60;
-        D_800B07D4[0] = 1;
-        D_800B07D0[0] = 30;
+        g_HudGaugeCharge[0] = 60;
+        g_HudGaugeFlashFrame[0] = 1;
+        g_HudGaugeFlashTime[0] = 30;
         obj->state++;
         break;
     case 3:
@@ -3521,7 +3521,7 @@ void x00_AccelBrakePastCamMargin(Obj *obj) {
         if (--obj->timer == -1) {
             obj->onFlaggedCell = 1;
             obj->velX = 640;
-            obj->moveTable = D_8007725C;
+            obj->moveTable = g_MoveTableBounceE;
             obj->hitFlag = 0;
             obj->substate3++;
             *(u16 *)&obj->actionId = 17;
@@ -5667,7 +5667,7 @@ void x00_DispatchSubtypeMoveHandlersShake(Obj *obj) {
                     g_InputLocked = 1;
                     g_EventLocked = 1;
                     g_FadeMode = 3;
-                    D_800A38D0 = 0;
+                    g_CamTargetOffset = 0;
                 } while (0);
                 px = obj->x.h.i;
                 py = obj->y.h.i;

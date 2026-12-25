@@ -188,7 +188,7 @@ void Math_ProjectPolarOffset(s16 *c, s32 r, s16 *ox, s16 *oy) {
 
 extern s16 g_BubbleWidth;
 extern s16 g_BubbleHeight;
-extern s16 D_8009C96C;
+extern s16 g_BubbleAngle;
 
 /* Probably sets up a dialogue/portrait window object (o+0xAC becomes the
    current window g_CurrentEffect): texture mode by graph type, two CLUTs,
@@ -203,7 +203,7 @@ void Thrown_InitWindowAbovePlayer(u8 *o) {
         *(s16 *)(g_CurrentEffect + 0xA) = GetClut(0x80, 0x1F0);
         g_BubbleWidth = 0xF;
         g_BubbleHeight = 8;
-        D_8009C96C = 0x5A;
+        g_BubbleAngle = 0x5A;
         *(s8 *)(o + 0xF) = -9;
         o[0xA] = 0;
         (*(S16Pair **)(o + 0x40))->unk2 = g_Player.xRef->h.i;
@@ -234,7 +234,7 @@ void Thrown_InitWindowAbovePlayer(u8 *o) {
         *(s16 *)(g_CurrentEffect + 0xA) = GetClut(0x80, 0x1F0);
         g_BubbleWidth = 0xF;
         g_BubbleHeight = 8;
-        D_8009C96C = 0x5A;
+        g_BubbleAngle = 0x5A;
         *(s8 *)(o + 0xF) = -9;
         o[0xA] = 0;
         (*(S16Pair **)(o + 0x40))->unk2 = g_Player.xRef->h.i;
@@ -251,7 +251,7 @@ void Thrown_InitWindowAbovePlayer(u8 *o) {
 
 extern void common_SpawnStage1Effect0C(s32, s32, s32, s32);
 extern u16 D_8007D60C[];
-extern s16 D_8007D5E4[], D_8007D5E6[], D_8007D608[], D_8007D60A[];
+extern s16 D_8007D5E4[], D_8007D5E6[], D_8007D608[], g_ThrowAngleTable[];
 extern u8 D_800A543C;
 extern Obj *g_LinkedObj;
 /* Signature inferred from the call at launch. The overlay handler is still a stub. */
@@ -462,12 +462,12 @@ void Thrown_Swing(u8 *raw) {
         } while (0);
         obj->y.h.i = obj->velY2 + Math_SinScale(obj->unkAA, 16);
         index = (obj->dirFlags << 1) + obj->dirFlags;
-        THROW_ANGLE(obj) += D_8007D60A[index];
+        THROW_ANGLE(obj) += g_ThrowAngleTable[index];
         if (obj->dirFlags & 1) {
-            if (THROW_ANGLE(obj) < D_8007D60A[index + 1] + 64) {
+            if (THROW_ANGLE(obj) < g_ThrowAngleTable[index + 1] + 64) {
                 Player_SelectAnimTable(obj);
                 {
-                    u16 target = D_8007D60A[index + 1];
+                    u16 target = g_ThrowAngleTable[index + 1];
                     u8 *status = g_CurrentEffect;
                     THROW_ANGLE(obj) = target;
                     status[12] = 1;
@@ -477,10 +477,10 @@ void Thrown_Swing(u8 *raw) {
                 obj->substate2++;
             }
         } else {
-            if (THROW_ANGLE(obj) > D_8007D60A[index + 1] + 192) {
+            if (THROW_ANGLE(obj) > g_ThrowAngleTable[index + 1] + 192) {
                 Player_SelectAnimTable(obj);
                 {
-                    u16 target = D_8007D60A[index + 1];
+                    u16 target = g_ThrowAngleTable[index + 1];
                     u8 *status = g_CurrentEffect;
                     THROW_ANGLE(obj) = target;
                     status[12] = 1;
@@ -568,7 +568,7 @@ void Thrown_Swing(u8 *raw) {
         obj->y.h.i = obj->velY2 + Math_SinScale((THROW_ANGLE(obj) + TRAIL_ANGLE(g_CurrentEffect)) & 255, 24);
         index = (obj->dirFlags << 1) + obj->dirFlags;
         trail = g_CurrentEffect;
-        TRAIL_ANGLE(trail) += D_8007D60A[index] >> 1;
+        TRAIL_ANGLE(trail) += g_ThrowAngleTable[index] >> 1;
         playerAngle = &g_PlayerRotZ;
         *playerAngle = 0;
         if (obj->dirFlags & 1) {
@@ -580,7 +580,7 @@ void Thrown_Swing(u8 *raw) {
                 Player_SelectAnimSeqA(obj);
                 Anim_Step((Obj *)((u8 *)playerAngle - 0x8C), 0);
                 index = (obj->dirFlags << 1) + obj->dirFlags;
-                TRAIL_ANGLE(g_CurrentEffect) = (D_8007D60A[index + 1] - 64) & 255;
+                TRAIL_ANGLE(g_CurrentEffect) = (g_ThrowAngleTable[index + 1] - 64) & 255;
                 obj->substate2++;
                 obj->unkA5 = 0;
                 obj->active = 2;
@@ -594,7 +594,7 @@ void Thrown_Swing(u8 *raw) {
                 Player_SelectAnimSeqA(obj);
                 Anim_Step((Obj *)((u8 *)playerAngle - 0x8C), 0);
                 index = (obj->dirFlags << 1) + obj->dirFlags;
-                TRAIL_ANGLE(g_CurrentEffect) = (D_8007D60A[index + 1] + 64) & 255;
+                TRAIL_ANGLE(g_CurrentEffect) = (g_ThrowAngleTable[index + 1] + 64) & 255;
                 obj->substate2++;
                 obj->unkA5 = 0;
                 obj->active = 2;
@@ -676,7 +676,7 @@ void Thrown_Swing(u8 *raw) {
         Anim_Tick((Obj *)((u8 *)playerY - 0x16));
         index = (obj->dirFlags << 1) + obj->dirFlags;
         trail = g_CurrentEffect;
-        TRAIL_ANGLE(trail) += D_8007D60A[index];
+        TRAIL_ANGLE(trail) += g_ThrowAngleTable[index];
         if (obj->dirFlags & 1) {
             if (TRAIL_ANGLE(trail) < -64) {
                 if (g_PlayerContactState == 4 || g_PlayerContactState == 7) {
@@ -767,9 +767,9 @@ void Thrown_Swing(u8 *raw) {
                 value = flags << 1;
                 index = flags + value;
             }
-            D_8009C96C = D_8007D608[index];
+            g_BubbleAngle = D_8007D608[index];
             do {
-                THROW_ANGLE(obj) += D_8007D60A[index];
+                THROW_ANGLE(obj) += g_ThrowAngleTable[index];
             } while (0);
             if (THROW_ANGLE(obj) >= 256) {
                 THROW_ANGLE(obj) -= 256;
@@ -826,9 +826,9 @@ void Thrown_Swing(u8 *raw) {
                 value = flags << 1;
                 index = flags + value;
             }
-            D_8009C96C = D_8007D608[index];
+            g_BubbleAngle = D_8007D608[index];
             do {
-                THROW_ANGLE(obj) += D_8007D60A[index];
+                THROW_ANGLE(obj) += g_ThrowAngleTable[index];
             } while (0);
             if (THROW_ANGLE(obj) >= 256) {
                 THROW_ANGLE(obj) -= 256;
@@ -911,7 +911,7 @@ void Thrown_UpdateSwingObj(u8 *o) {
             *(s16 *)(g_CurrentEffect + 0xA) = GetClut(0x80, 0x1F0);
             g_BubbleWidth = 0xF;
             g_BubbleHeight = 8;
-            D_8009C96C = 0x5A;
+            g_BubbleAngle = 0x5A;
             *(s8 *)(o + 0xF) = -9;
             o[0xA] = 0;
             (*(S16Pair **)(o + 0x40))->unk2 = g_Player.xRef->h.i;
@@ -1479,12 +1479,12 @@ void Thrown_Update(u8 *raw) {
         obj->xRef->h.i = obj->velX2 + Math_CosScale(obj->unkAA, 16);
         obj->y.h.i = obj->velY2 + Math_SinScale(obj->unkAA, 16);
         index = (obj->dirFlags << 1) + obj->dirFlags;
-        THROW_ANGLE(obj) += D_8007D60A[index];
+        THROW_ANGLE(obj) += g_ThrowAngleTable[index];
         if (obj->dirFlags & 1) {
-            if (THROW_ANGLE(obj) < D_8007D60A[index + 1] + 64) {
+            if (THROW_ANGLE(obj) < g_ThrowAngleTable[index + 1] + 64) {
                 Thrown_SelectPhaseByTargetY(obj);
             }
-        } else if (THROW_ANGLE(obj) > D_8007D60A[index + 1] + 192) {
+        } else if (THROW_ANGLE(obj) > g_ThrowAngleTable[index + 1] + 192) {
             Thrown_SelectPhaseByTargetY(obj);
         }
 #ifdef VERSION_JP
@@ -1760,9 +1760,9 @@ void Thrown_Update(u8 *raw) {
                 value = flags << 1;
                 index = flags + value;
             }
-            D_8009C96C = D_8007D608[index];
+            g_BubbleAngle = D_8007D608[index];
             do {
-                THROW_ANGLE(obj) += D_8007D60A[index];
+                THROW_ANGLE(obj) += g_ThrowAngleTable[index];
             } while (0);
             if (THROW_ANGLE(obj) >= 256) {
                 THROW_ANGLE(obj) -= 256;
@@ -1827,9 +1827,9 @@ void Thrown_Update(u8 *raw) {
                 value = flags << 1;
                 index = flags + value;
             }
-            D_8009C96C = D_8007D608[index];
+            g_BubbleAngle = D_8007D608[index];
             do {
-                THROW_ANGLE(obj) += D_8007D60A[index];
+                THROW_ANGLE(obj) += g_ThrowAngleTable[index];
             } while (0);
             if (THROW_ANGLE(obj) >= 256) {
                 THROW_ANGLE(obj) -= 256;
@@ -1970,7 +1970,7 @@ void Thrown_InitWindowAbovePlayer2(u8 *o) {
         *(s16 *)(g_CurrentEffect + 0xA) = GetClut(0x80, 0x1F0);
         g_BubbleWidth = 0xF;
         g_BubbleHeight = 8;
-        D_8009C96C = 0x5A;
+        g_BubbleAngle = 0x5A;
         *(s8 *)(o + 0xF) = -9;
         o[0xA] = 0;
         (*(S16Pair **)(o + 0x40))->unk2 = g_Player.xRef->h.i;
@@ -2001,7 +2001,7 @@ void Thrown_InitWindowAbovePlayer2(u8 *o) {
         *(s16 *)(g_CurrentEffect + 0xA) = GetClut(0x80, 0x1F0);
         g_BubbleWidth = 0xF;
         g_BubbleHeight = 8;
-        D_8009C96C = 0x5A;
+        g_BubbleAngle = 0x5A;
         *(s8 *)(o + 0xF) = -9;
         o[0xA] = 0;
         (*(S16Pair **)(o + 0x40))->unk2 = g_Player.xRef->h.i;
@@ -2018,7 +2018,7 @@ void Thrown_InitWindowAbovePlayer2(u8 *o) {
 
 extern s32 D_800A53C8; /* player 0x30 */
 extern s32 D_800A53CC; /* player 0x34 */
-extern s32 D_8009BC9C;
+extern s32 g_PlayerAttachObj;
 extern s16 D_800A544C, D_800A5412;
 
 /* Set the target position, distance and direction for the next motion phase. */
@@ -2046,7 +2046,7 @@ void Thrown_SetNextMotionTarget(Obj *obj) {
         D_800A544C = 40;
     }
     D_800A5412 = Obj_AngleToPlayer(obj);
-    obj->parent = (Obj *)D_8009BC9C;
+    obj->parent = (Obj *)g_PlayerAttachObj;
     obj->substate = 3;
     obj->substate2 = 0;
 }
@@ -2216,13 +2216,13 @@ void Thrown_SwingCharge(u8 *raw) {
         } while (0);
         obj->y.h.i = obj->velY2 + Math_SinScale(obj->unkAA, 16);
         index = (obj->dirFlags << 1) + obj->dirFlags;
-        THROW_ANGLE(obj) += D_8007D60A[index];
+        THROW_ANGLE(obj) += g_ThrowAngleTable[index];
         if (obj->dirFlags & 1) {
-            if (THROW_ANGLE(obj) < D_8007D60A[index + 1] + 64) {
+            if (THROW_ANGLE(obj) < g_ThrowAngleTable[index + 1] + 64) {
                 Player_SelectAnimTable(obj);
                 Anim_Step(&g_Player, 0);
                 {
-                    u16 target = D_8007D60A[index + 1];
+                    u16 target = g_ThrowAngleTable[index + 1];
                     u8 *status = g_CurrentEffect;
                     THROW_ANGLE(obj) = target;
                     status[12] = 1;
@@ -2233,11 +2233,11 @@ void Thrown_SwingCharge(u8 *raw) {
                 obj->substate2++;
             }
         } else {
-            if (THROW_ANGLE(obj) > D_8007D60A[index + 1] + 192) {
+            if (THROW_ANGLE(obj) > g_ThrowAngleTable[index + 1] + 192) {
                 Player_SelectAnimTable(obj);
                 Anim_Step(&g_Player, 0);
                 {
-                    u16 target = D_8007D60A[index + 1];
+                    u16 target = g_ThrowAngleTable[index + 1];
                     u8 *status = g_CurrentEffect;
                     THROW_ANGLE(obj) = target;
                     status[12] = 1;
@@ -2317,7 +2317,7 @@ void Thrown_SwingCharge(u8 *raw) {
         obj->y.h.i = obj->velY2 + Math_SinScale((THROW_ANGLE(obj) + TRAIL_ANGLE(g_CurrentEffect)) & 255, 24);
         index = (obj->dirFlags << 1) + obj->dirFlags;
         trail = g_CurrentEffect;
-        TRAIL_ANGLE(trail) += D_8007D60A[index] >> 1;
+        TRAIL_ANGLE(trail) += g_ThrowAngleTable[index] >> 1;
         playerAngle = &g_PlayerRotZ;
         *playerAngle = 0;
         if (obj->dirFlags & 1) {
@@ -2329,7 +2329,7 @@ void Thrown_SwingCharge(u8 *raw) {
                 Player_SelectAnimSeqA(obj);
                 Anim_Step((Obj *)((u8 *)playerAngle - 0x8C), 0);
                 index = (obj->dirFlags << 1) + obj->dirFlags;
-                TRAIL_ANGLE(g_CurrentEffect) = (D_8007D60A[index + 1] - 64) & 255;
+                TRAIL_ANGLE(g_CurrentEffect) = (g_ThrowAngleTable[index + 1] - 64) & 255;
                 obj->substate2++;
             }
         } else {
@@ -2341,7 +2341,7 @@ void Thrown_SwingCharge(u8 *raw) {
                 Player_SelectAnimSeqA(obj);
                 Anim_Step((Obj *)((u8 *)playerAngle - 0x8C), 0);
                 index = (obj->dirFlags << 1) + obj->dirFlags;
-                TRAIL_ANGLE(g_CurrentEffect) = (D_8007D60A[index + 1] + 64) & 255;
+                TRAIL_ANGLE(g_CurrentEffect) = (g_ThrowAngleTable[index + 1] + 64) & 255;
                 obj->substate2++;
             }
         }
@@ -2423,7 +2423,7 @@ void Thrown_SwingCharge(u8 *raw) {
             obj->state = 2;
             obj->substate = 0;
             obj->substate2 = 0;
-            D_8009BC9C = 0;
+            g_PlayerAttachObj = 0;
         } else {
 #ifndef VERSION_JP
             common_SpawnChildGroupAtParent(g_EquippedWeapon, obj);
@@ -2459,9 +2459,9 @@ void Thrown_SwingCharge(u8 *raw) {
                 value = flags << 1;
                 index = flags + value;
             }
-            D_8009C96C = D_8007D608[index];
+            g_BubbleAngle = D_8007D608[index];
             do {
-                THROW_ANGLE(obj) += D_8007D60A[index];
+                THROW_ANGLE(obj) += g_ThrowAngleTable[index];
             } while (0);
             if (THROW_ANGLE(obj) >= 256) {
                 THROW_ANGLE(obj) -= 256;
@@ -2525,9 +2525,9 @@ void Thrown_SwingCharge(u8 *raw) {
                 value = flags << 1;
                 index = flags + value;
             }
-            D_8009C96C = D_8007D608[index];
+            g_BubbleAngle = D_8007D608[index];
             do {
-                THROW_ANGLE(obj) += D_8007D60A[index];
+                THROW_ANGLE(obj) += g_ThrowAngleTable[index];
             } while (0);
             if (THROW_ANGLE(obj) >= 256) {
                 THROW_ANGLE(obj) -= 256;
@@ -2562,7 +2562,7 @@ void Thrown_SwingCharge(u8 *raw) {
         g_HeldObj = g_PlayerThrownObj;
         g_PlayerWork[8] = 0;
         state = g_PlayerWork;
-        D_8009BC9C = 0;
+        g_PlayerAttachObj = 0;
         D_800A543D = 0;
         g_PlayerSubstate = 14;
         g_PlayerSubstate2 = 0;
@@ -2659,7 +2659,7 @@ void Obj_RidePlatform(u8 *o) {
         o[4] = 2;
         o[5] = 0;
         o[6] = 0;
-        D_8009BC9C = 0;
+        g_PlayerAttachObj = 0;
     }
 }
 
@@ -2806,7 +2806,7 @@ void Thrown_UpdateSwingChargeObj(u8 *o) {
             *(s16 *)(g_CurrentEffect + 0xA) = GetClut(0x80, 0x1F0);
             g_BubbleWidth = 0xF;
             g_BubbleHeight = 8;
-            D_8009C96C = 0x5A;
+            g_BubbleAngle = 0x5A;
             *(s8 *)(o + 0xF) = -9;
             o[0xA] = 0;
             (*(S16Pair **)(o + 0x40))->unk2 = g_Player.xRef->h.i;

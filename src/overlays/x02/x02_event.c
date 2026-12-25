@@ -2,7 +2,7 @@
 
 extern u8 *D_8007F938[];
 extern u8 D_8009C1BF, g_ScreenFadeAlpha;
-extern volatile u8 D_8009BCDD;
+extern volatile u8 g_AreaTransitionState;
 
 /* Load the area color and advance the fade in steps of eight. */
 void x02_AreaFade(Obj *obj) {
@@ -14,7 +14,7 @@ void x02_AreaFade(Obj *obj) {
         u8 b = color[1];
 
         /* Separate writes here avoid keeping the mode address across the color copy. */
-        D_8009BCDD = 1;
+        g_AreaTransitionState = 1;
         g_ScreenFadeAlpha = 0;
         g_BgColorR0 = r;
         g_BgColorG0 = g;
@@ -27,7 +27,7 @@ void x02_AreaFade(Obj *obj) {
         case 1:
         case 2:
         case 3:
-            D_8009BCDD = 16;
+            g_AreaTransitionState = 16;
             g_ScreenFadeAlpha = 192;
             obj->state = 5;
             break;

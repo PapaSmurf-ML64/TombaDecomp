@@ -44,7 +44,7 @@ Area overlay. The local files in `src/overlays/x09/` group the 31 switch tables 
 | `x09_MoveSpriteUpwardSidewaysSpeed` | Spin a rising sprite while its sideways speed falls to zero, then expire it. | matched |
 | `x09_StartAreaEventMovePlayer` | Start an area event and move the player along the X and Z axes. | matched |
 | `x09_MapObjsSubtypeChildOffset` | Map subtype 1, 2 or 5–9 to a child offset and call `x09_SpawnChildSignedOffsetTbl`. | matched |
-| `x09_AttachPlayerOffsetAnimFrame` | Place the object at the player's per-frame offset and angle; release it on listed events or when `D_8009C360` is clear. | matched |
+| `x09_AttachPlayerOffsetAnimFrame` | Place the object at the player's per-frame offset and angle; release it on listed events or when `g_TearJarEquipped` is clear. | matched |
 | `x09_CopyPlayerPosSetVel` | Copy the player position and set up velocity over 20 ticks. | matched |
 | `x09_FollowPlayerStartMove` | Follow the player or start the 20-tick move while active. | matched |
 | `x09_InitSubtypeSpriteRunRelease` | Initialize a subtype sprite, run its state handlers and clear the event flag on release. | matched |
@@ -271,10 +271,10 @@ not 32 and `g_GameplayActive` is 1. State 2 waits for mode 32 to resume.
 segment 2 with speed `0x400`. Modes 1 and 2 add 32 to the speed per
 update, up to `0xC00`, and advance the distance along the path. Mode 1
 ends at segment `0x66` and sets the first active object in the list at
-`sp_ObjList5Saved` to state 2. Mode 2 ends at segment `0x6C` and sets `D_8009BCDD`
+`sp_ObjList5Saved` to state 2. Mode 2 ends at segment `0x6C` and sets `g_AreaTransitionState`
 to 3 and the counters at `g_NextStage` and `g_NextEntry`. Mode 3 keeps
 moving until segment `0x77` and sets the current task's `unk4C` to 7
-while `D_8009BCDD` is 1. Each update then
+while `g_AreaTransitionState` is 1. Each update then
 turns the object toward the segment pitch and azimuth in steps of 16,
 4 or 1, and the two `g_CameraWork` angles toward the object in steps of
 8, 2 or 1.

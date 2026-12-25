@@ -22,8 +22,8 @@ extern s16 g_SfxVoiceIds[];
 extern s16 g_BgmSeqId, g_BgmFadePaused, g_BgmSavedVol;
 extern u8 sp_LoadBusy;
 extern void Pool_ResetAll(void);
-extern u8 D_800778E4[], D_800778E5[];
-extern Frame8 *D_80077AEC[];
+extern u8 g_SfxBankIndex[], g_SfxEntryIndex[];
+extern Frame8 *g_SfxBankTable[];
 typedef struct { s32 a, b; } IntPair;
 extern IntPair g_LoaderRing[];
 extern s32 sp_LoaderAllocPtr, sp_SoundLoadEnd, sp_RandSeed;
@@ -36,10 +36,10 @@ extern u16 g_CardMenuArg1;
 extern u16 sp_SavedThreadMode, sp_SavedThreadStep;
 extern u8 g_SpuKeyStatus[];
 extern s16 g_SfxVoiceQueue[], D_8009BC48[];
-extern s16 D_8009BC28[];
+extern s16 g_SfxVoicePriority[];
 extern u8 g_PrimBuffers[], D_800C3188[], D_800D3188[], D_800D5188[];
 
-extern u8 D_8009BCDC, D_8009BCCF;
+extern u8 g_StageLoadedOnce, g_KeepBgmOnEntry;
 #ifdef VERSION_JP
 extern u8 D_80071694[];
 void Loader_QueueEntry(s32);
@@ -93,8 +93,8 @@ void PostTitle_Route(void) {
         Sound_Update();
         break;
     case 3:
-        D_8009BCDC = 0;
-        D_8009BCCF = 0;
+        g_StageLoadedOnce = 0;
+        g_KeepBgmOnEntry = 0;
         Seq_PrepareStage(0);
         *(u16 *)((u8 *)sp_CurThread + 0x48) = 1;
         sp_CurThread->mode = 1;
@@ -126,7 +126,7 @@ void Task_DispatchMode(void)
 }
 
 extern u8 sp_DebugSkipIntro;
-extern u16 D_8009C610, D_8009C612, D_8009C614;
+extern u16 g_LoadedStage, g_LoadedArea, g_LoadedEntry;
 void Stage_PrepareLoad(s16 flags);
 void Display_TickAlternatingSeq(void);
 
@@ -140,7 +140,7 @@ void Game_InitialLoad(void) {
         if (sp_DebugSkipIntro) {
             sp_CurThread->exitRequest = 5;
         } else {
-            D_8009EB4C = 0;
+            g_LoadWaitFrames = 0;
             sp_LoadReady = 0;
             Stage_PrepareLoad(1);
             sp_CurThread->exitRequest++;
@@ -186,7 +186,7 @@ void Game_InitialLoad(void) {
         if (sp_DebugSkipIntro) {
             sp_CurThread->exitRequest = 7;
         } else {
-            D_8009EB4C = 0;
+            g_LoadWaitFrames = 0;
             sp_LoadReady = 0;
             Stage_PrepareLoad(1);
             sp_CurThread->exitRequest++;
@@ -220,7 +220,7 @@ void Game_InitialLoad(void) {
         break;
     case 7:
 #endif
-        flag = &D_8009BCDC;
+        flag = &g_StageLoadedOnce;
         *flag = 1;
         /* Keep the initial mode store ahead of the startup flag check. */
         do {
@@ -233,9 +233,9 @@ void Game_InitialLoad(void) {
         sp_CurThread->mode = 1;
         sp_CurThread->step = 0;
         do {
-            D_8009C610 = g_Stage;
-            D_8009C612 = g_Area;
-            D_8009C614 = g_AreaEntry;
+            g_LoadedStage = g_Stage;
+            g_LoadedArea = g_Area;
+            g_LoadedEntry = g_AreaEntry;
         } while (0);
         break;
     }
@@ -282,7 +282,7 @@ void Game_DispatchMode(void) {
 /* Advance context sub-state, reset all pools, clear sp_LoadBusy. */
 void Task_AdvanceStepAndResetPools(void) { sp_CurThread->step++; Pool_ResetAll(); sp_LoadBusy = 0; }
 
-extern s8 D_8009B6A8;
+extern s8 g_StageSelectRow;
 extern u16 D_8007B290;
 extern u8 g_DebugTextBuf[];
 s32 sprintf(char *, const char *, ...);
@@ -299,12 +299,12 @@ void Stage_AreaSelector(void) {
     if (!((u8 *)sp_CurThread)[0x68] && sp_DebugSkipIntro) {
 #ifdef VERSION_JP
         if (sp_PadPressed & 0x1000) {
-            D_8009B6A8 = (D_8009B6A8 - 1) & 1;
+            g_StageSelectRow = (g_StageSelectRow - 1) & 1;
         }
         if (sp_PadPressed & 0x4000) {
-            D_8009B6A8 = (D_8009B6A8 + 1) & 1;
+            g_StageSelectRow = (g_StageSelectRow + 1) & 1;
         }
-        if (D_8009B6A8) {
+        if (g_StageSelectRow) {
             if (sp_PadPressed & 0x8000) {
                 u16 *value = &g_Area;
                 if ((s16)--*value <= 0) {
@@ -334,12 +334,12 @@ void Stage_AreaSelector(void) {
         }
 #else
         if (sp_PadPressed & 0x10) {
-            D_8009B6A8 = (D_8009B6A8 - 1) & 1;
+            g_StageSelectRow = (g_StageSelectRow - 1) & 1;
         }
         if (sp_PadPressed & 0x40) {
-            D_8009B6A8 = (D_8009B6A8 + 1) & 1;
+            g_StageSelectRow = (g_StageSelectRow + 1) & 1;
         }
-        if (D_8009B6A8) {
+        if (g_StageSelectRow) {
             if (sp_PadPressed & 0x80) {
                 u16 *value = &g_Area;
                 if ((s16)--*value <= 0) {
@@ -374,7 +374,7 @@ void Stage_AreaSelector(void) {
         sprintf((char *)g_DebugTextBuf, "SECTION SELECT = %02d", g_Area);
         Text_DrawGlyphs8(32, 104, 0, g_DebugTextBuf);
         sprintf((char *)g_DebugTextBuf, "*");
-        Text_DrawGlyphs8(24, (D_8009B6A8 + 12) * 8, (sp_VSyncTick & 12) >> 2, g_DebugTextBuf);
+        Text_DrawGlyphs8(24, (g_StageSelectRow + 12) * 8, (sp_VSyncTick & 12) >> 2, g_DebugTextBuf);
         g_NextStage = *stage;
         g_NextArea = g_Area;
         g_NextEntry = g_AreaEntry;
@@ -395,19 +395,19 @@ void Stage_AreaSelector(void) {
             D_8009C617 = 1;
         }
     }
-    loaded = &D_8009BCDC;
+    loaded = &g_StageLoadedOnce;
     request = 1;
     if (!*loaded) {
         *loaded = 1;
-    } else if (g_Stage == D_8009C610) {
-        if (g_Area == D_8009C612) {
+    } else if (g_Stage == g_LoadedStage) {
+        if (g_Area == g_LoadedArea) {
             Stage_SetSubModeFromTable();
             return;
         }
         request = 0;
     }
     Stage_PrepareLoad(request);
-    D_8009EB4C = 0;
+    g_LoadWaitFrames = 0;
     sp_CurThread->step++;
 }
 
@@ -438,19 +438,19 @@ void Game_Mode0(void) {
         if (--*(s16 *)&sp_CurThread->pad50[0xE] != 0) {
             break;
         }
-        loaded = &D_8009BCDC;
+        loaded = &g_StageLoadedOnce;
         request = 1;
         if (!*loaded) {
             *loaded = 1;
-        } else if (g_Stage == D_8009C610) {
-            if (g_Area == D_8009C612) {
+        } else if (g_Stage == g_LoadedStage) {
+            if (g_Area == g_LoadedArea) {
                 Stage_SetSubModeFromTable();
                 break;
             }
             request = 0;
         }
         Stage_PrepareLoad(request);
-        D_8009EB4C = 0;
+        g_LoadWaitFrames = 0;
         sp_CurThread->step++;
         break;
     case 2:
@@ -489,19 +489,19 @@ void Game_Mode0(void) {
         if (--*(s16 *)&sp_CurThread->pad50[0xE] != 0) {
             break;
         }
-        loaded = &D_8009BCDC;
+        loaded = &g_StageLoadedOnce;
         request = 1;
         if (!*loaded) {
             *loaded = 1;
-        } else if (g_Stage == D_8009C610) {
-            if (g_Area == D_8009C612) {
+        } else if (g_Stage == g_LoadedStage) {
+            if (g_Area == g_LoadedArea) {
                 Stage_SetSubModeFromTable();
                 break;
             }
             request = 0;
         }
         Stage_PrepareLoad(request);
-        D_8009EB4C = 0;
+        g_LoadWaitFrames = 0;
         sp_CurThread->step++;
         break;
     case 4:
@@ -543,7 +543,7 @@ void Game_Mode1Init(void) {
         }
 #endif
         Stage_SpawnAreaObjects();
-        if (D_8009BCCF != 1) {
+        if (g_KeepBgmOnEntry != 1) {
             Seq_StartStageDefault();
         }
         g_PadHeldPrev = 0;
@@ -572,7 +572,7 @@ void Game_Mode1Init(void) {
         break;
     case 2:
         if (!sp_DebugNoGameOver) {
-            remaining = &D_8009BCE8;
+            remaining = &g_PlayerLives;
             if (!--*remaining) {
                 ctx->step = 3;
                 goto save_stage;
@@ -593,16 +593,16 @@ void Game_Mode1Init(void) {
 save_stage:
         g_PlayerOutfit = 0;
         g_HudState[0x5D] = 0;
-        D_8009BCCF = 0;
+        g_KeepBgmOnEntry = 0;
         g_BgColorR0 = 0;
         g_BgColorG0 = 0;
         g_BgColorB0 = 0;
         g_BgColorR1 = 0;
         g_BgColorG1 = 0;
         g_BgColorB1 = 0;
-        D_8009C610 = g_Stage;
-        D_8009C612 = g_Area;
-        D_8009C614 = g_AreaEntry;
+        g_LoadedStage = g_Stage;
+        g_LoadedArea = g_Area;
+        g_LoadedEntry = g_AreaEntry;
         break;
     case 3:
         g_BgColorR0 = 0;
@@ -683,13 +683,13 @@ void Game_Mode2Init(void) {
         Hud_Init();
 #ifdef VERSION_JP
         g_HudState[0] = 0;
-        if (D_8009BCCF != 1 || *(s32 *)&g_Stage == 0x30000) {
+        if (g_KeepBgmOnEntry != 1 || *(s32 *)&g_Stage == 0x30000) {
             Seq_StartStageDefault();
         }
         sp_CurThread->step++;
 #else
         g_HudState[0] = 2;
-        if (D_8009BCCF != 1 || *(s32 *)&g_Stage == 0x30000) {
+        if (g_KeepBgmOnEntry != 1 || *(s32 *)&g_Stage == 0x30000) {
             Seq_StartStageDefault();
         }
         /* Keep the step update ahead of the held-button reset. */
@@ -1033,8 +1033,8 @@ load:
         break;
 #ifndef VERSION_JP
     case 7:
-        D_8009BCDC = 0;
-        D_8009BCCF = 0;
+        g_StageLoadedOnce = 0;
+        g_KeepBgmOnEntry = 0;
         Seq_PrepareStage(0);
         g_BgColorR0 = 0;
         g_BgColorG0 = 0;
@@ -1149,7 +1149,7 @@ void Info_RunTask(void) {
         Hud_Init();
         g_HudState[0] = 0;
         sp_LoadBusy = 1;
-        if (D_8009BCCF != 1) {
+        if (g_KeepBgmOnEntry != 1) {
             Seq_StartStageDefault();
         }
         sp_CurThread->step++;
@@ -1255,7 +1255,7 @@ void Info2_RunTask(void) {
         Hud_Init();
         g_HudState[0] = 0;
         sp_LoadBusy = 1;
-        if (D_8009BCCF != 1) {
+        if (g_KeepBgmOnEntry != 1) {
             Seq_StartStageDefault();
         }
         sp_CurThread->step++;
@@ -1360,7 +1360,7 @@ void Info3_RunTask(void) {
         Hud_Init();
         g_HudState[0] = 0;
         sp_LoadBusy = 1;
-        if (D_8009BCCF != 1) {
+        if (g_KeepBgmOnEntry != 1) {
             Seq_StartStageDefault();
         }
         sp_CurThread->step++;
@@ -1452,7 +1452,7 @@ void Gfx_DrawCheckerboard(s32, s32);
 /* Initialize and tick the alternating display sequence. */
 void Display_TickAlternatingSeq(void) {
 #ifdef VERSION_JP
-    switch (D_8009EB4C) {
+    switch (g_LoadWaitFrames) {
     case 0: {
         s16 *sequence = (s16 *)((u8 *)sp_CurThread + 0x60);
 
@@ -1461,7 +1461,7 @@ void Display_TickAlternatingSeq(void) {
         sequence[0] = 0;
         sequence[3] = 0x1E;
         Text_DrawGlyphs8(0x60, 0x60, 0, "NOW LOADING");
-        D_8009EB4C++;
+        g_LoadWaitFrames++;
         break;
     }
     case 1: {
@@ -1484,7 +1484,7 @@ void Display_TickAlternatingSeq(void) {
     }
     }
 #else
-    switch (D_8009EB4C) {
+    switch (g_LoadWaitFrames) {
     case 0: {
         s16 *sequence = (s16 *)((u8 *)sp_CurThread + 0x60);
         s32 pattern;
@@ -1495,7 +1495,7 @@ void Display_TickAlternatingSeq(void) {
         sequence[0] = 0xF;
         sequence[2] = 0;
         Gfx_DrawCheckerboard(pattern, 0);
-        D_8009EB4C++;
+        g_LoadWaitFrames++;
         /* fall through */
     }
     case 1: {
@@ -1650,9 +1650,9 @@ void Stage_PrepareLoad(s16 flags) {
     flags |= Stage_RemapArea() & 255;
     sp_PendingThreadMode = D_80077084[g_Stage + g_StageOffset][g_Area];
     sp_PendingThreadStep = 0;
-    D_8009C610 = g_Stage;
-    D_8009C612 = g_Area;
-    D_8009C614 = g_AreaEntry;
+    g_LoadedStage = g_Stage;
+    g_LoadedArea = g_Area;
+    g_LoadedEntry = g_AreaEntry;
     SoundBank_LoadHeader(g_Stage + g_StageOffset, g_Area, flags);
     Stage_SelectEntryEvent();
 #else
@@ -1675,12 +1675,12 @@ void Stage_PrepareLoad(s16 flags) {
     mode = *(u8 *)((u32)area + (u32)D_80077084[stage + g_StageOffset]);
     sp_PendingThreadMode = mode;
     sp_PendingThreadStep = 0;
-    D_8009C610 = stage;
-    D_8009C612 = area;
-    D_8009C614 = g_AreaEntry;
+    g_LoadedStage = stage;
+    g_LoadedArea = area;
+    g_LoadedEntry = g_AreaEntry;
     SoundBank_LoadAndWait(stage + g_StageOffset);
     if (Audio_SelectStageMusic(flags) != -1) {
-        D_8009BCCF = 2;
+        g_KeepBgmOnEntry = 2;
     }
     {
         /* Keep the reread stage in v0 and the adjustment in a0. */
@@ -1721,7 +1721,7 @@ void Stage_LoadDestination(void) {
 #ifdef VERSION_JP
     case 0:
         sp_CurThread->step++;
-        D_8009BCCF = 1;
+        g_KeepBgmOnEntry = 1;
         ((u8 *)&g_GameState)[0x49] = 1;
         break;
     case 1:
@@ -1729,7 +1729,7 @@ void Stage_LoadDestination(void) {
         changed = location->stage != g_NextStage;
         sp_CurThread->step = 2;
         if (changed) {
-            D_8009BCCF = 2;
+            g_KeepBgmOnEntry = 2;
             Sound_StopAll();
             do {
                 sp_CurThread->step = 3;
@@ -1746,7 +1746,7 @@ void Stage_LoadDestination(void) {
                 ((u8 *)&g_GameState)[0x49] = 0;
             }
         } else if (D_80071694[location->stage]) {
-            D_8009BCCF = 2;
+            g_KeepBgmOnEntry = 2;
             Sound_StopAll();
         }
         location->stage = location->nextStage;
@@ -1755,12 +1755,12 @@ void Stage_LoadDestination(void) {
         remapped = Stage_RemapArea() & 255;
         sp_PendingThreadMode = D_80077084[g_Stage + g_StageOffset][g_Area];
         sp_PendingThreadStep = 0;
-        D_8009C610 = g_Stage;
-        D_8009C612 = g_Area;
-        D_8009C614 = g_AreaEntry;
+        g_LoadedStage = g_Stage;
+        g_LoadedArea = g_Area;
+        g_LoadedEntry = g_AreaEntry;
         SoundBank_LoadHeader(g_Stage + g_StageOffset, g_Area, remapped | changed);
         Stage_SelectEntryEvent();
-        D_8009EB4C = 0;
+        g_LoadWaitFrames = 0;
         break;
     case 2:
         Display_TickAlternatingSeq();
@@ -1783,7 +1783,7 @@ void Stage_LoadDestination(void) {
         register STask *ctx __asm__("$2") = sp_CurThread;
         ctx->step++;
         do {
-            D_8009BCCF = 1;
+            g_KeepBgmOnEntry = 1;
             /* Byte at 8009BCE9 within the global state block. */
             ((u8 *)&g_GameState)[0x49] = 1;
         } while (0);
@@ -1794,7 +1794,7 @@ void Stage_LoadDestination(void) {
         changed = location->stage != g_NextStage;
         sp_CurThread->step = 4;
         if (changed) {
-            D_8009BCCF = 2;
+            g_KeepBgmOnEntry = 2;
             Sound_StopAll();
             /* Advance the step before reading the destination again. */
             do {
@@ -1820,17 +1820,17 @@ void Stage_LoadDestination(void) {
         remapped = Stage_RemapArea() & 255;
         sp_PendingThreadMode = D_80077084[g_Stage + g_StageOffset][g_Area];
         sp_PendingThreadStep = 0;
-        D_8009C610 = g_Stage;
-        D_8009C612 = g_Area;
-        D_8009C614 = g_AreaEntry;
+        g_LoadedStage = g_Stage;
+        g_LoadedArea = g_Area;
+        g_LoadedEntry = g_AreaEntry;
         SoundBank_LoadAndWait(g_Stage + g_StageOffset);
         if (Audio_SelectStageMusic(changed) != -1) {
-            D_8009BCCF = 2;
+            g_KeepBgmOnEntry = 2;
         }
         SoundBank_LoadHeader(g_Stage + g_StageOffset, g_Area, remapped | changed);
         Stage_SelectEntryEvent();
         Loader_Start();
-        D_8009EB4C = 0;
+        g_LoadWaitFrames = 0;
         break;
     case 5:
         Display_TickAlternatingSeq();
@@ -2036,7 +2036,7 @@ void Task_TriggerMode3WithSound(u16 a, u16 b, u16 c)
 }
 #endif
 
-extern u8 D_8009BCDD, D_800A5462, sp_DebugDisableMenu;
+extern u8 g_AreaTransitionState, D_800A5462, sp_DebugDisableMenu;
 void Sound_KeyOffSfxVoices(s32 unused);
 
 /* Handle pause menu input, submenu transitions and confirmation dialogs. */
@@ -2142,7 +2142,7 @@ void Pause_MenuUpdate(void) {
     }
     switch (sp_FadeLevel) {
     case 0:
-        if (D_8009BCDD != 0 && D_8009BCDD != 16) {
+        if (g_AreaTransitionState != 0 && g_AreaTransitionState != 16) {
             return;
         }
         if ((sp_PadPressed & 8) || g_RawPadBuf[0]) {

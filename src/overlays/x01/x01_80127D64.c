@@ -895,7 +895,7 @@ void x01_LiftPlayerReleaseNearTop(Obj *obj) {
         }
         g_Player.hitFlag = 1;
         g_PlayerXRef[1] = obj->xRef->h.i;
-        g_PlayerY = obj->y.h.i + (D_800A540A - g_Player.boxHalfH);
+        g_PlayerY = obj->y.h.i + (g_PlayerBoxH - g_Player.boxHalfH);
         break;
     case 3:
         obj->depth = -9;

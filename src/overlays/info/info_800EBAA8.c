@@ -968,7 +968,7 @@ void info_NpcDialogueUpdate(Obj *obj) {
     }
 }
 
-extern void *D_800122FC[];
+extern void *g_InfoNpcAnimTable[];
 
 /* Initialize the object animation and dispatch the timed interaction. */
 void info_NpcTask(Obj *obj) {
@@ -990,7 +990,7 @@ void info_NpcTask(Obj *obj) {
         obj->boxHalfH = 8;
         obj->renderFlags = 0;
         obj->depth = -11;
-        animation = D_800122FC[0];
+        animation = g_InfoNpcAnimTable[0];
         obj->boxH = 32;
         obj->model = model;
         obj->anim = animation;

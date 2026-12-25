@@ -517,7 +517,7 @@ void x01_AttachPlayerOffsetAnimFrame(Obj *obj) {
             obj->substate = 0;
             obj->substate2 = 0;
         }
-        entry = D_80011F90[D_80012014[*(u16 *)g_Player.anim]];
+        entry = D_80011F90[g_PlayerFrameToPose[*(u16 *)g_Player.anim]];
         if (D_8009C215 == 0) {
             obj->state = 3;
             break;
@@ -555,7 +555,7 @@ void x01_AttachPlayerOffsetAnimFrame(Obj *obj) {
         Anim_ReloadCountdown(obj);
         break;
     case 1:
-        entry = D_80011F90[D_80012014[*(u16 *)g_Player.anim]];
+        entry = D_80011F90[g_PlayerFrameToPose[*(u16 *)g_Player.anim]];
         /* Load an unsigned byte, then sign-extend it in the facing-specific
            register before wrapping the result. */
         if (obj->dirFlags & 1) {
@@ -787,7 +787,7 @@ void x01_InitSubtypeSpriteRunRelease(Obj *obj) {
         }
         break;
     case 3:
-        D_8009C25F = 0;
+        g_BucketEquipped = 0;
         Actor_FreeProp(obj);
         break;
     }
@@ -1041,8 +1041,8 @@ s32 x01_CheckPlayerOverlapEventPlayer(Obj *obj) {
     if ((u16)(g_PlayerZRef[1] - obj->xRef2->h.i + 45) >= 91) {
         return 0;
     }
-    if ((u16)((g_PlayerXRef[1] - obj->xRef->h.i) + (obj->boxHalfW + D_800A5404)) <= obj->boxW + D_800A5406) {
-        return (u16)((g_PlayerY - obj->y.h.i) + (g_PlayerBoxHalfH + obj->boxHalfH)) <= D_800A540A + obj->boxH;
+    if ((u16)((g_PlayerXRef[1] - obj->xRef->h.i) + (obj->boxHalfW + g_PlayerBoxHalfW)) <= obj->boxW + g_PlayerBoxW) {
+        return (u16)((g_PlayerY - obj->y.h.i) + (g_PlayerBoxHalfH + obj->boxHalfH)) <= g_PlayerBoxH + obj->boxH;
     }
     return 0;
 }
@@ -1059,7 +1059,7 @@ void x01_CenterCamScaleUpObj(Obj *obj) {
         g_GameState.unk6 = 1;
         g_EventLocked = 1;
         g_FadeMode = 3;
-        D_800A38D0 = 0;
+        g_CamTargetOffset = 0;
         /* Read the position pointer after setting the camera mode. */
         sp_CamTargetX = (*(Fix32 *volatile *)&obj->xRef)->w;
         sp_CamTargetY = obj->y.w;
@@ -1108,7 +1108,7 @@ void x01_StartTimedAreaTransOn(Obj *obj) {
             g_GameState.unk6 = 1;
             g_EventLocked = 1;
             g_FadeMode = 3;
-            D_800A38D0 = 0;
+            g_CamTargetOffset = 0;
             /* Read the position pointer after setting the camera mode. */
             sp_CamTargetX = (*(Fix32 *volatile *)&obj->xRef)->w;
             sp_CamTargetY = obj->y.w;
@@ -1497,7 +1497,7 @@ void x01_SpawnAreaObjsUpdateProg(Obj *obj) {
         g_AbilityFlags &= ~0x100;
     }
     if (!(g_AbilityFlags & 0x100)) {
-        D_8009C25F = 0;
+        g_BucketEquipped = 0;
     }
     if (D_8009C120 == 0xFF && D_8009C426) {
         Inventory_Remove(0x1A, 1);

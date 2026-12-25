@@ -269,9 +269,9 @@ void ItemHandler_CollectIronBoomerang(Obj *o) {
     ITEM_FINISH(o);
 }
 
-/* Item handler: increments counter D_8009BCE8 up to 99 (probably lives/coins). */
+/* Item handler: increments counter g_PlayerLives up to 99 (probably lives/coins). */
 void ItemHandler_AddLife(Obj *o) {
-    u8 *p = &D_8009BCE8;
+    u8 *p = &g_PlayerLives;
     if (*p < 99) {
         *p = *p + 1;
         Text_AllocObject(0x14, 3);

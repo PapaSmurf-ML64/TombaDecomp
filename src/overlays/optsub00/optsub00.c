@@ -106,8 +106,8 @@ s32 optsub00_MainMenu(void) {
             return 1;
         } else if (sp_PadPressed & 0x20) {
             Sound_KeyOn(8);
-            if (++D_8009C9E4 >= 3) {
-                D_8009C9E4 = 0;
+            if (++g_TextSpeed >= 3) {
+                g_TextSpeed = 0;
             }
         }
         Sound_Update();
@@ -124,10 +124,10 @@ s32 optsub00_MainMenu(void) {
             return 1;
         } else if (sp_PadPressed & 0x20) {
             Sound_PlayGetChannel(8);
-            if (++D_8009E450 >= 2) {
-                D_8009E450 = 0;
+            if (++g_SoundMode >= 2) {
+                g_SoundMode = 0;
             }
-            if (D_8009E450 == 0) {
+            if (g_SoundMode == 0) {
                 SsSetStereo();
             } else {
                 SsSetMono();
@@ -174,8 +174,8 @@ s32 optsub00_MainMenu(void) {
             return 1;
         } else if (sp_PadPressed & 0x4000) {
             Sound_KeyOn(8);
-            if (++D_8009C9E4 >= 3) {
-                D_8009C9E4 = 0;
+            if (++g_TextSpeed >= 3) {
+                g_TextSpeed = 0;
             }
         }
         break;
@@ -195,10 +195,10 @@ s32 optsub00_MainMenu(void) {
             return 1;
         } else if (sp_PadPressed & 0x4000) {
             Sound_PlayGetChannel(8);
-            if (++D_8009E450 >= 2) {
-                D_8009E450 = 0;
+            if (++g_SoundMode >= 2) {
+                g_SoundMode = 0;
             }
-            if (D_8009E450 == 0) {
+            if (g_SoundMode == 0) {
                 SsSetStereo();
             } else {
                 SsSetMono();
@@ -465,7 +465,7 @@ void optsub00_DrawTitle(s32 *paused) {
 void optsub00_RedrawPage0(s32 index) {
     sp_LoadBusy = 1;
     optsub00_DrawRowHighlight(index);
-    optsub00_DrawOptionRows(D_8009C9E4, D_8009E450);
+    optsub00_DrawOptionRows(g_TextSpeed, g_SoundMode);
     optsub00_DrawSharedSprites();
 }
 

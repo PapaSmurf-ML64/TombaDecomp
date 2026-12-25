@@ -1304,12 +1304,12 @@ s32 x04_TestPlayersOverlapObjContact(Obj *obj) {
     if ((u16)(g_PlayerZRef[1] - obj->xRef2->h.i + 45) > 90) {
         return 0;
     }
-    if ((u16)(g_PlayerXRef[1] - obj->xRef->h.i + (obj->boxHalfW + D_800A5404)) >
-        obj->boxW + D_800A5406) {
+    if ((u16)(g_PlayerXRef[1] - obj->xRef->h.i + (obj->boxHalfW + g_PlayerBoxHalfW)) >
+        obj->boxW + g_PlayerBoxW) {
     miss:
         return 0;
     }
-    return (u16)(g_PlayerY - obj->y.h.i + (g_PlayerBoxHalfH + obj->boxHalfH)) <= D_800A540A + obj->boxH;
+    return (u16)(g_PlayerY - obj->y.h.i + (g_PlayerBoxHalfH + obj->boxHalfH)) <= g_PlayerBoxH + obj->boxH;
 }
 
 extern u8 g_HudHidden, D_8009C279;
@@ -1325,7 +1325,7 @@ void x04_RunTimedTransActivateTwo(Obj *obj) {
         g_HudHidden = 1;
         g_EventLocked = 1;
         g_FadeMode = 3;
-        D_800A38D0 = 0;
+        g_CamTargetOffset = 0;
         /* Keep both position reads after the transition flag writes. */
         x = (*(Fix32 *volatile *)&obj->xRef)->w;
         y = *(volatile s32 *)&obj->y.w;
@@ -1380,7 +1380,7 @@ void x04_OnPlayerContactStartTrans(Obj *obj) {
             g_HudHidden = 1;
             g_EventLocked = 1;
             g_FadeMode = 3;
-            D_800A38D0 = 0;
+            g_CamTargetOffset = 0;
             /* Read positions after the flags, as in x04_RunTimedTransActivateTwo. */
             x = (*(Fix32 *volatile *)&obj->xRef)->w;
             y = *(volatile s32 *)&obj->y.w;
@@ -1734,9 +1734,9 @@ void x04_CycleSpritesImageDrawWrapped(Obj *obj) {
             x = -((~x + 1) & 255);
         }
 #ifdef VERSION_EU
-        y = (s16)(obj->originY - sp_ViewBottom - (D_800A38D8 >> 8) * 8) >> 2;
+        y = (s16)(obj->originY - sp_ViewBottom - (g_CamPitchOffset >> 8) * 8) >> 2;
 #else
-        y = (s16)(obj->originY - sp_ViewBottom - (D_800A38D8 >> 8) * 16) >> 2;
+        y = (s16)(obj->originY - sp_ViewBottom - (g_CamPitchOffset >> 8) * 16) >> 2;
 #endif
         obj->x.h.i = x;
         /* Keep both camera reads ahead of the Z store. */
@@ -2267,10 +2267,10 @@ void x04_StartOscSpriteItem7E(Obj *obj) {
         g_GemExp[1] = 60;
 #ifdef VERSION_JP
         D_800B07D5 = 1;
-        D_800B07CC[1] = 0;
+        g_HudGaugeCharge[1] = 0;
         D_800B07D1 = 30;
 #else
-        D_800B07CC[1] = 60;
+        g_HudGaugeCharge[1] = 60;
         D_800B07D5 = 1;
         D_800B07D1 = 30;
 #endif

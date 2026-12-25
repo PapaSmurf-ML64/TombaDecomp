@@ -365,10 +365,10 @@ void info2_SpawnChild3A(Obj *obj) {
     }
 }
 
-extern void *D_80010814;
-extern void *D_80010818, *D_8001081C, *D_80010820, *D_80010824, *D_80010828,
-    *D_8001082C, *D_80010830, *D_80010834, *D_80010838, *D_8001083C,
-    *D_80010840, *D_80010844, *D_80010848, *D_8001084C;
+extern void *g_MapAnimIdleDown;
+extern void *g_MapAnimIdleDownSide, *g_MapAnimIdleSide, *g_MapAnimIdleUpSide, *g_MapAnimIdleUp, *g_MapAnimWalkDown,
+    *g_MapAnimWalkDownSide, *g_MapAnimWalkSide, *g_MapAnimWalkUpSide, *g_MapAnimWalkUp, *g_MapAnimRunDown,
+    *g_MapAnimRunDownSide, *g_MapAnimRunSide, *g_MapAnimRunUpSide, *g_MapAnimRunUp;
 
 /* Set the animation for mode (0 to 2, others like 0) and the facing
    direction dir & 7, then start it. */
@@ -377,112 +377,112 @@ void info2_SetModeDirAnim(Obj *obj, s16 mode, u16 dir) {
     case 0:
         switch (dir & 7) {
         case 0:
-            obj->anim = D_8001081C;
+            obj->anim = g_MapAnimIdleSide;
             break;
         case 1:
-            obj->anim = D_80010818;
+            obj->anim = g_MapAnimIdleDownSide;
             break;
         case 2:
-            obj->anim = D_80010814;
+            obj->anim = g_MapAnimIdleDown;
             break;
         case 3:
-            obj->anim = D_80010818;
+            obj->anim = g_MapAnimIdleDownSide;
             break;
         case 4:
-            obj->anim = D_8001081C;
+            obj->anim = g_MapAnimIdleSide;
             break;
         case 5:
-            obj->anim = D_80010820;
+            obj->anim = g_MapAnimIdleUpSide;
             break;
         case 6:
-            obj->anim = D_80010824;
+            obj->anim = g_MapAnimIdleUp;
             break;
         case 7:
-            obj->anim = D_80010820;
+            obj->anim = g_MapAnimIdleUpSide;
             break;
         }
         break;
     case 1:
         switch (dir & 7) {
         case 0:
-            obj->anim = D_80010830;
+            obj->anim = g_MapAnimWalkSide;
             break;
         case 1:
-            obj->anim = D_8001082C;
+            obj->anim = g_MapAnimWalkDownSide;
             break;
         case 2:
-            obj->anim = D_80010828;
+            obj->anim = g_MapAnimWalkDown;
             break;
         case 3:
-            obj->anim = D_8001082C;
+            obj->anim = g_MapAnimWalkDownSide;
             break;
         case 4:
-            obj->anim = D_80010830;
+            obj->anim = g_MapAnimWalkSide;
             break;
         case 5:
-            obj->anim = D_80010834;
+            obj->anim = g_MapAnimWalkUpSide;
             break;
         case 6:
-            obj->anim = D_80010838;
+            obj->anim = g_MapAnimWalkUp;
             break;
         case 7:
-            obj->anim = D_80010834;
+            obj->anim = g_MapAnimWalkUpSide;
             break;
         }
         break;
     case 2:
         switch (dir & 7) {
         case 0:
-            obj->anim = D_80010844;
+            obj->anim = g_MapAnimRunSide;
             break;
         case 1:
-            obj->anim = D_80010840;
+            obj->anim = g_MapAnimRunDownSide;
             break;
         case 2:
-            obj->anim = D_8001083C;
+            obj->anim = g_MapAnimRunDown;
             break;
         case 3:
-            obj->anim = D_80010840;
+            obj->anim = g_MapAnimRunDownSide;
             break;
         case 4:
-            obj->anim = D_80010844;
+            obj->anim = g_MapAnimRunSide;
             break;
         case 5:
-            obj->anim = D_80010848;
+            obj->anim = g_MapAnimRunUpSide;
             break;
         case 6:
-            obj->anim = D_8001084C;
+            obj->anim = g_MapAnimRunUp;
             break;
         case 7:
-            obj->anim = D_80010848;
+            obj->anim = g_MapAnimRunUpSide;
             break;
         }
         break;
     default:
         switch (dir & 7) {
         case 0:
-            obj->anim = D_8001081C;
+            obj->anim = g_MapAnimIdleSide;
             break;
         case 1:
-            obj->anim = D_80010818;
+            obj->anim = g_MapAnimIdleDownSide;
             break;
         case 2:
-            obj->anim = D_80010814;
+            obj->anim = g_MapAnimIdleDown;
             break;
         case 3:
-            obj->anim = D_80010818;
+            obj->anim = g_MapAnimIdleDownSide;
             break;
         case 4:
-            obj->anim = D_8001081C;
+            obj->anim = g_MapAnimIdleSide;
             break;
         case 5:
-            obj->anim = D_80010820;
+            obj->anim = g_MapAnimIdleUpSide;
             break;
         case 6:
-            obj->anim = D_80010824;
+            obj->anim = g_MapAnimIdleUp;
             break;
         case 7:
-            obj->anim = D_80010820;
+            obj->anim = g_MapAnimIdleUpSide;
             break;
         }
         break;
@@ -535,11 +535,11 @@ void info2_PlayerInitFromMode(Obj *obj) {
         *(s16 *)((u8 *)obj + 0xB2) = 0;
         obj->brightness = 1;
         obj->wallFlags = 0;
-        if (D_8009C26E) {
+        if (g_MouseFormActive) {
             obj->subtype = 1;
         }
 #ifndef VERSION_JP
-        if (D_8009C36E) {
+        if (g_PsychicFishActive) {
             obj->subtype = 2;
         }
 #endif
@@ -550,7 +550,7 @@ void info2_PlayerInitFromMode(Obj *obj) {
         obj->health = g_GameState.unk38;
         obj->depth = -8;
         obj->model = sp_AreaSpriteModels[0];
-        obj->anim = D_80010814;
+        obj->anim = g_MapAnimIdleDown;
         Anim_ReloadCountdown(obj);
         info2_SpawnChild3A(obj);
         g_PlayerBrightness = 0;
@@ -600,11 +600,11 @@ void info2_PlayerInitFromMode(Obj *obj) {
 
 #ifndef VERSION_JP
 s32 rand(void);
-extern void *D_80010850[];
-extern void *D_8001086C[];
-extern void *D_80010860[];
+extern void *g_MapAnimFidget[];
+extern void *g_MapAnimTalk[];
+extern void *g_MapAnimCheer[];
 
-/* Idle animation by D_8009C377: pick a facing column from unk2E, then start
+/* Idle animation by g_PlayerInteractHit: pick a facing column from unk2E, then start
    animation 0x5A (randomly), 0x5B or 0x5C when it is not already playing,
    and advance the animation. */
 void info2_PlayerIdleAnimStep(Obj *obj) {
@@ -638,13 +638,13 @@ void info2_PlayerIdleAnimStep(Obj *obj) {
         column = 1;
         break;
     }
-    switch (D_8009C377) {
+    switch (g_PlayerInteractHit) {
     case 1:
     case 5:
         if ((rand() & 0x3F) == 0) {
             *(u16 *)(g_PlayerWork + 0x2C) = 0x5A;
             if (*(u16 *)(g_PlayerWork + 0x2E) != 0x5A) {
-                obj->anim = D_80010850[column];
+                obj->anim = g_MapAnimFidget[column];
                 Anim_ReloadCountdown(obj);
                 *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
             }
@@ -656,7 +656,7 @@ void info2_PlayerIdleAnimStep(Obj *obj) {
     case 2:
         *(u16 *)(g_PlayerWork + 0x2C) = 0x5B;
         if (*(u16 *)(g_PlayerWork + 0x2E) != 0x5B) {
-            obj->anim = D_8001086C[column];
+            obj->anim = g_MapAnimTalk[column];
             Anim_ReloadCountdown(obj);
             *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
         }
@@ -667,7 +667,7 @@ void info2_PlayerIdleAnimStep(Obj *obj) {
            copies the old id back over the new one. */
         *(u16 *)(g_PlayerWork + 0x2C) = 0x5B;
         if (*(u16 *)(g_PlayerWork + 0x2E) != 0x5B) {
-            obj->anim = D_8001086C[column];
+            obj->anim = g_MapAnimTalk[column];
             *(u16 *)(g_PlayerWork + 0x2C) = *(u16 *)(g_PlayerWork + 0x2E);
         }
         Anim_Tick(obj);
@@ -675,7 +675,7 @@ void info2_PlayerIdleAnimStep(Obj *obj) {
     case 4:
         *(u16 *)(g_PlayerWork + 0x2C) = 0x5C;
         if (*(u16 *)(g_PlayerWork + 0x2E) != 0x5C) {
-            obj->anim = D_80010860[column];
+            obj->anim = g_MapAnimCheer[column];
             Anim_ReloadCountdown(obj);
             *(u16 *)(g_PlayerWork + 0x2E) = *(u16 *)(g_PlayerWork + 0x2C);
         }
@@ -699,52 +699,52 @@ void info2_UpdateDirAnim(Obj *obj) {
         }
         switch (obj->dirFlags) {
         case 0:
-            obj->anim = D_80010844;
+            obj->anim = g_MapAnimRunSide;
             break;
         case 1:
-            obj->anim = D_80010840;
+            obj->anim = g_MapAnimRunDownSide;
             break;
         case 2:
-            obj->anim = D_8001083C;
+            obj->anim = g_MapAnimRunDown;
             break;
         case 3:
-            obj->anim = D_80010840;
+            obj->anim = g_MapAnimRunDownSide;
             break;
         case 4:
-            obj->anim = D_80010844;
+            obj->anim = g_MapAnimRunSide;
             break;
         case 5:
-            obj->anim = D_80010848;
+            obj->anim = g_MapAnimRunUpSide;
             break;
         case 6:
-            obj->anim = D_8001084C;
+            obj->anim = g_MapAnimRunUp;
             break;
         case 7:
-            obj->anim = D_80010848;
+            obj->anim = g_MapAnimRunUpSide;
             break;
         case 8:
-            obj->anim = D_8001081C;
+            obj->anim = g_MapAnimIdleSide;
             break;
         case 9:
-            obj->anim = D_80010818;
+            obj->anim = g_MapAnimIdleDownSide;
             break;
         case 10:
-            obj->anim = D_80010814;
+            obj->anim = g_MapAnimIdleDown;
             break;
         case 11:
-            obj->anim = D_80010818;
+            obj->anim = g_MapAnimIdleDownSide;
             break;
         case 12:
-            obj->anim = D_8001081C;
+            obj->anim = g_MapAnimIdleSide;
             break;
         case 13:
-            obj->anim = D_80010820;
+            obj->anim = g_MapAnimIdleUpSide;
             break;
         case 14:
-            obj->anim = D_80010824;
+            obj->anim = g_MapAnimIdleUp;
             break;
         case 15:
-            obj->anim = D_80010820;
+            obj->anim = g_MapAnimIdleUpSide;
             break;
         }
     } else {
@@ -757,52 +757,52 @@ void info2_UpdateDirAnim(Obj *obj) {
         }
         switch (obj->dirFlags) {
         case 0:
-            obj->anim = D_80010830;
+            obj->anim = g_MapAnimWalkSide;
             break;
         case 1:
-            obj->anim = D_8001082C;
+            obj->anim = g_MapAnimWalkDownSide;
             break;
         case 2:
-            obj->anim = D_80010828;
+            obj->anim = g_MapAnimWalkDown;
             break;
         case 3:
-            obj->anim = D_8001082C;
+            obj->anim = g_MapAnimWalkDownSide;
             break;
         case 4:
-            obj->anim = D_80010830;
+            obj->anim = g_MapAnimWalkSide;
             break;
         case 5:
-            obj->anim = D_80010834;
+            obj->anim = g_MapAnimWalkUpSide;
             break;
         case 6:
-            obj->anim = D_80010838;
+            obj->anim = g_MapAnimWalkUp;
             break;
         case 7:
-            obj->anim = D_80010834;
+            obj->anim = g_MapAnimWalkUpSide;
             break;
         case 8:
-            obj->anim = D_8001081C;
+            obj->anim = g_MapAnimIdleSide;
             break;
         case 9:
-            obj->anim = D_80010818;
+            obj->anim = g_MapAnimIdleDownSide;
             break;
         case 10:
-            obj->anim = D_80010814;
+            obj->anim = g_MapAnimIdleDown;
             break;
         case 11:
-            obj->anim = D_80010818;
+            obj->anim = g_MapAnimIdleDownSide;
             break;
         case 12:
-            obj->anim = D_8001081C;
+            obj->anim = g_MapAnimIdleSide;
             break;
         case 13:
-            obj->anim = D_80010820;
+            obj->anim = g_MapAnimIdleUpSide;
             break;
         case 14:
-            obj->anim = D_80010824;
+            obj->anim = g_MapAnimIdleUp;
             break;
         case 15:
-            obj->anim = D_80010820;
+            obj->anim = g_MapAnimIdleUpSide;
             break;
         }
     }
@@ -820,112 +820,112 @@ void info2_SetAnimAndActivate(Obj *obj, s16 mode, u16 dir) {
         case 0:
             switch (dir & 7) {
             case 0:
-                obj->anim = D_8001081C;
+                obj->anim = g_MapAnimIdleSide;
                 break;
             case 1:
-                obj->anim = D_80010818;
+                obj->anim = g_MapAnimIdleDownSide;
                 break;
             case 2:
-                obj->anim = D_80010814;
+                obj->anim = g_MapAnimIdleDown;
                 break;
             case 3:
-                obj->anim = D_80010818;
+                obj->anim = g_MapAnimIdleDownSide;
                 break;
             case 4:
-                obj->anim = D_8001081C;
+                obj->anim = g_MapAnimIdleSide;
                 break;
             case 5:
-                obj->anim = D_80010820;
+                obj->anim = g_MapAnimIdleUpSide;
                 break;
             case 6:
-                obj->anim = D_80010824;
+                obj->anim = g_MapAnimIdleUp;
                 break;
             case 7:
-                obj->anim = D_80010820;
+                obj->anim = g_MapAnimIdleUpSide;
                 break;
             }
             break;
         case 1:
             switch (dir & 7) {
             case 0:
-                obj->anim = D_80010830;
+                obj->anim = g_MapAnimWalkSide;
                 break;
             case 1:
-                obj->anim = D_8001082C;
+                obj->anim = g_MapAnimWalkDownSide;
                 break;
             case 2:
-                obj->anim = D_80010828;
+                obj->anim = g_MapAnimWalkDown;
                 break;
             case 3:
-                obj->anim = D_8001082C;
+                obj->anim = g_MapAnimWalkDownSide;
                 break;
             case 4:
-                obj->anim = D_80010830;
+                obj->anim = g_MapAnimWalkSide;
                 break;
             case 5:
-                obj->anim = D_80010834;
+                obj->anim = g_MapAnimWalkUpSide;
                 break;
             case 6:
-                obj->anim = D_80010838;
+                obj->anim = g_MapAnimWalkUp;
                 break;
             case 7:
-                obj->anim = D_80010834;
+                obj->anim = g_MapAnimWalkUpSide;
                 break;
             }
             break;
         case 2:
             switch (dir & 7) {
             case 0:
-                obj->anim = D_80010844;
+                obj->anim = g_MapAnimRunSide;
                 break;
             case 1:
-                obj->anim = D_80010840;
+                obj->anim = g_MapAnimRunDownSide;
                 break;
             case 2:
-                obj->anim = D_8001083C;
+                obj->anim = g_MapAnimRunDown;
                 break;
             case 3:
-                obj->anim = D_80010840;
+                obj->anim = g_MapAnimRunDownSide;
                 break;
             case 4:
-                obj->anim = D_80010844;
+                obj->anim = g_MapAnimRunSide;
                 break;
             case 5:
-                obj->anim = D_80010848;
+                obj->anim = g_MapAnimRunUpSide;
                 break;
             case 6:
-                obj->anim = D_8001084C;
+                obj->anim = g_MapAnimRunUp;
                 break;
             case 7:
-                obj->anim = D_80010848;
+                obj->anim = g_MapAnimRunUpSide;
                 break;
             }
             break;
         default:
             switch (dir & 7) {
             case 0:
-                obj->anim = D_8001081C;
+                obj->anim = g_MapAnimIdleSide;
                 break;
             case 1:
-                obj->anim = D_80010818;
+                obj->anim = g_MapAnimIdleDownSide;
                 break;
             case 2:
-                obj->anim = D_80010814;
+                obj->anim = g_MapAnimIdleDown;
                 break;
             case 3:
-                obj->anim = D_80010818;
+                obj->anim = g_MapAnimIdleDownSide;
                 break;
             case 4:
-                obj->anim = D_8001081C;
+                obj->anim = g_MapAnimIdleSide;
                 break;
             case 5:
-                obj->anim = D_80010820;
+                obj->anim = g_MapAnimIdleUpSide;
                 break;
             case 6:
-                obj->anim = D_80010824;
+                obj->anim = g_MapAnimIdleUp;
                 break;
             case 7:
-                obj->anim = D_80010820;
+                obj->anim = g_MapAnimIdleUpSide;
                 break;
             }
             break;
@@ -1193,7 +1193,7 @@ void info2_PlayerCheckStageFlags(Obj *obj) {
     }
 }
 
-extern u8 D_8009BCDD;
+extern u8 g_AreaTransitionState;
 
 /* Advance the timed scene and request the task transition. */
 void info2_PlayerAscendTransition(Obj *obj) {
@@ -1243,7 +1243,7 @@ void info2_PlayerAscendTransition(Obj *obj) {
         obj->y.w += obj->velY2 * 0x100;
         obj->velY2 -= 8;
         if (--obj->timer <= 0) {
-            D_8009BCDD = 3;
+            g_AreaTransitionState = 3;
         advance:
             obj->substate2++;
         }
@@ -1253,7 +1253,7 @@ void info2_PlayerAscendTransition(Obj *obj) {
         /* Keep the velocity reload and both stores before the flag check. */
         *(s32 *)((u8 *)obj + 0x14) += obj->velY2 * 0x100;
         *(s16 *)((u8 *)obj + 0x7E) -= 8;
-        if (D_8009BCDD == 1) {
+        if (g_AreaTransitionState == 1) {
             sp_CurThread->exitRequest = 7;
             sp_CurThread->step = 0;
         }
@@ -1431,7 +1431,7 @@ void info2_PlayerRectTriggerCheck(Obj *obj) {
                 info2_UpdateDirAnim(obj);
                 Anim_Tick(obj);
 #else
-                if (D_8009C377) {
+                if (g_PlayerInteractHit) {
                     info2_PlayerIdleAnimStep(obj);
                 } else {
                     info2_UpdateDirAnim(obj);
@@ -1477,7 +1477,7 @@ void info2_PlayerRectTriggerCheck(Obj *obj) {
             break;
 #ifndef VERSION_JP
         case 1:
-            if (D_8009C377) {
+            if (g_PlayerInteractHit) {
                 info2_PlayerIdleAnimStep(obj);
             } else {
                 info2_UpdateDirAnim(obj);
@@ -1500,7 +1500,7 @@ void info2_PlayerRectTriggerCheck(Obj *obj) {
 #ifndef VERSION_JP
             /* fall through */
         case 1:
-            if (D_8009C377) {
+            if (g_PlayerInteractHit) {
                 info2_PlayerIdleAnimStep(obj);
             } else {
                 info2_UpdateDirAnim(obj);
@@ -1508,7 +1508,7 @@ void info2_PlayerRectTriggerCheck(Obj *obj) {
 #endif
             break;
         }
-        if (!D_8009BCDD) {
+        if (!g_AreaTransitionState) {
             obj->state = 1;
             obj->substate = 0;
             obj->substate2 = 0;
@@ -1578,7 +1578,7 @@ void info2_PlayerDispatchMode(Obj *obj) {
 #ifdef VERSION_JP
         Anim_Tick(obj);
 #else
-        if (D_8009C377 != 0) {
+        if (g_PlayerInteractHit != 0) {
             info2_PlayerIdleAnimStep(obj);
             break;
         }
@@ -1645,7 +1645,7 @@ void info2_PlayerDispatchMode(Obj *obj) {
 #ifndef VERSION_JP
             /* fall through */
         case 1:
-            if (D_8009C377 != 0) {
+            if (g_PlayerInteractHit != 0) {
                 info2_PlayerIdleAnimStep(obj);
             } else {
                 info2_UpdateDirAnim(obj);

@@ -43,7 +43,7 @@ the dispatch state, and writes the final argument to
 `g_AreaEntry`. The [shared state 2 handler](main_8002B704.md#shared-overlay-state-2-handler)
 uses that halfword to select the area's transition record. The
 request clears `g_TransitionActive` first and sets it only on success.
-If `g_PlayerControlMode` equals 3 or `D_8009BCDD` equals 2, the
+If `g_PlayerControlMode` equals 3 or `g_AreaTransitionState` equals 2, the
 helper leaves the object's dispatch state and record index as
 they were at the call.
 

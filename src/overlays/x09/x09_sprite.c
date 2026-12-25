@@ -419,12 +419,12 @@ void x09_SaveInitCoordsLoadTwo(Obj *obj) {
         obj->unk5C = obj->x.h.i;
         *(s32 *)((u8 *)obj + 0x60) = obj->y.h.i;
         obj->scale = obj->z.h.i;
-        /* Index D_8009C26E through the flag table to keep the load after the saves. */
+        /* Index g_MouseFormActive through the flag table to keep the load after the saves. */
         if (g_EventFlags2[0x62]) {
             Gfx_LoadImageXYWH(D_8012A4D8[4], 144, 496, 16, 1);
             Gfx_LoadImageXYWH(D_8012A4EC[4], 144, 497, 16, 1);
 #ifndef VERSION_JP
-        } else if (D_8009C36E) {
+        } else if (g_PsychicFishActive) {
             Gfx_LoadImageXYWH(D_8012A4D8[4], 144, 496, 16, 1);
             Gfx_LoadImageXYWH(D_8012A4EC[4], 144, 497, 16, 1);
 #endif

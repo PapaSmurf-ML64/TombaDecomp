@@ -130,7 +130,7 @@ From the source comments; not yet described in the sections above.
 | `common_ApproachTargetAngle` | Approach the indexed angle in steps of four, two or one and keep the low byte. |
 | `common_SetRotFromIndexTable` | Probably: set 0x8C from one of two per-index byte tables, chosen by flag. |
 | `common_StepAngleTowardTable` | Adjust the angle one step according to the wrapped difference from the second table. |
-| `common_StartAnimDB0Sub5` | Probably: play sound 0x1C, start animation D_80010DB0, reset and enter sub-state 5. |
+| `common_StartAnimDB0Sub5` | Probably: play sound 0x1C, start animation g_PlayerJumpAnim, reset and enter sub-state 5. |
 | `common_AdvanceSwingQuadrant` | Probably: advance angle 0xB6 by HUD 0xE and toggle HUD byte 8 when crossing quadrant ranges. |
 | `common_MoveVelX2AndFinish` | Probably: move x by velocity 0x7C between two helper calls, then finish. |
 | `common_SteerHeldDirWithRot` | Steer one step toward the held direction and add a periodic rotation. |
@@ -187,9 +187,9 @@ From the source comments; not yet described in the sections above.
 | `common_StopAndStepForward14` | Probably: enter a 10-frame heading state, stop all motion, and step x 14 px in the facing direction. |
 | `common_PlaceOnCircle` | Probably: place the actor on a circle around its origin (0x30/0x34 + 0xB8/0xBA) at angle `a` (mirrored when facing left), radius from the HUD block byte 1. Proposed name: `common_PlaceOnCircle`. |
 | `common_PlayerSwingMovingTarget` | Swing around a moving target and release on contact. |
-| `common_StartAnimDB0NextSub` | Probably: play sound 0x1C, start animation D_80010DB0, set 0x8C from index table, next sub-state. |
+| `common_StartAnimDB0NextSub` | Probably: play sound 0x1C, start animation g_PlayerJumpAnim, set 0x8C from index table, next sub-state. |
 | `common_PlayerJumpRotOrFall` | Rotate through a jump and change movement state if the landing timer expires. |
-| `common_StartAnimDB0Sub5Table` | Probably: play sound 0x1C, start animation D_80010DB0, set 0x8C from index table, sub-state 5. |
+| `common_StartAnimDB0Sub5Table` | Probably: play sound 0x1C, start animation g_PlayerJumpAnim, set 0x8C from index table, sub-state 5. |
 | `common_PlayerJumpRotLanding` | Rotate through a jump, then play the landing animation and reset movement. |
 | `common_StartAnimE00NextSub` | Probably: play sound 0x1C, start animation D_80010E00, set 0x8C from index table, next sub-state. |
 | `common_PlayerVerticalLaunch` | Update the vertical launch, handle contact and reset after the landing animation. |
@@ -224,7 +224,7 @@ From the source comments; not yet described in the sections above.
 | `common_PlayerApplyPendingEvent` | Reset movement and select the next player action from the pending event. |
 | `common_PlayerDispatchAction` | Read input, dispatch the player action, update rotation and check for damage. |
 | `common_PlayerDispatchSubstate` | Dispatch the substate and skip the final update for two state-five modes. |
-| `common_PlayerResetFirstTime` | Probably: reset state, start animation D_800108A8, invalidate HUD ids, set first-time flag D_8009C617, next sub-state. |
+| `common_PlayerResetFirstTime` | Probably: reset state, start animation g_PlayerIdleAnim, invalidate HUD ids, set first-time flag D_8009C617, next sub-state. |
 | `common_PlayerReleaseAndResume` | Clear held actor flags and reset the animation on contact. |
 | `common_PlayerDispatchScripted` | Dispatch the scripted player action and skip the contact check for excluded states. |
 | `common_PlayerMoveAndProbe` | Dispatch movement, clear temporary flags and check for contact. |
@@ -283,7 +283,7 @@ From the source comments; not yet described in the sections above.
 | `common_DescendToSavedHeight` | Reset movement, descend to a saved height and restore control. |
 | `common_TwoPhaseVerticalMove` | Move vertically over two timed phases and signal the current task. |
 | `common_AccelUpToHeightLimit` | Reset movement and accelerate upward until the object crosses the height threshold. |
-| `common_ResetStartAnim8A8` | Probably: reset HUD/object state, start animation D_800108A8, next sub-state. |
+| `common_ResetStartAnim8A8` | Probably: reset HUD/object state, start animation g_PlayerIdleAnim, next sub-state. |
 | `common_CheckLinkedJumpLand` | Check the linked actor type before jumping and reset movement on landing. |
 | `common_ResetStartAnim8A8Sub4` | Probably: like common_ResetStartAnim8A8 but invalidates the HUD animation id (0x2E = 0xFFFF), sub-state 4. |
 | `common_CountdownJumpToDescent` | Adjust jump velocity during the countdown and reset the animation on landing. |

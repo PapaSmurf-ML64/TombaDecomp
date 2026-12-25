@@ -71,7 +71,7 @@ void x10_AccelPosResetReachingEnd(Obj *obj) {
         } else if (obj->variant == 8) {
             if (obj->x.h.i > 2760) {
                 if (obj->scriptControl) {
-                    D_8009C26E = 0;
+                    g_MouseFormActive = 0;
                     g_InputLocked = 1;
                     g_GameState.unk0 = 1;
                     g_HudHidden = 1;

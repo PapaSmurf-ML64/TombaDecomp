@@ -8,8 +8,8 @@ extern void Camera_AdvanceY(u8 *);
 extern u8 g_PoolD4b[];
 extern void (*g_SceneObjHandlers[])(u8 *);
 
-extern s32 D_8009BCBC;
-extern u8 D_80014C94[], D_80014C8C[];
+extern s32 g_PopupEffectActive;
+extern u8 D_80014C94[], g_EffectDefaultAnim[];
 extern void info2_AreaTrigger2(void);
 extern void x11_AreaExits(void);
 extern void info2_AreaTrigger3(void);
@@ -387,10 +387,10 @@ void Obj_NopStub3(void) {
 }
 #endif
 
-/* If D_8009BCBC == 0, allocate an entry via Actor_AllocEffect and init it as type 0xD with param a0 at +0xC. */
+/* If g_PopupEffectActive == 0, allocate an entry via Actor_AllocEffect and init it as type 0xD with param a0 at +0xC. */
 void Effect_SpawnOverlaySprite(u8 a0) {
     u8 *e;
-    if (D_8009BCBC == 0) {
+    if (g_PopupEffectActive == 0) {
         e = Actor_AllocEffect();
         if (e != NULL) {
             e[0] = 1;
@@ -445,7 +445,7 @@ void Effect_UpdateOverlaySprite(Obj *obj, s32 dx, s32 dy)
             Anim_ReloadCountdown(obj);
         } else {
 #endif
-            D_8009BCBC = 1;
+            g_PopupEffectActive = 1;
             *(s16 *)((u8 *)obj + 0x1E) = 21;
             obj->depth = -9;
             /* Keep the separate clear before setting the facing bit. */
@@ -567,7 +567,7 @@ void Effect_UpdateOverlaySprite(Obj *obj, s32 dx, s32 dy)
 #endif
         break;
     case 2:
-        D_8009BCBC = 0;
+        g_PopupEffectActive = 0;
         obj->state++;
         break;
     case 3:
@@ -651,9 +651,9 @@ void Obj_InitAnim4C94(u8 *obj) {
     obj[6] = 0;
 }
 
-/* Object init: set data pointer +0x24 to D_80014C8C, call Anim_ReloadCountdown, set bytes 4/5/6 = 1/1/0. */
+/* Object init: set data pointer +0x24 to g_EffectDefaultAnim, call Anim_ReloadCountdown, set bytes 4/5/6 = 1/1/0. */
 void Obj_InitAnim4C8C(u8 *obj) {
-    *(u8 **)(obj + 0x24) = D_80014C8C;
+    *(u8 **)(obj + 0x24) = g_EffectDefaultAnim;
     Anim_ReloadCountdown((Obj *)obj);
     obj[4] = 1;
     obj[5] = 1;

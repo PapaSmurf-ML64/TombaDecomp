@@ -210,7 +210,7 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
             obj->dispatchList |= 0x80;
             /* Scalar stores keep the frame and position reads in order. */
             *(u16 *)((u8 *)obj + 0x2E) = facing & 1;
-            frame = D_80011F0C[D_80012014[(u16)*g_PlayerAnim]];
+            frame = D_80011F0C[g_PlayerFrameToPose[(u16)*g_PlayerAnim]];
             obj->anim = D_8013A4C4[frame[0]];
 #ifdef VERSION_JP
             {
@@ -378,7 +378,7 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
                 obj->anim = D_8013A4D4;
                 Anim_ReloadCountdown(obj);
                 Inventory_Remove(1, 1);
-                obj->moveTable = D_8007725C;
+                obj->moveTable = g_MoveTableBounceE;
                 obj->dirFlags = g_PlayerXRef[1] >= obj->xRef->h.i;
                 obj->velY2 = -1024;
                 {
@@ -422,7 +422,7 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
             case 5:
                 obj->anim = D_8013A4C4[0];
                 Anim_ReloadCountdown(obj);
-                obj->moveTable = D_8007725C;
+                obj->moveTable = g_MoveTableBounceE;
                 obj->velY2 = -768;
                 obj->dirFlags = g_PlayerXRef[1] >= obj->xRef->h.i;
                 Obj_CullOffscreen(obj);

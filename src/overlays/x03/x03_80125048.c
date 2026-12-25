@@ -617,7 +617,7 @@ void x03_AdvanceWallPlayerDescendTurn(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->groundState = 1;
-        obj->moveTable = D_8007725C;
+        obj->moveTable = g_MoveTableBounceE;
         STORE_ANIM(obj, 4);
         obj->rotX = 0;
         obj->rotY = 0;
@@ -677,7 +677,7 @@ void x03_MoveRightWallDescendObj(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->groundState = 1;
-        obj->moveTable = D_8007725C;
+        obj->moveTable = g_MoveTableBounceE;
         STORE_ANIM(obj, 4);
         obj->dirFlags = 0;
         obj->rotX = 0;

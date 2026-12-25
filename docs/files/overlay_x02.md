@@ -90,11 +90,11 @@ sets the timer to 10.
   −1. It sets `g_NextStage` to 14 and `g_NextArea` to 4 and
   reloads the timer to 20.
 - Substate 2 checks the timer before decrementing. When it is zero,
-  it sets `D_8009BCDD` to 3 and advances the substate. Separately,
+  it sets `g_AreaTransitionState` to 3 and advances the substate. Separately,
   a scale step past `0x4000` clamps the scale and advances the
   substate again. Both increments can occur in the same update.
 - Substate 3 continues the scale step and clamp. When
-  `D_8009BCDD == 1`, it writes 7 and 0 to the current task's
+  `g_AreaTransitionState == 1`, it writes 7 and 0 to the current task's
   `unk4C` and `unk4E` and resets six bytes to `0xFF`.
 
 Both scaling phases add 128 to `unk74` and copy the resulting scale

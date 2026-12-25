@@ -172,7 +172,7 @@ void x01_AreaUpdate(Obj *obj) {
                     g_InputLocked = 1;
                     g_EventLocked = 1;
 #ifndef VERSION_JP
-                    D_8009C25F = 0;
+                    g_BucketEquipped = 0;
 #endif
                     g_PlayerControlMode = 0;
                     g_Player.active = 5;

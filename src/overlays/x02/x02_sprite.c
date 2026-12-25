@@ -439,8 +439,8 @@ s32 x02_CheckPlayerOverlapEventPlayer(Obj *obj) {
     if ((u16)(g_PlayerZRef[1] - obj->xRef2->h.i + 45) >= 91) {
         return 0;
     }
-    if ((u16)((g_PlayerXRef[1] - obj->xRef->h.i) + (obj->boxHalfW + D_800A5404)) <= obj->boxW + D_800A5406) {
-        return (u16)((g_PlayerY - obj->y.h.i) + (g_PlayerBoxHalfH + obj->boxHalfH)) <= D_800A540A + obj->boxH;
+    if ((u16)((g_PlayerXRef[1] - obj->xRef->h.i) + (obj->boxHalfW + g_PlayerBoxHalfW)) <= obj->boxW + g_PlayerBoxW) {
+        return (u16)((g_PlayerY - obj->y.h.i) + (g_PlayerBoxHalfH + obj->boxHalfH)) <= g_PlayerBoxH + obj->boxH;
     }
     return 0;
 }
@@ -458,7 +458,7 @@ void x02_RunTimedTransActivateTwo(Obj *obj) {
         g_HudHidden = 1;
         g_EventLocked = 1;
         g_FadeMode = 3;
-        D_800A38D0 = 0;
+        g_CamTargetOffset = 0;
         /* Keep both position reads after the transition flag writes. */
         x = (*(Fix32 *volatile *)&obj->xRef)->w;
         y = *(volatile s32 *)&obj->y.w;
@@ -499,8 +499,8 @@ void x02_RunTimedTransActivateTwo(Obj *obj) {
 }
 
 /* Keep the scene flag and reset writes in the original order. */
-extern volatile u8 D_8009BCDD;
-extern u8 D_8009BCA4;
+extern volatile u8 g_AreaTransitionState;
+extern u8 g_CameraTransitionFlag;
 
 /* Start the area transition on player contact and advance its timed phases. */
 void x02_StartAreaTransOnPlayer(Obj *obj) {
@@ -517,7 +517,7 @@ void x02_StartAreaTransOnPlayer(Obj *obj) {
             g_HudHidden = 1;
             g_EventLocked = 1;
             g_FadeMode = 3;
-            D_800A38D0 = 0;
+            g_CamTargetOffset = 0;
             x = (*(Fix32 *volatile *)&obj->xRef)->w;
             y = *(volatile s32 *)&obj->y.w;
             sp_CamTargetY = y;
@@ -548,8 +548,8 @@ void x02_StartAreaTransOnPlayer(Obj *obj) {
         s16 secondScale;
 
         if (timer == 0) {
-            D_8009BCDD = 3;
-            D_8009BCA4 = 1;
+            g_AreaTransitionState = 3;
+            g_CameraTransitionFlag = 1;
 #ifndef VERSION_JP
             sp_ScreenFlashFlag = 1;
 #endif
@@ -580,7 +580,7 @@ void x02_StartAreaTransOnPlayer(Obj *obj) {
         secondScale = *(volatile s16 *)&obj->animIndex;
         *(volatile s16 *)&obj->animStartFrame = scale;
         *(volatile s16 *)&obj->unk78 = secondScale;
-        if (D_8009BCDD == 1) {
+        if (g_AreaTransitionState == 1) {
             volatile STask *task = sp_CurThread;
 
             task->exitRequest = 7;

@@ -16,7 +16,7 @@ void x00_AdjustOffsetPosInArea(u8 *obj) {
     }
 }
 
-extern u8 D_8009C3FD, D_8009BCDD;
+extern u8 D_8009C3FD, g_AreaTransitionState;
 
 typedef struct {
     u8 unk0, returning, unk2, callback;
@@ -56,7 +56,7 @@ void x00_TriggerAreaZeroEventPan(X00Pan *pan) {
                     child->active = 1;
                     child->type = 13;
                     child->subtype = 1;
-                    if (!D_8009BC98[3]) {
+                    if (!g_PlayerTempFlags[3]) {
                         g_InputLocked = 1;
                         g_EventLocked = 1;
                         g_PlayerControlMode = 0;
@@ -74,7 +74,7 @@ void x00_TriggerAreaZeroEventPan(X00Pan *pan) {
         Camera_UpdateAndClamp((u8 *)pan);
         if (player->x.h.i >= pan->high) player->x.h.i = pan->high;
         if (!g_GameState.unk0) {
-            if ((g_AbilityFlags & 1) && D_8009BC98[0] == 3) {
+            if ((g_AbilityFlags & 1) && g_PlayerTempFlags[0] == 3) {
                 player->dirFlags = 0;
                 pan->high = 1326;
                 pan->step = 1 << 16;
@@ -111,7 +111,7 @@ void x00_TriggerAreaZeroEventPan(X00Pan *pan) {
         Player_MovementDispatch((u8 *)pan);
         if (!pan->step) {
             if (!pan->returning) {
-                D_8009BC98[0] = 4;
+                g_PlayerTempFlags[0] = 4;
                 pan->phase = 4;
                 pan->high = 1454;
                 pan->step = 2 << 16;
@@ -147,12 +147,12 @@ void x00_TriggerAreaZeroEventPan(X00Pan *pan) {
                 }
             }
             if (pan->delay == 60) {
-                D_8009BCDD = 3;
-                D_8009BCA4 = 1;
+                g_AreaTransitionState = 3;
+                g_CameraTransitionFlag = 1;
             }
         } else {
             D_8009BCCE = 3;
-            D_8009BC98[0] = 0;
+            g_PlayerTempFlags[0] = 0;
             sp_FadeLevel = 2;
             Sound_StopAll();
             pan->phase++;
@@ -168,8 +168,8 @@ void x00_TriggerAreaZeroEventPan(X00Pan *pan) {
             /* Scalar stores keep both resets ahead of the phase flags. */
             *(s32 *)pan->position = 1326 << 16;
             *(s32 *)((u8 *)pan + 0x14) = 0;
-            D_8009BCDD = 4;
-            D_8009BCA4 = 0;
+            g_AreaTransitionState = 4;
+            g_CameraTransitionFlag = 0;
             pan->phase = 2;
             pan->low = 1216;
             pan->step = -65536;
@@ -344,8 +344,8 @@ void x00_AreaUpdate(X00Pan *obj) {
             if (sp_CameraY >= -64 && !g_EventFlags[4]) {
                 g_InputLocked = 1;
                 Seq_PrepareStage(1);
-                D_8009BCDD = 3;
-                D_8009BCA4 = 0;
+                g_AreaTransitionState = 3;
+                g_CameraTransitionFlag = 0;
                 obj->unk5 = 11;
             }
         } else if (sp_CameraX >= 400) {
@@ -372,7 +372,7 @@ void x00_AreaUpdate(X00Pan *obj) {
         }
         break;
     case 11:
-        if (D_8009BCDD == 1) {
+        if (g_AreaTransitionState == 1) {
             g_EventFlags[4] = 255;
             sp_FadeLevel = 2;
             Sound_StopAll();
@@ -385,13 +385,13 @@ void x00_AreaUpdate(X00Pan *obj) {
     case 12:
         if (!sp_MainState) {
             sp_FadeLevel = 0;
-            D_8009BCDD = 4;
+            g_AreaTransitionState = 4;
             Seq_StartStageDefault();
             obj->unk5++;
         }
         break;
     case 13:
-        if (!D_8009BCDD) {
+        if (!g_AreaTransitionState) {
             g_InputLocked = 0;
             g_HudHidden = 0;
             g_EventLocked = 0;
@@ -744,7 +744,7 @@ void x00_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
         }
     }
     digit = (ScoreDigit *)&g_ScorePopupPool[o->display.slot] + 6;
-    D_800A37D0[0] = D_80012260;
+    g_Pool214Stack[0] = g_HudDigitAnims;
     D_800AFF10 = D_800123F8;
     digit->active = 1;
     digit->delay = (count << 2) | 1;

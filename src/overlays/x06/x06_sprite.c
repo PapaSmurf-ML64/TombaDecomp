@@ -176,7 +176,7 @@ void x06_RaceCountdown(Obj *obj) {
                 g_NextArea = 4;
                 g_NextEntry = 1;
                 g_NextStage = 0;
-                D_8009BCA4 = 0;
+                g_CameraTransitionFlag = 0;
                 g_GameState.unk3D = 3;
             }
             break;
@@ -188,7 +188,7 @@ void x06_RaceCountdown(Obj *obj) {
             break;
         case 6:
             Seq_PrepareStage(1);
-            D_8009BCA4 = 0;
+            g_CameraTransitionFlag = 0;
             g_GameState.unk3D = 3;
             obj->substate++;
             break;
@@ -203,12 +203,12 @@ void x06_RaceCountdown(Obj *obj) {
                     sp_CurThread->step = 5;
 #endif
                 } while (0);
-                D_8009C610 = g_Stage;
-                D_8009C612 = g_Area;
+                g_LoadedStage = g_Stage;
+                g_LoadedArea = g_Area;
                 g_AreaEntry = 0;
                 g_NextEntry = 0;
-                D_8009C614 = 0;
-                D_8009BCCF = 0;
+                g_LoadedEntry = 0;
+                g_KeepBgmOnEntry = 0;
                 g_BgColorR0 = 0;
                 g_BgColorG0 = 0;
                 g_BgColorB0 = 0;
@@ -2267,7 +2267,7 @@ s32 x06_BlendInRevOrderBounce(Obj *obj) {
 #undef BEGIN_MODEL_BLEND
 
 extern void *D_801221D4[];
-extern s32 D_800A38D8;
+extern s32 g_CamPitchOffset;
 
 /* Position the sprite relative to the camera and draw it within the visible range. */
 void x06_PosSpriteRelCamDraw(Obj *obj) {
@@ -2291,9 +2291,9 @@ void x06_PosSpriteRelCamDraw(Obj *obj) {
     case 1:
         x = (s16)(obj->originX - sp_ViewLeft + ((g_CamScrollMode >> 8) * 4)) >> 3;
 #ifdef VERSION_EU
-        y = (s16)(obj->originY - sp_ViewY[6] - ((D_800A38D8 >> 8) * 8)) >> 2;
+        y = (s16)(obj->originY - sp_ViewY[6] - ((g_CamPitchOffset >> 8) * 8)) >> 2;
 #else
-        y = (s16)(obj->originY - sp_ViewY[0] - ((D_800A38D8 >> 8) * 8)) >> 2;
+        y = (s16)(obj->originY - sp_ViewY[0] - ((g_CamPitchOffset >> 8) * 8)) >> 2;
 #endif
         /* The scalar Z store keeps both camera reads ahead of the position writes. */
         *(s16 *)((u8 *)obj + 0x1A) = 0;
@@ -2886,13 +2886,13 @@ extern u16 *D_8001225C[];
 
 /* Draw one or two counter digits and the accompanying icon. */
 void x06_DrawCounterDigits(u8 *context, s16 x, s16 y) {
-    u8 *count = &D_8009BCE8;
+    u8 *count = &g_PlayerLives;
     s32 icon;
 
     if (*count - 1 >= 10) {
-        icon = *D_80012260[(*count - 1) / 10];
+        icon = *g_HudDigitAnims[(*count - 1) / 10];
         Gfx_DrawTransSprtFrame(context, x - 5, y, icon);
-        Gfx_DrawTransSprtFrame(context, x + 5, y, *D_80012260[(*count - 1) % 10]);
+        Gfx_DrawTransSprtFrame(context, x + 5, y, *g_HudDigitAnims[(*count - 1) % 10]);
     } else {
         icon = *D_8001225C[*count];
         Gfx_DrawTransSprtFrame(context, x, y, icon);

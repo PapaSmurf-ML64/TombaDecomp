@@ -38,8 +38,8 @@ extern s16 g_SfxVoiceIds[];
 extern s16 g_BgmSeqId, g_BgmFadePaused, g_BgmSavedVol;
 extern u8 sp_LoadBusy;
 extern void Pool_ResetAll(void);
-extern u8 D_800778E4[], D_800778E5[];
-extern Frame8 *D_80077AEC[];
+extern u8 g_SfxBankIndex[], g_SfxEntryIndex[];
+extern Frame8 *g_SfxBankTable[];
 typedef struct { s32 a, b; } IntPair;
 extern IntPair g_LoaderRing[];
 extern s32 sp_LoaderAllocPtr, sp_SoundLoadEnd, sp_RandSeed;
@@ -52,16 +52,16 @@ extern u16 g_CardMenuArg1;
 extern u16 sp_SavedThreadMode, sp_SavedThreadStep;
 extern u8 g_SpuKeyStatus[];
 extern s16 g_SfxVoiceQueue[], D_8009BC48[];
-extern s16 D_8009BC28[];
+extern s16 g_SfxVoicePriority[];
 extern u8 g_PrimBuffers[], D_800C3188[], D_800D3188[], D_800D5188[];
 
-extern u8 D_8009BCDC, D_8009BCCF;
+extern u8 g_StageLoadedOnce, g_KeepBgmOnEntry;
 void Loader_QueueSound(s32);
 void Loader_QueueEntry(s32, s32);
 void Sound_StopAll(void);
 s32 dspsub2_SaveLoadInput(void);
 
-extern s32 D_8009C658[], D_8009C758[];
+extern s32 g_VabBodyAddrs[], g_VabHeaderAddrs[];
 
 typedef struct {
     s16 id;
@@ -73,7 +73,7 @@ typedef struct {
     s32 flags;
 } Resource;
 
-extern s32 D_8009C8B0;
+extern s32 g_CdRetryCount;
 extern IntPair *sp_LoaderRingPtr;
 extern Resource *sp_LoaderResPtr;
 extern void *sp_LoaderDestPtr;
@@ -130,7 +130,7 @@ void Loader_Thread(void) {
 #ifndef VERSION_JP
     sp_LoadReady = 0;
 #endif
-    D_8009C8B0 = 0;
+    g_CdRetryCount = 0;
     mode = 0x80;
     LOADER_STATE = 0;
     sp_CurThread->mode = 0;
@@ -176,9 +176,9 @@ void Loader_Thread(void) {
                     LOADER_STATE++;
                 }
             } else if (status == 5) {
-                s32 count = D_8009C8B0;
+                s32 count = g_CdRetryCount;
                 LOADER_STATE = 1;
-                D_8009C8B0 = count + 1;
+                g_CdRetryCount = count + 1;
             }
             break;
         case 3:
@@ -187,16 +187,16 @@ void Loader_Thread(void) {
                 if (status == 2) {
                     if (sp_LoaderStatus == 0) {
                         u16 next = LOADER_STATE + 1;
-                        D_8009C8B0 = 0;
+                        g_CdRetryCount = 0;
                         LOADER_STATE = next;
                     } else {
                         goto retry_cd;
                     }
                 } else if (status == 5) {
                 retry_cd: {
-                    s32 count = D_8009C8B0;
+                    s32 count = g_CdRetryCount;
                     LOADER_STATE = 1;
-                    D_8009C8B0 = count + 1;
+                    g_CdRetryCount = count + 1;
                 }
                 }
             }
@@ -211,9 +211,9 @@ void Loader_Thread(void) {
             if (status == 2) {
                 LOADER_STATE++;
             } else if (status == 5) {
-                s32 count = D_8009C8B0;
+                s32 count = g_CdRetryCount;
                 LOADER_STATE = 1;
-                D_8009C8B0 = count + 1;
+                g_CdRetryCount = count + 1;
             }
             break;
         case 3:
@@ -234,7 +234,7 @@ void Loader_Thread(void) {
                 break;
             }
             if (!CdRead(sp_LoaderStatus, sp_LoaderDestPtr, 0x80)) {
-                D_8009C8B0++;
+                g_CdRetryCount++;
             } else {
                 LOADER_STATE++;
             }
@@ -244,9 +244,9 @@ void Loader_Thread(void) {
             if (!status) {
                 LOADER_STATE++;
             } else if (status == -1) {
-                s32 count = D_8009C8B0;
+                s32 count = g_CdRetryCount;
                 LOADER_STATE = 1;
-                D_8009C8B0 = count + 1;
+                g_CdRetryCount = count + 1;
             }
             break;
         case 5:
@@ -333,25 +333,25 @@ void Loader_Thread(void) {
                     }
                 }
                 for (i = 0; i < headers; i++) {
-                    D_8009C758[start + i] = (s32)headerBase + *headerCursor++;
+                    g_VabHeaderAddrs[start + i] = (s32)headerBase + *headerCursor++;
                 }
                 for (i = 0; i < bodies; i++) {
-                    D_8009C658[start + i] = (s32)bodyBase + *bodyCursor++;
+                    g_VabBodyAddrs[start + i] = (s32)bodyBase + *bodyCursor++;
                 }
                 addr = D_80077D50[((s16 *)sp_LoaderResPtr)[7]][0];
                 for (i = 0; i < headers; i++) {
                     s32 length;
 
                     if (i == headers - 1) {
-                        length = (s32)bodyBase + *bodyCursor - D_8009C658[start + i];
+                        length = (s32)bodyBase + *bodyCursor - g_VabBodyAddrs[start + i];
                     } else {
-                        length = D_8009C658[start + i + 1] - D_8009C658[start + i];
+                        length = g_VabBodyAddrs[start + i + 1] - g_VabBodyAddrs[start + i];
                     }
                     transferSize = length;
                     SpuSetTransferStartAddr(addr);
-                    SpuWrite((void *)D_8009C658[start + i], transferSize);
+                    SpuWrite((void *)g_VabBodyAddrs[start + i], transferSize);
                     SpuIsTransferCompleted(1);
-                    sp_SoundPitch[start + i] = SsVabFakeHead((void *)D_8009C758[start + i], -1, addr);
+                    sp_SoundPitch[start + i] = SsVabFakeHead((void *)g_VabHeaderAddrs[start + i], -1, addr);
                     SsVabFakeBody(sp_SoundPitch[start + i]);
                     addr += transferSize;
                 }
@@ -377,25 +377,25 @@ void Loader_Thread(void) {
                 for (i = 0; i < headers; i++) {
                     /* Load the relative header offset into v0 before indexing the table. */
                     register u32 value asm("v0") = *headerCursor++;
-                    D_8009C758[start + i] = (s32)headerBase + value;
+                    g_VabHeaderAddrs[start + i] = (s32)headerBase + value;
                 }
                 for (i = 0; i < bodies; i++) {
-                    D_8009C658[start + i] = (s32)bodyBase + *bodyCursor++;
+                    g_VabBodyAddrs[start + i] = (s32)bodyBase + *bodyCursor++;
                 }
                 addr = D_80077D50[((s16 *)sp_LoaderResPtr)[7]][0];
                 for (i = 0; i < headers; i++) {
                     s32 length;
 
                     if (i == headers - 1) {
-                        length = (s32)bodyBase + *bodyCursor - D_8009C658[start + i];
+                        length = (s32)bodyBase + *bodyCursor - g_VabBodyAddrs[start + i];
                     } else {
-                        length = D_8009C658[start + i + 1] - D_8009C658[start + i];
+                        length = g_VabBodyAddrs[start + i + 1] - g_VabBodyAddrs[start + i];
                     }
                     transferSize = length;
                     SpuSetTransferStartAddr(addr);
-                    SpuWrite((void *)D_8009C658[start + i], transferSize);
+                    SpuWrite((void *)g_VabBodyAddrs[start + i], transferSize);
                     SpuIsTransferCompleted(1);
-                    sp_SoundPitch[start + i] = SsVabFakeHead((void *)D_8009C758[start + i], -1, addr);
+                    sp_SoundPitch[start + i] = SsVabFakeHead((void *)g_VabHeaderAddrs[start + i], -1, addr);
                     SsVabFakeBody(sp_SoundPitch[start + i]);
                     addr += transferSize;
                 }
@@ -689,8 +689,8 @@ s32 Loader_PublishEntries(s32 address) {
                 case 0x60: (*(ResourcePointers *)&sp_BigItemArchive)[index] = (u8 *)dest; break;
                 case 0x70: sp_CollisionMaps[index] = (u8 *)dest; break;
                 case 0x80: sp_AreaResTable[index] = dest; break;
-                case 0x90: D_8009C658[index] = dest; break;
-                case 0xA0: D_8009C758[index] = dest; break;
+                case 0x90: g_VabBodyAddrs[index] = dest; break;
+                case 0xA0: g_VabHeaderAddrs[index] = dest; break;
                 case 0xB0: D_8009C998[index] = (void *)dest; break;
                 case 0xC0: (*(ScriptPointers *)&sp_ScriptHeader)[index] = (ScriptHeader *)dest; break;
                 case 0xD0: sp_TextResTable[index] = dest; break;

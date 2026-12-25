@@ -237,7 +237,7 @@ void x01_ShowMsgStageLaunchTarget(X01Trigger *trigger) {
         g_EventLocked = 1;
         /* Recover the player base from its animation field at offset 0x24. */
         animation = &g_PlayerAnim;
-        *animation = (s16 *)D_800108A8;
+        *animation = (s16 *)g_PlayerIdleAnim;
         Anim_ReloadCountdown((Obj *)((u8 *)animation - 0x24));
         target->substate = 1;
         target->substate2 = 0;
@@ -533,7 +533,7 @@ void x01_FaceTargetMsgModeOpen(Obj *obj) {
     switch (state) {
     case 0:
         animation = &g_PlayerAnim;
-        *animation = (s16 *)D_800108A8;
+        *animation = (s16 *)g_PlayerIdleAnim;
         Anim_ReloadCountdown((Obj *)((u8 *)animation - 0x24));
         switch (D_8009C213) {
         case 1:
@@ -965,7 +965,7 @@ void x01_TurnPlayerTargetTowardShow(Obj *obj) {
         g_InputLocked = 1;
         g_HudHidden = 1;
         g_EventLocked = 1;
-        g_Player.anim = D_800108A8;
+        g_Player.anim = g_PlayerIdleAnim;
         Anim_ReloadCountdown(&g_Player);
         g_PlayerDirFlags = 0;
         target->state = 1;
@@ -1012,7 +1012,7 @@ void x01_ShowEventMsgReturnCtrl(Obj *obj) {
         g_InputLocked = 1;
         g_HudHidden = 1;
         g_EventLocked = 1;
-        g_Player.anim = D_800108A8;
+        g_Player.anim = g_PlayerIdleAnim;
         Anim_ReloadCountdown(&g_Player);
         target->dirFlags = 0;
         g_PlayerDirFlags = 0;
@@ -1213,7 +1213,7 @@ void x01_ShakeTargetRaisePlayerPartner(Obj *obj) {
             g_EventLocked = 1;
             /* The animation field at player offset 0x24 supplies the base for both accesses. */
             animation = &g_PlayerAnim;
-            *animation = (s16 *)D_800108A8;
+            *animation = (s16 *)g_PlayerIdleAnim;
             Anim_ReloadCountdown((Obj *)((u8 *)animation - 0x24));
             lift->x = target->xRef->w;
             lift->y = target->y.w;

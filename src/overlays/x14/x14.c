@@ -77,7 +77,7 @@ void x14_UpdateMovePlayerStateCheck(u8 *obj) {
     Player_ClampToRefObj(obj);
 }
 
-extern u8 D_8009BCDD;
+extern u8 g_AreaTransitionState;
 extern void (*D_801249D0[])(Obj *);
 extern s16 D_801249EC[];
 
@@ -132,12 +132,12 @@ void x14_AreaUpdate(Obj *obj) {
         }
         break;
     case 6:
-        D_8009BCDD = 3;
-        D_8009BCA4 = 0;
+        g_AreaTransitionState = 3;
+        g_CameraTransitionFlag = 0;
         obj->substate++;
         /* Fall through. */
     case 7:
-        if (D_8009BCDD == 1) {
+        if (g_AreaTransitionState == 1) {
             sp_FadeLevel = 2;
             Sound_StopAll();
             sp_MainState = 1;
@@ -160,8 +160,8 @@ void x14_AreaUpdate(Obj *obj) {
             g_AreaEntry = 0;
         } else if (g_EvilPigsDefeated == 0x7F) {
             obj->substate++;
-            D_8009BCDD = 4;
-            D_8009BCA4 = 0;
+            g_AreaTransitionState = 4;
+            g_CameraTransitionFlag = 0;
         } else {
             obj->subtype = 1;
             obj->substate = 3;
@@ -169,7 +169,7 @@ void x14_AreaUpdate(Obj *obj) {
         }
         break;
     case 10:
-        if (!D_8009BCDD) {
+        if (!g_AreaTransitionState) {
             *(s16 *)obj->pad48 = 60;
             obj->substate++;
         }
@@ -222,7 +222,7 @@ update:
         }
         goto shake;
     case 14:
-        if (D_8009BCDD == 1) obj->substate = 7;
+        if (g_AreaTransitionState == 1) obj->substate = 7;
 shake:
         noise = Rand() & 7;
         base = ((s16 *)obj->pad48)[5] - 4;
@@ -755,9 +755,9 @@ void x14_InitSpriteUpdateAnimTrigger(Obj *obj) {
             if (substate >= 2 || substate != 0) {
                 break;
             }
-            if (D_8009BCDD == 0) {
+            if (g_AreaTransitionState == 0) {
 #ifdef VERSION_JP
-                D_8009BCA4 = 2;
+                g_CameraTransitionFlag = 2;
 #else
                 g_GameState.unk4 = 2;
 #endif
@@ -768,7 +768,7 @@ void x14_InitSpriteUpdateAnimTrigger(Obj *obj) {
             break;
         active:
             Gfx_DrawScreenFade((s16)obj->dirFlags);
-            if (D_8009BCDD == 3) {
+            if (g_AreaTransitionState == 3) {
 #ifdef VERSION_JP
                 obj->substate++;
 #else

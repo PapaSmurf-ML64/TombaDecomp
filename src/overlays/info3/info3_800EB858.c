@@ -919,7 +919,7 @@ void info3_NpcDialogueUpdate(Obj *obj) {
 }
 
 extern s16 D_800EE0D0[][4];
-extern void *D_800122FC[];
+extern void *g_InfoNpcAnimTable[];
 
 /* Object task (same as info2 func_800EDAC8, update info3_NpcDialogueUpdate). */
 void info3_ObjTask(Obj *obj) {
@@ -937,7 +937,7 @@ void info3_ObjTask(Obj *obj) {
         obj->renderFlags = 0;
         obj->depth = -0xB;
         obj->model = t;
-        obj->anim = D_800122FC[D_800EE0D0[obj->subtype][0]];
+        obj->anim = g_InfoNpcAnimTable[D_800EE0D0[obj->subtype][0]];
         Anim_ReloadCountdown(obj);
         obj->onFlaggedCell = 0;
         obj->hitFlag = 0;

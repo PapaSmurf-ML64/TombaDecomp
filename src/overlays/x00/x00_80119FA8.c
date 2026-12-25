@@ -298,7 +298,7 @@ void x00_OpenEventMsgWaitFinish(Obj *obj) {
         else obj->substate = 2;
         break;
     case 1:
-        if (!D_8009BC98[3]) {
+        if (!g_PlayerTempFlags[3]) {
             g_InputLocked = 1;
             g_EventLocked = 1;
             g_PlayerControlMode = 0;

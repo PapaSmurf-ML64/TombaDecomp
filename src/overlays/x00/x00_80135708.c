@@ -302,7 +302,7 @@ void x00_RunCycleAnimNpcDialog(Obj *obj) {
         g_PlayerSubstate = 0;
         g_PlayerSubstate2 = 0;
         g_PlayerControlMode = 0;
-        g_PlayerAnim = (s16 *)D_800108A8;
+        g_PlayerAnim = (s16 *)g_PlayerIdleAnim;
         Anim_ReloadCountdown(&g_Player);
         obj->substate++;
         break;
@@ -634,7 +634,7 @@ s16 x00_CountAvailableEventTriggersRemember(Obj *obj) {
             obj->state = 2;
 #else
             if (D_8009C375) ready++;
-            if (!(g_AbilityFlags & 0x40) || D_8009C363) ready++;
+            if (!(g_AbilityFlags & 0x40) || g_SacredFishActive) ready++;
             if (!ready) obj->state = 2;
 #endif
         }
@@ -824,7 +824,7 @@ void x00_RunApproachEnemyDialog(Obj *obj) {
             g_PlayerSubstate = 0;
             g_PlayerSubstate2 = 0;
             *ready = 4;
-            g_PlayerAnim = (s16 *)D_800108A8;
+            g_PlayerAnim = (s16 *)g_PlayerIdleAnim;
             Anim_ReloadCountdown(&g_Player);
             D_8009C225 = 1;
             g_PlayerParent = Text_CreateAtPos(4, D_8009C225, 128, 108);
