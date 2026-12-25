@@ -2,7 +2,7 @@
 #include "gte_macros.h"
 
 extern s16 g_HudFlashTimer;
-extern u8 D_1F8001BA;
+extern u8 sp_DialogSkipLocked;
 void Task_SaveSubstatesAndTransition(s32);
 extern s32 D_80012354[];
 extern u8 D_80014C94[], D_80014C8C[];
@@ -746,9 +746,9 @@ void Text_ProcessCommands(Obj *obj) {
                 }
             } else {
 #ifdef VERSION_JP
-                if (D_1F8001BA == 0 && (sp_PadPressed & 0x10)) {
+                if (sp_DialogSkipLocked == 0 && (sp_PadPressed & 0x10)) {
 #else
-                if (D_1F8001BA == 0 && (sp_PadPressed & 0x4000)) {
+                if (sp_DialogSkipLocked == 0 && (sp_PadPressed & 0x4000)) {
 #endif
                     Sound_Play(10, 10);
                     Task_SaveSubstatesAndTransition(4);

@@ -76,7 +76,7 @@ extern volatile s16 sp_VSyncTick;
 extern s16 g_SinTable[]; /* Probably: sine table. */
 extern u8 g_EventFlags[], D_8009C1B0, D_8009C133, D_8009C173;
 extern u8 sp_MovieId;
-extern u8 D_1F8001D2;
+extern u8 sp_GroundHitThisFrame;
 extern u8 sp_MoviePlayFlag;
 extern u16 g_InventoryTotal;
 extern u16 *D_80012260[], D_80012650;

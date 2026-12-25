@@ -4,7 +4,7 @@
 extern unsigned short D_8009EB7C;
 extern short D_8009C940, D_8009EB52;
 
-extern unsigned char D_1F8001C4, D_1F8001C5, sp_LoadBusy, sp_CamFollowMode, sp_LoadedOverlayId, sp_LoadedAreaEntry;
+extern unsigned char sp_DebugFlagC4, sp_DebugFlagC5, sp_LoadBusy, sp_CamFollowMode, sp_LoadedOverlayId, sp_LoadedAreaEntry;
 extern short sp_FrameTimerAux;
 extern volatile s16 sp_VSyncTick;
 
@@ -61,8 +61,8 @@ void Game_SetStartupDefaults(void)
     sp_LoadBusy = 0;
     sp_MoviePlayFlag = 0;
     sp_FadeLevel = 0;
-    D_1F8001C4 = 0;
-    D_1F8001C5 = 0;
+    sp_DebugFlagC4 = 0;
+    sp_DebugFlagC5 = 0;
     sp_CamFollowMode = 0;
 #ifndef VERSION_JP
     D_8009C9DA = 0;
@@ -610,7 +610,7 @@ void Camera_Reset(void)
 extern int sp_RandSeed;
 #endif
 
-extern u8 D_1F8001AB, D_1F8001B3;
+extern u8 sp_DebugGiveItems, sp_DebugSkipStartItems;
 extern u8 D_8009C3F8, D_8009C411, D_8009C420, D_8009C421, D_8009C422, D_8009C423;
 extern u8 D_8009C427, D_8009C42C, D_8009C42D, D_8009C42E;
 
@@ -640,7 +640,7 @@ void Game_InitStateDefaults(void) {
     sp_ViewCam.h[11] = 0;
     *stage = 0;
     do {
-        skipList = D_1F8001B3;
+        skipList = sp_DebugSkipStartItems;
         enabled = 1;
     } while (0);
     D_8009BCE8 = value;
@@ -659,7 +659,7 @@ void Game_InitStateDefaults(void) {
     D_8009C284 = state;
 
     if (!skipList) {
-        if (D_1F8001AB) {
+        if (sp_DebugGiveItems) {
             g_MenuItemList[0] = 27;
             g_MenuItemList[1] = 33;
             g_MenuItemList[2] = 34;
@@ -737,7 +737,7 @@ void Game_InitStateDefaults(void) {
     } while (0);
     do {
         state = (u16)g_ControlScheme;
-        skipList = D_1F8001B3;
+        skipList = sp_DebugSkipStartItems;
         enabled = 1;
     } while (0);
 
@@ -760,7 +760,7 @@ void Game_InitStateDefaults(void) {
     D_8009C284 = state;
 
     if (!skipList) {
-        if (D_1F8001AB) {
+        if (sp_DebugGiveItems) {
             g_MenuItemList[0] = 27;
             g_MenuItemList[1] = 33;
             g_MenuItemList[2] = 34;
@@ -1620,7 +1620,7 @@ void Card_Init(void) {
 }
 
 extern u8 g_PrimBuffers[];
-extern u8 D_80010000[], D_80010008[], D_1F8001A0[];
+extern u8 D_80010000[], D_80010008[], sp_DebugFlags[];
 void Loader_QueueSound(s32);
 void Loader_QueueEntry(s32, s32);
 void Startup_SubmitSprites(u8 color, s32 flag);
@@ -1676,9 +1676,9 @@ void Startup_TaskLoop(void) {
             Loader_QueueSound(1);
             Loader_QueueEntry(0, 1);
 #endif
-            D_1F8001C4 = 0;
-            D_1F8001C5 = 0;
-            memset(D_1F8001A0, 0, 36);
+            sp_DebugFlagC4 = 0;
+            sp_DebugFlagC5 = 0;
+            memset(sp_DebugFlags, 0, 36);
             STARTUP_STATE(sp_CurThread)++;
             break;
         case 1:

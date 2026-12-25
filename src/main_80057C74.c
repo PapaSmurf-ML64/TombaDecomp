@@ -1268,7 +1268,7 @@ void ObjPool10_AllocType(u8 a0) {
 }
 
 extern u8 D_8009C11D;
-extern u32 sp_AreaResTable[], D_1F80035C, D_1F800370, D_1F800374, D_1F800378;
+extern u32 sp_AreaResTable[], sp_AreaResSlot1, sp_AreaResSlot6, sp_AreaResSlot7, sp_AreaResSlot8;
 void Stage_RespawnPlacedObjects(u8 *unused);
 void Stage_SpawnPrevAndSharedObjects(Obj *obj);
 void Pool_CullByDepth(u8 *obj);
@@ -1293,14 +1293,14 @@ void Area_InitObjects(u8 *obj) {
         obj[0xE] = area;
         if (*stage == 1 && !(g_EvilPigsDefeated & 1) && D_8009C11D == 0 && g_Area < 2) {
             u32 *table = sp_AreaResTable;
-            u32 first = D_1F800370;
-            u32 second = D_1F800374;
+            u32 first = sp_AreaResSlot6;
+            u32 second = sp_AreaResSlot7;
             u16 key = g_StageAreaCounts[1];
             u32 last;
 
             table[0] = first;
-            last = D_1F800378;
-            D_1F80035C = second;
+            last = sp_AreaResSlot8;
+            sp_AreaResSlot1 = second;
             table[key] = last;
         }
         Stage_RespawnPlacedObjects(obj);

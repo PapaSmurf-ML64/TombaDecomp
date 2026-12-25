@@ -1215,7 +1215,7 @@ s32 x01_ObjRotSegRecordContact(Obj *obj, Obj *other, u8 mode, s32 angle) {
             if (other->y.h.i - (y + pad) > obj->y.h.i + obj->boxHalfH) {
                 return 3;
             }
-            if (D_1F8001D2) {
+            if (sp_GroundHitThisFrame) {
                 if (dx > 0) {
                     obj->xRef->h.i = other->xRef->h.i + vx;
                 } else {
@@ -1273,7 +1273,7 @@ s32 x01_ObjRotSegRecordContact(Obj *obj, Obj *other, u8 mode, s32 angle) {
             if (other->y.h.i - (y - pad) < obj->y.h.i - (obj->boxH - obj->boxHalfH)) {
                 return 3;
             }
-            if (D_1F8001D2) {
+            if (sp_GroundHitThisFrame) {
                 gap = obj->y.h.i - (other->y.h.i - (y - pad) + (obj->boxH - obj->boxHalfH));
                 if (dx > 0) {
                     base = *(u16 *)&other->xRef->h.i;

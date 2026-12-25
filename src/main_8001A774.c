@@ -125,7 +125,7 @@ void Task_DispatchMode(void)
     }
 }
 
-extern u8 D_1F8001B4;
+extern u8 sp_DebugSkipIntro;
 extern u16 D_8009C610, D_8009C612, D_8009C614;
 void Stage_PrepareLoad(s16 flags);
 void Display_TickAlternatingSeq(void);
@@ -137,7 +137,7 @@ void Game_InitialLoad(void) {
     switch (sp_CurThread->exitRequest) {
 #ifdef VERSION_JP
     case 0:
-        if (D_1F8001B4) {
+        if (sp_DebugSkipIntro) {
             sp_CurThread->exitRequest = 5;
         } else {
             D_8009EB4C = 0;
@@ -183,7 +183,7 @@ void Game_InitialLoad(void) {
         }
         break;
     case 2:
-        if (D_1F8001B4) {
+        if (sp_DebugSkipIntro) {
             sp_CurThread->exitRequest = 7;
         } else {
             D_8009EB4C = 0;
@@ -226,7 +226,7 @@ void Game_InitialLoad(void) {
         do {
             sp_CurThread->exitRequest = 1;
         } while (0);
-        if (D_1F8001B4) {
+        if (sp_DebugSkipIntro) {
             sp_CurThread->exitRequest = 0;
             *flag = 0;
         }
@@ -246,7 +246,7 @@ void Pause_MenuUpdate(void);
 void ActorPool_Dispatch(void);
 void Game_Mode1Frame(void);
 void Game_Mode2Frame(void);
-extern u8 D_1F8001C2;
+extern u8 sp_DebugQuickExit;
 void Game_Mode1Init(void);
 void Game_Mode2Init(void);
 void Menu_SaveBackground(void);
@@ -296,7 +296,7 @@ void Stage_AreaSelector(void) {
     /* Keep the table index in v0 while updating the selected area. */
     register u16 stageIndex __asm__("$2");
 
-    if (!((u8 *)sp_CurThread)[0x68] && D_1F8001B4) {
+    if (!((u8 *)sp_CurThread)[0x68] && sp_DebugSkipIntro) {
 #ifdef VERSION_JP
         if (sp_PadPressed & 0x1000) {
             D_8009B6A8 = (D_8009B6A8 - 1) & 1;
@@ -512,7 +512,7 @@ void Game_Mode0(void) {
     }
 }
 
-extern u8 D_1F8001BB;
+extern u8 sp_DebugNoGameOver;
 
 /* Initialize mode 1 and route frame completion to a stage restart or mode 8. */
 void Game_Mode1Init(void) {
@@ -559,7 +559,7 @@ void Game_Mode1Init(void) {
             sp_CurThread->step++;
             Seq_PrepareStage(1);
         }
-        if (D_1F8001C2) {
+        if (sp_DebugQuickExit) {
             held = g_PadHeld;
 #ifdef VERSION_JP
             if ((*held & 0x800) && (*held & 8)) {
@@ -571,7 +571,7 @@ void Game_Mode1Init(void) {
         }
         break;
     case 2:
-        if (!D_1F8001BB) {
+        if (!sp_DebugNoGameOver) {
             remaining = &D_8009BCE8;
             if (!--*remaining) {
                 ctx->step = 3;
@@ -705,7 +705,7 @@ void Game_Mode2Init(void) {
         counter = &g_PlayTimeFrames;
         *counter = *counter + 1;
         Game_Mode2Frame();
-        if (D_1F8001C2) {
+        if (sp_DebugQuickExit) {
             held = g_PadHeld;
 #ifdef VERSION_JP
             if ((*held & 0x800) && (*held & 8)) {
@@ -920,9 +920,9 @@ void Menu_SaveBackground(void) {
     case 3:
         Menu_OverlayUpdate();
 #ifdef VERSION_JP
-        if (D_1F8001C2 && (g_PadHeld[0] & 0x800) && (g_PadHeld[0] & 8)) {
+        if (sp_DebugQuickExit && (g_PadHeld[0] & 0x800) && (g_PadHeld[0] & 8)) {
 #else
-        if (D_1F8001C2 && (g_PadHeld[0] & 8) && (g_PadHeld[0] & 0x800)) {
+        if (sp_DebugQuickExit && (g_PadHeld[0] & 8) && (g_PadHeld[0] & 0x800)) {
 #endif
             sp_CurThread->step = 6;
         }
@@ -1172,7 +1172,7 @@ void Info_RunTask(void) {
         counter = &g_PlayTimeFrames;
         *counter = *counter + 1;
         Info_Frame();
-        if (D_1F8001C2) {
+        if (sp_DebugQuickExit) {
             held = g_PadHeld;
 #ifdef VERSION_JP
             if ((*held & 0x800) && (*held & 8)) {
@@ -1278,7 +1278,7 @@ void Info2_RunTask(void) {
         counter = &g_PlayTimeFrames;
         *counter = *counter + 1;
         Info2_Frame();
-        if (D_1F8001C2) {
+        if (sp_DebugQuickExit) {
             held = g_PadHeld;
 #ifdef VERSION_JP
             if ((*held & 0x800) && (*held & 8)) {
@@ -1383,7 +1383,7 @@ void Info3_RunTask(void) {
         counter = &g_PlayTimeFrames;
         *counter = *counter + 1;
         Info3_Frame();
-        if (D_1F8001C2) {
+        if (sp_DebugQuickExit) {
             held = g_PadHeld;
 #ifdef VERSION_JP
             if ((*held & 0x800) && (*held & 8)) {
@@ -2036,7 +2036,7 @@ void Task_TriggerMode3WithSound(u16 a, u16 b, u16 c)
 }
 #endif
 
-extern u8 D_8009BCDD, D_800A5462, D_1F8001B8;
+extern u8 D_8009BCDD, D_800A5462, sp_DebugDisableMenu;
 void Sound_KeyOffSfxVoices(s32 unused);
 
 /* Handle pause menu input, submenu transitions and confirmation dialogs. */
@@ -2050,7 +2050,7 @@ void Pause_MenuUpdate(void) {
                 sp_FadeLevel = 1;
                 D_8009C10B[0] = 0;
                 Sound_PlayGetChannel(41);
-            } else if (!D_1F8001B8 && (sp_PadPressed & sp_BtnMenu)) {
+            } else if (!sp_DebugDisableMenu && (sp_PadPressed & sp_BtnMenu)) {
                 sp_FadeLevel = 1;
                 D_8009C10B[0] = 4;
                 Sound_PlayGetChannel(41);
@@ -2159,7 +2159,7 @@ void Pause_MenuUpdate(void) {
                 sp_SubMenuState = 0;
                 Sound_KeyOffSfxVoices(0);
                 Sound_PlayGetChannel(41);
-            } else if (!D_1F8001B8 && (sp_PadPressed & sp_BtnMenu)) {
+            } else if (!sp_DebugDisableMenu && (sp_PadPressed & sp_BtnMenu)) {
                 sp_FadeLevel = 1;
                 D_8009C10B[0] = 4;
                 sp_SubMenuState = 0;

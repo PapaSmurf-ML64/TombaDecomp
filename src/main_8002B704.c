@@ -1479,7 +1479,7 @@ void Area_DispatchSlot6(void) {
 extern void (*D_8007C5F0[])(u8 *);
 extern s32 sp_ViewX32, sp_ViewY32, sp_ViewZ32, sp_ViewBiasX32, sp_ViewBiasY32, sp_CamOffsetY;
 #ifdef VERSION_JP
-extern u8 D_1F8001AE, sp_CamFollowMode;
+extern u8 sp_DebugFreeCam, sp_CamFollowMode;
 extern s32 sp_RandSeed;
 #endif
 
@@ -1588,7 +1588,7 @@ void Camera_UpdateController(u8 *obj) {
         sp_ViewZ32 = *(s32 *)(obj + 16);
         sp_ViewBiasY32 = sp_CamOffsetY + sp_ViewY32;
         sp_ViewBiasX32 = *(s32 *)(obj + 8);
-        if (D_1F8001AE == 0) {
+        if (sp_DebugFreeCam == 0) {
             obj[4] = 1;
             obj[5] = 0;
         }

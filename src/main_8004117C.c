@@ -943,7 +943,7 @@ s32 Coll_ClampOrProbeCeiling(Obj *obj) {
     return 0;
 }
 
-extern u8 D_1F8001D2;
+extern u8 sp_GroundHitThisFrame;
 
 /* Apply the current slope and terrain attributes to the grounded object. */
 void Coll_ApplyGroundSlope(Obj *obj) {
@@ -971,10 +971,10 @@ void Coll_ApplyGroundSlope(Obj *obj) {
     flags = sp_GroundAttr;
     surface = sp_GroundSurface;
     obj->slopeAngle = slope;
-    D_1F8001D2 = 1;
+    sp_GroundHitThisFrame = 1;
 #else
     surface = sp_GroundSurface;
-    D_1F8001D2 = 1;
+    sp_GroundHitThisFrame = 1;
     obj->pad9F[1] = 0;
     obj->unkBE = 0;
     flags = sp_GroundAttr;

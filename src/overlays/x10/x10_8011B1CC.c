@@ -1296,7 +1296,7 @@ s32 x10_ObjRotSegRecordContact(Obj *obj, Obj *segment, u8 mode, s32 angle) {
                 return 3;
             }
             if (g_EvilPigsDefeated & 0x40) {
-                if (D_1F8001D2) {
+                if (sp_GroundHitThisFrame) {
                     if (dx > 0) {
                         obj->xRef->h.i = other->xRef->h.i + vx;
 #ifndef VERSION_JP
@@ -1384,7 +1384,7 @@ s32 x10_ObjRotSegRecordContact(Obj *obj, Obj *segment, u8 mode, s32 angle) {
                 return 3;
             }
             if (g_EvilPigsDefeated & 0x40) {
-                if (D_1F8001D2) {
+                if (sp_GroundHitThisFrame) {
 #ifdef VERSION_JP
                     gap = obj->y.h.i - (other->y.h.i - (v0 = y - pad) + (obj->boxH - obj->boxHalfH));
 #else

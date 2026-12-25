@@ -11149,7 +11149,7 @@ void common_PlayerMainStateMachine(Obj *o) {
         *(s16 *)&o->padD4[10] = 0;
 #endif
     }
-    D_1F8001D2 = 0;
+    sp_GroundHitThisFrame = 0;
     o->unkC7 = 0;
     switch (o->subtype) {
     case 0:
