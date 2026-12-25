@@ -61,16 +61,16 @@ void Item_InitFromDesc(Obj *o) {
         return;
     }
     o->onFlaggedCell = 0;
-    o->unk69 = 0;
+    o->hitFlag = 0;
     d = (ItemDesc *)g_ItemDescs[D_8007E61C[o->subtype]];
-    o->unkA = d->unk0;
-    o->unk1E = d->unk2;
+    o->drawMode = d->drawMode;
+    o->tpage = d->tpage;
     o->depth = -9;
-    o->unkD = d->unk5;
-    o->unk6C = d->box[0];
-    o->unk6E = d->box[1];
-    o->unk70 = d->box[2];
-    o->unk72 = d->box[3];
+    o->renderFlags = d->renderFlags;
+    o->boxHalfW = d->box[0];
+    o->boxW = d->box[1];
+    o->boxHalfH = d->box[2];
+    o->boxH = d->box[3];
     o->model = D_1F8002C8[d->texSlot];
     o->dirFlags = 1;
     if (o->subtype == PICKUP_AP_GEM) {
@@ -80,23 +80,23 @@ void Item_InitFromDesc(Obj *o) {
         if ((o->variant & 0x7F) >= 4) {
 #endif
             o->scale = 0x2000;
-            o->unk6C = d->box[0] * 2;
-            o->unk6E = d->box[1] * 2;
-            o->unk70 = d->box[2] * 2;
-            o->unk72 = d->box[3] * 2;
+            o->boxHalfW = d->box[0] * 2;
+            o->boxW = d->box[1] * 2;
+            o->boxHalfH = d->box[2] * 2;
+            o->boxH = d->box[3] * 2;
         } else {
             o->scale = 0x1000;
         }
     }
     switch (d->clutMode) {
     case 0:
-        o->unk8 = GetClut(d->clutX, d->clutY);
+        o->clut = GetClut(d->clutX, d->clutY);
         break;
     case 1:
-        o->unk8 = GetClut(d->clutX, d->clutY + (o->variant & 0x7F));
+        o->clut = GetClut(d->clutX, d->clutY + (o->variant & 0x7F));
         break;
     case 2:
-        o->unk8 = GetClut(D_8007E86C[(o->variant & 0x7F) * 4], D_8007E86E[(o->variant & 0x7F) * 4]);
+        o->clut = GetClut(D_8007E86C[(o->variant & 0x7F) * 4], D_8007E86E[(o->variant & 0x7F) * 4]);
         break;
 #ifndef VERSION_JP
     case 3:
@@ -107,7 +107,7 @@ void Item_InitFromDesc(Obj *o) {
         } else {
             row = 2;
         }
-        o->unk8 = GetClut(d->clutX, d->clutY + row);
+        o->clut = GetClut(d->clutX, d->clutY + row);
         break;
 #endif
     }
@@ -346,7 +346,7 @@ void ItemHandler_CollectBitingPlantFlower(Obj *o) {
         o->substate++;
         break;
     case 1:
-        if (--o->unk22 == 0) {
+        if (--o->timer2 == 0) {
             D_8009BCA7 = 0;
             D_8009BCAA = 0;
             D_800A539C = 1;
@@ -437,11 +437,11 @@ void ItemHandler_CollectEvilPigBag(Obj *o) {
         play1:
             Audio_InvalidateAndRestart(snd, 2);
         }
-        o->unk22 = 360;
+        o->timer2 = 360;
         o->substate++;
         break;
     case 1:
-        if (--o->unk22 == 0) {
+        if (--o->timer2 == 0) {
             switch (o->subtype) {
             case 0x25: snd = 0x1E; goto play2;
             case 0x26: snd = 0x6F; goto play2;
@@ -509,9 +509,9 @@ void ItemHandler_CollectJewel(Obj *o) {
     default:
         return;
     }
-    if (o->unk22 == 0) {
+    if (o->timer2 == 0) {
         Text_AllocObject(0x26, 2);
-        o->unk22 = 120;
+        o->timer2 = 120;
     }
     o->state--;
 }

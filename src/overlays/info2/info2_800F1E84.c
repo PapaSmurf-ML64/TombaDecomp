@@ -160,10 +160,10 @@ void info2_TalkFaceAndRestoreB(Obj *obj) {
         g_Player.state = 1;
         g_Player.substate = 2;
         g_Player.substate2 = 0;
-        g_Player.unkAC = 3;
+        g_Player.actionId = 3;
         *flags |= 8;
-        obj->unkB0 = obj->dirFlags;
-        obj->dirFlags = obj->unk69 - 1;
+        obj->slopeAngle = obj->dirFlags;
+        obj->dirFlags = obj->hitFlag - 1;
         obj->anim = D_800FDEFC[obj->subtype].anims[obj->dirFlags + 8];
         Anim_Step(obj, 0);
         obj->onFlaggedCell = 2;
@@ -222,10 +222,10 @@ void info2_PatrolVertC(Obj *obj) {
         /* fall through */
     case 1:
         Anim_Tick(obj);
-        if (obj->unk69 - 1 != obj->dirFlags) {
+        if (obj->hitFlag - 1 != obj->dirFlags) {
             obj->y.w += obj->velY2 * 256;
         }
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         if ((u16)(obj->y.h.i - obj->animStartFrame) > obj->unk7A - obj->animStartFrame) {
             if (obj->xRef->h.i < obj->animIndex) {
                 obj->xRef->h.i = obj->animIndex;
@@ -260,10 +260,10 @@ void info2_PatrolHorizC(Obj *obj) {
         /* fall through */
     case 1:
         Anim_Tick(obj);
-        if (obj->unk69 - 1 != obj->dirFlags) {
+        if (obj->hitFlag - 1 != obj->dirFlags) {
             obj->xRef->w += obj->velX2 * 256;
         }
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         if ((u16)(obj->xRef->h.i - obj->animIndex) > obj->unk78 - obj->animIndex) {
             if (obj->xRef->h.i < obj->animIndex) {
                 obj->xRef->h.i = obj->animIndex;
@@ -299,11 +299,11 @@ void info2_PatrolDiagSameC(Obj *obj) {
         /* fall through */
     case 1:
         Anim_Tick(obj);
-        if (obj->unk69 - 1 != obj->dirFlags) {
+        if (obj->hitFlag - 1 != obj->dirFlags) {
             obj->xRef->w += obj->velX2 * 256;
             obj->y.w += obj->velY2 * 256;
         }
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         if ((u16)(obj->y.h.i - obj->animStartFrame) > obj->unk7A - obj->animStartFrame) {
             if (obj->xRef->h.i < obj->animIndex) {
                 obj->xRef->h.i = obj->animIndex;
@@ -340,11 +340,11 @@ void info2_PatrolDiagOppC(Obj *obj) {
         /* fall through */
     case 1:
         Anim_Tick(obj);
-        if (obj->unk69 - 1 != obj->dirFlags) {
+        if (obj->hitFlag - 1 != obj->dirFlags) {
             obj->xRef->w += obj->velX2 * 256;
             obj->y.w += obj->velY2 * 256;
         }
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         if ((u16)(obj->xRef->h.i - obj->animIndex) > obj->unk78 - obj->animIndex) {
             if (obj->xRef->h.i < obj->animIndex) {
                 obj->xRef->h.i = obj->animIndex;
@@ -434,17 +434,17 @@ extern SBoxAttr D_800FDEF4[];
 /* Object init from box/type table D_800FDEF4; animation by unk2E, started
    at frame 0. */
 void info2_CharInitTableFDEF4(Obj *obj) {
-    obj->unk6C = D_800FDEF4[obj->subtype].box[0];
-    obj->unk6E = D_800FDEF4[obj->subtype].box[1];
-    obj->unk70 = D_800FDEF4[obj->subtype].box[2];
-    obj->unk72 = D_800FDEF4[obj->subtype].box[3];
-    obj->unk1E = D_800FDEF4[obj->subtype].unk1E;
+    obj->boxHalfW = D_800FDEF4[obj->subtype].box[0];
+    obj->boxW = D_800FDEF4[obj->subtype].box[1];
+    obj->boxHalfH = D_800FDEF4[obj->subtype].box[2];
+    obj->boxH = D_800FDEF4[obj->subtype].box[3];
+    obj->tpage = D_800FDEF4[obj->subtype].unk1E;
     obj->model = D_1F8002C8[D_800FDEF4[obj->subtype].idx];
     obj->anim = D_800FDEF4[obj->subtype].anims[obj->dirFlags];
     Anim_Step(obj, 0);
     obj->brightness = 0x7F;
     obj->rot = 0;
-    obj->unkD = 0;
+    obj->renderFlags = 0;
     obj->dispatchList |= 0x80;
     obj->state++;
 }
@@ -537,7 +537,7 @@ s16 info2_SpawnEffectOrAdvance(Obj *obj) {
                 return D_8009C175;
             }
             obj->substate2 = 2;
-            *(s16 *)&obj->unkAC = 0x69;
+            *(s16 *)&obj->actionId = 0x69;
             return 1;
         }
         if (!D_8009C30E) {

@@ -317,7 +317,7 @@ void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
                 }
                 break;
             case 3:
-                if (!--obj->timer || obj->parent->unk7 == 1) {
+                if (!--obj->timer || obj->parent->substate3 == 1) {
                     if (D_8009C133 == 0xFF && D_8009C642 && D_8009C173 == 0xFF) {
                         obj->timer = 1;
                         obj->substate = 9;
@@ -337,7 +337,7 @@ void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
                 }
                 break;
             case 5:
-                if (!--obj->timer || obj->parent->unk7 == 1) {
+                if (!--obj->timer || obj->parent->substate3 == 1) {
                     if (D_8009C642 && D_8009C173 == 0xFF) {
                         obj->timer = 1;
                         obj->substate = 9;
@@ -357,7 +357,7 @@ void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
                 }
                 break;
             case 7:
-                if (!--obj->timer || obj->parent->unk7 == 1) {
+                if (!--obj->timer || obj->parent->substate3 == 1) {
                     if (D_8009C173 != 0xFF) {
                         obj->parent->state = 3;
                         obj->substate++;
@@ -377,8 +377,8 @@ void x13_DispatchScriptRecordsIncludingProg(Obj *obj) {
                 obj->substate++;
                 break;
             case 9:
-                if (!--obj->timer || obj->parent->unk7 == 1) {
-                    obj->parent->unk7 = 1;
+                if (!--obj->timer || obj->parent->substate3 == 1) {
+                    obj->parent->substate3 = 1;
                     g_GameState.unk3D = 3;
                     obj->substate++;
                 }

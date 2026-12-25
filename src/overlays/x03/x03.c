@@ -592,15 +592,15 @@ void x03_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     }
     o->obj.type = 0;
     o->obj.active = 1;
-    o->obj.unkA = 4;
+    o->obj.drawMode = 4;
     o->obj.model = D_1F8002D8;
-    o->obj.unk1E = 21;
+    o->obj.tpage = 21;
     o->obj.depth = 5;
     o->obj.x.w = (u32)x << 16;
     o->obj.y.w = (u32)y << 16;
     o->obj.z.w = (u32)z << 16;
     /* Keep these stores after the three coordinates. */
-    *(volatile u16 *)&o->obj.unk2C = 0;
+    *(volatile u16 *)&o->obj.animTimer = 0;
     *(volatile u16 *)&o->obj.timer = mode;
     *(volatile u16 *)&o->display.slot = i;
     o->display.digits[0] = value / 100000 % 10;
@@ -678,9 +678,9 @@ void x03_SelectSpriteAnimSubtypeProg(Obj *obj) {
             obj->subtype += 2;
         }
         state = ((volatile Obj *)obj)->state;
-        ((volatile Obj *)obj)->unk1E = 8;
+        ((volatile Obj *)obj)->tpage = 8;
         subtype = obj->subtype;
-        obj->unkD = 0;
+        obj->renderFlags = 0;
         ((volatile Obj *)obj)->state = state + 1;
         obj->model = D_1F8002D4[0];
         obj->anim = D_80138254[subtype];

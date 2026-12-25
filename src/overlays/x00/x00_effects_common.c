@@ -9,20 +9,20 @@ void common_VariantAnimLifecycle(Obj *o) {
     switch (o->state) {
     case 0:
         o->state++;
-        o->unk6C = D_80113D98[o->variant];
+        o->boxHalfW = D_80113D98[o->variant];
         if (o->dirFlags) {
-            o->unk88 = -0x400;
-            o->unkA = 0x11;
+            o->rotY = -0x400;
+            o->drawMode = 0x11;
         }
         break;
     case 1:
 #ifdef VERSION_JP
-        Obj_DispatchIfVisibleMargin(o, o->unk6C);
+        Obj_DispatchIfVisibleMargin(o, o->boxHalfW);
 #else
         if (!o->variant)
-            Obj_DispatchIfVisibleX(o, o->unk6C);
+            Obj_DispatchIfVisibleX(o, o->boxHalfW);
         else
-            Obj_DispatchIfVisibleMargin(o, o->unk6C);
+            Obj_DispatchIfVisibleMargin(o, o->boxHalfW);
 #endif
         break;
     case 2:
@@ -164,9 +164,9 @@ extern void *D_8013A458[];
 void common_InitEffectSubtype(Obj *o) {
     s32 priority = -10;
 
-    o->unk1E = 10;
-    o->unkD = 0;
-    o->unkA = 0;
+    o->tpage = 10;
+    o->renderFlags = 0;
+    o->drawMode = 0;
     if (o->subtype == 0)
         priority = 1;
     o->depth = priority;
@@ -250,12 +250,12 @@ void common_SpawnSixOffsetEffects(src, x, y, z) u8 *src; s16 x; s16 y; s16 z; {
             p->z.w = (z + *offset) * 65536;
             p->unkB8 = offset[1];
             p->depth = -2;
-            p->unkD = 0;
-            p->unkA = 2;
+            p->renderFlags = 0;
+            p->drawMode = 2;
             p->subtype = i;
             p->rot = 4096;
             p->model = o->model;
-            p->unk1E = o->unk1E;
+            p->tpage = o->tpage;
             p->unk1D = o->unk1D;
         }
     }
@@ -271,15 +271,15 @@ void common_UpdateParticleBurst(Obj *o) {
     case 0:
         switch (o->subtype) {
         case 0:
-            if (--o->unk22 != -1)
+            if (--o->timer2 != -1)
                 break;
-            o->unk22 = Rand() & 15;
+            o->timer2 = Rand() & 15;
             p = Actor_AllocEffect();
             if (p) {
                 p->active = 1;
                 p->type = OBJ_EFFECT_PARTICLE_BURST;
                 p->subtype = 1;
-                *(s16 *)&p->unkAC = (D_1F800198 + *(u16 *)&D_1F8001F8) & 1;
+                *(s16 *)&p->actionId = (D_1F800198 + *(u16 *)&D_1F8001F8) & 1;
                 p->variant = Rand() & 7;
                 p->xRef->w = o->xRef->w;
                 p->xRef->h.i += o->timer * 2 - 8;
@@ -288,7 +288,7 @@ void common_UpdateParticleBurst(Obj *o) {
             }
             if (!--o->timer) {
                 o->subtype = 1;
-                *(s16 *)&o->unkAC = 0;
+                *(s16 *)&o->actionId = 0;
                 o->variant = Rand() & 7;
             }
             break;
@@ -298,53 +298,53 @@ void common_UpdateParticleBurst(Obj *o) {
                 o->timer = 50;
             else
                 o->timer = 30;
-            o->unkD = 0;
+            o->renderFlags = 0;
             o->depth = -12;
             if (g_Stage == 0) {
-                o->unk1E = 9;
-                o->anim = func_8013A4EC[*(s16 *)&o->unkAC];
+                o->tpage = 9;
+                o->anim = func_8013A4EC[*(s16 *)&o->actionId];
             } else if (g_Stage == 1 || g_Stage == 7) {
-                o->unk1E = 8;
-                o->anim = D_8013D8FC[*(s16 *)&o->unkAC];
+                o->tpage = 8;
+                o->anim = D_8013D8FC[*(s16 *)&o->actionId];
             } else if (g_Stage == 9) {
-                o->unk1E = 9;
-                o->anim = func_8012D3D8[*(s16 *)&o->unkAC];
+                o->tpage = 9;
+                o->anim = func_8012D3D8[*(s16 *)&o->actionId];
             }
             o->model = D_1F8002D4[0];
             switch (o->variant) {
             case 0: case 1:
-                o->unkA = 0;
+                o->drawMode = 0;
                 o->velY = -384;
                 o->velY2 = 16;
                 break;
             case 2: case 7:
-                o->unkA = 2;
+                o->drawMode = 2;
                 o->velY = -384;
                 o->velY2 = 12;
                 o->rot = -16;
-                o->unk84 = 4;
+                o->rotX = 4;
                 break;
             case 3:
-                o->unkA = 2;
+                o->drawMode = 2;
                 o->velY = -512;
                 o->velY2 = 16;
                 o->rot = -24;
-                o->unk84 = 6;
+                o->rotX = 6;
                 break;
             case 4:
-                o->unkA = 2;
+                o->drawMode = 2;
                 o->velY = -128;
                 o->rot = -16;
-                o->unk84 = 4;
+                o->rotX = 4;
                 break;
             case 5:
-                o->unkA = 2;
+                o->drawMode = 2;
                 o->velY = -128;
                 o->velX = -128;
                 o->rot = 0;
                 break;
             case 6:
-                o->unkA = 2;
+                o->drawMode = 2;
                 o->velY = -128;
                 o->velX = 128;
                 o->rot = 0;
@@ -358,7 +358,7 @@ void common_UpdateParticleBurst(Obj *o) {
                 p->active = 1;
                 p->type = OBJ_EFFECT_PARTICLE_BURST;
                 p->subtype = 3;
-                *(s16 *)&p->unkAC = (D_1F800198 + *(u16 *)&D_1F8001F8) & 1;
+                *(s16 *)&p->actionId = (D_1F800198 + *(u16 *)&D_1F8001F8) & 1;
                 p->variant = o->timer + 7;
                 p->xRef->w = o->xRef->w;
                 p->y.w = o->y.w;
@@ -369,11 +369,11 @@ void common_UpdateParticleBurst(Obj *o) {
             o->state++;
             o->timer = 60;
             o->depth = -12;
-            o->unkD = 0;
-            o->unk1E = 8;
-            o->anim = D_8013D8FC[*(s16 *)&o->unkAC];
+            o->renderFlags = 0;
+            o->tpage = 8;
+            o->anim = D_8013D8FC[*(s16 *)&o->actionId];
             o->model = D_1F8002D4[0];
-            o->unkA = 2;
+            o->drawMode = 2;
             o->rot = (Rand() & 3) * 16;
             if (!((o->variant - 8) & 1))
                 o->dirFlags = 1;
@@ -405,22 +405,22 @@ void common_UpdateParticleBurst(Obj *o) {
         case 2: case 7:
             o->velY += o->velY2;
             o->y.w += o->velY * 256;
-            o->rot += o->unk84;
+            o->rot += o->rotX;
             if ((u32)(o->rot + 15) > 30)
-                o->unk84 = -o->unk84;
+                o->rotX = -o->rotX;
             break;
         case 3:
             o->velY += o->velY2;
             o->y.w += o->velY * 256;
-            o->rot += o->unk84;
+            o->rot += o->rotX;
             if ((u32)(o->rot + 15) > 30)
-                o->unk84 = -o->unk84;
+                o->rotX = -o->rotX;
             break;
         case 4:
             o->y.w += o->velY * 256;
-            o->rot += o->unk84;
+            o->rot += o->rotX;
             if ((u32)(o->rot + 15) > 30)
-                o->unk84 = -o->unk84;
+                o->rotX = -o->rotX;
             break;
         case 5:
             o->y.w += o->velY * 256;
@@ -485,7 +485,7 @@ void common_SpawnShortAreaEffect(s32 x, s32 y, s32 z, s32 suppress) {
                 p->y.w = y << 16;
                 p->xRef2->w = z << 16;
                 p->timer = 4;
-                p->unk22 = Rand() & 15;
+                p->timer2 = Rand() & 15;
             }
         }
 #ifdef VERSION_JP
@@ -544,10 +544,10 @@ void common_AnimateStageEffect(Obj *o) {
         o->state++;
         model = D_1F8002D0;
         subtype = o->subtype;
-        o->unk1E = 1;
+        o->tpage = 1;
         o->depth = -30;
-        o->unkA = 0;
-        o->unk28 = D_800771FC;
+        o->drawMode = 0;
+        o->moveTable = D_800771FC;
         o->model = model;
         if (!subtype) {
             o->variant = D_80113E08[g_Stage];
@@ -708,7 +708,7 @@ void common_SpawnStageEffect(s32 type, s16 x, s16 y, s16 z) {
         } while (0);
         p->subtype = variant;
         p->z.w = depth;
-        p->unk1E = D_80113E34[*stage][0];
+        p->tpage = D_80113E34[*stage][0];
         p->model = D_1F8002C8[D_80113E36[*stage][0]];
         if ((s16)type == 2 && *(s32 *)stage == 0x50000) {
             variant = 3;
@@ -716,8 +716,8 @@ void common_SpawnStageEffect(s32 type, s16 x, s16 y, s16 z) {
         pos = (s16)variant;
         p->anim = D_80113E38[g_Stage][0][pos];
         Anim_ReloadCountdown(p);
-        p->unkD = 0;
-        p->unkA = 2;
+        p->renderFlags = 0;
+        p->drawMode = 2;
         p->onFlaggedCell = 0;
         p->dispatchList |= 128;
         p->depth = D_800A53A7 - 1;
@@ -740,12 +740,12 @@ void common_SpinFallBlinkingEffect(Obj *o) {
     case 0:
         o->state++;
         o->timer = 60;
-        o->unk28 = D_800771FC;
+        o->moveTable = D_800771FC;
         o->rot = 0;
-        o->unkD = 0;
+        o->renderFlags = 0;
         o->dirFlags = 0;
         p = D_80113F2C[o->subtype];
-        o->unk22 = *p++;
+        o->timer2 = *p++;
         o->brightness = *p++;
         /* Reload the stage halfword after the combined stage and area test. */
         if (*(s32 *)&g_Stage == 0x30009)
@@ -760,7 +760,7 @@ void common_SpinFallBlinkingEffect(Obj *o) {
         if (o->velY > 1024)
             o->velY = 1024;
         o->y.w += o->velY * 256;
-        if (o->unk22 & 1)
+        if (o->timer2 & 1)
             angle = o->rot + 8;
         else
             angle = o->rot - 8;
@@ -768,7 +768,7 @@ void common_SpinFallBlinkingEffect(Obj *o) {
         do {
             o->rot = angle & 255;
         } while (0);
-        Obj_MoveXByTable(o, o->unk22);
+        Obj_MoveXByTable(o, o->timer2);
         if (o->timer >= 30 || ((D_1F8001F8 + D_1F800198) & 1))
             Obj_DispatchIfVisible(o);
         if (--o->timer == -1)
@@ -799,8 +799,8 @@ void common_BurstFiveDebris(Obj *o, s16 x, s16 y, s16 z) {
             p->x.w = (x + *d++) << 16;
             p->y.w = (y + *d) << 16;
             p->z.w = z << 16;
-            p->unk1E = o->unk1E;
-            p->unkA = 2;
+            p->tpage = o->tpage;
+            p->drawMode = 2;
             p->subtype = i;
             p->model = o->model;
             p->depth = o->depth;
@@ -823,13 +823,13 @@ void common_UpdateBlinkingSprite(Obj *o) {
             register s32 next asm("v0") = state + 1;
             o->state = next;
         }
-        o->unk1E = 20;
+        o->tpage = 20;
         o->depth = -20;
         do {
             o->dirFlags = 1;
         } while (0);
         index = o->variant;
-        o->unkD = 0;
+        o->renderFlags = 0;
         texture = D_1F8002D8;
         o->model = texture;
         o->anim = (void *)D_800122B0[index];
@@ -912,7 +912,7 @@ void common_InitEffectFromSpawnDef(Obj *o) {
     o->anim = D_80113F70[o->subtype].anims[o->variant];
     Anim_ReloadCountdown(o);
     f = g_Player.dirFlags;
-    o->unkA = 2;
+    o->drawMode = 2;
     *((u8 *)o + 0xD) = 0x80;
     o->depth = -7;
     o->rot = 0;
@@ -981,7 +981,7 @@ void common_FollowPlayerFacingOffset(Obj *o) {
             case 7:
                 break;
             case 8:
-                o->unk2C = 1;
+                o->animTimer = 1;
                 break;
             default:
                 o->state = 2;
@@ -994,7 +994,7 @@ void common_FollowPlayerFacingOffset(Obj *o) {
             case 6:
                 break;
             case 7:
-                o->unk2C = 1;
+                o->animTimer = 1;
                 break;
             default:
                 o->state = 2;
@@ -1094,10 +1094,10 @@ void common_OrbitParentWithTrails(Obj *o) {
             o->xRef->h.i = dx + (parent->xRef->h.i + o->velX);
             o->y.h.i = dy + (parent->y.h.i + o->velY);
             o->xRef2->h.i = parent->xRef2->h.i;
-            o->unk2C = 6;
+            o->animTimer = 6;
             common_SpawnSubEffectCopy(o, 0, 0, 0);
             if (*(s16 *)parent->padA8 < 0x600) {
-                o->unk2C = 6;
+                o->animTimer = 6;
                 if (Rand() & 1)
                     common_SpawnSubEffectCopy(o, 4, 4, 0);
                 else
@@ -1172,13 +1172,13 @@ void common_InitAndDispatchEffectSub(Obj *o) {
             o->state++;
             break;
         }
-        o->unk1E = 0x13;
+        o->tpage = 0x13;
         o->model = D_1F8002C8[D_80113F70[o->subtype].slot];
         o->anim = D_80113F70[o->subtype].anims[o->variant];
         Anim_ReloadCountdown(o);
         f = D_800A53C6;
-        o->unkA = 2;
-        o->unkD = 0x80;
+        o->drawMode = 2;
+        o->renderFlags = 0x80;
         o->depth = -7;
         o->rot = 0;
         o->brightness = 0;
@@ -1228,12 +1228,12 @@ void common_SpawnSubEffectCopy(Obj *o, s16 dx, s16 dy, s16 dz) {
         p->xRef->h.i += dx;
         p->y.h.i += dy;
         p->xRef2->h.i += dz;
-        p->unk1E = o->unk1E;
+        p->tpage = o->tpage;
         p->model = o->model;
         p->anim = o->anim;
-        p->unk2C = o->unk2C;
+        p->animTimer = o->animTimer;
         p->dirFlags = o->dirFlags;
-        p->unkA = 2;
+        p->drawMode = 2;
         *((u8 *)p + 0xD) = 0x80;
         p->rot = 0;
         p->brightness = 0;
@@ -1319,25 +1319,25 @@ void common_SpawnEightColorParticles(s32 color) {
             p->active = 1;
             p->type = OBJ_EFFECT_ORBIT_CAM_FADE;
             p->subtype = color;
-            p->unkA = 19;
+            p->drawMode = 19;
             p->variant = i;
             p->timer = 90;
             p->brightness = 0;
             p->unkA5 = 12;
             p->dirFlags = i << 5;
-            p->unk84 = 176;
+            p->rotX = 176;
             switch (D_1F8001C8 & 1) {
             case 0:
-                p->unk88 = ((p->dirFlags - 64) & 255) << 4;
+                p->rotY = ((p->dirFlags - 64) & 255) << 4;
                 break;
             case 1:
-                p->unk88 = ((p->dirFlags - 128) & 255) << 4;
+                p->rotY = ((p->dirFlags - 128) & 255) << 4;
                 break;
             }
-            p->unk30 = r;
-            p->unk34 = g;
+            p->originX = r;
+            p->originY = g;
             p->rot = 0;
-            p->unk38 = b;
+            p->originZ = b;
         }
     }
 }
@@ -1368,13 +1368,13 @@ void common_OrbitCameraFadeEffect(Obj *o) {
         switch (D_1F8001C8 & 1) {
         case 0:
             o->dirFlags = (o->dirFlags + 3) & 255;
-            o->unk88 = ((o->dirFlags - 64) & 255) << 4;
+            o->rotY = ((o->dirFlags - 64) & 255) << 4;
             offset = ((g_SinTable[(u8)o->dirFlags] * 3) >> 11) - 16;
             o->y.h.i = D_1F80016E - offset;
             break;
         case 1:
             o->dirFlags = (o->dirFlags - 3) & 255;
-            o->unk88 = ((o->dirFlags - 128) & 255) << 4;
+            o->rotY = ((o->dirFlags - 128) & 255) << 4;
             offset = ((g_SinTable[(u8)o->dirFlags] * 3) >> 11) + 16;
             o->y.h.i = D_1F80016E + offset;
             break;
@@ -1390,27 +1390,27 @@ void common_OrbitCameraFadeEffect(Obj *o) {
         } else {
             switch (o->subtype) {
             case 0:
-                o->unk30 -= 6;
-                o->unk34--;
-                o->unk38--;
+                o->originX -= 6;
+                o->originY--;
+                o->originZ--;
                 break;
             case 1:
-                o->unk30--;
-                o->unk34--;
-                o->unk38 -= 6;
+                o->originX--;
+                o->originY--;
+                o->originZ -= 6;
                 break;
             case 2:
-                o->unk30--;
-                o->unk34 -= 6;
-                o->unk38--;
+                o->originX--;
+                o->originY -= 6;
+                o->originZ--;
                 break;
             }
-            if (o->unk30 < 0)
-                o->unk30 = 0;
-            if (o->unk34 < 0)
-                o->unk34 = 0;
-            if (o->unk38 < 0)
-                o->unk38 = 0;
+            if (o->originX < 0)
+                o->originX = 0;
+            if (o->originY < 0)
+                o->originY = 0;
+            if (o->originZ < 0)
+                o->originZ = 0;
         }
         Obj_DispatchIfVisible(o);
         if (--o->timer == -1)
@@ -1446,8 +1446,8 @@ void common_DrawTransQuadG4(Obj *o) {
 
     Gte_CopyBaseCameraMatrix(m20);
     RotMatrixZ(o->rot, m20);
-    RotMatrixX(o->unk84, m20);
-    RotMatrixY(o->unk88, m20);
+    RotMatrixX(o->rotX, m20);
+    RotMatrixY(o->rotY, m20);
     pos = &D_1F800068;
     pos->x = o->x.h.i;
     m00 = &D_1F800000;
@@ -1469,9 +1469,9 @@ void common_DrawTransQuadG4(Obj *o) {
     p->r1 = 0;
     p->g1 = 0;
     p->b1 = 0;
-    p->r2 = p->r3 = o->unk30;
-    p->g2 = p->g3 = o->unk34;
-    p->b2 = p->b3 = o->unk38;
+    p->r2 = p->r3 = o->originX;
+    p->g2 = p->g3 = o->originY;
+    p->b2 = p->b3 = o->originZ;
 
     {
         u8 *v0 = (u8 *)o + 0xB4;
@@ -1512,55 +1512,55 @@ void common_InitBoundsAndContact(Obj *o) {
 #ifndef VERSION_JP
         o->unkA4 = 0;
 #endif
-        o->unk6C = 21;
-        o->unk6E = 42;
+        o->boxHalfW = 21;
+        o->boxW = 42;
         o->onFlaggedCell = 0;
-        o->unk69 = 0;
+        o->hitFlag = 0;
         o->substate = 0;
         o->substate2 = 0;
         o->state++;
-        o->unk70 = 54;
-        o->unk72 = 54;
-        o->unk1E = o->brightness;
+        o->boxHalfH = 54;
+        o->boxH = 54;
+        o->tpage = o->brightness;
         switch ((s16)D_1F8001C8) {
         case 0:
             o->unkA7 = 16;
-            o->unk84 = 0;
-            o->unk88 = 0;
+            o->rotX = 0;
+            o->rotY = 0;
             o->rot = 0;
             break;
         case 1:
             o->unkA7 = 17;
-            o->unk84 = 0;
-            o->unk88 = -1024;
+            o->rotX = 0;
+            o->rotY = -1024;
             o->rot = 0;
             break;
         case 2:
             o->unkA7 = 17;
-            o->unk84 = 0;
-            o->unk88 = 2048;
+            o->rotX = 0;
+            o->rotY = 2048;
             o->rot = 0;
             break;
         case 3:
             o->unkA7 = 17;
-            o->unk84 = 0;
-            o->unk88 = 1024;
+            o->rotX = 0;
+            o->rotY = 1024;
             o->rot = 0;
             break;
         }
         o->depth = 0;
-        o->unkA = o->unkA7;
+        o->drawMode = o->unkA7;
         if (o->subtype < 32) {
             if (D_8009BCE0 & (1u << o->subtype)) {
                 o->unkE = 1;
-                o->unkD = 32;
+                o->renderFlags = 32;
             } else {
                 o->unkE = 0;
             }
         } else {
             if (D_8009BCE4 & (1u << (o->subtype - 32))) {
                 o->unkE = 1;
-                o->unkD = 32;
+                o->renderFlags = 32;
             } else {
                 o->unkE = 0;
             }
@@ -1569,7 +1569,7 @@ void common_InitBoundsAndContact(Obj *o) {
         break;
     case 1:
         if (Obj_DispatchIfVisible(o) && !o->substate2) {
-            if (o->unk69)
+            if (o->hitFlag)
                 o->substate = 1;
             else if (o->onFlaggedCell)
                 o->substate = 2;
@@ -1613,7 +1613,7 @@ void common_SpringModelCompress(Obj *o) {
     switch (o->substate2) {
     case 0:
         o->timer = 0;
-        o->unk22 = 0;
+        o->timer2 = 0;
         o->velY = 0;
         o->velY2 = 1200;
         base = D_80113FB4[o->variant];
@@ -1624,8 +1624,8 @@ void common_SpringModelCompress(Obj *o) {
         *(u8 **)o->padA8 = model->work;
         Model_CopyVertexBlocks(*(u8 **)((u8 *)o + 0xA0), model->work);
         o->substate2 = 1;
-        o->unk69 = 0;
-        o->unkA = 18;
+        o->hitFlag = 0;
+        o->drawMode = 18;
         break;
     case 1:
         if (!o->inView) {
@@ -1637,15 +1637,15 @@ void common_SpringModelCompress(Obj *o) {
             if (o->velY < 4096) {
                 model->weight[0] = o->velY;
                 if (!o->timer)
-                    *(s16 *)&o->unkAC = Sound_PlayGetChannel(23);
+                    *(s16 *)&o->actionId = Sound_PlayGetChannel(23);
             } else {
                 model->weight[0] = 4096;
             }
             offset = ((model->weight[0] * 9) >> 10) - 54;
-            if ((o->unk69 & 1) && !D_800A5434)
-                g_PlayerY += offset + o->unk70;
-            o->unk70 = -offset;
-            o->unk72 = -offset;
+            if ((o->hitFlag & 1) && !D_800A5434)
+                g_PlayerY += offset + o->boxHalfH;
+            o->boxHalfH = -offset;
+            o->boxH = -offset;
             Model_ApplyVertexDeltas(model->work, model->targets[0], model->weight[0]);
             o->velY += o->velY2 / ++o->timer;
             if (o->subtype == 0 && o->timer == 4)
@@ -1653,7 +1653,7 @@ void common_SpringModelCompress(Obj *o) {
         } else {
             o->substate2 = 2;
             o->brightness = 0;
-            if (o->unkE != 1 && (o->unk69 & 1)) {
+            if (o->unkE != 1 && (o->hitFlag & 1)) {
                 /* Keep the two bit indices distinct so each word has its own update. */
                 register u32 *bits asm("v0");
                 u8 *count;
@@ -1661,7 +1661,7 @@ void common_SpringModelCompress(Obj *o) {
                 register u32 upper asm("v1");
 
                 o->unkE = 1;
-                o->unkD = 32;
+                o->renderFlags = 32;
                 id = o->subtype;
                 if (id < 32) {
                     bits = &D_8009BCE0;
@@ -1676,25 +1676,25 @@ void common_SpringModelCompress(Obj *o) {
                     Audio_InvalidateAndRestart(63, 0);
             }
         }
-        if (!o->unk69) {
+        if (!o->hitFlag) {
             o->substate2 = 3;
-            o->unk22 = 0;
-            o->unk30 = o->timer;
-            Sound_SendCommand1000(*(s16 *)&o->unkAC);
-            *(s16 *)&o->unkAC = Sound_PlayGetChannel(27);
+            o->timer2 = 0;
+            o->originX = o->timer;
+            Sound_SendCommand1000(*(s16 *)&o->actionId);
+            *(s16 *)&o->actionId = Sound_PlayGetChannel(27);
         } else {
-            o->unk69 = 0;
+            o->hitFlag = 0;
         }
         break;
     case 2:
         if (o->brightness < 5)
             o->brightness++;
-        else if (!o->unk69) {
+        else if (!o->hitFlag) {
             o->substate2 = 3;
-            o->unk22 = 0;
-            *(s16 *)&o->unkAC = Sound_PlayGetChannel(27);
+            o->timer2 = 0;
+            *(s16 *)&o->actionId = Sound_PlayGetChannel(27);
         } else {
-            o->unk69 = 0;
+            o->hitFlag = 0;
             o->brightness = 0;
         }
         break;
@@ -1706,29 +1706,29 @@ void common_SpringModelCompress(Obj *o) {
         Model_CopyVertexBlocks(*(u8 **)((u8 *)o + 0xA0), model->work);
         model->weight[0] = o->velY >= 0 ? o->velY : 0;
         offset = ((model->weight[0] * 9) >> 10) - 54;
-        o->unk70 = -offset;
-        o->unk72 = -offset;
+        o->boxHalfH = -offset;
+        o->boxH = -offset;
         Model_ApplyVertexDeltas(model->work, model->targets[0], model->weight[0]);
         if (o->velY > 0) {
-            o->unk22++;
+            o->timer2++;
             o->timer = o->timer > 2 ? o->timer - 2 : 0;
-            o->velY -= o->velY2 / (o->unk22 + 1);
+            o->velY -= o->velY2 / (o->timer2 + 1);
         } else {
             o->substate2 = 4;
         }
-        if (o->unk69) {
+        if (o->hitFlag) {
             o->substate2 = 1;
-            o->unk69 = 0;
-            Sound_SendCommand1000(*(s16 *)&o->unkAC);
+            o->hitFlag = 0;
+            Sound_SendCommand1000(*(s16 *)&o->actionId);
         }
         break;
     case 4:
-        o->unk70 = 54;
-        o->unk72 = 54;
+        o->boxHalfH = 54;
+        o->boxH = 54;
         o->substate = 0;
         o->substate2 = 0;
         o->onFlaggedCell = 0;
-        o->unkA = o->unkA7;
+        o->drawMode = o->unkA7;
         break;
     }
 }
@@ -1754,10 +1754,10 @@ void common_PulseTwoModelWeights(Obj *o) {
     case 0:
         if (o->dirFlags == 0) {
             o->timer = -10;
-            o->unk22 = 0;
+            o->timer2 = 0;
         } else if (o->dirFlags == 1) {
             o->timer = 0;
-            o->unk22 = -10;
+            o->timer2 = -10;
         }
         pulse->amount[0] = 2048;
         pulse->amount[1] = 2048;
@@ -1777,7 +1777,7 @@ void common_PulseTwoModelWeights(Obj *o) {
         if (o->onFlaggedCell == 2)
             o->health = 1;
         o->onFlaggedCell = 0;
-        o->unkA = 18;
+        o->drawMode = 18;
         break;
     case 1:
         if (o->health == 1) {
@@ -1794,16 +1794,16 @@ void common_PulseTwoModelWeights(Obj *o) {
             o->substate2 = 2;
             break;
         }
-        if (o->unk69) {
+        if (o->hitFlag) {
             o->substate2 = 2;
         } else if (o->onFlaggedCell) {
             o->onFlaggedCell = 0;
             if (o->dirFlags == 0) {
                 o->timer = -10;
-                o->unk22 = 0;
+                o->timer2 = 0;
             } else if (o->dirFlags == 1) {
                 o->timer = 0;
-                o->unk22 = -10;
+                o->timer2 = -10;
             }
             pulse->amount[0] = 2048;
             pulse->amount[1] = 2048;
@@ -1848,7 +1848,7 @@ void common_PulseTwoModelWeights(Obj *o) {
     case 2:
         o->substate = 0;
         o->substate2 = 0;
-        o->unkA = o->unkA7;
+        o->drawMode = o->unkA7;
         break;
     }
 }

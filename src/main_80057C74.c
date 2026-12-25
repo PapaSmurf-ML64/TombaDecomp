@@ -84,7 +84,7 @@ void Transition_WalkAndRaisePlayer(Obj *obj) {
         if (--obj->timer == -1) {
             obj->timer = 40;
             obj->substate2++;
-            *(s16 *)&obj->unkAC = 0;
+            *(s16 *)&obj->actionId = 0;
             obj->anim = AREA_ANIMS(obj)[0];
             Anim_ReloadCountdown(obj);
             obj->depth = player->depth - 2;
@@ -117,7 +117,7 @@ void Transition_WalkAndRaisePlayer(Obj *obj) {
         player->y.w -= 0x8000;
         break;
     case 7:
-        *(s16 *)&obj->unkAC = 1;
+        *(s16 *)&obj->actionId = 1;
         obj->anim = AREA_ANIMS(obj)[1];
         Anim_ReloadCountdown(obj);
         obj->timer = 70;
@@ -176,7 +176,7 @@ void Transition_LowerAndReleasePlayer(Obj *obj) {
             player->substate = 65;
             player->substate2 = 0;
             common_SetHudAnimAndLatch(player, 44, 0);
-            *(s16 *)&obj->unkAC = 1;
+            *(s16 *)&obj->actionId = 1;
             obj->anim = AREA_ANIMS(obj)[1];
             Anim_ReloadCountdown(obj);
             obj->velY = 0x500;
@@ -194,7 +194,7 @@ void Transition_LowerAndReleasePlayer(Obj *obj) {
             Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             obj->timer = 30;
             obj->substate2++;
-            *(s16 *)&obj->unkAC = 0;
+            *(s16 *)&obj->actionId = 0;
             obj->anim = AREA_ANIMS(obj)[0];
             Anim_ReloadCountdown(obj);
         }
@@ -208,7 +208,7 @@ void Transition_LowerAndReleasePlayer(Obj *obj) {
         player->y.w += 0x8000;
         if (Coll_ProbeSideA((u8 *)player, player->xRef->h.i, player->y.h.i + 20)) {
             obj->substate2++;
-            *(s16 *)&obj->unkAC = 0;
+            *(s16 *)&obj->actionId = 0;
             obj->anim = AREA_ANIMS(obj)[0];
             Anim_ReloadCountdown(obj);
         }
@@ -234,7 +234,7 @@ void Transition_LowerAndReleasePlayer(Obj *obj) {
             obj->substate2++;
             obj->depth = player->depth + 1;
             obj->dirFlags = 0;
-            *(s16 *)&obj->unkAC = 3;
+            *(s16 *)&obj->actionId = 3;
             obj->anim = AREA_ANIMS(obj)[3];
             Anim_ReloadCountdown(obj);
         }
@@ -303,7 +303,7 @@ void Transition_RaiseWithAnimHandler(Obj *obj) {
         if (--obj->timer == -1) {
             obj->timer = 40;
             obj->substate2++;
-            *(s16 *)&obj->unkAC = 0;
+            *(s16 *)&obj->actionId = 0;
             obj->anim = AREA_ANIMS(obj)[0];
             Anim_ReloadCountdown(obj);
             obj->depth = player->depth - 2;
@@ -356,7 +356,7 @@ void Transition_RaiseWithAnimHandler(Obj *obj) {
         player->y.w -= 0x8000;
         break;
     case 7:
-        *(s16 *)&obj->unkAC = 1;
+        *(s16 *)&obj->actionId = 1;
         obj->anim = AREA_ANIMS(obj)[1];
         Anim_ReloadCountdown(obj);
         obj->timer = 70;
@@ -400,7 +400,7 @@ void Transition_LowerToSavedHeight(Obj *obj) {
     case 0:
         if ((*(u32 *)&player->state & 0xFFFFFF) == 0x30504) {
             obj->xRef->h.i = player->xRef->h.i;
-            obj->unk34 = PLAYER_F2(player);
+            obj->originY = PLAYER_F2(player);
             obj->y.h.i = player->y.h.i + 20;
             player->state = 4;
             player->substate = 6;
@@ -416,7 +416,7 @@ void Transition_LowerToSavedHeight(Obj *obj) {
                 func_800E8758(&g_Player, 0, 6);
                 break;
             }
-            *(s16 *)&obj->unkAC = 1;
+            *(s16 *)&obj->actionId = 1;
             obj->anim = AREA_ANIMS(obj)[1];
             Anim_ReloadCountdown(obj);
             obj->velY = 0x100;
@@ -428,11 +428,11 @@ void Transition_LowerToSavedHeight(Obj *obj) {
         obj->velY += 8;
         obj->y.w += obj->velY << 8;
         player->y.w += obj->velY << 8;
-        if (obj->y.h.i > obj->unk34) {
-            obj->y.h.i = obj->unk34;
+        if (obj->y.h.i > obj->originY) {
+            obj->y.h.i = obj->originY;
             obj->timer = 30;
             obj->substate2++;
-            *(s16 *)&obj->unkAC = 0;
+            *(s16 *)&obj->actionId = 0;
             obj->anim = AREA_ANIMS(obj)[0];
             Anim_ReloadCountdown(obj);
         }
@@ -444,9 +444,9 @@ void Transition_LowerToSavedHeight(Obj *obj) {
         break;
     case 3:
         player->y.w += 0x8000;
-        if (player->y.h.i > obj->unk34) {
+        if (player->y.h.i > obj->originY) {
             obj->substate2++;
-            *(s16 *)&obj->unkAC = 0;
+            *(s16 *)&obj->actionId = 0;
             obj->anim = AREA_ANIMS(obj)[0];
             Anim_ReloadCountdown(obj);
         }
@@ -491,7 +491,7 @@ void Transition_LowerToSavedHeight(Obj *obj) {
         if (--obj->timer == -1) {
             obj->dirFlags = 0;
             obj->substate2++;
-            *(s16 *)&obj->unkAC = 3;
+            *(s16 *)&obj->actionId = 3;
             obj->anim = AREA_ANIMS(obj)[3];
             Anim_ReloadCountdown(obj);
         }
@@ -528,19 +528,19 @@ void Transition_RoutePairedMovement(Obj *obj) {
         obj->scriptControl = 0;
         switch (g_Stage) {
         case 0:
-            obj->unk1E = 14;
+            obj->tpage = 14;
             AREA_ANIMS(obj) = D_80015590;
             break;
         case 1:
             switch (g_Area) {
             case 0:
             case 1:
-                obj->unk1E = 11;
+                obj->tpage = 11;
                 break;
             case 2:
             case 3:
             case 4:
-                obj->unk1E = 6;
+                obj->tpage = 6;
                 break;
             }
             AREA_ANIMS(obj) = D_80015590;
@@ -548,23 +548,23 @@ void Transition_RoutePairedMovement(Obj *obj) {
         case 2:
             switch (g_Area) {
             case 0:
-                obj->unk1E = 15;
+                obj->tpage = 15;
                 AREA_ANIMS(obj) = D_800155BC;
                 obj->scriptControl = 1;
                 break;
             case 1:
             case 2:
-                obj->unk1E = 14;
+                obj->tpage = 14;
                 AREA_ANIMS(obj) = D_80015578;
                 break;
             case 3:
-                obj->unk1E = 16;
+                obj->tpage = 16;
                 AREA_ANIMS(obj) = D_800155A4;
                 obj->scriptControl = 3;
                 break;
             case 4:
             case 5:
-                obj->unk1E = 17;
+                obj->tpage = 17;
                 AREA_ANIMS(obj) = D_80015578;
                 break;
             }
@@ -573,7 +573,7 @@ void Transition_RoutePairedMovement(Obj *obj) {
             switch (g_Area) {
             case 0:
             case 4:
-                obj->unk1E = 13;
+                obj->tpage = 13;
                 break;
             case 1:
             case 2:
@@ -582,45 +582,45 @@ void Transition_RoutePairedMovement(Obj *obj) {
 #ifndef VERSION_JP
             case 6:
 #endif
-                obj->unk1E = 5;
+                obj->tpage = 5;
                 break;
             }
             AREA_ANIMS(obj) = D_80015578;
             break;
         case 4:
-            obj->unk1E = 16;
+            obj->tpage = 16;
             AREA_ANIMS(obj) = D_80015578;
             break;
         case 5:
             switch (g_Area) {
             case 0:
             case 2:
-                obj->unk1E = 15;
+                obj->tpage = 15;
                 AREA_ANIMS(obj) = D_800155BC;
                 obj->scriptControl = 2;
                 break;
             case 1:
             case 3:
-                obj->unk1E = 11;
+                obj->tpage = 11;
                 AREA_ANIMS(obj) = D_80015578;
                 break;
             }
             break;
         case 6:
-            obj->unk1E = 15;
+            obj->tpage = 15;
             AREA_ANIMS(obj) = D_80015578;
             break;
         case 8:
             switch (g_Area) {
             case 0:
             case 2:
-                obj->unk1E = 15;
+                obj->tpage = 15;
                 AREA_ANIMS(obj) = D_800155BC;
                 obj->scriptControl = 2;
                 break;
             case 1:
             case 3:
-                obj->unk1E = 14;
+                obj->tpage = 14;
                 AREA_ANIMS(obj) = D_80015578;
                 break;
             }
@@ -628,27 +628,27 @@ void Transition_RoutePairedMovement(Obj *obj) {
         case 9:
             switch (g_Area) {
             case 0:
-                obj->unk1E = 12;
+                obj->tpage = 12;
                 AREA_ANIMS(obj) = D_80015590;
                 break;
             case 1:
-                obj->unk1E = 18;
+                obj->tpage = 18;
                 AREA_ANIMS(obj) = D_80015578;
                 break;
             case 2:
-                obj->unk1E = 17;
+                obj->tpage = 17;
                 AREA_ANIMS(obj) = D_80015578;
                 break;
             case 3:
-                obj->unk1E = 11;
+                obj->tpage = 11;
                 AREA_ANIMS(obj) = D_80015578;
                 break;
             case 4:
-                obj->unk1E = 15;
+                obj->tpage = 15;
                 AREA_ANIMS(obj) = D_80015578;
                 break;
             case 5:
-                obj->unk1E = 15;
+                obj->tpage = 15;
                 AREA_ANIMS(obj) = D_80015578;
                 break;
             }
@@ -663,24 +663,24 @@ void Transition_RoutePairedMovement(Obj *obj) {
             case 5:
             case 6:
             case 7:
-                obj->unk1E = 7;
+                obj->tpage = 7;
                 break;
             case 8:
-                obj->unk1E = 12;
+                obj->tpage = 12;
                 break;
             }
             AREA_ANIMS(obj) = D_80015578;
             break;
         case 11:
-            obj->unk1E = 13;
+            obj->tpage = 13;
             AREA_ANIMS(obj) = D_80015578;
             break;
         case 13:
-            obj->unk1E = 13;
+            obj->tpage = 13;
             AREA_ANIMS(obj) = D_80015578;
             break;
         case 14:
-            obj->unk1E = 10;
+            obj->tpage = 10;
             AREA_ANIMS(obj) = D_80015578;
             break;
         case 16:
@@ -688,22 +688,22 @@ void Transition_RoutePairedMovement(Obj *obj) {
             case 4:
             case 5:
             case 6:
-                obj->unk1E = 15;
+                obj->tpage = 15;
                 AREA_ANIMS(obj) = D_80015578;
                 break;
             }
             break;
         case 17:
-            obj->unk1E = 11;
+            obj->tpage = 11;
             AREA_ANIMS(obj) = D_80015578;
             break;
         case 18:
             switch (g_Area) {
             case 1:
-                obj->unk1E = 10;
+                obj->tpage = 10;
                 break;
             case 2:
-                obj->unk1E = 9;
+                obj->tpage = 9;
                 break;
             }
             AREA_ANIMS(obj) = D_80015578;
@@ -711,16 +711,16 @@ void Transition_RoutePairedMovement(Obj *obj) {
         case 19:
             switch (g_Area) {
             case 0:
-                obj->unk1E = 15;
+                obj->tpage = 15;
                 AREA_ANIMS(obj) = D_800155BC;
                 obj->scriptControl = 1;
                 break;
             case 1:
-                obj->unk1E = 14;
+                obj->tpage = 14;
                 AREA_ANIMS(obj) = D_80015578;
                 break;
             case 2:
-                obj->unk1E = 18;
+                obj->tpage = 18;
                 AREA_ANIMS(obj) = D_800155A4;
                 obj->scriptControl = 2;
                 break;
@@ -730,20 +730,20 @@ void Transition_RoutePairedMovement(Obj *obj) {
         obj->dispatchList |= 0x80;
         obj->state++;
         obj->depth = player->depth + 1;
-        obj->unkA = 2;
+        obj->drawMode = 2;
         obj->dirFlags = 0;
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->rotX = 0;
+        obj->rotY = 0;
         obj->rot = 0;
-        obj->unk6C = 16;
-        obj->unk6E = 32;
-        obj->unk70 = 16;
-        obj->unk72 = 32;
-        obj->unkD = 0x81;
+        obj->boxHalfW = 16;
+        obj->boxW = 32;
+        obj->boxHalfH = 16;
+        obj->boxH = 32;
+        obj->renderFlags = 0x81;
         /* Byte addressing keeps the CLUT store ahead of the texture load. */
         *(u16 *)((u8 *)obj + 8) = GetClut(128, 505);
         obj->model = D_1F800304;
-        *(s16 *)&obj->unkAC = 3;
+        *(s16 *)&obj->actionId = 3;
         obj->anim = AREA_ANIMS(obj)[3];
         Anim_ReloadCountdown(obj);
         if (obj->subtype == 1) {
@@ -818,24 +818,24 @@ void Contact_RegisterShiftedBoxHit(Obj *a, Obj *b) {
     }
     x = PROBE_X(a) - (b->xRef->h.i + offsetX);
     if (a->dirFlags & 1) {
-        x += b->unk6C + distance;
+        x += b->boxHalfW + distance;
     } else {
-        x += b->unk6C;
+        x += b->boxHalfW;
     }
-    if ((u16)x > b->unk6E + distance) {
+    if ((u16)x > b->boxW + distance) {
         return;
     }
     y = PROBE_Y(a) - (b->y.h.i + offsetY);
     /* Reuse the displacement temporary for the vertical test to preserve register allocation. */
-    distance = b->unk70 + y;
-    if ((u16)distance > b->unk72) {
+    distance = b->boxHalfH + y;
+    if ((u16)distance > b->boxH) {
         return;
     }
-    a->unk9E = 3;
+    a->contactState = 3;
     a->velY2 = 0;
     a->unkB8 = offsetX;
     a->unkBA = 0;
-    b->unk69 = 2;
+    b->hitFlag = 2;
     D_1F80019E = 0;
     D_1F8003C0 = b;
 }
@@ -856,24 +856,24 @@ s32 Contact_TestPointPushOutA(u8 *point, u8 *box) {
     }
     x = PROBE_X(a) - b->xRef->h.i;
     if (a->dirFlags & 1) {
-        x += b->unk6C + distance;
+        x += b->boxHalfW + distance;
     } else {
-        x += b->unk6C;
+        x += b->boxHalfW;
     }
-    if ((u16)x > b->unk6E + distance) {
+    if ((u16)x > b->boxW + distance) {
         goto miss;
     }
     y = PROBE_Y(a) - b->y.h.i;
     /* Reuse the displacement temporary for the vertical test to preserve register allocation. */
-    distance = b->unk70 + y;
-    if ((u16)distance > b->unk72) {
+    distance = b->boxHalfH + y;
+    if ((u16)distance > b->boxH) {
     miss:
         return 0;
     }
     if (!(a->dirFlags & 1)) {
-        D_1F8003BC = -b->unk6C;
+        D_1F8003BC = -b->boxHalfW;
     } else {
-        D_1F8003BC = b->unk6E - b->unk6C;
+        D_1F8003BC = b->boxW - b->boxHalfW;
     }
     return 1;
 }
@@ -894,24 +894,24 @@ s32 Contact_TestPointPushOutB(u8 *point, u8 *box) {
     }
     x = PROBE_X(a) - b->xRef->h.i;
     if (a->dirFlags & 1) {
-        x += b->unk6C + distance;
+        x += b->boxHalfW + distance;
     } else {
-        x += b->unk6C;
+        x += b->boxHalfW;
     }
-    if ((u16)x > b->unk6E + distance) {
+    if ((u16)x > b->boxW + distance) {
         goto miss;
     }
     y = PROBE_Y(a) - b->y.h.i;
     /* Reuse the displacement temporary for the vertical test to preserve register allocation. */
-    distance = b->unk70 + y;
-    if ((u16)distance > b->unk72) {
+    distance = b->boxHalfH + y;
+    if ((u16)distance > b->boxH) {
     miss:
         return 0;
     }
     if (!(a->dirFlags & 1)) {
-        D_1F8003BC = -b->unk6C;
+        D_1F8003BC = -b->boxHalfW;
     } else {
-        D_1F8003BC = b->unk6E - b->unk6C;
+        D_1F8003BC = b->boxW - b->boxHalfW;
     }
     return 1;
 }
@@ -930,17 +930,17 @@ s32 Contact_SetOverlapOffset(Obj *a, Obj *b) {
     }
     x = PROBE_X(a) - b->xRef->h.i;
     if (a->dirFlags & 1) {
-        x += b->unk6C + distance;
+        x += b->boxHalfW + distance;
     } else {
-        x += b->unk6C;
+        x += b->boxHalfW;
     }
-    if ((u16)x > b->unk6E + distance) {
+    if ((u16)x > b->boxW + distance) {
         return 0;
     }
     y = PROBE_Y(a) - b->y.h.i;
     /* Reuse the displacement temporary for the vertical test to preserve register allocation. */
-    distance = b->unk70 + y;
-    if ((u16)distance > b->unk72) {
+    distance = b->boxHalfH + y;
+    if ((u16)distance > b->boxH) {
         return 0;
     }
     switch (b->type) {
@@ -948,14 +948,14 @@ s32 Contact_SetOverlapOffset(Obj *a, Obj *b) {
     case 0x37:
     case 0x3D:
         if (!b->subtype && distance < 8) {
-            a->unk9E = 11;
+            a->contactState = 11;
             if (b->type == 0x3D && (b->dirFlags & 2)) {
                 a->dirFlags = 0;
             } else {
                 a->dirFlags = 1;
             }
         } else {
-            a->unk9E = 10;
+            a->contactState = 10;
         }
         if (a->dirFlags & 1) {
             a->unkB8 = 8;
@@ -966,7 +966,7 @@ s32 Contact_SetOverlapOffset(Obj *a, Obj *b) {
         }
         break;
     case 0x11:
-        a->unk9E = distance < 8 ? 11 : 10;
+        a->contactState = distance < 8 ? 11 : 10;
         a->dirFlags = 0;
         a->unkB8 = -8;
         a->xRef->h.i = b->xRef->h.i - 8;
@@ -974,9 +974,9 @@ s32 Contact_SetOverlapOffset(Obj *a, Obj *b) {
     case 0x10:
     case 0x3E:
         if (!b->subtype && distance < 8) {
-            a->unk9E = 12;
+            a->contactState = 12;
         } else {
-            a->unk9E = 10;
+            a->contactState = 10;
         }
         if (a->dirFlags & 1) {
             a->unkB8 = 8;
@@ -997,8 +997,8 @@ s32 Contact_SetOverlapOffset(Obj *a, Obj *b) {
             a->unkB8 = -8;
             a->xRef->h.i = b->xRef->h.i - 8;
         }
-        a->unk9E = 10;
-        b->unk69 = 1;
+        a->contactState = 10;
+        b->hitFlag = 1;
         break;
     }
     a->unkBA = y;
@@ -1078,7 +1078,7 @@ s32 Contact_ProbeAheadAndDispatch(Obj *obj, u8 low) {
     s16 x;
     s16 hit;
 
-    if (obj->unk9E) {
+    if (obj->contactState) {
         return 0;
     }
     D_1F8003C0 = NULL;
@@ -1090,7 +1090,7 @@ s32 Contact_ProbeAheadAndDispatch(Obj *obj, u8 low) {
     delta = (obj->dirFlags & 1) ? -16 : 16;
     hit = Coll_ProbeFloor((u8 *)obj, obj->xRef->h.i + delta, PROBE_Y(obj));
     if (hit) {
-        obj->unk9E = hit == 2 ? 5 : 6;
+        obj->contactState = hit == 2 ? 5 : 6;
         if (obj->dirFlags & 1) {
             obj->xRef->h.i -= 12;
         } else {
@@ -1577,14 +1577,14 @@ void Obj_AllocPlaced(u8 *p, s32 flag) {
     D_8009B100->type = p[2];
     D_8009B100->subtype = p[4];
     D_8009B100->variant = p[3];
-    D_8009B100->unkA = p[12];
+    D_8009B100->drawMode = p[12];
     D_8009B100->dirFlags = p[5];
     D_8009B100->depth = p[13];
     D_8009B100->x.w = *(s16 *)(p + 6) << 16;
     D_8009B100->y.w = *(s16 *)(p + 8) << 16;
     D_8009B100->z.w = *(s16 *)(p + 10) << 16;
     if (type == 3 && (p[2] == 0x18 || p[2] == 0x19 || p[2] == 0x24 || p[2] == 0x33)) {
-        D_8009B100->unk6C = p[14];
+        D_8009B100->boxHalfW = p[14];
     }
     if (type == 6 || type == 7) {
         return;
@@ -1609,9 +1609,9 @@ void Obj_AllocPlaced(u8 *p, s32 flag) {
         D_8009B100->x.w = D_8009B104->x.w + (*(s16 *)(p + 6) << 16);
         D_8009B100->y.w = D_8009B104->y.w + (*(s16 *)(p + 8) << 16);
         D_8009B100->z.w = D_8009B104->z.w + (*(s16 *)(p + 10) << 16);
-        D_8009B100->unk30 = *(s16 *)(p + 6) << 16;
-        D_8009B100->unk34 = *(s16 *)(p + 8) << 16;
-        D_8009B100->unk38 = *(s16 *)(p + 10) << 16;
+        D_8009B100->originX = *(s16 *)(p + 6) << 16;
+        D_8009B100->originY = *(s16 *)(p + 8) << 16;
+        D_8009B100->originZ = *(s16 *)(p + 10) << 16;
         D_8009B104 = D_8009B100;
         D_8009B100->parent = parent;
         parent->child = D_8009B100;
@@ -1621,9 +1621,9 @@ void Obj_AllocPlaced(u8 *p, s32 flag) {
         D_8009B100->x.w = D_8009B104->x.w + (*(s16 *)(p + 6) << 16);
         D_8009B100->y.w = D_8009B104->y.w + (*(s16 *)(p + 8) << 16);
         D_8009B100->z.w = D_8009B104->z.w + (*(s16 *)(p + 10) << 16);
-        D_8009B100->unk30 = *(s16 *)(p + 6) << 16;
-        D_8009B100->unk34 = *(s16 *)(p + 8) << 16;
-        D_8009B100->unk38 = *(s16 *)(p + 10) << 16;
+        D_8009B100->originX = *(s16 *)(p + 6) << 16;
+        D_8009B100->originY = *(s16 *)(p + 8) << 16;
+        D_8009B100->originZ = *(s16 *)(p + 10) << 16;
         D_8009B100->parent = D_8009B104;
         D_8009B104->child = D_8009B100;
         D_8009B100->child = NULL;

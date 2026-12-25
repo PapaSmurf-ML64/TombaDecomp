@@ -10,7 +10,7 @@ void x18_AreaExits(Obj *obj) {
         if (D_8009BCA2) {
             obj->substate = state + 1;
         }
-        ((Fix32 *)obj->unk38)->h.i = 0;
+        ((Fix32 *)obj->originZ)->h.i = 0;
         Camera_ClampTrackedPos(obj);
         break;
     case 1:
@@ -75,21 +75,21 @@ void x18_SaveSpritesStartingPosSubtract(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
-        obj->unk30 = obj->x.h.i;
-        obj->unk34 = obj->y.h.i;
+        obj->originX = obj->x.h.i;
+        obj->originY = obj->y.h.i;
         obj->dirFlags = 1;
-        obj->unkA = 7;
-        obj->unkD = 1;
-        obj->unk8 = GetClut(128, 511);
-        obj->unk1E = 4;
+        obj->drawMode = 7;
+        obj->renderFlags = 1;
+        obj->clut = GetClut(128, 511);
+        obj->tpage = 4;
         obj->anim = D_8011BE40[obj->variant];
         obj->model = D_1F8002C8[3];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
         /* A scalar store keeps the camera Y load after the X update. */
-        *(s16 *)((u8 *)obj + 0x12) = obj->unk30 - D_1F800176;
-        obj->y.h.i = obj->unk34 - D_1F800186;
+        *(s16 *)((u8 *)obj + 0x12) = obj->originX - D_1F800176;
+        obj->y.h.i = obj->originY - D_1F800186;
         obj->inView = 1;
         ObjList3_Push(obj);
         Anim_Tick(obj);
@@ -121,10 +121,10 @@ void x18_ScrollSprite(Obj *obj) {
     case 0:
         obj->state = state + 1;
         obj->depth = 0x40;
-        obj->unkD = 0x81;
+        obj->renderFlags = 0x81;
         /* Keep these two stores ahead of the sprite table loads. */
-        *(volatile s16 *)&obj->unk1E = 11;
-        *(volatile s16 *)&obj->unk8 = 0x7C0C;
+        *(volatile s16 *)&obj->tpage = 11;
+        *(volatile s16 *)&obj->clut = 0x7C0C;
         {
             u8 index = obj->variant;
 
@@ -189,21 +189,21 @@ void x18_RotObjInRangeReset(Obj *obj) {
             }
             if (mode == 2) {
                 obj->substate2++;
-                obj->unk88 = 0;
+                obj->rotY = 0;
             }
         }
         break;
     case 1:
-        obj->unk88 = ((u32)obj->unk88 - 32) & 0xFFF;
-        if (obj->unk88 <= 0xA00) {
+        obj->rotY = ((u32)obj->rotY - 32) & 0xFFF;
+        if (obj->rotY <= 0xA00) {
             obj->substate2++;
         }
         break;
     case 2:
         break;
     case 3:
-        obj->unk88 = ((u32)obj->unk88 + 32) & 0xFFF;
-        if (obj->unk88 == 0) {
+        obj->rotY = ((u32)obj->rotY + 32) & 0xFFF;
+        if (obj->rotY == 0) {
             obj->substate2++;
         }
         break;
@@ -222,8 +222,8 @@ void x18_UpdatePairedRotObjsSync(Obj *obj) {
     switch (state) {
     case 0:
         obj->state = state + 1;
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->rotX = 0;
+        obj->rotY = 0;
         obj->rot = 0;
         break;
     case 1: {
@@ -251,13 +251,13 @@ void x18_UpdatePairedRotObjsSync(Obj *obj) {
 
             obj->substate2 = next;
             if (next == 3) {
-                obj->unk88 = 0x600;
+                obj->rotY = 0x600;
             }
             break;
         }
         case 1:
-            angle = ((u32)obj->unk88 + 32) & 0xFFF;
-            obj->unk88 = angle;
+            angle = ((u32)obj->rotY + 32) & 0xFFF;
+            obj->rotY = angle;
             if (angle >= 0x600) {
                 obj->substate2++;
             }
@@ -265,8 +265,8 @@ void x18_UpdatePairedRotObjsSync(Obj *obj) {
         case 2:
             break;
         case 3:
-            angle = ((u32)obj->unk88 - 32) & 0xFFF;
-            obj->unk88 = angle;
+            angle = ((u32)obj->rotY - 32) & 0xFFF;
+            obj->rotY = angle;
             if (angle == 0) {
                 obj->substate2 = 0;
             }

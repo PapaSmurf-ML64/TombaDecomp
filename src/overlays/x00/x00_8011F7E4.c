@@ -18,11 +18,11 @@ typedef struct {
    reuse the target pointer register. */
 #define SETUP_MODEL_PAIR(obj, idx, rate, file, bank) { \
     ((X00Model *)obj)->index = (idx); \
-    obj->unk7++; \
+    obj->substate3++; \
     *(u8 **)((u8 *)obj + 0xA0) = ((s32 *)sp_ModelFile)[(idx) + 1] + (u8 *)D_1F8002F8[15]; \
     obj->velX = (rate); \
     obj->velY = 0; \
-    obj->unkA = 18; \
+    obj->drawMode = 18; \
     header = (file); \
     source = ((X00Model *)obj)->source; \
     target = (u8 *)D_1F8002F8[bank]; \
@@ -41,7 +41,7 @@ s32 x00_BlendThreeModelPairsOvershoot(Obj *obj) {
     u8 *source;
     s32 offset;
 
-    switch (obj->unk7) {
+    switch (obj->substate3) {
     case 0:
         SETUP_MODEL_PAIR(obj, 3, 96, D_1F800318, 8);
         break;
@@ -55,14 +55,14 @@ s32 x00_BlendThreeModelPairsOvershoot(Obj *obj) {
         obj->velY += obj->velX;
         if (obj->velY > 4096) {
             obj->velX = -640;
-            obj->unk7++;
+            obj->substate3++;
         }
         goto blend;
     case 6:
         obj->velY += obj->velX;
         if (obj->velY < 2048) {
             obj->velX = 640;
-            obj->unk7++;
+            obj->substate3++;
         }
         goto blend;
     case 1:
@@ -71,7 +71,7 @@ s32 x00_BlendThreeModelPairsOvershoot(Obj *obj) {
         obj->velY += obj->velX;
         if (obj->velY > 4096) {
             obj->velY = 4096;
-            obj->unk7++;
+            obj->substate3++;
         }
     blend:
         ((X00Model *)obj)->amount = obj->velY;
@@ -80,8 +80,8 @@ s32 x00_BlendThreeModelPairsOvershoot(Obj *obj) {
         break;
     case 8:
         obj->substate = 0;
-        obj->unk7 = 0;
-        obj->unkA = 17;
+        obj->substate3 = 0;
+        obj->drawMode = 17;
         *(s16 *)((u8 *)obj + 0xAC) = 0;
         *(u8 **)((u8 *)obj + 0xA0) = ((s32 *)sp_ModelFile)[1] + (u8 *)D_1F8002F8[15];
         return 1;
@@ -100,7 +100,7 @@ void x00_RunEvent33VariantOne(Obj *obj) {
                 D_8009BCA7 = 1;
                 D_8009BCAA = 1;
                 D_8009BCA6 = 1;
-                obj->unk7 = 0;
+                obj->substate3 = 0;
                 obj->substate2++;
             }
             break;
@@ -202,13 +202,13 @@ void x00_MovePlayerTowardObjLift(Obj *obj) {
 #endif
             obj->velX2 = 0;
             obj->velY2 = 0;
-            obj->unk88 = 0;
+            obj->rotY = 0;
             break;
         case 3:
             player->rot--;
             player->xRef->w += obj->velX << 8;
-            player->y.w -= D_8007DB88[(u8)obj->unk88] * obj->velY >> 4;
-            obj->unk88 += 2;
+            player->y.w -= D_8007DB88[(u8)obj->rotY] * obj->velY >> 4;
+            obj->rotY += 2;
             if (--obj->timer == -1) obj->substate2++;
             break;
         case 4:
@@ -224,7 +224,7 @@ void x00_MovePlayerTowardObjLift(Obj *obj) {
             if (--obj->timer == -1) {
                 obj->substate++;
                 obj->substate2 = 0;
-                obj->unk7 = 0;
+                obj->substate3 = 0;
                 D_8009BCA7 = 0;
                 D_8009BCAA = 0;
                 D_8009BCA6 = 0;
@@ -234,7 +234,7 @@ void x00_MovePlayerTowardObjLift(Obj *obj) {
     } else {
         obj->substate = obj->parent->substate;
         obj->substate2 = obj->parent->substate2;
-        obj->unk7 = obj->parent->unk7;
+        obj->substate3 = obj->parent->substate3;
     }
 }
 
@@ -252,13 +252,13 @@ void x00_MoveGroundTransferPosAngle(Obj *obj) {
         obj->xRef->w += (s16)obj->unkB6 << 8;
         obj->y.h.i += 2;
         Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16);
-        obj->unk84 = (-D_1F80027E << 6) & 0xFFF;
+        obj->rotX = (-D_1F80027E << 6) & 0xFFF;
         D_800A53D8[1] = obj->xRef->h.i;
         g_PlayerY = obj->y.h.i - 8;
         /* A scalar pointer load keeps this read after the player Y store. */
         D_800A53DC[1] = (*(Fix32 **)((u8 *)obj + 0x44))->h.i;
 #ifndef VERSION_JP
-        D_800A5424 = obj->unk84 >> 4;
+        D_800A5424 = obj->rotX >> 4;
 #endif
         break;
     case 2:
@@ -301,29 +301,29 @@ void x00_InitUpdateLinkedModelChild(Obj *obj) {
         case 0:
             for (child = obj->child; child; child = child->child) {
                 child->parent = obj;
-                child->unk30 = child->x.w - obj->x.w;
-                child->unk34 = child->y.w - obj->y.w;
-                child->unk38 = child->z.w - obj->z.w;
+                child->originX = child->x.w - obj->x.w;
+                child->originY = child->y.w - obj->y.w;
+                child->originZ = child->z.w - obj->z.w;
             }
-            obj->unkA = 21;
+            obj->drawMode = 21;
             *(s32 *)((u8 *)obj + 0xA0) = 0;
             matrix = (GteMatrix *)obj->pad48;
             Gte_CopyBaseCameraMatrix(matrix);
-            angles.x = obj->unk84;
-            angles.y = obj->unk88;
+            angles.x = obj->rotX;
+            angles.y = obj->rotY;
             angles.z = obj->rot;
             RotMatrix(&angles, matrix);
             break;
         case 1: {
             Obj *parent = obj->parent;
 
-            obj->unkA = 21;
+            obj->drawMode = 21;
             obj->unkA4 = 0;
             rotation = &D_1F800000;
             Gte_CopyBaseCameraMatrix(rotation);
-            angles.x = obj->unk30 >> 16;
-            angles.y = obj->unk34 >> 16;
-            angles.z = obj->unk38 >> 16;
+            angles.x = obj->originX >> 16;
+            angles.y = obj->originY >> 16;
+            angles.z = obj->originZ >> 16;
             matrix = (GteMatrix *)obj->pad48;
             rotation = &D_1F800000;
             MulMatrix0(parent->pad48, rotation, matrix);
@@ -340,16 +340,16 @@ void x00_InitUpdateLinkedModelChild(Obj *obj) {
         case 3: {
             Obj *parent = obj->parent;
 
-            obj->unkA = 21;
+            obj->drawMode = 21;
             rotation = &D_1F800000;
             Gte_CopyBaseCameraMatrix(rotation);
             rotation = &D_1F800000;
             RotMatrixX(parent->velX, rotation);
             rotation = &D_1F800000;
             RotMatrixY(parent->animSelect, rotation);
-            angles.x = obj->unk30 >> 16;
-            angles.y = obj->unk34 >> 16;
-            angles.z = obj->unk38 >> 16;
+            angles.x = obj->originX >> 16;
+            angles.y = obj->originY >> 16;
+            angles.z = obj->originZ >> 16;
             matrix = (GteMatrix *)obj->pad48;
             rotation = &D_1F800000;
             MulMatrix0(parent->pad48, rotation, matrix);
@@ -366,14 +366,14 @@ void x00_InitUpdateLinkedModelChild(Obj *obj) {
         case 5: {
             Obj *parent = obj->parent;
 
-            obj->unkA = 21;
+            obj->drawMode = 21;
             rotation = &D_1F800000;
             Gte_CopyBaseCameraMatrix(rotation);
             rotation = &D_1F800000;
             RotMatrixX(parent->velX, rotation);
-            angles.x = obj->unk30 >> 16;
-            angles.y = obj->unk34 >> 16;
-            angles.z = obj->unk38 >> 16;
+            angles.x = obj->originX >> 16;
+            angles.y = obj->originY >> 16;
+            angles.z = obj->originZ >> 16;
             matrix = (GteMatrix *)obj->pad48;
             rotation = &D_1F800000;
             MulMatrix0(parent->pad48, rotation, matrix);
@@ -399,14 +399,14 @@ void x00_InitUpdateLinkedModelChild(Obj *obj) {
             x00_MovePlayerTowardObjLift(obj);
             break;
         case 2:
-            obj->unkA = 21;
+            obj->drawMode = 21;
             switch (obj->variant) {
             case 0:
                 x00_MoveGroundTransferPosAngle(obj);
                 matrix = (GteMatrix *)obj->pad48;
                 Gte_CopyBaseCameraMatrix(matrix);
-                angles.x = obj->unk84;
-                angles.y = obj->unk88;
+                angles.x = obj->rotX;
+                angles.y = obj->rotY;
                 angles.z = obj->rot;
                 RotMatrix(&angles, matrix);
                 break;
@@ -415,9 +415,9 @@ void x00_InitUpdateLinkedModelChild(Obj *obj) {
 
                 rotation = &D_1F800000;
                 Gte_CopyBaseCameraMatrix(rotation);
-                angles.x = obj->unk30 >> 16;
-                angles.y = obj->unk34 >> 16;
-                angles.z = obj->unk38 >> 16;
+                angles.x = obj->originX >> 16;
+                angles.y = obj->originY >> 16;
+                angles.z = obj->originZ >> 16;
                 matrix = (GteMatrix *)obj->pad48;
                 rotation = &D_1F800000;
                 MulMatrix0(parent->pad48, rotation, matrix);
@@ -440,9 +440,9 @@ void x00_InitUpdateLinkedModelChild(Obj *obj) {
                 RotMatrixX(parent->velX, rotation);
                 rotation = &D_1F800000;
                 RotMatrixY(parent->animSelect, rotation);
-                angles.x = obj->unk30 >> 16;
-                angles.y = obj->unk34 >> 16;
-                angles.z = obj->unk38 >> 16;
+                angles.x = obj->originX >> 16;
+                angles.y = obj->originY >> 16;
+                angles.z = obj->originZ >> 16;
                 matrix = (GteMatrix *)obj->pad48;
                 rotation = &D_1F800000;
                 MulMatrix0(parent->pad48, rotation, matrix);
@@ -463,9 +463,9 @@ void x00_InitUpdateLinkedModelChild(Obj *obj) {
                 Gte_CopyBaseCameraMatrix(rotation);
                 rotation = &D_1F800000;
                 RotMatrixX(parent->velX, rotation);
-                angles.x = obj->unk30 >> 16;
-                angles.y = obj->unk34 >> 16;
-                angles.z = obj->unk38 >> 16;
+                angles.x = obj->originX >> 16;
+                angles.y = obj->originY >> 16;
+                angles.z = obj->originZ >> 16;
                 matrix = (GteMatrix *)obj->pad48;
                 rotation = &D_1F800000;
                 MulMatrix0(parent->pad48, rotation, matrix);
@@ -502,7 +502,7 @@ void x00_EnterState2OnSix(X00PartController *controller);
 void x00_SpawnFivePartsTriggerTogether(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        if (obj->unk69 == 1) {
+        if (obj->hitFlag == 1) {
             X00PartController *controller = (X00PartController *)obj;
 
             controller->parts[0] = x00_SpawnBlinkSpriteEffect(5, 2680, -1240, 370);
@@ -511,19 +511,19 @@ void x00_SpawnFivePartsTriggerTogether(Obj *obj) {
             controller->parts[3] = x00_SpawnBlinkSpriteEffect(0, 2728, -1240, 370);
             controller->parts[4] = x00_SpawnBlinkSpriteEffect(0, 2744, -1240, 370);
             controller->parts[5] = controller->parts[4];
-            obj->unk22 = 120;
+            obj->timer2 = 120;
             obj->substate2++;
         }
         break;
     case 1:
-        if (--obj->unk22 == -1) {
+        if (--obj->timer2 == -1) {
             x00_EnterState2OnSix((X00PartController *)obj);
-            obj->unk22 = 30;
+            obj->timer2 = 30;
             obj->substate2++;
         }
         break;
     case 2:
-        if (--obj->unk22 == -1) obj->substate2 = 0;
+        if (--obj->timer2 == -1) obj->substate2 = 0;
         break;
     }
 }
@@ -660,15 +660,15 @@ void x00_AdvanceRotSpawnOffsetSprite(Obj *obj) {
     s32 index;
 
     if (!(++obj->timer & 7)) x00_CycleVertexColors(obj);
-    obj->unk88 = (obj->unk88 + 24) & 0xFFF;
-    if (!(++obj->unk22 & 7)) {
+    obj->rotY = (obj->rotY + 24) & 0xFFF;
+    if (!(++obj->timer2 & 7)) {
         child = Actor_AllocEffect();
         if (child) {
             child->active = 1;
             child->type = OBJ_EFFECT_RANDOM_BURST;
             child->subtype = 1;
             child->variant = (D_1F800198 + *(u8 *)&D_1F8001F8) & 3;
-            index = ((u32)obj->unk88 >> 8) & 0x1FE;
+            index = ((u32)obj->rotY >> 8) & 0x1FE;
             child->xRef->w = obj->xRef->w + (D_80138238[index] << 16);
             child->y.w = obj->y.w + (D_80138239[index] << 16);
             child->xRef2->w = obj->xRef2->w - (16 << 16);
@@ -717,21 +717,21 @@ void x00_CtrlPartSeqRotChild(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
-        obj->unkA = 19;
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->drawMode = 19;
+        obj->rotX = 0;
+        obj->rotY = 0;
         obj->rot = 0;
         obj->timer = 0;
-        obj->unk22 = 0;
+        obj->timer2 = 0;
         obj->animIndex = 0xA00;
         obj->animStartFrame = 0xA00;
         obj->unk78 = 0xA00;
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         if (obj->variant == 0) {
-            obj->unk6C = 12;
-            obj->unk6E = 24;
-            obj->unk70 = 12;
-            obj->unk72 = 24;
+            obj->boxHalfW = 12;
+            obj->boxW = 24;
+            obj->boxHalfH = 12;
+            obj->boxH = 24;
         } else {
             obj->active = 2;
         }
@@ -742,7 +742,7 @@ void x00_CtrlPartSeqRotChild(Obj *obj) {
             x00_SpawnFivePartsTriggerTogether(obj);
             switch (obj->substate) {
             case 0:
-                if (obj->unk69 == 1) obj->substate++;
+                if (obj->hitFlag == 1) obj->substate++;
                 break;
             case 1:
                 if ((u32)D_8009BCD4 < 50000) {
@@ -756,7 +756,7 @@ void x00_CtrlPartSeqRotChild(Obj *obj) {
                 }
                 break;
             }
-            obj->unk69 = 0;
+            obj->hitFlag = 0;
         } else {
             x00_AdvanceRotSpawnOffsetSprite(obj);
             obj->state = obj->parent->state;
@@ -807,7 +807,7 @@ void x00_SpawnSixPartsZTrigger(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        if (obj->unk69 == 1 && D_800A543A == 1) {
+        if (obj->hitFlag == 1 && D_800A543A == 1) {
             part = Actor_AllocEffect();
             active = 1;
             if (part != NULL) {
@@ -873,7 +873,7 @@ void x00_SpawnSixPartsZTrigger(Obj *obj) {
         }
         break;
     case 1:
-        if (obj->unk69 == 1) {
+        if (obj->hitFlag == 1) {
             if (D_800A543A == 1) break;
             controller->parts[0]->state = 2;
             controller->parts[1]->state = 2;
@@ -881,7 +881,7 @@ void x00_SpawnSixPartsZTrigger(Obj *obj) {
             controller->parts[3]->state = 2;
             controller->parts[4]->state = 2;
             controller->parts[5]->state = 2;
-            obj->unk22 = 30;
+            obj->timer2 = 30;
             obj->substate2++;
         }
         controller->parts[0]->state = 2;
@@ -890,14 +890,14 @@ void x00_SpawnSixPartsZTrigger(Obj *obj) {
         controller->parts[3]->state = 2;
         controller->parts[4]->state = 2;
         controller->parts[5]->state = 2;
-        obj->unk22 = 30;
+        obj->timer2 = 30;
         obj->substate2++;
         break;
     case 2:
-        if (--obj->unk22 == -1) obj->substate2++;
+        if (--obj->timer2 == -1) obj->substate2++;
         /* fall through */
     case 3:
-        if (obj->unk69 != 1 || D_800A543A != 1) obj->substate2 = 0;
+        if (obj->hitFlag != 1 || D_800A543A != 1) obj->substate2 = 0;
         break;
     }
 }

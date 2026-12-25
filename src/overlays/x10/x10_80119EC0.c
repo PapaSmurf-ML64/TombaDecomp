@@ -34,8 +34,8 @@ void x10_RotFirstSubtypeDropOthers(Obj *obj) {
             /* fall through */
         case 3:
             obj->y.h.i += 3;
-            obj->unk84 = (obj->unk84 + obj->velX2) & 0xFFF;
-            if (obj->y.h.i - obj->unk34 >= 10) {
+            obj->rotX = (obj->rotX + obj->velX2) & 0xFFF;
+            if (obj->y.h.i - obj->originY >= 10) {
                 switch (obj->health) {
                 case 1:
                     obj->parent->health = 2;
@@ -73,39 +73,39 @@ void x10_InitSubtypeBoundsStartAction(Obj *obj) {
             break;
         }
         obj->state++;
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         obj->brightness = 0;
         obj->health = 0;
-        obj->unk84 = 0;
-        obj->unk88 = 0;
-        obj->unk34 = obj->y.h.i;
+        obj->rotX = 0;
+        obj->rotY = 0;
+        obj->originY = obj->y.h.i;
         obj->rot = obj->dirFlags << 5;
         if (obj->subtype == 0) {
             obj->active = 2;
         } else if (obj->subtype == 1) {
 #ifdef VERSION_JP
-            obj->unk6C = 30;
-            obj->unk6E = 38;
+            obj->boxHalfW = 30;
+            obj->boxW = 38;
 #else
-            obj->unk6C = 14;
-            obj->unk6E = 22;
+            obj->boxHalfW = 14;
+            obj->boxW = 22;
 #endif
-            obj->unk70 = 4;
-            obj->unk72 = 8;
+            obj->boxHalfH = 4;
+            obj->boxH = 8;
         } else {
-            obj->unk6C = 8;
-            obj->unk6E = 16;
-            obj->unk70 = 4;
-            obj->unk72 = 8;
+            obj->boxHalfW = 8;
+            obj->boxW = 16;
+            obj->boxHalfH = 4;
+            obj->boxH = 8;
         }
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
-        if (obj->unk69 == 1) {
+        if (obj->hitFlag == 1) {
             obj->health = 1;
             obj->brightness = 1;
         }
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         if (obj->health) {
             x10_RotFirstSubtypeDropOthers(obj);
         }
@@ -136,8 +136,8 @@ void x10_InitObjsPosRotUpdate(Obj *obj) {
             obj->y.h.i += 160;
         }
         next = obj->state;
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->rotX = 0;
+        obj->rotY = 0;
         obj->rot = 0;
         obj->state = next + 1;
         break;

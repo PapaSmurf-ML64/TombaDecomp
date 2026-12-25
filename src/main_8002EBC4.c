@@ -44,33 +44,33 @@ void Obj_FollowParentOffset(u8 *o) {
         switch (obj->dirFlags) {
         case 0:
         case 2:
-            obj->unk88 = 0x40;
+            obj->rotY = 0x40;
             obj->rot = 0xE0;
             break;
         case 1:
         case 3:
-            obj->unk88 = 0x40;
+            obj->rotY = 0x40;
             obj->rot = 0x20;
             break;
         case 4:
-            obj->unk88 = 0x60;
+            obj->rotY = 0x60;
             obj->rot = 0;
             break;
         case 5:
-            obj->unk88 = 0x20;
+            obj->rotY = 0x20;
             obj->rot = 0;
             break;
         case 6:
-            obj->unk88 = 0x80;
+            obj->rotY = 0x80;
             obj->rot = 0x20;
             break;
         case 7:
-            obj->unk88 = 0;
+            obj->rotY = 0;
             obj->rot = 0xE0;
             break;
         }
-        obj->x.h.i = parent->x.h.i + Math_CosScale(obj->unk88, 8);
-        obj->y.h.i = parent->y.h.i + Math_SinScale(obj->unk88, 8);
+        obj->x.h.i = parent->x.h.i + Math_CosScale(obj->rotY, 8);
+        obj->y.h.i = parent->y.h.i + Math_SinScale(obj->rotY, 8);
         obj->z.h.i = parent->z.h.i;
         if (Anim_Tick(obj)) {
             obj->state = 2;
@@ -89,7 +89,7 @@ void Obj_FollowPlayerVariant1(u8 *o) {
 
     obj->inView = g_Player.inView;
     obj->rot = 0;
-    if (g_Player.substate == 2 && g_Player.velY2 >= -199 && g_Player.unk9C) {
+    if (g_Player.substate == 2 && g_Player.velY2 >= -199 && g_Player.groundState) {
         obj->anim = ((void **)D_80014C8C)[0];
         Anim_ReloadCountdown(obj);
 #ifdef VERSION_JP
@@ -178,11 +178,11 @@ void Effect_SpawnTwoVariantChild(Obj *src, s32 x, s32 y, s32 z) {
         o->y.w = y << 16;
         o->z.w = z << 16;
         o->dirFlags = t;
-        o->unk1E = *(s16 *)(p + 8);
+        o->tpage = *(s16 *)(p + 8);
         u = *(u16 *)(p + 0xA);
-        o->unkA = 8;
+        o->drawMode = 8;
         o->depth = -0x1C;
-        o->unkD = 1;
+        o->renderFlags = 1;
         o->subtype = 0;
         *(u16 *)((u8 *)o + 8) = u;
         {
@@ -207,10 +207,10 @@ void Player_SpawnShadowEffect(void) {
             o->x = g_Player.x;
             o->y = g_Player.y;
             o->z = g_Player.z;
-            o->unk1E = 0;
-            o->unk8 = GetClut(0x80, 0x1F3);
-            o->unkD = 1;
-            o->unkA = 8;
+            o->tpage = 0;
+            o->clut = GetClut(0x80, 0x1F3);
+            o->renderFlags = 1;
+            o->drawMode = 8;
             o->subtype = 1;
             o->depth = ((u8 *)&g_Player)[0xF] + 1;
             {
@@ -351,44 +351,44 @@ void Obj_UpdateRisingOscSprite(Obj *obj) {
             switch (obj->substate) {
             case 0:
                 obj->timer = 200;
-                obj->unk84 = 0;
+                obj->rotX = 0;
                 switch (obj->variant) {
                 case 0:
                     obj->velX2 = 16;
                     obj->velY2 = -0x100;
-                    obj->unk88 = 1;
+                    obj->rotY = 1;
                     break;
                 case 1:
                     obj->velX2 = 14;
                     obj->velY2 = -0x140;
-                    obj->unk88 = 2;
+                    obj->rotY = 2;
                     break;
                 case 2:
                     obj->velX2 = 18;
                     obj->velY2 = -0x180;
-                    obj->unk88 = 1;
+                    obj->rotY = 1;
                     break;
                 case 3:
                     obj->velX2 = 17;
                     obj->velY2 = -0x200;
-                    obj->unk88 = 1;
+                    obj->rotY = 1;
                     break;
                 case 4:
                     obj->velX2 = 15;
                     obj->velY2 = -0x220;
-                    obj->unk88 = 2;
+                    obj->rotY = 2;
                     break;
                 case 5:
                     obj->velX2 = 16;
                     obj->velY2 = -0x240;
-                    obj->unk88 = 1;
+                    obj->rotY = 1;
                     break;
                 }
                 obj->substate++;
                 /* fall through */
             case 1:
-                obj->unk84 = (obj->unk84 + obj->unk88) & 0xFF;
-                obj->xRef->h.i = Math_CosScale(obj->unk84, obj->velX2);
+                obj->rotX = (obj->rotX + obj->rotY) & 0xFF;
+                obj->xRef->h.i = Math_CosScale(obj->rotX, obj->velX2);
                 obj->y.w -= 0x10000;
                 if (--obj->timer == 0) {
                     obj->state = 2;
@@ -420,12 +420,12 @@ void Effect_SpawnSubtypeDispatchChild(Obj *src, s16 mode, s32 param) {
         o->dirFlags = src->dirFlags;
         *(Vec3A *)&o->x = *(Vec3A *)&src->x;
         if (mode == 0) {
-            o->unk1E = 0;
-            o->unk8 = GetClut(0x80, 0x1F0);
-            o->unkD = 0x81;
+            o->tpage = 0;
+            o->clut = GetClut(0x80, 0x1F0);
+            o->renderFlags = 0x81;
             {
                 s32 m = D_1F8002CC;
-                o->unkA = 8;
+                o->drawMode = 8;
                 o->depth = -7;
                 o->subtype = mode;
                 o->variant = param;
@@ -438,9 +438,9 @@ void Effect_SpawnSubtypeDispatchChild(Obj *src, s16 mode, s32 param) {
             s8 t;
             s32 m;
             *(s16 *)((u8 *)o + 0x1E) = 0x14;
-            o->unkD = 0;
+            o->renderFlags = 0;
             m = D_1F8002D8;
-            o->unkA = 2;
+            o->drawMode = 2;
             o->subtype = mode;
             o->variant = param;
             o->model = m;
@@ -533,8 +533,8 @@ void Text_ProcessCommands(Obj *obj) {
         t->obj.state++;
         break;
     case 1:
-        if (++t->obj.unk22 >= 60) {
-            t->obj.unk22 = 0;
+        if (++t->obj.timer2 >= 60) {
+            t->obj.timer2 = 0;
         }
         if ((s16)t->text.unkC6 != -1) {
             if (g_Stage == 6) {
@@ -775,9 +775,9 @@ void Text_ProcessCommands(Obj *obj) {
         }
         if (t->obj.dirFlags != 0) {
             Gte_CopyBaseCameraMatrix(m20);
-            v40->x = t->obj.unk30;
-            v40->y = t->obj.unk34;
-            v40->z = t->obj.unk38;
+            v40->x = t->obj.originX;
+            v40->y = t->obj.originY;
+            v40->z = t->obj.originZ;
             MulMatrix0(&sp_ViewCam.mat, m20, m00);
             ApplyRotMatrix(v40, m00->t);
             m00->t[0] += sp_ViewCam.mat.t[0];
@@ -929,16 +929,16 @@ void *Text_Create(s32 group, s32 message, void *pos, s32 mode, s32 arg) {
             if (t) {
                 t->obj.active = 1;
                 t->obj.type = 0x1A;
-                t->obj.unkA = 10;
+                t->obj.drawMode = 10;
                 t->obj.variant = group;
-                t->obj.unk1E = 20;
+                t->obj.tpage = 20;
                 t->obj.depth = 50;
-                t->obj.unk2C = 0;
+                t->obj.animTimer = 0;
                 t->obj.dirFlags = flag;
                 if ((s16)flag) {
-                    t->obj.unk30 = coords[1];
-                    t->obj.unk34 = coords[3];
-                    t->obj.unk38 = coords[5];
+                    t->obj.originX = coords[1];
+                    t->obj.originY = coords[3];
+                    t->obj.originZ = coords[5];
                 } else {
                     t->obj.x.w = coords[1] << 16;
                     t->obj.y.w = coords[3] << 16;
@@ -986,7 +986,7 @@ void *Text_Create(s32 group, s32 message, void *pos, s32 mode, s32 arg) {
 #endif
                 t->text.unkD2 = param;
                 t->obj.timer = 1;
-                t->obj.unk22 = 0;
+                t->obj.timer2 = 0;
                 g_TextListHeaders[i].count = 0;
                 base = (u8 *)*(volatile s32 *)D_1F800398;
                 t->text.index = *(u16 *)(base + group * 2 + 16) + message;

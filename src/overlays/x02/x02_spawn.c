@@ -143,14 +143,14 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
         if (++falling->y.h.i > g_Player.y.h.i - 32) {
             falling->state = 3;
             Audio_InvalidateAndRestart(0x9F, 0);
-            obj->unk8 = 350;
+            obj->clut = 350;
             obj->substate2++;
         }
         break;
     case 3:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             Audio_InvalidateAndRestart(0x90, 0);
-            obj->unk8 = 300;
+            obj->clut = 300;
             obj->substate2++;
         }
         break;
@@ -238,7 +238,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
                 }
             }
         }
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             obj->substate2++;
         }
         break;
@@ -329,7 +329,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
         if (g_GameState.unk3D == 0) {
             D_8009BCA4 = 1;
             x02_SelectSubtypeAnimSetLayer(sprite, 0, 0);
-            *(s16 *)&obj->unkA = 200;
+            *(s16 *)&obj->drawMode = 200;
             obj->substate2++;
         }
         break;
@@ -417,10 +417,10 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
                 }
             }
         }
-        obj->unk8 = (obj->unk8 + 8) & 255;
-        Gfx_DrawScreenFade((s16)(Math_CosScale(obj->unk8, 64) + 64));
-        if (--*(s16 *)&obj->unkA <= 0) {
-            obj->unk8 = 128;
+        obj->clut = (obj->clut + 8) & 255;
+        Gfx_DrawScreenFade((s16)(Math_CosScale(obj->clut, 64) + 64));
+        if (--*(s16 *)&obj->drawMode <= 0) {
+            obj->clut = 128;
             obj->substate2++;
         }
         break;
@@ -508,17 +508,17 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
                 }
             }
         }
-        obj->unk8 -= 16;
-        Gfx_DrawScreenFade(obj->unk8);
-        if (obj->unk8 <= 0) {
-            obj->unk8 = 120;
+        obj->clut -= 16;
+        Gfx_DrawScreenFade(obj->clut);
+        if (obj->clut <= 0) {
+            obj->clut = 120;
             x02_SelectSubtypeAnimSetLayer(sprite, 1, 0);
             obj->substate2 = 8;
         }
         break;
     case 8:
-        if (--obj->unk8 <= 0) {
-            obj->unk8 = 60;
+        if (--obj->clut <= 0) {
+            obj->clut = 60;
             pos = *(SPos *)&speaker->x;
             pos.y -= 80;
             speaker->parent = Text_CreateDefault(7, 3, &pos);
@@ -531,41 +531,41 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
         if (speaker->parent->state == 2) {
             speaker->parent->state = 3;
             x02_ChangeStartingFrameRequestedAnim(speaker, 1, 0);
-            obj->unk8 = 64;
+            obj->clut = 64;
             obj->substate2++;
         }
         break;
     case 10:
         Anim_Tick(speaker);
         speaker->xRef->h.i++;
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             Audio_StartUncachedEntry(0xA0, 0, 0);
-            obj->unk8 = 200;
+            obj->clut = 200;
             obj->substate2++;
         }
         break;
     case 11:
-        if (--obj->unk8 <= 0 && g_GameState.unk3D == 0) {
+        if (--obj->clut <= 0 && g_GameState.unk3D == 0) {
             D_8009BCA4 = 1;
-            obj->unk8 = 128;
+            obj->clut = 128;
             obj->substate2++;
         }
         break;
     case 12:
-        Gfx_DrawScreenFade(obj->unk8);
+        Gfx_DrawScreenFade(obj->clut);
         D_8009C352 = 1;
         obj->substate2++;
         break;
     case 13:
-        obj->unk8 -= 16;
-        Gfx_DrawScreenFade(obj->unk8);
-        if (obj->unk8 <= 0) {
-            obj->unk8 = 120;
+        obj->clut -= 16;
+        Gfx_DrawScreenFade(obj->clut);
+        if (obj->clut <= 0) {
+            obj->clut = 120;
             obj->substate2++;
         }
         break;
     case 14:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             pos.x = 160;
             pos.y = -80;
             speaker->parent = Text_CreateDefault(9, 0, &pos);
@@ -575,19 +575,19 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
     case 15:
         if (speaker->parent->state == 2) {
             speaker->parent->state = 3;
-            obj->unk8 = 80;
+            obj->clut = 80;
             obj->substate2++;
         }
         break;
     case 16:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             D_8009C352 = 2;
-            obj->unk8 = 300;
+            obj->clut = 300;
             obj->substate2++;
         }
         break;
     case 17:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             pos = *(SPos *)&speaker->x;
             pos.y -= 80;
             x02_SelectSubtypeAnimSetLayer(sprite, 3, 0);
@@ -600,23 +600,23 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
         if (speaker->parent->state == 2) {
             speaker->parent->state = 3;
             x02_ChangeStartingFrameRequestedAnim(speaker, 1, 0);
-            obj->unk8 = 8;
+            obj->clut = 8;
             obj->substate2++;
         }
         break;
     case 19:
         Anim_Tick(speaker);
         speaker->xRef->h.i++;
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             x02_ChangeStartingFrameRequestedAnim(speaker, 0, 0);
             g_GameState.unk6 = 1;
             Audio_StartUncachedEntry(0x9D, 0, 0);
-            obj->unk8 = 200;
+            obj->clut = 200;
             obj->substate2++;
         }
         break;
     case 20:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             pos = *(SPos *)&speaker->x;
             pos.y -= 80;
             speaker->parent = Text_CreateDefault(7, 5, &pos);
@@ -656,24 +656,24 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
             actor->depth = -8;
             actor->dirFlags = 1;
             x02_ChangeStartingFrameRequestedAnim(actor, 3, 0);
-            obj->unk8 = actor->xRef->h.i - D_800A53D8[1];
+            obj->clut = actor->xRef->h.i - D_800A53D8[1];
             obj->substate2++;
         }
         break;
     case 23:
         actor->xRef->h.i--;
         Anim_Tick(actor);
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             if (!D_8009C41A) {
                 Inventory_Add(14, 1, 1);
             }
             actor->state = 3;
-            obj->unk8 = 60;
+            obj->clut = 60;
             obj->substate2++;
         }
         break;
     case 24:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             pos = *(SPos *)&speaker->x;
             pos.y -= 80;
             speaker->parent = Text_CreateDefault(7, 6, &pos);
@@ -684,7 +684,7 @@ void x02_RunProgSeqOrbitSprites(Obj *obj) {
     case 25:
         if (speaker->parent->state == 2) {
             speaker->parent->state = 3;
-            obj->unk8 = 48;
+            obj->clut = 48;
             obj->substate2 = 99;
         }
         break;
@@ -730,7 +730,7 @@ void x02_SeqFourMsgsTwoActor(Obj *obj) {
         }
         break;
     case 1:
-        obj->unk8 = 60;
+        obj->clut = 60;
         pos = *(SPos *)&speaker->x;
         pos.y -= 80;
         speaker->parent = Text_CreateDefault(7, 9, &pos);
@@ -742,12 +742,12 @@ void x02_SeqFourMsgsTwoActor(Obj *obj) {
         if (speaker->parent->state == 2) {
             speaker->parent->state = 3;
             x02_ChangeStartingFrameRequestedAnim(speaker, 1, 0);
-            obj->unk8 = 60;
+            obj->clut = 60;
             obj->substate2++;
         }
         break;
     case 3:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             actor->dirFlags = 1;
             actor->xRef->h.i = D_800A53D8[1];
             actor->y.h.i = g_Player.y.h.i;
@@ -755,7 +755,7 @@ void x02_SeqFourMsgsTwoActor(Obj *obj) {
             actor->velY2 = (-70 - actor->y.h.i) * 4;
             actor->velY = -512;
             x02_ChangeStartingFrameRequestedAnim(actor, 4, 0);
-            obj->unk8 = 64;
+            obj->clut = 64;
             obj->substate2++;
         }
         break;
@@ -764,15 +764,15 @@ void x02_SeqFourMsgsTwoActor(Obj *obj) {
         actor->y.w += actor->velY2 * 256;
         actor->y.w += actor->velY * 256;
         actor->velY += 16;
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             actor->depth = 4;
             x02_ChangeStartingFrameRequestedAnim(actor, 0, 0);
             x02_SelectSubtypeAnimSetLayer(second, 3, 0);
             /* Keep the timer ahead of the progress flag. */
 #ifdef VERSION_JP
-            obj->unk8 = 60;
+            obj->clut = 60;
 #else
-            *(volatile s16 *)&obj->unk8 = 60;
+            *(volatile s16 *)&obj->clut = 60;
             D_8009C343 = 1;
 #endif
             obj->substate2++;
@@ -782,14 +782,14 @@ void x02_SeqFourMsgsTwoActor(Obj *obj) {
         if (actor->y.h.i < -62) {
             actor->y.h.i++;
         }
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             Audio_InvalidateAndRestart(0x9D, 0);
-            obj->unk8 = 200;
+            obj->clut = 200;
             obj->substate2++;
         }
         break;
     case 6:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             pos = *(SPos *)&speaker->x;
             pos.y -= 80;
             speaker->parent = Text_CreateDefault(7, 10, &pos);
@@ -822,38 +822,38 @@ void x02_SeqFourMsgsTwoActor(Obj *obj) {
         if (speaker->parent->state == 2) {
             speaker->parent->state = 3;
             x02_SelectSubtypeAnimSetLayer(first, 1, 0);
-            obj->unk8 = 120;
+            obj->clut = 120;
             obj->substate2 = 11;
         }
         break;
     case 11:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             g_Player.state = 5;
             D_800A539D = 100;
             D_800A539E = 0;
             common_SetHudAnimAndLatch(&g_Player, 1, 0);
-            obj->unk8 = D_800A53D8[1] - 160;
+            obj->clut = D_800A53D8[1] - 160;
             obj->substate2 = 20;
         }
         break;
     case 20:
         D_800A53D8[1]--;
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             common_SetHudAnimAndLatch(&g_Player, 43, 0);
             D_1F8001C6 = 0;
-            obj->unk8 = 80;
+            obj->clut = 80;
             obj->substate2++;
         }
         break;
     case 21:
         D_800A53DC[1] += 8;
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             actor->velX2 = (160 - actor->xRef->h.i) * 4;
             actor->velY2 = (-70 - actor->y.h.i) * 4;
             actor->velY = -512;
             actor->dirFlags = 0;
             x02_ChangeStartingFrameRequestedAnim(actor, 4, 0);
-            obj->unk8 = 64;
+            obj->clut = 64;
             obj->substate2++;
         }
         break;
@@ -863,7 +863,7 @@ void x02_SeqFourMsgsTwoActor(Obj *obj) {
         actor->y.w += actor->velY2 * 256;
         actor->y.w += actor->velY * 256;
         actor->velY += 16;
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             actor->state = 3;
             obj->substate2++;
         }

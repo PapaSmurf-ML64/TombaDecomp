@@ -178,7 +178,7 @@ void info2_DialogueMoveUpRight(Obj *obj) {
         second->dirFlags = 1;
         info2_SetDirAnimRememberA(first, 4, 0);
         info2_SetDirAnimRememberA(second, 4, 0);
-        obj->unk8 = 200;
+        obj->clut = 200;
         obj->substate2++;
         break;
     case 8:
@@ -186,7 +186,7 @@ void info2_DialogueMoveUpRight(Obj *obj) {
         first->y.h.i -= 2;
         second->x.h.i += 2;
         second->y.h.i -= 2;
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             obj->substate2++;
         }
         break;
@@ -234,19 +234,19 @@ void info2_AdvanceProgressC310(Obj *obj) {
         g_Player.state = 4;
         g_Player.substate = 0;
         g_Player.substate2 = 0;
-        obj->unk8 = 0x1E;
+        obj->clut = 0x1E;
         obj->substate2++;
         break;
     case 1:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             u8 *p = &D_8009C310;
             (*p)++;
-            obj->unk8 = 0x1E;
+            obj->clut = 0x1E;
             obj->substate2++;
         }
         break;
     case 2:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             u8 *p = &D_8009C310;
             (*p)++;
             obj->substate2++;
@@ -467,7 +467,7 @@ void info2_PopulateAreaActorsE(Obj *parent) {
                 if (obj) {
                     obj->active = 1;
                     obj->type = kind;
-                    obj->unkA = 13;
+                    obj->drawMode = 13;
                     obj->dirFlags = p->base;
                     obj->subtype = p->subtype;
                     obj->variant = p->variant;
@@ -499,7 +499,7 @@ void info2_PopulateAreaActorsE(Obj *parent) {
         if (obj) {
             obj->active = 1;
             obj->type = OBJ_EFFECT_INFO2_STAGE_OBJ;
-            obj->unkA = 13;
+            obj->drawMode = 13;
             obj->dirFlags = 0;
             obj->subtype = p->subtype;
             obj->variant = p->variant;
@@ -529,7 +529,7 @@ void info2_TwoSpeakerDialogue(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        obj->unk8 = 60;
+        obj->clut = 60;
         pos = *(SPos *)&first->x;
         obj->substate2++;
         D_800A539D = 2;
@@ -538,7 +538,7 @@ void info2_TwoSpeakerDialogue(Obj *obj) {
         D_8009BCAA = 1;
         break;
     case 1:
-        if (--obj->unk8 == 0) {
+        if (--obj->clut == 0) {
             pos = *(SPos *)&first->x;
             first->parent = Text_CreateDefault(2, 0, &pos);
             info2_SetDirAnimRememberB(first, 8, 0);
@@ -690,7 +690,7 @@ void info2_WalkOntoMovingObj(Obj *obj) {
         D_800A539D = 1;
         D_800A539E = 0;
         D_8009C30A[index] = *(u16 *)&obj->anim & 3;
-        obj->unk7 = 0;
+        obj->substate3 = 0;
         obj->substate2++;
         break;
     case 2:
@@ -699,7 +699,7 @@ void info2_WalkOntoMovingObj(Obj *obj) {
         }
         break;
     case 3:
-        switch (obj->unk7) {
+        switch (obj->substate3) {
         case 0:
             switch (*(u16 *)&obj->anim & 3) {
             case 0:
@@ -717,7 +717,7 @@ void info2_WalkOntoMovingObj(Obj *obj) {
             }
             D_800A539D = 2;
             D_800A539E = 0;
-            obj->unk7++;
+            obj->substate3++;
             break;
         case 1:
             if (--((u16 *)&obj->anim)[1] == 0) {
@@ -758,7 +758,7 @@ void info2_WalkOntoMovingObj(Obj *obj) {
         }
         g_Player.active = 4;
         D_8009C307[index] |= 0x40;
-        obj->unk7 = 0;
+        obj->substate3 = 0;
         obj->substate2++;
         break;
     case 5:
@@ -767,7 +767,7 @@ void info2_WalkOntoMovingObj(Obj *obj) {
         }
         break;
     case 6:
-        switch (obj->unk7) {
+        switch (obj->substate3) {
         case 0:
             switch (D_8009C307[index] & 3) {
             case 0:
@@ -785,7 +785,7 @@ void info2_WalkOntoMovingObj(Obj *obj) {
             }
             D_800A539D = 2;
             D_800A539E = 0;
-            obj->unk7++;
+            obj->substate3++;
             break;
         case 1:
             if (--((u16 *)&obj->anim)[1] == 0) {
@@ -905,13 +905,13 @@ void info2_ScriptedWalkUp84(Obj *obj) {
             next = 1;
         }
         obj->substate2 = next;
-        obj->unk8 = 84;
+        obj->clut = 84;
         break;
     case 1:
-        if (--obj->unk8 >= 0) {
+        if (--obj->clut >= 0) {
             s16 *y = &g_PlayerY;
             (*y)--;
-            if (obj->unk8 >= 11) {
+            if (obj->clut >= 11) {
                 D_800A5399 = 0;
             }
         } else {
@@ -926,13 +926,13 @@ void info2_ScriptedWalkUp84(Obj *obj) {
         }
         break;
     case 2:
-        if (--obj->unk8 >= 0) {
+        if (--obj->clut >= 0) {
             py = &g_PlayerY;
             (*py)--;
-            if (obj->unk8 == 42) {
+            if (obj->clut == 42) {
                 D_8009C309 = 1;
             }
-            if (obj->unk8 >= 11) {
+            if (obj->clut >= 11) {
                 D_800A5399 = 0;
             }
         } else {
@@ -967,14 +967,14 @@ void info2_ScriptedWalkA(Obj *obj) {
         g_Player.state = 4;
         g_Player.substate = 0;
         g_Player.substate2 = 0;
-        obj->unk8 = 0x54;
+        obj->clut = 0x54;
         obj->substate2++;
         break;
     case 1:
-        if (--obj->unk8 >= 0) {
+        if (--obj->clut >= 0) {
             py = &g_Player.y.h.i;
             (*py)++;
-            if (obj->unk8 >= 0xB) {
+            if (obj->clut >= 0xB) {
                 g_Player.inView = 0;
             }
         } else {
@@ -1007,12 +1007,12 @@ void info2_ScriptedWalkB(Obj *obj) {
         g_Player.state = 4;
         g_Player.substate = 0;
         g_Player.substate2 = 0;
-        obj->unk8 = 0x91;
+        obj->clut = 0x91;
         obj->substate2++;
         break;
     case 1:
-        t = obj->unk8 - 1;
-        obj->unk8 = t;
+        t = obj->clut - 1;
+        obj->clut = t;
         if (t >= 0) {
             if (t & 1) {
                 s16 *px = &g_Player.x.h.i;
@@ -1024,7 +1024,7 @@ void info2_ScriptedWalkB(Obj *obj) {
                 s16 *py = &g_Player.y.h.i;
                 (*py)--;
             }
-            if (obj->unk8 >= 0xB) {
+            if (obj->clut >= 0xB) {
                 g_Player.inView = 0;
             }
         } else {
@@ -1060,12 +1060,12 @@ void info2_EventTimedPlayerMove(Obj *obj) {
         D_800A539D = 0;
         D_800A539E = 0;
         state = obj->substate2;
-        obj->unk8 = 0x91;
+        obj->clut = 0x91;
         obj->substate2 = state + 1;
         break;
     }
     case 1: {
-        s16 timer = --obj->unk8;
+        s16 timer = --obj->clut;
 
         if (timer >= 0) {
             if (timer & 1) {
@@ -1080,7 +1080,7 @@ void info2_EventTimedPlayerMove(Obj *obj) {
                 s16 *y = &g_PlayerY;
                 ++*y;
             }
-            if ((s16)obj->unk8 >= 11) {
+            if ((s16)obj->clut >= 11) {
                 D_800A5399 = 0;
             }
         } else {
@@ -1123,12 +1123,12 @@ void info2_EventTriggerStep(Obj *obj) {
             helper->state = 3;
             actor->dirFlags = 1;
             info2_SetDirAnimRememberB(actor, 8, 0);
-            obj->unk8 = 0x3C;
+            obj->clut = 0x3C;
             obj->substate2++;
         }
         break;
     case 2:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             actor->parent = Text_CreateDefault(2, 8, &pos);
             actor->dirFlags = 3;
             info2_SetDirAnimRememberB(actor, 8, 0);
@@ -1350,7 +1350,7 @@ void info2_PopulateIndexedSlots(Obj *parent) {
         if (obj) {
             obj->active = 1;
             obj->type = kind;
-            obj->unkA = 13;
+            obj->drawMode = 13;
             obj->dirFlags = p->base;
             obj->subtype = p->subtype;
             obj->variant = p->variant;
@@ -1454,7 +1454,7 @@ void info2_PopulateAreaActorsF(Obj *parent) {
         obj->active = 1;
         if (p->character == end) {
             obj->type = OBJ_ENEMY_STAGE_CONTROLLER;
-            obj->unkA = group;
+            obj->drawMode = group;
             obj->dirFlags = p->base;
             obj->subtype = p->subtype;
             obj->variant = p->variant;
@@ -1474,7 +1474,7 @@ void info2_PopulateAreaActorsF(Obj *parent) {
             obj->parent = parent;
         } else if (p->character & 0x80) {
             obj->type = 0x2E;
-            obj->unkA = group;
+            obj->drawMode = group;
             obj->dirFlags = p->base;
             obj->subtype = p->subtype;
             obj->variant = p->variant;
@@ -1494,7 +1494,7 @@ void info2_PopulateAreaActorsF(Obj *parent) {
             obj->parent = parent;
         } else if (p->character & 0x40) {
             obj->type = 0x2D;
-            obj->unkA = group;
+            obj->drawMode = group;
             obj->dirFlags = p->base;
             obj->subtype = p->subtype;
             obj->variant = p->variant;
@@ -1514,7 +1514,7 @@ void info2_PopulateAreaActorsF(Obj *parent) {
             obj->parent = parent;
         } else {
             obj->type = 0x30;
-            obj->unkA = group;
+            obj->drawMode = group;
             obj->dirFlags = p->base;
             obj->subtype = p->subtype;
             obj->variant = p->variant;
@@ -1549,7 +1549,7 @@ props:
         if (obj) {
             obj->active = 1;
             obj->type = OBJ_EFFECT_INFO2_STAGE_OBJ;
-            obj->unkA = 13;
+            obj->drawMode = 13;
             obj->dirFlags = 0;
             obj->subtype = prop->subtype;
             obj->variant = prop->variant;
@@ -1587,12 +1587,12 @@ void info2_TwoMsgFadeScene(Obj *obj) {
             first->substate2 = 0;
             last->substate = 2;
             last->substate2 = 0;
-            obj->unk8 = 120;
+            obj->clut = 120;
             obj->substate2++;
         }
         break;
     case 1:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             first->dirFlags = 2;
             pos = *(SPos *)&first->x;
             info2_SetDirAnimIfChangedB(first, 8, 0);
@@ -1613,13 +1613,13 @@ void info2_TwoMsgFadeScene(Obj *obj) {
             first->parent->state = 3;
             first->dirFlags = 3;
             info2_SetDirAnimIfChangedB(first, 4, 0);
-            obj->unk8 = 130;
+            obj->clut = 130;
             obj->substate2++;
         }
         break;
     case 4:
         first->y.h.i += 2;
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             first->state = 3;
             D_800A53C6 = 2;
             D_800A539C = 4;
@@ -1631,12 +1631,12 @@ void info2_TwoMsgFadeScene(Obj *obj) {
     case 5:
         if (!D_8009BCDD) {
             D_8009BCA4 = 1;
-            obj->unk8 = 128;
+            obj->clut = 128;
             obj->substate2++;
         }
         break;
     case 6:
-        Gfx_DrawScreenFade(obj->unk8);
+        Gfx_DrawScreenFade(obj->clut);
         info2_SetDirAnimIfChangedB(second, 15, 0);
         second->substate = 2;
         second->substate2 = 0;
@@ -1645,16 +1645,16 @@ void info2_TwoMsgFadeScene(Obj *obj) {
         obj->substate2++;
         break;
     case 7:
-        obj->unk8 -= 16;
-        Gfx_DrawScreenFade(obj->unk8);
-        if (obj->unk8 <= 0) {
-            obj->unk8 = 120;
+        obj->clut -= 16;
+        Gfx_DrawScreenFade(obj->clut);
+        if (obj->clut <= 0) {
+            obj->clut = 120;
             obj->substate2 = 8;
         }
         break;
     case 8:
-        if (--obj->unk8 <= 0) {
-            obj->unk8 = 60;
+        if (--obj->clut <= 0) {
+            obj->clut = 60;
             second->state = 3;
             last->dirFlags = 0;
             obj->substate2++;
@@ -1662,8 +1662,8 @@ void info2_TwoMsgFadeScene(Obj *obj) {
         break;
     case 9:
         last->y.h.i++;
-        if (--obj->unk8 <= 0) {
-            obj->unk8 = 60;
+        if (--obj->clut <= 0) {
+            obj->clut = 60;
             last->dirFlags = 0;
             last->state = 3;
             Inventory_Add(0x5D, 1, 1);
@@ -1671,14 +1671,14 @@ void info2_TwoMsgFadeScene(Obj *obj) {
         }
         break;
     case 10:
-        if (--obj->unk8 <= 0) {
-            obj->unk8 = 200;
+        if (--obj->clut <= 0) {
+            obj->clut = 200;
             Audio_InvalidateAndRestart(0xB2, 0);
             obj->substate2++;
         }
         break;
     case 11:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             D_800A53C6 = 2;
             D_8009BCA4 = 0;
             D_8009BCA7 = 0;
@@ -1745,12 +1745,12 @@ void info2_AreaSceneDispatchF(Obj *obj) {
             Audio_InvalidateAndRestart(0x52, 1);
             Inventory_Add(0x37, 1, 1);
             Inventory_Add(0x37, 1, 1);
-            obj->unk8 = 200;
+            obj->clut = 200;
             obj->substate++;
         }
         break;
     case 3:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             dir = 3;
             if (g_PlayerY < speaker->y.h.i) {
                 dir = 1;

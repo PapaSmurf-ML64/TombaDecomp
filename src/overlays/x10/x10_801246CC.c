@@ -150,7 +150,7 @@ void x10_OverlayStores16BitContinuation(Obj *obj) {
         obj->dirFlags = 1;
         obj->velX2 = 0x600;
         obj->substate2 = 71;
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         obj->timer = 200;
         obj->anim = D_8012E6D0[obj->subtype].anims[1];
         Anim_Step(obj, 0);
@@ -272,20 +272,20 @@ void x10_OverlayStores16BitContinuation(Obj *obj) {
 void x10_InitBoundsSelectFirstAnim(Obj *obj) {
     u8 flags, state, layer;
 
-    obj->unk6C = D_8012E6D0[obj->subtype].box[0];
-    obj->unk6E = D_8012E6D0[obj->subtype].box[1];
-    obj->unk70 = D_8012E6D0[obj->subtype].box[2];
-    obj->unk72 = D_8012E6D0[obj->subtype].box[3];
-    obj->unk1E = D_8012E6D0[obj->subtype].unk1E;
+    obj->boxHalfW = D_8012E6D0[obj->subtype].box[0];
+    obj->boxW = D_8012E6D0[obj->subtype].box[1];
+    obj->boxHalfH = D_8012E6D0[obj->subtype].box[2];
+    obj->boxH = D_8012E6D0[obj->subtype].box[3];
+    obj->tpage = D_8012E6D0[obj->subtype].unk1E;
     obj->model = D_1F8002C8[D_8012E6D0[obj->subtype].idx];
     Anim_ReloadCountdown(obj);
     obj->anim = D_8012E6D0[obj->subtype].anims[0];
     Anim_Step(obj, 0);
     flags = obj->dispatchList;
-    obj->unkA = 2;
+    obj->drawMode = 2;
     state = obj->state;
     obj->rot = 0;
-    obj->unkD = 0;
+    obj->renderFlags = 0;
     obj->onFlaggedCell = 0;
     obj->dispatchList = flags | 0x80;
     layer = D_800A53A7;

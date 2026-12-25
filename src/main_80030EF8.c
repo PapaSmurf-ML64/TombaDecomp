@@ -176,7 +176,7 @@ u8 *Text_AllocObject(s32 id, s32 mode) {
     if (t) {
         t->obj.active = 1;
         t->obj.type = 0x1C;
-        t->obj.unkA = 12;
+        t->obj.drawMode = 12;
         *(u16 *)((u8 *)t + 0x1E) = 20;
         *(u16 *)((u8 *)t + 0x2C) = 0;
         t->obj.depth = 0;
@@ -366,7 +366,7 @@ u8 *Text_AllocObject(s32 id, s32 mode) {
     if (t) {
         t->obj.active = 1;
         t->obj.type = 0x1C;
-        t->obj.unkA = 12;
+        t->obj.drawMode = 12;
         /* Byte offsets keep GCC from reordering initialization around the
            list index load and folding the position reads below. */
         *(u16 *)((u8 *)t + 0x1E) = 20;

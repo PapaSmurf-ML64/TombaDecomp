@@ -11,19 +11,19 @@ void x10_InitRotRangeTurnOn(Obj *obj) {
     case 0:
         /* Finish initialization before reading the drive flag. */
         do {
-            obj->unk6C = 118;
-            obj->unk6E = 236;
-            obj->unk70 = 4;
-            obj->unk72 = 8;
-            obj->unkA = 17;
-            obj->unk84 = 0;
-            obj->unk88 = 0;
+            obj->boxHalfW = 118;
+            obj->boxW = 236;
+            obj->boxHalfH = 4;
+            obj->boxH = 8;
+            obj->drawMode = 17;
+            obj->rotX = 0;
+            obj->rotY = 0;
             obj->unk7A = 0;
             obj->velX = 0;
             obj->velY = 0;
             obj->velX2 = 0;
             obj->dirFlags = 2;
-            obj->unk69 = 0;
+            obj->hitFlag = 0;
             obj->state++;
         } while (0);
         if (D_8009C62B & 0x40) {
@@ -39,95 +39,95 @@ void x10_InitRotRangeTurnOn(Obj *obj) {
             /* Subtype zero clears its target angle before its subtype. */
             limits[0] = 0x40000;
             limits[1] = -0x40000;
-            obj->unk38 = 0;
-            obj->unk34 = 0;
+            obj->originZ = 0;
+            obj->originY = 0;
             obj->subtype = 0;
-            obj->unk30 = (obj->unk38 >> 8) & 0xFFF;
-            obj->rot = (0x1000 - obj->unk30) & 0xFFF;
+            obj->originX = (obj->originZ >> 8) & 0xFFF;
+            obj->rot = (0x1000 - obj->originX) & 0xFFF;
             break;
         case 0:
         case 13:
         case 15:
             limits[0] = 0x80000;
             limits[1] = -0x40000;
-            obj->unk38 = 0x80000;
+            obj->originZ = 0x80000;
             obj->subtype = 1;
-            obj->unk34 = 0;
-            obj->unk30 = (obj->unk38 >> 8) & 0xFFF;
-            obj->rot = (0x1800 - obj->unk30) & 0xFFF;
+            obj->originY = 0;
+            obj->originX = (obj->originZ >> 8) & 0xFFF;
+            obj->rot = (0x1800 - obj->originX) & 0xFFF;
             break;
         case 1:
         case 7:
             limits[0] = 0xC0000;
             limits[1] = -0x40000;
-            obj->unk38 = 0xC0000;
+            obj->originZ = 0xC0000;
             obj->subtype = 2;
-            obj->unk34 = 0;
-            obj->unk30 = (obj->unk38 >> 8) & 0xFFF;
-            obj->rot = (0x1800 - obj->unk30) & 0xFFF;
+            obj->originY = 0;
+            obj->originX = (obj->originZ >> 8) & 0xFFF;
+            obj->rot = (0x1800 - obj->originX) & 0xFFF;
             break;
         case 2:
             limits[0] = 0x80000;
             limits[1] = 0x40000;
-            obj->unk38 = 0x40000;
+            obj->originZ = 0x40000;
             obj->subtype = 3;
-            obj->unk34 = 0;
-            obj->unk30 = (obj->unk38 >> 8) & 0xFFF;
-            obj->rot = (0x1400 - obj->unk30) & 0xFFF;
+            obj->originY = 0;
+            obj->originX = (obj->originZ >> 8) & 0xFFF;
+            obj->rot = (0x1400 - obj->originX) & 0xFFF;
             break;
         case 12:
             limits[0] = 0x40000;
             limits[1] = 0;
-            obj->unk38 = 0;
+            obj->originZ = 0;
             obj->subtype = 3;
-            obj->unk34 = 0;
-            obj->unk30 = (obj->unk38 >> 8) & 0xFFF;
-            obj->rot = (0x1400 - obj->unk30) & 0xFFF;
+            obj->originY = 0;
+            obj->originX = (obj->originZ >> 8) & 0xFFF;
+            obj->rot = (0x1400 - obj->originX) & 0xFFF;
             break;
         case 5:
             limits[0] = 0;
             limits[1] = -0x40000;
-            obj->unk38 = 0;
+            obj->originZ = 0;
             obj->subtype = 3;
-            obj->unk34 = 0;
-            obj->unk30 = (obj->unk38 >> 8) & 0xFFF;
-            obj->rot = (0x1400 - obj->unk30) & 0xFFF;
+            obj->originY = 0;
+            obj->originX = (obj->originZ >> 8) & 0xFFF;
+            obj->rot = (0x1400 - obj->originX) & 0xFFF;
             break;
         case 9:
             limits[0] = 0xC0000;
             limits[1] = 0x80000;
-            obj->unk38 = 0x80000;
+            obj->originZ = 0x80000;
             obj->subtype = 3;
-            obj->unk34 = 0;
-            obj->unk30 = (obj->unk38 >> 8) & 0xFFF;
-            obj->rot = (0x1400 - obj->unk30) & 0xFFF;
+            obj->originY = 0;
+            obj->originX = (obj->originZ >> 8) & 0xFFF;
+            obj->rot = (0x1400 - obj->originX) & 0xFFF;
             break;
         case 8:
             limits[0] = 0x40000;
             limits[1] = 0;
-            obj->unk38 = 0x40000;
+            obj->originZ = 0x40000;
             obj->subtype = 3;
-            obj->unk34 = 0;
-            obj->unk30 = (obj->unk38 >> 8) & 0xFFF;
-            obj->rot = (0x1400 - obj->unk30) & 0xFFF;
+            obj->originY = 0;
+            obj->originX = (obj->originZ >> 8) & 0xFFF;
+            obj->rot = (0x1400 - obj->originX) & 0xFFF;
             break;
         case 14:
             limits[0] = 0;
             limits[1] = -0x40000;
-            obj->unk38 = -0x40000;
+            obj->originZ = -0x40000;
             obj->subtype = 3;
-            obj->unk34 = 0;
-            obj->unk30 = (obj->unk38 >> 8) & 0xFFF;
-            obj->rot = (0x1400 - obj->unk30) & 0xFFF;
+            obj->originY = 0;
+            obj->originX = (obj->originZ >> 8) & 0xFFF;
+            obj->rot = (0x1400 - obj->originX) & 0xFFF;
             break;
         case 10:
             limits[0] = 0xC0000;
             limits[1] = 0x80000;
-            obj->unk38 = 0xC0000;
+            obj->originZ = 0xC0000;
             obj->subtype = 3;
-            obj->unk34 = 0;
-            obj->unk30 = (obj->unk38 >> 8) & 0xFFF;
-            obj->rot = (0x1400 - obj->unk30) & 0xFFF;
+            obj->originY = 0;
+            obj->originX = (obj->originZ >> 8) & 0xFFF;
+            obj->rot = (0x1400 - obj->originX) & 0xFFF;
             break;
         }
         break;
@@ -139,18 +139,18 @@ void x10_InitRotRangeTurnOn(Obj *obj) {
         }
         switch (obj->substate) {
         case 0:
-            if (obj->unk69) {
-                if (obj->unk9D) {
+            if (obj->hitFlag) {
+                if (obj->wallFlags) {
                     obj->velX = 0x1200;
-                    obj->unk34 = obj->unk38 + 0x40000;
-                    if (obj->unk34 > limits[0]) {
-                        obj->unk34 = limits[0];
+                    obj->originY = obj->originZ + 0x40000;
+                    if (obj->originY > limits[0]) {
+                        obj->originY = limits[0];
                     }
                 } else {
                     obj->velX = -0x1200;
-                    obj->unk34 = obj->unk38 - 0x40000;
-                    if (obj->unk34 < limits[1]) {
-                        obj->unk34 = limits[1];
+                    obj->originY = obj->originZ - 0x40000;
+                    if (obj->originY < limits[1]) {
+                        obj->originY = limits[1];
                     }
                 }
                 obj->substate++;
@@ -159,7 +159,7 @@ void x10_InitRotRangeTurnOn(Obj *obj) {
         case 1:
             if (!obj->velX) {
                 obj->substate = 0;
-                obj->unk69 = 0;
+                obj->hitFlag = 0;
             }
             break;
         }
@@ -182,43 +182,43 @@ void x10_SetSubtypeBoundsToggleFacing(Obj *obj) {
     switch (state) {
     case 0:
         obj->substate = state + 1;
-        obj->unk6C = 4;
-        obj->unk6E = 8;
+        obj->boxHalfW = 4;
+        obj->boxW = 8;
         switch (obj->dirFlags) {
         case 0:
-            obj->unk70 = 78;
-            obj->unk72 = 110;
+            obj->boxHalfH = 78;
+            obj->boxH = 110;
             break;
         case 1:
-            obj->unk70 = 76;
-            obj->unk72 = 120;
+            obj->boxHalfH = 76;
+            obj->boxH = 120;
             break;
         case 2:
-            obj->unk70 = 96;
-            obj->unk72 = 138;
+            obj->boxHalfH = 96;
+            obj->boxH = 138;
             break;
         case 3:
-            obj->unk70 = 78;
-            obj->unk72 = 110;
+            obj->boxHalfH = 78;
+            obj->boxH = 110;
             break;
         case 4:
-            obj->unk70 = 56;
-            obj->unk72 = 88;
+            obj->boxHalfH = 56;
+            obj->boxH = 88;
             break;
         case 5:
-            obj->unk70 = 52;
-            obj->unk72 = 84;
+            obj->boxHalfH = 52;
+            obj->boxH = 84;
             break;
         case 6:
-            obj->unk70 = 64;
-            obj->unk72 = 96;
+            obj->boxHalfH = 64;
+            obj->boxH = 96;
             break;
         }
         obj->dirFlags = 0;
         obj->timer = 2;
         break;
     case 1:
-        if (obj->unk69 && --obj->timer == -1) {
+        if (obj->hitFlag && --obj->timer == -1) {
             obj->timer = 2;
             obj->substate++;
             obj->dirFlags = 1 - obj->dirFlags;
@@ -312,9 +312,9 @@ void x10_InitSpriteRunSubtypeHandler(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
-        obj->unk69 = 0;
-        obj->unk1E = 12;
-        obj->unkD = 0;
+        obj->hitFlag = 0;
+        obj->tpage = 12;
+        obj->renderFlags = 0;
         obj->anim = D_80131010[obj->variant];
         obj->model = D_1F8002D4[0];
         Anim_ReloadCountdown(obj);
@@ -327,7 +327,7 @@ void x10_InitSpriteRunSubtypeHandler(Obj *obj) {
             Obj_DispatchIfVisible(obj);
         }
         D_8012E5B8[obj->subtype](obj);
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         break;
     case 2:
         break;
@@ -345,8 +345,8 @@ void x10_Nop(void) {
 void x10_PlaceRelativeToParent(Obj *obj) {
     obj->active = 2;
     obj->inView = obj->parent->inView;
-    obj->x.w = obj->parent->x.w + obj->unk30;
-    obj->y.w = obj->parent->y.w + obj->unk34;
+    obj->x.w = obj->parent->x.w + obj->originX;
+    obj->y.w = obj->parent->y.w + obj->originY;
 }
 
 /* Check player overlap while the event is active and the player can interact. */
@@ -360,8 +360,8 @@ s32 x10_CheckPlayerOverlapEventPlayer(Obj *obj) {
     if ((u16)(D_800A53DC[1] - obj->xRef2->h.i + 45) >= 91) {
         return 0;
     }
-    if ((u16)((D_800A53D8[1] - obj->xRef->h.i) + (obj->unk6C + D_800A5404)) <= obj->unk6E + D_800A5406) {
-        return (u16)((g_PlayerY - obj->y.h.i) + (D_800A5408 + obj->unk70)) <= D_800A540A + obj->unk72;
+    if ((u16)((D_800A53D8[1] - obj->xRef->h.i) + (obj->boxHalfW + D_800A5404)) <= obj->boxW + D_800A5406) {
+        return (u16)((g_PlayerY - obj->y.h.i) + (D_800A5408 + obj->boxHalfH)) <= D_800A540A + obj->boxH;
     }
     return 0;
 }
@@ -505,7 +505,7 @@ void x10_InitTransObjDrawTwo(Obj *obj) {
             break;
         }
         obj->state = state + 1;
-        obj->unkA = 19;
+        obj->drawMode = 19;
         obj->scriptControl = 0;
         obj->active = 2;
         if (!obj->variant) {
@@ -514,23 +514,23 @@ void x10_InitTransObjDrawTwo(Obj *obj) {
             rect[2] = 16;
             rect[3] = 2;
             LoadImage(rect, D_8012E5C8);
-            obj->unk6C = 24;
-            obj->unk6E = 48;
-            obj->unk70 = 24;
-            obj->unk72 = 50;
+            obj->boxHalfW = 24;
+            obj->boxW = 48;
+            obj->boxHalfH = 24;
+            obj->boxH = 50;
         } else {
-            obj->unk6C = 10;
-            obj->unk6E = 20;
-            obj->unk70 = 14;
-            obj->unk72 = 54;
+            obj->boxHalfW = 10;
+            obj->boxW = 20;
+            obj->boxHalfH = 14;
+            obj->boxH = 54;
         }
-        obj->unk84 = 0;
+        obj->rotX = 0;
         {
             s32 angle = D_8012E608[obj->variant];
 
             /* Keep the angle stores ahead of the progress check. */
             *(volatile s32 *)&obj->rot = 0;
-            *(volatile s32 *)&obj->unk88 = angle;
+            *(volatile s32 *)&obj->rotY = angle;
         }
         if (!D_8009C274) {
             obj->substate = 0;
@@ -558,8 +558,8 @@ void x10_InitTransObjDrawTwo(Obj *obj) {
             obj->animStartFrame = parent->animStartFrame;
             obj->unk78 = parent->unk78;
             {
-                s32 dx = (obj->unk30 >> 16) * obj->animIndex;
-                s32 dy = (obj->unk34 >> 16) * obj->animIndex;
+                s32 dx = (obj->originX >> 16) * obj->animIndex;
+                s32 dy = (obj->originY >> 16) * obj->animIndex;
 
                 obj->xRef->w = parent->xRef->w + dx * 16;
                 obj->y.w = parent->y.w + dy * 16;
@@ -575,15 +575,15 @@ void x10_InitTransObjDrawTwo(Obj *obj) {
                 break;
             case 1:
                 if (obj->variant == 2) {
-                    obj->unk88 -= 32;
-                    if (obj->unk88 < -1592) {
-                        obj->unk88 = -1592;
+                    obj->rotY -= 32;
+                    if (obj->rotY < -1592) {
+                        obj->rotY = -1592;
                         obj->substate++;
                     }
                 } else {
-                    obj->unk88 += 32;
-                    if (obj->unk88 > 1592) {
-                        obj->unk88 = 1592;
+                    obj->rotY += 32;
+                    if (obj->rotY > 1592) {
+                        obj->rotY = 1592;
                         obj->substate++;
                     }
                 }

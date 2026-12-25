@@ -16,25 +16,25 @@ void x01_JumpSlideSlopeStoppedWait(Obj *obj) {
     s32 landed;
     u16 *data = &obj->animSelect;
 
-    switch (obj->unk7) {
+    switch (obj->substate3) {
     case 0:
         /* Set the movement table before the animation lookup. */
-        *(void *volatile *)&obj->unk28 = D_80077250;
-        obj->unk9C = 1;
+        *(void *volatile *)&obj->moveTable = D_80077250;
+        obj->groundState = 1;
         /* Initialize velocity before advancing the state. */
         *(volatile s16 *)&obj->velY = -768;
-        obj->unk9D = 0;
-        *(s16 *)&obj->unkAC = 2;
-        obj->unk7++;
+        obj->wallFlags = 0;
+        *(s16 *)&obj->actionId = 2;
+        obj->substate3++;
         obj->anim = D_8013CE68;
         {
             u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
 
-            obj->unk6C = *box++;
-            obj->unk6E = *box++;
-            obj->unk70 = *box++;
-            obj->unk72 = *box;
-            obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->boxHalfW = *box++;
+            obj->boxW = *box++;
+            obj->boxHalfH = *box++;
+            obj->boxH = *box;
+            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
         }
         if (obj->xRef->h.i > 2370) {
             obj->active = 2;
@@ -69,9 +69,9 @@ void x01_JumpSlideSlopeStoppedWait(Obj *obj) {
             obj->y.w += obj->velY * 256;
         }
         if (obj->velY > 0) {
-            obj->unk9C = 2;
-            obj->unk69 = 0;
-            obj->unk7++;
+            obj->groundState = 2;
+            obj->hitFlag = 0;
+            obj->substate3++;
         }
         if (obj->xRef->h.i > 2370) {
             obj->active = 2;
@@ -104,12 +104,12 @@ void x01_JumpSlideSlopeStoppedWait(Obj *obj) {
             obj->velY += 64;
             obj->y.w += obj->velY * 256;
         }
-        if (obj->unk69 == 1) {
+        if (obj->hitFlag == 1) {
             obj->rot = 0;
-            obj->unkB2 = 0;
-            obj->unk69 = 0;
+            obj->moveSpeed = 0;
+            obj->hitFlag = 0;
             *(s16 *)obj->padAE = -1;
-            obj->unk9C = 0;
+            obj->groundState = 0;
             landed = 1;
         } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
@@ -125,10 +125,10 @@ void x01_JumpSlideSlopeStoppedWait(Obj *obj) {
                 slope = -slope;
             }
             obj->rot = (-slope) & 255;
-            obj->unkB2 = slope;
+            obj->moveSpeed = slope;
             *(s16 *)obj->padAE = D_1F800284;
             obj->unkB6 = (u8)((u16)(-slope) << 2);
-            obj->unk9C = 0;
+            obj->groundState = 0;
             landed = 1;
         } else {
             landed = 0;
@@ -148,7 +148,7 @@ void x01_JumpSlideSlopeStoppedWait(Obj *obj) {
             /* Initialize the timer before advancing the state. */
             *(volatile s16 *)&obj->timer = 15;
             obj->velX = 592;
-            obj->unk7++;
+            obj->substate3++;
         } else {
             if (obj->xRef->h.i > 2370) {
                 obj->active = 2;
@@ -162,12 +162,12 @@ void x01_JumpSlideSlopeStoppedWait(Obj *obj) {
         break;
     case 3:
         Obj_MoveYByFacingTable(obj);
-        if (obj->unk69 == 1) {
+        if (obj->hitFlag == 1) {
             obj->rot = 0;
-            obj->unkB2 = 0;
-            obj->unk69 = 0;
+            obj->moveSpeed = 0;
+            obj->hitFlag = 0;
             *(s16 *)obj->padAE = -1;
-            obj->unk9C = 0;
+            obj->groundState = 0;
             landed = 1;
         } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
@@ -183,10 +183,10 @@ void x01_JumpSlideSlopeStoppedWait(Obj *obj) {
                 slope = -slope;
             }
             obj->rot = (-slope) & 255;
-            obj->unkB2 = slope;
+            obj->moveSpeed = slope;
             *(s16 *)obj->padAE = D_1F800284;
             obj->unkB6 = (u8)((u16)(-slope) << 2);
-            obj->unk9C = 0;
+            obj->groundState = 0;
             landed = 1;
         } else {
             landed = 0;
@@ -210,9 +210,9 @@ void x01_JumpSlideSlopeStoppedWait(Obj *obj) {
                 register s16 change asm("s1");
 
                 if (obj->dirFlags) {
-                    change = D_8013BC20[-obj->unkB2];
+                    change = D_8013BC20[-obj->moveSpeed];
                 } else {
-                    change = D_8013BC20[obj->unkB2];
+                    change = D_8013BC20[obj->moveSpeed];
                 }
                 obj->velX += change;
                 if (obj->velX > 768) {
@@ -229,7 +229,7 @@ void x01_JumpSlideSlopeStoppedWait(Obj *obj) {
             x01_AdvanceAnimReportRepeatFlagged(obj);
             if (obj->velX < 0) {
                 obj->velX = 0;
-                obj->unk7++;
+                obj->substate3++;
             }
         }
         if (obj->xRef->h.i > 2370) {
@@ -244,17 +244,17 @@ void x01_JumpSlideSlopeStoppedWait(Obj *obj) {
     case 4:
         /* Initialize the timer before advancing the state. */
         *(volatile s16 *)&obj->timer = 100;
-        *(s16 *)&obj->unkAC = 3;
-        obj->unk7++;
+        *(s16 *)&obj->actionId = 3;
+        obj->substate3++;
         obj->anim = D_8013CE6C;
         {
             u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
 
-            obj->unk6C = *box++;
-            obj->unk6E = *box++;
-            obj->unk70 = *box++;
-            obj->unk72 = *box;
-            obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->boxHalfW = *box++;
+            obj->boxW = *box++;
+            obj->boxHalfH = *box++;
+            obj->boxH = *box;
+            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
         }
         /* fall through */
     case 5:
@@ -262,18 +262,18 @@ void x01_JumpSlideSlopeStoppedWait(Obj *obj) {
         if (--obj->timer == -1) {
             if (!obj->variant) {
                 if (obj->dirFlags) {
-                    if (obj->unkB2 <= 0) {
+                    if (obj->moveSpeed <= 0) {
                         goto restart;
                     }
-                } else if (obj->unkB2 >= 0) {
+                } else if (obj->moveSpeed >= 0) {
                     goto restart;
                 }
                 obj->substate2 = 9;
-                obj->unk7 = 2;
+                obj->substate3 = 2;
             } else {
                 obj->substate2 = 9;
             restart:
-                obj->unk7 = 0;
+                obj->substate3 = 0;
             }
         }
         break;
@@ -282,33 +282,33 @@ void x01_JumpSlideSlopeStoppedWait(Obj *obj) {
 
 /* Play the waiting animation for 90 ticks and switch to state 8. */
 void x01_PlayWaitingAnim90Ticks(Obj *obj) {
-    switch (obj->unk7) {
+    switch (obj->substate3) {
     case 0:
         /* Start the timer before advancing the animation state. */
         *(volatile s16 *)&obj->timer = 90;
-        obj->unk9D = 0;
-        *(s16 *)&obj->unkAC = 1;
-        obj->unk7++;
+        obj->wallFlags = 0;
+        *(s16 *)&obj->actionId = 1;
+        obj->substate3++;
         obj->anim = D_8013CE64;
         {
             u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
 
-            obj->unk6C = *box++;
-            obj->unk6E = *box++;
-            obj->unk70 = *box++;
-            obj->unk72 = *box;
-            obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->boxHalfW = *box++;
+            obj->boxW = *box++;
+            obj->boxHalfH = *box++;
+            obj->boxH = *box;
+            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
         }
         break;
     case 1:
         if (!--obj->timer) {
-            obj->unk7++;
+            obj->substate3++;
         }
         x01_AdvanceAnimReportRepeatFlagged(obj);
         break;
     case 2:
         obj->substate2 = 8;
-        obj->unk7 = 0;
+        obj->substate3 = 0;
         break;
     }
 }
@@ -319,23 +319,23 @@ extern Frame8 *D_8013CE84;
 void x01_LaunchObjSpinApplyingGravity(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        obj->unkB = 1;
+        obj->fixedDepth = 1;
         obj->depth = 4;
         obj->active = 2;
         /* Set velocity and the movement table before advancing the state. */
         *(volatile s16 *)&obj->velY = -1024;
-        *(void *volatile *)&obj->unk28 = D_8007722C;
-        *(s16 *)&obj->unkAC = 9;
+        *(void *volatile *)&obj->moveTable = D_8007722C;
+        *(s16 *)&obj->actionId = 9;
         obj->substate2++;
         obj->anim = D_8013CE84;
         {
             u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
 
-            obj->unk6C = *box++;
-            obj->unk6E = *box++;
-            obj->unk70 = *box++;
-            obj->unk72 = *box;
-            obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->boxHalfW = *box++;
+            obj->boxW = *box++;
+            obj->boxHalfH = *box++;
+            obj->boxH = *box;
+            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
         }
         break;
     case 1:
@@ -363,23 +363,23 @@ void x01_SpawnCompObjSlideIn(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        obj->unk9D = 0;
+        obj->wallFlags = 0;
         Event_SetFlagAndSpawnMarker(0, 6);
         /* Start the delay and set priority before advancing the state. */
         *(volatile s16 *)&obj->timer = 30;
         *(volatile s8 *)&obj->depth = -7;
         obj->onFlaggedCell = 0;
-        *(s16 *)&obj->unkAC = 7;
+        *(s16 *)&obj->actionId = 7;
         obj->substate2++;
         obj->anim = D_8013CE7C;
         {
             u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
 
-            obj->unk6C = *box++;
-            obj->unk6E = *box++;
-            obj->unk70 = *box++;
-            obj->unk72 = *box;
-            obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->boxHalfW = *box++;
+            obj->boxW = *box++;
+            obj->boxHalfH = *box++;
+            obj->boxH = *box;
+            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
         }
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 16, obj->y.h.i + 8, 0);
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i - 16, obj->y.h.i + 8, 1);
@@ -435,12 +435,12 @@ void x01_SpawnCompObjSlideIn(Obj *obj) {
         }
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 16, obj->y.h.i + 8, 0);
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i - 16, obj->y.h.i + 8, 1);
-        if (obj->unk69 == 1) {
+        if (obj->hitFlag == 1) {
             obj->rot = 0;
-            obj->unkB2 = 0;
-            obj->unk69 = 0;
+            obj->moveSpeed = 0;
+            obj->hitFlag = 0;
             *(s16 *)obj->padAE = -1;
-            obj->unk9C = 0;
+            obj->groundState = 0;
             landed = 1;
         } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
@@ -456,10 +456,10 @@ void x01_SpawnCompObjSlideIn(Obj *obj) {
                 slope = -slope;
             }
             obj->rot = (-slope) & 255;
-            obj->unkB2 = slope;
+            obj->moveSpeed = slope;
             *(s16 *)obj->padAE = D_1F800284;
             obj->unkB6 = (u8)((u16)(-slope) << 2);
-            obj->unk9C = 0;
+            obj->groundState = 0;
             landed = 1;
         } else {
             landed = 0;
@@ -493,12 +493,12 @@ void x01_SpawnCompObjSlideIn(Obj *obj) {
             obj->timer = 30;
         }
         Obj_MoveYByFacingTable(obj);
-        if (obj->unk69 == 1) {
+        if (obj->hitFlag == 1) {
             obj->rot = 0;
-            obj->unkB2 = 0;
-            obj->unk69 = 0;
+            obj->moveSpeed = 0;
+            obj->hitFlag = 0;
             *(s16 *)obj->padAE = -1;
-            obj->unk9C = 0;
+            obj->groundState = 0;
             landed = 1;
         } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
@@ -514,10 +514,10 @@ void x01_SpawnCompObjSlideIn(Obj *obj) {
                 slope = -slope;
             }
             obj->rot = (-slope) & 255;
-            obj->unkB2 = slope;
+            obj->moveSpeed = slope;
             *(s16 *)obj->padAE = D_1F800284;
             obj->unkB6 = (u8)((u16)(-slope) << 2);
-            obj->unk9C = 0;
+            obj->groundState = 0;
             landed = 1;
         } else {
             landed = 0;
@@ -529,9 +529,9 @@ void x01_SpawnCompObjSlideIn(Obj *obj) {
                 register s16 change asm("s1");
 
                 if (data[8]) {
-                    change = D_8013BC20[-obj->unkB2];
+                    change = D_8013BC20[-obj->moveSpeed];
                 } else {
-                    change = D_8013BC20[obj->unkB2];
+                    change = D_8013BC20[obj->moveSpeed];
                 }
                 obj->velX += change;
                 if (obj->velX > 768) {
@@ -544,8 +544,8 @@ void x01_SpawnCompObjSlideIn(Obj *obj) {
         } else {
             obj->xRef->w += obj->velX * 256;
         }
-        if (obj->unk9D & 2) {
-            if (data[8] == (obj->unk9D & 1)) {
+        if (obj->wallFlags & 2) {
+            if (data[8] == (obj->wallFlags & 1)) {
                 obj->velX = 0;
             }
         } else {
@@ -559,16 +559,16 @@ void x01_SpawnCompObjSlideIn(Obj *obj) {
             }
         }
         if (obj->velX < 336) {
-            *(s16 *)&obj->unkAC = 8;
+            *(s16 *)&obj->actionId = 8;
             obj->anim = D_8013CE80;
             {
                 u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
 
-                obj->unk6C = *box++;
-                obj->unk6E = *box++;
-                obj->unk70 = *box++;
-                obj->unk72 = *box;
-                obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                obj->boxHalfW = *box++;
+                obj->boxW = *box++;
+                obj->boxHalfH = *box++;
+                obj->boxH = *box;
+                obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
             }
             if (obj->velX <= 0) {
                 D_800A5444 = 3;
@@ -578,25 +578,25 @@ void x01_SpawnCompObjSlideIn(Obj *obj) {
         break;
     case 6:
         /* Install the movement table before looking up the animation. */
-        *(void *volatile *)&obj->unk28 = D_80077214;
-        *(s16 *)&obj->unkAC = 6;
+        *(void *volatile *)&obj->moveTable = D_80077214;
+        *(s16 *)&obj->actionId = 6;
         obj->anim = D_8013CE78;
         {
             u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
 
-            obj->unk6C = *box++;
-            obj->unk6E = *box++;
-            obj->unk70 = *box++;
-            obj->unk72 = *box;
-            obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->boxHalfW = *box++;
+            obj->boxW = *box++;
+            obj->boxHalfH = *box++;
+            obj->boxH = *box;
+            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
         }
         Obj_MoveYByFacingTable(obj);
-        if (obj->unk69 == 1) {
+        if (obj->hitFlag == 1) {
             obj->rot = 0;
-            obj->unkB2 = 0;
-            obj->unk69 = 0;
+            obj->moveSpeed = 0;
+            obj->hitFlag = 0;
             *(s16 *)obj->padAE = -1;
-            obj->unk9C = 0;
+            obj->groundState = 0;
         } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
@@ -611,23 +611,23 @@ void x01_SpawnCompObjSlideIn(Obj *obj) {
                 slope = -slope;
             }
             obj->rot = (-slope) & 255;
-            obj->unkB2 = slope;
+            obj->moveSpeed = slope;
             *(s16 *)obj->padAE = D_1F800284;
             obj->unkB6 = (u8)((u16)(-slope) << 2);
-            obj->unk9C = 0;
+            obj->groundState = 0;
         }
         break;
     case 7:
-        *(s16 *)&obj->unkAC = 9;
+        *(s16 *)&obj->actionId = 9;
         obj->anim = D_8013CE84;
         {
             u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
 
-            obj->unk6C = *box++;
-            obj->unk6E = *box++;
-            obj->unk70 = *box++;
-            obj->unk72 = *box;
-            obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->boxHalfW = *box++;
+            obj->boxW = *box++;
+            obj->boxHalfH = *box++;
+            obj->boxH = *box;
+            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
         }
         obj->substate2++;
         break;
@@ -643,9 +643,9 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        obj->unk9C = 0;
+        obj->groundState = 0;
         Event_SetFlagAndSpawnMarker(0, 6);
-        obj->unk28 = D_80077214;
+        obj->moveTable = D_80077214;
         obj->depth = -7;
         obj->onFlaggedCell = 0;
         obj->rot = 0;
@@ -660,12 +660,12 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
         obj->y.w += obj->velY * 256;
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 16, obj->y.h.i + 8, 0);
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i - 16, obj->y.h.i + 8, 1);
-        if (obj->unk69 == 1) {
+        if (obj->hitFlag == 1) {
             obj->rot = 0;
-            obj->unkB2 = 0;
-            obj->unk69 = 0;
+            obj->moveSpeed = 0;
+            obj->hitFlag = 0;
             *(s16 *)obj->padAE = -1;
-            obj->unk9C = 0;
+            obj->groundState = 0;
             landed = 1;
         } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
@@ -681,10 +681,10 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
                 slope = -slope;
             }
             obj->rot = (-slope) & 255;
-            obj->unkB2 = slope;
+            obj->moveSpeed = slope;
             *(s16 *)obj->padAE = D_1F800284;
             obj->unkB6 = (u8)((u16)(-slope) << 2);
-            obj->unk9C = 0;
+            obj->groundState = 0;
             landed = 1;
         } else {
             landed = 0;
@@ -697,27 +697,27 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
         D_800A539E = 2;
         /* Set the delay before advancing the state. */
         *(volatile s16 *)&obj->timer = 4;
-        *(s16 *)&obj->unkAC = 6;
+        *(s16 *)&obj->actionId = 6;
         obj->substate2++;
         obj->anim = D_8013CE78;
         {
             u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
 
-            obj->unk6C = *box++;
-            obj->unk6E = *box++;
-            obj->unk70 = *box++;
-            obj->unk72 = *box;
-            obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->boxHalfW = *box++;
+            obj->boxW = *box++;
+            obj->boxHalfH = *box++;
+            obj->boxH = *box;
+            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
         }
         Obj_MoveYByFacingTable(obj);
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 16, obj->y.h.i + 8, 0);
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i - 16, obj->y.h.i + 8, 1);
-        if (obj->unk69 == 1) {
+        if (obj->hitFlag == 1) {
             obj->rot = 0;
-            obj->unkB2 = 0;
-            obj->unk69 = 0;
+            obj->moveSpeed = 0;
+            obj->hitFlag = 0;
             *(s16 *)obj->padAE = -1;
-            obj->unk9C = 0;
+            obj->groundState = 0;
         } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
@@ -732,27 +732,27 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
                 slope = -slope;
             }
             obj->rot = (-slope) & 255;
-            obj->unkB2 = slope;
+            obj->moveSpeed = slope;
             *(s16 *)obj->padAE = D_1F800284;
             obj->unkB6 = (u8)((u16)(-slope) << 2);
-            obj->unk9C = 0;
+            obj->groundState = 0;
         }
         break;
     case 3:
         if (--obj->timer == -1) {
             /* Set the delay before advancing the state. */
             *(volatile s16 *)&obj->timer = 8;
-            *(s16 *)&obj->unkAC = 7;
+            *(s16 *)&obj->actionId = 7;
             obj->substate2++;
             obj->anim = D_8013CE7C;
             {
                 u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
 
-                obj->unk6C = *box++;
-                obj->unk6E = *box++;
-                obj->unk70 = *box++;
-                obj->unk72 = *box;
-                obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                obj->boxHalfW = *box++;
+                obj->boxW = *box++;
+                obj->boxHalfH = *box++;
+                obj->boxH = *box;
+                obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
             }
             {
                 Obj *child;
@@ -778,12 +778,12 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
         Obj_MoveYByFacingTable(obj);
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 16, obj->y.h.i + 8, 0);
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i - 16, obj->y.h.i + 8, 1);
-        if (obj->unk69 == 1) {
+        if (obj->hitFlag == 1) {
             obj->rot = 0;
-            obj->unkB2 = 0;
-            obj->unk69 = 0;
+            obj->moveSpeed = 0;
+            obj->hitFlag = 0;
             *(s16 *)obj->padAE = -1;
-            obj->unk9C = 0;
+            obj->groundState = 0;
         } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
@@ -798,24 +798,24 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
                 slope = -slope;
             }
             obj->rot = (-slope) & 255;
-            obj->unkB2 = slope;
+            obj->moveSpeed = slope;
             *(s16 *)obj->padAE = D_1F800284;
             obj->unkB6 = (u8)((u16)(-slope) << 2);
-            obj->unk9C = 0;
+            obj->groundState = 0;
         }
         break;
     case 4:
         if (--obj->timer == -1) {
-            *(s16 *)&obj->unkAC = 8;
+            *(s16 *)&obj->actionId = 8;
             obj->anim = D_8013CE80;
             {
                 u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
 
-                obj->unk6C = *box++;
-                obj->unk6E = *box++;
-                obj->unk70 = *box++;
-                obj->unk72 = *box;
-                obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                obj->boxHalfW = *box++;
+                obj->boxW = *box++;
+                obj->boxHalfH = *box++;
+                obj->boxH = *box;
+                obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
             }
             obj->substate2++;
             obj->timer = 14;
@@ -823,12 +823,12 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
         Obj_MoveYByFacingTable(obj);
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 16, obj->y.h.i + 8, 0);
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i - 16, obj->y.h.i + 8, 1);
-        if (obj->unk69 == 1) {
+        if (obj->hitFlag == 1) {
             obj->rot = 0;
-            obj->unkB2 = 0;
-            obj->unk69 = 0;
+            obj->moveSpeed = 0;
+            obj->hitFlag = 0;
             *(s16 *)obj->padAE = -1;
-            obj->unk9C = 0;
+            obj->groundState = 0;
         } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
@@ -843,10 +843,10 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
                 slope = -slope;
             }
             obj->rot = (-slope) & 255;
-            obj->unkB2 = slope;
+            obj->moveSpeed = slope;
             *(s16 *)obj->padAE = D_1F800284;
             obj->unkB6 = (u8)((u16)(-slope) << 2);
-            obj->unk9C = 0;
+            obj->groundState = 0;
         }
         break;
     case 5:
@@ -854,12 +854,12 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
         obj->y.h.i += 3;
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 16, obj->y.h.i + 8, 0);
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i - 16, obj->y.h.i + 8, 1);
-        if (obj->unk69 == 1) {
+        if (obj->hitFlag == 1) {
             obj->rot = 0;
-            obj->unkB2 = 0;
-            obj->unk69 = 0;
+            obj->moveSpeed = 0;
+            obj->hitFlag = 0;
             *(s16 *)obj->padAE = -1;
-            obj->unk9C = 0;
+            obj->groundState = 0;
             landed = 1;
         } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
@@ -875,10 +875,10 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
                 slope = -slope;
             }
             obj->rot = (-slope) & 255;
-            obj->unkB2 = slope;
+            obj->moveSpeed = slope;
             *(s16 *)obj->padAE = D_1F800284;
             obj->unkB6 = (u8)((u16)(-slope) << 2);
-            obj->unk9C = 0;
+            obj->groundState = 0;
             landed = 1;
         } else {
             landed = 0;
@@ -898,20 +898,20 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
                     slope = -slope;
                 }
                 obj->rot = (-slope) & 255;
-                obj->unkB2 = slope;
+                obj->moveSpeed = slope;
                 *(s16 *)obj->padAE = D_1F800284;
                 obj->unkB6 = (u8)((u16)(-slope) << 2);
             }
-            obj->unk9C = 0;
+            obj->groundState = 0;
             if (obj->dirFlags) {
-                if (obj->unkB2 < 0) {
+                if (obj->moveSpeed < 0) {
                     obj->velX = 512;
                     obj->substate = 3;
                     obj->substate2 = 1;
                     data[8] = 1;
                     break;
                 }
-            } else if (obj->unkB2 >= 2) {
+            } else if (obj->moveSpeed >= 2) {
                 obj->velX = 512;
                 obj->substate = 3;
                 obj->substate2 = 1;
@@ -921,41 +921,41 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
         }
         if (--obj->timer == -1) {
             D_800A5444 = 3;
-            *(s16 *)&obj->unkAC = 6;
+            *(s16 *)&obj->actionId = 6;
             obj->anim = D_8013CE78;
             {
                 u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
 
-                obj->unk6C = *box++;
-                obj->unk6E = *box++;
-                obj->unk70 = *box++;
-                obj->unk72 = *box;
-                obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                obj->boxHalfW = *box++;
+                obj->boxW = *box++;
+                obj->boxHalfH = *box++;
+                obj->boxH = *box;
+                obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
             }
             obj->substate2++;
         }
         break;
     case 6:
-        *(s16 *)&obj->unkAC = 6;
+        *(s16 *)&obj->actionId = 6;
         obj->anim = D_8013CE78;
         {
             u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
 
-            obj->unk6C = *box++;
-            obj->unk6E = *box++;
-            obj->unk70 = *box++;
-            obj->unk72 = *box;
-            obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->boxHalfW = *box++;
+            obj->boxW = *box++;
+            obj->boxHalfH = *box++;
+            obj->boxH = *box;
+            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
         }
         Obj_MoveYByFacingTable(obj);
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 16, obj->y.h.i + 8, 0);
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i - 16, obj->y.h.i + 8, 1);
-        if (obj->unk69 == 1) {
+        if (obj->hitFlag == 1) {
             obj->rot = 0;
-            obj->unkB2 = 0;
-            obj->unk69 = 0;
+            obj->moveSpeed = 0;
+            obj->hitFlag = 0;
             *(s16 *)obj->padAE = -1;
-            obj->unk9C = 0;
+            obj->groundState = 0;
         } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
@@ -970,23 +970,23 @@ void x01_FallAdvanceTimedAnimsSwitch(Obj *obj) {
                 slope = -slope;
             }
             obj->rot = (-slope) & 255;
-            obj->unkB2 = slope;
+            obj->moveSpeed = slope;
             *(s16 *)obj->padAE = D_1F800284;
             obj->unkB6 = (u8)((u16)(-slope) << 2);
-            obj->unk9C = 0;
+            obj->groundState = 0;
         }
         break;
     case 7:
-        *(s16 *)&obj->unkAC = 9;
+        *(s16 *)&obj->actionId = 9;
         obj->anim = D_8013CE84;
         {
             u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
 
-            obj->unk6C = *box++;
-            obj->unk6E = *box++;
-            obj->unk70 = *box++;
-            obj->unk72 = *box;
-            obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->boxHalfW = *box++;
+            obj->boxW = *box++;
+            obj->boxHalfH = *box++;
+            obj->boxH = *box;
+            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
         }
         obj->substate2++;
         break;
@@ -1018,12 +1018,12 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        obj->unk9D = 0;
+        obj->wallFlags = 0;
         Sound_PlayGetChannel(15);
         obj->velY = -1024;
-        obj->unk28 = D_8007722C;
-        *(s16 *)&obj->unkAC = 10;
-        obj->unk69 = 0;
+        obj->moveTable = D_8007722C;
+        *(s16 *)&obj->actionId = 10;
+        obj->hitFlag = 0;
         obj->rot = 0;
         /* Read the phase before the facing and set both before the frame. */
         phase = *(volatile u8 *)&obj->substate2;
@@ -1038,20 +1038,20 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
         {
             u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
 
-            obj->unk6C = *box++;
-            obj->unk6E = *box++;
-            obj->unk70 = *box++;
-            obj->unk72 = *box;
-            obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->boxHalfW = *box++;
+            obj->boxW = *box++;
+            obj->boxHalfH = *box++;
+            obj->boxH = *box;
+            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
         }
         /* fall through */
     case 1:
         motion = (BounceState *)&obj->animSelect;
-        if (obj->unk28) {
+        if (obj->moveTable) {
             Obj_MoveXByTable(obj, 1 - obj->dirFlags);
         }
-        if ((obj->unk9D & 2) && obj->dirFlags != (obj->unk9D & 1)) {
-            obj->unk28 = NULL;
+        if ((obj->wallFlags & 2) && obj->dirFlags != (obj->wallFlags & 1)) {
+            obj->moveTable = NULL;
         }
         if (obj->dirFlags == 1) {
             motion->offset = 16;
@@ -1060,22 +1060,22 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
         }
         if (Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + motion->offset,
                           obj->y.h.i, (s16)(1 - obj->dirFlags))) {
-            obj->unk28 = NULL;
+            obj->moveTable = NULL;
         }
         obj->velY += 64;
         obj->y.w += obj->velY * 256;
         if (obj->velY > 0) {
-            obj->unk69 = 0;
+            obj->hitFlag = 0;
             obj->substate2++;
         }
         break;
     case 2:
         motion = (BounceState *)&obj->animSelect;
-        if (obj->unk28) {
+        if (obj->moveTable) {
             Obj_MoveXByTable(obj, 1 - obj->dirFlags);
         }
-        if ((obj->unk9D & 2) && obj->dirFlags != (obj->unk9D & 1)) {
-            obj->unk28 = NULL;
+        if ((obj->wallFlags & 2) && obj->dirFlags != (obj->wallFlags & 1)) {
+            obj->moveTable = NULL;
         }
         if (obj->dirFlags == 1) {
             motion->offset = 16;
@@ -1084,16 +1084,16 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
         }
         if (Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + motion->offset,
                           obj->y.h.i, (s16)(1 - obj->dirFlags))) {
-            obj->unk28 = NULL;
+            obj->moveTable = NULL;
         }
         obj->velY += 64;
         obj->y.w += obj->velY * 256;
-        if (obj->unk69 == 1) {
+        if (obj->hitFlag == 1) {
             obj->rot = 0;
-            obj->unkB2 = 0;
-            obj->unk69 = 0;
+            obj->moveSpeed = 0;
+            obj->hitFlag = 0;
             *(s16 *)obj->padAE = -1;
-            obj->unk9C = 0;
+            obj->groundState = 0;
             landed = 1;
         } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
@@ -1109,16 +1109,16 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
                 slope = -slope;
             }
             obj->rot = (-slope) & 255;
-            obj->unkB2 = slope;
+            obj->moveSpeed = slope;
             *(s16 *)obj->padAE = D_1F800284;
             obj->unkB6 = (u8)((u16)(-slope) << 2);
-            obj->unk9C = 0;
+            obj->groundState = 0;
             landed = 1;
         } else {
             landed = 0;
         }
         if (landed) {
-            if (!obj->unk28) {
+            if (!obj->moveTable) {
                 /* Keep the timer before the frame index. The separate frame
                  * blocks on all three recovery paths stop GCC from merging
                  * their stores before it schedules the angle update. */
@@ -1126,7 +1126,7 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
 
                 obj->substate2 = 4;
                 *(volatile s16 *)&obj->timer = 360;
-                *(s16 *)&obj->unkAC = 5;
+                *(s16 *)&obj->actionId = 5;
                 obj->rot = angle;
                 do {
                     obj->anim = D_8013CE74;
@@ -1134,11 +1134,11 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
                 {
                     u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
 
-                    obj->unk6C = *box++;
-                    obj->unk6E = *box++;
-                    obj->unk70 = *box++;
-                    obj->unk72 = *box;
-                    obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                    obj->boxHalfW = *box++;
+                    obj->boxW = *box++;
+                    obj->boxHalfH = *box++;
+                    obj->boxH = *box;
+                    obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
                 }
 #ifndef VERSION_JP
                 Effect_SpawnOverlaySpriteChild((u8 *)obj);
@@ -1147,20 +1147,20 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
                 obj->active = 3;
                 obj->velY = -640;
                 obj->rot = 0;
-                obj->unk28 = D_80077214;
+                obj->moveTable = D_80077214;
                 obj->substate2++;
                 state->remaining = 1;
-                obj->unk69 = 0;
-                *(s16 *)&obj->unkAC = 4;
+                obj->hitFlag = 0;
+                *(s16 *)&obj->actionId = 4;
                 obj->anim = D_8013CE70;
                 {
                     u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
 
-                    obj->unk6C = *box++;
-                    obj->unk6E = *box++;
-                    obj->unk70 = *box++;
-                    obj->unk72 = *box;
-                    obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                    obj->boxHalfW = *box++;
+                    obj->boxW = *box++;
+                    obj->boxHalfH = *box++;
+                    obj->boxH = *box;
+                    obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
                 }
             }
         }
@@ -1172,11 +1172,11 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
             obj->rot = (obj->rot + 20) & 255;
         }
         motion = (BounceState *)&obj->animSelect;
-        if (obj->unk28) {
+        if (obj->moveTable) {
             Obj_MoveXByTable(obj, 1 - obj->dirFlags);
         }
-        if ((obj->unk9D & 2) && obj->dirFlags != (obj->unk9D & 1)) {
-            obj->unk28 = NULL;
+        if ((obj->wallFlags & 2) && obj->dirFlags != (obj->wallFlags & 1)) {
+            obj->moveTable = NULL;
         }
         if (obj->dirFlags == 1) {
             motion->offset = 16;
@@ -1185,19 +1185,19 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
         }
         if (Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + motion->offset,
                           obj->y.h.i, (s16)(1 - obj->dirFlags))) {
-            obj->unk28 = NULL;
+            obj->moveTable = NULL;
         }
         obj->velY += 48;
         obj->y.w += obj->velY * 256;
         if (obj->velY <= 0) {
             break;
         }
-        if (obj->unk69 == 1) {
+        if (obj->hitFlag == 1) {
             obj->rot = 0;
-            obj->unkB2 = 0;
-            obj->unk69 = 0;
+            obj->moveSpeed = 0;
+            obj->hitFlag = 0;
             *(s16 *)obj->padAE = -1;
-            obj->unk9C = 0;
+            obj->groundState = 0;
             landed = 1;
         } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
@@ -1213,37 +1213,37 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
                 slope = -slope;
             }
             obj->rot = (-slope) & 255;
-            obj->unkB2 = slope;
+            obj->moveSpeed = slope;
             *(s16 *)obj->padAE = D_1F800284;
             obj->unkB6 = (u8)((u16)(-slope) << 2);
-            obj->unk9C = 0;
+            obj->groundState = 0;
             landed = 1;
         } else {
             landed = 0;
         }
         if (landed) {
-            if (!obj->unk28) {
+            if (!obj->moveTable) {
                 obj->rot = state->angle;
                 obj->substate2 = 4;
                 *(volatile s16 *)&obj->timer = 360;
-                *(s16 *)&obj->unkAC = 5;
+                *(s16 *)&obj->actionId = 5;
                 do {
                     obj->anim = D_8013CE74;
                 } while (0);
                 {
                     u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
 
-                    obj->unk6C = *box++;
-                    obj->unk6E = *box++;
-                    obj->unk70 = *box++;
-                    obj->unk72 = *box;
-                    obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                    obj->boxHalfW = *box++;
+                    obj->boxW = *box++;
+                    obj->boxHalfH = *box++;
+                    obj->boxH = *box;
+                    obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
                 }
 #ifndef VERSION_JP
                 Effect_SpawnOverlaySpriteChild((u8 *)obj);
 #endif
             } else if (state->remaining--) {
-                obj->unk28 = D_800771FC;
+                obj->moveTable = D_800771FC;
                 obj->velY -= 128;
                 obj->velY = ~obj->velY;
                 obj->velY++;
@@ -1251,18 +1251,18 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
                 obj->rot = state->angle;
                 obj->substate2++;
                 obj->timer = 360;
-                *(s16 *)&obj->unkAC = 5;
+                *(s16 *)&obj->actionId = 5;
                 do {
                     obj->anim = D_8013CE74;
                 } while (0);
                 {
                     u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
 
-                    obj->unk6C = *box++;
-                    obj->unk6E = *box++;
-                    obj->unk70 = *box++;
-                    obj->unk72 = *box;
-                    obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                    obj->boxHalfW = *box++;
+                    obj->boxW = *box++;
+                    obj->boxHalfH = *box++;
+                    obj->boxH = *box;
+                    obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
                 }
 #ifndef VERSION_JP
                 Effect_SpawnOverlaySpriteChild((u8 *)obj);
@@ -1272,26 +1272,26 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
         break;
     case 4:
         if (--obj->timer == -1) {
-            *(s16 *)&obj->unkAC = 11;
+            *(s16 *)&obj->actionId = 11;
             obj->substate2++;
             obj->anim = D_8013CE8C;
             {
                 u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
 
-                obj->unk6C = *box++;
-                obj->unk6E = *box++;
-                obj->unk70 = *box++;
-                obj->unk72 = *box;
-                obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                obj->boxHalfW = *box++;
+                obj->boxW = *box++;
+                obj->boxHalfH = *box++;
+                obj->boxH = *box;
+                obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
             }
         }
         obj->y.h.i += 2;
-        if (obj->unk69 == 1) {
+        if (obj->hitFlag == 1) {
             obj->rot = 0;
-            obj->unkB2 = 0;
-            obj->unk69 = 0;
+            obj->moveSpeed = 0;
+            obj->hitFlag = 0;
             *(s16 *)obj->padAE = -1;
-            obj->unk9C = 0;
+            obj->groundState = 0;
         } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
@@ -1306,10 +1306,10 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
                 slope = -slope;
             }
             obj->rot = (-slope) & 255;
-            obj->unkB2 = slope;
+            obj->moveSpeed = slope;
             *(s16 *)obj->padAE = D_1F800284;
             obj->unkB6 = (u8)((u16)(-slope) << 2);
-            obj->unk9C = 0;
+            obj->groundState = 0;
         }
         break;
     case 5:
@@ -1319,26 +1319,26 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
 #endif
             /* Reset the timer before advancing the state. */
             *(volatile s16 *)&obj->timer = 120;
-            *(s16 *)&obj->unkAC = 12;
+            *(s16 *)&obj->actionId = 12;
             obj->substate2++;
             obj->anim = D_8013CE90;
             {
                 u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
 
-                obj->unk6C = *box++;
-                obj->unk6E = *box++;
-                obj->unk70 = *box++;
-                obj->unk72 = *box;
-                obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                obj->boxHalfW = *box++;
+                obj->boxW = *box++;
+                obj->boxHalfH = *box++;
+                obj->boxH = *box;
+                obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
             }
         }
         obj->y.h.i += 2;
-        if (obj->unk69 == 1) {
+        if (obj->hitFlag == 1) {
             obj->rot = 0;
-            obj->unkB2 = 0;
-            obj->unk69 = 0;
+            obj->moveSpeed = 0;
+            obj->hitFlag = 0;
             *(s16 *)obj->padAE = -1;
-            obj->unk9C = 0;
+            obj->groundState = 0;
         } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
@@ -1353,10 +1353,10 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
                 slope = -slope;
             }
             obj->rot = (-slope) & 255;
-            obj->unkB2 = slope;
+            obj->moveSpeed = slope;
             *(s16 *)obj->padAE = D_1F800284;
             obj->unkB6 = (u8)((u16)(-slope) << 2);
-            obj->unk9C = 0;
+            obj->groundState = 0;
         }
         break;
     case 6:
@@ -1364,26 +1364,26 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
         if (--obj->timer == -1) {
             /* Reset the timer before advancing the state. */
             *(volatile s16 *)&obj->timer = 60;
-            *(s16 *)&obj->unkAC = 13;
+            *(s16 *)&obj->actionId = 13;
             obj->substate2++;
             obj->anim = D_8013CE94;
             {
                 u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
 
-                obj->unk6C = *box++;
-                obj->unk6E = *box++;
-                obj->unk70 = *box++;
-                obj->unk72 = *box;
-                obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+                obj->boxHalfW = *box++;
+                obj->boxW = *box++;
+                obj->boxHalfH = *box++;
+                obj->boxH = *box;
+                obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
             }
         }
         obj->y.h.i += 2;
-        if (obj->unk69 == 1) {
+        if (obj->hitFlag == 1) {
             obj->rot = 0;
-            obj->unkB2 = 0;
-            obj->unk69 = 0;
+            obj->moveSpeed = 0;
+            obj->hitFlag = 0;
             *(s16 *)obj->padAE = -1;
-            obj->unk9C = 0;
+            obj->groundState = 0;
         } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
@@ -1398,10 +1398,10 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
                 slope = -slope;
             }
             obj->rot = (-slope) & 255;
-            obj->unkB2 = slope;
+            obj->moveSpeed = slope;
             *(s16 *)obj->padAE = D_1F800284;
             obj->unkB6 = (u8)((u16)(-slope) << 2);
-            obj->unk9C = 0;
+            obj->groundState = 0;
         }
         break;
     case 7:
@@ -1412,17 +1412,17 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
             obj->state = 1;
             obj->substate = 3;
             obj->substate2 = 0;
-            obj->unk7 = 0;
-            obj->unk69 = 0;
+            obj->substate3 = 0;
+            obj->hitFlag = 0;
             obj->onFlaggedCell = 0;
         }
         obj->y.h.i += 2;
-        if (obj->unk69 == 1) {
+        if (obj->hitFlag == 1) {
             obj->rot = 0;
-            obj->unkB2 = 0;
-            obj->unk69 = 0;
+            obj->moveSpeed = 0;
+            obj->hitFlag = 0;
             *(s16 *)obj->padAE = -1;
-            obj->unk9C = 0;
+            obj->groundState = 0;
         } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
 
@@ -1437,10 +1437,10 @@ void x01_JumpBackwardsSpinBouncesResume(Obj *obj) {
                 slope = -slope;
             }
             obj->rot = (-slope) & 255;
-            obj->unkB2 = slope;
+            obj->moveSpeed = slope;
             *(s16 *)obj->padAE = D_1F800284;
             obj->unkB6 = (u8)((u16)(-slope) << 2);
-            obj->unk9C = 0;
+            obj->groundState = 0;
         }
         break;
     }
@@ -1453,32 +1453,32 @@ void x01_EnterScreenEdgeLandSwitch(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        obj->unk9D = 0;
-        obj->unk69 = 0;
-        obj->unk28 = D_80077250;
+        obj->wallFlags = 0;
+        obj->hitFlag = 0;
+        obj->moveTable = D_80077250;
         obj->unkC4 = obj->dirFlags;
         if (!obj->variant) {
             obj->substate2 = 2;
-            *(s16 *)&obj->unkAC = 0;
+            *(s16 *)&obj->actionId = 0;
             obj->y.h.i = D_1F80017A[0] - 240;
         } else {
             if (obj->variant == 2) {
-                *(s16 *)&obj->unkAC = 14;
+                *(s16 *)&obj->actionId = 14;
                 obj->substate2++;
             } else {
-                *(s16 *)&obj->unkAC = 0;
+                *(s16 *)&obj->actionId = 0;
                 obj->substate2++;
             }
         }
-        obj->anim = D_8013CE60[*(s16 *)&obj->unkAC];
+        obj->anim = D_8013CE60[*(s16 *)&obj->actionId];
         {
             u8 *box = D_8013BB38[((Frame8 *)obj->anim)->unk2];
 
-            obj->unk6C = *box++;
-            obj->unk6E = *box++;
-            obj->unk70 = *box++;
-            obj->unk72 = *box;
-            obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->boxHalfW = *box++;
+            obj->boxW = *box++;
+            obj->boxHalfH = *box++;
+            obj->boxH = *box;
+            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
         }
         break;
     case 1:
@@ -1499,12 +1499,12 @@ void x01_EnterScreenEdgeLandSwitch(Obj *obj) {
             }
         }
         Obj_MoveYByFacingTable(obj);
-        if (obj->unk69 == 1) {
+        if (obj->hitFlag == 1) {
             obj->rot = 0;
-            obj->unkB2 = 0;
-            obj->unk69 = 0;
+            obj->moveSpeed = 0;
+            obj->hitFlag = 0;
             *(s16 *)obj->padAE = -1;
-            obj->unk9C = 0;
+            obj->groundState = 0;
             landed = 1;
         } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             s16 slope;
@@ -1520,10 +1520,10 @@ void x01_EnterScreenEdgeLandSwitch(Obj *obj) {
                 slope = -slope;
             }
             obj->rot = (-slope) & 255;
-            obj->unkB2 = slope;
+            obj->moveSpeed = slope;
             *(s16 *)obj->padAE = D_1F800284;
             obj->unkB6 = (u8)((u16)(-slope) << 2);
-            obj->unk9C = 0;
+            obj->groundState = 0;
             landed = 1;
         } else {
             landed = 0;
@@ -1541,12 +1541,12 @@ void x01_EnterScreenEdgeLandSwitch(Obj *obj) {
             Obj_DispatchIfVisible(obj);
             Obj_MoveByFacingTable(obj);
             x01_AdvanceAnimReportRepeatFlagged(obj);
-            if (obj->unk69 == 1) {
+            if (obj->hitFlag == 1) {
                 obj->rot = 0;
-                obj->unkB2 = 0;
-                obj->unk69 = 0;
+                obj->moveSpeed = 0;
+                obj->hitFlag = 0;
                 *(s16 *)obj->padAE = -1;
-                obj->unk9C = 0;
+                obj->groundState = 0;
             } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
                 s16 slope;
 
@@ -1561,30 +1561,30 @@ void x01_EnterScreenEdgeLandSwitch(Obj *obj) {
                     slope = -slope;
                 }
                 obj->rot = (-slope) & 255;
-                obj->unkB2 = slope;
+                obj->moveSpeed = slope;
                 *(s16 *)obj->padAE = D_1F800284;
                 data[1] = (u8)((u16)(-slope) << 2);
-                obj->unk9C = 0;
+                obj->groundState = 0;
             }
             if ((u16)(obj->xRef->h.i - 48 - D_1F800176) < 224) {
                 obj->substate2 = 8;
-                obj->unk7 = 0;
+                obj->substate3 = 0;
                 obj->substate++;
                 if (obj->dirFlags) {
-                    if (obj->unkB2 > 0) {
+                    if (obj->moveSpeed > 0) {
                         obj->substate2 = 9;
-                        obj->unk7 = 2;
+                        obj->substate3 = 2;
                     }
-                } else if (obj->unkB2 < 0) {
+                } else if (obj->moveSpeed < 0) {
                     obj->substate2 = 9;
-                    obj->unk7 = 2;
+                    obj->substate3 = 2;
                 }
             }
             break;
         case 1:
             if (Obj_DispatchIfVisible(obj)) {
                 obj->substate2 = 9;
-                obj->unk7 = 0;
+                obj->substate3 = 0;
                 obj->substate++;
             }
             break;
@@ -1617,16 +1617,16 @@ void x01_DispatchObjBehaviorShakeBriefly(Obj *obj) {
             } else {
                 data->offset = -16;
             }
-            obj->unk6C = 10;
-            obj->unk6E = 20;
-            obj->unk70 = 16;
+            obj->boxHalfW = 10;
+            obj->boxW = 20;
+            obj->boxHalfH = 16;
             /* Finish writing the bounds before reading the model. */
-            *(volatile s16 *)&obj->unk72 = 32;
+            *(volatile s16 *)&obj->boxH = 32;
             obj->model = D_1F8002D0;
-            obj->unk1E = 1;
-            obj->unkA = 2;
-            obj->unkD = 0;
-            obj->unk69 = 0;
+            obj->tpage = 1;
+            obj->drawMode = 2;
+            obj->renderFlags = 0;
+            obj->hitFlag = 0;
             obj->onFlaggedCell = 0;
             obj->depth = -9;
             data->unk1 = 0;
@@ -1648,7 +1648,7 @@ void x01_DispatchObjBehaviorShakeBriefly(Obj *obj) {
             }
             break;
         }
-        if (!obj->unk9E) {
+        if (!obj->contactState) {
             switch (obj->substate) {
             case 0:
             case 1:
@@ -1710,12 +1710,12 @@ void x01_DispatchObjBehaviorShakeBriefly(Obj *obj) {
 
                 obj->xRef->h.i = left + jitter;
                 if (!--obj->pad9F[0]) {
-                    obj->unk9E = 0;
+                    obj->contactState = 0;
                     obj->xRef->h.i = obj->lastAnimIndex;
                 }
             }
         }
-        obj->unk9D = 0;
+        obj->wallFlags = 0;
         break;
     case 2:
         switch (obj->substate) {
@@ -1780,22 +1780,22 @@ void x01_RotRootChainDetachSpawn(Obj *obj) {
         obj->brightness = obj->dirFlags;
         obj->dirFlags = 0;
 #endif
-        obj->unkD = 0;
-        obj->unk6C = D_8013BC60[obj->subtype * 10];
-        obj->unk6E = D_8013BC62[obj->subtype * 10];
-        obj->unk70 = D_8013BC64[obj->subtype * 10];
-        obj->unk72 = D_8013BC66[obj->subtype * 10];
-        obj->unk1E = D_8013BC68[obj->subtype * 10];
+        obj->renderFlags = 0;
+        obj->boxHalfW = D_8013BC60[obj->subtype * 10];
+        obj->boxW = D_8013BC62[obj->subtype * 10];
+        obj->boxHalfH = D_8013BC64[obj->subtype * 10];
+        obj->boxH = D_8013BC66[obj->subtype * 10];
+        obj->tpage = D_8013BC68[obj->subtype * 10];
         obj->model = D_1F8002C8[D_8013BC6C[obj->subtype * 5]];
-        *(s16 *)&obj->unkAC = D_8013BC6A[obj->subtype * 10];
-        obj->anim = D_8013BC70[obj->subtype * 5][*(s16 *)&obj->unkAC];
+        *(s16 *)&obj->actionId = D_8013BC6A[obj->subtype * 10];
+        obj->anim = D_8013BC70[obj->subtype * 5][*(s16 *)&obj->actionId];
         Anim_ReloadCountdown(obj);
         if (!obj->child) {
             obj->active = 1;
         } else {
             obj->active = 3;
         }
-        obj->unkA = 2;
+        obj->drawMode = 2;
         obj->onFlaggedCell = 0;
         obj->rot = 0;
         if (obj->parent) {
@@ -1864,7 +1864,7 @@ void x01_RotRootChainDetachSpawn(Obj *obj) {
             switch (obj->substate2) {
             case 0:
                 obj->velY = -1024;
-                obj->unk28 = D_8007722C;
+                obj->moveTable = D_8007722C;
                 obj->dirFlags &= 1;
                 obj->substate2++;
                 break;
@@ -1907,15 +1907,15 @@ void x01_FollowGroundTipEdgeWait(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
-        obj->unk6C = 32;
-        obj->unk6E = 64;
-        obj->unk70 = 24;
-        obj->unk72 = 56;
-        obj->unk69 = 0;
+        obj->boxHalfW = 32;
+        obj->boxW = 64;
+        obj->boxHalfH = 24;
+        obj->boxH = 56;
+        obj->hitFlag = 0;
         obj->animSelect = obj->brightness;
         obj->brightness = 0;
-        obj->unk84 = 0;
-        obj->unk88 = -1024;
+        obj->rotX = 0;
+        obj->rotY = -1024;
         obj->rot = 0;
         break;
     case 1:
@@ -1974,7 +1974,7 @@ void x01_FollowGroundTipEdgeWait(Obj *obj) {
             obj->xRef->w -= obj->velX * 256;
             obj->y.h.i += 3;
             if (!Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 24)) {
-                obj->unk69 = 0;
+                obj->hitFlag = 0;
                 obj->velY = 0;
                 obj->substate++;
             } else {
@@ -2005,7 +2005,7 @@ void x01_FollowGroundTipEdgeWait(Obj *obj) {
             }
             obj->y.w += obj->velY * 256;
             Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 32, obj->y.h.i, 0);
-            if (obj->unk69 || Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 24)) {
+            if (obj->hitFlag || Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 24)) {
                 Sound_Play(5, 0);
                 obj->substate++;
                 D_8009C216 = 2;
@@ -2120,7 +2120,7 @@ void x01_MoveLeftBounceObjContacts(Obj *obj) {
         obj->xRef->w += obj->velX2 * 256;
         obj->y.w += obj->velY2 * 256;
         obj->velY2 += 48;
-        if (obj->unk69 || Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + obj->unk72 - obj->unk70)) {
+        if (obj->hitFlag || Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + obj->boxH - obj->boxHalfH)) {
             obj->velY2 = -768;
             obj->substate2 = 1;
         }
@@ -2138,12 +2138,12 @@ void x01_FollowGroundVisAdvanceCam(Obj *obj) {
         obj->dirFlags = 1;
         obj->y.h.i += 4;
         if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
-            obj->unk84 = (-D_1F80027E * 4) & 255;
+            obj->rotX = (-D_1F80027E * 4) & 255;
         }
         /* Clear rotation and mode before advancing the state. */
         *(volatile s32 *)&obj->rot = 0;
-        *(volatile s16 *)&obj->unkB0 = 0;
-        *(s16 *)&obj->unkAC = 0;
+        *(volatile s16 *)&obj->slopeAngle = 0;
+        *(s16 *)&obj->actionId = 0;
         obj->substate2++;
         obj->anim = D_8013DAB8;
         Anim_ReloadCountdown(obj);
@@ -2151,7 +2151,7 @@ void x01_FollowGroundVisAdvanceCam(Obj *obj) {
     case 1:
         obj->y.h.i += 4;
         if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
-            obj->unk84 = (-D_1F80027E * 4) & 255;
+            obj->rotX = (-D_1F80027E * 4) & 255;
         }
         if (obj->inView) {
             obj->substate2++;
@@ -2180,8 +2180,8 @@ void x01_FollowSlopeDistinguishBlockedPath(Obj *obj) {
     case 0:
         obj->active = 1;
         /* Install the movement table before the animation. */
-        *(void *volatile *)&obj->unk28 = D_8007725C;
-        *(s16 *)&obj->unkAC = 3;
+        *(void *volatile *)&obj->moveTable = D_8007725C;
+        *(s16 *)&obj->actionId = 3;
         obj->anim = D_8013DAC4;
         Anim_ReloadCountdown(obj);
         obj->unkB6 = 0;
@@ -2199,12 +2199,12 @@ void x01_FollowSlopeDistinguishBlockedPath(Obj *obj) {
             work[1] = 0;
             obj->substate = 2;
             obj->substate2 = 0;
-            obj->unkB0 = 0;
+            obj->slopeAngle = 0;
             break;
         }
         if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
             ground = 1;
-            obj->unk84 = (-D_1F80027E * 4) & 255;
+            obj->rotX = (-D_1F80027E * 4) & 255;
         } else {
             ground = 0;
         }
@@ -2212,9 +2212,9 @@ void x01_FollowSlopeDistinguishBlockedPath(Obj *obj) {
             work[1] = 0;
             obj->substate = 2;
             obj->substate2 = 0;
-            obj->unkB0 = 1;
+            obj->slopeAngle = 1;
         }
-        obj->rot = obj->unk84;
+        obj->rot = obj->rotX;
         break;
     }
     if (obj->y.h.i < -1538 && obj->xRef->h.i < 1347) {

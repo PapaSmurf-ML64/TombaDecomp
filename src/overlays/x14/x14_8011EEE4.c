@@ -6,12 +6,12 @@ extern u8 D_80125454[];
 void x14_SelectSingleSpawnThreeSpawn(Obj *obj) {
     X14EventWork *work = (X14EventWork *)&obj->animSelect;
 
-    switch (obj->unk7) {
+    switch (obj->substate3) {
     case 0:
 #ifdef VERSION_JP
-        if (obj->unk38 < 128) {
+        if (obj->originZ < 128) {
 #else
-        if (obj->unk38 < 128 && g_Area != 7) {
+        if (obj->originZ < 128 && g_Area != 7) {
 #endif
             work->variant = D_80125454[Rand() & 15];
             if (work->variant == 0) {
@@ -23,15 +23,15 @@ void x14_SelectSingleSpawnThreeSpawn(Obj *obj) {
             work->variant = 0;
             work->repeats = 2;
         }
-        work->angle = (u8)obj->unk38;
+        work->angle = (u8)obj->originZ;
         x14_LoadAnimFourBoundingValues(obj, 20);
-        obj->unk7++;
+        obj->substate3++;
         x14_PlayAreaSound();
         break;
     case 1:
         if (Anim_Tick(obj)) {
             x14_LoadAnimFourBoundingValues(obj, 21);
-            obj->unk7++;
+            obj->substate3++;
         }
         break;
     case 2:
@@ -46,7 +46,7 @@ void x14_SelectSingleSpawnThreeSpawn(Obj *obj) {
 #ifndef VERSION_JP
             x14_SpawnChildParentPosSubstate(obj);
 #endif
-            obj->unk7++;
+            obj->substate3++;
             x14_PlayAreaSound2();
         }
         break;
@@ -55,17 +55,17 @@ void x14_SelectSingleSpawnThreeSpawn(Obj *obj) {
             if (work->repeats) {
                 work->repeats--;
                 if (work->repeats == 1) {
-                    work->angle = (obj->unk38 + 16) & 0xFF;
+                    work->angle = (obj->originZ + 16) & 0xFF;
                 } else {
-                    work->angle = (obj->unk38 - 16) & 0xFF;
+                    work->angle = (obj->originZ - 16) & 0xFF;
                 }
-                obj->unk7 = 2;
+                obj->substate3 = 2;
                 x14_LoadAnimFourBoundingValues(obj, 21);
             } else {
                 X14Timing *timing = (X14Timing *)obj->child;
                 s32 index = *(s16 *)obj->padAE;
 
-                obj->unk7++;
+                obj->substate3++;
                 timing += index;
                 obj->timer = timing->delay;
                 x14_LoadAnimFourBoundingValues(obj, 18);
@@ -77,7 +77,7 @@ void x14_SelectSingleSpawnThreeSpawn(Obj *obj) {
         if (--obj->timer == -1) {
             obj->substate++;
             obj->substate2 = 0;
-            obj->unk7 = 0;
+            obj->substate3 = 0;
         }
         break;
     }

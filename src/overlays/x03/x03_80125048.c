@@ -22,31 +22,31 @@ void x03_AltWalkingWaitingTurningObstacle(Obj *obj) {
     s16 *state = (s16 *)((u8 *)obj + 0xB4);
     u16 timer;
 
-    switch (obj->unk7) {
+    switch (obj->substate3) {
     case 0:
         if ((s16)Obj_IsRightOfCamera(obj) != obj->dirFlags) {
-            obj->unk7 = 3;
+            obj->substate3 = 3;
             if (state[0]) {
-                obj->unk28 = D_80077244;
+                obj->moveTable = D_80077244;
                 ANIM(obj) = 15;
             } else {
                 ANIM(obj) = 30;
-                obj->unk28 = D_80077208;
+                obj->moveTable = D_80077208;
             }
             goto startAnimation;
         }
-        obj->unk7++;
+        obj->substate3++;
         break;
     case 1:
-        obj->unk7++;
+        obj->substate3++;
         if (state[0]) {
             timer = D_801350A4[Rand() & 7];
-            obj->unk28 = D_80077244;
+            obj->moveTable = D_80077244;
             ANIM(obj) = 8;
         } else {
             timer = D_8013509C[Rand() & 7];
             ANIM(obj) = 1;
-            obj->unk28 = D_80077208;
+            obj->moveTable = D_80077208;
         }
 setTimer:
         obj->timer = timer;
@@ -80,20 +80,20 @@ setTimer:
                 }
             rangeChecked:
                 if (inRange && (Rand() & 1)) {
-                    obj->unk7 = 0;
+                    obj->substate3 = 0;
                     obj->substate2++;
                     break;
                 }
             }
-            obj->unk7 = 5;
+            obj->substate3 = 5;
             if (state[0]) {
                 timer = D_8013509C[Rand() & 7];
                 ANIM(obj) = 7;
-                obj->unk28 = D_80077244;
+                obj->moveTable = D_80077244;
             } else {
                 timer = D_8013507C[Rand() & 7];
                 ANIM(obj) = 0;
-                obj->unk28 = D_80077208;
+                obj->moveTable = D_80077208;
             }
             goto setTimer;
         }
@@ -102,8 +102,8 @@ setTimer:
         {
             u8 turn;
 
-            if (obj->unk69 == 1) {
-                obj->unk69 = 0;
+            if (obj->hitFlag == 1) {
+                obj->hitFlag = 0;
             } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14)) {
                 if (ANIM(obj) >= 12) {
                     obj->rot = 0;
@@ -121,7 +121,7 @@ setTimer:
             }
         }
         if (x03_Probe24UnitsAheadWall(obj, (s16)obj->dirFlags)) {
-            obj->unk7++;
+            obj->substate3++;
             if (state[0]) {
                 ANIM(obj) = 15;
             } else {
@@ -135,9 +135,9 @@ setTimer:
         break;
     case 3:
         if (Anim_Tick(obj)) {
-            obj->unk22 = 30;
+            obj->timer2 = 30;
             obj->dirFlags = 1 - obj->dirFlags;
-            obj->unk7++;
+            obj->substate3++;
             if (state[0]) {
                 ANIM(obj) = 8;
             } else {
@@ -147,7 +147,7 @@ setTimer:
         }
         break;
     case 4:
-        if (--obj->unk22 == -1) {
+        if (--obj->timer2 == -1) {
             if (state[0]) {
                 ANIM(obj) = 8;
                 obj->timer = D_801350A4[Rand() & 7];
@@ -155,7 +155,7 @@ setTimer:
                 ANIM(obj) = 1;
                 obj->timer = D_8013509C[Rand() & 7];
             }
-            obj->unk7 = 2;
+            obj->substate3 = 2;
         }
         break;
     case 5:
@@ -163,8 +163,8 @@ setTimer:
         {
             u8 turn;
 
-            if (obj->unk69 == 1) {
-                obj->unk69 = 0;
+            if (obj->hitFlag == 1) {
+                obj->hitFlag = 0;
             } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14)) {
                 if (ANIM(obj) >= 12) {
                     obj->rot = 0;
@@ -184,7 +184,7 @@ setTimer:
         if (obj->inView) {
             if (--obj->timer == -1) {
                 if ((Rand() & 1) != obj->dirFlags) {
-                    obj->unk7 = 3;
+                    obj->substate3 = 3;
                     if (state[0]) {
                         ANIM(obj) = 15;
                     } else {
@@ -194,14 +194,14 @@ startAnimation:
                     obj->anim = D_801388B4[ANIM(obj)];
                     {
                         u8 *bounds = D_80135000 + ANIM(obj) * 4;
-                        obj->unk6C = *bounds++;
-                        obj->unk6E = *bounds++;
-                        obj->unk70 = *bounds++;
-                        obj->unk72 = *bounds;
+                        obj->boxHalfW = *bounds++;
+                        obj->boxW = *bounds++;
+                        obj->boxHalfH = *bounds++;
+                        obj->boxH = *bounds;
                         Anim_ReloadCountdown(obj);
                     }
                 } else {
-                    obj->unk7 = 1;
+                    obj->substate3 = 1;
                 }
             }
         } else {
@@ -209,7 +209,7 @@ checkView:
             if (!state[0] || (u16)(obj->xRef->h.i - D_1F800176 + 112) >= 544 ||
                 (u16)(D_1F800186 - obj->y.h.i + 112) >= 448) {
                 obj->substate2 = 0;
-                obj->unk7 = 0;
+                obj->substate3 = 0;
             }
         }
         break;
@@ -220,9 +220,9 @@ checkView:
 void x03_AltTimedMoveTurnsAdvance(Obj *obj) {
     s16 *state = (s16 *)((u8 *)obj + 0xB4);
 
-    switch (obj->unk7) {
+    switch (obj->substate3) {
     case 0:
-        obj->unk7++;
+        obj->substate3++;
         obj->timer = D_801350A4[Rand() & 7];
         if (state[0]) {
             ANIM(obj) = 7;
@@ -232,10 +232,10 @@ void x03_AltTimedMoveTurnsAdvance(Obj *obj) {
         obj->anim = D_801388B4[ANIM(obj)];
         {
             u8 *bounds = D_80135000 + ANIM(obj) * 4;
-            obj->unk6C = *bounds++;
-            obj->unk6E = *bounds++;
-            obj->unk70 = *bounds++;
-            obj->unk72 = *bounds;
+            obj->boxHalfW = *bounds++;
+            obj->boxW = *bounds++;
+            obj->boxHalfH = *bounds++;
+            obj->boxH = *bounds;
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -244,8 +244,8 @@ void x03_AltTimedMoveTurnsAdvance(Obj *obj) {
         {
             u8 turn;
 
-            if (obj->unk69 == 1) {
-                obj->unk69 = 0;
+            if (obj->hitFlag == 1) {
+                obj->hitFlag = 0;
             } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14)) {
                 if (ANIM(obj) >= 12) {
                     obj->rot = 0;
@@ -263,48 +263,48 @@ void x03_AltTimedMoveTurnsAdvance(Obj *obj) {
             }
         }
         if (--obj->timer == -1) {
-            obj->unk7++;
+            obj->substate3++;
         }
         break;
     case 2:
         if (state[0]) {
             state[1] = 1;
-            obj->unk7 = 7;
+            obj->substate3 = 7;
             ANIM(obj) = 13;
             obj->rot = 0;
         } else {
             ANIM(obj) = 27;
-            obj->unk7++;
+            obj->substate3++;
         }
         obj->anim = D_801388B4[ANIM(obj)];
         {
             u8 *bounds = D_80135000 + ANIM(obj) * 4;
-            obj->unk6C = *bounds++;
-            obj->unk6E = *bounds++;
-            obj->unk70 = *bounds++;
-            obj->unk72 = *bounds;
+            obj->boxHalfW = *bounds++;
+            obj->boxW = *bounds++;
+            obj->boxHalfH = *bounds++;
+            obj->boxH = *bounds;
             Anim_ReloadCountdown(obj);
         }
         break;
     case 3:
         if (Anim_Tick(obj)) {
-            obj->unk28 = D_80077214;
+            obj->moveTable = D_80077214;
             obj->timer = D_8013509C[Rand() & 7];
             if ((s16)Obj_IsRightOfCamera(obj) != obj->dirFlags) {
-                obj->unk22 = 30;
-                obj->unk7 = 5;
+                obj->timer2 = 30;
+                obj->substate3 = 5;
                 ANIM(obj) = 29;
             } else {
                 ANIM(obj) = 3;
-                obj->unk7++;
+                obj->substate3++;
             }
             obj->anim = D_801388B4[ANIM(obj)];
             {
                 u8 *bounds = D_80135000 + ANIM(obj) * 4;
-                obj->unk6C = *bounds++;
-                obj->unk6E = *bounds++;
-                obj->unk70 = *bounds++;
-                obj->unk72 = *bounds;
+                obj->boxHalfW = *bounds++;
+                obj->boxW = *bounds++;
+                obj->boxHalfH = *bounds++;
+                obj->boxH = *bounds;
                 Anim_ReloadCountdown(obj);
             }
         }
@@ -316,8 +316,8 @@ void x03_AltTimedMoveTurnsAdvance(Obj *obj) {
             {
                 u8 turn;
 
-                if (obj->unk69 == 1) {
-                    obj->unk69 = 0;
+                if (obj->hitFlag == 1) {
+                    obj->hitFlag = 0;
                 } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14)) {
                     if (ANIM(obj) >= 12) {
                         obj->rot = 0;
@@ -335,80 +335,80 @@ void x03_AltTimedMoveTurnsAdvance(Obj *obj) {
                 }
             }
             if (x03_Probe24UnitsAheadWall(obj, (s16)obj->dirFlags)) {
-                obj->unk22 = 60;
+                obj->timer2 = 60;
                 STORE_ANIM(obj, 29);
-                obj->unk7++;
+                obj->substate3++;
                 obj->anim = D_801388B4[29];
                 {
                     u8 *bounds = D_80135000 + ANIM(obj) * 4;
-                    obj->unk6C = *bounds++;
-                    obj->unk6E = *bounds++;
-                    obj->unk70 = *bounds++;
-                    obj->unk72 = *bounds;
+                    obj->boxHalfW = *bounds++;
+                    obj->boxW = *bounds++;
+                    obj->boxHalfH = *bounds++;
+                    obj->boxH = *bounds;
                     Anim_ReloadCountdown(obj);
                 }
             } else if (!((D_1F8001F8 + D_1F800198) & 63) &&
                        (s16)Obj_IsRightOfCamera(obj) != obj->dirFlags) {
-                obj->unk22 = 30;
+                obj->timer2 = 30;
                 STORE_ANIM(obj, 29);
-                obj->unk7++;
+                obj->substate3++;
                 obj->anim = D_801388B4[29];
                 {
                     u8 *bounds = D_80135000 + ANIM(obj) * 4;
-                    obj->unk6C = *bounds++;
-                    obj->unk6E = *bounds++;
-                    obj->unk70 = *bounds++;
-                    obj->unk72 = *bounds;
+                    obj->boxHalfW = *bounds++;
+                    obj->boxW = *bounds++;
+                    obj->boxHalfH = *bounds++;
+                    obj->boxH = *bounds;
                     Anim_ReloadCountdown(obj);
                 }
             }
         } else {
             obj->substate2 = 1;
-            obj->unk7 = 2;
+            obj->substate3 = 2;
         }
         break;
     case 5:
         if (Anim_Tick(obj)) {
             STORE_ANIM(obj, 3);
-            obj->unk7++;
+            obj->substate3++;
             obj->dirFlags = 1 - obj->dirFlags;
             obj->anim = D_801388B4[3];
             {
                 u8 *bounds = D_80135000 + ANIM(obj) * 4;
-                obj->unk6C = *bounds++;
-                obj->unk6E = *bounds++;
-                obj->unk70 = *bounds++;
-                obj->unk72 = *bounds;
+                obj->boxHalfW = *bounds++;
+                obj->boxW = *bounds++;
+                obj->boxHalfH = *bounds++;
+                obj->boxH = *bounds;
                 Anim_ReloadCountdown(obj);
             }
         }
         break;
     case 6:
         Anim_Tick(obj);
-        if (--obj->unk22 == -1) {
-            obj->unk7 = 4;
+        if (--obj->timer2 == -1) {
+            obj->substate3 = 4;
         }
         break;
     case 7:
         if (Anim_Tick(obj)) {
             obj->timer = D_8013507C[Rand() & 7];
             state[1] = 1;
-            obj->unk28 = D_800771FC;
+            obj->moveTable = D_800771FC;
             STORE_ANIM(obj, 12);
             obj->anim = D_801388B4[12];
             {
                 u8 *bounds = D_80135000 + ANIM(obj) * 4;
-                obj->unk6C = *bounds++;
-                obj->unk6E = *bounds++;
-                obj->unk70 = *bounds++;
-                obj->unk72 = *bounds;
+                obj->boxHalfW = *bounds++;
+                obj->boxW = *bounds++;
+                obj->boxHalfH = *bounds++;
+                obj->boxH = *bounds;
                 Anim_ReloadCountdown(obj);
             }
             if ((s16)Obj_IsRightOfCamera(obj) != obj->dirFlags) {
-                obj->unk7 = 9;
-                obj->unk22 = 20;
+                obj->substate3 = 9;
+                obj->timer2 = 20;
             } else {
-                obj->unk7++;
+                obj->substate3++;
             }
         }
         break;
@@ -440,22 +440,22 @@ void x03_AltTimedMoveTurnsAdvance(Obj *obj) {
             }
         rangeChecked:
             if (inRange) {
-                obj->unk7 = 0;
+                obj->substate3 = 0;
                 obj->substate2++;
                 break;
             }
         }
         if (!--obj->timer) {
-            obj->unk7 = 10;
+            obj->substate3 = 10;
             state[1] = 0;
             STORE_ANIM(obj, 14);
             obj->anim = D_801388B4[14];
             {
                 u8 *bounds = D_80135000 + ANIM(obj) * 4;
-                obj->unk6C = *bounds++;
-                obj->unk6E = *bounds++;
-                obj->unk70 = *bounds++;
-                obj->unk72 = *bounds;
+                obj->boxHalfW = *bounds++;
+                obj->boxW = *bounds++;
+                obj->boxHalfH = *bounds++;
+                obj->boxH = *bounds;
                 Anim_ReloadCountdown(obj);
             }
         } else {
@@ -464,8 +464,8 @@ void x03_AltTimedMoveTurnsAdvance(Obj *obj) {
             {
                 u8 turn;
 
-                if (obj->unk69 == 1) {
-                    obj->unk69 = 0;
+                if (obj->hitFlag == 1) {
+                    obj->hitFlag = 0;
                 } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14)) {
                     if (ANIM(obj) >= 12) {
                         obj->rot = 0;
@@ -483,26 +483,26 @@ void x03_AltTimedMoveTurnsAdvance(Obj *obj) {
                 }
             }
             if (x03_Probe24UnitsAheadWall(obj, (s16)obj->dirFlags)) {
-                obj->unk22 = 60;
-                obj->unk7++;
+                obj->timer2 = 60;
+                obj->substate3++;
             } else if (!((D_1F8001F8 + D_1F800198) & 63) &&
                        (s16)Obj_IsRightOfCamera(obj) != obj->dirFlags) {
-                obj->unk22 = 30;
-                obj->unk7++;
+                obj->timer2 = 30;
+                obj->substate3++;
             }
         }
         break;
     case 9:
         Anim_Tick(obj);
-        if (--obj->unk22 == -1) {
-            obj->unk7--;
+        if (--obj->timer2 == -1) {
+            obj->substate3--;
             obj->dirFlags = 1 - obj->dirFlags;
         }
         break;
     case 10:
         if (Anim_Tick(obj)) {
             obj->substate2 = 1;
-            obj->unk7 = 0;
+            obj->substate3 = 0;
         }
         break;
     }
@@ -510,20 +510,20 @@ void x03_AltTimedMoveTurnsAdvance(Obj *obj) {
 
 /* Hold a variant-specific animation for a random interval, then play its exit. */
 void x03_HoldVariantSpecificAnimRand(Obj *obj) {
-    switch (obj->unk7) {
+    switch (obj->substate3) {
     case 0:
         obj->rot = 0;
         Obj_SetFacingByX(obj);
         obj->timer = D_8013507C[Rand() & 7];
-        obj->unk7++;
+        obj->substate3++;
         ANIM(obj) = D_801350AB[(s16)obj->unkB6];
         obj->anim = D_801388B4[ANIM(obj)];
         {
             u8 *bounds = D_80135000 + ANIM(obj) * 4;
-            obj->unk6C = *bounds++;
-            obj->unk6E = *bounds++;
-            obj->unk70 = *bounds++;
-            obj->unk72 = *bounds;
+            obj->boxHalfW = *bounds++;
+            obj->boxW = *bounds++;
+            obj->boxHalfH = *bounds++;
+            obj->boxH = *bounds;
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -531,16 +531,16 @@ void x03_HoldVariantSpecificAnimRand(Obj *obj) {
         Obj_SetFacingByX(obj);
         Anim_Tick(obj);
         if (--obj->timer == -1 || (s16)obj->unkB6 == 5) {
-            obj->unk7++;
+            obj->substate3++;
             ANIM(obj) = D_801350B3[(s16)obj->unkB6];
             obj->unkB6 = 0;
             obj->anim = D_801388B4[ANIM(obj)];
             {
                 u8 *bounds = D_80135000 + ANIM(obj) * 4;
-                obj->unk6C = *bounds++;
-                obj->unk6E = *bounds++;
-                obj->unk70 = *bounds++;
-                obj->unk72 = *bounds;
+                obj->boxHalfW = *bounds++;
+                obj->boxW = *bounds++;
+                obj->boxHalfH = *bounds++;
+                obj->boxH = *bounds;
                 Anim_ReloadCountdown(obj);
             }
         }
@@ -548,7 +548,7 @@ void x03_HoldVariantSpecificAnimRand(Obj *obj) {
     case 2:
         if (Anim_Tick(obj)) {
             obj->substate2 = 1;
-            obj->unk7 = 0;
+            obj->substate3 = 0;
         }
         break;
     }
@@ -563,10 +563,10 @@ void x03_RiseUpperProbeHitsAlign(Obj *obj) {
         obj->anim = D_8013892C;
         {
             u8 *bounds = D_80135000 + ANIM(obj) * 4;
-            obj->unk6C = *bounds++;
-            obj->unk6E = *bounds++;
-            obj->unk70 = *bounds++;
-            obj->unk72 = *bounds;
+            obj->boxHalfW = *bounds++;
+            obj->boxW = *bounds++;
+            obj->boxHalfH = *bounds++;
+            obj->boxH = *bounds;
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -586,16 +586,16 @@ void x03_RiseUpperProbeHitsAlign(Obj *obj) {
 void x03_MoveDownLowerProbeTouches(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        obj->unk28 = D_800771FC;
+        obj->moveTable = D_800771FC;
         STORE_ANIM(obj, 30);
         obj->substate2++;
         obj->anim = D_8013892C;
         {
             u8 *bounds = D_80135000 + ANIM(obj) * 4;
-            obj->unk6C = *bounds++;
-            obj->unk6E = *bounds++;
-            obj->unk70 = *bounds++;
-            obj->unk72 = *bounds;
+            obj->boxHalfW = *bounds++;
+            obj->boxW = *bounds++;
+            obj->boxHalfH = *bounds++;
+            obj->boxH = *bounds;
             Anim_ReloadCountdown(obj);
         }
         /* fall through */
@@ -616,20 +616,20 @@ void x03_AdvanceWallPlayerDescendTurn(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        obj->unk9C = 1;
-        obj->unk28 = D_8007725C;
+        obj->groundState = 1;
+        obj->moveTable = D_8007725C;
         STORE_ANIM(obj, 4);
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->rotX = 0;
+        obj->rotY = 0;
         obj->rot = 0;
         obj->substate2++;
         obj->anim = D_801388C4;
         {
             u8 *bounds = D_80135000 + ANIM(obj) * 4;
-            obj->unk6C = *bounds++;
-            obj->unk6E = *bounds++;
-            obj->unk70 = *bounds++;
-            obj->unk72 = *bounds;
+            obj->boxHalfW = *bounds++;
+            obj->boxW = *bounds++;
+            obj->boxHalfH = *bounds++;
+            obj->boxH = *bounds;
             Anim_ReloadCountdown(obj);
         }
         /* fall through */
@@ -643,7 +643,7 @@ void x03_AdvanceWallPlayerDescendTurn(Obj *obj) {
         if (Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i, (s16)obj->dirFlags) ||
             Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14) ||
             (u16)(offset = (u16)sp_CameraX - (u16)obj->xRef->h.i + 64) < 128) {
-            obj->unk9C = 2;
+            obj->groundState = 2;
             obj->substate2++;
         }
         break;
@@ -658,7 +658,7 @@ void x03_AdvanceWallPlayerDescendTurn(Obj *obj) {
         if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14)) {
             obj->rot = (-D_1F80027E * 4) & 255;
             obj->substate2 = 1;
-            obj->unk9C = 0;
+            obj->groundState = 0;
             obj->substate++;
         }
         break;
@@ -676,21 +676,21 @@ void x03_AdvanceWallPlayerDescendTurn(Obj *obj) {
 void x03_MoveRightWallDescendObj(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        obj->unk9C = 1;
-        obj->unk28 = D_8007725C;
+        obj->groundState = 1;
+        obj->moveTable = D_8007725C;
         STORE_ANIM(obj, 4);
         obj->dirFlags = 0;
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->rotX = 0;
+        obj->rotY = 0;
         obj->rot = 0;
         obj->substate2++;
         obj->anim = D_801388C4;
         {
             u8 *bounds = D_80135000 + ANIM(obj) * 4;
-            obj->unk6C = *bounds++;
-            obj->unk6E = *bounds++;
-            obj->unk70 = *bounds++;
-            obj->unk72 = *bounds;
+            obj->boxHalfW = *bounds++;
+            obj->boxW = *bounds++;
+            obj->boxHalfH = *bounds++;
+            obj->boxH = *bounds;
             Anim_ReloadCountdown(obj);
         }
         /* fall through */
@@ -701,7 +701,7 @@ void x03_MoveRightWallDescendObj(Obj *obj) {
         }
         Obj_MoveXByFacingTable(obj);
         if (Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + 24, obj->y.h.i, 0)) {
-            obj->unk9C = 2;
+            obj->groundState = 2;
             obj->substate2++;
         }
         break;
@@ -748,12 +748,12 @@ void x03_JumpSlideStopOnLanding(Obj *obj) {
             obj->substate = 1;
             obj->unk9A = 0;
             obj->substate2 = 4;
-            obj->unk7 = 0;
+            obj->substate3 = 0;
         } else {
             obj->velY = -1024;
-            obj->unk28 = D_80077214;
+            obj->moveTable = D_80077214;
             obj->rot = 0;
-            obj->unk9C = 1;
+            obj->groundState = 1;
             /* Keep this increment even when the caller immediately resets the phase. */
             *(volatile u8 *)&obj->substate2 = obj->substate2 + 1;
         }
@@ -771,8 +771,8 @@ void x03_JumpSlideStopOnLanding(Obj *obj) {
             obj->velY = 0;
         }
         if (obj->velY > 0) {
-            obj->unk69 = 0;
-            obj->unk9C = 2;
+            obj->hitFlag = 0;
+            obj->groundState = 2;
             obj->substate2++;
         }
         break;
@@ -792,8 +792,8 @@ void x03_JumpSlideStopOnLanding(Obj *obj) {
             {
                 u8 turn;
 
-                if (obj->unk69 == 1) {
-                    obj->unk69 = 0;
+                if (obj->hitFlag == 1) {
+                    obj->hitFlag = 0;
                     aligned = 1;
                     goto slopeChecked;
                 }
@@ -818,7 +818,7 @@ void x03_JumpSlideStopOnLanding(Obj *obj) {
             }
         slopeChecked:
             if (aligned) {
-                obj->unk9C = 0;
+                obj->groundState = 0;
                 obj->velX = 384;
                 obj->substate2++;
             }
@@ -837,8 +837,8 @@ void x03_JumpSlideStopOnLanding(Obj *obj) {
         {
             u8 turn;
 
-            if (obj->unk69 == 1) {
-                obj->unk69 = 0;
+            if (obj->hitFlag == 1) {
+                obj->hitFlag = 0;
             } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14)) {
                 if (ANIM(obj) >= 12) {
                     obj->rot = 0;
@@ -866,11 +866,11 @@ void x03_JumpSlideStopOnLanding(Obj *obj) {
             obj->state = 1;
             obj->substate = 1;
             obj->substate2 = 1;
-            obj->unk7 = 0;
+            obj->substate3 = 0;
         }
         break;
     case 4:
-        if (obj->subtype == 2 && obj->unk9C) {
+        if (obj->subtype == 2 && obj->groundState) {
             {
                 Obj *child;
 
@@ -879,10 +879,10 @@ void x03_JumpSlideStopOnLanding(Obj *obj) {
                 obj->anim = D_801388D4;
                 {
                     u8 *bounds = D_80135000 + ANIM(obj) * 4;
-                    obj->unk6C = *bounds++;
-                    obj->unk6E = *bounds++;
-                    obj->unk70 = *bounds++;
-                    obj->unk72 = *bounds;
+                    obj->boxHalfW = *bounds++;
+                    obj->boxW = *bounds++;
+                    obj->boxHalfH = *bounds++;
+                    obj->boxH = *bounds;
                     Anim_ReloadCountdown(obj);
                 }
                 child = Actor_AllocEffect();
@@ -897,9 +897,9 @@ void x03_JumpSlideStopOnLanding(Obj *obj) {
                 }
             }
             obj->velY = -1024;
-            obj->unk28 = D_80077214;
+            obj->moveTable = D_80077214;
             obj->rot = 0;
-            obj->unk9C = 1;
+            obj->groundState = 1;
             /* Keep this increment even when the caller immediately resets the phase. */
             *(volatile u8 *)&obj->substate2 = obj->substate2 + 1;
             obj->substate2 = 1;
@@ -913,7 +913,7 @@ void x03_JumpSlideStopOnLanding(Obj *obj) {
             obj->state = 1;
             obj->substate = 1;
             obj->substate2 = 1;
-            obj->unk7 = 0;
+            obj->substate3 = 0;
             {
                 Obj *child;
 
@@ -922,10 +922,10 @@ void x03_JumpSlideStopOnLanding(Obj *obj) {
                 obj->anim = D_801388D4;
                 {
                     u8 *bounds = D_80135000 + ANIM(obj) * 4;
-                    obj->unk6C = *bounds++;
-                    obj->unk6E = *bounds++;
-                    obj->unk70 = *bounds++;
-                    obj->unk72 = *bounds;
+                    obj->boxHalfW = *bounds++;
+                    obj->boxW = *bounds++;
+                    obj->boxHalfH = *bounds++;
+                    obj->boxH = *bounds;
                     Anim_ReloadCountdown(obj);
                 }
                 child = Actor_AllocEffect();
@@ -943,8 +943,8 @@ void x03_JumpSlideStopOnLanding(Obj *obj) {
         break;
     case 5:
         obj->velY = 0;
-        obj->unk69 = 0;
-        obj->unk9C = 2;
+        obj->hitFlag = 0;
+        obj->groundState = 2;
         if (obj->rot >= 128) {
             obj->substate2 = 6;
         } else {
@@ -968,8 +968,8 @@ void x03_JumpSlideStopOnLanding(Obj *obj) {
             {
                 u8 turn;
 
-                if (obj->unk69 == 1) {
-                    obj->unk69 = 0;
+                if (obj->hitFlag == 1) {
+                    obj->hitFlag = 0;
                     aligned = 1;
                     goto slopeCheckedAgain;
                 }
@@ -999,7 +999,7 @@ void x03_JumpSlideStopOnLanding(Obj *obj) {
                 obj->state = 1;
                 obj->substate = 1;
                 obj->substate2 = 2;
-                obj->unk7 = 0;
+                obj->substate3 = 0;
                 {
                     Obj *child;
 
@@ -1008,10 +1008,10 @@ void x03_JumpSlideStopOnLanding(Obj *obj) {
                     obj->anim = D_801388D4;
                     {
                         u8 *bounds = D_80135000 + ANIM(obj) * 4;
-                        obj->unk6C = *bounds++;
-                        obj->unk6E = *bounds++;
-                        obj->unk70 = *bounds++;
-                        obj->unk72 = *bounds;
+                        obj->boxHalfW = *bounds++;
+                        obj->boxW = *bounds++;
+                        obj->boxHalfH = *bounds++;
+                        obj->boxH = *bounds;
                         Anim_ReloadCountdown(obj);
                     }
                     child = Actor_AllocEffect();
@@ -1039,7 +1039,7 @@ void x03_AdvanceTimedAnimSeqUpdate(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        obj->unk9C = 0;
+        obj->groundState = 0;
         Event_SetFlagAndSpawnMarker(2, 6);
         if (!state[1] || state[1] == 5) {
             obj->substate2 = 2;
@@ -1048,10 +1048,10 @@ void x03_AdvanceTimedAnimSeqUpdate(Obj *obj) {
             obj->anim = D_801388D8;
             {
                 u8 *bounds = D_80135000 + ANIM(obj) * 4;
-                obj->unk6C = *bounds++;
-                obj->unk6E = *bounds++;
-                obj->unk70 = *bounds++;
-                obj->unk72 = *bounds;
+                obj->boxHalfW = *bounds++;
+                obj->boxW = *bounds++;
+                obj->boxHalfH = *bounds++;
+                obj->boxH = *bounds;
                 Anim_ReloadCountdown(obj);
             }
         } else {
@@ -1066,10 +1066,10 @@ void x03_AdvanceTimedAnimSeqUpdate(Obj *obj) {
             obj->anim = D_801388B4[ANIM(obj)];
             {
                 u8 *bounds = D_80135000 + ANIM(obj) * 4;
-                obj->unk6C = *bounds++;
-                obj->unk6E = *bounds++;
-                obj->unk70 = *bounds++;
-                obj->unk72 = *bounds;
+                obj->boxHalfW = *bounds++;
+                obj->boxW = *bounds++;
+                obj->boxHalfH = *bounds++;
+                obj->boxH = *bounds;
                 Anim_ReloadCountdown(obj);
             }
         }
@@ -1082,8 +1082,8 @@ void x03_AdvanceTimedAnimSeqUpdate(Obj *obj) {
         {
             u8 turn;
 
-            if (obj->unk69 == 1) {
-                obj->unk69 = 0;
+            if (obj->hitFlag == 1) {
+                obj->hitFlag = 0;
             } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14)) {
                 if (ANIM(obj) >= 12) {
                     obj->rot = 0;
@@ -1109,8 +1109,8 @@ void x03_AdvanceTimedAnimSeqUpdate(Obj *obj) {
         {
             u8 turn;
 
-            if (obj->unk69 == 1) {
-                obj->unk69 = 0;
+            if (obj->hitFlag == 1) {
+                obj->hitFlag = 0;
             } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14)) {
                 if (ANIM(obj) >= 12) {
                     obj->rot = 0;
@@ -1136,10 +1136,10 @@ void x03_AdvanceTimedAnimSeqUpdate(Obj *obj) {
         obj->anim = D_801388DC;
         {
             u8 *bounds = D_80135000 + ANIM(obj) * 4;
-            obj->unk6C = *bounds++;
-            obj->unk6E = *bounds++;
-            obj->unk70 = *bounds++;
-            obj->unk72 = *bounds;
+            obj->boxHalfW = *bounds++;
+            obj->boxW = *bounds++;
+            obj->boxHalfH = *bounds++;
+            obj->boxH = *bounds;
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -1163,19 +1163,19 @@ void x03_LaunchSpinningSpriteAccelDownward(Obj *obj) {
             register u16 facing __asm__("v0");
             register s32 anim __asm__("v1");
             st = init->substate2;
-            init->unkB = 1;
+            init->fixedDepth = 1;
             init->depth = 4;
             init->velY = -1024;
-            init->unk28 = D_8007722C;
+            init->moveTable = D_8007722C;
             STORE_ANIM(obj, 10);
             facing = *(volatile u16 *)&obj->dirFlags;
             anim = 2;
             init->active = anim;
-            init->unkA = anim;
+            init->drawMode = anim;
             anim = ANIM(obj);
             obj->rot = 0;
-            obj->unk88 = 0;
-            obj->unk84 = 0;
+            obj->rotY = 0;
+            obj->rotX = 0;
             st++;
             facing &= 1;
             anim <<= 2;
@@ -1184,12 +1184,12 @@ void x03_LaunchSpinningSpriteAccelDownward(Obj *obj) {
             obj->anim = D_801388DC;
             {
                 anim += (s32)D_80135000;
-                obj->unk6C = *(u8 *)anim;
+                obj->boxHalfW = *(u8 *)anim;
                 anim++;
-                obj->unk6E = *(u8 *)anim;
+                obj->boxW = *(u8 *)anim;
                 anim++;
-                obj->unk70 = *(u8 *)anim;
-                obj->unk72 = ((u8 *)anim)[1];
+                obj->boxHalfH = *(u8 *)anim;
+                obj->boxH = ((u8 *)anim)[1];
                 Anim_ReloadCountdown(obj);
             }
         }
@@ -1197,15 +1197,15 @@ void x03_LaunchSpinningSpriteAccelDownward(Obj *obj) {
 #else
         state = 2;
         init->active = state;
-        init->unkA = state;
+        init->drawMode = state;
         state = init->substate2;
-        init->unkB = 1;
+        init->fixedDepth = 1;
         init->depth = 4;
         init->velY = -1024;
-        init->unk28 = D_8007722C;
+        init->moveTable = D_8007722C;
         init->rot = 0;
-        init->unk88 = 0;
-        init->unk84 = 0;
+        init->rotY = 0;
+        init->rotX = 0;
         init->substate2 = state + 1;
         obj->dirFlags &= 1;
         if (obj->subtype == 3) {
@@ -1217,10 +1217,10 @@ void x03_LaunchSpinningSpriteAccelDownward(Obj *obj) {
 #endif
         {
             u8 *bounds = D_80135000 + ANIM(obj) * 4;
-            obj->unk6C = *bounds++;
-            obj->unk6E = *bounds++;
-            obj->unk70 = *bounds++;
-            obj->unk72 = *bounds;
+            obj->boxHalfW = *bounds++;
+            obj->boxW = *bounds++;
+            obj->boxHalfH = *bounds++;
+            obj->boxH = *bounds;
             Anim_ReloadCountdown(obj);
         }
         break;
@@ -1254,20 +1254,20 @@ void x03_DispatchPatrolImpactStatesRemove(Obj *obj) {
             state[2] = obj->xRef->h.i;
             state[3] = obj->y.h.i;
             state[4] = obj->xRef2->h.i;
-            obj->unk1E = 11;
+            obj->tpage = 11;
             obj->substate++;
             obj->model = D_1F8002DC[0];
         } else {
             state[0] = 0;
             state[1] = 0;
             obj->depth = -9;
-            obj->unk84 = 0;
-            obj->unk88 = 0;
-            obj->unk69 = 0;
+            obj->rotX = 0;
+            obj->rotY = 0;
+            obj->hitFlag = 0;
             obj->health = 3;
             obj->unk9A = 0;
             obj->onFlaggedCell = 0;
-            obj->unk9E = 0;
+            obj->contactState = 0;
             obj->substate = 0;
             obj->anim = 0;
             obj->state++;
@@ -1279,7 +1279,7 @@ void x03_DispatchPatrolImpactStatesRemove(Obj *obj) {
             break;
         }
         Obj_DispatchIfVisible(obj);
-        if (!(obj->onFlaggedCell | obj->unk9E)) {
+        if (!(obj->onFlaggedCell | obj->contactState)) {
             switch (obj->substate) {
             case 0:
                 D_801350BC[obj->subtype](obj);
@@ -1304,7 +1304,7 @@ void x03_DispatchPatrolImpactStatesRemove(Obj *obj) {
                 }
                 break;
             }
-        } else if (obj->unk9E) {
+        } else if (obj->contactState) {
             if (!obj->pad9F[0]) {
                 obj->lastAnimIndex = obj->xRef->h.i;
                 obj->pad9F[0] = 15;
@@ -1314,37 +1314,37 @@ void x03_DispatchPatrolImpactStatesRemove(Obj *obj) {
 
                 obj->xRef->h.i = base + jitter;
                 if (--obj->pad9F[0] == 0) {
-                    obj->unk9E = 0;
+                    obj->contactState = 0;
                     obj->xRef->h.i = obj->lastAnimIndex;
                 }
             }
         } else if (!obj->unk9A) {
-            obj->unk30 = obj->xRef->h.i;
+            obj->originX = obj->xRef->h.i;
             obj->unk9A = 20;
         } else {
             s32 jitter = Rand() & 3;
-            s32 base = obj->unk30 - 2;
+            s32 base = obj->originX - 2;
 
             obj->xRef->h.i = base + jitter;
             if (ANIM(obj) != 30 && !state[1]) {
                 if (obj->unk7A) {
-                    obj->unk30--;
+                    obj->originX--;
                 } else {
-                    obj->unk30++;
+                    obj->originX++;
                 }
                 if (x03_Probe24UnitsAheadWall(obj, obj->unk7A)) {
                     if (obj->unk7A) {
-                        obj->unk30++;
+                        obj->originX++;
                     } else {
-                        obj->unk30--;
+                        obj->originX--;
                     }
                 }
                 obj->y.h.i += 2;
                 {
                     u8 turn;
 
-                    if (obj->unk69 == 1) {
-                        obj->unk69 = 0;
+                    if (obj->hitFlag == 1) {
+                        obj->hitFlag = 0;
                     } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 14)) {
                         if (ANIM(obj) >= 12) {
                             obj->rot = 0;
@@ -1365,11 +1365,11 @@ void x03_DispatchPatrolImpactStatesRemove(Obj *obj) {
             if (--obj->unk9A == 0) {
                 obj->onFlaggedCell = 0;
                 if (ANIM(obj) == 30 || state[1]) {
-                    obj->xRef->h.i = obj->unk30;
+                    obj->xRef->h.i = obj->originX;
                 }
             }
         }
-        obj->unk9D = 0;
+        obj->wallFlags = 0;
         break;
     case 2:
         Obj_DispatchIfVisible(obj);
@@ -1398,7 +1398,7 @@ void x03_DispatchPatrolImpactStatesRemove(Obj *obj) {
         } else {
             obj->depth = -9;
             obj->timer = D_8013508C[Rand() & 7] + 300;
-            obj->unkB = 0;
+            obj->fixedDepth = 0;
             obj->xRef->h.i = state[2];
             obj->y.h.i = state[3];
             obj->xRef2->h.i = state[4];
@@ -1413,7 +1413,7 @@ void x03_DispatchPatrolImpactStatesRemove(Obj *obj) {
             obj->state = 0;
             obj->substate = 1;
             obj->substate2 = 0;
-            obj->unk7 = 0;
+            obj->substate3 = 0;
         }
         break;
     }
@@ -1424,10 +1424,10 @@ void x03_StartSpinningObjAccelDownward(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
-        obj->unk1E = 11;
-        obj->unkA = 2;
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->tpage = 11;
+        obj->drawMode = 2;
+        obj->rotX = 0;
+        obj->rotY = 0;
         obj->model = D_1F8002DC[0];
         ANIM(obj) = 5;
         obj->anim = D_801388B4[5];
@@ -1437,10 +1437,10 @@ void x03_StartSpinningObjAccelDownward(Obj *obj) {
         if (Obj_DispatchIfVisible(obj)) {
             switch (obj->substate) {
             case 0:
-                obj->unkB = 1;
+                obj->fixedDepth = 1;
                 obj->depth = 4;
                 obj->velY = -1024;
-                obj->unk28 = D_8007722C;
+                obj->moveTable = D_8007722C;
                 ANIM(obj) = 5;
                 obj->substate++;
                 obj->anim = D_801388B4[5];

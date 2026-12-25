@@ -65,16 +65,16 @@ void x00_InteractionScript(Obj *obj) {
         }
         obj->active = 2;
         obj->unkB6 = 0;
-        obj->unk1E = 1;
-        obj->unkD = 1;
-        obj->unk8 = GetClut(192, 480);
+        obj->tpage = 1;
+        obj->renderFlags = 1;
+        obj->clut = GetClut(192, 480);
         obj->model = D_1F8002D4[0];
         obj->anim = D_8013A614;
         Anim_ReloadCountdown(obj);
-        obj->unkA = 0;
+        obj->drawMode = 0;
         obj->depth = 0;
         obj->dirFlags = 0;
-        obj->unk28 = D_800771FC;
+        obj->moveTable = D_800771FC;
         obj->timer = 0;
         obj->substate = 0;
         obj->state++;
@@ -114,7 +114,7 @@ void x00_InteractionScript(Obj *obj) {
                     D_8009BCA7 = 1;
                     obj->anim = D_8013A628;
                     Anim_ReloadCountdown(obj);
-                    obj->unk22 = 60;
+                    obj->timer2 = 60;
                     obj->substate++;
                 }
 #else
@@ -132,13 +132,13 @@ void x00_InteractionScript(Obj *obj) {
                     D_8009BCA7 = 1;
                     obj->anim = D_8013A628;
                     Anim_ReloadCountdown(obj);
-                    obj->unk22 = 60;
+                    obj->timer2 = 60;
                     obj->substate++;
                 }
 #endif
                 break;
             case 2:
-                if (--obj->unk22 == 0) {
+                if (--obj->timer2 == 0) {
                     obj->unkB6++;
                 }
                 break;
@@ -215,12 +215,12 @@ void x00_InteractionScript(Obj *obj) {
                 } else {
                     obj->anim = D_8013A634;
                     Anim_ReloadCountdown(obj);
-                    obj->unk22 = 21;
+                    obj->timer2 = 21;
                     obj->substate++;
                 }
                 break;
             case 1:
-                if (--obj->unk22 == 0) {
+                if (--obj->timer2 == 0) {
                     obj->dirFlags = 0;
                     obj->substate++;
                 }
@@ -338,7 +338,7 @@ void x00_InteractionScript(Obj *obj) {
                 *(volatile u16 *)&obj->dirFlags = 1;
                 obj->anim = D_8013A618;
                 Anim_ReloadCountdown(obj);
-                obj->unk28 = D_800771FC;
+                obj->moveTable = D_800771FC;
                 obj->substate++;
                 /* fall through */
             case 1:
@@ -353,12 +353,12 @@ void x00_InteractionScript(Obj *obj) {
                     obj->anim = D_8013A620;
                     Anim_ReloadCountdown(obj);
                     g_GameState.pad3 = 1;
-                    obj->unk22 = 60;
+                    obj->timer2 = 60;
                     obj->substate++;
                 }
                 break;
             case 3:
-                if (--obj->unk22 == 0) {
+                if (--obj->timer2 == 0) {
                     obj->substate = 0;
                     obj->unkB6++;
                 }
@@ -372,11 +372,11 @@ void x00_InteractionScript(Obj *obj) {
                 *(volatile u16 *)&obj->dirFlags = 1;
                 obj->anim = D_8013A620;
                 Anim_ReloadCountdown(obj);
-                obj->unk22 = 60;
+                obj->timer2 = 60;
                 obj->substate++;
                 break;
             case 1:
-                if (--obj->unk22 == 0) {
+                if (--obj->timer2 == 0) {
                     pos.x = obj->xRef->h.i;
                     pos.y = obj->y.h.i;
                     pos.z = obj->xRef2->h.i;
@@ -445,10 +445,10 @@ void x00_TurnTowardCamSteeringBack(Obj *obj) {
 
     switch (obj->substate) {
     case 0:
-        obj->unk84 = 128;
-        obj->unk88 = 0;
+        obj->rotX = 128;
+        obj->rotY = 0;
         obj->rot = 0;
-        obj->unkA = 2;
+        obj->drawMode = 2;
         obj->velX = 128;
         obj->dirFlags = 1;
         obj->substate++;
@@ -458,28 +458,28 @@ void x00_TurnTowardCamSteeringBack(Obj *obj) {
         from.y = obj->y.h.i;
         to.x = sp_CameraX;
         to.y = D_1F80016E;
-        obj->unk88 = Math_AngleBetween(from, to);
+        obj->rotY = Math_AngleBetween(from, to);
         obj->timer = 120;
         obj->substate++;
         break;
     case 2:
-        delta = (obj->unk84 - obj->unk88) & 255;
+        delta = (obj->rotX - obj->rotY) & 255;
         if (delta) {
             if (delta < 128) {
-                obj->unk84 = (obj->unk84 - 1) & 255;
+                obj->rotX = (obj->rotX - 1) & 255;
             } else {
-                obj->unk84 = (obj->unk84 + 1) & 255;
+                obj->rotX = (obj->rotX + 1) & 255;
             }
         }
-        if ((u8)(obj->unk84 - 64) < 128) {
+        if ((u8)(obj->rotX - 64) < 128) {
             obj->dirFlags = 0;
-            obj->rot = (obj->unk84 + 128) & 255;
+            obj->rot = (obj->rotX + 128) & 255;
         } else {
             obj->dirFlags = 1;
-            obj->rot = obj->unk84;
+            obj->rot = obj->rotX;
         }
-        obj->xRef->w += D_8007DB88[(u8)obj->unk84] * obj->velX >> 4;
-        obj->y.w += g_SinTable[(u8)obj->unk84] * obj->velX >> 4;
+        obj->xRef->w += D_8007DB88[(u8)obj->rotX] * obj->velX >> 4;
+        obj->y.w += g_SinTable[(u8)obj->rotX] * obj->velX >> 4;
         if (--obj->timer == -1) {
             obj->substate = 1;
         }
@@ -494,7 +494,7 @@ void x00_TurnTowardCamSteeringBack(Obj *obj) {
         from.y = obj->y.h.i;
         to.x = 492;
         to.y = -135;
-        obj->unk88 = Math_AngleBetween(from, to);
+        obj->rotY = Math_AngleBetween(from, to);
         obj->timer = 120;
         obj->substate--;
         break;

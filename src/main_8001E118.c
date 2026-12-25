@@ -208,9 +208,9 @@ void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg) {
                 o->active = enabled;
                 o->type = enabled;
                 o->subtype = mode;
-                o->unkD = enabled;
-                o->unk8 = 0x7D16;
-                o->unk1E = 0;
+                o->renderFlags = enabled;
+                o->clut = 0x7D16;
+                o->tpage = 0;
                 o->depth = -90;
                 o->dirFlags = one;
                 {
@@ -232,19 +232,19 @@ void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg) {
                         o->x.w = fx = (x - 160) << 16;
                         o->y.w = fy = y << 16;
                         o->z.w = (*depth + 10) << 16;
-                        o->unk30 = fx;
-                        o->unk34 = fy;
+                        o->originX = fx;
+                        o->originY = fy;
                         break;
                     } while (1);
                     z = *depth + 10;
-                    o->unk38 = z << 16;
+                    o->originZ = z << 16;
                 } else {
                     o->x.w = pos->x << 16;
                     o->y.w = pos->y << 16;
                     o->z.w = 0;
-                    o->unk30 = pos->x << 16;
-                    o->unk34 = pos->y << 16;
-                    o->unk38 = 0;
+                    o->originX = pos->x << 16;
+                    o->originY = pos->y << 16;
+                    o->originZ = 0;
                 }
                 o->variant = count++;
                 {
@@ -268,7 +268,7 @@ void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg) {
                         ((Obj *)(state - 0x9E))->state = 5;
                         ((Obj *)(state - 0x9E))->substate = 0;
                         ((Obj *)(state - 0x9E))->substate2 = 0;
-                        ((Obj *)(state - 0x9E))->unk7 = 0;
+                        ((Obj *)(state - 0x9E))->substate3 = 0;
                     } else if (!flag[1]) {
                         flag[-1] = oneFlag;
                     }
@@ -381,9 +381,9 @@ void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg) {
             o->active = enabled;
             o->type = enabled;
             o->subtype = mode;
-            o->unkD = enabled;
-            o->unk8 = 0x7D16;
-            o->unk1E = 0;
+            o->renderFlags = enabled;
+            o->clut = 0x7D16;
+            o->tpage = 0;
             o->depth = -90;
             o->dirFlags = one;
 #ifdef VERSION_EU
@@ -401,19 +401,19 @@ void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg) {
                     o->x.w = fx = (x - 160) << 16;
                     o->y.w = fy = y << 16;
                     o->z.w = (*depth + 10) << 16;
-                    o->unk30 = fx;
-                    o->unk34 = fy;
+                    o->originX = fx;
+                    o->originY = fy;
                     break;
                 } while (1);
                 z = *depth + 10;
-                o->unk38 = z << 16;
+                o->originZ = z << 16;
             } else {
                 o->x.w = pos->x << 16;
                 o->y.w = pos->y << 16;
                 o->z.w = 0;
-                o->unk30 = pos->x << 16;
-                o->unk34 = pos->y << 16;
-                o->unk38 = 0;
+                o->originX = pos->x << 16;
+                o->originY = pos->y << 16;
+                o->originZ = 0;
             }
             o->variant = count++;
             entry = *data++;
@@ -451,19 +451,19 @@ void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg) {
                     o->x.w = fx = (x - 160) << 16;
                     o->y.w = fy = y << 16;
                     o->z.w = (*depth + 10) << 16;
-                    o->unk30 = fx;
-                    o->unk34 = fy;
+                    o->originX = fx;
+                    o->originY = fy;
                     break;
                 } while (1);
                 z = *depth + 10;
-                o->unk38 = z << 16;
+                o->originZ = z << 16;
             } else {
                 o->x.w = pos->x << 16;
                 o->y.w = pos->y << 16;
                 o->z.w = 0;
-                o->unk30 = pos->x << 16;
-                o->unk34 = pos->y << 16;
-                o->unk38 = 0;
+                o->originX = pos->x << 16;
+                o->originY = pos->y << 16;
+                o->originZ = 0;
             }
             o->variant = count++;
             entry = *data++;
@@ -489,7 +489,7 @@ void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg) {
                         ((Obj *)(state - 0x9E))->state = 5;
                         ((Obj *)(state - 0x9E))->substate = 0;
                         ((Obj *)(state - 0x9E))->substate2 = 0;
-                        ((Obj *)(state - 0x9E))->unk7 = 0;
+                        ((Obj *)(state - 0x9E))->substate3 = 0;
                     } else if (!D_8009BCA8) {
                         enabled = 1;
                         D_8009BCA6 = enabled;
@@ -544,9 +544,9 @@ void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg) {
                 enabled = 1;
                 o->type = enabled;
                 o->subtype = mode;
-                o->unkD = enabled;
-                o->unk8 = 0x7D16;
-                o->unk1E = 0;
+                o->renderFlags = enabled;
+                o->clut = 0x7D16;
+                o->tpage = 0;
                 o->depth = -90;
                 o->dirFlags = one;
                 o->dispatchList |= 0x80;
@@ -562,19 +562,19 @@ void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg) {
                         o->x.w = fx = (x - 160) << 16;
                         o->y.w = fy = y << 16;
                         o->z.w = (*depth + 10) << 16;
-                        o->unk30 = fx;
-                        o->unk34 = fy;
+                        o->originX = fx;
+                        o->originY = fy;
                         break;
                     } while (1);
                     z = *depth + 10;
-                    o->unk38 = z << 16;
+                    o->originZ = z << 16;
                 } else {
                     o->x.w = pos->x << 16;
                     o->y.w = pos->y << 16;
                     o->z.w = 0;
-                    o->unk30 = pos->x << 16;
-                    o->unk34 = pos->y << 16;
-                    o->unk38 = 0;
+                    o->originX = pos->x << 16;
+                    o->originY = pos->y << 16;
+                    o->originZ = 0;
                 }
                 o->variant = count++;
                 type = num & 15;
@@ -597,7 +597,7 @@ void Stage_CreateAreaObjects(s32 i, s32 mode, s32 duration, s32 arg) {
                             ((Obj *)(state - 0x9E))->state = 5;
                             ((Obj *)(state - 0x9E))->substate = 0;
                             ((Obj *)(state - 0x9E))->substate2 = 0;
-                            ((Obj *)(state - 0x9E))->unk7 = 0;
+                            ((Obj *)(state - 0x9E))->substate3 = 0;
                         } else if (!D_8009BCA8) {
                             enabled = 1;
                             D_8009BCA6 = enabled;
@@ -751,8 +751,8 @@ void Hud_DrawDigits(s32 i, s32 mode) {
             obj->type = OBJ_EFFECT_TIMED_SPRITE;
             obj->subtype = mode;
             obj->variant = digits[j];
-            obj->unkD = 1;
-            obj->unk8 = 0x7D16;
+            obj->renderFlags = 1;
+            obj->clut = 0x7D16;
             obj->dirFlags = 1;
             obj->depth = 0;
             obj->x.w = (count * 8 + 160 - j * 16) << 16;

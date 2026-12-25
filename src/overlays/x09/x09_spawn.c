@@ -37,16 +37,16 @@ Obj *x09_SpawnChildSignedOffsetTbl(Obj *parent, s32 index) {
     child->type = OBJ_ENEMY_X09_RESPAWN_ENEMY;
     subtype = D_8012A560[index].subtype;
     child->variant = 0;
-    child->unkA = 0;
+    child->drawMode = 0;
     child->dirFlags = 1;
     child->depth = 0;
     child->subtype = subtype;
-    child->unk30 = D_8012A560[index].x;
-    child->unk34 = D_8012A560[index].y;
-    child->unk38 = D_8012A560[index].z;
-    child->x.w = child->unk30 * 65536 + parent->x.w;
-    child->y.w = child->unk34 * 65536 + parent->y.w;
-    child->z.w = child->unk38 * 65536 + parent->z.w;
+    child->originX = D_8012A560[index].x;
+    child->originY = D_8012A560[index].y;
+    child->originZ = D_8012A560[index].z;
+    child->x.w = child->originX * 65536 + parent->x.w;
+    child->y.w = child->originY * 65536 + parent->y.w;
+    child->z.w = child->originZ * 65536 + parent->z.w;
     child->parent = parent;
     child->child = NULL;
     return child;
@@ -160,8 +160,8 @@ void x09_CopyPlayerPosSetVel(Obj *obj) {
         *(volatile s16 *)&obj->timer = 20;
         dy = (-0x6C00 - (obj->y.h.i * 256)) / obj->timer;
         obj->rot = 0;
-        obj->unk30 = 32;
-        obj->unk34 = -960;
+        obj->originX = 32;
+        obj->originY = -960;
         dx = 0x79B00 - (obj->xRef->h.i * 256);
         ticks = 20;
         dx /= ticks;
@@ -199,8 +199,8 @@ void x09_FollowPlayerStartMove(Obj *obj) {
                     *(volatile s16 *)&obj->timer = 20;
                     dy = (-0x6C00 - (obj->y.h.i * 256)) / obj->timer;
                     obj->rot = 0;
-                    obj->unk30 = 32;
-                    obj->unk34 = -960;
+                    obj->originX = 32;
+                    obj->originY = -960;
                     dx = 0x79B00 - (obj->xRef->h.i * 256);
                     ticks = 20;
                     dx /= ticks;
@@ -226,17 +226,17 @@ void x09_InitSubtypeSpriteRunRelease(Obj *obj) {
 
     switch (state) {
     case 0:
-        obj->unk6C = D_8012A584[obj->subtype * 8];
-        obj->unk6E = D_8012A586[obj->subtype * 8];
-        obj->unk70 = D_8012A588[obj->subtype * 8];
-        obj->unk72 = D_8012A58A[obj->subtype * 8];
-        obj->unk1E = D_8012A58C[obj->subtype * 8];
+        obj->boxHalfW = D_8012A584[obj->subtype * 8];
+        obj->boxW = D_8012A586[obj->subtype * 8];
+        obj->boxHalfH = D_8012A588[obj->subtype * 8];
+        obj->boxH = D_8012A58A[obj->subtype * 8];
+        obj->tpage = D_8012A58C[obj->subtype * 8];
         obj->model = D_1F8002C8[D_8012A58E[obj->subtype * 8]];
         obj->anim = *D_8012A590[obj->subtype * 4];
         obj->rot = 0;
-        obj->unkD = 0;
+        obj->renderFlags = 0;
         obj->dispatchList |= 0x80;
-        obj->unkA = 2;
+        obj->drawMode = 2;
         Anim_ReloadCountdown(obj);
         obj->state = 1;
         break;
@@ -281,14 +281,14 @@ void x09_AnimRotSpritePlaceOn(Obj *obj) {
         obj->state++;
         obj->substate = 0;
         obj->substate2 = 0;
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->rotX = 0;
+        obj->rotY = 0;
         obj->rot = 0;
-        obj->unk1E = 6;
-        obj->unkA = 2;
-        obj->unkD = 1;
-        obj->unk69 = 0;
-        obj->unk8 = GetClut(128, 511);
+        obj->tpage = 6;
+        obj->drawMode = 2;
+        obj->renderFlags = 1;
+        obj->hitFlag = 0;
+        obj->clut = GetClut(128, 511);
         switch (obj->subtype & 1) {
         case 0:
             obj->anim = D_8012CF18[obj->variant];
@@ -296,10 +296,10 @@ void x09_AnimRotSpritePlaceOn(Obj *obj) {
             break;
         case 1:
             obj->anim = D_8012CF20[obj->variant];
-            obj->unk6C = 32;
-            obj->unk6E = 64;
-            obj->unk70 = 0;
-            obj->unk72 = 32;
+            obj->boxHalfW = 32;
+            obj->boxW = 64;
+            obj->boxHalfH = 0;
+            obj->boxH = 32;
             obj->active = 1;
             break;
         }

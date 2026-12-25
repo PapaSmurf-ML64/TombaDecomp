@@ -43,15 +43,15 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
         }
         obj->active = 2;
         obj->unkB6 = 0;
-        obj->unk1E = 2;
-        obj->unkD = 0;
+        obj->tpage = 2;
+        obj->renderFlags = 0;
         obj->model = D_1F8002D4[0];
         obj->anim = D_801340C0;
         Anim_ReloadCountdown(obj);
-        obj->unkA = 0;
+        obj->drawMode = 0;
         obj->depth = 0;
         obj->dirFlags = 0;
-        obj->unk28 = D_800771FC;
+        obj->moveTable = D_800771FC;
         obj->timer = 0;
         obj->substate = 0;
         obj->state++;
@@ -263,7 +263,7 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
             obj->unkB6++;
             break;
         case 18:
-            g_Player.unkB2 = 0;
+            g_Player.moveSpeed = 0;
             g_Player.state = 1;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -284,7 +284,7 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
                 *(u16 *)((u8 *)obj + 0x2E) = 0;
                 obj->anim = D_801340C4;
                 Anim_ReloadCountdown(obj);
-                obj->unk28 = D_800771FC;
+                obj->moveTable = D_800771FC;
                 obj->substate++;
                 /* fall through */
             case 1:
@@ -293,13 +293,13 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
                     *(void **)((u8 *)obj + 0x24) = D_801340C0;
                     D_8009BCA3 = 1;
                     Anim_ReloadCountdown(obj);
-                    obj->unk22 = 60;
+                    obj->timer2 = 60;
                     obj->unkB8 = 0;
                     obj->substate++;
                 }
                 break;
             case 2:
-                if (!--obj->unk22) {
+                if (!--obj->timer2) {
                     pos[1] = obj->xRef->h.i;
                     pos[3] = obj->y.h.i;
                     pos[5] = obj->xRef2->h.i;
@@ -317,7 +317,7 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
                 *(u16 *)((u8 *)obj + 0x2E) = 1;
                 obj->anim = D_801340C4;
                 Anim_ReloadCountdown(obj);
-                obj->unk28 = D_800771FC;
+                obj->moveTable = D_800771FC;
                 obj->unkB8 = 1;
                 obj->substate++;
                 /* fall through */
@@ -326,13 +326,13 @@ void x04_SelectEventScriptProgExecute(Obj *obj) {
                 if (obj->x.h.i < 176) {
                     obj->anim = D_801340CC;
                     Anim_ReloadCountdown(obj);
-                    obj->unk22 = 60;
+                    obj->timer2 = 60;
                     obj->unkB8 = 2;
                     obj->substate++;
                 }
                 break;
             case 2:
-                if (!--obj->unk22) {
+                if (!--obj->timer2) {
                     obj->substate = 0;
                     obj->dirFlags = 1;
                     obj->unkB6++;
@@ -386,8 +386,8 @@ void x04_InitSpriteUpdateAnimRelease(Obj *obj) {
     switch (obj->state) {
     case 0:
         /* Keep the two setup stores before the scratchpad texture load. */
-        ((volatile Obj *)obj)->unk1E = 1;
-        ((volatile Obj *)obj)->unkD = 0;
+        ((volatile Obj *)obj)->tpage = 1;
+        ((volatile Obj *)obj)->renderFlags = 0;
         *(u32 *)((u8 *)obj + 0x3C) = D_1F8002D0;
         Anim_ReloadCountdown(obj);
         break;

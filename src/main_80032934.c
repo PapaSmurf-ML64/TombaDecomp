@@ -35,32 +35,32 @@ void Effect_OrbitSixAroundPlayer(Obj *o) {
     case 0:
         switch (o->variant) {
         case 5:
-            o->unk84 = 0;
+            o->rotX = 0;
             o->anim = (void *)D_8007D2F0[o->subtype][0][5];
             break;
         case 6:
-            o->unk84 = 86;
+            o->rotX = 86;
             o->anim = (void *)D_8007D2F0[o->subtype][0][6];
             break;
         case 7:
-            o->unk84 = 171;
+            o->rotX = 171;
             o->anim = (void *)D_8007D2F0[o->subtype][0][7];
             break;
         case 8:
-            o->unk84 = 44;
+            o->rotX = 44;
             o->anim = (void *)D_8007D2F0[o->subtype][0][5];
             break;
         case 9:
-            o->unk84 = 127;
+            o->rotX = 127;
             o->anim = (void *)D_8007D2F0[o->subtype][0][6];
             break;
         case 10:
-            o->unk84 = 212;
+            o->rotX = 212;
             o->anim = (void *)D_8007D2F0[o->subtype][0][7];
             break;
         }
         Anim_ReloadCountdown(o);
-        o->unk88 = 0;
+        o->rotY = 0;
         o->timer = 180;
         o->substate2++;
         /* fall through */
@@ -94,49 +94,49 @@ void Effect_OrbitSixAroundPlayer(Obj *o) {
             o->xRef2->h.i = g_Player.xRef2->h.i;
             break;
         case 5:
-            o->xRef->h.i = g_Player.xRef->h.i + Math_CosScale(o->unk84, 8);
-            y = Math_SinScale(o->unk84, 28) - 8;
+            o->xRef->h.i = g_Player.xRef->h.i + Math_CosScale(o->rotX, 8);
+            y = Math_SinScale(o->rotX, 28) - 8;
             o->y.h.i = g_Player.y.h.i + y;
-            z = Math_SinScale(o->unk84, 4) - 4;
+            z = Math_SinScale(o->rotX, 4) - 4;
             o->xRef2->h.i = g_Player.xRef2->h.i + z;
             break;
         case 6:
-            o->xRef->h.i = g_Player.xRef->h.i + Math_CosScale(o->unk84, 16);
-            y = Math_SinScale(o->unk84, 16) - 8;
+            o->xRef->h.i = g_Player.xRef->h.i + Math_CosScale(o->rotX, 16);
+            y = Math_SinScale(o->rotX, 16) - 8;
             o->y.h.i = g_Player.y.h.i + y;
-            z = Math_SinScale(o->unk84, 4) - 4;
+            z = Math_SinScale(o->rotX, 4) - 4;
             o->xRef2->h.i = g_Player.xRef2->h.i + z;
             break;
         case 7:
-            o->xRef->h.i = g_Player.xRef->h.i + Math_CosScale(o->unk84, 24);
-            y = Math_SinScale(o->unk84, 8) - 8;
+            o->xRef->h.i = g_Player.xRef->h.i + Math_CosScale(o->rotX, 24);
+            y = Math_SinScale(o->rotX, 8) - 8;
             o->y.h.i = g_Player.y.h.i + y;
-            z = Math_SinScale(o->unk84, 4) - 4;
+            z = Math_SinScale(o->rotX, 4) - 4;
             o->xRef2->h.i = g_Player.xRef2->h.i + z;
             break;
         case 8:
-            o->xRef->h.i = g_Player.xRef->h.i + Math_CosScale(o->unk84, 4);
-            y = Math_SinScale(o->unk84, 24) - 8;
+            o->xRef->h.i = g_Player.xRef->h.i + Math_CosScale(o->rotX, 4);
+            y = Math_SinScale(o->rotX, 24) - 8;
             o->y.h.i = g_Player.y.h.i + y;
-            z = Math_SinScale(o->unk84, 4) - 4;
+            z = Math_SinScale(o->rotX, 4) - 4;
             o->xRef2->h.i = g_Player.xRef2->h.i + z;
             break;
         case 9:
-            o->xRef->h.i = g_Player.xRef->h.i + Math_CosScale(o->unk84, 20);
-            y = Math_SinScale(o->unk84, 20) - 8;
+            o->xRef->h.i = g_Player.xRef->h.i + Math_CosScale(o->rotX, 20);
+            y = Math_SinScale(o->rotX, 20) - 8;
             o->y.h.i = g_Player.y.h.i + y;
-            z = Math_SinScale(o->unk84, 4) - 4;
+            z = Math_SinScale(o->rotX, 4) - 4;
             o->xRef2->h.i = g_Player.xRef2->h.i + z;
             break;
         case 10:
-            o->xRef->h.i = g_Player.xRef->h.i + Math_CosScale(o->unk84, 28);
-            y = Math_SinScale(o->unk84, 12) - 8;
+            o->xRef->h.i = g_Player.xRef->h.i + Math_CosScale(o->rotX, 28);
+            y = Math_SinScale(o->rotX, 12) - 8;
             o->y.h.i = g_Player.y.h.i + y;
-            z = Math_SinScale(o->unk84, 4) - 4;
+            z = Math_SinScale(o->rotX, 4) - 4;
             o->xRef2->h.i = g_Player.xRef2->h.i + z;
             break;
         }
-        o->unk84 = (o->unk84 + 16) & 0xFF;
+        o->rotX = (o->rotX + 16) & 0xFF;
         break;
     }
 }
@@ -152,17 +152,17 @@ void Effect_ExpandThreeAroundPlayer(Obj *o) {
         o->substate2++;
         switch (o->variant) {
         case 0:
-            o->unk84 = 0;
+            o->rotX = 0;
             break;
         case 1:
-            o->unk84 = 86;
+            o->rotX = 86;
             break;
         case 2:
-            o->unk84 = 171;
+            o->rotX = 171;
             break;
         }
         o->timer = 49;
-        o->unk88 = 0;
+        o->rotY = 0;
         break;
     case 1:
 #ifndef VERSION_JP
@@ -172,19 +172,19 @@ void Effect_ExpandThreeAroundPlayer(Obj *o) {
 #endif
         Anim_Tick(o);
         o->inView = g_Player.inView;
-        o->xRef->h.i = g_Player.xRef->h.i + Math_CosScale(o->unk84, o->unk88);
+        o->xRef->h.i = g_Player.xRef->h.i + Math_CosScale(o->rotX, o->rotY);
         if (o->variant != 0) {
-            y = Math_SinScale(o->unk84, 8) + 8;
+            y = Math_SinScale(o->rotX, 8) + 8;
             o->y.h.i = g_Player.y.h.i + y;
         } else {
-            y = Math_SinScale(o->unk84, 8) + 24;
+            y = Math_SinScale(o->rotX, 8) + 24;
             o->y.h.i = g_Player.y.h.i + y;
         }
-        o->xRef2->h.i = g_Player.xRef2->h.i + Math_SinScale(o->unk84, o->unk88);
-        o->unk84 = (o->unk84 + 16) & 0xFF;
-        o->unk88 += o->unk88 < 12;
+        o->xRef2->h.i = g_Player.xRef2->h.i + Math_SinScale(o->rotX, o->rotY);
+        o->rotX = (o->rotX + 16) & 0xFF;
+        o->rotY += o->rotY < 12;
         o->depth = g_Player.depth;
-        if (g_Player.unk69) {
+        if (g_Player.hitFlag) {
             o->timer = 0;
         }
         if (--o->timer <= 0) {
@@ -310,12 +310,12 @@ void Effect_UpdatePlayerAura(u8 *o) {
 #ifdef VERSION_JP
         {
             Obj *obj = (Obj *)o;
-            obj->unk1E = D_8007D2E8[obj->subtype].unk0;
+            obj->tpage = D_8007D2E8[obj->subtype].unk0;
             obj->model = D_1F8002C8[D_8007D2E8[obj->subtype].unk4];
             obj->anim = (void *)D_8007D2E8[obj->subtype].tbl[obj->variant];
             Anim_ReloadCountdown(obj);
-            obj->unkA = 0xD;
-            obj->unkD = 0x80;
+            obj->drawMode = 0xD;
+            obj->renderFlags = 0x80;
             obj->depth = -7;
             obj->rot = 0;
             obj->brightness = 0;

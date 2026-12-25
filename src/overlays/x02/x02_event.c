@@ -137,12 +137,12 @@ void x02_LockPlayerCtrlProgEvent(Obj *obj) {
         break;
     }
     case 1:
-        obj->unk8 = 200;
+        obj->clut = 200;
         Audio_InvalidateAndRestart(0x27, 0);
         obj->substate2++;
         break;
     case 2:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             u16 layer;
 
             D_8009BCA7 = 0;
@@ -231,7 +231,7 @@ void x02_SpawnThreeObjGroupsAdjust(Obj *parent) {
                 obj->active = 2;
             }
             obj->type = OBJ_ENEMY_OVERLAY_DISPATCH;
-            obj->unkA = 0;
+            obj->drawMode = 0;
             obj->dirFlags = entry->facing;
             obj->subtype = entry->subtype;
             obj->variant = entry->unk1A;
@@ -272,7 +272,7 @@ void x02_SpawnThreeObjGroupsAdjust(Obj *parent) {
             if (obj) {
                 obj->active = 2;
                 obj->type = OBJ_ENEMY_X02_DELAYED_ACTOR;
-                obj->unkA = 0;
+                obj->drawMode = 0;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
                 obj->variant = entry->unk1A;

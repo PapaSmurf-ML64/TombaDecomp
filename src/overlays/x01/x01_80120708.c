@@ -12,9 +12,9 @@ void x01_SpawnLinkedEffectSub5(Obj *obj) {
     Obj *linked;
     Obj *child;
 
-    switch (obj->unk7) {
+    switch (obj->substate3) {
     case 0:
-        D_8009C650->unk84 = obj->unk88 - 192;
+        D_8009C650->rotX = obj->rotY - 192;
         obj->xRef->w += g_GameState.windX << 8;
         obj->y.w += g_GameState.windY << 8;
         common_AdjustHorizAirSpeed(obj);
@@ -26,33 +26,33 @@ void x01_SpawnLinkedEffectSub5(Obj *obj) {
         common_SetFacingFromPad(obj);
         linked = D_8009C650;
         linked->xRef->h.i = obj->xRef->h.i;
-        linked->y.h.i = obj->y.h.i + linked->unk70;
-        linked->unk84 = obj->unk88 - 192;
+        linked->y.h.i = obj->y.h.i + linked->boxHalfH;
+        linked->rotX = obj->rotY - 192;
         obj->xRef->w += g_GameState.windX << 8;
         obj->y.w += g_GameState.windY << 8;
         common_MoveVelX2AndFinish(obj);
         Anim_Tick(obj);
-        if (obj->unk69 || Coll_RecordFirstGroundSpan(obj, obj->xRef->h.i, (s16)(obj->y.h.i + 48)) ||
+        if (obj->hitFlag || Coll_RecordFirstGroundSpan(obj, obj->xRef->h.i, (s16)(obj->y.h.i + 48)) ||
             (sp_PadPressed & D_1F8003C8) || (sp_PadPressed & D_1F8003C6) || Coll_ProbeGroundThreePoints(obj, 4, 0)) {
 #ifdef VERSION_JP
             if (g_PadHeld[0] & 0x4000) {
 #else
             if (g_PadHeld[0] & 0x40) {
 #endif
-                ((Obj *)D_8009B698)->unk2C = 15;
+                ((Obj *)D_8009B698)->animTimer = 15;
             } else {
-                ((Obj *)D_8009B698)->unk2C = 14;
+                ((Obj *)D_8009B698)->animTimer = 14;
             }
-            obj->unk9C = 0;
+            obj->groundState = 0;
             obj->velY2 = 0;
-            obj->unk7 = 2;
+            obj->substate3 = 2;
         }
         break;
     case 2:
-        if (((Obj *)D_8009B698)->dirFlags != ((Obj *)D_8009B698)->unk2C) {
+        if (((Obj *)D_8009B698)->dirFlags != ((Obj *)D_8009B698)->animTimer) {
             common_SetAnimFromStatus(obj);
             Anim_ReloadCountdown(obj);
-            ((Obj *)D_8009B698)->dirFlags = ((Obj *)D_8009B698)->unk2C;
+            ((Obj *)D_8009B698)->dirFlags = ((Obj *)D_8009B698)->animTimer;
         }
         if (Anim_Tick(obj)) {
             Sound_Play(34, 35);
@@ -83,7 +83,7 @@ void x01_SpawnLinkedEffectSub5(Obj *obj) {
             obj->velY2 = 0;
             common_SetHudAnimIfChanged(obj, 29);
             obj->rot = 512;
-            obj->unk7 = 3;
+            obj->substate3 = 3;
         } else {
             common_HoldCurrentObjOnCircle(obj);
         }
@@ -92,12 +92,12 @@ void x01_SpawnLinkedEffectSub5(Obj *obj) {
         D_8009C650->state = 2;
         D_8009C650->substate = 4;
         D_8009C650->substate2 = 0;
-        D_8009C650->unk7 = 0;
-        obj->unkB2 = 256;
+        D_8009C650->substate3 = 0;
+        obj->moveSpeed = 256;
         obj->velY2 = 0;
-        obj->unk9C = 2;
-        obj->unkAC = 1;
-        obj->unk7 = 4;
+        obj->groundState = 2;
+        obj->actionId = 1;
+        obj->substate3 = 4;
         break;
     case 4:
         common_TurnToFacingAndCheckGrab(obj);
@@ -111,17 +111,17 @@ void x01_SelectFallingAnimUpdateVert(Obj *obj) {
     case 0:
         D_8009B698[11] = obj->dirFlags;
         if ((obj->dirFlags &= 1) != 0) {
-            if (obj->unkB2 > 0) {
-                obj->unkB2 = -obj->unkB2;
+            if (obj->moveSpeed > 0) {
+                obj->moveSpeed = -obj->moveSpeed;
             }
-        } else if (obj->unkB2 < 0) {
-            obj->unkB2 = -obj->unkB2;
+        } else if (obj->moveSpeed < 0) {
+            obj->moveSpeed = -obj->moveSpeed;
         }
-        obj->unkAC = 0;
-        obj->unk9C = 0;
+        obj->actionId = 0;
+        obj->groundState = 0;
         obj->brightness = 0;
         obj->unkC7 = 1;
-        obj->unk9D = 0;
+        obj->wallFlags = 0;
         obj->unkC6 = 0;
         OBJ_UNK_E3(obj) = 0;
         obj->rot = 0;
@@ -142,7 +142,7 @@ void x01_SelectFallingAnimUpdateVert(Obj *obj) {
         common_WrapTurnByteAngle(obj);
         obj->y.w += obj->velY2 << 8;
         obj->velY2 += 8;
-        switch (((Obj *)D_8009B698)->unk2C) {
+        switch (((Obj *)D_8009B698)->animTimer) {
         case 8:
             obj->rot = (obj->dirFlags & 1) ? 32 : 224;
             break;
@@ -152,7 +152,7 @@ void x01_SelectFallingAnimUpdateVert(Obj *obj) {
         }
         if (!obj->unkBE) {
             if (obj->dirFlags != (obj->unkBE & 1)) {
-                obj->unkB2 = 0;
+                obj->moveSpeed = 0;
             }
             obj->unkA4 = 0;
 #ifdef VERSION_JP
@@ -160,24 +160,24 @@ void x01_SelectFallingAnimUpdateVert(Obj *obj) {
                 s32 rotY;
 
                 if (!D_8009B698[0]) {
-                    obj->unkAC = 1;
-                    obj->unk84 = 0;
+                    obj->actionId = 1;
+                    obj->rotX = 0;
                     rotY = (obj->dirFlags & 1) ? 0xF0 : 0x10;
                     obj->timer = 10;
                     obj->substate = 2;
                 } else {
                     obj->timer = 10;
-                    obj->unk84 = 0;
+                    obj->rotX = 0;
                     rotY = (obj->dirFlags & 1) ? 0xF0 : 0x10;
                     obj->substate = 4;
                 }
-                obj->unk88 = rotY;
+                obj->rotY = rotY;
                 obj->rot = 0;
                 obj->substate2 = 3;
             }
 #else
             if (!D_8009B698[0]) {
-                obj->unkAC = 1;
+                obj->actionId = 1;
                 common_ClearHudActionState(obj);
                 obj->substate = 2;
             } else {
@@ -200,7 +200,7 @@ void x01_SelectFallingAnimUpdateVert(Obj *obj) {
 void x01_ResetActionInactiveLaunchOn(Obj *obj) {
     if (!D_8009B698[0] && !obj->unkC6) {
         common_SelectMoveAnim((u8 *)obj);
-        obj->unk9D = 0;
+        obj->wallFlags = 0;
         if (obj->unkBE & 0x20) {
             obj->substate = 31;
             obj->substate2 = 1;
@@ -216,7 +216,7 @@ void x01_ResetActionInactiveLaunchOn(Obj *obj) {
         Sound_PlayGetChannel(62);
         common_SpawnShortAreaEffect(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 0);
         common_SpawnShortAreaEffect(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 0);
-        obj->unk9C = 1;
+        obj->groundState = 1;
         obj->state = 1;
         /* Keep the position store before the held-button test. */
         *(volatile s16 *)&obj->y.h.i = obj->y.h.i - 8;
@@ -232,7 +232,7 @@ void x01_ResetActionInactiveLaunchOn(Obj *obj) {
 void x01_StartEffectUpdateMoveAccept(Obj *obj) {
     Obj *linked;
 
-    obj->unkAC = 0;
+    obj->actionId = 0;
     switch (obj->substate2) {
     case 0:
         Sound_PlayGetChannel(62);
@@ -254,19 +254,19 @@ void x01_StartEffectUpdateMoveAccept(Obj *obj) {
         common_MoveWithWindDrift(obj);
         common_ContactResponseOrFall(obj);
         x01_ResetActionInactiveLaunchOn(obj);
-        if (!obj->unkB2) {
+        if (!obj->moveSpeed) {
             obj->substate2 = 3;
         }
         break;
     case 3:
         linked = (Obj *)D_8009B698;
         linked->dirFlags = 0xFFFF;
-        linked->unk2C = 0;
+        linked->animTimer = 0;
         obj->anim = D_800108A8;
         Anim_ReloadCountdown(obj);
-        obj->unkB2 = 0;
+        obj->moveSpeed = 0;
         obj->unkA4 = 0;
-        obj->unk9E = 0;
+        obj->contactState = 0;
         obj->velX2 = 0;
         obj->velY2 = 0;
         obj->velX = 0;
@@ -288,7 +288,7 @@ void x01_StartEffectUpdateMoveAccept(Obj *obj) {
 #endif
             Sound_PlayGetChannel(62);
             common_SpawnShortAreaEffect(obj->xRef->h.i, obj->y.h.i, obj->xRef2->h.i, 0);
-            obj->unk9C = 1;
+            obj->groundState = 1;
             obj->state = 1;
             /* Keep the position store before the held-button test. */
             *(volatile s16 *)&obj->y.h.i = obj->y.h.i - 8;
@@ -315,8 +315,8 @@ void x01_MoveEnterAction22On(Obj *obj) {
         obj->unkB6 = 0;
         ((s16 *)D_8009B698)[1] = 0;
         obj->unkA2 = 3;
-        obj->unkB0 = 0;
-        obj->unkB2 = 0;
+        obj->slopeAngle = 0;
+        obj->moveSpeed = 0;
         obj->velX = 0;
         obj->velY = 0;
         obj->rot = 0;
@@ -381,8 +381,8 @@ void x01_Descend32TicksCheckGround(Obj *obj) {
         obj->unkB6 = 0;
         ((s16 *)D_8009B698)[1] = 0;
         obj->unkA2 = 3;
-        obj->unkB0 = 0;
-        obj->unkB2 = 0;
+        obj->slopeAngle = 0;
+        obj->moveSpeed = 0;
         obj->velX = 0;
         obj->velY = 0;
         obj->rot = 0;
@@ -411,9 +411,9 @@ void x01_Descend32TicksCheckGround(Obj *obj) {
             g_GameState.eventLock = 0;
             g_GameState.unk7 = 0;
             obj->unkAA = 0;
-            obj->unk69 = 0;
-            obj->unk9E = 0;
-            obj->rot = D_80114638[obj->unkB0];
+            obj->hitFlag = 0;
+            obj->contactState = 0;
+            obj->rot = D_80114638[obj->slopeAngle];
             obj->substate = 0;
             obj->substate2 = 0;
         }
@@ -432,7 +432,7 @@ void x01_PlaceAtRotatedOffset(Obj *obj) {
     s32 y = sine * (s16)obj->unkBA;
     Obj *reference = D_8009E454;
 
-    obj->xRef->h.i = (u16)reference->xRef->h.i + x + (u16)obj->unkB8 + reference->unk30;
+    obj->xRef->h.i = (u16)reference->xRef->h.i + x + (u16)obj->unkB8 + reference->originX;
     obj->y.h.i = (u16)reference->y.h.i + (y >> 12);
 }
 
@@ -449,7 +449,7 @@ void x01_OnBtnPressResetMove(Obj *obj) {
             D_8009E454->active = 1;
         }
         D_8009B698[4] = 0;
-        obj->unk9C = 1;
+        obj->groundState = 1;
         obj->timer = 10;
         obj->velX = 0;
         obj->velY = 0;

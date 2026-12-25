@@ -192,12 +192,12 @@ void info_SubstateAnimTimerA(Obj *obj) {
         if (g_GameState.eventLock == 0) {
             Anim_Tick(obj);
             a = obj->dirFlags;
-            if (obj->unk69 != a + 1) {
+            if (obj->hitFlag != a + 1) {
                 *(s32 *)obj->xRef += Math_CosScale2((s16)(a << 6), obj->velX2) << 8;
                 obj->y.w += Math_SinTableScale((s16)(a << 6), obj->velX2) << 8;
                 info_MapResolveSlope(obj, obj->xRef->h.i, ((s16 *)&obj->y)[1], obj->dirFlags * 2);
             } else {
-                obj->unk69 = 0;
+                obj->hitFlag = 0;
             }
             if (--obj->timer == 0) {
                 obj->scriptControl = 0;
@@ -252,7 +252,7 @@ void info_WaitParentClose(Obj *obj) {
             p->state = 3;
             g_GameState.eventLock = 0;
             g_GameState.unk7 = 0;
-            g_Player.unkAC = 0;
+            g_Player.actionId = 0;
             if (!(obj->animIndex & 0x80)) {
                 g_Player.substate = 0;
                 g_Player.substate2 = 0;
@@ -280,12 +280,12 @@ void info_SubstateAnimTimerB(Obj *obj) {
         if (g_GameState.eventLock == 0) {
             Anim_Tick(obj);
             a = obj->dirFlags;
-            if (obj->unk69 != a + 1) {
+            if (obj->hitFlag != a + 1) {
                 *(s32 *)obj->xRef += Math_CosScale2((s16)(a << 6), obj->velX2) << 8;
                 obj->y.w += Math_SinTableScale((s16)(a << 6), obj->velX2) << 8;
                 info_MapResolveSlope(obj, obj->xRef->h.i, ((s16 *)&obj->y)[1], obj->dirFlags * 2);
             } else {
-                obj->unk69 = 0;
+                obj->hitFlag = 0;
             }
             if (--obj->timer == 0) {
                 obj->scriptControl = 0;
@@ -315,41 +315,41 @@ void info_MoveUntilAxisLimit(Obj *obj) {
         if (g_GameState.eventLock == 0) {
             Anim_Tick(obj);
             direction = obj->dirFlags;
-            if (obj->unk69 != direction + 1) {
+            if (obj->hitFlag != direction + 1) {
                 obj->xRef->w += Math_CosScale2((s16)(direction << 6), obj->velX2) << 8;
                 obj->y.w += Math_SinTableScale((s16)(direction << 6), obj->velX2) << 8;
                 info_MapResolveSlope(obj, obj->xRef->h.i, obj->y.h.i, obj->dirFlags * 2);
             } else {
-                obj->unk69 = 0;
+                obj->hitFlag = 0;
             }
             switch (obj->dirFlags & 3) {
             case 0:
-                if (obj->xRef->h.i > obj->unk84) {
-                    obj->xRef->h.i = obj->unk84;
+                if (obj->xRef->h.i > obj->rotX) {
+                    obj->xRef->h.i = obj->rotX;
                     obj->scriptControl = 0;
                     obj->substate = 0;
                     obj->substate2 = 0;
                 }
                 break;
             case 1:
-                if (obj->y.h.i < obj->unk88) {
-                    obj->y.h.i = obj->unk88;
+                if (obj->y.h.i < obj->rotY) {
+                    obj->y.h.i = obj->rotY;
                     obj->scriptControl = 0;
                     obj->substate = 0;
                     obj->substate2 = 0;
                 }
                 break;
             case 2:
-                if (obj->xRef->h.i < obj->unk84) {
-                    obj->xRef->h.i = obj->unk84;
+                if (obj->xRef->h.i < obj->rotX) {
+                    obj->xRef->h.i = obj->rotX;
                     obj->scriptControl = 0;
                     obj->substate = 0;
                     obj->substate2 = 0;
                 }
                 break;
             case 3:
-                if (obj->y.h.i > obj->unk88) {
-                    obj->y.h.i = obj->unk88;
+                if (obj->y.h.i > obj->rotY) {
+                    obj->y.h.i = obj->rotY;
                     obj->scriptControl = 0;
                     obj->substate = 0;
                     obj->substate2 = 0;
@@ -456,7 +456,7 @@ void info_ObjModeUpdate(Obj *obj) {
                 obj->parent->state = 3;
                 g_GameState.eventLock = 0;
                 g_GameState.unk7 = 0;
-                g_Player.unkAC = 0;
+                g_Player.actionId = 0;
                 if (!(obj->animIndex & 0x80)) {
                     g_Player.substate = 0;
                     g_Player.substate2 = 0;
@@ -502,19 +502,19 @@ void info_ObjInitAndUpdate(Obj *obj) {
     s32 frame = obj->animStartFrame;
     u8 state, flags;
 
-    obj->unk6C = D_800EDB28[obj->subtype].box[0];
-    obj->unk6E = D_800EDB28[obj->subtype].box[1];
-    obj->unk70 = D_800EDB28[obj->subtype].box[2];
-    obj->unk72 = D_800EDB28[obj->subtype].box[3];
-    obj->unk1E = D_800EDB28[obj->subtype].unk1E;
+    obj->boxHalfW = D_800EDB28[obj->subtype].box[0];
+    obj->boxW = D_800EDB28[obj->subtype].box[1];
+    obj->boxHalfH = D_800EDB28[obj->subtype].box[2];
+    obj->boxH = D_800EDB28[obj->subtype].box[3];
+    obj->tpage = D_800EDB28[obj->subtype].unk1E;
     obj->model = D_1F8002C8[D_800EDB28[obj->subtype].idx];
     obj->anim = D_800EDB28[obj->subtype].anims[obj->animIndex];
     Anim_Step(obj, frame);
     state = obj->state + 1;
-    obj->unk8 = 0x7809;
+    obj->clut = 0x7809;
     flags = obj->dispatchList | 0x80;
     obj->rot = 0;
-    obj->unkD = 0;
+    obj->renderFlags = 0;
     obj->dispatchList = flags;
     obj->state = state;
     Obj_DispatchIfVisible(obj);
@@ -522,11 +522,11 @@ void info_ObjInitAndUpdate(Obj *obj) {
 
 /* Object init from box/type table D_800EDB28 with its first animation. */
 void info_ObjInitFromTable(Obj *obj) {
-    obj->unk6C = D_800EDB28[obj->subtype].box[0];
-    obj->unk6E = D_800EDB28[obj->subtype].box[1];
-    obj->unk70 = D_800EDB28[obj->subtype].box[2];
-    obj->unk72 = D_800EDB28[obj->subtype].box[3];
-    obj->unk1E = D_800EDB28[obj->subtype].unk1E;
+    obj->boxHalfW = D_800EDB28[obj->subtype].box[0];
+    obj->boxW = D_800EDB28[obj->subtype].box[1];
+    obj->boxHalfH = D_800EDB28[obj->subtype].box[2];
+    obj->boxH = D_800EDB28[obj->subtype].box[3];
+    obj->tpage = D_800EDB28[obj->subtype].unk1E;
     obj->model = D_1F8002C8[D_800EDB28[obj->subtype].idx];
     obj->anim = D_800EDB28[obj->subtype].anims[0];
     Anim_ReloadCountdown(obj);
@@ -631,14 +631,14 @@ void info_ObjProgressUpdate(Obj *obj) {
         obj->state = 3;
         obj->substate = 0;
         obj->substate2 = 0;
-        obj->unk7 = 0;
+        obj->substate3 = 0;
     }
     if (D_8009C243 == 1) {
         D_8009C243 = 2;
         obj->state = 3;
         obj->substate = 0;
         obj->substate2 = 0;
-        obj->unk7 = 0;
+        obj->substate3 = 0;
     }
 }
 
@@ -702,17 +702,17 @@ void info_SpawnChild19(Obj *obj, u8 type) {
     if (c != NULL) {
         c->active = 2;
         c->type = OBJ_ENEMY_INFO_SUBTYPE;
-        c->unk6C = 1;
-        c->unk6E = 2;
-        c->unk70 = 1;
-        c->unk72 = 2;
+        c->boxHalfW = 1;
+        c->boxW = 2;
+        c->boxHalfH = 1;
+        c->boxH = 2;
         c->x = obj->x;
         c->y = obj->y;
         c->z = obj->z;
-        c->unk1E = 0xF;
+        c->tpage = 0xF;
         c->subtype = type;
-        c->unkD = 0x80;
-        c->unkA = 0;
+        c->renderFlags = 0x80;
+        c->drawMode = 0;
         c->depth = obj->depth + 1;
         c->unkE = 1;
         c->parent = obj;
@@ -876,13 +876,13 @@ void info_NpcInitFromProgress(Obj *obj) {
         u32 model;
         void *animation;
 
-        obj->unk1E = 15;
+        obj->tpage = 15;
         model = D_1F8002F8[0];
-        obj->unk6C = 16;
-        obj->unk6E = 32;
-        obj->unk70 = 13;
-        obj->unkD = 0;
-        obj->unk72 = 29;
+        obj->boxHalfW = 16;
+        obj->boxW = 32;
+        obj->boxHalfH = 13;
+        obj->renderFlags = 0;
+        obj->boxH = 29;
         obj->depth = 0;
         obj->model = model;
         animation = D_800F4640[0];
@@ -939,7 +939,7 @@ void info_NpcDialogueUpdate(Obj *obj) {
                 obj->substate2 = 2;
             }
         }
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         obj->onFlaggedCell = 0;
         break;
     }
@@ -957,7 +957,7 @@ void info_NpcDialogueUpdate(Obj *obj) {
         D_8009BCAA = 0;
         D_8009BCA7 = 0;
         obj->onFlaggedCell = 0;
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         D_800A539C = 1;
         D_800A539D = 0;
         D_800A539E = 0;
@@ -983,20 +983,20 @@ void info_NpcTask(Obj *obj) {
         register s32 attribute __asm__("$2") = 0x15;
         register Obj *receiver __asm__("$4") = obj;
 
-        *(volatile s16 *)&obj->unk1E = attribute;
+        *(volatile s16 *)&obj->tpage = attribute;
         model = D_1F8002D8;
-        obj->unk6C = 4;
-        obj->unk6E = 8;
-        obj->unk70 = 8;
-        obj->unkD = 0;
+        obj->boxHalfW = 4;
+        obj->boxW = 8;
+        obj->boxHalfH = 8;
+        obj->renderFlags = 0;
         obj->depth = -11;
         animation = D_800122FC[0];
-        obj->unk72 = 32;
+        obj->boxH = 32;
         obj->model = model;
         obj->anim = animation;
         Anim_ReloadCountdown(receiver);
         obj->onFlaggedCell = 0;
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         obj->state = 1;
         obj->substate = 0;
         obj->substate2 = 0;

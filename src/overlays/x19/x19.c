@@ -9,7 +9,7 @@ void x19_AreaUpdate(Obj *obj) {
         if (D_8009BCA2 != 0) {
             obj->substate = state + 1;
         }
-        ((Fix32 *)obj->unk38)->h.i = 0;
+        ((Fix32 *)obj->originZ)->h.i = 0;
         Camera_ClampTrackedPos(obj);
         break;
     case 1:

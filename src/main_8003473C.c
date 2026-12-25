@@ -271,7 +271,7 @@ typedef struct {
 
 #define THROW_SPEED(o) (*(s16 *)(o)->padA8)
 #define THROW_ANGLE(o) (*(s16 *)&(o)->unkAA)
-#define THROW_GOAL(o) (*(u16 *)&(o)->unkAC)
+#define THROW_GOAL(o) (*(u16 *)&(o)->actionId)
 #define THROW_TIME (*(u16 *)(D_8009B698 + 0x22))
 
 /* Expand at each use to keep separate direction tables. */
@@ -396,7 +396,7 @@ void Thrown_Swing(u8 *raw) {
         }
         index = (obj->dirFlags << 1) + obj->dirFlags;
         result = D_8007D60C[index];
-        obj->unkA = 0;
+        obj->drawMode = 0;
         obj->active = 2;
         {
             u8 *start = D_8009B6A0;
@@ -425,10 +425,10 @@ void Thrown_Swing(u8 *raw) {
         *(volatile s16 *)&obj->y.h.i = obj->velY2 + Math_SinScale((THROW_ANGLE(obj) + 128) & 0xFF, 16);
         obj->xRef2->h.i = D_800A53DC[1];
         obj->unkA5 = 1;
-        obj->unk6C = 6;
-        obj->unk70 = 6;
-        obj->unk6E = 12;
-        obj->unk72 = 12;
+        obj->boxHalfW = 6;
+        obj->boxHalfH = 6;
+        obj->boxW = 12;
+        obj->boxH = 12;
         D_8009B6A0[13] = 0;
         switch (D_8009B698[0]) {
         case 2:
@@ -1077,7 +1077,7 @@ s16 Obj_PickNearestInAngle(u8 *arg) {
         work.target.y = work.list[i]->y.h.i;
         y = Math_AngleBetween(work.origin, work.target);
         if (((u16)(v + (y - *(u16 *)&obj->unkAA)) & 0xFF) < (v << 1)) {
-            *(s16 *)&obj->unkAC = y;
+            *(s16 *)&obj->actionId = y;
             if (obj->y.h.i < work.target.y) {
                 return 2;
             }
@@ -1116,8 +1116,8 @@ s32 Thrown_Flight(Obj *obj) {
     s32 type;
     s32 done = 0;
 
-    obj->unk84 = 0x200;
-    obj->unk88 = (obj->unk88 + 0x100) & 0xFFF;
+    obj->rotX = 0x200;
+    obj->rotY = (obj->rotY + 0x100) & 0xFFF;
     *(s16 *)obj->padA8 -= 0x200;
     obj->velX = Math_CosScale(obj->unkAA, *(s16 *)obj->padA8);
     obj->velY = Math_SinScale(obj->unkAA, *(s16 *)obj->padA8);
@@ -1179,7 +1179,7 @@ void Thrown_SelectPhaseByTargetY(Obj *obj) {
     index = flags + (flags << 1);
     Player_SelectAnimTable(obj);
     Anim_Step(&g_Player, 0);
-    *(u16 *)&obj->unkAC = D_8007D60C[index];
+    *(u16 *)&obj->actionId = D_8007D60C[index];
     switch (obj->dirFlags & 7) {
     case 0:
     case 2:
@@ -1426,10 +1426,10 @@ void Thrown_Update(u8 *raw) {
         *(volatile s16 *)&obj->y.h.i = obj->velY2 + Math_SinScale((THROW_ANGLE(obj) + 128) & 0xFF, 16);
         obj->xRef2->h.i = D_800A53DC[1];
         obj->unkA5 = 1;
-        obj->unk6C = 6;
-        obj->unk70 = 6;
-        obj->unk6E = 12;
-        obj->unk72 = 12;
+        obj->boxHalfW = 6;
+        obj->boxHalfH = 6;
+        obj->boxW = 12;
+        obj->boxH = 12;
         mode = D_8009B698[0];
         switch (mode) {
         case 2:
@@ -1468,11 +1468,11 @@ void Thrown_Update(u8 *raw) {
         break;
     case 1:
         if (obj->dirFlags & 1) {
-            obj->unk88 = (obj->unk88 + 0x300) & 0xFFF;
+            obj->rotY = (obj->rotY + 0x300) & 0xFFF;
         } else {
-            obj->unk88 = (obj->unk88 - 0x300) & 0xFFF;
+            obj->rotY = (obj->rotY - 0x300) & 0xFFF;
         }
-        obj->unk84 = 0x100;
+        obj->rotX = 0x100;
         obj->rot = 0;
         Anim_Tick(&g_Player);
         SET_THROW_ORIGIN(obj, work, 32);
@@ -1496,11 +1496,11 @@ void Thrown_Update(u8 *raw) {
             obj->active = 1;
         }
         if (obj->dirFlags & 1) {
-            obj->unk88 = (obj->unk88 + 0x300) & 0xFFF;
+            obj->rotY = (obj->rotY + 0x300) & 0xFFF;
         } else {
-            obj->unk88 = (obj->unk88 - 0x300) & 0xFFF;
+            obj->rotY = (obj->rotY - 0x300) & 0xFFF;
         }
-        obj->unk84 = (obj->unk84 - 0x80) & 0xFFF;
+        obj->rotX = (obj->rotX - 0x80) & 0xFFF;
         if (obj->dirFlags & 1) {
             THROW_ANGLE(obj) = (THROW_ANGLE(obj) - 2) & 0xFF;
             if (THROW_ANGLE(obj) < THROW_GOAL(obj)) {
@@ -1553,11 +1553,11 @@ void Thrown_Update(u8 *raw) {
             obj->active = 1;
         }
         if (obj->dirFlags & 1) {
-            obj->unk88 = (obj->unk88 + 0x300) & 0xFFF;
+            obj->rotY = (obj->rotY + 0x300) & 0xFFF;
         } else {
-            obj->unk88 = (obj->unk88 - 0x300) & 0xFFF;
+            obj->rotY = (obj->rotY - 0x300) & 0xFFF;
         }
-        obj->unk84 = (obj->unk84 - 0x80) & 0xFFF;
+        obj->rotX = (obj->rotX - 0x80) & 0xFFF;
         if (obj->dirFlags & 1) {
             THROW_ANGLE(obj) = (THROW_ANGLE(obj) + 2) & 0xFF;
             if (THROW_ANGLE(obj) > THROW_GOAL(obj)) {
@@ -1607,11 +1607,11 @@ void Thrown_Update(u8 *raw) {
         break;
     case 4:
         if (obj->dirFlags & 1) {
-            obj->unk88 = (obj->unk88 + 0x300) & 0xFFF;
+            obj->rotY = (obj->rotY + 0x300) & 0xFFF;
         } else {
-            obj->unk88 = (obj->unk88 - 0x300) & 0xFFF;
+            obj->rotY = (obj->rotY - 0x300) & 0xFFF;
         }
-        obj->unk84 = (obj->unk84 - 0x80) & 0xFFF;
+        obj->rotX = (obj->rotX - 0x80) & 0xFFF;
         if (--obj->timer <= 0) {
             /* Sign-extend the new direction in v0 while v1 goes from the
                timer value to the old angle. */
@@ -1668,11 +1668,11 @@ void Thrown_Update(u8 *raw) {
         work.target.y = g_PlayerY;
         THROW_ANGLE(obj) = Math_AngleBetween(work.origin, work.target);
         if (obj->dirFlags & 1) {
-            obj->unk88 = (obj->unk88 + 0x300) & 0xFFF;
+            obj->rotY = (obj->rotY + 0x300) & 0xFFF;
         } else {
-            obj->unk88 = (obj->unk88 - 0x300) & 0xFFF;
+            obj->rotY = (obj->rotY - 0x300) & 0xFFF;
         }
-        obj->unk84 = (obj->unk84 - 0x80) & 0xFFF;
+        obj->rotX = (obj->rotX - 0x80) & 0xFFF;
         obj->velX = Math_CosScale(obj->unkAA, THROW_SPEED(obj));
         obj->velY = Math_SinScale(obj->unkAA, THROW_SPEED(obj));
         Obj_ApplyVelocity(obj);
@@ -1730,12 +1730,12 @@ void Thrown_Update(u8 *raw) {
         register Obj *player __asm__("$16");
         u16 *direction;
         if (obj->dirFlags & 1) {
-            obj->unk88 = (obj->unk88 + 0x300) & 0xFFF;
+            obj->rotY = (obj->rotY + 0x300) & 0xFFF;
         } else {
-            obj->unk88 = (obj->unk88 - 0x300) & 0xFFF;
+            obj->rotY = (obj->rotY - 0x300) & 0xFFF;
         }
         obj->rot = 0;
-        obj->unk84 = 0x200;
+        obj->rotX = 0x200;
         direction = &D_800A53C6; /* g_Player.unk2E */
         obj->dirFlags = *direction;
         Player_SelectAnimSeqB(obj);
@@ -1794,12 +1794,12 @@ void Thrown_Update(u8 *raw) {
         register Obj *player __asm__("$18");
         u16 *direction;
         if (obj->dirFlags & 1) {
-            obj->unk88 = (obj->unk88 + 0x300) & 0xFFF;
+            obj->rotY = (obj->rotY + 0x300) & 0xFFF;
         } else {
-            obj->unk88 = (obj->unk88 - 0x300) & 0xFFF;
+            obj->rotY = (obj->rotY - 0x300) & 0xFFF;
         }
         obj->rot = 0;
-        obj->unk84 = 0x200;
+        obj->rotX = 0x200;
         direction = &D_800A53C6; /* g_Player.unk2E */
         obj->dirFlags = *direction;
         Player_SelectAnimSeqB(obj);
@@ -1852,12 +1852,12 @@ void Thrown_Update(u8 *raw) {
         break;
     }
     }
-    if (obj->unk22 && --obj->unk22 <= 0) {
+    if (obj->timer2 && --obj->timer2 <= 0) {
         obj->active = 1;
     }
     if (obj->scriptControl) {
         obj->scriptControl = 0;
-        obj->unk22 = 5;
+        obj->timer2 = 5;
     }
 }
 
@@ -2026,8 +2026,8 @@ void Thrown_SetNextMotionTarget(Obj *obj) {
     D_8009B6A0[0xD] = 0;
     Sound_PlayGetChannel(0x26);
     g_Player.padC8[0] = 1; /* D_800A5460 */
-    g_Player.unk30 = obj->xRef->h.i;
-    g_Player.unk34 = obj->y.h.i + 4;
+    g_Player.originX = obj->xRef->h.i;
+    g_Player.originY = obj->y.h.i + 4;
     {
         s32 dx = obj->xRef->h.i - D_800A53D8[1];
         s32 dy;
@@ -2063,12 +2063,12 @@ s32 Thrown_LandOrCatch(Obj *obj) {
     if (obj->active == 1 && Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i, obj->y.h.i)) {
         obj->active = 2;
         obj->unkA5 = 0;
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         if (!D_800A5436) {
             ground = sp_GroundAttr;
             if (!(ground & 0x800)) {
                 if (ground & 2) {
-                    obj->unk69 = 1;
+                    obj->hitFlag = 1;
                 }
             }
         }
@@ -2083,20 +2083,20 @@ s32 Thrown_LandOrCatch(Obj *obj) {
         Sound_PlayGetChannel(5);
         *(s16 *)obj->padA8 = 0x4FF;
     }
-    if (obj->unk69 && D_800A5436 != 4 && D_800A5436 != 7) {
+    if (obj->hitFlag && D_800A5436 != 4 && D_800A5436 != 7) {
         reached = 0;
         switch ((s8)D_8009B698[7]) {
         case 0:
         case 2:
             if (Coll_RecordFirstGroundSpan(&g_Player, (s16)(D_800A53D8[1] + 16), (s16)(g_PlayerY + D_800A5408))) {
-                obj->unk69 = 0;
+                obj->hitFlag = 0;
                 reached++;
             }
             break;
         case 1:
         case 3:
             if (Coll_RecordFirstGroundSpan(&g_Player, (s16)(D_800A53D8[1] - 16), (s16)(g_PlayerY + D_800A5408))) {
-                obj->unk69 = 0;
+                obj->hitFlag = 0;
                 reached++;
             }
             break;
@@ -2106,7 +2106,7 @@ s32 Thrown_LandOrCatch(Obj *obj) {
             return 1;
         }
     } else {
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
     }
     return 0;
 }
@@ -2138,7 +2138,7 @@ void Thrown_SwingCharge(u8 *raw) {
         index = (obj->dirFlags << 1) + obj->dirFlags;
         result = D_8007D60C[index];
         obj->active = 2;
-        obj->unkA = 0;
+        obj->drawMode = 0;
         {
             u8 *start = D_8009B6A0;
             THROW_ANGLE(obj) = result;
@@ -2166,10 +2166,10 @@ void Thrown_SwingCharge(u8 *raw) {
         *(volatile s16 *)&obj->y.h.i = obj->velY2 + Math_SinScale((THROW_ANGLE(obj) + 128) & 0xFF, 16);
         obj->xRef2->h.i = D_800A53DC[1];
         obj->unkA5 = 1;
-        obj->unk6C = 6;
-        obj->unk70 = 6;
-        obj->unk6E = 12;
-        obj->unk72 = 12;
+        obj->boxHalfW = 6;
+        obj->boxHalfH = 6;
+        obj->boxW = 12;
+        obj->boxH = 12;
         D_8009B6A0[13] = 0;
         switch (D_8009B698[0]) {
         case 2:
@@ -2228,7 +2228,7 @@ void Thrown_SwingCharge(u8 *raw) {
                     status[12] = 1;
                 }
                 D_800A5424 = 0;
-                obj->unk69 = 0;
+                obj->hitFlag = 0;
                 obj->timer = 1;
                 obj->substate2++;
             }
@@ -2243,7 +2243,7 @@ void Thrown_SwingCharge(u8 *raw) {
                     status[12] = 1;
                 }
                 D_800A5424 = 0;
-                obj->unk69 = 0;
+                obj->hitFlag = 0;
                 obj->timer = 1;
                 obj->substate2++;
             }

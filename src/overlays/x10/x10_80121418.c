@@ -15,9 +15,9 @@ void x10_RaiseLowerParentStretchingLower(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->rot = 0;
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         obj->timer = 0;
-        obj->unk22 = 0;
+        obj->timer2 = 0;
         obj->velY = -2048;
         obj->velY2 = 128;
         tl->x = -4;
@@ -32,11 +32,11 @@ void x10_RaiseLowerParentStretchingLower(Obj *obj) {
         br->x = 4;
         br->y = 32;
         br->z = 0;
-        obj->unkA = 4;
+        obj->drawMode = 4;
         obj->substate2++;
         break;
     case 1:
-        if (obj->unk69 == 1) {
+        if (obj->hitFlag == 1) {
             obj->substate = 3;
             obj->substate2 = 0;
             Sound_PlayGetChannel(174);
@@ -49,7 +49,7 @@ void x10_RaiseLowerParentStretchingLower(Obj *obj) {
         if (obj->velY >= 0) {
             obj->substate2 = 2;
             obj->timer = 0;
-            obj->unk22 = 0;
+            obj->timer2 = 0;
             obj->velY = 0;
             obj->velY2 = 48;
             obj->anim = D_8013104C[3];
@@ -57,20 +57,20 @@ void x10_RaiseLowerParentStretchingLower(Obj *obj) {
         switch (obj->dirFlags) {
         case 1:
             obj->rot = (obj->rot + 6) & 255;
-            if (++obj->unk22 >= 4) {
+            if (++obj->timer2 >= 4) {
                 obj->dirFlags = 3;
             }
             break;
         case 3:
             obj->rot = (obj->rot - 6) & 255;
-            if (--obj->unk22 <= -4) {
+            if (--obj->timer2 <= -4) {
                 obj->dirFlags = 1;
             }
             break;
         }
         break;
     case 2:
-        if (obj->unk69 == 1) {
+        if (obj->hitFlag == 1) {
             obj->substate = 3;
             obj->substate2 = 0;
             Sound_PlayGetChannel(174);
@@ -83,12 +83,12 @@ void x10_RaiseLowerParentStretchingLower(Obj *obj) {
         if (obj->velY >= 512) {
             obj->anim = D_8013104C[obj->subtype];
         }
-        if (obj->unk34 - obj->y.h.i <= 24) {
+        if (obj->originY - obj->y.h.i <= 24) {
             obj->substate2 = 3;
         }
         break;
     case 3:
-        if (obj->unk69 == 1) {
+        if (obj->hitFlag == 1) {
             obj->substate = 3;
             obj->substate2 = 0;
             Sound_PlayGetChannel(174);
@@ -126,7 +126,7 @@ void x10_RaiseLowerParentStretchingLower(Obj *obj) {
             br->y = 32;
             br->z = 0;
         }
-        if (obj->y.h.i >= obj->unk34) {
+        if (obj->y.h.i >= obj->originY) {
             obj->substate2++;
             part = obj->child;
             part->scriptControl = 0;
@@ -135,10 +135,10 @@ void x10_RaiseLowerParentStretchingLower(Obj *obj) {
         }
         break;
     case 4:
-        obj->y.w = obj->unk34 << 16;
+        obj->y.w = obj->originY << 16;
         obj->substate = 0;
         obj->substate2 = 0;
-        obj->unkA = 2;
+        obj->drawMode = 2;
         break;
     }
 }
@@ -150,17 +150,17 @@ void x10_RotFirstChildAdjustVert(Obj *obj) {
     case 0:
         obj->rot = *(u8 *)&obj->parent->rot;
         obj->timer = obj->parent->timer;
-        obj->unk22 = obj->parent->unk22;
+        obj->timer2 = obj->parent->timer2;
         obj->scriptControl = 1;
-        obj->unk70 = 10;
-        obj->unk72 = 10;
+        obj->boxHalfH = 10;
+        obj->boxH = 10;
         break;
     case 1:
         obj->scriptControl = 1;
-        obj->unk70 = 10;
-        obj->unk72 = 10;
+        obj->boxHalfH = 10;
+        obj->boxH = 10;
         obj->timer = obj->parent->timer;
-        obj->unk22 = obj->parent->unk22;
+        obj->timer2 = obj->parent->timer2;
         obj->dirFlags = obj->parent->dirFlags;
         if (obj->timer < 10) {
             obj->rot = (obj->rot + 6) & 0xFF;
@@ -190,8 +190,8 @@ void x10_RotFirstChildAdjustVert(Obj *obj) {
         break;
     case 4:
         obj->rot = 0;
-        obj->unk70 = 32;
-        obj->unk72 = 32;
+        obj->boxHalfH = 32;
+        obj->boxH = 32;
         break;
     }
 }
@@ -203,11 +203,11 @@ void x10_RotSecondChildPlaySfx(Obj *obj) {
     case 0:
         obj->rot = *(u8 *)&obj->parent->rot;
         obj->timer = obj->parent->timer;
-        obj->unk22 = obj->parent->timer;
+        obj->timer2 = obj->parent->timer;
         break;
     case 1:
         obj->timer = obj->parent->timer;
-        obj->unk22 = obj->parent->timer;
+        obj->timer2 = obj->parent->timer;
         obj->dirFlags = obj->parent->dirFlags;
         if (obj->timer < 10) {
             obj->rot = (obj->rot - 6) & 0xFF;
@@ -353,25 +353,25 @@ void x10_SwingPlayerThreePartsLower(Obj *obj) {
     case 0:
         switch (obj->subtype) {
         case 0:
-            obj->unk88 = 0;
+            obj->rotY = 0;
             break;
         case 1:
-            obj->unk88 = 16;
+            obj->rotY = 16;
             g_Player.x.h.i = obj->xRef->h.i;
             g_Player.y.h.i = obj->y.h.i - 10;
             break;
         case 2:
-            obj->unk88 = -16;
+            obj->rotY = -16;
             break;
         }
         obj->scriptControl = 0;
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         obj->brightness = g_Player.dirFlags & 1;
         obj->velX = 1024;
         obj->velX2 = 64;
         obj->substate2++;
         obj->timer = 1 - obj->brightness;
-        obj->unk22 = 0;
+        obj->timer2 = 0;
         obj->velY2 = 0;
         break;
     case 1:
@@ -381,16 +381,16 @@ void x10_SwingPlayerThreePartsLower(Obj *obj) {
         } else {
             obj->velY2 += obj->velX;
         }
-        obj->rot = ((obj->velY2 >> 8) + obj->unk88) & 0xFF;
+        obj->rot = ((obj->velY2 >> 8) + obj->rotY) & 0xFF;
         g_Player.rot = obj->rot;
         if (obj->velX <= 0) {
             obj->velX = 0;
             obj->substate2++;
             if (obj->timer) {
-                obj->unk22++;
+                obj->timer2++;
             }
         }
-        if (obj->unk22 >= 3) {
+        if (obj->timer2 >= 3) {
             obj->substate2 = 3;
         }
         break;
@@ -401,17 +401,17 @@ void x10_SwingPlayerThreePartsLower(Obj *obj) {
         } else {
             obj->velY2 -= obj->velX;
         }
-        obj->rot = ((obj->velY2 >> 8) + obj->unk88) & 0xFF;
+        obj->rot = ((obj->velY2 >> 8) + obj->rotY) & 0xFF;
         g_Player.rot = obj->rot;
         if (obj->velX >= 1024) {
             obj->velX = 1024;
             obj->substate2--;
             obj->timer = 1 - obj->timer;
             if (!obj->timer) {
-                obj->unk22++;
+                obj->timer2++;
             }
         }
-        if (obj->unk22 >= 3) {
+        if (obj->timer2 >= 3) {
             obj->substate2 = 3;
         }
         break;
@@ -432,13 +432,13 @@ void x10_SwingPlayerThreePartsLower(Obj *obj) {
         case 0:
             obj->anim = D_8013104C[0];
             obj->rot = 0;
-            obj->unkA = 2;
+            obj->drawMode = 2;
             break;
         case 1:
             obj->rot = 0;
             obj->scriptControl = 0;
-            obj->unk70 = 32;
-            obj->unk72 = 32;
+            obj->boxHalfH = 32;
+            obj->boxH = 32;
             break;
         case 2:
             obj->rot = 0;
@@ -448,8 +448,8 @@ void x10_SwingPlayerThreePartsLower(Obj *obj) {
         break;
     case 5:
         obj->y.h.i += 2;
-        if (obj->y.h.i >= obj->unk34) {
-            obj->y.w = obj->unk34 << 16;
+        if (obj->y.h.i >= obj->originY) {
+            obj->y.w = obj->originY << 16;
             obj->substate = 0;
             obj->substate2 = 0;
             if (obj->subtype != 2) {
@@ -464,17 +464,17 @@ void x10_SwingPlayerThreePartsLower(Obj *obj) {
 void x10_InitThreeSubtypesSaveChilds(Obj *obj) {
     Obj *parent;
 
-    obj->unk6C = 10;
-    obj->unk6E = 20;
-    obj->unk70 = 10;
-    obj->unk72 = 20;
-    obj->unkD = 1;
-    obj->unk8 = 0x7F10;
-    obj->unkA = 0;
+    obj->boxHalfW = 10;
+    obj->boxW = 20;
+    obj->boxHalfH = 10;
+    obj->boxH = 20;
+    obj->renderFlags = 1;
+    obj->clut = 0x7F10;
+    obj->drawMode = 0;
     obj->depth = -10;
     obj->dirFlags = Rand() & 1;
-    obj->unk1E = 14;
-    obj->unk84 = 0;
+    obj->tpage = 14;
+    obj->rotX = 0;
     {
         s32 model = D_1F8002D4[0];
         void *anim = D_80131140[0];
@@ -501,8 +501,8 @@ void x10_InitThreeSubtypesSaveChilds(Obj *obj) {
         obj->state = 2;
         obj->substate = 3;
         obj->substate2 = 0;
-        obj->unk30 = obj->xRef->w - parent->xRef->w;
-        obj->unk34 = obj->y.w - parent->y.w;
+        obj->originX = obj->xRef->w - parent->xRef->w;
+        obj->originY = obj->y.w - parent->y.w;
         break;
     case 2:
         parent = obj->parent;
@@ -511,8 +511,8 @@ void x10_InitThreeSubtypesSaveChilds(Obj *obj) {
         obj->substate = 4;
         obj->substate2 = 0;
         obj->dispatchList |= 0x80;
-        obj->unk30 = obj->xRef->w - parent->xRef->w;
-        obj->unk34 = obj->y.w - parent->y.w;
+        obj->originX = obj->xRef->w - parent->xRef->w;
+        obj->originY = obj->y.w - parent->y.w;
         break;
     }
 }
@@ -534,12 +534,12 @@ void x10_MoveWavePauseEndRun(Obj *obj) {
     case 1:
         Anim_Tick(obj);
         obj->xRef->w += obj->velX << 8;
-        obj->y.w += (g_SinTable[obj->unk84] * obj->velX >> 4);
+        obj->y.w += (g_SinTable[obj->rotX] * obj->velX >> 4);
         obj->y.w -= 0x8000;
-        obj->unk84 = (obj->unk84 + 2) & 255;
+        obj->rotX = (obj->rotX + 2) & 255;
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16, (s16)obj->dirFlags);
         Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 8);
-        if (!obj->unk84 && --obj->timer == -1) {
+        if (!obj->rotX && --obj->timer == -1) {
             obj->timer = 8;
             obj->substate2++;
         }
@@ -617,12 +617,12 @@ void x10_MoveUpwardParentsSidesSave(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->dirFlags = g_Player.dirFlags & 1;
-        edge = parent->xRef->h.i - parent->unk6C;
+        edge = parent->xRef->h.i - parent->boxHalfW;
         if (obj->xRef->h.i < edge) {
             obj->xRef->h.i = edge;
             obj->dirFlags = 0;
         }
-        edge = parent->xRef->h.i + parent->unk6C;
+        edge = parent->xRef->h.i + parent->boxHalfW;
         if (obj->xRef->h.i > edge) {
             obj->xRef->h.i = edge;
             obj->dirFlags = 1;
@@ -638,16 +638,16 @@ void x10_MoveUpwardParentsSidesSave(Obj *obj) {
         /* fall through */
     case 1:
         Anim_Tick(obj);
-        edge = obj->xRef->h.i - (parent->xRef->h.i - parent->unk6C);
-        if ((u16)edge > parent->unk6E) {
+        edge = obj->xRef->h.i - (parent->xRef->h.i - parent->boxHalfW);
+        if ((u16)edge > parent->boxW) {
             obj->velX = -obj->velX;
         }
         obj->xRef->w += obj->velX2 << 8;
         obj->y.w += obj->velY2 << 8;
         obj->velX2 += obj->velX;
         obj->velY2 -= 16;
-        obj->unk84 = (obj->unk84 + 2) & 255;
-        edge = parent->y.h.i - parent->unk70;
+        obj->rotX = (obj->rotX + 2) & 255;
+        edge = parent->y.h.i - parent->boxHalfH;
         if (obj->y.h.i < edge) {
             /* The event flag is cleared twice, on either side of the unk7 write. */
             u8 *lock = &g_GameState.eventLock;
@@ -656,8 +656,8 @@ void x10_MoveUpwardParentsSidesSave(Obj *obj) {
             g_GameState.unk7 = 0;
             *lock = 0;
             obj->y.h.i = edge;
-            obj->unk30 = obj->xRef->w - parent->xRef->w;
-            obj->unk34 = obj->y.w - parent->y.w;
+            obj->originX = obj->xRef->w - parent->xRef->w;
+            obj->originY = obj->y.w - parent->y.w;
             obj->substate = 4;
             obj->substate2 = 0;
         }
@@ -692,13 +692,13 @@ void x10_SelectMotionPatternConstrainParent(Obj *obj) {
         case 2: obj->substate2 = 5; break;
         case 3: obj->substate2 = 7; break;
         }
-        if (obj->y.h.i < parent->y.h.i - parent->unk70) {
-            obj->y.h.i = parent->y.h.i - parent->unk70;
-            obj->unk34 = obj->y.w - parent->y.w;
+        if (obj->y.h.i < parent->y.h.i - parent->boxHalfH) {
+            obj->y.h.i = parent->y.h.i - parent->boxHalfH;
+            obj->originY = obj->y.w - parent->y.w;
         }
-        if (obj->y.h.i > parent->y.h.i + parent->unk70) {
-            obj->y.h.i = parent->y.h.i + parent->unk70;
-            obj->unk34 = obj->y.w - parent->y.w;
+        if (obj->y.h.i > parent->y.h.i + parent->boxHalfH) {
+            obj->y.h.i = parent->y.h.i + parent->boxHalfH;
+            obj->originY = obj->y.w - parent->y.w;
         }
         break;
     case 1:
@@ -720,27 +720,27 @@ void x10_SelectMotionPatternConstrainParent(Obj *obj) {
         field++;
         obj->velY2 = *(s16 *)((u32)field + offset);
         obj->timer = 200;
-        obj->unk84 = 0;
+        obj->rotX = 0;
         obj->rot = 0;
         obj->substate2 = step;
         /* fall through */
     case 2:
         Anim_Tick(obj);
-        if ((u16)(obj->xRef->h.i - (parent->xRef->h.i - parent->unk6C)) > parent->unk6E) {
+        if ((u16)(obj->xRef->h.i - (parent->xRef->h.i - parent->boxHalfW)) > parent->boxW) {
             obj->dirFlags ^= 1;
             obj->velX2 = -obj->velX2;
         }
-        obj->unk30 += obj->velX2 << 8;
-        obj->xRef->w = obj->unk30 + x;
-        obj->unk84 = (obj->unk84 + 2) & 255;
-        obj->y.w = obj->unk34 + y + (Math_SinScale(obj->unk84, obj->velY2) << 8);
-        if (obj->y.h.i < parent->y.h.i - parent->unk70) {
-            obj->y.h.i = parent->y.h.i - parent->unk70;
-            obj->unk34 = obj->y.w - parent->y.w;
+        obj->originX += obj->velX2 << 8;
+        obj->xRef->w = obj->originX + x;
+        obj->rotX = (obj->rotX + 2) & 255;
+        obj->y.w = obj->originY + y + (Math_SinScale(obj->rotX, obj->velY2) << 8);
+        if (obj->y.h.i < parent->y.h.i - parent->boxHalfH) {
+            obj->y.h.i = parent->y.h.i - parent->boxHalfH;
+            obj->originY = obj->y.w - parent->y.w;
         }
-        if (obj->y.h.i > parent->y.h.i + parent->unk70) {
-            obj->y.h.i = parent->y.h.i + parent->unk70;
-            obj->unk34 = obj->y.w - parent->y.w;
+        if (obj->y.h.i > parent->y.h.i + parent->boxHalfH) {
+            obj->y.h.i = parent->y.h.i + parent->boxHalfH;
+            obj->originY = obj->y.w - parent->y.w;
         }
         if (--obj->timer <= 0) {
             obj->substate2 = 0;
@@ -759,19 +759,19 @@ void x10_SelectMotionPatternConstrainParent(Obj *obj) {
             obj->substate2 = substate + 1;
         } while (0);
         do {
-            delta = obj->unk30;
+            delta = obj->originX;
             obj->velX2 = 0;
             obj->velY2 = 0;
             obj->velX = 0;
             obj->velY = 0;
         } while (0);
         coord->w = delta + x;
-        obj->y.w = obj->unk34 + y;
+        obj->y.w = obj->originY + y;
         break;
     case 4:
         Anim_Tick(obj);
-        obj->xRef->w = obj->unk30 + x;
-        obj->y.w = obj->unk34 + y;
+        obj->xRef->w = obj->originX + x;
+        obj->y.w = obj->originY + y;
         if (--obj->timer <= 0) {
             obj->substate2 = 0;
         }
@@ -788,35 +788,35 @@ void x10_SelectMotionPatternConstrainParent(Obj *obj) {
             obj->substate2 = substate + 1;
         } while (0);
         do {
-            delta = obj->unk30;
+            delta = obj->originX;
             obj->velX2 = 0;
             obj->velX = 0;
             obj->velY = 0;
         } while (0);
         coord->w = delta + x;
-        obj->y.w = obj->unk34 + y;
-        if (obj->y.h.i < parent->y.h.i - parent->unk70) {
-            obj->y.h.i = parent->y.h.i - parent->unk70;
-            obj->unk34 = obj->y.w - parent->y.w;
+        obj->y.w = obj->originY + y;
+        if (obj->y.h.i < parent->y.h.i - parent->boxHalfH) {
+            obj->y.h.i = parent->y.h.i - parent->boxHalfH;
+            obj->originY = obj->y.w - parent->y.w;
         }
-        if (obj->y.h.i > parent->y.h.i + parent->unk70) {
-            obj->y.h.i = parent->y.h.i + parent->unk70;
-            obj->unk34 = obj->y.w - parent->y.w;
+        if (obj->y.h.i > parent->y.h.i + parent->boxHalfH) {
+            obj->y.h.i = parent->y.h.i + parent->boxHalfH;
+            obj->originY = obj->y.w - parent->y.w;
             obj->substate2 = 0;
         }
         break;
     case 6:
         Anim_Tick(obj);
-        obj->unk34 += obj->velY2 << 8;
+        obj->originY += obj->velY2 << 8;
         obj->velY2 -= 32;
-        obj->xRef->w = obj->unk30 + x;
-        obj->y.w = obj->unk34 + y;
+        obj->xRef->w = obj->originX + x;
+        obj->y.w = obj->originY + y;
         if (obj->velY2 < 0) {
             obj->velY2 = 0;
         }
-        if (obj->y.h.i > parent->y.h.i + parent->unk70) {
-            obj->y.h.i = parent->y.h.i + parent->unk70;
-            obj->unk34 = obj->y.w - parent->y.w;
+        if (obj->y.h.i > parent->y.h.i + parent->boxHalfH) {
+            obj->y.h.i = parent->y.h.i + parent->boxHalfH;
+            obj->originY = obj->y.w - parent->y.w;
         }
         if (--obj->timer <= 0) {
             obj->substate2 = 0;
@@ -836,30 +836,30 @@ void x10_SelectMotionPatternConstrainParent(Obj *obj) {
             obj->velY = 0;
         } while (0);
         obj->substate2 = substate + 1;
-        if (currentY > parent->y.h.i + parent->unk70) {
-            obj->y.h.i = parent->y.h.i + parent->unk70;
-            obj->unk34 = obj->y.w - parent->y.w;
+        if (currentY > parent->y.h.i + parent->boxHalfH) {
+            obj->y.h.i = parent->y.h.i + parent->boxHalfH;
+            obj->originY = obj->y.w - parent->y.w;
         }
-        if (obj->y.h.i < parent->y.h.i - parent->unk70) {
-            obj->y.h.i = parent->y.h.i - parent->unk70;
-            obj->unk34 = obj->y.w - parent->y.w;
+        if (obj->y.h.i < parent->y.h.i - parent->boxHalfH) {
+            obj->y.h.i = parent->y.h.i - parent->boxHalfH;
+            obj->originY = obj->y.w - parent->y.w;
             obj->substate2 = 0;
         }
-        obj->xRef->w = obj->unk30 + x;
-        obj->y.w = obj->unk34 + y;
+        obj->xRef->w = obj->originX + x;
+        obj->y.w = obj->originY + y;
         break;
     case 8:
         Anim_Tick(obj);
-        obj->unk34 += obj->velY2 << 8;
+        obj->originY += obj->velY2 << 8;
         obj->velY2 += 32;
-        obj->xRef->w = obj->unk30 + x;
-        obj->y.w = obj->unk34 + y;
+        obj->xRef->w = obj->originX + x;
+        obj->y.w = obj->originY + y;
         if (obj->velY2 > 0) {
             obj->velY2 = 0;
         }
-        if (obj->y.h.i < parent->y.h.i - parent->unk70) {
-            obj->y.h.i = parent->y.h.i - parent->unk70;
-            obj->unk34 = obj->y.w - parent->y.w;
+        if (obj->y.h.i < parent->y.h.i - parent->boxHalfH) {
+            obj->y.h.i = parent->y.h.i - parent->boxHalfH;
+            obj->originY = obj->y.w - parent->y.w;
         }
         if (--obj->timer <= 0) {
             obj->substate2 = 0;

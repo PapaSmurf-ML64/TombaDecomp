@@ -83,15 +83,15 @@ void gover_LetterHop(Obj *o)
 {
     switch (o->substate2) {
     case 0:
-        o->unk30 = ((D_800E7FF4[o->type] - o->x.h.i) << 16) / 24;
-        o->unk34 = ((D_800E8004[o->type] - o->y.h.i) << 16) / 24;
+        o->originX = ((D_800E7FF4[o->type] - o->x.h.i) << 16) / 24;
+        o->originY = ((D_800E8004[o->type] - o->y.h.i) << 16) / 24;
         o->velY2 = 0x200;
         o->velY = -0x1600;
         o->substate2++;
         break;
     case 1:
-        o->x.w += o->unk30;
-        o->y.w += o->unk34;
+        o->x.w += o->originX;
+        o->y.w += o->originY;
         o->y.w += o->velY << 8;
         o->velY += o->velY2;
         break;
@@ -113,8 +113,8 @@ void gover_LetterUpdate(Obj *o, s32 mode) {
         o->x.h.i = D_800E8014[o->type];
         o->y.h.i = D_800E8024[o->type];
         o->z.h.i = 0;
-        o->unk84 = 0;
-        o->unk88 = 0;
+        o->rotX = 0;
+        o->rotY = 0;
         o->rot = 0;
         o->timer = 24;
         o->subtype = o->type % 3;
@@ -157,18 +157,18 @@ void gover_LetterUpdate(Obj *o, s32 mode) {
             switch (o->subtype) {
             case 0:
                 o->y.w += 0x50000;
-                o->unk84 += 40;
-                o->unk88 -= 56;
+                o->rotX += 40;
+                o->rotY -= 56;
                 break;
             case 1:
                 o->y.w += 0x20000;
-                o->unk84 += 64;
-                o->unk88 += 32;
+                o->rotX += 64;
+                o->rotY += 32;
                 break;
             case 2:
                 o->y.w += 0x38000;
-                o->unk84 += 56;
-                o->unk88 += 40;
+                o->rotX += 56;
+                o->rotY += 40;
                 break;
             }
             break;
@@ -219,8 +219,8 @@ void gover_DrawLetters(void)
     for (i = 0; i < 8; i++) {
         a = (Obj *)g_ActorPool[i];
         Gte_CopyBaseCameraMatrix(&D_1F800020);
-        D_1F800060.x = a->unk84;
-        D_1F800060.y = a->unk88;
+        D_1F800060.x = a->rotX;
+        D_1F800060.y = a->rotY;
         D_1F800060.z = a->rot;
         RotMatrix(&D_1F800060, &D_1F800020);
         D_1F800068.x = a->x.h.i;

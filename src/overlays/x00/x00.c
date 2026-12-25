@@ -685,15 +685,15 @@ void x00_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     }
     o->obj.type = 0;
     o->obj.active = 1;
-    o->obj.unkA = 4;
+    o->obj.drawMode = 4;
     o->obj.model = D_1F8002D8;
-    o->obj.unk1E = 21;
+    o->obj.tpage = 21;
     o->obj.depth = 5;
     o->obj.x.w = (u32)x << 16;
     o->obj.y.w = (u32)y << 16;
     o->obj.z.w = (u32)z << 16;
     /* Keep these stores after the three coordinates. */
-    *(volatile u16 *)&o->obj.unk2C = 0;
+    *(volatile u16 *)&o->obj.animTimer = 0;
     *(volatile u16 *)&o->obj.timer = mode;
     *(volatile u16 *)&o->display.slot = i;
     o->display.digits[0] = value / 100000 % 10;
@@ -772,10 +772,10 @@ void x00_LoadFourSpriteVtxDispatch(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
-        obj->unk1E = 9;
-        obj->unkD = 129;
-        obj->unk8 = GetClut(192, 496 + obj->subtype);
-        obj->unkA = 17;
+        obj->tpage = 9;
+        obj->renderFlags = 129;
+        obj->clut = GetClut(192, 496 + obj->subtype);
+        obj->drawMode = 17;
         obj->anim = D_8013A584[obj->subtype];
         obj->model = D_1F8002D4[0];
         VERTICES(obj)[0].x = D_80137988[obj->subtype][0].unk0;
@@ -818,7 +818,7 @@ void x00_AltVtxOffsetsRevHoriz(Obj *obj) {
         obj->timer = 160;
         obj->velX = 128;
         obj->unkE = 0;
-        obj->unk22 = 0;
+        obj->timer2 = 0;
         obj->velX2 = -2;
         break;
     case 1:
@@ -867,7 +867,7 @@ void x00_OffsetFourVtxMoveX(Obj *obj) {
     case 0:
         obj->velY = 128;
         obj->velY2 = -8;
-        obj->unk22 = 0;
+        obj->timer2 = 0;
         VERTICES(obj)[0].y += obj->variant * 72;
         VERTICES(obj)[1].y += obj->variant * 72;
         VERTICES(obj)[2].y += obj->variant * 72;
@@ -879,14 +879,14 @@ void x00_OffsetFourVtxMoveX(Obj *obj) {
         VERTICES(obj)[1].x--;
         VERTICES(obj)[2].x++;
         VERTICES(obj)[3].x++;
-        if (++obj->unk22 >= 80) obj->substate2++;
+        if (++obj->timer2 >= 80) obj->substate2++;
         break;
     case 2:
         VERTICES(obj)[0].x++;
         VERTICES(obj)[1].x++;
         VERTICES(obj)[2].x--;
         VERTICES(obj)[3].x--;
-        if (--obj->unk22 <= -80) obj->substate2--;
+        if (--obj->timer2 <= -80) obj->substate2--;
         break;
     }
 }
@@ -900,10 +900,10 @@ void x00_SlideSpriteLeftEventReturn(Obj *obj) {
             break;
         }
         obj->unkE = 1;
-        obj->unkB = 1;
+        obj->fixedDepth = 1;
         obj->depth = 100;
-        obj->unk30 = obj->xRef->w;
-        obj->unk34 = obj->y.w;
+        obj->originX = obj->xRef->w;
+        obj->originY = obj->y.w;
         obj->substate++;
         /* fall through */
     case 1:
@@ -939,9 +939,9 @@ void x00_SlideSpriteLeftEventReturn(Obj *obj) {
         }
         break;
     case 3:
-        if (obj->xRef->w >= obj->unk30) {
-            obj->xRef->w = obj->unk30;
-            obj->y.w = obj->unk34;
+        if (obj->xRef->w >= obj->originX) {
+            obj->xRef->w = obj->originX;
+            obj->y.w = obj->originY;
             obj->substate = 0;
             break;
         }
@@ -975,7 +975,7 @@ void x00_SetSubtypeMotionAnimFall(Obj *obj) {
     case 0:
         obj->state++;
         obj->velY = -1024;
-        obj->unk28 = (obj->subtype & 1) ? (void *)D_800771FC : (void *)D_80077214;
+        obj->moveTable = (obj->subtype & 1) ? (void *)D_800771FC : (void *)D_80077214;
         config = &D_801379A8[obj->subtype];
         obj->dirFlags = config->unk0;
         obj->variant = config->unk2;
@@ -1023,9 +1023,9 @@ void x00_SpawnSixFallingSprites(Obj *parent, s16 x, s16 y, s16 z) {
             obj->x.w = (x - i * 2) << 16;
             obj->y.w = (y - (i % 2) * 8) << 16;
             obj->z.w = z << 16;
-            obj->unk1E = parent->unk1E;
-            obj->unkD = 0;
-            obj->unkA = 0;
+            obj->tpage = parent->tpage;
+            obj->renderFlags = 0;
+            obj->drawMode = 0;
             obj->subtype = i;
             obj->depth = -2;
             obj->model = parent->model;
@@ -1055,11 +1055,11 @@ scan:
     if ((type & 0xFFFF0000) == 0x1020000) {
         if (!(other->active & 1) || other->state != 1) return;
         test = other->x.h.i;
-        test = other->unk6C + (obj->x.h.i - test + 64);
-        if (test > other->unk6E + 96) return;
+        test = other->boxHalfW + (obj->x.h.i - test + 64);
+        if (test > other->boxW + 96) return;
         test = other->y.h.i;
-        test = other->unk70 + (obj->y.h.i - test + 44);
-        if (test > other->unk72 + 24) return;
+        test = other->boxHalfH + (obj->y.h.i - test + 44);
+        if (test > other->boxH + 24) return;
         other->active = state;
         other->state = state;
         other->substate = 3;
@@ -1082,23 +1082,23 @@ void x00_InitCounterSpriteAdjust(Obj *obj) {
         obj->unkB8 = 0;
         obj->unkBA = 0;
 #ifdef VERSION_EU
-        obj->unk1E = 42;
+        obj->tpage = 42;
 #elif defined(VERSION_JP)
         if (!obj->subtype) {
-            obj->unk1E = (GetGraphType() == 1 || GetGraphType() == 2) ? 10 : 10;
+            obj->tpage = (GetGraphType() == 1 || GetGraphType() == 2) ? 10 : 10;
         } else {
-            obj->unk1E = (GetGraphType() == 1 || GetGraphType() == 2) ? 138 : 42;
+            obj->tpage = (GetGraphType() == 1 || GetGraphType() == 2) ? 138 : 42;
         }
 #else
-        obj->unk1E = (GetGraphType() == 1 || GetGraphType() == 2) ? 138 : 42;
+        obj->tpage = (GetGraphType() == 1 || GetGraphType() == 2) ? 138 : 42;
 #endif
-        obj->unk8 = GetClut(224, 480);
-        obj->unkD = 128;
+        obj->clut = GetClut(224, 480);
+        obj->renderFlags = 128;
         obj->model = D_1F8002D4[0];
         obj->anim = D_8013A450[obj->subtype];
         Anim_ReloadCountdown(obj);
         obj->timer = 56;
-        obj->unk22 = 0;
+        obj->timer2 = 0;
         obj->state++;
         break;
     case 1:
@@ -1111,10 +1111,10 @@ void x00_InitCounterSpriteAdjust(Obj *obj) {
             if (--obj->timer == 0) {
                 obj->timer++;
                 if (obj->unkB6) obj->unkB6--;
-                obj->unk22 += 2;
-                step = obj->unk22 / 10;
+                obj->timer2 += 2;
+                step = obj->timer2 / 10;
                 if (step > 0) {
-                    obj->unk22 %= 10;
+                    obj->timer2 %= 10;
                     obj->unkB8++;
                     obj->unkBA++;
                 }
@@ -1125,10 +1125,10 @@ void x00_InitCounterSpriteAdjust(Obj *obj) {
         if (--obj->timer == 0) {
             obj->timer++;
             if (obj->unkB6) obj->unkB6--;
-            obj->unk22 += 2;
-            step = obj->unk22 / 10;
+            obj->timer2 += 2;
+            step = obj->timer2 / 10;
             if (step > 0) {
-                obj->unk22 %= 10;
+                obj->timer2 %= 10;
                 obj->unkB8++;
                 obj->unkBA++;
             }
@@ -1157,8 +1157,8 @@ void x00_SpawnTwoCounterSprites(s16 mode, s16 x, s16 y, s16 z) {
             obj->active = 1;
             obj->type = OBJ_EFFECT_X00_COUNTER_SPRITE;
             obj->subtype = i;
-            obj->unkA = 5;
-            obj->unk2C = 0;
+            obj->drawMode = 5;
+            obj->animTimer = 0;
             obj->x.w = (u32)x << 16;
             obj->y.w = (u32)y << 16;
             obj->z.w = (u32)z << 16;
@@ -1180,9 +1180,9 @@ void x00_InitSpritePlaySfxUpdate(Obj *obj) {
     switch (state) {
     case 0:
         obj->state = state + 1;
-        obj->unk1E = 8;
-        obj->unkD = 0;
-        obj->unkA = 0;
+        obj->tpage = 8;
+        obj->renderFlags = 0;
+        obj->drawMode = 0;
         obj->subtype = 0;
         obj->depth = -8;
         obj->dirFlags = 0;
@@ -1216,12 +1216,12 @@ void x00_SetSpritePalAnimUpdate(Obj *obj) {
         s32 subtype;
 
         obj->state = state + 1;
-        obj->unk1E = 9;
-        obj->unk8 = GetClut(0xC0, D_801379C0[obj->variant]);
-        obj->unkD = 1;
+        obj->tpage = 9;
+        obj->clut = GetClut(0xC0, D_801379C0[obj->variant]);
+        obj->renderFlags = 1;
         obj->depth = -20;
         subtype = obj->subtype;
-        obj->unkA = 0;
+        obj->drawMode = 0;
         obj->dirFlags = 0;
         obj->model = D_1F8002D4[0];
         obj->anim = D_8013A53C[subtype];
@@ -1248,10 +1248,10 @@ void x00_InitSpriteAdvanceAnimRelease(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
-        obj->unk1E = 10;
-        obj->unk8 = GetClut(224, 484);
-        obj->unkD = 1;
-        obj->unkA = 0;
+        obj->tpage = 10;
+        obj->clut = GetClut(224, 484);
+        obj->renderFlags = 1;
+        obj->drawMode = 0;
         obj->subtype = 0;
         obj->depth = -13;
         obj->dirFlags = 0;

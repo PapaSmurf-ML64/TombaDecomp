@@ -15,22 +15,22 @@ void x01_UpdateFallingTurningPlatCarry(Obj *obj) {
     switch (state) {
     case 0:
         obj->active = 2;
-        obj->unk6C = 8;
-        obj->unk6E = 16;
-        obj->unk70 = 8;
-        obj->unk72 = 16;
+        obj->boxHalfW = 8;
+        obj->boxW = 16;
+        obj->boxHalfH = 8;
+        obj->boxH = 16;
         obj->scriptControl = 0;
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         obj->brightness = 1;
         obj->x.w = D_8013BD24[obj->variant][2] * 65536;
         obj->y.w = D_8013BD24[obj->variant][1] * 65536;
         z = D_8013BD24[obj->variant][0];
-        obj->unk1E = 7;
+        obj->tpage = 7;
         obj->depth = -9;
-        obj->unkD = 128;
+        obj->renderFlags = 128;
         animation = D_8013DA88[0];
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->rotX = 0;
+        obj->rotY = 0;
         obj->rot = 0;
         obj->z.w = z * 65536;
         obj->model = D_1F8002D4[0];
@@ -67,14 +67,14 @@ void x01_UpdateFallingTurningPlatCarry(Obj *obj) {
                 obj->velY2 += 32;
             }
             Obj_ApplyVelY2(obj);
-            if (obj->scriptControl && !g_Player.unk69 && D_800A5444 < 2 &&
-                g_Player.unk9C && (u32)(D_800A5436 - 5) >= 2) {
+            if (obj->scriptControl && !g_Player.hitFlag && D_800A5444 < 2 &&
+                g_Player.groundState && (u32)(D_800A5436 - 5) >= 2) {
                 D_800A53AC += obj->velY2 * 256;
             }
-            if (obj->unk69) {
+            if (obj->hitFlag) {
                 obj->anim = D_8013DA88[2];
                 Anim_ReloadCountdown(obj);
-                obj->unk69 = 0;
+                obj->hitFlag = 0;
                 obj->substate++;
             } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 8)) {
                 obj->rot = 0;
@@ -86,12 +86,12 @@ void x01_UpdateFallingTurningPlatCarry(Obj *obj) {
             }
             break;
         case 3:
-            if (obj->unk69) {
-                obj->unk69 = 0;
+            if (obj->hitFlag) {
+                obj->hitFlag = 0;
                 if (((obj->rot + 64) & 0xFF) > 128U) {
                     obj->anim = D_8013DA88[4];
                     Anim_ReloadCountdown(obj);
-                    obj->unk22 = 4;
+                    obj->timer2 = 4;
                     obj->substate++;
                 }
                 angle = (obj->rot + 4) & 0x7F;
@@ -135,12 +135,12 @@ void x01_UpdateFallingTurningPlatCarry(Obj *obj) {
             } else {
                 obj->anim = D_8013DA88[4];
                 Anim_ReloadCountdown(obj);
-                obj->unk22 = 4;
+                obj->timer2 = 4;
                 obj->substate++;
             }
             break;
         case 4:
-            if (--obj->unk22 == 0) {
+            if (--obj->timer2 == 0) {
                 obj->anim = D_8013DA88[5];
                 Anim_ReloadCountdown(obj);
                 obj->scriptControl = 0;
@@ -226,12 +226,12 @@ void x01_UpdatePlatAnimVariant(Obj *obj) {
         switch (state) {
         case 0:
             obj->active = 2;
-            obj->unk1E = 7;
+            obj->tpage = 7;
             obj->depth = -9;
-            obj->unk84 = 0;
-            obj->unk88 = 0;
+            obj->rotX = 0;
+            obj->rotY = 0;
             obj->rot = 0;
-            obj->unkD = 128;
+            obj->renderFlags = 128;
             obj->model = D_1F8002D4[0];
             obj->anim = D_8013DA88[7];
             Anim_ReloadCountdown(obj);

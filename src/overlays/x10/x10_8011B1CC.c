@@ -27,7 +27,7 @@ void x10_FollowRotLinkMoveUp(Obj *obj) {
         *(s16 *)&obj->unkB6 = -0x420;
         *(s16 *)(state + 0xE) = 0;
         *(s16 *)(state + 2) = 16;
-        obj->unkB2 = source->unk6E;
+        obj->moveSpeed = source->boxW;
         obj->dirFlags &= 1;
         state[6] = source->active;
         D_8009B698[9] = 0;
@@ -37,14 +37,14 @@ void x10_FollowRotLinkMoveUp(Obj *obj) {
         *(s16 *)(D_8009B698 + 0xC) = 0;
         obj->padA8[1] = 1;
         other = D_8009E454;
-        obj->xRef->h.i = obj->unkB8 + (other->xRef->h.i + other->unk30);
+        obj->xRef->h.i = obj->unkB8 + (other->xRef->h.i + other->originX);
         obj->y.h.i = other->y.h.i + obj->unkBA;
         obj->velX = other->xRef->h.i - obj->xRef->h.i;
         obj->velY = other->y.h.i - obj->y.h.i;
         obj->velX2 = obj->unkB8;
-        obj->unkB0 = 0;
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->slopeAngle = 0;
+        obj->rotX = 0;
+        obj->rotY = 0;
         obj->rot = 0;
         *(s16 *)(D_8009B698 + 0x10) = other->xRef->h.i + obj->unkB8;
         *(s16 *)(D_8009B698 + 0x12) = other->y.h.i + obj->unkBA;
@@ -61,7 +61,7 @@ void x10_FollowRotLinkMoveUp(Obj *obj) {
             s32 y = sine * (s16)obj->unkBA;
             Obj *reference = D_8009E454;
 
-            obj->xRef->h.i = (u16)reference->xRef->h.i + x + (u16)obj->unkB8 + reference->unk30;
+            obj->xRef->h.i = (u16)reference->xRef->h.i + x + (u16)obj->unkB8 + reference->originX;
             obj->y.h.i = (u16)reference->y.h.i + (y >> 12);
         }
         if (--obj->timer == 0) {
@@ -82,16 +82,16 @@ void x10_FollowRotLinkMoveUp(Obj *obj) {
             if (obj->dirFlags & 1) {
                 if (sp_PadPressed & 0x8000) {
                     D_8009B698[4] = 1;
-                    D_8009E454->unk69 = 4;
+                    D_8009E454->hitFlag = 4;
                     Sound_Play(30, 8);
-                    *(s16 *)(D_8009B698 + 0x10) = -((D_8009E454->unk6E << 8) / 24);
+                    *(s16 *)(D_8009B698 + 0x10) = -((D_8009E454->boxW << 8) / 24);
                     obj->substate2++;
                 }
             } else if (sp_PadPressed & 0x2000) {
                 D_8009B698[4] = 1;
-                D_8009E454->unk69 = 4;
+                D_8009E454->hitFlag = 4;
                 Sound_Play(30, 8);
-                *(s16 *)(D_8009B698 + 0x10) = (D_8009E454->unk6E << 8) / 24;
+                *(s16 *)(D_8009B698 + 0x10) = (D_8009E454->boxW << 8) / 24;
                 obj->substate2++;
             }
         } else {
@@ -100,7 +100,7 @@ void x10_FollowRotLinkMoveUp(Obj *obj) {
             }
             common_SetHudAnimIfChanged(obj, 37);
             if (g_PadHeld[0] & 0x1000) {
-                if (D_8009E454->y.h.i - D_8009E454->unk38 - 16 < obj->y.h.i) {
+                if (D_8009E454->y.h.i - D_8009E454->originZ - 16 < obj->y.h.i) {
                     obj->y.w -= 0x18000;
                 }
             } else {
@@ -130,9 +130,9 @@ void x10_FollowRotLinkMoveUp(Obj *obj) {
                     obj->anim = D_80010F0C;
                     Anim_Step(obj, 0);
                     D_8009B698[4] = 1;
-                    D_8009E454->unk69 = 4;
+                    D_8009E454->hitFlag = 4;
                     Sound_Play(30, 8);
-                    *(s16 *)(D_8009B698 + 0x10) = -((D_8009E454->unk6E << 8) / 24);
+                    *(s16 *)(D_8009B698 + 0x10) = -((D_8009E454->boxW << 8) / 24);
                     obj->substate2++;
                 }
             } else if (sp_PadPressed & 0x20) {
@@ -140,9 +140,9 @@ void x10_FollowRotLinkMoveUp(Obj *obj) {
                 obj->anim = D_80010F0C;
                 Anim_Step(obj, 0);
                 D_8009B698[4] = 1;
-                D_8009E454->unk69 = 4;
+                D_8009E454->hitFlag = 4;
                 Sound_Play(30, 8);
-                *(s16 *)(D_8009B698 + 0x10) = (D_8009E454->unk6E << 8) / 24;
+                *(s16 *)(D_8009B698 + 0x10) = (D_8009E454->boxW << 8) / 24;
                 obj->substate2++;
             }
         } else {
@@ -151,7 +151,7 @@ void x10_FollowRotLinkMoveUp(Obj *obj) {
             }
             if (g_PadHeld[0] & 0x10) {
                 common_SetHudAnimIfChanged(obj, 37);
-                if (D_8009E454->y.h.i - D_8009E454->unk38 - 16 < obj->y.h.i) {
+                if (D_8009E454->y.h.i - D_8009E454->originZ - 16 < obj->y.h.i) {
                     obj->y.w -= 0x18000;
                 }
             } else {
@@ -162,7 +162,7 @@ void x10_FollowRotLinkMoveUp(Obj *obj) {
 #endif
         /* Clear the contact state before preparing the probe arguments. */
         do {
-            obj->unk9E = 0;
+            obj->contactState = 0;
         } while (0);
 #ifdef VERSION_JP
         {
@@ -184,13 +184,13 @@ checkChild:
                 }
                 D_8009E454 = probe;
                 D_8009B698[4] = 0;
-                obj->unk9C = 2;
+                obj->groundState = 2;
                 obj->velX = 0;
                 obj->velY = 0;
                 obj->velX2 = 0;
                 obj->velY2 = 0;
-                obj->unk84 = 0;
-                obj->unk88 = obj->dirFlags & 1 ? 240 : 16;
+                obj->rotX = 0;
+                obj->rotY = obj->dirFlags & 1 ? 240 : 16;
                 obj->timer = 10;
                 obj->rot = 0;
                 obj->substate = 2;
@@ -205,7 +205,7 @@ checkChild:
                 s32 y = sine * (s16)obj->unkBA;
                 Obj *reference = D_8009E454;
 
-                obj->xRef->h.i = (u16)reference->xRef->h.i + x + (u16)obj->unkB8 + reference->unk30;
+                obj->xRef->h.i = (u16)reference->xRef->h.i + x + (u16)obj->unkB8 + reference->originX;
                 obj->y.h.i = (u16)reference->y.h.i + (y >> 12);
             }
         }
@@ -230,7 +230,7 @@ checkChild:
             D_8009E454 = other;
             obj->timer = 0;
             D_8009B698[4] = 0;
-            obj->unk9C = 2;
+            obj->groundState = 2;
             obj->velX = 0;
             obj->velY = 0;
             obj->velX2 = 0;
@@ -248,11 +248,11 @@ checkChild:
             s32 y = sine * (s16)obj->unkBA;
             Obj *reference = D_8009E454;
 
-            obj->xRef->h.i = (u16)reference->xRef->h.i + x + (u16)obj->unkB8 + reference->unk30;
+            obj->xRef->h.i = (u16)reference->xRef->h.i + x + (u16)obj->unkB8 + reference->originX;
             obj->y.h.i = (u16)reference->y.h.i + (y >> 12);
         }
 #endif
-        obj->unk88 = 0;
+        obj->rotY = 0;
         common_HandleButtonByHoldMode(obj, 2);
         x10_OnBtnPressResetMotion(obj);
         break;
@@ -265,17 +265,17 @@ checkChild:
             s32 y = sine * (s16)obj->unkBA;
             Obj *reference = D_8009E454;
 
-            obj->xRef->h.i = (u16)reference->xRef->h.i + x + (u16)obj->unkB8 + reference->unk30;
+            obj->xRef->h.i = (u16)reference->xRef->h.i + x + (u16)obj->unkB8 + reference->originX;
             obj->y.h.i = (u16)reference->y.h.i + (y >> 12);
             link = reference;
         }
-        obj->unkB8 += (*(s16 *)(D_8009B698 + 0x10) * steps.value[obj->unk88 % 12]) >> 8;
-        if (++obj->unk88 >= 12) {
+        obj->unkB8 += (*(s16 *)(D_8009B698 + 0x10) * steps.value[obj->rotY % 12]) >> 8;
+        if (++obj->rotY >= 12) {
             obj->dirFlags ^= 1;
             if (obj->dirFlags & 1) {
-                obj->unkB8 = obj->velX2 + obj->unkB2;
+                obj->unkB8 = obj->velX2 + obj->moveSpeed;
             } else {
-                obj->unkB8 = obj->velX2 - obj->unkB2;
+                obj->unkB8 = obj->velX2 - obj->moveSpeed;
             }
             /* Finish the position stores before setting up the animation. */
             do {
@@ -285,7 +285,7 @@ checkChild:
                 s32 y = sine * (s16)obj->unkBA;
                 Obj *reference = D_8009E454;
 
-                obj->xRef->h.i = (u16)reference->xRef->h.i + x + (u16)obj->unkB8 + reference->unk30;
+                obj->xRef->h.i = (u16)reference->xRef->h.i + x + (u16)obj->unkB8 + reference->originX;
                 obj->y.h.i = (u16)reference->y.h.i + (y >> 12);
             } while (0);
             {
@@ -296,8 +296,8 @@ checkChild:
                 Anim_Step(target, index);
             }
             obj->velY2 = 0;
-            obj->unk84 = 0;
-            obj->unk88 = 0;
+            obj->rotX = 0;
+            obj->rotY = 0;
             D_8009B698[4] = 0;
             obj->substate2 = 1;
         }
@@ -327,8 +327,8 @@ void x10_MoveTowardLinkedObjBtn(Obj *obj) {
         Obj_ApplyVelY2(obj);
         aligned = 0;
         obj->y.h.i += 8;
-        if (obj->y.h.i + D_8009C650->unk70 >= D_8009C650->y.h.i) {
-            obj->y.h.i = D_8009C650->y.h.i - D_8009C650->unk70;
+        if (obj->y.h.i + D_8009C650->boxHalfH >= D_8009C650->y.h.i) {
+            obj->y.h.i = D_8009C650->y.h.i - D_8009C650->boxHalfH;
             aligned = 1;
         }
         if (obj->velX2 < 0) {
@@ -348,7 +348,7 @@ void x10_MoveTowardLinkedObjBtn(Obj *obj) {
                 }
             }
         }
-        if (obj->unk69 || Coll_ProbeGroundThreePoints(obj, (s16)(D_8009C650->y.h.i - obj->y.h.i - obj->unk70), 1)
+        if (obj->hitFlag || Coll_ProbeGroundThreePoints(obj, (s16)(D_8009C650->y.h.i - obj->y.h.i - obj->boxHalfH), 1)
             || obj->timer > 10) {
             common_AttachAboveCurrentObj(obj);
         }
@@ -370,16 +370,16 @@ void x10_MoveTowardLinkedObjBtn(Obj *obj) {
         }
 #endif
         obj->xRef->h.i = D_8009C650->xRef->h.i;
-        obj->y.h.i = D_8009C650->y.h.i - D_8009C650->unk70;
+        obj->y.h.i = D_8009C650->y.h.i - D_8009C650->boxHalfH;
         if (sp_PadPressed & D_1F8003C6) {
 #ifdef VERSION_JP
-            obj->unk9C = 1;
+            obj->groundState = 1;
 #else
-            obj->unk9C = 0;
+            obj->groundState = 0;
 #endif
-            obj->unk69 = 0;
-            obj->unkAC = 0;
-            obj->unkB2 = 0;
+            obj->hitFlag = 0;
+            obj->actionId = 0;
+            obj->moveSpeed = 0;
             D_8009C650->substate = 1;
             obj->substate = 62;
             obj->substate2 = 0;
@@ -391,7 +391,7 @@ void x10_MoveTowardLinkedObjBtn(Obj *obj) {
 #ifndef VERSION_JP
 /* Set the rotated link offset and flag a turn beyond the angle limit. */
 s16 x10_SetRotLinkOffsetFlag(Obj *obj) {
-    s32 angle = D_8009E454->unk30;
+    s32 angle = D_8009E454->originX;
     s32 opposite;
     /* Keep the selected angle and its limit test in v0. */
     register s32 selected asm("v0");
@@ -405,10 +405,10 @@ s16 x10_SetRotLinkOffsetFlag(Obj *obj) {
     case 0:
         if (obj->dirFlags & 1) {
             angle &= 4095;
-            obj->unkB8 = (rcos(angle) * (D_8009E454->unk6C - 12)) >> 12;
-            obj->unkBA = -(rsin(angle) * (D_8009E454->unk6C - 12)) >> 12;
+            obj->unkB8 = (rcos(angle) * (D_8009E454->boxHalfW - 12)) >> 12;
+            obj->unkBA = -(rsin(angle) * (D_8009E454->boxHalfW - 12)) >> 12;
             if (opposite < 1536) {
-                obj->unk69 = 1;
+                obj->hitFlag = 1;
                 turned = 1;
             }
         } else {
@@ -417,36 +417,36 @@ s16 x10_SetRotLinkOffsetFlag(Obj *obj) {
             do {
                 oppositeAngle = opposite;
             } while (0);
-            obj->unkB8 = (rcos(oppositeAngle) * (D_8009E454->unk6C - 12)) >> 12;
-            obj->unkBA = -(rsin(oppositeAngle) * (D_8009E454->unk6C - 12)) >> 12;
+            obj->unkB8 = (rcos(oppositeAngle) * (D_8009E454->boxHalfW - 12)) >> 12;
+            obj->unkBA = -(rsin(oppositeAngle) * (D_8009E454->boxHalfW - 12)) >> 12;
             if (oppositeAngle > 2560) {
-                obj->unk69 = 1;
+                obj->hitFlag = 1;
                 turned = 1;
             }
         }
         break;
     case 1:
         angle &= 4095;
-        obj->unkB8 = (rcos(angle) * (D_8009E454->unk6C - 12)) >> 12;
-        obj->unkBA = -(rsin(angle) * (D_8009E454->unk6C - 12)) >> 12;
+        obj->unkB8 = (rcos(angle) * (D_8009E454->boxHalfW - 12)) >> 12;
+        obj->unkBA = -(rsin(angle) * (D_8009E454->boxHalfW - 12)) >> 12;
         break;
     case 2:
         selected = D_8009E454->subtype == 3 ? angle & 4095 : (angle + 1024) & 4095;
         angle = selected;
-        obj->unkB8 = (rcos(angle) * (D_8009E454->unk6C - 12)) >> 12;
-        obj->unkBA = -(rsin(angle) * (D_8009E454->unk6C - 12)) >> 12;
+        obj->unkB8 = (rcos(angle) * (D_8009E454->boxHalfW - 12)) >> 12;
+        obj->unkBA = -(rsin(angle) * (D_8009E454->boxHalfW - 12)) >> 12;
         if (D_8009E454->subtype == 3) {
             selected = check <= 2560;
         } else {
             selected = check <= 3584;
         }
         if (!selected) {
-            obj->unk69 = 1;
+            obj->hitFlag = 1;
             turned++;
         }
         break;
     }
-    D_8009E454->unk69 = 1;
+    D_8009E454->hitFlag = 1;
     return turned;
 }
 #endif
@@ -481,7 +481,7 @@ void x10_ClimbRotSegReleaseOn(Obj *player) {
         obj->unkB6 = 0;
         *(s16 *)(D_8009B698 + 2) = 0;
         obj->unkAA = 1;
-        obj->unkB2 = 0;
+        obj->moveSpeed = 0;
         obj->velX = 0;
         obj->velY = 0;
         center = D_8009E454->xRef->h.i + obj->unkB8;
@@ -494,36 +494,36 @@ void x10_ClimbRotSegReleaseOn(Obj *player) {
         Anim_Tick(obj);
         switch (D_8009E454->unk7A) {
         case 0:
-            center = D_8009E454->unk30;
+            center = D_8009E454->originX;
             if ((s16)center < 2048) {
-                angle = (u32)(rsin(center & 4095) * (D_8009E454->unk6C - 36)) >> 12;
+                angle = (u32)(rsin(center & 4095) * (D_8009E454->boxHalfW - 36)) >> 12;
             } else {
                 register s32 product asm("v0");
-                product = -(rsin(center & 4095) * (D_8009E454->unk6C - 36));
+                product = -(rsin(center & 4095) * (D_8009E454->boxHalfW - 36));
                 angle = (u32)product >> 12;
             }
             break;
         case 1:
-            center = D_8009E454->unk30;
+            center = D_8009E454->originX;
             if ((s16)center < 2048) {
-                angle = (u32)(rsin(center & 4095) * (D_8009E454->unk6C - 36)) >> 12;
+                angle = (u32)(rsin(center & 4095) * (D_8009E454->boxHalfW - 36)) >> 12;
             } else {
                 register s32 product asm("v0");
-                product = -(rsin(center & 4095) * (D_8009E454->unk6C - 36));
+                product = -(rsin(center & 4095) * (D_8009E454->boxHalfW - 36));
                 angle = (u32)product >> 12;
             }
             break;
         case 2:
             if (D_8009E454->subtype == 3) {
-                base = D_8009E454->unk30 & 4095;
+                base = D_8009E454->originX & 4095;
             } else {
-                base = (D_8009E454->unk30 + 1024) & 4095;
+                base = (D_8009E454->originX + 1024) & 4095;
             }
             if (base < 2048) {
-                angle = (u32)(rsin(base) * (D_8009E454->unk6C - 36)) >> 12;
+                angle = (u32)(rsin(base) * (D_8009E454->boxHalfW - 36)) >> 12;
             } else {
                 register s32 product asm("v0");
-                product = -(rsin(base) * (D_8009E454->unk6C - 36));
+                product = -(rsin(base) * (D_8009E454->boxHalfW - 36));
                 angle = (u32)product >> 12;
             }
             break;
@@ -572,19 +572,19 @@ void x10_ClimbRotSegReleaseOn(Obj *player) {
         if (D_8009E454->subtype != 3) {
             switch (D_8009E454->unk7A) {
             case 1:
-                x10_ObjRotSegRecordContact(obj, D_8009E454, 2, (D_8009E454->unk30 + 1024) & 4095);
+                x10_ObjRotSegRecordContact(obj, D_8009E454, 2, (D_8009E454->originX + 1024) & 4095);
                 break;
             case 2:
-                x10_ObjRotSegRecordContact(obj, D_8009E454, 1, D_8009E454->unk30);
+                x10_ObjRotSegRecordContact(obj, D_8009E454, 1, D_8009E454->originX);
                 break;
             }
         }
-        if (obj->unk69 || Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i + ((obj->dirFlags & 1) ? 9 : -9),
+        if (obj->hitFlag || Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i + ((obj->dirFlags & 1) ? 9 : -9),
                                        obj->y.h.i + 16)) {
-            obj->rot = D_80114638[obj->unkB0];
+            obj->rot = D_80114638[obj->slopeAngle];
             *(s16 *)(D_8009B698 + 2) = 0;
             obj->unkAA = 0;
-            obj->unk9E = 0;
+            obj->contactState = 0;
             obj->substate = 0;
             obj->substate2 = 0;
             break;
@@ -598,7 +598,7 @@ void x10_ClimbRotSegReleaseOn(Obj *player) {
         switch (D_8009E454->unk7A) {
         case 0:
         case 1:
-            base = D_8009E454->unk30;
+            base = D_8009E454->originX;
             if (obj->dirFlags & 1) {
                 {
                     /* Keep the shifted angle separate from the sign-extended offset. */
@@ -665,9 +665,9 @@ void x10_ClimbRotSegReleaseOn(Obj *player) {
             break;
         case 2:
             if (D_8009E454->subtype == 3) {
-                base = D_8009E454->unk30 & 4095;
+                base = D_8009E454->originX & 4095;
             } else {
-                base = (D_8009E454->unk30 + 1024) & 4095;
+                base = (D_8009E454->originX + 1024) & 4095;
             }
             raw = base;
             if (obj->dirFlags & 1) {
@@ -743,18 +743,18 @@ projectUpper:
         }
         if (!base) {
             obj->xRef->h.i = obj->xRef->h.i + ((obj->dirFlags & 1) ? 4 : -4);
-            obj->unk9E = 0;
+            obj->contactState = 0;
             obj->velX2 = 0;
             obj->velY2 = 0;
-            obj->unkB2 = 0;
+            obj->moveSpeed = 0;
             obj->velX = 0;
             obj->velY = 0;
             *(s16 *)(D_8009B698 + 2) = 0;
             obj->unkAA = 0;
-            obj->unkAC = 1;
+            obj->actionId = 1;
 #ifdef VERSION_JP
-            obj->unk84 = 0;
-            obj->unk88 = obj->dirFlags & 1 ? 240 : 16;
+            obj->rotX = 0;
+            obj->rotY = obj->dirFlags & 1 ? 240 : 16;
             obj->timer = 10;
             obj->rot = 0;
 #else
@@ -773,8 +773,8 @@ projectUpper:
         D_8009C618 = 0;
 #endif
         obj->unkAA = 0;
-        obj->unk9C = 1;
-        obj->unk9E = 0;
+        obj->groundState = 1;
+        obj->contactState = 0;
         *(s16 *)(D_8009B698 + 2) = 0;
         {
             register Fix32 *p asm("a0") = obj->xRef;
@@ -805,8 +805,8 @@ void x10_CarryLinkedObjPlayRelease(Obj *obj) {
         obj->timer++;
         obj->y.h.i += 8;
         aligned = 0;
-        if (obj->y.h.i + D_8009C650->unk70 > D_8009C650->y.h.i) {
-            obj->y.h.i = D_8009C650->y.h.i - D_8009C650->unk70;
+        if (obj->y.h.i + D_8009C650->boxHalfH > D_8009C650->y.h.i) {
+            obj->y.h.i = D_8009C650->y.h.i - D_8009C650->boxHalfH;
             aligned = 1;
         }
         if (obj->velX2 < 0) {
@@ -855,10 +855,10 @@ void x10_CarryLinkedObjPlayRelease(Obj *obj) {
 #endif
         D_8009C650->dirFlags = obj->dirFlags & 1;
         D_8009C650->xRef->h.i = obj->xRef->h.i;
-        D_8009C650->y.h.i = obj->y.h.i + D_8009C650->unk70;
+        D_8009C650->y.h.i = obj->y.h.i + D_8009C650->boxHalfH;
         if (sp_PadPressed & D_1F8003C6) {
-            obj->unk69 = 0;
-            obj->unkB2 = 0;
+            obj->hitFlag = 0;
+            obj->moveSpeed = 0;
             obj->velX2 = 0;
             obj->velY2 = 0;
 #ifdef VERSION_JP
@@ -875,7 +875,7 @@ void x10_CarryLinkedObjPlayRelease(Obj *obj) {
                 Anim_ReloadCountdown(obj);
                 *(u16 *)(D_8009B698 + 0x2E) = *(u16 *)(D_8009B698 + 0x2C);
             }
-            obj->unk9C = 0;
+            obj->groundState = 0;
             obj->velY2 = 0;
             obj->substate2 = 3;
         }
@@ -924,8 +924,8 @@ void x10_CarryLinkedObjPlayRelease(Obj *obj) {
 #endif
             D_8009C650->dirFlags |= 2;
         }
-        obj->unk9C = 0;
-        obj->unkAC = 0;
+        obj->groundState = 0;
+        obj->actionId = 0;
         obj->substate = 62;
         obj->substate2 = 0;
         break;
@@ -951,26 +951,26 @@ void x10_ExternU8D800b07d6D(Obj *obj) {
 
                 *trigger = 0;
                 value = 8;
-                obj->unk6C = value;
-                obj->unk70 = value;
+                obj->boxHalfW = value;
+                obj->boxHalfH = value;
                 value = 1;
                 obj->active = value;
-                obj->unk69 = 0;
-                obj->unkA = 0;
-                obj->unkD = value;
+                obj->hitFlag = 0;
+                obj->drawMode = 0;
+                obj->renderFlags = value;
                 depth = 16;
-                obj->unk6E = depth;
-                obj->unk72 = depth;
+                obj->boxW = depth;
+                obj->boxH = depth;
                 depth = 12;
-                obj->unk1E = depth;
+                obj->tpage = depth;
                 depth = 0x7ACC;
-                obj->unk8 = depth;
+                obj->clut = depth;
                 obj->anim = D_80131064;
                 depth = obj->z.h.i;
                 value = D_1F8002D4[0];
-                obj->unk38 = depth;
+                obj->originZ = depth;
                 obj->model = value;
-                obj->unk22 = 0;
+                obj->timer2 = 0;
                 Anim_ReloadCountdown(obj);
                 obj->state++;
             }
@@ -982,13 +982,13 @@ void x10_ExternU8D800b07d6D(Obj *obj) {
         if (Obj_DispatchIfVisible(obj)) {
             Anim_Tick(obj);
         }
-        obj->z.h.i = obj->unk38 + (rcos(obj->unk22 & 4095) >> 7);
-        if ((obj->unk22 & 4095) > 2048) {
+        obj->z.h.i = obj->originZ + (rcos(obj->timer2 & 4095) >> 7);
+        if ((obj->timer2 & 4095) > 2048) {
             obj->dirFlags = 0;
         } else {
             obj->dirFlags = 1;
         }
-        obj->unk22 += 16;
+        obj->timer2 += 16;
         break;
     case 2:
         Audio_InvalidateAndRestart(0x77, 0);
@@ -1019,21 +1019,21 @@ void x10_LinkSecondObjOnClose(Obj *obj, Obj *other) {
     if (hit == -1) {
         return;
     }
-    switch (obj->unkAC) {
+    switch (obj->actionId) {
     case 1:
         if (hit < 3) {
             other->active = 4;
             other->state = 2;
             other->substate = 1;
             other->substate2 = 0;
-            other->unk69 = 0;
+            other->hitFlag = 0;
             other->dirFlags = obj->dirFlags & 1;
 #ifdef VERSION_JP
             *(Obj **)((u8 *)obj + 0xD4) = other;
 #else
             *(Obj **)obj->padE4 = other;
 #endif
-            obj->unkAC = 2;
+            obj->actionId = 2;
             break;
         }
         /* fall through */
@@ -1059,7 +1059,7 @@ void x10_LinkSecondObjOnClose(Obj *obj, Obj *other) {
             other->state = 2;
             other->substate = 0;
             other->substate2 = 0;
-            other->unk69 = 0;
+            other->hitFlag = 0;
         }
         break;
     }
@@ -1087,18 +1087,18 @@ void x10_OnHitStartReactFace(Obj *obj, Obj *other) {
 void x10_OnContactResetLinkObj(Obj *obj, Obj *other) {
     s32 hit = (s16)Contact_ClassifyWithMargin(obj, other);
 
-    if (hit != -1 && hit < 3 && obj->unkAC == 1) {
+    if (hit != -1 && hit < 3 && obj->actionId == 1) {
         other->active = 2;
         other->state = 2;
         other->substate = 0;
         other->substate2 = 0;
-        other->unk69 = 0;
+        other->hitFlag = 0;
 #ifdef VERSION_JP
         *(Obj **)((u8 *)obj + 0xD4) = other;
 #else
         *(Obj **)obj->padE4 = other;
 #endif
-        obj->unkAC = 2;
+        obj->actionId = 2;
         Effect_Spawn(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
     }
 }
@@ -1133,7 +1133,7 @@ void x10_RecordCollOffsetMarkSecond(Obj *obj, Obj *other) {
     other->scriptControl = 0;
     if ((s16)Contact_TestPointPushOutA((u8 *)obj, (u8 *)other)) {
         u16 offset;
-        obj->unk9E = 4;
+        obj->contactState = 4;
         offset = D_1F8003BC;
         obj->unkBA = 0;
         obj->velY2 = 0;
@@ -1186,16 +1186,16 @@ s32 x10_ObjRotSegRecordContact(Obj *obj, Obj *segment, u8 mode, s32 angle) {
         return 0;
     }
     rx = obj->xRef->h.i - other->xRef->h.i;
-    ay = other->unk6C;
+    ay = other->boxHalfW;
     ax = ay + rx;
     dx = rx;
-    if ((u16)ax > other->unk6E) {
+    if ((u16)ax > other->boxW) {
         return 0;
     }
     ry = obj->y.h.i - other->y.h.i;
     ay += ry;
     dy = ry;
-    if ((u16)ay > other->unk6E) {
+    if ((u16)ay > other->boxW) {
         return 0;
     }
 
@@ -1216,8 +1216,8 @@ s32 x10_ObjRotSegRecordContact(Obj *obj, Obj *segment, u8 mode, s32 angle) {
         }
         /* fall through */
     case 0:
-        vx = (u32)(rcos(angle) * other->unk6C) >> 12;
-        vy = (rsin(angle) * other->unk6C) >> 12;
+        vx = (u32)(rcos(angle) * other->boxHalfW) >> 12;
+        vy = (rsin(angle) * other->boxHalfW) >> 12;
         break;
     }
 
@@ -1289,9 +1289,9 @@ s32 x10_ObjRotSegRecordContact(Obj *obj, Obj *segment, u8 mode, s32 angle) {
 #endif
             pad = 4;
 #ifdef VERSION_JP
-            if (ay - (yext + pad) > obj->y.h.i + obj->unk70) {
+            if (ay - (yext + pad) > obj->y.h.i + obj->boxHalfH) {
 #else
-            if (ay - (y + pad) > obj->y.h.i + obj->unk70) {
+            if (ay - (y + pad) > obj->y.h.i + obj->boxHalfH) {
 #endif
                 return 3;
             }
@@ -1309,44 +1309,44 @@ s32 x10_ObjRotSegRecordContact(Obj *obj, Obj *segment, u8 mode, s32 angle) {
                     return 3;
                 }
 #ifdef VERSION_JP
-                obj->y.h.i = ay - (v0 = y + pad) - obj->unk70;
+                obj->y.h.i = ay - (v0 = y + pad) - obj->boxHalfH;
 #else
-                obj->y.h.i = ay - (y + pad) - obj->unk70;
+                obj->y.h.i = ay - (y + pad) - obj->boxHalfH;
 #endif
                 obj->y.h.frac = 0;
-                obj->unk69 = 1;
+                obj->hitFlag = 1;
                 obj->velY2 = 0;
-                if (obj->unk9E) {
+                if (obj->contactState) {
                     return 3;
                 }
                 other->velX2 = dx;
-                other->unk69 = 1;
+                other->hitFlag = 1;
                 if ((angle > 1024 && angle <= 2048) || angle > 3072) {
                     step = ((~angle + 1) & 1023U) >> 6;
                     if (step > 8) {
                         step = 8;
                     }
-                    obj->unkB0 = step;
+                    obj->slopeAngle = step;
                 } else {
                     step = (angle & 1023U) >> 6;
                     if (step > 8) {
                         step = 8;
                     }
                     step = -step;
-                    obj->unkB0 = step;
+                    obj->slopeAngle = step;
                 }
             } else {
 #ifdef VERSION_JP
-                obj->y.h.i = ay - (v0 = y + pad) - obj->unk70;
+                obj->y.h.i = ay - (v0 = y + pad) - obj->boxHalfH;
 #else
-                obj->y.h.i = ay - (y + pad) - obj->unk70;
+                obj->y.h.i = ay - (y + pad) - obj->boxHalfH;
 #endif
                 obj->y.h.frac = 0;
-                other->unk69 = 1;
+                other->hitFlag = 1;
                 if (dx > 0) {
-                    other->unk9D = 0;
+                    other->wallFlags = 0;
                 } else {
-                    other->unk9D = 1;
+                    other->wallFlags = 1;
                 }
             }
         } else {
@@ -1359,12 +1359,12 @@ s32 x10_ObjRotSegRecordContact(Obj *obj, Obj *segment, u8 mode, s32 angle) {
                 }
                 if (distance < 8) {
                     pad = 4;
-                    if (other->y.h.i - (y - pad) < obj->y.h.i - (obj->unk72 - obj->unk70)) {
+                    if (other->y.h.i - (y - pad) < obj->y.h.i - (obj->boxH - obj->boxHalfH)) {
                         return 3;
                     }
-                    other->unk69 = 1;
+                    other->hitFlag = 1;
                     other->velX2 = dx;
-                    obj->y.h.i = other->y.h.i - (y - pad) + (obj->unk72 - obj->unk70);
+                    obj->y.h.i = other->y.h.i - (y - pad) + (obj->boxH - obj->boxHalfH);
                     if (dx < 0) {
                         obj->xRef->h.i -= y;
                     } else {
@@ -1377,18 +1377,18 @@ s32 x10_ObjRotSegRecordContact(Obj *obj, Obj *segment, u8 mode, s32 angle) {
             pad = 4;
 #ifdef VERSION_JP
             v0 = yext - pad;
-            if (other->y.h.i - v0 < obj->y.h.i - (obj->unk72 - obj->unk70)) {
+            if (other->y.h.i - v0 < obj->y.h.i - (obj->boxH - obj->boxHalfH)) {
 #else
-            if (other->y.h.i - (y - pad) < obj->y.h.i - (obj->unk72 - obj->unk70)) {
+            if (other->y.h.i - (y - pad) < obj->y.h.i - (obj->boxH - obj->boxHalfH)) {
 #endif
                 return 3;
             }
             if (D_8009C62B & 0x40) {
                 if (D_1F8001D2) {
 #ifdef VERSION_JP
-                    gap = obj->y.h.i - (other->y.h.i - (v0 = y - pad) + (obj->unk72 - obj->unk70));
+                    gap = obj->y.h.i - (other->y.h.i - (v0 = y - pad) + (obj->boxH - obj->boxHalfH));
 #else
-                    gap = obj->y.h.i - (other->y.h.i - (y - pad) + (obj->unk72 - obj->unk70));
+                    gap = obj->y.h.i - (other->y.h.i - (y - pad) + (obj->boxH - obj->boxHalfH));
 #endif
                     if (dx > 0) {
                         base = *(u16 *)&other->xRef->h.i;
@@ -1414,26 +1414,26 @@ s32 x10_ObjRotSegRecordContact(Obj *obj, Obj *segment, u8 mode, s32 angle) {
                     return 3;
                 }
 #ifdef VERSION_JP
-                obj->y.h.i = other->y.h.i - (v0 = y - pad) + (obj->unk72 - obj->unk70);
+                obj->y.h.i = other->y.h.i - (v0 = y - pad) + (obj->boxH - obj->boxHalfH);
 #else
-                obj->y.h.i = other->y.h.i - (y - pad) + (obj->unk72 - obj->unk70);
+                obj->y.h.i = other->y.h.i - (y - pad) + (obj->boxH - obj->boxHalfH);
                 other->velX2 = dx;
-                other->unk69 = 1;
+                other->hitFlag = 1;
 #endif
                 if (obj->velY2 < 0) {
                     obj->velY2 = 0;
                 }
             } else {
 #ifdef VERSION_JP
-                obj->y.h.i = other->y.h.i - (v0 = y - pad) + (obj->unk72 - obj->unk70);
+                obj->y.h.i = other->y.h.i - (v0 = y - pad) + (obj->boxH - obj->boxHalfH);
 #else
-                obj->y.h.i = other->y.h.i - (y - pad) + (obj->unk72 - obj->unk70);
+                obj->y.h.i = other->y.h.i - (y - pad) + (obj->boxH - obj->boxHalfH);
 #endif
-                other->unk69 = 1;
+                other->hitFlag = 1;
                 if (dx < 0) {
-                    other->unk9D = 0;
+                    other->wallFlags = 0;
                 } else {
-                    other->unk9D = 1;
+                    other->wallFlags = 1;
                 }
             }
         }
@@ -1442,66 +1442,66 @@ s32 x10_ObjRotSegRecordContact(Obj *obj, Obj *segment, u8 mode, s32 angle) {
         pad = 12;
         otherX = other->xRef->h.i;
         if (otherX + x < obj->xRef->h.i) {
-            if (otherX + (x + pad) < obj->xRef->h.i - (obj->unk6E - obj->unk6C)) {
+            if (otherX + (x + pad) < obj->xRef->h.i - (obj->boxW - obj->boxHalfW)) {
                 return 3;
             }
             if (D_8009C62B & 0x40) {
-                obj->xRef->h.i = otherX + (x + pad) + (obj->unk6E - obj->unk6C);
+                obj->xRef->h.i = otherX + (x + pad) + (obj->boxW - obj->boxHalfW);
                 if (obj->velY2 > 0x300) {
                     obj->velY2 = 0x300;
                 }
             } else {
-                obj->xRef->h.i = otherX + (x + pad) + (obj->unk6E - obj->unk6C);
-                other->unk69 = 1;
+                obj->xRef->h.i = otherX + (x + pad) + (obj->boxW - obj->boxHalfW);
+                other->hitFlag = 1;
                 if ((u16)angle > 2048) {
                     v0 = dy << 16;
                     if (v0 < 0) {
-                        other->unk9D = 1;
+                        other->wallFlags = 1;
                     } else {
-                        other->unk9D = 0;
+                        other->wallFlags = 0;
                     }
                 } else {
                     v0 = dy << 16;
                     if (v0 > 0) {
-                        other->unk9D = 0;
+                        other->wallFlags = 0;
                     } else {
-                        other->unk9D = 1;
+                        other->wallFlags = 1;
                     }
                 }
             }
         } else if (D_8009C62B & 0x40) {
-            if (otherX + (x - pad) > obj->xRef->h.i + obj->unk6C) {
+            if (otherX + (x - pad) > obj->xRef->h.i + obj->boxHalfW) {
                 return 3;
             }
-            obj->xRef->h.i = otherX + (x - pad) - obj->unk6C;
+            obj->xRef->h.i = otherX + (x - pad) - obj->boxHalfW;
             if (obj->velY2 > 0x300) {
                 obj->velY2 = 0x300;
             }
         } else {
-            if (otherX + (x - pad) > obj->xRef->h.i + obj->unk6C) {
+            if (otherX + (x - pad) > obj->xRef->h.i + obj->boxHalfW) {
                 return 3;
             }
-            obj->xRef->h.i = otherX + (x - pad) - obj->unk6C;
-            other->unk69 = 1;
+            obj->xRef->h.i = otherX + (x - pad) - obj->boxHalfW;
+            other->hitFlag = 1;
             if ((u16)angle > 2048) {
                 v0 = dy << 16;
                 if (v0 > 0) {
-                    other->unk9D = 1;
+                    other->wallFlags = 1;
                 } else {
-                    other->unk9D = 0;
+                    other->wallFlags = 0;
                 }
             } else {
                 v0 = dy << 16;
                 if (v0 < 0) {
-                    other->unk9D = 0;
+                    other->wallFlags = 0;
                 } else {
-                    other->unk9D = 1;
+                    other->wallFlags = 1;
                 }
             }
         }
 #else
         y = 16;
-        if (obj->unk69) {
+        if (obj->hitFlag) {
             if (dx < 0) {
                 distance = -dx;
             } else {
@@ -1513,55 +1513,55 @@ s32 x10_ObjRotSegRecordContact(Obj *obj, Obj *segment, u8 mode, s32 angle) {
         }
         otherX = other->xRef->h.i;
         if (otherX + x < obj->xRef->h.i) {
-            if (otherX + y + x < obj->xRef->h.i - (obj->unk6E - obj->unk6C)) {
+            if (otherX + y + x < obj->xRef->h.i - (obj->boxW - obj->boxHalfW)) {
                 return 3;
             }
             if (D_8009C62B & 0x40) {
                 other->velX2 = dx;
-                other->unk69 = 1;
-                obj->xRef->h.i = x + (other->xRef->h.i + y) + (obj->unk6E - obj->unk6C);
+                other->hitFlag = 1;
+                obj->xRef->h.i = x + (other->xRef->h.i + y) + (obj->boxW - obj->boxHalfW);
                 if (obj->velY2 > 0x300) {
                     obj->velY2 = 0x300;
                 }
             } else {
-                obj->xRef->h.i = x + (otherX + y) + (obj->unk6E - obj->unk6C);
-                other->unk69 = 1;
+                obj->xRef->h.i = x + (otherX + y) + (obj->boxW - obj->boxHalfW);
+                other->hitFlag = 1;
                 if ((u16)angle > 2048) {
                     if (dy < 0) {
-                        other->unk9D = 1;
+                        other->wallFlags = 1;
                     } else {
-                        other->unk9D = 0;
+                        other->wallFlags = 0;
                     }
                 } else if (dy > 0) {
-                    other->unk9D = 0;
+                    other->wallFlags = 0;
                 } else {
-                    other->unk9D = 1;
+                    other->wallFlags = 1;
                 }
             }
         } else {
-            if (otherX - y + x > obj->xRef->h.i + obj->unk6C) {
+            if (otherX - y + x > obj->xRef->h.i + obj->boxHalfW) {
                 return 3;
             }
             if (D_8009C62B & 0x40) {
-                obj->xRef->h.i = x + (otherX - y) - obj->unk6C;
+                obj->xRef->h.i = x + (otherX - y) - obj->boxHalfW;
                 other->velX2 = dx;
-                other->unk69 = 1;
+                other->hitFlag = 1;
                 if (obj->velY2 > 0x300) {
                     obj->velY2 = 0x300;
                 }
             } else {
-                obj->xRef->h.i = x + (otherX - y) - obj->unk6C;
-                other->unk69 = 1;
+                obj->xRef->h.i = x + (otherX - y) - obj->boxHalfW;
+                other->hitFlag = 1;
                 if ((u16)angle > 2048) {
                     if (dy > 0) {
-                        other->unk9D = 1;
+                        other->wallFlags = 1;
                     } else {
-                        other->unk9D = 0;
+                        other->wallFlags = 0;
                     }
                 } else if (dy < 0) {
-                    other->unk9D = 0;
+                    other->wallFlags = 0;
                 } else {
-                    other->unk9D = 1;
+                    other->wallFlags = 1;
                 }
             }
         }
@@ -1575,15 +1575,15 @@ void x10_ProcessAnglePerpendicularSubtypesOne(Obj *first, Obj *second) {
     /* A byte view keeps the subtype argument separate from the switch load. */
     switch (((u8 *)second)[3]) {
     case 0:
-        x10_ObjRotSegRecordContact(first, second, 0, second->unk30);
+        x10_ObjRotSegRecordContact(first, second, 0, second->originX);
         return;
     case 1:
     case 2:
-        x10_ObjRotSegRecordContact(first, second, second->subtype, second->unk30);
-        x10_ObjRotSegRecordContact(first, second, 2, (second->unk30 + 0x400) & 0xFFF);
+        x10_ObjRotSegRecordContact(first, second, second->subtype, second->originX);
+        x10_ObjRotSegRecordContact(first, second, 2, (second->originX + 0x400) & 0xFFF);
         return;
     }
-    x10_ObjRotSegRecordContact(first, second, 2, second->unk30);
+    x10_ObjRotSegRecordContact(first, second, 2, second->originX);
 }
 
 #ifdef VERSION_JP
@@ -1613,16 +1613,16 @@ s32 x10_SegmentAttach(Obj *obj, Obj *other, u8 mode, s32 angle) {
         return 0;
     }
     rx = OBJ_PADE4_4(obj) - other->xRef->h.i;
-    ay = other->unk6C;
+    ay = other->boxHalfW;
     ax = ay + rx;
     dx = rx;
-    if ((u16)ax > other->unk6E) {
+    if ((u16)ax > other->boxW) {
         return 0;
     }
     ry = OBJ_PADE4_6(obj) - other->y.h.i;
     ay += ry;
     dy = ry;
-    if ((u16)ay > other->unk6E) {
+    if ((u16)ay > other->boxW) {
         return 0;
     }
 
@@ -1643,8 +1643,8 @@ s32 x10_SegmentAttach(Obj *obj, Obj *other, u8 mode, s32 angle) {
         }
         /* fall through */
     case 0:
-        vx = (rcos(angle) * other->unk6C) >> 12;
-        vy = (rsin(angle) * other->unk6C) >> 12;
+        vx = (rcos(angle) * other->boxHalfW) >> 12;
+        vy = (rsin(angle) * other->boxHalfW) >> 12;
         break;
     }
 
@@ -1741,7 +1741,7 @@ s32 x10_SegmentAttach(Obj *obj, Obj *other, u8 mode, s32 angle) {
             }
             break;
         }
-        obj->unk9E = 9;
+        obj->contactState = 9;
         if (!mode && dx <= 0) {
             obj->unkB8 = -vx;
         } else {
@@ -1750,7 +1750,7 @@ s32 x10_SegmentAttach(Obj *obj, Obj *other, u8 mode, s32 angle) {
         obj->unkBA = -y + 16;
         obj->velY2 = 0;
         other->velX2 = dx;
-        other->unk69 = 1;
+        other->hitFlag = 1;
         other->unk7A = mode;
         D_1F80019E = 0;
         D_1F8003C0 = other;
@@ -1758,7 +1758,7 @@ s32 x10_SegmentAttach(Obj *obj, Obj *other, u8 mode, s32 angle) {
     }
     ax = (obj->dirFlags & 1) ? 8 : -8;
     if (obj->xRef->h.i + ax > other->xRef->h.i + point) {
-        if (obj->unk9E == 8) {
+        if (obj->contactState == 8) {
             ax = OBJ_PADE4_4(obj) - (other->xRef->h.i + point) + 19;
             if ((u16)ax >= 36) {
                 return 0;
@@ -1779,7 +1779,7 @@ s32 x10_SegmentAttach(Obj *obj, Obj *other, u8 mode, s32 angle) {
         }
         offset = point + 8;
     } else {
-        if (obj->unk9E == 8) {
+        if (obj->contactState == 8) {
             ax = OBJ_PADE4_4(obj) - (other->xRef->h.i + point) + 16;
             if ((u16)ax >= 36) {
                 return 0;
@@ -1801,7 +1801,7 @@ s32 x10_SegmentAttach(Obj *obj, Obj *other, u8 mode, s32 angle) {
         obj->unkBA = dy;
     } while (0);
     obj->unkB8 = offset;
-    other->unk69 = 1;
+    other->hitFlag = 1;
     if (dx > 0) {
         dx += 10;
     } else if (dx < 0) {
@@ -1810,7 +1810,7 @@ s32 x10_SegmentAttach(Obj *obj, Obj *other, u8 mode, s32 angle) {
     other->velX2 = dx;
     other->unk7A = mode;
     obj->velY2 = 0;
-    obj->unk9E = 8;
+    obj->contactState = 8;
     D_1F80019E = 0;
     D_1F8003C0 = other;
     return 1;
@@ -1823,15 +1823,15 @@ s32 x10_GateSubtypeCheckOnProg(Obj *first, Obj *second) {
     }
     switch (second->subtype) {
     case 0:
-        return x10_SegmentAttach(first, second, 0, second->unk30);
+        return x10_SegmentAttach(first, second, 0, second->originX);
     case 1:
     case 2:
-        if (x10_SegmentAttach(first, second, 1, second->unk30)) {
+        if (x10_SegmentAttach(first, second, 1, second->originX)) {
             return 1;
         }
-        return x10_SegmentAttach(first, second, 2, (second->unk30 + 0x400) & 0xFFF);
+        return x10_SegmentAttach(first, second, 2, (second->originX + 0x400) & 0xFFF);
     default:
-        return x10_SegmentAttach(first, second, 2, second->unk30);
+        return x10_SegmentAttach(first, second, 2, second->originX);
     }
 }
 
@@ -1856,13 +1856,13 @@ s32 x10_SegmentContact(Obj *a, Obj *b, s32 subtype, s32 angle) {
         return 0;
     }
     dx = a->xRef->h.i - b->xRef->h.i;
-    width = b->unk6C + dx;
-    if ((u16)width > b->unk6E) {
+    width = b->boxHalfW + dx;
+    if ((u16)width > b->boxW) {
         return 0;
     }
     dy = a->y.h.i - b->y.h.i;
-    height = b->unk6C + dy;
-    if ((u16)height > b->unk6E) {
+    height = b->boxHalfW + dy;
+    if ((u16)height > b->boxW) {
         return 0;
     }
     /* Only subtypes 0 through 2 initialize the projected coordinates. */
@@ -1883,8 +1883,8 @@ s32 x10_SegmentContact(Obj *a, Obj *b, s32 subtype, s32 angle) {
         }
         /* fall through */
     case 0:
-        x = rcos(theta) * b->unk6C >> 12;
-        y = rsin(theta) * b->unk6C >> 12;
+        x = rcos(theta) * b->boxHalfW >> 12;
+        y = rsin(theta) * b->boxHalfW >> 12;
         break;
     }
     width = x;
@@ -1912,8 +1912,8 @@ s32 x10_SegmentContact(Obj *a, Obj *b, s32 subtype, s32 angle) {
         }
         offset = b->y.h.i - dx * y / x;
         offset = a->y.h.i - offset + 6;
-        height = a->unk70 + offset;
-        if ((u16)height > a->unk72 + 12) {
+        height = a->boxHalfH + offset;
+        if ((u16)height > a->boxH + 12) {
             return 0;
         }
         break;
@@ -1927,22 +1927,22 @@ s32 x10_SegmentContact(Obj *a, Obj *b, s32 subtype, s32 angle) {
         }
         offset = b->xRef->h.i - dy * x / y;
         offset = a->xRef->h.i - offset + 6;
-        width = a->unk6C + offset;
-        if ((u16)width > a->unk6E + 12) {
+        width = a->boxHalfW + offset;
+        if ((u16)width > a->boxW + 12) {
             return 0;
         }
         break;
     case 2:
         offset = a->y.h.i - b->y.h.i + 6;
-        height = a->unk70 + offset;
-        if ((u16)height > a->unk72 + 12) {
+        height = a->boxHalfH + offset;
+        if ((u16)height > a->boxH + 12) {
             return 0;
         }
         break;
     case 3:
         offset = a->xRef->h.i - b->xRef->h.i + 6;
-        width = a->unk6C + offset;
-        if ((u16)width > a->unk6E + 12) {
+        width = a->boxHalfW + offset;
+        if ((u16)width > a->boxW + 12) {
             return 0;
         }
         break;
@@ -2000,16 +2000,16 @@ s32 x10_SegmentContact(Obj *a, Obj *b, s32 subtype, s32 angle) {
 void x10_TryQuarterTurnCheckFirst(Obj *first, Obj *second) {
     switch (second->subtype) {
     case 0:
-        x10_SegmentContact(first, second, 0, second->unk30);
+        x10_SegmentContact(first, second, 0, second->originX);
         break;
     case 1:
     case 2:
-        if (!x10_SegmentContact(first, second, second->subtype, second->unk30)) {
-            x10_SegmentContact(first, second, 2, (second->unk30 + 0x400) & 0xFFF);
+        if (!x10_SegmentContact(first, second, second->subtype, second->originX)) {
+            x10_SegmentContact(first, second, 2, (second->originX + 0x400) & 0xFFF);
         }
         break;
     default:
-        x10_SegmentContact(first, second, 2, second->unk30);
+        x10_SegmentContact(first, second, 2, second->originX);
         break;
     }
 }

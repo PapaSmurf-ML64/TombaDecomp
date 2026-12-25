@@ -960,7 +960,7 @@ void x04_AreaExits(Obj *obj) {
         D_8007C59C[obj->subtype](obj);
         break;
     case 4:
-        if (player->active == 2 || player->unkAC > 1) {
+        if (player->active == 2 || player->actionId > 1) {
             obj->subtype = 0;
             obj->substate = 2;
             D_8009BCA7 = 0;
@@ -1538,8 +1538,8 @@ void x04_DrawModels(Obj *obj) {
     case 0:
         obj->state++;
         if (obj->dirFlags == 1) {
-            obj->unk84 = 0;
-            obj->unk88 = 2048;
+            obj->rotX = 0;
+            obj->rotY = 2048;
             obj->rot = 0;
         }
         break;
@@ -1597,19 +1597,19 @@ void x04_DrawModels(Obj *obj) {
         }
         switch (obj->subtype) {
         case 0:
-            if (obj->unk22 & 1) {
+            if (obj->timer2 & 1) {
                 obj->timer = 1;
                 x04_ShiftQuadsTexCoordsUpdates(obj);
             }
             break;
         case 1:
-            if (obj->unk22 & 3) {
+            if (obj->timer2 & 3) {
                 obj->substate2 = 2;
                 x04_ScrollQuads(obj);
             }
             break;
         case 2:
-            if (obj->unk22 & 3) {
+            if (obj->timer2 & 3) {
                 obj->substate2 = 2;
                 x04_ScrollPolys(obj);
             }
@@ -1642,7 +1642,7 @@ void x04_ShiftQuadsTexCoordsUpdates(Obj *obj) {
     case 0:
         obj->substate2++;
         obj->timer = 10;
-        obj->unk22 = 0;
+        obj->timer2 = 0;
         do {
             if (data[4] == 208 || data[4] == 255) {
                 *(s16 *)(poly + 26) = 0;
@@ -1656,7 +1656,7 @@ void x04_ShiftQuadsTexCoordsUpdates(Obj *obj) {
     case 1:
         if (--obj->timer == 0) {
             obj->timer = 10;
-            obj->unk22++;
+            obj->timer2++;
             do {
                 u16 *uv = (u16 *)(data + 4);
 
@@ -1673,7 +1673,7 @@ void x04_ShiftQuadsTexCoordsUpdates(Obj *obj) {
                     b = t1 >> 8;
                     c = t2 >> 8;
                     d = t3 >> 8;
-                    if (obj->unk22 & 1) {
+                    if (obj->timer2 & 1) {
                         a += 96;
                         b += 96;
                         c += 96;
@@ -1702,7 +1702,7 @@ void x04_ShiftQuadsTexCoordsUpdates(Obj *obj) {
                     b = t1 & 255;
                     c = t2 & 255;
                     d = t3 & 255;
-                    if (obj->unk22 & 1) {
+                    if (obj->timer2 & 1) {
                         a += 48;
                         b += 48;
                         c += 48;
@@ -1737,12 +1737,12 @@ void x04_ShiftQuadsTexCoordsUpdates(Obj *obj) {
     case 0:
         obj->substate2++;
         obj->timer = 10;
-        obj->unk22 = 0;
+        obj->timer2 = 0;
         break;
     case 1:
         if (--obj->timer == 0) {
             obj->timer = 10;
-            obj->unk22++;
+            obj->timer2++;
             data = *(u8 **)((u8 *)obj + 0xA0);
             data += 4;
             count = *(u16 *)data;
@@ -1760,7 +1760,7 @@ void x04_ShiftQuadsTexCoordsUpdates(Obj *obj) {
                     uv[15] &= 255;
                     d = uv[19] >> 8;
                     uv[19] &= 255;
-                    if (obj->unk22 & 1) {
+                    if (obj->timer2 & 1) {
                         a += 96;
                         b += 96;
                         c += 96;
@@ -1786,7 +1786,7 @@ void x04_ShiftQuadsTexCoordsUpdates(Obj *obj) {
                     uv[15] &= 0xFF00;
                     d = uv[19] & 255;
                     uv[19] &= 0xFF00;
-                    if (obj->unk22 & 1) {
+                    if (obj->timer2 & 1) {
                         a += 48;
                         b += 48;
                         c += 48;
@@ -1826,12 +1826,12 @@ void x04_ScrollQuads(Obj *obj) {
     case 0:
         obj->substate2++;
         obj->timer = 10;
-        obj->unk22 = 0;
+        obj->timer2 = 0;
         break;
     case 1:
         if (--obj->timer == 0) {
             obj->timer = 10;
-            obj->unk22++;
+            obj->timer2++;
             do {
                 u16 *uv = (u16 *)(data + 4);
                 s16 a, b, c, d;
@@ -1845,7 +1845,7 @@ void x04_ScrollQuads(Obj *obj) {
                 b = t1 & 255;
                 c = t2 & 255;
                 d = t3 & 255;
-                if (obj->unk22 & 3) {
+                if (obj->timer2 & 3) {
                     a -= 48;
                     b -= 48;
                     c -= 48;
@@ -1878,10 +1878,10 @@ void x04_ScrollQuads(Obj *obj) {
             b = t1 & 255;
             c = t2 & 255;
             d = t3 & 255;
-            a += (obj->unk22 & 3) * 48;
-            b += (obj->unk22 & 3) * 48;
-            c += (obj->unk22 & 3) * 48;
-            d += (obj->unk22 & 3) * 48;
+            a += (obj->timer2 & 3) * 48;
+            b += (obj->timer2 & 3) * 48;
+            c += (obj->timer2 & 3) * 48;
+            d += (obj->timer2 & 3) * 48;
             uv[0] |= a;
             uv[2] |= b;
             uv[4] |= c;
@@ -1898,12 +1898,12 @@ void x04_ScrollQuads(Obj *obj) {
     case 0:
         obj->substate2++;
         obj->timer = 10;
-        obj->unk22 = 0;
+        obj->timer2 = 0;
         break;
     case 1:
         if (--obj->timer == 0) {
             obj->timer = 10;
-            obj->unk22++;
+            obj->timer2++;
             data = *(u8 **)((u8 *)obj + 0xA0);
             data += 4;
             count = *(u16 *)data;
@@ -1921,7 +1921,7 @@ void x04_ScrollQuads(Obj *obj) {
                     uv[8] &= 0xFF00;
                     d = uv[12] & 255;
                     uv[12] &= 0xFF00;
-                    if (obj->unk22 & 3) {
+                    if (obj->timer2 & 3) {
                         a -= 48;
                         b -= 48;
                         c -= 48;
@@ -1955,7 +1955,7 @@ void x04_ScrollQuads(Obj *obj) {
                     uv[8] &= 0xFF00;
                     d = uv[12] & 255;
                     uv[12] &= 0xFF00;
-                    if (obj->unk22 & 3) {
+                    if (obj->timer2 & 3) {
                         a -= 48;
                         b -= 48;
                         c -= 48;
@@ -1993,10 +1993,10 @@ void x04_ScrollQuads(Obj *obj) {
                 uv[8] &= 0xFF00;
                 d = uv[12] & 255;
                 uv[12] &= 0xFF00;
-                a += (obj->unk22 & 3) * 48;
-                b += (obj->unk22 & 3) * 48;
-                c += (obj->unk22 & 3) * 48;
-                d += (obj->unk22 & 3) * 48;
+                a += (obj->timer2 & 3) * 48;
+                b += (obj->timer2 & 3) * 48;
+                c += (obj->timer2 & 3) * 48;
+                d += (obj->timer2 & 3) * 48;
                 uv[0] |= a;
                 uv[4] |= b;
                 uv[8] |= c;
@@ -2020,7 +2020,7 @@ void x04_ScrollQuads(Obj *obj) {
                 uv[8] &= 0xFF00;
                 d = uv[12] & 255;
                 uv[12] &= 0xFF00;
-                if (obj->unk22 & 3) {
+                if (obj->timer2 & 3) {
                     a -= 48;
                     b -= 48;
                     c -= 48;
@@ -2054,12 +2054,12 @@ void x04_ScrollPolys(Obj *obj) {
     case 0:
         obj->substate2++;
         obj->timer = 5;
-        obj->unk22 = 0;
+        obj->timer2 = 0;
         break;
     case 1:
         if (--obj->timer == 0) {
             obj->timer = 5;
-            obj->unk22++;
+            obj->timer2++;
             data = *(u8 **)((u8 *)obj + 0xA0);
             count = *(u16 *)data;
             data += 4;
@@ -2073,7 +2073,7 @@ void x04_ScrollPolys(Obj *obj) {
                 a = t0 & 255;
                 b = t1 & 255;
                 c = t2 & 255;
-                if (obj->unk22 & 3) {
+                if (obj->timer2 & 3) {
                     a -= 48;
                     b -= 48;
                     c -= 48;
@@ -2101,7 +2101,7 @@ void x04_ScrollPolys(Obj *obj) {
                 b = t1 & 255;
                 c = t2 & 255;
                 d = t3 & 255;
-                if (obj->unk22 & 3) {
+                if (obj->timer2 & 3) {
                     a -= 48;
                     b -= 48;
                     c -= 48;
@@ -2134,9 +2134,9 @@ void x04_ScrollPolys(Obj *obj) {
             a = t0 & 255;
             b = t1 & 255;
             c = t2 & 255;
-            a += (obj->unk22 & 3) * 48;
-            b += (obj->unk22 & 3) * 48;
-            c += (obj->unk22 & 3) * 48;
+            a += (obj->timer2 & 3) * 48;
+            b += (obj->timer2 & 3) * 48;
+            c += (obj->timer2 & 3) * 48;
             uv[0] |= a;
             uv[2] |= b;
             uv[4] |= c;
@@ -2156,10 +2156,10 @@ void x04_ScrollPolys(Obj *obj) {
             b = t1 & 255;
             c = t2 & 255;
             d = t3 & 255;
-            a += (obj->unk22 & 3) * 48;
-            b += (obj->unk22 & 3) * 48;
-            c += (obj->unk22 & 3) * 48;
-            d += (obj->unk22 & 3) * 48;
+            a += (obj->timer2 & 3) * 48;
+            b += (obj->timer2 & 3) * 48;
+            c += (obj->timer2 & 3) * 48;
+            d += (obj->timer2 & 3) * 48;
             uv[0] |= a;
             uv[2] |= b;
             uv[4] |= c;
@@ -2178,12 +2178,12 @@ void x04_ScrollPolys(Obj *obj) {
     case 0:
         obj->substate2++;
         obj->timer = 5;
-        obj->unk22 = 0;
+        obj->timer2 = 0;
         break;
     case 1:
         if (--obj->timer == 0) {
             obj->timer = 5;
-            obj->unk22++;
+            obj->timer2++;
             data = *(u8 **)((u8 *)obj + 0xA0);
             count = *(s32 *)data;
             data += 4;
@@ -2199,7 +2199,7 @@ void x04_ScrollPolys(Obj *obj) {
                         uv[4] &= 0xFF00;
                         c = uv[8] & 255;
                         uv[8] &= 0xFF00;
-                        if (obj->unk22 & 3) {
+                        if (obj->timer2 & 3) {
                             u0 -= 48;
                             u1 = b - 48;
                             u2 = c - 48;
@@ -2231,7 +2231,7 @@ void x04_ScrollPolys(Obj *obj) {
                         uv[8] &= 0xFF00;
                         d = uv[12] & 255;
                         uv[12] &= 0xFF00;
-                        if (obj->unk22 & 3) {
+                        if (obj->timer2 & 3) {
                             u0 -= 48;
                             u1 = b - 48;
                             u2 = c - 48;
@@ -2264,7 +2264,7 @@ void x04_ScrollPolys(Obj *obj) {
                         uv[4] &= 0xFF00;
                         c = uv[8] & 255;
                         uv[8] &= 0xFF00;
-                        if (obj->unk22 & 3) {
+                        if (obj->timer2 & 3) {
                             u0 -= 48;
                             u1 = b - 48;
                             u2 = c - 48;
@@ -2296,7 +2296,7 @@ void x04_ScrollPolys(Obj *obj) {
                         uv[8] &= 0xFF00;
                         d = uv[12] & 255;
                         uv[12] &= 0xFF00;
-                        if (obj->unk22 & 3) {
+                        if (obj->timer2 & 3) {
                             u0 -= 48;
                             u1 = b - 48;
                             u2 = c - 48;
@@ -2333,9 +2333,9 @@ void x04_ScrollPolys(Obj *obj) {
                     uv[4] &= 0xFF00;
                     c = uv[8] & 255;
                     uv[8] &= 0xFF00;
-                    a += (obj->unk22 & 3) * 48;
-                    b += (obj->unk22 & 3) * 48;
-                    c += (obj->unk22 & 3) * 48;
+                    a += (obj->timer2 & 3) * 48;
+                    b += (obj->timer2 & 3) * 48;
+                    c += (obj->timer2 & 3) * 48;
                     uv[0] |= a;
                     uv[4] |= b;
                     uv[8] |= c;
@@ -2359,10 +2359,10 @@ void x04_ScrollPolys(Obj *obj) {
                     uv[8] &= 0xFF00;
                     d = uv[12] & 255;
                     uv[12] &= 0xFF00;
-                    a += (obj->unk22 & 3) * 48;
-                    b += (obj->unk22 & 3) * 48;
-                    c += (obj->unk22 & 3) * 48;
-                    d += (obj->unk22 & 3) * 48;
+                    a += (obj->timer2 & 3) * 48;
+                    b += (obj->timer2 & 3) * 48;
+                    c += (obj->timer2 & 3) * 48;
+                    d += (obj->timer2 & 3) * 48;
                     uv[0] |= a;
                     uv[4] |= b;
                     uv[8] |= c;
@@ -2385,9 +2385,9 @@ void x04_ScrollPolys(Obj *obj) {
                     uv[4] &= 0xFF00;
                     c = uv[8] & 255;
                     uv[8] &= 0xFF00;
-                    a += (obj->unk22 & 3) * 48;
-                    b += (obj->unk22 & 3) * 48;
-                    c += (obj->unk22 & 3) * 48;
+                    a += (obj->timer2 & 3) * 48;
+                    b += (obj->timer2 & 3) * 48;
+                    c += (obj->timer2 & 3) * 48;
                     uv[0] |= a;
                     uv[4] |= b;
                     uv[8] |= c;
@@ -2411,10 +2411,10 @@ void x04_ScrollPolys(Obj *obj) {
                     uv[8] &= 0xFF00;
                     d = uv[12] & 255;
                     uv[12] &= 0xFF00;
-                    a += (obj->unk22 & 3) * 48;
-                    b += (obj->unk22 & 3) * 48;
-                    c += (obj->unk22 & 3) * 48;
-                    d += (obj->unk22 & 3) * 48;
+                    a += (obj->timer2 & 3) * 48;
+                    b += (obj->timer2 & 3) * 48;
+                    c += (obj->timer2 & 3) * 48;
+                    d += (obj->timer2 & 3) * 48;
                     uv[0] |= a;
                     uv[4] |= b;
                     uv[8] |= c;
@@ -2545,15 +2545,15 @@ void x04_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     }
     o->obj.type = 0;
     o->obj.active = 1;
-    o->obj.unkA = 4;
+    o->obj.drawMode = 4;
     o->obj.model = D_1F8002D8;
-    o->obj.unk1E = 21;
+    o->obj.tpage = 21;
     o->obj.depth = 5;
     o->obj.x.w = (u32)x << 16;
     o->obj.y.w = (u32)y << 16;
     o->obj.z.w = (u32)z << 16;
     /* Keep these stores after the three coordinates. */
-    *(volatile u16 *)&o->obj.unk2C = 0;
+    *(volatile u16 *)&o->obj.animTimer = 0;
     *(volatile u16 *)&o->obj.timer = mode;
     *(volatile u16 *)&o->display.slot = i;
     o->display.digits[0] = value / 100000 % 10;

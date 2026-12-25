@@ -55,7 +55,7 @@ void Player_MovementSetup(u8 *o)
                 ((s8 *)o)[0x73] = -10;
             }
         } else {
-            switch (player->unk9E) {
+            switch (player->contactState) {
             case 2:
             case 3:
             case 5:
@@ -107,7 +107,7 @@ void Player_MovementSetup(u8 *o)
         }
         /* fall through */
     case 2:
-        switch (player->unk9E) {
+        switch (player->contactState) {
         case 0:
         case 1:
         case 4:
@@ -1246,7 +1246,7 @@ void Area_ApplyTransition(Obj *obj)
         break;
     case 1:
         AREA_RECORD(obj) = &D_8007C54C[g_Stage][g_Area][D_8009BCEA];
-        obj->unk7 = 0;
+        obj->substate3 = 0;
         obj->substate2++;
         *(u16 *)((u8 *)obj + 0x4C) = AREA_RECORD(obj)->x;
         *(u16 *)((u8 *)obj + 0x50) = AREA_RECORD(obj)->y;

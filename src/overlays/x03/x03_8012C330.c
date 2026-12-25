@@ -9,7 +9,7 @@ void x03_SeqThreeEffectsAwardItem(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         Obj_SetFacingByX(obj);
-        *(s16 *)&obj->unkAC = 5;
+        *(s16 *)&obj->actionId = 5;
         obj->anim = D_80138D70;
         Anim_ReloadCountdown(obj);
         obj->parent = Text_CreateDefault(6, 7, &pos);
@@ -49,15 +49,15 @@ void x03_SeqThreeEffectsAwardItem(Obj *obj) {
         if (!D_8009C40C[20]) {
             Inventory_Add(20, 1, 1);
             obj->timer = 80;
-            obj->unk22 = 1;
+            obj->timer2 = 1;
         } else {
             obj->timer = 1;
-            obj->unk22 = 0;
+            obj->timer2 = 0;
         }
 #endif
         break;
     case 8:
-        *(s16 *)&obj->unkAC = 6;
+        *(s16 *)&obj->actionId = 6;
         obj->anim = D_80138D74;
         Anim_ReloadCountdown(obj);
 #ifdef VERSION_JP
@@ -89,7 +89,7 @@ void x03_SeqThreeEffectsAwardItem(Obj *obj) {
             value = 1;
             obj->dirFlags = value;
             value = obj->substate2;
-            *(s16 *)&obj->unkAC = 7;
+            *(s16 *)&obj->actionId = 7;
             obj->substate2 = value + 1;
         } while (0);
         obj->anim = D_80138D78;
@@ -132,24 +132,24 @@ void x03_InitActorDispatchEventPhase(Obj *obj) {
             break;
         }
         init->active = 2;
-        init->unk6C = 10;
-        init->unk6E = 20;
-        init->unk70 = 16;
-        init->unk72 = 32;
+        init->boxHalfW = 10;
+        init->boxW = 20;
+        init->boxHalfH = 16;
+        init->boxH = 32;
         init->dirFlags = 1;
         model = D_1F8002D0;
-        init->unk1E = 1;
+        init->tpage = 1;
         init->depth = -9;
-        init->unkD = 0;
+        init->renderFlags = 0;
 #ifndef VERSION_JP
-        init->unk22 = 0;
+        init->timer2 = 0;
 #endif
         init->scriptControl = 0;
-        init->unkA = 0;
-        init->unk69 = 0;
+        init->drawMode = 0;
+        init->hitFlag = 0;
         init->onFlaggedCell = 0;
         init->rot = 0;
-        *(volatile s16 *)&init->unkAC = 8;
+        *(volatile s16 *)&init->actionId = 8;
         init->model = model;
         obj->anim = D_80138D7C;
         Anim_ReloadCountdown(obj);
@@ -177,7 +177,7 @@ void x03_InitActorDispatchEventPhase(Obj *obj) {
                 switch (obj->substate2) {
                 case 0:
                     Obj_SetFacingByX(obj);
-                    *(s16 *)&obj->unkAC = 5;
+                    *(s16 *)&obj->actionId = 5;
                     obj->substate2++;
                     obj->anim = D_80138D70;
                     Anim_ReloadCountdown(obj);
@@ -235,11 +235,11 @@ s32 x03_TestVertProbesHorizMove(Obj *obj) {
         break;
     case 5:
     case 7:
-        if (obj->unk69 == 1) {
-            obj->unk69 = 0;
+        if (obj->hitFlag == 1) {
+            obj->hitFlag = 0;
             hit = 1;
         } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
-            obj->unk69 = 0;
+            obj->hitFlag = 0;
             hit = 1;
         } else {
             hit = 0;
@@ -271,7 +271,7 @@ bounds:
 #ifndef VERSION_JP
 /* Test facing and probe ahead at the current height and four units above. */
 s32 x03_TestFacingProbeAheadHeight(Obj *obj) {
-    u8 flags = obj->unk9D;
+    u8 flags = obj->wallFlags;
     s16 facing;
     s32 step;
     u8 *record;
@@ -329,20 +329,20 @@ void x03_StartRandDelayNearCam(Obj *obj) {
 
             obj->subtype = subtype;
             if (subtype == 0) {
-                obj->unk6C = 8;
-                obj->unk6E = 16;
-                obj->unk70 = 8;
-                obj->unk72 = 16;
+                obj->boxHalfW = 8;
+                obj->boxW = 16;
+                obj->boxHalfH = 8;
+                obj->boxH = 16;
             } else {
-                obj->unk6C = 12;
-                obj->unk6E = 28;
-                obj->unk70 = 12;
-                obj->unk72 = 24;
+                obj->boxHalfW = 12;
+                obj->boxW = 28;
+                obj->boxHalfH = 12;
+                obj->boxH = 24;
             }
             obj->timer = 28;
             obj->substate = 0;
             obj->substate2 = 0;
-            obj->unk7 = 0;
+            obj->substate3 = 0;
             obj->anim = 0;
             obj->state++;
             if (Camera_IsPointVisible(obj->x.h.i, obj->y.h.i)) {
@@ -376,7 +376,7 @@ void x03_RunTimedAnimSelectNext(Obj *obj) {
         }
         obj->active = 3;
         obj->timer = 120;
-        *(s16 *)&obj->unkAC = 28;
+        *(s16 *)&obj->actionId = 28;
         obj->substate2++;
         goto animate;
     case 1:
@@ -398,7 +398,7 @@ void x03_RunTimedAnimSelectNext(Obj *obj) {
         } else {
             obj->animSelect = 1;
         }
-        *(s16 *)&obj->unkAC = 28;
+        *(s16 *)&obj->actionId = 28;
     animate:
         obj->anim = D_80139ABC;
         Anim_ReloadCountdown(obj);
@@ -435,7 +435,7 @@ void x03_PatrolVertOscSpawnEffect(Obj *obj) {
             s32 outside;
 #ifdef VERSION_JP
             {
-                u8 flags = obj->unk9D;
+                u8 flags = obj->wallFlags;
                 s32 blocked;
                 if ((flags & 2) && obj->dirFlags == (flags & 1)) {
                     blocked = 1;
@@ -491,14 +491,14 @@ void x03_PatrolVertOscSpawnEffect(Obj *obj) {
         }
         obj->timer = 28;
         obj->subtype = 1;
-        obj->unk6C = 12;
-        obj->unk6E = 28;
-        obj->unk70 = 12;
+        obj->boxHalfW = 12;
+        obj->boxW = 28;
+        obj->boxHalfH = 12;
         obj->anim = 0;
-        obj->unk72 = 24;
+        obj->boxH = 24;
         obj->substate = 0;
         obj->substate2 = 0;
-        obj->unk7 = 0;
+        obj->substate3 = 0;
         obj->velX2 = obj->dirFlags;
         break;
     }
@@ -513,7 +513,7 @@ void x03_StartTimedAnimOscAdvance(Obj *obj) {
         if (--obj->timer == -1) {
             obj->active = 3;
             obj->timer = 120;
-            *(s16 *)&obj->unkAC = 26;
+            *(s16 *)&obj->actionId = 26;
             obj->substate2++;
             obj->anim = D_80139A50[25];
             Anim_ReloadCountdown(obj);
@@ -530,7 +530,7 @@ void x03_StartTimedAnimOscAdvance(Obj *obj) {
             obj->substate2 = 0;
             obj->substate = phase + 1;
             Obj_SetFacingByX(obj);
-            *(s16 *)&obj->unkAC = 1;
+            *(s16 *)&obj->actionId = 1;
             obj->anim = D_80139A50[0];
             Anim_ReloadCountdown(obj);
         }

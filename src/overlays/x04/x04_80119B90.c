@@ -10,7 +10,7 @@ void x04_MoveEffectThreeRisingPhases(Obj *obj) {
 
     switch (obj->substate) {
     case 0:
-        obj->unk28 = D_800771FC;
+        obj->moveTable = D_800771FC;
         obj->velY = 256;
         obj->velY2 = 4;
         obj->scale = 0x1000;
@@ -44,7 +44,7 @@ void x04_MoveEffectThreeRisingPhases(Obj *obj) {
         }
         break;
     case 4:
-        obj->unk28 = D_80077214;
+        obj->moveTable = D_80077214;
         obj->substate++;
         obj->anim = D_80134024[2];
         obj->scale = 0x1000;
@@ -81,11 +81,11 @@ void x04_SpawnRisingEffect64Ticks(Obj *obj) {
                     effect->subtype = 1;
                     effect->variant = 0;
                     effect->dirFlags = 1;
-                    effect->unk1E = 8;
-                    effect->unkD = 0x80;
+                    effect->tpage = 8;
+                    effect->renderFlags = 0x80;
                     model = D_1F8002D4[0];
                     animation = D_80134024[0];
-                    effect->unkA = 1;
+                    effect->drawMode = 1;
                     effect->model = model;
                     effect->anim = animation;
                     effect->xRef->w = obj->xRef->w;
@@ -121,8 +121,8 @@ void x04_SetUpEffectPlayArea(Obj *obj) {
         switch (obj->substate) {
         case 0:
             obj->substate++;
-            obj->unk1E = 9;
-            obj->unkD = 0x80;
+            obj->tpage = 9;
+            obj->renderFlags = 0x80;
             obj->model = D_1F8002D4[0];
             obj->anim = D_80134030[obj->subtype];
             Anim_ReloadCountdown(obj);
@@ -164,16 +164,16 @@ void x04_WaitProgShrinkSpriteTimer(Obj *obj) {
     case 0:
         obj->state++;
         if (obj->subtype == 0) {
-            obj->unk1E = 1;
+            obj->tpage = 1;
             obj->depth = 2;
         } else {
-            obj->unk1E = 17;
-            obj->unkA = 1;
+            obj->tpage = 17;
+            obj->drawMode = 1;
             obj->scale = 0x1400;
             obj->depth = -12;
         }
         obj->timer = 2;
-        obj->unkD = 0x80;
+        obj->renderFlags = 0x80;
         obj->model = D_1F8002D4[0];
         obj->anim = D_801340D4;
         Anim_ReloadCountdown(obj);
@@ -185,7 +185,7 @@ void x04_WaitProgShrinkSpriteTimer(Obj *obj) {
             }
         } else {
             obj->scale -= 24;
-            if (--obj->unk22 == -1) {
+            if (--obj->timer2 == -1) {
                 obj->state = 3;
             }
         }
@@ -214,8 +214,8 @@ void x04_SetAnimRefreshTimerNonzero(Obj *obj) {
         s32 subtype;
 
         obj->state = state + 1;
-        obj->unk1E = 9;
-        obj->unkD = 0;
+        obj->tpage = 9;
+        obj->renderFlags = 0;
         model = D_1F8002C8[3];
         subtype = obj->subtype;
         obj->model = model;
@@ -265,13 +265,13 @@ s32 x04_TestCamRangeChooseRot(Obj *obj) {
             if (!D_8009BCA2 && D_8009C618 < 3) {
                 obj->substate2 = 3;
                 obj->velY2 = 0xA00;
-                obj->unk88 += 0xA00;
+                obj->rotY += 0xA00;
                 return 2;
             }
         }
         break;
     case 1:
-        obj->unk88 = (obj->unk88 - 32) & 0xFFF;
+        obj->rotY = (obj->rotY - 32) & 0xFFF;
         obj->velY2 = (obj->velY2 - 32) & 0xFFF;
         if (obj->velY2 <= 0xA00) {
             obj->substate2++;
@@ -280,7 +280,7 @@ s32 x04_TestCamRangeChooseRot(Obj *obj) {
     case 2:
         break;
     case 3:
-        obj->unk88 = (obj->unk88 + 32) & 0xFFF;
+        obj->rotY = (obj->rotY + 32) & 0xFFF;
         obj->velY2 = (obj->velY2 + 32) & 0xFFF;
         if (obj->velY2 == 0) {
             obj->substate2++;
@@ -302,11 +302,11 @@ void x04_FollowParentStateRotForward(Obj *obj) {
         obj->substate2 = obj->parent->substate2;
         if (obj->substate2 == 3) {
             obj->velY2 = 0x600;
-            obj->unk88 += 0x600;
+            obj->rotY += 0x600;
         }
         break;
     case 1:
-        obj->unk88 = (obj->unk88 + 32) & 0xFFF;
+        obj->rotY = (obj->rotY + 32) & 0xFFF;
         obj->velY2 = (obj->velY2 + 32) & 0xFFF;
         if (obj->velY2 >= 0x600) {
             obj->substate2++;
@@ -315,7 +315,7 @@ void x04_FollowParentStateRotForward(Obj *obj) {
     case 2:
         break;
     case 3:
-        obj->unk88 = (obj->unk88 - 32) & 0xFFF;
+        obj->rotY = (obj->rotY - 32) & 0xFFF;
         obj->velY2 = (obj->velY2 - 32) & 0xFFF;
         if (obj->velY2 == 0) {
             obj->substate2++;
@@ -352,21 +352,21 @@ s32 x04_UseSubtypeSpecificTriggerRange(Obj *obj) {
             return 1;
         }
         if (D_800A543A == 2) {
-            obj->unk30 = 0;
+            obj->originX = 0;
             obj->substate2++;
             return 2;
         }
         if (!D_8009BCA2 && D_8009C618 < 3) {
             obj->substate2 = 3;
-            obj->unk30 = 0;
+            obj->originX = 0;
             obj->xRef->h.i -= 32;
             return 2;
         }
         break;
     case 1:
         obj->xRef->w -= 0x18000;
-        obj->unk30 -= 0x18000;
-        if ((obj->unk30 >> 16) <= -32) {
+        obj->originX -= 0x18000;
+        if ((obj->originX >> 16) <= -32) {
             obj->substate2++;
         }
         break;
@@ -374,8 +374,8 @@ s32 x04_UseSubtypeSpecificTriggerRange(Obj *obj) {
         break;
     case 3:
         obj->xRef->w += 0x18000;
-        obj->unk30 += 0x18000;
-        if ((obj->unk30 >> 16) >= 32) {
+        obj->originX += 0x18000;
+        if ((obj->originX >> 16) >= 32) {
             obj->substate2++;
         }
         break;
@@ -396,11 +396,11 @@ void x04_MoveSecondAxisWaitReturn(Obj *obj) {
     case 0:
         if (obj->subtype == 23) {
             if (D_800A38BD == 6 || D_800A38BD == 13) {
-                obj->unk38 = 0;
+                obj->originZ = 0;
                 obj->substate++;
             }
         } else if (D_800A38BD == 9 || D_800A38BD == 10) {
-            obj->unk38 = 0;
+            obj->originZ = 0;
             obj->substate++;
         }
         break;
@@ -408,42 +408,42 @@ void x04_MoveSecondAxisWaitReturn(Obj *obj) {
         switch (obj->variant) {
         case 0:
             obj->xRef2->h.i--;
-            if (++obj->unk38 >= 30) {
+            if (++obj->originZ >= 30) {
                 obj->timer = 30;
                 obj->substate++;
             }
             break;
         case 1:
             obj->xRef2->h.i--;
-            if (++obj->unk38 >= 20) {
+            if (++obj->originZ >= 20) {
                 obj->timer = 40;
                 obj->substate++;
             }
             break;
         case 2:
             obj->xRef2->h.i--;
-            if (++obj->unk38 >= 10) {
+            if (++obj->originZ >= 10) {
                 obj->timer = 50;
                 obj->substate++;
             }
             break;
         case 6:
             obj->xRef2->h.i++;
-            if (++obj->unk38 >= 10) {
+            if (++obj->originZ >= 10) {
                 obj->timer = 50;
                 obj->substate++;
             }
             break;
         case 5:
             obj->xRef2->h.i++;
-            if (++obj->unk38 >= 20) {
+            if (++obj->originZ >= 20) {
                 obj->timer = 40;
                 obj->substate++;
             }
             break;
         case 4:
             obj->xRef2->h.i++;
-            if (++obj->unk38 >= 30) {
+            if (++obj->originZ >= 30) {
                 obj->timer = 30;
                 obj->substate++;
             }
@@ -456,7 +456,7 @@ void x04_MoveSecondAxisWaitReturn(Obj *obj) {
     case 2:
         if (--obj->timer == -1) {
 #ifdef VERSION_JP
-            obj->unk38 = 0;
+            obj->originZ = 0;
 #endif
             obj->substate++;
         }
@@ -466,9 +466,9 @@ void x04_MoveSecondAxisWaitReturn(Obj *obj) {
         case 2:
             obj->xRef2->h.i++;
 #ifdef VERSION_JP
-            if (++obj->unk38 >= 10) {
+            if (++obj->originZ >= 10) {
 #else
-            if (--obj->unk38 <= 0) {
+            if (--obj->originZ <= 0) {
 #endif
                 obj->substate++;
             }
@@ -476,9 +476,9 @@ void x04_MoveSecondAxisWaitReturn(Obj *obj) {
         case 1:
             obj->xRef2->h.i++;
 #ifdef VERSION_JP
-            if (++obj->unk38 >= 20) {
+            if (++obj->originZ >= 20) {
 #else
-            if (--obj->unk38 <= 0) {
+            if (--obj->originZ <= 0) {
 #endif
                 obj->substate++;
             }
@@ -486,9 +486,9 @@ void x04_MoveSecondAxisWaitReturn(Obj *obj) {
         case 0:
             obj->xRef2->h.i++;
 #ifdef VERSION_JP
-            if (++obj->unk38 >= 30) {
+            if (++obj->originZ >= 30) {
 #else
-            if (--obj->unk38 <= 0) {
+            if (--obj->originZ <= 0) {
 #endif
                 obj->substate++;
             }
@@ -496,19 +496,19 @@ void x04_MoveSecondAxisWaitReturn(Obj *obj) {
 #ifdef VERSION_JP
         case 4:
             obj->xRef2->h.i--;
-            if (++obj->unk38 >= 30) {
+            if (++obj->originZ >= 30) {
                 obj->substate++;
             }
             break;
         case 5:
             obj->xRef2->h.i--;
-            if (++obj->unk38 >= 20) {
+            if (++obj->originZ >= 20) {
                 obj->substate++;
             }
             break;
         case 6:
             obj->xRef2->h.i--;
-            if (++obj->unk38 >= 10) {
+            if (++obj->originZ >= 10) {
                 obj->substate++;
             }
             break;
@@ -517,7 +517,7 @@ void x04_MoveSecondAxisWaitReturn(Obj *obj) {
         case 5:
         case 6:
             obj->xRef2->h.i--;
-            if (--obj->unk38 <= 0) {
+            if (--obj->originZ <= 0) {
                 obj->substate++;
             }
             break;
@@ -560,17 +560,17 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
     switch (state) {
     case 0:
         obj->state = state + 1;
-        obj->unk84 = 0;
+        obj->rotX = 0;
         obj->rot = 0;
         switch (obj->dirFlags) {
         case 0:
-            obj->unk88 = 0;
+            obj->rotY = 0;
             break;
         case 1:
-            obj->unk88 = 1024;
+            obj->rotY = 1024;
             break;
         case 2:
-            obj->unk88 = 2048;
+            obj->rotY = 2048;
             break;
         }
 #ifdef VERSION_JP
@@ -679,16 +679,16 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
             switch (obj->substate2) {
             case 0:
                 obj->substate2 = obj->parent->substate2;
-                obj->unk30 = 0;
+                obj->originX = 0;
                 if (obj->substate2 == 3) {
-                    obj->unk30 = 0;
+                    obj->originX = 0;
                     obj->xRef->h.i += 32;
                 }
                 break;
             case 1:
                 obj->xRef->w += 0x18000;
-                obj->unk30 += 0x18000;
-                if ((obj->unk30 >> 16) >= 32) {
+                obj->originX += 0x18000;
+                if ((obj->originX >> 16) >= 32) {
                     obj->substate2++;
                 }
                 break;
@@ -696,8 +696,8 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
                 break;
             case 3:
                 obj->xRef->w -= 0x18000;
-                obj->unk30 -= 0x18000;
-                if ((obj->unk30 >> 16) <= -32) {
+                obj->originX -= 0x18000;
+                if ((obj->originX >> 16) <= -32) {
                     obj->substate2++;
                 }
                 break;
@@ -735,14 +735,14 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
                         if (D_8009C13F == 255) {
                             obj->brightness = 1;
                         } else {
-                            obj->unk7 = 4;
+                            obj->substate3 = 4;
                             *(s16 *)((u8 *)obj + 0xAC) = 51;
                         }
                     }
                 } else if (contact == 1 && D_1F800172 == 900) {
                     obj->substate2 = 0;
                     if (!D_8009C13F) {
-                        obj->unk7 = 1;
+                        obj->substate3 = 1;
                         *(s16 *)((u8 *)obj + 0xAC) = 51;
                     }
                 }
@@ -780,13 +780,13 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
                 if (contact == 1 && *z == 810) {
                     if (D_800A5443 == 1) {
                         if (D_8009C135 != 255) {
-                            obj->unk7 = 4;
+                            obj->substate3 = 4;
                             *(s16 *)((u8 *)obj + 0xAC) = 41;
                         }
                     } else {
                         obj->substate2 = 0;
                         if (!D_8009C135) {
-                            obj->unk7 = 1;
+                            obj->substate3 = 1;
                             *(s16 *)((u8 *)obj + 0xAC) = 41;
                         }
                     }
@@ -801,13 +801,13 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
                 if (contact == 1 && D_1F800172 == 1350) {
                     if (D_800A5443 == 2) {
                         if (D_8009C136 != 255) {
-                            obj->unk7 = 4;
+                            obj->substate3 = 4;
                             *(s16 *)((u8 *)obj + 0xAC) = 42;
                         }
                     } else {
                         obj->substate2 = 0;
                         if (!D_8009C136) {
-                            obj->unk7 = 1;
+                            obj->substate3 = 1;
                             *(s16 *)((u8 *)obj + 0xAC) = 42;
                         }
                     }
@@ -827,14 +827,14 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
                         if (D_8009C143 == 255) {
                             obj->brightness = 1;
                         } else {
-                            obj->unk7 = 4;
+                            obj->substate3 = 4;
                             *(s16 *)((u8 *)obj + 0xAC) = 55;
                         }
                     }
                 } else if (contact == 1 && D_1F800172 == 450) {
                     obj->substate2 = 0;
                     if (!D_8009C143) {
-                        obj->unk7 = 1;
+                        obj->substate3 = 1;
                         *(s16 *)((u8 *)obj + 0xAC) = 55;
                     }
                 }
@@ -855,16 +855,16 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
             switch (obj->substate2) {
             case 0:
                 obj->substate2 = obj->parent->substate2;
-                obj->unk30 = 0;
+                obj->originX = 0;
                 if (obj->substate2 == 3) {
-                    obj->unk30 = 0;
+                    obj->originX = 0;
                     obj->xRef->h.i += 32;
                 }
                 break;
             case 1:
                 obj->xRef->w += 0x18000;
-                obj->unk30 += 0x18000;
-                if ((obj->unk30 >> 16) >= 32) {
+                obj->originX += 0x18000;
+                if ((obj->originX >> 16) >= 32) {
                     obj->substate2++;
                 }
                 break;
@@ -872,8 +872,8 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
                 break;
             case 3:
                 obj->xRef->w -= 0x18000;
-                obj->unk30 -= 0x18000;
-                if ((obj->unk30 >> 16) <= -32) {
+                obj->originX -= 0x18000;
+                if ((obj->originX >> 16) <= -32) {
                     obj->substate2++;
                 }
                 break;
@@ -887,7 +887,7 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
             x04_MoveSecondAxisWaitReturn(obj);
             break;
         }
-        switch (obj->unk7) {
+        switch (obj->substate3) {
         case 0:
             break;
         case 1:
@@ -895,34 +895,34 @@ void x04_UpdatePairedObjsPlayContact(Obj *obj) {
             D_8009BCAA = 1;
             D_8009BCA6 = 1;
             obj->timer = 300;
-            obj->unk7++;
+            obj->substate3++;
             Audio_StartUncachedEntry(*(s16 *)((u8 *)obj + 0xAC), 0, 0);
             break;
         case 3:
             D_8009BCA7 = 0;
             D_8009BCAA = 0;
             D_8009BCA6 = 0;
-            obj->unk7 = 0;
+            obj->substate3 = 0;
             break;
         case 4:
             D_8009BCA7 = 1;
             D_8009BCAA = 1;
             D_8009BCA6 = 1;
             obj->timer = 300;
-            obj->unk7++;
+            obj->substate3++;
             Audio_InvalidateAndRestart(*(s16 *)((u8 *)obj + 0xAC), 0);
             break;
         case 2:
         case 5:
             if (--obj->timer == -1) {
-                obj->unk7++;
+                obj->substate3++;
             }
             break;
         case 6:
             D_8009BCA7 = 0;
             D_8009BCAA = 0;
             D_8009BCA6 = 0;
-            obj->unk7 = 0;
+            obj->substate3 = 0;
             obj->brightness = 1;
             break;
         }
@@ -961,10 +961,10 @@ void x04_SpawnShrinkSpriteChild(Obj *obj) {
         if (obj->subtype == 1) {
             obj->active = 2;
         } else {
-            obj->unk6C = 2;
-            obj->unk6E = 32;
-            obj->unk70 = 130;
-            obj->unk72 = 160;
+            obj->boxHalfW = 2;
+            obj->boxW = 32;
+            obj->boxHalfH = 130;
+            obj->boxH = 160;
             *(s32 *)((u8 *)obj + 0xA0) = 0;
         }
         break;
@@ -982,7 +982,7 @@ void x04_SpawnShrinkSpriteChild(Obj *obj) {
                     obj->state = 3;
                 } else {
                     obj->substate++;
-                    obj->unkA = 19;
+                    obj->drawMode = 19;
                     obj->animIndex = 4096;
                     obj->animStartFrame = 4096;
                     obj->unk78 = 4096;
@@ -1010,7 +1010,7 @@ void x04_SpawnShrinkSpriteChild(Obj *obj) {
                 child->xRef->w = (obj->xRef->h.i - 8) * 65536;
                 child->y.w = (obj->y.h.i + 16) * 65536;
                 child->xRef2->w = obj->xRef2->h.i * 65536;
-                child->unk22 = 140;
+                child->timer2 = 140;
             }
             nextLimit = &D_800A38E6;
             *nextLimit += 320;
@@ -1035,16 +1035,16 @@ void x04_MoveTwoEndptsOnContact(Obj *obj) {
         /* Keep the camera comparison after all initialization stores. */
         do {
             obj->active = 1;
-            obj->unk6C = 39;
-            obj->unk6E = 78;
-            obj->unk70 = 8;
-            obj->unk84 = 0;
-            obj->unk88 = 0;
+            obj->boxHalfW = 39;
+            obj->boxW = 78;
+            obj->boxHalfH = 8;
+            obj->rotX = 0;
+            obj->rotY = 0;
             obj->rot = 0;
             obj->velX = 0;
             obj->velY = 0;
-            obj->unk72 = 16;
-            obj->unk69 = 0;
+            obj->boxH = 16;
+            obj->hitFlag = 0;
             obj->scriptControl = 0;
         } while (0);
         if (sp_CameraX > obj->x.h.i) {
@@ -1060,7 +1060,7 @@ void x04_MoveTwoEndptsOnContact(Obj *obj) {
         Obj_DispatchIfVisible(obj);
         switch (obj->substate) {
         case 0:
-            if (obj->unk69) {
+            if (obj->hitFlag) {
                 obj->timer = 8;
                 obj->scriptControl = 0;
                 obj->substate++;
@@ -1100,7 +1100,7 @@ void x04_MoveTwoEndptsOnContact(Obj *obj) {
                 Obj_ApplyVelocity(obj);
                 break;
             case 1:
-                if (obj->x.h.i + obj->unk6C + 16 < sp_CameraX) {
+                if (obj->x.h.i + obj->boxHalfW + 16 < sp_CameraX) {
                     obj->substate = 0;
                 }
                 break;
@@ -1123,7 +1123,7 @@ void x04_MoveTwoEndptsOnContact(Obj *obj) {
                 Obj_ApplyVelocity(obj);
                 break;
             case 1:
-                if (sp_CameraX < obj->x.h.i - (obj->unk6C + 16)) {
+                if (sp_CameraX < obj->x.h.i - (obj->boxHalfW + 16)) {
                     obj->substate = 0;
                 }
                 break;
@@ -1147,32 +1147,32 @@ void x04_SetSubtypeBoundsRestoreOne(Obj *obj) {
     case 0:
         obj->state++;
         if (!obj->subtype) {
-            obj->unk6C = 48;
-            obj->unk6E = 92;
-            obj->unk70 = 32;
-            obj->unk72 = 52;
+            obj->boxHalfW = 48;
+            obj->boxW = 92;
+            obj->boxHalfH = 32;
+            obj->boxH = 52;
         } else {
-            obj->unk6C = 8;
-            obj->unk6E = 16;
-            obj->unk70 = 32;
-            obj->unk72 = 64;
+            obj->boxHalfW = 8;
+            obj->boxW = 16;
+            obj->boxHalfH = 32;
+            obj->boxH = 64;
             *(s32 *)((u8 *)obj + 0xA0) = 0;
         }
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
         if (!obj->subtype) {
             switch (obj->substate) {
             case 0:
-                if (obj->unk69) {
+                if (obj->hitFlag) {
                     obj->substate++;
-                    obj->unk69 = 0;
+                    obj->hitFlag = 0;
                     obj->timer = 0;
                 }
                 break;
             case 1:
-                if (!obj->unk69) {
+                if (!obj->hitFlag) {
                     obj->substate = 0;
                 }
                 if (++obj->timer >= 60) {
@@ -1207,13 +1207,13 @@ void x04_SetInitRotGateDrawing(Obj *obj) {
         case 0:
             break;
         case 1:
-            obj->unk84 = 0;
-            obj->unk88 = 0xC00;
+            obj->rotX = 0;
+            obj->rotY = 0xC00;
             obj->rot = 0;
             break;
         case 2:
-            obj->unk84 = 0;
-            obj->unk88 = 0x800;
+            obj->rotX = 0;
+            obj->rotY = 0x800;
             obj->rot = 0;
             break;
         }
@@ -1264,16 +1264,16 @@ void x04_InitObjRunUpdateAdvance(Obj *obj) {
         s32 model;
 
         init->state = state + 1;
-        init->unkD = 0;
+        init->renderFlags = 0;
         animation = D_8013408C;
-        init->unk1E = inset;
+        init->tpage = inset;
         init->dirFlags = 1;
         init->anim = animation;
         model = D_1F8002C8[3];
-        init->unk6C = 4;
-        init->unk70 = 0xA0;
-        init->unk6E = inset;
-        init->unk72 = 0xC4;
+        init->boxHalfW = 4;
+        init->boxHalfH = 0xA0;
+        init->boxW = inset;
+        init->boxH = 0xC4;
         obj->model = model;
         Anim_ReloadCountdown(obj);
         break;
@@ -1304,12 +1304,12 @@ s32 x04_TestPlayersOverlapObjContact(Obj *obj) {
     if ((u16)(D_800A53DC[1] - obj->xRef2->h.i + 45) > 90) {
         return 0;
     }
-    if ((u16)(D_800A53D8[1] - obj->xRef->h.i + (obj->unk6C + D_800A5404)) >
-        obj->unk6E + D_800A5406) {
+    if ((u16)(D_800A53D8[1] - obj->xRef->h.i + (obj->boxHalfW + D_800A5404)) >
+        obj->boxW + D_800A5406) {
     miss:
         return 0;
     }
-    return (u16)(g_PlayerY - obj->y.h.i + (D_800A5408 + obj->unk70)) <= D_800A540A + obj->unk72;
+    return (u16)(g_PlayerY - obj->y.h.i + (D_800A5408 + obj->boxHalfH)) <= D_800A540A + obj->boxH;
 }
 
 extern u8 D_8009BCA6, D_8009C279;
@@ -1465,7 +1465,7 @@ void x04_RunTransOnParentRot(Obj *obj) {
             break;
         }
         obj->state++;
-        obj->unkA = 19;
+        obj->drawMode = 19;
         obj->scriptControl = 0;
         obj->active = 2;
         if (!obj->variant) {
@@ -1474,20 +1474,20 @@ void x04_RunTransOnParentRot(Obj *obj) {
             rect.width = 16;
             rect.height = 2;
             LoadImage(&rect, D_8012FF84);
-            obj->unk6C = 24;
-            obj->unk6E = 48;
-            obj->unk70 = 24;
-            obj->unk72 = 50;
+            obj->boxHalfW = 24;
+            obj->boxW = 48;
+            obj->boxHalfH = 24;
+            obj->boxH = 50;
         } else {
-            obj->unk6C = 10;
-            obj->unk6E = 20;
-            obj->unk70 = 14;
-            obj->unk72 = 54;
+            obj->boxHalfW = 10;
+            obj->boxW = 20;
+            obj->boxHalfH = 14;
+            obj->boxH = 54;
         }
         /* Finish setting the initial rotation before reading progress. */
         do {
-            obj->unk84 = 0;
-            obj->unk88 = D_8012FFC4[obj->variant];
+            obj->rotX = 0;
+            obj->rotY = D_8012FFC4[obj->variant];
             obj->rot = 0;
         } while (0);
         if (!D_8009C279) {
@@ -1513,8 +1513,8 @@ void x04_RunTransOnParentRot(Obj *obj) {
             obj->animIndex = parent->animIndex;
             obj->animStartFrame = parent->animStartFrame;
             obj->unk78 = parent->unk78;
-            dx = (obj->unk30 >> 16) * obj->animIndex * 16;
-            dy = (obj->unk34 >> 16) * obj->animIndex * 16;
+            dx = (obj->originX >> 16) * obj->animIndex * 16;
+            dy = (obj->originY >> 16) * obj->animIndex * 16;
             obj->xRef->w = parent->xRef->w + dx;
             obj->y.w = parent->y.w + dy;
             obj->inView = 1;
@@ -1527,15 +1527,15 @@ void x04_RunTransOnParentRot(Obj *obj) {
                 break;
             case 1:
                 if (obj->variant == 2) {
-                    obj->unk88 -= 32;
-                    if (obj->unk88 < -1592) {
-                        obj->unk88 = -1592;
+                    obj->rotY -= 32;
+                    if (obj->rotY < -1592) {
+                        obj->rotY = -1592;
                         obj->substate++;
                     }
                 } else {
-                    obj->unk88 += 32;
-                    if (obj->unk88 > 1592) {
-                        obj->unk88 = 1592;
+                    obj->rotY += 32;
+                    if (obj->rotY > 1592) {
+                        obj->rotY = 1592;
                         obj->substate++;
                     }
                 }
@@ -1589,14 +1589,14 @@ void x04_ClampPlayerNearObjContact(Obj *obj) {
         /* Group the stores before reading the game state. */
         do {
             obj->state++;
-            obj->unk6C = 24;
-            obj->unk6E = 48;
-            obj->unk70 = 8;
-            obj->unk84 = 0;
-            obj->unk88 = 0;
+            obj->boxHalfW = 24;
+            obj->boxW = 48;
+            obj->boxHalfH = 8;
+            obj->rotX = 0;
+            obj->rotY = 0;
             obj->rot = 0;
-            obj->unk72 = 16;
-            obj->unk69 = 0;
+            obj->boxH = 16;
+            obj->hitFlag = 0;
             obj->velX = 0;
         } while (0);
         if (D_8009BCEA != 11) {
@@ -1612,7 +1612,7 @@ void x04_ClampPlayerNearObjContact(Obj *obj) {
         Obj_DispatchIfVisible(obj);
         switch (obj->substate) {
         case 0:
-            if (obj->unk69 && D_8009BCA2 == 1) {
+            if (obj->hitFlag && D_8009BCA2 == 1) {
                 obj->substate++;
                 obj->velX = 512;
 #ifdef VERSION_JP
@@ -1676,19 +1676,19 @@ void x04_CycleSpritesImageDrawWrapped(Obj *obj) {
 
     switch (state) {
     case 0:
-        obj->unk1E = 10;
-        obj->unkD = 0;
+        obj->tpage = 10;
+        obj->renderFlags = 0;
 #ifdef VERSION_EU
         obj->y.h.i += 64;
 #endif
         obj->anim = D_8013405C[obj->variant];
         obj->model = D_1F8002D4[0];
-        obj->unk30 = obj->x.h.i;
-        obj->unk34 = obj->y.h.i;
+        obj->originX = obj->x.h.i;
+        obj->originY = obj->y.h.i;
         obj->brightness = 0;
         obj->dirFlags = 0;
         obj->timer = 232;
-        obj->unk22 = 60;
+        obj->timer2 = 60;
         obj->state++;
         break;
     case 1:
@@ -1698,7 +1698,7 @@ void x04_CycleSpritesImageDrawWrapped(Obj *obj) {
             case 0:
                 if (!g_GameState.unk3D) {
                     g_GameState.unk4 = 1;
-                    obj->unk2C = 380;
+                    obj->animTimer = 380;
                     obj->dirFlags = 128;
                     obj->substate++;
                 }
@@ -1708,7 +1708,7 @@ void x04_CycleSpritesImageDrawWrapped(Obj *obj) {
                 obj->dirFlags = (obj->dirFlags - 16) & 255;
                 if (!obj->dirFlags) {
                     Sound_PlayGetChannel(0x82);
-                    obj->unk2C = 380;
+                    obj->animTimer = 380;
                     obj->substate++;
                 }
                 if (g_GameState.unk3D == 3) {
@@ -1716,7 +1716,7 @@ void x04_CycleSpritesImageDrawWrapped(Obj *obj) {
                 }
                 break;
             case 2:
-                if (!obj->unk2C--) {
+                if (!obj->animTimer--) {
                     obj->dirFlags = 128;
                     obj->substate--;
                 }
@@ -1726,7 +1726,7 @@ void x04_CycleSpritesImageDrawWrapped(Obj *obj) {
                 break;
             }
         }
-        x = (u16)(obj->unk30 - D_1F800176 + (D_800A38DC >> 8) * 16) >> 2 & 511;
+        x = (u16)(obj->originX - D_1F800176 + (D_800A38DC >> 8) * 16) >> 2 & 511;
         if (x >= 384 && x <= 448) {
             break;
         }
@@ -1734,9 +1734,9 @@ void x04_CycleSpritesImageDrawWrapped(Obj *obj) {
             x = -((~x + 1) & 255);
         }
 #ifdef VERSION_EU
-        y = (s16)(obj->unk34 - D_1F800186 - (D_800A38D8 >> 8) * 8) >> 2;
+        y = (s16)(obj->originY - D_1F800186 - (D_800A38D8 >> 8) * 8) >> 2;
 #else
-        y = (s16)(obj->unk34 - D_1F800186 - (D_800A38D8 >> 8) * 16) >> 2;
+        y = (s16)(obj->originY - D_1F800186 - (D_800A38D8 >> 8) * 16) >> 2;
 #endif
         obj->x.h.i = x;
         /* Keep both camera reads ahead of the Z store. */
@@ -1761,14 +1761,14 @@ void x04_ImageSequence(Obj *obj) {
     X04ImageRect rect;
     u8 frame;
 
-    if (--obj->unk22 != -1) {
+    if (--obj->timer2 != -1) {
         return;
     }
     if (++obj->brightness >= 7) {
         obj->brightness = 0;
     }
     frame = obj->brightness;
-    obj->unk22 = D_801301AC[frame];
+    obj->timer2 = D_801301AC[frame];
     rect.x = 208;
     rect.y = 480;
     rect.width = 16;
@@ -1808,7 +1808,7 @@ void x04_HoldEventFlagAnim41(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         D_8009BCA7 = 1;
-        obj->unkB2 = 0;
+        obj->moveSpeed = 0;
         obj->unkA2 = 1;
         common_SetHudAnimIfChanged(obj, 0x41);
         Sound_Play(0x25, 40);
@@ -1828,9 +1828,9 @@ void x04_HoldEventFlagAnim41(Obj *obj) {
         Anim_Tick(obj);
         if (--obj->timer <= 0) {
             g_GameState.unk7 = 0;
-            obj->rot = D_80114638[obj->unkB0];
-            obj->unkB2 = 0;
-            obj->unkAC = 0;
+            obj->rot = D_80114638[obj->slopeAngle];
+            obj->moveSpeed = 0;
+            obj->actionId = 0;
             obj->unkAB = 0;
             obj->state = 1;
             obj->substate = 0x20;
@@ -1844,7 +1844,7 @@ void x04_HoldEventFlagAnim41(Obj *obj) {
 void x04_RunAnim42ChangingEvent(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        obj->unkB2 = 0;
+        obj->moveSpeed = 0;
         obj->unkA2 = 1;
         common_SetHudAnimIfChanged(obj, 0x42);
         Sound_PlayGetChannel(0x20);
@@ -1863,10 +1863,10 @@ void x04_RunAnim42ChangingEvent(Obj *obj) {
         common_WrapTurnByteAngle(obj);
         Anim_Tick(obj);
         if (--obj->timer <= 0) {
-            obj->unkB2 = 0;
-            obj->unkAC = 0;
+            obj->moveSpeed = 0;
+            obj->actionId = 0;
             obj->unkAB = 0;
-            obj->rot = D_80114638[obj->unkB0];
+            obj->rot = D_80114638[obj->slopeAngle];
             obj->state = 1;
             obj->substate = 0x20;
             obj->substate2 = 0;
@@ -1891,12 +1891,12 @@ void x04_ShakeObjFallsRetryHigh(Obj *obj) {
         obj->animIndex = 6;
         obj->rot = 0;
         obj->velY2 = 0;
-        obj->unk9C = 0;
-        obj->unk9D = 0;
-        obj->unk9E = 0;
+        obj->groundState = 0;
+        obj->wallFlags = 0;
+        obj->contactState = 0;
         obj->pad9F[0] = 0;
         obj->unkAD = 0;
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         obj->animStartFrame = 0;
         obj->dirFlags &= 1;
         state = 2;
@@ -1930,15 +1930,15 @@ void x04_ShakeObjFallsRetryHigh(Obj *obj) {
         if (Anim_Tick(obj)) {
             obj->depth = -8;
             saved = D_8009B698[6];
-            obj->unk9C = 0;
+            obj->groundState = 0;
             obj->unkA5 = 0;
-            obj->unkAC = 0;
+            obj->actionId = 0;
             obj->active = saved;
-            obj->unkB2 = 0;
+            obj->moveSpeed = 0;
             obj->velX2 = 0;
             obj->velY2 = 0;
             *(s16 *)(D_8009B698 + 32) = 0;
-            obj->rot = D_80114638[obj->unkB0];
+            obj->rot = D_80114638[obj->slopeAngle];
             obj->state = 1;
             obj->substate = 0;
             obj->substate2 = 0;
@@ -2002,15 +2002,15 @@ void x04_InitContainerUpdateFallMark(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
-        obj->unk6C = 10;
-        obj->unk6E = 20;
-        obj->unk70 = 16;
-        obj->unk72 = 32;
+        obj->boxHalfW = 10;
+        obj->boxW = 20;
+        obj->boxHalfH = 16;
+        obj->boxH = 32;
         value = D_1F8002D4[0];
-        obj->unkA = 2;
+        obj->drawMode = 2;
         obj->active = 2;
         *(s16 *)((u8 *)obj + 0x1E) = 10;
-        obj->unkD = 0;
+        obj->renderFlags = 0;
         *(s32 *)((u8 *)obj + 0x8C) = 0;
         obj->unkA5 = 1;
         *(s32 *)((u8 *)obj + 0x3C) = value;
@@ -2052,22 +2052,22 @@ void x04_FollowLinkedObjFixedOffset(Obj *obj) {
 
     switch (obj->state) {
     case 0:
-        obj->unk6C = 8;
-        obj->unk6E = 16;
-        obj->unk70 = 8;
-        obj->unk72 = 16;
-        obj->unkA = 0;
+        obj->boxHalfW = 8;
+        obj->boxW = 16;
+        obj->boxHalfH = 8;
+        obj->boxH = 16;
+        obj->drawMode = 0;
         switch (obj->subtype) {
         case 0:
-            obj->unk1E = 11;
-            obj->unkD = 1;
+            obj->tpage = 11;
+            obj->renderFlags = 1;
             obj->anim = D_8013A428;
-            obj->unk8 = 0x79CF;
+            obj->clut = 0x79CF;
             obj->model = D_1F8002D4[0];
             break;
         case 1:
-            obj->unkD = 0;
-            obj->unk1E = 8;
+            obj->renderFlags = 0;
+            obj->tpage = 8;
             obj->anim = D_801340D0;
             obj->model = D_1F8002D4[0];
 #ifdef VERSION_EU
@@ -2107,7 +2107,7 @@ void x04_FollowLinkedObjFixedOffset(Obj *obj) {
             switch (obj->substate) {
             case 0:
                 frame = &table[(u16)obj->unkB8];
-                obj->unk22 = frame->duration;
+                obj->timer2 = frame->duration;
                 obj->substate++;
                 break;
             case 1:
@@ -2115,33 +2115,33 @@ void x04_FollowLinkedObjFixedOffset(Obj *obj) {
                     obj->substate++;
                     obj->unkB8 = 2;
                     frame = &table[2];
-                    obj->unk22 = frame->duration;
+                    obj->timer2 = frame->duration;
                 }
                 break;
             case 2:
-                if (--obj->unk22 == 0) {
+                if (--obj->timer2 == 0) {
                     if (obj->child->substate == 2) {
                         obj->unkB8 = 11;
                         obj->substate++;
                         frame = &table[11];
-                        obj->unk22 = frame->duration;
+                        obj->timer2 = frame->duration;
                     } else {
                         obj->unkB8++;
                         frame = &table[(u16)obj->unkB8];
-                        obj->unk22 = frame->duration;
-                        if (obj->unk22 < 0) {
+                        obj->timer2 = frame->duration;
+                        if (obj->timer2 < 0) {
                             obj->unkB8 = 2;
                             frame = &table[2];
-                            obj->unk22 = frame->duration;
+                            obj->timer2 = frame->duration;
                         }
                     }
                 }
                 break;
             case 3:
-                if (--obj->unk22 == 0) {
+                if (--obj->timer2 == 0) {
                     obj->unkB8++;
                     frame = &table[(u16)obj->unkB8];
-                    obj->unk22 = frame->duration;
+                    obj->timer2 = frame->duration;
                 }
                 break;
             }
@@ -2150,7 +2150,7 @@ void x04_FollowLinkedObjFixedOffset(Obj *obj) {
             switch (obj->substate) {
             case 0:
                 obj->unkB8 = D_801301BC[(u16)child->unkB8];
-                obj->unk22 = D_801301C4[(u16)obj->unkB8].duration;
+                obj->timer2 = D_801301C4[(u16)obj->unkB8].duration;
                 obj->substate++;
                 /* fall through */
             case 1:
@@ -2163,9 +2163,9 @@ void x04_FollowLinkedObjFixedOffset(Obj *obj) {
                     obj->unkB8 = D_801301BC[(u16)child->unkB8];
                     frame = &D_801301C4[(u16)obj->unkB8];
                 }
-                if (--obj->unk22 == 0) {
+                if (--obj->timer2 == 0) {
                     obj->unkB8++;
-                    obj->unk22 = frame->duration;
+                    obj->timer2 = frame->duration;
                 }
                 obj->xRef->h.i = child->xRef->h.i + frame->x;
                 obj->y.h.i = child->y.h.i + frame->y;
@@ -2226,21 +2226,21 @@ void x04_StartOscSpriteItem7E(Obj *obj) {
                 register s32 value asm("v1") = 8;
 
                 *active = 0;
-                obj->unk6C = value;
-                obj->unk70 = value;
+                obj->boxHalfW = value;
+                obj->boxHalfH = value;
                 value = 1;
                 obj->active = value;
-                obj->unk69 = 0;
-                obj->unkA = 0;
-                obj->unkD = value;
-                obj->unk6E = 16;
-                obj->unk72 = 16;
-                obj->unk1E = 9;
-                obj->unk8 = 0x7A0E;
+                obj->hitFlag = 0;
+                obj->drawMode = 0;
+                obj->renderFlags = value;
+                obj->boxW = 16;
+                obj->boxH = 16;
+                obj->tpage = 9;
+                obj->clut = 0x7A0E;
                 obj->anim = D_80134090;
                 obj->model = D_1F8002D4[0];
-                obj->unk30 = obj->x.h.i;
-                obj->unk22 = 0;
+                obj->originX = obj->x.h.i;
+                obj->timer2 = 0;
                 Anim_ReloadCountdown(obj);
                 obj->state++;
             }
@@ -2252,13 +2252,13 @@ void x04_StartOscSpriteItem7E(Obj *obj) {
         if (Obj_DispatchIfVisible(obj)) {
             Anim_Tick(obj);
         }
-        obj->x.h.i = obj->unk30 + (rcos(obj->unk22 & 0xFFF) >> 7);
-        if ((obj->unk22 & 0xFFF) > 2048) {
+        obj->x.h.i = obj->originX + (rcos(obj->timer2 & 0xFFF) >> 7);
+        if ((obj->timer2 & 0xFFF) > 2048) {
             obj->dirFlags = 0;
         } else {
             obj->dirFlags = 1;
         }
-        obj->unk22 += 16;
+        obj->timer2 += 16;
         break;
     case 2:
         Audio_InvalidateAndRestart(0x77, 0);
@@ -2321,13 +2321,13 @@ void x04_DrawTwoSpriteLayersRaising(Obj *obj) {
                 if ((u16)sprite->x <= 320 || (u16)(sprite->x + sprite->w) <= 320) {
                     sprite->tag.len = 4;
                     sprite->code = code;
-                    if (obj->unkD >> 7) {
+                    if (obj->renderFlags >> 7) {
                         sprite->code = 0x66;
                     }
                     sprite->code |= 1;
                     *(u32 *)&sprite->u = *(u32 *)part;
-                    if (obj->unkD & 1) {
-                        sprite->clut = obj->unk8;
+                    if (obj->renderFlags & 1) {
+                        sprite->clut = obj->clut;
                     }
                     sprite->tag.addr = ((OptTag *)sp_CurFrameBuffer)[804 + obj->depth].addr;
                     ((OptTag *)sp_CurFrameBuffer)[804 + obj->depth].addr = (u32)sprite;
@@ -2338,7 +2338,7 @@ void x04_DrawTwoSpriteLayersRaising(Obj *obj) {
         } while (--count);
     }
     mode = (OptTag *)sp_NextPrim;
-    SetDrawMode(mode, 0, 0, obj->unk1E + page, NULL);
+    SetDrawMode(mode, 0, 0, obj->tpage + page, NULL);
     mode->addr = ((OptTag *)sp_CurFrameBuffer)[804 + obj->depth].addr;
     ((OptTag *)sp_CurFrameBuffer)[804 + obj->depth].addr = (u32)mode;
     sp_NextPrim += 12;

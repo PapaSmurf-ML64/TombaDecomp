@@ -183,14 +183,14 @@ void x03_SetBoundsPalAnimRunning(Obj *obj) {
     case 0:
         obj->state++;
         obj->active = 3;
-        obj->unk6C = 6;
-        obj->unk6E = 12;
-        obj->unk70 = 8;
-        obj->unk72 = 16;
-        obj->unk1E = 4;
-        obj->unkD = 1;
-        obj->unk8 = GetClut(160, 481);
-        *(s16 *)&obj->unkAC = 6;
+        obj->boxHalfW = 6;
+        obj->boxW = 12;
+        obj->boxHalfH = 8;
+        obj->boxH = 16;
+        obj->tpage = 4;
+        obj->renderFlags = 1;
+        obj->clut = GetClut(160, 481);
+        *(s16 *)&obj->actionId = 6;
         obj->anim = D_8013838C[0];
         obj->model = D_1F8002F8[2];
         Anim_ReloadCountdown(obj);
@@ -428,24 +428,24 @@ void x03_InitOneTwoSpritesDispatch(Obj *obj) {
         obj->active = 3;
         obj->depth = -4;
         if (!(D_8009C62B & 16)) {
-            init->unk6C = 8;
-            init->unk6E = 16;
-            init->unk70 = 12;
-            init->unk72 = 28;
-            init->unk1E = 1;
-            init->unkD = 0;
+            init->boxHalfW = 8;
+            init->boxW = 16;
+            init->boxHalfH = 12;
+            init->boxH = 28;
+            init->tpage = 1;
+            init->renderFlags = 0;
             *(volatile s32 *)&obj->model = D_1F8002D0;
             *(s16 *)((u8 *)obj + 0xAC) = 0;
             obj->anim = D_8013971C;
             Anim_ReloadCountdown(obj);
         } else {
-            obj->unk6C = 10;
-            obj->unk6E = 20;
-            obj->unk70 = 24;
-            obj->unk72 = 46;
-            obj->unk1E = 10;
-            obj->unkD = 1;
-            obj->unk8 = GetClut(208, 482);
+            obj->boxHalfW = 10;
+            obj->boxW = 20;
+            obj->boxHalfH = 24;
+            obj->boxH = 46;
+            obj->tpage = 10;
+            obj->renderFlags = 1;
+            obj->clut = GetClut(208, 482);
             *(volatile s32 *)&obj->model = D_1F8002F8[0];
             *(s16 *)((u8 *)obj + 0xAC) = 0;
             obj->anim = D_8013975C;
@@ -536,49 +536,49 @@ void x03_ApplyHorizDriftHeightLimit(Obj *obj) {
             if (g_Area < 4) {
                 obj->state = 3;
             } else {
-                obj->unk8 = 0;
+                obj->clut = 0;
                 obj->substate++;
             }
             break;
         case 1:
-            obj->unk8 = 0;
+            obj->clut = 0;
             *(s16 *)&obj->dispatchList = D_80135210[Rand() & 3];
-            obj->unk1E = D_80135218[Rand() & 3];
+            obj->tpage = D_80135218[Rand() & 3];
             obj->substate++;
             break;
         case 2:
-            if ((obj->unk8 += *(s16 *)&obj->dispatchList) < -768) {
-                obj->unk8 = -768;
+            if ((obj->clut += *(s16 *)&obj->dispatchList) < -768) {
+                obj->clut = -768;
             }
-            if (--*(u16 *)&obj->unk1E == 0xFFFF) {
-                obj->unk1E = 50;
-                obj->unk8 = 0;
+            if (--*(u16 *)&obj->tpage == 0xFFFF) {
+                obj->tpage = 50;
+                obj->clut = 0;
                 obj->substate++;
             }
             break;
         case 3:
-            if (--*(u16 *)&obj->unk1E == 0xFFFF) {
+            if (--*(u16 *)&obj->tpage == 0xFFFF) {
                 obj->substate = 1;
             }
             break;
         }
         D_8009BCAE = 0;
-        if (player->unk69 != 1) {
-            speed = ((u8 *)player)[0xC9] ? obj->unk8 >> 1 : obj->unk8;
+        if (player->hitFlag != 1) {
+            speed = ((u8 *)player)[0xC9] ? obj->clut >> 1 : obj->clut;
             if ((u32)((u16)player->x.h.i - 1300) < 180) {
-                if (player->unk9C && player->velY2 > 512) {
+                if (player->groundState && player->velY2 > 512) {
                     player->velY2 = 512;
                 }
                 D_8009BCAE = speed;
             }
             if ((u32)((u16)player->x.h.i - 4114) < 550) {
-                if (player->unk9C && player->velY2 > 512) {
+                if (player->groundState && player->velY2 > 512) {
                     player->velY2 = 512;
                 }
                 D_8009BCAE = speed;
             }
             if ((u32)((u16)player->x.h.i - 5027) < 133) {
-                if (player->unk9C && player->velY2 > 512) {
+                if (player->groundState && player->velY2 > 512) {
                     player->velY2 = 512;
                 }
                 D_8009BCAE = speed;
@@ -611,7 +611,7 @@ void x03_SpawnAreasActorsLinkingChildren(Obj *obj) {
         if (child) {
             child->active = 1;
             child->type = OBJ_PROP_X03_SWING_PLATFORM;
-            child->unkA = 7;
+            child->drawMode = 7;
             child->x.h.i = list[0].x;
             child->y.h.i = list[0].y;
             child->z.h.i = list[0].z;
@@ -623,7 +623,7 @@ void x03_SpawnAreasActorsLinkingChildren(Obj *obj) {
         if (child) {
             child->active = 1;
             child->type = OBJ_PROP_X03_SWING_PLATFORM;
-            child->unkA = 7;
+            child->drawMode = 7;
             child->x.h.i = list[1].x;
             child->y.h.i = list[1].y;
             child->z.h.i = list[1].z;
@@ -639,7 +639,7 @@ void x03_SpawnAreasActorsLinkingChildren(Obj *obj) {
         if (child) {
             child->active = 1;
             child->type = OBJ_PROP_X03_SWING_PLATFORM;
-            child->unkA = 7;
+            child->drawMode = 7;
             child->x.h.i = list[0].x;
             child->y.h.i = list[0].y;
             child->z.h.i = list[0].z;
@@ -654,7 +654,7 @@ void x03_SpawnAreasActorsLinkingChildren(Obj *obj) {
         if (child) {
             child->active = 1;
             child->type = OBJ_PROP_X03_SWING_PLATFORM;
-            child->unkA = 7;
+            child->drawMode = 7;
             child->x.h.i = list[1].x;
             child->y.h.i = list[1].y;
             child->z.h.i = list[1].z;
@@ -666,7 +666,7 @@ void x03_SpawnAreasActorsLinkingChildren(Obj *obj) {
         if (child) {
             child->active = 1;
             child->type = OBJ_PROP_X03_SWING_PLATFORM;
-            child->unkA = 7;
+            child->drawMode = 7;
             child->x.h.i = list[2].x;
             child->y.h.i = list[2].y;
             child->z.h.i = list[2].z;
@@ -681,7 +681,7 @@ void x03_SpawnAreasActorsLinkingChildren(Obj *obj) {
         if (child) {
             child->active = 1;
             child->type = OBJ_PROP_X03_SWING_PLATFORM;
-            child->unkA = 7;
+            child->drawMode = 7;
             child->x.h.i = list[3].x;
             child->y.h.i = list[3].y;
             child->z.h.i = list[3].z;
@@ -693,7 +693,7 @@ void x03_SpawnAreasActorsLinkingChildren(Obj *obj) {
         if (child) {
             child->active = 1;
             child->type = OBJ_PROP_X03_SWING_PLATFORM;
-            child->unkA = 7;
+            child->drawMode = 7;
             child->x.h.i = list[4].x;
             child->y.h.i = list[4].y;
             child->z.h.i = list[4].z;
@@ -705,7 +705,7 @@ void x03_SpawnAreasActorsLinkingChildren(Obj *obj) {
         if (child) {
             child->active = 1;
             child->type = OBJ_PROP_X03_SWING_PLATFORM;
-            child->unkA = 7;
+            child->drawMode = 7;
             child->x.h.i = list[5].x;
             child->y.h.i = list[5].y;
             child->z.h.i = list[5].z;
@@ -731,7 +731,7 @@ void x03_SpawnPathAltSidesOn(Obj *obj) {
     case 0:
         obj->state++;
         LIVE_COUNT(obj) = 0;
-        obj->unk1E = 0;
+        obj->tpage = 0;
         obj->timer = Rand() & 1;
         break;
     case 1:
@@ -766,7 +766,7 @@ void x03_SpawnPathAltSidesOn(Obj *obj) {
                     if (lower) {
                         lower->active = 1;
                         lower->type = OBJ_ENEMY_X03_PATROL_ENEMY;
-                        lower->unkA = 2;
+                        lower->drawMode = 2;
                         lower->subtype = obj->subtype;
                         lower->x.h.i = x;
                         lower->y.h.i = y;
@@ -774,7 +774,7 @@ void x03_SpawnPathAltSidesOn(Obj *obj) {
                         lower->parent = (Obj *)&LIVE_COUNT(obj);
                         LIVE_COUNT(obj)++;
                     }
-                    obj->unk8 = 240;
+                    obj->clut = 240;
                     obj->substate++;
                 }
             } else if ((u32)((u16)player->x.h.i - 4420) < 175) {
@@ -789,7 +789,7 @@ void x03_SpawnPathAltSidesOn(Obj *obj) {
                     if (lower) {
                         lower->active = 1;
                         lower->type = OBJ_ENEMY_X03_PATROL_ENEMY;
-                        lower->unkA = 2;
+                        lower->drawMode = 2;
                         lower->subtype = obj->subtype;
                         lower->x.h.i = x;
                         lower->y.h.i = y;
@@ -797,7 +797,7 @@ void x03_SpawnPathAltSidesOn(Obj *obj) {
                         lower->parent = (Obj *)&LIVE_COUNT(obj);
                         LIVE_COUNT(obj)++;
                     }
-                    obj->unk8 = 240;
+                    obj->clut = 240;
                     obj->substate++;
                 }
             } else {
@@ -806,12 +806,12 @@ void x03_SpawnPathAltSidesOn(Obj *obj) {
             break;
         case 2:
         case 4:
-            if (--obj->unk8 == -1) {
+            if (--obj->clut == -1) {
                 obj->substate = 0;
             }
             break;
         case 3:
-            if ((u16)obj->unk1E >= 2) {
+            if ((u16)obj->tpage >= 2) {
                 break;
             }
             if (player->z.h.i != 90) {
@@ -826,7 +826,7 @@ void x03_SpawnPathAltSidesOn(Obj *obj) {
             if (child) {
                 child->active = 1;
                 child->type = OBJ_ENEMY_X03_PATROL_ENEMY;
-                child->unkA = 2;
+                child->drawMode = 2;
                 child->subtype = 2;
                 child->dirFlags = obj->timer;
                 obj->timer = (obj->timer + 1) & 1;
@@ -838,9 +838,9 @@ void x03_SpawnPathAltSidesOn(Obj *obj) {
                     child->y.h.i = -2143;
                 }
                 child->z.h.i = 90;
-                child->parent = (Obj *)&obj->unk1E;
-                obj->unk8 = 240;
-                obj->unk1E++;
+                child->parent = (Obj *)&obj->tpage;
+                obj->clut = 240;
+                obj->tpage++;
                 obj->substate++;
             }
             break;
@@ -865,7 +865,7 @@ void x03_SpawnTwoChildrenInPlayer(Obj *obj) {
     switch (obj->state) {
     case 0:
         LIVE_COUNT(obj) = 0;
-        obj->unk1E = 0;
+        obj->tpage = 0;
         obj->timer = 0;
         obj->state++;
         obj->substate = obj->subtype * 2;
@@ -873,12 +873,12 @@ void x03_SpawnTwoChildrenInPlayer(Obj *obj) {
     case 1:
         switch (obj->substate) {
         case 0:
-            obj->unk8 = (Rand() & 7) * 8 + 20;
+            obj->clut = (Rand() & 7) * 8 + 20;
             obj->substate++;
             break;
         case 1:
             if (LIVE_COUNT(obj) < 2 && !player->z.h.i &&
-                (u32)((u16)player->x.h.i - 997) < 152 && --obj->unk8 == -1) {
+                (u32)((u16)player->x.h.i - 997) < 152 && --obj->clut == -1) {
                 u16 x = D_80135260, y = D_80135262;
                 Obj *child;
 
@@ -886,7 +886,7 @@ void x03_SpawnTwoChildrenInPlayer(Obj *obj) {
                 if (child) {
                     child->active = 2;
                     child->type = OBJ_ENEMY_STAGE_CONTACT;
-                    child->unkA = 2;
+                    child->drawMode = 2;
                     child->subtype = 2;
                     child->variant = 4;
                     child->z.h.i = 60;
@@ -897,16 +897,16 @@ void x03_SpawnTwoChildrenInPlayer(Obj *obj) {
                     LIVE_COUNT(obj)++;
                 }
                 obj->timer = (obj->timer + 8) & 8;
-                obj->unk8 = D_80135284[(Rand() & 7) + (u16)obj->timer];
+                obj->clut = D_80135284[(Rand() & 7) + (u16)obj->timer];
             }
             break;
         case 2:
-            obj->unk8 = (Rand() & 7) * 8 + 1;
+            obj->clut = (Rand() & 7) * 8 + 1;
             obj->substate++;
             break;
         case 3:
             if (LIVE_COUNT(obj) < 2 && !player->z.h.i &&
-                (u32)((u16)player->x.h.i - 2100) < 281 && --obj->unk8 == -1) {
+                (u32)((u16)player->x.h.i - 2100) < 281 && --obj->clut == -1) {
                 point = &D_80135264[Rand() & 3];
                 {
                     u16 x = point->unk0, y = point->unk2;
@@ -916,7 +916,7 @@ void x03_SpawnTwoChildrenInPlayer(Obj *obj) {
                     if (child) {
                         child->active = 2;
                         child->type = OBJ_ENEMY_STAGE_CONTACT;
-                        child->unkA = 2;
+                        child->drawMode = 2;
                         child->subtype = 2;
                         child->variant = 4;
                         child->z.h.i = 60;
@@ -927,17 +927,17 @@ void x03_SpawnTwoChildrenInPlayer(Obj *obj) {
                         LIVE_COUNT(obj)++;
                     }
                     obj->timer = (obj->timer + 8) & 8;
-                    obj->unk8 = D_80135284[(Rand() & 7) + (u16)obj->timer];
+                    obj->clut = D_80135284[(Rand() & 7) + (u16)obj->timer];
                 }
             }
             break;
         case 4:
-            obj->unk8 = (Rand() & 7) * 8 + 10;
+            obj->clut = (Rand() & 7) * 8 + 10;
             obj->substate++;
             break;
         case 5:
             if (LIVE_COUNT(obj) < 2 && !player->z.h.i &&
-                (u32)((u16)player->x.h.i - 2337) < 189 && --obj->unk8 == -1) {
+                (u32)((u16)player->x.h.i - 2337) < 189 && --obj->clut == -1) {
                 point = &D_80135274[Rand() & 3];
                 {
                     u16 x = point->unk0, y = point->unk2;
@@ -947,7 +947,7 @@ void x03_SpawnTwoChildrenInPlayer(Obj *obj) {
                     if (child) {
                         child->active = 2;
                         child->type = OBJ_ENEMY_STAGE_CONTACT;
-                        child->unkA = 2;
+                        child->drawMode = 2;
                         child->subtype = 2;
                         child->variant = 4;
                         child->z.h.i = 60;
@@ -958,7 +958,7 @@ void x03_SpawnTwoChildrenInPlayer(Obj *obj) {
                         LIVE_COUNT(obj)++;
                     }
                     obj->timer = (obj->timer + 8) & 8;
-                    obj->unk8 = D_80135284[(Rand() & 7) + (u16)obj->timer];
+                    obj->clut = D_80135284[(Rand() & 7) + (u16)obj->timer];
                 }
             }
             break;
@@ -993,7 +993,7 @@ void x03_SelectEventListAreaProg(Obj *parent) {
             if (obj) {
                 obj->active = 3;
                 obj->type = OBJ_ENEMY_OVERLAY_DISPATCH;
-                obj->unkA = 0;
+                obj->drawMode = 0;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
                 obj->variant = entry->unk1A;
@@ -1027,7 +1027,7 @@ void x03_SelectEventListAreaProg(Obj *parent) {
                 if (sprite) {
                     sprite->active = 1;
                     sprite->type = OBJ_PROP_UNUSED_1A;
-                    sprite->unkA = 0x10;
+                    sprite->drawMode = 0x10;
                     sprite->dirFlags = entry->facing;
                     sprite->subtype = entry->subtype;
                     sprite->variant = entry->unk1A;
@@ -1040,7 +1040,7 @@ void x03_SelectEventListAreaProg(Obj *parent) {
                 if (obj) {
                     obj->active = 3;
                     obj->type = OBJ_ENEMY_OVERLAY_DISPATCH;
-                    obj->unkA = 0;
+                    obj->drawMode = 0;
                     obj->dirFlags = entry->facing;
                     obj->subtype = entry->subtype;
                     obj->variant = entry->unk1A;
@@ -1079,7 +1079,7 @@ void x03_SelectEventListAreaProg(Obj *parent) {
                 if (sprite) {
                     sprite->active = 1;
                     sprite->type = OBJ_PROP_UNUSED_1A;
-                    sprite->unkA = 0x10;
+                    sprite->drawMode = 0x10;
                     sprite->dirFlags = entry->facing;
                     sprite->subtype = entry->subtype;
                     sprite->variant = entry->unk1A;
@@ -1092,7 +1092,7 @@ void x03_SelectEventListAreaProg(Obj *parent) {
                 if (obj) {
                     obj->active = 2;
                     obj->type = OBJ_ENEMY_OVERLAY_DISPATCH;
-                    obj->unkA = 0;
+                    obj->drawMode = 0;
                     obj->dirFlags = entry->facing;
                     obj->subtype = entry->subtype;
                     obj->variant = entry->unk1A;
@@ -1166,12 +1166,12 @@ void x03_StopPlayerTriggerStartActors(Obj *obj) {
         break;
     case 2:
         if (D_8009C257 == 3) {
-            obj->unk8 = 60;
+            obj->clut = 60;
             obj->substate2++;
         }
         break;
     case 3:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             D_8009C257 = 4;
             obj->substate = 1;
             obj->substate2 = 0;
@@ -1204,12 +1204,12 @@ void x03_PausePlayerRunActorsTimed(Obj *obj) {
             D_800A539D = 0;
             D_800A539E = 0;
             Audio_StartUncachedEntry(29, 0, 0);
-            obj->unk8 = 200;
+            obj->clut = 200;
             obj->substate2++;
         }
         break;
     case 2:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             pos = *(SPos *)&actor->x;
             actor->parent = Text_CreateDefault(2, 15, &pos);
             x03_SelectAnimStartingFrameObj(actor, 9, 0);
@@ -1222,12 +1222,12 @@ void x03_PausePlayerRunActorsTimed(Obj *obj) {
             actor->parent->state = 3;
             x03_SelectAnimStartingFrameObj(actor, 0, 0);
             Audio_InvalidateAndRestart(26, 0);
-            obj->unk8 = 200;
+            obj->clut = 200;
             obj->substate2 = 15;
         }
         break;
     case 15:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             D_8009BCA7 = 0;
             D_8009BCAA = 0;
             D_8009BCA6 = 0;
@@ -1261,12 +1261,12 @@ void x03_AltDialogTwoActorsMove(Obj *obj) {
     case 1:
         if (second->parent->state == 2) {
             second->parent->state = 3;
-            obj->unk8 = 4;
+            obj->clut = 4;
             obj->substate2++;
         }
         break;
     case 2:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             pos = *(SPos *)&first->x;
             first->parent = Text_CreateDefault(2, 5, &pos);
             x03_SelectAnimStartingFrameObj(first, 3, 0);
@@ -1317,15 +1317,15 @@ void x03_AltDialogTwoActorsMove(Obj *obj) {
     case 7:
         if (first->parent->state == 2) {
             first->parent->state = 3;
-            obj->unk8 = 200;
+            obj->clut = 200;
             Audio_StartUncachedEntry(35, 0, 0);
             obj->substate2 = 16;
         }
         break;
     case 8:
-        first->xRef->h.i = first->unk30 + (obj->unk8 & 1);
-        first->y.h.i = first->unk34 + (Rand() & 1);
-        if (--obj->unk8 <= 0) {
+        first->xRef->h.i = first->originX + (obj->clut & 1);
+        first->y.h.i = first->originY + (Rand() & 1);
+        if (--obj->clut <= 0) {
             pos = *(SPos *)&first->x;
             first->parent = Text_CreateDefault(2, 10, &pos);
             x03_SelectAnimStartingFrameObj(first, 3, 0);
@@ -1364,12 +1364,12 @@ void x03_AltDialogTwoActorsMove(Obj *obj) {
             second->xRef->h.i = 464;
             second->substate = 1;
             second->substate2 = 0;
-            obj->unk8 = 60;
+            obj->clut = 60;
             obj->substate2++;
         }
         break;
     case 13:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             pos = *(SPos *)&second->x;
             second->parent = Text_CreateDefault(2, 12, &pos);
             x03_SelectAnimStartingFrameObj(second, 3, 0);
@@ -1399,11 +1399,11 @@ void x03_AltDialogTwoActorsMove(Obj *obj) {
         }
         break;
     case 16:
-        if (--obj->unk8 <= 0) {
-            obj->unk8 = 60;
+        if (--obj->clut <= 0) {
+            obj->clut = 60;
             x03_SelectAnimStartingFrameObj(first, 0, 0);
-            first->unk30 = first->xRef->h.i;
-            first->unk34 = first->y.h.i;
+            first->originX = first->xRef->h.i;
+            first->originY = first->y.h.i;
             obj->substate2 = 8;
         }
         break;
@@ -1451,12 +1451,12 @@ void x03_WaitActorsCueJumpPlayer(Obj *obj) {
     case 2:
         if (D_8009C258 == 1) {
             common_StartAnimAtFrame(&g_Player, 20, 0);
-            obj->unk8 = 20;
+            obj->clut = 20;
             obj->substate2++;
         }
         break;
     case 3:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             common_StartAnimAtFrame(&g_Player, 21, 0);
             if (actor->xRef->h.i < D_800A53D8[1]) {
                 D_800A5414 = -512;
@@ -1469,7 +1469,7 @@ void x03_WaitActorsCueJumpPlayer(Obj *obj) {
             g_Player.velY2 = -512;
 #endif
             D_800A5434 = 1;
-            obj->unk8 = 16;
+            obj->clut = 16;
             obj->substate2++;
         }
         break;
@@ -1545,13 +1545,13 @@ void x03_RunFirstActorsConversationSkipping(Obj *obj) {
                 D_800A539D = 0;
                 D_800A539E = 0;
                 Audio_StartUncachedEntry(172, 0, 0);
-                obj->unk8 = 300;
+                obj->clut = 300;
                 obj->substate2 = 1;
             }
         }
         break;
     case 1:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             obj->substate2 = 11;
         }
         break;
@@ -1603,12 +1603,12 @@ void x03_RunFirstActorsConversationSkipping(Obj *obj) {
         if (actor->parent->state == 2) {
             actor->parent->state = 3;
             x03_SelectAnimStartingFrameObj(actor, 0, 0);
-            obj->unk8 = 8;
+            obj->clut = 8;
             obj->substate2++;
         }
         break;
     case 15:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             actor->dirFlags = 1;
             pos = *(SPos *)&actor->x;
             actor->parent = Text_CreateDefault(7, 3, &pos);
@@ -1622,19 +1622,19 @@ void x03_RunFirstActorsConversationSkipping(Obj *obj) {
             actor->dirFlags = 0;
             Inventory_Add(141, 1, 1);
             D_8009C364 = 1;
-            obj->unk8 = 60;
+            obj->clut = 60;
             obj->substate2 = 25;
         }
         break;
     case 17:
         if (actor->parent->state == 2) {
             actor->parent->state = 3;
-            obj->unk8 = 2;
+            obj->clut = 2;
             obj->substate2 = 25;
         }
         break;
     case 25:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             D_8009BCA7 = 0;
             D_8009BCAA = 0;
             D_8009BCA6 = 0;
@@ -1748,7 +1748,7 @@ void x03_SpawnTextAndOverlayActors(Obj *parent) {
             if (obj) {
                 obj->active = 1;
                 obj->type = OBJ_PROP_UNUSED_1A;
-                obj->unkA = 0x10;
+                obj->drawMode = 0x10;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
                 obj->variant = entry->unk1A;
@@ -1761,7 +1761,7 @@ void x03_SpawnTextAndOverlayActors(Obj *parent) {
             if (obj) {
                 obj->active = 1;
                 obj->type = OBJ_ENEMY_OVERLAY_DISPATCH;
-                obj->unkA = 0;
+                obj->drawMode = 0;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
                 obj->variant = entry->unk1A;
@@ -1848,11 +1848,11 @@ void x03_StartFinishEventAARestore(Obj *obj) {
         D_8009BCAA = 1;
         D_8009BCA6 = 1;
         Audio_StartUncachedEntry(0xAA, 0, 0);
-        obj->unk8 = 200;
+        obj->clut = 200;
         obj->substate2++;
         break;
     case 1:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             obj->substate2 = 15;
         }
         break;
@@ -1864,7 +1864,7 @@ void x03_StartFinishEventAARestore(Obj *obj) {
         D_8009BCAA = 1;
         D_8009BCA6 = 1;
         Audio_InvalidateAndRestart(0xAA, 0);
-        obj->unk8 = 200;
+        obj->clut = 200;
         obj->substate2 = 1;
         break;
     case 15:
@@ -1980,7 +1980,7 @@ void x03_RunEventCountdownClearFlags(Obj *obj) {
 
     switch (obj->substate2) {
     case 1:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             obj->substate2 = 15;
         }
         break;
@@ -1989,7 +1989,7 @@ void x03_RunEventCountdownClearFlags(Obj *obj) {
         D_8009BCA7 = active;
         D_8009BCAA = active;
         D_8009BCA6 = active;
-        obj->unk8 = 300;
+        obj->clut = 300;
         Audio_InvalidateAndRestart(0xAB, 0);
         obj->substate2 = active;
         break;
@@ -2019,7 +2019,7 @@ void x03_CheckProgCondsRunCountdown(Obj *obj) {
 
         switch (obj->substate2) {
         case 1:
-            if (--obj->unk8 <= 0) {
+            if (--obj->clut <= 0) {
                 obj->substate2 = 15;
             }
             break;
@@ -2028,7 +2028,7 @@ void x03_CheckProgCondsRunCountdown(Obj *obj) {
             D_8009BCA7 = active;
             D_8009BCAA = active;
             D_8009BCA6 = active;
-            obj->unk8 = 300;
+            obj->clut = 300;
             Audio_InvalidateAndRestart(0xAB, 0);
             obj->substate2 = active;
             break;
@@ -2088,7 +2088,7 @@ void x03_SpawnOverlayActorsA(Obj *parent) {
             if (obj) {
                 obj->active = 1;
                 obj->type = OBJ_PROP_X10_EVENT_5C_GATE;
-                obj->unkA = 0x10;
+                obj->drawMode = 0x10;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
                 obj->variant = entry->unk1A;
@@ -2101,7 +2101,7 @@ void x03_SpawnOverlayActorsA(Obj *parent) {
             if (obj) {
                 obj->active = 3;
                 obj->type = OBJ_ENEMY_OVERLAY_DISPATCH;
-                obj->unkA = 0;
+                obj->drawMode = 0;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
                 obj->variant = entry->unk1A;
@@ -2175,7 +2175,7 @@ void x03_SpawnOverlayActorsB(Obj *parent) {
             if (obj) {
                 obj->active = 1;
                 obj->type = OBJ_PROP_X10_EVENT_5C_GATE;
-                obj->unkA = 0x10;
+                obj->drawMode = 0x10;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
                 obj->variant = entry->unk1A;
@@ -2188,7 +2188,7 @@ void x03_SpawnOverlayActorsB(Obj *parent) {
             if (obj) {
                 obj->active = 3;
                 obj->type = OBJ_ENEMY_OVERLAY_DISPATCH;
-                obj->unkA = 0;
+                obj->drawMode = 0;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
                 obj->variant = entry->unk1A;
@@ -2262,7 +2262,7 @@ void x03_SpawnOverlayActorsC(Obj *parent) {
                 value = 0x32;
                 effect->type = value;
                 value = 0x10;
-                effect->unkA = value;
+                effect->drawMode = value;
                 effect->dirFlags = entry->facing;
                 effect->subtype = entry->subtype;
                 effect->variant = entry->unk1A;
@@ -2278,7 +2278,7 @@ void x03_SpawnOverlayActorsC(Obj *parent) {
                 obj->active = value;
                 value = 0x32;
                 obj->type = value;
-                obj->unkA = 0;
+                obj->drawMode = 0;
                 /* Keep the facing write ahead of the area check. */
                 do {
                     obj->dirFlags = entry->facing;
@@ -2479,19 +2479,19 @@ void x03_StartSubstateProgPermitsUpdate(Obj *obj) {
 
 /* Initialize collision bounds, model and animation from the subtype table. */
 void x03_InitCollBoundsModelAnim(Obj *obj) {
-    obj->unk6C = D_80135490[obj->subtype].box[0];
-    obj->unk6E = D_80135490[obj->subtype].box[1];
-    obj->unk70 = D_80135490[obj->subtype].box[2];
-    obj->unk72 = D_80135490[obj->subtype].box[3];
-    obj->unk1E = D_80135490[obj->subtype].unk1E;
+    obj->boxHalfW = D_80135490[obj->subtype].box[0];
+    obj->boxW = D_80135490[obj->subtype].box[1];
+    obj->boxHalfH = D_80135490[obj->subtype].box[2];
+    obj->boxH = D_80135490[obj->subtype].box[3];
+    obj->tpage = D_80135490[obj->subtype].unk1E;
     obj->model = D_1F8002C8[D_80135490[obj->subtype].idx];
     obj->anim = D_80135490[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
-    obj->unkD = 1;
-    obj->unk8 = 0x780A;
+    obj->renderFlags = 1;
+    obj->clut = 0x780A;
     obj->rot = 0;
     obj->depth = 0;
-    obj->unkA = 0;
+    obj->drawMode = 0;
     obj->substate = 0;
     obj->dispatchList |= 0x80;
     obj->state++;

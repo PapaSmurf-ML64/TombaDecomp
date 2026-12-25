@@ -13,8 +13,8 @@ void x02_SetSubtypeSpecificDelayUpdate(Obj *obj) {
             obj->state = 2;
             break;
         }
-        obj->unk1E = 7;
-        obj->unkD = 0;
+        obj->tpage = 7;
+        obj->renderFlags = 0;
         obj->model = D_1F8002C8[2];
         obj->anim = D_8011EF08[obj->subtype];
         Anim_ReloadCountdown(obj);

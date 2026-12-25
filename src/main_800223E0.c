@@ -116,7 +116,7 @@ u16 Rand(void) { sp_RandSeed = sp_RandSeed * 0x41C64E6D + 0x3039; return (sp_Ran
 /* Move actor X and Y by velocity table entry i. */
 void Obj_MoveByTable(Obj *a, u16 i)
 {
-    Pair16 *p = (Pair16 *)a->unk28 + i;
+    Pair16 *p = (Pair16 *)a->moveTable + i;
     Fix32 *x = a->xRef;
     s32 v;
     v = p->unk0 << 8; x->w += v;
@@ -124,15 +124,15 @@ void Obj_MoveByTable(Obj *a, u16 i)
 }
 
 /* Move actor Y by velocity table entry i. */
-void Obj_MoveYByTable(Obj *a, u16 i) { Pair16 *p = (Pair16 *)a->unk28 + i; a->y.w += p->unk2 << 8; }
+void Obj_MoveYByTable(Obj *a, u16 i) { Pair16 *p = (Pair16 *)a->moveTable + i; a->y.w += p->unk2 << 8; }
 
 /* Move actor X by velocity table entry i. */
-void Obj_MoveXByTable(Obj *a, u16 i) { Pair16 *p = (Pair16 *)a->unk28 + i; a->xRef->w += p->unk0 << 8; }
+void Obj_MoveXByTable(Obj *a, u16 i) { Pair16 *p = (Pair16 *)a->moveTable + i; a->xRef->w += p->unk0 << 8; }
 
 /* Move actor X and Y by velocity table entry unk2E. */
 void Obj_MoveByFacingTable(Obj *a)
 {
-    Pair16 *p = (Pair16 *)a->unk28 + a->dirFlags;
+    Pair16 *p = (Pair16 *)a->moveTable + a->dirFlags;
     Fix32 *x = a->xRef;
     s32 v;
     v = p->unk0 << 8; x->w += v;
@@ -140,10 +140,10 @@ void Obj_MoveByFacingTable(Obj *a)
 }
 
 /* Move actor X by velocity table entry unk2E. */
-void Obj_MoveXByFacingTable(Obj *a) { Pair16 *p = (Pair16 *)a->unk28 + a->dirFlags; a->xRef->w += p->unk0 << 8; }
+void Obj_MoveXByFacingTable(Obj *a) { Pair16 *p = (Pair16 *)a->moveTable + a->dirFlags; a->xRef->w += p->unk0 << 8; }
 
 /* Move actor Y by velocity table entry unk2E. */
-void Obj_MoveYByFacingTable(Obj *a) { Pair16 *p = (Pair16 *)a->unk28 + a->dirFlags; a->y.w += p->unk2 << 8; }
+void Obj_MoveYByFacingTable(Obj *a) { Pair16 *p = (Pair16 *)a->moveTable + a->dirFlags; a->y.w += p->unk2 << 8; }
 
 /* Move actor X and Y by entry unk2E of velocity table p. */
 void Obj_MoveByCustomTable(Obj *a, Pair16 *p)
@@ -216,37 +216,37 @@ s16 Math_SinTableScale(s16 a, s16 b) { return (g_SinTable[a] * b * 16) >> 16; }
 s16 Math_CosScale2(s16 a, s16 b) { return (D_8007DB88[a] * b * 16) >> 16; }
 
 /* Reload the animation countdown from the current frame. */
-void Anim_ReloadCountdown(Obj *a) { a->unk2C = ((Frame8 *)a->anim)->unk6 & 0x3FFF; }
+void Anim_ReloadCountdown(Obj *a) { a->animTimer = ((Frame8 *)a->anim)->unk6 & 0x3FFF; }
 
 /* Reload the animation countdown from unk20. */
-void Anim_ReloadTimer(Obj *a) { a->unk2C = a->timer; }
+void Anim_ReloadTimer(Obj *a) { a->animTimer = a->timer; }
 
 /* Step the animation pointer by n entries and reload the countdown. */
-void Anim_Step(Obj *a, s16 n) { a->unk2C = ((Frame8 *)a->anim)[n].unk6 & 0x3FFF; a->anim = (Frame8 *)a->anim + n; }
+void Anim_Step(Obj *a, s16 n) { a->animTimer = ((Frame8 *)a->anim)[n].unk6 & 0x3FFF; a->anim = (Frame8 *)a->anim + n; }
 
 /* Step the animation using the duration stored in each frame. */
 s32 Anim_Tick(Obj *obj) {
     Frame8 *frame;
 
-    if (--obj->unk2C == 0) {
+    if (--obj->animTimer == 0) {
         frame = obj->anim;
         switch (frame->unk6 & 0xC000) {
         case 0:
             obj->anim = frame + 1;
-            obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
             break;
         case 0x4000:
             obj->anim = frame + 1;
             obj->anim = *(Frame8 **)obj->anim;
-            obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
             break;
         case 0x8000:
-            obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
             return 1;
         case 0xC000:
             obj->anim = frame + 1;
             obj->anim = *(Frame8 **)obj->anim;
-            obj->unk2C = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
+            obj->animTimer = ((Frame8 *)obj->anim)->unk6 & 0x3FFF;
             return 1;
         }
     }
@@ -257,25 +257,25 @@ s32 Anim_Tick(Obj *obj) {
 s32 Anim_TickFixedDuration(Obj *obj) {
     Frame8 *frame;
 
-    if (--obj->unk2C == 0) {
+    if (--obj->animTimer == 0) {
         frame = obj->anim;
         switch (frame->unk6 & 0xC000) {
         case 0:
             obj->anim = frame + 1;
-            obj->unk2C = obj->timer;
+            obj->animTimer = obj->timer;
             break;
         case 0x4000:
             obj->anim = frame + 1;
             obj->anim = *(Frame8 **)obj->anim;
-            obj->unk2C = obj->timer;
+            obj->animTimer = obj->timer;
             break;
         case 0x8000:
-            obj->unk2C = obj->timer;
+            obj->animTimer = obj->timer;
             return 1;
         case 0xC000:
             obj->anim = frame + 1;
             obj->anim = *(Frame8 **)obj->anim;
-            obj->unk2C = obj->timer;
+            obj->animTimer = obj->timer;
             return 1;
         }
     }

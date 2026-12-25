@@ -14,38 +14,38 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
     u16 angle;
     s32 dy;
 
-    switch (obj->unk7) {
+    switch (obj->substate3) {
     case 0:
         if (obj->animSelect) {
-            obj->unk22 = 240;
+            obj->timer2 = 240;
             *(u16 *)obj->padBC = 1;
             *(u16 *)((u8 *)obj + 0xAC) = 1;
             obj->anim = D_801338C0[1];
             Anim_ReloadCountdown(obj);
-            obj->unk7 = 4;
+            obj->substate3 = 4;
         } else {
-            obj->unk22 = 48;
+            obj->timer2 = 48;
             obj->animSelect = 1;
             *(u16 *)obj->padBC = 1;
             *(u16 *)((u8 *)obj + 0xAC) = 22;
             obj->anim = D_801338C0[22];
             Anim_ReloadCountdown(obj);
-            obj->unk28 = D_800771FC;
-            obj->unk7++;
+            obj->moveTable = D_800771FC;
+            obj->substate3++;
         }
         break;
     case 1:
-        if (!--obj->unk22) {
+        if (!--obj->timer2) {
             *(u16 *)obj->padBC = 1;
             obj->velX = 0;
             obj->velY = 0;
 #ifndef VERSION_JP
-            obj->unk22 = 0;
+            obj->timer2 = 0;
 #endif
             *(u16 *)((u8 *)obj + 0xAC) = 23;
             obj->anim = D_801338C0[23];
             Anim_ReloadCountdown(obj);
-            obj->unk7++;
+            obj->substate3++;
         }
         if (!--*(u16 *)obj->padBC) {
             *(u16 *)obj->padBC = 40;
@@ -58,11 +58,11 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
         obj->y.w += obj->velY * 256;
         obj->velY -= 16;
 #ifndef VERSION_JP
-        obj->unk22++;
+        obj->timer2++;
 #endif
         if (obj->velY <= -512 || Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i, obj->y.h.i - 24)) {
             *(u16 *)obj->padBC = 1;
-            obj->unk7++;
+            obj->substate3++;
         }
         if (!--*(u16 *)obj->padBC) {
             *(u16 *)obj->padBC = 40;
@@ -75,7 +75,7 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
         obj->y.w += obj->velY * 256;
         obj->velY += 16;
 #ifndef VERSION_JP
-        obj->unk22++;
+        obj->timer2++;
 #endif
         if (obj->velY >= 0 || Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i, obj->y.h.i - 24)) {
             *(u16 *)((u8 *)obj + 0xAC) = 1;
@@ -83,11 +83,11 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
             Anim_ReloadCountdown(obj);
             *(u16 *)obj->padBC = 1;
 #ifdef VERSION_JP
-            obj->unk22 = 240;
+            obj->timer2 = 240;
 #else
-            obj->unk22 = 240 - obj->unk22 % 40;
+            obj->timer2 = 240 - obj->timer2 % 40;
 #endif
-            obj->unk7++;
+            obj->substate3++;
         }
         if (!--*(u16 *)obj->padBC) {
             *(u16 *)obj->padBC = 40;
@@ -106,7 +106,7 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
                 Sound_PlayGetChannel(18);
             }
         }
-        if (!--obj->unk22) {
+        if (!--obj->timer2) {
             obj->timer = 240;
             *(u16 *)((u8 *)obj + 0xAC) = 1;
             obj->anim = D_801338C0[1];
@@ -118,9 +118,9 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
                 obj->dirFlags = 1;
             }
 #endif
-            obj->unk7 = 9;
+            obj->substate3 = 9;
         }
-        if (obj->unk22 == 180 || obj->unk22 == 60) {
+        if (obj->timer2 == 180 || obj->timer2 == 60) {
             s16 near;
             s32 dy, trigger;
 
@@ -139,39 +139,39 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
             if (trigger) {
                 obj->substate = 1;
                 obj->substate2 = 0;
-                obj->unk7 = 0;
+                obj->substate3 = 0;
             } else {
 #ifdef VERSION_JP
-                obj->unk30 = obj->x.w;
-                obj->unk34 = obj->y.w;
-                *(volatile s32 *)&obj->unk38 = obj->z.w;
+                obj->originX = obj->x.w;
+                obj->originY = obj->y.w;
+                *(volatile s32 *)&obj->originZ = obj->z.w;
 #else
-                obj->unk30 = obj->x.h.i;
-                obj->unk34 = obj->y.h.i;
-                obj->unk38 = obj->z.h.i;
+                obj->originX = obj->x.h.i;
+                obj->originY = obj->y.h.i;
+                obj->originZ = obj->z.h.i;
 #endif
                 switch (D_801303F0[Rand() & 15]) {
                 case 0:
                     obj->dirFlags = 1;
                     obj->unkBA = (Rand() & 1) * 32 + 32;
                     *(u16 *)obj->padBC = 56;
-                    obj->unk28 = D_8007722C;
+                    obj->moveTable = D_8007722C;
                     *(u16 *)((u8 *)obj + 0xAC) = 6;
                     obj->anim = D_801338C0[6];
                     Anim_ReloadCountdown(obj);
-                    obj->unk22 = 180;
-                    obj->unk7++;
+                    obj->timer2 = 180;
+                    obj->substate3++;
                     break;
                 case 1:
                     obj->dirFlags = 0;
                     obj->unkBA = (Rand() & 1) * 32 + 32;
                     *(u16 *)obj->padBC = 56;
-                    obj->unk28 = D_8007722C;
+                    obj->moveTable = D_8007722C;
                     *(u16 *)((u8 *)obj + 0xAC) = 6;
                     obj->anim = D_801338C0[6];
                     Anim_ReloadCountdown(obj);
-                    obj->unk22 = 180;
-                    obj->unk7++;
+                    obj->timer2 = 180;
+                    obj->substate3++;
                     break;
                 case 2:
                     break;
@@ -182,14 +182,14 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
     case 5: {
 #ifdef VERSION_JP
         offset = obj->dirFlags ? -32 : 32;
-        range = ((obj->xRef->w - obj->unk30) >> 16) + obj->unkBA;
-        if (!--obj->unk22 || (u16)range > obj->unkBA * 2 ||
+        range = ((obj->xRef->w - obj->originX) >> 16) + obj->unkBA;
+        if (!--obj->timer2 || (u16)range > obj->unkBA * 2 ||
             Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i + 24)) {
-            obj->unk22 = 40;
+            obj->timer2 = 40;
             *(u16 *)((u8 *)obj + 0xAC) = 1;
             obj->anim = D_801338C0[1];
             Anim_ReloadCountdown(obj);
-            obj->unk7++;
+            obj->substate3++;
         }
         Obj_MoveXByTable(obj, obj->dirFlags);
         if (!--*(u16 *)obj->padBC) {
@@ -206,23 +206,23 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
         /* Loading the radius on each axis path keeps one shared subtraction. */
         offset = obj->dirFlags ? -32 : 32;
         if (*(s16 *)&D_1F8001C8) {
-            start = obj->unk38;
+            start = obj->originZ;
             current = obj->z.h.i;
             radius = obj->unkBA;
         } else {
-            start = obj->unk30;
+            start = obj->originX;
             current = obj->x.h.i;
             radius = obj->unkBA;
         }
         range = radius + (current - start);
-        if (!--obj->unk22 || (u16)range < obj->unkBA * 2 ||
+        if (!--obj->timer2 || (u16)range < obj->unkBA * 2 ||
             *(u16 *)&obj->padBF[1] != *(s16 *)&D_1F8001C8 ||
             Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i + 24)) {
-            obj->unk22 = 40;
+            obj->timer2 = 40;
             *(u16 *)((u8 *)obj + 0xAC) = 1;
             obj->anim = D_801338C0[1];
             Anim_ReloadCountdown(obj);
-            obj->unk7++;
+            obj->substate3++;
         }
         Obj_MoveXByTable(obj, obj->dirFlags);
         if (!--*(u16 *)obj->padBC) {
@@ -235,21 +235,21 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
         break;
     }
     case 6:
-        if (!--obj->unk22) {
-            obj->unk22 = 120;
+        if (!--obj->timer2) {
+            obj->timer2 = 120;
             *(u16 *)obj->padBC = 1;
-            obj->unk28 = D_800772A4;
+            obj->moveTable = D_800772A4;
             *(u16 *)((u8 *)obj + 0xAC) = 1;
             obj->anim = D_801338C0[1];
             Anim_ReloadCountdown(obj);
 #ifdef VERSION_JP
             *(u16 *)&obj->unkCC = 0;
 #endif
-            obj->unk7++;
+            obj->substate3++;
         }
         break;
     case 7:
-        if (!--obj->unk22) {
+        if (!--obj->timer2) {
             s16 near;
             s32 dy, trigger;
 
@@ -268,14 +268,14 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
             if (trigger) {
                 obj->substate = 1;
                 obj->substate2 = 0;
-                obj->unk7 = 0;
+                obj->substate3 = 0;
             } else {
-                obj->unk28 = D_8007722C;
+                obj->moveTable = D_8007722C;
                 obj->dirFlags ^= 1;
                 *(u16 *)((u8 *)obj + 0xAC) = 6;
                 obj->anim = D_801338C0[6];
                 Anim_ReloadCountdown(obj);
-                obj->unk7++;
+                obj->substate3++;
             }
         }
         if (!--*(u16 *)obj->padBC) {
@@ -295,17 +295,17 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
 
         offset = obj->dirFlags ? -32 : 32;
 #ifdef VERSION_JP
-        dx = (obj->x.w - obj->unk30) >> 16;
+        dx = (obj->x.w - obj->originX) >> 16;
 #else
         if (*(s16 *)&D_1F8001C8) {
-            dx = obj->z.h.i - obj->unk38;
+            dx = obj->z.h.i - obj->originZ;
         } else {
-            dx = obj->x.h.i - obj->unk30;
+            dx = obj->x.h.i - obj->originX;
         }
 #endif
         range = dx + 4;
         if ((u16)range < 8 || Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i + 24)) {
-            obj->unk22 = 60;
+            obj->timer2 = 60;
             *(u16 *)((u8 *)obj + 0xAC) = 1;
             obj->anim = D_801338C0[1];
             Anim_ReloadCountdown(obj);
@@ -316,7 +316,7 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
                 obj->dirFlags = 1;
             }
 #endif
-            obj->unk7++;
+            obj->substate3++;
         }
         Obj_MoveXByTable(obj, obj->dirFlags);
         break;
@@ -339,7 +339,7 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
         if ((u16)offset < 8) {
             obj->xRef->h.i = obj->unkC4;
             obj->timer = 300;
-            obj->unk7++;
+            obj->substate3++;
         }
         if (!--*(u16 *)obj->padBC) {
             *(u16 *)obj->padBC = 40;
@@ -358,7 +358,7 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
         offset = dx + 8;
         if ((u16)offset < 16) {
             obj->timer = 300;
-            obj->unk7++;
+            obj->substate3++;
         } else {
             from.x = obj->xRef->h.i;
             if (!*(s16 *)&D_1F8001C8) {
@@ -399,21 +399,21 @@ void x04_AscendPatrolStartingPosApproach(Obj *obj) {
             if (Coll_RecordFirstGroundSpan(obj, obj->xRef->h.i, (s16)(obj->y.h.i + 24))) {
                 obj->animSelect = 0;
                 obj->substate2 = D_801303D0[Rand() & 15];
-                obj->unk7 = 0;
+                obj->substate3 = 0;
                 if (obj->xRef2->h.i == D_800A53DC[1]) {
                     dy = (u16)g_PlayerY - (u16)obj->y.h.i + 48;
                     if ((u16)(D_800A53D8[1] - obj->xRef->h.i + 128) < 256 && (u16)dy < 248) {
                         obj->substate2 = 4;
-                        obj->unk7 = 0;
+                        obj->substate3 = 0;
                     }
                 }
             } else {
                 obj->substate2 = 3;
-                obj->unk7 = 0;
+                obj->substate3 = 0;
             }
         } else if (!--obj->timer) {
             obj->substate2 = 3;
-            obj->unk7 = 0;
+            obj->substate3 = 0;
         }
         break;
     }
@@ -427,26 +427,26 @@ void x04_RestartAnimOnTimerChoose(Obj *obj) {
     s32 trigger;
     s32 dy;
 
-    switch (obj->unk7) {
+    switch (obj->substate3) {
     case 0:
         obj->timer = obj->animSelect ? 160 : 200;
-        obj->unk22 = 1;
+        obj->timer2 = 1;
         obj->animSelect = 0;
-        obj->unk7++;
+        obj->substate3++;
         /* Fall through. */
     case 1:
-        if (!--obj->unk22) {
+        if (!--obj->timer2) {
             /* Store the animation number before reading the table. */
             if (!obj->animSelect) {
                 *(u16 *)((u8 *)obj + 0xAC) = 2;
                 obj->anim = D_801338C8;
                 Anim_ReloadCountdown(obj);
-                obj->unk22 = 50;
+                obj->timer2 = 50;
             } else {
                 *(u16 *)((u8 *)obj + 0xAC) = 7;
                 obj->anim = D_801338DC;
                 Anim_ReloadCountdown(obj);
-                obj->unk22 = 40;
+                obj->timer2 = 40;
             }
         }
         if (!--obj->timer) {
@@ -465,10 +465,10 @@ void x04_RestartAnimOnTimerChoose(Obj *obj) {
             if (trigger) {
                 obj->substate = 1;
                 obj->substate2 = 0;
-                obj->unk7 = 0;
+                obj->substate3 = 0;
             } else {
                 u16 action = D_801303D0[Rand() & 15];
-                obj->unk7 = 0;
+                obj->substate3 = 0;
                 obj->substate2 = action;
             }
         }
@@ -481,7 +481,7 @@ void x04_RiseAccelTowardPlayerRebound(Obj *obj) {
     s32 blocked;
     SVec2 from, to;
 
-    switch (obj->unk7) {
+    switch (obj->substate3) {
     case 0:
         if (obj->xRef->h.i >= D_800A53D8[1]) {
             obj->dirFlags = 1;
@@ -489,37 +489,37 @@ void x04_RiseAccelTowardPlayerRebound(Obj *obj) {
             obj->dirFlags = 0;
         }
         *(u16 *)((u8 *)obj + 0xCC) = obj->dirFlags;
-        obj->unk22 = 56;
+        obj->timer2 = 56;
         *(u16 *)((u8 *)obj + 0xAC) = 20;
         obj->anim = D_801338C0[20];
         Anim_ReloadCountdown(obj);
         if (*(u16 *)&obj->padC8[2]) {
             Sound_PlayGetChannel(19);
         }
-        obj->unk7++;
+        obj->substate3++;
         break;
     case 1:
-        if (!--obj->unk22) {
+        if (!--obj->timer2) {
             obj->velY = -1024;
-            obj->unk22 = 56;
+            obj->timer2 = 56;
             obj->velX = 0;
             *(u16 *)((u8 *)obj + 0xAC) = 1;
             obj->anim = D_801338C0[1];
             Anim_ReloadCountdown(obj);
-            obj->unk7++;
+            obj->substate3++;
         }
         break;
     case 2:
         if (obj->velY >= 0) {
-            obj->unk22 = 30;
-            obj->unk7++;
+            obj->timer2 = 30;
+            obj->substate3++;
         }
         obj->velY += 32;
         obj->y.w += obj->velY * 256;
         break;
     case 3:
-        if (!--obj->unk22) {
-            obj->unk22 = 120;
+        if (!--obj->timer2) {
+            obj->timer2 = 120;
             obj->unkB6 = 0;
             *(u16 *)((u8 *)obj + 0xAC) = 13;
             obj->anim = D_801338C0[13];
@@ -534,7 +534,7 @@ void x04_RiseAccelTowardPlayerRebound(Obj *obj) {
             } else {
                 obj->dirFlags = 0;
             }
-            obj->unk7++;
+            obj->substate3++;
         }
         break;
     case 4:
@@ -543,7 +543,7 @@ void x04_RiseAccelTowardPlayerRebound(Obj *obj) {
         if (obj->unkB6 < 1024) {
             obj->unkB6 += 32;
         }
-        if (--obj->unk22) {
+        if (--obj->timer2) {
             if (Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i + 32, obj->y.h.i + 24) ||
                 Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i - 32, obj->y.h.i + 24)) {
                 blocked = 1;
@@ -573,7 +573,7 @@ void x04_RiseAccelTowardPlayerRebound(Obj *obj) {
         *(u16 *)((u8 *)obj + 0xAC) = 14;
         obj->anim = D_801338C0[14];
         Anim_ReloadCountdown(obj);
-        obj->unk7++;
+        obj->substate3++;
         break;
     case 5:
         obj->xRef->w += obj->velX * 256;
@@ -595,7 +595,7 @@ void x04_RiseAccelTowardPlayerRebound(Obj *obj) {
         }
         obj->active = 1;
         obj->timer = 1;
-        obj->unk7++;
+        obj->substate3++;
         break;
     case 6:
         if (--obj->timer) {
@@ -636,7 +636,7 @@ void x04_RiseAccelTowardPlayerRebound(Obj *obj) {
 #endif
         obj->substate = 0;
         obj->substate2 = 3;
-        obj->unk7 = 0;
+        obj->substate3 = 0;
         obj->animSelect = 1;
         break;
     }
@@ -648,10 +648,10 @@ extern void *D_80133920;
 void x04_InitBoundsRestartAnim24(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        obj->unk6C = 20;
-        obj->unk6E = 40;
-        obj->unk70 = 0;
-        obj->unk72 = 20;
+        obj->boxHalfW = 20;
+        obj->boxW = 40;
+        obj->boxHalfH = 0;
+        obj->boxH = 20;
         obj->depth = -7;
         obj->onFlaggedCell = 0;
         obj->rot = 0;
@@ -685,21 +685,21 @@ void x04_DispatchActionEaseTowardOne(Obj *obj) {
         x04_StartAnim10SelectNext(obj);
         if (!Coll_RecordFirstGroundSpan(obj, obj->xRef->h.i, (s16)(obj->y.h.i + 24))) {
             obj->substate2 = 3;
-            obj->unk7 = 0;
+            obj->substate3 = 0;
         }
         break;
     case 1:
         x04_RestartAnim46UpdatesAction(obj);
         if (!Coll_RecordFirstGroundSpan(obj, obj->xRef->h.i, (s16)(obj->y.h.i + 24))) {
             obj->substate2 = 3;
-            obj->unk7 = 0;
+            obj->substate3 = 0;
         }
         break;
     case 2:
         x04_RestartAnim1146Updates(obj);
         if (!Coll_RecordFirstGroundSpan(obj, obj->xRef->h.i, (s16)(obj->y.h.i + 24))) {
             obj->substate2 = 3;
-            obj->unk7 = 0;
+            obj->substate3 = 0;
         }
         break;
     case 3:
@@ -761,30 +761,30 @@ void x04_InitActorDispatchPatrolAttack(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->health = 4;
-        obj->unk6C = 16;
-        obj->unk6E = 32;
-        obj->unk70 = 10;
-        obj->unk72 = 30;
+        obj->boxHalfW = 16;
+        obj->boxW = 32;
+        obj->boxHalfH = 10;
+        obj->boxH = 30;
         obj->active = 1;
-        obj->unk1E = 1;
-        obj->unkD = 1;
-        obj->unk8 = GetClut(224, 496);
-        obj->unkA = 1;
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->tpage = 1;
+        obj->renderFlags = 1;
+        obj->clut = GetClut(224, 496);
+        obj->drawMode = 1;
+        obj->rotX = 0;
+        obj->rotY = 0;
         obj->rot = 0;
         *(u16 *)((u8 *)obj + 0xAC) = 21;
         obj->anim = D_801338C0[21];
         Anim_ReloadCountdown(obj);
 #ifdef VERSION_JP
         model = D_1F8002DC[0];
-        obj->unk28 = D_800771FC;
+        obj->moveTable = D_800771FC;
         obj->depth = -9;
         obj->state++;
         obj->timer = 1;
         obj->substate = 0;
         obj->substate2 = 0;
-        obj->unk7 = 0;
+        obj->substate3 = 0;
         obj->animSelect = 0;
         obj->model = model;
         obj->unkC4 = obj->xRef->h.i;
@@ -797,11 +797,11 @@ void x04_InitActorDispatchPatrolAttack(Obj *obj) {
         y = obj->y.h.i;
         z = obj->z.h.i;
         /* The byte-pointer casts keep the motion table and scale stores in order. */
-        *(void **)(u8 *)&obj->unk28 = D_800771FC;
+        *(void **)(u8 *)&obj->moveTable = D_800771FC;
         obj->depth = -9;
         obj->substate = 0;
         obj->substate2 = 0;
-        obj->unk7 = 0;
+        obj->substate3 = 0;
         obj->state++;
         axis = D_1F8001C8;
         x = obj->x.h.i;
@@ -821,7 +821,7 @@ void x04_InitActorDispatchPatrolAttack(Obj *obj) {
             x04_UseDepthRange90540(obj);
             break;
         }
-        if (!obj->unk9E) {
+        if (!obj->contactState) {
             switch (obj->substate) {
             case 0:
                 x04_DispatchActionEaseTowardOne(obj);
@@ -837,7 +837,7 @@ void x04_InitActorDispatchPatrolAttack(Obj *obj) {
             dx = Rand() & 3;
             obj->xRef->h.i = (s16)(obj->lastAnimIndex - 2) + dx;
             if (!--obj->pad9F[0]) {
-                obj->unk9E = 0;
+                obj->contactState = 0;
                 obj->xRef->h.i = obj->lastAnimIndex;
             }
         }
@@ -848,9 +848,9 @@ void x04_InitActorDispatchPatrolAttack(Obj *obj) {
             *(u16 *)&obj->padC8[2] = 0;
         }
         if (D_800A53DC[1] >= obj->xRef2->h.i) {
-            obj->unk8 = GetClut(224, 496);
+            obj->clut = GetClut(224, 496);
         } else {
-            obj->unk8 = GetClut(224, 498);
+            obj->clut = GetClut(224, 498);
         }
 #ifndef VERSION_JP
         *(u16 *)&obj->padBF[1] = D_1F8001C8;
@@ -866,11 +866,11 @@ void x04_InitActorDispatchPatrolAttack(Obj *obj) {
             switch (obj->substate2) {
             case 0:
                 obj->timer = 120;
-                obj->unk22 = 1;
+                obj->timer2 = 1;
                 *(u16 *)((u8 *)obj + 0xAC) = 16;
                 obj->anim = D_801338C0[16];
                 Anim_ReloadCountdown(obj);
-                obj->unk28 = D_800772B0;
+                obj->moveTable = D_800772B0;
                 obj->substate2++;
                 break;
             case 1:
@@ -883,25 +883,25 @@ void x04_InitActorDispatchPatrolAttack(Obj *obj) {
                 offset = obj->dirFlags ? -16 : 16;
                 if (!Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i + offset, obj->y.h.i + 24)) {
                     Obj_MoveByTable(obj, 0);
-                    obj->unk22++;
+                    obj->timer2++;
                 }
                 break;
             case 2:
                 if (obj->animSelect) {
-                    if (!--obj->unk22) {
+                    if (!--obj->timer2) {
                         obj->active = 1;
                         obj->state = 1;
                         obj->substate = 0;
                         obj->substate2 = 3;
-                        obj->unk7 = 0;
+                        obj->substate3 = 0;
                     }
                     Obj_MoveByTable(obj, 1);
-                } else if (!--obj->unk22) {
+                } else if (!--obj->timer2) {
                     obj->active = 1;
                     obj->state = 1;
                     obj->substate = 0;
                     obj->substate2 = 0;
-                    obj->unk7 = 0;
+                    obj->substate3 = 0;
                 }
                 break;
             }
@@ -924,10 +924,10 @@ void x04_InitActorDispatchPatrolAttack(Obj *obj) {
         case 2:
             switch (obj->substate2) {
             case 0:
-                obj->unkB = 1;
+                obj->fixedDepth = 1;
                 obj->depth = 4;
                 obj->velY = -1024;
-                obj->unk28 = D_800771FC;
+                obj->moveTable = D_800771FC;
                 obj->substate2++;
                 *(u16 *)((u8 *)obj + 0xAC) = 24;
                 obj->anim = D_801338C0[24];

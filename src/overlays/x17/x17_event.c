@@ -31,13 +31,13 @@ void x17_SetUpScenerySpriteSubtype(Obj *obj) {
         obj->substate = 0;
         obj->dirFlags = 1;
         obj->state++;
-        obj->unk8 = GetClut(128, 511);
-        obj->unkA = 7;
-        obj->unk30 = obj->x.h.i;
-        obj->unk34 = obj->y.h.i;
+        obj->clut = GetClut(128, 511);
+        obj->drawMode = 7;
+        obj->originX = obj->x.h.i;
+        obj->originY = obj->y.h.i;
         switch (obj->subtype) {
         case 0:
-            obj->unkD = 1;
+            obj->renderFlags = 1;
             /* Scalar stores keep layer and depth before priority in each case. */
             *(s16 *)((u8 *)obj + 0x1E) = 6;
             *(s16 *)((u8 *)obj + 0x1A) = 200;
@@ -49,92 +49,92 @@ void x17_SetUpScenerySpriteSubtype(Obj *obj) {
             }
             break;
         case 1:
-            obj->unkD = 1;
+            obj->renderFlags = 1;
             *(s16 *)((u8 *)obj + 0x1E) = 6;
             *(s16 *)((u8 *)obj + 0x1A) = 200;
             obj->depth = 2;
             obj->anim = D_8011B4EC;
             break;
         case 2:
-            obj->unkD = 1;
+            obj->renderFlags = 1;
             *(s16 *)((u8 *)obj + 0x1E) = 8;
             *(s16 *)((u8 *)obj + 0x1A) = 200;
             obj->depth = 2;
             obj->anim = D_8011B4F0;
             break;
         case 3:
-            obj->unkD = 1;
+            obj->renderFlags = 1;
             *(s16 *)((u8 *)obj + 0x1E) = 2;
             *(s16 *)((u8 *)obj + 0x1A) = 200;
             obj->depth = 2;
             obj->anim = D_8011B4F4[obj->variant];
             break;
         case 4:
-            obj->unkD = 1;
-            obj->unk1E = 2;
+            obj->renderFlags = 1;
+            obj->tpage = 2;
             obj->depth = 2;
             obj->z.h.i = 200;
             obj->anim = D_8011B4FC;
             break;
         case 5:
-            obj->unkD = 1;
-            obj->unk1E = 4;
+            obj->renderFlags = 1;
+            obj->tpage = 4;
             obj->depth = 2;
             obj->z.h.i = 200;
             obj->anim = D_8011B500;
             break;
         case 6:
-            obj->unkD = 1;
+            obj->renderFlags = 1;
             *(s16 *)((u8 *)obj + 0x1E) = 4;
             *(s16 *)((u8 *)obj + 0x1A) = 200;
             obj->depth = 2;
             obj->anim = D_8011B504[obj->variant];
             break;
         case 7:
-            obj->unkD = 1;
+            obj->renderFlags = 1;
             *(s16 *)((u8 *)obj + 0x1E) = 4;
             *(s16 *)((u8 *)obj + 0x1A) = 200;
             obj->depth = 2;
             obj->anim = D_8011B50C[obj->variant];
             break;
         case 8:
-            obj->unkD = 1;
-            obj->unk1E = 6;
+            obj->renderFlags = 1;
+            obj->tpage = 6;
             obj->depth = -10;
             obj->z.h.i = 100;
             obj->anim = D_8011B514;
             break;
         case 9:
-            obj->unkD = 1;
+            obj->renderFlags = 1;
             *(s16 *)((u8 *)obj + 0x1E) = 6;
             *(s16 *)((u8 *)obj + 0x1A) = 100;
             obj->depth = -10;
             obj->anim = D_8011B518;
             break;
         case 10:
-            obj->unkD = 1;
+            obj->renderFlags = 1;
             *(s16 *)((u8 *)obj + 0x1E) = 6;
             *(s16 *)((u8 *)obj + 0x1A) = 200;
             obj->depth = 2;
             obj->anim = D_8011B51C[obj->variant];
             break;
         case 11:
-            obj->unkD = 1;
-            obj->unk1E = 6;
+            obj->renderFlags = 1;
+            obj->tpage = 6;
             obj->depth = 2;
             obj->z.h.i = 200;
             obj->anim = D_8011B528;
             break;
         case 12:
-            obj->unkD = 1;
-            obj->unk1E = 6;
+            obj->renderFlags = 1;
+            obj->tpage = 6;
             obj->depth = 2;
             obj->z.h.i = 300;
             obj->anim = D_8011B52C;
             break;
         case 13:
-            obj->unkD = 1;
-            obj->unk1E = 6;
+            obj->renderFlags = 1;
+            obj->tpage = 6;
             obj->depth = 2;
             obj->z.h.i = 200;
             obj->anim = D_8011B530;
@@ -146,8 +146,8 @@ void x17_SetUpScenerySpriteSubtype(Obj *obj) {
     case 1:
         obj->inView = 1;
         /* Scalar stores keep each coordinate update with its camera load. */
-        *(s16 *)((u8 *)obj + 0x12) = obj->unk30 - D_1F800176;
-        *(s16 *)((u8 *)obj + 0x16) = obj->unk34 - D_1F800186;
+        *(s16 *)((u8 *)obj + 0x12) = obj->originX - D_1F800176;
+        *(s16 *)((u8 *)obj + 0x16) = obj->originY - D_1F800186;
         ObjList3_Push(obj);
         if (g_Area == 5) {
             switch (obj->substate) {
@@ -223,7 +223,7 @@ void x17_RunContactInteractSwitchWalking(Obj *obj) {
             obj->anim = D_80118CE0[obj->subtype].anims[0];
             Anim_Step(obj, 0);
             g_GameState.eventLock = 0;
-            g_Player.unkB2 = 0;
+            g_Player.moveSpeed = 0;
             /* Keep the initial timer store before the flag check. */
             *(volatile s16 *)&obj->timer = 4;
             D_1F8001C6 = 0;
@@ -242,7 +242,7 @@ void x17_RunContactInteractSwitchWalking(Obj *obj) {
         break;
     case 9:
         g_GameState.eventLock = 0;
-        g_Player.unkB2 = 0;
+        g_Player.moveSpeed = 0;
         obj->dirFlags = *(u16 *)obj->padBC;
         D_1F8001C6 = 0;
         obj->anim = D_80118CE0[obj->subtype].anims[0];
@@ -292,7 +292,7 @@ void x17_RunOneTwoContactInteract(Obj *obj) {
             D_1F8001C6 = 0;
             g_GameState.unk7 = 0;
             g_GameState.eventLock = 0;
-            g_Player.unkB2 = 0;
+            g_Player.moveSpeed = 0;
             obj->timer = 4;
             obj->anim = D_80118CE0[obj->subtype].anims[0];
             Anim_Step(obj, 0);
@@ -312,7 +312,7 @@ void x17_RunOneTwoContactInteract(Obj *obj) {
             D_1F8001C6 = 0;
             g_GameState.eventLock = 0;
             g_GameState.unk7 = 0;
-            g_Player.unkB2 = 0;
+            g_Player.moveSpeed = 0;
             obj->timer = 4;
             obj->anim = D_80118CE0[obj->subtype].anims[0];
             Anim_Step(obj, 0);
@@ -326,7 +326,7 @@ void x17_RunOneTwoContactInteract(Obj *obj) {
     case 9:
         g_GameState.eventLock = 0;
         g_GameState.unk7 = 0;
-        g_Player.unkB2 = 0;
+        g_Player.moveSpeed = 0;
         obj->dirFlags = *(u16 *)obj->padBC;
         D_1F8001C6 = 0;
         obj->anim = D_80118CE0[obj->subtype].anims[0];
@@ -421,7 +421,7 @@ void x17_StartScriptedInteractOnContact(Obj *obj) {
         break;
     case 9:
         g_GameState.eventLock = 0;
-        g_Player.unkB2 = 0;
+        g_Player.moveSpeed = 0;
         obj->dirFlags = *(u16 *)obj->padBC;
         D_1F8001C6 = 0;
         obj->anim = D_80118CE0[obj->subtype].anims[0];
@@ -513,18 +513,18 @@ extern X17Setup D_80118CD8[];
 
 /* Initialize bounds and animation, then request release if unkBA is zero and the flag is 0xFF. */
 void x17_InitBoundsAnimRequestRelease(Obj *obj) {
-    obj->unk6C = D_80118CD8[obj->subtype].bounds[0];
-    obj->unk6E = D_80118CD8[obj->subtype].bounds[1];
-    obj->unk70 = D_80118CD8[obj->subtype].bounds[2];
-    obj->unk72 = D_80118CD8[obj->subtype].bounds[3];
-    obj->unk1E = D_80118CD8[obj->subtype].unk4;
+    obj->boxHalfW = D_80118CD8[obj->subtype].bounds[0];
+    obj->boxW = D_80118CD8[obj->subtype].bounds[1];
+    obj->boxHalfH = D_80118CD8[obj->subtype].bounds[2];
+    obj->boxH = D_80118CD8[obj->subtype].bounds[3];
+    obj->tpage = D_80118CD8[obj->subtype].unk4;
     obj->model = D_1F8002C8[D_80118CD8[obj->subtype].texture];
     obj->anim = D_80118CE0[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->rot = 0;
-    obj->unkD = 0;
+    obj->renderFlags = 0;
     obj->depth = 0;
-    obj->unkA = 0;
+    obj->drawMode = 0;
     obj->dispatchList |= 0x80;
     obj->state++;
     if (obj->unkBA == 0 && D_8009C155 == 0xFF) {
@@ -595,7 +595,7 @@ void x17_StartSubtypesInteractWaitCompletion(Obj *obj) {
     case 9:
         D_1F8001C6 = 0;
         g_GameState.eventLock = 0;
-        g_Player.unkB2 = 0;
+        g_Player.moveSpeed = 0;
         obj->anim = D_80118CEC[obj->subtype].anims[0];
         Anim_Step(obj, 0);
         obj->dirFlags = *(u16 *)obj->padBC;
@@ -629,19 +629,19 @@ extern X17Setup D_80118CE4[];
 
 /* Initialize the second actor type and choose its starting substate. */
 void x17_InitSecondActorTypeChoose(Obj *obj) {
-    obj->unk6C = D_80118CE4[obj->subtype].bounds[0];
-    obj->unk6E = D_80118CE4[obj->subtype].bounds[1];
-    obj->unk70 = D_80118CE4[obj->subtype].bounds[2];
-    obj->unk72 = D_80118CE4[obj->subtype].bounds[3];
-    obj->unk1E = D_80118CE4[obj->subtype].unk4;
+    obj->boxHalfW = D_80118CE4[obj->subtype].bounds[0];
+    obj->boxW = D_80118CE4[obj->subtype].bounds[1];
+    obj->boxHalfH = D_80118CE4[obj->subtype].bounds[2];
+    obj->boxH = D_80118CE4[obj->subtype].bounds[3];
+    obj->tpage = D_80118CE4[obj->subtype].unk4;
     obj->model = D_1F8002C8[D_80118CE4[obj->subtype].texture];
     obj->anim = D_80118CEC[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     /* Keep the rotation reset before the substate flag load. */
     *(volatile s32 *)&obj->rot = 0;
-    obj->unkD = 0;
+    obj->renderFlags = 0;
     obj->depth = 0;
-    obj->unkA = 0;
+    obj->drawMode = 0;
     obj->substate = 0;
     obj->dispatchList |= 0x80;
     obj->state++;
@@ -792,14 +792,14 @@ void x17_CameraShake(Obj *obj) {
         }
         break;
     case 4:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             common_SetHudAnimAndLatch(&g_Player, 0x24, 0);
-            obj->unk8 = 60;
+            obj->clut = 60;
             obj->substate2++;
         }
         break;
     case 5:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             common_SetHudAnimIfChanged(&g_Player, 0x2B);
             obj->substate2++;
         }

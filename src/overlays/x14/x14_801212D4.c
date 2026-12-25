@@ -43,16 +43,16 @@ void x14_RollBackForthAdjustingSpeed(Obj *obj) {
             obj->substate++;
         } else if (obj->xRef->h.i < D_800A38E6 + 160) {
             obj->y.h.i += 4;
-            if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + obj->unk70)) {
-                obj->unkB2 = D_1F80027E;
+            if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + obj->boxHalfH)) {
+                obj->moveSpeed = D_1F80027E;
             } else {
-                obj->unkB2 = 0;
+                obj->moveSpeed = 0;
             }
         } else {
-            obj->unkB2 = 0;
+            obj->moveSpeed = 0;
         }
-        if (obj->unkB2 != 0) {
-            if (obj->unkB2 < 0) {
+        if (obj->moveSpeed != 0) {
+            if (obj->moveSpeed < 0) {
                 obj->velX += 32;
                 if (obj->velX > 512) {
                     obj->velX = 512;
@@ -92,17 +92,17 @@ void x14_RollBackForthAdjustingSpeed(Obj *obj) {
             obj->substate++;
         } else if (obj->xRef->h.i > D_800A38E4 - 160) {
             obj->y.h.i += 4;
-            if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + obj->unk70)) {
-                obj->unkB2 = D_1F80027E;
+            if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + obj->boxHalfH)) {
+                obj->moveSpeed = D_1F80027E;
             } else {
-                obj->unkB2 = 0;
+                obj->moveSpeed = 0;
             }
         } else {
-            obj->unkB2 = 0;
+            obj->moveSpeed = 0;
         }
         obj->rot += obj->velX >> 5;
-        if (obj->unkB2 != 0) {
-            if (obj->unkB2 > 0) {
+        if (obj->moveSpeed != 0) {
+            if (obj->moveSpeed > 0) {
                 obj->velX += 32;
                 if (obj->velX > 512) {
                     obj->velX = 512;
@@ -148,17 +148,17 @@ void x14_InitUpdateSpriteRollingModel(Obj *obj) {
         case 0:
         case 1:
         case 2:
-            obj->unk6C = 10;
-            obj->unk6E = 20;
-            obj->unk70 = 10;
-            obj->unk72 = 20;
+            obj->boxHalfW = 10;
+            obj->boxW = 20;
+            obj->boxHalfH = 10;
+            obj->boxH = 20;
             obj->depth = -9;
-            obj->unkA = 0;
-            obj->unk1E = 1;
+            obj->drawMode = 0;
+            obj->tpage = 1;
             obj->variant = 0;
-            obj->unkD = 0;
+            obj->renderFlags = 0;
             obj->model = D_1F8002DC[0];
-            *(s16 *)&obj->unkAC = 0;
+            *(s16 *)&obj->actionId = 0;
             obj->anim = D_80129374[obj->subtype][0];
             Anim_ReloadCountdown(obj);
             break;
@@ -173,11 +173,11 @@ void x14_InitUpdateSpriteRollingModel(Obj *obj) {
             }
             obj->active = 2;
             obj->unkA4 = 1;
-            obj->unk6C = 80;
-            obj->unk6E = 160;
-            obj->unk70 = 80;
-            obj->unk72 = 160;
-            obj->unkA = 17;
+            obj->boxHalfW = 80;
+            obj->boxW = 160;
+            obj->boxHalfH = 80;
+            obj->boxH = 160;
+            obj->drawMode = 17;
             obj->variant = 0;
             x14_SpawnOneTwoPairsChildren(obj, 0);
             child = Actor_AllocProp();
@@ -185,12 +185,12 @@ void x14_InitUpdateSpriteRollingModel(Obj *obj) {
                 child->active = 1;
                 child->type = OBJ_PROP_X14_SMALL_FOLLOWER;
                 child->subtype = 0;
-                child->unk30 = 0x150000;
-                child->unk34 = -0x40000;
-                child->unk38 = -0x5A0000;
-                child->xRef->w = obj->xRef->w + child->unk30;
-                child->y.w = obj->y.w + child->unk34;
-                child->xRef2->w = obj->xRef2->w + child->unk38;
+                child->originX = 0x150000;
+                child->originY = -0x40000;
+                child->originZ = -0x5A0000;
+                child->xRef->w = obj->xRef->w + child->originX;
+                child->y.w = obj->y.w + child->originY;
+                child->xRef2->w = obj->xRef2->w + child->originZ;
                 child->parent = obj;
             }
             obj->depth = 0;
@@ -206,18 +206,18 @@ void x14_InitUpdateSpriteRollingModel(Obj *obj) {
             }
             obj->active = 2;
             obj->unkA4 = 1;
-            obj->unk6C = 56;
-            obj->unk6E = 112;
-            obj->unk70 = 56;
-            obj->unk72 = 112;
-            obj->unkA = 17;
+            obj->boxHalfW = 56;
+            obj->boxW = 112;
+            obj->boxHalfH = 56;
+            obj->boxH = 112;
+            obj->drawMode = 17;
             obj->variant = 0;
             x14_SpawnOneTwoPairsChildren(obj, 1);
             obj->depth = 0;
             break;
         }
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->rotX = 0;
+        obj->rotY = 0;
         obj->rot = 0;
         obj->state++;
         break;
@@ -236,11 +236,11 @@ void x14_InitUpdateSpriteRollingModel(Obj *obj) {
         case 3:
         case 4:
             Gte_CopyBaseCameraMatrix(obj->pad48);
-            angles.x = obj->unk84;
-            angles.y = obj->unk88;
+            angles.x = obj->rotX;
+            angles.y = obj->rotY;
             angles.z = obj->rot;
             RotMatrix(&angles, obj->pad48);
-            Obj_DispatchIfVisibleMargin(obj, obj->unk6C);
+            Obj_DispatchIfVisibleMargin(obj, obj->boxHalfW);
             if (D_8009BCA7 != 1) {
                 x14_RollBackForthAdjustingSpeed(obj);
             }
@@ -309,7 +309,7 @@ void x14_ChooseSpawnPtSpawnPair(Obj *obj) {
     if (g_Area == 7) {
         point = D_80125998;
     }
-    o->unkB0 = 0;
+    o->slopeAngle = 0;
     count = 0;
     idx = 0;
     /* A label keeps GCC from hoisting the scratchpad reads out of the loop. */
@@ -319,7 +319,7 @@ scan:
                 (u16)(point->y - D_1F8000F2 + 70) < 171;
         point++;
         count += found;
-        o->unkB0 |= found << idx;
+        o->slopeAngle |= found << idx;
         if (++idx < 16) {
             goto scan;
         }
@@ -328,7 +328,7 @@ scan:
     if (count) {
         for (i = 0; i < 8; i++) {
             idx = Rand() & 15;
-            if ((o->unkB0 >> idx) & 1) {
+            if ((o->slopeAngle >> idx) & 1) {
                 *(s16 *)o->padAE = idx;
                 found = 1;
                 break;
@@ -336,7 +336,7 @@ scan:
         }
         if (!found) {
 #ifdef VERSION_JP
-            s32 mask = o->unkB0;
+            s32 mask = o->slopeAngle;
 
             for (i = 0; i < 16; i++) {
                 if ((mask >> i) & 1) {
@@ -346,7 +346,7 @@ scan:
             }
 #else
             for (i = 0; i < 16; i++) {
-                if ((o->unkB0 >> i) & 1) {
+                if ((o->slopeAngle >> i) & 1) {
                     *(s16 *)o->padAE = i;
                     break;
                 }
@@ -363,7 +363,7 @@ scan:
     point += *(s16 *)o->padAE;
     o->x.h.i = o->velX2 = point->x;
     o->velY2 = point->y;
-    *(s16 *)&o->unkAC = point->unk4;
+    *(s16 *)&o->actionId = point->unk4;
     o->substate++;
     x = point->x << 16;
     y = point->y << 16;

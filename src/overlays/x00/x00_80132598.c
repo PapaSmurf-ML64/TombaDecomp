@@ -9,10 +9,10 @@ void x00_LaunchSpriteChangeAnimOn(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        obj->unk6C = 8;
-        obj->unk6E = 16;
-        obj->unk70 = 8;
-        obj->unk72 = 16;
+        obj->boxHalfW = 8;
+        obj->boxW = 16;
+        obj->boxHalfH = 8;
+        obj->boxH = 16;
         obj->active = 2;
         /* Scalar stores preserve the order of the area and animation loads. */
         *(s16 *)((u8 *)obj + 0x7C) = obj->xRef->h.i;
@@ -100,17 +100,17 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
                 obj->state = 3;
                 break;
             }
-            obj->unk6C = 8;
-            obj->unk6E = 16;
-            obj->unk70 = 24;
-            obj->unk72 = 32;
+            obj->boxHalfW = 8;
+            obj->boxW = 16;
+            obj->boxHalfH = 24;
+            obj->boxH = 32;
             obj->rot = 0;
-            obj->unk1E = 11;
-            obj->unkD = 0;
+            obj->tpage = 11;
+            obj->renderFlags = 0;
             /* Scalar stores preserve the order of the model and animation loads. */
             *(s32 *)((u8 *)obj + 0x3C) = D_1F8002D4[0];
             anim = D_8013A4CC;
-            obj->unkA = 2;
+            obj->drawMode = 2;
             obj->anim = anim;
             Anim_ReloadCountdown(obj);
             obj->substate++;
@@ -165,7 +165,7 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
                 if (!D_8009C10F) {
                     obj->unk78 = 1;
                     obj->xRef->h.i = D_800A53D8[1];
-                    g_PlayerY = obj->y.h.i - obj->unk70;
+                    g_PlayerY = obj->y.h.i - obj->boxHalfH;
                     Audio_StartUncachedEntry(3, 0, 0);
                     obj->timer = 300;
                     D_8009BCAA = 1;
@@ -304,7 +304,7 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
                 Inventory_Remove(1, 1);
                 obj->anim = D_8013A4D4;
                 Anim_ReloadCountdown(obj);
-                obj->unk28 = D_80077250;
+                obj->moveTable = D_80077250;
                 obj->velY2 = -640;
                 Text_CreateAtPos(5, 0, 256, 156);
                 D_800A53C6 = 0;
@@ -378,7 +378,7 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
                 obj->anim = D_8013A4D4;
                 Anim_ReloadCountdown(obj);
                 Inventory_Remove(1, 1);
-                obj->unk28 = D_8007725C;
+                obj->moveTable = D_8007725C;
                 obj->dirFlags = D_800A53D8[1] >= obj->xRef->h.i;
                 obj->velY2 = -1024;
                 {
@@ -422,7 +422,7 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
             case 5:
                 obj->anim = D_8013A4C4[0];
                 Anim_ReloadCountdown(obj);
-                obj->unk28 = D_8007725C;
+                obj->moveTable = D_8007725C;
                 obj->velY2 = -768;
                 obj->dirFlags = D_800A53D8[1] >= obj->xRef->h.i;
                 Obj_CullOffscreen(obj);
@@ -456,7 +456,7 @@ void x00_FollowPlayerFrameOffsetsLaunch(Obj *obj) {
                 *(s16 *)((u8 *)obj + 0x2E) = 0;
                 obj->anim = D_8013A4D4;
                 Anim_ReloadCountdown(obj);
-                obj->unk28 = D_80077238;
+                obj->moveTable = D_80077238;
                 obj->velY2 = -512;
                 Inventory_Remove(1, 1);
                 {
@@ -504,13 +504,13 @@ void x00_SpawnFollowingLaunchEnemy(s32 x, s32 y, s32 z) {
         obj->x.w = x << 16;
         obj->y.w = y << 16;
         obj->z.w = z << 16;
-        obj->unk1E = 11;
-        obj->unkD = 0;
+        obj->tpage = 11;
+        obj->renderFlags = 0;
         obj->dirFlags = facing & 1;
         /* The scalar store keeps the animation load after the model store. */
         *(s32 *)((u8 *)obj + 0x3C) = D_1F8002D4[0];
         obj->anim = D_8013A4CC;
-        obj->unkA = 2;
+        obj->drawMode = 2;
         Anim_ReloadCountdown(obj);
         obj->state = 2;
         obj->substate = 3;
@@ -592,7 +592,7 @@ void x00_RunLaunchSeqEventCtrl(Obj *obj) {
         obj->dirFlags = 0;
         obj->velX2 = 0x200;
         obj->velY2 = -0x400;
-        obj->unk8 = GetClut(256, 496);
+        obj->clut = GetClut(256, 496);
         obj->substate2++;
         /* fall through */
     case 1:
@@ -616,18 +616,18 @@ void x00_RunLaunchSeqEventCtrl(Obj *obj) {
 void x00_SetUpSpriteCycleAnim(Obj *obj) {
     switch (obj->state) {
     case 0:
-        obj->unk6C = 10;
-        obj->unk6E = 20;
-        obj->unk70 = 16;
-        obj->unk72 = 32;
-        obj->unk1E = 8;
+        obj->boxHalfW = 10;
+        obj->boxW = 20;
+        obj->boxHalfH = 16;
+        obj->boxH = 32;
+        obj->tpage = 8;
         obj->dirFlags = 1;
         obj->model = D_1F8002D4[0];
         obj->anim = D_8013A5B8;
         Anim_ReloadCountdown(obj);
-        obj->unkD = 1;
-        obj->unkA = 0;
-        obj->unk8 = GetClut(256, 497 - obj->subtype);
+        obj->renderFlags = 1;
+        obj->drawMode = 0;
+        obj->clut = GetClut(256, 497 - obj->subtype);
         Anim_ReloadCountdown(obj);
         obj->rot = 0;
         obj->dispatchList |= 0x80;
@@ -660,7 +660,7 @@ void x00_SetUpSpriteCycleAnim(Obj *obj) {
                 obj->dirFlags = 0;
                 obj->velX2 = 0x200;
                 obj->velY2 = -0x400;
-                obj->unk8 = GetClut(256, 496);
+                obj->clut = GetClut(256, 496);
                 obj->substate2++;
                 /* fall through */
             case 1:
@@ -714,8 +714,8 @@ void x00_StartShortJumpRepeatLonger(Obj *obj) {
         obj->xRef->w += obj->velX2 << 8;
         obj->y.w += obj->velY2 << 8;
         obj->velY2 += 32;
-        hit = Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + (obj->unk72 - obj->unk70));
-        if (obj->unk69 | hit) {
+        hit = Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + (obj->boxH - obj->boxHalfH));
+        if (obj->hitFlag | hit) {
             obj->active = 4;
             obj->anim = D_80139F78;
             Anim_ReloadCountdown(obj);
@@ -743,7 +743,7 @@ void x00_StartShortJumpRepeatLonger(Obj *obj) {
         obj->xRef->w += obj->velX2 << 8;
         obj->y.w += obj->velY2 << 8;
         obj->velY2 += 32;
-        if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + (obj->unk72 - obj->unk70))) obj->substate2 = 3;
+        if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + (obj->boxH - obj->boxHalfH))) obj->substate2 = 3;
         break;
     }
     if (!obj->inView) {

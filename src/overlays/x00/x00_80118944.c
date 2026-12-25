@@ -26,8 +26,8 @@ void x00_InitDrawOrbitGroup(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
-        obj->unk1E = 9;
-        obj->unkA = 1;
+        obj->tpage = 9;
+        obj->drawMode = 1;
         obj->dirFlags = 1;
         obj->model = D_1F8002D4[0];
         obj->unk5C = 4096;
@@ -49,11 +49,11 @@ void x00_InitDrawOrbitGroup(Obj *obj) {
             D_8009BC98[0] = 1;
             MOTION(obj)->sound = Sound_PlayGetChannel(0x36);
         case 1:
-            obj->unkD = 128;
+            obj->renderFlags = 128;
             obj->substate = 0;
 #else
         case 1:
-            obj->unkD = 128;
+            obj->renderFlags = 128;
             obj->substate = 10;
 #endif
             break;
@@ -66,11 +66,11 @@ void x00_InitDrawOrbitGroup(Obj *obj) {
             MOTION(obj)->initial[1] = *(volatile u16 *)&MOTION(obj)->radius[1];
             MOTION(obj)->radius[2] = 0;
             MOTION(obj)->initial[2] = *(volatile u16 *)&MOTION(obj)->radius[2];
-            obj->unkD = 128;
+            obj->renderFlags = 128;
             obj->substate = 7;
             break;
         case 4:
-            obj->unkD = 0;
+            obj->renderFlags = 0;
             break;
         case 6:
             D_8009BC98[0] = 2;
@@ -82,7 +82,7 @@ void x00_InitDrawOrbitGroup(Obj *obj) {
             MOTION(obj)->initial[1] = *(volatile u16 *)&MOTION(obj)->radius[1];
             MOTION(obj)->radius[2] = 0;
             MOTION(obj)->initial[2] = *(volatile u16 *)&MOTION(obj)->radius[2];
-            obj->unkD = 128;
+            obj->renderFlags = 128;
             obj->substate = 5;
             break;
         }
@@ -146,19 +146,19 @@ void x00_MoveOrbitGroupEvent(Obj *obj) {
         switch (obj->substate) {
         case 0:
             if (MOTION(obj)->timer) {
-                obj->unk38 += 1 << 16;
+                obj->originZ += 1 << 16;
                 if (--MOTION(obj)->timer == 0) {
                     *(u16 *)((u8 *)obj + 0xCC) = 120;
-                    MOTION(obj)->startX = (s16)(obj->unk30 >> 16);
-                    MOTION(obj)->startY = (s16)(obj->unk34 >> 16);
+                    MOTION(obj)->startX = (s16)(obj->originX >> 16);
+                    MOTION(obj)->startY = (s16)(obj->originY >> 16);
                     obj->substate++;
                 }
             }
             break;
         case 1:
-            *(s32 *)((u8 *)obj + 0x30) += (D_1F800168 - obj->unk30) >> 3;
-            *(s32 *)((u8 *)obj + 0x34) += (D_1F80016C - obj->unk34) >> 3;
-            obj->unk38 += (D_1F800170 - obj->unk38) >> 3;
+            *(s32 *)((u8 *)obj + 0x30) += (D_1F800168 - obj->originX) >> 3;
+            *(s32 *)((u8 *)obj + 0x34) += (D_1F80016C - obj->originY) >> 3;
+            obj->originZ += (D_1F800170 - obj->originZ) >> 3;
             if (MOTION(obj)->radius[0]) MOTION(obj)->radius[0]--;
             if (MOTION(obj)->radius[1]) MOTION(obj)->radius[1]--;
             if (MOTION(obj)->radius[2]) MOTION(obj)->radius[2] -= 2;
@@ -168,10 +168,10 @@ void x00_MoveOrbitGroupEvent(Obj *obj) {
 #endif
             break;
         case 2:
-            obj->unk30 += ((MOTION(obj)->startX << 16) - obj->unk30) >> 5;
-            obj->unk34 += ((MOTION(obj)->startY << 16) - obj->unk34) >> 5;
-            if (obj->unk30 >= (MOTION(obj)->startX << 16) - (22 << 16) &&
-                obj->unk30 <= (MOTION(obj)->startX << 16) + (22 << 16)) {
+            obj->originX += ((MOTION(obj)->startX << 16) - obj->originX) >> 5;
+            obj->originY += ((MOTION(obj)->startY << 16) - obj->originY) >> 5;
+            if (obj->originX >= (MOTION(obj)->startX << 16) - (22 << 16) &&
+                obj->originX <= (MOTION(obj)->startX << 16) + (22 << 16)) {
                 D_8009BCA1 = 1;
                 MOTION(obj)->phase[0] = 0;
                 MOTION(obj)->phase[1] = 0;
@@ -185,8 +185,8 @@ void x00_MoveOrbitGroupEvent(Obj *obj) {
 #endif
             break;
         case 3:
-            obj->unk30 += ((MOTION(obj)->startX << 16) - obj->unk30) / 8;
-            obj->unk34 += ((MOTION(obj)->startY << 16) - obj->unk34) / 8;
+            obj->originX += ((MOTION(obj)->startX << 16) - obj->originX) / 8;
+            obj->originY += ((MOTION(obj)->startY << 16) - obj->originY) / 8;
             if (MOTION(obj)->radius[0] < MOTION(obj)->initial[0]) MOTION(obj)->radius[0] += 4;
             if (MOTION(obj)->radius[1] < MOTION(obj)->initial[1]) MOTION(obj)->radius[1] += 2;
             if (MOTION(obj)->radius[2] < MOTION(obj)->initial[2]) MOTION(obj)->radius[2] += 4;
@@ -227,10 +227,10 @@ void x00_MoveOrbitGroupEvent(Obj *obj) {
                 MOTION(obj)->startX = 0;
                 obj->substate = 9;
             }
-            *(X00Position *)&obj->unk30 = *(X00Position *)&D_1F800168;
+            *(X00Position *)&obj->originX = *(X00Position *)&D_1F800168;
             break;
         case 5:
-            *(X00Position *)&obj->unk30 = *(X00Position *)&D_1F800168;
+            *(X00Position *)&obj->originX = *(X00Position *)&D_1F800168;
             if (D_8009BC98[0] == 4) {
                 MOTION(obj)->sound = Sound_PlayGetChannel(0x36);
                 obj->substate++;
@@ -258,12 +258,12 @@ void x00_MoveOrbitGroupEvent(Obj *obj) {
             delta = (Rand() & 7) - 1;
             MOTION(obj)->radius[1] += delta;
             MOTION(obj)->radius[2] += Rand() & 7;
-            obj->unk30 += (Rand() & 3) << 16;
-            obj->unk34 -= ((Rand() & 15) - 8) << 14;
+            obj->originX += (Rand() & 3) << 16;
+            obj->originY -= ((Rand() & 15) - 8) << 14;
             obj->scale = (MOTION(obj)->radius[2] << 6) + 4096;
             break;
         case 9:
-            *(X00Position *)&obj->unk30 = *(X00Position *)&D_1F800168;
+            *(X00Position *)&obj->originX = *(X00Position *)&D_1F800168;
             obj->scale -= 32;
             if (--MOTION(obj)->timer == 0) {
                 Sound_SendCommand1000(MOTION(obj)->sound);
@@ -289,17 +289,17 @@ void x00_MoveOrbitGroupEvent(Obj *obj) {
             break;
 #endif
         }
-        obj->xRef->w = obj->unk30;
-        obj->y.w = obj->unk34;
-        obj->xRef2->w = obj->unk38;
+        obj->xRef->w = obj->originX;
+        obj->y.w = obj->originY;
+        obj->xRef2->w = obj->originZ;
     } else {
         parent = obj->parent;
         for (i = 0; i < 12; i++) {
             ((s16 *)&obj->animSelect)[i] = ((s16 *)&parent->animSelect)[i];
         }
-        obj->xRef->w = parent->unk30;
-        obj->y.w = parent->unk34;
-        obj->xRef2->w = parent->unk38;
+        obj->xRef->w = parent->originX;
+        obj->y.w = parent->originY;
+        obj->xRef2->w = parent->originZ;
         obj->scale = parent->scale;
     }
     obj->xRef->w += Math_SinTableScale(MOTION(obj)->phase[0], MOTION(obj)->radius[0]) << 16;
@@ -342,7 +342,7 @@ void x00_SpawnOrbitGroup(s16 x, s16 y, s16 z, u8 subtype) {
     }
 #endif
     *(s8 *)&parent->unk1D = -1;
-    *(X00Position *)&parent->unk30 = *(X00Position *)&parent->x;
+    *(X00Position *)&parent->originX = *(X00Position *)&parent->x;
     parent->anim = D_8013A500[0];
     parent->parent = parent;
     motion = MOTION(parent);
@@ -370,7 +370,7 @@ void x00_SpawnOrbitGroup(s16 x, s16 y, s16 z, u8 subtype) {
         child->subtype = subtype + 1;
         *(X00Position *)&child->x = *(X00Position *)&parent->x;
         *(s8 *)&child->unk1D = -1;
-        *(X00Position *)&child->unk30 = *(X00Position *)&child->x;
+        *(X00Position *)&child->originX = *(X00Position *)&child->x;
         child->anim = D_8013A4FC;
         parent->child = child;
         child->parent = parent;
@@ -476,10 +476,10 @@ void x00_SetSubtypeAnimRunSubtype(Obj *obj) {
     case 0:
         obj->health = 10;
         obj->unk9A = 0;
-        obj->unk1E = 12;
+        obj->tpage = 12;
         obj->depth = -5;
-        obj->unkD = 0;
-        obj->unkA = 0;
+        obj->renderFlags = 0;
+        obj->drawMode = 0;
         obj->dirFlags = 0;
         obj->state++;
         obj->anim = D_8013A55C[obj->subtype];
@@ -509,10 +509,10 @@ void x00_DelayMoveSpriteUpwardAlt(Obj *obj) {
     case 0:
         if (obj->timer == 0) {
             obj->state++;
-            obj->unk1E = 9;
-            obj->unkA = 3;
+            obj->tpage = 9;
+            obj->drawMode = 3;
             obj->scale = 0xAC8;
-            obj->unkD = 0;
+            obj->renderFlags = 0;
             obj->depth = -10;
             obj->anim = D_8013A58C[obj->variant];
             obj->model = D_1F8002D4[0];
@@ -520,28 +520,28 @@ void x00_DelayMoveSpriteUpwardAlt(Obj *obj) {
             switch (obj->subtype) {
             case 0:
                 obj->rot = 64;
-                obj->unk84 = -2;
+                obj->rotX = -2;
                 obj->velX = 256;
                 obj->velX2 = -8;
                 obj->velY = 256;
                 break;
             case 1:
                 obj->rot = -64;
-                obj->unk84 = 2;
+                obj->rotX = 2;
                 obj->velX = -256;
                 obj->velX2 = 8;
                 obj->velY = 192;
                 break;
             case 2:
                 obj->rot = -96;
-                obj->unk84 = 2;
+                obj->rotX = 2;
                 obj->velX = 256;
                 obj->velX2 = -8;
                 obj->velY = 128;
                 break;
             case 3:
                 obj->rot = 96;
-                obj->unk84 = -2;
+                obj->rotX = -2;
                 obj->velX = -256;
                 obj->velX2 = 8;
                 obj->velY = 128;
@@ -563,15 +563,15 @@ void x00_DelayMoveSpriteUpwardAlt(Obj *obj) {
             } else if (obj->velX2 > 0 && obj->velX >= 256) {
                 obj->velX2 = obj->velX2 * -1;
             }
-            obj->rot += obj->unk84;
+            obj->rot += obj->rotX;
             switch (obj->subtype) {
             case 0:
             case 1:
-                if (obj->rot >= 64 || obj->rot <= -64) obj->unk84 = -obj->unk84;
+                if (obj->rot >= 64 || obj->rot <= -64) obj->rotX = -obj->rotX;
                 break;
             case 2:
             case 3:
-                if (obj->rot >= 96 || obj->rot <= -96) obj->unk84 = -obj->unk84;
+                if (obj->rot >= 96 || obj->rot <= -96) obj->rotX = -obj->rotX;
                 break;
             }
             if (++obj->timer >= 120) obj->state = 3;
@@ -620,10 +620,10 @@ void x00_RestartSpriteAnimPlayerState(Obj *obj) {
 
         obj->state = state + 1;
         obj->dirFlags = 0;
-        obj->unk1E = 12;
+        obj->tpage = 12;
         model = D_1F8002D4[0];
-        obj->unkD = 0;
-        obj->unkA = 0;
+        obj->renderFlags = 0;
+        obj->drawMode = 0;
         obj->depth = -7;
         animation = D_8013A460;
         obj->model = model;

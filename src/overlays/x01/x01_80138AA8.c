@@ -39,7 +39,7 @@ void x01_SelectMsgFacingReleasePlayer(Obj *obj) {
             }
             /* Commit the pose and direction before loading the animation. */
             do {
-                *(s16 *)&obj->unkAC = 15;
+                *(s16 *)&obj->actionId = 15;
                 obj->dirFlags = obj->onFlaggedCell & 1;
             } while (0);
             obj->anim = D_8013EE44;
@@ -59,7 +59,7 @@ void x01_SelectMsgFacingReleasePlayer(Obj *obj) {
             do {
                 u16 restore = obj->health;
 
-                *(s16 *)&obj->unkAC = 10;
+                *(s16 *)&obj->actionId = 10;
                 obj->dirFlags = restore;
             } while (0);
             obj->anim = D_8013EE30;
@@ -81,27 +81,27 @@ void x01_InitVariantSelectInteractHandler(Obj *obj) {
 
     switch (state) {
     case 0:
-        obj->unk6C = 8;
+        obj->boxHalfW = 8;
         obj->state = state + 1;
-        obj->unk70 = 8;
+        obj->boxHalfH = 8;
         obj->active = 2;
         obj->depth = -6;
-        obj->unk6E = 16;
-        obj->unk72 = 16;
-        obj->unk1E = 5;
+        obj->boxW = 16;
+        obj->boxH = 16;
+        obj->tpage = 5;
         variant = obj->variant;
-        obj->unkD = 0;
+        obj->renderFlags = 0;
         /* Keep the facing read and animation store ahead of the progress check. */
         obj->health = *(volatile u16 *)&obj->dirFlags;
         obj->model = D_1F8002F0[0];
-        *(s16 *)&obj->unkAC = variant;
+        *(s16 *)&obj->actionId = variant;
         *(void *volatile *)&obj->anim = D_8013EE08[variant];
         obj->brightness = 0;
         if (D_8009C127 == 255) {
             if (obj->variant) {
                 obj->state = 3;
             } else {
-                *(s16 *)&obj->unkAC = 10;
+                *(s16 *)&obj->actionId = 10;
                 obj->anim = D_8013EE30;
                 Anim_ReloadCountdown(obj);
                 obj->brightness = 1;
@@ -147,7 +147,7 @@ void x01_SpawnTargetAreaTriggerProg(X01Trigger *trigger) {
         if (obj) {
             obj->active = 1;
             obj->type = OBJ_ENEMY_X01_STAGE_MODEL_ACTOR;
-            obj->unkA = 2;
+            obj->drawMode = 2;
             obj->x.h.i = 4187;
             obj->y.h.i = -1286;
             obj->dirFlags = 0;
@@ -295,10 +295,10 @@ void x01_ShowMsgStageLaunchTarget(X01Trigger *trigger) {
     case 2:
         switch (obj->substate2) {
         case 0:
-            obj->unk8 = 32;
+            obj->clut = 32;
             /* Clear rotation and velocity before calculating X and then Y. */
             *(volatile s32 *)&target->rot = 0;
-            target->unk69 = 0;
+            target->hitFlag = 0;
             target->velY2 = -768;
             *(volatile s16 *)&target->velY = 0;
             *(volatile s16 *)&target->velX = (D_800A53D8[1] - target->xRef->h.i) * 8;
@@ -313,12 +313,12 @@ void x01_ShowMsgStageLaunchTarget(X01Trigger *trigger) {
                 obj->substate2 = 2;
             }
             messageId = 19;
-            if (!--obj->unk8) {
+            if (!--obj->clut) {
 #ifdef VERSION_JP
                 D_800A539C = 1;
                 D_800A539D = 0;
                 D_800A539E = 0;
-                target->unk69 = 0;
+                target->hitFlag = 0;
                 target->velX = 0;
                 target->velY = 0;
                 target->velX2 = 0;
@@ -346,7 +346,7 @@ void x01_ShowMsgStageLaunchTarget(X01Trigger *trigger) {
                     value = 0xFFFF;
                     linked->dirFlags = value;
                     value = 3;
-                    target->unk69 = 0;
+                    target->hitFlag = 0;
                     target->velX = 0;
                     target->velY = 0;
                     target->velX2 = 0;
@@ -375,12 +375,12 @@ void x01_ShowMsgStageLaunchTarget(X01Trigger *trigger) {
             Obj_ApplyVelocity(target);
             target->y.w += target->velY2 * 256;
             target->velY2 += 48;
-            if (!--obj->unk8) {
+            if (!--obj->clut) {
 #ifdef VERSION_JP
                 D_800A539C = 1;
                 D_800A539D = 0;
                 D_800A539E = 0;
-                target->unk69 = 0;
+                target->hitFlag = 0;
                 target->velX = 0;
                 target->velY = 0;
                 target->velX2 = 0;
@@ -412,7 +412,7 @@ void x01_ShowMsgStageLaunchTarget(X01Trigger *trigger) {
                     value = 0xFFFF;
                     linked->dirFlags = value;
                     value = 3;
-                    target->unk69 = 0;
+                    target->hitFlag = 0;
                     target->velX = 0;
                     target->velY = 0;
                     target->velX2 = 0;
@@ -457,7 +457,7 @@ void x01_SpawnTriggerTargetLinkSecond(X01Trigger *trigger) {
         if (target) {
             target->active = 1;
             target->type = OBJ_ENEMY_X01_STAGE_MODEL_ACTOR;
-            target->unkA = 2;
+            target->drawMode = 2;
             target->x.h.i = 2765;
             target->dirFlags = 0;
             target->subtype = 0;
@@ -470,7 +470,7 @@ void x01_SpawnTriggerTargetLinkSecond(X01Trigger *trigger) {
         if (partner) {
             partner->active = 1;
             partner->type = OBJ_ENEMY_X01_TWO_SUBTYPE_ACTOR;
-            partner->unkA = 2;
+            partner->drawMode = 2;
             partner->x.h.i = 2472;
             partner->dirFlags = 0;
             partner->subtype = 0;
@@ -501,7 +501,7 @@ s32 x01_EnableAreaEventPlayerIn(Obj *obj) {
     if (D_800A5401 == 0 || (u32)((u16)D_800A53D8[1] - 2733) >= 64 || g_PlayerY < -271) {
         goto done;
     }
-    if (obj->unk2C != 0) {
+    if (obj->animTimer != 0) {
         success = 1;
         goto done;
     }
@@ -513,7 +513,7 @@ s32 x01_EnableAreaEventPlayerIn(Obj *obj) {
             success = 1;
             D_8009BCAA = 1;
             D_800A5458 = 1;
-            obj->unk2C = 1;
+            obj->animTimer = 1;
         }
 #ifndef VERSION_JP
     }
@@ -577,7 +577,7 @@ void x01_FaceTargetMsgModeOpen(Obj *obj) {
                 D_800A539C = 1;
                 D_800A539D = 0;
                 D_800A539E = 0;
-                obj->unk2C = 0;
+                obj->animTimer = 0;
                 D_8009BCA7 = 0;
                 D_8009BCA6 = 0;
                 D_8009BCAA = 0;
@@ -610,7 +610,7 @@ void x01_ActivateTriggerTargetCouldSpawned(Obj *obj) {
                 child->active = 1;
                 child->type = OBJ_ENEMY_X01_DISPATCH_MOVE;
                 child->dirFlags = 1;
-                child->unkA = 2;
+                child->drawMode = 2;
                 child->x.h.i = 4187;
                 child->y.h.i = -376;
                 child->subtype = 0;
@@ -628,7 +628,7 @@ void x01_ActivateTriggerTargetCouldSpawned(Obj *obj) {
                 child->active = 1;
                 child->type = OBJ_ENEMY_X01_DISPATCH_MOVE;
                 child->dirFlags = 1;
-                child->unkA = 2;
+                child->drawMode = 2;
                 child->x.h.i = 4187;
                 child->y.h.i = -376;
                 child->subtype = 0;
@@ -645,7 +645,7 @@ void x01_ActivateTriggerTargetCouldSpawned(Obj *obj) {
             child->active = 1;
             child->type = OBJ_ENEMY_X01_DISPATCH_MOVE;
             child->dirFlags = 1;
-            child->unkA = 2;
+            child->drawMode = 2;
             child->x.h.i = 4187;
             child->y.h.i = -1748;
             child->subtype = 0;
@@ -905,7 +905,7 @@ void x01_RunOneTwoConversationsRestore(Obj *obj) {
             case 254:
                 target->substate = 1;
                 target->substate2 = 0;
-                obj->unk8 = 4;
+                obj->clut = 4;
                 obj->substate = 6;
                 break;
             case 255:
@@ -914,20 +914,20 @@ void x01_RunOneTwoConversationsRestore(Obj *obj) {
                 target->substate2 = 0;
                 Inventory_Add(102, 1, 1);
                 Audio_InvalidateAndRestart(181, 0);
-                obj->unk8 = 180;
+                obj->clut = 180;
                 obj->substate = 5;
                 break;
             }
         }
         break;
     case 5:
-        if (--obj->unk8 <= 0) {
-            obj->unk8 = 120;
+        if (--obj->clut <= 0) {
+            obj->clut = 120;
             obj->substate++;
         }
         break;
     case 6:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             result = &D_8009C247;
             D_8009BCA7 = 0;
             D_8009BCA6 = 0;
@@ -1099,7 +1099,7 @@ void x01_LinkTwoTargetsSpawnThirty(Obj *obj) {
             first->active = 1;
             first->type = 6;
             first->dirFlags = 0;
-            first->unkA = 16;
+            first->drawMode = 16;
             first->subtype = 0;
             first->variant = 0;
             first->depth = 0;
@@ -1123,7 +1123,7 @@ void x01_LinkTwoTargetsSpawnThirty(Obj *obj) {
             second->active = 1;
             second->type = 6;
             second->dirFlags = 0;
-            second->unkA = 16;
+            second->drawMode = 16;
             second->subtype = 1;
             second->variant = 0;
             second->depth = 0;
@@ -1297,7 +1297,7 @@ void x01_InitFirstInputTriggerRun(X01Trigger *trigger) {
                 if (obj) {
                     obj->active = 1;
                     obj->type = OBJ_ENEMY_X01_STAGE_MODEL_ACTOR;
-                    obj->unkA = 2;
+                    obj->drawMode = 2;
                     obj->x.h.i = 4187;
                     obj->y.h.i = -1286;
                     obj->dirFlags = 0;
@@ -1391,7 +1391,7 @@ void x01_InitSecondInputTriggerRun(Obj *obj) {
             if (D_800A5401 == 0 || (u32)((u16)D_800A53D8[1] - 2733) >= 64 || g_PlayerY < -271) {
                 goto done;
             }
-            if (obj->unk2C != 0) {
+            if (obj->animTimer != 0) {
                 success = 1;
                 goto done;
             }
@@ -1403,7 +1403,7 @@ void x01_InitSecondInputTriggerRun(Obj *obj) {
                     success = 1;
                     D_8009BCAA = 1;
                     D_800A5458 = 1;
-                    obj->unk2C = 1;
+                    obj->animTimer = 1;
                 }
 #ifndef VERSION_JP
             }
@@ -1507,7 +1507,7 @@ void x01_StartSpawnTimerOn32(Obj *obj) {
         work[1] = 0;
         work[2] = 0;
         /* Set the delay before checking the progress flag. */
-        *(volatile s16 *)&obj->unk8 = D_8013BD38[Rand() & 7];
+        *(volatile s16 *)&obj->clut = D_8013BD38[Rand() & 7];
         if (D_8009C11D) {
             obj->state++;
         } else {
@@ -1521,16 +1521,16 @@ void x01_StartSpawnTimerOn32(Obj *obj) {
         }
         if (!(position & 31)) {
             work[1] = 1;
-            if (--obj->unk8 != -1) {
+            if (--obj->clut != -1) {
                 break;
             }
         } else {
-            if (work[1] != 1 || --obj->unk8 != -1) {
+            if (work[1] != 1 || --obj->clut != -1) {
                 break;
             }
             work[1] = 0;
         }
-        obj->unk8 = D_8013BD38[Rand() & 7];
+        obj->clut = D_8013BD38[Rand() & 7];
         child = Actor_AllocEnemy();
         if (child) {
             child->active = 2;
@@ -1564,14 +1564,14 @@ void x01_SpawnUpTwoObjsRandomized(Obj *obj) {
     switch (obj->state) {
     case 0:
         /* Start the timer before publishing the spawner. */
-        *(volatile s16 *)&obj->unk8 = 600;
-        *(s16 *)&obj->unkA = 0;
+        *(volatile s16 *)&obj->clut = 600;
+        *(s16 *)&obj->drawMode = 0;
         D_8009BCB0 = (u32)obj;
         obj->state++;
         break;
     case 1:
-        if (*(s16 *)&obj->unkA < 2 && --obj->unk8 == -1) {
-            obj->unk8 = D_8013BD58[Rand() & 3];
+        if (*(s16 *)&obj->drawMode < 2 && --obj->clut == -1) {
+            obj->clut = D_8013BD58[Rand() & 3];
             child = Actor_AllocEnemy();
             if (child) {
                 child->active = 2;
@@ -1583,7 +1583,7 @@ void x01_SpawnUpTwoObjsRandomized(Obj *obj) {
                 child->y.w = D_8013BD48[index].unk2 * 65536;
                 /* Store z before reloading the spawner to increment its count. */
                 *(volatile s32 *)&child->z.w = D_8013BD48[index].unk0 * 65536;
-                (*(s16 *)&((Obj *)D_8009BCB0)->unkA)++;
+                (*(s16 *)&((Obj *)D_8009BCB0)->drawMode)++;
             }
         }
         break;

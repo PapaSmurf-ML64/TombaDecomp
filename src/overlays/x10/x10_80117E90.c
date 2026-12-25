@@ -5,8 +5,8 @@ void x10_SetRotSubtypeBoundsUpdate(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
-        obj->unk84 = 24;
-        obj->unk88 = 0;
+        obj->rotX = 24;
+        obj->rotY = 0;
         obj->rot = obj->dirFlags << 4;
         switch (obj->subtype) {
         case 0:
@@ -15,42 +15,42 @@ void x10_SetRotSubtypeBoundsUpdate(Obj *obj) {
         case 9:
         case 10:
         case 11:
-            obj->unk6C = 20;
-            obj->unk6E = 40;
-            obj->unk70 = 24;
-            obj->unk72 = 48;
+            obj->boxHalfW = 20;
+            obj->boxW = 40;
+            obj->boxHalfH = 24;
+            obj->boxH = 48;
             break;
         case 1:
         case 7:
-            obj->unk6C = 36;
-            obj->unk6E = 54;
-            obj->unk70 = 38;
-            obj->unk72 = 70;
+            obj->boxHalfW = 36;
+            obj->boxW = 54;
+            obj->boxHalfH = 38;
+            obj->boxH = 70;
             break;
         case 2:
-            obj->unk6C = 16;
-            obj->unk6E = 44;
-            obj->unk70 = 32;
-            obj->unk72 = 62;
+            obj->boxHalfW = 16;
+            obj->boxW = 44;
+            obj->boxHalfH = 32;
+            obj->boxH = 62;
             break;
         case 5:
-            obj->unk6C = 16;
-            obj->unk6E = 40;
-            obj->unk70 = 32;
-            obj->unk72 = 64;
+            obj->boxHalfW = 16;
+            obj->boxW = 40;
+            obj->boxHalfH = 32;
+            obj->boxH = 64;
             break;
         case 6:
         case 8:
-            obj->unk6C = 22;
-            obj->unk6E = 44;
-            obj->unk70 = 20;
-            obj->unk72 = 40;
+            obj->boxHalfW = 22;
+            obj->boxW = 44;
+            obj->boxHalfH = 20;
+            obj->boxH = 40;
             break;
         case 12:
-            obj->unk6C = 28;
-            obj->unk6E = 38;
-            obj->unk70 = 32;
-            obj->unk72 = 54;
+            obj->boxHalfW = 28;
+            obj->boxW = 38;
+            obj->boxHalfH = 32;
+            obj->boxH = 54;
             break;
         }
         break;
@@ -118,8 +118,8 @@ void x10_UpdateMoveObjRunDelay(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
-        obj->unk84 = 0;
-        obj->unk88 = 0x400;
+        obj->rotX = 0;
+        obj->rotY = 0x400;
         obj->rot = 0;
         obj->active = 2;
         break;
@@ -179,18 +179,18 @@ void x10_InitObjBoundsVariantUpdate(Obj *obj) {
             s32 y = *height;
             volatile Obj *bounds = obj;
 
-            bounds->unk6C = 16;
-            bounds->unk6E = 32;
-            bounds->unk70 = 432;
-            bounds->unk72 = 432;
-            bounds->unk38 = 400;
+            bounds->boxHalfW = 16;
+            bounds->boxW = 32;
+            bounds->boxHalfH = 432;
+            bounds->boxH = 432;
+            bounds->originZ = 400;
             bounds->onFlaggedCell = 0;
-            obj->unk34 = y - 24;
+            obj->originY = y - 24;
         } else {
             obj->active = 2;
         }
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->rotX = 0;
+        obj->rotY = 0;
         obj->rot = 0;
         break;
     }

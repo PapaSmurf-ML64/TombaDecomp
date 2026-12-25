@@ -70,7 +70,7 @@ void x09_WaitStartFlagSetUp(Obj *obj) {
         Obj_DispatchIfVisible(obj);
         break;
     case 4:
-        obj->unk1E = 1;
+        obj->tpage = 1;
         obj->substate++;
         if (obj->subtype == 0) {
             obj->subtype = 0;
@@ -119,8 +119,8 @@ void x09_InitUpdateSpritePairResuming(Obj *obj) {
         case 1:
             obj->state = state + 1;
             obj->substate = 0;
-            obj->unk84 = 0;
-            obj->unk88 = 0;
+            obj->rotX = 0;
+            obj->rotY = 0;
             obj->rot = 0;
             obj->unk5C = obj->x.h.i;
             *(s32 *)obj->pad60 = obj->y.h.i;
@@ -312,19 +312,19 @@ void x09_DecodeScaleRotTwoNibbles(Obj *obj) {
     switch (state) {
     case 0:
         obj->state = state + 1;
-        obj->unk1E = 10;
-        obj->unkD = 1;
-        obj->unk8 = ((D_80129EFC[obj->subtype] + obj->variant) << 6) |
+        obj->tpage = 10;
+        obj->renderFlags = 1;
+        obj->clut = ((D_80129EFC[obj->subtype] + obj->variant) << 6) |
                     ((D_80129EF4[obj->subtype] >> 4) & 0x3F);
         obj->model = D_1F8002C8[3];
         obj->anim = D_80129EE8[obj->subtype][0];
-        scale = *(u8 *)&obj->unk6C >> 4;
+        scale = *(u8 *)&obj->boxHalfW >> 4;
         if (scale < 12) {
             obj->scale = 0x1000 + scale * 1024;
         } else {
             obj->scale = 0x1000 - (scale - 11) * 512;
         }
-        rotation = *(u8 *)&obj->unk6C & 15;
+        rotation = *(u8 *)&obj->boxHalfW & 15;
         if (rotation < 8) {
             obj->rot = rotation * 4;
         } else {

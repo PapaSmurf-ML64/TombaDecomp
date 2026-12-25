@@ -21,18 +21,18 @@ void x03_PathSelect(Obj *obj) {
     case 2:
     case 3:
     case 4:
-        obj->unkB = 1;
+        obj->fixedDepth = 1;
         obj->depth = 4;
         obj->z.w = 0;
         break;
     case 5:
     case 6:
-        obj->unkB = 0;
+        obj->fixedDepth = 0;
         obj->depth = 0;
         obj->z.w = 45 * 65536;
         break;
     case 7:
-        obj->unkB = 0;
+        obj->fixedDepth = 0;
         obj->depth = 0;
         obj->z.w = 90 * 65536;
         break;
@@ -54,8 +54,8 @@ void x03_PathMove(Obj *obj) {
             break;
         }
         obj->state++;
-        obj->unk1E = 8;
-        obj->unkD = 128;
+        obj->tpage = 8;
+        obj->renderFlags = 128;
         obj->model = D_1F8002D4[0];
         obj->anim = D_80138264[obj->variant];
         obj->scale = 0x1400;
@@ -311,13 +311,13 @@ void x03_SetPalDepthChooseDrift(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
-        obj->unkD = 129;
+        obj->renderFlags = 129;
         if (g_Area == 3) {
-            obj->unk1E = 8;
-            obj->unk8 = 0x780C;
+            obj->tpage = 8;
+            obj->clut = 0x780C;
         } else {
-            obj->unk1E = 9;
-            obj->unk8 = 0x780B;
+            obj->tpage = 9;
+            obj->clut = 0x780B;
         }
         obj->model = D_1F8002D4[0];
         obj->anim = D_80138290[obj->variant];
@@ -355,9 +355,9 @@ void x03_SetUpUpdateSpriteEvent(Obj *obj) {
             void *animation;
 
             obj->state = state + 1;
-            obj->unk1E = 14;
-            obj->unkD = 0x81;
-            obj->unk8 = 0x7C0E;
+            obj->tpage = 14;
+            obj->renderFlags = 0x81;
+            obj->clut = 0x7C0E;
             model = D_1F8002D4[0];
             animation = D_8013828C[0];
             obj->model = model;
@@ -385,8 +385,8 @@ void x03_AnimSpritePulseScaleHeight(Obj *obj) {
     case 0:
 #ifdef VERSION_JP
         obj->state++;
-        obj->unk1E = 13;
-        obj->unkD = 128;
+        obj->tpage = 13;
+        obj->renderFlags = 128;
         obj->model = D_1F8002D4[0];
         obj->anim = D_80138238[obj->variant];
         Anim_ReloadCountdown(obj);
@@ -404,13 +404,13 @@ void x03_AnimSpritePulseScaleHeight(Obj *obj) {
         }
         obj->state++;
         if (!obj->variant) {
-            obj->unkD = 128;
-            obj->unk1E = 8;
+            obj->renderFlags = 128;
+            obj->tpage = 8;
             obj->scale = 0x2000;
         } else {
-            obj->unkD = 129;
-            obj->unk8 = 0x7811;
-            obj->unk1E = 9;
+            obj->renderFlags = 129;
+            obj->clut = 0x7811;
+            obj->tpage = 9;
             obj->scale = 0x1800;
         }
         obj->model = D_1F8002D4[0];
@@ -447,19 +447,19 @@ void x03_AnimSpritePulseScaleHeight(Obj *obj) {
             switch (obj->substate2) {
             case 0:
                 obj->substate2++;
-                obj->unk22 = 60;
+                obj->timer2 = 60;
                 break;
             case 1:
-                if (--obj->unk22 == -1) {
-                    obj->unk22 = 60;
+                if (--obj->timer2 == -1) {
+                    obj->timer2 = 60;
                     obj->substate2++;
                 } else {
                     obj->y.w -= 8192;
                 }
                 break;
             case 2:
-                if (--obj->unk22 == -1) {
-                    obj->unk22 = 60;
+                if (--obj->timer2 == -1) {
+                    obj->timer2 = 60;
                     obj->substate2--;
                 } else {
                     obj->y.w += 8192;
@@ -489,19 +489,19 @@ void x03_ResetMotionRecordObjsPos(Obj *obj) {
     Obj *parent = obj->parent;
 
     obj->active = 2;
-    obj->unk84 = 0;
-    obj->unk88 = 0;
+    obj->rotX = 0;
+    obj->rotY = 0;
     obj->rot = 0;
     obj->velX2 = 0;
     if (parent != NULL) {
-        obj->unk30 = (s32)((u32)obj->x.w - (u32)parent->x.w);
-        obj->unk34 = (s32)((u32)obj->y.w - (u32)parent->y.w);
-        obj->unk38 = (s32)((u32)obj->z.w - (u32)parent->z.w);
+        obj->originX = (s32)((u32)obj->x.w - (u32)parent->x.w);
+        obj->originY = (s32)((u32)obj->y.w - (u32)parent->y.w);
+        obj->originZ = (s32)((u32)obj->z.w - (u32)parent->z.w);
         if (obj->child == NULL) {
-            obj->unk6C = 20;
-            obj->unk6E = 40;
-            obj->unk70 = 15;
-            obj->unk72 = 30;
+            obj->boxHalfW = 20;
+            obj->boxW = 40;
+            obj->boxHalfH = 15;
+            obj->boxH = 30;
             obj->active = 1;
         }
     }
@@ -547,10 +547,10 @@ void x03_InitLinksRotTblsOffsets(Obj *obj) {
             angles->scaleZ = D_80134C8C[obj->subtype];
             child = link->child;
             if (!child) {
-                link->unk6C = 20;
-                link->unk6E = 40;
-                link->unk70 = 15;
-                link->unk72 = 30;
+                link->boxHalfW = 20;
+                link->boxW = 40;
+                link->boxHalfH = 15;
+                link->boxH = 30;
             } else {
                 link->active = 2;
             }
@@ -559,9 +559,9 @@ void x03_InitLinksRotTblsOffsets(Obj *obj) {
             if (!link) {
                 break;
             }
-            prev->unk30 = (s32)((u32)link->x.w - (u32)x);
-            prev->unk34 = (s32)((u32)link->y.w - (u32)y);
-            prev->unk38 = (s32)((u32)link->z.w - (u32)z);
+            prev->originX = (s32)((u32)link->x.w - (u32)x);
+            prev->originY = (s32)((u32)link->y.w - (u32)y);
+            prev->originZ = (s32)((u32)link->z.w - (u32)z);
             prev = link;
         }
     }
@@ -602,9 +602,9 @@ void x03_RotLinkParentAddSmaller(Obj *obj) {
         rotation[1] = 0;
         rotation[2] = obj->rot;
         RotMatrix(rotation, matrix);
-        in[0] = obj->unk30;
-        in[1] = obj->unk34;
-        in[2] = obj->unk38;
+        in[0] = obj->originX;
+        in[1] = obj->originY;
+        in[2] = obj->originZ;
         ApplyMatrixLV(matrix, in, out);
         obj->x.w = parent->x.w + out[0];
         obj->y.w = parent->y.w + out[1];
@@ -639,13 +639,13 @@ void x03_PickMotionLastLinksContacts(Obj *obj) {
     for (;;) {
         if (!link->child) {
             active = 0;
-            switch (link->unk69) {
+            switch (link->hitFlag) {
             case 1:
             case 3:
             case 4:
                 if (!obj->unkB6) {
                     active = 1;
-                    obj->animSelect = link->unk69;
+                    obj->animSelect = link->hitFlag;
                     obj->unkB6 = 4;
                 }
                 break;
@@ -668,7 +668,7 @@ void x03_PickMotionLastLinksContacts(Obj *obj) {
                 }
                 break;
             }
-            link->unk69 = 0;
+            link->hitFlag = 0;
             link->onFlaggedCell = 0;
             obj->dirFlags = link->dirFlags;
             break;
@@ -718,12 +718,12 @@ void x03_PickMotionLastLinksContacts(Obj *obj) {
         }
         RotMatrix(rotation, matrix);
         if (!link->child) {
-            link->unk84 = D_80134C94[link->subtype][0] + rotation[0];
-            link->unk88 = D_80134C96[link->subtype][0] + rotation[1];
+            link->rotX = D_80134C94[link->subtype][0] + rotation[0];
+            link->rotY = D_80134C96[link->subtype][0] + rotation[1];
             link->rot = D_80134C98[link->subtype][0] + rotation[2] + *angles->roll;
         } else {
-            link->unk84 = rotation[0];
-            link->unk88 = rotation[1];
+            link->rotX = rotation[0];
+            link->rotY = rotation[1];
             link->rot = rotation[2];
         }
         if ((u16)*++angles->x == 0x8000) {
@@ -741,9 +741,9 @@ void x03_PickMotionLastLinksContacts(Obj *obj) {
         scaleX++;
         scaleY++;
         scaleZ++;
-        in[0] = link->unk30;
-        in[1] = link->unk34;
-        in[2] = link->unk38;
+        in[0] = link->originX;
+        in[1] = link->originY;
+        in[2] = link->originZ;
         ApplyMatrixLV(matrix, in, out);
         x += out[0];
         y += out[1];
@@ -774,19 +774,19 @@ void x03_ChooseChainInitUpdateArea(Obj *obj) {
                 Obj *parent = obj->parent;
 
                 obj->active = 2;
-                obj->unk84 = 0;
-                obj->unk88 = 0;
+                obj->rotX = 0;
+                obj->rotY = 0;
                 obj->rot = 0;
                 obj->velX2 = 0;
                 if (parent != NULL) {
-                    obj->unk30 = (s32)((u32)obj->x.w - (u32)parent->x.w);
-                    obj->unk34 = (s32)((u32)obj->y.w - (u32)parent->y.w);
-                    obj->unk38 = (s32)((u32)obj->z.w - (u32)parent->z.w);
+                    obj->originX = (s32)((u32)obj->x.w - (u32)parent->x.w);
+                    obj->originY = (s32)((u32)obj->y.w - (u32)parent->y.w);
+                    obj->originZ = (s32)((u32)obj->z.w - (u32)parent->z.w);
                     if (obj->child == NULL) {
-                        obj->unk6C = 20;
-                        obj->unk6E = 40;
-                        obj->unk70 = 15;
-                        obj->unk72 = 30;
+                        obj->boxHalfW = 20;
+                        obj->boxW = 40;
+                        obj->boxHalfH = 15;
+                        obj->boxH = 30;
                         obj->active = 1;
                     }
                 }
@@ -839,12 +839,12 @@ s32 x03_SignalPlayerStateSlideLeft(Obj *obj) {
             }
             if (D_800A543A == 2) {
                 obj->substate2++;
-                obj->unk30 = 0;
+                obj->originX = 0;
                 return 2;
             }
             if (!D_8009BCA2) {
                 obj->substate2 = 3;
-                obj->unk30 = 0;
+                obj->originX = 0;
                 obj->xRef->h.i -= 32;
                 return 2;
             }
@@ -852,8 +852,8 @@ s32 x03_SignalPlayerStateSlideLeft(Obj *obj) {
         break;
     case 1:
         obj->xRef->w -= 98304;
-        obj->unk30 -= 98304;
-        if ((obj->unk30 >> 16) <= -32) {
+        obj->originX -= 98304;
+        if ((obj->originX >> 16) <= -32) {
             obj->substate2++;
         }
         break;
@@ -869,8 +869,8 @@ s32 x03_SignalPlayerStateSlideLeft(Obj *obj) {
         break;
     case 4:
         obj->xRef->w += 98304;
-        obj->unk30 += 98304;
-        if (obj->unk30 >= 0) {
+        obj->originX += 98304;
+        if (obj->originX >= 0) {
             obj->substate2 = 0;
         }
         break;
@@ -887,8 +887,8 @@ void x03_CoordPairedObjsPausePlayer(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->rotX = 0;
+        obj->rotY = 0;
         obj->rot = 0;
         break;
     case 1:
@@ -905,11 +905,11 @@ void x03_CoordPairedObjsPausePlayer(Obj *obj) {
                 }
 #else
                     if (D_8009C135 != 255) {
-                        obj->unk7 = 4;
+                        obj->substate3 = 4;
                         *(s16 *)((u8 *)obj + 0xAC) = 41;
                     }
                 } else if (!D_8009C135) {
-                    obj->unk7 = 1;
+                    obj->substate3 = 1;
                     *(s16 *)((u8 *)obj + 0xAC) = 41;
                 }
 #endif
@@ -919,16 +919,16 @@ void x03_CoordPairedObjsPausePlayer(Obj *obj) {
             switch (obj->substate2) {
             case 0:
                 obj->substate2 = obj->parent->substate2;
-                obj->unk30 = 0;
+                obj->originX = 0;
                 if (obj->substate2 == 3) {
-                    obj->unk30 = 0;
+                    obj->originX = 0;
                     obj->xRef->h.i += 32;
                 }
                 break;
             case 1:
                 obj->xRef->w += 98304;
-                obj->unk30 += 98304;
-                if ((obj->unk30 >> 16) >= 32) {
+                obj->originX += 98304;
+                if ((obj->originX >> 16) >= 32) {
                     obj->substate2++;
                 }
                 break;
@@ -938,8 +938,8 @@ void x03_CoordPairedObjsPausePlayer(Obj *obj) {
                 break;
             case 4:
                 obj->xRef->w -= 98304;
-                obj->unk30 -= 98304;
-                if ((obj->unk30 >> 16) <= 0) {
+                obj->originX -= 98304;
+                if ((obj->originX >> 16) <= 0) {
                     obj->substate2 = 0;
                 }
                 break;
@@ -958,10 +958,10 @@ void x03_CoordPairedObjsPausePlayer(Obj *obj) {
                 if (D_800A53D8[1] < 37) {
                     D_800A53D8[1] = 37;
                 }
-                obj->unk88 = 0;
+                obj->rotY = 0;
                 break;
             case 2:
-                obj->unk88 = 1024;
+                obj->rotY = 1024;
                 break;
             }
             break;
@@ -971,10 +971,10 @@ void x03_CoordPairedObjsPausePlayer(Obj *obj) {
                 obj->substate2 = obj->parent->substate2;
                 break;
             case 1:
-                obj->unk88 = 0;
+                obj->rotY = 0;
                 break;
             case 2:
-                obj->unk88 = 3072;
+                obj->rotY = 3072;
                 break;
             }
             break;
@@ -991,11 +991,11 @@ void x03_CoordPairedObjsPausePlayer(Obj *obj) {
 #else
             if (D_8009C62B & 2) {
                 if (state == 2 && D_8009C1B6 != 255) {
-                    obj->unk7 = 4;
+                    obj->substate3 = 4;
                     *(s16 *)((u8 *)obj + 0xAC) = 170;
                 }
             } else if (state == 1 && !D_8009C1B6) {
-                obj->unk7 = 1;
+                obj->substate3 = 1;
                 *(s16 *)((u8 *)obj + 0xAC) = 170;
             }
 #endif
@@ -1004,16 +1004,16 @@ void x03_CoordPairedObjsPausePlayer(Obj *obj) {
             switch (obj->substate2) {
             case 0:
                 obj->substate2 = obj->parent->substate2;
-                obj->unk30 = 0;
+                obj->originX = 0;
                 if (obj->substate2 == 3) {
-                    obj->unk30 = 0;
+                    obj->originX = 0;
                     obj->xRef->h.i += 32;
                 }
                 break;
             case 1:
                 obj->xRef->w += 98304;
-                obj->unk30 += 98304;
-                if ((obj->unk30 >> 16) >= 32) {
+                obj->originX += 98304;
+                if ((obj->originX >> 16) >= 32) {
                     obj->substate2++;
                 }
                 break;
@@ -1023,8 +1023,8 @@ void x03_CoordPairedObjsPausePlayer(Obj *obj) {
                 break;
             case 4:
                 obj->xRef->w -= 98304;
-                obj->unk30 -= 98304;
-                if ((obj->unk30 >> 16) <= 0) {
+                obj->originX -= 98304;
+                if ((obj->originX >> 16) <= 0) {
                     obj->substate2 = 0;
                 }
                 break;
@@ -1035,17 +1035,17 @@ void x03_CoordPairedObjsPausePlayer(Obj *obj) {
 #ifdef VERSION_JP
             if (D_8009C441) {
                 if (state == 2) {
-                    obj->unk7 = 1;
+                    obj->substate3 = 1;
                 }
             } else if (state == 1) {
                 Audio_StartUncachedEntry(55, 0, 0);
             }
-            switch (obj->unk7) {
+            switch (obj->substate3) {
             case 0:
                 break;
             case 1:
                 if (D_8009C143 == 255) {
-                    obj->unk7 = 0;
+                    obj->substate3 = 0;
                     break;
                 }
                 Audio_InvalidateAndRestart(55, 0);
@@ -1053,28 +1053,28 @@ void x03_CoordPairedObjsPausePlayer(Obj *obj) {
                 D_8009BCAA = 1;
                 D_8009BCA6 = 1;
                 obj->timer = 240;
-                obj->unk7++;
+                obj->substate3++;
                 break;
             case 2:
                 if (--obj->timer == -1) {
-                    obj->unk7++;
+                    obj->substate3++;
                 }
                 break;
             case 3:
                 D_8009BCA7 = 0;
                 D_8009BCAA = 0;
                 D_8009BCA6 = 0;
-                obj->unk7 = 0;
+                obj->substate3 = 0;
                 break;
             }
 #else
             if (D_8009C441) {
                 if (state == 2 && D_8009C143 != 255) {
-                    obj->unk7 = 4;
+                    obj->substate3 = 4;
                     *(s16 *)((u8 *)obj + 0xAC) = 55;
                 }
             } else if (state == 1 && !D_8009C143) {
-                obj->unk7 = 1;
+                obj->substate3 = 1;
                 *(s16 *)((u8 *)obj + 0xAC) = 55;
             }
 #endif
@@ -1083,16 +1083,16 @@ void x03_CoordPairedObjsPausePlayer(Obj *obj) {
             switch (obj->substate2) {
             case 0:
                 obj->substate2 = obj->parent->substate2;
-                obj->unk30 = 0;
+                obj->originX = 0;
                 if (obj->substate2 == 3) {
-                    obj->unk30 = 0;
+                    obj->originX = 0;
                     obj->xRef->h.i += 32;
                 }
                 break;
             case 1:
                 obj->xRef->w += 98304;
-                obj->unk30 += 98304;
-                if ((obj->unk30 >> 16) >= 32) {
+                obj->originX += 98304;
+                if ((obj->originX >> 16) >= 32) {
                     obj->substate2++;
                 }
                 break;
@@ -1102,8 +1102,8 @@ void x03_CoordPairedObjsPausePlayer(Obj *obj) {
                 break;
             case 4:
                 obj->xRef->w -= 98304;
-                obj->unk30 -= 98304;
-                if ((obj->unk30 >> 16) <= 0) {
+                obj->originX -= 98304;
+                if ((obj->originX >> 16) <= 0) {
                     obj->substate2 = 0;
                 }
                 break;
@@ -1112,7 +1112,7 @@ void x03_CoordPairedObjsPausePlayer(Obj *obj) {
         }
 #ifndef VERSION_JP
         /* Keep the idle entry at index zero of the event table. */
-        switch (obj->unk7) {
+        switch (obj->substate3) {
         case 0:
             break;
         case 1:
@@ -1120,7 +1120,7 @@ void x03_CoordPairedObjsPausePlayer(Obj *obj) {
             D_8009BCAA = 1;
             D_8009BCA6 = 1;
             obj->timer = 300;
-            obj->unk7++;
+            obj->substate3++;
             Audio_StartUncachedEntry(*(s16 *)((u8 *)obj + 0xAC), 0, 0);
             break;
         case 4:
@@ -1128,13 +1128,13 @@ void x03_CoordPairedObjsPausePlayer(Obj *obj) {
             D_8009BCAA = 1;
             D_8009BCA6 = 1;
             obj->timer = 300;
-            obj->unk7++;
+            obj->substate3++;
             Audio_InvalidateAndRestart(*(s16 *)((u8 *)obj + 0xAC), 0);
             break;
         case 2:
         case 5:
             if (--obj->timer == -1) {
-                obj->unk7++;
+                obj->substate3++;
             }
             break;
         case 3:
@@ -1142,7 +1142,7 @@ void x03_CoordPairedObjsPausePlayer(Obj *obj) {
             D_8009BCA7 = 0;
             D_8009BCAA = 0;
             D_8009BCA6 = 0;
-            obj->unk7 = 0;
+            obj->substate3 = 0;
             break;
         }
 #endif
@@ -1160,12 +1160,12 @@ void x03_RockOnContactSpinDrop(Obj *obj) {
     switch (obj->substate) {
     case 0:
         obj->substate++;
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->rotX = 0;
+        obj->rotY = 0;
         obj->rot = 0;
         /* fall through */
     case 1:
-        if (obj->unk69) {
+        if (obj->hitFlag) {
             obj->velX = 1024;
             obj->animIndex = 1024;
             obj->velX2 = -128;
@@ -1183,7 +1183,7 @@ void x03_RockOnContactSpinDrop(Obj *obj) {
         if ((u16)(obj->velY + 255) >= 511) {
             obj->velY2 *= -1;
 #ifndef VERSION_JP
-            if (obj->unk69) {
+            if (obj->hitFlag) {
                 Pad_StartVibration(0, 0, 255, 4);
             }
 #endif
@@ -1217,14 +1217,14 @@ void x03_SetBoundsSubtypeTblClear(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
-        obj->unk6C = D_80134DBC[obj->subtype][0];
-        obj->unk6E = D_80134DBC[obj->subtype][1];
-        obj->unk72 = obj->unk70 = D_80134DBC[obj->subtype][2];
+        obj->boxHalfW = D_80134DBC[obj->subtype][0];
+        obj->boxW = D_80134DBC[obj->subtype][1];
+        obj->boxH = obj->boxHalfH = D_80134DBC[obj->subtype][2];
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
         x03_RockOnContactSpinDrop(obj);
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         break;
     case 2:
         break;
@@ -1239,8 +1239,8 @@ void x03_TriggerDampRotOnContact(Obj *obj) {
     switch (obj->substate) {
     case 0:
         obj->substate++;
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->rotX = 0;
+        obj->rotY = 0;
         obj->rot = 0;
         /* fall through */
     case 1:
@@ -1291,10 +1291,10 @@ void x03_SetBoundsUpdateSwingClearing(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
-        obj->unk6C = 13;
-        obj->unk6E = 28;
-        obj->unk70 = 0;
-        obj->unk72 = 46;
+        obj->boxHalfW = 13;
+        obj->boxW = 28;
+        obj->boxHalfH = 0;
+        obj->boxH = 46;
         obj->onFlaggedCell = 0;
         break;
     case 1:
@@ -1317,8 +1317,8 @@ s32 x03_PullPlayerTowardObjIncreasing(Obj *obj) {
     s32 angle;
 
     if (SquareRoot0(dx * dx + dy * dy) > 16) {
-        obj->unkB0 = Math_Atan2(dx, dy) & 255;
-        angle = (obj->unkB0 + 128) & 255;
+        obj->slopeAngle = Math_Atan2(dx, dy) & 255;
+        angle = (obj->slopeAngle + 128) & 255;
         dy = obj->velX * D_8007D788[angle] >> 12;
         dx = obj->velX * D_8007DB88[angle] >> 12;
         g_Player.xRef->w += dx * 256;
@@ -1348,8 +1348,8 @@ s32 x03_CheckPlayerEligibilityDepthApproach(Obj *obj) {
         dx = sp_CameraX - obj->xRef->h.i;
         dy = D_1F80016E - obj->y.h.i;
         angle = Math_Atan2(dx, dy);
-        obj->unkB0 = angle & 255;
-        if ((u8)(angle - obj->unk38 + 48) > 96) {
+        obj->slopeAngle = angle & 255;
+        if ((u8)(angle - obj->originZ + 48) > 96) {
             return 0;
         }
     } else {
@@ -1377,8 +1377,8 @@ s32 x03_TurnTowardAngleInSteps(Obj *obj, s32 mode, s32 angle) {
     } else {
         target = angle;
     }
-    delta = target - obj->unk38;
-    threshold = D_80134DC8[(obj->unk38 & 255) >> 4];
+    delta = target - obj->originZ;
+    threshold = D_80134DC8[(obj->originZ & 255) >> 4];
     if (!delta) {
         goto done;
     }
@@ -1386,28 +1386,28 @@ s32 x03_TurnTowardAngleInSteps(Obj *obj, s32 mode, s32 angle) {
         if (delta >= 2) {
             delta = 2;
         }
-        if ((u8)obj->unk38 > 192) {
-            obj->unk38 += delta;
+        if ((u8)obj->originZ > 192) {
+            obj->originZ += delta;
         } else {
-            obj->unk38 += delta;
-            if ((u8)obj->unk38 >= 160) {
-                obj->unk38 = 160;
+            obj->originZ += delta;
+            if ((u8)obj->originZ >= 160) {
+                obj->originZ = 160;
             }
         }
     } else {
         if (delta < 255) {
             delta = 254;
         }
-        if ((u8)obj->unk38 < 192) {
-            obj->unk38 += delta;
+        if ((u8)obj->originZ < 192) {
+            obj->originZ += delta;
         } else {
-            obj->unk38 += delta;
-            if ((u8)obj->unk38 <= 224) {
-                obj->unk38 = 224;
+            obj->originZ += delta;
+            if ((u8)obj->originZ <= 224) {
+                obj->originZ = 224;
             }
         }
     }
-    obj->unk38 = (u8)obj->unk38;
+    obj->originZ = (u8)obj->originZ;
     return 0;
 done:
     return 1;
@@ -1420,7 +1420,7 @@ void x03_IdleFacePlayerEntersRange(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->unkA7 = 0;
-        obj->unkA = 7;
+        obj->drawMode = 7;
         *(u16 *)((u8 *)obj + 0xAC) = 0;
         obj->substate2++;
         obj->anim = D_80138C18[0];
@@ -1504,7 +1504,7 @@ void x03_TrackPlayerStartPullingOn(Obj *obj) {
         }
         x03_TurnTowardAngleInSteps(obj, 0, 0);
         if (x03_CheckPlayerEligibilityDepthApproach(obj)) {
-            obj->unkA = 2;
+            obj->drawMode = 2;
             obj->velX = 128;
             D_800A539C = 1;
             D_8009C618 = 0;
@@ -1599,7 +1599,7 @@ void x03_PullPlayerInMoveForward(Obj *obj) {
                 obj->velY = -1024;
                 obj->substate++;
                 obj->substate2 = 0;
-                obj->xRef->h.i = obj->unk30;
+                obj->xRef->h.i = obj->originX;
                 obj->y.h.i = obj->animSelect;
             }
         } else {

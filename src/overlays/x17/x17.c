@@ -13,7 +13,7 @@ void x17_AreaExits(Obj *obj) {
             obj->substate++;
         }
         Camera_ClampTrackedPos(obj);
-        ((Fix32 *)obj->unk38)->h.i = 0;
+        ((Fix32 *)obj->originZ)->h.i = 0;
         break;
     case 1:
         D_8007C5D4[obj->subtype](obj);
@@ -102,8 +102,8 @@ void x17_AreaExits(Obj *obj) {
         break;
     case 3:
         y = &D_1F8000F2;
-        if (--*y < ((s16 *)&obj->unk30)[0]) {
-            D_1F8000F0 = (u32)((s16 *)&obj->unk30)[0] << 16;
+        if (--*y < ((s16 *)&obj->originX)[0]) {
+            D_1F8000F0 = (u32)((s16 *)&obj->originX)[0] << 16;
             *(s16 *)obj->pad48 = 30;
             obj->substate++;
         }
@@ -130,8 +130,8 @@ void x17_AreaExits(Obj *obj) {
             sp_CurThread->step = 0;
         }
         y = &D_1F8000F2;
-        if (++*y > ((s16 *)&obj->unk30)[1]) {
-            D_1F8000F0 = (u32)((s16 *)&obj->unk30)[1] << 16;
+        if (++*y > ((s16 *)&obj->originX)[1]) {
+            D_1F8000F0 = (u32)((s16 *)&obj->originX)[1] << 16;
         }
         break;
     }

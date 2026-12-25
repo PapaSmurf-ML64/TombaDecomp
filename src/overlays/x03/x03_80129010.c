@@ -46,7 +46,7 @@ static void x03_jp_warp_80128ADC(Obj *obj, s32 a1) {
             /* fall through */
         case 1:
             if (!g_GameState.unk3D) {
-                g_Player.unkB2 = 0;
+                g_Player.moveSpeed = 0;
                 g_Player.state = 1;
                 g_Player.substate = 0;
                 g_Player.substate2 = 0;
@@ -87,7 +87,7 @@ void x03_MovePlayerActorRunDeparture(Obj *obj) {
         g_Player.substate2 = 0;
         g_Player.dirFlags = 0;
         g_Player.velY2 = -512;
-        g_Player.unk9C = 1;
+        g_Player.groundState = 1;
         D_8009BCA7 = 1;
         D_8009BCAA = 1;
         obj->substate2++;
@@ -130,7 +130,7 @@ void x03_MovePlayerActorRunDeparture(Obj *obj) {
         g_Player.y.w += g_Player.velY2 * 256;
         g_Player.velY2 += 16;
         if (g_Player.velY2 > 0) {
-            g_Player.unk9C = 2;
+            g_Player.groundState = 2;
             g_Player.velY2 = 0;
             obj->substate2++;
         }
@@ -193,7 +193,7 @@ void x03_MovePlayerActorRunDeparture(Obj *obj) {
         NEXT_PHASE(obj) = 254;
         break;
     case 70:
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         if (D_8009C12F != 0xFF) {
             obj->substate2 = 71;
             obj->anim = D_80135108[obj->subtype].anims[1];
@@ -375,8 +375,8 @@ void x03_MovePlayerActorRunDeparture(Obj *obj) {
         D_8009BCAA = 0;
         g_GameState.unk6 = 0;
         D_8009BCA8 = 0;
-        g_Player.unk9C = 0;
-        g_Player.unkB2 = 0;
+        g_Player.groundState = 0;
+        g_Player.moveSpeed = 0;
         g_Player.state = 5;
         g_Player.substate = 101;
         g_Player.substate2 = 0;
@@ -424,11 +424,11 @@ void x03_MovePlayerActorRunDeparture(Obj *obj) {
 void x03_InitObjBoundsChooseAnim(Obj *obj) {
     u8 flags, state, layer;
 
-    obj->unk6C = D_80135108[obj->subtype].box[0];
-    obj->unk6E = D_80135108[obj->subtype].box[1];
-    obj->unk70 = D_80135108[obj->subtype].box[2];
-    obj->unk72 = D_80135108[obj->subtype].box[3];
-    obj->unk1E = D_80135108[obj->subtype].unk1E;
+    obj->boxHalfW = D_80135108[obj->subtype].box[0];
+    obj->boxW = D_80135108[obj->subtype].box[1];
+    obj->boxHalfH = D_80135108[obj->subtype].box[2];
+    obj->boxH = D_80135108[obj->subtype].box[3];
+    obj->tpage = D_80135108[obj->subtype].unk1E;
     /* Store the model before reading the animation progress flag. */
     *(volatile s32 *)&obj->model = D_1F8002C8[D_80135108[obj->subtype].idx];
     if (D_8009C12F != 0xFF) {
@@ -438,10 +438,10 @@ void x03_InitObjBoundsChooseAnim(Obj *obj) {
     }
     Anim_ReloadCountdown(obj);
     flags = obj->dispatchList;
-    obj->unkA = 2;
+    obj->drawMode = 2;
     state = obj->state;
     obj->rot = 0;
-    obj->unkD = 0;
+    obj->renderFlags = 0;
     obj->onFlaggedCell = 0;
     obj->dispatchList = flags | 0x80;
     layer = D_800A53A7;
@@ -575,7 +575,7 @@ void x03_UnusedDuplicateJpAreaWarp(Obj *obj, s32 a1) {
             /* fall through */
         case 1:
             if (!g_GameState.unk3D) {
-                g_Player.unkB2 = 0;
+                g_Player.moveSpeed = 0;
                 g_Player.state = 1;
                 g_Player.substate = 0;
                 g_Player.substate2 = 0;

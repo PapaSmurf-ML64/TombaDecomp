@@ -131,7 +131,7 @@ void x06_TrackCamSpawnGroupUpdate(Obj *obj) {
         x06_CameraMoveY(obj);
         break;
     case 2:
-        if (target->unk2C >= 176) {
+        if (target->animTimer >= 176) {
             obj->substate++;
         }
         goto track;
@@ -143,7 +143,7 @@ void x06_TrackCamSpawnGroupUpdate(Obj *obj) {
         }
         goto track;
     case 4:
-        if (target->unk2C >= 193) {
+        if (target->animTimer >= 193) {
             x06_SpawnClockDigitList(5, 100, 70);
             Sound_PlayGetChannel(259);
             obj->substate++;
@@ -153,7 +153,7 @@ void x06_TrackCamSpawnGroupUpdate(Obj *obj) {
         }
         goto track;
     case 5:
-        if (target->unk2C >= 200) {
+        if (target->animTimer >= 200) {
             g_GameState.unk20 = 0;
             *(s16 *)&obj->pad48[2] = 110;
             obj->substate++;
@@ -192,7 +192,7 @@ void x06_NpcUpdate(Obj *obj) {
             obj->subtype = 0;
         }
         Camera_ClampTrackedPos(obj);
-        ((Fix32 *)obj->unk38)->h.i = 0;
+        ((Fix32 *)obj->originZ)->h.i = 0;
         break;
     case 1: {
         s32 area;
@@ -426,15 +426,15 @@ void x06_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     }
     o->obj.type = 0;
     o->obj.active = 1;
-    o->obj.unkA = 4;
+    o->obj.drawMode = 4;
     o->obj.model = D_1F8002D8;
-    o->obj.unk1E = 21;
+    o->obj.tpage = 21;
     o->obj.depth = 5;
     o->obj.x.w = (u32)x << 16;
     o->obj.y.w = (u32)y << 16;
     o->obj.z.w = (u32)z << 16;
     /* Keep these stores after the three coordinates. */
-    *(volatile u16 *)&o->obj.unk2C = 0;
+    *(volatile u16 *)&o->obj.animTimer = 0;
     *(volatile u16 *)&o->obj.timer = mode;
     *(volatile u16 *)&o->display.slot = i;
     o->display.digits[0] = value / 100000 % 10;
@@ -505,11 +505,11 @@ void x06_PlacePlayerCamAnimOffset(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
-        obj->unk1E = 1;
-        obj->unkD = 0;
-        *(s16 *)&obj->unkAC = 0;
+        obj->tpage = 1;
+        obj->renderFlags = 0;
+        *(s16 *)&obj->actionId = 0;
         obj->model = D_1F8002C8[6];
-        obj->unkA = 3;
+        obj->drawMode = 3;
         obj->scale = 0xE80;
         obj->depth = -4;
         obj->rot = 0;
@@ -533,9 +533,9 @@ void x06_PlacePlayerCamAnimOffset(Obj *obj) {
         Anim_Tick(obj);
         parent = obj->parent;
         Gte_CopyBaseCameraMatrix(&D_1F800000);
-        D_1F800060.x = obj->unk30;
-        D_1F800060.y = obj->unk34;
-        D_1F800060.z = obj->unk38;
+        D_1F800060.x = obj->originX;
+        D_1F800060.y = obj->originY;
+        D_1F800060.z = obj->originZ;
         MulMatrix0(parent->pad48, &D_1F800000, &D_1F800020);
         ApplyRotMatrix(&D_1F800060, D_1F800020.t);
         D_1F800020.t[0] += parent->x.h.i;
@@ -546,10 +546,10 @@ void x06_PlacePlayerCamAnimOffset(Obj *obj) {
         obj->z.h.i = D_1F800020.t[2];
         obj->rot = ((4096 - obj->parent->rot) & 4095) >> 4;
         g_Player.active = 3;
-        g_Player.unk6C = 24;
-        g_Player.unk6E = 48;
-        g_Player.unk70 = 24;
-        g_Player.unk72 = 48;
+        g_Player.boxHalfW = 24;
+        g_Player.boxW = 48;
+        g_Player.boxHalfH = 24;
+        g_Player.boxH = 48;
         g_Player.x.w = obj->x.w;
         g_Player.y.w = obj->y.w;
         g_Player.z.w = obj->z.w;

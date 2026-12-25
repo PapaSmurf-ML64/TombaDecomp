@@ -45,55 +45,55 @@ void Obj_DispatchSubtypeBounds(Obj *obj) {
         obj->state++;
 #ifdef VERSION_JP
         if (obj->variant == 0) {
-            obj->unk6C = 80;
-            obj->unk6E = 160;
-            obj->unk70 = 64;
-            obj->unk72 = 92;
+            obj->boxHalfW = 80;
+            obj->boxW = 160;
+            obj->boxHalfH = 64;
+            obj->boxH = 92;
         } else if (obj->variant == 1) {
-            obj->unk6C = 80;
-            obj->unk6E = 160;
-            obj->unk70 = 24;
-            obj->unk72 = 36;
+            obj->boxHalfW = 80;
+            obj->boxW = 160;
+            obj->boxHalfH = 24;
+            obj->boxH = 36;
         }
         *(s32 *)((u8 *)obj + 0xA0) = 0;
 #else
         *(s32 *)((u8 *)obj + 0xA0) = 0;
         switch (obj->variant) {
         case 0:
-            obj->unk6C = 80;
-            obj->unk6E = 160;
-            obj->unk70 = 64;
-            obj->unk72 = 92;
+            obj->boxHalfW = 80;
+            obj->boxW = 160;
+            obj->boxHalfH = 64;
+            obj->boxH = 92;
             break;
         case 1:
-            obj->unk6C = 80;
-            obj->unk6E = 160;
-            obj->unk70 = 24;
-            obj->unk72 = 36;
+            obj->boxHalfW = 80;
+            obj->boxW = 160;
+            obj->boxHalfH = 24;
+            obj->boxH = 36;
             break;
         case 2:
-            obj->unk6C = 80;
-            obj->unk6E = 160;
-            obj->unk70 = 80;
-            obj->unk72 = 160;
+            obj->boxHalfW = 80;
+            obj->boxW = 160;
+            obj->boxHalfH = 80;
+            obj->boxH = 160;
             break;
         case 3:
-            obj->unk6C = 10;
-            obj->unk6E = 20;
-            obj->unk70 = 8;
-            obj->unk72 = 16;
+            obj->boxHalfW = 10;
+            obj->boxW = 20;
+            obj->boxHalfH = 8;
+            obj->boxH = 16;
             break;
         case 4:
             if (!obj->subtype) {
-                obj->unk6C = 36;
-                obj->unk6E = 54;
-                obj->unk70 = 8;
-                obj->unk72 = 46;
+                obj->boxHalfW = 36;
+                obj->boxW = 54;
+                obj->boxHalfH = 8;
+                obj->boxH = 46;
             } else {
-                obj->unk6C = 16;
-                obj->unk6E = 40;
-                obj->unk70 = 6;
-                obj->unk72 = 38;
+                obj->boxHalfW = 16;
+                obj->boxW = 40;
+                obj->boxHalfH = 6;
+                obj->boxH = 38;
             }
             break;
         }

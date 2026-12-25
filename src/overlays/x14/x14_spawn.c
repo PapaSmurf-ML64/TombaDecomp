@@ -36,9 +36,9 @@ void x14_FollowParentSpinTriEdge(Obj *obj) {
             a->y += 4;
             b->y += 4;
         }
-        obj->unk30 -= 4;
-        if (obj->unk30 <= 0) {
-            obj->unk30 = 0;
+        obj->originX -= 4;
+        if (obj->originX <= 0) {
+            obj->originX = 0;
             obj->substate++;
         }
         break;
@@ -62,20 +62,20 @@ void x14_SpawnTwoGroupsTwelveEffects(s16 subtype, s16 x, s16 y, s16 z) {
             child->type = OBJ_EFFECT_BOSS_PAIRED_BURST;
             child->subtype = subtype;
             child->variant = i;
-            child->unkA = 21;
+            child->drawMode = 21;
             child->xRef->h.i = x;
-            child->unk30 = x;
+            child->originX = x;
             child->y.h.i = y;
-            child->unk34 = y;
+            child->originY = y;
             child->xRef2->h.i = z;
-            child->unk38 = z;
+            child->originZ = z;
             if (i < 12) {
                 child->dirFlags = (i * 30) & 0xFF;
             } else {
                 child->dirFlags = ((i - 12) * 30 + 15) & 0xFF;
             }
-            child->unk84 = 0;
-            child->unk88 = 0;
+            child->rotX = 0;
+            child->rotY = 0;
             child->rot = (u8)child->dirFlags << 4;
             /* The signed local preserves the arithmetic shift. */
             delay = Rand() & 31;
@@ -301,8 +301,8 @@ void x14_InitRotTriMoveVtx(Obj *obj) {
         obj->substate++;
         obj->timer = 16;
         obj->dirFlags = (Rand() & 127) + 64;
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->rotX = 0;
+        obj->rotY = 0;
         vertices[0].x = -2;
         vertices[0].y = 48;
         vertices[0].z = 0;
@@ -316,9 +316,9 @@ void x14_InitRotTriMoveVtx(Obj *obj) {
         obj->animStartFrame = 0;
         obj->unk78 = 240;
         obj->rot = (u8)obj->dirFlags << 4;
-        *(s16 *)&obj->unkAC = Rand() & 3;
-        if (*(s16 *)&obj->unkAC == 3) {
-            *(s16 *)&obj->unkAC = 0;
+        *(s16 *)&obj->actionId = Rand() & 3;
+        if (*(s16 *)&obj->actionId == 3) {
+            *(s16 *)&obj->actionId = 0;
         }
         break;
     case 1:
@@ -392,8 +392,8 @@ void x14_OffsetFallingModelSpinLeaves(Obj *obj) {
         /* Preserve the Z loads and the rotation resets before storing the model. */
         z = *(Fix32 *volatile *)&obj->xRef2;
         depth = *(volatile s16 *)&depths.z[depth];
-        *(volatile s32 *)&obj->unk84 = 0;
-        *(volatile s32 *)&obj->unk88 = 0;
+        *(volatile s32 *)&obj->rotX = 0;
+        *(volatile s32 *)&obj->rotY = 0;
         *(volatile s32 *)&obj->rot = 0;
         *(u8 **)((u8 *)obj + 0xA0) = model;
         z->h.i += depth;
@@ -407,11 +407,11 @@ void x14_OffsetFallingModelSpinLeaves(Obj *obj) {
         obj->y.w += obj->velY << 8;
         switch (obj->variant & 1) {
         case 0:
-            obj->unk84 += 64;
+            obj->rotX += 64;
             obj->rot += 32;
             break;
         case 1:
-            obj->unk84 += 32;
+            obj->rotX += 32;
             obj->rot += 64;
             break;
         }

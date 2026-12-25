@@ -77,7 +77,7 @@ void x03_RunTrigger41sDialogMove(Obj *obj) {
     case 70:
         obj->dirFlags = 1;
         obj->velX2 = -160;
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         obj->substate2 = 71;
         obj->anim = D_80135138[obj->subtype].anims[6];
         Anim_Step(obj, 0);
@@ -160,7 +160,7 @@ void x03_RunTrigger41sDialogMove(Obj *obj) {
         g_GameState.unk7 = 0;
         g_GameState.eventLock = 0;
         g_GameState.unk6 = 0;
-        g_Player.unkB2 = 0;
+        g_Player.moveSpeed = 0;
         g_Player.state = 1;
         g_Player.substate = 0;
         g_Player.substate2 = 0;
@@ -208,11 +208,11 @@ void x03_RunTrigger41sDialogMove(Obj *obj) {
 void x03_InitObjBoundsChooseAnim2(Obj *obj) {
     u8 flags, state, layer;
 
-    obj->unk6C = D_80135138[obj->subtype].box[0];
-    obj->unk6E = D_80135138[obj->subtype].box[1];
-    obj->unk70 = D_80135138[obj->subtype].box[2];
-    obj->unk72 = D_80135138[obj->subtype].box[3];
-    obj->unk1E = D_80135138[obj->subtype].unk1E;
+    obj->boxHalfW = D_80135138[obj->subtype].box[0];
+    obj->boxW = D_80135138[obj->subtype].box[1];
+    obj->boxHalfH = D_80135138[obj->subtype].box[2];
+    obj->boxH = D_80135138[obj->subtype].box[3];
+    obj->tpage = D_80135138[obj->subtype].unk1E;
     /* Store the model before reading the animation progress flag. */
     *(volatile s32 *)&obj->model = D_1F8002C8[D_80135138[obj->subtype].idx];
     if (D_8009C12D != 0xFF) {
@@ -229,10 +229,10 @@ void x03_InitObjBoundsChooseAnim2(Obj *obj) {
     }
     flags = obj->dispatchList;
     obj->dirFlags = 1;
-    obj->unkA = 2;
+    obj->drawMode = 2;
     state = obj->state;
     obj->rot = 0;
-    obj->unkD = 0;
+    obj->renderFlags = 0;
     obj->onFlaggedCell = 0;
     obj->dispatchList = flags | 0x80;
     layer = D_800A53A7;
@@ -300,7 +300,7 @@ void x03_UseHalfwordOffsetsTimersVel(Obj *obj) {
         if (obj->scriptControl) {
             D_8009C26B = 1;
             *(s16 *)((u8 *)obj + 0x20) = 1;
-            obj->unk69 = 0;
+            obj->hitFlag = 0;
             *(s16 *)((u8 *)obj + 0x82) = 0;
             *(s16 *)((u8 *)obj + 0xAC) = 12;
             obj->substate2++;
@@ -334,7 +334,7 @@ void x03_UseHalfwordOffsetsTimersVel(Obj *obj) {
         groundChecked:
             if (ground) {
                 *(s16 *)((u8 *)obj + 0x20) = 10;
-                obj->unk69 = 0;
+                obj->hitFlag = 0;
                 *(s16 *)((u8 *)obj + 0xAC) = 11;
                 obj->substate2++;
                 obj->anim = D_80138D88;

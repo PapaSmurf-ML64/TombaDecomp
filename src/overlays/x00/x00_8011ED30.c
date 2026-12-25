@@ -9,7 +9,7 @@ void x00_CarryPlayerTwoEndptsAnim(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        obj->unk88 = 0;
+        obj->rotY = 0;
         obj->anim = D_8013A494;
         obj->velX = obj->xRef->h.i - g_Player.xRef->h.i;
         obj->velY = 0;
@@ -21,7 +21,7 @@ void x00_CarryPlayerTwoEndptsAnim(Obj *obj) {
         g_Player.xRef->h.i = obj->xRef->h.i;
         child = obj->parent;
         child->xRef->h.i = g_Player.xRef->h.i - 6;
-        obj->y.h.i = obj->velX2 + Math_SinScale((u8)(obj->unk88 += 4), 4);
+        obj->y.h.i = obj->velX2 + Math_SinScale((u8)(obj->rotY += 4), 4);
         Anim_Tick(obj);
         Anim_Tick(child);
         if (obj->xRef->h.i > 566 && g_Player.substate != 4) {
@@ -30,15 +30,15 @@ void x00_CarryPlayerTwoEndptsAnim(Obj *obj) {
             Anim_ReloadCountdown(child);
             obj->xRef->h.i = 566;
             child->xRef->h.i = obj->xRef->h.i - 5;
-            obj->unk69 = 0;
+            obj->hitFlag = 0;
             obj->timer = 32;
             obj->substate2++;
             g_Player.dirFlags = 0;
             D_8009B698[9] = 20;
-            g_Player.unk9C = 1;
+            g_Player.groundState = 1;
             g_Player.velX2 = 304;
             g_Player.state = 6;
-            g_Player.unk69 = 0;
+            g_Player.hitFlag = 0;
             D_800A544A = 0;
             g_Player.velX = 0;
             g_Player.velY = 0;
@@ -51,8 +51,8 @@ void x00_CarryPlayerTwoEndptsAnim(Obj *obj) {
         child = obj->parent;
         Anim_Tick(obj);
         Anim_Tick(child);
-        obj->y.h.i = obj->velX2 + Math_SinScale((u8)(obj->unk88 += 4), 4);
-        if (g_Player.unk69) {
+        obj->y.h.i = obj->velX2 + Math_SinScale((u8)(obj->rotY += 4), 4);
+        if (g_Player.hitFlag) {
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -65,7 +65,7 @@ void x00_CarryPlayerTwoEndptsAnim(Obj *obj) {
         child = obj->parent;
         Anim_Tick(obj);
         Anim_Tick(child);
-        offset = Math_SinScale((u8)(obj->unk88 += 4), 4);
+        offset = Math_SinScale((u8)(obj->rotY += 4), 4);
         obj->y.h.i = obj->velX2 + offset;
         obj->velX2++;
         if (--obj->timer > 0) {
@@ -84,7 +84,7 @@ void x00_CarryPlayerTwoEndptsAnim(Obj *obj) {
         child = obj->parent;
         Anim_Tick(obj);
         Anim_Tick(child);
-        obj->y.h.i = obj->velX2 + Math_SinScale((u8)(obj->unk88 += 4), 4);
+        obj->y.h.i = obj->velX2 + Math_SinScale((u8)(obj->rotY += 4), 4);
         if (g_Player.substate == 3) {
             obj->timer = 60;
             obj->substate2++;
@@ -101,7 +101,7 @@ void x00_CarryPlayerTwoEndptsAnim(Obj *obj) {
     case 6:
         Anim_Tick(obj->parent);
         Anim_Tick(obj);
-        offset = Math_SinScale((u8)(obj->unk88 += 4), 4);
+        offset = Math_SinScale((u8)(obj->rotY += 4), 4);
         obj->y.h.i = obj->velX2 + offset;
         obj->velX2--;
         if (--obj->timer > 0) {
@@ -125,7 +125,7 @@ void x00_CarryPlayerTwoEndptsAnim(Obj *obj) {
     case 7:
         Anim_Tick(obj->parent);
         Anim_Tick(obj);
-        obj->y.h.i = obj->velX2 + Math_SinScale((u8)(obj->unk88 += 4), 4);
+        obj->y.h.i = obj->velX2 + Math_SinScale((u8)(obj->rotY += 4), 4);
         if (D_8009C227 == 3) {
             obj->timer = 60;
             obj->substate2++;
@@ -134,7 +134,7 @@ void x00_CarryPlayerTwoEndptsAnim(Obj *obj) {
     case 8:
         Anim_Tick(obj->parent);
         Anim_Tick(obj);
-        obj->y.h.i = obj->velX2 + Math_SinScale((u8)(obj->unk88 += 4), 4);
+        obj->y.h.i = obj->velX2 + Math_SinScale((u8)(obj->rotY += 4), 4);
         if (--obj->timer == 0) {
             g_Player.dirFlags ^= 1;
             child = obj->parent;
@@ -149,14 +149,14 @@ void x00_CarryPlayerTwoEndptsAnim(Obj *obj) {
         g_Player.xRef->h.i = obj->xRef->h.i;
         child = obj->parent;
         child->xRef->h.i = g_Player.xRef->h.i + 6;
-        obj->y.h.i = obj->velX2 + Math_SinScale((u8)(obj->unk88 += 4), 4);
+        obj->y.h.i = obj->velX2 + Math_SinScale((u8)(obj->rotY += 4), 4);
         if (obj->xRef->h.i <= 296) {
             g_Player.dirFlags = 1;
             D_8009B698[9] = 14;
-            g_Player.unk9C = 1;
+            g_Player.groundState = 1;
             g_Player.velX2 = -256;
             g_Player.state = 6;
-            g_Player.unk69 = 0;
+            g_Player.hitFlag = 0;
             g_Player.velY2 = 0;
             g_Player.substate = 4;
             g_Player.substate2 = 0;
@@ -168,7 +168,7 @@ void x00_CarryPlayerTwoEndptsAnim(Obj *obj) {
         child = obj->parent;
         Anim_Tick(obj);
         Anim_Tick(child);
-        offset = Math_SinScale((u8)(obj->unk88 += 4), 4);
+        offset = Math_SinScale((u8)(obj->rotY += 4), 4);
         obj->y.h.i = obj->velX2 + offset;
         obj->velX2++;
         if (--obj->timer > 0) {
@@ -204,8 +204,8 @@ void x00_DispatchPairedEventMoveLeft(Obj *obj) {
     case 2:
         switch (obj->substate2) {
         case 0:
-            obj->unk69 = 0;
-            obj->unk88 = 0;
+            obj->hitFlag = 0;
+            obj->rotY = 0;
             obj->anim = D_8013A494;
             obj->velY2 = obj->y.h.i;
             Anim_ReloadCountdown(obj);
@@ -213,7 +213,7 @@ void x00_DispatchPairedEventMoveLeft(Obj *obj) {
             /* fall through */
         case 1:
             obj->xRef->h.i--;
-            obj->y.h.i = obj->velX2 + Math_SinScale(++obj->unk88 & 0xFF, 4);
+            obj->y.h.i = obj->velX2 + Math_SinScale(++obj->rotY & 0xFF, 4);
             Anim_Tick(obj);
             if (obj->xRef->h.i < 296) {
                 obj->xRef->h.i = 296;
@@ -235,15 +235,15 @@ void x00_CreateCompSpriteRunEvent(Obj *obj) {
     case 0:
         switch (obj->substate) {
         case 0:
-            obj->unk6C = 20;
-            obj->unk6E = 40;
-            obj->unk70 = 12;
-            obj->unk72 = 24;
+            obj->boxHalfW = 20;
+            obj->boxW = 40;
+            obj->boxHalfH = 12;
+            obj->boxH = 24;
             obj->model = D_1F8002D4[0];
-            obj->unk1E = 8;
-            obj->unkD = 0;
-            obj->unkA = 0;
-            obj->unk69 = 0;
+            obj->tpage = 8;
+            obj->renderFlags = 0;
+            obj->drawMode = 0;
+            obj->hitFlag = 0;
             obj->onFlaggedCell = 0;
             obj->depth = 4;
             child = Actor_AllocEffect();
@@ -253,10 +253,10 @@ void x00_CreateCompSpriteRunEvent(Obj *obj) {
                 child->x.w = obj->x.w;
                 child->y.w = obj->y.w + (16 << 16);
                 child->z.w = obj->z.w;
-                child->unk1E = obj->unk1E;
+                child->tpage = obj->tpage;
                 child->depth = -10;
-                child->unkD = 0;
-                child->unkA = 0;
+                child->renderFlags = 0;
+                child->drawMode = 0;
                 child->dirFlags = 1;
                 child->model = D_1F8002D4[0];
                 child->unk1D = obj->unk1D;
@@ -271,7 +271,7 @@ void x00_CreateCompSpriteRunEvent(Obj *obj) {
             obj->state = state + 1;
             obj->substate = 0;
             obj->substate2 = 0;
-            obj->unk7 = 0;
+            obj->substate3 = 0;
             break;
         }
         break;

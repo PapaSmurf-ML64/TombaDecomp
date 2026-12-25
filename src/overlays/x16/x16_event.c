@@ -38,7 +38,7 @@ void x16_StartPlayerHelperWaitTimed(Obj *obj) {
             if (!D_8009C16E) {
                 Audio_StartUncachedEntry(0x62, 0, 0);
                 next = obj->substate2 + 1;
-                obj->unk8 = 200;
+                obj->clut = 200;
                 obj->substate2 = next;
             } else {
                 obj->substate2 = 15;
@@ -46,7 +46,7 @@ void x16_StartPlayerHelperWaitTimed(Obj *obj) {
         }
         break;
     case 4:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             obj->substate2 = 15;
         }
         break;
@@ -54,7 +54,7 @@ void x16_StartPlayerHelperWaitTimed(Obj *obj) {
         g_GameState.unk7 = 0;
         g_GameState.eventLock = 0;
         g_GameState.unk6 = 0;
-        g_Player.unkB2 = 0;
+        g_Player.moveSpeed = 0;
         g_Player.state = 1;
         g_Player.substate = 0;
         g_Player.substate2 = 0;
@@ -83,16 +83,16 @@ void x16_LockPlayerTimedEventRestore(Obj *obj) {
         Audio_InvalidateAndRestart(0x61, 0);
         Inventory_Remove(0x3E, D_8009C44A);
         next = obj->substate2 + 1;
-        obj->unk8 = 200;
+        obj->clut = 200;
         obj->substate2 = next;
         break;
     }
     case 2:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             g_GameState.unk7 = 0;
             g_GameState.eventLock = 0;
             g_GameState.unk6 = 0;
-            g_Player.unkB2 = 0;
+            g_Player.moveSpeed = 0;
             g_Player.state = 1;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -260,7 +260,7 @@ void x16_StartContactAnimWaitHelper(Obj *obj) {
     case 9:
         g_GameState.eventLock = 0;
         g_GameState.unk7 = 0;
-        g_Player.unkB2 = 0;
+        g_Player.moveSpeed = 0;
         flags = *(u16 *)obj->padBC;
         D_1F8001C6 = 0;
         obj->dirFlags = flags;
@@ -318,19 +318,19 @@ void x16_CheckTriggerRunSubstate(Obj *obj) {
 void x16_LoadSubtypeCollBoxModel(Obj *obj) {
     u8 state, flags;
 
-    obj->unk6C = D_80118064[obj->subtype].box[0];
-    obj->unk6E = D_80118064[obj->subtype].box[1];
-    obj->unk70 = D_80118064[obj->subtype].box[2];
-    obj->unk72 = D_80118064[obj->subtype].box[3];
-    obj->unk1E = D_80118064[obj->subtype].unk1E;
+    obj->boxHalfW = D_80118064[obj->subtype].box[0];
+    obj->boxW = D_80118064[obj->subtype].box[1];
+    obj->boxHalfH = D_80118064[obj->subtype].box[2];
+    obj->boxH = D_80118064[obj->subtype].box[3];
+    obj->tpage = D_80118064[obj->subtype].unk1E;
     obj->model = D_1F8002C8[D_80118064[obj->subtype].idx];
     obj->anim = D_80118064[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     state = obj->state + 1;
     flags = obj->dispatchList | 0x80;
     obj->rot = 0;
-    obj->unkD = 0;
-    obj->unkA = 0;
+    obj->renderFlags = 0;
+    obj->drawMode = 0;
     obj->depth = 0;
     obj->substate = 0;
     obj->dispatchList = flags;
@@ -437,7 +437,7 @@ void x16_SelectContactDialogRestoreIdle(Obj *obj) {
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             g_GameState.eventLock = 0;
-            g_Player.unkB2 = 0;
+            g_Player.moveSpeed = 0;
             *(s16 *)((u8 *)obj + 0x20) = 4;
             D_1F8001C6 = 0;
             obj->substate2 = 2;
@@ -454,7 +454,7 @@ void x16_SelectContactDialogRestoreIdle(Obj *obj) {
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
             g_GameState.eventLock = 0;
-            g_Player.unkB2 = 0;
+            g_Player.moveSpeed = 0;
             *(s16 *)((u8 *)obj + 0x20) = 4;
             D_1F8001C6 = 0;
             if (!D_8009C155) {
@@ -467,7 +467,7 @@ void x16_SelectContactDialogRestoreIdle(Obj *obj) {
     case 9:
         D_1F8001C6 = 0;
         g_GameState.eventLock = 0;
-        g_Player.unkB2 = 0;
+        g_Player.moveSpeed = 0;
         obj->anim = D_8011807C[obj->subtype].anims[0];
         Anim_Step(obj, 0);
         obj->dirFlags = *(u16 *)obj->padBC;
@@ -551,7 +551,7 @@ void x16_RunThreeDialogHelpersIn(Obj *obj) {
         D_1F8001C6 = 0;
         g_GameState.eventLock = 0;
         g_GameState.unk8 = 0;
-        g_Player.unkB2 = 0;
+        g_Player.moveSpeed = 0;
         obj->anim = D_8011807C[obj->subtype].anims[0];
         Anim_Step(obj, 0);
         Inventory_Remove(3, 1);
@@ -613,19 +613,19 @@ void x16_CheckEventContactFlagsRun(Obj *obj) {
 void x16_InitSubtypeCloseObjProg(Obj *obj) {
     u8 state, flags;
 
-    obj->unk6C = D_8011807C[obj->subtype].box[0];
-    obj->unk6E = D_8011807C[obj->subtype].box[1];
-    obj->unk70 = D_8011807C[obj->subtype].box[2];
-    obj->unk72 = D_8011807C[obj->subtype].box[3];
-    obj->unk1E = D_8011807C[obj->subtype].unk1E;
+    obj->boxHalfW = D_8011807C[obj->subtype].box[0];
+    obj->boxW = D_8011807C[obj->subtype].box[1];
+    obj->boxHalfH = D_8011807C[obj->subtype].box[2];
+    obj->boxH = D_8011807C[obj->subtype].box[3];
+    obj->tpage = D_8011807C[obj->subtype].unk1E;
     obj->model = D_1F8002C8[D_8011807C[obj->subtype].idx];
     obj->anim = D_8011807C[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     state = obj->state + 1;
     flags = obj->dispatchList | 0x80;
     obj->rot = 0;
-    obj->unkD = 0;
-    obj->unkA = 0;
+    obj->renderFlags = 0;
+    obj->drawMode = 0;
     obj->depth = 0;
     obj->substate = 0;
     obj->dispatchList = flags;

@@ -51,7 +51,7 @@ void x04_StartContactEventWaitHelper(Obj *obj) {
         g_GameState.unk7 = 0;
         g_GameState.eventLock = 0;
         g_GameState.unk6 = 0;
-        g_Player.unkB2 = 0;
+        g_Player.moveSpeed = 0;
         g_Player.substate = 0;
         g_Player.substate2 = 0;
         obj->dirFlags = 1;
@@ -125,17 +125,17 @@ extern SBoxAttr D_80130458[];
 
 /* Initialize the object from its subtype and brightness-selected animation. */
 void x04_InitObjSubtypeBrightnessAnim(Obj *obj) {
-    obj->unk6C = D_80130458[obj->subtype].box[0];
-    obj->unk6E = D_80130458[obj->subtype].box[1];
-    obj->unk70 = D_80130458[obj->subtype].box[2];
-    obj->unk72 = D_80130458[obj->subtype].box[3];
-    obj->unk1E = D_80130458[obj->subtype].unk1E;
+    obj->boxHalfW = D_80130458[obj->subtype].box[0];
+    obj->boxW = D_80130458[obj->subtype].box[1];
+    obj->boxHalfH = D_80130458[obj->subtype].box[2];
+    obj->boxH = D_80130458[obj->subtype].box[3];
+    obj->tpage = D_80130458[obj->subtype].unk1E;
     obj->model = D_1F8002C8[D_80130458[obj->subtype].idx];
     obj->anim = D_80130458[obj->subtype].anims[obj->brightness];
     Anim_ReloadCountdown(obj);
-    obj->unkA = 2;
+    obj->drawMode = 2;
     obj->rot = 0;
-    obj->unkD = 0;
+    obj->renderFlags = 0;
     obj->onFlaggedCell = 0;
     obj->dispatchList |= 0x80;
     obj->state++;
@@ -318,19 +318,19 @@ void x04_InitObjProgFlagClear(Obj *obj) {
     if (D_8009C295 != 0) {
         return;
     }
-    obj->unk6C = D_80130470[obj->subtype].box[0];
-    obj->unk6E = D_80130470[obj->subtype].box[1];
-    obj->unk70 = D_80130470[obj->subtype].box[2];
-    obj->unk72 = D_80130470[obj->subtype].box[3];
-    obj->unk1E = D_80130470[obj->subtype].unk1E;
+    obj->boxHalfW = D_80130470[obj->subtype].box[0];
+    obj->boxW = D_80130470[obj->subtype].box[1];
+    obj->boxHalfH = D_80130470[obj->subtype].box[2];
+    obj->boxH = D_80130470[obj->subtype].box[3];
+    obj->tpage = D_80130470[obj->subtype].unk1E;
     obj->model = D_1F8002C8[D_80130470[obj->subtype].idx];
     obj->anim = D_80130470[obj->subtype].anims[obj->brightness];
     Anim_ReloadCountdown(obj);
     flags = obj->dispatchList;
-    obj->unkA = 2;
+    obj->drawMode = 2;
     state = obj->state;
     obj->rot = 0;
-    obj->unkD = 0;
+    obj->renderFlags = 0;
     obj->onFlaggedCell = 0;
     obj->dispatchList = flags | 0x80;
     layer = D_800A53A7;
@@ -573,7 +573,7 @@ void x04_FollowPlayerConstrainMoveArea(Obj *obj) {
         obj->xRef2->h.i = g_Player.xRef2->h.i;
         obj->rot = g_Player.rot;
         obj->depth = g_Player.depth + offset->layer;
-        if (g_Player.unk69) {
+        if (g_Player.hitFlag) {
             g_Player.active = 3;
 #ifdef VERSION_JP
             obj->parent = Text_CreateAtPos(2, 9, 128, 108);
@@ -638,12 +638,12 @@ void x04_FollowPlayerConstrainMoveArea(Obj *obj) {
 void x04_InitFollowerUpdateAnimBound(Obj *obj) {
     switch (obj->state) {
     case 0:
-        obj->unk6C = 8;
-        obj->unk6E = 16;
-        obj->unk70 = 8;
-        obj->unk72 = 16;
-        obj->unk1E = 6;
-        obj->unkD = 0;
+        obj->boxHalfW = 8;
+        obj->boxW = 16;
+        obj->boxHalfH = 8;
+        obj->boxH = 16;
+        obj->tpage = 6;
+        obj->renderFlags = 0;
         obj->model = D_1F8002D4[0];
         obj->anim = D_80133FEC;
         obj->dispatchList |= 0x80;
@@ -700,10 +700,10 @@ void x04_SpawnAtPlayer(Obj *parent) {
         obj->y.w = g_Player.y.w;
         obj->z.w = g_Player.z.w;
         direction = g_Player.dirFlags;
-        obj->unk1E = 6;
+        obj->tpage = 6;
         obj->subtype = 0;
         obj->variant = 0;
-        obj->unkA = 2;
+        obj->drawMode = 2;
         animation = D_80133FEC;
         obj->rot = 0;
         obj->dirFlags = direction & 1;

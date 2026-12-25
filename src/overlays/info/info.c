@@ -99,14 +99,14 @@ void info_SpriteSubstateUpdate(Obj *obj) {
     case 0: {
         s32 frame = obj->animStartFrame;
 
-        obj->unk1E = D_800EDAB8[obj->subtype].layer;
-        obj->unk8 = D_800EDAB8[obj->subtype].palette;
+        obj->tpage = D_800EDAB8[obj->subtype].layer;
+        obj->clut = D_800EDAB8[obj->subtype].palette;
         obj->model = D_1F8002C8[D_800EDAB8[obj->subtype].model];
         obj->anim = D_800EDAB8[obj->subtype].animations[obj->animIndex];
         Anim_Step(obj, frame);
         *(volatile s32 *)&obj->rot = 0;
-        obj->unkA = 13;
-        obj->unkD = 0;
+        obj->drawMode = 13;
+        obj->renderFlags = 0;
 #ifndef VERSION_JP
         if (D_8009C15C == 0xFF) {
             s32 variant;
@@ -128,7 +128,7 @@ void info_SpriteSubstateUpdate(Obj *obj) {
         checkVariant:
             if (variant == expected) {
             palette:
-                obj->unk8 = 0x7F88;
+                obj->clut = 0x7F88;
             }
         }
 #endif
@@ -204,7 +204,7 @@ void info_PlayerInitFromMode(Obj *obj) {
         *(s16 *)(state + 0x14) = 0;
         *(s16 *)((u8 *)obj + 0x1E) = 0;
         ((ObjViewC2 *)&g_Player)->unkC2 = D_8009C61B;
-        g_Player.unk8 = D_8007D5BC[D_8009BCF8][0];
+        g_Player.clut = D_8007D5BC[D_8009BCF8][0];
         ((ObjViewC2 *)&g_Player)->unkC4 = D_8007D5BE[D_8009C61B][0];
         p = D_8009B698;
         *(u16 *)(p + 0x28) = 0xFFFF;
@@ -212,14 +212,14 @@ void info_PlayerInitFromMode(Obj *obj) {
         *(u16 *)(p + 0x2E) = 0xFFFF;
         p[0] = 0;
         obj->inView = 1;
-        obj->unkA = 1;
+        obj->drawMode = 1;
         obj->unkA5 = 0;
         *(s16 *)((u8 *)obj + 0xB0) = 0;
         *(s16 *)((u8 *)obj + 0x80) = 0;
         *(s16 *)((u8 *)obj + 0x82) = 0;
         *(s16 *)((u8 *)obj + 0xB2) = 0;
         obj->brightness = 1;
-        obj->unk9D = 0;
+        obj->wallFlags = 0;
 #ifdef VERSION_JP
         if (((GameStateView4A *)&g_GameState)->unk4A != 0) {
             obj->dirFlags = 4;
@@ -264,7 +264,7 @@ void info_PlayerInitFromMode(Obj *obj) {
             obj->state = 4;
             obj->substate = 5;
             obj->substate2 = 0;
-            obj->unk7 = 0;
+            obj->substate3 = 0;
             break;
         }
     }
@@ -616,7 +616,7 @@ void info_PadMove(Obj *obj) {
     if (D_8009BCA2 != 0) {
         u8 phase = obj->substate2;
 
-        obj->unkAC = 0;
+        obj->actionId = 0;
         switch (phase) {
         case 0:
             obj->substate2 = phase + 1;
@@ -629,7 +629,7 @@ void info_PadMove(Obj *obj) {
             Anim_Tick(obj);
             direction = obj->dirFlags;
             if (direction & 8) {
-                obj->unkB2 = 0;
+                obj->moveSpeed = 0;
                 obj->unkB6 = 0;
             } else {
                 obj->unkB6 = (direction & 7) << 5;
@@ -639,9 +639,9 @@ void info_PadMove(Obj *obj) {
                 } else {
                     speed = 0x280;
                 }
-                obj->unkB2 = speed;
+                obj->moveSpeed = speed;
             }
-            Obj_SetVelocityFromAngle(obj, (s16)obj->unkB6, obj->unkB2);
+            Obj_SetVelocityFromAngle(obj, (s16)obj->unkB6, obj->moveSpeed);
             Obj_ApplyVelocity(obj);
             info_MapResolveSlope(obj, obj->xRef->h.i, obj->y.h.i, (s16)obj->dirFlags);
             if (obj->dirFlags & 8) {
@@ -651,8 +651,8 @@ void info_PadMove(Obj *obj) {
             break;
         }
         }
-        if (obj->unkAC >= 2) {
-            obj->unkAC = 0;
+        if (obj->actionId >= 2) {
+            obj->actionId = 0;
             obj->substate = 2;
             obj->substate2 = 0;
 #ifdef VERSION_JP
@@ -660,7 +660,7 @@ void info_PadMove(Obj *obj) {
 #else
         } else if (sp_PadPressed & D_1F8003C4) {
 #endif
-            obj->unkAC = 1;
+            obj->actionId = 1;
             obj->dirFlags |= 8;
         }
     }
@@ -678,8 +678,8 @@ void info_PlayerApplyEvent(Obj *obj) {
         obj->unkA4 = 0;
         obj->unkA5 = 0;
         obj->unkA7 = 0;
-        obj->unk9C = 0;
-        obj->unkB2 = 0;
+        obj->groundState = 0;
+        obj->moveSpeed = 0;
         obj->velX2 = 0;
         obj->velY2 = 0;
         D_8009B698[8] = 0;
@@ -690,7 +690,7 @@ void info_PlayerApplyEvent(Obj *obj) {
 #else
         obj->unkE0 = 0;
 #endif
-        obj->unk22 = 0;
+        obj->timer2 = 0;
         obj->dirFlags |= 8;
         info_UpdateDirAnim(obj);
         obj->substate2++;
@@ -740,7 +740,7 @@ void info_PlayerApplyEvent(Obj *obj) {
             obj->state = 4;
             obj->substate = 4;
             obj->substate2 = 0;
-            obj->unk7 = 1;
+            obj->substate3 = 1;
             D_8009BCA7 = 1;
             D_8009BCAA = 1;
             D_8009C618 = 3;
@@ -750,7 +750,7 @@ void info_PlayerApplyEvent(Obj *obj) {
             obj->state = 4;
             obj->substate = 4;
             obj->substate2 = 0;
-            obj->unk7 = 0;
+            obj->substate3 = 0;
             id = event;
             id++;
             next = *id;
@@ -763,11 +763,11 @@ void info_PlayerApplyEvent(Obj *obj) {
             obj->active = 4;
             obj->unkA4 = 0;
             obj->unkA5 = 0;
-            obj->unk9C = 1;
+            obj->groundState = 1;
             obj->inView = 1;
             obj->unkA7 = 0;
             obj->active = 4; /* The second state write is present in this path. */
-            obj->unkB2 = 0;
+            obj->moveSpeed = 0;
             obj->velX2 = 0;
             obj->velY2 = 0;
             *(s16 *)(D_8009B698 + 0x20) = 0;
@@ -782,7 +782,7 @@ void info_PlayerApplyEvent(Obj *obj) {
             obj->rot = 0;
             obj->state = 1;
             obj->substate2 = 2;
-            obj->unk7 = 0;
+            obj->substate3 = 0;
             break;
         case 3:
         case 10:
@@ -833,7 +833,7 @@ void info_PlayerAscendTransition(Obj *obj) {
         goto advance;
     }
     case 1:
-        if (obj->unk7 && (D_1F8001F8 & 3) == 0) {
+        if (obj->substate3 && (D_1F8001F8 & 3) == 0) {
             Sound_PlayGetChannel(0x16);
         }
         Anim_Tick(obj);
@@ -885,10 +885,10 @@ void info_PlayerDescendLanding(Obj *obj) {
         *(u16 *)(state + 0x2A) = 0xFFFF;
         obj->unkA4 = 0;
         obj->unkA5 = 0;
-        obj->unk9C = 2;
-        obj->unkAC = 0;
+        obj->groundState = 2;
+        obj->actionId = 0;
         obj->unkA7 = 0;
-        obj->unkB2 = 0;
+        obj->moveSpeed = 0;
         obj->velX2 = 0;
         obj->velY2 = 0x1000;
         *(s16 *)(D_8009B698 + 0x20) = 0;
@@ -900,10 +900,10 @@ void info_PlayerDescendLanding(Obj *obj) {
         }
         {
             register s32 animation __asm__("v0") = 14;
-            obj->unkB2 = 0;
+            obj->moveSpeed = 0;
             obj->velX2 = 0;
             obj->rot = 0;
-            obj->unk22 = 0;
+            obj->timer2 = 0;
             *(u16 *)(state + 0x2C) = animation;
         }
         info_UpdateDirAnim(obj);
@@ -923,8 +923,8 @@ void info_PlayerDescendLanding(Obj *obj) {
     case 1:
         Anim_Tick(obj);
         D_8009B698[8] = 1;
-        obj->unk9E = 0;
-        obj->unkB0 = 0;
+        obj->contactState = 0;
+        obj->slopeAngle = 0;
         obj->unkB6 = 0;
         obj->velY2 -= 0x3000;
         if (obj->velY2 < 0x200) {
@@ -1044,8 +1044,8 @@ void info_PlayerRectTriggerCheck(Obj *obj) {
                 }
                 break;
             }
-            if (obj->unkAC >= 2) {
-                obj->unkAC = 0;
+            if (obj->actionId >= 2) {
+                obj->actionId = 0;
                 obj->substate = 2;
                 obj->substate2 = 0;
 #ifdef VERSION_JP
@@ -1053,10 +1053,10 @@ void info_PlayerRectTriggerCheck(Obj *obj) {
 #else
             } else if (sp_PadPressed & D_1F8003C4) {
 #endif
-                obj->unkAC = 1;
+                obj->actionId = 1;
                 obj->dirFlags |= 8;
             } else {
-                obj->unkAC = 0;
+                obj->actionId = 0;
             }
         }
         break;
@@ -1088,7 +1088,7 @@ void info_PlayerRectTriggerCheck(Obj *obj) {
         info_PlayerApplyEvent(obj);
         break;
     case 0x63:
-        obj->unkAC = 0;
+        obj->actionId = 0;
         switch (obj->substate2) {
         case 0:
             *(u16 *)(D_8009B698 + 0x2C) = obj->dirFlags |= 8;
@@ -1109,7 +1109,7 @@ void info_PlayerRectTriggerCheck(Obj *obj) {
             obj->state = 1;
             obj->substate = 0;
             obj->substate2 = 0;
-            obj->unk7 = 0;
+            obj->substate3 = 0;
             D_8009BCA2 = 1;
         }
         break;
@@ -1144,13 +1144,13 @@ void info_PlayerDispatchMode(Obj *obj) {
         case 0:
             *(u16 *)(D_8009B698 + 0x2C) = obj->dirFlags |= 8;
             info_UpdateDirAnim(obj);
-            obj->unk9E = 1;
+            obj->contactState = 1;
             obj->substate2++;
             /* fall through */
         case 1:
             Anim_Tick(obj);
             if (--obj->timer <= 0) {
-                obj->unk9E = 0;
+                obj->contactState = 0;
                 obj->substate = 0;
                 obj->substate2 = 0;
             }
@@ -1158,12 +1158,12 @@ void info_PlayerDispatchMode(Obj *obj) {
         }
         break;
     case 2:
-        obj->unkAC = 0;
+        obj->actionId = 0;
         switch (obj->substate2) {
         case 0:
             *(u16 *)(D_8009B698 + 0x2C) = obj->dirFlags &= 7;
             info_UpdateDirAnim(obj);
-            obj->unk9E = 1;
+            obj->contactState = 1;
             obj->substate2++;
             /* fall through */
         case 1:
@@ -1172,12 +1172,12 @@ void info_PlayerDispatchMode(Obj *obj) {
                 u16 dir = obj->dirFlags;
 
                 obj->unkB6 = (dir & 7) << 5;
-                Obj_SetVelocityFromAngle2(obj, (dir & 7) << 5, obj->unkB2);
+                Obj_SetVelocityFromAngle2(obj, (dir & 7) << 5, obj->moveSpeed);
             }
             Obj_ApplyVelocity(obj);
             info_MapResolveSlope(obj, obj->xRef->h.i, obj->y.h.i, (s16)obj->dirFlags);
             if (--obj->timer <= 0) {
-                obj->unk9E = 0;
+                obj->contactState = 0;
                 obj->substate = 0;
                 obj->substate2 = 0;
             }
@@ -1185,7 +1185,7 @@ void info_PlayerDispatchMode(Obj *obj) {
         }
         break;
     case 3:
-        obj->unkAC = 0;
+        obj->actionId = 0;
         switch (obj->substate2) {
         case 0:
             *(u16 *)(D_8009B698 + 0x2C) = obj->dirFlags |= 8;
@@ -1240,11 +1240,11 @@ void info_PlayerTask(Obj *obj) {
     released = D_1F8001FE;
 #endif
     if (obj->subtype == 1) {
-        g_Player.unk8 = D_8007D5BC[4][0];
+        g_Player.clut = D_8007D5BC[4][0];
         D_800A545C = D_8007D5BC[4][1];
     }
     if (obj->subtype == 2) {
-        g_Player.unk8 = D_8007D5BC[4][0];
+        g_Player.clut = D_8007D5BC[4][0];
         D_800A545C = D_8007D5BC[4][1];
     }
     {
@@ -1386,9 +1386,9 @@ void info_DrawRotatedPortraitParts(Obj *obj) {
         *pZero = 0;
         *(s16 *)(D_8009B698 + 0x18) = *screenX;
         *(s16 *)(D_8009B698 + 0x1A) = *screenY;
-        poly->tpage = obj->unk1E;
+        poly->tpage = obj->tpage;
         if (*count & 2) {
-            poly->clut = obj->unk8;
+            poly->clut = obj->clut;
         } else {
             poly->clut = obj->unkC4;
         }
@@ -1489,7 +1489,7 @@ void info_DrawSpriteParts(Obj *obj) {
             poly->y2 = poly->y0 + part->h;
             poly->x3 = poly->x1;
             poly->y3 = poly->y2;
-            poly->tpage = obj->unk1E + part->tpage;
+            poly->tpage = obj->tpage + part->tpage;
             break;
         case 3:
             poly->x0 = (s8)part->x + *sxy;
@@ -1500,8 +1500,8 @@ void info_DrawSpriteParts(Obj *obj) {
             poly->y2 = poly->y0 + part->h;
             poly->x3 = poly->x1;
             poly->y3 = poly->y2;
-            poly->tpage = obj->unk1E + part->tpage;
-            poly->clut = obj->unk8;
+            poly->tpage = obj->tpage + part->tpage;
+            poly->clut = obj->clut;
             poly->code |= 2;
             if (obj->subtype & 1) {
                 poly->r0 = 0x30;

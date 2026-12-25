@@ -5,18 +5,18 @@
 void x14_RepeatAnimAdvanceRandIdx(Obj *obj) {
     X14EventWork *work = (X14EventWork *)&obj->animSelect;
 
-    switch (obj->unk7) {
+    switch (obj->substate3) {
     case 0:
         work->repeats = 1;
         work->variant = Rand() & 3;
         x14_LoadAnimFourBoundingValues(obj, 20);
-        obj->unk7++;
+        obj->substate3++;
         x14_PlayAreaSound();
         break;
     case 1:
         if (Anim_Tick(obj)) {
             x14_LoadAnimFourBoundingValues(obj, 21);
-            obj->unk7++;
+            obj->substate3++;
         }
         break;
     case 2:
@@ -26,7 +26,7 @@ void x14_RepeatAnimAdvanceRandIdx(Obj *obj) {
 #ifndef VERSION_JP
             x14_SpawnChildParentPosSubstate(obj);
 #endif
-            obj->unk7++;
+            obj->substate3++;
             x14_PlayAreaSound2();
         }
         break;
@@ -35,13 +35,13 @@ void x14_RepeatAnimAdvanceRandIdx(Obj *obj) {
             if (work->repeats) {
                 work->repeats--;
                 work->variant = (work->variant + 1) & 3;
-                obj->unk7 = 2;
+                obj->substate3 = 2;
                 x14_LoadAnimFourBoundingValues(obj, 21);
             } else {
                 X14Timing *timing = (X14Timing *)obj->child;
                 s32 index = *(s16 *)obj->padAE;
 
-                obj->unk7++;
+                obj->substate3++;
                 timing += index;
                 obj->timer = timing->delay;
                 x14_LoadAnimFourBoundingValues(obj, 18);
@@ -53,7 +53,7 @@ void x14_RepeatAnimAdvanceRandIdx(Obj *obj) {
         if (--obj->timer == -1) {
             obj->substate++;
             obj->substate2 = 0;
-            obj->unk7 = 0;
+            obj->substate3 = 0;
         }
         break;
     }

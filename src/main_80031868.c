@@ -68,12 +68,12 @@ void Effect_UpdateRisingSprite(Obj *obj) {
         Fix32 *z;
 
         obj->state++;
-        obj->unk1E = 0x35;
+        obj->tpage = 0x35;
         obj->depth = -9;
-        obj->unkA = 0xE;
-        obj->unkD = 0x81;
+        obj->drawMode = 0xE;
+        obj->renderFlags = 0x81;
         /* Preserve the original store order across the texture and position setup. */
-        *(volatile s16 *)&obj->unk8 = GetClut(0x160, obj->variant + 0x1F1);
+        *(volatile s16 *)&obj->clut = GetClut(0x160, obj->variant + 0x1F1);
         *(volatile u16 *)&obj->dirFlags = 0;
         *(void **)((u8 *)obj + 0x24) = D_80012680;
         *(u32 *)((u8 *)obj + 0x3C) = D_1F8002D8;
@@ -103,7 +103,7 @@ void Effect_UpdateRisingSprite(Obj *obj) {
         obj->unkB6 = (obj->unkB6 + 8) & 0xFF;
         obj->unkB8 += 2;
         offset = Math_SinTableScale(obj->unkB6, 0x10);
-        obj->xRef->w = obj->unk30 + offset * 0x10000;
+        obj->xRef->w = obj->originX + offset * 0x10000;
         obj->y.w += obj->velY * 0x10;
         break;
     }
@@ -130,12 +130,12 @@ void Effect_UpdateRisingSprite(Obj *obj) {
             depth = 0x35;
         }
         palette = obj->variant;
-        obj->unk1E = depth;
+        obj->tpage = depth;
         obj->depth = -9;
-        obj->unkA = 0xE;
-        obj->unkD = 0x81;
+        obj->drawMode = 0xE;
+        obj->renderFlags = 0x81;
         /* Preserve the original store order across the texture and position setup. */
-        *(volatile s16 *)&obj->unk8 = GetClut(0x160, palette + 0x1F1);
+        *(volatile s16 *)&obj->clut = GetClut(0x160, palette + 0x1F1);
         *(volatile u16 *)&obj->dirFlags = 0;
         *(void **)((u8 *)obj + 0x24) = D_80012680;
         *(u32 *)((u8 *)obj + 0x3C) = D_1F8002D8;
@@ -184,7 +184,7 @@ void Effect_UpdateRisingSprite(Obj *obj) {
         obj->unkB6 = (obj->unkB6 + 8) & 0xFF;
         obj->unkB8 += 2;
         offset = Math_SinTableScale(obj->unkB6, 0x10);
-        obj->xRef->w = obj->unk30 + offset * 0x10000;
+        obj->xRef->w = obj->originX + offset * 0x10000;
         obj->y.w += obj->velY * 0x10;
         break;
     }
@@ -202,10 +202,10 @@ void Effect_UpdateRisingSprite(Obj *obj) {
 void Effect_UpdateTimedSprite(Obj *o) {
     switch (o->state) {
     case 0:
-        o->unkA = 7;
+        o->drawMode = 7;
         o->depth = -0x14;
         *(s16 *)((u8 *)o + 0x1E) = 0x14;
-        o->unkD = 0;
+        o->renderFlags = 0;
         o->model = D_1F8002D8;
         o->anim = (void *)D_800122B0[o->variant];
         Anim_ReloadCountdown(o);
@@ -440,12 +440,12 @@ void Effect_UpdateRandomBurst(Obj *obj) {
                         child->active = 1;
                         child->type = OBJ_EFFECT_RANDOM_BURST;
                         child->dirFlags = 1;
-                        child->unkA = 0;
-                        child->unkB = 0;
+                        child->drawMode = 0;
+                        child->fixedDepth = 0;
                         child->depth = 0;
-                        child->unk1E = 0x14;
-                        child->unkD = 1;
-                        child->unk8 = ((child->variant + 0x1FC) << 6) | 0x17;
+                        child->tpage = 0x14;
+                        child->renderFlags = 1;
+                        child->clut = ((child->variant + 0x1FC) << 6) | 0x17;
                         /* Group the model and animation loads after the position writes. */
                         do {
                             model = D_1F8002D8;
@@ -462,12 +462,12 @@ void Effect_UpdateRandomBurst(Obj *obj) {
             obj->active = 1;
             obj->type = 0x31;
             obj->dirFlags = 1;
-            obj->unkA = 0;
-            obj->unkB = 0;
+            obj->drawMode = 0;
+            obj->fixedDepth = 0;
             obj->depth = 0;
-            obj->unk1E = 0x14;
-            obj->unkD = 1;
-            obj->unk8 = ((obj->variant + 0x1FC) << 6) | 0x17;
+            obj->tpage = 0x14;
+            obj->renderFlags = 1;
+            obj->clut = ((obj->variant + 0x1FC) << 6) | 0x17;
             do {
                 model = D_1F8002D8;
                 anim = D_80012364;
@@ -537,23 +537,23 @@ void Effect_UpdateBurstEmitter(Obj *obj) {
                         switch (obj->variant) {
                         case 0:
                             radius = (radius << 11) + 0x800;
-                            *(s16 *)&child->unkAC = 0;
-                            child->unkA = 0;
+                            *(s16 *)&child->actionId = 0;
+                            child->drawMode = 0;
                             break;
                         case 1:
                             radius = radius * 0xC00 + 0xC00;
-                            *(s16 *)&child->unkAC = Rand() & 1;
-                            if (*(s16 *)&child->unkAC) {
-                                child->unkA = 1;
+                            *(s16 *)&child->actionId = Rand() & 1;
+                            if (*(s16 *)&child->actionId) {
+                                child->drawMode = 1;
                                 child->scale = 0x1800;
                             } else {
-                                child->unkA = 0;
+                                child->drawMode = 0;
                             }
                             break;
                         case 2:
                             radius = (radius << 12) + 0x1000;
-                            *(s16 *)&child->unkAC = 1;
-                            child->unkA = 1;
+                            *(s16 *)&child->actionId = 1;
+                            child->drawMode = 1;
                             child->scale = 0x1800;
                             break;
                         }
@@ -577,7 +577,7 @@ void Effect_UpdateBurstEmitter(Obj *obj) {
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
-        if (*(s16 *)&obj->unkAC == 1) {
+        if (*(s16 *)&obj->actionId == 1) {
             obj->scale += 0x200;
         }
         if (Anim_Tick(obj)) {
@@ -634,23 +634,23 @@ void Effect_SpawnBurstEmitter(u8 var, s32 x, s32 y, s32 z) {
 /* Object init from D_8007D2E8[type] (type 9 uses entry 0): sets +0x1E, the texture data and anim pointer, then common sprite flags; advances state +4. */
 void Effect_InitFromTable7D2E8(Obj *o) {
 #ifdef VERSION_JP
-    o->unk1E = D_8007D2E8[o->subtype].unk0;
+    o->tpage = D_8007D2E8[o->subtype].unk0;
     o->model = D_1F8002C8[D_8007D2E8[o->subtype].unk4];
     o->anim = (void *)D_8007D2E8[o->subtype].tbl[o->variant];
 #else
     if (o->subtype != 9) {
-        o->unk1E = D_8007D2E8[o->subtype].unk0;
+        o->tpage = D_8007D2E8[o->subtype].unk0;
         o->model = D_1F8002C8[D_8007D2E8[o->subtype].unk4];
         o->anim = (void *)D_8007D2E8[o->subtype].tbl[o->variant];
     } else {
-        o->unk1E = D_8007D2E8[0].unk0;
+        o->tpage = D_8007D2E8[0].unk0;
         o->model = D_1F8002C8[D_8007D2E8[0].unk4];
         o->anim = (void *)D_8007D2E8[0].tbl[0];
     }
 #endif
     Anim_ReloadCountdown(o);
-    o->unkA = 0xD;
-    o->unkD = 0x80;
+    o->drawMode = 0xD;
+    o->renderFlags = 0x80;
     o->depth = -7;
     o->rot = 0;
     o->brightness = 0;

@@ -373,7 +373,7 @@ void x10_SelectSubtypesFinishTexAnim(Obj *obj) {
         obj->inView = 1;
         ObjList7_Push(obj);
         if (!obj->substate) {
-            if (obj->unk22 & 1) {
+            if (obj->timer2 & 1) {
                 obj->timer = 1;
                 x10_AltVCoordsFourPolygon(obj);
             }
@@ -401,7 +401,7 @@ void x10_AltVCoordsFourPolygon(Obj *obj) {
 #else
         obj->timer = 6;
 #endif
-        obj->unk22 = 0;
+        obj->timer2 = 0;
         break;
     case 1:
         if (--obj->timer != 0) {
@@ -409,7 +409,7 @@ void x10_AltVCoordsFourPolygon(Obj *obj) {
         }
         offset = *(u16 **)((u8 *)obj + 0xA0);
         obj->timer = 10;
-        obj->unk22++;
+        obj->timer2++;
 
 #ifdef VERSION_JP
         count = *(s32 *)offset;
@@ -437,7 +437,7 @@ void x10_AltVCoordsFourPolygon(Obj *obj) {
             v1 = uv1 >> 8;
             v2 = uv2 >> 8;
             v3 = uv3 >> 8;
-            if (obj->unk22 & 1) {
+            if (obj->timer2 & 1) {
                 nextV0 = v0 + 96;
                 nextV1 = v1 + 96;
                 nextV2 = v2 + 96;
@@ -470,7 +470,7 @@ void x10_AltVCoordsFourPolygon(Obj *obj) {
             v0 = uv0 >> 8;
             v1 = uv1 >> 8;
             v2 = uv2 >> 8;
-            if (obj->unk22 & 1) {
+            if (obj->timer2 & 1) {
                 nextV0 = v0 + 96;
                 nextV1 = v1 + 96;
                 nextV2 = v2 + 96;
@@ -504,7 +504,7 @@ void x10_AltVCoordsFourPolygon(Obj *obj) {
             v1 = uv1 >> 8;
             v2 = uv2 >> 8;
             v3 = uv3 >> 8;
-            if (obj->unk22 & 1) {
+            if (obj->timer2 & 1) {
                 nextV0 = v0 + 96;
                 nextV1 = v1 + 96;
                 nextV2 = v2 + 96;
@@ -537,7 +537,7 @@ void x10_AltVCoordsFourPolygon(Obj *obj) {
             v0 = uv0 >> 8;
             v1 = uv1 >> 8;
             v2 = uv2 >> 8;
-            if (obj->unk22 & 1) {
+            if (obj->timer2 & 1) {
                 nextV0 = v0 + 96;
                 nextV1 = v1 + 96;
                 nextV2 = v2 + 96;
@@ -571,7 +571,7 @@ void x10_AltVCoordsFourPolygon(Obj *obj) {
             v1 = uv1 >> 8;
             v2 = uv2 >> 8;
             v3 = uv3 >> 8;
-            if (obj->unk22 & 1) {
+            if (obj->timer2 & 1) {
                 nextV0 = v0 + 96;
                 nextV1 = v1 + 96;
                 nextV2 = v2 + 96;
@@ -711,15 +711,15 @@ void x10_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     }
     o->obj.type = 0;
     o->obj.active = 1;
-    o->obj.unkA = 4;
+    o->obj.drawMode = 4;
     o->obj.model = D_1F8002D8;
-    o->obj.unk1E = 21;
+    o->obj.tpage = 21;
     o->obj.depth = 5;
     o->obj.x.w = (u32)x << 16;
     o->obj.y.w = (u32)y << 16;
     o->obj.z.w = (u32)z << 16;
     /* Keep these stores after the three coordinates. */
-    *(volatile u16 *)&o->obj.unk2C = 0;
+    *(volatile u16 *)&o->obj.animTimer = 0;
     *(volatile u16 *)&o->obj.timer = mode;
     *(volatile u16 *)&o->display.slot = i;
     o->display.digits[0] = value / 100000 % 10;
@@ -792,8 +792,8 @@ void x10_InitSpriteLayerUpdateRelease(Obj *obj) {
         void *animation;
 
         obj->state = state + 1;
-        obj->unk1E = 12;
-        obj->unkD = 0x80;
+        obj->tpage = 12;
+        obj->renderFlags = 0x80;
         model = D_1F8002D4[0];
         animation = D_80130FE4[0];
         obj->model = model;
@@ -826,30 +826,30 @@ void x10_ChooseSpritePalOscSubtype(Obj *obj) {
     case 0:
         obj->state++;
         obj->dirFlags = 1;
-        obj->unk8 = GetClut(128, 511);
-        obj->unkA = 7;
-        obj->unk30 = obj->x.h.i;
-        obj->unk34 = obj->y.h.i;
+        obj->clut = GetClut(128, 511);
+        obj->drawMode = 7;
+        obj->originX = obj->x.h.i;
+        obj->originY = obj->y.h.i;
         switch (obj->subtype) {
         case 0:
-            obj->unkD = 1;
-            obj->unk8 = GetClut(128, 511);
-            obj->unk1E = 4;
+            obj->renderFlags = 1;
+            obj->clut = GetClut(128, 511);
+            obj->tpage = 4;
             obj->anim = D_80131FC0[obj->variant];
             break;
         case 1:
-            obj->unkD = 0x81;
-            obj->unk8 = GetClut(144, 480);
-            obj->unk1E = 6;
+            obj->renderFlags = 0x81;
+            obj->clut = GetClut(144, 480);
+            obj->tpage = 6;
             obj->anim = D_80131FD8[obj->variant];
             break;
         case 2:
-            obj->unkD = 1;
-            obj->unk8 = GetClut(144, 480);
-            obj->unk1E = 6;
+            obj->renderFlags = 1;
+            obj->clut = GetClut(144, 480);
+            obj->tpage = 6;
             obj->anim = D_80131FD8[obj->variant];
             obj->timer = Rand() & 7;
-            obj->unk22 = 0;
+            obj->timer2 = 0;
             break;
         }
         obj->model = D_1F8002DC[0];
@@ -857,10 +857,10 @@ void x10_ChooseSpritePalOscSubtype(Obj *obj) {
         break;
     case 1:
         if (obj->subtype == 2) {
-            offset = Math_SinTableScale(obj->unk22, 2);
-            obj->x.h.i = offset + (obj->unk30 - D_1F800176);
-            obj->unk22 = (obj->unk22 + obj->timer) & 0xFF;
-            obj->y.h.i = obj->unk34 - D_1F800186;
+            offset = Math_SinTableScale(obj->timer2, 2);
+            obj->x.h.i = offset + (obj->originX - D_1F800176);
+            obj->timer2 = (obj->timer2 + obj->timer) & 0xFF;
+            obj->y.h.i = obj->originY - D_1F800186;
             if (offset < 0) {
                 obj->dirFlags = 0;
             } else {
@@ -869,9 +869,9 @@ void x10_ChooseSpritePalOscSubtype(Obj *obj) {
         } else {
             /* Finish X before loading the vertical camera offset. */
             do {
-                obj->x.h.i = obj->unk30 - D_1F800176;
+                obj->x.h.i = obj->originX - D_1F800176;
             } while (0);
-            obj->y.h.i = obj->unk34 - D_1F800186;
+            obj->y.h.i = obj->originY - D_1F800186;
         }
         obj->inView = 1;
         ObjList3_Push(obj);
@@ -899,21 +899,21 @@ void x10_RotObjNearCamPos(Obj *obj) {
                 obj->velY2 = 0;
             } else if (!D_8009BCA2) {
                 obj->substate2 = 3;
-                obj->unk88 = 0xA00;
+                obj->rotY = 0xA00;
             }
         }
         break;
     case 1:
-        obj->unk88 = (obj->unk88 - 32) & 0xFFF;
-        if (obj->unk88 <= 0xA00) {
+        obj->rotY = (obj->rotY - 32) & 0xFFF;
+        if (obj->rotY <= 0xA00) {
             obj->substate2++;
         }
         break;
     case 2:
         break;
     case 3:
-        obj->unk88 = (obj->unk88 + 32) & 0xFFF;
-        if (!obj->unk88) {
+        obj->rotY = (obj->rotY + 32) & 0xFFF;
+        if (!obj->rotY) {
             obj->substate2 = 0;
         }
         break;
@@ -927,8 +927,8 @@ void x10_UpdateMainObjRotChild(Obj *obj) {
     switch (state) {
     case 0:
         obj->state = state + 1;
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->rotX = 0;
+        obj->rotY = 0;
         obj->rot = 0;
         break;
     case 1:
@@ -942,20 +942,20 @@ void x10_UpdateMainObjRotChild(Obj *obj) {
             case 0:
                 obj->substate2 = obj->parent->substate2;
                 if (obj->substate2 == 3) {
-                    obj->unk88 = 0x600;
+                    obj->rotY = 0x600;
                 }
                 break;
             case 1:
-                obj->unk88 = (obj->unk88 + 32) & 0xFFF;
-                if (obj->unk88 >= 0x600) {
+                obj->rotY = (obj->rotY + 32) & 0xFFF;
+                if (obj->rotY >= 0x600) {
                     obj->substate2++;
                 }
                 break;
             case 2:
                 break;
             case 3:
-                obj->unk88 = (obj->unk88 - 32) & 0xFFF;
-                if (!obj->unk88) {
+                obj->rotY = (obj->rotY - 32) & 0xFFF;
+                if (!obj->rotY) {
                     obj->substate2 = 0;
                 }
                 break;

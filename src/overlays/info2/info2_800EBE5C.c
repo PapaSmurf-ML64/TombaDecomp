@@ -332,8 +332,8 @@ void info2_SortActorsByY(void) {
 /* Build ten rows of twelve map indices from the current scroll position. */
 void info2_MapBuildGrid(Obj *obj) {
     /* Read Y first, then reuse the signed coordinate for both axes. */
-    u32 rawY = *(volatile u32 *)&obj->unk34 >> 5;
-    s32 coord = (s16)(*(volatile u32 *)&obj->unk30 >> 5);
+    u32 rawY = *(volatile u32 *)&obj->originY >> 5;
+    s32 coord = (s16)(*(volatile u32 *)&obj->originX >> 5);
     s16 y;
     s16 start;
     s16 out;
@@ -384,8 +384,8 @@ void info2_MapScroll(Obj *obj) {
 
     /* Commit the scroll values before reloading the offsets. Use the scratchpad
        address for the first Y read so GCC keeps the two reads separate. */
-    *(volatile s32 *)&obj->unk30 = *x + 161;
-    *(volatile s32 *)&obj->unk34 = *(s16 *)((u8 *)SCR + 0x17A) - 239;
+    *(volatile s32 *)&obj->originX = *x + 161;
+    *(volatile s32 *)&obj->originY = *(s16 *)((u8 *)SCR + 0x17A) - 239;
     obj->xRef->h.i = 31 - ((*(volatile u16 *)x + 160) & 31);
     obj->y.h.i = 31 - ((D_1F80017A[0] - 240) & 31);
     info2_MapBuildGrid(obj);
@@ -422,7 +422,7 @@ void info2_MapTask(Obj *obj) {
     switch (state) {
     case 0:
         info2_MapLoad();
-        obj->unkA = 3;
+        obj->drawMode = 3;
 #ifdef VERSION_EU
         v = 0x8C;
 #else
@@ -432,10 +432,10 @@ void info2_MapTask(Obj *obj) {
             v = 0x8C;
         }
 #endif
-        obj->unk1E = v;
-        obj->unk8 = 0x7F88;
-        obj->unk30 = 0x20;
-        obj->unk34 = 0x20;
+        obj->tpage = v;
+        obj->clut = 0x7F88;
+        obj->originX = 0x20;
+        obj->originY = 0x20;
         obj->depth = 0;
         obj->xRef->h.i = 0;
         ((s16 *)&obj->y)[1] = 0;
@@ -445,8 +445,8 @@ void info2_MapTask(Obj *obj) {
         break;
     case 1:
 #ifdef VERSION_EU
-        *(volatile s32 *)&obj->unk30 = *(s16 *)((u8 *)SCR + 0x176) + 161;
-        *(volatile s32 *)&obj->unk34 = *(s16 *)((u8 *)SCR + 0x17A) - 239;
+        *(volatile s32 *)&obj->originX = *(s16 *)((u8 *)SCR + 0x176) + 161;
+        *(volatile s32 *)&obj->originY = *(s16 *)((u8 *)SCR + 0x17A) - 239;
         obj->xRef->h.i = 31 - (((u16)D_1F800176 + 160) & 31);
         obj->y.h.i = 31 - ((D_1F80017A[0] - 240) & 31);
         info2_MapBuildGrid(obj);
@@ -482,22 +482,22 @@ void info2_SeparateOverlappingObjs(Obj *player, Obj *obj) {
     s16 dx, dy, x, y, width, height;
 
     dx = player->x.h.i - obj->x.h.i;
-    x = obj->unk6C + player->unk6C;
-    if ((u16)(dx + x) > obj->unk6E + player->unk6E) {
+    x = obj->boxHalfW + player->boxHalfW;
+    if ((u16)(dx + x) > obj->boxW + player->boxW) {
         return;
     }
-    if (obj->unk9C == 1) {
+    if (obj->groundState == 1) {
         dy = player->y.h.i - obj->y.h.i;
-        y = obj->unk70 + player->unk70 + 8;
+        y = obj->boxHalfH + player->boxHalfH + 8;
         offset = dy + y;
-        if (offset > player->unk72 + obj->unk72 + 16) {
+        if (offset > player->boxH + obj->boxH + 16) {
             return;
         }
     } else {
         dy = player->y.h.i - obj->y.h.i;
-        y = obj->unk70 + player->unk70;
+        y = obj->boxHalfH + player->boxHalfH;
         offset = dy + y;
-        if (offset > player->unk72 + obj->unk72) {
+        if (offset > player->boxH + obj->boxH) {
             return;
         }
     }
@@ -506,38 +506,38 @@ void info2_SeparateOverlappingObjs(Obj *player, Obj *obj) {
         dx = -dx;
         x = -x;
     } else {
-        x = width = (obj->unk6E - obj->unk6C) + (player->unk6E - player->unk6C);
+        x = width = (obj->boxW - obj->boxHalfW) + (player->boxW - player->boxHalfW);
     }
     height = y;
     if (dy < 0) {
         dy = -dy;
         y = -y;
     } else {
-        y = height = (obj->unk72 - obj->unk70) + (player->unk72 - player->unk70);
+        y = height = (obj->boxH - obj->boxHalfH) + (player->boxH - player->boxHalfH);
     }
-    if (obj->unk9C == 1 || width - dx < height - dy) {
+    if (obj->groundState == 1 || width - dx < height - dy) {
         player->x.h.i = obj->x.h.i + x;
         if (x < 0) {
-            player->unk69 = 1;
-            obj->unk69 = 3;
+            player->hitFlag = 1;
+            obj->hitFlag = 3;
         } else {
-            player->unk69 = 3;
-            obj->unk69 = 1;
+            player->hitFlag = 3;
+            obj->hitFlag = 1;
         }
     } else if (y <= 0) {
         player->y.h.i = obj->y.h.i + y;
         player->y.h.frac = 0;
-        player->unk69 = 4;
-        obj->unk69 = 2;
+        player->hitFlag = 4;
+        obj->hitFlag = 2;
     } else {
         player->y.h.i = obj->y.h.i + y;
         player->y.h.frac = 0;
-        player->unk69 = 2;
-        obj->unk69 = 4;
+        player->hitFlag = 2;
+        obj->hitFlag = 4;
     }
-    if (!(obj->active & 2) && player->unkAC == 1 &&
-        player->unk69 == ((player->dirFlags & 7) >> 1) + 1) {
-        player->unkAC = 2;
+    if (!(obj->active & 2) && player->actionId == 1 &&
+        player->hitFlag == ((player->dirFlags & 7) >> 1) + 1) {
+        player->actionId = 2;
         obj->onFlaggedCell = 1;
         player->parent = obj;
         D_1F80019E = 0;

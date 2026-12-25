@@ -42,42 +42,42 @@ void common_UpdateHorizSpeed(Obj *o) {
         case 0:
         case 4:
         case 8:
-            if (actor->unkB2 >= D_80114862[idx][0]) {
+            if (actor->moveSpeed >= D_80114862[idx][0]) {
                 actor->padBF[0] = 2;
-                *(s16 *)actor->padBC = actor->unkB2;
+                *(s16 *)actor->padBC = actor->moveSpeed;
             }
             switch (mag) {
             case 1:
-                if (actor->unkB2 < 0 && (actor->unkA6 & 2)) {
-                    actor->unkB2 = 0;
+                if (actor->moveSpeed < 0 && (actor->unkA6 & 2)) {
+                    actor->moveSpeed = 0;
                     break;
                 }
-                if (actor->unkB2 == 0) {
-                    actor->unkB2 = D_8011486E[idx][0];
+                if (actor->moveSpeed == 0) {
+                    actor->moveSpeed = D_8011486E[idx][0];
                 } else {
-                    actor->unkB2 = D_80114860[idx][0];
+                    actor->moveSpeed = D_80114860[idx][0];
                 }
                 break;
             case 2:
-                if (actor->unkB2 < 0 && (actor->unkA6 & 2)) {
-                    actor->unkB2 = 0;
+                if (actor->moveSpeed < 0 && (actor->unkA6 & 2)) {
+                    actor->moveSpeed = 0;
                     break;
                 }
-                if (actor->unkB2 == 0) {
-                    actor->unkB2 = D_8011486E[idx][0];
+                if (actor->moveSpeed == 0) {
+                    actor->moveSpeed = D_8011486E[idx][0];
                 } else {
-                    actor->unkB2 = D_80114862[idx][0];
+                    actor->moveSpeed = D_80114862[idx][0];
                 }
                 break;
             case 3:
-                if (actor->unkB2 < 0 && (actor->unkA6 & 2)) {
-                    actor->unkB2 = 0;
+                if (actor->moveSpeed < 0 && (actor->unkA6 & 2)) {
+                    actor->moveSpeed = 0;
                     break;
                 }
-                if (actor->unkB2 == 0) {
-                    actor->unkB2 = D_8011486E[idx][0];
+                if (actor->moveSpeed == 0) {
+                    actor->moveSpeed = D_8011486E[idx][0];
                 } else {
-                    actor->unkB2 = D_80114864[idx][0];
+                    actor->moveSpeed = D_80114864[idx][0];
                 }
                 break;
             }
@@ -85,42 +85,42 @@ void common_UpdateHorizSpeed(Obj *o) {
         case 1:
         case 5:
         case 9:
-            if (actor->unkB2 <= -D_80114862[idx][0]) {
+            if (actor->moveSpeed <= -D_80114862[idx][0]) {
                 actor->padBF[0] = 3;
-                *(s16 *)actor->padBC = actor->unkB2;
+                *(s16 *)actor->padBC = actor->moveSpeed;
             }
             switch (mag) {
             case 1:
-                if (actor->unkB2 > 0 && (actor->unkA6 & 2)) {
-                    actor->unkB2 = 0;
+                if (actor->moveSpeed > 0 && (actor->unkA6 & 2)) {
+                    actor->moveSpeed = 0;
                     break;
                 }
-                if (actor->unkB2 == 0) {
-                    actor->unkB2 = -D_8011486E[idx][0];
+                if (actor->moveSpeed == 0) {
+                    actor->moveSpeed = -D_8011486E[idx][0];
                 } else {
-                    actor->unkB2 = -D_80114860[idx][0];
+                    actor->moveSpeed = -D_80114860[idx][0];
                 }
                 break;
             case 2:
-                if (actor->unkB2 > 0 && (actor->unkA6 & 2)) {
-                    actor->unkB2 = 0;
+                if (actor->moveSpeed > 0 && (actor->unkA6 & 2)) {
+                    actor->moveSpeed = 0;
                     break;
                 }
-                if (actor->unkB2 == 0) {
-                    actor->unkB2 = -D_8011486E[idx][0];
+                if (actor->moveSpeed == 0) {
+                    actor->moveSpeed = -D_8011486E[idx][0];
                 } else {
-                    actor->unkB2 = -D_80114862[idx][0];
+                    actor->moveSpeed = -D_80114862[idx][0];
                 }
                 break;
             case 3:
-                if (actor->unkB2 > 0 && (actor->unkA6 & 2)) {
-                    actor->unkB2 = 0;
+                if (actor->moveSpeed > 0 && (actor->unkA6 & 2)) {
+                    actor->moveSpeed = 0;
                     break;
                 }
-                if (actor->unkB2 == 0) {
-                    actor->unkB2 = -D_8011486E[idx][0];
+                if (actor->moveSpeed == 0) {
+                    actor->moveSpeed = -D_8011486E[idx][0];
                 } else {
-                    actor->unkB2 = -D_80114864[idx][0];
+                    actor->moveSpeed = -D_80114864[idx][0];
                 }
                 break;
             }
@@ -131,7 +131,7 @@ void common_UpdateHorizSpeed(Obj *o) {
         case 7:
         case 10:
         case 11:
-            actor->unkB2 = 0;
+            actor->moveSpeed = 0;
             break;
         }
     } else
@@ -141,42 +141,42 @@ void common_UpdateHorizSpeed(Obj *o) {
         case 0:
         case 4:
         case 8:
-            if (actor->unkB2 < 0 && (actor->unkA6 & 2))
-                actor->unkB2 = 0;
-            if (actor->unkB2 < -D_80114862[idx][0])
-                actor->unkB2 += D_80114868[idx][0];
-            else if (actor->unkB2 < -D_80114860[idx][0])
-                actor->unkB2 += D_8011486A[idx][0];
-            else if (actor->unkB2 < 0)
-                actor->unkB2 += D_8011486C[idx][0];
-            else if (actor->unkB2 == 0)
-                actor->unkB2 = D_8011486E[idx][0];
-            else if (actor->unkB2 < D_80114862[idx][0])
-                actor->unkB2 += D_80114870[idx][0];
-            else if (actor->unkB2 < D_80114864[idx][0])
-                actor->unkB2 += D_80114872[idx][0];
+            if (actor->moveSpeed < 0 && (actor->unkA6 & 2))
+                actor->moveSpeed = 0;
+            if (actor->moveSpeed < -D_80114862[idx][0])
+                actor->moveSpeed += D_80114868[idx][0];
+            else if (actor->moveSpeed < -D_80114860[idx][0])
+                actor->moveSpeed += D_8011486A[idx][0];
+            else if (actor->moveSpeed < 0)
+                actor->moveSpeed += D_8011486C[idx][0];
+            else if (actor->moveSpeed == 0)
+                actor->moveSpeed = D_8011486E[idx][0];
+            else if (actor->moveSpeed < D_80114862[idx][0])
+                actor->moveSpeed += D_80114870[idx][0];
+            else if (actor->moveSpeed < D_80114864[idx][0])
+                actor->moveSpeed += D_80114872[idx][0];
             else
-                actor->unkB2 = D_80114864[idx][0];
+                actor->moveSpeed = D_80114864[idx][0];
             break;
         case 1:
         case 5:
         case 9:
-            if (actor->unkB2 > 0 && (actor->unkA6 & 2))
-                actor->unkB2 = 0;
-            if (actor->unkB2 > D_80114862[idx][0])
-                actor->unkB2 -= D_80114868[idx][0];
-            else if (actor->unkB2 > D_80114860[idx][0])
-                actor->unkB2 -= D_8011486A[idx][0];
-            else if (actor->unkB2 > 0)
-                actor->unkB2 -= D_8011486C[idx][0];
-            else if (actor->unkB2 == 0)
-                actor->unkB2 = -D_8011486E[idx][0];
-            else if (actor->unkB2 > -D_80114862[idx][0])
-                actor->unkB2 -= D_80114870[idx][0];
-            else if (actor->unkB2 > -D_80114864[idx][0])
-                actor->unkB2 -= D_80114872[idx][0];
+            if (actor->moveSpeed > 0 && (actor->unkA6 & 2))
+                actor->moveSpeed = 0;
+            if (actor->moveSpeed > D_80114862[idx][0])
+                actor->moveSpeed -= D_80114868[idx][0];
+            else if (actor->moveSpeed > D_80114860[idx][0])
+                actor->moveSpeed -= D_8011486A[idx][0];
+            else if (actor->moveSpeed > 0)
+                actor->moveSpeed -= D_8011486C[idx][0];
+            else if (actor->moveSpeed == 0)
+                actor->moveSpeed = -D_8011486E[idx][0];
+            else if (actor->moveSpeed > -D_80114862[idx][0])
+                actor->moveSpeed -= D_80114870[idx][0];
+            else if (actor->moveSpeed > -D_80114864[idx][0])
+                actor->moveSpeed -= D_80114872[idx][0];
             else
-                actor->unkB2 = -D_80114864[idx][0];
+                actor->moveSpeed = -D_80114864[idx][0];
             break;
         case 2:
         case 3:
@@ -185,44 +185,44 @@ void common_UpdateHorizSpeed(Obj *o) {
         case 10:
         case 11:
             if (actor->unkA6 & 2) {
-                if (actor->unkB2 >= -80 && actor->unkB2 <= 80) {
-                    actor->unkB2 = 0;
-                } else if (actor->unkB2 > D_80114864[idx][0]) {
-                    actor->unkB2 -= D_80114874[idx][0];
-                } else if (actor->unkB2 > D_80114862[idx][0]) {
-                    actor->unkB2 -= D_80114876[idx][0];
-                } else if (actor->unkB2 > D_80114860[idx][0]) {
-                    actor->unkB2 -= D_80114878[idx][0];
-                } else if (actor->unkB2 > 0) {
-                    actor->unkB2 -= D_8011487A[idx][0];
-                } else if (actor->unkB2 < -D_80114864[idx][0]) {
-                    actor->unkB2 += D_80114874[idx][0];
-                } else if (actor->unkB2 < -D_80114862[idx][0]) {
-                    actor->unkB2 += D_80114876[idx][0];
-                } else if (actor->unkB2 < -D_80114860[idx][0]) {
-                    actor->unkB2 += D_80114878[idx][0];
-                } else if (actor->unkB2 < 0) {
-                    actor->unkB2 += D_8011487A[idx][0];
+                if (actor->moveSpeed >= -80 && actor->moveSpeed <= 80) {
+                    actor->moveSpeed = 0;
+                } else if (actor->moveSpeed > D_80114864[idx][0]) {
+                    actor->moveSpeed -= D_80114874[idx][0];
+                } else if (actor->moveSpeed > D_80114862[idx][0]) {
+                    actor->moveSpeed -= D_80114876[idx][0];
+                } else if (actor->moveSpeed > D_80114860[idx][0]) {
+                    actor->moveSpeed -= D_80114878[idx][0];
+                } else if (actor->moveSpeed > 0) {
+                    actor->moveSpeed -= D_8011487A[idx][0];
+                } else if (actor->moveSpeed < -D_80114864[idx][0]) {
+                    actor->moveSpeed += D_80114874[idx][0];
+                } else if (actor->moveSpeed < -D_80114862[idx][0]) {
+                    actor->moveSpeed += D_80114876[idx][0];
+                } else if (actor->moveSpeed < -D_80114860[idx][0]) {
+                    actor->moveSpeed += D_80114878[idx][0];
+                } else if (actor->moveSpeed < 0) {
+                    actor->moveSpeed += D_8011487A[idx][0];
                 }
             } else {
-                if (actor->unkB2 >= -80 && actor->unkB2 <= 80) {
-                    actor->unkB2 = 0;
-                } else if (actor->unkB2 > D_80114864[idx][0]) {
-                    actor->unkB2 -= D_8011487C[idx][0];
-                } else if (actor->unkB2 > D_80114862[idx][0]) {
-                    actor->unkB2 -= D_8011487E[idx][0];
-                } else if (actor->unkB2 > D_80114860[idx][0]) {
-                    actor->unkB2 -= D_80114880[idx][0];
-                } else if (actor->unkB2 > 0) {
-                    actor->unkB2 -= D_80114882[idx][0];
-                } else if (actor->unkB2 < -D_80114864[idx][0]) {
-                    actor->unkB2 += D_8011487C[idx][0];
-                } else if (actor->unkB2 < -D_80114862[idx][0]) {
-                    actor->unkB2 += D_8011487E[idx][0];
-                } else if (actor->unkB2 < -D_80114860[idx][0]) {
-                    actor->unkB2 += D_80114880[idx][0];
-                } else if (actor->unkB2 < 0) {
-                    actor->unkB2 += D_80114882[idx][0];
+                if (actor->moveSpeed >= -80 && actor->moveSpeed <= 80) {
+                    actor->moveSpeed = 0;
+                } else if (actor->moveSpeed > D_80114864[idx][0]) {
+                    actor->moveSpeed -= D_8011487C[idx][0];
+                } else if (actor->moveSpeed > D_80114862[idx][0]) {
+                    actor->moveSpeed -= D_8011487E[idx][0];
+                } else if (actor->moveSpeed > D_80114860[idx][0]) {
+                    actor->moveSpeed -= D_80114880[idx][0];
+                } else if (actor->moveSpeed > 0) {
+                    actor->moveSpeed -= D_80114882[idx][0];
+                } else if (actor->moveSpeed < -D_80114864[idx][0]) {
+                    actor->moveSpeed += D_8011487C[idx][0];
+                } else if (actor->moveSpeed < -D_80114862[idx][0]) {
+                    actor->moveSpeed += D_8011487E[idx][0];
+                } else if (actor->moveSpeed < -D_80114860[idx][0]) {
+                    actor->moveSpeed += D_80114880[idx][0];
+                } else if (actor->moveSpeed < 0) {
+                    actor->moveSpeed += D_80114882[idx][0];
                 }
             }
             break;
@@ -262,7 +262,7 @@ void common_AccelTowardFacingOrStop(Obj *o) {
     case 0:
         value = index * (sizeof(D_80114860[0]) / sizeof(s32));
         index = value << 2;
-        speed = actor->unkB2;
+        speed = actor->moveSpeed;
         bound = *(s16 *)((u8 *)D_80114862 + index);
         saved = speed;
         if (speed < -bound)
@@ -272,7 +272,7 @@ void common_AccelTowardFacingOrStop(Obj *o) {
         else if (speed < 0)
             value = saved + *(u16 *)((u8 *)D_80114888 + index);
         else if (speed == 0) {
-            actor->unkB2 = value = *(u16 *)((u8 *)D_8011488A + index);
+            actor->moveSpeed = value = *(u16 *)((u8 *)D_8011488A + index);
             return;
         } else if ((value = speed < bound))
             value = saved + *(u16 *)((u8 *)D_8011488C + index);
@@ -281,7 +281,7 @@ void common_AccelTowardFacingOrStop(Obj *o) {
             if ((value = speed < value))
                 value = saved + *(u16 *)((u8 *)D_8011488E + index);
             else {
-                actor->unkB2 = bound;
+                actor->moveSpeed = bound;
                 return;
             }
         }
@@ -289,7 +289,7 @@ void common_AccelTowardFacingOrStop(Obj *o) {
     case 1:
         value = index * (sizeof(D_80114860[0]) / sizeof(s32));
         index = value << 2;
-        speed = actor->unkB2;
+        speed = actor->moveSpeed;
         bound = *(s16 *)((u8 *)D_80114862 + index);
         saved = speed;
         if (speed > bound)
@@ -316,9 +316,9 @@ void common_AccelTowardFacingOrStop(Obj *o) {
         break;
     case 2:
     case 3:
-        raw = (u16)actor->unkB2;
+        raw = (u16)actor->moveSpeed;
         if ((u16)(raw + 80) <= 160) {
-            actor->unkB2 = 0;
+            actor->moveSpeed = 0;
             return;
         }
         index = saved;
@@ -351,7 +351,7 @@ void common_AccelTowardFacingOrStop(Obj *o) {
     default:
         return;
     }
-    actor->unkB2 = value;
+    actor->moveSpeed = value;
 }
 
 extern u16 D_80114898[][58], D_8011489A[][58], D_8011489C[][58], D_8011489E[][58];
@@ -386,47 +386,47 @@ void common_AdjustSpeedTwoDirFlags(Obj *o) {
 
             value = index * (sizeof(D_80114860[0]) / sizeof(s32));
             index = value << 2;
-            speed = actor->unkB2;
+            speed = actor->moveSpeed;
             bound = *(s16 *)((u8 *)D_80114862 + index);
             saved = speed;
             limit = bound;
             if (speed > bound)
-                actor->unkB2 = value = saved - *(u16 *)((u8 *)D_80114898 + index);
+                actor->moveSpeed = value = saved - *(u16 *)((u8 *)D_80114898 + index);
             else if (speed > *(s16 *)((u8 *)D_80114860 + index))
-                actor->unkB2 = value = saved - *(u16 *)((u8 *)D_8011489A + index);
+                actor->moveSpeed = value = saved - *(u16 *)((u8 *)D_8011489A + index);
             else if (speed > 0)
-                actor->unkB2 = value = saved - *(u16 *)((u8 *)D_8011489C + index);
+                actor->moveSpeed = value = saved - *(u16 *)((u8 *)D_8011489C + index);
             else if (speed == 0)
-                actor->unkB2 = -*(u16 *)((u8 *)D_8011489E + index);
+                actor->moveSpeed = -*(u16 *)((u8 *)D_8011489E + index);
             else if ((value = speed > (bound = -bound)))
-                actor->unkB2 = value = saved - *(u16 *)((u8 *)D_801148A0 + index);
+                actor->moveSpeed = value = saved - *(u16 *)((u8 *)D_801148A0 + index);
             else if ((value = speed < bound))
-                actor->unkB2 = value = -limit;
+                actor->moveSpeed = value = -limit;
         } else {
             register s32 bound asm("a2");
             register s32 saved asm("a3");
 
             value = index * (sizeof(D_80114860[0]) / sizeof(s32));
             index = value << 2;
-            speed = actor->unkB2;
+            speed = actor->moveSpeed;
             bound = *(s16 *)((u8 *)D_80114862 + index);
             saved = speed;
             if (speed < -bound)
-                actor->unkB2 = value = saved + *(u16 *)((u8 *)D_801148A2 + index);
+                actor->moveSpeed = value = saved + *(u16 *)((u8 *)D_801148A2 + index);
             else if (speed < -*(s16 *)((u8 *)D_80114860 + index))
-                actor->unkB2 = value = saved + *(u16 *)((u8 *)D_801148A4 + index);
+                actor->moveSpeed = value = saved + *(u16 *)((u8 *)D_801148A4 + index);
             else if (speed < 0)
-                actor->unkB2 = value = saved + *(u16 *)((u8 *)D_801148A6 + index);
+                actor->moveSpeed = value = saved + *(u16 *)((u8 *)D_801148A6 + index);
             else if (speed == 0)
-                actor->unkB2 = *(u16 *)((u8 *)D_801148A8 + index);
+                actor->moveSpeed = *(u16 *)((u8 *)D_801148A8 + index);
             else if ((value = speed < bound))
-                actor->unkB2 = value = saved + *(u16 *)((u8 *)D_801148AA + index);
+                actor->moveSpeed = value = saved + *(u16 *)((u8 *)D_801148AA + index);
             else {
                 bound = value = *(s16 *)((u8 *)D_80114866 + index);
                 if ((value = speed < value))
-                    actor->unkB2 = value = saved + *(u16 *)((u8 *)D_801148AC + index);
+                    actor->moveSpeed = value = saved + *(u16 *)((u8 *)D_801148AC + index);
                 else
-                    actor->unkB2 = bound;
+                    actor->moveSpeed = bound;
             }
         }
         break;
@@ -437,19 +437,19 @@ void common_AdjustSpeedTwoDirFlags(Obj *o) {
 
             value = index * (sizeof(D_80114860[0]) / sizeof(s32));
             index = value << 2;
-            speed = actor->unkB2;
+            speed = actor->moveSpeed;
             bound = *(s16 *)((u8 *)D_80114862 + index);
             saved = speed;
             if (speed > bound)
-                actor->unkB2 = value = saved - *(u16 *)((u8 *)D_801148A2 + index);
+                actor->moveSpeed = value = saved - *(u16 *)((u8 *)D_801148A2 + index);
             else if (speed > *(s16 *)((u8 *)D_80114860 + index))
-                actor->unkB2 = value = saved - *(u16 *)((u8 *)D_801148A4 + index);
+                actor->moveSpeed = value = saved - *(u16 *)((u8 *)D_801148A4 + index);
             else if (speed > 0)
-                actor->unkB2 = value = saved - *(u16 *)((u8 *)D_801148A6 + index);
+                actor->moveSpeed = value = saved - *(u16 *)((u8 *)D_801148A6 + index);
             else if (speed == 0)
-                actor->unkB2 = -*(u16 *)((u8 *)D_801148A8 + index);
+                actor->moveSpeed = -*(u16 *)((u8 *)D_801148A8 + index);
             else if ((value = speed > -bound))
-                actor->unkB2 = value = saved - *(u16 *)((u8 *)D_801148AA + index);
+                actor->moveSpeed = value = saved - *(u16 *)((u8 *)D_801148AA + index);
             else {
                 bound = value = *(s16 *)((u8 *)D_80114866 + index);
                 /* Keep the positive bound for the clamp. */
@@ -457,9 +457,9 @@ void common_AdjustSpeedTwoDirFlags(Obj *o) {
                     value = -value;
                 } while (0);
                 if ((value = speed > value))
-                    actor->unkB2 = value = saved - *(u16 *)((u8 *)D_801148AC + index);
+                    actor->moveSpeed = value = saved - *(u16 *)((u8 *)D_801148AC + index);
                 else
-                    actor->unkB2 = value = -bound;
+                    actor->moveSpeed = value = -bound;
             }
         } else {
             register s32 bound asm("a3");
@@ -467,22 +467,22 @@ void common_AdjustSpeedTwoDirFlags(Obj *o) {
 
             value = index * (sizeof(D_80114860[0]) / sizeof(s32));
             index = value << 2;
-            speed = actor->unkB2;
+            speed = actor->moveSpeed;
             bound = *(s16 *)((u8 *)D_80114862 + index);
             saved = speed;
             limit = bound;
             if (speed < -bound)
-                actor->unkB2 = value = saved + *(u16 *)((u8 *)D_80114898 + index);
+                actor->moveSpeed = value = saved + *(u16 *)((u8 *)D_80114898 + index);
             else if (speed < -*(s16 *)((u8 *)D_80114860 + index))
-                actor->unkB2 = value = saved + *(u16 *)((u8 *)D_8011489A + index);
+                actor->moveSpeed = value = saved + *(u16 *)((u8 *)D_8011489A + index);
             else if (speed < 0)
-                actor->unkB2 = value = saved + *(u16 *)((u8 *)D_8011489C + index);
+                actor->moveSpeed = value = saved + *(u16 *)((u8 *)D_8011489C + index);
             else if (speed == 0)
-                actor->unkB2 = *(u16 *)((u8 *)D_8011489E + index);
+                actor->moveSpeed = *(u16 *)((u8 *)D_8011489E + index);
             else if ((value = speed < bound))
-                actor->unkB2 = value = saved + *(u16 *)((u8 *)D_801148A0 + index);
+                actor->moveSpeed = value = saved + *(u16 *)((u8 *)D_801148A0 + index);
             else if ((value = speed > bound))
-                actor->unkB2 = limit;
+                actor->moveSpeed = limit;
         }
         break;
     }
@@ -534,9 +534,9 @@ void common_ApplySpeedAdjustClamp(Obj *o) {
        working copy of the index and saves the original for the final clamp. */
     switch (mode) {
     case 0:
-        raw = (u16)actor->unkB2;
+        raw = (u16)actor->moveSpeed;
         if ((u16)(raw + 80) <= 160) {
-            actor->unkB2 = 0;
+            actor->moveSpeed = 0;
             goto clamp;
         }
         index = saved;
@@ -569,9 +569,9 @@ void common_ApplySpeedAdjustClamp(Obj *o) {
         }
         break;
     case 1:
-        raw = (u16)actor->unkB2;
+        raw = (u16)actor->moveSpeed;
         if ((u16)(raw + 80) <= 160) {
-            actor->unkB2 = 0;
+            actor->moveSpeed = 0;
             goto clamp;
         }
         index = saved;
@@ -610,7 +610,7 @@ void common_ApplySpeedAdjustClamp(Obj *o) {
         } while (0);
         index = ((index - value) << 2) + value;
         index <<= 2;
-        speed = actor->unkB2;
+        speed = actor->moveSpeed;
         high = *(s16 *)((u8 *)D_80114864 + index);
         raw = speed;
         if (speed > high) {
@@ -636,7 +636,7 @@ void common_ApplySpeedAdjustClamp(Obj *o) {
     default:
         goto clamp;
     }
-    actor->unkB2 = value;
+    actor->moveSpeed = value;
 
 clamp:
     /* Rebuild the row row after the speed write and keep each bound in a separate register. */
@@ -645,13 +645,13 @@ clamp:
     row = value << 2;
     limit = index = *(s16 *)((u8 *)D_80114866 + row);
     index = -index;
-    if (actor->unkB2 < index)
-        actor->unkB2 = (value = -limit);
+    if (actor->moveSpeed < index)
+        actor->moveSpeed = (value = -limit);
     limit = value = *(s16 *)((u8 *)D_80114866 + row);
-    index = actor->unkB2;
+    index = actor->moveSpeed;
     value = value < index;
     if (value)
-        actor->unkB2 = limit;
+        actor->moveSpeed = limit;
 }
 
 
@@ -682,9 +682,9 @@ void common_SlowAtFourRatesClamp(Obj *o) {
     if (D_8009C36E)
         index = 8;
     saved = index;
-    raw = (u16)actor->unkB2;
+    raw = (u16)actor->moveSpeed;
     if ((u16)(raw + 80) <= 160) {
-        actor->unkB2 = 0;
+        actor->moveSpeed = 0;
         goto clamp;
     }
     /* Form the row offset in words before reusing the temporary for each speed adjustment. */
@@ -712,7 +712,7 @@ void common_SlowAtFourRatesClamp(Obj *o) {
     } else {
         goto clamp;
     }
-    actor->unkB2 = value;
+    actor->moveSpeed = value;
 
 clamp:
     /* Rebuild the row offset after the speed write and keep each bound in a separate register. */
@@ -721,13 +721,13 @@ clamp:
     offset = value << 2;
     limit = index = *(s16 *)((u8 *)D_80114866 + offset);
     index = -index;
-    if (actor->unkB2 < index)
-        actor->unkB2 = (value = -limit);
+    if (actor->moveSpeed < index)
+        actor->moveSpeed = (value = -limit);
     limit = value = *(s16 *)((u8 *)D_80114866 + offset);
-    index = actor->unkB2;
+    index = actor->moveSpeed;
     value = value < index;
     if (value)
-        actor->unkB2 = limit;
+        actor->moveSpeed = limit;
 }
 
 /* Probably: accelerate the 0xB2 speed towards the facing direction (0xBE bit0),
@@ -736,37 +736,37 @@ void common_AccelerateTowardFacing(Obj *o) {
 
     switch (o->unkBE & 1) {
     case 0:
-        if (o->unkB2 < -0x144) {
-            o->unkB2 += 0x20;
-        } else if (o->unkB2 < -0x84) {
-            o->unkB2 += 0x22;
-        } else if (o->unkB2 < 0) {
-            o->unkB2 += 0x26;
-        } else if (o->unkB2 == 0) {
-            o->unkB2 = 0x88;
-        } else if (o->unkB2 < 0x144) {
-            o->unkB2 += 0x10;
-        } else if (o->unkB2 < 0x500) {
-            o->unkB2 += 0x20;
+        if (o->moveSpeed < -0x144) {
+            o->moveSpeed += 0x20;
+        } else if (o->moveSpeed < -0x84) {
+            o->moveSpeed += 0x22;
+        } else if (o->moveSpeed < 0) {
+            o->moveSpeed += 0x26;
+        } else if (o->moveSpeed == 0) {
+            o->moveSpeed = 0x88;
+        } else if (o->moveSpeed < 0x144) {
+            o->moveSpeed += 0x10;
+        } else if (o->moveSpeed < 0x500) {
+            o->moveSpeed += 0x20;
         } else {
-            o->unkB2 = 0x500;
+            o->moveSpeed = 0x500;
         }
         break;
     case 1:
-        if (o->unkB2 > 0x144) {
-            o->unkB2 -= 0x20;
-        } else if (o->unkB2 > 0x84) {
-            o->unkB2 -= 0x22;
-        } else if (o->unkB2 > 0) {
-            o->unkB2 -= 0x26;
-        } else if (o->unkB2 == 0) {
-            o->unkB2 = -0x88;
-        } else if (o->unkB2 > -0x144) {
-            o->unkB2 -= 0x10;
-        } else if (o->unkB2 > -0x500) {
-            o->unkB2 -= 0x20;
+        if (o->moveSpeed > 0x144) {
+            o->moveSpeed -= 0x20;
+        } else if (o->moveSpeed > 0x84) {
+            o->moveSpeed -= 0x22;
+        } else if (o->moveSpeed > 0) {
+            o->moveSpeed -= 0x26;
+        } else if (o->moveSpeed == 0) {
+            o->moveSpeed = -0x88;
+        } else if (o->moveSpeed > -0x144) {
+            o->moveSpeed -= 0x10;
+        } else if (o->moveSpeed > -0x500) {
+            o->moveSpeed -= 0x20;
         } else {
-            o->unkB2 = -0x500;
+            o->moveSpeed = -0x500;
         }
         break;
     }
@@ -795,9 +795,9 @@ void common_SlowHorizGroupThresholds(Obj *o) {
         index = 8;
     if (D_8009C36E)
         index = 8;
-    raw = o->unkB2;
+    raw = o->moveSpeed;
     if ((u16)(raw + 80) <= 160) {
-        o->unkB2 = 0;
+        o->moveSpeed = 0;
         return;
     }
     index *= sizeof(D_80114860[0]);
@@ -806,22 +806,22 @@ void common_SlowHorizGroupThresholds(Obj *o) {
     speed = value;
     if (speed > high) {
         value = raw - *(u16 *)((u8 *)D_801148C6 + index);
-        o->unkB2 = value;
+        o->moveSpeed = value;
     } else if (speed > (low = *(s16 *)((u8 *)D_80114860 + index))) {
         value = raw - *(u16 *)((u8 *)D_801148C8 + index);
-        o->unkB2 = value;
+        o->moveSpeed = value;
     } else if (speed > 0) {
         value = raw - *(u16 *)((u8 *)D_801148CA + index);
-        o->unkB2 = value;
+        o->moveSpeed = value;
     } else if (speed < (value = -high)) {
         value = raw + *(u16 *)((u8 *)D_801148C6 + index);
-        o->unkB2 = value;
+        o->moveSpeed = value;
     } else if (speed < (value = -low)) {
         value = raw + *(u16 *)((u8 *)D_801148C8 + index);
-        o->unkB2 = value;
+        o->moveSpeed = value;
     } else if (speed < 0) {
         value = raw + *(u16 *)((u8 *)D_801148CA + index);
-        actor->unkB2 = value;
+        actor->moveSpeed = value;
     }
 }
 
@@ -850,9 +850,9 @@ void common_ApplyFourDecelRates(Obj *o) {
         index = 8;
     if (D_8009C36E)
         index = 8;
-    raw = (u16)actor->unkB2;
+    raw = (u16)actor->moveSpeed;
     if ((u16)(raw + 80) <= 160) {
-        actor->unkB2 = 0;
+        actor->moveSpeed = 0;
         return;
     }
     /* Form the row offset in words before reusing the temporary for each speed adjustment. */
@@ -880,7 +880,7 @@ void common_ApplyFourDecelRates(Obj *o) {
     } else {
         return;
     }
-    actor->unkB2 = value;
+    actor->moveSpeed = value;
 }
 
 extern u8 D_8009C980;
@@ -963,17 +963,17 @@ void common_InitBoundsModelVariant(Obj *o) {
     register u32 flags asm("v0");
     register s32 variant asm("v1");
 
-    o->unk6C = 32;
-    o->unk6E = 64;
-    o->unk70 = 30;
-    o->unk72 = 60;
-    o->unk1E = D_80114C74[o->subtype][0];
+    o->boxHalfW = 32;
+    o->boxW = 64;
+    o->boxHalfH = 30;
+    o->boxH = 60;
+    o->tpage = D_80114C74[o->subtype][0];
     o->model = D_1F8002C8[D_80114C78[o->subtype][0]];
     o->anim = D_80114C7C[o->subtype][0][o->variant];
     Anim_ReloadCountdown(o);
-    o->unkA = 13;
+    o->drawMode = 13;
     do {
-        o->unkD = 128;
+        o->renderFlags = 128;
     } while (0);
     flags = o->dispatchList;
     do {
@@ -1038,7 +1038,7 @@ void common_FadePlayerEffect(Obj *o) {
         o->anim = D_80114C7C[o->subtype][0][o->variant];
         Anim_ReloadCountdown(o);
         o->unkA5 = 1;
-        o->unk88 = 0;
+        o->rotY = 0;
         o->timer = 180;
         o->substate2++;
         /* fall through */
@@ -1073,14 +1073,14 @@ void common_UpdateSubtypeLifetime(Obj *o) {
         common_FadePlayerEffect(o);
         break;
     }
-    if (o->unk22 != 0) {
-        if (--o->unk22 <= 0) {
+    if (o->timer2 != 0) {
+        if (--o->timer2 <= 0) {
             o->active = 1;
         }
     }
     if (o->scriptControl) {
         o->scriptControl = 0;
-        o->unk22 = 3;
+        o->timer2 = 3;
     }
 }
 
@@ -1105,12 +1105,12 @@ void common_ActorLifecyclePause45(Obj *o) {
             common_FadePlayerEffect(o);
             break;
         }
-        if (o->unk22 && --o->unk22 <= 0) {
+        if (o->timer2 && --o->timer2 <= 0) {
             o->active = 1;
         }
         if (o->scriptControl) {
             o->scriptControl = 0;
-            o->unk22 = 3;
+            o->timer2 = 3;
         }
         break;
     case 2:
@@ -1217,9 +1217,9 @@ void common_SlopeMoveOrFall(Obj *o) {
     register s32 speed asm("a0");
     u32 turn;
 
-    if (o->unk69) {
-        o->unk69 = 0;
-        o->unk78 = ((o->unk38 + 2048) & 4095) >> 4;
+    if (o->hitFlag) {
+        o->hitFlag = 0;
+        o->unk78 = ((o->originZ + 2048) & 4095) >> 4;
         if (o->unk78 > 128)
             o->unk78 = 128;
         o->velY2 = 256;
@@ -1290,10 +1290,10 @@ void common_FollowParentUntilRelease(Obj *o) {
             if (o->xRef->h.i + 24 > sp_CameraX && parent->rot > 336)
                 break;
             o->velY2 = 256;
-            o->unk69 = 0;
+            o->hitFlag = 0;
             o->velX2 = 128;
             o->substate++;
-            o->unk78 = ((o->unk38 + 2048) & 4095) >> 4;
+            o->unk78 = ((o->originZ + 2048) & 4095) >> 4;
             if (o->unk78 > 128)
                 o->unk78 = 128;
             angle = o->rot;
@@ -1360,16 +1360,16 @@ void common_CarryPlayerThenFall(Obj *o) {
         o->substate = 3;
         /* Keep the timer and state stores in order before the stage check. */
         ((volatile Obj *)o)->timer = 10;
-        *(volatile u16 *)&o->unkAC = 1;
+        *(volatile u16 *)&o->actionId = 1;
         if (*(s32 *)&g_Stage == 0x30009)
             o->anim = D_80114D58[o->variant & 0x7F][1];
         else
             o->anim = D_80114C98[g_Stage * 4 + (o->variant & 0x7F)][1];
         Anim_ReloadCountdown(o);
-        o->unk69 = 0;
+        o->hitFlag = 0;
         o->velX2 = 128;
         o->velY2 = 256;
-        o->unk78 = ((o->unk38 + 2048) & 4095) >> 4;
+        o->unk78 = ((o->originZ + 2048) & 4095) >> 4;
         if (o->unk78 > 128)
             o->unk78 = 128;
         o->rot = o->unk78 + 128;
@@ -1454,7 +1454,7 @@ void common_DropLaunchPairStageAnim(Obj *o) {
         o->substate = 3;
         /* Keep the timer store ahead of the stage lookup. */
         *(s16 *)((u8 *)o + 32) = 10;
-        *(s16 *)&o->unkAC = 1;
+        *(s16 *)&o->actionId = 1;
         if (*(s32 *)&g_Stage == 0x30009) {
             o->anim = D_80114D58[o->variant & 0x7F][1];
         } else {
@@ -1491,19 +1491,19 @@ void common_DropLaunchPairStageAnim(Obj *o) {
 
 /* Clear state, y velocity and 0x84-0x8C. */
 void common_ClearStateAndVelY(Obj *o) {
-    o->unkA = 0;
+    o->drawMode = 0;
     o->velY = 0;
-    o->unk84 = 0;
-    o->unk88 = 0;
+    o->rotX = 0;
+    o->rotY = 0;
     o->rot = 0;
 }
 
 /* Set state 2, clear y velocity and 0x84-0x8C. */
 void common_SetState2ClearVelY(Obj *o) {
-    o->unkA = 2;
+    o->drawMode = 2;
     o->velY = 0;
-    o->unk84 = 0;
-    o->unk88 = 0;
+    o->rotX = 0;
+    o->rotY = 0;
     o->rot = 0;
 }
 
@@ -1511,11 +1511,11 @@ void common_SetState2ClearVelY(Obj *o) {
 /* Probably: init a child object from its parent (0x90): state 2, copy parent x/y into 0xB4/0xB6. */
 void common_InitChildFromParentPos(Obj *o) {
     Obj *p = o->parent;
-    o->unkA = 2;
-    o->unk28 = D_800771FC;
-    o->unk38 = 0xD20;
-    o->unk84 = 0;
-    o->unk88 = 0;
+    o->drawMode = 2;
+    o->moveTable = D_800771FC;
+    o->originZ = 0xD20;
+    o->rotX = 0;
+    o->rotY = 0;
     o->rot = 0;
     o->velX2 = 0;
     o->velY2 = 0x200;
@@ -1525,7 +1525,7 @@ void common_InitChildFromParentPos(Obj *o) {
 
 /* Clear the actor state byte. */
 void common_ClearActorState(Obj *o) {
-    o->unkA = 0;
+    o->drawMode = 0;
 }
 
 
@@ -1545,8 +1545,8 @@ void common_RiseUntilGroundProbe(Obj *o) {
             o->rot = (u8)(-*(s16 *)((u8 *)&D_1F800000 + 0x27E) * 4);
             o->substate++;
         }
-        o->unk30 = o->xRef->h.i;
-        o->unk34 = o->y.h.i;
+        o->originX = o->xRef->h.i;
+        o->originY = o->y.h.i;
     }
     case 1:
         Obj_DispatchIfVisible(o);
@@ -1656,7 +1656,7 @@ void common_DropShakeSpawnEffect(Obj *o) {
         o->substate = 3;
         /* Keep the timer and state stores in order before the stage check. */
         ((volatile Obj *)o)->timer = 10;
-        *(volatile u16 *)&o->unkAC = 1;
+        *(volatile u16 *)&o->actionId = 1;
         if (*(s32 *)&g_Stage == 0x30009)
             o->anim = D_80114D58[o->variant & 0x7F][1];
         else
@@ -1687,12 +1687,12 @@ void common_DropShakeSpawnEffect(Obj *o) {
     case 5:
         if (--o->timer == -1)
             o->substate++;
-        o->y.h.i = o->unk34 + (D_1F8001F8 & 1);
+        o->y.h.i = o->originY + (D_1F8001F8 & 1);
         {
             s32 jitter = Rand() & 3;
             s32 x;
 
-            x = o->unk30 - 2;
+            x = o->originX - 2;
             o->xRef->h.i = x + jitter;
         }
         break;
@@ -1700,8 +1700,8 @@ void common_DropShakeSpawnEffect(Obj *o) {
         o->active = 1;
         o->state = 1;
         o->substate = 0;
-        o->y.h.i = o->unk34;
-        o->xRef->h.i = o->unk30;
+        o->y.h.i = o->originY;
+        o->xRef->h.i = o->originX;
         break;
     case 7:
         switch (o->variant & 127) {
@@ -1797,7 +1797,7 @@ void common_CheckSubtypeFlagOrShake(Obj *o) {
         o->substate = 3;
         /* Keep the timer and state stores in order before the stage check. */
         ((volatile Obj *)o)->timer = 10;
-        *(volatile u16 *)&o->unkAC = 1;
+        *(volatile u16 *)&o->actionId = 1;
         if (*(s32 *)&g_Stage == 0x30009)
             o->anim = D_80114D58[o->variant & 0x7F][1];
         else
@@ -1823,12 +1823,12 @@ void common_CheckSubtypeFlagOrShake(Obj *o) {
     case 5:
         if (--o->timer == -1)
             o->substate++;
-        o->y.h.i = o->unk34 + (D_1F8001F8 & 1);
+        o->y.h.i = o->originY + (D_1F8001F8 & 1);
         {
             s32 jitter = Rand() & 3;
             s32 x;
 
-            x = o->unk30 - 2;
+            x = o->originX - 2;
             o->xRef->h.i = x + jitter;
         }
         break;
@@ -1836,8 +1836,8 @@ void common_CheckSubtypeFlagOrShake(Obj *o) {
         o->active = 1;
         o->state = 1;
         o->substate = 0;
-        o->y.h.i = o->unk34;
-        o->xRef->h.i = o->unk30;
+        o->y.h.i = o->originY;
+        o->xRef->h.i = o->originX;
         break;
     case 7:
         switch (o->variant & 127) {
@@ -1888,7 +1888,7 @@ void common_InitStageAnimSet(Obj *o) {
     Obj_DispatchIfVisible(o);
     if (o->substate == 0) {
         o->substate++;
-        *(s16 *)&o->unkAC = 1;
+        *(s16 *)&o->actionId = 1;
         if (*(s32 *)&g_Stage == 0x30009) {
             o->anim = D_80114D58[o->variant & 0x7F][1];
         } else {
@@ -1922,35 +1922,35 @@ void common_SelectStageGfxDispatch(Obj *o) {
         }
         stage = &g_Stage;
         if (*(s32 *)stage == 0x30009) {
-            o->unk1E = 10;
+            o->tpage = 10;
             o->model = D_1F8002D4[3];
         } else {
             if (*stage == 1 && g_Area < 2)
-                o->unk1E = D_80114DA4[o->variant & 0x7F];
+                o->tpage = D_80114DA4[o->variant & 0x7F];
             else {
                 /* Keep the subtype in v1 while scaling the stage in v0. */
                 register s32 index asm("v1");
                 index = (o->variant & 0x7F);
-                o->unk1E = D_80114D68[index + g_Stage * 4];
+                o->tpage = D_80114D68[index + g_Stage * 4];
             }
             o->model = D_1F8002D4[0];
         }
         o->state++;
-        o->unkD = 0;
+        o->renderFlags = 0;
         o->scriptControl = o->depth;
-        o->unk30 = o->xRef->h.i;
-        o->unk34 = o->y.h.i;
-        o->unk6C = 16;
-        o->unk6E = 32;
+        o->originX = o->xRef->h.i;
+        o->originY = o->y.h.i;
+        o->boxHalfW = 16;
+        o->boxW = 32;
         if (o->variant == 1) {
-            o->unk70 = 17;
-            o->unk72 = 33;
+            o->boxHalfH = 17;
+            o->boxH = 33;
         } else {
-            o->unk70 = 13;
-            o->unk72 = 29;
+            o->boxHalfH = 13;
+            o->boxH = 29;
         }
         o->depth = -3;
-        *(u16 *)&o->unkAC = 0;
+        *(u16 *)&o->actionId = 0;
         if (*(s32 *)&g_Stage == 0x30009)
             o->anim = D_80114D58[o->variant & 0x7F][0];
         else
@@ -1995,7 +1995,7 @@ void common_SinkSnapGround32(Obj *o) {
     case 1:
         Anim_Tick(o);
         o->y.w += 0x40000;
-        Coll_ProbeSideA((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + o->unk72 - o->unk70));
+        Coll_ProbeSideA((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + o->boxH - o->boxHalfH));
         if (--o->timer == 0) {
             o->scriptControl = 0;
             o->substate = 0;
@@ -2024,7 +2024,7 @@ void common_TimedMoveRestrictStage2(Obj *o) {
             if (o->xRef->h.i > 304)
                 o->xRef->h.i = 304;
         }
-        Coll_ProbeSideA((u8 *)o, o->xRef->h.i, o->y.h.i + o->unk72 - o->unk70);
+        Coll_ProbeSideA((u8 *)o, o->xRef->h.i, o->y.h.i + o->boxH - o->boxHalfH);
         if (--o->timer == 0) {
             o->scriptControl = 0;
             o->substate = 0;
@@ -2082,7 +2082,7 @@ void common_WaitChildState2Restart(Obj *o) {
             g_Player.state = 1;
             D_1F8001C6 = 0;
             g_GameState.eventLock = 0;
-            g_Player.unkB2 = 0;
+            g_Player.moveSpeed = 0;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
             if (g_Player.unk5C == 1) {
@@ -2102,7 +2102,7 @@ void common_WaitChildState2Restart(Obj *o) {
 void common_JumpArcResetOnLand(Obj *o) {
     switch (o->substate2) {
     case 0:
-        o->unk69 = 0;
+        o->hitFlag = 0;
         o->substate2++;
         /* fall through */
     case 1:
@@ -2119,11 +2119,11 @@ void common_JumpArcResetOnLand(Obj *o) {
         o->xRef->w += o->velX2 * 256;
         o->y.w += o->velY2 * 256;
         o->velY2 += 32;
-        if (o->unk69 || Coll_ProbeSideA((u8 *)o, o->xRef->h.i, o->y.h.i + (o->unk72 - o->unk70))) {
+        if (o->hitFlag || Coll_ProbeSideA((u8 *)o, o->xRef->h.i, o->y.h.i + (o->boxH - o->boxHalfH))) {
             o->scriptControl = 0;
             o->substate = 0;
             o->substate2 = 0;
-            o->unk69 = 0;
+            o->hitFlag = 0;
         }
         break;
     }
@@ -2141,7 +2141,7 @@ void common_ArcToDepthMultiple90(Obj *o) {
             o->unk7A = (o->xRef2->h.i + 90) / 90 * 90;
         else
             o->unk7A = (o->xRef2->h.i - 90) / 90 * 90;
-        o->unk69 = 0;
+        o->hitFlag = 0;
         o->substate2++;
         /* fall through */
     case 1:
@@ -2173,11 +2173,11 @@ void common_ArcToDepthMultiple90(Obj *o) {
         }
         o->y.w += o->velY2 * 256;
         o->velY2 += 32;
-        if (Coll_ProbeSideA((u8 *)o, o->xRef->h.i, o->y.h.i + (o->unk72 - o->unk70))) {
+        if (Coll_ProbeSideA((u8 *)o, o->xRef->h.i, o->y.h.i + (o->boxH - o->boxHalfH))) {
             o->scriptControl = 0;
             o->substate = 0;
             o->substate2 = 0;
-            o->unk69 = 0;
+            o->hitFlag = 0;
         }
         break;
     }
@@ -2193,14 +2193,14 @@ void common_KeepPlayerOutDispatch(Obj *o) {
     if ((o->active & 8) && D_8009BCA2 && (u16)(o->y.h.i - g_PlayerY + 128) < 256) {
         if (o->dirFlags & 1) {
             player = D_800A53D8;
-            if (o->xRef->h.i - o->unk6C < player[1]) {
-                edge = o->xRef->h.i - o->unk6C;
+            if (o->xRef->h.i - o->boxHalfW < player[1]) {
+                edge = o->xRef->h.i - o->boxHalfW;
                 player[1] = edge;
             }
         } else {
             player = D_800A53D8;
-            if (o->xRef->h.i + (o->unk6E - o->unk6C) > player[1]) {
-                edge = o->xRef->h.i + (o->unk6E - o->unk6C);
+            if (o->xRef->h.i + (o->boxW - o->boxHalfW) > player[1]) {
+                edge = o->xRef->h.i + (o->boxW - o->boxHalfW);
                 player[1] = edge;
             }
         }
@@ -2221,7 +2221,7 @@ void common_KeepPlayerOutDispatch(Obj *o) {
         case 1:
             Anim_Tick(o);
             o->y.w += 0x40000;
-            Coll_ProbeSideA((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + o->unk72 - o->unk70));
+            Coll_ProbeSideA((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + o->boxH - o->boxHalfH));
             if (--o->timer == 0) {
                 o->scriptControl = 0;
                 o->substate = 0;
@@ -2267,7 +2267,7 @@ void common_KeepPlayerOutDispatch(Obj *o) {
                 g_Player.state = 1;
                 D_1F8001C6 = 0;
                 g_GameState.eventLock = 0;
-                g_Player.unkB2 = 0;
+                g_Player.moveSpeed = 0;
                 g_Player.substate = 0;
                 g_Player.substate2 = 0;
                 if (g_Player.unk5C == 1) {
@@ -2364,7 +2364,7 @@ void common_TimerSpawnStageEffect(Obj *o) {
         else if (g_Stage == 2)
             o->xRef->h.i -= 4;
         o->y.w += 0x80000;
-        Coll_ProbeSideA((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + o->unk72 - o->unk70));
+        Coll_ProbeSideA((u8 *)o, o->xRef->h.i, (s16)(o->y.h.i + o->boxH - o->boxHalfH));
         Anim_Tick(o);
         if (D_800A5401) {
             if (g_Stage == 2) {
@@ -2404,26 +2404,26 @@ void common_InitSubtypeBoundsDispatch(Obj *o) {
 
     switch (o->state) {
     case 0:
-        o->unk6C = D_80115134[o->subtype][0];
-        o->unk6E = D_80115136[o->subtype][0];
-        o->unk70 = D_80115138[o->subtype][0];
-        o->unk72 = D_8011513A[o->subtype][0];
-        o->unk1E = D_8011513C[o->subtype][0];
+        o->boxHalfW = D_80115134[o->subtype][0];
+        o->boxW = D_80115136[o->subtype][0];
+        o->boxHalfH = D_80115138[o->subtype][0];
+        o->boxH = D_8011513A[o->subtype][0];
+        o->tpage = D_8011513C[o->subtype][0];
         o->model = D_1F8002C8[D_8011513E[o->subtype][0]];
         o->anim = D_80115140[o->subtype * 4][o->animIndex];
         Anim_Step(o, o->animStartFrame);
-        o->unkA = 2;
+        o->drawMode = 2;
         o->rot = 0;
-        o->unkD = 0;
+        o->renderFlags = 0;
         switch (o->subtype) {
         case 9:
-            o->unkD = 1;
-            o->unk8 = 0x7FC8;
-            o->unkA = 0;
+            o->renderFlags = 1;
+            o->clut = 0x7FC8;
+            o->drawMode = 0;
             break;
         case 10:
-            o->unkD = 1;
-            o->unk8 = 0x7809;
+            o->renderFlags = 1;
+            o->clut = 0x7809;
             break;
         }
         o->dispatchList |= 128;

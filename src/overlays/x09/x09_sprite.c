@@ -10,57 +10,57 @@ void x09_SelectSpriteSubtypeAnimRel(Obj *obj) {
     case 0:
         obj->state++;
         obj->dirFlags = 1;
-        obj->unk8 = GetClut(128, 511);
+        obj->clut = GetClut(128, 511);
         if (obj->subtype == 5) {
-            obj->unkA = 0;
+            obj->drawMode = 0;
         } else {
-            obj->unkA = 7;
+            obj->drawMode = 7;
         }
-        obj->unk30 = obj->x.h.i;
-        obj->unk34 = obj->y.h.i;
+        obj->originX = obj->x.h.i;
+        obj->originY = obj->y.h.i;
         switch (obj->subtype) {
         case 3:
         case 4:
-            obj->unkD = 1;
-            obj->unk1E = 6;
+            obj->renderFlags = 1;
+            obj->tpage = 6;
             obj->z.h.i = 200;
             obj->depth = 2;
             obj->anim = D_8012CEA0[obj->variant];
             break;
         case 5:
-            obj->unkD = 1;
-            obj->unk1E = 4;
+            obj->renderFlags = 1;
+            obj->tpage = 4;
             obj->z.h.i = -100;
             obj->depth = 2;
             obj->anim = D_8012CEA0[obj->variant];
             break;
         case 6:
-            obj->unkD = 1;
-            obj->unk1E = 4;
+            obj->renderFlags = 1;
+            obj->tpage = 4;
             obj->z.h.i = 200;
             /* Read D_8009C436 after the depth store via the game-state array. */
             if (!g_GameState.unk796) {
-                obj->unk30 = 76;
+                obj->originX = 76;
             } else {
-                obj->unk30 = 152;
+                obj->originX = 152;
             }
             obj->depth = 2;
             obj->anim = D_8012CEA0[obj->variant];
             break;
         case 7:
         case 8:
-            obj->unkD = 1;
-            obj->unk1E = 6;
+            obj->renderFlags = 1;
+            obj->tpage = 6;
             obj->z.h.i = 200;
             obj->depth = 2;
             obj->anim = D_8012CEA0[obj->variant];
             break;
         case 9:
-            obj->unkD = 1;
-            obj->unk1E = 14;
+            obj->renderFlags = 1;
+            obj->tpage = 14;
             obj->z.h.i = 100;
             obj->depth = -18;
-            obj->unk8 = GetClut(128, 510);
+            obj->clut = GetClut(128, 510);
             obj->anim = D_8012CEA0[obj->variant];
             break;
         }
@@ -73,8 +73,8 @@ void x09_SelectSpriteSubtypeAnimRel(Obj *obj) {
         } else {
             obj->inView = 1;
             /* Keep the Y camera load after the X store. */
-            *(s16 *)((u8 *)obj + 0x12) = obj->unk30 - D_1F800176;
-            obj->y.h.i = obj->unk34 - D_1F800186;
+            *(s16 *)((u8 *)obj + 0x12) = obj->originX - D_1F800176;
+            obj->y.h.i = obj->originY - D_1F800186;
             ObjList3_Push(obj);
         }
         Anim_Tick(obj);
@@ -107,13 +107,13 @@ void x09_SetUpSpriteDrawAnim(Obj *obj) {
     case 0:
         obj->state = state + 1;
         obj->dirFlags = 1;
-        obj->unkD = 1;
-        obj->unkA = 7;
-        obj->unk30 = obj->x.h.i;
-        obj->unk34 = obj->y.h.i;
+        obj->renderFlags = 1;
+        obj->drawMode = 7;
+        obj->originX = obj->x.h.i;
+        obj->originY = obj->y.h.i;
         type = &D_80129F04[obj->subtype];
-        obj->unk1E = type->attribute;
-        obj->unk8 = GetClut(type->clutX, type->clutY);
+        obj->tpage = type->attribute;
+        obj->clut = GetClut(type->clutX, type->clutY);
         obj->depth = type->layer;
         obj->anim = type->animations[obj->variant];
         obj->model = D_1F8002C8[3];
@@ -122,8 +122,8 @@ void x09_SetUpSpriteDrawAnim(Obj *obj) {
     case 1:
         obj->inView = 1;
         /* Keep the Y camera load after the X store. */
-        *(s16 *)((u8 *)obj + 0x12) = obj->unk30 - D_1F800176;
-        obj->y.h.i = obj->unk34 - D_1F800186;
+        *(s16 *)((u8 *)obj + 0x12) = obj->originX - D_1F800176;
+        obj->y.h.i = obj->originY - D_1F800186;
         ObjList3_Push(obj);
         Anim_Tick(obj);
         break;
@@ -186,13 +186,13 @@ void x09_PathPlace(Obj *obj) {
     /* Keep the Y offset separate from the path index during scheduling. */
     register s32 dy __asm__("$3");
 
-    obj->unk38 = (rsin(path->azimuth) * path->remaining) >> 20;
-    obj->unk30 = (rcos(path->azimuth) * path->remaining) >> 20;
-    obj->unk34 = (rsin(path->pitch) * path->remaining) >> 20;
-    obj->x.h.i = D_80129FD0[path->segment].x + obj->unk30;
-    dy = obj->unk34 - 8;
+    obj->originZ = (rsin(path->azimuth) * path->remaining) >> 20;
+    obj->originX = (rcos(path->azimuth) * path->remaining) >> 20;
+    obj->originY = (rsin(path->pitch) * path->remaining) >> 20;
+    obj->x.h.i = D_80129FD0[path->segment].x + obj->originX;
+    dy = obj->originY - 8;
     obj->y.h.i = D_80129FD0[path->segment].y + dy;
-    obj->z.h.i = D_80129FD0[path->segment].z + obj->unk38;
+    obj->z.h.i = D_80129FD0[path->segment].z + obj->originZ;
     g_Player.x.h.i = obj->x.h.i;
     g_Player.y.h.i = obj->y.h.i;
     g_Player.z.h.i = obj->z.h.i;
@@ -331,7 +331,7 @@ void x09_PathMove(Obj *obj) {
     }
     obj->rot = next;
 
-    cur = obj->unk88;
+    cur = obj->rotY;
     diff = (path->azimuth - cur) & 0xFFF;
     d = diff;
     if (d == 0) {
@@ -354,10 +354,10 @@ void x09_PathMove(Obj *obj) {
         }
         next &= 0xFFF;
     }
-    obj->unk88 = next;
+    obj->rotY = next;
 
     cur = cam[9];
-    diff = (obj->unk88 - cur) & 0xFFF;
+    diff = (obj->rotY - cur) & 0xFFF;
     d = diff;
     if (d != 0) {
         if ((u32)diff < 0x800) {
@@ -410,10 +410,10 @@ void x09_SaveInitCoordsLoadTwo(Obj *obj) {
     switch (obj->state) {
     case 0:
         g_Player.active = 5;
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->rotX = 0;
+        obj->rotY = 0;
         obj->rot = 0;
-        obj->unkA = 0;
+        obj->drawMode = 0;
         obj->depth = 0;
         obj->dirFlags = 0;
         obj->unk5C = obj->x.h.i;
@@ -432,8 +432,8 @@ void x09_SaveInitCoordsLoadTwo(Obj *obj) {
             Gfx_LoadImageXYWH(D_8012A4D8[D_8009BCF8], 144, 496, 16, 1);
             Gfx_LoadImageXYWH(D_8012A4EC[D_8009C61B], 144, 497, 16, 1);
         }
-        obj->unk1E = 1;
-        obj->unkD = 0x80;
+        obj->tpage = 1;
+        obj->renderFlags = 0x80;
         obj->state++;
         obj->model = D_1F8002C8[6];
         obj->anim = D_80130408;
@@ -490,8 +490,8 @@ void x09_FollowTargetFlagDelayClear(Obj *obj) {
     case 0:
         obj->state++;
         obj->depth = -11;
-        obj->unk1E = 11;
-        obj->unkD = 0;
+        obj->tpage = 11;
+        obj->renderFlags = 0;
         obj->model = D_1F8002C8[3];
         obj->anim = D_8012D40C[0];
         Anim_ReloadCountdown(obj);
@@ -562,14 +562,14 @@ void x09_RotationSequence(Obj *obj) {
                 obj->velY2 = 0;
             } else if (D_8009BCA2 == 0) {
                 obj->substate2 = 3;
-                obj->unk88 = 0xA00;
+                obj->rotY = 0xA00;
             }
         }
         break;
     case 1: {
-        s32 angle = ((u32)obj->unk88 - 32) & 0xFFF;
+        s32 angle = ((u32)obj->rotY - 32) & 0xFFF;
 
-        obj->unk88 = angle;
+        obj->rotY = angle;
         if (angle <= 0xA00) {
             obj->substate2++;
         }
@@ -578,9 +578,9 @@ void x09_RotationSequence(Obj *obj) {
     case 2:
         break;
     case 3: {
-        s32 angle = ((u32)obj->unk88 + 32) & 0xFFF;
+        s32 angle = ((u32)obj->rotY + 32) & 0xFFF;
 
-        obj->unk88 = angle;
+        obj->rotY = angle;
         if (angle == 0) {
             obj->substate2 = 0;
         }
@@ -597,8 +597,8 @@ void x09_UpdatePairedRotObjsSync(Obj *obj) {
     switch (state) {
     case 0:
         obj->state = state + 1;
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->rotX = 0;
+        obj->rotY = 0;
         obj->rot = 0;
         break;
     case 1: {
@@ -626,13 +626,13 @@ void x09_UpdatePairedRotObjsSync(Obj *obj) {
 
             obj->substate2 = next;
             if (next == 3) {
-                obj->unk88 = 0x600;
+                obj->rotY = 0x600;
             }
             break;
         }
         case 1:
-            angle = ((u32)obj->unk88 + 32) & 0xFFF;
-            obj->unk88 = angle;
+            angle = ((u32)obj->rotY + 32) & 0xFFF;
+            obj->rotY = angle;
             if (angle >= 0x600) {
                 obj->substate2++;
             }
@@ -640,8 +640,8 @@ void x09_UpdatePairedRotObjsSync(Obj *obj) {
         case 2:
             break;
         case 3:
-            angle = ((u32)obj->unk88 - 32) & 0xFFF;
-            obj->unk88 = angle;
+            angle = ((u32)obj->rotY - 32) & 0xFFF;
+            obj->rotY = angle;
             if (angle == 0) {
                 obj->substate2 = 0;
             }
@@ -674,16 +674,16 @@ void x09_LoadSubtypeBoundsSaveInit(Obj *obj) {
         switch (step) {
         case 0:
             obj->substate = step + 1;
-            obj->unk6C = D_8012A500[obj->subtype][0];
-            obj->unk6E = D_8012A500[obj->subtype][1];
-            obj->unk70 = D_8012A500[obj->subtype][2];
-            obj->unk72 = D_8012A500[obj->subtype][3];
+            obj->boxHalfW = D_8012A500[obj->subtype][0];
+            obj->boxW = D_8012A500[obj->subtype][1];
+            obj->boxHalfH = D_8012A500[obj->subtype][2];
+            obj->boxH = D_8012A500[obj->subtype][3];
             break;
         case 1:
             obj->state++;
             obj->substate = 0;
-            obj->unk84 = 0;
-            obj->unk88 = 0;
+            obj->rotX = 0;
+            obj->rotY = 0;
             obj->rot = 0;
             obj->unk5C = obj->x.h.i;
             *(s32 *)((u8 *)obj + 0x60) = obj->y.h.i;
@@ -695,8 +695,8 @@ void x09_LoadSubtypeBoundsSaveInit(Obj *obj) {
     case 1:
         if (g_GameState.unk2C == 32 || D_8009BCA2 != 1) {
             x09_ApplyParentMatrix(obj);
-            range = obj->unk6E - obj->unk6C;
-            if (range < obj->unk6C) range = obj->unk6C + 16;
+            range = obj->boxW - obj->boxHalfW;
+            if (range < obj->boxHalfW) range = obj->boxHalfW + 16;
             Obj_DispatchIfVisibleMargin(obj, range);
         }
         break;

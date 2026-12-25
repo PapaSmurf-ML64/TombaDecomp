@@ -501,19 +501,19 @@ void x10_DispatchSubstateAdvanceAnim(Obj *obj) {
 void x10_InitBoundsAnimOffsetLayer(Obj *obj) {
     u8 flags, state, layer;
 
-    obj->unk6C = D_8012E6DC[obj->subtype].box[0];
-    obj->unk6E = D_8012E6DC[obj->subtype].box[1];
-    obj->unk70 = D_8012E6DC[obj->subtype].box[2];
-    obj->unk72 = D_8012E6DC[obj->subtype].box[3];
-    obj->unk1E = D_8012E6DC[obj->subtype].unk1E;
+    obj->boxHalfW = D_8012E6DC[obj->subtype].box[0];
+    obj->boxW = D_8012E6DC[obj->subtype].box[1];
+    obj->boxHalfH = D_8012E6DC[obj->subtype].box[2];
+    obj->boxH = D_8012E6DC[obj->subtype].box[3];
+    obj->tpage = D_8012E6DC[obj->subtype].unk1E;
     obj->model = D_1F8002C8[D_8012E6DC[obj->subtype].idx];
     obj->anim = D_8012E6DC[obj->subtype].anims[0];
     Anim_ReloadCountdown(obj);
     flags = obj->dispatchList;
-    obj->unkA = 2;
+    obj->drawMode = 2;
     state = obj->state;
     obj->rot = 0;
-    obj->unkD = 0;
+    obj->renderFlags = 0;
     obj->onFlaggedCell = 0;
     obj->dispatchList = flags | 0x80;
     layer = D_800A53A7;
@@ -561,20 +561,20 @@ void x10_OscPlayersHeightMoveMode(Obj *obj, s32 mode) {
     if (mode >= 2) {
         obj->unkA7 += 2;
         offset = g_SinTable[obj->unkA7];
-        g_Player.y.w = obj->unk34;
+        g_Player.y.w = obj->originY;
         g_Player.y.w += offset * 64;
         if (mode == 3) {
             *(s32 *)D_800A53D8 += 0x8000;
-            if (D_800A53D8[1] > obj->unk30 + 64) {
-                D_800A53D8[1] = obj->unk30 + 64;
+            if (D_800A53D8[1] > obj->originX + 64) {
+                D_800A53D8[1] = obj->originX + 64;
             }
         } else if (mode == 4) {
             *(s32 *)D_800A53D8 -= 0x10000;
-            if (D_800A53D8[1] < obj->unk30 - 32) {
-                D_800A53D8[1] = obj->unk30 - 32;
+            if (D_800A53D8[1] < obj->originX - 32) {
+                D_800A53D8[1] = obj->originX - 32;
             }
-        } else if (D_800A53D8[1] != obj->unk30) {
-            if (D_800A53D8[1] > obj->unk30) {
+        } else if (D_800A53D8[1] != obj->originX) {
+            if (D_800A53D8[1] > obj->originX) {
                 *(s32 *)D_800A53D8 -= 0x8000;
             } else {
                 *(s32 *)D_800A53D8 += 0x8000;
@@ -583,7 +583,7 @@ void x10_OscPlayersHeightMoveMode(Obj *obj, s32 mode) {
     } else {
         obj->unkA7 += 8;
         offset = g_SinTable[obj->unkA7];
-        g_Player.y.w = obj->unk34;
+        g_Player.y.w = obj->originY;
         g_Player.y.w += offset * 128;
         if (mode && !(D_1F8001F8 & 31)) {
             Sound_PlayGetChannel(14);

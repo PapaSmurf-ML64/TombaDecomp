@@ -9,7 +9,7 @@ void x11_AreaExits(Obj *obj) {
         if (D_8009BCA2 != 0) {
             obj->substate = state + 1;
         }
-        ((Fix32 *)obj->unk38)->h.i = 0;
+        ((Fix32 *)obj->originZ)->h.i = 0;
         Camera_ClampTrackedPos(obj);
         break;
     case 1: {
@@ -56,35 +56,35 @@ void x11_ConfigureSpriteSubtypeApplyCam(Obj *obj) {
     case 0:
         obj->state++;
         obj->dirFlags = 1;
-        obj->unk8 = GetClut(128, 511);
-        obj->unkA = 7;
-        obj->unk30 = obj->x.h.i;
-        obj->unk34 = obj->y.h.i;
+        obj->clut = GetClut(128, 511);
+        obj->drawMode = 7;
+        obj->originX = obj->x.h.i;
+        obj->originY = obj->y.h.i;
         switch (obj->subtype) {
         case 0:
-            obj->unkD = 1;
-            obj->unk1E = 4;
+            obj->renderFlags = 1;
+            obj->tpage = 4;
             obj->z.h.i = 200;
             obj->depth = 2;
             obj->anim = D_8011B5DC[obj->variant];
             break;
         case 1:
-            obj->unkD = 0x81;
-            obj->unk1E = 4;
+            obj->renderFlags = 0x81;
+            obj->tpage = 4;
             obj->z.h.i = 100;
             obj->depth = 10;
             obj->anim = D_8011B5DC[obj->variant];
             break;
         case 2:
-            obj->unkD = 1;
-            obj->unk1E = 4;
+            obj->renderFlags = 1;
+            obj->tpage = 4;
             obj->z.h.i = 100;
             obj->depth = 50;
             obj->anim = D_8011B5DC[obj->variant];
             break;
         case 3:
-            obj->unkD = 1;
-            obj->unk1E = 4;
+            obj->renderFlags = 1;
+            obj->tpage = 4;
             obj->z.h.i = 100;
             obj->depth = -10;
             obj->anim = D_8011B5E8[obj->variant];
@@ -97,8 +97,8 @@ void x11_ConfigureSpriteSubtypeApplyCam(Obj *obj) {
         if (obj->subtype != state) {
             obj->inView = 1;
             /* Store X before reading the Y offset. */
-            *(s16 *)((u8 *)obj + 0x12) = obj->unk30 - D_1F800176;
-            obj->y.h.i = obj->unk34 - D_1F800186;
+            *(s16 *)((u8 *)obj + 0x12) = obj->originX - D_1F800176;
+            obj->y.h.i = obj->originY - D_1F800186;
             ObjList3_Push(obj);
             Anim_Tick(obj);
         }
@@ -129,8 +129,8 @@ void x11_RunModelTransMoveLeft(Obj *obj) {
         obj->state = state + 1;
         D_8009C3EA = 0;
 #ifdef VERSION_JP
-        obj->unk84 = 0;
-        obj->unk88 = 1024;
+        obj->rotX = 0;
+        obj->rotY = 1024;
         obj->rot = 0;
         obj->onFlaggedCell = 0;
         if (!obj->variant) {
@@ -138,10 +138,10 @@ void x11_RunModelTransMoveLeft(Obj *obj) {
             obj->active = 2;
         } else if (obj->variant == 1) {
             obj->unkA4 = 0;
-            obj->unk6C = 8;
-            obj->unk6E = 16;
-            obj->unk70 = 4;
-            obj->unk72 = 8;
+            obj->boxHalfW = 8;
+            obj->boxW = 16;
+            obj->boxHalfH = 4;
+            obj->boxH = 8;
         } else {
             obj->active = 2;
         }
@@ -151,17 +151,17 @@ void x11_RunModelTransMoveLeft(Obj *obj) {
             *(u8 **)((u8 *)obj + 0xA0) = NULL;
             obj->active = 2;
         } else if (obj->variant == 1) {
-            obj->unk84 = 0;
-            obj->unk88 = -1024;
+            obj->rotX = 0;
+            obj->rotY = -1024;
             obj->rot = 0;
             obj->unkA4 = 0;
-            obj->unk6C = 8;
-            obj->unk6E = 16;
-            obj->unk70 = 4;
-            obj->unk72 = 8;
+            obj->boxHalfW = 8;
+            obj->boxW = 16;
+            obj->boxHalfH = 4;
+            obj->boxH = 8;
         } else {
-            obj->unk84 = 0;
-            obj->unk88 = 0;
+            obj->rotX = 0;
+            obj->rotY = 0;
             obj->rot = 0;
             obj->active = 2;
         }
@@ -188,7 +188,7 @@ void x11_RunModelTransMoveLeft(Obj *obj) {
         case 0:
             if (obj->onFlaggedCell) {
                 obj->onFlaggedCell = 0;
-                obj->unk7 = 0;
+                obj->substate3 = 0;
                 obj->substate++;
             }
             break;
@@ -260,11 +260,11 @@ typedef struct {
    Binding the target keeps the source read between the two target reads. */
 #define SETUP_MODEL_PAIR(obj, idx, rate, file, bank) { \
     ((X11Model *)obj)->index = (idx); \
-    obj->unk7++; \
+    obj->substate3++; \
     *(u8 **)((u8 *)obj + 0xA0) = ((s32 *)sp_ModelFile)[(idx) + 1] + (u8 *)D_1F8002F8[15]; \
     obj->velX = (rate); \
     obj->velY = 0; \
-    obj->unkA = 18; \
+    obj->drawMode = 18; \
     header = (file); \
     source = ((X11Model *)obj)->source; \
     target = (u8 *)D_1F8002F8[bank]; \
@@ -280,7 +280,7 @@ s32 x11_BlendThreeModelPairsOvershoot(Obj *obj) {
     register u8 *target asm("v1");
     u8 *source;
 
-    switch (obj->unk7) {
+    switch (obj->substate3) {
     case 0:
         SETUP_MODEL_PAIR(obj, 3, 96, D_1F800318, 8);
         break;
@@ -294,14 +294,14 @@ s32 x11_BlendThreeModelPairsOvershoot(Obj *obj) {
         obj->velY += obj->velX;
         if (obj->velY > 4096) {
             obj->velX = -640;
-            obj->unk7++;
+            obj->substate3++;
         }
         goto blend;
     case 6:
         obj->velY += obj->velX;
         if (obj->velY < 2048) {
             obj->velX = 640;
-            obj->unk7++;
+            obj->substate3++;
         }
         goto blend;
     case 1:
@@ -310,7 +310,7 @@ s32 x11_BlendThreeModelPairsOvershoot(Obj *obj) {
         obj->velY += obj->velX;
         if (obj->velY > 4096) {
             obj->velY = 4096;
-            obj->unk7++;
+            obj->substate3++;
         }
     blend:
         ((X11Model *)obj)->amount = obj->velY;
@@ -318,8 +318,8 @@ s32 x11_BlendThreeModelPairsOvershoot(Obj *obj) {
         Model_ApplyVertexDeltas(((X11Model *)obj)->work, ((X11Model *)obj)->target, ((X11Model *)obj)->amount);
         break;
     case 8:
-        obj->unk7 = 0;
-        obj->unkA = 17;
+        obj->substate3 = 0;
+        obj->drawMode = 17;
         *(s16 *)((u8 *)obj + 0xAC) = 0;
         *(u8 **)((u8 *)obj + 0xA0) = ((s32 *)sp_ModelFile)[1] + (u8 *)D_1F8002F8[15];
         return 1;
@@ -333,7 +333,7 @@ s32 x11_RevThreeModelTransSelect(Obj *obj) {
     register u8 *target asm("v1");
     u8 *source;
 
-    switch (obj->unk7) {
+    switch (obj->substate3) {
     case 0:
         SETUP_MODEL_PAIR(obj, 0, 128, D_1F800310, 6);
         break;
@@ -349,15 +349,15 @@ s32 x11_RevThreeModelTransSelect(Obj *obj) {
         obj->velY -= obj->velX;
         if (obj->velY < -4096) {
             obj->velY = -4096;
-            obj->unk7++;
+            obj->substate3++;
         }
         ((X11Model *)obj)->amount = obj->velY;
         Model_CopyVertexBlocks(((X11Model *)obj)->source, ((X11Model *)obj)->work);
         Model_ApplyVertexDeltas(((X11Model *)obj)->work, ((X11Model *)obj)->target, ((X11Model *)obj)->amount);
         break;
     case 6:
-        obj->unk7 = 0;
-        obj->unkA = 17;
+        obj->substate3 = 0;
+        obj->drawMode = 17;
         *(s16 *)((u8 *)obj + 0xAC) = 3;
         *(u8 **)((u8 *)obj + 0xA0) = ((s32 *)sp_ModelFile)[4] + (u8 *)D_1F8002F8[15];
         return 1;
@@ -376,27 +376,27 @@ void x11_LaunchItem(Obj *obj) {
         Item_InitFromDesc(obj);
         obj->velX = -128;
         obj->velY = 213;
-        obj->unk30 = 60 * 65536;
-        obj->unk34 = -80 * 65536;
-        obj->unk38 = 0;
-        obj->xRef->w = obj->unk30;
-        obj->y.w = obj->unk34;
-        obj->xRef2->w = obj->unk38;
+        obj->originX = 60 * 65536;
+        obj->originY = -80 * 65536;
+        obj->originZ = 0;
+        obj->xRef->w = obj->originX;
+        obj->y.w = obj->originY;
+        obj->xRef2->w = obj->originZ;
         obj->velY2 = -1280;
         obj->timer = 60;
-        obj->unkA = 0;
+        obj->drawMode = 0;
         obj->depth = 0;
         obj->active = 4;
         obj->state++;
         break;
     case 1:
         if (Obj_DispatchIfVisible(obj)) {
-            obj->unk30 += obj->velX * 256;
-            obj->unk34 += obj->velY * 256;
-            obj->unk34 += obj->velY2 * 256;
-            obj->xRef->w = obj->unk30;
-            obj->y.w = obj->unk34;
-            obj->xRef2->w = obj->unk38;
+            obj->originX += obj->velX * 256;
+            obj->originY += obj->velY * 256;
+            obj->originY += obj->velY2 * 256;
+            obj->xRef->w = obj->originX;
+            obj->y.w = obj->originY;
+            obj->xRef2->w = obj->originZ;
             if (obj->velY2 < 2048) {
                 obj->velY2 += 40;
             }
@@ -433,13 +433,13 @@ void x11_LoadModelEnabledUpdateObj(Obj *obj) {
         base = &sp_ModelFile;
         *(u8 **)((u8 *)obj + 0xA0) = ((s32 *)*base)[8] + *base;
         obj->unkA4 = 0;
-        obj->unk6C = 8;
-        obj->unk6E = 16;
-        obj->unk70 = 8;
-        obj->unk72 = 16;
+        obj->boxHalfW = 8;
+        obj->boxW = 16;
+        obj->boxHalfH = 8;
+        obj->boxH = 16;
         obj->active = 1;
-        obj->unk84 = 128;
-        obj->unk69 = 0;
+        obj->rotX = 128;
+        obj->hitFlag = 0;
         obj->state++;
         break;
     case 1:
@@ -471,10 +471,10 @@ void x11_MoveTwoCyclesMoveOn(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->substate2++;
-        obj->unk28 = D_800771F0;
-        obj->unk88 = 0;
+        obj->moveTable = D_800771F0;
+        obj->rotY = 0;
         obj->velY = 96;
-        *(s16 *)&obj->unkAC = 0;
+        *(s16 *)&obj->actionId = 0;
         obj->anim = D_8011B750[0];
         Anim_ReloadCountdown(obj);
         break;
@@ -485,9 +485,9 @@ void x11_MoveTwoCyclesMoveOn(Obj *obj) {
     case 2:
         Anim_Tick(obj);
     move:
-        obj->y.w -= (D_8007DB88[(u8)obj->unk88] * obj->velY) >> 4;
-        obj->unk88 = (obj->unk88 + 1) & 0xFF;
-        if (obj->unk88 == 0) {
+        obj->y.w -= (D_8007DB88[(u8)obj->rotY] * obj->velY) >> 4;
+        obj->rotY = (obj->rotY + 1) & 0xFF;
+        if (obj->rotY == 0) {
             obj->substate2++;
         }
         break;
@@ -509,18 +509,18 @@ void x11_SetUpObjsDimensionsAnim(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
-        obj->unk6C = 16;
-        obj->unk6E = 32;
-        obj->unk70 = 16;
-        obj->unk72 = 32;
-        obj->unkD = 1;
-        obj->unk8 = 0x7952;
-        obj->unk1E = 9;
+        obj->boxHalfW = 16;
+        obj->boxW = 32;
+        obj->boxHalfH = 16;
+        obj->boxH = 32;
+        obj->renderFlags = 1;
+        obj->clut = 0x7952;
+        obj->tpage = 9;
         model = D_1F8002F0[0];
         anim = D_8011B750[0];
         obj->model = model;
         obj->anim = anim;
-        *(s16 *)&obj->unkAC = 0;
+        *(s16 *)&obj->actionId = 0;
         Anim_ReloadCountdown(obj);
         break;
     case 1:

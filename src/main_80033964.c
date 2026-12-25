@@ -47,14 +47,14 @@ void DialogueObj_Update(Obj *obj) {
             *(s16 *)(points + 0xCE) = 24;
             *(s16 *)(points + 0xD0) = 0;
             if (g_Stage == 1 || g_Stage == 7) {
-                obj->unkD = 1;
-                obj->unk8 = GetClut(208, 485);
+                obj->renderFlags = 1;
+                obj->clut = GetClut(208, 485);
                 obj->anim = D_8013DAB0;
-                obj->unk1E = 7;
+                obj->tpage = 7;
             } else {
-                obj->unkD = 0;
+                obj->renderFlags = 0;
                 obj->anim = D_8013829C;
-                obj->unk1E = 8;
+                obj->tpage = 8;
             }
             model = D_1F8002D4[0];
             obj->active = 2;
@@ -62,24 +62,24 @@ void DialogueObj_Update(Obj *obj) {
             obj->model = model;
             break;
         }
-        obj->unk6C = 4;
-        obj->unk6E = 8;
-        obj->unk70 = 40;
-        obj->unk72 = 40;
+        obj->boxHalfW = 4;
+        obj->boxW = 8;
+        obj->boxHalfH = 40;
+        obj->boxH = 40;
         obj->state++;
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         obj->substate = 0;
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->rotX = 0;
+        obj->rotY = 0;
         obj->rot = 0;
         if (obj->dirFlags == 1) {
-            obj->unk88 = -0x400;
+            obj->rotY = -0x400;
 #ifndef VERSION_JP
         } else if (obj->dirFlags == 2) {
-            obj->unk88 = 0x800;
+            obj->rotY = 0x800;
             obj->active = 2;
         } else if (obj->dirFlags == 3) {
-            obj->unk88 = 0x400;
+            obj->rotY = 0x400;
             obj->active = 2;
 #endif
         }
@@ -88,7 +88,7 @@ void DialogueObj_Update(Obj *obj) {
         Obj_DispatchIfVisible(obj);
         switch (obj->substate) {
         case 0:
-            if (obj->unk69 == 1) {
+            if (obj->hitFlag == 1) {
                 if (D_800A5458 & 1) {
                     switch (obj->subtype) {
                     case 19:
@@ -135,7 +135,7 @@ void DialogueObj_Update(Obj *obj) {
                     obj->parent = Text_CreateAtPos(id, label, 160, 140);
                     obj->substate++;
                 }
-                obj->unk69 = 0;
+                obj->hitFlag = 0;
             }
             break;
         case 1:
@@ -241,7 +241,7 @@ void Prop_SpawnSubtypeOverlayWithProg(s32 kind, s16 x, s16 y, s16 z) {
         obj->y.w = y << 16;
         obj->z.w = z << 16;
         obj->subtype = id;
-        obj->unkD = 0;
+        obj->renderFlags = 0;
         obj->dirFlags = facing & 1;
         if ((s16)kind == 0) {
             obj->substate = 1;

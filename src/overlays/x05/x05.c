@@ -39,30 +39,30 @@ void x05_SetUpSubtypeAnimUpdate(Obj *obj) {
     case 0:
         obj->state++;
         obj->dirFlags = 1;
-        obj->unk8 = GetClut(128, 511);
-        obj->unkA = 7;
-        obj->unk30 = obj->x.h.i;
-        obj->unk34 = obj->y.h.i;
+        obj->clut = GetClut(128, 511);
+        obj->drawMode = 7;
+        obj->originX = obj->x.h.i;
+        obj->originY = obj->y.h.i;
         switch (obj->subtype) {
         case 0:
-            obj->unkD = 0x81;
+            obj->renderFlags = 0x81;
             obj->z.h.i = 130;
             obj->depth = 0;
-            obj->unk1E = 4;
+            obj->tpage = 4;
             obj->anim = D_801193B8[obj->subtype];
             break;
         case 1:
-            obj->unkD = 1;
+            obj->renderFlags = 1;
             obj->z.h.i = 130;
             obj->depth = 0;
-            obj->unk1E = 4;
+            obj->tpage = 4;
             obj->anim = D_801193B8[obj->subtype];
             break;
         case 2:
-            obj->unkD = 1;
+            obj->renderFlags = 1;
             obj->depth = 1;
             obj->z.h.i = 0;
-            obj->unk1E = 4;
+            obj->tpage = 4;
             obj->anim = D_801193B8[obj->subtype];
             break;
         }
@@ -72,8 +72,8 @@ void x05_SetUpSubtypeAnimUpdate(Obj *obj) {
     case 1:
         obj->inView = 1;
         /* The scalar X store keeps the camera Y load after it. */
-        *(s16 *)((u8 *)obj + 0x12) = obj->unk30 - D_1F800176;
-        obj->y.h.i = obj->unk34 - D_1F800186;
+        *(s16 *)((u8 *)obj + 0x12) = obj->originX - D_1F800176;
+        obj->y.h.i = obj->originY - D_1F800186;
         ObjList3_Push(obj);
         Anim_Tick(obj);
         break;
@@ -97,12 +97,12 @@ void x05_InitAnimObjProgCounter(Obj *obj) {
             break;
         }
         obj->state++;
-        obj->unk6C = 8;
-        obj->unk6E = 16;
-        obj->unk70 = 8;
-        obj->unk72 = 16;
-        obj->unk1E = 7;
-        obj->unkD = 0;
+        obj->boxHalfW = 8;
+        obj->boxW = 16;
+        obj->boxHalfH = 8;
+        obj->boxH = 16;
+        obj->tpage = 7;
+        obj->renderFlags = 0;
         obj->model = D_1F8002C8[10];
         obj->anim = D_801197E0[obj->variant];
         Anim_ReloadCountdown(obj);
@@ -172,7 +172,7 @@ void x05_ChooseContactHelperHandleAnim(Obj *obj) {
             obj->parent->state = 3;
             D_1F8001C6 = 0;
             g_GameState.eventLock = 0;
-            g_Player.unkB2 = 0;
+            g_Player.moveSpeed = 0;
             if (!g_GameState.unk7) {
                 g_Player.state = 1;
                 g_Player.substate = 0;
@@ -205,7 +205,7 @@ void x05_ChooseContactHelperHandleAnim(Obj *obj) {
         D_1F8001C6 = 0;
         D_8009C255 = 2;
         g_GameState.eventLock = 0;
-        g_Player.unkB2 = 0;
+        g_Player.moveSpeed = 0;
         if (!g_GameState.unk7) {
             g_Player.state = 1;
             g_Player.substate = 0;
@@ -226,7 +226,7 @@ void x05_ChooseContactHelperHandleAnim(Obj *obj) {
         break;
     case 6:
         g_GameState.eventLock = 0;
-        g_Player.unkB2 = 0;
+        g_Player.moveSpeed = 0;
         g_GameState.unk7 = 0;
         g_Player.state = 1;
         g_Player.substate = 0;
@@ -279,7 +279,7 @@ void x05_SpawnHelperTriggerRestoreFlags(Obj *obj) {
 
                 D_1F8001C6 = 0;
                 g_GameState.eventLock = 0;
-                g_Player.unkB2 = 0;
+                g_Player.moveSpeed = 0;
                 if (!g_GameState.unk7) {
                     g_Player.state = 1;
                     g_Player.substate = 0;
@@ -338,7 +338,7 @@ void x05_SelectContactHelperModeBit(Obj *obj) {
 
                 D_1F8001C6 = 0;
                 g_GameState.eventLock = 0;
-                g_Player.unkB2 = 0;
+                g_Player.moveSpeed = 0;
                 if (!g_GameState.unk7) {
                     g_Player.state = 1;
                     g_Player.substate = 0;
@@ -401,7 +401,7 @@ void x05_SelectContactHelperModeBit2(Obj *obj) {
 
                 D_1F8001C6 = 0;
                 g_GameState.eventLock = 0;
-                g_Player.unkB2 = 0;
+                g_Player.moveSpeed = 0;
                 if (!g_GameState.unk7) {
                     g_Player.state = 1;
                     g_Player.substate = 0;
@@ -464,7 +464,7 @@ void x05_SelectHelperEventFlagSet(Obj *obj) {
 
                 D_1F8001C6 = 0;
                 g_GameState.eventLock = 0;
-                g_Player.unkB2 = 0;
+                g_Player.moveSpeed = 0;
                 if (!g_GameState.unk7) {
                     g_Player.state = 1;
                     g_Player.substate = 0;
@@ -522,7 +522,7 @@ void x05_StartHelper62PlayCue(Obj *obj) {
 
                 D_1F8001C6 = 0;
                 g_GameState.eventLock = 0;
-                g_Player.unkB2 = 0;
+                g_Player.moveSpeed = 0;
                 if (!g_GameState.unk7) {
                     g_Player.state = 1;
                     g_Player.substate = 0;
@@ -587,7 +587,7 @@ void x05_SelectInteractHandlerSpawnRecords(Obj *obj) {
 
                         D_1F8001C6 = 0;
                         g_GameState.eventLock = 0;
-                        g_Player.unkB2 = 0;
+                        g_Player.moveSpeed = 0;
                         if (!g_GameState.unk7) {
                             g_Player.state = 1;
                             g_Player.substate = 0;
@@ -617,18 +617,18 @@ void x05_SelectInteractHandlerSpawnRecords(Obj *obj) {
 void x05_LoadObjsSubtypeCfgStart(Obj *obj) {
     u8 state, flags;
 
-    obj->unk6C = D_80116A14[obj->subtype].unk0;
-    obj->unk6E = D_80116A14[obj->subtype].unk1;
-    obj->unk70 = D_80116A14[obj->subtype].unk2;
-    obj->unk72 = D_80116A14[obj->subtype].unk3;
-    obj->unk1E = D_80116A14[obj->subtype].unk4;
+    obj->boxHalfW = D_80116A14[obj->subtype].unk0;
+    obj->boxW = D_80116A14[obj->subtype].unk1;
+    obj->boxHalfH = D_80116A14[obj->subtype].unk2;
+    obj->boxH = D_80116A14[obj->subtype].unk3;
+    obj->tpage = D_80116A14[obj->subtype].unk4;
     obj->model = D_1F8002C8[D_80116A14[obj->subtype].unk6];
     obj->anim = D_80116A14[obj->subtype].animations[obj->animSelect];
     Anim_ReloadCountdown(obj);
     state = obj->state + 1;
     flags = obj->dispatchList | 0x80;
     obj->rot = 0;
-    obj->unkD = 0;
+    obj->renderFlags = 0;
     obj->depth = 0;
     obj->dispatchList = flags;
     obj->state = state;
@@ -679,7 +679,7 @@ void x05_SpawnListTwoContactObjs(Obj *obj) {
             }
             effect->active = 1;
             effect->type = OBJ_PROP_UNUSED_1A;
-            effect->unkA = 0x10;
+            effect->drawMode = 0x10;
             effect->dirFlags = entry->facing;
             effect->subtype = entry->subtype;
             effect->variant = entry->unk1A;
@@ -693,7 +693,7 @@ void x05_SpawnListTwoContactObjs(Obj *obj) {
             }
             child->active = 3;
             child->type = OBJ_ENEMY_OVERLAY_DISPATCH;
-            child->unkA = 0;
+            child->drawMode = 0;
             child->dirFlags = entry->facing;
             child->subtype = entry->subtype;
             child->variant = entry->unk1A;
@@ -719,7 +719,7 @@ void x05_SpawnListTwoContactObjs(Obj *obj) {
     if (child) {
         child->active = 3;
         child->type = OBJ_ENEMY_OVERLAY_DISPATCH;
-        child->unkA = 0;
+        child->drawMode = 0;
         /* Scalar halfword stores preserve setup order before the mode check. */
         *(s16 *)((u8 *)child + 0x2E) = 1;
         child->subtype = 0;
@@ -747,7 +747,7 @@ void x05_SpawnListTwoContactObjs(Obj *obj) {
     if (child) {
         child->active = 3;
         child->type = OBJ_ENEMY_OVERLAY_DISPATCH;
-        child->unkA = 0;
+        child->drawMode = 0;
         /* Scalar halfword stores preserve setup order before the mode check. */
         *(s16 *)((u8 *)child + 0x2E) = 1;
         child->subtype = 0;

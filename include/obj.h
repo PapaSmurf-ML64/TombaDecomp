@@ -20,29 +20,29 @@ typedef struct Obj {
     u8 state;           /* 0x04: state */
     u8 substate;        /* 0x05: sub-state / script-set mode */
     u8 substate2;       /* 0x06: sub-sub-state */
-    u8 unk7;            /* 0x07 */
-    s16 unk8;           /* 0x08: timer; clut for items */
-    u8 unkA;            /* 0x0A: state */
-    u8 unkB;            /* 0x0B */
+    u8 substate3;       /* 0x07: sub-sub-sub-state / step */
+    s16 clut;           /* 0x08: GPU CLUT / palette */
+    u8 drawMode;        /* 0x0A: render draw mode (0..7 sprites, 16..22 models) */
+    u8 fixedDepth;      /* 0x0B: 1 = absolute OT depth, 0 = Z-relative depth */
     u8 variant;         /* 0x0C: variant / slot index */
-    u8 unkD;            /* 0x0D */
+    u8 renderFlags;     /* 0x0D: bit7 semi-trans, bit6 shade, bit0 custom CLUT */
     u8 unkE;            /* 0x0E */
     s8 depth;           /* 0x0F: draw priority / depth offset */
     Fix32 x;            /* 0x10: 16.16 */
     Fix32 y;            /* 0x14 */
     Fix32 z;            /* 0x18 */
-    u8 dispatchList;    /* 0x1C: low 7 bits select visibility dispatch queue / actor type */
+    u8 dispatchList;    /* 0x1C: low 7 bits select visibility dispatch queue / actor class */
     u8 unk1D;           /* 0x1D */
-    s16 unk1E;          /* 0x1E */
+    s16 tpage;          /* 0x1E: GPU texture page */
     s16 timer;          /* 0x20: timer / animation reload count */
-    s16 unk22;          /* 0x22 */
+    s16 timer2;         /* 0x22: secondary timer / frame counter */
     void *anim;         /* 0x24: current animation / script pointer */
-    void *unk28;        /* 0x28 */
-    u16 unk2C;          /* 0x2C */
+    void *moveTable;    /* 0x28: velocity / step table pointer */
+    u16 animTimer;      /* 0x2C: animation frame countdown */
     u16 dirFlags;       /* 0x2E: flags; bit0 = facing */
-    s32 unk30;          /* 0x30 */
-    s32 unk34;          /* 0x34 */
-    s32 unk38;          /* 0x38 */
+    s32 originX;        /* 0x30: saved / origin X (16.16) */
+    s32 originY;        /* 0x34: saved / origin Y (16.16) */
+    s32 originZ;        /* 0x38: saved / origin Z (16.16) */
     s32 model;          /* 0x3C: model / texture / collision data */
     Fix32 *xRef;        /* 0x40: points at an x coordinate */
     Fix32 *xRef2;       /* 0x44: secondary x coordinate pointer */
@@ -53,13 +53,13 @@ typedef struct Obj {
     u8 pad60[0x64 - 0x60];
     s32 scale;          /* 0x64: scale (items) */
     u8 onFlaggedCell;   /* 0x68: set when standing on a flagged map cell */
-    u8 unk69;           /* 0x69 */
+    u8 hitFlag;         /* 0x69: contact / hit trigger flag */
     u8 scriptControl;   /* 0x6A: script control active */
     u8 brightness;      /* 0x6B: draw priority / brightness (0x80 = normal) */
-    s16 unk6C;          /* 0x6C: collision box */
-    s16 unk6E;          /* 0x6E */
-    s16 unk70;          /* 0x70 */
-    s16 unk72;          /* 0x72 */
+    s16 boxHalfW;       /* 0x6C: collision box left/half width */
+    s16 boxW;           /* 0x6E: collision box full width */
+    s16 boxHalfH;       /* 0x70: collision box top/half height */
+    s16 boxH;           /* 0x72: collision box full height */
     s16 animIndex;      /* 0x74: animation index */
     s16 animStartFrame; /* 0x76: animation start frame */
     s16 unk78;          /* 0x78 */
@@ -68,16 +68,16 @@ typedef struct Obj {
     s16 velY2;          /* 0x7E: secondary y velocity / gravity */
     s16 velX;           /* 0x80: x velocity */
     s16 velY;           /* 0x82: y velocity */
-    s32 unk84;          /* 0x84 */
-    s32 unk88;          /* 0x88 */
-    s32 rot;            /* 0x8C: rotation */
+    s32 rotX;           /* 0x84: X rotation */
+    s32 rotY;           /* 0x88: Y rotation */
+    s32 rot;            /* 0x8C: Z rotation */
     struct Obj *parent; /* 0x90: parent object */
     struct Obj *child;  /* 0x94: child object */
     s16 health;         /* 0x98: player health / aux value */
     s16 unk9A;          /* 0x9A */
-    u8 unk9C;           /* 0x9C */
-    u8 unk9D;           /* 0x9D */
-    u8 unk9E;           /* 0x9E */
+    u8 groundState;     /* 0x9C: 0 = grounded, 1 = falling, 2 = airborne */
+    u8 wallFlags;       /* 0x9D: bit1 = wall contact, bit0 = wall side */
+    u8 contactState;    /* 0x9E: contact / grab / platform state */
     u8 pad9F[0xA2 - 0x9F];
     u8 unkA2;           /* 0xA2 */
     u8 unkA3;           /* 0xA3 */
@@ -88,11 +88,11 @@ typedef struct Obj {
     u8 padA8[0xAA - 0xA8];
     u8 unkAA;           /* 0xAA */
     u8 unkAB;           /* 0xAB */
-    u8 unkAC;           /* 0xAC */
+    u8 actionId;        /* 0xAC: current action / animation ID */
     u8 unkAD;           /* 0xAD */
     u8 padAE[0xB0 - 0xAE];
-    s16 unkB0;          /* 0xB0 */
-    s16 unkB2;          /* 0xB2 */
+    s16 slopeAngle;     /* 0xB0: ground slope angle */
+    s16 moveSpeed;      /* 0xB2: horizontal / angular speed */
     u16 animSelect;     /* 0xB4: variant / animation selector */
     u16 unkB6;          /* 0xB6 */
     s16 unkB8;          /* 0xB8 */
@@ -151,13 +151,13 @@ typedef struct {
 
 /* Item graphics descriptor (g_ItemDescs[D_8007E61C[id]]), read by Item_InitFromDesc. */
 typedef struct ItemDesc {
-    u8 unk0;    /* 0x00: -> obj 0x0A */
+    u8 drawMode;    /* 0x00: -> obj->drawMode */
     u8 pad1;
-    u8 unk2;    /* 0x02: -> obj 0x1E */
+    u8 tpage;       /* 0x02: -> obj->tpage */
     u8 pad3;
-    u8 texSlot; /* 0x04: index into scratchpad D_1F8002C8[] */
-    u8 unk5;    /* 0x05: -> obj 0x0D */
-    u8 clutMode;/* 0x06: 0 fixed, 1 + variant row, 2 table D_8007E86C, 3 by progress flags */
+    u8 texSlot;     /* 0x04: index into scratchpad D_1F8002C8[] */
+    u8 renderFlags; /* 0x05: -> obj->renderFlags */
+    u8 clutMode;    /* 0x06: 0 fixed, 1 + variant row, 2 table D_8007E86C, 3 by progress flags */
     u8 texMode; /* 0x07: 0 fixed, 1 indexed by variant */
     s16 clutX;  /* 0x08 */
     s16 clutY;  /* 0x0A */

@@ -243,10 +243,10 @@ void x01_ClearCollBoxScaleRot(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
-        obj->unk6C = 0;
-        obj->unk70 = 0;
-        obj->unk6E = 0;
-        obj->unk72 = 0;
+        obj->boxHalfW = 0;
+        obj->boxHalfH = 0;
+        obj->boxW = 0;
+        obj->boxH = 0;
         break;
     case 1:
         if (Obj_DispatchIfVisibleX(obj, 0x50)) {
@@ -296,20 +296,20 @@ void x01_PlaceRelativeToParent(Obj *obj) {
 
 /* Set the object's two pairs of bounds. */
 void x01_SetObjsTwoPairsBounds(Obj *obj) {
-    obj->unk6C = 0x33;
-    obj->unk6E = 0x66;
-    obj->unk70 = 0x1A;
-    obj->unk72 = 0x34;
+    obj->boxHalfW = 0x33;
+    obj->boxW = 0x66;
+    obj->boxHalfH = 0x1A;
+    obj->boxH = 0x34;
 }
 
 /* Initialize bounds, update motion by subtype and release the object when done. */
 void x01_InitBoundsUpdateMotionSubtype(Obj *obj) {
     switch (obj->state) {
     case 0:
-        obj->unk6C = 0x33;
-        obj->unk6E = 0x66;
-        obj->unk70 = 0x1A;
-        obj->unk72 = 0x34;
+        obj->boxHalfW = 0x33;
+        obj->boxW = 0x66;
+        obj->boxHalfH = 0x1A;
+        obj->boxH = 0x34;
         obj->state++;
         break;
     case 1:

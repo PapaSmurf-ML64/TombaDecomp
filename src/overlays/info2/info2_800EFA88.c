@@ -143,18 +143,18 @@ void info2_CharTaskB(Obj *obj) {
 
     switch (state) {
     case 0:
-        obj->unk1E = D_800FDDD0[obj->subtype].unk1E;
+        obj->tpage = D_800FDDD0[obj->subtype].unk1E;
         *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDDD0[obj->subtype].idx];
-        obj->unkD = 1;
+        obj->renderFlags = 1;
         obj->anim = D_800FDDD0[obj->subtype].anims[obj->animSelect];
         Anim_ReloadCountdown(obj);
         obj->rot = 0;
         if (obj->unkB6 != 0) {
             obj->brightness = 0;
-            obj->unk8 = 0x7FC8;
+            obj->clut = 0x7FC8;
         } else {
             obj->brightness = 0x80;
-            obj->unk8 = 0x7FC8;
+            obj->clut = 0x7FC8;
         }
         *(s8 *)&obj->depth = -0xC;
         obj->dispatchList |= 0x80;
@@ -176,18 +176,18 @@ extern STypeAttr D_800FDE04[];
 
 /* Initialize the character from D_800FDE04. */
 void info2_CharInitTableFDE04(Obj *obj) {
-    obj->unk1E = D_800FDE04[obj->subtype].unk1E;
+    obj->tpage = D_800FDE04[obj->subtype].unk1E;
     *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDE04[obj->subtype].idx];
-    obj->unkD = 1;
+    obj->renderFlags = 1;
     obj->anim = D_800FDE04[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->rot = 0;
     if (obj->unkB6 != 0) {
         obj->brightness = 0;
-        obj->unk8 = 0x7FC8;
+        obj->clut = 0x7FC8;
     } else {
         obj->brightness = 0x80;
-        obj->unk8 = 0x7FC8;
+        obj->clut = 0x7FC8;
     }
     *(s8 *)&obj->depth = -0xC;
     obj->dispatchList |= 0x80;

@@ -68,7 +68,7 @@ void x03_FacePlayerRunDialogJump(Obj *obj) {
         obj->dirFlags ^= 1;
         obj->velX2 = (obj->dirFlags & 1) ? -160 : 160;
         obj->velY2 = -1536;
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         obj->substate2 = 71;
         obj->anim = D_80135114[obj->subtype].anims[1];
         Anim_Step(obj, 0);
@@ -155,7 +155,7 @@ void x03_FacePlayerRunDialogJump(Obj *obj) {
         g_GameState.unk7 = 0;
         g_GameState.eventLock = 0;
         g_GameState.unk6 = 0;
-        g_Player.unkB2 = 0;
+        g_Player.moveSpeed = 0;
         g_Player.state = 1;
         g_Player.substate = 0;
         g_Player.substate2 = 0;
@@ -201,20 +201,20 @@ void x03_FacePlayerRunDialogJump(Obj *obj) {
 void x03_InitBoundsSelectStartingAnim(Obj *obj) {
     u8 flags, state, layer;
 
-    obj->unk6C = D_80135114[obj->subtype].box[0];
-    obj->unk6E = D_80135114[obj->subtype].box[1];
-    obj->unk70 = D_80135114[obj->subtype].box[2];
-    obj->unk72 = D_80135114[obj->subtype].box[3];
-    obj->unk1E = D_80135114[obj->subtype].unk1E;
+    obj->boxHalfW = D_80135114[obj->subtype].box[0];
+    obj->boxW = D_80135114[obj->subtype].box[1];
+    obj->boxHalfH = D_80135114[obj->subtype].box[2];
+    obj->boxH = D_80135114[obj->subtype].box[3];
+    obj->tpage = D_80135114[obj->subtype].unk1E;
     obj->model = D_1F8002C8[D_80135114[obj->subtype].idx];
     Anim_ReloadCountdown(obj);
     obj->anim = D_80135114[obj->subtype].anims[4];
     Anim_Step(obj, 0);
     flags = obj->dispatchList;
-    obj->unkA = 2;
+    obj->drawMode = 2;
     state = obj->state;
     obj->rot = 0;
-    obj->unkD = 0;
+    obj->renderFlags = 0;
     obj->onFlaggedCell = 0;
     obj->dispatchList = flags | 0x80;
     layer = D_800A53A7;
@@ -272,7 +272,7 @@ void x03_AdvanceOnContactInitSubstate(Obj *obj) {
     }
     if (D_8009C1C5 == 0xFF && obj->substate == 0) {
 #ifndef VERSION_JP
-        obj->unk88 = 1;
+        obj->rotY = 1;
 #endif
         obj->substate = 1;
         obj->substate2 = 0x46;
@@ -357,7 +357,7 @@ void x03_HandleInteractDialogJumpingPlayer(Obj *obj) {
         obj->velX2 = 256;
         obj->velY2 = -1024;
         obj->dirFlags = 0;
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         obj->substate2 = 71;
         break;
     case 71:
@@ -431,13 +431,13 @@ void x03_HandleInteractDialogJumpingPlayer(Obj *obj) {
         g_GameState.eventLock = 0;
         g_GameState.unk6 = 0;
 #ifdef VERSION_JP
-        g_Player.unkB2 = 0;
+        g_Player.moveSpeed = 0;
         g_Player.state = 1;
         g_Player.substate = 0;
         g_Player.substate2 = 0;
 #else
-        if (!obj->unk88) {
-            g_Player.unkB2 = 0;
+        if (!obj->rotY) {
+            g_Player.moveSpeed = 0;
             g_Player.state = 1;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -475,7 +475,7 @@ void x03_AdvanceTriggerRunSubstateIdx(Obj *obj) {
             }
             if (D_8009C1C5 == 0xFF && obj->substate == 0) {
 #ifndef VERSION_JP
-                obj->unk88 = 1;
+                obj->rotY = 1;
 #endif
                 obj->substate = 1;
                 obj->substate2 = 0x46;
@@ -492,19 +492,19 @@ void x03_AdvanceTriggerRunSubstateIdx(Obj *obj) {
 void x03_SetTriggerBoundsAnimRetire(Obj *obj) {
     u8 flags, state, layer;
 
-    obj->unk6C = D_80135120[obj->subtype].box[0];
-    obj->unk6E = D_80135120[obj->subtype].box[1];
-    obj->unk70 = D_80135120[obj->subtype].box[2];
-    obj->unk72 = D_80135120[obj->subtype].box[3];
-    obj->unk1E = D_80135120[obj->subtype].unk1E;
+    obj->boxHalfW = D_80135120[obj->subtype].box[0];
+    obj->boxW = D_80135120[obj->subtype].box[1];
+    obj->boxHalfH = D_80135120[obj->subtype].box[2];
+    obj->boxH = D_80135120[obj->subtype].box[3];
+    obj->tpage = D_80135120[obj->subtype].unk1E;
     obj->model = D_1F8002C8[D_80135120[obj->subtype].idx];
     obj->anim = D_80135120[obj->subtype].anims[0];
     Anim_ReloadCountdown(obj);
     flags = obj->dispatchList;
-    obj->unkA = 2;
+    obj->drawMode = 2;
     state = obj->state;
     obj->rot = 0;
-    obj->unkD = 0;
+    obj->renderFlags = 0;
     obj->onFlaggedCell = 0;
     obj->dispatchList = flags | 0x80;
     layer = D_800A53A7;
@@ -535,7 +535,7 @@ void x03_InitTriggerDispatchUpdateRelease(Obj *obj) {
                 }
                 if (D_8009C1C5 == 0xFF && obj->substate == 0) {
 #ifndef VERSION_JP
-                    obj->unk88 = 1;
+                    obj->rotY = 1;
 #endif
                     obj->substate = 1;
                     obj->substate2 = 0x46;
@@ -596,7 +596,7 @@ void x03_UnusedDuplicateJpAreaWarp2(Obj *obj, s32 a1) {
             /* fall through */
         case 1:
             if (!g_GameState.unk3D) {
-                g_Player.unkB2 = 0;
+                g_Player.moveSpeed = 0;
                 g_Player.state = 1;
                 g_Player.substate = 0;
                 g_Player.substate2 = 0;

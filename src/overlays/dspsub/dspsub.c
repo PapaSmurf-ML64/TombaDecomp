@@ -11,16 +11,16 @@ void dspsub_RestorePlayerSettings(void) {
     if (D_8009C36E == 1) {
         D_8009C61B = D_8009C3F1[7];
         if (!D_8009C26E) {
-            g_Player.unk8 = D_8007D5BC[D_8009BCF8][0];
+            g_Player.clut = D_8007D5BC[D_8009BCF8][0];
             /* A separate view of the second column keeps both lookup paths. */
             D_800A545C = D_8007D5BE[D_8009C61B][0];
             D_800A539B = 0;
         } else if (D_8009BCF8 == 1 || D_8009BCF8 == 2 || D_8009BCF8 == 3) {
-            g_Player.unk8 = D_8007D5BC[D_8009BCF8][0];
+            g_Player.clut = D_8007D5BC[D_8009BCF8][0];
             D_800A545C = D_8007D5BC[D_8009C61B][1];
             D_800A539B = 0;
         } else {
-            g_Player.unk8 = D_8007D5BC[4][0];
+            g_Player.clut = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
             D_800A539B = 1;
         }
@@ -44,7 +44,7 @@ void dspsub_RestoreSavedCounters(void) {
         if (D_8009C3FE || D_8009C1B2 == 255) {
             D_8009BCEC |= 0x40;
         }
-        g_Player.unk8 = D_8007D5BC[D_8009BCF8][0];
+        g_Player.clut = D_8007D5BC[D_8009BCF8][0];
         D_800A545C = D_8007D5BC[D_8009C61B][1];
         D_800A539B = 0;
         D_8009C363 = 0;
@@ -168,11 +168,11 @@ s32 dspsub_ApplyItemEffect(s32 item) {
     case 24: {
         D_8009C61B = 2;
         if (D_8009C26E) {
-            g_Player.unk8 = D_8007D5BC[4][0];
+            g_Player.clut = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
         } else {
             D_800A545C = D_8007D5BE[2][0];
-            g_Player.unk8 = D_8007D5BC[D_8009BCF8][0];
+            g_Player.clut = D_8007D5BC[D_8009BCF8][0];
         }
         Sound_PlayGetChannel(25);
         return 1;
@@ -180,11 +180,11 @@ s32 dspsub_ApplyItemEffect(s32 item) {
     case 28: {
         D_8009C61B = 3;
         if (D_8009C26E) {
-            g_Player.unk8 = D_8007D5BC[4][0];
+            g_Player.clut = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
         } else {
             D_800A545C = D_8007D5BE[3][0];
-            g_Player.unk8 = D_8007D5BC[D_8009BCF8][0];
+            g_Player.clut = D_8007D5BC[D_8009BCF8][0];
         }
         Sound_PlayGetChannel(25);
         return 1;
@@ -192,11 +192,11 @@ s32 dspsub_ApplyItemEffect(s32 item) {
     case 29: {
         D_8009C61B = 1;
         if (D_8009C26E) {
-            g_Player.unk8 = D_8007D5BC[4][0];
+            g_Player.clut = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
         } else {
             D_800A545C = D_8007D5BE[1][0];
-            g_Player.unk8 = D_8007D5BC[D_8009BCF8][0];
+            g_Player.clut = D_8007D5BC[D_8009BCF8][0];
         }
         Sound_PlayGetChannel(25);
         return 1;
@@ -204,11 +204,11 @@ s32 dspsub_ApplyItemEffect(s32 item) {
     case 32: {
         D_8009C61B = 0;
         if (D_8009C26E) {
-            g_Player.unk8 = D_8007D5BC[4][0];
+            g_Player.clut = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
         } else {
             D_800A545C = D_8007D5BE[0][0];
-            g_Player.unk8 = D_8007D5BC[D_8009BCF8][0];
+            g_Player.clut = D_8007D5BC[D_8009BCF8][0];
         }
         Sound_PlayGetChannel(25);
         return 1;
@@ -217,18 +217,18 @@ s32 dspsub_ApplyItemEffect(s32 item) {
         u8 *flag = &D_8009C36E;
         if (!*flag) {
             *flag = 1;
-            g_Player.unk8 = D_8007D5BC[4][0];
+            g_Player.clut = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
             Sound_PlayGetChannel(25);
             return 1;
         }
         if (!D_8009C26E) {
-            g_Player.unk8 = D_8007D5BC[D_8009BCF8][0];
+            g_Player.clut = D_8007D5BC[D_8009BCF8][0];
             D_800A545C = D_8007D5BC[D_8009C61B][1];
         } else {
             u8 v = D_8009BCF8;
             if (v == 1 || v == 2 || v == 3) {
-                g_Player.unk8 = D_8007D5BC[v][0];
+                g_Player.clut = D_8007D5BC[v][0];
                 D_800A545C = D_8007D5BE[D_8009C61B][0];
             }
         }
@@ -273,7 +273,7 @@ s32 dspsub_ApplyItemEffect(s32 item) {
 
                 D_800A545C = D_8007D5BC[3][1];
                 *flag = 1;
-                g_Player.unk8 = v1;
+                g_Player.clut = v1;
             }
             Sound_PlayGetChannel(25);
             return 1;
@@ -303,7 +303,7 @@ s32 dspsub_ApplyItemEffect(s32 item) {
                 u16 u8v = *(u16 *)((u8 *)D_8007D5BC + bcf8);
 
                 r7 <<= 2;
-                g_Player.unk8 = u8v;
+                g_Player.clut = u8v;
                 {
                     u16 c = *(u16 *)((u8 *)D_8007D5BE + r7);
 
@@ -320,13 +320,13 @@ s32 dspsub_ApplyItemEffect(s32 item) {
         if (*active == 1) {
             *active = 0;
             if (D_8009C26E || D_8009C36E) {
-                g_Player.unk8 = D_8007D5BC[4][0];
+                g_Player.clut = D_8007D5BC[4][0];
                 D_800A545C = D_8007D5BC[4][1];
             } else {
                 register u16 (*table)[2] __asm__("$3") = D_8007D5BC;
                 register u16 value __asm__("$4") = table[0][0];
                 u16 *col = (u16 *)table + 1;
-                g_Player.unk8 = value;
+                g_Player.clut = value;
                 D_800A545C = col[D_8009C61B * 2];
             }
             D_8009C104[0] = 60;
@@ -336,10 +336,10 @@ s32 dspsub_ApplyItemEffect(s32 item) {
         }
         *active = 1;
         if (D_8009C26E || D_8009C36E) {
-            g_Player.unk8 = D_8007D5BC[4][0];
+            g_Player.clut = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
         } else {
-            g_Player.unk8 = D_8007D5BC[1][0];
+            g_Player.clut = D_8007D5BC[1][0];
             D_800A545C = D_8007D5BE[D_8009C61B][0];
         }
         D_8009C104[0] = 60;
@@ -359,13 +359,13 @@ s32 dspsub_ApplyItemEffect(s32 item) {
         if (*active == 2) {
             *active = 0;
             if (D_8009C26E || D_8009C36E) {
-                g_Player.unk8 = D_8007D5BC[4][0];
+                g_Player.clut = D_8007D5BC[4][0];
                 D_800A545C = D_8007D5BC[4][1];
             } else {
                 register u16 (*table)[2] __asm__("$3") = D_8007D5BC;
                 register u16 value __asm__("$4") = table[0][0];
                 u16 *col = (u16 *)table + 1;
-                g_Player.unk8 = value;
+                g_Player.clut = value;
                 D_800A545C = col[D_8009C61B * 2];
             }
             D_8009C104[2] = 60;
@@ -375,10 +375,10 @@ s32 dspsub_ApplyItemEffect(s32 item) {
         }
         *active = 2;
         if (D_8009C26E || D_8009C36E) {
-            g_Player.unk8 = D_8007D5BC[4][0];
+            g_Player.clut = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
         } else {
-            g_Player.unk8 = D_8007D5BC[2][0];
+            g_Player.clut = D_8007D5BC[2][0];
             D_800A545C = D_8007D5BE[D_8009C61B][0];
         }
         D_8009C104[2] = 60;
@@ -395,13 +395,13 @@ s32 dspsub_ApplyItemEffect(s32 item) {
         if (*active == 3) {
             *active = 0;
             if (D_8009C26E || D_8009C36E) {
-                g_Player.unk8 = D_8007D5BC[4][0];
+                g_Player.clut = D_8007D5BC[4][0];
                 D_800A545C = D_8007D5BC[4][1];
             } else {
                 register u16 (*table)[2] __asm__("$3") = D_8007D5BC;
                 register u16 value __asm__("$4") = table[0][0];
                 u16 *col = (u16 *)table + 1;
-                g_Player.unk8 = value;
+                g_Player.clut = value;
                 D_800A545C = col[D_8009C61B * 2];
             }
             D_8009C104[1] = 60;
@@ -411,10 +411,10 @@ s32 dspsub_ApplyItemEffect(s32 item) {
         }
         *active = 3;
         if (D_8009C26E || D_8009C36E) {
-            g_Player.unk8 = D_8007D5BC[4][0];
+            g_Player.clut = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
         } else {
-            g_Player.unk8 = D_8007D5BC[3][0];
+            g_Player.clut = D_8007D5BC[3][0];
             D_800A545C = D_8007D5BE[D_8009C61B][0];
         }
         D_8009C104[1] = 60;
@@ -523,7 +523,7 @@ s32 dspsub_ApplyItemEffect(s32 item) {
             obj->active = 2;
             obj->variant = 0;
             obj->dirFlags = 0;
-            obj->unkA = 17;
+            obj->drawMode = 17;
             obj->depth = 0;
             *(u8 **)&obj->pad9F[1] = base + offset;
             Inventory_Remove(11, count);
@@ -3748,13 +3748,13 @@ Obj *dspsub_MapMarkerInit(void) {
         stage = g_Stage;
     } while (0);
     do {
-        marker->unk8 = 0x78D2;
+        marker->clut = 0x78D2;
         marker->depth = -30;
         area = g_Area;
         state = 1;
-        marker->unk1E = enabled;
-        marker->unkD = state;
-        marker->unkA = state;
+        marker->tpage = enabled;
+        marker->renderFlags = state;
+        marker->drawMode = state;
     } while (0);
     marker->dirFlags = enabled;
     marker->anim = anim;
@@ -3779,7 +3779,7 @@ Obj *dspsub_MapMarkerInit(void) {
     marker->x.w = ((x1 + x2) / 2) << 16;
     marker->y.w = ((y1 + y2) / 2) << 16;
     marker->z.w = ((z1 + z2) / 2) << 16;
-    *(DspPosition *)&marker->unk30 = *(DspPosition *)&marker->x;
+    *(DspPosition *)&marker->originX = *(DspPosition *)&marker->x;
     D_801102F4.mode = *index;
     marker->animSelect = 0;
     marker->unkB6 = link->unk2;
@@ -3809,18 +3809,18 @@ void dspsub_PopulateMapObjects(void) {
             entry = D_801091FC[i];
             while (entry->anim != -1) {
                 obj = (Obj *)D_80109720[count];
-                obj->unk1E = 5;
-                obj->unkD = 1;
+                obj->tpage = 5;
+                obj->renderFlags = 1;
                 obj->dirFlags = 1;
-                obj->unk8 = 0x7FC8;
+                obj->clut = 0x7FC8;
                 obj->anim = D_800FDD64[entry->anim];
                 obj->model = D_1F8002EC[0];
                 obj->depth = 0;
-                obj->unkA = 1;
+                obj->drawMode = 1;
                 obj->x.w = entry->x << 16;
                 obj->y.w = entry->y << 16;
                 obj->z.w = entry->z << 16;
-                *(DspPosition *)&obj->unk30 = *(DspPosition *)&obj->x;
+                *(DspPosition *)&obj->originX = *(DspPosition *)&obj->x;
                 entry++;
                 count++;
             }
@@ -3975,11 +3975,11 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
     switch (ctx->pad0[1]) {
     case 0:
         D_80109398 = sp_ViewCam;
-        D_8010964C.unk1E = 1;
-        D_8010964C.unkD = 1;
-        D_8010964C.unkA = 1;
+        D_8010964C.tpage = 1;
+        D_8010964C.renderFlags = 1;
+        D_8010964C.drawMode = 1;
         D_8010964C.dirFlags = 1;
-        D_8010964C.unk8 = 0x7A52;
+        D_8010964C.clut = 0x7A52;
         D_8010964C.anim = D_800FDD64[0];
         D_8010964C.model = D_1F8002EC[0];
         D_8010964C.depth = -10;
@@ -3992,14 +3992,14 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
         D_8010964C.y.w = (point->y - 20) << 16;
         D_8010964C.z.w = (point->z - 20) << 16;
 #endif
-        *(DspPosition *)&D_8010964C.unk30 = *(DspPosition *)&D_8010964C.x;
+        *(DspPosition *)&D_8010964C.originX = *(DspPosition *)&D_8010964C.x;
         dspsub_MapMarkerInit();
-        D_80109578.unk8 = 0x7D16;
+        D_80109578.clut = 0x7D16;
         D_80109578.active = 1;
         D_80109578.type = 1;
         D_80109578.subtype = 0;
-        D_80109578.unk1E = 0;
-        D_80109578.unkD = 1;
+        D_80109578.tpage = 0;
+        D_80109578.renderFlags = 1;
         D_80109578.depth = 0;
         D_80109578.dirFlags = 1;
         /* 0xA0: data pointer, the block at D_1F800344 plus its own offset at +4. */
@@ -4008,27 +4008,27 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
         D_80109578.x.w = 0;
         D_80109578.y.w = 0;
         D_80109578.z.w = 0;
-        *(DspPosition *)&D_80109578.unk30 = *(DspPosition *)&D_80109578.x;
+        *(DspPosition *)&D_80109578.originX = *(DspPosition *)&D_80109578.x;
         D_80109578.variant = 0;
         D_80109578.animSelect = 0;
         dspsub_PopulateMapObjects();
         for (i = 0, j = 0; j < 2; i++, j++) {
             obj = (Obj *)D_80110120[i];
-            obj->unk1E = 1;
-            obj->unkD = 1;
+            obj->tpage = 1;
+            obj->renderFlags = 1;
             obj->dirFlags = 1;
-            obj->unk8 = 0x7A92;
+            obj->clut = 0x7A92;
             obj->anim = D_800FDD88[j];
             /* Set before the model pointer so that 10 is hoisted out of the loop
                but the pointer address is not. */
             depth = 10;
             obj->model = D_1F8002EC[0];
             obj->depth = depth;
-            obj->unkA = 1;
+            obj->drawMode = 1;
             obj->x.w = D_80109220[i][0] << 16;
             obj->y.w = D_80109220[i][1] << 16;
             obj->z.w = 0;
-            *(DspPosition *)&obj->unk30 = *(DspPosition *)&obj->x;
+            *(DspPosition *)&obj->originX = *(DspPosition *)&obj->x;
         }
 #ifdef VERSION_JP
         D_80110308 = 1000;
@@ -4056,18 +4056,18 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
         link = &D_800FCB80[D_801102F4.mode];
         dir = dspsub_MapMoveOrReadDir();
         if (dir == link->dir) {
-            marker->unk30 = ((D_800FC4E4[link->from].x << 16) - marker->x.w) / 4;
-            marker->unk34 = ((D_800FC4E4[link->from].y << 16) - marker->y.w) / 4;
-            marker->unk38 = ((D_800FC4E4[link->from].z << 16) - marker->z.w) / 4;
+            marker->originX = ((D_800FC4E4[link->from].x << 16) - marker->x.w) / 4;
+            marker->originY = ((D_800FC4E4[link->from].y << 16) - marker->y.w) / 4;
+            marker->originZ = ((D_800FC4E4[link->from].z << 16) - marker->z.w) / 4;
             marker->animSelect = link->from;
             marker->unkBA = 1;
             ((s16 *)ctx)[2] = 4;
             Sound_PlayGetChannel(8);
             ctx->pad0[1]++;
         } else if (dir == (link->dir + 4) % 8) {
-            marker->unk30 = ((D_800FC4E4[link->to].x << 16) - marker->x.w) / 4;
-            marker->unk34 = ((D_800FC4E4[link->to].y << 16) - marker->y.w) / 4;
-            marker->unk38 = ((D_800FC4E4[link->to].z << 16) - marker->z.w) / 4;
+            marker->originX = ((D_800FC4E4[link->to].x << 16) - marker->x.w) / 4;
+            marker->originY = ((D_800FC4E4[link->to].y << 16) - marker->y.w) / 4;
+            marker->originZ = ((D_800FC4E4[link->to].z << 16) - marker->z.w) / 4;
             marker->animSelect = link->to;
             marker->unkBA = 1;
             ((s16 *)ctx)[2] = 4;
@@ -4076,9 +4076,9 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
         }
         break;
     case 2:
-        marker->x.w += marker->unk30;
-        marker->y.w += marker->unk34;
-        marker->z.w += marker->unk38;
+        marker->x.w += marker->originX;
+        marker->y.w += marker->originY;
+        marker->z.w += marker->originZ;
         if (--((s16 *)ctx)[2] == 0) {
             marker->unkBA = 0;
             ctx->pad0[1]++;
@@ -4099,9 +4099,9 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
             link = &D_800FCB80[route[2]];
             D_801102F4.mode = route[2];
             if (route[0] == dir && D_8009C62C[link->unk2] != 0) {
-                marker->unk30 = ((((D_800FC4E4[link->from].x + D_800FC4E4[link->to].x) / 2) << 16) - marker->x.w) / 4;
-                marker->unk34 = ((((D_800FC4E4[link->from].y + D_800FC4E4[link->to].y) / 2) << 16) - marker->y.w) / 4;
-                marker->unk38 = ((((D_800FC4E4[link->from].z + D_800FC4E4[link->to].z) / 2) << 16) - marker->z.w) / 4;
+                marker->originX = ((((D_800FC4E4[link->from].x + D_800FC4E4[link->to].x) / 2) << 16) - marker->x.w) / 4;
+                marker->originY = ((((D_800FC4E4[link->from].y + D_800FC4E4[link->to].y) / 2) << 16) - marker->y.w) / 4;
+                marker->originZ = ((((D_800FC4E4[link->from].z + D_800FC4E4[link->to].z) / 2) << 16) - marker->z.w) / 4;
                 marker->unkB6 = link->unk2;
                 marker->unkB8 = link->unk3;
                 marker->unkBA = 1;
@@ -4114,9 +4114,9 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
         }
         break;
     case 4:
-        marker->x.w += marker->unk30;
-        marker->y.w += marker->unk34;
-        marker->z.w += marker->unk38;
+        marker->x.w += marker->originX;
+        marker->y.w += marker->originY;
+        marker->z.w += marker->originZ;
         if (--((s16 *)ctx)[2] == 0) {
             ctx->pad0[1] = 1;
         }
@@ -4206,18 +4206,18 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
         link = &D_800FCB80[D_801102F4.mode];
         dir = dspsub_MapMoveOrReadDir();
         if (dir == link->dir) {
-            marker->unk30 = (((D_800FC4E4[link->from].x + 8) << 16) - marker->x.w) / 4;
-            marker->unk34 = (((D_800FC4E4[link->from].y + 2) << 16) - marker->y.w) / 4;
-            marker->unk38 = ((D_800FC4E4[link->from].z << 16) - marker->z.w) / 4;
+            marker->originX = (((D_800FC4E4[link->from].x + 8) << 16) - marker->x.w) / 4;
+            marker->originY = (((D_800FC4E4[link->from].y + 2) << 16) - marker->y.w) / 4;
+            marker->originZ = ((D_800FC4E4[link->from].z << 16) - marker->z.w) / 4;
             marker->animSelect = link->from;
             marker->unkBA = 1;
             ((s16 *)ctx)[2] = 4;
             Sound_PlayGetChannel(8);
             ctx->pad0[1]++;
         } else if (dir == (link->dir + 4) % 8) {
-            marker->unk30 = (((D_800FC4E4[link->to].x + 8) << 16) - marker->x.w) / 4;
-            marker->unk34 = (((D_800FC4E4[link->to].y + 2) << 16) - marker->y.w) / 4;
-            marker->unk38 = ((D_800FC4E4[link->to].z << 16) - marker->z.w) / 4;
+            marker->originX = (((D_800FC4E4[link->to].x + 8) << 16) - marker->x.w) / 4;
+            marker->originY = (((D_800FC4E4[link->to].y + 2) << 16) - marker->y.w) / 4;
+            marker->originZ = ((D_800FC4E4[link->to].z << 16) - marker->z.w) / 4;
             marker->animSelect = link->to;
             marker->unkBA = 1;
             ((s16 *)ctx)[2] = 4;
@@ -4226,9 +4226,9 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
         }
         break;
     case 3:
-        marker->x.w += marker->unk30;
-        marker->y.w += marker->unk34;
-        marker->z.w += marker->unk38;
+        marker->x.w += marker->originX;
+        marker->y.w += marker->originY;
+        marker->z.w += marker->originZ;
         if (--((s16 *)ctx)[2] == 0) {
             marker->unkBA = 0;
             ctx->pad0[1]++;
@@ -4252,9 +4252,9 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
             link = &D_800FCB80[route[2]];
             D_801102F4.mode = route[2];
             if (route[0] == dir && D_8009C62C[link->unk2] != 0) {
-                marker->unk30 = ((((D_800FC4E4[link->from].x + 8 + D_800FC4E4[link->to].x + 8) / 2) << 16) - marker->x.w) / 4;
-                marker->unk34 = ((((D_800FC4E4[link->from].y + 2 + D_800FC4E4[link->to].y + 2) / 2) << 16) - marker->y.w) / 4;
-                marker->unk38 = ((((D_800FC4E4[link->from].z + D_800FC4E4[link->to].z) / 2) << 16) - marker->z.w) / 4;
+                marker->originX = ((((D_800FC4E4[link->from].x + 8 + D_800FC4E4[link->to].x + 8) / 2) << 16) - marker->x.w) / 4;
+                marker->originY = ((((D_800FC4E4[link->from].y + 2 + D_800FC4E4[link->to].y + 2) / 2) << 16) - marker->y.w) / 4;
+                marker->originZ = ((((D_800FC4E4[link->from].z + D_800FC4E4[link->to].z) / 2) << 16) - marker->z.w) / 4;
                 marker->unkB6 = link->unk2;
                 marker->unkB8 = link->unk3;
                 marker->unkBA = 1;
@@ -4267,9 +4267,9 @@ s32 dspsub_MapMode(D3Ctx *ctx) {
         }
         break;
     case 5:
-        marker->x.w += marker->unk30;
-        marker->y.w += marker->unk34;
-        marker->z.w += marker->unk38;
+        marker->x.w += marker->originX;
+        marker->y.w += marker->originY;
+        marker->z.w += marker->originZ;
         if (--((s16 *)ctx)[2] == 0) {
             ctx->pad0[1] = 2;
         }
@@ -4362,8 +4362,8 @@ void dspsub_TextUpdate(DMenuText *o, s32 bank) {
         o->obj.state++;
         break;
     case 1:
-        if (++o->obj.unk22 >= 60) {
-            o->obj.unk22 = 0;
+        if (++o->obj.timer2 >= 60) {
+            o->obj.timer2 = 0;
         }
         switch (o->obj.substate) {
         case 0:

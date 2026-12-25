@@ -266,14 +266,14 @@ void info2_NpcInitFromProgress(Obj *obj) {
         u32 model;
         s32 variant;
 
-        obj->unk1E = 15;
+        obj->tpage = 15;
         model = D_1F8002F8[0];
         variant = obj->variant;
-        obj->unk6C = 16;
-        obj->unk6E = 32;
-        obj->unk70 = 13;
-        obj->unkD = 0;
-        obj->unk72 = 29;
+        obj->boxHalfW = 16;
+        obj->boxW = 32;
+        obj->boxHalfH = 13;
+        obj->renderFlags = 0;
+        obj->boxH = 29;
         obj->depth = 0;
         obj->model = model;
         obj->anim = D_80106448[D_800FDD44[variant] * 8];
@@ -333,7 +333,7 @@ void info2_NpcDialogueUpdate(Obj *obj) {
                 obj->substate2 = 2;
             }
         }
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         obj->onFlaggedCell = 0;
         break;
     }
@@ -351,7 +351,7 @@ void info2_NpcDialogueUpdate(Obj *obj) {
         D_8009BCAA = 0;
         D_8009BCA7 = 0;
         obj->onFlaggedCell = 0;
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         g_Player.state = 1;
         D_800A539D = 0;
         D_800A539E = 0;
@@ -387,17 +387,17 @@ void info2_ObjTask(Obj *obj) {
     case 0:
         *(u16 *)((u8 *)obj + 0x1E) = 0x15;
         t = D_1F8002D8;
-        obj->unk6C = 4;
-        obj->unk6E = 8;
-        obj->unk70 = 8;
-        obj->unk72 = 0x20;
-        obj->unkD = 0;
+        obj->boxHalfW = 4;
+        obj->boxW = 8;
+        obj->boxHalfH = 8;
+        obj->boxH = 0x20;
+        obj->renderFlags = 0;
         obj->depth = -0xB;
         obj->model = t;
         obj->anim = D_800122FC[D_800FDD58[obj->subtype][0]];
         Anim_ReloadCountdown(obj);
         obj->onFlaggedCell = 0;
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         obj->state = 1;
         obj->substate = 0;
         obj->substate2 = 0;
@@ -472,10 +472,10 @@ void info2_PatrolVertA(Obj *obj) {
         /* fall through */
     case 1:
         Anim_Tick(obj);
-        if (obj->unk69 - 1 != obj->dirFlags) {
+        if (obj->hitFlag - 1 != obj->dirFlags) {
             obj->y.w += obj->velY2 * 256;
         }
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         if ((u16)(obj->y.h.i - obj->animStartFrame) > obj->unk7A - obj->animStartFrame) {
             if (obj->xRef->h.i < obj->animIndex) {
                 obj->xRef->h.i = obj->animIndex;
@@ -520,10 +520,10 @@ void info2_PatrolHorizA(Obj *obj) {
         /* fall through */
     case 1:
         Anim_Tick(obj);
-        if (obj->unk69 - 1 != obj->dirFlags) {
+        if (obj->hitFlag - 1 != obj->dirFlags) {
             obj->xRef->w += obj->velX2 * 256;
         }
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         if ((u16)(obj->xRef->h.i - obj->animIndex) > obj->unk78 - obj->animIndex) {
             if (obj->xRef->h.i < obj->animIndex) {
                 obj->xRef->h.i = obj->animIndex;
@@ -569,11 +569,11 @@ void info2_PatrolDiagYA(Obj *obj) {
         /* fall through */
     case 1:
         Anim_Tick(obj);
-        if (obj->unk69 - 1 != obj->dirFlags) {
+        if (obj->hitFlag - 1 != obj->dirFlags) {
             obj->xRef->w += obj->velX2 * 256;
             obj->y.w += obj->velY2 * 256;
         }
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         if ((u16)(obj->y.h.i - obj->animStartFrame) > obj->unk7A - obj->animStartFrame) {
             if (obj->xRef->h.i < obj->animIndex) {
                 obj->xRef->h.i = obj->animIndex;
@@ -620,11 +620,11 @@ void info2_PatrolDiagXA(Obj *obj) {
         /* fall through */
     case 1:
         Anim_Tick(obj);
-        if (obj->unk69 - 1 != obj->dirFlags) {
+        if (obj->hitFlag - 1 != obj->dirFlags) {
             obj->xRef->w += obj->velX2 * 256;
             obj->y.w += obj->velY2 * 256;
         }
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         if ((u16)(obj->xRef->h.i - obj->animIndex) > obj->unk78 - obj->animIndex) {
             if (obj->xRef->h.i < obj->animIndex) {
                 obj->xRef->h.i = obj->animIndex;
@@ -680,7 +680,7 @@ extern u8 D_8009C30C, D_8009C32D;
         case 2: \
             obj->parent = Text_CreateDefault(1, 3, &pos); \
             D_8009C32D = 0; \
-            *(s16 *)&obj->unkAC = 0x2C; \
+            *(s16 *)&obj->actionId = 0x2C; \
             obj->substate2 = 2; \
             break; \
         } \
@@ -694,11 +694,11 @@ s16 info2_SelectVariantInteraction(Obj *obj) {
 
     pos = *(SPos *)&obj->x;
     count = 0;
-    *(s16 *)&obj->unkAC = 0;
+    *(s16 *)&obj->actionId = 0;
     switch (obj->unkBA) {
     case 0:
         /* Store the direction before reading the progress flag. */
-        *(volatile u16 *)&obj->dirFlags = obj->unk69 - 1;
+        *(volatile u16 *)&obj->dirFlags = obj->hitFlag - 1;
         if (D_8009C131 != 255) {
             if (!D_8009C24D) {
                 obj->parent = Text_CreateDefault(2, 1, &pos);
@@ -845,7 +845,7 @@ s16 info2_SelectVariantInteraction(Obj *obj) {
                 *(Obj *volatile *)&obj->parent = Text_CreateDefault(2, 0x1D, &pos);
                 D_8009C256++;
                 count++;
-                *(s16 *)&obj->unkAC = 0x2B;
+                *(s16 *)&obj->actionId = 0x2B;
                 obj->substate2 = 2;
                 break;
             case 2:
@@ -870,7 +870,7 @@ s16 info2_SelectVariantInteraction(Obj *obj) {
         } else {
             obj->parent = Text_CreateDefault(2, 0x45, &pos);
             count++;
-            *(s16 *)&obj->unkAC = 11;
+            *(s16 *)&obj->actionId = 11;
             obj->substate2 = 2;
         }
         break;
@@ -919,8 +919,8 @@ void info2_TalkFaceAndRestoreA(Obj *obj) {
         lock = &D_8009BCA7;
         *lock = 1;
         *flags |= 8;
-        obj->unkB0 = obj->dirFlags;
-        obj->dirFlags = obj->unk69 - 1;
+        obj->slopeAngle = obj->dirFlags;
+        obj->dirFlags = obj->hitFlag - 1;
         anim = obj->dirFlags + 8;
         if (anim != obj->lastAnimIndex) {
             obj->anim = D_800FDD84[obj->subtype].anims[anim];
@@ -959,8 +959,8 @@ void info2_TalkFaceAndRestoreA(Obj *obj) {
         Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            if (!g_EventFlags[*(s16 *)&obj->unkAC]) {
-                Audio_StartUncachedEntry(*(s16 *)&obj->unkAC, 0, 0);
+            if (!g_EventFlags[*(s16 *)&obj->actionId]) {
+                Audio_StartUncachedEntry(*(s16 *)&obj->actionId, 0, 0);
                 obj->timer = 200;
             } else {
                 obj->timer = 2;
@@ -984,7 +984,7 @@ void info2_TalkFaceAndRestoreA(Obj *obj) {
             obj->scriptControl = 0;
             obj->substate = 0;
             obj->substate2 = 0;
-            obj->dirFlags = obj->unkB0;
+            obj->dirFlags = obj->slopeAngle;
         }
         break;
     case 4:
@@ -1122,16 +1122,16 @@ extern SBoxAttr D_800FDD7C[];
 
 /* Object init from box/type table D_800FDD7C; hidden while unkB6 is set. */
 void info2_CharInitTableFDD7C(Obj *obj) {
-    obj->unk6C = D_800FDD7C[obj->subtype].box[0];
-    obj->unk6E = D_800FDD7C[obj->subtype].box[1];
-    obj->unk70 = D_800FDD7C[obj->subtype].box[2];
-    obj->unk72 = D_800FDD7C[obj->subtype].box[3];
-    obj->unk1E = D_800FDD7C[obj->subtype].unk1E;
+    obj->boxHalfW = D_800FDD7C[obj->subtype].box[0];
+    obj->boxW = D_800FDD7C[obj->subtype].box[1];
+    obj->boxHalfH = D_800FDD7C[obj->subtype].box[2];
+    obj->boxH = D_800FDD7C[obj->subtype].box[3];
+    obj->tpage = D_800FDD7C[obj->subtype].unk1E;
     obj->model = D_1F8002C8[D_800FDD7C[obj->subtype].idx];
     obj->anim = D_800FDD7C[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->rot = 0;
-    obj->unkD = 0;
+    obj->renderFlags = 0;
     if (obj->unkB6 != 0) {
         obj->brightness = 0;
     } else {
@@ -1168,18 +1168,18 @@ extern STypeAttr D_800FDDC4[];
 /* Object init from type table D_800FDDC4: animation by unkB4; hidden (unk6B = 0)
    when unkB6 is set. */
 void info2_CharInitTableFDDC4(Obj *obj) {
-    obj->unk1E = D_800FDDC4[obj->subtype].unk1E;
+    obj->tpage = D_800FDDC4[obj->subtype].unk1E;
     *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDDC4[obj->subtype].idx];
-    obj->unkD = 1;
+    obj->renderFlags = 1;
     obj->anim = D_800FDDC4[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->rot = 0;
     if (obj->unkB6 != 0) {
         obj->brightness = 0;
-        obj->unk8 = 0x7F48;
+        obj->clut = 0x7F48;
     } else {
         obj->brightness = 0x80;
-        obj->unk8 = 0x7FC8;
+        obj->clut = 0x7FC8;
     }
     *(s8 *)&obj->depth = -0xC;
     obj->dispatchList |= 0x80;
@@ -1210,18 +1210,18 @@ void info2_CharTaskSelectA(Obj *obj) {
 
     switch (state) {
     case 0:
-        obj->unk1E = D_800FDDC4[obj->subtype].unk1E;
+        obj->tpage = D_800FDDC4[obj->subtype].unk1E;
         *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDDC4[obj->subtype].idx];
-        obj->unkD = 1;
+        obj->renderFlags = 1;
         obj->anim = D_800FDDC4[obj->subtype].anims[obj->animSelect];
         Anim_ReloadCountdown(obj);
         obj->rot = 0;
         if (obj->unkB6 != 0) {
             obj->brightness = 0;
-            obj->unk8 = 0x7F48;
+            obj->clut = 0x7F48;
         } else {
             obj->brightness = 0x80;
-            obj->unk8 = 0x7FC8;
+            obj->clut = 0x7FC8;
         }
         *(s8 *)&obj->depth = -0xC;
         obj->dispatchList |= 0x80;
@@ -1255,18 +1255,18 @@ extern STypeAttr D_800FDDD0[];
 
 /* Initialize the character from D_800FDDD0. */
 void info2_CharInitTableFDDD0(Obj *obj) {
-    obj->unk1E = D_800FDDD0[obj->subtype].unk1E;
+    obj->tpage = D_800FDDD0[obj->subtype].unk1E;
     *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDDD0[obj->subtype].idx];
-    obj->unkD = 1;
+    obj->renderFlags = 1;
     obj->anim = D_800FDDD0[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->rot = 0;
     if (obj->unkB6 != 0) {
         obj->brightness = 0;
-        obj->unk8 = 0x7FC8;
+        obj->clut = 0x7FC8;
     } else {
         obj->brightness = 0x80;
-        obj->unk8 = 0x7FC8;
+        obj->clut = 0x7FC8;
     }
     *(s8 *)&obj->depth = -0xC;
     obj->dispatchList |= 0x80;

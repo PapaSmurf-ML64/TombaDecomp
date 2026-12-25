@@ -43,23 +43,23 @@ extern SBoxAttr D_8011BA98[];
 void x02_InitBoundsAnimSubtypeSpecific(Obj *obj) {
     u8 flags, state;
 
-    obj->unk6C = D_8011BA98[obj->subtype].box[0];
-    obj->unk6E = D_8011BA98[obj->subtype].box[1];
-    obj->unk70 = D_8011BA98[obj->subtype].box[2];
-    obj->unk72 = D_8011BA98[obj->subtype].box[3];
-    obj->unk1E = D_8011BA98[obj->subtype].unk1E;
+    obj->boxHalfW = D_8011BA98[obj->subtype].box[0];
+    obj->boxW = D_8011BA98[obj->subtype].box[1];
+    obj->boxHalfH = D_8011BA98[obj->subtype].box[2];
+    obj->boxH = D_8011BA98[obj->subtype].box[3];
+    obj->tpage = D_8011BA98[obj->subtype].unk1E;
     obj->model = D_1F8002C8[D_8011BA98[obj->subtype].idx];
     obj->anim = D_8011BA98[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->rot = 0;
-    obj->unkD = 0;
+    obj->renderFlags = 0;
     if (obj->subtype == 9) {
-        obj->unkD = 1;
-        obj->unk8 = GetClut(144, 496);
+        obj->renderFlags = 1;
+        obj->clut = GetClut(144, 496);
     }
     if (obj->subtype == 1) {
-        obj->unkD = 0x81;
-        obj->unk8 = GetClut(128, 505);
+        obj->renderFlags = 0x81;
+        obj->clut = GetClut(128, 505);
         obj->model = D_1F8002C8[15];
     }
     if (obj->subtype != 0) {
@@ -67,7 +67,7 @@ void x02_InitBoundsAnimSubtypeSpecific(Obj *obj) {
     }
     flags = obj->dispatchList;
     state = obj->state + 1;
-    obj->unkA = 0;
+    obj->drawMode = 0;
     obj->depth = 0;
     obj->substate = 0;
     obj->dispatchList = flags | 0x80;

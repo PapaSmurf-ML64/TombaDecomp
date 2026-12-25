@@ -244,8 +244,8 @@ void x01_AreaUpdate(Obj *obj) {
                     s16 *cameraY = &D_1F8000F2;
 
                     *cameraY += 2;
-                    if (*cameraY > ((Fix32 *)&obj->unk30)->h.i) {
-                        *cameraY = ((Fix32 *)&obj->unk30)->h.i;
+                    if (*cameraY > ((Fix32 *)&obj->originX)->h.i) {
+                        *cameraY = ((Fix32 *)&obj->originX)->h.i;
                     }
                 }
             } else {
@@ -335,8 +335,8 @@ void x01_AreaUpdate(Obj *obj) {
         }
         cameraY = &D_1F8000F2;
         *cameraY -= 2;
-        if (*cameraY < *(s16 *)&obj->unk30) {
-            D_1F8000F0 = *(s16 *)&obj->unk30 << 16;
+        if (*cameraY < *(s16 *)&obj->originX) {
+            D_1F8000F0 = *(s16 *)&obj->originX << 16;
         }
         break;
     }

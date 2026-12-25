@@ -18,7 +18,7 @@ void x16_AreaExits(Obj *obj) {
         }
         Camera_ClampTrackedPos(obj);
 #ifndef VERSION_JP
-        ((s16 *)obj->unk38)[1] = 0;
+        ((s16 *)obj->originZ)[1] = 0;
 #endif
         break;
     case 1:
@@ -68,8 +68,8 @@ void x16_AreaExits(Obj *obj) {
     case 3:
         cameraY = &D_1F8000F2;
         *cameraY -= 2;
-        if (*cameraY < (s16)obj->unk30) {
-            D_1F8000F0 = (s16)obj->unk30 << 16;
+        if (*cameraY < (s16)obj->originX) {
+            D_1F8000F0 = (s16)obj->originX << 16;
             *(s16 *)obj->pad48 = 30;
             obj->substate++;
         }
@@ -114,34 +114,34 @@ void x16_SetUpSubtypeAnimDraw(Obj *obj) {
     case 0:
         obj->state++;
         obj->dirFlags = 1;
-        obj->unk8 = GetClut(128, 511);
-        obj->unkA = 7;
-        obj->unk30 = obj->x.h.i;
-        obj->unk34 = obj->y.h.i;
+        obj->clut = GetClut(128, 511);
+        obj->drawMode = 7;
+        obj->originX = obj->x.h.i;
+        obj->originY = obj->y.h.i;
         switch (obj->subtype) {
         case 0:
         case 1:
-            obj->unkD = 1;
-            obj->unk1E = 4;
+            obj->renderFlags = 1;
+            obj->tpage = 4;
             obj->depth = 2;
             obj->anim = D_8011A7A8[obj->variant];
             break;
         case 2:
-            obj->unkD = 1;
-            obj->unk1E = 4;
+            obj->renderFlags = 1;
+            obj->tpage = 4;
             obj->depth = 2;
             obj->z.h.i = 200;
             obj->anim = D_8011A7A8[obj->variant];
             break;
         case 3:
-            obj->unkD = 1;
-            obj->unk1E = 4;
+            obj->renderFlags = 1;
+            obj->tpage = 4;
             obj->depth = 2;
             obj->anim = D_8011A7B8[obj->variant];
             break;
         case 4:
-            obj->unkD = 1;
-            obj->unk1E = 4;
+            obj->renderFlags = 1;
+            obj->tpage = 4;
             obj->depth = 2;
             obj->anim = D_8011A7C4[obj->variant];
             break;
@@ -153,8 +153,8 @@ void x16_SetUpSubtypeAnimDraw(Obj *obj) {
         if (obj->subtype != 2 || D_8009C16D == 0xFF) {
             obj->inView = 1;
             /* A scalar X store keeps GCC from moving the camera Y read before it. */
-            *(s16 *)((u8 *)obj + 0x12) = obj->unk30 - D_1F800176;
-            obj->y.h.i = obj->unk34 - D_1F800186;
+            *(s16 *)((u8 *)obj + 0x12) = obj->originX - D_1F800176;
+            obj->y.h.i = obj->originY - D_1F800186;
             ObjList3_Push(obj);
             Anim_Tick(obj);
         }
@@ -179,8 +179,8 @@ s32 x16_PlayerOverlaps(Obj *obj) {
     if ((u16)(D_800A53DC[1] - obj->xRef2->h.i + 45) >= 91) {
         return 0;
     }
-    if ((u16)((D_800A53D8[1] - obj->xRef->h.i) + (obj->unk6C + D_800A5404)) <= obj->unk6E + D_800A5406) {
-        return (u16)((g_PlayerY - obj->y.h.i) + (D_800A5408 + obj->unk70)) <= D_800A540A + obj->unk72;
+    if ((u16)((D_800A53D8[1] - obj->xRef->h.i) + (obj->boxHalfW + D_800A5404)) <= obj->boxW + D_800A5406) {
+        return (u16)((g_PlayerY - obj->y.h.i) + (D_800A5408 + obj->boxHalfH)) <= D_800A540A + obj->boxH;
     }
     return 0;
 }
@@ -354,7 +354,7 @@ void x16_AnimLinkedPartsDispatchMain(Obj *obj) {
             break;
         }
         obj->state = state + 1;
-        obj->unkA = 19;
+        obj->drawMode = 19;
         obj->scriptControl = 0;
         obj->active = 2;
         if (!obj->variant) {
@@ -363,15 +363,15 @@ void x16_AnimLinkedPartsDispatchMain(Obj *obj) {
             rect[2] = 16;
             rect[3] = 2;
             LoadImage(rect, D_80117FA4);
-            obj->unk6C = 24;
-            obj->unk6E = 48;
-            obj->unk70 = 24;
-            obj->unk72 = 50;
+            obj->boxHalfW = 24;
+            obj->boxW = 48;
+            obj->boxHalfH = 24;
+            obj->boxH = 50;
         } else {
-            obj->unk6C = 10;
-            obj->unk6E = 20;
-            obj->unk70 = 14;
-            obj->unk72 = 54;
+            obj->boxHalfW = 10;
+            obj->boxW = 20;
+            obj->boxHalfH = 14;
+            obj->boxH = 54;
         }
         /* Scalar stores keep the progress flag load after all three writes. */
         *(s32 *)((u8 *)obj + 0x84) = 0;
@@ -403,8 +403,8 @@ void x16_AnimLinkedPartsDispatchMain(Obj *obj) {
             obj->animIndex = parent->animIndex;
             obj->animStartFrame = parent->animStartFrame;
             obj->unk78 = parent->unk78;
-            dx = (obj->unk30 >> 16) * obj->animIndex * 16;
-            dy = (obj->unk34 >> 16) * obj->animIndex * 16;
+            dx = (obj->originX >> 16) * obj->animIndex * 16;
+            dy = (obj->originY >> 16) * obj->animIndex * 16;
             obj->xRef->w = parent->xRef->w + dx;
             obj->y.w = parent->y.w + dy;
             obj->inView = 1;
@@ -417,11 +417,11 @@ void x16_AnimLinkedPartsDispatchMain(Obj *obj) {
                 break;
             case 1:
                 if (obj->variant == 2) {
-                    if ((obj->unk88 -= 32) < -0x638) {
+                    if ((obj->rotY -= 32) < -0x638) {
                         *(s32 *)((u8 *)obj + 0x88) = -0x638;
                         obj->substate++;
                     }
-                } else if ((obj->unk88 += 32) > 0x638) {
+                } else if ((obj->rotY += 32) > 0x638) {
                     *(s32 *)((u8 *)obj + 0x88) = 0x638;
                     obj->substate++;
                 }
@@ -571,7 +571,7 @@ void x16_SpawnList1(Obj *obj) {
                 }
                 child->active = 1;
                 child->type = OBJ_PROP_UNUSED_1A;
-                child->unkA = 0x10;
+                child->drawMode = 0x10;
                 child->dirFlags = entry->facing;
                 child->subtype = entry->subtype;
                 child->variant = entry->unk1A;
@@ -585,7 +585,7 @@ void x16_SpawnList1(Obj *obj) {
                 }
                 child->active = 3;
                 child->type = OBJ_ENEMY_OVERLAY_DISPATCH;
-                child->unkA = 0;
+                child->drawMode = 0;
                 child->dirFlags = entry->facing;
                 child->subtype = entry->subtype;
                 child->variant = entry->unk1A;
@@ -653,7 +653,7 @@ void x16_SpawnList2(Obj *obj) {
                 }
                 child->active = 1;
                 child->type = OBJ_PROP_UNUSED_1A;
-                child->unkA = 0x10;
+                child->drawMode = 0x10;
                 child->dirFlags = entry->facing;
                 child->subtype = entry->subtype;
                 child->variant = entry->unk1A;
@@ -667,7 +667,7 @@ void x16_SpawnList2(Obj *obj) {
                 }
                 child->active = 3;
                 child->type = OBJ_ENEMY_OVERLAY_DISPATCH;
-                child->unkA = 0;
+                child->drawMode = 0;
                 child->dirFlags = entry->facing;
                 child->subtype = entry->subtype;
                 child->variant = entry->unk1A;

@@ -110,7 +110,7 @@ void SpriteObj_UpdateLifecycle(SpriteObject *sprite) {
         s16 slot;
         s32 u, v, right, bottom;
 
-        sprite->obj.unkA = 20;
+        sprite->obj.drawMode = 20;
         sprite->obj.unkA4 = 1;
         sprite->res.secondSlot = SpriteCache_Acquire(sprite->res.secondId);
 #ifdef VERSION_EU
@@ -122,10 +122,10 @@ void SpriteObj_UpdateLifecycle(SpriteObject *sprite) {
         v = D_800AFF18[slot].v << 8;
         right = u + D_800AFF18[slot].w;
         bottom = v + (D_800AFF18[slot].h << 8);
-        sprite->obj.unk6E = u | v;
-        sprite->obj.unk72 = v | right;
-        sprite->obj.unk6C = u | bottom;
-        sprite->obj.unk70 = right | bottom;
+        sprite->obj.boxW = u | v;
+        sprite->obj.boxH = v | right;
+        sprite->obj.boxHalfW = u | bottom;
+        sprite->obj.boxHalfH = right | bottom;
 #ifdef VERSION_EU
         }
 #endif
@@ -174,11 +174,11 @@ void SpriteObj_UpdateLifecycle(SpriteObject *sprite) {
             if (!sprite->res.unkD0 || sprite->res.flags == 3) {
                 D_8009BCA7 = 0;
                 D_8009BCAA = 0;
-                if (!g_Player.unk9E || g_Player.unkAC < 2) {
+                if (!g_Player.contactState || g_Player.actionId < 2) {
                     g_Player.state = 1;
                     g_Player.substate = 0;
                     g_Player.substate2 = 0;
-                    g_Player.unk7 = 0;
+                    g_Player.substate3 = 0;
                 } else {
                     D_8009BCA6 = 0;
                 }
@@ -198,11 +198,11 @@ void SpriteObj_UpdateLifecycle(SpriteObject *sprite) {
                     D_8009BCAA = 0;
                     /* Reload the flags after clearing the two interaction bytes. */
                     if ((*(volatile u16 *)&sprite->res.flags & 0x7FFF) != 4 &&
-                        (!g_Player.unk9E || g_Player.unkAC < 2)) {
+                        (!g_Player.contactState || g_Player.actionId < 2)) {
                         g_Player.state = 1;
                         g_Player.substate = 0;
                         g_Player.substate2 = 0;
-                        g_Player.unk7 = 0;
+                        g_Player.substate3 = 0;
                     } else {
                         D_8009BCA6 = 0;
                     }
@@ -229,8 +229,8 @@ void SpriteObj_AdvanceLaunchHover(Obj *obj)
 
     switch (obj->substate) {
     case 0:
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->rotX = 0;
+        obj->rotY = 0;
         obj->rot = 0;
         obj->substate++;
         break;
@@ -275,9 +275,9 @@ void SpriteObj_AdvanceLaunchHover(Obj *obj)
         }
         break;
     case 2:
-        obj->unk30 += obj->velX << 8;
-        obj->unk34 += obj->velY << 8;
-        obj->unk34 += obj->velY2 << 8;
+        obj->originX += obj->velX << 8;
+        obj->originY += obj->velY << 8;
+        obj->originY += obj->velY2 << 8;
         obj->velY2 += 0x88;
         if (--obj->timer == 0) {
             if (obj->subtype == 0) obj->timer = 180;
@@ -291,7 +291,7 @@ void SpriteObj_AdvanceLaunchHover(Obj *obj)
         break;
     case 3:
         if (obj->subtype == 0) {
-            obj->unk34 = (*(u16 *)&((SpriteResources *)obj)->baseY + Math_SinScale(obj->animSelect, 4)) << 16;
+            obj->originY = (*(u16 *)&((SpriteResources *)obj)->baseY + Math_SinScale(obj->animSelect, 4)) << 16;
         }
         obj->rot = Math_SinScale(obj->unkB8, 128);
         obj->animSelect += obj->unkB6;
@@ -309,28 +309,28 @@ void SpriteObj_AdvanceLaunchHover(Obj *obj)
         }
         break;
     case 4:
-        obj->unk30 += 8 << 16;
-        if (obj->unk30 > 320 << 16) obj->state++;
+        obj->originX += 8 << 16;
+        if (obj->originX > 320 << 16) obj->state++;
         break;
     case 5:
         if (--obj->timer == 0) {
             obj->timer = 30;
-            obj->unk84 = 0;
+            obj->rotX = 0;
             obj->substate++;
         }
         break;
     case 6:
 #ifndef VERSION_JP
 #ifdef VERSION_EU
-        obj->unk30 += ((((SpriteResources *)obj)->targetX << 16) - obj->unk30) >> 2;
-        obj->unk34 += ((((SpriteResources *)obj)->targetY << 16) - obj->unk34) >> 2;
+        obj->originX += ((((SpriteResources *)obj)->targetX << 16) - obj->originX) >> 2;
+        obj->originY += ((((SpriteResources *)obj)->targetY << 16) - obj->originY) >> 2;
 #else
-        obj->unk30 += ((((SpriteResources *)obj)->targetX << 16) - obj->unk30) >> 3;
-        obj->unk34 += ((((SpriteResources *)obj)->targetY << 16) - obj->unk34) >> 3;
+        obj->originX += ((((SpriteResources *)obj)->targetX << 16) - obj->originX) >> 3;
+        obj->originY += ((((SpriteResources *)obj)->targetY << 16) - obj->originY) >> 3;
 #endif
 #endif
-        obj->unk84 += 64;
-        if (obj->unk84 >= 0x400) {
+        obj->rotX += 64;
+        if (obj->rotX >= 0x400) {
             if (((SpriteResources *)obj)->unkCC < 128) {
                 obj->state++;
             } else {
@@ -339,11 +339,11 @@ void SpriteObj_AdvanceLaunchHover(Obj *obj)
                 v = D_800AFF18[slot].v << 8;
                 right = u + D_800AFF18[slot].w;
                 bottom = v + (D_800AFF18[slot].h << 8);
-                obj->unk6E = u | v;
-                obj->unk72 = v | right;
-                obj->unk6C = u | bottom;
-                obj->unk70 = right | bottom;
-                obj->unk84 = 0xC00;
+                obj->boxW = u | v;
+                obj->boxH = v | right;
+                obj->boxHalfW = u | bottom;
+                obj->boxHalfH = right | bottom;
+                obj->rotX = 0xC00;
                 obj->substate++;
 #ifdef VERSION_EU
                 obj->active = 1;
@@ -352,8 +352,8 @@ void SpriteObj_AdvanceLaunchHover(Obj *obj)
         }
         break;
     case 7:
-        obj->unk84 += 64;
-        if (obj->unk84 == 0x1000) {
+        obj->rotX += 64;
+        if (obj->rotX == 0x1000) {
             obj->timer = (Rand() & 31) + 90;
             obj->substate++;
         }
@@ -368,17 +368,17 @@ void SpriteObj_AdvanceLaunchHover(Obj *obj)
         }
         break;
     case 9:
-        obj->unk84 = (obj->unk84 + obj->unkB6) & 0xFFF;
-        obj->unk88 = (obj->unk88 + obj->unkBA) & 0xFFF;
+        obj->rotX = (obj->rotX + obj->unkB6) & 0xFFF;
+        obj->rotY = (obj->rotY + obj->unkBA) & 0xFFF;
         obj->rot = (obj->rot + (u16)obj->unkB8) & 0xFFF;
         obj->velY2 += 2;
-        obj->unk34 += obj->velY2 << 12;
-        if (obj->unk34 > 272 << 16) obj->state++;
+        obj->originY += obj->velY2 << 12;
+        if (obj->originY > 272 << 16) obj->state++;
         break;
     }
-    obj->x.h.i = (obj->unk30 >> 16) + 160;
-    obj->y.h.i = (obj->unk34 >> 16) - 120;
-    obj->z.h.i = (obj->unk38 >> 16);
+    obj->x.h.i = (obj->originX >> 16) + 160;
+    obj->y.h.i = (obj->originY >> 16) - 120;
+    obj->z.h.i = (obj->originZ >> 16);
 }
 
 #ifndef VERSION_JP
@@ -435,8 +435,8 @@ void Effect_UpdateOverlaySprite(Obj *obj, s32 dx, s32 dy)
 #ifndef VERSION_JP
         if (obj->subtype != 0) {
             *(s16 *)((u8 *)obj + 0x1E) = 20;
-            obj->unkD = 1;
-            obj->unk8 = 0x7ED7;
+            obj->renderFlags = 1;
+            obj->clut = 0x7ED7;
             obj->dirFlags = 0;
             *(void **)((u8 *)obj + 0x24) = D_800123CC;
             *(s32 *)((u8 *)obj + 0x3C) = D_1F8002D8;
@@ -451,8 +451,8 @@ void Effect_UpdateOverlaySprite(Obj *obj, s32 dx, s32 dy)
             /* Keep the separate clear before setting the facing bit. */
             *(volatile u16 *)&obj->dirFlags = 0;
             obj->dirFlags = 1;
-            obj->unkD = 0;
-            obj->unkA = 0;
+            obj->renderFlags = 0;
+            obj->drawMode = 0;
             obj->state++;
             *(void **)((u8 *)obj + 0x24) = *D_8007C838[obj->variant];
             *(s32 *)((u8 *)obj + 0x3C) = D_1F8002D8;
@@ -471,7 +471,7 @@ void Effect_UpdateOverlaySprite(Obj *obj, s32 dx, s32 dy)
 #endif
             }
             obj->timer = 120;
-            obj->unk34 = 0;
+            obj->originY = 0;
             Anim_ReloadCountdown(obj);
             Sound_PlayGetChannel(26);
 #ifndef VERSION_JP
@@ -485,7 +485,7 @@ void Effect_UpdateOverlaySprite(Obj *obj, s32 dx, s32 dy)
             if (*(u16 *)&parent->state == 2) {
                 switch (obj->variant) {
                 case 0:
-                    if (*(s16 *)&parent->unkAC != 15) obj->state = 3;
+                    if (*(s16 *)&parent->actionId != 15) obj->state = 3;
                     dx = 0;
                     dy = -16;
                     break;
@@ -553,14 +553,14 @@ void Effect_UpdateOverlaySprite(Obj *obj, s32 dx, s32 dy)
             case 0:
                 obj->velY += 32;
                 if (obj->velY > 256) obj->substate++;
-                obj->unk34 += obj->velY << 8;
+                obj->originY += obj->velY << 8;
                 break;
             case 1:
                 if (--obj->timer == -1) obj->state++;
                 break;
             }
             *(s16 *)((u8 *)obj + 0x12) = sp_CameraX;
-            *(s32 *)((u8 *)obj + 0x14) = D_1F80016C + obj->unk34;
+            *(s32 *)((u8 *)obj + 0x14) = D_1F80016C + obj->originY;
             *(s16 *)((u8 *)obj + 0x1A) = D_1F800172;
 #ifndef VERSION_JP
         }
@@ -585,13 +585,13 @@ void Obj_AnimateSubtypeNearPlayer(Obj *obj) {
 
     switch (obj->state) {
     case 0:
-        obj->unk1E = 21;
+        obj->tpage = 21;
         if (obj->subtype == 0 || obj->subtype == 3) {
-            obj->unk1E = 20;
+            obj->tpage = 20;
         }
-        obj->unkD = 0;
+        obj->renderFlags = 0;
         obj->depth = -30;
-        obj->unkA = 0;
+        obj->drawMode = 0;
         obj->dirFlags = 0;
         /* The scalar store keeps the model read after the animation write. */
         *(void **)((u8 *)obj + 0x24) = D_80012194[obj->subtype];
@@ -602,8 +602,8 @@ void Obj_AnimateSubtypeNearPlayer(Obj *obj) {
 #ifdef VERSION_JP
             Sound_PlayGetChannel(D_8007C840[2]);
 #else
-            obj->unkD = 0x80;
-            obj->unk1E = 19;
+            obj->renderFlags = 0x80;
+            obj->tpage = 19;
             obj->anim = D_800123C8;
             Sound_PlayGetChannel(D_8007C840[obj->subtype]);
 #endif

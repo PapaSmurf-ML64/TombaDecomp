@@ -12,13 +12,13 @@ void x04_HideCollectedObjsCycleLast(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
-        obj->unk1E = 8;
+        obj->tpage = 8;
         obj->model = D_1F8002D4[0];
         if (obj->subtype == 22) {
-            obj->unkD = 1;
-            obj->unk8 = 0x7812;
+            obj->renderFlags = 1;
+            obj->clut = 0x7812;
         } else {
-            obj->unkD = 0;
+            obj->renderFlags = 0;
         }
         switch (obj->variant) {
         case 0:
@@ -34,14 +34,14 @@ void x04_HideCollectedObjsCycleLast(Obj *obj) {
                     break;
                 }
             }
-            obj->unk6C = 20;
-            obj->unk6E = 40;
-            obj->unk70 = 24;
+            obj->boxHalfW = 20;
+            obj->boxW = 40;
+            obj->boxHalfH = 24;
             obj->scriptControl = 0;
-            obj->unk72 = 48;
+            obj->boxH = 48;
             obj->anim = D_80134018[0];
-            obj->unk30 = obj->xRef->h.i;
-            obj->unk34 = obj->y.h.i;
+            obj->originX = obj->xRef->h.i;
+            obj->originY = obj->y.h.i;
             obj->unkA7 = obj->depth;
             break;
         case 1:
@@ -76,19 +76,19 @@ void x04_HideCollectedObjsCycleLast(Obj *obj) {
             case 0:
                 obj->substate2++;
                 obj->timer = 8;
-                obj->unk22 = 0;
+                obj->timer2 = 0;
                 obj->scriptControl = 1;
                 /* Fall through. */
             case 1:
                 if (--obj->timer == -1) {
-                    if (++obj->unk22 >= 12) {
-                        obj->unk22 = 0;
+                    if (++obj->timer2 >= 12) {
+                        obj->timer2 = 0;
                     }
-                    obj->unk8 = ((D_80130410[obj->unk22] + 480) << 6) | 18;
+                    obj->clut = ((D_80130410[obj->timer2] + 480) << 6) | 18;
                     obj->timer = 16;
                 }
                 if (D_8009C263 == 22) {
-                    obj->unkD = 0;
+                    obj->renderFlags = 0;
                     obj->scriptControl = 0;
                     obj->substate2++;
                 }
@@ -119,19 +119,19 @@ void x04_HideCollectedObjsCycleLast(Obj *obj) {
                 case 0:
                     obj->substate2++;
                     obj->timer = 8;
-                    obj->unk22 = 0;
+                    obj->timer2 = 0;
                     obj->scriptControl = 1;
                     /* Fall through. */
                 case 1:
                     if (--obj->timer == -1) {
-                        if (++obj->unk22 >= 12) {
-                            obj->unk22 = 0;
+                        if (++obj->timer2 >= 12) {
+                            obj->timer2 = 0;
                         }
-                        obj->unk8 = ((D_80130410[obj->unk22] + 480) << 6) | 18;
+                        obj->clut = ((D_80130410[obj->timer2] + 480) << 6) | 18;
                         obj->timer = 16;
                     }
                     if (D_8009C263 == 22) {
-                        obj->unkD = 0;
+                        obj->renderFlags = 0;
                         obj->scriptControl = 0;
                         obj->substate2++;
                     }
@@ -177,19 +177,19 @@ void x04_HideCollectedObjsCycleLast(Obj *obj) {
             case 0:
                 obj->substate2++;
                 obj->timer = 8;
-                obj->unk22 = 0;
+                obj->timer2 = 0;
                 obj->scriptControl = 1;
                 /* Fall through. */
             case 1:
                 if (--obj->timer == -1) {
-                    if (++obj->unk22 >= 12) {
-                        obj->unk22 = 0;
+                    if (++obj->timer2 >= 12) {
+                        obj->timer2 = 0;
                     }
-                    obj->unk8 = ((D_80130410[obj->unk22] + 480) << 6) | 18;
+                    obj->clut = ((D_80130410[obj->timer2] + 480) << 6) | 18;
                     obj->timer = 16;
                 }
                 if (D_8009C263 == 22) {
-                    obj->unkD = 0;
+                    obj->renderFlags = 0;
                     obj->scriptControl = 0;
                     obj->substate2++;
                 }
@@ -197,16 +197,16 @@ void x04_HideCollectedObjsCycleLast(Obj *obj) {
             case 2:
                 break;
             }
-            obj->y.h.i = obj->unk34 + (D_1F8001F8 & 1);
+            obj->y.h.i = obj->originY + (D_1F8001F8 & 1);
             x = Rand() & 3;
-            obj->xRef->h.i = (s16)(obj->unk30 - 2) + x;
+            obj->xRef->h.i = (s16)(obj->originX - 2) + x;
             break;
         case 5:
             obj->active = 1;
             obj->state = 1;
             obj->substate = 0;
-            obj->y.h.i = obj->unk34;
-            obj->xRef->h.i = obj->unk30;
+            obj->y.h.i = obj->originY;
+            obj->xRef->h.i = obj->originX;
             break;
         }
         break;
@@ -230,8 +230,8 @@ void x04_ApproachCamCoordsTrackOn(Obj *obj) {
         from.y = obj->y.h.i;
         to.x = sp_CameraX;
         to.y = D_1F80016E;
-        obj->unk88 = Math_AngleBetween(from, to);
-        if ((u32)(obj->unk88 - 4) < 188) {
+        obj->rotY = Math_AngleBetween(from, to);
+        if ((u32)(obj->rotY - 4) < 188) {
             obj->dirFlags = 1;
         } else {
             obj->dirFlags = 0;
@@ -241,8 +241,8 @@ void x04_ApproachCamCoordsTrackOn(Obj *obj) {
         /* Fall through. */
     case 1:
         Anim_Tick(obj);
-        obj->xRef->w += D_8007DB88[(u8)obj->unk88] * obj->velX >> 4;
-        obj->y.w += g_SinTable[(u8)obj->unk88] * obj->velX >> 4;
+        obj->xRef->w += D_8007DB88[(u8)obj->rotY] * obj->velX >> 4;
+        obj->y.w += g_SinTable[(u8)obj->rotY] * obj->velX >> 4;
         if ((u16)(obj->y.h.i - D_1F80016E + 32) > 64) {
             close = 0;
         } else {
@@ -296,14 +296,14 @@ void x04_MoveDownSlowingRestorePos(Obj *obj) {
         if (obj->y.h.i < -60) {
             obj->y.w += obj->velY * 256;
         } else {
-            obj->unk88 = 0;
+            obj->rotY = 0;
             obj->substate2++;
         }
         break;
     case 3:
-        obj->xRef->h.i = obj->unk30;
-        obj->y.h.i = obj->unk34;
-        obj->xRef2->h.i = obj->unk38;
+        obj->xRef->h.i = obj->originX;
+        obj->y.h.i = obj->originY;
+        obj->xRef2->h.i = obj->originZ;
         obj->substate = 0;
         obj->substate2 = 0;
         break;
@@ -317,14 +317,14 @@ void x04_SaveStartingPosBobDispatch(Obj *obj) {
     switch (state) {
     case 0:
         obj->state++;
-        obj->unkD = 0;
+        obj->renderFlags = 0;
         obj->dirFlags = 1;
-        obj->unk1E = 9;
+        obj->tpage = 9;
         obj->anim = D_80134090;
         obj->model = D_1F8002D4[0];
-        obj->unk30 = obj->xRef->h.i;
-        obj->unk34 = obj->y.h.i;
-        obj->unk38 = obj->xRef2->h.i;
+        obj->originX = obj->xRef->h.i;
+        obj->originY = obj->y.h.i;
+        obj->originZ = obj->xRef2->h.i;
         break;
     case 1:
         if (Obj_DispatchIfVisible(obj)) {
@@ -420,7 +420,7 @@ void x04_SelectContactEvent03(Obj *obj) {
         g_GameState.unk7 = 0;
         g_GameState.eventLock = 0;
         g_GameState.unk6 = 0;
-        g_Player.unkB2 = 0;
+        g_Player.moveSpeed = 0;
         g_Player.substate = 0;
         g_Player.substate2 = 0;
         obj->dirFlags = 1;
@@ -520,7 +520,7 @@ void x04_ConsumeItem94RunThree(Obj *obj) {
         g_GameState.unk7 = 0;
         g_GameState.eventLock = 0;
         g_GameState.unk6 = 0;
-        g_Player.unkB2 = 0;
+        g_Player.moveSpeed = 0;
         g_Player.substate = 0;
         g_Player.substate2 = 0;
         obj->dirFlags = 1;
@@ -714,11 +714,11 @@ void x04_EventSequence(Obj *obj) {
             g_Player.dirFlags = 0;
             D_8009B698[8] = 0;
             D_8009B698[9] = 5;
-            g_Player.unk9C = 1;
+            g_Player.groundState = 1;
             g_Player.velX2 = 448;
             g_Player.state = 6;
-            g_Player.unk69 = 0;
-            g_Player.unkB2 = 0;
+            g_Player.hitFlag = 0;
+            g_Player.moveSpeed = 0;
             g_Player.velX = 0;
             g_Player.velY = 0;
             g_Player.velY2 = 0;
@@ -728,7 +728,7 @@ void x04_EventSequence(Obj *obj) {
         }
         break;
     case 20:
-        if (g_Player.unk69) {
+        if (g_Player.hitFlag) {
             g_Player.state = 5;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -775,7 +775,7 @@ void x04_EventSequence(Obj *obj) {
         g_GameState.unk7 = 0;
         g_GameState.eventLock = 0;
         g_GameState.unk6 = 0;
-        g_Player.unkB2 = 0;
+        g_Player.moveSpeed = 0;
         g_Player.substate = 0;
         g_Player.substate2 = 0;
         obj->dirFlags = 1;
@@ -869,18 +869,18 @@ extern SBoxAttr D_8013041C[];
 /* Initialize the object when the progress flag is set, then advance its state. */
 void x04_InitObjProgFlagSet(Obj *obj) {
     if (D_8009C18A) {
-        obj->unk6C = D_8013041C[obj->subtype].box[0];
-        obj->unk6E = D_8013041C[obj->subtype].box[1];
-        obj->unk70 = D_8013041C[obj->subtype].box[2];
-        obj->unk72 = D_8013041C[obj->subtype].box[3];
-        obj->unk1E = D_8013041C[obj->subtype].unk1E;
+        obj->boxHalfW = D_8013041C[obj->subtype].box[0];
+        obj->boxW = D_8013041C[obj->subtype].box[1];
+        obj->boxHalfH = D_8013041C[obj->subtype].box[2];
+        obj->boxH = D_8013041C[obj->subtype].box[3];
+        obj->tpage = D_8013041C[obj->subtype].unk1E;
         obj->model = D_1F8002C8[D_8013041C[obj->subtype].idx];
         obj->anim = D_8013041C[obj->subtype].anims[0];
         Anim_ReloadCountdown(obj);
-        obj->unkD = 1;
-        obj->unk8 = 0x7809;
+        obj->renderFlags = 1;
+        obj->clut = 0x7809;
         obj->rot = 0;
-        obj->unkA = 2;
+        obj->drawMode = 2;
         obj->onFlaggedCell = 0;
         obj->dispatchList |= 0x80;
         obj->depth = g_Player.depth + 5;
@@ -1002,7 +1002,7 @@ void x04_CountFirstContactRunEvent(Obj *obj) {
                 Anim_Step(obj, 0);
                 obj->lastAnimIndex = 0;
             }
-            g_Player.unkB2 = 0;
+            g_Player.moveSpeed = 0;
             obj->substate2 = 9;
         }
         break;
@@ -1010,7 +1010,7 @@ void x04_CountFirstContactRunEvent(Obj *obj) {
         g_GameState.eventLock = 0;
         g_GameState.unk7 = 0;
         g_GameState.unk6 = 0;
-        g_Player.unkB2 = 0;
+        g_Player.moveSpeed = 0;
         obj->dirFlags = *(u16 *)obj->padBC;
         D_1F8001C6 = 0;
         g_Player.state = 1;
@@ -1040,18 +1040,18 @@ extern SBoxAttr D_80130428[];
 
 /* Set up the object’s model, animation and palette. */
 void x04_SetUpObjsModelAnim(Obj *obj) {
-    obj->unk6C = D_80130428[obj->subtype].box[0];
-    obj->unk6E = D_80130428[obj->subtype].box[1];
-    obj->unk70 = D_80130428[obj->subtype].box[2];
-    obj->unk72 = D_80130428[obj->subtype].box[3];
-    obj->unk1E = D_80130428[obj->subtype].unk1E;
+    obj->boxHalfW = D_80130428[obj->subtype].box[0];
+    obj->boxW = D_80130428[obj->subtype].box[1];
+    obj->boxHalfH = D_80130428[obj->subtype].box[2];
+    obj->boxH = D_80130428[obj->subtype].box[3];
+    obj->tpage = D_80130428[obj->subtype].unk1E;
     obj->model = D_1F8002C8[D_80130428[obj->subtype].idx];
     obj->anim = D_80130428[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->rot = 0;
-    obj->unkD = 1;
-    obj->unk8 = GetClut(0x120, 0x1E0);
-    obj->unkA = 0;
+    obj->renderFlags = 1;
+    obj->clut = GetClut(0x120, 0x1E0);
+    obj->drawMode = 0;
     obj->depth = 0;
     obj->substate = 0;
     obj->dispatchList |= 0x80;

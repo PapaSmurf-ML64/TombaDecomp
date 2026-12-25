@@ -58,18 +58,18 @@ s32 x10_ProbeSidesIndicatedAngleReturn(Obj *obj, u8 angle) {
         }
         break;
     }
-    flags |= obj->unk69;
-    flags |= obj->unk9D;
+    flags |= obj->hitFlag;
+    flags |= obj->wallFlags;
     return flags;
 }
 
 /* Check the ground below the object and probe both sides while in range. */
 s32 x10_CheckGroundObjProbeSides(Obj *obj) {
-    if (obj->unk69 == 1) {
+    if (obj->hitFlag == 1) {
         return 1;
     }
     if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 18)) {
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         return 1;
     }
 #ifdef VERSION_EU
@@ -149,30 +149,30 @@ void x10_AltRandHorizMotionRev(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->substate2++;
-        *(s16 *)&obj->unkAC = 0;
+        *(s16 *)&obj->actionId = 0;
         obj->anim = (*(void ***)((u8 *)obj + 0xA8))[0];
         Anim_ReloadCountdown(obj);
         obj->velX = 0x80;
         obj->timer = Rand() & 0x7F;
         obj->velX2 = Rand() & 3;
         if (!obj->subtype) {
-            obj->unk30 = Rand() & 0xFF;
+            obj->originX = Rand() & 0xFF;
         } else {
-            obj->unk30 = Rand() & 0x80;
+            obj->originX = Rand() & 0x80;
         }
         break;
     case 1:
         Anim_Tick(obj);
         {
-            s16 dx = obj->velX * D_8007DB88[obj->unk38] >> 12;
-            s16 dy = obj->velX * g_SinTable[obj->unk38] >> 12;
+            s16 dx = obj->velX * D_8007DB88[obj->originZ] >> 12;
+            s16 dy = obj->velX * g_SinTable[obj->originZ] >> 12;
 
             obj->xRef->w += dx * 256;
             obj->y.w += dy * 256;
         }
         if (obj->subtype == 0 && !((D_1F8001F8 + D_1F800198) & 15)) {
-            s32 target = obj->unk30;
-            s32 heading = obj->unk38;
+            s32 target = obj->originX;
+            s32 heading = obj->originZ;
             u8 delta = target - heading;
 
             if (delta) {
@@ -183,21 +183,21 @@ void x10_AltRandHorizMotionRev(Obj *obj) {
                 } else if (delta < 255) {
                     delta = 254;
                 }
-                obj->unk38 = heading + delta;
-                obj->unk38 = *(u8 *)&obj->unk38;
+                obj->originZ = heading + delta;
+                obj->originZ = *(u8 *)&obj->originZ;
             }
         }
         if (--obj->timer == -1) {
             obj->timer = Rand() & 0xBF;
             obj->substate2++;
-            if ((u8)(obj->unk38 - 64) > 128) {
-                obj->unk30 = 0;
+            if ((u8)(obj->originZ - 64) > 128) {
+                obj->originX = 0;
             } else {
-                obj->unk30 = 128;
+                obj->originX = 128;
             }
         }
-        if (x10_ProbeSidesIndicatedAngleReturn(obj, obj->unk38)) {
-            *(s16 *)&obj->unkAC = 2;
+        if (x10_ProbeSidesIndicatedAngleReturn(obj, obj->originZ)) {
+            *(s16 *)&obj->actionId = 2;
             obj->anim = (*(void ***)((u8 *)obj + 0xA8))[2];
             Anim_ReloadCountdown(obj);
             obj->substate2 = 3;
@@ -224,15 +224,15 @@ void x10_AltRandHorizMotionRev(Obj *obj) {
     case 2:
         Anim_Tick(obj);
         {
-            s16 dx = obj->velX * D_8007DB88[obj->unk38] >> 12;
-            s16 dy = obj->velX * g_SinTable[obj->unk38] >> 12;
+            s16 dx = obj->velX * D_8007DB88[obj->originZ] >> 12;
+            s16 dy = obj->velX * g_SinTable[obj->originZ] >> 12;
 
             obj->xRef->w += dx * 256;
             obj->y.w += dy * 256;
         }
         if (obj->subtype == 0 && !((D_1F8001F8 + D_1F800198) & 15)) {
-            s32 target = obj->unk30;
-            s32 heading = obj->unk38;
+            s32 target = obj->originX;
+            s32 heading = obj->originZ;
             u8 delta = target - heading;
 
             if (delta) {
@@ -243,21 +243,21 @@ void x10_AltRandHorizMotionRev(Obj *obj) {
                 } else if (delta < 255) {
                     delta = 254;
                 }
-                obj->unk38 = heading + delta;
-                obj->unk38 = *(u8 *)&obj->unk38;
+                obj->originZ = heading + delta;
+                obj->originZ = *(u8 *)&obj->originZ;
             }
         }
         if (--obj->timer == -1) {
             obj->substate2 = 1;
             obj->timer = Rand() & 0xBF;
             if (!obj->subtype) {
-                obj->unk30 = Rand() & 0xFF;
+                obj->originX = Rand() & 0xFF;
             } else {
-                obj->unk30 = Rand() & 0x80;
+                obj->originX = Rand() & 0x80;
             }
         }
-        if (x10_ProbeSidesIndicatedAngleReturn(obj, obj->unk38)) {
-            *(s16 *)&obj->unkAC = 2;
+        if (x10_ProbeSidesIndicatedAngleReturn(obj, obj->originZ)) {
+            *(s16 *)&obj->actionId = 2;
             obj->anim = (*(void ***)((u8 *)obj + 0xA8))[2];
             Anim_ReloadCountdown(obj);
             obj->substate2 = 3;
@@ -282,8 +282,8 @@ void x10_AltRandHorizMotionRev(Obj *obj) {
             obj->velX = 0x100;
             obj->timer = 16;
             obj->substate2++;
-            obj->unk38 = (obj->unk38 + 128) & 255;
-            *(s16 *)&obj->unkAC = 0;
+            obj->originZ = (obj->originZ + 128) & 255;
+            *(s16 *)&obj->actionId = 0;
             obj->anim = (*(void ***)((u8 *)obj + 0xA8))[0];
             Anim_ReloadCountdown(obj);
         }
@@ -295,13 +295,13 @@ void x10_AltRandHorizMotionRev(Obj *obj) {
             obj->timer = Rand() & 0xBF;
         }
         {
-            s16 dx = obj->velX * D_8007DB88[obj->unk38] >> 12;
-            s16 dy = obj->velX * g_SinTable[obj->unk38] >> 12;
+            s16 dx = obj->velX * D_8007DB88[obj->originZ] >> 12;
+            s16 dy = obj->velX * g_SinTable[obj->originZ] >> 12;
 
             obj->xRef->w += dx * 256;
             obj->y.w += dy * 256;
         }
-        x10_ProbeSidesIndicatedAngleReturn(obj, obj->unk38);
+        x10_ProbeSidesIndicatedAngleReturn(obj, obj->originZ);
         break;
     }
 }
@@ -313,14 +313,14 @@ void x10_SteerTowardTargetRevOn(Obj *obj) {
     switch (state) {
     case 0:
         obj->substate2 = state + 1;
-        *(s16 *)&obj->unkAC = 1;
+        *(s16 *)&obj->actionId = 1;
         obj->anim = (*(void ***)((u8 *)obj + 0xA8))[1];
         Anim_ReloadCountdown(obj);
         /* The byte-offset store keeps the scratchpad loads after this update. */
         *(s16 *)((u8 *)obj + 0x7C) = Rand() & 3;
         {
             s32 target = Math_Atan2(sp_CameraX - obj->xRef->h.i, D_1F80016E - obj->y.h.i);
-            s32 heading = obj->unk38;
+            s32 heading = obj->originZ;
             u8 delta = target - heading;
 
             if (delta) {
@@ -331,23 +331,23 @@ void x10_SteerTowardTargetRevOn(Obj *obj) {
                 } else if (delta < 255) {
                     delta = 254;
                 }
-                obj->unk38 = heading + delta;
-                obj->unk38 = *(u8 *)&obj->unk38;
+                obj->originZ = heading + delta;
+                obj->originZ = *(u8 *)&obj->originZ;
             }
         }
         break;
     case 1:
         Anim_Tick(obj);
         {
-            s16 dx = obj->velX * D_8007DB88[obj->unk38] >> 12;
-            s16 dy = obj->velX * g_SinTable[obj->unk38] >> 12;
+            s16 dx = obj->velX * D_8007DB88[obj->originZ] >> 12;
+            s16 dy = obj->velX * g_SinTable[obj->originZ] >> 12;
 
             obj->xRef->w += dx * 256;
             obj->y.w += dy * 256;
         }
         {
             s32 target = Math_Atan2(sp_CameraX - obj->xRef->h.i, D_1F80016E - obj->y.h.i);
-            s32 heading = obj->unk38;
+            s32 heading = obj->originZ;
             u8 delta = target - heading;
 
             if (delta) {
@@ -358,12 +358,12 @@ void x10_SteerTowardTargetRevOn(Obj *obj) {
                 } else if (delta < 255) {
                     delta = 254;
                 }
-                obj->unk38 = heading + delta;
-                obj->unk38 = *(u8 *)&obj->unk38;
+                obj->originZ = heading + delta;
+                obj->originZ = *(u8 *)&obj->originZ;
             }
         }
-        if (x10_ProbeSidesIndicatedAngleReturn(obj, obj->unk38)) {
-            *(s16 *)&obj->unkAC = 2;
+        if (x10_ProbeSidesIndicatedAngleReturn(obj, obj->originZ)) {
+            *(s16 *)&obj->actionId = 2;
             obj->anim = (*(void ***)((u8 *)obj + 0xA8))[2];
             Anim_ReloadCountdown(obj);
             obj->substate2 = 2;
@@ -381,7 +381,7 @@ void x10_SteerTowardTargetRevOn(Obj *obj) {
                 obj->substate = 0;
                 obj->substate2 = 1;
                 obj->timer = Rand() & 0xBF;
-                *(s16 *)&obj->unkAC = 0;
+                *(s16 *)&obj->actionId = 0;
                 obj->anim = (*(void ***)((u8 *)obj + 0xA8))[0];
                 Anim_ReloadCountdown(obj);
             }
@@ -418,8 +418,8 @@ void x10_SteerTowardTargetRevOn(Obj *obj) {
             obj->velX = 0x100;
             obj->timer = 16;
             obj->substate2++;
-            obj->unk38 = (obj->unk38 + 128) & 255;
-            *(s16 *)&obj->unkAC = 1;
+            obj->originZ = (obj->originZ + 128) & 255;
+            *(s16 *)&obj->actionId = 1;
             obj->anim = (*(void ***)((u8 *)obj + 0xA8))[1];
             Anim_ReloadCountdown(obj);
         }
@@ -431,13 +431,13 @@ void x10_SteerTowardTargetRevOn(Obj *obj) {
             obj->timer = Rand() & 0xBF;
         }
         {
-            s16 dx = obj->velX * D_8007DB88[obj->unk38] >> 12;
-            s16 dy = obj->velX * g_SinTable[obj->unk38] >> 12;
+            s16 dx = obj->velX * D_8007DB88[obj->originZ] >> 12;
+            s16 dy = obj->velX * g_SinTable[obj->originZ] >> 12;
 
             obj->xRef->w += dx * 256;
             obj->y.w += dy * 256;
         }
-        x10_ProbeSidesIndicatedAngleReturn(obj, obj->unk38);
+        x10_ProbeSidesIndicatedAngleReturn(obj, obj->originZ);
         break;
     }
 }
@@ -447,11 +447,11 @@ void x10_AnimFallingSpriteRotFacing(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->active = 2;
-        obj->unkB = 1;
+        obj->fixedDepth = 1;
         obj->depth = 4;
         obj->velY = -0x400;
-        obj->unk28 = D_8007722C;
-        *(s16 *)&obj->unkAC = 4;
+        obj->moveTable = D_8007722C;
+        *(s16 *)&obj->actionId = 4;
         obj->rot = 0;
         obj->dirFlags &= 1;
         obj->substate2++;
@@ -496,23 +496,23 @@ void x10_InitMoveSpriteDispatchTracking(Obj *obj) {
         /* Keep the subtype and state loads immediately after saving the last coordinate. */
         do {
             saved[2] = obj->xRef2->h.i;
-            obj->unk38 = 0;
+            obj->originZ = 0;
             obj->rot = 0;
             next = obj->state + 1;
             anims = D_8012E6C8[obj->subtype];
             width = 8;
             obj->state = next;
         } while (0);
-        obj->unk6E = 16;
-        obj->unk72 = 16;
+        obj->boxW = 16;
+        obj->boxH = 16;
         obj->depth = -9;
-        obj->unk6C = width;
-        obj->unk70 = width;
-        obj->unk1E = 5;
-        obj->unkD = 0;
+        obj->boxHalfW = width;
+        obj->boxHalfH = width;
+        obj->tpage = 5;
+        obj->renderFlags = 0;
         *(void ***)((u8 *)obj + 0xA8) = anims;
         obj->model = D_1F8002DC[0];
-        *(s16 *)&obj->unkAC = 0;
+        *(s16 *)&obj->actionId = 0;
         obj->anim = (*(void ***)((u8 *)obj + 0xA8))[0];
         Anim_ReloadCountdown(obj);
         break;
@@ -530,15 +530,15 @@ void x10_InitMoveSpriteDispatchTracking(Obj *obj) {
             x10_SteerTowardTargetRevOn(obj);
             break;
         }
-        if ((u8)(obj->unk38 - 64) < 128) {
+        if ((u8)(obj->originZ - 64) < 128) {
             obj->dirFlags = 1;
-            obj->rot = (obj->unk38 + 128) & 255;
+            obj->rot = (obj->originZ + 128) & 255;
         } else {
             obj->dirFlags = 0;
-            obj->rot = obj->unk38;
+            obj->rot = obj->originZ;
         }
-        obj->unk9D = 0;
-        obj->unk69 = 0;
+        obj->wallFlags = 0;
+        obj->hitFlag = 0;
         break;
     case 2:
         Obj_DispatchIfVisible(obj);
@@ -548,10 +548,10 @@ void x10_InitMoveSpriteDispatchTracking(Obj *obj) {
             switch (state) {
             case 0:
                 obj->depth = -7;
-                obj->unk9C = 0;
+                obj->groundState = 0;
                 obj->variant = obj->subtype;
                 obj->substate2++;
-                *(s16 *)&obj->unkAC = 3;
+                *(s16 *)&obj->actionId = 3;
                 obj->anim = (*(void ***)((u8 *)obj + 0xA8))[3];
                 Anim_ReloadCountdown(obj);
                 break;
@@ -573,7 +573,7 @@ void x10_InitMoveSpriteDispatchTracking(Obj *obj) {
         break;
     case 3:
         obj->depth = -9;
-        obj->unkB = 0;
+        obj->fixedDepth = 0;
         obj->xRef->h.i = saved[0];
         obj->y.h.i = saved[1];
         obj->xRef2->h.i = saved[2];
@@ -582,16 +582,16 @@ void x10_InitMoveSpriteDispatchTracking(Obj *obj) {
     case 4:
         if (!((D_1F8001F8 + D_1F800198) & 15) && !Obj_IsVisible(obj)) {
             obj->active = 1;
-            obj->unk9D = 0;
-            obj->unk69 = 0;
-            obj->unk38 = 0;
-            obj->unk30 = 0;
+            obj->wallFlags = 0;
+            obj->hitFlag = 0;
+            obj->originZ = 0;
+            obj->originX = 0;
             obj->velX2 = 0;
             obj->state = 1;
             obj->substate = 0;
             obj->substate2 = 0;
-            obj->unk7 = 0;
-            *(s16 *)&obj->unkAC = 0;
+            obj->substate3 = 0;
+            *(s16 *)&obj->actionId = 0;
             obj->anim = (*(void ***)((u8 *)obj + 0xA8))[0];
             Anim_ReloadCountdown(obj);
         }

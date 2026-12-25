@@ -10,9 +10,9 @@ void x00_RunTwoVertMotionCycles(Obj *obj) {
     switch (obj->substate) {
     case 0:
         obj->brightness = 0;
-        obj->unk28 = D_80077208;
+        obj->moveTable = D_80077208;
         obj->velY = 128;
-        obj->unk88 = 0;
+        obj->rotY = 0;
         obj->substate++;
         obj->anim = D_8013A4E4;
         Anim_ReloadCountdown(obj);
@@ -29,11 +29,11 @@ void x00_RunTwoVertMotionCycles(Obj *obj) {
             Anim_Tick(obj);
         }
         Obj_MoveXByTable(obj, obj->dirFlags);
-        obj->unk88 = (obj->unk88 + 1) & 0xFF;
-        obj->y.w -= (D_8007DB88[obj->unk88] * obj->velY) >> 4;
-        if (obj->unk88 > 32) {
+        obj->rotY = (obj->rotY + 1) & 0xFF;
+        obj->y.w -= (D_8007DB88[obj->rotY] * obj->velY) >> 4;
+        if (obj->rotY > 32) {
             obj->timer = 0;
-            obj->unk22 = 0;
+            obj->timer2 = 0;
             obj->substate++;
         }
         break;
@@ -42,24 +42,24 @@ void x00_RunTwoVertMotionCycles(Obj *obj) {
         Anim_Tick(obj);
         Obj_MoveXByTable(obj, obj->dirFlags);
         if (D_1F8001F8 & 1) {
-            obj->unk88--;
+            obj->rotY--;
         } else {
-            obj->unk88++;
+            obj->rotY++;
         }
-        obj->unk88 &= 0xFF;
-        obj->y.w -= (D_8007DB88[obj->unk88] * obj->velY) >> 4;
+        obj->rotY &= 0xFF;
+        obj->y.w -= (D_8007DB88[obj->rotY] * obj->velY) >> 4;
         if (++obj->timer >= 24) obj->substate++;
         break;
     case 3:
     case 6:
         Anim_Tick(obj);
         Obj_MoveXByTable(obj, obj->dirFlags);
-        obj->unk88 = (obj->unk88 + 1) & 0xFF;
-        obj->y.w -= (D_8007DB88[obj->unk88] * obj->velY) >> 4;
-        if (obj->unk88 >= 128) {
-            obj->unk88 = 0;
+        obj->rotY = (obj->rotY + 1) & 0xFF;
+        obj->y.w -= (D_8007DB88[obj->rotY] * obj->velY) >> 4;
+        if (obj->rotY >= 128) {
+            obj->rotY = 0;
             obj->timer = 16;
-            obj->y.h.i = obj->unk34;
+            obj->y.h.i = obj->originY;
             obj->anim = D_8013A4E8[0];
             Anim_ReloadCountdown(obj);
             obj->substate++;
@@ -88,18 +88,18 @@ void x00_CheckProgInitSpriteUpdate(Obj *obj) {
         }
         obj->state++;
         obj->active = 2;
-        obj->unk6C = 24;
-        obj->unk6E = 48;
-        obj->unk70 = 24;
-        obj->unk72 = 48;
+        obj->boxHalfW = 24;
+        obj->boxW = 48;
+        obj->boxHalfH = 24;
+        obj->boxH = 48;
         obj->model = D_1F8002D4[0];
-        obj->unkD = 0;
+        obj->renderFlags = 0;
         if (!obj->subtype) {
-            obj->unk1E = 8;
+            obj->tpage = 8;
             obj->anim = D_8013A4A4[0];
         } else {
-            obj->unk1E = 11;
-            obj->unk34 = obj->y.h.i;
+            obj->tpage = 11;
+            obj->originY = obj->y.h.i;
             obj->anim = D_8013A4E4;
         }
         Anim_ReloadCountdown(obj);
@@ -148,7 +148,7 @@ void x00_SetUpThreeLinkedArea(Obj *obj) {
         first->y.w = -(320 << 16);
         first->z.w = 678 << 16;
         first->depth = -7;
-        first->unkA = 0;
+        first->drawMode = 0;
         first->dirFlags = 0;
         first->unk1D = 5;
         first->state = 0;
@@ -163,7 +163,7 @@ void x00_SetUpThreeLinkedArea(Obj *obj) {
         second->y.w = -(268 << 16);
         second->z.w = 308 << 16;
         second->depth = -7;
-        second->unkA = 0;
+        second->drawMode = 0;
         second->dirFlags = 0;
         second->unk1D = 5;
         second->state = 0;
@@ -184,7 +184,7 @@ void x00_SetUpThreeLinkedArea(Obj *obj) {
         model->x.w = 2538 << 16;
         model->y.w = -(289 << 16);
         model->z.w = 693 << 16;
-        model->unkA = 17;
+        model->drawMode = 17;
         model->depth = -7;
         model->subtype = 0;
         model->variant = 0;

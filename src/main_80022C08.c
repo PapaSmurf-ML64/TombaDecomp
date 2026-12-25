@@ -4434,28 +4434,28 @@ void Camera_ClampTrackedPos(Obj *obj)
 
     if (D_8009BCA1) return;
 
-    *(s32 *)obj->unk34 = *(s32 *)D_800A53D8;
+    *(s32 *)obj->originY = *(s32 *)D_800A53D8;
     player = &g_Player;
-    x = (s32 *)obj->unk34;
+    x = (s32 *)obj->originY;
     if (((Fix32 *)x)->h.i > (s16)obj->dirFlags) {
         *x = (s16)obj->dirFlags << 16;
         if (D_8009C618 != 3 && D_800A53D8[1] > (s16)obj->dirFlags + 150) {
             D_800A53D8[1] = (s16)obj->dirFlags + 150;
         }
-    } else if (((Fix32 *)x)->h.i < (s16)obj->unk2C) {
-        *x = (s16)obj->unk2C << 16;
-        if (D_8009C618 != 3 && D_800A53D8[1] < (s16)obj->unk2C - 150) {
-            D_800A53D8[1] = (s16)obj->unk2C - 150;
+    } else if (((Fix32 *)x)->h.i < (s16)obj->animTimer) {
+        *x = (s16)obj->animTimer << 16;
+        if (D_8009C618 != 3 && D_800A53D8[1] < (s16)obj->animTimer - 150) {
+            D_800A53D8[1] = (s16)obj->animTimer - 150;
         }
     }
 
     if (D_8009C618 < 3) {
         s32 *y = &D_1F8000F0;
         *y = player->y.w;
-        if (D_1F8000F2 > ((s16 *)&obj->unk30)[1]) {
-            *y = ((s16 *)&obj->unk30)[1] << 16;
-        } else if (D_1F8000F2 < ((s16 *)&obj->unk30)[0]) {
-            *y = ((s16 *)&obj->unk30)[0] << 16;
+        if (D_1F8000F2 > ((s16 *)&obj->originX)[1]) {
+            *y = ((s16 *)&obj->originX)[1] << 16;
+        } else if (D_1F8000F2 < ((s16 *)&obj->originX)[0]) {
+            *y = ((s16 *)&obj->originX)[0] << 16;
         }
     }
 }
@@ -4495,7 +4495,7 @@ void Camera_TrackPlayerY(u8 *data) {
     /* The single-pass blocks keep each camera write before the overlapping halfword load. */
     if (!negative) {
         if (((u8 *)&obj->model)[2]) {
-            switch (player->unk9E) {
+            switch (player->contactState) {
             case 4:
                 if (!player->padA8[1]) {
                     ((u8 *)&obj->model)[2] = 0;
@@ -4513,8 +4513,8 @@ void Camera_TrackPlayerY(u8 *data) {
                     D_1F8000F0 = player->y.w + bias - (120 << 16);
 #endif
                 } while (0);
-                if (D_1F8000F2 > ((s16 *)&obj->unk30)[1]) {
-                    D_1F8000F0 = ((s16 *)&obj->unk30)[1] << 16;
+                if (D_1F8000F2 > ((s16 *)&obj->originX)[1]) {
+                    D_1F8000F0 = ((s16 *)&obj->originX)[1] << 16;
                     obj->z.w = 0;
                     *(u16 *)&obj->xRef2 |= 8;
                 }
@@ -4543,8 +4543,8 @@ void Camera_TrackPlayerY(u8 *data) {
 
                 *current += obj->z.w;
             }
-            if (D_1F8000F2 > ((s16 *)&obj->unk30)[1]) {
-                D_1F8000F0 = ((s16 *)&obj->unk30)[1] << 16;
+            if (D_1F8000F2 > ((s16 *)&obj->originX)[1]) {
+                D_1F8000F0 = ((s16 *)&obj->originX)[1] << 16;
                 obj->z.w = 0;
                 *(u16 *)&obj->xRef2 |= 8;
             }
@@ -4556,14 +4556,14 @@ void Camera_TrackPlayerY(u8 *data) {
                 D_1F8000F0 = player->y.w + bias - (120 << 16);
 #endif
             } while (0);
-            if (D_1F8000F2 > ((s16 *)&obj->unk30)[1]) {
-                D_1F8000F0 = ((s16 *)&obj->unk30)[1] << 16;
+            if (D_1F8000F2 > ((s16 *)&obj->originX)[1]) {
+                D_1F8000F0 = ((s16 *)&obj->originX)[1] << 16;
                 obj->z.w = 0;
                 *(u16 *)&obj->xRef2 |= 8;
             }
         }
     } else {
-        if (!player->unk9C) {
+        if (!player->groundState) {
             if (delta < -0x40000) {
                 if (delta > obj->z.w) {
                     /* The outer test already excludes the first branch of this clamp. */
@@ -4597,8 +4597,8 @@ void Camera_TrackPlayerY(u8 *data) {
 
             *current += obj->z.w;
         }
-        if (D_1F8000F2 < ((s16 *)&obj->unk30)[0]) {
-            D_1F8000F0 = ((s16 *)&obj->unk30)[0] << 16;
+        if (D_1F8000F2 < ((s16 *)&obj->originX)[0]) {
+            D_1F8000F0 = ((s16 *)&obj->originX)[0] << 16;
             obj->z.w = 0;
             *(u16 *)&obj->xRef2 |= 4;
         }
@@ -4610,7 +4610,7 @@ void Camera_TrackPlayerX(u8 *data) {
     Obj *obj = (Obj *)data;
     Obj *player = &g_Player;
     u16 facing = D_800A53C6 & 1;
-    s32 origin = *(s32 *)obj->unk34 - (16 << 16);
+    s32 origin = *(s32 *)obj->originY - (16 << 16);
     s32 delta, x;
     u8 left;
 
@@ -4622,7 +4622,7 @@ void Camera_TrackPlayerX(u8 *data) {
         origin += 32 << 16;
     }
     if (D_800A5436 == 3) {
-        x = player->unk30 << 16;
+        x = player->originX << 16;
     } else {
         x = *(s32 *)D_800A53D8;
     }
@@ -4643,9 +4643,9 @@ void Camera_TrackPlayerX(u8 *data) {
             }
             obj->y.w += 0x2000;
         }
-        *(s32 *)obj->unk34 += obj->y.w;
-        if (((Fix32 *)obj->unk34)->h.i > (s16)obj->dirFlags) {
-            *(s32 *)obj->unk34 = (s16)obj->dirFlags << 16;
+        *(s32 *)obj->originY += obj->y.w;
+        if (((Fix32 *)obj->originY)->h.i > (s16)obj->dirFlags) {
+            *(s32 *)obj->originY = (s16)obj->dirFlags << 16;
             obj->y.w = 0;
             *(u16 *)&obj->xRef2 |= 1;
         }
@@ -4664,26 +4664,26 @@ void Camera_TrackPlayerX(u8 *data) {
             }
             obj->y.w -= 0x2000;
         }
-        *(s32 *)obj->unk34 += obj->y.w;
-        if (((Fix32 *)obj->unk34)->h.i < (s16)obj->unk2C) {
-            *(s32 *)obj->unk34 = (s16)obj->unk2C << 16;
+        *(s32 *)obj->originY += obj->y.w;
+        if (((Fix32 *)obj->originY)->h.i < (s16)obj->animTimer) {
+            *(s32 *)obj->originY = (s16)obj->animTimer << 16;
             obj->y.w = 0;
             *(u16 *)&obj->xRef2 |= 2;
         }
     } else {
         *(u8 *)&obj->model = 0;
-        if (!player->unk9C) {
+        if (!player->groundState) {
             *(u8 *)&obj->model = 1;
         }
         obj->y.w = delta;
-        *(s32 *)obj->unk34 += delta;
-        if (left && ((Fix32 *)obj->unk34)->h.i < (s16)obj->unk2C) {
-            *(s32 *)obj->unk34 = (s16)obj->unk2C << 16;
+        *(s32 *)obj->originY += delta;
+        if (left && ((Fix32 *)obj->originY)->h.i < (s16)obj->animTimer) {
+            *(s32 *)obj->originY = (s16)obj->animTimer << 16;
             obj->y.w = 0;
             *(u16 *)&obj->xRef2 |= 2;
         }
-        if (((Fix32 *)obj->unk34)->h.i > (s16)obj->dirFlags) {
-            *(s32 *)obj->unk34 = (s16)obj->dirFlags << 16;
+        if (((Fix32 *)obj->originY)->h.i > (s16)obj->dirFlags) {
+            *(s32 *)obj->originY = (s16)obj->dirFlags << 16;
             obj->y.w = 0;
             *(u16 *)&obj->xRef2 |= 1;
         }
@@ -4693,7 +4693,7 @@ void Camera_TrackPlayerX(u8 *data) {
 /* Accelerate toward the target X, clamping the position and marking the side reached. */
 void Camera_ApproachX(u8 *data) {
     Obj *obj = (Obj *)data;
-    s32 delta = D_1F80018C - *(s32 *)obj->unk34;
+    s32 delta = D_1F80018C - *(s32 *)obj->originY;
     u8 left = delta < 0;
 
     if (delta > 0x20000) {
@@ -4709,9 +4709,9 @@ void Camera_ApproachX(u8 *data) {
             }
             obj->y.w += 0x2000;
         }
-        *(s32 *)obj->unk34 += obj->y.w;
-        if (((Fix32 *)obj->unk34)->h.i > (s16)obj->dirFlags) {
-            *(s32 *)obj->unk34 = (s16)obj->dirFlags << 16;
+        *(s32 *)obj->originY += obj->y.w;
+        if (((Fix32 *)obj->originY)->h.i > (s16)obj->dirFlags) {
+            *(s32 *)obj->originY = (s16)obj->dirFlags << 16;
             obj->y.w = 0;
             *(u16 *)&obj->xRef2 |= 1;
         }
@@ -4728,22 +4728,22 @@ void Camera_ApproachX(u8 *data) {
             }
             obj->y.w -= 0x2000;
         }
-        *(s32 *)obj->unk34 += obj->y.w;
-        if (((Fix32 *)obj->unk34)->h.i < (s16)obj->unk2C) {
-            *(s32 *)obj->unk34 = (s16)obj->unk2C << 16;
+        *(s32 *)obj->originY += obj->y.w;
+        if (((Fix32 *)obj->originY)->h.i < (s16)obj->animTimer) {
+            *(s32 *)obj->originY = (s16)obj->animTimer << 16;
             obj->y.w = 0;
             *(u16 *)&obj->xRef2 |= 2;
         }
     } else {
         obj->y.w = delta;
-        *(s32 *)obj->unk34 += delta;
-        if (left && ((Fix32 *)obj->unk34)->h.i < (s16)obj->unk2C) {
-            *(s32 *)obj->unk34 = (s16)obj->unk2C << 16;
+        *(s32 *)obj->originY += delta;
+        if (left && ((Fix32 *)obj->originY)->h.i < (s16)obj->animTimer) {
+            *(s32 *)obj->originY = (s16)obj->animTimer << 16;
             obj->y.w = 0;
             *(u16 *)&obj->xRef2 |= 2;
         }
-        if (((Fix32 *)obj->unk34)->h.i > (s16)obj->dirFlags) {
-            *(s32 *)obj->unk34 = (s16)obj->dirFlags << 16;
+        if (((Fix32 *)obj->originY)->h.i > (s16)obj->dirFlags) {
+            *(s32 *)obj->originY = (s16)obj->dirFlags << 16;
             obj->y.w = 0;
             *(u16 *)&obj->xRef2 |= 1;
         }
@@ -4775,15 +4775,15 @@ void Camera_ApproachY(u8 *data) {
 
                 *current += obj->z.w;
             }
-            if (D_1F8000F2 > ((s16 *)&obj->unk30)[1]) {
-                D_1F8000F0 = ((s16 *)&obj->unk30)[1] << 16;
+            if (D_1F8000F2 > ((s16 *)&obj->originX)[1]) {
+                D_1F8000F0 = ((s16 *)&obj->originX)[1] << 16;
                 obj->z.w = 0;
                 *(u16 *)&obj->xRef2 |= 8;
             }
         } else {
             *y = D_1F800190;
-            if (D_1F8000F2 > ((s16 *)&obj->unk30)[1]) {
-                D_1F8000F0 = ((s16 *)&obj->unk30)[1] << 16;
+            if (D_1F8000F2 > ((s16 *)&obj->originX)[1]) {
+                D_1F8000F0 = ((s16 *)&obj->originX)[1] << 16;
                 obj->z.w = 0;
                 *(u16 *)&obj->xRef2 |= 8;
             }
@@ -4811,8 +4811,8 @@ void Camera_ApproachY(u8 *data) {
 
             *current += obj->z.w;
         }
-        if (D_1F8000F2 < ((s16 *)&obj->unk30)[0]) {
-            D_1F8000F0 = ((s16 *)&obj->unk30)[0] << 16;
+        if (D_1F8000F2 < ((s16 *)&obj->originX)[0]) {
+            D_1F8000F0 = ((s16 *)&obj->originX)[0] << 16;
             obj->z.w = 0;
             *(u16 *)&obj->xRef2 |= 4;
         }
@@ -4955,7 +4955,7 @@ void Camera_LookUp(u8 *obj) {
     if (D_800A5436 == 3) {
         s16 y = D_1F8000F2 - 20;
 
-        initial = y - g_Player.unk34;
+        initial = y - g_Player.originY;
     } else {
         initial = D_1F8000F2 - D_1F80016E;
     }
@@ -5005,7 +5005,7 @@ void Camera_LookDown(u8 *obj) {
     if (D_800A5436 == 3) {
         s16 y = D_1F8000F2 - 20;
 
-        initial = y - g_Player.unk34;
+        initial = y - g_Player.originY;
     } else {
         initial = D_1F8000F2 - D_1F80016E;
     }

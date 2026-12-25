@@ -38,7 +38,7 @@ void x17_SpawnActorListApplyRelease(Obj *parent) {
             if (obj != NULL) {
                 obj->type = OBJ_PROP_UNUSED_1A;
                 obj->active = active;
-                obj->unkA = 0x10;
+                obj->drawMode = 0x10;
                 obj->dirFlags = entry->unk2;
                 obj->subtype = entry->subtype;
                 obj->variant = entry->variant;
@@ -51,7 +51,7 @@ void x17_SpawnActorListApplyRelease(Obj *parent) {
             if (obj != NULL) {
                 obj->active = 3;
                 obj->type = OBJ_ENEMY_OVERLAY_DISPATCH;
-                obj->unkA = 0;
+                obj->drawMode = 0;
                 obj->dirFlags = entry->unk2;
                 obj->subtype = entry->subtype;
                 obj->variant = entry->variant;
@@ -128,7 +128,7 @@ void x17_SpawnActorList(Obj *parent) {
             if (obj != NULL) {
                 obj->type = OBJ_PROP_UNUSED_1A;
                 obj->active = 1;
-                obj->unkA = 0x10;
+                obj->drawMode = 0x10;
                 obj->dirFlags = entry->unk2;
                 obj->subtype = entry->subtype;
                 obj->variant = entry->variant;
@@ -141,7 +141,7 @@ void x17_SpawnActorList(Obj *parent) {
             if (obj != NULL) {
                 obj->active = 3;
                 obj->type = OBJ_ENEMY_OVERLAY_DISPATCH;
-                obj->unkA = 0;
+                obj->drawMode = 0;
                 obj->dirFlags = entry->unk2;
                 obj->subtype = entry->subtype;
                 obj->variant = entry->variant;
@@ -201,18 +201,18 @@ void x17_SeqPlayerMoveMovieTwo(Obj *obj) {
         g_Player.xRef->w -= 0x12800;
         if (g_Player.xRef->h.i < 74) {
             common_SetHudAnimAndLatch(&g_Player, 0, 0);
-            obj->unk8 = 20;
+            obj->clut = 20;
             obj->substate2++;
         }
         break;
     case 2:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             g_Player.dirFlags = 1;
             D_8009B698[9] = 5;
-            g_Player.unk9C = 1;
+            g_Player.groundState = 1;
             g_Player.state = 6;
-            g_Player.unk69 = 0;
-            g_Player.unkB2 = 0;
+            g_Player.hitFlag = 0;
+            g_Player.moveSpeed = 0;
             g_Player.velX = 0;
             g_Player.velY = 0;
             g_Player.velX2 = 0;
@@ -223,17 +223,17 @@ void x17_SeqPlayerMoveMovieTwo(Obj *obj) {
         }
         break;
     case 3:
-        if (g_Player.unk69) {
+        if (g_Player.hitFlag) {
             g_Player.state = 5;
             g_Player.substate = 100;
             g_Player.substate2 = 0;
             common_SetHudAnimAndLatch(&g_Player, 0, 0);
-            obj->unk8 = 30;
+            obj->clut = 30;
             obj->substate2++;
         }
         break;
     case 4:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             g_Player.dirFlags = 0;
             g_Player.anim = D_80010974;
             Anim_ReloadCountdown(&g_Player);
@@ -247,12 +247,12 @@ void x17_SeqPlayerMoveMovieTwo(Obj *obj) {
         g_Player.xRef->w += 0x12800;
         if (g_Player.xRef->h.i > 120) {
             common_SetHudAnimAndLatch(&g_Player, 0, 0);
-            obj->unk8 = 30;
+            obj->clut = 30;
             obj->substate2++;
         }
         break;
     case 6:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             obj->substate2 = 10;
         }
         break;
@@ -282,54 +282,54 @@ void x17_SeqPlayerMoveMovieTwo(Obj *obj) {
         /* fall through */
     case 13:
         if (!g_GameState.unk3D) {
-            obj->unk8 = 300;
+            obj->clut = 300;
             Audio_InvalidateAndRestart(0x49, 0);
             obj->substate2++;
         }
         break;
     case 14:
-        if (--obj->unk8 <= 0) {
-            obj->unk8 = 1;
+        if (--obj->clut <= 0) {
+            obj->clut = 1;
             obj->substate2 = 15;
         }
         break;
     case 15:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             x17_SelectObjsAnimSecondTbl(first, 1, 0);
             x17_SelectObjsAnimSecondTbl(second, 1, 0);
             first->substate = 0;
             second->substate = 0;
-            obj->unk8 = first->xRef->h.i - 192;
+            obj->clut = first->xRef->h.i - 192;
             obj->substate2++;
         }
         break;
     case 16:
         first->xRef->h.i--;
         second->xRef->h.i--;
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             x17_SelectObjsAnimSecondTbl(first, 0, 0);
             x17_SelectObjsAnimSecondTbl(second, 0, 0);
-            obj->unk8 = 80;
+            obj->clut = 80;
             obj->substate2++;
         }
         break;
     case 17:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             x17_SelectObjsAnimSecondTbl(first, 1, 0);
-            obj->unk8 = 16;
+            obj->clut = 16;
             obj->substate2++;
         }
         break;
     case 18:
         first->xRef->h.i--;
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             x17_SelectObjsAnimSecondTbl(first, 0, 0);
-            obj->unk8 = 30;
+            obj->clut = 30;
             obj->substate2++;
         }
         break;
     case 19:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             obj->substate2++;
         }
         break;
@@ -352,12 +352,12 @@ void x17_SeqPlayerMoveMovieTwo(Obj *obj) {
             first->parent->state = 3;
             Audio_StartUncachedEntry(0x76, 0, 0);
             x17_SelectObjsAnimSecondTbl(first, 0, 0);
-            obj->unk8 = 300;
+            obj->clut = 300;
             obj->substate2++;
         }
         break;
     case 23:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             pos = *(SPos *)&second->x;
             second->parent = Text_CreateDefault(2, 0x26, &pos);
             x17_SelectObjsAnimSecondTbl(second, 2, 0);
@@ -369,12 +369,12 @@ void x17_SeqPlayerMoveMovieTwo(Obj *obj) {
             second->parent->state = 3;
             Inventory_Add(0x9B, 1, 1);
             x17_SelectObjsAnimSecondTbl(second, 0, 0);
-            obj->unk8 = 120;
+            obj->clut = 120;
             obj->substate2++;
         }
         break;
     case 25:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             pos = *(SPos *)&second->x;
             second->parent = Text_CreateDefault(2, 0x27, &pos);
             x17_SelectObjsAnimSecondTbl(second, 2, 0);
@@ -386,12 +386,12 @@ void x17_SeqPlayerMoveMovieTwo(Obj *obj) {
             second->parent->state = 3;
             Audio_StartUncachedEntry(0x96, 0, 0);
             x17_SelectObjsAnimSecondTbl(second, 0, 0);
-            obj->unk8 = 300;
+            obj->clut = 300;
             obj->substate2 = 99;
         }
         break;
     case 99:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             D_1F8001C6 = 0;
             g_GameState.unk6 = 0;
             g_GameState.unk7 = 0;
@@ -400,7 +400,7 @@ void x17_SeqPlayerMoveMovieTwo(Obj *obj) {
             second->substate = 1;
             g_Player.state = 1;
             g_Player.dirFlags = 0;
-            g_Player.unkB2 = 0;
+            g_Player.moveSpeed = 0;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
             obj->state = 3;

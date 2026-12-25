@@ -107,8 +107,8 @@ void x10_AccelPosResetReachingEnd(Obj *obj) {
             obj->active = 2;
 #endif
             obj->substate++;
-            obj->xRef->w = obj->unk30;
-            obj->y.w = obj->unk34;
+            obj->xRef->w = obj->originX;
+            obj->y.w = obj->originY;
             if (obj->variant == 8) {
                 D_8009BCC0[0] = 0;
             }
@@ -130,19 +130,19 @@ void x10_SetBoundsSaveStartingCoords(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
-        obj->unk6C = 16;
-        obj->unk6E = 32;
-        obj->unk70 = 16;
-        obj->unk72 = 32;
-        obj->unk69 = 0;
+        obj->boxHalfW = 16;
+        obj->boxW = 32;
+        obj->boxHalfH = 16;
+        obj->boxH = 32;
+        obj->hitFlag = 0;
         obj->scriptControl = 0;
-        obj->unk30 = obj->xRef->w;
-        obj->unk34 = obj->y.w;
+        obj->originX = obj->xRef->w;
+        obj->originY = obj->y.w;
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
         x10_AccelPosResetReachingEnd(obj);
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         break;
     case 2:
         break;

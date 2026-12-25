@@ -6,7 +6,7 @@ extern u8 D_8009BCA6;
 void x14_AttackBossAimedShot(Obj *obj) {
     X14EventWork *work = (X14EventWork *)&obj->animSelect;
 
-    switch (obj->unk7) {
+    switch (obj->substate3) {
     case 0:
         obj->active = 2;
 #ifndef VERSION_JP
@@ -15,13 +15,13 @@ void x14_AttackBossAimedShot(Obj *obj) {
         D_8009BCA6 = 1;
         D_8009BCAA = 1;
         x14_LoadAnimFourBoundingValues(obj, 20);
-        obj->unk7++;
+        obj->substate3++;
         x14_PlayAreaSound();
         break;
     case 1:
         if (Anim_Tick(obj)) {
             x14_LoadAnimFourBoundingValues(obj, 21);
-            obj->unk7++;
+            obj->substate3++;
         }
         break;
     case 2:
@@ -32,7 +32,7 @@ void x14_AttackBossAimedShot(Obj *obj) {
 #ifndef VERSION_JP
             x14_SpawnChildParentPosSubstate(obj);
 #endif
-            obj->unk7++;
+            obj->substate3++;
             x14_PlayAreaSound2();
         }
         break;
@@ -41,7 +41,7 @@ void x14_AttackBossAimedShot(Obj *obj) {
             X14Timing *timing = (X14Timing *)obj->child;
             s32 index = *(s16 *)obj->padAE;
 
-            obj->unk7++;
+            obj->substate3++;
             timing += index;
             obj->timer = timing->delay;
             x14_LoadAnimFourBoundingValues(obj, 18);
@@ -52,7 +52,7 @@ void x14_AttackBossAimedShot(Obj *obj) {
         if (--obj->timer == -1) {
             obj->substate = 0;
             obj->substate2 = 0;
-            obj->unk7 = 0;
+            obj->substate3 = 0;
             work->unkE = 1;
         }
         break;
@@ -89,22 +89,22 @@ void x14_CarryRotPlayerReleaseOn(Obj *obj) {
     switch (state) {
     case 0:
         obj->state = state + 1;
-        obj->unk6C = 24;
-        obj->unk6E = 48;
-        obj->unk70 = 64;
-        obj->unk72 = 112;
+        obj->boxHalfW = 24;
+        obj->boxW = 48;
+        obj->boxHalfH = 64;
+        obj->boxH = 112;
         obj->depth = -16;
         obj->velX2 = 128;
-        obj->unkA = 10;
-        obj->unk1E = 1;
-        obj->unkD = 128;
+        obj->drawMode = 10;
+        obj->tpage = 1;
+        obj->renderFlags = 128;
         obj->scriptControl = 0;
         obj->unkA5 = 0;
         obj->unkA6 = 0;
         obj->unkA7 = 0;
         obj->dirFlags = 0;
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->rotX = 0;
+        obj->rotY = 0;
         obj->rot = 0;
         obj->model = D_1F8002DC[0];
         obj->anim = D_80129344[obj->subtype];
@@ -116,7 +116,7 @@ void x14_CarryRotPlayerReleaseOn(Obj *obj) {
             obj->velX = 512;
         }
         obj->velY = 0;
-        obj->unk22 = 0;
+        obj->timer2 = 0;
         break;
     case 1:
         if (D_8009BCAA == 1) {
@@ -234,12 +234,12 @@ void x14_CarryRotPlayerReleaseOn(Obj *obj) {
                 player->y.h.i -= 6;
                 obj->state = 2;
             }
-            if ((u16)((player->xRef->h.i - obj->xRef->h.i) + (obj->unk6C + player->unk6C)) >
-                    obj->unk6E + player->unk6E) {
+            if ((u16)((player->xRef->h.i - obj->xRef->h.i) + (obj->boxHalfW + player->boxHalfW)) >
+                    obj->boxW + player->boxW) {
                 overlap = 0;
             } else {
-                overlap = (u16)((player->y.h.i - obj->y.h.i) + (obj->unk70 + player->unk70)) <=
-                          player->unk72 + obj->unk72 + 64;
+                overlap = (u16)((player->y.h.i - obj->y.h.i) + (obj->boxHalfH + player->boxHalfH)) <=
+                          player->boxH + obj->boxH + 64;
             }
             if (!overlap || obj->state != 1) {
                 player->active = 1;
@@ -321,7 +321,7 @@ s32 x14_BounceOffWallScatterFragments(Obj *obj) {
     s32 dx;
     s16 collision;
 
-    if (obj->unk38 < 192) {
+    if (obj->originZ < 192) {
         side = 2;
         dx = -36;
     } else {
@@ -329,12 +329,12 @@ s32 x14_BounceOffWallScatterFragments(Obj *obj) {
         dx = 36;
     }
 #ifndef VERSION_JP
-    if (obj->unk38 != 192)
+    if (obj->originZ != 192)
 #endif
     {
         collision = Coll_ClassifySideContact(obj, obj->xRef->h.i + dx, obj->y.h.i);
         if (collision && side == collision && !*(s16 *)&D_1F800284) {
-            obj->unk38 = (128 - obj->unk38) & 255;
+            obj->originZ = (128 - obj->originZ) & 255;
             Effect_Spawn(1, obj->x.h.i + dx, obj->y.h.i, obj->z.h.i);
             {
                 s32 offset, facing, i;
@@ -457,7 +457,7 @@ void x14_StartCamAccelSpinGround(Obj *obj) {
     case 0:
         obj->xRef->h.i = D_1F800176 + D_801258D4[Rand() & 7];
         obj->y.h.i = D_1F80017A[0] - 240;
-        obj->unk38 = D_801258E4[Rand() & 7];
+        obj->originZ = D_801258E4[Rand() & 7];
         obj->velX = 0;
         obj->substate++;
         if (g_Area == 7) {
@@ -467,15 +467,15 @@ void x14_StartCamAccelSpinGround(Obj *obj) {
         }
         break;
     case 1:
-        dx = (obj->velX * D_8007DB88[obj->unk38]) >> 12;
-        dy = (obj->velX * D_8007D788[obj->unk38]) >> 12;
+        dx = (obj->velX * D_8007DB88[obj->originZ]) >> 12;
+        dy = (obj->velX * D_8007D788[obj->originZ]) >> 12;
         obj->xRef->w += dx << 8;
         obj->y.w += dy << 8;
         obj->velX += 32;
         if (obj->velX > 0x480) {
             obj->velX = 0x480;
         }
-        if (((obj->unk38 - 64) & 255) > 128) {
+        if (((obj->originZ - 64) & 255) > 128) {
             obj->rot = (obj->rot + 64) & 0xFFF;
         } else {
             obj->rot = (obj->rot - 64) & 0xFFF;
@@ -555,10 +555,10 @@ void x14_SelectModelBoundsFallingObj(Obj *obj) {
                 *(u8 **)((u8 *)obj + 0xA0) = *base + offsets[1];
             }
             obj->unkA4 = 1;
-            obj->unk6C = 28;
-            obj->unk6E = 56;
-            obj->unk70 = 28;
-            obj->unk72 = 56;
+            obj->boxHalfW = 28;
+            obj->boxW = 56;
+            obj->boxHalfH = 28;
+            obj->boxH = 56;
         } else {
             base = &sp_ModelFile;
             offsets = (s32 *)*base;
@@ -569,16 +569,16 @@ void x14_SelectModelBoundsFallingObj(Obj *obj) {
                 *(u8 **)((u8 *)obj + 0xA0) = *base + offsets[0];
             }
             obj->unkA4 = 1;
-            obj->unk6C = 6;
-            obj->unk6E = 12;
-            obj->unk70 = 6;
-            obj->unk72 = 12;
+            obj->boxHalfW = 6;
+            obj->boxW = 12;
+            obj->boxHalfH = 6;
+            obj->boxH = 12;
         }
-        obj->unkA = 17;
+        obj->drawMode = 17;
         obj->depth = 0;
         obj->variant = 0;
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->rotX = 0;
+        obj->rotY = 0;
         obj->rot = 0;
         obj->state++;
         break;
@@ -623,7 +623,7 @@ s32 x14_SpawnBossRollingShot(Obj *obj, u8 index) {
         dx = sp_CameraX - x;
         dy = D_1F80016E - child->y.h.i;
         angle = Math_Atan2(dx, dy) & 255;
-        child->unk38 = angle;
+        child->originZ = angle;
     }
     return angle;
 }
@@ -641,9 +641,9 @@ void x14_SpawnSixBossRollingShots(Obj *parent, u8 subtype) {
             child->subtype = subtype;
             child->variant = i + 1;
             child->state = 2;
-            child->unkA = parent->unkA;
-            child->unk1E = parent->unk1E;
-            child->unkD = parent->unkD;
+            child->drawMode = parent->drawMode;
+            child->tpage = parent->tpage;
+            child->renderFlags = parent->renderFlags;
             child->model = parent->model;
             child->depth = parent->depth;
             child->x.w = parent->x.h.i << 16;
@@ -664,12 +664,12 @@ void x14_SpawnOneTwoPairsChildren(Obj *parent, s32 variant) {
                 child->active = 1;
                 child->type = OBJ_PROP_X14_LARGE_FOLLOWER;
                 child->subtype = 0;
-                child->unk30 = -53 * 65536;
-                child->unk34 = -25 * 65536;
-                child->unk38 = -90 * 65536;
-                child->xRef->w = parent->xRef->w + child->unk30;
-                child->y.w = parent->y.w + child->unk34;
-                child->xRef2->w = parent->xRef2->w + child->unk38;
+                child->originX = -53 * 65536;
+                child->originY = -25 * 65536;
+                child->originZ = -90 * 65536;
+                child->xRef->w = parent->xRef->w + child->originX;
+                child->y.w = parent->y.w + child->originY;
+                child->xRef2->w = parent->xRef2->w + child->originZ;
                 child->parent = parent;
             }
         }
@@ -680,12 +680,12 @@ void x14_SpawnOneTwoPairsChildren(Obj *parent, s32 variant) {
                 child->active = 1;
                 child->type = OBJ_PROP_X14_LARGE_FOLLOWER;
                 child->subtype = 0;
-                child->unk30 = -3 * 65536;
-                child->unk34 = 68 * 65536;
-                child->unk38 = -90 * 65536;
-                child->xRef->w = parent->xRef->w + child->unk30;
-                child->y.w = parent->y.w + child->unk34;
-                child->xRef2->w = parent->xRef2->w + child->unk38;
+                child->originX = -3 * 65536;
+                child->originY = 68 * 65536;
+                child->originZ = -90 * 65536;
+                child->xRef->w = parent->xRef->w + child->originX;
+                child->y.w = parent->y.w + child->originY;
+                child->xRef2->w = parent->xRef2->w + child->originZ;
                 child->parent = parent;
             }
         }
@@ -698,12 +698,12 @@ void x14_SpawnOneTwoPairsChildren(Obj *parent, s32 variant) {
                 child->active = 1;
                 child->type = OBJ_PROP_X14_LARGE_FOLLOWER;
                 child->subtype = 0;
-                child->unk30 = 19 * 65536;
-                child->unk34 = -43 * 65536;
-                child->unk38 = -90 * 65536;
-                child->xRef->w = parent->xRef->w + child->unk30;
-                child->y.w = parent->y.w + child->unk34;
-                child->xRef2->w = parent->xRef2->w + child->unk38;
+                child->originX = 19 * 65536;
+                child->originY = -43 * 65536;
+                child->originZ = -90 * 65536;
+                child->xRef->w = parent->xRef->w + child->originX;
+                child->y.w = parent->y.w + child->originY;
+                child->xRef2->w = parent->xRef2->w + child->originZ;
                 child->parent = parent;
             }
         }
@@ -714,12 +714,12 @@ void x14_SpawnOneTwoPairsChildren(Obj *parent, s32 variant) {
                 child->active = 1;
                 child->type = OBJ_PROP_X14_LARGE_FOLLOWER;
                 child->subtype = 0;
-                child->unk30 = -18 * 65536;
-                child->unk34 = 42 * 65536;
-                child->unk38 = -90 * 65536;
-                child->xRef->w = parent->xRef->w + child->unk30;
-                child->y.w = parent->y.w + child->unk34;
-                child->xRef2->w = parent->xRef2->w + child->unk38;
+                child->originX = -18 * 65536;
+                child->originY = 42 * 65536;
+                child->originZ = -90 * 65536;
+                child->xRef->w = parent->xRef->w + child->originX;
+                child->y.w = parent->y.w + child->originY;
+                child->xRef2->w = parent->xRef2->w + child->originZ;
                 child->parent = parent;
             }
         }
@@ -742,12 +742,12 @@ void x14_MoveAlongFixedAngle(Obj *obj) {
         obj->substate++;
         break;
     case 1:
-        dx = (obj->velX * D_8007DB88[obj->unk38]) >> 12;
-        dy = (obj->velX * g_SinTable[obj->unk38]) >> 12;
+        dx = (obj->velX * D_8007DB88[obj->originZ]) >> 12;
+        dy = (obj->velX * g_SinTable[obj->originZ]) >> 12;
         obj->xRef->w += dx << 8;
         obj->y.w += dy << 8;
         side = 2;
-        if (((obj->unk38 - 64) & 255) > 128) {
+        if (((obj->originZ - 64) & 255) > 128) {
             side = 1;
         }
         collision = Coll_ClassifySideContact(obj, obj->xRef->h.i, obj->y.h.i);
@@ -822,9 +822,9 @@ void x14_SplitInSix(Obj *obj) {
                     child->subtype = subtype;
                     child->variant = i + 1;
                     child->state = 2;
-                    child->unkA = obj->unkA;
-                    child->unk1E = obj->unk1E;
-                    child->unkD = obj->unkD;
+                    child->drawMode = obj->drawMode;
+                    child->tpage = obj->tpage;
+                    child->renderFlags = obj->renderFlags;
                     child->model = obj->model;
                     child->depth = obj->depth;
                     child->x.w = obj->x.h.i << 16;
@@ -836,10 +836,10 @@ void x14_SplitInSix(Obj *obj) {
             obj->active = 2;
         } else {
             obj->substate = state + 1;
-            *(s16 *)&obj->unkAC = obj->subtype * 3 + 1;
-            obj->anim = ((void **)D_80129374)[*(s16 *)&obj->unkAC];
+            *(s16 *)&obj->actionId = obj->subtype * 3 + 1;
+            obj->anim = ((void **)D_80129374)[*(s16 *)&obj->actionId];
             Anim_ReloadCountdown(obj);
-            obj->unk38 = D_80125908[obj->variant];
+            obj->originZ = D_80125908[obj->variant];
             obj->timer = 18;
             obj->velX = 512;
         }
@@ -851,8 +851,8 @@ void x14_SplitInSix(Obj *obj) {
             break;
         }
         Anim_Tick(obj);
-        dx = (obj->velX * D_8007DB88[obj->unk38]) >> 12;
-        dy = (obj->velX * D_8007D788[obj->unk38]) >> 12;
+        dx = (obj->velX * D_8007DB88[obj->originZ]) >> 12;
+        dy = (obj->velX * D_8007D788[obj->originZ]) >> 12;
         obj->xRef->w += dx << 8;
         obj->y.w += dy << 8;
         if ((D_1F8001F8 + D_1F800198) & 1) {

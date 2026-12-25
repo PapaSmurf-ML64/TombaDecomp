@@ -49,14 +49,14 @@ void x10_ObjsOnFlatSlopeSurfaces(Obj *obj, Obj *other) {
     if ((u16)(obj->xRef2->h.i - other->xRef2->h.i + 45) > 90) {
         return;
     }
-    x = other->unk6C + obj->unk6C;
+    x = other->boxHalfW + obj->boxHalfW;
     dx = obj->xRef->h.i - other->xRef->h.i;
-    if ((u16)(dx + x) > other->unk6E + obj->unk6E) {
+    if ((u16)(dx + x) > other->boxW + obj->boxW) {
         return;
     }
     dy = obj->y.h.i - other->y.h.i;
-    y = other->unk70 + obj->unk70;
-    if ((u16)(dy + y) > obj->unk72 + other->unk72) {
+    y = other->boxHalfH + obj->boxHalfH;
+    if ((u16)(dy + y) > obj->boxH + other->boxH) {
         return;
     }
     switch (other->subtype) {
@@ -66,8 +66,8 @@ void x10_ObjsOnFlatSlopeSurfaces(Obj *obj, Obj *other) {
     case 9:
     case 10:
     case 11:
-        BOUNCE_EXTENT(dx, x, width, (other->unk6E - other->unk6C) + (obj->unk6E - obj->unk6C));
-        BOUNCE_EXTENT(dy, y, height, (other->unk72 - other->unk70) + (obj->unk72 - obj->unk70));
+        BOUNCE_EXTENT(dx, x, width, (other->boxW - other->boxHalfW) + (obj->boxW - obj->boxHalfW));
+        BOUNCE_EXTENT(dy, y, height, (other->boxH - other->boxHalfH) + (obj->boxH - obj->boxHalfH));
         if (width - dx < height - dy) {
             obj->xRef->h.i = other->xRef->h.i + x;
             if (x < 0) {
@@ -77,10 +77,10 @@ void x10_ObjsOnFlatSlopeSurfaces(Obj *obj, Obj *other) {
             }
         } else if (y <= 0) {
             obj->y.h.i = other->y.h.i + y;
-            if (!(obj->unk9C & 1)) {
+            if (!(obj->groundState & 1)) {
                 Sound_PlayGetChannel(160);
-                obj->unk9C = 1;
-                obj->unkB0 = 0;
+                obj->groundState = 1;
+                obj->slopeAngle = 0;
                 obj->y.h.frac = 0;
                 if (obj->state == 1) {
                     if (obj->substate == 4 || obj->substate == 65) {
@@ -96,12 +96,12 @@ void x10_ObjsOnFlatSlopeSurfaces(Obj *obj, Obj *other) {
                         obj->velY2 = -1664;
                     }
                 }
-                other->unk69 = 1;
+                other->hitFlag = 1;
             }
-        } else if (obj->unk9C != 2) {
-            obj->unk9C = 2;
+        } else if (obj->groundState != 2) {
+            obj->groundState = 2;
             obj->y.h.i = other->y.h.i + y;
-            obj->unkB0 = 0;
+            obj->slopeAngle = 0;
             obj->y.h.frac = 0;
             if (obj->state == 1) {
                 obj->substate2 = 0;
@@ -120,7 +120,7 @@ void x10_ObjsOnFlatSlopeSurfaces(Obj *obj, Obj *other) {
         break;
     case 1:
     case 7:
-        BOUNCE_EXTENT(dx, x, width, (other->unk6E - other->unk6C) + (obj->unk6E - obj->unk6C));
+        BOUNCE_EXTENT(dx, x, width, (other->boxW - other->boxHalfW) + (obj->boxW - obj->boxHalfW));
         if ((u16)(width - dx) < 4) {
             obj->xRef->h.i = other->xRef->h.i + x;
             if (x < 0) {
@@ -130,23 +130,23 @@ void x10_ObjsOnFlatSlopeSurfaces(Obj *obj, Obj *other) {
             }
             break;
         }
-        if (obj->unk9C & 1) {
+        if (obj->groundState & 1) {
             break;
         }
-        origin = other->xRef->h.i - other->unk6C;
+        origin = other->xRef->h.i - other->boxHalfW;
         dx = obj->xRef->h.i - origin;
         if (dx > 0) {
-            x = dx * (other->unk70 + 8) / other->unk6E;
+            x = dx * (other->boxHalfH + 8) / other->boxW;
         } else {
             x = 0;
         }
-        if (other->y.h.i - x > obj->y.h.i + obj->unk70) {
+        if (other->y.h.i - x > obj->y.h.i + obj->boxHalfH) {
             break;
         }
         Sound_PlayGetChannel(161);
-        obj->y.h.i = other->y.h.i - x - obj->unk70;
-        obj->unk9C = 1;
-        obj->unkB0 = 0;
+        obj->y.h.i = other->y.h.i - x - obj->boxHalfH;
+        obj->groundState = 1;
+        obj->slopeAngle = 0;
         obj->y.h.frac = 0;
         if (obj->state == 1) {
             if (obj->substate == 4 || obj->substate == 65) {
@@ -164,7 +164,7 @@ void x10_ObjsOnFlatSlopeSurfaces(Obj *obj, Obj *other) {
         }
         break;
     case 5:
-        BOUNCE_EXTENT(dx, x, width, (other->unk6E - other->unk6C) + (obj->unk6E - obj->unk6C));
+        BOUNCE_EXTENT(dx, x, width, (other->boxW - other->boxHalfW) + (obj->boxW - obj->boxHalfW));
         if ((u16)(width - dx) < 4) {
             obj->xRef->h.i = other->xRef->h.i + x;
             if (x < 0) {
@@ -174,22 +174,22 @@ void x10_ObjsOnFlatSlopeSurfaces(Obj *obj, Obj *other) {
             }
             break;
         }
-        if (obj->unk9C & 1) {
+        if (obj->groundState & 1) {
             break;
         }
-        dx = other->xRef->h.i + (other->unk6E - other->unk6C) - obj->xRef->h.i;
+        dx = other->xRef->h.i + (other->boxW - other->boxHalfW) - obj->xRef->h.i;
         if (dx > 0) {
-            x = dx * (other->unk70 + 8) / other->unk6E;
+            x = dx * (other->boxHalfH + 8) / other->boxW;
         } else {
             x = 0;
         }
-        if (other->y.h.i - x > obj->y.h.i + obj->unk70) {
+        if (other->y.h.i - x > obj->y.h.i + obj->boxHalfH) {
             break;
         }
         Sound_PlayGetChannel(159);
-        obj->y.h.i = other->y.h.i - x - obj->unk70;
-        obj->unk9C = 1;
-        obj->unkB0 = 0;
+        obj->y.h.i = other->y.h.i - x - obj->boxHalfH;
+        obj->groundState = 1;
+        obj->slopeAngle = 0;
         obj->y.h.frac = 0;
         if (obj->state == 1) {
             if (obj->substate == 4 || obj->substate == 65) {
@@ -207,7 +207,7 @@ void x10_ObjsOnFlatSlopeSurfaces(Obj *obj, Obj *other) {
         }
         break;
     case 2:
-        BOUNCE_EXTENT(dx, x, width, (other->unk6E - other->unk6C) + (obj->unk6E - obj->unk6C));
+        BOUNCE_EXTENT(dx, x, width, (other->boxW - other->boxHalfW) + (obj->boxW - obj->boxHalfW));
         if ((u16)(width - dx) < 4) {
             obj->xRef->h.i = other->xRef->h.i + x;
             if (x < 0) {
@@ -216,19 +216,19 @@ void x10_ObjsOnFlatSlopeSurfaces(Obj *obj, Obj *other) {
                 obj->unkA6 = 3;
             }
         } else if (other->y.h.i < obj->y.h.i + 16) {
-            dx = other->xRef->h.i + (other->unk6E - other->unk6C) - obj->xRef->h.i;
+            dx = other->xRef->h.i + (other->boxW - other->boxHalfW) - obj->xRef->h.i;
             if (dx > 0) {
-                x = dx * (other->unk72 - other->unk70) / other->unk6E;
+                x = dx * (other->boxH - other->boxHalfH) / other->boxW;
             } else {
                 x = 0;
             }
-            if (other->y.h.i + x < obj->y.h.i - (obj->unk72 - obj->unk70)) {
+            if (other->y.h.i + x < obj->y.h.i - (obj->boxH - obj->boxHalfH)) {
                 break;
             }
             Sound_PlayGetChannel(159);
-            obj->y.h.i = other->y.h.i + x + (obj->unk72 - obj->unk70);
-            obj->unk9C = 2;
-            obj->unkB0 = 0;
+            obj->y.h.i = other->y.h.i + x + (obj->boxH - obj->boxHalfH);
+            obj->groundState = 2;
+            obj->slopeAngle = 0;
             obj->y.h.frac = 0;
             if (obj->state == 1) {
                 obj->substate2 = 0;
@@ -244,23 +244,23 @@ void x10_ObjsOnFlatSlopeSurfaces(Obj *obj, Obj *other) {
                 obj->velY2 = 768;
             }
         } else {
-            if (obj->unk9C & 1) {
+            if (obj->groundState & 1) {
                 break;
             }
-            origin = other->xRef->h.i - other->unk6C;
+            origin = other->xRef->h.i - other->boxHalfW;
             dx = obj->xRef->h.i - origin;
             if (dx > 0) {
-                x = dx * (other->unk70 + 8) / other->unk6E;
+                x = dx * (other->boxHalfH + 8) / other->boxW;
             } else {
                 x = 0;
             }
-            if (other->y.h.i - x > obj->y.h.i + obj->unk70) {
+            if (other->y.h.i - x > obj->y.h.i + obj->boxHalfH) {
                 break;
             }
             Sound_PlayGetChannel(159);
-            obj->y.h.i = other->y.h.i - x - obj->unk70;
-            obj->unk9C = 1;
-            obj->unkB0 = 0;
+            obj->y.h.i = other->y.h.i - x - obj->boxHalfH;
+            obj->groundState = 1;
+            obj->slopeAngle = 0;
             obj->y.h.frac = 0;
             if (obj->state == 1) {
                 if (obj->substate == 4 || obj->substate == 65) {
@@ -280,12 +280,12 @@ void x10_ObjsOnFlatSlopeSurfaces(Obj *obj, Obj *other) {
         break;
     case 6:
     case 8:
-        BOUNCE_EXTENT(dx, x, width, (other->unk6E - other->unk6C) + (obj->unk6E - obj->unk6C));
-        BOUNCE_EXTENT(dy, y, height, (other->unk72 - other->unk70) + (obj->unk72 - obj->unk70));
+        BOUNCE_EXTENT(dx, x, width, (other->boxW - other->boxHalfW) + (obj->boxW - obj->boxHalfW));
+        BOUNCE_EXTENT(dy, y, height, (other->boxH - other->boxHalfH) + (obj->boxH - obj->boxHalfH));
         if (width - dx < height - dy) {
             Sound_PlayGetChannel(160);
             obj->xRef->h.i = other->xRef->h.i + x;
-            if (obj->unk9C) {
+            if (obj->groundState) {
                 if (x < 0) {
                     obj->velX2 = -768;
                 } else {
@@ -293,13 +293,13 @@ void x10_ObjsOnFlatSlopeSurfaces(Obj *obj, Obj *other) {
                 }
             }
         } else if (y <= 0) {
-            if (!(obj->unk9C & 1)) {
+            if (!(obj->groundState & 1)) {
                 obj->y.h.i = other->y.h.i + y;
-                obj->unkB0 = 0;
+                obj->slopeAngle = 0;
                 obj->y.h.frac = 0;
-                obj->unk69 = 1;
+                obj->hitFlag = 1;
                 obj->velY2 = 0;
-                other->unk69 = 1;
+                other->hitFlag = 1;
             }
         } else {
             obj->y.h.i = other->y.h.i + y;
@@ -309,7 +309,7 @@ void x10_ObjsOnFlatSlopeSurfaces(Obj *obj, Obj *other) {
         }
         break;
     case 12:
-        BOUNCE_EXTENT(dx, x, width, (other->unk6E - other->unk6C) + (obj->unk6E - obj->unk6C));
+        BOUNCE_EXTENT(dx, x, width, (other->boxW - other->boxHalfW) + (obj->boxW - obj->boxHalfW));
         if ((u16)(width - dx) < 4) {
             obj->xRef->h.i = other->xRef->h.i + x;
             if (x < 0) {
@@ -318,20 +318,20 @@ void x10_ObjsOnFlatSlopeSurfaces(Obj *obj, Obj *other) {
                 obj->unkA6 = 3;
             }
         } else if (other->y.h.i < obj->y.h.i + 16) {
-            origin = other->xRef->h.i - other->unk6C;
+            origin = other->xRef->h.i - other->boxHalfW;
             dx = obj->xRef->h.i - origin;
             if (dx > 0) {
-                x = dx * (other->unk72 - other->unk70) / other->unk6E;
+                x = dx * (other->boxH - other->boxHalfH) / other->boxW;
             } else {
                 x = 0;
             }
-            if (other->y.h.i + x < obj->y.h.i - (obj->unk72 - obj->unk70)) {
+            if (other->y.h.i + x < obj->y.h.i - (obj->boxH - obj->boxHalfH)) {
                 break;
             }
             Sound_PlayGetChannel(160);
-            obj->y.h.i = other->y.h.i + x + (obj->unk72 - obj->unk70);
-            obj->unk9C = 2;
-            obj->unkB0 = 0;
+            obj->y.h.i = other->y.h.i + x + (obj->boxH - obj->boxHalfH);
+            obj->groundState = 2;
+            obj->slopeAngle = 0;
             obj->y.h.frac = 0;
             if (obj->state == 1) {
                 obj->substate2 = 0;
@@ -347,22 +347,22 @@ void x10_ObjsOnFlatSlopeSurfaces(Obj *obj, Obj *other) {
                 obj->velY2 = 768;
             }
         } else {
-            dx = other->xRef->h.i + (other->unk6E - other->unk6C) - obj->xRef->h.i;
+            dx = other->xRef->h.i + (other->boxW - other->boxHalfW) - obj->xRef->h.i;
             if (dx > 0) {
-                x = dx * (other->unk70 + 8) / other->unk6E;
+                x = dx * (other->boxHalfH + 8) / other->boxW;
             } else {
                 x = 0;
             }
-            if (other->y.h.i - x > obj->y.h.i + obj->unk70) {
+            if (other->y.h.i - x > obj->y.h.i + obj->boxHalfH) {
                 break;
             }
-            obj->y.h.i = other->y.h.i - x - obj->unk70;
-            if (obj->unk9C & 1) {
+            obj->y.h.i = other->y.h.i - x - obj->boxHalfH;
+            if (obj->groundState & 1) {
                 break;
             }
             Sound_PlayGetChannel(160);
-            obj->unk9C = 1;
-            obj->unkB0 = 0;
+            obj->groundState = 1;
+            obj->slopeAngle = 0;
             obj->y.h.frac = 0;
             if (obj->state == 1) {
                 if (obj->substate == 4 || obj->substate == 65) {
@@ -412,7 +412,7 @@ void x10_SelectHitReactSubtypeContact(Obj *obj, Obj *other) {
                 other->state = 2;
                 other->substate = 2;
                 other->substate2 = 0;
-            } else if (other->unk9C) {
+            } else if (other->groundState) {
                 other->onFlaggedCell = 0;
                 Effect_Spawn(1, obj->x.h.i, obj->y.h.i, obj->z.h.i);
             } else {
@@ -432,7 +432,7 @@ void x10_SelectHitReactSubtypeContact(Obj *obj, Obj *other) {
                 *(s16 *)obj->padA8 = 0x4FF;
             }
         }
-        if (other->unk9C && other->health) {
+        if (other->groundState && other->health) {
             other->onFlaggedCell = 0;
         }
     }
@@ -461,7 +461,7 @@ void x10_LinkOnCloseHitPut(Obj *obj, Obj *other) {
         }
         return;
     }
-    if (!other->unk9C && other->subtype < 2 && other->state == 1) {
+    if (!other->groundState && other->subtype < 2 && other->state == 1) {
 #ifdef VERSION_JP
         if (!(other->active & 2) && !(obj->active & 2)) {
 #else
@@ -476,7 +476,7 @@ void x10_LinkOnCloseHitPut(Obj *obj, Obj *other) {
         }
         return;
     }
-    switch (obj->unkAC) {
+    switch (obj->actionId) {
     case 1:
         if ((s16)hit < 3) {
             other->active = 2;
@@ -489,7 +489,7 @@ void x10_LinkOnCloseHitPut(Obj *obj, Obj *other) {
 #else
             *(Obj **)obj->padE4 = other;
 #endif
-            obj->unkAC = 2;
+            obj->actionId = 2;
             Effect_Spawn(2, obj->x.h.i, obj->y.h.i, obj->z.h.i);
             break;
         }
@@ -547,15 +547,15 @@ void x10_ResolveSideTopBottomContacts(Obj *obj, Obj *other) {
     if ((u16)(obj->xRef2->h.i - other->xRef2->h.i + 45) > 90) {
         return;
     }
-    width = other->unk6C + obj->unk6C;
+    width = other->boxHalfW + obj->boxHalfW;
     dx = obj->xRef->h.i - other->xRef->h.i;
-    if ((u16)(dx + width) > other->unk6E + obj->unk6E) {
+    if ((u16)(dx + width) > other->boxW + obj->boxW) {
         return;
     }
     y = (u16)obj->y.h.i - (u16)other->y.h.i;
-    height = y + ((u16)other->unk70 + (u16)obj->unk70);
+    height = y + ((u16)other->boxHalfH + (u16)obj->boxHalfH);
     dy = y;
-    if ((u16)height > obj->unk72 + other->unk72) {
+    if ((u16)height > obj->boxH + other->boxH) {
         return;
     }
     originalX = dx;
@@ -564,7 +564,7 @@ void x10_ResolveSideTopBottomContacts(Obj *obj, Obj *other) {
         dx = -dx;
         width = -width;
     } else {
-        width = (other->unk6E - other->unk6C) + (obj->unk6E - obj->unk6C);
+        width = (other->boxW - other->boxHalfW) + (obj->boxW - obj->boxHalfW);
         offset = width;
     }
     if ((u16)(offset - dx) < 5) {
@@ -582,10 +582,10 @@ void x10_ResolveSideTopBottomContacts(Obj *obj, Obj *other) {
             Contact_DecTimer98((u8 *)obj, 2);
         }
     } else if (dy <= 0) {
-        if (obj->unkAC == 2) {
-            obj->y.h.i = other->y.h.i - (other->unk70 + obj->unk70);
+        if (obj->actionId == 2) {
+            obj->y.h.i = other->y.h.i - (other->boxHalfH + obj->boxHalfH);
             obj->y.h.frac = 0;
-            obj->unk69 = 1;
+            obj->hitFlag = 1;
         } else if (!(obj->active & 2)) {
             if (other->scriptControl) {
 #ifndef VERSION_JP
@@ -594,9 +594,9 @@ void x10_ResolveSideTopBottomContacts(Obj *obj, Obj *other) {
                     parent = other->parent;
                     child = other->child;
                     other->scriptControl = 0;
-                    other->unk69 = 1;
-                    parent->unk69 = 1;
-                    child->unk69 = 1;
+                    other->hitFlag = 1;
+                    parent->hitFlag = 1;
+                    child->hitFlag = 1;
                     other->active = 2;
                     parent->active = 2;
                     child->active = 2;
@@ -617,21 +617,21 @@ void x10_ResolveSideTopBottomContacts(Obj *obj, Obj *other) {
                 Contact_DecTimer98((u8 *)obj, 2);
             }
         } else {
-            obj->y.h.i = other->y.h.i - (other->unk70 + obj->unk70);
+            obj->y.h.i = other->y.h.i - (other->boxHalfH + obj->boxHalfH);
             obj->y.h.frac = 0;
-            obj->unk69 = 1;
+            obj->hitFlag = 1;
             if (!obj->unkA6) {
                 if (originalX >= 0) {
                     obj->unkBE = 8;
-                    obj->unkB0 = 2;
+                    obj->slopeAngle = 2;
                 } else {
                     obj->unkBE = 9;
-                    obj->unkB0 = -2;
+                    obj->slopeAngle = -2;
                 }
             }
         }
     } else {
-        obj->y.h.i = other->y.h.i + ((other->unk72 - other->unk70) + (obj->unk72 - obj->unk70));
+        obj->y.h.i = other->y.h.i + ((other->boxH - other->boxHalfH) + (obj->boxH - obj->boxHalfH));
         if (obj->velY2 < 0) {
             obj->velY2 = 0;
         }
@@ -659,47 +659,47 @@ void x10_ProjectObjCircularBoundCarry(Obj *obj, Obj *other) {
     {
         u16 x0 = obj->xRef->h.i;
         u16 x1 = other->xRef->h.i;
-        register u16 b0 __asm__("$2") = other->unk6C;
+        register u16 b0 __asm__("$2") = other->boxHalfW;
         dx = x0 - x1;
-        if ((u16)(b0 + dx) > other->unk6E) {
+        if ((u16)(b0 + dx) > other->boxW) {
             return;
         }
         x0 = obj->y.h.i;
         x1 = other->y.h.i;
-        b0 = other->unk70;
+        b0 = other->boxHalfH;
         dy = x0 - x1;
-        if ((u16)(b0 + dy) > other->unk72) {
+        if ((u16)(b0 + dy) > other->boxH) {
             return;
         }
     }
     x = (s16)dx;
     y = (s16)dy;
     distance = SquareRoot0((u32)(x * x) + (u32)(y * y));
-    if (distance < other->unk6C) {
+    if (distance < other->boxHalfW) {
         angle = ratan2(y, x);
-        obj->y.w = other->y.w + ((rsin(angle) * other->unk6C) << 4);
-        obj->xRef->w = other->xRef->w + ((rcos(angle) * other->unk6C) << 4);
-        other->unk69 = 1;
+        obj->y.w = other->y.w + ((rsin(angle) * other->boxHalfW) << 4);
+        obj->xRef->w = other->xRef->w + ((rcos(angle) * other->boxHalfW) << 4);
+        other->hitFlag = 1;
         other->velX2 = dx;
         other->velY2 = dy;
         if (g_GameState.unk98B & 0x40) {
-            if (!(obj->unk9C & 1)) {
+            if (!(obj->groundState & 1)) {
                 if ((u32)((angle & 0xFFF) - 0x901) < 0x5FF) {
                     obj->xRef->w += other->velX << 7;
-                    obj->unkB0 = 0;
+                    obj->slopeAngle = 0;
                     obj->y.h.frac = 0;
-                    obj->unk69 = 1;
+                    obj->hitFlag = 1;
                     obj->velY2 = 0;
                 } else if (obj->velY2 < 0) {
                     obj->velY2 = 0;
                 }
             }
-        } else if (!(obj->unk9C & 1) && obj->y.h.i < -955) {
+        } else if (!(obj->groundState & 1) && obj->y.h.i < -955) {
             if ((u32)((angle & 0xFFF) - 0x901) < 0x5FF) {
                 obj->xRef->w += other->velX << 7;
-                obj->unkB0 = 0;
+                obj->slopeAngle = 0;
                 obj->y.h.frac = 0;
-                obj->unk69 = 1;
+                obj->hitFlag = 1;
                 obj->velY2 = 0;
             }
         }
@@ -717,15 +717,15 @@ void x10_ProjectObjCircularBoundCarry(Obj *obj, Obj *other) {
     coord = obj->xRef->h.i;
     center = other->xRef->h.i;
     dx = coord - center;
-    bound = other->unk6C + dx;
-    if ((u16)bound >= other->unk6E) {
+    bound = other->boxHalfW + dx;
+    if ((u16)bound >= other->boxW) {
         return;
     }
     coord = obj->y.h.i;
     center = other->y.h.i;
     dy = coord - center;
-    bound = other->unk70 + dy;
-    if ((u16)bound >= other->unk72) {
+    bound = other->boxHalfH + dy;
+    if ((u16)bound >= other->boxH) {
         return;
     }
     x = (s16)dx;
@@ -734,77 +734,77 @@ void x10_ProjectObjCircularBoundCarry(Obj *obj, Obj *other) {
     if (y >= -7) {
         distance += 2;
     }
-    if (distance < other->unk6C) {
+    if (distance < other->boxHalfW) {
         angle = ratan2(y, x);
-        obj->y.w = other->y.w + ((rsin(angle) * other->unk6C) << 4);
-        obj->xRef->w = other->xRef->w + ((rcos(angle) * other->unk6C) << 4);
-        other->unk69 = 1;
+        obj->y.w = other->y.w + ((rsin(angle) * other->boxHalfW) << 4);
+        obj->xRef->w = other->xRef->w + ((rcos(angle) * other->boxHalfW) << 4);
+        other->hitFlag = 1;
         other->velX2 = dx;
         other->velY2 = dy;
         if (g_GameState.unk98B & 0x40) {
-            if (!(obj->unk9C & 1)) {
+            if (!(obj->groundState & 1)) {
                 if ((u32)((angle & 0xFFF) - 0x901) < 0x5FF) {
                     if (other->velX > 0) {
                         if (obj->unkA6 == 2) {
-                            other->unk69 = 0;
+                            other->hitFlag = 0;
                             other->velX2 = 0;
                             other->velY2 = 0;
-                            other->unk69 = 0;
-                            obj->unkB0 = 0;
+                            other->hitFlag = 0;
+                            obj->slopeAngle = 0;
                             obj->y.h.frac = 0;
-                            obj->unk69 = 1;
+                            obj->hitFlag = 1;
                             obj->velY2 = 0;
                             return;
                         }
                     } else if (obj->unkA6 == 3) {
-                        other->unk69 = 0;
+                        other->hitFlag = 0;
                         other->velX2 = 0;
                         other->velY2 = 0;
-                        other->unk69 = 0;
-                        obj->unkB0 = 0;
+                        other->hitFlag = 0;
+                        obj->slopeAngle = 0;
                         obj->y.h.frac = 0;
-                        obj->unk69 = 1;
+                        obj->hitFlag = 1;
                         obj->velY2 = 0;
                         return;
                     }
                     obj->xRef->w += other->velX << 5;
-                    obj->unkB0 = 0;
+                    obj->slopeAngle = 0;
                     obj->y.h.frac = 0;
-                    obj->unk69 = 1;
+                    obj->hitFlag = 1;
                     obj->velY2 = 0;
                 } else if (obj->velY2 < 0) {
                     obj->velY2 = 0;
                 }
             }
-        } else if (!(obj->unk9C & 1) && obj->y.h.i < -955) {
+        } else if (!(obj->groundState & 1) && obj->y.h.i < -955) {
             if ((u32)((angle & 0xFFF) - 0x901) < 0x5FF) {
                 if (other->velX > 0) {
                     if (obj->unkA6 == 2) {
-                        other->unk69 = 0;
+                        other->hitFlag = 0;
                         other->velX2 = 0;
                         other->velY2 = 0;
-                        other->unk69 = 0;
-                        obj->unkB0 = 0;
+                        other->hitFlag = 0;
+                        obj->slopeAngle = 0;
                         obj->y.h.frac = 0;
-                        obj->unk69 = 1;
+                        obj->hitFlag = 1;
                         obj->velY2 = 0;
                         return;
                     }
                 } else if (obj->unkA6 == 3) {
-                    other->unk69 = 0;
+                    other->hitFlag = 0;
                     other->velX2 = 0;
                     other->velY2 = 0;
-                    other->unk69 = 0;
-                    obj->unkB0 = 0;
+                    other->hitFlag = 0;
+                    obj->slopeAngle = 0;
                     obj->y.h.frac = 0;
-                    obj->unk69 = 1;
+                    obj->hitFlag = 1;
                     obj->velY2 = 0;
                     return;
                 }
                 obj->xRef->w += other->velX << 5;
-                obj->unkB0 = 0;
+                obj->slopeAngle = 0;
                 obj->y.h.frac = 0;
-                obj->unk69 = 1;
+                obj->hitFlag = 1;
                 obj->velY2 = 0;
             }
         }
@@ -817,15 +817,15 @@ void x10_RunHitReactObjTarget(Obj *obj, Obj *other) {
     if ((u16)((u16)obj->xRef2->h.i - (u16)other->xRef2->h.i + 45) < 91) {
         s32 dx = (u16)obj->xRef->h.i - (u16)other->xRef->h.i;
 
-        if ((u16)(other->unk6C + dx) <= other->unk6E) {
+        if ((u16)(other->boxHalfW + dx) <= other->boxW) {
             s32 dy = (u16)obj->y.h.i - (u16)other->y.h.i;
 
-            if ((u16)(other->unk70 + dy) <= other->unk72) {
+            if ((u16)(other->boxHalfH + dy) <= other->boxH) {
                 s32 x = (s16)dx;
                 s32 y = (s16)dy;
                 s32 distance = SquareRoot0((u32)(x * x) + (u32)(y * y));
 
-                if (distance <= other->unk6C) {
+                if (distance <= other->boxHalfW) {
                     Contact_ApplyResponseA((u8 *)obj, (u8 *)other);
                 }
             }
@@ -859,8 +859,8 @@ void x10_ObjsHeightDependentOffsetSelect(Obj *obj, Obj *other) {
         return;
     }
     dy = (u16)obj->y.h.i - (u16)other->y.h.i;
-    distance = dy + ((u16)other->unk70 + (u16)obj->unk70);
-    if ((u16)distance > obj->unk72 + other->unk72) {
+    distance = dy + ((u16)other->boxHalfH + (u16)obj->boxHalfH);
+    if ((u16)distance > obj->boxH + other->boxH) {
         return;
     }
     height = -dy - 24;
@@ -871,16 +871,16 @@ void x10_ObjsHeightDependentOffsetSelect(Obj *obj, Obj *other) {
     }
     distance = offset[height >> 3];
     dx = obj->xRef->h.i - (other->xRef->h.i + distance);
-    width = other->unk6C + obj->unk6C;
-    if ((u16)(dx + width) > other->unk6E + obj->unk6E) {
+    width = other->boxHalfW + obj->boxHalfW;
+    if ((u16)(dx + width) > other->boxW + obj->boxW) {
         return;
     }
     if ((s16)dx < 0) {
         side = -width;
     } else {
-        side = (other->unk6E - other->unk6C) + (obj->unk6E - obj->unk6C);
+        side = (other->boxW - other->boxHalfW) + (obj->boxW - obj->boxHalfW);
     }
-    height = other->unk70 + obj->unk70;
+    height = other->boxHalfH + obj->boxHalfH;
     if ((u16)height - rise > 8) {
         obj->xRef->h.i = side + (other->xRef->h.i + distance);
         if (side < 0) {
@@ -888,19 +888,19 @@ void x10_ObjsHeightDependentOffsetSelect(Obj *obj, Obj *other) {
         } else {
             obj->unkA6 = 3;
         }
-    } else if (obj->unk9C & 1) {
+    } else if (obj->groundState & 1) {
         obj->xRef->h.i = side + (other->xRef->h.i + distance);
     } else {
         obj->y.h.i = other->y.h.i - height;
         obj->y.h.frac = 0;
-        obj->unk69 = 1;
-        other->unk69 = 1;
+        obj->hitFlag = 1;
+        other->hitFlag = 1;
         if (side >= 0) {
             obj->unkBE = 8;
-            obj->unkB0 = 2;
+            obj->slopeAngle = 2;
         } else {
             obj->unkBE = 9;
-            obj->unkB0 = -2;
+            obj->slopeAngle = -2;
         }
     }
 }
@@ -925,19 +925,19 @@ void x10_TestPtOutlineAttachOn(Obj *p, Obj *other) {
     if ((u16)(obj->xRef2->h.i - other->xRef2->h.i + 45) >= 91) {
         return;
     }
-    center = other->unk34;
+    center = other->originY;
 #ifdef VERSION_JP
     dy = *(u16 *)((u8 *)obj + 0xDA) - center;
 #else
     dy = *(u16 *)(obj->padE4 + 6) - center;
 #endif
-    distance = dy + other->unk38;
-    if ((u16)distance > other->unk38) {
+    distance = dy + other->originZ;
+    if ((u16)distance > other->originZ) {
         return;
     }
     height = -dy;
     distance = (u16)D_8012E618[height >> 3];
-    left = other->unk6C;
+    left = other->boxHalfW;
     x = (u16)other->xRef->h.i + distance;
 #ifdef VERSION_JP
     dx = left + (*(u16 *)((u8 *)obj + 0xD8) - x);
@@ -945,8 +945,8 @@ void x10_TestPtOutlineAttachOn(Obj *p, Obj *other) {
     dx = left + (*(u16 *)(obj->padE4 + 4) - x);
 #endif
     pos = (s16)distance;
-    other->unk30 = pos;
-    extent = other->unk6E;
+    other->originX = pos;
+    extent = other->boxW;
     dx = (u16)dx;
     /* Preserve the width across the bounds test. */
     do {
@@ -961,7 +961,7 @@ void x10_TestPtOutlineAttachOn(Obj *p, Obj *other) {
         side = -left;
     }
     obj->xRef->h.i = side + (other->xRef->h.i + distance);
-    obj->unk9E = 7;
+    obj->contactState = 7;
     obj->unkB8 = side;
     obj->unkBA = obj->y.h.i - other->y.h.i;
     obj->velY2 = 0;
@@ -984,8 +984,8 @@ void x10_CheckHeightDependentContactBounds(Obj *obj, Obj *other) {
         return;
     }
     dy = (u16)obj->y.h.i - (u16)other->y.h.i;
-    distance = dy + ((u16)other->unk70 + (u16)obj->unk70);
-    if ((u16)distance > obj->unk72 + other->unk72) {
+    distance = dy + ((u16)other->boxHalfH + (u16)obj->boxHalfH);
+    if ((u16)distance > obj->boxH + other->boxH) {
         return;
     }
     height = -dy - 24;
@@ -995,8 +995,8 @@ void x10_CheckHeightDependentContactBounds(Obj *obj, Obj *other) {
     }
     distance = (u16)offset[height >> 3];
     dx = obj->xRef->h.i - (other->xRef->h.i + distance) +
-         (other->unk6C + obj->unk6C);
-    if ((u16)dx <= other->unk6E + obj->unk6E) {
+         (other->boxHalfW + obj->boxHalfW);
+    if ((u16)dx <= other->boxW + obj->boxW) {
         if (Contact_ApplyResponseA((u8 *)obj, (u8 *)other)) {
             other->dirFlags = obj->dirFlags & 1;
         }
@@ -1021,15 +1021,15 @@ s32 x10_TestRotSegObjsNarrower(Obj *obj, Obj *other, u8 mode, s32 angle) {
         return 0;
     }
     rx = obj->xRef->h.i - other->xRef->h.i;
-    ax = other->unk6C + rx;
+    ax = other->boxHalfW + rx;
     dx = rx;
-    if ((u16)ax > other->unk6E) {
+    if ((u16)ax > other->boxW) {
         return 0;
     }
     ry = obj->y.h.i - other->y.h.i;
-    ay = other->unk6C + ry;
+    ay = other->boxHalfW + ry;
     dy = ry;
-    if ((u16)ay > other->unk6E) {
+    if ((u16)ay > other->boxW) {
         return 0;
     }
 
@@ -1050,8 +1050,8 @@ s32 x10_TestRotSegObjsNarrower(Obj *obj, Obj *other, u8 mode, s32 angle) {
         }
         /* fall through */
     case 0:
-        vx = (rcos(angle) * other->unk6C) >> 12;
-        vy = (rsin(angle) * other->unk6C) >> 12;
+        vx = (rcos(angle) * other->boxHalfW) >> 12;
+        vy = (rsin(angle) * other->boxHalfW) >> 12;
         break;
     }
 
@@ -1105,32 +1105,32 @@ s32 x10_TestRotSegObjsNarrower(Obj *obj, Obj *other, u8 mode, s32 angle) {
         pad = 4;
         otherY = other->y.h.i;
         if (obj->y.h.i < otherY - y) {
-            if (otherY - (y + pad) > obj->y.h.i + obj->unk72 - obj->unk70) {
+            if (otherY - (y + pad) > obj->y.h.i + obj->boxH - obj->boxHalfH) {
                 return 3;
             }
-            obj->y.h.i = otherY - (y + pad) - (obj->unk72 - obj->unk70);
-            obj->unk69 = 1;
+            obj->y.h.i = otherY - (y + pad) - (obj->boxH - obj->boxHalfH);
+            obj->hitFlag = 1;
         } else {
-            if (otherY - (y - pad) < obj->y.h.i - obj->unk70) {
+            if (otherY - (y - pad) < obj->y.h.i - obj->boxHalfH) {
                 return 3;
             }
-            obj->y.h.i = obj->unk70 + (otherY - (y - pad));
+            obj->y.h.i = obj->boxHalfH + (otherY - (y - pad));
         }
     } else {
         pad = 12;
         otherX = other->xRef->h.i;
         if (otherX + x < obj->xRef->h.i) {
-            if (otherX + (x + pad) < obj->xRef->h.i - obj->unk6C) {
+            if (otherX + (x + pad) < obj->xRef->h.i - obj->boxHalfW) {
                 return 3;
             }
-            obj->xRef->h.i = obj->unk6C + (otherX + (x + pad));
-            obj->unk9D = 3;
+            obj->xRef->h.i = obj->boxHalfW + (otherX + (x + pad));
+            obj->wallFlags = 3;
         } else {
-            if (otherX + (x - pad) > obj->xRef->h.i + (obj->unk6E - obj->unk6C)) {
+            if (otherX + (x - pad) > obj->xRef->h.i + (obj->boxW - obj->boxHalfW)) {
                 return 3;
             }
-            obj->xRef->h.i = otherX + (x - pad) - (obj->unk6E - obj->unk6C);
-            obj->unk9D = 2;
+            obj->xRef->h.i = otherX + (x - pad) - (obj->boxW - obj->boxHalfW);
+            obj->wallFlags = 2;
         }
     }
     /* The caller ignores the return value on contact. */
@@ -1141,15 +1141,15 @@ void x10_TestRotSegAxesSubtypes(Obj *obj, Obj *other) {
     /* A byte view keeps the subtype argument separate from the switch load. */
     switch (((u8 *)other)[3]) {
     case 0:
-        x10_TestRotSegObjsNarrower(obj, other, 0, other->unk30);
+        x10_TestRotSegObjsNarrower(obj, other, 0, other->originX);
         return;
     case 1:
     case 2:
-        x10_TestRotSegObjsNarrower(obj, other, other->subtype, other->unk30);
-        x10_TestRotSegObjsNarrower(obj, other, 2, (other->unk30 + 0x400) & 0xFFF);
+        x10_TestRotSegObjsNarrower(obj, other, other->subtype, other->originX);
+        x10_TestRotSegObjsNarrower(obj, other, 2, (other->originX + 0x400) & 0xFFF);
         return;
     }
-    x10_TestRotSegObjsNarrower(obj, other, 2, other->unk30);
+    x10_TestRotSegObjsNarrower(obj, other, 2, other->originX);
 }
 
 /* Push the object out to the other object's radius and flag contact. */
@@ -1157,19 +1157,19 @@ void x10_PushObjOutObjsRad(Obj *obj, Obj *other) {
     if ((u16)(obj->xRef2->h.i - other->xRef2->h.i + 45) <= 90) {
         s32 dx = (u16)obj->xRef->h.i - (u16)other->xRef->h.i;
 
-        if ((u16)(other->unk6C + dx) <= other->unk6E) {
+        if ((u16)(other->boxHalfW + dx) <= other->boxW) {
             s32 dy = (u16)obj->y.h.i - (u16)other->y.h.i;
 
-            if ((u16)(other->unk70 + dy) <= other->unk72) {
+            if ((u16)(other->boxHalfH + dy) <= other->boxH) {
                 s32 x = (s16)dx;
                 s32 y = (s16)dy;
                 s32 distance = SquareRoot0((u32)(x * x) + (u32)(y * y));
 
-                if (distance < other->unk6C) {
+                if (distance < other->boxHalfW) {
                     s16 angle = ratan2(y, x);
-                    obj->y.w = other->y.w + ((rsin(angle) * other->unk6C) << 4);
-                    obj->xRef->w = other->xRef->w + ((rcos(angle) * other->unk6C) << 4);
-                    obj->unk69 = 1;
+                    obj->y.w = other->y.w + ((rsin(angle) * other->boxHalfW) << 4);
+                    obj->xRef->w = other->xRef->w + ((rcos(angle) * other->boxHalfW) << 4);
+                    obj->hitFlag = 1;
                 }
             }
         }
@@ -1188,29 +1188,29 @@ void x10_SetUpThreeLinkedParts(Obj *obj) {
     case 0: {
         s16 *bounds;
         s32 height;
-        obj->unk1E = 12;
+        obj->tpage = 12;
         obj->dirFlags = 1;
-        obj->unkD = 0;
-        obj->unkA = 2;
+        obj->renderFlags = 0;
+        obj->drawMode = 2;
         obj->anim = D_8013104C[obj->subtype];
         obj->model = D_1F8002D4[0];
         /* Fetch the bounds index independently of the animation and subtype switch. */
         bounds = D_8012E698[*(volatile u8 *)&obj->subtype];
-        obj->unk6C = *bounds++;
-        obj->unk6E = *bounds++;
-        obj->unk70 = *bounds++;
-        obj->unk72 = *bounds++;
+        obj->boxHalfW = *bounds++;
+        obj->boxW = *bounds++;
+        obj->boxHalfH = *bounds++;
+        obj->boxH = *bounds++;
         height = obj->y.h.i;
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->rotX = 0;
+        obj->rotY = 0;
         obj->rot = 0;
         obj->brightness = 0;
         obj->scriptControl = 0;
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         obj->onFlaggedCell = 0;
         obj->substate = 0;
         obj->substate2 = 0;
-        obj->unk34 = height;
+        obj->originY = height;
         obj->state++;
         switch (obj->subtype) {
         case 0:
@@ -1259,7 +1259,7 @@ void x10_SetUpThreeLinkedParts(Obj *obj) {
         case 3: x10_RunUpdateOnObjChild(obj); break;
         }
         obj->onFlaggedCell = 0;
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         break;
     case 2:
         obj->state = state + 1;

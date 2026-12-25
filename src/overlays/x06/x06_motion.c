@@ -55,20 +55,20 @@ void x06_ChooseResultScriptAdvanceDialog(Obj *obj) {
             break;
         }
         obj->active = 2;
-        obj->unk1E = 8;
+        obj->tpage = 8;
         obj->unkB6 = 0;
-        obj->unkD = 1;
-        obj->unk8 = GetClut(144, 480);
+        obj->renderFlags = 1;
+        obj->clut = GetClut(144, 480);
         /* Load both resources before storing either pointer. */
         model = D_1F8002C8[3];
         anim = D_80121FBC[0];
         obj->model = model;
         obj->anim = anim;
         Anim_ReloadCountdown(obj);
-        obj->unkA = 0;
+        obj->drawMode = 0;
         obj->depth = 0;
         obj->dirFlags = 0;
-        obj->unk28 = D_800771FC;
+        obj->moveTable = D_800771FC;
         obj->timer = 0;
         obj->substate = 0;
         obj->state++;
@@ -221,7 +221,7 @@ void x06_ChooseResultScriptAdvanceDialog(Obj *obj) {
             obj->unkB6++;
             break;
         case 14:
-            g_Player.unkB2 = 0;
+            g_Player.moveSpeed = 0;
             g_Player.state = 1;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -302,17 +302,17 @@ void x06_AnimObjSpinArcRelease(Obj *obj) {
     switch (state) {
     case 0:
         obj->state = state + 1;
-        obj->unkD = 0;
-        obj->unk1E = 3;
+        obj->renderFlags = 0;
+        obj->tpage = 3;
         obj->depth = 0xF0;
-        obj->unkA = 2;
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->drawMode = 2;
+        obj->rotX = 0;
+        obj->rotY = 0;
         obj->rot = 0;
-        obj->unk6C = 16;
-        obj->unk6E = 32;
-        obj->unk70 = 16;
-        obj->unk72 = 32;
+        obj->boxHalfW = 16;
+        obj->boxW = 32;
+        obj->boxHalfH = 16;
+        obj->boxH = 32;
         obj->model = D_1F8002C8[2];
         obj->anim = D_80122360[obj->variant];
         Anim_ReloadCountdown(obj);
@@ -333,11 +333,11 @@ void x06_AnimObjSpinArcRelease(Obj *obj) {
 #endif
         switch (obj->substate) {
         case 0:
-            obj->unkB = 1;
+            obj->fixedDepth = 1;
             obj->depth = 4;
             obj->active = 2;
             obj->velY = -1024;
-            obj->unk28 = D_8007722C;
+            obj->moveTable = D_8007722C;
             obj->substate++;
             obj->anim = D_80122360[3];
             Anim_ReloadCountdown(obj);

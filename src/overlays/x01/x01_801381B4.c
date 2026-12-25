@@ -7,7 +7,7 @@ void x01_StartFirstEventVariantAnim(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->depth = -6;
-        *(s16 *)&obj->unkAC = 16;
+        *(s16 *)&obj->actionId = 16;
         obj->substate2++;
         obj->dirFlags = 1 - obj->dirFlags;
         obj->anim = D_8013EE08[16];
@@ -20,7 +20,7 @@ void x01_StartFirstEventVariantAnim(Obj *obj) {
         break;
     case 2:
         obj->depth = -6;
-        *(s16 *)&obj->unkAC = 8;
+        *(s16 *)&obj->actionId = 8;
         obj->substate2++;
         obj->dirFlags = 1 - obj->dirFlags;
         obj->anim = D_8013EE08[8];
@@ -37,7 +37,7 @@ void x01_StartFirstEventVariantAnim(Obj *obj) {
         }
         break;
     case 4:
-        *(s16 *)&obj->unkAC = 14;
+        *(s16 *)&obj->actionId = 14;
         obj->substate2++;
         obj->anim = D_8013EE08[14];
         Anim_ReloadCountdown(obj);
@@ -53,7 +53,7 @@ void x01_StartFirstEventVariantAnim(Obj *obj) {
         }
         break;
     case 6:
-        *(s16 *)&obj->unkAC = 9;
+        *(s16 *)&obj->actionId = 9;
         obj->substate2++;
         obj->anim = D_8013EE08[9];
         Anim_ReloadCountdown(obj);
@@ -68,7 +68,7 @@ void x01_StartFirstEventVariantAnim(Obj *obj) {
         }
         break;
     case 8:
-        *(s16 *)&obj->unkAC = 12;
+        *(s16 *)&obj->actionId = 12;
         obj->substate2++;
         obj->anim = D_8013EE08[12];
         Anim_ReloadCountdown(obj);
@@ -98,7 +98,7 @@ void x01_StartSecondEventVariantAnim(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->depth = -6;
-        *(s16 *)&obj->unkAC = 13;
+        *(s16 *)&obj->actionId = 13;
         obj->substate2++;
         obj->dirFlags = 1 - obj->dirFlags;
         obj->anim = D_8013EE08[13];
@@ -111,7 +111,7 @@ void x01_StartSecondEventVariantAnim(Obj *obj) {
         break;
     case 2:
         obj->depth = -6;
-        *(s16 *)&obj->unkAC = 8;
+        *(s16 *)&obj->actionId = 8;
         obj->substate2++;
         obj->dirFlags = 1 - obj->dirFlags;
         obj->anim = D_8013EE08[8];
@@ -128,7 +128,7 @@ void x01_StartSecondEventVariantAnim(Obj *obj) {
         }
         break;
     case 4:
-        *(s16 *)&obj->unkAC = 14;
+        *(s16 *)&obj->actionId = 14;
         obj->substate2++;
         obj->anim = D_8013EE08[14];
         Anim_ReloadCountdown(obj);
@@ -144,7 +144,7 @@ void x01_StartSecondEventVariantAnim(Obj *obj) {
         }
         break;
     case 6:
-        *(s16 *)&obj->unkAC = 9;
+        *(s16 *)&obj->actionId = 9;
         obj->substate2++;
         obj->anim = D_8013EE08[9];
         Anim_ReloadCountdown(obj);
@@ -159,7 +159,7 @@ void x01_StartSecondEventVariantAnim(Obj *obj) {
         }
         break;
     case 8:
-        *(s16 *)&obj->unkAC = 12;
+        *(s16 *)&obj->actionId = 12;
         obj->substate2++;
         obj->anim = D_8013EE08[12];
         Anim_ReloadCountdown(obj);
@@ -195,8 +195,8 @@ void x01_AltAnimFramesTimeEvent(Obj *obj) {
         break;
     case 1:
         if (!((D_1F8001F8 + D_1F800198) & 3)) {
-            *(s16 *)&obj->unkAC += 4;
-            obj->anim = D_8013EE08[*(s16 *)&obj->unkAC];
+            *(s16 *)&obj->actionId += 4;
+            obj->anim = D_8013EE08[*(s16 *)&obj->actionId];
             obj->substate++;
         }
         break;
@@ -204,14 +204,14 @@ void x01_AltAnimFramesTimeEvent(Obj *obj) {
         if (!((D_1F8001F8 + D_1F800198) & 3)) {
             if (++obj->timer >= 16) {
                 obj->substate++;
-                switch (*(s16 *)&obj->unkAC) {
+                switch (*(s16 *)&obj->actionId) {
                 case 4:
-                    *(s16 *)&obj->unkAC = 10;
+                    *(s16 *)&obj->actionId = 10;
                     obj->anim = D_8013EE08[10];
                     Anim_ReloadCountdown(obj);
                     break;
                 case 5:
-                    *(s16 *)&obj->unkAC = 11;
+                    *(s16 *)&obj->actionId = 11;
                     obj->anim = D_8013EE08[11];
                     Anim_ReloadCountdown(obj);
                     break;
@@ -220,8 +220,8 @@ void x01_AltAnimFramesTimeEvent(Obj *obj) {
                     break;
                 }
             } else {
-                *(s16 *)&obj->unkAC -= 4;
-                obj->anim = D_8013EE08[*(s16 *)&obj->unkAC];
+                *(s16 *)&obj->actionId -= 4;
+                obj->anim = D_8013EE08[*(s16 *)&obj->actionId];
                 obj->substate--;
             }
         }

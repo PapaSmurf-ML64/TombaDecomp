@@ -175,18 +175,18 @@ void info2_CharTaskC(Obj *obj) {
 
     switch (state) {
     case 0:
-        obj->unk1E = D_800FDE04[obj->subtype].unk1E;
+        obj->tpage = D_800FDE04[obj->subtype].unk1E;
         *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDE04[obj->subtype].idx];
-        obj->unkD = 1;
+        obj->renderFlags = 1;
         obj->anim = D_800FDE04[obj->subtype].anims[obj->animSelect];
         Anim_ReloadCountdown(obj);
         obj->rot = 0;
         if (obj->unkB6 != 0) {
             obj->brightness = 0;
-            obj->unk8 = 0x7FC8;
+            obj->clut = 0x7FC8;
         } else {
             obj->brightness = 0x80;
-            obj->unk8 = 0x7FC8;
+            obj->clut = 0x7FC8;
         }
         *(s8 *)&obj->depth = -0xC;
         obj->dispatchList |= 0x80;
@@ -209,25 +209,25 @@ extern STypeAttr D_800FDE34[];
 /* Object init from type table D_800FDE34 (see info2_CharInitTableFDDC4); a non-zero
    unkC sets unkD to 0x80. */
 void info2_CharInitTableFDE34(Obj *obj) {
-    obj->unk1E = D_800FDE34[obj->subtype].unk1E;
+    obj->tpage = D_800FDE34[obj->subtype].unk1E;
     *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDE34[obj->subtype].idx];
-    obj->unkD = 1;
+    obj->renderFlags = 1;
     obj->anim = D_800FDE34[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->rot = 0;
     obj->brightness = 0x80;
-    obj->unk8 = 0x7FC8;
+    obj->clut = 0x7FC8;
     if (obj->unkB6 != 0) {
         obj->brightness = 0;
-        obj->unk8 = 0x7F48;
+        obj->clut = 0x7F48;
     } else {
         obj->brightness = 0x80;
-        obj->unk8 = 0x7FC8;
+        obj->clut = 0x7FC8;
     }
     *(s8 *)&obj->depth = -0xC;
     obj->dispatchList |= 0x80;
     if (obj->variant != 0) {
-        obj->unkD = 0x80;
+        obj->renderFlags = 0x80;
     }
     obj->state++;
 }
@@ -302,11 +302,11 @@ void info2_CharInitByMode(Obj *obj) {
     u8 state, flags;
     s32 mode;
 
-    obj->unk6C = D_800FDE58[obj->subtype].box[0];
-    obj->unk6E = D_800FDE58[obj->subtype].box[1];
-    obj->unk70 = D_800FDE58[obj->subtype].box[2];
-    obj->unk72 = D_800FDE58[obj->subtype].box[3];
-    obj->unk1E = D_800FDE58[obj->subtype].unk1E;
+    obj->boxHalfW = D_800FDE58[obj->subtype].box[0];
+    obj->boxW = D_800FDE58[obj->subtype].box[1];
+    obj->boxHalfH = D_800FDE58[obj->subtype].box[2];
+    obj->boxH = D_800FDE58[obj->subtype].box[3];
+    obj->tpage = D_800FDE58[obj->subtype].unk1E;
     obj->model = D_1F8002C8[D_800FDE58[obj->subtype].idx];
     obj->anim = D_800FDE58[obj->subtype].anims[0];
     Anim_ReloadCountdown(obj);
@@ -314,7 +314,7 @@ void info2_CharInitByMode(Obj *obj) {
     flags = obj->dispatchList;
     mode = obj->unkBA;
     obj->rot = 0;
-    obj->unkD = 0;
+    obj->renderFlags = 0;
     state++;
     obj->dispatchList = flags | 0x80;
     obj->state = state;
@@ -322,9 +322,9 @@ void info2_CharInitByMode(Obj *obj) {
     case 1:
         obj->anim = D_800FDE58[obj->subtype].anims[7];
         Anim_ReloadCountdown(obj);
-        obj->unkD = 1;
+        obj->renderFlags = 1;
         /* Keep the mode-specific stores in order before checking the progress flag. */
-        *(volatile s16 *)&obj->unk8 = 0x7FC8;
+        *(volatile s16 *)&obj->clut = 0x7FC8;
         *(volatile u8 *)&obj->brightness = 127;
         if (D_8009C269) {
             obj->state = 3;
@@ -372,13 +372,13 @@ extern void **D_800FDE78;
 void info2_CharInitTableFDE70(Obj *obj) {
     *(u16 *)((u8 *)obj + 0x1E) = D_800FDE70;
     *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDE74];
-    obj->unkD = 1;
+    obj->renderFlags = 1;
     obj->dirFlags = 0;
-    obj->unk8 = 0x7FC8;
+    obj->clut = 0x7FC8;
     obj->anim = D_800FDE78[obj->variant & 0x7F];
     Anim_ReloadCountdown(obj);
     obj->brightness = 0x80;
-    obj->unkA = 0xD;
+    obj->drawMode = 0xD;
     *(s8 *)&obj->depth = -0xC;
     obj->rot = 0;
     obj->dispatchList |= 0x80;
@@ -403,13 +403,13 @@ void info2_CharTaskDraw(Obj *obj) {
     case 0:
         *(u16 *)((u8 *)obj + 0x1E) = D_800FDE70;
         *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FDE74];
-        obj->unkD = 1;
+        obj->renderFlags = 1;
         obj->dirFlags = 0;
-        obj->unk8 = 0x7FC8;
+        obj->clut = 0x7FC8;
         obj->anim = D_800FDE78[obj->variant & 0x7F];
         Anim_ReloadCountdown(obj);
         obj->brightness = 0x80;
-        obj->unkA = 0xD;
+        obj->drawMode = 0xD;
         *(s8 *)&obj->depth = -0xC;
         obj->rot = 0;
         obj->dispatchList |= 0x80;
@@ -552,11 +552,11 @@ void info2_RunInteractionA(Obj *obj) {
         g_Player.state = 1;
         g_Player.substate = 2;
         g_Player.substate2 = 0;
-        g_Player.unkAC = 3;
+        g_Player.actionId = 3;
         *flags |= 8;
-        obj->unkB0 = obj->dirFlags;
-        anim = obj->unk69 + 7;
-        obj->dirFlags = obj->unk69 - 1;
+        obj->slopeAngle = obj->dirFlags;
+        anim = obj->hitFlag + 7;
+        obj->dirFlags = obj->hitFlag - 1;
         obj->anim = D_800FDEC0[obj->subtype].anims[anim];
         Anim_Step(obj, 0);
         obj->onFlaggedCell = 2;
@@ -637,10 +637,10 @@ void info2_PatrolVertB(Obj *obj) {
         /* fall through */
     case 1:
         Anim_Tick(obj);
-        if (obj->unk69 - 1 != obj->dirFlags) {
+        if (obj->hitFlag - 1 != obj->dirFlags) {
             obj->y.w += obj->velY2 * 256;
         }
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         if ((u16)(obj->y.h.i - obj->animStartFrame) > obj->unk7A - obj->animStartFrame) {
             if (obj->xRef->h.i < obj->animIndex) {
                 obj->xRef->h.i = obj->animIndex;
@@ -679,10 +679,10 @@ void info2_PatrolHorizB(Obj *obj) {
         /* fall through */
     case 1:
         Anim_Tick(obj);
-        if (obj->unk69 - 1 != obj->dirFlags) {
+        if (obj->hitFlag - 1 != obj->dirFlags) {
             obj->xRef->w += obj->velX2 * 256;
         }
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         if ((u16)(obj->xRef->h.i - obj->animIndex) > obj->unk78 - obj->animIndex) {
             if (obj->xRef->h.i < obj->animIndex) {
                 obj->xRef->h.i = obj->animIndex;
@@ -722,11 +722,11 @@ void info2_PatrolDiagSameB(Obj *obj) {
         /* fall through */
     case 1:
         Anim_Tick(obj);
-        if (obj->unk69 - 1 != obj->dirFlags) {
+        if (obj->hitFlag - 1 != obj->dirFlags) {
             obj->xRef->w += obj->velX2 * 256;
             obj->y.w += obj->velY2 * 256;
         }
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         if ((u16)(obj->y.h.i - obj->animStartFrame) > obj->unk7A - obj->animStartFrame) {
             if (obj->xRef->h.i < obj->animIndex) {
                 obj->xRef->h.i = obj->animIndex;
@@ -767,11 +767,11 @@ void info2_PatrolDiagOppB(Obj *obj) {
         /* fall through */
     case 1:
         Anim_Tick(obj);
-        if (obj->unk69 - 1 != obj->dirFlags) {
+        if (obj->hitFlag - 1 != obj->dirFlags) {
             obj->xRef->w += obj->velX2 * 256;
             obj->y.w += obj->velY2 * 256;
         }
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         if ((u16)(obj->xRef->h.i - obj->animIndex) > obj->unk78 - obj->animIndex) {
             if (obj->xRef->h.i < obj->animIndex) {
                 obj->xRef->h.i = obj->animIndex;
@@ -870,17 +870,17 @@ extern SBoxAttr D_800FDEB8[];
 /* Object init from box/type table D_800FDEB8: collision box, attributes and
    animation (by unkB4); brightness 0x7F. */
 void info2_CharInitTableFDEB8(Obj *obj) {
-    obj->unk6C = D_800FDEB8[obj->subtype].box[0];
-    obj->unk6E = D_800FDEB8[obj->subtype].box[1];
-    obj->unk70 = D_800FDEB8[obj->subtype].box[2];
-    obj->unk72 = D_800FDEB8[obj->subtype].box[3];
-    obj->unk1E = D_800FDEB8[obj->subtype].unk1E;
+    obj->boxHalfW = D_800FDEB8[obj->subtype].box[0];
+    obj->boxW = D_800FDEB8[obj->subtype].box[1];
+    obj->boxHalfH = D_800FDEB8[obj->subtype].box[2];
+    obj->boxH = D_800FDEB8[obj->subtype].box[3];
+    obj->tpage = D_800FDEB8[obj->subtype].unk1E;
     obj->model = D_1F8002C8[D_800FDEB8[obj->subtype].idx];
     obj->anim = D_800FDEB8[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->brightness = 0x7F;
     obj->rot = 0;
-    obj->unkD = 0;
+    obj->renderFlags = 0;
     obj->dispatchList |= 0x80;
     obj->state++;
 }

@@ -120,13 +120,13 @@ void info2_DialogueThreeSpeakers(Obj *obj) {
                 D_800A539E = 0;
                 D_8009BCA7 = 1;
                 D_8009BCAA = 1;
-                obj->unk8 = 1;
+                obj->clut = 1;
                 obj->substate2++;
             }
         }
         break;
     case 1:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             first->dirFlags = 1;
             pos = *(SPos *)&g_Player.x;
             D_800A5428 = Text_CreateDefault(2, 0, &pos);
@@ -137,7 +137,7 @@ void info2_DialogueThreeSpeakers(Obj *obj) {
         if (D_800A5428->state == 2) {
             D_800A5428->state = 3;
             Audio_InvalidateAndRestart(0x32, 0);
-            obj->unk8 = 2;
+            obj->clut = 2;
             first->onFlaggedCell = 0;
             first->scriptControl = 0;
             first->substate = 0;
@@ -244,7 +244,7 @@ void info2_DialogueThreeSpeakers(Obj *obj) {
         if (D_800A5428->state == 2) {
             D_800A5428->state = 3;
             second->onFlaggedCell = 0;
-            obj->unk8 = 2;
+            obj->clut = 2;
             obj->substate2 = 9;
             second->onFlaggedCell = 0;
             D_8009BCA7 = 0;
@@ -252,21 +252,21 @@ void info2_DialogueThreeSpeakers(Obj *obj) {
             D_8009BCAA = 0;
             D_800A539C = 1;
             D_800A539D = 0;
-            obj->unk8 = 2;
+            obj->clut = 2;
             obj->substate2 = 3;
         }
         break;
     case 5:
         if (D_800A5428->state == 2) {
             D_800A5428->state = 3;
-            obj->unk8 = 2;
+            obj->clut = 2;
             third->onFlaggedCell = 0;
             D_8009BCA7 = 0;
             D_8009BCA6 = 0;
             D_8009BCAA = 0;
             D_800A539C = 1;
             D_800A539D = 0;
-            obj->unk8 = 2;
+            obj->clut = 2;
             obj->substate2 = 3;
         }
         break;
@@ -294,12 +294,12 @@ void info2_DialogueThreeSpeakers(Obj *obj) {
             D_800A5428->state = 3;
             *(volatile u16 *)&first->xRef->h.i = D_800A53D8[1];
             first->y.h.i = g_PlayerY - 4;
-            obj->unk8 = 60;
+            obj->clut = 60;
             obj->substate2++;
         }
         break;
     case 11:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             D_8009C25C = 0;
             D_8009C331 = 1;
             obj->substate2++;
@@ -412,7 +412,7 @@ void info2_PopulateAreaActorsC(Obj *parent) {
                 if (obj) {
                     obj->active = 1;
                     obj->type = kind;
-                    obj->unkA = 13;
+                    obj->drawMode = 13;
                     obj->dirFlags = p->base;
                     obj->subtype = p->subtype;
                     obj->variant = p->variant;
@@ -451,7 +451,7 @@ void info2_PopulateAreaActorsC(Obj *parent) {
             if (obj) {
                 obj->active = 1;
                 obj->type = OBJ_EFFECT_INFO2_STAGE_OBJ;
-                obj->unkA = 13;
+                obj->drawMode = 13;
                 obj->dirFlags = 0;
                 obj->subtype = p->subtype;
                 obj->variant = p->variant;
@@ -560,7 +560,7 @@ void info2_PopulateAreaActorsD(Obj *parent) {
         if (obj) {
             obj->active = 1;
             obj->type = OBJ_ENEMY_STAGE_CONTROLLER;
-            obj->unkA = 13;
+            obj->drawMode = 13;
             obj->dirFlags = p->base;
             obj->subtype = p->subtype;
             obj->variant = p->variant;
@@ -595,7 +595,7 @@ propsOnly:
             if (obj) {
                 obj->active = 1;
                 obj->type = OBJ_EFFECT_INFO2_STAGE_OBJ;
-                obj->unkA = 13;
+                obj->drawMode = 13;
                 obj->dirFlags = 0;
                 obj->subtype = p->subtype;
                 obj->variant = p->variant;

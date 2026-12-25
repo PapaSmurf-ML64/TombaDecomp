@@ -11,7 +11,7 @@ extern u16 D_801351B8[];
 #ifdef VERSION_JP
 #define JP_PROBE_AHEAD(obj, hit) \
     do { \
-        u8 _flags = (obj)->unk9D; \
+        u8 _flags = (obj)->wallFlags; \
         if ((_flags & 2) && (obj)->dirFlags == (_flags & 1)) { \
             (hit) = 1; \
         } else { \
@@ -86,9 +86,9 @@ void x03_Patrol(Obj *obj) {
             if (outside) {
             turnAfterPause:
                 obj->unkA5 = obj->substate2;
-                obj->unkB0 = 1;
+                obj->slopeAngle = 1;
                 obj->substate2 = 4;
-                obj->unk7 = 0;
+                obj->substate3 = 0;
             }
         }
         break;
@@ -100,7 +100,7 @@ void x03_Patrol(Obj *obj) {
         }
         {
 #ifdef VERSION_JP
-            u8 _flags = obj->unk9D;
+            u8 _flags = obj->wallFlags;
 #endif
             obj->unkA7 += 2;
             obj->y.w += (s16)((u16)g_SinTable[obj->unkA7] * 4);
@@ -146,9 +146,9 @@ void x03_Patrol(Obj *obj) {
                 if (outside) {
                 turnAfterWalk:
                     obj->unkA5 = obj->substate2;
-                    obj->unkB0 = 4;
+                    obj->slopeAngle = 4;
                     obj->substate2 = 4;
-                    obj->unk7 = 0;
+                    obj->substate3 = 0;
                     break;
                 }
             }
@@ -224,18 +224,18 @@ void x03_Patrol(Obj *obj) {
             if (outside) {
             turnAfterArc:
                 obj->unkA5 = obj->substate2;
-                obj->unkB0 = 4;
+                obj->slopeAngle = 4;
                 obj->substate2 = 4;
-                obj->unk7 = 0;
+                obj->substate3 = 0;
             } else if (obj->timer) {
                 obj->timer--;
             }
         }
         break;
     case 4:
-        switch (obj->unk7) {
+        switch (obj->substate3) {
         case 0:
-            obj->unk7++;
+            obj->substate3++;
             ANIMATION(obj) = 6;
             obj->anim = D_80139A4C[6];
             Anim_ReloadCountdown(obj);
@@ -247,7 +247,7 @@ void x03_Patrol(Obj *obj) {
 
                 obj->dirFlags = 1 - obj->dirFlags;
                 phase = obj->unkA5;
-                animation = obj->unkB0;
+                animation = obj->slopeAngle;
                 obj->velX2 = obj->dirFlags << 2;
                 ANIMATION(obj) = animation;
                 obj->substate2 = phase;
@@ -336,7 +336,7 @@ void x03_TurnTowardPlayerAccelDiagonally(Obj *obj) {
         } else {
             obj->substate = 1;
             obj->substate2 = 0;
-            obj->unk7 = 0;
+            obj->substate3 = 0;
         }
         break;
     case 4:
@@ -356,7 +356,7 @@ void x03_TurnTowardPlayerAccelDiagonally(Obj *obj) {
         if (--obj->timer == -1) {
             obj->substate = 1;
             obj->substate2 = 0;
-            obj->unk7 = 0;
+            obj->substate3 = 0;
         }
         break;
     }
@@ -387,7 +387,7 @@ void x03_RotTowardRandHeadingBack(Obj *obj) {
             obj->velY = 0;
         }
         obj->timer = 30;
-        obj->unk22 = 5;
+        obj->timer2 = 5;
         ANIMATION(obj) = 15;
         obj->substate2++;
         obj->anim = D_80139A4C[15];
@@ -395,8 +395,8 @@ void x03_RotTowardRandHeadingBack(Obj *obj) {
         break;
     case 1:
     case 4:
-        if (--obj->unk22 == -1) {
-            obj->unk22 = 5;
+        if (--obj->timer2 == -1) {
+            obj->timer2 = 5;
             {
                 Obj *child = Actor_AllocEnemy();
 
@@ -423,7 +423,7 @@ void x03_RotTowardRandHeadingBack(Obj *obj) {
                     obj->timer = 10;
                     obj->substate2 = 5;
                 } else {
-                    obj->unk22 = 2;
+                    obj->timer2 = 2;
                     obj->timer = 120;
                     ANIMATION(obj) = D_801351C8[obj->velX2];
                     obj->substate2++;
@@ -437,8 +437,8 @@ void x03_RotTowardRandHeadingBack(Obj *obj) {
         }
         break;
     case 2:
-        if (--obj->unk22 == -1) {
-            obj->unk22 = 2;
+        if (--obj->timer2 == -1) {
+            obj->timer2 = 2;
             {
                 /* Keep the second subtype live across allocation. */
                 register s32 subtype asm("s1") = 1;
@@ -462,7 +462,7 @@ void x03_RotTowardRandHeadingBack(Obj *obj) {
         }
         if (--obj->timer == -1) {
             obj->timer = 30;
-            obj->unk22 = 5;
+            obj->timer2 = 5;
             obj->substate2++;
         }
         break;
@@ -481,7 +481,7 @@ void x03_RotTowardRandHeadingBack(Obj *obj) {
         if (--obj->timer == -1) {
             obj->substate = 1;
             obj->substate2 = 0;
-            obj->unk7 = 0;
+            obj->substate3 = 0;
         }
         break;
     }
@@ -510,8 +510,8 @@ void x03_FollowJumpArcRiseLanding(Obj *obj) {
         phase = obj->substate2;
         facing = obj->unk7A;
         obj->velY = -1024;
-        obj->unk28 = D_80077208;
-        obj->unk9C = 1;
+        obj->moveTable = D_80077208;
+        obj->groundState = 1;
         ANIMATION(obj) = 7;
         obj->rot = 0;
         phase++;
@@ -537,8 +537,8 @@ void x03_FollowJumpArcRiseLanding(Obj *obj) {
         }
         if (obj->velY > 0 || Coll_ProbeSurfaceBelow((u8 *)obj, obj->xRef->h.i, (s16)(obj->y.h.i - 16))) {
             obj->velY = 0;
-            obj->unk9C = 2;
-            obj->unk69 = 0;
+            obj->groundState = 2;
+            obj->hitFlag = 0;
             obj->substate2++;
         }
         break;
@@ -560,13 +560,13 @@ void x03_FollowJumpArcRiseLanding(Obj *obj) {
         {
             s32 onGround;
             {
-                if (obj->unk69 == 1) {
-                    obj->unk69 = 0;
+                if (obj->hitFlag == 1) {
+                    obj->hitFlag = 0;
                     onGround = 1;
                     goto landingChecked;
                 }
                 if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
-                    obj->unk69 = 0;
+                    obj->hitFlag = 0;
                     onGround = 1;
                     goto landingChecked;
                 }
@@ -574,7 +574,7 @@ void x03_FollowJumpArcRiseLanding(Obj *obj) {
             }
         landingChecked:
             if (onGround || obj->velY > 1408) {
-                obj->unk9C = 0;
+                obj->groundState = 0;
                 obj->substate2++;
 #ifndef VERSION_JP
                 Effect_SpawnOverlaySpriteChild((u8 *)obj);
@@ -619,7 +619,7 @@ void x03_FollowJumpArcRiseLanding(Obj *obj) {
             obj->state = 1;
             obj->substate = 1;
             obj->substate2 = 0;
-            obj->unk7 = 0;
+            obj->substate3 = 0;
         }
         break;
     }
@@ -629,11 +629,11 @@ void x03_FollowJumpArcRiseLanding(Obj *obj) {
 void x03_RevVertMotionHoverTracking(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        obj->unk9C = 0;
+        obj->groundState = 0;
         Event_SetFlagAndSpawnMarker(1, 6);
         obj->depth = -7;
         obj->velY = 768;
-        obj->unk28 = D_800771F0;
+        obj->moveTable = D_800771F0;
         obj->onFlaggedCell = 0;
         obj->rot = 0;
         ANIMATION(obj) = 10;
@@ -646,8 +646,8 @@ void x03_RevVertMotionHoverTracking(Obj *obj) {
         obj->substate2++;
         obj->velY -= 32;
         obj->y.w += obj->velY * 256;
-        if (obj->unk69 == 1 || Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
-            obj->unk69 = 0;
+        if (obj->hitFlag == 1 || Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
+            obj->hitFlag = 0;
         }
         Obj_MoveXByTable(obj, obj->unk7A);
         break;
@@ -655,7 +655,7 @@ void x03_RevVertMotionHoverTracking(Obj *obj) {
         obj->substate2++;
         g_Player.substate2 = 2;
         D_800A5444 = 3;
-        g_Player.unk9C = 0;
+        g_Player.groundState = 0;
         /* fall through */
     case 3:
         obj->velY -= 32;
@@ -663,15 +663,15 @@ void x03_RevVertMotionHoverTracking(Obj *obj) {
             obj->substate2++;
         }
         obj->y.w += obj->velY * 256;
-        if (obj->unk69 == 1 || Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
-            obj->unk69 = 0;
+        if (obj->hitFlag == 1 || Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
+            obj->hitFlag = 0;
         }
         Anim_Tick(obj);
         obj->dirFlags = g_Player.dirFlags & 1;
         Obj_MoveXByFacingTable(obj);
 #ifdef VERSION_JP
         {
-            u8 flags = obj->unk9D;
+            u8 flags = obj->wallFlags;
             if (!((flags & 2) && obj->dirFlags == (flags & 1))) {
                 s16 facing = obj->dirFlags;
                 s32 step = (facing & 1) ? -16 : 16;
@@ -695,7 +695,7 @@ void x03_RevVertMotionHoverTracking(Obj *obj) {
         Obj_MoveXByFacingTable(obj);
 #ifdef VERSION_JP
         {
-            u8 flags = obj->unk9D;
+            u8 flags = obj->wallFlags;
             if (!((flags & 2) && obj->dirFlags == (flags & 1))) {
                 s16 facing = obj->dirFlags;
                 s32 step = (facing & 1) ? -16 : 16;
@@ -714,7 +714,7 @@ void x03_RevVertMotionHoverTracking(Obj *obj) {
         Obj_MoveXByFacingTable(obj);
 #ifdef VERSION_JP
         {
-            u8 flags = obj->unk9D;
+            u8 flags = obj->wallFlags;
             if (!((flags & 2) && obj->dirFlags == (flags & 1))) {
                 s16 facing = obj->dirFlags;
                 s32 step = (facing & 1) ? -16 : 16;
@@ -748,7 +748,7 @@ void x03_StartFallingAnimUpdatePlayer(Obj *obj) {
         obj->onFlaggedCell = 0;
         obj->rot = 0;
         obj->velY = 0;
-        *(s16 *)&obj->unkAC = 29;
+        *(s16 *)&obj->actionId = 29;
         obj->substate2++;
         obj->anim = D_80139A4C[29];
         Anim_ReloadCountdown(obj);
@@ -758,8 +758,8 @@ void x03_StartFallingAnimUpdatePlayer(Obj *obj) {
         obj->velY += 32;
         if (obj->velY > 768) obj->velY = 768;
         obj->y.w += obj->velY << 8;
-        if (obj->unk69 == 1 || Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
-            obj->unk69 = 0;
+        if (obj->hitFlag == 1 || Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
+            obj->hitFlag = 0;
         }
         break;
     case 2:
@@ -771,8 +771,8 @@ void x03_StartFallingAnimUpdatePlayer(Obj *obj) {
         obj->velY += 32;
         if (obj->velY > 768) obj->velY = 768;
         obj->y.w += obj->velY << 8;
-        if (obj->unk69 == 1 || Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
-            obj->unk69 = 0;
+        if (obj->hitFlag == 1 || Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16)) {
+            obj->hitFlag = 0;
         }
         break;
     case 4:
@@ -788,7 +788,7 @@ void x03_StartSubtypeAnimAccelSpin(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->active = 2;
-        obj->unkB = 1;
+        obj->fixedDepth = 1;
         obj->depth = 4;
         obj->rot = 0;
         obj->dirFlags = obj->unk7A & 1;
@@ -797,14 +797,14 @@ void x03_StartSubtypeAnimAccelSpin(Obj *obj) {
         } else {
             obj->velY = -1024;
         }
-        obj->unk28 = D_8007722C;
+        obj->moveTable = D_8007722C;
         obj->substate2++;
         if (obj->subtype == 0) {
-            *(s16 *)&obj->unkAC = 28;
+            *(s16 *)&obj->actionId = 28;
         } else {
-            *(s16 *)&obj->unkAC = 11;
+            *(s16 *)&obj->actionId = 11;
         }
-        obj->anim = D_80139A4C[*(s16 *)&obj->unkAC];
+        obj->anim = D_80139A4C[*(s16 *)&obj->actionId];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -849,14 +849,14 @@ void x03_DispatchPatrolVariantsRestoreSpawn(Obj *obj) {
             obj->unkA6 = 0;
             obj->velX2 = 0;
             obj->unkA7 = 0;
-            obj->unk6C = 8;
-            obj->unk6E = 16;
-            obj->unk70 = 8;
-            obj->unk72 = 16;
+            obj->boxHalfW = 8;
+            obj->boxW = 16;
+            obj->boxHalfH = 8;
+            obj->boxH = 16;
             model = D_1F8002DC[0];
-            obj->unk1E = 1;
-            obj->unkD = 0;
-            obj->unk69 = 0;
+            obj->tpage = 1;
+            obj->renderFlags = 0;
+            obj->hitFlag = 0;
             obj->onFlaggedCell = 0;
             obj->depth = -9;
             obj->rot = 0;
@@ -887,7 +887,7 @@ void x03_DispatchPatrolVariantsRestoreSpawn(Obj *obj) {
             break;
         }
         Obj_DispatchIfVisible(obj);
-        if (!obj->unk9E) {
+        if (!obj->contactState) {
             switch (obj->subtype) {
             case 0:
                 switch (obj->substate) {
@@ -928,11 +928,11 @@ void x03_DispatchPatrolVariantsRestoreSpawn(Obj *obj) {
 
             obj->xRef->h.i = base + jitter;
             if (--obj->pad9F[0] == 0) {
-                obj->unk9E = 0;
+                obj->contactState = 0;
                 obj->xRef->h.i = obj->lastAnimIndex;
             }
         }
-        obj->unk9D = 0;
+        obj->wallFlags = 0;
         break;
     case 2:
         if (D_8009BCAA) {
@@ -990,7 +990,7 @@ void x03_DispatchPatrolVariantsRestoreSpawn(Obj *obj) {
         break;
     case 3:
         obj->timer = 600;
-        obj->unkB = 0;
+        obj->fixedDepth = 0;
         obj->depth = -9;
         obj->rot = 0;
         obj->state++;
@@ -1008,7 +1008,7 @@ void x03_DispatchPatrolVariantsRestoreSpawn(Obj *obj) {
             obj->state = 0;
             obj->substate = 1;
             obj->substate2 = 0;
-            obj->unk7 = 0;
+            obj->substate3 = 0;
         }
         break;
     }
@@ -1027,31 +1027,31 @@ void x03_MoveSpriteRelParentAngular(Obj *obj) {
 
     switch (mode) {
     case 0:
-        obj->unk6E = 16;
-        obj->unk72 = 16;
+        obj->boxW = 16;
+        obj->boxH = 16;
         state = obj->state;
         mode = 8;
-        obj->unk6C = mode;
-        obj->unk70 = mode;
+        obj->boxHalfW = mode;
+        obj->boxHalfH = mode;
         obj->dirFlags = 1;
-        obj->unk1E = 1;
+        obj->tpage = 1;
         subtype = obj->subtype;
         obj->state = state + 1;
         obj->model = D_1F8002DC[0];
         obj->depth = -10;
-        obj->unkD = 0x80;
-        obj->unkA = 0;
-        obj->unk30 = 0;
-        obj->unk34 = 0;
+        obj->renderFlags = 0x80;
+        obj->drawMode = 0;
+        obj->originX = 0;
+        obj->originY = 0;
         if (subtype == 0) {
             obj->velX = 128;
-            *(s16 *)&obj->unkAC = 25;
+            *(s16 *)&obj->actionId = 25;
         } else {
             obj->active = 1;
             obj->velX = 1152;
-            *(s16 *)&obj->unkAC = 18;
+            *(s16 *)&obj->actionId = 18;
         }
-        obj->anim = D_80139A4C[*(s16 *)&obj->unkAC];
+        obj->anim = D_80139A4C[*(s16 *)&obj->actionId];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -1065,10 +1065,10 @@ void x03_MoveSpriteRelParentAngular(Obj *obj) {
         dy = (obj->velX * g_SinTable[obj->rot & 0xF0]) >> 4;
         x = offset[0] << 16;
         y = offset[1] << 16;
-        obj->unk30 += dx;
-        obj->unk34 += dy;
-        obj->x.w = parent->x.w + obj->unk30 + x;
-        obj->y.w = parent->y.w + obj->unk34 + y;
+        obj->originX += dx;
+        obj->originY += dy;
+        obj->x.w = parent->x.w + obj->originX + x;
+        obj->y.w = parent->y.w + obj->originY + y;
         if (Anim_Tick(obj)) obj->state++;
         Obj_DispatchIfVisible(obj);
         break;
@@ -1090,11 +1090,11 @@ void x03_InitSpriteAdvanceAnimRelease(Obj *obj) {
         u32 model;
 
         obj->state = state + 1;
-        obj->unk1E = 1;
+        obj->tpage = 1;
         model = D_1F8002DC[0];
         obj->depth = -11;
-        obj->unkD = 0x80;
-        *(u16 *)&obj->unkAC = 27;
+        obj->renderFlags = 0x80;
+        *(u16 *)&obj->actionId = 27;
         obj->model = model;
         obj->anim = D_80139AB8[0];
         Anim_ReloadCountdown(obj);

@@ -116,52 +116,52 @@ s32 Render_SelectMode(Obj *obj) {
     switch (g_Stage) {
     case 0:
         if (g_Area == 3) {
-            return obj->unkA;
+            return obj->drawMode;
         }
         break;
     case 2:
         if (g_Area != 0 && g_Area != 3) {
-            return obj->unkA;
+            return obj->drawMode;
         }
         break;
     case 6:
         if (g_Area == 1 || g_Area == 2) {
-            return obj->unkA;
+            return obj->drawMode;
         }
         break;
     case 5:
     case 8:
         if (g_Area == 1 || g_Area == 3) {
-            return obj->unkA;
+            return obj->drawMode;
         }
         break;
     case 9:
         if (g_Area != 0 && g_Area != 6) {
-            return obj->unkA;
+            return obj->drawMode;
         }
         break;
     case 10:
         if (g_Area == 8) {
-            return obj->unkA;
+            return obj->drawMode;
         }
         break;
     case 11:
     case 16:
     case 17:
-        return obj->unkA;
+        return obj->drawMode;
     case 13:
     case 19:
         if (g_Area == 1) {
-            return obj->unkA;
+            return obj->drawMode;
         }
         break;
     case 18:
         if (g_Area == 2) {
-            return obj->unkA;
+            return obj->drawMode;
         }
         break;
     }
-    if (obj->unkA < 4) {
+    if (obj->drawMode < 4) {
         switch (D_1F8001C8 & 1) {
         case 0:
             delta = D_1F8000F6 - obj->z.h.i;
@@ -170,7 +170,7 @@ s32 Render_SelectMode(Obj *obj) {
             delta = obj->x.h.i - D_1F8000EE;
             break;
         }
-        if (delta && !(obj->unkA & 1)) {
+        if (delta && !(obj->drawMode & 1)) {
 #ifdef VERSION_JP
             D_1F8002B4 = 0x1000 + delta * 7;
 #else
@@ -180,10 +180,10 @@ s32 Render_SelectMode(Obj *obj) {
                 D_1F8002B4 = 0x1000 + delta * 7;
             }
 #endif
-            return obj->unkA | 1;
+            return obj->drawMode | 1;
         }
     }
-    return obj->unkA;
+    return obj->drawMode;
 }
 
 void func_8011C234(Obj *);
@@ -219,7 +219,7 @@ void Render_DispatchObjects(void *p) {
     if (!obj->inView) {
         return;
     }
-    if ((obj->unkA & 0x10) && !PTR(obj, 0xA0)) {
+    if ((obj->drawMode & 0x10) && !PTR(obj, 0xA0)) {
         return;
     }
     if (*(s32 *)&g_Stage == 9 && g_GameState.unk2C != 32 &&
@@ -231,7 +231,7 @@ void Render_DispatchObjects(void *p) {
         return;
     }
     if (*(s32 *)&g_Stage == 6) {
-        switch (obj->unkA) {
+        switch (obj->drawMode) {
         case 0:
             func_8011C234(obj);
             break;
@@ -508,9 +508,9 @@ void Player_DrawSprite(void *obj_arg) {
         q = (WinPolyFT4 *)sp_NextPrim;
         q->code = 0x2D;
         SetSemiTrans(q, 0);
-        q->tpage = obj->unk1E;
+        q->tpage = obj->tpage;
         if (count & 2) {
-            q->clut = obj->unk8;
+            q->clut = obj->clut;
         } else {
             q->clut = obj->unkC4;
         }
@@ -522,7 +522,7 @@ void Player_DrawSprite(void *obj_arg) {
         q->v2 = q->v0 + part->height;
         q->u3 = q->u0 + part->width;
         q->v3 = q->v0 + part->height;
-        if (obj->unk9D) {
+        if (obj->wallFlags) {
             facing = (s8)D_8009B698[7];
         } else {
             facing = obj->dirFlags;
@@ -597,7 +597,7 @@ void DrawQueue_FlushPlayerList(void) {
         while (count) {
             obj = *queue++;
             count--;
-            switch (obj->unkA) {
+            switch (obj->drawMode) {
             case 0:
                 Weapon_DrawWithTrail(obj);
                 break;
@@ -619,7 +619,7 @@ void DrawQueue_FlushPlayerList(void) {
             obj = *D_1F800218++;
             D_1F800244--;
             if (obj->inView) {
-                switch (obj->unkA) {
+                switch (obj->drawMode) {
                 case 0:
                     Weapon_DrawWithTrail(obj);
                     break;
@@ -1145,7 +1145,7 @@ void Weapon_DrawWithTrail(Obj *obj) {
     }
     q = (WinPolyFT4 *)sp_NextPrim;
     q->code = 0x2D;
-    SetSemiTrans(q, obj->unkD >> 7);
+    SetSemiTrans(q, obj->renderFlags >> 7);
     {
         /* Pin u0/u1/u/u_val to v0/v1/a0/v0 to match retail mult/mflo register allocation. */
         register s32 u0 asm("v0") = D_1F8001F8 & 3;
@@ -1367,10 +1367,10 @@ void Render_DrawRotatedTintedParts(Obj *obj_arg) {
         } else {
             SetSemiTrans(q, 0);
         }
-        ((u16 *)&q->uv1)[1] = obj->unk1E;
-        ((u16 *)&q->uv0)[1] = obj->unk8;
+        ((u16 *)&q->uv1)[1] = obj->tpage;
+        ((u16 *)&q->uv0)[1] = obj->clut;
         if (obj->subtype == 0) {
-            if (obj->unkD & 0x40) {
+            if (obj->renderFlags & 0x40) {
                 q->r = 0x20;
                 q->g = 0x20;
                 q->b = 0x20;
@@ -1538,14 +1538,14 @@ void Render_DrawBillboardParts(Obj *obj) {
         }
         if (visible) {
             q->code = 0x2D;
-            SetSemiTrans(q, obj->unkD >> 7);
+            SetSemiTrans(q, obj->renderFlags >> 7);
             q->uv0 = part->uv0;
             q->uv1 = part->uv1;
             q->uv2 = part->uv2;
             q->uv3 = part->uv3;
-            ((u16 *)&q->uv1)[1] += obj->unk1E;
-            if (obj->unkD & 1) {
-                ((u16 *)&q->uv0)[1] = obj->unk8;
+            ((u16 *)&q->uv1)[1] += obj->tpage;
+            if (obj->renderFlags & 1) {
+                ((u16 *)&q->uv0)[1] = obj->clut;
             }
             {
                 u32 flag = 0x09000000;
@@ -1554,7 +1554,7 @@ void Render_DrawBillboardParts(Obj *obj) {
                 u32 *entry;
                 u32 previous;
 
-                if (obj->unkB) {
+                if (obj->fixedDepth) {
                     offset = obj->depth * 4;
                     start = (u32)(sp_CurFrameBuffer + 16);
                     if (offset < 0) {
@@ -1648,7 +1648,7 @@ void Render_DrawScaledBillboardParts(Obj *obj) {
     frame = (s16 *)obj->model + *(s16 *)obj->anim * 2;
     part = (ScreenPart *)(*(volatile s32 *)&obj->model + frame[1]);
     count = frame[0];
-    if (obj->unkA == 1) {
+    if (obj->drawMode == 1) {
         switch (D_1F8001C8 & 1) {
         case 0:
             scale = (obj->scale * ((D_1F8000F6 - obj->z.h.i) * 7 + 0x1000)) >> 12;
@@ -1737,14 +1737,14 @@ void Render_DrawScaledBillboardParts(Obj *obj) {
         }
         if (visible) {
             q->code = 0x2D;
-            SetSemiTrans(q, obj->unkD >> 7);
+            SetSemiTrans(q, obj->renderFlags >> 7);
             q->uv0 = part->uv0;
             q->uv1 = part->uv1;
             q->uv2 = part->uv2;
             q->uv3 = part->uv3;
-            ((u16 *)&q->uv1)[1] += obj->unk1E;
-            if (obj->unkD & 1) {
-                ((u16 *)&q->uv0)[1] = obj->unk8;
+            ((u16 *)&q->uv1)[1] += obj->tpage;
+            if (obj->renderFlags & 1) {
+                ((u16 *)&q->uv0)[1] = obj->clut;
             }
             {
                 u32 flag = 0x09000000;
@@ -1753,7 +1753,7 @@ void Render_DrawScaledBillboardParts(Obj *obj) {
                 u32 *entry;
                 u32 previous;
 
-                if (obj->unkB) {
+                if (obj->fixedDepth) {
                     offset = obj->depth * 4;
                     start = (u32)(sp_CurFrameBuffer + 16);
                     if (offset < 0) {
@@ -1908,14 +1908,14 @@ void Render_DrawRotatedBillboardParts(Obj *obj) {
         }
         if (visible) {
             q->code = 0x2D;
-            SetSemiTrans(q, obj->unkD >> 7);
+            SetSemiTrans(q, obj->renderFlags >> 7);
             q->uv0 = part->uv0;
             q->uv1 = part->uv1;
             q->uv2 = part->uv2;
             q->uv3 = part->uv3;
-            ((u16 *)&q->uv1)[1] += obj->unk1E;
-            if (obj->unkD & 1) {
-                ((u16 *)&q->uv0)[1] = obj->unk8;
+            ((u16 *)&q->uv1)[1] += obj->tpage;
+            if (obj->renderFlags & 1) {
+                ((u16 *)&q->uv0)[1] = obj->clut;
             }
             {
                 u32 flag = 0x09000000;
@@ -1924,7 +1924,7 @@ void Render_DrawRotatedBillboardParts(Obj *obj) {
                 u32 *entry;
                 u32 previous;
 
-                if (obj->unkB) {
+                if (obj->fixedDepth) {
                     offset = obj->depth * 4;
                     start = (u32)(sp_CurFrameBuffer + 16);
                     if (offset < 0) {
@@ -2027,7 +2027,7 @@ void Render_DrawRotScaledBillboardParts(Obj *obj) {
     part = (ScreenPart *)(*(volatile s32 *)&obj->model + frame[1]);
     D_1F800078 = frame[0];
     x = screen;
-    if (obj->unkA & 1) {
+    if (obj->drawMode & 1) {
         switch (D_1F8001C8 & 1) {
         case 0:
             scale = (obj->scale * ((D_1F8000F6 - obj->z.h.i) * 7 + 0x1000)) >> 12;
@@ -2097,14 +2097,14 @@ void Render_DrawRotScaledBillboardParts(Obj *obj) {
         }
         if (visible) {
             q->code = 0x2D;
-            SetSemiTrans(q, obj->unkD >> 7);
+            SetSemiTrans(q, obj->renderFlags >> 7);
             q->uv0 = part->uv0;
             q->uv1 = part->uv1;
             q->uv2 = part->uv2;
             q->uv3 = part->uv3;
-            ((u16 *)&q->uv1)[1] += obj->unk1E;
-            if (obj->unkD & 1) {
-                ((u16 *)&q->uv0)[1] = obj->unk8;
+            ((u16 *)&q->uv1)[1] += obj->tpage;
+            if (obj->renderFlags & 1) {
+                ((u16 *)&q->uv0)[1] = obj->clut;
             }
             {
                 u32 flag = 0x09000000;
@@ -2113,7 +2113,7 @@ void Render_DrawRotScaledBillboardParts(Obj *obj) {
                 u32 *entry;
                 u32 previous;
 
-                if (obj->unkB) {
+                if (obj->fixedDepth) {
                     offset = obj->depth * 4;
                     start = (u32)(sp_CurFrameBuffer + 16);
                     if (offset < 0) {
@@ -2225,11 +2225,11 @@ void Render_DrawMultipartSprites(Obj *obj) {
 #endif
             ((u16)p->x <= 320 || (u16)(p->x + p->w) <= 320)) {
             SetSprt(p);
-            SetSemiTrans(p, obj->unkD >> 7);
+            SetSemiTrans(p, obj->renderFlags >> 7);
             p->code |= 1;
             *(u32 *)&p->u = *(u32 *)f;
-            if (obj->unkD & 1) {
-                p->clut = obj->unk8;
+            if (obj->renderFlags & 1) {
+                p->clut = obj->clut;
             }
             AddPrim(sp_CurFrameBuffer + D_1F800074 * 4 + (obj->depth * 4 + 0x10), p);
             sp_NextPrim += sizeof(SprtPrim);
@@ -2238,7 +2238,7 @@ void Render_DrawMultipartSprites(Obj *obj) {
         n--;
     } while (n);
     mode = sp_NextPrim;
-    SetDrawMode(mode, 0, 0, obj->unk1E + tpage, 0);
+    SetDrawMode(mode, 0, 0, obj->tpage + tpage, 0);
     AddPrim(sp_CurFrameBuffer + D_1F800074 * 4 + (obj->depth * 4 + 0x10), mode);
     sp_NextPrim += 12;
 }
@@ -2314,11 +2314,11 @@ void Render_DrawShadedMultipartSprites(Obj *obj) {
 #endif
             ((u16)p->x <= 320 || (u16)(p->x + p->w) <= 320)) {
             SetSprt(p);
-            SetSemiTrans(p, obj->unkD >> 7);
+            SetSemiTrans(p, obj->renderFlags >> 7);
             p->code |= 1;
             *(u32 *)&p->u = *(u32 *)f;
-            if (obj->unkD & 1) {
-                p->clut = obj->unk8;
+            if (obj->renderFlags & 1) {
+                p->clut = obj->clut;
             }
             SetShadeTex(p, 0);
             p->r = obj->brightness;
@@ -2331,7 +2331,7 @@ void Render_DrawShadedMultipartSprites(Obj *obj) {
         n--;
     } while (n);
     mode = sp_NextPrim;
-    SetDrawMode(mode, 0, 0, obj->unk1E + tpage, 0);
+    SetDrawMode(mode, 0, 0, obj->tpage + tpage, 0);
     AddPrim(sp_CurFrameBuffer + D_1F800074 * 4 + (obj->depth * 4 + 0x10), mode);
     sp_NextPrim += 12;
 }
@@ -2399,14 +2399,14 @@ void Render_DrawProjectedQuad(Obj *obj) {
         ScreenPart *part = (ScreenPart *)(*(volatile s32 *)&obj->model + frame[1]);
 
         q->code = 0x2D;
-        SetSemiTrans(q, obj->unkD >> 7);
+        SetSemiTrans(q, obj->renderFlags >> 7);
         q->uv0 = part->uv0;
         q->uv1 = part->uv1;
         q->uv2 = part->uv2;
         q->uv3 = part->uv3;
-        ((u16 *)&q->uv1)[1] += obj->unk1E;
-        if (obj->unkD & 1) {
-            ((u16 *)&q->uv0)[1] = obj->unk8;
+        ((u16 *)&q->uv1)[1] += obj->tpage;
+        if (obj->renderFlags & 1) {
+            ((u16 *)&q->uv0)[1] = obj->clut;
         }
         {
             s32 z;
@@ -2453,7 +2453,7 @@ void DrawQueue_FlushList21C(void) {
         while (count) {
             obj = *queue++;
             count--;
-            if (obj->unkA == 13) {
+            if (obj->drawMode == 13) {
                 switch (D_800A539A) {
                 case 0:
                     Render_DrawShadedMultipartSprites(obj);
@@ -2479,7 +2479,7 @@ void DrawQueue_FlushList21C(void) {
             obj = *D_1F80021C++;
             D_1F800246--;
             if (obj->inView) {
-                if (obj->unkA == 13) {
+                if (obj->drawMode == 13) {
                     switch (D_800A539A) {
                     case 0:
                         Render_DrawShadedMultipartSprites(obj);
@@ -2835,7 +2835,7 @@ void Render_DrawScoreDigits(Obj *obj) {
             q->y2 = sy + (s16)((ScoreSlotEntry *)(i * sizeof(ScoreSlotEntry) + (u32)&slots[*(u16 *)&obj->unkC6]))->y1 / 100;
             q->x3 = q->x1;
             q->y3 = q->y2;
-            q->tpage = obj->unk1E;
+            q->tpage = obj->tpage;
             q->clut = *(u16 *)(part + 2);
             {
                 s32 z = obj->depth * 4;
@@ -2915,7 +2915,7 @@ void Render_DrawScoreDigits(Obj *obj) {
         q->y2 = sy + (s16)D_800A33C4[*(u16 *)&obj->unkC6].y1 / 100;
         q->x3 = q->x1;
         q->y3 = q->y2;
-        q->tpage = obj->unk1E;
+        q->tpage = obj->tpage;
         q->clut = *(u16 *)(part + 2);
         {
             s32 z = obj->depth * 4;
@@ -3016,14 +3016,14 @@ void Render_DrawScreenSpaceParts(Obj *obj) {
         }
         if (visible) {
             q->code = 0x2D;
-            SetSemiTrans(q, obj->unkD >> 7);
+            SetSemiTrans(q, obj->renderFlags >> 7);
             q->uv0 = part->uv0;
             q->uv1 = part->uv1;
             q->uv2 = part->uv2;
             q->uv3 = part->uv3;
-            ((u16 *)&q->uv1)[1] += obj->unk1E;
-            if (obj->unkD & 1) {
-                ((u16 *)&q->uv0)[1] = obj->unk8;
+            ((u16 *)&q->uv1)[1] += obj->tpage;
+            if (obj->renderFlags & 1) {
+                ((u16 *)&q->uv0)[1] = obj->clut;
             }
             {
                 s32 z;
@@ -3092,7 +3092,7 @@ void Text_DrawList(void *p) {
             g_TextDisplayLists[TEXT_LIST][i].id = id & 0x7FFF;
             continue;
         }
-        if ((id & 0x4000) && obj->unk22 >= 31) {
+        if ((id & 0x4000) && obj->timer2 >= 31) {
             continue;
         }
         SetSprt(spr);
@@ -3138,7 +3138,7 @@ void Text_DrawList(void *p) {
     s.r[2] = *(s16 *)&obj->unkC2;
     s.r[3] = obj->unkC4;
     sp_NextPrim += 12;
-    Gfx_DrawWindow(&s, 0, obj->unk1E);
+    Gfx_DrawWindow(&s, 0, obj->tpage);
 }
 
 /* Build a small parameter block from obj fields 0xBE..0xC4 and call Gfx_DrawWindow (probably draws a rectangle/window). */
@@ -3629,7 +3629,7 @@ void Render_DrawShadedTransQuad(Obj *obj_arg) {
         SetSemiTrans(q_arg, 1);
     }
 #endif
-    q->tpage = obj->unk1E;
+    q->tpage = obj->tpage;
     {
         /* Keep u in v0 and v in v1 across the jump2 barrier. */
         register u32 u asm("v0");
@@ -3683,7 +3683,7 @@ void Render_DrawShadedTransQuad(Obj *obj_arg) {
         u32 previous;
         u16 clut;
 
-        clut = obj->unk8;
+        clut = obj->clut;
         z = D_1F800074;
         /* Identical-arm branch collapses in jump2 after keeping flag load right before clut store. */
         if (obj) {
@@ -4019,7 +4019,7 @@ void DrawQueue_SaveOrReplay(void) {
         while (count) {
             obj = *queue++;
             count--;
-            switch (obj->unkA) {
+            switch (obj->drawMode) {
             case 0:
                 Render_DrawMultipartSprites(obj);
                 break;
@@ -4052,7 +4052,7 @@ void DrawQueue_SaveOrReplay(void) {
         while (D_1F800240) {
             obj = *D_1F80022C++;
             D_1F800240--;
-            switch (obj->unkA) {
+            switch (obj->drawMode) {
             case 0:
                 Render_DrawMultipartSprites(obj);
                 break;
@@ -4117,11 +4117,11 @@ void Render_DrawSpritePartsDepth(Obj *obj) {
 #endif
             ((u16)p->x <= 320 || (u16)(p->x + p->w) <= 320)) {
             SetSprt(p);
-            SetSemiTrans(p, obj->unkD >> 7);
+            SetSemiTrans(p, obj->renderFlags >> 7);
             p->code |= 1;
             *(u32 *)&p->u = *(u32 *)f;
-            if (obj->unkD & 1) {
-                p->clut = obj->unk8;
+            if (obj->renderFlags & 1) {
+                p->clut = obj->clut;
             }
             AddPrim(sp_CurFrameBuffer + (depth * 4 + 0xC90), p);
             sp_NextPrim += sizeof(SprtPrim);
@@ -4130,7 +4130,7 @@ void Render_DrawSpritePartsDepth(Obj *obj) {
         n--;
     } while (n);
     mode = sp_NextPrim;
-    SetDrawMode(mode, 0, 0, obj->unk1E + tpage, 0);
+    SetDrawMode(mode, 0, 0, obj->tpage + tpage, 0);
     AddPrim(sp_CurFrameBuffer + (depth * 4 + 0xC90), mode);
     sp_NextPrim += 12;
 }

@@ -205,14 +205,14 @@ void info3_EventSpriteUpdate(Obj *obj) {
         s32 variant;
 
         obj->state = state + 1;
-        ((volatile Obj *)obj)->unk1E = 15;
+        ((volatile Obj *)obj)->tpage = 15;
         model = D_1F8002F8[0];
         variant = ((volatile Obj *)obj)->variant;
-        obj->unk6C = 16;
-        obj->unk6E = 32;
-        obj->unk70 = 13;
-        obj->unk72 = 29;
-        obj->unkD = 0;
+        obj->boxHalfW = 16;
+        obj->boxW = 32;
+        obj->boxHalfH = 13;
+        obj->boxH = 29;
+        obj->renderFlags = 0;
         obj->depth = -10;
         obj->model = model;
         obj->anim = D_800F0780[variant][0];
@@ -298,10 +298,10 @@ void info3_PatrolVertical(Obj *obj) {
         /* fall through */
     case 1:
         Anim_Tick(obj);
-        if (obj->unk69 - 1 != obj->dirFlags) {
+        if (obj->hitFlag - 1 != obj->dirFlags) {
             obj->y.w += obj->velY2 * 256;
         }
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         if ((u16)(obj->y.h.i - obj->animStartFrame) > obj->unk7A - obj->animStartFrame) {
             if (obj->xRef->h.i < obj->animIndex) {
                 obj->xRef->h.i = obj->animIndex;
@@ -346,10 +346,10 @@ void info3_PatrolHorizontal(Obj *obj) {
         /* fall through */
     case 1:
         Anim_Tick(obj);
-        if (obj->unk69 - 1 != obj->dirFlags) {
+        if (obj->hitFlag - 1 != obj->dirFlags) {
             obj->xRef->w += obj->velX2 * 256;
         }
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         if ((u16)(obj->xRef->h.i - obj->animIndex) > obj->unk78 - obj->animIndex) {
             if (obj->xRef->h.i < obj->animIndex) {
                 obj->xRef->h.i = obj->animIndex;
@@ -395,11 +395,11 @@ void info3_PatrolDiagY(Obj *obj) {
         /* fall through */
     case 1:
         Anim_Tick(obj);
-        if (obj->unk69 - 1 != obj->dirFlags) {
+        if (obj->hitFlag - 1 != obj->dirFlags) {
             obj->xRef->w += obj->velX2 * 256;
             obj->y.w += obj->velY2 * 256;
         }
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         if ((u16)(obj->y.h.i - obj->animStartFrame) > obj->unk7A - obj->animStartFrame) {
             if (obj->xRef->h.i < obj->animIndex) {
                 obj->xRef->h.i = obj->animIndex;
@@ -446,11 +446,11 @@ void info3_PatrolDiagX(Obj *obj) {
         /* fall through */
     case 1:
         Anim_Tick(obj);
-        if (obj->unk69 - 1 != obj->dirFlags) {
+        if (obj->hitFlag - 1 != obj->dirFlags) {
             obj->xRef->w += obj->velX2 * 256;
             obj->y.w += obj->velY2 * 256;
         }
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         if ((u16)(obj->xRef->h.i - obj->animIndex) > obj->unk78 - obj->animIndex) {
             if (obj->xRef->h.i < obj->animIndex) {
                 obj->xRef->h.i = obj->animIndex;
@@ -613,9 +613,9 @@ void info3_TalkSequence(Obj *obj) {
         D_800A539E = 0;
         D_800A5444 = 3;
         *playerFlags |= 8;
-        obj->unkB0 = obj->dirFlags;
-        anim = obj->unk69 + 3;
-        obj->dirFlags = obj->unk69 - 1;
+        obj->slopeAngle = obj->dirFlags;
+        anim = obj->hitFlag + 3;
+        obj->dirFlags = obj->hitFlag - 1;
         obj->anim = D_800EE0B0[obj->subtype].anims[anim];
         Anim_Step(obj, 0);
         obj->lastAnimIndex = anim;
@@ -783,11 +783,11 @@ extern SBoxAttr D_800EE0A8[];
 void info3_CharInitFromSubtype(Obj *obj) {
     u8 state, flags;
 
-    obj->unk6C = D_800EE0A8[obj->subtype].box[0];
-    obj->unk6E = D_800EE0A8[obj->subtype].box[1];
-    obj->unk70 = D_800EE0A8[obj->subtype].box[2];
-    obj->unk72 = D_800EE0A8[obj->subtype].box[3];
-    obj->unk1E = D_800EE0A8[obj->subtype].unk1E;
+    obj->boxHalfW = D_800EE0A8[obj->subtype].box[0];
+    obj->boxW = D_800EE0A8[obj->subtype].box[1];
+    obj->boxHalfH = D_800EE0A8[obj->subtype].box[2];
+    obj->boxH = D_800EE0A8[obj->subtype].box[3];
+    obj->tpage = D_800EE0A8[obj->subtype].unk1E;
     obj->model = D_1F8002C8[D_800EE0A8[obj->subtype].idx];
     obj->anim = D_800EE0A8[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
@@ -798,7 +798,7 @@ void info3_CharInitFromSubtype(Obj *obj) {
 #endif
     flags = obj->dispatchList | 0x80;
     *(s32 *)((u8 *)obj + 0x8C) = 0;
-    obj->unkD = 0;
+    obj->renderFlags = 0;
     obj->dispatchList = flags;
     obj->state = state;
 #ifdef VERSION_JP
@@ -878,7 +878,7 @@ void info3_NpcDialogueUpdate(Obj *obj) {
                 obj->substate2 = 2;
             }
         }
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         obj->onFlaggedCell = 0;
         break;
     }
@@ -896,7 +896,7 @@ void info3_NpcDialogueUpdate(Obj *obj) {
         D_8009BCAA = 0;
         D_8009BCA7 = 0;
         obj->onFlaggedCell = 0;
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         g_Player.state = 1;
         D_800A539D = 0;
         D_800A539E = 0;
@@ -930,17 +930,17 @@ void info3_ObjTask(Obj *obj) {
     case 0:
         *(u16 *)((u8 *)obj + 0x1E) = 0x15;
         t = D_1F8002D8;
-        obj->unk6C = 4;
-        obj->unk6E = 8;
-        obj->unk70 = 8;
-        obj->unk72 = 0x20;
-        obj->unkD = 0;
+        obj->boxHalfW = 4;
+        obj->boxW = 8;
+        obj->boxHalfH = 8;
+        obj->boxH = 0x20;
+        obj->renderFlags = 0;
         obj->depth = -0xB;
         obj->model = t;
         obj->anim = D_800122FC[D_800EE0D0[obj->subtype][0]];
         Anim_ReloadCountdown(obj);
         obj->onFlaggedCell = 0;
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         obj->state = 1;
         obj->substate = 0;
         obj->substate2 = 0;
@@ -997,7 +997,7 @@ void info3_PopulateIndexedSlots(Obj *parent) {
         if (obj) {
             obj->active = 1;
             obj->type = OBJ_ENEMY_INFO3_CHAR;
-            obj->unkA = 13;
+            obj->drawMode = 13;
             obj->dirFlags = p->base;
             obj->subtype = p->subtype;
             obj->variant = p->variant;
@@ -1061,12 +1061,12 @@ void info3_Interaction95Wait200(Obj *obj) {
         if (text->state == 2) {
             text->state = 3;
             Audio_InvalidateAndRestart(0x7D, 0);
-            obj->unk8 = 200;
+            obj->clut = 200;
             obj->substate2 = 9;
         }
         break;
     case 9:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             D_8009BCAA = 0;
             D_8009BCA7 = 0;
             D_800A5444 = 0;
@@ -1091,16 +1091,16 @@ void info3_RestorePlayerControl(Obj *obj) {
             g_GameState.unk7 = 1;
             g_GameState.eventLock = 1;
             g_Player.substate2 = 0;
-            obj->unk8 = 200;
+            obj->clut = 200;
             Audio_InvalidateAndRestart(0x4F, 0);
             obj->substate2++;
         }
         break;
     case 1:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             g_GameState.eventLock = 0;
             g_GameState.unk7 = 0;
-            g_Player.unkAC = 0;
+            g_Player.actionId = 0;
             g_Player.state = 1;
             g_Player.substate = 0;
             g_Player.substate2 = 0;
@@ -1296,16 +1296,16 @@ void info3_AreaStepDispatch(Obj *obj) {
                 g_GameState.unk7 = 1;
                 g_GameState.eventLock = 1;
                 g_Player.substate2 = 0;
-                obj->unk8 = 200;
+                obj->clut = 200;
                 Audio_InvalidateAndRestart(0x4F, 0);
                 obj->substate2++;
             }
             break;
         case 1:
-            if (--obj->unk8 <= 0) {
+            if (--obj->clut <= 0) {
                 g_GameState.eventLock = 0;
                 g_GameState.unk7 = 0;
-                g_Player.unkAC = 0;
+                g_Player.actionId = 0;
                 g_Player.state = 1;
                 g_Player.substate = 0;
                 g_Player.substate2 = 0;

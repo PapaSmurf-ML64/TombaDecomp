@@ -40,15 +40,15 @@ void x02_CommandList(Obj *obj) {
 #endif
         obj->active = 2;
         obj->unkB6 = 0;
-        obj->unk1E = 7;
-        obj->unkD = 0;
+        obj->tpage = 7;
+        obj->renderFlags = 0;
         obj->model = D_1F8002C8[3];
         obj->anim = D_8011EBF4;
         Anim_ReloadCountdown(obj);
-        obj->unkA = 0;
+        obj->drawMode = 0;
         obj->depth = 0;
         obj->dirFlags = 0;
-        obj->unk28 = D_800771FC;
+        obj->moveTable = D_800771FC;
         obj->timer = 0;
         obj->substate = 0;
         obj->state++;
@@ -225,7 +225,7 @@ void x02_CommandList(Obj *obj) {
                 obj->dirFlags = 0;
                 obj->anim = D_8011EBF8[0];
                 Anim_ReloadCountdown(obj);
-                obj->unk28 = D_800771FC;
+                obj->moveTable = D_800771FC;
                 obj->substate++;
                 /* fall through */
             case 1:
@@ -234,13 +234,13 @@ void x02_CommandList(Obj *obj) {
                     obj->anim = D_8011EBF4;
                     g_GameState.pad3 = 1;
                     Anim_ReloadCountdown(obj);
-                    obj->unk22 = 60;
+                    obj->timer2 = 60;
                     obj->unkB8 = 0;
                     obj->substate++;
                 }
                 break;
             case 2:
-                if (--obj->unk22 == 0) {
+                if (--obj->timer2 == 0) {
                     pos.x = obj->xRef->h.i;
                     pos.y = obj->y.h.i;
                     pos.z = obj->xRef2->h.i;
@@ -258,7 +258,7 @@ void x02_CommandList(Obj *obj) {
                 obj->dirFlags = 1;
                 obj->anim = D_8011EBF8[0];
                 Anim_ReloadCountdown(obj);
-                obj->unk28 = D_800771FC;
+                obj->moveTable = D_800771FC;
                 obj->unkB8 = 1;
                 obj->substate++;
                 /* fall through */
@@ -267,13 +267,13 @@ void x02_CommandList(Obj *obj) {
                 if (obj->x.h.i < 176) {
                     obj->anim = D_8011EC00;
                     Anim_ReloadCountdown(obj);
-                    obj->unk22 = 60;
+                    obj->timer2 = 60;
                     obj->unkB8 = 2;
                     obj->substate++;
                 }
                 break;
             case 2:
-                if (--obj->unk22 == 0) {
+                if (--obj->timer2 == 0) {
                     obj->substate = 0;
                     obj->dirFlags = 1;
                     obj->unkB6++;
@@ -447,8 +447,8 @@ void x02_SetSubtypeSpecificDelayUpdate(Obj *obj) {
             obj->state = 2;
             break;
         }
-        obj->unk1E = 7;
-        obj->unkD = 0;
+        obj->tpage = 7;
+        obj->renderFlags = 0;
         obj->model = D_1F8002C8[2];
         obj->anim = D_8011EF08[obj->subtype];
         Anim_ReloadCountdown(obj);

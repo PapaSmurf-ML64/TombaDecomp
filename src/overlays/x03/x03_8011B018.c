@@ -12,12 +12,12 @@ void x03_SwingCenterAngleCountHalf(Obj *obj) {
 
     switch (obj->substate2) {
     case 0:
-        delta = obj->unk38 - 64;
+        delta = obj->originZ - 64;
         obj->velX = 0x600;
         obj->velY = 7;
         obj->animIndex = obj->dirFlags + 2;
-        obj->unk34 = ((u32)obj->unk38 << 8) & 0xFF00;
-        obj->unkA = 2;
+        obj->originY = ((u32)obj->originZ << 8) & 0xFF00;
+        obj->drawMode = 2;
         if (delta == 0) {
             obj->substate2 = 2;
         } else if (delta > 128) {
@@ -30,11 +30,11 @@ void x03_SwingCenterAngleCountHalf(Obj *obj) {
         Anim_ReloadCountdown(obj);
         return;
     case 1:
-        obj->unk34 = (obj->unk34 + obj->velX) & 0xFFFF;
-        if (obj->unk34 >= 0xC000) {
+        obj->originY = (obj->originY + obj->velX) & 0xFFFF;
+        if (obj->originY >= 0xC000) {
             break;
         }
-        if (obj->unk34 > 0x4000) {
+        if (obj->originY > 0x4000) {
             if ((obj->velX -= 128) < 0x300) {
                 obj->velX = 0x300;
                 obj->substate2 = 3;
@@ -42,19 +42,19 @@ void x03_SwingCenterAngleCountHalf(Obj *obj) {
         }
         break;
     case 2:
-        obj->unk34 = (obj->unk34 - obj->velX) & 0xFFFF;
-        if (obj->unk34 < 0x4000 && (obj->velX -= 128) < 0) {
+        obj->originY = (obj->originY - obj->velX) & 0xFFFF;
+        if (obj->originY < 0x4000 && (obj->velX -= 128) < 0) {
             obj->substate2 = 6;
             obj->velX = 0;
         }
         break;
     case 3:
-        obj->unk34 = (obj->unk34 + obj->velX) & 0xFFFF;
-        if (obj->unk34 > 0x4000 && (obj->velX -= 128) < 0) {
+        obj->originY = (obj->originY + obj->velX) & 0xFFFF;
+        if (obj->originY > 0x4000 && (obj->velX -= 128) < 0) {
             obj->velX = 0;
         }
-        if (obj->unk34 > 0x5000) {
-            obj->unk34 = 0x5000;
+        if (obj->originY > 0x5000) {
+            obj->originY = 0x5000;
             obj->substate2++;
             obj->velY--;
             if (obj->subtype & 4) {
@@ -65,8 +65,8 @@ void x03_SwingCenterAngleCountHalf(Obj *obj) {
         }
         break;
     case 4:
-        obj->unk34 = (obj->unk34 - obj->velX) & 0xFFFF;
-        if (obj->unk34 <= 0x4000) {
+        obj->originY = (obj->originY - obj->velX) & 0xFFFF;
+        if (obj->originY <= 0x4000) {
             obj->substate2++;
             if (!(obj->subtype & 4) && obj->velY <= 0) {
                 obj->substate = 5;
@@ -77,12 +77,12 @@ void x03_SwingCenterAngleCountHalf(Obj *obj) {
         }
         break;
     case 5:
-        obj->unk34 = (obj->unk34 - obj->velX) & 0xFFFF;
-        if (obj->unk34 < 0x4000 && (obj->velX -= 128) < 0) {
+        obj->originY = (obj->originY - obj->velX) & 0xFFFF;
+        if (obj->originY < 0x4000 && (obj->velX -= 128) < 0) {
             obj->velX = 0;
         }
-        if (obj->unk34 < 0x3000) {
-            obj->unk34 = 0x3000;
+        if (obj->originY < 0x3000) {
+            obj->originY = 0x3000;
             obj->substate2++;
             obj->velY--;
             if (obj->subtype & 4) {
@@ -99,8 +99,8 @@ checkSwings:
         }
         break;
     case 6:
-        obj->unk34 = (obj->unk34 + obj->velX) & 0xFFFF;
-        if (obj->unk34 < 0x4000) {
+        obj->originY = (obj->originY + obj->velX) & 0xFFFF;
+        if (obj->originY < 0x4000) {
             if ((obj->velX += 128) > 0x600) {
                 obj->velX = 0x600;
             }
@@ -115,7 +115,7 @@ checkSwings:
     default:
         return;
     }
-    obj->unk38 = ((u8 *)&obj->unk34)[1];
+    obj->originZ = ((u8 *)&obj->originY)[1];
 }
 
 extern void *D_80138C28;
@@ -127,11 +127,11 @@ void x03_WindUpSwingLaunchPlayer(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         if (obj->variant & 2) {
-            obj->unk34 = ((obj->variant & 1) << 6) + 32;
+            obj->originY = ((obj->variant & 1) << 6) + 32;
         } else {
-            obj->unk34 = (obj->subtype & 1) << 7;
+            obj->originY = (obj->subtype & 1) << 7;
         }
-        if (obj->unk34 > 64) {
+        if (obj->originY > 64) {
             obj->velX = -4;
         } else {
             obj->velX = 4;
@@ -139,16 +139,16 @@ void x03_WindUpSwingLaunchPlayer(Obj *obj) {
         obj->substate2++;
         break;
     case 1:
-        obj->unk38 = (obj->unk38 + obj->velX) & 255;
+        obj->originZ = (obj->originZ + obj->velX) & 255;
         if (obj->velX < 0) {
-            if (obj->unk38 < 16) {
-                obj->unk38 = 16;
+            if (obj->originZ < 16) {
+                obj->originZ = 16;
                 obj->timer = 30;
                 obj->velX = 8;
                 obj->substate2++;
             }
-        } else if (obj->unk38 > 112) {
-            obj->unk38 = 112;
+        } else if (obj->originZ > 112) {
+            obj->originZ = 112;
             obj->timer = 30;
             obj->velX = -8;
             obj->substate2++;
@@ -156,7 +156,7 @@ void x03_WindUpSwingLaunchPlayer(Obj *obj) {
         break;
     case 2:
         if (--obj->timer == -1) {
-            if (obj->unk34 > 64) {
+            if (obj->originY > 64) {
                 obj->substate2 = 3;
             } else {
                 obj->substate2 = 4;
@@ -164,17 +164,17 @@ void x03_WindUpSwingLaunchPlayer(Obj *obj) {
         }
         break;
     case 3:
-        obj->unk38 = (obj->unk38 + obj->velX) & 255;
-        if (obj->unk38 > obj->unk34) {
-            obj->unk38 = obj->unk34;
+        obj->originZ = (obj->originZ + obj->velX) & 255;
+        if (obj->originZ > obj->originY) {
+            obj->originZ = obj->originY;
             obj->timer = 8;
             obj->substate2 = 5;
         }
         break;
     case 4:
-        obj->unk38 += obj->velX;
-        if (obj->unk38 < obj->unk34) {
-            obj->unk38 = obj->unk34;
+        obj->originZ += obj->velX;
+        if (obj->originZ < obj->originY) {
+            obj->originZ = obj->originY;
             obj->timer = 8;
             obj->substate2 = 5;
         }
@@ -192,7 +192,7 @@ void x03_WindUpSwingLaunchPlayer(Obj *obj) {
             Sound_PlayGetChannel(114);
             player->active = 1;
             player->timer = 18;
-            player->unk9C = 1;
+            player->groundState = 1;
             player->state = 1;
             player->substate = 52;
             player->substate2 = 1;
@@ -256,9 +256,9 @@ void x03_MovePlayerTowardPairedObj(Obj *obj) {
         } else {
             /* Keep the angle and Y changes ahead of the animation load. */
             target->substate = 7;
-            *(volatile s32 *)&target->unk38 = 64;
+            *(volatile s32 *)&target->originZ = 64;
             target->substate2 = 0;
-            target->unkA = 0;
+            target->drawMode = 0;
             *(volatile s16 *)&target->y.h.i = target->y.h.i + 48;
             SWING_ANIM(target) = 6;
             target->anim = D_80138C30;
@@ -266,9 +266,9 @@ void x03_MovePlayerTowardPairedObj(Obj *obj) {
         }
         break;
     case 1:
-        obj->unkB0 = Math_Atan2(target->xRef->h.i - D_800A53D8[1], target->y.h.i - g_PlayerY) & 255;
-        dy = (obj->velX * D_8007D788[obj->unkB0]) >> 12;
-        dx = (obj->velX * D_8007DB88[obj->unkB0]) >> 12;
+        obj->slopeAngle = Math_Atan2(target->xRef->h.i - D_800A53D8[1], target->y.h.i - g_PlayerY) & 255;
+        dy = (obj->velX * D_8007D788[obj->slopeAngle]) >> 12;
+        dx = (obj->velX * D_8007DB88[obj->slopeAngle]) >> 12;
         dz = target->xRef2->h.i - D_800A53DC[1];
         if (dz) {
             if (dz > 0) {
@@ -298,14 +298,14 @@ void x03_MovePlayerTowardPairedObj(Obj *obj) {
         player->xRef->h.i = target->xRef->h.i;
         player->y.h.i = target->y.h.i;
         player->xRef2->h.i = target->xRef2->h.i;
-        obj->unkA = 2;
+        obj->drawMode = 2;
         obj->y.h.i -= 48;
         break;
     case 2:
         x = &D_8007B8B8;
-        obj->unkB0 = Math_Atan2(*x - D_800A53D8[1], D_8007B8BA - g_PlayerY) & 255;
-        dy = (obj->velX * D_8007D788[obj->unkB0]) >> 12;
-        dx = (obj->velX * D_8007DB88[obj->unkB0]) >> 12;
+        obj->slopeAngle = Math_Atan2(*x - D_800A53D8[1], D_8007B8BA - g_PlayerY) & 255;
+        dy = (obj->velX * D_8007D788[obj->slopeAngle]) >> 12;
+        dx = (obj->velX * D_8007DB88[obj->slopeAngle]) >> 12;
         g_Player.xRef->w += dx * 256;
         g_Player.y.w += dy * 256;
         dx = D_800A53D8[1] - *x + 16;
@@ -325,7 +325,7 @@ void x03_MovePlayerTowardPairedObj(Obj *obj) {
         D_8009C62A = 1;
         g_Player.xRef->h.i = 2963;
         g_Player.y.h.i = -1156;
-        obj->unkA = 2;
+        obj->drawMode = 2;
         obj->y.h.i -= 48;
         break;
     }
@@ -354,9 +354,9 @@ void x03_BringPlayerSwingResumeSwinging(Obj *obj) {
         /* Finish both movement products before fetching the X pointer in v0
            for the range test. GCC otherwise reorders the Y update. */
         do {
-            obj->unkB0 = Math_Atan2(obj->xRef->h.i - D_800A53D8[1], obj->y.h.i - g_PlayerY) & 255;
-            dx = (obj->velX * D_8007DB88[obj->unkB0]) >> 12;
-            dy = (obj->velX * D_8007D788[obj->unkB0]) >> 12;
+            obj->slopeAngle = Math_Atan2(obj->xRef->h.i - D_800A53D8[1], obj->y.h.i - g_PlayerY) & 255;
+            dx = (obj->velX * D_8007DB88[obj->slopeAngle]) >> 12;
+            dy = (obj->velX * D_8007D788[obj->slopeAngle]) >> 12;
             *(s32 *)D_800A53D8 += dx * 256;
             y = D_800A53AC + dy * 256;
         } while (0);
@@ -440,10 +440,10 @@ void x03_DispatchSwingStatesTurnSprite(Obj *obj) {
         case 0:
             /* Preserve store order while switching to animation 5. */
             *(volatile s16 *)&obj->timer = 15;
-            *(volatile s32 *)&obj->unk38 = 64;
+            *(volatile s32 *)&obj->originZ = 64;
             SWING_ANIM(obj) = 5;
             *(volatile s16 *)&obj->animIndex = 0;
-            obj->unkA = 0;
+            obj->drawMode = 0;
             *(volatile s16 *)&obj->y.h.i = obj->y.h.i + 48;
             obj->substate2++;
             obj->anim = D_80138C2C;
@@ -469,16 +469,16 @@ void x03_DispatchSwingStatesTurnSprite(Obj *obj) {
     }
     if (obj->animIndex & 2) {
         if (obj->animIndex & 1) {
-            obj->rot = (obj->unk38 + 128) & 255;
+            obj->rot = (obj->originZ + 128) & 255;
         } else {
-            obj->rot = obj->unk38;
+            obj->rot = obj->originZ;
         }
-    } else if ((u8)(obj->unk38 - 64) < 128) {
+    } else if ((u8)(obj->originZ - 64) < 128) {
         obj->dirFlags = 1;
-        obj->rot = (obj->unk38 + 128) & 255;
+        obj->rot = (obj->originZ + 128) & 255;
     } else {
         obj->dirFlags = 0;
-        obj->rot = obj->unk38;
+        obj->rot = obj->originZ;
     }
 }
 
@@ -524,16 +524,16 @@ void x03_DispatchReceivingSwingResumeSwinging(Obj *obj) {
     }
     if (obj->animIndex & 2) {
         if (obj->animIndex & 1) {
-            obj->rot = (obj->unk38 + 128) & 255;
+            obj->rot = (obj->originZ + 128) & 255;
         } else {
-            obj->rot = obj->unk38;
+            obj->rot = obj->originZ;
         }
-    } else if ((u8)(obj->unk38 - 64) < 128) {
+    } else if ((u8)(obj->originZ - 64) < 128) {
         obj->dirFlags = 1;
-        obj->rot = (obj->unk38 + 128) & 255;
+        obj->rot = (obj->originZ + 128) & 255;
     } else {
         obj->dirFlags = 0;
-        obj->rot = obj->unk38;
+        obj->rot = obj->originZ;
     }
 }
 
@@ -547,48 +547,48 @@ void x03_SetUpSwingChildDispatch(Obj *obj) {
 
     switch (obj->state) {
     case 0:
-        obj->unk6C = 16;
-        obj->unk6E = 32;
-        obj->unk70 = 16;
-        obj->unk72 = 32;
-        obj->unkB0 = 0;
+        obj->boxHalfW = 16;
+        obj->boxW = 32;
+        obj->boxHalfH = 16;
+        obj->boxH = 32;
+        obj->slopeAngle = 0;
         obj->unkA6 = 0;
         obj->unkA7 = 0;
-        obj->unk1E = 14;
+        obj->tpage = 14;
         obj->model = D_1F8002DC[1];
         obj->depth = -12;
-        obj->unkD = 1;
-        obj->unk8 = 0x7C90;
+        obj->renderFlags = 1;
+        obj->clut = 0x7C90;
         if (obj->subtype & 1) {
-            obj->unk38 = 128;
+            obj->originZ = 128;
         } else {
-            obj->unk38 = 0;
+            obj->originZ = 0;
         }
         /* Read the starting coordinates on either side of the state change. */
         init = obj;
         y = init->y.h.i;
         init->state = obj->state + 1;
         x = init->xRef;
-        init->unk84 = 0;
-        init->unk88 = 0;
+        init->rotX = 0;
+        init->rotY = 0;
         init->rot = 0;
-        init->unk69 = 0;
+        init->hitFlag = 0;
         init->animIndex = 0;
-        obj->unk30 = x->h.i;
+        obj->originX = x->h.i;
         obj->animSelect = y;
         child = Actor_AllocEffect();
         if (child) {
             child->active = 2;
             child->type = OBJ_EFFECT_X03_PARENT_ROCK;
-            child->unkA = 2;
-            child->unk84 = 0;
-            child->unk88 = 0;
+            child->drawMode = 2;
+            child->rotX = 0;
+            child->rotY = 0;
             child->rot = 0;
             child->x.h.i = obj->x.h.i;
             child->y.h.i = obj->y.h.i + 40;
             child->z.h.i = obj->z.h.i;
-            child->unk30 = obj->xRef->h.i * 65536;
-            child->unk34 = child->y.h.i * 65536;
+            child->originX = obj->xRef->h.i * 65536;
+            child->originY = child->y.h.i * 65536;
             child->parent = obj;
         }
         if ((obj->variant & 8) && D_8009C62A) {
@@ -596,9 +596,9 @@ void x03_SetUpSwingChildDispatch(Obj *obj) {
             D_8009BCAA = 1;
             /* Set the angle and Y position before starting the catch. */
             obj->substate = 8;
-            *(volatile s32 *)&obj->unk38 = 64;
+            *(volatile s32 *)&obj->originZ = 64;
             obj->substate2 = 0;
-            obj->unkA = 0;
+            obj->drawMode = 0;
             *(volatile s16 *)&obj->y.h.i = obj->y.h.i + 48;
             SWING_ANIM(obj) = 6;
             obj->anim = D_80138C30;
@@ -638,11 +638,11 @@ void x03_PickFrameParentAngleRock(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
-        obj->unk1E = 14;
+        obj->tpage = 14;
         obj->model = D_1F8002DC[1];
         obj->depth = -9;
-        obj->unkD = 1;
-        obj->unk8 = 0x7C90;
+        obj->renderFlags = 1;
+        obj->clut = 0x7C90;
         obj->velX = 4;
         obj->dirFlags = 0;
         break;
@@ -656,7 +656,7 @@ void x03_PickFrameParentAngleRock(Obj *obj) {
             break;
         }
         obj->substate2 = 0;
-        frame = *(u8 *)&parent->unk38;
+        frame = *(u8 *)&parent->originZ;
         frame = D_80134DD8[frame >> 3];
         SWING_ANIM(obj) = frame;
         obj->anim = D_80138C34[frame];
@@ -682,13 +682,13 @@ void x03_PickFrameParentAngleRock(Obj *obj) {
             obj->velY2 = D_8007D788[(obj->rot + 64) & 255] * 4;
             x = D_8007DB88[(obj->rot + 64) & 255];
             x *= 4;
-            start = obj->unk30;
+            start = obj->originX;
             obj->velX2 = x;
             x = (s16)x;
             x *= 256;
             start += x;
             parent->xRef->w = start;
-            parent->y.w = obj->unk34 + obj->velY2 * 256;
+            parent->y.w = obj->originY + obj->velY2 * 256;
         }
         ObjList3_Push(obj);
         break;
@@ -713,8 +713,8 @@ s32 x03_CheckPlayerOverlapEventPlayer(Obj *obj) {
     if ((u16)(D_800A53DC[1] - obj->xRef2->h.i + 45) >= 91) {
         return 0;
     }
-    if ((u16)((D_800A53D8[1] - obj->xRef->h.i) + (obj->unk6C + D_800A5404)) <= obj->unk6E + D_800A5406) {
-        return (u16)((g_PlayerY - obj->y.h.i) + (D_800A5408 + obj->unk70)) <= D_800A540A + obj->unk72;
+    if ((u16)((D_800A53D8[1] - obj->xRef->h.i) + (obj->boxHalfW + D_800A5404)) <= obj->boxW + D_800A5406) {
+        return (u16)((g_PlayerY - obj->y.h.i) + (D_800A5408 + obj->boxHalfH)) <= D_800A540A + obj->boxH;
     }
     return 0;
 }
@@ -868,7 +868,7 @@ void x03_InitTransObjsUpdateParent(Obj *obj) {
             break;
         }
         obj->state++;
-        obj->unkA = 19;
+        obj->drawMode = 19;
         obj->scriptControl = 0;
         obj->active = 2;
         if (!obj->variant) {
@@ -877,21 +877,21 @@ void x03_InitTransObjsUpdateParent(Obj *obj) {
             rect[2] = 16;
             rect[3] = 2;
             LoadImage(rect, D_80134DF8);
-            obj->unk6C = 24;
-            obj->unk6E = 48;
-            obj->unk70 = 24;
-            obj->unk72 = 50;
+            obj->boxHalfW = 24;
+            obj->boxW = 48;
+            obj->boxHalfH = 24;
+            obj->boxH = 50;
         } else {
-            obj->unk6C = 10;
-            obj->unk6E = 20;
-            obj->unk70 = 14;
-            obj->unk72 = 54;
+            obj->boxHalfW = 10;
+            obj->boxW = 20;
+            obj->boxHalfH = 14;
+            obj->boxH = 54;
         }
-        obj->unk84 = 0;
+        obj->rotX = 0;
         initial = D_80134E38[obj->variant];
         /* Keep both writes before the progress flag read. */
         *(volatile s32 *)&obj->rot = 0;
-        *(volatile s32 *)&obj->unk88 = initial;
+        *(volatile s32 *)&obj->rotY = initial;
         if (!D_8009C276) {
             obj->substate = 0;
             scale = 2048;
@@ -919,8 +919,8 @@ void x03_InitTransObjsUpdateParent(Obj *obj) {
             *(volatile s16 *)&obj->animIndex = parent->animIndex;
             obj->animStartFrame = parent->animStartFrame;
             obj->unk78 = parent->unk78;
-            x = ((Fix32 *)&obj->unk30)->h.i * obj->animIndex;
-            y = ((Fix32 *)&obj->unk34)->h.i * obj->animIndex;
+            x = ((Fix32 *)&obj->originX)->h.i * obj->animIndex;
+            y = ((Fix32 *)&obj->originY)->h.i * obj->animIndex;
             obj->xRef->w = parent->xRef->w + (x * 16);
             obj->y.w = parent->y.w + (y * 16);
             obj->inView = 1;
@@ -933,12 +933,12 @@ void x03_InitTransObjsUpdateParent(Obj *obj) {
                 break;
             case 1:
                 if (obj->variant == 2) {
-                    if ((obj->unk88 -= 32) < -1592) {
-                        obj->unk88 = -1592;
+                    if ((obj->rotY -= 32) < -1592) {
+                        obj->rotY = -1592;
                         obj->substate++;
                     }
-                } else if ((obj->unk88 += 32) > 1592) {
-                    obj->unk88 = 1592;
+                } else if ((obj->rotY += 32) > 1592) {
+                    obj->rotY = 1592;
                     obj->substate++;
                 }
                 break;
@@ -1012,14 +1012,14 @@ void x03_SelectObjsStartingStateArea(Obj *obj) {
         obj->state = 1;
         obj->substate = 0;
         obj->substate2 = 0;
-        obj->unk7 = 0;
+        obj->substate3 = 0;
 #else
         D_8009C618 = 0;
         obj->active = 1;
         obj->state = 1;
         obj->substate = 2;
         obj->substate2 = 3;
-        obj->unk7 = 0;
+        obj->substate3 = 0;
 #endif
     }
     trigger = &D_8009C62A;

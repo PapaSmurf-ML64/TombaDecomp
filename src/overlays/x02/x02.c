@@ -10,7 +10,7 @@ void x02_AreaExits(Obj *obj) {
             obj->substate = state + 1;
             obj->subtype = 0;
         }
-        ((Fix32 *)obj->unk38)->h.i = 0;
+        ((Fix32 *)obj->originZ)->h.i = 0;
         Camera_ClampTrackedPos(obj);
         break;
     case 1:
@@ -59,33 +59,33 @@ void x02_SetSpritePalAnimSubtypes(Obj *obj) {
     switch (state) {
     case 0:
         obj->state = state + 1;
-        obj->unkD = 1;
+        obj->renderFlags = 1;
         obj->dirFlags = 1;
-        obj->unkA = 0;
+        obj->drawMode = 0;
         switch (obj->subtype) {
         case 0:
-            obj->unk1E = 4;
-            obj->unk8 = GetClut(128, 511);
+            obj->tpage = 4;
+            obj->clut = GetClut(128, 511);
             obj->anim = D_8011E5EC[obj->subtype];
             obj->depth = -10;
             break;
         case 1:
-            obj->unk1E = 4;
-            obj->unk8 = GetClut(128, 511);
+            obj->tpage = 4;
+            obj->clut = GetClut(128, 511);
             obj->anim = D_8011E5EC[obj->subtype];
             obj->depth = 0;
-            obj->unkD = 0x81;
+            obj->renderFlags = 0x81;
             break;
         case 2:
         case 3:
-            obj->unk1E = 4;
-            obj->unk8 = GetClut(128, 511);
+            obj->tpage = 4;
+            obj->clut = GetClut(128, 511);
             obj->anim = D_8011E5EC[obj->subtype];
             obj->depth = 0;
             break;
         case 4:
-            obj->unk1E = 10;
-            obj->unk8 = GetClut(128, 510);
+            obj->tpage = 10;
+            obj->clut = GetClut(128, 510);
             obj->depth = 0;
             obj->anim = D_8011E510;
             break;

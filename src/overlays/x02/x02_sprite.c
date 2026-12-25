@@ -9,17 +9,17 @@ void x02_SaveSpritesStartingPosSubtract(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
-        obj->unk30 = obj->x.h.i;
-        obj->unk34 = obj->y.h.i;
+        obj->originX = obj->x.h.i;
+        obj->originY = obj->y.h.i;
         obj->dirFlags = 1;
-        obj->unkA = 7;
-        obj->unkD = 1;
+        obj->drawMode = 7;
+        obj->renderFlags = 1;
         if (!obj->subtype) {
-            obj->unk8 = GetClut(128, 511);
-            obj->unk1E = 4;
+            obj->clut = GetClut(128, 511);
+            obj->tpage = 4;
         } else {
-            obj->unk8 = GetClut(304, 480);
-            obj->unk1E = 6;
+            obj->clut = GetClut(304, 480);
+            obj->tpage = 6;
         }
         obj->anim = D_8011EBEC[obj->variant];
         obj->model = D_1F8002C8[3];
@@ -27,8 +27,8 @@ void x02_SaveSpritesStartingPosSubtract(Obj *obj) {
         break;
     case 1:
         /* A scalar store keeps the camera Y load after the X update. */
-        *(s16 *)((u8 *)obj + 0x12) = obj->unk30 - D_1F800176;
-        obj->y.h.i = obj->unk34 - D_1F800186;
+        *(s16 *)((u8 *)obj + 0x12) = obj->originX - D_1F800176;
+        obj->y.h.i = obj->originY - D_1F800186;
         obj->inView = 1;
         ObjList3_Push(obj);
         Anim_Tick(obj);
@@ -60,7 +60,7 @@ void x02_SelectSubtypeAnimSetLayer(Obj *obj, s16 animation, s16 frame) {
             obj->anim = D_8011BA4C[0];
             Anim_Step(obj, frame);
         } else {
-            obj->unk1E = 2;
+            obj->tpage = 2;
             obj->anim = D_8011BA04[1].anims[animation];
             Anim_Step(obj, frame);
         }
@@ -83,13 +83,13 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
 
     switch (state) {
     case 0:
-        obj->unk30 = obj->x.h.i;
-        obj->unk34 = obj->y.h.i;
+        obj->originX = obj->x.h.i;
+        obj->originY = obj->y.h.i;
         obj->dirFlags = 1;
-        obj->unkA = 7;
-        obj->unkD = 1;
-        obj->unk8 = GetClut(128, 511);
-        obj->unk1E = D_8011BA00[obj->subtype].layer;
+        obj->drawMode = 7;
+        obj->renderFlags = 1;
+        obj->clut = GetClut(128, 511);
+        obj->tpage = D_8011BA00[obj->subtype].layer;
         obj->model = D_1F8002C8[D_8011BA00[obj->subtype].texture];
         if (obj->subtype == 1) {
             if (!D_8009C1A9) {
@@ -98,11 +98,11 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                 obj->anim = D_8011BA4C[0];
                 Anim_Step(obj, 0);
             } else if (D_8009C1A9 == 0xFF) {
-                obj->unk1E = 2;
+                obj->tpage = 2;
                 obj->anim = D_8011BA04[1].anims[2];
                 Anim_Step(obj, 0);
             } else {
-                obj->unk1E = 2;
+                obj->tpage = 2;
                 obj->anim = D_8011BA04[1].anims[0];
                 Anim_Step(obj, 0);
             }
@@ -113,7 +113,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
             case 2:
                 if (D_8009C62B & 0x2) {
                     if (obj->subtype == 1) {
-                        obj->unk1E = 2;
+                        obj->tpage = 2;
                         obj->anim = D_8011BA04[1].anims[0];
                         Anim_Step(obj, 0);
                     } else {
@@ -122,7 +122,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                     }
                 } else {
                     if (obj->subtype == 1) {
-                        obj->unk1E = 2;
+                        obj->tpage = 2;
                         obj->anim = D_8011BA04[1].anims[2];
                         Anim_Step(obj, 0);
                     } else {
@@ -134,7 +134,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
             case 3:
                 if (D_8009C62B & 0x10) {
                     if (obj->subtype == 1) {
-                        obj->unk1E = 2;
+                        obj->tpage = 2;
                         obj->anim = D_8011BA04[1].anims[0];
                         Anim_Step(obj, 0);
                     } else {
@@ -143,7 +143,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                     }
                 } else {
                     if (obj->subtype == 1) {
-                        obj->unk1E = 2;
+                        obj->tpage = 2;
                         obj->anim = D_8011BA04[1].anims[2];
                         Anim_Step(obj, 0);
                     } else {
@@ -155,7 +155,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
             case 4:
                 if (D_8009C62B & 0x40) {
                     if (obj->subtype == 1) {
-                        obj->unk1E = 2;
+                        obj->tpage = 2;
                         obj->anim = D_8011BA04[1].anims[0];
                         Anim_Step(obj, 0);
                     } else {
@@ -164,7 +164,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                     }
                 } else {
                     if (obj->subtype == 1) {
-                        obj->unk1E = 2;
+                        obj->tpage = 2;
                         obj->anim = D_8011BA04[1].anims[2];
                         Anim_Step(obj, 0);
                     } else {
@@ -176,7 +176,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
             case 5:
                 if (D_8009C62B & 0x4) {
                     if (obj->subtype == 1) {
-                        obj->unk1E = 2;
+                        obj->tpage = 2;
                         obj->anim = D_8011BA04[1].anims[0];
                         Anim_Step(obj, 0);
                     } else {
@@ -185,7 +185,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                     }
                 } else {
                     if (obj->subtype == 1) {
-                        obj->unk1E = 2;
+                        obj->tpage = 2;
                         obj->anim = D_8011BA04[1].anims[2];
                         Anim_Step(obj, 0);
                     } else {
@@ -197,7 +197,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
             case 6:
                 if (D_8009C62B & 0x1) {
                     if (obj->subtype == 1) {
-                        obj->unk1E = 2;
+                        obj->tpage = 2;
                         obj->anim = D_8011BA04[1].anims[0];
                         Anim_Step(obj, 0);
                     } else {
@@ -206,7 +206,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                     }
                 } else {
                     if (obj->subtype == 1) {
-                        obj->unk1E = 2;
+                        obj->tpage = 2;
                         obj->anim = D_8011BA04[1].anims[2];
                         Anim_Step(obj, 0);
                     } else {
@@ -218,7 +218,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
             case 7:
                 if (D_8009C62B & 0x20) {
                     if (obj->subtype == 1) {
-                        obj->unk1E = 2;
+                        obj->tpage = 2;
                         obj->anim = D_8011BA04[1].anims[0];
                         Anim_Step(obj, 0);
                     } else {
@@ -227,7 +227,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                     }
                 } else {
                     if (obj->subtype == 1) {
-                        obj->unk1E = 2;
+                        obj->tpage = 2;
                         obj->anim = D_8011BA04[1].anims[2];
                         Anim_Step(obj, 0);
                     } else {
@@ -239,7 +239,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
             case 8:
                 if (D_8009C62B & 0x8) {
                     if (obj->subtype == 1) {
-                        obj->unk1E = 2;
+                        obj->tpage = 2;
                         obj->anim = D_8011BA04[1].anims[0];
                         Anim_Step(obj, 0);
                     } else {
@@ -248,7 +248,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                     }
                 } else {
                     if (obj->subtype == 1) {
-                        obj->unk1E = 2;
+                        obj->tpage = 2;
                         obj->anim = D_8011BA04[1].anims[2];
                         Anim_Step(obj, 0);
                     } else {
@@ -263,7 +263,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
             case 2:
                 if (D_8009C343) {
                     if (obj->subtype == 1) {
-                        obj->unk1E = 2;
+                        obj->tpage = 2;
                         obj->anim = D_8011BA04[1].anims[0];
                         Anim_Step(obj, 0);
                     } else {
@@ -272,7 +272,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                     }
                 } else {
                     if (obj->subtype == 1) {
-                        obj->unk1E = 2;
+                        obj->tpage = 2;
                         obj->anim = D_8011BA04[1].anims[2];
                         Anim_Step(obj, 0);
                     } else {
@@ -284,7 +284,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
             case 3:
                 if (D_8009C344[0]) {
                     if (obj->subtype == 1) {
-                        obj->unk1E = 2;
+                        obj->tpage = 2;
                         obj->anim = D_8011BA04[1].anims[0];
                         Anim_Step(obj, 0);
                     } else {
@@ -293,7 +293,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                     }
                 } else {
                     if (obj->subtype == 1) {
-                        obj->unk1E = 2;
+                        obj->tpage = 2;
                         obj->anim = D_8011BA04[1].anims[2];
                         Anim_Step(obj, 0);
                     } else {
@@ -305,7 +305,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
             case 4:
                 if (D_8009C344[1]) {
                     if (obj->subtype == 1) {
-                        obj->unk1E = 2;
+                        obj->tpage = 2;
                         obj->anim = D_8011BA04[1].anims[0];
                         Anim_Step(obj, 0);
                     } else {
@@ -314,7 +314,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                     }
                 } else {
                     if (obj->subtype == 1) {
-                        obj->unk1E = 2;
+                        obj->tpage = 2;
                         obj->anim = D_8011BA04[1].anims[2];
                         Anim_Step(obj, 0);
                     } else {
@@ -326,7 +326,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
             case 5:
                 if (D_8009C344[2]) {
                     if (obj->subtype == 1) {
-                        obj->unk1E = 2;
+                        obj->tpage = 2;
                         obj->anim = D_8011BA04[1].anims[0];
                         Anim_Step(obj, 0);
                     } else {
@@ -335,7 +335,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                     }
                 } else {
                     if (obj->subtype == 1) {
-                        obj->unk1E = 2;
+                        obj->tpage = 2;
                         obj->anim = D_8011BA04[1].anims[2];
                         Anim_Step(obj, 0);
                     } else {
@@ -347,7 +347,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
             case 6:
                 if (D_8009C344[3]) {
                     if (obj->subtype == 1) {
-                        obj->unk1E = 2;
+                        obj->tpage = 2;
                         obj->anim = D_8011BA04[1].anims[0];
                         Anim_Step(obj, 0);
                     } else {
@@ -356,7 +356,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                     }
                 } else {
                     if (obj->subtype == 1) {
-                        obj->unk1E = 2;
+                        obj->tpage = 2;
                         obj->anim = D_8011BA04[1].anims[2];
                         Anim_Step(obj, 0);
                     } else {
@@ -368,7 +368,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
             case 7:
                 if (D_8009C344[4]) {
                     if (obj->subtype == 1) {
-                        obj->unk1E = 2;
+                        obj->tpage = 2;
                         obj->anim = D_8011BA04[1].anims[0];
                         Anim_Step(obj, 0);
                     } else {
@@ -377,7 +377,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                     }
                 } else {
                     if (obj->subtype == 1) {
-                        obj->unk1E = 2;
+                        obj->tpage = 2;
                         obj->anim = D_8011BA04[1].anims[2];
                         Anim_Step(obj, 0);
                     } else {
@@ -389,7 +389,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
             case 8:
                 if (D_8009C344[5]) {
                     if (obj->subtype == 1) {
-                        obj->unk1E = 2;
+                        obj->tpage = 2;
                         obj->anim = D_8011BA04[1].anims[0];
                         Anim_Step(obj, 0);
                     } else {
@@ -398,7 +398,7 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
                     }
                 } else {
                     if (obj->subtype == 1) {
-                        obj->unk1E = 2;
+                        obj->tpage = 2;
                         obj->anim = D_8011BA04[1].anims[2];
                         Anim_Step(obj, 0);
                     } else {
@@ -413,8 +413,8 @@ void x02_ChooseSpriteAnimProgFlags(Obj *obj) {
         break;
     case 1:
         /* Keep the X update before the camera Y load. */
-        *(s16 *)((u8 *)obj + 0x12) = obj->unk30 - D_1F800176;
-        obj->y.h.i = obj->unk34 - D_1F800186;
+        *(s16 *)((u8 *)obj + 0x12) = obj->originX - D_1F800176;
+        obj->y.h.i = obj->originY - D_1F800186;
         obj->inView = 1;
         ObjList3_Push(obj);
         Anim_Tick(obj);
@@ -439,8 +439,8 @@ s32 x02_CheckPlayerOverlapEventPlayer(Obj *obj) {
     if ((u16)(D_800A53DC[1] - obj->xRef2->h.i + 45) >= 91) {
         return 0;
     }
-    if ((u16)((D_800A53D8[1] - obj->xRef->h.i) + (obj->unk6C + D_800A5404)) <= obj->unk6E + D_800A5406) {
-        return (u16)((g_PlayerY - obj->y.h.i) + (D_800A5408 + obj->unk70)) <= D_800A540A + obj->unk72;
+    if ((u16)((D_800A53D8[1] - obj->xRef->h.i) + (obj->boxHalfW + D_800A5404)) <= obj->boxW + D_800A5406) {
+        return (u16)((g_PlayerY - obj->y.h.i) + (D_800A5408 + obj->boxHalfH)) <= D_800A540A + obj->boxH;
     }
     return 0;
 }
@@ -614,7 +614,7 @@ void x02_InitTransObjsUpdateParent(Obj *obj) {
             break;
         }
         obj->state++;
-        obj->unkA = 19;
+        obj->drawMode = 19;
         obj->scriptControl = 0;
         obj->active = 2;
         if (!obj->variant) {
@@ -623,21 +623,21 @@ void x02_InitTransObjsUpdateParent(Obj *obj) {
             rect[2] = 16;
             rect[3] = 2;
             LoadImage(rect, D_8011BA50);
-            obj->unk6C = 24;
-            obj->unk6E = 48;
-            obj->unk70 = 24;
-            obj->unk72 = 50;
+            obj->boxHalfW = 24;
+            obj->boxW = 48;
+            obj->boxHalfH = 24;
+            obj->boxH = 50;
         } else {
-            obj->unk6C = 10;
-            obj->unk6E = 20;
-            obj->unk70 = 14;
-            obj->unk72 = 54;
+            obj->boxHalfW = 10;
+            obj->boxW = 20;
+            obj->boxHalfH = 14;
+            obj->boxH = 54;
         }
-        obj->unk84 = 0;
+        obj->rotX = 0;
         initial = D_8011BA90[obj->variant];
         /* Keep both writes before the progress flag read. */
         *(volatile s32 *)&obj->rot = 0;
-        *(volatile s32 *)&obj->unk88 = initial;
+        *(volatile s32 *)&obj->rotY = initial;
         if (!D_8009C277) {
             obj->substate = 0;
             scale = 2048;
@@ -665,8 +665,8 @@ void x02_InitTransObjsUpdateParent(Obj *obj) {
             *(volatile s16 *)&obj->animIndex = parent->animIndex;
             obj->animStartFrame = parent->animStartFrame;
             obj->unk78 = parent->unk78;
-            x = ((Fix32 *)&obj->unk30)->h.i * obj->animIndex;
-            y = ((Fix32 *)&obj->unk34)->h.i * obj->animIndex;
+            x = ((Fix32 *)&obj->originX)->h.i * obj->animIndex;
+            y = ((Fix32 *)&obj->originY)->h.i * obj->animIndex;
             obj->xRef->w = parent->xRef->w + (x << 4);
             obj->y.w = parent->y.w + (y << 4);
             obj->inView = 1;
@@ -679,12 +679,12 @@ void x02_InitTransObjsUpdateParent(Obj *obj) {
                 break;
             case 1:
                 if (obj->variant == 2) {
-                    if ((obj->unk88 -= 32) < -1592) {
-                        obj->unk88 = -1592;
+                    if ((obj->rotY -= 32) < -1592) {
+                        obj->rotY = -1592;
                         obj->substate++;
                     }
-                } else if ((obj->unk88 += 32) > 1592) {
-                    obj->unk88 = 1592;
+                } else if ((obj->rotY += 32) > 1592) {
+                    obj->rotY = 1592;
                     obj->substate++;
                 }
                 break;

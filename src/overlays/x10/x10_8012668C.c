@@ -43,7 +43,7 @@ void x10_RunTwoJumpsUpdatePlayer(Obj *obj) {
             D_800A539E = 0;
             common_SetHudAnimAndLatch(&g_Player, 30, 0);
             g_PlayerY = -30;
-            obj->unk34 = -30 * 65536;
+            obj->originY = -30 * 65536;
             obj->timer = 60;
             obj->substate2++;
             Sound_PlayGetChannel(14);
@@ -472,7 +472,7 @@ void x10_MovePlayerDialogSeqRequest(Obj *obj) {
             D_800A539E = 0;
             common_SetHudAnimAndLatch(&g_Player, 30, 0);
             g_PlayerY = -210;
-            obj->unk34 = -210 * 65536;
+            obj->originY = -210 * 65536;
 #ifndef VERSION_JP
             obj->unkA7 = 0;
 #endif
@@ -517,8 +517,8 @@ void x10_MovePlayerDialogSeqRequest(Obj *obj) {
         g_Player.y.h.i = -226;
 #endif
         D_800A53C6 = 0;
-        obj->unk34 = g_Player.y.w;
-        obj->unk30 = g_Player.xRef->h.i;
+        obj->originY = g_Player.y.w;
+        obj->originX = g_Player.xRef->h.i;
         obj->substate2++;
         obj->parent = Text_CreateDefault(2, 26, &obj->x);
         break;
@@ -649,18 +649,18 @@ void x10_InitEventObjDispatchFour(Obj *obj) {
         /* Keep the initialization stores ahead of the event flag reload. */
         do {
             obj->active = 2;
-            obj->unk6C = 10;
-            obj->unk6E = 20;
-            obj->unk70 = 16;
+            obj->boxHalfW = 10;
+            obj->boxW = 20;
+            obj->boxHalfH = 16;
             /* Raw halfword accesses keep both stores before the scratchpad load. */
             *(s16 *)((u8 *)obj + 0x72) = 32;
             *(s16 *)((u8 *)obj + 0x2E) = 1;
             obj->model = *(s32 *)0x1F8002E0;
-            obj->unk1E = 11;
-            obj->unkD = 0;
+            obj->tpage = 11;
+            obj->renderFlags = 0;
             obj->scriptControl = 0;
-            obj->unkA = 0;
-            obj->unk69 = 0;
+            obj->drawMode = 0;
+            obj->hitFlag = 0;
             obj->onFlaggedCell = 0;
             ((X10Event *)obj)->animations = D_80131C18;
             obj->unkA7 = 0;
@@ -725,10 +725,10 @@ void x10_JumpTowardTargetBounceIn(Obj *obj) {
                 s16 height = D_8012E6F4[11][3];
 
                 ((X10Anim *)obj)->index = 11;
-                obj->unk6C = left;
-                obj->unk6E = width;
-                obj->unk70 = top;
-                obj->unk72 = height;
+                obj->boxHalfW = left;
+                obj->boxW = width;
+                obj->boxHalfH = top;
+                obj->boxH = height;
                 obj->anim = D_80131694[11];
                 Anim_ReloadCountdown(obj);
             } else {
@@ -738,10 +738,10 @@ void x10_JumpTowardTargetBounceIn(Obj *obj) {
                 s16 height = D_8012E6F4[17][3];
 
                 ((X10Anim *)obj)->index = 17;
-                obj->unk6C = left;
-                obj->unk6E = width;
-                obj->unk70 = top;
-                obj->unk72 = height;
+                obj->boxHalfW = left;
+                obj->boxW = width;
+                obj->boxHalfH = top;
+                obj->boxH = height;
                 obj->anim = D_80131694[17];
                 Anim_ReloadCountdown(obj);
             }
@@ -752,10 +752,10 @@ void x10_JumpTowardTargetBounceIn(Obj *obj) {
             s16 height = D_8012E6F4[13][3];
 
             ((X10Anim *)obj)->index = 13;
-            obj->unk6C = left;
-            obj->unk6E = width;
-            obj->unk70 = top;
-            obj->unk72 = height;
+            obj->boxHalfW = left;
+            obj->boxW = width;
+            obj->boxHalfH = top;
+            obj->boxH = height;
             obj->anim = D_80131694[13];
             Anim_ReloadCountdown(obj);
         } else {
@@ -765,10 +765,10 @@ void x10_JumpTowardTargetBounceIn(Obj *obj) {
             s16 height = D_8012E6F4[9][3];
 
             ((X10Anim *)obj)->index = 9;
-            obj->unk6C = left;
-            obj->unk6E = width;
-            obj->unk70 = top;
-            obj->unk72 = height;
+            obj->boxHalfW = left;
+            obj->boxW = width;
+            obj->boxHalfH = top;
+            obj->boxH = height;
             obj->anim = D_80131694[9];
             Anim_ReloadCountdown(obj);
         }
@@ -805,11 +805,11 @@ void x10_JumpTowardTargetBounceIn(Obj *obj) {
         if (obj->timer <= 0) {
             obj->y.w += obj->velY2 << 8;
             {
-                if (obj->unk69 == 1) {
-                    obj->unk69 = 0;
+                if (obj->hitFlag == 1) {
+                    obj->hitFlag = 0;
                     onGround = 1;
                 } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 26)) {
-                    obj->unk69 = 0;
+                    obj->hitFlag = 0;
                     onGround = 1;
                 } else {
                     onGround = 0;
@@ -826,7 +826,7 @@ void x10_JumpTowardTargetBounceIn(Obj *obj) {
         Obj_SetFacingByX(obj);
         obj->substate2++;
         obj->velY = -1024;
-        obj->unk34 = obj->y.h.i;
+        obj->originY = obj->y.h.i;
         switch (D_1F800198 & 3) {
         case 0:
             ((X10Anim *)obj)->index = 19;
@@ -845,10 +845,10 @@ void x10_JumpTowardTargetBounceIn(Obj *obj) {
             s16 animation = ((X10Anim *)obj)->index;
             u8 *bounds = D_8012E6F4[animation];
 
-            obj->unk6C = *bounds++;
-            obj->unk6E = *bounds++;
-            obj->unk70 = *bounds++;
-            obj->unk72 = *bounds;
+            obj->boxHalfW = *bounds++;
+            obj->boxW = *bounds++;
+            obj->boxHalfH = *bounds++;
+            obj->boxH = *bounds;
             ((X10Anim *)obj)->index = animation;
             obj->anim = D_80131694[animation];
             Anim_ReloadCountdown(obj);
@@ -858,10 +858,10 @@ void x10_JumpTowardTargetBounceIn(Obj *obj) {
         Anim_Tick(obj);
         obj->velY += 48;
         obj->y.w += obj->velY << 8;
-        if (obj->velY > 0 && obj->y.h.i > obj->unk34) {
+        if (obj->velY > 0 && obj->y.h.i > obj->originY) {
             /* Commit the height before reloading the animation index. */
             do {
-                obj->y.h.i = obj->unk34;
+                obj->y.h.i = obj->originY;
             } while (0);
             obj->velY = -1024;
             if (((X10Anim *)obj)->index == 38) {
@@ -873,10 +873,10 @@ void x10_JumpTowardTargetBounceIn(Obj *obj) {
                 s16 height = D_8012E6F4[38][3];
 
                 ((X10Anim *)obj)->index = index;
-                obj->unk6C = left;
-                obj->unk6E = width;
-                obj->unk70 = top;
-                obj->unk72 = height;
+                obj->boxHalfW = left;
+                obj->boxW = width;
+                obj->boxHalfH = top;
+                obj->boxH = height;
                 obj->anim = D_80131694[38];
                 Anim_ReloadCountdown(obj);
             }
@@ -916,10 +916,10 @@ void x10_RaiseSpriteCheckTargetFourth(Obj *obj) {
             s16 height = D_8012E6F4[29][3];
 
             ((X10Anim *)obj)->index = 29;
-            obj->unk6C = left;
-            obj->unk6E = width;
-            obj->unk70 = top;
-            obj->unk72 = height;
+            obj->boxHalfW = left;
+            obj->boxW = width;
+            obj->boxHalfH = top;
+            obj->boxH = height;
             obj->anim = D_80131694[29];
             Anim_ReloadCountdown(obj);
         } else {
@@ -929,10 +929,10 @@ void x10_RaiseSpriteCheckTargetFourth(Obj *obj) {
             s16 height = D_8012E6F4[19][3];
 
             ((X10Anim *)obj)->index = 19;
-            obj->unk6C = left;
-            obj->unk6E = width;
-            obj->unk70 = top;
-            obj->unk72 = height;
+            obj->boxHalfW = left;
+            obj->boxW = width;
+            obj->boxHalfH = top;
+            obj->boxH = height;
             obj->anim = D_80131694[19];
             Anim_ReloadCountdown(obj);
         }
@@ -942,8 +942,8 @@ void x10_RaiseSpriteCheckTargetFourth(Obj *obj) {
         if (--obj->timer == 0) {
             obj->active = 1;
             obj->y.h.i += 8;
-            if (obj->unk69 == 1 || Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 26)) {
-                obj->unk69 = 0;
+            if (obj->hitFlag == 1 || Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 26)) {
+                obj->hitFlag = 0;
             }
             obj->substate2++;
         }
@@ -985,10 +985,10 @@ void x10_RaiseSpriteCheckTargetFourth(Obj *obj) {
             s16 height = D_8012E6F4[29][3];
 
             ((X10Anim *)obj)->index = 29;
-            obj->unk6C = left;
-            obj->unk6E = width;
-            obj->unk70 = top;
-            obj->unk72 = height;
+            obj->boxHalfW = left;
+            obj->boxW = width;
+            obj->boxHalfH = top;
+            obj->boxH = height;
             obj->anim = D_80131694[29];
             Anim_ReloadCountdown(obj);
         } else {
@@ -998,10 +998,10 @@ void x10_RaiseSpriteCheckTargetFourth(Obj *obj) {
             s16 height = D_8012E6F4[19][3];
 
             ((X10Anim *)obj)->index = 19;
-            obj->unk6C = left;
-            obj->unk6E = width;
-            obj->unk70 = top;
-            obj->unk72 = height;
+            obj->boxHalfW = left;
+            obj->boxW = width;
+            obj->boxHalfH = top;
+            obj->boxH = height;
             obj->anim = D_80131694[19];
             Anim_ReloadCountdown(obj);
         }
@@ -1023,10 +1023,10 @@ void x10_RaiseSpriteEightFramesTest(Obj *obj) {
             s16 height = D_8012E6F4[29][3];
 
             ((X10Anim *)obj)->index = 29;
-            obj->unk6C = left;
-            obj->unk6E = width;
-            obj->unk70 = top;
-            obj->unk72 = height;
+            obj->boxHalfW = left;
+            obj->boxW = width;
+            obj->boxHalfH = top;
+            obj->boxH = height;
             obj->anim = D_80131694[29];
             Anim_ReloadCountdown(obj);
         } else {
@@ -1036,10 +1036,10 @@ void x10_RaiseSpriteEightFramesTest(Obj *obj) {
             s16 height = D_8012E6F4[19][3];
 
             ((X10Anim *)obj)->index = 19;
-            obj->unk6C = left;
-            obj->unk6E = width;
-            obj->unk70 = top;
-            obj->unk72 = height;
+            obj->boxHalfW = left;
+            obj->boxW = width;
+            obj->boxHalfH = top;
+            obj->boxH = height;
             obj->anim = D_80131694[19];
             Anim_ReloadCountdown(obj);
         }
@@ -1049,8 +1049,8 @@ void x10_RaiseSpriteEightFramesTest(Obj *obj) {
         if (--obj->timer == 0) {
             obj->active = 1;
             obj->y.h.i += 8;
-            if (obj->unk69 == 1 || Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 26)) {
-                obj->unk69 = 0;
+            if (obj->hitFlag == 1 || Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 26)) {
+                obj->hitFlag = 0;
             }
             obj->substate++;
             obj->substate2 = 0;
@@ -1081,10 +1081,10 @@ void x10_AltPausesSidewaysStepsTarget(Obj *obj) {
             s16 height = D_8012E6F4[1][3];
 
             ((X10Anim *)obj)->index = 1;
-            obj->unk6C = left;
-            obj->unk6E = width;
-            obj->unk70 = top;
-            obj->unk72 = height;
+            obj->boxHalfW = left;
+            obj->boxW = width;
+            obj->boxHalfH = top;
+            obj->boxH = height;
             obj->anim = D_80131694[1];
             Anim_ReloadCountdown(obj);
         } else {
@@ -1094,10 +1094,10 @@ void x10_AltPausesSidewaysStepsTarget(Obj *obj) {
             s16 height = D_8012E6F4[22][3];
 
             ((X10Anim *)obj)->index = 22;
-            obj->unk6C = left;
-            obj->unk6E = width;
-            obj->unk70 = top;
-            obj->unk72 = height;
+            obj->boxHalfW = left;
+            obj->boxW = width;
+            obj->boxHalfH = top;
+            obj->boxH = height;
             obj->anim = D_80131694[22];
             Anim_ReloadCountdown(obj);
         }
@@ -1114,10 +1114,10 @@ void x10_AltPausesSidewaysStepsTarget(Obj *obj) {
                     s16 height = D_8012E6F4[1][3];
 
                     ((X10Anim *)obj)->index = 1;
-                    obj->unk6C = left;
-                    obj->unk6E = width;
-                    obj->unk70 = top;
-                    obj->unk72 = height;
+                    obj->boxHalfW = left;
+                    obj->boxW = width;
+                    obj->boxHalfH = top;
+                    obj->boxH = height;
                     obj->anim = D_80131694[1];
                     Anim_ReloadCountdown(obj);
                 } else {
@@ -1127,10 +1127,10 @@ void x10_AltPausesSidewaysStepsTarget(Obj *obj) {
                     s16 height = D_8012E6F4[0][3];
 
                     ((X10Anim *)obj)->index = 0;
-                    obj->unk6C = left;
-                    obj->unk6E = width;
-                    obj->unk70 = top;
-                    obj->unk72 = height;
+                    obj->boxHalfW = left;
+                    obj->boxW = width;
+                    obj->boxHalfH = top;
+                    obj->boxH = height;
                     obj->anim = D_80131694[0];
                     Anim_ReloadCountdown(obj);
                 }
@@ -1144,10 +1144,10 @@ void x10_AltPausesSidewaysStepsTarget(Obj *obj) {
                     s16 height = D_8012E6F4[37][3];
 
                     ((X10Anim *)obj)->index = 37;
-                    obj->unk6C = left;
-                    obj->unk6E = width;
-                    obj->unk70 = top;
-                    obj->unk72 = height;
+                    obj->boxHalfW = left;
+                    obj->boxW = width;
+                    obj->boxHalfH = top;
+                    obj->boxH = height;
                     obj->anim = D_80131694[37];
                     Anim_ReloadCountdown(obj);
                 } else {
@@ -1157,10 +1157,10 @@ void x10_AltPausesSidewaysStepsTarget(Obj *obj) {
                     s16 height = D_8012E6F4[36][3];
 
                     ((X10Anim *)obj)->index = 36;
-                    obj->unk6C = left;
-                    obj->unk6E = width;
-                    obj->unk70 = top;
-                    obj->unk72 = height;
+                    obj->boxHalfW = left;
+                    obj->boxW = width;
+                    obj->boxHalfH = top;
+                    obj->boxH = height;
                     obj->anim = D_80131694[36];
                     Anim_ReloadCountdown(obj);
                 }
@@ -1184,7 +1184,7 @@ void x10_AltPausesSidewaysStepsTarget(Obj *obj) {
         } else {
             s32 blocked;
 
-            if ((obj->unk9D & 2) && obj->dirFlags == (obj->unk9D & 1)) {
+            if ((obj->wallFlags & 2) && obj->dirFlags == (obj->wallFlags & 1)) {
                 blocked = 1;
             } else {
                 s16 direction = obj->dirFlags;
@@ -1228,8 +1228,8 @@ void x10_AltPausesSidewaysStepsTarget(Obj *obj) {
         break;
     }
     obj->y.h.i += 2;
-    if (obj->unk69 == 1 || Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 26)) {
-        obj->unk69 = 0;
+    if (obj->hitFlag == 1 || Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 26)) {
+        obj->hitFlag = 0;
     }
     if (!obj->unkA7) {
         if (!((D_1F8001F8 + D_1F800198) & 3)) {
@@ -1258,10 +1258,10 @@ void x10_AltPausesSidewaysStepsTarget(Obj *obj) {
             }
             if (inRange) {
                 obj->unkA7 = 1;
-                obj->unk22 = D_8012E7A4[Rand() & 15];
+                obj->timer2 = D_8012E7A4[Rand() & 15];
             }
         }
-    } else if (--obj->unk22 == -1) {
+    } else if (--obj->timer2 == -1) {
         obj->substate++;
         obj->substate2 = 0;
     }
@@ -1276,7 +1276,7 @@ void x10_JumpInPlaceChooseDelay(Obj *obj) {
     Obj_SetFacingByX(obj);
     switch (obj->substate2) {
     case 0:
-        obj->unk9C = 0;
+        obj->groundState = 0;
         obj->substate2++;
         if (obj->animSelect) {
             s16 left = D_8012E6F4[15][0];
@@ -1285,10 +1285,10 @@ void x10_JumpInPlaceChooseDelay(Obj *obj) {
             s16 height = D_8012E6F4[15][3];
 
             ((X10Anim *)obj)->index = 15;
-            obj->unk6C = left;
-            obj->unk6E = width;
-            obj->unk70 = top;
-            obj->unk72 = height;
+            obj->boxHalfW = left;
+            obj->boxW = width;
+            obj->boxHalfH = top;
+            obj->boxH = height;
             obj->anim = D_80131694[15];
             Anim_ReloadCountdown(obj);
         } else {
@@ -1298,10 +1298,10 @@ void x10_JumpInPlaceChooseDelay(Obj *obj) {
             s16 height = D_8012E6F4[11][3];
 
             ((X10Anim *)obj)->index = 11;
-            obj->unk6C = left;
-            obj->unk6E = width;
-            obj->unk70 = top;
-            obj->unk72 = height;
+            obj->boxHalfW = left;
+            obj->boxW = width;
+            obj->boxHalfH = top;
+            obj->boxH = height;
             obj->anim = D_80131694[11];
             Anim_ReloadCountdown(obj);
         }
@@ -1311,7 +1311,7 @@ void x10_JumpInPlaceChooseDelay(Obj *obj) {
             if (obj->inView) {
                 Sound_PlayGetChannel(164);
             }
-            obj->unk9C = 1;
+            obj->groundState = 1;
             obj->velY = -1024;
             obj->substate2++;
             if (obj->animSelect) {
@@ -1321,10 +1321,10 @@ void x10_JumpInPlaceChooseDelay(Obj *obj) {
                 s16 height = D_8012E6F4[16][3];
 
                 ((X10Anim *)obj)->index = 16;
-                obj->unk6C = left;
-                obj->unk6E = width;
-                obj->unk70 = top;
-                obj->unk72 = height;
+                obj->boxHalfW = left;
+                obj->boxW = width;
+                obj->boxHalfH = top;
+                obj->boxH = height;
                 obj->anim = D_80131694[16];
                 Anim_ReloadCountdown(obj);
             } else {
@@ -1334,10 +1334,10 @@ void x10_JumpInPlaceChooseDelay(Obj *obj) {
                 s16 height = D_8012E6F4[12][3];
 
                 ((X10Anim *)obj)->index = 12;
-                obj->unk6C = left;
-                obj->unk6E = width;
-                obj->unk70 = top;
-                obj->unk72 = height;
+                obj->boxHalfW = left;
+                obj->boxW = width;
+                obj->boxHalfH = top;
+                obj->boxH = height;
                 obj->anim = D_80131694[12];
                 Anim_ReloadCountdown(obj);
             }
@@ -1347,8 +1347,8 @@ void x10_JumpInPlaceChooseDelay(Obj *obj) {
         obj->velY += 32;
         obj->y.w += obj->velY << 8;
         if (obj->velY > 0) {
-            obj->unk9C = 2;
-            obj->unk69 = 0;
+            obj->groundState = 2;
+            obj->hitFlag = 0;
             obj->substate2++;
         }
         break;
@@ -1359,18 +1359,18 @@ void x10_JumpInPlaceChooseDelay(Obj *obj) {
         }
         obj->y.w += obj->velY << 8;
         {
-            if (obj->unk69 == 1) {
-                obj->unk69 = 0;
+            if (obj->hitFlag == 1) {
+                obj->hitFlag = 0;
                 onGround = 1;
             } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 26)) {
-                obj->unk69 = 0;
+                obj->hitFlag = 0;
                 onGround = 1;
             } else {
                 onGround = 0;
             }
         }
         if (onGround) {
-            obj->unk9C = 0;
+            obj->groundState = 0;
             obj->substate2++;
             if (obj->animSelect) {
                 s16 left = D_8012E6F4[15][0];
@@ -1379,10 +1379,10 @@ void x10_JumpInPlaceChooseDelay(Obj *obj) {
                 s16 height = D_8012E6F4[15][3];
 
                 ((X10Anim *)obj)->index = 15;
-                obj->unk6C = left;
-                obj->unk6E = width;
-                obj->unk70 = top;
-                obj->unk72 = height;
+                obj->boxHalfW = left;
+                obj->boxW = width;
+                obj->boxHalfH = top;
+                obj->boxH = height;
                 obj->anim = D_80131694[15];
                 Anim_ReloadCountdown(obj);
             } else {
@@ -1392,10 +1392,10 @@ void x10_JumpInPlaceChooseDelay(Obj *obj) {
                 s16 height = D_8012E6F4[11][3];
 
                 ((X10Anim *)obj)->index = 11;
-                obj->unk6C = left;
-                obj->unk6E = width;
-                obj->unk70 = top;
-                obj->unk72 = height;
+                obj->boxHalfW = left;
+                obj->boxW = width;
+                obj->boxHalfH = top;
+                obj->boxH = height;
                 obj->anim = D_80131694[11];
                 Anim_ReloadCountdown(obj);
             }
@@ -1435,7 +1435,7 @@ void x10_JumpInPlaceChooseDelay(Obj *obj) {
                     if (obj->inView) {
                         Sound_PlayGetChannel(164);
                     }
-                    obj->unk9C = 1;
+                    obj->groundState = 1;
                     obj->substate2 = 2;
                     obj->velY = -1024;
                     if (obj->animSelect) {
@@ -1445,10 +1445,10 @@ void x10_JumpInPlaceChooseDelay(Obj *obj) {
                         s16 height = D_8012E6F4[16][3];
 
                         ((X10Anim *)obj)->index = 16;
-                        obj->unk6C = left;
-                        obj->unk6E = width;
-                        obj->unk70 = top;
-                        obj->unk72 = height;
+                        obj->boxHalfW = left;
+                        obj->boxW = width;
+                        obj->boxHalfH = top;
+                        obj->boxH = height;
                         obj->anim = D_80131694[16];
                         Anim_ReloadCountdown(obj);
                     } else {
@@ -1458,10 +1458,10 @@ void x10_JumpInPlaceChooseDelay(Obj *obj) {
                         s16 height = D_8012E6F4[12][3];
 
                         ((X10Anim *)obj)->index = 12;
-                        obj->unk6C = left;
-                        obj->unk6E = width;
-                        obj->unk70 = top;
-                        obj->unk72 = height;
+                        obj->boxHalfW = left;
+                        obj->boxW = width;
+                        obj->boxHalfH = top;
+                        obj->boxH = height;
                         obj->anim = D_80131694[12];
                         Anim_ReloadCountdown(obj);
                     }
@@ -1474,10 +1474,10 @@ void x10_JumpInPlaceChooseDelay(Obj *obj) {
                         s16 height = D_8012E6F4[1][3];
 
                         ((X10Anim *)obj)->index = 1;
-                        obj->unk6C = left;
-                        obj->unk6E = width;
-                        obj->unk70 = top;
-                        obj->unk72 = height;
+                        obj->boxHalfW = left;
+                        obj->boxW = width;
+                        obj->boxHalfH = top;
+                        obj->boxH = height;
                         obj->anim = D_80131694[1];
                         Anim_ReloadCountdown(obj);
                     } else {
@@ -1487,10 +1487,10 @@ void x10_JumpInPlaceChooseDelay(Obj *obj) {
                         s16 height = D_8012E6F4[22][3];
 
                         ((X10Anim *)obj)->index = 22;
-                        obj->unk6C = left;
-                        obj->unk6E = width;
-                        obj->unk70 = top;
-                        obj->unk72 = height;
+                        obj->boxHalfW = left;
+                        obj->boxW = width;
+                        obj->boxHalfH = top;
+                        obj->boxH = height;
                         obj->anim = D_80131694[22];
                         Anim_ReloadCountdown(obj);
                     }
@@ -1505,10 +1505,10 @@ void x10_JumpInPlaceChooseDelay(Obj *obj) {
                     s16 height = D_8012E6F4[1][3];
 
                     ((X10Anim *)obj)->index = 1;
-                    obj->unk6C = left;
-                    obj->unk6E = width;
-                    obj->unk70 = top;
-                    obj->unk72 = height;
+                    obj->boxHalfW = left;
+                    obj->boxW = width;
+                    obj->boxHalfH = top;
+                    obj->boxH = height;
                     obj->anim = D_80131694[1];
                     Anim_ReloadCountdown(obj);
                 } else {
@@ -1518,10 +1518,10 @@ void x10_JumpInPlaceChooseDelay(Obj *obj) {
                     s16 height = D_8012E6F4[22][3];
 
                     ((X10Anim *)obj)->index = 22;
-                    obj->unk6C = left;
-                    obj->unk6E = width;
-                    obj->unk70 = top;
-                    obj->unk72 = height;
+                    obj->boxHalfW = left;
+                    obj->boxW = width;
+                    obj->boxHalfH = top;
+                    obj->boxH = height;
                     obj->anim = D_80131694[22];
                     Anim_ReloadCountdown(obj);
                 }
@@ -1530,7 +1530,7 @@ void x10_JumpInPlaceChooseDelay(Obj *obj) {
         break;
     case 5:
         if (--obj->timer == -1) {
-            obj->unk9C = 0;
+            obj->groundState = 0;
             obj->substate2 = 1;
             if (obj->animSelect) {
                 s16 left = D_8012E6F4[15][0];
@@ -1539,10 +1539,10 @@ void x10_JumpInPlaceChooseDelay(Obj *obj) {
                 s16 height = D_8012E6F4[15][3];
 
                 ((X10Anim *)obj)->index = 15;
-                obj->unk6C = left;
-                obj->unk6E = width;
-                obj->unk70 = top;
-                obj->unk72 = height;
+                obj->boxHalfW = left;
+                obj->boxW = width;
+                obj->boxHalfH = top;
+                obj->boxH = height;
                 obj->anim = D_80131694[15];
                 Anim_ReloadCountdown(obj);
             } else {
@@ -1552,10 +1552,10 @@ void x10_JumpInPlaceChooseDelay(Obj *obj) {
                 s16 height = D_8012E6F4[11][3];
 
                 ((X10Anim *)obj)->index = 11;
-                obj->unk6C = left;
-                obj->unk6E = width;
-                obj->unk70 = top;
-                obj->unk72 = height;
+                obj->boxHalfW = left;
+                obj->boxW = width;
+                obj->boxHalfH = top;
+                obj->boxH = height;
                 obj->anim = D_80131694[11];
                 Anim_ReloadCountdown(obj);
             }
@@ -1590,7 +1590,7 @@ void x10_JumpInPlaceChooseDelay(Obj *obj) {
                 obj->substate = 1;
                 obj->substate2 = 0;
             } else {
-                obj->unk9C = 0;
+                obj->groundState = 0;
                 obj->substate2 = 1;
                 if (obj->animSelect) {
                     s16 left = D_8012E6F4[15][0];
@@ -1599,10 +1599,10 @@ void x10_JumpInPlaceChooseDelay(Obj *obj) {
                     s16 height = D_8012E6F4[15][3];
 
                     ((X10Anim *)obj)->index = 15;
-                    obj->unk6C = left;
-                    obj->unk6E = width;
-                    obj->unk70 = top;
-                    obj->unk72 = height;
+                    obj->boxHalfW = left;
+                    obj->boxW = width;
+                    obj->boxHalfH = top;
+                    obj->boxH = height;
                     obj->anim = D_80131694[15];
                     Anim_ReloadCountdown(obj);
                 } else {
@@ -1612,10 +1612,10 @@ void x10_JumpInPlaceChooseDelay(Obj *obj) {
                     s16 height = D_8012E6F4[11][3];
 
                     ((X10Anim *)obj)->index = 11;
-                    obj->unk6C = left;
-                    obj->unk6E = width;
-                    obj->unk70 = top;
-                    obj->unk72 = height;
+                    obj->boxHalfW = left;
+                    obj->boxW = width;
+                    obj->boxHalfH = top;
+                    obj->boxH = height;
                     obj->anim = D_80131694[11];
                     Anim_ReloadCountdown(obj);
                 }
@@ -1634,7 +1634,7 @@ void x10_ChooseHighLowJumpLanding(Obj *obj) {
     Obj_SetFacingByX(obj);
     switch (obj->substate2) {
     case 0:
-        obj->unk9C = 0;
+        obj->groundState = 0;
         obj->substate2++;
         if (obj->animSelect) {
             s16 left = D_8012E6F4[15][0];
@@ -1643,10 +1643,10 @@ void x10_ChooseHighLowJumpLanding(Obj *obj) {
             s16 height = D_8012E6F4[15][3];
 
             ((X10Anim *)obj)->index = 15;
-            obj->unk6C = left;
-            obj->unk6E = width;
-            obj->unk70 = top;
-            obj->unk72 = height;
+            obj->boxHalfW = left;
+            obj->boxW = width;
+            obj->boxHalfH = top;
+            obj->boxH = height;
             obj->anim = D_80131694[15];
             Anim_ReloadCountdown(obj);
         } else {
@@ -1656,10 +1656,10 @@ void x10_ChooseHighLowJumpLanding(Obj *obj) {
             s16 height = D_8012E6F4[11][3];
 
             ((X10Anim *)obj)->index = 11;
-            obj->unk6C = left;
-            obj->unk6E = width;
-            obj->unk70 = top;
-            obj->unk72 = height;
+            obj->boxHalfW = left;
+            obj->boxW = width;
+            obj->boxHalfH = top;
+            obj->boxH = height;
             obj->anim = D_80131694[11];
             Anim_ReloadCountdown(obj);
         }
@@ -1669,7 +1669,7 @@ void x10_ChooseHighLowJumpLanding(Obj *obj) {
             if (obj->inView) {
                 Sound_PlayGetChannel(164);
             }
-            obj->unk9C = 1;
+            obj->groundState = 1;
             obj->velY = -2304;
             obj->substate2++;
             if (obj->animSelect) {
@@ -1679,10 +1679,10 @@ void x10_ChooseHighLowJumpLanding(Obj *obj) {
                 s16 height = D_8012E6F4[16][3];
 
                 ((X10Anim *)obj)->index = 16;
-                obj->unk6C = left;
-                obj->unk6E = width;
-                obj->unk70 = top;
-                obj->unk72 = height;
+                obj->boxHalfW = left;
+                obj->boxW = width;
+                obj->boxHalfH = top;
+                obj->boxH = height;
                 obj->anim = D_80131694[16];
                 Anim_ReloadCountdown(obj);
             } else {
@@ -1692,10 +1692,10 @@ void x10_ChooseHighLowJumpLanding(Obj *obj) {
                 s16 height = D_8012E6F4[12][3];
 
                 ((X10Anim *)obj)->index = 12;
-                obj->unk6C = left;
-                obj->unk6E = width;
-                obj->unk70 = top;
-                obj->unk72 = height;
+                obj->boxHalfW = left;
+                obj->boxW = width;
+                obj->boxHalfH = top;
+                obj->boxH = height;
                 obj->anim = D_80131694[12];
                 Anim_ReloadCountdown(obj);
             }
@@ -1712,8 +1712,8 @@ void x10_ChooseHighLowJumpLanding(Obj *obj) {
         obj->velY += 16;
         obj->y.w += obj->velY << 8;
         if (obj->velY > 0) {
-            obj->unk9C = 2;
-            obj->unk69 = 0;
+            obj->groundState = 2;
+            obj->hitFlag = 0;
             obj->substate2++;
         }
         break;
@@ -1724,18 +1724,18 @@ void x10_ChooseHighLowJumpLanding(Obj *obj) {
         }
         obj->y.w += obj->velY << 8;
         {
-            if (obj->unk69 == 1) {
-                obj->unk69 = 0;
+            if (obj->hitFlag == 1) {
+                obj->hitFlag = 0;
                 onGround = 1;
             } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 26)) {
-                obj->unk69 = 0;
+                obj->hitFlag = 0;
                 onGround = 1;
             } else {
                 onGround = 0;
             }
         }
         if (onGround) {
-            obj->unk9C = 0;
+            obj->groundState = 0;
             obj->substate2 = 6;
             if (obj->animSelect) {
                 s16 left = D_8012E6F4[15][0];
@@ -1744,10 +1744,10 @@ void x10_ChooseHighLowJumpLanding(Obj *obj) {
                 s16 height = D_8012E6F4[15][3];
 
                 ((X10Anim *)obj)->index = 15;
-                obj->unk6C = left;
-                obj->unk6E = width;
-                obj->unk70 = top;
-                obj->unk72 = height;
+                obj->boxHalfW = left;
+                obj->boxW = width;
+                obj->boxHalfH = top;
+                obj->boxH = height;
                 obj->anim = D_80131694[15];
                 Anim_ReloadCountdown(obj);
             } else {
@@ -1757,10 +1757,10 @@ void x10_ChooseHighLowJumpLanding(Obj *obj) {
                 s16 height = D_8012E6F4[11][3];
 
                 ((X10Anim *)obj)->index = 11;
-                obj->unk6C = left;
-                obj->unk6E = width;
-                obj->unk70 = top;
-                obj->unk72 = height;
+                obj->boxHalfW = left;
+                obj->boxW = width;
+                obj->boxHalfH = top;
+                obj->boxH = height;
                 obj->anim = D_80131694[11];
                 Anim_ReloadCountdown(obj);
             }
@@ -1773,18 +1773,18 @@ void x10_ChooseHighLowJumpLanding(Obj *obj) {
         }
         obj->y.w += obj->velY << 8;
         {
-            if (obj->unk69 == 1) {
-                obj->unk69 = 0;
+            if (obj->hitFlag == 1) {
+                obj->hitFlag = 0;
                 onGround = 1;
             } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 26)) {
-                obj->unk69 = 0;
+                obj->hitFlag = 0;
                 onGround = 1;
             } else {
                 onGround = 0;
             }
         }
         if (onGround) {
-            obj->unk9C = 0;
+            obj->groundState = 0;
             obj->substate2++;
             if (obj->animSelect) {
                 s16 left = D_8012E6F4[15][0];
@@ -1793,10 +1793,10 @@ void x10_ChooseHighLowJumpLanding(Obj *obj) {
                 s16 height = D_8012E6F4[15][3];
 
                 ((X10Anim *)obj)->index = 15;
-                obj->unk6C = left;
-                obj->unk6E = width;
-                obj->unk70 = top;
-                obj->unk72 = height;
+                obj->boxHalfW = left;
+                obj->boxW = width;
+                obj->boxHalfH = top;
+                obj->boxH = height;
                 obj->anim = D_80131694[15];
                 Anim_ReloadCountdown(obj);
             } else {
@@ -1806,10 +1806,10 @@ void x10_ChooseHighLowJumpLanding(Obj *obj) {
                 s16 height = D_8012E6F4[11][3];
 
                 ((X10Anim *)obj)->index = 11;
-                obj->unk6C = left;
-                obj->unk6E = width;
-                obj->unk70 = top;
-                obj->unk72 = height;
+                obj->boxHalfW = left;
+                obj->boxW = width;
+                obj->boxHalfH = top;
+                obj->boxH = height;
                 obj->anim = D_80131694[11];
                 Anim_ReloadCountdown(obj);
             }
@@ -1827,7 +1827,7 @@ void x10_ChooseHighLowJumpLanding(Obj *obj) {
             if (obj->inView) {
                 Sound_PlayGetChannel(164);
             }
-            obj->unk9C = 1;
+            obj->groundState = 1;
             if (obj->animSelect) {
                 s16 left = D_8012E6F4[16][0];
                 s16 width = D_8012E6F4[16][1];
@@ -1835,10 +1835,10 @@ void x10_ChooseHighLowJumpLanding(Obj *obj) {
                 s16 height = D_8012E6F4[16][3];
 
                 ((X10Anim *)obj)->index = 16;
-                obj->unk6C = left;
-                obj->unk6E = width;
-                obj->unk70 = top;
-                obj->unk72 = height;
+                obj->boxHalfW = left;
+                obj->boxW = width;
+                obj->boxHalfH = top;
+                obj->boxH = height;
                 obj->anim = D_80131694[16];
                 Anim_ReloadCountdown(obj);
             } else {
@@ -1848,10 +1848,10 @@ void x10_ChooseHighLowJumpLanding(Obj *obj) {
                 s16 height = D_8012E6F4[12][3];
 
                 ((X10Anim *)obj)->index = 12;
-                obj->unk6C = left;
-                obj->unk6E = width;
-                obj->unk70 = top;
-                obj->unk72 = height;
+                obj->boxHalfW = left;
+                obj->boxW = width;
+                obj->boxHalfH = top;
+                obj->boxH = height;
                 obj->anim = D_80131694[12];
                 Anim_ReloadCountdown(obj);
             }
@@ -1861,8 +1861,8 @@ void x10_ChooseHighLowJumpLanding(Obj *obj) {
         obj->velY += 64;
         obj->y.w += obj->velY << 8;
         if (obj->velY > 0) {
-            obj->unk9C = 2;
-            obj->unk69 = 0;
+            obj->groundState = 2;
+            obj->hitFlag = 0;
             obj->substate2++;
         }
         break;
@@ -1873,11 +1873,11 @@ void x10_ChooseHighLowJumpLanding(Obj *obj) {
         }
         obj->y.w += obj->velY << 8;
         {
-            if (obj->unk69 == 1) {
-                obj->unk69 = 0;
+            if (obj->hitFlag == 1) {
+                obj->hitFlag = 0;
                 onGround = 1;
             } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 26)) {
-                obj->unk69 = 0;
+                obj->hitFlag = 0;
                 onGround = 1;
             } else {
                 onGround = 0;
@@ -1900,11 +1900,11 @@ void x10_ChooseHighLowJumpLanding(Obj *obj) {
                 }
             }
             if (!inRange) {
-                obj->unk9C = 0;
+                obj->groundState = 0;
                 obj->substate = 0;
                 obj->substate2 = 3;
             } else {
-                obj->unk9C = 0;
+                obj->groundState = 0;
                 obj->substate2 = 1;
                 if (obj->animSelect) {
                     s16 left = D_8012E6F4[15][0];
@@ -1913,10 +1913,10 @@ void x10_ChooseHighLowJumpLanding(Obj *obj) {
                     s16 height = D_8012E6F4[15][3];
 
                     ((X10Anim *)obj)->index = 15;
-                    obj->unk6C = left;
-                    obj->unk6E = width;
-                    obj->unk70 = top;
-                    obj->unk72 = height;
+                    obj->boxHalfW = left;
+                    obj->boxW = width;
+                    obj->boxHalfH = top;
+                    obj->boxH = height;
                     obj->anim = D_80131694[15];
                     Anim_ReloadCountdown(obj);
                 } else {
@@ -1926,10 +1926,10 @@ void x10_ChooseHighLowJumpLanding(Obj *obj) {
                     s16 height = D_8012E6F4[11][3];
 
                     ((X10Anim *)obj)->index = 11;
-                    obj->unk6C = left;
-                    obj->unk6E = width;
-                    obj->unk70 = top;
-                    obj->unk72 = height;
+                    obj->boxHalfW = left;
+                    obj->boxW = width;
+                    obj->boxHalfH = top;
+                    obj->boxH = height;
                     obj->anim = D_80131694[11];
                     Anim_ReloadCountdown(obj);
                 }
@@ -1952,10 +1952,10 @@ void x10_LaunchObjSlowSlideLanding(Obj *obj) {
         }
         Sound_PlayGetChannel(166);
         obj->velY = -1024;
-        obj->unk28 = D_80077214;
+        obj->moveTable = D_80077214;
         obj->onFlaggedCell = 0;
         obj->rot = 0;
-        obj->unk9C = 1;
+        obj->groundState = 1;
         obj->substate2++;
         {
             s16 left = D_8012E6F4[6][0];
@@ -1964,10 +1964,10 @@ void x10_LaunchObjSlowSlideLanding(Obj *obj) {
             s16 height = D_8012E6F4[6][3];
 
             ((X10Anim *)obj)->index = 6;
-            obj->unk6C = left;
-            obj->unk6E = width;
-            obj->unk70 = top;
-            obj->unk72 = height;
+            obj->boxHalfW = left;
+            obj->boxW = width;
+            obj->boxHalfH = top;
+            obj->boxH = height;
             obj->anim = D_80131694[6];
             Anim_ReloadCountdown(obj);
         }
@@ -1986,8 +1986,8 @@ void x10_LaunchObjSlowSlideLanding(Obj *obj) {
         obj->velY += 64;
         obj->y.w += obj->velY << 8;
         if (obj->velY > 0) {
-            obj->unk69 = 0;
-            obj->unk9C = 2;
+            obj->hitFlag = 0;
+            obj->groundState = 2;
             obj->substate2++;
         }
         break;
@@ -2008,26 +2008,26 @@ void x10_LaunchObjSlowSlideLanding(Obj *obj) {
             Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + distance, obj->y.h.i, obj->unk7A);
         }
         {
-            if (obj->unk69 == 1) {
-                obj->unk69 = 0;
+            if (obj->hitFlag == 1) {
+                obj->hitFlag = 0;
                 onGround = 1;
             } else if (Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 26)) {
-                obj->unk69 = 0;
+                obj->hitFlag = 0;
                 onGround = 1;
             } else {
                 onGround = 0;
             }
         }
         if (onGround) {
-            obj->unk9C = 0;
+            obj->groundState = 0;
             obj->velX = 384;
             obj->substate2++;
         }
         break;
     case 3:
         Obj_MoveYByFacingTable(obj);
-        if (obj->unk69 == 1 || Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 26)) {
-            obj->unk69 = 0;
+        if (obj->hitFlag == 1 || Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 26)) {
+            obj->hitFlag = 0;
         }
         if (obj->unk7A & 1) {
             obj->xRef->w -= obj->velX << 8;
@@ -2057,10 +2057,10 @@ void x10_LaunchObjSlowSlideLanding(Obj *obj) {
                 s16 height = D_8012E6F4[7][3];
 
                 ((X10Anim *)obj)->index = 7;
-                obj->unk6C = left;
-                obj->unk6E = width;
-                obj->unk70 = top;
-                obj->unk72 = height;
+                obj->boxHalfW = left;
+                obj->boxW = width;
+                obj->boxHalfH = top;
+                obj->boxH = height;
                 obj->anim = D_80131694[7];
                 Anim_ReloadCountdown(obj);
             }
@@ -2077,10 +2077,10 @@ void x10_LaunchObjSlowSlideLanding(Obj *obj) {
                 s16 height = D_8012E6F4[8][3];
 
                 ((X10Anim *)obj)->index = 8;
-                obj->unk6C = left;
-                obj->unk6E = width;
-                obj->unk70 = top;
-                obj->unk72 = height;
+                obj->boxHalfW = left;
+                obj->boxW = width;
+                obj->boxHalfH = top;
+                obj->boxH = height;
                 obj->anim = D_80131694[8];
                 Anim_ReloadCountdown(obj);
             }
@@ -2093,7 +2093,7 @@ void x10_LaunchObjSlowSlideLanding(Obj *obj) {
             obj->state = 1;
             obj->substate = 1;
             obj->substate2 = 0;
-            obj->unk7 = 0;
+            obj->substate3 = 0;
         }
         break;
     }
@@ -2104,18 +2104,18 @@ void x10_LaunchObjAccelDownwardSpin(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->active = 2;
-        obj->unkB = 1;
+        obj->fixedDepth = 1;
         obj->depth = 4;
         obj->velY = -1024;
-        obj->unk28 = D_8007722C;
+        obj->moveTable = D_8007722C;
         obj->rot = 0;
         ((X10Anim *)obj)->index = 4;
         obj->substate2++;
         obj->dirFlags &= 1;
-        obj->unk6C = D_8012E704;
-        obj->unk6E = D_8012E705;
-        obj->unk70 = D_8012E706;
-        obj->unk72 = D_8012E707;
+        obj->boxHalfW = D_8012E704;
+        obj->boxW = D_8012E705;
+        obj->boxHalfH = D_8012E706;
+        obj->boxH = D_8012E707;
         obj->anim = D_80131694[4];
         Anim_ReloadCountdown(obj);
         break;
@@ -2163,17 +2163,17 @@ void x10_DispatchFourObjVariantsHandle(Obj *obj) {
              * Scalar accesses preserve the order of the rotation and mode stores. */
             do {
                 obj->health = 3;
-                obj->unk6C = 10;
-                obj->unk6E = 20;
-                obj->unk70 = 32;
-                obj->unk72 = 58;
+                obj->boxHalfW = 10;
+                obj->boxW = 20;
+                obj->boxHalfH = 32;
+                obj->boxH = 58;
                 obj->unk9A = 0;
                 obj->onFlaggedCell = 0;
-                obj->unk9E = 0;
+                obj->contactState = 0;
                 *(s32 *)((u8 *)obj + 0x8C) = 0;
                 obj->unkA7 = 0;
                 *(s16 *)((u8 *)obj + 0x1E) = 1;
-                obj->unkD = 0;
+                obj->renderFlags = 0;
             } while (0);
             {
                 s32 model = D_1F8002D0;
@@ -2245,7 +2245,7 @@ void x10_DispatchFourObjVariantsHandle(Obj *obj) {
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
-        if (!(obj->onFlaggedCell | obj->unk9E)) {
+        if (!(obj->onFlaggedCell | obj->contactState)) {
             switch (obj->subtype) {
             case 0:
                 switch (obj->substate) {
@@ -2274,12 +2274,12 @@ void x10_DispatchFourObjVariantsHandle(Obj *obj) {
                 switch (obj->substate) {
                 case 0:
                     obj->active = 1;
-                    obj->unk9C = 0;
+                    obj->groundState = 0;
                     Obj_SetFacingByX(obj);
-                    obj->unk6C = 10;
-                    obj->unk6E = 20;
-                    obj->unk70 = 12;
-                    obj->unk72 = 38;
+                    obj->boxHalfW = 10;
+                    obj->boxW = 20;
+                    obj->boxHalfH = 12;
+                    obj->boxH = 38;
                     ((X10Anim *)obj)->index = 27;
                     obj->substate++;
                     obj->anim = D_80131694[27];
@@ -2319,7 +2319,7 @@ void x10_DispatchFourObjVariantsHandle(Obj *obj) {
             if (!visible) {
                 obj->state = 3;
             }
-        } else if (obj->unk9E) {
+        } else if (obj->contactState) {
             /* The byte at 0x9F counts down the horizontal shake. */
             if (!obj->pad9F[0]) {
                 obj->lastAnimIndex = obj->xRef->h.i;
@@ -2330,7 +2330,7 @@ void x10_DispatchFourObjVariantsHandle(Obj *obj) {
 
                 obj->xRef->h.i = x + jitter;
                 if (--obj->pad9F[0] == 0) {
-                    obj->unk9E = 0;
+                    obj->contactState = 0;
                     obj->xRef->h.i = obj->lastAnimIndex;
                 }
             }
@@ -2379,10 +2379,10 @@ void x10_DispatchFourObjVariantsHandle(Obj *obj) {
                     s16 animation = index;
                     u8 *bounds = D_8012E6F4[animation];
 
-                    obj->unk6C = *bounds++;
-                    obj->unk6E = *bounds++;
-                    obj->unk70 = *bounds++;
-                    obj->unk72 = *bounds;
+                    obj->boxHalfW = *bounds++;
+                    obj->boxW = *bounds++;
+                    obj->boxHalfH = *bounds++;
+                    obj->boxH = *bounds;
                     ((X10Anim *)obj)->index = animation;
                     obj->anim = D_80131694[animation];
                     Anim_ReloadCountdown(obj);
@@ -2399,25 +2399,25 @@ void x10_DispatchFourObjVariantsHandle(Obj *obj) {
 
             obj->unk9A = 15;
             obj->dirFlags = 1 - direction;
-            obj->unk34 = index;
-            obj->unk6C = left;
-            obj->unk6E = width;
-            obj->unk70 = top;
-            obj->unk72 = height;
+            obj->originY = index;
+            obj->boxHalfW = left;
+            obj->boxW = width;
+            obj->boxHalfH = top;
+            obj->boxH = height;
             ((X10Anim *)obj)->index = 5;
-            obj->unk30 = x;
+            obj->originX = x;
             obj->anim = D_80131694[5];
             Anim_ReloadCountdown(obj);
         } else {
             Anim_Tick(obj);
             if (obj->unk7A) {
-                obj->unk30--;
+                obj->originX--;
             } else {
-                obj->unk30++;
+                obj->originX++;
             }
             {
                 s32 jitter = Rand() & 3;
-                s32 x = obj->unk30 - 2;
+                s32 x = obj->originX - 2;
 
                 obj->xRef->h.i = x + jitter;
             }
@@ -2430,26 +2430,26 @@ void x10_DispatchFourObjVariantsHandle(Obj *obj) {
                 Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i + distance, obj->y.h.i, obj->unk7A);
             }
             obj->y.h.i += 2;
-            if (obj->unk69 == 1 || Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 26)) {
-                obj->unk69 = 0;
+            if (obj->hitFlag == 1 || Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 26)) {
+                obj->hitFlag = 0;
             }
             if (--obj->unk9A == 0) {
                 obj->onFlaggedCell = 0;
                 {
-                    s16 animation = obj->unk34;
+                    s16 animation = obj->originY;
                     u8 *bounds = D_8012E6F4[animation];
 
-                    obj->unk6C = *bounds++;
-                    obj->unk6E = *bounds++;
-                    obj->unk70 = *bounds++;
-                    obj->unk72 = *bounds;
+                    obj->boxHalfW = *bounds++;
+                    obj->boxW = *bounds++;
+                    obj->boxHalfH = *bounds++;
+                    obj->boxH = *bounds;
                     ((X10Anim *)obj)->index = animation;
                     obj->anim = D_80131694[animation];
                     Anim_ReloadCountdown(obj);
                 }
             }
         }
-        obj->unk9D = 0;
+        obj->wallFlags = 0;
         break;
     case 2:
         Obj_DispatchIfVisible(obj);
@@ -2481,7 +2481,7 @@ void x10_DispatchFourObjVariantsHandle(Obj *obj) {
             switch (obj->substate2) {
             case 0:
                 Sound_PlayGetChannel(167);
-                obj->unk9C = 0;
+                obj->groundState = 0;
                 obj->substate2++;
                 {
                     s16 left = D_8012E6F4[3][0];
@@ -2490,15 +2490,15 @@ void x10_DispatchFourObjVariantsHandle(Obj *obj) {
                     s16 height = D_8012E6F4[3][3];
 
                     ((X10Anim *)obj)->index = 3;
-                    obj->unk6C = left;
-                    obj->unk6E = width;
-                    obj->unk70 = top;
-                    obj->unk72 = height;
+                    obj->boxHalfW = left;
+                    obj->boxW = width;
+                    obj->boxHalfH = top;
+                    obj->boxH = height;
                     obj->anim = D_80131694[3];
                     Anim_ReloadCountdown(obj);
                 }
-                obj->unk70 = 12;
-                obj->unk72 = 38;
+                obj->boxHalfH = 12;
+                obj->boxH = 38;
                 break;
             case 1:
                 break;
@@ -2517,11 +2517,11 @@ void x10_DispatchFourObjVariantsHandle(Obj *obj) {
         break;
     case 3:
         obj->timer = 240;
-        obj->unkB = 0;
+        obj->fixedDepth = 0;
         obj->depth = -9;
         obj->rot = 0;
         obj->onFlaggedCell = 0;
-        obj->unk9E = 0;
+        obj->contactState = 0;
         obj->state++;
         break;
     case 4:
@@ -2532,14 +2532,14 @@ void x10_DispatchFourObjVariantsHandle(Obj *obj) {
                 obj->subtype = spawn->type;
                 obj->unk9A = 0;
                 obj->onFlaggedCell = 0;
-                obj->unk9E = 0;
+                obj->contactState = 0;
                 obj->x.h.i = spawn->x;
                 obj->y.h.i = spawn->y;
                 obj->z.h.i = spawn->z;
                 obj->state = 0;
                 obj->substate = 1;
                 obj->substate2 = 0;
-                obj->unk7 = 0;
+                obj->substate3 = 0;
             }
         } else {
             obj->timer--;
@@ -2553,17 +2553,17 @@ void x10_InitFallingSpriteSpinLeaves(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
-        obj->unk1E = 1;
-        obj->unkD = 0;
-        obj->unkA = 2;
+        obj->tpage = 1;
+        obj->renderFlags = 0;
+        obj->drawMode = 2;
         /* A scalar store keeps GCC from hoisting the model and bounds loads. */
         *(s32 *)((u8 *)obj + 0x8C) = 0;
         ((X10Anim *)obj)->index = 35;
         obj->model = D_1F8002D0;
-        obj->unk6C = D_8012E780;
-        obj->unk6E = D_8012E781;
-        obj->unk70 = D_8012E782;
-        obj->unk72 = D_8012E783;
+        obj->boxHalfW = D_8012E780;
+        obj->boxW = D_8012E781;
+        obj->boxHalfH = D_8012E782;
+        obj->boxH = D_8012E783;
         obj->anim = D_80131694[35];
         Anim_ReloadCountdown(obj);
         break;
@@ -2571,10 +2571,10 @@ void x10_InitFallingSpriteSpinLeaves(Obj *obj) {
         if (Obj_DispatchIfVisible(obj)) {
             switch (obj->substate) {
             case 0:
-                obj->unkB = 1;
+                obj->fixedDepth = 1;
                 obj->depth = 4;
                 obj->velY = -1024;
-                obj->unk28 = D_8007722C;
+                obj->moveTable = D_8007722C;
                 obj->substate++;
                 break;
             case 1:

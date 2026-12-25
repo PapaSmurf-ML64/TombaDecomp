@@ -19,13 +19,13 @@ void common_ProjectOffsetWait10(Obj *o) {
             p = o->xRef;
             x = (u16)p->h.i;
             y = (u16)o->y.h.i;
-            dy = o->unk88;
+            dy = o->rotY;
             o->velY2 = y;
-            y = o->unk84;
+            y = o->rotX;
             o->velX = 1;
             o->animStartFrame = dy;
-            o->unk84 = 0;
-            o->unk88 = 0;
+            o->rotX = 0;
+            o->rotY = 0;
             o->animIndex = y;
             do {
                 o->velX2 = x;
@@ -46,23 +46,23 @@ void common_ProjectOffsetWait10(Obj *o) {
         length = o->velX;
     project:
         angle &= 255;
-        o->unk84 = Math_CosScale(angle, length) << 4;
+        o->rotX = Math_CosScale(angle, length) << 4;
         /* Store the projected offset before the optional reset. */
-        *(volatile s32 *)&o->unk88 = Math_SinScale(angle, o->velX) << 4;
+        *(volatile s32 *)&o->rotY = Math_SinScale(angle, o->velX) << 4;
         if (!D_800A5436) {
             o->active = 2;
             o->timer = 10;
-            o->unk69 = 0;
+            o->hitFlag = 0;
             o->substate2 = 3;
-            o->unk84 = o->animIndex;
-            o->unk88 = o->animStartFrame;
+            o->rotX = o->animIndex;
+            o->rotY = o->animStartFrame;
         }
         break;
     case 3:
         if (--o->timer <= 0) {
             o->active = 1;
             o->timer = 0;
-            o->unk69 = 0;
+            o->hitFlag = 0;
             o->substate = 0;
             o->substate2 = 0;
         }
@@ -97,7 +97,7 @@ void common_FollowChildRotAfterHit(Obj *obj) {
         o->inView = child->inView;
         if (!o->substate2)
             o->substate2++;
-        if (o->unk69 & 2) {
+        if (o->hitFlag & 2) {
             child = o->child;
             child->substate = 1;
             child->substate2 = 0;
@@ -136,10 +136,10 @@ void common_FollowChildRotAfterHit(Obj *obj) {
         case 2:
             child = o->child;
             /* Write the rotation even if the reset below clears it. */
-            *(volatile s32 *)&o->rot = ((child->unk84 >> 3) + 4096) & 4095;
+            *(volatile s32 *)&o->rot = ((child->rotX >> 3) + 4096) & 4095;
             if (!D_800A5436) {
                 o->rot = 0;
-                o->unk69 = 0;
+                o->hitFlag = 0;
                 o->substate = 0;
                 o->substate2 = 0;
             }
@@ -155,11 +155,11 @@ void common_InitSubtypeContactResp(Obj *o) {
     case 0:
         switch (o->variant) {
         case 1:
-            o->unkA = 17;
-            o->unk6C = 0;
-            o->unk6E = 0;
-            o->unk70 = 0;
-            o->unk72 = 0;
+            o->drawMode = 17;
+            o->boxHalfW = 0;
+            o->boxW = 0;
+            o->boxHalfH = 0;
+            o->boxH = 0;
             o->active = 2;
             break;
         case 2:
@@ -174,17 +174,17 @@ void common_InitSubtypeContactResp(Obj *o) {
         case 7:
         case 8:
         default:
-            o->unk6C = 8;
-            o->unk6E = 16;
-            o->unk70 = 8;
-            o->unk72 = 16;
-            o->unkA = 17;
+            o->boxHalfW = 8;
+            o->boxW = 16;
+            o->boxHalfH = 8;
+            o->boxH = 16;
+            o->drawMode = 17;
             break;
         }
         /* Complete the rotation reset before reloading the state. */
         do {
-            o->unk84 = 0;
-            o->unk88 = 0;
+            o->rotX = 0;
+            o->rotY = 0;
             o->rot = 0;
         } while (0);
         o->state++;
@@ -202,7 +202,7 @@ void common_InitSubtypeContactResp(Obj *o) {
                 case 0:
                     if (!o->substate2)
                         o->substate2++;
-                    if (o->unk69 & 2) {
+                    if (o->hitFlag & 2) {
                         o->substate = 1;
                         o->substate2 = 0;
                     }

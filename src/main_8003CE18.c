@@ -47,10 +47,10 @@ void ScriptOp_Spawn(void) {
             obj->y.w = (u32)y << 16;
             obj->z.w = (u32)z << 16;
             obj->variant = slot;
-            obj->unkD = 0;
+            obj->renderFlags = 0;
             obj->onFlaggedCell = 0;
             obj->brightness = 0x80;
-            obj->unk9C = 0;
+            obj->groundState = 0;
             obj->unkE = 0;
             obj->depth = 0;
             obj->animIndex = 0;
@@ -58,15 +58,15 @@ void ScriptOp_Spawn(void) {
             obj->child = NULL;
             switch (kind) {
             case 9:
-                obj->unkA = 13;
+                obj->drawMode = 13;
                 func_800ED1D4(obj, 1);
                 break;
             case 10:
-                obj->unkA = 16;
+                obj->drawMode = 16;
                 *(s32 *)((u8 *)obj + 0xA0) = 0;
                 break;
             case 2:
-                obj->unkA = 2;
+                obj->drawMode = 2;
                 break;
             }
             obj->state = 0;
@@ -87,7 +87,7 @@ void ScriptOp_Spawn(void) {
             obj->y.w = (u32)y << 16;
             obj->z.w = (u32)z << 16;
             obj->variant = slot;
-            obj->unkD = 0;
+            obj->renderFlags = 0;
             obj->onFlaggedCell = 0;
             obj->brightness = 0x80;
             obj->depth = 0;
@@ -95,7 +95,7 @@ void ScriptOp_Spawn(void) {
             obj->animIndex = 0;
             obj->animStartFrame = 0;
             obj->child = NULL;
-            obj->unkA = 16;
+            obj->drawMode = 16;
             obj->state = 0;
             obj->substate = 0;
             obj->substate2 = 0;
@@ -114,12 +114,12 @@ void ScriptOp_Spawn(void) {
             obj->y.w = (u32)y << 16;
             obj->z.w = (u32)z << 16;
             obj->variant = slot;
-            obj->unkD = 0;
+            obj->renderFlags = 0;
             obj->onFlaggedCell = 0;
             obj->brightness = 1;
             obj->depth = 0;
             obj->child = NULL;
-            obj->unkA = 2;
+            obj->drawMode = 2;
             obj->state = 0;
             obj->substate = 0;
             obj->substate2 = 0;
@@ -219,8 +219,8 @@ void ScriptOp_SetMode(void) {
             break;
         case 3:
             obj->timer = ctx->arg2;
-            obj->unk30 = ctx->arg3;
-            obj->unk34 = ctx->arg4;
+            obj->originX = ctx->arg3;
+            obj->originY = ctx->arg4;
             obj->health = ctx->arg5;
             obj->unk9A = ctx->arg6;
             obj->scriptControl = 1;
@@ -250,13 +250,13 @@ void ScriptOp_SetMode(void) {
                 break;
             case 0x19:
                 obj->onFlaggedCell = 2;
-                g_Player.unkAC = 3;
+                g_Player.actionId = 3;
                 g_GameState.lockMode = 2;
                 g_GameState.unk7 = 1;
                 if (ctx->arg4 & 0x80) {
                     obj->animIndex = obj->dirFlags + (ctx->arg4 & 0x7F);
                 } else {
-                    obj->dirFlags = obj->unk69 - 1;
+                    obj->dirFlags = obj->hitFlag - 1;
                     obj->animIndex = obj->dirFlags + ctx->arg4;
                 }
                 obj->animStartFrame = 0;
@@ -527,12 +527,12 @@ void ScriptOp_SetPlayerState(void) {
     case 1:
         g_GameState.unk7 = 0;
         g_Player.active = 1;
-        g_Player.unk9E = 0;
+        g_Player.contactState = 0;
         break;
     case 4:
         switch ((u8)b) {
         case 2:
-            g_Player.unkB2 = ctx->arg4;
+            g_Player.moveSpeed = ctx->arg4;
         case 1:
             g_Player.dirFlags = ctx->arg2;
             g_Player.timer = ctx->arg3;
@@ -563,12 +563,12 @@ void ScriptOp_SetPlayerStateOrLock(void) {
             case 1:
                 g_GameState.unk7 = 0;
                 g_Player.active = 1;
-                g_Player.unk9E = 0;
+                g_Player.contactState = 0;
                 break;
             case 4:
                 switch ((u8)n) {
                 case 2:
-                    g_Player.unkB2 = ctx->arg4;
+                    g_Player.moveSpeed = ctx->arg4;
                 case 1:
                     g_Player.dirFlags = ctx->arg2;
                     g_Player.timer = ctx->arg3;
@@ -661,7 +661,7 @@ void ScriptOp_GetPlayerField401(void) {
 /* Script op: var0 = player unk9E. */
 void ScriptOp_GetPlayerField9E(void) {
     ScriptCtx *ctx = g_ScriptCtx;
-    ctx->arg0 = g_Player.unk9E;
+    ctx->arg0 = g_Player.contactState;
     ctx->pc++;
 }
 
@@ -722,7 +722,7 @@ void ScriptOp_GetObjField69(void) {
     ScriptCtx *ctx = g_ScriptCtx;
     Obj *obj = g_ScriptObjSlots[ctx->arg0];
     if (obj != NULL) {
-        ctx->arg0 = obj->unk69;
+        ctx->arg0 = obj->hitFlag;
     }
     ctx->pc++;
 }
@@ -732,7 +732,7 @@ void ScriptOp_SetObjField69(void) {
     ScriptCtx *ctx = g_ScriptCtx;
     Obj *obj = g_ScriptObjSlots[ctx->arg0];
     if (obj != NULL) {
-        obj->unk69 = ctx->arg1;
+        obj->hitFlag = ctx->arg1;
     }
     ctx->pc++;
 }
@@ -742,7 +742,7 @@ void ScriptOp_SetObjField9C(void) {
     ScriptCtx *ctx = g_ScriptCtx;
     Obj *obj = g_ScriptObjSlots[ctx->arg0];
     if (obj != NULL) {
-        obj->unk9C = ctx->arg1;
+        obj->groundState = ctx->arg1;
     }
     ctx->pc++;
 }
@@ -1081,7 +1081,7 @@ s32 Script_ExecExtOp(u8 op) {
     }
     case 0x98: {
         ScriptCtx *ctx = g_ScriptCtx;
-        ctx->arg0 = g_Player.unk9E;
+        ctx->arg0 = g_Player.contactState;
         ctx->pc++;
         result = 1;
         break;
@@ -1191,7 +1191,7 @@ s32 Script_ExecExtOp(u8 op) {
         ScriptCtx *ctx = g_ScriptCtx;
         Obj *obj = g_ScriptObjSlots[ctx->arg0];
         if (obj != NULL) {
-            ctx->arg0 = obj->unk69;
+            ctx->arg0 = obj->hitFlag;
         }
         ctx->pc++;
         result = 1;
@@ -1201,7 +1201,7 @@ s32 Script_ExecExtOp(u8 op) {
         ScriptCtx *ctx = g_ScriptCtx;
         Obj *obj = g_ScriptObjSlots[ctx->arg0];
         if (obj != NULL) {
-            obj->unk69 = ctx->arg1;
+            obj->hitFlag = ctx->arg1;
         }
         ctx->pc++;
         result = 1;
@@ -1211,7 +1211,7 @@ s32 Script_ExecExtOp(u8 op) {
         ScriptCtx *ctx = g_ScriptCtx;
         Obj *obj = g_ScriptObjSlots[ctx->arg0];
         if (obj != NULL) {
-            obj->unk9C = ctx->arg1;
+            obj->groundState = ctx->arg1;
         }
         ctx->pc++;
         result = 1;

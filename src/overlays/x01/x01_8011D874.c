@@ -118,9 +118,9 @@ void x01_BendStripContactPtDamp(Obj *obj, s16 offset) {
             obj->velY = 640;
         }
         if (offset < (count >> 1)) {
-            obj->unk34 = offset * (obj->velY >> 8);
+            obj->originY = offset * (obj->velY >> 8);
         } else {
-            obj->unk34 = (count - offset) * (obj->velY >> 8);
+            obj->originY = (count - offset) * (obj->velY >> 8);
         }
         obj->scriptControl = 1;
         obj->substate++;
@@ -168,7 +168,7 @@ void x01_BendStripContactPtDamp(Obj *obj, s16 offset) {
             break;
         }
 #endif
-        if (quad->topLeft >= obj->unk34) {
+        if (quad->topLeft >= obj->originY) {
             obj->substate++;
         }
         if (!D_800A5434) {
@@ -210,9 +210,9 @@ void x01_BendStripContactPtDamp(Obj *obj, s16 offset) {
             obj->substate = 7;
         } else {
             if (offset < (count >> 1)) {
-                obj->unk34 = offset * (obj->velY >> 8);
+                obj->originY = offset * (obj->velY >> 8);
             } else {
-                obj->unk34 = (count - offset) * (obj->velY >> 8);
+                obj->originY = (count - offset) * (obj->velY >> 8);
             }
             obj->substate++;
         }
@@ -223,7 +223,7 @@ void x01_BendStripContactPtDamp(Obj *obj, s16 offset) {
         quad->topRight += obj->velY >> 8;
         quad->bottomLeft += obj->velY >> 8;
         quad->bottomRight += obj->velY >> 8;
-        if (quad->topLeft >= obj->unk34) {
+        if (quad->topLeft >= obj->originY) {
             obj->substate++;
         }
         if (D_800A5434) {
@@ -268,9 +268,9 @@ void x01_BendStripContactPtDamp(Obj *obj, s16 offset) {
             obj->substate = 11;
         } else {
             if (offset < (count >> 1)) {
-                obj->unk34 = offset * (obj->velY >> 8);
+                obj->originY = offset * (obj->velY >> 8);
             } else {
-                obj->unk34 = (count - offset) * (obj->velY >> 8);
+                obj->originY = (count - offset) * (obj->velY >> 8);
             }
             obj->substate++;
         }
@@ -281,7 +281,7 @@ void x01_BendStripContactPtDamp(Obj *obj, s16 offset) {
         quad->topRight += obj->velY >> 8;
         quad->bottomLeft += obj->velY >> 8;
         quad->bottomRight += obj->velY >> 8;
-        if (quad->topLeft >= obj->unk34) {
+        if (quad->topLeft >= obj->originY) {
             obj->substate++;
         }
         if (!D_800A5434) {
@@ -307,9 +307,9 @@ void x01_BendStripContactPtDamp(Obj *obj, s16 offset) {
         if (obj->onFlaggedCell) {
             obj->velY = 256;
             if (offset < (count >> 1)) {
-                obj->unk34 = offset;
+                obj->originY = offset;
             } else {
-                obj->unk34 = count - offset;
+                obj->originY = count - offset;
             }
             obj->substate = 1;
         }
@@ -653,8 +653,8 @@ void x01_MovePlayerTargetSpinSpawn(Obj *obj) {
     case 2:
         obj->xRef->w += obj->velX2 * 256;
         obj->y.w += obj->velY2 * 256;
-        obj->y.w += obj->unk34 * 256;
-        obj->unk34 += obj->unk30;
+        obj->y.w += obj->originY * 256;
+        obj->originY += obj->originX;
         if (--obj->timer <= 0) {
             obj->xRef->h.i = 1947;
             *(s16 *)((u8 *)obj + 0x16) = -108;
@@ -739,17 +739,17 @@ void x01_InitSubtypeSpriteRunRelease(Obj *obj) {
 
     switch (state) {
     case 0:
-        obj->unk6C = D_8013BA68[obj->subtype * 8];
-        obj->unk6E = D_8013BA6A[obj->subtype * 8];
-        obj->unk70 = D_8013BA6C[obj->subtype * 8];
-        obj->unk72 = D_8013BA6E[obj->subtype * 8];
-        obj->unk1E = D_8013BA70[obj->subtype * 8];
+        obj->boxHalfW = D_8013BA68[obj->subtype * 8];
+        obj->boxW = D_8013BA6A[obj->subtype * 8];
+        obj->boxHalfH = D_8013BA6C[obj->subtype * 8];
+        obj->boxH = D_8013BA6E[obj->subtype * 8];
+        obj->tpage = D_8013BA70[obj->subtype * 8];
         obj->model = D_1F8002C8[D_8013BA72[obj->subtype * 8]];
         obj->anim = *D_8013BA74[obj->subtype * 4];
         obj->rot = 0;
-        obj->unkD = 0;
+        obj->renderFlags = 0;
         obj->dispatchList |= 0x80;
-        obj->unkA = 2;
+        obj->drawMode = 2;
         Anim_ReloadCountdown(obj);
         obj->state = 1;
         break;
@@ -806,14 +806,14 @@ void x01_SpawnBurstObjPosBlink(Obj *obj) {
     switch (state) {
     case 0:
         obj->state = state + 1;
-        obj->unk1E = 11;
-        obj->unkD = 0;
+        obj->tpage = 11;
+        obj->renderFlags = 0;
         obj->model = D_1F8002D4[0];
         obj->anim = D_8013D944[obj->subtype];
-        obj->unk6C = 16;
-        obj->unk6E = 28;
-        obj->unk70 = 14;
-        obj->unk72 = 28;
+        obj->boxHalfW = 16;
+        obj->boxW = 28;
+        obj->boxHalfH = 14;
+        obj->boxH = 28;
         break;
     case 1:
         Obj_DispatchIfVisible(obj);
@@ -922,10 +922,10 @@ void x01_UpdateModelOnContactMove(Obj *obj) {
         case 0:
             obj->state = state + 1;
             /* Finish all four bounds stores before reading the event flag. */
-            *(volatile s16 *)&obj->unk6C = 36;
-            *(volatile s16 *)&obj->unk6E = 72;
-            *(volatile s16 *)&obj->unk70 = 43;
-            *(volatile s16 *)&obj->unk72 = 87;
+            *(volatile s16 *)&obj->boxHalfW = 36;
+            *(volatile s16 *)&obj->boxW = 72;
+            *(volatile s16 *)&obj->boxHalfH = 43;
+            *(volatile s16 *)&obj->boxH = 87;
             obj->active = 1;
             obj->onFlaggedCell = 0;
             if (D_8009C3EC || D_8009C159 == 255) {
@@ -946,8 +946,8 @@ void x01_UpdateModelOnContactMove(Obj *obj) {
             break;
         case 3:
             obj->state = state + 1;
-            obj->unkA = 17;
-            obj->unk88 = 64;
+            obj->drawMode = 17;
+            obj->rotY = 64;
             obj->active = 2;
             obj->depth = 8;
             obj->y.h.i += 16;
@@ -1041,8 +1041,8 @@ s32 x01_CheckPlayerOverlapEventPlayer(Obj *obj) {
     if ((u16)(D_800A53DC[1] - obj->xRef2->h.i + 45) >= 91) {
         return 0;
     }
-    if ((u16)((D_800A53D8[1] - obj->xRef->h.i) + (obj->unk6C + D_800A5404)) <= obj->unk6E + D_800A5406) {
-        return (u16)((g_PlayerY - obj->y.h.i) + (D_800A5408 + obj->unk70)) <= D_800A540A + obj->unk72;
+    if ((u16)((D_800A53D8[1] - obj->xRef->h.i) + (obj->boxHalfW + D_800A5404)) <= obj->boxW + D_800A5406) {
+        return (u16)((g_PlayerY - obj->y.h.i) + (D_800A5408 + obj->boxHalfH)) <= D_800A540A + obj->boxH;
     }
     return 0;
 }
@@ -1187,7 +1187,7 @@ void x01_InitTransObjDrawTwo(Obj *obj) {
             break;
         }
         obj->state = state + 1;
-        obj->unkA = 19;
+        obj->drawMode = 19;
         obj->scriptControl = 0;
         obj->active = 2;
         if (!obj->variant) {
@@ -1196,23 +1196,23 @@ void x01_InitTransObjDrawTwo(Obj *obj) {
             rect[2] = 16;
             rect[3] = 2;
             LoadImage(rect, D_8013BAA0);
-            obj->unk6C = 24;
-            obj->unk6E = 48;
-            obj->unk70 = 24;
-            obj->unk72 = 50;
+            obj->boxHalfW = 24;
+            obj->boxW = 48;
+            obj->boxHalfH = 24;
+            obj->boxH = 50;
         } else {
-            obj->unk6C = 10;
-            obj->unk6E = 20;
-            obj->unk70 = 14;
-            obj->unk72 = 54;
+            obj->boxHalfW = 10;
+            obj->boxW = 20;
+            obj->boxHalfH = 14;
+            obj->boxH = 54;
         }
-        obj->unk84 = 0;
+        obj->rotX = 0;
         {
             s32 angle = D_8013BAE0[obj->variant];
 
             /* Keep the angle stores ahead of the progress check. */
             *(volatile s32 *)&obj->rot = 0;
-            *(volatile s32 *)&obj->unk88 = angle;
+            *(volatile s32 *)&obj->rotY = angle;
         }
         if (!D_8009C273) {
             obj->substate = 0;
@@ -1240,8 +1240,8 @@ void x01_InitTransObjDrawTwo(Obj *obj) {
             obj->animStartFrame = parent->animStartFrame;
             obj->unk78 = parent->unk78;
             {
-                s32 dx = (obj->unk30 >> 16) * obj->animIndex;
-                s32 dy = (obj->unk34 >> 16) * obj->animIndex;
+                s32 dx = (obj->originX >> 16) * obj->animIndex;
+                s32 dy = (obj->originY >> 16) * obj->animIndex;
 
                 obj->xRef->w = parent->xRef->w + dx * 16;
                 obj->y.w = parent->y.w + dy * 16;
@@ -1257,15 +1257,15 @@ void x01_InitTransObjDrawTwo(Obj *obj) {
                 break;
             case 1:
                 if (obj->variant == 2) {
-                    obj->unk88 -= 32;
-                    if (obj->unk88 < -1592) {
-                        obj->unk88 = -1592;
+                    obj->rotY -= 32;
+                    if (obj->rotY < -1592) {
+                        obj->rotY = -1592;
                         obj->substate++;
                     }
                 } else {
-                    obj->unk88 += 32;
-                    if (obj->unk88 > 1592) {
-                        obj->unk88 = 1592;
+                    obj->rotY += 32;
+                    if (obj->rotY > 1592) {
+                        obj->rotY = 1592;
                         obj->substate++;
                     }
                 }
@@ -1318,40 +1318,40 @@ void x01_ScrollWrap(Obj *obj) {
 
     switch (obj->variant) {
     case 0:
-        obj->unkD = 128;
-        if (obj->unk30 < -0x3C0000) {
+        obj->renderFlags = 128;
+        if (obj->originX < -0x3C0000) {
 reset:
-            obj->unk30 = 0x17C0000;
+            obj->originX = 0x17C0000;
         }
         goto move;
     case 1:
-        if (obj->unk30 < -0x280000) {
-            obj->unk30 = 0x1680000;
+        if (obj->originX < -0x280000) {
+            obj->originX = 0x1680000;
         }
         goto move;
     case 2:
-        obj->x.h.i = (u32)obj->unk30 >> 4;
+        obj->x.h.i = (u32)obj->originX >> 4;
         break;
     case 3:
-        obj->x.h.i = (u32)obj->unk30 >> 3;
+        obj->x.h.i = (u32)obj->originX >> 3;
         break;
     case 4:
-        obj->unkD = 128;
+        obj->renderFlags = 128;
         obj->depth = -1;
-        if (obj->unk30 < -0x3C0000) {
+        if (obj->originX < -0x3C0000) {
             goto reset;
-        } else if (obj->unk30 < 160) {
+        } else if (obj->originX < 160) {
             obj->dirFlags = 2048;
         }
 move:
-        obj->unk30 -= obj->dirFlags << 4;
-        obj->x.w = obj->unk30;
+        obj->originX -= obj->dirFlags << 4;
+        obj->x.w = obj->originX;
         break;
     }
     /* Keep the visibility store between the reads and the height adjustment.
        Prepare a0 separately so the height store still uses the original pointer. */
     do {
-        height = obj->unk34;
+        height = obj->originY;
     } while (0);
     do {
         scroll = D_1F800186;
@@ -1373,8 +1373,8 @@ extern void *D_8013D90C[];
 void x01_SetUpScrollingObjPause(Obj *obj) {
     switch (obj->state) {
     case 0:
-        obj->unk1E = 10;
-        obj->unkD = 0;
+        obj->tpage = 10;
+        obj->renderFlags = 0;
 #ifdef VERSION_EU
         obj->y.h.i += 0x180;
 #endif
@@ -1382,11 +1382,11 @@ void x01_SetUpScrollingObjPause(Obj *obj) {
         obj->model = D_1F8002D4[0];
         obj->depth = 0;
         if (obj->subtype == 0) {
-            obj->unk5C = obj->unk30 = obj->x.w;
+            obj->unk5C = obj->originX = obj->x.w;
         } else {
-            obj->unk30 = obj->x.h.i;
+            obj->originX = obj->x.h.i;
         }
-        obj->unk34 = obj->y.h.i;
+        obj->originY = obj->y.h.i;
         obj->dirFlags = obj->z.h.i;
         obj->z.h.i = 0;
         obj->state++;
@@ -1402,7 +1402,7 @@ void x01_SetUpScrollingObjPause(Obj *obj) {
         case 1:
             if (D_1F800176 < 0x42C) {
                 if (!obj->subtype) {
-                    obj->unk30 = obj->unk5C + (320 << 16);
+                    obj->originX = obj->unk5C + (320 << 16);
                 }
                 obj->substate--;
             }
@@ -1426,17 +1426,17 @@ void x01_DrawPosScrollRelCam(Obj *obj) {
 
     switch (obj->state) {
     case 0:
-        obj->unk1E = 11;
-        obj->unkD = 0;
+        obj->tpage = 11;
+        obj->renderFlags = 0;
 #ifdef VERSION_EU
         obj->y.h.i += 0x180;
 #endif
         obj->anim = D_8013DA28[obj->variant];
         obj->model = D_1F8002D4[0];
         obj->depth = 0;
-        obj->unk30 = obj->x.h.i;
-        obj->unk34 = obj->y.h.i;
-        obj->unk38 = 0x840;
+        obj->originX = obj->x.h.i;
+        obj->originY = obj->y.h.i;
+        obj->originZ = 0x840;
         obj->z.h.i = 0;
         obj->state++;
         break;
@@ -1447,7 +1447,7 @@ void x01_DrawPosScrollRelCam(Obj *obj) {
             ObjList6_Push(obj);
             break;
         case 1:
-            offset = obj->unk30 - D_1F800176;
+            offset = obj->originX - D_1F800176;
             if (offset < -256) {
                 offset = (offset & 0xFFF) >> 3;
             } else {
@@ -1455,9 +1455,9 @@ void x01_DrawPosScrollRelCam(Obj *obj) {
             }
             if (offset < 352) {
                 obj->x.h.i = offset;
-                offset = obj->unk34 - D_1F80017A[6];
-                if (offset < obj->unk38) {
-                    offset = obj->unk38;
+                offset = obj->originY - D_1F80017A[6];
+                if (offset < obj->originZ) {
+                    offset = obj->originZ;
                 }
                 offset = (offset & 0xFFF) >> 4;
                 obj->y.h.i = offset;

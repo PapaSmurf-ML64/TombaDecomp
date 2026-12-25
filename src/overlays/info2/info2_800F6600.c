@@ -118,7 +118,7 @@ void info2_DialogueTwoSpeakersA(Obj *obj) {
         D_800A539E = 0;
         D_8009BCA7 = 1;
         D_8009BCAA = 1;
-        obj->unk8 = 60;
+        obj->clut = 60;
         obj->substate2++;
         info2_SetOwnAnim(first, 3, 0);
         info2_SetOwnAnim(second, 3, 0);
@@ -132,17 +132,17 @@ void info2_DialogueTwoSpeakersA(Obj *obj) {
         if (*progress == 1) {
             if (D_8009C25E[0] >= 5) {
                 Audio_InvalidateAndRestart(0x26, 0);
-                obj->unk8 = 200;
+                obj->clut = 200;
                 obj->substate2 = 13;
             } else {
-                obj->unk8 = 4;
+                obj->clut = 4;
                 obj->substate2 = 10;
             }
         }
         break;
     }
     case 1:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             pos = *(SPos *)&first->x;
             first->dirFlags = 3;
             first->parent = Text_CreateDefault(2, 4, &pos);
@@ -210,12 +210,12 @@ void info2_DialogueTwoSpeakersA(Obj *obj) {
             Audio_StartUncachedEntry(0x26, 0, 0);
             info2_SetOwnAnim(first, 3, 0);
             info2_SetOwnAnim(second, 3, 0);
-            obj->unk8 = 200;
+            obj->clut = 200;
             obj->substate2++;
         }
         break;
     case 8:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             pos = *(SPos *)&first->x;
             first->parent = Text_CreateDefault(2, 10, &pos);
             info2_SetOwnAnim(first, 11, 0);
@@ -229,12 +229,12 @@ void info2_DialogueTwoSpeakersA(Obj *obj) {
             info2_SetOwnAnim(first, 3, 0);
             info2_SetOwnAnim(second, 3, 0);
             Inventory_Add(0x79, 1, 1);
-            obj->unk8 = 60;
+            obj->clut = 60;
             obj->substate2++;
         }
         break;
     case 10:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             pos = *(SPos *)&second->x;
             second->parent = Text_CreateDefault(2, 11, &pos);
             info2_SetOwnAnim(first, 3, 0);
@@ -261,7 +261,7 @@ void info2_DialogueTwoSpeakersA(Obj *obj) {
         }
         break;
     case 13:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             pos = *(SPos *)&first->x;
             first->dirFlags = 3;
             first->parent = Text_CreateDefault(2, 13, &pos);
@@ -373,7 +373,7 @@ void info2_DialogueItemExchange(Obj *obj) {
 #endif
         D_8009BCAA = 1;
         /* Store the timer before loading the progress flag. */
-        *(volatile s16 *)&obj->unk8 = 60;
+        *(volatile s16 *)&obj->clut = 60;
         obj->substate2++;
 #ifdef VERSION_JP
         if (D_8009C13B == 0xFF) {
@@ -382,7 +382,7 @@ void info2_DialogueItemExchange(Obj *obj) {
 #endif
             pos = *(SPos *)&speaker->x;
             pos.x += 16;
-            speaker->dirFlags = speaker->unk69 - 1;
+            speaker->dirFlags = speaker->hitFlag - 1;
             speaker->parent = Text_CreateDefault(2, 0x30, &pos);
             info2_SetOwnAnim(speaker, 11, 0);
             obj->substate2 = 15;
@@ -391,7 +391,7 @@ void info2_DialogueItemExchange(Obj *obj) {
 #else
         } else if (D_8009C13B) {
 #endif
-            speaker->dirFlags = speaker->unk69 - 1;
+            speaker->dirFlags = speaker->hitFlag - 1;
             obj->substate2 = 5;
         } else if (D_8009C62B & 0x10) {
             pos = *(SPos *)&speaker->x;
@@ -407,7 +407,7 @@ void info2_DialogueItemExchange(Obj *obj) {
         break;
     case 1:
         Anim_Tick(obj);
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             pos = *(SPos *)&speaker->x;
             pos.x -= 80;
             pos.y += 160;
@@ -452,7 +452,7 @@ void info2_DialogueItemExchange(Obj *obj) {
             obj->substate2 = 9;
 #else
             Audio_StartUncachedEntry(0x2F, 0, 0);
-            obj->unk8 = 330;
+            obj->clut = 330;
             obj->substate2 = 10;
 #endif
         }
@@ -468,7 +468,7 @@ void info2_DialogueItemExchange(Obj *obj) {
 #else
         speaker->parent = Text_CreateDefault(2, 0x2D, &pos);
 #endif
-        speaker->dirFlags = speaker->unk69 - 1;
+        speaker->dirFlags = speaker->hitFlag - 1;
         info2_SetOwnAnim(speaker, speaker->dirFlags + 8, 0);
         obj->substate2++;
         break;
@@ -540,7 +540,7 @@ void info2_DialogueItemExchange(Obj *obj) {
             *progress |= 1;
             if (D_8009C13B != 255) {
                 Audio_InvalidateAndRestart(0x2F, 0);
-                obj->unk8 = 330;
+                obj->clut = 330;
                 obj->substate2 = 10;
             } else {
                 obj->substate2 = 9;
@@ -565,7 +565,7 @@ void info2_DialogueItemExchange(Obj *obj) {
             *progress |= 2;
             if (D_8009C13B != 255) {
                 Audio_InvalidateAndRestart(0x2F, 0);
-                obj->unk8 = 330;
+                obj->clut = 330;
                 obj->substate2 = 10;
             } else {
                 obj->substate2 = 9;
@@ -591,7 +591,7 @@ void info2_DialogueItemExchange(Obj *obj) {
         break;
 #ifndef VERSION_JP
     case 10:
-        if (--obj->unk8 == -1) {
+        if (--obj->clut == -1) {
             obj->substate2 = 9;
         }
         break;
@@ -622,7 +622,7 @@ void info2_DialogueWalkLeft(Obj *obj) {
         D_800A539E = 0;
         D_8009BCA7 = 1;
         D_8009BCAA = 1;
-        speaker->dirFlags = speaker->unk69 - 1;
+        speaker->dirFlags = speaker->hitFlag - 1;
         obj->substate2++;
         if (D_8009C13E == 1 && D_8009C13D == 1) {
             obj->substate2 = 10;
@@ -644,15 +644,15 @@ void info2_DialogueWalkLeft(Obj *obj) {
             if (!*progress) {
                 Audio_CheckCacheStatus(0x32, 0, 0);
                 *progress = 1;
-                obj->unk8 = 120;
+                obj->clut = 120;
             } else {
-                obj->unk8 = 2;
+                obj->clut = 2;
             }
             obj->substate2++;
         }
         break;
     case 3:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             obj->substate2 = 9;
         }
         break;
@@ -680,40 +680,40 @@ void info2_DialogueWalkLeft(Obj *obj) {
             speaker->parent->state = 3;
             speaker->dirFlags = 1;
             info2_SetOwnAnim(speaker, 5, 0);
-            obj->unk8 = 8;
+            obj->clut = 8;
             obj->substate2++;
             D_8009C25C = 1;
         }
         break;
     case 12:
         speaker->y.w -= 0x18000;
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             speaker->dirFlags = 0;
             info2_SetOwnAnim(speaker, 4, 0);
-            obj->unk8 = 24;
+            obj->clut = 24;
             obj->substate2++;
         }
         break;
     case 13:
         speaker->xRef->w += 0x18000;
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             speaker->dirFlags = 0;
             info2_SetOwnAnim(speaker, 4, 0);
-            obj->unk8 = 8;
+            obj->clut = 8;
             obj->substate2++;
         }
         break;
     case 14:
         speaker->y.w += 0x18000;
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             speaker->dirFlags = 2;
             info2_SetOwnAnim(speaker, 2, 0);
-            obj->unk8 = 16;
+            obj->clut = 16;
             obj->substate2++;
         }
         break;
     case 15:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             u16 x = D_800A53D8[1];
 
             /* Keep the player X load before the speaker coordinate pointer. */
@@ -721,12 +721,12 @@ void info2_DialogueWalkLeft(Obj *obj) {
                 speaker->xRef->h.i = x + 8;
             } while (0);
             speaker->y.h.i = g_PlayerY - 8;
-            obj->unk8 = 16;
+            obj->clut = 16;
             obj->substate2++;
         }
         break;
     case 16:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             /* The player animation field is at offset 0x24. */
             s16 **anim = &D_800A53BC;
 
@@ -823,11 +823,11 @@ void info2_SceneStepA(Obj *obj) {
         info2_SetOwnAnim(speaker, 9, 0);
         speaker->substate = 2;
         speaker->substate2 = 0;
-        *(volatile s16 *)&speaker->dirFlags = speaker->unk69 - 1;
+        *(volatile s16 *)&speaker->dirFlags = speaker->hitFlag - 1;
 #else
         speaker->substate = 2;
         speaker->substate2 = 0;
-        speaker->dirFlags = speaker->unk69 - 1;
+        speaker->dirFlags = speaker->hitFlag - 1;
         info2_SetDirAnimIfChangedA(speaker, 8, 0);
 #endif
         D_800A539D = 4;
@@ -922,7 +922,7 @@ void info2_SceneStepB(Obj *obj) {
 #else
         speaker->substate = 2;
         speaker->substate2 = 0;
-        speaker->dirFlags = speaker->unk69 - 1;
+        speaker->dirFlags = speaker->hitFlag - 1;
         info2_SetDirAnimIfChangedA(speaker, 8, 0);
 #endif
         D_800A539D = 4;
@@ -1036,7 +1036,7 @@ void info2_SceneStepWait200(Obj *obj) {
             helper->state = 3;
             Audio_InvalidateAndRestart(0x2B, 1);
             info2_SetOwnAnim(speaker, 3, 0);
-            obj->unk8 = 200;
+            obj->clut = 200;
             obj->substate2 = 8;
         }
         break;
@@ -1071,13 +1071,13 @@ void info2_SceneStepWait200(Obj *obj) {
             Audio_InvalidateAndRestart(0x2B, 0);
             speaker->dirFlags = 3;
             info2_SetDirAnimIfChangedA(speaker, 0, 0);
-            obj->unk8 = 200;
+            obj->clut = 200;
             obj->substate2 = 8;
         }
         break;
 #endif
     case 8:
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             obj->substate2 = 9;
         }
         break;
@@ -1115,7 +1115,7 @@ void info2_SceneStepWalkDown(Obj *obj) {
         info2_SetOwnAnim(speaker, 8, 0);
         speaker->substate = 2;
         speaker->substate2 = 0;
-        *(volatile s16 *)&speaker->dirFlags = speaker->unk69 - 1;
+        *(volatile s16 *)&speaker->dirFlags = speaker->hitFlag - 1;
         D_800A539D = 4;
         D_8009BCA7 = 1;
         D_8009BCAA = 1;
@@ -1158,13 +1158,13 @@ void info2_SceneStepWalkDown(Obj *obj) {
             speaker->dirFlags = 3;
             info2_SetDirAnimIfChangedA(speaker, 0, 0);
 #endif
-            obj->unk8 = 200;
+            obj->clut = 200;
             obj->substate2++;
         }
         break;
     case 4:
-        if (--obj->unk8 <= 0) {
-            obj->unk8 = 0x20;
+        if (--obj->clut <= 0) {
+            obj->clut = 0x20;
 #ifdef VERSION_JP
             info2_SetOwnAnim(speaker, 6, 0);
 #else
@@ -1176,20 +1176,20 @@ void info2_SceneStepWalkDown(Obj *obj) {
         break;
     case 5:
         speaker->xRef->h.i--;
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
 #ifdef VERSION_JP
             info2_SetOwnAnim(speaker, 7, 0);
 #else
             speaker->dirFlags = 3;
             info2_SetDirAnimIfChangedA(speaker, 4, 0);
 #endif
-            obj->unk8 = 0xE6;
+            obj->clut = 0xE6;
             obj->substate2++;
         }
         break;
     case 6:
         speaker->y.h.i++;
-        if (--obj->unk8 <= 0) {
+        if (--obj->clut <= 0) {
             speaker->state = 3;
             obj->substate2 = 9;
         }
@@ -1402,7 +1402,7 @@ void info2_DialogueTwoSpeakersB(Obj *obj) {
             info2_SetOwnAnim(first, 3, 0);
             obj->substate2++;
             if (D_8009C1B7 != 255) {
-                obj->unk8 = 200;
+                obj->clut = 200;
                 Audio_StartUncachedEntry(0xAB, 0, 0);
             } else {
                 obj->substate2 = 11;
@@ -1410,7 +1410,7 @@ void info2_DialogueTwoSpeakersB(Obj *obj) {
         }
         break;
     case 10:
-        if (--obj->unk8 == 0) {
+        if (--obj->clut == 0) {
             obj->substate2++;
         }
         break;
@@ -1495,7 +1495,7 @@ void info2_RunHelperInteraction(Obj *obj) {
         D_800A539E = 0;
         D_8009BCA7 = 1;
         D_8009BCAA = 1;
-        speaker->dirFlags = speaker->unk69 - 1;
+        speaker->dirFlags = speaker->hitFlag - 1;
 #else
         speaker->substate = 2;
         speaker->substate2 = 0;
@@ -1503,7 +1503,7 @@ void info2_RunHelperInteraction(Obj *obj) {
         D_800A539E = 0;
         D_8009BCA7 = 1;
         D_8009BCAA = 1;
-        speaker->dirFlags = speaker->unk69 - 1;
+        speaker->dirFlags = speaker->hitFlag - 1;
         info2_SetDirAnimIfChangedA(speaker, 8, 0);
 #endif
         pos = *(SPos *)&speaker->x;
@@ -1673,7 +1673,7 @@ void info2_PopulateAreaActorsB(Obj *owner) {
             obj->active = active;
         } while (0);
         obj->type = OBJ_ENEMY_STAGE_CONTROLLER;
-        obj->unkA = 13;
+        obj->drawMode = 13;
         obj->dirFlags = p->base;
         obj->subtype = p->subtype;
         obj->variant = p->variant;

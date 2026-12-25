@@ -152,20 +152,20 @@ void x10_WaitProgCondsActivateSubstate(Obj *obj) {
 
 /* Initialize collision bounds, model and animation from the subtype table. */
 void x10_InitCollBoundsModelAnim(Obj *obj) {
-    obj->unk6C = D_8012E850[obj->subtype].box[0];
-    obj->unk6E = D_8012E850[obj->subtype].box[1];
-    obj->unk70 = D_8012E850[obj->subtype].box[2];
-    obj->unk72 = D_8012E850[obj->subtype].box[3];
-    obj->unk1E = D_8012E850[obj->subtype].unk1E;
+    obj->boxHalfW = D_8012E850[obj->subtype].box[0];
+    obj->boxW = D_8012E850[obj->subtype].box[1];
+    obj->boxHalfH = D_8012E850[obj->subtype].box[2];
+    obj->boxH = D_8012E850[obj->subtype].box[3];
+    obj->tpage = D_8012E850[obj->subtype].unk1E;
     obj->model = D_1F8002C8[D_8012E850[obj->subtype].idx];
     obj->anim = D_8012E850[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
-    obj->unkD = 1;
-    obj->unk8 = 0x780A;
+    obj->renderFlags = 1;
+    obj->clut = 0x780A;
     obj->active = 3;
     obj->rot = 0;
     obj->depth = 0;
-    obj->unkA = 0;
+    obj->drawMode = 0;
     obj->substate = 0;
     obj->dispatchList |= 0x80;
     obj->state++;
@@ -220,7 +220,7 @@ void x10_SpawnOverlayActorsA(Obj *parent) {
             if (obj) {
                 obj->active = 1;
                 obj->type = OBJ_PROP_X10_EVENT_5C_GATE;
-                obj->unkA = 0x10;
+                obj->drawMode = 0x10;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
                 obj->variant = entry->unk1A;
@@ -233,7 +233,7 @@ void x10_SpawnOverlayActorsA(Obj *parent) {
             if (obj) {
                 obj->active = 3;
                 obj->type = OBJ_ENEMY_OVERLAY_DISPATCH;
-                obj->unkA = 0;
+                obj->drawMode = 0;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
                 obj->variant = entry->unk1A;
@@ -278,11 +278,11 @@ void x10_StartEventB7ResetPlayer(Obj *obj) {
             D_8009BCAA = 1;
             g_GameState.unk6 = 1;
             Audio_StartUncachedEntry(0xB7, 0, 0);
-            obj->unk8 = 200;
+            obj->clut = 200;
             obj->substate2++;
             break;
         case 1:
-            if (--obj->unk8 <= 0) {
+            if (--obj->clut <= 0) {
                 obj->substate2 = 15;
             }
             break;
@@ -345,7 +345,7 @@ void x10_SpawnOverlayActorsB(Obj *parent) {
             if (obj) {
                 obj->active = 1;
                 obj->type = OBJ_PROP_X10_EVENT_5C_GATE;
-                obj->unkA = 0x10;
+                obj->drawMode = 0x10;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
                 obj->variant = entry->unk1A;
@@ -358,7 +358,7 @@ void x10_SpawnOverlayActorsB(Obj *parent) {
             if (obj) {
                 obj->active = 3;
                 obj->type = OBJ_ENEMY_OVERLAY_DISPATCH;
-                obj->unkA = 0;
+                obj->drawMode = 0;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
                 obj->variant = entry->unk1A;
@@ -393,7 +393,7 @@ void x10_SpawnActorGroupHoldPlayer(Obj *obj) {
             switch (obj->substate2) {
             case 0:
             case 1:
-                if (--obj->unk8 <= 0) {
+                if (--obj->clut <= 0) {
                     obj->substate2 = 15;
                 }
                 break;
@@ -405,7 +405,7 @@ void x10_SpawnActorGroupHoldPlayer(Obj *obj) {
                 D_8009BCAA = 1;
                 g_GameState.unk6 = 1;
                 Audio_InvalidateAndRestart(0xB7, 0);
-                obj->unk8 = 200;
+                obj->clut = 200;
                 obj->substate2 = 1;
                 break;
             case 15:
@@ -591,11 +591,11 @@ void x10_WaitAreaActivationHoldPlayer(Obj *obj) {
         break;
     case 2:
         Audio_StartUncachedEntry(0x7B, 0, 0);
-        obj->unk8 = 200;
+        obj->clut = 200;
         obj->substate2++;
         break;
     case 3:
-        if (--obj->unk8 == 0) {
+        if (--obj->clut == 0) {
             obj->substate2 = 15;
         }
         break;

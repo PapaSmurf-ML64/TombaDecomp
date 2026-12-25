@@ -40,7 +40,7 @@ void x14_DispatchEffectVariantEmitPaired(Obj *obj) {
                     child->type = OBJ_EFFECT_BOSS_PAIRED_BURST;
                     child->subtype = 4;
                     child->variant = obj->timer;
-                    child->unkA = 20;
+                    child->drawMode = 20;
                     child->xRef->h.i = obj->xRef->h.i;
                     child->y.h.i = obj->y.h.i;
                     child->xRef2->h.i = obj->xRef2->h.i;
@@ -64,7 +64,7 @@ void x14_DispatchEffectVariantEmitPaired(Obj *obj) {
                         child->active = 1;
                         child->type = OBJ_EFFECT_BOSS_PAIRED_BURST;
                         child->subtype = 6;
-                        child->unkA = 22;
+                        child->drawMode = 22;
                         child->variant = obj->timer;
                         child->xRef->h.i = obj->xRef->h.i;
                         child->y.h.i = obj->y.h.i;
@@ -122,8 +122,8 @@ void x14_XformSubmitSemiTransparentGouraud(Obj *obj) {
     rotMat = &D_1F800020;
     Gte_CopyBaseCameraMatrix(rotMat);
     RotMatrixZ(obj->rot, rotMat);
-    RotMatrixX(obj->unk84, rotMat);
-    RotMatrixY(obj->unk88, rotMat);
+    RotMatrixX(obj->rotX, rotMat);
+    RotMatrixY(obj->rotY, rotMat);
     pos = &D_1F800068;
     pos->x = obj->x.h.i;
     D_1F800068.y = obj->y.h.i;
@@ -148,12 +148,12 @@ void x14_XformSubmitSemiTransparentGouraud(Obj *obj) {
         poly->b1 = 0;
         poly->g1 = 0;
         poly->r1 = 0;
-        c = *(u8 *)&obj->unk30;
+        c = *(u8 *)&obj->originX;
         poly->b2 = c;
         poly->g2 = c;
         poly->r2 = c;
     } else if (obj->subtype == 4) {
-        switch (*(s16 *)&obj->unkAC) {
+        switch (*(s16 *)&obj->actionId) {
         case 0: {
             u16 c0 = obj->animIndex;
             u16 c1;
@@ -221,7 +221,7 @@ void x14_XformSubmitSemiTransparentGouraud(Obj *obj) {
     gte_avsz3();
     gte_stotz(&D_1F800070);
 
-    if (obj->unkB != 0) {
+    if (obj->fixedDepth != 0) {
         Gfx_AddPrimAtZ(&poly->tag, sp_CurFrameBuffer + 0x10, D_1F800070, obj->depth, 0x06000000);
     } else {
         Gfx_AddPrimAtOffsetZ(&poly->tag, sp_CurFrameBuffer + 0x10, D_1F800070, obj->depth, 0x06000000);
@@ -233,7 +233,7 @@ void x14_XformSubmitSemiTransparentGouraud(Obj *obj) {
 #else
     SetDrawMode(mode, 0, 0, (GetGraphType() == 1 || GetGraphType() == 2) ? 0x80 : 0x20, NULL);
 #endif
-    if (obj->unkB != 0) {
+    if (obj->fixedDepth != 0) {
         AddPrim(sp_CurFrameBuffer + (obj->depth * 4 + 0x10), mode);
     } else {
         AddPrim(sp_CurFrameBuffer + (D_1F800070 * 4 + 0x10) + obj->depth * 4, mode);
@@ -255,8 +255,8 @@ void x14_XformSubmitSemiTransparentGouraud2(Obj *obj) {
     rotMat = &D_1F800020;
     Gte_CopyBaseCameraMatrix(rotMat);
     RotMatrixZ(obj->rot, rotMat);
-    RotMatrixX(obj->unk84, rotMat);
-    RotMatrixY(obj->unk88, rotMat);
+    RotMatrixX(obj->rotX, rotMat);
+    RotMatrixY(obj->rotY, rotMat);
     pos = &D_1F800068;
     pos->x = obj->x.h.i;
     D_1F800068.y = obj->y.h.i;
@@ -327,8 +327,8 @@ void x14_SpinConstantSpeedRevDir(Obj *obj) {
         obj->substate2 = state + 1;
         obj->timer = 600;
         obj->velX = 0x1800;
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->rotX = 0;
+        obj->rotY = 0;
         obj->rot = 0;
         obj->velX2 = -64;
         obj->dirFlags = 0;
@@ -380,17 +380,17 @@ void x14_RotHalfTurnParentChanges(Obj *obj) {
         break;
     case 2:
         obj->velY += obj->velY2;
-        obj->unk84 += obj->velY >> 8;
-        if (obj->unk84 >= 0x800) {
-            obj->unk84 = 0x800;
+        obj->rotX += obj->velY >> 8;
+        if (obj->rotX >= 0x800) {
+            obj->rotX = 0x800;
             obj->substate2 = 1;
         }
         break;
     case 3:
         obj->velY += obj->velY2;
-        obj->unk84 += obj->velY >> 8;
-        if (obj->unk84 <= 0) {
-            obj->unk84 = 0;
+        obj->rotX += obj->velY >> 8;
+        if (obj->rotX <= 0) {
+            obj->rotX = 0;
             obj->substate2 = 1;
         }
         break;
@@ -426,13 +426,13 @@ void x14_SpawnFourLinkedPartsRot(Obj *obj) {
                 child->type = OBJ_PROP_X14_FOUR_ROT_PARTS;
                 child->subtype = 1;
                 child->variant = i;
-                child->unkA = 21;
-                child->unk30 = D_80124F7C[i * 2] * 65536;
-                child->unk34 = D_80124F7D[i * 2] * 65536;
-                child->unk38 = 0;
-                child->xRef->w = obj->xRef->w + child->unk30;
-                child->y.w = obj->y.w + child->unk34;
-                child->xRef2->w = obj->xRef2->w + child->unk38;
+                child->drawMode = 21;
+                child->originX = D_80124F7C[i * 2] * 65536;
+                child->originY = D_80124F7D[i * 2] * 65536;
+                child->originZ = 0;
+                child->xRef->w = obj->xRef->w + child->originX;
+                child->y.w = obj->y.w + child->originY;
+                child->xRef2->w = obj->xRef2->w + child->originZ;
                 *(u8 **)((u8 *)child + 0xA0) = *(u32 *)(*models + 48) + *models;
                 child->unkA4 = 0;
                 child->parent = obj;
@@ -445,8 +445,8 @@ void x14_SpawnFourLinkedPartsRot(Obj *obj) {
         if (obj->subtype == 0) {
             x14_SpinConstantSpeedRevDir(obj);
             Gte_CopyBaseCameraMatrix(obj->pad48);
-            vector.x = obj->unk84;
-            vector.y = obj->unk88;
+            vector.x = obj->rotX;
+            vector.y = obj->rotY;
             vector.z = obj->rot;
             RotMatrix(&vector, obj->pad48);
         } else {
@@ -455,12 +455,12 @@ void x14_SpawnFourLinkedPartsRot(Obj *obj) {
             init = &D_1F800000;
             Gte_CopyBaseCameraMatrix(init);
             matrix = &D_1F800000;
-            RotMatrixX(obj->unk84, matrix);
+            RotMatrixX(obj->rotX, matrix);
             matrix = &D_1F800000;
             RotMatrixZ(obj->rot, matrix);
-            vector.x = obj->unk30 >> 16;
-            vector.y = obj->unk34 >> 16;
-            vector.z = obj->unk38 >> 16;
+            vector.x = obj->originX >> 16;
+            vector.y = obj->originY >> 16;
+            vector.z = obj->originZ >> 16;
             matrix = &D_1F800000;
             MulMatrix0(parent->pad48, matrix, obj->pad48);
             pos = ((GteMatrix *)obj->pad48)->t;
@@ -489,8 +489,8 @@ void x14_InitUpdateReleaseObjState(Obj *obj) {
     switch (state) {
     case 0:
         obj->state = state + 1;
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->rotX = 0;
+        obj->rotY = 0;
         obj->rot = 0;
         obj->active = 2;
         break;

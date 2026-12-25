@@ -10,16 +10,16 @@ void dspsub3_ApplyPlayerPreset(void) {
     if (D_8009C36E == 1) {
         D_8009C61B = D_8009C3F1[7];
         if (!D_8009C26E) {
-            g_Player.unk8 = D_8007D5BC[D_8009BCF8][0];
+            g_Player.clut = D_8007D5BC[D_8009BCF8][0];
             /* A separate view of the second column keeps both lookup paths. */
             D_800A545C = D_8007D5BE[D_8009C61B][0];
             D_800A539B = 0;
         } else if (D_8009BCF8 == 1 || D_8009BCF8 == 2 || D_8009BCF8 == 3) {
-            g_Player.unk8 = D_8007D5BC[D_8009BCF8][0];
+            g_Player.clut = D_8007D5BC[D_8009BCF8][0];
             D_800A545C = D_8007D5BC[D_8009C61B][1];
             D_800A539B = 0;
         } else {
-            g_Player.unk8 = D_8007D5BC[4][0];
+            g_Player.clut = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
             D_800A539B = 1;
         }
@@ -43,7 +43,7 @@ void dspsub3_RestoreSettings(void) {
         if (D_8009C3FE || D_8009C1B2 == 255) {
             D_8009BCEC |= 0x40;
         }
-        g_Player.unk8 = D_8007D5BC[D_8009BCF8][0];
+        g_Player.clut = D_8007D5BC[D_8009BCF8][0];
         D_800A545C = D_8007D5BC[D_8009C61B][1];
         D_800A539B = 0;
         D_8009C363 = 0;
@@ -167,11 +167,11 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
     case 24: {
         D_8009C61B = 2;
         if (D_8009C26E) {
-            g_Player.unk8 = D_8007D5BC[4][0];
+            g_Player.clut = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
         } else {
             D_800A545C = D_8007D5BE[2][0];
-            g_Player.unk8 = D_8007D5BC[D_8009BCF8][0];
+            g_Player.clut = D_8007D5BC[D_8009BCF8][0];
         }
         Sound_PlayGetChannel(25);
         return 1;
@@ -179,11 +179,11 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
     case 28: {
         D_8009C61B = 3;
         if (D_8009C26E) {
-            g_Player.unk8 = D_8007D5BC[4][0];
+            g_Player.clut = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
         } else {
             D_800A545C = D_8007D5BE[3][0];
-            g_Player.unk8 = D_8007D5BC[D_8009BCF8][0];
+            g_Player.clut = D_8007D5BC[D_8009BCF8][0];
         }
         Sound_PlayGetChannel(25);
         return 1;
@@ -191,11 +191,11 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
     case 29: {
         D_8009C61B = 1;
         if (D_8009C26E) {
-            g_Player.unk8 = D_8007D5BC[4][0];
+            g_Player.clut = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
         } else {
             D_800A545C = D_8007D5BE[1][0];
-            g_Player.unk8 = D_8007D5BC[D_8009BCF8][0];
+            g_Player.clut = D_8007D5BC[D_8009BCF8][0];
         }
         Sound_PlayGetChannel(25);
         return 1;
@@ -203,11 +203,11 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
     case 32: {
         D_8009C61B = 0;
         if (D_8009C26E) {
-            g_Player.unk8 = D_8007D5BC[4][0];
+            g_Player.clut = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
         } else {
             D_800A545C = D_8007D5BE[0][0];
-            g_Player.unk8 = D_8007D5BC[D_8009BCF8][0];
+            g_Player.clut = D_8007D5BC[D_8009BCF8][0];
         }
         Sound_PlayGetChannel(25);
         return 1;
@@ -216,18 +216,18 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
         u8 *flag = &D_8009C36E;
         if (!*flag) {
             *flag = 1;
-            g_Player.unk8 = D_8007D5BC[4][0];
+            g_Player.clut = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
             Sound_PlayGetChannel(25);
             return 1;
         }
         if (!D_8009C26E) {
-            g_Player.unk8 = D_8007D5BC[D_8009BCF8][0];
+            g_Player.clut = D_8007D5BC[D_8009BCF8][0];
             D_800A545C = D_8007D5BC[D_8009C61B][1];
         } else {
             u8 v = D_8009BCF8;
             if (v == 1 || v == 2 || v == 3) {
-                g_Player.unk8 = D_8007D5BC[v][0];
+                g_Player.clut = D_8007D5BC[v][0];
                 D_800A545C = D_8007D5BE[D_8009C61B][0];
             }
         }
@@ -272,7 +272,7 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
 
                 D_800A545C = D_8007D5BC[3][1];
                 *flag = 1;
-                g_Player.unk8 = v1;
+                g_Player.clut = v1;
             }
             Sound_PlayGetChannel(25);
             return 1;
@@ -302,7 +302,7 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
                 u16 u8v = *(u16 *)((u8 *)D_8007D5BC + bcf8);
 
                 r7 <<= 2;
-                g_Player.unk8 = u8v;
+                g_Player.clut = u8v;
                 {
                     u16 c = *(u16 *)((u8 *)D_8007D5BE + r7);
 
@@ -319,13 +319,13 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
         if (*active == 1) {
             *active = 0;
             if (D_8009C26E || D_8009C36E) {
-                g_Player.unk8 = D_8007D5BC[4][0];
+                g_Player.clut = D_8007D5BC[4][0];
                 D_800A545C = D_8007D5BC[4][1];
             } else {
                 register u16 (*table)[2] __asm__("$3") = D_8007D5BC;
                 register u16 value __asm__("$4") = table[0][0];
                 u16 *col = (u16 *)table + 1;
-                g_Player.unk8 = value;
+                g_Player.clut = value;
                 D_800A545C = col[D_8009C61B * 2];
             }
             D_8009C104[0] = 60;
@@ -335,10 +335,10 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
         }
         *active = 1;
         if (D_8009C26E || D_8009C36E) {
-            g_Player.unk8 = D_8007D5BC[4][0];
+            g_Player.clut = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
         } else {
-            g_Player.unk8 = D_8007D5BC[1][0];
+            g_Player.clut = D_8007D5BC[1][0];
             D_800A545C = D_8007D5BE[D_8009C61B][0];
         }
         D_8009C104[0] = 60;
@@ -358,13 +358,13 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
         if (*active == 2) {
             *active = 0;
             if (D_8009C26E || D_8009C36E) {
-                g_Player.unk8 = D_8007D5BC[4][0];
+                g_Player.clut = D_8007D5BC[4][0];
                 D_800A545C = D_8007D5BC[4][1];
             } else {
                 register u16 (*table)[2] __asm__("$3") = D_8007D5BC;
                 register u16 value __asm__("$4") = table[0][0];
                 u16 *col = (u16 *)table + 1;
-                g_Player.unk8 = value;
+                g_Player.clut = value;
                 D_800A545C = col[D_8009C61B * 2];
             }
             D_8009C104[2] = 60;
@@ -374,10 +374,10 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
         }
         *active = 2;
         if (D_8009C26E || D_8009C36E) {
-            g_Player.unk8 = D_8007D5BC[4][0];
+            g_Player.clut = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
         } else {
-            g_Player.unk8 = D_8007D5BC[2][0];
+            g_Player.clut = D_8007D5BC[2][0];
             D_800A545C = D_8007D5BE[D_8009C61B][0];
         }
         D_8009C104[2] = 60;
@@ -394,13 +394,13 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
         if (*active == 3) {
             *active = 0;
             if (D_8009C26E || D_8009C36E) {
-                g_Player.unk8 = D_8007D5BC[4][0];
+                g_Player.clut = D_8007D5BC[4][0];
                 D_800A545C = D_8007D5BC[4][1];
             } else {
                 register u16 (*table)[2] __asm__("$3") = D_8007D5BC;
                 register u16 value __asm__("$4") = table[0][0];
                 u16 *col = (u16 *)table + 1;
-                g_Player.unk8 = value;
+                g_Player.clut = value;
                 D_800A545C = col[D_8009C61B * 2];
             }
             D_8009C104[1] = 60;
@@ -410,10 +410,10 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
         }
         *active = 3;
         if (D_8009C26E || D_8009C36E) {
-            g_Player.unk8 = D_8007D5BC[4][0];
+            g_Player.clut = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
         } else {
-            g_Player.unk8 = D_8007D5BC[3][0];
+            g_Player.clut = D_8007D5BC[3][0];
             D_800A545C = D_8007D5BE[D_8009C61B][0];
         }
         D_8009C104[1] = 60;
@@ -522,7 +522,7 @@ s32 dspsub3_ApplyItemEffect(s32 item) {
             obj->active = 2;
             obj->variant = 0;
             obj->dirFlags = 0;
-            obj->unkA = 17;
+            obj->drawMode = 17;
             obj->depth = 0;
             *(u8 **)&obj->pad9F[1] = base + offset;
             Inventory_Remove(11, count);
@@ -3019,8 +3019,8 @@ void dspsub3_TextUpdate(D3Text *o, s32 bank) {
         o->obj.state++;
         break;
     case 1:
-        if (++o->obj.unk22 >= 60) {
-            o->obj.unk22 = 0;
+        if (++o->obj.timer2 >= 60) {
+            o->obj.timer2 = 0;
         }
         switch (o->obj.substate) {
         case 0:

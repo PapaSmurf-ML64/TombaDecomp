@@ -64,9 +64,9 @@ void x14_UpdateMovePlayerStateCheck(u8 *obj) {
     Player_MovementSetup(obj);
     Player_ApproachOffset20(obj);
 #ifdef VERSION_JP
-    if (!D_8009BCA7 && !player->unk9E && (g_PadHeld[0] & 0xC)) {
+    if (!D_8009BCA7 && !player->contactState && (g_PadHeld[0] & 0xC)) {
 #else
-    if (!D_8009BCA7 && !player->unk9E && (g_PadHeld[0] & 0xC00)) {
+    if (!D_8009BCA7 && !player->contactState && (g_PadHeld[0] & 0xC00)) {
 #endif
         Camera_UpdateVerticalLook(obj, 1);
     }
@@ -184,7 +184,7 @@ void x14_AreaUpdate(Obj *obj) {
             player->substate = 5;
             player->substate2 = 0;
 #ifndef VERSION_JP
-            player->unk7 = 1;
+            player->substate3 = 1;
 #endif
         }
         /* Fall through. */
@@ -194,7 +194,7 @@ update:
         break;
     case 12:
         /* Preserve the X save and the step and timer stores in that order. */
-        ((volatile s16 *)obj->pad48)[5] = ((Fix32 *)obj->unk34)->h.i;
+        ((volatile s16 *)obj->pad48)[5] = ((Fix32 *)obj->originY)->h.i;
         step = *(volatile u8 *)&obj->substate;
         y = ((Fix32 *)&D_1F8000F0)->h.i;
         *(volatile u8 *)&obj->substate = step + 1;
@@ -226,7 +226,7 @@ update:
 shake:
         noise = Rand() & 7;
         base = ((s16 *)obj->pad48)[5] - 4;
-        ((Fix32 *)obj->unk34)->h.i = base + noise;
+        ((Fix32 *)obj->originY)->h.i = base + noise;
         noise = Rand() & 3;
         base = ((s16 *)obj->pad48)[6] - 2;
         D_1F8000F2 = base + noise;
@@ -389,7 +389,7 @@ void x14_SpawnBossFollowSprite(Obj *parent) {
         child->x.h.i = parent->x.h.i;
         child->y.h.i = parent->y.h.i;
         child->z.h.i = parent->z.h.i;
-        *(u16 *)&child->unkAC = *(u16 *)&parent->unkAC;
+        *(u16 *)&child->actionId = *(u16 *)&parent->actionId;
     }
 }
 
@@ -422,9 +422,9 @@ void x14_FollowParentSubstateMatchesSprite(Obj *obj) {
 
     switch (state) {
     case 0:
-        obj->unk1E = 20;
-        obj->unkD = 1;
-        obj->unk8 = 0x7ED7;
+        obj->tpage = 20;
+        obj->renderFlags = 1;
+        obj->clut = 0x7ED7;
         obj->dirFlags = 0;
         *(void **)((u8 *)obj + 0x24) = D_800123CC;
         obj->model = D_1F8002D8;
@@ -477,12 +477,12 @@ void x14_InitSpriteAnimParentsTbl(Obj *obj) {
         u8 currentState;
         u32 model;
 
-        *(volatile s16 *)&obj->unk1E = 1;
-        *(volatile u8 *)&obj->unkD = 0x81;
+        *(volatile s16 *)&obj->tpage = 1;
+        *(volatile u8 *)&obj->renderFlags = 0x81;
         palette = D_80124EB4[*area];
         *(volatile u16 *)&obj->dirFlags = 0;
         obj->anim = D_80129558;
-        *(volatile s16 *)&obj->unk8 = (palette << 6) | 11;
+        *(volatile s16 *)&obj->clut = (palette << 6) | 11;
         /* Keep the offset table lookup ahead of the state and model loads. */
         *(Obj *volatile *)&obj->child = (Obj *)D_80124F44[*area];
         currentState = obj->state;
@@ -558,15 +558,15 @@ void x14_PlayFirstAnimMoveVariants(Obj *obj) {
     switch (state) {
     case 0:
         obj->state = state + 1;
-        obj->unkA = 2;
-        obj->unk1E = 1;
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->drawMode = 2;
+        obj->tpage = 1;
+        obj->rotX = 0;
+        obj->rotY = 0;
         obj->rot = 0;
         obj->depth = 0;
-        obj->unkD = 128;
+        obj->renderFlags = 128;
         obj->model = D_1F8002DC[0];
-        *(s16 *)&obj->unkAC = 0;
+        *(s16 *)&obj->actionId = 0;
         obj->anim = D_8012939C[obj->subtype];
         Anim_ReloadCountdown(obj);
         break;
@@ -612,13 +612,13 @@ void x14_MoveSpriteTimerExpiresPausing(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
-        obj->unk1E = 1;
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->tpage = 1;
+        obj->rotX = 0;
+        obj->rotY = 0;
         obj->rot = 0;
         obj->depth = 0;
-        obj->unkA = 0;
-        obj->unkD = 128;
+        obj->drawMode = 0;
+        obj->renderFlags = 128;
         obj->model = D_1F8002C8[5];
         obj->timer = 40;
 #ifdef VERSION_JP
@@ -636,7 +636,7 @@ void x14_MoveSpriteTimerExpiresPausing(Obj *obj) {
         {
             void *animation = D_801293B8;
 
-            *(s16 *)&obj->unkAC = 0;
+            *(s16 *)&obj->actionId = 0;
             obj->anim = animation;
         }
         Anim_ReloadCountdown(obj);
@@ -686,15 +686,15 @@ void x14_AnimSprite120UpdatesRelease(Obj *obj) {
     case 0:
         obj->state = state + 1;
         obj->depth = -12;
-        obj->unk1E = 1;
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->tpage = 1;
+        obj->rotX = 0;
+        obj->rotY = 0;
         obj->rot = 0;
-        obj->unkA = 0;
-        obj->unkD = 128;
+        obj->drawMode = 0;
+        obj->renderFlags = 128;
         obj->model = D_1F8002DC[0];
         animation = D_801293BC;
-        *(s16 *)&obj->unkAC = 0;
+        *(s16 *)&obj->actionId = 0;
         obj->anim = animation;
         Anim_ReloadCountdown(obj);
         obj->timer = 120;
@@ -728,8 +728,8 @@ void x14_InitSpriteUpdateAnimTrigger(Obj *obj) {
         void *animation;
 
         obj->state = state + 1;
-        obj->unk1E = 16;
-        obj->unkD = 0;
+        obj->tpage = 16;
+        obj->renderFlags = 0;
         model = D_1F8002D4[0];
         animation = D_80129340;
         obj->model = model;
@@ -798,8 +798,8 @@ void x14_SetUpScaleSpriteActivate(Obj *obj) {
 
         obj->state = state + 1;
         obj->scale = 0x6000;
-        obj->unk1E = 13;
-        obj->unkD = 0x80;
+        obj->tpage = 13;
+        obj->renderFlags = 0x80;
         model = D_1F8002D4[0];
         animation = D_801293C0;
         obj->model = model;
@@ -829,7 +829,7 @@ void x14_SetUpSubtypeAnimUpdate(Obj *obj) {
         s32 subtype = obj->subtype;
 
         obj->state = state + 1;
-        obj->unk1E = 12;
+        obj->tpage = 12;
         obj->velX2 = 0x80;
         if (subtype == 0) {
             obj->unkA5 = 0;
@@ -840,7 +840,7 @@ void x14_SetUpSubtypeAnimUpdate(Obj *obj) {
         }
         subtype = ((volatile Obj *)obj)->subtype;
         obj->rot = 0;
-        obj->unkD = 0;
+        obj->renderFlags = 0;
         obj->model = D_1F8002D4[0];
         obj->anim = D_801293D0[subtype];
         Anim_ReloadCountdown(obj);
@@ -880,22 +880,22 @@ void x14_SpawnTwelveTrisOffsetParent(Obj *parent, s16 x, s16 y, s16 z) {
             child->type = OBJ_EFFECT_BOSS_PAIRED_BURST;
             child->subtype = 0;
             child->variant = i >> 1;
-            child->unkA = 20;
+            child->drawMode = 20;
             child->xRef->h.i = parent->xRef->h.i + x;
             child->y.h.i = parent->y.h.i + y;
             child->xRef2->h.i = parent->xRef2->h.i + z;
             child->dirFlags = i * 21;
-            child->unk84 = (Rand() & 3) << 8;
-            child->unk88 = 0x100;
+            child->rotX = (Rand() & 3) << 8;
+            child->rotY = 0x100;
             child->rot = 0;
             child->animStartFrame = heights.height[child->variant];
-            child->unk30 = 240;
+            child->originX = 240;
             child->timer = (Rand() & 15) + 1;
             child->parent = parent;
             ((GteMatrix *)child->pad48)->t[0] = x;
             ((GteMatrix *)child->pad48)->t[1] = y;
             ((GteMatrix *)child->pad48)->t[2] = z;
-            child->unkB = 1;
+            child->fixedDepth = 1;
             child->depth = 0;
             vertices = (GteSVec *)&child->animSelect;
             vertices[0].x = -8;

@@ -125,11 +125,11 @@ extern SBoxAttr D_80119800[];
 void x18_LoadSubtypeCfgCloseObj(Obj *obj) {
     u8 state, flags;
 
-    obj->unk6C = D_80119800[obj->subtype].box[0];
-    obj->unk6E = D_80119800[obj->subtype].box[1];
-    obj->unk70 = D_80119800[obj->subtype].box[2];
-    obj->unk72 = D_80119800[obj->subtype].box[3];
-    obj->unk1E = D_80119800[obj->subtype].unk1E;
+    obj->boxHalfW = D_80119800[obj->subtype].box[0];
+    obj->boxW = D_80119800[obj->subtype].box[1];
+    obj->boxHalfH = D_80119800[obj->subtype].box[2];
+    obj->boxH = D_80119800[obj->subtype].box[3];
+    obj->tpage = D_80119800[obj->subtype].unk1E;
     obj->model = D_1F8002C8[D_80119800[obj->subtype].idx];
     obj->anim = D_80119800[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
@@ -139,8 +139,8 @@ void x18_LoadSubtypeCfgCloseObj(Obj *obj) {
 #endif
     flags = obj->dispatchList | 0x80;
     obj->rot = 0;
-    obj->unkD = 0;
-    obj->unkA = 0;
+    obj->renderFlags = 0;
+    obj->drawMode = 0;
 #ifdef VERSION_JP
     obj->depth = 0;
 #endif
@@ -201,7 +201,7 @@ void x18_SpawnList1(Obj *parent) {
             if (obj) {
                 obj->type = OBJ_PROP_UNUSED_1A;
                 obj->active = one;
-                obj->unkA = 0x10;
+                obj->drawMode = 0x10;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
                 obj->variant = entry->unk1A;
@@ -214,7 +214,7 @@ void x18_SpawnList1(Obj *parent) {
             if (obj) {
                 obj->active = 3;
                 obj->type = OBJ_ENEMY_OVERLAY_DISPATCH;
-                obj->unkA = 0;
+                obj->drawMode = 0;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
                 obj->variant = entry->unk1A;
@@ -286,7 +286,7 @@ void x18_SpawnList2(Obj *parent) {
             if (obj) {
                 obj->active = 1;
                 obj->type = OBJ_PROP_X10_EVENT_5C_GATE;
-                obj->unkA = 0x10;
+                obj->drawMode = 0x10;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
                 obj->variant = entry->unk1A;
@@ -299,7 +299,7 @@ void x18_SpawnList2(Obj *parent) {
             if (obj) {
                 obj->active = 3;
                 obj->type = OBJ_ENEMY_OVERLAY_DISPATCH;
-                obj->unkA = 0;
+                obj->drawMode = 0;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
                 obj->variant = entry->unk1A;
@@ -725,7 +725,7 @@ void x18_RunMsg5RestoreAnim(Obj *obj) {
         g_GameState.unk7 = 0;
         g_GameState.eventLock = 0;
         /* Keep the player reset before the animation check and the facing restore before the state reset. */
-        g_Player.unkB2 = 0;
+        g_Player.moveSpeed = 0;
         D_1F8001C6 = 0;
         {
             s16 requested = 1;
@@ -1560,19 +1560,19 @@ extern SBoxAttr D_801198AC[];
 void x18_InitSubtypeCollBoundsAnim(Obj *obj) {
     u8 flags, state;
 
-    obj->unk6C = D_801198AC[obj->subtype].box[0];
-    obj->unk6E = D_801198AC[obj->subtype].box[1];
-    obj->unk70 = D_801198AC[obj->subtype].box[2];
-    obj->unk72 = D_801198AC[obj->subtype].box[3];
-    obj->unk1E = D_801198AC[obj->subtype].unk1E;
+    obj->boxHalfW = D_801198AC[obj->subtype].box[0];
+    obj->boxW = D_801198AC[obj->subtype].box[1];
+    obj->boxHalfH = D_801198AC[obj->subtype].box[2];
+    obj->boxH = D_801198AC[obj->subtype].box[3];
+    obj->tpage = D_801198AC[obj->subtype].unk1E;
     obj->model = D_1F8002C8[D_801198AC[obj->subtype].idx];
     obj->anim = D_801198AC[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     flags = obj->dispatchList | 0x80;
-    obj->unkD = 1;
-    obj->unk8 = 0x780C;
+    obj->renderFlags = 1;
+    obj->clut = 0x780C;
     state = obj->state;
-    obj->unkA = 2;
+    obj->drawMode = 2;
     obj->rot = 0;
     obj->onFlaggedCell = 0;
     obj->dispatchList = flags;

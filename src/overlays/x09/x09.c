@@ -101,12 +101,12 @@ void x09_AreaUpdate(Obj *obj) {
                         g_GameState.unk4 = 0;
                         g_GameState.unk3D = 3;
                     }
-                    if (((s16 *)obj->unk34)[1] < 0x3BC) {
-                        ((s16 *)obj->unk34)[1] = 0x3BC;
+                    if (((s16 *)obj->originY)[1] < 0x3BC) {
+                        ((s16 *)obj->originY)[1] = 0x3BC;
                     }
                     break;
                 case 1:
-                    limit = (s16 *)obj->unk34;
+                    limit = (s16 *)obj->originY;
                     if (limit[1] < 0x3BC) {
                         limit[1] = 0x3BC;
                     }
@@ -180,8 +180,8 @@ void x09_AreaUpdate(Obj *obj) {
                     }
                 }
             clamp:
-                if (((s16 *)obj->unk34)[1] > 0x1E0) {
-                    ((s16 *)obj->unk34)[1] = 0x1E0;
+                if (((s16 *)obj->originY)[1] > 0x1E0) {
+                    ((s16 *)obj->originY)[1] = 0x1E0;
                 }
                 break;
             }
@@ -449,8 +449,8 @@ void x09_InitObjMatrix(Obj *obj) {
     void *matrix = (u8 *)obj + 0x48;
 
     Gte_CopyBaseCameraMatrix(matrix);
-    rotation.x = obj->unk84;
-    rotation.y = obj->unk88;
+    rotation.x = obj->rotX;
+    rotation.y = obj->rotY;
     rotation.z = obj->rot;
     RotMatrix(&rotation, matrix);
 }
@@ -466,9 +466,9 @@ void x09_ApplyParentMatrix(Obj *obj) {
     obj->y.h.i = matrix->t[1];
     obj->z.h.i = matrix->t[2];
     Gte_CopyBaseCameraMatrix(matrix);
-    offset.x = obj->unk30 >> 16;
-    offset.y = obj->unk34 >> 16;
-    offset.z = obj->unk38 >> 16;
+    offset.x = obj->originX >> 16;
+    offset.y = obj->originY >> 16;
+    offset.z = obj->originZ >> 16;
     SetRotMatrix(parent->pad48);
     ApplyRotMatrix(&offset, matrix->t);
     matrix->t[0] += parent->x.h.i;
@@ -495,8 +495,8 @@ void x09_LinkChildChainObjUpdate(Obj *obj) {
     case 0:
         child = obj->child;
         obj->state = state + 1;
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->rotX = 0;
+        obj->rotY = 0;
         obj->rot = 0;
         obj->scriptControl = 0;
         obj->brightness = 0;
@@ -510,15 +510,15 @@ void x09_LinkChildChainObjUpdate(Obj *obj) {
             *(Obj **)((u8 *)child + 0xA8) = obj;
             if ((child->dispatchList == 4 && child->parent != obj) || child->dispatchList == 3) {
                 child->parent = obj;
-                child->unk30 = child->x.w - obj->x.w;
-                child->unk34 = child->y.w - obj->y.w;
-                child->unk38 = child->z.w - obj->z.w;
+                child->originX = child->x.w - obj->x.w;
+                child->originY = child->y.w - obj->y.w;
+                child->originZ = child->z.w - obj->z.w;
             }
             child = child->child;
         }
-        obj->unk30 = obj->xRef->w;
-        obj->unk34 = obj->y.w;
-        obj->unk38 = obj->xRef2->w;
+        obj->originX = obj->xRef->w;
+        obj->originY = obj->y.w;
+        obj->originZ = obj->xRef2->w;
         if (obj->dirFlags == 2) {
             /* A plain pointer store keeps the second load after it. */
             *(Obj **)(D_8009BCB0 + 0x94) = obj;
@@ -534,8 +534,8 @@ void x09_LinkChildChainObjUpdate(Obj *obj) {
             x09_DispatchMoveUpdateSubstate(obj);
             matrix = (u8 *)obj + 0x48;
             Gte_CopyBaseCameraMatrix(matrix);
-            rotation.x = obj->unk84;
-            rotation.y = obj->unk88;
+            rotation.x = obj->rotX;
+            rotation.y = obj->rotY;
             rotation.z = obj->rot;
             RotMatrix(&rotation, matrix);
             if (obj->subtype == 0 && D_8009BCA8 && D_8009BCA9 == 0x8A) {
@@ -553,13 +553,13 @@ void x09_LinkChildChainObjUpdate(Obj *obj) {
 
 /* Oscillate the rotation by reversing acceleration at the two velocity limits. */
 void x09_OscRotRevAccelTwo(Obj *obj) {
-    switch (obj->unk7) {
+    switch (obj->substate3) {
     case 0:
         obj->velX = 128;
         obj->animIndex = -2;
         obj->unk7A = obj->velX;
         ((s32 *)&obj->animSelect)[2] = 0;
-        obj->unk7++;
+        obj->substate3++;
         break;
     case 1: {
         s32 *work = (s32 *)&obj->animSelect;
@@ -777,16 +777,16 @@ Obj *x09_SpawnParentLinkedActor(Obj *parent, s32 index) {
     obj->type = OBJ_ENEMY_X09_PARENT_LINKED;
     obj->subtype = D_80129BC0[index * 8];
     obj->variant = D_80129BC1[index * 8];
-    obj->unkA = 0;
+    obj->drawMode = 0;
     obj->dirFlags = D_80129BC2[index * 8];
     obj->depth = 0;
     obj->x.w = (u32)D_80129BC4[index * 4] << 16;
     obj->y.w = (u32)D_80129BC6[index * 4] << 16;
     obj->z.w = 2880 << 16;
     if (obj->dirFlags == 1) {
-        obj->unk30 = obj->x.w - parent->x.w;
-        obj->unk34 = obj->y.w - parent->y.w;
-        obj->unk38 = obj->z.w - parent->z.w;
+        obj->originX = obj->x.w - parent->x.w;
+        obj->originY = obj->y.w - parent->y.w;
+        obj->originZ = obj->z.w - parent->z.w;
     }
     obj->parent = parent;
     obj->child = 0;
@@ -805,9 +805,9 @@ Obj *x09_SpawnObjPresetPosSave(Obj *parent, s32 index) {
     obj->x.w = (u32)D_80129C78[index * 2] << 16;
     obj->y.w = (u32)D_80129C7A[index * 2] << 16;
     obj->z.w = 2880 << 16;
-    obj->unk30 = obj->x.w - parent->x.w;
-    obj->unk34 = obj->y.w - parent->y.w;
-    obj->unk38 = obj->z.w - parent->z.w;
+    obj->originX = obj->x.w - parent->x.w;
+    obj->originY = obj->y.w - parent->y.w;
+    obj->originZ = obj->z.w - parent->z.w;
     obj->parent = parent;
     obj->child = 0;
     return obj;
@@ -941,15 +941,15 @@ void x09_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     }
     o->obj.type = 0;
     o->obj.active = 1;
-    o->obj.unkA = 4;
+    o->obj.drawMode = 4;
     o->obj.model = D_1F8002D8;
-    o->obj.unk1E = 21;
+    o->obj.tpage = 21;
     o->obj.depth = 5;
     o->obj.x.w = (u32)x << 16;
     o->obj.y.w = (u32)y << 16;
     o->obj.z.w = (u32)z << 16;
     /* Keep these stores after the three coordinates. */
-    *(volatile u16 *)&o->obj.unk2C = 0;
+    *(volatile u16 *)&o->obj.animTimer = 0;
     *(volatile u16 *)&o->obj.timer = mode;
     *(volatile u16 *)&o->display.slot = i;
     o->display.digits[0] = value / 100000 % 10;
@@ -1018,10 +1018,10 @@ void x09_InitSpriteReleaseAnimFinishes(Obj *obj) {
     case 0:
         obj->state++;
         obj->substate = 0;
-        obj->unkD = 0;
-        obj->unkA = 0;
+        obj->renderFlags = 0;
+        obj->drawMode = 0;
         obj->dirFlags = 0;
-        obj->unk1E = 9;
+        obj->tpage = 9;
         obj->model = D_1F8002C8[3];
         obj->anim = D_8012D3CC;
         Anim_ReloadCountdown(obj);
@@ -1086,8 +1086,8 @@ void x09_SetUpAnimObjAllocate(Obj *obj) {
     Obj *child;
     u32 *model = &D_1F8002E8;
 
-    obj->unk1E = 1;
-    obj->unkD = 0;
+    obj->tpage = 1;
+    obj->renderFlags = 0;
     obj->unkE = 0;
     obj->model = *model;
     obj->subtype = 1;
@@ -1104,25 +1104,25 @@ void x09_SetUpAnimObjAllocate(Obj *obj) {
         child->dispatchList = obj->dispatchList;
         child->type = obj->type;
         child->subtype = obj->subtype;
-        child->unk30 = 0;
-        child->unk34 = 0;
-        child->unk38 = 0;
+        child->originX = 0;
+        child->originY = 0;
+        child->originZ = 0;
         child->parent = obj;
         *child->xRef = *obj->xRef;
         child->y = obj->y;
         *child->xRef2 = *obj->xRef2;
-        child->unkA = obj->unkA;
+        child->drawMode = obj->drawMode;
         child->dirFlags = 1;
         child->depth = 0;
-        child->unk84 = 0;
-        child->unk88 = 0;
+        child->rotX = 0;
+        child->rotY = 0;
         child->rot = 0;
         child->unk5C = child->x.h.i;
         *(s32 *)child->pad60 = child->y.h.i;
         child->scale = child->z.h.i;
         child->state++;
-        child->unk1E = 1;
-        child->unkD = 0;
+        child->tpage = 1;
+        child->renderFlags = 0;
         child->unkE = 0;
         child->model = *model;
         child->subtype = 0;
@@ -1155,9 +1155,9 @@ void x09_SetUpTwoSpritesPals(Obj *obj) {
         coords[13] = 12;
         coords[14] = 0;
     }
-    obj->unk1E = 11;
-    obj->unkD = 1;
-    obj->unk8 = GetClut(288, 481);
+    obj->tpage = 11;
+    obj->renderFlags = 1;
+    obj->clut = GetClut(288, 481);
     obj->unkE = 0;
     obj->model = *model;
     obj->subtype = 1;
@@ -1173,26 +1173,26 @@ void x09_SetUpTwoSpritesPals(Obj *obj) {
         child->dispatchList = obj->dispatchList;
         child->type = obj->type;
         child->subtype = obj->subtype;
-        child->unk30 = 0;
-        child->unk34 = 0;
-        child->unk38 = 0;
+        child->originX = 0;
+        child->originY = 0;
+        child->originZ = 0;
         child->parent = obj;
         *child->xRef = *obj->xRef;
         child->y = obj->y;
         *child->xRef2 = *obj->xRef2;
-        child->unkA = obj->unkA;
+        child->drawMode = obj->drawMode;
         child->dirFlags = 0x81;
         child->depth = 0;
-        child->unk84 = 0;
-        child->unk88 = 0;
+        child->rotX = 0;
+        child->rotY = 0;
         child->rot = 0;
         child->unk5C = child->x.h.i;
         *(s32 *)child->pad60 = child->y.h.i;
         child->scale = child->z.h.i;
         child->state++;
-        child->unk1E = 11;
-        child->unkD = 1;
-        child->unk8 = GetClut(288, 494);
+        child->tpage = 11;
+        child->renderFlags = 1;
+        child->clut = GetClut(288, 494);
         child->unkE = 0;
         childModel = *model;
         child->subtype = 0;

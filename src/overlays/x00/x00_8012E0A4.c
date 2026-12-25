@@ -23,7 +23,7 @@ void x00_SetUpLinkedPartsSelect(Obj *obj) {
 
     switch (obj->state) {
     case 0:
-        obj->unk1E = 12;
+        obj->tpage = 12;
         if (obj->variant == 1) {
             if (D_8009C3E3 == 2) {
                 obj->state = 3;
@@ -41,22 +41,22 @@ void x00_SetUpLinkedPartsSelect(Obj *obj) {
             }
         }
         obj->dirFlags = 1;
-        obj->unkD = 0;
-        obj->unkA = 2;
+        obj->renderFlags = 0;
+        obj->drawMode = 2;
         obj->anim = D_8013A56C[obj->subtype];
         obj->model = D_1F8002D4[0];
         box = D_8013854C[obj->subtype];
-        obj->unk6C = *box++;
-        obj->unk6E = *box++;
-        obj->unk70 = *box++;
-        obj->unk72 = *box++;
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->boxHalfW = *box++;
+        obj->boxW = *box++;
+        obj->boxHalfH = *box++;
+        obj->boxH = *box++;
+        obj->rotX = 0;
+        obj->rotY = 0;
         obj->rot = 0;
-        obj->onFlaggedCell = obj->unk69 = obj->scriptControl = obj->brightness = 0;
+        obj->onFlaggedCell = obj->hitFlag = obj->scriptControl = obj->brightness = 0;
         obj->substate = 0;
         obj->substate2 = 0;
-        obj->unk34 = obj->y.h.i;
+        obj->originY = obj->y.h.i;
         obj->state++;
         switch (obj->subtype) {
         case 0:
@@ -120,7 +120,7 @@ dispatch:
         case 4: x00_UpdateSubtypeZeroObjPropagate4(obj); break;
         }
         obj->onFlaggedCell = 0;
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         break;
     case 2:
         obj->state++;
@@ -222,9 +222,9 @@ void x00_StretchJumpingSpriteBounceAgain(Obj *obj) {
         obj->velY = -2048;
         obj->velY2 = 128;
         obj->rot = 0;
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         obj->timer = 0;
-        obj->unk22 = 0;
+        obj->timer2 = 0;
         a->x = -4;
         a->y = 0;
         a->z = 0;
@@ -237,17 +237,17 @@ void x00_StretchJumpingSpriteBounceAgain(Obj *obj) {
         d->x = 4;
         d->y = 32;
         d->z = 0;
-        obj->unkA = 4;
+        obj->drawMode = 4;
         obj->substate2++;
         break;
     case 1:
-        if (obj->unk69 == 1) {
+        if (obj->hitFlag == 1) {
             obj->substate = 3;
             obj->substate2 = 0;
             Sound_PlayGetChannel(44);
             break;
         }
-        if (obj->unk69 == 2) {
+        if (obj->hitFlag == 2) {
             obj->substate = 4;
             obj->substate2 = 0;
             Sound_PlayGetChannel(44);
@@ -260,7 +260,7 @@ void x00_StretchJumpingSpriteBounceAgain(Obj *obj) {
         if (obj->velY >= 0) {
             obj->substate2 = 2;
             obj->timer = 0;
-            obj->unk22 = 0;
+            obj->timer2 = 0;
             obj->velY = 0;
             obj->velY2 = 48;
             obj->anim = D_8013A56C[3];
@@ -268,22 +268,22 @@ void x00_StretchJumpingSpriteBounceAgain(Obj *obj) {
         switch (obj->dirFlags) {
         case 1:
             obj->rot = (obj->rot + 6) & 255;
-            if (++obj->unk22 >= 4) obj->dirFlags = 3;
+            if (++obj->timer2 >= 4) obj->dirFlags = 3;
             break;
         case 3:
             obj->rot = (obj->rot - 6) & 255;
-            if (--obj->unk22 < -3) obj->dirFlags = 1;
+            if (--obj->timer2 < -3) obj->dirFlags = 1;
             break;
         }
         break;
     case 2:
-        if (obj->unk69 == 1) {
+        if (obj->hitFlag == 1) {
             obj->substate = 3;
             obj->substate2 = 0;
             Sound_PlayGetChannel(44);
             break;
         }
-        if (obj->unk69 == 2) {
+        if (obj->hitFlag == 2) {
             obj->substate = 4;
             obj->substate2 = 0;
             Sound_PlayGetChannel(44);
@@ -294,16 +294,16 @@ void x00_StretchJumpingSpriteBounceAgain(Obj *obj) {
         c->y -= obj->velY >> 10;
         d->y -= obj->velY >> 10;
         if (obj->velY >= 512) obj->anim = D_8013A56C[obj->subtype];
-        if (obj->unk34 - obj->y.h.i < 25) obj->substate2 = 3;
+        if (obj->originY - obj->y.h.i < 25) obj->substate2 = 3;
         break;
     case 3:
-        if (obj->unk69 == 1) {
+        if (obj->hitFlag == 1) {
             obj->substate = 3;
             obj->substate2 = 0;
             Sound_PlayGetChannel(44);
             break;
         }
-        if (obj->unk69 == 2) {
+        if (obj->hitFlag == 2) {
             obj->substate = 4;
             obj->substate2 = 0;
             Sound_PlayGetChannel(44);
@@ -335,7 +335,7 @@ void x00_StretchJumpingSpriteBounceAgain(Obj *obj) {
             d->y = 32;
             d->z = 0;
         }
-        if (obj->y.h.i >= obj->unk34) {
+        if (obj->y.h.i >= obj->originY) {
             Obj *part = obj->child;
 
             obj->substate2++;
@@ -345,10 +345,10 @@ void x00_StretchJumpingSpriteBounceAgain(Obj *obj) {
         }
         break;
     case 4:
-        obj->y.w = obj->unk34 << 16;
+        obj->y.w = obj->originY << 16;
         obj->substate = 0;
         obj->substate2 = 0;
-        obj->unkA = 2;
+        obj->drawMode = 2;
         break;
     }
 }
@@ -360,17 +360,17 @@ void x00_FollowParentRotFirstPart(Obj *obj) {
     case 0:
         obj->rot = *(u8 *)&obj->parent->rot;
         obj->timer = obj->parent->timer;
-        obj->unk22 = obj->parent->unk22;
+        obj->timer2 = obj->parent->timer2;
         obj->scriptControl = 1;
-        obj->unk70 = 10;
-        obj->unk72 = 10;
+        obj->boxHalfH = 10;
+        obj->boxH = 10;
         break;
     case 1:
         obj->scriptControl = 1;
-        obj->unk70 = 10;
-        obj->unk72 = 10;
+        obj->boxHalfH = 10;
+        obj->boxH = 10;
         obj->timer = obj->parent->timer;
-        obj->unk22 = obj->parent->unk22;
+        obj->timer2 = obj->parent->timer2;
         obj->dirFlags = obj->parent->dirFlags;
         if (obj->timer < 10) obj->rot = (obj->rot + 6) & 255;
         switch (obj->dirFlags) {
@@ -393,8 +393,8 @@ void x00_FollowParentRotFirstPart(Obj *obj) {
         break;
     case 4:
         obj->rot = 0;
-        obj->unk70 = 32;
-        obj->unk72 = 32;
+        obj->boxHalfH = 32;
+        obj->boxH = 32;
         break;
     }
 }
@@ -406,11 +406,11 @@ void x00_RotSecondPartPlaySfx(Obj *obj) {
     case 0:
         obj->rot = *(u8 *)&obj->parent->rot;
         obj->timer = obj->parent->timer;
-        obj->unk22 = obj->parent->timer;
+        obj->timer2 = obj->parent->timer;
         break;
     case 1:
         obj->timer = obj->parent->timer;
-        obj->unk22 = obj->parent->timer;
+        obj->timer2 = obj->parent->timer;
         obj->dirFlags = obj->parent->dirFlags;
         if (obj->timer < 10) obj->rot = (obj->rot - 6) & 255;
         switch (obj->dirFlags) {
@@ -572,25 +572,25 @@ void x00_SwingPlayerObjTogetherLowering(Obj *obj) {
     case 0:
         switch (obj->subtype) {
         case 0:
-            obj->unk88 = 0;
+            obj->rotY = 0;
             break;
         case 1:
-            obj->unk88 = 16;
+            obj->rotY = 16;
             g_PlayerX = obj->xRef->h.i;
             g_PlayerY = *(s16 *)((u8 *)obj + 0x16) - 10;
             break;
         case 2:
-            obj->unk88 = -16;
+            obj->rotY = -16;
             break;
         }
         obj->scriptControl = 0;
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         obj->brightness = *(u8 *)&D_800A53C6 & 1;
         /* Scalar stores preserve ordering against the facing read. */
         *(s16 *)((u8 *)obj + 0x80) = 1024;
         *(s16 *)((u8 *)obj + 0x7C) = 64;
         obj->substate2++;
-        obj->unk22 = 0;
+        obj->timer2 = 0;
         obj->velY2 = 0;
         obj->timer = 1 - obj->brightness;
         break;
@@ -599,28 +599,28 @@ void x00_SwingPlayerObjTogetherLowering(Obj *obj) {
         obj->velX -= obj->velX2;
         if (obj->timer) obj->velY2 -= obj->velX;
         else obj->velY2 += obj->velX;
-        *(s32 *)((u8 *)obj + 0x8C) = ((obj->velY2 >> 8) + obj->unk88) & 255;
+        *(s32 *)((u8 *)obj + 0x8C) = ((obj->velY2 >> 8) + obj->rotY) & 255;
         D_800A5424 = obj->rot;
         if (*(s16 *)((u8 *)obj + 0x80) <= 0) {
             obj->velX = 0;
             obj->substate2++;
-            if (obj->timer) obj->unk22++;
+            if (obj->timer) obj->timer2++;
         }
-        if (obj->unk22 >= 3) obj->substate2 = 3;
+        if (obj->timer2 >= 3) obj->substate2 = 3;
         break;
     case 2:
         obj->velX += obj->velX2;
         if (obj->timer) obj->velY2 += obj->velX;
         else obj->velY2 -= obj->velX;
-        *(s32 *)((u8 *)obj + 0x8C) = ((obj->velY2 >> 8) + obj->unk88) & 255;
+        *(s32 *)((u8 *)obj + 0x8C) = ((obj->velY2 >> 8) + obj->rotY) & 255;
         D_800A5424 = obj->rot;
         if (*(s16 *)((u8 *)obj + 0x80) >= 1024) {
             obj->velX = 1024;
             obj->substate2--;
             obj->timer = 1 - obj->timer;
-            if (!obj->timer) obj->unk22++;
+            if (!obj->timer) obj->timer2++;
         }
-        if (obj->unk22 >= 3) obj->substate2 = 3;
+        if (obj->timer2 >= 3) obj->substate2 = 3;
         break;
     case 3:
         if (!D_8009BCD8) {
@@ -644,13 +644,13 @@ void x00_SwingPlayerObjTogetherLowering(Obj *obj) {
         case 0:
             obj->anim = D_8013A56C[0];
             obj->rot = 0;
-            obj->unkA = 2;
+            obj->drawMode = 2;
             break;
         case 1:
             obj->rot = 0;
             obj->scriptControl = 0;
-            obj->unk70 = 32;
-            obj->unk72 = 32;
+            obj->boxHalfH = 32;
+            obj->boxH = 32;
             break;
         case 2:
             obj->rot = 0;
@@ -660,8 +660,8 @@ void x00_SwingPlayerObjTogetherLowering(Obj *obj) {
         break;
     case 5:
         obj->y.h.i += 2;
-        if (obj->y.h.i >= obj->unk34) {
-            obj->y.w = obj->unk34 << 16;
+        if (obj->y.h.i >= obj->originY) {
+            obj->y.w = obj->originY << 16;
             obj->substate = 0;
             obj->substate2 = 0;
             if (obj->subtype != 2) obj->active = 1;
@@ -701,7 +701,7 @@ void x00_SwingLinkedPartsLowerRot(Obj *obj) {
     case 0:
         switch (obj->subtype) {
         case 0:
-            obj->unk88 = 0;
+            obj->rotY = 0;
             D_8009C3E3 = 1;
             break;
         case 1:
@@ -710,7 +710,7 @@ void x00_SwingLinkedPartsLowerRot(Obj *obj) {
             ((Obj *)D_8009BCB0)->state = 3;
             break;
         case 2:
-            obj->unk88 = 0;
+            obj->rotY = 0;
             break;
         }
         /* Preserve the phase read before clearing and reloading the direction. */
@@ -720,8 +720,8 @@ void x00_SwingLinkedPartsLowerRot(Obj *obj) {
         *(s16 *)((u8 *)obj + 0x80) = 1024;
         *(s16 *)((u8 *)obj + 0x7C) = 64;
         obj->scriptControl = 0;
-        obj->unk69 = 0;
-        obj->unk22 = 0;
+        obj->hitFlag = 0;
+        obj->timer2 = 0;
         obj->velY2 = 0;
         phase++;
         obj->timer = 1 - direction;
@@ -732,40 +732,40 @@ void x00_SwingLinkedPartsLowerRot(Obj *obj) {
         obj->velX -= obj->velX2;
         if (obj->timer) obj->velY2 -= obj->velX;
         else obj->velY2 += obj->velX;
-        *(s32 *)((u8 *)obj + 0x8C) = ((obj->velY2 >> 8) + obj->unk88) & 255;
+        *(s32 *)((u8 *)obj + 0x8C) = ((obj->velY2 >> 8) + obj->rotY) & 255;
         if (*(s16 *)((u8 *)obj + 0x80) <= 0) {
             obj->velX = 0;
             obj->substate2++;
-            if (obj->timer) obj->unk22++;
+            if (obj->timer) obj->timer2++;
         }
-        if (obj->unk22 >= 3) obj->substate2 = 3;
+        if (obj->timer2 >= 3) obj->substate2 = 3;
         break;
     case 2:
         obj->velX += obj->velX2;
         if (obj->timer) obj->velY2 += obj->velX;
         else obj->velY2 -= obj->velX;
-        *(s32 *)((u8 *)obj + 0x8C) = ((obj->velY2 >> 8) + obj->unk88) & 255;
+        *(s32 *)((u8 *)obj + 0x8C) = ((obj->velY2 >> 8) + obj->rotY) & 255;
         if (*(s16 *)((u8 *)obj + 0x80) >= 1024) {
             obj->velX = 1024;
             obj->substate2--;
             obj->timer = 1 - obj->timer;
-            if (!obj->timer) obj->unk22++;
+            if (!obj->timer) obj->timer2++;
         }
-        if (obj->unk22 >= 3) obj->substate2 = 3;
+        if (obj->timer2 >= 3) obj->substate2 = 3;
         break;
     case 3:
         switch (obj->subtype) {
         case 0:
             anim = D_8013A56C[0];
             obj->rot = 0;
-            obj->unkA = 2;
+            obj->drawMode = 2;
             obj->anim = anim;
             break;
         case 1:
             obj->rot = 0;
             obj->scriptControl = 0;
-            obj->unk70 = 32;
-            obj->unk72 = 32;
+            obj->boxHalfH = 32;
+            obj->boxH = 32;
             break;
         case 2:
             obj->rot = 0;
@@ -775,8 +775,8 @@ void x00_SwingLinkedPartsLowerRot(Obj *obj) {
         break;
     case 4:
         obj->y.h.i += 2;
-        if (obj->y.h.i >= obj->unk34 - 8) {
-            obj->y.w = (obj->unk34 - 8) << 16;
+        if (obj->y.h.i >= obj->originY - 8) {
+            obj->y.w = (obj->originY - 8) << 16;
             obj->timer = 20;
             obj->substate2++;
             if (obj->subtype == 1) {
@@ -823,14 +823,14 @@ extern u16 D_80138584[];
 
 /* Choose the next action when the animation timer expires. */
 void x00_ChooseNextActionAnimTimer(Obj *obj) {
-    switch (obj->unk7) {
+    switch (obj->substate3) {
     case 0:
         *(volatile s16 *)&obj->timer = 112;
         *(volatile u16 *)&obj->animSelect = 0;
-        *(u16 *)&obj->unkAC = 0;
+        *(u16 *)&obj->actionId = 0;
         obj->anim = D_8013A078;
         Anim_ReloadCountdown(obj);
-        obj->unk7++;
+        obj->substate3++;
         /* Fall through. */
     case 1:
         if (--obj->timer == 0) {
@@ -838,14 +838,14 @@ void x00_ChooseNextActionAnimTimer(Obj *obj) {
             s32 dy;
             u16 action = D_80138584[Rand() & 15];
 
-            obj->unk7 = 0;
+            obj->substate3 = 0;
             obj->substate2 = action;
             if (obj->xRef2->h.i == D_800A53DC[1]) {
                 dy = (u16)g_PlayerY - (u16)obj->y.h.i + 48;
                 dx = (u16)D_800A53D8[1] - (u16)obj->xRef->h.i;
                 if ((u16)(dx + 128) < 256 && (u16)dy < 248) {
                     obj->substate2 = 4;
-                    obj->unk7 = 0;
+                    obj->substate3 = 0;
                 }
             }
         }
@@ -858,33 +858,33 @@ extern void *D_8013A090, *D_8013A094;
 
 /* Repeat animation six three times before choosing an action. */
 void x00_RepeatAnimSixThreeTimes(Obj *obj) {
-    switch (obj->unk7) {
+    switch (obj->substate3) {
     case 0:
         obj->timer = 138;
-        obj->unk22 = 1;
+        obj->timer2 = 1;
         obj->animSelect = 0;
-        obj->unk7++;
+        obj->substate3++;
         /* fall through */
     case 1:
-        if (--obj->unk22 == 0) {
-            *(u16 *)&obj->unkAC = 6;
+        if (--obj->timer2 == 0) {
+            *(u16 *)&obj->actionId = 6;
             obj->anim = D_8013A090;
             Anim_ReloadCountdown(obj);
-            obj->unk22 = 46;
+            obj->timer2 = 46;
         }
         if (--obj->timer == 0) {
             s32 dx;
             s32 dy;
             u16 action = D_80138584[Rand() & 15];
 
-            obj->unk7 = 0;
+            obj->substate3 = 0;
             obj->substate2 = action;
             if (obj->xRef2->h.i == D_800A53DC[1]) {
                 dy = (u16)g_PlayerY - (u16)obj->y.h.i + 48;
                 dx = (u16)D_800A53D8[1] - (u16)obj->xRef->h.i;
                 if ((u16)(dx + 128) < 256 && (u16)dy < 248) {
                     obj->substate2 = 4;
-                    obj->unk7 = 0;
+                    obj->substate3 = 0;
                 }
             }
         }
@@ -895,34 +895,34 @@ void x00_RepeatAnimSixThreeTimes(Obj *obj) {
 
 /* Repeat animation seven with an optional sound at each restart. */
 void x00_RepeatAnimSevenSfxRestart(Obj *obj) {
-    switch (obj->unk7) {
+    switch (obj->substate3) {
     case 0:
         obj->timer = 138;
-        obj->unk22 = 1;
+        obj->timer2 = 1;
         obj->animSelect = 0;
-        obj->unk7++;
+        obj->substate3++;
         /* fall through */
     case 1:
-        if (--obj->unk22 == 0) {
-            *(u16 *)&obj->unkAC = 7;
+        if (--obj->timer2 == 0) {
+            *(u16 *)&obj->actionId = 7;
             obj->anim = D_8013A094;
             Anim_ReloadCountdown(obj);
             if (*(u16 *)((u8 *)obj + 0xCA)) Sound_PlayGetChannel(19);
-            obj->unk22 = 46;
+            obj->timer2 = 46;
         }
         if (--obj->timer == 0) {
             s32 dx;
             s32 dy;
             u16 action = D_80138584[Rand() & 15];
 
-            obj->unk7 = 0;
+            obj->substate3 = 0;
             obj->substate2 = action;
             if (obj->xRef2->h.i == D_800A53DC[1]) {
                 dy = (u16)g_PlayerY - (u16)obj->y.h.i + 48;
                 dx = (u16)D_800A53D8[1] - (u16)obj->xRef->h.i;
                 if ((u16)(dx + 128) < 256 && (u16)dy < 248) {
                     obj->substate2 = 4;
-                    obj->unk7 = 0;
+                    obj->substate3 = 0;
                 }
             }
         }
@@ -950,33 +950,33 @@ void x00_PatrolEnemy(Obj *obj) {
     s16 *limits;
     s32 angle, next, dz;
 
-    switch (obj->unk7) {
+    switch (obj->substate3) {
     case 0:
         if (obj->animSelect) {
-            *(volatile s16 *)&obj->unk22 = 240;
+            *(volatile s16 *)&obj->timer2 = 240;
             FLAP_TIMER(obj) = 1;
-            *(u16 *)&obj->unkAC = 2;
+            *(u16 *)&obj->actionId = 2;
             obj->anim = D_8013A080;
             Anim_ReloadCountdown(obj);
             /* Share the state write with the transition out of case 6. */
             next = 4;
             goto advance;
         } else {
-            *(volatile s16 *)&obj->unk22 = 56;
+            *(volatile s16 *)&obj->timer2 = 56;
             *(volatile u16 *)&obj->animSelect = 1;
             FLAP_TIMER(obj) = 1;
-            *(u16 *)&obj->unkAC = 2;
+            *(u16 *)&obj->actionId = 2;
             obj->anim = D_8013A080;
             Anim_ReloadCountdown(obj);
-            obj->unk28 = D_800771FC;
-            obj->unk7++;
+            obj->moveTable = D_800771FC;
+            obj->substate3++;
         }
         break;
     case 1:
-        if (--obj->unk22 == 0) {
+        if (--obj->timer2 == 0) {
             obj->velY = obj->velX = 0;
             FLAP_TIMER(obj) = 1;
-            obj->unk7++;
+            obj->substate3++;
         }
         if (--FLAP_TIMER(obj) == 0) {
             FLAP_TIMER(obj) = 56;
@@ -987,12 +987,12 @@ void x00_PatrolEnemy(Obj *obj) {
         obj->y.w += obj->velY << 8;
         obj->velY -= 16;
         if (obj->velY <= -512 || Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i, obj->y.h.i - 24)) {
-            *(u16 *)&obj->unkAC = 2;
+            *(u16 *)&obj->actionId = 2;
             obj->anim = D_8013A080;
             Anim_ReloadCountdown(obj);
             FLAP_TIMER(obj) = 1;
             FLAP_DIR(obj) = 0;
-            obj->unk7++;
+            obj->substate3++;
         }
         if (--FLAP_TIMER(obj) == 0) {
             FLAP_TIMER(obj) = 56;
@@ -1003,13 +1003,13 @@ void x00_PatrolEnemy(Obj *obj) {
         obj->y.w += obj->velY << 8;
         obj->velY += 16;
         if (obj->velY >= 0 || Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i, obj->y.h.i - 24)) {
-            *(u16 *)&obj->unkAC = 2;
+            *(u16 *)&obj->actionId = 2;
             obj->anim = D_8013A080;
             Anim_ReloadCountdown(obj);
             FLAP_TIMER(obj) = 1;
             FLAP_DIR(obj) = 0;
-            obj->unk22 = 240;
-            obj->unk7++;
+            obj->timer2 = 240;
+            obj->substate3++;
         }
         if (--FLAP_TIMER(obj) == 0) {
             FLAP_TIMER(obj) = 56;
@@ -1022,14 +1022,14 @@ void x00_PatrolEnemy(Obj *obj) {
             FLAP_DIR(obj) ^= 1;
             if (AUDIBLE(obj)) Sound_PlayGetChannel(18);
         }
-        if (--obj->unk22 == 0) {
+        if (--obj->timer2 == 0) {
             *(volatile s16 *)&obj->timer = 240;
-            *(u16 *)&obj->unkAC = 2;
+            *(u16 *)&obj->actionId = 2;
             obj->anim = D_8013A080;
             Anim_ReloadCountdown(obj);
-            obj->unk7 = 9;
+            obj->substate3 = 9;
         }
-        if (obj->unk22 == 180 || obj->unk22 == 60) {
+        if (obj->timer2 == 180 || obj->timer2 == 60) {
             s32 selected;
             /* The halfword keeps random rolls separate from the final height test. */
             s16 close;
@@ -1049,9 +1049,9 @@ void x00_PatrolEnemy(Obj *obj) {
             }
             if (selected) {
                 obj->substate = 1;
-                obj->unk7 = obj->substate2 = 0;
+                obj->substate3 = obj->substate2 = 0;
             } else {
-                *(X00Position *)&obj->unk30 = *(X00Position *)&obj->x;
+                *(X00Position *)&obj->originX = *(X00Position *)&obj->x;
                 switch (D_801385A4[Rand() & 15]) {
                 case 0: obj->dirFlags = 1; break;
                 case 1: obj->dirFlags = 0; break;
@@ -1060,32 +1060,32 @@ void x00_PatrolEnemy(Obj *obj) {
                 }
                 *(volatile u16 *)&obj->unkBA = ((Rand() & 1) << 5) + 32;
                 FLAP_TIMER(obj) = 56;
-                *(void *volatile *)&obj->unk28 = D_8007722C;
-                *(u16 *)&obj->unkAC = 11;
+                *(void *volatile *)&obj->moveTable = D_8007722C;
+                *(u16 *)&obj->actionId = 11;
                 obj->anim = D_8013A0A4;
                 Anim_ReloadCountdown(obj);
-                obj->unk22 = 180;
-                obj->unk7++;
+                obj->timer2 = 180;
+                obj->substate3++;
             }
         }
         break;
     case 5:
         step = obj->dirFlags ? -32 : 32;
-        dx = ((obj->xRef->w - obj->unk30) >> 16) + obj->unkBA;
-        if (--obj->unk22 == 0 || (u16)dx > obj->unkBA * 2 ||
+        dx = ((obj->xRef->w - obj->originX) >> 16) + obj->unkBA;
+        if (--obj->timer2 == 0 || (u16)dx > obj->unkBA * 2 ||
             Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i + step, obj->y.h.i + 24)) {
-            *(volatile s16 *)&obj->unk22 = 60;
-            *(u16 *)&obj->unkAC = 2;
+            *(volatile s16 *)&obj->timer2 = 60;
+            *(u16 *)&obj->actionId = 2;
             obj->anim = D_8013A080;
             Anim_ReloadCountdown(obj);
-            obj->unk7++;
+            obj->substate3++;
         } else {
             limits = D_80138578[obj->subtype];
             if (obj->xRef->h.i < limits[0] || obj->xRef->h.i > limits[1]) {
-                *(u16 *)&obj->unkAC = 2;
+                *(u16 *)&obj->actionId = 2;
                 obj->anim = D_8013A080;
                 Anim_ReloadCountdown(obj);
-                obj->unk7 = 9;
+                obj->substate3 = 9;
             }
         }
         Obj_MoveXByTable(obj, obj->dirFlags);
@@ -1095,21 +1095,21 @@ void x00_PatrolEnemy(Obj *obj) {
         }
         break;
     case 6:
-        if (--obj->unk22 == 0) {
-            *(volatile s16 *)&obj->unk22 = 168;
+        if (--obj->timer2 == 0) {
+            *(volatile s16 *)&obj->timer2 = 168;
             FLAP_TIMER(obj) = 1;
-            *(void *volatile *)&obj->unk28 = D_800772A4;
-            *(u16 *)&obj->unkAC = 15;
+            *(void *volatile *)&obj->moveTable = D_800772A4;
+            *(u16 *)&obj->actionId = 15;
             obj->anim = D_8013A0B4;
             Anim_ReloadCountdown(obj);
             FLAP_DIR(obj) = 0;
-            next = obj->unk7 + 1;
+            next = obj->substate3 + 1;
 advance:
-            obj->unk7 = next;
+            obj->substate3 = next;
         }
         break;
     case 7:
-        if (--obj->unk22 == 0) {
+        if (--obj->timer2 == 0) {
             s32 selected;
             /* The halfword keeps random rolls separate from the final height test. */
             s16 close;
@@ -1129,20 +1129,20 @@ advance:
             }
             if (selected) {
                 obj->substate = 1;
-                obj->unk7 = obj->substate2 = 0;
+                obj->substate3 = obj->substate2 = 0;
             } else {
-                *(void *volatile *)&obj->unk28 = D_8007722C;
+                *(void *volatile *)&obj->moveTable = D_8007722C;
                 *(volatile u16 *)&obj->dirFlags = obj->dirFlags ^ 1;
-                *(u16 *)&obj->unkAC = 11;
+                *(u16 *)&obj->actionId = 11;
                 obj->anim = D_8013A0A4;
                 Anim_ReloadCountdown(obj);
-                obj->unk7++;
+                obj->substate3++;
             }
         }
         if (--FLAP_TIMER(obj) == 0) {
             FLAP_TIMER(obj) = 56;
             FLAP_DIR(obj) ^= 1;
-            *(u16 *)&obj->unkAC = 15;
+            *(u16 *)&obj->actionId = 15;
             obj->anim = D_8013A0B4;
             Anim_ReloadCountdown(obj);
             if (AUDIBLE(obj)) Sound_PlayGetChannel(18);
@@ -1151,13 +1151,13 @@ advance:
         break;
     case 8:
         step = obj->dirFlags ? -32 : 32;
-        dx = ((obj->x.w - obj->unk30) >> 16) + 4;
+        dx = ((obj->x.w - obj->originX) >> 16) + 4;
         if ((u16)dx < 8 || Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i + step, obj->y.h.i + 24)) {
-            *(volatile s16 *)&obj->unk22 = 60;
-            *(u16 *)&obj->unkAC = 2;
+            *(volatile s16 *)&obj->timer2 = 60;
+            *(u16 *)&obj->actionId = 2;
             obj->anim = D_8013A080;
             Anim_ReloadCountdown(obj);
-            obj->unk7++;
+            obj->substate3++;
         }
         Obj_MoveXByTable(obj, obj->dirFlags);
         break;
@@ -1179,7 +1179,7 @@ advance:
         if ((u16)step < 8) {
             obj->xRef->h.i = START_X(obj);
             obj->timer = 180;
-            obj->unk7++;
+            obj->substate3++;
         }
         if (--FLAP_TIMER(obj) == 0) {
             FLAP_TIMER(obj) = 56;
@@ -1203,19 +1203,19 @@ advance:
             obj->animSelect = 0;
             action = D_80138584[Rand() & 15];
 
-            obj->unk7 = 0;
+            obj->substate3 = 0;
             obj->substate2 = action;
             if (obj->xRef2->h.i == D_800A53DC[1]) {
                 dy = (u16)g_PlayerY - (u16)obj->y.h.i + 48;
                 dx = (u16)D_800A53D8[1] - (u16)obj->xRef->h.i;
                 if ((u16)(dx + 128) < 256 && (u16)dy < 248) {
                     obj->substate2 = 4;
-                    obj->unk7 = 0;
+                    obj->substate3 = 0;
                 }
             }
         } else if (--obj->timer == 0) {
             obj->substate2 = 3;
-            obj->unk7 = 0;
+            obj->substate3 = 0;
         }
         break;
     default:
@@ -1235,19 +1235,19 @@ extern void *D_8013A0AC;
 
 /* Repeat animation thirteen and choose the next action based on player distance. */
 void x00_RepeatAnimThirteenChooseNext(Obj *obj) {
-    switch (obj->unk7) {
+    switch (obj->substate3) {
     case 0:
         obj->timer = 168;
-        obj->unk22 = 1;
+        obj->timer2 = 1;
         obj->animSelect = 0;
-        obj->unk7++;
+        obj->substate3++;
         /* fall through */
     case 1:
-        if (--obj->unk22 == 0) {
-            *(u16 *)&obj->unkAC = 13;
+        if (--obj->timer2 == 0) {
+            *(u16 *)&obj->actionId = 13;
             obj->anim = D_8013A0AC;
             Anim_ReloadCountdown(obj);
-            obj->unk22 = 84;
+            obj->timer2 = 84;
         }
         if (--obj->timer == 0) {
             s32 selected;
@@ -1270,10 +1270,10 @@ void x00_RepeatAnimThirteenChooseNext(Obj *obj) {
             if (selected) {
                 obj->substate = 1;
                 obj->substate2 = 0;
-                obj->unk7 = 0;
+                obj->substate3 = 0;
             } else {
                 u16 action = D_80138584[Rand() & 15];
-                obj->unk7 = 0;
+                obj->substate3 = 0;
                 obj->substate2 = action;
             }
         }
@@ -1292,48 +1292,48 @@ void x00_DiveTowardPlayerCarryContact(Obj *obj) {
     Obj *player;
     s16 dx;
 
-    switch (obj->unk7) {
+    switch (obj->substate3) {
     case 0:
         if (obj->xRef->h.i >= D_800A53D8[1]) obj->dirFlags = 1;
         else obj->dirFlags = 0;
         *(u16 *)&obj->padC8[0] = obj->dirFlags;
-        *(volatile s16 *)&obj->unk22 = 56;
-        *(u16 *)&obj->unkAC = 16;
+        *(volatile s16 *)&obj->timer2 = 56;
+        *(u16 *)&obj->actionId = 16;
         obj->anim = D_8013A0B8;
         Anim_ReloadCountdown(obj);
         if (*(u16 *)&obj->padC8[2]) Sound_PlayGetChannel(19);
-        obj->unk7++;
+        obj->substate3++;
         break;
     case 1:
-        if (--obj->unk22 == 0) {
+        if (--obj->timer2 == 0) {
             *(volatile s16 *)&obj->velY = -1024;
-            *(volatile s16 *)&obj->unk22 = 56;
+            *(volatile s16 *)&obj->timer2 = 56;
             *(volatile s16 *)&obj->velX = 0;
-            *(u16 *)&obj->unkAC = 2;
+            *(u16 *)&obj->actionId = 2;
             obj->anim = D_8013A080;
             Anim_ReloadCountdown(obj);
-            obj->unk7++;
+            obj->substate3++;
         }
         break;
     case 2:
         if (obj->velY >= 0) {
-            obj->unk22 = 30;
-            obj->unk7++;
+            obj->timer2 = 30;
+            obj->substate3++;
         }
         obj->velY += 32;
         obj->y.w += obj->velY << 8;
         break;
     case 3:
-        if (--obj->unk22 == 0) {
+        if (--obj->timer2 == 0) {
             from.x = obj->xRef->h.i;
             from.y = obj->y.h.i;
             to.x = D_800A53D8[1];
             to.y = g_PlayerY;
             *(u16 *)&obj->unkCC = Math_AngleBetween(from, to) + 256;
             obj->unkB6 = 0;
-            obj->unk22 = 120;
+            obj->timer2 = 120;
             obj->scriptControl = 1;
-            obj->unk7++;
+            obj->substate3++;
         }
         break;
     case 4:
@@ -1346,21 +1346,21 @@ void x00_DiveTowardPlayerCarryContact(Obj *obj) {
         obj->y.w += Math_SinScale(*(u16 *)&obj->unkCC & 248, obj->unkB6) << 8;
         if (obj->unkB6 < 1024) obj->unkB6 += 32;
         if (obj->scriptControl == 2) {
-            *(u16 *)&obj->unkAC = 18;
+            *(u16 *)&obj->actionId = 18;
             obj->anim = D_8013A0C0;
             Anim_ReloadCountdown(obj);
             obj->y.h.i -= 8;
-            obj->unk22 = D_801385C4[Rand() & 15];
+            obj->timer2 = D_801385C4[Rand() & 15];
             Sound_PlayGetChannel(20);
-            obj->unk7++;
-        } else if (--obj->unk22 == 0) {
+            obj->substate3++;
+        } else if (--obj->timer2 == 0) {
             obj->scriptControl = 0;
-            *(u16 *)&obj->unkAC = 2;
+            *(u16 *)&obj->actionId = 2;
             obj->anim = D_8013A080;
             Anim_ReloadCountdown(obj);
             obj->velY = -1024;
             obj->timer = 30;
-            obj->unk7 = 11;
+            obj->substate3 = 11;
         } else {
             s32 blocked;
 
@@ -1369,32 +1369,32 @@ void x00_DiveTowardPlayerCarryContact(Obj *obj) {
             else blocked = 0;
             if (blocked) {
                 obj->scriptControl = 0;
-                *(u16 *)&obj->unkAC = 2;
+                *(u16 *)&obj->actionId = 2;
                 obj->anim = D_8013A080;
                 Anim_ReloadCountdown(obj);
                 obj->velY = -1024;
                 obj->timer = 30;
-                obj->unk7 = 11;
+                obj->substate3 = 11;
             } else {
                 limits = D_80138578[obj->subtype];
                 if (obj->xRef->h.i < limits[0] || obj->xRef->h.i > limits[1]) {
                     obj->scriptControl = 0;
-                    *(u16 *)&obj->unkAC = 2;
+                    *(u16 *)&obj->actionId = 2;
                     obj->anim = D_8013A080;
                     Anim_ReloadCountdown(obj);
                     obj->velY = -1024;
                     obj->timer = 30;
-                    obj->unk7 = 9;
+                    obj->substate3 = 9;
                 }
             }
         }
         break;
     case 5:
-        if (--obj->unk22 == 0) {
+        if (--obj->timer2 == 0) {
             obj->velX2 = 0;
             obj->velY2 = -256;
-            obj->unk22 = 96;
-            obj->unk7 = 6;
+            obj->timer2 = 96;
+            obj->substate3 = 6;
         } else {
             dx = obj->xRef->h.i - D_800A53D8[1];
             if (dx) {
@@ -1414,11 +1414,11 @@ void x00_DiveTowardPlayerCarryContact(Obj *obj) {
             D_800A539C = 1;
             D_800A539D = 0;
             D_800A539E = 0;
-            *(u16 *)&obj->unkAC = 19;
+            *(u16 *)&obj->actionId = 19;
             obj->anim = D_8013A0C4;
             Anim_ReloadCountdown(obj);
-            obj->unk7 = 8;
-        } else if (--obj->unk22 == 0) {
+            obj->substate3 = 8;
+        } else if (--obj->timer2 == 0) {
             obj->scriptControl = 0;
             player->active = 2;
             D_800A53C6 = 2;
@@ -1427,30 +1427,30 @@ void x00_DiveTowardPlayerCarryContact(Obj *obj) {
             D_800A539D = 0;
             D_800A539E = 1;
             Contact_DecTimer98((u8 *)player, 1);
-            *(u16 *)&obj->unkAC = 19;
+            *(u16 *)&obj->actionId = 19;
             obj->anim = D_8013A0C4;
             Anim_ReloadCountdown(obj);
-            obj->unk7 = 8;
+            obj->substate3 = 8;
         }
         break;
     case 8:
         obj->velY = -1024;
         obj->timer = 30;
-        obj->unk7++;
+        obj->substate3++;
         /* fall through */
     case 9:
         obj->y.w += obj->velY << 8;
         if (--obj->timer == 0) {
             obj->active = 1;
             obj->timer = 30;
-            obj->unk7++;
+            obj->substate3++;
         }
         break;
     case 10:
         if (--obj->timer == 0) {
             obj->substate2 = 3;
             obj->substate = 0;
-            obj->unk7 = 0;
+            obj->substate3 = 0;
             obj->animSelect = 1;
         }
         break;
@@ -1458,7 +1458,7 @@ void x00_DiveTowardPlayerCarryContact(Obj *obj) {
         obj->y.w += obj->velY << 8;
         if (--obj->timer == 0) {
             obj->timer = 30;
-            obj->unk7 = 10;
+            obj->substate3 = 10;
         }
         break;
     }
@@ -1471,10 +1471,10 @@ extern void *D_8013A088, *D_8013A08C;
 void x00_InitBoundsResetAnimAction(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        obj->unk6C = 20;
-        obj->unk6E = 40;
-        obj->unk70 = 0;
-        obj->unk72 = 20;
+        obj->boxHalfW = 20;
+        obj->boxW = 40;
+        obj->boxHalfH = 0;
+        obj->boxH = 20;
         obj->depth = -7;
         obj->onFlaggedCell = 0;
         obj->rot = 0;
@@ -1482,14 +1482,14 @@ void x00_InitBoundsResetAnimAction(Obj *obj) {
         obj->substate2++;
         break;
     case 3:
-        *(u16 *)&obj->unkAC = 4;
+        *(u16 *)&obj->actionId = 4;
         obj->anim = D_8013A088;
         Anim_ReloadCountdown(obj);
         break;
     case 2:
     case 4:
     case 7:
-        *(u16 *)&obj->unkAC = 5;
+        *(u16 *)&obj->actionId = 5;
         obj->anim = D_8013A08C;
         Anim_ReloadCountdown(obj);
         break;
@@ -1504,23 +1504,23 @@ void x00_DispatchFlightHitReactsAlt(Obj *obj) {
 
     switch (obj->state) {
     case 0:
-        obj->unk6C = 20;
-        obj->unk6E = 40;
-        obj->unk70 = 10;
-        obj->unk72 = 30;
+        obj->boxHalfW = 20;
+        obj->boxW = 40;
+        obj->boxHalfH = 10;
+        obj->boxH = 30;
         obj->active = 1;
-        obj->unk1E = 7;
-        obj->unkD = 1;
-        *(volatile s16 *)&obj->unk8 = GetClut(224, 496);
-        obj->unkA = 6;
-        *(volatile s32 *)&obj->unk84 = 0;
-        *(volatile s32 *)&obj->unk88 = 0;
+        obj->tpage = 7;
+        obj->renderFlags = 1;
+        *(volatile s16 *)&obj->clut = GetClut(224, 496);
+        obj->drawMode = 6;
+        *(volatile s32 *)&obj->rotX = 0;
+        *(volatile s32 *)&obj->rotY = 0;
         *(volatile s32 *)&obj->rot = 0;
-        *(u16 *)&obj->unkAC = 2;
+        *(u16 *)&obj->actionId = 2;
         obj->anim = D_8013A080;
         Anim_ReloadCountdown(obj);
         obj->model = D_1F8002DC[0];
-        obj->unk28 = D_800771FC;
+        obj->moveTable = D_800771FC;
         obj->timer = 1;
         obj->depth = -9;
         obj->unkC4 = -1;
@@ -1528,7 +1528,7 @@ void x00_DispatchFlightHitReactsAlt(Obj *obj) {
         obj->scriptControl = 0;
         obj->substate = 0;
         obj->substate2 = 0;
-        obj->unk7 = 0;
+        obj->substate3 = 0;
         obj->animSelect = 0;
         *(u16 *)&obj->unkC6 = 0;
         *(u16 *)&obj->padC8[2] = 0;
@@ -1542,7 +1542,7 @@ void x00_DispatchFlightHitReactsAlt(Obj *obj) {
             Obj_DispatchIfVisible(obj);
             break;
         }
-        if (!obj->unk9E) {
+        if (!obj->contactState) {
             switch (obj->substate) {
             case 0:
                 switch (obj->substate2) {
@@ -1565,14 +1565,14 @@ void x00_DispatchFlightHitReactsAlt(Obj *obj) {
 
             obj->xRef->h.i = (s16)(obj->lastAnimIndex - 2) + random;
             if (--obj->pad9F[0] == 0) {
-                obj->unk9E = 0;
+                obj->contactState = 0;
                 obj->xRef->h.i = obj->lastAnimIndex;
             }
         }
         if (Obj_DispatchIfVisible(obj)) *(u16 *)&obj->padC8[2] = 1;
         else *(u16 *)&obj->padC8[2] = 0;
-        if (D_800A53DC[1] >= obj->xRef2->h.i) obj->unk8 = GetClut(224, 496);
-        else obj->unk8 = GetClut(224, 497);
+        if (D_800A53DC[1] >= obj->xRef2->h.i) obj->clut = GetClut(224, 496);
+        else obj->clut = GetClut(224, 497);
         break;
     case 2:
         if (D_8009BCAA) {
@@ -1584,16 +1584,16 @@ void x00_DispatchFlightHitReactsAlt(Obj *obj) {
             switch (obj->substate2) {
             case 0:
                 *(volatile s16 *)&obj->timer = 120;
-                *(volatile s16 *)&obj->unk22 = 1;
-                *(u16 *)&obj->unkAC = 3;
+                *(volatile s16 *)&obj->timer2 = 1;
+                *(u16 *)&obj->actionId = 3;
                 obj->anim = D_8013A084;
                 Anim_ReloadCountdown(obj);
-                obj->unk28 = D_800772B0;
+                obj->moveTable = D_800772B0;
                 obj->substate2++;
                 break;
             case 1:
                 if (--obj->timer == 0) {
-                    *(u16 *)&obj->unkAC = 2;
+                    *(u16 *)&obj->actionId = 2;
                     obj->anim = D_8013A080;
                     Anim_ReloadCountdown(obj);
                     obj->substate2++;
@@ -1605,25 +1605,25 @@ void x00_DispatchFlightHitReactsAlt(Obj *obj) {
 #endif
                 if (!Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i + step, obj->y.h.i + 24)) {
                     Obj_MoveByTable(obj, 0);
-                    obj->unk22++;
+                    obj->timer2++;
                 }
                 break;
             case 2:
                 if (obj->animSelect) {
-                    if (--obj->unk22 == 0) {
+                    if (--obj->timer2 == 0) {
                         obj->active = 1;
                         obj->state = 1;
                         obj->substate = 0;
                         obj->substate2 = 3;
-                        obj->unk7 = 0;
+                        obj->substate3 = 0;
                     }
                     Obj_MoveByTable(obj, 1);
-                } else if (--obj->unk22 == 0) {
+                } else if (--obj->timer2 == 0) {
                     obj->active = 1;
                     obj->state = 1;
                     obj->substate = 0;
                     obj->substate2 = 0;
-                    obj->unk7 = 0;
+                    obj->substate3 = 0;
                 }
                 break;
             }
@@ -1646,12 +1646,12 @@ void x00_DispatchFlightHitReactsAlt(Obj *obj) {
         case 2:
             switch (obj->substate2) {
             case 0:
-                obj->unkB = 1;
+                obj->fixedDepth = 1;
                 obj->depth = 4;
                 *(volatile s16 *)&obj->velY = -1024;
-                *(u32 *)&obj->unk28 = (u32)D_800771FC;
+                *(u32 *)&obj->moveTable = (u32)D_800771FC;
                 obj->substate2++;
-                *(u16 *)&obj->unkAC = 5;
+                *(u16 *)&obj->actionId = 5;
                 obj->anim = D_8013A08C;
                 Anim_ReloadCountdown(obj);
                 break;
@@ -1704,18 +1704,18 @@ extern X00Vertex D_80138630[][4];
 void x00_InitFourVtxSpriteRestore(Obj *obj) {
     switch (obj->state) {
     case 0:
-        obj->unk6C = 32;
-        obj->unk6E = 64;
-        obj->unk70 = 8;
-        obj->unk72 = 16;
+        obj->boxHalfW = 32;
+        obj->boxW = 64;
+        obj->boxHalfH = 8;
+        obj->boxH = 16;
         obj->active = 1;
         if (!obj->variant) obj->active = 2;
-        obj->unk1E = 15;
-        obj->unkD = 1;
-        obj->unk8 = GetClut(144, 486);
+        obj->tpage = 15;
+        obj->renderFlags = 1;
+        obj->clut = GetClut(144, 486);
         obj->anim = D_8013A594[obj->variant];
         obj->model = D_1F8002D4[0];
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         obj->brightness = 0;
         obj->substate = 0;
         obj->state++;
@@ -1754,14 +1754,14 @@ void x00_ShiftLinkedVtxOnContact(Obj *obj) {
     /* Block-local links keep the timer calculation in its original register. */
     switch (obj->substate) {
     case 0:
-        if (obj->unk69) {
-            obj->brightness = obj->unk69;
+        if (obj->hitFlag) {
+            obj->brightness = obj->hitFlag;
             obj->timer = 0;
             obj->substate++;
         }
         break;
     case 1:
-        if (!obj->unk69) {
+        if (!obj->hitFlag) {
             obj->substate++;
         } else if (obj->timer < 32) {
             Obj *child, *parent;
@@ -1769,13 +1769,13 @@ void x00_ShiftLinkedVtxOnContact(Obj *obj) {
             obj->timer += 4;
             child = obj->child;
             parent = obj->parent;
-            if (obj->unk69 == 2) {
+            if (obj->hitFlag == 2) {
                 VERTICES(parent)[2].y++;
                 VERTICES(obj)[0].y++;
                 VERTICES(obj)[2].y++;
                 VERTICES(child)[0].y++;
                 VERTICES(child)[2].y++;
-            } else if (obj->unk69 == 3) {
+            } else if (obj->hitFlag == 3) {
                 VERTICES(parent)[3].y++;
                 VERTICES(obj)[1].y++;
                 VERTICES(obj)[3].y++;
@@ -1818,25 +1818,25 @@ void x00_ShiftLinkedVtxOnContact(Obj *obj) {
 void x00_ShiftVtxLikeLinkedPart(Obj *obj) {
     switch (obj->substate) {
     case 0:
-        if (obj->unk69) {
-            obj->brightness = obj->unk69;
+        if (obj->hitFlag) {
+            obj->brightness = obj->hitFlag;
             obj->timer = 0;
             obj->substate++;
         }
         break;
     case 1:
-        if (!obj->unk69) {
+        if (!obj->hitFlag) {
             obj->substate++;
         } else if (obj->timer < 32) {
             Obj *parent;
 
             obj->timer += 4;
             parent = obj->parent;
-            if (obj->unk69 == 2) {
+            if (obj->hitFlag == 2) {
                 VERTICES(parent)[2].y++;
                 VERTICES(obj)[0].y++;
                 VERTICES(obj)[2].y++;
-            } else if (obj->unk69 == 3) {
+            } else if (obj->hitFlag == 3) {
                 VERTICES(parent)[3].y++;
                 VERTICES(obj)[1].y++;
                 VERTICES(obj)[3].y++;
@@ -1887,7 +1887,7 @@ void x00_FacePlayerWaitHopRelease(Obj *obj) {
         if (Rand() & 1) {
             obj->anim = D_8013A4D4;
             Anim_Step(obj, 1);
-            obj->unk28 = D_80077214;
+            obj->moveTable = D_80077214;
             obj->velY2 = -512;
             obj->substate2 = 2;
         } else {

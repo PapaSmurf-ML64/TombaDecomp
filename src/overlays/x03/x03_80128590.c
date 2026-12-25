@@ -8,12 +8,12 @@ void x03_MoveLeftDownFixedPt(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->dirFlags = 0;
-        obj->unk30 = obj->xRef->h.i;
-        obj->unk34 = obj->y.h.i;
+        obj->originX = obj->xRef->h.i;
+        obj->originY = obj->y.h.i;
         obj->velX2 = -384;
         obj->velY2 = 32;
-        obj->unk1E = 1;
-        obj->unk84 = 0;
+        obj->tpage = 1;
+        obj->rotX = 0;
         obj->subtype = 1;
         obj->model = D_1F8002C8[D_801350CC[obj->subtype].idx];
         obj->substate2++;
@@ -21,8 +21,8 @@ void x03_MoveLeftDownFixedPt(Obj *obj) {
     case 1:
         Anim_Tick(obj);
         obj->xRef->w += obj->velX2 * 256;
-        obj->unk84 = (obj->unk84 + 4) & 0xFFF;
-        obj->y.h.i = Math_SinScale(obj->rot, 64) + obj->unk34;
+        obj->rotX = (obj->rotX + 4) & 0xFFF;
+        obj->y.h.i = Math_SinScale(obj->rot, 64) + obj->originY;
         if (obj->xRef->h.i < 4860) {
             obj->xRef->h.i = 4860;
             obj->velY2 = 64;
@@ -68,7 +68,7 @@ void x03_MoveUpwardPlayerHeld16(Obj *obj) {
         obj->velX2 = 128;
         obj->velY2 = -16;
         obj->dirFlags = 0;
-        obj->unk34 = obj->y.w;
+        obj->originY = obj->y.w;
         g_GameState.unk1 = 1;
         obj->anim = D_801350CC[obj->subtype].anims[5];
         Anim_ReloadCountdown(obj);
@@ -77,9 +77,9 @@ void x03_MoveUpwardPlayerHeld16(Obj *obj) {
     case 1:
         Anim_Tick(obj);
         obj->xRef->w += obj->velX2 * 256;
-        obj->unk84 = (obj->unk84 + 4) & 0xFFF;
-        obj->y.w = obj->unk34 + ((u32)Math_SinScale(obj->rot, 64) << 16);
-        obj->unk34 += obj->velY2 * 256;
+        obj->rotX = (obj->rotX + 4) & 0xFFF;
+        obj->y.w = obj->originY + ((u32)Math_SinScale(obj->rot, 64) << 16);
+        obj->originY += obj->velY2 * 256;
         obj->velY2 -= 16;
         if (obj->velY2 < -384) {
             obj->velY2 = -384;
@@ -247,24 +247,24 @@ void x03_DispatchActorVariantRestrictPlayer(Obj *obj) {
 
 /* Set subtype bounds, model and animation, then apply the area 2 override. */
 void x03_SetSubtypeBoundsModelAnim(Obj *obj) {
-    obj->unk6C = D_801350CC[obj->subtype].box[0];
-    obj->unk6E = D_801350CC[obj->subtype].box[1];
-    obj->unk70 = D_801350CC[obj->subtype].box[2];
-    obj->unk72 = D_801350CC[obj->subtype].box[3];
-    obj->unk1E = D_801350CC[obj->subtype].unk1E;
+    obj->boxHalfW = D_801350CC[obj->subtype].box[0];
+    obj->boxW = D_801350CC[obj->subtype].box[1];
+    obj->boxHalfH = D_801350CC[obj->subtype].box[2];
+    obj->boxH = D_801350CC[obj->subtype].box[3];
+    obj->tpage = D_801350CC[obj->subtype].unk1E;
     obj->model = D_1F8002C8[D_801350CC[obj->subtype].idx];
     obj->anim = D_801350CC[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     /* Reset rotation before the area check. */
     *(volatile s32 *)&obj->rot = 0;
-    obj->unkD = 0;
-    obj->unkA = 0;
+    obj->renderFlags = 0;
+    obj->drawMode = 0;
     if (g_Area == 2) {
         obj->anim = D_801350CC[obj->subtype].anims[0];
         Anim_ReloadCountdown(obj);
         obj->active = 10;
-        obj->unkD = 1;
-        obj->unk8 = 0x784E;
+        obj->renderFlags = 1;
+        obj->clut = 0x784E;
     }
     obj->onFlaggedCell = 0;
     obj->depth = 0;

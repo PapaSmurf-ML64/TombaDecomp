@@ -9,7 +9,7 @@ void x10_ProjectSpriteAreaSpecificParallax(Obj *obj) {
 
     switch (state) {
     case 0:
-        obj->unkD = 0;
+        obj->renderFlags = 0;
 #ifdef VERSION_EU
         obj->y.h.i += 32;
 #endif
@@ -19,28 +19,28 @@ void x10_ProjectSpriteAreaSpecificParallax(Obj *obj) {
                 break;
             }
             obj->depth = 0;
-            obj->unk1E = 12;
+            obj->tpage = 12;
             obj->anim = D_80131030;
             Anim_ReloadCountdown(obj);
         } else {
-            obj->unk1E = 13;
+            obj->tpage = 13;
             obj->anim = D_80130FE8[obj->subtype];
             obj->depth = 3;
         }
         obj->model = D_1F8002D4[0];
-        obj->unk30 = obj->x.h.i;
-        obj->unk34 = obj->y.h.i;
+        obj->originX = obj->x.h.i;
+        obj->originY = obj->y.h.i;
         obj->state++;
         break;
     case 1:
         if (obj->subtype == 99) {
             Anim_Tick(obj);
         }
-        x = obj->unk30 - D_1F800176 + (D_800A38DC >> 8) * 4;
+        x = obj->originX - D_1F800176 + (D_800A38DC >> 8) * 4;
 #ifdef VERSION_EU
-        y = obj->unk34 - D_1F80017A[6] - (D_800A38D8 >> 8) * 8;
+        y = obj->originY - D_1F80017A[6] - (D_800A38D8 >> 8) * 8;
 #else
-        y = obj->unk34 - D_1F80017A[0] - (D_800A38D8 >> 8) * 8;
+        y = obj->originY - D_1F80017A[0] - (D_800A38D8 >> 8) * 8;
 #endif
         switch (g_Area) {
         case 0:
@@ -89,16 +89,16 @@ void x10_DrawSpriteHalfOffsetCam(Obj *p) {
 
     switch ((u8)state) {
     case 0:
-        obj->unkD = 0;
-        obj->unk1E = 8;
+        obj->renderFlags = 0;
+        obj->tpage = 8;
 #ifdef VERSION_EU
         obj->y.h.i += 32;
 #endif
         obj->anim = D_8013100C;
         obj->model = D_1F8002D4[0];
         obj->depth = 3;
-        obj->unk30 = obj->xRef->h.i;
-        obj->unk34 = obj->y.h.i;
+        obj->originX = obj->xRef->h.i;
+        obj->originY = obj->y.h.i;
         obj->state++;
         break;
     case 1: {
@@ -108,14 +108,14 @@ void x10_DrawSpriteHalfOffsetCam(Obj *p) {
         s32 shakeY = D_800A38D8;
 
         obj->inView = 1;
-        x = obj->unk30 - cameraX;
-        y = obj->unk34 - cameraY - (shakeY >> 8) * 8;
+        x = obj->originX - cameraX;
+        y = obj->originY - cameraY - (shakeY >> 8) * 8;
 #else
         u16 cameraY = D_1F80017A[0];
 
         obj->inView = 1;
-        x = obj->unk30 - cameraX;
-        y = obj->unk34 - cameraY;
+        x = obj->originX - cameraX;
+        y = obj->originY - cameraY;
 #endif
         obj->x.h.i = x >> 1;
         obj->y.h.i = y >> 1;
@@ -151,7 +151,7 @@ void x10_StartFlightUpdateContactMotion(Obj *obj) {
 #else
         D_8009C650 = *(Obj **)obj->padE4;
 #endif
-        if (obj->unkAC >= 2) {
+        if (obj->actionId >= 2) {
             if (D_8009C650->type == 0x3A) {
                 child = PoolEC_Alloc();
                 if (child) {
@@ -177,24 +177,24 @@ void x10_StartFlightUpdateContactMotion(Obj *obj) {
                 common_HandControlAndClear(obj);
             }
         }
-        obj->unk69 = 0;
-        obj->unk9E = 0;
+        obj->hitFlag = 0;
+        obj->contactState = 0;
         obj->padC3 = 0;
-        obj->unk69 = 0;
-        obj->unk9C = 1;
+        obj->hitFlag = 0;
+        obj->groundState = 1;
         obj->pad9F[1] = 0;
         obj->pad9F[2] = 0;
         obj->timer = 10;
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->rotX = 0;
+        obj->rotY = 0;
         obj->rot = 0;
-        obj->unkB0 = 0;
+        obj->slopeAngle = 0;
         obj->unkB6 = 0;
         D_8009B698[8] = 1;
         *(s16 *)(D_8009B698 + 0x2C) = 4;
         *(s16 *)(D_8009B698 + 0x20) = 0;
         D_8009B698[5] = 0;
-        obj->unkAC = 0;
+        obj->actionId = 0;
         common_SetAnimFromStatus(obj);
         Anim_ReloadCountdown(obj);
         *(s16 *)(D_8009B698 + 0x2E) = *(s16 *)(D_8009B698 + 0x2C);
@@ -214,43 +214,43 @@ void x10_StartFlightUpdateContactMotion(Obj *obj) {
             common_TiltFrameRestoreIdle(obj);
         }
         if (obj->velY2 > 0) {
-            obj->unk84 = 0;
-            obj->unk88 = obj->dirFlags & 1 ? 240 : 16;
-            obj->unkAC = 1;
-            obj->unk9C = 2;
+            obj->rotX = 0;
+            obj->rotY = obj->dirFlags & 1 ? 240 : 16;
+            obj->actionId = 1;
+            obj->groundState = 2;
             obj->timer = 10;
             obj->substate = 2;
             obj->substate2 = 3;
         }
         if (Coll_ClampOrProbeCeiling(obj)) {
-            obj->unk84 = 0;
-            obj->unk88 = obj->dirFlags & 1 ? 240 : 16;
-            obj->unkAC = 1;
+            obj->rotX = 0;
+            obj->rotY = obj->dirFlags & 1 ? 240 : 16;
+            obj->actionId = 1;
             obj->timer = 10;
-            obj->unk9C = 2;
+            obj->groundState = 2;
             obj->substate = 2;
             obj->substate2 = 3;
             obj->velY2 = 0;
             obj->velY = 0;
         }
         Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16);
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
 #ifdef VERSION_JP
-        if (obj->unk9E) {
+        if (obj->contactState) {
             break;
         }
         if (sp_PadPressed & D_1F8003C8) {
             obj->padC3 = 0;
             if (((s8 *)obj)[0xD3] < D_8007D5D0[D_8009C61A] &&
                 D_8009C619 != 1 && D_8009C619 != 2 &&
-                !D_8009B698[0] && !obj->padBF[1] && obj->unkAC != 2) {
+                !D_8009B698[0] && !obj->padBF[1] && obj->actionId != 2) {
                 D_8009B698[8] = 1;
                 D_8009B698[7] = obj->dirFlags;
-                speed = obj->unkB2;
+                speed = obj->moveSpeed;
                 if (speed < 0) {
-                    obj->unkB2 = obj->dirFlags & 1 ? speed : -speed;
+                    obj->moveSpeed = obj->dirFlags & 1 ? speed : -speed;
                 } else {
-                    obj->unkB2 = obj->dirFlags & 1 ? -speed : speed;
+                    obj->moveSpeed = obj->dirFlags & 1 ? -speed : speed;
                 }
                 obj->substate = 4;
                 obj->substate2 = 0;
@@ -273,14 +273,14 @@ void x10_StartFlightUpdateContactMotion(Obj *obj) {
                 obj->padC3 = 0;
                 if (obj->unkE3 < D_8007D5D0[D_8009C61A] &&
                     D_8009C619 != 1 && D_8009C619 != 2 &&
-                    !D_8009B698[0] && !obj->padBF[1] && obj->unkAC != 2) {
+                    !D_8009B698[0] && !obj->padBF[1] && obj->actionId != 2) {
                     D_8009B698[8] = 1;
                     D_8009B698[7] = obj->dirFlags;
-                    speed = obj->unkB2;
+                    speed = obj->moveSpeed;
                     if (speed < 0) {
-                        obj->unkB2 = obj->dirFlags & 1 ? speed : -speed;
+                        obj->moveSpeed = obj->dirFlags & 1 ? speed : -speed;
                     } else {
-                        obj->unkB2 = obj->dirFlags & 1 ? -speed : speed;
+                        obj->moveSpeed = obj->dirFlags & 1 ? -speed : speed;
                     }
                     obj->substate = 4;
                     obj->substate2 = 0;
@@ -297,15 +297,15 @@ void x10_StartFlightUpdateContactMotion(Obj *obj) {
 void x10_UpdateFlightCheckingContactVert(Obj *obj) {
     switch (obj->substate2) {
     case 0:
-        obj->unk9E = 0;
-        obj->unk69 = 0;
-        obj->unk9C = 1;
+        obj->contactState = 0;
+        obj->hitFlag = 0;
+        obj->groundState = 1;
         obj->pad9F[1] = 0;
         obj->padC8[0] = 0;
         obj->padC3 = 0;
-        obj->unkAC = 0;
+        obj->actionId = 0;
         obj->rot = 0;
-        obj->unkB0 = 0;
+        obj->slopeAngle = 0;
         obj->unkB6 = 0;
         *(s16 *)(D_8009B698 + 0x20) = 0;
         Sound_Play(2, 4);
@@ -323,7 +323,7 @@ void x10_UpdateFlightCheckingContactVert(Obj *obj) {
         obj->y.w += obj->velY2 * 256;
         obj->velY2 += 64;
         common_UpdateHorizSpeed(obj);
-        if (obj->unkAC == 2) {
+        if (obj->actionId == 2) {
 #ifdef VERSION_JP
             D_8009C650 = *(Obj **)((u8 *)obj + 0xD4);
 #else
@@ -338,8 +338,8 @@ void x10_UpdateFlightCheckingContactVert(Obj *obj) {
         Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 16);
         if (Coll_ClampOrProbeCeiling(obj)) {
             D_8009B698[7] = obj->dirFlags;
-            obj->unkAC = 1;
-            obj->unk9C = 2;
+            obj->actionId = 1;
+            obj->groundState = 2;
             obj->timer = 10;
             obj->substate = 4;
             obj->velY2 = 0;
@@ -347,8 +347,8 @@ void x10_UpdateFlightCheckingContactVert(Obj *obj) {
         }
         if (obj->velY2 > 0) {
             D_8009B698[7] = obj->dirFlags;
-            obj->unk9C = 2;
-            obj->unkAC = 1;
+            obj->groundState = 2;
+            obj->actionId = 1;
             obj->timer = 10;
             obj->substate = 4;
             obj->substate2 = 3;
@@ -356,18 +356,18 @@ void x10_UpdateFlightCheckingContactVert(Obj *obj) {
             if (!obj->unkC6) {
                 obj->dirFlags = (s8)D_8009B698[7];
                 common_SetHudAnimIfChanged(obj, 4);
-                obj->unk9D = 0;
+                obj->wallFlags = 0;
                 obj->timer = 0;
-                obj->unk84 = 0;
-                obj->unk88 = obj->dirFlags & 1 ? 240 : 16;
+                obj->rotX = 0;
+                obj->rotY = obj->dirFlags & 1 ? 240 : 16;
                 obj->rot = 0;
                 obj->substate = 2;
             }
         } else if (obj->padC8[0]) {
             D_8009B698[8] = 0;
-            obj->unkAC = 0;
+            obj->actionId = 0;
             obj->unkA7 = 0;
-            obj->unk9C = 0;
+            obj->groundState = 0;
             obj->substate = 50;
             obj->substate2 = 0;
         }
@@ -383,17 +383,17 @@ void x10_ResetLinkedStateUpdateObjs(Obj *obj) {
     case 0:
 #ifdef VERSION_JP
         obj->timer = 10;
-        obj->unk84 = 0;
-        obj->unk88 = obj->dirFlags & 1 ? 240 : 16;
+        obj->rotX = 0;
+        obj->rotY = obj->dirFlags & 1 ? 240 : 16;
         obj->rot = 0;
 #else
         common_ClearHudActionState(obj);
 #endif
-        obj->unk9D = 1;
+        obj->wallFlags = 1;
         obj->padC8[0] = 0;
         obj->pad9F[1] = 0;
         obj->pad9F[2] = 0;
-        obj->unkB0 = 0;
+        obj->slopeAngle = 0;
         obj->unkB6 = 0;
         D_8009B698[0] = 2;
         *(u16 *)(D_8009B698 + 0x2E) = 0xFFFF;
@@ -409,7 +409,7 @@ void x10_ResetLinkedStateUpdateObjs(Obj *obj) {
         obj->xRef->w += obj->velX2 * 256;
         obj->y.w += obj->velY2 * 256;
         obj->velY2 += 64;
-        if (obj->unkAC == 2) {
+        if (obj->actionId == 2) {
 #ifdef VERSION_JP
             D_8009C650 = *(Obj **)((u8 *)obj + 0xD4);
 #else
@@ -424,34 +424,34 @@ void x10_ResetLinkedStateUpdateObjs(Obj *obj) {
         if (obj->velY2 > 0) {
 #ifdef VERSION_JP
             obj->timer = 10;
-            obj->unk84 = 0;
-            obj->unk88 = obj->dirFlags & 1 ? 240 : 16;
+            obj->rotX = 0;
+            obj->rotY = obj->dirFlags & 1 ? 240 : 16;
             obj->rot = 0;
 #else
             common_ClearHudActionState(obj);
 #endif
-            obj->unkAC = 1;
-            obj->unk9C = 2;
+            obj->actionId = 1;
+            obj->groundState = 2;
             obj->substate = 4;
             obj->substate2 = 3;
         }
         if (!D_8009B698[0]) {
             if (!obj->unkC6) {
-                obj->unkAC = 0;
+                obj->actionId = 0;
                 common_SetHudAnimIfChanged(obj, 4);
-                obj->unk9D = 0;
-                obj->unk9C = 1;
-                obj->unk84 = 0;
-                obj->unk88 = obj->dirFlags & 1 ? 240 : 16;
+                obj->wallFlags = 0;
+                obj->groundState = 1;
+                obj->rotX = 0;
+                obj->rotY = obj->dirFlags & 1 ? 240 : 16;
                 obj->rot = 0;
                 obj->substate = 2;
                 obj->substate2 = 2;
             }
         } else if (obj->padC8[0]) {
             D_8009B698[8] = 0;
-            obj->unkAC = 0;
+            obj->actionId = 0;
             obj->unkA7 = 0;
-            obj->unk9C = 0;
+            obj->groundState = 0;
             obj->substate = 50;
             obj->substate2 = 0;
         }
@@ -469,7 +469,7 @@ void x10_PlaceAtRotatedOffset(Obj *obj) {
     s32 y = sine * (s16)obj->unkBA;
     Obj *reference = D_8009E454;
 
-    obj->xRef->h.i = (u16)reference->xRef->h.i + x + (u16)obj->unkB8 + reference->unk30;
+    obj->xRef->h.i = (u16)reference->xRef->h.i + x + (u16)obj->unkB8 + reference->originX;
     obj->y.h.i = (u16)reference->y.h.i + (y >> 12);
 }
 
@@ -485,7 +485,7 @@ void x10_OnBtnPressResetMotion(Obj *obj) {
 #endif
     obj->padA8[1] = 0;
     if (D_8009C61A - 5 < 3) D_8009E454->active = 1;
-    obj->unk9C = 1;
+    obj->groundState = 1;
     obj->timer = 10;
     obj->velX = 0;
     obj->velY = 0;

@@ -117,15 +117,15 @@ void x01_ScorePopupInit(s32 value, s16 x, s16 y, s16 z, s16 mode) {
     }
     o->obj.type = 0;
     o->obj.active = 1;
-    o->obj.unkA = 4;
+    o->obj.drawMode = 4;
     o->obj.model = D_1F8002D8;
-    o->obj.unk1E = 21;
+    o->obj.tpage = 21;
     o->obj.depth = 5;
     o->obj.x.w = (u32)x << 16;
     o->obj.y.w = (u32)y << 16;
     o->obj.z.w = (u32)z << 16;
     /* Keep these stores after the three coordinates. */
-    *(volatile u16 *)&o->obj.unk2C = 0;
+    *(volatile u16 *)&o->obj.animTimer = 0;
     *(volatile u16 *)&o->obj.timer = mode;
     *(volatile u16 *)&o->display.slot = i;
     o->display.digits[0] = value / 100000 % 10;
@@ -193,13 +193,13 @@ void x01_AdvanceHeadingBlinkLast30(Obj *obj);
 void x01_StartDelaySpriteSetUp(Obj *obj) {
     switch (obj->state) {
     case 0:
-        if (obj->unk22) {
-            obj->unk22--;
+        if (obj->timer2) {
+            obj->timer2--;
             break;
         }
         obj->state++;
-        obj->unk1E = 11;
-        obj->unkD = 0;
+        obj->tpage = 11;
+        obj->renderFlags = 0;
         obj->model = D_1F8002D4[0];
         obj->anim = D_8013D944[obj->subtype];
         if (obj->subtype == 2) {
@@ -239,13 +239,13 @@ void x01_StartDelaySpriteSetUp(Obj *obj) {
 
 /* Advance along the selected heading and blink during the last 30 ticks. */
 void x01_AdvanceHeadingBlinkLast30(Obj *obj) {
-    s32 speed = D_8007DB88[obj->unk88];
+    s32 speed = D_8007DB88[obj->rotY];
 
-    obj->unk88++;
+    obj->rotY++;
     speed = (speed * 2) >> 4; /* Preserve the signed table load before scaling. */
 
-    obj->xRef->w += D_8007DB88[obj->unk84] * speed >> 4;
-    obj->y.w += g_SinTable[obj->unk84] * speed >> 4;
+    obj->xRef->w += D_8007DB88[obj->rotX] * speed >> 4;
+    obj->y.w += g_SinTable[obj->rotX] * speed >> 4;
     if (obj->timer < 30) {
         if ((D_1F8001F8 + D_1F800198) & 1) {
             Obj_DispatchIfVisible(obj);
@@ -274,15 +274,15 @@ void x01_SpawnUp32ObjsIn(s16 x, s16 y, s16 z) {
             obj->timer = 64;
             obj->subtype = 1;
             obj->variant = 0;
-            obj->unk22 = (i & 1) * 8;
+            obj->timer2 = (i & 1) * 8;
             if ((i >> 1) & 1) {
-                obj->unk22 += 8;
+                obj->timer2 += 8;
             }
-            obj->unk84 = (i >> 1) * 16;
+            obj->rotX = (i >> 1) * 16;
             obj->dirFlags = 1;
-            obj->unk88 = 0;
-            obj->xRef->w += D_8007DB88[obj->unk84] * 32;
-            obj->y.w += g_SinTable[obj->unk84] * 32;
+            obj->rotY = 0;
+            obj->xRef->w += D_8007DB88[obj->rotX] * 32;
+            obj->y.w += g_SinTable[obj->rotX] * 32;
         }
     }
 }
@@ -296,21 +296,21 @@ void x01_SetSpriteScaleRotPacked(Obj *obj) {
     switch (obj->state) {
     case 0:
         if (obj->subtype < 2) {
-            obj->unk1E = 8;
+            obj->tpage = 8;
         } else {
-            obj->unk1E = 10;
+            obj->tpage = 10;
         }
-        obj->unkD = 0;
+        obj->renderFlags = 0;
         obj->model = D_1F8002D4[0];
         obj->anim = D_8013DA0C[obj->subtype];
         obj->state++;
-        scale = *(u8 *)&obj->unk6C >> 4;
+        scale = *(u8 *)&obj->boxHalfW >> 4;
         if (scale < 12) {
             obj->scale = 0x1000 + scale * 1024;
         } else {
             obj->scale = 0x1000 - (scale - 11) * 512;
         }
-        rotation = *(u8 *)&obj->unk6C & 15;
+        rotation = *(u8 *)&obj->boxHalfW & 15;
         if (rotation < 8) {
             obj->rot = rotation * 4;
         } else {
@@ -340,22 +340,22 @@ void x01_SelectSpritePalDecodeScale(Obj *obj) {
 
     switch (obj->state) {
     case 0:
-        obj->unk1E = 9;
-        obj->unkD = 0;
+        obj->tpage = 9;
+        obj->renderFlags = 0;
         if (D_8013B760[obj->subtype]) {
-            obj->unkD = 1;
-            obj->unk8 = GetClut(D_8013B73C[obj->subtype], D_8013B760[obj->subtype] + obj->variant);
+            obj->renderFlags = 1;
+            obj->clut = GetClut(D_8013B73C[obj->subtype], D_8013B760[obj->subtype] + obj->variant);
         }
         obj->model = D_1F8002D4[0];
         obj->anim = *D_8013B6FC[obj->subtype];
         obj->state++;
-        scale = *(u8 *)&obj->unk6C >> 4;
+        scale = *(u8 *)&obj->boxHalfW >> 4;
         if (scale < 12) {
             obj->scale = 0x1000 + scale * 1024;
         } else {
             obj->scale = 0x1000 - (scale - 11) * 512;
         }
-        rotation = *(u8 *)&obj->unk6C & 15;
+        rotation = *(u8 *)&obj->boxHalfW & 15;
         if (rotation < 8) {
             obj->rot = rotation * 4;
         } else {
@@ -395,25 +395,25 @@ void x01_EmitSeriesFallingSpritesBlink(Obj *obj) {
                         child->y.w = obj->y.w;
                         child->xRef2->w = obj->xRef2->w;
                         child->variant = Rand() & 3;
-                        *(s16 *)&child->unkAC = obj->timer / 4;
+                        *(s16 *)&child->actionId = obj->timer / 4;
                         child->timer = (Rand() & 31) + 48;
                         child->dirFlags = Rand() & 1;
                     }
                 } else {
                     obj->subtype = 1;
                     obj->variant = 0;
-                    *(s16 *)&obj->unkAC = 0;
+                    *(s16 *)&obj->actionId = 0;
                     obj->timer = 90;
                     obj->dirFlags = 0;
                 }
             }
             break;
         case 1:
-            obj->unk1E = 8;
-            obj->unkA = 2;
-            obj->unkD = 0;
+            obj->tpage = 8;
+            obj->drawMode = 2;
+            obj->renderFlags = 0;
             obj->depth = -10;
-            obj->anim = D_8013D928[*(s16 *)&obj->unkAC];
+            obj->anim = D_8013D928[*(s16 *)&obj->actionId];
             obj->model = D_1F8002D4[0];
             obj->state++;
             obj->substate = 0;
@@ -442,7 +442,7 @@ void x01_EmitSeriesFallingSpritesBlink(Obj *obj) {
         break;
     case 1:
         obj->y.w += obj->velY * 256;
-        switch (*(s16 *)&obj->unkAC) {
+        switch (*(s16 *)&obj->actionId) {
         case 0:
             if (obj->velY < 0x200) {
                 obj->velY += obj->velY2;
@@ -524,11 +524,11 @@ void x01_InitScaleSpriteAdvanceAnim(Obj *obj) {
         u32 model;
 
         obj->state = state + 1;
-        obj->unk1E = 8;
-        obj->unkA = 1;
+        obj->tpage = 8;
+        obj->drawMode = 1;
         obj->scale = 0x1400;
         obj->depth = -20;
-        obj->unkD = 0x80;
+        obj->renderFlags = 0x80;
         subtype = obj->subtype;
         model = D_1F8002D4[0];
         obj->model = model;
@@ -592,7 +592,7 @@ void x01_SpawnAltSpritesMoveRot(Obj *obj) {
                     child->subtype = 1;
                     frame = *(u8 *)&D_1F8001F8 + D_1F800198;
                     child->timer = 60;
-                    *(s16 *)&child->unkAC = timer & 1;
+                    *(s16 *)&child->actionId = timer & 1;
                     child->variant = frame & 3;
                     child->xRef->w = obj->xRef->w + 0x100000;
                     child->y.w = obj->y.w - 0x180000;
@@ -661,12 +661,12 @@ void x01_InitAltRotEffect(Obj *obj) {
 
     obj->active = 1;
     obj->type = 0x3D;
-    obj->unkA = 2;
+    obj->drawMode = 2;
     obj->depth = -0x1E;
-    obj->unk1E = 0xB;
-    index = *(s16 *)&obj->unkAC;
-    obj->unkB = 0;
-    obj->unkD = 0;
+    obj->tpage = 0xB;
+    index = *(s16 *)&obj->actionId;
+    obj->fixedDepth = 0;
+    obj->renderFlags = 0;
     obj->model = D_1F8002D4[0];
     obj->anim = D_8013DACC[index];
     Anim_ReloadCountdown(obj);

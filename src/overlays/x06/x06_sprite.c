@@ -12,12 +12,12 @@ void x06_RaceCountdown(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->z.h.i = 0x1F00;
-        obj->unk1E = 3;
+        obj->tpage = 3;
         obj->depth = 10;
         /* Write the facing flag before advancing the state. */
         *(volatile u16 *)&obj->dirFlags = 1;
-        obj->unkD = 0;
-        obj->unkA = 0;
+        obj->renderFlags = 0;
+        obj->drawMode = 0;
         obj->variant = 3;
         obj->state++;
         {
@@ -30,7 +30,7 @@ void x06_RaceCountdown(Obj *obj) {
         Anim_ReloadCountdown(obj);
         D_8009BCA6 = 1;
         g_GameState.unk20 = 1;
-        obj->unk30 = Sound_PlayGetChannel(253);
+        obj->originX = Sound_PlayGetChannel(253);
         break;
     case 1:
         Obj_DispatchIfVisibleMargin(obj, 160);
@@ -38,7 +38,7 @@ void x06_RaceCountdown(Obj *obj) {
         case 0:
             if (D_8009BCA2 && sp_CameraX >= 375) {
                 g_GameState.unk20 = 0;
-                Sound_SendCommand1000(obj->unk30);
+                Sound_SendCommand1000(obj->originX);
                 Sound_PlayGetChannel(254);
                 obj->timer = 30;
                 obj->substate++;
@@ -113,7 +113,7 @@ void x06_RaceCountdown(Obj *obj) {
         case 13:
             if (--obj->timer == -1) {
                 obj->substate++;
-                obj->unk30 = Sound_PlayGetChannel(253);
+                obj->originX = Sound_PlayGetChannel(253);
             }
             break;
         case 14:
@@ -126,11 +126,11 @@ void x06_RaceCountdown(Obj *obj) {
         Obj_DispatchIfVisibleMargin(obj, 160);
         switch (obj->substate) {
         case 0:
-            if (task->unk2C > 192) {
+            if (task->animTimer > 192) {
                 x06_SpawnClockDigitList(4, 100, 120);
                 obj->state = 3;
             } else if (D_8009BCAA == 1) {
-                Sound_SendCommand1000(obj->unk30);
+                Sound_SendCommand1000(obj->originX);
                 Sound_PlayGetChannel(254);
                 obj->substate++;
             }
@@ -249,9 +249,9 @@ void x06_ClockDigit(Obj *obj) {
     case 0:
         obj->state++;
         obj->dirFlags = 1;
-        obj->unkA = 7;
-        obj->unkD = 0;
-        obj->unk1E = 7;
+        obj->drawMode = 7;
+        obj->renderFlags = 0;
+        obj->tpage = 7;
         obj->depth = 0;
         obj->model = D_1F8002D4[0];
         switch (obj->subtype) {
@@ -394,7 +394,7 @@ void x06_PathAdvanceSegment(Obj *obj) {
         register X06Point *ahead asm("a0");
         register X06Point *point asm("a1");
         register X06Point *base asm("v1") = *(X06Point **)obj->padA8;
-        s32 index = obj->unk2C;
+        s32 index = obj->animTimer;
 
         ahead = base + index;
         point = (X06Point *)((u8 *)base + ((index << 3) & 0x7FFFF));
@@ -407,7 +407,7 @@ void x06_PathAdvanceSegment(Obj *obj) {
             if (path->progress < path->length) break;
             path->progress -= path->length;
         }
-        obj->unk2C++;
+        obj->animTimer++;
     }
     path->slope = ratan2(dy, distance);
     obj->animStartFrame = dy;
@@ -424,20 +424,20 @@ void x06_PathAddSpeed(Obj *obj) {
     if (path->progress < 0) {
         X06Path *segment = path;
 
-        if (!obj->unk2C) {
+        if (!obj->animTimer) {
             path->progress = 0;
             return;
         }
         segment->total -= path->length;
         /* Reload the index after adjusting the cumulative distance. */
-        obj->unk2C = *(volatile u16 *)&obj->unk2C - 1;
+        obj->animTimer = *(volatile u16 *)&obj->animTimer - 1;
         for (;;) {
             /* Keep the table in v1 and both indexed addresses in a0 and a1.
                The byte offset mask spans all u16 indices and prevents folding. */
             register X06Point *ahead asm("a0");
             register X06Point *point asm("a1");
             register X06Point *base asm("v1") = *(X06Point **)obj->padA8;
-            s32 index = obj->unk2C;
+            s32 index = obj->animTimer;
 
             ahead = base + index;
             point = (X06Point *)((u8 *)base + ((index << 3) & 0x7FFFF));
@@ -450,13 +450,13 @@ void x06_PathAddSpeed(Obj *obj) {
                 segment->progress += segment->length;
                 if (segment->progress >= 0) break;
             }
-            obj->unk2C--;
+            obj->animTimer--;
         }
         segment->slope = ratan2(dy, distance);
         segment->heading = ratan2(dz, dx);
     } else {
         path->progress -= path->length;
-        obj->unk2C++;
+        obj->animTimer++;
         x06_PathAdvanceSegment(obj);
         path->total += path->length;
     }
@@ -491,17 +491,17 @@ void x06_SelectMotionOffsetApplyFalling(Obj *obj) {
     }
 
     {
-        s32 base = obj->unk34;
+        s32 base = obj->originY;
         u16 step = obj->animIndex;
         limit = step + base;
     }
     if ((s16)limit <= (s16)oldY) {
-        obj->unk69 = 1;
+        obj->hitFlag = 1;
         obj->y.h.i += limit - oldY;
     } else {
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
     }
-    if (obj->unk69 == 0) {
+    if (obj->hitFlag == 0) {
         obj->velY += 0x28;
         if (obj->velY > 0x600) {
             obj->velY = 0x600;
@@ -551,10 +551,10 @@ void x06_PathSpeedInput(Obj *obj) {
     if (!path->active) {
         return;
     }
-    point = &(*(X06Point **)obj->padA8)[obj->unk2C];
+    point = &(*(X06Point **)obj->padA8)[obj->animTimer];
     mode = point->mode;
     obj->unk7A = mode;
-    if (obj->unk9C) {
+    if (obj->groundState) {
         mode = 0;
     }
 #ifdef VERSION_JP
@@ -650,12 +650,12 @@ void x06_PathSpeedInput(Obj *obj) {
     if (path->speed < 0) {
         path->speed = 0;
     }
-    if (obj->unk9C) {
+    if (obj->groundState) {
         if (g_PadHeld[0] & X06_PAD_RIGHT) {
             obj->rot += path->speed >> 8;
         } else if (g_PadHeld[0] & X06_PAD_LEFT) {
             obj->rot -= path->speed >> 6;
-        } else if (obj->unk9C == 1) {
+        } else if (obj->groundState == 1) {
             obj->rot -= path->speed >> 6;
         } else {
             obj->rot += path->speed >> 7;
@@ -679,10 +679,10 @@ void x06_FollowPathJumpRestoreLinked(Obj *obj) {
 
         switch (path->unk14) {
         case 0:
-            if (obj->unk2C < 64) {
-                if (obj->unk2C >= 62 && (g_PadHeld[0] & X06_PAD_UP)) {
+            if (obj->animTimer < 64) {
+                if (obj->animTimer >= 62 && (g_PadHeld[0] & X06_PAD_UP)) {
                     *(X06Point **)obj->padA8 = D_8011F1E4;
-                    obj->unk2C -= 62;
+                    obj->animTimer -= 62;
                     path->unk14 = 2;
                 }
             } else {
@@ -690,21 +690,21 @@ void x06_FollowPathJumpRestoreLinked(Obj *obj) {
             }
             break;
         case 1:
-            if ((u32)(obj->unk2C - 114) < 18) {
+            if ((u32)(obj->animTimer - 114) < 18) {
                 path->unk18 = 1;
             } else {
                 path->unk18 = 0;
             }
             break;
         case 2:
-            if ((u32)(obj->unk2C - 53) < 25) {
+            if ((u32)(obj->animTimer - 53) < 25) {
                 path->unk18 = 1;
             } else {
                 path->unk18 = 0;
             }
-            if (obj->unk2C == 119) {
+            if (obj->animTimer == 119) {
                 *(X06Point **)obj->padA8 = D_8011E73C;
-                obj->unk2C = 170;
+                obj->animTimer = 170;
                 path->unk14 = 1;
             }
             break;
@@ -715,25 +715,25 @@ void x06_FollowPathJumpRestoreLinked(Obj *obj) {
         X06Path *path = (X06Path *)&obj->animSelect;
         X06Point *point = *(X06Point **)obj->padA8;
 
-        point += obj->unk2C;
+        point += obj->animTimer;
         if (path->length > 0) {
-            obj->unk34 = path->progress * obj->animStartFrame / path->length;
-            obj->unk34 = obj->unk34 + point->y - 32;
+            obj->originY = path->progress * obj->animStartFrame / path->length;
+            obj->originY = obj->originY + point->y - 32;
         } else {
-            obj->unk34 = point->y - 32;
+            obj->originY = point->y - 32;
         }
-        obj->unk38 = (rsin(path->heading) * path->progress) >> 20;
-        obj->unk30 = (rcos(path->heading) * path->progress) >> 20;
-        obj->x.h.i = point->x + obj->unk30;
-        obj->z.h.i = point->z + obj->unk38;
+        obj->originZ = (rsin(path->heading) * path->progress) >> 20;
+        obj->originX = (rcos(path->heading) * path->progress) >> 20;
+        obj->x.h.i = point->x + obj->originX;
+        obj->z.h.i = point->z + obj->originZ;
     }
     switch (obj->substate2) {
     case 0:
         obj->substate2++;
-        obj->unk9C = 0;
+        obj->groundState = 0;
         break;
     case 1:
-        obj->unk9C = 1;
+        obj->groundState = 1;
         obj->velX2 -= 16;
         if (obj->velX2 < 0) {
             obj->velX2 = 0;
@@ -741,7 +741,7 @@ void x06_FollowPathJumpRestoreLinked(Obj *obj) {
         obj->velY += 64;
         if (obj->velY > 0) {
             obj->velY = 0;
-            obj->unk9C = 2;
+            obj->groundState = 2;
             obj->substate2++;
             linked->anim = D_80121D78[0];
             Anim_ReloadCountdown(linked);
@@ -751,8 +751,8 @@ void x06_FollowPathJumpRestoreLinked(Obj *obj) {
 
             obj->y.w += obj->velY * 256;
             height = obj->y.h.i;
-            if (height >= obj->unk34) {
-                obj->y.h.i += obj->unk34 - height;
+            if (height >= obj->originY) {
+                obj->y.h.i += obj->originY - height;
             }
         }
         break;
@@ -797,16 +797,16 @@ void x06_FollowPathJumpRestoreLinked(Obj *obj) {
 
             landed = 0;
             {
-                s32 base = obj->unk34;
+                s32 base = obj->originY;
                 u16 step = obj->animIndex;
                 limit = step + base;
             }
             if ((s16)limit <= (s16)oldY) {
                 landed = 1;
-                obj->unk69 = 1;
+                obj->hitFlag = 1;
                 obj->y.h.i += limit - oldY;
             } else {
-                obj->unk69 = 0;
+                obj->hitFlag = 0;
             }
             onPath = landed;
         }
@@ -818,7 +818,7 @@ void x06_FollowPathJumpRestoreLinked(Obj *obj) {
             Anim_ReloadCountdown(linked);
             obj->substate = 1;
             obj->substate2 = 0;
-            obj->unk9C = 0;
+            obj->groundState = 0;
         }
         break;
     }
@@ -837,10 +837,10 @@ void x06_FollowJumpPathDelayRestore(Obj *obj) {
 
         switch (path->unk14) {
         case 0:
-            if (obj->unk2C < 64) {
-                if (obj->unk2C >= 62 && (g_PadHeld[0] & X06_PAD_UP)) {
+            if (obj->animTimer < 64) {
+                if (obj->animTimer >= 62 && (g_PadHeld[0] & X06_PAD_UP)) {
                     *(X06Point **)obj->padA8 = D_8011F1E4;
-                    obj->unk2C -= 62;
+                    obj->animTimer -= 62;
                     path->unk14 = 2;
                 }
             } else {
@@ -848,21 +848,21 @@ void x06_FollowJumpPathDelayRestore(Obj *obj) {
             }
             break;
         case 1:
-            if ((u32)(obj->unk2C - 114) < 18) {
+            if ((u32)(obj->animTimer - 114) < 18) {
                 path->unk18 = 1;
             } else {
                 path->unk18 = 0;
             }
             break;
         case 2:
-            if ((u32)(obj->unk2C - 53) < 25) {
+            if ((u32)(obj->animTimer - 53) < 25) {
                 path->unk18 = 1;
             } else {
                 path->unk18 = 0;
             }
-            if (obj->unk2C == 119) {
+            if (obj->animTimer == 119) {
                 *(X06Point **)obj->padA8 = D_8011E73C;
-                obj->unk2C = 170;
+                obj->animTimer = 170;
                 path->unk14 = 1;
             }
             break;
@@ -873,17 +873,17 @@ void x06_FollowJumpPathDelayRestore(Obj *obj) {
         X06Path *path = (X06Path *)&obj->animSelect;
         X06Point *point = *(X06Point **)obj->padA8;
 
-        point += obj->unk2C;
+        point += obj->animTimer;
         if (path->length > 0) {
-            obj->unk34 = path->progress * obj->animStartFrame / path->length;
-            obj->unk34 = obj->unk34 + point->y - 32;
+            obj->originY = path->progress * obj->animStartFrame / path->length;
+            obj->originY = obj->originY + point->y - 32;
         } else {
-            obj->unk34 = point->y - 32;
+            obj->originY = point->y - 32;
         }
-        obj->unk38 = (rsin(path->heading) * path->progress) >> 20;
-        obj->unk30 = (rcos(path->heading) * path->progress) >> 20;
-        obj->x.h.i = point->x + obj->unk30;
-        obj->z.h.i = point->z + obj->unk38;
+        obj->originZ = (rsin(path->heading) * path->progress) >> 20;
+        obj->originX = (rcos(path->heading) * path->progress) >> 20;
+        obj->x.h.i = point->x + obj->originX;
+        obj->z.h.i = point->z + obj->originZ;
     }
     switch (obj->substate2) {
     case 0:
@@ -909,7 +909,7 @@ void x06_FollowJumpPathDelayRestore(Obj *obj) {
         obj->velY += 64;
         if (obj->velY > 0) {
             obj->velY = 0;
-            obj->unk9C = 2;
+            obj->groundState = 2;
             obj->substate2++;
         }
         {
@@ -917,8 +917,8 @@ void x06_FollowJumpPathDelayRestore(Obj *obj) {
 
             obj->y.w += obj->velY * 256;
             height = obj->y.h.i;
-            if (height >= obj->unk34) {
-                obj->y.h.i += obj->unk34 - height;
+            if (height >= obj->originY) {
+                obj->y.h.i += obj->originY - height;
             }
         }
         break;
@@ -963,16 +963,16 @@ void x06_FollowJumpPathDelayRestore(Obj *obj) {
 
             landed = 0;
             {
-                s32 base = obj->unk34;
+                s32 base = obj->originY;
                 u16 step = obj->animIndex;
                 limit = step + base;
             }
             if ((s16)limit <= (s16)oldY) {
                 landed = 1;
-                obj->unk69 = 1;
+                obj->hitFlag = 1;
                 obj->y.h.i += limit - oldY;
             } else {
-                obj->unk69 = 0;
+                obj->hitFlag = 0;
             }
             onPath = landed;
         }
@@ -984,7 +984,7 @@ void x06_FollowJumpPathDelayRestore(Obj *obj) {
             linked->anim = D_80121D80[0];
             Anim_ReloadCountdown(linked);
             obj->timer = 12;
-            obj->unk9C = 0;
+            obj->groundState = 0;
         }
         break;
     case 3:
@@ -998,7 +998,7 @@ void x06_FollowJumpPathDelayRestore(Obj *obj) {
             obj->substate2 = 0;
         }
         x06_SelectMotionOffsetApplyFalling(obj);
-        if (obj->unk69) {
+        if (obj->hitFlag) {
             obj->velX2 = path->speed >> 1;
         } else {
             obj->velX2 -= 16;
@@ -1062,28 +1062,28 @@ void x06_CourseFollow(Obj *obj) {
     switch (obj->substate) {
     case 0:
         obj->substate++;
-        obj->unk9C = 0;
+        obj->groundState = 0;
         obj->substate2 = 0;
         D_1F8000E6 = -30;
         D_1F8000E2 = 80;
         camera[8] = 128;
         camera[31] = -3840;
         D_1F8000EA = -680;
-        obj->unk69 = 1;
+        obj->hitFlag = 1;
         path->speed = 0;
         path->state = 0;
         path->progress = 0;
         path->total = 0;
         path->unk14 = 0;
-        obj->unk2C = 0;
+        obj->animTimer = 0;
         obj->velX = 0;
         *(X06Point **)obj->padA8 = D_8011E73C;
-        obj->x.h.i = D_8011E73C[obj->unk2C].x;
-        obj->y.h.i = D_8011E73C[obj->unk2C].y - 32;
+        obj->x.h.i = D_8011E73C[obj->animTimer].x;
+        obj->y.h.i = D_8011E73C[obj->animTimer].y - 32;
         {
             /* Keep z in v0 and store it before copying x to the camera.
              * Single passes keep the y and z reads with their stores. */
-            register u16 z asm("v0") = D_8011E73C[obj->unk2C].z;
+            register u16 z asm("v0") = D_8011E73C[obj->animTimer].z;
             *(volatile s16 *)&obj->z.h.i = z;
             sp_CameraX = obj->x.h.i;
             do { D_1F80016E = obj->y.h.i; } while (0);
@@ -1110,10 +1110,10 @@ void x06_CourseFollow(Obj *obj) {
 
             switch (path->unk14) {
             case 0:
-                if (obj->unk2C < 64) {
-                    if (obj->unk2C >= 62 && (g_PadHeld[0] & X06_PAD_UP)) {
+                if (obj->animTimer < 64) {
+                    if (obj->animTimer >= 62 && (g_PadHeld[0] & X06_PAD_UP)) {
                         *(X06Point **)obj->padA8 = D_8011F1E4;
-                        obj->unk2C -= 62;
+                        obj->animTimer -= 62;
                         path->unk14 = 2;
                     }
                 } else {
@@ -1121,21 +1121,21 @@ void x06_CourseFollow(Obj *obj) {
                 }
                 break;
             case 1:
-                if ((u32)(obj->unk2C - 114) < 18) {
+                if ((u32)(obj->animTimer - 114) < 18) {
                     path->unk18 = 1;
                 } else {
                     path->unk18 = 0;
                 }
                 break;
             case 2:
-                if ((u32)(obj->unk2C - 53) < 25) {
+                if ((u32)(obj->animTimer - 53) < 25) {
                     path->unk18 = 1;
                 } else {
                     path->unk18 = 0;
                 }
-                if (obj->unk2C == 119) {
+                if (obj->animTimer == 119) {
                     *(X06Point **)obj->padA8 = D_8011E73C;
-                    obj->unk2C = 170;
+                    obj->animTimer = 170;
                     path->unk14 = 1;
                 }
                 break;
@@ -1146,20 +1146,20 @@ void x06_CourseFollow(Obj *obj) {
             X06Path *path = (X06Path *)&obj->animSelect;
             X06Point *point = *(X06Point **)obj->padA8;
 
-            point += obj->unk2C;
+            point += obj->animTimer;
             if (path->length > 0) {
-                obj->unk34 = path->progress * obj->animStartFrame / path->length;
-                obj->unk34 = obj->unk34 + point->y - 32;
+                obj->originY = path->progress * obj->animStartFrame / path->length;
+                obj->originY = obj->originY + point->y - 32;
             } else {
-                obj->unk34 = point->y - 32;
+                obj->originY = point->y - 32;
             }
-            obj->unk38 = (rsin(path->heading) * path->progress) >> 20;
-            obj->unk30 = (rcos(path->heading) * path->progress) >> 20;
-            obj->x.h.i = point->x + obj->unk30;
-            obj->z.h.i = point->z + obj->unk38;
+            obj->originZ = (rsin(path->heading) * path->progress) >> 20;
+            obj->originX = (rcos(path->heading) * path->progress) >> 20;
+            obj->x.h.i = point->x + obj->originX;
+            obj->z.h.i = point->z + obj->originZ;
         }
         x06_SelectMotionOffsetApplyFalling(obj);
-        if (obj->unk69) {
+        if (obj->hitFlag) {
             if (!D_8009BCA6 && !path->unk18 && (sp_PadPressed & D_1F8003C6)) {
                 linked->anim = D_80121D74;
                 Anim_ReloadCountdown(linked);
@@ -1168,10 +1168,10 @@ void x06_CourseFollow(Obj *obj) {
                     /* Keep the base jump in a0 across the speed adjustment. */
                     register s32 jump asm("a0") = -768;
                     obj->substate = state + 1;
-                    obj->unk69 = 0;
+                    obj->hitFlag = 0;
                     obj->velY = jump;
                     obj->velY = jump - (path->speed >> 1);
-                    obj->unk9C = 1;
+                    obj->groundState = 1;
                 }
             }
             obj->velX2 = path->speed >> 1;
@@ -1181,7 +1181,7 @@ void x06_CourseFollow(Obj *obj) {
                 obj->velX2 = 0;
             } else if (obj->velY > 512) {
                 obj->substate = 3;
-                obj->unk9C = 2;
+                obj->groundState = 2;
                 linked->anim = D_80121D88;
                 Anim_ReloadCountdown(linked);
             }
@@ -1194,10 +1194,10 @@ void x06_CourseFollow(Obj *obj) {
 
             switch (path->unk14) {
             case 0:
-                if (obj->unk2C < 64) {
-                    if (obj->unk2C >= 62 && (g_PadHeld[0] & X06_PAD_UP)) {
+                if (obj->animTimer < 64) {
+                    if (obj->animTimer >= 62 && (g_PadHeld[0] & X06_PAD_UP)) {
                         *(X06Point **)obj->padA8 = D_8011F1E4;
-                        obj->unk2C -= 62;
+                        obj->animTimer -= 62;
                         path->unk14 = 2;
                     }
                 } else {
@@ -1205,21 +1205,21 @@ void x06_CourseFollow(Obj *obj) {
                 }
                 break;
             case 1:
-                if ((u32)(obj->unk2C - 114) < 18) {
+                if ((u32)(obj->animTimer - 114) < 18) {
                     path->unk18 = 1;
                 } else {
                     path->unk18 = 0;
                 }
                 break;
             case 2:
-                if ((u32)(obj->unk2C - 53) < 25) {
+                if ((u32)(obj->animTimer - 53) < 25) {
                     path->unk18 = 1;
                 } else {
                     path->unk18 = 0;
                 }
-                if (obj->unk2C == 119) {
+                if (obj->animTimer == 119) {
                     *(X06Point **)obj->padA8 = D_8011E73C;
-                    obj->unk2C = 170;
+                    obj->animTimer = 170;
                     path->unk14 = 1;
                 }
                 break;
@@ -1230,17 +1230,17 @@ void x06_CourseFollow(Obj *obj) {
             X06Path *path = (X06Path *)&obj->animSelect;
             X06Point *point = *(X06Point **)obj->padA8;
 
-            point += obj->unk2C;
+            point += obj->animTimer;
             if (path->length > 0) {
-                obj->unk34 = path->progress * obj->animStartFrame / path->length;
-                obj->unk34 = obj->unk34 + point->y - 32;
+                obj->originY = path->progress * obj->animStartFrame / path->length;
+                obj->originY = obj->originY + point->y - 32;
             } else {
-                obj->unk34 = point->y - 32;
+                obj->originY = point->y - 32;
             }
-            obj->unk38 = (rsin(path->heading) * path->progress) >> 20;
-            obj->unk30 = (rcos(path->heading) * path->progress) >> 20;
-            obj->x.h.i = point->x + obj->unk30;
-            obj->z.h.i = point->z + obj->unk38;
+            obj->originZ = (rsin(path->heading) * path->progress) >> 20;
+            obj->originX = (rcos(path->heading) * path->progress) >> 20;
+            obj->x.h.i = point->x + obj->originX;
+            obj->z.h.i = point->z + obj->originZ;
         }
         obj->velX2 -= 16;
         if (obj->velX2 < 0) {
@@ -1249,7 +1249,7 @@ void x06_CourseFollow(Obj *obj) {
         obj->velY += 64;
         if (obj->velY > 0) {
             obj->velY = 0;
-            obj->unk9C = 2;
+            obj->groundState = 2;
             obj->substate++;
         }
         {
@@ -1257,8 +1257,8 @@ void x06_CourseFollow(Obj *obj) {
 
             obj->y.w += obj->velY * 256;
             height = obj->y.h.i;
-            if (height >= obj->unk34) {
-                obj->y.h.i += obj->unk34 - height;
+            if (height >= obj->originY) {
+                obj->y.h.i += obj->originY - height;
             }
         }
         break;
@@ -1269,10 +1269,10 @@ void x06_CourseFollow(Obj *obj) {
 
             switch (path->unk14) {
             case 0:
-                if (obj->unk2C < 64) {
-                    if (obj->unk2C >= 62 && (g_PadHeld[0] & X06_PAD_UP)) {
+                if (obj->animTimer < 64) {
+                    if (obj->animTimer >= 62 && (g_PadHeld[0] & X06_PAD_UP)) {
                         *(X06Point **)obj->padA8 = D_8011F1E4;
-                        obj->unk2C -= 62;
+                        obj->animTimer -= 62;
                         path->unk14 = 2;
                     }
                 } else {
@@ -1280,21 +1280,21 @@ void x06_CourseFollow(Obj *obj) {
                 }
                 break;
             case 1:
-                if ((u32)(obj->unk2C - 114) < 18) {
+                if ((u32)(obj->animTimer - 114) < 18) {
                     path->unk18 = 1;
                 } else {
                     path->unk18 = 0;
                 }
                 break;
             case 2:
-                if ((u32)(obj->unk2C - 53) < 25) {
+                if ((u32)(obj->animTimer - 53) < 25) {
                     path->unk18 = 1;
                 } else {
                     path->unk18 = 0;
                 }
-                if (obj->unk2C == 119) {
+                if (obj->animTimer == 119) {
                     *(X06Point **)obj->padA8 = D_8011E73C;
-                    obj->unk2C = 170;
+                    obj->animTimer = 170;
                     path->unk14 = 1;
                 }
                 break;
@@ -1305,17 +1305,17 @@ void x06_CourseFollow(Obj *obj) {
             X06Path *path = (X06Path *)&obj->animSelect;
             X06Point *point = *(X06Point **)obj->padA8;
 
-            point += obj->unk2C;
+            point += obj->animTimer;
             if (path->length > 0) {
-                obj->unk34 = path->progress * obj->animStartFrame / path->length;
-                obj->unk34 = obj->unk34 + point->y - 32;
+                obj->originY = path->progress * obj->animStartFrame / path->length;
+                obj->originY = obj->originY + point->y - 32;
             } else {
-                obj->unk34 = point->y - 32;
+                obj->originY = point->y - 32;
             }
-            obj->unk38 = (rsin(path->heading) * path->progress) >> 20;
-            obj->unk30 = (rcos(path->heading) * path->progress) >> 20;
-            obj->x.h.i = point->x + obj->unk30;
-            obj->z.h.i = point->z + obj->unk38;
+            obj->originZ = (rsin(path->heading) * path->progress) >> 20;
+            obj->originX = (rcos(path->heading) * path->progress) >> 20;
+            obj->x.h.i = point->x + obj->originX;
+            obj->z.h.i = point->z + obj->originZ;
         }
         obj->velX2 -= 16;
         if (obj->velX2 < 0) {
@@ -1357,16 +1357,16 @@ void x06_CourseFollow(Obj *obj) {
 
             landed = 0;
             {
-                s32 base = obj->unk34;
+                s32 base = obj->originY;
                 u16 step = obj->animIndex;
                 limit = step + base;
             }
             if ((s16)limit <= (s16)oldY) {
                 landed = 1;
-                obj->unk69 = 1;
+                obj->hitFlag = 1;
                 obj->y.h.i += limit - oldY;
             } else {
-                obj->unk69 = 0;
+                obj->hitFlag = 0;
             }
             onPath = landed;
         }
@@ -1376,7 +1376,7 @@ void x06_CourseFollow(Obj *obj) {
 #endif
             linked->anim = D_80121D50[0];
             Anim_ReloadCountdown(linked);
-            obj->unk9C = 0;
+            obj->groundState = 0;
             x06_ReduceSpeedAngleDifferenceSet(obj);
         }
         break;
@@ -1388,7 +1388,7 @@ void x06_CourseFollow(Obj *obj) {
         break;
     }
 
-    if (path->unk16 && obj->unk2C <= 192) {
+    if (path->unk16 && obj->animTimer <= 192) {
         D_8009C34A = ++path->elapsed;
         if (!path->active || path->elapsed > 10800) {
             path->speed -= 14;
@@ -1424,7 +1424,7 @@ void x06_CourseFollow(Obj *obj) {
         *(s32 *)&sp_ViewCam.h[10] = value;
     }
     /* Turn toward the path slope and heading in steps of 40 or 24. */
-    if (obj->unk69) {
+    if (obj->hitFlag) {
         s32 angle = obj->rot;
         {
             s32 current = angle;
@@ -1460,7 +1460,7 @@ storeSlope:
         }
     }
     {
-        s32 current = obj->unk88;
+        s32 current = obj->rotY;
         s32 target = 4096 - (u16)path->heading;
         s32 delta = (target - current) & 0xFFF;
         s16 diff = delta;
@@ -1489,11 +1489,11 @@ storeSlope:
         }
         heading = next & 0xFFF;
 storeHeading:
-        obj->unk88 = heading;
+        obj->rotY = heading;
     }
-    if (obj->unk2C <= 192) {
+    if (obj->animTimer <= 192) {
         D_8009BCB0 = path->total >> 8;
-        diff = (((4096 - obj->unk88) & 0xFFF) - camera[9]) & 0xFFF;
+        diff = (((4096 - obj->rotY) & 0xFFF) - camera[9]) & 0xFFF;
         if (diff) {
             if ((u16)diff < 2048) {
                 if (diff < 4) {
@@ -1525,17 +1525,17 @@ void x06_StartModelTransParentsState(Obj *obj) {
         obj->velY2 = 0;
         obj->velY = 0;
         obj->substate++;
-        *(s32 *)&obj->animSelect = obj->unk34;
+        *(s32 *)&obj->animSelect = obj->originY;
         break;
     case 1:
-        if (parent->unk9C) {
+        if (parent->groundState) {
             obj->substate++;
         } else if (!motion[14]) {
             obj->substate = 4;
         }
         break;
     case 2:
-        if (!parent->unk9C) {
+        if (!parent->groundState) {
             x06_BlendModelMoveFourLinked(obj);
             obj->substate++;
         }
@@ -1552,7 +1552,7 @@ void x06_StartModelTransParentsState(Obj *obj) {
     if (!D_8009BCAA) {
         obj->velY2 = (obj->velY2 + 32) & 255;
         obj->velY = g_SinTable[obj->velY2];
-        obj->unk34 = obj->animSelect + (obj->velY << 4);
+        obj->originY = obj->animSelect + (obj->velY << 4);
     }
 }
 
@@ -1571,8 +1571,8 @@ void x06_InitUpdateLinkedModelChild(Obj *obj) {
     case 0:
         obj->state = state + 1;
         obj->active = 2;
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->rotX = 0;
+        obj->rotY = 0;
         obj->rot = 0;
         ((GteMatrix *)obj->pad48)->t[0] = obj->x.h.i;
         ((GteMatrix *)obj->pad48)->t[1] = obj->y.h.i;
@@ -1581,18 +1581,18 @@ void x06_InitUpdateLinkedModelChild(Obj *obj) {
         case 0:
             for (child = obj->child; child; child = child->child) {
                 child->parent = obj;
-                child->unk30 = child->x.w - obj->x.w;
-                child->unk34 = child->y.w - obj->y.w;
-                child->unk38 = child->z.w - obj->z.w;
+                child->originX = child->x.w - obj->x.w;
+                child->originY = child->y.w - obj->y.w;
+                child->originZ = child->z.w - obj->z.w;
             }
-            obj->unkA = 21;
+            obj->drawMode = 21;
             *(s32 *)((u8 *)obj + 0xA0) = 0;
             {
                 GteMatrix *matrix = (GteMatrix *)obj->pad48;
 
                 Gte_CopyBaseCameraMatrix(matrix);
-                angles.x = obj->unk84;
-                angles.y = obj->unk88;
+                angles.x = obj->rotX;
+                angles.y = obj->rotY;
                 angles.z = obj->rot;
                 RotMatrix(&angles, matrix);
             }
@@ -1601,9 +1601,9 @@ void x06_InitUpdateLinkedModelChild(Obj *obj) {
                 if (camera) {
                     camera->active = 1;
                     camera->type = OBJ_EFFECT_X06_CAM_OFFSET;
-                    camera->unk30 = -4;
-                    camera->unk34 = -22;
-                    camera->unk38 = 0;
+                    camera->originX = -4;
+                    camera->originY = -22;
+                    camera->originZ = 0;
                     camera->parent = obj;
                 }
                 D_8009BCB8 = camera;
@@ -1612,7 +1612,7 @@ void x06_InitUpdateLinkedModelChild(Obj *obj) {
             break;
         case 1:
             parent = obj->parent;
-            obj->unkA = 21;
+            obj->drawMode = 21;
             obj->unkA4 = 0;
             {
                 GteMatrix *matrix = (GteMatrix *)obj->pad48;
@@ -1622,9 +1622,9 @@ void x06_InitUpdateLinkedModelChild(Obj *obj) {
 
                 work = &D_1F800000;
                 Gte_CopyBaseCameraMatrix(work);
-                angles.x = obj->unk30 >> 16;
-                angles.y = obj->unk34 >> 16;
-                angles.z = obj->unk38 >> 16;
+                angles.x = obj->originX >> 16;
+                angles.y = obj->originY >> 16;
+                angles.z = obj->originZ >> 16;
                 rotation = &D_1F800000;
                 MulMatrix0(parent->pad48, rotation, matrix);
                 ApplyRotMatrix(&angles, matrix->t);
@@ -1639,7 +1639,7 @@ void x06_InitUpdateLinkedModelChild(Obj *obj) {
         case 2:
         case 3:
             parent = obj->parent;
-            obj->unkA = 21;
+            obj->drawMode = 21;
             {
                 GteMatrix *matrix = (GteMatrix *)obj->pad48;
                 /* Reload the scratch address in a0 and a1 for each matrix call. */
@@ -1652,9 +1652,9 @@ void x06_InitUpdateLinkedModelChild(Obj *obj) {
                 RotMatrixZ(parent->velX, rotation);
                 rotation = &D_1F800000;
                 RotMatrixY(parent->animSelect, rotation);
-                angles.x = obj->unk30 >> 16;
-                angles.y = obj->unk34 >> 16;
-                angles.z = obj->unk38 >> 16;
+                angles.x = obj->originX >> 16;
+                angles.y = obj->originY >> 16;
+                angles.z = obj->originZ >> 16;
                 rotation = &D_1F800000;
                 MulMatrix0(parent->pad48, rotation, matrix);
                 ApplyRotMatrix(&angles, matrix->t);
@@ -1669,7 +1669,7 @@ void x06_InitUpdateLinkedModelChild(Obj *obj) {
         case 4:
         case 5:
             parent = obj->parent;
-            obj->unkA = 21;
+            obj->drawMode = 21;
             {
                 GteMatrix *matrix = (GteMatrix *)obj->pad48;
                 /* Reload the scratch address in a0 and a1 for each matrix call. */
@@ -1680,9 +1680,9 @@ void x06_InitUpdateLinkedModelChild(Obj *obj) {
                 Gte_CopyBaseCameraMatrix(work);
                 rotation = &D_1F800000;
                 RotMatrixZ(parent->velX, rotation);
-                angles.x = obj->unk30 >> 16;
-                angles.y = obj->unk34 >> 16;
-                angles.z = obj->unk38 >> 16;
+                angles.x = obj->originX >> 16;
+                angles.y = obj->originY >> 16;
+                angles.z = obj->originZ >> 16;
                 rotation = &D_1F800000;
                 MulMatrix0(parent->pad48, rotation, matrix);
                 ApplyRotMatrix(&angles, matrix->t);
@@ -1729,8 +1729,8 @@ void x06_InitUpdateLinkedModelChild(Obj *obj) {
                 GteMatrix *matrix = (GteMatrix *)obj->pad48;
 
                 Gte_CopyBaseCameraMatrix(matrix);
-                angles.x = obj->unk84;
-                angles.y = obj->unk88;
+                angles.x = obj->rotX;
+                angles.y = obj->rotY;
                 angles.z = obj->rot;
                 RotMatrix(&angles, matrix);
             }
@@ -1744,15 +1744,15 @@ void x06_InitUpdateLinkedModelChild(Obj *obj) {
                 switch (sub) {
                 case 0:
 #ifdef VERSION_JP
-                    *(s16 *)&obj->unkAC = 1;
+                    *(s16 *)&obj->actionId = 1;
                     obj->substate++;
 #else
                     if (g_GameState.area == 1 && D_8009BCEA) {
-                        *(s16 *)&obj->unkAC = 3;
+                        *(s16 *)&obj->actionId = 3;
                         x06_ResolveModelPtr(obj);
                         obj->substate = 3;
                     } else {
-                        *(s16 *)&obj->unkAC = 1;
+                        *(s16 *)&obj->actionId = 1;
                         obj->substate++;
                     }
 #endif
@@ -1778,9 +1778,9 @@ void x06_InitUpdateLinkedModelChild(Obj *obj) {
 
                 work = &D_1F800000;
                 Gte_CopyBaseCameraMatrix(work);
-                angles.x = obj->unk30 >> 16;
-                angles.y = obj->unk34 >> 16;
-                angles.z = obj->unk38 >> 16;
+                angles.x = obj->originX >> 16;
+                angles.y = obj->originY >> 16;
+                angles.z = obj->originZ >> 16;
                 rotation = &D_1F800000;
                 MulMatrix0(parent->pad48, rotation, matrix);
                 ApplyRotMatrix(&angles, matrix->t);
@@ -1807,9 +1807,9 @@ void x06_InitUpdateLinkedModelChild(Obj *obj) {
                 RotMatrixZ(parent->velX, rotation);
                 rotation = &D_1F800000;
                 RotMatrixY(parent->animSelect, rotation);
-                angles.x = obj->unk30 >> 16;
-                angles.y = obj->unk34 >> 16;
-                angles.z = obj->unk38 >> 16;
+                angles.x = obj->originX >> 16;
+                angles.y = obj->originY >> 16;
+                angles.z = obj->originZ >> 16;
                 rotation = &D_1F800000;
                 MulMatrix0(parent->pad48, rotation, matrix);
                 ApplyRotMatrix(&angles, matrix->t);
@@ -1834,9 +1834,9 @@ void x06_InitUpdateLinkedModelChild(Obj *obj) {
                 Gte_CopyBaseCameraMatrix(work);
                 rotation = &D_1F800000;
                 RotMatrixZ(parent->velX, rotation);
-                angles.x = obj->unk30 >> 16;
-                angles.y = obj->unk34 >> 16;
-                angles.z = obj->unk38 >> 16;
+                angles.x = obj->originX >> 16;
+                angles.y = obj->originY >> 16;
+                angles.z = obj->originZ >> 16;
                 rotation = &D_1F800000;
                 MulMatrix0(parent->pad48, rotation, matrix);
                 ApplyRotMatrix(&angles, matrix->t);
@@ -1886,9 +1886,9 @@ void x06_InitTaskAdvanceAnimRelease(Obj *obj) {
         obj->active = 2;
         next = obj->state + 1;
         direction = obj->dirFlags;
-        obj->unk84 = 0;
+        obj->rotX = 0;
         obj->rot = 0;
-        obj->unk88 = direction * 256;
+        obj->rotY = direction * 256;
         obj->state = next;
         break;
     }
@@ -1908,7 +1908,7 @@ void x06_ResolveModelPtr(Obj *obj) {
     /* Reuse the index register for the base address and read the table twice. */
     u8 *volatile *table = &sp_ModelFile;
     s32 *entry = (s32 *)*table;
-    u32 address = *(s16 *)&obj->unkAC;
+    u32 address = *(s16 *)&obj->actionId;
 
     entry += (s32)address;
     address = (u32)*table;
@@ -1938,13 +1938,13 @@ s32 x06_BlendModelMoveFourLinked(Obj *obj) {
     register u8 *target asm("v1");
     u8 *header;
 
-    switch (obj->unk7) {
+    switch (obj->substate3) {
     case 0:
         obj->animIndex = 768;
         obj->unk78 = -72;
         obj->animStartFrame = 0;
-        obj->unkA = 22;
-        obj->unk7++;
+        obj->drawMode = 22;
+        obj->substate3++;
         header = D_1F80031C;
         target = (u8 *)D_1F8002F8[9];
         ((X06Model *)obj)->target = target + ((s32 *)header)[1];
@@ -1956,40 +1956,40 @@ s32 x06_BlendModelMoveFourLinked(Obj *obj) {
         child = obj->child;
         obj->animStartFrame += obj->animIndex;
         obj->animIndex += obj->unk78;
-        child->unk30 -= 0xA000;
+        child->originX -= 0xA000;
         child = child->child;
-        child->unk30 -= 0xA000;
+        child->originX -= 0xA000;
         child = child->child;
-        child->unk30 += 0xA000;
+        child->originX += 0xA000;
         child = child->child;
-        child->unk30 += 0xA000;
+        child->originX += 0xA000;
         if (obj->animStartFrame > 4096) {
             obj->animStartFrame = 4096;
             obj->timer = 12;
-            obj->unk7++;
+            obj->substate3++;
         }
         goto blend;
     case 2:
         if (--obj->timer == -1) {
             obj->animIndex = 768;
             obj->unk78 = -72;
-            obj->unk7++;
+            obj->substate3++;
         }
         break;
     case 3:
         child = obj->child;
         obj->animStartFrame -= obj->animIndex;
         obj->animIndex += obj->unk78;
-        child->unk30 += 0xA000;
+        child->originX += 0xA000;
         child = child->child;
-        child->unk30 += 0xA000;
+        child->originX += 0xA000;
         child = child->child;
-        child->unk30 -= 0xA000;
+        child->originX -= 0xA000;
         child = child->child;
-        child->unk30 -= 0xA000;
+        child->originX -= 0xA000;
         if (obj->animStartFrame < 0) {
             obj->animStartFrame = 0;
-            obj->unk7++;
+            obj->substate3++;
         }
     blend:
         {
@@ -2001,8 +2001,8 @@ s32 x06_BlendModelMoveFourLinked(Obj *obj) {
         }
         break;
     case 4:
-        obj->unkA = 21;
-        obj->unk7 = 0;
+        obj->drawMode = 21;
+        obj->substate3 = 0;
         return 1;
     }
     return 0;
@@ -2013,8 +2013,8 @@ s32 x06_BlendModelMoveFourLinked(Obj *obj) {
 #define BEGIN_MODEL_BLEND(obj, file, bank, rate) { \
     obj->animIndex = (rate); \
     obj->animStartFrame = 0; \
-    obj->unkA = 22; \
-    obj->unk7++; \
+    obj->drawMode = 22; \
+    obj->substate3++; \
     header = (file); \
     target = (u8 *)D_1F8002F8[bank]; \
     ((X06Model *)obj)->target = target + ((s32 *)header)[1]; \
@@ -2030,14 +2030,14 @@ s32 x06_BlendNextModelInSeq(Obj *obj) {
     register u8 *target asm("v1");
     u8 *header;
 
-    switch (obj->unk7) {
+    switch (obj->substate3) {
     case 0:
         if (((X06Model *)obj)->index == 0) {
-            obj->unk7 = 1;
+            obj->substate3 = 1;
         } else if (((X06Model *)obj)->index == 1) {
-            obj->unk7 = 3;
+            obj->substate3 = 3;
         } else if (((X06Model *)obj)->index == 2) {
-            obj->unk7 = 5;
+            obj->substate3 = 5;
         }
         obj->unk7A = 0;
         break;
@@ -2053,8 +2053,8 @@ s32 x06_BlendNextModelInSeq(Obj *obj) {
                 obj->animStartFrame = -4096;
                 m->index = 1;
                 m->source = ((s32 *)sp_ModelFile)[2] + (u8 *)D_1F8002F8[15];
-                obj->unkA = 21;
-                obj->unk7 = 0;
+                obj->drawMode = 21;
+                obj->substate3 = 0;
             }
             return 1;
         }
@@ -2076,9 +2076,9 @@ s32 x06_BlendNextModelInSeq(Obj *obj) {
         } while (0);
         if (!g_Area) {
             obj->unk7A += 16;
-            camera->unk34 += obj->unk7A >> 8;
-            if (camera->unk34 > 0) {
-                camera->unk34 = 0;
+            camera->originY += obj->unk7A >> 8;
+            if (camera->originY > 0) {
+                camera->originY = 0;
             }
         }
         if (obj->animStartFrame < -4096) {
@@ -2088,8 +2088,8 @@ s32 x06_BlendNextModelInSeq(Obj *obj) {
                 obj->animStartFrame = -4096;
                 m->index = 2;
                 m->source = ((s32 *)sp_ModelFile)[3] + (u8 *)D_1F8002F8[15];
-                obj->unkA = 21;
-                obj->unk7 = 0;
+                obj->drawMode = 21;
+                obj->substate3 = 0;
             }
             return 1;
         }
@@ -2111,9 +2111,9 @@ s32 x06_BlendNextModelInSeq(Obj *obj) {
         } while (0);
         if (!g_Area) {
             obj->unk7A += 16;
-            camera->unk34 += obj->unk7A >> 8;
-            if (camera->unk34 > 0) {
-                camera->unk34 = 0;
+            camera->originY += obj->unk7A >> 8;
+            if (camera->originY > 0) {
+                camera->originY = 0;
             }
         }
         if (obj->animStartFrame < -4096) {
@@ -2123,8 +2123,8 @@ s32 x06_BlendNextModelInSeq(Obj *obj) {
                 obj->animStartFrame = -4096;
                 m->index = 3;
                 m->source = ((s32 *)sp_ModelFile)[4] + (u8 *)D_1F8002F8[15];
-                obj->unkA = 21;
-                obj->unk7 = 0;
+                obj->drawMode = 21;
+                obj->substate3 = 0;
             }
             return 2;
         }
@@ -2146,14 +2146,14 @@ s32 x06_BlendInRevOrderBounce(Obj *obj) {
     register u8 *target asm("v1");
     u8 *header;
 
-    switch (obj->unk7) {
+    switch (obj->substate3) {
     case 0:
         if (((X06Model *)obj)->index == 0) {
-            obj->unk7 = 1;
+            obj->substate3 = 1;
         } else if (((X06Model *)obj)->index == 1) {
-            obj->unk7 = 3;
+            obj->substate3 = 3;
         } else if (((X06Model *)obj)->index == 2) {
-            obj->unk7 = 5;
+            obj->substate3 = 5;
         }
         break;
     case 1:
@@ -2168,8 +2168,8 @@ s32 x06_BlendInRevOrderBounce(Obj *obj) {
                 obj->animStartFrame = 4096;
                 m->index = 2;
                 m->source = ((s32 *)sp_ModelFile)[3] + (u8 *)D_1F8002F8[15];
-                obj->unkA = 21;
-                obj->unk7 = 0;
+                obj->drawMode = 21;
+                obj->substate3 = 0;
             }
             return 1;
         }
@@ -2193,8 +2193,8 @@ s32 x06_BlendInRevOrderBounce(Obj *obj) {
                 obj->animStartFrame = 4096;
                 m->index = 1;
                 m->source = ((s32 *)sp_ModelFile)[2] + (u8 *)D_1F8002F8[15];
-                obj->unkA = 21;
-                obj->unk7 = 0;
+                obj->drawMode = 21;
+                obj->substate3 = 0;
             }
             return 1;
         }
@@ -2213,7 +2213,7 @@ s32 x06_BlendInRevOrderBounce(Obj *obj) {
         obj->animStartFrame += obj->animIndex;
         if (obj->animStartFrame > 4096) {
             obj->animIndex = -640;
-            obj->unk7++;
+            obj->substate3++;
         }
         {
             X06Model *m = (X06Model *)obj;
@@ -2227,7 +2227,7 @@ s32 x06_BlendInRevOrderBounce(Obj *obj) {
         obj->animStartFrame += obj->animIndex;
         if (obj->animStartFrame < 2048) {
             obj->animIndex = 640;
-            obj->unk7++;
+            obj->substate3++;
         }
         {
             X06Model *m = (X06Model *)obj;
@@ -2247,8 +2247,8 @@ s32 x06_BlendInRevOrderBounce(Obj *obj) {
                 /* Keep the reset before the model table reads. */
                 *(volatile s16 *)&m->index = 0;
                 m->source = ((s32 *)sp_ModelFile)[1] + (u8 *)D_1F8002F8[15];
-                obj->unkA = 21;
-                obj->unk7 = 0;
+                obj->drawMode = 21;
+                obj->substate3 = 0;
             }
             return 1;
         }
@@ -2276,24 +2276,24 @@ void x06_PosSpriteRelCamDraw(Obj *obj) {
 
     switch (state) {
     case 0:
-        obj->unkD = 0;
-        obj->unk1E = 14;
+        obj->renderFlags = 0;
+        obj->tpage = 14;
 #ifdef VERSION_EU
         obj->y.h.i += 96;
 #endif
         obj->anim = D_801221D4[obj->subtype];
         obj->depth = 3;
         obj->model = D_1F8002C8[3];
-        obj->unk30 = obj->x.h.i;
-        obj->unk34 = obj->y.h.i;
+        obj->originX = obj->x.h.i;
+        obj->originY = obj->y.h.i;
         obj->state++;
         break;
     case 1:
-        x = (s16)(obj->unk30 - D_1F800176 + ((D_800A38DC >> 8) * 4)) >> 3;
+        x = (s16)(obj->originX - D_1F800176 + ((D_800A38DC >> 8) * 4)) >> 3;
 #ifdef VERSION_EU
-        y = (s16)(obj->unk34 - D_1F80017A[6] - ((D_800A38D8 >> 8) * 8)) >> 2;
+        y = (s16)(obj->originY - D_1F80017A[6] - ((D_800A38D8 >> 8) * 8)) >> 2;
 #else
-        y = (s16)(obj->unk34 - D_1F80017A[0] - ((D_800A38D8 >> 8) * 8)) >> 2;
+        y = (s16)(obj->originY - D_1F80017A[0] - ((D_800A38D8 >> 8) * 8)) >> 2;
 #endif
         /* The scalar Z store keeps both camera reads ahead of the position writes. */
         *(s16 *)((u8 *)obj + 0x1A) = 0;
@@ -2971,16 +2971,16 @@ void x06_DrawSpriteParts(Obj *obj) {
 
             if (Gfx_IsQuadOnScreen((u8 *)quad)) {
                 ((u8 *)quad)[7] = 0x2D;
-                SetSemiTrans(quad, obj->unkD >> 7);
+                SetSemiTrans(quad, obj->renderFlags >> 7);
                 quad->uv0 = part->uv0;
                 quad->uv1 = part->uv1;
                 quad->uv2 = part->uv2;
                 quad->uv3 = part->uv3;
-                ((u16 *)&quad->uv1)[1] += obj->unk1E;
-                if (obj->unkD & 1) {
-                    ((u16 *)&quad->uv0)[1] = obj->unk8;
+                ((u16 *)&quad->uv1)[1] += obj->tpage;
+                if (obj->renderFlags & 1) {
+                    ((u16 *)&quad->uv0)[1] = obj->clut;
                 }
-                if (obj->unkB) {
+                if (obj->fixedDepth) {
                     u32 flag = 0x09000000;
                     s32 offset = obj->depth * 4;
                     /* Keep the table base in v0 for the offset-first addition. */
@@ -3081,16 +3081,16 @@ void x06_ScaleAnimFrameDrawVis(Obj *obj) {
 
             if (Gfx_IsQuadOnScreen((u8 *)quad)) {
                 ((u8 *)quad)[7] = 0x2D;
-                SetSemiTrans(quad, obj->unkD >> 7);
+                SetSemiTrans(quad, obj->renderFlags >> 7);
                 quad->uv0 = part->uv0;
                 quad->uv1 = part->uv1;
                 quad->uv2 = part->uv2;
                 quad->uv3 = part->uv3;
-                ((u16 *)&quad->uv1)[1] += obj->unk1E;
-                if (obj->unkD & 1) {
-                    ((u16 *)&quad->uv0)[1] = obj->unk8;
+                ((u16 *)&quad->uv1)[1] += obj->tpage;
+                if (obj->renderFlags & 1) {
+                    ((u16 *)&quad->uv0)[1] = obj->clut;
                 }
-                if (obj->unkB) {
+                if (obj->fixedDepth) {
                     u32 flag = 0x09000000;
                     s32 offset = obj->depth * 4;
                     /* Keep the table base in v0 for the offset-first addition. */
@@ -3236,16 +3236,16 @@ void x06_DrawSpritePartsRotated(Obj *obj) {
 
             if (Gfx_IsQuadOnScreen((u8 *)quad)) {
                 ((u8 *)quad)[7] = 0x2D;
-                SetSemiTrans(quad, obj->unkD >> 7);
+                SetSemiTrans(quad, obj->renderFlags >> 7);
                 quad->uv0 = part->uv0;
                 quad->uv1 = part->uv1;
                 quad->uv2 = part->uv2;
                 quad->uv3 = part->uv3;
-                ((u16 *)&quad->uv1)[1] += obj->unk1E;
-                if (obj->unkD & 1) {
-                    ((u16 *)&quad->uv0)[1] = obj->unk8;
+                ((u16 *)&quad->uv1)[1] += obj->tpage;
+                if (obj->renderFlags & 1) {
+                    ((u16 *)&quad->uv0)[1] = obj->clut;
                 }
-                if (obj->unkB) {
+                if (obj->fixedDepth) {
                     u32 flag = 0x09000000;
                     s32 offset = obj->depth * 4;
                     /* Keep the table base in v0 for the offset-first addition. */
@@ -3371,16 +3371,16 @@ void x06_DrawSpritePartsScaled(Obj *obj) {
 
             if (Gfx_IsQuadOnScreen((u8 *)quad)) {
                 ((u8 *)quad)[7] = 0x2D;
-                SetSemiTrans(quad, obj->unkD >> 7);
+                SetSemiTrans(quad, obj->renderFlags >> 7);
                 quad->uv0 = part->uv0;
                 quad->uv1 = part->uv1;
                 quad->uv2 = part->uv2;
                 quad->uv3 = part->uv3;
-                ((u16 *)&quad->uv1)[1] += obj->unk1E;
-                if (obj->unkD & 1) {
-                    ((u16 *)&quad->uv0)[1] = obj->unk8;
+                ((u16 *)&quad->uv1)[1] += obj->tpage;
+                if (obj->renderFlags & 1) {
+                    ((u16 *)&quad->uv0)[1] = obj->clut;
                 }
-                if (obj->unkB) {
+                if (obj->fixedDepth) {
                     u32 flag = 0x09000000;
                     s32 offset = obj->depth * 4;
                     /* Keep the table base in v0 for the offset-first addition. */
@@ -3463,11 +3463,11 @@ void x06_TriggerContactReactDecLinked(Obj *obj, Obj *other) {
         overlap = 0;
         goto checked;
     }
-    if ((u16)((obj->xRef->h.i - other->xRef->h.i) + (obj->unk6C + other->unk6C)) > obj->unk6E + other->unk6E) {
+    if ((u16)((obj->xRef->h.i - other->xRef->h.i) + (obj->boxHalfW + other->boxHalfW)) > obj->boxW + other->boxW) {
         overlap = 0;
         goto checked;
     }
-    overlap = (u16)((obj->y.h.i - other->y.h.i) + (obj->unk70 + other->unk70)) <= obj->unk72 + other->unk72;
+    overlap = (u16)((obj->y.h.i - other->y.h.i) + (obj->boxHalfH + other->boxHalfH)) <= obj->boxH + other->boxH;
 checked:
 #ifdef VERSION_JP
     if (overlap) {

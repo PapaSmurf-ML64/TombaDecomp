@@ -17,7 +17,7 @@ void x00_CountDownEventRestorePlayers(Obj *obj) {
             obj->substate2++;
             /* fall through */
         case 1:
-            obj->unk34++;
+            obj->originY++;
             if (--obj->timer == 0) {
                 u8 *state;
 
@@ -36,13 +36,13 @@ void x00_CountDownEventRestorePlayers(Obj *obj) {
         }
         break;
     case 5:
-        if (D_8009C116 == 255 && g_PlayerY >= -199 && g_Player.unk69 && D_800A539C != 1) {
+        if (D_8009C116 == 255 && g_PlayerY >= -199 && g_Player.hitFlag && D_800A539C != 1) {
             obj->substate = 1;
             obj->substate2 = 0;
         }
         break;
     case 6:
-        obj->unk34 = 84;
+        obj->originY = 84;
         break;
     }
 }
@@ -54,66 +54,66 @@ void x00_PosSpriteRelCamCycle(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
-        obj->unkD = 0x80;
+        obj->renderFlags = 0x80;
         obj->dirFlags = 1;
-        obj->unk1E = 11;
-        obj->unkA = 7;
+        obj->tpage = 11;
+        obj->drawMode = 7;
         obj->z.h.i = 200;
         obj->depth = 0;
-        obj->unk30 = obj->x.h.i;
-        obj->unk34 = obj->y.h.i;
+        obj->originX = obj->x.h.i;
+        obj->originY = obj->y.h.i;
         switch (obj->subtype) {
         case 0:
             obj->anim = D_8013A5EC[0];
             break;
         case 1:
-            obj->unkD = 1;
+            obj->renderFlags = 1;
             obj->anim = D_8013A5EC[1];
             obj->timer = 10;
-            obj->unk22 = 0;
+            obj->timer2 = 0;
             break;
         case 2:
             obj->anim = D_8013A5EC[2 + obj->variant];
             break;
         case 3:
-            obj->unkD = 0x81;
+            obj->renderFlags = 0x81;
             obj->anim = D_8013A5EC[5];
             obj->timer = 10;
-            obj->unk22 = 0;
+            obj->timer2 = 0;
             break;
         case 4:
             obj->anim = D_8013A5EC[6];
-            obj->unk1E = 9;
-            obj->unkD = 0;
+            obj->tpage = 9;
+            obj->renderFlags = 0;
             obj->timer = 10;
-            obj->unk22 = 0;
+            obj->timer2 = 0;
             obj->dirFlags = 1;
             obj->substate2 = 0;
             break;
         case 5:
             obj->anim = D_8013A5EC[7];
             obj->z.h.i = 0;
-            obj->unkD = 1;
-            obj->unk8 = GetClut(128, 511);
+            obj->renderFlags = 1;
+            obj->clut = GetClut(128, 511);
             obj->dirFlags = 1;
-            obj->unk1E = 7;
+            obj->tpage = 7;
             obj->depth = 10;
             break;
         case 6:
             obj->z.h.i = 0;
             obj->anim = D_8013A5EC[8];
-            obj->unkD = 1;
-            obj->unk8 = GetClut(128, 511);
+            obj->renderFlags = 1;
+            obj->clut = GetClut(128, 511);
             obj->dirFlags = 1;
-            obj->unk1E = 7;
+            obj->tpage = 7;
             obj->depth = 10;
             break;
         case 7:
             obj->anim = D_8013A5EC[9];
-            obj->unkD = 1;
-            obj->unk8 = GetClut(128, 511);
+            obj->renderFlags = 1;
+            obj->clut = GetClut(128, 511);
             obj->dirFlags = 1;
-            obj->unk1E = 7;
+            obj->tpage = 7;
             break;
         }
         obj->model = D_1F8002D4[0];
@@ -123,23 +123,23 @@ void x00_PosSpriteRelCamCycle(Obj *obj) {
         obj->inView = 1;
         /* Finish the X update before loading the Y offset. */
         do {
-            obj->x.h.i = obj->unk30 - D_1F800176;
+            obj->x.h.i = obj->originX - D_1F800176;
         } while (0);
-        obj->y.h.i = obj->unk34 - D_1F800186;
+        obj->y.h.i = obj->originY - D_1F800186;
         ObjList3_Push(obj);
         switch (obj->subtype) {
         case 1:
             if (--obj->timer == 0) {
                 obj->timer = 10;
-                obj->unk22 ^= 1;
-                obj->unk8 = GetClut(208, 493 + obj->unk22);
+                obj->timer2 ^= 1;
+                obj->clut = GetClut(208, 493 + obj->timer2);
             }
             break;
         case 3:
             if (--obj->timer == 0) {
                 obj->timer = 10;
-                obj->unk22 ^= 1;
-                obj->unk8 = GetClut(224, 493 + obj->unk22);
+                obj->timer2 ^= 1;
+                obj->clut = GetClut(224, 493 + obj->timer2);
             }
             break;
         case 4:
@@ -164,11 +164,11 @@ void x00_AnimLargeSpriteTimerExpires(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
-        obj->unkA = 1;
+        obj->drawMode = 1;
         obj->scale = 0x1400;
         obj->dirFlags = 1;
-        obj->unkD = 0;
-        obj->unk1E = 12;
+        obj->renderFlags = 0;
+        obj->tpage = 12;
         obj->model = D_1F8002D4[0];
         obj->depth = 0;
         obj->anim = D_8013A464;
@@ -207,9 +207,9 @@ void x00_InitSpriteInTwoSteps(Obj *obj) {
             void *animation = D_8013A478;
             u8 next = ((volatile Obj *)obj)->substate;
 
-            obj->unk1E = 1;
-            obj->unkA = 2;
-            obj->unkD = 0;
+            obj->tpage = 1;
+            obj->drawMode = 2;
+            obj->renderFlags = 0;
             obj->onFlaggedCell = 0;
             obj->depth = 5;
             obj->dirFlags = 0;
@@ -222,7 +222,7 @@ void x00_InitSpriteInTwoSteps(Obj *obj) {
             obj->state = state + 1;
             obj->substate = 0;
             obj->substate2 = 0;
-            obj->unk7 = 0;
+            obj->substate3 = 0;
             break;
         }
         break;
@@ -250,16 +250,16 @@ void x00_DecodeSubtypePalScaleAngle(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
-        obj->unk1E = 7;
-        obj->unkD = 0;
+        obj->tpage = 7;
+        obj->renderFlags = 0;
         if (D_801379DC[obj->subtype]) {
-            obj->unkD = 1;
-            obj->unk8 = GetClut(D_801379D4[obj->subtype], D_801379DC[obj->subtype] + obj->variant);
+            obj->renderFlags = 1;
+            obj->clut = GetClut(D_801379D4[obj->subtype], D_801379DC[obj->subtype] + obj->variant);
         }
         obj->model = D_1F8002D4[4];
         obj->anim = *D_801379C4[obj->subtype];
         /* Volatile stores keep the scale adjustment in each branch. */
-        scale = *(u8 *)&obj->unk6C >> 4;
+        scale = *(u8 *)&obj->boxHalfW >> 4;
         if (scale < 12) {
             obj->scale = 4096 + (scale << 10);
             *(volatile s16 *)&obj->animIndex = (u8)scale;
@@ -267,7 +267,7 @@ void x00_DecodeSubtypePalScaleAngle(Obj *obj) {
             obj->scale = 4096 - ((scale - 11) << 9);
             *(volatile s16 *)&obj->animIndex = -((scale - 11) >> 1);
         }
-        angle = *(u8 *)&obj->unk6C & 15;
+        angle = *(u8 *)&obj->boxHalfW & 15;
         if (angle < 8) obj->rot = angle << 2;
         else obj->rot = (-((angle - 7) << 5) / 8) & 255;
         break;
@@ -387,10 +387,10 @@ void x00_InitSpriteEventFlagPermits(Obj *obj) {
             u8 variant;
 
             obj->state = state + 1;
-            obj->unk1E = 8;
+            obj->tpage = 8;
             model = D_1F8002D4[0];
             variant = obj->variant;
-            obj->unkD = 0;
+            obj->renderFlags = 0;
             obj->model = model;
             obj->anim = D_8013A4B0[variant];
         }
@@ -448,18 +448,18 @@ void x00_SwingLinkedObjsTblAngles(Obj *obj) {
             SWING(obj)->dz = 0;
             bounds = D_80137B18[obj->subtype];
             for (;;) {
-                part->unk2C = index++;
-                part->unk28 = obj;
+                part->animTimer = index++;
+                part->moveTable = obj;
                 part->onFlaggedCell = 0;
-                part->unk69 = 0;
+                part->hitFlag = 0;
                 SWING(part)->action = 0;
                 SWING(part)->frame = 105;
-                part->unk6C = *bounds++;
-                part->unk6E = *bounds++;
-                part->unk70 = *bounds++;
-                part->unk72 = *bounds++;
-                part->unk84 = 4096;
-                part->unk88 = 4096;
+                part->boxHalfW = *bounds++;
+                part->boxW = *bounds++;
+                part->boxHalfH = *bounds++;
+                part->boxH = *bounds++;
+                part->rotX = 4096;
+                part->rotY = 4096;
                 part->rot = 4096;
                 if (!part->child && (obj->subtype < 2 || obj->subtype == 3)) {
                     child = Actor_AllocEnemy();
@@ -496,7 +496,7 @@ void x00_SwingLinkedObjsTblAngles(Obj *obj) {
                 Sound_PlayGetChannel(45);
             }
             update = 0;
-            if (obj->unk69 == 1) {
+            if (obj->hitFlag == 1) {
                 update = 1;
                 SWING(obj)->action = 1;
                 SWING(obj)->timer = 1;
@@ -513,7 +513,7 @@ void x00_SwingLinkedObjsTblAngles(Obj *obj) {
             x = obj->x.w;
             y = obj->y.w;
             z = obj->z.w;
-            obj->unk69 = 0;
+            obj->hitFlag = 0;
             obj->onFlaggedCell = 0;
             matrix.t[0] = 0;
             matrix.t[1] = 0;
@@ -535,8 +535,8 @@ void x00_SwingLinkedObjsTblAngles(Obj *obj) {
                 }
                 RotMatrix(rotation, &matrix);
                 if (!part->child) {
-                    part->unk84 = rotation[0];
-                    part->unk88 = rotation[1];
+                    part->rotX = rotation[0];
+                    part->rotY = rotation[1];
                     part->rot = rotation[2] * 2 - 4096;
                 }
                 in[0] = SWING(part)->dx;
@@ -612,15 +612,15 @@ void x00_ChainSwing(Obj *obj) {
             y = obj->y.w;
             z = obj->z.w;
             obj->timer = 0;
-            obj->unk30 = 0;
-            obj->unk34 = 0;
-            obj->unk38 = 0;
+            obj->originX = 0;
+            obj->originY = 0;
+            obj->originZ = 0;
             SWAY(obj)->contact = 0;
             for (;;) {
-                part->unk2C = index++;
-                part->unk28 = D_800771FC;
+                part->animTimer = index++;
+                part->moveTable = D_800771FC;
                 part->onFlaggedCell = 0;
-                part->unk69 = 0;
+                part->hitFlag = 0;
                 part->animSelect = 0;
                 part->unkB6 = 0;
                 part->unkB8 = 0;
@@ -633,17 +633,17 @@ void x00_ChainSwing(Obj *obj) {
                 SWAY(part)->rollAmp = 0;
                 SWAY(part)->pitch = 0;
                 SWAY(part)->roll = 0;
-                part->unk84 = 4096;
-                part->unk88 = 4096;
+                part->rotX = 4096;
+                part->rotY = 4096;
                 part->rot = 4096;
 #ifndef VERSION_JP
                 part->unkA4 = 0;
 #endif
                 if (!part->child) {
-                    part->unk6C = 16;
-                    part->unk6E = 32;
-                    part->unk70 = 16;
-                    part->unk72 = 30;
+                    part->boxHalfW = 16;
+                    part->boxW = 32;
+                    part->boxHalfH = 16;
+                    part->boxH = 30;
 #ifdef VERSION_JP
                     part->unkA4 = 0;
 #endif
@@ -652,9 +652,9 @@ void x00_ChainSwing(Obj *obj) {
                 }
                 part = part->child;
                 if (!part) break;
-                prev->unk30 = part->x.w - x;
-                prev->unk34 = part->y.w - y;
-                prev->unk38 = part->z.w - z;
+                prev->originX = part->x.w - x;
+                prev->originY = part->y.w - y;
+                prev->originZ = part->z.w - z;
                 x = part->x.w;
                 y = part->y.w;
                 z = part->z.w;
@@ -670,7 +670,7 @@ void x00_ChainSwing(Obj *obj) {
                 if (!part->child) {
                     obj->dirFlags = part->dirFlags;
                     update = 0;
-                    switch (part->unk69) {
+                    switch (part->hitFlag) {
                     case 1:
                         if (!obj->unkB6) {
                             update = 1;
@@ -682,7 +682,7 @@ void x00_ChainSwing(Obj *obj) {
                             }
                             obj->unkB6 = 4;
                         }
-                        part->unk69 = 0;
+                        part->hitFlag = 0;
                         break;
                     case 4:
                         if (!obj->unkB6) {
@@ -691,7 +691,7 @@ void x00_ChainSwing(Obj *obj) {
                             else obj->animSelect = 4;
                             obj->unkB6 = 4;
                         }
-                        part->unk69 = 0;
+                        part->hitFlag = 0;
                         break;
                     default:
                         if (obj->unkB6) obj->unkB6--;
@@ -717,7 +717,7 @@ void x00_ChainSwing(Obj *obj) {
                         part->onFlaggedCell = 0;
                         break;
                     }
-                    SWAY(obj)->contact = part->unk69;
+                    SWAY(obj)->contact = part->hitFlag;
                     break;
                 }
                 part = part->child;
@@ -779,14 +779,14 @@ void x00_ChainSwing(Obj *obj) {
                 rotation[1] = 0;
                 rotation[2] = Math_SinTableScale(SWAY(obj)->roll, 15) * (SWAY(obj)->rollAmp >> 2) / *rollDiv;
                 RotMatrix(rotation, &matrix);
-                part->unk84 = rotation[0];
-                part->unk88 = rotation[1];
+                part->rotX = rotation[0];
+                part->rotY = rotation[1];
                 part->rot = rotation[2];
                 pitchDiv++;
                 rollDiv++;
-                in[0] = part->unk30;
-                in[1] = part->unk34;
-                in[2] = part->unk38;
+                in[0] = part->originX;
+                in[1] = part->originY;
+                in[2] = part->originZ;
                 ApplyMatrixLV(&matrix, in, out);
                 x += out[0];
                 y += out[1];
@@ -874,10 +874,10 @@ void x00_StartRotSeqContactTip(Obj *obj) {
                 ANGLES(part)->yawDiv = D_80137C4C[obj->subtype];
                 ANGLES(part)->rollDiv = D_80137C8C[obj->subtype];
                 if (!part->child) {
-                    part->unk6C = 20;
-                    part->unk6E = 40;
-                    part->unk70 = 15;
-                    part->unk72 = 30;
+                    part->boxHalfW = 20;
+                    part->boxW = 40;
+                    part->boxHalfH = 15;
+                    part->boxH = 30;
                     ANGLES(part)->tilt = D_80137B8C;
                     if (obj->subtype == 4) {
                         child = Actor_AllocEnemy();
@@ -900,9 +900,9 @@ void x00_StartRotSeqContactTip(Obj *obj) {
                 }
                 part = part->child;
                 if (!part) break;
-                prev->unk30 = part->x.w - x;
-                prev->unk34 = part->y.w - y;
-                prev->unk38 = part->z.w - z;
+                prev->originX = part->x.w - x;
+                prev->originY = part->y.w - y;
+                prev->originZ = part->z.w - z;
                 x = part->x.w;
                 y = part->y.w;
                 z = part->z.w;
@@ -922,13 +922,13 @@ void x00_StartRotSeqContactTip(Obj *obj) {
         for (;;) {
             if (!part->child) {
                 update = 0;
-                switch (part->unk69) {
+                switch (part->hitFlag) {
                 case 1:
                 case 3:
                 case 4:
                     if (!obj->unkB6) {
                         update = 1;
-                        obj->animSelect = part->unk69;
+                        obj->animSelect = part->hitFlag;
                         obj->unkB6 = 4;
                     }
                     break;
@@ -949,7 +949,7 @@ void x00_StartRotSeqContactTip(Obj *obj) {
                     }
                     break;
                 }
-                part->unk69 = 0;
+                part->hitFlag = 0;
                 part->onFlaggedCell = 0;
                 obj->dirFlags = part->dirFlags;
                 break;
@@ -999,13 +999,13 @@ void x00_StartRotSeqContactTip(Obj *obj) {
             if (!part->subtype) rotation[2] += 3796;
             RotMatrix(rotation, &matrix);
             if (!part->child) {
-                part->unk84 = D_80137CCC[part->subtype][0] + rotation[0];
-                part->unk88 = D_80137CCE[part->subtype][0] + rotation[1];
+                part->rotX = D_80137CCC[part->subtype][0] + rotation[0];
+                part->rotY = D_80137CCE[part->subtype][0] + rotation[1];
                 part->rot = D_80137CD0[part->subtype][0] + rotation[2] + *angles->tilt;
                 if (!part->subtype) part->rot += 300;
             } else {
-                part->unk84 = rotation[0];
-                part->unk88 = rotation[1];
+                part->rotX = rotation[0];
+                part->rotY = rotation[1];
                 part->rot = rotation[2];
             }
             if ((u16)*++angles->pitch == 0x8000) angles->pitch--;
@@ -1015,9 +1015,9 @@ void x00_StartRotSeqContactTip(Obj *obj) {
             pitchDiv++;
             yawDiv++;
             rollDiv++;
-            in[0] = part->unk30;
-            in[1] = part->unk34;
-            in[2] = part->unk38;
+            in[0] = part->originX;
+            in[1] = part->originY;
+            in[2] = part->originZ;
             ApplyMatrixLV(&matrix, in, out);
             x += out[0];
             y += out[1];
@@ -1053,23 +1053,23 @@ void x00_InitCfgObjDispatchUpdate(Obj *obj) {
         u8 next;
         u16 velocity;
 
-        obj->unk6C = *config++;
-        obj->unk6E = *config++;
-        obj->unk70 = *config++;
+        obj->boxHalfW = *config++;
+        obj->boxW = *config++;
+        obj->boxHalfH = *config++;
         obj->velX2 = *config;
-        obj->unk72 = *config++;
+        obj->boxH = *config++;
         obj->unkA5 = *config++;
         obj->unkA6 = *config++;
-        obj->unk2C = *config;
+        obj->animTimer = *config;
         /* Keep the state read ahead of the last configuration halfword. */
         next = *(volatile u8 *)&obj->state;
         velocity = config[1];
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->rotX = 0;
+        obj->rotY = 0;
         obj->rot = 0;
         obj->dirFlags = 128;
         obj->timer = 0;
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         obj->state = next + 1;
         obj->velY2 = velocity;
         break;
@@ -1197,7 +1197,7 @@ void x00_AdjustThreeAnglesStartingSecond(Obj *obj) {
         first = obj->child->child;
         child = first->child;
         tip = child->child;
-        contacts = first->unk69 | ((tip->unk69 << 2) | (child->unk69 << 1));
+        contacts = first->hitFlag | ((tip->hitFlag << 2) | (child->hitFlag << 1));
         switch (contacts) {
         case 0:
             obj->timer = 0;
@@ -1324,7 +1324,7 @@ void x00_AdjustThreeChildAnglesContacts(Obj *obj) {
         first = obj->child;
         child = first->child;
         tip = child->child;
-        contacts = first->unk69 | ((tip->unk69 << 2) | (child->unk69 << 1));
+        contacts = first->hitFlag | ((tip->hitFlag << 2) | (child->hitFlag << 1));
         switch (contacts) {
         case 0:
             obj->timer = 0;
@@ -1450,7 +1450,7 @@ void x00_AdjustThreeLinkedAnglesContact(Obj *obj) {
     case 1:
         child = obj->child;
         tip = child->child;
-        contacts = obj->unk69 | ((tip->unk69 << 2) | (child->unk69 << 1));
+        contacts = obj->hitFlag | ((tip->hitFlag << 2) | (child->hitFlag << 1));
         switch (contacts) {
         case 0:
             obj->timer = 0;
@@ -1574,13 +1574,13 @@ void x00_PosChildDispatchSubtypeUpdate(Obj *obj) {
     x = (distance * D_8007DB88[obj->dirFlags]) << 4;
     child = obj->child;
     child->y.w = obj->y.w + y + (obj->velY2 << 16);
-    obj->unk34 = child->y.h.i;
+    obj->originY = child->y.h.i;
     child->x.w = obj->x.w + x;
-    obj->unk30 = child->x.h.i;
+    obj->originX = child->x.h.i;
     /* Separate signed shifts and the repeated store preserve the extents. */
-    obj->unk6E = x < 0 ? -x >> 16 : x >> 16;
-    obj->unk6C = obj->unk6E = obj->unk6E;
-    obj->unk72 = obj->velX2 + (y < 0 ? -y >> 16 : y >> 16);
+    obj->boxW = x < 0 ? -x >> 16 : x >> 16;
+    obj->boxHalfW = obj->boxW = obj->boxW;
+    obj->boxH = obj->velX2 + (y < 0 ? -y >> 16 : y >> 16);
     switch (obj->subtype) {
     case 0:
         x00_AdjustThreeLinkedAnglesContact(obj);
@@ -1606,12 +1606,12 @@ void x00_PosChildUpdateBounds(Obj *obj) {
     x = (distance * D_8007DB88[obj->dirFlags]) << 4;
     child = obj->child;
     child->y.w = obj->y.w + y + (obj->velY2 << 16);
-    obj->unk34 = child->y.h.i;
+    obj->originY = child->y.h.i;
     child->x.w = obj->x.w + x;
-    obj->unk30 = child->x.h.i;
-    obj->unk6E = x < 0 ? -x >> 16 : x >> 16;
-    obj->unk6C = obj->unk6E = obj->unk6E;
-    obj->unk72 = obj->velX2 + (y < 0 ? -y >> 16 : y >> 16);
+    obj->originX = child->x.h.i;
+    obj->boxW = x < 0 ? -x >> 16 : x >> 16;
+    obj->boxHalfW = obj->boxW = obj->boxW;
+    obj->boxH = obj->velX2 + (y < 0 ? -y >> 16 : y >> 16);
 }
 
 /* Apply the horizontal offset and vertical oscillation to the child. */
@@ -1626,12 +1626,12 @@ void x00_ApplyHorizOffsetVertOsc(Obj *obj) {
     x = distance << 16;
     child = obj->child;
     child->y.w = obj->y.w + y + (obj->velY2 << 16);
-    obj->unk34 = child->y.h.i;
+    obj->originY = child->y.h.i;
     child->x.w = obj->x.w + x;
-    obj->unk30 = child->x.h.i;
-    obj->unk6E = x < 0 ? -x >> 16 : x >> 16;
-    obj->unk6C = obj->unk6E = obj->unk6E;
-    obj->unk72 = obj->velX2 + (y < 0 ? -y >> 16 : y >> 16);
+    obj->originX = child->x.h.i;
+    obj->boxW = x < 0 ? -x >> 16 : x >> 16;
+    obj->boxHalfW = obj->boxW = obj->boxW;
+    obj->boxH = obj->velX2 + (y < 0 ? -y >> 16 : y >> 16);
 }
 
 /* Project the signed distance two steps ahead of the rotation and update the bounds. */
@@ -1643,11 +1643,11 @@ void x00_ProjectSignedDistTwoSteps(Obj *obj) {
     distance = obj->unkA5;
     y = (distance * D_8007D788[obj->dirFlags + 2]) << 4;
     x = (distance * D_8007DB88[obj->dirFlags + 2]) << 4;
-    obj->unk34 = (obj->y.w + y) >> 16;
-    obj->unk30 = (obj->x.w + x) >> 16;
-    obj->unk6E = x < 0 ? -x >> 16 : x >> 16;
-    obj->unk6C = obj->unk6E = obj->unk6E;
-    obj->unk72 = obj->velX2 + (y < 0 ? -y >> 16 : y >> 16);
+    obj->originY = (obj->y.w + y) >> 16;
+    obj->originX = (obj->x.w + x) >> 16;
+    obj->boxW = x < 0 ? -x >> 16 : x >> 16;
+    obj->boxHalfW = obj->boxW = obj->boxW;
+    obj->boxH = obj->velX2 + (y < 0 ? -y >> 16 : y >> 16);
 }
 
 /* Project the signed distance along the rotation and update the bounds. */
@@ -1659,11 +1659,11 @@ void x00_ProjectSignedDistRotUpdate(Obj *obj) {
     distance = obj->unkA5;
     y = (distance * D_8007D788[obj->dirFlags]) << 4;
     x = (distance * D_8007DB88[obj->dirFlags]) << 4;
-    obj->unk34 = (obj->y.w + y) >> 16;
-    obj->unk30 = (obj->x.w + x) >> 16;
-    obj->unk6E = x < 0 ? -x >> 16 : x >> 16;
-    obj->unk6C = obj->unk6E = obj->unk6E;
-    obj->unk72 = obj->velX2 + (y < 0 ? -y >> 16 : y >> 16);
+    obj->originY = (obj->y.w + y) >> 16;
+    obj->originX = (obj->x.w + x) >> 16;
+    obj->boxW = x < 0 ? -x >> 16 : x >> 16;
+    obj->boxHalfW = obj->boxW = obj->boxW;
+    obj->boxH = obj->velX2 + (y < 0 ? -y >> 16 : y >> 16);
 }
 
 /* Turn within the trigger region and reset once the event flag is set. */
@@ -1680,23 +1680,23 @@ void x00_TurnTriggerRegionResetEvent(Obj *obj) {
             D_800A543A != 1) {
 #endif
             if (D_800A543A == 2) {
-                obj->unk88 = 0;
+                obj->rotY = 0;
                 obj->substate2++;
             } else if (!D_8009BCA2 && D_8009C618 < 3 && D_1F800172 > 0) {
                 obj->substate2 = 3;
-                obj->unk88 = 0xA00;
+                obj->rotY = 0xA00;
             }
         }
         break;
     case 1:
-        obj->unk88 = (obj->unk88 - 32) & 0xFFF;
-        if (obj->unk88 <= 0xA00) obj->substate2++;
+        obj->rotY = (obj->rotY - 32) & 0xFFF;
+        if (obj->rotY <= 0xA00) obj->substate2++;
         break;
     case 2:
         break;
     case 3:
-        obj->unk88 = (obj->unk88 + 32) & 0xFFF;
-        if (!obj->unk88) obj->substate2++;
+        obj->rotY = (obj->rotY + 32) & 0xFFF;
+        if (!obj->rotY) obj->substate2++;
         break;
     case 4:
         if (D_8009BCA2) obj->substate2 = 0;
@@ -1709,8 +1709,8 @@ void x00_RotSubtypeTriggerSeqVis(Obj *obj) {
     switch (obj->state) {
     case 0:
         obj->state++;
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->rotX = 0;
+        obj->rotY = 0;
         obj->rot = 0;
 #ifndef VERSION_JP
         obj->unkA4 = 0;
@@ -1729,8 +1729,8 @@ void x00_RotSubtypeTriggerSeqVis(Obj *obj) {
                 }
                 break;
             case 1:
-                obj->unk88 = (obj->unk88 - 16) & 0xFFF;
-                if (obj->unk88 <= 0xC00) obj->substate2++;
+                obj->rotY = (obj->rotY - 16) & 0xFFF;
+                if (obj->rotY <= 0xC00) obj->substate2++;
                 break;
             case 2:
                 break;
@@ -1745,17 +1745,17 @@ void x00_RotSubtypeTriggerSeqVis(Obj *obj) {
             switch (obj->substate2) {
             case 0:
                 obj->substate2 = obj->parent->substate2;
-                if (obj->substate2 == 3) obj->unk88 = 0x600;
+                if (obj->substate2 == 3) obj->rotY = 0x600;
                 break;
             case 1:
-                obj->unk88 = (obj->unk88 + 32) & 0xFFF;
-                if (obj->unk88 >= 0x600) obj->substate2++;
+                obj->rotY = (obj->rotY + 32) & 0xFFF;
+                if (obj->rotY >= 0x600) obj->substate2++;
                 break;
             case 2:
                 break;
             case 3:
-                obj->unk88 = (obj->unk88 - 32) & 0xFFF;
-                if (!obj->unk88) obj->substate2 = 0;
+                obj->rotY = (obj->rotY - 32) & 0xFFF;
+                if (!obj->rotY) obj->substate2 = 0;
                 break;
             }
             break;
@@ -1769,12 +1769,12 @@ void x00_RotSubtypeTriggerSeqVis(Obj *obj) {
                     }
                     break;
                 case 1:
-                    obj->unk88 = (obj->unk88 + 16) & 0xFFF;
-                    if (obj->unk88 >= 0x400) obj->substate2++;
+                    obj->rotY = (obj->rotY + 16) & 0xFFF;
+                    if (obj->rotY >= 0x400) obj->substate2++;
                     break;
                 case 2:
                     if (!obj->inView) {
-                        obj->unk88 = 0;
+                        obj->rotY = 0;
                         obj->substate2 = 0;
                     }
                     break;
@@ -1787,8 +1787,8 @@ void x00_RotSubtypeTriggerSeqVis(Obj *obj) {
                 if (*(u16 *)&D_800A539C == 0x300) obj->substate2++;
                 break;
             case 1:
-                obj->unk88 = (obj->unk88 + 32) & 0xFFF;
-                if (obj->unk88 >= 0x600) obj->substate2++;
+                obj->rotY = (obj->rotY + 32) & 0xFFF;
+                if (obj->rotY >= 0x600) obj->substate2++;
                 break;
             case 2:
                 obj->substate2++;
@@ -1805,8 +1805,8 @@ void x00_RotSubtypeTriggerSeqVis(Obj *obj) {
                 obj->substate2 = obj->parent->substate2;
                 break;
             case 1:
-                obj->unk88 = (obj->unk88 - 32) & 0xFFF;
-                if (obj->unk88 <= 0xA00) obj->substate2++;
+                obj->rotY = (obj->rotY - 32) & 0xFFF;
+                if (obj->rotY <= 0xA00) obj->substate2++;
                 break;
             case 2:
                 break;
@@ -1819,24 +1819,24 @@ void x00_RotSubtypeTriggerSeqVis(Obj *obj) {
                     if ((u16)(obj->xRef->h.i - sp_CameraX + 32) <= 64) {
                         /* Finish both stores before the event flag check. */
                         do {
-                            obj->unk88 = 0;
+                            obj->rotY = 0;
                             obj->substate2 = 1;
                         } while (0);
                         if (!D_8009BCA2) {
                             obj->substate2 = 3;
-                            obj->unk88 = 0xA00;
+                            obj->rotY = 0xA00;
                         }
                     }
                     break;
                 case 1:
-                    obj->unk88 = (obj->unk88 - 32) & 0xFFF;
-                    if (obj->unk88 <= 0xA00) obj->substate2++;
+                    obj->rotY = (obj->rotY - 32) & 0xFFF;
+                    if (obj->rotY <= 0xA00) obj->substate2++;
                     break;
                 case 2:
                     break;
                 case 3:
-                    obj->unk88 = (obj->unk88 + 32) & 0xFFF;
-                    if (!obj->unk88) obj->substate2 = 0;
+                    obj->rotY = (obj->rotY + 32) & 0xFFF;
+                    if (!obj->rotY) obj->substate2 = 0;
                     break;
                 }
             }
@@ -1845,17 +1845,17 @@ void x00_RotSubtypeTriggerSeqVis(Obj *obj) {
             switch (obj->substate2) {
             case 0:
                 obj->substate2 = obj->parent->substate2;
-                if (obj->substate2 == 3) obj->unk88 = 0x600;
+                if (obj->substate2 == 3) obj->rotY = 0x600;
                 break;
             case 1:
-                obj->unk88 = (obj->unk88 + 32) & 0xFFF;
-                if (obj->unk88 >= 0x600) obj->substate2++;
+                obj->rotY = (obj->rotY + 32) & 0xFFF;
+                if (obj->rotY >= 0x600) obj->substate2++;
                 break;
             case 2:
                 break;
             case 3:
-                obj->unk88 = (obj->unk88 - 32) & 0xFFF;
-                if (!obj->unk88) obj->substate2 = 0;
+                obj->rotY = (obj->rotY - 32) & 0xFFF;
+                if (!obj->rotY) obj->substate2 = 0;
                 break;
             }
             break;
@@ -1878,8 +1878,8 @@ void x00_StaticModelRange360Jp(Obj *obj) {
     case 0:
         obj->state = state + 1;
         obj->active = 2;
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->rotX = 0;
+        obj->rotY = 0;
         obj->rot = 0;
         break;
     case 1:
@@ -1945,8 +1945,8 @@ void x00_StoreLinkOffsetsRotChain(Obj *obj) {
                     LINK_DATA(prev)->dx = part->x.w - x;
                     LINK_DATA(prev)->dy = part->y.w - y;
                     LINK_DATA(prev)->dz = part->z.w - z;
-                    prev->unk6C = part->x.h.i;
-                    prev->unk70 = part->y.h.i;
+                    prev->boxHalfW = part->x.h.i;
+                    prev->boxHalfH = part->y.h.i;
                     x = part->x.w;
                     y = part->y.w;
                     z = part->z.w;
@@ -1956,8 +1956,8 @@ void x00_StoreLinkOffsetsRotChain(Obj *obj) {
                     LINK_DATA(part)->dx = part->x.w - x;
                     LINK_DATA(part)->dy = part->y.w - y;
                     LINK_DATA(part)->dz = part->z.w - z;
-                    part->unk6C = part->x.h.i;
-                    part->unk70 = part->y.h.i;
+                    part->boxHalfW = part->x.h.i;
+                    part->boxHalfH = part->y.h.i;
                     break;
                 }
             }
@@ -1973,9 +1973,9 @@ void x00_StoreLinkOffsetsRotChain(Obj *obj) {
             } while (0);
             index = 0;
             while (1) {
-                if (part->unk69) {
+                if (part->hitFlag) {
                     obj->animSelect = index;
-                    part->unk69 = 0;
+                    part->hitFlag = 0;
                     break;
                 }
                 if (part->onFlaggedCell) {
@@ -2023,8 +2023,8 @@ void x00_StoreLinkOffsetsRotChain(Obj *obj) {
                 }
                 rotation[2] = (rounded >> 2) + ((s16)LINK_DATA(obj)->bend - 4096) / part->unkB8;
                 RotMatrix(rotation, transform);
-                part->unk84 = rotation[0];
-                part->unk88 = rotation[1];
+                part->rotX = rotation[0];
+                part->rotY = rotation[1];
                 part->rot = rotation[2];
                 in[0] = LINK_DATA(part)->dx;
                 in[1] = LINK_DATA(part)->dy;
@@ -2041,12 +2041,12 @@ void x00_StoreLinkOffsetsRotChain(Obj *obj) {
                 part->x.w = x;
                 part->y.w = y;
                 part->z.w = z;
-                prev->unk6C = part->x.h.i;
-                prev->unk70 = part->y.h.i;
+                prev->boxHalfW = part->x.h.i;
+                prev->boxHalfH = part->y.h.i;
                 angle += step;
             }
-            part->unk6C = x >> 16;
-            part->unk70 = y >> 16;
+            part->boxHalfW = x >> 16;
+            part->boxHalfH = y >> 16;
         }
         if (obj->variant < 9) {
             Obj_DispatchIfVisible(obj);
@@ -2105,10 +2105,10 @@ void x00_ChainRotate(Obj *obj) {
                 case 1:
                     /* Publish the bounds before testing the event flag. */
                     do {
-                        part->unk6C = 16;
-                        part->unk6E = 32;
-                        part->unk70 = 30;
-                        part->unk72 = 100;
+                        part->boxHalfW = 16;
+                        part->boxW = 32;
+                        part->boxHalfH = 30;
+                        part->boxH = 100;
                         CHAIN(part)->timer = 0;
                         part->depth = 0;
                     } while (0);
@@ -2152,7 +2152,7 @@ void x00_ChainRotate(Obj *obj) {
                         obj->animSelect = 2;
                         if (!(*(volatile u32 *)&D_8009BCEC & 1)) update = 1;
                     }
-                    if (part->unk69 == 1 && !obj->unkB6) {
+                    if (part->hitFlag == 1 && !obj->unkB6) {
                         do {
                             obj->animSelect = 1;
                             obj->unkB6 = 4;
@@ -2170,7 +2170,7 @@ void x00_ChainRotate(Obj *obj) {
                         delay = 40;
                         CHAIN(part)->timer = delay;
                     }
-                    part->unk69 = 0;
+                    part->hitFlag = 0;
                     part->onFlaggedCell = 0;
                     obj->dirFlags = part->dirFlags;
                     if (!g_GameState.unk0 && CHAIN(part)->timer &&
@@ -2208,8 +2208,8 @@ void x00_ChainRotate(Obj *obj) {
                 rotation[1] = 0;
                 rotation[2] = *link->roll;
                 RotMatrix(rotation, &matrix);
-                part->unk84 = rotation[0];
-                part->unk88 = rotation[1];
+                part->rotX = rotation[0];
+                part->rotY = rotation[1];
                 part->rot = rotation[2];
                 if (*++link->pitch == 0x8000) {
                     part->animSelect = 0;
@@ -2280,23 +2280,23 @@ void x00_SelectTwelfthModelEventFlag(Obj *obj) {
 void x00_LowerSprite240UpdatesRestore(Obj *obj) {
     switch (obj->state) {
     case 0:
-        obj->unkA = 0;
+        obj->drawMode = 0;
         obj->depth = D_800A53A7 + 1;
         obj->anim = D_8013A5EC[6];
         obj->model = D_1F8002D4[0];
-        obj->unk1E = 9;
-        obj->unkD = 0;
+        obj->tpage = 9;
+        obj->renderFlags = 0;
         obj->timer = 10;
-        obj->unk22 = 0;
+        obj->timer2 = 0;
         obj->x.w = 240 * 65536;
         obj->y.w = -388 * 65536;
         obj->z.w = 0;
         obj->dirFlags = 1;
-        obj->unk69 = 0;
-        obj->unk6C = 8;
-        obj->unk6E = 16;
-        obj->unk70 = 88;
-        obj->unk72 = 136;
+        obj->hitFlag = 0;
+        obj->boxHalfW = 8;
+        obj->boxW = 16;
+        obj->boxHalfH = 88;
+        obj->boxH = 136;
         Anim_ReloadCountdown(obj);
         obj->state++;
         obj->substate = 0;
@@ -2369,8 +2369,8 @@ void x00_SetSubtypeZeroBoundsAlign(Obj *obj) {
     *(s16 *)((u8 *)obj + 0x72) = 8;
     *(u8 *)((u8 *)obj + 0xA) = 17;
     layer = D_800A53A7;
-    *(volatile s32 *)&obj->unk84 = 0;
-    *(volatile s32 *)&obj->unk88 = 0;
+    *(volatile s32 *)&obj->rotX = 0;
+    *(volatile s32 *)&obj->rotY = 0;
     *(volatile s32 *)&obj->rot = 0;
     *(s8 *)((u8 *)obj + 0xF) = layer + 1;
     obj->xRef2->h.i = D_800A53DC[1];
@@ -2411,8 +2411,8 @@ void x00_InitSpriteRotLowerRelease(Obj *obj) {
         *(s16 *)((u8 *)obj + 0x72) = 8;
         *(u8 *)((u8 *)obj + 0xA) = 17;
         layer = D_800A53A7;
-        *(volatile s32 *)&obj->unk84 = 0;
-        *(volatile s32 *)&obj->unk88 = 0;
+        *(volatile s32 *)&obj->rotX = 0;
+        *(volatile s32 *)&obj->rotY = 0;
         *(volatile s32 *)&obj->rot = 0;
         *(s8 *)((u8 *)obj + 0xF) = layer + 1;
         obj->xRef2->h.i = D_800A53DC[1];
@@ -2460,14 +2460,14 @@ void x00_AnimPairedObjsAdvanceEvent(Obj *obj) {
         s16 end;
         Fix32 *position;
 
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         obj->anim = D_8013A494;
         Anim_ReloadCountdown(obj);
         child = *(Obj *volatile *)&obj->parent;
         start = *(volatile s16 *)&obj->y.h.i;
         end = *(volatile s16 *)&obj->y.h.i;
         position = *(Fix32 *volatile *)&obj->xRef;
-        obj->unk88 = 256;
+        obj->rotY = 256;
         obj->velX2 = start;
         obj->velY2 = end;
         child->xRef->h.i = position->h.i - 6;
@@ -2475,7 +2475,7 @@ void x00_AnimPairedObjsAdvanceEvent(Obj *obj) {
         /* Fall through. */
     }
     case 1:
-        offset = Math_SinScale((u8)(obj->unk88 += 4), 4);
+        offset = Math_SinScale((u8)(obj->rotY += 4), 4);
         obj->y.h.i = obj->velX2 + offset;
         Anim_Tick(obj->parent);
         Anim_Tick(obj);
@@ -2485,11 +2485,11 @@ void x00_AnimPairedObjsAdvanceEvent(Obj *obj) {
         }
         break;
     case 2:
-        offset = Math_SinScale((u8)(obj->unk88 += 4), 4);
+        offset = Math_SinScale((u8)(obj->rotY += 4), 4);
         obj->y.h.i = obj->velX2 + offset;
         Anim_Tick(obj);
         Anim_Tick(obj->parent);
-        if (obj->unk69) {
+        if (obj->hitFlag) {
             /* Retain the child pointer until the animation call. */
             register Obj *child __asm__("$6") = obj->parent;
 
@@ -2507,10 +2507,10 @@ void x00_AnimPairedObjsAdvanceEvent(Obj *obj) {
         s16 limit;
 
         Anim_Tick(obj);
-        if ((obj->unk88 += 4) > 512) {
-            obj->unk88 = 512;
+        if ((obj->rotY += 4) > 512) {
+            obj->rotY = 512;
         }
-        offset = Math_SinScale((u8)obj->unk88, 4);
+        offset = Math_SinScale((u8)obj->rotY, 4);
         if (offset < 0) {
             offset = -offset;
         }

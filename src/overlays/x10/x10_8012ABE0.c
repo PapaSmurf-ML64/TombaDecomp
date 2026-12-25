@@ -67,7 +67,7 @@ void x10_DialogueSequence(Obj *obj) {
         D_8009BCAA = 1;
         D_800A539D = 0;
         D_800A539E = 0;
-        *(s16 *)&obj->unkAC = 3;
+        *(s16 *)&obj->actionId = 3;
         obj->anim = D_80131670;
         Anim_ReloadCountdown(obj);
         obj->parent = Text_CreateDefault(2, 4, &obj->x);
@@ -82,21 +82,21 @@ void x10_DialogueSequence(Obj *obj) {
         }
         break;
     case 2:
-        switch (obj->unk7) {
+        switch (obj->substate3) {
         case 0:
             Anim_Tick(obj);
             obj->x.h.i++;
             obj->y.w -= 0x8000;
             if (--obj->timer == -1) {
-                *(s16 *)&obj->unkAC = 1;
-                obj->unk7++;
+                *(s16 *)&obj->actionId = 1;
+                obj->substate3++;
                 obj->anim = D_80131668;
                 Anim_ReloadCountdown(obj);
             }
             break;
         case 1:
             if (Anim_Tick(obj)) {
-                obj->unk7 = 0;
+                obj->substate3 = 0;
                 obj->substate2++;
             }
             break;
@@ -113,25 +113,25 @@ void x10_DialogueSequence(Obj *obj) {
             /* Set the timer and direction before changing animation. */
             *(volatile s16 *)&obj->timer = 32;
             *(volatile u16 *)&obj->dirFlags = 1;
-            *(s16 *)&obj->unkAC = 5;
+            *(s16 *)&obj->actionId = 5;
             obj->substate2++;
             obj->anim = D_80131678;
             Anim_ReloadCountdown(obj);
         }
         break;
     case 5:
-        switch (obj->unk7) {
+        switch (obj->substate3) {
         case 0:
             Anim_Tick(obj);
             obj->x.h.i--;
             obj->y.w += 0xA000;
             if (--obj->timer == -1) {
-                obj->unk7++;
+                obj->substate3++;
             }
             break;
         case 1:
-            obj->unk7 = 0;
-            *(s16 *)&obj->unkAC = 2;
+            obj->substate3 = 0;
+            *(s16 *)&obj->actionId = 2;
             obj->substate2++;
             obj->anim = D_8013166C;
             Anim_ReloadCountdown(obj);
@@ -185,7 +185,7 @@ void x10_RunDialog7(Obj *obj) {
         D_8009BCAA = 1;
         D_800A539D = 0;
         D_800A539E = 0;
-        *(s16 *)&obj->unkAC = 5;
+        *(s16 *)&obj->actionId = 5;
         obj->anim = D_80131678;
         Anim_ReloadCountdown(obj);
         obj->parent = Text_CreateDefault(2, 7, &obj->x);
@@ -220,7 +220,7 @@ void x10_RunDialogs810Record(Obj *obj) {
         D_8009BCAA = 1;
         D_800A539D = 0;
         D_800A539E = 0;
-        *(s16 *)&obj->unkAC = 5;
+        *(s16 *)&obj->actionId = 5;
         obj->anim = D_80131678;
         Anim_ReloadCountdown(obj);
         obj->parent = Text_CreateDefault(2, 8, &obj->x);
@@ -277,7 +277,7 @@ void x10_RunDialog10(Obj *obj) {
         D_8009BCAA = 1;
         D_800A539D = 0;
         D_800A539E = 0;
-        *(s16 *)&obj->unkAC = 5;
+        *(s16 *)&obj->actionId = 5;
         obj->anim = D_80131678;
         Anim_ReloadCountdown(obj);
         obj->parent = Text_CreateDefault(2, 10, &obj->x);
@@ -312,7 +312,7 @@ void x10_MoveDialogs3840Mark(Obj *obj) {
         D_8009BCAA = 1;
         D_800A539D = 0;
         D_800A539E = 0;
-        *(s16 *)&obj->unkAC = 5;
+        *(s16 *)&obj->actionId = 5;
         obj->anim = D_80131678;
         Anim_ReloadCountdown(obj);
         obj->parent = Text_CreateDefault(2, 38, &obj->x);
@@ -327,7 +327,7 @@ void x10_MoveDialogs3840Mark(Obj *obj) {
         }
         break;
     case 2:
-        switch (obj->unk7) {
+        switch (obj->substate3) {
         case 0:
             Anim_Tick(obj);
             obj->x.h.i++;
@@ -343,8 +343,8 @@ void x10_MoveDialogs3840Mark(Obj *obj) {
                 /* Keep the timer and direction stores before the animation lookup. */
                 do {
                     obj->timer = 32;
-                    *(s16 *)&obj->unkAC = 5;
-                    obj->unk7++;
+                    *(s16 *)&obj->actionId = 5;
+                    obj->substate3++;
                     obj->dirFlags = 1 - obj->dirFlags;
                 } while (0);
                 obj->anim = D_80131678;
@@ -357,18 +357,18 @@ void x10_MoveDialogs3840Mark(Obj *obj) {
             obj->y.w += 0xA000;
             if (--obj->timer == -1) {
 playTurn:
-                *(s16 *)&obj->unkAC = 1;
-                obj->unk7++;
+                *(s16 *)&obj->actionId = 1;
+                obj->substate3++;
                 obj->anim = D_80131668;
                 Anim_ReloadCountdown(obj);
             }
             break;
         case 3:
             if (Anim_Tick(obj)) {
-                *(s16 *)&obj->unkAC = 5;
+                *(s16 *)&obj->actionId = 5;
                 obj->anim = D_80131678;
                 Anim_ReloadCountdown(obj);
-                obj->unk7 = 0;
+                obj->substate3 = 0;
                 obj->substate2++;
             }
             break;
@@ -421,7 +421,7 @@ void x10_RunDialog40(Obj *obj) {
         D_8009BCAA = 1;
         D_800A539D = 0;
         D_800A539E = 0;
-        *(s16 *)&obj->unkAC = 5;
+        *(s16 *)&obj->actionId = 5;
         obj->anim = D_80131678;
         Anim_ReloadCountdown(obj);
         obj->parent = Text_CreateDefault(2, 40, &obj->x);
@@ -455,7 +455,7 @@ void x10_ApplyPlayersHorizVelSelect(Obj *obj) {
         obj->substate2++;
         /* Set the timer before looking up the animation. */
         *(volatile s16 *)&obj->timer = 30;
-        *(s16 *)&obj->unkAC = 4;
+        *(s16 *)&obj->actionId = 4;
         obj->anim = D_80131674;
         Anim_ReloadCountdown(obj);
         /* fall through */
@@ -521,15 +521,15 @@ void x10_AnimFloatingObjUpdatePal(Obj *obj) {
             }
             obj->brightness = 5;
         }
-        obj->unk6C = 4;
-        obj->unk6E = 8;
-        obj->unk70 = 6;
-        obj->unk72 = 12;
+        obj->boxHalfW = 4;
+        obj->boxW = 8;
+        obj->boxHalfH = 6;
+        obj->boxH = 12;
         obj->depth = -6;
-        obj->unk1E = 3;
+        obj->tpage = 3;
         obj->dirFlags = 0;
-        obj->unkD = 0;
-        *(s16 *)&obj->unkAC = 2;
+        obj->renderFlags = 0;
+        *(s16 *)&obj->actionId = 2;
         obj->state++;
         /* Load the animation after updating state and before the layer. */
         do {
@@ -549,16 +549,16 @@ void x10_AnimFloatingObjUpdatePal(Obj *obj) {
                 obj->active = 5;
                 /* Set the oscillation parameters before starting the animation. */
                 *(volatile s16 *)&obj->velY = 256;
-                *(volatile s32 *)&obj->unk88 = 0;
-                *(s16 *)&obj->unkAC = 5;
+                *(volatile s32 *)&obj->rotY = 0;
+                *(s16 *)&obj->actionId = 5;
                 obj->anim = D_80131678;
                 Anim_ReloadCountdown(obj);
                 obj->substate2++;
                 break;
             case 1:
                 Anim_Tick(obj);
-                obj->y.w += g_SinTable[obj->unk88] * obj->velY >> 4;
-                obj->unk88 = (obj->unk88 + 2) & 0xFF;
+                obj->y.w += g_SinTable[obj->rotY] * obj->velY >> 4;
+                obj->rotY = (obj->rotY + 2) & 0xFF;
                 break;
             }
             break;
@@ -717,15 +717,15 @@ void x10_InitContactObjRunOne(Obj *obj) {
         obj->state++;
         obj->brightness = Rand() & 1;
         obj->active = 3;
-        obj->unk6C = 10;
-        obj->unk6E = 20;
-        obj->unk70 = 32;
-        obj->unk72 = 58;
-        obj->unk1E = 1;
-        *(s16 *)&obj->unkAC = 30;
-        obj->unkD = 0;
+        obj->boxHalfW = 10;
+        obj->boxW = 20;
+        obj->boxHalfH = 32;
+        obj->boxH = 58;
+        obj->tpage = 1;
+        *(s16 *)&obj->actionId = 30;
+        obj->renderFlags = 0;
         obj->model = D_1F8002C8[2];
-        obj->anim = D_80131694[*(s16 *)&obj->unkAC];
+        obj->anim = D_80131694[*(s16 *)&obj->actionId];
         Anim_ReloadCountdown(obj);
         break;
     case 1:
@@ -768,11 +768,11 @@ void x10_SpawnUpEightObjsRel(Obj *obj) {
     case 1:
         if (g_GameState.unk0 == 1) {
             obj->state = state + 1;
-            obj->unk8 = 60;
+            obj->clut = 60;
         }
         break;
     case 2:
-        if (--obj->unk8 == 0) {
+        if (--obj->clut == 0) {
             offset = D_8012E7CC;
             for (i = 0; i < 8; i++) {
                 child = Actor_AllocEnemy();
@@ -781,7 +781,7 @@ void x10_SpawnUpEightObjsRel(Obj *obj) {
                     child->active = 2;
                     child->variant = i;
                     child->subtype = 3;
-                    child->unkA = 2;
+                    child->drawMode = 2;
                     child->rot = 0;
                     camera = (struct CameraX *)&sp_CameraX;
                     child->x.h.i = camera->x + offset[0];
@@ -791,12 +791,12 @@ void x10_SpawnUpEightObjsRel(Obj *obj) {
                     offset += 4;
                 }
             }
-            obj->unk8 = 300;
+            obj->clut = 300;
             obj->state++;
         }
         break;
     case 3:
-        if (--obj->unk8 == -1) {
+        if (--obj->clut == -1) {
             g_GameState.unk0 = 2;
             ObjPool10_Free((s32 *)obj);
         }
@@ -821,7 +821,7 @@ void x10_PeriodicallySpawnObjNearCam(Obj *obj) {
 
     switch (obj->state) {
     case 0:
-        obj->unk8 = 240;
+        obj->clut = 240;
         obj->state++;
         break;
     case 1:
@@ -832,10 +832,10 @@ void x10_PeriodicallySpawnObjNearCam(Obj *obj) {
         if (*cameraX > 3210 || D_1F80016E < -89) {
             break;
         }
-        if (--obj->unk8 == -1) {
+        if (--obj->clut == -1) {
             /* Reset the timer before reading the two event counts. */
             do {
-                obj->unk8 = D_8012E80C[Rand() & 3];
+                obj->clut = D_8012E80C[Rand() & 3];
             } while (0);
             count = D_8009C217;
             if (D_8009C41C + count < 30) {
@@ -878,7 +878,7 @@ void x10_SpawnKindsEventObjsList(Obj *obj) {
             if (child) {
                 child->type = OBJ_PROP_UNUSED_1A;
                 child->active = 1;
-                child->unkA = 16;
+                child->drawMode = 16;
                 child->dirFlags = entry->facing;
                 child->subtype = entry->subtype;
                 child->variant = entry->unk1A;
@@ -891,7 +891,7 @@ void x10_SpawnKindsEventObjsList(Obj *obj) {
             if (child) {
                 child->active = 1;
                 child->type = OBJ_ENEMY_OVERLAY_DISPATCH;
-                child->unkA = 0;
+                child->drawMode = 0;
                 child->dirFlags = entry->facing;
                 child->subtype = entry->subtype;
                 child->variant = entry->unk1A;

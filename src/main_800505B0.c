@@ -180,7 +180,7 @@ u32 Contact_ClassifyAndRecord(void *source, void *target) {
             case 0x24:
                 D_8009BC9C = (s32)b;
                 b->onFlaggedCell = 1;
-                a->unk69 = 1;
+                a->hitFlag = 1;
                 a->x.h.i = b->x.h.i;
                 a->y.h.i = b->y.h.i + 18;
                 break;
@@ -195,20 +195,20 @@ u32 Contact_ClassifyAndRecord(void *source, void *target) {
             case 11:
             case 0x39:
                 b->onFlaggedCell = 1;
-                a->unk69 = 1;
+                a->hitFlag = 1;
                 if (a->y.h.i < b->y.h.i) {
                     a->y.h.i = b->y.h.i + 4;
                 }
                 break;
             default:
-                a->unk69 = 0;
+                a->hitFlag = 0;
                 break;
             }
         } else if ((b->dispatchList & 0x7F) == 2) {
             switch (b->type) {
             case 0x38:
                 if (!b->subtype) {
-                    a->unk69 = 0;
+                    a->hitFlag = 0;
                     break;
                 }
                 *contact = (s32)b;
@@ -217,14 +217,14 @@ u32 Contact_ClassifyAndRecord(void *source, void *target) {
                 /* fall through */
             case 0xE:
                 b->onFlaggedCell = 1;
-                a->unk69 = 1;
+                a->hitFlag = 1;
                 break;
             default:
-                a->unk69 = 0;
+                a->hitFlag = 0;
                 break;
             }
         } else {
-            a->unk69 = 0;
+            a->hitFlag = 0;
         }
         break;
     case 9:
@@ -249,27 +249,27 @@ u32 Contact_ClassifyAndRecord(void *source, void *target) {
             case 11:
             case 0x39:
                 b->onFlaggedCell = 1;
-                a->unk69 = 1;
+                a->hitFlag = 1;
                 if (a->y.h.i < b->y.h.i) {
                     a->y.h.i = b->y.h.i + 4;
                 }
                 break;
             default:
-                a->unk69 = 0;
+                a->hitFlag = 0;
                 break;
             }
         } else if ((b->dispatchList & 0x7F) == 2) {
             switch (b->type) {
             case 0xE:
                 b->onFlaggedCell = 1;
-                a->unk69 = 1;
+                a->hitFlag = 1;
                 break;
             default:
-                a->unk69 = 0;
+                a->hitFlag = 0;
                 break;
             }
         } else {
-            a->unk69 = 0;
+            a->hitFlag = 0;
         }
         break;
     }
@@ -635,17 +635,17 @@ s16 Contact_ResolveHorizOrTop(void *source, void *target) {
         return 0;
     }
     dx = a->xRef->h.i - b->xRef->h.i;
-    bx = b->unk6C;
-    ax = a->unk6C;
+    bx = b->boxHalfW;
+    ax = a->boxHalfW;
     width = bx + ax;
-    bw = b->unk6E;
-    aw = a->unk6E;
+    bw = b->boxW;
+    aw = a->boxW;
     if ((u16)(dx + width) > bw + aw) {
         return 0;
     }
     dy = a->y.h.i - b->y.h.i;
-    height = b->unk70 + a->unk70;
-    if ((u16)(dy + height) > a->unk72 + b->unk72) {
+    height = b->boxHalfH + a->boxHalfH;
+    if ((u16)(dy + height) > a->boxH + b->boxH) {
         return 0;
     }
     x = width;
@@ -661,7 +661,7 @@ s16 Contact_ResolveHorizOrTop(void *source, void *target) {
         dy = -dy;
         height = -height;
     } else {
-        height = (b->unk72 - b->unk70) + (a->unk72 - a->unk70);
+        height = (b->boxH - b->boxHalfH) + (a->boxH - a->boxHalfH);
         y = height;
     }
     if (x - dx < y - dy || height > 0) {
@@ -669,16 +669,16 @@ s16 Contact_ResolveHorizOrTop(void *source, void *target) {
         a->unkA6 = width < 0 ? 2 : 3;
         return 2;
     }
-    if (a->unk9C & 1) {
+    if (a->groundState & 1) {
         return 0;
     }
-    a->unkB0 = 0;
-    top = b->y.h.i - (b->unk70 + a->unk70);
+    a->slopeAngle = 0;
+    top = b->y.h.i - (b->boxHalfH + a->boxHalfH);
     a->y.h.frac = 0;
-    a->unk69 = 1;
+    a->hitFlag = 1;
     a->velY2 = 0;
     a->y.h.i = top;
-    b->unk69 = 1;
+    b->hitFlag = 1;
     return 1;
 }
 
@@ -694,17 +694,17 @@ s16 Contact_SeparateMinAxis(void *source, void *target) {
         return 0;
     }
     dx = a->xRef->h.i - b->xRef->h.i;
-    bx = b->unk6C;
-    ax = a->unk6C;
+    bx = b->boxHalfW;
+    ax = a->boxHalfW;
     width = bx + ax;
-    bw = b->unk6E;
-    aw = a->unk6E;
+    bw = b->boxW;
+    aw = a->boxW;
     if ((u16)(dx + width) > bw + aw) {
         return 0;
     }
     dy = a->y.h.i - b->y.h.i;
-    height = b->unk70 + a->unk70;
-    if ((u16)(dy + height) > a->unk72 + b->unk72) {
+    height = b->boxHalfH + a->boxHalfH;
+    if ((u16)(dy + height) > a->boxH + b->boxH) {
         return 0;
     }
     x = width;
@@ -720,7 +720,7 @@ s16 Contact_SeparateMinAxis(void *source, void *target) {
         dy = -dy;
         height = -height;
     } else {
-        height = (b->unk72 - b->unk70) + (a->unk72 - a->unk70);
+        height = (b->boxH - b->boxHalfH) + (a->boxH - a->boxHalfH);
         y = height;
     }
     if (x - dx < y - dy) {
@@ -729,15 +729,15 @@ s16 Contact_SeparateMinAxis(void *source, void *target) {
         return 2;
     }
     if (height <= 0) {
-        if (a->unk9C & 1) {
+        if (a->groundState & 1) {
             return 0;
         }
         a->y.h.i = b->y.h.i + height;
-        a->unkB0 = 0;
+        a->slopeAngle = 0;
         a->y.h.frac = 0;
-        a->unk69 = 1;
+        a->hitFlag = 1;
         a->velY2 = 0;
-        b->unk69 = 1;
+        b->hitFlag = 1;
         return 1;
     }
     a->y.h.i = b->y.h.i + height;
@@ -757,17 +757,17 @@ s32 Coll_ClassifyBox(Obj *a, Obj *b) {
         return -1;
     }
     dx = a->xRef->h.i - b->xRef->h.i;
-    bx = b->unk6C;
-    ax = a->unk6C;
+    bx = b->boxHalfW;
+    ax = a->boxHalfW;
     width = bx + ax;
-    bw = b->unk6E;
-    aw = a->unk6E;
+    bw = b->boxW;
+    aw = a->boxW;
     if ((u16)(dx + width) > bw + aw) {
         return -1;
     }
     dy = a->y.h.i - b->y.h.i;
-    height = b->unk70 + a->unk70;
-    if ((u16)(dy + height) > a->unk72 + b->unk72) {
+    height = b->boxHalfH + a->boxHalfH;
+    if ((u16)(dy + height) > a->boxH + b->boxH) {
         return -1;
     }
     x = dx;
@@ -780,7 +780,7 @@ s32 Coll_ClassifyBox(Obj *a, Obj *b) {
     if (dy < 0) {
         dy = -dy;
     } else {
-        height = (b->unk72 - b->unk70) + (a->unk72 - a->unk70);
+        height = (b->boxH - b->boxHalfH) + (a->boxH - a->boxHalfH);
     }
     if (width - dx < height - dy) {
         return x >= 0;
@@ -802,20 +802,20 @@ s32 Contact_ClassifyWithMargin(Obj *a, Obj *b) {
         return -1;
     }
     if (b->dirFlags & 1) {
-        bx = b->unk6E - b->unk6C;
+        bx = b->boxW - b->boxHalfW;
     } else {
-        bx = b->unk6C;
+        bx = b->boxHalfW;
     }
-    margin = a->unkAC == 1;
-    width = margin + (bx + a->unk6C);
+    margin = a->actionId == 1;
+    width = margin + (bx + a->boxHalfW);
     dx = a->xRef->h.i - b->xRef->h.i;
-    bw = b->unk6E;
-    if ((u16)(dx + width) > bw + a->unk6E + margin * 2) {
+    bw = b->boxW;
+    if ((u16)(dx + width) > bw + a->boxW + margin * 2) {
         return -1;
     }
     dy = a->y.h.i - b->y.h.i;
-    height = b->unk70 + a->unk70;
-    if ((u16)(dy + height) > a->unk72 + b->unk72) {
+    height = b->boxHalfH + a->boxHalfH;
+    if ((u16)(dy + height) > a->boxH + b->boxH) {
         return -1;
     }
     x = dx;
@@ -823,18 +823,18 @@ s32 Contact_ClassifyWithMargin(Obj *a, Obj *b) {
         dx = -dx;
     } else {
         if (b->dirFlags & 1) {
-            bx = b->unk6C;
+            bx = b->boxHalfW;
         } else {
-            bx = bw - b->unk6C;
+            bx = bw - b->boxHalfW;
         }
-        width = margin + (bx + (a->unk6E - a->unk6C));
+        width = margin + (bx + (a->boxW - a->boxHalfW));
     }
     depth = width - dx;
     y = dy;
     if (dy < 0) {
         dy = -dy;
     } else {
-        height = (a->unk72 - a->unk70) + (b->unk72 - b->unk70);
+        height = (a->boxH - a->boxHalfH) + (b->boxH - b->boxHalfH);
     }
     dy = height - dy;
     if (y <= 5) {
@@ -860,26 +860,26 @@ s32 Contact_ClassifyTopFirst(Obj *a, Obj *b) {
         return 0;
     }
     dx = a->xRef->h.i - b->xRef->h.i;
-    bx = b->unk6C;
-    ax = a->unk6C;
+    bx = b->boxHalfW;
+    ax = a->boxHalfW;
     width = bx + ax;
-    bw = b->unk6E;
-    aw = a->unk6E;
+    bw = b->boxW;
+    aw = a->boxW;
     if ((u16)(dx + width) > bw + aw) {
         return 0;
     }
     dy = a->y.h.i - b->y.h.i;
-    height = b->unk70 + a->unk70;
+    height = b->boxHalfH + a->boxHalfH;
     test = dy + height;
-    if (test > a->unk72 + b->unk72) {
+    if (test > a->boxH + b->boxH) {
         return 0;
     }
     /* Keep this shallow contact test separate from the full overlap test. */
     if ((u16)(height - (s16)-dy) < 12) {
-        if (a->unk9C & 1) {
+        if (a->groundState & 1) {
             return 0;
         }
-        a->unkB0 = 0;
+        a->slopeAngle = 0;
         goto upperEdge;
     }
     x = width;
@@ -896,29 +896,29 @@ s32 Contact_ClassifyTopFirst(Obj *a, Obj *b) {
         return 2;
     }
     if (dy <= 0) {
-        if (a->unk9C & 1) {
+        if (a->groundState & 1) {
             return 0;
         }
-        a->unkB0 = 0;
+        a->slopeAngle = 0;
 upperEdge:
         /* Bind all three loads so the source height stays after the contact reset. */
         {
-            register u32 targetHeight __asm__("v0") = (u16)b->unk70;
+            register u32 targetHeight __asm__("v0") = (u16)b->boxHalfH;
             register u32 targetY __asm__("v1") = (u16)b->y.h.i;
-            register u32 sourceHeight __asm__("a0") = (u16)a->unk70;
+            register u32 sourceHeight __asm__("a0") = (u16)a->boxHalfH;
             top = targetY - (targetHeight + sourceHeight);
         }
         a->y.h.frac = 0;
-        a->unk69 = 1;
+        a->hitFlag = 1;
         a->velY2 = 0;
         a->y.h.i = top;
-        b->unk69 = 3;
-        if (a->unk9C & 2) {
-            b->unk69 = 1;
+        b->hitFlag = 3;
+        if (a->groundState & 2) {
+            b->hitFlag = 1;
         }
         return 1;
     }
-    a->y.h.i = b->y.h.i + ((b->unk72 - b->unk70) + (a->unk72 - a->unk70));
+    a->y.h.i = b->y.h.i + ((b->boxH - b->boxHalfH) + (a->boxH - a->boxHalfH));
     if (a->velY2 < 0) {
         a->velY2 = 0;
     }
@@ -937,17 +937,17 @@ s32 Contact_SeparateSideOrTopImpulse(Obj *a, Obj *b) {
         return 0;
     }
     dx = a->xRef->h.i - b->xRef->h.i;
-    bx = b->unk6C;
-    ax = a->unk6C;
+    bx = b->boxHalfW;
+    ax = a->boxHalfW;
     width = bx + ax;
-    bw = b->unk6E;
-    aw = a->unk6E;
+    bw = b->boxW;
+    aw = a->boxW;
     if ((u16)(dx + width) > bw + aw) {
         return 0;
     }
     dy = a->y.h.i - b->y.h.i;
-    test = dy + (b->unk70 + a->unk70);
-    if (test > a->unk72 + b->unk72) {
+    test = dy + (b->boxHalfH + a->boxHalfH);
+    if (test > a->boxH + b->boxH) {
         return 0;
     }
     originalX = dx;
@@ -965,36 +965,36 @@ s32 Contact_SeparateSideOrTopImpulse(Obj *a, Obj *b) {
         return 2;
     }
     if (dy <= 0) {
-        if (a->unk9C & 1) {
+        if (a->groundState & 1) {
             a->xRef->h.i = b->xRef->h.i + width;
             return 2;
         }
-        top = b->y.h.i - (b->unk70 + a->unk70);
+        top = b->y.h.i - (b->boxHalfH + a->boxHalfH);
         a->y.h.frac = 0;
-        a->unk69 = 1;
+        a->hitFlag = 1;
         a->y.h.i = top;
-        b->unk69 = 1;
+        b->hitFlag = 1;
         if (originalX >= 0) {
             a->unkBE = 8;
-            a->unkB0 = 2;
+            a->slopeAngle = 2;
         } else {
             a->unkBE = 9;
-            a->unkB0 = -2;
+            a->slopeAngle = -2;
         }
         return 1;
     }
-    bh = b->unk72;
-    by = b->unk70;
-    ah = a->unk72;
-    ay = a->unk70;
+    bh = b->boxH;
+    by = b->boxHalfH;
+    ah = a->boxH;
+    ay = a->boxHalfH;
     if ((bh - by) + (ah - ay) - dy < 5) {
         height = (bh - by) + (ah - ay);
         a->y.h.i = b->y.h.i + height;
         if (a->velY2 < 0) {
             a->velY2 = 0;
-            b->unk69 = 1;
+            b->hitFlag = 1;
             if (b->type == 5) {
-                b->unk69 = 4;
+                b->hitFlag = 4;
             }
         }
         return 3;
@@ -1098,17 +1098,17 @@ void Contact_ResolveShiftedSubtype(Obj *a, Obj *b) {
     offX = *offset++;
     offY = *offset;
     dx = a->xRef->h.i - (b->xRef->h.i + offX);
-    bx = b->unk6C;
-    ax = a->unk6C;
+    bx = b->boxHalfW;
+    ax = a->boxHalfW;
     width = bx + ax + 8;
-    bw = b->unk6E;
-    aw = a->unk6E;
+    bw = b->boxW;
+    aw = a->boxW;
     if ((u16)(dx + width) > (bw + 16) + aw) {
         return;
     }
     dy = a->y.h.i - (b->y.h.i + offY);
-    test = dy - 8 + (b->unk70 + a->unk70);
-    if (test > a->unk72 + b->unk72 - 16) {
+    test = dy - 8 + (b->boxHalfH + a->boxHalfH);
+    if (test > a->boxH + b->boxH - 16) {
         return;
     }
     originalX = dx;
@@ -1125,24 +1125,24 @@ void Contact_ResolveShiftedSubtype(Obj *a, Obj *b) {
         return;
     }
     if (dy < 5) {
-        if (a->unk9C & 1) {
+        if (a->groundState & 1) {
             return;
         }
-        top = (s16)(b->y.h.i + offY + 8) - (b->unk70 + a->unk70);
+        top = (s16)(b->y.h.i + offY + 8) - (b->boxHalfH + a->boxHalfH);
         a->y.h.frac = 0;
-        a->unk69 = 1;
+        a->hitFlag = 1;
         a->y.h.i = top;
-        b->unk69 = 1;
+        b->hitFlag = 1;
         if (originalX >= 0) {
             a->unkBE = 8;
-            a->unkB0 = 2;
+            a->slopeAngle = 2;
         } else {
             a->unkBE = 9;
-            a->unkB0 = -2;
+            a->slopeAngle = -2;
         }
         return;
     }
-    a->y.h.i = b->y.h.i + offY + ((b->unk72 - b->unk70) + (a->unk72 - a->unk70));
+    a->y.h.i = b->y.h.i + offY + ((b->boxH - b->boxHalfH) + (a->boxH - a->boxHalfH));
     if (a->velY2 < 0) {
         a->velY2 = 0;
     }
@@ -1242,13 +1242,13 @@ s32 Contact_ClassifyShallowXOrY(u8 *first, u8 *second) {
         return -1;
     }
     dx = a->xRef->h.i - b->xRef->h.i;
-    width = b->unk6C + a->unk6C;
-    if ((u16)(dx + width) > b->unk6E + a->unk6E) {
+    width = b->boxHalfW + a->boxHalfW;
+    if ((u16)(dx + width) > b->boxW + a->boxW) {
         return -1;
     }
     dy = a->y.h.i - b->y.h.i;
-    test = dy + (b->unk70 + a->unk70);
-    if (test > a->unk72 + b->unk72) {
+    test = dy + (b->boxHalfH + a->boxHalfH);
+    if (test > a->boxH + b->boxH) {
         return -1;
     }
     D_1F80019E = 0;
@@ -1256,7 +1256,7 @@ s32 Contact_ClassifyShallowXOrY(u8 *first, u8 *second) {
     if (dx < 0) {
         dx = -dx;
     } else {
-        width = (b->unk6E - b->unk6C) + (a->unk6E - a->unk6C);
+        width = (b->boxW - b->boxHalfW) + (a->boxW - a->boxHalfW);
     }
     if ((u16)(width - dx) < 4) {
         return x >= 0;
@@ -2215,7 +2215,7 @@ void Contact_DispatchActiveTargets(void) {
                         s32 result = 1;
 
                         b->onFlaggedCell = 1;
-                        b->unk9E = 0;
+                        b->contactState = 0;
                         switch (Contact_ClassifyAndRecord(a, b)) {
                         case 1:
                         case 7:
@@ -2249,7 +2249,7 @@ void Contact_DispatchActiveTargets(void) {
                         case 2:
                         case 8:
                             result = 0;
-                            b->unk9E = 1;
+                            b->contactState = 1;
                             ((u8 *)b)[0x9F] = 0;
                             break;
                         }
@@ -2292,7 +2292,7 @@ void Contact_DispatchActiveTargets(void) {
                         s32 result = 1;
 
                         b->onFlaggedCell = 1;
-                        b->unk9E = 0;
+                        b->contactState = 0;
                         switch (Contact_ClassifyAndRecord(a, b)) {
                         case 1:
                         case 7:
@@ -2326,7 +2326,7 @@ void Contact_DispatchActiveTargets(void) {
                         case 2:
                         case 8:
                             result = 0;
-                            b->unk9E = 1;
+                            b->contactState = 1;
                             ((u8 *)b)[0x9F] = 0;
                             break;
                         }
@@ -2389,7 +2389,7 @@ void Contact_DispatchActiveTargets(void) {
                         s32 result = 1;
 
                         b->onFlaggedCell = 1;
-                        b->unk9E = 0;
+                        b->contactState = 0;
                         switch (Contact_ClassifyAndRecord(a, b)) {
                         case 1:
                         case 7:
@@ -2423,7 +2423,7 @@ void Contact_DispatchActiveTargets(void) {
                         case 2:
                         case 8:
                             result = 0;
-                            b->unk9E = 1;
+                            b->contactState = 1;
                             ((u8 *)b)[0x9F] = 0;
                             break;
                         }
@@ -2583,7 +2583,7 @@ void Contact_DispatchQueue2Pairs(void) {
                         s32 result = 1;
 
                         b->onFlaggedCell = 1;
-                        b->unk9E = 0;
+                        b->contactState = 0;
                         switch (Contact_ClassifyAndRecord(a, b)) {
                         case 1:
                         case 7:
@@ -2617,7 +2617,7 @@ void Contact_DispatchQueue2Pairs(void) {
                         case 2:
                         case 8:
                             result = 0;
-                            b->unk9E = 1;
+                            b->contactState = 1;
                             ((u8 *)b)[0x9F] = 0;
                             break;
                         }
@@ -2660,7 +2660,7 @@ void Contact_DispatchQueue2Pairs(void) {
                         s32 result = 1;
 
                         b->onFlaggedCell = 1;
-                        b->unk9E = 0;
+                        b->contactState = 0;
                         switch (Contact_ClassifyAndRecord(a, b)) {
                         case 1:
                         case 7:
@@ -2694,7 +2694,7 @@ void Contact_DispatchQueue2Pairs(void) {
                         case 2:
                         case 8:
                             result = 0;
-                            b->unk9E = 1;
+                            b->contactState = 1;
                             ((u8 *)b)[0x9F] = 0;
                             break;
                         }
@@ -2743,7 +2743,7 @@ void Contact_DispatchQueue2Pairs(void) {
                         s32 result = 1;
 
                         b->onFlaggedCell = 1;
-                        b->unk9E = 0;
+                        b->contactState = 0;
                         switch (Contact_ClassifyAndRecord(a, b)) {
                         case 1:
                         case 7:
@@ -2777,7 +2777,7 @@ void Contact_DispatchQueue2Pairs(void) {
                         case 2:
                         case 8:
                             result = 0;
-                            b->unk9E = 1;
+                            b->contactState = 1;
                             ((u8 *)b)[0x9F] = 0;
                             break;
                         }
@@ -2962,7 +2962,7 @@ void Contact_DispatchPlayerQueue224(Obj *a) {
             {
                 s16 hit;
 
-                b->unk69 = 0;
+                b->hitFlag = 0;
 
                 if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B ||
                     (u16)((A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2)) + (A16(a, 0x6C) + A16(b, 0x6C))) > S16(a, 0x6E) + S16(b, 0x6E) ||
@@ -2975,7 +2975,7 @@ void Contact_DispatchPlayerQueue224(Obj *a) {
                     if (b->type != 38) {
                         ((u8 *)a)[0xA0] = 4;
                     }
-                    b->unk69 = 1;
+                    b->hitFlag = 1;
                 }
             }
             break;
@@ -2998,7 +2998,7 @@ void Contact_DispatchPlayerQueue224(Obj *a) {
             {
                 s16 hit;
 
-                b->unk69 = 0;
+                b->hitFlag = 0;
 
                 if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B ||
                     (u16)((A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2)) + (A16(a, 0x6C) + A16(b, 0x6C))) > S16(a, 0x6E) + S16(b, 0x6E) ||
@@ -3011,7 +3011,7 @@ void Contact_DispatchPlayerQueue224(Obj *a) {
                     if (b->type != 38) {
                         ((u8 *)a)[0xA0] = 4;
                     }
-                    b->unk69 = 1;
+                    b->hitFlag = 1;
                 }
             }
             break;
@@ -3021,7 +3021,7 @@ void Contact_DispatchPlayerQueue224(Obj *a) {
         case 56: {
             s16 hit;
 
-            b->unk69 = 0;
+            b->hitFlag = 0;
 
             if ((u16)(A16(PTR(a, 0x44), 2) - A16(PTR(b, 0x44), 2) + 0x2D) >= 0x5B ||
                 (u16)((A16(PTR(a, 0x40), 2) - A16(PTR(b, 0x40), 2)) + (A16(a, 0x6C) + A16(b, 0x6C))) > S16(a, 0x6E) + S16(b, 0x6E) ||
@@ -3033,7 +3033,7 @@ void Contact_DispatchPlayerQueue224(Obj *a) {
             if (hit) {
                 ((u8 *)a)[0xA8] = 3;
                 ((u8 *)a)[0xA0] = 1;
-                b->unk69 = 1;
+                b->hitFlag = 1;
             }
             break;
         }
@@ -3064,7 +3064,7 @@ void Contact_DispatchPlayerQueue224(Obj *a) {
         case 50:
         case 68:
             {
-                b->unk69 = 0;
+                b->hitFlag = 0;
                 if (Contact_SeparateMinAxis((u8 *)a, (u8 *)b) == 1) {
                     a->xRef->w += b->velX << 8;
                 }
@@ -3188,14 +3188,14 @@ void Contact_DispatchPlayerQueue21C(Obj *a) {
             {
                 s16 r = Contact_ResolveHorizOrTop((u8 *)a, (u8 *)b);
                 if (r != 0) {
-                    if (a->unkAC == 1 && r == 1) {
+                    if (a->actionId == 1 && r == 1) {
                         b->active = 2;
                         b->state = 2;
                         b->substate = 1;
                         b->substate2 = 0;
-                        b->unk69 = 0;
+                        b->hitFlag = 0;
                         *(Obj **)OBJ_PAD_E4(a) = b;
-                        a->unkAC = 2;
+                        a->actionId = 2;
                     }
                     D_1F80019E = 0;
                 }
@@ -3205,14 +3205,14 @@ void Contact_DispatchPlayerQueue21C(Obj *a) {
             {
                 s16 r = Contact_ResolveHorizOrTop((u8 *)a, (u8 *)b);
                 if (r != 0) {
-                    if (a->unkAC == 1 && r == 1) {
+                    if (a->actionId == 1 && r == 1) {
                         b->active = 2;
                         b->state = 2;
                         b->substate = 1;
                         b->substate2 = 0;
-                        b->unk69 = 0;
+                        b->hitFlag = 0;
                         *(Obj **)OBJ_PAD_E4(a) = b;
-                        a->unkAC = 2;
+                        a->actionId = 2;
                     }
                     D_1F80019E = 0;
                 }
@@ -3482,7 +3482,7 @@ void Contact_RunPlayerPasses(void) {
     case 2:
     case 3:
     case 7:
-        switch (player->unk9E) {
+        switch (player->contactState) {
         case 0:
         case 5:
         case 6:
@@ -3577,18 +3577,18 @@ s32 Contact_ResolveShallowSideOrTop(Obj *a, Obj *b) {
         return 0;
     }
     dx = a->xRef->h.i - b->xRef->h.i;
-    aw = a->unk6E;
-    ax = a->unk6C;
-    bx = b->unk6C;
+    aw = a->boxW;
+    ax = a->boxHalfW;
+    bx = b->boxHalfW;
     width = bx + (aw - ax);
-    bw = b->unk6E;
+    bw = b->boxW;
     if ((u16)(dx + width) > bw + aw) {
         return 0;
     }
     dy = a->y.h.i - b->y.h.i;
-    ah = a->unk72;
-    height = b->unk70 + (ah - a->unk70);
-    if ((u16)(dy + height) > ah + b->unk72) {
+    ah = a->boxH;
+    height = b->boxHalfH + (ah - a->boxHalfH);
+    if ((u16)(dy + height) > ah + b->boxH) {
         return 0;
     }
     x = width;
@@ -3601,15 +3601,15 @@ s32 Contact_ResolveShallowSideOrTop(Obj *a, Obj *b) {
     }
     if ((u16)(x - dx) < 4) {
         a->xRef->h.i = b->xRef->h.i + width;
-        a->unk9D = width < 0 ? 2 : 3;
+        a->wallFlags = width < 0 ? 2 : 3;
         return 2;
     }
-    if (a->unk9C & 1) {
+    if (a->groundState & 1) {
         return 0;
     }
-    top = b->y.h.i - (b->unk70 + (a->unk72 - a->unk70));
+    top = b->y.h.i - (b->boxHalfH + (a->boxH - a->boxHalfH));
     a->y.h.frac = 0;
-    a->unk69 = 1;
+    a->hitFlag = 1;
     a->y.h.i = top;
     return 1;
 }
@@ -3625,28 +3625,28 @@ s32 Contact_PreferTopForShallowHit(Obj *a, Obj *b) {
         return 0;
     }
     dx = a->xRef->h.i - b->xRef->h.i;
-    aw = a->unk6E;
-    ax = a->unk6C;
-    bx = b->unk6C;
+    aw = a->boxW;
+    ax = a->boxHalfW;
+    bx = b->boxHalfW;
     width = bx + (aw - ax);
-    bw = b->unk6E;
+    bw = b->boxW;
     if ((u16)(dx + width) > bw + aw) {
         return 0;
     }
     sourceY = a->y.h.i;
     targetY = b->y.h.i;
     dy = sourceY - targetY;
-    ah = a->unk72;
-    height = b->unk70 + (ah - a->unk70);
+    ah = a->boxH;
+    height = b->boxHalfH + (ah - a->boxHalfH);
     test = dy + height;
-    if (test > ah + b->unk72) {
+    if (test > ah + b->boxH) {
         return 0;
     }
     /* A signed halfword for the rise keeps this test separate from the overlap check. */
     if ((u16)(height - (s16)-dy) < 12) {
         a->y.h.i = targetY - height;
         a->y.h.frac = 0;
-        a->unk69 = 1;
+        a->hitFlag = 1;
         return 1;
     }
     x = width;
@@ -3659,23 +3659,23 @@ s32 Contact_PreferTopForShallowHit(Obj *a, Obj *b) {
     }
     if ((u16)(x - dx) < 4) {
         a->xRef->h.i = b->xRef->h.i + width;
-        a->unk9D = width < 0 ? 2 : 3;
+        a->wallFlags = width < 0 ? 2 : 3;
         return 2;
     }
     if (dy <= 0) {
-        if (a->unk9C & 1) {
+        if (a->groundState & 1) {
             return 0;
         }
-        top = b->y.h.i - (b->unk70 + (a->unk72 - a->unk70));
+        top = b->y.h.i - (b->boxHalfH + (a->boxH - a->boxHalfH));
         a->y.h.frac = 0;
-        a->unk69 = 1;
+        a->hitFlag = 1;
         a->y.h.i = top;
         return 1;
     }
     if (a->dispatchList == 2 && *(u16 *)&a->state == 0x102) {
         return 0;
     }
-    a->y.h.i = b->y.h.i + (a->unk70 + (b->unk72 - b->unk70));
+    a->y.h.i = b->y.h.i + (a->boxHalfH + (b->boxH - b->boxHalfH));
     return 3;
 }
 
@@ -3689,18 +3689,18 @@ s32 Contact_SeparateMinAxisStateful(Obj *a, Obj *b) {
         return 0;
     }
     dx = a->xRef->h.i - b->xRef->h.i;
-    aw = a->unk6E;
-    ax = a->unk6C;
-    bx = b->unk6C;
+    aw = a->boxW;
+    ax = a->boxHalfW;
+    bx = b->boxHalfW;
     width = bx + (aw - ax);
-    bw = b->unk6E;
+    bw = b->boxW;
     if ((u16)(dx + width) > bw + aw) {
         return 0;
     }
     dy = a->y.h.i - b->y.h.i;
-    ah = a->unk72;
-    height = b->unk70 + (ah - a->unk70);
-    if ((u16)(dy + height) > ah + b->unk72) {
+    ah = a->boxH;
+    height = b->boxHalfH + (ah - a->boxHalfH);
+    if ((u16)(dy + height) > ah + b->boxH) {
         return 0;
     }
     x = width;
@@ -3716,21 +3716,21 @@ s32 Contact_SeparateMinAxisStateful(Obj *a, Obj *b) {
         dy = -dy;
         height = -height;
     } else {
-        height = a->unk70 + (b->unk72 - b->unk70);
+        height = a->boxHalfH + (b->boxH - b->boxHalfH);
         y = height;
     }
     if (x - dx < y - dy) {
         a->xRef->h.i = b->xRef->h.i + width;
-        a->unk9D = width < 0 ? 2 : 3;
+        a->wallFlags = width < 0 ? 2 : 3;
         return 2;
     }
     if (height <= 0) {
-        if (a->unk9C & 1) {
+        if (a->groundState & 1) {
             return 0;
         }
         top = b->y.h.i + height;
         a->y.h.frac = 0;
-        a->unk69 = 1;
+        a->hitFlag = 1;
         a->y.h.i = top;
         return 1;
     }
@@ -3751,18 +3751,18 @@ s32 Contact_PlaceTopStepOutX(Obj *a, Obj *b) {
         return 0;
     }
     dx = a->xRef->h.i - b->xRef->h.i;
-    aw = a->unk6E;
-    ax = a->unk6C;
-    bx = b->unk6C;
+    aw = a->boxW;
+    ax = a->boxHalfW;
+    bx = b->boxHalfW;
     width = bx + (aw - ax);
-    bw = b->unk6E;
+    bw = b->boxW;
     if ((u16)(dx + width) > bw + aw) {
         return 0;
     }
     dy = a->y.h.i - b->y.h.i;
-    ah = a->unk72;
-    height = b->unk70 + (ah - a->unk70);
-    if ((u16)(dy + height) > ah + b->unk72) {
+    ah = a->boxH;
+    height = b->boxHalfH + (ah - a->boxHalfH);
+    if ((u16)(dy + height) > ah + b->boxH) {
         return 0;
     }
     x = width;
@@ -3778,16 +3778,16 @@ s32 Contact_PlaceTopStepOutX(Obj *a, Obj *b) {
         dy = -dy;
         height = -height;
     } else {
-        height = a->unk70 + (b->unk72 - b->unk70);
+        height = a->boxHalfH + (b->boxH - b->boxHalfH);
         y = height;
     }
     if (x - dx < y - dy) {
         a->xRef->h.i = b->xRef->h.i + width;
-        a->unk9D = width < 0 ? 2 : 3;
+        a->wallFlags = width < 0 ? 2 : 3;
         return 2;
     }
     if (height <= 0) {
-        if (a->unk9C & 1) {
+        if (a->groundState & 1) {
             return 0;
         }
         if (width < 0) {
@@ -3797,7 +3797,7 @@ s32 Contact_PlaceTopStepOutX(Obj *a, Obj *b) {
         }
         top = b->y.h.i + height;
         a->y.h.frac = 0;
-        a->unk69 = 1;
+        a->hitFlag = 1;
         a->y.h.i = top;
         return 1;
     }
@@ -3890,20 +3890,20 @@ void Contact_TransferFlagShallowSide(Obj *a, Obj *b) {
         return;
     }
     if (a->dirFlags & 1) {
-        ax = a->unk6C;
+        ax = a->boxHalfW;
     } else {
-        ax = a->unk6E - a->unk6C;
+        ax = a->boxW - a->boxHalfW;
     }
-    width = b->unk6C + ax;
+    width = b->boxHalfW + ax;
     dx = a->xRef->h.i - b->xRef->h.i;
-    aw = a->unk6E;
-    if ((u16)(dx + width) > b->unk6E + aw) {
+    aw = a->boxW;
+    if ((u16)(dx + width) > b->boxW + aw) {
         return;
     }
     dy = a->y.h.i - b->y.h.i;
-    ah = a->unk72;
-    height = b->unk70 + (ah - a->unk70);
-    if ((u16)(dy + height) > ah + b->unk72) {
+    ah = a->boxH;
+    height = b->boxHalfH + (ah - a->boxHalfH);
+    if ((u16)(dy + height) > ah + b->boxH) {
         return;
     }
     x = width;
@@ -3912,11 +3912,11 @@ void Contact_TransferFlagShallowSide(Obj *a, Obj *b) {
         width = -width;
     } else {
         if (a->dirFlags & 1) {
-            ax = aw - a->unk6C;
+            ax = aw - a->boxHalfW;
         } else {
-            ax = a->unk6C;
+            ax = a->boxHalfW;
         }
-        width = ax + (b->unk6E - b->unk6C);
+        width = ax + (b->boxW - b->boxHalfW);
         x = width;
     }
     if ((u16)(x - dx) < 9) {
@@ -3927,24 +3927,24 @@ void Contact_TransferFlagShallowSide(Obj *a, Obj *b) {
         }
         a->xRef->h.i = b->xRef->h.i + width;
         if (width < 0) {
-            a->unk9D = 2;
+            a->wallFlags = 2;
         } else {
-            a->unk9D = 3;
+            a->wallFlags = 3;
         }
         return;
     }
-    if (a->unk9C & 1) {
+    if (a->groundState & 1) {
         return;
     }
-    top = b->y.h.i - (b->unk70 + (a->unk72 - a->unk70));
+    top = b->y.h.i - (b->boxHalfH + (a->boxH - a->boxHalfH));
     D_1F80019E = 0;
     a->y.h.frac = 0;
-    a->unk69 = 1;
+    a->hitFlag = 1;
     a->y.h.i = top;
     if (a->dispatchList == 2) {
         switch (a->type) {
         case 2:
-            b->unk69 = 2;
+            b->hitFlag = 2;
             break;
         case 0x22:
             a->active = 2;
@@ -4199,8 +4199,8 @@ void Contact_DispatchEligibleSources(void) {
             case 0x20:
                 if ((a->type == 0x22 || a->type == 0x2C) &&
                     (u16)(a->xRef2->h.i - b->xRef2->h.i + 45) <= 90 &&
-                    (u16)(a->xRef->h.i - b->xRef->h.i + b->unk6C) <= b->unk6E &&
-                    (u16)(a->y.h.i - b->y.h.i + b->unk70) <= b->unk72) {
+                    (u16)(a->xRef->h.i - b->xRef->h.i + b->boxHalfW) <= b->boxW &&
+                    (u16)(a->y.h.i - b->y.h.i + b->boxHalfH) <= b->boxH) {
                     a->active = 2;
                     a->state = 2;
                     a->substate = 0;

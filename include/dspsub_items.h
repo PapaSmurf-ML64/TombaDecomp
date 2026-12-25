@@ -103,12 +103,12 @@
         D_8009C3F1[7] = 255;
         D_8009C61B = 2;
         if (D_8009C26E) {
-            g_Player.unk8 = D_8007D5BC[4][0];
+            g_Player.clut = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
             D_800A539B = 1;
         } else {
             D_800A545C = D_8007D5BE[2][0];
-            g_Player.unk8 = D_8007D5BC[D_8009BCF8][0];
+            g_Player.clut = D_8007D5BC[D_8009BCF8][0];
             g_Player.subtype = 0;
         }
         Sound_PlayGetChannel(25);
@@ -120,12 +120,12 @@
         D_8009C3F1[7] = 255;
         D_8009C61B = 3;
         if (D_8009C26E) {
-            g_Player.unk8 = D_8007D5BC[4][0];
+            g_Player.clut = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
             D_800A539B = 1;
         } else {
             D_800A545C = D_8007D5BE[3][0];
-            g_Player.unk8 = D_8007D5BC[D_8009BCF8][0];
+            g_Player.clut = D_8007D5BC[D_8009BCF8][0];
             g_Player.subtype = 0;
         }
         Sound_PlayGetChannel(25);
@@ -144,12 +144,12 @@
         selected = 1;
         D_8009C61B = selected;
         if (active) {
-            g_Player.unk8 = D_8007D5BC[4][0];
+            g_Player.clut = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
             D_800A539B = selected;
         } else {
             D_800A545C = D_8007D5BE[1][0];
-            g_Player.unk8 = D_8007D5BC[D_8009BCF8][0];
+            g_Player.clut = D_8007D5BC[D_8009BCF8][0];
             g_Player.subtype = 0;
         }
         Sound_PlayGetChannel(25);
@@ -161,12 +161,12 @@
         D_8009C3F1[7] = 255;
         D_8009C61B = 0;
         if (D_8009C26E) {
-            g_Player.unk8 = D_8007D5BC[4][0];
+            g_Player.clut = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
             D_800A539B = 1;
         } else {
             D_800A545C = D_8007D5BE[0][0];
-            g_Player.unk8 = D_8007D5BC[D_8009BCF8][0];
+            g_Player.clut = D_8007D5BC[D_8009BCF8][0];
             g_Player.subtype = 0;
         }
         Sound_PlayGetChannel(25);
@@ -179,7 +179,7 @@
                 g_GameState.unk758 = D_8009C61B;
             }
             MENU_RESTORE_SETTINGS();
-            g_Player.unk8 = D_8007D5BC[4][0];
+            g_Player.clut = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
             D_800A539B = 2;
             *flag = 1;
@@ -231,7 +231,7 @@
                     D_800A545C = flags;
                 } while (0);
                 *flag = 1;
-                g_Player.unk8 = max;
+                g_Player.clut = max;
             }
             Sound_PlayGetChannel(25);
             return 1;
@@ -247,7 +247,7 @@
         if (*active == 1) {
             *active = 0;
             if (D_8009C26E || D_8009C36E) {
-                g_Player.unk8 = D_8007D5BC[4][0];
+                g_Player.clut = D_8007D5BC[4][0];
                 D_800A545C = D_8007D5BC[4][1];
             } else {
                 /* Keep the base in v1 and the first value in a0. Indexing from
@@ -255,7 +255,7 @@
                 register u16 (*table)[2] __asm__("$3") = D_8007D5BC;
                 register u16 value __asm__("$4") = table[0][0];
                 u16 *col = (u16 *)table + 1;
-                g_Player.unk8 = value;
+                g_Player.clut = value;
                 D_800A545C = col[D_8009C61B * 2];
             }
             D_800A5464 = 0;
@@ -264,10 +264,10 @@
         }
         *active = 1;
         if (D_8009C26E || D_8009C36E) {
-            g_Player.unk8 = D_8007D5BC[4][0];
+            g_Player.clut = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
         } else {
-            g_Player.unk8 = D_8007D5BC[1][0];
+            g_Player.clut = D_8007D5BC[1][0];
             D_800A545C = D_8007D5BE[D_8009C61B][0];
         }
         D_8009C104[3] = 60;
@@ -294,7 +294,7 @@
         if (*active == 2) {
             *active = 0;
             if (D_8009C26E || D_8009C36E) {
-                g_Player.unk8 = D_8007D5BC[4][0];
+                g_Player.clut = D_8007D5BC[4][0];
                 D_800A545C = D_8007D5BC[4][1];
             } else {
                 /* Keep the base in v1 and the first value in a0. Indexing from
@@ -302,7 +302,7 @@
                 register u16 (*table)[2] __asm__("$3") = D_8007D5BC;
                 register u16 value __asm__("$4") = table[0][0];
                 u16 *col = (u16 *)table + 1;
-                g_Player.unk8 = value;
+                g_Player.clut = value;
                 D_800A545C = col[D_8009C61B * 2];
             }
             D_800A5464 = 0;
@@ -311,10 +311,10 @@
         }
         *active = 2;
         if (D_8009C26E || D_8009C36E) {
-            g_Player.unk8 = D_8007D5BC[4][0];
+            g_Player.clut = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
         } else {
-            g_Player.unk8 = D_8007D5BC[2][0];
+            g_Player.clut = D_8007D5BC[2][0];
             D_800A545C = D_8007D5BE[D_8009C61B][0];
         }
         duration = 60;
@@ -340,7 +340,7 @@
         if (*active == 3) {
             *active = 0;
             if (D_8009C26E || D_8009C36E) {
-                g_Player.unk8 = D_8007D5BC[4][0];
+                g_Player.clut = D_8007D5BC[4][0];
                 D_800A545C = D_8007D5BC[4][1];
             } else {
                 /* Keep the base in v1 and the first value in a0. Indexing from
@@ -348,7 +348,7 @@
                 register u16 (*table)[2] __asm__("$3") = D_8007D5BC;
                 register u16 value __asm__("$4") = table[0][0];
                 u16 *col = (u16 *)table + 1;
-                g_Player.unk8 = value;
+                g_Player.clut = value;
                 D_800A545C = col[D_8009C61B * 2];
             }
             D_800A5464 = 0;
@@ -357,10 +357,10 @@
         }
         *active = 3;
         if (D_8009C26E || D_8009C36E) {
-            g_Player.unk8 = D_8007D5BC[4][0];
+            g_Player.clut = D_8007D5BC[4][0];
             D_800A545C = D_8007D5BC[4][1];
         } else {
-            g_Player.unk8 = D_8007D5BC[3][0];
+            g_Player.clut = D_8007D5BC[3][0];
             D_800A545C = D_8007D5BE[D_8009C61B][0];
         }
         duration = 60;
@@ -497,7 +497,7 @@
             obj->active = 2;
             obj->variant = 0;
             obj->dirFlags = 0;
-            obj->unkA = 17;
+            obj->drawMode = 17;
             obj->depth = 0;
             *(u8 **)&obj->pad9F[1] = base + offset;
             Inventory_Remove(11, count);

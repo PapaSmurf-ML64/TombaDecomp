@@ -138,7 +138,7 @@ released:
             D_8009C213 = 2;
             obj->anim = D_8013D8E0[0];
             Anim_ReloadCountdown(obj);
-            obj->unk28 = D_8007725C;
+            obj->moveTable = D_8007725C;
             obj->velY2 = -0x400;
             Text_AllocObject(17, 2);
             obj->substate2++;
@@ -180,7 +180,7 @@ released:
         case 5:
             obj->anim = D_8013D8E0[0];
             Anim_ReloadCountdown(obj);
-            obj->unk28 = D_8007725C;
+            obj->moveTable = D_8007725C;
             obj->velY2 = -0x300;
             obj->dirFlags = D_800A53D8[1] >= obj->xRef->h.i;
             Obj_CullOffscreen(obj);
@@ -239,34 +239,34 @@ void x01_SetUpTwoSubtypesChoose(Obj *obj) {
                 obj->state = 3;
                 break;
             }
-            obj->unk6C = 8;
-            obj->unk6E = 16;
-            obj->unk70 = 24;
-            obj->unk72 = 32;
+            obj->boxHalfW = 8;
+            obj->boxW = 16;
+            obj->boxHalfH = 24;
+            obj->boxH = 32;
             obj->rot = 0;
-            obj->unk1E = 10;
-            obj->unkD = 0;
+            obj->tpage = 10;
+            obj->renderFlags = 0;
             obj->dispatchList |= 0x80;
             /* Store the model before fetching the animation. */
             *(volatile u32 *)&obj->model = D_1F8002D4[0];
             obj->anim = D_8013D8E8;
-            obj->unkA = 2;
+            obj->drawMode = 2;
             Anim_ReloadCountdown(obj);
             obj->depth = -10;
             obj->state = 1;
             break;
         case 1:
-            obj->unk6C = 8;
-            obj->unk6E = 16;
-            obj->unk70 = 24;
-            obj->unk72 = 32;
+            obj->boxHalfW = 8;
+            obj->boxW = 16;
+            obj->boxHalfH = 24;
+            obj->boxH = 32;
             obj->rot = 0;
-            obj->unk1E = 10;
-            obj->unkD = 0;
+            obj->tpage = 10;
+            obj->renderFlags = 0;
             obj->dispatchList |= 0x80;
             obj->model = D_1F8002D4[0];
             obj->anim = D_8013DA78;
-            obj->unkA = 2;
+            obj->drawMode = 2;
             Anim_ReloadCountdown(obj);
             obj->state = 1;
             if (D_8009C215) {
@@ -324,12 +324,12 @@ void x01_SpawnTwoSubtypeActor(u8 subtype, s32 x, s32 y, s32 z) {
         *(s32 *)((u8 *)obj + 0x14) = (u32)y << 16;
         *(s32 *)((u8 *)obj + 0x18) = (u32)z << 16;
         obj->subtype = subtype;
-        obj->unk1E = 10;
-        obj->unkD = 0;
+        obj->tpage = 10;
+        obj->renderFlags = 0;
         obj->model = D_1F8002D4[0];
         /* A scalar view keeps the first frame load before the scratchpad read. */
         obj->anim = *(void **)&D_8013D8E0;
-        obj->unkA = 2;
+        obj->drawMode = 2;
         Anim_ReloadCountdown(obj);
         obj->state = 2;
         obj->substate = 3;
@@ -344,16 +344,16 @@ extern u8 D_8009C217;
 void x01_StartSpriteRecordParentOffset(Obj *obj) {
     Obj *parent;
 
-    obj->unk6C = 10;
-    obj->unk6E = 20;
-    obj->unk70 = 10;
-    obj->unk72 = 20;
-    obj->unkD = 0;
-    obj->unkA = 0;
+    obj->boxHalfW = 10;
+    obj->boxW = 20;
+    obj->boxHalfH = 10;
+    obj->boxH = 20;
+    obj->renderFlags = 0;
+    obj->drawMode = 0;
     obj->depth = -10;
     obj->dirFlags = Rand() & 1;
-    obj->unk1E = 8;
-    obj->unk84 = 0;
+    obj->tpage = 8;
+    obj->rotX = 0;
     obj->model = D_1F8002D4[0];
     obj->anim = D_8013DA50;
     Anim_ReloadCountdown(obj);
@@ -374,8 +374,8 @@ void x01_StartSpriteRecordParentOffset(Obj *obj) {
         obj->substate = 3;
         obj->depth = -4;
         obj->substate2 = 0;
-        obj->unk30 = obj->xRef->w - parent->xRef->w;
-        obj->unk34 = obj->y.w - parent->y.w;
+        obj->originX = obj->xRef->w - parent->xRef->w;
+        obj->originY = obj->y.w - parent->y.w;
         break;
     case 2:
         parent = obj->parent;
@@ -384,8 +384,8 @@ void x01_StartSpriteRecordParentOffset(Obj *obj) {
         obj->substate = 4;
         obj->substate2 = 0;
         obj->dispatchList |= 0x80;
-        obj->unk30 = obj->xRef->w - parent->xRef->w;
-        obj->unk34 = obj->y.w - parent->y.w;
+        obj->originX = obj->xRef->w - parent->xRef->w;
+        obj->originY = obj->y.w - parent->y.w;
         break;
     }
 }
@@ -410,11 +410,11 @@ void x01_DriftInWavePauseRev(Obj *obj) {
     case 1:
         Anim_Tick(obj);
         obj->xRef->w += obj->velX << 8;
-        obj->y.w = obj->y.w + ((g_SinTable[obj->unk84] * obj->velX) >> 4) - 0x8000;
-        obj->unk84 = (obj->unk84 + 2) & 255;
+        obj->y.w = obj->y.w + ((g_SinTable[obj->rotX] * obj->velX) >> 4) - 0x8000;
+        obj->rotX = (obj->rotX + 2) & 255;
         Coll_ProbeCeiling((u8 *)obj, obj->xRef->h.i, obj->y.h.i, (s16)obj->dirFlags);
         Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, obj->y.h.i + 8);
-        if (!obj->unk84 && --obj->timer == -1) {
+        if (!obj->rotX && --obj->timer == -1) {
             obj->timer = 8;
             obj->substate2++;
         }
@@ -494,12 +494,12 @@ void x01_AccelParentBoundsReachingUpper(Obj *obj) {
     switch (obj->substate2) {
     case 0:
         obj->dirFlags = D_800A53C6 & 1;
-        edge = parent->xRef->h.i - parent->unk6C;
+        edge = parent->xRef->h.i - parent->boxHalfW;
         if (obj->xRef->h.i < edge) {
             obj->xRef->h.i = edge;
             obj->dirFlags = 0;
         }
-        edge = parent->xRef->h.i + parent->unk6C;
+        edge = parent->xRef->h.i + parent->boxHalfW;
         if (obj->xRef->h.i > edge) {
             obj->xRef->h.i = edge;
             obj->dirFlags = 1;
@@ -515,8 +515,8 @@ void x01_AccelParentBoundsReachingUpper(Obj *obj) {
         /* fall through */
     case 1:
         Anim_Tick(obj);
-        edge = obj->xRef->h.i - (parent->xRef->h.i - parent->unk6C);
-        if ((u16)edge > parent->unk6E) {
+        edge = obj->xRef->h.i - (parent->xRef->h.i - parent->boxHalfW);
+        if ((u16)edge > parent->boxW) {
             obj->velX = -obj->velX;
         }
         obj->xRef->w += obj->velX2 << 8;
@@ -524,18 +524,18 @@ void x01_AccelParentBoundsReachingUpper(Obj *obj) {
         obj->velX2 += obj->velX;
         obj->velY2 -= 16;
 #ifndef VERSION_JP
-        edge = parent->xRef->h.i - parent->unk6C;
+        edge = parent->xRef->h.i - parent->boxHalfW;
         if (obj->xRef->h.i < edge) {
             obj->xRef->h.i = edge;
         } else {
-            edge = parent->xRef->h.i + parent->unk6C;
+            edge = parent->xRef->h.i + parent->boxHalfW;
             if (obj->xRef->h.i > edge) {
                 obj->xRef->h.i = edge;
             }
         }
 #endif
-        obj->unk84 = (obj->unk84 + 2) & 255;
-        edge = parent->y.h.i - parent->unk70;
+        obj->rotX = (obj->rotX + 2) & 255;
+        edge = parent->y.h.i - parent->boxHalfH;
         if (obj->y.h.i < edge) {
             /* Keep both writes to the control flag ahead of the offset updates. */
             do {
@@ -548,8 +548,8 @@ void x01_AccelParentBoundsReachingUpper(Obj *obj) {
                 x = obj->xRef;
                 obj->y.h.i = edge;
             } while (0);
-            obj->unk30 = x->w - parent->xRef->w;
-            obj->unk34 = obj->y.w - parent->y.w;
+            obj->originX = x->w - parent->xRef->w;
+            obj->originY = obj->y.w - parent->y.w;
             obj->substate = 4;
             obj->substate2 = 0;
         }
@@ -583,13 +583,13 @@ void x01_AltWavingWaitingSlidingParent(Obj *obj) {
             obj->substate2 = 7;
             break;
         }
-        if (obj->y.h.i < parent->y.h.i - parent->unk70) {
-            obj->y.h.i = parent->y.h.i - parent->unk70;
-            obj->unk34 = obj->y.w - parent->y.w;
+        if (obj->y.h.i < parent->y.h.i - parent->boxHalfH) {
+            obj->y.h.i = parent->y.h.i - parent->boxHalfH;
+            obj->originY = obj->y.w - parent->y.w;
         }
-        if (obj->y.h.i > parent->y.h.i + parent->unk70) {
-            obj->y.h.i = parent->y.h.i + parent->unk70;
-            obj->unk34 = obj->y.w - parent->y.w;
+        if (obj->y.h.i > parent->y.h.i + parent->boxHalfH) {
+            obj->y.h.i = parent->y.h.i + parent->boxHalfH;
+            obj->originY = obj->y.w - parent->y.w;
         }
         break;
     case 1:
@@ -604,27 +604,27 @@ void x01_AltWavingWaitingSlidingParent(Obj *obj) {
          * keeping the table base first in GCC's address calculation. */
         obj->velY2 = (*(waves - (obj->animIndex * -1)))[1];
         obj->timer = 200;
-        obj->unk84 = 0;
+        obj->rotX = 0;
         obj->rot = 0;
         obj->substate2++;
         /* fall through */
     case 2:
         Anim_Tick(obj);
-        if ((u16)(obj->xRef->h.i - (parent->xRef->h.i - parent->unk6C)) > parent->unk6E) {
+        if ((u16)(obj->xRef->h.i - (parent->xRef->h.i - parent->boxHalfW)) > parent->boxW) {
             obj->dirFlags ^= 1;
             obj->velX2 = -obj->velX2;
         }
-        obj->unk30 += obj->velX2 * 256;
-        obj->xRef->w = obj->unk30 + x;
-        obj->unk84 = (obj->unk84 + 2) & 255;
-        obj->y.w = obj->unk34 + y + (Math_SinScale(obj->unk84, obj->velY2) * 256);
-        if (obj->y.h.i < parent->y.h.i - parent->unk70) {
-            obj->y.h.i = parent->y.h.i - parent->unk70;
-            obj->unk34 = obj->y.w - parent->y.w;
+        obj->originX += obj->velX2 * 256;
+        obj->xRef->w = obj->originX + x;
+        obj->rotX = (obj->rotX + 2) & 255;
+        obj->y.w = obj->originY + y + (Math_SinScale(obj->rotX, obj->velY2) * 256);
+        if (obj->y.h.i < parent->y.h.i - parent->boxHalfH) {
+            obj->y.h.i = parent->y.h.i - parent->boxHalfH;
+            obj->originY = obj->y.w - parent->y.w;
         }
-        if (obj->y.h.i > parent->y.h.i + parent->unk70) {
-            obj->y.h.i = parent->y.h.i + parent->unk70;
-            obj->unk34 = obj->y.w - parent->y.w;
+        if (obj->y.h.i > parent->y.h.i + parent->boxHalfH) {
+            obj->y.h.i = parent->y.h.i + parent->boxHalfH;
+            obj->originY = obj->y.w - parent->y.w;
         }
         if (--obj->timer <= 0) {
             obj->substate2 = 0;
@@ -638,13 +638,13 @@ void x01_AltWavingWaitingSlidingParent(Obj *obj) {
         obj->velY = 0;
         obj->timer = 60;
         obj->substate2++;
-        obj->xRef->w = obj->unk30 + x;
-        obj->y.w = obj->unk34 + y;
+        obj->xRef->w = obj->originX + x;
+        obj->y.w = obj->originY + y;
         break;
     case 4:
         Anim_Tick(obj);
-        obj->xRef->w = obj->unk30 + x;
-        obj->y.w = obj->unk34 + y;
+        obj->xRef->w = obj->originX + x;
+        obj->y.w = obj->originY + y;
         if (--obj->timer <= 0) {
             obj->substate2 = 0;
         }
@@ -657,30 +657,30 @@ void x01_AltWavingWaitingSlidingParent(Obj *obj) {
         obj->velY = 0;
         obj->timer = 40;
         obj->substate2++;
-        obj->xRef->w = obj->unk30 + x;
-        obj->y.w = obj->unk34 + y;
-        if (obj->y.h.i < parent->y.h.i - parent->unk70) {
-            obj->y.h.i = parent->y.h.i - parent->unk70;
-            obj->unk34 = obj->y.w - parent->y.w;
+        obj->xRef->w = obj->originX + x;
+        obj->y.w = obj->originY + y;
+        if (obj->y.h.i < parent->y.h.i - parent->boxHalfH) {
+            obj->y.h.i = parent->y.h.i - parent->boxHalfH;
+            obj->originY = obj->y.w - parent->y.w;
         }
-        if (obj->y.h.i > parent->y.h.i + parent->unk70) {
-            obj->y.h.i = parent->y.h.i + parent->unk70;
-            obj->unk34 = obj->y.w - parent->y.w;
+        if (obj->y.h.i > parent->y.h.i + parent->boxHalfH) {
+            obj->y.h.i = parent->y.h.i + parent->boxHalfH;
+            obj->originY = obj->y.w - parent->y.w;
             obj->substate2 = 0;
         }
         break;
     case 6:
         Anim_Tick(obj);
-        obj->unk34 += obj->velY2 * 256;
+        obj->originY += obj->velY2 * 256;
         obj->velY2 -= 32;
-        obj->xRef->w = obj->unk30 + x;
-        obj->y.w = obj->unk34 + y;
+        obj->xRef->w = obj->originX + x;
+        obj->y.w = obj->originY + y;
         if (obj->velY2 < 0) {
             obj->velY2 = 0;
         }
-        if (obj->y.h.i > parent->y.h.i + parent->unk70) {
-            obj->y.h.i = parent->y.h.i + parent->unk70;
-            obj->unk34 = obj->y.w - parent->y.w;
+        if (obj->y.h.i > parent->y.h.i + parent->boxHalfH) {
+            obj->y.h.i = parent->y.h.i + parent->boxHalfH;
+            obj->originY = obj->y.w - parent->y.w;
         }
         if (--obj->timer <= 0) {
             obj->substate2 = 0;
@@ -694,30 +694,30 @@ void x01_AltWavingWaitingSlidingParent(Obj *obj) {
         obj->velY = 0;
         obj->timer = 40;
         obj->substate2++;
-        if (obj->y.h.i > parent->y.h.i + parent->unk70) {
-            obj->y.h.i = parent->y.h.i + parent->unk70;
-            obj->unk34 = obj->y.w - parent->y.w;
+        if (obj->y.h.i > parent->y.h.i + parent->boxHalfH) {
+            obj->y.h.i = parent->y.h.i + parent->boxHalfH;
+            obj->originY = obj->y.w - parent->y.w;
         }
-        if (obj->y.h.i < parent->y.h.i - parent->unk70) {
-            obj->y.h.i = parent->y.h.i - parent->unk70;
-            obj->unk34 = obj->y.w - parent->y.w;
+        if (obj->y.h.i < parent->y.h.i - parent->boxHalfH) {
+            obj->y.h.i = parent->y.h.i - parent->boxHalfH;
+            obj->originY = obj->y.w - parent->y.w;
             obj->substate2 = 0;
         }
-        obj->xRef->w = obj->unk30 + x;
-        obj->y.w = obj->unk34 + y;
+        obj->xRef->w = obj->originX + x;
+        obj->y.w = obj->originY + y;
         break;
     case 8:
         Anim_Tick(obj);
-        obj->unk34 += obj->velY2 * 256;
+        obj->originY += obj->velY2 * 256;
         obj->velY2 += 32;
-        obj->xRef->w = obj->unk30 + x;
-        obj->y.w = obj->unk34 + y;
+        obj->xRef->w = obj->originX + x;
+        obj->y.w = obj->originY + y;
         if (obj->velY2 > 0) {
             obj->velY2 = 0;
         }
-        if (obj->y.h.i < parent->y.h.i - parent->unk70) {
-            obj->y.h.i = parent->y.h.i - parent->unk70;
-            obj->unk34 = obj->y.w - parent->y.w;
+        if (obj->y.h.i < parent->y.h.i - parent->boxHalfH) {
+            obj->y.h.i = parent->y.h.i - parent->boxHalfH;
+            obj->originY = obj->y.w - parent->y.w;
         }
         if (--obj->timer <= 0) {
             obj->substate2 = 0;

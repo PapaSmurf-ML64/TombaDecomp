@@ -175,8 +175,8 @@ void info2_TalkFaceAndRestoreD(Obj *obj) {
         D_800A5444 = 3;
         D_8009BCA7 = 1;
         *flags |= 8;
-        obj->unkB0 = obj->dirFlags;
-        obj->dirFlags = obj->unk69 - 1;
+        obj->slopeAngle = obj->dirFlags;
+        obj->dirFlags = obj->hitFlag - 1;
         {
             s16 anim = obj->dirFlags + 8;
 
@@ -224,8 +224,8 @@ void info2_TalkFaceAndRestoreD(Obj *obj) {
         Anim_Tick(obj);
         if (obj->parent->state == 2) {
             obj->parent->state = 3;
-            if (!g_EventFlags[*(s16 *)&obj->unkAC]) {
-                Audio_StartUncachedEntry(*(s16 *)&obj->unkAC, 0, 0);
+            if (!g_EventFlags[*(s16 *)&obj->actionId]) {
+                Audio_StartUncachedEntry(*(s16 *)&obj->actionId, 0, 0);
                 obj->timer = 200;
             } else {
                 obj->timer = 2;
@@ -247,7 +247,7 @@ void info2_TalkFaceAndRestoreD(Obj *obj) {
             obj->substate = 0;
             obj->substate2 = 0;
             /* Keep the direction load after the player reset. */
-            obj->dirFlags = *(volatile u16 *)&obj->unkB0;
+            obj->dirFlags = *(volatile u16 *)&obj->slopeAngle;
         }
         break;
     case 4:
@@ -406,16 +406,16 @@ extern u8 D_8009C1BE;
 void info2_CharInitPalette(Obj *obj) {
     u8 state, flags;
 
-    obj->unk6C = D_800FDFF4[obj->subtype].box[0];
-    obj->unk6E = D_800FDFF4[obj->subtype].box[1];
-    obj->unk70 = D_800FDFF4[obj->subtype].box[2];
-    obj->unk72 = D_800FDFF4[obj->subtype].box[3];
-    obj->unk1E = D_800FDFF4[obj->subtype].unk1E;
+    obj->boxHalfW = D_800FDFF4[obj->subtype].box[0];
+    obj->boxW = D_800FDFF4[obj->subtype].box[1];
+    obj->boxHalfH = D_800FDFF4[obj->subtype].box[2];
+    obj->boxH = D_800FDFF4[obj->subtype].box[3];
+    obj->tpage = D_800FDFF4[obj->subtype].unk1E;
     obj->model = D_1F8002C8[D_800FDFF4[obj->subtype].idx];
     obj->anim = D_800FDFF4[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->rot = 0;
-    obj->unkD = 0;
+    obj->renderFlags = 0;
     if (obj->unkB6 != 0) {
         obj->brightness = 0;
     } else {
@@ -423,16 +423,16 @@ void info2_CharInitPalette(Obj *obj) {
     }
     switch (obj->unkBA) {
     case 8:
-        obj->unkD = 1;
+        obj->renderFlags = 1;
         /* Keep the palette store ahead of the progress flag load. */
-        *(volatile s16 *)&obj->unk8 = 0x7F48;
+        *(volatile s16 *)&obj->clut = 0x7F48;
         if (D_8009C1BE == 0xFF) {
             obj->state = 2;
         }
         break;
     case 9:
-        obj->unkD = 1;
-        obj->unk8 = 0x7B93;
+        obj->renderFlags = 1;
+        obj->clut = 0x7B93;
         break;
     }
     state = *(volatile u8 *)&obj->state;
@@ -468,18 +468,18 @@ extern STypeAttr D_800FE054[];
 
 /* Object init from type table D_800FE054 (see info2_CharInitTableFDDC4). */
 void info2_CharInitTableFE054(Obj *obj) {
-    obj->unk1E = D_800FE054[obj->subtype].unk1E;
+    obj->tpage = D_800FE054[obj->subtype].unk1E;
     *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FE054[obj->subtype].idx];
-    obj->unkD = 1;
+    obj->renderFlags = 1;
     obj->anim = D_800FE054[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
     obj->rot = 0;
     if (obj->unkB6 != 0) {
         obj->brightness = 0;
-        obj->unk8 = 0x7F48;
+        obj->clut = 0x7F48;
     } else {
         obj->brightness = 0x80;
-        obj->unk8 = 0x7FC8;
+        obj->clut = 0x7FC8;
     }
     *(s8 *)&obj->depth = -0xC;
     obj->dispatchList |= 0x80;
@@ -510,18 +510,18 @@ void info2_CharTaskSelectB(Obj *obj) {
 
     switch (state) {
     case 0:
-        obj->unk1E = D_800FE054[obj->subtype].unk1E;
+        obj->tpage = D_800FE054[obj->subtype].unk1E;
         *(u32 *)((u8 *)obj + 0x3C) = D_1F8002C8[D_800FE054[obj->subtype].idx];
-        obj->unkD = 1;
+        obj->renderFlags = 1;
         obj->anim = D_800FE054[obj->subtype].anims[obj->animSelect];
         Anim_ReloadCountdown(obj);
         obj->rot = 0;
         if (obj->unkB6 != 0) {
             obj->brightness = 0;
-            obj->unk8 = 0x7F48;
+            obj->clut = 0x7F48;
         } else {
             obj->brightness = 0x80;
-            obj->unk8 = 0x7FC8;
+            obj->clut = 0x7FC8;
         }
         *(s8 *)&obj->depth = -0xC;
         obj->dispatchList |= 0x80;
@@ -596,7 +596,7 @@ void info2_PopulateAreaActorsA(Obj *parent) {
         obj->active = 1;
         if (p->character == end) {
             obj->type = OBJ_ENEMY_STAGE_CONTROLLER;
-            obj->unkA = group;
+            obj->drawMode = group;
             obj->dirFlags = p->base;
             obj->subtype = p->subtype;
             obj->variant = p->variant;
@@ -616,7 +616,7 @@ void info2_PopulateAreaActorsA(Obj *parent) {
             obj->parent = parent;
         } else if (p->character & 0x80) {
             obj->type = 0x2E;
-            obj->unkA = group;
+            obj->drawMode = group;
             obj->dirFlags = p->base;
             obj->subtype = p->subtype;
             obj->variant = p->variant;
@@ -636,7 +636,7 @@ void info2_PopulateAreaActorsA(Obj *parent) {
             obj->parent = parent;
         } else if (p->character & 0x40) {
             obj->type = 0x2D;
-            obj->unkA = group;
+            obj->drawMode = group;
             obj->dirFlags = p->base;
             obj->subtype = p->subtype;
             obj->variant = p->variant;
@@ -656,7 +656,7 @@ void info2_PopulateAreaActorsA(Obj *parent) {
             obj->parent = parent;
         } else {
             obj->type = 0x30;
-            obj->unkA = group;
+            obj->drawMode = group;
             obj->dirFlags = p->base;
             obj->subtype = p->subtype;
             if (*flags & 0x10) {
@@ -730,7 +730,7 @@ props:
         }
         obj->active = 1;
         obj->type = OBJ_EFFECT_INFO2_STAGE_OBJ;
-        obj->unkA = 13;
+        obj->drawMode = 13;
         obj->dirFlags = 0;
         obj->subtype = prop->subtype;
         obj->variant = prop->variant;
@@ -746,7 +746,7 @@ props:
         if (obj) {
             obj->active = 1;
             obj->type = OBJ_ENEMY_STAGE_CONTROLLER;
-            obj->unkA = 13;
+            obj->drawMode = 13;
             obj->dirFlags = 3;
             obj->subtype = 5;
             obj->variant = 0;

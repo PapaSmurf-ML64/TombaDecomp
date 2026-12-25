@@ -7,14 +7,14 @@ void x10_WaitEvent5CSetPlayer(Obj *obj) {
     switch (state) {
     case 0:
         obj->state = state + 1;
-        obj->unk6C = 24;
-        obj->unk6E = 48;
-        obj->unk70 = 8;
-        obj->unk72 = 16;
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->boxHalfW = 24;
+        obj->boxW = 48;
+        obj->boxHalfH = 8;
+        obj->boxH = 16;
+        obj->rotX = 0;
+        obj->rotY = 0;
         obj->rot = 0;
-        obj->unk69 = 0;
+        obj->hitFlag = 0;
         obj->active = 1;
         obj->velX = 0;
         break;
@@ -38,7 +38,7 @@ void x10_WaitEvent5CSetPlayer(Obj *obj) {
             Obj_DispatchIfVisible(obj);
             break;
         case 2:
-            if (obj->unk69) {
+            if (obj->hitFlag) {
                 obj->substate++;
                 Audio_InvalidateAndRestart(150, 0);
             }
@@ -81,8 +81,8 @@ void x10_WaitEvent5CSetPlayer(Obj *obj) {
 /* Adjust angular speed by the signed offset or slow it toward zero. */
 void x10_AdjustAngularSpeedSignedOffset(Obj *obj) {
     obj->dirFlags = 2;
-    if (obj->unk69) {
-        obj->unk69 = 0;
+    if (obj->hitFlag) {
+        obj->hitFlag = 0;
         if ((u16)(obj->velX2 + 8) < 16) {
             obj->dirFlags = 2;
         } else {
@@ -137,8 +137,8 @@ void x10_AdjustAngularSpeedSignedOffset(Obj *obj) {
         }
         break;
     }
-    obj->unk38 += obj->velX;
-    obj->rot = (obj->unk38 >> 8) & 0xFFF;
+    obj->originZ += obj->velX;
+    obj->rot = (obj->originZ >> 8) & 0xFFF;
 }
 
 extern s16 D_8012E5A4[][2];
@@ -152,16 +152,16 @@ void x10_InitBoundsSelectDrivenConstant(Obj *obj) {
     case 0:
         obj->state = state + 1;
         bounds = D_8012E5A4[obj->subtype];
-        obj->unk84 = 0;
-        obj->unk88 = 0;
+        obj->rotX = 0;
+        obj->rotY = 0;
         obj->rot = 0;
         obj->velX = 0;
-        obj->unk38 = 0;
+        obj->originZ = 0;
         obj->velX2 = 0;
-        obj->unk6C = *bounds;
-        obj->unk70 = *bounds++;
-        obj->unk6E = *bounds;
-        obj->unk72 = *bounds;
+        obj->boxHalfW = *bounds;
+        obj->boxHalfH = *bounds++;
+        obj->boxW = *bounds;
+        obj->boxH = *bounds;
         if (g_GameState.area == 7) {
             D_8009C62B |= 0x40;
         }
@@ -187,95 +187,95 @@ void x10_RotObjBaseAngleSubtype(Obj *obj) {
     switch (obj->subtype) {
     case 0:
         if (obj->velX > 0) {
-            obj->unk38 += obj->velX;
-            if (obj->unk38 > *(s32 *)&obj->animSelect) {
-                obj->unk38 = *(s32 *)&obj->animSelect;
+            obj->originZ += obj->velX;
+            if (obj->originZ > *(s32 *)&obj->animSelect) {
+                obj->originZ = *(s32 *)&obj->animSelect;
                 obj->velX = 0;
-            } else if (!obj->variant && obj->unk38 > obj->unk34) {
-                obj->unk38 = obj->unk34;
+            } else if (!obj->variant && obj->originZ > obj->originY) {
+                obj->originZ = obj->originY;
                 obj->velX = 0;
             }
         } else {
-            obj->unk38 += obj->velX;
-            if (obj->unk38 < *(s32 *)&obj->unkB8) {
-                obj->unk38 = *(s32 *)&obj->unkB8;
+            obj->originZ += obj->velX;
+            if (obj->originZ < *(s32 *)&obj->unkB8) {
+                obj->originZ = *(s32 *)&obj->unkB8;
                 obj->velX = 0;
-            } else if (!obj->variant && obj->unk38 < obj->unk34) {
-                obj->unk38 = obj->unk34;
+            } else if (!obj->variant && obj->originZ < obj->originY) {
+                obj->originZ = obj->originY;
                 obj->velX = 0;
             }
         }
-        obj->unk30 = (obj->unk38 >> 8) & 0xFFF;
-        obj->rot = (0x1000 - obj->unk30) & 0xFFF;
+        obj->originX = (obj->originZ >> 8) & 0xFFF;
+        obj->rot = (0x1000 - obj->originX) & 0xFFF;
         break;
     case 1:
         if (obj->velX > 0) {
-            obj->unk38 += obj->velX;
-            if (obj->unk38 > *(s32 *)&obj->animSelect) {
-                obj->unk38 = *(s32 *)&obj->animSelect;
+            obj->originZ += obj->velX;
+            if (obj->originZ > *(s32 *)&obj->animSelect) {
+                obj->originZ = *(s32 *)&obj->animSelect;
                 obj->velX = 0;
-            } else if (!obj->variant && obj->unk38 > obj->unk34) {
-                obj->unk38 = obj->unk34;
+            } else if (!obj->variant && obj->originZ > obj->originY) {
+                obj->originZ = obj->originY;
                 obj->velX = 0;
             }
         } else {
-            obj->unk38 += obj->velX;
-            if (obj->unk38 < *(s32 *)&obj->unkB8) {
-                obj->unk38 = *(s32 *)&obj->unkB8;
+            obj->originZ += obj->velX;
+            if (obj->originZ < *(s32 *)&obj->unkB8) {
+                obj->originZ = *(s32 *)&obj->unkB8;
                 obj->velX = 0;
-            } else if (!obj->variant && obj->unk38 < obj->unk34) {
-                obj->unk38 = obj->unk34;
+            } else if (!obj->variant && obj->originZ < obj->originY) {
+                obj->originZ = obj->originY;
                 obj->velX = 0;
             }
         }
-        obj->unk30 = (obj->unk38 >> 8) & 0xFFF;
-        obj->rot = (0x1800 - obj->unk30) & 0xFFF;
+        obj->originX = (obj->originZ >> 8) & 0xFFF;
+        obj->rot = (0x1800 - obj->originX) & 0xFFF;
         break;
     case 2:
         if (obj->velX > 0) {
-            obj->unk38 += obj->velX;
-            if (obj->unk38 > *(s32 *)&obj->animSelect) {
-                obj->unk38 = *(s32 *)&obj->animSelect;
+            obj->originZ += obj->velX;
+            if (obj->originZ > *(s32 *)&obj->animSelect) {
+                obj->originZ = *(s32 *)&obj->animSelect;
                 obj->velX = 0;
-            } else if (!obj->variant && obj->unk38 > obj->unk34) {
-                obj->unk38 = obj->unk34;
+            } else if (!obj->variant && obj->originZ > obj->originY) {
+                obj->originZ = obj->originY;
                 obj->velX = 0;
             }
         } else {
-            obj->unk38 += obj->velX;
-            if (obj->unk38 < *(s32 *)&obj->unkB8) {
-                obj->unk38 = *(s32 *)&obj->unkB8;
+            obj->originZ += obj->velX;
+            if (obj->originZ < *(s32 *)&obj->unkB8) {
+                obj->originZ = *(s32 *)&obj->unkB8;
                 obj->velX = 0;
-            } else if (!obj->variant && obj->unk38 < obj->unk34) {
-                obj->unk38 = obj->unk34;
+            } else if (!obj->variant && obj->originZ < obj->originY) {
+                obj->originZ = obj->originY;
                 obj->velX = 0;
             }
         }
-        obj->unk30 = (obj->unk38 >> 8) & 0xFFF;
-        obj->rot = (0x1800 - obj->unk30) & 0xFFF;
+        obj->originX = (obj->originZ >> 8) & 0xFFF;
+        obj->rot = (0x1800 - obj->originX) & 0xFFF;
         break;
     case 3:
         if (obj->velX > 0) {
-            obj->unk38 += obj->velX;
-            if (obj->unk38 > *(s32 *)&obj->animSelect) {
-                obj->unk38 = *(s32 *)&obj->animSelect;
+            obj->originZ += obj->velX;
+            if (obj->originZ > *(s32 *)&obj->animSelect) {
+                obj->originZ = *(s32 *)&obj->animSelect;
                 obj->velX = 0;
-            } else if (!obj->variant && obj->unk38 > obj->unk34) {
-                obj->unk38 = obj->unk34;
+            } else if (!obj->variant && obj->originZ > obj->originY) {
+                obj->originZ = obj->originY;
                 obj->velX = 0;
             }
         } else {
-            obj->unk38 += obj->velX;
-            if (obj->unk38 < *(s32 *)&obj->unkB8) {
-                obj->unk38 = *(s32 *)&obj->unkB8;
+            obj->originZ += obj->velX;
+            if (obj->originZ < *(s32 *)&obj->unkB8) {
+                obj->originZ = *(s32 *)&obj->unkB8;
                 obj->velX = 0;
-            } else if (!obj->variant && obj->unk38 < obj->unk34) {
-                obj->unk38 = obj->unk34;
+            } else if (!obj->variant && obj->originZ < obj->originY) {
+                obj->originZ = obj->originY;
                 obj->velX = 0;
             }
         }
-        obj->unk30 = (obj->unk38 >> 8) & 0xFFF;
-        obj->rot = (0x1400 - obj->unk30) & 0xFFF;
+        obj->originX = (obj->originZ >> 8) & 0xFFF;
+        obj->rot = (0x1400 - obj->originX) & 0xFFF;
         break;
     }
 }
@@ -283,8 +283,8 @@ void x10_RotObjBaseAngleSubtype(Obj *obj) {
 /* Drive or damp angular speed and rotate while the speed is nonzero. */
 void x10_DriveDampAngularSpeedRot(Obj *obj) {
     obj->dirFlags = 2;
-    if (obj->unk69) {
-        obj->unk69 = 0;
+    if (obj->hitFlag) {
+        obj->hitFlag = 0;
         if ((u16)(obj->velX2 + 8) < 16) {
             obj->dirFlags = 2;
         } else {

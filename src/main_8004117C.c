@@ -31,7 +31,7 @@ void Item_Update(Obj *obj) {
 
     switch (obj->state) {
     case 0:
-        obj->unk22 = 0;
+        obj->timer2 = 0;
         if (obj->subtype == ITEM_FLOWER_SEEDS && D_8009C132 != 255) {
             obj->state = 3;
             break;
@@ -71,7 +71,7 @@ void Item_Update(Obj *obj) {
         case OBJ_ITEM_ARC_BONUS:
             obj->velY2 = -0x500;
             obj->timer = 60;
-            obj->unk34 = obj->y.h.i << 16;
+            obj->originY = obj->y.h.i << 16;
             break;
         case OBJ_ITEM_LAUNCH_BOUNCE:
             if (obj->velY) {
@@ -110,8 +110,8 @@ void Item_Update(Obj *obj) {
                 obj->animSelect = 1;
                 obj->velX = D_8007E8F4[obj->dirFlags][0];
                 obj->velY = D_8007E8F6[obj->dirFlags][0];
-            } else if (obj->unk69 & 1) {
-                obj->unk69 = 0;
+            } else if (obj->hitFlag & 1) {
+                obj->hitFlag = 0;
                 if (obj->velY <= 0x100) {
                     if (obj->type == OBJ_ITEM_SETTLED) {
                         obj->velX = 0;
@@ -147,7 +147,7 @@ void Item_Update(Obj *obj) {
                     if (obj->velY < 0x800) {
                         obj->velY += 32;
                     }
-                    if (obj->y.h.i - (obj->unk34 >> 16) >= -7) {
+                    if (obj->y.h.i - (obj->originY >> 16) >= -7) {
                         obj->animSelect = 0;
                         obj->velY = 0;
                     }
@@ -159,12 +159,12 @@ void Item_Update(Obj *obj) {
             break;
         case OBJ_ITEM_ARC_LAUNCH:
         case OBJ_ITEM_ARC_BONUS:
-            obj->unk30 += obj->velX << 8;
-            obj->unk34 += obj->velY << 8;
-            obj->unk34 += obj->velY2 << 8;
-            obj->xRef->w = obj->unk30;
-            obj->y.w = obj->unk34;
-            obj->xRef2->w = obj->unk38;
+            obj->originX += obj->velX << 8;
+            obj->originY += obj->velY << 8;
+            obj->originY += obj->velY2 << 8;
+            obj->xRef->w = obj->originX;
+            obj->y.w = obj->originY;
+            obj->xRef2->w = obj->originZ;
             if (obj->velY2 < 0x800) {
                 obj->velY2 += 40;
             }
@@ -176,8 +176,8 @@ void Item_Update(Obj *obj) {
             }
             break;
         }
-        if (obj->unk22) {
-            obj->unk22--;
+        if (obj->timer2) {
+            obj->timer2--;
         }
         if (Obj_DispatchIfVisible(obj)) {
             Anim_Tick(obj);
@@ -287,9 +287,9 @@ void Obj_SpawnWithVelocity(mode, type, param, p, vx, vy)
             do {
                 o->velY = b;
             } while (0);
-            o->unk30 = (u32)src[1] << 16;
-            o->unk34 = (u32)src[3] << 16;
-            o->unk38 = (u32)src[5] << 16;
+            o->originX = (u32)src[1] << 16;
+            o->originY = (u32)src[3] << 16;
+            o->originZ = (u32)src[5] << 16;
         } else {
             do {
                 a = D_800A53D8[1];
@@ -307,9 +307,9 @@ void Obj_SpawnWithVelocity(mode, type, param, p, vx, vy)
             do {
                 o->velY = b;
             } while (0);
-            o->unk38 = (u32)src[1] << 16;
-            o->unk34 = (u32)src[3] << 16;
-            o->unk30 = (u32)src[5] << 16;
+            o->originZ = (u32)src[1] << 16;
+            o->originY = (u32)src[3] << 16;
+            o->originX = (u32)src[5] << 16;
         }
         break;
     case 8:
@@ -335,12 +335,12 @@ void Obj_SpawnWithVelocity(mode, type, param, p, vx, vy)
             } while (0);
             coord = (s32 *)D_800A53D8;
             a = *coord;
-            o->unk30 = a;
+            o->originX = a;
             a = D_800A53AC;
-            o->unk34 = a;
+            o->originY = a;
             coord = (s32 *)D_800A53DC;
             a = *coord;
-            o->unk38 = a;
+            o->originZ = a;
         } else {
             do {
                 register s16 *player asm("v1");
@@ -362,12 +362,12 @@ void Obj_SpawnWithVelocity(mode, type, param, p, vx, vy)
             } while (0);
             coord = (s32 *)D_800A53D8;
             a = *coord;
-            o->unk38 = a;
+            o->originZ = a;
             a = D_800A53AC;
-            o->unk34 = a;
+            o->originY = a;
             coord = (s32 *)D_800A53DC;
             a = *coord;
-            o->unk30 = a;
+            o->originX = a;
         }
         break;
     }
@@ -426,8 +426,8 @@ void Item_BounceAndCallback(Obj *obj) {
                 obj->onFlaggedCell = 0;
                 obj->velX = D_8007E90C[obj->dirFlags][0];
                 obj->velY = D_8007E90E[obj->dirFlags][0];
-            } else if (obj->unk69 & 1) {
-                obj->unk69 = 0;
+            } else if (obj->hitFlag & 1) {
+                obj->hitFlag = 0;
                 if (obj->velY <= 0x100) {
                     obj->active = 2;
                     obj->substate++;
@@ -529,8 +529,8 @@ void Item_UpdateLaunchBounce(Obj *obj) {
             obj->animSelect = 1;
             obj->velX = D_8007E918[obj->dirFlags][0];
             obj->velY = D_8007E91A[obj->dirFlags][0];
-        } else if (obj->unk69 & 1) {
-            obj->unk69 = 0;
+        } else if (obj->hitFlag & 1) {
+            obj->hitFlag = 0;
             if (obj->velY <= 0x100) {
                 obj->animSelect = 0;
                 obj->active = 2;
@@ -551,7 +551,7 @@ void Item_UpdateLaunchBounce(Obj *obj) {
             if (obj->velY < 0x800) {
                 obj->velY += 32;
             }
-            if (obj->y.h.i - (obj->unk34 >> 16) >= -7) {
+            if (obj->y.h.i - (obj->originY >> 16) >= -7) {
                 obj->animSelect = 0;
                 obj->velY = 0;
             }
@@ -730,7 +730,7 @@ s32 Coll_ProbeThreePoints(arg, offset)
 {
     Obj *obj = arg;
     obj->pad9F[2] = 0;
-    if (Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i + 8, offset + (obj->y.h.i + obj->unk70))) {
+    if (Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i + 8, offset + (obj->y.h.i + obj->boxHalfH))) {
         s32 type;
         u16 v = sp_GroundAttr;
         s32 idx = (v >> 5) & 0xF;
@@ -754,7 +754,7 @@ s32 Coll_ProbeThreePoints(arg, offset)
             return 1;
         }
     }
-    if (Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i - 8, offset + (obj->y.h.i + obj->unk70))) {
+    if (Coll_ProbeSideB((u8 *)obj, obj->xRef->h.i - 8, offset + (obj->y.h.i + obj->boxHalfH))) {
         s32 type;
         u16 v = sp_GroundAttr;
         s32 idx = (v >> 5) & 0xF;
@@ -845,7 +845,7 @@ s16 Coll_ProbeAwayFromCam(Obj *obj) {
         initial = 1;
         other = 0;
     }
-    height = obj->unk70;
+    height = obj->boxHalfH;
     size = height;
     near = size;
     if (height >= 8) {
@@ -966,11 +966,11 @@ void Coll_ApplyGroundSlope(Obj *obj) {
     if (D_1F80027E < 0) {
         slope = -slope;
     }
-    obj->unk69 = 1;
+    obj->hitFlag = 1;
 #ifdef VERSION_JP
     flags = sp_GroundAttr;
     surface = D_1F800284;
-    obj->unkB0 = slope;
+    obj->slopeAngle = slope;
     D_1F8001D2 = 1;
 #else
     surface = D_1F800284;
@@ -978,7 +978,7 @@ void Coll_ApplyGroundSlope(Obj *obj) {
     obj->pad9F[1] = 0;
     obj->unkBE = 0;
     flags = sp_GroundAttr;
-    obj->unkB0 = slope;
+    obj->slopeAngle = slope;
 #endif
     *(u16 *)obj->padAE = surface;
     high = flags >> 15;
@@ -1049,13 +1049,13 @@ s16 Coll_ProbeGroundThreePoints(Obj *obj, s32 yOffset, s32 keepY) {
     /* Keep the motion selector in v1 so the saved mode precedes the offset. */
     register u32 airborne asm("v1");
 
-    obj->unk6C = *bounds++;
-    obj->unk6E = *bounds++;
-    obj->unk70 = *bounds++;
-    airborne = obj->unk9C;
-    obj->unk72 = *bounds++;
-    obj->unk69 = 0;
-    obj->unkB0 = 0;
+    obj->boxHalfW = *bounds++;
+    obj->boxW = *bounds++;
+    obj->boxHalfH = *bounds++;
+    airborne = obj->groundState;
+    obj->boxH = *bounds++;
+    obj->hitFlag = 0;
+    obj->slopeAngle = 0;
 #ifdef VERSION_JP
     obj->unkBE = 0;
     obj->pad9F[1] = 0;
@@ -1080,11 +1080,11 @@ s16 Coll_ProbeGroundThreePoints(Obj *obj, s32 yOffset, s32 keepY) {
             second = 8;
         }
     }
-    hit = Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, offset + (obj->y.h.i + obj->unk70));
+    hit = Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i, offset + (obj->y.h.i + obj->boxHalfH));
     if (!hit) {
-        hit = Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i + first, offset + (obj->y.h.i + obj->unk70));
+        hit = Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i + first, offset + (obj->y.h.i + obj->boxHalfH));
         if (!hit) {
-            hit = Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i + second, offset + (obj->y.h.i + obj->unk70));
+            hit = Coll_ProbeSideA((u8 *)obj, obj->xRef->h.i + second, offset + (obj->y.h.i + obj->boxHalfH));
             if (!hit) {
                 return 0;
             }
