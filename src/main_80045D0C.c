@@ -44,9 +44,9 @@ typedef struct {
 
 s32 Contact_PushOutSolidX(u8 *, u8 *);
 void Player_DrawSprite(void *);
-void func_800E9484(void *);
-void func_800EAA5C(void *);
-void func_800EA094(void *);
+void info_DrawRotatedPortraitParts(void *);
+void info2_DrawRotatedPortraitParts(void *);
+void info3_DrawRotatedPortraitParts(void *);
 extern s16 D_800B0778;
 void Hud_Draw(u8 *);
 extern s16 D_1F800256, sp_ObjList5Count;
@@ -54,7 +54,7 @@ extern void **sp_ObjList5, **D_1F80026C, **sp_ObjList4, **sp_ObjList7, **D_1F800
 extern s16 sp_ObjList4Count, D_1F800258, sp_ObjList7Count;
 extern s16 sp_ObjList2Count;
 extern void **sp_ObjList2;
-void func_801262AC(void *, void *);
+void x00_OnOverlapUpdateLinkedObjs(void *, void *);
 typedef struct {
     u8 unk0[3];
     u8 count;
@@ -62,7 +62,7 @@ typedef struct {
 } ModelList;
 void SetTransMatrix(void *);
 void Model_RenderStatic(void *, void *, void *, s32);
-void func_8011F5C4(void *, void *);
+void x09_SubmitModelPrims(void *, void *);
 void Model_RenderAnimated(void *, void *, void *, void *, s32);
 typedef struct {
     s16 x, y;
@@ -186,10 +186,10 @@ s32 Render_SelectMode(Obj *obj) {
     return obj->drawMode;
 }
 
-void func_8011C234(Obj *);
-void func_8011C500(Obj *);
-void func_8011C824(Obj *);
-void func_8011CF38(Obj *);
+void x06_DrawSpriteParts(Obj *);
+void x06_ScaleAnimFrameDrawVis(Obj *);
+void x06_DrawSpritePartsRotated(Obj *);
+void x06_DrawSpritePartsScaled(Obj *);
 void Render_DrawStaticModel(u8 *);
 void Render_DrawModelParityRot(u8 *);
 void Render_DrawAnimModelParityRot(u8 *);
@@ -202,14 +202,14 @@ void Render_DrawScaledBillboardParts(Obj *);
 void Render_DrawRotatedBillboardParts(Obj *);
 void Render_DrawRotScaledBillboardParts(Obj *);
 void Render_DrawProjectedQuad(Obj *);
-void func_800E9EB8(Obj *);
-void func_800EB490(Obj *);
-void func_800EAAC8(Obj *);
-void func_80123314(Obj *);
-void func_8011DF10(Obj *);
-void func_8011E584(Obj *);
-void func_8011AB74(Obj *);
-void func_8011B350(Obj *);
+void info_DrawSpriteParts(Obj *);
+void info2_DrawSpriteParts(Obj *);
+void info3_DrawSpriteParts(Obj *);
+void x00_DrawSpriteParts(Obj *);
+void x03_DrawSpriteParts(Obj *);
+void x09_DrawSpriteParts(Obj *);
+void x14_DrawSpriteParts(Obj *);
+void x14_DoubleScaleAdjustmentsTintTex(Obj *);
 void Render_DrawShadedMultipartSprites(Obj *);
 
 /* Filter hidden objects and select the renderer for their draw mode. */
@@ -233,16 +233,16 @@ void Render_DispatchObjects(void *p) {
     if (*(s32 *)&g_Stage == 6) {
         switch (obj->drawMode) {
         case 0:
-            func_8011C234(obj);
+            x06_DrawSpriteParts(obj);
             break;
         case 1:
-            func_8011C500(obj);
+            x06_ScaleAnimFrameDrawVis(obj);
             break;
         case 2:
-            func_8011C824(obj);
+            x06_DrawSpritePartsRotated(obj);
             break;
         case 3:
-            func_8011CF38(obj);
+            x06_DrawSpritePartsScaled(obj);
             break;
         case 16:
             Render_DrawStaticModel((u8 *)obj);
@@ -286,30 +286,30 @@ void Render_DispatchObjects(void *p) {
         case 5:
             switch (D_800A539A) {
             case 1:
-                func_800E9EB8(obj);
+                info_DrawSpriteParts(obj);
                 break;
             case 2:
-                func_800EB490(obj);
+                info2_DrawSpriteParts(obj);
                 break;
             case 3:
-                func_800EAAC8(obj);
+                info3_DrawSpriteParts(obj);
                 break;
             }
             break;
         case 6:
-            func_80123314(obj);
+            x00_DrawSpriteParts(obj);
             break;
         case 7:
-            func_8011DF10(obj);
+            x03_DrawSpriteParts(obj);
             break;
         case 8:
-            func_8011E584(obj);
+            x09_DrawSpriteParts(obj);
             break;
         case 9:
-            func_8011AB74(obj);
+            x14_DrawSpriteParts(obj);
             break;
         case 10:
-            func_8011B350(obj);
+            x14_DoubleScaleAdjustmentsTintTex(obj);
             break;
         case 13:
             Render_DrawShadedMultipartSprites(obj);
@@ -350,7 +350,7 @@ void Render_DrawModelList(void);
 void DrawQueue_DispatchList230(void);
 void DrawQueue_SaveOrReplay(void);
 void Pause_DrawMenuPanels(void);
-void func_8011AF78(void);
+void x06_ResetCountdownPausedDrawEvent(void);
 void Hud_UpdateVisibilityTimer(void);
 
 /* Run the frame's drawing passes and select the fade and stage effects. */
@@ -390,7 +390,7 @@ void Render_Frame(void) {
 #else
     if (*(s32 *)&g_Stage == 6) {
 #endif
-        func_8011AF78();
+        x06_ResetCountdownPausedDrawEvent();
     } else {
         Hud_UpdateVisibilityTimer();
     }
@@ -405,13 +405,13 @@ void Player_RenderDispatch(void) {
             Player_DrawSprite(p);
             break;
         case 1:
-            func_800E9484(p);
+            info_DrawRotatedPortraitParts(p);
             break;
         case 2:
-            func_800EAA5C(p);
+            info2_DrawRotatedPortraitParts(p);
             break;
         case 3:
-            func_800EA094(p);
+            info3_DrawRotatedPortraitParts(p);
             break;
         }
     }
@@ -2459,13 +2459,13 @@ void DrawQueue_FlushList21C(void) {
                     Render_DrawShadedMultipartSprites(obj);
                     break;
                 case 1:
-                    func_800E9EB8(obj);
+                    info_DrawSpriteParts(obj);
                     break;
                 case 2:
-                    func_800EB490(obj);
+                    info2_DrawSpriteParts(obj);
                     break;
                 case 3:
-                    func_800EAAC8(obj);
+                    info3_DrawSpriteParts(obj);
                     break;
                 }
             } else {
@@ -2485,13 +2485,13 @@ void DrawQueue_FlushList21C(void) {
                         Render_DrawShadedMultipartSprites(obj);
                         break;
                     case 1:
-                        func_800E9EB8(obj);
+                        info_DrawSpriteParts(obj);
                         break;
                     case 2:
-                        func_800EB490(obj);
+                        info2_DrawSpriteParts(obj);
                         break;
                     case 3:
-                        func_800EAAC8(obj);
+                        info3_DrawSpriteParts(obj);
                         break;
                     }
                 } else {
@@ -2503,16 +2503,16 @@ void DrawQueue_FlushList21C(void) {
 }
 
 void Render_DrawScoreDigits(Obj *);
-void func_80123148(Obj *);
+void x00_DrawFrameTransQuadExpand(Obj *);
 void Render_DrawScreenSpaceParts(Obj *);
 void Render_DrawRotatedTintedParts(Obj *);
 void Render_DrawObjWindow(u8 *);
 void Render_DrawShadedTransQuad(Obj *);
 void Render_DrawMultipartSprites(Obj *);
-void func_80123AC4(Obj *);
+void x00_SubmitTexQuadExtendRight(Obj *);
 void common_DrawTransQuadG4(Obj *);
-void func_80117D3C(Obj *);
-void func_8011812C(Obj *);
+void x14_XformSubmitSemiTransparentGouraud(Obj *);
+void x14_XformSubmitSemiTransparentGouraud2(Obj *);
 
 /* Save and drain the sprite queue or replay its saved entries. */
 void DrawQueue_FlushSpriteList(void) {
@@ -2537,7 +2537,7 @@ void DrawQueue_FlushSpriteList(void) {
                 Render_DrawScoreDigits(obj);
                 break;
             case 5:
-                func_80123148(obj);
+                x00_DrawFrameTransQuadExpand(obj);
                 break;
             case 6:
                 Render_DrawProjectedQuad(obj);
@@ -2568,13 +2568,13 @@ void DrawQueue_FlushSpriteList(void) {
                     Render_DrawShadedMultipartSprites(obj);
                     break;
                 case 1:
-                    func_800E9EB8(obj);
+                    info_DrawSpriteParts(obj);
                     break;
                 case 2:
-                    func_800EB490(obj);
+                    info2_DrawSpriteParts(obj);
                     break;
                 case 3:
-                    func_800EAAC8(obj);
+                    info3_DrawSpriteParts(obj);
                     break;
                 }
                 /* fall through */
@@ -2585,20 +2585,20 @@ void DrawQueue_FlushSpriteList(void) {
                 Render_DrawMultipartSprites(obj);
                 break;
             case 17:
-                func_80123AC4(obj);
+                x00_SubmitTexQuadExtendRight(obj);
                 break;
             case 18:
-                func_8011B350(obj);
+                x14_DoubleScaleAdjustmentsTintTex(obj);
                 break;
 #ifndef VERSION_JP
             case 19:
                 common_DrawTransQuadG4(obj);
                 break;
             case 20:
-                func_80117D3C(obj);
+                x14_XformSubmitSemiTransparentGouraud(obj);
                 break;
             case 21:
-                func_8011812C(obj);
+                x14_XformSubmitSemiTransparentGouraud2(obj);
                 break;
             case 22:
                 Render_DrawModelParityRot((u8 *)obj);
@@ -2624,7 +2624,7 @@ void DrawQueue_FlushSpriteList(void) {
                     Render_DrawScoreDigits(obj);
                     break;
                 case 5:
-                    func_80123148(obj);
+                    x00_DrawFrameTransQuadExpand(obj);
                     break;
                 case 6:
                     Render_DrawProjectedQuad(obj);
@@ -2655,13 +2655,13 @@ void DrawQueue_FlushSpriteList(void) {
                         Render_DrawShadedMultipartSprites(obj);
                         break;
                     case 1:
-                        func_800E9EB8(obj);
+                        info_DrawSpriteParts(obj);
                         break;
                     case 2:
-                        func_800EB490(obj);
+                        info2_DrawSpriteParts(obj);
                         break;
                     case 3:
-                        func_800EAAC8(obj);
+                        info3_DrawSpriteParts(obj);
                         break;
                     }
                     break;
@@ -2672,20 +2672,20 @@ void DrawQueue_FlushSpriteList(void) {
                     Render_DrawMultipartSprites(obj);
                     break;
                 case 17:
-                    func_80123AC4(obj);
+                    x00_SubmitTexQuadExtendRight(obj);
                     break;
                 case 18:
-                    func_8011B350(obj);
+                    x14_DoubleScaleAdjustmentsTintTex(obj);
                     break;
 #ifndef VERSION_JP
                 case 19:
                     common_DrawTransQuadG4(obj);
                     break;
                 case 20:
-                    func_80117D3C(obj);
+                    x14_XformSubmitSemiTransparentGouraud(obj);
                     break;
                 case 21:
-                    func_8011812C(obj);
+                    x14_XformSubmitSemiTransparentGouraud2(obj);
                     break;
                 case 22:
                     Render_DrawModelParityRot((u8 *)obj);
@@ -3962,7 +3962,7 @@ void Render_DrawAnimModelOwnRot(u8 *o) {
 }
 
 /* Renders the g_ModelList model list (count at +3, pointers from +4) with the view matrix; stage
- * 0x60009 uses its overlay renderer func_8011F5C4, otherwise Model_RenderStaticLit. */
+ * 0x60009 uses its overlay renderer x09_SubmitModelPrims, otherwise Model_RenderStaticLit. */
 void Render_DrawModelList(void) {
     s32 i;
     ModelList *l;
@@ -3971,7 +3971,7 @@ void Render_DrawModelList(void) {
     l = (ModelList *)g_ModelList;
     if (*(s32 *)&g_Stage == 0x60009) {
         for (i = 0; i < l->count; i++) {
-            func_8011F5C4(l->models[i], sp_CurFrameBuffer + 0x10);
+            x09_SubmitModelPrims(l->models[i], sp_CurFrameBuffer + 0x10);
         }
     } else {
         for (i = 0; i < l->count; i++) {
@@ -4002,9 +4002,9 @@ void DrawQueue_DispatchList230(void) {
 
 void Render_DrawSpritePartsDepth(Obj *);
 void Render_DrawSpritePartsMode(Obj *);
-void func_800EBA58(Obj *);
-void func_800EA3A4(Obj *);
-void func_8011DA28(Obj *);
+void info2_MapMarker(Obj *);
+void info_MapMarker(Obj *);
+void x04_DrawTwoSpriteLayersRaising(Obj *);
 void func_80116308(Obj *);
 
 /* Replay the saved queue or save and drain the current one. */
@@ -4031,14 +4031,14 @@ void DrawQueue_SaveOrReplay(void) {
                 break;
             case 3:
                 if (D_800A539A & 2) {
-                    func_800EBA58(obj);
+                    info2_MapMarker(obj);
                 } else {
-                    func_800EA3A4(obj);
+                    info_MapMarker(obj);
                 }
                 break;
             case 4:
                 if (g_GameState.stage == 4) {
-                    func_8011DA28(obj);
+                    x04_DrawTwoSpriteLayersRaising(obj);
                 }
                 if (g_GameState.stage == 12) {
                     func_80116308(obj);
@@ -4064,14 +4064,14 @@ void DrawQueue_SaveOrReplay(void) {
                 break;
             case 3:
                 if (D_800A539A & 2) {
-                    func_800EBA58(obj);
+                    info2_MapMarker(obj);
                 } else {
-                    func_800EA3A4(obj);
+                    info_MapMarker(obj);
                 }
                 break;
             case 4:
                 if (g_GameState.stage == 4) {
-                    func_8011DA28(obj);
+                    x04_DrawTwoSpriteLayersRaising(obj);
                 }
                 if (g_GameState.stage == 12) {
                     func_80116308(obj);

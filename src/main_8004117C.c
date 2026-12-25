@@ -3,8 +3,8 @@
 
 extern s32 D_1F80008C;
 
-void func_8012298C(Obj *, s16 *, s32);
-void func_8011D79C(Obj *, s16 *, s32);
+void x00_SpawnEffect7(Obj *, s16 *, s32);
+void x04_SpawnStageItemEffect(Obj *, s16 *, s32);
 extern u8 *D_8007EB44[];
 void Obj_SpawnWithVelocity(s32, s32, s32, s32, s32, s32);
 s16 Coll_ResolveSlopedSideB(void *, s32, s32, s32);
@@ -376,18 +376,18 @@ void Obj_SpawnWithVelocity(mode, type, param, p, vx, vy)
 /* Dispatch to a stage-overlay routine depending on g_Stage (probably current stage/area id). */
 void Stage_DispatchItemOverlayA(void) {
     if (g_Stage == 0) {
-        func_80122688();
+        x00_FollowLinkedObjFixedOffset();
     } else if (g_Stage == 4) {
-        func_8011D498();
+        x04_FollowLinkedObjFixedOffset();
     }
 }
 
 /* Dispatch to a stage-overlay routine depending on g_Stage (probably current stage/area id). */
 void Stage_DispatchItemOverlayB(Obj *parent, s16 *position, s32 variant) {
     if (g_Stage == 0) {
-        func_8012298C(parent, position, variant);
+        x00_SpawnEffect7(parent, position, variant);
     } else if (g_Stage == 4) {
-        func_8011D79C(parent, position, variant);
+        x04_SpawnStageItemEffect(parent, position, variant);
     }
 }
 
@@ -593,13 +593,13 @@ void Obj_SpawnFromParentWithPos(parent, type, param, pos, a4, a5) u8 *parent; s1
 /* Dispatch to a stage-overlay routine depending on g_Stage (probably current stage/area id). */
 void Stage_DispatchItemOverlayC(void) {
     if (g_Stage == 0) {
-        func_80122F64();
+        x00_StartOscSpriteItem7E();
     } else if (g_Stage == 4) {
-        func_8011D844();
+        x04_StartOscSpriteItem7E();
     } else if (g_Stage == 10) {
-        func_8011CD70();
+        x10_ExternU8D800b07d6D();
     } else if (g_Stage == 13) {
-        func_8011602C();
+        x13_SetUpItemSubtypeUpdate();
     }
 }
 

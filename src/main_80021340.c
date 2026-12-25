@@ -59,7 +59,7 @@ extern u8 D_8009BCDC, D_8009BCCF;
 void Loader_QueueSound(s32);
 void Loader_QueueEntry(s32, s32);
 void Sound_StopAll(void);
-s32 func_800E9438(void);
+s32 dspsub2_SaveLoadInput(void);
 
 extern s32 D_8009C658[], D_8009C758[];
 

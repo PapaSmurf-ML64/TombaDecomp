@@ -327,7 +327,7 @@ Origin and offset writes retain the low 16 bits.
 
 Commands −1, −2, and −13 clear `D_8009C377` and run the same
 player callback selection. Player byte `D_800A539A` selects
-`func_800E7DF8`, `func_800E8A30`, or `func_800E8758`
+`info_SetModeDirAnim`, `info2_SetModeDirAnim`, or `func_800E8758`
 for values 1, 2, or 3. Each receives the player pointer,
 zero, and signed halfword `g_PlayerDirFlags`. Value 0 calls
 `func_800EDDDC(player, 0, 0)` only in stage 9. Higher
@@ -579,12 +579,12 @@ stage minus 5. The selected info2 routine receives the object pointer.
 
 | Stage | Overlay routine |
 |---|---|
-| 5 | `func_800EF7C0` |
-| 8 | `func_800F0A60` |
-| 11 | `func_800F5D5C` |
-| 16 | `func_800EFC0C` |
-| 17 | `func_800F026C` |
-| 19 | `func_800F0590` |
+| 5 | `info2_CharTaskSelectA` |
+| 8 | `info2_CharTaskDraw` |
+| 11 | `info2_CharTaskSelectB` |
+| 16 | `info2_CharTaskB` |
+| 17 | `info2_CharTaskC` |
+| 19 | `info2_CharTaskD` |
 
 All other stage values return without calling an overlay routine.
 

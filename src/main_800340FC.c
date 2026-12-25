@@ -3,37 +3,37 @@
 
 extern void Actor_DispatchCoreOverlay(u8 *);
 
-extern void func_8011FD7C(Obj *);
-extern void func_80116C44(Obj *);
-extern void func_8011CB9C(Obj *);
-extern void func_8011C210(Obj *);
-extern void func_8011C0D4(Obj *);
-extern void func_80119AC8(Obj *);
-extern void func_80115DB0(Obj *);
+extern void x01_InitTransObjDrawTwo(Obj *);
+extern void x02_InitTransObjsUpdateParent(Obj *);
+extern void x03_InitTransObjsUpdateParent(Obj *);
+extern void x04_RunTransOnParentRot(Obj *);
+extern void x09_AnimLinkedPartsDispatchMain(Obj *);
+extern void x10_InitTransObjDrawTwo(Obj *);
+extern void x16_AnimLinkedPartsDispatchMain(Obj *);
 
 /* Run the object handler for the current stage. */
 void Stage_RunObjHandler(Obj *obj) {
     switch (g_Stage) {
     case 1:
-        func_8011FD7C(obj);
+        x01_InitTransObjDrawTwo(obj);
         break;
     case 2:
-        func_80116C44(obj);
+        x02_InitTransObjsUpdateParent(obj);
         break;
     case 3:
-        func_8011CB9C(obj);
+        x03_InitTransObjsUpdateParent(obj);
         break;
     case 4:
-        func_8011C210(obj);
+        x04_RunTransOnParentRot(obj);
         break;
     case 9:
-        func_8011C0D4(obj);
+        x09_AnimLinkedPartsDispatchMain(obj);
         break;
     case 10:
-        func_80119AC8(obj);
+        x10_InitTransObjDrawTwo(obj);
         break;
     case 16:
-        func_80115DB0(obj);
+        x16_AnimLinkedPartsDispatchMain(obj);
         break;
     }
 }
@@ -236,9 +236,9 @@ void Player_Update(void) {
 }
 
 extern void common_PlayerMainStateMachine(u8 *);
-extern void func_800E92C0(u8 *);
-extern void func_800EA898(u8 *);
-extern void func_800E9ED0(u8 *);
+extern void info_PlayerTask(u8 *);
+extern void info2_PlayerTask(u8 *);
+extern void info3_PlayerTask(u8 *);
 
 /* Dispatch on obj[2] (type 0..3) to overlay handlers. */
 void Actor_DispatchCoreOverlay(u8 *obj) {
@@ -247,13 +247,13 @@ void Actor_DispatchCoreOverlay(u8 *obj) {
         common_PlayerMainStateMachine(obj);
         break;
     case 1:
-        func_800E92C0(obj);
+        info_PlayerTask(obj);
         break;
     case 2:
-        func_800EA898(obj);
+        info2_PlayerTask(obj);
         break;
     case 3:
-        func_800E9ED0(obj);
+        info3_PlayerTask(obj);
         break;
     }
 }

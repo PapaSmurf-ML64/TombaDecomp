@@ -1,30 +1,30 @@
 #include "common.h"
 
-void func_80117884(Obj *);
-void func_8012A7A4(Obj *);
-void func_80128F34(Obj *);
-void func_801341B0(Obj *);
-void func_8012B22C(Obj *);
-void func_8012BBA8(Obj *);
-void func_80129BE0(Obj *);
-void func_80128D4C(Obj *);
-void func_801287D4(Obj *);
-void func_8012EDFC(Obj *);
+void x02_InitActorUpdateContactDialog(Obj *);
+void x03_StartInteractOnContactEvent(Obj *);
+void x03_UpdateActorWaitVariant3(Obj *);
+void x03_InitActorStartSubstateProg(Obj *);
+void x03_InitTriggerDispatchUpdateRelease(Obj *);
+void x03_UpdateTriggerIdx41Advance(Obj *);
+void x03_StartProgEventPrepareTrans(Obj *);
+void x04_InitActorUpdateSubstatesAdvance(Obj *);
+void x04_InitUpdateReleaseActorLifecycle(Obj *);
+void x04_InitUpdateReleaseActorLifecycle2(Obj *);
 void func_8012F5D0(Obj *);
-void func_80129B68(Obj *);
-void func_801293D4(Obj *);
-void func_801164F4(Obj *);
-void func_801287FC(Obj *);
-void func_8012D330(Obj *);
-void func_80124F70(Obj *);
-void func_801263CC(Obj *);
-void func_80118C0C(Obj *);
-void func_801172B0(Obj *);
-void func_80117E38(Obj *);
-void func_8011784C(Obj *);
-void func_80117364(Obj *);
-void func_80116444(Obj *);
-void func_8011967C(Obj *);
+void x04_RunTriggerObjsInitializationUpdate(Obj *);
+void x04_InitObjUpdateAnimSubtype(Obj *);
+void x05_ObjLifecycle(Obj *);
+void x09_InitUpdateAdvanceReleaseObj(Obj *);
+void x10_InitWaitTwoProgFlags(Obj *);
+void x10_RunVariant28InteractAnim(Obj *);
+void x10_InitUpdateAnimSubstateRelease(Obj *);
+void x11_InitObjUpdateAdvanceRelease(Obj *);
+void x16_InitContactObjDispatchStep(Obj *);
+void x16_InitRunEventSubstatesAdvance(Obj *);
+void x17_InitUpdateReleaseActorSecond(Obj *);
+void x17_InitUpdateReleaseActorLifecycle(Obj *);
+void x18_DispatchObjInitializationAnimState(Obj *);
+void x18_InitObjDispatchInteractSubstate(Obj *);
 
 /* Dispatch the object by stage, area and subtype. */
 void Obj_DispatchOverlay(Obj *obj) {
@@ -35,7 +35,7 @@ void Obj_DispatchOverlay(Obj *obj) {
         case 3:
             break;
         case 5:
-            func_80117884(obj);
+            x02_InitActorUpdateContactDialog(obj);
             break;
         }
         break;
@@ -44,33 +44,33 @@ void Obj_DispatchOverlay(Obj *obj) {
         case 0:
         case 4:
             if (obj->variant == 40) {
-                func_8012A7A4(obj);
+                x03_StartInteractOnContactEvent(obj);
             } else {
-                func_80128F34(obj);
+                x03_UpdateActorWaitVariant3(obj);
             }
             break;
         case 1:
         case 5:
             switch (obj->variant) {
             case 3:
-                func_801341B0(obj);
+                x03_InitActorStartSubstateProg(obj);
                 break;
             case 9:
-                func_80128F34(obj);
+                x03_UpdateActorWaitVariant3(obj);
                 break;
             case 40:
-                func_8012B22C(obj);
+                x03_InitTriggerDispatchUpdateRelease(obj);
                 break;
             case 41:
-                func_8012BBA8(obj);
+                x03_UpdateTriggerIdx41Advance(obj);
                 break;
             }
             break;
         case 2:
-            func_80128F34(obj);
+            x03_UpdateActorWaitVariant3(obj);
             break;
         case 3:
-            func_80129BE0(obj);
+            x03_StartProgEventPrepareTrans(obj);
             break;
         }
         break;
@@ -78,30 +78,30 @@ void Obj_DispatchOverlay(Obj *obj) {
     case STAGE_HAUNTED_MANSION_PURIFIED:
         switch (g_Area) {
         case 7:
-            func_80128D4C(obj);
+            x04_InitActorUpdateSubstatesAdvance(obj);
             break;
         case 8:
-            func_801287D4(obj);
+            x04_InitUpdateReleaseActorLifecycle(obj);
             break;
         case 9:
-            func_8012EDFC(obj);
+            x04_InitUpdateReleaseActorLifecycle2(obj);
             break;
         case 12:
             func_8012F5D0(obj);
             break;
         case 17:
-            func_80129B68(obj);
+            x04_RunTriggerObjsInitializationUpdate(obj);
             break;
         case 18:
-            func_801293D4(obj);
+            x04_InitObjUpdateAnimSubtype(obj);
             break;
         }
         break;
     case STAGE_BACCUS_VILLAGE:
-        func_801164F4(obj);
+        x05_ObjLifecycle(obj);
         break;
     case STAGE_MUSHROOM_FOREST:
-        func_801287FC(obj);
+        x09_InitUpdateAdvanceReleaseObj(obj);
         break;
     case STAGE_DEEP_JUNGLE:
         switch (g_Area) {
@@ -109,10 +109,10 @@ void Obj_DispatchOverlay(Obj *obj) {
         case 4:
             switch (obj->variant) {
             case 0:
-                func_8012D330(obj);
+                x10_InitWaitTwoProgFlags(obj);
                 break;
             case 40:
-                func_80124F70(obj);
+                x10_RunVariant28InteractAnim(obj);
                 break;
             }
             break;
@@ -124,7 +124,7 @@ void Obj_DispatchOverlay(Obj *obj) {
         case 7:
             break;
         case 8:
-            func_801263CC(obj);
+            x10_InitUpdateAnimSubstateRelease(obj);
             break;
         }
         break;
@@ -136,17 +136,17 @@ void Obj_DispatchOverlay(Obj *obj) {
             break;
         case 1:
         case 3:
-            func_80118C0C(obj);
+            x11_InitObjUpdateAdvanceRelease(obj);
             break;
         }
         break;
     case STAGE_CLOCK_TOWER:
         switch (g_Area) {
         case 5:
-            func_801172B0(obj);
+            x16_InitContactObjDispatchStep(obj);
             break;
         case 6:
-            func_80117E38(obj);
+            x16_InitRunEventSubstatesAdvance(obj);
             break;
         }
         break;
@@ -158,11 +158,11 @@ void Obj_DispatchOverlay(Obj *obj) {
         case 4:
         case 5:
         case 10:
-            func_8011784C(obj);
+            x17_InitUpdateReleaseActorSecond(obj);
             break;
         case 2:
         case 7:
-            func_80117364(obj);
+            x17_InitUpdateReleaseActorLifecycle(obj);
             break;
         }
         break;
@@ -171,10 +171,10 @@ void Obj_DispatchOverlay(Obj *obj) {
         case 0:
             break;
         case 1:
-            func_80116444(obj);
+            x18_DispatchObjInitializationAnimState(obj);
             break;
         case 2:
-            func_8011967C(obj);
+            x18_InitObjDispatchInteractSubstate(obj);
             break;
         }
         break;

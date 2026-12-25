@@ -10,19 +10,19 @@ extern void (*g_SceneObjHandlers[])(u8 *);
 
 extern s32 D_8009BCBC;
 extern u8 D_80014C94[], D_80014C8C[];
-extern void func_800E80E0(void);
-extern void func_80115310(void);
-extern void func_800E821C(void);
-extern void func_801152D8(void);
-extern void func_800E8388(void);
-extern void func_8011546C(void);
-extern void func_80115584(void);
-extern void func_80115628(void);
+extern void info2_AreaTrigger2(void);
+extern void x11_AreaExits(void);
+extern void info2_AreaTrigger3(void);
+extern void x16_AreaExits(void);
+extern void info2_AreaTrigger4(void);
+extern void x17_AreaExits(void);
+extern void x13_ClampPlayerCoords(void);
+extern void x18_AreaExits(void);
 extern void func_801151F8(void);
-extern void func_800E84BC(void);
-extern void func_800E7E70(void);
-extern void func_80115234(void);
-extern void func_800E7FE0(void);
+extern void info2_AreaNpcSelect(void);
+extern void info2_AreaTrigger0(void);
+extern void x05_AreaUpdate(void);
+extern void info2_AreaTrigger1(void);
 
 /* Update the camera speed from the player's state and facing. */
 

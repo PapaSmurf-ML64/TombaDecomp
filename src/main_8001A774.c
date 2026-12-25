@@ -48,8 +48,8 @@ void Loader_QueueSound(s32);
 void Loader_QueueEntry(s32, s32);
 #endif
 void Sound_StopAll(void);
-s32 func_800E9438(void);
-void func_800E9EF8(void);
+s32 dspsub2_SaveLoadInput(void);
+void dspsub2_DrawSaveScreen(void);
 
 /* Load and update the post-title menu, then resume the game or restart the task. */
 void PostTitle_Route(void) {
@@ -83,13 +83,13 @@ void PostTitle_Route(void) {
         break;
     case 2:
         sp_NextPrim = (u8 *)((u32)(g_PrimBuffers + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
-        result = func_800E9438();
+        result = dspsub2_SaveLoadInput();
         if (result == 1) {
             sp_CurThread->mode++;
         } else if (result == -1) {
             sp_CurThread->mode = 4;
         }
-        func_800E9EF8();
+        dspsub2_DrawSaveScreen();
         Sound_Update();
         break;
     case 3:
@@ -531,13 +531,13 @@ void Game_Mode1Init(void) {
         Camera_InitArea();
 #ifdef VERSION_JP
         if (g_Stage == 6 && g_Area < 2) {
-            func_8011AF40();
+            x06_ResetEventCountersArmUpdate();
         } else {
             Hud_Init();
         }
 #else
         if (*(s32 *)&g_Stage == 6) {
-            func_8011AF40();
+            x06_ResetEventCountersArmUpdate();
         } else {
             Hud_Init();
         }
@@ -1052,8 +1052,8 @@ load:
     }
 }
 
-s32 func_800EEBBC(void);
-void func_800EEE84(void);
+s32 dspsub_MenuUpdate(void);
+void dspsub_DrawScreen(void);
 
 /* Run the active menu overlay, draw it while active, and advance the exit step. */
 void Menu_OverlayUpdate(void) {
@@ -1073,34 +1073,34 @@ void Menu_OverlayUpdate(void) {
     case 2:
     case 3:
     case 6:
-        result = func_800EEBBC();
+        result = dspsub_MenuUpdate();
 #ifdef VERSION_JP
-        func_800EEE84();
+        dspsub_DrawScreen();
 #else
         if (!result) {
-            func_800EEE84();
+            dspsub_DrawScreen();
         }
 #endif
         break;
     case 4:
     case 5:
-        result = func_800E9438();
+        result = dspsub2_SaveLoadInput();
 #ifdef VERSION_JP
-        func_800E9EF8();
+        dspsub2_DrawSaveScreen();
 #else
         if (!result) {
-            func_800E9EF8();
+            dspsub2_DrawSaveScreen();
         }
 #endif
         break;
     case 7:
 #ifdef VERSION_JP
-        result = func_800ECED8(mask);
-        func_800ED0B8();
+        result = dspsub3_MenuUpdate(mask);
+        dspsub3_DrawScreen();
 #else
-        result = func_800ECED8(mask);
+        result = dspsub3_MenuUpdate(mask);
         if (!result) {
-            func_800ED0B8();
+            dspsub3_DrawScreen();
         }
 #endif
         break;
@@ -1211,7 +1211,7 @@ void Info_Frame(void) {
             PoolD4b_Update();
 #endif
             ObjPool10_RunHandlers();
-            func_800EB804();
+            info_CheckPlayerContacts();
         }
     }
     if (sp_FadeLevel != 1) {
@@ -1219,12 +1219,12 @@ void Info_Frame(void) {
     }
     if (!sp_FadeLevel) {
 #ifdef VERSION_JP
-        func_800EAED4();
+        info_SortActorsByY();
         ObjPool10_Update();
 #else
         PoolD4b_Update();
         if (!sp_FadeLevel) {
-            func_800EAED4();
+            info_SortActorsByY();
             ObjPool10_Update();
         }
 #endif
@@ -1316,7 +1316,7 @@ void Info2_Frame(void) {
             PoolD4b_Update();
 #endif
             ObjPool10_RunHandlers();
-            func_800ECEEC();
+            info2_CheckPlayerContacts();
         }
     }
     if (sp_FadeLevel != 1) {
@@ -1324,12 +1324,12 @@ void Info2_Frame(void) {
     }
     if (!sp_FadeLevel) {
 #ifdef VERSION_JP
-        func_800EC588();
+        info2_SortActorsByY();
         ObjPool10_Update();
 #else
         PoolD4b_Update();
         if (!sp_FadeLevel) {
-            func_800EC588();
+            info2_SortActorsByY();
             ObjPool10_Update();
         }
 #endif
@@ -1422,7 +1422,7 @@ void Info3_Frame(void) {
             PoolD4b_Update();
 #endif
             ObjPool10_RunHandlers();
-            func_800EB5B8();
+            info3_CheckPlayerContacts();
         }
     }
     if (sp_FadeLevel != 1) {
@@ -1913,7 +1913,7 @@ void Game_RunMode1Countdown(void) {
         }
         break;
     case 2:
-        func_800E7E68();
+        gover_Mode1();
         task = sp_CurThread;
         remaining = --*(s16 *)((u8 *)task + 0x5C);
         if (remaining == -1) {
@@ -1988,7 +1988,7 @@ void Game_RunMode0Countdown(void) {
         }
         break;
     case 2:
-        func_800E7CDC();
+        gover_Mode0();
         task = sp_CurThread;
         remaining = --*(s16 *)((u8 *)task + 0x5C);
         if (remaining == -1) {

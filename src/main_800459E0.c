@@ -3,8 +3,8 @@
 
 extern s32 D_1F80008C;
 
-void func_8012298C(Obj *, s16 *, s32);
-void func_8011D79C(Obj *, s16 *, s32);
+void x00_SpawnEffect7(Obj *, s16 *, s32);
+void x04_SpawnStageItemEffect(Obj *, s16 *, s32);
 extern u8 *D_8007EB44[];
 void Obj_SpawnWithVelocity(s32, s32, s32, s32, s32, s32);
 s16 Coll_ResolveSlopedSideB(void *, s32, s32, s32);

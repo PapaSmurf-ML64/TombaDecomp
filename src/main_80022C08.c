@@ -4341,10 +4341,10 @@ void Stage_DispatchCameraHook(u8 *o)
 {
     Stage_CopyAreaBound3ToObj((u16 *)o);
     switch (g_Stage) {
-    case 0: func_80115AA8(o); break;
+    case 0: x00_AdjustOffsetPosInArea(o); break;
     case 1:
-    case 7: func_80115910(o); break;
-    case 3: func_801162C4(o); break;
+    case 7: x01_LerpHeightSlopeSectionArea(o); break;
+    case 3: x03_HeightProfile(o); break;
     }
 }
 

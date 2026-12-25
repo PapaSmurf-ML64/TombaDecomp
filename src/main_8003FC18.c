@@ -20,7 +20,7 @@ typedef struct SpawnDesc {
     u8 quiet;   /* 0x5: nonzero = no spawn sound */
 } SpawnDesc;
 
-extern void func_80123188(s32, u8, s16, s16);
+extern void x01_SpawnItem19(s32, u8, s16, s16);
 
 /* Spawn an object described by d unless id d->id already exists; optionally
    register the id (mark) and play spawn sound 0x15. */
@@ -33,7 +33,7 @@ void Obj_SpawnFromDesc(SpawnDesc *d, s32 a1, s32 a2, s32 a3, s32 mark) {
         case 3: Obj_SpawnVelMode3(d->unk1, d->unk2, a1, a2, a3); break;
         case 4: Obj_SpawnVelMode4(d->unk1, d->unk2, a1, a2, a3); break;
         case 5: Obj_SpawnVelMode5(d->unk1, d->unk2, a1); break;
-        case 6: func_80123188(a1, d->id, a2, a3); break;
+        case 6: x01_SpawnItem19(a1, d->id, a2, a3); break;
         case 8: Obj_SpawnVelMode8(d->unk1, d->unk2, a1); break;
         }
         if (mark) {

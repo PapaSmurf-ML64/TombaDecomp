@@ -10,19 +10,19 @@ extern void (*g_SceneObjHandlers[])(u8 *);
 
 extern s32 D_8009BCBC;
 extern u8 D_80014C94[], D_80014C8C[];
-extern void func_800E80E0(void);
-extern void func_80115310(void);
-extern void func_800E821C(void);
-extern void func_801152D8(void);
-extern void func_800E8388(void);
-extern void func_8011546C(void);
-extern void func_80115584(void);
-extern void func_80115628(void);
+extern void info2_AreaTrigger2(void);
+extern void x11_AreaExits(void);
+extern void info2_AreaTrigger3(void);
+extern void x16_AreaExits(void);
+extern void info2_AreaTrigger4(void);
+extern void x17_AreaExits(void);
+extern void x13_ClampPlayerCoords(void);
+extern void x18_AreaExits(void);
 extern void func_801151F8(void);
-extern void func_800E84BC(void);
-extern void func_800E7E70(void);
-extern void func_80115234(void);
-extern void func_800E7FE0(void);
+extern void info2_AreaNpcSelect(void);
+extern void info2_AreaTrigger0(void);
+extern void x05_AreaUpdate(void);
+extern void info2_AreaTrigger1(void);
 
 /* Update the camera speed from the player's state and facing. */
 void Player_MovementSetup(u8 *o)
@@ -867,14 +867,14 @@ void Player_MovementDispatch(u8 *o) {
     Stage_CopyAreaBound3ToObj((u16 *)o);
     switch (g_Stage) {
     case 0:
-        func_80115AA8(o);
+        x00_AdjustOffsetPosInArea(o);
         break;
     case 1:
     case 7:
-        func_80115910(o);
+        x01_LerpHeightSlopeSectionArea(o);
         break;
     case 3:
-        func_801162C4(o);
+        x03_HeightProfile(o);
         break;
     }
     if (sp_CamPosY > *(s16 *)(o + 0x32)) {
@@ -1376,49 +1376,49 @@ void Area_ApplyTransition(Obj *obj)
 
 #undef AREA_RECORD
 
-extern void func_800E7574(Obj *);
-extern void func_800E79F8(Obj *);
-extern void func_801156A8(Obj *);
+extern void info_AreaEventUpdate(Obj *);
+extern void info3_AreaUpdate(Obj *);
+extern void x02_AreaExits(Obj *);
 
 /* Route objects in the first six areas to the active overlay. */
 void Area_Dispatch6(Obj *obj)
 {
     switch (g_Area) {
     case 0:
-        func_800E7574(obj);
+        info_AreaEventUpdate(obj);
         break;
     case 3:
-        func_800E79F8(obj);
+        info3_AreaUpdate(obj);
         break;
     case 1:
     case 2:
     case 4:
     case 5:
-        func_801156A8(obj);
+        x02_AreaExits(obj);
         break;
     }
 }
 
-/* Dispatch on g_Area (probably current area/mode): 0/2 -> func_800E7E70, 1/3 -> func_80115234 (overlay code). */
+/* Dispatch on g_Area (probably current area/mode): 0/2 -> info2_AreaTrigger0, 1/3 -> x05_AreaUpdate (overlay code). */
 void Area_DispatchSlot0(void) {
     switch (g_Area) {
     case 0:
     case 2:
-        func_800E7E70();
+        info2_AreaTrigger0();
         break;
     case 1:
     case 3:
-        func_80115234();
+        x05_AreaUpdate();
         break;
     }
 }
 
-/* Dispatch on g_Area (probably current area/mode): 0/2 -> func_800E7FE0, 1/3 -> func_801151F8 (overlay code). */
+/* Dispatch on g_Area (probably current area/mode): 0/2 -> info2_AreaTrigger1, 1/3 -> func_801151F8 (overlay code). */
 void Area_DispatchSlot1(void) {
     switch (g_Area) {
     case 0:
     case 2:
-        func_800E7FE0();
+        info2_AreaTrigger1();
         break;
     case 1:
     case 3:
@@ -1427,43 +1427,43 @@ void Area_DispatchSlot1(void) {
     }
 }
 
-/* Dispatch on g_Area (probably current area/mode): 0 -> func_800E80E0, else func_80115310 (overlay code). */
+/* Dispatch on g_Area (probably current area/mode): 0 -> info2_AreaTrigger2, else x11_AreaExits (overlay code). */
 void Area_DispatchSlot2(void) {
     if (g_Area == 0) {
-        func_800E80E0();
+        info2_AreaTrigger2();
     } else {
-        func_80115310();
+        x11_AreaExits();
     }
 }
 
-/* Dispatch on g_Area (probably current area/mode): 0 -> func_800E821C, else func_801152D8 (overlay code). */
+/* Dispatch on g_Area (probably current area/mode): 0 -> info2_AreaTrigger3, else x16_AreaExits (overlay code). */
 void Area_DispatchSlot3(void) {
     if (g_Area == 0) {
-        func_800E821C();
+        info2_AreaTrigger3();
     } else {
-        func_801152D8();
+        x16_AreaExits();
     }
 }
 
-/* Dispatch on g_Area (probably current area/mode): 0 -> func_800E8388, else func_8011546C (overlay code). */
+/* Dispatch on g_Area (probably current area/mode): 0 -> info2_AreaTrigger4, else x17_AreaExits (overlay code). */
 void Area_DispatchSlot4(void) {
     if (g_Area == 0) {
-        func_800E8388();
+        info2_AreaTrigger4();
     } else {
-        func_8011546C();
+        x17_AreaExits();
     }
 }
 
-/* Dispatch on g_Area (probably current area/mode): 0 -> func_80115584, else func_80115628 (overlay code). */
+/* Dispatch on g_Area (probably current area/mode): 0 -> x13_ClampPlayerCoords, else x18_AreaExits (overlay code). */
 void Area_DispatchSlot5(void) {
     if (g_Area == 0) {
-        func_80115584();
+        x13_ClampPlayerCoords();
     } else {
-        func_80115628();
+        x18_AreaExits();
     }
 }
 
-/* Dispatch on g_Area (probably current area/mode): 1 -> func_801151F8, 0/2 -> func_800E84BC (overlay code). */
+/* Dispatch on g_Area (probably current area/mode): 1 -> func_801151F8, 0/2 -> info2_AreaNpcSelect (overlay code). */
 void Area_DispatchSlot6(void) {
     switch (g_Area) {
     case 1:
@@ -1471,7 +1471,7 @@ void Area_DispatchSlot6(void) {
         break;
     case 0:
     case 2:
-        func_800E84BC();
+        info2_AreaNpcSelect();
         break;
     }
 }

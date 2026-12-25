@@ -44,9 +44,9 @@ typedef struct {
 
 s32 Contact_PushOutSolidX(u8 *, u8 *);
 void Player_DrawSprite(void *);
-void func_800E9484(void *);
-void func_800EAA5C(void *);
-void func_800EA094(void *);
+void info_DrawRotatedPortraitParts(void *);
+void info2_DrawRotatedPortraitParts(void *);
+void info3_DrawRotatedPortraitParts(void *);
 extern s16 D_800B0778;
 void Hud_Draw(u8 *);
 extern s16 D_1F800256, sp_ObjList5Count;
@@ -54,7 +54,7 @@ extern void **sp_ObjList5, **D_1F80026C, **sp_ObjList4, **sp_ObjList7, **D_1F800
 extern s16 sp_ObjList4Count, D_1F800258, sp_ObjList7Count;
 extern s16 sp_ObjList2Count;
 extern void **sp_ObjList2;
-void func_801262AC(void *, void *);
+void x00_OnOverlapUpdateLinkedObjs(void *, void *);
 typedef struct {
     u8 unk0[3];
     u8 count;
@@ -62,7 +62,7 @@ typedef struct {
 } ModelList;
 void SetTransMatrix(void *);
 void Model_RenderStatic(void *, void *, void *, s32);
-void func_8011F5C4(void *, void *);
+void x09_SubmitModelPrims(void *, void *);
 void Model_RenderAnimated(void *, void *, void *, void *, s32);
 typedef struct {
     s16 x, y;
@@ -1515,14 +1515,14 @@ void Contact_ApplyReactionAndPlace(Obj *a, Obj *b) {
     sp_ScanCount = 0;
 }
 
-void func_8011EDBC(u8 *, u8 *);
+void x03_ActivateSecondObjOnOverlap(u8 *, u8 *);
 
 /* Select the target state on contact, with a separate handler for stage 3, ID 4. */
 void Contact_SelectTargetState(u8 *a, u8 *b) {
     s16 hit;
 
     if (g_Stage == 3 && b[3] == 4) {
-        func_8011EDBC(a, b);
+        x03_ActivateSecondObjOnOverlap(a, b);
         return;
     }
     do {
@@ -1708,25 +1708,25 @@ void Contact_ApplyBoxAndStop(u8 *a, u8 *b) {
     }
 }
 
-void func_80124B38(Obj *, Obj *);
-void func_801233E0(Obj *, Obj *);
-void func_8011EC1C(Obj *, Obj *);
-void func_8011E254(Obj *, Obj *);
+void x00_SetContactReactObjMode(Obj *, Obj *);
+void x01_LinkContactedObjApplyHit(Obj *, Obj *);
+void x03_SkipSubtype4MarkObj(Obj *, Obj *);
+void x04_SetContactReactObjMode(Obj *, Obj *);
 
 /* Forward a contact pair to the current stage handler. */
 void Contact_ForwardToStageA(Obj *a, Obj *b) {
     switch (g_Stage) {
     case 0:
-        func_80124B38(a, b);
+        x00_SetContactReactObjMode(a, b);
         break;
     case 1:
-        func_801233E0(a, b);
+        x01_LinkContactedObjApplyHit(a, b);
         break;
     case 3:
-        func_8011EC1C(a, b);
+        x03_SkipSubtype4MarkObj(a, b);
         break;
     case 4:
-        func_8011E254(a, b);
+        x04_SetContactReactObjMode(a, b);
         break;
     }
 }
@@ -1827,21 +1827,21 @@ void Contact_PropagateSideHitGroup(u8 *a, u8 *b) {
     }
 }
 
-void func_801248A0(Obj *, Obj *);
-void func_8011E3E4(Obj *, Obj *);
-void func_8011FC7C(Obj *, Obj *);
+void x00_ResolveContactLinkedGroupIncluding(Obj *, Obj *);
+void x04_PairOnContactActivateLinked(Obj *, Obj *);
+void x10_ResolveSideTopBottomContacts(Obj *, Obj *);
 
 /* Forward a contact pair to the current stage handler. */
 void Contact_ForwardToStageB(Obj *a, Obj *b) {
     switch (g_Stage) {
     case 0:
-        func_801248A0(a, b);
+        x00_ResolveContactLinkedGroupIncluding(a, b);
         break;
     case 4:
-        func_8011E3E4(a, b);
+        x04_PairOnContactActivateLinked(a, b);
         break;
     case 10:
-        func_8011FC7C(a, b);
+        x10_ResolveSideTopBottomContacts(a, b);
         break;
     }
 }
@@ -1940,62 +1940,62 @@ void Contact_HandleSubtype50OrBox(u8 *a, u8 *b) {
     }
 }
 
-void func_801242E8(Obj *, Obj *);
+void x00_ContactClassifyTopIfNoChild(Obj *, Obj *);
 void func_8011F158(Obj *, Obj *);
 
 /* Forward a contact pair to the current stage handler. */
 void Contact_ForwardToStageC(Obj *a, Obj *b) {
     if (g_Stage == 0) {
-        func_801242E8(a, b);
+        x00_ContactClassifyTopIfNoChild(a, b);
     } else {
         func_8011F158(a, b);
     }
 }
 
-void func_80124CC8(Obj *, Obj *);
-void func_8011F218(Obj *, Obj *);
+void x00_RunContactReactUpdateFacing(Obj *, Obj *);
+void x03_RunHitReactSetSecond(Obj *, Obj *);
 
 /* Forward a contact pair to the current stage handler. */
 void Contact_ForwardToStageD(Obj *a, Obj *b) {
     if (g_Stage == 0) {
-        func_80124CC8(a, b);
+        x00_RunContactReactUpdateFacing(a, b);
     } else {
-        func_8011F218(a, b);
+        x03_RunHitReactSetSecond(a, b);
     }
 }
 
-void func_80123D24(Obj *, Obj *);
-void func_8011EF08(Obj *, Obj *);
-void func_8011E170(Obj *, Obj *);
-void func_8011F650(Obj *, Obj *);
+void x00_MarkContactOverlapSubtypeOne(Obj *, Obj *);
+void x03_SelectContactCodeObjsSubtype(Obj *, Obj *);
+void x04_SelectContactReactOverlapSubtype(Obj *, Obj *);
+void x09_SetFirstObjsReactFields(Obj *, Obj *);
 
 /* Forward a contact pair to the current stage handler. */
 void Contact_ForwardToStageE(Obj *a, Obj *b) {
     switch (g_Stage) {
     case 0:
-        func_80123D24(a, b);
+        x00_MarkContactOverlapSubtypeOne(a, b);
         break;
     case 3:
-        func_8011EF08(a, b);
+        x03_SelectContactCodeObjsSubtype(a, b);
         break;
     case 4:
-        func_8011E170(a, b);
+        x04_SelectContactReactOverlapSubtype(a, b);
         break;
     case 9:
-        func_8011F650(a, b);
+        x09_SetFirstObjsReactFields(a, b);
         break;
     }
 }
 
-void func_80123748(Obj *, Obj *);
-void func_8011D178(Obj *, Obj *);
+void x01_StartMarkedHitReactFirst(Obj *, Obj *);
+void x10_OnContactResetLinkObj(Obj *, Obj *);
 
 /* Forward a contact pair to the current stage handler. */
 void Contact_ForwardToStageF(Obj *a, Obj *b) {
     if (g_Stage == 1) {
-        func_80123748(a, b);
+        x01_StartMarkedHitReactFirst(a, b);
     } else {
-        func_8011D178(a, b);
+        x10_OnContactResetLinkObj(a, b);
     }
 }
 
@@ -2131,24 +2131,24 @@ void Contact_ScanSources(void) {
     }
 }
 
-void func_8011BEE4(u8 *, u8 *);
-void func_8011C334(u8 *, u8 *);
-void func_8011C620(Obj *, Obj *);
-void func_8011D0E0(Obj *, Obj *);
-void func_8011EAF4(Obj *, Obj *);
-void func_8011EB3C(Obj *, Obj *);
-void func_8011EC28(u8 *, u8 *);
-void func_8011F2B4(Obj *, Obj *);
-void func_8011F884(Obj *, Obj *);
-void func_8011FD70(Obj *, Obj *);
-void func_8011FEE4(Obj *, Obj *);
-void func_80124DF0(Obj *, Obj *);
-void func_80124EC0(Obj *, Obj *);
-void func_80124F60(Obj *, Obj *);
-void func_80124FC8(Obj *, Obj *);
-void func_801250E8(Obj *, Obj *);
-void func_8012523C(Obj *, Obj *);
-void func_8012533C(Obj *, Obj *);
+void x14_OnOverlapRunContactReact(u8 *, u8 *);
+void x14_RunHitReactClearScratch(u8 *, u8 *);
+void x14_ResetSecondObjOnContact(Obj *, Obj *);
+void x10_OnHitStartReactFace(Obj *, Obj *);
+void x04_ApplyReactSubtractingTwoHp(Obj *, Obj *);
+void x03_SelectHitStateFacingSecond(Obj *, Obj *);
+void x04_RunHitReactOnOverlap(u8 *, u8 *);
+void x03_ChooseHitReactVariantRev(Obj *, Obj *);
+void x10_SelectHitReactSubtypeContact(Obj *, Obj *);
+void x09_SelectContactRespSpawnType(Obj *, Obj *);
+void x09_ApplyContactReactRestorePlayer(Obj *, Obj *);
+void x00_ApplyTypeSpecificContactChanges(Obj *, Obj *);
+void x01_PropagateHitRespLinkedPieces(Obj *, Obj *);
+void x00_ActivateSecondObjOnOverlap(Obj *, Obj *);
+void x00_ApplyContactRespTurnTarget(Obj *, Obj *);
+void x00_EmitTypeSpecificEffectOn(Obj *, Obj *);
+void x01_ResetScriptCtrlOnContact(Obj *, Obj *);
+void x01_RespondHitReducingCounterStarting(Obj *, Obj *);
 
 /* Dispatch active target contacts by type for each enabled source. */
 void Contact_DispatchActiveTargets(void) {
@@ -2176,16 +2176,16 @@ void Contact_DispatchActiveTargets(void) {
             }
             switch (b->type) {
             case 0:
-                func_8012523C(a, b);
+                x01_ResetScriptCtrlOnContact(a, b);
                 break;
             case 1:
-                func_80124DF0(a, b);
+                x00_ApplyTypeSpecificContactChanges(a, b);
                 break;
             case 2:
                 Contact_SelectTargetState((u8 *)a, (u8 *)b);
                 break;
             case 10:
-                func_8011FD70(a, b);
+                x09_SelectContactRespSpawnType(a, b);
                 break;
             case 11:
                 {
@@ -2345,19 +2345,19 @@ void Contact_DispatchActiveTargets(void) {
                 Contact_ApplyOnSideOverlap((u8 *)a, (u8 *)b);
                 break;
             case 18:
-                func_80124F60(a, b);
+                x00_ActivateSecondObjOnOverlap(a, b);
                 break;
             case 6:
-                func_801250E8(a, b);
+                x00_EmitTypeSpecificEffectOn(a, b);
                 break;
             case 7:
                 Contact_PropagateSideHitGroup((u8 *)a, (u8 *)b);
                 break;
             case 8:
-                func_80124FC8(a, b);
+                x00_ApplyContactRespTurnTarget(a, b);
                 break;
             case 30:
-                func_8011EAF4(a, b);
+                x04_ApplyReactSubtractingTwoHp(a, b);
                 break;
             case 16:
             case 26:
@@ -2439,28 +2439,28 @@ void Contact_DispatchActiveTargets(void) {
                 }
                 break;
             case 39:
-                func_8011D0E0(a, b);
+                x10_OnHitStartReactFace(a, b);
                 break;
             case 17:
-                func_8012533C(a, b);
+                x01_RespondHitReducingCounterStarting(a, b);
                 break;
             case 19:
-                func_80124EC0(a, b);
+                x01_PropagateHitRespLinkedPieces(a, b);
                 break;
             case 33:
-                func_8011FEE4(a, b);
+                x09_ApplyContactReactRestorePlayer(a, b);
                 break;
             case 40:
-                func_8011F2B4(a, b);
+                x03_ChooseHitReactVariantRev(a, b);
                 break;
             case 41:
-                func_8011EC28((u8 *)a, (u8 *)b);
+                x04_RunHitReactOnOverlap((u8 *)a, (u8 *)b);
                 break;
             case 56:
-                func_8011EB3C(a, b);
+                x03_SelectHitStateFacingSecond(a, b);
                 break;
             case 58:
-                func_8011F884(a, b);
+                x10_SelectHitReactSubtypeContact(a, b);
                 break;
             case 59:
             case 60:
@@ -2470,37 +2470,37 @@ void Contact_DispatchActiveTargets(void) {
             case 64:
             case 65:
             case 66:
-                func_8011C620(a, b);
+                x14_ResetSecondObjOnContact(a, b);
                 break;
             case 71:
-                func_8011BEE4((u8 *)a, (u8 *)b);
+                x14_OnOverlapRunContactReact((u8 *)a, (u8 *)b);
                 break;
             case 79:
-                func_8011C334((u8 *)a, (u8 *)b);
+                x14_RunHitReactClearScratch((u8 *)a, (u8 *)b);
                 break;
             }
         }
     }
 }
 
-void func_8011D25C(u8 *, u8 *);
-void func_8011E680(Obj *, Obj *);
-void func_8011E6CC(Obj *, Obj *);
-void func_8011E768(Obj *, Obj *);
-void func_8011E818(u8 *, u8 *);
-void func_8011E838(Obj *, Obj *);
-void func_8011E8D4(u8 *, u8 *);
-void func_8011F634(u8 *, u8 *);
-void func_8011FC08(Obj *, Obj *);
-void func_801202E0(Obj *, Obj *);
-void func_80120710(Obj *, Obj *);
-void func_80124BA0(Obj *, Obj *);
-void func_80124C1C(u8 *, u8 *);
-void func_80124C74(u8 *, u8 *);
-void func_80124CCC(Obj *, Obj *);
-void func_80124D6C(Obj *, Obj *);
-void func_80124E1C(Obj *, Obj *);
-void func_801252F4(u8 *, u8 *);
+void x10_RunHitReactClearScratch(u8 *, u8 *);
+void x03_RunHitReactClearScratch(Obj *, Obj *);
+void x04_SelectSfxEffectSuccessfulContact(Obj *, Obj *);
+void x03_RunHitReactClearScratch2(Obj *, Obj *);
+void x04_ContactOverlapBApplyResponse(u8 *, u8 *);
+void x10_TryQuarterTurnCheckFirst(Obj *, Obj *);
+void x10_ContactOverlapBApplyResponse(u8 *, u8 *);
+void x03_ContactOverlapBApplyResponse(u8 *, u8 *);
+void x09_ProbeOverlapObjMarkContact(Obj *, Obj *);
+void x10_RunHitReactObjTarget(Obj *, Obj *);
+void x10_CheckHeightDependentContactBounds(Obj *, Obj *);
+void x01_RetryFailedCheckPerpendicularAngle(Obj *, Obj *);
+void x01_RunHitReactOnSuccessful(u8 *, u8 *);
+void x01_RunHitReactOnSuccessful2(u8 *, u8 *);
+void x01_CheckHeightDependentContactProfile(Obj *, Obj *);
+void x00_OnHitCopyFacingFrame(Obj *, Obj *);
+void x01_RecordReactStrengthChooseAffected(Obj *, Obj *);
+void x01_ContactOverlapBApplyResponse(u8 *, u8 *);
 
 /* Dispatch contact pairs against the active targets in the second queue. */
 void Contact_DispatchQueue2Pairs(void) {
@@ -2531,27 +2531,27 @@ void Contact_DispatchQueue2Pairs(void) {
                 Contact_ApplySideHitFacing((u8 *)a, (u8 *)b);
                 break;
             case 1:
-                func_80124D6C(a, b);
+                x00_OnHitCopyFacingFrame(a, b);
                 break;
             case 2:
-                func_80124CC8(a, b);
+                x00_RunContactReactUpdateFacing(a, b);
                 break;
             case 3:
                 Contact_ApplyShiftedResponse((u8 *)a, (u8 *)b);
                 break;
             case 4:
                 if (g_Stage == 0) {
-                    func_80124CC8(a, b);
+                    x00_RunContactReactUpdateFacing(a, b);
                 } else {
-                    func_8011F218(a, b);
+                    x03_RunHitReactSetSecond(a, b);
                 }
                 break;
             case 5:
-                func_80124E1C(a, b);
+                x01_RecordReactStrengthChooseAffected(a, b);
                 break;
             case 11:
             case 12:
-                func_80124C1C((u8 *)a, (u8 *)b);
+                x01_RunHitReactOnSuccessful((u8 *)a, (u8 *)b);
                 break;
             case 6:
             case 66:
@@ -2710,10 +2710,10 @@ void Contact_DispatchQueue2Pairs(void) {
                 }
                 break;
             case 20:
-                func_80124BA0(a, b);
+                x01_RetryFailedCheckPerpendicularAngle(a, b);
                 break;
             case 21:
-                func_80124CCC(a, b);
+                x01_CheckHeightDependentContactProfile(a, b);
                 break;
             case 15:
                 {
@@ -2793,81 +2793,81 @@ void Contact_DispatchQueue2Pairs(void) {
                 }
                 break;
             case 28:
-                func_8011FC08(a, b);
+                x09_ProbeOverlapObjMarkContact(a, b);
                 break;
             case 29:
-                func_8011D25C((u8 *)a, (u8 *)b);
+                x10_RunHitReactClearScratch((u8 *)a, (u8 *)b);
                 break;
             case 35:
-                func_801252F4((u8 *)a, (u8 *)b);
+                x01_ContactOverlapBApplyResponse((u8 *)a, (u8 *)b);
                 break;
             case 40:
-                func_8011E8D4((u8 *)a, (u8 *)b);
+                x10_ContactOverlapBApplyResponse((u8 *)a, (u8 *)b);
                 break;
             case 31:
-                func_8011E818((u8 *)a, (u8 *)b);
+                x04_ContactOverlapBApplyResponse((u8 *)a, (u8 *)b);
                 break;
             case 46:
-                func_8011F634((u8 *)a, (u8 *)b);
+                x03_ContactOverlapBApplyResponse((u8 *)a, (u8 *)b);
                 break;
             case 47:
-                func_80124C74((u8 *)a, (u8 *)b);
+                x01_RunHitReactOnSuccessful2((u8 *)a, (u8 *)b);
                 break;
             case 36:
-                func_8011E680(a, b);
+                x03_RunHitReactClearScratch(a, b);
                 break;
             case 34:
-                func_8011E768(a, b);
+                x03_RunHitReactClearScratch2(a, b);
                 break;
             case 51:
-                func_801202E0(a, b);
+                x10_RunHitReactObjTarget(a, b);
                 break;
             case 52:
-                func_8011E838(a, b);
+                x10_TryQuarterTurnCheckFirst(a, b);
                 break;
             case 57:
                 Contact_ApplyBoxAndStop((u8 *)a, (u8 *)b);
                 break;
             case 49:
-                func_80120710(a, b);
+                x10_CheckHeightDependentContactBounds(a, b);
                 break;
             case 30:
-                func_8011E6CC(a, b);
+                x04_SelectSfxEffectSuccessfulContact(a, b);
                 break;
             }
         }
     }
 }
 
-void func_8011BCE0(Obj *, Obj *);
-void func_8011C6B4(Obj *, Obj *);
-void func_8011D208(Obj *, Obj *);
-void func_8011D23C(Obj *, Obj *);
-void func_8011DC04(Obj *, Obj *);
-void func_8011E660(Obj *, Obj *);
-void func_8011E67C(Obj *, Obj *);
-void func_8011E748(Obj *, Obj *);
-void func_8011E78C(Obj *, Obj *);
-void func_8011E868(Obj *, Obj *);
-void func_8011E964(Obj *, Obj *);
-void func_8011F7C0(Obj *, Obj *);
-void func_8011FFA8(Obj *, Obj *);
-void func_80120404(Obj *, Obj *);
-void func_80123390(u8 *, u8 *);
-void func_80123EE0(Obj *, Obj *);
-void func_80124054(Obj *, Obj *);
-void func_80124200(Obj *, Obj *);
-void func_80124240(Obj *, Obj *);
-void func_80124260(Obj *, Obj *);
-void func_80124280(Obj *, Obj *);
-void func_80124318(Obj *, Obj *);
-void func_8012437C(Obj *, Obj *);
-void func_801243AC(Obj *, Obj *);
-void func_801243DC(Obj *, Obj *);
-void func_801244E8(Obj *, Obj *);
-void func_801245FC(Obj *, Obj *);
-void func_801246C4(Obj *, Obj *);
-void func_80125FFC(u8 *, u8 *);
+void x14_GateDirHitRespOn(Obj *, Obj *);
+void x14_SelectContactRespObjsRel(Obj *, Obj *);
+void x10_SetEventFlagObjPair(Obj *, Obj *);
+void x10_ContactSeparateSideOrTop(Obj *, Obj *);
+void x10_ProcessAnglePerpendicularSubtypesOne(Obj *, Obj *);
+void x03_ContactSeparateSideOrTop(Obj *, Obj *);
+void x04_FirstObjsLeadingEdgePassing(Obj *, Obj *);
+void x03_ContactSeparateMinAxis(Obj *, Obj *);
+void x04_ApplySecondObjsVelContact(Obj *, Obj *);
+void x04_RunObjPairHandlerClearing(Obj *, Obj *);
+void x10_ObjsOnFlatSlopeSurfaces(Obj *, Obj *);
+void x09_ProbeSidesOverlapPlatFollow(Obj *, Obj *);
+void x10_ProjectObjCircularBoundCarry(Obj *, Obj *);
+void x10_ObjsHeightDependentOffsetSelect(Obj *, Obj *);
+void x01_SetFirstObjsStateSecond(u8 *, u8 *);
+void x01_UseOriginalAngleAddPerpendicular(Obj *, Obj *);
+void x00_ChooseContactTestVariantNotify(Obj *, Obj *);
+void x00_SelectObjPairHandlerOn(Obj *, Obj *);
+void x00_ContactSeparateMinAxis(Obj *, Obj *);
+void x00_ContactSeparateMinAxis2(Obj *, Obj *);
+void x00_SelectSecondObjsFacingContact(Obj *, Obj *);
+void x00_ContactSeparateSideOrTop(Obj *, Obj *);
+void x01_RunObjPairHandlerSecond(Obj *, Obj *);
+void x01_RunObjPairHandlerSecond2(Obj *, Obj *);
+void x01_OnContactFaceObjStart(Obj *, Obj *);
+void x01_SideHitsAdjustVertPos(Obj *, Obj *);
+void x00_HandleSlopeContactCopyLow(Obj *, Obj *);
+void x01_RunObjPairHandlerClearing(Obj *, Obj *);
+void x01_CopyContactByteOnColl(u8 *, u8 *);
 
 /* Dispatch player contacts in the target queue at sp_ObjList4. */
 void Contact_DispatchPlayerQueue224(Obj *a) {
@@ -2886,76 +2886,76 @@ void Contact_DispatchPlayerQueue224(Obj *a) {
             Contact_ResolveHorizOrTop(a, b);
             break;
         case 1:
-            func_80124200(a, b);
+            x00_SelectObjPairHandlerOn(a, b);
             break;
         case 2:
-            func_80124280(a, b);
+            x00_SelectSecondObjsFacingContact(a, b);
             break;
         case 3:
             Contact_ResolveShiftedSubtype(a, b);
             break;
         case 4:
             if (g_Stage == 0) {
-                func_801242E8(a, b);
+                x00_ContactClassifyTopIfNoChild(a, b);
             } else {
                 func_8011F158(a, b);
             }
             break;
         case 5:
-            func_8012437C(a, b);
+            x01_RunObjPairHandlerSecond(a, b);
             break;
         case 6:
-            func_801245FC(a, b);
+            x00_HandleSlopeContactCopyLow(a, b);
             break;
         case 7:
             switch (g_Stage) {
             case 0:
-                func_80123D24(a, b);
+                x00_MarkContactOverlapSubtypeOne(a, b);
                 break;
             case 3:
-                func_8011EF08(a, b);
+                x03_SelectContactCodeObjsSubtype(a, b);
                 break;
             case 4:
-                func_8011E170(a, b);
+                x04_SelectContactReactOverlapSubtype(a, b);
                 break;
             case 9:
-                func_8011F650(a, b);
+                x09_SetFirstObjsReactFields(a, b);
                 break;
             }
             break;
         case 9:
-            func_80124054(a, b);
+            x00_ChooseContactTestVariantNotify(a, b);
             break;
         case 10:
-            func_80124318(a, b);
+            x00_ContactSeparateSideOrTop(a, b);
             break;
         case 11:
             Contact_SnapNearEdgeZ((u8 *)a, (u8 *)b);
             break;
         case 12:
-            func_801243AC(a, b);
+            x01_RunObjPairHandlerSecond2(a, b);
             break;
         case 20:
-            func_80123EE0(a, b);
+            x01_UseOriginalAngleAddPerpendicular(a, b);
             break;
         case 21:
-            func_801243DC(a, b);
+            x01_OnContactFaceObjStart(a, b);
             break;
         case 14:
-            func_801244E8(a, b);
+            x01_SideHitsAdjustVertPos(a, b);
             break;
         case 15:
-            func_801246C4(a, b);
+            x01_RunObjPairHandlerClearing(a, b);
             break;
         case 23:
-            func_80124240(a, b);
+            x00_ContactSeparateMinAxis(a, b);
             break;
         case 24:
-            func_80124260(a, b);
+            x00_ContactSeparateMinAxis2(a, b);
             break;
         case 18:
 #ifndef VERSION_JP
-            func_80123390((u8 *)a, (u8 *)b);
+            x01_SetFirstObjsStateSecond((u8 *)a, (u8 *)b);
             break;
 #endif
         case 26:
@@ -2980,19 +2980,19 @@ void Contact_DispatchPlayerQueue224(Obj *a) {
             }
             break;
         case 28:
-            func_8011F7C0(a, b);
+            x09_ProbeSidesOverlapPlatFollow(a, b);
             break;
         case 29:
-            func_8011D23C(a, b);
+            x10_ContactSeparateSideOrTop(a, b);
             break;
         case 35:
-            func_80125FFC((u8 *)a, (u8 *)b);
+            x01_CopyContactByteOnColl((u8 *)a, (u8 *)b);
             break;
         case 40:
-            func_8011E964(a, b);
+            x10_ObjsOnFlatSlopeSurfaces(a, b);
             break;
         case 37:
-            func_8011E868(a, b);
+            x04_RunObjPairHandlerClearing(a, b);
             break;
         case 38:
             {
@@ -3016,7 +3016,7 @@ void Contact_DispatchPlayerQueue224(Obj *a) {
             }
             break;
         case 31:
-            func_8011E78C(a, b);
+            x04_ApplySecondObjsVelContact(a, b);
             break;
         case 56: {
             s16 hit;
@@ -3038,28 +3038,28 @@ void Contact_DispatchPlayerQueue224(Obj *a) {
             break;
         }
         case 36:
-            func_8011E660(a, b);
+            x03_ContactSeparateSideOrTop(a, b);
             break;
         case 34:
-            func_8011E748(a, b);
+            x03_ContactSeparateMinAxis(a, b);
             break;
         case 51:
-            func_8011FFA8(a, b);
+            x10_ProjectObjCircularBoundCarry(a, b);
             break;
         case 52:
-            func_8011DC04(a, b);
+            x10_ProcessAnglePerpendicularSubtypesOne(a, b);
             break;
         case 59:
-            func_8011D208(a, b);
+            x10_SetEventFlagObjPair(a, b);
             break;
         case 49:
-            func_80120404(a, b);
+            x10_ObjsHeightDependentOffsetSelect(a, b);
             break;
         case 66:
-            func_8011C6B4(a, b);
+            x14_SelectContactRespObjsRel(a, b);
             break;
         case 67:
-            func_8011BCE0(a, b);
+            x14_GateDirHitRespOn(a, b);
             break;
         case 50:
         case 68:
@@ -3092,49 +3092,49 @@ void Contact_DispatchPlayerQueue224(Obj *a) {
 #endif
             break;
         case 30:
-            func_8011E67C(a, b);
+            x04_FirstObjsLeadingEdgePassing(a, b);
             break;
         }
     }
 }
 
-void func_8011BB50(Obj *, Obj *);
-void func_8011BC04(Obj *, Obj *);
-void func_8011BDA4(Obj *, Obj *);
+void x14_StartHitReactOrientFirst(Obj *, Obj *);
+void x14_ApplyHitReactObjSecond(Obj *, Obj *);
+void x14_ApplyAreaSpecificContactReact(Obj *, Obj *);
 void func_8011BF60(Obj *, Obj *);
-void func_8011C0B0(Obj *, Obj *);
-void func_8011C1A8(u8 *, u8 *);
-void func_8011C270(Obj *, Obj *);
-void func_8011C384(Obj *, Obj *);
-void func_8011C47C(Obj *, Obj *);
-void func_8011CF54(Obj *, Obj *);
-void func_8011D6F8(Obj *, Obj *);
-void func_8011E858(Obj *, Obj *);
-void func_8011E978(Obj *, Obj *);
-void func_8011E984(Obj *, Obj *);
-void func_8011EC90(Obj *, Obj *);
-void func_8011EE24(Obj *, Obj *);
-void func_8011EFD4(Obj *, Obj *);
-void func_8011F070(Obj *, Obj *);
-void func_8011F490(Obj *, Obj *);
-void func_8011F710(Obj *, Obj *);
-void func_8011FA14(Obj *, Obj *);
-void func_8011FFAC(Obj *, Obj *);
-void func_80120278(Obj *, Obj *);
-void func_801204C4(Obj *, Obj *);
-void func_801235F8(Obj *, Obj *);
-void func_80123680(Obj *, Obj *);
-void func_8012370C(u8 *, u8 *);
-void func_80125274(Obj *, Obj *);
-void func_80125354(Obj *, Obj *);
-void func_8012543C(Obj *, Obj *);
-void func_801254DC(Obj *, Obj *);
-void func_80125584(Obj *, Obj *);
-void func_80125630(Obj *, Obj *);
+void x14_ChooseScriptedNormalReactContact(Obj *, Obj *);
+void x14_TriggerNonzeroSubtypeObjOn(u8 *, u8 *);
+void x14_StartHitReactResetObjs(Obj *, Obj *);
+void x14_ChooseContactReactClearScript(Obj *, Obj *);
+void x14_LinkSecondObjSelectContact(Obj *, Obj *);
+void x10_LinkSecondObjOnClose(Obj *, Obj *);
+void x06_TriggerContactReactDecLinked(Obj *, Obj *);
+void x03_StartContactReactObjsOverlap(Obj *, Obj *);
+void x04_LinkHitObjSpawnEffect(Obj *, Obj *);
+void x03_LinkObjOnContactFacing(Obj *, Obj *);
+void x04_StartMarkedReactOnSuccessful(Obj *, Obj *);
+void x03_MarkSecondObjSpawnEffect(Obj *, Obj *);
+void x03_StartHitReactNeitherObj(Obj *, Obj *);
+void x03_SetTimedReactMotionContact(Obj *, Obj *);
+void x03_LinkSecondObjContactResult(Obj *, Obj *);
+void x09_LinkObjsTriggerContactEffect(Obj *, Obj *);
+void x10_LinkOnCloseHitPut(Obj *, Obj *);
+void x09_SetContactSideAttachObj(Obj *, Obj *);
+void x09_SelectContactRespModeSide(Obj *, Obj *);
+void x09_SelectContactReactClearScratchpad(Obj *, Obj *);
+void x01_SetSecondObjsHitState(Obj *, Obj *);
+void x01_SetHitStateStartSubtype(Obj *, Obj *);
+void x01_StoreObjPairCheckSucceeded(u8 *, u8 *);
+void x00_OnContactReduceMagnitudeValues(Obj *, Obj *);
+void x00_LinkTargetStartContactReact(Obj *, Obj *);
+void x00_LinkAffectedObjAdvanceObjs(Obj *, Obj *);
+void x00_UpdateCollFlagsStartEffect(Obj *, Obj *);
+void x00_OverlapObjsFlagSideHit(Obj *, Obj *);
+void x01_LinkContactedObjTriggerReact(Obj *, Obj *);
 void func_801257A8(Obj *, Obj *);
-void func_8012589C(Obj *, Obj *);
-void func_801259DC(Obj *, Obj *);
-void func_80125BB4(Obj *, Obj *);
+void x01_PropagateContactReleaseInDirections(Obj *, Obj *);
+void x00_RecordSideContactTwoColl(Obj *, Obj *);
+void x01_HandleContactSelectSideLinking(Obj *, Obj *);
 #ifdef VERSION_EU
 void func_8012652C(Obj *, Obj *);
 #elif defined(VERSION_JP)
@@ -3142,7 +3142,7 @@ void func_jp_801253F4(Obj *, Obj *);
 #else
 void func_80125DA8(Obj *, Obj *);
 #endif
-void func_80125EF4(Obj *, Obj *);
+void x01_SetContactReactCopyScript(Obj *, Obj *);
 
 /* Dispatch player contacts in the target queue at sp_ObjList2 when enabled. */
 void Contact_DispatchPlayerQueue21C(Obj *a) {
@@ -3162,24 +3162,24 @@ void Contact_DispatchPlayerQueue21C(Obj *a) {
         }
         switch (b->type) {
         case 0:
-            func_80125630(a, b);
+            x01_LinkContactedObjTriggerReact(a, b);
             break;
         case 1:
-            func_80125274(a, b);
+            x00_OnContactReduceMagnitudeValues(a, b);
             break;
         case 2:
             switch (g_Stage) {
             case 0:
-                func_80124B38(a, b);
+                x00_SetContactReactObjMode(a, b);
                 break;
             case 1:
-                func_801233E0(a, b);
+                x01_LinkContactedObjApplyHit(a, b);
                 break;
             case 3:
-                func_8011EC1C(a, b);
+                x03_SkipSubtype4MarkObj(a, b);
                 break;
             case 4:
-                func_8011E254(a, b);
+                x04_SetContactReactObjMode(a, b);
                 break;
             }
             break;
@@ -3220,21 +3220,21 @@ void Contact_DispatchPlayerQueue21C(Obj *a) {
             break;
         case 3:
         case 18:
-            func_8012543C(a, b);
+            x00_LinkAffectedObjAdvanceObjs(a, b);
             break;
         case 6:
-            func_80125584(a, b);
+            x00_OverlapObjsFlagSideHit(a, b);
             break;
         case 7:
             switch (g_Stage) {
             case 0:
-                func_801248A0(a, b);
+                x00_ResolveContactLinkedGroupIncluding(a, b);
                 break;
             case 4:
-                func_8011E3E4(a, b);
+                x04_PairOnContactActivateLinked(a, b);
                 break;
             case 10:
-                func_8011FC7C(a, b);
+                x10_ResolveSideTopBottomContacts(a, b);
                 break;
             }
             break;
@@ -3243,19 +3243,19 @@ void Contact_DispatchPlayerQueue21C(Obj *a) {
             break;
         case 31:
             if (g_Stage == 1) {
-                func_80123748(a, b);
+                x01_StartMarkedHitReactFirst(a, b);
             } else {
-                func_8011D178(a, b);
+                x10_OnContactResetLinkObj(a, b);
             }
             break;
         case 9:
-            func_801259DC(a, b);
+            x00_RecordSideContactTwoColl(a, b);
             break;
         case 10:
-            func_8011FFAC(a, b);
+            x09_SetContactSideAttachObj(a, b);
             break;
         case 11:
-            func_80125BB4(a, b);
+            x01_HandleContactSelectSideLinking(a, b);
             break;
         case 14:
             Contact_AdvanceTargetOnOverlap((u8 *)a, (u8 *)b);
@@ -3270,61 +3270,61 @@ void Contact_DispatchPlayerQueue21C(Obj *a) {
 #endif
             break;
         case 17:
-            func_80125EF4(a, b);
+            x01_SetContactReactCopyScript(a, b);
             break;
         case 21:
-            func_801254DC(a, b);
+            x00_UpdateCollFlagsStartEffect(a, b);
             break;
         case 19:
-            func_8012589C(a, b);
+            x01_PropagateContactReleaseInDirections(a, b);
             break;
         case 26:
-            func_8011F710(a, b);
+            x09_LinkObjsTriggerContactEffect(a, b);
             break;
         case 28:
-            func_801204C4(a, b);
+            x09_SelectContactReactClearScratchpad(a, b);
             break;
         case 23:
-            func_80123680(a, b);
+            x01_SetHitStateStartSubtype(a, b);
             break;
         case 22:
-            func_801235F8(a, b);
+            x01_SetSecondObjsHitState(a, b);
             break;
         case 29:
-            func_8011F070(a, b);
+            x03_SetTimedReactMotionContact(a, b);
             break;
         case 30:
-            func_8011E978(a, b);
+            x04_LinkHitObjSpawnEffect(a, b);
             break;
         case 33:
-            func_80120278(a, b);
+            x09_SelectContactRespModeSide(a, b);
             break;
         case 34:
-            func_8012370C((u8 *)a, (u8 *)b);
+            x01_StoreObjPairCheckSucceeded((u8 *)a, (u8 *)b);
             break;
         case 40:
-            func_8011F490(a, b);
+            x03_LinkSecondObjContactResult(a, b);
             break;
         case 41:
-            func_8011EC90(a, b);
+            x04_StartMarkedReactOnSuccessful(a, b);
             break;
         case 43:
-            func_80125354(a, b);
+            x00_LinkTargetStartContactReact(a, b);
             break;
         case 36:
-            func_8011EFD4(a, b);
+            x03_StartHitReactNeitherObj(a, b);
             break;
         case 55:
-            func_8011EE24(a, b);
+            x03_MarkSecondObjSpawnEffect(a, b);
             break;
         case 56:
-            func_8011E984(a, b);
+            x03_LinkObjOnContactFacing(a, b);
             break;
         case 57:
-            func_8011E858(a, b);
+            x03_StartContactReactObjsOverlap(a, b);
             break;
         case 58:
-            func_8011FA14(a, b);
+            x10_LinkOnCloseHitPut(a, b);
             break;
         case 59:
         case 60:
@@ -3334,25 +3334,25 @@ void Contact_DispatchPlayerQueue21C(Obj *a) {
         case 64:
         case 65:
         case 66:
-            func_8011C47C(a, b);
+            x14_LinkSecondObjSelectContact(a, b);
             break;
         case 67:
-            func_8011C384(a, b);
+            x14_ChooseContactReactClearScript(a, b);
             break;
         case 70:
-            func_8011BB50(a, b);
+            x14_StartHitReactOrientFirst(a, b);
             break;
         case 71:
-            func_8011BDA4(a, b);
+            x14_ApplyAreaSpecificContactReact(a, b);
             break;
         case 72:
             func_8011BF60(a, b);
             break;
         case 73:
-            func_8011C0B0(a, b);
+            x14_ChooseScriptedNormalReactContact(a, b);
             break;
         case 75:
-            func_8011C1A8((u8 *)a, (u8 *)b);
+            x14_TriggerNonzeroSubtypeObjOn((u8 *)a, (u8 *)b);
             break;
         case 24:
         case 35:
@@ -3365,16 +3365,16 @@ void Contact_DispatchPlayerQueue21C(Obj *a) {
             Contact_HandleSubtype50OrBox((u8 *)a, (u8 *)b);
             break;
         case 79:
-            func_8011C270(a, b);
+            x14_StartHitReactResetObjs(a, b);
             break;
         case 80:
-            func_8011BC04(a, b);
+            x14_ApplyHitReactObjSecond(a, b);
             break;
         case 83:
-            func_8011D6F8(a, b);
+            x06_TriggerContactReactDecLinked(a, b);
             break;
         case 39:
-            func_8011CF54(a, b);
+            x10_LinkSecondObjOnClose(a, b);
             break;
         case 87:
             Contact_SeparateMinAxis(a, b);
@@ -3426,11 +3426,11 @@ void Contact_UpdateOverlappingQueued(u8 *obj) {
 }
 
 extern s16 D_80114670[][4];
-void func_8011D858(void);
+void x06_RunPlayerUpdateRoutines(void);
 void Contact_Stage0Area1Kind7(void);
 void Contact_ScanPairs(void);
 void Contact_DispatchEligibleSources(void);
-void func_80125AB4(Obj *);
+void x00_ResolveContactSlopeFloorLower(Obj *);
 void Contact_ScanSources(void);
 void Contact_TestQueue2AgainstTargets(void);
 
@@ -3463,7 +3463,7 @@ void Contact_RunPlayerPasses(void) {
     }
 #endif
     if (*(s32 *)&g_Stage == 6) {
-        func_8011D858();
+        x06_RunPlayerUpdateRoutines();
         return;
     }
     bounds = D_80114670[g_PlayerAnim[1]];
@@ -3542,7 +3542,7 @@ void Contact_RunPlayerPasses(void) {
         break;
     }
     if (!(g_EventLocked | g_InputLocked) && !g_Stage && g_Area == 2) {
-        func_80125AB4(player);
+        x00_ResolveContactSlopeFloorLower(player);
     }
     Contact_DispatchActiveTargets();
     Contact_ScanSources();
@@ -3969,32 +3969,32 @@ void Contact_HandlePlatformOrDrift(u8 *a, u8 *b) {
     }
 }
 
-void func_80125FE8(Obj *, Obj *);
-void func_8011F67C(Obj *, Obj *);
+void x00_SelectObjPairHandlerType(Obj *, Obj *);
+void x03_SelectObjPairHandlerType(Obj *, Obj *);
 
 /* Forward the pair to the stage-specific contact handler. */
 void Contact_ForwardToStageG(Obj *a, Obj *b) {
     switch (g_Stage) {
     case 0:
-        func_80125FE8(a, b);
+        x00_SelectObjPairHandlerType(a, b);
         break;
     case 3:
-        func_8011F67C(a, b);
+        x03_SelectObjPairHandlerType(a, b);
         break;
     }
 }
 
-void func_80126048(Obj *, Obj *);
-void func_8011F6DC(Obj *, Obj *);
+void x00_ClearScratchCounterOnSuccessful2(Obj *, Obj *);
+void x03_ClearScratchCounterOnSuccessful(Obj *, Obj *);
 
 /* Forward the pair to the stage-specific contact handler. */
 void Contact_ForwardToStageH(Obj *a, Obj *b) {
     switch (g_Stage) {
     case 0:
-        func_80126048(a, b);
+        x00_ClearScratchCounterOnSuccessful2(a, b);
         break;
     case 3:
-        func_8011F6DC(a, b);
+        x03_ClearScratchCounterOnSuccessful(a, b);
         break;
     }
 }
@@ -4016,8 +4016,8 @@ void Contact_SetOnFlaggedOneSided(u8 *a, u8 *b) {
 }
 
 extern u8 D_8007EE64[];
-void func_80120C78(Obj *, Obj *);
-void func_80120B3C(Obj *, Obj *);
+void x09_RunObjPairCheckExcept(Obj *, Obj *);
+void x09_MoveObjsReactStep5(Obj *, Obj *);
 
 /* Scan queued object pairs and dispatch contact handlers by target kind. */
 void Contact_ScanPairs(void) {
@@ -4063,10 +4063,10 @@ void Contact_ScanPairs(void) {
                 }
                 break;
             case 0x1C:
-                func_80120C78(a, b);
+                x09_RunObjPairCheckExcept(a, b);
                 break;
             case 0x21:
-                func_80120B3C(a, b);
+                x09_MoveObjsReactStep5(a, b);
                 break;
             }
         }
@@ -4089,7 +4089,7 @@ s32 Contact_TestBoxOverlapE(u8 *a, u8 *b) {
 
 /* Stage 0, area 1 only: for every active kind-7 object (type nonzero, +0xC == 1, +0x69 clear) in the
  * sp_ObjList2 list, finds the first active kind-11 object in the sp_ObjList5 queue and runs the stage
- * overlay handler func_801262AC on the pair. sp_ScanCount is used as the inner loop counter. */
+ * overlay handler x00_OnOverlapUpdateLinkedObjs on the pair. sp_ScanCount is used as the inner loop counter. */
 void Contact_Stage0Area1Kind7(void) {
     s16 n;
     u8 **p;
@@ -4110,7 +4110,7 @@ void Contact_Stage0Area1Kind7(void) {
                 sp_ScanCount--;
                 q++;
                 if ((e[0] & 3) && e[2] == 11) {
-                    func_801262AC(o, e);
+                    x00_OnOverlapUpdateLinkedObjs(o, e);
                     break;
                 }
             }
@@ -4120,22 +4120,22 @@ void Contact_Stage0Area1Kind7(void) {
 }
 
 extern u8 D_8007EDFC[];
-void func_80125E94(Obj *, Obj *);
-void func_80125FA4(Obj *, Obj *);
-void func_801260C0(Obj *, Obj *);
-void func_8012608C(Obj *, Obj *);
-void func_80127414(Obj *, Obj *);
-void func_80127314(Obj *, Obj *);
-void func_801209E4(Obj *, Obj *);
-void func_8012738C(Obj *, Obj *);
-void func_80126BC4(Obj *, Obj *);
-void func_801203D4(Obj *, Obj *);
-void func_8011ED24(Obj *, Obj *);
-void func_8011F720(Obj *, Obj *);
-void func_8011C840(Obj *, Obj *);
-void func_80120CB4(Obj *, Obj *);
-void func_80120D60(Obj *, Obj *);
-void func_8011ED98(u8 *, u8 *);
+void x00_TransferFacingPendingHitLinked(Obj *, Obj *);
+void x00_ClearScratchCounterOnSuccessful(Obj *, Obj *);
+void x00_ResolveSubtypeTwoCollLeft(Obj *, Obj *);
+void x00_ContactStatefulClearScratch(Obj *, Obj *);
+void x01_ClearScratchCounterOnSuccessful2(Obj *, Obj *);
+void x01_UseOriginalAngleAddPerpendicular2(Obj *, Obj *);
+void x09_CarryObjPlatDisplacementSuccessful(Obj *, Obj *);
+void x01_AdvanceObjsPlaySfxOn(Obj *, Obj *);
+void x01_ClearScratchCounterOnSuccessful(Obj *, Obj *);
+void x10_ClearScratchCounterObjPair(Obj *, Obj *);
+void x04_MoveFirstObjSecondObjs(Obj *, Obj *);
+void x03_ContactStatefulClearScratch(Obj *, Obj *);
+void x14_OnOverlapSwitchFirstObj(Obj *, Obj *);
+void x10_TestRotSegAxesSubtypes(Obj *, Obj *);
+void x10_PushObjOutObjsRad(Obj *, Obj *);
+void x04_ClearScratchCounterOnSuccessful(u8 *, u8 *);
 
 /* Dispatch eligible source objects to active contact targets. */
 void Contact_DispatchEligibleSources(void) {
@@ -4166,35 +4166,35 @@ void Contact_DispatchEligibleSources(void) {
                 Contact_TransferFlagShallowSide(a, b);
                 break;
             case 1:
-                func_80125E94(a, b);
+                x00_TransferFacingPendingHitLinked(a, b);
                 break;
             case 2:
-                func_80125FA4(a, b);
+                x00_ClearScratchCounterOnSuccessful(a, b);
                 break;
             case 4:
                 switch (g_Stage) {
                 case 0:
-                    func_80125FE8(a, b);
+                    x00_SelectObjPairHandlerType(a, b);
                     break;
                 case 3:
-                    func_8011F67C(a, b);
+                    x03_SelectObjPairHandlerType(a, b);
                     break;
                 }
                 break;
             case 6:
-                func_801260C0(a, b);
+                x00_ResolveSubtypeTwoCollLeft(a, b);
                 break;
             case 0xA:
-                func_8012608C(a, b);
+                x00_ContactStatefulClearScratch(a, b);
                 break;
             case 0xF:
-                func_80127414(a, b);
+                x01_ClearScratchCounterOnSuccessful2(a, b);
                 break;
             case 0x14:
-                func_80127314(a, b);
+                x01_UseOriginalAngleAddPerpendicular2(a, b);
                 break;
             case 0x1C:
-                func_801209E4(a, b);
+                x09_CarryObjPlatDisplacementSuccessful(a, b);
                 break;
             case 0x20:
                 if ((a->type == 0x22 || a->type == 0x2C) &&
@@ -4209,32 +4209,32 @@ void Contact_DispatchEligibleSources(void) {
                 }
                 break;
             case 0x21:
-                func_8012738C(a, b);
+                x01_AdvanceObjsPlaySfxOn(a, b);
                 break;
             case 0x23:
-                func_80126BC4(a, b);
+                x01_ClearScratchCounterOnSuccessful(a, b);
                 break;
             case 0x28:
-                func_801203D4(a, b);
+                x10_ClearScratchCounterObjPair(a, b);
                 break;
             case 0x1F:
-                func_8011ED24(a, b);
+                x04_MoveFirstObjSecondObjs(a, b);
                 break;
             case 0x22:
-                func_8011F720(a, b);
+                x03_ContactStatefulClearScratch(a, b);
                 break;
             case 0x42:
             case 0x43:
-                func_8011C840(a, b);
+                x14_OnOverlapSwitchFirstObj(a, b);
                 break;
             case 0x34:
-                func_80120CB4(a, b);
+                x10_TestRotSegAxesSubtypes(a, b);
                 break;
             case 0x33:
-                func_80120D60(a, b);
+                x10_PushObjOutObjsRad(a, b);
                 break;
             case 0x1E:
-                func_8011ED98((u8 *)a, (u8 *)b);
+                x04_ClearScratchCounterOnSuccessful((u8 *)a, (u8 *)b);
                 break;
             }
         }
@@ -4270,44 +4270,44 @@ void Contact_TestQueue2AgainstTargets(void) {
                 Contact_TransferFlagShallowSide(a, b);
                 break;
             case 1:
-                func_80125E94(a, b);
+                x00_TransferFacingPendingHitLinked(a, b);
                 break;
             case 2:
-                func_80125FA4(a, b);
+                x00_ClearScratchCounterOnSuccessful(a, b);
                 break;
             case 4:
                 switch (g_Stage) {
                 case 0:
-                    func_80126048(a, b);
+                    x00_ClearScratchCounterOnSuccessful2(a, b);
                     break;
                 case 3:
-                    func_8011F6DC(a, b);
+                    x03_ClearScratchCounterOnSuccessful(a, b);
                     break;
                 }
                 break;
             case 6:
-                func_801260C0(a, b);
+                x00_ResolveSubtypeTwoCollLeft(a, b);
                 break;
             case 0xF:
-                func_80127414(a, b);
+                x01_ClearScratchCounterOnSuccessful2(a, b);
                 break;
             case 0x14:
-                func_80127314(a, b);
+                x01_UseOriginalAngleAddPerpendicular2(a, b);
                 break;
             case 0x1C:
-                func_801209E4(a, b);
+                x09_CarryObjPlatDisplacementSuccessful(a, b);
                 break;
             case 0x23:
-                func_80126BC4(a, b);
+                x01_ClearScratchCounterOnSuccessful(a, b);
                 break;
             case 0x28:
-                func_801203D4(a, b);
+                x10_ClearScratchCounterObjPair(a, b);
                 break;
             case 0x1F:
-                func_8011ED24(a, b);
+                x04_MoveFirstObjSecondObjs(a, b);
                 break;
             case 0x22:
-                func_8011F720(a, b);
+                x03_ContactStatefulClearScratch(a, b);
                 break;
             case 0x1B: {
                 s16 hit;
@@ -4325,13 +4325,13 @@ void Contact_TestQueue2AgainstTargets(void) {
                 break;
             }
             case 0x34:
-                func_80120CB4(a, b);
+                x10_TestRotSegAxesSubtypes(a, b);
                 break;
             case 0x33:
-                func_80120D60(a, b);
+                x10_PushObjOutObjsRad(a, b);
                 break;
             case 0x1E:
-                func_8011ED98((u8 *)a, (u8 *)b);
+                x04_ClearScratchCounterOnSuccessful((u8 *)a, (u8 *)b);
                 break;
             }
         }
@@ -4342,16 +4342,16 @@ void Contact_TestQueue2AgainstTargets(void) {
 void Stage_DispatchContactOverlay(void) {
     switch (g_Stage) {
     case 0:
-        func_8012C03C();
+        x00_DispatchSubtypeMoveHandlersShake();
         break;
     case 1:
-        func_8012E2FC();
+        x01_DispatchObjBehaviorShakeBriefly();
         break;
     case 3:
-        func_80123EC8();
+        x03_InitObjDispatchMoveHit();
         break;
     case 4:
-        func_80122A00();
+        x04_InitActorDispatchVisActions();
         break;
     }
 }

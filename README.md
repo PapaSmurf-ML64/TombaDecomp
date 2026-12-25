@@ -102,7 +102,7 @@ Each European disc has a unique boot launcher plus 9 language slots (`MAIN0.EXE`
 
 </details>
 
-_Last updated: 2026-12-24_
+_Last updated: 2026-12-25_
 <!-- STATUS-END -->
 
 No game data is included. Place your own disc image in `disc/` (gitignored).

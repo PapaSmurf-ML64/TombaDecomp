@@ -4,22 +4,22 @@
 extern u8 g_PlayerHitFlag, D_800A547A;
 /* game state block at 0x8009BCA0 (stores must go through the struct so
    GCC's alias analysis orders them like the original) */
-extern void func_800EF5B0(void);
-extern void func_800F08C0(void);
-extern void func_800F1CA8(void);
-extern void func_800F2D84(void);
-extern void func_800F428C(void);
-extern void func_800F448C(void);
-extern void func_800F5B4C(void);
+extern void info2_CharTaskA(void);
+extern void info2_CharTaskE(void);
+extern void info2_CharTaskF(void);
+extern void info2_CharTaskG(void);
+extern void info2_CharTaskH(void);
+extern void info2_CharTaskPadCycle(void);
+extern void info2_CharTaskI(void);
 
 extern void *bzero(void *, s32);
 extern void Sound_PlayWithParams(s32, s32, s32);
 extern void common_StartAnimFromTypeTable(Obj *);
-extern void func_800EBDD8(Obj *);
-extern void func_800E76A8(Obj *);
-extern void func_800ED1D4(Obj *, s32);
+extern void info_ObjStartStoredAnim(Obj *);
+extern void info_StartStoredAnim(Obj *);
+extern void info_SpawnChild19(Obj *, s32);
 extern void (*g_ThrownObjHandlers[])(void *);
-extern void func_800EBD5C(void *, s32, s32);
+extern void info_MapCellFlag(void *, s32, s32);
 
 
 /* Initialize the selected object kind and publish it in the script slot. */
@@ -59,7 +59,7 @@ void ScriptOp_Spawn(void) {
             switch (kind) {
             case 9:
                 obj->drawMode = 13;
-                func_800ED1D4(obj, 1);
+                info_SpawnChild19(obj, 1);
                 break;
             case 10:
                 obj->drawMode = 16;
@@ -147,10 +147,10 @@ void ScriptOp_SetObjAnim(void) {
             common_StartAnimFromTypeTable(obj);
             break;
         case 0x19:
-            func_800EBDD8(obj);
+            info_ObjStartStoredAnim(obj);
             break;
         case 0x2E:
-            func_800E76A8(obj);
+            info_StartStoredAnim(obj);
             break;
         }
     }
@@ -260,7 +260,7 @@ void ScriptOp_SetMode(void) {
                     obj->animIndex = obj->dirFlags + ctx->arg4;
                 }
                 obj->animStartFrame = 0;
-                func_800EBDD8(obj);
+                info_ObjStartStoredAnim(obj);
                 g_Player.state = 1;
                 g_PlayerSubstate = 2;
                 g_PlayerSubstate2 = 0;
@@ -443,11 +443,11 @@ void ScriptOp_SetEventFlag2(void) {
     ctx->pc++;
 }
 
-/* Script op: unless g_PlayerControlMode == 3, call func_800EBD5C on the player; var0 = player unk68. */
+/* Script op: unless g_PlayerControlMode == 3, call info_MapCellFlag on the player; var0 = player unk68. */
 void ScriptOp_CheckPlayerFlaggedCell(void) {
     ScriptCtx *ctx = g_ScriptCtx;
     if (g_PlayerControlMode != 3) {
-        func_800EBD5C(&g_Player, g_Player.xRef->h.i, g_Player.y.h.i);
+        info_MapCellFlag(&g_Player, g_Player.xRef->h.i, g_Player.y.h.i);
     }
     ctx->arg0 = g_Player.onFlaggedCell;
     ctx->pc++;
@@ -665,7 +665,7 @@ void ScriptOp_GetPlayerField9E(void) {
     ctx->pc++;
 }
 
-/* Script op: detach (var1 == 0) or call func_800ED1D4 on object[var0] of type 0x19. */
+/* Script op: detach (var1 == 0) or call info_SpawnChild19 on object[var0] of type 0x19. */
 void ScriptOp_DetachOrSpawnInfoChild(void) {
     ScriptCtx *ctx = g_ScriptCtx;
     Obj *obj = g_ScriptObjSlots[ctx->arg0];
@@ -675,7 +675,7 @@ void ScriptOp_DetachOrSpawnInfoChild(void) {
             obj->child->state = 3;
             obj->child = NULL;
         } else {
-            func_800ED1D4(obj, 1);
+            info_SpawnChild19(obj, 1);
         }
     }
     ctx->pc++;
@@ -830,10 +830,10 @@ s32 Script_ExecExtOp(u8 op) {
                 common_StartAnimFromTypeTable(obj);
                 break;
             case 0x19:
-                func_800EBDD8(obj);
+                info_ObjStartStoredAnim(obj);
                 break;
             case 0x2E:
-                func_800E76A8(obj);
+                info_StartStoredAnim(obj);
                 break;
             }
         }
@@ -1011,7 +1011,7 @@ s32 Script_ExecExtOp(u8 op) {
     case 0x93: {
         ScriptCtx *ctx = g_ScriptCtx;
         if (g_PlayerControlMode != 3) {
-            func_800EBD5C(&g_Player, g_Player.xRef->h.i, g_Player.y.h.i);
+            info_MapCellFlag(&g_Player, g_Player.xRef->h.i, g_Player.y.h.i);
         }
         ctx->arg0 = g_Player.onFlaggedCell;
         ctx->pc++;
@@ -1144,7 +1144,7 @@ s32 Script_ExecExtOp(u8 op) {
                 obj->child->state = 3;
                 obj->child = NULL;
             } else {
-                func_800ED1D4(obj, 1);
+                info_SpawnChild19(obj, 1);
             }
         }
         ctx->pc++;
@@ -1332,13 +1332,13 @@ void Lz_DecompressClear(void *a0, void *a1, s32 a2) {
 /* Per-stage update: dispatch to the overlay routine for the current stage (g_Stage). */
 void Stage_Update(void) {
     switch (g_GameState.stage) {
-    case 5: func_800EF5B0(); break;
-    case 8: func_800F08C0(); break;
-    case 11: func_800F1CA8(); break;
-    case 16: func_800F2D84(); break;
-    case 17: func_800F428C(); break;
-    case 18: func_800F448C(); break;
-    case 19: func_800F5B4C(); break;
+    case 5: info2_CharTaskA(); break;
+    case 8: info2_CharTaskE(); break;
+    case 11: info2_CharTaskF(); break;
+    case 16: info2_CharTaskG(); break;
+    case 17: info2_CharTaskH(); break;
+    case 18: info2_CharTaskPadCycle(); break;
+    case 19: info2_CharTaskI(); break;
     }
 }
 
@@ -1421,7 +1421,7 @@ typedef struct {
 extern DropDescriptor D_8007D6E0[];
 extern u8 *D_80131D84[];
 extern u8 D_8007728C[];
-void func_8012FA34(s32, s32);
+void x00_UploadTexture(s32, s32);
 void PoolEC_Free(u8 *);
 
 /* Set up a dropped item, update its motion and release it after animation. */
@@ -1443,7 +1443,7 @@ void Item_DropUpdate(u8 *o) {
         F_PTR(o, 0x24) = D_8007D6E0[kind].animations[F_S16(o, 0xA6)];
         switch (F_U8(o, 3)) {
         case 1:
-            func_8012FA34(14, 0);
+            x00_UploadTexture(14, 0);
             F_U8(o, 0xD) = 1;
             F_S16(o, 8) = GetClut(224, 496);
             F_S16(o, 0x1E) = GetTPage(0, 0, 448, 0);
@@ -1567,7 +1567,7 @@ void Item_Bounce(u8 *o) {
 }
 
 extern u8 D_8009C616;
-extern void func_80126760(u8);
+extern void x04_SetProgressBit(u8);
 extern void common_SpawnSixOffsetEffects(u8 *, s32, s32, s32);
 
 
@@ -1616,7 +1616,7 @@ void Container_UpdateAndOpen(u8 *obj) {
 
             if (g_Stage == 4) {
                 D_8009C263++;
-                func_80126760(F_U8(obj, 3));
+                x04_SetProgressBit(F_U8(obj, 3));
                 sound = g_Area < 4 ? 0xF7 : 0xF9;
             } else {
                 sound = 0x34;

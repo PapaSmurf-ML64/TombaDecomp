@@ -18,8 +18,8 @@ extern s32 sp_TexSlots[];
 /* Each 12-byte record starts with the animation table pointer. */
 extern s32 *D_8007D2F0[][3];
 
-extern void func_8011BB54(void);
-extern void func_80119894(void);
+extern void x00_StartRotSeqContactTip(void);
+extern void x03_ChooseChainInitUpdateArea(void);
 
 #ifdef VERSION_JP
 #define PLAYER_E0 (*(s16 *)((u8 *)&g_Player + 0xD0))
@@ -424,11 +424,11 @@ void Stage_NopStub(void) {
 }
 #endif
 
-/* Dispatch on g_Stage (probably stage): 0 -> func_8011BB54, 3 -> func_80119894. */
+/* Dispatch on g_Stage (probably stage): 0 -> x00_StartRotSeqContactTip, 3 -> x03_ChooseChainInitUpdateArea. */
 void Stage_DispatchHook0Or3(void) {
     if (g_Stage == 0) {
-        func_8011BB54();
+        x00_StartRotSeqContactTip();
     } else if (g_Stage == 3) {
-        func_80119894();
+        x03_ChooseChainInitUpdateArea();
     }
 }

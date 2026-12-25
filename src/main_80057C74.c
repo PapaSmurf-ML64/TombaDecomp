@@ -6,8 +6,8 @@ extern u8 D_800A55C8[];
 extern void (*D_8007F6F4[])(u8 *);
 
 void Stage_RespawnPlacedObjects2(void);
-extern void func_80125C84(Obj *, Obj *);
-extern void func_8011F188(Obj *, Obj *);
+extern void x00_RecordContactSetUpLinked(Obj *, Obj *);
+extern void x03_RecordContactSetUpLinked(Obj *, Obj *);
 extern void Area_InitObjects(u8 *);
 extern void (*D_8007F988[])(u8 *);
 
@@ -255,8 +255,8 @@ void Transition_LowerAndReleasePlayer(Obj *obj) {
 }
 
 /* Overlay entry points selected by area subtype. */
-void func_800E7DF8(Obj *, s32, s32);
-void func_800E8A30(Obj *, s32, s32);
+void info_SetModeDirAnim(Obj *, s32, s32);
+void info2_SetModeDirAnim(Obj *, s32, s32);
 void func_800E8758(Obj *, s32, s32);
 
 /* Raise the sprite and player using the subtype's animation handler. */
@@ -283,10 +283,10 @@ void Transition_RaiseWithAnimHandler(Obj *obj) {
             player->substate = 6;
             switch (obj->scriptControl - 1) {
             case 0:
-                func_800E7DF8(&g_Player, 0, 6);
+                info_SetModeDirAnim(&g_Player, 0, 6);
                 break;
             case 1:
-                func_800E8A30(&g_Player, 0, 6);
+                info2_SetModeDirAnim(&g_Player, 0, 6);
                 break;
             case 2:
                 func_800E8758(&g_Player, 0, 6);
@@ -318,10 +318,10 @@ void Transition_RaiseWithAnimHandler(Obj *obj) {
         player->dirFlags = 0;
         switch (obj->scriptControl - 1) {
         case 0:
-            func_800E7DF8(&g_Player, 1, 0);
+            info_SetModeDirAnim(&g_Player, 1, 0);
             break;
         case 1:
-            func_800E8A30(&g_Player, 1, 0);
+            info2_SetModeDirAnim(&g_Player, 1, 0);
             break;
         case 2:
             func_800E8758(&g_Player, 1, 0);
@@ -338,10 +338,10 @@ void Transition_RaiseWithAnimHandler(Obj *obj) {
             obj->substate2++;
             switch (obj->scriptControl - 1) {
             case 0:
-                func_800E7DF8(&g_Player, 0, 6);
+                info_SetModeDirAnim(&g_Player, 0, 6);
                 break;
             case 1:
-                func_800E8A30(&g_Player, 0, 6);
+                info2_SetModeDirAnim(&g_Player, 0, 6);
                 break;
             case 2:
                 func_800E8758(&g_Player, 0, 6);
@@ -407,10 +407,10 @@ void Transition_LowerToSavedHeight(Obj *obj) {
             player->substate2 = 0;
             switch (obj->scriptControl - 1) {
             case 0:
-                func_800E7DF8(&g_Player, 0, 6);
+                info_SetModeDirAnim(&g_Player, 0, 6);
                 break;
             case 1:
-                func_800E8A30(&g_Player, 0, 6);
+                info2_SetModeDirAnim(&g_Player, 0, 6);
                 break;
             case 2:
                 func_800E8758(&g_Player, 0, 6);
@@ -456,10 +456,10 @@ void Transition_LowerToSavedHeight(Obj *obj) {
         player->dirFlags = 0;
         switch (obj->scriptControl - 1) {
         case 0:
-            func_800E7DF8(&g_Player, 1, 4);
+            info_SetModeDirAnim(&g_Player, 1, 4);
             break;
         case 1:
-            func_800E8A30(&g_Player, 1, 4);
+            info2_SetModeDirAnim(&g_Player, 1, 4);
             break;
         case 2:
             func_800E8758(&g_Player, 1, 4);
@@ -476,10 +476,10 @@ void Transition_LowerToSavedHeight(Obj *obj) {
             player->dirFlags = 0;
             switch (obj->scriptControl - 1) {
             case 0:
-                func_800E7DF8(&g_Player, 0, 6);
+                info_SetModeDirAnim(&g_Player, 0, 6);
                 break;
             case 1:
-                func_800E8A30(&g_Player, 0, 6);
+                info2_SetModeDirAnim(&g_Player, 0, 6);
                 break;
             case 2:
                 func_800E8758(&g_Player, 0, 6);
@@ -513,7 +513,7 @@ void Transition_LowerToSavedHeight(Obj *obj) {
 
 extern void *D_80015578[], *D_80015590[], *D_800155A4[], *D_800155BC[];
 extern s32 D_1F800304;
-void func_801156E8(Obj *obj);
+void x13_MovePlayerObjLandingRun(Obj *obj);
 
 /* Select the area's sprite and route the paired movement sequence. */
 void Transition_RoutePairedMovement(Obj *obj) {
@@ -791,7 +791,7 @@ void Transition_RoutePairedMovement(Obj *obj) {
         Actor_FreeEnemy(obj);
         break;
     case 4:
-        func_801156E8(obj);
+        x13_MovePlayerObjLandingRun(obj);
         break;
     }
 }
@@ -1042,31 +1042,31 @@ Obj *Contact_ScanCandidatesUntilHit(Obj *obj, Obj *unused) {
 /* Forward both objects to the stage contact handler. */
 void Contact_ForwardPairToStage(Obj *obj, Obj *other) {
     if (g_Stage == 0) {
-        func_80125C84(obj, other);
+        x00_RecordContactSetUpLinked(obj, other);
     } else {
-        func_8011F188(obj, other);
+        x03_RecordContactSetUpLinked(obj, other);
     }
 }
 
 extern s16 sp_VisListCount;
 extern void **sp_VisList;
 s16 Coll_ProbeFloor(u8 *, s16, s16);
-void func_80125D14(Obj *, Obj *);
-void func_8012631C(Obj *, Obj *);
+void x00_RecordContactSetLinkedObjs(Obj *, Obj *);
+void x01_RecordContactSubtypeZeroObj(Obj *, Obj *);
 void func_80125DA8(Obj *, Obj *);
-void func_80126064(Obj *, Obj *);
-void func_801261C4(Obj *, Obj *);
-void func_80120608(Obj *, Obj *);
-void func_8011D2AC(Obj *, Obj *);
-s32 func_801269B4(Obj *, Obj *);
-s32 func_8011E2B8(Obj *, Obj *);
-void func_8011E888(Obj *, Obj *);
-void func_8011E7C4(Obj *, Obj *);
-void func_801205F4(Obj *, Obj *);
-void func_8011C73C(Obj *, Obj *);
-void func_8011E6DC(Obj *, Obj *);
-void func_8012629C(Obj *, Obj *);
-void func_80120598(Obj *, Obj *);
+void x01_SnapContactingObjFacingEdge(Obj *, Obj *);
+void x01_RecordContactRelOffsetsSubtype(Obj *, Obj *);
+void x09_ProbeAheadObjMoveToward(Obj *, Obj *);
+void x10_RecordCollOffsetMarkSecond(Obj *, Obj *);
+s32 x01_ReturnPairCheckResultRetrying(Obj *, Obj *);
+s32 x10_GateSubtypeCheckOnProg(Obj *, Obj *);
+void x04_RecordContactTargetsFacingSide(Obj *, Obj *);
+void x03_RecordContactOffsetMarkLinked(Obj *, Obj *);
+void x10_TestPtOutlineAttachOn(Obj *, Obj *);
+void x14_CheckSweptHorizRangeRecord(Obj *, Obj *);
+void x03_RecordCollOffsetSecondObj(Obj *, Obj *);
+void x01_RecordCollOffsetMarkNonzero(Obj *, Obj *);
+void x09_OnContactResetObjRecord(Obj *, Obj *);
 
 /* Probe ahead of the object, then dispatch contacts from the two candidate lists. */
 s32 Contact_ProbeAheadAndDispatch(Obj *obj, u8 low) {
@@ -1132,44 +1132,44 @@ s32 Contact_ProbeAheadAndDispatch(Obj *obj, u8 low) {
         if (other->active & 1) {
             switch (other->type) {
             case 0x1:
-                func_80125D14(obj, other);
+                x00_RecordContactSetLinkedObjs(obj, other);
                 break;
             case 0x2:
-                func_80125C84(obj, other);
+                x00_RecordContactSetUpLinked(obj, other);
                 break;
             case 0x3:
                 Contact_RegisterShiftedBoxHit(obj, other);
                 break;
             case 0x4:
                 if (g_Stage == 0) {
-                    func_80125C84(obj, other);
+                    x00_RecordContactSetUpLinked(obj, other);
                 } else {
-                    func_8011F188(obj, other);
+                    x03_RecordContactSetUpLinked(obj, other);
                 }
                 break;
             case 0x5:
-                func_8012631C(obj, other);
+                x01_RecordContactSubtypeZeroObj(obj, other);
                 break;
             case 0x6:
                 func_80125DA8(obj, other);
                 break;
             case 0x15:
-                func_80126064(obj, other);
+                x01_SnapContactingObjFacingEdge(obj, other);
                 break;
             case 0xE:
-                func_801261C4(obj, other);
+                x01_RecordContactRelOffsetsSubtype(obj, other);
                 break;
             case 0x1C:
-                func_80120608(obj, other);
+                x09_ProbeAheadObjMoveToward(obj, other);
                 break;
             case 0x1D:
-                func_8011D2AC(obj, other);
+                x10_RecordCollOffsetMarkSecond(obj, other);
                 break;
             case 0x14:
-                func_801269B4(obj, other);
+                x01_ReturnPairCheckResultRetrying(obj, other);
                 break;
             case 0x34:
-                func_8011E2B8(obj, other);
+                x10_GateSubtypeCheckOnProg(obj, other);
                 break;
             case 0x10:
             case 0x11:
@@ -1181,19 +1181,19 @@ s32 Contact_ProbeAheadAndDispatch(Obj *obj, u8 low) {
                 Contact_SetOverlapOffset(obj, other);
                 break;
             case 0x1F:
-                func_8011E888(obj, other);
+                x04_RecordContactTargetsFacingSide(obj, other);
                 break;
             case 0x22:
-                func_8011E7C4(obj, other);
+                x03_RecordContactOffsetMarkLinked(obj, other);
                 break;
             case 0x31:
-                func_801205F4(obj, other);
+                x10_TestPtOutlineAttachOn(obj, other);
                 break;
             case 0x42:
-                func_8011C73C(obj, other);
+                x14_CheckSweptHorizRangeRecord(obj, other);
                 break;
             case 0x24:
-                func_8011E6DC(obj, other);
+                x03_RecordCollOffsetSecondObj(obj, other);
                 break;
             }
         }
@@ -1207,10 +1207,10 @@ s32 Contact_ProbeAheadAndDispatch(Obj *obj, u8 low) {
             if (other->active & 1) {
                 switch (other->type) {
                 case 0xB:
-                    func_8012629C(obj, other);
+                    x01_RecordCollOffsetMarkNonzero(obj, other);
                     break;
                 case 0x21:
-                    func_80120598(obj, other);
+                    x09_OnContactResetObjRecord(obj, other);
                     break;
                 }
             }

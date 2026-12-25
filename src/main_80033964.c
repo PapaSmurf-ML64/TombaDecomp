@@ -1,8 +1,8 @@
 #include "common.h"
 #include "script.h"
 
-extern void func_8011AA0C(u8 *);
-extern void func_8011EE60(u8 *);
+extern void x09_InitSubtypeSpriteRunRelease(u8 *);
+extern void x01_InitSubtypeSpriteRunRelease(u8 *);
 
 extern s16 D_8007D424[], D_8007D430[], D_8007D43C[], D_8007D448[];
 extern s16 D_8007D454[][4], D_8007D456[][4];
@@ -200,28 +200,28 @@ void DialogueObj_Update(Obj *obj) {
     }
 }
 
-extern void func_80120054(void);
-extern void func_80119BCC(void);
-extern void func_80115724(void);
+extern void x00_InitUpdateLinkedModelChild(void);
+extern void x06_InitUpdateLinkedModelChild(void);
+extern void x11_RunModelTransMoveLeft(void);
 
 /* Per-stage hook: call the overlay routine for stage 0, 6 or 11. */
 void Stage_DispatchHook0_6_11(void) {
     u16 stage = g_Stage;
     if (stage == 0) {
-        func_80120054();
+        x00_InitUpdateLinkedModelChild();
     } else if (stage == 6) {
-        func_80119BCC();
+        x06_InitUpdateLinkedModelChild();
     } else if (stage == 11) {
-        func_80115724();
+        x11_RunModelTransMoveLeft();
     }
 }
 
-/* Dispatch on obj[3]: 0 -> func_8011AA0C, else func_8011EE60 (overlay code). */
+/* Dispatch on obj[3]: 0 -> x09_InitSubtypeSpriteRunRelease, else x01_InitSubtypeSpriteRunRelease (overlay code). */
 void Obj_DispatchSubtypeOverlay(u8 *obj) {
     if (obj[3] == 0) {
-        func_8011AA0C(obj);
+        x09_InitSubtypeSpriteRunRelease(obj);
     } else {
-        func_8011EE60(obj);
+        x01_InitSubtypeSpriteRunRelease(obj);
     }
 }
 

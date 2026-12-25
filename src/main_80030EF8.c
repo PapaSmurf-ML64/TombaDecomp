@@ -18,8 +18,8 @@ extern AnimSetA D_8007D2E8[];
 typedef struct { s32 x, y, z; } Vec3A;
 extern u8 *g_CurrentEffect;
 extern s32 D_1F8002CC;
-extern void func_800E7DF8(Obj *, s32, s32);
-extern void func_800E8A30(Obj *, s32, s32);
+extern void info_SetModeDirAnim(Obj *, s32, s32);
+extern void info2_SetModeDirAnim(Obj *, s32, s32);
 extern void func_800E8758(Obj *, s32, s32);
 void Text_AppendGlyphCommand(u8 *, s16);
 extern s32 D_80012368[];
@@ -598,5 +598,5 @@ void Text_AppendGlyphCommand(u8 *o, s16 v) {
 }
 #endif
 
-void func_800EF7C0(Obj *);
-void func_800F5D5C(Obj *);
+void info2_CharTaskSelectA(Obj *);
+void info2_CharTaskSelectB(Obj *);

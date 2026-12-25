@@ -18,8 +18,8 @@ extern AnimSetA D_8007D2E8[];
 typedef struct { s32 x, y, z; } Vec3A;
 extern u8 *g_CurrentEffect;
 extern s32 D_1F8002CC;
-extern void func_800E7DF8(Obj *, s32, s32);
-extern void func_800E8A30(Obj *, s32, s32);
+extern void info_SetModeDirAnim(Obj *, s32, s32);
+extern void info2_SetModeDirAnim(Obj *, s32, s32);
 extern void func_800E8758(Obj *, s32, s32);
 void Text_AppendGlyphCommand(u8 *, s16);
 extern s32 D_80012368[];
@@ -28,31 +28,31 @@ extern void (*D_8007C848[])(u8 *);
 
 /* Follow the parent at an eight-pixel offset selected by its direction. */
 
-void func_800EFC0C(Obj *);
-void func_800F026C(Obj *);
-void func_800F0A60(Obj *);
-void func_800F0590(Obj *);
+void info2_CharTaskB(Obj *);
+void info2_CharTaskC(Obj *);
+void info2_CharTaskDraw(Obj *);
+void info2_CharTaskD(Obj *);
 
 /* Dispatch the current stage to its info2 object handler. */
 void Info2_DispatchStageObj(Obj *obj) {
     switch (g_Stage) {
     case 5:
-        func_800EF7C0(obj);
+        info2_CharTaskSelectA(obj);
         break;
     case 11:
-        func_800F5D5C(obj);
+        info2_CharTaskSelectB(obj);
         break;
     case 16:
-        func_800EFC0C(obj);
+        info2_CharTaskB(obj);
         break;
     case 17:
-        func_800F026C(obj);
+        info2_CharTaskC(obj);
         break;
     case 8:
-        func_800F0A60(obj);
+        info2_CharTaskDraw(obj);
         break;
     case 19:
-        func_800F0590(obj);
+        info2_CharTaskD(obj);
         break;
     }
 }

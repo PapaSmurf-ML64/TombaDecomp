@@ -4,30 +4,30 @@
 void Stage_DispatchObjToOverlay(Obj *obj) {
     switch (g_Stage) {
     case 0:
-        func_8011D65C(obj);
+        x00_RotSubtypeTriggerSeqVis(obj);
         break;
     case 1:
     case 7:
-        func_8011B0D4(obj);
+        x01_RotSubtypeAreaProgParent(obj);
         break;
     case 2:
-        func_800E80F0(obj);
+        info3_DecorTask(obj);
         break;
     case 3:
-        func_80119BC4(obj);
+        x03_CoordPairedObjsPausePlayer(obj);
         break;
     case 4:
     case 12:
-        func_8011AB14(obj);
+        x04_UpdatePairedObjsPlayContact(obj);
         break;
     case 9:
-        func_80119E94(obj);
+        x09_UpdatePairedRotObjsSync(obj);
         break;
     case 10:
-        func_801178A8(obj);
+        x10_UpdateMainObjRotChild(obj);
         break;
     case 18:
-        func_80115D20(obj);
+        x18_UpdatePairedRotObjsSync(obj);
         break;
     }
 }

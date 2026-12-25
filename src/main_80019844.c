@@ -91,7 +91,7 @@ void Startup_RouteTask(void) {
     }
 }
 
-void func_800E7D5C(void);
+void optsub00_InstallHandlers(void);
 void func_800E7D74(void);
 #ifdef VERSION_JP
 void func_8002073C(s32);
@@ -117,14 +117,14 @@ void Startup_IntroMovie(s32 *unused) {
             if (sp_LoadReady) {
                 sp_CurThread->mode = 2;
                 sp_CurThread->exitRequest = 0;
-                func_800E7D5C();
+                optsub00_InstallHandlers();
             }
             break;
         }
         break;
     case 1:
         SetDispMask(0);
-        func_800E7D5C();
+        optsub00_InstallHandlers();
         sp_CurThread->mode++;
         break;
     case 2:
@@ -276,10 +276,10 @@ void Movie_PlayAndWait(void) {
 
 extern u16 D_80076E80[];
 void Startup_FrameDispatch(void);
-void func_800E7DA4(void);
-void func_800E7DDC(s32 *paused);
-void func_800E889C(s16 x, s16 y, s32 idx);
-void func_800E8E78(s32 start, s32 mode);
+void optsub00_ResetTitleBounce(void);
+void optsub00_DrawTitle(s32 *paused);
+void optsub00_DrawTextKind6(s16 x, s16 y, s32 idx);
+void optsub00_DrawPalettePreview(s32 start, s32 mode);
 
 #ifdef VERSION_JP
 const char D_8001007C[] = "  OPTION  ";
@@ -307,7 +307,7 @@ void Title_MenuUpdate(s32 *paused) {
         }
         break;
     case 2:
-        func_800E7DA4();
+        optsub00_ResetTitleBounce();
         SetDispMask(1);
         Seq_ReplacePrimary(0);
         Text_DrawGlyphs8(56, 192, 0, (u8 *)"@1997 WHOOPEE CAMP Co.,Ltd.");
@@ -321,7 +321,7 @@ void Title_MenuUpdate(s32 *paused) {
         if (--STARTUP_TIMER(task) <= 0) {
             task->mode++;
         }
-        func_800E7DDC(paused);
+        optsub00_DrawTitle(paused);
         if (g_PadHeld[0]) {
             STARTUP_TIMER(sp_CurThread) = 972;
         }
@@ -386,14 +386,14 @@ void Title_MenuUpdate(s32 *paused) {
         }
         break;
     case 2:
-        func_800E7DA4();
+        optsub00_ResetTitleBounce();
         SetDispMask(1);
         Seq_ReplacePrimary(0);
 #ifdef VERSION_EU
         sp_NextPrim = (u8 *)((u32)(g_PrimBuffers + sp_CurBufIdx * 0xC000) & 0xFFFFFF);
-        func_800E889C(48, 208, 1);
+        optsub00_DrawTextKind6(48, 208, 1);
 #else
-        func_800E889C(48, 192, 1);
+        optsub00_DrawTextKind6(48, 192, 1);
 #endif
         TITLE_SELECTION = 0;
         TITLE_POSITION = D_80076E80[TITLE_SELECTION];
@@ -407,7 +407,7 @@ void Title_MenuUpdate(s32 *paused) {
         if (--STARTUP_TIMER(task) <= 0) {
             task->mode++;
         }
-        func_800E7DDC(paused);
+        optsub00_DrawTitle(paused);
         if (g_PadHeld[0]) {
             STARTUP_TIMER(sp_CurThread) = 972;
         }
@@ -457,27 +457,27 @@ void Title_MenuUpdate(s32 *paused) {
             break;
         }
 #ifdef VERSION_EU
-        func_800E889C(48, 208, 1);
+        optsub00_DrawTextKind6(48, 208, 1);
         if (sp_FrameCount & 32) {
 #if defined(VERSION_EU_SLOT_1)
-            func_800E889C(8, 160, 0);
+            optsub00_DrawTextKind6(8, 160, 0);
 #elif defined(VERSION_EU_SLOT_2) || defined(VERSION_EU_SLOT_7) || defined(VERSION_EU_SLOT_8)
-            func_800E889C(32, 160, 0);
+            optsub00_DrawTextKind6(32, 160, 0);
 #elif defined(VERSION_EU_SLOT_3)
-            func_800E889C(24, 160, 0);
+            optsub00_DrawTextKind6(24, 160, 0);
 #elif defined(VERSION_EU_SLOT_6)
-            func_800E889C(48, 160, 0);
+            optsub00_DrawTextKind6(48, 160, 0);
 #else
-            func_800E889C(56, 160, 0);
+            optsub00_DrawTextKind6(56, 160, 0);
 #endif
         }
 #else
-        func_800E889C(48, 192, 1);
+        optsub00_DrawTextKind6(48, 192, 1);
         if (sp_FrameCount & 32) {
-            func_800E889C(56, 144, 0);
+            optsub00_DrawTextKind6(56, 144, 0);
         }
 #endif
-        func_800E8E78(TITLE_POSITION, TITLE_SELECTION);
+        optsub00_DrawPalettePreview(TITLE_POSITION, TITLE_SELECTION);
         Sound_Update();
         break;
     case 4:
@@ -490,10 +490,10 @@ void Title_MenuUpdate(s32 *paused) {
 #endif
 }
 
-void func_800E75C4(void);
-s32 func_800E75CC(void);
-s32 func_800E7960(void);
-s32 func_800E7A48(void);
+void optsub00_Nop(void);
+s32 optsub00_MainMenu(void);
+s32 optsub00_SoundPageTask(void);
+s32 optsub00_ScreenPosTask(void);
 
 /* Load the options overlay, run the menu and reload the startup resources. */
 void Title_OptionsMenu(void) {
@@ -514,7 +514,7 @@ void Title_OptionsMenu(void) {
     case 1:
         if (sp_LoadReady) {
             SetDispMask(1);
-            func_800E75C4();
+            optsub00_Nop();
             Seq_ReplacePrimary(0);
             sp_CurThread->exitRequest = 0;
             sp_CurThread->mode++;
@@ -527,16 +527,16 @@ void Title_OptionsMenu(void) {
             sp_CurThread->exitRequest++;
             /* fall through */
         case 1:
-            if (func_800E75CC()) {
+            if (optsub00_MainMenu()) {
                 sp_CurThread->mode++;
             }
             break;
         case 2:
-            func_800E7960();
+            optsub00_SoundPageTask();
             break;
 #ifndef VERSION_JP
         case 3:
-            func_800E7A48();
+            optsub00_ScreenPosTask();
             break;
 #endif
         }

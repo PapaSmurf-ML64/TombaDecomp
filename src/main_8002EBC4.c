@@ -18,8 +18,8 @@ extern AnimSetA D_8007D2E8[];
 typedef struct { s32 x, y, z; } Vec3A;
 extern u8 *g_CurrentEffect;
 extern s32 D_1F8002CC;
-extern void func_800E7DF8(Obj *, s32, s32);
-extern void func_800E8A30(Obj *, s32, s32);
+extern void info_SetModeDirAnim(Obj *, s32, s32);
+extern void info2_SetModeDirAnim(Obj *, s32, s32);
 extern void func_800E8758(Obj *, s32, s32);
 void Text_AppendGlyphCommand(u8 *, s16);
 extern s32 D_80012368[];
@@ -465,10 +465,10 @@ void Player_RunTypeRoutine(void) {
         }
         break;
     case 1:
-        func_800E7DF8(&g_Player, 0, *(s16 *)&g_Player.dirFlags);
+        info_SetModeDirAnim(&g_Player, 0, *(s16 *)&g_Player.dirFlags);
         break;
     case 2:
-        func_800E8A30(&g_Player, 0, *(s16 *)&g_Player.dirFlags);
+        info2_SetModeDirAnim(&g_Player, 0, *(s16 *)&g_Player.dirFlags);
         break;
     case 3:
         func_800E8758(&g_Player, 0, *(s16 *)&g_Player.dirFlags);
@@ -504,10 +504,10 @@ extern s16 D_jp_80075ACC[];
             } \
             break; \
         case 1: \
-            func_800E7DF8(&g_Player, 0, (s16)g_PlayerDirFlags); \
+            info_SetModeDirAnim(&g_Player, 0, (s16)g_PlayerDirFlags); \
             break; \
         case 2: \
-            func_800E8A30(&g_Player, 0, (s16)g_PlayerDirFlags); \
+            info2_SetModeDirAnim(&g_Player, 0, (s16)g_PlayerDirFlags); \
             break; \
         case 3: \
             func_800E8758(&g_Player, 0, (s16)g_PlayerDirFlags); \
