@@ -787,7 +787,7 @@ void info3_CharInitFromSubtype(Obj *obj) {
     obj->boxW = D_800EE0A8[obj->subtype].box[1];
     obj->boxHalfH = D_800EE0A8[obj->subtype].box[2];
     obj->boxH = D_800EE0A8[obj->subtype].box[3];
-    obj->tpage = D_800EE0A8[obj->subtype].unk1E;
+    obj->tpage = D_800EE0A8[obj->subtype].tpage;
     obj->model = sp_TexSlots[D_800EE0A8[obj->subtype].idx];
     obj->anim = D_800EE0A8[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
@@ -1001,7 +1001,7 @@ void info3_PopulateIndexedSlots(Obj *parent) {
             obj->dirFlags = p->base;
             obj->subtype = p->subtype;
             obj->variant = p->variant;
-            obj->unkE = p->id;
+            obj->depthLayer = p->id;
             obj->x.h.i = p->x;
             obj->y.h.i = p->y;
             obj->z.h.i = 0;

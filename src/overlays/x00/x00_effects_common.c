@@ -1552,17 +1552,17 @@ void common_InitBoundsAndContact(Obj *o) {
         o->drawMode = o->unkA7;
         if (o->subtype < 32) {
             if (D_8009BCE0 & (1u << o->subtype)) {
-                o->unkE = 1;
+                o->depthLayer = 1;
                 o->renderFlags = 32;
             } else {
-                o->unkE = 0;
+                o->depthLayer = 0;
             }
         } else {
             if (D_8009BCE4 & (1u << (o->subtype - 32))) {
-                o->unkE = 1;
+                o->depthLayer = 1;
                 o->renderFlags = 32;
             } else {
-                o->unkE = 0;
+                o->depthLayer = 0;
             }
         }
         o->health = 0;
@@ -1653,14 +1653,14 @@ void common_SpringModelCompress(Obj *o) {
         } else {
             o->substate2 = 2;
             o->brightness = 0;
-            if (o->unkE != 1 && (o->hitFlag & 1)) {
+            if (o->depthLayer != 1 && (o->hitFlag & 1)) {
                 /* Keep the two bit indices distinct so each word has its own update. */
                 register u32 *bits asm("v0");
                 u8 *count;
                 register u32 id asm("a0");
                 register u32 upper asm("v1");
 
-                o->unkE = 1;
+                o->depthLayer = 1;
                 o->renderFlags = 32;
                 id = o->subtype;
                 if (id < 32) {

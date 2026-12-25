@@ -15,7 +15,7 @@ typedef struct SAnimSet32 {
     u8 pad4[0x1C];
 } SAnimSet32;
 typedef struct STypeAttr {
-    u16 unk1E;
+    u16 tpage;
     s16 pad2;
     s16 idx;
     s16 pad6;
@@ -416,7 +416,7 @@ void info2_PopulateAreaActorsC(Obj *parent) {
                     obj->dirFlags = p->base;
                     obj->subtype = p->subtype;
                     obj->variant = p->variant;
-                    obj->unkE = p->id;
+                    obj->depthLayer = p->id;
                     obj->x.h.i = p->x;
                     obj->y.h.i = p->y;
                     obj->z.h.i = 0;
@@ -455,7 +455,7 @@ void info2_PopulateAreaActorsC(Obj *parent) {
                 obj->dirFlags = 0;
                 obj->subtype = p->subtype;
                 obj->variant = p->variant;
-                obj->unkE = p->id;
+                obj->depthLayer = p->id;
                 obj->x.h.i = p->x;
                 obj->y.h.i = p->y;
                 obj->z.h.i = 0;
@@ -564,7 +564,7 @@ void info2_PopulateAreaActorsD(Obj *parent) {
             obj->dirFlags = p->base;
             obj->subtype = p->subtype;
             obj->variant = p->variant;
-            obj->unkE = p->id;
+            obj->depthLayer = p->id;
             obj->x.h.i = p->x;
             obj->y.h.i = p->y;
             obj->z.h.i = 0;
@@ -599,7 +599,7 @@ propsOnly:
                 obj->dirFlags = 0;
                 obj->subtype = p->subtype;
                 obj->variant = p->variant;
-                obj->unkE = p->id;
+                obj->depthLayer = p->id;
                 obj->x.h.i = p->x;
                 obj->y.h.i = p->y;
                 obj->z.h.i = 0;

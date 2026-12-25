@@ -1088,7 +1088,7 @@ void x09_SetUpAnimObjAllocate(Obj *obj) {
 
     obj->tpage = 1;
     obj->renderFlags = 0;
-    obj->unkE = 0;
+    obj->depthLayer = 0;
     obj->model = *model;
     obj->subtype = 1;
     obj->variant = 1;
@@ -1123,7 +1123,7 @@ void x09_SetUpAnimObjAllocate(Obj *obj) {
         child->state++;
         child->tpage = 1;
         child->renderFlags = 0;
-        child->unkE = 0;
+        child->depthLayer = 0;
         child->model = *model;
         child->subtype = 0;
         child->variant = 0;
@@ -1158,7 +1158,7 @@ void x09_SetUpTwoSpritesPals(Obj *obj) {
     obj->tpage = 11;
     obj->renderFlags = 1;
     obj->clut = GetClut(288, 481);
-    obj->unkE = 0;
+    obj->depthLayer = 0;
     obj->model = *model;
     obj->subtype = 1;
     obj->anim = D_8012DD90[2];
@@ -1193,7 +1193,7 @@ void x09_SetUpTwoSpritesPals(Obj *obj) {
         child->tpage = 11;
         child->renderFlags = 1;
         child->clut = GetClut(288, 494);
-        child->unkE = 0;
+        child->depthLayer = 0;
         childModel = *model;
         child->subtype = 0;
         frame = D_8012DD90[0];

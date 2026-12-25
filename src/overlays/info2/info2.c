@@ -356,7 +356,7 @@ void info2_SpawnChild3A(Obj *obj) {
         child->renderFlags = 0x80;
         child->drawMode = 0;
         layer = obj->depth;
-        child->unkE = 1;
+        child->depthLayer = 1;
         child->depth = layer + 1;
         child->parent = obj;
         child->state = 0;
@@ -1408,7 +1408,7 @@ void info2_PlayerRectTriggerCheck(Obj *obj) {
     u16 delta;
     s16 size;
 
-    OBJ_UNK_E2(obj) = 0;
+    OBJ_USED_ITEM_ID(obj) = 0;
     switch (obj->substate) {
     case 0:
 #ifdef VERSION_JP

@@ -58,7 +58,7 @@ void DialogueObj_Update(Obj *obj) {
             }
             model = sp_StageSpriteModels[0];
             obj->active = 2;
-            obj->unkE = 0;
+            obj->depthLayer = 0;
             obj->model = model;
             break;
         }

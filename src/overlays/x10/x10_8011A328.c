@@ -271,7 +271,7 @@ void x10_StartFlightUpdateContactMotion(Obj *obj) {
                 break;
             default:
                 obj->padC3 = 0;
-                if (obj->unkE3 < D_8007D5D0[g_EquippedWeapon] &&
+                if (obj->activeWeapons < D_8007D5D0[g_EquippedWeapon] &&
                     g_MushroomEffect != 1 && g_MushroomEffect != 2 &&
                     !g_PlayerWork[0] && !obj->padBF[1] && obj->actionId != 2) {
                     g_PlayerWork[8] = 1;

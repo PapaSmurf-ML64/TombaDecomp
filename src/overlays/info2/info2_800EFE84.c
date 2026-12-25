@@ -15,7 +15,7 @@ typedef struct SAnimSet32 {
     u8 pad4[0x1C];
 } SAnimSet32;
 typedef struct STypeAttr {
-    u16 unk1E;
+    u16 tpage;
     s16 pad2;
     s16 idx;
     s16 pad6;
@@ -175,7 +175,7 @@ void info2_CharTaskC(Obj *obj) {
 
     switch (state) {
     case 0:
-        obj->tpage = info2_objTypesD[obj->subtype].unk1E;
+        obj->tpage = info2_objTypesD[obj->subtype].tpage;
         *(u32 *)((u8 *)obj + 0x3C) = sp_TexSlots[info2_objTypesD[obj->subtype].idx];
         obj->renderFlags = 1;
         obj->anim = info2_objTypesD[obj->subtype].anims[obj->animSelect];
@@ -209,7 +209,7 @@ extern STypeAttr info2_objTypesE[];
 /* Object init from type table info2_objTypesE (see info2_CharInitTableFDDC4); a non-zero
    unkC sets unkD to 0x80. */
 void info2_CharInitTableFDE34(Obj *obj) {
-    obj->tpage = info2_objTypesE[obj->subtype].unk1E;
+    obj->tpage = info2_objTypesE[obj->subtype].tpage;
     *(u32 *)((u8 *)obj + 0x3C) = sp_TexSlots[info2_objTypesE[obj->subtype].idx];
     obj->renderFlags = 1;
     obj->anim = info2_objTypesE[obj->subtype].anims[obj->animSelect];
@@ -306,7 +306,7 @@ void info2_CharInitByMode(Obj *obj) {
     obj->boxW = D_800FDE58[obj->subtype].box[1];
     obj->boxHalfH = D_800FDE58[obj->subtype].box[2];
     obj->boxH = D_800FDE58[obj->subtype].box[3];
-    obj->tpage = D_800FDE58[obj->subtype].unk1E;
+    obj->tpage = D_800FDE58[obj->subtype].tpage;
     obj->model = sp_TexSlots[D_800FDE58[obj->subtype].idx];
     obj->anim = D_800FDE58[obj->subtype].anims[0];
     Anim_ReloadCountdown(obj);
@@ -874,7 +874,7 @@ void info2_CharInitTableFDEB8(Obj *obj) {
     obj->boxW = info2_objBoxesF[obj->subtype].box[1];
     obj->boxHalfH = info2_objBoxesF[obj->subtype].box[2];
     obj->boxH = info2_objBoxesF[obj->subtype].box[3];
-    obj->tpage = info2_objBoxesF[obj->subtype].unk1E;
+    obj->tpage = info2_objBoxesF[obj->subtype].tpage;
     obj->model = sp_TexSlots[info2_objBoxesF[obj->subtype].idx];
     obj->anim = info2_objBoxesF[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);

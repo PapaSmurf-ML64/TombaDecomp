@@ -682,7 +682,7 @@ void x05_SpawnListTwoContactObjs(Obj *obj) {
             effect->drawMode = 0x10;
             effect->dirFlags = entry->facing;
             effect->subtype = entry->subtype;
-            effect->variant = entry->unk1A;
+            effect->variant = entry->objVariant;
             effect->x.h.i = entry->x;
             effect->y.h.i = entry->y;
             effect->z.h.i = entry->z;
@@ -696,15 +696,15 @@ void x05_SpawnListTwoContactObjs(Obj *obj) {
             child->drawMode = 0;
             child->dirFlags = entry->facing;
             child->subtype = entry->subtype;
-            child->variant = entry->unk1A;
+            child->variant = entry->objVariant;
             child->x.h.i = entry->x;
             child->y.h.i = entry->y;
             child->z.h.i = entry->z;
             child->animSelect = entry->variant;
             child->unkB8 = entry->unk10;
             child->unkBA = entry->unk0E;
-            child->animIndex = entry->unk06;
-            child->animStartFrame = entry->unk08;
+            child->animIndex = entry->animIndex;
+            child->animStartFrame = entry->animStartFrame;
             child->unk78 = entry->unk0A;
             /* Scalar stores keep the mode test after the final parameter and link. */
             *(s16 *)((u8 *)child + 0x7A) = entry->unk0C;

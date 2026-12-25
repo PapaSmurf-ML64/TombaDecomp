@@ -322,7 +322,7 @@ void x16_LoadSubtypeCollBoxModel(Obj *obj) {
     obj->boxW = D_80118064[obj->subtype].box[1];
     obj->boxHalfH = D_80118064[obj->subtype].box[2];
     obj->boxH = D_80118064[obj->subtype].box[3];
-    obj->tpage = D_80118064[obj->subtype].unk1E;
+    obj->tpage = D_80118064[obj->subtype].tpage;
     obj->model = sp_TexSlots[D_80118064[obj->subtype].idx];
     obj->anim = D_80118064[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
@@ -617,7 +617,7 @@ void x16_InitSubtypeCloseObjProg(Obj *obj) {
     obj->boxW = D_8011807C[obj->subtype].box[1];
     obj->boxHalfH = D_8011807C[obj->subtype].box[2];
     obj->boxH = D_8011807C[obj->subtype].box[3];
-    obj->tpage = D_8011807C[obj->subtype].unk1E;
+    obj->tpage = D_8011807C[obj->subtype].tpage;
     obj->model = sp_TexSlots[D_8011807C[obj->subtype].idx];
     obj->anim = D_8011807C[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);

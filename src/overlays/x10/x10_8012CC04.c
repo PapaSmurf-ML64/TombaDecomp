@@ -156,7 +156,7 @@ void x10_InitCollBoundsModelAnim(Obj *obj) {
     obj->boxW = D_8012E850[obj->subtype].box[1];
     obj->boxHalfH = D_8012E850[obj->subtype].box[2];
     obj->boxH = D_8012E850[obj->subtype].box[3];
-    obj->tpage = D_8012E850[obj->subtype].unk1E;
+    obj->tpage = D_8012E850[obj->subtype].tpage;
     obj->model = sp_TexSlots[D_8012E850[obj->subtype].idx];
     obj->anim = D_8012E850[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
@@ -211,7 +211,7 @@ void x10_SpawnOverlayActorsA(Obj *parent) {
     volatile SPos pos;
 
     for (i = 0, entry = list; entry->flags != 0xFF; entry = &list[++i]) {
-        if ((s16)entry->unk1A == 0x28 && D_8009C15A == 0xFF) {
+        if ((s16)entry->objVariant == 0x28 && D_8009C15A == 0xFF) {
             continue;
         }
         /* Test the type bit with a fresh load after the sentinel check. */
@@ -223,7 +223,7 @@ void x10_SpawnOverlayActorsA(Obj *parent) {
                 obj->drawMode = 0x10;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
-                obj->variant = entry->unk1A;
+                obj->variant = entry->objVariant;
                 obj->x.h.i = entry->x;
                 obj->y.h.i = entry->y;
                 obj->z.h.i = entry->z;
@@ -236,15 +236,15 @@ void x10_SpawnOverlayActorsA(Obj *parent) {
                 obj->drawMode = 0;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
-                obj->variant = entry->unk1A;
+                obj->variant = entry->objVariant;
                 obj->x.h.i = entry->x;
                 obj->y.h.i = entry->y;
                 obj->z.h.i = entry->z;
                 obj->animSelect = entry->variant;
                 obj->unkB8 = entry->unk10;
                 obj->unkBA = entry->unk0E;
-                obj->animIndex = entry->unk06;
-                obj->animStartFrame = entry->unk08;
+                obj->animIndex = entry->animIndex;
+                obj->animStartFrame = entry->animStartFrame;
                 obj->unk78 = entry->unk0A;
                 obj->unk7A = entry->unk0C;
                 obj->parent = parent;
@@ -348,7 +348,7 @@ void x10_SpawnOverlayActorsB(Obj *parent) {
                 obj->drawMode = 0x10;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
-                obj->variant = entry->unk1A;
+                obj->variant = entry->objVariant;
                 obj->x.h.i = entry->x;
                 obj->y.h.i = entry->y;
                 obj->z.h.i = entry->z;
@@ -361,15 +361,15 @@ void x10_SpawnOverlayActorsB(Obj *parent) {
                 obj->drawMode = 0;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
-                obj->variant = entry->unk1A;
+                obj->variant = entry->objVariant;
                 obj->x.h.i = entry->x;
                 obj->y.h.i = entry->y;
                 obj->z.h.i = entry->z;
                 obj->animSelect = entry->variant;
                 obj->unkB8 = entry->unk10;
                 obj->unkBA = entry->unk0E;
-                obj->animIndex = entry->unk06;
-                obj->animStartFrame = entry->unk08;
+                obj->animIndex = entry->animIndex;
+                obj->animStartFrame = entry->animStartFrame;
                 obj->unk78 = entry->unk0A;
                 obj->unk7A = entry->unk0C;
                 obj->parent = parent;

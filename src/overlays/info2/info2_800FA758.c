@@ -15,7 +15,7 @@ typedef struct SAnimSet32 {
     u8 pad4[0x1C];
 } SAnimSet32;
 typedef struct STypeAttr {
-    u16 unk1E;
+    u16 tpage;
     s16 pad2;
     s16 idx;
     s16 pad6;
@@ -471,7 +471,7 @@ void info2_PopulateAreaActorsE(Obj *parent) {
                     obj->dirFlags = p->base;
                     obj->subtype = p->subtype;
                     obj->variant = p->variant;
-                    obj->unkE = p->id;
+                    obj->depthLayer = p->id;
                     obj->x.h.i = p->x;
                     obj->y.h.i = p->y;
                     obj->z.h.i = 0;
@@ -503,7 +503,7 @@ void info2_PopulateAreaActorsE(Obj *parent) {
             obj->dirFlags = 0;
             obj->subtype = p->subtype;
             obj->variant = p->variant;
-            obj->unkE = p->id;
+            obj->depthLayer = p->id;
             obj->x.h.i = p->x;
             obj->y.h.i = p->y;
             obj->z.h.i = 0;
@@ -1354,7 +1354,7 @@ void info2_PopulateIndexedSlots(Obj *parent) {
             obj->dirFlags = p->base;
             obj->subtype = p->subtype;
             obj->variant = p->variant;
-            obj->unkE = p->id;
+            obj->depthLayer = p->id;
             obj->x.h.i = p->x;
             obj->y.h.i = p->y;
             obj->z.h.i = 0;
@@ -1458,7 +1458,7 @@ void info2_PopulateAreaActorsF(Obj *parent) {
             obj->dirFlags = p->base;
             obj->subtype = p->subtype;
             obj->variant = p->variant;
-            obj->unkE = p->id;
+            obj->depthLayer = p->id;
             obj->x.h.i = p->x;
             obj->y.h.i = p->y;
             obj->z.h.i = 0;
@@ -1478,7 +1478,7 @@ void info2_PopulateAreaActorsF(Obj *parent) {
             obj->dirFlags = p->base;
             obj->subtype = p->subtype;
             obj->variant = p->variant;
-            obj->unkE = p->id;
+            obj->depthLayer = p->id;
             obj->x.h.i = p->x;
             obj->y.h.i = p->y;
             obj->z.h.i = 0;
@@ -1498,7 +1498,7 @@ void info2_PopulateAreaActorsF(Obj *parent) {
             obj->dirFlags = p->base;
             obj->subtype = p->subtype;
             obj->variant = p->variant;
-            obj->unkE = p->id & 63;
+            obj->depthLayer = p->id & 63;
             obj->x.h.i = p->x;
             obj->y.h.i = p->y;
             obj->z.h.i = 0;
@@ -1518,7 +1518,7 @@ void info2_PopulateAreaActorsF(Obj *parent) {
             obj->dirFlags = p->base;
             obj->subtype = p->subtype;
             obj->variant = p->variant;
-            obj->unkE = p->id;
+            obj->depthLayer = p->id;
             obj->x.h.i = p->x;
             obj->y.h.i = p->y;
             obj->z.h.i = 0;
@@ -1553,7 +1553,7 @@ props:
             obj->dirFlags = 0;
             obj->subtype = prop->subtype;
             obj->variant = prop->variant;
-            obj->unkE = prop->id;
+            obj->depthLayer = prop->id;
             obj->x.h.i = prop->x;
             obj->y.h.i = prop->y;
             obj->z.h.i = 0;
@@ -1640,7 +1640,7 @@ void info2_TwoMsgFadeScene(Obj *obj) {
         info2_SetDirAnimIfChangedB(second, 15, 0);
         second->substate = 2;
         second->substate2 = 0;
-        last->unkE = 2;
+        last->depthLayer = 2;
         last->depth = -12;
         obj->substate2++;
         break;

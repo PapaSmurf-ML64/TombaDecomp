@@ -251,7 +251,7 @@ void x03_SetSubtypeBoundsModelAnim(Obj *obj) {
     obj->boxW = D_801350CC[obj->subtype].box[1];
     obj->boxHalfH = D_801350CC[obj->subtype].box[2];
     obj->boxH = D_801350CC[obj->subtype].box[3];
-    obj->tpage = D_801350CC[obj->subtype].unk1E;
+    obj->tpage = D_801350CC[obj->subtype].tpage;
     obj->model = sp_TexSlots[D_801350CC[obj->subtype].idx];
     obj->anim = D_801350CC[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);

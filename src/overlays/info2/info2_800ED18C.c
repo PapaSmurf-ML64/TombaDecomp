@@ -16,7 +16,7 @@ typedef struct SAnimSet32 {
     u8 pad4[0x1C];
 } SAnimSet32;
 typedef struct STypeAttr {
-    u16 unk1E;
+    u16 tpage;
     s16 pad2;
     s16 idx;
     s16 pad6;
@@ -1126,7 +1126,7 @@ void info2_CharInitTableFDD7C(Obj *obj) {
     obj->boxW = info2_objBoxesA[obj->subtype].box[1];
     obj->boxHalfH = info2_objBoxesA[obj->subtype].box[2];
     obj->boxH = info2_objBoxesA[obj->subtype].box[3];
-    obj->tpage = info2_objBoxesA[obj->subtype].unk1E;
+    obj->tpage = info2_objBoxesA[obj->subtype].tpage;
     obj->model = sp_TexSlots[info2_objBoxesA[obj->subtype].idx];
     obj->anim = info2_objBoxesA[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
@@ -1168,7 +1168,7 @@ extern STypeAttr info2_objTypesB[];
 /* Object init from type table info2_objTypesB: animation by unkB4; hidden (unk6B = 0)
    when unkB6 is set. */
 void info2_CharInitTableFDDC4(Obj *obj) {
-    obj->tpage = info2_objTypesB[obj->subtype].unk1E;
+    obj->tpage = info2_objTypesB[obj->subtype].tpage;
     *(u32 *)((u8 *)obj + 0x3C) = sp_TexSlots[info2_objTypesB[obj->subtype].idx];
     obj->renderFlags = 1;
     obj->anim = info2_objTypesB[obj->subtype].anims[obj->animSelect];
@@ -1210,7 +1210,7 @@ void info2_CharTaskSelectA(Obj *obj) {
 
     switch (state) {
     case 0:
-        obj->tpage = info2_objTypesB[obj->subtype].unk1E;
+        obj->tpage = info2_objTypesB[obj->subtype].tpage;
         *(u32 *)((u8 *)obj + 0x3C) = sp_TexSlots[info2_objTypesB[obj->subtype].idx];
         obj->renderFlags = 1;
         obj->anim = info2_objTypesB[obj->subtype].anims[obj->animSelect];
@@ -1255,7 +1255,7 @@ extern STypeAttr info2_objTypesC[];
 
 /* Initialize the character from info2_objTypesC. */
 void info2_CharInitTableFDDD0(Obj *obj) {
-    obj->tpage = info2_objTypesC[obj->subtype].unk1E;
+    obj->tpage = info2_objTypesC[obj->subtype].tpage;
     *(u32 *)((u8 *)obj + 0x3C) = sp_TexSlots[info2_objTypesC[obj->subtype].idx];
     obj->renderFlags = 1;
     obj->anim = info2_objTypesC[obj->subtype].anims[obj->animSelect];

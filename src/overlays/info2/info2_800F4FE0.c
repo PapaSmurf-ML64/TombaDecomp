@@ -15,7 +15,7 @@ typedef struct SAnimSet32 {
     u8 pad4[0x1C];
 } SAnimSet32;
 typedef struct STypeAttr {
-    u16 unk1E;
+    u16 tpage;
     s16 pad2;
     s16 idx;
     s16 pad6;
@@ -410,7 +410,7 @@ void info2_CharInitPalette(Obj *obj) {
     obj->boxW = D_800FDFF4[obj->subtype].box[1];
     obj->boxHalfH = D_800FDFF4[obj->subtype].box[2];
     obj->boxH = D_800FDFF4[obj->subtype].box[3];
-    obj->tpage = D_800FDFF4[obj->subtype].unk1E;
+    obj->tpage = D_800FDFF4[obj->subtype].tpage;
     obj->model = sp_TexSlots[D_800FDFF4[obj->subtype].idx];
     obj->anim = D_800FDFF4[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
@@ -468,7 +468,7 @@ extern STypeAttr info2_objTypesJ[];
 
 /* Object init from type table info2_objTypesJ (see info2_CharInitTableFDDC4). */
 void info2_CharInitTableFE054(Obj *obj) {
-    obj->tpage = info2_objTypesJ[obj->subtype].unk1E;
+    obj->tpage = info2_objTypesJ[obj->subtype].tpage;
     *(u32 *)((u8 *)obj + 0x3C) = sp_TexSlots[info2_objTypesJ[obj->subtype].idx];
     obj->renderFlags = 1;
     obj->anim = info2_objTypesJ[obj->subtype].anims[obj->animSelect];
@@ -510,7 +510,7 @@ void info2_CharTaskSelectB(Obj *obj) {
 
     switch (state) {
     case 0:
-        obj->tpage = info2_objTypesJ[obj->subtype].unk1E;
+        obj->tpage = info2_objTypesJ[obj->subtype].tpage;
         *(u32 *)((u8 *)obj + 0x3C) = sp_TexSlots[info2_objTypesJ[obj->subtype].idx];
         obj->renderFlags = 1;
         obj->anim = info2_objTypesJ[obj->subtype].anims[obj->animSelect];
@@ -600,7 +600,7 @@ void info2_PopulateAreaActorsA(Obj *parent) {
             obj->dirFlags = p->base;
             obj->subtype = p->subtype;
             obj->variant = p->variant;
-            obj->unkE = p->id;
+            obj->depthLayer = p->id;
             obj->x.h.i = p->x;
             obj->y.h.i = p->y;
             obj->z.h.i = 0;
@@ -620,7 +620,7 @@ void info2_PopulateAreaActorsA(Obj *parent) {
             obj->dirFlags = p->base;
             obj->subtype = p->subtype;
             obj->variant = p->variant;
-            obj->unkE = p->id;
+            obj->depthLayer = p->id;
             obj->x.h.i = p->x;
             obj->y.h.i = p->y;
             obj->z.h.i = 0;
@@ -640,7 +640,7 @@ void info2_PopulateAreaActorsA(Obj *parent) {
             obj->dirFlags = p->base;
             obj->subtype = p->subtype;
             obj->variant = p->variant;
-            obj->unkE = p->id & 63;
+            obj->depthLayer = p->id & 63;
             obj->x.h.i = p->x;
             obj->y.h.i = p->y;
             obj->z.h.i = 0;
@@ -663,7 +663,7 @@ void info2_PopulateAreaActorsA(Obj *parent) {
                 obj->subtype += 3;
             }
             obj->variant = p->variant;
-            obj->unkE = p->id;
+            obj->depthLayer = p->id;
             obj->x.h.i = p->x;
             obj->y.h.i = p->y;
             obj->z.h.i = 0;
@@ -734,7 +734,7 @@ props:
         obj->dirFlags = 0;
         obj->subtype = prop->subtype;
         obj->variant = prop->variant;
-        obj->unkE = prop->id;
+        obj->depthLayer = prop->id;
         obj->x.h.i = prop->x;
         obj->y.h.i = prop->y;
         obj->z.h.i = 0;
@@ -750,7 +750,7 @@ props:
             obj->dirFlags = 3;
             obj->subtype = 5;
             obj->variant = 0;
-            obj->unkE = 0;
+            obj->depthLayer = 0;
             obj->x.h.i = 300;
             obj->y.h.i = 124;
             obj->z.h.i = 0;

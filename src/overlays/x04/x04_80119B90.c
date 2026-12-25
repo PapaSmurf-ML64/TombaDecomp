@@ -1895,7 +1895,7 @@ void x04_ShakeObjFallsRetryHigh(Obj *obj) {
         obj->wallFlags = 0;
         obj->contactState = 0;
         obj->pad9F[0] = 0;
-        obj->unkAD = 0;
+        obj->ledgeFall = 0;
         obj->hitFlag = 0;
         obj->animStartFrame = 0;
         obj->dirFlags &= 1;

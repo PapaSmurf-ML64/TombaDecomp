@@ -51,7 +51,7 @@ void ScriptOp_Spawn(void) {
             obj->onFlaggedCell = 0;
             obj->brightness = 0x80;
             obj->groundState = 0;
-            obj->unkE = 0;
+            obj->depthLayer = 0;
             obj->depth = 0;
             obj->animIndex = 0;
             obj->animStartFrame = 0;
@@ -91,7 +91,7 @@ void ScriptOp_Spawn(void) {
             obj->onFlaggedCell = 0;
             obj->brightness = 0x80;
             obj->depth = 0;
-            obj->unkE = 0;
+            obj->depthLayer = 0;
             obj->animIndex = 0;
             obj->animStartFrame = 0;
             obj->child = NULL;
@@ -499,8 +499,8 @@ void ScriptOp_SetObjDepth(void) {
             break;
         case 0x19:
         case 0x2E:
-            obj->unkE = ctx->arg1;
-            switch (obj->unkE) {
+            obj->depthLayer = ctx->arg1;
+            switch (obj->depthLayer) {
             case 1:
                 obj->depth = -0xB;
                 break;
@@ -1044,8 +1044,8 @@ s32 Script_ExecExtOp(u8 op) {
                 break;
             case 0x19:
             case 0x2E:
-                obj->unkE = ctx->arg1;
-                switch (obj->unkE) {
+                obj->depthLayer = ctx->arg1;
+                switch (obj->depthLayer) {
                 case 1:
                     obj->depth = -0xB;
                     break;

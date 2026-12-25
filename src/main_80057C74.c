@@ -1412,7 +1412,7 @@ extern u8 D_8009BCE9;
 
 /* Spawn flagged objects from the previous area and the stage's shared list. */
 void Stage_SpawnPrevAndSharedObjects(Obj *obj) {
-    if (D_8009BCE9 == 1 && (s8)obj->unkE > 0) {
+    if (D_8009BCE9 == 1 && (s8)obj->depthLayer > 0) {
         u8 ***entries = D_8007F0C8[g_Stage];
         u8 *entry;
         s16 shared;

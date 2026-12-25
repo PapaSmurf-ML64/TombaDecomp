@@ -254,8 +254,8 @@ void info2_SortActorsByY(void) {
         left--;
         if (item->type != 0x30 && item->type != 0x2D && item->type != 0x2E) {
             count--;
-        } else if (item->unkE) {
-            switch (item->unkE) {
+        } else if (item->depthLayer) {
+            switch (item->depthLayer) {
             case 1:
                 item->depth = -12;
                 break;
@@ -276,8 +276,8 @@ void info2_SortActorsByY(void) {
         left--;
         if (obj->type != 0x1D) {
             count--;
-        } else if (obj->unkE) {
-            switch (obj->unkE) {
+        } else if (obj->depthLayer) {
+            switch (obj->depthLayer) {
             /* The original switch keeps the zero case despite the guard. */
             case 0:
                 break;

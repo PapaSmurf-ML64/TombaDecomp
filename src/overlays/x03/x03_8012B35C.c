@@ -212,7 +212,7 @@ void x03_InitObjBoundsChooseAnim2(Obj *obj) {
     obj->boxW = D_80135138[obj->subtype].box[1];
     obj->boxHalfH = D_80135138[obj->subtype].box[2];
     obj->boxH = D_80135138[obj->subtype].box[3];
-    obj->tpage = D_80135138[obj->subtype].unk1E;
+    obj->tpage = D_80135138[obj->subtype].tpage;
     /* Store the model before reading the animation progress flag. */
     *(volatile s32 *)&obj->model = sp_TexSlots[D_80135138[obj->subtype].idx];
     if (D_8009C12D != 0xFF) {

@@ -881,7 +881,7 @@ void x10_SpawnKindsEventObjsList(Obj *obj) {
                 child->drawMode = 16;
                 child->dirFlags = entry->facing;
                 child->subtype = entry->subtype;
-                child->variant = entry->unk1A;
+                child->variant = entry->objVariant;
                 child->x.h.i = entry->x;
                 child->y.h.i = entry->y;
                 child->z.h.i = entry->z;
@@ -894,15 +894,15 @@ void x10_SpawnKindsEventObjsList(Obj *obj) {
                 child->drawMode = 0;
                 child->dirFlags = entry->facing;
                 child->subtype = entry->subtype;
-                child->variant = entry->unk1A;
+                child->variant = entry->objVariant;
                 child->x.h.i = entry->x;
                 child->y.h.i = entry->y;
                 child->z.h.i = entry->z;
                 child->animSelect = entry->variant;
                 child->unkB8 = entry->unk10;
                 child->unkBA = entry->unk0E;
-                child->animIndex = entry->unk06;
-                child->animStartFrame = entry->unk08;
+                child->animIndex = entry->animIndex;
+                child->animStartFrame = entry->animStartFrame;
                 child->unk78 = entry->unk0A;
                 child->unk7A = entry->unk0C;
                 child->onFlaggedCell = 0;

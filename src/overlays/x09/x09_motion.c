@@ -2050,7 +2050,7 @@ void x09_InitCollBoundsModelAnim(Obj *obj) {
     obj->boxW = D_8012A624[obj->subtype].box[1];
     obj->boxHalfH = D_8012A624[obj->subtype].box[2];
     obj->boxH = D_8012A624[obj->subtype].box[3];
-    obj->tpage = D_8012A624[obj->subtype].unk1E;
+    obj->tpage = D_8012A624[obj->subtype].tpage;
     obj->model = sp_TexSlots[D_8012A624[obj->subtype].idx];
     obj->anim = D_8012A624[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);

@@ -328,7 +328,7 @@ void x01_InitLinkedPartsSelectMotion(Obj *obj) {
         obj->tpage = 8;
         obj->renderFlags = 0;
 #ifndef VERSION_JP
-        obj->unkE = obj->depth;
+        obj->depthLayer = obj->depth;
 #endif
         obj->model = sp_StageSpriteModels[0];
         obj->state++;
@@ -357,7 +357,7 @@ void x01_InitLinkedPartsSelectMotion(Obj *obj) {
             obj->active = 2;
 #else
             obj->active = 2;
-            obj->depth = obj->unkE + 6;
+            obj->depth = obj->depthLayer + 6;
 #endif
             obj->boxHalfH = 0;
             obj->boxHalfW = 4;

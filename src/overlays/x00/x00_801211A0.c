@@ -525,7 +525,7 @@ void x00_RotFacingUpdateContactStates(Obj *obj) {
         obj->brightness = 0;
         obj->wallFlags = 0;
         obj->unkC6 = 0;
-        OBJ_UNK_E3(obj) = 0;
+        OBJ_ACTIVE_WEAPONS(obj) = 0;
         obj->moveSpeed = 0;
         obj->rot = 0;
         obj->velX2 = 0;
@@ -560,7 +560,7 @@ void x00_RotFacingUpdateContactStates(Obj *obj) {
             obj->substate = 0x13;
             obj->substate2 = 0;
         }
-        obj->unkAD = 0;
+        obj->ledgeFall = 0;
         if (obj->hitFlag) {
             obj->hitFlag = 0;
             obj->velY2 = 0;
@@ -569,12 +569,12 @@ void x00_RotFacingUpdateContactStates(Obj *obj) {
         }
         Coll_ProbeGroundThreePoints(obj, 0, 0);
         if (!(obj->hitFlag | obj->groundState | obj->contactState | obj->pad9F[0] | obj->unkBE)) {
-            obj->unkAD = 1;
+            obj->ledgeFall = 1;
             obj->velY2 += 0x223;
             obj->y.w += obj->velY2 * 256;
             *(s16 *)(g_PlayerWork + 0x20) = 33;
             if (obj->velY2 >= 0x447) {
-                obj->unkAD = 0;
+                obj->ledgeFall = 0;
                 obj->velY2 = 0;
                 obj->groundState = 2;
                 obj->actionId = 1;
@@ -1183,7 +1183,7 @@ void x00_SubmitTexQuadExtendRight(Obj *obj) {
         Gfx_AddPrimAtOffsetZ(&quad->tag, sp_CurFrameBuffer + 16, sp_ProjZ, obj->depth, 0x9000000);
     }
     sp_NextPrim += sizeof(X00Quad);
-    if (obj->unkE == 1) {
+    if (obj->depthLayer == 1) {
         flat = (X00FlatQuad *)sp_NextPrim;
         flat->code = 0x29;
         flat->r = 255;

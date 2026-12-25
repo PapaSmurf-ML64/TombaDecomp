@@ -26,7 +26,7 @@ typedef struct Obj {
     u8 fixedDepth;      /* 0x0B: 1 = absolute OT depth, 0 = Z-relative depth */
     u8 variant;         /* 0x0C: variant / slot index */
     u8 renderFlags;     /* 0x0D: bit7 semi-trans, bit6 shade, bit0 custom CLUT */
-    u8 unkE;            /* 0x0E */
+    u8 depthLayer;      /* 0x0E: depth priority layer selector */
     s8 depth;           /* 0x0F: draw priority / depth offset */
     Fix32 x;            /* 0x10: 16.16 */
     Fix32 y;            /* 0x14 */
@@ -89,7 +89,7 @@ typedef struct Obj {
     u8 unkAA;           /* 0xAA */
     u8 unkAB;           /* 0xAB */
     u8 actionId;        /* 0xAC: current action / animation ID */
-    u8 unkAD;           /* 0xAD */
+    u8 ledgeFall;       /* 0xAD: ledge step-off grace fall flag */
     u8 padAE[0xB0 - 0xAE];
     s16 slopeAngle;     /* 0xB0: ground slope angle */
     s16 moveSpeed;      /* 0xB2: horizontal / angular speed */
@@ -100,7 +100,7 @@ typedef struct Obj {
     u8 padBC[0xBE - 0xBC];
     u8 unkBE;           /* 0xBE */
     u8 padBF[0xC1 - 0xBF];
-    u8 unkC1;           /* 0xC1 */
+    u8 speedTier;       /* 0xC1: movement speed / dash tier */
     u8 unkC2;           /* 0xC2 */
     u8 padC3;
     u16 unkC4;          /* 0xC4 */
@@ -113,8 +113,8 @@ typedef struct Obj {
     u16 lastAnimIndex;  /* 0xD2: last animation index */
     u8 padD4[0xE0 - 0xD4];
     s16 unkE0;
-    u8 unkE2;
-    s8 unkE3;
+    u8 usedItemId;      /* 0xE2: item ID used this frame */
+    s8 activeWeapons;   /* 0xE3: active thrown weapon count */
     u8 padE4[0xF6 - 0xE4];
     s16 unkF6;
 } Obj;
@@ -123,15 +123,15 @@ typedef struct Obj {
    sit 0x10 bytes earlier (sizeof == 0xE8), while enemy/icon unkD2 remains at 0xD2. */
 #ifdef VERSION_JP
 #define OBJ_UNK_E0(o) (*(s16 *)((u8 *)(o) + 0xD0))
-#define OBJ_UNK_E2(o) (*((u8 *)(o) + 0xD2))
-#define OBJ_UNK_E3(o) (*((s8 *)(o) + 0xD3))
+#define OBJ_USED_ITEM_ID(o) (*((u8 *)(o) + 0xD2))
+#define OBJ_ACTIVE_WEAPONS(o) (*((s8 *)(o) + 0xD3))
 #define OBJ_PAD_E4(o) ((u8 *)(o) + 0xD4)
 #define OBJ_UNK_F6(o) (*(s16 *)((u8 *)(o) + 0xE6))
 #define OBJ_SIZE 0xE8
 #else
 #define OBJ_UNK_E0(o) ((o)->unkE0)
-#define OBJ_UNK_E2(o) ((o)->unkE2)
-#define OBJ_UNK_E3(o) ((o)->unkE3)
+#define OBJ_USED_ITEM_ID(o) ((o)->usedItemId)
+#define OBJ_ACTIVE_WEAPONS(o) ((o)->activeWeapons)
 #define OBJ_PAD_E4(o) ((o)->padE4)
 #define OBJ_UNK_F6(o) ((o)->unkF6)
 #define OBJ_SIZE 0xF8
@@ -142,11 +142,11 @@ typedef struct {
     s16 flags;
     u16 facing;
     u16 variant;
-    s16 unk06, unk08, unk0A, unk0C;
+    s16 animIndex, animStartFrame, unk0A, unk0C;
     u16 unk0E;
     s16 unk10;
     s16 x, y, z;
-    u16 subtype, unk1A;
+    u16 subtype, objVariant;
 } SpawnRecord;
 
 /* Item graphics descriptor (g_ItemDescs[D_8007E61C[id]]), read by Item_InitFromDesc. */
@@ -179,8 +179,8 @@ typedef struct SAnimSet {
 
 /* 12-byte per-type entry with a collision box. */
 typedef struct SBoxAttr {
-    u8 box[4];   /* -> unk6C..unk72 */
-    u16 unk1E;
+    u8 box[4];   /* -> boxHalfW..boxH */
+    u16 tpage;
     s16 idx;     /* scratchpad table index */
     void **anims;
 } SBoxAttr;

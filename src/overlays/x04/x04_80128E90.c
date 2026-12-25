@@ -129,7 +129,7 @@ void x04_InitObjSubtypeBrightnessAnim(Obj *obj) {
     obj->boxW = D_80130458[obj->subtype].box[1];
     obj->boxHalfH = D_80130458[obj->subtype].box[2];
     obj->boxH = D_80130458[obj->subtype].box[3];
-    obj->tpage = D_80130458[obj->subtype].unk1E;
+    obj->tpage = D_80130458[obj->subtype].tpage;
     obj->model = sp_TexSlots[D_80130458[obj->subtype].idx];
     obj->anim = D_80130458[obj->subtype].anims[obj->brightness];
     Anim_ReloadCountdown(obj);
@@ -322,7 +322,7 @@ void x04_InitObjProgFlagClear(Obj *obj) {
     obj->boxW = D_80130470[obj->subtype].box[1];
     obj->boxHalfH = D_80130470[obj->subtype].box[2];
     obj->boxH = D_80130470[obj->subtype].box[3];
-    obj->tpage = D_80130470[obj->subtype].unk1E;
+    obj->tpage = D_80130470[obj->subtype].tpage;
     obj->model = sp_TexSlots[D_80130470[obj->subtype].idx];
     obj->anim = D_80130470[obj->subtype].anims[obj->brightness];
     Anim_ReloadCountdown(obj);

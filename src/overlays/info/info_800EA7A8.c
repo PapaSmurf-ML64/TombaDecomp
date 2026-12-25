@@ -163,7 +163,7 @@ void info_SortActorsByY(void) {
         left--;
         if (obj->type != 0x19 && obj->type != 0x25 && obj->type != 0x26) {
             count--;
-        } else if (obj->unkE) {
+        } else if (obj->depthLayer) {
             count--;
         } else {
             ORDER_ENTRY(i++) = obj;
@@ -177,7 +177,7 @@ void info_SortActorsByY(void) {
         left--;
         if (obj->type != 0x2E && obj->type != 0x1D) {
             count--;
-        } else if (obj->unkE) {
+        } else if (obj->depthLayer) {
             count--;
         } else {
             ORDER_ENTRY(i++) = obj;

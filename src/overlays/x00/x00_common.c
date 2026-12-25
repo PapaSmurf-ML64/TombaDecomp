@@ -3,15 +3,15 @@
 #ifndef OBJ_UNK_E0
 #ifdef VERSION_JP
 #define OBJ_UNK_E0(o) (*(s16 *)((u8 *)(o) + 0xD0))
-#define OBJ_UNK_E2(o) (*((u8 *)(o) + 0xD2))
-#define OBJ_UNK_E3(o) (*((s8 *)(o) + 0xD3))
+#define OBJ_USED_ITEM_ID(o) (*((u8 *)(o) + 0xD2))
+#define OBJ_ACTIVE_WEAPONS(o) (*((s8 *)(o) + 0xD3))
 #define OBJ_PAD_E4(o) ((u8 *)(o) + 0xD4)
 #define OBJ_UNK_F6(o) (*(s16 *)((u8 *)(o) + 0xE6))
 #define OBJ_SIZE 0xE8
 #else
 #define OBJ_UNK_E0(o) ((o)->unkE0)
-#define OBJ_UNK_E2(o) ((o)->unkE2)
-#define OBJ_UNK_E3(o) ((o)->unkE3)
+#define OBJ_USED_ITEM_ID(o) ((o)->usedItemId)
+#define OBJ_ACTIVE_WEAPONS(o) ((o)->activeWeapons)
 #define OBJ_PAD_E4(o) ((o)->padE4)
 #define OBJ_UNK_F6(o) ((o)->unkF6)
 #define OBJ_SIZE 0xF8
@@ -327,7 +327,7 @@ void common_AnimateWindDriftTimer(Obj *o) {
 
 /* Probably: lift y by an amount depending on sub-type (0x3) and whether |index 0xB0| <= 5. */
 void common_LiftYBySubtypeIndex(Obj *o) {
-    if (o->unkAD == 0) {
+    if (o->ledgeFall == 0) {
         if (o->subtype != 0) {
             if ((u16)(o->slopeAngle + 5) >= 11) {
                 o->y.w += 0x50000;
@@ -346,7 +346,7 @@ void common_LiftYBySubtypeIndex(Obj *o) {
 
 /* Probably: unless flag 0xAD is set, push the actor down by 0x7C000 (gravity step). */
 void common_ApplyGravityStep(Obj *o) {
-    if (o->unkAD == 0) {
+    if (o->ledgeFall == 0) {
         o->y.w += 0x7C000;
     }
 }
@@ -360,13 +360,13 @@ void common_SpawnBelowTypeLimit(Obj *o, s32 mode) {
     /* Preserve the type pointer and mode, then reuse the count for the limit test. */
     register u8 *type asm("s1") = &g_EquippedWeapon;
     register s32 saved asm("s0") = mode;
-    register s32 count asm("v1") = OBJ_UNK_E3(o);
+    register s32 count asm("v1") = OBJ_ACTIVE_WEAPONS(o);
     register s32 previous asm("a1") = count;
     Obj *child;
 
     if ((count = count < D_8007D5D0[*type])) {
         register s32 next asm("v0") = previous + 1;
-        OBJ_UNK_E3(o) = next;
+        OBJ_ACTIVE_WEAPONS(o) = next;
         child = PoolEC_Alloc();
         if (child) {
             child->active = 1;
@@ -551,7 +551,7 @@ void common_HandControlAndClear(Obj *o) {
     o->unkC7 = 1;
     o->wallFlags = 0;
     o->unkC6 = 0;
-    OBJ_UNK_E3(o) = 0;
+    OBJ_ACTIVE_WEAPONS(o) = 0;
     g_PlayerWork[0] = 0;
 }
 
@@ -1119,7 +1119,7 @@ void common_SelectActionFromContact(Obj *o, s32 mode) {
     o->unkC7 = 1;
     o->wallFlags = 0;
     o->unkC6 = 0;
-    OBJ_UNK_E3(o) = 0;
+    OBJ_ACTIVE_WEAPONS(o) = 0;
     g_PlayerWork[0] = 0;
     switch (o->contactState) {
     case 1:
@@ -1257,7 +1257,7 @@ s32 common_ResolveContactAltAction(Obj *o) {
 
 /* Select a response to contact, or accelerate downward while unsupported. */
 void common_ContactResponseOrFall(Obj *o) {
-    o->unkAD = 0;
+    o->ledgeFall = 0;
     if (o->unkAB != 2) {
         switch (common_ResolveContactAltAction(o)) {
         case 1:
@@ -1313,12 +1313,12 @@ void common_ContactResponseOrFall(Obj *o) {
     }
     Coll_ProbeGroundThreePoints(o, 0, 0);
     if (!(o->hitFlag | o->groundState | o->contactState | o->pad9F[0] | o->unkBE)) {
-        o->unkAD = 1;
+        o->ledgeFall = 1;
         o->velY2 += 547;
         o->y.w += o->velY2 * 256;
         *(u16 *)(g_PlayerWork + 32) = 33;
         if (o->velY2 > 1094) {
-            o->unkAD = 0;
+            o->ledgeFall = 0;
             /* Keep the velocity reset ahead of the contact state change. */
             ((volatile Obj *)o)->velY2 = 0;
             ((volatile Obj *)o)->groundState = 2;
@@ -1356,10 +1356,10 @@ s32 common_AccelerateFallToContact(Obj *o) {
     /* Keep the completion flag in the return register through the reset. */
     register s32 done asm("v0");
 
-    o->unkAD = 0;
+    o->ledgeFall = 0;
     Coll_ProbeGroundThreePoints(o, 0, 0);
     if (!(o->hitFlag | o->groundState | o->contactState | o->pad9F[0] | o->unkBE)) {
-        o->unkAD = 1;
+        o->ledgeFall = 1;
         o->velY2 += 0x223;
         o->y.w += o->velY2 * 256;
         *(u16 *)(g_PlayerWork + 0x20) = 0x21;
@@ -1369,7 +1369,7 @@ s32 common_AccelerateFallToContact(Obj *o) {
             o->padCD[0] = 0;
             o->padCD[1] = 0;
 #endif
-            o->unkAD = 0;
+            o->ledgeFall = 0;
             o->velY2 = 0;
             o->groundState = 2;
             o->padC3 = 0;
@@ -2024,7 +2024,7 @@ void common_PlayerStandingUpdate(Obj *o) {
         } else {
             common_SelectMoveAnim((u8 *)o);
         }
-        if (!o->unkAD) {
+        if (!o->ledgeFall) {
             if (o->subtype) {
                 if ((u16)(o->slopeAngle + 5) >= 11)
                     o->y.w += 5 * 65536;
@@ -2119,7 +2119,7 @@ void common_PlayerStandingUpdate(Obj *o) {
                 o->substate3 = 0;
 #endif
             }
-            if (!o->unkAD) {
+            if (!o->ledgeFall) {
                 if (o->subtype) {
                     if ((u16)(o->slopeAngle + 5) >= 11)
                         o->y.w += 5 * 65536;
@@ -2354,7 +2354,7 @@ void common_PlayerRunAndWallUpdate(Obj *o) {
             } while (0);
             o->y.w += D_8009BCAE * 256;
             Obj_ApplyVelocity(actor);
-            if (!o->unkAD) {
+            if (!o->ledgeFall) {
                 if (o->subtype) {
                     if ((u16)(o->slopeAngle + 5) >= 11)
                         o->y.w += 5 * 65536;
@@ -3245,8 +3245,8 @@ void common_PlayerAirborneUpdateB(Obj *o) {
             break;
         }
         o->actionId = 0;
-        if (OBJ_UNK_E3(o) < D_8007D5D0[g_EquippedWeapon]) {
-            OBJ_UNK_E3(o)++;
+        if (OBJ_ACTIVE_WEAPONS(o) < D_8007D5D0[g_EquippedWeapon]) {
+            OBJ_ACTIVE_WEAPONS(o)++;
             child = PoolEC_Alloc();
             if (child) {
                 child->active = 1;
@@ -3723,8 +3723,8 @@ void common_PlayerHeldDirAction(Obj *o) {
         }
         Anim_Step(o, 0);
         o->substate2 = 1;
-        if (OBJ_UNK_E3(o) < D_8007D5D0[g_EquippedWeapon]) {
-            OBJ_UNK_E3(o)++;
+        if (OBJ_ACTIVE_WEAPONS(o) < D_8007D5D0[g_EquippedWeapon]) {
+            OBJ_ACTIVE_WEAPONS(o)++;
             child = PoolEC_Alloc();
             if (child) {
                 child->active = 1;
@@ -3837,7 +3837,7 @@ void common_PlayerHeldDirAction(Obj *o) {
             o->substate2 = 0;
             break;
         }
-        if (!o->unkAD) {
+        if (!o->ledgeFall) {
             if (o->subtype) {
                 if ((u16)(o->slopeAngle + 5) >= 11)
                     o->y.w += 5 * 65536;
@@ -3906,7 +3906,7 @@ void common_PlayerHeldDirAction(Obj *o) {
             break;
         }
         if (o->hitFlag == 1) {
-            if (!o->unkAD) {
+            if (!o->ledgeFall) {
                 if (o->subtype) {
                     if ((u16)(o->slopeAngle + 5) >= 11)
                         o->y.w += 5 * 65536;
@@ -3933,7 +3933,7 @@ void common_PlayerHeldDirAction(Obj *o) {
                 o->substate2 = 0;
             }
         } else if (Coll_ProbeGroundThreePoints(o, 0, 0)) {
-            if (!o->unkAD) {
+            if (!o->ledgeFall) {
                 if (o->subtype) {
                     if ((u16)(o->slopeAngle + 5) >= 11)
                         o->y.w += 5 * 65536;
@@ -5093,7 +5093,7 @@ void common_PlayerSwingMovingTarget(Obj *o) {
         o->unkC7 = 1;
         o->wallFlags = 0;
         o->unkC6 = 0;
-        OBJ_UNK_E3(o) = 0;
+        OBJ_ACTIVE_WEAPONS(o) = 0;
         g_PlayerWork[0] = 0;
         g_LinkedObj->hitFlag = 1;
         start = g_PlayerWork;
@@ -5946,7 +5946,7 @@ void common_PlayerSwingHeldObj(Obj *o) {
         o->unkC7 = 1;
         o->wallFlags = 0;
         o->unkC6 = 0;
-        OBJ_UNK_E3(o) = 0;
+        OBJ_ACTIVE_WEAPONS(o) = 0;
         g_PlayerWork[0] = 0;
         g_LinkedObj->hitFlag = 1;
         start = g_PlayerWork;
@@ -6273,7 +6273,7 @@ void common_PlayerSwingSavedPos(Obj *o) {
         o->unkC7 = 1;
         o->wallFlags = 0;
         o->unkC6 = 0;
-        OBJ_UNK_E3(o) = 0;
+        OBJ_ACTIVE_WEAPONS(o) = 0;
         g_PlayerWork[0] = 0;
         o->anim = D_80011268;
         Anim_Step(o, 0);
@@ -6442,7 +6442,7 @@ void common_PlayerResetOrDropForward(Obj *o) {
         o->unkC7 = 1;
         o->wallFlags = 0;
         o->unkC6 = 0;
-        OBJ_UNK_E3(o) = 0;
+        OBJ_ACTIVE_WEAPONS(o) = 0;
         g_PlayerWork[0] = 0;
         h = g_PlayerWork;
         *(u16 *)(h + 0x2C) = 7;
@@ -6766,7 +6766,7 @@ void common_PlayerCountStruggleInput(Obj *o) {
         o->unkC7 = 1;
         o->wallFlags = 0;
         o->unkC6 = 0;
-        OBJ_UNK_E3(o) = 0;
+        OBJ_ACTIVE_WEAPONS(o) = 0;
         g_PlayerWork[0] = 0;
         /* fall through */
     case 1:
@@ -7438,7 +7438,7 @@ void common_ReleaseAndResetAction(Obj *o) {
     o->unkC7 = 1;
     o->wallFlags = 0;
     o->unkC6 = 0;
-    OBJ_UNK_E3(o) = 0;
+    OBJ_ACTIVE_WEAPONS(o) = 0;
     g_PlayerWork[0] = 0;
     o->rot = 0;
     if (o->contactState) {
@@ -7705,7 +7705,7 @@ void common_PlayerKnockbackAirSpin(Obj *o) {
                 o->groundState = 0;
             }
         } else {
-            if (!o->unkAD)
+            if (!o->ledgeFall)
                 o->y.w += 0x7C000;
             if (!o->timer) {
                 o->rot = 0;
@@ -7737,10 +7737,10 @@ void common_PlayerKnockbackAirSpin(Obj *o) {
             } else {
                 common_SelectStageRecoveryPoint(o, 0);
             }
-            o->unkAD = 0;
+            o->ledgeFall = 0;
             Coll_ProbeGroundThreePoints(o, 0, 0);
             if (!(o->hitFlag | o->groundState | o->contactState | o->pad9F[0] | o->unkBE)) {
-                o->unkAD = 1;
+                o->ledgeFall = 1;
                 o->velY2 += 0x223;
                 o->y.w += o->velY2 * 256;
                 *(u16 *)(g_PlayerWork + 0x20) = 0x21;
@@ -7749,7 +7749,7 @@ void common_PlayerKnockbackAirSpin(Obj *o) {
                     o->padCD[0] = 0;
                     o->padCD[1] = 0;
 #endif
-                    o->unkAD = 0;
+                    o->ledgeFall = 0;
                     o->velY2 = 0;
                     o->groundState = 2;
                     o->padC3 = 0;
@@ -7776,12 +7776,12 @@ void common_PlayerKnockbackAirSpin(Obj *o) {
                 o->groundState = 0;
             }
         } else {
-            if (!o->unkAD)
+            if (!o->ledgeFall)
                 o->y.w += 0x7C000;
-            o->unkAD = 0;
+            o->ledgeFall = 0;
             Coll_ProbeGroundThreePoints(o, 0, 0);
             if (!(o->hitFlag | o->groundState | o->contactState | o->pad9F[0] | o->unkBE)) {
-                o->unkAD = 1;
+                o->ledgeFall = 1;
                 o->velY2 += 0x223;
                 o->y.w += o->velY2 * 256;
                 *(u16 *)(g_PlayerWork + 0x20) = 0x21;
@@ -7790,7 +7790,7 @@ void common_PlayerKnockbackAirSpin(Obj *o) {
                     o->padCD[0] = 0;
                     o->padCD[1] = 0;
 #endif
-                    o->unkAD = 0;
+                    o->ledgeFall = 0;
                     o->velY2 = 0;
                     o->groundState = 2;
                     o->padC3 = 0;
@@ -7837,12 +7837,12 @@ void common_PlayerKnockbackAirSpin(Obj *o) {
                 o->groundState = 0;
             }
         } else {
-            if (!o->unkAD)
+            if (!o->ledgeFall)
                 o->y.w += 0x7C000;
-            o->unkAD = 0;
+            o->ledgeFall = 0;
             Coll_ProbeGroundThreePoints(o, 0, 0);
             if (!(o->hitFlag | o->groundState | o->contactState | o->pad9F[0] | o->unkBE)) {
-                o->unkAD = 1;
+                o->ledgeFall = 1;
                 o->velY2 += 0x223;
                 o->y.w += o->velY2 * 256;
                 *(u16 *)(g_PlayerWork + 0x20) = 0x21;
@@ -7851,7 +7851,7 @@ void common_PlayerKnockbackAirSpin(Obj *o) {
                     o->padCD[0] = 0;
                     o->padCD[1] = 0;
 #endif
-                    o->unkAD = 0;
+                    o->ledgeFall = 0;
                     o->velY2 = 0;
                     o->groundState = 2;
                     o->padC3 = 0;
@@ -7943,7 +7943,7 @@ void common_PlayerKnockbackAirSpin(Obj *o) {
                 o->groundState = 0;
             }
         } else {
-            if (!o->unkAD)
+            if (!o->ledgeFall)
                 o->y.w += 0x7C000;
             common_ApplyGroupJumpGravity(o);
             if (Coll_ProbeGroundThreePoints(o, 0, 0)) {
@@ -8021,10 +8021,10 @@ void common_PlayerKnockbackAirSpin(Obj *o) {
                     o->substate3 = 0;
                 }
             }
-            o->unkAD = 0;
+            o->ledgeFall = 0;
             Coll_ProbeGroundThreePoints(o, 0, 0);
             if (!(o->hitFlag | o->groundState | o->contactState | o->pad9F[0] | o->unkBE)) {
-                o->unkAD = 1;
+                o->ledgeFall = 1;
                 o->velY2 += 0x223;
                 o->y.w += o->velY2 * 256;
                 *(u16 *)(g_PlayerWork + 0x20) = 0x21;
@@ -8033,7 +8033,7 @@ void common_PlayerKnockbackAirSpin(Obj *o) {
                     o->padCD[0] = 0;
                     o->padCD[1] = 0;
 #endif
-                    o->unkAD = 0;
+                    o->ledgeFall = 0;
                     o->velY2 = 0;
                     o->groundState = 2;
                     o->padC3 = 0;
@@ -8089,12 +8089,12 @@ void common_PlayerKnockbackAirSpin(Obj *o) {
             }
             if ((s16)common_StartFastFallResponse(o))
                 break;
-            if (!o->unkAD)
+            if (!o->ledgeFall)
                 o->y.w += 0x7C000;
-            o->unkAD = 0;
+            o->ledgeFall = 0;
             Coll_ProbeGroundThreePoints(o, 0, 0);
             if (!(o->hitFlag | o->groundState | o->contactState | o->pad9F[0] | o->unkBE)) {
-                o->unkAD = 1;
+                o->ledgeFall = 1;
                 o->velY2 += 0x223;
                 o->y.w += o->velY2 * 256;
                 *(u16 *)(g_PlayerWork + 0x20) = 0x21;
@@ -8103,7 +8103,7 @@ void common_PlayerKnockbackAirSpin(Obj *o) {
                     o->padCD[0] = 0;
                     o->padCD[1] = 0;
 #endif
-                    o->unkAD = 0;
+                    o->ledgeFall = 0;
                     o->velY2 = 0;
                     o->groundState = 2;
                     o->padC3 = 0;
@@ -8160,12 +8160,12 @@ void common_PlayerKnockbackAirSpin(Obj *o) {
                 o->groundState = 0;
             }
         } else {
-            if (!o->unkAD)
+            if (!o->ledgeFall)
                 o->y.w += 0x7C000;
-            o->unkAD = 0;
+            o->ledgeFall = 0;
             Coll_ProbeGroundThreePoints(o, 0, 0);
             if (!(o->hitFlag | o->groundState | o->contactState | o->pad9F[0] | o->unkBE)) {
-                o->unkAD = 1;
+                o->ledgeFall = 1;
                 o->velY2 += 0x223;
                 o->y.w += o->velY2 * 256;
                 *(u16 *)(g_PlayerWork + 0x20) = 0x21;
@@ -8174,7 +8174,7 @@ void common_PlayerKnockbackAirSpin(Obj *o) {
                     o->padCD[0] = 0;
                     o->padCD[1] = 0;
 #endif
-                    o->unkAD = 0;
+                    o->ledgeFall = 0;
                     o->velY2 = 0;
                     o->groundState = 2;
                     o->padC3 = 0;
@@ -8230,7 +8230,7 @@ void common_PlayerDamageKnockback(Obj *o) {
         o->unkC7 = 1;
         o->wallFlags = 0;
         o->unkC6 = 0;
-        OBJ_UNK_E3(o) = 0;
+        OBJ_ACTIVE_WEAPONS(o) = 0;
         g_PlayerWork[0] = 0;
         o->pad9F[2] = 0;
         o->depth = -8;
@@ -8526,7 +8526,7 @@ void common_PlayerHurtFallSequence(Obj *o) {
         o->unkC7 = 1;
         o->wallFlags = 0;
         o->unkC6 = 0;
-        OBJ_UNK_E3(o) = 0;
+        OBJ_ACTIVE_WEAPONS(o) = 0;
         g_PlayerWork[0] = 0;
         g_PlayerWork[8] = 0;
         o->padC3 = 0;
@@ -8708,7 +8708,7 @@ void common_PlayerFallRespawn(Obj *o) {
         o->unkC7 = 1;
         o->wallFlags = 0;
         o->unkC6 = 0;
-        OBJ_UNK_E3(o) = 0;
+        OBJ_ACTIVE_WEAPONS(o) = 0;
         g_PlayerWork[0] = 0;
         o->active = 4;
         o->velY2 = -0x800;
@@ -8988,7 +8988,7 @@ void common_PlayerHorizKnockbackSpin(Obj *o) {
         o->unkC7 = 1;
         o->wallFlags = 0;
         o->unkC6 = 0;
-        OBJ_UNK_E3(o) = 0;
+        OBJ_ACTIVE_WEAPONS(o) = 0;
         g_PlayerWork[0] = 0;
         o->rot = 0;
         if (o->contactState)
@@ -9683,7 +9683,7 @@ void common_PlayerApplyPendingEvent(Obj *o) {
         o->unkC7 = 1;
         o->wallFlags = 0;
         o->unkC6 = 0;
-        OBJ_UNK_E3(o) = 0;
+        OBJ_ACTIVE_WEAPONS(o) = 0;
         g_PlayerWork[0] = 0;
         g_PlayerWork[8] = 0;
         o->groundState = 0;
@@ -9692,7 +9692,7 @@ void common_PlayerApplyPendingEvent(Obj *o) {
         o->unkC7 = 1;
         o->wallFlags = 0;
         o->unkC6 = 0;
-        OBJ_UNK_E3(o) = 0;
+        OBJ_ACTIVE_WEAPONS(o) = 0;
         g_PlayerWork[0] = 0;
 #endif
         if ((*(u32 *)&g_Stage & 0x3FFFF) != 0x3000A) {
@@ -9757,7 +9757,7 @@ void common_PlayerApplyPendingEvent(Obj *o) {
 #endif
         if (!g_ItemUseActive)
             break;
-        OBJ_UNK_E2(o) = g_ActiveItemId;
+        OBJ_USED_ITEM_ID(o) = g_ActiveItemId;
         switch (g_ActiveItemId) {
         case 4:
             g_ItemUseActive = 0;
@@ -9945,7 +9945,7 @@ void common_PlayerApplyPendingEvent(Obj *o) {
             o->unkC7 = 1;
             o->wallFlags = 0;
             o->unkC6 = 0;
-            OBJ_UNK_E3(o) = 0;
+            OBJ_ACTIVE_WEAPONS(o) = 0;
             g_PlayerWork[0] = 0;
             g_PlayerControlMode = 3;
             g_InputLocked = 1;
@@ -10801,7 +10801,7 @@ void common_PlayerReleaseAndResume(Obj *o) {
         o->unkC7 = 1;
         o->wallFlags = 0;
         o->unkC6 = 0;
-        OBJ_UNK_E3(o) = 0;
+        OBJ_ACTIVE_WEAPONS(o) = 0;
         g_PlayerWork[0] = 0;
         held = g_LinkedObj;
         if (held && (s32)held != 1) {
@@ -10994,7 +10994,7 @@ void common_PlayerDispatchScripted(Obj *o) {
         o->unkC7 = 1;
         o->wallFlags = 0;
         o->unkC6 = 0;
-        OBJ_UNK_E3(o) = 0;
+        OBJ_ACTIVE_WEAPONS(o) = 0;
         g_PlayerWork[0] = 0;
         o->moveSpeed = (o->dirFlags & 1) ? -296 : 296;
         common_FootstepSfxAndWallAnim(o);
@@ -11121,7 +11121,7 @@ void common_PlayerMainStateMachine(Obj *o) {
     }
     saved1FC = sp_PadPressed;
     saved1FE = sp_PadPrev;
-    OBJ_UNK_E2(o) = 0;
+    OBJ_USED_ITEM_ID(o) = 0;
     if (g_HudHidden) {
         o->inView = 1;
         return;
@@ -11154,18 +11154,18 @@ void common_PlayerMainStateMachine(Obj *o) {
     switch (o->subtype) {
     case 0:
         if ((g_AbilityFlags & 0x40) && (g_PadHeld[0] & sp_BtnConfirm) && o->substate == 1)
-            o->unkC1 = 1;
+            o->speedTier = 1;
         else
-            o->unkC1 = o->unkA7;
+            o->speedTier = o->unkA7;
         break;
     case 1:
-        o->unkC1 = 1;
+        o->speedTier = 1;
         o->unkA7 = 1;
         g_Player.clut = g_PlayerClutTable[4][0];
         g_PlayerClut2 = g_PlayerClutTable[4][1];
         break;
     case 2:
-        o->unkC1 = 1;
+        o->speedTier = 1;
         o->unkA7 = 1;
         g_Player.clut = g_PlayerClutTable[4][0];
         g_PlayerClut2 = g_PlayerClutTable[4][1];
@@ -12407,7 +12407,7 @@ void common_AlignLinkedDispatchType(Obj *o) {
         o->unkC7 = 1;
         o->wallFlags = 0;
         o->unkC6 = 0;
-        OBJ_UNK_E3(o) = 0;
+        OBJ_ACTIVE_WEAPONS(o) = 0;
         o->timer = 0;
         o->moveSpeed = 0;
         o->unkB6 = 0;
@@ -12596,7 +12596,7 @@ void common_TurnToFacingAndCheckGrab(Obj *o) {
         if (o->rot >= 768) {
             o->rot = 768;
             g_PlayerWork[8] = 0;
-            o->unkAD = 0;
+            o->ledgeFall = 0;
             o->groundState = 2;
             o->moveSpeed = 0;
             *(u16 *)(g_PlayerWork + 32) = 14;
@@ -12618,7 +12618,7 @@ void common_TurnToFacingAndCheckGrab(Obj *o) {
         if (o->rot <= 256) {
             o->rot = 256;
             g_PlayerWork[8] = 0;
-            o->unkAD = 0;
+            o->ledgeFall = 0;
             o->groundState = 2;
             o->moveSpeed = 0;
             *(u16 *)(g_PlayerWork + 32) = 14;
@@ -13049,7 +13049,7 @@ void common_BeginGrabAttack1C(Obj *o) {
     Obj *c;
     u8 *h;
     g_PlayerWork[8] = 0;
-    o->unkAD = 0;
+    o->ledgeFall = 0;
     h = g_PlayerWork;
     c = g_HeldObj;
     o->moveSpeed = 0;
@@ -13311,7 +13311,7 @@ void common_CarryReleaseCheckLand(Obj *o) {
                 u8 *h;
                 o->rot = 768;
                 g_PlayerWork[8] = 0;
-                o->unkAD = 0;
+                o->ledgeFall = 0;
                 h = g_PlayerWork;
                 c = g_HeldObj;
                 o->moveSpeed = 0;
@@ -13338,7 +13338,7 @@ void common_CarryReleaseCheckLand(Obj *o) {
                 u8 *h;
                 o->rot = 256;
                 g_PlayerWork[8] = 0;
-                o->unkAD = 0;
+                o->ledgeFall = 0;
                 h = g_PlayerWork;
                 c = g_HeldObj;
                 o->moveSpeed = 0;
@@ -13541,7 +13541,7 @@ void common_ResetMotionDispatchLinked(Obj *o) {
         o->unkC7 = 1;
         o->wallFlags = 0;
         o->unkC6 = 0;
-        OBJ_UNK_E3(o) = 0;
+        OBJ_ACTIVE_WEAPONS(o) = 0;
         o->timer = 0;
         o->moveSpeed = 0;
         o->unkB6 = 0;
@@ -13827,7 +13827,7 @@ void common_InitSlideSpeedClamp(Obj *o) {
     o->unkC7 = 1;
     o->wallFlags = 0;
     o->unkC6 = 0;
-    OBJ_UNK_E3(o) = 0;
+    OBJ_ACTIVE_WEAPONS(o) = 0;
     g_PlayerWork[0] = 0;
     o->moveTable = D_8007722C;
     o->actionId = 0;
@@ -13936,7 +13936,7 @@ void common_SlideFallAndLandJump(Obj *o) {
         o->unkC7 = 1;
         o->wallFlags = 0;
         o->unkC6 = 0;
-        OBJ_UNK_E3(o) = 0;
+        OBJ_ACTIVE_WEAPONS(o) = 0;
         g_PlayerWork[0] = 0;
         o->moveTable = D_8007722C;
         o->actionId = 0;
@@ -14109,7 +14109,7 @@ void common_SlideDescentUpdate(Obj *o) {
         o->unkC7 = 1;
         o->wallFlags = 0;
         o->unkC6 = 0;
-        OBJ_UNK_E3(o) = 0;
+        OBJ_ACTIVE_WEAPONS(o) = 0;
         o->rot = 0;
         o->velX2 = 0;
         o->velY2 = 0;
@@ -14247,7 +14247,7 @@ void common_DepthMove120AfterFlag(Obj *o) {
         o->wallFlags = 0;
         o->contactState = 0;
         o->pad9F[0] = 0;
-        o->unkAD = 0;
+        o->ledgeFall = 0;
         o->hitFlag = 0;
         o->depth = -20;
         o->unkA2 = 2;
@@ -14295,7 +14295,7 @@ void common_DepthMove90AfterFlag(Obj *o) {
         o->wallFlags = 0;
         o->contactState = 0;
         o->pad9F[0] = 0;
-        o->unkAD = 0;
+        o->ledgeFall = 0;
         o->hitFlag = 0;
         o->depth = -20;
         o->unkA2 = 2;
@@ -14474,7 +14474,7 @@ void common_DepthJumpAlignLane(Obj *o) {
         o->wallFlags = 0;
         o->contactState = 0;
         o->pad9F[0] = 0;
-        o->unkAD = 0;
+        o->ledgeFall = 0;
         o->hitFlag = 0;
         o->depth = -20;
         o->unkA2 = 2;
@@ -14574,7 +14574,7 @@ void common_DepthMoveByStage(Obj *o) {
         o->wallFlags = 0;
         o->contactState = 0;
         o->pad9F[0] = 0;
-        o->unkAD = 0;
+        o->ledgeFall = 0;
         o->hitFlag = 0;
         o->depth = -20;
         o->unkA3 = 2;
@@ -14651,7 +14651,7 @@ void common_StepSidewaysAnim44(Obj *o) {
         o->wallFlags = 0;
         o->contactState = 0;
         o->pad9F[0] = 0;
-        o->unkAD = 0;
+        o->ledgeFall = 0;
         o->hitFlag = 0;
         o->substate2++;
         o->dirFlags &= 1;
@@ -17369,7 +17369,7 @@ void common_HandleButtonByHoldMode(Obj *o, s16 mode) {
         break;
     default:
         o->padC3 = 0;
-        if (OBJ_UNK_E3(o) >= D_8007D5D0[g_EquippedWeapon])
+        if (OBJ_ACTIVE_WEAPONS(o) >= D_8007D5D0[g_EquippedWeapon])
             break;
         switch (mode) {
         case 0:
@@ -17562,7 +17562,7 @@ void common_AccelUpToDescentPose(Obj *o) {
 /* Select a four-entry group and override the index when either flag is set. */
 s32 common_SelectMoveGroupIndex(Obj *o) {
     /* A narrow base keeps GCC from reusing the scaled index in the flag branch. */
-    register s32 group asm("a1") = o->unkC1;
+    register s32 group asm("a1") = o->speedTier;
     register s16 base asm("a0") = group << 2;
     register s32 index asm("v1") = g_EquippedPants + base;
 
@@ -17582,7 +17582,7 @@ void common_DecelHorizFourBands(Obj *o) {
     /* Keep the last store separate so GCC does not merge the exits for different speed bands. */
     register Obj *actor asm("a3") = o;
 
-    if (o->unkC1 & 1) {
+    if (o->speedTier & 1) {
         if ((u16)(o->moveSpeed + 8) <= 16) {
             o->moveSpeed = 0;
             return;
@@ -17653,7 +17653,7 @@ extern s16 D_801147B4[][10];
 void common_AdjustHorizAirSpeed(Obj *o) {
 #ifdef VERSION_JP
     s32 unused[4];
-    register s32 group asm("a1") = o->unkC1;
+    register s32 group asm("a1") = o->speedTier;
     s16 base = group << 2;
     register s32 index asm("v1") = g_EquippedPants + base;
     register s32 slot asm("a0");
@@ -17668,7 +17668,7 @@ void common_AdjustHorizAirSpeed(Obj *o) {
     s32 unused[8]; /* Preserve the original stack frame. */
     /* Keep the group available for the flag override, the table slot in t1
        across both mode paths, and the speed in a0 through the sign tests. */
-    register s32 group asm("a2") = o->unkC1;
+    register s32 group asm("a2") = o->speedTier;
     s16 base = group << 2;
     s32 index = g_EquippedPants + base;
     register s32 slot asm("t1");
@@ -17743,14 +17743,14 @@ void common_AdjustHorizAirSpeed(Obj *o) {
                     result = (u32)speed << 16;
                     speed = result >> 16;
                     if (speed < 0)
-                        result = speed + D_801147B2[o->unkC1][0];
+                        result = speed + D_801147B2[o->speedTier][0];
                     else
                         result = speed - D_801147B4[slot][0];
                 } else {
                     result = (u32)speed << 16;
                     speed = result >> 16;
                     if (speed > 0)
-                        result = speed - D_801147B2[o->unkC1][0];
+                        result = speed - D_801147B2[o->speedTier][0];
                     else
                         result = speed + D_801147B4[slot][0];
                 }
@@ -17788,14 +17788,14 @@ void common_AdjustHorizAirSpeed(Obj *o) {
                     result = (u32)speed << 16;
                     speed = result >> 16;
                     if (speed < 0)
-                        result = speed + D_801147B2[o->unkC1][0];
+                        result = speed + D_801147B2[o->speedTier][0];
                     else
                         result = speed - D_801147B4[slot][0];
                 } else {
                     result = (u32)speed << 16;
                     speed = result >> 16;
                     if (speed > 0)
-                        result = speed - D_801147B2[o->unkC1][0];
+                        result = speed - D_801147B2[o->speedTier][0];
                     else
                         result = speed + D_801147B4[slot][0];
                 }
@@ -17863,14 +17863,14 @@ void common_AdjustHorizAirSpeed(Obj *o) {
                     result = (u32)slot << 16;
                     slot = result >> 16;
                     if (slot < 0)
-                        result = slot + D_801147B2[o->unkC1][0];
+                        result = slot + D_801147B2[o->speedTier][0];
                     else
                         result = slot - *(s16 *)((u8 *)D_801147B4 + off);
                 } else {
                     result = (u32)slot << 16;
                     slot = result >> 16;
                     if (slot > 0)
-                        result = slot - D_801147B2[o->unkC1][0];
+                        result = slot - D_801147B2[o->speedTier][0];
                     else
                         result = slot + *(s16 *)((u8 *)D_801147B4 + off);
                 }
@@ -17911,14 +17911,14 @@ void common_AdjustHorizAirSpeed(Obj *o) {
                     result = (u32)slot << 16;
                     slot = result >> 16;
                     if (slot < 0)
-                        result = slot + D_801147B2[o->unkC1][0];
+                        result = slot + D_801147B2[o->speedTier][0];
                     else
                         result = slot - *(s16 *)((u8 *)D_801147B4 + off);
                 } else {
                     result = (u32)slot << 16;
                     slot = result >> 16;
                     if (slot > 0)
-                        result = slot - D_801147B2[o->unkC1][0];
+                        result = slot - D_801147B2[o->speedTier][0];
                     else
                         result = slot + *(s16 *)((u8 *)D_801147B4 + off);
                 }
@@ -17971,14 +17971,14 @@ void common_AdjustHorizAirSpeed(Obj *o) {
                     result = (u32)speed << 16;
                     speed = result >> 16;
                     if (speed < 0)
-                        result = speed + D_801147B2[o->unkC1][0];
+                        result = speed + D_801147B2[o->speedTier][0];
                     else
                         result = speed - D_801147B4[slot][0];
                 } else {
                     result = (u32)speed << 16;
                     speed = result >> 16;
                     if (speed > 0)
-                        result = speed - D_801147B2[o->unkC1][0];
+                        result = speed - D_801147B2[o->speedTier][0];
                     else
                         result = speed + D_801147B4[slot][0];
                 }
@@ -18016,14 +18016,14 @@ void common_AdjustHorizAirSpeed(Obj *o) {
                     result = (u32)speed << 16;
                     speed = result >> 16;
                     if (speed < 0)
-                        result = speed + D_801147B2[o->unkC1][0];
+                        result = speed + D_801147B2[o->speedTier][0];
                     else
                         result = speed - D_801147B4[slot][0];
                 } else {
                     result = (u32)speed << 16;
                     speed = result >> 16;
                     if (speed > 0)
-                        result = speed - D_801147B2[o->unkC1][0];
+                        result = speed - D_801147B2[o->speedTier][0];
                     else
                         result = speed + D_801147B4[slot][0];
                 }
@@ -18051,7 +18051,7 @@ void common_ApplyGroupJumpGravity(Obj *o) {
     s32 unused;
     register Obj *actor asm("a1") = o;
     s32 rawSpeed = actor->moveSpeed;
-    u8 group = actor->unkC1;
+    u8 group = actor->speedTier;
     register s32 index asm("v1");
     register s32 speed asm("a3") = rawSpeed;
     register s32 savedIndex asm("a2");
@@ -18160,7 +18160,7 @@ void common_ApplyJumpGravity(Obj *o) {
 void common_SelectJumpVelByHold(Obj *o) {
     /* Preserve the actor across the narrow base calculation and recompute the wide index for the flag branch. */
     register Obj *actor asm("a2") = o;
-    register s32 group asm("a1") = actor->unkC1;
+    register s32 group asm("a1") = actor->speedTier;
     register s16 base asm("a0") = group << 2;
     register s32 index asm("v1") = g_EquippedPants + base;
     s32 time;

@@ -205,7 +205,7 @@ void x03_InitBoundsSelectStartingAnim(Obj *obj) {
     obj->boxW = D_80135114[obj->subtype].box[1];
     obj->boxHalfH = D_80135114[obj->subtype].box[2];
     obj->boxH = D_80135114[obj->subtype].box[3];
-    obj->tpage = D_80135114[obj->subtype].unk1E;
+    obj->tpage = D_80135114[obj->subtype].tpage;
     obj->model = sp_TexSlots[D_80135114[obj->subtype].idx];
     Anim_ReloadCountdown(obj);
     obj->anim = D_80135114[obj->subtype].anims[4];
@@ -496,7 +496,7 @@ void x03_SetTriggerBoundsAnimRetire(Obj *obj) {
     obj->boxW = D_80135120[obj->subtype].box[1];
     obj->boxHalfH = D_80135120[obj->subtype].box[2];
     obj->boxH = D_80135120[obj->subtype].box[3];
-    obj->tpage = D_80135120[obj->subtype].unk1E;
+    obj->tpage = D_80135120[obj->subtype].tpage;
     obj->model = sp_TexSlots[D_80135120[obj->subtype].idx];
     obj->anim = D_80135120[obj->subtype].anims[0];
     Anim_ReloadCountdown(obj);

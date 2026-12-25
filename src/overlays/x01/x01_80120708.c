@@ -123,7 +123,7 @@ void x01_SelectFallingAnimUpdateVert(Obj *obj) {
         obj->unkC7 = 1;
         obj->wallFlags = 0;
         obj->unkC6 = 0;
-        OBJ_UNK_E3(obj) = 0;
+        OBJ_ACTIVE_WEAPONS(obj) = 0;
         obj->rot = 0;
         obj->velX2 = 0;
         obj->velY2 = 256;

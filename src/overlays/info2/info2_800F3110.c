@@ -15,7 +15,7 @@ typedef struct SAnimSet32 {
     u8 pad4[0x1C];
 } SAnimSet32;
 typedef struct STypeAttr {
-    u16 unk1E;
+    u16 tpage;
     s16 pad2;
     s16 idx;
     s16 pad6;
@@ -578,7 +578,7 @@ void info2_CharInitTableFDF64(Obj *obj) {
     obj->boxW = info2_objBoxesH[obj->subtype].box[1];
     obj->boxHalfH = info2_objBoxesH[obj->subtype].box[2];
     obj->boxH = info2_objBoxesH[obj->subtype].box[3];
-    obj->tpage = info2_objBoxesH[obj->subtype].unk1E;
+    obj->tpage = info2_objBoxesH[obj->subtype].tpage;
     obj->model = sp_TexSlots[info2_objBoxesH[obj->subtype].idx];
     obj->anim = info2_objBoxesH[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
@@ -620,7 +620,7 @@ void info2_CharInitTableFDFA0(Obj *obj) {
     obj->boxW = info2_objBoxesI[obj->subtype].box[1];
     obj->boxHalfH = info2_objBoxesI[obj->subtype].box[2];
     obj->boxH = info2_objBoxesI[obj->subtype].box[3];
-    obj->tpage = info2_objBoxesI[obj->subtype].unk1E;
+    obj->tpage = info2_objBoxesI[obj->subtype].tpage;
     obj->model = sp_TexSlots[info2_objBoxesI[obj->subtype].idx];
     obj->anim = info2_objBoxesI[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);

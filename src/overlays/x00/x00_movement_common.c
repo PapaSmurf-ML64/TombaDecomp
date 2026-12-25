@@ -19,7 +19,7 @@ extern u16 D_80114894[][58], D_80114896[][58];
 void common_UpdateHorizSpeed(Obj *o) {
     /* Preserve the actor across the narrow base calculation and recompute the wide index for the flag branch. */
     register Obj *actor asm("a1") = o;
-    register s32 group asm("a2") = actor->unkC1;
+    register s32 group asm("a2") = actor->speedTier;
     register s16 base asm("a0") = group << 2;
     s16 tmp = g_EquippedPants + base;
     s16 idx;
@@ -235,7 +235,7 @@ void common_AccelTowardFacingOrStop(Obj *o) {
     s32 unused[8]; /* Preserve the original 32-byte stack frame. */
     /* Preserve the actor across the narrow base calculation and recompute the wide index for the flag branch. */
     register Obj *actor asm("a2") = o;
-    register s32 group asm("a1") = actor->unkC1;
+    register s32 group asm("a1") = actor->speedTier;
     register s16 base asm("a0") = group << 2;
     register s32 index asm("v1") = g_EquippedPants + base;
     register s32 bound asm("a1");
@@ -363,7 +363,7 @@ void common_AdjustSpeedTwoDirFlags(Obj *o) {
     s32 unused[16]; /* Preserve the 64-byte frame. */
     /* Keep the signed speed and the stored result separate across the four direction paths. */
     register Obj *actor asm("a1") = o;
-    register s32 group asm("a2") = actor->unkC1;
+    register s32 group asm("a2") = actor->speedTier;
     register s16 base asm("a0") = group << 2;
     register s32 index asm("v1") = g_EquippedPants + base;
     register s32 speed asm("a0");
@@ -497,7 +497,7 @@ void common_ApplySpeedAdjustClamp(Obj *o) {
     s32 unused[6]; /* Preserve the original 24-byte stack frame. */
     /* Preserve the actor across the narrow base calculation and recompute the wide index for the flag branch. */
     register Obj *actor asm("a2") = o;
-    register s32 group asm("a1") = actor->unkC1;
+    register s32 group asm("a1") = actor->speedTier;
     register s16 base asm("a0") = group << 2;
     register s32 index asm("v1") = g_EquippedPants + base;
     register s32 flags asm("a1");
@@ -660,7 +660,7 @@ void common_SlowAtFourRatesClamp(Obj *o) {
     s32 unused[4]; /* Preserve the original 16-byte stack frame. */
     /* Preserve the actor across the narrow base calculation and recompute the wide index for the flag branch. */
     register Obj *actor asm("a3") = o;
-    register s32 group asm("a1") = actor->unkC1;
+    register s32 group asm("a1") = actor->speedTier;
     register s16 base asm("a0") = group << 2;
     register s32 index asm("v1") = g_EquippedPants + base;
     register s32 raw asm("a2");
@@ -777,7 +777,7 @@ extern s16 D_801148C6[][58], D_801148C8[][58], D_801148CA[][58];
 /* Slow horizontal motion with the selected group's thresholds and stop near zero. */
 void common_SlowHorizGroupThresholds(Obj *o) {
     /* Preserve the actor while reusing the group and index registers for speed and table offsets. */
-    register s32 group asm("a1") = o->unkC1;
+    register s32 group asm("a1") = o->speedTier;
     register s16 base asm("v0") = group << 2;
     register s32 index asm("v1") = g_EquippedPants + base;
     register Obj *actor asm("t1") = o;
@@ -831,7 +831,7 @@ extern u16 D_801148CC[][58], D_801148CE[][58], D_801148D0[][58], D_801148D2[][58
 void common_ApplyFourDecelRates(Obj *o) {
     /* Preserve the actor across the narrow base calculation and recompute the wide index for the flag branch. */
     register Obj *actor asm("a2") = o;
-    register s32 group asm("a1") = actor->unkC1;
+    register s32 group asm("a1") = actor->speedTier;
     register s16 base asm("a0") = group << 2;
     register s32 index asm("v1") = g_EquippedPants + base;
     register s32 raw asm("a1");

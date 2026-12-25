@@ -709,7 +709,7 @@ void info_PlayerApplyEvent(Obj *obj) {
 #ifdef VERSION_JP
         *((u8 *)obj + 0xD2) = *id;
 #else
-        obj->unkE2 = *id;
+        obj->usedItemId = *id;
 #endif
         id = event;
         id++;

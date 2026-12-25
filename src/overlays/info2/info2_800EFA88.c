@@ -15,7 +15,7 @@ typedef struct SAnimSet32 {
     u8 pad4[0x1C];
 } SAnimSet32;
 typedef struct STypeAttr {
-    u16 unk1E;
+    u16 tpage;
     s16 pad2;
     s16 idx;
     s16 pad6;
@@ -74,7 +74,7 @@ void info2_CharSetVariantE2(Obj *obj) {
         break;
     case 2:
         if (obj->animSelect != 0xB) {
-            obj->unkE = 2;
+            obj->depthLayer = 2;
             obj->animSelect = 0xB;
             obj->x.h.i = -4;
             obj->y.h.i = 0x193;
@@ -82,7 +82,7 @@ void info2_CharSetVariantE2(Obj *obj) {
         break;
     case 3:
         if (obj->animSelect != 0xC) {
-            obj->unkE = 2;
+            obj->depthLayer = 2;
             obj->animSelect = 0xC;
             obj->x.h.i = -3;
             obj->y.h.i = 0x193;
@@ -104,7 +104,7 @@ void info2_CharDrawActive(Obj *obj) {
             break;
         case 2:
             if (obj->animSelect != 0xB) {
-                obj->unkE = 2;
+                obj->depthLayer = 2;
                 obj->animSelect = 0xB;
                 obj->x.h.i = -4;
                 obj->y.h.i = 0x193;
@@ -112,7 +112,7 @@ void info2_CharDrawActive(Obj *obj) {
             break;
         case 3:
             if (obj->animSelect != 0xC) {
-                obj->unkE = 2;
+                obj->depthLayer = 2;
                 obj->animSelect = 0xC;
                 obj->x.h.i = -3;
                 obj->y.h.i = 0x193;
@@ -143,7 +143,7 @@ void info2_CharTaskB(Obj *obj) {
 
     switch (state) {
     case 0:
-        obj->tpage = info2_objTypesC[obj->subtype].unk1E;
+        obj->tpage = info2_objTypesC[obj->subtype].tpage;
         *(u32 *)((u8 *)obj + 0x3C) = sp_TexSlots[info2_objTypesC[obj->subtype].idx];
         obj->renderFlags = 1;
         obj->anim = info2_objTypesC[obj->subtype].anims[obj->animSelect];
@@ -176,7 +176,7 @@ extern STypeAttr info2_objTypesD[];
 
 /* Initialize the character from info2_objTypesD. */
 void info2_CharInitTableFDE04(Obj *obj) {
-    obj->tpage = info2_objTypesD[obj->subtype].unk1E;
+    obj->tpage = info2_objTypesD[obj->subtype].tpage;
     *(u32 *)((u8 *)obj + 0x3C) = sp_TexSlots[info2_objTypesD[obj->subtype].idx];
     obj->renderFlags = 1;
     obj->anim = info2_objTypesD[obj->subtype].anims[obj->animSelect];

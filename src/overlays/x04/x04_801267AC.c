@@ -873,7 +873,7 @@ void x04_InitObjProgFlagSet(Obj *obj) {
         obj->boxW = D_8013041C[obj->subtype].box[1];
         obj->boxHalfH = D_8013041C[obj->subtype].box[2];
         obj->boxH = D_8013041C[obj->subtype].box[3];
-        obj->tpage = D_8013041C[obj->subtype].unk1E;
+        obj->tpage = D_8013041C[obj->subtype].tpage;
         obj->model = sp_TexSlots[D_8013041C[obj->subtype].idx];
         obj->anim = D_8013041C[obj->subtype].anims[0];
         Anim_ReloadCountdown(obj);
@@ -1044,7 +1044,7 @@ void x04_SetUpObjsModelAnim(Obj *obj) {
     obj->boxW = D_80130428[obj->subtype].box[1];
     obj->boxHalfH = D_80130428[obj->subtype].box[2];
     obj->boxH = D_80130428[obj->subtype].box[3];
-    obj->tpage = D_80130428[obj->subtype].unk1E;
+    obj->tpage = D_80130428[obj->subtype].tpage;
     obj->model = sp_TexSlots[D_80130428[obj->subtype].idx];
     obj->anim = D_80130428[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);

@@ -817,7 +817,7 @@ void x00_AltVtxOffsetsRevHoriz(Obj *obj) {
         obj->substate = Rand() & 1;
         obj->timer = 160;
         obj->velX = 128;
-        obj->unkE = 0;
+        obj->depthLayer = 0;
         obj->timer2 = 0;
         obj->velX2 = -2;
         break;
@@ -899,7 +899,7 @@ void x00_SlideSpriteLeftEventReturn(Obj *obj) {
             obj->state = 3;
             break;
         }
-        obj->unkE = 1;
+        obj->depthLayer = 1;
         obj->fixedDepth = 1;
         obj->depth = 100;
         obj->originX = obj->xRef->w;

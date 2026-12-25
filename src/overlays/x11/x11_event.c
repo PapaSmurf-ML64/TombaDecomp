@@ -1215,7 +1215,7 @@ void x11_InitBoundsAnimSubtypeSpecific(Obj *obj) {
     obj->boxW = D_80118F0C[obj->subtype].box[1];
     obj->boxHalfH = D_80118F0C[obj->subtype].box[2];
     obj->boxH = D_80118F0C[obj->subtype].box[3];
-    obj->tpage = D_80118F0C[obj->subtype].unk1E;
+    obj->tpage = D_80118F0C[obj->subtype].tpage;
     obj->model = sp_TexSlots[D_80118F0C[obj->subtype].idx];
     obj->anim = D_80118F0C[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
@@ -1289,15 +1289,15 @@ void x11_SpawnList(Obj *parent) {
             obj->drawMode = 0;
             obj->dirFlags = entry->facing;
             obj->subtype = entry->subtype;
-            obj->variant = entry->unk1A;
+            obj->variant = entry->objVariant;
             obj->x.h.i = entry->x;
             obj->y.h.i = entry->y;
             obj->z.h.i = entry->z;
             obj->animSelect = entry->variant;
             obj->unkB8 = entry->unk10;
             obj->unkBA = entry->unk0E;
-            obj->animIndex = entry->unk06;
-            obj->animStartFrame = entry->unk08;
+            obj->animIndex = entry->animIndex;
+            obj->animStartFrame = entry->animStartFrame;
             obj->unk78 = entry->unk0A;
             obj->unk7A = entry->unk0C;
             obj->parent = parent;

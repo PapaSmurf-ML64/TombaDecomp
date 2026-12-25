@@ -1311,7 +1311,7 @@ void info3_PlayerRectTriggerCheck(Obj *obj) {
     u16 delta;
     s16 size, sentinel;
 
-    OBJ_UNK_E2(obj) = 0;
+    OBJ_USED_ITEM_ID(obj) = 0;
     switch (obj->substate) {
     case 0:
         g_GameState.lockMode = 1;
@@ -1903,8 +1903,8 @@ void info3_SortActorsByY(void) {
         left--;
         if (item->type != 0x44 && item->type != 0x45 && item->type != 0x4C) {
             count--;
-        } else if (item->unkE) {
-            switch (item->unkE) {
+        } else if (item->depthLayer) {
+            switch (item->depthLayer) {
             case 1:
                 item->depth = -12;
                 break;

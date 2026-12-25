@@ -505,7 +505,7 @@ void x10_InitBoundsAnimOffsetLayer(Obj *obj) {
     obj->boxW = D_8012E6DC[obj->subtype].box[1];
     obj->boxHalfH = D_8012E6DC[obj->subtype].box[2];
     obj->boxH = D_8012E6DC[obj->subtype].box[3];
-    obj->tpage = D_8012E6DC[obj->subtype].unk1E;
+    obj->tpage = D_8012E6DC[obj->subtype].tpage;
     obj->model = sp_TexSlots[D_8012E6DC[obj->subtype].idx];
     obj->anim = D_8012E6DC[obj->subtype].anims[0];
     Anim_ReloadCountdown(obj);

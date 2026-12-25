@@ -506,7 +506,7 @@ void info_ObjInitAndUpdate(Obj *obj) {
     obj->boxW = info_objBoxes[obj->subtype].box[1];
     obj->boxHalfH = info_objBoxes[obj->subtype].box[2];
     obj->boxH = info_objBoxes[obj->subtype].box[3];
-    obj->tpage = info_objBoxes[obj->subtype].unk1E;
+    obj->tpage = info_objBoxes[obj->subtype].tpage;
     obj->model = sp_TexSlots[info_objBoxes[obj->subtype].idx];
     obj->anim = info_objBoxes[obj->subtype].anims[obj->animIndex];
     Anim_Step(obj, frame);
@@ -526,7 +526,7 @@ void info_ObjInitFromTable(Obj *obj) {
     obj->boxW = info_objBoxes[obj->subtype].box[1];
     obj->boxHalfH = info_objBoxes[obj->subtype].box[2];
     obj->boxH = info_objBoxes[obj->subtype].box[3];
-    obj->tpage = info_objBoxes[obj->subtype].unk1E;
+    obj->tpage = info_objBoxes[obj->subtype].tpage;
     obj->model = sp_TexSlots[info_objBoxes[obj->subtype].idx];
     obj->anim = info_objBoxes[obj->subtype].anims[0];
     Anim_ReloadCountdown(obj);
@@ -626,7 +626,7 @@ void info_ObjProgressUpdate(Obj *obj) {
     Anim_ReloadCountdown(obj);
     /* The pointer-cast store keeps the g_PlayerControlMode load after it. */
     *(s32 *)((u8 *)obj + 0x18) = g_Player.z.w;
-    obj->unkE = 3;
+    obj->depthLayer = 3;
     if (g_PlayerControlMode == 3) {
         obj->state = 3;
         obj->substate = 0;
@@ -714,7 +714,7 @@ void info_SpawnChild19(Obj *obj, u8 type) {
         c->renderFlags = 0x80;
         c->drawMode = 0;
         c->depth = obj->depth + 1;
-        c->unkE = 1;
+        c->depthLayer = 1;
         c->parent = obj;
         obj->child = c;
         c->state = 0;

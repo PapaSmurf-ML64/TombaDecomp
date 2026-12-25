@@ -996,15 +996,15 @@ void x03_SelectEventListAreaProg(Obj *parent) {
                 obj->drawMode = 0;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
-                obj->variant = entry->unk1A;
+                obj->variant = entry->objVariant;
                 obj->x.h.i = entry->x;
                 obj->y.h.i = entry->y;
                 obj->z.h.i = entry->z;
                 obj->animSelect = entry->variant;
                 obj->unkB8 = entry->unk10;
                 obj->unkBA = entry->unk0E;
-                obj->animIndex = entry->unk06;
-                obj->animStartFrame = entry->unk08;
+                obj->animIndex = entry->animIndex;
+                obj->animStartFrame = entry->animStartFrame;
                 obj->unk78 = entry->unk0A;
                 obj->unk7A = entry->unk0C;
                 obj->parent = parent;
@@ -1030,7 +1030,7 @@ void x03_SelectEventListAreaProg(Obj *parent) {
                     sprite->drawMode = 0x10;
                     sprite->dirFlags = entry->facing;
                     sprite->subtype = entry->subtype;
-                    sprite->variant = entry->unk1A;
+                    sprite->variant = entry->objVariant;
                     sprite->x.h.i = entry->x;
                     sprite->y.h.i = entry->y;
                     sprite->z.h.i = entry->z;
@@ -1043,15 +1043,15 @@ void x03_SelectEventListAreaProg(Obj *parent) {
                     obj->drawMode = 0;
                     obj->dirFlags = entry->facing;
                     obj->subtype = entry->subtype;
-                    obj->variant = entry->unk1A;
+                    obj->variant = entry->objVariant;
                     obj->x.h.i = entry->x;
                     obj->y.h.i = entry->y;
                     obj->z.h.i = entry->z;
                     obj->animSelect = entry->variant;
                     obj->unkB8 = entry->unk10;
                     obj->unkBA = entry->unk0E;
-                    obj->animIndex = entry->unk06;
-                    obj->animStartFrame = entry->unk08;
+                    obj->animIndex = entry->animIndex;
+                    obj->animStartFrame = entry->animStartFrame;
                     obj->unk78 = entry->unk0A;
                     obj->unk7A = entry->unk0C;
                     obj->parent = parent;
@@ -1082,7 +1082,7 @@ void x03_SelectEventListAreaProg(Obj *parent) {
                     sprite->drawMode = 0x10;
                     sprite->dirFlags = entry->facing;
                     sprite->subtype = entry->subtype;
-                    sprite->variant = entry->unk1A;
+                    sprite->variant = entry->objVariant;
                     sprite->x.h.i = entry->x;
                     sprite->y.h.i = entry->y;
                     sprite->z.h.i = entry->z;
@@ -1095,15 +1095,15 @@ void x03_SelectEventListAreaProg(Obj *parent) {
                     obj->drawMode = 0;
                     obj->dirFlags = entry->facing;
                     obj->subtype = entry->subtype;
-                    obj->variant = entry->unk1A;
+                    obj->variant = entry->objVariant;
                     obj->x.h.i = entry->x;
                     obj->y.h.i = entry->y;
                     obj->z.h.i = entry->z;
                     obj->animSelect = entry->variant;
                     obj->unkB8 = entry->unk10;
                     obj->unkBA = entry->unk0E;
-                    obj->animIndex = entry->unk06;
-                    obj->animStartFrame = entry->unk08;
+                    obj->animIndex = entry->animIndex;
+                    obj->animStartFrame = entry->animStartFrame;
                     obj->unk78 = entry->unk0A;
                     obj->unk7A = entry->unk0C;
                     obj->parent = parent;
@@ -1751,7 +1751,7 @@ void x03_SpawnTextAndOverlayActors(Obj *parent) {
                 obj->drawMode = 0x10;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
-                obj->variant = entry->unk1A;
+                obj->variant = entry->objVariant;
                 obj->x.h.i = entry->x;
                 obj->y.h.i = entry->y;
                 obj->z.h.i = entry->z;
@@ -1764,15 +1764,15 @@ void x03_SpawnTextAndOverlayActors(Obj *parent) {
                 obj->drawMode = 0;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
-                obj->variant = entry->unk1A;
+                obj->variant = entry->objVariant;
                 obj->x.h.i = entry->x;
                 obj->y.h.i = entry->y;
                 obj->z.h.i = entry->z;
                 obj->animSelect = entry->variant;
                 obj->unkB8 = entry->unk10;
                 obj->unkBA = entry->unk0E;
-                obj->animIndex = entry->unk06;
-                obj->animStartFrame = entry->unk08;
+                obj->animIndex = entry->animIndex;
+                obj->animStartFrame = entry->animStartFrame;
                 obj->unk78 = entry->unk0A;
                 obj->unk7A = entry->unk0C;
                 obj->onFlaggedCell = 0;
@@ -2091,7 +2091,7 @@ void x03_SpawnOverlayActorsA(Obj *parent) {
                 obj->drawMode = 0x10;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
-                obj->variant = entry->unk1A;
+                obj->variant = entry->objVariant;
                 obj->x.h.i = entry->x;
                 obj->y.h.i = entry->y;
                 obj->z.h.i = entry->z;
@@ -2104,15 +2104,15 @@ void x03_SpawnOverlayActorsA(Obj *parent) {
                 obj->drawMode = 0;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
-                obj->variant = entry->unk1A;
+                obj->variant = entry->objVariant;
                 obj->x.h.i = entry->x;
                 obj->y.h.i = entry->y;
                 obj->z.h.i = entry->z;
                 obj->animSelect = entry->variant;
                 obj->unkB8 = entry->unk10;
                 obj->unkBA = entry->unk0E;
-                obj->animIndex = entry->unk06;
-                obj->animStartFrame = entry->unk08;
+                obj->animIndex = entry->animIndex;
+                obj->animStartFrame = entry->animStartFrame;
                 obj->unk78 = entry->unk0A;
                 obj->unk7A = entry->unk0C;
                 obj->parent = parent;
@@ -2164,7 +2164,7 @@ void x03_SpawnOverlayActorsB(Obj *parent) {
     }
     for (i = 0, entry = list; entry->flags != 0xFF; entry = &list[++i]) {
         /* The original compares the boolean slot test against 40. */
-        s32 selector = (s16)entry->unk1A == 40;
+        s32 selector = (s16)entry->objVariant == 40;
 
         if (selector == 40 && D_8009C130 == 0xFF) {
             continue;
@@ -2178,7 +2178,7 @@ void x03_SpawnOverlayActorsB(Obj *parent) {
                 obj->drawMode = 0x10;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
-                obj->variant = entry->unk1A;
+                obj->variant = entry->objVariant;
                 obj->x.h.i = entry->x;
                 obj->y.h.i = entry->y;
                 obj->z.h.i = entry->z;
@@ -2191,15 +2191,15 @@ void x03_SpawnOverlayActorsB(Obj *parent) {
                 obj->drawMode = 0;
                 obj->dirFlags = entry->facing;
                 obj->subtype = entry->subtype;
-                obj->variant = entry->unk1A;
+                obj->variant = entry->objVariant;
                 obj->x.h.i = entry->x;
                 obj->y.h.i = entry->y;
                 obj->z.h.i = entry->z;
                 obj->animSelect = entry->variant;
                 obj->unkB8 = entry->unk10;
                 obj->unkBA = entry->unk0E;
-                obj->animIndex = entry->unk06;
-                obj->animStartFrame = entry->unk08;
+                obj->animIndex = entry->animIndex;
+                obj->animStartFrame = entry->animStartFrame;
                 obj->unk78 = entry->unk0A;
                 obj->unk7A = entry->unk0C;
                 obj->parent = parent;
@@ -2237,7 +2237,7 @@ void x03_SpawnOverlayActorsC(Obj *parent) {
 
     for (i = 0, entry = list; entry->flags != 0xFF; entry = &list[++i]) {
         /* The original compares the boolean slot test against both 40 and 41. */
-        s32 selector = (s16)entry->unk1A == 40;
+        s32 selector = (s16)entry->objVariant == 40;
 
         switch (selector) {
         case 40:
@@ -2265,7 +2265,7 @@ void x03_SpawnOverlayActorsC(Obj *parent) {
                 effect->drawMode = value;
                 effect->dirFlags = entry->facing;
                 effect->subtype = entry->subtype;
-                effect->variant = entry->unk1A;
+                effect->variant = entry->objVariant;
                 effect->x.h.i = entry->x;
                 effect->y.h.i = entry->y;
                 effect->z.h.i = entry->z;
@@ -2288,15 +2288,15 @@ void x03_SpawnOverlayActorsC(Obj *parent) {
                 } else {
                     obj->subtype = entry->subtype;
                 }
-                obj->variant = entry->unk1A;
+                obj->variant = entry->objVariant;
                 obj->x.h.i = entry->x;
                 obj->y.h.i = entry->y;
                 obj->z.h.i = entry->z;
                 obj->animSelect = entry->variant;
                 obj->unkB8 = entry->unk10;
                 obj->unkBA = entry->unk0E;
-                obj->animIndex = entry->unk06;
-                obj->animStartFrame = entry->unk08;
+                obj->animIndex = entry->animIndex;
+                obj->animStartFrame = entry->animStartFrame;
                 obj->unk78 = entry->unk0A;
                 obj->unk7A = entry->unk0C;
                 obj->parent = parent;
@@ -2483,7 +2483,7 @@ void x03_InitCollBoundsModelAnim(Obj *obj) {
     obj->boxW = D_80135490[obj->subtype].box[1];
     obj->boxHalfH = D_80135490[obj->subtype].box[2];
     obj->boxH = D_80135490[obj->subtype].box[3];
-    obj->tpage = D_80135490[obj->subtype].unk1E;
+    obj->tpage = D_80135490[obj->subtype].tpage;
     obj->model = sp_TexSlots[D_80135490[obj->subtype].idx];
     obj->anim = D_80135490[obj->subtype].anims[obj->animSelect];
     Anim_ReloadCountdown(obj);
